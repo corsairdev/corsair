@@ -1,0 +1,122 @@
+---
+title: "ConfigCat API: Code References"
+sidebarTitle: "Code References"
+description: "ConfigCat API reference for Code References: 2 `configcat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ConfigCat API reference](/plugins/configcat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteReports
+
+`codeReferences.deleteReports`
+
+Deletes code reference reports of a repository and branches for a config.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.configcat.api.codeReferences.deleteReports({ configId: '2d3e4f5a-6b7c-4d8e-9fa0-b1c2d3e4f5a6', repository: 'acme/checkout-web', branch: 'release/2.3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `configId` | `string` | Yes | The Config's identifier from where the reports should be deleted. |
+| `repository` | `string` | Yes | The source control repository which's reports should be deleted. |
+| `branch` | `string \| null` | No | If it's set, only this branch's reports belonging to the given repository will be deleted. |
+| `settingId` | `number \| null` | No | If it's set, only this setting's reports belonging to the given repository will be deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ConfigCat accepted the call; it answered with no body. |
+
+
+
+---
+
+## upload
+
+`codeReferences.upload`
+
+Uploads a code reference scan report for a config (what the ConfigCat CLI scan sends). Earlier reports of active branches missing from activeBranches are deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.configcat.api.codeReferences.upload({
+	configId: '2d3e4f5a-6b7c-4d8e-9fa0-b1c2d3e4f5a6',
+	repository: 'acme/checkout-web',
+	branch: 'main',
+	commitHash: '9f2c4e1a7b3d5f8e0c6a2b4d8f1e3a5c7b9d0e2f',
+	uploader: 'GitHub Action',
+	activeBranches: ['main', 'release/2.4'],
+	flagReferences: [{
+		settingId: 482193,
+		references: [{
+			file: 'src/checkout/Page.tsx',
+			fileUrl: 'https://github.com/acme/checkout-web/blob/main/src/checkout/Page.tsx',
+			referenceLine: { lineNumber: 42, lineText: 'if (await client.getValueAsync(\'isCheckoutRedesignEnabled\', false)) {' },
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `configId` | `string` | Yes | The Config's identifier the scanning was performed against. |
+| `repository` | `string` | Yes | The source control repository that contains the scanned code. (Source of the repository selector on the ConfigCat Dashboard) |
+| `branch` | `string` | Yes | The source control branch on where the scan was performed. (Source of the branch selector on the ConfigCat Dashboard) |
+| `commitUrl` | `string \| null` | No | The related commit's URL. (Appears on the ConfigCat Dashboard) |
+| `commitHash` | `string \| null` | No | The related commit's hash. (Appears on the ConfigCat Dashboard) |
+| `uploader` | `string \| null` | No | The scanning tool's name. (Appears on the ConfigCat Dashboard) |
+| `activeBranches` | `string[]` | No | The currently active branches of the repository. Each previously uploaded report that belongs to a non-reported active branch is being deleted. |
+| `flagReferences` | `object[]` | No | The actual code reference collection. |
+
+<AccordionGroup>
+<Accordion title="flagReferences full type">
+
+```text
+{
+  settingId: number,
+  references: {
+    file: string,
+    fileUrl?: string | null,
+    preLines?: {
+      lineText?: string | null,
+      lineNumber: number
+    }[],
+    postLines?: {
+      lineText?: string | null,
+      lineNumber: number
+    }[],
+    referenceLine: {
+      lineText?: string | null,
+      lineNumber: number
+    }
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ConfigCat accepted the call; it answered with no body. |
+
+
+
+---
+

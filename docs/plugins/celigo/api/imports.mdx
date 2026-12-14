@@ -1,0 +1,390 @@
+---
+title: "Celigo API: Imports"
+sidebarTitle: "Imports"
+description: "Celigo API reference for Imports: 10 `celigo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Celigo API reference](/plugins/celigo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clone
+
+`imports.clone`
+
+Clone a import, optionally remapping connections
+
+**Risk:** `write`
+
+```ts
+await corsair.celigo.api.imports.clone({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+| `name` | `string` | No | — |
+| `connectionMap` | `Record<string, string>` | No | Maps source connection _id to target connection _id |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id: string,
+  name?: string,
+  createdAt?: string,
+  lastModified?: string
+} | {
+  model: string,
+  _id: string,
+  name?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`imports.create`
+
+Create a import
+
+**Risk:** `write`
+
+```ts
+await corsair.celigo.api.imports.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `createdAt` | `string` | No | — |
+| `lastModified` | `string` | No | — |
+
+
+
+---
+
+## delete
+
+`imports.delete`
+
+Delete a import
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.celigo.api.imports.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`imports.get`
+
+Get a import by id
+
+**Risk:** `read`
+
+```ts
+await corsair.celigo.api.imports.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `createdAt` | `string` | No | — |
+| `lastModified` | `string` | No | — |
+
+
+
+---
+
+## getAudit
+
+`imports.getAudit`
+
+List audit log entries for a import
+
+**Risk:** `read`
+
+```ts
+await corsair.celigo.api.imports.getAudit({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+| `limit` | `number` | No | Maximum number of results per page |
+| `after` | `string` | No | Return results after this _id (cursor from the Link header) |
+| `from` | `string` | No | ISO timestamp lower bound |
+| `to` | `string` | No | ISO timestamp upper bound |
+| `action` | `create \| update \| delete \| view \| restore \| purge \| signin \| signout \| purgelogs` | No | — |
+| `source` | `ui \| api \| system \| connector \| script \| stack \| sso \| cli \| mcp \| ora` | No | — |
+| `_byUserId` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id: string,
+  resourceType?: string,
+  _resourceId?: string,
+  source?: string,
+  action?: string,
+  time?: string,
+  byUser?: {
+    _id?: string,
+    email?: string,
+    name?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getDependencies
+
+`imports.getDependencies`
+
+List resources that depend on a import
+
+**Risk:** `read`
+
+```ts
+await corsair.celigo.api.imports.getDependencies({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## invoke
+
+`imports.invoke`
+
+Run a saved import against the given records
+
+**Risk:** `write`
+
+```ts
+await corsair.celigo.api.imports.invoke({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+| `data` | `Record<string, any>[]` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  statusCode?: number,
+  id?: string,
+  _json?: Record<string, any>,
+  ignored?: boolean,
+  stage?: string,
+  errors?: Record<string, any>[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`imports.list`
+
+List imports in the account
+
+**Risk:** `read`
+
+```ts
+await corsair.celigo.api.imports.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string` | No | — |
+| `include` | `string` | No | Comma-separated fields to return |
+| `exclude` | `string` | No | Comma-separated fields to omit |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id: string,
+  name?: string,
+  createdAt?: string,
+  lastModified?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## patch
+
+`imports.patch`
+
+Apply JSON Patch operations to a import
+
+**Risk:** `write`
+
+```ts
+await corsair.celigo.api.imports.patch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+| `operations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="operations full type">
+
+```text
+{
+  op: replace | add | remove,
+  path: string,
+  value?: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## update
+
+`imports.update`
+
+Replace a import document. Send the full document; omitted fields are cleared
+
+**Risk:** `write`
+
+```ts
+await corsair.celigo.api.imports.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `createdAt` | `string` | No | — |
+| `lastModified` | `string` | No | — |
+
+
+
+---
+

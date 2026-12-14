@@ -1,0 +1,57 @@
+---
+title: "Holded API: Documents"
+sidebarTitle: "Documents"
+description: "Holded API reference for Documents: 1 `holded.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Holded API reference](/plugins/holded/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## convert
+
+`documents.convert`
+
+Required permission: `sales:invoices.write` Converts an existing document into a new document of a different type. For example, convert an estimate into an invoice or a sales order into a waybill. The source document remains unchanged; a new document of the target type is created and linked to the source. Not all conversion pairs are supported — the available conversions depend on the document types configured in your account. This is the only way to create a document that preserves the parent-child relationship with the source. For partial conversions (e.g. invoicing only a portion of a proforma), use this endpoint to create the linked document and then update the resulting document's line quantities or prices accordingly.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.documents.convert({ source_type: 'invoice', source_id: '507f1f77bcf86cd799439011', target_type: 'invoice' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_type` | `invoice \| creditnote \| estimate \| salesorder \| salesreceipt \| purchase \| order \| proform \| waybill` | Yes | Type of the source document to convert from |
+| `source_id` | `string` | Yes | Identifier of the source document |
+| `target_type` | `invoice \| creditnote \| estimate \| salesorder \| salesreceipt \| purchase \| order \| proform \| waybill` | Yes | Type of the target document to convert to |
+| `date` | `string \| null` | No | Issue date for the new document in ISO 8601 format |
+| `due_date` | `string \| null` | No | Due date for the new document in ISO 8601 format |
+| `number_line_id` | `string \| null` | No | Identifier of the numbering series to use |
+| `description` | `string \| null` | No | Description for the new document |
+| `notes` | `string \| null` | No | Internal notes for the new document |
+| `draft` | `boolean \| null` | No | Whether to create the new document as a draft |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

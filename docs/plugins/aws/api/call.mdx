@@ -1,0 +1,52 @@
+---
+title: "AWS API: Call"
+sidebarTitle: "Call"
+description: "AWS API reference for Call: 1 `aws.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [AWS API reference](/plugins/aws/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## call
+
+`call`
+
+Call any AWS API operation by service and operation name, for services and operations this plugin has no typed operation for. Prefer the typed operations (s3.listBuckets, ec2.describeInstances, …): they check the input first. Services with a typed operation run through it. Others work when the API is JSON (most newer services: Step Functions, EventBridge, Cognito, Organizations, Glue) or Query (Auto Scaling, Elastic Load Balancing, ElastiCache, Redshift); for REST APIs (API Gateway, Bedrock, Athena) use request. Input members are AWS's own names, as in the API reference. Runs any operation, so it always asks for approval in cautious mode.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.call({
+	service: 'stepfunctions',
+	operation: 'ListStateMachines',
+	input: { maxResults: 10 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service` | `string` | Yes | The service: its CLI or SDK name (s3, ec2, stepfunctions, events, cognito-idp, autoscaling, elbv2; ses is SES v1, sesv2 the typed SES v2). |
+| `operation` | `string` | Yes | The operation as AWS names it (ListStateMachines, DescribeAutoScalingGroups). |
+| `input` | `Record<string, any>` | No | The operation's input, with AWS's member names. For Query APIs, lists go as Name.member.N; flat keys (Filters.member.1.Name) are sent as given. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+`service` takes the CLI or SDK name (`stepfunctions`, `events`, `cognito-idp`, `autoscaling`, `elbv2`). Services this plugin has typed operations for run through them, with their input checked. REST APIs answer that they need `request`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service` | `string` | Yes | The service that answered. |
+| `operation` | `string` | Yes | — |
+| `region` | `string` | Yes | — |
+| `result` | `any` | Yes | AWS's answer: JSON for JSON APIs, the parsed result element for Query APIs. |
+
+
+
+---
+

@@ -1,0 +1,238 @@
+---
+title: "Acuity Scheduling webhooks"
+sidebarTitle: "Webhooks"
+description: "Acuity Scheduling incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Acuity Scheduling plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/acuityscheduling/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `appointments`
+  - `canceled` (`appointments.canceled`)
+  - `changed` (`appointments.changed`)
+  - `rescheduled` (`appointments.rescheduled`)
+  - `scheduled` (`appointments.scheduled`)
+- `orders`
+  - `completed` (`orders.completed`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Appointments
+
+### Canceled
+
+`appointments.canceled`
+
+An appointment was canceled (action `canceled`). The body names the appointment (id), its calendarID and appointmentTypeID; read the rest with appointments.get.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `string` | Yes | — |
+| `id` | `number \| string` | Yes | — |
+| `calendarID` | `number \| string` | No | — |
+| `appointmentTypeID` | `number \| string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+acuityscheduling({
+    webhookHooks: {
+        appointments: {
+            canceled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Changed
+
+`appointments.changed`
+
+An appointment changed in any way, booking, moving and canceling included (action `changed`); with the other appointment webhooks on too, Acuity sends both. The body names the appointment (id), its calendarID and appointmentTypeID; read the rest with appointments.get.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `string` | Yes | — |
+| `id` | `number \| string` | Yes | — |
+| `calendarID` | `number \| string` | No | — |
+| `appointmentTypeID` | `number \| string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+acuityscheduling({
+    webhookHooks: {
+        appointments: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Rescheduled
+
+`appointments.rescheduled`
+
+An appointment moved to a new time (action `rescheduled`). The body names the appointment (id), its calendarID and appointmentTypeID; read the rest with appointments.get.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `string` | Yes | — |
+| `id` | `number \| string` | Yes | — |
+| `calendarID` | `number \| string` | No | — |
+| `appointmentTypeID` | `number \| string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+acuityscheduling({
+    webhookHooks: {
+        appointments: {
+            rescheduled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Scheduled
+
+`appointments.scheduled`
+
+An appointment was booked (action `scheduled`). The body names the appointment (id), its calendarID and appointmentTypeID; read the rest with appointments.get.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `string` | Yes | — |
+| `id` | `number \| string` | Yes | — |
+| `calendarID` | `number \| string` | No | — |
+| `appointmentTypeID` | `number \| string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+acuityscheduling({
+    webhookHooks: {
+        appointments: {
+            scheduled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Orders
+
+### Completed
+
+`orders.completed`
+
+A package, gift certificate or subscription order was completed (action `order.completed`). The body names the order (id); read it with orders.get.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `string` | Yes | — |
+| `id` | `number \| string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+acuityscheduling({
+    webhookHooks: {
+        orders: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

@@ -1,0 +1,150 @@
+---
+title: "Finmo API: Payin Methods"
+sidebarTitle: "Payin Methods"
+description: "Finmo API reference for Payin Methods: 2 `finmo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Finmo API reference](/plugins/finmo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getRequiredFields
+
+`payinMethods.getRequiredFields`
+
+Retrieve the required parameters for a specific Payin-Method. The parameters are returned as a list of objects. The name of each field appears in the ```name``` variable of the ```payin_method_param``` array. The parameters returned could be optional or mandatory, for example, if you pass the Payin-Method for accepting payments via NPP in Australia (Payin-Method name: ```au_bank_npp```), the parameter returned is a ```payid_reference```. This is an optional field so in case this field is not provided, Finmo may generate a random value.
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.payinMethods.getRequiredFields({ payin_method_name: 'au_bank_npp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payin_method_name` | `string` | Yes | Payin Method Name (For e.g. au_bank_npp) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  country?: string | null,
+  currency?: string | null,
+  default_expiry_time_seconds?: string | null,
+  is_cancellable?: boolean | null,
+  is_multiple_refund_allowed?: boolean | null,
+  is_over_refundable?: boolean | null,
+  is_partially_refundable?: boolean | null,
+  is_payin_allowed?: boolean | null,
+  is_refundable?: boolean | null,
+  is_va_allowed?: boolean | null,
+  max_amount?: number | null,
+  max_expiration_time_in_seconds?: string | null,
+  min_amount?: number | null,
+  payin_method_category?: string | null,
+  payin_method_class?: string | null,
+  payin_method_description?: string | null,
+  payin_method_group?: string | null,
+  payin_method_id?: string | null,
+  payin_method_instruction?: string[] | null,
+  payin_method_logo?: string | null,
+  payin_method_name?: string | null,
+  payin_method_param?: {
+    field_description?: string | null,
+    label?: string | null,
+    mandatory?: boolean | null,
+    name?: string | null,
+    regex?: string | null,
+    regex_description?: string | null,
+    type?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`payinMethods.list`
+
+Retrieve a list of all Payin-Methods available. Filter the results by specifying the ```currency``` and ```country``` query parameters. You can also filter the results by specifying the ```is_va_allowed``` (Virtual Account) to fetch Payin-Methods specifically for creating Virtual Accounts (e.g., generating a bank account number in Australia with a BSB/Account No). Some Payin-Methods can generate a static Virtual Account and facilitate payments, while other Payin-Methods allow payments through Checkout Page or Direct API. The result includes **VA-only.
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.payinMethods.list({
+	country: 'AU',
+	currency: 'AUD',
+	page: 1,
+	limit: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | Yes | Country Code (ISO 3166-1, 2-char alphabetic code) |
+| `currency` | `string` | Yes | Currency Code (ISO 4217, 3-char alphabetic code) |
+| `is_va_allowed` | `boolean` | No | true or false (This field means if a Payin method can be used to generate a Virtual Account for the country, currency combination |
+| `limit` | `number` | No | Max number of transactions per page. Default is 10 transactions per page |
+| `page` | `number` | No | The page number to return. If unspecified, the first page is returned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  country?: string | null,
+  currency?: string | null,
+  is_enabled?: boolean | null,
+  is_payin_allowed?: boolean | null,
+  is_va_allowed?: boolean | null,
+  payin_method_category?: string | null,
+  payin_method_class?: string | null,
+  payin_method_description?: string | null,
+  payin_method_group?: string | null,
+  payin_method_id?: string | null,
+  payin_method_logo?: string | null,
+  payin_method_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

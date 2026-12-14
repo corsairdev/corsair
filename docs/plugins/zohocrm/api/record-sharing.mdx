@@ -1,0 +1,405 @@
+---
+title: "Zoho CRM API: Record Sharing"
+sidebarTitle: "Record Sharing"
+description: "Zoho CRM API reference for Record Sharing: 4 `zohocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho CRM API reference](/plugins/zohocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`recordSharing.list`
+
+Share Records. To retrieve the share details of a specific record in a module of your Zoho CRM organization. The response lists each entry with the recipient, the access level, and the sharing metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.recordSharing.list({ moduleApiName: 'Leads', recordId: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleApiName` | `string` | Yes | Specify the API name of the module that owns the record. Refer to the [Get Modules API](modules.yaml#$.paths./settings/modules.get) for valid values. |
+| `recordId` | `string` | Yes | Specify the unique ID of the record. Refer to the [Get Records API](record.yaml#$.paths./&#123;module&#125;.get) for valid values. |
+| `sharedTo` | `string` | No | Specify the unique ID of the user whose share entries you want to retrieve. When set, the response returns only the share entries for that user. Use the [Get Users API](users.yaml#$paths./users.get) to get the valid IDs for the users. |
+| `view` | `manage \| summary` | No | Specify the level of detail to include in the response. **Possible values**: summary, manage. |
+| `approved` | `true \| false \| both` | No | Filters sharing records by approval status. - `true` - return only approved sharing entries - `false` - return only unapproved (pending) sharing entries - `both` - return all sharing entries regardless of approval status |
+| `current_user` | `boolean` | No | Specify whether to return only the share entries for the current user. When set to **true**, the response returns only the share entries for the user making the API call. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  share?: {
+    shared_with?: {
+      name?: string | null,
+      id?: string | null,
+      type?: string | null
+    } | null,
+    share_related_records?: boolean | null,
+    shared_through?: {
+      module?: {
+        name?: string | null,
+        id?: string | null
+      } | null,
+      id?: string | null
+    } | null,
+    shared_time?: string | null,
+    permission?: string | null,
+    shared_by?: {
+      name?: string | null,
+      id?: string | null,
+      zuid?: string | null
+    } | null,
+    type?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## revokeAll
+
+`recordSharing.revokeAll`
+
+Revoke sharing on a record. To revoke all sharing on a specific record in a module of your Zoho CRM organization. Use this operation to remove access that was previously granted to users, roles, or groups through record-level sharing. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.recordSharing.revokeAll({ moduleApiName: 'Leads', recordId: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleApiName` | `string` | Yes | Specify the API name of the module that owns the record. Refer to the [Get Modules API](modules.yaml#$.paths./settings/modules.get) for valid values. |
+| `recordId` | `string` | Yes | Specify the unique ID of the record. Refer to the [Get Records API](record.yaml#$.paths./&#123;module&#125;.get) for valid values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `share` | `object \| null` | No | Represents the share record revoke response details. |
+
+<AccordionGroup>
+<Accordion title="share full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## share
+
+`recordSharing.share`
+
+Share a record. To share a specific record in a module with one or more users, roles, or groups. A record can be shared with up to 10 users, 5 roles, and 5 groups. &gt; Note: &gt; - The records can be shared to other users in the organization only if certain conditions are met.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.recordSharing.share({
+	moduleApiName: 'Leads',
+	recordId: '4876876000000333001',
+	share: [{
+		type: 'private',
+		permission: 'read_only',
+		shared_with: { type: 'example', id: '4876876000000333001' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleApiName` | `string` | Yes | Specify the API name of the module that owns the record. Refer to the [Get Modules API](modules.yaml#$.paths./settings/modules.get) for valid values. |
+| `recordId` | `string` | Yes | Specify the unique ID of the record. Refer to the [Get Records API](record.yaml#$.paths./&#123;module&#125;.get) for valid values. |
+| `share` | `object[]` | Yes | Specify the list of share entries to apply. Each entry defines a recipient, the access level, and the type of sharing. You can provide a maximum of **20** entries in a single request. |
+| `notify_shared_members` | `boolean` | No | Specify whether to send a notification to the members with whom the record is shared. **Possible values**: - true - false |
+| `notify_on_completion` | `boolean` | No | Specify whether to send an email notification to the record owner once the share action is completed. **Possible values**: - true - false |
+
+<AccordionGroup>
+<Accordion title="share full type">
+
+```text
+{
+  type: private | public,
+  share_related_records?: boolean,
+  permission: read_only | read_write | full_access,
+  shared_with: {
+    type: string,
+    id: string
+  } | {
+    type: string,
+    id: string
+  } | {
+    type: string,
+    id: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  share?: {
+    code?: string | null,
+    details?: {
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  share?: (
+    {
+      code?: string | null,
+      details?: {
+      } | null,
+      message?: string | null,
+      status?: string | null
+    } | {
+      code?: string | null,
+      details?: {
+        api_name?: string | null,
+        json_path?: string | null
+      } | null,
+      message?: string | null,
+      status?: string | null
+    } | {
+      code?: string | null,
+      details?: {
+        api_name?: string | null,
+        json_path?: string | null,
+        regex?: string | null
+      } | null,
+      message?: string | null,
+      status?: string | null
+    } | {
+      code?: string | null,
+      details?: {
+        api_name?: string | null,
+        json_path?: string | null,
+        dependee?: {
+          api_name?: string | null,
+          json_path?: string | null
+        } | null
+      } | null,
+      message?: string | null,
+      status?: string | null
+    } | {
+      code?: string | null,
+      details?: {
+        api_name?: string | null,
+        json_path?: string | null
+      } | null,
+      message?: string | null,
+      status?: string | null
+    } | {
+      code?: string | null,
+      details?: {
+        api_name?: string | null,
+        json_path?: string | null
+      } | null,
+      message?: string | null,
+      status?: string | null
+    } | {
+      code?: string | null,
+      details?: {
+        limit?: number | null,
+        api_name?: string | null,
+        json_path?: string | null
+      } | null,
+      message?: string | null,
+      status?: string | null
+    }
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`recordSharing.update`
+
+Update share permissions. To update the sharing permissions of a specific record in a module of your Zoho CRM organization. The update can change the access level, change the visibility between private and public, or alter whether related records are shared along with the record.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.recordSharing.update({
+	moduleApiName: 'Leads',
+	recordId: '4876876000000333001',
+	share: [{
+		type: 'private',
+		permission: 'read_only',
+		shared_with: { type: 'example', id: '4876876000000333001' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleApiName` | `string` | Yes | Specify the API name of the module that owns the record. Refer to the [Get Modules API](modules.yaml#$.paths./settings/modules.get) for valid values. |
+| `recordId` | `string` | Yes | Specify the unique ID of the record. Refer to the [Get Records API](record.yaml#$.paths./&#123;module&#125;.get) for valid values. |
+| `share` | `object[]` | Yes | Specify the list of share entries to update. Each entry defines a recipient, the access level, and the type of sharing. |
+| `notify_shared_members` | `boolean` | No | Specify whether to send a notification to the members with whom the record is shared. **Possible values**: - true - false |
+| `notify_on_completion` | `boolean` | No | Specify whether to send an email notification to the record owner once the share action is completed. **Possible values*: - true - false |
+
+<AccordionGroup>
+<Accordion title="share full type">
+
+```text
+{
+  type: private | public,
+  share_related_records?: boolean,
+  permission: read_only | read_write | full_access,
+  shared_with: {
+    type: string,
+    id: string
+  } | {
+    type: string,
+    id: string
+  } | {
+    type: string,
+    id: string
+  },
+  id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  share?: {
+    code?: string | null,
+    details?: {
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  share?: (
+    {
+      code?: string | null,
+      details?: {
+      } | null,
+      message?: string | null,
+      status?: string | null
+    } | {
+      code?: string | null,
+      details?: {
+        api_name?: string | null,
+        json_path?: string | null
+      } | null,
+      message?: string | null,
+      status?: string | null
+    } | {
+      code?: string | null,
+      details?: {
+        api_name?: string | null,
+        json_path?: string | null,
+        regex?: string | null
+      } | null,
+      message?: string | null,
+      status?: string | null
+    } | {
+      code?: string | null,
+      details?: {
+        api_name?: string | null,
+        json_path?: string | null,
+        dependee?: {
+          api_name?: string | null,
+          json_path?: string | null
+        } | null
+      } | null,
+      message?: string | null,
+      status?: string | null
+    } | {
+      code?: string | null,
+      details?: {
+        api_name?: string | null,
+        json_path?: string | null
+      } | null,
+      message?: string | null,
+      status?: string | null
+    } | {
+      code?: string | null,
+      details?: {
+        api_name?: string | null,
+        json_path?: string | null
+      } | null,
+      message?: string | null,
+      status?: string | null
+    } | {
+      code?: string | null,
+      details?: {
+        limit?: number | null,
+        api_name?: string | null,
+        json_path?: string | null
+      } | null,
+      message?: string | null,
+      status?: string | null
+    }
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

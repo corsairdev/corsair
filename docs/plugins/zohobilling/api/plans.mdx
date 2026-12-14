@@ -1,0 +1,818 @@
+---
+title: "Zoho Billing API: Plans"
+sidebarTitle: "Plans"
+description: "Zoho Billing API reference for Plans: 12 `zohobilling.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Billing API reference](/plugins/zohobilling/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addComment
+
+`plans.addComment`
+
+Add a comment in Zoho Billing.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.plans.addComment({ plan_id: '3888833000000114027', description: 'Quarterly inventory and order review', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan_id` | `string` | Yes | Unique ID of the plan. |
+| `organization_id` | `string` | Yes | — |
+| `description` | `string` | Yes | Content of the comment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `comment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comment full type">
+
+```text
+{
+  comment_id?: string | null,
+  description?: string | null,
+  commented_by_id?: string | null,
+  commented_by?: string | null,
+  date?: string | null,
+  date_description?: string | null,
+  time?: string | null,
+  comment_type?: string | null,
+  operation_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`plans.create`
+
+Create a plan in Zoho Billing.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.plans.create({
+	plan_code: 'monthly',
+	name: 'Monthly plan',
+	recurring_price: 1,
+	interval: 1,
+	product_id: '3888833000000114027',
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `plan_code` | `string` | Yes | Unique string of your choice which lets you identify this plan. |
+| `name` | `string` | Yes | Name of your choice to be displayed in the interface and invoices. |
+| `recurring_price` | `number` | Yes | The customer is charged an amount over an interval for the subscription. |
+| `unit` | `string` | No | A name of your choice to refer to one unit of the plan. |
+| `interval` | `number` | Yes | Indicates the number of intervals between each billing. If interval=2, the customer would be billed every two months or years depending on the value for interval_unit. |
+| `interval_unit` | `string` | No | The values can be either &lt;code&gt;months&lt;/code&gt; or &lt;code&gt;years&lt;/code&gt;. For interval=2 and interval_unit=months, the customer is billed every two months. |
+| `billing_cycles` | `number` | No | Number of cycles this plan's subscription should run for. If billing_cycles=12, the subscription would expire after 12 cycles. If billing_cycles=-1, the subscription would run until it is cancelled. If interval=2, interval_unit=months and billing_cycles=12, the customer would be billed every 2 months and this would go on for 12 times. |
+| `trial_period` | `number` | No | Number of free trial days that can be granted when a customer is subscribed to this plan. |
+| `setup_fee` | `number` | No | This indicates a one-time fee charged upfront while creating a subscription for this plan. |
+| `setup_fee_account_id` | `string` | No | Setup Fee Account ID which the setup fee of the plan is associated. |
+| `tags` | `object[]` | No | List of tags associated with the item |
+| `custom_fields` | `object[]` | No | Custom fields for a Plan. |
+| `product_id` | `string` | Yes | Product ID to which you want to associate this plan with. |
+| `product_type` | `string` | No | Product type for India/UK Edition. |
+| `hsn_or_sac` | `string` | No | HSN or SAC code for Goods/Services plan |
+| `sat_item_key_code` | `string` | No | Add SAT Item Key Code for your goods/services. Download the &lt;a href= http://omawww.sat.gob.mx/tramitesyservicios/Paginas/documentos/catCFDI_V_4_07122022.xls &gt;CFDI Catalogs.&lt;/a&gt; |
+| `unitkey_code` | `string` | No | Add SAT Unit Key Code for your goods/services. Download the &lt;a href= http://omawww.sat.gob.mx/tramitesyservicios/Paginas/documentos/catCFDI_V_4_07122022.xls &gt;CFDI Catalogs.&lt;/a&gt; |
+| `item_tax_preferences` | `object[]` | No | Tax preference for plan |
+| `tax_id` | `string` | No | Tax ID to which you would like to associate with this plan. |
+| `is_taxable` | `string` | No | Set to true if plan must be tax inclusive. |
+| `tax_exemption_id` | `string` | No | Unique ID of the tax exemption. |
+| `tax_exemption_code` | `string` | No | Unique code of the tax exemption. |
+| `description` | `string` | No | Short description regarding the plan. |
+| `store_markup_description` | `string` | No | Long Description regarding the plan. |
+| `can_charge_setup_fee_immediately` | `boolean` | No | Set this value to "true", if you want to enable upfront setup fees charges while creating or updating subscriptions with this plan. Requires a trial period and a setup fee amount to be configured for this plan. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  tag_id?: string,
+  tag_option_id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  label?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="item_tax_preferences full type">
+
+```text
+{
+  tax_specification?: string,
+  tax_name?: string,
+  tax_percentage?: number,
+  tax_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `plan` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="plan full type">
+
+```text
+{
+  plan_code?: string | null,
+  name?: string | null,
+  description?: string | null,
+  store_markup_description?: string | null,
+  status?: string | null,
+  product_id?: string | null,
+  account_id?: string | null,
+  account_name?: string | null,
+  tax_id?: string | null,
+  trial_period?: number | null,
+  setup_fee?: number | null,
+  setup_fee_account_id?: string | null,
+  setup_fee_account_name?: string | null,
+  tags?: {
+    tag_option_id?: string | null,
+    is_tag_mandatory?: string | null,
+    tag_name?: string | null,
+    tag_id?: string | null,
+    tag_option_name?: string | null
+  }[] | null,
+  custom_fields?: {
+    customfield_id?: string | null,
+    is_active?: string | null,
+    show_in_all_pdf?: string | null,
+    value_formatted?: string | null,
+    data_type?: string | null,
+    index?: number | null,
+    label?: string | null,
+    show_on_pdf?: string | null,
+    placeholder?: string | null,
+    value?: string | null
+  }[] | null,
+  recurring_price?: number | null,
+  unit?: string | null,
+  interval?: number | null,
+  interval_unit?: string | null,
+  billing_cycles?: number | null,
+  product_type?: string | null,
+  hsn_or_sac?: string | null,
+  sat_item_key_code?: string | null,
+  unitkey_code?: string | null,
+  item_tax_preferences?: {
+    tax_specification?: string | null,
+    tax_name?: string | null,
+    tax_percentage?: number | null,
+    tax_id?: string | null
+  }[] | null,
+  addons?: {
+    addon_code?: string | null,
+    name?: any | null,
+    association_type?: string | null,
+    status?: string | null,
+    pricing_scheme?: string | null,
+    unit_name?: string | null,
+    price_brackets?: {
+      start_quantity?: number | null,
+      end_quantity?: number | null,
+      price?: number | null
+    }[] | null
+  }[] | null,
+  url?: string | null,
+  created_time?: string | null,
+  updated_time?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`plans.delete`
+
+Delete a plan in Zoho Billing.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohobilling.api.plans.delete({ plan_code: 'monthly', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan_code` | `string` | Yes | Unique code of the plan. This is the alphanumeric string defined when the plan was created (e.g. &lt;code&gt;basic-monthly&lt;/code&gt;), not a numeric ID. Obtain it using the Plans API (GET /plans) or from the Create Plan response. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteComment
+
+`plans.deleteComment`
+
+Delete a comment in Zoho Billing.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohobilling.api.plans.deleteComment({ plan_id: '3888833000000114027', comment_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan_id` | `string` | Yes | Unique ID of the plan. |
+| `comment_id` | `string` | Yes | Unique ID of the comment. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`plans.get`
+
+Retrieve a plan in Zoho Billing.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.plans.get({ plan_code: 'monthly', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan_code` | `string` | Yes | Unique code of the plan. This is the alphanumeric string defined when the plan was created (e.g. &lt;code&gt;basic-monthly&lt;/code&gt;), not a numeric ID. Obtain it using the Plans API (GET /plans) or from the Create Plan response. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `plan` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="plan full type">
+
+```text
+{
+  plan_code?: string | null,
+  name?: string | null,
+  description?: string | null,
+  store_markup_description?: string | null,
+  status?: string | null,
+  product_id?: string | null,
+  account_id?: string | null,
+  account_name?: string | null,
+  trial_period?: number | null,
+  setup_fee?: number | null,
+  setup_fee_account_id?: string | null,
+  setup_fee_account_name?: string | null,
+  tags?: {
+    tag_option_id?: string | null,
+    is_tag_mandatory?: string | null,
+    tag_name?: string | null,
+    tag_id?: string | null,
+    tag_option_name?: string | null
+  }[] | null,
+  custom_fields?: {
+    customfield_id?: string | null,
+    is_active?: string | null,
+    show_in_all_pdf?: string | null,
+    value_formatted?: string | null,
+    data_type?: string | null,
+    index?: number | null,
+    label?: string | null,
+    show_on_pdf?: string | null,
+    placeholder?: string | null,
+    value?: string | null
+  }[] | null,
+  recurring_price?: number | null,
+  unit?: string | null,
+  interval?: number | null,
+  interval_unit?: string | null,
+  billing_cycles?: number | null,
+  url?: string | null,
+  tax_id?: string | null,
+  product_type?: string | null,
+  hsn_or_sac?: string | null,
+  sat_item_key_code?: string | null,
+  unitkey_code?: string | null,
+  item_tax_preferences?: {
+    tax_specification?: string | null,
+    tax_name?: string | null,
+    tax_percentage?: number | null,
+    tax_id?: string | null
+  }[] | null,
+  created_time?: string | null,
+  updated_time?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`plans.list`
+
+List all plans in Zoho Billing.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.plans.list({ organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `filter_by` | `PlanStatus.All \| PlanStatus.ACTIVE \| PlanStatus.INACTIVE \| PlanStatus.PushedToEInvoice \| PlanStatus.NotPushedToEInvoice \| PlanStatus.EInvoiceIneligible` | No | Filter plans by status. |
+| `product_id` | `string` | No | To list plans of a particular product use the parameter &lt;code&gt;product_id&lt;/code&gt;. |
+| `page` | `number` | No | Page number to be fetched. Default value is 1. |
+| `per_page` | `number` | No | Number of records to be fetched per page. Default value is 200. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `plans` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="plans full type">
+
+```text
+{
+  plan_code?: string | null,
+  name?: string | null,
+  recurring_price?: number | null,
+  unit?: string | null,
+  interval?: number | null,
+  interval_unit?: string | null,
+  billing_cycles?: number | null,
+  trial_period?: number | null,
+  setup_fee?: number | null,
+  setup_fee_account_id?: string | null,
+  setup_fee_account_name?: string | null,
+  product_id?: string | null,
+  tax_id?: string | null,
+  product_type?: string | null,
+  hsn_or_sac?: string | null,
+  sat_item_key_code?: string | null,
+  unitkey_code?: string | null,
+  item_tax_preferences?: {
+    tax_specification?: string | null,
+    tax_name?: string | null,
+    tax_percentage?: number | null,
+    tax_id?: string | null
+  }[] | null,
+  description?: string | null,
+  store_markup_description?: string | null,
+  status?: string | null,
+  addons?: {
+    addon_code?: string | null,
+    name?: string | null
+  }[] | null,
+  created_time?: string | null,
+  updated_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listComments
+
+`plans.listComments`
+
+List plan comments in Zoho Billing.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.plans.listComments({ plan_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan_id` | `string` | Yes | Unique ID of the plan. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  comment_id?: string | null,
+  description?: string | null,
+  commented_by_id?: string | null,
+  commented_by?: string | null,
+  date?: string | null,
+  date_description?: string | null,
+  time?: string | null,
+  comment_type?: string | null,
+  operation_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markAsActive
+
+`plans.markAsActive`
+
+Mark as active in Zoho Billing.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.plans.markAsActive({ plan_code: 'monthly', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan_code` | `string` | Yes | Unique code of the plan. This is the alphanumeric string defined when the plan was created (e.g. &lt;code&gt;basic-monthly&lt;/code&gt;), not a numeric ID. Obtain it using the Plans API (GET /plans) or from the Create Plan response. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## markAsFree
+
+`plans.markAsFree`
+
+Mark as free in Zoho Billing.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.plans.markAsFree({ plan_code: 'monthly', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan_code` | `string` | Yes | Unique code of the plan. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## markAsInactive
+
+`plans.markAsInactive`
+
+Mark as inactive in Zoho Billing.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.plans.markAsInactive({ plan_code: 'monthly', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan_code` | `string` | Yes | Unique code of the plan. This is the alphanumeric string defined when the plan was created (e.g. &lt;code&gt;basic-monthly&lt;/code&gt;), not a numeric ID. Obtain it using the Plans API (GET /plans) or from the Create Plan response. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## markAsNonFree
+
+`plans.markAsNonFree`
+
+Mark as non-free in Zoho Billing.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.plans.markAsNonFree({ plan_code: 'monthly', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan_code` | `string` | Yes | Unique code of the plan. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`plans.update`
+
+Update a plan in Zoho Billing.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.plans.update({
+	plan_code: 'monthly',
+	name: 'Monthly plan',
+	recurring_price: 1,
+	interval: 1,
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan_code` | `string` | Yes | Unique code of the plan. This is the alphanumeric string defined when the plan was created (e.g. &lt;code&gt;basic-monthly&lt;/code&gt;), not a numeric ID. Obtain it using the Plans API (GET /plans) or from the Create Plan response. |
+| `organization_id` | `string` | Yes | — |
+| `name` | `string` | Yes | Name of your choice to be displayed in the interface and invoices. |
+| `recurring_price` | `number` | Yes | The customer is charged an amount over an interval for the subscription. |
+| `unit` | `string` | No | A name of your choice to refer to one unit of the plan. |
+| `interval` | `number` | Yes | Indicates the number of intervals between each billing. If interval=2, the customer would be billed every two months or years depending on the value for interval_unit. |
+| `interval_unit` | `string` | No | The values can be either &lt;code&gt;months&lt;/code&gt; or &lt;code&gt;years&lt;/code&gt;. For interval=2 and interval_unit=months, the customer is billed every two months. |
+| `billing_cycles` | `number` | No | Number of cycles this plan's subscription should run for. If billing_cycles=12, the subscription would expire after 12 cycles. If billing_cycles=-1, the subscription would run until it is cancelled. If interval=2, interval_unit=months and billing_cycles=12, the customer would be billed every 2 months and this would go on for 12 times. |
+| `trial_period` | `number` | No | Number of free trial days that can be granted when a customer is subscribed to this plan. |
+| `setup_fee` | `number` | No | This indicates a one-time fee charged upfront while creating a subscription for this plan. |
+| `setup_fee_account_id` | `string` | No | Setup Fee Account ID which the setup fee of the plan is associated. |
+| `tags` | `object[]` | No | List of tags associated with the item |
+| `custom_fields` | `object[]` | No | Custom fields for a Plan. |
+| `addons` | `object[]` | No | List of addons that the plan is associated with. It holds the list of objects with &lt;code&gt;addon_code&lt;/code&gt; and &lt;code&gt;name&lt;/code&gt; as properties. |
+| `product_type` | `string` | No | Product type for India/UK Edition. |
+| `hsn_or_sac` | `string` | No | HSN or SAC code for Goods/Services plan |
+| `sat_item_key_code` | `string` | No | Add SAT Item Key Code for your goods/services. Download the &lt;a href= http://omawww.sat.gob.mx/tramitesyservicios/Paginas/documentos/catCFDI_V_4_07122022.xls &gt;CFDI Catalogs.&lt;/a&gt; |
+| `unitkey_code` | `string` | No | Add SAT Unit Key Code for your goods/services. Download the &lt;a href= http://omawww.sat.gob.mx/tramitesyservicios/Paginas/documentos/catCFDI_V_4_07122022.xls &gt;CFDI Catalogs.&lt;/a&gt; |
+| `item_tax_preferences` | `object[]` | No | Tax preference for plan |
+| `tax_id` | `string` | No | Tax ID to which you would like to associate with this plan. |
+| `is_taxable` | `string` | No | Set to true if plan must be tax inclusive. |
+| `tax_exemption_id` | `string` | No | Unique ID of the tax exemption. |
+| `tax_exemption_code` | `string` | No | Unique code of the tax exemption. |
+| `description` | `string` | No | Short description regarding the plan. |
+| `store_markup_description` | `string` | No | Long Description regarding the plan. |
+| `can_charge_setup_fee_immediately` | `boolean` | No | Set this value to "true", if you want to enable upfront setup fees charges while creating or updating subscriptions with this plan. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  tag_id?: string,
+  tag_option_id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  label?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="addons full type">
+
+```text
+{
+  addon_code?: string,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="item_tax_preferences full type">
+
+```text
+{
+  tax_specification?: string,
+  tax_name?: string,
+  tax_percentage?: number,
+  tax_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `plan` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="plan full type">
+
+```text
+{
+  plan_code?: string | null,
+  name?: string | null,
+  description?: string | null,
+  store_markup_description?: string | null,
+  can_charge_setup_fee_immediately?: boolean | null,
+  status?: string | null,
+  product_id?: string | null,
+  account_id?: string | null,
+  account_name?: string | null,
+  trial_period?: number | null,
+  setup_fee?: number | null,
+  setup_fee_account_id?: string | null,
+  setup_fee_account_name?: string | null,
+  tags?: {
+    tag_option_id?: string | null,
+    is_tag_mandatory?: string | null,
+    tag_name?: string | null,
+    tag_id?: string | null,
+    tag_option_name?: string | null
+  }[] | null,
+  custom_fields?: {
+    customfield_id?: string | null,
+    is_active?: string | null,
+    show_in_all_pdf?: string | null,
+    value_formatted?: string | null,
+    data_type?: string | null,
+    index?: number | null,
+    label?: string | null,
+    show_on_pdf?: string | null,
+    placeholder?: string | null,
+    value?: string | null
+  }[] | null,
+  recurring_price?: number | null,
+  unit?: string | null,
+  interval?: number | null,
+  interval_unit?: string | null,
+  billing_cycles?: number | null,
+  url?: string | null,
+  tax_id?: string | null,
+  product_type?: string | null,
+  hsn_or_sac?: string | null,
+  sat_item_key_code?: string | null,
+  unitkey_code?: string | null,
+  item_tax_preferences?: {
+    tax_specification?: string | null,
+    tax_name?: string | null,
+    tax_percentage?: number | null,
+    tax_id?: string | null
+  }[] | null,
+  created_time?: string | null,
+  updated_time?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

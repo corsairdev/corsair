@@ -1,0 +1,684 @@
+---
+title: "Discourse API: Posts"
+sidebarTitle: "Posts"
+description: "Discourse API reference for Posts: 8 `discourse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Discourse API reference](/plugins/discourse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`posts.create`
+
+Creates a new topic, a new post, or a private message. Creates a topic (title + raw), a reply (topic_id + raw) or a private message (archetype private_message + target_recipients); it is public on the forum and notifies watchers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.discourse.api.posts.create({ title: 'Release notes for 2.4', raw: 'What changed in this release, one line per change.', category: 4 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | No | Required if creating a new topic or new private message. |
+| `raw` | `string` | Yes | — |
+| `topic_id` | `number` | No | Required if creating a new post. |
+| `category` | `number` | No | Optional if creating a new topic, and ignored if creating a new post. |
+| `target_recipients` | `string` | No | Required for private message, comma separated. |
+| `target_usernames` | `string` | No | Deprecated. Use target_recipients instead. |
+| `archetype` | `string` | No | Required for new private message. |
+| `created_at` | `string` | No | — |
+| `reply_to_post_number` | `number` | No | Optional, the post number to reply to inside a topic. |
+| `embed_url` | `string` | No | Provide a URL from a remote system to associate a forum topic with that URL, typically for using Discourse as a comments system for an external blog. |
+| `external_id` | `string` | No | Provide an external_id from a remote system to associate a forum topic with that id. |
+| `auto_track` | `boolean` | No | If false, the user will not track the topic. By default, the user will track the topic. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `avatar_template` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `raw` | `string \| null` | No | — |
+| `cooked` | `string \| null` | No | — |
+| `post_number` | `number \| null` | No | — |
+| `post_type` | `number \| null` | No | — |
+| `posts_count` | `number \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `reply_count` | `number \| null` | No | — |
+| `reply_to_post_number` | `string \| null \| null` | No | — |
+| `quote_count` | `number \| null` | No | — |
+| `incoming_link_count` | `number \| null` | No | — |
+| `reads` | `number \| null` | No | — |
+| `readers_count` | `number \| null` | No | — |
+| `score` | `number \| null` | No | — |
+| `yours` | `boolean \| null` | No | — |
+| `topic_id` | `number \| null` | No | — |
+| `topic_slug` | `string \| null` | No | — |
+| `display_username` | `string \| null \| null` | No | — |
+| `primary_group_name` | `string \| null \| null` | No | — |
+| `flair_name` | `string \| null \| null` | No | — |
+| `flair_url` | `string \| null \| null` | No | — |
+| `flair_bg_color` | `string \| null \| null` | No | — |
+| `flair_color` | `string \| null \| null` | No | — |
+| `flair_group_id` | `number \| null \| null` | No | — |
+| `badges_granted` | `any[] \| null` | No | — |
+| `version` | `number \| null` | No | — |
+| `can_edit` | `boolean \| null` | No | — |
+| `can_delete` | `boolean \| null` | No | — |
+| `can_recover` | `boolean \| null` | No | — |
+| `can_see_hidden_post` | `boolean \| null` | No | — |
+| `can_wiki` | `boolean \| null` | No | — |
+| `user_title` | `string \| null \| null` | No | — |
+| `bookmarked` | `boolean \| null` | No | — |
+| `actions_summary` | `object[] \| null` | No | — |
+| `moderator` | `boolean \| null` | No | — |
+| `admin` | `boolean \| null` | No | — |
+| `staff` | `boolean \| null` | No | — |
+| `user_id` | `number \| null` | No | — |
+| `draft_sequence` | `number \| null` | No | — |
+| `hidden` | `boolean \| null` | No | — |
+| `trust_level` | `number \| null` | No | — |
+| `deleted_at` | `string \| null \| null` | No | — |
+| `user_deleted` | `boolean \| null` | No | — |
+| `edit_reason` | `string \| null \| null` | No | — |
+| `can_view_edit_history` | `boolean \| null` | No | — |
+| `wiki` | `boolean \| null` | No | — |
+| `reviewable_id` | `number \| null \| null` | No | — |
+| `reviewable_score_count` | `number \| null` | No | — |
+| `reviewable_score_pending_count` | `number \| null` | No | — |
+| `post_url` | `string \| null` | No | — |
+| `post_localizations` | `any[] \| null` | No | — |
+| `mentioned_users` | `any[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="actions_summary full type">
+
+```text
+{
+  id?: number | null,
+  can_act?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`posts.delete`
+
+delete a single post. Cannot be undone. (DELETE /posts/&#123;id&#125;.json)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.discourse.api.posts.delete({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `force_destroy` | `boolean` | No | The `SiteSetting.can_permanently_delete` needs to be enabled first before this param can be used. Also this endpoint needs to be called first without `force_destroy` and then followed up with a second call 5 minutes later with `force_destroy` to permanently delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Discourse accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`posts.get`
+
+Retrieve a single post. This endpoint can be used to get the number of likes on a post using the actions_summary property in the response. actions_summary responses with the id of 2 signify a like. If there are no actions_summary items with the id of 2, that means there are 0 likes.
+
+**Risk:** `read`
+
+```ts
+await corsair.discourse.api.posts.get({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `avatar_template` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `cooked` | `string \| null` | No | — |
+| `post_number` | `number \| null` | No | — |
+| `post_type` | `number \| null` | No | — |
+| `posts_count` | `number \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `reply_count` | `number \| null` | No | — |
+| `reply_to_post_number` | `string \| null \| null` | No | — |
+| `quote_count` | `number \| null` | No | — |
+| `incoming_link_count` | `number \| null` | No | — |
+| `reads` | `number \| null` | No | — |
+| `readers_count` | `number \| null` | No | — |
+| `score` | `number \| null` | No | — |
+| `yours` | `boolean \| null` | No | — |
+| `topic_id` | `number \| null` | No | — |
+| `topic_slug` | `string \| null` | No | — |
+| `primary_group_name` | `string \| null \| null` | No | — |
+| `flair_name` | `string \| null \| null` | No | — |
+| `flair_url` | `string \| null \| null` | No | — |
+| `flair_bg_color` | `string \| null \| null` | No | — |
+| `flair_color` | `string \| null \| null` | No | — |
+| `flair_group_id` | `number \| null \| null` | No | — |
+| `version` | `number \| null` | No | — |
+| `can_edit` | `boolean \| null` | No | — |
+| `can_delete` | `boolean \| null` | No | — |
+| `can_recover` | `boolean \| null` | No | — |
+| `can_see_hidden_post` | `boolean \| null` | No | — |
+| `can_wiki` | `boolean \| null` | No | — |
+| `user_title` | `string \| null \| null` | No | — |
+| `bookmarked` | `boolean \| null` | No | — |
+| `raw` | `string \| null` | No | — |
+| `actions_summary` | `object[] \| null` | No | — |
+| `moderator` | `boolean \| null` | No | — |
+| `admin` | `boolean \| null` | No | — |
+| `staff` | `boolean \| null` | No | — |
+| `user_id` | `number \| null` | No | — |
+| `hidden` | `boolean \| null` | No | — |
+| `trust_level` | `number \| null` | No | — |
+| `deleted_at` | `string \| null \| null` | No | — |
+| `user_deleted` | `boolean \| null` | No | — |
+| `edit_reason` | `string \| null \| null` | No | — |
+| `can_view_edit_history` | `boolean \| null` | No | — |
+| `wiki` | `boolean \| null` | No | — |
+| `reviewable_id` | `number \| null \| null` | No | — |
+| `reviewable_score_count` | `number \| null` | No | — |
+| `reviewable_score_pending_count` | `number \| null` | No | — |
+| `post_url` | `string \| null` | No | — |
+| `mentioned_users` | `any[] \| null` | No | — |
+| `name` | `string \| null \| null` | No | — |
+| `display_username` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="actions_summary full type">
+
+```text
+{
+  id?: number | null,
+  count?: number | null,
+  acted?: boolean | null,
+  can_undo?: boolean | null,
+  can_act?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`posts.list`
+
+List latest posts across topics. (GET /posts.json)
+
+**Risk:** `read`
+
+```ts
+await corsair.discourse.api.posts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `before` | `number` | No | Load posts with an id lower than this value. Useful for pagination. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `latest_posts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="latest_posts full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null | null,
+  username?: string | null,
+  avatar_template?: string | null,
+  created_at?: string | null,
+  cooked?: string | null,
+  post_number?: number | null,
+  post_type?: number | null,
+  posts_count?: number | null,
+  updated_at?: string | null,
+  reply_count?: number | null,
+  reply_to_post_number?: string | null | null,
+  quote_count?: number | null,
+  incoming_link_count?: number | null,
+  reads?: number | null,
+  readers_count?: number | null,
+  score?: number | null,
+  yours?: boolean | null,
+  topic_id?: number | null,
+  topic_slug?: string | null,
+  topic_title?: string | null,
+  topic_html_title?: string | null,
+  category_id?: number | null,
+  display_username?: string | null | null,
+  primary_group_name?: string | null | null,
+  flair_name?: string | null | null,
+  flair_url?: string | null | null,
+  flair_bg_color?: string | null | null,
+  flair_color?: string | null | null,
+  flair_group_id?: string | null | null,
+  badges_granted?: any[] | null,
+  version?: number | null,
+  can_edit?: boolean | null,
+  can_delete?: boolean | null,
+  can_recover?: boolean | null,
+  can_see_hidden_post?: boolean | null,
+  can_wiki?: boolean | null,
+  user_title?: string | null | null,
+  bookmarked?: boolean | null,
+  raw?: string | null,
+  actions_summary?: {
+    id?: number | null,
+    can_act?: boolean | null
+  }[] | null,
+  moderator?: boolean | null,
+  admin?: boolean | null,
+  staff?: boolean | null,
+  user_id?: number | null,
+  hidden?: boolean | null,
+  trust_level?: number | null,
+  deleted_at?: string | null | null,
+  user_deleted?: boolean | null,
+  edit_reason?: string | null | null,
+  can_view_edit_history?: boolean | null,
+  wiki?: boolean | null,
+  excerpt?: string | null,
+  truncated?: boolean | null,
+  reviewable_id?: string | null | null,
+  reviewable_score_count?: number | null,
+  reviewable_score_pending_count?: number | null,
+  post_url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReplies
+
+`posts.listReplies`
+
+List replies to a post. (GET /posts/&#123;id&#125;/replies.json)
+
+**Risk:** `read`
+
+```ts
+await corsair.discourse.api.posts.listReplies({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null | null,
+  username?: string | null,
+  avatar_template?: string | null,
+  created_at?: string | null,
+  cooked?: string | null,
+  post_number?: number | null,
+  post_type?: number | null,
+  posts_count?: number | null,
+  updated_at?: string | null,
+  reply_count?: number | null,
+  reply_to_post_number?: number | null,
+  quote_count?: number | null,
+  incoming_link_count?: number | null,
+  reads?: number | null,
+  readers_count?: number | null,
+  score?: number | null,
+  yours?: boolean | null,
+  topic_id?: number | null,
+  topic_slug?: string | null,
+  display_username?: string | null | null,
+  primary_group_name?: string | null | null,
+  flair_name?: string | null | null,
+  flair_url?: string | null | null,
+  flair_bg_color?: string | null | null,
+  flair_color?: string | null | null,
+  flair_group_id?: number | null | null,
+  version?: number | null,
+  can_edit?: boolean | null,
+  can_delete?: boolean | null,
+  can_recover?: boolean | null,
+  can_see_hidden_post?: boolean | null,
+  can_wiki?: boolean | null,
+  user_title?: string | null | null,
+  reply_to_user?: {
+    id?: number | null,
+    username?: string | null,
+    name?: string | null,
+    avatar_template?: string | null
+  } | null,
+  bookmarked?: boolean | null,
+  actions_summary?: {
+    id?: number | null,
+    can_act?: boolean | null
+  }[] | null,
+  moderator?: boolean | null,
+  admin?: boolean | null,
+  staff?: boolean | null,
+  user_id?: number | null,
+  hidden?: boolean | null,
+  trust_level?: number | null,
+  deleted_at?: string | null | null,
+  user_deleted?: boolean | null,
+  edit_reason?: string | null | null,
+  can_view_edit_history?: boolean | null,
+  wiki?: boolean | null,
+  reviewable_id?: number | null | null,
+  reviewable_score_count?: number | null,
+  reviewable_score_pending_count?: number | null,
+  post_url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## lock
+
+`posts.lock`
+
+Lock a post from being edited. (PUT /posts/&#123;id&#125;/locked.json)
+
+**Risk:** `write`
+
+```ts
+await corsair.discourse.api.posts.lock({ id: 42, locked: 'true' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `locked` | `string` | Yes | Whether to lock the post (true/false) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locked` | `boolean \| null` | No | Whether the post is locked |
+
+
+
+---
+
+## performAction
+
+`posts.performAction`
+
+Like a post and other actions. (POST /post_actions.json)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.discourse.api.posts.performAction({ id: 42, post_action_type_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of the post to perform the action on |
+| `post_action_type_id` | `number` | Yes | The ID of the post action type (e.g., 2 for like) |
+| `flag_topic` | `boolean` | No | Whether to flag the entire topic |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the post |
+| `name` | `string \| null` | No | The name of the post author |
+| `username` | `string \| null` | No | The username of the post author |
+| `avatar_template` | `string \| null` | No | Template for the author's avatar URL |
+| `created_at` | `string \| null` | No | When the post was created |
+| `cooked` | `string \| null` | No | The HTML content of the post |
+| `post_number` | `number \| null` | No | The post number within the topic |
+| `post_type` | `number \| null` | No | The type of post |
+| `posts_count` | `number \| null` | No | Total posts count for the user |
+| `updated_at` | `string \| null` | No | When the post was last updated |
+| `reply_count` | `number \| null` | No | Number of replies to this post |
+| `reply_to_post_number` | `string \| null \| null` | No | Post number this post is replying to |
+| `quote_count` | `number \| null` | No | Number of times this post has been quoted |
+| `incoming_link_count` | `number \| null` | No | Number of incoming links to this post |
+| `reads` | `number \| null` | No | Number of reads |
+| `readers_count` | `number \| null` | No | Number of readers |
+| `score` | `number \| null` | No | Post score |
+| `yours` | `boolean \| null` | No | Whether this post belongs to the current user |
+| `topic_id` | `number \| null` | No | ID of the topic this post belongs to |
+| `topic_slug` | `string \| null` | No | Slug of the topic this post belongs to |
+| `display_username` | `string \| null` | No | Display username of the post author |
+| `primary_group_name` | `string \| null \| null` | No | Primary group name of the author |
+| `flair_name` | `string \| null \| null` | No | Flair name of the author |
+| `flair_url` | `string \| null \| null` | No | Flair URL of the author |
+| `flair_bg_color` | `string \| null \| null` | No | Flair background color of the author |
+| `flair_color` | `string \| null \| null` | No | Flair color of the author |
+| `flair_group_id` | `number \| null \| null` | No | Flair group ID of the author |
+| `badges_granted` | `any[] \| null` | No | Badges granted to the user |
+| `version` | `number \| null` | No | Version number of the post |
+| `can_edit` | `boolean \| null` | No | Whether the current user can edit this post |
+| `can_delete` | `boolean \| null` | No | Whether the current user can delete this post |
+| `can_recover` | `boolean \| null` | No | Whether the current user can recover this post |
+| `can_see_hidden_post` | `boolean \| null` | No | Whether the current user can see hidden posts |
+| `can_wiki` | `boolean \| null` | No | Whether the current user can wiki this post |
+| `user_title` | `string \| null \| null` | No | Title of the post author |
+| `bookmarked` | `boolean \| null` | No | Whether the post is bookmarked by the current user |
+| `actions_summary` | `object[] \| null` | No | Summary of actions performed on this post |
+| `moderator` | `boolean \| null` | No | Whether the post author is a moderator |
+| `admin` | `boolean \| null` | No | Whether the post author is an admin |
+| `staff` | `boolean \| null` | No | Whether the post author is staff |
+| `user_id` | `number \| null` | No | ID of the post author |
+| `hidden` | `boolean \| null` | No | Whether the post is hidden |
+| `trust_level` | `number \| null` | No | Trust level of the post author |
+| `deleted_at` | `string \| null \| null` | No | When the post was deleted |
+| `user_deleted` | `boolean \| null` | No | Whether the post was deleted by the user |
+| `edit_reason` | `string \| null \| null` | No | Reason for the last edit |
+| `can_view_edit_history` | `boolean \| null` | No | Whether the current user can view edit history |
+| `wiki` | `boolean \| null` | No | Whether this is a wiki post |
+| `reviewable_id` | `number \| null \| null` | No | ID of the reviewable if this post is under review |
+| `reviewable_score_count` | `number \| null` | No | Number of reviewable scores |
+| `reviewable_score_pending_count` | `number \| null` | No | Number of pending reviewable scores |
+| `post_url` | `string \| null` | No | URL of the post |
+
+<AccordionGroup>
+<Accordion title="actions_summary full type">
+
+```text
+{
+  id?: number | null,
+  count?: number | null,
+  acted?: boolean | null,
+  can_undo?: boolean | null,
+  can_act?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`posts.update`
+
+Update a single post. (PUT /posts/&#123;id&#125;.json)
+
+**Risk:** `write`
+
+```ts
+await corsair.discourse.api.posts.update({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `post` | `object` | No | — |
+| `bypass_bump` | `boolean` | No | Skip bumping the topic when updating the post. Requires staff or TL4 permissions. |
+
+<AccordionGroup>
+<Accordion title="post full type">
+
+```text
+{
+  raw: string,
+  edit_reason?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="post full type">
+
+```text
+{
+  id?: number | null,
+  username?: string | null,
+  avatar_template?: string | null,
+  created_at?: string | null,
+  cooked?: string | null,
+  post_number?: number | null,
+  post_type?: number | null,
+  posts_count?: number | null,
+  updated_at?: string | null,
+  reply_count?: number | null,
+  reply_to_post_number?: string | null | null,
+  quote_count?: number | null,
+  incoming_link_count?: number | null,
+  reads?: number | null,
+  readers_count?: number | null,
+  score?: number | null,
+  yours?: boolean | null,
+  topic_id?: number | null,
+  topic_slug?: string | null,
+  primary_group_name?: string | null | null,
+  flair_name?: string | null | null,
+  flair_url?: string | null | null,
+  flair_bg_color?: string | null | null,
+  flair_color?: string | null | null,
+  flair_group_id?: number | null | null,
+  badges_granted?: any[] | null,
+  version?: number | null,
+  can_edit?: boolean | null,
+  can_delete?: boolean | null,
+  can_recover?: boolean | null,
+  can_see_hidden_post?: boolean | null,
+  can_wiki?: boolean | null,
+  user_title?: string | null | null,
+  bookmarked?: boolean | null,
+  raw?: string | null,
+  actions_summary?: {
+    id?: number | null,
+    can_act?: boolean | null
+  }[] | null,
+  moderator?: boolean | null,
+  admin?: boolean | null,
+  staff?: boolean | null,
+  user_id?: number | null,
+  draft_sequence?: number | null,
+  hidden?: boolean | null,
+  trust_level?: number | null,
+  deleted_at?: string | null | null,
+  user_deleted?: boolean | null,
+  edit_reason?: string | null | null,
+  can_view_edit_history?: boolean | null,
+  wiki?: boolean | null,
+  reviewable_id?: number | null | null,
+  reviewable_score_count?: number | null,
+  reviewable_score_pending_count?: number | null,
+  post_url?: string | null,
+  post_localizations?: any[] | null,
+  mentioned_users?: any[] | null,
+  name?: string | null | null,
+  display_username?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

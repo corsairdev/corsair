@@ -1,0 +1,644 @@
+---
+title: "PingOne API: Snapshots"
+sidebarTitle: "Snapshots"
+description: "PingOne API reference for Snapshots: 6 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`snapshots.create`
+
+Generates a snapshot of a configuration resource, identified by `baseResourceURL`; with `expand=all` its dependencies are stored with it. Each later call for the same resource stores a new version with a new snapshot ID. Needs the PingOne permission `promotion:create:snapshot`.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.snapshots.create({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', baseResourceURL: 'https://api.pingone.com/v1/environments/abfba8f6-49eb-49f5-a5d9-80ad5c98f9f6/applications/b6fcccdf-0bb2-42bc-b0aa-2431d158521a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `expand` | `string` | No | — |
+| `baseResourceURL` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getLatest
+
+`snapshots.getLatest`
+
+Returns the latest snapshot information for the specified configuration resource. Any `configuration` attributes specified that contain sensitive information in plain text (such as, display names, client secrets, passwords) are masked in the response, and aren't available to any caller, even administrators. Refer to Snapshots data model. Needs the PingOne permission `promotion:read:snapshot`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.snapshots.getLatest({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', snapshotID: '2f991459-b342-5dd8-abff-2107f66fcabf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `snapshotID` | `string` | Yes | The ID of the snapshot. |
+| `expand` | `string` | No | — |
+| `filter` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## listEmbedded
+
+`snapshots.listEmbedded`
+
+Returns the list of embedded snapshots for the configuration resource. An embedded snapshot is a snapshot created when you call promotions.create to create a promotion. Any `configuration` attributes specified that contain sensitive information in plain text (such as, display names, client secrets, passwords) are masked in the response, and aren't available to any caller, even administrators. Refer to Snapshots data model. Pagination's supported for the list of embedded snapshots. There are `next` links in the response `_links` section that you can use to get the next page of embedded snapshots. Needs the PingOne permission `promotion:read:snapshot`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.snapshots.listEmbedded({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', snapshotID: '2f991459-b342-5dd8-abff-2107f66fcabf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `snapshotID` | `string` | Yes | The ID of the snapshot. |
+| `attributes` | `string` | No | Specifies which attributes to include in the response. See Paging and ordering collections for more information. |
+| `filter` | `string` | No | `resourceCategory` (eq) |
+| `limit` | `string` | No | The most embedded snapshots to return on one page. |
+| `cursor` | `string` | No | The page to return: the `cursor` value from the `_links.next` href of the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  next?: {
+    href?: string | null
+  } | null,
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  referencedResources?: {
+    _links?: {
+      environment?: {
+        href?: string | null
+      } | null,
+      self?: {
+        href?: string | null
+      } | null
+    } | null,
+    id?: string | null,
+    environment?: {
+      id?: string | null
+    } | null,
+    snapshotId?: string | null,
+    resource?: {
+      id?: string | null,
+      name?: string | null,
+      category?: string | null
+    } | null,
+    createdAt?: string | null,
+    startedAt?: string | null,
+    completedAt?: string | null,
+    status?: string | null,
+    resourceUrl?: string | null,
+    configuration?: {
+      _links?: {
+        self?: {
+          href?: string | null
+        } | null,
+        environment?: {
+          href?: string | null
+        } | null,
+        theme?: {
+          href?: string | null
+        } | null,
+        actions?: {
+          href?: string | null
+        } | null,
+        signOnPolicy?: {
+          href?: string | null
+        } | null,
+        population?: {
+          href?: string | null
+        } | null,
+        attributes?: {
+          href?: string | null
+        } | null,
+        secret?: {
+          href?: string | null
+        } | null,
+        grants?: {
+          href?: string | null
+        } | null,
+        signOnPolicyAssignments?: {
+          href?: string | null
+        } | null,
+        application?: {
+          href?: string | null
+        } | null,
+        resource?: {
+          href?: string | null
+        } | null,
+        scopes?: {
+          href?: string | null
+        } | null
+      } | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      id?: string | null,
+      template?: string | null,
+      default?: boolean | null,
+      configuration?: {
+        logoType?: string | null,
+        logo?: {
+          href?: string | null,
+          id?: string | null
+        } | null,
+        backgroundColor?: string | null,
+        backgroundType?: string | null,
+        bodyTextColor?: string | null,
+        cardColor?: string | null,
+        headingTextColor?: string | null,
+        linkTextColor?: string | null,
+        buttonColor?: string | null,
+        buttonTextColor?: string | null,
+        name?: string | null,
+        backgroundOutlineColor?: string | null,
+        foregroundMainColor?: string | null,
+        foregroundHighlightColor?: string | null
+      } | null,
+      modified?: string | null,
+      name?: string | null,
+      description?: string | null,
+      userCount?: number | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      preferredLanguage?: string | null,
+      theme?: {
+        id?: string | null
+      } | null,
+      type?: string | null,
+      hidden?: boolean | null,
+      signOnPolicy?: {
+        id?: string | null
+      } | null,
+      priority?: number | null,
+      socialProviders?: {
+        id?: string | null
+      }[] | null,
+      registration?: {
+        enabled?: boolean | null,
+        population?: {
+          id?: string | null
+        } | null
+      } | null,
+      recovery?: {
+        enabled?: boolean | null
+      } | null,
+      enabled?: boolean | null,
+      protocol?: string | null,
+      assignActorRoles?: boolean | null,
+      responseTypes?: string[] | null,
+      grantTypes?: string[] | null,
+      tokenEndpointAuthMethod?: string | null,
+      pkceEnforcement?: string | null,
+      postLogoutRedirectUris?: string[] | null,
+      parRequirement?: string | null,
+      devicePollingInterval?: number | null,
+      redirectUris?: string[] | null,
+      parTimeout?: number | null,
+      deviceTimeout?: number | null,
+      resource?: {
+        id?: string | null
+      } | null,
+      application?: {
+        id?: string | null
+      } | null,
+      scopes?: {
+        id?: string | null
+      }[] | null,
+      schemaAttributes?: string[] | null
+    } | null,
+    referencedResources?: string[] | null,
+    versionedAt?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versions.get
+
+`snapshots.versions.get`
+
+Returns the version information for the snapshot of the specified configuration resource. Any `configuration` attributes specified that contain sensitive information in plain text (such as, display names, client secrets, passwords) are masked in the response, and aren't available to any caller, even administrators. Refer to Snapshots data model. Needs the PingOne permission `promotion:read:snapshot`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.snapshots.versions.get({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	snapshotID: '2f991459-b342-5dd8-abff-2107f66fcabf',
+	versionID: 'b9e7b12c-eac0-5214-9ca5-863a44d57c05',
+	attributes: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `snapshotID` | `string` | Yes | The ID of the snapshot. |
+| `versionID` | `string` | Yes | The ID of the version. |
+| `expand` | `string` | No | — |
+| `attributes` | `string` | Yes | — |
+| `filter` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## versions.list
+
+`snapshots.versions.list`
+
+Returns the version information for all versions of the snapshot of the specified configuration resource. Any `configuration` attributes specified that contain sensitive information in plain text (such as, display names, client secrets, passwords) are masked in the response, and aren't available to any caller, even administrators. Refer to Snapshots data model. Needs the PingOne permission `promotion:read:snapshot`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.snapshots.versions.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', snapshotID: '2f991459-b342-5dd8-abff-2107f66fcabf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `snapshotID` | `string` | Yes | The ID of the snapshot. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  versions?: {
+    _embedded?: Record<string, {
+    }> | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        name?: string | null,
+        profile?: string | null,
+        title?: string | null,
+        type?: string | null
+      } | null
+    } | null,
+    completedAt?: string | null,
+    configuration?: string | null,
+    createdAt?: string | null,
+    environment?: {
+      id?: string | null
+    } | null,
+    error?: string | null,
+    errorCode?: number | null,
+    id?: string | null,
+    importMetadata?: Record<string, {
+    }> | null,
+    referencedResources?: string[] | null,
+    resource?: {
+      category?: string | null,
+      id?: string | null,
+      name?: string | null
+    } | null,
+    resourceUrl?: string | null,
+    snapshotId?: string | null,
+    startedAt?: string | null,
+    status?: string | null,
+    versionedAt?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versions.listEmbedded
+
+`snapshots.versions.listEmbedded`
+
+Returns the list of embedded snapshots for the specified configuration resource. An embedded snapshot is a snapshot created when you call promotions.create to create a promotion. Any `configuration` attributes specified that contain sensitive information in plain text (such as, display names, client secrets, passwords) are masked in the response, and aren't available to any caller, even administrators. Refer to Snapshots data model. Pagination's supported for the list of embedded snapshots. There are `next` links in the response `_links` section that you can use to get the next page of embedded snapshots. Plus, count and size attributes are available now. Needs the PingOne permission `promotion:read:snapshot`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.snapshots.versions.listEmbedded({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', snapshotID: '2f991459-b342-5dd8-abff-2107f66fcabf', versionID: 'b9e7b12c-eac0-5214-9ca5-863a44d57c05' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `snapshotID` | `string` | Yes | The ID of the snapshot. |
+| `versionID` | `string` | Yes | The ID of the version. |
+| `attributes` | `string` | No | Specifies which attributes to include in the response. See Paging and ordering collections for more information. |
+| `filter` | `string` | No | `resourceCategory` (eq) |
+| `limit` | `string` | No | The most embedded snapshots to return on one page. |
+| `cursor` | `string` | No | The page to return: the `cursor` value from the `_links.next` href of the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  next?: {
+    href?: string | null
+  } | null,
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  referencedResources?: {
+    _links?: {
+      environment?: {
+        href?: string | null
+      } | null,
+      self?: {
+        href?: string | null
+      } | null
+    } | null,
+    id?: string | null,
+    environment?: {
+      id?: string | null
+    } | null,
+    snapshotId?: string | null,
+    resource?: {
+      id?: string | null,
+      name?: string | null,
+      category?: string | null
+    } | null,
+    createdAt?: string | null,
+    startedAt?: string | null,
+    completedAt?: string | null,
+    status?: string | null,
+    resourceUrl?: string | null,
+    configuration?: {
+      _links?: {
+        self?: {
+          href?: string | null
+        } | null,
+        environment?: {
+          href?: string | null
+        } | null,
+        theme?: {
+          href?: string | null
+        } | null,
+        actions?: {
+          href?: string | null
+        } | null,
+        signOnPolicy?: {
+          href?: string | null
+        } | null,
+        population?: {
+          href?: string | null
+        } | null,
+        attributes?: {
+          href?: string | null
+        } | null,
+        secret?: {
+          href?: string | null
+        } | null,
+        grants?: {
+          href?: string | null
+        } | null,
+        signOnPolicyAssignments?: {
+          href?: string | null
+        } | null,
+        application?: {
+          href?: string | null
+        } | null,
+        resource?: {
+          href?: string | null
+        } | null,
+        scopes?: {
+          href?: string | null
+        } | null
+      } | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      id?: string | null,
+      template?: string | null,
+      default?: boolean | null,
+      configuration?: {
+        logoType?: string | null,
+        logo?: {
+          href?: string | null,
+          id?: string | null
+        } | null,
+        backgroundColor?: string | null,
+        backgroundType?: string | null,
+        bodyTextColor?: string | null,
+        cardColor?: string | null,
+        headingTextColor?: string | null,
+        linkTextColor?: string | null,
+        buttonColor?: string | null,
+        buttonTextColor?: string | null,
+        name?: string | null,
+        backgroundOutlineColor?: string | null,
+        foregroundMainColor?: string | null,
+        foregroundHighlightColor?: string | null
+      } | null,
+      modified?: string | null,
+      name?: string | null,
+      description?: string | null,
+      userCount?: number | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      preferredLanguage?: string | null,
+      theme?: {
+        id?: string | null
+      } | null,
+      type?: string | null,
+      hidden?: boolean | null,
+      signOnPolicy?: {
+        id?: string | null
+      } | null,
+      priority?: number | null,
+      socialProviders?: {
+        id?: string | null
+      }[] | null,
+      registration?: {
+        enabled?: boolean | null,
+        population?: {
+          id?: string | null
+        } | null
+      } | null,
+      recovery?: {
+        enabled?: boolean | null
+      } | null,
+      enabled?: boolean | null,
+      protocol?: string | null,
+      assignActorRoles?: boolean | null,
+      responseTypes?: string[] | null,
+      grantTypes?: string[] | null,
+      tokenEndpointAuthMethod?: string | null,
+      pkceEnforcement?: string | null,
+      postLogoutRedirectUris?: string[] | null,
+      parRequirement?: string | null,
+      devicePollingInterval?: number | null,
+      redirectUris?: string[] | null,
+      parTimeout?: number | null,
+      deviceTimeout?: number | null,
+      resource?: {
+        id?: string | null
+      } | null,
+      application?: {
+        id?: string | null
+      } | null,
+      scopes?: {
+        id?: string | null
+      }[] | null,
+      schemaAttributes?: string[] | null
+    } | null,
+    referencedResources?: string[] | null,
+    versionedAt?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

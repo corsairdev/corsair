@@ -1,0 +1,465 @@
+---
+title: "Hail API: Agents"
+sidebarTitle: "Agents"
+description: "Hail API reference for Agents: 5 `hail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hail API reference](/plugins/hail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`agents.create`
+
+Create an agent. Route numbers to it with PATCH /numbers/&#123;id&#125;, or place calls with it via agent_id on POST /calls.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hail.api.agents.create({ name: 'Front desk', system_prompt: 'Tell callers what to bring to their appointment.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Display name, unique per organization. |
+| `system_prompt` | `string` | Yes | Task instructions, sent as the agent's leading system message. |
+| `first_message` | `string \| null` | No | Opening line spoken after the AI line. It is said as written, except that a hello the AI line already said is usually left out (not on your own model). On inbound calls with the default AI line, that line goes after its first sentence. Omitted, empty or only spaces: the agent waits for the other side to speak first. |
+| `recording_enabled` | `boolean \| null` | No | Null inherits the workspace recording choice; true or false sets recording for this agent's calls, whatever the workspace setting. |
+| `ai_disclosure` | `boolean` | No | Speak the AI line first on every call. Enabled by default. Disable only if you have verified the disclosure is not required (47 CFR 64.1200(b)(1) and several AI bot-disclosure laws). Hail does not verify this for you. |
+| `ai_disclosure_line` | `string \| null` | No | The AI line this agent speaks. '&#123;org&#125;' is replaced by the organization's name. Omitted, empty or only spaces: the workspace line, else Hail's built-in line for the call's direction. |
+| `voice_config` | `object` | No | — |
+| `tools` | `string[] \| null` | No | Agent tools to allow. Omitted: every tool the organization's channels support. Empty list: only the tools every call keeps (end_call, extend_call, send_dtmf and wait_for_other_party, plus Hail's settings guide when a workspace member is on the line, and search_knowledge when the agent answers from the knowledge base). HTTP tools stay on. |
+| `max_duration_seconds` | `number \| null` | No | Soft cap per call in seconds (60..3600). Omitted: the workspace limit. The agent can add time with the extend_call tool when a task needs it. |
+| `handover_max_duration_seconds` | `number \| null` | No | Call limit in seconds (60..3600) once a handover contact answers, counted from the answer. Omitted: 1800 (30 minutes). |
+| `voice_enabled` | `boolean` | No | Answer calls on numbers that route calls to this agent. |
+| `sms_enabled` | `boolean` | No | Answer texts on numbers that route texts to this agent. |
+| `email_enabled` | `boolean` | No | Answer email on addresses that route email to this agent. |
+| `knowledge` | `boolean` | No | Answer from the workspace's knowledge base (POST /v1/knowledge/documents) on calls, texts and email. Needs the knowledge base turned on for the workspace (403 otherwise). |
+| `integration_tools` | `string[]` | No | Tools of the workspace's connected tools to turn on, for example zendesk_find_tickets, zendesk_create_ticket, zendesk_update_ticket. Separate from `tools`, which lists built-in tools only. Each needs the integration connected (GET /v1/integrations/connections); until then the agent answers without it. |
+| `status` | `live \| paused` | No | 'paused' agents do not answer; calls to their numbers fail with end_reason 'no_agent'. |
+| `handover_contacts` | `object[]` | No | People the agent may hand a live call to, in order. The agent never sees their numbers. |
+| `http_tools` | `object[]` | No | Your APIs the agent may call during calls, texts and email (up to 10). Each request is signed with the agent's http_tool_secret; see docs/public/agents.md. |
+
+<AccordionGroup>
+<Accordion title="voice_config full type">
+
+```text
+{
+  tts?: cartesia,
+  vad?: silero,
+  turn_detection?: livekit,
+  voice_id?: string | null,
+  language?: ar | bg | bn | cs | da | de | el | en | es | fi | fr | gu | he | hi | hr | hu | id | it | ja | kn | ko | mr | ms | nl | no | pl | pt | ro | ru | sk | sv | ta | te | th | tl | tr | uk | vi | zh | null,
+  voice_provider?: cartesia | elevenlabs | gemini | xai | assemblyai | null
+}
+```
+</Accordion>
+
+<Accordion title="handover_contacts full type">
+
+```text
+{
+  contact_id: string,
+  note: string
+}[]
+```
+</Accordion>
+
+<Accordion title="http_tools full type">
+
+```text
+{
+  name: string,
+  description: string,
+  url: string,
+  parameters?: {
+  },
+  headers?: Record<string, string> | null,
+  timeout_seconds?: number,
+  wait_message?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  organization_id?: string | null,
+  name?: string | null,
+  system_prompt?: string | null,
+  first_message?: string | null | null,
+  recording_enabled?: boolean | null | null,
+  ai_disclosure?: boolean | null,
+  ai_disclosure_line?: string | null | null,
+  voice_config?: {
+  } | null,
+  tools?: string[] | null | null,
+  max_duration_seconds?: number | null | null,
+  handover_max_duration_seconds?: number | null | null,
+  voice_enabled?: boolean | null,
+  sms_enabled?: boolean | null,
+  email_enabled?: boolean | null,
+  knowledge?: boolean | null,
+  integration_tools?: string[] | null,
+  status?: string | null,
+  handover_contacts?: {
+    contact_id?: string | null,
+    name?: string | null,
+    phone_e164?: string | null | null,
+    note?: string | null
+  }[] | null,
+  http_tools?: {
+    name?: string | null,
+    description?: string | null,
+    url?: string | null,
+    parameters?: {
+    } | null,
+    header_names?: string[] | null,
+    timeout_seconds?: number | null,
+    wait_message?: string | null | null
+  }[] | null,
+  http_tool_secret?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`agents.delete`
+
+Delete an agent. Its steps in call flows lose their agent, and a number whose call flow can no longer answer is unregistered for inbound calls first and rings out again. Numbers that routed texts to it go back to webhooks only. Addresses it answered stop getting replies.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hail.api.agents.delete({ agent_id: '31559560-5f99-404d-86c3-e66399e5d83f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`agents.get`
+
+Fetch one agent by id, including its instructions and voice settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.hail.api.agents.get({ agent_id: '31559560-5f99-404d-86c3-e66399e5d83f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  organization_id?: string | null,
+  name?: string | null,
+  system_prompt?: string | null,
+  first_message?: string | null | null,
+  recording_enabled?: boolean | null | null,
+  ai_disclosure?: boolean | null,
+  ai_disclosure_line?: string | null | null,
+  voice_config?: {
+  } | null,
+  tools?: string[] | null | null,
+  max_duration_seconds?: number | null | null,
+  handover_max_duration_seconds?: number | null | null,
+  voice_enabled?: boolean | null,
+  sms_enabled?: boolean | null,
+  email_enabled?: boolean | null,
+  knowledge?: boolean | null,
+  integration_tools?: string[] | null,
+  status?: string | null,
+  handover_contacts?: {
+    contact_id?: string | null,
+    name?: string | null,
+    phone_e164?: string | null | null,
+    note?: string | null
+  }[] | null,
+  http_tools?: {
+    name?: string | null,
+    description?: string | null,
+    url?: string | null,
+    parameters?: {
+    } | null,
+    header_names?: string[] | null,
+    timeout_seconds?: number | null,
+    wait_message?: string | null | null
+  }[] | null,
+  http_tool_secret?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`agents.list`
+
+List the organization's agents, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.hail.api.agents.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  items?: {
+    id?: string | null,
+    organization_id?: string | null,
+    name?: string | null,
+    system_prompt?: string | null,
+    first_message?: string | null | null,
+    recording_enabled?: boolean | null | null,
+    ai_disclosure?: boolean | null,
+    ai_disclosure_line?: string | null | null,
+    voice_config?: {
+    } | null,
+    tools?: string[] | null | null,
+    max_duration_seconds?: number | null | null,
+    handover_max_duration_seconds?: number | null | null,
+    voice_enabled?: boolean | null,
+    sms_enabled?: boolean | null,
+    email_enabled?: boolean | null,
+    knowledge?: boolean | null,
+    integration_tools?: string[] | null,
+    status?: string | null,
+    handover_contacts?: {
+      contact_id?: string | null,
+      name?: string | null,
+      phone_e164?: string | null | null,
+      note?: string | null
+    }[] | null,
+    http_tools?: {
+      name?: string | null,
+      description?: string | null,
+      url?: string | null,
+      parameters?: {
+      } | null,
+      header_names?: string[] | null,
+      timeout_seconds?: number | null,
+      wait_message?: string | null | null
+    }[] | null,
+    http_tool_secret?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`agents.update`
+
+Change some fields. Fields left out keep their value; null clears first_message, ai_disclosure_line, tools, max_duration_seconds or handover_max_duration_seconds. Live calls keep the settings they started with. handover_contacts replaces the list; [] clears it and null leaves it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hail.api.agents.update({ name: 'Front desk', agent_id: '31559560-5f99-404d-86c3-e66399e5d83f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `name` | `string \| null` | No | New display name. |
+| `system_prompt` | `string \| null` | No | New task instructions. |
+| `first_message` | `string \| null` | No | New opening line; null, empty or only spaces makes the agent wait for the other side. A hello the AI line already said is usually left out (not on your own model). |
+| `recording_enabled` | `boolean \| null` | No | Null inherits workspace recording; true or false sets it for this agent's calls. |
+| `ai_disclosure` | `boolean \| null` | No | Whether the AI line is spoken first. |
+| `ai_disclosure_line` | `string \| null` | No | New AI line template ('&#123;org&#125;' = organization name); null, empty or only spaces returns to the workspace line. |
+| `voice_config` | `object \| null` | No | New TTS voice and language settings. |
+| `tools` | `string[] \| null` | No | New allowed tools; null allows every tool. Calls always keep end_call, extend_call, send_dtmf and wait_for_other_party, plus Hail's settings guide when a workspace member is on the line, and search_knowledge when the agent answers from the knowledge base. |
+| `max_duration_seconds` | `number \| null` | No | New soft cap per call; null returns to the workspace limit. The agent can add time with the extend_call tool when a task needs it. |
+| `handover_max_duration_seconds` | `number \| null` | No | New call limit after a handover contact answers; null returns to 1800 (30 minutes). |
+| `voice_enabled` | `boolean \| null` | No | Whether the agent answers calls. |
+| `sms_enabled` | `boolean \| null` | No | Whether the agent answers texts. |
+| `email_enabled` | `boolean \| null` | No | Whether the agent answers email. |
+| `knowledge` | `boolean \| null` | No | Whether the agent answers from the workspace's knowledge base. Turning it on needs the knowledge base turned on for the workspace (403 otherwise). |
+| `integration_tools` | `string[] \| null` | No | Integration tools to turn on (replaces the list; [] turns them all off; null leaves it). See POST /v1/agents. |
+| `status` | `live \| paused \| null` | No | 'live' or 'paused'. |
+| `handover_contacts` | `object[] \| null` | No | New handover list; replaces the old one. [] removes all; null leaves it. |
+| `http_tools` | `object[] \| null` | No | New HTTP tool list; replaces the old one. [] removes all; null leaves it. A tool sent without headers keeps the saved headers of the tool with the same name. |
+
+<AccordionGroup>
+<Accordion title="voice_config full type">
+
+```text
+{
+  tts?: cartesia,
+  vad?: silero,
+  turn_detection?: livekit,
+  voice_id?: string | null,
+  language?: ar | bg | bn | cs | da | de | el | en | es | fi | fr | gu | he | hi | hr | hu | id | it | ja | kn | ko | mr | ms | nl | no | pl | pt | ro | ru | sk | sv | ta | te | th | tl | tr | uk | vi | zh | null,
+  voice_provider?: cartesia | elevenlabs | gemini | xai | assemblyai | null
+} | null
+```
+</Accordion>
+
+<Accordion title="handover_contacts full type">
+
+```text
+{
+  contact_id: string,
+  note: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="http_tools full type">
+
+```text
+{
+  name: string,
+  description: string,
+  url: string,
+  parameters?: {
+  },
+  headers?: Record<string, string> | null,
+  timeout_seconds?: number,
+  wait_message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  organization_id?: string | null,
+  name?: string | null,
+  system_prompt?: string | null,
+  first_message?: string | null | null,
+  recording_enabled?: boolean | null | null,
+  ai_disclosure?: boolean | null,
+  ai_disclosure_line?: string | null | null,
+  voice_config?: {
+  } | null,
+  tools?: string[] | null | null,
+  max_duration_seconds?: number | null | null,
+  handover_max_duration_seconds?: number | null | null,
+  voice_enabled?: boolean | null,
+  sms_enabled?: boolean | null,
+  email_enabled?: boolean | null,
+  knowledge?: boolean | null,
+  integration_tools?: string[] | null,
+  status?: string | null,
+  handover_contacts?: {
+    contact_id?: string | null,
+    name?: string | null,
+    phone_e164?: string | null | null,
+    note?: string | null
+  }[] | null,
+  http_tools?: {
+    name?: string | null,
+    description?: string | null,
+    url?: string | null,
+    parameters?: {
+    } | null,
+    header_names?: string[] | null,
+    timeout_seconds?: number | null,
+    wait_message?: string | null | null
+  }[] | null,
+  http_tool_secret?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

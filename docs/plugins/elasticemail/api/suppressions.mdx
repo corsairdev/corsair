@@ -1,0 +1,606 @@
+---
+title: "Elastic Email API: Suppressions"
+sidebarTitle: "Suppressions"
+description: "Elastic Email API reference for Suppressions: 4 `elasticemail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Elastic Email API reference](/plugins/elasticemail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMany
+
+`suppressions.addMany`
+
+Suppresses up to 1,000 recipients for one specified reason. Required Access Level: ModifyContacts, ModifySuppressions.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticemail.api.suppressions.addMany({
+	Emails: ['jane.doe@northwind.test'],
+	Type: 'Bounced',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `impersonateAs` | `string` | No | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. |
+| `Emails` | `string[]` | Yes | Email addresses to suppress. A request may contain at most 1,000. |
+| `Type` | `Bounced \| Unsubscribed \| Complained` | Yes | Why an address must not receive email. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | — |
+| `data` | `object \| null` | No | Recipients added to the suppression list. |
+| `blockers` | `object[] \| null` | No | — |
+| `next_steps` | `object[] \| null` | No | — |
+| `agent_notes` | `object[] \| null` | No | — |
+| `poll` | `object \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  Items?: {
+    Email?: string | null,
+    Type?: string | null,
+    FriendlyErrorMessage?: string | null,
+    ErrorCode?: number | null | null,
+    DateUpdated?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="blockers full type">
+
+```text
+{
+  code?: string | null,
+  title?: string | null,
+  detail?: string | null,
+  actor?: string | null,
+  subject?: string | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next_steps full type">
+
+```text
+{
+  id?: string | null,
+  actor?: string | null,
+  title?: string | null,
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  dns_record?: {
+    type?: string | null,
+    name?: string | null,
+    value?: string | null
+  } | null,
+  request_body?: {
+    content_type?: string | null,
+    parts?: {
+      name?: string | null,
+      content_type?: string | null,
+      required?: boolean | null,
+      repeatable?: boolean | null
+    }[] | null
+  } | null,
+  clears?: string[] | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="agent_notes full type">
+
+```text
+{
+  code?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="poll full type">
+
+```text
+{
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  after_seconds?: number | null,
+  max_attempts?: number | null,
+  until_state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  limit?: number | null,
+  offset?: number | null,
+  has_more?: boolean | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`suppressions.delete`
+
+Removes one suppressed recipient after the caller confirms a person has approved removal for its particular reason. Required Access Level: ModifyContacts, ModifySuppressions.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.elasticemail.api.suppressions.delete({ email: 'jane.doe@northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Suppressed email address to remove. |
+| `humanApproved` | `boolean` | No | Set to true only after a person has approved removal after inspecting the suppression. This confirmation is not independently verifiable by the API. |
+| `impersonateAs` | `string` | No | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | — |
+| `data` | `object \| null` | No | A suppressed recipient and the reason it cannot receive email. |
+| `blockers` | `object[] \| null` | No | — |
+| `next_steps` | `object[] \| null` | No | — |
+| `agent_notes` | `object[] \| null` | No | — |
+| `poll` | `object \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  Email?: string | null,
+  Type?: string | null,
+  FriendlyErrorMessage?: string | null,
+  ErrorCode?: number | null | null,
+  DateUpdated?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="blockers full type">
+
+```text
+{
+  code?: string | null,
+  title?: string | null,
+  detail?: string | null,
+  actor?: string | null,
+  subject?: string | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next_steps full type">
+
+```text
+{
+  id?: string | null,
+  actor?: string | null,
+  title?: string | null,
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  dns_record?: {
+    type?: string | null,
+    name?: string | null,
+    value?: string | null
+  } | null,
+  request_body?: {
+    content_type?: string | null,
+    parts?: {
+      name?: string | null,
+      content_type?: string | null,
+      required?: boolean | null,
+      repeatable?: boolean | null
+    }[] | null
+  } | null,
+  clears?: string[] | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="agent_notes full type">
+
+```text
+{
+  code?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="poll full type">
+
+```text
+{
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  after_seconds?: number | null,
+  max_attempts?: number | null,
+  until_state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  limit?: number | null,
+  offset?: number | null,
+  has_more?: boolean | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`suppressions.get`
+
+Returns why one recipient is suppressed and whether a person may decide to remove it. Required Access Level: ViewContacts, ViewSuppressions.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticemail.api.suppressions.get({ email: 'jane.doe@northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Suppressed email address. |
+| `impersonateAs` | `string` | No | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | — |
+| `data` | `object \| null` | No | A suppressed recipient and the reason it cannot receive email. |
+| `blockers` | `object[] \| null` | No | — |
+| `next_steps` | `object[] \| null` | No | — |
+| `agent_notes` | `object[] \| null` | No | — |
+| `poll` | `object \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  Email?: string | null,
+  Type?: string | null,
+  FriendlyErrorMessage?: string | null,
+  ErrorCode?: number | null | null,
+  DateUpdated?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="blockers full type">
+
+```text
+{
+  code?: string | null,
+  title?: string | null,
+  detail?: string | null,
+  actor?: string | null,
+  subject?: string | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next_steps full type">
+
+```text
+{
+  id?: string | null,
+  actor?: string | null,
+  title?: string | null,
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  dns_record?: {
+    type?: string | null,
+    name?: string | null,
+    value?: string | null
+  } | null,
+  request_body?: {
+    content_type?: string | null,
+    parts?: {
+      name?: string | null,
+      content_type?: string | null,
+      required?: boolean | null,
+      repeatable?: boolean | null
+    }[] | null
+  } | null,
+  clears?: string[] | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="agent_notes full type">
+
+```text
+{
+  code?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="poll full type">
+
+```text
+{
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  after_seconds?: number | null,
+  max_attempts?: number | null,
+  until_state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  limit?: number | null,
+  offset?: number | null,
+  has_more?: boolean | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`suppressions.list`
+
+Returns suppressed recipients on the account, regardless of their suppression reason. Required Access Level: ViewContacts, ViewSuppressions.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticemail.api.suppressions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | How many suppressions to return. |
+| `offset` | `number` | No | How many suppressions to skip. |
+| `impersonateAs` | `string` | No | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `blockers` | `object[] \| null` | No | — |
+| `next_steps` | `object[] \| null` | No | — |
+| `agent_notes` | `object[] \| null` | No | — |
+| `poll` | `object \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  Email?: string | null,
+  Type?: string | null,
+  FriendlyErrorMessage?: string | null,
+  ErrorCode?: number | null | null,
+  DateUpdated?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="blockers full type">
+
+```text
+{
+  code?: string | null,
+  title?: string | null,
+  detail?: string | null,
+  actor?: string | null,
+  subject?: string | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next_steps full type">
+
+```text
+{
+  id?: string | null,
+  actor?: string | null,
+  title?: string | null,
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  dns_record?: {
+    type?: string | null,
+    name?: string | null,
+    value?: string | null
+  } | null,
+  request_body?: {
+    content_type?: string | null,
+    parts?: {
+      name?: string | null,
+      content_type?: string | null,
+      required?: boolean | null,
+      repeatable?: boolean | null
+    }[] | null
+  } | null,
+  clears?: string[] | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="agent_notes full type">
+
+```text
+{
+  code?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="poll full type">
+
+```text
+{
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  after_seconds?: number | null,
+  max_attempts?: number | null,
+  until_state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  limit?: number | null,
+  offset?: number | null,
+  has_more?: boolean | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

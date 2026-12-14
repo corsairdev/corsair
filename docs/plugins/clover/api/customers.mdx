@@ -1,0 +1,1414 @@
+---
+title: "Clover API: Customers"
+sidebarTitle: "Customers"
+description: "Clover API reference for Customers: 19 `clover.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clover API reference](/plugins/clover/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customers.create`
+
+Create a customer. Clover POST /v3/merchants/&#123;mId&#125;/customers.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.customers.create({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant identifier. |
+| `expand` | `string` | No | Expandable fields to display additional nested information: [addresses, emailAddresses, phoneNumbers, cards, metadata] |
+| `id` | `string` | No | Unique identifier. |
+| `merchant` | `object` | No | Merchant with which the customer is associated. |
+| `firstName` | `string` | No | First name of the customer. Length: Maximum 64 characters |
+| `lastName` | `string` | No | Last name of the customer. Length: Maximum 64 characters |
+| `marketingAllowed` | `boolean` | No | Indicates whether the customer allows marketing communication from Clover. **Note:** This function is only allowed for Clover internal apps, and third-party apps should receive marketing opt-in from customers per their local laws and store consent in their own systems. |
+| `customerSince` | `number` | No | Date since when the customer is associated with the merchant. |
+| `orders` | `object[]` | No | Customer's orders. |
+| `addresses` | `object[]` | No | Customer's mailing and shipping address. This information is displayed on invoices emailed to the customer. Note: Address must contain a value Length: Maximum 127 characters. |
+| `emailAddresses` | `object[]` | No | Customer's email address. |
+| `phoneNumbers` | `object[]` | No | Customer phone numbers. |
+| `cards` | `object[]` | No | Customer card details. |
+| `metadata` | `object` | No | Additional information about the customer. |
+
+<AccordionGroup>
+<Accordion title="merchant full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="orders full type">
+
+```text
+{
+  id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="addresses full type">
+
+```text
+{
+  address1?: string,
+  address2?: string,
+  address3?: string,
+  city?: string,
+  country?: string,
+  state?: string,
+  zip?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="emailAddresses full type">
+
+```text
+{
+  id?: string,
+  emailAddress: string,
+  verifiedTime?: number,
+  primaryEmail?: boolean,
+  customer?: {
+    id?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="phoneNumbers full type">
+
+```text
+{
+  id?: string,
+  phoneNumber: string,
+  customer?: {
+    id?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="cards full type">
+
+```text
+{
+  id?: string,
+  first6: string,
+  last4: string,
+  firstName?: string,
+  lastName?: string,
+  expirationDate?: string,
+  additionalInfo?: {
+    default?: string
+  },
+  cardType?: string,
+  token?: string,
+  tokenType?: MULTIPAY | FINANCIAL | CTOKEN,
+  modifiedTime?: number,
+  customer?: {
+    id?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  businessName?: string,
+  note?: string,
+  dobYear?: number,
+  dobMonth?: number,
+  dobDay?: number,
+  modifiedTime?: number,
+  customer?: {
+    id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the customer. |
+| `firstName` | `string \| null` | No | First/given name of the customer. Length: Maximum 64 characters |
+| `lastName` | `string \| null` | No | Last name/surname of the customer. Length: Maximum 64 characters |
+| `marketingAllowed` | `boolean \| null` | No | Indicates whether the customer allows marketing communication from Clover. **Note:** This function is only allowed for Clover internal apps, and third-party apps should receive marketing opt-in from customers per their local laws and store consent in their own systems. |
+| `customerSince` | `number \| null` | No | Date of start of customer association with the merchant. |
+| `metadata` | `object \| null` | No | Additional information about the customer. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  businessName?: string | null,
+  note?: string | null,
+  dobYear?: number | null,
+  dobMonth?: number | null,
+  dobDay?: number | null,
+  modifiedTime?: number | null,
+  customer?: {
+    id?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAddresses
+
+`customers.createAddresses`
+
+Create an address for a customer. Clover POST /v3/merchants/&#123;mId&#125;/customers/&#123;customerId&#125;/addresses.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.customers.createAddresses({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', customerId: '7ec4897e-82fb-5ee2-ae25-4e60101fa5d6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `customerId` | `string` | Yes | — |
+| `address1` | `string` | No | Customer's address, line one. |
+| `address2` | `string` | No | Customer's address, line two. |
+| `address3` | `string` | No | Customer's address, line three. |
+| `city` | `string` | No | Customer's city. |
+| `country` | `string` | No | Customer's country. |
+| `state` | `string` | No | Customer's state. |
+| `zip` | `string` | No | Postal code of the customer's address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## createCards
+
+`customers.createCards`
+
+Create a credit/debit card entry for a customer. Clover POST /v3/merchants/&#123;mId&#125;/customers/&#123;customerId&#125;/cards.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.customers.createCards({
+	mId: 'fe46178e-8b62-57a4-b990-c50e889beb34',
+	customerId: '7ec4897e-82fb-5ee2-ae25-4e60101fa5d6',
+	first6: 'northwind-first6',
+	last4: 'northwind-last4',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `customerId` | `string` | Yes | — |
+| `id` | `string` | No | Card identifier. |
+| `first6` | `string` | Yes | First 6 digits of the customer's card. |
+| `last4` | `string` | Yes | last 4 digits of the customer's card. |
+| `firstName` | `string` | No | First name on the customer's card. |
+| `lastName` | `string` | No | Last name on the customer's card. |
+| `expirationDate` | `string` | No | Expiry date of the customer's card. |
+| `additionalInfo` | `object` | No | Additional information for the customer's card. |
+| `cardType` | `string` | No | Customer's card type. |
+| `token` | `string` | No | Customer's card token number. Note: Token length cannot be more than 72 characters. |
+| `tokenType` | `MULTIPAY \| FINANCIAL \| CTOKEN` | No | Customer's card token type. |
+| `modifiedTime` | `number` | No | Time when the card was last updated. |
+| `customer` | `object` | No | Customer who this card belongs to. |
+
+<AccordionGroup>
+<Accordion title="additionalInfo full type">
+
+```text
+{
+  default?: string
+}
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## createEmailAddresses
+
+`customers.createEmailAddresses`
+
+Create an email address for a customer. Clover POST /v3/merchants/&#123;mId&#125;/customers/&#123;customerId&#125;/email_addresses.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.customers.createEmailAddresses({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', customerId: '7ec4897e-82fb-5ee2-ae25-4e60101fa5d6', emailAddress: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant identifier. |
+| `customerId` | `string` | Yes | Customer identifier. |
+| `id` | `string` | No | Email identifier of the customer. |
+| `emailAddress` | `string` | Yes | Email address of the customer. Note: A valid email address is required. . Email address domains are validated using the [Apache Domain Validator](https://commons.apache.org/proper/commons-validator/apidocs/org/apache/commons/validator/routines/DomainValidator.html). . Customer email addresses are validated using the [Apache Email Validator](https://commons.apache.org/proper/commons-validator/apidocs/org/apache/commons/validator/routines/EmailValidator.html). |
+| `verifiedTime` | `number` | No | Time when the customer's email address was verified as valid. |
+| `primaryEmail` | `boolean` | No | Customer's primary email address. |
+| `customer` | `object` | No | Name of the customer who provided the email address. |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## createMetadata
+
+`customers.createMetadata`
+
+Create note, birthday, business name for a customer. Clover POST /v3/merchants/&#123;mId&#125;/customers/&#123;customerId&#125;/metadata.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.customers.createMetadata({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', customerId: '7ec4897e-82fb-5ee2-ae25-4e60101fa5d6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `customerId` | `string` | Yes | — |
+| `businessName` | `string` | No | Name of customer's business. Note: Length of the business name cannot be more than 127 characters. |
+| `note` | `string` | No | Additional information about the customer. Note: Length of the note cannot be more than 2000 characters. |
+| `dobYear` | `number` | No | Optional. Year of the customer’s date of birth. |
+| `dobMonth` | `number` | No | Month of the customer’s date of birth. |
+| `dobDay` | `number` | No | Day of the customer’s date of birth. |
+| `modifiedTime` | `number` | No | Time when the customer data was last updated. |
+| `customer` | `object` | No | Customer for whom the metadata is saved. |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## createPhoneNumbers
+
+`customers.createPhoneNumbers`
+
+Create a phone number for a customer. Clover POST /v3/merchants/&#123;mId&#125;/customers/&#123;customerId&#125;/phone_numbers.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.customers.createPhoneNumbers({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', customerId: '7ec4897e-82fb-5ee2-ae25-4e60101fa5d6', phoneNumber: 'northwind-phonenumber' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `customerId` | `string` | Yes | — |
+| `id` | `string` | No | Phone number identifier. |
+| `phoneNumber` | `string` | Yes | Customer's phone number. |
+| `customer` | `object` | No | Customer name associated with the phone number. |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## delete
+
+`customers.delete`
+
+Delete a customer. Clover DELETE /v3/merchants/&#123;mId&#125;/customers/&#123;customerId&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.clover.api.customers.delete({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', customerId: '7ec4897e-82fb-5ee2-ae25-4e60101fa5d6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `customerId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteAddress
+
+`customers.deleteAddress`
+
+Delete a customer address. Clover DELETE /v3/merchants/&#123;mId&#125;/customers/&#123;customerId&#125;/addresses/&#123;addressId&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.clover.api.customers.deleteAddress({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', customerId: '7ec4897e-82fb-5ee2-ae25-4e60101fa5d6', addressId: 'facf9417-f2bc-51b3-8bd8-0b89435f55e9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `customerId` | `string` | Yes | — |
+| `addressId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteCard
+
+`customers.deleteCard`
+
+Delete a customer card. Clover DELETE /v3/merchants/&#123;mId&#125;/customers/&#123;customerId&#125;/cards/&#123;cardId&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.clover.api.customers.deleteCard({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', customerId: '7ec4897e-82fb-5ee2-ae25-4e60101fa5d6', cardId: '4e0fa991-1132-54e1-9efe-f979a760a99f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `customerId` | `string` | Yes | — |
+| `cardId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteEmailAddresse
+
+`customers.deleteEmailAddresse`
+
+Delete a customer email address. Clover DELETE /v3/merchants/&#123;mId&#125;/customers/&#123;customerId&#125;/email_addresses/&#123;emailId&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.clover.api.customers.deleteEmailAddresse({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', customerId: '7ec4897e-82fb-5ee2-ae25-4e60101fa5d6', emailId: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `customerId` | `string` | Yes | — |
+| `emailId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## deletePhoneNumber
+
+`customers.deletePhoneNumber`
+
+Delete a customer phone number. Clover DELETE /v3/merchants/&#123;mId&#125;/customers/&#123;customerId&#125;/phone_numbers/&#123;phoneId&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.clover.api.customers.deletePhoneNumber({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', customerId: '7ec4897e-82fb-5ee2-ae25-4e60101fa5d6', phoneId: '45fc8129-158c-525d-a4f0-a133d86f9c0b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `customerId` | `string` | Yes | — |
+| `phoneId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## exportCsv
+
+`customers.exportCsv`
+
+Get a list of customers in CSV format. Clover GET /v3/merchants/&#123;mId&#125;/customers.csv.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.customers.exportCsv({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `filter` | `string` | No | Filter fields: [customerSince, firstName, lastName, emailAddress, phoneNumber, marketingAllowed, fullName, id, deletedTime] |
+| `expand` | `string` | No | Expandable fields: [addresses, emailAddresses, phoneNumbers, cards, metadata] |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier. |
+| `merchant` | `object \| null` | No | Merchant associated with this customer. |
+| `firstName` | `string \| null` | No | First/given name of the customer. Note: Length of first name cannot be more than 64 characters. |
+| `lastName` | `string \| null` | No | Last name/surname of the customer. Note: Length of last name cannot be more than 64 characters. |
+| `marketingAllowed` | `boolean \| null` | No | Indicates if the customer allows receiving of marketing communication. |
+| `customerSince` | `number \| null` | No | Date of start of customer association with the merchant. |
+| `orders` | `object[] \| null` | No | Customer's orders. |
+| `addresses` | `object[] \| null` | No | Customer's address. Note: Address cannot be null and should not be more than 127 characters long. |
+| `emailAddresses` | `object[] \| null` | No | Customer's email address. |
+| `phoneNumbers` | `object[] \| null` | No | Customer's phone numbers. |
+| `cards` | `object[] \| null` | No | Customer's card details. |
+| `metadata` | `object \| null` | No | Additional information about the customer. |
+
+<AccordionGroup>
+<Accordion title="merchant full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="orders full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="addresses full type">
+
+```text
+{
+  address1?: string | null,
+  address2?: string | null,
+  address3?: string | null,
+  city?: string | null,
+  country?: string | null,
+  state?: string | null,
+  zip?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="emailAddresses full type">
+
+```text
+{
+  id?: string | null,
+  emailAddress?: string | null,
+  verifiedTime?: number | null,
+  primaryEmail?: boolean | null,
+  customer?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phoneNumbers full type">
+
+```text
+{
+  id?: string | null,
+  phoneNumber?: string | null,
+  customer?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cards full type">
+
+```text
+{
+  id?: string | null,
+  first6?: string | null,
+  last4?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  expirationDate?: string | null,
+  additionalInfo?: {
+    default?: string | null
+  } | null,
+  cardType?: string | null,
+  token?: string | null,
+  tokenType?: string | null,
+  modifiedTime?: number | null,
+  customer?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  businessName?: string | null,
+  note?: string | null,
+  dobYear?: number | null,
+  dobMonth?: number | null,
+  dobDay?: number | null,
+  modifiedTime?: number | null,
+  customer?: {
+    id?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`customers.get`
+
+Get a single customer. Clover GET /v3/merchants/&#123;mId&#125;/customers/&#123;customerId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.customers.get({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', customerId: '7ec4897e-82fb-5ee2-ae25-4e60101fa5d6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `customerId` | `string` | Yes | — |
+| `filter` | `string` | No | Filter fields: [customerSince, firstName, lastName, emailAddress, phoneNumber, marketingAllowed, fullName, id, deletedTime] |
+| `expand` | `string` | No | Expandable fields: [addresses, emailAddresses, phoneNumbers, cards, metadata] |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier. |
+| `merchant` | `object \| null` | No | Merchant associated with this customer. |
+| `firstName` | `string \| null` | No | First/given name of the customer. Note: Length of first name cannot be more than 64 characters. |
+| `lastName` | `string \| null` | No | Last name/surname of the customer. Note: Length of last name cannot be more than 64 characters. |
+| `marketingAllowed` | `boolean \| null` | No | Indicates if the customer allows receiving of marketing communication. |
+| `customerSince` | `number \| null` | No | Date of start of customer association with the merchant. |
+| `orders` | `object[] \| null` | No | Customer's orders. |
+| `addresses` | `object[] \| null` | No | Customer's address. Note: Address cannot be null and should not be more than 127 characters long. |
+| `emailAddresses` | `object[] \| null` | No | Customer's email address. |
+| `phoneNumbers` | `object[] \| null` | No | Customer's phone numbers. |
+| `cards` | `object[] \| null` | No | Customer's card details. |
+| `metadata` | `object \| null` | No | Additional information about the customer. |
+
+<AccordionGroup>
+<Accordion title="merchant full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="orders full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="addresses full type">
+
+```text
+{
+  address1?: string | null,
+  address2?: string | null,
+  address3?: string | null,
+  city?: string | null,
+  country?: string | null,
+  state?: string | null,
+  zip?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="emailAddresses full type">
+
+```text
+{
+  id?: string | null,
+  emailAddress?: string | null,
+  verifiedTime?: number | null,
+  primaryEmail?: boolean | null,
+  customer?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phoneNumbers full type">
+
+```text
+{
+  id?: string | null,
+  phoneNumber?: string | null,
+  customer?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cards full type">
+
+```text
+{
+  id?: string | null,
+  first6?: string | null,
+  last4?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  expirationDate?: string | null,
+  additionalInfo?: {
+    default?: string | null
+  } | null,
+  cardType?: string | null,
+  token?: string | null,
+  tokenType?: string | null,
+  modifiedTime?: number | null,
+  customer?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  businessName?: string | null,
+  note?: string | null,
+  dobYear?: number | null,
+  dobMonth?: number | null,
+  dobDay?: number | null,
+  modifiedTime?: number | null,
+  customer?: {
+    id?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customers.list`
+
+Get a list of customers. Clover GET /v3/merchants/&#123;mId&#125;/customers.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.customers.list({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `filter` | `string` | No | Filter fields: [customerSince, firstName, lastName, emailAddress, phoneNumber, marketingAllowed, fullName, id, deletedTime] |
+| `expand` | `string` | No | Expandable fields: [addresses, emailAddresses, phoneNumbers, cards, metadata] |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier. |
+| `merchant` | `object \| null` | No | Merchant associated with this customer. |
+| `firstName` | `string \| null` | No | First/given name of the customer. Note: Length of first name cannot be more than 64 characters. |
+| `lastName` | `string \| null` | No | Last name/surname of the customer. Note: Length of last name cannot be more than 64 characters. |
+| `marketingAllowed` | `boolean \| null` | No | Indicates if the customer allows receiving of marketing communication. |
+| `customerSince` | `number \| null` | No | Date of start of customer association with the merchant. |
+| `orders` | `object[] \| null` | No | Customer's orders. |
+| `addresses` | `object[] \| null` | No | Customer's address. Note: Address cannot be null and should not be more than 127 characters long. |
+| `emailAddresses` | `object[] \| null` | No | Customer's email address. |
+| `phoneNumbers` | `object[] \| null` | No | Customer's phone numbers. |
+| `cards` | `object[] \| null` | No | Customer's card details. |
+| `metadata` | `object \| null` | No | Additional information about the customer. |
+
+<AccordionGroup>
+<Accordion title="merchant full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="orders full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="addresses full type">
+
+```text
+{
+  address1?: string | null,
+  address2?: string | null,
+  address3?: string | null,
+  city?: string | null,
+  country?: string | null,
+  state?: string | null,
+  zip?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="emailAddresses full type">
+
+```text
+{
+  id?: string | null,
+  emailAddress?: string | null,
+  verifiedTime?: number | null,
+  primaryEmail?: boolean | null,
+  customer?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phoneNumbers full type">
+
+```text
+{
+  id?: string | null,
+  phoneNumber?: string | null,
+  customer?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cards full type">
+
+```text
+{
+  id?: string | null,
+  first6?: string | null,
+  last4?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  expirationDate?: string | null,
+  additionalInfo?: {
+    default?: string | null
+  } | null,
+  cardType?: string | null,
+  token?: string | null,
+  tokenType?: string | null,
+  modifiedTime?: number | null,
+  customer?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  businessName?: string | null,
+  note?: string | null,
+  dobYear?: number | null,
+  dobMonth?: number | null,
+  dobDay?: number | null,
+  modifiedTime?: number | null,
+  customer?: {
+    id?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customers.update`
+
+Update a customer. Clover POST /v3/merchants/&#123;mId&#125;/customers/&#123;customerId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.customers.update({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', customerId: '7ec4897e-82fb-5ee2-ae25-4e60101fa5d6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant identifier. |
+| `customerId` | `string` | Yes | Unique identifier of the customer. |
+| `expand` | `string` | No | Expandable fields to display additional nested information: [addresses, emailAddresses, phoneNumbers, cards, metadata] |
+| `id` | `string` | No | Unique identifier. |
+| `merchant` | `object` | No | Merchant with which the customer is associated. |
+| `firstName` | `string` | No | First name of the customer. Length: Maximum 64 characters |
+| `lastName` | `string` | No | Last name of the customer. Length: Maximum 64 characters |
+| `marketingAllowed` | `boolean` | No | Indicates whether the customer allows marketing communication from Clover. **Note:** This function is only allowed for Clover internal apps, and third-party apps should receive marketing opt-in from customers per their local laws and store consent in their own systems. |
+| `customerSince` | `number` | No | Date since when the customer is associated with the merchant. |
+| `orders` | `object[]` | No | Customer's orders. |
+| `addresses` | `object[]` | No | Customer's mailing and shipping address. This information is displayed on invoices emailed to the customer. Note: Address must contain a value. Length: Maximum 127 characters |
+| `emailAddresses` | `object[]` | No | Customer's email address. |
+| `phoneNumbers` | `object[]` | No | Customer phone numbers. |
+| `cards` | `object[]` | No | Customer card details. |
+| `metadata` | `object` | No | Additional information about the customer. |
+
+<AccordionGroup>
+<Accordion title="merchant full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="orders full type">
+
+```text
+{
+  id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="addresses full type">
+
+```text
+{
+  address1?: string,
+  address2?: string,
+  address3?: string,
+  city?: string,
+  country?: string,
+  state?: string,
+  zip?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="emailAddresses full type">
+
+```text
+{
+  id?: string,
+  emailAddress: string,
+  verifiedTime?: number,
+  primaryEmail?: boolean,
+  customer?: {
+    id?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="phoneNumbers full type">
+
+```text
+{
+  id?: string,
+  phoneNumber: string,
+  customer?: {
+    id?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="cards full type">
+
+```text
+{
+  id?: string,
+  first6: string,
+  last4: string,
+  firstName?: string,
+  lastName?: string,
+  expirationDate?: string,
+  additionalInfo?: {
+    default?: string
+  },
+  cardType?: string,
+  token?: string,
+  tokenType?: MULTIPAY | FINANCIAL | CTOKEN,
+  modifiedTime?: number,
+  customer?: {
+    id?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  businessName?: string,
+  note?: string,
+  dobYear?: number,
+  dobMonth?: number,
+  dobDay?: number,
+  modifiedTime?: number,
+  customer?: {
+    id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the customer. |
+| `firstName` | `string \| null` | No | First/given name of the customer. Length: Maximum 64 characters |
+| `lastName` | `string \| null` | No | Last name/surname of the customer. Length: Maximum 64 characters |
+| `marketingAllowed` | `boolean \| null` | No | Indicates whether the customer allows marketing communication from Clover. **Note:** This function is only allowed for Clover internal apps, and third-party apps should receive marketing opt-in from customers per their local laws and store consent in their own systems. |
+| `customerSince` | `number \| null` | No | Date of start of customer association with the merchant. |
+| `metadata` | `object \| null` | No | Additional information about the customer. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  businessName?: string | null,
+  note?: string | null,
+  dobYear?: number | null,
+  dobMonth?: number | null,
+  dobDay?: number | null,
+  modifiedTime?: number | null,
+  customer?: {
+    id?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAddress
+
+`customers.updateAddress`
+
+Update an address for a customer. Clover POST /v3/merchants/&#123;mId&#125;/customers/&#123;customerId&#125;/addresses/&#123;addressId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.customers.updateAddress({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', customerId: '7ec4897e-82fb-5ee2-ae25-4e60101fa5d6', addressId: 'facf9417-f2bc-51b3-8bd8-0b89435f55e9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `customerId` | `string` | Yes | — |
+| `addressId` | `string` | Yes | — |
+| `address1` | `string` | No | Customer's address, line one. |
+| `address2` | `string` | No | Customer's address, line two. |
+| `address3` | `string` | No | Customer's address, line three. |
+| `city` | `string` | No | Customer's city. |
+| `country` | `string` | No | Customer's country. |
+| `state` | `string` | No | Customer's state. |
+| `zip` | `string` | No | Postal code of the customer's address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateCard
+
+`customers.updateCard`
+
+Update a credit/debit card record for a customer. Clover POST /v3/merchants/&#123;mId&#125;/customers/&#123;customerId&#125;/cards/&#123;cardId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.customers.updateCard({
+	mId: 'fe46178e-8b62-57a4-b990-c50e889beb34',
+	customerId: '7ec4897e-82fb-5ee2-ae25-4e60101fa5d6',
+	cardId: '4e0fa991-1132-54e1-9efe-f979a760a99f',
+	first6: 'northwind-first6',
+	last4: 'northwind-last4',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `customerId` | `string` | Yes | — |
+| `cardId` | `string` | Yes | — |
+| `id` | `string` | No | Card identifier. |
+| `first6` | `string` | Yes | First 6 digits of the customer's card. |
+| `last4` | `string` | Yes | last 4 digits of the customer's card. |
+| `firstName` | `string` | No | First name on the customer's card. |
+| `lastName` | `string` | No | Last name on the customer's card. |
+| `expirationDate` | `string` | No | Expiry date of the customer's card. |
+| `additionalInfo` | `object` | No | Additional information for the customer's card. |
+| `cardType` | `string` | No | Customer's card type. |
+| `token` | `string` | No | Customer's card token number. Note: Token length cannot be more than 72 characters. |
+| `tokenType` | `MULTIPAY \| FINANCIAL \| CTOKEN` | No | Customer's card token type. |
+| `modifiedTime` | `number` | No | Time when the card was last updated. |
+| `customer` | `object` | No | Customer who this card belongs to. |
+
+<AccordionGroup>
+<Accordion title="additionalInfo full type">
+
+```text
+{
+  default?: string
+}
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateEmailAddresse
+
+`customers.updateEmailAddresse`
+
+Update an email address for a customer. Clover POST /v3/merchants/&#123;mId&#125;/customers/&#123;customerId&#125;/email_addresses/&#123;emailId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.customers.updateEmailAddresse({
+	mId: 'fe46178e-8b62-57a4-b990-c50e889beb34',
+	customerId: '7ec4897e-82fb-5ee2-ae25-4e60101fa5d6',
+	emailId: 'ada@example.com',
+	emailAddress: 'ada@example.com',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant identifier. |
+| `customerId` | `string` | Yes | Customer identifier. |
+| `emailId` | `string` | Yes | Email identifier. |
+| `id` | `string` | No | Email identifier of the customer. |
+| `emailAddress` | `string` | Yes | Email address of the customer. Note: A valid email address is required. . Email address domains are validated using the [Apache Domain Validator](https://commons.apache.org/proper/commons-validator/apidocs/org/apache/commons/validator/routines/DomainValidator.html). . Customer email addresses are validated using the [Apache Email Validator](https://commons.apache.org/proper/commons-validator/apidocs/org/apache/commons/validator/routines/EmailValidator.html). |
+| `verifiedTime` | `number` | No | Time when the customer's email address was verified as valid. |
+| `primaryEmail` | `boolean` | No | Customer's primary email address. |
+| `customer` | `object` | No | Name of the customer who provided the email address. |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## updatePhoneNumber
+
+`customers.updatePhoneNumber`
+
+Update a phone number for a customer. Clover POST /v3/merchants/&#123;mId&#125;/customers/&#123;customerId&#125;/phone_numbers/&#123;phoneId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.customers.updatePhoneNumber({
+	mId: 'fe46178e-8b62-57a4-b990-c50e889beb34',
+	customerId: '7ec4897e-82fb-5ee2-ae25-4e60101fa5d6',
+	phoneId: '45fc8129-158c-525d-a4f0-a133d86f9c0b',
+	phoneNumber: 'northwind-phonenumber',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `customerId` | `string` | Yes | — |
+| `phoneId` | `string` | Yes | — |
+| `id` | `string` | No | Phone number identifier. |
+| `phoneNumber` | `string` | Yes | Customer's phone number. |
+| `customer` | `object` | No | Customer name associated with the phone number. |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+

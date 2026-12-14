@@ -1,0 +1,324 @@
+---
+title: "Docupilot API: History"
+sidebarTitle: "History"
+description: "Docupilot API reference for History: 5 `docupilot.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Docupilot API reference](/plugins/docupilot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## export
+
+`history.export`
+
+Create export history task.
+
+**Risk:** `write`
+
+```ts
+await corsair.docupilot.api.history.export({ from_date: '2026-12-01', to_date: '2026-12-07' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+| `from_date` | `string` | Yes | — |
+| `to_date` | `string` | Yes | — |
+| `status` | `pending \| success \| error` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `from_date` | `string \| null` | No | — |
+| `to_date` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`history.list`
+
+Get created documents history.
+
+**Risk:** `read`
+
+```ts
+await corsair.docupilot.api.history.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+| `ordering` | `string` | No | Which field to use when ordering the results. |
+| `page` | `number` | No | A page number within the paginated result set. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+| `next` | `string \| null \| null` | No | — |
+| `previous` | `string \| null \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | null,
+  template?: {
+    id?: number | null,
+    title?: string | null,
+    description?: string | null | null,
+    type?: string | null,
+    created_time?: string | null,
+    updated_time?: string | null | null,
+    document_status?: string | null,
+    deleted_time?: string | null | null,
+    use_v2_editor?: boolean | null,
+    created_by?: number | null,
+    updated_by?: number | null | null,
+    folder?: number | null | null
+  } | null | null,
+  data?: Record<string, any> | null,
+  data_expired?: boolean | null,
+  document_expired?: boolean | null,
+  mode?: string | null,
+  created_file_name?: string | null,
+  delivery_type?: string | null,
+  status?: string | null,
+  created_time?: string | null,
+  message?: Record<string, any> | null | null,
+  callback_status?: string | null | null,
+  callback_failure_message?: string | null | null,
+  delivery?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listExports
+
+`history.listExports`
+
+Get created export history.
+
+**Risk:** `read`
+
+```ts
+await corsair.docupilot.api.history.listExports({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+| `ordering` | `string` | No | Which field to use when ordering the results. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  from_date?: string | null,
+  to_date?: string | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMerges
+
+`history.listMerges`
+
+Get created documents merge history.
+
+**Risk:** `read`
+
+```ts
+await corsair.docupilot.api.history.listMerges({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+| `end_date` | `string` | No | — |
+| `ordering` | `string` | No | Which field to use when ordering the results. |
+| `page` | `number` | No | A page number within the paginated result set. |
+| `search` | `string` | No | Search across created_file_name field |
+| `start_date` | `string` | No | — |
+| `status` | `error \| pending \| success` | No | — |
+| `template` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+| `next` | `string \| null \| null` | No | — |
+| `previous` | `string \| null \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | null,
+  data?: Record<string, any> | null | null,
+  template?: {
+    id?: number | null,
+    title?: string | null,
+    description?: string | null | null,
+    type?: string | null,
+    created_time?: string | null,
+    updated_time?: string | null | null,
+    document_status?: string | null,
+    deleted_time?: string | null | null,
+    use_v2_editor?: boolean | null,
+    created_by?: number | null,
+    updated_by?: number | null | null,
+    folder?: number | null | null
+  } | null | null,
+  executed_deliveries?: {
+    id?: number | null,
+    delivery_type?: string | null,
+    status?: string | null,
+    message?: Record<string, any> | null | null,
+    delivery?: number | null | null
+  }[] | null,
+  is_data_expired?: boolean | null,
+  action?: string | null,
+  is_document_expired?: boolean | null,
+  created_file_name?: string | null,
+  created_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retryDelivery
+
+`history.retryDelivery`
+
+Retry delivery of a previously generated document. Each generated or delivered document uses one document from the monthly quota.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.docupilot.api.history.retryDelivery({
+	id: '1',
+	created_file_name: 'order-confirmation.pdf',
+	data: { order_number: 'ORD-1001' },
+	data_expired: false,
+	delivery_type: 'email',
+	document_expired: false,
+	mode: 'api',
+	status: 'error',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+| `id` | `string` | Yes | — |
+| `data` | `Record<string, any>` | Yes | — |
+| `data_expired` | `boolean` | Yes | — |
+| `document_expired` | `boolean` | Yes | — |
+| `mode` | `string` | Yes | — |
+| `created_file_name` | `string` | Yes | — |
+| `delivery_type` | `string` | Yes | — |
+| `status` | `pending \| success \| error` | Yes | — |
+| `message` | `Record<string, any> \| null` | No | — |
+| `callback_status` | `success \| fail \| null` | No | — |
+| `callback_failure_message` | `string \| null` | No | — |
+| `delivery` | `number \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `template` | `object \| null` | No | — |
+| `data` | `Record<string, any> \| null` | No | — |
+| `data_expired` | `boolean \| null` | No | — |
+| `document_expired` | `boolean \| null` | No | — |
+| `mode` | `string \| null` | No | — |
+| `created_file_name` | `string \| null` | No | — |
+| `delivery_type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_time` | `string \| null` | No | — |
+| `message` | `Record<string, any> \| null \| null` | No | — |
+| `callback_status` | `string \| null \| null` | No | — |
+| `callback_failure_message` | `string \| null \| null` | No | — |
+| `delivery` | `number \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null,
+  description?: string | null | null,
+  type?: string | null,
+  created_time?: string | null,
+  updated_time?: string | null | null,
+  document_status?: string | null,
+  deleted_time?: string | null | null,
+  use_v2_editor?: boolean | null,
+  created_by?: number | null,
+  updated_by?: number | null | null,
+  folder?: number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

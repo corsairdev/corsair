@@ -1,0 +1,94 @@
+---
+title: "Meshy API: Text To Motion"
+sidebarTitle: "Text To Motion"
+description: "Meshy API reference for Text To Motion: 1 `meshy.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Meshy API reference](/plugins/meshy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`textToMotion.create`
+
+Generates a character animation clip from a text prompt. To play it on a `biped` rig, pass the task's `id` as `motion_task_id` to animations.create. A prompt blocked by content moderation returns 403. Returns the task object (`type: text-to-motion`) with 202; read the result with tasks.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meshy.api.textToMotion.create({ prompt: 'A person waves with the right hand, then takes a bow', duration: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `string` | No | Your own key-value pairs to store with the task, as comma-separated `key=value` pairs in the W3C Baggage format, for example `user=alex@example.com,team=fab`. At most 64 pairs and 8,192 bytes. Meshy reads it only from API keys of Studio and Enterprise teams and ignores it on other plans. On those teams, a malformed or oversized header returns `400` with the code `metadata_invalid` and creates no task. Returned as `metadata` on usage records. |
+| `prompt` | `string` | Yes | The motion to generate, up to 400 characters, such as `A person waves with the right hand, then takes a bow`. A prompt of only spaces returns 400 `prompt must not be empty`. Prompts in other languages are translated to English. |
+| `duration` | `number` | Yes | The clip length in seconds, from 2 to 10 in steps of 0.5, such as `3` or `4.5`. Other values return 400 `duration must be between 2 and 10 seconds in 0.5 second steps`. |
+| `mode` | `prime \| swift` | No | The motion model: `prime` returns an FBX clip, and `swift` returns a BVH clip. The two modes cost different amounts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The task ID. |
+| `type` | `string & string \| null` | No | — |
+| `status` | `string \| null` | No | Where the task is. `SUCCEEDED`, `FAILED` and `CANCELED` are final and never change. No v2 task type uses `CANCELED` today, but treat it as final. |
+| `progress` | `number \| null` | No | How much of the work is done, from 0 to 100. `100` once the task succeeds. |
+| `created_at` | `number \| null` | No | When the task was created, in Unix milliseconds. |
+| `started_at` | `number \| null \| null` | No | When a worker started the task, in Unix milliseconds. `null` until then. |
+| `finished_at` | `number \| null \| null` | No | When the task reached a final status, in Unix milliseconds. `null` until then. |
+| `expires_at` | `number \| null \| null` | No | When the links in `output` stop working, in Unix milliseconds: 3 days after `finished_at`. `null` until the task succeeds. Always `null` for the three Text to 3D types, and for Enterprise plans, which keep files indefinitely. |
+| `preceding_tasks` | `number \| null` | No | While the task is `PENDING`, its position in the queue: `1` means it starts next. `0` once it has left the queue, and always `0` in list results. |
+| `consumed_credits` | `number \| null \| null` | No | Credits charged for the task, after any refund. `0` for a failed task. `null` if the charge couldn't be read; get the task again. |
+| `task_error` | `object \| null` | No | Why the task failed. `null` unless `status` is `FAILED`. |
+| `input` | `object \| null` | No | The echo of the create request: the parameters you sent, as you sent them. Defaults you left out aren't filled in, and keys the endpoint doesn't accept are left out. An image or model sent as a data URI comes back as a short-lived link to Meshy's stored copy, or shortened to `data:...;base64,[omitted ~N]` when there is no copy; credentials are removed from presigned URLs. A task created on v1 keeps its v1 parameter names. `null` when Meshy has no saved copy of the request: for a moment right after the task is created (the create response always has it), and for some older tasks. |
+| `output` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="task_error full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null | null,
+  message?: string | null,
+  doc_url?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="input full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="output full type">
+
+```text
+(
+  {
+  } | null
+)& (
+  {
+    motion_url?: string | null | null,
+    motion_format?: string | null,
+    duration_ms?: number | null,
+    mode?: string | null
+  } | null
+) | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

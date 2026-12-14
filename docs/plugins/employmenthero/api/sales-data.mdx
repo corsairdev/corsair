@@ -1,0 +1,152 @@
+---
+title: "Employment Hero API: Sales Data"
+sidebarTitle: "Sales Data"
+description: "Employment Hero API reference for Sales Data: 2 `employmenthero.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Employment Hero API reference](/plugins/employmenthero/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`salesData.create`
+
+Sales Data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.salesData.create({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	sales_data: [{
+		work_site_id: '6ddbfb24-8153-42a9-9248-c41c9b6c755e',
+		start_time: '2024-06-14T09:00:00.000Z',
+		type: 'actual',
+		sales_amount: 1234.56,
+		transaction_id: 'pos-txn-98765',
+		category_name: 'Food & Beverage',
+	}, {
+		work_site_id: '6ddbfb24-8153-42a9-9248-c41c9b6c755e',
+		start_time: '2024-06-15T00:00:00.000Z',
+		type: 'forecast',
+		sales_amount: 5000,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | ID of the organisation |
+| `sales_data` | `object[]` | Yes | Batch of sales data records to submit. Between 1 and 20,000 records per request |
+
+<AccordionGroup>
+<Accordion title="sales_data full type">
+
+```text
+{
+  work_site_id?: string,
+  start_time?: string,
+  type?: actual | forecast,
+  sales_amount?: number,
+  transaction_id?: string,
+  category_name?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    items?: {
+      work_site_id?: string | null,
+      start_time?: string | null,
+      type?: string | null,
+      sales_amount?: number | null,
+      transaction_id?: string | null | null,
+      category_name?: string | null
+    }[] | null,
+    page_index?: number | null,
+    item_per_page?: number | null,
+    total_items?: number | null,
+    total_pages?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`salesData.list`
+
+Sales Data. Use page_index and item_per_page to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.salesData.list({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	work_site_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	start_date: '2024-01-01',
+	end_date: '2024-01-01',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | ID of the organisation |
+| `work_site_id` | `string` | Yes | ID of the work site to list sales data for |
+| `start_date` | `string` | Yes | Start date of the range in ISO-8601 format (inclusive) |
+| `end_date` | `string` | Yes | End date of the range in ISO-8601 format (inclusive). Must not be more than 3 months after `start_date` |
+| `type` | `actual \| forecast` | No | Filter by record type. Returns both actual and forecast records when omitted |
+| `page_index` | `any` | No | — |
+| `item_per_page` | `any` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    items?: {
+    }[] | null,
+    page_index?: any | null,
+    item_per_page?: any | null,
+    total_items?: any | null,
+    total_pages?: any | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

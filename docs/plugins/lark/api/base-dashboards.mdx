@@ -1,0 +1,89 @@
+---
+title: "Lark API: Base Dashboards"
+sidebarTitle: "Base Dashboards"
+description: "Lark API reference for Base Dashboards: 2 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## copy
+
+`baseDashboards.copy`
+
+Copy dashboards. This interface is used to duplicate a new dashboard from an existing dashboard. Scopes (any one): `bitable:app`. Rate limit: 10 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.baseDashboards.copy({ app_token: 'basbcldP5xZeskcHDFZQfeToydb', block_id: 'blkEsvEEaNllY2UV', name: 'New Dashboard' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_token` | `string` | Yes | Base App Token |
+| `block_id` | `string` | Yes | Base block_id |
+| `name` | `string` | Yes | Dashboard Name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `block_id` | `string \| null` | No | Base block_id |
+| `name` | `string \| null` | No | Block name |
+
+
+
+---
+
+## list
+
+`baseDashboards.list`
+
+List dashboards. According to app_token, get all dashboards under app. Scopes (any one): `bitable:app`, `bitable:app:readonly`. Rate limit: 20 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.baseDashboards.list({ app_token: 'bascng7vrxcxpig7geggXiCtadY' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `app_token` | `string` | Yes | base app token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboards` | `object[] \| null` | No | Dashboard information |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+
+<AccordionGroup>
+<Accordion title="dashboards full type">
+
+```text
+{
+  block_id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

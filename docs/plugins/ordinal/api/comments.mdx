@@ -1,0 +1,182 @@
+---
+title: "Ordinal API: Comments"
+sidebarTitle: "Comments"
+description: "Ordinal API reference for Comments: 3 `ordinal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Ordinal API reference](/plugins/ordinal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`comments.create`
+
+Add a comment to a post. Supports @mentions using the format @Display Name. Tagged users must be workspace members. The commenter and any tagged users are automatically subscribed to the post.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ordinal.api.comments.create({
+	postId: '497f6eca-6276-4993-bfeb-53cbbbba6f08',
+	body: { message: 'Looks good! @[Jane Smith](550e8400-e29b-41d4-a716-446655440002) can you review the first paragraph?' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  message?: string | null,
+  postId?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  user?: {
+    id?: string | null,
+    firstName?: string | null,
+    lastName?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`comments.delete`
+
+Delete a comment from a post. Only the author of the comment can delete it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ordinal.api.comments.delete({ commentId: '497f6eca-6276-4993-bfeb-53cbbbba6f08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commentId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  message?: string | null,
+  postId?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  user?: {
+    id?: string | null,
+    firstName?: string | null,
+    lastName?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`comments.list`
+
+List all comments on a post, ordered by creation time (oldest first)
+
+**Risk:** `read`
+
+```ts
+await corsair.ordinal.api.comments.list({ postId: '497f6eca-6276-4993-bfeb-53cbbbba6f08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  comments?: {
+    createdAt?: string | null,
+    id?: string | null,
+    message?: string | null,
+    postId?: string | null,
+    updatedAt?: string | null,
+    user?: {
+      firstName?: any | null,
+      id?: any | null,
+      lastName?: any | null
+    } | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

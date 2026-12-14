@@ -1,0 +1,288 @@
+---
+title: "PredictLeads API: Products"
+sidebarTitle: "Products"
+description: "PredictLeads API reference for Products: 3 `predictleads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PredictLeads API reference](/plugins/predictleads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## discover
+
+`products.discover`
+
+Returns a list of Products, optionally filtered by categories, subcategories, and company IDs or domains, ordered by last seen date.
+
+**Risk:** `read`
+
+```ts
+await corsair.predictleads.api.products.discover({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categories` | `(product \| service \| solution \| unclassified)[]` | No | One or more valid categories. |
+| `subcategories` | `(industry \| use_case \| pricing_tier \| unclassified)[]` | No | One or more valid subcategories. |
+| `company_ids` | `string[]` | No | One or more valid company IDs. At most 200 per request. Cannot be combined with `company_domains`. |
+| `company_domains` | `string[]` | No | One or more valid company domains. At most 200 per request. Cannot be combined with `company_ids`. |
+| `page` | `number` | No | Page number of shown items. &lt;br&gt; **NOTE**: If the parameter is not provided, the meta property `count` will be omitted from response for performance reasons. |
+| `limit` | `number` | No | Limit the number of shown items per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `included` | `object[] \| null` | No | Contains objects referenced in property `relationships`. |
+| `meta` | `object \| null` | No | Meta information about `ProductsDataset` object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    category?: string | string | string | string | null,
+    subcategory?: string | string | string | string | null,
+    name?: string | null,
+    normalized_name?: string | null,
+    description?: string | null | null,
+    sources?: string[] | null,
+    source_url?: string | null,
+    first_seen_at?: string | null,
+    last_seen_at?: string | null
+  } | null,
+  relationships?: {
+    company?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    domain?: string | null,
+    company_name?: string | null | null,
+    ticker?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  schema_version?: string | null,
+  record_state?: string | null,
+  count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`products.get`
+
+Get a single Product by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.predictleads.api.products.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Product's ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `included` | `object[] \| null` | No | Contains objects referenced in property `relationships`. |
+| `meta` | `object \| null` | No | Meta information about `ProductsDataset` object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    category?: string | string | string | string | null,
+    subcategory?: string | string | string | string | null,
+    name?: string | null,
+    normalized_name?: string | null,
+    description?: string | null | null,
+    sources?: string[] | null,
+    source_url?: string | null,
+    first_seen_at?: string | null,
+    last_seen_at?: string | null
+  } | null,
+  relationships?: {
+    company?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    domain?: string | null,
+    company_name?: string | null | null,
+    ticker?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  schema_version?: string | null,
+  record_state?: string | null,
+  count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForCompany
+
+`products.listForCompany`
+
+Returns a list of company's Products.
+
+**Risk:** `read`
+
+```ts
+await corsair.predictleads.api.products.listForCompany({ company_id_or_domain: 'example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id_or_domain` | `string` | Yes | Company's ID or domain. |
+| `first_seen_at_from` | `string` | No | Only return `Products` first seen after given date (ISO 8601). |
+| `first_seen_at_until` | `string` | No | Only return `Products` first seen before given date (ISO 8601). |
+| `categories` | `(product \| service \| solution \| unclassified)[]` | No | One or more valid categories. |
+| `subcategories` | `(industry \| use_case \| pricing_tier \| unclassified)[]` | No | One or more valid subcategories. |
+| `page` | `number` | No | Page number of shown items. &lt;br&gt; **NOTE**: If the parameter is not provided, the meta property `count` will be omitted from response for performance reasons. |
+| `limit` | `number` | No | Limit the number of shown items per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `included` | `object[] \| null` | No | Contains objects referenced in property `relationships`. |
+| `meta` | `object \| null` | No | Meta information about `ProductsDataset` object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    category?: string | string | string | string | null,
+    subcategory?: string | string | string | string | null,
+    name?: string | null,
+    normalized_name?: string | null,
+    description?: string | null | null,
+    sources?: string[] | null,
+    source_url?: string | null,
+    first_seen_at?: string | null,
+    last_seen_at?: string | null
+  } | null,
+  relationships?: {
+    company?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    domain?: string | null,
+    company_name?: string | null | null,
+    ticker?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  schema_version?: string | null,
+  record_state?: string | null,
+  count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

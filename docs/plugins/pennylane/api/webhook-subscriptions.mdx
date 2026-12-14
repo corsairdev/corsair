@@ -1,0 +1,176 @@
+---
+title: "Pennylane API: Webhook Subscriptions"
+sidebarTitle: "Webhook Subscriptions"
+description: "Pennylane API reference for Webhook Subscriptions: 4 `pennylane.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pennylane API reference](/plugins/pennylane/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`webhookSubscriptions.delete`
+
+This endpoint allows you to delete a webhook subscription by ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pennylane.api.webhookSubscriptions.delete({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of the webhook subscription |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pennylane accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`webhookSubscriptions.get`
+
+This endpoint allows you to retrieve a webhook subscription by ID. Note that the secret is not included in the response.
+
+**Risk:** `read`
+
+```ts
+await corsair.pennylane.api.webhookSubscriptions.get({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of the webhook subscription |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | ID of the webhook subscription |
+| `callback_url` | `string \| null` | No | HTTPS URL where webhook events are sent |
+| `events` | `string[] \| null` | No | Array of event types to subscribe to. - `customer_invoice.e_invoicing_status_updated`: the event is triggered when a customer invoice e-invoicing status is updated. - `dms_file.created`: the event is triggered when a dms file is created. - `supplier_invoice.e_invoicing_received`: the event is triggered when a supplier e-invoice is received via the Pennylane PA (Plateforme Agrée). |
+| `enabled` | `boolean \| null` | No | Indicates whether the webhook subscription is active |
+| `disabled_at` | `string \| null \| null` | No | Timestamp when the subscription was disabled |
+| `disabled_reason` | `string \| null \| null` | No | Reason the subscription was disabled. - `permanent_error`: disabled due to a permanent delivery error (HTTP 401, 403, 404, or 410). - `repeated_failure`: disabled after repeated delivery failures over a sustained period. - `manual`: disabled manually via the API. |
+| `last_failure_status` | `number \| null \| null` | No | HTTP status code of the last failed delivery attempt |
+| `last_failure_at` | `string \| null \| null` | No | Timestamp of the last failed delivery attempt |
+| `consecutive_failures` | `number \| null` | No | Number of consecutive delivery failures since the last successful delivery |
+| `created_at` | `string \| null` | No | Creation date of the webhook subscription |
+| `updated_at` | `string \| null` | No | Last update date of the webhook subscription |
+
+
+
+---
+
+## list
+
+`webhookSubscriptions.list`
+
+Returns all webhook subscriptions for the authenticated token, paginated. Note that the secret is not included in the response.
+
+**Risk:** `read`
+
+```ts
+await corsair.pennylane.api.webhookSubscriptions.list({ limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Opaque cursor from a previous response to retrieve the next page |
+| `limit` | `number` | No | Number of items to return per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | Indicates whether additional results are available |
+| `next_cursor` | `string \| null \| null` | No | Cursor to retrieve the next set of results |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  callback_url?: string | null,
+  events?: string[] | null,
+  enabled?: boolean | null,
+  disabled_at?: string | null | null,
+  disabled_reason?: string | null | null,
+  last_failure_status?: number | null | null,
+  last_failure_at?: string | null | null,
+  consecutive_failures?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhookSubscriptions.update`
+
+This endpoint allows you to update a webhook subscription by ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pennylane.api.webhookSubscriptions.update({ id: 123, callback_url: 'https://example.com/webhooks' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of the webhook subscription |
+| `callback_url` | `string` | No | HTTPS URL where webhook events will be sent. Localhost and private, loopback or link-local IP addresses are rejected. |
+| `events` | `(customer_invoice.e_invoicing_status_updated \| dms_file.created \| supplier_invoice.e_invoicing_received)[]` | No | Array of event types to subscribe to. - `customer_invoice.e_invoicing_status_updated`: the event is triggered when a customer invoice e-invoicing status is updated. - `dms_file.created`: the event is triggered when a dms file is created. - `supplier_invoice.e_invoicing_received`: the event is triggered when a supplier e-invoice is received via the Pennylane PA (Plateforme Agrée). |
+| `enabled` | `boolean` | No | Indicates whether the webhook subscription is active |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | ID of the webhook subscription |
+| `callback_url` | `string \| null` | No | HTTPS URL where webhook events are sent |
+| `events` | `string[] \| null` | No | Array of event types to subscribe to. - `customer_invoice.e_invoicing_status_updated`: the event is triggered when a customer invoice e-invoicing status is updated. - `dms_file.created`: the event is triggered when a dms file is created. - `supplier_invoice.e_invoicing_received`: the event is triggered when a supplier e-invoice is received via the Pennylane PA (Plateforme Agrée). |
+| `enabled` | `boolean \| null` | No | Indicates whether the webhook subscription is active |
+| `disabled_at` | `string \| null \| null` | No | Timestamp when the subscription was disabled |
+| `disabled_reason` | `string \| null \| null` | No | Reason the subscription was disabled. - `permanent_error`: disabled due to a permanent delivery error (HTTP 401, 403, 404, or 410). - `repeated_failure`: disabled after repeated delivery failures over a sustained period. - `manual`: disabled manually via the API. |
+| `last_failure_status` | `number \| null \| null` | No | HTTP status code of the last failed delivery attempt |
+| `last_failure_at` | `string \| null \| null` | No | Timestamp of the last failed delivery attempt |
+| `consecutive_failures` | `number \| null` | No | Number of consecutive delivery failures since the last successful delivery |
+| `created_at` | `string \| null` | No | Creation date of the webhook subscription |
+| `updated_at` | `string \| null` | No | Last update date of the webhook subscription |
+
+
+
+---

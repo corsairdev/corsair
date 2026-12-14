@@ -1,0 +1,732 @@
+---
+title: "ConfigCat API: Settings"
+sidebarTitle: "Settings"
+description: "ConfigCat API reference for Settings: 9 `configcat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ConfigCat API reference](/plugins/configcat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## codeReferences.list
+
+`settings.codeReferences.list`
+
+Lists where a feature flag or setting is used in source code: the references found by the ConfigCat CLI code scan, per repository and branch, with the commit, file and line of each reference and who uploaded the scan.
+
+**Risk:** `read`
+
+```ts
+await corsair.configcat.api.settings.codeReferences.list({ settingId: 482193 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `settingId` | `number` | Yes | The identifier of the Feature Flag or Setting. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  branch?: string | null,
+  references?: {
+    file?: string | null,
+    fileUrl?: string | null | null,
+    preLines?: {
+      lineText?: string | null | null,
+      lineNumber?: number | null
+    }[] | null,
+    postLines?: {
+      lineText?: string | null | null,
+      lineNumber?: number | null
+    }[] | null,
+    referenceLine?: {
+      lineText?: string | null | null,
+      lineNumber?: number | null
+    } | null
+  }[] | null,
+  commitUrl?: string | null | null,
+  commitHash?: string | null | null,
+  syncedAt?: string | null,
+  repository?: string | null,
+  codeReferenceId?: string | null,
+  uploader?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`settings.create`
+
+Creates a new Feature Flag or Setting in a specified Config identified by the `configId` parameter. Important: The `key` attribute must be unique within the given Config.
+
+**Risk:** `write`
+
+```ts
+await corsair.configcat.api.settings.create({
+	configId: '2d3e4f5a-6b7c-4d8e-9fa0-b1c2d3e4f5a6',
+	key: 'isCheckoutRedesignEnabled',
+	name: 'Checkout redesign',
+	hint: 'New one-page checkout',
+	settingType: 'boolean',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `configId` | `string` | Yes | The identifier of the Config. |
+| `name` | `string` | Yes | The name of the Feature Flag or Setting. |
+| `hint` | `string \| null` | No | A short description for the setting, shown on the Dashboard UI. |
+| `tags` | `number[] \| null` | No | The IDs of the tags which are attached to the setting. |
+| `order` | `number \| null` | No | The order of the Setting represented on the ConfigCat Dashboard. Determined from an ascending sequence of integers. |
+| `isJson` | `boolean \| null` | No | Indicates whether this setting should validate string values as JSON values. |
+| `key` | `string` | Yes | The key of the Feature Flag or Setting. |
+| `settingType` | `boolean \| string \| int \| double` | Yes | The type of the Feature Flag or Setting. |
+| `predefinedVariations` | `object[] \| null` | No | The Feature Flag or Setting's Variations. |
+| `initialValues` | `object[] \| null` | No | Optional, initial value of the Feature Flag or Setting in the given Environments. Only one of the SettingIdToInitFrom or the InitialValues properties can be set. |
+| `settingIdToInitFrom` | `number \| null` | No | Optional, the SettingId to initialize the values and tags of the Feature Flag or Setting from. Only can be set if you have at least ReadOnly access in all the Environments. Only one of the SettingIdToInitFrom or the InitialValues properties can be set. |
+
+<AccordionGroup>
+<Accordion title="predefinedVariations full type">
+
+```text
+{
+  value: {
+    boolValue?: boolean | null,
+    stringValue?: string | null,
+    intValue?: number | null,
+    doubleValue?: number | null
+  },
+  name?: string | null,
+  hint?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="initialValues full type">
+
+```text
+{
+  environmentId?: string,
+  value: boolean | string | number
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `settingId` | `number \| null` | No | Identifier of the Feature Flag or Setting. |
+| `key` | `string \| null` | No | Key of the Feature Flag or Setting. |
+| `name` | `string \| null` | No | Name of the Feature Flag or Setting. |
+| `hint` | `string \| null \| null` | No | Description of the Feature Flag or Setting. |
+| `order` | `number \| null` | No | The order of the Feature Flag or Setting represented on the ConfigCat Dashboard. |
+| `settingType` | `string \| null` | No | The type of the Feature Flag or Setting. |
+| `isJson` | `boolean \| null` | No | Indicates whether this setting should validate string values as JSON values. |
+| `configId` | `string \| null` | No | Identifier of the Feature Flag's Config. |
+| `configName` | `string \| null` | No | Name of the Feature Flag's Config. |
+| `createdAt` | `string \| null \| null` | No | The creation time of the Feature Flag or Setting. |
+| `tags` | `object[] \| null` | No | The tags attached to the Feature Flag or Setting. |
+| `predefinedVariations` | `object[] \| null` | No | The Feature Flag or Setting's Variations. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  product?: {
+    organization?: {
+      organizationId?: string | null,
+      name?: string | null
+    } | null,
+    productId?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    order?: number | null,
+    reasonRequired?: boolean | null,
+    approveRequired?: boolean | null
+  } | null,
+  tagId?: number | null,
+  name?: string | null,
+  color?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="predefinedVariations full type">
+
+```text
+{
+  value?: {
+    boolValue?: boolean | null | null,
+    stringValue?: string | null | null,
+    intValue?: number | null | null,
+    doubleValue?: number | null | null
+  } | null,
+  name?: string | null | null,
+  hint?: string | null | null,
+  predefinedVariationId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`settings.delete`
+
+Removes a Feature Flag or Setting from a specified Config, identified by the `configId` parameter.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.configcat.api.settings.delete({ settingId: 482193 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `settingId` | `number` | Yes | The identifier of the Setting. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ConfigCat accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`settings.get`
+
+Returns the metadata attributes of a Feature Flag or Setting identified by the `settingId` parameter.
+
+**Risk:** `read`
+
+```ts
+await corsair.configcat.api.settings.get({ settingId: 482193 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `settingId` | `number` | Yes | The identifier of the Setting. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `settingId` | `number \| null` | No | Identifier of the Feature Flag or Setting. |
+| `key` | `string \| null` | No | Key of the Feature Flag or Setting. |
+| `name` | `string \| null` | No | Name of the Feature Flag or Setting. |
+| `hint` | `string \| null \| null` | No | Description of the Feature Flag or Setting. |
+| `order` | `number \| null` | No | The order of the Feature Flag or Setting represented on the ConfigCat Dashboard. |
+| `settingType` | `string \| null` | No | The type of the Feature Flag or Setting. |
+| `isJson` | `boolean \| null` | No | Indicates whether this setting should validate string values as JSON values. |
+| `configId` | `string \| null` | No | Identifier of the Feature Flag's Config. |
+| `configName` | `string \| null` | No | Name of the Feature Flag's Config. |
+| `createdAt` | `string \| null \| null` | No | The creation time of the Feature Flag or Setting. |
+| `tags` | `object[] \| null` | No | The tags attached to the Feature Flag or Setting. |
+| `predefinedVariations` | `object[] \| null` | No | The Feature Flag or Setting's Variations. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  product?: {
+    organization?: {
+      organizationId?: string | null,
+      name?: string | null
+    } | null,
+    productId?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    order?: number | null,
+    reasonRequired?: boolean | null,
+    approveRequired?: boolean | null
+  } | null,
+  tagId?: number | null,
+  name?: string | null,
+  color?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="predefinedVariations full type">
+
+```text
+{
+  value?: {
+    boolValue?: boolean | null | null,
+    stringValue?: string | null | null,
+    intValue?: number | null | null,
+    doubleValue?: number | null | null
+  } | null,
+  name?: string | null | null,
+  hint?: string | null | null,
+  predefinedVariationId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`settings.list`
+
+Returns the list of the Feature Flags and Settings defined in a specified Config, identified by the `configId` parameter.
+
+**Risk:** `read`
+
+```ts
+await corsair.configcat.api.settings.list({ configId: '2d3e4f5a-6b7c-4d8e-9fa0-b1c2d3e4f5a6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `configId` | `string` | Yes | The identifier of the Config. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  settingId?: number | null,
+  key?: string | null,
+  name?: string | null,
+  hint?: string | null | null,
+  order?: number | null,
+  settingType?: string | null,
+  isJson?: boolean | null,
+  configId?: string | null,
+  configName?: string | null,
+  createdAt?: string | null | null,
+  tags?: {
+    product?: {
+      organization?: {
+        organizationId?: string | null,
+        name?: string | null
+      } | null,
+      productId?: string | null,
+      name?: string | null,
+      description?: string | null | null,
+      order?: number | null,
+      reasonRequired?: boolean | null,
+      approveRequired?: boolean | null
+    } | null,
+    tagId?: number | null,
+    name?: string | null,
+    color?: string | null | null
+  }[] | null,
+  predefinedVariations?: {
+    value?: {
+      boolValue?: boolean | null | null,
+      stringValue?: string | null | null,
+      intValue?: number | null | null,
+      doubleValue?: number | null | null
+    } | null,
+    name?: string | null | null,
+    hint?: string | null | null,
+    predefinedVariationId?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## predefinedVariations.get
+
+`settings.predefinedVariations.get`
+
+Returns the predefined variations along with their usages in the Environments for a Feature Flag or Setting identified by the settingId parameter. A flag created without predefined variations answers 400 "The feature flag or setting has no variations." (live check 2026-12-08).
+
+**Risk:** `read`
+
+```ts
+await corsair.configcat.api.settings.predefinedVariations.get({ settingId: 482193 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `settingId` | `number` | Yes | The identifier of the Setting. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `settingKey` | `string \| null` | No | Key of the Feature Flag or Setting. |
+| `settingType` | `string \| null` | No | The type of the Feature Flag or Setting. |
+| `predefinedVariations` | `object[] \| null` | No | The Feature Flag or Setting's Variations. |
+| `environments` | `object[] \| null` | No | The Environment descriptors for the Variations' usages. |
+| `maxPredefinedVariations` | `number \| null` | No | The maximum number of predefined variations allowed for the Feature Flag or Setting. |
+
+<AccordionGroup>
+<Accordion title="predefinedVariations full type">
+
+```text
+{
+  value?: {
+    boolValue?: boolean | null | null,
+    stringValue?: string | null | null,
+    intValue?: number | null | null,
+    doubleValue?: number | null | null
+  } | null,
+  name?: string | null | null,
+  hint?: string | null | null,
+  predefinedVariationId?: string | null,
+  usages?: {
+    settingId?: number | null,
+    environmentId?: string | null
+  }[] | null,
+  usagesInOtherEnvironments?: number | null,
+  changeRequestUsages?: {
+    changeRequestId?: number | null,
+    changeRequestTitle?: string | null,
+    settingId?: number | null,
+    environmentId?: string | null
+  }[] | null,
+  changeRequestUsagesInOtherEnvironments?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="environments full type">
+
+```text
+{
+  environmentId?: string | null,
+  name?: string | null,
+  accessType?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## predefinedVariations.replace
+
+`settings.predefinedVariations.replace`
+
+Updates the predefined variations for a Feature Flag or Setting identified by the `settingId` parameter. Important: You can only update a predefined variation's value if it is not used anywhere in your feature flags.
+
+**Risk:** `write`
+
+```ts
+await corsair.configcat.api.settings.predefinedVariations.replace({
+	settingId: 482193,
+	predefinedVariations: [{
+		value: { stringValue: 'blue' },
+		name: 'Blue',
+		hint: 'Brand blue button',
+	}, {
+		value: { stringValue: 'green' },
+		name: 'Green',
+		hint: 'Contrast test',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `settingId` | `number` | Yes | The identifier of the Setting. |
+| `predefinedVariations` | `object[]` | Yes | A collection of Predefined Variations. |
+
+<AccordionGroup>
+<Accordion title="predefinedVariations full type">
+
+```text
+{
+  value: {
+    boolValue?: boolean | null,
+    stringValue?: string | null,
+    intValue?: number | null,
+    doubleValue?: number | null
+  },
+  name?: string | null,
+  hint?: string | null,
+  predefinedVariationId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `predefinedVariations` | `object[] \| null` | No | The Feature Flag or Setting's Variations. |
+| `maxPredefinedVariations` | `number \| null` | No | The maximum number of predefined variations allowed for the Feature Flag or Setting. |
+
+<AccordionGroup>
+<Accordion title="predefinedVariations full type">
+
+```text
+{
+  value?: {
+    boolValue?: boolean | null | null,
+    stringValue?: string | null | null,
+    intValue?: number | null | null,
+    doubleValue?: number | null | null
+  } | null,
+  name?: string | null | null,
+  hint?: string | null | null,
+  predefinedVariationId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`settings.replace`
+
+Replaces the whole value of a Feature Flag or Setting identified by the `settingId` parameter. Important: As this endpoint is doing a complete replace, it's important to set every other attribute that you don't want to change in its original state. Not listing one means it will reset.
+
+**Risk:** `write`
+
+```ts
+await corsair.configcat.api.settings.replace({
+	settingId: 482193,
+	name: 'Checkout redesign',
+	hint: 'New one-page checkout',
+	tags: [61542],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `settingId` | `number` | Yes | The identifier of the Setting. |
+| `name` | `string` | Yes | The name of the Feature Flag or Setting. |
+| `hint` | `string \| null` | No | A short description for the setting, shown on the Dashboard UI. |
+| `tags` | `number[] \| null` | No | The IDs of the tags which are attached to the setting. |
+| `order` | `number \| null` | No | The order of the Setting represented on the ConfigCat Dashboard. Determined from an ascending sequence of integers. |
+| `isJson` | `boolean \| null` | No | Indicates whether this setting should validate string values as JSON values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `settingId` | `number \| null` | No | Identifier of the Feature Flag or Setting. |
+| `key` | `string \| null` | No | Key of the Feature Flag or Setting. |
+| `name` | `string \| null` | No | Name of the Feature Flag or Setting. |
+| `hint` | `string \| null \| null` | No | Description of the Feature Flag or Setting. |
+| `order` | `number \| null` | No | The order of the Feature Flag or Setting represented on the ConfigCat Dashboard. |
+| `settingType` | `string \| null` | No | The type of the Feature Flag or Setting. |
+| `isJson` | `boolean \| null` | No | Indicates whether this setting should validate string values as JSON values. |
+| `configId` | `string \| null` | No | Identifier of the Feature Flag's Config. |
+| `configName` | `string \| null` | No | Name of the Feature Flag's Config. |
+| `createdAt` | `string \| null \| null` | No | The creation time of the Feature Flag or Setting. |
+| `tags` | `object[] \| null` | No | The tags attached to the Feature Flag or Setting. |
+| `predefinedVariations` | `object[] \| null` | No | The Feature Flag or Setting's Variations. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  product?: {
+    organization?: {
+      organizationId?: string | null,
+      name?: string | null
+    } | null,
+    productId?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    order?: number | null,
+    reasonRequired?: boolean | null,
+    approveRequired?: boolean | null
+  } | null,
+  tagId?: number | null,
+  name?: string | null,
+  color?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="predefinedVariations full type">
+
+```text
+{
+  value?: {
+    boolValue?: boolean | null | null,
+    stringValue?: string | null | null,
+    intValue?: number | null | null,
+    doubleValue?: number | null | null
+  } | null,
+  name?: string | null | null,
+  hint?: string | null | null,
+  predefinedVariationId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`settings.update`
+
+Updates the metadata of a Feature Flag or Setting with a collection of JSON Patch (https://jsonpatch.com) operations in a specified Config. Only the `name`, `hint` and `tags` attributes are modifiable by this endpoint. The `tags` attribute is a simple collection of the tag IDs attached to the given setting. The advantage of using JSON Patch is that you can describe individual update operations on a resource without touching attributes that you don't want to change.
+
+**Risk:** `write`
+
+```ts
+await corsair.configcat.api.settings.update({
+	settingId: 482193,
+	operations: [{ op: 'replace', path: '/hint', value: 'New one-page checkout, rolling out by region' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `settingId` | `number` | Yes | The identifier of the Setting. |
+| `operations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="operations full type">
+
+```text
+{
+  op: unknown | add | remove | replace | move | copy | test,
+  path: string,
+  from?: string | null,
+  value?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `settingId` | `number \| null` | No | Identifier of the Feature Flag or Setting. |
+| `key` | `string \| null` | No | Key of the Feature Flag or Setting. |
+| `name` | `string \| null` | No | Name of the Feature Flag or Setting. |
+| `hint` | `string \| null \| null` | No | Description of the Feature Flag or Setting. |
+| `order` | `number \| null` | No | The order of the Feature Flag or Setting represented on the ConfigCat Dashboard. |
+| `settingType` | `string \| null` | No | The type of the Feature Flag or Setting. |
+| `isJson` | `boolean \| null` | No | Indicates whether this setting should validate string values as JSON values. |
+| `configId` | `string \| null` | No | Identifier of the Feature Flag's Config. |
+| `configName` | `string \| null` | No | Name of the Feature Flag's Config. |
+| `createdAt` | `string \| null \| null` | No | The creation time of the Feature Flag or Setting. |
+| `tags` | `object[] \| null` | No | The tags attached to the Feature Flag or Setting. |
+| `predefinedVariations` | `object[] \| null` | No | The Feature Flag or Setting's Variations. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  product?: {
+    organization?: {
+      organizationId?: string | null,
+      name?: string | null
+    } | null,
+    productId?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    order?: number | null,
+    reasonRequired?: boolean | null,
+    approveRequired?: boolean | null
+  } | null,
+  tagId?: number | null,
+  name?: string | null,
+  color?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="predefinedVariations full type">
+
+```text
+{
+  value?: {
+    boolValue?: boolean | null | null,
+    stringValue?: string | null | null,
+    intValue?: number | null | null,
+    doubleValue?: number | null | null
+  } | null,
+  name?: string | null | null,
+  hint?: string | null | null,
+  predefinedVariationId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

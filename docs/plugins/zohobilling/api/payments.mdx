@@ -1,0 +1,422 @@
+---
+title: "Zoho Billing API: Payments"
+sidebarTitle: "Payments"
+description: "Zoho Billing API reference for Payments: 5 `zohobilling.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Billing API reference](/plugins/zohobilling/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`payments.create`
+
+Create a payment in Zoho Billing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobilling.api.payments.create({
+	customer_id: '460000000026049',
+	payment_mode: 'Zylker Orders',
+	amount: 1,
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `customer_id` | `string` | Yes | Customer ID of the customer involved in the payment. |
+| `payment_mode` | `string` | Yes | Mode through which payment is made. This can be &lt;code&gt;check&lt;/code&gt;, &lt;code&gt;cash&lt;/code&gt;, &lt;code&gt;creditcard&lt;/code&gt;, &lt;code&gt;banktransfer&lt;/code&gt;, &lt;code&gt;bankremittance&lt;/code&gt;, &lt;code&gt;autotransaction&lt;/code&gt; or &lt;code&gt;others&lt;/code&gt;. |
+| `amount` | `number` | Yes | Amount paid in the respective payment. |
+| `date` | `string` | No | Date on which payment is made. |
+| `reference_number` | `string` | No | Reference number generated for the payment. A string of your choice can also be used as the reference number. |
+| `description` | `string` | No | Description about the payment. |
+| `invoices` | `object[]` | No | List of invoices associated with the payment. Each invoice object contains &lt;code&gt;invoice_id&lt;/code&gt;, &lt;code&gt;invoice_number&lt;/code&gt;, &lt;code&gt;date&lt;/code&gt;, &lt;code&gt;invoice_amount&lt;/code&gt;, &lt;code&gt;amount_applied&lt;/code&gt; and &lt;code&gt;balance_amount&lt;/code&gt;. |
+| `exchange_rate` | `number` | No | Exchange rate for the currency used in the invoices and customer's currency. The payment amount would be the multiplicative product of the original amount and the exchange rate. |
+| `bank_charges` | `number` | No | Denotes any additional bank charges. |
+| `tax_account_id` | `string` | No | Unique ID of the account which was used for transaction. |
+| `account_id` | `string` | No | Unique ID of the account. |
+| `custom_fields` | `object[]` | No | Additional fields for the payments. |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```text
+{
+  invoice_id: string,
+  amount_applied: number
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  label?: string,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `payment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payment full type">
+
+```text
+{
+  payment_id?: string | null,
+  payment_mode?: string | null,
+  amount?: number | null,
+  amount_refunded?: number | null,
+  bank_charges?: number | null,
+  date?: string | null,
+  status?: string | null,
+  reference_number?: string | null,
+  description?: string | null,
+  customer_id?: string | null,
+  customer_name?: string | null,
+  email?: string | null,
+  autotransaction?: {
+    autotransaction_id?: string | null,
+    payment_gateway?: string | null,
+    gateway_transaction_id?: string | null,
+    gateway_error_message?: string | null,
+    card_id?: string | null,
+    last_four_digits?: number | null,
+    expiry_month?: number | null,
+    expiry_year?: number | null
+  } | null,
+  invoices?: {
+    invoice_id?: string | null,
+    invoice_number?: string | null,
+    date?: any | null,
+    invoice_amount?: number | null,
+    amount_applied?: number | null,
+    balance_amount?: number | null
+  }[] | null,
+  currency_code?: string | null,
+  currency_symbol?: string | null,
+  custom_fields?: {
+    index?: number | null,
+    value?: string | null,
+    label?: string | null,
+    data_type?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`payments.delete`
+
+Delete a payment in Zoho Billing.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohobilling.api.payments.delete({ payment_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_id` | `string` | Yes | Unique identifier of the payment. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`payments.get`
+
+Retrieve a payment in Zoho Billing.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.payments.get({ payment_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_id` | `string` | Yes | Unique identifier of the payment. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `payment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payment full type">
+
+```text
+{
+  payment_id?: string | null,
+  payment_mode?: string | null,
+  amount?: number | null,
+  amount_refunded?: number | null,
+  bank_charges?: number | null,
+  date?: string | null,
+  status?: string | null,
+  reference_number?: string | null,
+  description?: string | null,
+  customer_id?: string | null,
+  customer_name?: string | null,
+  email?: string | null,
+  autotransaction?: {
+    autotransaction_id?: string | null,
+    payment_gateway?: string | null,
+    gateway_transaction_id?: string | null,
+    gateway_error_message?: string | null,
+    card_id?: string | null,
+    last_four_digits?: number | null,
+    expiry_month?: number | null,
+    expiry_year?: number | null
+  } | null,
+  invoices?: {
+    invoice_id?: string | null,
+    invoice_number?: string | null,
+    date?: any | null,
+    invoice_amount?: number | null,
+    amount_applied?: number | null,
+    balance_amount?: number | null
+  }[] | null,
+  currency_code?: string | null,
+  currency_symbol?: string | null,
+  custom_fields?: {
+    index?: number | null,
+    value?: string | null,
+    label?: string | null,
+    data_type?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`payments.list`
+
+List payments in Zoho Billing.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.payments.list({ organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `filter_by` | `PaymentStatus.All \| PaymentStatus.Incomplete \| PaymentStatus.Resolved \| PaymentStatus.OnlineFailure \| PaymentStatus.OnlineSuccess \| PaymentType.Online \| PaymentType.Offline` | No | Invoices of particular status can be filtered by passing a param &lt;code&gt;filter_by&lt;/code&gt;. PaymentStatus allowed values: &lt;code&gt;PaymentStatus.All&lt;/code&gt;, &lt;code&gt;PaymentStatus.Incomplete&lt;/code&gt;, &lt;code&gt;PaymentStatus.Resolved&lt;/code&gt;, &lt;code&gt;PaymentStatus.OnlineFailure&lt;/code&gt;, &lt;code&gt;PaymentStatus.OnlineSuccess&lt;/code&gt;. PaymentType allowed values: &lt;code&gt;PaymentType.Online&lt;/code&gt;, &lt;code&gt;PaymentType.Offline&lt;/code&gt;. |
+| `customer_id` | `string` | No | Filter payments by customer ID. Note: This value is a set of numeric characters. |
+| `sort_column` | `string` | No | Sort payments by specific column. Allowed values: &lt;code&gt;date&lt;/code&gt;, &lt;code&gt;payment_number&lt;/code&gt;, &lt;code&gt;transaction_time&lt;/code&gt; and &lt;code&gt;amount&lt;/code&gt;. |
+| `sort_order` | `string` | No | Sort order. Allowed values: &lt;code&gt;A&lt;/code&gt; for ascending and &lt;code&gt;D&lt;/code&gt; for descending. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `payments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payments full type">
+
+```text
+{
+  payment_id?: string | null,
+  invoice_number?: string | null,
+  reference_number?: string | null,
+  date?: string | null,
+  mode?: string | null,
+  status?: string | null,
+  amount?: number | null,
+  last_four_digits?: number | null,
+  customer_id?: string | null,
+  customer_name?: string | null,
+  email?: string | null,
+  gateway_transaction_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`payments.update`
+
+Update a payment in Zoho Billing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobilling.api.payments.update({
+	payment_id: '460000000026049',
+	customer_id: '460000000026049',
+	payment_mode: 'Zylker Orders',
+	amount: 1,
+	invoices: [{ invoice_id: '460000000026049', amount_applied: 1 }],
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_id` | `string` | Yes | Unique identifier of the payment. |
+| `organization_id` | `string` | Yes | — |
+| `customer_id` | `string` | Yes | Customer ID of the customer involved in the payment. |
+| `payment_mode` | `string` | Yes | Mode through which payment is made. This can be &lt;code&gt;check&lt;/code&gt;, &lt;code&gt;cash&lt;/code&gt;, &lt;code&gt;creditcard&lt;/code&gt;, &lt;code&gt;banktransfer&lt;/code&gt;, &lt;code&gt;bankremittance&lt;/code&gt;, &lt;code&gt;autotransaction&lt;/code&gt; or &lt;code&gt;others&lt;/code&gt;. |
+| `amount` | `number` | Yes | Amount paid in the respective payment. |
+| `date` | `string` | No | Date on which payment is made. |
+| `reference_number` | `string` | No | Reference number generated for the payment. A string of your choice can also be used as the reference number. |
+| `description` | `string` | No | Description about the payment. |
+| `invoices` | `object[]` | Yes | List of invoices associated with the payment. Each invoice object contains &lt;code&gt;invoice_id&lt;/code&gt;, &lt;code&gt;invoice_number&lt;/code&gt;, &lt;code&gt;date&lt;/code&gt;, &lt;code&gt;invoice_amount&lt;/code&gt;, &lt;code&gt;amount_applied&lt;/code&gt; and &lt;code&gt;balance_amount&lt;/code&gt;. |
+| `exchange_rate` | `number` | No | Exchange rate for the currency used in the invoices and customer's currency. The payment amount would be the multiplicative product of the original amount and the exchange rate. |
+| `bank_charges` | `number` | No | Denotes any additional bank charges. |
+| `tax_account_id` | `string` | No | Unique ID of the account which was used for transaction. |
+| `account_id` | `string` | No | Unique ID of the account. |
+| `custom_fields` | `object[]` | No | Additional fields for the payments. |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```text
+{
+  invoice_id: string,
+  amount_applied: number
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  label?: string,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `payment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payment full type">
+
+```text
+{
+  payment_id?: string | null,
+  payment_mode?: string | null,
+  amount?: number | null,
+  amount_refunded?: number | null,
+  bank_charges?: number | null,
+  date?: string | null,
+  status?: string | null,
+  reference_number?: string | null,
+  description?: string | null,
+  customer_id?: string | null,
+  customer_name?: string | null,
+  email?: string | null,
+  autotransaction?: {
+    autotransaction_id?: string | null,
+    payment_gateway?: string | null,
+    gateway_transaction_id?: string | null,
+    gateway_error_message?: string | null,
+    card_id?: string | null,
+    last_four_digits?: number | null,
+    expiry_month?: number | null,
+    expiry_year?: number | null
+  } | null,
+  invoices?: {
+    invoice_id?: string | null,
+    invoice_number?: string | null,
+    date?: any | null,
+    invoice_amount?: number | null,
+    amount_applied?: number | null,
+    balance_amount?: number | null
+  }[] | null,
+  currency_code?: string | null,
+  currency_symbol?: string | null,
+  custom_fields?: {
+    index?: number | null,
+    value?: string | null,
+    label?: string | null,
+    data_type?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,180 @@
+---
+title: "Gusto API: Earning Types"
+sidebarTitle: "Earning Types"
+description: "Gusto API reference for Earning Types: 4 `gusto.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gusto API reference](/plugins/gusto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`earningTypes.create`
+
+Create a custom earning type. If an inactive earning type exists with the same name, this will reactivate it instead of creating a new one. A new earning type changes no pay until a payroll uses it. Gusto scope: payrolls:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.gusto.api.earningTypes.create({ company_id: '42b5333b-ee39-493a-bf7e-f41f2bd67848', name: 'Gym Membership' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | The UUID of the company |
+| `name` | `string` | Yes | The name of the custom earning type. |
+| `category` | `Commission \| DiscretionaryBonus \| ServiceCharges \| OnCallPay \| Other` | No | The earning type category. Only settable when the company has access to categorized custom bonus earning types. |
+| `included_in_overtime_pay` | `boolean` | No | Whether earnings of this type are included when calculating an employee's regular rate of pay for overtime purposes. Only settable when `category` is `Other`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the earning type. |
+| `uuid` | `string \| null` | No | The ID of the earning type. |
+| `active` | `boolean \| null` | No | Whether the earning type is active. |
+| `category` | `string \| null` | No | The earning type category. Only present when the company has access to categorized custom bonus earning types. |
+| `included_in_overtime_pay` | `boolean \| null` | No | Whether earnings of this type are included when calculating an employee's regular rate of pay for overtime purposes. Only settable when `category` is `Other`. |
+
+
+
+---
+
+## deactivate
+
+`earningTypes.deactivate`
+
+Deactivate an earning type. Gusto scope: payrolls:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gusto.api.earningTypes.deactivate({ company_id: '42b5333b-ee39-493a-bf7e-f41f2bd67848', earning_type_uuid: 'b82e35c5-d7c6-4705-9e16-9f87499ade18' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | The UUID of the company |
+| `earning_type_uuid` | `string` | Yes | The UUID of the earning type |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Gusto accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`earningTypes.list`
+
+A payroll item in Gusto is associated to an earning type to name the type of earning described by the payroll item. Default Earning Type Certain earning types are special because they have tax considerations. Those earning types are mostly the same for every company depending on its legal structure (LLC, Corporation, etc.) Custom Earning Type Custom earning types are all the other earning types added specifically for a company. Gusto scope: payrolls:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.earningTypes.list({ company_id: '42b5333b-ee39-493a-bf7e-f41f2bd67848' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | The UUID of the company |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `default` | `object[] \| null` | No | The default earning types for the company. |
+| `custom` | `object[] \| null` | No | The custom earning types for the company. |
+
+<AccordionGroup>
+<Accordion title="default full type">
+
+```text
+{
+  name?: string | null,
+  uuid?: string | null,
+  active?: boolean | null,
+  category?: string | null,
+  included_in_overtime_pay?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom full type">
+
+```text
+{
+  name?: string | null,
+  uuid?: string | null,
+  active?: boolean | null,
+  category?: string | null,
+  included_in_overtime_pay?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`earningTypes.update`
+
+Update an earning type. `included_in_overtime_pay` changes overtime pay in every payroll that uses this earning type, so the call is rated destructive. Gusto scope: payrolls:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gusto.api.earningTypes.update({
+	company_id: '42b5333b-ee39-493a-bf7e-f41f2bd67848',
+	earning_type_uuid: 'b82e35c5-d7c6-4705-9e16-9f87499ade18',
+	name: 'Gym Membership',
+	included_in_overtime_pay: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | The UUID of the company |
+| `earning_type_uuid` | `string` | Yes | The UUID of the earning type |
+| `name` | `string` | No | The name of the custom earning type. |
+| `category` | `string` | No | The earning type category. Set at creation and immutable afterward — submitting a value that differs from the current one returns a 422. Submitting the current value (e.g. when echoing back the full resource) is allowed. |
+| `included_in_overtime_pay` | `boolean` | No | Whether earnings of this type are included in overtime pay calculations. Editable only when the category is `Other`; otherwise immutable — submitting a value that differs from the current one returns a 422. Submitting the current value (e.g. when echoing back the full resource) is allowed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the earning type. |
+| `uuid` | `string \| null` | No | The ID of the earning type. |
+| `active` | `boolean \| null` | No | Whether the earning type is active. |
+| `category` | `string \| null` | No | The earning type category. Only present when the company has access to categorized custom bonus earning types. |
+| `included_in_overtime_pay` | `boolean \| null` | No | Whether earnings of this type are included when calculating an employee's regular rate of pay for overtime purposes. Only settable when `category` is `Other`. |
+
+
+
+---
+

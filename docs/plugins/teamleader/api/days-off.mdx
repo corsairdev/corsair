@@ -1,0 +1,96 @@
+---
+title: "Teamleader Focus API: Days Off"
+sidebarTitle: "Days Off"
+description: "Teamleader Focus API reference for Days Off: 2 `teamleader.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Teamleader Focus API reference](/plugins/teamleader/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteMany
+
+`daysOff.deleteMany`
+
+Deletes a list of days off for the given user. Needs `user_id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.teamleader.api.daysOff.deleteMany({
+	user_id: 'f29abf48-337d-44b4-aad4-585f5277a456',
+	ids: ['0a481ce9-0d2a-0913-9439-0fd8b469b566', '5050789e-4385-02f6-bd3c-d051cc12f5cf'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The id of the user that the days off belong to. |
+| `ids` | `string[]` | No | At least one day off id must be present. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## import
+
+`daysOff.import`
+
+Imports a list of days off for the given user. Each day is either timed, using `starts_at` and `ends_at`, or a full day, using `date` on its own. Needs `user_id`, `leave_type_id`, `days`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.daysOff.import({
+	user_id: 'f29abf48-337d-44b4-aad4-585f5277a456',
+	leave_type_id: '0f517e20-2e76-4684-8d6c-3334f6d7148c',
+	days: [{ starts_at: '2024-02-01T08:00:00+00:00', ends_at: '2024-02-01T18:00:00+00:00' }, { date: '2024-02-02' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The id of the user that the days off belong to. |
+| `leave_type_id` | `string` | Yes | The id of the leave type that is associated with the given days off. |
+| `days` | `object[]` | Yes | At least one day must be present, and at most 100. |
+
+<AccordionGroup>
+<Accordion title="days full type">
+
+```text
+(
+  {
+    starts_at: string,
+    ends_at: string
+  } | {
+    date: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+

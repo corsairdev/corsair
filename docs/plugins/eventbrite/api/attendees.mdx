@@ -1,0 +1,318 @@
+---
+title: "Eventbrite API: Attendees"
+sidebarTitle: "Attendees"
+description: "Eventbrite API reference for Attendees: 2 `eventbrite.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Eventbrite API reference](/plugins/eventbrite/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`attendees.get`
+
+Read one attendee of an event
+
+**Risk:** `read`
+
+```ts
+await corsair.eventbrite.api.attendees.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number` | Yes | The event that owns the attendee. |
+| `attendee_id` | `string \| number` | Yes | The attendee to read. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `resource_uri` | `string \| null` | No | — |
+| `event_id` | `string \| null` | No | — |
+| `order_id` | `string \| null` | No | — |
+| `ticket_class_id` | `string \| null` | No | — |
+| `ticket_class_name` | `string \| null` | No | — |
+| `variant_id` | `string \| null` | No | — |
+| `quantity` | `number \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `changed` | `string \| null` | No | — |
+| `checked_in` | `boolean \| null` | No | — |
+| `cancelled` | `boolean \| null` | No | — |
+| `refunded` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `delivery_method` | `string \| null` | No | — |
+| `guestlist_id` | `string \| null` | No | — |
+| `invited_by` | `string \| null` | No | — |
+| `affiliate` | `string \| null` | No | — |
+| `profile` | `object \| null` | No | — |
+| `barcodes` | `object[] \| null` | No | — |
+| `costs` | `object \| null` | No | — |
+| `answers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+{
+  name?: string | null,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  prefix?: string | null,
+  suffix?: string | null,
+  age?: number | null,
+  job_title?: string | null,
+  company?: string | null,
+  website?: string | null,
+  blog?: string | null,
+  gender?: string | null,
+  birth_date?: string | null,
+  cell_phone?: string | null,
+  work_phone?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="barcodes full type">
+
+```text
+{
+  barcode?: string | null,
+  status?: string | null,
+  created?: string | null,
+  changed?: string | null,
+  checkin_type?: number | null,
+  is_printed?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="costs full type">
+
+```text
+{
+  base_price?: {
+    currency?: string | null,
+    value?: number | null,
+    major_value?: string | null,
+    display?: string | null
+  } | null,
+  gross?: {
+    currency?: string | null,
+    value?: number | null,
+    major_value?: string | null,
+    display?: string | null
+  } | null,
+  eventbrite_fee?: {
+    currency?: string | null,
+    value?: number | null,
+    major_value?: string | null,
+    display?: string | null
+  } | null,
+  payment_fee?: {
+    currency?: string | null,
+    value?: number | null,
+    major_value?: string | null,
+    display?: string | null
+  } | null,
+  tax?: {
+    currency?: string | null,
+    value?: number | null,
+    major_value?: string | null,
+    display?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="answers full type">
+
+```text
+{
+  question_id?: string | null,
+  question?: string | null,
+  type?: string | null,
+  answer?: string | number | boolean | {
+    address_1?: string | null,
+    address_2?: string | null,
+    city?: string | null,
+    region?: string | null,
+    postal_code?: string | null,
+    country?: string | null,
+    latitude?: string | null,
+    longitude?: string | null,
+    localized_address_display?: string | null,
+    localized_area_display?: string | null,
+    localized_multi_line_address_display?: string[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`attendees.list`
+
+List an event's attendees with their ticket class, order, check-in state and barcodes. Private: requires access to the event
+
+**Risk:** `read`
+
+```ts
+await corsair.eventbrite.api.attendees.list({ event_id: '2000937221092', status: 'attending' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number` | Yes | The event whose attendees to list. |
+| `status` | `attending \| not_attending \| unpaid` | No | Attendee status filter. |
+| `changed_since` | `string` | No | Only attendees changed at or after this instant. |
+| `last_item_seen` | `number` | No | With `changed_since`, only attendees with a later ID. |
+| `attendee_ids` | `(string \| number)[]` | No | Only these attendee IDs. |
+| `page_size` | `number` | No | Results per page. Eventbrite defaults to 50 and caps the value at 300. |
+| `continuation` | `string` | No | Cursor from the previous response’s `pagination.continuation`. Pass it instead of `page` to walk the list. |
+| `page` | `number` | No | Page number, starting at 1. Ignored when `continuation` is set. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `attendees` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  object_count?: number | null,
+  page_number?: number | null,
+  page_size?: number | null,
+  page_count?: number | null,
+  has_more_items?: boolean | null,
+  continuation?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attendees full type">
+
+```text
+{
+  id?: string | null,
+  resource_uri?: string | null,
+  event_id?: string | null,
+  order_id?: string | null,
+  ticket_class_id?: string | null,
+  ticket_class_name?: string | null,
+  variant_id?: string | null,
+  quantity?: number | null,
+  created?: string | null,
+  changed?: string | null,
+  checked_in?: boolean | null,
+  cancelled?: boolean | null,
+  refunded?: boolean | null,
+  status?: string | null,
+  delivery_method?: string | null,
+  guestlist_id?: string | null,
+  invited_by?: string | null,
+  affiliate?: string | null,
+  profile?: {
+    name?: string | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    prefix?: string | null,
+    suffix?: string | null,
+    age?: number | null,
+    job_title?: string | null,
+    company?: string | null,
+    website?: string | null,
+    blog?: string | null,
+    gender?: string | null,
+    birth_date?: string | null,
+    cell_phone?: string | null,
+    work_phone?: string | null
+  } | null,
+  barcodes?: {
+    barcode?: string | null,
+    status?: string | null,
+    created?: string | null,
+    changed?: string | null,
+    checkin_type?: number | null,
+    is_printed?: boolean | null
+  }[] | null,
+  costs?: {
+    base_price?: {
+      currency?: string | null,
+      value?: number | null,
+      major_value?: string | null,
+      display?: string | null
+    } | null,
+    gross?: {
+      currency?: string | null,
+      value?: number | null,
+      major_value?: string | null,
+      display?: string | null
+    } | null,
+    eventbrite_fee?: {
+      currency?: string | null,
+      value?: number | null,
+      major_value?: string | null,
+      display?: string | null
+    } | null,
+    payment_fee?: {
+      currency?: string | null,
+      value?: number | null,
+      major_value?: string | null,
+      display?: string | null
+    } | null,
+    tax?: {
+      currency?: string | null,
+      value?: number | null,
+      major_value?: string | null,
+      display?: string | null
+    } | null
+  } | null,
+  answers?: {
+    question_id?: string | null,
+    question?: string | null,
+    type?: string | null,
+    answer?: string | number | boolean | {
+      address_1?: string | null,
+      address_2?: string | null,
+      city?: string | null,
+      region?: string | null,
+      postal_code?: string | null,
+      country?: string | null,
+      latitude?: string | null,
+      longitude?: string | null,
+      localized_address_display?: string | null,
+      localized_area_display?: string | null,
+      localized_multi_line_address_display?: string[] | null
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

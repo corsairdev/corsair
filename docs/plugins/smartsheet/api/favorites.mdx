@@ -1,0 +1,225 @@
+---
+title: "Smartsheet API: Favorites"
+sidebarTitle: "Favorites"
+description: "Smartsheet API reference for Favorites: 5 `smartsheet.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Smartsheet API reference](/plugins/smartsheet/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`favorites.add`
+
+Add favorites. Adds one or more favorite items for the current user. This operation supports both single-object and bulk semantics.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsheet.api.favorites.add({
+	body: [{ type: 'sheet', objectId: 4583173393803140 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actorId` | `string` | No | ID of the user. |
+| `body` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  objectId?: number,
+  type?: folder | report | sheet | sight | template | workspace
+} | {
+  objectId?: number,
+  type?: folder | report | sheet | sight | template | workspace
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+| `result` | `object \| object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  objectId?: number | null,
+  type?: string | null
+} | {
+  objectId?: number | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`favorites.delete`
+
+Delete favorite. Deletes a single favorite from the user's list of favorite items by type and ID.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smartsheet.api.favorites.delete({ favoriteType: 'sheet', favoriteId: 4583173393803140 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `favoriteType` | `folder \| report \| sheet \| sight \| template \| workspace` | Yes | The favorite type. |
+| `favoriteId` | `number \| string` | Yes | ID of the favorite being accessed. For example, the ID of a sheet or report. |
+| `actorId` | `string` | No | ID of the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+
+
+
+---
+
+## deleteMany
+
+`favorites.deleteMany`
+
+Delete multiple favorites. Deletes all favorites with the same type for the user.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smartsheet.api.favorites.deleteMany({ favoriteType: 'sheet', objectIds: '4583173393803140' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `favoriteType` | `folder \| report \| sheet \| sight \| template \| workspace` | Yes | The favorite type. |
+| `actorId` | `string` | No | ID of the user. |
+| `objectIds` | `string` | Yes | A comma-separated list of Ids of the favorited item. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+
+
+
+---
+
+## get
+
+`favorites.get`
+
+Is favorite. Checks whether an item has been tagged as a favorite for the current user by type and ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.favorites.get({ favoriteType: 'sheet', favoriteId: 4583173393803140 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `favoriteType` | `folder \| report \| sheet \| sight \| template \| workspace` | Yes | The favorite type. |
+| `favoriteId` | `number \| string` | Yes | ID of the favorite being accessed. For example, the ID of a sheet or report. |
+| `actorId` | `string` | No | ID of the user. |
+| `include` | `directId \| name` | No | A comma-separated list of optional elements to include in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectId` | `number \| null` | No | The ID of the favorited item. If type is template, only private sheet-type template ID is allowed. |
+| `type` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`favorites.list`
+
+Get favorites. Gets a list of all of the user's favorite items. &gt; **Note:** For pagination guidance, refer to Pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.favorites.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actorId` | `string` | No | ID of the user. |
+| `includeAll` | `boolean` | No | If true, include all results, that is, do not paginate. Mutually exclusive with page and pageSize (they are ignored if includeAll=true is specified). |
+| `page` | `number` | No | Which page to return. Defaults to 1 if not specified. If you specify a value greater than the total number of pages, the last page of results is returned. |
+| `pageSize` | `number` | No | The maximum number of items to return per page. Unless otherwise stated for a specific endpoint, defaults to 100. If only page is specified, defaults to a page size of 100. For reports, the default is 100 rows. If you need larger sets of data from your report, returns a maximum of 10,000 rows per request. |
+| `include` | `directId \| name` | No | A comma-separated list of optional elements to include in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageNumber` | `number \| null` | No | The current page in the full result set that the data array represents. NOTE when a page number greater than totalPages is requested, the last page is instead returned. |
+| `pageSize` | `number \| null \| null` | No | The number of items in a page. Omitted if there is no limit to page size (and hence, all results are included). Unless otherwise specified, this defaults to 100 for most endpoints. |
+| `totalPages` | `number \| null` | No | The total number of pages in the full result set. |
+| `totalCount` | `number \| null` | No | The total number of items in the full result set. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  objectId?: number | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

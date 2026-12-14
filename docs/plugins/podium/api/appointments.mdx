@@ -1,0 +1,289 @@
+---
+title: "Podium API: Appointments"
+sidebarTitle: "Appointments"
+description: "Podium API reference for Appointments: 3 `podium.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Podium API reference](/plugins/podium/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`appointments.create`
+
+Create an appointment. Required scope: `write_appointments`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podium.api.appointments.create({
+	contactName: 'example',
+	contactPhoneNumber: '+12025550123',
+	datetime: '2026-12-15T15:00:00Z',
+	locationUid: '11111111-1111-4111-8111-111111111111',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignedUserUid` | `string` | No | Podium unique identifier for user. |
+| `contactName` | `string` | Yes | Name of the contact. |
+| `contactPhoneNumber` | `string` | Yes | Phone number of the contact. Phone number should be formatted as '+15555555555' |
+| `datetime` | `string` | Yes | Date and time of the appointment. |
+| `durationMin` | `number` | No | How many minutes long the appointment is. |
+| `locationUid` | `string` | Yes | Podium unique identifier for location. |
+| `note` | `string` | No | Note that is attached to the appointment. |
+| `status` | `cancelled \| completed \| confirmed \| no_show \| unconfirmed` | No | Status of the appointment. |
+| `type` | `in_person \| virtual` | No | Type of appointment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | An appointment. Read endpoints return appointments known to CRM Core (integration-synced and AI-scheduled). Appointments created through `POST /v4/appointments` are managed by a separate scheduler and are not returned by the read endpoints. |
+| `metadata` | `object \| null` | No | Additional response data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  aiGenerated?: boolean | null | null,
+  appointmentType?: string | null | null,
+  assignedUser?: {
+    uid?: string | null
+  } | null | null,
+  confirmation?: {
+    status?: string | null | null,
+    updatedAt?: string | null | null
+  } | null | null,
+  contact?: {
+    uid?: string | null
+  } | null | null,
+  contactName?: string | null | null,
+  contactPhoneNumber?: string | null | null,
+  createdAt?: string | null | null,
+  customFields?: {
+    name?: string | null,
+    value?: any | null | null
+  }[] | null | null,
+  datetime?: string | null | null,
+  description?: string | null | null,
+  durationMin?: number | null | null,
+  endAt?: string | null | null,
+  externalId?: string | null | null,
+  externalStatus?: string | null | null,
+  integrationUid?: string | null | null,
+  location?: {
+    uid?: string | null
+  } | null | null,
+  note?: string | null | null,
+  startAt?: string | null | null,
+  status?: string | null | null,
+  title?: string | null | null,
+  type?: string | null | null,
+  uid?: string | null,
+  updatedAt?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`appointments.get`
+
+Gets an appointment by UID. Required scope: `read_appointments`.
+
+**Risk:** `read`
+
+```ts
+await corsair.podium.api.appointments.get({ uid: '11111111-1111-4111-8111-111111111111' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | Podium unique identifier for appointment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | An appointment. Read endpoints return appointments known to CRM Core (integration-synced and AI-scheduled). Appointments created through `POST /v4/appointments` are managed by a separate scheduler and are not returned by the read endpoints. |
+| `metadata` | `object \| null` | No | Additional response data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  aiGenerated?: boolean | null | null,
+  appointmentType?: string | null | null,
+  assignedUser?: {
+    uid?: string | null
+  } | null | null,
+  confirmation?: {
+    status?: string | null | null,
+    updatedAt?: string | null | null
+  } | null | null,
+  contact?: {
+    uid?: string | null
+  } | null | null,
+  contactName?: string | null | null,
+  contactPhoneNumber?: string | null | null,
+  createdAt?: string | null | null,
+  customFields?: {
+    name?: string | null,
+    value?: any | null | null
+  }[] | null | null,
+  datetime?: string | null | null,
+  description?: string | null | null,
+  durationMin?: number | null | null,
+  endAt?: string | null | null,
+  externalId?: string | null | null,
+  externalStatus?: string | null | null,
+  integrationUid?: string | null | null,
+  location?: {
+    uid?: string | null
+  } | null | null,
+  note?: string | null | null,
+  startAt?: string | null | null,
+  status?: string | null | null,
+  title?: string | null | null,
+  type?: string | null | null,
+  uid?: string | null,
+  updatedAt?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`appointments.list`
+
+List appointments for the locations the token can access, oldest change first. `since` is an inclusive (`>=`) filter on `updatedAt`, the time the appointment record last changed. `order` sorts by `updatedAt` and defaults to `asc`. A `cursor` carries the `since`, `order` and `locationUid` of the listing it came from, so send it alone; any of those sent alongside it are ignored. Follow `nextCursor` until it is `null` before advancing `since`: `since` is inclusive and `updatedAt` values are not unique, so moving the watermark mid-traversal skips records sharing the boundary timestamp. Required scope: `read_appointments`.
+
+**Risk:** `read`
+
+```ts
+await corsair.podium.api.appointments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Retrieves the page of items that comes after the `cursor`. |
+| `limit` | `number` | No | Max number of items to return per request. Defaults to `10`. |
+| `locationUid` | `string` | No | Podium unique identifier for location. |
+| `order` | `asc \| desc` | No | Order by `updatedAt`: `asc` for oldest change first, `desc` for most recently updated first. Defaults to `asc`, the order to poll in: a poll interrupted partway resumes from where it stopped. `desc` suits a one-off look at the latest changes but is unsafe for incremental sync with `since`: a record updated during the traversal lands at the front and shifts every later page. |
+| `since` | `string` | No | Return only appointments whose record changed at or after this time (inclusive). Compare against the `updatedAt` field in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | Additional response data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  aiGenerated?: boolean | null | null,
+  appointmentType?: string | null | null,
+  assignedUser?: {
+    uid?: string | null
+  } | null | null,
+  confirmation?: {
+    status?: string | null | null,
+    updatedAt?: string | null | null
+  } | null | null,
+  contact?: {
+    uid?: string | null
+  } | null | null,
+  contactName?: string | null | null,
+  contactPhoneNumber?: string | null | null,
+  createdAt?: string | null | null,
+  customFields?: {
+    name?: string | null,
+    value?: any | null | null
+  }[] | null | null,
+  datetime?: string | null | null,
+  description?: string | null | null,
+  durationMin?: number | null | null,
+  endAt?: string | null | null,
+  externalId?: string | null | null,
+  externalStatus?: string | null | null,
+  integrationUid?: string | null | null,
+  location?: {
+    uid?: string | null
+  } | null | null,
+  note?: string | null | null,
+  startAt?: string | null | null,
+  status?: string | null | null,
+  title?: string | null | null,
+  type?: string | null | null,
+  uid?: string | null,
+  updatedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  nextCursor?: string | null | null,
+  url?: string | null,
+  previousCursor?: string | null | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,0 +1,75 @@
+---
+title: "Browserbase API: Search"
+sidebarTitle: "Search"
+description: "Browserbase API reference for Search: 1 `browserbase.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Browserbase API reference](/plugins/browserbase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## web
+
+`search.web`
+
+Web Search. Perform a web search and return structured results. A metered read: each call counts against the plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.browserbase.api.search.web({ query: 'corsair agent integrations' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The search query string |
+| `numResults` | `number` | No | Number of results to return |
+| `includeDomains` | `string[]` | No | Only return results from these domains. Entries can be a hostname (example.com), a hostname with a path prefix (example.com/docs), or a wildcard subdomain (*.example.com). The `parallel` provider allows one list, not both, with at most 200 domains and no scheme, port, query string, or fragment. |
+| `excludeDomains` | `string[]` | No | Never return results from these domains. Accepts the same entry formats as includeDomains. Not supported with the people category. |
+| `startPublishedDate` | `string` | No | Only return results published after this date-time (RFC 3339, for example 2026-01-01T00:00:00Z). The `parallel` provider rounds it up to a whole UTC day. Not supported with the company or people categories. |
+| `endPublishedDate` | `string` | No | Only return results published before this date-time (RFC 3339, for example 2026-01-01T00:00:00Z). Only the `exa` provider supports this filter. Not supported with the company or people categories. |
+| `category` | `company \| publication \| news \| personal site \| financial report \| people` | No | Focus the search on a category of content. Only the `exa` provider supports this filter. |
+| `userLocation` | `string` | No | Two-letter ISO 3166-1 country code of the end user. Localizes ranking without restricting results to sources from that country. The `parallel` provider supports only [some countries](https://docs.browserbase.com/platform/search/overview#appendix-supported-countries). |
+| `moderation` | `boolean` | No | Filter unsafe content from the results. Defaults to `false`. Only the `exa` provider supports `true`. |
+| `objective` | `string` | No | The task intent and soft preferences for the search, in natural language. Adds context to query without replacing it. |
+| `maxAgeHours` | `number` | No | Refetch a page when the cached copy is older than this many hours. Omit to use the provider default. A provider can return an older cached copy when a live fetch fails. |
+| `excerpts` | `boolean` | No | Return the passages of each page most relevant to the query. Defaults to false. |
+| `provider` | `parallel \| exa \| parallel \| exa` | No | — |
+| `mode` | `fast \| advanced \| deep-lite \| deep \| fast \| advanced \| fast \| deep-lite \| deep` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string \| null` | No | Unique identifier for the request |
+| `query` | `string \| null` | No | The search query that was executed |
+| `provider` | `string \| null` | No | The search provider that served the request. Can differ from the documented default when the project or the filters select another provider. |
+| `mode` | `string \| null` | No | The search mode that served the request. |
+| `results` | `object[] \| null` | No | List of search results |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  title?: string | null,
+  author?: string | null,
+  publishedDate?: string | null,
+  image?: string | null,
+  favicon?: string | null,
+  excerpts?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

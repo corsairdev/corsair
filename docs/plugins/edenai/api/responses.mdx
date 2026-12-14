@@ -1,0 +1,434 @@
+---
+title: "Eden AI API: Responses"
+sidebarTitle: "Responses"
+description: "Eden AI API reference for Responses: 3 `edenai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Eden AI API reference](/plugins/edenai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`responses.create`
+
+Create a model response.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.edenai.api.responses.create({ model: 'openai/gpt-4o-mini', input: 'Summarize this ticket in one sentence: the customer was charged twice for order 10482 and wants a refund.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trace` | `object \| null` | No | Groups this call with others of your app in one trace, in Monitoring and in the traces exported to your tools, for an app that sends no W3C `traceparent` header. The header wins when both are sent. |
+| `tags` | `any` | No | Up to 10 key/value labels recorded with this call, for filtering and grouping usage. Merged with the `X-EdenAI-Tags` header. |
+| `routing` | `object \| null` | No | How to pick between the providers that serve the requested model. Applies when `model` is a model name with no provider prefix (e.g. 'gpt-5.5'); ignored for a concrete 'provider/model' id, which already names its provider, except `zero_data_retention`, which holds every model in the request to it. With model='@edenai' the platform chooses the model too: `quality_cost` steers that choice, and the provider fields hold the models it picks from as they hold any provider. Your own `router_candidates` are kept as you listed them. |
+| `fallbacks` | `string[] \| null` | No | List of fallback model IDs to try if the primary model fails. Models are tried in order. Example: ['anthropic/claude-3-opus', 'openai/gpt-4o'] |
+| `session_id` | `string \| null` | No | Identifies a conversation, so its requests keep reaching the provider that holds its prompt cache and are listed together as one session in Monitoring. Any stable string you choose: a thread id, a ticket number, an agent run. Also accepted as the `x-session-id` header, for clients that cannot add body fields, and read from the headers coding agents already send (`x-claude-code-session-id`, `x-session-affinity`, `session-id`, `session_id`, and `x-client-request-id` from pi and Codex); the body field wins if both are sent. Without one, a conversation is recognised from its opening messages instead. |
+| `router_candidates` | `string[] \| null` | No | Models the '@edenai' router may choose BETWEEN — it picks the model, whereas `routing` picks the provider for a model you already named. Used only when model='@edenai'. Each entry is a bare model name (e.g. 'gpt-5.5' — the winner's provider is then picked like any provider-less request) or a 'provider/model' id (e.g. 'openai/gpt-5-nano' — the winner is served by that exact provider). Entries the router cannot rank are skipped and listed under `edenai_metadata.routing.auto.dropped`; entries naming a model already in the list collapse into its earliest spelling, which decides how the winner is returned. The request fails only when no entry is left. If not provided, the router chooses from a default pool of eligible catalog models. At most 64 entries of up to 128 characters each. |
+| `pre_hooks` | `object[] \| null` | No | List of hooks to run before the LLM provider call. Each entry must have an 'action' key and optional 'params'. Example: [&#123;'action': 'pdf_text_extract', 'params': &#123;'method': 'default'&#125;&#125;] |
+| `post_hooks` | `object[] \| null` | No | List of hooks to run after the LLM provider call. Each entry must have an 'action' key and optional 'params'. Example: [&#123;'action': 'json_heal', 'params': &#123;'json_schema': &#123;...&#125;&#125;&#125;] |
+| `model` | `string` | Yes | Model identifier, e.g. 'openai/gpt-4o' |
+| `input` | `string \| object[] \| null` | No | Text, image, or file inputs to the model. Optional when continuing a conversation via previous_response_id. |
+| `instructions` | `string \| null` | No | System/developer instructions prepended to input. Not carried over when using previous_response_id. |
+| `previous_response_id` | `string \| null` | No | ID of a prior response to continue a multi-turn conversation. The provider manages conversation state server-side. |
+| `stream` | `false` | No | Streaming is off here: the call returns the whole response once the model finishes. |
+| `tools` | `object[] \| null` | No | List of tools the model may call (function, web_search, file_search, etc.). |
+| `tool_choice` | `string \| object \| null` | No | Controls which tool is called. 'auto', 'required', 'none', or a specific tool object. |
+| `temperature` | `number \| null` | No | — |
+| `top_p` | `number \| null` | No | — |
+| `max_output_tokens` | `number \| null` | No | — |
+| `reasoning` | `object \| null` | No | Reasoning configuration, e.g. &#123;'effort': 'low'\|'medium'\|'high'&#125;. |
+| `truncation` | `auto \| disabled \| null` | No | How to handle context that exceeds the model's context window. |
+| `store` | `boolean \| null` | No | Whether the provider should store the response server-side for later retrieval. |
+| `metadata` | `object \| null` | No | Up to 16 key-value pairs for tagging. |
+| `user` | `string \| null` | No | Stable end-user identifier for abuse detection. Recorded as the request's end user in Monitoring and trace export. |
+| `safety_identifier` | `string \| null` | No | Stable, non-identifying end-user identifier for OpenAI's safety checks (up to 128 characters). Forwarded to OpenAI only when the call runs on your own OpenAI key. |
+| `prompt_cache_key` | `string \| null` | No | Prompt-cache routing hint (OpenAI): requests sharing a key and a common prompt prefix are routed to the same cache shard, improving hit rates for high-volume shared prefixes. Forwarded to providers that support it, dropped elsewhere. Also read for provider stickiness when no `session_id` or session header is given. |
+| `prompt_cache_retention` | `in_memory \| 24h \| string \| null` | No | How long the provider retains the prompt cache — OpenAI currently accepts "in_memory" (provider default, typically 5-10 minutes) and "24h" (extended retention, supported on gpt-5.x and gpt-4.1). The known values are advertised in the schema but not enforced: the value is passed through verbatim for the provider to validate, so new provider values work without an Eden AI release. Dropped for providers that don't support it. |
+| `prompt_cache_options` | `object \| null` | No | Request-level prompt-cache settings (mode and ttl) for OpenAI GPT-5.6 and newer models. Ignored by models that don't support prompt caching. |
+| `parallel_tool_calls` | `boolean \| null` | No | — |
+| `text` | `object \| null` | No | Text output configuration, e.g. &#123;'format': &#123;'type': 'json_schema', ...&#125;&#125;. |
+| `include` | `string[] \| null` | No | Additional output data to include, e.g. 'file_search_call.results'. |
+| `background` | `boolean \| null` | No | Whether to run the model response in the background. |
+| `service_tier` | `auto \| default \| flex \| scale \| priority \| ultrafast \| null` | No | Processing tier, billed at that tier's rates (e.g. 'ultrafast' on openai/gpt-6.1-sol and openai/gpt-6-astra). A model that has no rates for the requested priority or ultrafast tier runs on the default tier; the response's service_tier reports the tier that ran. |
+
+<AccordionGroup>
+<Accordion title="trace full type">
+
+```text
+{
+  trace_id?: string | null,
+  parent_span_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="routing full type">
+
+```text
+{
+  sort?: cost | speed | latency | exact | null,
+  sticky?: boolean | null,
+  allow_fallbacks?: boolean | null,
+  quality_cost?: number | null,
+  allowed_providers?: string[] | null,
+  zero_data_retention?: boolean | null,
+  ignored_providers?: string[] | null,
+  order?: string[] | null,
+  quantizations?: (int4 | int8 | fp4 | fp6 | fp8 | fp16 | bf16 | fp32 | unknown)[] | null,
+  max_price?: {
+    input?: number | null,
+    output?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pre_hooks full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="post_hooks full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="input full type">
+
+```text
+string | (
+  {
+    role: user | assistant | system | developer,
+    content: string | (
+      {
+        cache_control?: {
+          type: ephemeral,
+          ttl?: 5m | 1h | string | null
+        } | null,
+        prompt_cache_breakpoint?: {
+          mode?: explicit | string | null
+        } | null,
+        type: input_text,
+        text: string
+      } | {
+        cache_control?: {
+          type: ephemeral,
+          ttl?: 5m | 1h | string | null
+        } | null,
+        prompt_cache_breakpoint?: {
+          mode?: explicit | string | null
+        } | null,
+        type: input_image,
+        image_url?: string | null,
+        file_id?: string | null,
+        detail?: low | high | auto
+      } | {
+        cache_control?: {
+          type: ephemeral,
+          ttl?: 5m | 1h | string | null
+        } | null,
+        prompt_cache_breakpoint?: {
+          mode?: explicit | string | null
+        } | null,
+        type: input_file,
+        file_id?: string | null,
+        file_url?: string | null,
+        file_data?: string | null,
+        filename?: string | null
+      } | {
+      }
+    )[],
+    type?: message,
+    id?: string | null,
+    status?: string | null,
+    cache_control?: {
+      type: ephemeral,
+      ttl?: 5m | 1h | string | null
+    } | null
+  } | {
+    type: string,
+    id?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tool_choice full type">
+
+```text
+string | {
+} | null
+```
+</Accordion>
+
+<Accordion title="reasoning full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="prompt_cache_options full type">
+
+```text
+{
+  mode?: implicit | explicit | string | null,
+  ttl?: 30m | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="text full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cost` | `number \| null \| null` | No | — |
+| `provider` | `string \| null \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `created_at` | `number \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `output` | `object[] \| null` | No | — |
+| `instructions` | `string \| null \| null` | No | — |
+| `previous_response_id` | `string \| null \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+(
+  {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null,
+    status?: string | null,
+    content?: (
+      {
+        type?: string | null,
+        text?: string | null,
+        annotations?: any[] | null
+      } | {
+        type?: string | null,
+        refusal?: string | null
+      } | {
+      }
+    )[] | null
+  } | {
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  input_tokens?: number | null,
+  output_tokens?: number | null,
+  total_tokens?: number | null,
+  input_tokens_details?: {
+  } | null | null,
+  output_tokens_details?: {
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`responses.delete`
+
+Delete a stored model response by ID. Takes the full `resp_...` id `responses.create` returned.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.edenai.api.responses.delete({ response_id: 'resp_e345c53e7a22b68310916a1cb2c822b262c1d4a2a3185372dc67daf022c8f2e4326dc8b073f2ce77b033fec62aec5adf406058aa0e7fb7845d7d9bad5c21eda689bfd1c5df22d09f41711be13f7e02470e22499a3c6da4326aca9ad4bf4628c7b614381bad0b0aa2391464c9acb90162b38d9799222914a3d62e8f5e2340100fa7ad1c2b7d2b810eb3eca7964efc5dd5c15a0fcb1350e9ea3748' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`responses.get`
+
+Retrieve a stored model response by ID. Takes the full `resp_...` id `responses.create` returned (a short or made-up id answers 400 "Unsupported response ID version"). Responses made with a Sandbox key are not stored: reading one answers 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.responses.get({ response_id: 'resp_e345c53e7a22b68310916a1cb2c822b262c1d4a2a3185372dc67daf022c8f2e4326dc8b073f2ce77b033fec62aec5adf406058aa0e7fb7845d7d9bad5c21eda689bfd1c5df22d09f41711be13f7e02470e22499a3c6da4326aca9ad4bf4628c7b614381bad0b0aa2391464c9acb90162b38d9799222914a3d62e8f5e2340100fa7ad1c2b7d2b810eb3eca7964efc5dd5c15a0fcb1350e9ea3748' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cost` | `number \| null \| null` | No | — |
+| `provider` | `string \| null \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `created_at` | `number \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `output` | `object[] \| null` | No | — |
+| `instructions` | `string \| null \| null` | No | — |
+| `previous_response_id` | `string \| null \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+(
+  {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null,
+    status?: string | null,
+    content?: (
+      {
+        type?: string | null,
+        text?: string | null,
+        annotations?: any[] | null
+      } | {
+        type?: string | null,
+        refusal?: string | null
+      } | {
+      }
+    )[] | null
+  } | {
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  input_tokens?: number | null,
+  output_tokens?: number | null,
+  total_tokens?: number | null,
+  input_tokens_details?: {
+  } | null | null,
+  output_tokens_details?: {
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

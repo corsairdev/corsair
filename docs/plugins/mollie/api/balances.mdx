@@ -1,0 +1,1453 @@
+---
+title: "Mollie API: Balances"
+sidebarTitle: "Balances"
+description: "Mollie API reference for Balances: 5 `mollie.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mollie API reference](/plugins/mollie/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`balances.get`
+
+When processing payments with Mollie, we put all pending funds — usually minus Mollie fees — on a balance. Once you have linked a bank account to your Mollie account, we can pay out your balance towards this bank account. With the Balances API you can retrieve your current balance. The response includes two amounts: * The *pending amount*. These are payments that have been marked as `paid`, but are not yet available on your balance. * The *available amount*. This is the amount that you can get paid out to your bank account, or use for refunds. With instant payment methods like iDEAL, payments are moved to the available balance instantly. Needs an organization access token (`access_...`); an API key is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.balances.get({ balanceId: 'bal_gVMhHKqSSRYJyPsuoPNFH' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `balanceId` | `string` | Yes | Provide the ID of the related balance. |
+| `testmode` | `boolean` | No | You can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a balance object. Will always contain the string `balance` for this endpoint. |
+| `id` | `string \| null` | No | The identifier uniquely referring to this balance. |
+| `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `currency` | `string \| null` | No | The balance's ISO 4217 currency code. |
+| `description` | `string \| null` | No | The description or name of the balance. Can be used to denote the purpose of the balance. |
+| `status` | `string \| null` | No | The status of the balance. |
+| `transferFrequency` | `string \| null` | No | The frequency with which the available amount on the balance will be settled to the configured transfer destination. Settlements created during weekends or on bank holidays will take place on the next business day. |
+| `transferThreshold` | `object \| null` | No | The minimum amount configured for scheduled automatic settlements. As soon as the amount on the balance exceeds this threshold, the complete balance will be paid out to the transfer destination according to the configured frequency. |
+| `transferReference` | `string \| null \| null` | No | The transfer reference set to be included in all the transfers for this balance. |
+| `transferDestination` | `object \| null` | No | The destination where the available amount will be automatically transferred to according to the configured transfer frequency. |
+| `availableAmount` | `object \| null` | No | The amount directly available on the balance, e.g. `{"currency":"EUR", "value":"100.00"}`. |
+| `pendingAmount` | `object \| null` | No | The total amount that is queued to be transferred to your balance. For example, a credit card payment can take a few days to clear. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="transferThreshold full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transferDestination full type">
+
+```text
+{
+  type?: string | null,
+  bankAccount?: string | null,
+  beneficiaryName?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="availableAmount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pendingAmount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPrimary
+
+`balances.getPrimary`
+
+Retrieve the primary balance. This is the balance of your account's primary currency, where all payments are settled to by default. This endpoint is a convenient alias of the Get balance endpoint. Needs an organization access token (`access_...`); an API key is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.balances.getPrimary({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a balance object. Will always contain the string `balance` for this endpoint. |
+| `id` | `string \| null` | No | The identifier uniquely referring to this balance. |
+| `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `currency` | `string \| null` | No | The balance's ISO 4217 currency code. |
+| `description` | `string \| null` | No | The description or name of the balance. Can be used to denote the purpose of the balance. |
+| `status` | `string \| null` | No | The status of the balance. |
+| `transferFrequency` | `string \| null` | No | The frequency with which the available amount on the balance will be settled to the configured transfer destination. Settlements created during weekends or on bank holidays will take place on the next business day. |
+| `transferThreshold` | `object \| null` | No | The minimum amount configured for scheduled automatic settlements. As soon as the amount on the balance exceeds this threshold, the complete balance will be paid out to the transfer destination according to the configured frequency. |
+| `transferReference` | `string \| null \| null` | No | The transfer reference set to be included in all the transfers for this balance. |
+| `transferDestination` | `object \| null` | No | The destination where the available amount will be automatically transferred to according to the configured transfer frequency. |
+| `availableAmount` | `object \| null` | No | The amount directly available on the balance, e.g. `{"currency":"EUR", "value":"100.00"}`. |
+| `pendingAmount` | `object \| null` | No | The total amount that is queued to be transferred to your balance. For example, a credit card payment can take a few days to clear. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="transferThreshold full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transferDestination full type">
+
+```text
+{
+  type?: string | null,
+  bankAccount?: string | null,
+  beneficiaryName?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="availableAmount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pendingAmount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReport
+
+`balances.getReport`
+
+Retrieve a summarized report for all transactions on a given balance within a given timeframe. The API also provides a detailed report on all 'prepayments' for Mollie fees that were deducted from your balance during the reported period, ahead of your Mollie invoice. The alias `primary` can be used instead of the balance ID to refer to the organization's primary balance. Needs an organization access token (`access_...`); an API key is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.balances.getReport({
+	balanceId: 'bal_gVMhHKqSSRYJyPsuoPNFH',
+	from: '2024-01-01',
+	until: '2024-02-01',
+	grouping: 'transaction-categories',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `balanceId` | `string` | Yes | Provide the ID of the related balance. |
+| `from` | `string` | Yes | The start date of the report, in `YYYY-MM-DD` format. The from date is 'inclusive', and in Central European Time. This means a report with for example `from=2024-01-01` will include transactions from 2024-01-01 0:00:00 CET and onwards. |
+| `until` | `string` | Yes | The end date of the report, in `YYYY-MM-DD` format. The until date is 'exclusive', and in Central European Time. This means a report with for example `until=2024-02-01` will include transactions up until 2024-01-31 23:59:59 CET. |
+| `grouping` | `status-balances \| transaction-categories` | No | You can retrieve reports in two different formats. With the `status-balances` format, transactions are grouped by status (e.g. `pending`, `available`), then by transaction type, and then by other sub-groupings where available (e.g. payment method). With the `transaction-categories` format, transactions are grouped by transaction type, then by status, and then again by other sub-groupings where available. |
+| `testmode` | `boolean` | No | You can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a balance report object. Will always contain the string `balance-report` for this endpoint. |
+| `balanceId` | `string \| null` | No | The ID of the balance this report is generated for. |
+| `timeZone` | `string \| null` | No | The time zone used for the from and until parameters. Currently only time zone `Europe/Amsterdam` is supported. |
+| `from` | `string \| null` | No | The start date of the report, in `YYYY-MM-DD` format. The from date is 'inclusive', and in Central European Time. This means a report with for example `from=2024-01-01` will include movements of 2024-01-01 00:00:00 CET and onwards. |
+| `until` | `string \| null` | No | The end date of the report, in `YYYY-MM-DD` format. The until date is 'exclusive', and in Central European Time. This means a report with for example `until=2024-02-01` will include movements up until 2024-01-31 23:59:59 CET. |
+| `grouping` | `string \| null` | No | — |
+| `totals` | `object \| null` | No | Totals are grouped according to the chosen grouping rule. The example response should give a good idea of what a typical grouping looks like. If grouping `status-balances` is chosen, the main grouping is as follows: * `pendingBalance` containing an `open`, `pending`, `movedToAvailable`, and `close` sub-group * `availableBalance` containing an `open`, `movedFromPending`, `immediatelyAvailable`, and `close` sub-group If grouping `transaction-categories` is chosen, the main grouping is as follows: * `open` and `close` groups, each containing a `pending` and `available` sub-group * Transaction type groups such as `payments`, `refunds`, `chargebacks`, `capital`, `transfers`, `fee-prepayments`, `corrections`, `topups` each containing a `pending`, `movedToAvailable`, and `immediatelyAvailable` sub-group Each sub-group typically has: * An `amount` object containing the group's total amount * A `count` integer if relevant (for example, counting the number of refunds) * A `subtotals` array containing more sub-group objects if applicable |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="totals full type">
+
+```text
+{
+  pendingBalance?: {
+    open?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      subtotals?: {
+        sub-totals?: {
+          count?: number | null,
+          method?: string | null | null,
+          cardIssuer?: string | null,
+          cardAudience?: string | null,
+          cardRegion?: string | null,
+          feeType?: string | null,
+          prepaymentPartType?: string | null,
+          transactionType?: string | null
+        }[] | null | null,
+        count?: number | null,
+        method?: string | null | null,
+        cardIssuer?: string | null,
+        cardAudience?: string | null,
+        cardRegion?: string | null,
+        feeType?: string | null,
+        prepaymentPartType?: string | null,
+        transactionType?: string | null
+      }[] | null | null
+    } | null,
+    close?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      subtotals?: {
+        sub-totals?: {
+          count?: number | null,
+          method?: string | null | null,
+          cardIssuer?: string | null,
+          cardAudience?: string | null,
+          cardRegion?: string | null,
+          feeType?: string | null,
+          prepaymentPartType?: string | null,
+          transactionType?: string | null
+        }[] | null | null,
+        count?: number | null,
+        method?: string | null | null,
+        cardIssuer?: string | null,
+        cardAudience?: string | null,
+        cardRegion?: string | null,
+        feeType?: string | null,
+        prepaymentPartType?: string | null,
+        transactionType?: string | null
+      }[] | null | null
+    } | null,
+    pending?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      subtotals?: {
+        sub-totals?: {
+          count?: number | null,
+          method?: string | null | null,
+          cardIssuer?: string | null,
+          cardAudience?: string | null,
+          cardRegion?: string | null,
+          feeType?: string | null,
+          prepaymentPartType?: string | null,
+          transactionType?: string | null
+        }[] | null | null,
+        count?: number | null,
+        method?: string | null | null,
+        cardIssuer?: string | null,
+        cardAudience?: string | null,
+        cardRegion?: string | null,
+        feeType?: string | null,
+        prepaymentPartType?: string | null,
+        transactionType?: string | null
+      }[] | null | null
+    } | null,
+    movedToAvailable?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      subtotals?: {
+        sub-totals?: {
+          count?: number | null,
+          method?: string | null | null,
+          cardIssuer?: string | null,
+          cardAudience?: string | null,
+          cardRegion?: string | null,
+          feeType?: string | null,
+          prepaymentPartType?: string | null,
+          transactionType?: string | null
+        }[] | null | null,
+        count?: number | null,
+        method?: string | null | null,
+        cardIssuer?: string | null,
+        cardAudience?: string | null,
+        cardRegion?: string | null,
+        feeType?: string | null,
+        prepaymentPartType?: string | null,
+        transactionType?: string | null
+      }[] | null | null
+    } | null
+  } | null | null,
+  availableBalance?: {
+    open?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      subtotals?: {
+        sub-totals?: {
+          count?: number | null,
+          method?: string | null | null,
+          cardIssuer?: string | null,
+          cardAudience?: string | null,
+          cardRegion?: string | null,
+          feeType?: string | null,
+          prepaymentPartType?: string | null,
+          transactionType?: string | null
+        }[] | null | null,
+        count?: number | null,
+        method?: string | null | null,
+        cardIssuer?: string | null,
+        cardAudience?: string | null,
+        cardRegion?: string | null,
+        feeType?: string | null,
+        prepaymentPartType?: string | null,
+        transactionType?: string | null
+      }[] | null | null
+    } | null,
+    movedFromPending?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      subtotals?: {
+        sub-totals?: {
+          count?: number | null,
+          method?: string | null | null,
+          cardIssuer?: string | null,
+          cardAudience?: string | null,
+          cardRegion?: string | null,
+          feeType?: string | null,
+          prepaymentPartType?: string | null,
+          transactionType?: string | null
+        }[] | null | null,
+        count?: number | null,
+        method?: string | null | null,
+        cardIssuer?: string | null,
+        cardAudience?: string | null,
+        cardRegion?: string | null,
+        feeType?: string | null,
+        prepaymentPartType?: string | null,
+        transactionType?: string | null
+      }[] | null | null
+    } | null,
+    immediatelyAvailable?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      subtotals?: {
+        sub-totals?: {
+          count?: number | null,
+          method?: string | null | null,
+          cardIssuer?: string | null,
+          cardAudience?: string | null,
+          cardRegion?: string | null,
+          feeType?: string | null,
+          prepaymentPartType?: string | null,
+          transactionType?: string | null
+        }[] | null | null,
+        count?: number | null,
+        method?: string | null | null,
+        cardIssuer?: string | null,
+        cardAudience?: string | null,
+        cardRegion?: string | null,
+        feeType?: string | null,
+        prepaymentPartType?: string | null,
+        transactionType?: string | null
+      }[] | null | null
+    } | null,
+    close?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      subtotals?: {
+        sub-totals?: {
+          count?: number | null,
+          method?: string | null | null,
+          cardIssuer?: string | null,
+          cardAudience?: string | null,
+          cardRegion?: string | null,
+          feeType?: string | null,
+          prepaymentPartType?: string | null,
+          transactionType?: string | null
+        }[] | null | null,
+        count?: number | null,
+        method?: string | null | null,
+        cardIssuer?: string | null,
+        cardAudience?: string | null,
+        cardRegion?: string | null,
+        feeType?: string | null,
+        prepaymentPartType?: string | null,
+        transactionType?: string | null
+      }[] | null | null
+    } | null
+  } | null | null,
+  open?: {
+    pending?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      subtotals?: {
+        sub-totals?: {
+          count?: number | null,
+          method?: string | null | null,
+          cardIssuer?: string | null,
+          cardAudience?: string | null,
+          cardRegion?: string | null,
+          feeType?: string | null,
+          prepaymentPartType?: string | null,
+          transactionType?: string | null
+        }[] | null | null,
+        count?: number | null,
+        method?: string | null | null,
+        cardIssuer?: string | null,
+        cardAudience?: string | null,
+        cardRegion?: string | null,
+        feeType?: string | null,
+        prepaymentPartType?: string | null,
+        transactionType?: string | null
+      }[] | null | null
+    } | null,
+    available?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      subtotals?: {
+        sub-totals?: {
+          count?: number | null,
+          method?: string | null | null,
+          cardIssuer?: string | null,
+          cardAudience?: string | null,
+          cardRegion?: string | null,
+          feeType?: string | null,
+          prepaymentPartType?: string | null,
+          transactionType?: string | null
+        }[] | null | null,
+        count?: number | null,
+        method?: string | null | null,
+        cardIssuer?: string | null,
+        cardAudience?: string | null,
+        cardRegion?: string | null,
+        feeType?: string | null,
+        prepaymentPartType?: string | null,
+        transactionType?: string | null
+      }[] | null | null
+    } | null
+  } | null,
+  close?: {
+    pending?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      subtotals?: {
+        sub-totals?: {
+          count?: number | null,
+          method?: string | null | null,
+          cardIssuer?: string | null,
+          cardAudience?: string | null,
+          cardRegion?: string | null,
+          feeType?: string | null,
+          prepaymentPartType?: string | null,
+          transactionType?: string | null
+        }[] | null | null,
+        count?: number | null,
+        method?: string | null | null,
+        cardIssuer?: string | null,
+        cardAudience?: string | null,
+        cardRegion?: string | null,
+        feeType?: string | null,
+        prepaymentPartType?: string | null,
+        transactionType?: string | null
+      }[] | null | null
+    } | null,
+    available?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      subtotals?: {
+        sub-totals?: {
+          count?: number | null,
+          method?: string | null | null,
+          cardIssuer?: string | null,
+          cardAudience?: string | null,
+          cardRegion?: string | null,
+          feeType?: string | null,
+          prepaymentPartType?: string | null,
+          transactionType?: string | null
+        }[] | null | null,
+        count?: number | null,
+        method?: string | null | null,
+        cardIssuer?: string | null,
+        cardAudience?: string | null,
+        cardRegion?: string | null,
+        feeType?: string | null,
+        prepaymentPartType?: string | null,
+        transactionType?: string | null
+      }[] | null | null
+    } | null
+  } | null,
+  payments?: {
+    pending?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      subtotals?: {
+        sub-totals?: {
+          count?: number | null,
+          method?: string | null | null,
+          cardIssuer?: string | null,
+          cardAudience?: string | null,
+          cardRegion?: string | null,
+          feeType?: string | null,
+          prepaymentPartType?: string | null,
+          transactionType?: string | null
+        }[] | null | null,
+        count?: number | null,
+        method?: string | null | null,
+        cardIssuer?: string | null,
+        cardAudience?: string | null,
+        cardRegion?: string | null,
+        feeType?: string | null,
+        prepaymentPartType?: string | null,
+        transactionType?: string | null
+      }[] | null | null
+    } | null,
+    movedToAvailable?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      subtotals?: {
+        sub-totals?: {
+          count?: number | null,
+          method?: string | null | null,
+          cardIssuer?: string | null,
+          cardAudience?: string | null,
+          cardRegion?: string | null,
+          feeType?: string | null,
+          prepaymentPartType?: string | null,
+          transactionType?: string | null
+        }[] | null | null,
+        count?: number | null,
+        method?: string | null | null,
+        cardIssuer?: string | null,
+        cardAudience?: string | null,
+        cardRegion?: string | null,
+        feeType?: string | null,
+        prepaymentPartType?: string | null,
+        transactionType?: string | null
+      }[] | null | null
+    } | null,
+    immediatelyAvailable?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      subtotals?: {
+        sub-totals?: {
+          count?: number | null,
+          method?: string | null | null,
+          cardIssuer?: string | null,
+          cardAudience?: string | null,
+          cardRegion?: string | null,
+          feeType?: string | null,
+          prepaymentPartType?: string | null,
+          transactionType?: string | null
+        }[] | null | null,
+        count?: number | null,
+        method?: string | null | null,
+        cardIssuer?: string | null,
+        cardAudience?: string | null,
+        cardRegion?: string | null,
+        feeType?: string | null,
+        prepaymentPartType?: string | null,
+        transactionType?: string | null
+      }[] | null | null
+    } | null
+  } | null,
+  refunds?: {
+    pending?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      subtotals?: {
+        sub-totals?: {
+          count?: number | null,
+          method?: string | null | null,
+          cardIssuer?: string | null,
+          cardAudience?: string | null,
+          cardRegion?: string | null,
+          feeType?: string | null,
+          prepaymentPartType?: string | null,
+          transactionType?: string | null
+        }[] | null | null,
+        count?: number | null,
+        method?: string | null | null,
+        cardIssuer?: string | null,
+        cardAudience?: string | null,
+        cardRegion?: string | null,
+        feeType?: string | null,
+        prepaymentPartType?: string | null,
+        transactionType?: string | null
+      }[] | null | null
+    } | null,
+    movedToAvailable?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      subtotals?: {
+        sub-totals?: {
+          count?: number | null,
+          method?: string | null | null,
+          cardIssuer?: string | null,
+          cardAudience?: string | null,
+          cardRegion?: string | null,
+          feeType?: string | null,
+          prepaymentPartType?: string | null,
+          transactionType?: string | null
+        }[] | null | null,
+        count?: number | null,
+        method?: string | null | null,
+        cardIssuer?: string | null,
+        cardAudience?: string | null,
+        cardRegion?: string | null,
+        feeType?: string | null,
+        prepaymentPartType?: string | null,
+        transactionType?: string | null
+      }[] | null | null
+    } | null,
+    immediatelyAvailable?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      subtotals?: {
+        sub-totals?: {
+          count?: number | null,
+          method?: string | null | null,
+          cardIssuer?: string | null,
+          cardAudience?: string | null,
+          cardRegion?: string | null,
+          feeType?: string | null,
+          prepaymentPartType?: string | null,
+          transactionType?: string | null
+        }[] | null | null,
+        count?: number | null,
+        method?: string | null | null,
+        cardIssuer?: string | null,
+        cardAudience?: string | null,
+        cardRegion?: string | null,
+        feeType?: string | null,
+        prepaymentPartType?: string | null,
+        transactionType?: string | null
+      }[] | null | null
+    } | null
+  } | null,
+  chargebacks?: {
+    pending?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      subtotals?: {
+        sub-totals?: {
+          count?: number | null,
+          method?: string | null | null,
+          cardIssuer?: string | null,
+          cardAudience?: string | null,
+          cardRegion?: string | null,
+          feeType?: string | null,
+          prepaymentPartType?: string | null,
+          transactionType?: string | null
+        }[] | null | null,
+        count?: number | null,
+        method?: string | null | null,
+        cardIssuer?: string | null,
+        cardAudience?: string | null,
+        cardRegion?: string | null,
+        feeType?: string | null,
+        prepaymentPartType?: string | null,
+        transactionType?: string | null
+      }[] | null | null
+    } | null,
+    movedToAvailable?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      subtotals?: {
+        sub-totals?: {
+          count?: number | null,
+          method?: string | null | null,
+          cardIssuer?: string | null,
+          cardAudience?: string | null,
+          cardRegion?: string | null,
+          feeType?: string | null,
+          prepaymentPartType?: string | null,
+          transactionType?: string | null
+        }[] | null | null,
+        count?: number | null,
+        method?: string | null | null,
+        cardIssuer?: string | null,
+        cardAudience?: string | null,
+        cardRegion?: string | null,
+        feeType?: string | null,
+        prepaymentPartType?: string | null,
+        transactionType?: string | null
+      }[] | null | null
+    } | null,
+    immediatelyAvailable?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      subtotals?: {
+        sub-totals?: {
+          count?: number | null,
+          method?: string | null | null,
+          cardIssuer?: string | null,
+          cardAudience?: string | null,
+          cardRegion?: string | null,
+          feeType?: string | null,
+          prepaymentPartType?: string | null,
+          transactionType?: string | null
+        }[] | null | null,
+        count?: number | null,
+        method?: string | null | null,
+        cardIssuer?: string | null,
+        cardAudience?: string | null,
+        cardRegion?: string | null,
+        feeType?: string | null,
+        prepaymentPartType?: string | null,
+        transactionType?: string | null
+      }[] | null | null
+    } | null
+  } | null,
+  capital?: {
+    pending?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      subtotals?: {
+        sub-totals?: {
+          count?: number | null,
+          method?: string | null | null,
+          cardIssuer?: string | null,
+          cardAudience?: string | null,
+          cardRegion?: string | null,
+          feeType?: string | null,
+          prepaymentPartType?: string | null,
+          transactionType?: string | null
+        }[] | null | null,
+        count?: number | null,
+        method?: string | null | null,
+        cardIssuer?: string | null,
+        cardAudience?: string | null,
+        cardRegion?: string | null,
+        feeType?: string | null,
+        prepaymentPartType?: string | null,
+        transactionType?: string | null
+      }[] | null | null
+    } | null,
+    movedToAvailable?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      subtotals?: {
+        sub-totals?: {
+          count?: number | null,
+          method?: string | null | null,
+          cardIssuer?: string | null,
+          cardAudience?: string | null,
+          cardRegion?: string | null,
+          feeType?: string | null,
+          prepaymentPartType?: string | null,
+          transactionType?: string | null
+        }[] | null | null,
+        count?: number | null,
+        method?: string | null | null,
+        cardIssuer?: string | null,
+        cardAudience?: string | null,
+        cardRegion?: string | null,
+        feeType?: string | null,
+        prepaymentPartType?: string | null,
+        transactionType?: string | null
+      }[] | null | null
+    } | null,
+    immediatelyAvailable?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      subtotals?: {
+        sub-totals?: {
+          count?: number | null,
+          method?: string | null | null,
+          cardIssuer?: string | null,
+          cardAudience?: string | null,
+          cardRegion?: string | null,
+          feeType?: string | null,
+          prepaymentPartType?: string | null,
+          transactionType?: string | null
+        }[] | null | null,
+        count?: number | null,
+        method?: string | null | null,
+        cardIssuer?: string | null,
+        cardAudience?: string | null,
+        cardRegion?: string | null,
+        feeType?: string | null,
+        prepaymentPartType?: string | null,
+        transactionType?: string | null
+      }[] | null | null
+    } | null
+  } | null,
+  transfers?: {
+    pending?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      subtotals?: {
+        sub-totals?: {
+          count?: number | null,
+          method?: string | null | null,
+          cardIssuer?: string | null,
+          cardAudience?: string | null,
+          cardRegion?: string | null,
+          feeType?: string | null,
+          prepaymentPartType?: string | null,
+          transactionType?: string | null
+        }[] | null | null,
+        count?: number | null,
+        method?: string | null | null,
+        cardIssuer?: string | null,
+        cardAudience?: string | null,
+        cardRegion?: string | null,
+        feeType?: string | null,
+        prepaymentPartType?: string | null,
+        transactionType?: string | null
+      }[] | null | null
+    } | null,
+    movedToAvailable?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      subtotals?: {
+        sub-totals?: {
+          count?: number | null,
+          method?: string | null | null,
+          cardIssuer?: string | null,
+          cardAudience?: string | null,
+          cardRegion?: string | null,
+          feeType?: string | null,
+          prepaymentPartType?: string | null,
+          transactionType?: string | null
+        }[] | null | null,
+        count?: number | null,
+        method?: string | null | null,
+        cardIssuer?: string | null,
+        cardAudience?: string | null,
+        cardRegion?: string | null,
+        feeType?: string | null,
+        prepaymentPartType?: string | null,
+        transactionType?: string | null
+      }[] | null | null
+    } | null,
+    immediatelyAvailable?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      subtotals?: {
+        sub-totals?: {
+          count?: number | null,
+          method?: string | null | null,
+          cardIssuer?: string | null,
+          cardAudience?: string | null,
+          cardRegion?: string | null,
+          feeType?: string | null,
+          prepaymentPartType?: string | null,
+          transactionType?: string | null
+        }[] | null | null,
+        count?: number | null,
+        method?: string | null | null,
+        cardIssuer?: string | null,
+        cardAudience?: string | null,
+        cardRegion?: string | null,
+        feeType?: string | null,
+        prepaymentPartType?: string | null,
+        transactionType?: string | null
+      }[] | null | null
+    } | null
+  } | null,
+  fee-prepayments?: {
+    pending?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      subtotals?: {
+        sub-totals?: {
+          count?: number | null,
+          method?: string | null | null,
+          cardIssuer?: string | null,
+          cardAudience?: string | null,
+          cardRegion?: string | null,
+          feeType?: string | null,
+          prepaymentPartType?: string | null,
+          transactionType?: string | null
+        }[] | null | null,
+        count?: number | null,
+        method?: string | null | null,
+        cardIssuer?: string | null,
+        cardAudience?: string | null,
+        cardRegion?: string | null,
+        feeType?: string | null,
+        prepaymentPartType?: string | null,
+        transactionType?: string | null
+      }[] | null | null
+    } | null,
+    movedToAvailable?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      subtotals?: {
+        sub-totals?: {
+          count?: number | null,
+          method?: string | null | null,
+          cardIssuer?: string | null,
+          cardAudience?: string | null,
+          cardRegion?: string | null,
+          feeType?: string | null,
+          prepaymentPartType?: string | null,
+          transactionType?: string | null
+        }[] | null | null,
+        count?: number | null,
+        method?: string | null | null,
+        cardIssuer?: string | null,
+        cardAudience?: string | null,
+        cardRegion?: string | null,
+        feeType?: string | null,
+        prepaymentPartType?: string | null,
+        transactionType?: string | null
+      }[] | null | null
+    } | null,
+    immediatelyAvailable?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      subtotals?: {
+        sub-totals?: {
+          count?: number | null,
+          method?: string | null | null,
+          cardIssuer?: string | null,
+          cardAudience?: string | null,
+          cardRegion?: string | null,
+          feeType?: string | null,
+          prepaymentPartType?: string | null,
+          transactionType?: string | null
+        }[] | null | null,
+        count?: number | null,
+        method?: string | null | null,
+        cardIssuer?: string | null,
+        cardAudience?: string | null,
+        cardRegion?: string | null,
+        feeType?: string | null,
+        prepaymentPartType?: string | null,
+        transactionType?: string | null
+      }[] | null | null
+    } | null
+  } | null,
+  corrections?: {
+    pending?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      subtotals?: {
+        sub-totals?: {
+          count?: number | null,
+          method?: string | null | null,
+          cardIssuer?: string | null,
+          cardAudience?: string | null,
+          cardRegion?: string | null,
+          feeType?: string | null,
+          prepaymentPartType?: string | null,
+          transactionType?: string | null
+        }[] | null | null,
+        count?: number | null,
+        method?: string | null | null,
+        cardIssuer?: string | null,
+        cardAudience?: string | null,
+        cardRegion?: string | null,
+        feeType?: string | null,
+        prepaymentPartType?: string | null,
+        transactionType?: string | null
+      }[] | null | null
+    } | null,
+    movedToAvailable?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      subtotals?: {
+        sub-totals?: {
+          count?: number | null,
+          method?: string | null | null,
+          cardIssuer?: string | null,
+          cardAudience?: string | null,
+          cardRegion?: string | null,
+          feeType?: string | null,
+          prepaymentPartType?: string | null,
+          transactionType?: string | null
+        }[] | null | null,
+        count?: number | null,
+        method?: string | null | null,
+        cardIssuer?: string | null,
+        cardAudience?: string | null,
+        cardRegion?: string | null,
+        feeType?: string | null,
+        prepaymentPartType?: string | null,
+        transactionType?: string | null
+      }[] | null | null
+    } | null,
+    immediatelyAvailable?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      subtotals?: {
+        sub-totals?: {
+          count?: number | null,
+          method?: string | null | null,
+          cardIssuer?: string | null,
+          cardAudience?: string | null,
+          cardRegion?: string | null,
+          feeType?: string | null,
+          prepaymentPartType?: string | null,
+          transactionType?: string | null
+        }[] | null | null,
+        count?: number | null,
+        method?: string | null | null,
+        cardIssuer?: string | null,
+        cardAudience?: string | null,
+        cardRegion?: string | null,
+        feeType?: string | null,
+        prepaymentPartType?: string | null,
+        transactionType?: string | null
+      }[] | null | null
+    } | null
+  } | null,
+  topups?: {
+    pending?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      subtotals?: {
+        sub-totals?: {
+          count?: number | null,
+          method?: string | null | null,
+          cardIssuer?: string | null,
+          cardAudience?: string | null,
+          cardRegion?: string | null,
+          feeType?: string | null,
+          prepaymentPartType?: string | null,
+          transactionType?: string | null
+        }[] | null | null,
+        count?: number | null,
+        method?: string | null | null,
+        cardIssuer?: string | null,
+        cardAudience?: string | null,
+        cardRegion?: string | null,
+        feeType?: string | null,
+        prepaymentPartType?: string | null,
+        transactionType?: string | null
+      }[] | null | null
+    } | null,
+    movedToAvailable?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      subtotals?: {
+        sub-totals?: {
+          count?: number | null,
+          method?: string | null | null,
+          cardIssuer?: string | null,
+          cardAudience?: string | null,
+          cardRegion?: string | null,
+          feeType?: string | null,
+          prepaymentPartType?: string | null,
+          transactionType?: string | null
+        }[] | null | null,
+        count?: number | null,
+        method?: string | null | null,
+        cardIssuer?: string | null,
+        cardAudience?: string | null,
+        cardRegion?: string | null,
+        feeType?: string | null,
+        prepaymentPartType?: string | null,
+        transactionType?: string | null
+      }[] | null | null
+    } | null,
+    immediatelyAvailable?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      subtotals?: {
+        sub-totals?: {
+          count?: number | null,
+          method?: string | null | null,
+          cardIssuer?: string | null,
+          cardAudience?: string | null,
+          cardRegion?: string | null,
+… 16 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`balances.list`
+
+Retrieve a list of the organization's balances, including the primary balance. The results are paginated. Needs an organization access token (`access_...`); an API key is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.balances.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency` | `string \| null` | No | Optionally only return balances with the given currency. For example: `EUR`. |
+| `from` | `string \| null` | No | Provide an ID to start the result set from the item with the given ID and onwards. This allows you to paginate the result set. |
+| `limit` | `number \| null` | No | The maximum number of items to return. Defaults to 50 items. |
+| `testmode` | `boolean` | No | You can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of items in this result set. If more items are available, a `_links.next` URL will be present in the result as well. The maximum number of items per result set is controlled by the `limit` property provided in the request. The default limit is 50 items. |
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | Links to help navigate through the lists of items. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  balances?: {
+    resource?: string | null,
+    id?: string | null,
+    mode?: string | null,
+    createdAt?: string | null,
+    currency?: string | null,
+    description?: string | null,
+    status?: string | null,
+    transferFrequency?: string | null,
+    transferThreshold?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    transferReference?: string | null | null,
+    transferDestination?: {
+      type?: string | null,
+      bankAccount?: string | null,
+      beneficiaryName?: string | null
+    } | null | null,
+    availableAmount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    pendingAmount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  previous?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  next?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTransactions
+
+`balances.listTransactions`
+
+Retrieve a list of all balance transactions. Transactions include for example payments, refunds, chargebacks, and settlements. For an aggregated report of these balance transactions, refer to the Get balance report endpoint. The alias `primary` can be used instead of the balance ID to refer to the organization's primary balance. The results are paginated. Needs an organization access token (`access_...`); an API key is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.balances.listTransactions({ balanceId: 'bal_gVMhHKqSSRYJyPsuoPNFH' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `balanceId` | `string` | Yes | Provide the ID of the related balance. |
+| `from` | `string \| null` | No | Provide an ID to start the result set from the item with the given ID and onwards. This allows you to paginate the result set. |
+| `limit` | `number \| null` | No | The maximum number of items to return. Defaults to 50 items. |
+| `testmode` | `boolean` | No | You can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of items in this result set. If more items are available, a `_links.next` URL will be present in the result as well. The maximum number of items per result set is controlled by the `limit` property provided in the request. The default limit is 50 items. |
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | Links to help navigate through the lists of items. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  balance_transactions?: {
+    resource?: string | null,
+    id?: string | null,
+    type?: string | null,
+    resultAmount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    initialAmount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    deductions?: {
+      currency?: string | null,
+      value?: string | null
+    } | null | null,
+    deductionDetails?: {
+      fees?: {
+        currency?: string | null,
+        value?: string | null
+      } | null | null,
+      commissions?: {
+        currency?: string | null,
+        value?: string | null
+      } | null | null,
+      repayments?: {
+        currency?: string | null,
+        value?: string | null
+      } | null | null,
+      reservations?: {
+        currency?: string | null,
+        value?: string | null
+      } | null | null
+    } | null | null,
+    context?: {
+      paymentId?: string | null,
+      paymentDescription?: string | null,
+      captureId?: string | null,
+      captureDescription?: string | null,
+      refundId?: string | null,
+      refundDescription?: string | null,
+      chargebackId?: string | null,
+      chargebackDescription?: string | null,
+      transferId?: string | null,
+      settlementId?: string | null,
+      invoiceId?: string | null,
+      payingOwner?: string | null,
+      paymentOwner?: string | null,
+      organizationId?: string | null,
+      feeType?: string | null,
+      feeId?: string | null
+    } | null | null,
+    createdAt?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  previous?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  next?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,413 @@
+---
+title: "Modal API: Dicts"
+sidebarTitle: "Dicts"
+description: "Modal API reference for Dicts: 11 `modal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Modal API reference](/plugins/modal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clear
+
+`dicts.clear`
+
+Remove every entry from the Dict. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.modal.api.dicts.clear({ name: 'cache' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `name` | `string` | Yes | Dict name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+## contains
+
+`dicts.contains`
+
+Whether a key is in the Dict.
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.dicts.contains({ name: 'cache', key: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `name` | `string` | Yes | Dict name. |
+| `key` | `string \| number \| boolean \| null` | Yes | Key: a string, number, boolean or null (the same key in Python matches). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `found` | `boolean` | Yes | — |
+
+
+
+---
+
+## create
+
+`dicts.create`
+
+Get a named Dict (a key/value store shared by sandboxes and functions), creating it if it does not exist.
+
+**Risk:** `write`
+
+```ts
+await corsair.modal.api.dicts.create({ name: 'cache' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `name` | `string` | Yes | Dict name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dictId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`dicts.delete`
+
+Delete a Dict and all its entries. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.modal.api.dicts.delete({ name: 'cache' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `name` | `string` | Yes | Dict name. |
+| `allowMissing` | `boolean` | No | Succeed even if the Dict does not exist. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`dicts.get`
+
+Read the value stored under a key. Python tuples and sets come back as arrays, bytes as &#123; $bytes: base64 &#125;, other objects (datetimes, class instances) as &#123; $pickle: base64 &#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.dicts.get({ name: 'cache', key: 'user:1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `name` | `string` | Yes | Dict name. |
+| `key` | `string \| number \| boolean \| null` | Yes | Key: a string, number, boolean or null (the same key in Python matches). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `found` | `boolean` | Yes | — |
+| `value` | `any` | No | — |
+
+
+
+---
+
+## items
+
+`dicts.items`
+
+Keys and values in the Dict, decoded as in dicts.get (a tuple key comes back as an array).
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.dicts.items({ name: 'cache' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `name` | `string` | Yes | Dict name. |
+| `keysOnly` | `boolean` | No | Return keys without values. |
+| `limit` | `number` | No | Most items to return (1-10000, default 1000). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[]` | Yes | — |
+| `truncated` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  key: any,
+  value?: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## len
+
+`dicts.len`
+
+Number of entries in the Dict.
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.dicts.len({ name: 'cache' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `name` | `string` | Yes | Dict name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `length` | `number` | Yes | — |
+
+
+
+---
+
+## list
+
+`dicts.list`
+
+List the named Dicts in an environment, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.dicts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `limit` | `number` | No | Most items to return (1-1000, default 100). |
+| `createdBefore` | `number` | No | Cursor: only objects created before this Unix time (pass nextCreatedBefore from the previous page). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dicts` | `object[]` | Yes | — |
+| `nextCreatedBefore` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="dicts full type">
+
+```text
+{
+  dictId: string,
+  name: string,
+  createdAt?: string,
+  createdBy?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pop
+
+`dicts.pop`
+
+Remove a key and return its value.
+
+**Risk:** `write`
+
+```ts
+await corsair.modal.api.dicts.pop({ name: 'cache', key: 'gone' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `name` | `string` | Yes | Dict name. |
+| `key` | `string \| number \| boolean \| null` | Yes | Key: a string, number, boolean or null (the same key in Python matches). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `found` | `boolean` | Yes | — |
+| `value` | `any` | No | — |
+
+
+
+---
+
+## put
+
+`dicts.put`
+
+Store a JSON value under a key. With skipIfExists an existing key is left alone.
+
+**Risk:** `write`
+
+```ts
+await corsair.modal.api.dicts.put({
+	name: 'cache',
+	key: 7,
+	value: [1, 'a'],
+	skipIfExists: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `name` | `string` | Yes | Dict name. |
+| `key` | `string \| number \| boolean \| null` | Yes | Key: a string, number, boolean or null (the same key in Python matches). |
+| `value` | `any` | Yes | — |
+| `skipIfExists` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `boolean` | Yes | — |
+
+
+
+---
+
+## update
+
+`dicts.update`
+
+Store several key/value pairs at once.
+
+**Risk:** `write`
+
+```ts
+await corsair.modal.api.dicts.update({
+	name: 'cache',
+	entries: [{ key: 'a', value: 1 }, { key: 'b', value: null }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `name` | `string` | Yes | Dict name. |
+| `entries` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  key: string | number | boolean | null,
+  value: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+
+
+
+---
+

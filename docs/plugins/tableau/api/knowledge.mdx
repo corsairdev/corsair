@@ -1,0 +1,876 @@
+---
+title: "Tableau API: Knowledge"
+sidebarTitle: "Knowledge"
+description: "Tableau API reference for Knowledge: 13 `tableau.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Tableau API reference](/plugins/tableau/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## edges.search
+
+`knowledge.edges.search`
+
+List the edges connected to a node.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.knowledge.edges.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_id` | `string` | No | The id of a graph belonging to the caller's Tableau site. Omit to operate on the site's active (primary) graph. |
+| `node_id` | `string \| null` | No | Anchor node id to list edges around. Takes precedence over `query` when both are given. Provide this or `query`. |
+| `query` | `string \| null` | No | Natural-language text used to resolve the anchor node by semantic search when `node_id` is not supplied. Provide this or `node_id`. |
+| `edge_type` | `string \| null` | No | Restrict results to a single edge type (for example, LINEAGE, DEPENDS_ON). Conceptually an EdgeType value, but typed as a plain string rather than the enum, since the server doesn't strictly enforce it. Case-insensitive (the server converts to uppercase before matching). Omit for all edge types. |
+| `direction` | `outgoing \| incoming \| null` | No | Restrict results to edges pointing away from (outgoing) or toward (incoming) the anchor. Omit to return edges in both directions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node_id` | `string \| null` | No | Id of the resolved anchor node. |
+| `name` | `string \| null` | No | Name of the resolved anchor node. |
+| `edges` | `object[] \| null` | No | Edges around the anchor, each with direction and connected node. |
+
+<AccordionGroup>
+<Accordion title="edges full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  source_id?: string | null,
+  target_id?: string | null,
+  properties?: {
+  } | null,
+  direction?: string | null,
+  connected_node?: {
+    id?: string | null,
+    name?: string | null | null,
+    type?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## graphs.list
+
+`knowledge.graphs.list`
+
+List the knowledge graphs on the caller's Tableau site, each with its ID, name, description, status, and `is_primary` flag.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.knowledge.graphs.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graphs` | `object[] \| null` | No | The site's graphs (possibly empty). |
+
+<AccordionGroup>
+<Accordion title="graphs full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  is_primary?: boolean | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## nodes.get
+
+`knowledge.nodes.get`
+
+Get a single node by its ID, including its business preferences and directly connected nodes.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.knowledge.nodes.get({ node_id: '1f2f3e4e-5d6d-7c8c-9b0b-1a2a3f4f5e6e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_id` | `string` | No | The id of a graph belonging to the caller's Tableau site. Omit to operate on the site's active (primary) graph. |
+| `node_id` | `string` | Yes | Graph node id. |
+| `include_children` | `boolean` | No | Whether to populate `connected_nodes` with the node's outgoing children. Defaults to true; set to false to return an empty array instead. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Stable graph node id. |
+| `type` | `string \| null` | No | Node kind. |
+| `name` | `string \| null` | No | Human-readable node name. |
+| `properties` | `object \| null` | No | Type-specific attributes. Keys and values vary by node type and aren't constrained by the schema. |
+| `semantic_statements` | `object[] \| null` | No | Business preferences of this node. May be empty. |
+| `connected_nodes` | `object[] \| null` | No | Child nodes this node points to via outgoing edges (down only), each with the connecting edge type. Empty when the node has no children or when `include_children` is false. |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="semantic_statements full type">
+
+```text
+{
+  id?: string | null,
+  statement?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="connected_nodes full type">
+
+```text
+{
+  id?: string | null,
+  name?: (string | null)& string | null,
+  type?: (string | null)& string | null,
+  edge_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## nodes.getImpact
+
+`knowledge.nodes.getImpact`
+
+Get the assets that depend on a node, to see the impact if it changes.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.knowledge.nodes.getImpact({ node_id: '1f2f3e4e-5d6d-7c8c-9b0b-1a2a3f4f5e6e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_id` | `string` | No | The id of a graph belonging to the caller's Tableau site. Omit to operate on the site's active (primary) graph. |
+| `node_id` | `string` | Yes | Graph node id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node_id` | `string \| null` | No | Id of the anchor node the impact was computed for. |
+| `affected_assets` | `object[] \| null` | No | Transitive dependents. Assets impacted if this node changes, found by walking `DEPENDS_ON` from its dependents inward. |
+
+<AccordionGroup>
+<Accordion title="affected_assets full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  name?: string | null,
+  properties?: {
+  } | null,
+  last_synced_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## nodes.getLineage
+
+`knowledge.nodes.getLineage`
+
+Get the lineage neighborhood of a node.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.knowledge.nodes.getLineage({ node_id: '1f2f3e4e-5d6d-7c8c-9b0b-1a2a3f4f5e6e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_id` | `string` | No | The id of a graph belonging to the caller's Tableau site. Omit to operate on the site's active (primary) graph. |
+| `node_id` | `string` | Yes | Graph node id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | Nodes in the subgraph. |
+| `edges` | `object[] \| null` | No | Edges among the subgraph's nodes. |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  name?: string | null,
+  properties?: {
+  } | null,
+  last_synced_at?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="edges full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  source_id?: string | null,
+  target_id?: string | null,
+  properties?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## nodes.search
+
+`knowledge.nodes.search`
+
+Search graph nodes using natural-language semantic search.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.knowledge.nodes.search({ query: 'sales' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_id` | `string` | No | The id of a graph belonging to the caller's Tableau site. Omit to operate on the site's active (primary) graph. |
+| `query` | `string` | Yes | Natural-language search text. Embedded and ranked by vector similarity, so it matches on meaning rather than exact name (for example, "revenue" can match a field named "Net Sales"). |
+| `node_type` | `string \| null` | No | Restrict results to a single node type (for example, FIELD, PDS). Conceptually a NodeType value, but typed as a plain string rather than the enum, since the server doesn't strictly enforce it. Case-insensitive (the server converts to uppercase before matching). Omit to search across all node types. |
+| `scope_id` | `string \| null` | No | Limit the search to one data source's subtree: the given container/PDS node plus every table and field it owns. Omit to search the whole graph. |
+| `limit` | `number \| null` | No | Maximum number of ranked matches. Defaults to 10 when omitted; values outside 1-100 are silently adjusted to the nearest bound rather than rejected. Bounds the ranked page before threshold trims it. |
+| `threshold` | `number \| null` | No | Drop matches whose score is below this. Must be between 0 and 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `matches` | `object[] \| null` | No | Ranked candidate rows, best match first. |
+
+<AccordionGroup>
+<Accordion title="matches full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  name?: string | null,
+  properties?: {
+  } | null,
+  score?: number | null,
+  certified?: any | null,
+  semantic_statements?: {
+    id?: string | null,
+    statement?: string | null,
+    score?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## preferences.create
+
+`knowledge.preferences.create`
+
+Create a business preference that applies to the whole graph and carries one or more statements.
+
+**Risk:** `write`
+
+```ts
+await corsair.tableau.api.knowledge.preferences.create({
+	statements: [{ statement: 'SELECT * FROM Sales' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_id` | `string` | No | The id of a graph belonging to the caller's Tableau site. Omit to operate on the site's active (primary) graph. |
+| `statements` | `object[]` | Yes | The statements to store on the new business preference. Must be non-empty; enforced at runtime as a 400 (not a schema-level 422), so no minItems here, which keeps generated models aligned with the server's. |
+| `target_node_id` | `string \| null` | No | Reserved for future use. Leave unset; a request that sets it is rejected. |
+| `is_global` | `boolean` | No | Set to `true`. Business preferences created through this API always apply to the whole graph. |
+| `name` | `string \| null` | No | Optional display name for the business preference. A name is derived automatically when omitted. |
+
+<AccordionGroup>
+<Accordion title="statements full type">
+
+```text
+{
+  statement: string,
+  id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Id of the business preference node (for example, "semctx:&lt;uuid&gt;"). |
+| `type` | `string \| null` | No | Always SEMANTIC_CONTEXT. |
+| `name` | `string \| null` | No | Display name of the business preference. |
+| `properties` | `object \| null` | No | — |
+| `last_synced_at` | `string \| null \| null` | No | Timestamp of the last successful sync, or null if never synced. |
+| `target_node_id` | `string \| null \| null` | No | Id of the node this business preference applies to, or null if it applies to the whole graph. |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  statements?: {
+    id?: string | null,
+    statement?: string | null
+  }[] | null,
+  is_global?: boolean | null,
+  kind?: string | null,
+  source?: string | null,
+  updated_by?: string | null | null,
+  updated_at?: string | null,
+  filename?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## preferences.delete
+
+`knowledge.preferences.delete`
+
+Delete a business preference created and managed in Tableau Knowledge, along with its statements.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tableau.api.knowledge.preferences.delete({ ctx_id: '1f2f3e4e-5d6d-7c8c-9b0b-1a2a3f4f5e6e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_id` | `string` | No | The id of a graph belonging to the caller's Tableau site. Omit to operate on the site's active (primary) graph. |
+| `ctx_id` | `string` | Yes | Id of the business preference node. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Tableau accepted the call; it answered with no body. |
+
+
+
+---
+
+## preferences.search
+
+`knowledge.preferences.search`
+
+Search business preferences across the graph.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.knowledge.preferences.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_id` | `string` | No | The id of a graph belonging to the caller's Tableau site. Omit to operate on the site's active (primary) graph. |
+| `is_global` | `boolean \| null` | No | Set `is_global` to `true` to return only business preferences that apply to the whole graph. Set it to `false` to return the rest. Omit it to get both. |
+| `query` | `string \| null` | No | Accepted for forward compatibility; currently ignored. |
+| `kind` | `string \| null` | No | Accepted for forward compatibility; currently ignored. |
+| `limit` | `number \| null` | No | Accepted for forward compatibility; currently ignored. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    properties?: {
+      statements?: {
+        id?: string | null,
+        statement?: string | null
+      }[] | null,
+      is_global?: boolean | null,
+      kind?: string | null,
+      source?: string | null,
+      updated_by?: string | null | null,
+      updated_at?: string | null,
+      filename?: string | null
+    } | null,
+    last_synced_at?: string | null | null,
+    target_node_id?: string | null | null
+  } | {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    properties?: {
+      statements?: {
+        id?: string | null,
+        statement?: string | null
+      }[] | null,
+      source?: string | null,
+      updated_at?: string | null | null,
+      category?: string | null | null
+    } | null,
+    last_synced_at?: string | null | null,
+    target_node_id?: string | null | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## preferences.searchForNode
+
+`knowledge.preferences.searchForNode`
+
+Search the business preferences that apply to the given node.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.knowledge.preferences.searchForNode({ node_id: '1f2f3e4e-5d6d-7c8c-9b0b-1a2a3f4f5e6e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_id` | `string` | No | The id of a graph belonging to the caller's Tableau site. Omit to operate on the site's active (primary) graph. |
+| `node_id` | `string` | Yes | Graph node id. |
+| `is_global` | `boolean \| null` | No | Set `is_global` to `true` to return only business preferences that apply to the whole graph. Set it to `false` to return the rest. Omit it to get both. |
+| `query` | `string \| null` | No | Accepted for forward compatibility; currently ignored. |
+| `kind` | `string \| null` | No | Accepted for forward compatibility; currently ignored. |
+| `limit` | `number \| null` | No | Accepted for forward compatibility; currently ignored. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    properties?: {
+      statements?: {
+        id?: string | null,
+        statement?: string | null
+      }[] | null,
+      is_global?: boolean | null,
+      kind?: string | null,
+      source?: string | null,
+      updated_by?: string | null | null,
+      updated_at?: string | null,
+      filename?: string | null
+    } | null,
+    last_synced_at?: string | null | null,
+    target_node_id?: string | null | null
+  } | {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    properties?: {
+      statements?: {
+        id?: string | null,
+        statement?: string | null
+      }[] | null,
+      source?: string | null,
+      updated_at?: string | null | null,
+      category?: string | null | null
+    } | null,
+    last_synced_at?: string | null | null,
+    target_node_id?: string | null | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## preferences.update
+
+`knowledge.preferences.update`
+
+Partially update a business preference.
+
+**Risk:** `write`
+
+```ts
+await corsair.tableau.api.knowledge.preferences.update({ ctx_id: '1f2f3e4e-5d6d-7c8c-9b0b-1a2a3f4f5e6e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_id` | `string` | No | The id of a graph belonging to the caller's Tableau site. Omit to operate on the site's active (primary) graph. |
+| `ctx_id` | `string` | Yes | Id of the business preference node (for example, "semctx:&lt;uuid&gt;"). |
+| `statements` | `object[] \| null` | No | When present, replaces the stored statement set (an explicit empty array is rejected because at least one is required). Omit to leave the existing statements unchanged. |
+| `target_node_id` | `string \| null` | No | Reserved for future use. Leave unset; a request that sets it is rejected. |
+| `is_global` | `boolean \| null` | No | Business preferences always apply to the whole graph, so omit this field. |
+| `name` | `string \| null` | No | New display name for the business preference; omit to leave unchanged. |
+
+<AccordionGroup>
+<Accordion title="statements full type">
+
+```text
+{
+  statement: string,
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Id of the business preference node (for example, "semctx:&lt;uuid&gt;"). |
+| `type` | `string \| null` | No | Always SEMANTIC_CONTEXT. |
+| `name` | `string \| null` | No | Display name of the business preference. |
+| `properties` | `object \| null` | No | — |
+| `last_synced_at` | `string \| null \| null` | No | Timestamp of the last successful sync, or null if never synced. |
+| `target_node_id` | `string \| null \| null` | No | Id of the node this business preference applies to, or null if it applies to the whole graph. |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  statements?: {
+    id?: string | null,
+    statement?: string | null
+  }[] | null,
+  is_global?: boolean | null,
+  kind?: string | null,
+  source?: string | null,
+  updated_by?: string | null | null,
+  updated_at?: string | null,
+  filename?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sources.search
+
+`knowledge.sources.search`
+
+List the data sources and workbooks connected to the graph.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.knowledge.sources.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_id` | `string` | No | The id of a graph belonging to the caller's Tableau site. Omit to operate on the site's active (primary) graph. |
+| `node_type` | `string \| null` | No | Restrict the source list to one node type (typically PDS or WORKBOOK). Conceptually a NodeType value, but typed as a plain string rather than the enum, since the server doesn't strictly enforce it. An unrecognized value yields an empty array (not a 400). Omit to return all source nodes. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  name?: string | null,
+  properties?: {
+  } | null,
+  last_synced_at?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## suggestions.search
+
+`knowledge.suggestions.search`
+
+Get a report on the health of the graph, including a score and suggested improvements.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.knowledge.suggestions.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_id` | `string` | No | The id of a graph belonging to the caller's Tableau site. Omit to operate on the site's active (primary) graph. |
+| `pds_id` | `string \| null` | No | Scope the report to a single PDS subtree. Omit to report on the whole graph. An unknown value returns 400. |
+| `severity` | `high \| medium \| low \| null` | No | Filter the suggestion lists and `summary` to one severity (high, medium, or low). The `metrics`, `stats`, and `health_score` fields always reflect the full (or PDS-scoped) graph, regardless of this filter. Omit for all severities. |
+| `type` | `string \| null` | No | Filter the suggestion lists and `summary` to one suggestion type. Omit for all types. |
+| `limit` | `number \| null` | No | Truncate the top suggestions to at most this many. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `health_score` | `number \| null \| null` | No | Overall health score, from 0 to 100. Null if not measurable. |
+| `stats` | `object \| null` | No | Aggregate counts for the graph (or the subgraph scoped to a PDS). |
+| `metrics` | `object[] \| null` | No | Per-metric coverage breakdown. |
+| `suggestions` | `object[] \| null` | No | Suggestions returned, after the filters and any truncation. |
+| `categories` | `object[] \| null` | No | Returned suggestions grouped by category. |
+| `topics` | `object[] \| null` | No | Returned suggestions grouped by topic. |
+| `summary` | `object \| null` | No | Rollup counts of suggestions that match the `severity` and `type` filters, counted before `limit` truncates the list. |
+| `errors` | `object[] \| null` | No | Errors encountered while building the report. |
+
+<AccordionGroup>
+<Accordion title="stats full type">
+
+```text
+{
+  total_nodes?: number | null,
+  total_relationships?: number | null,
+  connected_sources?: number | null,
+  workbooks?: number | null,
+  context_coverage?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metrics full type">
+
+```text
+{
+  category?: string | null,
+  label?: string | null,
+  total?: number | null,
+  passing?: number | null,
+  coverage?: number | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="suggestions full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  category?: string | null,
+  topic?: string | null,
+  title?: string | null,
+  detail?: string | null,
+  recommended_action?: string | null,
+  severity?: string | null,
+  target_ids?: string[] | null,
+  metadata?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  category?: string | null,
+  count?: number | null,
+  severity?: string | null,
+  suggestions?: {
+    id?: string | null,
+    type?: string | null,
+    category?: string | null,
+    topic?: string | null,
+    title?: string | null,
+    detail?: string | null,
+    recommended_action?: string | null,
+    severity?: string | null,
+    target_ids?: string[] | null,
+    metadata?: {
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="topics full type">
+
+```text
+{
+  topic?: string | null,
+  count?: number | null,
+  severity?: string | null,
+  categories?: {
+    category?: string | null,
+    count?: number | null,
+    severity?: string | null,
+    suggestions?: {
+      id?: string | null,
+      type?: string | null,
+      category?: string | null,
+      topic?: string | null,
+      title?: string | null,
+      detail?: string | null,
+      recommended_action?: string | null,
+      severity?: string | null,
+      target_ids?: string[] | null,
+      metadata?: {
+      } | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  total?: number | null,
+  by_severity?: Record<string, number> | null,
+  by_type?: Record<string, number> | null,
+  by_category?: Record<string, number> | null,
+  by_topic?: Record<string, number> | null,
+  errors?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

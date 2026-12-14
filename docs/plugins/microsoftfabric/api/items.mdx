@@ -1,0 +1,1444 @@
+---
+title: "Microsoft Fabric API: Items"
+sidebarTitle: "Items"
+description: "Microsoft Fabric API reference for Items: 16 `microsoftfabric.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assignIdentity
+
+`items.assignIdentity`
+
+Associates the default identity with an item (preview). This API is supported for a number of item types, find the supported item types and information about their definition structure in Item management overview.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.items.assignIdentity({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', itemId: '5b218778-e7a5-4d73-8187-f10824047715', assignmentType: 'Caller' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `itemId` | `string` | Yes | The item ID. |
+| `assignmentType` | `Caller` | Yes | Specifies the type of identity for an associate identity request. Additional identity assignment types may be added over time. Caller: User or service principal who makes the associate identity request. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  assignmentStatus?: {
+    itemId?: string | null,
+    status?: string | null,
+    parentItemId?: string | null,
+    errorInfo?: {
+      errorCode?: string | null,
+      message?: string | null,
+      relatedResource?: {
+        resourceId?: string | null,
+        resourceType?: string | null
+      } | null,
+      parameters?: {
+        name?: string | null,
+        value?: string | null,
+        message?: string | null
+      }[] | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## bulkExportDefinitions
+
+`items.bulkExportDefinitions`
+
+Bulk export item definitions from the workspace. Exports item definitions from multiple items in a workspace in a single operation. You can export all supported item definitions or selectively export specific items from the specified workspace. To see the supported item types, see Item definition overview.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.items.bulkExportDefinitions({
+	workspaceId: '9d19eb70-17d7-43b5-b6ce-943658e246be',
+	items: [{ id: '2bddf79a-fbc2-4aa5-ab88-a0d18e551fa1' }, { id: '69358294-7b93-4f5b-bb26-780239eaa5e3' }],
+	mode: 'Selective',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `items` | `object[]` | No | A list of item identifiers to retrieve |
+| `mode` | `All \| Selective` | Yes | Modes for the bulk export item definitions operation. Additional modes may be added over time. All: Export all supported items. The caller is not required to specify the list of items; Selective: Export the specified items' definitions. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  itemDefinitionsIndex?: {
+    id?: string | null,
+    rootPath?: string | null
+  }[] | null,
+  definitionParts?: {
+    path?: string | null,
+    payload?: string | null,
+    payloadType?: string | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## bulkImportDefinitions
+
+`items.bulkImportDefinitions`
+
+Bulk import item definitions into the workspace (preview). Imports item definitions for multiple items into a workspace in a single operation. Each item definition in the request will be processed, creating new items or updating existing ones as determined by the system based on whether the item already exists. To see the supported item types, see Item definition overview.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.items.bulkImportDefinitions({
+	workspaceId: '24d305d1-9db8-4785-b038-714e07e7394f',
+	definitionParts: [{ path: '/Folder1/Folder2/MyReport.Report/.platform', payload: 'ewogICIkc2NoZW1hIjogImh0dHBzOi8vZGV2ZWxvcGVyLm1pY3Jvc29mdC5jb20vanNvbi1zY2hlbWFzL2ZhYnJpYy9naXRJbnRlZ3JhdGlvbi9wbGF0Zm9ybVByb3BlcnRpZXMvMi4wLjAvc2NoZW1hLmpzb24iLAogICJtZXRhZGF0YSI6IHsKICAgICJ0eXBlIjogIlJlcG9ydCIsCiAgICAiZGlzcGxheU5hbWUiOiAiTXlSZXBvcnQiCiAgfSwKICAiY29uZmlnIjogewogICAgInZlcnNpb24iOiAiMi4wIiwKICAgICJsb2dpY2FsSWQiOiAiODg0MzZlNjUtNmVkMS04MTg1LTQ5ZmYtZjYxMDc3ZmM3M2Q0IgogIH0KfQ==', payloadType: 'InlineBase64' }, { path: '/Folder1/Folder2/MyReport.Report/definition.pbir', payload: 'ewogICIkc2NoZW1hIjogImh0dHBzOi8vZGV2ZWxvcGVyLm1pY3Jvc29mdC5jb20vanNvbi1zY2hlbWFzL2ZhYnJpYy9pdGVtL3JlcG9ydC9kZWZpbml0aW9uUHJvcGVydGllcy8yLjAuMC9zY2hlbWEuanNvbiIsCiAgInZlcnNpb24iOiAiNC4wIiwKICAiZGF0YXNldFJlZmVyZW5jZSI6IHsKICAgICJieVBhdGgiOiB7CiAgICAgICJwYXRoIjogIi4uLy4uL015RGF0YXNldC5TZW1hbnRpY01vZGVsIgogICAgfQogIH0KfQ==', payloadType: 'InlineBase64' }, { path: '/Folder1/Folder2/MyReport.Report/StaticResources/SharedResources/BaseThemes/CY22SU11.json', payload: 'ewogICJuYW1lIjogIkNZMjJTVTA5IiwKICAiZGF0YUNvbG9ycyI6IFsKICAgICIjMTE4REZGIiwKICAgICIjMTIyMzlFIiwKICAgICIjRTY2QzM3IiwKICAgICIjNkIwMDdCIiwKICAgICIjRTA0NEE3IiwKICAgICIjNzQ0RUMyIiwKICAgICIjRDlCMzAwIiwKICAgICIjRDY0NTUwIiwKICAgICIjMTk3Mjc4IiwKICAgICIjMUFBQjQwIiwKICAgICIjMTVDNkY0IiwKICAgICIjNDA5MkZGIiwKICAgICIjRkZBMDU4IiwKICAgICIjQkU1REM5IiwKICAgICIjRjQ3MkQwIiwKICAgICIjQjVBMUZGIiwKICAgICIjQzRBMjAwIiwKICAgICIjRkY4MDgwIiwKICAgICIjMDBEQkJDIiwKICAgICIjNUJENjY3IiwKICAgICIjMDA5MUQ1IiwKICAgICIjNDY2OEM1IiwKICAgICIjRkY2MzAwIiwKICAgICIjOTkwMDhBIiwKICAgICIjRUMwMDhDIiwKICAgICIjNTMzMjg1IiwKICAgICIjOTk3MDBBIiwKICAgICIjRkY0MTQxIiwKICAgICIjMUY5QTg1IiwKICAgICIjMjU4OTFDIiwKICAgICIjMDA1N0EyIiwKICAgICIjMDAyMDUwIiwKICAgICIjQzk0RjBGIiwKICAgICIjNDUwRjU0IiwKICAgICIjQjYwMDY0IiwKICAgICIjMzQxMjRGIiwKICAgICIjNkE1QTI5IiwKICAgICIjMUFBQjQwIiwKICAgICIjQkExNDFBIiwKICAgICIjMEMzRDM3IiwKICAgICIjMEI1MTFGIgogIF0sCiAgImZvcmVncm91bmQiOiAiIzI1MjQyMyIsCiAgImZvcmVncm91bmROZXV0cmFsU2Vjb25kYXJ5IjogIiM2MDVFNUMiLAogICJmb3JlZ3JvdW5kTmV1dHJhbFRlcnRpYXJ5IjogIiNCM0IwQUQiLAogICJiYWNrZ3JvdW5kIjogIiNGRkZGRkYiLAogICJiYWNrZ3JvdW5kTGlnaHQiOiAiI0YzRjJGMSIsCiAgImJhY2tncm91bmROZXV0cmFsIjogIiNDOEM2QzQiLAogICJ0YWJsZUFjY2VudCI6ICIjMTE4REZGIiwKICAiZ29vZCI6ICIjMUFBQjQwIiwKICAibmV1dHJhbCI6ICIjRDlCMzAwIiwKICAiYmFkIjogIiNENjQ1NTQiLAogICJtYXhpbXVtIjogIiMxMThERkYiLAogICJjZW50ZXIiOiAiI0Q5QjMwMCIsCiAgIm1pbmltdW0iOiAiI0RFRUZGRiIsCiAgIm51bGwiOiAiI0ZGN0Y0OCIsCiAgImh5cGVybGluayI6ICIjMDA3OGQ0IiwKICAidmlzaXRlZEh5cGVybGluayI6ICIjMDA3OGQ0IiwKICAidGV4dENsYXNzZXMiOiB7CiAgICAiY2FsbG91dCI6IHsKICAgICAgImZvbnRTaXplIjogNDUsCiAgICAgICJmb250RmFjZSI6ICJESU4iLAogICAgICAiY29sb3IiOiAiIzI1MjQyMyIKICAgIH0sCiAgICAidGl0bGUiOiB7CiAgICAgICJmb250U2l6ZSI6IDEyLAogICAgICAiZm9udEZhY2UiOiAiRElOIiwKICAgICAgImNvbG9yIjogIiMyNTI0MjMiCiAgICB9LAogICAgImhlYWRlciI6IHsKICAgICAgImZvbnRTaXplIjogMTIsCiAgICAgICJmb250RmFjZSI6ICJTZWdvZSBVSSBTZW1pYm9sZCIsCiAgICAgICJjb2xvciI6ICIjMjUyNDIzIgogICAgfSwKICAgICJsYWJlbCI6IHsKICAgICAgImZvbnRTaXplIjogMTAsCiAgICAgICJmb250RmFjZSI6ICJTZWdvZSBVSSIsCiAgICAgICJjb2xvciI6ICIjMjUyNDIzIgogICAgfQogIH0sCiAgInZpc3VhbFN0eWxlcyI6IHsKICAgICIqIjogewogICAgICAiKiI6IHsKICAgICAgICAiKiI6IFsKICAgICAgICAgIHsKICAgICAgICAgICAgIndvcmRXcmFwIjogdHJ1ZQogICAgICAgICAgfQogICAgICAgIF0sCiAgICAgICAgImxpbmUiOiBbCiAgICAgICAgICB7CiAgICAgICAgICAgICJ0cmFuc3BhcmVuY3kiOiAwCiAgICAgICAgICB9CiAgICAgICAgXSwKICAgICAgICAib3V0bGluZSI6IFsKICAgICAgICAgIHsKICAgICAgICAgICAgInRyYW5zcGFyZW5jeSI6IDAKICAgICAgICAgIH0KICAgICAgICBdLAogICAgICAgICJwbG90QXJlYSI6IFsKICAgICAgICAgIHsKICAgICAgICAgICAgInRyYW5zcGFyZW5jeSI6IDAKICAgICAgICAgIH0KICAgICAgICBdLAogICAgICAgICJjYXRlZ29yeUF4aXMiOiBbCiAgICAgICAgICB7CiAgICAgICAgICAgICJzaG93QXhpc1RpdGxlIjogdHJ1ZSwKICAgICAgICAgICAgImdyaWRsaW5lU3R5bGUiOiAiZG90dGVkIiwKICAgICAgICAgICAgImNvbmNhdGVuYXRlTGFiZWxzIjogZmFsc2UKICAgICAgICAgIH0KICAgICAgICBdLAogICAgICAgICJ2YWx1ZUF4aXMiOiBbCiAgICAgICAgICB7CiAgICAgICAgICAgICJzaG93QXhpc1RpdGxlIjogdHJ1ZSwKICAgICAgICAgICAgImdyaWRsaW5lU3R5bGUiOiAiZG90dGVkIgogICAgICAgICAgfQogICAgICAgIF0sCiAgICAgICAgInkyQXhpcyI6IFsKICAgICAgICAgIHsKICAgICAgICAgICAgInNob3ciOiB0cnVlCiAgICAgICAgICB9CiAgICAgICAgXSwKICAgICAgICAidGl0bGUiOiBbCiAgICAgICAgICB7CiAgICAgICAgICAgICJ0aXRsZVdyYXAiOiB0cnVlCiAgICAgICAgICB9CiAgICAgICAgXSwKICAgICAgICAibGluZVN0eWxlcyI6IFsKICAgICAgICAgIHsKICAgICAgICAgICAgInN0cm9rZVdpZHRoIjogMwogICAgICAgICAgfQogICAgICAgIF0sCiAgICAgICAgIndvcmRXcmFwIjogWwogICAgICAgICAgewogICAgICAgICAgICAic2hvdyI6IHRydWUKICAgICAgICAgIH0KICAgICAgICBdLAogICAgICAgICJiYWNrZ3JvdW5kIjogWwogICAgICAgICAgewogICAgICAgICAgICAic2hvdyI6IHRydWUsCiAgICAgICAgICAgICJ0cmFuc3BhcmVuY3kiOiAwCiAgICAgICAgICB9CiAgICAgICAgXSwKICAgICAgICAib3V0c3BhY2VQYW5lIjogWwogICAgICAgICAgewogICAgICAgICAgICAiYmFja2dyb3VuZENvbG9yIjogewogICAgICAgICAgICAgICJzb2xpZCI6IHsKICAgICAgICAgICAgICAgICJjb2xvciI6ICIjZmZmZmZmIgogICAgICAgICAgICAgIH0KICAgICAgICAgICAgfSwKICAgICAgICAgICAgInRyYW5zcGFyZW5jeSI6IDAsCiAgICAgICAgICAgICJib3JkZXIiOiB0cnVlLAogICAgICAgICAgICAiYm9yZGVyQ29sb3IiOiB7CiAgICAgICAgICAgICAgInNvbGlkIjogewogICAgICAgICAgICAgICAgImNvbG9yIjogIiNCM0IwQUQiCiAgICAgICAgICAgICAgfQogICAgICAgICAgICB9CiAgICAgICAgICB9CiAgICAgICAgXSwKICAgICAgICAiZmlsdGVyQ2FyZCI6IFsKICAgICAgICAgIHsKICAgICAgICAgICAgIiRpZCI6ICJBcHBsaWVkIiwKICAgICAgICAgICAgInRyYW5zcGFyZW5jeSI6IDAsCiAgICAgICAgICAgICJmb3JlZ3JvdW5kQ29sb3IiOiB7CiAgICAgICAgICAgICAgInNvbGlkIjogewogICAgICAgICAgICAgICAgImNvbG9yIjogIiMyNTI0MjMiCiAgICAgICAgICAgICAgfQogICAgICAgICAgICB9LAogICAgICAgICAgICAiYm9yZGVyIjogdHJ1ZQogICAgICAgICAgfSwKICAgICAgICAgIHsKICAgICAgICAgICAgIiRpZCI6ICJBdmFpbGFibGUiLAogICAgICAgICAgICAidHJhbnNwYXJlbmN5IjogMCwKICAgICAgICAgICAgImZvcmVncm91bmRDb2xvciI6IHsKICAgICAgICAgICAgICAic29saWQiOiB7CiAgICAgICAgICAgICAgICAiY29sb3IiOiAiIzI1MjQyMyIKICAgICAgICAgICAgICB9CiAgICAgICAgICAgIH0sCiAgICAgICAgICAgICJib3JkZXIiOiB0cnVlCiAgICAgICAgICB9CiAgICAgICAgXQogICAgICB9CiAgICB9LAogICAgInNjYXR0ZXJDaGFydCI6IHsKICAgICAgIioiOiB7CiAgICAgICAgImJ1YmJsZXMiOiBbCiAgICAgICAgICB7CiAgICAgICAgICAgICJidWJibGVTaXplIjogLTEwCiAgICAgICAgICB9CiAgICAgICAgXSwKICAgICAgICAiZ2VuZXJhbCI6IFsKICAgICAgICAgIHsKICAgICAgICAgICAgInJlc3BvbnNpdmUiOiB0cnVlCiAgICAgICAgICB9CiAgICAgICAgXSwKICAgICAgICAiZmlsbFBvaW50IjogWwogICAgICAgICAgewogICAgICAgICAgICAic2hvdyI6IHRydWUKICAgICAgICAgIH0KICAgICAgICBdLAogICAgICAgICJsZWdlbmQiOiBbCiAgICAgICAgICB7CiAgICAgICAgICAgICJzaG93R3JhZGllbnRMZWdlbmQiOiB0cnVlCiAgICAgICAgICB9CiAgICAgICAgXQogICAgICB9CiAgICB9LAogICAgImxpbmVDaGFydCI6IHsKICAgICAgIioiOiB7CiAgICAgICAgImdlbmVyYWwiOiBbCiAgICAgICAgICB7CiAgICAgICAgICAgICJyZXNwb25zaXZlIjogdHJ1ZQogICAgICAgICAgfQogICAgICAgIF0sCiAgICAgICAgInNtYWxsTXVsdGlwbGVzTGF5b3V0IjogWwogICAgICAgICAgewogICAgICAgICAgICAiYmFja2dyb3VuZFRyYW5zcGFyZW5jeSI6IDAsCiAgICAgICAgICAgICJncmlkTGluZVR5cGUiOiAiaW5uZXIiCiAgICAgICAgICB9CiAgICAgICAgXQogICAgICB9CiAgICB9LAogICAgIm1hcCI6IHsKICAgICAgIioiOiB7CiAgICAgICAgImJ1YmJsZXMiOiBbCiAgICAgICAgICB7CiAgICAgICAgICAgICJidWJibGVTaXplIjogLTEwCiAgICAgICAgICB9CiAgICAgICAgXQogICAgICB9CiAgICB9LAogICAgInBpZUNoYXJ0IjogewogICAgICAiKiI6IHsKICAgICAgICAibGVnZW5kIjogWwogICAgICAgICAgewogICAgICAgICAgICAic2hvdyI6IHRydWUsCiAgICAgICAgICAgICJwb3NpdGlvbiI6ICJSaWdodENlbnRlciIKICAgICAgICAgIH0KICAgICAgICBdLAogICAgICAgICJsYWJlbHMiOiBbCiAgICAgICAgICB7CiAgICAgICAgICAgICJsYWJlbFN0eWxlIjogIkRhdGEgdmFsdWUsIHBlcmNlbnQgb2YgdG90YWwiCiAgICAgICAgICB9CiAgICAgICAgXQogICAgICB9CiAgICB9LAogICAgImRvbnV0Q2hhcnQiOiB7CiAgICAgICIqIjogewogICAgICAgICJsZWdlbmQiOiBbCiAgICAgICAgICB7CiAgICAgICAgICAgICJzaG93IjogdHJ1ZSwKICAgICAgICAgICAgInBvc2l0aW9uIjogIlJpZ2h0Q2VudGVyIgogICAgICAgICAgfQogICAgICAgIF0sCiAgICAgICAgImxhYmVscyI6IFsKICAgICAgICAgIHsKICAgICAgICAgICAgImxhYmVsU3R5bGUiOiAiRGF0YSB2YWx1ZSwgcGVyY2VudCBvZiB0b3RhbCIKICAgICAgICAgIH0KICAgICAgICBdCiAgICAgIH0KICAgIH0sCiAgICAicGl2b3RUYWJsZSI6IHsKICAgICAgIioiOiB7CiAgICAgICAgIioiOiBbCiAgICAgICAgICB7CiAgICAgICAgICAgICJzaG93RXhwYW5kQ29sbGFwc2VCdXR0b25zIjogdHJ1ZQogICAgICAgICAgfQogICAgICAgIF0KICAgICAgfQogICAgfSwKICAgICJtdWx0aVJvd0NhcmQiOiB7CiAgICAgICIqIjogewogICAgICAgICJjYXJkIjogWwogICAgICAgICAgewogICAgICAgICAgICAib3V0bGluZVdlaWdodCI6IDIsCiAgICAgICAgICAgICJiYXJTaG93IjogdHJ1ZSwKICAgICAgICAgICAgImJhcldlaWdodCI6IDIKICAgICAgICAgIH0KICAgICAgICBdCiAgICAgIH0KICAgIH0sCiAgICAia3BpIjogewogICAgICAiKiI6IHsKICAgICAgICAidHJlbmRsaW5lIjogWwogICAgICAgICAgewogICAgICAgICAgICAidHJhbnNwYXJlbmN5IjogMjAKICAgICAgICAgIH0KICAgICAgICBdCiAgICAgIH0KICAgIH0sCiAgICAic2xpY2VyIjogewogICAgICAiKiI6IHsKICAgICAgICAiZ2VuZXJhbCI6IFsKICAgICAgICAgIHsKICAgICAgICAgICAgInJlc3BvbnNpdmUiOiB0cnVlCiAgICAgICAgICB9CiAgICAgICAgXSwKICAgICAgICAiZGF0ZSI6IFsKICAgICAgICAgIHsKICAgICAgICAgICAgImhpZGVEYXRlUGlja2VyQnV0dG9uIjogZmFsc2UKICAgICAgICAgIH0KICAgICAgICBdLAogICAgICAgICJpdGVtcyI6IFsKICAgICAgICAgIHsKICAgICAgICAgICAgInBhZGRpbmciOiA0LAogICAgICAgICAgICAiYWNjZXNzaWJpbGl0eUNvbnRyYXN0UHJvcGVydGllcyI6IHRydWUKICAgICAgICAgIH0KICAgICAgICBdCiAgICAgIH0KICAgIH0sCiAgICAid2F0ZXJmYWxsQ2hhcnQiOiB7CiAgICAgICIqIjogewogICAgICAgICJnZW5lcmFsIjogWwogICAgICAgICAgewogICAgICAgICAgICAicmVzcG9uc2l2ZSI6IHRydWUKICAgICAgICAgIH0KICAgICAgICBdCiAgICAgIH0KICAgIH0sCiAgICAiY29sdW1uQ2hhcnQiOiB7CiAgICAgICIqIjogewogICAgICAgICJnZW5lcmFsIjogWwogICAgICAgICAgewogICAgICAgICAgICAicmVzcG9uc2l2ZSI6IHRydWUKICAgICAgICAgIH0KICAgICAgICBdLAogICAgICAgICJsZWdlbmQiOiBbCiAgICAgICAgICB7CiAgICAgICAgICAgICJzaG93R3JhZGllbnRMZWdlbmQiOiB0cnVlCiAgICAgICAgICB9CiAgICAgICAgXSwKICAgICAgICAic21hbGxNdWx0aXBsZXNMYXlvdXQiOiBbCiAgICAgICAgICB7CiAgICAgICAgICAgICJiYWNrZ3JvdW5kVHJhbnNwYXJlbmN5IjogMCwKICAgICAgICAgICAgImdyaWRMaW5lVHlwZSI6ICJpbm5lciIKICAgICAgICAgIH0KICAgICAgICBdCiAgICAgIH0KICAgIH0sCiAgICAiY2x1c3RlcmVkQ29sdW1uQ2hhcnQiOiB7CiAgICAgICIqIjogewogICAgICAgICJnZW5lcmFsIjogWwogICAgICAgICAgewogICAgICAgICAgICAicmVzcG9uc2l2ZSI6IHRydWUKICAgICAgICAgIH0KICAgICAgICBdLAogICAgICAgICJsZWdlbmQiOiBbCiAgICAgICAgICB7CiAgICAgICAgICAgICJzaG93R3JhZGllbnRMZWdlbmQiOiB0cnVlCiAgICAgICAgICB9CiAgICAgICAgXSwKICAgICAgICAic21hbGxNdWx0aXBsZXNMYXlvdXQiOiBbCiAgICAgICAgICB7CiAgICAgICAgICAgICJiYWNrZ3JvdW5kVHJhbnNwYXJlbmN5IjogMCwKICAgICAgICAgICAgImdyaWRMaW5lVHlwZSI6ICJpbm5lciIKICAgICAgICAgIH0KICAgICAgICBdCiAgICAgIH0KICAgIH0sCiAgICAiaHVuZHJlZFBlcmNlbnRTdGFja2VkQ29sdW1uQ2hhcnQiOiB7CiAgICAgICIqIjogewogICAgICAgICJnZW5lcmFsIjogWwogICAgICAgICAgewogICAgICAgICAgICAicmVzcG9uc2l2ZSI6IHRydWUKICAgICAgICAgIH0KICAgICAgICBdLAogICAgICAgICJsZWdlbmQiOiBbCiAgICAgICAgICB7CiAgICAgICAgICAgICJzaG93R3JhZGllbnRMZWdlbmQiOiB0cnVlCiAgICAgICAgICB9CiAgICAgICAgXSwKICAgICAgICAic21hbGxNdWx0aXBsZXNMYXlvdXQiOiBbCiAgICAgICAgICB7CiAgICAgICAgICAgICJiYWNrZ3JvdW5kVHJhbnNwYXJlbmN5IjogMCwKICAgICAgICAgICAgImdyaWRMaW5lVHlwZSI6ICJpbm5lciIKICAgICAgICAgIH0KICAgICAgICBdCiAgICAgIH0KICAgIH0sCiAgICAiYmFyQ2hhcnQiOiB7CiAgICAgICIqIjogewogICAgICAgICJnZW5lcmFsIjogWwogICAgICAgICAgewogICAgICAgICAgICAicmVzcG9uc2l2ZSI6IHRydWUKICAgICAgICAgIH0KICAgICAgICBdLAogICAgICAgICJsZWdlbmQiOiBbCiAgICAgICAgICB7CiAgICAgICAgICAgICJzaG93R3JhZGllbnRMZWdlbmQiOiB0cnVlCiAgICAgICAgICB9CiAgICAgICAgXSwKICAgICAgICAic21hbGxNdWx0aXBsZXNMYXlvdXQiOiBbCiAgICAgICAgICB7CiAgICAgICAgICAgICJiYWNrZ3JvdW5kVHJhbnNwYXJlbmN5IjogMCwKICAgICAgICAgICAgImdyaWRMaW5lVHlwZSI6ICJpbm5lciIKICAgICAgICAgIH0KICAgICAgICBdCiAgICAgIH0KICAgIH0sCiAgICAiY2x1c3RlcmVkQmFyQ2hhcnQiOiB7CiAgICAgICIqIjogewogICAgICAgICJnZW5lcmFsIjogWwogICAgICAgICAgewogICAgICAgICAgICAicmVzcG9uc2l2ZSI6IHRydWUKICAgICAgICAgIH0KICAgICAgICBdLAogICAgICAgICJsZWdlbmQiOiBbCiAgICAgICAgICB7CiAgICAgICAgICAgICJzaG93R3JhZGllbnRMZWdlbmQiOiB0cnVlCiAgICAgICAgICB9CiAgICAgICAgXSwKICAgICAgICAic21hbGxNdWx0aXBsZXNMYXlvdXQiOiBbCiAgICAgICAgICB7CiAgICAgICAgICAgICJiYWNrZ3JvdW5kVHJhbnNwYXJlbmN5IjogMCwKICAgICAgICAgICAgImdyaWRMaW5lVHlwZSI6ICJpbm5lciIKICAgICAgICAgIH0KICAgICAgICBdCiAgICAgIH0KICAgIH0sCiAgICAiaHVuZHJlZFBlcmNlbnRTdGFja2VkQmFyQ2hhcnQiOiB7CiAgICAgICIqIjogewogICAgICAgICJnZW5lcmFsIjogWwogICAgICAgICAgewogICAgICAgICAgICAicmVzcG9uc2l2ZSI6IHRydWUKICAgICAgICAgIH0KICAgICAgICBdLAogICAgICAgICJsZWdlbmQiOiBbCiAgICAgICAgICB7CiAgICAgICAgICAgICJzaG93R3JhZGllbnRMZWdlbmQiOiB0cnVlCiAgICAgICAgICB9CiAgICAgICAgXSwKICAgICAgICAic21hbGxNdWx0aXBsZXNMYXlvdXQiOiBbCiAgICAgICAgICB7CiAgICAgICAgICAgICJiYWNrZ3JvdW5kVHJhbnNwYXJlbmN5IjogMCwKICAgICAgICAgICAgImdyaWRMaW5lVHlwZSI6ICJpbm5lciIKICAgICAgICAgIH0KICAgICAgICBdCiAgICAgIH0KICAgIH0sCiAgICAiYXJlYUNoYXJ0IjogewogICAgICAiKiI6IHsKICAgICAgICAiZ2VuZXJhbCI6IFsKICAgICAgICAgIHsKICAgICAgICAgICAgInJlc3BvbnNpdmUiOiB0cnVlCiAgICAgICAgICB9CiAgICAgICAgXSwKICAgICAgICAic21hbGxNdWx0aXBsZXNMYXlvdXQiOiBbCiAgICAgICAgICB7CiAgICAgICAgICAgICJiYWNrZ3JvdW5kVHJhbnNwYXJlbmN5IjogMCwKICAgICAgICAgICAgImdyaWRMaW5lVHlwZSI6ICJpbm5lciIKICAgICAgICAgIH0KICAgICAgICBdCiAgICAgIH0KICAgIH0sCiAgICAic3RhY2tlZEFyZWFDaGFydCI6IHsKICAgICAgIioiOiB7CiAgICAgICAgImdlbmVyYWwiOiBbCiAgICAgICAgICB7CiAgICAgICAgICAgICJyZXNwb25zaXZlIjogdHJ1ZQogICAgICAgICAgfQogICAgICAgIF0sCiAgICAgICAgInNtYWxsTXVsdGlwbGVzTGF5b3V0IjogWwogICAgICAgICAgewogICAgICAgICAgICAiYmFja2dyb3VuZFRyYW5zcGFyZW5jeSI6IDAsCiAgICAgICAgICAgICJncmlkTGluZVR5cGUiOiAiaW5uZXIiCiAgICAgICAgICB9CiAgICAgICAgXQogICAgICB9CiAgICB9LAogICAgImxpbmVDbHVzdGVyZWRDb2x1bW5Db21ib0NoYXJ0IjogewogICAgICAiKiI6IHsKICAgICAgICAiZ2VuZXJhbCI6IFsKICAgICAgICAgIHsKICAgICAgICAgICAgInJlc3BvbnNpdmUiOiB0cnVlCiAgICAgICAgICB9CiAgICAgICAgXSwKICAgICAgICAic21hbGxNdWx0aXBsZXNMYXlvdXQiOiBbCiAgICAgICAgICB7CiAgICAgICAgICAgICJiYWNrZ3JvdW5kVHJhbnNwYXJlbmN5IjogMCwKICAgICAgICAgICAgImdyaWRMaW5lVHlwZSI6ICJpbm5lciIKICAgICAgICAgIH0KICAgICAgICBdCiAgICAgIH0KICAgIH0sCiAgICAibGluZVN0YWNrZWRDb2x1bW5Db21ib0NoYXJ0IjogewogICAgICAiKiI6IHsKICAgICAgICAiZ2VuZXJhbCI6IFsKICAgICAgICAgIHsKICAgICAgICAgICAgInJlc3BvbnNpdmUiOiB0cnVlCiAgICAgICAgICB9CiAgICAgICAgXSwKICAgICAgICAic21hbGxNdWx0aXBsZXNMYXlvdXQiOiBbCiAgICAgICAgICB7CiAgICAgICAgICAgICJiYWNrZ3JvdW5kVHJhbnNwYXJlbmN5IjogMCwKICAgICAgICAgICAgImdyaWRMaW5lVHlwZSI6ICJpbm5lciIKICAgICAgICAgIH0KICAgICAgICBdCiAgICAgIH0KICAgIH0sCiAgICAicmliYm9uQ2hhcnQiOiB7CiAgICAgICIqIjogewogICAgICAgICJnZW5lcmFsIjogWwogICAgICAgICAgewogICAgICAgICAgICAicmVzcG9uc2l2ZSI6IHRydWUKICAgICAgICAgIH0KICAgICAgICBdCiAgICAgIH0KICAgIH0sCiAgICAiZ3JvdXAiOiB7CiAgICAgICIqIjogewogICAgICAgICJiYWNrZ3JvdW5kIjogWwogICAgICAgICAgewogICAgICAgICAgICAic2hvdyI6IGZhbHNlCiAgICAgICAgICB9CiAgICAgICAgXQogICAgICB9CiAgICB9LAogICAgImJhc2ljU2hhcGUiOiB7CiAgICAgICIqIjogewogICAgICAgICJiYWNrZ3JvdW5kIjogWwogICAgICAgICAgewogICAgICAgICAgICAic2hvdyI6IGZhbHNlCiAgICAgICAgICB9CiAgICAgICAgXSwKICAgICAgICAiZ2VuZXJhbCI6IFsKICAgICAgICAgIHsKICAgICAgICAgICAgImtlZXBMYXllck9yZGVyIjogdHJ1ZQogICAgICAgICAgfQogICAgICAgIF0sCiAgICAgICAgInZpc3VhbEhlYWRlciI6IFsKICAgICAgICAgIHsKICAgICAgICAgICAgInNob3ciOiBmYWxzZQogICAgICAgICAgfQogICAgICAgIF0KICAgICAgfQogICAgfSwKICAgICJzaGFwZSI6IHsKICAgICAgIioiOiB7CiAgICAgICAgImJhY2tncm91bmQiOiBbCiAgICAgICAgICB7CiAgICAgICAgICAgICJzaG93IjogZmFsc2UKICAgICAgICAgIH0KICAgICAgICBdLAogICAgICAgICJnZW5lcmFsIjogWwogICAgICAgICAgewogICAgICAgICAgICAia2VlcExheWVyT3JkZXIiOiB0cnVlCiAgICAgICAgICB9CiAgICAgICAgXSwKICAgICAgICAidmlzdWFsSGVhZGVyIjogWwogICAgICAgICAgewogICAgICAgICAgICAic2hvdyI6IGZhbHNlCiAgICAgICAgICB9CiAgICAgICAgXQogICAgICB9CiAgICB9LAogICAgImltYWdlIjogewogICAgICAiKiI6IHsKICAgICAgICAiYmFja2dyb3VuZCI6IFsKICAgICAgICAgIHsKICAgICAgICAgICAgInNob3ciOiBmYWxzZQogICAgICAgICAgfQogICAgICAgIF0sCiAgICAgICAgImdlbmVyYWwiOiBbCiAgICAgICAgICB7CiAgICAgICAgICAgICJrZWVwTGF5ZXJPcmRlciI6IHRydWUKICAgICAgICAgIH0KICAgICAgICBdLAogICAgICAgICJ2aXN1YWxIZWFkZXIiOiBbCiAgICAgICAgICB7CiAgICAgICAgICAgICJzaG93IjogZmFsc2UKICAgICAgICAgIH0KICAgICAgICBdLAogICAgICAgICJsb2NrQXNwZWN0IjogWwogICAgICAgICAgewogICAgICAgICAgICAic2hvdyI6IHRydWUKICAgICAgICAgIH0KICAgICAgICBdCiAgICAgIH0KICAgIH0sCiAgICAiYWN0aW9uQnV0dG9uIjogewogICAgICAiKiI6IHsKICAgICAgICAiYmFja2dyb3VuZCI6IFsKICAgICAgICAgIHsKICAgICAgICAgICAgInNob3ciOiBmYWxzZQogICAgICAgICAgfQogICAgICAgIF0sCiAgICAgICAgInZpc3VhbEhlYWRlciI6IFsKICAgICAgICAgIHsKICAgICAgICAgICAgInNob3ciOiBmYWxzZQogICAgICAgICAgfQogICAgICAgIF0KICAgICAgfQogICAgfSwKICAgICJwYWdlTmF2aWdhdG9yIjogewogICAgICAiKiI6IHsKICAgICAgICAiYmFja2dyb3VuZCI6IFsKICAgICAgICAgIHsKICAgICAgICAgICAgInNob3ciOiBmYWxzZQogICAgICAgICAgfQogICAgICAgIF0sCiAgICAgICAgInZpc3VhbEhlYWRlciI6IFsKICAgICAgICAgIHsKICAgICAgICAgICAgInNob3ciOiBmYWxzZQogICAgICAgICAgfQogICAgICAgIF0KICAgICAgfQogICAgfSwKICAgICJib29rbWFya05hdmlnYXRvciI6IHsKICAgICAgIioiOiB7CiAgICAgICAgImJhY2tncm91bmQiOiBbCiAgICAgICAgICB7CiAgICAgICAgICAgICJzaG93IjogZmFsc2UKICAgICAgICAgIH0KICAgICAgICBdLAogICAgICAgICJ2aXN1YWxIZWFkZXIiOiBbCiAgICAgICAgICB7CiAgICAgICAgICAgICJzaG93IjogZmFsc2UKICAgICAgICAgIH0KICAgICAgICBdCiAgICAgIH0KICAgIH0sCiAgICAidGV4dGJveCI6IHsKICAgICAgIioiOiB7CiAgICAgICAgImdlbmVyYWwiOiBbCiAgICAgICAgICB7CiAgICAgICAgICAgICJrZWVwTGF5ZXJPcmRlciI6IHRydWUKICAgICAgICAgIH0KICAgICAgICBdLAogICAgICAgICJ2aXN1YWxIZWFkZXIiOiBbCiAgICAgICAgICB7CiAgICAgICAgICAgICJzaG93IjogZmFsc2UKICAgICAgICAgIH0KICAgICAgICBdCiAgICAgIH0KICAgIH0sCiAgICAicGFnZSI6IHsKICAgICAgIioiOiB7CiAgICAgICAgIm91dHNwYWNlIjogWwogICAgICAgICAgewogICAgICAgICAgICAiY29sb3IiOiB7CiAgICAgICAgICAgICAgInNvbGlkIjogewogICAgICAgICAgICAgICAgImNvbG9yIjogIiNGRkZGRkYiCiAgICAgICAgICAgICAgfQogICAgICAgICAgICB9CiAgICAgICAgICB9CiAgICAgICAgXSwKICAgICAgICAiYmFja2dyb3VuZCI6IFsKICAgICAgICAgIHsKICAgICAgICAgICAgInRyYW5zcGFyZW5jeSI6IDEwMAogICAgICAgICAgfQogICAgICAgIF0KICAgICAgfQogICAgfQogIH0KfQ==', payloadType: 'InlineBase64' }, { path: '/Folder1/Folder2/MyReport.Report/definition/pages/ReportSection/page.json', payload: 'ewogICIkc2NoZW1hIjogImh0dHBzOi8vZGV2ZWxvcGVyLm1pY3Jvc29mdC5jb20vanNvbi1zY2hlbWFzL2ZhYnJpYy9pdGVtL3JlcG9ydC9kZWZpbml0aW9uL3BhZ2UvMi4xLjAvc2NoZW1hLmpzb24iLAogICJuYW1lIjogIlJlcG9ydFNlY3Rpb24iLAogICJkaXNwbGF5TmFtZSI6ICJQYWdlIDEiLAogICJkaXNwbGF5T3B0aW9uIjogIkZpdFRvUGFnZSIsCiAgImhlaWdodCI6IDcyMCwKICAid2lkdGgiOiAxMjgwCn0=', payloadType: 'InlineBase64' }, { path: '/Folder1/Folder2/MyReport.Report/definition/pages/pages.json', payload: 'ewogICIkc2NoZW1hIjogImh0dHBzOi8vZGV2ZWxvcGVyLm1pY3Jvc29mdC5jb20vanNvbi1zY2hlbWFzL2ZhYnJpYy9pdGVtL3JlcG9ydC9kZWZpbml0aW9uL3BhZ2VzTWV0YWRhdGEvMS4wLjAvc2NoZW1hLmpzb24iLAogICJwYWdlT3JkZXIiOiBbCiAgICAiUmVwb3J0U2VjdGlvbiIKICBdLAogICJhY3RpdmVQYWdlTmFtZSI6ICJSZXBvcnRTZWN0aW9uIgp9', payloadType: 'InlineBase64' }, { path: '/Folder1/Folder2/MyReport.Report/definition/report.json', payload: 'ewogICIkc2NoZW1hIjogImh0dHBzOi8vZGV2ZWxvcGVyLm1pY3Jvc29mdC5jb20vanNvbi1zY2hlbWFzL2ZhYnJpYy9pdGVtL3JlcG9ydC9kZWZpbml0aW9uL3JlcG9ydC8zLjIuMC9zY2hlbWEuanNvbiIsCiAgInRoZW1lQ29sbGVjdGlvbiI6IHsKICAgICJiYXNlVGhlbWUiOiB7CiAgICAgICJuYW1lIjogIkNZMjJTVTExIiwKICAgICAgInJlcG9ydFZlcnNpb25BdEltcG9ydCI6IHsKICAgICAgICAidmlzdWFsIjogIjEuOC43NiIsCiAgICAgICAgInJlcG9ydCI6ICIyLjAuNzYiLAogICAgICAgICJwYWdlIjogIjEuMy43NiIKICAgICAgfSwKICAgICAgInR5cGUiOiAiU2hhcmVkUmVzb3VyY2VzIgogICAgfQogIH0sCiAgIm9iamVjdHMiOiB7CiAgICAic2VjdGlvbiI6IFsKICAgICAgewogICAgICAgICJwcm9wZXJ0aWVzIjogewogICAgICAgICAgInZlcnRpY2FsQWxpZ25tZW50IjogewogICAgICAgICAgICAiZXhwciI6IHsKICAgICAgICAgICAgICAiTGl0ZXJhbCI6IHsKICAgICAgICAgICAgICAgICJWYWx1ZSI6ICInVG9wJyIKICAgICAgICAgICAgICB9CiAgICAgICAgICAgIH0KICAgICAgICAgIH0KICAgICAgICB9CiAgICAgIH0KICAgIF0KICB9LAogICJyZXNvdXJjZVBhY2thZ2VzIjogWwogICAgewogICAgICAibmFtZSI6ICJTaGFyZWRSZXNvdXJjZXMiLAogICAgICAidHlwZSI6ICJTaGFyZWRSZXNvdXJjZXMiLAogICAgICAiaXRlbXMiOiBbCiAgICAgICAgewogICAgICAgICAgIm5hbWUiOiAiQ1kyMlNVMTEiLAogICAgICAgICAgInBhdGgiOiAiQmFzZVRoZW1lcy9DWTIyU1UxMS5qc29uIiwKICAgICAgICAgICJ0eXBlIjogIkJhc2VUaGVtZSIKICAgICAgICB9CiAgICAgIF0KICAgIH0KICBdLAogICJzZXR0aW5ncyI6IHsKICAgICJ1c2VTdHlsYWJsZVZpc3VhbENvbnRhaW5lckhlYWRlciI6IHRydWUsCiAgICAiZXhwb3J0RGF0YU1vZGUiOiAiQWxsb3dTdW1tYXJpemVkIiwKICAgICJkZWZhdWx0RHJpbGxGaWx0ZXJPdGhlclZpc3VhbHMiOiB0cnVlLAogICAgImFsbG93Q2hhbmdlRmlsdGVyVHlwZXMiOiB0cnVlLAogICAgInVzZUVuaGFuY2VkVG9vbHRpcHMiOiB0cnVlLAogICAgInVzZURlZmF1bHRBZ2dyZWdhdGVEaXNwbGF5TmFtZSI6IHRydWUKICB9Cn0=', payloadType: 'InlineBase64' }, { path: '/Folder1/Folder2/MyReport.Report/definition/version.json', payload: 'ewogICIkc2NoZW1hIjogImh0dHBzOi8vZGV2ZWxvcGVyLm1pY3Jvc29mdC5jb20vanNvbi1zY2hlbWFzL2ZhYnJpYy9pdGVtL3JlcG9ydC9kZWZpbml0aW9uL3ZlcnNpb25NZXRhZGF0YS8xLjAuMC9zY2hlbWEuanNvbiIsCiAgInZlcnNpb24iOiAiMi4wLjAiCn0=', payloadType: 'InlineBase64' }, { path: '/Folder1/Folder2/MyReport.Report/definition/pages/ReportSection/visuals/04ac90a64ac062a7084f/visual.json', payload: 'ewogICIkc2NoZW1hIjogImh0dHBzOi8vZGV2ZWxvcGVyLm1pY3Jvc29mdC5jb20vanNvbi1zY2hlbWFzL2ZhYnJpYy9pdGVtL3JlcG9ydC9kZWZpbml0aW9uL3Zpc3VhbENvbnRhaW5lci8yLjcuMC9zY2hlbWEuanNvbiIsCiAgIm5hbWUiOiAiMDRhYzkwYTY0YWMwNjJhNzA4NGYiLAogICJwb3NpdGlvbiI6IHsKICAgICJ4IjogMTAsCiAgICAieSI6IDAsCiAgICAieiI6IDAsCiAgICAiaGVpZ2h0IjogMjgwLAogICAgIndpZHRoIjogMjgwCiAgfSwKICAidmlzdWFsIjogewogICAgInZpc3VhbFR5cGUiOiAidGFibGVFeCIsCiAgICAicXVlcnkiOiB7CiAgICAgICJxdWVyeVN0YXRlIjogewogICAgICAgICJWYWx1ZXMiOiB7CiAgICAgICAgICAicHJvamVjdGlvbnMiOiBbCiAgICAgICAgICAgIHsKICAgICAgICAgICAgICAiZmllbGQiOiB7CiAgICAgICAgICAgICAgICAiQWdncmVnYXRpb24iOiB7CiAgICAgICAgICAgICAgICAgICJFeHByZXNzaW9uIjogewogICAgICAgICAgICAgICAgICAgICJDb2x1bW4iOiB7CiAgICAgICAgICAgICAgICAgICAgICAiRXhwcmVzc2lvbiI6IHsKICAgICAgICAgICAgICAgICAgICAgICAgIlNvdXJjZVJlZiI6IHsKICAgICAgICAgICAgICAgICAgICAgICAgICAiRW50aXR5IjogIlRhYmxlMSIKICAgICAgICAgICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgICAgICAgfSwKICAgICAgICAgICAgICAgICAgICAgICJQcm9wZXJ0eSI6ICJOdW0gb2YgcGVvcGxlIgogICAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgICAgfSwKICAgICAgICAgICAgICAgICAgIkZ1bmN0aW9uIjogMAogICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgIH0sCiAgICAgICAgICAgICAgInF1ZXJ5UmVmIjogIlN1bShUYWJsZTEuTnVtIG9mIHBlb3BsZSkiCiAgICAgICAgICAgIH0sCiAgICAgICAgICAgIHsKICAgICAgICAgICAgICAiZmllbGQiOiB7CiAgICAgICAgICAgICAgICAiQ29sdW1uIjogewogICAgICAgICAgICAgICAgICAiRXhwcmVzc2lvbiI6IHsKICAgICAgICAgICAgICAgICAgICAiU291cmNlUmVmIjogewogICAgICAgICAgICAgICAgICAgICAgIkVudGl0eSI6ICJUYWJsZTEiCiAgICAgICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgICB9LAogICAgICAgICAgICAgICAgICAiUHJvcGVydHkiOiAiQ2l0eSIKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICB9LAogICAgICAgICAgICAgICJxdWVyeVJlZiI6ICJUYWJsZTEuQ2l0eSIKICAgICAgICAgICAgfQogICAgICAgICAgXQogICAgICAgIH0KICAgICAgfQogICAgfSwKICAgICJkcmlsbEZpbHRlck90aGVyVmlzdWFscyI6IHRydWUKICB9Cn0=', payloadType: 'InlineBase64' }, { path: '/Folder1/MyDataset.SemanticModel/.platform', payload: 'ewogICIkc2NoZW1hIjogImh0dHBzOi8vZGV2ZWxvcGVyLm1pY3Jvc29mdC5jb20vanNvbi1zY2hlbWFzL2ZhYnJpYy9naXRJbnRlZ3JhdGlvbi9wbGF0Zm9ybVByb3BlcnRpZXMvMi4wLjAvc2NoZW1hLmpzb24iLAogICJtZXRhZGF0YSI6IHsKICAgICJ0eXBlIjogIlNlbWFudGljTW9kZWwiLAogICAgImRpc3BsYXlOYW1lIjogIk15RGF0YXNldCIKICB9LAogICJjb25maWciOiB7CiAgICAidmVyc2lvbiI6ICIyLjAiLAogICAgImxvZ2ljYWxJZCI6ICIyNTMxZDJmZS0wYWQ2LWJkNDQtNGUyZC01ZWVkMzRlODM4OTYiCiAgfQp9', payloadType: 'InlineBase64' }, { path: '/Folder1/MyDataset.SemanticModel/definition.pbism', payload: 'ewogICIkc2NoZW1hIjogImh0dHBzOi8vZGV2ZWxvcGVyLm1pY3Jvc29mdC5jb20vanNvbi1zY2hlbWFzL2ZhYnJpYy9pdGVtL3NlbWFudGljTW9kZWwvZGVmaW5pdGlvblByb3BlcnRpZXMvMS4wLjAvc2NoZW1hLmpzb24iLAogICJ2ZXJzaW9uIjogIjQuMiIsCiAgInNldHRpbmdzIjoge30KfQ==', payloadType: 'InlineBase64' }, { path: '/Folder1/MyDataset.SemanticModel/definition/tables/Table1.tmdl', payload: 'dGFibGUgVGFibGUxCglsaW5lYWdlVGFnOiBmNWUxOTk2YS0yZmQwLTRjMzItYTI4Yy00OWFmMDljMjRhMTgKCgljb2x1bW4gQ2l0eQoJCWRhdGFUeXBlOiBzdHJpbmcKCQlsaW5lYWdlVGFnOiA1ZmQ3MTFkYS01MGUxLTRkYmQtOGZiZS1iYjgxMmQ4MGRjYWUKCQlzdW1tYXJpemVCeTogbm9uZQoJCXNvdXJjZUNvbHVtbjogQ2l0eQoKCQlhbm5vdGF0aW9uIFN1bW1hcml6YXRpb25TZXRCeSA9IEF1dG9tYXRpYwoKCWNvbHVtbiAnTnVtIG9mIHBlb3BsZScKCQlkYXRhVHlwZTogaW50NjQKCQlmb3JtYXRTdHJpbmc6IDAKCQlsaW5lYWdlVGFnOiAwM2VlNjgxNi0yYTU3LTQ1YzEtOTRmYS1mZDMwNjM5YTA4MjQKCQlzdW1tYXJpemVCeTogc3VtCgkJc291cmNlQ29sdW1uOiBOdW0gb2YgcGVvcGxlCgoJCWFubm90YXRpb24gU3VtbWFyaXphdGlvblNldEJ5ID0gQXV0b21hdGljCgoJcGFydGl0aW9uIFRhYmxlMS1mYjE4ZGRkYS1kYjkwLTRhNjgtYmU3My02NDg4N2MxNWJkM2MgPSBtCgkJbW9kZTogaW1wb3J0CgkJc291cmNlID0KCQkJCWxldAoJCQkJICAgIFNvdXJjZSA9IEV4Y2VsLldvcmtib29rKEZpbGUuQ29udGVudHMoIkM6XFVzZXJzXGxpemF5ZGVcT25lRHJpdmUgLSBNaWNyb3NvZnRcRG9jdW1lbnRzXFdvcmtcVHJ5REIueGxzeCIpLCBudWxsLCB0cnVlKSwKCQkJCSAgICBUYWJsZTFfVGFibGUgPSBTb3VyY2V7W0l0ZW09IlRhYmxlMSIsS2luZD0iVGFibGUiXX1bRGF0YV0sCgkJCQkgICAgIyJDaGFuZ2VkIFR5cGUiID0gVGFibGUuVHJhbnNmb3JtQ29sdW1uVHlwZXMoVGFibGUxX1RhYmxlLHt7IkNpdHkiLCB0eXBlIHRleHR9LCB7Ik51bSBvZiBwZW9wbGUiLCBJbnQ2NC5UeXBlfX0pCgkJCQlpbgoJCQkJICAgICMiQ2hhbmdlZCBUeXBlIgoKCWFubm90YXRpb24gUEJJX1Jlc3VsdFR5cGUgPSBUYWJsZQoK', payloadType: 'InlineBase64' }, { path: '/Folder1/MyDataset.SemanticModel/definition/database.tmdl', payload: 'ZGF0YWJhc2UKCWNvbXBhdGliaWxpdHlMZXZlbDogMTU1MAoK', payloadType: 'InlineBase64' }, { path: '/Folder1/MyDataset.SemanticModel/definition/model.tmdl', payload: 'bW9kZWwgTW9kZWwKCWN1bHR1cmU6IGVuLVVTCglkZWZhdWx0UG93ZXJCSURhdGFTb3VyY2VWZXJzaW9uOiBwb3dlckJJX1YzCglzb3VyY2VRdWVyeUN1bHR1cmU6IGVuLVVTCglkYXRhQWNjZXNzT3B0aW9ucwoJCWxlZ2FjeVJlZGlyZWN0cwoJCXJldHVybkVycm9yVmFsdWVzQXNOdWxsCgphbm5vdGF0aW9uIFBCSV9RdWVyeU9yZGVyID0gWyJUYWJsZTEiXQoKYW5ub3RhdGlvbiBfX1BCSV9UaW1lSW50ZWxsaWdlbmNlRW5hYmxlZCA9IDEKCmFubm90YXRpb24gUEJJRGVza3RvcFZlcnNpb24gPSAyLjExMS4yNjUuMCAoMjIuMTEpCgpyZWYgdGFibGUgVGFibGUxCnJlZiB0YWJsZSBEYXRlVGFibGVUZW1wbGF0ZV81MTVmODVlNS1mMDcxLTRjMDMtOTk3Yi1mMTYzNGE1MmEwNTUKCnJlZiBjdWx0dXJlSW5mbyBlbi1VUwoK', payloadType: 'InlineBase64' }, { path: '/Folder1/MyDataset.SemanticModel/definition/cultures/en-US.tmdl', payload: 'Y3VsdHVyZUluZm8gZW4tVVMKCglsaW5ndWlzdGljTWV0YWRhdGEgPQoJCQl7CgkJCSAgIlZlcnNpb24iOiAiMS4wLjAiLAoJCQkgICJMYW5ndWFnZSI6ICJlbi1VUyIsCgkJCSAgIkR5bmFtaWNJbXByb3ZlbWVudCI6ICJIaWdoQ29uZmlkZW5jZSIKCQkJfQoJCWNvbnRlbnRUeXBlOiBqc29uCgo=', payloadType: 'InlineBase64' }, { path: '/Folder1/MyDataset.SemanticModel/definition/tables/DateTableTemplate_515f85e5-f071-4c03-997b-f1634a52a055.tmdl', payload: 'dGFibGUgRGF0ZVRhYmxlVGVtcGxhdGVfNTE1Zjg1ZTUtZjA3MS00YzAzLTk5N2ItZjE2MzRhNTJhMDU1Cglpc0hpZGRlbgoJaXNQcml2YXRlCglsaW5lYWdlVGFnOiA1ZmU4MTU2MS0zN2FhLTRmMjQtYjc5Yy1jY2NiZTEwYmZkNjAKCgljb2x1bW4gRGF0ZQoJCWlzSGlkZGVuCgkJZm9ybWF0U3RyaW5nOiBHZW5lcmFsIERhdGUKCQlsaW5lYWdlVGFnOiAwNmQ5NTliNi04YTNiLTRlMzgtYjZjNS00MjdmNzJjMGRhZjUKCQlkYXRhQ2F0ZWdvcnk6IFBhZGRlZERhdGVUYWJsZURhdGVzCgkJc3VtbWFyaXplQnk6IG5vbmUKCQlpc05hbWVJbmZlcnJlZAoJCXNvdXJjZUNvbHVtbjogW0RhdGVdCgoJCWFubm90YXRpb24gU3VtbWFyaXphdGlvblNldEJ5ID0gVXNlcgoKCWNvbHVtbiBZZWFyID0gWUVBUihbRGF0ZV0pCgkJaXNIaWRkZW4KCQlmb3JtYXRTdHJpbmc6IDAKCQlsaW5lYWdlVGFnOiAxNjJkYzE5Ni0wMTNiLTRhNWItYTE3YS1lYWFjMTExZDcyNzgKCQlkYXRhQ2F0ZWdvcnk6IFllYXJzCgkJc3VtbWFyaXplQnk6IG5vbmUKCgkJYW5ub3RhdGlvbiBTdW1tYXJpemF0aW9uU2V0QnkgPSBVc2VyCgoJCWFubm90YXRpb24gVGVtcGxhdGVJZCA9IFllYXIKCgljb2x1bW4gTW9udGhObyA9IE1PTlRIKFtEYXRlXSkKCQlpc0hpZGRlbgoJCWZvcm1hdFN0cmluZzogMAoJCWxpbmVhZ2VUYWc6IGMyM2IwYTNlLTIwMTktNDcyNy04MjkwLTM3OWE3ODRkOTcwZgoJCWRhdGFDYXRlZ29yeTogTW9udGhPZlllYXIKCQlzdW1tYXJpemVCeTogbm9uZQoKCQlhbm5vdGF0aW9uIFN1bW1hcml6YXRpb25TZXRCeSA9IFVzZXIKCgkJYW5ub3RhdGlvbiBUZW1wbGF0ZUlkID0gTW9udGhOdW1iZXIKCgljb2x1bW4gTW9udGggPSBGT1JNQVQoW0RhdGVdLCAiTU1NTSIpCgkJaXNIaWRkZW4KCQlsaW5lYWdlVGFnOiAyNTdiMzZiMi03OWM1LTQ5NGQtOTk5ZC1jYzMzYjI5M2RmOWQKCQlkYXRhQ2F0ZWdvcnk6IE1vbnRocwoJCXN1bW1hcml6ZUJ5OiBub25lCgkJc29ydEJ5Q29sdW1uOiBNb250aE5vCgoJCWFubm90YXRpb24gU3VtbWFyaXphdGlvblNldEJ5ID0gVXNlcgoKCQlhbm5vdGF0aW9uIFRlbXBsYXRlSWQgPSBNb250aAoKCWNvbHVtbiBRdWFydGVyTm8gPSBJTlQoKFtNb250aE5vXSArIDIpIC8gMykKCQlpc0hpZGRlbgoJCWZvcm1hdFN0cmluZzogMAoJCWxpbmVhZ2VUYWc6IDM4YzEwYjcyLTgyZmEtNGNlOC04MmY1LTRlZjczN2YxODIwYQoJCWRhdGFDYXRlZ29yeTogUXVhcnRlck9mWWVhcgoJCXN1bW1hcml6ZUJ5OiBub25lCgoJCWFubm90YXRpb24gU3VtbWFyaXphdGlvblNldEJ5ID0gVXNlcgoKCQlhbm5vdGF0aW9uIFRlbXBsYXRlSWQgPSBRdWFydGVyTnVtYmVyCgoJY29sdW1uIFF1YXJ0ZXIgPSAiUXRyICIgJiBbUXVhcnRlck5vXQoJCWlzSGlkZGVuCgkJbGluZWFnZVRhZzogYmRlYjY5MzgtNWZjMC00MTM4LWFkY2MtMGYxN2M2MjhjZjhlCgkJZGF0YUNhdGVnb3J5OiBRdWFydGVycwoJCXN1bW1hcml6ZUJ5OiBub25lCgkJc29ydEJ5Q29sdW1uOiBRdWFydGVyTm8KCgkJYW5ub3RhdGlvbiBTdW1tYXJpemF0aW9uU2V0QnkgPSBVc2VyCgoJCWFubm90YXRpb24gVGVtcGxhdGVJZCA9IFF1YXJ0ZXIKCgljb2x1bW4gRGF5ID0gREFZKFtEYXRlXSkKCQlpc0hpZGRlbgoJCWZvcm1hdFN0cmluZzogMAoJCWxpbmVhZ2VUYWc6IDQ1Zjc0YzUwLWFkYzgtNGUwNC1iNGQwLWFmNzM5NDgyZmEzYgoJCWRhdGFDYXRlZ29yeTogRGF5T2ZNb250aAoJCXN1bW1hcml6ZUJ5OiBub25lCgoJCWFubm90YXRpb24gU3VtbWFyaXphdGlvblNldEJ5ID0gVXNlcgoKCQlhbm5vdGF0aW9uIFRlbXBsYXRlSWQgPSBEYXkKCgloaWVyYXJjaHkgJ0RhdGUgSGllcmFyY2h5JwoJCWxpbmVhZ2VUYWc6IGMwN2UyOTczLTY0OWItNGY4Mi1iNGI5LWZmM2E4M2U0YzFlNwoKCQlsZXZlbCBZZWFyCgkJCWxpbmVhZ2VUYWc6IDhkZTE2MGU2LTZlNGEtNGNhYi04MDVhLTdjMWVmNzM3Nzk5MQoJCQljb2x1bW46IFllYXIKCgkJbGV2ZWwgUXVhcnRlcgoJCQlsaW5lYWdlVGFnOiAxZDM3Njc3OS1iYmIxLTQ1YzctYTE4Yi00Yzc3ZWI5MDU3MzgKCQkJY29sdW1uOiBRdWFydGVyCgoJCWxldmVsIE1vbnRoCgkJCWxpbmVhZ2VUYWc6IGJlNGU5NzQyLTliZDItNGIwYi1iNWVhLTczNWE4NDJkMmQ3MQoJCQljb2x1bW46IE1vbnRoCgoJCWxldmVsIERheQoJCQlsaW5lYWdlVGFnOiA3M2NjNDUyOS0wOWE3LTQ1ZjUtOWJkYi1lM2E3NDRlZmI4NDgKCQkJY29sdW1uOiBEYXkKCgkJYW5ub3RhdGlvbiBUZW1wbGF0ZUlkID0gRGF0ZUhpZXJhcmNoeQoKCXBhcnRpdGlvbiBEYXRlVGFibGVUZW1wbGF0ZV81MTVmODVlNS1mMDcxLTRjMDMtOTk3Yi1mMTYzNGE1MmEwNTUtMTM1MjZkOTQtNGI2Ni00YzlmLWI5MDQtMmY2ODBmOTU0NmRkID0gY2FsY3VsYXRlZAoJCW1vZGU6IGltcG9ydAoJCXNvdXJjZSA9IENhbGVuZGFyKERhdGUoMjAxNSwxLDEpLCBEYXRlKDIwMTUsMSwxKSkKCglhbm5vdGF0aW9uIF9fUEJJX1RlbXBsYXRlRGF0ZVRhYmxlID0gdHJ1ZQoKCWFubm90YXRpb24gRGVmYXVsdEl0ZW0gPSBEYXRlSGllcmFyY2h5Cgo=', payloadType: 'InlineBase64' }, { path: '/Folder1/MyDataset.SemanticModel/.pbi/editorSettings.json', payload: 'ewogICIkc2NoZW1hIjogImh0dHBzOi8vZGV2ZWxvcGVyLm1pY3Jvc29mdC5jb20vanNvbi1zY2hlbWFzL2ZhYnJpYy9pdGVtL3NlbWFudGljTW9kZWwvZWRpdG9yU2V0dGluZ3MvMS4wLjAvc2NoZW1hLmpzb24iLAogICJhdXRvZGV0ZWN0UmVsYXRpb25zaGlwcyI6IHRydWUsCiAgInBhcmFsbGVsUXVlcnlMb2FkaW5nIjogdHJ1ZSwKICAidHlwZURldGVjdGlvbkVuYWJsZWQiOiB0cnVlLAogICJyZWxhdGlvbnNoaXBJbXBvcnRFbmFibGVkIjogdHJ1ZSwKICAic2hvdWxkTm90aWZ5VXNlck9mTmFtZUNvbmZsaWN0UmVzb2x1dGlvbiI6IHRydWUKfQ==', payloadType: 'InlineBase64' }],
+	options: { allowPairingByName: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `beta` | `boolean` | No | Set to `true` to enable Beta functionality, including deployment plan support. When omitted or set to `false`, only generally available functionality is accessible and deployment plan input is not accepted. |
+| `definitionParts` | `object[]` | Yes | A list of items definitions parts to import |
+| `options` | `object` | No | The import items request's configuration. |
+
+<AccordionGroup>
+<Accordion title="definitionParts full type">
+
+```text
+{
+  path: string,
+  payload: string,
+  payloadType: InlineBase64
+}[]
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  allowPairingByName?: boolean,
+  itemOptionsByLogicalId?: {
+    logicalId: string,
+    options: Record<string, any>
+  }[],
+  deploymentPlan?: {
+    referenceType: (ByItemId | ByLogicalId)& ByItemId,
+    itemId: string
+  } | {
+    referenceType: (ByItemId | ByLogicalId)& ByLogicalId,
+    logicalId: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  importItemDefinitionsDetails?: {
+    itemId?: string | null,
+    itemDisplayName?: string | null,
+    itemType?: string | null,
+    itemLogicalId?: string | null,
+    operationType?: string | null,
+    operationStatus?: string | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## bulkMove
+
+`items.bulkMove`
+
+Moves multiple items to a folder. Child items are moved with their parent items. You can't move a child item without its parent item.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.items.bulkMove({
+	workspaceId: 'aaaaaaaa-0000-1111-2222-bbbbbbbbbbbb',
+	targetFolderId: 'bbbbbbbb-1111-2222-3333-cccccccccccc',
+	items: ['cccccccc-2222-3333-4444-dddddddddddd', 'dddddddd-3333-4444-5555-eeeeeeeeeeee'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `targetFolderId` | `string` | No | The destination folder ID. If not provided, the workspace is used as the destination folder. |
+| `items` | `string[]` | Yes | The IDs of requested items to move. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  value?: {
+    id?: string | null,
+    logicalId?: string | null,
+    displayName?: string | null,
+    description?: string | null,
+    type?: string | null,
+    workspaceId?: string | null,
+    folderId?: string | null,
+    tags?: {
+      id?: string | null,
+      displayName?: string | null
+    }[] | null,
+    defaultIdentity?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          userDetails?: {
+            userPrincipalName?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalDetails?: {
+            aadAppId?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          groupDetails?: {
+            groupType?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalProfileDetails?: {
+            parentPrincipal?: (recursive) | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null
+        } | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null,
+    sensitivityLabel?: {
+      id?: string | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`items.create`
+
+Creates an item in the specified workspace. This API is supported for a number of item types, find the supported item types in Item management overview. You can use Get item definition API to get an item definition.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.items.create({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', displayName: 'Item 1', type: 'Lakehouse' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `displayName` | `string` | Yes | The item display name. The display name must follow naming rules according to item type. |
+| `description` | `string` | No | The item description. Maximum length is 256 characters. |
+| `type` | `Dashboard \| Report \| SemanticModel \| PaginatedReport \| Datamart \| Lakehouse \| Eventhouse \| Environment \| KQLDatabase \| KQLQueryset \| KQLDashboard \| DataPipeline \| Notebook \| SparkJobDefinition \| MLExperiment \| MLModel \| Warehouse \| Eventstream \| SQLEndpoint \| MirroredWarehouse \| MirroredDatabase \| Reflex \| GraphQLApi \| MountedDataFactory \| SQLDatabase \| CopyJob \| VariableLibrary \| Dataflow \| ApacheAirflowJob \| WarehouseSnapshot \| DigitalTwinBuilder \| DigitalTwinBuilderFlow \| MirroredAzureDatabricksCatalog \| Map \| AnomalyDetector \| UserDataFunction \| GraphModel \| GraphQuerySet \| SnowflakeDatabase \| OperationsAgent \| CosmosDBDatabase \| Ontology \| EventSchemaSet \| DataAgent \| MirroredCatalog \| PolicySet \| AppBackend \| OrgApp \| OrgAppAudience \| DataBuildToolJob \| AzureDatabricksStorage \| Plan \| Monitoring \| DeploymentPlan \| ShareSubscription \| Share \| Playbook \| MirroredOneLake \| PostgreSQLDatabase \| CustomStreamConnector` | Yes | The type of the item. Additional item types may be added over time. |
+| `folderId` | `string` | No | The folder ID. If not specified or null, the item is created with the workspace as its folder. |
+| `definition` | `object` | No | An item definition object. |
+| `creationPayload` | `Record<string, any>` | No | A set of properties used to create the item. The *Create Item* page of the relevant type indicates whether `creationPayload` is supported and lists the item's properties. Use `creationPayload` or `definition`. You can't use both at the same time. |
+| `sensitivityLabelSettings` | `object` | No | The sensitivity label settings. |
+| `options` | `Record<string, any>` | No | Options for the item being created. Only honored when a `definition` is also provided; supplying `options` without `definition` results in a `BadRequest` error. Property names are option names valid for the item type; values are the option values. For the options supported by a specific item type, see that item type's `Update-Definition` API documentation. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  format?: string,
+  parts: {
+    path: string,
+    payload: string,
+    payloadType: InlineBase64
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="sensitivityLabelSettings full type">
+
+```text
+{
+  labelId: string,
+  sensitivityLabelApplyStrategy?: ApplyOrFail | Ignore
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`items.delete`
+
+Deletes the specified item. This API is supported for a number of item types, find the supported item types and information about their definition structure in Item management overview. The default behavior is to soft delete the item for supported item types.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftfabric.api.items.delete({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', itemId: '5b218778-e7a5-4d73-8187-f10824047715' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `itemId` | `string` | Yes | The item ID. |
+| `hardDelete` | `boolean` | No | Specifies whether to perform a hard delete. When set to `true`, the item is permanently deleted and cannot be recovered. When set to `false` or not specified, the item is soft-deleted if the item type supports it. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`items.get`
+
+Returns properties of the specified item. This API is supported for a number of item types, find the supported item types in Item management overview. For retrieving additional type specific properties, refer to the get API reference page of the specific item type.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.items.get({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', itemId: '5b218778-e7a5-4d73-8187-f10824047715' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `itemId` | `string` | Yes | The item ID. |
+| `include` | `DefaultIdentity[]` | No | Specifies which item properties to include in the response as a comma-separated list. Additional values may be added over time. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getDefinition
+
+`items.getDefinition`
+
+Returns the specified item definition. This API is supported for a number of item types, find the supported item types and information about their definition structure in Item definition overview. When you get an item's definition, the sensitivity label is not a part of the definition.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.items.getDefinition({ workspaceId: '6e335e92-a2a2-4b5a-970a-bd6a89fbb765', itemId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `itemId` | `string` | Yes | The item ID. |
+| `format` | `string` | No | The format of the item definition. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  definition?: {
+    format?: string | null,
+    parts?: {
+      path?: string | null,
+      payload?: string | null,
+      payloadType?: string | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getDownstreamRelations
+
+`items.getDownstreamRelations`
+
+Gets downstream relations for an item (preview). Returns all items that are downstream of the specified item, including the relation edges and referenced workspaces.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.items.getDownstreamRelations({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', itemId: '9b218778-e7a5-4d73-8187-f10824047715' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `itemId` | `string` | Yes | The item ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    type?: string | null,
+    displayName?: string | null,
+    workspaceId?: string | null
+  }[] | null,
+  relations?: {
+    itemId?: string | null,
+    dependentOnItemId?: string | null,
+    relationType?: string | null
+  }[] | null,
+  workspaces?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getUpstreamRelations
+
+`items.getUpstreamRelations`
+
+Gets upstream relations for an item (preview). Returns all items that are upstream of the specified item, including the relation edges and referenced workspaces.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.items.getUpstreamRelations({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', itemId: '3546052c-ae64-4526-b1a8-52af7761426f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `itemId` | `string` | Yes | The item ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    type?: string | null,
+    displayName?: string | null,
+    workspaceId?: string | null
+  }[] | null,
+  relations?: {
+    itemId?: string | null,
+    dependentOnItemId?: string | null,
+    relationType?: string | null
+  }[] | null,
+  workspaces?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`items.list`
+
+Returns a list of items from the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.items.list({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `type` | `string` | No | The item's type. |
+| `recursive` | `boolean` | No | Lists items in a folder and its nested folders, or just a folder only. True - All items in the folder and its nested folders are listed, False - Only items in the folder are listed. The default value is true. |
+| `rootFolderId` | `string` | No | This parameter allows users to filter items based on a specific root folder. If not provided, the workspace is used as the root folder. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+| `include` | `DefaultIdentity[]` | No | Specifies which item properties to include in the response as a comma-separated list. Additional values may be added over time. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    id?: string | null,
+    logicalId?: string | null,
+    displayName?: string | null,
+    description?: string | null,
+    type?: string | null,
+    workspaceId?: string | null,
+    folderId?: string | null,
+    tags?: {
+      id?: string | null,
+      displayName?: string | null
+    }[] | null,
+    defaultIdentity?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          userDetails?: {
+            userPrincipalName?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalDetails?: {
+            aadAppId?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          groupDetails?: {
+            groupType?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalProfileDetails?: {
+            parentPrincipal?: (recursive) | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null
+        } | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null,
+    sensitivityLabel?: {
+      id?: string | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listConnections
+
+`items.listConnections`
+
+Returns the list of connections that the specified item is connected to.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.items.listConnections({ workspaceId: '4b218778-e7a5-4d73-8187-f10824047715', itemId: '431e8d7b-4a95-4c02-8ccd-6faef5ba1bd7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `itemId` | `string` | Yes | The item ID. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    id?: string | null,
+    displayName?: string | null,
+    gatewayId?: string | null,
+    connectivityType?: string | null,
+    connectionDetails?: {
+      type?: string | null,
+      path?: string | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## move
+
+`items.move`
+
+Moves the specified item to a folder. Moves the specified item to a folder within the same workspace. Child items are moved with their parent item. You can't move a child item without its parent item.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.items.move({ workspaceId: 'aaaaaaaa-0000-1111-2222-bbbbbbbbbbbb', itemId: 'cccccccc-2222-3333-4444-dddddddddddd', targetFolderId: 'bbbbbbbb-1111-2222-3333-cccccccccccc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `itemId` | `string` | Yes | The item ID. |
+| `targetFolderId` | `string` | No | The destination folder ID. If not provided, the workspace is used as the destination folder. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  value?: {
+    id?: string | null,
+    logicalId?: string | null,
+    displayName?: string | null,
+    description?: string | null,
+    type?: string | null,
+    workspaceId?: string | null,
+    folderId?: string | null,
+    tags?: {
+      id?: string | null,
+      displayName?: string | null
+    }[] | null,
+    defaultIdentity?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          userDetails?: {
+            userPrincipalName?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalDetails?: {
+            aadAppId?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          groupDetails?: {
+            groupType?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalProfileDetails?: {
+            parentPrincipal?: (recursive) | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null
+        } | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null,
+    sensitivityLabel?: {
+      id?: string | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`items.update`
+
+Updates the properties of the specified item. This API is supported for a number of item types, find the supported item types and information about their definition structure in Item management overview.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.items.update({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	itemId: '5b218778-e7a5-4d73-8187-f10824047715',
+	displayName: 'Item\'s New name',
+	description: 'Item\'s New description',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `itemId` | `string` | Yes | The item ID. |
+| `displayName` | `string` | No | The item display name. The display name must follow naming rules according to item type. |
+| `description` | `string` | No | The item description. Maximum length is 256 characters. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateDefinition
+
+`items.updateDefinition`
+
+Overrides the definition for the specified item. This API is supported for a number of item types, find the supported item types and information about their definition structure in Item definition overview. Updating the item's definition, does not affect its sensitivity label.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.items.updateDefinition({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	itemId: '5b218778-e7a5-4d73-8187-f10824047715',
+	updateMetadata: true,
+	definition: {
+		parts: [{ path: 'report.json', payload: 'QmFzZTY0U3RyaW5n', payloadType: 'InlineBase64' }, { path: 'definition.pbir', payload: 'QW5vdGhlckJhc2U2NFN0cmluZw', payloadType: 'InlineBase64' }, { path: '.platform', payload: 'ZG90UGxhdGZvcm1CYXNlNjRTdHJpbmc=', payloadType: 'InlineBase64' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `itemId` | `string` | Yes | The item ID. |
+| `updateMetadata` | `boolean` | No | When set to true and the .platform file is provided as part of the definition, the item's metadata is updated using the metadata in the .platform file |
+| `definition` | `object` | Yes | An item definition object. |
+| `options` | `Record<string, any>` | No | Options for the item whose definition is being updated. Property names are option names valid for the item type; values are the option values. For the options supported by a specific item type, see that item type's `Update-Definition` API documentation. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  format?: string,
+  parts: {
+    path: string,
+    payload: string,
+    payloadType: InlineBase64
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateLogicalId
+
+`items.updateLogicalId`
+
+Updates the logical ID for the specified item. Corresponding item instances share the same logical ID. Use this operation to resolve logical ID conflicts. Before changing the logical ID, review any automations that rely on its current value and update them as needed. Otherwise, those automations might fail to locate the item or fail because of a duplicate display name. For more information, see Resolve logical ID conflicts in Microsoft Fabric.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.items.updateLogicalId({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', itemId: '5b218778-e7a5-4d73-8187-f10824047715', logicalId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `itemId` | `string` | Yes | The item ID. |
+| `logicalId` | `string` | Yes | The logical ID to update for the item. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  logicalId?: string | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

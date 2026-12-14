@@ -1,0 +1,309 @@
+---
+title: "Elasticsearch API: Sql"
+sidebarTitle: "Sql"
+description: "Elasticsearch API reference for Sql: 6 `elasticsearch.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Elasticsearch API reference](/plugins/elasticsearch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## async.delete
+
+`sql.async.delete`
+
+Delete an async SQL search.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.elasticsearch.api.sql.async.delete({ id: 'checkout-17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## async.get
+
+`sql.async.get`
+
+Get async SQL search results.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.sql.async.get({ id: 'checkout-17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `delimiter` | `string` | No | The separator for CSV results. The API supports this parameter only for CSV responses. |
+| `format` | `string` | No | The format for the response. You must specify a format using this parameter or the `Accept` HTTP header. If you specify both, the API uses this parameter. |
+| `keep_alive` | `string \| -1 \| 0` | No | The retention period for the search and its results. It defaults to the `keep_alive` period for the original SQL search. |
+| `wait_for_completion_timeout` | `string \| -1 \| 0` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Identifier for the search. This value is returned only for async and saved synchronous searches. For CSV, TSV, and TXT responses, this value is returned in the `Async-ID` HTTP header. |
+| `is_running` | `boolean \| null` | No | If `true`, the search is still running. If `false`, the search has finished. This value is returned only for async and saved synchronous searches. For CSV, TSV, and TXT responses, this value is returned in the `Async-partial` HTTP header. |
+| `is_partial` | `boolean \| null` | No | If `true`, the response does not contain complete search results. If `is_partial` is `true` and `is_running` is `true`, the search is still running. If `is_partial` is `true` but `is_running` is `false`, the results are partial due to a failure or timeout. This value is returned only for async and saved synchronous searches. For CSV, TSV, and TXT responses, this value is returned in the `Async-partial` HTTP header. |
+| `columns` | `object[] \| null` | No | Column headings for the search results. Each object is a column. |
+| `cursor` | `string \| null` | No | The cursor for the next set of paginated results. For CSV, TSV, and TXT responses, this value is returned in the `Cursor` HTTP header. |
+| `rows` | `object[] \| null` | No | The values for the search results. |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+}[][] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## asyncStatus.get
+
+`sql.asyncStatus.get`
+
+Get the async SQL search status.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.sql.asyncStatus.get({ id: 'checkout-17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expiration_time_in_millis` | `number \| null` | No | The timestamp, in milliseconds since the Unix epoch, when Elasticsearch will delete the search and its results, even if the search is still running. |
+| `id` | `string \| null` | No | The identifier for the search. |
+| `is_running` | `boolean \| null` | No | If `true`, the search is still running. If `false`, the search has finished. |
+| `is_partial` | `boolean \| null` | No | If `true`, the response does not contain complete search results. If `is_partial` is `true` and `is_running` is `true`, the search is still running. If `is_partial` is `true` but `is_running` is `false`, the results are partial due to a failure or timeout. |
+| `start_time_in_millis` | `number \| null` | No | The timestamp, in milliseconds since the Unix epoch, when the search started. The API returns this property only for running searches. |
+| `completion_status` | `number \| null` | No | The HTTP status code for the search. The API returns this property only for completed searches. |
+
+
+
+---
+
+## cursor.clear
+
+`sql.cursor.clear`
+
+Clear an SQL search cursor.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.sql.cursor.clear({ cursor: 'CHECKOUT_SQL_CURSOR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | Yes | Cursor to clear. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `succeeded` | `boolean \| null` | No | — |
+
+
+
+---
+
+## query
+
+`sql.query`
+
+Get SQL search results.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.sql.query({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `format` | `csv \| json \| tsv \| txt \| yaml \| cbor \| smile` | No | — |
+| `allow_partial_search_results` | `boolean` | No | If `true`, the response has partial results when there are shard request timeouts or shard failures. If `false`, the API returns an error with no partial results. |
+| `catalog` | `string` | No | The default catalog (cluster) for queries. If unspecified, the queries execute on the data in the local cluster only. |
+| `columnar` | `boolean` | No | If `true`, the results are in a columnar fashion: one row represents all the values of a certain column from the current page of results. The API supports this parameter only for CBOR, JSON, SMILE, and YAML responses. |
+| `cursor` | `string` | No | The cursor used to retrieve a set of paginated results. If you specify a cursor, the API only uses the `columnar` and `time_zone` request body parameters. It ignores other request body parameters. |
+| `fetch_size` | `number` | No | The maximum number of rows (or entries) to return in one response. |
+| `field_multi_value_leniency` | `boolean` | No | If `false`, the API returns an exception when encountering multiple values for a field. If `true`, the API is lenient and returns the first value from the array with no guarantee of consistent results. |
+| `filter` | `any` | No | The Elasticsearch query DSL for additional filtering. |
+| `index_using_frozen` | `boolean` | No | If `true`, the search can run on frozen indices. |
+| `keep_alive` | `string \| -1 \| 0` | No | The retention period for an async or saved synchronous search. |
+| `keep_on_completion` | `boolean` | No | If `true`, Elasticsearch stores synchronous searches if you also specify the `wait_for_completion_timeout` parameter. If `false`, Elasticsearch only stores async searches that don't finish before the `wait_for_completion_timeout`. |
+| `page_timeout` | `string \| -1 \| 0` | No | The minimum retention period for the scroll cursor. After this time period, a pagination request might fail because the scroll cursor is no longer available. Subsequent scroll requests prolong the lifetime of the scroll cursor by the duration of `page_timeout` in the scroll request. |
+| `params` | `object[]` | No | The values for parameters in the query. |
+| `query` | `string` | No | The SQL query to run. |
+| `request_timeout` | `string \| -1 \| 0` | No | The timeout before the request fails. |
+| `runtime_mappings` | `any` | No | One or more runtime fields for the search request. These fields take precedence over mapped fields with the same name. |
+| `time_zone` | `string` | No | The ISO-8601 time zone ID for the search. |
+| `wait_for_completion_timeout` | `string \| -1 \| 0` | No | The period to wait for complete results. It defaults to no timeout, meaning the request waits for complete search results. If the search doesn't finish within this period, the search becomes async. To save a synchronous search, you must specify this parameter and the `keep_on_completion` parameter. |
+
+<AccordionGroup>
+<Accordion title="params full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `columns` | `object[] \| null` | No | Column headings for the search results. Each object is a column. |
+| `cursor` | `string \| null` | No | The cursor for the next set of paginated results. For CSV, TSV, and TXT responses, this value is returned in the `Cursor` HTTP header. |
+| `id` | `string \| null` | No | The identifier for the search. This value is returned only for async and saved synchronous searches. For CSV, TSV, and TXT responses, this value is returned in the `Async-ID` HTTP header. |
+| `is_running` | `boolean \| null` | No | If `true`, the search is still running. If `false`, the search has finished. This value is returned only for async and saved synchronous searches. For CSV, TSV, and TXT responses, this value is returned in the `Async-partial` HTTP header. |
+| `is_partial` | `boolean \| null` | No | If `true`, the response does not contain complete search results. If `is_partial` is `true` and `is_running` is `true`, the search is still running. If `is_partial` is `true` but `is_running` is `false`, the results are partial due to a failure or timeout. This value is returned only for async and saved synchronous searches. For CSV, TSV, and TXT responses, this value is returned in the `Async-partial` HTTP header. |
+| `rows` | `object[] \| null` | No | The values for the search results. |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+}[][] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## translate
+
+`sql.translate`
+
+Translate SQL into Elasticsearch queries.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.sql.translate({ query: 'SELECT service FROM "checkout-events" LIMIT 10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fetch_size` | `number` | No | The maximum number of rows (or entries) to return in one response. |
+| `filter` | `any` | No | The Elasticsearch query DSL for additional filtering. |
+| `query` | `string` | Yes | The SQL query to run. |
+| `time_zone` | `string` | No | The ISO-8601 time zone ID for the search. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aggregations` | `Record<string, any> \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `_source` | `boolean \| object \| null` | No | — |
+| `fields` | `object[] \| null` | No | — |
+| `query` | `any \| null` | No | — |
+| `sort` | `any \| null` | No | — |
+| `track_total_hits` | `boolean \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_source full type">
+
+```text
+boolean | {
+  exclude_vectors?: boolean | null,
+  excludes?: string | string[] | null,
+  includes?: string | string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  field?: string | null,
+  format?: string | null,
+  include_unmapped?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

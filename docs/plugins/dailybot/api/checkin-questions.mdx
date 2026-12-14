@@ -1,0 +1,172 @@
+---
+title: "Dailybot API: Checkin Questions"
+sidebarTitle: "Checkin Questions"
+description: "Dailybot API reference for Checkin Questions: 4 `dailybot.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dailybot API reference](/plugins/dailybot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`checkinQuestions.create`
+
+Adds a question to a check-in (same question shape as forms; supports logic, variations and is_blocker).
+
+**Risk:** `write`
+
+```ts
+await corsair.dailybot.api.checkinQuestions.create({
+	uuid: 'c4e8a2f6-1b3d-4c5e-9f7a-0d2b4e6a8c13',
+	type: 'text',
+	label: 'What will you do today?',
+	short_question: 'Today',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Check-in UUID. |
+| `type` | `string` | Yes | Question type: text, boolean, multiple_choice or numeric. |
+| `label` | `string` | Yes | The question as people see it. |
+| `short_question` | `string` | No | Short title used in reports. Required unless the create call sets generate_short_question. |
+| `is_blocker` | `boolean` | No | Marks the question as the blocker question. |
+| `options` | `any[]` | No | Choices for a multiple_choice question. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`checkinQuestions.delete`
+
+Deletes a check-in question.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dailybot.api.checkinQuestions.delete({ uuid: 'c4e8a2f6-1b3d-4c5e-9f7a-0d2b4e6a8c13', q_uuid: 'a2c4e6f8-0b1d-4f3a-8c5e-7a9b1d3f5c27' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Check-in UUID. |
+| `q_uuid` | `string` | Yes | Question UUID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Dailybot accepted the call; it answered with no body. |
+
+
+
+---
+
+## reorder
+
+`checkinQuestions.reorder`
+
+Sets the order of a check-in's questions.
+
+**Risk:** `write`
+
+```ts
+await corsair.dailybot.api.checkinQuestions.reorder({
+	uuid: 'c4e8a2f6-1b3d-4c5e-9f7a-0d2b4e6a8c13',
+	question_uuids: ['a2c4e6f8-0b1d-4f3a-8c5e-7a9b1d3f5c27', 'b3d5f7a9-1c2e-4a4c-9e6a-8b0c2d4e6f38'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Check-in UUID. |
+| `question_uuids` | `string[]` | Yes | Every question UUID of the item, each once, in the new order. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`checkinQuestions.update`
+
+Changes a check-in question.
+
+**Risk:** `write`
+
+```ts
+await corsair.dailybot.api.checkinQuestions.update({ uuid: 'c4e8a2f6-1b3d-4c5e-9f7a-0d2b4e6a8c13', q_uuid: 'a2c4e6f8-0b1d-4f3a-8c5e-7a9b1d3f5c27', label: 'What will you work on today?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Check-in UUID. |
+| `q_uuid` | `string` | Yes | Question UUID. |
+| `type` | `string` | No | Question type: text, boolean, multiple_choice or numeric. |
+| `label` | `string` | No | The question as people see it. |
+| `short_question` | `string` | No | Short title used in reports. Required unless the create call sets generate_short_question. |
+| `is_blocker` | `boolean` | No | Marks the question as the blocker question. |
+| `options` | `any[]` | No | Choices for a multiple_choice question. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

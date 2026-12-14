@@ -1,0 +1,349 @@
+---
+title: "BILL API: Organizations"
+sidebarTitle: "Organizations"
+description: "BILL API reference for Organizations: 4 `billcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BILL API reference](/plugins/billcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`organizations.get`
+
+Get details about an existing organization. The currently signed-in user must have the `ADMINISTRATOR` user role in the BILL organization to perform this operation. BILL guide "Organizations and Users": https://developer.bill.com/docs/organizations-users.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.organizations.get({ organizationId: '00802DEVKGROHKDIY4zy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | BILL-generated ID of the organization. The value begins with `008`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the organization. The value begins with `008`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the organization is archived. You cannot archive an organization with the API. |
+| `name` | `string \| null` | No | Organization name |
+| `displayName` | `string \| null` | No | Organization display name (DBA trade name) |
+| `address` | `object \| null` | No | Organization physical address |
+| `mailingAddress` | `object \| null` | No | Organization mailing address |
+| `phone` | `string \| null` | No | Organization phone number |
+| `companyOwner` | `object \| null` | No | Company owner information |
+| `taxId` | `string \| null` | No | Organization tax ID. This value is required by the IRS for tax purposes. |
+| `taxIdType` | `string \| null` | No | Organization tax ID type. |
+| `industry` | `string \| null` | No | Organization industry |
+| `businessCategory` | `string \| null` | No | Organization business category. |
+| `accountType` | `string \| null` | No | Organization account type. |
+| `processingOptions` | `object \| null` | No | Organization processing options |
+| `partnerName` | `string \| null` | No | Partner name. This field is available only when select BILL partners create an organization. Partner name is part of the information that BILL uses to identify partners. |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  line1?: string | null,
+  line2?: string | null,
+  city?: string | null,
+  stateOrProvince?: string | null,
+  zipOrPostalCode?: string | null,
+  country?: string | null,
+  countryName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mailingAddress full type">
+
+```text
+{
+  line1?: string | null,
+  line2?: string | null,
+  city?: string | null,
+  stateOrProvince?: string | null,
+  zipOrPostalCode?: string | null,
+  country?: string | null,
+  countryName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="companyOwner full type">
+
+```text
+{
+  name?: string | null,
+  dateOfBirth?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="processingOptions full type">
+
+```text
+{
+  mailingAddressSameAsPhysical?: boolean | null,
+  individualTransferOut?: boolean | null,
+  individualTransferIn?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPricePlan
+
+`organizations.getPricePlan`
+
+Get the BILL price plan details for an existing organization. The currently signed-in user must have the `ADMINISTRATOR` user role in the BILL organization to perform this operation. A BILL price plan for an organization provides a range of information, including monthly subscription fees and the terms and conditions for additional charges in the price plan. In the response, the `planTerms` object includes information about charges for price plan features based on a combination of charge `tier`, `quantity`, and `price`. For example: * If `"tier": 1`, `"quantity": 5`, and `"price": 10`, the first 5 users will be charged $10 each.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.organizations.getPricePlan({ organizationId: '00802DEVKGROHKDIY4zy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | BILL-generated ID of the organization. The value begins with `008`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the price plan. The value begins with `ppl`. |
+| `name` | `string \| null` | No | Price plan name |
+| `monthlyPrice` | `number \| null` | No | Price plan monthly subscription fee |
+| `allowTrial` | `boolean \| null` | No | Set as `true` if the price plan allows a trial |
+| `priceVariesPerUser` | `boolean \| null` | No | Set as `true` if the price plan has per-user pricing |
+| `planTerms` | `object[] \| null` | No | Terms and conditions for additional charges in the price plan. These charges are for price plan features based on a combination of charge `type`, `tier`, `quantity`, and `price`. |
+
+<AccordionGroup>
+<Accordion title="planTerms full type">
+
+```text
+{
+  type?: string | null,
+  name?: string | null,
+  tier?: number | null,
+  quantity?: number | null,
+  price?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIndustries
+
+`organizations.listIndustries`
+
+Get a list of available values for the `industry` field for an organization. Use this information to set the `industry` field in your `POST /v3/partner/organizations` or `PATCH /v3/organizations/{organizationId}` request.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.organizations.listIndustries({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `string[] \| null` | No | — |
+
+
+
+---
+
+## update
+
+`organizations.update`
+
+Update details about an existing organization. The currently signed-in user must have the `ADMINISTRATOR` user role in the BILL organization to perform this operation. BILL guide "Organizations and Users": https://developer.bill.com/docs/organizations-users.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.organizations.update({
+	organizationId: '00802DEVKGROHKDIY4zy',
+	address: { zipOrPostalCode: '95002' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | BILL-generated ID of the organization. The value begins with `008`. |
+| `name` | `string` | No | Organization name |
+| `displayName` | `string` | No | Organization display name (DBA trade name) |
+| `address` | `object` | No | Organization physical address |
+| `mailingAddress` | `object` | No | Organization mailing address |
+| `phone` | `string` | No | Organization phone number |
+| `companyOwner` | `object` | No | Company owner information |
+| `taxId` | `string` | No | Organization tax ID. This value is required by the IRS for tax purposes. |
+| `taxIdType` | `EIN \| SSN` | No | Organization tax ID type |
+| `industry` | `string` | No | Organization industry |
+| `businessCategory` | `CORPORATION \| LLC \| NON_PROFIT \| GOVERNMENT \| SOLE_PROPRIETOR \| INDIVIDUAL \| TRUST \| UNKNOWN` | No | Organization business category |
+| `accountType` | `BUSINESS \| CONTRACTOR \| EMPLOYEE_OR_INDIVIDUAL \| OTHER \| CONSUMER` | No | Organization account type |
+| `processingOptions` | `object` | No | Organization processing options |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  line1?: string,
+  line2?: string,
+  city?: string,
+  stateOrProvince?: string,
+  zipOrPostalCode?: string,
+  country?: AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BM | BN | BO | BR | BS | BT | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IN | IO | IQ | IS | IT | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MG | MH | MK | ML | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | ST | SV | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW
+}
+```
+</Accordion>
+
+<Accordion title="mailingAddress full type">
+
+```text
+{
+  line1?: string,
+  line2?: string,
+  city?: string,
+  stateOrProvince?: string,
+  zipOrPostalCode?: string,
+  country?: AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BM | BN | BO | BR | BS | BT | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IN | IO | IQ | IS | IT | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MG | MH | MK | ML | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | ST | SV | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW
+}
+```
+</Accordion>
+
+<Accordion title="companyOwner full type">
+
+```text
+{
+  name?: string,
+  dateOfBirth?: string
+}
+```
+</Accordion>
+
+<Accordion title="processingOptions full type">
+
+```text
+{
+  mailingAddressSameAsPhysical?: boolean,
+  individualTransferOut?: boolean,
+  individualTransferIn?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the organization. The value begins with `008`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the organization is archived. You cannot archive an organization with the API. |
+| `name` | `string \| null` | No | Organization name |
+| `displayName` | `string \| null` | No | Organization display name (DBA trade name) |
+| `address` | `object \| null` | No | Organization physical address |
+| `mailingAddress` | `object \| null` | No | Organization mailing address |
+| `phone` | `string \| null` | No | Organization phone number |
+| `companyOwner` | `object \| null` | No | Company owner information |
+| `taxId` | `string \| null` | No | Organization tax ID. This value is required by the IRS for tax purposes. |
+| `taxIdType` | `string \| null` | No | Organization tax ID type. |
+| `industry` | `string \| null` | No | Organization industry |
+| `businessCategory` | `string \| null` | No | Organization business category. |
+| `accountType` | `string \| null` | No | Organization account type. |
+| `processingOptions` | `object \| null` | No | Organization processing options |
+| `partnerName` | `string \| null` | No | Partner name. This field is available only when select BILL partners create an organization. Partner name is part of the information that BILL uses to identify partners. |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  line1?: string | null,
+  line2?: string | null,
+  city?: string | null,
+  stateOrProvince?: string | null,
+  zipOrPostalCode?: string | null,
+  country?: string | null,
+  countryName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mailingAddress full type">
+
+```text
+{
+  line1?: string | null,
+  line2?: string | null,
+  city?: string | null,
+  stateOrProvince?: string | null,
+  zipOrPostalCode?: string | null,
+  country?: string | null,
+  countryName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="companyOwner full type">
+
+```text
+{
+  name?: string | null,
+  dateOfBirth?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="processingOptions full type">
+
+```text
+{
+  mailingAddressSameAsPhysical?: boolean | null,
+  individualTransferOut?: boolean | null,
+  individualTransferIn?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,96 @@
+---
+title: "Holded API: Taxes"
+sidebarTitle: "Taxes"
+description: "Holded API reference for Taxes: 2 `holded.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Holded API reference](/plugins/holded/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getTaxPerCountrySortedKeys
+
+`taxes.getTaxPerCountrySortedKeys`
+
+Required permission: `accounting:taxes.read` Returns the ordered list of tax keys applicable for a given country and ecommerce section. Combines default country rules with section-specific overrides.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.taxes.getTaxPerCountrySortedKeys({ country: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | Yes | ISO 3166-1 alpha-2 country code (e.g. ES, FR, DE) |
+| `section` | `string` | No | Ecommerce section (all\|shopify\|prestashop\|woocommerce\|amazon\|wix\|stripe). Defaults to "all" when omitted. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: string[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTaxes
+
+`taxes.listTaxes`
+
+Required permission: `accounting:taxes.read` Returns the complete list of taxes configured in your account. Taxes define the VAT, GST, or other rates applied to document line items. Use this endpoint to discover available tax IDs before creating documents. Each tax includes its percentage rate, type, and applicable region. A signed-in user who can write estimates reads them too, as the estimate editor shows them every tax. API keys still need the scope of this endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.taxes.listTaxes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    name?: string | null,
+    amount?: string | null | null,
+    scope?: string | null | null,
+    key?: string | null,
+    group?: string | null,
+    type?: string | null,
+    items?: string[] | null,
+    status?: boolean | null,
+    visible?: boolean | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

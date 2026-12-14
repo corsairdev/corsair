@@ -1,0 +1,219 @@
+---
+title: "Mailgun API: Account Webhooks"
+sidebarTitle: "Account Webhooks"
+description: "Mailgun API reference for Account Webhooks: 6 `mailgun.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mailgun API reference](/plugins/mailgun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`accountWebhooks.delete`
+
+Delete account-level webhook by ID.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailgun.api.accountWebhooks.delete({ webhook_id: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | The webhook ID to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mailgun accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteMany
+
+`accountWebhooks.deleteMany`
+
+Delete account-level webhooks.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailgun.api.accountWebhooks.deleteMany({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_ids` | `string` | No | Comma-separated list of webhook IDs to delete. If provided, only these specific webhooks will be deleted. |
+| `all` | `boolean` | No | Set to 'true' to delete all account-level webhooks. This acts as a safety mechanism to prevent accidental deletion of all webhooks. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mailgun accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`accountWebhooks.list`
+
+List account-level webhooks.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.accountWebhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_ids` | `string` | No | Comma-separated list of webhook IDs to filter results. If specified, only webhooks with matching IDs will be returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhooks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```text
+{
+  webhook_id?: string | null,
+  description?: string | null,
+  url?: string | null,
+  event_types?: string[] | null,
+  created_at?: string | null,
+  exclude_subaccounts?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## webhooks.create
+
+`accountWebhooks.webhooks.create`
+
+Create an account-level webhook.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.accountWebhooks.webhooks.create({ event_types: 'accepted', url: 'https://api.example.com/webhooks/mailgun' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string` | No | Description for the webhook |
+| `event_types` | `accepted \| clicked \| opened \| unsubscribed \| delivered \| permanent_fail \| temporary_fail \| complained \| (accepted \| clicked \| opened \| unsubscribed \| delivered \| permanent_fail \| temporary_fail \| complained)[]` | Yes | Event types to subscribe to. Use multiple times to specify multiple event types. Maximum of 3 unique URLs per event type. |
+| `url` | `string` | Yes | URL for webhook to be sent to |
+| `exclude_subaccounts` | `boolean` | No | If true, the webhook applies only to domains on this account and not to domains on its subaccounts |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| null` | No | Unique identifier for the webhook |
+
+
+
+---
+
+## webhooks.get
+
+`accountWebhooks.webhooks.get`
+
+Get account-level webhook by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.accountWebhooks.webhooks.get({ webhook_id: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | The webhook ID to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| null` | No | Unique identifier for the webhook |
+| `description` | `string \| null` | No | User-provided description of the webhook |
+| `url` | `string \| null` | No | The endpoint URL where webhook events are delivered |
+| `event_types` | `string[] \| null` | No | List of event types that trigger this webhook |
+| `created_at` | `string \| null` | No | Timestamp indicating when the webhook was created in RFC3339 format |
+| `exclude_subaccounts` | `boolean \| null` | No | If true, the webhook applies only to domains on this account and not to domains on its subaccounts |
+
+
+
+---
+
+## webhooks.update
+
+`accountWebhooks.webhooks.update`
+
+Update an account-level webhook.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.accountWebhooks.webhooks.update({ webhook_id: '507f1f77bcf86cd799439011', event_types: 'accepted', url: 'https://api.example.com/webhooks/mailgun' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | The webhook ID to update |
+| `description` | `string` | No | Description for the webhook |
+| `event_types` | `accepted \| clicked \| opened \| unsubscribed \| delivered \| permanent_fail \| temporary_fail \| complained \| (accepted \| clicked \| opened \| unsubscribed \| delivered \| permanent_fail \| temporary_fail \| complained)[]` | Yes | Event types to subscribe to. Use multiple times to specify multiple event types. Maximum of 3 unique URLs per event type. |
+| `url` | `string` | Yes | URL for webhook to be sent to |
+| `exclude_subaccounts` | `boolean` | No | If true, the webhook applies only to domains on this account and not to domains on its subaccounts |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mailgun accepted the call; it answered with no body. |
+
+
+
+---
+

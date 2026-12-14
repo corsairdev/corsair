@@ -3,7 +3,7 @@
  * (corsair.dev/compare). Moved from lug.dev/compare: Corsair's hub repo,
  * apps/lug/src/data/compare.ts at 01b9a8d64 (2026-11-23). Only the naming
  * changed (Lug became Corsair) and the app count is stated the way the rest
- * of corsair.dev states it (700+). Every claim about another product comes
+ * of corsair.dev states it (1,000+). Every claim about another product comes
  * from its own public pages, checked on CHECKED; the links are in each
  * page's `sources`. Each page says plainly where the other product is the
  * better choice. Fact sheets with every source: corsair-brain
@@ -16,7 +16,7 @@ export const CHECKED = '2026-11-20';
 export const CHECKED_LABEL = '20 November 2026';
 
 /** How many apps the gateway connects, rounded down as on the rest of corsair.dev. */
-export const APP_COUNT = '700+';
+export const APP_COUNT = '1,000+';
 
 export type CompareGroup = 'one-url' | 'paid-data' | 'memory';
 
@@ -33,6 +33,8 @@ export type GatewayComparison = {
 	card: string;
 	metaTitle: string;
 	metaDescription: string;
+	/** Two plain sentences that answer the page's main question; shown first when set. */
+	answer?: string;
 	/** What the other product is, in a paragraph, and who should pick which. */
 	intro: string;
 	rows: CompareRow[];
@@ -48,12 +50,12 @@ export type GatewayComparison = {
 const CORSAIR = {
 	what: 'One MCP URL, such as yourname.lug.dev/work, for the apps you sign in to, with files, memories and to-dos built in.',
 	connect:
-		"Paste the URL into any MCP client; it signs in with OAuth, or sends the path's key in a header. At most 22 tools however many apps are connected.",
+		"Paste the URL into any MCP client; it signs in with OAuth, or sends the path's key in a header. At most 11 tools however many apps are connected.",
 	apps: `${APP_COUNT} apps you sign in to, several accounts per app.`,
 	paid: "Exa, Firecrawl and other pay-per-call APIs on Corsair's accounts, paid from credits ($5 per 1,000).",
-	free: 'Free: 10 connections, 100 credits a month, 5 GB of files.',
+	free: 'Free: 30 connections, 10,000 tool calls and 100 credits a month.',
 	paidPlans:
-		'Pro $20 a month: 30 connections, 10,000 credits a month. Enterprise: custom.',
+		'Pro $20 a month: unlimited connections, 100,000 tool calls and 10,000 credits a month. Enterprise: custom.',
 	builtIns:
 		'Files, memories your agents share, to-dos and your own Postgres, plus synced knowledge bases you search in one go.',
 	skills:
@@ -71,9 +73,11 @@ export const COMPARISONS: GatewayComparison[] = [
 		url: 'https://composio.dev/for-you',
 		group: 'one-url',
 		card: 'More apps and a free team plan. No built-in file store and no routines; replaced Rube in May 2026.',
-		metaTitle: 'Corsair vs Composio: Rube alternative and SDK compared',
+		metaTitle: 'Open-source alternative to Composio: Corsair vs Composio',
 		metaDescription:
-			"Corsair's MCP gateway vs Composio For You, which replaced Rube: apps, pricing, built-in apps, routines and approvals, with sources. Then the two SDKs.",
+			'Corsair is an open-source alternative to Composio: an Apache 2.0 TypeScript SDK and MCP package for 1,000+ apps. Compared on license, hosting and MCP.',
+		answer:
+			"Corsair is an open-source alternative to Composio: its TypeScript SDK, app packages and MCP package for 1,000+ apps are licensed under Apache 2.0, and its hosted MCP gateway is an optional service on top. Composio's SDK is open source too (MIT), so the main difference is where it runs: Corsair stores credentials in your own database and can run without any hosted service.",
 		intro:
 			"Composio For You is Composio's MCP server and CLI for people working in their own accounts, and it's where Rube's users were pointed when Rube shut down on 16 May 2026. Like Corsair it is one URL your agents share. It lists more apps and lets a small team start free. Corsair comes with its own files and memories, runs routines, and holds deletes for your approval on every plan.",
 		rows: [
@@ -130,7 +134,7 @@ export const COMPARISONS: GatewayComparison[] = [
 		],
 		pickThem: [
 			`You need an app Corsair doesn't have: Composio lists 1,700+ against Corsair's ${APP_COUNT}.`,
-			'A team of up to 3 wants to start free, with 10,000 tool calls a month and its own MCP servers next to the catalog.',
+			'A team of up to 3 wants to start free with its own MCP servers next to the catalog.',
 			"You want SOC 2 Type II and ISO 27001 on paper today. Corsair's pages describe its encryption but state no certification.",
 			"You need Enterprise options Corsair doesn't publish: your own cloud, SCIM, streaming logs to a SIEM.",
 		],
@@ -150,6 +154,18 @@ export const COMPARISONS: GatewayComparison[] = [
 			],
 		},
 		faq: [
+			{
+				q: 'What is an open-source alternative to Composio?',
+				a: "Corsair. It is a TypeScript SDK and MCP gateway for 1,000+ apps, licensed under Apache 2.0. You can run it inside your own app, with credentials in your own database. Composio's SDK is open source too (MIT), so compare where each one runs, not only the license.",
+			},
+			{
+				q: 'Is Composio open source?',
+				a: 'Its SDK is. The ComposioHQ/composio repository is MIT licensed (checked 12 December 2026). Its quickstart needs a Composio API key, and its pricing page lists self-hosting only on the Enterprise plan.',
+			},
+			{
+				q: 'Is Corsair a TypeScript SDK for integrations and MCP tools?',
+				a: 'Yes. Install the corsair package and one @corsair-dev package for each app, then call every app the same typed way. The @corsair-dev/mcp package gives the same apps to an agent as MCP tools, with adapters for the Vercel AI SDK, the Anthropic SDK, OpenAI and Mastra.',
+			},
 			{
 				q: 'Is Corsair a Rube alternative?',
 				a: "Yes. Corsair's MCP gateway does what Rube did, one MCP URL for your apps in Claude, ChatGPT, Cursor and other agents, and adds built-in files and memories, routines and approvals. Rube shut down on 16 May 2026.",
@@ -182,6 +198,20 @@ export const COMPARISONS: GatewayComparison[] = [
 				url: 'https://docs.composio.dev/docs/governance/approvals',
 			},
 			{ label: 'Rube shutdown notice', url: 'https://www.rube.app/' },
+			{
+				label: 'Composio on GitHub (README and MIT license)',
+				url: 'https://github.com/ComposioHQ/composio',
+			},
+			{ label: 'Composio pricing', url: 'https://composio.dev/pricing' },
+			{
+				label: 'Corsair on GitHub (Apache 2.0 license)',
+				url: 'https://github.com/corsairdev/corsair',
+			},
+			{
+				label: 'Corsair docs: manual or Hub',
+				url: 'https://docs.corsair.dev/hub/manual-vs-hub',
+			},
+			{ label: 'corsair on npm', url: 'https://www.npmjs.com/package/corsair' },
 		],
 	},
 	{
@@ -194,7 +224,7 @@ export const COMPARISONS: GatewayComparison[] = [
 		metaDescription:
 			'Corsair and Zapier MCP side by side: apps, how calls are billed, built-in apps, skills, routines and approvals, with sources.',
 		intro:
-			"Zapier MCP puts Zapier's 9,000+ apps behind one MCP server, inside every Zapier plan, and lets a chat turn into a Zap. Every successful tool call uses 2 of your Zapier tasks, so the Free plan's 100 tasks come to 50 calls a month. Corsair charges by connected accounts, not by call, and comes with its own files and memories.",
+			"Zapier MCP puts Zapier's 9,000+ apps behind one MCP server, inside every Zapier plan, and lets a chat turn into a Zap. Every successful tool call uses 2 of your Zapier tasks, so the Free plan's 100 tasks come to 50 calls a month. Corsair's Free plan includes 10,000 tool calls a month, and Corsair comes with its own files and memories.",
 		rows: [
 			{
 				label: 'What it is',
@@ -214,7 +244,7 @@ export const COMPARISONS: GatewayComparison[] = [
 			{
 				label: 'How calls are billed',
 				corsair:
-					"Calls to your own apps aren't metered. Plans limit connections; credits pay only for pay-per-call APIs.",
+					'Each plan includes tool calls a month (10,000 on Free, 100,000 on Pro); Free has 30 connections and Pro unlimited. Credits pay only for pay-per-call APIs.',
 				them: 'Each successful tool call uses 2 tasks from the same pool as your Zaps. Failed calls use none.',
 			},
 			{
@@ -255,7 +285,7 @@ export const COMPARISONS: GatewayComparison[] = [
 			'You need SOC 2 Type II, SAML SSO and SCIM today.',
 		],
 		pickCorsair: [
-			"Your agent makes a lot of calls: Corsair doesn't meter calls to your own apps, while Zapier Free stops at 50 calls a month.",
+			'Your agent makes a lot of calls: Corsair Free includes 10,000 tool calls a month, while Zapier Free stops at 50.',
 			'You want files, memories and Postgres built in.',
 			'Deletes should wait for your approval by default, path by path.',
 			'You want your apps synced so one search covers all of them.',
@@ -267,7 +297,7 @@ export const COMPARISONS: GatewayComparison[] = [
 			},
 			{
 				q: 'Does Corsair charge per call?',
-				a: "Not for your own apps. Corsair's plans limit how many accounts you connect; credits pay only for pay-per-call APIs such as Exa and Firecrawl that run on Corsair's accounts.",
+				a: "Not per call: each plan includes tool calls a month, 10,000 on Free and 100,000 on Pro. Free has 30 connections and Pro unlimited. Credits pay only for pay-per-call APIs such as Exa and Firecrawl that run on Corsair's accounts.",
 			},
 		],
 		sources: [
@@ -289,7 +319,7 @@ export const COMPARISONS: GatewayComparison[] = [
 		metaDescription:
 			"Corsair and Pipedream's free MCP server side by side: apps, tool count, approvals, skills, routines and built-in apps, with sources.",
 		intro:
-			"Pipedream MCP is a free MCP URL for 3,000+ APIs, where you sign in and pick the apps to turn on. It is the cheapest way to reach a long list of apps. Corsair keeps the agent's tool list to 22 however many apps are connected, holds deletes for approval, and adds skills, routines and its own files and memories.",
+			"Pipedream MCP is a free MCP URL for 3,000+ APIs, where you sign in and pick the apps to turn on. It is the cheapest way to reach a long list of apps. Corsair keeps the agent's tool list to 11 or fewer however many apps are connected, holds deletes for approval, and adds skills, routines and its own files and memories.",
 		rows: [
 			{
 				label: 'What it is',
@@ -338,7 +368,7 @@ export const COMPARISONS: GatewayComparison[] = [
 			'You want to read the source of every tool you call.',
 		],
 		pickCorsair: [
-			'Your agent should see a short tool list: Corsair shows at most 22 tools however many apps you connect.',
+			'Your agent should see a short tool list: Corsair shows at most 11 tools however many apps you connect.',
 			'Deletes, or every write, should wait for your approval.',
 			'You want skills and routines shared by every agent on your URL.',
 			'You want files, memories and Postgres built in.',
@@ -688,3 +718,50 @@ export function vsName(c: Pick<GatewayComparison, 'name' | 'vsName'>): string {
 export function compareLogo(slug: string): string {
 	return `/compare-logos/${slug}.png`;
 }
+
+/** Facts checked on this date for the open-source table on /compare/composio. */
+export const COMPOSIO_OSS_CHECKED_LABEL = '12 December 2026';
+
+/** The open-source and SDK facts side by side, for /compare/composio. */
+export const COMPOSIO_OSS_ROWS: CompareRow[] = [
+	{
+		label: 'SDK license',
+		corsair: 'Apache 2.0, for the SDK, every app package and the MCP package.',
+		them: 'MIT, for the SDK repository.',
+	},
+	{
+		label: 'Language and package',
+		corsair:
+			'TypeScript. The corsair package on npm, plus one @corsair-dev package for each app.',
+		them: 'TypeScript (@composio/core on npm) and Python (composio on PyPI).',
+	},
+	{
+		label: 'Install',
+		corsair: 'npm install corsair @corsair-dev/github',
+		them: 'npm install @composio/core, plus a provider package for your agent framework.',
+	},
+	{
+		label: 'What the quickstart needs',
+		corsair:
+			'A Hub project key. Credentials are encrypted in your own database, and manual mode needs no key.',
+		them: 'A Composio API key from its dashboard.',
+	},
+	{
+		label: 'Self-hosting',
+		corsair:
+			'Yes. Manual mode needs no hosted service; you host the connect, OAuth callback and approval pages.',
+		them: 'Listed on the Enterprise plan only, as bring your own cloud, private VPC or self-hosted.',
+	},
+	{
+		label: 'Managed OAuth',
+		corsair:
+			'Yes, through Hub: Corsair-managed OAuth apps, or your own. Tokens are delivered to your database.',
+		them: 'Yes. Authentication is built in.',
+	},
+	{
+		label: 'MCP',
+		corsair:
+			'A hosted MCP gateway with one URL for your apps, and @corsair-dev/mcp adapters for agent frameworks.',
+		them: 'A hosted MCP endpoint for each session, and a separate MCP server for personal use.',
+	},
+];

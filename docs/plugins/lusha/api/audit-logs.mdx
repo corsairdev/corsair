@@ -1,0 +1,110 @@
+---
+title: "Lusha API: Audit Logs"
+sidebarTitle: "Audit Logs"
+description: "Lusha API reference for Audit Logs: 2 `lusha.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lusha API reference](/plugins/lusha/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getStats
+
+`auditLogs.getStats`
+
+Get Audit Log Statistics. Get delivery statistics for your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.lusha.api.auditLogs.getStats({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | Filter statistics by subscription ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | — |
+| `success` | `number \| null` | No | — |
+| `failed` | `number \| null` | No | — |
+| `permanentFailure` | `number \| null` | No | — |
+| `totalCreditsConsumed` | `number \| null` | No | — |
+| `successRate` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`auditLogs.list`
+
+Get Audit Logs. Retrieve webhook delivery logs for your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.lusha.api.auditLogs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | Filter by subscription ID |
+| `status` | `success \| failed \| permanent_failure` | No | Filter by delivery status |
+| `limit` | `number` | No | Maximum number of results (1-100) |
+| `offset` | `number` | No | Number of results to skip |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  subscriptionId?: string | number | null,
+  payloadId?: string | number | null,
+  status?: string | null,
+  statusCode?: number | null,
+  url?: string | null,
+  deliveredAt?: string | null,
+  durationMs?: number | null,
+  error?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total?: number | null,
+  limit?: number | null,
+  offset?: number | null,
+  hasMore?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

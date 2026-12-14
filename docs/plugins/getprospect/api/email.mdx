@@ -1,0 +1,1653 @@
+---
+title: "GetProspect API: Email"
+sidebarTitle: "Email"
+description: "GetProspect API reference for Email: 12 `getprospect.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GetProspect API reference](/plugins/getprospect/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## find
+
+`email.find`
+
+Find Email. Credit cost: served_address (a valid address is served that the workspace does not already own (the email of a revealed or saved person, and an address charged before, are free)).
+
+**Risk:** `read`
+
+```ts
+await corsair.getprospect.api.email.find({
+	body: {
+		data: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `undefined` | No | — |
+| `query` | `undefined` | No | — |
+| `headers` | `undefined` | No | — |
+| `body` | `object` | Yes | — |
+
+Credit-aware operation: served_address; a valid address is served that the workspace does not already own (the email of a revealed or saved person, and an address charged before, are free). Check the workspace balance and the provider response before repeating the request. This synchronous endpoint can take up to 95 seconds; the client uses the documented timeout.
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    full_name?: string,
+    first_name?: string,
+    last_name?: string,
+    domain?: string,
+    company?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+| `metadata` | `object` | Yes | — |
+| `errors` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email: string | null,
+  status: valid | not_found,
+  account: string | null,
+  domain: string | null,
+  domain_status: valid | invalid | accept_all | disposable | unknown | null,
+  smtp_provider: string | null,
+  free_email: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  timestamp: string,
+  credits?: {
+    email_search?: number,
+    email_verification?: number,
+    reset_at?: string | null,
+    wallet_usd?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  name: VALIDATION_ERROR | UNAUTHORIZED | PAYMENT_REQUIRED | FORBIDDEN | NOT_FOUND | NOT_SAVED | TIMEOUT | REQUEST_TIMEOUT | CONFLICT | GONE | LIST_TOO_LARGE | TOO_MANY_LISTS | LIMIT_REACHED | RATE_LIMIT | TOO_MANY_CONCURRENT_REQUESTS | INTERNAL_ERROR | SAVE_FAILED | EXPORT_FAILED | UPSTREAM_ERROR | UNAVAILABLE | bulk_action_running | VERIFICATION_ERROR,
+  message: string,
+  payload?: {
+    code?: unknown_field | conflicting_fields | missing_field | wrong_type | value_not_allowed | out_of_range | invalid_format | invalid_value | session_required | admin_required | idempotency_key_reused | idempotency_in_progress | idempotency_response_unavailable | idempotency_outcome_unknown | ai_daily_limit | idempotency_unavailable | bulk_action_running | invalid_state | limit_reached | results_unavailable | results_expired | rate_limit_exceeded | job_exceeds_plan_limit | billing_operation_in_progress | cancellation_cooling_down | payment_state_unknown | temporarily_disabled | slug_taken | payment_captured_update_failed | payment_processing_failed | payment_declined | use_checkout | use_fastspring_order | use_phone_addon_update | phone_addon_requires_plan | not_eligible | plan_not_found | billing_cycle_not_found | subscription_not_found | no_stripe_customer | account_not_owned | coupon_invalid | coupon_own_workspace | account_not_new | coupon_already_applied | retention_offer_invalid | payout_profile_missing | minimum_balance | payout_request_open | payout_profile_conflict | already_pending | not_reviewable | email_taken | phone_taken | not_required | deletion_blocked | already_verified | expired | no_bounce | already_kept | cannot_reactivate | in_progress | charge_lock_busy | already_member | already_invited | cannot_remove_admin | invite_limit_reached | workspace_required | integration_not_connected | integration_paused | activation_blocked | connection_owner_only | spreadsheet_missing | push_all_starting | vendor_auth_failed | vendor_permission_missing | vendor_rate_limited | vendor_unavailable | vendor_rejected | creator_removed | creator_mismatch | credential_in_query | ticket_invalid | token_expired | too_many_tickets | too_many_streams | oauth_exchange_failed | email_missing | mailbox_error | not_draft | not_launched | sequence_not_draft | sequence_completed | plan_required | mailbox_missing | mailbox_disconnected | mailbox_inactive | mailbox_bounce_rate | dns_invalid | no_steps | first_step_subject_missing | schedule_missing | step_body_empty | no_leads | step_limit | last_step | last_variant | not_a_permutation | liquid_syntax | lead_opted_out | liquid_render_failed | attachment_limit | upload_not_found | upload_purpose_mismatch | default_schedule | folder_cycle | mailbox_send_failed | too_many_recipients | already_exists,
+    field?: string,
+    received_value?: JsonValue,
+    received_type?: string,
+    invalid_values?: JsonValue,
+    allowed_values?: (string | number)[],
+    enum?: string,
+    did_you_mean?: string,
+    suggested_values?: {
+      value: JsonValue,
+      suggestions: string[]
+    }[],
+    position?: number,
+    allowed_fields?: string[],
+    constraints?: Record<string, string>
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## findGet
+
+`email.findGet`
+
+Find Email (GET). Credit cost: served_address (a valid address is served that the workspace does not already own (the email of a revealed or saved person, and an address charged before, are free)).
+
+**Risk:** `read`
+
+```ts
+await corsair.getprospect.api.email.findGet({
+	query: {
+		full_name: 'x',
+		first_name: 'x',
+		last_name: 'x',
+		domain: 'x',
+		company: 'x',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `undefined` | No | — |
+| `query` | `object` | No | — |
+| `headers` | `undefined` | No | — |
+| `body` | `undefined` | No | — |
+
+Credit-aware operation: served_address; a valid address is served that the workspace does not already own (the email of a revealed or saved person, and an address charged before, are free). Check the workspace balance and the provider response before repeating the request.
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  full_name?: string,
+  first_name?: string,
+  last_name?: string,
+  domain?: string,
+  company?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+| `metadata` | `object` | Yes | — |
+| `errors` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email: string | null,
+  status: valid | not_found,
+  account: string | null,
+  domain: string | null,
+  domain_status: valid | invalid | accept_all | disposable | unknown | null,
+  smtp_provider: string | null,
+  free_email: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  timestamp: string,
+  credits?: {
+    email_search?: number,
+    email_verification?: number,
+    reset_at?: string | null,
+    wallet_usd?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  name: VALIDATION_ERROR | UNAUTHORIZED | PAYMENT_REQUIRED | FORBIDDEN | NOT_FOUND | NOT_SAVED | TIMEOUT | REQUEST_TIMEOUT | CONFLICT | GONE | LIST_TOO_LARGE | TOO_MANY_LISTS | LIMIT_REACHED | RATE_LIMIT | TOO_MANY_CONCURRENT_REQUESTS | INTERNAL_ERROR | SAVE_FAILED | EXPORT_FAILED | UPSTREAM_ERROR | UNAVAILABLE | bulk_action_running | VERIFICATION_ERROR,
+  message: string,
+  payload?: {
+    code?: unknown_field | conflicting_fields | missing_field | wrong_type | value_not_allowed | out_of_range | invalid_format | invalid_value | session_required | admin_required | idempotency_key_reused | idempotency_in_progress | idempotency_response_unavailable | idempotency_outcome_unknown | ai_daily_limit | idempotency_unavailable | bulk_action_running | invalid_state | limit_reached | results_unavailable | results_expired | rate_limit_exceeded | job_exceeds_plan_limit | billing_operation_in_progress | cancellation_cooling_down | payment_state_unknown | temporarily_disabled | slug_taken | payment_captured_update_failed | payment_processing_failed | payment_declined | use_checkout | use_fastspring_order | use_phone_addon_update | phone_addon_requires_plan | not_eligible | plan_not_found | billing_cycle_not_found | subscription_not_found | no_stripe_customer | account_not_owned | coupon_invalid | coupon_own_workspace | account_not_new | coupon_already_applied | retention_offer_invalid | payout_profile_missing | minimum_balance | payout_request_open | payout_profile_conflict | already_pending | not_reviewable | email_taken | phone_taken | not_required | deletion_blocked | already_verified | expired | no_bounce | already_kept | cannot_reactivate | in_progress | charge_lock_busy | already_member | already_invited | cannot_remove_admin | invite_limit_reached | workspace_required | integration_not_connected | integration_paused | activation_blocked | connection_owner_only | spreadsheet_missing | push_all_starting | vendor_auth_failed | vendor_permission_missing | vendor_rate_limited | vendor_unavailable | vendor_rejected | creator_removed | creator_mismatch | credential_in_query | ticket_invalid | token_expired | too_many_tickets | too_many_streams | oauth_exchange_failed | email_missing | mailbox_error | not_draft | not_launched | sequence_not_draft | sequence_completed | plan_required | mailbox_missing | mailbox_disconnected | mailbox_inactive | mailbox_bounce_rate | dns_invalid | no_steps | first_step_subject_missing | schedule_missing | step_body_empty | no_leads | step_limit | last_step | last_variant | not_a_permutation | liquid_syntax | lead_opted_out | liquid_render_failed | attachment_limit | upload_not_found | upload_purpose_mismatch | default_schedule | folder_cycle | mailbox_send_failed | too_many_recipients | already_exists,
+    field?: string,
+    received_value?: JsonValue,
+    received_type?: string,
+    invalid_values?: JsonValue,
+    allowed_values?: (string | number)[],
+    enum?: string,
+    did_you_mean?: string,
+    suggested_values?: {
+      value: JsonValue,
+      suggestions: string[]
+    }[],
+    position?: number,
+    allowed_fields?: string[],
+    constraints?: Record<string, string>
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verificationsCancel
+
+`email.verificationsCancel`
+
+Cancel Email Verification. Credit cost: none.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getprospect.api.email.verificationsCancel({
+	path: { id: 'x' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `undefined` | No | — |
+| `headers` | `undefined` | No | — |
+| `body` | `undefined` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+| `metadata` | `object` | Yes | — |
+| `errors` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  source: api | file | paste | null,
+  status: queued | counting | awaiting_confirmation | verifying | assembling | completed | failed | cancelled,
+  stopped_reason: string | null,
+  auto_start_blocked: {
+    at: string,
+    reason: credits
+  } | null,
+  counts: {
+    total_rows: number,
+    parsed_rows: number,
+    billable: number,
+    duplicates: number,
+    invalid_syntax: number,
+    blank: number,
+    verified: number,
+    valid: number,
+    invalid: number,
+    accept_all: number,
+    unknown: number
+  },
+  batches: {
+    total: number,
+    done: number
+  },
+  progress_percent: number,
+  result_files: {
+    all: {
+      url: string
+    } | null,
+    valid: {
+      url: string
+    } | null,
+    invalid: {
+      url: string
+    } | null
+  } | null,
+  result_expires_at: string | null,
+  results_expires_at: string | null,
+  results_available: boolean,
+  results_unavailable_reason: too_large | not_stored | expired | null,
+  links: {
+    self: string,
+    job: string,
+    results: string | null
+  },
+  owner: {
+    id: string,
+    first_name: string | null,
+    last_name: string | null,
+    photo_url: string | null
+  } | null,
+  created_by: {
+    id: string,
+    name: string | null
+  } | null,
+  error: string | null,
+  created_at: string | null,
+  updated_at: string | null
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  timestamp: string
+}
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  name: VALIDATION_ERROR | UNAUTHORIZED | PAYMENT_REQUIRED | FORBIDDEN | NOT_FOUND | NOT_SAVED | TIMEOUT | REQUEST_TIMEOUT | CONFLICT | GONE | LIST_TOO_LARGE | TOO_MANY_LISTS | LIMIT_REACHED | RATE_LIMIT | TOO_MANY_CONCURRENT_REQUESTS | INTERNAL_ERROR | SAVE_FAILED | EXPORT_FAILED | UPSTREAM_ERROR | UNAVAILABLE | bulk_action_running | VERIFICATION_ERROR,
+  message: string,
+  payload?: {
+    code?: unknown_field | conflicting_fields | missing_field | wrong_type | value_not_allowed | out_of_range | invalid_format | invalid_value | session_required | admin_required | idempotency_key_reused | idempotency_in_progress | idempotency_response_unavailable | idempotency_outcome_unknown | ai_daily_limit | idempotency_unavailable | bulk_action_running | invalid_state | limit_reached | results_unavailable | results_expired | rate_limit_exceeded | job_exceeds_plan_limit | billing_operation_in_progress | cancellation_cooling_down | payment_state_unknown | temporarily_disabled | slug_taken | payment_captured_update_failed | payment_processing_failed | payment_declined | use_checkout | use_fastspring_order | use_phone_addon_update | phone_addon_requires_plan | not_eligible | plan_not_found | billing_cycle_not_found | subscription_not_found | no_stripe_customer | account_not_owned | coupon_invalid | coupon_own_workspace | account_not_new | coupon_already_applied | retention_offer_invalid | payout_profile_missing | minimum_balance | payout_request_open | payout_profile_conflict | already_pending | not_reviewable | email_taken | phone_taken | not_required | deletion_blocked | already_verified | expired | no_bounce | already_kept | cannot_reactivate | in_progress | charge_lock_busy | already_member | already_invited | cannot_remove_admin | invite_limit_reached | workspace_required | integration_not_connected | integration_paused | activation_blocked | connection_owner_only | spreadsheet_missing | push_all_starting | vendor_auth_failed | vendor_permission_missing | vendor_rate_limited | vendor_unavailable | vendor_rejected | creator_removed | creator_mismatch | credential_in_query | ticket_invalid | token_expired | too_many_tickets | too_many_streams | oauth_exchange_failed | email_missing | mailbox_error | not_draft | not_launched | sequence_not_draft | sequence_completed | plan_required | mailbox_missing | mailbox_disconnected | mailbox_inactive | mailbox_bounce_rate | dns_invalid | no_steps | first_step_subject_missing | schedule_missing | step_body_empty | no_leads | step_limit | last_step | last_variant | not_a_permutation | liquid_syntax | lead_opted_out | liquid_render_failed | attachment_limit | upload_not_found | upload_purpose_mismatch | default_schedule | folder_cycle | mailbox_send_failed | too_many_recipients | already_exists,
+    field?: string,
+    received_value?: JsonValue,
+    received_type?: string,
+    invalid_values?: JsonValue,
+    allowed_values?: (string | number)[],
+    enum?: string,
+    did_you_mean?: string,
+    suggested_values?: {
+      value: JsonValue,
+      suggestions: string[]
+    }[],
+    position?: number,
+    allowed_fields?: string[],
+    constraints?: Record<string, string>
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verificationsCreate
+
+`email.verificationsCreate`
+
+Create Email Verification. Credit cost: billable_row (when a `data.emails` job starts on its own after counting, for `counts.billable`; `unknown` rows and rows never verified are refunded when the job ends (a `file_key` job charges at `email_verifications_start`)).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getprospect.api.email.verificationsCreate({
+	headers: { idempotencyKey: 'stable-test-key' },
+	body: {
+		data: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `undefined` | No | — |
+| `query` | `undefined` | No | — |
+| `headers` | `object` | No | — |
+| `body` | `object` | Yes | — |
+
+Credit-aware operation: billable_row; when a `data.emails` job starts on its own after counting, for `counts.billable`; `unknown` rows and rows never verified are refunded when the job ends (a `file_key` job charges at `email_verifications_start`). Check the workspace balance and the provider response before repeating the request.
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+  idempotencyKey?: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    emails?: string[],
+    file_key?: string,
+    name?: string,
+    email_column?: number,
+    source?: file | paste
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+| `metadata` | `object` | Yes | — |
+| `errors` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  source: api | file | paste | null,
+  status: queued | counting | awaiting_confirmation | verifying | assembling | completed | failed | cancelled,
+  stopped_reason: string | null,
+  auto_start_blocked: {
+    at: string,
+    reason: credits
+  } | null,
+  counts: {
+    total_rows: number,
+    parsed_rows: number,
+    billable: number,
+    duplicates: number,
+    invalid_syntax: number,
+    blank: number,
+    verified: number,
+    valid: number,
+    invalid: number,
+    accept_all: number,
+    unknown: number
+  },
+  batches: {
+    total: number,
+    done: number
+  },
+  progress_percent: number,
+  result_files: {
+    all: {
+      url: string
+    } | null,
+    valid: {
+      url: string
+    } | null,
+    invalid: {
+      url: string
+    } | null
+  } | null,
+  result_expires_at: string | null,
+  results_expires_at: string | null,
+  results_available: boolean,
+  results_unavailable_reason: too_large | not_stored | expired | null,
+  links: {
+    self: string,
+    job: string,
+    results: string | null
+  },
+  owner: {
+    id: string,
+    first_name: string | null,
+    last_name: string | null,
+    photo_url: string | null
+  } | null,
+  created_by: {
+    id: string,
+    name: string | null
+  } | null,
+  error: string | null,
+  created_at: string | null,
+  updated_at: string | null
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  timestamp: string
+}
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  name: VALIDATION_ERROR | UNAUTHORIZED | PAYMENT_REQUIRED | FORBIDDEN | NOT_FOUND | NOT_SAVED | TIMEOUT | REQUEST_TIMEOUT | CONFLICT | GONE | LIST_TOO_LARGE | TOO_MANY_LISTS | LIMIT_REACHED | RATE_LIMIT | TOO_MANY_CONCURRENT_REQUESTS | INTERNAL_ERROR | SAVE_FAILED | EXPORT_FAILED | UPSTREAM_ERROR | UNAVAILABLE | bulk_action_running | VERIFICATION_ERROR,
+  message: string,
+  payload?: {
+    code?: unknown_field | conflicting_fields | missing_field | wrong_type | value_not_allowed | out_of_range | invalid_format | invalid_value | session_required | admin_required | idempotency_key_reused | idempotency_in_progress | idempotency_response_unavailable | idempotency_outcome_unknown | ai_daily_limit | idempotency_unavailable | bulk_action_running | invalid_state | limit_reached | results_unavailable | results_expired | rate_limit_exceeded | job_exceeds_plan_limit | billing_operation_in_progress | cancellation_cooling_down | payment_state_unknown | temporarily_disabled | slug_taken | payment_captured_update_failed | payment_processing_failed | payment_declined | use_checkout | use_fastspring_order | use_phone_addon_update | phone_addon_requires_plan | not_eligible | plan_not_found | billing_cycle_not_found | subscription_not_found | no_stripe_customer | account_not_owned | coupon_invalid | coupon_own_workspace | account_not_new | coupon_already_applied | retention_offer_invalid | payout_profile_missing | minimum_balance | payout_request_open | payout_profile_conflict | already_pending | not_reviewable | email_taken | phone_taken | not_required | deletion_blocked | already_verified | expired | no_bounce | already_kept | cannot_reactivate | in_progress | charge_lock_busy | already_member | already_invited | cannot_remove_admin | invite_limit_reached | workspace_required | integration_not_connected | integration_paused | activation_blocked | connection_owner_only | spreadsheet_missing | push_all_starting | vendor_auth_failed | vendor_permission_missing | vendor_rate_limited | vendor_unavailable | vendor_rejected | creator_removed | creator_mismatch | credential_in_query | ticket_invalid | token_expired | too_many_tickets | too_many_streams | oauth_exchange_failed | email_missing | mailbox_error | not_draft | not_launched | sequence_not_draft | sequence_completed | plan_required | mailbox_missing | mailbox_disconnected | mailbox_inactive | mailbox_bounce_rate | dns_invalid | no_steps | first_step_subject_missing | schedule_missing | step_body_empty | no_leads | step_limit | last_step | last_variant | not_a_permutation | liquid_syntax | lead_opted_out | liquid_render_failed | attachment_limit | upload_not_found | upload_purpose_mismatch | default_schedule | folder_cycle | mailbox_send_failed | too_many_recipients | already_exists,
+    field?: string,
+    received_value?: JsonValue,
+    received_type?: string,
+    invalid_values?: JsonValue,
+    allowed_values?: (string | number)[],
+    enum?: string,
+    did_you_mean?: string,
+    suggested_values?: {
+      value: JsonValue,
+      suggestions: string[]
+    }[],
+    position?: number,
+    allowed_fields?: string[],
+    constraints?: Record<string, string>
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verificationsGet
+
+`email.verificationsGet`
+
+Get Email Verification. Credit cost: none.
+
+**Risk:** `read`
+
+```ts
+await corsair.getprospect.api.email.verificationsGet({
+	path: { id: 'x' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `undefined` | No | — |
+| `headers` | `undefined` | No | — |
+| `body` | `undefined` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+| `metadata` | `object` | Yes | — |
+| `errors` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  source: api | file | paste | null,
+  status: queued | counting | awaiting_confirmation | verifying | assembling | completed | failed | cancelled,
+  stopped_reason: string | null,
+  auto_start_blocked: {
+    at: string,
+    reason: credits
+  } | null,
+  counts: {
+    total_rows: number,
+    parsed_rows: number,
+    billable: number,
+    duplicates: number,
+    invalid_syntax: number,
+    blank: number,
+    verified: number,
+    valid: number,
+    invalid: number,
+    accept_all: number,
+    unknown: number
+  },
+  batches: {
+    total: number,
+    done: number
+  },
+  progress_percent: number,
+  result_files: {
+    all: {
+      url: string
+    } | null,
+    valid: {
+      url: string
+    } | null,
+    invalid: {
+      url: string
+    } | null
+  } | null,
+  result_expires_at: string | null,
+  results_expires_at: string | null,
+  results_available: boolean,
+  results_unavailable_reason: too_large | not_stored | expired | null,
+  links: {
+    self: string,
+    job: string,
+    results: string | null
+  },
+  owner: {
+    id: string,
+    first_name: string | null,
+    last_name: string | null,
+    photo_url: string | null
+  } | null,
+  created_by: {
+    id: string,
+    name: string | null
+  } | null,
+  error: string | null,
+  created_at: string | null,
+  updated_at: string | null
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  timestamp: string
+}
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  name: VALIDATION_ERROR | UNAUTHORIZED | PAYMENT_REQUIRED | FORBIDDEN | NOT_FOUND | NOT_SAVED | TIMEOUT | REQUEST_TIMEOUT | CONFLICT | GONE | LIST_TOO_LARGE | TOO_MANY_LISTS | LIMIT_REACHED | RATE_LIMIT | TOO_MANY_CONCURRENT_REQUESTS | INTERNAL_ERROR | SAVE_FAILED | EXPORT_FAILED | UPSTREAM_ERROR | UNAVAILABLE | bulk_action_running | VERIFICATION_ERROR,
+  message: string,
+  payload?: {
+    code?: unknown_field | conflicting_fields | missing_field | wrong_type | value_not_allowed | out_of_range | invalid_format | invalid_value | session_required | admin_required | idempotency_key_reused | idempotency_in_progress | idempotency_response_unavailable | idempotency_outcome_unknown | ai_daily_limit | idempotency_unavailable | bulk_action_running | invalid_state | limit_reached | results_unavailable | results_expired | rate_limit_exceeded | job_exceeds_plan_limit | billing_operation_in_progress | cancellation_cooling_down | payment_state_unknown | temporarily_disabled | slug_taken | payment_captured_update_failed | payment_processing_failed | payment_declined | use_checkout | use_fastspring_order | use_phone_addon_update | phone_addon_requires_plan | not_eligible | plan_not_found | billing_cycle_not_found | subscription_not_found | no_stripe_customer | account_not_owned | coupon_invalid | coupon_own_workspace | account_not_new | coupon_already_applied | retention_offer_invalid | payout_profile_missing | minimum_balance | payout_request_open | payout_profile_conflict | already_pending | not_reviewable | email_taken | phone_taken | not_required | deletion_blocked | already_verified | expired | no_bounce | already_kept | cannot_reactivate | in_progress | charge_lock_busy | already_member | already_invited | cannot_remove_admin | invite_limit_reached | workspace_required | integration_not_connected | integration_paused | activation_blocked | connection_owner_only | spreadsheet_missing | push_all_starting | vendor_auth_failed | vendor_permission_missing | vendor_rate_limited | vendor_unavailable | vendor_rejected | creator_removed | creator_mismatch | credential_in_query | ticket_invalid | token_expired | too_many_tickets | too_many_streams | oauth_exchange_failed | email_missing | mailbox_error | not_draft | not_launched | sequence_not_draft | sequence_completed | plan_required | mailbox_missing | mailbox_disconnected | mailbox_inactive | mailbox_bounce_rate | dns_invalid | no_steps | first_step_subject_missing | schedule_missing | step_body_empty | no_leads | step_limit | last_step | last_variant | not_a_permutation | liquid_syntax | lead_opted_out | liquid_render_failed | attachment_limit | upload_not_found | upload_purpose_mismatch | default_schedule | folder_cycle | mailbox_send_failed | too_many_recipients | already_exists,
+    field?: string,
+    received_value?: JsonValue,
+    received_type?: string,
+    invalid_values?: JsonValue,
+    allowed_values?: (string | number)[],
+    enum?: string,
+    did_you_mean?: string,
+    suggested_values?: {
+      value: JsonValue,
+      suggestions: string[]
+    }[],
+    position?: number,
+    allowed_fields?: string[],
+    constraints?: Record<string, string>
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verificationsHistoryList
+
+`email.verificationsHistoryList`
+
+List Verification History. Credit cost: none.
+
+**Risk:** `read`
+
+```ts
+await corsair.getprospect.api.email.verificationsHistoryList({
+	query: { page: 1, per_page: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `undefined` | No | — |
+| `query` | `object` | No | — |
+| `headers` | `undefined` | No | — |
+| `body` | `undefined` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  page?: number,
+  per_page?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object[]` | Yes | — |
+| `metadata` | `object` | Yes | — |
+| `errors` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  email: string,
+  status: valid | invalid | accept_all | unknown,
+  provider: string,
+  domain: string,
+  free_email: boolean | null,
+  owner: {
+    id: string,
+    first_name: string | null,
+    last_name: string | null,
+    photo_url: string | null
+  } | null,
+  verified_by: {
+    id: string,
+    name: string | null
+  } | null,
+  created_at: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  timestamp: string,
+  pagination: {
+    page: number,
+    per_page: number,
+    total_pages: number,
+    total_count: number,
+    max_page?: number,
+    truncated?: boolean,
+    page_size: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  name: VALIDATION_ERROR | UNAUTHORIZED | PAYMENT_REQUIRED | FORBIDDEN | NOT_FOUND | NOT_SAVED | TIMEOUT | REQUEST_TIMEOUT | CONFLICT | GONE | LIST_TOO_LARGE | TOO_MANY_LISTS | LIMIT_REACHED | RATE_LIMIT | TOO_MANY_CONCURRENT_REQUESTS | INTERNAL_ERROR | SAVE_FAILED | EXPORT_FAILED | UPSTREAM_ERROR | UNAVAILABLE | bulk_action_running | VERIFICATION_ERROR,
+  message: string,
+  payload?: {
+    code?: unknown_field | conflicting_fields | missing_field | wrong_type | value_not_allowed | out_of_range | invalid_format | invalid_value | session_required | admin_required | idempotency_key_reused | idempotency_in_progress | idempotency_response_unavailable | idempotency_outcome_unknown | ai_daily_limit | idempotency_unavailable | bulk_action_running | invalid_state | limit_reached | results_unavailable | results_expired | rate_limit_exceeded | job_exceeds_plan_limit | billing_operation_in_progress | cancellation_cooling_down | payment_state_unknown | temporarily_disabled | slug_taken | payment_captured_update_failed | payment_processing_failed | payment_declined | use_checkout | use_fastspring_order | use_phone_addon_update | phone_addon_requires_plan | not_eligible | plan_not_found | billing_cycle_not_found | subscription_not_found | no_stripe_customer | account_not_owned | coupon_invalid | coupon_own_workspace | account_not_new | coupon_already_applied | retention_offer_invalid | payout_profile_missing | minimum_balance | payout_request_open | payout_profile_conflict | already_pending | not_reviewable | email_taken | phone_taken | not_required | deletion_blocked | already_verified | expired | no_bounce | already_kept | cannot_reactivate | in_progress | charge_lock_busy | already_member | already_invited | cannot_remove_admin | invite_limit_reached | workspace_required | integration_not_connected | integration_paused | activation_blocked | connection_owner_only | spreadsheet_missing | push_all_starting | vendor_auth_failed | vendor_permission_missing | vendor_rate_limited | vendor_unavailable | vendor_rejected | creator_removed | creator_mismatch | credential_in_query | ticket_invalid | token_expired | too_many_tickets | too_many_streams | oauth_exchange_failed | email_missing | mailbox_error | not_draft | not_launched | sequence_not_draft | sequence_completed | plan_required | mailbox_missing | mailbox_disconnected | mailbox_inactive | mailbox_bounce_rate | dns_invalid | no_steps | first_step_subject_missing | schedule_missing | step_body_empty | no_leads | step_limit | last_step | last_variant | not_a_permutation | liquid_syntax | lead_opted_out | liquid_render_failed | attachment_limit | upload_not_found | upload_purpose_mismatch | default_schedule | folder_cycle | mailbox_send_failed | too_many_recipients | already_exists,
+    field?: string,
+    received_value?: JsonValue,
+    received_type?: string,
+    invalid_values?: JsonValue,
+    allowed_values?: (string | number)[],
+    enum?: string,
+    did_you_mean?: string,
+    suggested_values?: {
+      value: JsonValue,
+      suggestions: string[]
+    }[],
+    position?: number,
+    allowed_fields?: string[],
+    constraints?: Record<string, string>
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verificationsInspect
+
+`email.verificationsInspect`
+
+Inspect Email File. Credit cost: none.
+
+**Risk:** `read`
+
+```ts
+await corsair.getprospect.api.email.verificationsInspect({
+	body: {
+		data: { file_key: 'x' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `undefined` | No | — |
+| `query` | `undefined` | No | — |
+| `headers` | `undefined` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    file_key: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+| `metadata` | `object` | Yes | — |
+| `errors` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  headers: string[],
+  preview: string[][],
+  delimiter: string | null,
+  encoding: string,
+  has_header: boolean,
+  email_column_candidates: {
+    index: number,
+    header: string | null,
+    sample: string
+  }[],
+  suggested_email_column: number | null
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  timestamp: string
+}
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  name: VALIDATION_ERROR | UNAUTHORIZED | PAYMENT_REQUIRED | FORBIDDEN | NOT_FOUND | NOT_SAVED | TIMEOUT | REQUEST_TIMEOUT | CONFLICT | GONE | LIST_TOO_LARGE | TOO_MANY_LISTS | LIMIT_REACHED | RATE_LIMIT | TOO_MANY_CONCURRENT_REQUESTS | INTERNAL_ERROR | SAVE_FAILED | EXPORT_FAILED | UPSTREAM_ERROR | UNAVAILABLE | bulk_action_running | VERIFICATION_ERROR,
+  message: string,
+  payload?: {
+    code?: unknown_field | conflicting_fields | missing_field | wrong_type | value_not_allowed | out_of_range | invalid_format | invalid_value | session_required | admin_required | idempotency_key_reused | idempotency_in_progress | idempotency_response_unavailable | idempotency_outcome_unknown | ai_daily_limit | idempotency_unavailable | bulk_action_running | invalid_state | limit_reached | results_unavailable | results_expired | rate_limit_exceeded | job_exceeds_plan_limit | billing_operation_in_progress | cancellation_cooling_down | payment_state_unknown | temporarily_disabled | slug_taken | payment_captured_update_failed | payment_processing_failed | payment_declined | use_checkout | use_fastspring_order | use_phone_addon_update | phone_addon_requires_plan | not_eligible | plan_not_found | billing_cycle_not_found | subscription_not_found | no_stripe_customer | account_not_owned | coupon_invalid | coupon_own_workspace | account_not_new | coupon_already_applied | retention_offer_invalid | payout_profile_missing | minimum_balance | payout_request_open | payout_profile_conflict | already_pending | not_reviewable | email_taken | phone_taken | not_required | deletion_blocked | already_verified | expired | no_bounce | already_kept | cannot_reactivate | in_progress | charge_lock_busy | already_member | already_invited | cannot_remove_admin | invite_limit_reached | workspace_required | integration_not_connected | integration_paused | activation_blocked | connection_owner_only | spreadsheet_missing | push_all_starting | vendor_auth_failed | vendor_permission_missing | vendor_rate_limited | vendor_unavailable | vendor_rejected | creator_removed | creator_mismatch | credential_in_query | ticket_invalid | token_expired | too_many_tickets | too_many_streams | oauth_exchange_failed | email_missing | mailbox_error | not_draft | not_launched | sequence_not_draft | sequence_completed | plan_required | mailbox_missing | mailbox_disconnected | mailbox_inactive | mailbox_bounce_rate | dns_invalid | no_steps | first_step_subject_missing | schedule_missing | step_body_empty | no_leads | step_limit | last_step | last_variant | not_a_permutation | liquid_syntax | lead_opted_out | liquid_render_failed | attachment_limit | upload_not_found | upload_purpose_mismatch | default_schedule | folder_cycle | mailbox_send_failed | too_many_recipients | already_exists,
+    field?: string,
+    received_value?: JsonValue,
+    received_type?: string,
+    invalid_values?: JsonValue,
+    allowed_values?: (string | number)[],
+    enum?: string,
+    did_you_mean?: string,
+    suggested_values?: {
+      value: JsonValue,
+      suggestions: string[]
+    }[],
+    position?: number,
+    allowed_fields?: string[],
+    constraints?: Record<string, string>
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verificationsList
+
+`email.verificationsList`
+
+List Email Verifications. Credit cost: none.
+
+**Risk:** `read`
+
+```ts
+await corsair.getprospect.api.email.verificationsList({
+	query: {
+		page: 1,
+		per_page: 1,
+		query: 'x',
+		owner: 'x',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `undefined` | No | — |
+| `query` | `object` | No | — |
+| `headers` | `undefined` | No | — |
+| `body` | `undefined` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  page?: number,
+  per_page?: number,
+  query?: string,
+  owner?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object[]` | Yes | — |
+| `metadata` | `object` | Yes | — |
+| `errors` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  source: api | file | paste | null,
+  status: queued | counting | awaiting_confirmation | verifying | assembling | completed | failed | cancelled,
+  stopped_reason: string | null,
+  auto_start_blocked: {
+    at: string,
+    reason: credits
+  } | null,
+  counts: {
+    total_rows: number,
+    parsed_rows: number,
+    billable: number,
+    duplicates: number,
+    invalid_syntax: number,
+    blank: number,
+    verified: number,
+    valid: number,
+    invalid: number,
+    accept_all: number,
+    unknown: number
+  },
+  batches: {
+    total: number,
+    done: number
+  },
+  progress_percent: number,
+  result_files: {
+    all: {
+      url: string
+    } | null,
+    valid: {
+      url: string
+    } | null,
+    invalid: {
+      url: string
+    } | null
+  } | null,
+  result_expires_at: string | null,
+  results_expires_at: string | null,
+  results_available: boolean,
+  results_unavailable_reason: too_large | not_stored | expired | null,
+  links: {
+    self: string,
+    job: string,
+    results: string | null
+  },
+  owner: {
+    id: string,
+    first_name: string | null,
+    last_name: string | null,
+    photo_url: string | null
+  } | null,
+  created_by: {
+    id: string,
+    name: string | null
+  } | null,
+  error: string | null,
+  created_at: string | null,
+  updated_at: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  timestamp: string,
+  pagination: {
+    page: number,
+    per_page: number,
+    total_pages: number,
+    total_count: number,
+    max_page?: number,
+    truncated?: boolean,
+    page_size: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  name: VALIDATION_ERROR | UNAUTHORIZED | PAYMENT_REQUIRED | FORBIDDEN | NOT_FOUND | NOT_SAVED | TIMEOUT | REQUEST_TIMEOUT | CONFLICT | GONE | LIST_TOO_LARGE | TOO_MANY_LISTS | LIMIT_REACHED | RATE_LIMIT | TOO_MANY_CONCURRENT_REQUESTS | INTERNAL_ERROR | SAVE_FAILED | EXPORT_FAILED | UPSTREAM_ERROR | UNAVAILABLE | bulk_action_running | VERIFICATION_ERROR,
+  message: string,
+  payload?: {
+    code?: unknown_field | conflicting_fields | missing_field | wrong_type | value_not_allowed | out_of_range | invalid_format | invalid_value | session_required | admin_required | idempotency_key_reused | idempotency_in_progress | idempotency_response_unavailable | idempotency_outcome_unknown | ai_daily_limit | idempotency_unavailable | bulk_action_running | invalid_state | limit_reached | results_unavailable | results_expired | rate_limit_exceeded | job_exceeds_plan_limit | billing_operation_in_progress | cancellation_cooling_down | payment_state_unknown | temporarily_disabled | slug_taken | payment_captured_update_failed | payment_processing_failed | payment_declined | use_checkout | use_fastspring_order | use_phone_addon_update | phone_addon_requires_plan | not_eligible | plan_not_found | billing_cycle_not_found | subscription_not_found | no_stripe_customer | account_not_owned | coupon_invalid | coupon_own_workspace | account_not_new | coupon_already_applied | retention_offer_invalid | payout_profile_missing | minimum_balance | payout_request_open | payout_profile_conflict | already_pending | not_reviewable | email_taken | phone_taken | not_required | deletion_blocked | already_verified | expired | no_bounce | already_kept | cannot_reactivate | in_progress | charge_lock_busy | already_member | already_invited | cannot_remove_admin | invite_limit_reached | workspace_required | integration_not_connected | integration_paused | activation_blocked | connection_owner_only | spreadsheet_missing | push_all_starting | vendor_auth_failed | vendor_permission_missing | vendor_rate_limited | vendor_unavailable | vendor_rejected | creator_removed | creator_mismatch | credential_in_query | ticket_invalid | token_expired | too_many_tickets | too_many_streams | oauth_exchange_failed | email_missing | mailbox_error | not_draft | not_launched | sequence_not_draft | sequence_completed | plan_required | mailbox_missing | mailbox_disconnected | mailbox_inactive | mailbox_bounce_rate | dns_invalid | no_steps | first_step_subject_missing | schedule_missing | step_body_empty | no_leads | step_limit | last_step | last_variant | not_a_permutation | liquid_syntax | lead_opted_out | liquid_render_failed | attachment_limit | upload_not_found | upload_purpose_mismatch | default_schedule | folder_cycle | mailbox_send_failed | too_many_recipients | already_exists,
+    field?: string,
+    received_value?: JsonValue,
+    received_type?: string,
+    invalid_values?: JsonValue,
+    allowed_values?: (string | number)[],
+    enum?: string,
+    did_you_mean?: string,
+    suggested_values?: {
+      value: JsonValue,
+      suggestions: string[]
+    }[],
+    position?: number,
+    allowed_fields?: string[],
+    constraints?: Record<string, string>
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verificationsResults
+
+`email.verificationsResults`
+
+Get Email Verification Results. Credit cost: none.
+
+**Risk:** `read`
+
+```ts
+await corsair.getprospect.api.email.verificationsResults({
+	path: { id: 'x' },
+	query: {
+		cursor: 'x',
+		limit: 1,
+		status: 'valid',
+		q: 'x',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `headers` | `undefined` | No | — |
+| `body` | `undefined` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  cursor?: string,
+  limit?: number,
+  status?: valid | invalid | accept_all | unknown,
+  q?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object[]` | Yes | — |
+| `metadata` | `object` | Yes | — |
+| `errors` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email: string,
+  status: valid | invalid | accept_all | unknown,
+  account: string,
+  domain: string,
+  domain_status: string,
+  smtp_provider: string,
+  provider: string,
+  free_email: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  timestamp: string,
+  pagination: {
+    next_cursor: string | null,
+    limit: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  name: VALIDATION_ERROR | UNAUTHORIZED | PAYMENT_REQUIRED | FORBIDDEN | NOT_FOUND | NOT_SAVED | TIMEOUT | REQUEST_TIMEOUT | CONFLICT | GONE | LIST_TOO_LARGE | TOO_MANY_LISTS | LIMIT_REACHED | RATE_LIMIT | TOO_MANY_CONCURRENT_REQUESTS | INTERNAL_ERROR | SAVE_FAILED | EXPORT_FAILED | UPSTREAM_ERROR | UNAVAILABLE | bulk_action_running | VERIFICATION_ERROR,
+  message: string,
+  payload?: {
+    code?: unknown_field | conflicting_fields | missing_field | wrong_type | value_not_allowed | out_of_range | invalid_format | invalid_value | session_required | admin_required | idempotency_key_reused | idempotency_in_progress | idempotency_response_unavailable | idempotency_outcome_unknown | ai_daily_limit | idempotency_unavailable | bulk_action_running | invalid_state | limit_reached | results_unavailable | results_expired | rate_limit_exceeded | job_exceeds_plan_limit | billing_operation_in_progress | cancellation_cooling_down | payment_state_unknown | temporarily_disabled | slug_taken | payment_captured_update_failed | payment_processing_failed | payment_declined | use_checkout | use_fastspring_order | use_phone_addon_update | phone_addon_requires_plan | not_eligible | plan_not_found | billing_cycle_not_found | subscription_not_found | no_stripe_customer | account_not_owned | coupon_invalid | coupon_own_workspace | account_not_new | coupon_already_applied | retention_offer_invalid | payout_profile_missing | minimum_balance | payout_request_open | payout_profile_conflict | already_pending | not_reviewable | email_taken | phone_taken | not_required | deletion_blocked | already_verified | expired | no_bounce | already_kept | cannot_reactivate | in_progress | charge_lock_busy | already_member | already_invited | cannot_remove_admin | invite_limit_reached | workspace_required | integration_not_connected | integration_paused | activation_blocked | connection_owner_only | spreadsheet_missing | push_all_starting | vendor_auth_failed | vendor_permission_missing | vendor_rate_limited | vendor_unavailable | vendor_rejected | creator_removed | creator_mismatch | credential_in_query | ticket_invalid | token_expired | too_many_tickets | too_many_streams | oauth_exchange_failed | email_missing | mailbox_error | not_draft | not_launched | sequence_not_draft | sequence_completed | plan_required | mailbox_missing | mailbox_disconnected | mailbox_inactive | mailbox_bounce_rate | dns_invalid | no_steps | first_step_subject_missing | schedule_missing | step_body_empty | no_leads | step_limit | last_step | last_variant | not_a_permutation | liquid_syntax | lead_opted_out | liquid_render_failed | attachment_limit | upload_not_found | upload_purpose_mismatch | default_schedule | folder_cycle | mailbox_send_failed | too_many_recipients | already_exists,
+    field?: string,
+    received_value?: JsonValue,
+    received_type?: string,
+    invalid_values?: JsonValue,
+    allowed_values?: (string | number)[],
+    enum?: string,
+    did_you_mean?: string,
+    suggested_values?: {
+      value: JsonValue,
+      suggestions: string[]
+    }[],
+    position?: number,
+    allowed_fields?: string[],
+    constraints?: Record<string, string>
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verificationsStart
+
+`email.verificationsStart`
+
+Start Email Verification. Credit cost: billable_row (at start, for `counts.billable`; `unknown` rows and rows never verified are refunded when the job ends).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getprospect.api.email.verificationsStart({
+	path: { id: 'x' },
+	headers: { idempotencyKey: 'stable-test-key' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `undefined` | No | — |
+| `headers` | `object` | No | — |
+| `body` | `undefined` | No | — |
+
+Credit-aware operation: billable_row; at start, for `counts.billable`; `unknown` rows and rows never verified are refunded when the job ends. Check the workspace balance and the provider response before repeating the request.
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="headers full type">
+
+```text
+{
+  idempotencyKey?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+| `metadata` | `object` | Yes | — |
+| `errors` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  source: api | file | paste | null,
+  status: queued | counting | awaiting_confirmation | verifying | assembling | completed | failed | cancelled,
+  stopped_reason: string | null,
+  auto_start_blocked: {
+    at: string,
+    reason: credits
+  } | null,
+  counts: {
+    total_rows: number,
+    parsed_rows: number,
+    billable: number,
+    duplicates: number,
+    invalid_syntax: number,
+    blank: number,
+    verified: number,
+    valid: number,
+    invalid: number,
+    accept_all: number,
+    unknown: number
+  },
+  batches: {
+    total: number,
+    done: number
+  },
+  progress_percent: number,
+  result_files: {
+    all: {
+      url: string
+    } | null,
+    valid: {
+      url: string
+    } | null,
+    invalid: {
+      url: string
+    } | null
+  } | null,
+  result_expires_at: string | null,
+  results_expires_at: string | null,
+  results_available: boolean,
+  results_unavailable_reason: too_large | not_stored | expired | null,
+  links: {
+    self: string,
+    job: string,
+    results: string | null
+  },
+  owner: {
+    id: string,
+    first_name: string | null,
+    last_name: string | null,
+    photo_url: string | null
+  } | null,
+  created_by: {
+    id: string,
+    name: string | null
+  } | null,
+  error: string | null,
+  created_at: string | null,
+  updated_at: string | null
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  timestamp: string
+}
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  name: VALIDATION_ERROR | UNAUTHORIZED | PAYMENT_REQUIRED | FORBIDDEN | NOT_FOUND | NOT_SAVED | TIMEOUT | REQUEST_TIMEOUT | CONFLICT | GONE | LIST_TOO_LARGE | TOO_MANY_LISTS | LIMIT_REACHED | RATE_LIMIT | TOO_MANY_CONCURRENT_REQUESTS | INTERNAL_ERROR | SAVE_FAILED | EXPORT_FAILED | UPSTREAM_ERROR | UNAVAILABLE | bulk_action_running | VERIFICATION_ERROR,
+  message: string,
+  payload?: {
+    code?: unknown_field | conflicting_fields | missing_field | wrong_type | value_not_allowed | out_of_range | invalid_format | invalid_value | session_required | admin_required | idempotency_key_reused | idempotency_in_progress | idempotency_response_unavailable | idempotency_outcome_unknown | ai_daily_limit | idempotency_unavailable | bulk_action_running | invalid_state | limit_reached | results_unavailable | results_expired | rate_limit_exceeded | job_exceeds_plan_limit | billing_operation_in_progress | cancellation_cooling_down | payment_state_unknown | temporarily_disabled | slug_taken | payment_captured_update_failed | payment_processing_failed | payment_declined | use_checkout | use_fastspring_order | use_phone_addon_update | phone_addon_requires_plan | not_eligible | plan_not_found | billing_cycle_not_found | subscription_not_found | no_stripe_customer | account_not_owned | coupon_invalid | coupon_own_workspace | account_not_new | coupon_already_applied | retention_offer_invalid | payout_profile_missing | minimum_balance | payout_request_open | payout_profile_conflict | already_pending | not_reviewable | email_taken | phone_taken | not_required | deletion_blocked | already_verified | expired | no_bounce | already_kept | cannot_reactivate | in_progress | charge_lock_busy | already_member | already_invited | cannot_remove_admin | invite_limit_reached | workspace_required | integration_not_connected | integration_paused | activation_blocked | connection_owner_only | spreadsheet_missing | push_all_starting | vendor_auth_failed | vendor_permission_missing | vendor_rate_limited | vendor_unavailable | vendor_rejected | creator_removed | creator_mismatch | credential_in_query | ticket_invalid | token_expired | too_many_tickets | too_many_streams | oauth_exchange_failed | email_missing | mailbox_error | not_draft | not_launched | sequence_not_draft | sequence_completed | plan_required | mailbox_missing | mailbox_disconnected | mailbox_inactive | mailbox_bounce_rate | dns_invalid | no_steps | first_step_subject_missing | schedule_missing | step_body_empty | no_leads | step_limit | last_step | last_variant | not_a_permutation | liquid_syntax | lead_opted_out | liquid_render_failed | attachment_limit | upload_not_found | upload_purpose_mismatch | default_schedule | folder_cycle | mailbox_send_failed | too_many_recipients | already_exists,
+    field?: string,
+    received_value?: JsonValue,
+    received_type?: string,
+    invalid_values?: JsonValue,
+    allowed_values?: (string | number)[],
+    enum?: string,
+    did_you_mean?: string,
+    suggested_values?: {
+      value: JsonValue,
+      suggestions: string[]
+    }[],
+    position?: number,
+    allowed_fields?: string[],
+    constraints?: Record<string, string>
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verify
+
+`email.verify`
+
+Verify Email. Credit cost: address (a valid, invalid or accept_all verdict, once per address per workspace).
+
+**Risk:** `read`
+
+```ts
+await corsair.getprospect.api.email.verify({
+	body: {
+		data: { email: 'person@samplemail.test' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `undefined` | No | — |
+| `query` | `undefined` | No | — |
+| `headers` | `undefined` | No | — |
+| `body` | `object` | Yes | — |
+
+Credit-aware operation: address; a valid, invalid or accept_all verdict, once per address per workspace. Check the workspace balance and the provider response before repeating the request. The provider documents a lookup timeout of up to 80 seconds; wallet charges apply only to billable verdicts.
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    email: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+| `metadata` | `object` | Yes | — |
+| `errors` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email: string,
+  status: valid | invalid | accept_all | unknown,
+  account: string,
+  domain: string,
+  domain_status: string,
+  smtp_provider: string,
+  free_email: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  timestamp: string,
+  credits?: {
+    email_search?: number,
+    email_verification?: number,
+    reset_at?: string | null,
+    wallet_usd?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  name: VALIDATION_ERROR | UNAUTHORIZED | PAYMENT_REQUIRED | FORBIDDEN | NOT_FOUND | NOT_SAVED | TIMEOUT | REQUEST_TIMEOUT | CONFLICT | GONE | LIST_TOO_LARGE | TOO_MANY_LISTS | LIMIT_REACHED | RATE_LIMIT | TOO_MANY_CONCURRENT_REQUESTS | INTERNAL_ERROR | SAVE_FAILED | EXPORT_FAILED | UPSTREAM_ERROR | UNAVAILABLE | bulk_action_running | VERIFICATION_ERROR,
+  message: string,
+  payload?: {
+    code?: unknown_field | conflicting_fields | missing_field | wrong_type | value_not_allowed | out_of_range | invalid_format | invalid_value | session_required | admin_required | idempotency_key_reused | idempotency_in_progress | idempotency_response_unavailable | idempotency_outcome_unknown | ai_daily_limit | idempotency_unavailable | bulk_action_running | invalid_state | limit_reached | results_unavailable | results_expired | rate_limit_exceeded | job_exceeds_plan_limit | billing_operation_in_progress | cancellation_cooling_down | payment_state_unknown | temporarily_disabled | slug_taken | payment_captured_update_failed | payment_processing_failed | payment_declined | use_checkout | use_fastspring_order | use_phone_addon_update | phone_addon_requires_plan | not_eligible | plan_not_found | billing_cycle_not_found | subscription_not_found | no_stripe_customer | account_not_owned | coupon_invalid | coupon_own_workspace | account_not_new | coupon_already_applied | retention_offer_invalid | payout_profile_missing | minimum_balance | payout_request_open | payout_profile_conflict | already_pending | not_reviewable | email_taken | phone_taken | not_required | deletion_blocked | already_verified | expired | no_bounce | already_kept | cannot_reactivate | in_progress | charge_lock_busy | already_member | already_invited | cannot_remove_admin | invite_limit_reached | workspace_required | integration_not_connected | integration_paused | activation_blocked | connection_owner_only | spreadsheet_missing | push_all_starting | vendor_auth_failed | vendor_permission_missing | vendor_rate_limited | vendor_unavailable | vendor_rejected | creator_removed | creator_mismatch | credential_in_query | ticket_invalid | token_expired | too_many_tickets | too_many_streams | oauth_exchange_failed | email_missing | mailbox_error | not_draft | not_launched | sequence_not_draft | sequence_completed | plan_required | mailbox_missing | mailbox_disconnected | mailbox_inactive | mailbox_bounce_rate | dns_invalid | no_steps | first_step_subject_missing | schedule_missing | step_body_empty | no_leads | step_limit | last_step | last_variant | not_a_permutation | liquid_syntax | lead_opted_out | liquid_render_failed | attachment_limit | upload_not_found | upload_purpose_mismatch | default_schedule | folder_cycle | mailbox_send_failed | too_many_recipients | already_exists,
+    field?: string,
+    received_value?: JsonValue,
+    received_type?: string,
+    invalid_values?: JsonValue,
+    allowed_values?: (string | number)[],
+    enum?: string,
+    did_you_mean?: string,
+    suggested_values?: {
+      value: JsonValue,
+      suggestions: string[]
+    }[],
+    position?: number,
+    allowed_fields?: string[],
+    constraints?: Record<string, string>
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verifyGet
+
+`email.verifyGet`
+
+Verify Email (GET). Credit cost: address (a valid, invalid or accept_all verdict, once per address per workspace).
+
+**Risk:** `read`
+
+```ts
+await corsair.getprospect.api.email.verifyGet({
+	query: { email: 'person@samplemail.test' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `undefined` | No | — |
+| `query` | `object` | Yes | — |
+| `headers` | `undefined` | No | — |
+| `body` | `undefined` | No | — |
+
+Credit-aware operation: address; a valid, invalid or accept_all verdict, once per address per workspace. Check the workspace balance and the provider response before repeating the request.
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+| `metadata` | `object` | Yes | — |
+| `errors` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email: string,
+  status: valid | invalid | accept_all | unknown,
+  account: string,
+  domain: string,
+  domain_status: string,
+  smtp_provider: string,
+  free_email: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  timestamp: string,
+  credits?: {
+    email_search?: number,
+    email_verification?: number,
+    reset_at?: string | null,
+    wallet_usd?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  name: VALIDATION_ERROR | UNAUTHORIZED | PAYMENT_REQUIRED | FORBIDDEN | NOT_FOUND | NOT_SAVED | TIMEOUT | REQUEST_TIMEOUT | CONFLICT | GONE | LIST_TOO_LARGE | TOO_MANY_LISTS | LIMIT_REACHED | RATE_LIMIT | TOO_MANY_CONCURRENT_REQUESTS | INTERNAL_ERROR | SAVE_FAILED | EXPORT_FAILED | UPSTREAM_ERROR | UNAVAILABLE | bulk_action_running | VERIFICATION_ERROR,
+  message: string,
+  payload?: {
+    code?: unknown_field | conflicting_fields | missing_field | wrong_type | value_not_allowed | out_of_range | invalid_format | invalid_value | session_required | admin_required | idempotency_key_reused | idempotency_in_progress | idempotency_response_unavailable | idempotency_outcome_unknown | ai_daily_limit | idempotency_unavailable | bulk_action_running | invalid_state | limit_reached | results_unavailable | results_expired | rate_limit_exceeded | job_exceeds_plan_limit | billing_operation_in_progress | cancellation_cooling_down | payment_state_unknown | temporarily_disabled | slug_taken | payment_captured_update_failed | payment_processing_failed | payment_declined | use_checkout | use_fastspring_order | use_phone_addon_update | phone_addon_requires_plan | not_eligible | plan_not_found | billing_cycle_not_found | subscription_not_found | no_stripe_customer | account_not_owned | coupon_invalid | coupon_own_workspace | account_not_new | coupon_already_applied | retention_offer_invalid | payout_profile_missing | minimum_balance | payout_request_open | payout_profile_conflict | already_pending | not_reviewable | email_taken | phone_taken | not_required | deletion_blocked | already_verified | expired | no_bounce | already_kept | cannot_reactivate | in_progress | charge_lock_busy | already_member | already_invited | cannot_remove_admin | invite_limit_reached | workspace_required | integration_not_connected | integration_paused | activation_blocked | connection_owner_only | spreadsheet_missing | push_all_starting | vendor_auth_failed | vendor_permission_missing | vendor_rate_limited | vendor_unavailable | vendor_rejected | creator_removed | creator_mismatch | credential_in_query | ticket_invalid | token_expired | too_many_tickets | too_many_streams | oauth_exchange_failed | email_missing | mailbox_error | not_draft | not_launched | sequence_not_draft | sequence_completed | plan_required | mailbox_missing | mailbox_disconnected | mailbox_inactive | mailbox_bounce_rate | dns_invalid | no_steps | first_step_subject_missing | schedule_missing | step_body_empty | no_leads | step_limit | last_step | last_variant | not_a_permutation | liquid_syntax | lead_opted_out | liquid_render_failed | attachment_limit | upload_not_found | upload_purpose_mismatch | default_schedule | folder_cycle | mailbox_send_failed | too_many_recipients | already_exists,
+    field?: string,
+    received_value?: JsonValue,
+    received_type?: string,
+    invalid_values?: JsonValue,
+    allowed_values?: (string | number)[],
+    enum?: string,
+    did_you_mean?: string,
+    suggested_values?: {
+      value: JsonValue,
+      suggestions: string[]
+    }[],
+    position?: number,
+    allowed_fields?: string[],
+    constraints?: Record<string, string>
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,90 @@
+---
+title: "InstaBox API: Exports"
+sidebarTitle: "Exports"
+description: "InstaBox API reference for Exports: 2 `instabox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [InstaBox API reference](/plugins/instabox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`exports.download`
+
+Download a ready export as a .tar.gz (returned as a file)
+
+**Risk:** `read`
+
+```ts
+await corsair.instabox.api.exports.download({ id: 'm_k3m7q2abx5wr4hj6zpcnfa2etd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`exports.get`
+
+Get an export
+
+**Risk:** `read`
+
+```ts
+await corsair.instabox.api.exports.get({ id: 'm_k3m7q2abx5wr4hj6zpcnfa2etd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bytes` | `number \| null` | No | The archive's size, once ready. |
+| `createdAt` | `string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+| `expiresAt` | `string \| null` | No | When a ready archive is deleted, 7 days after it was built and never after the workspace's data. |
+| `fileName` | `string \| null` | No | The archive's download name: `<name>-data-<date>.tar.gz`. |
+| `id` | `string \| null` | No | `exp_...` |
+| `machineId` | `string \| null` | No | — |
+| `name` | `string \| null` | No | The sandbox's or snapshot's name when the export was asked for. |
+| `orgId` | `string \| null` | No | — |
+| `readyAt` | `string \| null` | No | — |
+| `requestedBy` | `number \| null` | No | — |
+| `savedAt` | `string \| null` | No | When the disk was saved: the sandbox's last stop or pause, or the snapshot. |
+| `sha256` | `string \| null` | No | The archive's SHA-256 (hex), once ready; also its download ETag. |
+| `snapshotId` | `string \| null` | No | — |
+| `status` | `string \| null` | No | `ready`: download it. `failed`: `error` says why; ask again. `expired`: deleted; ask again while the workspace is paused or disabled. |
+
+
+
+---
+

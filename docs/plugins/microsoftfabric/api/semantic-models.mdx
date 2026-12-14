@@ -1,0 +1,821 @@
+---
+title: "Microsoft Fabric API: Semantic Models"
+sidebarTitle: "Semantic Models"
+description: "Microsoft Fabric API reference for Semantic Models: 8 `microsoftfabric.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bindConnection
+
+`semanticModels.bindConnection`
+
+Binds a semantic model data source reference to a data connection. This API can also be used to unbind data source references.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.semanticModels.bindConnection({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	semanticModelId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	connectionBinding: {
+		id: '0b9af1bd-e974-4893-8947-d89d5a560385',
+		connectivityType: 'OnPremisesDataGateway',
+		connectionDetails: { type: 'SQL', path: 'contoso.database.windows.net;sales' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `semanticModelId` | `string` | Yes | The semantic model ID. |
+| `connectionBinding` | `object` | Yes | The details of the connection binding. |
+
+<AccordionGroup>
+<Accordion title="connectionBinding full type">
+
+```text
+{
+  id?: string,
+  connectivityType?: ShareableCloud | PersonalCloud | OnPremisesGateway | OnPremisesGatewayPersonal | VirtualNetworkGateway | StreamingVirtualNetworkGateway | Automatic | None | OnPremisesDataGateway,
+  connectionDetails: {
+    type: string,
+    path: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`semanticModels.create`
+
+Creates a semantic model in the specified workspace. The API supports three creation modes: (1) provide a `definition` for full control over the model structure, (2) provide a `creationPayload` with OneLake table URLs to create a DirectLake model, or (3) omit both to create an empty semantic model. Use `definition` or `creationPayload`. You can't use both at the same time.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.semanticModels.create({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	displayName: 'SemanticModel 1',
+	description: 'A semantic model description.',
+	definition: {
+		parts: [{ path: 'model.bim', payload: 'ew0KICAiY29tcGF0a..GVzIjogWyBdDQogIH0NCn0=', payloadType: 'InlineBase64' }, { path: 'definition.pbism', payload: 'ewogICJ2ZXJzaW9uI..NldHRpbmdzIjoge30KfQ==', payloadType: 'InlineBase64' }, { path: '.platform', payload: 'ZG90UGxhdGZvcm1CYXNlNjRTdHJpbmc=', payloadType: 'InlineBase64' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `displayName` | `string` | Yes | The semantic model display name. The display name must follow naming rules according to item type. |
+| `description` | `string` | No | The semantic model description. Maximum length is 256 characters. |
+| `folderId` | `string` | No | The folder ID. If not specified or null, the semantic model is created with the workspace as its folder. |
+| `definition` | `object` | No | Semantic model public definition object. Refer to this article for more details on the structure of the Semantic model definition. |
+| `creationPayload` | `object` | No | Creation payload for creating a semantic model without a definition. |
+| `sensitivityLabelSettings` | `object` | No | The sensitivity label settings. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  format?: string,
+  parts: {
+    path?: string,
+    payload?: string,
+    payloadType?: InlineBase64
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="creationPayload full type">
+
+```text
+{
+  oneLakeTables: string[]
+}
+```
+</Accordion>
+
+<Accordion title="sensitivityLabelSettings full type">
+
+```text
+{
+  labelId: string,
+  sensitivityLabelApplyStrategy?: ApplyOrFail | Ignore
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`semanticModels.delete`
+
+Deletes the specified semantic model.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.semanticModels.delete({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', semanticModelId: '5b218778-e7a5-4d73-8187-f10824047715' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `semanticModelId` | `string` | Yes | The semantic model ID. |
+| `hardDelete` | `boolean` | No | Specifies whether to perform a hard delete. When set to `true`, the item is permanently deleted and cannot be recovered. When set to `false` or not specified, the item is soft-deleted if the item type supports it. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`semanticModels.get`
+
+Returns properties of the specified semantic model.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.semanticModels.get({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', semanticModelId: '5b218778-e7a5-4d73-8187-f10824047715' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `semanticModelId` | `string` | Yes | The semantic model ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getDefinition
+
+`semanticModels.getDefinition`
+
+Returns the specified semantic model public definition. When you get a semantic model's public definition, the sensitivity label is not a part of the definition.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.semanticModels.getDefinition({ workspaceId: '6e335e92-a2a2-4b5a-970a-bd6a89fbb765', semanticModelId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `semanticModelId` | `string` | Yes | The semantic model ID. |
+| `format` | `string` | No | The format of the semantic model definition. <br /><br /> The following formats are allowed (case sensitive) <br /><br />* - TMDL <br /><br /> * - TMSL <br /><br /> If not specified, the default is 'TMDL'. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  definition?: {
+    format?: string | null,
+    parts?: {
+      path?: string | null,
+      payload?: string | null,
+      payloadType?: string | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`semanticModels.list`
+
+Returns a list of semantic models from the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.semanticModels.list({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `recursive` | `boolean` | No | Lists items in a folder and its nested folders, or just a folder only. True - All items in the folder and its nested folders are listed, False - Only items in the folder are listed. The default value is true. |
+| `rootFolderId` | `string` | No | This parameter allows users to filter items based on a specific root folder. If not provided, the workspace is used as the root folder. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    id?: string | null,
+    logicalId?: string | null,
+    displayName?: string | null,
+    description?: string | null,
+    type?: string | null,
+    workspaceId?: string | null,
+    folderId?: string | null,
+    tags?: {
+      id?: string | null,
+      displayName?: string | null
+    }[] | null,
+    defaultIdentity?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          userDetails?: {
+            userPrincipalName?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalDetails?: {
+            aadAppId?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          groupDetails?: {
+            groupType?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalProfileDetails?: {
+            parentPrincipal?: (recursive) | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null
+        } | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null,
+    sensitivityLabel?: {
+      id?: string | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`semanticModels.update`
+
+Updates the properties of the specified semantic model.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.semanticModels.update({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff255',
+	semanticModelId: '5b218778-e7a5-4d73-8187-f10824047751',
+	displayName: 'Semantic models\'s New name',
+	description: 'A new description for semantic model.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `semanticModelId` | `string` | Yes | The semantic model ID. |
+| `displayName` | `string` | No | The semantic model display name. The display name must follow naming rules according to item type. |
+| `description` | `string` | No | The semantic model description. Maximum length is 256 characters. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateDefinition
+
+`semanticModels.updateDefinition`
+
+Overrides the definition for the specified semantic model. Updating the semantic model's definition, does not affect its sensitivity label.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.semanticModels.updateDefinition({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	semanticModelId: '5b218778-e7a5-4d73-8187-f10824047715',
+	updateMetadata: true,
+	definition: {
+		parts: [{ path: 'model.bim', payload: 'ewogICJjb21wYXRpYmlsaXR5TGV2ZW..GVzIjogWyBdDQogIH0NCn0', payloadType: 'InlineBase64' }, { path: 'definition.pbism', payload: 'ewogICJ2ZXJzaW9uIjogIjQuMC..HRpbmdzIjoge30KfQ==', payloadType: 'InlineBase64' }, { path: '.platform', payload: 'ZG90UGxhdGZvcm1CYXNlNjRTdHJpbmc=', payloadType: 'InlineBase64' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `semanticModelId` | `string` | Yes | The semantic model ID. |
+| `updateMetadata` | `boolean` | No | When set to true and the .platform file is provided as part of the definition, the item's metadata is updated using the metadata in the .platform file |
+| `definition` | `object` | Yes | Semantic model public definition object. Refer to this article for more details on the structure of the Semantic model definition. |
+| `options` | `object` | No | Options that apply when creating a semantic model with a definition or updating a semantic model's definition. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  format?: string,
+  parts: {
+    path?: string,
+    payload?: string,
+    payloadType?: InlineBase64
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  allowPurgeData?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

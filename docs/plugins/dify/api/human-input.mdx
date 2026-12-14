@@ -1,0 +1,124 @@
+---
+title: "Dify API: Human Input"
+sidebarTitle: "Human Input"
+description: "Dify API reference for Human Input: 2 `dify.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dify API reference](/plugins/dify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getForm
+
+`humanInput.getForm`
+
+Returns the contents of a paused Human Input form. Requires web app delivery on an old Human Input node, or Initiator among the recipients of a new one. For the full sequence of Human Input calls, see Human Input Flow. Available for Chatflow, Workflow apps.
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.humanInput.getForm({ form_token: 'hif_6b0d8f2c9a4e4f1b8c7d3e2a1f0b9c8d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_token` | `string` | Yes | Access token for the paused form, returned in the `human_input_required` event from the Run Workflow or Send Chat Message endpoint in streaming mode. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expiration_time` | `number \| null \| null` | No | Unix timestamp (seconds) after which this form can no longer be submitted. |
+| `form_content` | `string \| null` | No | The form's body in Markdown, with the run's variables already filled in. Place each input where its placeholder, `{{#$output.<output_variable_name>#}}`, appears. |
+| `inputs` | `object[] \| null` | No | Form input field definitions. |
+| `resolved_default_values` | `Record<string, string> \| null` | No | Each variable default's value in this run, keyed by the `paragraph` input's `output_variable_name`. Pre-fill a field from here when its `default.type` is `variable`. Constant defaults aren't included: pre-fill those from `default.value`. Values are strings; an object or list arrives as JSON text. A variable with no value in this run comes back as `""` or with no key at all. Either way, leave the field empty. |
+| `user_actions` | `object[] \| null` | No | Available submission actions. |
+
+<AccordionGroup>
+<Accordion title="inputs full type">
+
+```text
+{
+  allowed_file_extensions?: string[] | null,
+  allowed_file_types?: string[] | null,
+  allowed_file_upload_methods?: string[] | null,
+  default?: {
+    selector?: string[] | null,
+    type?: string | null,
+    value?: string | null
+  } | null | null,
+  number_limits?: number | null,
+  option_source?: {
+    selector?: string[] | null,
+    type?: string | null,
+    value?: string[] | null
+  } | null,
+  output_variable_name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="user_actions full type">
+
+```text
+{
+  button_style?: string | null,
+  id?: string | null,
+  title?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submitForm
+
+`humanInput.submitForm`
+
+Submits the recipient's response to a paused Human Input form. On acceptance the workflow resumes; follow the resumed run with workflows.getRun (Dify's Stream Workflow Events route sends Server-Sent Events and is not in this plugin). Requires web app delivery on an old Human Input node, or Initiator among the recipients of a new one. Available for Chatflow, Workflow apps.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dify.api.humanInput.submitForm({
+	form_token: 'hif_6b0d8f2c9a4e4f1b8c7d3e2a1f0b9c8d',
+	inputs: {},
+	action: 'approve',
+	user: 'customer-10482',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_token` | `string` | Yes | Access token for the paused form, returned in the `human_input_required` event from the Run Workflow or Send Chat Message endpoint in streaming mode. |
+| `action` | `string` | Yes | ID of the action button the recipient selected. Must match one of the `id` values from the form's `user_actions` list (returned by [Get Human Input Form](https://docs.dify.ai/en/api-reference/human-input/get-human-input-form)). |
+| `inputs` | `object` | Yes | Submitted values keyed by each input's `output_variable_name`. Paragraph and select inputs take a string; a `file` input takes one file mapping; a `file-list` input takes an array of file mappings. A file mapping is `{transfer_method: local_file, upload_file_id, type}` or `{transfer_method: remote_url, url, type}`, where `type` is one of the field's `allowed_file_types`. For `local_file`, `upload_file_id` is the `id` from [Upload File](https://docs.dify.ai/en/api-reference/files/upload-file). Use a consistent `user` across the run, upload, and submit. |
+| `user` | `string` | Yes | End-user identifier, defined by your app and unique within it. Service API and web app user IDs are separate, even when identical. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). |
+
+<AccordionGroup>
+<Accordion title="inputs full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+

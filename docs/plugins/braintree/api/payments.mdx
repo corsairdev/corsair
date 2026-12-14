@@ -1,0 +1,1194 @@
+---
+title: "Braintree API: Payments"
+sidebarTitle: "Payments"
+description: "Braintree API reference for Payments: 5 `braintree.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Braintree API reference](/plugins/braintree/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## authorizeInStoreCreditCard
+
+`payments.authorizeInStoreCreditCard`
+
+Authorize an in-store credit card and return a payload that includes details of the resulting transaction.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.payments.authorizeInStoreCreditCard({
+	input: {
+		paymentMethodId: 'cGF5bWVudG1ldGhvZF8xMjM0NTY',
+		transaction: { amount: '12.34' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Top-level input fields for creating an in-store transaction by authorizing a credit card. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  apiRequestKey?: string,
+  paymentMethodId: string,
+  options?: {
+    paymentInitiatedAt?: any
+  },
+  transaction: {
+    amount: string,
+    merchantAccountId?: string,
+    orderId?: string,
+    exchangeRateQuoteId?: string,
+    purchaseOrderNumber?: string,
+    riskData?: {
+      customerBrowser?: string,
+      customerIp?: string,
+      deviceData?: string
+    },
+    customFields?: {
+      name: any,
+      value?: string
+    }[],
+    descriptor?: {
+      name?: string,
+      phone?: string,
+      url?: string
+    },
+    paymentInitiator?: ESTIMATED | ESTIMATED_MOTO | INSTALLMENT | INSTALLMENT_FIRST | MOTO | RECURRING | RECURRING_FIRST | UNSCHEDULED,
+    channel?: string,
+    customerId?: string,
+    shipping?: {
+      shippingAddress?: {
+        company?: string,
+        streetAddress?: string,
+        addressLine1?: string,
+        extendedAddress?: string,
+        addressLine2?: string,
+        firstName?: string,
+        lastName?: string,
+        locality?: string,
+        adminArea2?: string,
+        region?: string,
+        adminArea1?: string,
+        postalCode?: string,
+        countryCode?: string,
+        phone?: {
+          countryPhoneCode: string,
+          phoneNumber: string,
+          extensionNumber?: string
+        }
+      },
+      shippingAmount?: string,
+      shipsFromPostalCode?: string,
+      shippingMethod?: ELECTRONIC | GROUND | NEXT_DAY | PICKUP_IN_STORE | PRIORITY | SAME_DAY | SHIP_TO_STORE,
+      shippingTaxAmount?: string
+    },
+    tax?: {
+      taxAmount?: string,
+      taxExempt?: boolean
+    },
+    discountAmount?: string,
+    surchargeAmount?: string,
+    lineItems?: {
+      name: string,
+      kind: CREDIT | DEBIT,
+      quantity: string,
+      unitAmount: string,
+      totalAmount: string,
+      unitTaxAmount?: string,
+      taxAmount?: string,
+      discountAmount?: string,
+      unitOfMeasure?: string,
+      productCode?: string,
+      commodityCode?: string,
+      description?: string,
+      url?: string,
+      itemType?: string,
+      imageUrl?: string,
+      upc?: {
+        upcCode: string,
+        upcType: UPC_2 | UPC_5 | UPC_A | UPC_B | UPC_C | UPC_D | UPC_E
+      }
+    }[],
+    vaultPaymentMethodAfterTransacting?: {
+      when: ALWAYS | ON_SUCCESSFUL_TRANSACTION
+    },
+    customerDetails?: {
+      email?: string,
+      phoneNumber?: string,
+      firstName?: string,
+      lastName?: string
+    },
+    processingOverrides?: {
+      customerEmail?: string,
+      customerFirstName?: string,
+      customerLastName?: string,
+      customerTaxIdentifier?: string
+    },
+    industry?: {
+      lodging?: {
+        folioNumber?: string,
+        checkInDate?: string,
+        checkOutDate?: string,
+        roomRate?: string,
+        roomTax?: string,
+        noShow?: boolean,
+        advancedDeposit?: boolean,
+        fireSafe?: boolean,
+        propertyPhone?: string,
+        additionalCharges?: {
+          kind: GIFT_SHOP | LAUNDRY | MINI_BAR | OTHER | RESTAURANT | TELEPHONE,
+          amount: string
+        }[]
+      },
+      cruise?: {
+        travelPackage: CAR | FLIGHT | FLIGHT_AND_CAR | OTHER,
+        lodgingCheckInDate?: string,
+        lodgingCheckOutDate?: string,
+        departureDate?: string,
+        lodgingName?: string
+      },
+      flight?: {
+        passengerFirstName?: string,
+        passengerLastName?: string,
+        passengerMiddleInitial?: string,
+        passengerTitle?: string,
+        dateOfBirth?: string,
+        countryCode?: string,
+        issuedDate?: string,
+        travelAgencyName?: string,
+        travelAgencyCode?: string,
+        ticketNumber?: string,
+        issuingCarrierCode?: string,
+        customerCode?: string,
+        fareAmount?: string,
+        feeAmount?: string,
+        taxAmount?: string,
+        restrictedTicket: boolean,
+        arrivalDate?: string,
+        ticketIssuerAddress?: {
+          company?: string,
+          streetAddress?: string,
+          addressLine1?: string,
+          extendedAddress?: string,
+          addressLine2?: string,
+          firstName?: string,
+          lastName?: string,
+          locality?: string,
+          adminArea2?: string,
+          region?: string,
+          adminArea1?: string,
+          postalCode?: string,
+          countryCode?: string,
+          phone?: {
+            countryPhoneCode: string,
+            phoneNumber: string,
+            extensionNumber?: string
+          }
+        },
+        legs?: {
+          conjunctionTicket?: string,
+          exchangeTicket?: string,
+          couponNumber?: string,
+          serviceClass?: string,
+          carrierCode?: string,
+          fareBasisCode?: string,
+          flightNumber?: string,
+          departureDate?: string,
+          departureAirportCode?: string,
+          departureTime?: string,
+          arrivalAirportCode?: string,
+          arrivalTime?: string,
+          stopoverPermitted?: boolean,
+          fareAmount?: string,
+          feeAmount?: string,
+          taxAmount?: string,
+          endorsementOrRestrictions?: string
+        }[]
+      }
+    },
+    acceptPartialAuthorization?: boolean,
+    paymentFacilitator?: {
+      id: string,
+      subMerchantDetails: {
+        id: string,
+        legalName: string,
+        taxId: string,
+        address: {
+          company?: string,
+          streetAddress?: string,
+          addressLine1?: string,
+          extendedAddress?: string,
+          addressLine2?: string,
+          firstName?: string,
+          lastName?: string,
+          locality?: string,
+          adminArea2?: string,
+          region?: string,
+          adminArea1?: string,
+          postalCode?: string,
+          countryCode?: string,
+          phone?: {
+            countryPhoneCode: string,
+            phoneNumber: string,
+            extensionNumber?: string
+          }
+        }
+      }
+    },
+    merchantCategoryCode?: any
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `transaction` | `object \| null` | No | A charge on a payment method. |
+
+<AccordionGroup>
+<Accordion title="transaction full type">
+
+```text
+{
+  id?: string | null,
+  legacyId?: string | null,
+  createdAt?: any | null,
+  merchantId?: string | null,
+  merchantAccountId?: string | null,
+  merchantName?: string | null,
+  orderId?: string | null,
+  purchaseOrderNumber?: string | null,
+  status?: string | null,
+  channel?: string | null,
+  source?: string | null,
+  scaExemptionRequested?: string | null,
+  discountAmount?: string | null,
+  surchargeAmount?: string | null,
+  retried?: boolean | null,
+  upcomingRetryDate?: string | null,
+  paymentInitiatedAt?: any | null,
+  processingMode?: string | null,
+  partiallyAuthorized?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## chargeInStoreCreditCard
+
+`payments.chargeInStoreCreditCard`
+
+Charge an in-store credit card and return a payload that includes details of the resulting transaction.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braintree.api.payments.chargeInStoreCreditCard({
+	input: {
+		paymentMethodId: 'cGF5bWVudG1ldGhvZF8xMjM0NTY',
+		transaction: { amount: '12.34' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Top-level input fields for creating an in-store transaction by charging a credit card. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  apiRequestKey?: string,
+  paymentMethodId: string,
+  options?: {
+    paymentInitiatedAt?: any
+  },
+  transaction: {
+    amount: string,
+    merchantAccountId?: string,
+    orderId?: string,
+    exchangeRateQuoteId?: string,
+    purchaseOrderNumber?: string,
+    riskData?: {
+      customerBrowser?: string,
+      customerIp?: string,
+      deviceData?: string
+    },
+    customFields?: {
+      name: any,
+      value?: string
+    }[],
+    descriptor?: {
+      name?: string,
+      phone?: string,
+      url?: string
+    },
+    paymentInitiator?: ESTIMATED | ESTIMATED_MOTO | INSTALLMENT | INSTALLMENT_FIRST | MOTO | RECURRING | RECURRING_FIRST | UNSCHEDULED,
+    channel?: string,
+    customerId?: string,
+    shipping?: {
+      shippingAddress?: {
+        company?: string,
+        streetAddress?: string,
+        addressLine1?: string,
+        extendedAddress?: string,
+        addressLine2?: string,
+        firstName?: string,
+        lastName?: string,
+        locality?: string,
+        adminArea2?: string,
+        region?: string,
+        adminArea1?: string,
+        postalCode?: string,
+        countryCode?: string,
+        phone?: {
+          countryPhoneCode: string,
+          phoneNumber: string,
+          extensionNumber?: string
+        }
+      },
+      shippingAmount?: string,
+      shipsFromPostalCode?: string,
+      shippingMethod?: ELECTRONIC | GROUND | NEXT_DAY | PICKUP_IN_STORE | PRIORITY | SAME_DAY | SHIP_TO_STORE,
+      shippingTaxAmount?: string
+    },
+    tax?: {
+      taxAmount?: string,
+      taxExempt?: boolean
+    },
+    discountAmount?: string,
+    surchargeAmount?: string,
+    lineItems?: {
+      name: string,
+      kind: CREDIT | DEBIT,
+      quantity: string,
+      unitAmount: string,
+      totalAmount: string,
+      unitTaxAmount?: string,
+      taxAmount?: string,
+      discountAmount?: string,
+      unitOfMeasure?: string,
+      productCode?: string,
+      commodityCode?: string,
+      description?: string,
+      url?: string,
+      itemType?: string,
+      imageUrl?: string,
+      upc?: {
+        upcCode: string,
+        upcType: UPC_2 | UPC_5 | UPC_A | UPC_B | UPC_C | UPC_D | UPC_E
+      }
+    }[],
+    vaultPaymentMethodAfterTransacting?: {
+      when: ALWAYS | ON_SUCCESSFUL_TRANSACTION
+    },
+    customerDetails?: {
+      email?: string,
+      phoneNumber?: string,
+      firstName?: string,
+      lastName?: string
+    },
+    processingOverrides?: {
+      customerEmail?: string,
+      customerFirstName?: string,
+      customerLastName?: string,
+      customerTaxIdentifier?: string
+    },
+    industry?: {
+      lodging?: {
+        folioNumber?: string,
+        checkInDate?: string,
+        checkOutDate?: string,
+        roomRate?: string,
+        roomTax?: string,
+        noShow?: boolean,
+        advancedDeposit?: boolean,
+        fireSafe?: boolean,
+        propertyPhone?: string,
+        additionalCharges?: {
+          kind: GIFT_SHOP | LAUNDRY | MINI_BAR | OTHER | RESTAURANT | TELEPHONE,
+          amount: string
+        }[]
+      },
+      cruise?: {
+        travelPackage: CAR | FLIGHT | FLIGHT_AND_CAR | OTHER,
+        lodgingCheckInDate?: string,
+        lodgingCheckOutDate?: string,
+        departureDate?: string,
+        lodgingName?: string
+      },
+      flight?: {
+        passengerFirstName?: string,
+        passengerLastName?: string,
+        passengerMiddleInitial?: string,
+        passengerTitle?: string,
+        dateOfBirth?: string,
+        countryCode?: string,
+        issuedDate?: string,
+        travelAgencyName?: string,
+        travelAgencyCode?: string,
+        ticketNumber?: string,
+        issuingCarrierCode?: string,
+        customerCode?: string,
+        fareAmount?: string,
+        feeAmount?: string,
+        taxAmount?: string,
+        restrictedTicket: boolean,
+        arrivalDate?: string,
+        ticketIssuerAddress?: {
+          company?: string,
+          streetAddress?: string,
+          addressLine1?: string,
+          extendedAddress?: string,
+          addressLine2?: string,
+          firstName?: string,
+          lastName?: string,
+          locality?: string,
+          adminArea2?: string,
+          region?: string,
+          adminArea1?: string,
+          postalCode?: string,
+          countryCode?: string,
+          phone?: {
+            countryPhoneCode: string,
+            phoneNumber: string,
+            extensionNumber?: string
+          }
+        },
+        legs?: {
+          conjunctionTicket?: string,
+          exchangeTicket?: string,
+          couponNumber?: string,
+          serviceClass?: string,
+          carrierCode?: string,
+          fareBasisCode?: string,
+          flightNumber?: string,
+          departureDate?: string,
+          departureAirportCode?: string,
+          departureTime?: string,
+          arrivalAirportCode?: string,
+          arrivalTime?: string,
+          stopoverPermitted?: boolean,
+          fareAmount?: string,
+          feeAmount?: string,
+          taxAmount?: string,
+          endorsementOrRestrictions?: string
+        }[]
+      }
+    },
+    acceptPartialAuthorization?: boolean,
+    paymentFacilitator?: {
+      id: string,
+      subMerchantDetails: {
+        id: string,
+        legalName: string,
+        taxId: string,
+        address: {
+          company?: string,
+          streetAddress?: string,
+          addressLine1?: string,
+          extendedAddress?: string,
+          addressLine2?: string,
+          firstName?: string,
+          lastName?: string,
+          locality?: string,
+          adminArea2?: string,
+          region?: string,
+          adminArea1?: string,
+          postalCode?: string,
+          countryCode?: string,
+          phone?: {
+            countryPhoneCode: string,
+            phoneNumber: string,
+            extensionNumber?: string
+          }
+        }
+      }
+    },
+    merchantCategoryCode?: any
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `transaction` | `object \| null` | No | A charge on a payment method. |
+
+<AccordionGroup>
+<Accordion title="transaction full type">
+
+```text
+{
+  id?: string | null,
+  legacyId?: string | null,
+  createdAt?: any | null,
+  merchantId?: string | null,
+  merchantAccountId?: string | null,
+  merchantName?: string | null,
+  orderId?: string | null,
+  purchaseOrderNumber?: string | null,
+  status?: string | null,
+  channel?: string | null,
+  source?: string | null,
+  scaExemptionRequested?: string | null,
+  discountAmount?: string | null,
+  surchargeAmount?: string | null,
+  retried?: boolean | null,
+  upcomingRetryDate?: string | null,
+  paymentInitiatedAt?: any | null,
+  processingMode?: string | null,
+  partiallyAuthorized?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`payments.list`
+
+A paginated list of all types of Payment that match the PaymentSearchInput.
+
+**Risk:** `read`
+
+```ts
+await corsair.braintree.api.payments.list({
+	input: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Input fields for searching for any type of Payment. |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  id?: {
+    is?: string,
+    in?: string[]
+  },
+  type?: {
+    in?: (DETACHED_REFUND | REFUND | TRANSACTION)[]
+  },
+  status?: {
+    in?: (AUTHORIZATION_EXPIRED | AUTHORIZED | AUTHORIZING | FAILED | GATEWAY_REJECTED | PROCESSOR_DECLINED | SETTLED | SETTLEMENT_CONFIRMED | SETTLEMENT_DECLINED | SETTLEMENT_PENDING | SETTLING | SUBMITTED_FOR_SETTLEMENT | VOIDED)[]
+  },
+  statusTransition?: {
+    failedAt?: {
+      greaterThanOrEqualTo?: any,
+      lessThanOrEqualTo?: any
+    },
+    settledAt?: {
+      greaterThanOrEqualTo?: any,
+      lessThanOrEqualTo?: any
+    },
+    submittedForSettlementAt?: {
+      greaterThanOrEqualTo?: any,
+      lessThanOrEqualTo?: any
+    },
+    voidedAt?: {
+      greaterThanOrEqualTo?: any,
+      lessThanOrEqualTo?: any
+    },
+    authorizationExpiredAt?: {
+      greaterThanOrEqualTo?: any,
+      lessThanOrEqualTo?: any
+    },
+    authorizedAt?: {
+      greaterThanOrEqualTo?: any,
+      lessThanOrEqualTo?: any
+    },
+    gatewayRejectedAt?: {
+      greaterThanOrEqualTo?: any,
+      lessThanOrEqualTo?: any
+    },
+    processorDeclinedAt?: {
+      greaterThanOrEqualTo?: any,
+      lessThanOrEqualTo?: any
+    }
+  },
+  createdAt?: {
+    greaterThanOrEqualTo?: any,
+    lessThanOrEqualTo?: any
+  },
+  amount?: {
+    value?: {
+      is?: string,
+      greaterThanOrEqualTo?: string,
+      lessThanOrEqualTo?: string
+    },
+    currencyCode?: {
+      is?: string,
+      isNot?: string,
+      startsWith?: string,
+      endsWith?: string,
+      contains?: string
+    }
+  },
+  orderId?: {
+    is?: string,
+    isNot?: string,
+    startsWith?: string,
+    endsWith?: string,
+    contains?: string
+  },
+  merchantAccountId?: {
+    is?: string,
+    in?: string[],
+    isNot?: string,
+    startsWith?: string,
+    endsWith?: string,
+    contains?: string
+  },
+  customer?: {
+    id?: {
+      is?: string,
+      in?: string[]
+    },
+    firstName?: {
+      is?: string,
+      isNot?: string,
+      startsWith?: string,
+      endsWith?: string,
+      contains?: string
+    },
+    lastName?: {
+      is?: string,
+      isNot?: string,
+      startsWith?: string,
+      endsWith?: string,
+      contains?: string
+    },
+    company?: {
+      is?: string,
+      isNot?: string,
+      startsWith?: string,
+      endsWith?: string,
+      contains?: string
+    },
+    email?: {
+      is?: string,
+      isNot?: string,
+      startsWith?: string,
+      endsWith?: string,
+      contains?: string
+    },
+    fax?: {
+      is?: string,
+      isNot?: string,
+      startsWith?: string,
+      endsWith?: string,
+      contains?: string
+    },
+    phone?: {
+      is?: string,
+      isNot?: string,
+      startsWith?: string,
+      endsWith?: string,
+      contains?: string
+    },
+    website?: {
+      is?: string,
+      isNot?: string,
+      startsWith?: string,
+      endsWith?: string,
+      contains?: string
+    }
+  },
+  disbursementDate?: {
+    greaterThanOrEqualTo?: string,
+    lessThanOrEqualTo?: string
+  },
+  source?: {
+    in?: (API | CONTROL_PANEL | PAYMENT_READER | RECURRING | UNKNOWN)[]
+  },
+  settlementBatchId?: {
+    is?: string,
+    isNot?: string,
+    startsWith?: string,
+    endsWith?: string,
+    contains?: string
+  },
+  paymentMethod?: {
+    paymentMethodId?: {
+      is?: string,
+      in?: string[]
+    },
+    paymentMethodSnapshot?: {
+      type?: {
+        is?: ALIPAY_VIA_PAYPAL | BANCOMATPAY_VIA_PAYPAL | BANCONTACT_VIA_PAYPAL | BIZUM_VIA_PAYPAL | BLIK_PAY_LATER_VIA_PAYPAL | BLIK_VIA_PAYPAL | BOLETOBANCARIO_VIA_PAYPAL | CREDIT_CARD | CREDIT_CARD_VIA_APPLE_PAY | CREDIT_CARD_VIA_GOOGLE_PAY | CREDIT_CARD_VIA_MASTERPASS | CREDIT_CARD_VIA_META_CHECKOUT | CREDIT_CARD_VIA_NETWORK_TOKEN | CREDIT_CARD_VIA_SAMSUNG_PAY | CREDIT_CARD_VIA_VISA_CHECKOUT | CRYPTO_VIA_PAYPAL | EPS_VIA_PAYPAL | GIROPAY_VIA_PAYPAL | GRABPAY_VIA_PAYPAL | IDEAL_VIA_PAYPAL | KLARNA_VIA_PAYPAL | LOCAL_PAYMENT | MBWAY_VIA_PAYPAL | MULTIBANCO_VIA_PAYPAL | MYBANK_VIA_PAYPAL | OXXO_PAY_VIA_PAYPAL | OXXO_VIA_PAYPAL | P24_VIA_PAYPAL | PAYPAL | PAYU_VIA_PAYPAL | PAY_UPON_INVOICE_VIA_PAYPAL | PIX_INTERNATIONAL_VIA_PAYPAL | SATISPAY_VIA_PAYPAL | SEPA_DIRECT_DEBIT | SEPA_VIA_PAYPAL | SKRILL_VIA_PAYPAL | SOFORT_VIA_PAYPAL | SWISH_VIA_PAYPAL | TRUSTLY_VIA_PAYPAL | TWINT_VIA_PAYPAL | US_BANK_ACCOUNT | VENMO_ACCOUNT | VERKKOPANKKI_VIA_PAYPAL | VIPPS_VIA_PAYPAL | WECHAT_PAY_VIA_PAYPAL,
+        in?: (ALIPAY_VIA_PAYPAL | BANCOMATPAY_VIA_PAYPAL | BANCONTACT_VIA_PAYPAL | BIZUM_VIA_PAYPAL | BLIK_PAY_LATER_VIA_PAYPAL | BLIK_VIA_PAYPAL | BOLETOBANCARIO_VIA_PAYPAL | CREDIT_CARD | CREDIT_CARD_VIA_APPLE_PAY | CREDIT_CARD_VIA_GOOGLE_PAY | CREDIT_CARD_VIA_MASTERPASS | CREDIT_CARD_VIA_META_CHECKOUT | CREDIT_CARD_VIA_NETWORK_TOKEN | CREDIT_CARD_VIA_SAMSUNG_PAY | CREDIT_CARD_VIA_VISA_CHECKOUT | CRYPTO_VIA_PAYPAL | EPS_VIA_PAYPAL | GIROPAY_VIA_PAYPAL | GRABPAY_VIA_PAYPAL | IDEAL_VIA_PAYPAL | KLARNA_VIA_PAYPAL | LOCAL_PAYMENT | MBWAY_VIA_PAYPAL | MULTIBANCO_VIA_PAYPAL | MYBANK_VIA_PAYPAL | OXXO_PAY_VIA_PAYPAL | OXXO_VIA_PAYPAL | P24_VIA_PAYPAL | PAYPAL | PAYU_VIA_PAYPAL | PAY_UPON_INVOICE_VIA_PAYPAL | PIX_INTERNATIONAL_VIA_PAYPAL | SATISPAY_VIA_PAYPAL | SEPA_DIRECT_DEBIT | SEPA_VIA_PAYPAL | SKRILL_VIA_PAYPAL | SOFORT_VIA_PAYPAL | SWISH_VIA_PAYPAL | TRUSTLY_VIA_PAYPAL | TWINT_VIA_PAYPAL | US_BANK_ACCOUNT | VENMO_ACCOUNT | VERKKOPANKKI_VIA_PAYPAL | VIPPS_VIA_PAYPAL | WECHAT_PAY_VIA_PAYPAL)[]
+      },
+      creditCardDetails?: {
+        number?: {
+          startsWith?: string,
+          endsWith?: string
+        },
+        expirationDate?: {
+          is?: {
+            expirationMonth: string,
+            expirationYear: string
+          },
+          isNot?: {
+            expirationMonth: string,
+            expirationYear: string
+          }
+        },
+        uniqueNumberIdentifier?: {
+          is?: string,
+          isNot?: string,
+          startsWith?: string,
+          endsWith?: string,
+          contains?: string
+        },
+        cardholderName?: {
+          is?: string,
+          isNot?: string,
+          startsWith?: string,
+          endsWith?: string,
+          contains?: string
+        },
+        brandCode?: {
+          is?: AMERICAN_EXPRESS | CITI | DINERS | DISCOVER | ELO | HIPER | HIPERCARD | INTERNATIONAL_MAESTRO | JCB | MASTERCARD | NARANJA | SOLO | SWITCH | TROY | UK_MAESTRO | UNION_PAY | UNKNOWN | VERVE | VISA | american_express | citi | diners | discover | elo | hiper | hipercard | international_maestro | jcb | mastercard | naranja | solo | switch | troy | uk_maestro | union_pay | unknown | verve | visa,
+          in?: (AMERICAN_EXPRESS | CITI | DINERS | DISCOVER | ELO | HIPER | HIPERCARD | INTERNATIONAL_MAESTRO | JCB | MASTERCARD | NARANJA | SOLO | SWITCH | TROY | UK_MAESTRO | UNION_PAY | UNKNOWN | VERVE | VISA | american_express | citi | diners | discover | elo | hiper | hipercard | international_maestro | jcb | mastercard | naranja | solo | switch | troy | uk_maestro | union_pay | unknown | verve | visa)[]
+        },
+        customerLocation?: {
+          is?: INTERNATIONAL | US,
+          in?: (INTERNATIONAL | US)[]
+        }
+      },
+      payPalDetails?: {
+        payerEmail?: {
+          is?: string,
+          isNot?: string,
+          startsWith?: string,
+          endsWith?: string,
+          contains?: string
+        },
+        authorizationId?: {
+          is?: string,
+          isNot?: string,
+          startsWith?: string,
+          endsWith?: string,
+          contains?: string
+        },
+        paymentId?: {
+          is?: string,
+          isNot?: string,
+          startsWith?: string,
+          endsWith?: string,
+          contains?: string
+        }
+      },
+      sepaDirectDebitDetails?: {
+        paymentId?: {
+          is?: string,
+          in?: string[]
+        }
+      }
+    }
+  },
+  facilitatorOAuthApplicationClientId?: {
+    is?: string,
+    in?: string[]
+  },
+  userId?: {
+    is?: string,
+    in?: string[]
+  },
+  storeId?: {
+    is?: string,
+    in?: string[]
+  },
+  readerId?: {
+    is?: string,
+    in?: string[]
+  },
+  shippingAddress?: {
+    company?: {
+      is?: string,
+      isNot?: string,
+      startsWith?: string,
+      endsWith?: string,
+      contains?: string
+    },
+    addressLine1?: {
+      is?: string,
+      isNot?: string,
+      startsWith?: string,
+      endsWith?: string,
+      contains?: string
+    },
+    addressLine2?: {
+      is?: string,
+      isNot?: string,
+      startsWith?: string,
+      endsWith?: string,
+      contains?: string
+    },
+    firstName?: {
+      is?: string,
+      isNot?: string,
+      startsWith?: string,
+      endsWith?: string,
+      contains?: string
+    },
+    lastName?: {
+      is?: string,
+      isNot?: string,
+      startsWith?: string,
+      endsWith?: string,
+      contains?: string
+    },
+    adminArea1?: {
+      is?: string,
+      isNot?: string,
+      startsWith?: string,
+      endsWith?: string,
+      contains?: string
+    },
+    adminArea2?: {
+      is?: string,
+      isNot?: string,
+      startsWith?: string,
+      endsWith?: string,
+      contains?: string
+    },
+    postalCode?: {
+      is?: string,
+      isNot?: string,
+      startsWith?: string,
+      endsWith?: string,
+      contains?: string
+    },
+    countryName?: {
+      is?: string,
+      isNot?: string,
+      startsWith?: string,
+      endsWith?: string,
+      contains?: string
+    }
+  },
+  billingAddress?: {
+    company?: {
+      is?: string,
+      isNot?: string,
+      startsWith?: string,
+      endsWith?: string,
+      contains?: string
+    },
+    addressLine1?: {
+      is?: string,
+      isNot?: string,
+      startsWith?: string,
+      endsWith?: string,
+      contains?: string
+    },
+    addressLine2?: {
+      is?: string,
+      isNot?: string,
+      startsWith?: string,
+      endsWith?: string,
+      contains?: string
+    },
+    firstName?: {
+      is?: string,
+      isNot?: string,
+      startsWith?: string,
+      endsWith?: string,
+      contains?: string
+    },
+    lastName?: {
+      is?: string,
+      isNot?: string,
+      startsWith?: string,
+      endsWith?: string,
+      contains?: string
+    },
+    adminArea1?: {
+      is?: string,
+      isNot?: string,
+      startsWith?: string,
+      endsWith?: string,
+      contains?: string
+    },
+    adminArea2?: {
+      is?: string,
+      isNot?: string,
+      startsWith?: string,
+      endsWith?: string,
+      contains?: string
+    },
+    postalCode?: {
+      is?: string,
+      isNot?: string,
+      startsWith?: string,
+      endsWith?: string,
+      contains?: string
+    },
+    countryName?: {
+      is?: string,
+      isNot?: string,
+      startsWith?: string,
+      endsWith?: string,
+      contains?: string
+    }
+  },
+  disputeReceivedDate?: {
+    greaterThanOrEqualTo?: string,
+    lessThanOrEqualTo?: string
+  },
+  processorAuthorizationId?: {
+    is?: string,
+    isNot?: string,
+    startsWith?: string,
+    endsWith?: string,
+    contains?: string
+  },
+  processingMode?: {
+    is?: DEFERRED | ONLINE,
+    in?: (DEFERRED | ONLINE)[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The nodes of this page. |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  __typename?: string | null,
+  id?: string | null,
+  legacyId?: string | null,
+  createdAt?: any | null,
+  amount?: {
+    value?: string | null,
+    currencyCode?: any | null
+  } | null,
+  orderId?: string | null,
+  status?: string | null,
+  statusHistory?: {
+    __typename?: string | null,
+    status?: string | null,
+    timestamp?: any | null,
+    source?: string | null,
+    terminal?: boolean | null
+  }[] | null,
+  merchantAccountId?: string | null,
+  source?: string | null,
+  paymentMethodSnapshot?: {
+    __typename?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null,
+  endCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCustomFields
+
+`payments.updateCustomFields`
+
+Update custom fields on a transaction or refund. Custom fields are [defined in the Control Panel](https://articles.braintreepayments.com/control-panel/custom-fields#store-and-pass-back-fields).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.payments.updateCustomFields({
+	input: {
+		id: 'Y3VzdG9tZXJfMTIzNDU2',
+		customFields: [{ name: 'Northwind recurring billing' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Input for creating or updating custom fields on a transaction or a refund. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  id: string,
+  customFields: {
+    name: any,
+    value?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `customFields` | `object[] \| null` | No | A list of all custom fields on the updated transaction or refund. Custom fields are [defined in the Control Panel](https://articles.braintreepayments.com/control-panel/custom-fields#store-and-pass-back-fields). |
+
+<AccordionGroup>
+<Accordion title="customFields full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateEmvCaptureData
+
+`payments.updateEmvCaptureData`
+
+Updates EMV data necessary to capture an EMV contact transaction.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.payments.updateEmvCaptureData({
+	input: { transactionId: 'dHJhbnNhY3Rpb25fNzgxMjM0', emvData: '<encrypted EMV data from payment terminal>' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Input fields for storing EMV data required for capture requests. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  transactionId: string,
+  emvData: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `transaction` | `object \| null` | No | A charge on a payment method. |
+
+<AccordionGroup>
+<Accordion title="transaction full type">
+
+```text
+{
+  id?: string | null,
+  legacyId?: string | null,
+  createdAt?: any | null,
+  merchantId?: string | null,
+  merchantAccountId?: string | null,
+  merchantName?: string | null,
+  orderId?: string | null,
+  purchaseOrderNumber?: string | null,
+  status?: string | null,
+  channel?: string | null,
+  source?: string | null,
+  scaExemptionRequested?: string | null,
+  discountAmount?: string | null,
+  surchargeAmount?: string | null,
+  retried?: boolean | null,
+  upcomingRetryDate?: string | null,
+  paymentInitiatedAt?: any | null,
+  processingMode?: string | null,
+  partiallyAuthorized?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

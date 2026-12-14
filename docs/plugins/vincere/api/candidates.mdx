@@ -1,0 +1,4887 @@
+---
+title: "Vincere API: Candidates"
+sidebarTitle: "Candidates"
+description: "Vincere API reference for Candidates: 86 `vincere.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Vincere API reference](/plugins/vincere/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activities.create
+
+`candidates.activities.create`
+
+Search activities linked to a Candidate. Each call returns a slice of maximum 25 activities. Each slice has its index and a field to indicate if it is the last slice. To get the next slice, need to repeat the call with the index of the next slice.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.candidates.activities.create({
+	candidate_id: 9999,
+	completed: true,
+	text: 'string',
+	creator_id: 9999,
+	include_comment: true,
+	include_meeting: true,
+	include_task: true,
+	index: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_id` | `number \| null` | Yes | Candidate id |
+| `completed` | `boolean \| null` | No | If the value is true, the task or meeting must be completed. If the value is false, the task or meeting must not be completed yet |
+| `text` | `string \| null` | No | The text that is contained (case-insensitive) in the field content or subject of the activity |
+| `creator_id` | `number \| null` | No | ID of an user in Vincere |
+| `include_comment` | `boolean \| null` | No | True or false |
+| `include_meeting` | `boolean \| null` | No | True or false |
+| `include_task` | `boolean \| null` | No | True or false |
+| `index` | `number \| null` | No | Index of the slice, start at 0 and increase by 1 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slice_index` | `number \| null \| null` | No | Index of the slice, start at 0 and increase by 1 |
+| `num_of_elements` | `number \| null \| null` | No | The number of elements of the slice |
+| `last` | `boolean \| null \| null` | No | Indicate that this slice is latest or not |
+| `content` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  action_id?: number | null | null,
+  activity_type?: string | null | null,
+  assignee?: {
+    email?: string | null | null,
+    full_name?: string | null | null,
+    id?: number | null | null
+  } | null,
+  candidate_first_name?: string | null | null,
+  candidate_last_name?: string | null | null,
+  candidate_middle_name?: string | null | null,
+  categories?: {
+    background_color?: string | null | null,
+    id?: number | null | null,
+    label_name?: string | null | null,
+    text_color?: string | null | null
+  }[] | null,
+  company_name?: string | null | null,
+  completed?: boolean | null | null,
+  contact_first_name?: string | null | null,
+  contact_last_name?: string | null | null,
+  contact_middle_name?: string | null | null,
+  content?: string | null | null,
+  creator?: {
+    email?: string | null | null,
+    full_name?: string | null | null,
+    id?: number | null | null
+  } | null,
+  due_date_start?: string | null | null,
+  due_date_end?: string | null | null,
+  id?: number | null | null,
+  insert_timestamp?: string | null | null,
+  job_title?: string | null | null,
+  main_candidate_id?: number | null | null,
+  main_company_id?: number | null | null,
+  main_contact_id?: number | null | null,
+  main_entity_type?: string | null | null,
+  main_position_id?: number | null | null,
+  subject?: string | null | null,
+  attachment_count?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## application.countStageCount
+
+`candidates.application.countStageCount`
+
+Get the number of candidate's applications which are in the given stages.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.candidates.application.countStageCount({
+	id: 1,
+	body: ['SHORTLISTED'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `body` | `(APPLICATION \| SHORTLISTED \| SENT \| FIRST_INTERVIEW \| SECOND_INTERVIEW \| THIRD_INTERVIEW \| FOURTH_INTERVIEW \| FIFTH_INTERVIEW \| SIXTH_INTERVIEW \| SEVENTH_INTERVIEW \| EIGHT_INTERVIEW \| NINTH_INTERVIEW \| TENTH_INTERVIEW \| ELEVENTH_INTERVIEW \| TWELFTH_INTERVIEW \| THIRTEENTH_INTERVIEW \| FOURTEENTH_INTERVIEW \| FIFTEENTH_INTERVIEW \| SIXTEENTH_INTERVIEW \| SEVENTEENTH_INTERVIEW \| EIGHTEENTH_INTERVIEW \| NINETEENTH_INTERVIEW \| LAST_INTERVIEW_ROUND \| OFFERED \| PLACED \| PLACEMENT_PERMANENT \| PLACEMENT_CONTRACT \| PLACEMENT_TEMP \| INVOICED \| null)[]` | Yes | — |
+
+
+
+**Output:** `number`
+
+
+---
+
+## application.createStageList
+
+`candidates.application.createStageList`
+
+Get candidate's applications which are in the given stages. Each call returns a slice of maximum 25 applications. Each slice has its index and a field to indicate if it is the last slice. To get the next slice, need to repeat the call with the index of the next slice.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.candidates.application.createStageList({
+	id: 1,
+	index: 1,
+	body: ['SHORTLISTED'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `index` | `number` | Yes | Index of the slice to get, start at 0 and increase by 1 and index must be less than 400. |
+| `body` | `(APPLICATION \| SHORTLISTED \| SENT \| FIRST_INTERVIEW \| SECOND_INTERVIEW \| THIRD_INTERVIEW \| FOURTH_INTERVIEW \| FIFTH_INTERVIEW \| SIXTH_INTERVIEW \| SEVENTH_INTERVIEW \| EIGHT_INTERVIEW \| NINTH_INTERVIEW \| TENTH_INTERVIEW \| ELEVENTH_INTERVIEW \| TWELFTH_INTERVIEW \| THIRTEENTH_INTERVIEW \| FOURTEENTH_INTERVIEW \| FIFTEENTH_INTERVIEW \| SIXTEENTH_INTERVIEW \| SEVENTEENTH_INTERVIEW \| EIGHTEENTH_INTERVIEW \| NINETEENTH_INTERVIEW \| LAST_INTERVIEW_ROUND \| OFFERED \| PLACED \| PLACEMENT_PERMANENT \| PLACEMENT_CONTRACT \| PLACEMENT_TEMP \| INVOICED \| null)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slice_index` | `number \| null \| null` | No | Index of the slice, start at 0 and increase by 1 |
+| `num_of_elements` | `number \| null \| null` | No | The number of elements of the slice |
+| `last` | `boolean \| null \| null` | No | Indicate that this slice is latest or not |
+| `content` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id?: number | null | null,
+  external_id?: string | null | null,
+  candidate_id?: number | null | null,
+  candidate_first_name?: string | null | null,
+  candidate_last_name?: string | null | null,
+  candidate_middle_name?: string | null | null,
+  job_id?: number | null | null,
+  job_title?: string | null | null,
+  job_type?: string | null | null,
+  job_category?: string | null,
+  company_name?: string | null | null,
+  company_id?: number | null | null,
+  stage?: string | null | null,
+  status?: string | null | null,
+  registration_date?: string | null | null,
+  application_stage_associated_date?: string | null | null,
+  shortlisted_stage_associated_date?: string | null | null,
+  cv_sent_stage_associated_date?: string | null | null,
+  interview_1_stage_associated_date?: string | null | null,
+  interview_2_plus_stage_associated_date?: string | null | null,
+  offer_stage_associated_date?: string | null | null,
+  placed_stage_associated_date?: string | null | null,
+  work_start_date?: string | null | null,
+  work_end_date?: string | null | null,
+  invoice_stage_associated_date?: string | null | null,
+  rejected_date?: string | null | null,
+  creator_id?: number | null | null,
+  substatus?: {
+    id?: number | null | null,
+    name?: string | null | null,
+    color_code?: string | null | null
+  } | null | null,
+  valid_move_forward_stages?: (string | null)[] | null | null,
+  customer_portal_document_count?: number | null | null,
+  modified_date?: string | null | null,
+  candidate_status?: string | null | null,
+  candidate_status_id?: number | null | null,
+  profit?: number | null | null,
+  formatted_profit?: string | null | null,
+  currency?: string | null | null,
+  placement_id?: number | null | null,
+  application_source_id?: number | null | null,
+  application_user_id?: number | null | null,
+  shortlisted_user_id?: number | null | null,
+  offer_pdf_url?: string | null | null,
+  work_address?: {
+    id?: number | null | null,
+    location_name?: string | null | null,
+    address?: string | null | null,
+    address_line1?: string | null | null,
+    address_line2?: string | null | null,
+    district_suburb?: string | null | null,
+    town_city?: string | null | null,
+    zip_postal_code?: string | null | null,
+    country?: string | null | null,
+    state?: string | null | null,
+    nearest_train_stn?: string | null | null,
+    types?: string | null | null,
+    phone_number?: string | null | null,
+    note?: string | null | null
+  } | null | null,
+  first_interview_date?: string | null | null,
+  second_plus_interview_date?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## application.listActive
+
+`candidates.application.listActive`
+
+Get the list of active applications Each call returns a slice of maximum 200 applications. Each slice has its index and a field to indicate if it is the last slice. To get the next slice, need to repeat the call with the index of the next slice.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.candidates.application.listActive({ id: 1, index: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `index` | `number` | Yes | index of the slice to get, start at 0 and increase by 1. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  candidate_id?: number | null | null,
+  job_id?: number | null | null,
+  job_title?: string | null | null,
+  company_id?: number | null | null,
+  company_name?: string | null | null,
+  application_id?: number | null | null,
+  stage?: string | null | null,
+  last_stage_date?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## applications.list
+
+`candidates.applications.list`
+
+Get candidate's applications. Each call returns a slice of maximum 25 applications. Each slice has its index and a field to indicate if it is the last slice. To get the next slice, need to repeat the call with the index of the next slice. To filter out Floated Jobs use the parameter exclude_floated_job To filter out applications in "Application" stage use the parameter exclude_application_stage.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.candidates.applications.list({ id: 1, index: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `exclude_floated_job` | `boolean` | No | Exclude applications for floated jobs when the value is true. Default is false. |
+| `exclude_application_stage` | `boolean` | No | Exclude applications in "Application" stage when the value is true. Default is false. |
+| `index` | `number` | No | Zero-based index of the application slice to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slice_index` | `number \| null \| null` | No | Index of the slice, start at 0 and increase by 1 |
+| `num_of_elements` | `number \| null \| null` | No | The number of elements of the slice |
+| `last` | `boolean \| null \| null` | No | Indicate that this slice is latest or not |
+| `content` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id?: number | null | null,
+  external_id?: string | null | null,
+  candidate_id?: number | null | null,
+  candidate_first_name?: string | null | null,
+  candidate_last_name?: string | null | null,
+  candidate_middle_name?: string | null | null,
+  job_id?: number | null | null,
+  job_title?: string | null | null,
+  job_type?: string | null | null,
+  job_category?: string | null,
+  company_name?: string | null | null,
+  company_id?: number | null | null,
+  stage?: string | null | null,
+  status?: string | null | null,
+  registration_date?: string | null | null,
+  application_stage_associated_date?: string | null | null,
+  shortlisted_stage_associated_date?: string | null | null,
+  cv_sent_stage_associated_date?: string | null | null,
+  interview_1_stage_associated_date?: string | null | null,
+  interview_2_plus_stage_associated_date?: string | null | null,
+  offer_stage_associated_date?: string | null | null,
+  placed_stage_associated_date?: string | null | null,
+  work_start_date?: string | null | null,
+  work_end_date?: string | null | null,
+  invoice_stage_associated_date?: string | null | null,
+  rejected_date?: string | null | null,
+  creator_id?: number | null | null,
+  substatus?: {
+    id?: number | null | null,
+    name?: string | null | null,
+    color_code?: string | null | null
+  } | null | null,
+  valid_move_forward_stages?: (string | null)[] | null | null,
+  customer_portal_document_count?: number | null | null,
+  modified_date?: string | null | null,
+  candidate_status?: string | null | null,
+  candidate_status_id?: number | null | null,
+  profit?: number | null | null,
+  formatted_profit?: string | null | null,
+  currency?: string | null | null,
+  placement_id?: number | null | null,
+  application_source_id?: number | null | null,
+  application_user_id?: number | null | null,
+  shortlisted_user_id?: number | null | null,
+  offer_pdf_url?: string | null | null,
+  work_address?: {
+    id?: number | null | null,
+    location_name?: string | null | null,
+    address?: string | null | null,
+    address_line1?: string | null | null,
+    address_line2?: string | null | null,
+    district_suburb?: string | null | null,
+    town_city?: string | null | null,
+    zip_postal_code?: string | null | null,
+    country?: string | null | null,
+    state?: string | null | null,
+    nearest_train_stn?: string | null | null,
+    types?: string | null | null,
+    phone_number?: string | null | null,
+    note?: string | null | null
+  } | null | null,
+  first_interview_date?: string | null | null,
+  second_plus_interview_date?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## applications.listStatus
+
+`candidates.applications.listStatus`
+
+Return the summary status of each application of this candidate To filter out Floated Jobs use the parameter exclude_floated_job.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.candidates.applications.listStatus({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `exclude_floated_job` | `boolean` | No | Exclude applications for floated jobs when the value is true. Default is false. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  application_id?: number | null | null,
+  candidate_id?: number | null | null,
+  job_id?: number | null | null,
+  job_name?: string | null | null,
+  stage?: string | null | null,
+  company_city?: string | null | null,
+  company_country?: string | null | null,
+  status?: string | null | null,
+  consent_status?: string | null | null,
+  shortlisted_user_id?: number | null | null,
+  application_user_id?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## archive
+
+`candidates.archive`
+
+Archive (soft delete) a specific candidate. It is only possible to archive a candidate who does not have any job applications.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vincere.api.candidates.archive({ id: 1, reason: 'Redundant' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `reason` | `string \| null` | Yes | Reason |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null \| null` | No | Status of action. |
+| `errors` | `any[] \| null` | No | List of errors |
+
+
+
+---
+
+## branches.list
+
+`candidates.branches.list`
+
+Get candidate's branches.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.candidates.branches.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null | null,
+  name?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## branches.update
+
+`candidates.branches.update`
+
+Set branches for a candidate.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.candidates.branches.update({
+	id: 1,
+	body: [0],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `body` | `number[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Candidate id |
+
+
+
+---
+
+## brands.list
+
+`candidates.brands.list`
+
+Brands for the connected Vincere tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.candidates.brands.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null | null,
+  name?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## brands.update
+
+`candidates.brands.update`
+
+Set brands for a candidate.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.candidates.brands.update({
+	id: 1,
+	body: [0],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `body` | `number[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Candidate id |
+
+
+
+---
+
+## candidatesourcecontact.list
+
+`candidates.candidatesourcecontact.list`
+
+Get candidate source contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.candidates.candidatesourcecontact.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| null \| null` | No | The Vincere user email |
+| `full_name` | `string \| null \| null` | No | The user's fullname |
+| `id` | `number \| null \| null` | No | ID of an user in Vincere |
+
+
+
+---
+
+## candidatesourcecontact.update
+
+`candidates.candidatesourcecontact.update`
+
+Update source contact of a candidate.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.candidates.candidatesourcecontact.update({ id: 9999 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Candidate id |
+
+
+
+---
+
+## candidatestatus.list
+
+`candidates.candidatestatus.list`
+
+Candidate status for the connected Vincere tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.candidates.candidatestatus.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Candidate status. [Please refer to the reference section for candidate statuses](#operation/getListCandidateStatus). |
+| `status_id` | `number \| null \| null` | No | Candidate status id. [Please refer to the reference section for candidate statuses](#operation/getListCandidateStatuses). |
+
+
+
+---
+
+## candidatestatus.update
+
+`candidates.candidatestatus.update`
+
+Update status of a candidate.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.candidates.candidatestatus.update({ id: 1, status: 'ACTIVE', status_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `status` | `ACTIVE \| PASSIVE \| DO_NOT_CONTACT \| BLACKLISTED` | No | Candidate status. [Please refer to the reference section for candidate statuses](#operation/getListCandidateStatus). |
+| `status_id` | `number \| null` | No | Candidate status id. [Please refer to the reference section for candidate statuses](#operation/getListCandidateStatuses). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Candidate id |
+
+
+
+---
+
+## candidateworkingstate.list
+
+`candidates.candidateworkingstate.list`
+
+Get candidate working state.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.candidates.candidateworkingstate.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null \| null` | No | Candidate working state |
+
+
+
+---
+
+## candidateworkingstate.update
+
+`candidates.candidateworkingstate.update`
+
+Update working state of a candidate.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.candidates.candidateworkingstate.update({ id: 1, status: 'EMPLOYED' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `status` | `EMPLOYED \| NOT_EMPLOYED \| AT_SCHOOL \| null` | No | Candidate working state |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Candidate id |
+
+
+
+---
+
+## companylocation.list
+
+`candidates.companylocation.list`
+
+Get candidate's company location.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.candidates.companylocation.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string \| null \| null` | No | Address of the location |
+| `address_line1` | `string \| null \| null` | No | Address line 1 of the location |
+| `address_line2` | `string \| null \| null` | No | Address line 2 of the location |
+| `city` | `string \| null \| null` | No | — |
+| `country` | `string \| null \| null` | No | Ex USA, Please refer to country reference section |
+| `country_code` | `string \| null \| null` | No | Code of country |
+| `district` | `string \| null \| null` | No | — |
+| `latitude` | `number \| null \| null` | No | — |
+| `location_name` | `string \| null \| null` | No | Location name |
+| `longitude` | `number \| null \| null` | No | — |
+| `nearest_train_station` | `string \| null \| null` | No | Nearest Train Station |
+| `post_code` | `string \| null \| null` | No | Address of the location |
+| `state` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## companylocation.update
+
+`candidates.companylocation.update`
+
+Create or update company location of the candidate.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.candidates.companylocation.update({
+	id: 1,
+	location_name: 'string',
+	city: 'Mountain View',
+	country: 'US',
+	country_code: 'VN',
+	district: 'string',
+	nearest_train_station: 'string',
+	post_code: 'string',
+	state: 'string',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `address` | `string \| null` | No | Address of the location |
+| `address_line1` | `string \| null` | No | Address line 1 of the location |
+| `address_line2` | `string \| null` | No | Address line 2 of the location |
+| `city` | `string \| null` | No | — |
+| `country` | `string \| null` | No | Ex USA, Please refer to country reference section |
+| `country_code` | `string \| null` | No | Code of country |
+| `district` | `string \| null` | No | — |
+| `latitude` | `number \| null` | No | — |
+| `location_name` | `string \| null` | Yes | Location name |
+| `longitude` | `number \| null` | No | — |
+| `nearest_train_station` | `string \| null` | No | Nearest Train Station |
+| `post_code` | `string \| null` | No | Address of the location |
+| `state` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Candidate id |
+
+
+
+---
+
+## compliance.list
+
+`candidates.compliance.list`
+
+Get layout setting for compliance by country.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.candidates.compliance.list({ code: 'example', language: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | code of country |
+| `language` | `en \| de \| nl \| ja \| zh_CN \| es` | Yes | Supported languages in system. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  layouts?: {
+    label?: string | null | null,
+    index?: number | null | null,
+    entity?: string | null | null,
+    tab_id?: number | null | null,
+    layout_elements?: {
+      field?: {
+        x?: number | null | null,
+        y?: number | null | null,
+        w?: number | null | null,
+        h?: number | null | null,
+        required?: boolean | null | null,
+        label?: string | null | null,
+        category?: string | null | null,
+        category_core?: string | null | null,
+        editable?: boolean | null | null,
+        entity?: string | null | null,
+        configurable_form_field_id?: number | null | null,
+        core_field_id?: number | null | null,
+        layout_field_type?: string | null | null,
+        label_language_code?: string | null | null,
+        parent_id?: number | null | null,
+        sub_heading_id?: number | null | null,
+        field_key?: string | null | null,
+        field_key_core?: string | null | null,
+        suggestion_needed?: boolean | null | null
+      } | null,
+      children?: {
+        x?: number | null | null,
+        y?: number | null | null,
+        w?: number | null | null,
+        h?: number | null | null,
+        required?: boolean | null | null,
+        label?: string | null | null,
+        category?: string | null | null,
+        category_core?: string | null | null,
+        editable?: boolean | null | null,
+        entity?: string | null | null,
+        configurable_form_field_id?: number | null | null,
+        core_field_id?: number | null | null,
+        layout_field_type?: string | null | null,
+        label_language_code?: string | null | null,
+        parent_id?: number | null | null,
+        sub_heading_id?: number | null | null,
+        field_key?: string | null | null,
+        field_key_core?: string | null | null,
+        suggestion_needed?: boolean | null | null
+      }[] | null
+    }[] | null,
+    layout_core_elements?: {
+      field?: {
+        x?: number | null | null,
+        y?: number | null | null,
+        w?: number | null | null,
+        h?: number | null | null,
+        required?: boolean | null | null,
+        label?: string | null | null,
+        category?: string | null | null,
+        category_core?: string | null | null,
+        editable?: boolean | null | null,
+        entity?: string | null | null,
+        configurable_form_field_id?: number | null | null,
+        core_field_id?: number | null | null,
+        layout_field_type?: string | null | null,
+        label_language_code?: string | null | null,
+        parent_id?: number | null | null,
+        sub_heading_id?: number | null | null,
+        field_key?: string | null | null,
+        field_key_core?: string | null | null,
+        suggestion_needed?: boolean | null | null
+      } | null,
+      children?: {
+        x?: number | null | null,
+        y?: number | null | null,
+        w?: number | null | null,
+        h?: number | null | null,
+        required?: boolean | null | null,
+        label?: string | null | null,
+        category?: string | null | null,
+        category_core?: string | null | null,
+        editable?: boolean | null | null,
+        entity?: string | null | null,
+        configurable_form_field_id?: number | null | null,
+        core_field_id?: number | null | null,
+        layout_field_type?: string | null | null,
+        label_language_code?: string | null | null,
+        parent_id?: number | null | null,
+        sub_heading_id?: number | null | null,
+        field_key?: string | null | null,
+        field_key_core?: string | null | null,
+        suggestion_needed?: boolean | null | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  suggestions?: {
+    key?: string | null | null,
+    value?: string | null | null
+  }[] | null,
+  data?: {
+    id?: number | null | null,
+    dynamicData?: {
+      1767?: string | null
+    } | null,
+    dynamic_tables?: {
+      1672?: {
+        rows?: {
+          type?: string | null,
+          id?: number | null,
+          data?: string | null,
+          index?: number | null,
+          entity_id?: number | null,
+          parent_id?: number | null,
+          children_id?: number | null
+        }[] | null
+      } | null
+    } | null
+  } | null,
+  country_code?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## compliancedata.list
+
+`candidates.compliancedata.list`
+
+Get layout setting and data of candidate.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.candidates.compliancedata.list({ id: 1, language: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `language` | `en \| de \| nl \| ja \| zh_CN \| es` | Yes | Supported languages in system. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  layouts?: {
+    label?: string | null | null,
+    index?: number | null | null,
+    entity?: string | null | null,
+    tab_id?: number | null | null,
+    layout_elements?: {
+      field?: {
+        x?: number | null | null,
+        y?: number | null | null,
+        w?: number | null | null,
+        h?: number | null | null,
+        required?: boolean | null | null,
+        label?: string | null | null,
+        category?: string | null | null,
+        category_core?: string | null | null,
+        editable?: boolean | null | null,
+        entity?: string | null | null,
+        configurable_form_field_id?: number | null | null,
+        core_field_id?: number | null | null,
+        layout_field_type?: string | null | null,
+        label_language_code?: string | null | null,
+        parent_id?: number | null | null,
+        sub_heading_id?: number | null | null,
+        field_key?: string | null | null,
+        field_key_core?: string | null | null,
+        suggestion_needed?: boolean | null | null
+      } | null,
+      children?: {
+        x?: number | null | null,
+        y?: number | null | null,
+        w?: number | null | null,
+        h?: number | null | null,
+        required?: boolean | null | null,
+        label?: string | null | null,
+        category?: string | null | null,
+        category_core?: string | null | null,
+        editable?: boolean | null | null,
+        entity?: string | null | null,
+        configurable_form_field_id?: number | null | null,
+        core_field_id?: number | null | null,
+        layout_field_type?: string | null | null,
+        label_language_code?: string | null | null,
+        parent_id?: number | null | null,
+        sub_heading_id?: number | null | null,
+        field_key?: string | null | null,
+        field_key_core?: string | null | null,
+        suggestion_needed?: boolean | null | null
+      }[] | null
+    }[] | null,
+    layout_core_elements?: {
+      field?: {
+        x?: number | null | null,
+        y?: number | null | null,
+        w?: number | null | null,
+        h?: number | null | null,
+        required?: boolean | null | null,
+        label?: string | null | null,
+        category?: string | null | null,
+        category_core?: string | null | null,
+        editable?: boolean | null | null,
+        entity?: string | null | null,
+        configurable_form_field_id?: number | null | null,
+        core_field_id?: number | null | null,
+        layout_field_type?: string | null | null,
+        label_language_code?: string | null | null,
+        parent_id?: number | null | null,
+        sub_heading_id?: number | null | null,
+        field_key?: string | null | null,
+        field_key_core?: string | null | null,
+        suggestion_needed?: boolean | null | null
+      } | null,
+      children?: {
+        x?: number | null | null,
+        y?: number | null | null,
+        w?: number | null | null,
+        h?: number | null | null,
+        required?: boolean | null | null,
+        label?: string | null | null,
+        category?: string | null | null,
+        category_core?: string | null | null,
+        editable?: boolean | null | null,
+        entity?: string | null | null,
+        configurable_form_field_id?: number | null | null,
+        core_field_id?: number | null | null,
+        layout_field_type?: string | null | null,
+        label_language_code?: string | null | null,
+        parent_id?: number | null | null,
+        sub_heading_id?: number | null | null,
+        field_key?: string | null | null,
+        field_key_core?: string | null | null,
+        suggestion_needed?: boolean | null | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  suggestions?: {
+    key?: string | null | null,
+    value?: string | null | null
+  }[] | null,
+  data?: {
+    id?: number | null | null,
+    dynamicData?: {
+      1767?: string | null
+    } | null,
+    dynamic_tables?: {
+      1672?: {
+        rows?: {
+          type?: string | null,
+          id?: number | null,
+          data?: string | null,
+          index?: number | null,
+          entity_id?: number | null,
+          parent_id?: number | null,
+          children_id?: number | null
+        }[] | null
+      } | null
+    } | null
+  } | null,
+  country_code?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## corefields.list
+
+`candidates.corefields.list`
+
+Get candidate's core fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.candidates.corefields.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  field_name?: string | null | null,
+  type?: string | null | null,
+  field_value?: string | null | null,
+  field_id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## corefields.update
+
+`candidates.corefields.update`
+
+Create or update core fields of the candidate. All the existing core fields of candidate will be replaced by the data given in the request body.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.candidates.corefields.update({
+	id: 1,
+	data: [{ field_name: 'gb_license_type', field_value: '[0, 1]' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `data` | `object[]` | No | info for core fields |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  field_name?: string | null,
+  field_value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Candidate id |
+
+
+
+---
+
+## create
+
+`candidates.create`
+
+Create candidate for the connected Vincere tenant.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.candidates.create({
+	candidate_source_id: 9999,
+	email: 'ada@example.com',
+	first_name: 'Tom',
+	last_name: 'Hank',
+	registration_date: '2018-04-05T00:00:00.000Z',
+	affiliations: 'Affiliations',
+	availability_start: '2018-04-05T00:00:00.000Z',
+	company_count: 0,
+	company_name: 'Google',
+	company_number: 'DU8712939',
+	contract_interval: 'HOURLY',
+	contract_rate: 1000,
+	country_of_domicile: 'string',
+	creator_id: 9999,
+	currency_type: 'aed',
+	current_bonus: 9000.3,
+	current_salary: 9000.3,
+	date_of_birth: '2018-04-05T00:00:00.000Z',
+	desired_bonus: 9000.3,
+	desired_contract_rate: 1000,
+	desired_salary: 9000.3,
+	desired_salary_monthly: 9000.3,
+	driving_license_number: 'D009119',
+	driving_license_type: 'motorbike',
+	education_summary: 'This is education summary section',
+	employment_type: 'FULL_TIME',
+	experience: 'I have been working for Vincere for 5 years',
+	external_id: 'A112299',
+	emergency_name: 'Tom Hank',
+	emergency_relationship: 'Farther',
+	facebook: 'http://facebook.com/youraccountid',
+	first_name_kana: 'ミツビシ',
+	gender: 'MALE',
+	gender_title: 'string',
+	ielts_score: 6,
+	keyword: 'senior java C++',
+	last_name_kana: 'ローマ',
+	linked_contact_id: 8888,
+	linked_in: 'https://www.linkedin.com/in/hello-world',
+	marital_status: 'SINGLE',
+	met_status: 'string',
+	middle_name: 'Yen',
+	middle_name_kana: 'Yen',
+	mobile: '(+84) 93 777 7777',
+	nearest_train_station: 'Tokyo station',
+	note: 'This is note',
+	note_by: 9999,
+	note_on: '2018-04-05T04:29:19.387Z',
+	notice_days: 0,
+	objective: 'objective section',
+	other_benefits: 'travel allowance',
+	payment_type: 'LTD_CO',
+	personal_statements: 'personal statements',
+	place_of_birth: 'Kyoto Prefecture',
+	preferred_language: 'vn',
+	present_salary_rate: 1000.3,
+	publications: 'no publication so far',
+	reference: 'reference section',
+	relocate: true,
+	salary_months_per_year: 0,
+	salary_type: 'ANNUAL',
+	skills: 'C++ Microsoft Word',
+	skype: 'vincere.support',
+	statements: 'statements',
+	summary: 'summary',
+	toeic_score: 990,
+	total_gross: 0,
+	twitter: 'https://twitter.com/youraccountid?lang=en',
+	variant: 'variant section',
+	visa_note: 'string',
+	visa_number: 'string',
+	visa_renewal_date: '2018-04-05T00:00:00.000Z',
+	visa_status: 'string',
+	visa_type: 'string',
+	website: 'https://vincere.io/',
+	xing: 'https://xing.com/youraccountid',
+	linked_in_resume_content: 'string',
+	nickname: 'Belinda',
+	parsing_log_id: 999,
+	company_location_id: 1,
+	candidate_representative_name: 'David Jame',
+	company_bsb_number: 'string',
+	company_default_sale_tax_id: 1,
+	company_default_sale_tax_number: 'string',
+	company_sale_tax_registered: 1,
+	candidate_company_default_payment_terms: 30,
+	umbrella_company_id: 9999,
+	compliance: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `affiliations` | `string \| null` | No | Affiliations |
+| `availability_start` | `string \| null` | No | Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `candidate_source_id` | `number \| null` | Yes | ID of candidate source in Vincere. [Please refer to the reference section for candidate source](#get-/candidatesources). |
+| `company_count` | `number \| null` | No | The number of previous employers |
+| `company_name` | `string \| null` | No | Company Name |
+| `company_number` | `string \| null` | No | — |
+| `contract_interval` | `HOURLY \| DAILY \| WEEKLY \| MONTHLY \| YEARLY \| null` | No | Contract Interval. |
+| `contract_rate` | `number \| null` | No | Pay rate |
+| `country_of_domicile` | `string \| null` | No | Please refer to reference section of countries |
+| `creator_id` | `number \| null` | No | ID of an user in Vincere |
+| `currency_type` | `string \| null` | No | Currency. [Please refer to reference list for the currency values.](#operation/getCurrencies). |
+| `current_bonus` | `number \| null` | No | Amount of money |
+| `current_salary` | `number \| null` | No | Amount of money |
+| `date_of_birth` | `string \| null` | No | Date of Birth. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `desired_bonus` | `number \| null` | No | Amount of money |
+| `desired_contract_rate` | `number \| null` | No | Pay rate |
+| `desired_salary` | `number \| null` | No | Amount of money |
+| `desired_salary_monthly` | `number \| null` | No | Amount of money |
+| `driving_license_number` | `string \| null` | No | Driving License Number |
+| `driving_license_type` | `string \| null` | No | Driving License Type |
+| `education_summary` | `string \| null` | No | Education Summary |
+| `email` | `string \| null` | Yes | Email |
+| `employment_type` | `string \| null` | No | Employment Type. Please refer to reference section of employment type for possible values. |
+| `experience` | `string \| null` | No | Experience |
+| `external_id` | `string \| null` | No | External Reference id |
+| `emergency_name` | `string \| null` | No | Emergency Name |
+| `emergency_phone` | `string \| null` | No | Emergency Phone |
+| `emergency_relationship` | `string \| null` | No | Emergency Relationship |
+| `emergency_email` | `string \| null` | No | Emergency Email |
+| `facebook` | `string \| null` | No | Facebook Url |
+| `first_name` | `string \| null` | Yes | First Name |
+| `first_name_kana` | `string \| null` | No | First Name Kana |
+| `gender` | `MALE \| FEMALE \| OTHER` | No | Gender |
+| `gender_title` | `string \| null` | No | accepted gender title. Expected values are: Mr., Mrs., Ms., Miss., Dr., Captain |
+| `home_phone` | `string \| null` | No | Home phone |
+| `ielts_score` | `number \| null` | No | IELTS Score |
+| `keyword` | `string \| null` | No | Keywords. Multiple keywords should be separated by commas |
+| `last_name` | `string \| null` | Yes | Last Name |
+| `last_name_kana` | `string \| null` | No | Last Name Kana |
+| `linked_contact_id` | `number \| null` | No | Contact id |
+| `linked_in` | `string \| null` | No | LinkedIn Url |
+| `marital_status` | `string \| null` | No | Marital Status. Please refer to reference section for Marital Status |
+| `met_status` | `string \| null` | No | Please refer to reference section of meetingstatuses. |
+| `middle_name` | `string \| null` | No | Middle Name |
+| `middle_name_kana` | `string \| null` | No | Middle Name Kana |
+| `mobile` | `string \| null` | No | Mobile |
+| `nationality` | `string \| null` | No | Nationality. Please refer to reference section for nationality |
+| `nearest_train_station` | `string \| null` | No | Nearest Train Station |
+| `note` | `string \| null` | No | Note |
+| `note_by` | `number \| null` | No | ID of an user in Vincere |
+| `note_on` | `string \| null` | No | Date Time for last modification of the note. Must be in this format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `notice_days` | `number \| null` | No | Notice period (in days) |
+| `objective` | `string \| null` | No | Objective |
+| `other_benefits` | `string \| null` | No | Other benefits |
+| `payment_type` | `PAYG \| PAYE \| LTD_CO \| null` | No | Candidate payment type, including PAYG, PAYE or LTD_CO (Ltd Co. or corporation) |
+| `payslip_email` | `string \| null` | No | Candidate payslip email. It's unique. |
+| `passport_no` | `string \| null` | No | Passport Number |
+| `personal_statements` | `string \| null` | No | Personal Statements |
+| `phone` | `string \| null` | No | Phone number |
+| `place_of_birth` | `string \| null` | No | Place of Birth |
+| `preferred_language` | `string \| null` | No | Please refer to reference section of languages |
+| `present_salary_rate` | `number \| null` | No | Rate |
+| `publications` | `string \| null` | No | Publications |
+| `reference` | `string \| null` | No | Reference |
+| `registration_date` | `string \| null` | Yes | Registration Date. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'. |
+| `relocate` | `boolean \| null` | No | — |
+| `salary_months_per_year` | `number \| null` | No | Number of months per year |
+| `salary_type` | `ANNUAL \| HOURLY \| DAILY \| WEEKLY \| MONTHLY \| QUATERLY \| YEARLY \| null` | No | Salary type |
+| `skills` | `string \| null` | No | A skill for job |
+| `skype` | `string \| null` | No | Skype |
+| `statements` | `string \| null` | No | Statements |
+| `summary` | `string \| null` | No | Summary |
+| `toeic_score` | `number \| null` | No | TOEIC Score |
+| `twitter` | `string \| null` | No | Twitter Url |
+| `total_gross` | `number \| null` | No | Total gross compensation per year |
+| `variant` | `string \| null` | No | Variant |
+| `visa_note` | `string \| null` | No | — |
+| `visa_number` | `string \| null` | No | — |
+| `visa_renewal_date` | `string \| null` | No | Visa renewal Date Time for the job. Must be in this format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `visa_status` | `string \| null` | No | — |
+| `visa_type` | `string \| null` | No | — |
+| `website` | `string \| null` | No | Website |
+| `work_email` | `string \| null` | No | Work Email |
+| `work_phone` | `string \| null` | No | Work Phone |
+| `xing` | `string \| null` | No | Xing Url |
+| `linked_in_resume_content` | `string \| null` | No | The resume content retrieved from LinkedIn |
+| `nickname` | `string \| null` | No | Nickname (or preferred name) |
+| `parsing_log_id` | `number \| null` | No | Resume parsing log ID. |
+| `company_location_id` | `number \| null` | No | Company location id. |
+| `candidate_company_email` | `string \| null` | No | — |
+| `candidate_representative_name` | `string \| null` | No | — |
+| `company_bank_name` | `string \| null` | No | Company bank name. |
+| `company_bank_branch` | `string \| null` | No | Company bank branch. |
+| `company_bank_account_number` | `string \| null` | No | Company bank account number. |
+| `company_bank_account_name` | `string \| null` | No | Company bank account name. |
+| `company_bank_account_swift_code` | `string \| null` | No | Company bank account swift code. |
+| `company_bank_sort_code` | `string \| null` | No | Company bank sort code. |
+| `company_bsb_number` | `string \| null` | No | Company BSB number. |
+| `company_default_sale_tax_id` | `number \| null` | No | Company default sale tax. |
+| `company_default_sale_tax_number` | `string \| null` | No | Company default sale tax number. |
+| `company_sale_tax_registered` | `number \| null` | No | Company default sale tax registered. |
+| `candidate_company_default_payment_terms` | `number \| null` | No | Company default payment terms. |
+| `umbrella_company_id` | `number \| null` | No | ID of umbrella company in Vincere |
+| `compliance` | `0 \| 1 \| null` | No | Compliance status of the candidate. `1` means compliant, `0` means non-compliant. Defaults to `1` when omitted on creation. When the Candidate Compliance setting is enabled, a non-compliant candidate cannot be offered or placed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Candidate id |
+
+
+
+---
+
+## currentlocation.list
+
+`candidates.currentlocation.list`
+
+Get candidate's current location.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.candidates.currentlocation.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string \| null \| null` | No | Address of the location |
+| `address_line1` | `string \| null \| null` | No | Address line 1 of the location |
+| `address_line2` | `string \| null \| null` | No | Address line 2 of the location |
+| `city` | `string \| null \| null` | No | — |
+| `country` | `string \| null \| null` | No | Ex USA, Please refer to country reference section |
+| `country_code` | `string \| null \| null` | No | Code of country |
+| `district` | `string \| null \| null` | No | — |
+| `latitude` | `number \| null \| null` | No | — |
+| `location_name` | `string \| null \| null` | No | Location name |
+| `longitude` | `number \| null \| null` | No | — |
+| `nearest_train_station` | `string \| null \| null` | No | Nearest Train Station |
+| `post_code` | `string \| null \| null` | No | Address of the location |
+| `state` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## currentlocation.update
+
+`candidates.currentlocation.update`
+
+Create or update current location of the candidate.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.candidates.currentlocation.update({
+	id: 1,
+	location_name: 'string',
+	city: 'Mountain View',
+	country: 'US',
+	country_code: 'VN',
+	district: 'string',
+	nearest_train_station: 'string',
+	post_code: 'string',
+	state: 'string',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `address` | `string \| null` | No | Address of the location |
+| `address_line1` | `string \| null` | No | Address line 1 of the location |
+| `address_line2` | `string \| null` | No | Address line 2 of the location |
+| `city` | `string \| null` | No | — |
+| `country` | `string \| null` | No | Ex USA, Please refer to country reference section |
+| `country_code` | `string \| null` | No | Code of country |
+| `district` | `string \| null` | No | — |
+| `latitude` | `number \| null` | No | — |
+| `location_name` | `string \| null` | Yes | Location name |
+| `longitude` | `number \| null` | No | — |
+| `nearest_train_station` | `string \| null` | No | Nearest Train Station |
+| `post_code` | `string \| null` | No | Address of the location |
+| `state` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Candidate id |
+
+
+
+---
+
+## customfields.list
+
+`candidates.customfields.list`
+
+Get candidate's custom fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.candidates.customfields.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  key?: string | null | null,
+  type?: string | null | null,
+  date_value?: string | null | null,
+  element_value_groups?: {
+    key?: string | null | null,
+    type?: string | null | null,
+    date_value?: string | null | null,
+    field_value?: string | null | null,
+    field_value_ids?: (number | null)[] | null,
+    field_values?: (number | null)[] | null
+  }[][] | null,
+  field_value?: string | null | null,
+  field_value_ids?: (number | null)[] | null,
+  field_values?: (number | null)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## customfields.patch
+
+`candidates.customfields.patch`
+
+Update custom fields of the candidates.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.candidates.customfields.patch({
+	id: 1,
+	data: [{
+		date_value: '2018-04-05T00:00:00.000Z',
+		element_value_groups: [[{
+			date_value: '2018-04-05T00:00:00.000Z',
+			field_key: '1276ad4be04850e6dfeb45ff770e4f4e',
+			field_value: 'string',
+			field_value_ids: [0],
+			field_values: [0],
+		}]],
+		field_key: '1276ad4be04850e6dfeb45ff770e4f4e',
+		field_value: 'string',
+		field_value_ids: [0],
+		field_values: [0],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `data` | `object[]` | No | info for custom fields |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  date_value?: string | null,
+  element_value_groups?: {
+    date_value?: string | null,
+    field_key?: string | null,
+    field_value?: string | null,
+    field_value_ids?: (number | null)[],
+    field_values?: (number | null)[]
+  }[][],
+  field_key?: string | null,
+  field_value?: string | null,
+  field_value_ids?: (number | null)[],
+  field_values?: (number | null)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Candidate id |
+
+
+
+---
+
+## customfields.update
+
+`candidates.customfields.update`
+
+Create or update custom fields of the candidate. All the existing custom fields of candidate will be replaced by the data given in the request body.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.candidates.customfields.update({
+	id: 1,
+	data: [{
+		date_value: '2018-04-05T00:00:00.000Z',
+		element_value_groups: [[{
+			date_value: '2018-04-05T00:00:00.000Z',
+			field_key: '1276ad4be04850e6dfeb45ff770e4f4e',
+			field_value: 'string',
+			field_value_ids: [0],
+			field_values: [0],
+		}]],
+		field_key: '1276ad4be04850e6dfeb45ff770e4f4e',
+		field_value: 'string',
+		field_value_ids: [0],
+		field_values: [0],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `data` | `object[]` | No | info for custom fields |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  date_value?: string | null,
+  element_value_groups?: {
+    date_value?: string | null,
+    field_key?: string | null,
+    field_value?: string | null,
+    field_value_ids?: (number | null)[],
+    field_values?: (number | null)[]
+  }[][],
+  field_key?: string | null,
+  field_value?: string | null,
+  field_value_ids?: (number | null)[],
+  field_values?: (number | null)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Candidate id |
+
+
+
+---
+
+## desiredfunctionalexpertises.list
+
+`candidates.desiredfunctionalexpertises.list`
+
+Get candidate's desired functional expertise(s) and sub-functional expertise(s).
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.candidates.desiredfunctionalexpertises.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null | null,
+  subId?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## desiredfunctionalexpertises.update
+
+`candidates.desiredfunctionalexpertises.update`
+
+Update a candidate's desired functional expertise(s) and sub-functional expertise(s). This method will replace all of the candidate's desired functional expertise(s) and sub-functional expertise(s).
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.candidates.desiredfunctionalexpertises.update({
+	id: 1,
+	body: [{ id: 9999, subId: 9999 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: number | null,
+  subId?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Candidate id |
+
+
+
+---
+
+## desiredindustries.list
+
+`candidates.desiredindustries.list`
+
+Get candidate's desired industries.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.candidates.desiredindustries.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null | null,
+  subId?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## desiredindustries.update
+
+`candidates.desiredindustries.update`
+
+Update a candidate's desired industries. This method will replace all of the candidate's desired industries.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.candidates.desiredindustries.update({
+	id: 1,
+	body: [999],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `body` | `number[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Candidate id |
+
+
+
+---
+
+## desiredJobTypes.create
+
+`candidates.desiredJobTypes.create`
+
+Add to the candidate's desired job types.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.candidates.desiredJobTypes.create({ id: 1, body: 'PERMANENT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `body` | `PERMANENT \| PART_TIME \| TEMPORARY \| CONTRACT \| TEMP_TO_PERM \| null` | Yes | Job Type. [Please refer to reference section of job types for possible values](#operation/getJobTypes). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Candidate id |
+
+
+
+---
+
+## desiredJobTypes.list
+
+`candidates.desiredJobTypes.list`
+
+Get desired job types of the candidate.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.candidates.desiredJobTypes.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+
+
+
+**Output:** `(string \| null)[]`
+
+
+---
+
+## desiredJobTypes.update
+
+`candidates.desiredJobTypes.update`
+
+Create or re-create the desired job types of candidate for the connected Vincere tenant.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.candidates.desiredJobTypes.update({
+	id: 1,
+	body: ['PERMANENT', 'CONTRACT'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `body` | `(PERMANENT \| PART_TIME \| TEMPORARY \| CONTRACT \| TEMP_TO_PERM \| null)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Candidate id |
+
+
+
+---
+
+## desiredsubindustries.update
+
+`candidates.desiredsubindustries.update`
+
+Update a candidate's desired sub-industries. This method will replace all of the candidate's desired industries and sub-industries.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.candidates.desiredsubindustries.update({
+	id: 1,
+	body: [{ id: 9999, subId: 9999 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: number | null,
+  subId?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Candidate id |
+
+
+
+---
+
+## document.searchFilter
+
+`candidates.document.searchFilter`
+
+Get candidate document which are in the given filter. Each call returns a slice of maximum 25 candidate documents. Each slice has its index and a field to indicate if it is the last slice. To get the next slice, need to repeat the call with the index of the next slice.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.candidates.document.searchFilter({ index: 1, expiry_date_from: '2018-04-05T04:29:19.387Z', expiry_date_to: '2019-04-05T04:29:19.387Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `number` | Yes | Index of the slice to get, start at 0 and increase by 1 and index must be less than 400. |
+| `expiry_date_from` | `string \| null` | No | Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `expiry_date_to` | `string \| null` | No | Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slice_index` | `number \| null \| null` | No | Index of the slice, start at 0 and increase by 1 |
+| `num_of_elements` | `number \| null \| null` | No | The number of elements of the slice |
+| `last` | `boolean \| null \| null` | No | Indicate that this slice is latest or not |
+| `content` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  document_type_id?: number | null | null,
+  external_id?: string | null | null,
+  file_name?: string | null | null,
+  id?: number | null | null,
+  original_cv?: boolean | null,
+  url?: string | null | null,
+  uploaded_date?: string | null | null,
+  compliance_status_id?: number | null | null,
+  compliance_condition_id?: number | null | null,
+  expiry_date?: string | null | null,
+  issued_date?: string | null | null,
+  candidate_id?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## educationdetails.create
+
+`candidates.educationdetails.create`
+
+Add to the Candidate's education details.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.candidates.educationdetails.create({
+	id: 1,
+	course: 'course name',
+	degree_name: 'degree name',
+	department: 'department',
+	description: 'description',
+	education_level: 'DEGREE',
+	gpa: 'gpa',
+	grade: 'grade',
+	graduation_date: '2018-04-05T00:00:00.000Z',
+	honorific: 'honorific',
+	honors: 'hornors',
+	institution_name: 'institution name',
+	major: 'major',
+	minor: 'minor',
+	qualification: 'qualification',
+	school_name: 'school name',
+	start_date: '2018-04-05T00:00:00.000Z',
+	thesis: 'thesis',
+	training: 'training',
+	school_logo: 'https://media-exp1.licdn.com/dms/image/C4E0BAQHE-hMxjYIomw/company-logo_100_100/0?e=1614816000&v=beta&t=EDz8xXsDKtXL7pN8H6s2PGkk482oPhPKz4xj5gamKNc',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `course` | `string \| null` | No | — |
+| `degree_name` | `string \| null` | No | — |
+| `department` | `string \| null` | No | — |
+| `description` | `string \| null` | No | a description. |
+| `education_level` | `string \| null` | No | Please refer to the reference section of education levels |
+| `gpa` | `string \| null` | No | — |
+| `grade` | `string \| null` | No | — |
+| `graduation_date` | `string \| null` | No | Please use the consistent format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" but **the time part will be ignored**. |
+| `honorific` | `string \| null` | No | — |
+| `honors` | `string \| null` | No | — |
+| `institution_address` | `string \| null` | No | — |
+| `institution_name` | `string \| null` | No | — |
+| `major` | `string \| null` | No | — |
+| `minor` | `string \| null` | No | — |
+| `qualification` | `string \| null` | No | — |
+| `school_name` | `string \| null` | No | — |
+| `school_address` | `string \| null` | No | — |
+| `start_date` | `string \| null` | No | Please use the consistent format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" but **the time part will be ignored**. |
+| `thesis` | `string \| null` | No | — |
+| `training` | `string \| null` | No | — |
+| `school_logo` | `string \| null` | No | School Logo |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Candidate id |
+
+
+
+---
+
+## educationdetails.list
+
+`candidates.educationdetails.list`
+
+Get education details of the candidate.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.candidates.educationdetails.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  course?: string | null | null,
+  degree_name?: string | null | null,
+  department?: string | null | null,
+  description?: string | null | null,
+  education_level?: string | null | null,
+  gpa?: string | null | null,
+  grade?: string | null | null,
+  graduation_date?: string | null | null,
+  honorific?: string | null | null,
+  honors?: string | null | null,
+  institution_address?: string | null | null,
+  institution_name?: string | null | null,
+  major?: string | null | null,
+  minor?: string | null | null,
+  qualification?: string | null | null,
+  school_name?: string | null | null,
+  school_address?: string | null | null,
+  start_date?: string | null | null,
+  thesis?: string | null | null,
+  training?: string | null | null,
+  school_logo?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## educationdetails.update
+
+`candidates.educationdetails.update`
+
+Create or re-create the education details of candidate for the connected Vincere tenant.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.candidates.educationdetails.update({
+	id: 1,
+	body: [{
+		course: 'course name',
+		degree_name: 'degree name',
+		department: 'department',
+		description: 'description',
+		education_level: 'DEGREE',
+		gpa: 'gpa',
+		grade: 'grade',
+		graduation_date: '2018-04-05T00:00:00.000Z',
+		honorific: 'honorific',
+		honors: 'hornors',
+		institution_address: 'hornors',
+		institution_name: 'institution name',
+		major: 'major',
+		minor: 'minor',
+		qualification: 'qualification',
+		school_name: 'school name',
+		school_address: '2400 Sixth St NW Washington DC 20059 USA',
+		start_date: '2018-04-05T00:00:00.000Z',
+		thesis: 'thesis',
+		training: 'training',
+		school_logo: 'https://media-exp1.licdn.com/dms/image/C4E0BAQHE-hMxjYIomw/company-logo_100_100/0?e=1614816000&v=beta&t=EDz8xXsDKtXL7pN8H6s2PGkk482oPhPKz4xj5gamKNc',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  course?: string | null,
+  degree_name?: string | null,
+  department?: string | null,
+  description?: string | null,
+  education_level?: string | null,
+  gpa?: string | null,
+  grade?: string | null,
+  graduation_date?: string | null,
+  honorific?: string | null,
+  honors?: string | null,
+  institution_address?: string | null,
+  institution_name?: string | null,
+  major?: string | null,
+  minor?: string | null,
+  qualification?: string | null,
+  school_name?: string | null,
+  school_address?: string | null,
+  start_date?: string | null,
+  thesis?: string | null,
+  training?: string | null,
+  school_logo?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Candidate id |
+
+
+
+---
+
+## emailActivity.list
+
+`candidates.emailActivity.list`
+
+Get email activity information for a specific candidate including last received and sent email dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.candidates.emailActivity.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `last_received_email_date` | `string \| null \| null` | No | Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `last_sent_email_date` | `string \| null \| null` | No | Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+
+
+
+---
+
+## file.create
+
+`candidates.file.create`
+
+Upload a Candidate document (Resume, offer letter, ...).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vincere.api.candidates.file.create({
+	id: 1,
+	file_name: 'ipsum.docx',
+	document_type_id: 1,
+	base_64_content: '',
+	original_cv: true,
+	expiry_date: '2018-04-05T00:00:00.000Z',
+	creator_id: 9999,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `file_name` | `string \| null` | Yes | Name of the document. |
+| `document_type_id` | `number \| null` | Yes | Document type ID. |
+| `url` | `string \| null` | No | URL where the document is stored. THE FILE CONTENT MUST BE LESS THAN 10MB. |
+| `base_64_content` | `string \| null` | No | Content of the document encoded with base64 encoding |
+| `original_cv` | `boolean` | No | If true, this new document will be set as original CV. |
+| `expiry_date` | `string \| null` | No | Expiry date. Must be in this format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'". |
+| `creator_id` | `number \| null` | No | ID of an user in Vincere |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Document ID. |
+
+
+
+---
+
+## file.createUrl
+
+`candidates.file.createUrl`
+
+Upload a Candidate Reference Web Link.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vincere.api.candidates.file.createUrl({ id: 1, file_name: 'sample.docx', url: 'https://example.com/article' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `file_name` | `string \| null` | Yes | Name of the document. |
+| `url` | `string \| null` | Yes | URL where the document is stored. THE FILE CONTENT MUST BE LESS THAN 10MB. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Document ID. |
+
+
+
+---
+
+## file.delete
+
+`candidates.file.delete`
+
+Candidate's document for the connected Vincere tenant.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vincere.api.candidates.file.delete({ id: 1, doc_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `doc_id` | `number` | Yes | Document ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null \| null` | No | Status of action. |
+| `errors` | `any[] \| null` | No | List of errors |
+
+
+
+---
+
+## file.deleteUrl
+
+`candidates.file.deleteUrl`
+
+Delete all documents of candidate.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vincere.api.candidates.file.deleteUrl({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null \| null` | No | Status of action. |
+| `errors` | `any[] \| null` | No | List of errors |
+
+
+
+---
+
+## file.get
+
+`candidates.file.get`
+
+Get candidate's document detail. The url will be hidden if the user does not have permission to view the document.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.candidates.file.get({ id: 1, doc_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `doc_id` | `number` | Yes | Document ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_type_id` | `number \| null \| null` | No | Document type ID. |
+| `external_id` | `string \| null \| null` | No | External Reference id |
+| `file_name` | `string \| null \| null` | No | Name of the document. |
+| `id` | `number \| null \| null` | No | Document ID. |
+| `original_cv` | `boolean \| null` | No | If true, this new document will be set as original CV. |
+| `url` | `string \| null \| null` | No | Download url of the document. THIS URL IS ONLY AVAILABLE FOR 24h. |
+| `uploaded_date` | `string \| null \| null` | No | Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `compliance_status_id` | `number \| null \| null` | No | The compliance status id. |
+| `compliance_condition_id` | `number \| null \| null` | No | The compliance status id. |
+| `expiry_date` | `string \| null \| null` | No | Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `issued_date` | `string \| null \| null` | No | Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `candidate_id` | `number \| null \| null` | No | Candidate id |
+
+
+
+---
+
+## file.update
+
+`candidates.file.update`
+
+Update a candidate document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vincere.api.candidates.file.update({
+	id: 1,
+	doc_id: 1,
+	compliance_status_id: 9999,
+	compliance_condition_id: 9999,
+	expiry_date: '2018-04-05T00:00:00.000Z',
+	issued_date: '2018-04-05T00:00:00.000Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `doc_id` | `number` | Yes | Document ID |
+| `compliance_status_id` | `number \| null` | No | The compliance status id. |
+| `compliance_condition_id` | `number \| null` | No | The compliance status id. |
+| `expiry_date` | `string \| null` | No | Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `issued_date` | `string \| null` | No | Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Candidate id |
+
+
+
+---
+
+## files.list
+
+`candidates.files.list`
+
+Get detail of all documents. The url will be hidden if the user does not have permission to view the document.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.candidates.files.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  document_type_id?: number | null | null,
+  external_id?: string | null | null,
+  file_name?: string | null | null,
+  id?: number | null | null,
+  original_cv?: boolean | null,
+  url?: string | null | null,
+  uploaded_date?: string | null | null,
+  compliance_status_id?: number | null | null,
+  compliance_condition_id?: number | null | null,
+  expiry_date?: string | null | null,
+  issued_date?: string | null | null,
+  candidate_id?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## files.listCustomerPortal
+
+`candidates.files.listCustomerPortal`
+
+Get detail of all candidate's documents which have Customer Portal attribute turned on.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.candidates.files.listCustomerPortal({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  document_type_id?: number | null | null,
+  external_id?: string | null | null,
+  file_name?: string | null | null,
+  id?: number | null | null,
+  original_cv?: boolean | null,
+  url?: string | null | null,
+  uploaded_date?: string | null | null,
+  compliance_status_id?: number | null | null,
+  compliance_condition_id?: number | null | null,
+  expiry_date?: string | null | null,
+  issued_date?: string | null | null,
+  candidate_id?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## functionalexpertise.listSubfunctionalexpertises
+
+`candidates.functionalexpertise.listSubfunctionalexpertises`
+
+Get a list of a candidate's Subfunctional Expertise.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.candidates.functionalexpertise.listSubfunctionalexpertises({ id: 1, func_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `func_id` | `number` | Yes | Internal id of functional expertise in Vincere |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null | null,
+  name?: string | null,
+  functional_expertise_id?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## functionalexpertise.updateSubfunctionalexpertises
+
+`candidates.functionalexpertise.updateSubfunctionalexpertises`
+
+Link the Subfunctional Expertise Ids (in the request body) with a candidate.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.candidates.functionalexpertise.updateSubfunctionalexpertises({
+	id: 1,
+	func_id: 1,
+	body: [999],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `func_id` | `number` | Yes | Internal id of functional expertise in Vincere |
+| `body` | `(number \| null)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Candidate id |
+
+
+
+---
+
+## functionalexpertises.list
+
+`candidates.functionalexpertises.list`
+
+Get a list of a candidate's functional expertise.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.candidates.functionalexpertises.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## functionalexpertises.update
+
+`candidates.functionalexpertises.update`
+
+Link the Functional Expertise Ids (in the request body) with a candidate.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.candidates.functionalexpertises.update({
+	id: 1,
+	body: [999],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `body` | `(number \| null)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Candidate id |
+
+
+
+---
+
+## functionalexpertises.updateSubfunctionalexpertises
+
+`candidates.functionalexpertises.updateSubfunctionalexpertises`
+
+Link the functional expertise (in the request body) as well as its sub-functional expertise with a candidate.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.candidates.functionalexpertises.updateSubfunctionalexpertises({
+	id: 1,
+	body: [{
+		func_id: 9999,
+		sub_func_ids: [888, 777],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  func_id?: number | null,
+  sub_func_ids?: number[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Candidate id |
+
+
+
+---
+
+## gdpr.listDetails
+
+`candidates.gdpr.listDetails`
+
+Get candidate's GDPR compliance details.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.candidates.gdpr.listDetails({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `consent_to_keep` | `object \| null` | No | — |
+| `right_to_represent` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="consent_to_keep full type">
+
+```text
+{
+  consent_to_keep?: string | null | null,
+  explicit_consent?: string | null | null,
+  person_informed_how_to_exercise_their_rights?: string | null | null,
+  request_through?: string | null | null,
+  request_through_date?: string | null | null,
+  obtained_through?: string | null | null,
+  obtained_through_date?: string | null | null,
+  obtained_by?: number | null | null,
+  expires?: string | null | null,
+  expires_date?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="right_to_represent full type">
+
+```text
+{
+  right_to_represent?: string | null | null,
+  request_through?: string | null | null,
+  request_through_date?: string | null | null,
+  obtained_through?: string | null | null,
+  obtained_through_date?: string | null | null,
+  obtained_by?: number | null | null,
+  expires?: string | null | null,
+  expires_date?: string | null | null,
+  note?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## gdpr.listDetailsGetBulkCandidateGdprDetails
+
+`candidates.gdpr.listDetailsGetBulkCandidateGdprDetails`
+
+Get bulk candidate's GDPR compliance details.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.candidates.gdpr.listDetailsGetBulkCandidateGdprDetails({
+	ids: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | Yes | List of candidate id separated by comma |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  consent_to_keep?: {
+    consent_to_keep?: string | null | null,
+    explicit_consent?: string | null | null,
+    person_informed_how_to_exercise_their_rights?: string | null | null,
+    request_through?: string | null | null,
+    request_through_date?: string | null | null,
+    obtained_through?: string | null | null,
+    obtained_through_date?: string | null | null,
+    obtained_by?: number | null | null,
+    expires?: string | null | null,
+    expires_date?: string | null | null
+  } | null,
+  right_to_represent?: {
+    right_to_represent?: string | null | null,
+    request_through?: string | null | null,
+    request_through_date?: string | null | null,
+    obtained_through?: string | null | null,
+    obtained_through_date?: string | null | null,
+    obtained_by?: number | null | null,
+    expires?: string | null | null,
+    expires_date?: string | null | null,
+    note?: string | null | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## gdpr.updateDetails
+
+`candidates.gdpr.updateDetails`
+
+Update an existing candidate's GDPR compliance details.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vincere.api.candidates.gdpr.updateDetails({
+	id: 1,
+	consent_to_keep: {
+		consent_to_keep: 'CONSENT_GIVEN',
+		explicit_consent: 'YES',
+		person_informed_how_to_exercise_their_rights: 'VERBALLY',
+		request_through: 'CANDIDATE_PORTAL',
+		request_through_date: '2018-04-05T00:00:00.000Z',
+		obtained_through: 'CANDIDATE_PORTAL',
+		obtained_through_date: '2018-04-05T00:00:00.000Z',
+		obtained_by: 1234678,
+		expires: 'YES',
+		expires_date: '2018-04-05T00:00:00.000Z',
+		note: 'string',
+	},
+	right_to_represent: {
+		right_to_represent: 'TO_BE_FORGOTTEN',
+		request_through: 'CANDIDATE_PORTAL',
+		request_through_date: '2018-04-05T00:00:00.000Z',
+		obtained_through: 'CANDIDATE_PORTAL',
+		obtained_through_date: '2018-04-05T00:00:00.000Z',
+		obtained_by: 1234678,
+		expires: 'YES',
+		expires_date: '2018-04-05T00:00:00.000Z',
+		note: 'string',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `consent_to_keep` | `object` | No | — |
+| `right_to_represent` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="consent_to_keep full type">
+
+```text
+{
+  consent_to_keep: UNKNOWN | CONSENT_GIVEN | PENDING | TO_BE_FORGOTTEN | CONTRACT | LEGITIMATE_INTEREST | null,
+  explicit_consent: UNKNOWN | YES | NO | null,
+  person_informed_how_to_exercise_their_rights: LINK_CANDIDATE_PORTAL_SENT | VERBALLY | OTHER | null,
+  request_through?: EMAIL | ONLINE | VERBALLY | CANDIDATE_PORTAL | WRITTEN | OTHER | null,
+  request_through_date?: string | null,
+  obtained_through?: EMAIL | ONLINE | VERBALLY | CANDIDATE_PORTAL | WRITTEN | OTHER | null,
+  obtained_through_date?: string | null,
+  obtained_by?: number | null,
+  expires?: YES | NO | null,
+  expires_date?: string | null,
+  note?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="right_to_represent full type">
+
+```text
+{
+  right_to_represent: UNKNOWN | CONSENT_GIVEN | PENDING | TO_BE_FORGOTTEN | null,
+  request_through?: EMAIL | ONLINE | VERBALLY | CANDIDATE_PORTAL | WRITTEN | OTHER | null,
+  request_through_date?: string | null,
+  obtained_through?: EMAIL | ONLINE | VERBALLY | CANDIDATE_PORTAL | WRITTEN | OTHER | null,
+  obtained_through_date?: string | null,
+  obtained_by?: number | null,
+  expires?: YES | NO | null,
+  expires_date?: string | null,
+  note?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Candidate id |
+
+
+
+---
+
+## get
+
+`candidates.get`
+
+Get a specific candidate.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.candidates.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `affiliations` | `string \| null \| null` | No | Affiliations |
+| `availability` | `string \| null \| null` | No | The candidate availability for job application. |
+| `availability_start` | `string \| null \| null` | No | Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `candidate_source_id` | `number \| null \| null` | No | ID of candidate source in Vincere. [Please refer to the reference section for candidate source](#get-/candidatesources). |
+| `candidate_source_name` | `string \| null \| null` | No | Candidate source in Vincere. [Please refer to the reference section for candidate source](#get-/candidatesources). |
+| `job_title` | `string \| null \| null` | No | Job Title |
+| `company_count` | `number \| null \| null` | No | The number of previous employers |
+| `company_name` | `string \| null \| null` | No | Company Name |
+| `company_number` | `string \| null \| null` | No | — |
+| `contract_interval` | `string \| null \| null` | No | Contract Interval. |
+| `contract_rate` | `number \| null \| null` | No | Pay rate |
+| `country_of_domicile` | `string \| null \| null` | No | Please refer to reference section of countries |
+| `creator_id` | `number \| null \| null` | No | ID of an user in Vincere |
+| `currency_type` | `string \| null \| null` | No | Currency. [Please refer to reference list for the currency values.](#operation/getCurrencies). |
+| `current_bonus` | `number \| null \| null` | No | Amount of money |
+| `current_salary` | `number \| null \| null` | No | Amount of money |
+| `date_of_birth` | `string \| null \| null` | No | Date of Birth. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `desired_bonus` | `number \| null \| null` | No | Amount of money |
+| `desired_contract_rate` | `number \| null \| null` | No | Pay rate |
+| `desired_salary` | `number \| null \| null` | No | Amount of money |
+| `desired_salary_monthly` | `number \| null \| null` | No | Amount of money |
+| `driving_license_number` | `string \| null \| null` | No | Driving License Number |
+| `driving_license_type` | `string \| null \| null` | No | Driving License Type |
+| `education_summary` | `string \| null \| null` | No | Education Summary |
+| `email` | `string \| null \| null` | No | Email |
+| `employment_type` | `string \| null \| null` | No | Employment Type. Please refer to reference section of employment type for possible values. |
+| `experience` | `string \| null \| null` | No | Experience |
+| `external_id` | `string \| null \| null` | No | External Reference id |
+| `emergency_name` | `string \| null \| null` | No | Emergency Name |
+| `emergency_phone` | `string \| null \| null` | No | Emergency Phone |
+| `emergency_relationship` | `string \| null \| null` | No | Emergency Relationship |
+| `emergency_email` | `string \| null \| null` | No | Emergency Email |
+| `facebook` | `string \| null \| null` | No | Facebook Url |
+| `first_name` | `string \| null \| null` | No | First Name |
+| `first_name_kana` | `string \| null \| null` | No | First Name Kana |
+| `gender` | `string \| null` | No | Gender |
+| `gender_title` | `string \| null \| null` | No | accepted gender title. Expected values are: Mr., Mrs., Ms., Miss., Dr., Captain |
+| `highest_job_application_stage` | `string \| null \| null` | No | The stage this application is at. [Please refer to reference section for application stage](#operation/getApplicationStages). |
+| `home_phone` | `string \| null \| null` | No | Home phone |
+| `id` | `number \| null \| null` | No | Candidate id |
+| `ielts_score` | `number \| null \| null` | No | IELTS Score |
+| `keyword` | `string \| null \| null` | No | Keywords. Multiple keywords should be separated by commas |
+| `last_name` | `string \| null \| null` | No | Last Name |
+| `last_name_kana` | `string \| null \| null` | No | Last Name Kana |
+| `linked_contact_id` | `number \| null \| null` | No | Contact id |
+| `linked_in` | `string \| null \| null` | No | LinkedIn Url |
+| `marital_status` | `string \| null \| null` | No | Marital Status. Please refer to reference section for Marital Status |
+| `met_status` | `string \| null \| null` | No | Please refer to reference section of meetingstatuses. |
+| `middle_name` | `string \| null \| null` | No | Middle Name |
+| `middle_name_kana` | `string \| null \| null` | No | Middle Name Kana |
+| `mobile` | `string \| null \| null` | No | Mobile |
+| `nationality` | `string \| null \| null` | No | Nationality. Please refer to reference section for nationality |
+| `nearest_train_station` | `string \| null \| null` | No | Nearest Train Station |
+| `note` | `string \| null \| null` | No | Note |
+| `note_by` | `number \| null \| null` | No | ID of an user in Vincere |
+| `note_on` | `string \| null \| null` | No | Date Time for last modification of the note. Must be in this format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `notice_days` | `number \| null \| null` | No | Notice period (in days) |
+| `objective` | `string \| null \| null` | No | Objective |
+| `other_benefits` | `string \| null \| null` | No | Other benefits |
+| `payment_type` | `string \| null \| null` | No | Candidate payment type, including PAYG, PAYE or LTD_CO (Ltd Co. or corporation) |
+| `payslip_email` | `string \| null \| null` | No | Candidate payslip email. It's unique. |
+| `passport_no` | `string \| null \| null` | No | Passport Number |
+| `personal_statements` | `string \| null \| null` | No | Personal Statements |
+| `phone` | `string \| null \| null` | No | Phone number |
+| `photo_url` | `string \| null \| null` | No | Phone number |
+| `place_of_birth` | `string \| null \| null` | No | Place of Birth |
+| `preferred_language` | `string \| null \| null` | No | Please refer to reference section of languages |
+| `present_salary_rate` | `number \| null \| null` | No | Rate |
+| `publications` | `string \| null \| null` | No | Publications |
+| `reference` | `string \| null \| null` | No | Reference |
+| `registration_date` | `string \| null \| null` | No | Registration Date. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'. |
+| `relocate` | `boolean \| null \| null` | No | — |
+| `salary_months_per_year` | `number \| null \| null` | No | Number of months per year |
+| `salary_type` | `string \| null \| null` | No | Salary type |
+| `skills` | `string \| null \| null` | No | A skill for job |
+| `skype` | `string \| null \| null` | No | Skype |
+| `statements` | `string \| null \| null` | No | Statements |
+| `summary` | `string \| null \| null` | No | Summary |
+| `toeic_score` | `number \| null \| null` | No | TOEIC Score |
+| `total_gross` | `number \| null \| null` | No | Total gross compensation per year |
+| `twitter` | `string \| null \| null` | No | Twitter Url |
+| `variant` | `string \| null \| null` | No | Variant |
+| `visa_note` | `string \| null \| null` | No | — |
+| `visa_number` | `string \| null \| null` | No | — |
+| `visa_renewal_date` | `string \| null \| null` | No | Visa renewal Date Time for the job. Must be in this format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `visa_status` | `string \| null \| null` | No | — |
+| `visa_type` | `string \| null \| null` | No | — |
+| `website` | `string \| null \| null` | No | Website |
+| `work_email` | `string \| null \| null` | No | Work Email |
+| `work_phone` | `string \| null \| null` | No | Work Phone |
+| `xing` | `string \| null \| null` | No | Xing Url |
+| `updated_timestamp` | `string \| null \| null` | No | Last update date. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'. |
+| `nickname` | `string \| null \| null` | No | Nickname (or preferred name) |
+| `email_subscribed` | `boolean \| null \| null` | No | That "true" is subscribed, "false" is unsubscribed |
+| `status_id` | `number \| null \| null` | No | Candidate status id. [Please refer to the reference section for candidate statuses](#operation/getListCandidateStatuses). |
+| `candidate_company_address` | `object \| null` | No | — |
+| `candidate_current_address` | `object \| null` | No | — |
+| `candidate_company_email` | `string \| null \| null` | No | — |
+| `candidate_representative_name` | `string \| null \| null` | No | — |
+| `company_bank_name` | `string \| null \| null` | No | Company bank name. |
+| `company_bank_branch` | `string \| null \| null` | No | Company bank branch. |
+| `company_bank_account_number` | `string \| null \| null` | No | Company bank account number. |
+| `company_bank_account_name` | `string \| null \| null` | No | Company bank account name. |
+| `company_bank_account_swift_code` | `string \| null \| null` | No | Company bank account swift code. |
+| `company_bank_sort_code` | `string \| null \| null` | No | Company bank sort code. |
+| `company_bsb_number` | `string \| null \| null` | No | Company BSB number. |
+| `company_default_sale_tax_id` | `number \| null \| null` | No | Company default sale tax. |
+| `company_default_sale_tax_rate` | `string \| null \| null` | No | Company default sale tax rate. |
+| `company_default_sale_tax_number` | `string \| null \| null` | No | Company default sale tax number. |
+| `company_sale_tax_registered` | `number \| null \| null` | No | Company default sale tax registered. |
+| `candidate_company_default_payment_terms` | `number \| null \| null` | No | Company default payment terms. |
+| `umbrella_company_id` | `number \| null \| null` | No | ID of umbrella company in Vincere |
+| `ft_candidate` | `object \| null` | No | FastTrack360 Candidate Fields |
+| `availability_url` | `string \| null` | No | returns the URL of the availability page |
+| `archived_timestamp` | `string \| null \| null` | No | Indicate the date when this candidate was deleted/archived in the format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `archived_reason` | `string \| null \| null` | No | Indicate the reason for deleting/archiving this candidate |
+| `archived_by` | `number \| null \| null` | No | Indicate the user who deleted this candidate |
+| `cv_exists` | `boolean \| null \| null` | No | Indicate if the candidate has CV or not. |
+| `cv_expiry_date` | `string \| null \| null` | No | Indicate the expiry date of the CV. Format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `last_activity_date` | `string \| null \| null` | No | Last Activity Date. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'". |
+| `compliance` | `number \| null \| null` | No | Compliance status of the candidate. `1` means compliant, `0` means non-compliant. Defaults to `1` when omitted on creation. When the Candidate Compliance setting is enabled, a non-compliant candidate cannot be offered or placed. |
+
+<AccordionGroup>
+<Accordion title="candidate_company_address full type">
+
+```text
+{
+  id?: number | null | null,
+  location_name?: string | null | null,
+  address?: string | null | null,
+  address_line1?: string | null | null,
+  address_line2?: string | null | null,
+  district_suburb?: string | null | null,
+  town_city?: string | null | null,
+  zip_postal_code?: string | null | null,
+  country?: string | null | null,
+  state?: string | null | null,
+  nearest_train_stn?: string | null | null,
+  types?: string | null | null,
+  phone_number?: string | null | null,
+  note?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="candidate_current_address full type">
+
+```text
+{
+  id?: number | null | null,
+  location_name?: string | null | null,
+  address?: string | null | null,
+  address_line1?: string | null | null,
+  address_line2?: string | null | null,
+  district_suburb?: string | null | null,
+  town_city?: string | null | null,
+  zip_postal_code?: string | null | null,
+  country?: string | null | null,
+  state?: string | null | null,
+  nearest_train_stn?: string | null | null,
+  types?: string | null | null,
+  phone_number?: string | null | null,
+  note?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ft_candidate full type">
+
+```text
+{
+  office_code?: string | null,
+  status?: string | null,
+  skill_group?: string | null,
+  position?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEncodeDecodeId.list
+
+`candidates.getEncodeDecodeId.list`
+
+Encode or decode &lt;code&gt;candidate_id&lt;/code&gt;. If input is number, it will be encoded to string, if it is string will be decoded back to id.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.candidates.getEncodeDecodeId.list({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Candidate id need to be encoded or decoded. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `string \| null \| null` | No | Based on input this will be decoded or encoded result |
+
+
+
+---
+
+## hotperiod.update
+
+`candidates.hotperiod.update`
+
+Set a candidate as hot candidate in a number of days.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.candidates.hotperiod.update({ id: 1, length: 30 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `length` | `number` | No | Number of hot days. If it is 0, the entity is removed from hot list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Candidate id |
+
+
+
+---
+
+## industries.list
+
+`candidates.industries.list`
+
+Get candidate's industries.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.candidates.industries.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## industries.update
+
+`candidates.industries.update`
+
+Link the industries whose Ids are in the request body with the candidate.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.candidates.industries.update({
+	id: 1,
+	body: [999],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `body` | `(number \| null)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Candidate id |
+
+
+
+---
+
+## languageskills.list
+
+`candidates.languageskills.list`
+
+Get candidate's language skill(s).
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.candidates.languageskills.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: string | null | null,
+  level?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## languageskills.update
+
+`candidates.languageskills.update`
+
+Update a candidate's language skill(s). This method will replace all of the candidate's language skill(s).
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.candidates.languageskills.update({
+	id: 1,
+	body: [{ code: 'en', level: 'ADVANCED' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  code?: string | null,
+  level?: BEGINNER | INTERMEDIATE | ADVANCED | FLUENT | NATIVE | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Candidate id |
+
+
+
+---
+
+## notes.create
+
+`candidates.notes.create`
+
+Add a new note into candidate.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.candidates.notes.create({ id: 1, title: 'Note title', content: 'The candidate has...' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `title` | `string \| null` | No | Note title |
+| `content` | `string \| null` | No | Note content |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Candidate id |
+
+
+
+---
+
+## notes.delete
+
+`candidates.notes.delete`
+
+Delete an existing candidate note.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vincere.api.candidates.notes.delete({ id: 1, noteId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `noteId` | `number` | Yes | Note id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Candidate id |
+
+
+
+---
+
+## notes.list
+
+`candidates.notes.list`
+
+Candidate notes for the connected Vincere tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.candidates.notes.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null | null,
+  title?: string | null | null,
+  content?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## notes.update
+
+`candidates.notes.update`
+
+Update an existing candidate note.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.candidates.notes.update({
+	id: 1,
+	noteId: 1,
+	title: 'Note title',
+	content: 'The candidate has...',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `noteId` | `number` | Yes | Note id |
+| `title` | `string \| null` | No | Note title |
+| `content` | `string \| null` | No | Note content |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Candidate id |
+
+
+
+---
+
+## owners.create
+
+`candidates.owners.create`
+
+User can have multiple candidate's owners n Vincere.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.candidates.owners.create({
+	id: 1,
+	owner_id: 1112,
+	ownership: 50,
+	primary: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `owner_id` | `number \| null` | No | ID of user in vincere |
+| `ownership` | `number \| null` | No | Percentage of ownership. Default is 100 if this is the only one owner for candidate. |
+| `primary` | `boolean \| null` | No | True if the owner is primary. Otherwise, false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Candidate id |
+
+
+
+---
+
+## owners.list
+
+`candidates.owners.list`
+
+Get owners of the candidate.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.candidates.owners.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  owner_id?: number | null | null,
+  owner_name?: string | null | null,
+  ownership?: number | null | null,
+  primary?: boolean | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## owners.update
+
+`candidates.owners.update`
+
+Create or re-create the owners of candidate for the connected Vincere tenant.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.candidates.owners.update({
+	id: 1,
+	body: [{
+		owner_id: 1112,
+		owner_name: 'David Teo',
+		ownership: 50,
+		primary: true,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  owner_id?: number | null,
+  owner_name?: string | null,
+  ownership?: number | null,
+  primary?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Candidate id |
+
+
+
+---
+
+## personallocation.list
+
+`candidates.personallocation.list`
+
+Get candidate's personal location.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.candidates.personallocation.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string \| null \| null` | No | Address of the location |
+| `address_line1` | `string \| null \| null` | No | Address line 1 of the location |
+| `address_line2` | `string \| null \| null` | No | Address line 2 of the location |
+| `city` | `string \| null \| null` | No | — |
+| `country` | `string \| null \| null` | No | Ex USA, Please refer to country reference section |
+| `country_code` | `string \| null \| null` | No | Code of country |
+| `district` | `string \| null \| null` | No | — |
+| `latitude` | `number \| null \| null` | No | — |
+| `location_name` | `string \| null \| null` | No | Location name |
+| `longitude` | `number \| null \| null` | No | — |
+| `nearest_train_station` | `string \| null \| null` | No | Nearest Train Station |
+| `post_code` | `string \| null \| null` | No | Address of the location |
+| `state` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## personallocation.update
+
+`candidates.personallocation.update`
+
+Create or update personal location of the candidate.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.candidates.personallocation.update({
+	id: 1,
+	location_name: 'string',
+	city: 'Mountain View',
+	country: 'US',
+	country_code: 'VN',
+	district: 'string',
+	nearest_train_station: 'string',
+	post_code: 'string',
+	state: 'string',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `address` | `string \| null` | No | Address of the location |
+| `address_line1` | `string \| null` | No | Address line 1 of the location |
+| `address_line2` | `string \| null` | No | Address line 2 of the location |
+| `city` | `string \| null` | No | — |
+| `country` | `string \| null` | No | Ex USA, Please refer to country reference section |
+| `country_code` | `string \| null` | No | Code of country |
+| `district` | `string \| null` | No | — |
+| `latitude` | `number \| null` | No | — |
+| `location_name` | `string \| null` | Yes | Location name |
+| `longitude` | `number \| null` | No | — |
+| `nearest_train_station` | `string \| null` | No | Nearest Train Station |
+| `post_code` | `string \| null` | No | Address of the location |
+| `state` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Candidate id |
+
+
+
+---
+
+## photo.create
+
+`candidates.photo.create`
+
+Upload a Candidate photo.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.candidates.photo.create({ id: 1, file_name: 'ipsum.html', base_64_content: 'TG9yZW0gaXBzdW0gZG9sb3Igc2l0IGFtZXQsIGNvbnNlY3RldHVyIGFkaXBpc2NpbmcgZWxpdC4gSW4gZWxlbWVudHVtLCBudW5jIHZpdGFlIHNjZWxlcmlzcXVlIG1hdHRpcywgcmlzdXMgdHVycGlzIGJpYmVuZHVtIGV4LCBzZWQgbGFjaW5pYSBwdXJ1cyBtZXR1cyBpZCBzYXBpZW4uIEZ1c2NlIG1vbGxpcyBjb25zZXF1YXQgbGFjdXMgdmVoaWN1bGEgdWxsYW1jb3JwZXIuIER1aXMgbmVjIG51bmMgZGlhbS4gUHJhZXNlbnQgY29uZGltZW50dW0gbWV0dXMgaWQgcmhvbmN1cyB0ZW1wdXMuIFNlZCBmYXVjaWJ1cyB0ZWxsdXMgZXQgYXVndWUgdml2ZXJyYSBpYWN1bGlzLiBTdXNwZW5kaXNzZSBxdWlzIGxhb3JlZXQgb3JjaSwgbmVjIHRyaXN0aXF1ZSBxdWFtLiBQcmFlc2VudCBpZCBlc3QgbG9ib3J0aXMsIHJ1dHJ1bSBsaWJlcm8gYSwgcmhvbmN1cyB1cm5hLiBFdGlhbSBsb2JvcnRpcyBsaWJlcm8gdmVsIGlwc3VtIHNlbXBlciwgZXUgcG9ydHRpdG9yIGp1c3RvIGNvbnZhbGxpcy4gRG9uZWMgYXQgbWF0dGlzIG1hdXJpcywgdml0YWUgbWFsZXN1YWRhIHF1YW0uIE51bGxhbSBuZXF1ZSByaXN1cywgYXVjdG9yIG5lYyBsYW9yZWV0IGV0LCBmaW5pYnVzIGluIG1hdXJpcy4gTmFtIHZlc3RpYnVsdW0gc2VtcGVyIG5pc2ksIHV0IHJ1dHJ1bSB0b3J0b3IgaGVuZHJlcml0IGVnZXQuIEluIGxhY3VzIGVsaXQsIGlhY3VsaXMgbmVjIGVyb3MgYSwgY29uc2VjdGV0dXIgY29tbW9kbyBuaXNpLiBTZWQgZXJhdCBudWxsYSwgY3Vyc3VzIGV1IHNjZWxlcmlzcXVlIHZpdGFlLCBpYWN1bGlzIHZpdGFlIHRvcnRvci4=' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `file_name` | `string \| null` | Yes | Name of the document. |
+| `url` | `string \| null` | No | URL where the photo is stored. THE FILE CONTENT MUST BE LESS THAN 800KB. |
+| `base_64_content` | `string \| null` | No | Content of the document encoded with base64 encoding |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Document ID. |
+
+
+
+---
+
+## placementstatus.list
+
+`candidates.placementstatus.list`
+
+Get candidate's placement status.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.candidates.placementstatus.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `application_id` | `number \| null \| null` | No | Application id |
+| `start_date` | `string \| null \| null` | No | Start date of the closest active application. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `end_date` | `string \| null \| null` | No | End date of the closest active application. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `job_type` | `string \| null \| null` | No | Job Type. [Please refer to reference section of job types for possible values](#operation/getJobTypes). |
+
+
+
+---
+
+## replace
+
+`candidates.replace`
+
+Updates an existing candidate.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.candidates.replace({
+	id: 1,
+	candidate_source_id: 9999,
+	email: 'ada@example.com',
+	first_name: 'Tom',
+	last_name: 'Hank',
+	registration_date: '2018-04-05T00:00:00.000Z',
+	affiliations: 'Affiliations',
+	availability_start: '2018-04-05T00:00:00.000Z',
+	company_count: 0,
+	company_name: 'Google',
+	company_number: 'DU8712939',
+	contract_interval: 'HOURLY',
+	contract_rate: 1000,
+	country_of_domicile: 'string',
+	creator_id: 9999,
+	currency_type: 'aed',
+	current_bonus: 9000.3,
+	current_salary: 9000.3,
+	date_of_birth: '2018-04-05T00:00:00.000Z',
+	desired_bonus: 9000.3,
+	desired_contract_rate: 1000,
+	desired_salary: 9000.3,
+	desired_salary_monthly: 9000.3,
+	driving_license_number: 'D009119',
+	driving_license_type: 'motorbike',
+	education_summary: 'This is education summary section',
+	employment_type: 'FULL_TIME',
+	experience: 'I have been working for Vincere for 5 years',
+	external_id: 'A112299',
+	emergency_name: 'Tom Hank',
+	emergency_relationship: 'Farther',
+	facebook: 'http://facebook.com/youraccountid',
+	first_name_kana: 'ミツビシ',
+	gender: 'MALE',
+	gender_title: 'string',
+	ielts_score: 6,
+	keyword: 'senior java C++',
+	last_name_kana: 'ローマ',
+	linked_contact_id: 8888,
+	linked_in: 'https://www.linkedin.com/in/hello-world',
+	marital_status: 'SINGLE',
+	met_status: 'string',
+	middle_name: 'Yen',
+	middle_name_kana: 'Yen',
+	mobile: '(+84) 93 777 7777',
+	nearest_train_station: 'Tokyo station',
+	note: 'This is note',
+	note_by: 9999,
+	note_on: '2018-04-05T04:29:19.387Z',
+	notice_days: 0,
+	objective: 'objective section',
+	other_benefits: 'travel allowance',
+	payment_type: 'LTD_CO',
+	personal_statements: 'personal statements',
+	place_of_birth: 'Kyoto Prefecture',
+	preferred_language: 'vn',
+	present_salary_rate: 1000.3,
+	publications: 'no publication so far',
+	reference: 'reference section',
+	relocate: true,
+	salary_months_per_year: 0,
+	salary_type: 'ANNUAL',
+	skills: 'C++ Microsoft Word',
+	skype: 'vincere.support',
+	statements: 'statements',
+	summary: 'summary',
+	toeic_score: 990,
+	total_gross: 0,
+	twitter: 'https://twitter.com/youraccountid?lang=en',
+	variant: 'variant section',
+	visa_note: 'string',
+	visa_number: 'string',
+	visa_renewal_date: '2018-04-05T00:00:00.000Z',
+	visa_status: 'string',
+	visa_type: 'string',
+	website: 'https://vincere.io/',
+	xing: 'https://xing.com/youraccountid',
+	linked_in_resume_content: 'string',
+	nickname: 'Belinda',
+	parsing_log_id: 999,
+	company_location_id: 1,
+	candidate_representative_name: 'David Jame',
+	company_bsb_number: 'string',
+	company_default_sale_tax_id: 1,
+	company_default_sale_tax_number: 'string',
+	company_sale_tax_registered: 1,
+	candidate_company_default_payment_terms: 30,
+	umbrella_company_id: 9999,
+	compliance: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `affiliations` | `string \| null` | No | Affiliations |
+| `availability_start` | `string \| null` | No | Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `candidate_source_id` | `number \| null` | Yes | ID of candidate source in Vincere. [Please refer to the reference section for candidate source](#get-/candidatesources). |
+| `company_count` | `number \| null` | No | The number of previous employers |
+| `company_name` | `string \| null` | No | Company Name |
+| `company_number` | `string \| null` | No | — |
+| `contract_interval` | `HOURLY \| DAILY \| WEEKLY \| MONTHLY \| YEARLY \| null` | No | Contract Interval. |
+| `contract_rate` | `number \| null` | No | Pay rate |
+| `country_of_domicile` | `string \| null` | No | Please refer to reference section of countries |
+| `creator_id` | `number \| null` | No | ID of an user in Vincere |
+| `currency_type` | `string \| null` | No | Currency. [Please refer to reference list for the currency values.](#operation/getCurrencies). |
+| `current_bonus` | `number \| null` | No | Amount of money |
+| `current_salary` | `number \| null` | No | Amount of money |
+| `date_of_birth` | `string \| null` | No | Date of Birth. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `desired_bonus` | `number \| null` | No | Amount of money |
+| `desired_contract_rate` | `number \| null` | No | Pay rate |
+| `desired_salary` | `number \| null` | No | Amount of money |
+| `desired_salary_monthly` | `number \| null` | No | Amount of money |
+| `driving_license_number` | `string \| null` | No | Driving License Number |
+| `driving_license_type` | `string \| null` | No | Driving License Type |
+| `education_summary` | `string \| null` | No | Education Summary |
+| `email` | `string \| null` | Yes | Email |
+| `employment_type` | `string \| null` | No | Employment Type. Please refer to reference section of employment type for possible values. |
+| `experience` | `string \| null` | No | Experience |
+| `external_id` | `string \| null` | No | External Reference id |
+| `emergency_name` | `string \| null` | No | Emergency Name |
+| `emergency_phone` | `string \| null` | No | Emergency Phone |
+| `emergency_relationship` | `string \| null` | No | Emergency Relationship |
+| `emergency_email` | `string \| null` | No | Emergency Email |
+| `facebook` | `string \| null` | No | Facebook Url |
+| `first_name` | `string \| null` | Yes | First Name |
+| `first_name_kana` | `string \| null` | No | First Name Kana |
+| `gender` | `MALE \| FEMALE \| OTHER` | No | Gender |
+| `gender_title` | `string \| null` | No | accepted gender title. Expected values are: Mr., Mrs., Ms., Miss., Dr., Captain |
+| `home_phone` | `string \| null` | No | Home phone |
+| `ielts_score` | `number \| null` | No | IELTS Score |
+| `keyword` | `string \| null` | No | Keywords. Multiple keywords should be separated by commas |
+| `last_name` | `string \| null` | Yes | Last Name |
+| `last_name_kana` | `string \| null` | No | Last Name Kana |
+| `linked_contact_id` | `number \| null` | No | Contact id |
+| `linked_in` | `string \| null` | No | LinkedIn Url |
+| `marital_status` | `string \| null` | No | Marital Status. Please refer to reference section for Marital Status |
+| `met_status` | `string \| null` | No | Please refer to reference section of meetingstatuses. |
+| `middle_name` | `string \| null` | No | Middle Name |
+| `middle_name_kana` | `string \| null` | No | Middle Name Kana |
+| `mobile` | `string \| null` | No | Mobile |
+| `nationality` | `string \| null` | No | Nationality. Please refer to reference section for nationality |
+| `nearest_train_station` | `string \| null` | No | Nearest Train Station |
+| `note` | `string \| null` | No | Note |
+| `note_by` | `number \| null` | No | ID of an user in Vincere |
+| `note_on` | `string \| null` | No | Date Time for last modification of the note. Must be in this format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `notice_days` | `number \| null` | No | Notice period (in days) |
+| `objective` | `string \| null` | No | Objective |
+| `other_benefits` | `string \| null` | No | Other benefits |
+| `payment_type` | `PAYG \| PAYE \| LTD_CO \| null` | No | Candidate payment type, including PAYG, PAYE or LTD_CO (Ltd Co. or corporation) |
+| `payslip_email` | `string \| null` | No | Candidate payslip email. It's unique. |
+| `passport_no` | `string \| null` | No | Passport Number |
+| `personal_statements` | `string \| null` | No | Personal Statements |
+| `phone` | `string \| null` | No | Phone number |
+| `place_of_birth` | `string \| null` | No | Place of Birth |
+| `preferred_language` | `string \| null` | No | Please refer to reference section of languages |
+| `present_salary_rate` | `number \| null` | No | Rate |
+| `publications` | `string \| null` | No | Publications |
+| `reference` | `string \| null` | No | Reference |
+| `registration_date` | `string \| null` | Yes | Registration Date. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'. |
+| `relocate` | `boolean \| null` | No | — |
+| `salary_months_per_year` | `number \| null` | No | Number of months per year |
+| `salary_type` | `ANNUAL \| HOURLY \| DAILY \| WEEKLY \| MONTHLY \| QUATERLY \| YEARLY \| null` | No | Salary type |
+| `skills` | `string \| null` | No | A skill for job |
+| `skype` | `string \| null` | No | Skype |
+| `statements` | `string \| null` | No | Statements |
+| `summary` | `string \| null` | No | Summary |
+| `toeic_score` | `number \| null` | No | TOEIC Score |
+| `twitter` | `string \| null` | No | Twitter Url |
+| `total_gross` | `number \| null` | No | Total gross compensation per year |
+| `variant` | `string \| null` | No | Variant |
+| `visa_note` | `string \| null` | No | — |
+| `visa_number` | `string \| null` | No | — |
+| `visa_renewal_date` | `string \| null` | No | Visa renewal Date Time for the job. Must be in this format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `visa_status` | `string \| null` | No | — |
+| `visa_type` | `string \| null` | No | — |
+| `website` | `string \| null` | No | Website |
+| `work_email` | `string \| null` | No | Work Email |
+| `work_phone` | `string \| null` | No | Work Phone |
+| `xing` | `string \| null` | No | Xing Url |
+| `linked_in_resume_content` | `string \| null` | No | The resume content retrieved from LinkedIn |
+| `nickname` | `string \| null` | No | Nickname (or preferred name) |
+| `parsing_log_id` | `number \| null` | No | Resume parsing log ID. |
+| `company_location_id` | `number \| null` | No | Company location id. |
+| `candidate_company_email` | `string \| null` | No | — |
+| `candidate_representative_name` | `string \| null` | No | — |
+| `company_bank_name` | `string \| null` | No | Company bank name. |
+| `company_bank_branch` | `string \| null` | No | Company bank branch. |
+| `company_bank_account_number` | `string \| null` | No | Company bank account number. |
+| `company_bank_account_name` | `string \| null` | No | Company bank account name. |
+| `company_bank_account_swift_code` | `string \| null` | No | Company bank account swift code. |
+| `company_bank_sort_code` | `string \| null` | No | Company bank sort code. |
+| `company_bsb_number` | `string \| null` | No | Company BSB number. |
+| `company_default_sale_tax_id` | `number \| null` | No | Company default sale tax. |
+| `company_default_sale_tax_number` | `string \| null` | No | Company default sale tax number. |
+| `company_sale_tax_registered` | `number \| null` | No | Company default sale tax registered. |
+| `candidate_company_default_payment_terms` | `number \| null` | No | Company default payment terms. |
+| `umbrella_company_id` | `number \| null` | No | ID of umbrella company in Vincere |
+| `compliance` | `0 \| 1 \| null` | No | Compliance status of the candidate. `1` means compliant, `0` means non-compliant. Defaults to `1` when omitted on creation. When the Candidate Compliance setting is enabled, a non-compliant candidate cannot be offered or placed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Candidate id |
+
+
+
+---
+
+## search.search
+
+`candidates.search.search`
+
+Return a list of candidate records matched with the search criterias.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.candidates.search.search({ matrix_vars: 'fl=id,name;sort=id desc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `matrix_vars` | `string` | Yes | Matrix variables:&lt;br&gt; Example: &lt;code&gt;fl=id,name,first_name;mlt.fl=first_name,last_name;sort=id desc,created_date asc&lt;/code&gt;&lt;br&gt; * &lt;code&gt;fl&lt;/code&gt;: Returned fields. Example: &lt;code&gt;fl=id,name,first_name&lt;/code&gt; * &lt;code&gt;mlt.fl&lt;/code&gt;: More-Like-This search fields. Example: &lt;code&gt;mlt.fl=first_name,last_name&lt;/code&gt; * &lt;code&gt;sort&lt;/code&gt;: Sorting fields. Example: &lt;code&gt;sort=id desc,created_date asc&lt;/code&gt; Field list. &lt;mark&gt;Only the fields that have value will be return&lt;/mark&gt;. Returned field \| Description \| sortable ------------ \| ----------- \| ----------- &lt;code&gt;id&lt;/code&gt; \| ID of candidate \| yes &lt;code&gt;name&lt;/code&gt; \| Full name \| yes &lt;code&gt;first_name&lt;/code&gt; \| First name \| yes &lt;code&gt;last_name&lt;/code&gt; \| Last name \| yes &lt;code&gt;middle_name&lt;/code&gt; \| Middle name \| yes &lt;code&gt;first_name_kana&lt;/code&gt; \| First name in kana \| no &lt;code&gt;last_name_kana&lt;/code&gt; \| Last name in kana \| no &lt;code&gt;gender&lt;/code&gt; \| Gender \| yes &lt;code&gt;met_status&lt;/code&gt; \| Met/ not_met status \| yes &lt;code&gt;employment_type&lt;/code&gt; \| Employment type \| no &lt;code&gt;created_date&lt;/code&gt; \| Created date of candidate \| yes &lt;code&gt;primary_email&lt;/code&gt; \| Primary email \| yes &lt;code&gt;dob&lt;/code&gt; \| Date of birth \| yes &lt;code&gt;linkedin&lt;/code&gt; \| Linkedin \| no &lt;code&gt;skype&lt;/code&gt; \| Skype \| no &lt;code&gt;website&lt;/code&gt; \| Website \| no &lt;code&gt;skill&lt;/code&gt; \| Skill \| no &lt;code&gt;keywords&lt;/code&gt; \| Keywords \| no &lt;code&gt;current_salary&lt;/code&gt; \| No-formatted current salary \| yes &lt;code&gt;desired_salary&lt;/code&gt; \| No - formatted desired salary \| yes &lt;code&gt;formatted_current_salary&lt;/code&gt; \| Formatted current salary \| yes &lt;code&gt;formatted_desired_salary&lt;/code&gt; \| Formatted desired salary \| yes &lt;code&gt;currency&lt;/code&gt; \| Currency type \| yes &lt;code&gt;fe&lt;/code&gt; \| List of functional expertise \| no &lt;code&gt;sfe&lt;/code&gt; \| List of sub functional expertise \| no &lt;code&gt;industry&lt;/code&gt; \| List of industry \| no &lt;code&gt;sub_industry&lt;/code&gt; \| List of sub industry \| no &lt;code&gt;branch&lt;/code&gt; \| Assigned branch \| no &lt;code&gt;branches&lt;/code&gt; \| Assigned branches \| no &lt;code&gt;brands&lt;/code&gt; \| Assigned brands \| no &lt;code&gt;desired_industry&lt;/code&gt; \| List of desired industry \| no &lt;code&gt;desired_sub_industry&lt;/code&gt; \| List of desired sub industry \| no &lt;code&gt;candidate_source&lt;/code&gt; \| Candidate source \| no &lt;code&gt;current_location&lt;/code&gt; \| Current location of candidate \| no &lt;code&gt;note&lt;/code&gt; \| Executive note \| no &lt;code&gt;owners&lt;/code&gt; \| List of candidate owners \| no &lt;code&gt;current_job_title&lt;/code&gt; \| Current job title \| no &lt;code&gt;job_titles&lt;/code&gt; \| List of job titles in the candidate's work history \| no &lt;code&gt;phone&lt;/code&gt; \| Phone \| no &lt;code&gt;mobile&lt;/code&gt; \| Mobile \| no &lt;code&gt;last_update&lt;/code&gt; \| Last update timestamp \| yes &lt;code&gt;deleted_timestamp&lt;/code&gt; \| The deleted_timestamp date of the user \| no &lt;code&gt;deleted&lt;/code&gt; \| 1 if the user is deleted and 0 if it is not \| no &lt;code&gt;photo&lt;/code&gt; \| URL to logo \| no &lt;code&gt;current_employer&lt;/code&gt; \| Text of current employer \| yes &lt;code&gt;current_employer_obj&lt;/code&gt; \| Basic company object (id + name) of current employer \| no &lt;code&gt;created_by&lt;/code&gt; \| Name of user creator candidate \| no &lt;code&gt;no_of_positions&lt;/code&gt; \| Number of positions applied to by the candidate \| no &lt;code&gt;email_subscription&lt;/code&gt; \| Email \| no &lt;code&gt;gender_title&lt;/code&gt; \| Gender title \| no &lt;code&gt;candidate_status&lt;/code&gt; \| Candidate status \| no &lt;code&gt;last_activity_date&lt;/code&gt; \| Last activity date of candidate \| yes &lt;code&gt;privacy_request_through_date&lt;/code&gt; \| Request through date \| no &lt;code&gt;privacy_obtained_through_date&lt;/code&gt; \| Obtained through date \| no &lt;code&gt;privacy_expires_date&lt;/code&gt; \| Expiration date of privacy \| yes &lt;code&gt;consent_to_keep&lt;/code&gt; \| Consent to keep status \| yes &lt;code&gt;explicit_consent&lt;/code&gt; \| Explicit consent \| yes &lt;code&gt;person_informed_how_to_exercise_their_rights&lt;/code&gt; \| Person informed how to exercise their rights \| yes &lt;code&gt;privacy_request_through&lt;/code&gt; \| Request through \| yes &lt;code&gt;privacy_obtained_through&lt;/code&gt; \| Obtained through date \| yes &lt;code&gt;privacy_obtained_by&lt;/code&gt; \| ID of users in system. Who's sent consent request to candidate \| yes &lt;code&gt;privacy_expires&lt;/code&gt; \| Expires \| yes &lt;code&gt;privacy_note&lt;/code&gt; \| Privacy note \| no &lt;code&gt;edu_qualification&lt;/code&gt; \| Education Qualification \| no &lt;code&gt;edu_degree&lt;/code&gt; \| Education Degree \| no &lt;code&gt;edu_course&lt;/code&gt; \| Education Course \| no &lt;code&gt;edu_institution&lt;/code&gt; \| Education Institution \| no &lt;code&gt;edu_training&lt;/code&gt; \| Education Training \| no &lt;code&gt;payslip_email&lt;/code&gt; \| Payslip email \| no &lt;code&gt;consent_to_keep_request_through_date&lt;/code&gt; \| Request through date \| no &lt;code&gt;consent_to_keep_obtained_through_date&lt;/code&gt; \| Obtained through date \| no &lt;code&gt;consent_to_keep_expiry_date&lt;/code&gt; \| Expiration date of privacy \| yes &lt;code&gt;consent_to_keep_request_through&lt;/code&gt; \| Request through \| yes &lt;code&gt;consent_to_keep_obtained_through&lt;/code&gt; \| Obtained through date \| yes &lt;code&gt;consent_to_keep_obtained_by&lt;/code&gt; \| ID of users in system. Who's sent consent request to candidate \| yes &lt;code&gt;consent_to_keep_expires&lt;/code&gt; \| Expires \| yes &lt;code&gt;consent_to_keep_note&lt;/code&gt; \| Privacy note \| no &lt;code&gt;right_to_represent&lt;/code&gt; \| Right to represent status \| no &lt;code&gt;right_to_represent_request_through_date&lt;/code&gt; \| Request through date \| no &lt;code&gt;right_to_represent_obtained_through_date&lt;/code&gt; \| Obtained through date \| no &lt;code&gt;right_to_represent_expires_date&lt;/code&gt; \| Expiration date of privacy \| yes &lt;code&gt;right_to_represent_request_through&lt;/code&gt; \| Request through \| yes &lt;code&gt;right_to_represent_obtained_through&lt;/code&gt; \| Obtained through date \| yes &lt;code&gt;right_to_represent_obtained_by&lt;/code&gt; \| ID of users in system. Who's sent consent request to candidate \| yes &lt;code&gt;right_to_represent_expires&lt;/code&gt; \| Expires \| yes &lt;code&gt;external_id&lt;/code&gt; \| External Reference ID \| no |
+| `q` | `string` | No | Search query.&lt;br&gt; * Single search term: &lt;code&gt;q=&#123;search field&#125;:&#123;search value&#125;#&lt;/code&gt;&lt;br&gt; * Multiple search terms: &lt;code&gt;q=&#123;search field 1&#125;:&#123;search value 1&#125;# AND (&#123;search field 2&#125;:&#123;search value 2&#125;# OR &#123;...&#125;:&#123;...&#125;#)&lt;/code&gt;&lt;br&gt; Example: &lt;br&gt; * RAW: &lt;code&gt;q=name:david# AND (currency:singd# OR last_update:[2023-01-01T00:00:00.000Z TO NOW]#)&lt;/code&gt; * ENCODED: &lt;code&gt;q=name%3Adavid%23%20AND%20(currency%3Asingd%23%20OR%20last_update%3A%5B2023-01-01T00%3A00%3A00.000Z%20TO%20NOW%5D%23)&lt;/code&gt;&lt;br&gt; Search type:&lt;br&gt; Search type \| Description \| Example ------------ \| ----------- \| ----------- text \| Search a text. Two mode: &lt;ul&gt;&lt;li&gt;Exact: &lt;code&gt;"search value"&lt;/code&gt;&lt;/li&gt;&lt;li&gt;Containing: &lt;code&gt;search value&lt;/code&gt;&lt;/li&gt;&lt;/ul&gt; \| &lt;ul&gt;&lt;li&gt;Exact: &lt;code&gt;q=name:"david"#&lt;/code&gt;&lt;/li&gt;&lt;li&gt;Containing: &lt;code&gt;q=name:david#&lt;/code&gt;&lt;/li&gt;&lt;/ul&gt; value \| Same as &lt;code&gt;text&lt;/code&gt; type, but you need to use value_search defined in reference section. \| &lt;code&gt;q=id:23124#&lt;/code&gt; range \| Used for number type. Static value: ALL & NOW \| &lt;code&gt;q=current_salary:[2300 TO 3000]#&lt;/code&gt; date_time_range \| Used for date or datetime type. Static value: ALL & NOW \| &lt;ul&gt;&lt;li&gt;Date: &lt;code&gt;q=last_update:[2023-01-01 TO NOW]#&lt;/code&gt;&lt;/li&gt;&lt;li&gt;Datetime: &lt;code&gt;q=last_update:[2023-01-01T00:00:00.000Z TO NOW]#&lt;/code&gt;&lt;/li&gt;&lt;/ul&gt; radius \| Used for searching location \| &lt;code&gt;q=location_radius:d=5,unit=km,lat=30.5587915,lng=-96.24604569999997#&lt;/code&gt; Field list:&lt;br&gt; Search field \| Description \| Search type ------------ \| ----------- \| ----------- &lt;code&gt;id&lt;/code&gt; \| ID of candidate \| value &lt;code&gt;text&lt;/code&gt; \| common search fields (name, email) \| text &lt;code&gt;advanced_text&lt;/code&gt; \| advance search fields (name, email, education, contact, work history, resume, ...) \| text &lt;code&gt;current_location_name&lt;/code&gt; \| current location name \| text &lt;code&gt;current_address&lt;/code&gt; \| current address \| text &lt;code&gt;current_district&lt;/code&gt; \| district \| text &lt;code&gt;current_postal_code&lt;/code&gt; \| postal code \| text &lt;code&gt;current_country_code&lt;/code&gt; \| country code \| text &lt;code&gt;current_state&lt;/code&gt; \| state \| text &lt;code&gt;current_city&lt;/code&gt; \| city \| text &lt;code&gt;deleted&lt;/code&gt; \| Set 1 if the candidate is deleted and 0 if it is not \| value &lt;code&gt;name&lt;/code&gt; \| full name \| text &lt;code&gt;primary_email&lt;/code&gt; \| public primary email of candidate \| text &lt;code&gt;dob&lt;/code&gt; \| date of birth \| date_time_range &lt;code&gt;industry_id&lt;/code&gt; \| Industry id \| value &lt;code&gt;sub_industry_id&lt;/code&gt; \| Sub Industry id \| value &lt;code&gt;branch_id&lt;/code&gt; \| Branch id \| value &lt;code&gt;brand_id&lt;/code&gt; \| Brand id \| value &lt;code&gt;desired_industry_id&lt;/code&gt; \| Desired industry id \| value &lt;code&gt;desired_sub_industry_id&lt;/code&gt; \| Desired sub industry id \| value &lt;code&gt;fe_id&lt;/code&gt; \| functional expertise id \| value &lt;code&gt;sfe_id&lt;/code&gt; \| sub functional expertise id \| value &lt;code&gt;candidate_source_id&lt;/code&gt; \| candidate source id \| value &lt;code&gt;phone&lt;/code&gt; \| primary phone of candidate \| text &lt;code&gt;mobile&lt;/code&gt; \| mobile \| text &lt;code&gt;linkedin&lt;/code&gt; \| linkedin \| text &lt;code&gt;skype&lt;/code&gt; \| skype \| text &lt;code&gt;website&lt;/code&gt; \| website \| text &lt;code&gt;skill&lt;/code&gt; \| skill set \| text &lt;code&gt;owner_id&lt;/code&gt; \| candidate owner id \| value &lt;code&gt;note&lt;/code&gt; \| candidate notes including note title + note content \| text &lt;code&gt;current_salary&lt;/code&gt; \| current salary \| range &lt;code&gt;desired_salary&lt;/code&gt; \| desired salary \| range &lt;code&gt;currency&lt;/code&gt; \| currency type \| value &lt;code&gt;keyword&lt;/code&gt; \| keywords of candidate \| text &lt;code&gt;met_status&lt;/code&gt; \| met/ not_met status \| value &lt;code&gt;last_update&lt;/code&gt; \| last update on candidate \| date_time_range &lt;code&gt;created_date&lt;/code&gt; \| created date of candidate \| date_time_range &lt;code&gt;current_radius&lt;/code&gt; \| radius search for currrent location \| radius &lt;code&gt;hot_end_date&lt;/code&gt; \| hot end date of candidate \| date_time_range &lt;code&gt;current_job_title&lt;/code&gt; \| Current job title \| text &lt;code&gt;job_title&lt;/code&gt; \| Work history job title \| text &lt;code&gt;current_employer&lt;/code&gt; \| current employer in case it's text field \| text &lt;code&gt;current_employer_id&lt;/code&gt; \| current employer id in case it's linked to existing companies in system \| value &lt;code&gt;kana_name&lt;/code&gt; \| kana name \| text &lt;code&gt;employer&lt;/code&gt; \| last employers of candidate \| text &lt;code&gt;status_id&lt;/code&gt; \| status ID \| value &lt;code&gt;last_activity_date&lt;/code&gt; \| last activity date of candidate \| date_time_range &lt;code&gt;privacy_request_through_date&lt;/code&gt; \| Request through date \| date_time_range &lt;code&gt;privacy_obtained_through_date&lt;/code&gt; \| Obtained through date \| date_time_range &lt;code&gt;privacy_expires_date&lt;/code&gt; \| Expiration date of privacy \| date_time_range &lt;code&gt;consent_to_keep&lt;/code&gt; \| Consent to keep status. [Please reference the list of values of Consent to keep](#get-/def/consent-to-keep) \| value &lt;code&gt;explicit_consent&lt;/code&gt; \| Explicit consent. [Please reference the list of values of Explicit consent](#get-/def/explicit-consent) \| value &lt;code&gt;person_informed_how_to_exercise_their_rights&lt;/code&gt; \| Person informed how to exercise their rights. [Please reference the list of values of Excercise Rights](#get-/def/person-informed-how-to-exercise-their-rights) \| value &lt;code&gt;privacy_request_through&lt;/code&gt; \| Request through. [Please reference the list of values of Request through](#get-/def/request-through) \| value &lt;code&gt;privacy_obtained_through&lt;/code&gt; \| Obtained through. [Please reference the list of values of Obtained through](#get-/def/obtained-through) \| value &lt;code&gt;privacy_obtained_by&lt;/code&gt; \| ID of users in system. Who's sent consent request to candidate \| value &lt;code&gt;privacy_expires&lt;/code&gt; \| Expires. [Please reference the list of values of expires](#get-/def/expires) \| value &lt;code&gt;privacy_note&lt;/code&gt; \| Privacy note \| text &lt;code&gt;payslip_email&lt;/code&gt; \| Payslip email of candidate \| text &lt;code&gt;consent_to_keep_request_through_date&lt;/code&gt; \| Request through date \| date_time_range &lt;code&gt;consent_to_keep_obtained_through_date&lt;/code&gt; \| Obtained through date \| date_time_range &lt;code&gt;consent_to_keep_expiry_date&lt;/code&gt; \| Expiration date of privacy \| date_time_range &lt;code&gt;consent_to_keep_request_through&lt;/code&gt; \| Request through. [Please reference the list of values of Request through](#get-/def/request-through) \| value &lt;code&gt;consent_to_keep_obtained_through&lt;/code&gt; \| Obtained through. [Please reference the list of values of Obtained through](#get-/def/obtained-through) \| value &lt;code&gt;consent_to_keep_obtained_by&lt;/code&gt; \| ID of users in system. Who's sent consent request to candidate \| value &lt;code&gt;consent_to_keep_expires&lt;/code&gt; \| Expires. [Please reference the list of values of expires](#get-/def/expires) \| value &lt;code&gt;consent_to_keep_note&lt;/code&gt; \| Privacy note \| text &lt;code&gt;right_to_represent&lt;/code&gt; \| Right to represent status. [Please reference the list of values of right to represent](#get-/def/right-to-represent) \| value &lt;code&gt;right_to_represent_request_through_date&lt;/code&gt; \| Request through date \| date_time_range &lt;code&gt;right_to_represent_obtained_through_date&lt;/code&gt; \| Obtained through date \| date_time_range &lt;code&gt;right_to_represent_expires_date&lt;/code&gt; \| Expiration date of privacy \| date_time_range &lt;code&gt;right_to_represent_request_through&lt;/code&gt; \| Request through. [Please reference the list of values of Request through](#get-/def/request-through) \| value &lt;code&gt;right_to_represent_obtained_through&lt;/code&gt; \| Obtained through. [Please reference the list of values of Obtained through](#get-/def/obtained-through) \| value &lt;code&gt;right_to_represent_obtained_by&lt;/code&gt; \| ID of users in system. Who's sent consent request to candidate \| value &lt;code&gt;right_to_represent_expires&lt;/code&gt; \| Expires. [Please reference the list of values of expires](#get-/def/expires) \| value &lt;code&gt;external_id&lt;/code&gt; \| External Reference ID \| value |
+| `fq` | `string` | No | Filter query.&lt;br&gt; Example: &lt;br&gt; * RAW: &lt;code&gt;q=name:david# AND (currency:singd# OR last_update:[2023-01-01T00:00:00.000Z TO NOW]#)&lt;/code&gt; * ENCODED: &lt;code&gt;q=name%3Adavid%23%20AND%20(currency%3Asingd%23%20OR%20last_update%3A%5B2023-01-01T00%3A00%3A00.000Z%20TO%20NOW%5D%23)&lt;/code&gt; Field list: The same as &lt;code&gt;q&lt;/code&gt; field list. |
+| `start` | `number` | No | From the set of matched results, return record numbers start from. Default to 0 |
+| `limit` | `number` | No | Limit on the number of records to return. Default to 25, max limit is 100. |
+| `language` | `string` | No | Supported languages in system. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `string \| null \| null` | No | Entity of objects |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  start?: number | null | null,
+  total?: number | null | null,
+  items?: {
+    employment_type?: string | null | null,
+    gender?: string | null,
+    last_name?: string | null | null,
+    candidate_status?: string | null | null,
+    email_subscription?: boolean | null | null,
+    candidate_source?: {
+      value?: string | null | null,
+      description?: string | null | null,
+      value_search?: string | null | null
+    }[] | null,
+    deleted?: number | null | null,
+    last_update?: string | null | null,
+    no_of_positions?: number | null | null,
+    name?: string | null | null,
+    primary_email?: string | null | null,
+    created_date?: string | null | null,
+    id?: number | null | null,
+    first_name?: string | null | null,
+    met_status?: string | null | null,
+    privacy_obtained_through?: string | null | null,
+    person_informed_how_to_exercise_their_rights?: string | null | null,
+    consent_to_keep?: string | null | null,
+    privacy_expires_date?: string | null | null,
+    privacy_request_through?: string | null | null,
+    privacy_request_through_date?: string | null | null,
+    privacy_obtained_through_date?: string | null | null,
+    explicit_consent?: string | null | null,
+    last_activity_date?: string | null | null,
+    privacy_expires?: string | null | null,
+    industry?: {
+      value?: string | null | null,
+      description?: string | null | null,
+      value_search?: string | null | null
+    }[] | null,
+    mobile?: string | null | null,
+    brands?: {
+      value?: string | null | null,
+      description?: string | null | null,
+      value_search?: string | null | null
+    }[] | null,
+    owners?: {
+      id?: number | null | null,
+      name?: string | null | null,
+      email?: string | null | null
+    }[] | null,
+    created_by?: {
+      id?: number | null | null,
+      name?: string | null | null,
+      email?: string | null | null
+    } | null,
+    phone?: string | null | null,
+    current_employer_obj?: {
+      id?: number | null | null,
+      name?: string | null | null,
+      logo?: string | null | null,
+      contactCount?: number | null | null
+    } | null,
+    current_job_title?: string | null | null,
+    job_titles?: (string | null)[] | null,
+    current_employer?: string | null | null,
+    consent_to_keep_request_through?: string | null | null,
+    consent_to_keep_request_through_date?: string | null | null,
+    consent_to_keep_obtained_through?: string | null | null,
+    consent_to_keep_obtained_through_date?: string | null | null,
+    consent_to_keep_expires?: string | null | null,
+    consent_to_keep_expiry_date?: string | null | null,
+    consent_to_keep_obtained_by?: number | null | null,
+    consent_to_keep_note?: string | null | null,
+    right_to_represent_request_through?: string | null | null,
+    right_to_represent_request_through_date?: string | null | null,
+    right_to_represent_obtained_through?: string | null | null,
+    right_to_represent_obtained_through_date?: string | null | null,
+    right_to_represent_expires?: string | null | null,
+    right_to_represent_expires_date?: string | null | null,
+    right_to_represent_obtained_by?: number | null | null,
+    right_to_represent?: string | null | null,
+    external_id?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subindustries.list
+
+`candidates.subindustries.list`
+
+Get candidate's sub-industries.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.candidates.subindustries.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null | null,
+  name?: string | null,
+  parent_id?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## subindustries.update
+
+`candidates.subindustries.update`
+
+Set all industry and child sub-industry values for a candidate.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.candidates.subindustries.update({
+	id: 1,
+	body: [{
+		parent_id: 9999,
+		ids: [888, 777],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  parent_id?: number | null,
+  ids?: number[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Candidate id |
+
+
+
+---
+
+## update
+
+`candidates.update`
+
+Updates partial candidate information on an existing candidate.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.candidates.update({
+	id: 1,
+	affiliations: 'Affiliations',
+	availability_start: '2018-04-05T00:00:00.000Z',
+	candidate_source_id: 9999,
+	company_count: 0,
+	company_name: 'Google',
+	company_number: 'DU8712939',
+	contract_interval: 'HOURLY',
+	contract_rate: 1000,
+	country_of_domicile: 'string',
+	currency_type: 'aed',
+	current_bonus: 9000.3,
+	current_salary: 9000.3,
+	date_of_birth: '2018-04-05T00:00:00.000Z',
+	desired_bonus: 9000.3,
+	desired_contract_rate: 1000,
+	desired_salary: 9000.3,
+	desired_salary_monthly: 9000.3,
+	driving_license_number: 'D009119',
+	driving_license_type: 'motorbike',
+	education_summary: 'This is education summary section',
+	employment_type: 'FULL_TIME',
+	experience: 'I have been working for Vincere for 5 years',
+	external_id: 'A112299',
+	emergency_name: 'Tom Hank',
+	emergency_relationship: 'Farther',
+	facebook: 'http://facebook.com/youraccountid',
+	first_name: 'Tom',
+	first_name_kana: 'ミツビシ',
+	gender: 'MALE',
+	gender_title: 'string',
+	keyword: 'senior java C++',
+	last_name: 'Hank',
+	last_name_kana: 'ローマ',
+	linked_contact_id: 8888,
+	linked_in: 'https://www.linkedin.com/in/hello-world',
+	marital_status: 'SINGLE',
+	met_status: 'string',
+	middle_name: 'Yen',
+	middle_name_kana: 'Yen',
+	mobile: '(+84) 93 777 7777',
+	nearest_train_station: 'Tokyo station',
+	note: 'This is note',
+	note_by: 9999,
+	note_on: '2018-04-05T04:29:19.387Z',
+	notice_days: 0,
+	objective: 'objective section',
+	other_benefits: 'travel allowance',
+	payment_type: 'LTD_CO',
+	personal_statements: 'personal statements',
+	place_of_birth: 'Kyoto Prefecture',
+	preferred_language: 'vn',
+	present_salary_rate: 1000.3,
+	publications: 'no publication so far',
+	reference: 'reference section',
+	relocate: true,
+	salary_months_per_year: 0,
+	salary_type: 'ANNUAL',
+	skills: 'C++ Microsoft Word',
+	skype: 'vincere.support',
+	statements: 'statements',
+	summary: 'summary',
+	toeic_score: 990,
+	twitter: 'https://twitter.com/youraccountid?lang=en',
+	total_gross: 0,
+	variant: 'variant section',
+	visa_note: 'string',
+	visa_number: 'string',
+	visa_renewal_date: '2018-04-05T00:00:00.000Z',
+	visa_status: 'string',
+	visa_type: 'string',
+	website: 'https://vincere.io/',
+	xing: 'https://xing.com/youraccountid',
+	linked_in_resume_content: 'string',
+	nickname: 'Belinda',
+	company_location_id: 1,
+	candidate_representative_name: 'David Jame',
+	company_bsb_number: 'string',
+	company_default_sale_tax_id: 1,
+	company_default_sale_tax_number: 'string',
+	company_sale_tax_registered: 1,
+	candidate_company_default_payment_terms: 30,
+	umbrella_company_id: 9999,
+	expected_salary_from: 9000.3,
+	expected_salary_to: 9000.3,
+	compliance: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `affiliations` | `string \| null` | No | Affiliations |
+| `availability_start` | `string \| null` | No | Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `candidate_source_id` | `number \| null` | No | ID of candidate source in Vincere. [Please refer to the reference section for candidate source](#get-/candidatesources). |
+| `company_count` | `number \| null` | No | The number of previous employers |
+| `company_name` | `string \| null` | No | Company Name |
+| `company_number` | `string \| null` | No | — |
+| `contract_interval` | `HOURLY \| DAILY \| WEEKLY \| MONTHLY \| YEARLY \| null` | No | Contract Interval. |
+| `contract_rate` | `number \| null` | No | Pay rate |
+| `country_of_domicile` | `string \| null` | No | Please refer to reference section of countries |
+| `currency_type` | `string \| null` | No | Currency. [Please refer to reference list for the currency values.](#operation/getCurrencies). |
+| `current_bonus` | `number \| null` | No | Amount of money |
+| `current_salary` | `number \| null` | No | Amount of money |
+| `date_of_birth` | `string \| null` | No | Date of Birth. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `desired_bonus` | `number \| null` | No | Amount of money |
+| `desired_contract_rate` | `number \| null` | No | Pay rate |
+| `desired_salary` | `number \| null` | No | Amount of money |
+| `desired_salary_monthly` | `number \| null` | No | Amount of money |
+| `driving_license_number` | `string \| null` | No | Driving License Number |
+| `driving_license_type` | `string \| null` | No | Driving License Type |
+| `education_summary` | `string \| null` | No | Education Summary |
+| `email` | `string \| null` | No | Email |
+| `employment_type` | `string \| null` | No | Employment Type. Please refer to reference section of employment type for possible values. |
+| `experience` | `string \| null` | No | Experience |
+| `external_id` | `string \| null` | No | External Reference id |
+| `emergency_name` | `string \| null` | No | Emergency Name |
+| `emergency_phone` | `string \| null` | No | Emergency Phone |
+| `emergency_relationship` | `string \| null` | No | Emergency Relationship |
+| `emergency_email` | `string \| null` | No | Emergency Email |
+| `facebook` | `string \| null` | No | Facebook Url |
+| `first_name` | `string \| null` | No | First Name |
+| `first_name_kana` | `string \| null` | No | First Name Kana |
+| `gender` | `MALE \| FEMALE \| OTHER` | No | Gender |
+| `gender_title` | `string \| null` | No | accepted gender title. Expected values are: Mr., Mrs., Ms., Miss., Dr., Captain |
+| `home_phone` | `string \| null` | No | Home phone |
+| `keyword` | `string \| null` | No | Keywords. Multiple keywords should be separated by commas |
+| `last_name` | `string \| null` | No | Last Name |
+| `last_name_kana` | `string \| null` | No | Last Name Kana |
+| `linked_contact_id` | `number \| null` | No | Contact id |
+| `linked_in` | `string \| null` | No | LinkedIn Url |
+| `marital_status` | `string \| null` | No | Marital Status. Please refer to reference section for Marital Status |
+| `met_status` | `string \| null` | No | Please refer to reference section of meetingstatuses. |
+| `middle_name` | `string \| null` | No | Middle Name |
+| `middle_name_kana` | `string \| null` | No | Middle Name Kana |
+| `mobile` | `string \| null` | No | Mobile |
+| `nationality` | `string \| null` | No | Nationality. Please refer to reference section for nationality |
+| `nearest_train_station` | `string \| null` | No | Nearest Train Station |
+| `note` | `string \| null` | No | Note |
+| `note_by` | `number \| null` | No | ID of an user in Vincere |
+| `note_on` | `string \| null` | No | Date Time for last modification of the note. Must be in this format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `notice_days` | `number \| null` | No | Notice period (in days) |
+| `objective` | `string \| null` | No | Objective |
+| `other_benefits` | `string \| null` | No | Other benefits |
+| `payment_type` | `PAYG \| PAYE \| LTD_CO \| null` | No | Candidate payment type, including PAYG, PAYE or LTD_CO (Ltd Co. or corporation) |
+| `payslip_email` | `string \| null` | No | Candidate payslip email. It's unique. |
+| `passport_no` | `string \| null` | No | Passport Number |
+| `personal_statements` | `string \| null` | No | Personal Statements |
+| `phone` | `string \| null` | No | Phone number |
+| `place_of_birth` | `string \| null` | No | Place of Birth |
+| `preferred_language` | `string \| null` | No | Please refer to reference section of languages |
+| `present_salary_rate` | `number \| null` | No | Rate |
+| `publications` | `string \| null` | No | Publications |
+| `reference` | `string \| null` | No | Reference |
+| `relocate` | `boolean \| null` | No | — |
+| `salary_months_per_year` | `number \| null` | No | Number of months per year |
+| `salary_type` | `ANNUAL \| HOURLY \| DAILY \| WEEKLY \| MONTHLY \| QUATERLY \| YEARLY \| null` | No | Salary type |
+| `skills` | `string \| null` | No | A skill for job |
+| `skype` | `string \| null` | No | Skype |
+| `statements` | `string \| null` | No | Statements |
+| `summary` | `string \| null` | No | Summary |
+| `toeic_score` | `number \| null` | No | TOEIC Score |
+| `twitter` | `string \| null` | No | Twitter Url |
+| `total_gross` | `number \| null` | No | Total gross compensation per year |
+| `variant` | `string \| null` | No | Variant |
+| `visa_note` | `string \| null` | No | — |
+| `visa_number` | `string \| null` | No | — |
+| `visa_renewal_date` | `string \| null` | No | Visa renewal Date Time for the job. Must be in this format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `visa_status` | `string \| null` | No | — |
+| `visa_type` | `string \| null` | No | — |
+| `website` | `string \| null` | No | Website |
+| `work_email` | `string \| null` | No | Work Email |
+| `work_phone` | `string \| null` | No | Work Phone |
+| `xing` | `string \| null` | No | Xing Url |
+| `linked_in_resume_content` | `string \| null` | No | The resume content retrieved from LinkedIn |
+| `nickname` | `string \| null` | No | Nickname (or preferred name) |
+| `company_location_id` | `number \| null` | No | Company location id. |
+| `candidate_company_email` | `string \| null` | No | — |
+| `candidate_representative_name` | `string \| null` | No | — |
+| `company_bank_name` | `string \| null` | No | Company bank name. |
+| `company_bank_branch` | `string \| null` | No | Company bank branch. |
+| `company_bank_account_number` | `string \| null` | No | Company bank account number. |
+| `company_bank_account_name` | `string \| null` | No | Company bank account name. |
+| `company_bank_account_swift_code` | `string \| null` | No | Company bank account swift code. |
+| `company_bank_sort_code` | `string \| null` | No | Company bank sort code. |
+| `company_bsb_number` | `string \| null` | No | Company BSB number. |
+| `company_default_sale_tax_id` | `number \| null` | No | Company default sale tax. |
+| `company_default_sale_tax_number` | `string \| null` | No | Company default sale tax number. |
+| `company_sale_tax_registered` | `number \| null` | No | Company default sale tax registered. |
+| `candidate_company_default_payment_terms` | `number \| null` | No | Company default payment terms. |
+| `umbrella_company_id` | `number \| null` | No | ID of umbrella company in Vincere |
+| `expected_salary_from` | `number \| null` | No | Amount of money |
+| `expected_salary_to` | `number \| null` | No | Amount of money |
+| `compliance` | `0 \| 1 \| null` | No | Compliance status of the candidate. `1` means compliant, `0` means non-compliant. Defaults to `1` when omitted on creation. When the Candidate Compliance setting is enabled, a non-compliant candidate cannot be offered or placed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Candidate id |
+
+
+
+---
+
+## visaRestriction.update
+
+`candidates.visaRestriction.update`
+
+Sets the visa restriction type for an existing candidate.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vincere.api.candidates.visaRestriction.update({ id: 1, visa_type_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `visa_type_id` | `number` | Yes | ID of the visa type template |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_id` | `number \| null` | No | Candidate ID |
+| `visa_type_id` | `number \| null` | No | ID of the assigned visa type template |
+| `changed` | `boolean \| null` | No | Indicates whether the candidate visa restriction was changed |
+
+
+
+---
+
+## webapp.listUrl
+
+`candidates.webapp.listUrl`
+
+Get the url of the candidate detail page.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.candidates.webapp.listUrl({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_method` | `string \| null \| null` | No | — |
+| `url` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## workexperiences.create
+
+`candidates.workexperiences.create`
+
+Add to the candidate's work experiences.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.candidates.workexperiences.create({
+	id: 1,
+	company_name: 'Google',
+	current_employer: true,
+	experience_in_company: 'experience_in_company',
+	functional_expertise_id: 9999,
+	industry_id: 9999,
+	sub_industry_id: 9999,
+	job_title: 'Java Developer',
+	sub_function_id: 9999,
+	work_from: '2018-04-05T00:00:00.000Z',
+	work_to: '2018-04-05T00:00:00.000Z',
+	company_logo: 'https://media-exp1.licdn.com/dms/image/C4E0BAQHE-hMxjYIomw/company-logo_100_100/0?e=1614816000&v=beta&t=EDz8xXsDKtXL7pN8H6s2PGkk482oPhPKz4xj5gamKNc',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `parsing_log_id` | `number` | No | Resume parsing log ID. |
+| `address` | `string \| null` | No | Address of the location |
+| `company_name` | `string \| null` | No | Company Name |
+| `current_employer` | `boolean \| null` | No | True if candidate is currently working for this company. Otherwise, it should be false. |
+| `experience_in_company` | `string \| null` | No | — |
+| `functional_expertise_id` | `number \| null` | No | ID of functional expertise in Vincere. Please refer to reference section of functional expertise. |
+| `industry_id` | `number \| null` | No | Industry id. Please refer to reference section of industry. |
+| `sub_industry_id` | `number \| null` | No | The sub-industry id. Please refer to reference section of sub-industry. |
+| `job_title` | `string \| null` | No | Job Title |
+| `sub_function_id` | `number \| null` | No | ID of subfunctional expertise in Vincere. Please refer to reference section of subfunctional expertise. |
+| `work_from` | `string \| null` | No | Please use the consistent format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" but **the time part will be ignored**. |
+| `work_to` | `string \| null` | No | Please use the consistent format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" but **the time part will be ignored**. |
+| `company_logo` | `string \| null` | No | Company Logo |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Candidate id |
+
+
+
+---
+
+## workexperiences.list
+
+`candidates.workexperiences.list`
+
+Get work experiences of the candidate.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.candidates.workexperiences.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  address?: string | null | null,
+  company_name?: string | null | null,
+  current_employer?: boolean | null | null,
+  experience_in_company?: string | null | null,
+  functional_expertise_id?: number | null | null,
+  industry_id?: number | null | null,
+  sub_industry_id?: number | null | null,
+  job_title?: string | null | null,
+  sub_function_id?: number | null | null,
+  work_from?: string | null | null,
+  work_to?: string | null | null,
+  company_logo?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## workexperiences.update
+
+`candidates.workexperiences.update`
+
+Create or update the work history of a candidate.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.candidates.workexperiences.update({
+	id: 1,
+	body: [{
+		address: '2400 Sixth St NW Washington DC 20059 USA',
+		company_name: 'Google',
+		current_employer: true,
+		experience_in_company: 'experience_in_company',
+		functional_expertise_id: 9999,
+		industry_id: 9999,
+		sub_industry_id: 9999,
+		job_title: 'Java Developer',
+		sub_function_id: 9999,
+		work_from: '2018-04-05T00:00:00.000Z',
+		work_to: '2018-04-05T00:00:00.000Z',
+		company_logo: 'https://media-exp1.licdn.com/dms/image/C4E0BAQHE-hMxjYIomw/company-logo_100_100/0?e=1614816000&v=beta&t=EDz8xXsDKtXL7pN8H6s2PGkk482oPhPKz4xj5gamKNc',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of candidate |
+| `parsing_log_id` | `number` | No | Resume parsing log ID. |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  address?: string | null,
+  company_name?: string | null,
+  current_employer?: boolean | null,
+  experience_in_company?: string | null,
+  functional_expertise_id?: number | null,
+  industry_id?: number | null,
+  sub_industry_id?: number | null,
+  job_title?: string | null,
+  sub_function_id?: number | null,
+  work_from?: string | null,
+  work_to?: string | null,
+  company_logo?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Candidate id |
+
+
+
+---

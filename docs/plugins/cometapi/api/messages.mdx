@@ -1,0 +1,222 @@
+---
+title: "CometAPI API: Messages"
+sidebarTitle: "Messages"
+description: "CometAPI API reference for Messages: 1 `cometapi.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [CometAPI API reference](/plugins/cometapi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`messages.create`
+
+Generate an Anthropic Messages API response. Input and output tokens are billed at the model rate. Set max_tokens for the generated token cap. A timed-out request may still be charged. Check usage.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.messages.create({
+	model: 'claude-opus-5',
+	max_tokens: 1000,
+	messages: [{ role: 'user', content: 'Suggest three search queries about renewable energy storage.' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `anthropic_beta` | `string` | No | Comma-separated feature identifiers required by a specific beta API feature. Omit this header for the examples on this page. |
+| `model` | `string` | Yes | The Claude model to use. See the [Models page](/overview/models) for available Claude model IDs. |
+| `messages` | `object[]` | Yes | Conversation history. Use user and assistant messages with text strings or content-block arrays. Return complete assistant content blocks when continuing a tool call. |
+| `max_tokens` | `number` | Yes | The maximum number of tokens to generate. The model may stop before reaching this limit. When using `thinking`, the thinking tokens count towards this limit. |
+| `system` | `string \| object[]` | No | System prompt providing context and instructions to Claude. Can be a plain string or an array of content blocks (useful for prompt caching). |
+| `temperature` | `number` | No | Sampling temperature. The examples omit sampling overrides. |
+| `top_p` | `number` | No | Nucleus sampling threshold. The examples omit sampling overrides. |
+| `top_k` | `number` | No | Limits sampling to the k most likely tokens. The examples omit sampling overrides. |
+| `stream` | `false` | No | Use the default JSON response. |
+| `stop_sequences` | `string[]` | No | Custom strings that cause the model to stop generating when encountered. The stop sequence is not included in the response. |
+| `thinking` | `object` | No | Thinking configuration. The adaptive example uses type adaptive and sets output_config.effort separately. |
+| `tools` | `object[]` | No | Client tools define a name and input_schema. Server tools use a versioned type and name, such as the web_fetch and web_search examples on this page. |
+| `tool_choice` | `object` | No | Controls how the model uses tools. |
+| `metadata` | `object` | No | Request metadata for tracking and analytics. |
+| `output_config` | `object` | No | Configuration for reasoning effort and structured output. |
+| `service_tier` | `auto \| standard_only` | No | The service tier to use. `auto` tries priority capacity first, `standard_only` uses only standard capacity. |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  role: user | assistant,
+  content: string | {
+    type?: text | image | document | thinking | redacted_thinking | tool_use | tool_result | server_tool_use | web_fetch_tool_result | web_search_tool_result,
+    text?: string,
+    source?: {
+      type?: base64 | url,
+      media_type?: string,
+      data?: string,
+      url?: string
+    },
+    cache_control?: {
+      type?: ephemeral,
+      ttl?: 5m | 1h
+    },
+    id?: string,
+    name?: string,
+    input?: {
+    },
+    tool_use_id?: string,
+    content?: string | {
+    }[] | {
+    },
+    is_error?: boolean,
+    thinking?: string,
+    signature?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="system full type">
+
+```text
+string | {
+  type?: text,
+  text?: string,
+  cache_control?: {
+    type?: ephemeral,
+    ttl?: 5m | 1h
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="thinking full type">
+
+```text
+{
+  type?: adaptive | disabled | enabled,
+  budget_tokens?: number,
+  display?: summarized | omitted
+}
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  input_schema?: {
+  },
+  type?: string,
+  max_uses?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="tool_choice full type">
+
+```text
+{
+  type?: auto | any | tool | none,
+  name?: string,
+  disable_parallel_tool_use?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  user_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="output_config full type">
+
+```text
+{
+  effort?: low | medium | high | xhigh | max,
+  format?: {
+    type: json_schema,
+    schema: {
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Message identifier returned by the API. |
+| `type` | `string \| null` | No | Always `message`. |
+| `role` | `string \| null` | No | Always `assistant`. |
+| `content` | `object[] \| null` | No | The response content blocks. May include `text`, `thinking`, `tool_use`, and other block types. |
+| `model` | `string \| null` | No | Model ID reported by the response. |
+| `stop_reason` | `string \| null` | No | Why the model stopped generating. `refusal` can be returned as a successful HTTP response when the model declines a request. |
+| `stop_sequence` | `string \| null \| null` | No | The stop sequence that caused the model to stop, if applicable. |
+| `usage` | `object \| null` | No | Token usage statistics. |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  type?: string | null,
+  text?: string | null,
+  thinking?: string | null,
+  signature?: string | null,
+  id?: string | null,
+  name?: string | null,
+  input?: {
+  } | null,
+  tool_use_id?: string | null,
+  content?: {
+  } | {
+  }[] | null,
+  citations?: {
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  input_tokens?: number | null,
+  output_tokens?: number | null,
+  cache_creation_input_tokens?: number | null,
+  cache_read_input_tokens?: number | null,
+  cache_creation?: {
+    ephemeral_5m_input_tokens?: number | null,
+    ephemeral_1h_input_tokens?: number | null
+  } | null,
+  output_tokens_details?: {
+    thinking_tokens?: number | null
+  } | null,
+  server_tool_use?: {
+    web_fetch_requests?: number | null,
+    web_search_requests?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

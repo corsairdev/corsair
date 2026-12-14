@@ -1,0 +1,817 @@
+---
+title: "Fleetio API: Accidents"
+sidebarTitle: "Accidents"
+description: "Fleetio API reference for Accidents: 5 `fleetio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fleetio API reference](/plugins/fleetio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`accidents.create`
+
+Creates a new Accident.
+
+**Risk:** `write`
+
+```ts
+await corsair.fleetio.api.accidents.create({
+	vehicle_id: 1,
+	occurred_at: '2026-04-15T09:00:00-04:00',
+	city: 'example',
+	region: 'example',
+	driver_id: 1,
+	accident_type: 'rear_end',
+	damage_description: 'example',
+	injuries_reported: 'no_injuries',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vehicle_id` | `number` | Yes | The id of the `Vehicle` involved in the Accident. Required when creating an Accident. |
+| `driver_id` | `number` | Yes | The id of the `Contact` who was driving. Required when creating an Accident. |
+| `occurred_at` | `string` | Yes | The date and time at which the Accident occurred. Required when creating an Accident. We recommend using [ISO-8601](/docs/overview/date-formatting) formatted dates to avoid ambiguity. |
+| `street_address` | `string \| null` | No | The street address where the Accident occurred. |
+| `street_address_line_2` | `string \| null` | No | The second line of the street address. |
+| `city` | `string` | Yes | The city where the Accident occurred. Required when creating an Accident. |
+| `region` | `string` | Yes | The state, province, or territory where the Accident occurred. Required when creating an Accident. |
+| `postal_code` | `string \| null` | No | The postal code where the Accident occurred. |
+| `country` | `string \| null` | No | The country where the Accident occurred. This is free text. Send an ISO 3166-1 alpha-2 code such as US to match the Fleetio web app. |
+| `latitude` | `number \| null` | No | The latitude where the Accident occurred. |
+| `longitude` | `number \| null` | No | The longitude where the Accident occurred. |
+| `detection_source` | `telematics_crash_detection \| driver_self_report \| dashcam_safety_event \| third_party_report \| customer_report \| insurance_notification \| null` | No | How the Accident was detected or reported. |
+| `weather` | `clear \| rain \| snow \| fog \| sleet \| other \| null` | No | The weather conditions at the time of the Accident. |
+| `road_condition` | `dry \| wet \| icy \| snow_covered \| debris \| other \| null` | No | The road conditions at the time of the Accident. |
+| `accident_type` | `rear_end \| side_impact \| head_on \| single_vehicle \| backing \| parking_lot \| hit_and_run \| weather_natural_event \| vandalism_theft \| jobsite_damage \| other` | Yes | The type of Accident. Required when creating an Accident. |
+| `damage_description` | `string` | Yes | A description of the damage. Required when creating an Accident. |
+| `driver_statement` | `string \| null` | No | The driver's statement about the Accident. |
+| `injuries_reported` | `no_injuries \| minor \| serious \| fatal` | Yes | The most serious level of injury reported. Required when creating an Accident. |
+| `police_report_number` | `string \| null` | No | The police report number. |
+| `other_party_name` | `string \| null` | No | The name of the other party involved. |
+| `other_party_phone` | `string \| null` | No | The phone number of the other party involved. |
+| `other_party_insurance` | `string \| null` | No | The insurance details of the other party involved. |
+| `other_party_vehicle` | `string \| null` | No | The vehicle of the other party involved. |
+| `witness_name` | `string \| null` | No | The name of a witness. |
+| `witness_contact` | `string \| null` | No | The contact details of a witness. |
+| `additional_notes` | `string \| null` | No | Additional notes about the Accident. |
+| `insurance_claim_number` | `string \| null` | No | The insurance claim number. |
+| `units_involved` | `number \| null` | No | The number of units involved in the Accident. |
+| `total_injured` | `number \| null` | No | The total number of people injured. It must be blank or 0 when injuries_reported is no_injuries. |
+| `driver_at_fault` | `boolean \| null` | No | Whether the driver was at fault. |
+| `total_loss` | `boolean` | No | Whether the vehicle was a total loss. |
+| `vehicle_operable` | `boolean \| null` | No | Whether the vehicle was operable after the Accident. |
+| `external_id` | `string \| null` | No | An identifier from an external system, such as the integration that reported the Accident. It is not unique, so creating twice with the same value creates two Accidents. It can be set when creating an Accident and is ignored when updating one. |
+| `assigned_contact_ids` | `number[]` | No | An array of ids of `Contacts` assigned to the Accident. The values passed in this array will overwrite any existing assignments. |
+| `documents_attributes` | `object[]` | No | An array of one or more document objects to add to the Accident. It can be set when creating an Accident and is ignored when updating one. Documents are also ignored without the `accidents_manage_documents` permission. Follow our [Attaching Documents and Images](/docs/overview/attaching-documents-and-images) guide to upload to our third party storage provider in order to obtain `file_url`. The file size and type are read from the storage provider. |
+| `images_attributes` | `object[]` | No | An array of one or more image objects to add to the Accident. It can be set when creating an Accident and is ignored when updating one. Follow our [Attaching Documents and Images](/docs/overview/attaching-documents-and-images) guide to upload to our third party storage provider in order to obtain `file_url`. The file size and type are read from the storage provider. |
+| `custom_fields` | `object \| null` | No | *Full details on working with Custom Fields [here](/docs/overview/custom-fields). |
+
+<AccordionGroup>
+<Accordion title="documents_attributes full type">
+
+```text
+{
+  name?: string,
+  description?: string | null,
+  file_url: string
+}[]
+```
+</Accordion>
+
+<Accordion title="images_attributes full type">
+
+```text
+{
+  name?: string,
+  file_url: string
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  state?: string | null,
+  vehicle_id?: number | null,
+  driver_id?: number | null | null,
+  occurred_at?: string | null | null,
+  opened_at?: string | null | null,
+  closed_at?: string | null | null,
+  closed_by_id?: number | null | null,
+  closed_note?: string | null | null,
+  created_by_id?: number | null | null,
+  street_address?: string | null | null,
+  street_address_line_2?: string | null | null,
+  city?: string | null | null,
+  region?: string | null | null,
+  postal_code?: string | null | null,
+  country?: string | null | null,
+  latitude?: number | null | null,
+  longitude?: number | null | null,
+  detection_source?: string | null | null,
+  weather?: string | null | null,
+  road_condition?: string | null | null,
+  accident_type?: string | null | null,
+  damage_description?: string | null | null,
+  driver_statement?: string | null | null,
+  injuries_reported?: string | null | null,
+  police_report_number?: string | null | null,
+  other_party_name?: string | null | null,
+  other_party_phone?: string | null | null,
+  other_party_insurance?: string | null | null,
+  other_party_vehicle?: string | null | null,
+  witness_name?: string | null | null,
+  witness_contact?: string | null | null,
+  additional_notes?: string | null | null,
+  insurance_claim_number?: string | null | null,
+  units_involved?: number | null | null,
+  total_injured?: number | null | null,
+  driver_at_fault?: boolean | null | null,
+  total_loss?: boolean | null,
+  vehicle_operable?: boolean | null | null,
+  external_id?: string | null | null,
+  comments_count?: number | null,
+  documents_count?: number | null,
+  images_count?: number | null,
+  vehicle_archived_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  work_order_id?: number | null | null,
+  service_entry_id?: number | null | null,
+  assigned_contact_ids?: number[] | null,
+  custom_fields?: {
+  } | null | null,
+  vehicle?: {
+    id?: number | null,
+    name?: string | null,
+    color?: string | null | null,
+    license_plate?: string | null | null,
+    vin?: string | null | null,
+    year?: string | null | null,
+    make?: string | null | null,
+    model?: string | null | null,
+    trim?: string | null | null,
+    registration_expiration_month?: number | null | null,
+    registration_state?: string | null | null,
+    default_image_url_small?: string | null | null,
+    primary_asset_value?: string | null | null
+  } | null,
+  driver?: {
+    id?: number | null,
+    email?: string | null | null,
+    name?: string | null | null,
+    group_id?: number | null | null,
+    employee?: boolean | null | null,
+    employee_number?: string | null | null,
+    default_image_url?: string | null | null
+  } | null | null,
+  assigned_contacts?: (
+    {
+      id?: number | null,
+      email?: string | null | null,
+      name?: string | null | null,
+      group_id?: number | null | null,
+      employee?: boolean | null | null,
+      employee_number?: string | null | null,
+      default_image_url?: string | null | null
+    } | null
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`accidents.delete`
+
+Delete an Accident.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.fleetio.api.accidents.delete({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`accidents.get`
+
+Retrieve the details of an existing Accident.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.accidents.get({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+| `include_archived` | `1` | No | Whether to include Accidents on archived Vehicles. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  state?: string | null,
+  vehicle_id?: number | null,
+  driver_id?: number | null | null,
+  occurred_at?: string | null | null,
+  opened_at?: string | null | null,
+  closed_at?: string | null | null,
+  closed_by_id?: number | null | null,
+  closed_note?: string | null | null,
+  created_by_id?: number | null | null,
+  street_address?: string | null | null,
+  street_address_line_2?: string | null | null,
+  city?: string | null | null,
+  region?: string | null | null,
+  postal_code?: string | null | null,
+  country?: string | null | null,
+  latitude?: number | null | null,
+  longitude?: number | null | null,
+  detection_source?: string | null | null,
+  weather?: string | null | null,
+  road_condition?: string | null | null,
+  accident_type?: string | null | null,
+  damage_description?: string | null | null,
+  driver_statement?: string | null | null,
+  injuries_reported?: string | null | null,
+  police_report_number?: string | null | null,
+  other_party_name?: string | null | null,
+  other_party_phone?: string | null | null,
+  other_party_insurance?: string | null | null,
+  other_party_vehicle?: string | null | null,
+  witness_name?: string | null | null,
+  witness_contact?: string | null | null,
+  additional_notes?: string | null | null,
+  insurance_claim_number?: string | null | null,
+  units_involved?: number | null | null,
+  total_injured?: number | null | null,
+  driver_at_fault?: boolean | null | null,
+  total_loss?: boolean | null,
+  vehicle_operable?: boolean | null | null,
+  external_id?: string | null | null,
+  comments_count?: number | null,
+  documents_count?: number | null,
+  images_count?: number | null,
+  vehicle_archived_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  work_order_id?: number | null | null,
+  service_entry_id?: number | null | null,
+  assigned_contact_ids?: number[] | null,
+  custom_fields?: {
+  } | null | null,
+  vehicle?: {
+    id?: number | null,
+    name?: string | null,
+    color?: string | null | null,
+    license_plate?: string | null | null,
+    vin?: string | null | null,
+    year?: string | null | null,
+    make?: string | null | null,
+    model?: string | null | null,
+    trim?: string | null | null,
+    registration_expiration_month?: number | null | null,
+    registration_state?: string | null | null,
+    default_image_url_small?: string | null | null,
+    primary_asset_value?: string | null | null
+  } | null,
+  driver?: {
+    id?: number | null,
+    email?: string | null | null,
+    name?: string | null | null,
+    group_id?: number | null | null,
+    employee?: boolean | null | null,
+    employee_number?: string | null | null,
+    default_image_url?: string | null | null
+  } | null | null,
+  assigned_contacts?: (
+    {
+      id?: number | null,
+      email?: string | null | null,
+      name?: string | null | null,
+      group_id?: number | null | null,
+      employee?: boolean | null | null,
+      employee_number?: string | null | null,
+      default_image_url?: string | null | null
+    } | null
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`accidents.list`
+
+Returns a list of Accidents belonging to your account. Pass next_cursor as start_cursor to continue paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.accidents.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_archived` | `1` | No | Whether to include Accidents on archived Vehicles. |
+| `start_cursor` | `string` | No | The start cursor for Keyset pagination. |
+| `per_page` | `number` | No | The number of records per page to return |
+| `filter` | `object` | No | The fields, operations, and values to filter the records by. |
+| `sort` | `object` | No | The fields and direction to sort the results by. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  vehicle_id?: {
+    eq: string
+  },
+  driver_id?: {
+    eq: string
+  },
+  state?: {
+    eq: string
+  },
+  external_id?: {
+    eq: string
+  },
+  occurred_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  created_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  updated_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  occurred_at?: asc | desc,
+  updated_at?: asc | desc,
+  created_at?: asc | desc,
+  id?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  start_cursor?: string | null | null,
+  next_cursor?: string | null | null,
+  per_page?: number | null,
+  estimated_remaining_count?: number | null,
+  filtered_by?: (
+    {
+      vehicle_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      driver_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      state?: {
+        eq?: string | null
+      } | null
+    } | {
+      external_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      occurred_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      created_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      updated_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    }
+  )[] | null,
+  sorted_by?: (
+    {
+      id?: string | null
+    } | {
+      occurred_at?: string | null
+    } | {
+      updated_at?: string | null
+    } | {
+      created_at?: string | null
+    }
+  )[] | null,
+  records?: {
+    id?: number | null,
+    state?: string | null,
+    vehicle_id?: number | null,
+    driver_id?: number | null | null,
+    occurred_at?: string | null | null,
+    opened_at?: string | null | null,
+    closed_at?: string | null | null,
+    closed_by_id?: number | null | null,
+    closed_note?: string | null | null,
+    created_by_id?: number | null | null,
+    street_address?: string | null | null,
+    street_address_line_2?: string | null | null,
+    city?: string | null | null,
+    region?: string | null | null,
+    postal_code?: string | null | null,
+    country?: string | null | null,
+    latitude?: number | null | null,
+    longitude?: number | null | null,
+    detection_source?: string | null | null,
+    weather?: string | null | null,
+    road_condition?: string | null | null,
+    accident_type?: string | null | null,
+    damage_description?: string | null | null,
+    driver_statement?: string | null | null,
+    injuries_reported?: string | null | null,
+    police_report_number?: string | null | null,
+    other_party_name?: string | null | null,
+    other_party_phone?: string | null | null,
+    other_party_insurance?: string | null | null,
+    other_party_vehicle?: string | null | null,
+    witness_name?: string | null | null,
+    witness_contact?: string | null | null,
+    additional_notes?: string | null | null,
+    insurance_claim_number?: string | null | null,
+    units_involved?: number | null | null,
+    total_injured?: number | null | null,
+    driver_at_fault?: boolean | null | null,
+    total_loss?: boolean | null,
+    vehicle_operable?: boolean | null | null,
+    external_id?: string | null | null,
+    comments_count?: number | null,
+    documents_count?: number | null,
+    images_count?: number | null,
+    vehicle_archived_at?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    work_order_id?: number | null | null,
+    service_entry_id?: number | null | null,
+    assigned_contact_ids?: number[] | null,
+    custom_fields?: {
+    } | null | null,
+    vehicle?: {
+      id?: number | null,
+      name?: string | null,
+      color?: string | null | null,
+      license_plate?: string | null | null,
+      vin?: string | null | null,
+      year?: string | null | null,
+      make?: string | null | null,
+      model?: string | null | null,
+      trim?: string | null | null,
+      registration_expiration_month?: number | null | null,
+      registration_state?: string | null | null,
+      default_image_url_small?: string | null | null,
+      primary_asset_value?: string | null | null
+    } | null,
+    driver?: {
+      id?: number | null,
+      email?: string | null | null,
+      name?: string | null | null,
+      group_id?: number | null | null,
+      employee?: boolean | null | null,
+      employee_number?: string | null | null,
+      default_image_url?: string | null | null
+    } | null | null,
+    assigned_contacts?: (
+      {
+        id?: number | null,
+        email?: string | null | null,
+        name?: string | null | null,
+        group_id?: number | null | null,
+        employee?: boolean | null | null,
+        employee_number?: string | null | null,
+        default_image_url?: string | null | null
+      } | null
+    )[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`accidents.update`
+
+Update an Accident. The `external_id` is set when an Accident is created and is ignored here.
+
+**Risk:** `write`
+
+```ts
+await corsair.fleetio.api.accidents.update({ id: '42', vehicle_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+| `vehicle_id` | `number` | No | The id of the `Vehicle` involved in the Accident. Required when creating an Accident. |
+| `driver_id` | `number` | No | The id of the `Contact` who was driving. Required when creating an Accident. |
+| `occurred_at` | `string` | No | The date and time at which the Accident occurred. Required when creating an Accident. We recommend using [ISO-8601](/docs/overview/date-formatting) formatted dates to avoid ambiguity. |
+| `street_address` | `string \| null` | No | The street address where the Accident occurred. |
+| `street_address_line_2` | `string \| null` | No | The second line of the street address. |
+| `city` | `string` | No | The city where the Accident occurred. Required when creating an Accident. |
+| `region` | `string` | No | The state, province, or territory where the Accident occurred. Required when creating an Accident. |
+| `postal_code` | `string \| null` | No | The postal code where the Accident occurred. |
+| `country` | `string \| null` | No | The country where the Accident occurred. This is free text. Send an ISO 3166-1 alpha-2 code such as US to match the Fleetio web app. |
+| `latitude` | `number \| null` | No | The latitude where the Accident occurred. |
+| `longitude` | `number \| null` | No | The longitude where the Accident occurred. |
+| `detection_source` | `telematics_crash_detection \| driver_self_report \| dashcam_safety_event \| third_party_report \| customer_report \| insurance_notification \| null` | No | How the Accident was detected or reported. |
+| `weather` | `clear \| rain \| snow \| fog \| sleet \| other \| null` | No | The weather conditions at the time of the Accident. |
+| `road_condition` | `dry \| wet \| icy \| snow_covered \| debris \| other \| null` | No | The road conditions at the time of the Accident. |
+| `accident_type` | `rear_end \| side_impact \| head_on \| single_vehicle \| backing \| parking_lot \| hit_and_run \| weather_natural_event \| vandalism_theft \| jobsite_damage \| other` | No | The type of Accident. Required when creating an Accident. |
+| `damage_description` | `string` | No | A description of the damage. Required when creating an Accident. |
+| `driver_statement` | `string \| null` | No | The driver's statement about the Accident. |
+| `injuries_reported` | `no_injuries \| minor \| serious \| fatal` | No | The most serious level of injury reported. Required when creating an Accident. |
+| `police_report_number` | `string \| null` | No | The police report number. |
+| `other_party_name` | `string \| null` | No | The name of the other party involved. |
+| `other_party_phone` | `string \| null` | No | The phone number of the other party involved. |
+| `other_party_insurance` | `string \| null` | No | The insurance details of the other party involved. |
+| `other_party_vehicle` | `string \| null` | No | The vehicle of the other party involved. |
+| `witness_name` | `string \| null` | No | The name of a witness. |
+| `witness_contact` | `string \| null` | No | The contact details of a witness. |
+| `additional_notes` | `string \| null` | No | Additional notes about the Accident. |
+| `insurance_claim_number` | `string \| null` | No | The insurance claim number. |
+| `units_involved` | `number \| null` | No | The number of units involved in the Accident. |
+| `total_injured` | `number \| null` | No | The total number of people injured. It must be blank or 0 when injuries_reported is no_injuries. |
+| `driver_at_fault` | `boolean \| null` | No | Whether the driver was at fault. |
+| `total_loss` | `boolean` | No | Whether the vehicle was a total loss. |
+| `vehicle_operable` | `boolean \| null` | No | Whether the vehicle was operable after the Accident. |
+| `external_id` | `string \| null` | No | An identifier from an external system, such as the integration that reported the Accident. It is not unique, so creating twice with the same value creates two Accidents. It can be set when creating an Accident and is ignored when updating one. |
+| `assigned_contact_ids` | `number[]` | No | An array of ids of `Contacts` assigned to the Accident. The values passed in this array will overwrite any existing assignments. |
+| `documents_attributes` | `object[]` | No | An array of one or more document objects to add to the Accident. It can be set when creating an Accident and is ignored when updating one. Documents are also ignored without the `accidents_manage_documents` permission. Follow our [Attaching Documents and Images](/docs/overview/attaching-documents-and-images) guide to upload to our third party storage provider in order to obtain `file_url`. The file size and type are read from the storage provider. |
+| `images_attributes` | `object[]` | No | An array of one or more image objects to add to the Accident. It can be set when creating an Accident and is ignored when updating one. Follow our [Attaching Documents and Images](/docs/overview/attaching-documents-and-images) guide to upload to our third party storage provider in order to obtain `file_url`. The file size and type are read from the storage provider. |
+| `custom_fields` | `object \| null` | No | *Full details on working with Custom Fields [here](/docs/overview/custom-fields). |
+
+<AccordionGroup>
+<Accordion title="documents_attributes full type">
+
+```text
+{
+  name?: string,
+  description?: string | null,
+  file_url: string
+}[]
+```
+</Accordion>
+
+<Accordion title="images_attributes full type">
+
+```text
+{
+  name?: string,
+  file_url: string
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  state?: string | null,
+  vehicle_id?: number | null,
+  driver_id?: number | null | null,
+  occurred_at?: string | null | null,
+  opened_at?: string | null | null,
+  closed_at?: string | null | null,
+  closed_by_id?: number | null | null,
+  closed_note?: string | null | null,
+  created_by_id?: number | null | null,
+  street_address?: string | null | null,
+  street_address_line_2?: string | null | null,
+  city?: string | null | null,
+  region?: string | null | null,
+  postal_code?: string | null | null,
+  country?: string | null | null,
+  latitude?: number | null | null,
+  longitude?: number | null | null,
+  detection_source?: string | null | null,
+  weather?: string | null | null,
+  road_condition?: string | null | null,
+  accident_type?: string | null | null,
+  damage_description?: string | null | null,
+  driver_statement?: string | null | null,
+  injuries_reported?: string | null | null,
+  police_report_number?: string | null | null,
+  other_party_name?: string | null | null,
+  other_party_phone?: string | null | null,
+  other_party_insurance?: string | null | null,
+  other_party_vehicle?: string | null | null,
+  witness_name?: string | null | null,
+  witness_contact?: string | null | null,
+  additional_notes?: string | null | null,
+  insurance_claim_number?: string | null | null,
+  units_involved?: number | null | null,
+  total_injured?: number | null | null,
+  driver_at_fault?: boolean | null | null,
+  total_loss?: boolean | null,
+  vehicle_operable?: boolean | null | null,
+  external_id?: string | null | null,
+  comments_count?: number | null,
+  documents_count?: number | null,
+  images_count?: number | null,
+  vehicle_archived_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  work_order_id?: number | null | null,
+  service_entry_id?: number | null | null,
+  assigned_contact_ids?: number[] | null,
+  custom_fields?: {
+  } | null | null,
+  vehicle?: {
+    id?: number | null,
+    name?: string | null,
+    color?: string | null | null,
+    license_plate?: string | null | null,
+    vin?: string | null | null,
+    year?: string | null | null,
+    make?: string | null | null,
+    model?: string | null | null,
+    trim?: string | null | null,
+    registration_expiration_month?: number | null | null,
+    registration_state?: string | null | null,
+    default_image_url_small?: string | null | null,
+    primary_asset_value?: string | null | null
+  } | null,
+  driver?: {
+    id?: number | null,
+    email?: string | null | null,
+    name?: string | null | null,
+    group_id?: number | null | null,
+    employee?: boolean | null | null,
+    employee_number?: string | null | null,
+    default_image_url?: string | null | null
+  } | null | null,
+  assigned_contacts?: (
+    {
+      id?: number | null,
+      email?: string | null | null,
+      name?: string | null | null,
+      group_id?: number | null | null,
+      employee?: boolean | null | null,
+      employee_number?: string | null | null,
+      default_image_url?: string | null | null
+    } | null
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,48 @@
+---
+title: "Lark API: Message Resources"
+sidebarTitle: "Message Resources"
+description: "Lark API reference for Message Resources: 1 `lark.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`messageResources.download`
+
+Obtain resource files in messages. Obtains resource files in messages, including audios, videos, images, and files. Emoji resources can’t be downloaded, and the resource files for download can’t exceed 100 MB. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `im:message`, `im:message:readonly`, `im:message.history:readonly`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.messageResources.download({ type: 'image', message_id: 'om_dc13264520392913993dd051dba21dcf', file_key: 'file_456a92d6-c6ea-4de4-ac3f-7afcf44ac78g' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `image \| file` | Yes | Resource type Optional values are:: - `image`: corresponds to the image in the message or the image in the rich-text message. - `file`: corresponds to the file, audio, or video in the message (except the emoji). |
+| `message_id` | `string` | Yes | Message ID for the resource to be queried |
+| `file_key` | `string` | Yes | Key of the resource to be queried. You can call the Obtain the content of the specified message API to query the resource Key in the message content through the message ID. Note: the requested file_key and message_id must match |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+

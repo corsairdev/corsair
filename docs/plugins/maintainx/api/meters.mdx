@@ -1,0 +1,502 @@
+---
+title: "MaintainX API: Meters"
+sidebarTitle: "Meters"
+description: "MaintainX API reference for Meters: 5 `maintainx.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MaintainX API reference](/plugins/maintainx/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`meters.create`
+
+Create new meter
+
+**Risk:** `write`
+
+```ts
+await corsair.maintainx.api.meters.create({
+	body: { name: 'x', unit: 'x' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string | null,
+  measurementType?: MANUAL | IOT_DEVICE | AUTOMATED_SENSOR,
+  readingFrequency?: {
+    type: SECONDLY,
+    interval?: number
+  } | null | {
+    type: MINUTLY,
+    interval?: number
+  } | null | {
+    type: HOURLY,
+    interval?: number
+  } | null | {
+    type: DAILY,
+    interval?: number
+  } | null | {
+    type: WEEKLY,
+    interval?: number,
+    days?: (SUNDAY | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY)[]
+  } | null | {
+    type: MONTHLY,
+    interval?: number,
+    day?: number
+  } | null | {
+    type: YEARLY,
+    interval?: number
+  } | null | null,
+  unit: string,
+  assetId?: number | null,
+  locationId?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Global ID of the meter. |
+
+
+
+---
+
+## delete
+
+`meters.delete`
+
+Delete meter
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maintainx.api.meters.delete({
+	path: { id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## get
+
+`meters.get`
+
+Get meter
+
+**Risk:** `read`
+
+```ts
+await corsair.maintainx.api.meters.get({
+	path: { id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  expand?: (asset | location | last_reading)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meter` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meter full type">
+
+```text
+{
+  id: number,
+  assetId: number | null,
+  locationId: number | null,
+  creatorId: number,
+  updaterId: number | null,
+  name: string,
+  uuid: string,
+  description: string | null,
+  measurementType: MANUAL | IOT_DEVICE | AUTOMATED_SENSOR,
+  readingFrequency: {
+    type: SECONDLY,
+    interval?: number
+  } | null | {
+    type: MINUTLY,
+    interval?: number
+  } | null | {
+    type: HOURLY,
+    interval?: number
+  } | null | {
+    type: DAILY,
+    interval?: number
+  } | null | {
+    type: WEEKLY,
+    interval?: number,
+    days?: (SUNDAY | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY)[]
+  } | null | {
+    type: MONTHLY,
+    interval?: number,
+    day?: number
+  } | null | {
+    type: YEARLY,
+    interval?: number
+  } | null | null,
+  unit: string,
+  createdAt: string,
+  updatedAt: string,
+  deletedAt: string | null,
+  asset?: {
+    id: number,
+    name: string,
+    description: string | null,
+    parentId: number | null,
+    criticalityId: number | null,
+    locationId: number | null,
+    serialNumber: string | null,
+    createdAt: string,
+    updatedAt: string,
+    creatorId: number | null
+  } | null,
+  location?: {
+    id: number,
+    name: string,
+    description?: string | null,
+    address?: string | null,
+    parentId?: number | null,
+    createdAt?: string,
+    updatedAt?: string
+  } | null,
+  lastReading?: {
+    id: string,
+    meterId: number,
+    createdAt: string,
+    readingDate: string | null,
+    value: number
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`meters.list`
+
+List meters
+
+**Risk:** `read`
+
+```ts
+await corsair.maintainx.api.meters.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+| `organizationId` | `number` | No | — |
+| `organizationIds` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  cursor?: string,
+  limit?: number,
+  measurementType?: MANUAL | IOT_DEVICE | AUTOMATED_SENSOR,
+  assets?: number[],
+  expand?: (asset | location | last_reading)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meters` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | The cursor to retrieve the next page of Meters. |
+| `nextPageUrl` | `string \| null` | Yes | Path with query parameters that can be used to retrieve the next page of Meters. |
+
+<AccordionGroup>
+<Accordion title="meters full type">
+
+```text
+{
+  id: number,
+  name: string,
+  unit: string,
+  measurementType: MANUAL | IOT_DEVICE | AUTOMATED_SENSOR,
+  asset?: {
+    id: number,
+    name: string,
+    description: string | null,
+    parentId: number | null,
+    criticalityId: number | null,
+    locationId: number | null,
+    serialNumber: string | null,
+    createdAt: string,
+    updatedAt: string,
+    creatorId: number | null
+  } | null,
+  location?: {
+    id: number,
+    name: string,
+    description?: string | null,
+    address?: string | null,
+    parentId?: number | null,
+    createdAt?: string,
+    updatedAt?: string
+  } | null,
+  lastReading?: {
+    id: string,
+    meterId: number,
+    createdAt: string,
+    readingDate: string | null,
+    value: number
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`meters.update`
+
+Update meter
+
+**Risk:** `write`
+
+```ts
+await corsair.maintainx.api.meters.update({
+	path: { id: 1 },
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  assetId?: number | null,
+  locationId?: number | null,
+  description?: string | null,
+  name?: string,
+  readingFrequency?: {
+    type: SECONDLY,
+    interval?: number
+  } | null | {
+    type: MINUTLY,
+    interval?: number
+  } | null | {
+    type: HOURLY,
+    interval?: number
+  } | null | {
+    type: DAILY,
+    interval?: number
+  } | null | {
+    type: WEEKLY,
+    interval?: number,
+    days?: (SUNDAY | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY)[]
+  } | null | {
+    type: MONTHLY,
+    interval?: number,
+    day?: number
+  } | null | {
+    type: YEARLY,
+    interval?: number
+  } | null | null,
+  unit?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meter` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meter full type">
+
+```text
+{
+  id: number,
+  assetId?: number | null,
+  locationId?: number | null,
+  creatorId?: number,
+  updaterId?: number | null,
+  name: string,
+  uuid?: string,
+  description?: string | null,
+  measurementType?: MANUAL | IOT_DEVICE | AUTOMATED_SENSOR,
+  readingFrequency?: {
+    type: SECONDLY,
+    interval?: number
+  } | null | {
+    type: MINUTLY,
+    interval?: number
+  } | null | {
+    type: HOURLY,
+    interval?: number
+  } | null | {
+    type: DAILY,
+    interval?: number
+  } | null | {
+    type: WEEKLY,
+    interval?: number,
+    days?: (SUNDAY | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY)[]
+  } | null | {
+    type: MONTHLY,
+    interval?: number,
+    day?: number
+  } | null | {
+    type: YEARLY,
+    interval?: number
+  } | null | null,
+  unit?: string,
+  createdAt?: string,
+  updatedAt?: string,
+  deletedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

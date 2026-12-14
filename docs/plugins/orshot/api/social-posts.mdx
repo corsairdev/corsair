@@ -1,0 +1,426 @@
+---
+title: "Orshot API: Social Posts"
+sidebarTitle: "Social Posts"
+description: "Orshot API reference for Social Posts: 6 `orshot.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Orshot API reference](/plugins/orshot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## discard
+
+`socialPosts.discard`
+
+Delete a draft or cancel a scheduled post.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.socialPosts.discard({ postId: '512' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    success?: boolean | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`socialPosts.get`
+
+Read one social post, including per-account status and live post URLs.
+
+**Risk:** `read`
+
+```ts
+await corsair.orshot.api.socialPosts.get({ postId: '512' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    status?: string | null,
+    content?: string | null,
+    media_urls?: string[] | null,
+    platforms?: string[] | null,
+    accounts?: {
+      account_id?: number | null,
+      platform?: string | null,
+      username?: string | null,
+      name?: string | null,
+      status?: string | null,
+      url?: string | null,
+      error?: string | null,
+      action?: string | null
+    }[] | null,
+    is_editable?: boolean | null,
+    is_discardable?: boolean | null,
+    scheduled_for?: any | null,
+    published_at?: string | null,
+    created_at?: string | null,
+    render_id?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`socialPosts.list`
+
+List the social posts in your workspace, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.orshot.api.socialPosts.list({ status: 'draft', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | No | — |
+| `platform` | `string` | No | — |
+| `account_id` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `cursor` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    status?: string | null,
+    content?: string | null,
+    media_urls?: string[] | null,
+    platforms?: string[] | null,
+    accounts?: {
+      account_id?: any | null,
+      platform?: any | null,
+      username?: any | null,
+      name?: any | null,
+      status?: any | null
+    }[] | null,
+    is_editable?: boolean | null,
+    scheduled_for?: any | null,
+    published_at?: any | null,
+    created_at?: string | null,
+    render_id?: number | null
+  }[] | null,
+  pagination?: {
+    limit?: number | null,
+    has_more?: boolean | null,
+    next_cursor?: any | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## publish
+
+`socialPosts.publish`
+
+Send a draft or scheduled post to its platforms now.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.socialPosts.publish({ postId: '512' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    post?: {
+      id?: number | null,
+      status?: string | null,
+      content?: string | null,
+      is_editable?: boolean | null,
+      published_at?: string | null
+    } | null,
+    status?: string | null,
+    platforms?: {
+      account_id?: number | null,
+      platform?: string | null,
+      username?: string | null,
+      name?: string | null,
+      status?: string | null,
+      url?: string | null
+    }[] | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## publishNow
+
+`socialPosts.publishNow`
+
+Publish images or videos directly to connected social accounts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.socialPosts.publishNow({
+	body: {
+		accounts: [1, 2],
+		content: 'Check out our latest design!',
+		media_url: 'https://storage.orshot.com/.../image.png',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  accounts?: number[],
+  platforms?: string[],
+  content?: string,
+  media_url?: string,
+  media_urls?: JsonValue[],
+  status?: string,
+  scheduled_for?: string,
+  timezone?: string,
+  platformOptions?: Record<string, JsonValue>,
+  tiktokSettings?: Record<string, JsonValue>,
+  tags?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    post_id?: number | null,
+    status?: string | null,
+    platforms?: {
+      account_id?: number | null,
+      platform?: string | null,
+      username?: string | null,
+      name?: string | null,
+      status?: string | null,
+      url?: string | null
+    }[] | null,
+    post_ids?: number[] | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`socialPosts.update`
+
+Change a draft or scheduled post before it goes out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.socialPosts.update({
+	postId: '512',
+	body: { content: 'Our new pricing is live. Same features, simpler tiers.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  content?: string,
+  media_urls?: JsonValue[],
+  media_url?: string,
+  accounts?: JsonValue[],
+  platforms?: JsonValue[],
+  status?: string,
+  scheduled_for?: string,
+  timezone?: string,
+  platformOptions?: Record<string, JsonValue>,
+  tiktokSettings?: Record<string, JsonValue>,
+  tags?: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    post?: {
+      id?: number | null,
+      status?: string | null,
+      content?: string | null,
+      media_urls?: string[] | null,
+      platforms?: string[] | null,
+      accounts?: {
+        account_id?: any | null,
+        platform?: any | null,
+        username?: any | null,
+        name?: any | null,
+        status?: any | null
+      }[] | null,
+      is_editable?: boolean | null,
+      scheduled_for?: any | null,
+      published_at?: any | null,
+      created_at?: string | null,
+      render_id?: number | null
+    } | null,
+    platforms?: {
+      account_id?: number | null,
+      platform?: string | null,
+      username?: string | null,
+      status?: string | null
+    }[] | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,544 @@
+---
+title: "Linear API: Issue Labels"
+sidebarTitle: "Issue Labels"
+description: "Linear API reference for Issue Labels: 7 `linear.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Linear API reference](/plugins/linear/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`issueLabels.create`
+
+Create a workspace or team label. Requires permission to manage labels in its scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.issueLabels.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | The issue label to create. |
+| `replaceTeamLabels` | `boolean \| null` | No | Whether to replace all team-specific labels with the same name with this newly created workspace label (default: false). |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  color?: string | null,
+  description?: string | null,
+  groupType?: multiSelect | singleSelect | null,
+  id?: string | null,
+  isGroup?: boolean | null,
+  name: string,
+  parentId?: string | null,
+  retiredAt?: string | null,
+  teamId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issueLabel` | `object \| null` | No | The label that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="issueLabel full type">
+
+```text
+{
+  archivedAt?: string | null,
+  color?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  description?: string | null,
+  groupType?: string | null,
+  id?: string | null,
+  inheritedFrom?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  isGroup?: boolean | null,
+  lastAppliedAt?: string | null,
+  name?: string | null,
+  parent?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  retiredBy?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`issueLabels.delete`
+
+Deletes a label and its inherited copies. Assignments to that label are removed from issues in the background, so they may remain visible briefly after the mutation succeeds. Retire a label instead if you want to preserve its existing assignments.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.linear.api.issueLabels.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the label to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityId` | `string \| null` | No | The ID of the resource targeted by the delete operation. Use this to remove the resource from your local state after a successful mutation. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+
+
+---
+
+## get
+
+`issueLabels.get`
+
+A label by UUID, including archived labels.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.issueLabels.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the label to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archivedAt` | `string \| null` | No | When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true. |
+| `color` | `string \| null` | No | Hex color of the label, such as #EB5757. |
+| `createdAt` | `string \| null` | No | The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time. |
+| `creator` | `object \| null` | No | The user who created the label. Null if no creator is recorded or the account was deleted. |
+| `description` | `string \| null` | No | The label's description. |
+| `groupType` | `string \| null` | No | How labels in this group can be selected: singleSelect permits one child label per issue, while multiSelect permits several. Null for regular labels; a group without an explicit type behaves as singleSelect. |
+| `id` | `string \| null` | No | The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations. |
+| `inheritedFrom` | `object \| null` | No | The original workspace or parent-team label that this label was inherited from. Null if the label is not inherited. |
+| `isGroup` | `boolean \| null` | No | Whether this is a group of child labels. Groups cannot be applied directly to issues, projects, or initiatives. |
+| `lastAppliedAt` | `string \| null` | No | Time the label was last applied to an issue, project, or initiative. Null if it has never been applied. |
+| `name` | `string \| null` | No | The label's name. |
+| `parent` | `object \| null` | No | The group containing this label. Null if the label is not in a group. |
+| `retiredBy` | `object \| null` | No | The user who retired the label. Null if none is recorded or the account was deleted. |
+| `team` | `object \| null` | No | The team that can use this label. Null for a workspace label available to all teams. |
+| `updatedAt` | `string \| null` | No | When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp. |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="inheritedFrom full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parent full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="retiredBy full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="team full type">
+
+```text
+{
+  id?: string | null,
+  key?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`issueLabels.list`
+
+List issue labels across the workspace or for a single team.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.issueLabels.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | — |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+| `includeArchived` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `pageInfo` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id: string,
+  name: string,
+  color: string,
+  team: {
+    id: string,
+    name: string,
+    key: string
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage: boolean,
+  hasPreviousPage: boolean,
+  startCursor?: string | null,
+  endCursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`issueLabels.restore`
+
+Makes a retired label available for new assignments again. Existing issue assignments are preserved. Restoring a group also restores its child labels.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.issueLabels.restore({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the label to restore. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issueLabel` | `object \| null` | No | The label that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="issueLabel full type">
+
+```text
+{
+  archivedAt?: string | null,
+  color?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  description?: string | null,
+  groupType?: string | null,
+  id?: string | null,
+  inheritedFrom?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  isGroup?: boolean | null,
+  lastAppliedAt?: string | null,
+  name?: string | null,
+  parent?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  retiredBy?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retire
+
+`issueLabels.retire`
+
+Retires a label so it cannot be newly assigned, while keeping it on issues that already use it. Retiring a group also retires its children. Use issueLabelRestore to make the label available again.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.issueLabels.retire({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the label to retire. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issueLabel` | `object \| null` | No | The label that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="issueLabel full type">
+
+```text
+{
+  archivedAt?: string | null,
+  color?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  description?: string | null,
+  groupType?: string | null,
+  id?: string | null,
+  inheritedFrom?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  isGroup?: boolean | null,
+  lastAppliedAt?: string | null,
+  name?: string | null,
+  parent?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  retiredBy?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`issueLabels.update`
+
+Update a label. Requires permission to manage labels in its scope; inherited labels must be edited at their source.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.issueLabels.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the label to update. |
+| `input` | `object` | Yes | A partial label object to update. |
+| `replaceTeamLabels` | `boolean \| null` | No | Whether to replace all team-specific labels with the same name with this updated workspace label (default: false). |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  color?: string | null,
+  description?: string | null,
+  groupType?: multiSelect | singleSelect | null,
+  isGroup?: boolean | null,
+  name?: string | null,
+  parentId?: string | null,
+  retiredAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issueLabel` | `object \| null` | No | The label that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="issueLabel full type">
+
+```text
+{
+  archivedAt?: string | null,
+  color?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  description?: string | null,
+  groupType?: string | null,
+  id?: string | null,
+  inheritedFrom?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  isGroup?: boolean | null,
+  lastAppliedAt?: string | null,
+  name?: string | null,
+  parent?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  retiredBy?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

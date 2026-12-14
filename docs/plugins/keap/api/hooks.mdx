@@ -1,0 +1,263 @@
+---
+title: "Keap API: Hooks"
+sidebarTitle: "Hooks"
+description: "Keap API reference for Hooks: 8 `keap.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Keap API reference](/plugins/keap/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`hooks.create`
+
+To receive hooks, you'll first need to subscribe to events one at a time *and* individually verify each subscription. This operation is used to create hook subscriptions. During this process, Infusionsoft will attempt to verify your subscription. Continue reading to learn how that works. To verify or reactivate a hook subscription, Infusionsoft will make a `POST` request with a temporary secret to the `hookUrl` you provided during creation. The secret is passed as the value of a header named `X-Hook-Secret`. Your response to that `POST` *must* have a status code of `200` and return the same `X-Hook-Secret` header and value pair. Once you've done that, you'll begin receiving hooks. Don't worry if verification fails; you can always request another verification attempt. NB: You will not receive events until the subscription is verified. If the verification process seems confusing, head over to [RESTHooks.org](http://resthooks.org/docs/security/) for more on the concept. Keap checks the URL at once with an `X-Hook-Secret` header the receiver must echo. The plugin adds the tenant's webhook secret to the URL only on the origin of the `webhookUrl` plugin option (Corsair's webhook route), so that route answers the check; a hook to any other host is registered without the secret. Sends Keap events to the given URL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keap.api.hooks.create({ eventKey: 'contact.add', hookUrl: 'https://hooks.acme.example/corsair/webhooks' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventKey` | `string` | Yes | The event to subscribe to, such as `contact.add`, `contact.edit`, `order.add` or `invoice.payment.add` (hooks.listEventKeys lists every key the app offers). |
+| `hookUrl` | `string` | Yes | The HTTPS URL Keap posts this event to: Corsair's webhook route. The plugin sets its `tenantId` query value to the calling tenant (none for the default tenant). On the origin of the `webhookUrl` plugin option it also adds the tenant's webhook secret as a `secret` query value, which answers show as `[REDACTED]`; a URL on any other host gets no secret. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| null` | No | — |
+| `eventKey` | `string \| null` | No | — |
+| `hookUrl` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`hooks.delete`
+
+Stop receiving hooks by deleting an existing hook subscription.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.hooks.delete({ key: '4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`hooks.get`
+
+Retrieves an existing hook subscription and its status. If your hook subscription becomes inactive, you may request an activation attempt via Verify a Hook Subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.hooks.get({ key: '4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| null` | No | — |
+| `eventKey` | `string \| null` | No | — |
+| `hookUrl` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`hooks.list`
+
+Lists the REST hook subscriptions: event, URL and status (Unverified, Verified or Inactive).
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.hooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  key?: string | null,
+  eventKey?: string | null,
+  hookUrl?: string | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEventKeys
+
+`hooks.listEventKeys`
+
+List the available types of Events that can be listened to.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.hooks.listEventKeys({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `string[]`
+
+
+---
+
+## update
+
+`hooks.update`
+
+Modify an existing hook subscription using the provided values. Send both fields: the PUT replaces the subscription. Keap checks the new URL the same way as on create, and the secret goes only to the origin of the `webhookUrl` option. Changes which event goes to which URL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keap.api.hooks.update({ key: '4', eventKey: 'contact.edit', hookUrl: 'https://hooks.acme.example/corsair/webhooks' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `eventKey` | `string` | Yes | The event to subscribe to, such as `contact.add`, `contact.edit`, `order.add` or `invoice.payment.add` (hooks.listEventKeys lists every key the app offers). |
+| `hookUrl` | `string` | Yes | The HTTPS URL Keap posts this event to: Corsair's webhook route. The plugin sets its `tenantId` query value to the calling tenant (none for the default tenant). On the origin of the `webhookUrl` plugin option it also adds the tenant's webhook secret as a `secret` query value, which answers show as `[REDACTED]`; a URL on any other host gets no secret. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| null` | No | — |
+| `eventKey` | `string \| null` | No | — |
+| `hookUrl` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## verify
+
+`hooks.verify`
+
+This operation is used to verify or reactivate a hook subscription using RESTHooks.org's [Immediate Confirmation](http://resthooks.org/docs/security/) pattern. To verify or reactivate a hook subscription, Infusionsoft will make a `POST` request with a temporary secret to the `hookUrl` you provided during creation. The secret is passed as the value of a header named `X-Hook-Secret`. Your response to that `POST` *must* have a status code of `200` and return the same `X-Hook-Secret` header and value pair. Once you've done that, you'll begin receiving hooks. Don't worry if verification fails; you can always request another verification attempt. NB: You will not receive events until the subscription is verified. If the verification process seems confusing, head over to [RESTHooks.org](http://resthooks.org/docs/security/) for more on the concept. Turns on delivery of Keap events to the subscription's URL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keap.api.hooks.verify({ key: '4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| null` | No | — |
+| `eventKey` | `string \| null` | No | — |
+| `hookUrl` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## verifyDelayed
+
+`hooks.verifyDelayed`
+
+This operation is used to verify or reactivate a hook subscription out-of-band using RESTHooks.org's [Delayed Confirmation](http://resthooks.org/docs/security/) pattern. Use this verification method if you're not able to use the Immediate Confirmation provided through Create a Hook Subscription or Verify a Hook Subscription. This operation allows you to confirm a subscription by manually sending us the `X-Hook-Secret` you received. NB: **The `X-Hook-Secret` _must_ be passed as a _header_.** Don't worry if verification fails; you can always request another verification attempt. NB: You will not receive events until the subscription is verified. If the verification process seems confusing, head over to [RESTHooks.org](http://resthooks.org/docs/security/) for more on the concept. Corsair's webhook route answers Keap's check at once, so this is only for a receiver that could not. Turns on delivery of Keap events to the subscription's URL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keap.api.hooks.verifyDelayed({ key: '4', hook_secret: '6c1f4b9e2d7a4e0f8b3c5a1d9e7f2b4c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `hook_secret` | `string` | Yes | The `X-Hook-Secret` value Keap posted to the hook URL when it checked the subscription. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| null` | No | — |
+| `eventKey` | `string \| null` | No | — |
+| `hookUrl` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,317 @@
+---
+title: "Greenhouse API: Offers"
+sidebarTitle: "Offers"
+description: "Greenhouse API reference for Offers: 3 `greenhouse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`offers.create`
+
+Creates an offer on an application and returns it. If the application already has an offer, the call updates it, or adds a version when a version-triggering field changes. The call clears omitted `starts_on` and `opening_id` values, and omitted custom fields on a new version, unlike `PATCH /v3/offers/{id}`. If the job has an `offer_candidate` approval flow, each new offer or version gets its own copy of that flow. Start each copy with `POST /v3/approval_flows/{id}/request_approvals`. When the token acts as a user, that user must be able to view and edit offers on the job. Requires harvest:offers:create.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.greenhouse.api.offers.create({ application_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `application_id` | `number` | Yes | Id of the application this offer is being extended on, from `GET /v3/applications`. Required. |
+| `starts_on` | `string` | No | Candidate's proposed start date, in ISO 8601 (YYYY-MM-DD). Required when the organization marks the Start Date offer field as required. |
+| `opening_id` | `number` | No | Id of the opening this offer is for. Must be an open opening on the application's job that no other unresolved offer holds; otherwise the request fails with a 422. Required when the organization requires an opening on offers. List the job's openings via `GET /v3/openings?job_ids={id}&open=true`. |
+| `custom_fields` | `object[]` | No | Values for the offer's custom fields, including compensation components (base pay, equity, bonus, etc.). Each entry sets one custom field by name or id; only fields configured on the application's hiring plan apply. Offer custom fields the organization marks as required must be included, otherwise the request fails with a 422 naming the missing fields. List the organization's offer fields, including `required` and `name_key`, via `GET /v3/custom_fields?field_type=offer&active=true`. Harvest V3 does not evaluate calculated custom fields; if the organization hasn't enabled overriding that field, the request fails with a 422 naming it as not overridable. A non-null value for a field that is hidden fails with a 422 naming the field: either the field doesn't apply to the job's offices or departments (`GET /v3/custom_field_offices`, `GET /v3/custom_field_departments`), or a custom field dependency hides it (`GET /v3/custom_field_dependencies`). Dependencies are judged against the offer's values after this request, so set a dependent field's parent in the same request when needed. An explicit `null` for a hidden field is accepted. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  name_key?: string,
+  custom_field_id?: number,
+  value?: string | string | string | string | string | boolean | number | number | string | any | any | number | {
+    amount: number,
+    currency_code: string,
+    rationale?: string,
+    frequency?: string
+  } | {
+    min_amount: number,
+    max_amount: number,
+    currency_code: string
+  } | {
+    min_value: number,
+    max_value: number
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `version` | `number \| null` | No | Revision number of this offer within its application. Greenhouse creates a new offer row (incrementing `version`) whenever a tracked field on an existing offer changes — typically `starts_on`, `opening_id`, or a custom field configured to trigger a new version. Pair with `current_only=true` to filter the list endpoint down to the latest version per application. |
+| `application_id` | `number \| null` | No | Id of the application this offer is extended on. Every offer belongs to exactly one application; the offer is voided if the application is rejected or deleted. |
+| `job_id` | `number \| null` | No | Id of the job this offer's application is on. |
+| `candidate_id` | `number \| null` | No | Id of the candidate (person) receiving this offer. Resolved through the offer's application. |
+| `opening_id` | `number \| null \| null` | No | Id of the specific opening this offer is being extended for. `null` when the offer has not yet been linked to an opening. |
+| `status` | `string \| null` | No | Lifecycle status of the offer. `Created` for offers still being drafted or pending approval, `Accepted` once the candidate accepts, `Rejected` if declined or withdrawn, and `Deprecated` for superseded prior versions (a new offer version replaces an earlier one with this status). |
+| `starts_on` | `string \| null \| null` | No | Candidate's proposed start date, in ISO 8601 (YYYY-MM-DD). `null` when no start date has been set on the offer. |
+| `sent_on` | `string \| null \| null` | No | Date the offer was sent to the candidate, in ISO 8601 (YYYY-MM-DD). `null` until the offer has been sent. |
+| `resolved_at` | `string \| null \| null` | No | Timestamp the offer was resolved (`Accepted` or `Rejected`), in ISO 8601. Date updates submitted through `PATCH /v3/offers/{id}` are normalized to noon UTC on the supplied date. `null` while the offer is still `Created` or has been superseded as `Deprecated` without a resolution. |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+Record<string, {
+  name?: string | null,
+  type?: string | null,
+  value?: {
+  } | null | string | null | number | null | number | null | any[] | null | boolean | null | null
+}> | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`offers.list`
+
+Lists offers on applications, including superseded `Deprecated` versions unless `current_only` is `true`. A token acting as a user gets only offers on jobs where that user can view and edit offers. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:offers:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.offers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `application_ids` | `number[]` | No | Comma separated list |
+| `job_ids` | `number[]` | No | Return only offers extended on applications attached to these job (hiring plan) ids. Matches the application's current job at the time the offer was generated. |
+| `candidate_ids` | `number[]` | No | Comma separated list |
+| `opening_ids` | `number[]` | No | Return only offers tied to these opening (headcount slot) ids. An offer is made against a specific opening on the job — use `GET /v3/openings?job_ids=...` to look ids up. |
+| `fields` | `(application_id \| candidate_id \| created_at \| custom_fields \| id \| job_id \| opening_id \| resolved_at \| sent_on \| starts_on \| status \| updated_at \| version)[]` | No | Comma separated list of fields to return |
+| `current_only` | `boolean` | No | When `true`, returns only the latest `version` of each offer per application — superseded prior versions are excluded. Combine with `application_ids` or `candidate_ids` to retrieve the current offer for a specific application or candidate. |
+| `custom_field_option_id` | `number` | No | Return only offers whose offer custom field value selects this single-select or multi-select option id. |
+| `status` | `Created \| Accepted \| Rejected \| Deprecated` | No | Filter by offer status. Case-insensitive match against one of `Created`, `Accepted`, `Rejected`, or `Deprecated` (the `status` enum on the response). |
+| `resolved_at` | `object` | No | Filter by the timestamp the offer was resolved (`Accepted` or `Rejected`). Pass any combination of `gte`, `lte`, `gt`, `lt` as ISO-8601 date-times (e.g. `resolved_at[gte]=2026-01-01T00:00:00Z&resolved_at[lte]=2026-04-01T00:00:00Z`). Useful as a hire-date filter alongside `status=Accepted`. |
+| `sent_on` | `object` | No | Filter by the date the offer was sent to the candidate. Pass any combination of `gte`, `lte`, `gt`, `lt` as ISO-8601 dates (e.g. `sent_on[gte]=2026-01-01&sent_on[lte]=2026-04-01`). |
+| `starts_on` | `object` | No | Filter by the candidate's proposed start date on the offer. Pass any combination of `gte`, `lte`, `gt`, `lt` as ISO-8601 dates (e.g. `starts_on[gte]=2026-01-01&starts_on[lte]=2026-04-01`). |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="resolved_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="sent_on full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="starts_on full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  version?: number | null,
+  application_id?: number | null,
+  job_id?: number | null,
+  candidate_id?: number | null,
+  opening_id?: number | null | null,
+  status?: string | null,
+  starts_on?: string | null | null,
+  sent_on?: string | null | null,
+  resolved_at?: string | null | null,
+  custom_fields?: Record<string, {
+    name?: string | null,
+    type?: string | null,
+    value?: {
+    } | null | string | null | number | null | number | null | any[] | null | boolean | null | null
+  }> | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`offers.update`
+
+Updates an offer and returns the application's latest offer. Changing a version-triggering field creates a new version with a new `id` and marks this one `Deprecated`. If the job has an `offer_candidate` approval flow, the new version gets an unstarted copy of that flow. The new version then needs approval again. When the token acts as a user, that user must be able to view and edit offers on the job. Requires harvest:offers:update.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.greenhouse.api.offers.update({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `starts_on` | `string` | No | Candidate's proposed start date, in ISO 8601 (YYYY-MM-DD). Changing this on an existing offer typically creates a new offer `version`. |
+| `opening_id` | `number \| null` | No | Id of the opening this offer is for. Must be an open opening on the application's job that no other unresolved offer holds; otherwise the request fails with a 422. Send `null` to remove the opening, unless the organization requires an opening on offers. Changing the opening creates a new offer `version` when the organization is configured to version offers on opening changes. List the job's openings via `GET /v3/openings?job_ids={id}&open=true`. |
+| `sent_on` | `string` | No | Date the offer was sent to the candidate, in ISO 8601 (YYYY-MM-DD). Use to backfill the sent date for offers handled outside of Greenhouse. |
+| `created_at` | `string` | No | Date the offer was created, in ISO 8601 (YYYY-MM-DD). Use to backfill the original creation date for offers migrated from another system. |
+| `resolved_at` | `string` | No | Timestamp the offer was resolved (`Accepted` or `Rejected`), in ISO 8601. Updates are normalized to noon UTC on the date provided. |
+| `custom_fields` | `object[]` | No | Values for the offer's custom fields, including compensation components (base pay, equity, bonus, etc.). Each entry sets one custom field by name or id; only fields configured on the application's hiring plan apply. Replaces the listed fields wholesale — omit entries you do not want to modify. Harvest V3 does not evaluate calculated custom fields; if the organization hasn't enabled overriding that field, the request fails with a 422 naming it as not overridable. A non-null value for a field that is hidden fails with a 422 naming the field: either the field doesn't apply to the job's offices or departments (`GET /v3/custom_field_offices`, `GET /v3/custom_field_departments`), or a custom field dependency hides it (`GET /v3/custom_field_dependencies`). Dependencies are judged against the offer's values after this request, so set a dependent field's parent in the same request when needed. An explicit `null` for a hidden field is accepted. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  name_key?: string,
+  custom_field_id?: number,
+  value?: string | string | string | string | string | boolean | number | number | string | any | any | number | {
+    amount: number,
+    currency_code: string,
+    rationale?: string,
+    frequency?: string
+  } | {
+    min_amount: number,
+    max_amount: number,
+    currency_code: string
+  } | {
+    min_value: number,
+    max_value: number
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `version` | `number \| null` | No | Revision number of this offer within its application. Greenhouse creates a new offer row (incrementing `version`) whenever a tracked field on an existing offer changes — typically `starts_on`, `opening_id`, or a custom field configured to trigger a new version. Pair with `current_only=true` to filter the list endpoint down to the latest version per application. |
+| `application_id` | `number \| null` | No | Id of the application this offer is extended on. Every offer belongs to exactly one application; the offer is voided if the application is rejected or deleted. |
+| `job_id` | `number \| null` | No | Id of the job this offer's application is on. |
+| `candidate_id` | `number \| null` | No | Id of the candidate (person) receiving this offer. Resolved through the offer's application. |
+| `opening_id` | `number \| null \| null` | No | Id of the specific opening this offer is being extended for. `null` when the offer has not yet been linked to an opening. |
+| `status` | `string \| null` | No | Lifecycle status of the offer. `Created` for offers still being drafted or pending approval, `Accepted` once the candidate accepts, `Rejected` if declined or withdrawn, and `Deprecated` for superseded prior versions (a new offer version replaces an earlier one with this status). |
+| `starts_on` | `string \| null \| null` | No | Candidate's proposed start date, in ISO 8601 (YYYY-MM-DD). `null` when no start date has been set on the offer. |
+| `sent_on` | `string \| null \| null` | No | Date the offer was sent to the candidate, in ISO 8601 (YYYY-MM-DD). `null` until the offer has been sent. |
+| `resolved_at` | `string \| null \| null` | No | Timestamp the offer was resolved (`Accepted` or `Rejected`), in ISO 8601. Date updates submitted through `PATCH /v3/offers/{id}` are normalized to noon UTC on the supplied date. `null` while the offer is still `Created` or has been superseded as `Deprecated` without a resolution. |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+Record<string, {
+  name?: string | null,
+  type?: string | null,
+  value?: {
+  } | null | string | null | number | null | number | null | any[] | null | boolean | null | null
+}> | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

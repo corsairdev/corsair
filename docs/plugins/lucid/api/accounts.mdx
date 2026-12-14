@@ -1,0 +1,805 @@
+---
+title: "Lucid API: Accounts"
+sidebarTitle: "Accounts"
+description: "Lucid API reference for Accounts: 14 `lucid.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lucid API reference](/plugins/lucid/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## me.get
+
+`accounts.me.get`
+
+Get Account Information.
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.accounts.me.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID for the authenticated account. |
+| `name` | `string \| null \| null` | No | The name assigned to the account. This field is null if no name has been assigned. Names are usually set by an admin and can be a helpful way to orient a user by informing them about which account an app will interact with. |
+| `features` | `string[] \| null` | No | Features available to the account. Unavailable features are omitted, and the list is empty when none are available. Supported feature names: - `enterpriseShield`: Enterprise Shield. - `auditLogs`: Access to the audit log API. - `accountDocumentSearch`: Access to the Search Account Documents API. - `legalHolds`: Access to the legal hold APIs. Each API's permission and token scope requirements still apply. Additional feature names may be added; clients should ignore names they do not recognize. |
+
+
+
+---
+
+## meClassifications.list
+
+`accounts.meClassifications.list`
+
+Get Classifications.
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.accounts.meClassifications.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  label?: string | null,
+  priority?: number | null,
+  description?: string | null | null,
+  guidelineUrl?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## meDocuments.get
+
+`accounts.meDocuments.get`
+
+Get/Export Document.
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.accounts.meDocuments.get({ id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the document to be retrieved or exported. |
+| `page` | `number` | No | 1-based page index of the document to export. Defaults to the first page. Only a single page is allowed. Optional for export operation. Cannot be provided when pageId is provided. |
+| `pageId` | `string` | No | Specific page of the document to export. Only a single page is allowed. Optional for export operation. Cannot be provided when page is provided. |
+| `crop` | `string` | No | Specifies the crop settings for the document export. Optional for export operation. Possible values are * Default (no crop parameter) - Exports the entire page canvas area that contains your content. Automatically adjusts to include all items on the page, including the space between them and maintains the relative positioning and spacing of your document elements * `x, y, width, height` - Crop to the specified region (in pixels) on the page. Example crop=1000,300,30,7 * Note: The region (in pixels) is accurate to the number of pixels on the canvas. The number of pixels of the outputted image will only match the crop window at a DPI of 160. * `content` - Crop to page content. Example crop=content |
+| `includePageFill` | `boolean` | No | Whether PNG exports include the page background. Defaults to true. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `breakoutBoards` | `object[] \| null` | No | Active, visible breakout boards accessible to the caller, in board order. Included in document metadata responses. |
+| `parentBoard` | `object \| null` | No | Accessible parent board of a visible breakout board. Separate from the parent folder. |
+| `documentId` | `string \| null` | No | Unique ID of the document |
+| `title` | `string \| null` | No | Title of the document |
+| `editUrl` | `string \| null` | No | Link to edit the document |
+| `viewUrl` | `string \| null` | No | Link to view the document |
+| `version` | `number \| null` | No | Most recent version |
+| `pageCount` | `number \| null` | No | Number of pages within the document |
+| `canEdit` | `boolean \| null` | No | If requesting user can edit the document |
+| `created` | `string \| null` | No | Date and time of when the document was created |
+| `creatorId` | `number \| null` | No | ID of user who created and owns the document |
+| `lastModified` | `string \| null` | No | Date and time of when the document was last modified |
+| `lastModifiedUserId` | `number \| null` | No | ID of user who most recently modified the document |
+| `customAttributes` | `object[] \| null` | No | List of any custom attributes belonging to the document. Populated for Enterprise Accounts only. |
+| `customTags` | `string[] \| null` | No | List of any custom tags assigned to the document |
+| `product` | `string \| null` | No | The Lucid Suite product that a document was created in. |
+| `status` | `string \| null \| null` | No | Current assigned status of the document |
+| `classification` | `string \| null \| null` | No | Current assigned classification of the document |
+| `classificationId` | `string \| null \| null` | No | Current assigned classification ID of the document. |
+| `trashed` | `string \| null \| null` | No | If defined, the timestamp when the document was moved to the trash |
+| `parent` | `number \| null \| null` | No | ID of the parent folder |
+| `repository` | `object \| null` | No | — |
+| `accountId` | `number \| null \| null` | No | ID of Lucid account that owns the document |
+| `owner` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="breakoutBoards full type">
+
+```text
+{
+  documentId?: string | null,
+  title?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="parentBoard full type">
+
+```text
+{
+  documentId?: string | null,
+  title?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="customAttributes full type">
+
+```text
+{
+  type?: string | null,
+  name?: string | null | null,
+  value?: string | number | (
+    {
+      name?: string | null,
+      value?: string | null | null
+    } | string
+  )[] | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="repository full type">
+
+```text
+{
+  repositoryId?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## meDocuments.search
+
+`accounts.meDocuments.search`
+
+Search Account Documents.
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.accounts.meDocuments.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestAs` | `string` | No | If the requesting user is an account owner or document admin with the required permissions and they make the request with the value of “admin” as this header and include an admin scope, the request will be made using their admin permissions. |
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | — |
+| `userIds` | `number[]` | No | When provided, limit the search to documents that at least one specified user can access. If no list is provided, search across the entire account. |
+| `ownedByUsers` | `boolean` | No | When true, search results will only include documents owned by users specified by userIds. Ignored if no userIds are provided. |
+| `documentIds` | `string[]` | No | List of documentIds to filter by. |
+| `classificationIds` | `string[]` | No | List of classificationIds to filter by. |
+| `statusIds` | `number[]` | No | List of statusIds to filter by. |
+| `createdStartTime` | `string` | No | Start of range to filter documents by created time. |
+| `createdEndTime` | `string` | No | End of range to filter documents by created time. |
+| `lastModifiedStartTime` | `string` | No | Start of range to filter documents by last modified time. |
+| `lastModifiedEndTime` | `string` | No | End of range to filter documents by last modified time. |
+| `product` | `(lucidchart \| lucidscale \| lucidspark)[]` | No | Array of Lucid Suite products to filter by. Default value assumes all valid products for the given scopes. |
+| `keywords` | `string` | No | Keyword(s) to search against document content and titles. When provided, results will be sorted by relevance to keyword search. Use quotes to search for exact phrases (e.g. "Project X") |
+| `documentLocation` | `team folders \| users \| deleted \| repositories` | No | Specify to search for documents in team folders, owned by users, deleted, or contained within repositories |
+| `externalAccess` | `any \| external-collaborators \| external-links` | No | Specify to search for documents with either “any” type of external access, “external-collaborators”, or "external-links" |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  documentId?: string | null,
+  title?: string | null,
+  adminViewUrl?: string | null,
+  created?: string | null,
+  owner?: {
+    ownerType?: string | null,
+    id?: number | null,
+    resourceType?: string | null | null,
+    resourceId?: string | null | null
+  } | null,
+  lastModified?: string | null,
+  trashed?: string | null | null,
+  customTags?: string[] | null,
+  product?: string | null,
+  status?: string | null | null,
+  classification?: string | null | null,
+  parent?: number | null | null,
+  userCollaboratorIds?: number[] | null,
+  teamCollaboratorIds?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## meDocuments.update
+
+`accounts.meDocuments.update`
+
+Admin Update Document.
+
+**Risk:** `write`
+
+```ts
+await corsair.lucid.api.accounts.meDocuments.update({ id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the document to update. |
+| `customTags` | `string[]` | No | List of custom tags to assign to the document. Including this field overwrites all existing tags on the document with the provided values. Each tag must be non-empty and must not start or end with whitespace. Omitting this field leaves existing tags unchanged; set to an empty array to clear all tags. |
+| `classificationId` | `string \| null` | No | ID of the classification to assign to the document. Omitting this field leaves the existing classification unchanged; set to null to remove the classification. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `breakoutBoards` | `object[] \| null` | No | Active, visible breakout boards accessible to the caller, in board order. Included in document metadata responses. |
+| `parentBoard` | `object \| null` | No | Accessible parent board of a visible breakout board. Separate from the parent folder. |
+| `documentId` | `string \| null` | No | Unique ID of the document |
+| `title` | `string \| null` | No | Title of the document |
+| `editUrl` | `string \| null` | No | Link to edit the document |
+| `viewUrl` | `string \| null` | No | Link to view the document |
+| `version` | `number \| null` | No | Most recent version |
+| `pageCount` | `number \| null` | No | Number of pages within the document |
+| `canEdit` | `boolean \| null` | No | If requesting user can edit the document |
+| `created` | `string \| null` | No | Date and time of when the document was created |
+| `creatorId` | `number \| null` | No | ID of user who created and owns the document |
+| `lastModified` | `string \| null` | No | Date and time of when the document was last modified |
+| `lastModifiedUserId` | `number \| null` | No | ID of user who most recently modified the document |
+| `customAttributes` | `object[] \| null` | No | List of any custom attributes belonging to the document. Populated for Enterprise Accounts only. |
+| `customTags` | `string[] \| null` | No | List of any custom tags assigned to the document |
+| `product` | `string \| null` | No | The Lucid Suite product that a document was created in. |
+| `status` | `string \| null \| null` | No | Current assigned status of the document |
+| `classification` | `string \| null \| null` | No | Current assigned classification of the document |
+| `classificationId` | `string \| null \| null` | No | Current assigned classification ID of the document. |
+| `trashed` | `string \| null \| null` | No | If defined, the timestamp when the document was moved to the trash |
+| `parent` | `number \| null \| null` | No | ID of the parent folder |
+| `repository` | `object \| null` | No | — |
+| `accountId` | `number \| null \| null` | No | ID of Lucid account that owns the document |
+| `owner` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="breakoutBoards full type">
+
+```text
+{
+  documentId?: string | null,
+  title?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="parentBoard full type">
+
+```text
+{
+  documentId?: string | null,
+  title?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="customAttributes full type">
+
+```text
+{
+  type?: string | null,
+  name?: string | null | null,
+  value?: string | number | (
+    {
+      name?: string | null,
+      value?: string | null | null
+    } | string
+  )[] | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="repository full type">
+
+```text
+{
+  repositoryId?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## meLegalHoldDocuments.list
+
+`accounts.meLegalHoldDocuments.list`
+
+Get Legal Hold Documents.
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.accounts.meLegalHoldDocuments.list({ legalHoldId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalHoldId` | `string` | Yes | Unique ID of the legal hold. |
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  breakoutBoards?: {
+    documentId?: string | null,
+    title?: string | null
+  }[] | null,
+  parentBoard?: {
+    documentId?: string | null,
+    title?: string | null
+  } | null | null,
+  documentId?: string | null,
+  title?: string | null,
+  editUrl?: string | null,
+  viewUrl?: string | null,
+  version?: number | null,
+  pageCount?: number | null,
+  canEdit?: boolean | null,
+  created?: string | null,
+  creatorId?: number | null,
+  lastModified?: string | null,
+  lastModifiedUserId?: number | null,
+  customAttributes?: {
+    type?: string | null,
+    name?: string | null | null,
+    value?: string | number | (
+      {
+        name?: string | null,
+        value?: string | null | null
+      } | string
+    )[] | null | null
+  }[] | null,
+  customTags?: string[] | null,
+  product?: string | null,
+  status?: string | null | null,
+  classification?: string | null | null,
+  classificationId?: string | null | null,
+  trashed?: string | null | null,
+  parent?: number | null | null,
+  repository?: {
+    repositoryId?: string | null
+  } | null | null,
+  accountId?: number | null | null,
+  owner?: {
+    id?: number | null,
+    type?: string | null,
+    name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## meLegalHolds.create
+
+`accounts.meLegalHolds.create`
+
+Create Legal Hold (POST /accounts/me/legalHolds).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lucid.api.accounts.meLegalHolds.create({ Title: 'New Legal Hold', StartTime: '2030-01-02T16:18:26Z', EndTime: '2030-01-03T16:18:26Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Title` | `string` | Yes | Title that should be given to the newly created legal hold. Max length of title is 80 characters. |
+| `StartTime` | `string` | Yes | Time that the legal hold should start. Must not be in the past. |
+| `EndTime` | `string` | Yes | Time that the legal hold should end. End time must be greater than or equal to 24 hours after the start time. |
+| `Description` | `string` | No | Description that should be given to the newly created legal hold. Max length of description is 256 characters. |
+| `Keywords` | `string` | No | Keyword(s) to search against document content and titles. Note: When provided, only relevant results will be added to the legal hold. Empty strings will be treated the same as when no keywords are provided. Max length of keywords is 400 characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LegalHoldId` | `string \| null` | No | Unique ID of the legal hold. |
+| `AccountId` | `number \| null` | No | Unique ID for the creating admin’s account. |
+| `StartTime` | `string \| null` | No | Start time of the legal hold. |
+| `EndTime` | `string \| null` | No | End time of the legal hold. |
+| `Title` | `string \| null` | No | Title of the legal hold. |
+| `Description` | `string \| null` | No | Description of the legal hold. |
+| `Keywords` | `string \| null` | No | Keyword(s) of the legal hold. |
+| `Created` | `string \| null` | No | Time that the legal hold was created. |
+| `Modified` | `string \| null` | No | Time that the legal hold was last modified. |
+
+
+
+---
+
+## meLegalHolds.list
+
+`accounts.meLegalHolds.list`
+
+Get Legal Holds (GET /accounts/me/legalHolds).
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.accounts.meLegalHolds.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  LegalHoldId?: string | null,
+  AccountId?: number | null,
+  StartTime?: string | null,
+  EndTime?: string | null,
+  Title?: string | null,
+  Description?: string | null,
+  Keywords?: string | null,
+  Created?: string | null,
+  Modified?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## meLegalHolds.update
+
+`accounts.meLegalHolds.update`
+
+Edit Legal Hold (PATCH /accounts/me/legalHolds/&#123;legalHoldId&#125;).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lucid.api.accounts.meLegalHolds.update({ legalHoldId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalHoldId` | `string` | Yes | Unique ID of the legal hold. |
+| `Title` | `string` | No | The new title for the legal hold (the existing one will be replaced). Max length of title is 80 characters. |
+| `StartTime` | `string` | No | The new time that the legal hold will begin. Must be at least 24 hours before the end time and cannot be in the past. Cannot be changed if the legal hold has already started. |
+| `EndTime` | `string` | No | The new time that the legal hold will end and documents on the legal hold will be released. Must be at least 24 hours after the start time and cannot be in the past. |
+| `Description` | `string` | No | The new description for the legal hold (the existing one will be replaced). Max length of description is 256 characters. |
+| `Keywords` | `string` | No | The new keywords for the legal hold (any existing ones will be replaced). Max length of keywords is 400 characters. Cannot be changed if the legal hold has already started. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LegalHoldId` | `string \| null` | No | Unique ID of the legal hold. |
+| `AccountId` | `number \| null` | No | Unique ID for the creating admin’s account. |
+| `StartTime` | `string \| null` | No | Start time of the legal hold. |
+| `EndTime` | `string \| null` | No | End time of the legal hold. |
+| `Title` | `string \| null` | No | Title of the legal hold. |
+| `Description` | `string \| null` | No | Description of the legal hold. |
+| `Keywords` | `string \| null` | No | Keyword(s) of the legal hold. |
+| `Created` | `string \| null` | No | Time that the legal hold was created. |
+| `Modified` | `string \| null` | No | Time that the legal hold was last modified. |
+
+
+
+---
+
+## meLegalHoldsRelease.create
+
+`accounts.meLegalHoldsRelease.create`
+
+Release Legal Hold (POST /accounts/me/legalHolds/&#123;legalHoldId&#125;/release).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lucid.api.accounts.meLegalHoldsRelease.create({ legalHoldId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalHoldId` | `string` | Yes | Unique ID of the legal hold. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LegalHoldId` | `string \| null` | No | Unique ID of the legal hold. |
+| `AccountId` | `number \| null` | No | Unique ID for the creating admin’s account. |
+| `StartTime` | `string \| null` | No | Start time of the legal hold. |
+| `EndTime` | `string \| null` | No | End time of the legal hold. |
+| `Title` | `string \| null` | No | Title of the legal hold. |
+| `Description` | `string \| null` | No | Description of the legal hold. |
+| `Keywords` | `string \| null` | No | Keyword(s) of the legal hold. |
+| `Created` | `string \| null` | No | Time that the legal hold was created. |
+| `Modified` | `string \| null` | No | Time that the legal hold was last modified. |
+
+
+
+---
+
+## meLegalHoldsUsers.add
+
+`accounts.meLegalHoldsUsers.add`
+
+Add Legal Hold Users.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lucid.api.accounts.meLegalHoldsUsers.add({
+	legalHoldId: '328caaff-08d6-4461-bd52-bb2fbd556420',
+	Users: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalHoldId` | `string` | Yes | Unique ID of the legal hold. |
+| `Users` | `number[]` | Yes | List of user ids for users to be put on the specified legal hold. Users must belong to the admin’s account. Max number of users per request is 200. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Lucid accepted the call; it answered with no body. |
+
+
+
+---
+
+## meLegalHoldsUsers.list
+
+`accounts.meLegalHoldsUsers.list`
+
+Get Legal Hold Users.
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.accounts.meLegalHoldsUsers.list({ legalHoldId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalHoldId` | `string` | Yes | Unique ID of the legal hold. |
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  accountId?: number | null,
+  enabled?: boolean | null,
+  email?: string | null,
+  name?: string | null,
+  userId?: number | null,
+  username?: string | null,
+  roles?: string[] | null,
+  avatar?: {
+    type?: string | null,
+    link?: string | null
+  } | any | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## meLegalHoldsUsers.remove
+
+`accounts.meLegalHoldsUsers.remove`
+
+Remove Legal Hold Users.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lucid.api.accounts.meLegalHoldsUsers.remove({
+	legalHoldId: '328caaff-08d6-4461-bd52-bb2fbd556420',
+	Users: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalHoldId` | `string` | Yes | Unique ID of the legal hold. |
+| `Users` | `number[]` | Yes | List of user ids for users to be removed from the specified legal hold. Users must belong to the admin’s account. Max number of users per request is 200. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Lucid accepted the call; it answered with no body. |
+
+
+
+---
+
+## meStatuses.list
+
+`accounts.meStatuses.list`
+
+Get Statuses (GET /accounts/me/statuses).
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.accounts.meStatuses.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null,
+  locksContent?: boolean | null,
+  isDefault?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

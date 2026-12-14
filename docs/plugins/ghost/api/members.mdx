@@ -1,0 +1,1166 @@
+---
+title: "Ghost API: Members"
+sidebarTitle: "Members"
+description: "Ghost API reference for Members: 11 `ghost.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Ghost API reference](/plugins/ghost/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`members.create`
+
+Add a member. With send_email true, Ghost emails the member a sign-in link.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ghost.api.members.create({
+	email: 'ada@example.com',
+	name: 'Ada',
+	labels: ['vip'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `send_email` | `boolean` | No | true: email the member a sign-in link. |
+| `email_type` | `signin \| signup \| subscribe` | No | Which email send_email sends. |
+| `email` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `note` | `string` | No | — |
+| `subscribed` | `boolean` | No | — |
+| `status` | `free \| paid \| comped \| gift` | No | — |
+| `updated_at` | `string` | No | — |
+| `labels` | `object[]` | No | — |
+| `comped` | `boolean` | No | — |
+| `commenting` | `object` | No | — |
+| `newsletters` | `object[]` | No | — |
+| `tiers` | `object[]` | No | — |
+| `metafields` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+(
+  {
+    id?: string,
+    name?: string,
+    slug?: string,
+    created_at?: string,
+    updated_at?: string
+  } | string
+)[]
+```
+</Accordion>
+
+<Accordion title="commenting full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="newsletters full type">
+
+```text
+(
+  {
+    id?: string,
+    uuid?: string,
+    name?: string,
+    slug?: string,
+    description?: string,
+    sender_name?: string,
+    sender_email?: string,
+    sender_reply_to?: string,
+    status?: active | archived,
+    visibility?: string,
+    subscribe_on_signup?: boolean,
+    sort_order?: number,
+    header_image?: string,
+    show_header_icon?: boolean,
+    show_header_title?: boolean,
+    title_font_category?: string,
+    title_alignment?: string,
+    show_feature_image?: boolean,
+    body_font_category?: string,
+    footer_content?: string,
+    show_badge?: boolean,
+    show_header_name?: boolean,
+    created_at?: string,
+    updated_at?: string,
+    count?: {
+    }
+  } | {
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="tiers full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="metafields full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `members` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  id?: string | null,
+  uuid?: string | null,
+  email?: string | null,
+  name?: string | null,
+  note?: string | null,
+  geolocation?: string | null,
+  subscribed?: boolean | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  labels?: (
+    {
+      id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | string
+  )[] | null,
+  subscriptions?: {
+  }[] | null,
+  avatar_image?: string | null,
+  email_count?: number | null,
+  email_opened_count?: number | null,
+  email_open_rate?: number | null,
+  last_seen_at?: string | null,
+  comped?: boolean | null,
+  unsubscribe_url?: string | null,
+  can_comment?: boolean | null,
+  commenting?: {
+  } | null,
+  email_suppression?: {
+  } | null,
+  newsletters?: (
+    {
+      id?: string | null,
+      uuid?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      description?: string | null,
+      sender_name?: string | null,
+      sender_email?: string | null,
+      sender_reply_to?: string | null,
+      status?: string | null,
+      visibility?: string | null,
+      subscribe_on_signup?: boolean | null,
+      sort_order?: number | null,
+      header_image?: string | null,
+      show_header_icon?: boolean | null,
+      show_header_title?: boolean | null,
+      title_font_category?: string | null,
+      title_alignment?: string | null,
+      show_feature_image?: boolean | null,
+      body_font_category?: string | null,
+      footer_content?: string | null,
+      show_badge?: boolean | null,
+      show_header_name?: boolean | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      count?: {
+      } | null
+    } | {
+    }
+  )[] | null,
+  tiers?: {
+  }[] | null,
+  metafields?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    page?: number | null,
+    limit?: number | string | null,
+    pages?: number | null,
+    total?: number | null,
+    next?: number | null,
+    prev?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## customFields.create
+
+`members.customFields.create`
+
+Add a member custom field. The key is made from the name and never changes.
+
+**Risk:** `write`
+
+```ts
+await corsair.ghost.api.members.customFields.create({ name: 'casper', type: 'short_text' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | No | — |
+| `key` | `string` | No | — |
+| `name` | `string` | Yes | — |
+| `type` | `short_text \| long_text \| list \| address \| phone` | Yes | — |
+| `settings` | `object` | No | — |
+| `status` | `active \| archived` | No | — |
+| `access` | `object` | No | — |
+| `updated_at` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="access full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `members_metafields` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members_metafields full type">
+
+```text
+{
+  namespace?: string | null,
+  key?: string | null,
+  name?: string | null,
+  type?: string | null,
+  settings?: {
+  } | null,
+  status?: string | null,
+  access?: {
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    page?: number | null,
+    limit?: number | string | null,
+    pages?: number | null,
+    total?: number | null,
+    next?: number | null,
+    prev?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## customFields.delete
+
+`members.customFields.delete`
+
+Delete a member custom field. Deletes the field and every member's value for it. Archive the field first (status archived): an active field answers 422. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ghost.api.members.customFields.delete({ key: 'company' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Ghost accepted the call; it answered with no body. |
+
+
+
+---
+
+## customFields.get
+
+`members.customFields.get`
+
+Read a member custom field. (GET /admin/members/metafields/custom/&#123;key&#125;/)
+
+**Risk:** `read`
+
+```ts
+await corsair.ghost.api.members.customFields.get({ key: 'company' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `members_metafields` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members_metafields full type">
+
+```text
+{
+  namespace?: string | null,
+  key?: string | null,
+  name?: string | null,
+  type?: string | null,
+  settings?: {
+  } | null,
+  status?: string | null,
+  access?: {
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    page?: number | null,
+    limit?: number | string | null,
+    pages?: number | null,
+    total?: number | null,
+    next?: number | null,
+    prev?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## customFields.list
+
+`members.customFields.list`
+
+Browse member custom fields. Active fields by default; filter status:archived or status:[active,archived].
+
+**Risk:** `read`
+
+```ts
+await corsair.ghost.api.members.customFields.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | status:archived or status:[active,archived]. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `members_metafields` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members_metafields full type">
+
+```text
+{
+  namespace?: string | null,
+  key?: string | null,
+  name?: string | null,
+  type?: string | null,
+  settings?: {
+  } | null,
+  status?: string | null,
+  access?: {
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    page?: number | null,
+    limit?: number | string | null,
+    pages?: number | null,
+    total?: number | null,
+    next?: number | null,
+    prev?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## customFields.reorder
+
+`members.customFields.reorder`
+
+Reorder member custom fields. Send every active field in the new order.
+
+**Risk:** `write`
+
+```ts
+await corsair.ghost.api.members.customFields.reorder({
+	members_metafields: [{ key: 'company' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `members_metafields` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="members_metafields full type">
+
+```text
+{
+  key: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `members_metafields` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members_metafields full type">
+
+```text
+{
+  namespace?: string | null,
+  key?: string | null,
+  name?: string | null,
+  type?: string | null,
+  settings?: {
+  } | null,
+  status?: string | null,
+  access?: {
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    page?: number | null,
+    limit?: number | string | null,
+    pages?: number | null,
+    total?: number | null,
+    next?: number | null,
+    prev?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## customFields.update
+
+`members.customFields.update`
+
+Edit a member custom field. Rename it, change its options or access, or archive it (status archived).
+
+**Risk:** `write`
+
+```ts
+await corsair.ghost.api.members.customFields.update({ key: 'company' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `namespace` | `string` | No | — |
+| `name` | `string` | No | — |
+| `type` | `short_text \| long_text \| list \| address \| phone` | No | — |
+| `settings` | `object` | No | — |
+| `status` | `active \| archived` | No | — |
+| `access` | `object` | No | — |
+| `updated_at` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="access full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `members_metafields` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members_metafields full type">
+
+```text
+{
+  namespace?: string | null,
+  key?: string | null,
+  name?: string | null,
+  type?: string | null,
+  settings?: {
+  } | null,
+  status?: string | null,
+  access?: {
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    page?: number | null,
+    limit?: number | string | null,
+    pages?: number | null,
+    total?: number | null,
+    next?: number | null,
+    prev?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`members.delete`
+
+Delete a member. Cannot be undone. (DELETE /admin/members/&#123;id&#125;/)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ghost.api.members.delete({ id: '6b0a3e9ebfdd6d00010042b1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Ghost accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`members.get`
+
+Read a member by id. (GET /admin/members/&#123;id&#125;/)
+
+**Risk:** `read`
+
+```ts
+await corsair.ghost.api.members.get({ id: '6b0a3e9ebfdd6d00010042b1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `include` | `string` | No | Related data to include, comma-separated (for example tags,authors). |
+| `fields` | `string` | No | Only these fields, comma-separated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `members` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  id?: string | null,
+  uuid?: string | null,
+  email?: string | null,
+  name?: string | null,
+  note?: string | null,
+  geolocation?: string | null,
+  subscribed?: boolean | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  labels?: (
+    {
+      id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | string
+  )[] | null,
+  subscriptions?: {
+  }[] | null,
+  avatar_image?: string | null,
+  email_count?: number | null,
+  email_opened_count?: number | null,
+  email_open_rate?: number | null,
+  last_seen_at?: string | null,
+  comped?: boolean | null,
+  unsubscribe_url?: string | null,
+  can_comment?: boolean | null,
+  commenting?: {
+  } | null,
+  email_suppression?: {
+  } | null,
+  newsletters?: (
+    {
+      id?: string | null,
+      uuid?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      description?: string | null,
+      sender_name?: string | null,
+      sender_email?: string | null,
+      sender_reply_to?: string | null,
+      status?: string | null,
+      visibility?: string | null,
+      subscribe_on_signup?: boolean | null,
+      sort_order?: number | null,
+      header_image?: string | null,
+      show_header_icon?: boolean | null,
+      show_header_title?: boolean | null,
+      title_font_category?: string | null,
+      title_alignment?: string | null,
+      show_feature_image?: boolean | null,
+      body_font_category?: string | null,
+      footer_content?: string | null,
+      show_badge?: boolean | null,
+      show_header_name?: boolean | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      count?: {
+      } | null
+    } | {
+    }
+  )[] | null,
+  tiers?: {
+  }[] | null,
+  metafields?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    page?: number | null,
+    limit?: number | string | null,
+    pages?: number | null,
+    total?: number | null,
+    next?: number | null,
+    prev?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`members.list`
+
+Browse members. Lists members, the 15 newest by default. Use filter (status:paid, label:vip, email:...) and search.
+
+**Risk:** `read`
+
+```ts
+await corsair.ghost.api.members.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `string` | No | Related data to include, comma-separated (for example tags,authors). |
+| `fields` | `string` | No | Only these fields, comma-separated. |
+| `filter` | `string` | No | An NQL filter, for example tag:getting-started+featured:true. |
+| `limit` | `number \| all` | No | Records per page (15 by default), or all. |
+| `page` | `number` | No | Which page of results. |
+| `order` | `string` | No | Sort order, for example published_at DESC. |
+| `search` | `string` | No | Members whose name or email contains this text. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `members` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  id?: string | null,
+  uuid?: string | null,
+  email?: string | null,
+  name?: string | null,
+  note?: string | null,
+  geolocation?: string | null,
+  subscribed?: boolean | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  labels?: (
+    {
+      id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | string
+  )[] | null,
+  subscriptions?: {
+  }[] | null,
+  avatar_image?: string | null,
+  email_count?: number | null,
+  email_opened_count?: number | null,
+  email_open_rate?: number | null,
+  last_seen_at?: string | null,
+  comped?: boolean | null,
+  unsubscribe_url?: string | null,
+  can_comment?: boolean | null,
+  commenting?: {
+  } | null,
+  email_suppression?: {
+  } | null,
+  newsletters?: (
+    {
+      id?: string | null,
+      uuid?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      description?: string | null,
+      sender_name?: string | null,
+      sender_email?: string | null,
+      sender_reply_to?: string | null,
+      status?: string | null,
+      visibility?: string | null,
+      subscribe_on_signup?: boolean | null,
+      sort_order?: number | null,
+      header_image?: string | null,
+      show_header_icon?: boolean | null,
+      show_header_title?: boolean | null,
+      title_font_category?: string | null,
+      title_alignment?: string | null,
+      show_feature_image?: boolean | null,
+      body_font_category?: string | null,
+      footer_content?: string | null,
+      show_badge?: boolean | null,
+      show_header_name?: boolean | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      count?: {
+      } | null
+    } | {
+    }
+  )[] | null,
+  tiers?: {
+  }[] | null,
+  metafields?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    page?: number | null,
+    limit?: number | string | null,
+    pages?: number | null,
+    total?: number | null,
+    next?: number | null,
+    prev?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`members.update`
+
+Edit a member. Send updated_at as read: a stale value answers 409, so two edits never overwrite each other silently.
+
+**Risk:** `write`
+
+```ts
+await corsair.ghost.api.members.update({ id: '6b0a3e9ebfdd6d00010042b1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `email` | `string` | No | — |
+| `name` | `string` | No | — |
+| `note` | `string` | No | — |
+| `subscribed` | `boolean` | No | — |
+| `status` | `free \| paid \| comped \| gift` | No | — |
+| `updated_at` | `string` | No | — |
+| `labels` | `object[]` | No | — |
+| `comped` | `boolean` | No | — |
+| `commenting` | `object` | No | — |
+| `newsletters` | `object[]` | No | — |
+| `tiers` | `object[]` | No | — |
+| `metafields` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+(
+  {
+    id?: string,
+    name?: string,
+    slug?: string,
+    created_at?: string,
+    updated_at?: string
+  } | string
+)[]
+```
+</Accordion>
+
+<Accordion title="commenting full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="newsletters full type">
+
+```text
+(
+  {
+    id?: string,
+    uuid?: string,
+    name?: string,
+    slug?: string,
+    description?: string,
+    sender_name?: string,
+    sender_email?: string,
+    sender_reply_to?: string,
+    status?: active | archived,
+    visibility?: string,
+    subscribe_on_signup?: boolean,
+    sort_order?: number,
+    header_image?: string,
+    show_header_icon?: boolean,
+    show_header_title?: boolean,
+    title_font_category?: string,
+    title_alignment?: string,
+    show_feature_image?: boolean,
+    body_font_category?: string,
+    footer_content?: string,
+    show_badge?: boolean,
+    show_header_name?: boolean,
+    created_at?: string,
+    updated_at?: string,
+    count?: {
+    }
+  } | {
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="tiers full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="metafields full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `members` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  id?: string | null,
+  uuid?: string | null,
+  email?: string | null,
+  name?: string | null,
+  note?: string | null,
+  geolocation?: string | null,
+  subscribed?: boolean | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  labels?: (
+    {
+      id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | string
+  )[] | null,
+  subscriptions?: {
+  }[] | null,
+  avatar_image?: string | null,
+  email_count?: number | null,
+  email_opened_count?: number | null,
+  email_open_rate?: number | null,
+  last_seen_at?: string | null,
+  comped?: boolean | null,
+  unsubscribe_url?: string | null,
+  can_comment?: boolean | null,
+  commenting?: {
+  } | null,
+  email_suppression?: {
+  } | null,
+  newsletters?: (
+    {
+      id?: string | null,
+      uuid?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      description?: string | null,
+      sender_name?: string | null,
+      sender_email?: string | null,
+      sender_reply_to?: string | null,
+      status?: string | null,
+      visibility?: string | null,
+      subscribe_on_signup?: boolean | null,
+      sort_order?: number | null,
+      header_image?: string | null,
+      show_header_icon?: boolean | null,
+      show_header_title?: boolean | null,
+      title_font_category?: string | null,
+      title_alignment?: string | null,
+      show_feature_image?: boolean | null,
+      body_font_category?: string | null,
+      footer_content?: string | null,
+      show_badge?: boolean | null,
+      show_header_name?: boolean | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      count?: {
+      } | null
+    } | {
+    }
+  )[] | null,
+  tiers?: {
+  }[] | null,
+  metafields?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    page?: number | null,
+    limit?: number | string | null,
+    pages?: number | null,
+    total?: number | null,
+    next?: number | null,
+    prev?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

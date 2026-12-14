@@ -1,0 +1,379 @@
+---
+title: "Pylon API: Training Data"
+sidebarTitle: "Training Data"
+description: "Pylon API reference for Training Data: 6 `pylon.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pylon API reference](/plugins/pylon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`trainingData.create`
+
+Create a training data configuration. Creates a new training data configuration for the organization. `visibility` (`everyone` when left out) sets whether Pylon AI agents answer customers from what is uploaded to the container. Pylon allows 30 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pylon.api.trainingData.create({ training_data_name: 'Billing help articles' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `training_data_name` | `string` | No | The name of the training data container. |
+| `visibility` | `everyone \| user_only \| ai_agent_only` | No | The visibility of the training data. Defaults to "everyone". Valid values: "everyone", "user_only", "ai_agent_only" |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  documents?: {
+    external_id?: string | null,
+    file_name?: string | null,
+    file_size?: number | null,
+    file_type?: string | null,
+    id?: string | null,
+    s3_key?: string | null
+  }[] | null,
+  exclude_from_kb_search?: boolean | null,
+  id?: string | null,
+  name?: string | null,
+  scrape_status?: {
+    last_scraped_at?: string | null,
+    pages_scraped?: number | null,
+    status?: string | null,
+    total_pages?: number | null
+  } | null,
+  type?: string | null,
+  updated_at?: string | null,
+  visibility?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteDocuments
+
+`trainingData.deleteDocuments`
+
+Delete training data documents. Removes documents from a training data configuration by document ID or external ID. Pylon allows 30 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pylon.api.trainingData.deleteDocuments({ id: 'c2d4e6f8-0a1b-4c3d-9e5f-7a9b1c3d5e7f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the training data. |
+| `document_ids` | `string[]` | No | Document IDs to delete. |
+| `external_ids` | `string[]` | No | External IDs to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted_count` | `number \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`trainingData.get`
+
+Get a training data configuration by its ID. Returns a single training data configuration by ID. Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.trainingData.get({ id: 'c2d4e6f8-0a1b-4c3d-9e5f-7a9b1c3d5e7f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the training data. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  documents?: {
+    external_id?: string | null,
+    file_name?: string | null,
+    file_size?: number | null,
+    file_type?: string | null,
+    id?: string | null,
+    s3_key?: string | null
+  }[] | null,
+  exclude_from_kb_search?: boolean | null,
+  id?: string | null,
+  name?: string | null,
+  scrape_status?: {
+    last_scraped_at?: string | null,
+    pages_scraped?: number | null,
+    status?: string | null,
+    total_pages?: number | null
+  } | null,
+  type?: string | null,
+  updated_at?: string | null,
+  visibility?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`trainingData.list`
+
+List all training data configurations. Returns all training data configurations for the organization. Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.trainingData.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  documents?: {
+    external_id?: string | null,
+    file_name?: string | null,
+    file_size?: number | null,
+    file_type?: string | null,
+    id?: string | null,
+    s3_key?: string | null
+  }[] | null,
+  exclude_from_kb_search?: boolean | null,
+  id?: string | null,
+  name?: string | null,
+  scrape_status?: {
+    last_scraped_at?: string | null,
+    pages_scraped?: number | null,
+    status?: string | null,
+    total_pages?: number | null
+  } | null,
+  type?: string | null,
+  updated_at?: string | null,
+  visibility?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadContent
+
+`trainingData.uploadContent`
+
+Upload text content as training data. Uploads plain text content as a training data document. Pylon AI answers customers and teammates from training data. Pylon allows 30 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pylon.api.trainingData.uploadContent({ training_data_name: 'Billing help articles', file_name: 'export-limits.md', content: 'Export to CSV is limited to 50,000 rows per report.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `string` | No | The text content to upload. |
+| `external_id` | `string` | No | External ID for idempotent operations (optional). |
+| `file_name` | `string` | No | The name for the uploaded file. |
+| `training_data_id` | `string` | No | The ID of an existing training data container to upload to (optional). |
+| `training_data_name` | `string` | No | The name of a new training data container (required if training_data_id not provided). |
+| `visibility` | `everyone \| user_only \| ai_agent_only` | No | Visibility of the training data. Defaults to "everyone". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  documents?: {
+    external_id?: string | null,
+    file_name?: string | null,
+    file_size?: number | null,
+    file_type?: string | null,
+    id?: string | null,
+    s3_key?: string | null
+  }[] | null,
+  exclude_from_kb_search?: boolean | null,
+  id?: string | null,
+  name?: string | null,
+  scrape_status?: {
+    last_scraped_at?: string | null,
+    pages_scraped?: number | null,
+    status?: string | null,
+    total_pages?: number | null
+  } | null,
+  type?: string | null,
+  updated_at?: string | null,
+  visibility?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadFiles
+
+`trainingData.uploadFiles`
+
+Upload files as training data. Uploads one or more files to a training data configuration. Pylon AI answers customers and teammates from training data. Pylon allows 30 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pylon.api.trainingData.uploadFiles({
+	files: [{ base64: 'RXhwb3J0IHRvIENTViBpcyBsaW1pdGVkIHRvIDUwLDAwMCByb3dzLg==', filename: 'export-limits.txt', contentType: 'text/plain' }],
+	training_data_name: 'Export limits',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_ids` | `string[]` | No | External IDs for idempotent operations. Must match the number of files if provided. Used for duplicate detection and updates. |
+| `file_names` | `string[]` | No | Custom names for the uploaded files. Must match the number of files if provided. If not provided, original filenames will be used. |
+| `files` | `object[]` | Yes | The files to upload (minimum 1, maximum 10). Supported types: PDF, plain text, markdown, CSV, JSON, and images (JPEG, PNG, GIF, WebP). Maximum size: 50MB per file, 100MB total. |
+| `training_data_id` | `string` | No | The ID of an existing training data container to upload files to. Required if not creating new training data. |
+| `training_data_name` | `string` | No | The name of a new training data container. Required when creating new training data (if training_data_id is not provided). |
+| `visibility` | `everyone \| user_only \| ai_agent_only` | No | Visibility of the training data. Defaults to "everyone". Valid values: "everyone", "user_only", "ai_agent_only" |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  documents?: {
+    external_id?: string | null,
+    file_name?: string | null,
+    file_size?: number | null,
+    file_type?: string | null,
+    id?: string | null,
+    s3_key?: string | null
+  }[] | null,
+  exclude_from_kb_search?: boolean | null,
+  id?: string | null,
+  name?: string | null,
+  scrape_status?: {
+    last_scraped_at?: string | null,
+    pages_scraped?: number | null,
+    status?: string | null,
+    total_pages?: number | null
+  } | null,
+  type?: string | null,
+  updated_at?: string | null,
+  visibility?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,378 @@
+---
+title: "Mux API: Analyze Structure"
+sidebarTitle: "Analyze Structure"
+description: "Mux API reference for Analyze Structure: 2 `mux.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mux API reference](/plugins/mux/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createJob
+
+`analyzeStructure.createJob`
+
+Create an 'analyze-structure' job.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mux.api.analyzeStructure.createJob({
+	parameters: { asset_id: 'c6fbcac4-9005-58d8-b809-4a8c5f1e89ab' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `passthrough` | `string` | No | Arbitrary string stored with the job and returned in responses. Useful for correlating jobs with your own systems. |
+| `parameters` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  asset_id: string,
+  language_code?: string,
+  output_language_code?: string,
+  output_steering?: {
+    scope?: {
+      start_time?: number,
+      end_time?: number
+    },
+    audience?: string,
+    brand_terms?: string[],
+    topic_taxonomy?: {
+      name?: string,
+      values: {
+        label: string,
+        description?: string,
+        aliases?: string[]
+      }[],
+      allow_other: boolean
+    },
+    granularity?: coarse | balanced | fine
+  },
+  update_asset_meta?: boolean,
+  update_asset_chapters?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  passthrough?: string | null,
+  units_consumed?: number | null,
+  directive?: {
+    id?: string | null,
+    run_id?: string | null
+  } | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  workflow?: string | null,
+  parameters?: {
+    asset_id?: string | null,
+    language_code?: string | null,
+    output_language_code?: string | null,
+    output_steering?: {
+      scope?: {
+        start_time?: number | null,
+        end_time?: number | null
+      } | null,
+      audience?: string | null,
+      brand_terms?: string[] | null,
+      topic_taxonomy?: {
+        name?: string | null,
+        values?: {
+          label?: string | null,
+          description?: string | null,
+          aliases?: string[] | null
+        }[] | null,
+        allow_other?: boolean | null
+      } | null,
+      granularity?: string | null
+    } | null,
+    update_asset_meta?: boolean | null,
+    update_asset_chapters?: boolean | null
+  } | null,
+  status?: string | null,
+  errors?: {
+    type?: string | null,
+    code?: string | null,
+    message?: string | null,
+    retryable?: boolean | null
+  }[] | null,
+  resources?: {
+    assets?: {
+      id?: string | null,
+      meta?: {
+        title?: string | null,
+        creator_id?: string | null,
+        external_id?: string | null
+      } | null,
+      passthrough?: string | null,
+      _links?: {
+        self?: {
+          href?: string | null
+        } | null
+      } | null
+    }[] | null
+  } | null,
+  outputs?: {
+    title?: string | null,
+    summary?: string | null,
+    tags?: string[] | null,
+    chapters?: {
+      start_time?: number | null,
+      end_time?: number | null,
+      title?: string | null
+    }[] | null,
+    scenes?: {
+      start_time?: number | null,
+      end_time?: number | null,
+      title?: string | null,
+      cues?: {
+        start_time?: number | null,
+        end_time?: number | null,
+        text?: string | null
+      }[] | null,
+      audible_narrative?: string | null,
+      visual_narrative?: string | null,
+      blended_narrative?: string | null,
+      notable_audible_concepts?: string[] | null,
+      notable_visual_concepts?: {
+        concept?: string & any | null,
+        score?: number | null,
+        rationale?: string | null
+      }[] | null,
+      shots?: {
+        start_time?: number | null,
+        end_time?: number | null,
+        visual_description?: string | null
+      }[] | null,
+      shot_count?: number | null
+    }[] | null,
+    key_moments?: {
+      start_time?: number | null,
+      end_time?: number | null,
+      overall_score?: number | null,
+      title?: string | null,
+      cues?: {
+        start_time?: number | null,
+        end_time?: number | null,
+        text?: string | null
+      }[] | null,
+      quotable_segment?: {
+        time?: number | null,
+        text?: string | null
+      } | null,
+      audible_narrative?: string | null,
+      notable_audible_concepts?: string[] | null,
+      visual_narrative?: string | null,
+      notable_visual_concepts?: {
+        concept?: string & any | null,
+        score?: number | null,
+        rationale?: string | null
+      }[] | null
+    }[] | null,
+    asset_updates?: {
+      title?: {
+        status?: string | null
+      } | null,
+      chapters?: {
+        status?: string | null,
+        track_id?: string | null,
+        replaced_track_ids?: string[] | null
+      } | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getJob
+
+`analyzeStructure.getJob`
+
+Get an 'analyze-structure' job.
+
+**Risk:** `read`
+
+```ts
+await corsair.mux.api.analyzeStructure.getJob({ JOB_ID: '3f3c8689-d6a4-58aa-8d50-33d6ef7583cb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `JOB_ID` | `string` | Yes | Robots job ID returned by job creation or listing (rjob_...). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  passthrough?: string | null,
+  units_consumed?: number | null,
+  directive?: {
+    id?: string | null,
+    run_id?: string | null
+  } | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  workflow?: string | null,
+  parameters?: {
+    asset_id?: string | null,
+    language_code?: string | null,
+    output_language_code?: string | null,
+    output_steering?: {
+      scope?: {
+        start_time?: number | null,
+        end_time?: number | null
+      } | null,
+      audience?: string | null,
+      brand_terms?: string[] | null,
+      topic_taxonomy?: {
+        name?: string | null,
+        values?: {
+          label?: string | null,
+          description?: string | null,
+          aliases?: string[] | null
+        }[] | null,
+        allow_other?: boolean | null
+      } | null,
+      granularity?: string | null
+    } | null,
+    update_asset_meta?: boolean | null,
+    update_asset_chapters?: boolean | null
+  } | null,
+  status?: string | null,
+  errors?: {
+    type?: string | null,
+    code?: string | null,
+    message?: string | null,
+    retryable?: boolean | null
+  }[] | null,
+  resources?: {
+    assets?: {
+      id?: string | null,
+      meta?: {
+        title?: string | null,
+        creator_id?: string | null,
+        external_id?: string | null
+      } | null,
+      passthrough?: string | null,
+      _links?: {
+        self?: {
+          href?: string | null
+        } | null
+      } | null
+    }[] | null
+  } | null,
+  outputs?: {
+    title?: string | null,
+    summary?: string | null,
+    tags?: string[] | null,
+    chapters?: {
+      start_time?: number | null,
+      end_time?: number | null,
+      title?: string | null
+    }[] | null,
+    scenes?: {
+      start_time?: number | null,
+      end_time?: number | null,
+      title?: string | null,
+      cues?: {
+        start_time?: number | null,
+        end_time?: number | null,
+        text?: string | null
+      }[] | null,
+      audible_narrative?: string | null,
+      visual_narrative?: string | null,
+      blended_narrative?: string | null,
+      notable_audible_concepts?: string[] | null,
+      notable_visual_concepts?: {
+        concept?: string & any | null,
+        score?: number | null,
+        rationale?: string | null
+      }[] | null,
+      shots?: {
+        start_time?: number | null,
+        end_time?: number | null,
+        visual_description?: string | null
+      }[] | null,
+      shot_count?: number | null
+    }[] | null,
+    key_moments?: {
+      start_time?: number | null,
+      end_time?: number | null,
+      overall_score?: number | null,
+      title?: string | null,
+      cues?: {
+        start_time?: number | null,
+        end_time?: number | null,
+        text?: string | null
+      }[] | null,
+      quotable_segment?: {
+        time?: number | null,
+        text?: string | null
+      } | null,
+      audible_narrative?: string | null,
+      notable_audible_concepts?: string[] | null,
+      visual_narrative?: string | null,
+      notable_visual_concepts?: {
+        concept?: string & any | null,
+        score?: number | null,
+        rationale?: string | null
+      }[] | null
+    }[] | null,
+    asset_updates?: {
+      title?: {
+        status?: string | null
+      } | null,
+      chapters?: {
+        status?: string | null,
+        track_id?: string | null,
+        replaced_track_ids?: string[] | null
+      } | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

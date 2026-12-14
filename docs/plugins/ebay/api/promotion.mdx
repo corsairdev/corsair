@@ -1,0 +1,263 @@
+---
+title: "eBay API: Promotion"
+sidebarTitle: "Promotion"
+description: "eBay API reference for Promotion: 4 `ebay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [eBay API reference](/plugins/ebay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getListingSet
+
+`promotion.getListingSet`
+
+promotion.getListingSet. eBay GET /sell/marketing/v1/promotion/&#123;promotion_id&#125;/get_listing_set.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.promotion.getListingSet({ promotion_id: 'e67feaf4-14bc-5d0d-81c3-060dda429203' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `string` | No | Specifies the maximum number of discounts returned on a page from the result set. &lt;br&gt;&lt;br&gt;&lt;b&gt;Default:&lt;/b&gt; 200&lt;br&gt;&lt;b&gt;Maximum:&lt;/b&gt; 200 |
+| `offset` | `string` | No | Specifies the number of discounts to skip in the result set before returning the first discount in the paginated response. &lt;p&gt;Combine &lt;b&gt;offset&lt;/b&gt; with the &lt;b&gt;limit&lt;/b&gt; query parameter to control the items returned in the response. For example, if you supply an &lt;b&gt;offset&lt;/b&gt; of &lt;code&gt;0&lt;/code&gt; and a &lt;b&gt;limit&lt;/b&gt; of &lt;code&gt;10&lt;/code&gt;, the first page of the response contains the first 10 items from the complete list of items retrieved by the call. If &lt;b&gt;offset&lt;/b&gt; is &lt;code&gt;10&lt;/code&gt; and &lt;b&gt;limit&lt;/b&gt; is &lt;code&gt;20&lt;/code&gt;, the first page of the response contains items 11-30 from the complete result set.&lt;/p&gt; &lt;p&gt;&lt;b&gt;Default:&lt;/b&gt; 0&lt;/p&gt; |
+| `promotion_id` | `string` | Yes | This path parameter takes a concatenation of the ID of the discount associated with the listing set plus the marketplace ID on which the discount is hosted. Concatenate the two values by separating them with an "at sign" (&lt;b&gt;@&lt;/b&gt;). &lt;br&gt;&lt;br&gt;The ID of the discount (&lt;b&gt;promotionId&lt;/b&gt;) is a unique eBay-assigned value that's generated when the discount is created. The Marketplace ID is the ENUM value of eBay marketplace where the discount is hosted.&lt;br&gt;&lt;br&gt; Use the &lt;a href="/api-docs/sell/marketing/resources/promotion/methods/getPromotions"&gt;getPromotions&lt;/a&gt; method to retrieve promotion Ids. See &lt;a href="/api-docs/sell/marketing/types/ba:MarketplaceIdEnum"&gt;MarketplaceIdEnum&lt;/a&gt; for supported Marketplace ID values.&lt;br&gt;&lt;br&gt;&lt;b&gt;Example:&lt;/b&gt; &lt;code&gt;1********5@EBAY_US&lt;/code&gt; |
+| `q` | `string` | No | Reserved for future use. |
+| `sort` | `string` | No | Specifies the order in which to sort the associated listings in the response. If you precede the supplied value with a dash, the response is sorted in reverse order. &lt;br&gt;&lt;br&gt;&lt;b&gt;Example:&lt;/b&gt; &lt;br&gt;&nbsp;&nbsp;&nbsp;&lt;code&gt;sort=PRICE&lt;/code&gt; - Sorts the associated listings by their current price in ascending order &lt;br&gt;&nbsp;&nbsp;&nbsp;&lt;code&gt;sort=-TITLE&lt;/code&gt; - Sorts the associated listings by their title in descending alphabetical order (Z-Az-a) &lt;br&gt;&lt;br&gt;&lt;b&gt;Valid values&lt;/b&gt;:&lt;ul class="compact"&gt;&lt;li&gt;AVAILABLE&lt;/li&gt; &lt;li&gt;PRICE&lt;/li&gt; &lt;li&gt;TITLE&lt;/li&gt;&lt;/ul&gt; For implementation help, refer to eBay API documentation at https://developer.ebay.com/api-docs/sell/marketing/types/csb:SortField |
+| `status` | `string` | No | This query parameter applies only to markdown discounts. It filters the response based on the indicated status of the discount.&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; Currently, the only supported value for this parameter is &lt;code&gt;MARKED_DOWN&lt;/code&gt;, which indicates active markdown discounts.&lt;/span&gt; For implementation help, refer to eBay API documentation at https://developer.ebay.com/api-docs/sell/marketing/types/sme:ItemMarkdownStatusEnum |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `href` | `string \| null` | No | The URI of the current page of results from the result set. |
+| `limit` | `number \| null` | No | The number of items returned on a single page from the result set. This value can be set in the request with the &lt;b&gt;limit&lt;/b&gt; query parameter. |
+| `listings` | `object[] \| null` | No | An array of the listings associated with a discount. |
+| `next` | `string \| null` | No | The URI for the following page of results. This value is returned only if there is an additional page of results to display from the result set. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 2048 |
+| `offset` | `number \| null` | No | The number of results skipped in the result set before listing the first returned result. This value can be set in the request with the &lt;b&gt;offset&lt;/b&gt; query parameter. &lt;p class="tablenote"&gt;&lt;strong&gt;Note: &lt;/strong&gt;The items in a paginated result set use a zero-based list where the first item in the list has an offset of &lt;code&gt;0&lt;/code&gt;.&lt;/p&gt; |
+| `prev` | `string \| null` | No | The URI for the preceding page of results. This value is returned only if there is a previous page of results to display from the result set. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 2048 |
+| `total` | `number \| null` | No | The total number of items retrieved in the result set. &lt;br&gt;&lt;br&gt;If no items are found, this field is returned with a value of &lt;code&gt;0&lt;/code&gt;. |
+| `warnings` | `object[] \| null` | No | A list of warnings that were generated by the request. Warning do not stop processing, but should be checked to ensure that the response contains the correct information. |
+
+<AccordionGroup>
+<Accordion title="listings full type">
+
+```text
+{
+  currentPrice?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  freeShipping?: boolean | null,
+  inventoryReferenceId?: string | null,
+  inventoryReferenceType?: string | null,
+  listingCategoryId?: string | null,
+  listingCondition?: string | null,
+  listingConditionId?: string | null,
+  listingId?: string | null,
+  listingPromotionStatuses?: {
+    listingMarkdownStatus?: string | null,
+    statusChangedDate?: string | null,
+    statusMessage?: string | null
+  }[] | null,
+  quantity?: number | null,
+  storeCategoryId?: string | null,
+  title?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  category?: string | null,
+  domain?: string | null,
+  errorId?: number | null,
+  inputRefIds?: string[] | null,
+  longMessage?: string | null,
+  message?: string | null,
+  outputRefIds?: string[] | null,
+  parameters?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  subdomain?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`promotion.list`
+
+promotion.list. eBay GET /sell/marketing/v1/promotion.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.promotion.list({ marketplace_id: '0ed68e38-4a4f-535d-8447-a854e292f329' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `string` | No | Specifies the maximum number of discounts returned on a page from the result set. &lt;br&gt;&lt;br&gt;&lt;b&gt;Default:&lt;/b&gt; 200 &lt;br&gt;&lt;b&gt;Maximum:&lt;/b&gt; 200 |
+| `marketplace_id` | `string` | Yes | This parameter specifies eBay marketplace ID of the site where the discount is hosted.&lt;br&gt;&lt;br&gt;See &lt;a href="/api-docs/sell/marketing/types/ba:MarketplaceIdEnum"&gt;MarketplaceIdEnum&lt;/a&gt; for supported Marketplace ID values. |
+| `offset` | `string` | No | Specifies the number of discounts to skip in the result set before returning the first discount in the paginated response. &lt;p&gt;Combine &lt;b&gt;offset&lt;/b&gt; with the &lt;b&gt;limit&lt;/b&gt; query parameter to control the items returned in the response. For example, if you supply an &lt;b&gt;offset&lt;/b&gt; of &lt;code&gt;0&lt;/code&gt; and a &lt;b&gt;limit&lt;/b&gt; of &lt;code&gt;10&lt;/code&gt;, the first page of the response contains the first 10 items from the complete list of items retrieved by the call. If &lt;b&gt;offset&lt;/b&gt; is &lt;code&gt;10&lt;/code&gt; and &lt;b&gt;limit&lt;/b&gt; is &lt;code&gt;20&lt;/code&gt;, the first page of the response contains items 11-30 from the complete result set.&lt;/p&gt; &lt;p&gt;&lt;b&gt;Default:&lt;/b&gt; 0&lt;/p&gt; |
+| `promotion_status` | `string` | No | This parameter specifies the discount state by which you want to filter the results. The response contains only those discounts that match the state you specify. &lt;br&gt;&lt;br&gt;See &lt;a href="/api-docs/sell/marketing/types/sme:PromotionStatusEnum" target="_blank"&gt;PromotionStatusEnum&lt;/a&gt; for supported values.&lt;br&gt;&lt;br&gt;&lt;b&gt;Maximum number of input values:&lt;/b&gt; 1 |
+| `promotion_type` | `string` | No | This parameter specifies the campaign discounts type by which you want to filter the results.&lt;br&gt;&lt;br&gt;See &lt;a href="/api-docs/sell/marketing/types/sme:PromotionTypeEnum" target="_blank"&gt;PromotionTypeEnum&lt;/a&gt; for supported values. |
+| `q` | `string` | No | A string consisting of one or more &lt;i&gt;keywords&lt;/i&gt;. eBay filters the response by returning only the discounts that contain the supplied keywords in the title. &lt;br&gt;&lt;br&gt;&lt;b&gt;Example:&lt;/b&gt; "iPhone" or "Harry Potter." &lt;br&gt;&lt;br&gt;Commas that separate keywords are ignored. For example, a keyword string of "iPhone, iPad" equals "iPhone iPad", and each results in a response that contains discounts with both "iPhone" and "iPad" in the title. |
+| `sort` | `string` | No | Specifies the order for how to sort the response. If you precede the supplied value with a dash, the response is sorted in reverse order. &lt;br&gt;&lt;br&gt;&lt;b&gt;Example:&lt;/b&gt; &lt;br&gt;&nbsp;&nbsp;&nbsp;&lt;code&gt;sort=END_DATE&lt;/code&gt; &nbsp; Sorts the discounts in the response by their end dates in ascending order &lt;br&gt;&nbsp;&nbsp;&nbsp;&lt;code&gt;sort=-PROMOTION_NAME&lt;/code&gt; &nbsp; Sorts the discounts by their name in descending alphabetical order (Z-Az-a) &lt;br&gt;&lt;br&gt;&lt;b&gt;Valid values&lt;/b&gt;:&lt;ul&gt;&lt;li&gt;&lt;code&gt;START_DATE&lt;/code&gt;&lt;/li&gt; &lt;li&gt;&lt;code&gt;END_DATE&lt;/code&gt;&lt;/li&gt; &lt;li&gt;&lt;code&gt;PROMOTION_NAME&lt;/code&gt;&lt;/li&gt;&lt;/ul&gt; For implementation help, refer to eBay API documentation at https://developer.ebay.com/api-docs/sell/marketing/types/csb:SortField |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `href` | `string \| null` | No | The URI of the current page of results from the result set. |
+| `limit` | `number \| null` | No | The number of items returned on a single page from the result set. This value can be set in the request with the &lt;b&gt;limit&lt;/b&gt; query parameter. |
+| `next` | `string \| null` | No | The URI for the following page of results. This value is returned only if there is an additional page of results to display from the result set. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 2048 |
+| `offset` | `number \| null` | No | The number of results skipped in the result set before listing the first returned result. This value can be set in the request with the &lt;b&gt;offset&lt;/b&gt; query parameter. &lt;p class="tablenote"&gt;&lt;strong&gt;Note: &lt;/strong&gt;The items in a paginated result set use a zero-based list where the first item in the list has an offset of &lt;code&gt;0&lt;/code&gt;.&lt;/p&gt; |
+| `prev` | `string \| null` | No | The URI for the preceding page of results. This value is returned only if there is a previous page of results to display from the result set. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 2048 |
+| `promotions` | `object[] \| null` | No | A list containing the details of each returned discount. This includes all the information about the discounts except for the listings that are discounted. |
+| `total` | `number \| null` | No | The total number of items retrieved in the result set. &lt;br&gt;&lt;br&gt;If no items are found, this field is returned with a value of &lt;code&gt;0&lt;/code&gt;. |
+
+<AccordionGroup>
+<Accordion title="promotions full type">
+
+```text
+{
+  couponCode?: string | null,
+  description?: string | null,
+  endDate?: string | null,
+  marketplaceId?: string | null,
+  name?: string | null,
+  priority?: string | null,
+  promotionHref?: string | null,
+  promotionId?: string | null,
+  promotionImageUrl?: string | null,
+  promotionStatus?: string | null,
+  promotionType?: string | null,
+  startDate?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pausePromotion
+
+`promotion.pausePromotion`
+
+promotion.pausePromotion. eBay POST /sell/marketing/v1/promotion/&#123;promotion_id&#125;/pause.
+
+**Risk:** `write`
+
+```ts
+await corsair.ebay.api.promotion.pausePromotion({ promotion_id: 'e67feaf4-14bc-5d0d-81c3-060dda429203' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promotion_id` | `string` | Yes | This path parameter takes a concatenation of the ID of the active discount being paused plus the marketplace ID on which the discount is hosted. Concatenate the two values by separating them with an "at sign" (&lt;b&gt;@&lt;/b&gt;). &lt;br&gt;&lt;br&gt;The ID of the discount (&lt;b&gt;promotionId&lt;/b&gt;) is a unique eBay-assigned value that's generated when the discount is created. The Marketplace ID is the ENUM value of eBay marketplace where the discount is hosted.&lt;br&gt;&lt;br&gt; Use the &lt;a href="/api-docs/sell/marketing/resources/promotion/methods/getPromotions"&gt;getPromotions&lt;/a&gt; method to retrieve promotion Ids. See &lt;a href="/api-docs/sell/marketing/types/ba:MarketplaceIdEnum"&gt;MarketplaceIdEnum&lt;/a&gt; for supported Marketplace ID values.&lt;br&gt;&lt;br&gt;&lt;b&gt;Example:&lt;/b&gt; &lt;code&gt;1********5@EBAY_US&lt;/code&gt; |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  category?: string | null,
+  domain?: string | null,
+  errorId?: number | null,
+  inputRefIds?: string[] | null,
+  longMessage?: string | null,
+  message?: string | null,
+  outputRefIds?: string[] | null,
+  parameters?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  subdomain?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resumePromotion
+
+`promotion.resumePromotion`
+
+promotion.resumePromotion. eBay POST /sell/marketing/v1/promotion/&#123;promotion_id&#125;/resume.
+
+**Risk:** `write`
+
+```ts
+await corsair.ebay.api.promotion.resumePromotion({ promotion_id: 'e67feaf4-14bc-5d0d-81c3-060dda429203' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promotion_id` | `string` | Yes | This path parameter takes a concatenation of the ID of the paused discount being resumed with the listing set plus the marketplace ID on which the discount is hosted. Concatenate the two values by separating them with an "at sign" (&lt;b&gt;@&lt;/b&gt;). &lt;br&gt;&lt;br&gt;The ID of the discount (&lt;b&gt;promotionId&lt;/b&gt;) is a unique eBay-assigned value that's generated when the discount is created. The Marketplace ID is the ENUM value of eBay marketplace where the discount is hosted.&lt;br&gt;&lt;br&gt; Use the &lt;a href="/api-docs/sell/marketing/resources/promotion/methods/getPromotions"&gt;getPromotions&lt;/a&gt; method to retrieve promotion Ids. See &lt;a href="/api-docs/sell/marketing/types/ba:MarketplaceIdEnum"&gt;MarketplaceIdEnum&lt;/a&gt; for supported Marketplace ID values.&lt;br&gt;&lt;br&gt;&lt;b&gt;Example:&lt;/b&gt; &lt;code&gt;1********5@EBAY_US&lt;/code&gt; |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  category?: string | null,
+  domain?: string | null,
+  errorId?: number | null,
+  inputRefIds?: string[] | null,
+  longMessage?: string | null,
+  message?: string | null,
+  outputRefIds?: string[] | null,
+  parameters?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  subdomain?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

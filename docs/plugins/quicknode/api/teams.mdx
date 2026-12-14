@@ -1,0 +1,787 @@
+---
+title: "QuickNode API: Teams"
+sidebarTitle: "Teams"
+description: "QuickNode API reference for Teams: 17 `quicknode.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [QuickNode API reference](/plugins/quicknode/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`teams.create`
+
+Creates a team (name). Needs an API key that is not assigned to a team.
+
+**Risk:** `write`
+
+```ts
+await corsair.quicknode.api.teams.create({ name: 'corsair-plugin-test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name for the new team |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The created team object containing the following fields: |
+| `error` | `string \| null` | No | An error message if any issue occurs |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  default_role?: string | null,
+  members_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`teams.delete`
+
+Deletes a team. It must have no members first.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.quicknode.api.teams.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier for the team to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The response object containing the following fields: |
+| `error` | `string \| null` | No | An error message if any issue occurs |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`teams.get`
+
+Returns a team: name, member count, default role, its members (name, email, role, status) and pending invitations.
+
+**Risk:** `read`
+
+```ts
+await corsair.quicknode.api.teams.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier for the team |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The team object containing the following fields: |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  members_count?: number | null,
+  default_role?: string | null,
+  users?: {
+    id?: number | null,
+    full_name?: string | null,
+    email?: string | null,
+    role?: string | null,
+    created_at?: string | null,
+    status?: string | null,
+    photo_url?: string | null,
+    account_primary_user?: boolean | null
+  }[] | null,
+  pending_invites?: {
+    id?: number | null,
+    full_name?: string | null,
+    email?: string | null,
+    created_at?: string | null,
+    status?: string | null,
+    role?: string | null,
+    photo_url?: string | null,
+    account_primary_user?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## inviteMember
+
+`teams.inviteMember`
+
+Invites someone to a team by email (with full_name and role). QuickNode emails them an invitation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quicknode.api.teams.inviteMember({ id: 1, email: 'ada@quicknode.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier for the team |
+| `full_name` | `string` | No | The full name of the user to invite (required only for new users) |
+| `email` | `string` | Yes | The email address of the user to invite |
+| `role` | `string` | No | The role to assign to the invited user. Valid values: admin, viewer, billing. Required only for new users |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The invited user object containing the following fields: |
+| `error` | `string \| null` | No | An error message if any issue occurs |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  full_name?: string | null,
+  email?: string | null,
+  role?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`teams.list`
+
+Lists the teams the API key can see (a key assigned to a team sees only its own): id, name and member count.
+
+**Risk:** `read`
+
+```ts
+await corsair.quicknode.api.teams.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of team objects containing the following fields: |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  members_count?: number | null,
+  users?: {
+    id?: number | null,
+    full_name?: string | null,
+    email?: string | null,
+    role?: string | null,
+    created_at?: string | null,
+    status?: string | null,
+    photo_url?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEndpoints
+
+`teams.listEndpoints`
+
+Lists the endpoints a team can see.
+
+**Risk:** `read`
+
+```ts
+await corsair.quicknode.api.teams.listEndpoints({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier for the team |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of endpoint objects containing the following fields: |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  subdomain?: string | null,
+  chain?: string | null,
+  network?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listKvLists
+
+`teams.listKvLists`
+
+Lists the Key-Value Store lists a team can see.
+
+**Risk:** `read`
+
+```ts
+await corsair.quicknode.api.teams.listKvLists({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier of the team. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The Key-Value Store lists assigned to the team. |
+| `error` | `string \| null \| null` | No | Null on success. For Console API errors, this field contains the error message. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listKvValues
+
+`teams.listKvValues`
+
+Lists the Key-Value Store values a team can see.
+
+**Risk:** `read`
+
+```ts
+await corsair.quicknode.api.teams.listKvValues({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier of the team. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The Key-Value Store values assigned to the team. |
+| `error` | `string \| null \| null` | No | Null on success. For Console API errors, this field contains the error message. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStreams
+
+`teams.listStreams`
+
+Lists the Streams a team can see.
+
+**Risk:** `read`
+
+```ts
+await corsair.quicknode.api.teams.listStreams({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier of the team. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Streams assigned to this team. |
+| `error` | `string \| null \| null` | No | Null on success. For Console API errors, this field contains the error message. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWebhooks
+
+`teams.listWebhooks`
+
+Lists the Webhooks a team can see.
+
+**Risk:** `read`
+
+```ts
+await corsair.quicknode.api.teams.listWebhooks({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier of the team. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The Webhooks assigned to the team. |
+| `error` | `string \| null \| null` | No | Null on success. For Console API errors, this field contains the error message. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeMember
+
+`teams.removeMember`
+
+Removes a member from a team; they lose access to what the team can see.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.quicknode.api.teams.removeMember({ id: 1, user_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier for the team |
+| `user_id` | `number` | Yes | The unique identifier for the user to remove |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The response object containing the following fields: |
+| `error` | `string \| null` | No | An error message if any issue occurs |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resendInvite
+
+`teams.resendInvite`
+
+Emails a pending team member their invitation again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quicknode.api.teams.resendInvite({ id: 1, user_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier for the team |
+| `user_id` | `number` | Yes | The unique identifier for the user to resend the invitation to |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The response object containing the following fields: |
+| `error` | `string \| null` | No | An error message if any issue occurs |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setEndpoints
+
+`teams.setEndpoints`
+
+Gives a team access to endpoints, or takes it away (endpoint_ids).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quicknode.api.teams.setEndpoints({
+	id: 1,
+	endpoint_ids: ['7d3a9c1e-2b4f-4e8a-9c6d-1f5e3a7b9c2d'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier for the team |
+| `endpoint_ids` | `any[]` | Yes | An array of endpoint IDs to assign to the team. Pass an empty array to unassign all endpoints |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The response object containing the following fields: |
+| `error` | `string \| null` | No | An error message if any issue occurs |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setKvLists
+
+`teams.setKvLists`
+
+Replaces the full list of Key-Value Store lists a team can see (keys).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quicknode.api.teams.setKvLists({
+	id: 1,
+	keys: ['watched-wallets'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier of the team. |
+| `keys` | `string[]` | Yes | The complete array of list keys to assign. Every entry must be a non-blank string. Pass `[]` to clear all list assignments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The result of the assignment update. |
+| `error` | `string \| null \| null` | No | Null on success. For Console API errors, this field contains the error message. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setKvValues
+
+`teams.setKvValues`
+
+Replaces the full list of Key-Value Store values a team can see (keys).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quicknode.api.teams.setKvValues({
+	id: 1,
+	keys: ['watched-wallets'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier of the team. |
+| `keys` | `string[]` | Yes | The complete array of value keys to assign. Every entry must be a non-blank string. Pass `[]` to clear all value assignments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The result of the assignment update. |
+| `error` | `string \| null \| null` | No | Null on success. For Console API errors, this field contains the error message. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setStreams
+
+`teams.setStreams`
+
+Replaces the full list of Streams a team can see (stream_ids); Streams left out lose the team's access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quicknode.api.teams.setStreams({
+	id: 1,
+	stream_ids: ['f6ad6459-b5ad-4183-b370-1c1388e47e83'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier of the team. |
+| `stream_ids` | `string[]` | Yes | The complete array of Stream IDs to assign. Every entry must be a non-blank string. Pass `[]` to clear all Stream assignments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The result of the assignment update. |
+| `error` | `string \| null \| null` | No | Null on success. For Console API errors, this field contains the error message. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setWebhooks
+
+`teams.setWebhooks`
+
+Replaces the full list of Webhooks a team can see (webhook_ids); Webhooks left out lose the team's access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quicknode.api.teams.setWebhooks({
+	id: 1,
+	webhook_ids: ['2c7e9a41-5d8b-4f36-a1c2-8e6b3d9f7a05'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier of the team. |
+| `webhook_ids` | `string[]` | Yes | The complete array of Webhook IDs to assign. Every entry must be a non-blank string. Pass `[]` to clear all Webhook assignments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The result of the assignment update. |
+| `error` | `string \| null \| null` | No | Null on success. For Console API errors, this field contains the error message. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,721 @@
+---
+title: "Pylon API: Contacts"
+sidebarTitle: "Contacts"
+description: "Pylon API reference for Contacts: 8 `pylon.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pylon API reference](/plugins/pylon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`contacts.create`
+
+Create a new contact. Creates a new contact with the specified email and optional metadata. `portal_role` sets what the contact can see in the customer portal (the portal's default role when left out). Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pylon.api.contacts.create({ name: 'Jane Doe', email: 'jane@acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_external_id` | `string` | No | The external ID of the account that this contact belongs to. Cannot be used together with account_id. |
+| `account_id` | `string` | No | The account that this contact belongs to. |
+| `avatar_url` | `string` | No | The avatar URL of the contact. Must be a square .png, .jpg or .jpeg. |
+| `custom_fields` | `object[]` | No | An array of custom fields to be applied to this contact. |
+| `email` | `string` | No | The email of the contact. |
+| `external_ids` | `object[]` | No | An array of external IDs to be used on this contact. |
+| `name` | `string` | Yes | The name of the contact. |
+| `phone_numbers` | `string[]` | No | The phone numbers of the contact. Must contain only digits 0-9, optionally preceded by + (E.164, e.g. +4365446231), and be 15 digits or less. Include the + and country code for non-US numbers; a 10-digit number without + is treated as US. |
+| `portal_role` | `string` | No | The portal role to assign to the contact. If not provided uses the default portal role from the portal settings. Known values: `no_access`, `member`, `admin`. This list is not exhaustive. |
+| `portal_role_id` | `string` | No | The ID of the custom portal role to assign to the contact. Takes precedence over portal_role if provided. |
+| `primary_phone_number` | `string` | No | The primary phone number. Must be in the list of phone_numbers. If there are any phone_numbers and this is not specified, the first phone number will be primary. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  slug?: string,
+  value?: string,
+  values?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="external_ids full type">
+
+```text
+{
+  external_id?: string,
+  label?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account?: {
+    external_ids?: {
+      external_id?: string | null,
+      label?: string | null
+    }[] | null | null,
+    id?: string | null
+  } | null | null,
+  avatar_url?: string | null,
+  custom_fields?: Record<string, {
+    slug?: string | null,
+    value?: string | null,
+    values?: string[] | null
+  }> | null | null,
+  email?: string | null,
+  emails?: string[] | null | null,
+  external_ids?: {
+    external_id?: string | null,
+    label?: string | null
+  }[] | null | null,
+  id?: string | null,
+  integration_user_ids?: {
+    id?: string | null,
+    source?: string | null
+  }[] | null | null,
+  name?: string | null,
+  phone_numbers?: string[] | null | null,
+  portal_role?: string | null,
+  portal_role_id?: string | null,
+  primary_phone_number?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`contacts.delete`
+
+Delete a contact by its ID or external ID. Permanently deletes a contact by ID or external ID. Pylon allows 30 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pylon.api.contacts.delete({ id: 'c9f1d3e5-7a6b-4d8f-8b0c-4a6c8e0a2c4e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID or external ID of the contact to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+
+
+---
+
+## get
+
+`contacts.get`
+
+Get a contact by its ID or external ID. Returns a single contact by ID or external ID. Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.contacts.get({ id: 'c9f1d3e5-7a6b-4d8f-8b0c-4a6c8e0a2c4e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID or external ID of the contact. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account?: {
+    external_ids?: {
+      external_id?: string | null,
+      label?: string | null
+    }[] | null | null,
+    id?: string | null
+  } | null | null,
+  avatar_url?: string | null,
+  custom_fields?: Record<string, {
+    slug?: string | null,
+    value?: string | null,
+    values?: string[] | null
+  }> | null | null,
+  email?: string | null,
+  emails?: string[] | null | null,
+  external_ids?: {
+    external_id?: string | null,
+    label?: string | null
+  }[] | null | null,
+  id?: string | null,
+  integration_user_ids?: {
+    id?: string | null,
+    source?: string | null
+  }[] | null | null,
+  name?: string | null,
+  phone_numbers?: string[] | null | null,
+  portal_role?: string | null,
+  portal_role_id?: string | null,
+  primary_phone_number?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+Get all contacts. Returns a paginated list of contacts for the organization. Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.contacts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The cursor to use for pagination. |
+| `limit` | `number` | No | The number of contacts to fetch. Defaults to 100. Must be greater than 0 and less than 1000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The data payload of the response. |
+| `pagination` | `object \| null` | No | Pagination information for list responses. Absent when there are no more results. |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account?: {
+    external_ids?: {
+      external_id?: string | null,
+      label?: string | null
+    }[] | null | null,
+    id?: string | null
+  } | null | null,
+  avatar_url?: string | null,
+  custom_fields?: Record<string, {
+    slug?: string | null,
+    value?: string | null,
+    values?: string[] | null
+  }> | null | null,
+  email?: string | null,
+  emails?: string[] | null | null,
+  external_ids?: {
+    external_id?: string | null,
+    label?: string | null
+  }[] | null | null,
+  id?: string | null,
+  integration_user_ids?: {
+    id?: string | null,
+    source?: string | null
+  }[] | null | null,
+  name?: string | null,
+  phone_numbers?: string[] | null | null,
+  portal_role?: string | null,
+  portal_role_id?: string | null,
+  primary_phone_number?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  has_next_page?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## merge
+
+`contacts.merge`
+
+Merge contacts. Merges a contact into a surviving contact. Both contacts must belong to the same account, unless the merged contact has no account, in which case it is first moved to the surviving contact's account. Issues, emails, phone numbers, survey responses, and other associated data are then transferred to the surviving contact, and the merged contact is permanently deleted. This cannot be undone. The merged contact is folded into the target contact; Pylon has no unmerge. Pylon allows 30 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pylon.api.contacts.merge({ merge_into_contact_id: 'd0a2e4f6-8b7c-4e9a-9c1d-5b7d9f1b3d5f', merge_contact_id: 'c9f1d3e5-7a6b-4d8f-8b0c-4a6c8e0a2c4e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merge_contact_id` | `string` | Yes | The ID of the contact to merge into the surviving contact. This contact is permanently deleted after its data is transferred. |
+| `merge_into_contact_id` | `string` | Yes | The ID of the contact that will survive the merge and receive the merged data. If the merged contact belongs to an account, this contact must belong to the same account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account?: {
+    external_ids?: {
+      external_id?: string | null,
+      label?: string | null
+    }[] | null | null,
+    id?: string | null
+  } | null | null,
+  avatar_url?: string | null,
+  custom_fields?: Record<string, {
+    slug?: string | null,
+    value?: string | null,
+    values?: string[] | null
+  }> | null | null,
+  email?: string | null,
+  emails?: string[] | null | null,
+  external_ids?: {
+    external_id?: string | null,
+    label?: string | null
+  }[] | null | null,
+  id?: string | null,
+  integration_user_ids?: {
+    id?: string | null,
+    source?: string | null
+  }[] | null | null,
+  name?: string | null,
+  phone_numbers?: string[] | null | null,
+  portal_role?: string | null,
+  portal_role_id?: string | null,
+  primary_phone_number?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`contacts.search`
+
+Search contacts with a `filter` (its description lists the fields and operators), paged with `limit` and `cursor`. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.contacts.search({
+	filter: { field: 'email', operator: 'equals', value: 'jane@acme.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The cursor to use for pagination. |
+| `filter` | `object` | No | The filter to apply. Fields and their operators: `id`: `equals`, `in`, `not_in`; `email`: `equals`, `in`, `not_in`, `string_contains`, `string_does_not_contain`; `name`: `equals`, `in`, `not_in`, `string_contains`, `string_does_not_contain`; `account_id`: `equals`, `in`, `not_in`; `updated_at`: `time_is_after`, `time_is_before`, `time_range`, `time_is_in_last`, `time_is_not_in_last`. Use `updated_at` to filter on the contact record's stored update timestamp. Timestamp values use RFC 3339 format, such as `2026-10-01T00:00:00Z`. Custom fields: Set `field` to the custom field's slug. A custom field with the slug `updated_at` takes precedence over the built-in field. |
+| `limit` | `number` | No | The number of contacts to fetch. Defaults to 100. Must be between 1 and 1000. |
+| `search_text` | `string` | No | Text search across contact name, primary email, secondary emails, primary phone number, and secondary phone numbers. Results are intersected with any provided filter. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  field?: string,
+  operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+  related_object?: {
+    custom_field?: string,
+    filter: {
+      field?: string,
+      operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+      related_object?: {
+        custom_field?: string,
+        filter: {
+          field?: string,
+          operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+          related_object?: (recursive),
+          subfilters?: {
+            field?: string,
+            operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+            related_object?: (recursive),
+            subfilters?: (recursive)[],
+            value?: string,
+            values?: string[]
+          }[],
+          value?: string,
+          values?: string[]
+        },
+        relationship?: string
+      },
+      subfilters?: {
+        field?: string,
+        operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+        related_object?: {
+          custom_field?: string,
+          filter: {
+            field?: string,
+            operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+            related_object?: (recursive),
+            subfilters?: (recursive)[],
+            value?: string,
+            values?: string[]
+          },
+          relationship?: string
+        },
+        subfilters?: (recursive)[],
+        value?: string,
+        values?: string[]
+      }[],
+      value?: string,
+      values?: string[]
+    },
+    relationship?: string
+  },
+  subfilters?: {
+    field?: string,
+    operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+    related_object?: {
+      custom_field?: string,
+      filter: {
+        field?: string,
+        operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+        related_object?: (recursive),
+        subfilters?: {
+          field?: string,
+          operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+          related_object?: (recursive),
+          subfilters?: (recursive)[],
+          value?: string,
+          values?: string[]
+        }[],
+        value?: string,
+        values?: string[]
+      },
+      relationship?: string
+    },
+    subfilters?: {
+      field?: string,
+      operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+      related_object?: {
+        custom_field?: string,
+        filter: {
+          field?: string,
+          operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+          related_object?: (recursive),
+          subfilters?: (recursive)[],
+          value?: string,
+          values?: string[]
+        },
+        relationship?: string
+      },
+      subfilters?: (recursive)[],
+      value?: string,
+      values?: string[]
+    }[],
+    value?: string,
+    values?: string[]
+  }[],
+  value?: string,
+  values?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The data payload of the response. |
+| `pagination` | `object \| null` | No | Pagination information for list responses. Absent when there are no more results. |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account?: {
+    external_ids?: {
+      external_id?: string | null,
+      label?: string | null
+    }[] | null | null,
+    id?: string | null
+  } | null | null,
+  avatar_url?: string | null,
+  custom_fields?: Record<string, {
+    slug?: string | null,
+    value?: string | null,
+    values?: string[] | null
+  }> | null | null,
+  email?: string | null,
+  emails?: string[] | null | null,
+  external_ids?: {
+    external_id?: string | null,
+    label?: string | null
+  }[] | null | null,
+  id?: string | null,
+  integration_user_ids?: {
+    id?: string | null,
+    source?: string | null
+  }[] | null | null,
+  name?: string | null,
+  phone_numbers?: string[] | null | null,
+  portal_role?: string | null,
+  portal_role_id?: string | null,
+  primary_phone_number?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  has_next_page?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendPortalInvitation
+
+`contacts.sendPortalInvitation`
+
+Send a customer portal invitation. Sends or resends a portal invitation to the contact's primary email. The portal must be enabled and the contact must already have portal access. Does not change the contact's role. Requires customer portal settings write permission and write access to the contact's primary account, if any. Each successful call requests another invitation; success does not guarantee email delivery. Pylon emails the contact an invitation to the customer portal. Pylon allows 30 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pylon.api.contacts.sendPortalInvitation({ id: 'c9f1d3e5-7a6b-4d8f-8b0c-4a6c8e0a2c4e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the contact to invite. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  accepted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`contacts.update`
+
+Update a contact by its ID or external ID. Updates a contact by ID or external ID. Only provided fields are modified. `portal_role` changes what the contact can see in the customer portal. Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pylon.api.contacts.update({ id: 'c9f1d3e5-7a6b-4d8f-8b0c-4a6c8e0a2c4e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID or external ID of the contact to update. |
+| `account_external_id` | `string` | No | The external ID of the account to move the contact to. Cannot be used together with account_id. |
+| `account_id` | `string` | No | The account to move the contact to. If empty string is passed in, the contact will be removed from its account. |
+| `avatar_url` | `string` | No | The avatar URL of the contact. Must be a square .png, .jpg or .jpeg. |
+| `custom_fields` | `object[]` | No | An array of custom fields to be applied to this contact. |
+| `email` | `string` | No | The email of the contact. Replaces all of the contact's emails with this single email. Cannot be used together with the `emails` array field. |
+| `emails` | `object[]` | No | The emails of the contact as an array. Cannot be used together with the singular `email` field. Each entry must include an `email` string and an optional `is_primary` boolean. If no email is marked as primary, the first email becomes the primary. |
+| `external_ids` | `object[]` | No | An array of external IDs to be used on this contact. If provided, the contact's external IDs will be updated to the given external IDs. |
+| `name` | `string` | No | The name of the contact. |
+| `phone_numbers` | `string[]` | No | The phone numbers of the contact. Must contain only digits 0-9, optionally preceded by + (E.164, e.g. +4365446231), and be 15 digits or less. Include the + and country code for non-US numbers; a 10-digit number without + is treated as US. |
+| `portal_role` | `string` | No | The portal role to assign to the contact. Can be one of `no_access`, `member`, or `admin`, or a custom role slug. Known values: `no_access`, `member`, `admin`. This list is not exhaustive. |
+| `portal_role_id` | `string` | No | The ID of the custom portal role to assign to the contact. Takes precedence over portal_role if provided. |
+| `primary_phone_number` | `string` | No | The primary phone number. Must be in the list of phone_numbers. If there are any phone_numbers and this is not specified, the first phone number will be primary. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  slug?: string,
+  value?: string,
+  values?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="emails full type">
+
+```text
+{
+  email: string,
+  is_primary?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="external_ids full type">
+
+```text
+{
+  external_id?: string,
+  label?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account?: {
+    external_ids?: {
+      external_id?: string | null,
+      label?: string | null
+    }[] | null | null,
+    id?: string | null
+  } | null | null,
+  avatar_url?: string | null,
+  custom_fields?: Record<string, {
+    slug?: string | null,
+    value?: string | null,
+    values?: string[] | null
+  }> | null | null,
+  email?: string | null,
+  emails?: string[] | null | null,
+  external_ids?: {
+    external_id?: string | null,
+    label?: string | null
+  }[] | null | null,
+  id?: string | null,
+  integration_user_ids?: {
+    id?: string | null,
+    source?: string | null
+  }[] | null | null,
+  name?: string | null,
+  phone_numbers?: string[] | null | null,
+  portal_role?: string | null,
+  portal_role_id?: string | null,
+  primary_phone_number?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

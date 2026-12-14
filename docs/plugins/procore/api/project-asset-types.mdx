@@ -1,0 +1,101 @@
+---
+title: "Procore API: Project Asset Types"
+sidebarTitle: "Project Asset Types"
+description: "Procore API reference for Project Asset Types: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`projectAssetTypes.list`
+
+List Asset Types. Returns a list of asset types for a given project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.projectAssetTypes.list({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `asset_type_ids` | `string` | No | Comma-separated list of Asset Type IDs to filter by |
+| `include_fieldset` | `boolean` | No | When true, each item includes fieldset_dto (id and name) for the fieldset assigned to the asset type. Asset types with no fieldset omit it. Defaults to false when omitted. |
+| `include_asset_counts` | `boolean` | No | When true, each item includes asset_count for this type only, scoped to the project. Defaults to false when omitted. |
+| `is_asset` | `boolean` | No | Filter by is_asset flag (true/false) |
+| `eligible_sub_asset_of` | `string` | No | Parent asset ID. When supplied, returns only the asset types eligible to receive sub-assets of that parent (a flat, eligibility-scoped list for the Link Sub-Assets dialog). |
+| `sort` | `id \| code \| name \| description \| modified_at \| created_at \| display_order \| -id \| -code \| -name \| -description \| -modified_at \| -created_at \| -display_order` | No | Sorting criteria in minus-based order format. Prefix a field with - for descending. Defaults to -display_order when omitted. Pass one field, or several separated by commas, in priority order. name, then -created_at, sorts by name ascending and created_at descending. |
+| `accept_language` | `string` | No | Locale for localized response messages (for example: en, fr-FR, pseudo) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  code?: string | number | null,
+  description?: string | number | null,
+  parent_type_id?: string | number | null,
+  parents?: {
+    parent_type_id?: string | number | null,
+    display_order?: number | string | null,
+    default_quantity?: number | string | null
+  }[] | null,
+  active?: boolean | null,
+  modified_at?: string | number | null,
+  created_at?: string | number | null,
+  modified_by?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  created_by?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  asset_status_group?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    metadata?: Record<string, {
+    }> | null
+  } | null,
+  fieldset_dto?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    metadata?: Record<string, {
+    }> | null
+  } | null,
+  company_id?: string | number | null,
+  project_id?: string | number | null,
+  is_leaf?: boolean | null,
+  is_asset?: boolean | null,
+  has_assets?: boolean | null,
+  display_order?: number | string | null,
+  overridden?: boolean | null,
+  asset_count?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

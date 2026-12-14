@@ -1,0 +1,898 @@
+---
+title: "SHOPLINE API: Products"
+sidebarTitle: "Products"
+description: "SHOPLINE API reference for Products: 8 `shopline.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SHOPLINE API reference](/plugins/shopline/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`products.count`
+
+Get the quantity of all products in the store or those that meet specified conditions. If no query parameters are specified, it will query the total quantity of products in the store by default. Required access scope * `read_products`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.products.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection_id` | `string` | No | The unique identifier for the product collection. Maximum length：64 |
+| `created_at_max` | `string` | No | Specify the latest creation time for the product to be queried. Products created before this time will be queried. Format: [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html). |
+| `created_at_min` | `string` | No | Specify the earliest creation time for the product to be queried. Products created on and after this time will be queried. Format: [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html). |
+| `status` | `string` | No | The status of the product. Multiple values are supported, separated by commas. Valid values are: - `active`: products on shelves - `draft`: products off shelves - `archived`: products archiving |
+| `updated_at_max` | `string` | No | Specify the latest update time for the product to be queried. Products updated before this time will be queried. Format: [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html). |
+| `updated_at_min` | `string` | No | Specify the earliest update time for the product to be queried. Products updated on and after this time will be queried. Format: [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  count?: number | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`products.create`
+
+Create a new product in the store. :::tip&#123;title="TIP"&#125; The API does not support direct management of product SEO information. Product SEO details are managed via metafields. For operation instructions, refer to Editing SEO information for the corresponding resource page through metafield's Open API (https://developer.shopline.com/docs/apps/shopline-metafields/overview#metafields-seo-data-optimization). When creating a product via this API, the initial value for `seoTitle` is assigned through `title`, and the initial value for `seoDescription` is assigned through `body_html`. ::: Required access scope * `write_products`.
+
+**Risk:** `write`
+
+```ts
+await corsair.shopline.api.products.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `object` | No | Product information. |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  options?: {
+    name?: string,
+    values_colors?: {
+    },
+    values_images?: {
+    }
+  }[],
+  product_category?: string,
+  published_scope?: string,
+  status?: string,
+  subtitle?: string,
+  body_html?: string,
+  spu?: string,
+  vendor?: string,
+  created_at?: string,
+  images?: {
+    alt?: string,
+    src?: string
+  }[],
+  path?: string,
+  title?: string,
+  handle?: string,
+  published_at?: string,
+  tags?: string[],
+  template_path?: string,
+  variants?: {
+    option4?: string,
+    weight_unit?: string,
+    compare_at_price?: string,
+    inventory_policy?: string,
+    option2?: string,
+    required_shipping?: boolean,
+    taxable?: boolean,
+    image?: {
+      alt?: string,
+      id?: string,
+      src?: string
+    },
+    option1?: string,
+    option3?: string,
+    price?: string,
+    weight?: string,
+    inventory_tracker?: boolean,
+    option5?: string,
+    sku?: string,
+    barcode?: string
+  }[],
+  activated_at?: string,
+  media?: {
+    alt?: string,
+    content_type?: string,
+    id?: string,
+    media_preview_image?: {
+      image?: {
+        src?: string
+      },
+      source?: string,
+      video_frame_ms?: number
+    },
+    original_source?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  product?: {
+    product_category?: string | null,
+    product_type?: string | null,
+    published_at?: string | null,
+    template_path?: string | null,
+    body_html?: string | null,
+    created_at?: string | null,
+    featured_media?: {
+      alt?: string | null,
+      content_type?: string | null,
+      id?: string | null,
+      preview_image?: string | null,
+      src?: string | null
+    } | null,
+    id?: string | null,
+    options?: {
+      values?: string[] | null,
+      values_colors?: {
+      } | null,
+      values_images?: {
+      } | null,
+      id?: string | null,
+      name?: string | null,
+      option_values?: {
+        id?: string | null,
+        value?: string | null
+      }[] | null,
+      product_id?: string | null
+    }[] | null,
+    published_scope?: string | null,
+    status?: string | null,
+    subtitle?: string | null,
+    images?: {
+      alt?: string | null,
+      id?: string | null,
+      src?: string | null
+    }[] | null,
+    spu?: string | null,
+    tags?: string | null,
+    updated_at?: string | null,
+    vendor?: string | null,
+    media?: {
+      src?: string | null,
+      alt?: string | null,
+      content_type?: string | null,
+      id?: string | null,
+      preview_image?: string | null
+    }[] | null,
+    title?: string | null,
+    variants?: {
+      image?: {
+        src?: string | null,
+        alt?: string | null,
+        id?: string | null
+      } | null,
+      inventory_policy?: string | null,
+      option2?: string | null,
+      option5?: string | null,
+      product_id?: string | null,
+      sku?: string | null,
+      taxable?: boolean | null,
+      updated_at?: string | null,
+      created_at?: string | null,
+      id?: string | null,
+      option4?: string | null,
+      price?: string | null,
+      required_shipping?: boolean | null,
+      title?: string | null,
+      weight?: string | null,
+      inventory_item_id?: string | null,
+      inventory_quantity?: number | null,
+      inventory_tracker?: boolean | null,
+      option1?: string | null,
+      weight_unit?: string | null,
+      barcode?: string | null,
+      compare_at_price?: string | null,
+      option3?: string | null
+    }[] | null,
+    activated_at?: string | null,
+    handle?: string | null,
+    image?: {
+      src?: string | null,
+      alt?: string | null,
+      id?: string | null
+    } | null,
+    product_behavior?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`products.delete`
+
+Delete a product by its ID. Required access scope * `write_products`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shopline.api.products.delete({ product_id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | The unique identifier for the product. Maximum length：64 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Shopline accepted the call. |
+| `status` | `number` | Yes | — |
+| `pageInfo` | `object` | No | — |
+| `body` | `any` | No | — |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  next?: string,
+  previous?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`products.get`
+
+Get the information of the specified product. Required access scope * `read_products`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.products.get({ product_id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | The unique identifier for the product. Maximum length: 64 |
+| `fields` | `string` | No | Specify the fields to be returned, with multiple fields separated by commas. For available fields, refer to the top-level child parameters under the `product` object in the response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  product?: {
+    handle?: string | null,
+    image?: {
+      alt?: string | null,
+      id?: string | null,
+      src?: string | null
+    } | null,
+    images?: {
+      id?: string | null,
+      src?: string | null,
+      alt?: string | null
+    }[] | null,
+    product_behavior?: string | null,
+    product_type?: string | null,
+    published_scope?: string | null,
+    spu?: string | null,
+    tags?: string | null,
+    body_html?: string | null,
+    featured_media?: {
+      preview_image?: string | null,
+      src?: string | null,
+      alt?: string | null,
+      content_type?: string | null,
+      id?: string | null
+    } | null,
+    id?: string | null,
+    path?: string | null,
+    product_category?: string | null,
+    published_at?: string | null,
+    subtitle?: string | null,
+    template_path?: string | null,
+    media?: {
+      id?: string | null,
+      preview_image?: string | null,
+      src?: string | null,
+      alt?: string | null,
+      content_type?: string | null
+    }[] | null,
+    vendor?: string | null,
+    created_at?: string | null,
+    options?: {
+      name?: string | null,
+      option_values?: {
+        id?: string | null,
+        value?: string | null
+      }[] | null,
+      product_id?: string | null,
+      values?: string[] | null,
+      values_colors?: {
+      } | null,
+      values_images?: {
+      } | null,
+      id?: string | null
+    }[] | null,
+    status?: string | null,
+    title?: string | null,
+    updated_at?: string | null,
+    variants?: {
+      id?: string | null,
+      inventory_policy?: string | null,
+      inventory_quantity?: number | null,
+      option1?: string | null,
+      compare_at_price?: string | null,
+      option3?: string | null,
+      price?: string | null,
+      product_id?: string | null,
+      title?: string | null,
+      image?: {
+        alt?: string | null,
+        id?: string | null,
+        src?: string | null
+      } | null,
+      inventory_item_id?: string | null,
+      option2?: string | null,
+      taxable?: boolean | null,
+      weight?: string | null,
+      weight_unit?: string | null,
+      barcode?: string | null,
+      inventory_tracker?: boolean | null,
+      option4?: string | null,
+      option5?: string | null,
+      require_shipping?: boolean | null,
+      sku?: string | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getHotProductOptions
+
+`products.getHotProductOptions`
+
+Get the store's top-selling product options, and return the option list sorted in descending order by the total product count per option. Required access scope * `read_products`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.products.getHotProductOptions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `string` | No | Specify the maximum number of product options to return. Value range: 1-250 Default Value: `50` |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  attribute_names?: string[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getStandardProductTaxonomyCategories
+
+`products.getStandardProductTaxonomyCategories`
+
+Get the standard product category information of SHOPLINE. The category framework is based on the Google product taxonomy (https://support.google.com/merchants/answer/6324436?hl=en). The API supports precise filtering and querying by standard product category ID or English name, and returns complete attributes such as category hierarchy, parent-child node relationships, and node type (root or leaf node), meeting the business needs of product category management. Required access scope * `read_products`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.products.getStandardProductTaxonomyCategories({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | No | The unique identifiers for standard product categories to query, with multiple IDs separated by commas. Supports a maximum of 50 IDs. Maximum length : 64 :::tip&#123;title="TIP"&#125; SHOPLINE uses [Google product category](https://support.google.com/merchants/answer/6324436?hl=en&ref_topic=6324338) as the data source for standard product categories, whose IDs are the standard product category IDs. ::: |
+| `names` | `string` | No | Specify the English names of the standard product categories to be queried, with multiple names separated by commas. Exact matching is supported, and the input parameter values must be URL-encoded. Supports a maximum of 50 English names. Maximum length: 255 |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  standard_categories?: {
+    ancestor_ids?: string[] | null,
+    children_ids?: string[] | null,
+    full_name?: string | null,
+    id?: string | null,
+    is_leaf?: boolean | null,
+    is_root?: boolean | null,
+    level?: number | null,
+    name?: string | null,
+    parent_id?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`products.list`
+
+Get products based on the specified conditions. Required access scope * `read_products`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.products.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection_id` | `string` | No | The unique identifier for the product collection. Maximum length: 64 |
+| `handle` | `string` | No | The semantically unique identifier for the product, which is generated based on `title` by default. Maximum length: 255 |
+| `page_info` | `string` | No | The unique identifier for pagination queries, used to locate a specific page. This parameter value is obtained from the `link` value in the response header of this API after you have queried the pagination information. For example, if the `link` value you obtained is ` ; rel="next"` , the value of `page_info` is `eyJzaW5jZUlkIjoiMTYwNTc1OTAxNTM4OTA4Mjk1MjExMTI3ODgiLCJkaXJlY3Rpb24iOiJuZXh0IiwibGltaXQiOjF9` . For more information on how to use pagination, refer to [Paging Mechanism](https://developer.shopline.com/docs/apps/api-instructions-for-use/paging-mechanism.md). |
+| `unlisted` | `string` | No | Whether the product is discoverable by customers. - `true`: The product is not discoverable by customers, but can be accessed via a direct link. - `false`: The product is discoverable on the storefront as normal. |
+| `updated_at_max` | `string` | No | Specify the latest update date and time for the product to be queried. Products updated at or before this time will be returned. Format: [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html). |
+| `created_at_max` | `string` | No | Specify the latest creation date and time for the product to be queried. Products created at or before this time will be returned. Format: [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html). |
+| `fields` | `string` | No | Specify the fields to be returned, with multiple fields separated by commas. For available fields, refer to the top-level child parameters under the `products` object in the response. |
+| `is_gift_card` | `string` | No | Whether the product is a gift card. - `true`: The product is a gift card. - `false`: The product is not a gift card. |
+| `product_category` | `string` | No | The product category customized by the merchant. Maximum length: 255 |
+| `since_id` | `string` | No | The ID of a specific product. Start querying products from this specified ID. |
+| `standard_category_id` | `string` | No | The unique identifier for the standard product category. Maximum length: 64 :::tip&#123;title="TIP"&#125; SHOPLINE uses [Google product category](https://support.google.com/merchants/answer/6324436?hl=en&ref_topic=6324338), as the data source for standard product categories, whose IDs are the standard product category IDs. ::: |
+| `status` | `string` | No | The status of the product. Valid values are: - `active`: Product published - `draft`: Product unpublished - `archived`: Product archived |
+| `created_at_min` | `string` | No | Specify the earliest creation date and time for the product to be queried. Products created at or after this time will be returned. Format: [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html). |
+| `ids` | `string` | No | The product IDs to query, with multiple IDs separated by commas. |
+| `limit` | `string` | No | The quantity limit of products to be queried. Value range: 1-50 Default Value: `50` |
+| `title` | `string` | No | The product title. Supports fuzzy search with tokenization. Maximum length: 255 :::tip&#123;title="TIP"&#125; If this parameter is provided, `order_by` will be ignored, results sorted by search relevance. ::: |
+| `updated_at_min` | `string` | No | Specify the earliest update date and time for the product to be queried. Products updated at or after this time will be returned. Format: [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html). |
+| `vendor` | `string` | No | The brand or vendor of the product. Maximum length: 255 |
+| `combined_listing_role` | `string` | No | The role of the product in a combined listing. Valid values are: - `parent`: Parent product of the combined listing. - `child`: Child product of the combined listing. - `no_role`: Non-combined standalone product. Default value: `child,no_role` |
+| `order_by` | `string` | No | The sorting rule based on product creation date and time. Valid values are: - `created_at_asc`: Sort products by creation date and time in ascending order (earliest to latest). - `created_at_desc`: Sort products by creation date and time in descending order (latest to earliest). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  products?: {
+    body_html?: string | null,
+    combined_listing?: {
+      combined_listing_children_ids?: string[] | null,
+      parent_product_id?: string | null
+    } | null,
+    combined_listing_role?: string | null,
+    created_at?: string | null,
+    featured_media?: {
+      alt?: string | null,
+      caption?: string | null,
+      content_type?: string | null,
+      id?: string | null,
+      preview_image?: string | null,
+      src?: string | null
+    } | null,
+    handle?: string | null,
+    id?: string | null,
+    image?: {
+      alt?: string | null,
+      id?: string | null,
+      src?: string | null
+    } | null,
+    images?: {
+      alt?: string | null,
+      id?: string | null,
+      src?: string | null
+    }[] | null,
+    is_gift_card?: boolean | null,
+    media?: {
+      alt?: string | null,
+      caption?: string | null,
+      content_type?: string | null,
+      id?: string | null,
+      preview_image?: string | null,
+      src?: string | null
+    }[] | null,
+    options?: {
+      id?: string | null,
+      name?: string | null,
+      option_values?: {
+        id?: string | null,
+        value?: string | null
+      }[] | null,
+      product_id?: string | null,
+      values?: string[] | null,
+      values_colors?: {
+      } | null,
+      values_images?: {
+      } | null
+    }[] | null,
+    path?: string | null,
+    product_behavior?: string | null,
+    product_category?: string | null,
+    product_type?: string | null,
+    published_at?: string | null,
+    published_scope?: string | null,
+    spu?: string | null,
+    standard_category_id?: string | null,
+    status?: string | null,
+    subtitle?: string | null,
+    tags?: string | null,
+    template_path?: string | null,
+    title?: string | null,
+    total_inventory?: number | null,
+    unlisted?: boolean | null,
+    updated_at?: string | null,
+    variants?: {
+      barcode?: string | null,
+      compare_at_price?: string | null,
+      id?: string | null,
+      image?: {
+        alt?: string | null,
+        id?: string | null,
+        src?: string | null
+      } | null,
+      inventory_item_id?: string | null,
+      inventory_policy?: string | null,
+      inventory_quantity?: number | null,
+      inventory_tracker?: boolean | null,
+      option1?: string | null,
+      option2?: string | null,
+      option3?: string | null,
+      option4?: string | null,
+      option5?: string | null,
+      position?: number | null,
+      price?: string | null,
+      product_id?: string | null,
+      required_shipping?: boolean | null,
+      sku?: string | null,
+      taxable?: boolean | null,
+      title?: string | null,
+      weight?: string | null,
+      weight_unit?: string | null
+    }[] | null,
+    vendor?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`products.update`
+
+Update a product in the store. You can use this API to update the product status, product title, and other product-related information. Required access scope * `write_products`.
+
+**Risk:** `write`
+
+```ts
+await corsair.shopline.api.products.update({ product_id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | The unique identifier for the product. Maximum length: 64 |
+| `product` | `object` | No | Product information. |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  body_html?: string,
+  handle?: string,
+  images?: {
+    alt?: string,
+    id?: string,
+    src?: string
+  }[],
+  media?: {
+    alt?: string,
+    caption?: string,
+    content_type?: string,
+    id?: string,
+    media_preview_image?: {
+      image?: {
+        src?: string
+      },
+      source?: string,
+      video_frame_ms?: number
+    },
+    original_source?: string
+  }[],
+  options?: {
+    name?: string,
+    values_colors?: {
+    },
+    values_images?: {
+    }
+  }[],
+  path?: string,
+  product_category?: string,
+  published_scope?: string,
+  spu?: string,
+  standard_category_id?: string,
+  status?: string,
+  subtitle?: string,
+  tags?: string[],
+  template_path?: string,
+  title?: string,
+  unlisted?: boolean,
+  variants?: {
+    barcode?: string,
+    compare_at_price?: string,
+    id?: string,
+    image?: {
+      alt?: string,
+      id?: string,
+      src?: string
+    },
+    inventory_policy?: string,
+    inventory_tracker?: boolean,
+    option1?: string,
+    option2?: string,
+    option3?: string,
+    option4?: string,
+    option5?: string,
+    price?: string,
+    required_shipping?: boolean,
+    sku?: string,
+    taxable?: boolean,
+    weight?: string,
+    weight_unit?: string
+  }[],
+  vendor?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  product?: {
+    body_html?: string | null,
+    created_at?: string | null,
+    featured_media?: {
+      alt?: string | null,
+      caption?: string | null,
+      content_type?: string | null,
+      id?: string | null,
+      preview_image?: string | null,
+      src?: string | null
+    } | null,
+    handle?: string | null,
+    id?: string | null,
+    image?: {
+      alt?: string | null,
+      id?: string | null,
+      src?: string | null
+    } | null,
+    images?: {
+      alt?: string | null,
+      id?: string | null,
+      src?: string | null
+    }[] | null,
+    media?: {
+      alt?: string | null,
+      caption?: string | null,
+      content_type?: string | null,
+      id?: string | null,
+      preview_image?: string | null,
+      src?: string | null
+    }[] | null,
+    options?: {
+      id?: string | null,
+      name?: string | null,
+      option_value?: {
+        id?: string | null,
+        value?: string | null
+      }[] | null,
+      product_id?: string | null,
+      values?: string[] | null,
+      values_colors?: {
+      } | null,
+      values_images?: {
+      } | null
+    }[] | null,
+    product_behavior?: string | null,
+    product_category?: string | null,
+    product_type?: string | null,
+    published_at?: string | null,
+    published_scope?: string | null,
+    spu?: string | null,
+    standard_category_id?: string | null,
+    status?: string | null,
+    subtitle?: string | null,
+    tags?: string | null,
+    template_path?: string | null,
+    title?: string | null,
+    unlisted?: boolean | null,
+    updated_at?: string | null,
+    variants?: {
+      barcode?: string | null,
+      compare_at_price?: string | null,
+      created_at?: string | null,
+      id?: string | null,
+      image?: {
+        alt?: string | null,
+        id?: string | null,
+        src?: string | null
+      } | null,
+      inventory_item_id?: string | null,
+      inventory_policy?: string | null,
+      inventory_quantity?: number | null,
+      inventory_tracker?: boolean | null,
+      option1?: string | null,
+      option2?: string | null,
+      option3?: string | null,
+      option4?: string | null,
+      option5?: string | null,
+      price?: string | null,
+      product_id?: string | null,
+      required_shipping?: boolean | null,
+      sku?: string | null,
+      taxable?: boolean | null,
+      title?: string | null,
+      updated_at?: string | null,
+      weight?: string | null,
+      weight_unit?: string | null
+    }[] | null,
+    vendor?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

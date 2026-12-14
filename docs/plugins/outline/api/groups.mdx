@@ -1,0 +1,728 @@
+---
+title: "Outline API: Groups"
+sidebarTitle: "Groups"
+description: "Outline API reference for Groups: 9 `outline.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Outline API reference](/plugins/outline/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add_user
+
+`groups.add_user`
+
+Add a group member
+
+**Risk:** `write`
+
+```ts
+await corsair.outline.api.groups.add_user({ id: '00000000-0000-4000-8000-000000000001', userId: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `userId` | `string` | Yes | — |
+| `permission` | `member \| admin` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  users?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  }[],
+  groups?: {
+    id?: string,
+    name?: string,
+    description?: string | null,
+    icon?: string | null,
+    color?: string | null,
+    externalId?: string | null,
+    disableMentions?: boolean,
+    externalGroup?: Record<string, JsonValue> | null,
+    memberCount?: number,
+    createdAt?: string,
+    updatedAt?: string
+  }[],
+  groupMemberships?: {
+    id?: string,
+    groupId?: string,
+    userId?: string,
+    permission?: member | admin,
+    createdById?: string | null,
+    createdBy?: {
+      id?: string,
+      name?: string,
+      avatarUrl?: string | string | null,
+      color?: string,
+      email?: string,
+      role?: admin | member | viewer | guest,
+      isSuspended?: boolean,
+      lastActiveAt?: string | null,
+      timezone?: string | null,
+      createdAt?: string,
+      updatedAt?: string,
+      deletedAt?: string | null,
+      invitedBy?: (recursive) | null
+    },
+    createdAt?: string,
+    user?: {
+      id?: string,
+      name?: string,
+      avatarUrl?: string | string | null,
+      color?: string,
+      email?: string,
+      role?: admin | member | viewer | guest,
+      isSuspended?: boolean,
+      lastActiveAt?: string | null,
+      timezone?: string | null,
+      createdAt?: string,
+      updatedAt?: string,
+      deletedAt?: string | null,
+      invitedBy?: (recursive) | null
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`groups.create`
+
+Create a group
+
+**Risk:** `write`
+
+```ts
+await corsair.outline.api.groups.create({ name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `icon` | `string \| null` | No | — |
+| `color` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+| `policies` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  description?: string | null,
+  icon?: string | null,
+  color?: string | null,
+  externalId?: string | null,
+  disableMentions?: boolean,
+  externalGroup?: Record<string, JsonValue> | null,
+  memberCount?: number,
+  createdAt?: string,
+  updatedAt?: string
+}
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  id?: string,
+  abilities?: Record<string, string[] | boolean>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`groups.delete`
+
+Delete a group
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outline.api.groups.delete({ id: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+
+
+
+---
+
+## info
+
+`groups.info`
+
+Retrieve a group
+
+**Risk:** `read`
+
+```ts
+await corsair.outline.api.groups.info({ id: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+| `policies` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  description?: string | null,
+  icon?: string | null,
+  color?: string | null,
+  externalId?: string | null,
+  disableMentions?: boolean,
+  externalGroup?: Record<string, JsonValue> | null,
+  memberCount?: number,
+  createdAt?: string,
+  updatedAt?: string
+}
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  id?: string,
+  abilities?: Record<string, string[] | boolean>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`groups.list`
+
+List all groups
+
+**Risk:** `read`
+
+```ts
+await corsair.outline.api.groups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `sort` | `string` | No | — |
+| `direction` | `ASC \| DESC` | No | — |
+| `userId` | `string` | No | — |
+| `externalId` | `string` | No | — |
+| `query` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+| `policies` | `object[]` | No | — |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  groups?: {
+    id?: string,
+    name?: string,
+    description?: string | null,
+    icon?: string | null,
+    color?: string | null,
+    externalId?: string | null,
+    disableMentions?: boolean,
+    externalGroup?: Record<string, JsonValue> | null,
+    memberCount?: number,
+    createdAt?: string,
+    updatedAt?: string
+  }[],
+  groupMemberships?: {
+    id?: string,
+    groupId?: string,
+    userId?: string,
+    permission?: member | admin,
+    createdById?: string | null,
+    createdBy?: {
+      id?: string,
+      name?: string,
+      avatarUrl?: string | string | null,
+      color?: string,
+      email?: string,
+      role?: admin | member | viewer | guest,
+      isSuspended?: boolean,
+      lastActiveAt?: string | null,
+      timezone?: string | null,
+      createdAt?: string,
+      updatedAt?: string,
+      deletedAt?: string | null,
+      invitedBy?: (recursive) | null
+    },
+    createdAt?: string,
+    user?: {
+      id?: string,
+      name?: string,
+      avatarUrl?: string | string | null,
+      color?: string,
+      email?: string,
+      role?: admin | member | viewer | guest,
+      isSuspended?: boolean,
+      lastActiveAt?: string | null,
+      timezone?: string | null,
+      createdAt?: string,
+      updatedAt?: string,
+      deletedAt?: string | null,
+      invitedBy?: (recursive) | null
+    }
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  id?: string,
+  abilities?: Record<string, string[] | boolean>
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## memberships
+
+`groups.memberships`
+
+List all group members
+
+**Risk:** `read`
+
+```ts
+await corsair.outline.api.groups.memberships({ id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `id` | `string` | Yes | — |
+| `query` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  users?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  }[],
+  groupMemberships?: {
+    id?: string,
+    groupId?: string,
+    userId?: string,
+    permission?: member | admin,
+    createdById?: string | null,
+    createdBy?: {
+      id?: string,
+      name?: string,
+      avatarUrl?: string | string | null,
+      color?: string,
+      email?: string,
+      role?: admin | member | viewer | guest,
+      isSuspended?: boolean,
+      lastActiveAt?: string | null,
+      timezone?: string | null,
+      createdAt?: string,
+      updatedAt?: string,
+      deletedAt?: string | null,
+      invitedBy?: (recursive) | null
+    },
+    createdAt?: string,
+    user?: {
+      id?: string,
+      name?: string,
+      avatarUrl?: string | string | null,
+      color?: string,
+      email?: string,
+      role?: admin | member | viewer | guest,
+      isSuspended?: boolean,
+      lastActiveAt?: string | null,
+      timezone?: string | null,
+      createdAt?: string,
+      updatedAt?: string,
+      deletedAt?: string | null,
+      invitedBy?: (recursive) | null
+    }
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove_user
+
+`groups.remove_user`
+
+Remove a group member
+
+**Risk:** `write`
+
+```ts
+await corsair.outline.api.groups.remove_user({ id: '00000000-0000-4000-8000-000000000001', userId: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `userId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  groups?: {
+    id?: string,
+    name?: string,
+    description?: string | null,
+    icon?: string | null,
+    color?: string | null,
+    externalId?: string | null,
+    disableMentions?: boolean,
+    externalGroup?: Record<string, JsonValue> | null,
+    memberCount?: number,
+    createdAt?: string,
+    updatedAt?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`groups.update`
+
+Update a group
+
+**Risk:** `write`
+
+```ts
+await corsair.outline.api.groups.update({ id: '00000000-0000-4000-8000-000000000001', name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `icon` | `string \| null` | No | — |
+| `color` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+| `policies` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  description?: string | null,
+  icon?: string | null,
+  color?: string | null,
+  externalId?: string | null,
+  disableMentions?: boolean,
+  externalGroup?: Record<string, JsonValue> | null,
+  memberCount?: number,
+  createdAt?: string,
+  updatedAt?: string
+}
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  id?: string,
+  abilities?: Record<string, string[] | boolean>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update_user
+
+`groups.update_user`
+
+Update a group member
+
+**Risk:** `write`
+
+```ts
+await corsair.outline.api.groups.update_user({ id: '00000000-0000-4000-8000-000000000001', userId: '00000000-0000-4000-8000-000000000001', permission: 'member' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `userId` | `string` | Yes | — |
+| `permission` | `member \| admin` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  users?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  }[],
+  groups?: {
+    id?: string,
+    name?: string,
+    description?: string | null,
+    icon?: string | null,
+    color?: string | null,
+    externalId?: string | null,
+    disableMentions?: boolean,
+    externalGroup?: Record<string, JsonValue> | null,
+    memberCount?: number,
+    createdAt?: string,
+    updatedAt?: string
+  }[],
+  groupMemberships?: {
+    id?: string,
+    groupId?: string,
+    userId?: string,
+    permission?: member | admin,
+    createdById?: string | null,
+    createdBy?: {
+      id?: string,
+      name?: string,
+      avatarUrl?: string | string | null,
+      color?: string,
+      email?: string,
+      role?: admin | member | viewer | guest,
+      isSuspended?: boolean,
+      lastActiveAt?: string | null,
+      timezone?: string | null,
+      createdAt?: string,
+      updatedAt?: string,
+      deletedAt?: string | null,
+      invitedBy?: (recursive) | null
+    },
+    createdAt?: string,
+    user?: {
+      id?: string,
+      name?: string,
+      avatarUrl?: string | string | null,
+      color?: string,
+      email?: string,
+      role?: admin | member | viewer | guest,
+      isSuspended?: boolean,
+      lastActiveAt?: string | null,
+      timezone?: string | null,
+      createdAt?: string,
+      updatedAt?: string,
+      deletedAt?: string | null,
+      invitedBy?: (recursive) | null
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

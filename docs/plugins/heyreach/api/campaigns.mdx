@@ -1,0 +1,1077 @@
+---
+title: "HeyReach API: Campaigns"
+sidebarTitle: "Campaigns"
+description: "HeyReach API reference for Campaigns: 15 `heyreach.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HeyReach API reference](/plugins/heyreach/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addSenders
+
+`campaigns.addSenders`
+
+Add LinkedIn accounts as senders to an existing campaign. Previously added senders remain unchanged.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heyreach.api.campaigns.addSenders({
+	campaignId: 123,
+	linkedInAccountIds: [123],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `number` | Yes | — |
+| `linkedInAccountIds` | `number[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkedInAccountAdditionResults` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="linkedInAccountAdditionResults full type">
+
+```text
+{
+  id?: number | null,
+  success?: boolean | null,
+  errorStatus?: any | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`campaigns.create`
+
+Creates a campaign in DRAFT status, with an optional sequence that may include voice notes.
+
+**Risk:** `write`
+
+```ts
+await corsair.heyreach.api.campaigns.create({
+	name: 'Conference follow-up',
+	linkedInUserListId: 1,
+	linkedInAccountIds: [123],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The campaign name. |
+| `linkedInUserListId` | `number` | Yes | ID of the lead list. Must exist and be of type USER_LIST. |
+| `linkedInAccountIds` | `number[]` | Yes | Sender LinkedIn account IDs. All accounts must exist and be connected. |
+| `excludeContactedFromOtherCampaigns` | `boolean` | No | — |
+| `excludeHasOtherAccConversations` | `boolean` | No | — |
+| `excludeContactedFromSenderInOtherCampaign` | `boolean` | No | — |
+| `excludeListId` | `number \| null` | No | A separate list of leads to always exclude. Must not equal `linkedInUserListId`. |
+| `excludeFromLeadBlacklist` | `boolean` | No | — |
+| `excludeFromCompanyBlacklist` | `boolean` | No | — |
+| `schedule` | `Record<string, any>` | No | When the campaign runs. See **UpdateSchedule** for every field. If omitted, defaults to Mon-Fri 09:00-17:00 UTC. |
+| `sequence` | `object` | No | One node of a campaign sequence on the v2 endpoints (**GetCampaignSequenceV2**, **UpdateSequenceV2**, **CreateV2**). Nodes form a tree through `conditionalNode` and `unconditionalNode`. The START node is implicit - the root is your first action node - and every path ends with an `END` node. |
+
+<AccordionGroup>
+<Accordion title="sequence full type">
+
+```text
+{
+  nodeType: CONNECTION_REQUEST | MESSAGE | INMAIL | VIEW_PROFILE | FOLLOW | LIKE_POST | END | CHECK_IS_CONNECTION | CHECK_IS_OPEN_PROFILE | SEND_LEAD_TO_INSTANTLY | FIND_EMAIL | SEND_LEAD_TO_SMARTLEAD | SEND_LEAD_TO_BISON,
+  actionDelay?: number,
+  actionDelayUnit?: HOUR | DAY,
+  payload?: {
+    messageVersions: {
+      message?: string | null,
+      type?: TEXT | VOICE,
+      voiceMode?: DYNAMIC | STATIC,
+      messageId?: string | null,
+      staticClipId?: number | null,
+      durationMs?: number | null,
+      transcript?: string | null,
+      staticClipTranscript?: string | null,
+      importedTranscript?: string | null,
+      needsRecording?: boolean
+    }[],
+    fallbackMessage?: string | null
+  } | Record<string, any>,
+  conditionalNode?: {
+    nodeType: CONNECTION_REQUEST | MESSAGE | INMAIL | VIEW_PROFILE | FOLLOW | LIKE_POST | END | CHECK_IS_CONNECTION | CHECK_IS_OPEN_PROFILE | SEND_LEAD_TO_INSTANTLY | FIND_EMAIL | SEND_LEAD_TO_SMARTLEAD | SEND_LEAD_TO_BISON,
+    actionDelay?: number,
+    actionDelayUnit?: HOUR | DAY,
+    payload?: {
+      messageVersions: {
+        message?: string | null,
+        type?: TEXT | VOICE,
+        voiceMode?: DYNAMIC | STATIC,
+        messageId?: string | null,
+        staticClipId?: number | null,
+        durationMs?: number | null,
+        transcript?: string | null,
+        staticClipTranscript?: string | null,
+        importedTranscript?: string | null,
+        needsRecording?: boolean
+      }[],
+      fallbackMessage?: string | null
+    } | Record<string, any>,
+    conditionalNode?: (recursive),
+    unconditionalNode?: {
+      nodeType: CONNECTION_REQUEST | MESSAGE | INMAIL | VIEW_PROFILE | FOLLOW | LIKE_POST | END | CHECK_IS_CONNECTION | CHECK_IS_OPEN_PROFILE | SEND_LEAD_TO_INSTANTLY | FIND_EMAIL | SEND_LEAD_TO_SMARTLEAD | SEND_LEAD_TO_BISON,
+      actionDelay?: number,
+      actionDelayUnit?: HOUR | DAY,
+      payload?: {
+        messageVersions: {
+          message?: string | null,
+          type?: TEXT | VOICE,
+          voiceMode?: DYNAMIC | STATIC,
+          messageId?: string | null,
+          staticClipId?: number | null,
+          durationMs?: number | null,
+          transcript?: string | null,
+          staticClipTranscript?: string | null,
+          importedTranscript?: string | null,
+          needsRecording?: boolean
+        }[],
+        fallbackMessage?: string | null
+      } | Record<string, any>,
+      conditionalNode?: (recursive),
+      unconditionalNode?: (recursive),
+      externalReference?: string | null
+    },
+    externalReference?: string | null
+  },
+  unconditionalNode?: {
+    nodeType: CONNECTION_REQUEST | MESSAGE | INMAIL | VIEW_PROFILE | FOLLOW | LIKE_POST | END | CHECK_IS_CONNECTION | CHECK_IS_OPEN_PROFILE | SEND_LEAD_TO_INSTANTLY | FIND_EMAIL | SEND_LEAD_TO_SMARTLEAD | SEND_LEAD_TO_BISON,
+    actionDelay?: number,
+    actionDelayUnit?: HOUR | DAY,
+    payload?: {
+      messageVersions: {
+        message?: string | null,
+        type?: TEXT | VOICE,
+        voiceMode?: DYNAMIC | STATIC,
+        messageId?: string | null,
+        staticClipId?: number | null,
+        durationMs?: number | null,
+        transcript?: string | null,
+        staticClipTranscript?: string | null,
+        importedTranscript?: string | null,
+        needsRecording?: boolean
+      }[],
+      fallbackMessage?: string | null
+    } | Record<string, any>,
+    conditionalNode?: {
+      nodeType: CONNECTION_REQUEST | MESSAGE | INMAIL | VIEW_PROFILE | FOLLOW | LIKE_POST | END | CHECK_IS_CONNECTION | CHECK_IS_OPEN_PROFILE | SEND_LEAD_TO_INSTANTLY | FIND_EMAIL | SEND_LEAD_TO_SMARTLEAD | SEND_LEAD_TO_BISON,
+      actionDelay?: number,
+      actionDelayUnit?: HOUR | DAY,
+      payload?: {
+        messageVersions: {
+          message?: string | null,
+          type?: TEXT | VOICE,
+          voiceMode?: DYNAMIC | STATIC,
+          messageId?: string | null,
+          staticClipId?: number | null,
+          durationMs?: number | null,
+          transcript?: string | null,
+          staticClipTranscript?: string | null,
+          importedTranscript?: string | null,
+          needsRecording?: boolean
+        }[],
+        fallbackMessage?: string | null
+      } | Record<string, any>,
+      conditionalNode?: (recursive),
+      unconditionalNode?: (recursive),
+      externalReference?: string | null
+    },
+    unconditionalNode?: (recursive),
+    externalReference?: string | null
+  },
+  externalReference?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `number \| null` | No | — |
+
+
+
+---
+
+## createFromTemplate
+
+`campaigns.createFromTemplate`
+
+Creates a new campaign by cloning the sequence and schedule of an existing campaign (the template).
+
+**Risk:** `write`
+
+```ts
+await corsair.heyreach.api.campaigns.createFromTemplate({
+	campaignIdForTemplate: 1,
+	name: 'Conference follow-up',
+	linkedInUserListId: 1,
+	excludeContactedFromOtherCampaigns: true,
+	excludeHasOtherAccConversations: true,
+	excludeContactedFromSenderInOtherCampaign: true,
+	linkedInAcccountIdsForCampaign: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignIdForTemplate` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `linkedInUserListId` | `number` | Yes | — |
+| `excludeContactedFromOtherCampaigns` | `boolean` | Yes | — |
+| `excludeHasOtherAccConversations` | `boolean` | Yes | — |
+| `excludeContactedFromSenderInOtherCampaign` | `boolean` | Yes | — |
+| `linkedInAcccountIdsForCampaign` | `number[]` | Yes | — |
+| `excludeListId` | `any \| null` | No | Any type |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`campaigns.get`
+
+Get a Campaign by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.heyreach.api.campaigns.get({ campaignId: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `number` | Yes | (Required) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `creationTime` | `string \| null` | No | — |
+| `linkedInUserListName` | `string \| null` | No | — |
+| `linkedInUserListId` | `number \| null` | No | — |
+| `campaignAccountIds` | `number[] \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `progressStats` | `object \| null` | No | — |
+| `excludeInOtherCampaigns` | `boolean \| null` | No | — |
+| `excludeHasOtherAccConversations` | `boolean \| null` | No | — |
+| `excludeContactedFromSenderInOtherCampaign` | `boolean \| null` | No | — |
+| `excludeListId` | `any \| null \| null` | No | Any type |
+| `organizationUnitId` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="progressStats full type">
+
+```text
+{
+  totalUsers?: number | null,
+  totalUsersInProgress?: number | null,
+  totalUsersPending?: number | null,
+  totalUsersFinished?: number | null,
+  totalUsersFailed?: number | null,
+  totalUsersManuallyStopped?: number | null,
+  totalUsersExcluded?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSequence
+
+`campaigns.getSequence`
+
+Retrieves the current sequence (workflow) of a campaign with every message version in full - text and voice alike.
+
+**Risk:** `read`
+
+```ts
+await corsair.heyreach.api.campaigns.getSequence({ campaignId: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `number` | Yes | The campaign whose sequence to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodeType` | `string \| null` | No | The action or check this node performs. Required on every node. |
+| `actionDelay` | `number \| null` | No | The wait before this node runs, in `actionDelayUnit`. A node after an action step needs at least 3 hours - see **UpdateSequenceV2**. |
+| `actionDelayUnit` | `string \| null` | No | Unit of `actionDelay`. |
+| `payload` | `object \| Record<string, any> \| null` | No | Node-specific configuration. A `MESSAGE` node uses the v2 message payload; every other node type uses its v1 payload (see **UpdateSequence**). `VIEW_PROFILE`, `FOLLOW`, `FIND_EMAIL`, `CHECK_IS_CONNECTION`, `CHECK_IS_OPEN_PROFILE` and `END` have no payload. |
+| `conditionalNode` | `object \| null` | No | — |
+| `unconditionalNode` | `object \| null` | No | — |
+| `externalReference` | `string \| null \| null` | No | Your own tracking ID for this step. Left out of responses when not set. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  messageVersions?: {
+    message?: string | null | null,
+    type?: string | null,
+    voiceMode?: string | null,
+    messageId?: string | null | null,
+    staticClipId?: number | null | null,
+    durationMs?: number | null | null,
+    transcript?: string | null | null,
+    staticClipTranscript?: string | null | null,
+    importedTranscript?: string | null | null,
+    needsRecording?: boolean | null
+  }[] | null,
+  fallbackMessage?: string | null | null
+} | Record<string, any> | null
+```
+</Accordion>
+
+<Accordion title="conditionalNode full type">
+
+```text
+{
+  nodeType?: string | null,
+  actionDelay?: number | null,
+  actionDelayUnit?: string | null,
+  payload?: {
+    messageVersions?: {
+      message?: string | null | null,
+      type?: string | null,
+      voiceMode?: string | null,
+      messageId?: string | null | null,
+      staticClipId?: number | null | null,
+      durationMs?: number | null | null,
+      transcript?: string | null | null,
+      staticClipTranscript?: string | null | null,
+      importedTranscript?: string | null | null,
+      needsRecording?: boolean | null
+    }[] | null,
+    fallbackMessage?: string | null | null
+  } | Record<string, any> | null,
+  conditionalNode?: (recursive) | null,
+  unconditionalNode?: {
+    nodeType?: string | null,
+    actionDelay?: number | null,
+    actionDelayUnit?: string | null,
+    payload?: {
+      messageVersions?: {
+        message?: string | null | null,
+        type?: string | null,
+        voiceMode?: string | null,
+        messageId?: string | null | null,
+        staticClipId?: number | null | null,
+        durationMs?: number | null | null,
+        transcript?: string | null | null,
+        staticClipTranscript?: string | null | null,
+        importedTranscript?: string | null | null,
+        needsRecording?: boolean | null
+      }[] | null,
+      fallbackMessage?: string | null | null
+    } | Record<string, any> | null,
+    conditionalNode?: (recursive) | null,
+    unconditionalNode?: (recursive) | null,
+    externalReference?: string | null | null
+  } | null,
+  externalReference?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="unconditionalNode full type">
+
+```text
+{
+  nodeType?: string | null,
+  actionDelay?: number | null,
+  actionDelayUnit?: string | null,
+  payload?: {
+    messageVersions?: {
+      message?: string | null | null,
+      type?: string | null,
+      voiceMode?: string | null,
+      messageId?: string | null | null,
+      staticClipId?: number | null | null,
+      durationMs?: number | null | null,
+      transcript?: string | null | null,
+      staticClipTranscript?: string | null | null,
+      importedTranscript?: string | null | null,
+      needsRecording?: boolean | null
+    }[] | null,
+    fallbackMessage?: string | null | null
+  } | Record<string, any> | null,
+  conditionalNode?: {
+    nodeType?: string | null,
+    actionDelay?: number | null,
+    actionDelayUnit?: string | null,
+    payload?: {
+      messageVersions?: {
+        message?: string | null | null,
+        type?: string | null,
+        voiceMode?: string | null,
+        messageId?: string | null | null,
+        staticClipId?: number | null | null,
+        durationMs?: number | null | null,
+        transcript?: string | null | null,
+        staticClipTranscript?: string | null | null,
+        importedTranscript?: string | null | null,
+        needsRecording?: boolean | null
+      }[] | null,
+      fallbackMessage?: string | null | null
+    } | Record<string, any> | null,
+    conditionalNode?: (recursive) | null,
+    unconditionalNode?: (recursive) | null,
+    externalReference?: string | null | null
+  } | null,
+  unconditionalNode?: (recursive) | null,
+  externalReference?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`campaigns.list`
+
+Get a paginated collection of all campaigns. Get up to 100 campaigns per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.heyreach.api.campaigns.list({
+	offset: 0,
+	keyword: '',
+	statuses: ['IN_PROGRESS'],
+	accountIds: [123],
+	limit: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | Yes | — |
+| `keyword` | `string` | Yes | — |
+| `statuses` | `string[]` | Yes | — |
+| `accountIds` | `number[]` | Yes | — |
+| `limit` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  creationTime?: string | null,
+  linkedInUserListName?: string | null,
+  linkedInUserListId?: string | null,
+  campaignAccountIds?: string[] | null,
+  status?: any | null | null,
+  progressStats?: {
+    totalUsers?: string | null,
+    totalUsersInProgress?: string | null,
+    totalUsersPending?: string | null,
+    totalUsersFinished?: string | null,
+    totalUsersFailed?: string | null
+  } | null,
+  excludeAlreadyMessagedGlobal?: string | null,
+  excludeAlreadyMessagedCampaignAccounts?: string | null,
+  excludeFirstConnectionCampaignAccounts?: string | null,
+  excludeFirstConnectionGlobal?: string | null,
+  excludeNoProfilePicture?: string | null,
+  excludeListId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForLead
+
+`campaigns.listForLead`
+
+Gets Campaigns for a Lead.
+
+**Risk:** `read`
+
+```ts
+await corsair.heyreach.api.campaigns.listForLead({
+	email: 'jane.doe@northwind.test',
+	linkedinId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d',
+	profileUrl: 'https://www.linkedin.com/in/jane-doe',
+	offset: 0,
+	limit: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `linkedinId` | `string` | Yes | — |
+| `profileUrl` | `string` | Yes | — |
+| `offset` | `number` | Yes | — |
+| `limit` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadFullName` | `string \| null` | No | — |
+| `totalCount` | `number \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  campaignId?: number | null,
+  campaignName?: string | null,
+  campaignStatus?: string | null,
+  creationTime?: string | null,
+  leadStatus?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pause
+
+`campaigns.pause`
+
+Pauses the specified campaign.
+
+**Risk:** `write`
+
+```ts
+await corsair.heyreach.api.campaigns.pause({ campaignId: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  creationTime?: string | null,
+  linkedInUserListName?: string | null,
+  linkedInUserListId?: string | null,
+  campaignAccountIds?: string[] | null,
+  status?: any | null | null,
+  progressStats?: {
+    totalUsers?: string | null,
+    totalUsersInProgress?: string | null,
+    totalUsersPending?: string | null,
+    totalUsersFinished?: string | null,
+    totalUsersFailed?: string | null
+  } | null,
+  excludeAlreadyMessagedGlobal?: string | null,
+  excludeAlreadyMessagedCampaignAccounts?: string | null,
+  excludeFirstConnectionCampaignAccounts?: string | null,
+  excludeFirstConnectionGlobal?: string | null,
+  excludeNoProfilePicture?: string | null,
+  excludeListId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeSenders
+
+`campaigns.removeSenders`
+
+Remove LinkedIn accounts from a campaign.
+
+**Risk:** `write`
+
+```ts
+await corsair.heyreach.api.campaigns.removeSenders({
+	campaignId: 123,
+	linkedInAccountIds: [123],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `number` | Yes | — |
+| `linkedInAccountIds` | `number[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkedInAccountRemovalResults` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="linkedInAccountRemovalResults full type">
+
+```text
+{
+  id?: number | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resume
+
+`campaigns.resume`
+
+Resumes the specified campaign.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heyreach.api.campaigns.resume({ campaignId: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `number` | Yes | (Required) The id of the campaign to be resumed |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HeyReach accepted the call; it answered with no body. |
+
+
+
+---
+
+## start
+
+`campaigns.start`
+
+Activates a campaign that was created via **Create**.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heyreach.api.campaigns.start({ campaignId: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `number` | Yes | (Required) The id of the campaign to activate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HeyReach accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateAccounts
+
+`campaigns.updateAccounts`
+
+Replaces the entire list of LinkedIn sender accounts assigned to a campaign.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heyreach.api.campaigns.updateAccounts({
+	campaignId: 123,
+	linkedInAccountIds: [123],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `number` | Yes | — |
+| `linkedInAccountIds` | `number[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HeyReach accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateSchedule
+
+`campaigns.updateSchedule`
+
+Replaces the schedule of a campaign.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heyreach.api.campaigns.updateSchedule({
+	campaignId: 123,
+	schedule: {
+		dailyStartTime: '09:00:00',
+		dailyEndTime: '17:00:00',
+		timeZoneId: 'Europe/London',
+		enabledMonday: true,
+		enabledTuesday: true,
+		enabledWednesday: true,
+		enabledThursday: true,
+		enabledFriday: true,
+		enabledSaturday: true,
+		enabledSunday: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `number` | Yes | — |
+| `schedule` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  dailyStartTime: string,
+  dailyEndTime: string,
+  timeZoneId: string,
+  enabledMonday: boolean,
+  enabledTuesday: boolean,
+  enabledWednesday: boolean,
+  enabledThursday: boolean,
+  enabledFriday: boolean,
+  enabledSaturday: boolean,
+  enabledSunday: boolean,
+  startDate?: any | null,
+  endDate?: any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HeyReach accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateSequence
+
+`campaigns.updateSequence`
+
+Creates or fully replaces the sequence (workflow) of a campaign, voice steps included.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heyreach.api.campaigns.updateSequence({
+	campaignId: 123,
+	sequence: { nodeType: 'CONNECTION_REQUEST' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `number` | Yes | The campaign to update. |
+| `sequence` | `object` | Yes | One node of a campaign sequence on the v2 endpoints (**GetCampaignSequenceV2**, **UpdateSequenceV2**, **CreateV2**). Nodes form a tree through `conditionalNode` and `unconditionalNode`. The START node is implicit - the root is your first action node - and every path ends with an `END` node. |
+
+<AccordionGroup>
+<Accordion title="sequence full type">
+
+```text
+{
+  nodeType: CONNECTION_REQUEST | MESSAGE | INMAIL | VIEW_PROFILE | FOLLOW | LIKE_POST | END | CHECK_IS_CONNECTION | CHECK_IS_OPEN_PROFILE | SEND_LEAD_TO_INSTANTLY | FIND_EMAIL | SEND_LEAD_TO_SMARTLEAD | SEND_LEAD_TO_BISON,
+  actionDelay?: number,
+  actionDelayUnit?: HOUR | DAY,
+  payload?: {
+    messageVersions: {
+      message?: string | null,
+      type?: TEXT | VOICE,
+      voiceMode?: DYNAMIC | STATIC,
+      messageId?: string | null,
+      staticClipId?: number | null,
+      durationMs?: number | null,
+      transcript?: string | null,
+      staticClipTranscript?: string | null,
+      importedTranscript?: string | null,
+      needsRecording?: boolean
+    }[],
+    fallbackMessage?: string | null
+  } | Record<string, any>,
+  conditionalNode?: {
+    nodeType: CONNECTION_REQUEST | MESSAGE | INMAIL | VIEW_PROFILE | FOLLOW | LIKE_POST | END | CHECK_IS_CONNECTION | CHECK_IS_OPEN_PROFILE | SEND_LEAD_TO_INSTANTLY | FIND_EMAIL | SEND_LEAD_TO_SMARTLEAD | SEND_LEAD_TO_BISON,
+    actionDelay?: number,
+    actionDelayUnit?: HOUR | DAY,
+    payload?: {
+      messageVersions: {
+        message?: string | null,
+        type?: TEXT | VOICE,
+        voiceMode?: DYNAMIC | STATIC,
+        messageId?: string | null,
+        staticClipId?: number | null,
+        durationMs?: number | null,
+        transcript?: string | null,
+        staticClipTranscript?: string | null,
+        importedTranscript?: string | null,
+        needsRecording?: boolean
+      }[],
+      fallbackMessage?: string | null
+    } | Record<string, any>,
+    conditionalNode?: (recursive),
+    unconditionalNode?: {
+      nodeType: CONNECTION_REQUEST | MESSAGE | INMAIL | VIEW_PROFILE | FOLLOW | LIKE_POST | END | CHECK_IS_CONNECTION | CHECK_IS_OPEN_PROFILE | SEND_LEAD_TO_INSTANTLY | FIND_EMAIL | SEND_LEAD_TO_SMARTLEAD | SEND_LEAD_TO_BISON,
+      actionDelay?: number,
+      actionDelayUnit?: HOUR | DAY,
+      payload?: {
+        messageVersions: {
+          message?: string | null,
+          type?: TEXT | VOICE,
+          voiceMode?: DYNAMIC | STATIC,
+          messageId?: string | null,
+          staticClipId?: number | null,
+          durationMs?: number | null,
+          transcript?: string | null,
+          staticClipTranscript?: string | null,
+          importedTranscript?: string | null,
+          needsRecording?: boolean
+        }[],
+        fallbackMessage?: string | null
+      } | Record<string, any>,
+      conditionalNode?: (recursive),
+      unconditionalNode?: (recursive),
+      externalReference?: string | null
+    },
+    externalReference?: string | null
+  },
+  unconditionalNode?: {
+    nodeType: CONNECTION_REQUEST | MESSAGE | INMAIL | VIEW_PROFILE | FOLLOW | LIKE_POST | END | CHECK_IS_CONNECTION | CHECK_IS_OPEN_PROFILE | SEND_LEAD_TO_INSTANTLY | FIND_EMAIL | SEND_LEAD_TO_SMARTLEAD | SEND_LEAD_TO_BISON,
+    actionDelay?: number,
+    actionDelayUnit?: HOUR | DAY,
+    payload?: {
+      messageVersions: {
+        message?: string | null,
+        type?: TEXT | VOICE,
+        voiceMode?: DYNAMIC | STATIC,
+        messageId?: string | null,
+        staticClipId?: number | null,
+        durationMs?: number | null,
+        transcript?: string | null,
+        staticClipTranscript?: string | null,
+        importedTranscript?: string | null,
+        needsRecording?: boolean
+      }[],
+      fallbackMessage?: string | null
+    } | Record<string, any>,
+    conditionalNode?: {
+      nodeType: CONNECTION_REQUEST | MESSAGE | INMAIL | VIEW_PROFILE | FOLLOW | LIKE_POST | END | CHECK_IS_CONNECTION | CHECK_IS_OPEN_PROFILE | SEND_LEAD_TO_INSTANTLY | FIND_EMAIL | SEND_LEAD_TO_SMARTLEAD | SEND_LEAD_TO_BISON,
+      actionDelay?: number,
+      actionDelayUnit?: HOUR | DAY,
+      payload?: {
+        messageVersions: {
+          message?: string | null,
+          type?: TEXT | VOICE,
+          voiceMode?: DYNAMIC | STATIC,
+          messageId?: string | null,
+          staticClipId?: number | null,
+          durationMs?: number | null,
+          transcript?: string | null,
+          staticClipTranscript?: string | null,
+          importedTranscript?: string | null,
+          needsRecording?: boolean
+        }[],
+        fallbackMessage?: string | null
+      } | Record<string, any>,
+      conditionalNode?: (recursive),
+      unconditionalNode?: (recursive),
+      externalReference?: string | null
+    },
+    unconditionalNode?: (recursive),
+    externalReference?: string | null
+  },
+  externalReference?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HeyReach accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateSettings
+
+`campaigns.updateSettings`
+
+Updates the general settings of a campaign: name, lead list, and exclusion options.
+
+**Risk:** `write`
+
+```ts
+await corsair.heyreach.api.campaigns.updateSettings({
+	campaignId: 123,
+	name: 'Conference follow-up',
+	linkedInUserListId: 1,
+	excludeContactedFromOtherCampaigns: true,
+	excludeHasOtherAccConversations: true,
+	excludeContactedFromSenderInOtherCampaign: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `linkedInUserListId` | `number` | Yes | — |
+| `excludeContactedFromOtherCampaigns` | `boolean` | Yes | — |
+| `excludeHasOtherAccConversations` | `boolean` | Yes | — |
+| `excludeContactedFromSenderInOtherCampaign` | `boolean` | Yes | — |
+| `excludeListId` | `any \| null` | No | Any type |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HeyReach accepted the call; it answered with no body. |
+
+
+
+---
+

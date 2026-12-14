@@ -1,0 +1,370 @@
+---
+title: "Adobe Acrobat Sign API: Groups"
+sidebarTitle: "Groups"
+description: "Adobe Acrobat Sign API reference for Groups: 8 `adobesign.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Adobe Acrobat Sign API reference](/plugins/adobesign/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`groups.create`
+
+Creates a new group in an account in Acrobat Sign. OAuth scope options include user_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.groups.create({ created: '2026-09-20', name: 'Partnership agreement' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `isDefaultGroup` | `boolean` | No | Is the default group for the account |
+| `created` | `string` | Yes | Date of creation of the group. This will be ignored as part of POST or PUT calls. Format would be yyyy-MM-dd'T'HH:mm:ssZ. For example, e.g 2016-02-25T18:46:19Z represents UTC time |
+| `name` | `string` | Yes | Name of the group |
+| `id` | `string` | No | The unique identifier of the Group. This will be returned as part of GET call but is not mandatory to be passed as part of PUT/POST call for groups/&#123;groupId&#125; |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`groups.delete`
+
+Delete an existing group in Acrobat Sign. OAuth scope options include user_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.groups.delete({ groupId: 'mock-groupId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `groupId` | `string` | Yes | The group identifier, as returned by the group creation API or retrieved from the API to fetch groups |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteWebhookEndpoint
+
+`groups.deleteWebhookEndpoint`
+
+Deletes the webhook endpoint. OAuth scope options include webhook_retention.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.groups.deleteWebhookEndpoint({ webhookEndpointId: 'mock-webhookEndpointId', groupId: 'mock-groupId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `webhookEndpointId` | `string` | Yes | The webhook endpoint identifier, as returned by the webhook endpoint creation API or retrieved from fetch webhook endpoints API. |
+| `groupId` | `string` | Yes | The group identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | AdobeSign accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`groups.get`
+
+Retrieves detailed information about the group in Acrobat Sign. OAuth scope options include user_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.groups.get({ groupId: 'mock-groupId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `groupId` | `string` | Yes | The group identifier, as returned by the group creation API or retrieved from the API to fetch groups |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  isDefaultGroup?: boolean | null,
+  created?: string | null,
+  name?: string | null,
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`groups.list`
+
+Retrieves all the groups in an account in Acrobat Sign. OAuth scope options include user_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.groups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `cursor` | `string` | No | Used to navigate through the pages. If not provided, returns the first page. |
+| `pageSize` | `number` | No | Number of intended items in the response page. If not provided, it is decided by the application settings. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  groupInfoList?: {
+    isDefaultGroup?: boolean | null,
+    groupName?: string | null,
+    createdDate?: any | null,
+    groupId?: string | null
+  }[] | null,
+  page?: {
+    nextCursor?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEvents
+
+`groups.listEvents`
+
+Retrieves all events for group in Acrobat Sign. OAuth scope options include user_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.groups.listEvents({ groupId: 'mock-groupId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The group identifier, as returned by the group creation API or retrieved from the API to fetch groups |
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `cursor` | `string` | No | Used to navigate through the pages. If not provided, returns the first page. |
+| `pageSize` | `number` | No | Number of intended items in the response page. If not provided, it is decided by the application settings. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  page?: {
+    nextCursor?: string | null
+  } | null,
+  groupEvents?: {
+    date?: string | null,
+    accountId?: string | null,
+    adminUserId?: string | null,
+    groupEventId?: string | null,
+    groupId?: string | null,
+    event?: string | null,
+    userId?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listUsers
+
+`groups.listUsers`
+
+Retrieves all the users in a group in Acrobat Sign. OAuth scope options include user_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.groups.listUsers({ groupId: 'mock-groupId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `cursor` | `string` | No | Used to navigate through the pages. If not provided, returns the first page. |
+| `pageSize` | `number` | No | Number of intended items in the response page. If not provided, it is decided by the application settings. |
+| `groupId` | `string` | Yes | The group identifier, as returned by the group creation API or retrieved from the API to fetch groups |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  userInfoList?: {
+    firstName?: string | null,
+    lastName?: string | null,
+    isGroupAdmin?: boolean | null,
+    company?: string | null,
+    id?: string | null,
+    email?: string | null
+  }[] | null,
+  page?: {
+    nextCursor?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`groups.update`
+
+Update an existing group in Acrobat Sign. OAuth scope options include user_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.groups.update({ groupId: 'mock-groupId', created: '2026-09-20', name: 'Partnership agreement' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `groupId` | `string` | Yes | The group identifier, as returned by the group creation API or retrieved from the API to fetch groups |
+| `isDefaultGroup` | `boolean` | No | Is the default group for the account |
+| `created` | `string` | Yes | Date of creation of the group. This will be ignored as part of POST or PUT calls. Format would be yyyy-MM-dd'T'HH:mm:ssZ. For example, e.g 2016-02-25T18:46:19Z represents UTC time |
+| `name` | `string` | Yes | Name of the group |
+| `id` | `string` | No | The unique identifier of the Group. This will be returned as part of GET call but is not mandatory to be passed as part of PUT/POST call for groups/&#123;groupId&#125; |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

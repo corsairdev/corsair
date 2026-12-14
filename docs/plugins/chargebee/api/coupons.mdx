@@ -1,0 +1,1088 @@
+---
+title: "Chargebee API: Coupons"
+sidebarTitle: "Coupons"
+description: "Chargebee API reference for Coupons: 9 `chargebee.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## copy
+
+`coupons.copy`
+
+Copy a coupon. Copies a coupon over from one site to another. Copying of archived coupons is not supported. The item prices that are linked to the coupon in the source site are also linked to the coupon in the destination site.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.coupons.copy({ from_site: 'example', id_at_from_site: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `from_site` | `string` | Yes | Your Chargebee site name having the coupon to be copied. **Note:** Unless you are copying from a twin site (acme \\& acme-test are twin sites), [contact support](https://www.chargebee.com/docs/billing/2.0/kb/getting-started/how-to-contact-chargebees-support-team?utm_source=docs_api&utm_medium=content&utm_campaign=support) to have this allow-listed. |
+| `id_at_from_site` | `string` | Yes | Id of the coupon to be copied. The new coupon created in this site will have the same Id. |
+| `id` | `string` | No | Id of copied coupon in this site. |
+| `for_site_merging` | `boolean` | No | If copy action is performed as part of Chargebee site merge action, pass the value as true. **Note:** If this parameter is passed true coupon state, redemptions, coupon set and coupon codes associated with this coupon will be copied. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coupon` | `object \| null` | No | Overview -------- Coupons are deductions applied to invoices or invoice line items. They're designed to be consumed by your customers directly. A coupon deduction can either be for a fixed amount or for a percentage of the amount of the invoice or line item. **Note:** If you wish to provide discounts to your customers via API or the Chargebee app, see [Discounts API](/docs/api/discounts) Order of application of coupons and discounts --------------------------------------------- When both [coupons](/docs/api/coupons) and [discounts](/docs/api/discounts) are applied simultaneously to a [subscription](/docs/api/subscriptions) or [one-time invoice](/docs/api/invoices/create-invoice-for-items-and-one-time-charges), they're applied in the following order: \|---\|---------------------------------------\|-------------------------------------------------------------------------------------\| \| \| **Summary** \| **Description** \| \| 1 \| Line-level, fixed amount coupons \| `coupon` with `apply_on` = `each_specified_item` and `discount_type` = `flat` \| \| 2 \| Line-level, fixed amount discounts \| `discount` with `apply_on` = `specific_item_price` and `type` = `fixed_amount` \| \| 3 \| Line-level, percentage coupons \| `coupon` with `apply_on` = `each_specified_item` and `discount_type` = `percentage` \| \| 4 \| Line-level, percentage discounts \| `discount` with `apply_on` = `specific_item_price` and `type` = `percentage` \| \| 5 \| Invoice-level, fixed amount coupons \| `coupon` with `apply_on` = `invoice_amount` and `discount_type` = `flat` \| \| 6 \| Invoice-level, fixed amount discounts \| `discount` with `apply_on` = `invoice_amount` and `type` = `fixed_amount` \| \| 7 \| Invoice-level, percentage coupons \| `coupon` with `apply_on` = `invoice_amount` and `discount_type` = `percentage` \| \| 8 \| Invoice-level, percentage discounts \| `discount` with `apply_on` = `invoice_amount` and `type` = `percentage` \| For example, consider the following scenario: A subscription is created with: * a plan price of $200 per month * an addon price of $20 per month * a flat $5 invoice discount * a 1% off coupon on the addon * a flat $2 coupon on the invoice The above coupons and discount are applied in the following order: \|---\|---------------------------------------------\|-----------------------------------------------\| \| \| **Discount or coupon applied** \| **Subtotal at each step** \| \| 1 \| Initial subtotal (plan price + addon price) \| $200 + $20 = $220 \| \| 2 \| 1% off coupon on the addon \| $200 + $(20 - 0.02) = $200 + $19.98 = $219.98 \| \| 3 \| Flat $2 coupon on the invoice \| $219.98 - $2 = $217.98 \| \| 4 \| Flat $5 invoice discount \| $217.98 - $5 = **$212.98** \| |
+
+<AccordionGroup>
+<Accordion title="coupon full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  invoice_name?: string | null,
+  discount_type?: string | null,
+  discount_percentage?: number | null,
+  discount_amount?: number | null,
+  discount_quantity?: number | null,
+  currency_code?: string | null,
+  duration_type?: string | null,
+  valid_from?: number | null,
+  valid_till?: number | null,
+  max_redemptions?: number | null,
+  status?: string | null,
+  apply_on?: string | null,
+  created_at?: number | null,
+  archived_at?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  period?: number | null,
+  period_unit?: string | null,
+  redemptions?: number | null,
+  invoice_notes?: string | null,
+  meta_data?: {
+  } | null,
+  deleted?: boolean | null,
+  item_constraints?: {
+    item_type?: string | null,
+    constraint?: string | null,
+    item_price_ids?: any[] | null
+  }[] | null,
+  item_constraint_criteria?: {
+    item_type?: string | null,
+    currencies?: any[] | null,
+    item_family_ids?: any[] | null,
+    item_price_periods?: any[] | null
+  }[] | null,
+  coupon_constraints?: {
+    entity_type?: string | null,
+    type?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`coupons.create`
+
+Create a coupon. This API creates a new coupon for a specific promotion or offers. Product Catalog 1.0 sites only.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.coupons.create({ apply_on: 'invoice_amount', id: 'cust_8gsnbYfsMLds', name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `id` | `string` | Yes | Used to uniquely identify the coupon in your website/application and to integrate with Chargebee. **Note:** When the coupon ID contains a special character; for example: `#`, the API returns an error. Make sure that you [encode](https://www.urlencoder.org/) the coupon ID in the path parameter before making an API call. . |
+| `name` | `string` | Yes | The display name used in web interface for identifying the coupon. **Note:** When the name of the coupon set contains a special character; for example: `#`, the API returns an error. Make sure that you [encode](https://www.urlencoder.org/) the name of the coupon set in the path parameter before making an API call. . |
+| `invoice_name` | `string` | No | Display name used in invoice. If it is not configured then name is used in invoice. |
+| `discount_type` | `fixed_amount \| percentage \| offer_quantity` | No | Specifies the type of discount to be applied. * fixed_amount - A fixed amount is deducted as a discount. The discount amount is specified in [discount_amount](/docs/api/v2/pcv-1/coupons/create-a-coupon#discount_amount). [Learn more](https://www.chargebee.com/docs/1.0/coupons.html#fixed-amount) about `fixed_amount` coupons. * percentage - A percentage of the original price is deducted as a discount. The discount percentage is specified in [discount_percentage](/docs/api/v2/pcv-1/coupons/create-a-coupon#discount_percentage). [Learn more](https://www.chargebee.com/docs/1.0/coupons.html#percentage) about `percentage` coupons. * offer_quantity - A specified number of units of the plan or addon are offered for free. The number of free units is specified in [discount_quantity](/docs/api/v2/pcv-1/coupons/create-a-coupon#discount_quantity). The `offer_quantity` option is valid only when [apply_on](/docs/api/v2/pcv-1/coupons/create-a-coupon#apply_on) is set to `each_specified_item` and the `pricing_model` of the [plan](/docs/api/v2/pcv-1/plans/plan-object#pricing_model) or addon is `per_unit`. [Learn more](https://www.chargebee.com/docs/1.0/coupons.html#offer-quantity) about `offer_quantity` coupons. |
+| `discount_amount` | `number` | No | The value of the deduction. The format of this value depends on the [kind of currency](/docs/api/currencies) . |
+| `currency_code` | `string` | No | The currency code ([ISO 4217 format](https://www.chargebee.com/docs/2.0/supported-currencies.html) ) of the coupon. Applicable for *fixed_amount* coupons alone. |
+| `discount_percentage` | `number` | No | The percentage of the original amount that should be deducted from it. |
+| `discount_quantity` | `number` | No | Specifies the number of free units provided for the [plan](/docs/api/v2/pcv-1/plans) or [addon](/docs/api/v2/pcv-1/addons) , without affecting the total quantity sold. This parameter is applicable only when the [discount_type](/docs/api/v2/pcv-1/coupons/create-a-coupon#discount_type) is set to `offer_quantity` . |
+| `apply_on` | `invoice_amount \| each_specified_item` | Yes | The amount on the invoice to which the coupon is applied. * invoice_amount - The coupon is applied to the invoice `sub_total` . * each_specified_item - The coupon is applied to the `invoice.line_item.amount` that corresponds to the plan or addon specified by `plan_ids` and `addon_ids` . |
+| `duration_type` | `one_time \| forever \| limited_period` | No | Specifies the time duration for which this coupon is attached to the subscription. * forever - The coupon is attached to the subscription and applied on the invoices until explicitly removed. * limited_period - The discount is attached to the subscription and applied on the invoices for a limited duration. This duration starts from the point it is applied to an invoice for the first time and expires after a period specified by `period` and `period_unit` . * one_time - The coupon stays attached to the subscription till it is applied on an invoice **once**. It is removed after that from the subscription. |
+| `duration_month` | `number` | No | **(Deprecated)** The duration of time in months for which the coupon is attached to the subscription. Applicable only when `duration_type` is `limited_period`. **Note:** This parameter has been deprecated. Use `period` and `period_unit` instead. |
+| `valid_till` | `number` | No | Date upto which the coupon can be applied to new subscriptions. |
+| `max_redemptions` | `number` | No | Maximum number of times this coupon can be redeemed. **Note:** If not specified, the coupon can be redeemed an indefinite number of times. . |
+| `invoice_notes` | `string` | No | A customer-facing note added to all invoices associated with this API resource. This note becomes one among [all the notes](/docs/api/invoices/invoice-object#notes) displayed on the invoice PDF. |
+| `meta_data` | `object` | No | A collection of key-value pairs that provides extra information about the coupon. **Note:** There's a character limit of 65,535. [Learn more](/docs/api/v2/pcv-1/advanced-features) . |
+| `included_in_mrr` | `boolean` | No | The coupon is included in MRR calculations for your site. This attribute is only applicable for coupons of `duration_type = one_time` and when the feature is enabled in Chargebee. Note: If the site-level setting is to exclude one-time coupons from MRR calculations, this value is always returned `false` . |
+| `period` | `number` | No | The duration of time for which the coupon is attached to the subscription, in `period_units`. Applicable only when [duration_type](/docs/api/coupons/coupon-object#duration_type) is [limited_period](/docs/api/coupons/coupon-object#duration_type) . |
+| `period_unit` | `day \| week \| month \| year` | No | The unit of time for period. Applicable only when [duration_type](/docs/api/coupons/coupon-object#duration_type) is [limited_period](/docs/api/coupons/coupon-object#duration_type) . * year - A period of 1 calendar year. * month - A period of 1 calendar month. * week - A period of 7 days. * day - A period of 24 hours. |
+| `plan_constraint` | `none \| all \| specific` | No | Plans the coupon can be applied to. * all - Coupon applicable to all plans. * specific - Coupon only applicable to specified plans. If used, it is mandatory to specify the plan(s). * none - Coupon not applicable to any plans. |
+| `addon_constraint` | `none \| all \| specific` | No | Addons the coupon can be applied to. * specific - Coupon only applicable to specified addons. If used, it is mandatory to specify the addon(s). * all - Coupon applicable to all addons. * none - Coupon not applicable to any addons. |
+| `plan_ids` | `string[]` | No | Identifier of the plan. |
+| `addon_ids` | `string[]` | No | Identifier of the addon. |
+| `status` | `active \| archived` | No | Status of the coupon. * active - Can be applied to a subscription. * archived - Cannot be applied to a subscription. Existing associations remain unaffected. |
+
+<AccordionGroup>
+<Accordion title="meta_data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coupon` | `object \| null` | No | Overview -------- Coupons are deductions applied to invoices or invoice line items. They're designed to be consumed by your customers directly. A coupon deduction can either be for a fixed amount or for a percentage of the amount of the invoice or line item. Order of application of coupons ------------------------------- When multiple [coupons](/docs/api/coupons) are applied to a [subscription](/docs/api/subscriptions) or [one-time invoice](/docs/api/v2/pcv-1/invoices/create-an-invoice), they're applied in the following order: \|---\|-------------------------------------\|-------------------------------------------------------------------------------------\| \| \| **Summary** \| **Description** \| \| 1 \| Line-level, fixed amount coupons \| `coupon` with `apply_on` = `each_specified_item` and `discount_type` = `flat` \| \| 2 \| Line-level, percentage coupons \| `coupon` with `apply_on` = `each_specified_item` and `discount_type` = `percentage` \| \| 3 \| Invoice-level, fixed amount coupons \| `coupon` with `apply_on` = `invoice_amount` and `discount_type` = `flat` \| \| 4 \| Invoice-level, percentage coupons \| `coupon` with `apply_on` = `invoice_amount` and `discount_type` = `percentage` \| For example, consider the following scenario: A subscription is created with: * a plan price of $200 per month * an addon price of $20 per month * a flat $5 coupon on the invoice * a 1% off coupon on the addon * a flat $10 coupon on the plan The above coupons are applied in the following order: \|---\|---------------------------------------------\|--------------------------------------------\| \| \| **Discount or coupon applied** \| **Subtotal at each step** \| \| 1 \| Initial subtotal (plan price + addon price) \| $200 + $20 = $220 \| \| 2 \| Flat $10 coupon on the plan \| $(200 - 10) + $20 = $190 + $20 = $210 \| \| 3 \| 1% off coupon on the addon \| $190 + $(20 - 0.2) = $190 + $19.8 = $209.8 \| \| 4 \| Flat $5 coupon on the invoice \| $209.8 - $5 = **$204.8** \| |
+
+<AccordionGroup>
+<Accordion title="coupon full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  invoice_name?: string | null,
+  discount_type?: string | null,
+  discount_percentage?: number | null,
+  discount_amount?: number | null,
+  discount_quantity?: number | null,
+  currency_code?: string | null,
+  duration_type?: string | null,
+  valid_till?: number | null,
+  max_redemptions?: number | null,
+  status?: string | null,
+  apply_on?: string | null,
+  plan_constraint?: string | null,
+  addon_constraint?: string | null,
+  created_at?: number | null,
+  archived_at?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  included_in_mrr?: boolean | null,
+  period?: number | null,
+  period_unit?: string | null,
+  plan_ids?: string[] | null,
+  addon_ids?: string[] | null,
+  redemptions?: number | null,
+  invoice_notes?: string | null,
+  meta_data?: {
+  } | null,
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createForItems
+
+`coupons.createForItems`
+
+Create a coupon for items. This API creates a new coupon for a specific promotion or offers.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.coupons.createForItems({ apply_on: 'invoice_amount', id: 'cust_8gsnbYfsMLds', name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `id` | `string` | Yes | Used to uniquely identify the coupon in your website/application and to integrate with Chargebee. **Note:** When the coupon ID contains a special character; for example: `#`, the API returns an error. Make sure that you [encode](https://www.urlencoder.org/) the coupon ID in the path parameter before making an API call. . |
+| `name` | `string` | Yes | The display name used in web interface for identifying the coupon. **Note:** When the name of the coupon set contains a special character; for example: `#`, the API returns an error. Make sure that you [encode](https://www.urlencoder.org/) the name of the coupon set in the path parameter before making an API call. . |
+| `invoice_name` | `string` | No | Display name used in invoice. If it is not configured then name is used in invoice. |
+| `discount_type` | `fixed_amount \| percentage \| offer_quantity` | No | Specifies the type of discount to be applied. * percentage - A percentage of the original price is deducted as a discount. The discount percentage is specified in [discount_percentage](/docs/api/coupons/create-a-coupon-for-items#discount_percentage). [Learn more](https://www.chargebee.com/docs/2.0/coupons.html#percentage-coupons) about `percentage` coupons. * fixed_amount - A fixed amount is deducted as a discount. The discount amount is specified in [discount_amount](/docs/api/coupons/create-a-coupon-for-items#discount_amount). [Learn more](https://www.chargebee.com/docs/2.0/coupons.html#fixed-amount-coupons) about `fixed_amount` coupons. * offer_quantity - A specified number of units of the item price are offered for free. The number of free units is specified in [discount_quantity](/docs/api/coupons/create-a-coupon-for-items#discount_quantity). The `offer_quantity` option is valid only when [apply_on](/docs/api/coupons/create-a-coupon-for-items#apply_on) is set to `each_specified_item` and the [pricing_model](/docs/api/item_prices/item_price-object#pricing_model) of the item price is `per_unit`. [Learn more](https://www.chargebee.com/docs/2.0/coupons.html#offer-quantity-coupons) about `offer_quantity` coupons. |
+| `discount_amount` | `number` | No | The value of the deduction. The format of this value depends on the [kind of currency](/docs/api/currencies) . |
+| `currency_code` | `string` | No | The currency code ([ISO 4217 format](https://www.chargebee.com/docs/2.0/supported-currencies.html) ) of the coupon. Applicable for *fixed_amount* coupons alone. |
+| `discount_percentage` | `number` | No | The percentage of the original amount that should be deducted from it. |
+| `discount_quantity` | `number` | No | Specifies the number of free units provided for the [item price](/docs/api/item_prices) , without affecting the total quantity sold. This parameter is applicable only when the [discount_type](/docs/api/coupons/create-a-coupon-for-items#discount_type) is set to `offer_quantity` . |
+| `apply_on` | `invoice_amount \| each_specified_item` | Yes | The amount on the invoice to which the coupon is applied. * invoice_amount - The coupon is applied to the invoice `sub_total` . * each_specified_item - Applies the coupon to specified items (plans, addons, or charges), with the discount applied to each matching `invoice.line_item.amount`. Requires applicability to be configured using [`item_constraints`](/docs/api/coupons/create-a-coupon-for-items#item_constraints)---for example `all`, `criteria`, or `specific` with `item_price_ids`. When you attach this coupon to a subscription, at least one of that subscription's plans, addons, or charges must match those rules. If none do, the request fails. |
+| `duration_type` | `one_time \| forever \| limited_period` | No | Specifies the time duration for which this coupon is attached to the subscription. * forever - The coupon is attached to the subscription and applied on the invoices until explicitly removed. * one_time - The coupon stays attached to the subscription till it is applied on an invoice **once**. It is removed after that from the subscription. * limited_period - The discount is attached to the subscription and applied on the invoices for a limited duration. This duration starts from the point it is applied to an invoice for the first time and expires after a period specified by `period` and `period_unit` . |
+| `duration_month` | `number` | No | **(Deprecated)** The duration of time in months for which the coupon is attached to the subscription. Applicable only when `duration_type` is `limited_period`. **Note:** This parameter has been deprecated. Use `period` and `period_unit` instead. |
+| `valid_from` | `number` | No | The date from which the coupon can be applied to subscriptions. |
+| `valid_till` | `number` | No | Date upto which the coupon can be applied to new subscriptions. |
+| `max_redemptions` | `number` | No | Maximum number of times this coupon can be redeemed. **Note:** If not specified, the coupon can be redeemed an indefinite number of times. . |
+| `invoice_notes` | `string` | No | A customer-facing note added to all invoices associated with this API resource. This note becomes one among [all the notes](/docs/api/invoices/invoice-object#notes) displayed on the invoice PDF. |
+| `meta_data` | `object` | No | A collection of key-value pairs that provides extra information about the coupon. **Note:** There's a character limit of 65,535. [Learn more](/docs/api/advanced-features) . |
+| `included_in_mrr` | `boolean` | No | The coupon is included in MRR calculations for your site. This attribute is only applicable for coupons of `duration_type = one_time` and when the feature is enabled in Chargebee. Note: If the site-level setting is to exclude one-time coupons from MRR calculations, this value is always returned `false` . |
+| `period` | `number` | No | The duration of time for which the coupon is attached to the subscription, in `period_units`. Applicable only when [duration_type](/docs/api/coupons/coupon-object#duration_type) is [limited_period](/docs/api/coupons/coupon-object#duration_type) . |
+| `period_unit` | `day \| week \| month \| year` | No | The unit of time for period. Applicable only when [duration_type](/docs/api/coupons/coupon-object#duration_type) is [limited_period](/docs/api/coupons/coupon-object#duration_type) . * month - A period of 1 calendar month. * week - A period of 7 days. * year - A period of 1 calendar year. * day - A period of 24 hours. |
+| `status` | `active \| archived` | No | Status of the coupon. * archived - Cannot be applied to a subscription. Existing associations remain unaffected. * active - Can be applied to a subscription. |
+| `item_constraints` | `object` | No | Parameters for item_constraints |
+| `item_constraint_criteria` | `object` | No | Parameters for item_constraint_criteria |
+| `coupon_constraints` | `object` | No | Parameters for `coupon_constraints`. Multiple `coupon_constraints` can be passed by specifying unique indices. |
+
+<AccordionGroup>
+<Accordion title="meta_data full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="item_constraints full type">
+
+```text
+{
+  constraint: (none | all | specific | criteria)[],
+  item_type: (plan | addon | charge)[],
+  item_price_ids?: any[][]
+}
+```
+</Accordion>
+
+<Accordion title="item_constraint_criteria full type">
+
+```text
+{
+  item_type?: (plan | addon | charge)[],
+  item_family_ids?: any[][],
+  currencies?: any[][],
+  item_price_periods?: any[][]
+}
+```
+</Accordion>
+
+<Accordion title="coupon_constraints full type">
+
+```text
+{
+  entity_type: customer[],
+  type: (max_redemptions | unique_by | existing_customer | new_customer)[],
+  value?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coupon` | `object \| null` | No | Overview -------- Coupons are deductions applied to invoices or invoice line items. They're designed to be consumed by your customers directly. A coupon deduction can either be for a fixed amount or for a percentage of the amount of the invoice or line item. **Note:** If you wish to provide discounts to your customers via API or the Chargebee app, see [Discounts API](/docs/api/discounts) Order of application of coupons and discounts --------------------------------------------- When both [coupons](/docs/api/coupons) and [discounts](/docs/api/discounts) are applied simultaneously to a [subscription](/docs/api/subscriptions) or [one-time invoice](/docs/api/invoices/create-invoice-for-items-and-one-time-charges), they're applied in the following order: \|---\|---------------------------------------\|-------------------------------------------------------------------------------------\| \| \| **Summary** \| **Description** \| \| 1 \| Line-level, fixed amount coupons \| `coupon` with `apply_on` = `each_specified_item` and `discount_type` = `flat` \| \| 2 \| Line-level, fixed amount discounts \| `discount` with `apply_on` = `specific_item_price` and `type` = `fixed_amount` \| \| 3 \| Line-level, percentage coupons \| `coupon` with `apply_on` = `each_specified_item` and `discount_type` = `percentage` \| \| 4 \| Line-level, percentage discounts \| `discount` with `apply_on` = `specific_item_price` and `type` = `percentage` \| \| 5 \| Invoice-level, fixed amount coupons \| `coupon` with `apply_on` = `invoice_amount` and `discount_type` = `flat` \| \| 6 \| Invoice-level, fixed amount discounts \| `discount` with `apply_on` = `invoice_amount` and `type` = `fixed_amount` \| \| 7 \| Invoice-level, percentage coupons \| `coupon` with `apply_on` = `invoice_amount` and `discount_type` = `percentage` \| \| 8 \| Invoice-level, percentage discounts \| `discount` with `apply_on` = `invoice_amount` and `type` = `percentage` \| For example, consider the following scenario: A subscription is created with: * a plan price of $200 per month * an addon price of $20 per month * a flat $5 invoice discount * a 1% off coupon on the addon * a flat $2 coupon on the invoice The above coupons and discount are applied in the following order: \|---\|---------------------------------------------\|-----------------------------------------------\| \| \| **Discount or coupon applied** \| **Subtotal at each step** \| \| 1 \| Initial subtotal (plan price + addon price) \| $200 + $20 = $220 \| \| 2 \| 1% off coupon on the addon \| $200 + $(20 - 0.02) = $200 + $19.98 = $219.98 \| \| 3 \| Flat $2 coupon on the invoice \| $219.98 - $2 = $217.98 \| \| 4 \| Flat $5 invoice discount \| $217.98 - $5 = **$212.98** \| |
+
+<AccordionGroup>
+<Accordion title="coupon full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  invoice_name?: string | null,
+  discount_type?: string | null,
+  discount_percentage?: number | null,
+  discount_amount?: number | null,
+  discount_quantity?: number | null,
+  currency_code?: string | null,
+  duration_type?: string | null,
+  valid_from?: number | null,
+  valid_till?: number | null,
+  max_redemptions?: number | null,
+  status?: string | null,
+  apply_on?: string | null,
+  created_at?: number | null,
+  archived_at?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  period?: number | null,
+  period_unit?: string | null,
+  redemptions?: number | null,
+  invoice_notes?: string | null,
+  meta_data?: {
+  } | null,
+  deleted?: boolean | null,
+  item_constraints?: {
+    item_type?: string | null,
+    constraint?: string | null,
+    item_price_ids?: any[] | null
+  }[] | null,
+  item_constraint_criteria?: {
+    item_type?: string | null,
+    currencies?: any[] | null,
+    item_family_ids?: any[] | null,
+    item_price_periods?: any[] | null
+  }[] | null,
+  coupon_constraints?: {
+    entity_type?: string | null,
+    type?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`coupons.delete`
+
+Delete a coupon. If no Subscriptions/Invoices are linked to this Coupon, the Coupon will be deleted from your Chargebee site. This action cannot be undone. To ensure that existing Subscriptions/Invoices are not affected, Coupons associated with them will not be deleted, but moved to "Archived" state.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chargebee.api.coupons.delete({ couponId: 'WELCOME10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `couponId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coupon` | `object \| null` | No | Overview -------- Coupons are deductions applied to invoices or invoice line items. They're designed to be consumed by your customers directly. A coupon deduction can either be for a fixed amount or for a percentage of the amount of the invoice or line item. **Note:** If you wish to provide discounts to your customers via API or the Chargebee app, see [Discounts API](/docs/api/discounts) Order of application of coupons and discounts --------------------------------------------- When both [coupons](/docs/api/coupons) and [discounts](/docs/api/discounts) are applied simultaneously to a [subscription](/docs/api/subscriptions) or [one-time invoice](/docs/api/invoices/create-invoice-for-items-and-one-time-charges), they're applied in the following order: \|---\|---------------------------------------\|-------------------------------------------------------------------------------------\| \| \| **Summary** \| **Description** \| \| 1 \| Line-level, fixed amount coupons \| `coupon` with `apply_on` = `each_specified_item` and `discount_type` = `flat` \| \| 2 \| Line-level, fixed amount discounts \| `discount` with `apply_on` = `specific_item_price` and `type` = `fixed_amount` \| \| 3 \| Line-level, percentage coupons \| `coupon` with `apply_on` = `each_specified_item` and `discount_type` = `percentage` \| \| 4 \| Line-level, percentage discounts \| `discount` with `apply_on` = `specific_item_price` and `type` = `percentage` \| \| 5 \| Invoice-level, fixed amount coupons \| `coupon` with `apply_on` = `invoice_amount` and `discount_type` = `flat` \| \| 6 \| Invoice-level, fixed amount discounts \| `discount` with `apply_on` = `invoice_amount` and `type` = `fixed_amount` \| \| 7 \| Invoice-level, percentage coupons \| `coupon` with `apply_on` = `invoice_amount` and `discount_type` = `percentage` \| \| 8 \| Invoice-level, percentage discounts \| `discount` with `apply_on` = `invoice_amount` and `type` = `percentage` \| For example, consider the following scenario: A subscription is created with: * a plan price of $200 per month * an addon price of $20 per month * a flat $5 invoice discount * a 1% off coupon on the addon * a flat $2 coupon on the invoice The above coupons and discount are applied in the following order: \|---\|---------------------------------------------\|-----------------------------------------------\| \| \| **Discount or coupon applied** \| **Subtotal at each step** \| \| 1 \| Initial subtotal (plan price + addon price) \| $200 + $20 = $220 \| \| 2 \| 1% off coupon on the addon \| $200 + $(20 - 0.02) = $200 + $19.98 = $219.98 \| \| 3 \| Flat $2 coupon on the invoice \| $219.98 - $2 = $217.98 \| \| 4 \| Flat $5 invoice discount \| $217.98 - $5 = **$212.98** \| |
+
+<AccordionGroup>
+<Accordion title="coupon full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  invoice_name?: string | null,
+  discount_type?: string | null,
+  discount_percentage?: number | null,
+  discount_amount?: number | null,
+  discount_quantity?: number | null,
+  currency_code?: string | null,
+  duration_type?: string | null,
+  valid_from?: number | null,
+  valid_till?: number | null,
+  max_redemptions?: number | null,
+  status?: string | null,
+  apply_on?: string | null,
+  created_at?: number | null,
+  archived_at?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  period?: number | null,
+  period_unit?: string | null,
+  redemptions?: number | null,
+  invoice_notes?: string | null,
+  meta_data?: {
+  } | null,
+  deleted?: boolean | null,
+  item_constraints?: {
+    item_type?: string | null,
+    constraint?: string | null,
+    item_price_ids?: any[] | null
+  }[] | null,
+  item_constraint_criteria?: {
+    item_type?: string | null,
+    currencies?: any[] | null,
+    item_family_ids?: any[] | null,
+    item_price_periods?: any[] | null
+  }[] | null,
+  coupon_constraints?: {
+    entity_type?: string | null,
+    type?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`coupons.get`
+
+Retrieve a coupon. This API retrieves a specific coupon using the coupon ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.coupons.get({ couponId: 'WELCOME10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `couponId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coupon` | `object \| null` | No | Overview -------- Coupons are deductions applied to invoices or invoice line items. They're designed to be consumed by your customers directly. A coupon deduction can either be for a fixed amount or for a percentage of the amount of the invoice or line item. **Note:** If you wish to provide discounts to your customers via API or the Chargebee app, see [Discounts API](/docs/api/discounts) Order of application of coupons and discounts --------------------------------------------- When both [coupons](/docs/api/coupons) and [discounts](/docs/api/discounts) are applied simultaneously to a [subscription](/docs/api/subscriptions) or [one-time invoice](/docs/api/invoices/create-invoice-for-items-and-one-time-charges), they're applied in the following order: \|---\|---------------------------------------\|-------------------------------------------------------------------------------------\| \| \| **Summary** \| **Description** \| \| 1 \| Line-level, fixed amount coupons \| `coupon` with `apply_on` = `each_specified_item` and `discount_type` = `flat` \| \| 2 \| Line-level, fixed amount discounts \| `discount` with `apply_on` = `specific_item_price` and `type` = `fixed_amount` \| \| 3 \| Line-level, percentage coupons \| `coupon` with `apply_on` = `each_specified_item` and `discount_type` = `percentage` \| \| 4 \| Line-level, percentage discounts \| `discount` with `apply_on` = `specific_item_price` and `type` = `percentage` \| \| 5 \| Invoice-level, fixed amount coupons \| `coupon` with `apply_on` = `invoice_amount` and `discount_type` = `flat` \| \| 6 \| Invoice-level, fixed amount discounts \| `discount` with `apply_on` = `invoice_amount` and `type` = `fixed_amount` \| \| 7 \| Invoice-level, percentage coupons \| `coupon` with `apply_on` = `invoice_amount` and `discount_type` = `percentage` \| \| 8 \| Invoice-level, percentage discounts \| `discount` with `apply_on` = `invoice_amount` and `type` = `percentage` \| For example, consider the following scenario: A subscription is created with: * a plan price of $200 per month * an addon price of $20 per month * a flat $5 invoice discount * a 1% off coupon on the addon * a flat $2 coupon on the invoice The above coupons and discount are applied in the following order: \|---\|---------------------------------------------\|-----------------------------------------------\| \| \| **Discount or coupon applied** \| **Subtotal at each step** \| \| 1 \| Initial subtotal (plan price + addon price) \| $200 + $20 = $220 \| \| 2 \| 1% off coupon on the addon \| $200 + $(20 - 0.02) = $200 + $19.98 = $219.98 \| \| 3 \| Flat $2 coupon on the invoice \| $219.98 - $2 = $217.98 \| \| 4 \| Flat $5 invoice discount \| $217.98 - $5 = **$212.98** \| |
+
+<AccordionGroup>
+<Accordion title="coupon full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  invoice_name?: string | null,
+  discount_type?: string | null,
+  discount_percentage?: number | null,
+  discount_amount?: number | null,
+  discount_quantity?: number | null,
+  currency_code?: string | null,
+  duration_type?: string | null,
+  valid_from?: number | null,
+  valid_till?: number | null,
+  max_redemptions?: number | null,
+  status?: string | null,
+  apply_on?: string | null,
+  created_at?: number | null,
+  archived_at?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  period?: number | null,
+  period_unit?: string | null,
+  redemptions?: number | null,
+  invoice_notes?: string | null,
+  meta_data?: {
+  } | null,
+  deleted?: boolean | null,
+  item_constraints?: {
+    item_type?: string | null,
+    constraint?: string | null,
+    item_price_ids?: any[] | null
+  }[] | null,
+  item_constraint_criteria?: {
+    item_type?: string | null,
+    currencies?: any[] | null,
+    item_family_ids?: any[] | null,
+    item_price_periods?: any[] | null
+  }[] | null,
+  coupon_constraints?: {
+    entity_type?: string | null,
+    type?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`coupons.list`
+
+List coupons. List all the available coupons that are created for a specific promotion or offers. You can find list of coupon codes that are currently active, expired, archived or deleted.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.coupons.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `limit` | `number` | No | The number of resources to be returned. |
+| `offset` | `string` | No | Determines your position in the list for pagination. To ensure that the next page is retrieved correctly, always set `offset` to the value of `next_offset` obtained in the previous iteration of the API call. |
+| `id` | `object` | No | optional, string filter Used to uniquely identify the coupon in your website/application and to integrate with Chargebee. **Note:** When the coupon ID contains a special character; for example: `#`, the API returns an error. Make sure that you [encode](https://www.urlencoder.org/) the coupon ID in the path parameter before making an API call. . **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *id\\[is\\] = "OFF2008"* |
+| `name` | `object` | No | optional, string filter The display name used in web interface for identifying the coupon. **Note:** When the name of the coupon set contains a special character; for example: `#`, the API returns an error. Make sure that you [encode](https://www.urlencoder.org/) the name of the coupon set in the path parameter before making an API call. . **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *name\\[is_not\\] = "Offer 10"* |
+| `discount_type` | `object` | No | optional, enumerated string filter The type of deduction. Possible values are : fixed_amount, percentage. **Supported operators :** is, is_not, in, not_in **Example →** *discount_type\\[is\\] = "fixed_amount"* |
+| `duration_type` | `object` | No | optional, enumerated string filter Specifies the time duration for which this coupon is attached to the subscription. Possible values are : one_time, forever, limited_period. **Supported operators :** is, is_not, in, not_in **Example →** *duration_type\\[is\\] = "forever"* |
+| `status` | `object` | No | optional, enumerated string filter Status of the coupon. Possible values are : active, expired, archived, deleted. **Supported operators :** is, is_not, in, not_in **Example →** *status\\[is_not\\] = "active"* |
+| `apply_on` | `object` | No | optional, enumerated string filter The amount on the invoice to which the coupon is applied. Possible values are : invoice_amount, each_specified_item. **Supported operators :** is, is_not, in, not_in **Example →** *apply_on\\[is\\] = "invoice_amount"* |
+| `created_at` | `object` | No | optional, timestamp(UTC) in seconds filter Timestamp indicating when this coupon is created. **Supported operators :** after, before, on, between **Example →** *created_at\\[before\\] = "145222875"* |
+| `updated_at` | `object` | No | optional, timestamp(UTC) in seconds filter To filter based on updated at. This attribute will be present only if the resource has been updated after 2016-11-09. **Supported operators :** after, before, on, between **Example →** *updated_at\\[on\\] = "1243545465"* |
+| `sort_by` | `object` | No | optional, string filter Sorts based on the specified attribute. **Supported attributes :** created_at **Supported sort-orders :** asc, desc **Example →** *sort_by\\[asc\\] = "created_at"* This will sort the result based on the 'created_at' attribute in ascending(earliest first) order. |
+| `currency_code` | `object` | No | optional, string filter The currency code ([ISO 4217 format](https://www.chargebee.com/docs/supported-currencies.html) ) of the coupon. Applicable for *fixed_amount* coupons alone. **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *currency_code\\[is\\] = "USD"* |
+| `applicable_item_price_ids` | `object` | No | optional, string filter List of itemPrice ids for which these coupons are applicable. **Supported operators :** in, is **Example →** *applicable_item_price_ids\\[is\\] = "day-pass-USD"* |
+
+<AccordionGroup>
+<Accordion title="id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="name full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="discount_type full type">
+
+```text
+{
+  is?: fixed_amount | percentage | offer_quantity,
+  is_not?: fixed_amount | percentage | offer_quantity,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="duration_type full type">
+
+```text
+{
+  is?: one_time | forever | limited_period,
+  is_not?: one_time | forever | limited_period,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  is?: active | expired | archived | deleted | future,
+  is_not?: active | expired | archived | deleted | future,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="apply_on full type">
+
+```text
+{
+  is?: invoice_amount | each_specified_item,
+  is_not?: invoice_amount | each_specified_item,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="created_at full type">
+
+```text
+{
+  after?: string,
+  before?: string,
+  on?: string,
+  between?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  after?: string,
+  before?: string,
+  on?: string,
+  between?: string
+}
+```
+</Accordion>
+
+<Accordion title="sort_by full type">
+
+```text
+{
+  asc?: created_at,
+  desc?: created_at
+}
+```
+</Accordion>
+
+<Accordion title="currency_code full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="applicable_item_price_ids full type">
+
+```text
+{
+  is?: string,
+  in?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | — |
+| `next_offset` | `string \| null` | No | This attribute is returned only if more resources are present. To fetch the next set of resources use this value for the input parameter `offset`. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  coupon?: {
+    id?: string | null,
+    name?: string | null,
+    invoice_name?: string | null,
+    discount_type?: string | null,
+    discount_percentage?: number | null,
+    discount_amount?: number | null,
+    discount_quantity?: number | null,
+    currency_code?: string | null,
+    duration_type?: string | null,
+    valid_from?: number | null,
+    valid_till?: number | null,
+    max_redemptions?: number | null,
+    status?: string | null,
+    apply_on?: string | null,
+    created_at?: number | null,
+    archived_at?: number | null,
+    resource_version?: number | null,
+    updated_at?: number | null,
+    period?: number | null,
+    period_unit?: string | null,
+    redemptions?: number | null,
+    invoice_notes?: string | null,
+    meta_data?: {
+    } | null,
+    deleted?: boolean | null,
+    item_constraints?: {
+      item_type?: string | null,
+      constraint?: string | null,
+      item_price_ids?: any[] | null
+    }[] | null,
+    item_constraint_criteria?: {
+      item_type?: string | null,
+      currencies?: any[] | null,
+      item_family_ids?: any[] | null,
+      item_price_periods?: any[] | null
+    }[] | null,
+    coupon_constraints?: {
+      entity_type?: string | null,
+      type?: string | null,
+      value?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unarchive
+
+`coupons.unarchive`
+
+Unarchive a coupon. This API unarchives a specific coupon using the coupon ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.coupons.unarchive({ couponId: 'WELCOME10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `couponId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coupon` | `object \| null` | No | Overview -------- Coupons are deductions applied to invoices or invoice line items. They're designed to be consumed by your customers directly. A coupon deduction can either be for a fixed amount or for a percentage of the amount of the invoice or line item. **Note:** If you wish to provide discounts to your customers via API or the Chargebee app, see [Discounts API](/docs/api/discounts) Order of application of coupons and discounts --------------------------------------------- When both [coupons](/docs/api/coupons) and [discounts](/docs/api/discounts) are applied simultaneously to a [subscription](/docs/api/subscriptions) or [one-time invoice](/docs/api/invoices/create-invoice-for-items-and-one-time-charges), they're applied in the following order: \|---\|---------------------------------------\|-------------------------------------------------------------------------------------\| \| \| **Summary** \| **Description** \| \| 1 \| Line-level, fixed amount coupons \| `coupon` with `apply_on` = `each_specified_item` and `discount_type` = `flat` \| \| 2 \| Line-level, fixed amount discounts \| `discount` with `apply_on` = `specific_item_price` and `type` = `fixed_amount` \| \| 3 \| Line-level, percentage coupons \| `coupon` with `apply_on` = `each_specified_item` and `discount_type` = `percentage` \| \| 4 \| Line-level, percentage discounts \| `discount` with `apply_on` = `specific_item_price` and `type` = `percentage` \| \| 5 \| Invoice-level, fixed amount coupons \| `coupon` with `apply_on` = `invoice_amount` and `discount_type` = `flat` \| \| 6 \| Invoice-level, fixed amount discounts \| `discount` with `apply_on` = `invoice_amount` and `type` = `fixed_amount` \| \| 7 \| Invoice-level, percentage coupons \| `coupon` with `apply_on` = `invoice_amount` and `discount_type` = `percentage` \| \| 8 \| Invoice-level, percentage discounts \| `discount` with `apply_on` = `invoice_amount` and `type` = `percentage` \| For example, consider the following scenario: A subscription is created with: * a plan price of $200 per month * an addon price of $20 per month * a flat $5 invoice discount * a 1% off coupon on the addon * a flat $2 coupon on the invoice The above coupons and discount are applied in the following order: \|---\|---------------------------------------------\|-----------------------------------------------\| \| \| **Discount or coupon applied** \| **Subtotal at each step** \| \| 1 \| Initial subtotal (plan price + addon price) \| $200 + $20 = $220 \| \| 2 \| 1% off coupon on the addon \| $200 + $(20 - 0.02) = $200 + $19.98 = $219.98 \| \| 3 \| Flat $2 coupon on the invoice \| $219.98 - $2 = $217.98 \| \| 4 \| Flat $5 invoice discount \| $217.98 - $5 = **$212.98** \| |
+
+<AccordionGroup>
+<Accordion title="coupon full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  invoice_name?: string | null,
+  discount_type?: string | null,
+  discount_percentage?: number | null,
+  discount_amount?: number | null,
+  discount_quantity?: number | null,
+  currency_code?: string | null,
+  duration_type?: string | null,
+  valid_from?: number | null,
+  valid_till?: number | null,
+  max_redemptions?: number | null,
+  status?: string | null,
+  apply_on?: string | null,
+  created_at?: number | null,
+  archived_at?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  period?: number | null,
+  period_unit?: string | null,
+  redemptions?: number | null,
+  invoice_notes?: string | null,
+  meta_data?: {
+  } | null,
+  deleted?: boolean | null,
+  item_constraints?: {
+    item_type?: string | null,
+    constraint?: string | null,
+    item_price_ids?: any[] | null
+  }[] | null,
+  item_constraint_criteria?: {
+    item_type?: string | null,
+    currencies?: any[] | null,
+    item_family_ids?: any[] | null,
+    item_price_periods?: any[] | null
+  }[] | null,
+  coupon_constraints?: {
+    entity_type?: string | null,
+    type?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`coupons.update`
+
+Update a coupon. When updating coupons that are already linked to an invoice or subscription you can only update the following parameters: * name * invoice name * plan_constraint - Applicable when apply_on is set as each_specified_item. Allows change from none to all, none to specific, and specific to all. Product Catalog 1.0 sites only.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.coupons.update({ couponId: 'WELCOME10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `couponId` | `string` | Yes | — |
+| `name` | `string` | No | The display name used in web interface for identifying the coupon. **Note:** When the name of the coupon set contains a special character; for example: `#`, the API returns an error. Make sure that you [encode](https://www.urlencoder.org/) the name of the coupon set in the path parameter before making an API call. . |
+| `invoice_name` | `string` | No | Display name used in invoice. If it is not configured then name is used in invoice. |
+| `discount_type` | `fixed_amount \| percentage \| offer_quantity` | No | Specifies the type of discount to be applied. * fixed_amount - A fixed amount is deducted as a discount. The discount amount is specified in [discount_amount](/docs/api/v2/pcv-1/coupons/update-a-coupon#discount_amount). [Learn more](https://www.chargebee.com/docs/1.0/coupons.html#fixed-amount) about `fixed_amount` coupons. * percentage - A percentage of the original price is deducted as a discount. The discount percentage is specified in [discount_percentage](/docs/api/v2/pcv-1/coupons/update-a-coupon#discount_percentage). [Learn more](https://www.chargebee.com/docs/1.0/coupons.html#percentage) about `percentage` coupons. * offer_quantity - A specified number of units of the plan or addon are offered for free. The number of free units is specified in [discount_quantity](/docs/api/v2/pcv-1/coupons/update-a-coupon#discount_quantity). The `offer_quantity` option is valid only when [apply_on](/docs/api/v2/pcv-1/coupons/update-a-coupon#apply_on) is set to `each_specified_item` and the `pricing_model` of the [plan](/docs/api/v2/pcv-1/plans/plan-object#pricing_model) or addon is `per_unit`. [Learn more](https://www.chargebee.com/docs/1.0/coupons.html#offer-quantity) about `offer_quantity` coupons. |
+| `discount_amount` | `number` | No | The value of the deduction. The format of this value depends on the [kind of currency](/docs/api/currencies) . |
+| `currency_code` | `string` | No | The currency code ([ISO 4217 format](https://www.chargebee.com/docs/2.0/supported-currencies.html) ) of the coupon. Applicable for *fixed_amount* coupons alone. |
+| `discount_percentage` | `number` | No | The percentage of the original amount that should be deducted from it. |
+| `discount_quantity` | `number` | No | Specifies the number of free units provided for the [plan](/docs/api/v2/pcv-1/plans) or [addon](/docs/api/v2/pcv-1/addons) , without affecting the total quantity sold. This parameter is applicable only when the [discount_type](/docs/api/v2/pcv-1/coupons/update-a-coupon#discount_type) is set to `offer_quantity` . |
+| `apply_on` | `invoice_amount \| each_specified_item` | No | The amount on the invoice to which the coupon is applied. * invoice_amount - The coupon is applied to the invoice `sub_total` . * each_specified_item - The coupon is applied to the `invoice.line_item.amount` that corresponds to the plan or addon specified by `plan_ids` and `addon_ids` . |
+| `duration_type` | `one_time \| forever \| limited_period` | No | Specifies the time duration for which this coupon is attached to the subscription. * forever - The coupon is attached to the subscription and applied on the invoices until explicitly removed. * limited_period - The discount is attached to the subscription and applied on the invoices for a limited duration. This duration starts from the point it is applied to an invoice for the first time and expires after a period specified by `period` and `period_unit` . * one_time - The coupon stays attached to the subscription till it is applied on an invoice **once**. It is removed after that from the subscription. |
+| `duration_month` | `number` | No | **(Deprecated)** The duration of time in months for which the coupon is attached to the subscription. Applicable only when `duration_type` is `limited_period`. **Note:** This parameter has been deprecated. Use `period` and `period_unit` instead. |
+| `valid_till` | `number` | No | Date upto which the coupon can be applied to new subscriptions. |
+| `max_redemptions` | `number` | No | Maximum number of times this coupon can be redeemed. **Note:** If not specified, the coupon can be redeemed an indefinite number of times. . |
+| `invoice_notes` | `string` | No | A customer-facing note added to all invoices associated with this API resource. This note becomes one among [all the notes](/docs/api/invoices/invoice-object#notes) displayed on the invoice PDF. |
+| `meta_data` | `object` | No | A collection of key-value pairs that provides extra information about the coupon. **Note:** There's a character limit of 65,535. [Learn more](/docs/api/v2/pcv-1/advanced-features) . |
+| `included_in_mrr` | `boolean` | No | The coupon is included in MRR calculations for your site. This attribute is only applicable for coupons of `duration_type = one_time` and when the feature is enabled in Chargebee. Note: If the site-level setting is to exclude one-time coupons from MRR calculations, this value is always returned `false` . |
+| `period` | `number` | No | The duration of time for which the coupon is attached to the subscription, in `period_units`. Applicable only when [duration_type](/docs/api/coupons/coupon-object#duration_type) is [limited_period](/docs/api/coupons/coupon-object#duration_type) . |
+| `period_unit` | `day \| week \| month \| year` | No | The unit of time for period. Applicable only when [duration_type](/docs/api/coupons/coupon-object#duration_type) is [limited_period](/docs/api/coupons/coupon-object#duration_type) . * year - A period of 1 calendar year. * month - A period of 1 calendar month. * week - A period of 7 days. * day - A period of 24 hours. |
+| `plan_constraint` | `none \| all \| specific` | No | Plans the coupon can be applied to. * all - Coupon applicable to all plans. * specific - Coupon only applicable to specified plans. If used, it is mandatory to specify the plan(s). * none - Coupon not applicable to any plans. |
+| `addon_constraint` | `none \| all \| specific` | No | Addons the coupon can be applied to. * specific - Coupon only applicable to specified addons. If used, it is mandatory to specify the addon(s). * all - Coupon applicable to all addons. * none - Coupon not applicable to any addons. |
+| `plan_ids` | `string[]` | No | Identifier of the plan. |
+| `addon_ids` | `string[]` | No | Identifier of the addon. |
+
+<AccordionGroup>
+<Accordion title="meta_data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coupon` | `object \| null` | No | Overview -------- Coupons are deductions applied to invoices or invoice line items. They're designed to be consumed by your customers directly. A coupon deduction can either be for a fixed amount or for a percentage of the amount of the invoice or line item. Order of application of coupons ------------------------------- When multiple [coupons](/docs/api/coupons) are applied to a [subscription](/docs/api/subscriptions) or [one-time invoice](/docs/api/v2/pcv-1/invoices/create-an-invoice), they're applied in the following order: \|---\|-------------------------------------\|-------------------------------------------------------------------------------------\| \| \| **Summary** \| **Description** \| \| 1 \| Line-level, fixed amount coupons \| `coupon` with `apply_on` = `each_specified_item` and `discount_type` = `flat` \| \| 2 \| Line-level, percentage coupons \| `coupon` with `apply_on` = `each_specified_item` and `discount_type` = `percentage` \| \| 3 \| Invoice-level, fixed amount coupons \| `coupon` with `apply_on` = `invoice_amount` and `discount_type` = `flat` \| \| 4 \| Invoice-level, percentage coupons \| `coupon` with `apply_on` = `invoice_amount` and `discount_type` = `percentage` \| For example, consider the following scenario: A subscription is created with: * a plan price of $200 per month * an addon price of $20 per month * a flat $5 coupon on the invoice * a 1% off coupon on the addon * a flat $10 coupon on the plan The above coupons are applied in the following order: \|---\|---------------------------------------------\|--------------------------------------------\| \| \| **Discount or coupon applied** \| **Subtotal at each step** \| \| 1 \| Initial subtotal (plan price + addon price) \| $200 + $20 = $220 \| \| 2 \| Flat $10 coupon on the plan \| $(200 - 10) + $20 = $190 + $20 = $210 \| \| 3 \| 1% off coupon on the addon \| $190 + $(20 - 0.2) = $190 + $19.8 = $209.8 \| \| 4 \| Flat $5 coupon on the invoice \| $209.8 - $5 = **$204.8** \| |
+
+<AccordionGroup>
+<Accordion title="coupon full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  invoice_name?: string | null,
+  discount_type?: string | null,
+  discount_percentage?: number | null,
+  discount_amount?: number | null,
+  discount_quantity?: number | null,
+  currency_code?: string | null,
+  duration_type?: string | null,
+  valid_till?: number | null,
+  max_redemptions?: number | null,
+  status?: string | null,
+  apply_on?: string | null,
+  plan_constraint?: string | null,
+  addon_constraint?: string | null,
+  created_at?: number | null,
+  archived_at?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  included_in_mrr?: boolean | null,
+  period?: number | null,
+  period_unit?: string | null,
+  plan_ids?: string[] | null,
+  addon_ids?: string[] | null,
+  redemptions?: number | null,
+  invoice_notes?: string | null,
+  meta_data?: {
+  } | null,
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateForItems
+
+`coupons.updateForItems`
+
+Update a coupon for items. This API updates a coupon that is created for a specific promotion or offers.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.coupons.updateForItems({ couponId: 'WELCOME10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `couponId` | `string` | Yes | — |
+| `name` | `string` | No | The display name used in web interface for identifying the coupon. **Note:** When the name of the coupon set contains a special character; for example: `#`, the API returns an error. Make sure that you [encode](https://www.urlencoder.org/) the name of the coupon set in the path parameter before making an API call. . |
+| `invoice_name` | `string` | No | Display name used in invoice. If it is not configured then name is used in invoice. |
+| `discount_type` | `fixed_amount \| percentage \| offer_quantity` | No | Specifies the type of discount to be applied. * percentage - A percentage of the original price is deducted as a discount. The discount percentage is specified in [discount_percentage](/docs/api/coupons/update-a-coupon-for-items#discount_percentage). [Learn more](https://www.chargebee.com/docs/2.0/coupons.html#percentage-coupons) about `percentage` coupons. * fixed_amount - A fixed amount is deducted as a discount. The discount amount is specified in [discount_amount](/docs/api/coupons/update-a-coupon-for-items#discount_amount). [Learn more](https://www.chargebee.com/docs/2.0/coupons.html#fixed-amount-coupons) about `fixed_amount` coupons. * offer_quantity - A specified number of units of the item price are offered for free. The number of free units is specified in [discount_quantity](/docs/api/coupons/update-a-coupon-for-items#discount_quantity). The `offer_quantity` option is valid only when [apply_on](/docs/api/coupons/update-a-coupon-for-items#apply_on) is set to `each_specified_item` and the [pricing_model](/docs/api/item_prices/item_price-object#pricing_model) of the item price is `per_unit`. [Learn more](https://www.chargebee.com/docs/2.0/coupons.html#offer-quantity-coupons) about `offer_quantity` coupons. |
+| `discount_amount` | `number` | No | The value of the deduction. The format of this value depends on the [kind of currency](/docs/api/currencies) . |
+| `currency_code` | `string` | No | The currency code ([ISO 4217 format](https://www.chargebee.com/docs/2.0/supported-currencies.html) ) of the coupon. Applicable for *fixed_amount* coupons alone. |
+| `discount_percentage` | `number` | No | The percentage of the original amount that should be deducted from it. |
+| `discount_quantity` | `number` | No | Specifies the number of free units provided for the [item price](/docs/api/item_prices) , without affecting the total quantity sold. This parameter is applicable only when the [discount_type](/docs/api/coupons/update-a-coupon-for-items#discount_type) is set to `offer_quantity` . |
+| `apply_on` | `invoice_amount \| each_specified_item` | No | The amount on the invoice to which the coupon is applied. * invoice_amount - The coupon is applied to the invoice `sub_total` . * each_specified_item - Applies the coupon to specified items (plans, addons, or charges), with the discount applied to each matching `invoice.line_item.amount`. Requires applicability to be configured using [`item_constraints`](/docs/api/coupons/update-a-coupon-for-items#item_constraints)---for example `all`, `criteria`, or `specific` with `item_price_ids`. When you attach this coupon to a subscription, at least one of that subscription's plans, addons, or charges must match those rules. If none do, the request fails. |
+| `duration_type` | `one_time \| forever \| limited_period` | No | Specifies the time duration for which this coupon is attached to the subscription. * forever - The coupon is attached to the subscription and applied on the invoices until explicitly removed. * one_time - The coupon stays attached to the subscription till it is applied on an invoice **once**. It is removed after that from the subscription. * limited_period - The discount is attached to the subscription and applied on the invoices for a limited duration. This duration starts from the point it is applied to an invoice for the first time and expires after a period specified by `period` and `period_unit` . |
+| `duration_month` | `number` | No | **(Deprecated)** The duration of time in months for which the coupon is attached to the subscription. Applicable only when `duration_type` is `limited_period`. **Note:** This parameter has been deprecated. Use `period` and `period_unit` instead. |
+| `valid_from` | `number` | No | The date from which the coupon can be applied to subscriptions. |
+| `valid_till` | `number` | No | Date upto which the coupon can be applied to new subscriptions. |
+| `max_redemptions` | `number` | No | Maximum number of times this coupon can be redeemed. **Note:** If not specified, the coupon can be redeemed an indefinite number of times. . |
+| `invoice_notes` | `string` | No | A customer-facing note added to all invoices associated with this API resource. This note becomes one among [all the notes](/docs/api/invoices/invoice-object#notes) displayed on the invoice PDF. |
+| `meta_data` | `object` | No | A collection of key-value pairs that provides extra information about the coupon. **Note:** There's a character limit of 65,535. [Learn more](/docs/api/advanced-features) . |
+| `included_in_mrr` | `boolean` | No | The coupon is included in MRR calculations for your site. This attribute is only applicable for coupons of `duration_type = one_time` and when the feature is enabled in Chargebee. Note: If the site-level setting is to exclude one-time coupons from MRR calculations, this value is always returned `false` . |
+| `period` | `number` | No | The duration of time for which the coupon is attached to the subscription, in `period_units`. Applicable only when [duration_type](/docs/api/coupons/coupon-object#duration_type) is [limited_period](/docs/api/coupons/coupon-object#duration_type) . |
+| `period_unit` | `day \| week \| month \| year` | No | The unit of time for period. Applicable only when [duration_type](/docs/api/coupons/coupon-object#duration_type) is [limited_period](/docs/api/coupons/coupon-object#duration_type) . * month - A period of 1 calendar month. * week - A period of 7 days. * year - A period of 1 calendar year. * day - A period of 24 hours. |
+| `item_constraints` | `object` | No | Parameters for item_constraints |
+| `item_constraint_criteria` | `object` | No | Parameters for item_constraint_criteria |
+| `coupon_constraints` | `object` | No | Parameters for `coupon_constraints`. Multiple `coupon_constraints` can be passed by specifying unique indices. |
+
+<AccordionGroup>
+<Accordion title="meta_data full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="item_constraints full type">
+
+```text
+{
+  constraint: (none | all | specific | criteria)[],
+  item_type: (plan | addon | charge)[],
+  item_price_ids?: any[][]
+}
+```
+</Accordion>
+
+<Accordion title="item_constraint_criteria full type">
+
+```text
+{
+  item_type?: (plan | addon | charge)[],
+  item_family_ids?: any[][],
+  currencies?: any[][],
+  item_price_periods?: any[][]
+}
+```
+</Accordion>
+
+<Accordion title="coupon_constraints full type">
+
+```text
+{
+  entity_type: customer[],
+  type: (max_redemptions | unique_by | existing_customer | new_customer)[],
+  value?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coupon` | `object \| null` | No | Overview -------- Coupons are deductions applied to invoices or invoice line items. They're designed to be consumed by your customers directly. A coupon deduction can either be for a fixed amount or for a percentage of the amount of the invoice or line item. **Note:** If you wish to provide discounts to your customers via API or the Chargebee app, see [Discounts API](/docs/api/discounts) Order of application of coupons and discounts --------------------------------------------- When both [coupons](/docs/api/coupons) and [discounts](/docs/api/discounts) are applied simultaneously to a [subscription](/docs/api/subscriptions) or [one-time invoice](/docs/api/invoices/create-invoice-for-items-and-one-time-charges), they're applied in the following order: \|---\|---------------------------------------\|-------------------------------------------------------------------------------------\| \| \| **Summary** \| **Description** \| \| 1 \| Line-level, fixed amount coupons \| `coupon` with `apply_on` = `each_specified_item` and `discount_type` = `flat` \| \| 2 \| Line-level, fixed amount discounts \| `discount` with `apply_on` = `specific_item_price` and `type` = `fixed_amount` \| \| 3 \| Line-level, percentage coupons \| `coupon` with `apply_on` = `each_specified_item` and `discount_type` = `percentage` \| \| 4 \| Line-level, percentage discounts \| `discount` with `apply_on` = `specific_item_price` and `type` = `percentage` \| \| 5 \| Invoice-level, fixed amount coupons \| `coupon` with `apply_on` = `invoice_amount` and `discount_type` = `flat` \| \| 6 \| Invoice-level, fixed amount discounts \| `discount` with `apply_on` = `invoice_amount` and `type` = `fixed_amount` \| \| 7 \| Invoice-level, percentage coupons \| `coupon` with `apply_on` = `invoice_amount` and `discount_type` = `percentage` \| \| 8 \| Invoice-level, percentage discounts \| `discount` with `apply_on` = `invoice_amount` and `type` = `percentage` \| For example, consider the following scenario: A subscription is created with: * a plan price of $200 per month * an addon price of $20 per month * a flat $5 invoice discount * a 1% off coupon on the addon * a flat $2 coupon on the invoice The above coupons and discount are applied in the following order: \|---\|---------------------------------------------\|-----------------------------------------------\| \| \| **Discount or coupon applied** \| **Subtotal at each step** \| \| 1 \| Initial subtotal (plan price + addon price) \| $200 + $20 = $220 \| \| 2 \| 1% off coupon on the addon \| $200 + $(20 - 0.02) = $200 + $19.98 = $219.98 \| \| 3 \| Flat $2 coupon on the invoice \| $219.98 - $2 = $217.98 \| \| 4 \| Flat $5 invoice discount \| $217.98 - $5 = **$212.98** \| |
+
+<AccordionGroup>
+<Accordion title="coupon full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  invoice_name?: string | null,
+  discount_type?: string | null,
+  discount_percentage?: number | null,
+  discount_amount?: number | null,
+  discount_quantity?: number | null,
+  currency_code?: string | null,
+  duration_type?: string | null,
+  valid_from?: number | null,
+  valid_till?: number | null,
+  max_redemptions?: number | null,
+  status?: string | null,
+  apply_on?: string | null,
+  created_at?: number | null,
+  archived_at?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  period?: number | null,
+  period_unit?: string | null,
+  redemptions?: number | null,
+  invoice_notes?: string | null,
+  meta_data?: {
+  } | null,
+  deleted?: boolean | null,
+  item_constraints?: {
+    item_type?: string | null,
+    constraint?: string | null,
+    item_price_ids?: any[] | null
+  }[] | null,
+  item_constraint_criteria?: {
+    item_type?: string | null,
+    currencies?: any[] | null,
+    item_family_ids?: any[] | null,
+    item_price_periods?: any[] | null
+  }[] | null,
+  coupon_constraints?: {
+    entity_type?: string | null,
+    type?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

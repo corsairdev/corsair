@@ -1,0 +1,98 @@
+---
+title: "HiBob API: Confidential"
+sidebarTitle: "Confidential"
+description: "HiBob API reference for Confidential: 2 `hibob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`confidential.create`
+
+Use this endpoint to upload a file from a specified URL directly into a confidential folder of a specific employee in Bob. &lt;br&gt;&lt;br&gt;Make sure you set the right permissions to the Service User in order to upload the file. See more details in &lt;a href="https://help.hibob.com/hc/en-us/articles/4409792096273-Create-a-document-folder#h_01HDNE82T44QA6632JB9ZGPZ6G"&gt;How to set up permissions for People's Docs &lt;/a&gt;.
+
+**Risk:** `write`
+
+```ts
+await corsair.hibob.api.confidential.create({ id: '1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the Employee. You can obtain the employee ID from the employee data. |
+| `documentName` | `string` | No | The name of the Document. |
+| `documentUrl` | `string` | No | The URL pointing to the document to upload. |
+| `tags` | `string[]` | No | A array of tags that you want to attach to the document in Bob. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID (docId) of the document that was created. Use this when you need to pass the docID to other endpoints. |
+| `employeeId` | `string \| null` | No | The employee ID that the document was uploaded for. |
+| `uploadedById` | `string \| null` | No | The ID of the service user that performed the upload |
+| `name` | `string \| null` | No | The name of the document. |
+| `creationDate` | `string \| null` | No | The timestamp for the upload. |
+| `status` | `string \| null` | No | The status of the document. |
+| `tags` | `string[] \| null` | No | Document tags in Bob are custom labels that you can assign to your documents to organize and filter them according to your own criteria. |
+| `folderId` | `number \| null` | No | The backend-id of the folder the document was uploaded to. |
+| `mimeType` | `string \| null` | No | The file type |
+| `fileId` | `number \| null` | No | The backend-id of the updloaded file. |
+| `documentName` | `string \| null` | No | The name of the document. |
+| `owner` | `object \| null` | No | The employee who is the owner of the document. |
+| `actionRequestDate` | `string \| null` | No | — |
+| `actionCompleteDate` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`confidential.delete`
+
+Use this endpoint to delete a specific document from a confidential folder of a specific employee in Bob. &lt;br&gt;&lt;br&gt;Make sure you set the right permissions to the Service User in order to remove the file. See more details in &lt;a href="https://help.hibob.com/hc/en-us/articles/4409792096273-Create-a-document-folder#h_01HDNE82T44QA6632JB9ZGPZ6G"&gt;How to set up permissions for People's Docs &lt;/a&gt;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hibob.api.confidential.delete({ id: '1001', docId: '112476' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the Employee. You can obtain the employee ID from the employee data. |
+| `docId` | `string` | Yes | The ID of the document you want to delete. You can obtain the employee's documents using the &lt;a href="https://apidocs.hibob.com/reference/get_docs-people-id"&gt;Download list of documents of an employee&lt;/a&gt; endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+

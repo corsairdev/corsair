@@ -1,0 +1,3782 @@
+---
+title: "HaloPSA API: Clients"
+sidebarTitle: "Clients"
+description: "HaloPSA API reference for Clients: 4 `halopsa.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HaloPSA API reference](/plugins/halopsa/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createOrUpdate
+
+`clients.createOrUpdate`
+
+Create a new Client or update an existing one. To create a Client, send a POST request without an id in the request body. To update an existing Client, include its id. The request body is always an array, even for a single Client. Note: When creating a Client, name is the only required field. When updating, id is the only required field, and any fields omitted from an update retain their current values. When several Sites are sent in site_update, the first becomes the main Site. A General User is created under each Site. Returns the created or updated Client as a single object. Halo returns 201 Created for both create and update. - An update response matches the format of GET /api/Client/&#123;id&#125;. - A create response includes the new Sites and their General Users in site_update. It does not include names for linked records, such as toplevel_name. To see them, use GET /api/Client/&#123;id&#125;. Pass the array as `records`. The body can turn on automated invoice reminders (send_automated_invoice_reminders_after_days) and stores the client's credentials (remote-access, portal and service desk passwords, API client secret, Jira and ServiceNow keys and webhook secrets, Twilio token).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.halopsa.api.clients.createOrUpdate({
+	records: [{ name: 'Northwind Dental', ref: 'NWD01' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  pax8monthlyinvoice?: number | null,
+  pax8annualinvoice?: number | null,
+  quickbookstaxexemptionreasonid?: number | null,
+  qbo_last_updated?: string | null,
+  send_automated_invoice_reminders_after_days?: number | null,
+  exclude_from_automated_invoice_reminders?: boolean | null,
+  id?: number,
+  name?: string | null,
+  toplevel_id?: number | null,
+  toplevel_name?: string | null,
+  inactive?: boolean | null,
+  colour?: string | null,
+  confirmemail?: number | null,
+  actionemail?: number | null,
+  clearemail?: number | null,
+  messagegroup_id?: number | null,
+  from_address_override?: string | null,
+  override_org_logo?: boolean | null,
+  override_org_name?: string | null,
+  override_org_address?: {
+  },
+  override_org_phone?: string | null,
+  override_org_email?: string | null,
+  override_org_website?: string | null,
+  override_org_portalurl?: string | null,
+  mailbox_override?: number | null,
+  default_mailbox_id?: number | null,
+  calldate?: string | null,
+  item_tax_code?: number | null,
+  service_tax_code?: number | null,
+  prepay_tax_code?: number | null,
+  contract_tax_code?: number | null,
+  customfields?: {
+  }[] | null,
+  custombuttons?: {
+  }[] | null,
+  attachments?: {
+  }[] | null,
+  site_fields?: {
+  }[] | null,
+  pritech?: number | null,
+  sectech?: number | null,
+  accountmanagertech?: number | null,
+  notes?: string | null,
+  thirdpartynhdapiurl?: string | null,
+  xeroid?: string | null,
+  open_ticket_count?: number | null,
+  opps_ticket_count?: number | null,
+  main_site_id?: number | null,
+  accountsemailaddress?: string | null,
+  accountsccemailaddress?: string | null,
+  accountsfirstname?: string | null,
+  accountslastname?: string | null,
+  datecreated?: string | null,
+  createdfrom_id?: number | null,
+  announce?: string | null,
+  announcedate?: string | null,
+  pritech_name?: string | null,
+  sectech_name?: string | null,
+  prinotify?: boolean | null,
+  secnotify?: boolean | null,
+  priassign?: boolean | null,
+  secassign?: boolean | null,
+  accountmanagertech_name?: string | null,
+  accountmanagertech_email?: string | null,
+  chargeperiod?: number | null,
+  chargehours?: number | null,
+  chargecarryover?: number | null,
+  invoiceyes?: boolean | null,
+  fluserdef1?: string | null,
+  fluserdef2?: string | null,
+  fluserdef3?: string | null,
+  fluserdef4?: string | null,
+  fluserdef5?: string | null,
+  floverride?: boolean | null,
+  fluserdef1hide?: boolean | null,
+  fluserdef2hide?: boolean | null,
+  fluserdef3hide?: boolean | null,
+  fluserdef4hide?: boolean | null,
+  fluserdef5hide?: boolean | null,
+  fluserdef1mand?: boolean | null,
+  fluserdef2mand?: boolean | null,
+  fluserdef3mand?: boolean | null,
+  fluserdef4mand?: boolean | null,
+  fluserdef5mand?: boolean | null,
+  includeactions?: boolean | null,
+  needsinvoice?: boolean | null,
+  startdate?: string | null,
+  startbalance?: number | null,
+  hourlyrate?: number | null,
+  periodcharge?: number | null,
+  dontinvoice?: boolean | null,
+  invoicetemplate?: string | null,
+  invoicecomment?: string | null,
+  lastinvoiceenddate?: string | null,
+  showslaonweb?: boolean | null,
+  item_tax_code_name?: string | null,
+  service_tax_code_name?: string | null,
+  contract_tax_code_name?: string | null,
+  prepay_tax_code_name?: string | null,
+  imageindex?: number | null,
+  chargehours2?: number | null,
+  hourlyrate2?: number | null,
+  cat2?: string | null,
+  cat3?: string | null,
+  cat4?: string | null,
+  cat5?: string | null,
+  enddate?: string | null,
+  ucemail?: number | null,
+  fcemail?: number | null,
+  actguid?: string | null,
+  smsbalance?: number | null,
+  html?: string | null,
+  hv?: number | null,
+  hvdate?: string | null,
+  emailinvoice?: boolean | null,
+  dont_auto_send_invoices?: boolean | null,
+  seriousnesslevel?: number | null,
+  defcat1?: string | null,
+  defcat2?: string | null,
+  defcat3?: string | null,
+  defcat4?: string | null,
+  thresholdbreached?: number | null,
+  monthlyreportinclude?: boolean | null,
+  monthlyreportlastrun?: string | null,
+  monthlyreportemaildirect?: boolean | null,
+  monthlyreportemailmanager?: boolean | null,
+  monthlyreportshowonweb?: boolean | null,
+  areatype?: number | null,
+  unmatchedcombinations?: number | null,
+  prepayrecurringchargenextdate?: string | null,
+  billforrecurringprepayamount?: boolean | null,
+  prepayrecurringcharge?: number | null,
+  prepayrecurringhours?: number | null,
+  prepayrecurringchargebp?: number | null,
+  disclaimermatchstring?: string | null,
+  paymentterms?: number | null,
+  showallnonbillable?: boolean | null,
+  billinggroup?: number | null,
+  autotopupthreshhold?: number | null,
+  autotopuptoamount?: number | null,
+  autotopupcostperhour?: number | null,
+  autotopupbyamount?: number | null,
+  surchargeid?: number | null,
+  billingtemplate_id?: number | null,
+  billingtemplate_name?: string | null,
+  overidegreeting?: string | null,
+  clientpackage?: number | null,
+  scopeofbusiness?: number | null,
+  preferredagent?: number | null,
+  callhandlingnotes?: string | null,
+  automatic_callscript_id?: number | null,
+  automatic_callscript_name?: string | null,
+  teamviewerpassword?: string | null,
+  customertype_new?: string | null,
+  discountperc?: number | null,
+  showfaqfortoplevel?: boolean | null,
+  isopportunity?: number | null,
+  snowname?: string | null,
+  main_site_name?: string | null,
+  linked_organisation_id?: number | null,
+  all_organisations_allowed?: boolean | null,
+  allowed_organisations?: {
+  }[] | null,
+  default_organisation_id?: number | null,
+  default_organisation_name?: string | null,
+  override_signature?: string | null,
+  contractaccountsdesc?: string | null,
+  contractaccountsdesc_item?: string | null,
+  prepayaccountsdesc?: string | null,
+  prepayaccountsdesc_item?: string | null,
+  site_update?: {
+  }[] | null,
+  newclient_sitename?: string | null,
+  newclient_phonenumber?: string | null,
+  newclient_domain?: string | null,
+  newclient_timezone?: string | null,
+  newclient_contactname?: string | null,
+  newclient_contactemail?: string | null,
+  newclient_contactphonenumber?: string | null,
+  newclient_contacttitle?: string | null,
+  newclient_web_access_level?: number | null,
+  newclient_sendwelcomeemail?: boolean | null,
+  newclient_delivery_address?: {
+  },
+  newclient_countrycode?: string | null,
+  newclient_regioncode?: number | null,
+  faqlists?: {
+  }[] | null,
+  popup_notes?: {
+  }[] | null,
+  display_popup_notes?: {
+  }[] | null,
+  _reassign_all_to_user?: number | null,
+  allowall_tickettypes?: boolean | null,
+  allowed_tickettypes?: {
+  }[] | null,
+  allowall_category1?: boolean | null,
+  allowed_category1?: {
+  }[] | null,
+  allowall_category2?: boolean | null,
+  allowed_category2?: {
+  }[] | null,
+  allowall_category3?: boolean | null,
+  allowed_category3?: {
+  }[] | null,
+  allowall_category4?: boolean | null,
+  alocked?: boolean | null,
+  allowed_category4?: {
+  }[] | null,
+  onhold_ticket_count?: number | null,
+  total_ticket_count?: number | null,
+  opened_thismonth_count?: number | null,
+  billingplans?: {
+  }[] | null,
+  overriding_rates?: {
+  }[] | null,
+  allowallchargerates?: boolean | null,
+  chargerates?: {
+  }[] | null,
+  newclient_siteguid?: string | null,
+  allow_api_access?: boolean | null,
+  api_access_clientid?: string | null,
+  api_access_clientsecret?: string | null,
+  thirdpartynhdauthurl?: string | null,
+  thirdpartynhdtenant?: string | null,
+  thirdpartynhdapiclientid?: string | null,
+  new_thirdpartynhdapiclientsecret?: string | null,
+  areaitems?: {
+  }[] | null,
+  portal_logo?: string | null,
+  override_portalcolour?: boolean | null,
+  portalcolour?: string | null,
+  portalbackgroundimageurl?: string | null,
+  ninjarmmid?: number | null,
+  sales_tax_type?: string | null,
+  purchase_tax_type?: string | null,
+  isarchived_xero?: boolean | null,
+  sales_tax_code?: number | null,
+  purchase_tax_code?: number | null,
+  purchase_tax_code_name?: string | null,
+  prepayhistory?: {
+  }[] | null,
+  periods?: {
+  }[] | null,
+  prepayrecurringminimumdeduction?: number | null,
+  prepayrecurringminimumdeductiononlyactive?: boolean | null,
+  prepayrecurringautomaticdeduction?: number | null,
+  prepaytotal?: number | null,
+  prepayused?: number | null,
+  prepaybalance?: number | null,
+  preferreddeliverymethod?: number | null,
+  qbodefaulttax?: number | null,
+  default_contract?: number | null,
+  device42id?: number | null,
+  xerodetails_id?: number | null,
+  xero_tenant_name?: string | null,
+  xero_tracking_category_1_name?: string | null,
+  xero_tracking_category_2_name?: string | null,
+  servicenowid?: string | null,
+  isnhserveremaildefault?: boolean,
+  datto_id?: string | null,
+  datto_alternate_id?: number | null,
+  datto_url?: string | null,
+  dattocommerce_tenantid?: number | null,
+  qbodefaulttaxcode?: number | null,
+  qbodefaulttaxcodename?: string | null,
+  qbo_default_tax_code?: {
+  },
+  connectwiseid?: number | null,
+  autotaskid?: number | null,
+  import_address?: {
+  },
+  import_notes?: {
+  }[] | null,
+  ateraid?: number | null,
+  kashflowid?: number | null,
+  kashflow_tenant_name?: string | null,
+  website?: string | null,
+  alastupdate?: string | null,
+  group_service_access?: {
+  }[] | null,
+  group_service_subscriptions?: {
+  }[] | null,
+  snelstart_id?: string | null,
+  default_currency_code_name?: string | null,
+  _apply_billingtemplate?: boolean | null,
+  recalculate_billing?: boolean | null,
+  recalculate_prepay?: boolean | null,
+  recalculate_billing_start?: string | null,
+  recalculate_billing_end?: string | null,
+  recalculate_start?: string | null,
+  recalculate_end?: string | null,
+  datto_commerce_id?: number | null,
+  datto_commerce_url?: string | null,
+  import_azure_tenant?: {
+  },
+  syncroid?: number | null,
+  kbentries?: {
+  }[] | null,
+  auvik_id?: string | null,
+  hubspot_id?: string | null,
+  hubspot_url?: string | null,
+  hubspot_dont_sync?: boolean | null,
+  hubspot_archived?: boolean | null,
+  domain?: string | null,
+  passportal_id?: number | null,
+  update_licences?: boolean | null,
+  prepayasamount?: boolean | null,
+  synced_to_intacct?: boolean | null,
+  qbo_company_name?: string | null,
+  oppid?: number | null,
+  tax_number?: string | null,
+  isclientdetails?: boolean | null,
+  hubspot_lifecycle?: string | null,
+  hudu_url?: string | null,
+  prepayrecurringexpirymonths?: number | null,
+  accountsbccemailaddress?: string | null,
+  defaultcontractoverride?: number | null,
+  defaultcontractoverride_ref?: string | null,
+  sqlimport_id?: number | null,
+  external_links?: {
+  }[] | null,
+  new_external_link?: {
+  },
+  _match_thirdparty_id?: string | null,
+  _match_additional_id?: string | null,
+  _match_integration_id?: number | null,
+  _match_integration_name?: string | null,
+  _match_integration_button_caption?: string | null,
+  _match_integration_button_url?: string | null,
+  _match_integration_button_icon?: string | null,
+  _warning?: string | null,
+  donotimport?: boolean | null,
+  liongardid?: number | null,
+  liongard_url?: string | null,
+  sync_to_liongard?: boolean | null,
+  default_team_to_salesrep_override?: boolean | null,
+  default_team_to_salesrep_override_team?: string | null,
+  portalchatprofile?: string | null,
+  portalchatprofile_name?: string | null,
+  kaseyaid?: string | null,
+  trading_name?: string | null,
+  dbc_company_name?: string | null,
+  salesforce_dontsync?: boolean | null,
+  stripe_customer_id?: string | null,
+  stripe_payment_method_id?: string | null,
+  stripe_payment_method_name?: string | null,
+  stripe_paymentmethod?: {
+  },
+  current_licences?: string | null,
+  servicenow_url?: string | null,
+  servicenow_locale?: string | null,
+  servicenow_username?: string | null,
+  new_servicenowkey?: string | null,
+  servicenow_priority_mappings?: {
+  }[] | null,
+  servicenow_status_mappings?: {
+  }[] | null,
+  servicenow_impact_mappings?: {
+  }[] | null,
+  servicenow_urgency_mappings?: {
+  }[] | null,
+  servicenow_category_mappings?: {
+  }[] | null,
+  servicenow_service_mappings?: {
+  }[] | null,
+  servicenow_assignment_group?: string | null,
+  servicenow_assignment_group_name?: string | null,
+  servicenow_assignmentgroup?: {
+  },
+  servicenow_defaultuser_id?: string | null,
+  servicenow_defaultuser_name?: string | null,
+  servicenow_defaultuser?: {
+  },
+  test_servicenow?: boolean | null,
+  sage_business_cloud_details_id?: number | null,
+  sage_business_cloud_details_name?: string | null,
+  exact_division?: number | null,
+  exact_division_name?: string | null,
+  ncentral_details_id?: number | null,
+  currencyisocode?: string | null,
+  intacct_location_id?: string | null,
+  intacct_location_id_list?: {
+  }[] | null,
+  intacct_location_type?: string | null,
+  new_categories?: string[] | null,
+  jira_url?: string | null,
+  jira_username?: string | null,
+  new_jirakey?: string | null,
+  test_jira?: boolean | null,
+  jira_servicedesk_id?: string | null,
+  jira_servicedesk_name?: string | null,
+  jira_servicedesk?: {
+  },
+  jira_requesttype_mappings?: {
+  }[] | null,
+  jira_user_id?: string | null,
+  jira_user_name?: string | null,
+  jira_user?: {
+  },
+  jira_priority_mappings?: {
+  }[] | null,
+  jira_status_mappings?: {
+  }[] | null,
+  jira_status_after_update?: number | null,
+  create_jira_webhook?: boolean | null,
+  jira_webhook_created?: boolean | null,
+  defaultpdftemplateinvoicetickets?: number | null,
+  defaultpdftemplateinvoiceorders?: number | null,
+  defaultpdftemplateinvoicerecurring?: number | null,
+  defaultpdftemplateinvoicetickets_name?: string | null,
+  defaultpdftemplateinvoiceorders_name?: string | null,
+  defaultpdftemplateinvoicerecurring_name?: string | null,
+  intacct_invoice_save_location?: string | null,
+  ingram_micro_details_id?: number | null,
+  _dont_fire_automations?: boolean | null,
+  main_delivery_address?: {
+  },
+  main_delivery_address_line1?: string | null,
+  main_delivery_address_line2?: string | null,
+  main_delivery_address_line3?: string | null,
+  main_delivery_address_line4?: string | null,
+  main_delivery_address_line5?: string | null,
+  main_invoice_address?: {
+  },
+  main_contact_name?: string | null,
+  main_contact_email?: string | null,
+  main_contact_phonenumber?: string | null,
+  main_contact_id?: number | null,
+  main_phonenumber?: string | null,
+  auvik_site_inactive?: boolean | null,
+  invoice_class?: string | null,
+  new_icon?: string | null,
+  fortnox_tenant?: number | null,
+  fortnox_tenant_name?: string | null,
+  servicenow_enable_webhook?: boolean | null,
+  new_servicenow_webhooksecret?: string | null,
+  servicenow_webhook_user?: number | null,
+  servicenow_webhook_user_name?: string | null,
+  servicenow_webhook_tickettype?: number | null,
+  servicenow_webhook_tickettype_name?: string | null,
+  myob_tenant?: number | null,
+  myob_tenant_name?: string | null,
+  sync_servicenow_attachments?: number | null,
+  twilio_subaccount_name?: string | null,
+  twilio_subaccount_created?: boolean | null,
+  twilio_subaccount_sid?: string | null,
+  twilio_subaccount_status?: string | null,
+  twilio_subaccount_authtoken?: string | null,
+  _create_twilio_subaccount?: boolean | null,
+  _close_twilio_subaccount?: boolean | null,
+  _pauseunpause_twilio_subaccount?: boolean | null,
+  _create_twilio_recurringinvoice?: boolean | null,
+  twilio_recurring_invoice_id?: number | null,
+  override_layout_id?: number | null,
+  override_layout_name?: string | null,
+  extratabs?: {
+  }[] | null,
+  servicenow_team_mappings?: {
+  }[] | null,
+  servicenow_ticket_sync?: string | null,
+  servicenow_ticket_sync_list?: {
+  }[] | null,
+  servicenow_fieldmappings?: {
+  }[] | null,
+  matching_value?: string | null,
+  jira_webhook_user?: number | null,
+  jira_webhook_username?: string | null,
+  avalara_code?: string | null,
+  avalara_tenant_name?: string | null,
+  avalara_id?: string | null,
+  invoice_mailbox_override?: number | null,
+  quote_mailbox_override?: number | null,
+  _merge_client_into?: number | null,
+  invoice_tickets_seperately_override?: boolean | null,
+  servicenow_authtype?: number | null,
+  portal_title_override?: boolean | null,
+  portal_title?: string | null,
+  reply_address_override?: string | null,
+  auto_redirect_failed_login?: boolean | null,
+  exclude_ai_profiling?: boolean | null,
+  dynamics_365_crm_details_id?: number | null,
+  test_thirdpartynhd?: boolean | null,
+  thirdpartynhd_validated?: boolean | null,
+  thirdpartynhdcustomfieldmappings?: {
+  }[] | null,
+  thirdpartynhd_status_mappings?: {
+  }[] | null,
+  thirdpartynhd_category_mappings?: {
+  }[] | null,
+  thirdpartynhd_tickettype_mappings?: {
+  }[] | null,
+  thirdpartynhd_outcome_mappings?: {
+  }[] | null,
+  thirdpartynhd_status?: number | null,
+  thirdpartynhd_status_name?: string | null,
+  thirdpartynhd_category?: number | null,
+  thirdpartynhd_category_name?: string | null,
+  thirdpartynhd_tickettype?: number | null,
+  thirdpartynhd_tickettype_name?: string | null,
+  thirdpartynhd_outcome?: number | null,
+  thirdpartynhd_outcome_name?: string | null,
+  thirdpartynhd_attachments?: number | null,
+  apiversion?: string | null,
+  audit_log?: {
+  }[] | null,
+  jira_allow_webhooks?: boolean | null,
+  jira_webhook_authentication?: number | null,
+  new_jira_webhook_secret?: string | null,
+  dont_create_pax8_invoice_lines?: boolean | null,
+  servicenow_sync_child?: boolean | null,
+  dbc_dimensions?: {
+  }[] | null,
+  dbc_template?: string | null,
+  dynamics_dimensions_enabled?: boolean | null,
+  dynamics_bc_synced?: boolean | null,
+  runbook_button_id?: number | null,
+  gficlientname?: string | null,
+  stripe_client_override_fee_type?: number | null,
+  stripe_processing_fee_type?: number | null,
+  stripe_processing_fee_perc?: number | null,
+  stripe_processing_fee_fixed?: number | null,
+  stripe_chargetype_processing_fees?: {
+  }[] | null,
+  _disable_extra_matching?: boolean | null,
+  servicenow_tickettype_mappings?: {
+  }[] | null,
+  servicenow_webhook_team?: number | null,
+  servicenow_webhook_team_name?: string | null,
+  xero_branding_theme_id?: string | null,
+  xero_branding_theme_name?: string | null,
+  portal_logo_alt_text?: string | null,
+  allowed_teams?: {
+  }[] | null,
+  crayon_org_thirdpartyid?: string | null,
+  use?: string | null,
+  key?: number,
+  table?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 980 | 981 | 986 | 987 | 988 | 989 | 990 | 991 | 992 | 993 | 995 | 996 | 997 | 998 | 999 | 1001 | 1002 | 1003 | 1005 | 1006 | 1007 | 1008 | 1009 | 1010 | 1011 | 1012 | 1013 | 1014 | 1015 | 1016 | 1017 | 1018 | 1019 | 1020 | 1021 | 1022 | 1023 | 1024 | 1025 | 1026 | 1027 | 1029 | 1030 | 1031 | 1032 | 1033 | 1034 | 1035 | 1036 | 1037 | 1038 | 1039 | 1040 | 1041 | 1042 | -1,
+  logo?: string | null,
+  regmanagertech?: number | null,
+  logmanagertech?: number | null,
+  salesreptech?: number | null,
+  accountownertech?: number | null,
+  cxmleadtech?: number | null,
+  xero_tenant_id?: string | null,
+  accountsid?: string | null,
+  excludefrominvoicesync?: boolean | null,
+  gficlientid?: string | null,
+  overridepdftemplateinvoice?: number | null,
+  overridepdftemplateinvoice_name?: string | null,
+  kashflow_tenant_id?: number | null,
+  client_to_invoice?: number | null,
+  client_to_invoice_name?: string | null,
+  client_to_invoice_site?: number | null,
+  client_to_invoice_site_name?: string | null,
+  invoiceduedaysextraclient?: number | null,
+  itglue_id?: string | null,
+  clientcurrency?: string | null,
+  sentinel_subscription_id?: string | null,
+  sentinel_workspace_name?: string | null,
+  sentinel_resource_group_name?: string | null,
+  sentinel_tenant_id?: number | null,
+  sentinel_tenant_name?: string | null,
+  default_currency_code?: number | null,
+  client_to_invoice_recurring?: number | null,
+  client_to_invoice_recurring_name?: string | null,
+  client_to_invoice_recurring_site?: number | null,
+  client_to_invoice_recurring_site_name?: string | null,
+  azure_tenants?: {
+  }[] | null,
+  azure_tenant_id?: string | null,
+  snow_id?: number | null,
+  snowLicences?: {
+  }[] | null,
+  qbo_company_id?: string | null,
+  automatic_sales_tax?: boolean | null,
+  cautomateid?: number | null,
+  dbc_company_id?: string | null,
+  stopped?: number | null,
+  customertype?: number | null,
+  customer_relationship?: {
+  }[] | null,
+  customer_relationship_list?: string | null,
+  servicenow_validated?: boolean | null,
+  sentinel_default_user_override?: number | null,
+  sentinel_default_user_override_name?: string | null,
+  jira_validated?: boolean | null,
+  ref?: string | null,
+  ticket_invoices_for_each_site?: number | null,
+  intacct_save_location?: string | null,
+  is_vip?: boolean | null,
+  accountownertech_name?: string | null,
+  regmanagertech_name?: string | null,
+  logmanagertech_name?: string | null,
+  salesreptech_name?: string | null,
+  cxmleadtech_name?: string | null,
+  taxable?: boolean | null,
+  quickbooks_details?: {
+  },
+  clear_quickbooks_company?: boolean | null,
+  clear_avalara_tenant?: boolean | null,
+  percentage_to_survey?: number | null,
+  billing_plan_text?: string | null,
+  overridepdftemplatequote?: number | null,
+  overridepdftemplatequote_name?: string | null,
+  avalara_tenant?: number | null,
+  due_date_type?: number | null,
+  toplevel_quote_currency?: number | null,
+  is_account?: boolean | null,
+  exclude_ai_functionality?: boolean | null,
+  xero_default_payment_nominalcode?: string | null,
+  main_address?: string | null,
+  _isimport?: boolean | null,
+  xero_branding_theme?: {
+  },
+  _importtypeid?: number | null,
+  _importthirdpartyid?: string | null,
+  _importtype?: string | null,
+  import_details_id?: number | null,
+  _isupdateimport?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pax8monthlyinvoice` | `number \| null \| null` | No | — |
+| `pax8annualinvoice` | `number \| null \| null` | No | — |
+| `quickbookstaxexemptionreasonid` | `number \| null \| null` | No | — |
+| `qbo_last_updated` | `string \| null \| null` | No | — |
+| `send_automated_invoice_reminders_after_days` | `number \| null \| null` | No | — |
+| `exclude_from_automated_invoice_reminders` | `boolean \| null \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null \| null` | No | — |
+| `toplevel_id` | `number \| null \| null` | No | — |
+| `toplevel_name` | `string \| null \| null` | No | — |
+| `inactive` | `boolean \| null \| null` | No | — |
+| `colour` | `string \| null \| null` | No | — |
+| `confirmemail` | `number \| null \| null` | No | — |
+| `actionemail` | `number \| null \| null` | No | — |
+| `clearemail` | `number \| null \| null` | No | — |
+| `messagegroup_id` | `number \| null \| null` | No | — |
+| `from_address_override` | `string \| null \| null` | No | — |
+| `override_org_logo` | `boolean \| null \| null` | No | — |
+| `override_org_name` | `string \| null \| null` | No | — |
+| `override_org_address` | `object \| null` | No | A nested AddressStore record. |
+| `override_org_phone` | `string \| null \| null` | No | — |
+| `override_org_email` | `string \| null \| null` | No | — |
+| `override_org_website` | `string \| null \| null` | No | — |
+| `override_org_portalurl` | `string \| null \| null` | No | — |
+| `mailbox_override` | `number \| null \| null` | No | — |
+| `default_mailbox_id` | `number \| null \| null` | No | — |
+| `calldate` | `string \| null \| null` | No | — |
+| `item_tax_code` | `number \| null \| null` | No | — |
+| `service_tax_code` | `number \| null \| null` | No | — |
+| `prepay_tax_code` | `number \| null \| null` | No | — |
+| `contract_tax_code` | `number \| null \| null` | No | — |
+| `customfields` | `object[] \| null` | No | — |
+| `custombuttons` | `object[] \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `site_fields` | `object[] \| null` | No | — |
+| `pritech` | `number \| null \| null` | No | — |
+| `sectech` | `number \| null \| null` | No | — |
+| `accountmanagertech` | `number \| null \| null` | No | — |
+| `notes` | `string \| null \| null` | No | — |
+| `thirdpartynhdapiurl` | `string \| null \| null` | No | — |
+| `xeroid` | `string \| null \| null` | No | — |
+| `open_ticket_count` | `number \| null \| null` | No | — |
+| `opps_ticket_count` | `number \| null \| null` | No | — |
+| `main_site_id` | `number \| null \| null` | No | — |
+| `accountsemailaddress` | `string \| null \| null` | No | — |
+| `accountsccemailaddress` | `string \| null \| null` | No | — |
+| `accountsfirstname` | `string \| null \| null` | No | — |
+| `accountslastname` | `string \| null \| null` | No | — |
+| `datecreated` | `string \| null \| null` | No | — |
+| `createdfrom_id` | `number \| null \| null` | No | — |
+| `announce` | `string \| null \| null` | No | — |
+| `announcedate` | `string \| null \| null` | No | — |
+| `pritech_name` | `string \| null \| null` | No | — |
+| `sectech_name` | `string \| null \| null` | No | — |
+| `prinotify` | `boolean \| null \| null` | No | — |
+| `secnotify` | `boolean \| null \| null` | No | — |
+| `priassign` | `boolean \| null \| null` | No | — |
+| `secassign` | `boolean \| null \| null` | No | — |
+| `accountmanagertech_name` | `string \| null \| null` | No | — |
+| `accountmanagertech_email` | `string \| null \| null` | No | — |
+| `chargeperiod` | `number \| null \| null` | No | — |
+| `chargehours` | `number \| null \| null` | No | — |
+| `chargecarryover` | `number \| null \| null` | No | — |
+| `invoiceyes` | `boolean \| null \| null` | No | — |
+| `fluserdef1` | `string \| null \| null` | No | — |
+| `fluserdef2` | `string \| null \| null` | No | — |
+| `fluserdef3` | `string \| null \| null` | No | — |
+| `fluserdef4` | `string \| null \| null` | No | — |
+| `fluserdef5` | `string \| null \| null` | No | — |
+| `floverride` | `boolean \| null \| null` | No | — |
+| `fluserdef1hide` | `boolean \| null \| null` | No | — |
+| `fluserdef2hide` | `boolean \| null \| null` | No | — |
+| `fluserdef3hide` | `boolean \| null \| null` | No | — |
+| `fluserdef4hide` | `boolean \| null \| null` | No | — |
+| `fluserdef5hide` | `boolean \| null \| null` | No | — |
+| `fluserdef1mand` | `boolean \| null \| null` | No | — |
+| `fluserdef2mand` | `boolean \| null \| null` | No | — |
+| `fluserdef3mand` | `boolean \| null \| null` | No | — |
+| `fluserdef4mand` | `boolean \| null \| null` | No | — |
+| `fluserdef5mand` | `boolean \| null \| null` | No | — |
+| `includeactions` | `boolean \| null \| null` | No | — |
+| `needsinvoice` | `boolean \| null \| null` | No | — |
+| `startdate` | `string \| null \| null` | No | — |
+| `startbalance` | `number \| null \| null` | No | — |
+| `hourlyrate` | `number \| null \| null` | No | — |
+| `periodcharge` | `number \| null \| null` | No | — |
+| `dontinvoice` | `boolean \| null \| null` | No | — |
+| `invoicetemplate` | `string \| null \| null` | No | — |
+| `invoicecomment` | `string \| null \| null` | No | — |
+| `lastinvoiceenddate` | `string \| null \| null` | No | — |
+| `showslaonweb` | `boolean \| null \| null` | No | — |
+| `item_tax_code_name` | `string \| null \| null` | No | — |
+| `service_tax_code_name` | `string \| null \| null` | No | — |
+| `contract_tax_code_name` | `string \| null \| null` | No | — |
+| `prepay_tax_code_name` | `string \| null \| null` | No | — |
+| `imageindex` | `number \| null \| null` | No | — |
+| `chargehours2` | `number \| null \| null` | No | — |
+| `hourlyrate2` | `number \| null \| null` | No | — |
+| `cat2` | `string \| null \| null` | No | — |
+| `cat3` | `string \| null \| null` | No | — |
+| `cat4` | `string \| null \| null` | No | — |
+| `cat5` | `string \| null \| null` | No | — |
+| `enddate` | `string \| null \| null` | No | — |
+| `ucemail` | `number \| null \| null` | No | — |
+| `fcemail` | `number \| null \| null` | No | — |
+| `actguid` | `string \| null \| null` | No | — |
+| `smsbalance` | `number \| null \| null` | No | — |
+| `html` | `string \| null \| null` | No | — |
+| `hv` | `number \| null \| null` | No | — |
+| `hvdate` | `string \| null \| null` | No | — |
+| `emailinvoice` | `boolean \| null \| null` | No | — |
+| `dont_auto_send_invoices` | `boolean \| null \| null` | No | — |
+| `seriousnesslevel` | `number \| null \| null` | No | — |
+| `defcat1` | `string \| null \| null` | No | — |
+| `defcat2` | `string \| null \| null` | No | — |
+| `defcat3` | `string \| null \| null` | No | — |
+| `defcat4` | `string \| null \| null` | No | — |
+| `thresholdbreached` | `number \| null \| null` | No | — |
+| `monthlyreportinclude` | `boolean \| null \| null` | No | — |
+| `monthlyreportlastrun` | `string \| null \| null` | No | — |
+| `monthlyreportemaildirect` | `boolean \| null \| null` | No | — |
+| `monthlyreportemailmanager` | `boolean \| null \| null` | No | — |
+| `monthlyreportshowonweb` | `boolean \| null \| null` | No | — |
+| `areatype` | `number \| null \| null` | No | — |
+| `unmatchedcombinations` | `number \| null \| null` | No | — |
+| `prepayrecurringchargenextdate` | `string \| null \| null` | No | — |
+| `billforrecurringprepayamount` | `boolean \| null \| null` | No | — |
+| `prepayrecurringcharge` | `number \| null \| null` | No | — |
+| `prepayrecurringhours` | `number \| null \| null` | No | — |
+| `prepayrecurringchargebp` | `number \| null \| null` | No | — |
+| `disclaimermatchstring` | `string \| null \| null` | No | — |
+| `paymentterms` | `number \| null \| null` | No | — |
+| `showallnonbillable` | `boolean \| null \| null` | No | — |
+| `billinggroup` | `number \| null \| null` | No | — |
+| `autotopupthreshhold` | `number \| null \| null` | No | — |
+| `autotopuptoamount` | `number \| null \| null` | No | — |
+| `autotopupcostperhour` | `number \| null \| null` | No | — |
+| `autotopupbyamount` | `number \| null \| null` | No | — |
+| `surchargeid` | `number \| null \| null` | No | — |
+| `billingtemplate_id` | `number \| null \| null` | No | — |
+| `billingtemplate_name` | `string \| null \| null` | No | — |
+| `overidegreeting` | `string \| null \| null` | No | — |
+| `clientpackage` | `number \| null \| null` | No | — |
+| `scopeofbusiness` | `number \| null \| null` | No | — |
+| `preferredagent` | `number \| null \| null` | No | — |
+| `callhandlingnotes` | `string \| null \| null` | No | — |
+| `automatic_callscript_id` | `number \| null \| null` | No | — |
+| `automatic_callscript_name` | `string \| null \| null` | No | — |
+| `customertype_new` | `string \| null \| null` | No | — |
+| `discountperc` | `number \| null \| null` | No | — |
+| `showfaqfortoplevel` | `boolean \| null \| null` | No | — |
+| `isopportunity` | `number \| null \| null` | No | — |
+| `snowname` | `string \| null \| null` | No | — |
+| `main_site_name` | `string \| null \| null` | No | — |
+| `linked_organisation_id` | `number \| null \| null` | No | — |
+| `all_organisations_allowed` | `boolean \| null \| null` | No | — |
+| `allowed_organisations` | `object[] \| null` | No | — |
+| `default_organisation_id` | `number \| null \| null` | No | — |
+| `default_organisation_name` | `string \| null \| null` | No | — |
+| `override_signature` | `string \| null \| null` | No | — |
+| `contractaccountsdesc` | `string \| null \| null` | No | — |
+| `contractaccountsdesc_item` | `string \| null \| null` | No | — |
+| `prepayaccountsdesc` | `string \| null \| null` | No | — |
+| `prepayaccountsdesc_item` | `string \| null \| null` | No | — |
+| `site_update` | `object[] \| null` | No | — |
+| `newclient_sitename` | `string \| null \| null` | No | — |
+| `newclient_phonenumber` | `string \| null \| null` | No | — |
+| `newclient_domain` | `string \| null \| null` | No | — |
+| `newclient_timezone` | `string \| null \| null` | No | — |
+| `newclient_contactname` | `string \| null \| null` | No | — |
+| `newclient_contactemail` | `string \| null \| null` | No | — |
+| `newclient_contactphonenumber` | `string \| null \| null` | No | — |
+| `newclient_contacttitle` | `string \| null \| null` | No | — |
+| `newclient_web_access_level` | `number \| null \| null` | No | — |
+| `newclient_sendwelcomeemail` | `boolean \| null \| null` | No | — |
+| `newclient_delivery_address` | `object \| null` | No | A nested AddressStore record. |
+| `newclient_countrycode` | `string \| null \| null` | No | — |
+| `newclient_regioncode` | `number \| null \| null` | No | — |
+| `faqlists` | `object[] \| null` | No | — |
+| `popup_notes` | `object[] \| null` | No | — |
+| `display_popup_notes` | `object[] \| null` | No | — |
+| `_reassign_all_to_user` | `number \| null \| null` | No | — |
+| `allowall_tickettypes` | `boolean \| null \| null` | No | — |
+| `allowed_tickettypes` | `object[] \| null` | No | — |
+| `allowall_category1` | `boolean \| null \| null` | No | — |
+| `allowed_category1` | `object[] \| null` | No | — |
+| `allowall_category2` | `boolean \| null \| null` | No | — |
+| `allowed_category2` | `object[] \| null` | No | — |
+| `allowall_category3` | `boolean \| null \| null` | No | — |
+| `allowed_category3` | `object[] \| null` | No | — |
+| `allowall_category4` | `boolean \| null \| null` | No | — |
+| `alocked` | `boolean \| null \| null` | No | — |
+| `allowed_category4` | `object[] \| null` | No | — |
+| `onhold_ticket_count` | `number \| null \| null` | No | — |
+| `total_ticket_count` | `number \| null \| null` | No | — |
+| `opened_thismonth_count` | `number \| null \| null` | No | — |
+| `billingplans` | `object[] \| null` | No | — |
+| `overriding_rates` | `object[] \| null` | No | — |
+| `allowallchargerates` | `boolean \| null \| null` | No | — |
+| `chargerates` | `object[] \| null` | No | — |
+| `newclient_siteguid` | `string \| null \| null` | No | — |
+| `allow_api_access` | `boolean \| null \| null` | No | — |
+| `api_access_clientid` | `string \| null \| null` | No | — |
+| `thirdpartynhdauthurl` | `string \| null \| null` | No | — |
+| `thirdpartynhdtenant` | `string \| null \| null` | No | — |
+| `thirdpartynhdapiclientid` | `string \| null \| null` | No | — |
+| `areaitems` | `object[] \| null` | No | — |
+| `portal_logo` | `string \| null \| null` | No | — |
+| `override_portalcolour` | `boolean \| null \| null` | No | — |
+| `portalcolour` | `string \| null \| null` | No | — |
+| `portalbackgroundimageurl` | `string \| null \| null` | No | — |
+| `ninjarmmid` | `number \| null \| null` | No | — |
+| `sales_tax_type` | `string \| null \| null` | No | — |
+| `purchase_tax_type` | `string \| null \| null` | No | — |
+| `isarchived_xero` | `boolean \| null \| null` | No | — |
+| `sales_tax_code` | `number \| null \| null` | No | — |
+| `purchase_tax_code` | `number \| null \| null` | No | — |
+| `purchase_tax_code_name` | `string \| null \| null` | No | — |
+| `prepayhistory` | `object[] \| null` | No | — |
+| `periods` | `object[] \| null` | No | — |
+| `prepayrecurringminimumdeduction` | `number \| null \| null` | No | — |
+| `prepayrecurringminimumdeductiononlyactive` | `boolean \| null \| null` | No | — |
+| `prepayrecurringautomaticdeduction` | `number \| null \| null` | No | — |
+| `prepaytotal` | `number \| null \| null` | No | — |
+| `prepayused` | `number \| null \| null` | No | — |
+| `prepaybalance` | `number \| null \| null` | No | — |
+| `preferreddeliverymethod` | `number \| null \| null` | No | — |
+| `qbodefaulttax` | `number \| null \| null` | No | — |
+| `default_contract` | `number \| null \| null` | No | — |
+| `device42id` | `number \| null \| null` | No | — |
+| `xerodetails_id` | `number \| null \| null` | No | — |
+| `xero_tenant_name` | `string \| null \| null` | No | — |
+| `xero_tracking_category_1_name` | `string \| null \| null` | No | — |
+| `xero_tracking_category_2_name` | `string \| null \| null` | No | — |
+| `servicenowid` | `string \| null \| null` | No | — |
+| `isnhserveremaildefault` | `boolean \| null` | No | — |
+| `datto_id` | `string \| null \| null` | No | — |
+| `datto_alternate_id` | `number \| null \| null` | No | — |
+| `datto_url` | `string \| null \| null` | No | — |
+| `dattocommerce_tenantid` | `number \| null \| null` | No | — |
+| `qbodefaulttaxcode` | `number \| null \| null` | No | — |
+| `qbodefaulttaxcodename` | `string \| null \| null` | No | — |
+| `qbo_default_tax_code` | `object \| null` | No | A nested KeyPair2 record. |
+| `connectwiseid` | `number \| null \| null` | No | — |
+| `autotaskid` | `number \| null \| null` | No | — |
+| `import_address` | `object \| null` | No | A nested AddressStore record. |
+| `import_notes` | `object[] \| null` | No | — |
+| `ateraid` | `number \| null \| null` | No | — |
+| `kashflowid` | `number \| null \| null` | No | — |
+| `kashflow_tenant_name` | `string \| null \| null` | No | — |
+| `website` | `string \| null \| null` | No | — |
+| `alastupdate` | `string \| null \| null` | No | — |
+| `group_service_access` | `object[] \| null` | No | — |
+| `group_service_subscriptions` | `object[] \| null` | No | — |
+| `snelstart_id` | `string \| null \| null` | No | — |
+| `default_currency_code_name` | `string \| null \| null` | No | — |
+| `_apply_billingtemplate` | `boolean \| null \| null` | No | — |
+| `recalculate_billing` | `boolean \| null \| null` | No | — |
+| `recalculate_prepay` | `boolean \| null \| null` | No | — |
+| `recalculate_billing_start` | `string \| null \| null` | No | — |
+| `recalculate_billing_end` | `string \| null \| null` | No | — |
+| `recalculate_start` | `string \| null \| null` | No | — |
+| `recalculate_end` | `string \| null \| null` | No | — |
+| `datto_commerce_id` | `number \| null \| null` | No | — |
+| `datto_commerce_url` | `string \| null \| null` | No | — |
+| `import_azure_tenant` | `object \| null` | No | A nested CSPCustomer record. |
+| `syncroid` | `number \| null \| null` | No | — |
+| `kbentries` | `object[] \| null` | No | — |
+| `auvik_id` | `string \| null \| null` | No | — |
+| `hubspot_id` | `string \| null \| null` | No | — |
+| `hubspot_url` | `string \| null \| null` | No | — |
+| `hubspot_dont_sync` | `boolean \| null \| null` | No | — |
+| `hubspot_archived` | `boolean \| null \| null` | No | — |
+| `domain` | `string \| null \| null` | No | — |
+| `passportal_id` | `number \| null \| null` | No | — |
+| `update_licences` | `boolean \| null \| null` | No | — |
+| `prepayasamount` | `boolean \| null \| null` | No | — |
+| `synced_to_intacct` | `boolean \| null \| null` | No | — |
+| `qbo_company_name` | `string \| null \| null` | No | — |
+| `oppid` | `number \| null \| null` | No | — |
+| `tax_number` | `string \| null \| null` | No | — |
+| `isclientdetails` | `boolean \| null \| null` | No | — |
+| `hubspot_lifecycle` | `string \| null \| null` | No | — |
+| `hudu_url` | `string \| null \| null` | No | — |
+| `prepayrecurringexpirymonths` | `number \| null \| null` | No | — |
+| `accountsbccemailaddress` | `string \| null \| null` | No | — |
+| `defaultcontractoverride` | `number \| null \| null` | No | — |
+| `defaultcontractoverride_ref` | `string \| null \| null` | No | — |
+| `sqlimport_id` | `number \| null \| null` | No | — |
+| `external_links` | `object[] \| null` | No | — |
+| `new_external_link` | `object \| null` | No | A nested ExternalLink_List record. |
+| `_match_thirdparty_id` | `string \| null \| null` | No | — |
+| `_match_additional_id` | `string \| null \| null` | No | — |
+| `_match_integration_id` | `number \| null \| null` | No | — |
+| `_match_integration_name` | `string \| null \| null` | No | — |
+| `_match_integration_button_caption` | `string \| null \| null` | No | — |
+| `_match_integration_button_url` | `string \| null \| null` | No | — |
+| `_match_integration_button_icon` | `string \| null \| null` | No | — |
+| `_warning` | `string \| null \| null` | No | — |
+| `donotimport` | `boolean \| null \| null` | No | — |
+| `liongardid` | `number \| null \| null` | No | — |
+| `liongard_url` | `string \| null \| null` | No | — |
+| `sync_to_liongard` | `boolean \| null \| null` | No | — |
+| `default_team_to_salesrep_override` | `boolean \| null \| null` | No | — |
+| `default_team_to_salesrep_override_team` | `string \| null \| null` | No | — |
+| `portalchatprofile` | `string \| null \| null` | No | — |
+| `portalchatprofile_name` | `string \| null \| null` | No | — |
+| `kaseyaid` | `string \| null \| null` | No | — |
+| `trading_name` | `string \| null \| null` | No | — |
+| `dbc_company_name` | `string \| null \| null` | No | — |
+| `salesforce_dontsync` | `boolean \| null \| null` | No | — |
+| `stripe_customer_id` | `string \| null \| null` | No | — |
+| `stripe_payment_method_id` | `string \| null \| null` | No | — |
+| `stripe_payment_method_name` | `string \| null \| null` | No | — |
+| `stripe_paymentmethod` | `object \| null` | No | A nested StripePaymentMethod record. |
+| `current_licences` | `string \| null \| null` | No | — |
+| `servicenow_url` | `string \| null \| null` | No | — |
+| `servicenow_locale` | `string \| null \| null` | No | — |
+| `servicenow_username` | `string \| null \| null` | No | — |
+| `servicenow_priority_mappings` | `object[] \| null` | No | — |
+| `servicenow_status_mappings` | `object[] \| null` | No | — |
+| `servicenow_impact_mappings` | `object[] \| null` | No | — |
+| `servicenow_urgency_mappings` | `object[] \| null` | No | — |
+| `servicenow_category_mappings` | `object[] \| null` | No | — |
+| `servicenow_service_mappings` | `object[] \| null` | No | — |
+| `servicenow_assignment_group` | `string \| null \| null` | No | — |
+| `servicenow_assignment_group_name` | `string \| null \| null` | No | — |
+| `servicenow_assignmentgroup` | `object \| null` | No | A nested KeyPair2 record. |
+| `servicenow_defaultuser_id` | `string \| null \| null` | No | — |
+| `servicenow_defaultuser_name` | `string \| null \| null` | No | — |
+| `servicenow_defaultuser` | `object \| null` | No | A nested KeyPair2 record. |
+| `test_servicenow` | `boolean \| null \| null` | No | — |
+| `sage_business_cloud_details_id` | `number \| null \| null` | No | — |
+| `sage_business_cloud_details_name` | `string \| null \| null` | No | — |
+| `exact_division` | `number \| null \| null` | No | — |
+| `exact_division_name` | `string \| null \| null` | No | — |
+| `ncentral_details_id` | `number \| null \| null` | No | — |
+| `currencyisocode` | `string \| null \| null` | No | — |
+| `intacct_location_id` | `string \| null \| null` | No | — |
+| `intacct_location_id_list` | `object[] \| null` | No | — |
+| `intacct_location_type` | `string \| null \| null` | No | — |
+| `new_categories` | `string[] \| null \| null` | No | — |
+| `jira_url` | `string \| null \| null` | No | — |
+| `jira_username` | `string \| null \| null` | No | — |
+| `test_jira` | `boolean \| null \| null` | No | — |
+| `jira_servicedesk_id` | `string \| null \| null` | No | — |
+| `jira_servicedesk_name` | `string \| null \| null` | No | — |
+| `jira_servicedesk` | `object \| null` | No | A nested KeyPair2 record. |
+| `jira_requesttype_mappings` | `object[] \| null` | No | — |
+| `jira_user_id` | `string \| null \| null` | No | — |
+| `jira_user_name` | `string \| null \| null` | No | — |
+| `jira_user` | `object \| null` | No | A nested KeyPair2 record. |
+| `jira_priority_mappings` | `object[] \| null` | No | — |
+| `jira_status_mappings` | `object[] \| null` | No | — |
+| `jira_status_after_update` | `number \| null \| null` | No | — |
+| `create_jira_webhook` | `boolean \| null \| null` | No | — |
+| `jira_webhook_created` | `boolean \| null \| null` | No | — |
+| `defaultpdftemplateinvoicetickets` | `number \| null \| null` | No | — |
+| `defaultpdftemplateinvoiceorders` | `number \| null \| null` | No | — |
+| `defaultpdftemplateinvoicerecurring` | `number \| null \| null` | No | — |
+| `defaultpdftemplateinvoicetickets_name` | `string \| null \| null` | No | — |
+| `defaultpdftemplateinvoiceorders_name` | `string \| null \| null` | No | — |
+| `defaultpdftemplateinvoicerecurring_name` | `string \| null \| null` | No | — |
+| `intacct_invoice_save_location` | `string \| null \| null` | No | — |
+| `ingram_micro_details_id` | `number \| null \| null` | No | — |
+| `_dont_fire_automations` | `boolean \| null \| null` | No | — |
+| `main_delivery_address` | `object \| null` | No | A nested AddressStore record. |
+| `main_delivery_address_line1` | `string \| null \| null` | No | — |
+| `main_delivery_address_line2` | `string \| null \| null` | No | — |
+| `main_delivery_address_line3` | `string \| null \| null` | No | — |
+| `main_delivery_address_line4` | `string \| null \| null` | No | — |
+| `main_delivery_address_line5` | `string \| null \| null` | No | — |
+| `main_invoice_address` | `object \| null` | No | A nested AddressStore record. |
+| `main_contact_name` | `string \| null \| null` | No | — |
+| `main_contact_email` | `string \| null \| null` | No | — |
+| `main_contact_phonenumber` | `string \| null \| null` | No | — |
+| `main_contact_id` | `number \| null \| null` | No | — |
+| `main_phonenumber` | `string \| null \| null` | No | — |
+| `auvik_site_inactive` | `boolean \| null \| null` | No | — |
+| `invoice_class` | `string \| null \| null` | No | — |
+| `new_icon` | `string \| null \| null` | No | — |
+| `fortnox_tenant` | `number \| null \| null` | No | — |
+| `fortnox_tenant_name` | `string \| null \| null` | No | — |
+| `servicenow_enable_webhook` | `boolean \| null \| null` | No | — |
+| `servicenow_webhook_user` | `number \| null \| null` | No | — |
+| `servicenow_webhook_user_name` | `string \| null \| null` | No | — |
+| `servicenow_webhook_tickettype` | `number \| null \| null` | No | — |
+| `servicenow_webhook_tickettype_name` | `string \| null \| null` | No | — |
+| `myob_tenant` | `number \| null \| null` | No | — |
+| `myob_tenant_name` | `string \| null \| null` | No | — |
+| `sync_servicenow_attachments` | `number \| null \| null` | No | — |
+| `twilio_subaccount_name` | `string \| null \| null` | No | — |
+| `twilio_subaccount_created` | `boolean \| null \| null` | No | — |
+| `twilio_subaccount_sid` | `string \| null \| null` | No | — |
+| `twilio_subaccount_status` | `string \| null \| null` | No | — |
+| `_create_twilio_subaccount` | `boolean \| null \| null` | No | — |
+| `_close_twilio_subaccount` | `boolean \| null \| null` | No | — |
+| `_pauseunpause_twilio_subaccount` | `boolean \| null \| null` | No | — |
+| `_create_twilio_recurringinvoice` | `boolean \| null \| null` | No | — |
+| `twilio_recurring_invoice_id` | `number \| null \| null` | No | — |
+| `override_layout_id` | `number \| null \| null` | No | — |
+| `override_layout_name` | `string \| null \| null` | No | — |
+| `extratabs` | `object[] \| null` | No | — |
+| `servicenow_team_mappings` | `object[] \| null` | No | — |
+| `servicenow_ticket_sync` | `string \| null \| null` | No | — |
+| `servicenow_ticket_sync_list` | `object[] \| null` | No | — |
+| `servicenow_fieldmappings` | `object[] \| null` | No | — |
+| `matching_value` | `string \| null \| null` | No | — |
+| `jira_webhook_user` | `number \| null \| null` | No | — |
+| `jira_webhook_username` | `string \| null \| null` | No | — |
+| `avalara_code` | `string \| null \| null` | No | — |
+| `avalara_tenant_name` | `string \| null \| null` | No | — |
+| `avalara_id` | `string \| null \| null` | No | — |
+| `invoice_mailbox_override` | `number \| null \| null` | No | — |
+| `quote_mailbox_override` | `number \| null \| null` | No | — |
+| `_merge_client_into` | `number \| null \| null` | No | — |
+| `invoice_tickets_seperately_override` | `boolean \| null \| null` | No | — |
+| `servicenow_authtype` | `number \| null \| null` | No | — |
+| `portal_title_override` | `boolean \| null \| null` | No | — |
+| `portal_title` | `string \| null \| null` | No | — |
+| `reply_address_override` | `string \| null \| null` | No | — |
+| `auto_redirect_failed_login` | `boolean \| null \| null` | No | — |
+| `exclude_ai_profiling` | `boolean \| null \| null` | No | — |
+| `dynamics_365_crm_details_id` | `number \| null \| null` | No | — |
+| `test_thirdpartynhd` | `boolean \| null \| null` | No | — |
+| `thirdpartynhd_validated` | `boolean \| null \| null` | No | — |
+| `thirdpartynhdcustomfieldmappings` | `object[] \| null` | No | — |
+| `thirdpartynhd_status_mappings` | `object[] \| null` | No | — |
+| `thirdpartynhd_category_mappings` | `object[] \| null` | No | — |
+| `thirdpartynhd_tickettype_mappings` | `object[] \| null` | No | — |
+| `thirdpartynhd_outcome_mappings` | `object[] \| null` | No | — |
+| `thirdpartynhd_status` | `number \| null \| null` | No | — |
+| `thirdpartynhd_status_name` | `string \| null \| null` | No | — |
+| `thirdpartynhd_category` | `number \| null \| null` | No | — |
+| `thirdpartynhd_category_name` | `string \| null \| null` | No | — |
+| `thirdpartynhd_tickettype` | `number \| null \| null` | No | — |
+| `thirdpartynhd_tickettype_name` | `string \| null \| null` | No | — |
+| `thirdpartynhd_outcome` | `number \| null \| null` | No | — |
+| `thirdpartynhd_outcome_name` | `string \| null \| null` | No | — |
+| `thirdpartynhd_attachments` | `number \| null \| null` | No | — |
+| `apiversion` | `string \| null \| null` | No | — |
+| `audit_log` | `object[] \| null` | No | — |
+| `jira_allow_webhooks` | `boolean \| null \| null` | No | — |
+| `jira_webhook_authentication` | `number \| null \| null` | No | — |
+| `dont_create_pax8_invoice_lines` | `boolean \| null \| null` | No | — |
+| `servicenow_sync_child` | `boolean \| null \| null` | No | — |
+| `dbc_dimensions` | `object[] \| null` | No | — |
+| `dbc_template` | `string \| null \| null` | No | — |
+| `dynamics_dimensions_enabled` | `boolean \| null \| null` | No | — |
+| `dynamics_bc_synced` | `boolean \| null \| null` | No | — |
+| `runbook_button_id` | `number \| null \| null` | No | — |
+| `gficlientname` | `string \| null \| null` | No | — |
+| `stripe_client_override_fee_type` | `number \| null \| null` | No | — |
+| `stripe_processing_fee_type` | `number \| null \| null` | No | — |
+| `stripe_processing_fee_perc` | `number \| null \| null` | No | — |
+| `stripe_processing_fee_fixed` | `number \| null \| null` | No | — |
+| `stripe_chargetype_processing_fees` | `object[] \| null` | No | — |
+| `_disable_extra_matching` | `boolean \| null \| null` | No | — |
+| `servicenow_tickettype_mappings` | `object[] \| null` | No | — |
+| `servicenow_webhook_team` | `number \| null \| null` | No | — |
+| `servicenow_webhook_team_name` | `string \| null \| null` | No | — |
+| `xero_branding_theme_id` | `string \| null \| null` | No | — |
+| `xero_branding_theme_name` | `string \| null \| null` | No | — |
+| `portal_logo_alt_text` | `string \| null \| null` | No | — |
+| `allowed_teams` | `object[] \| null` | No | — |
+| `crayon_org_thirdpartyid` | `string \| null \| null` | No | — |
+| `use` | `string \| null \| null` | No | — |
+| `key` | `number \| null` | No | — |
+| `table` | `number \| null` | No | — |
+| `logo` | `string \| null \| null` | No | — |
+| `regmanagertech` | `number \| null \| null` | No | — |
+| `logmanagertech` | `number \| null \| null` | No | — |
+| `salesreptech` | `number \| null \| null` | No | — |
+| `accountownertech` | `number \| null \| null` | No | — |
+| `cxmleadtech` | `number \| null \| null` | No | — |
+| `xero_tenant_id` | `string \| null \| null` | No | — |
+| `accountsid` | `string \| null \| null` | No | — |
+| `excludefrominvoicesync` | `boolean \| null \| null` | No | — |
+| `gficlientid` | `string \| null \| null` | No | — |
+| `overridepdftemplateinvoice` | `number \| null \| null` | No | — |
+| `overridepdftemplateinvoice_name` | `string \| null \| null` | No | — |
+| `kashflow_tenant_id` | `number \| null \| null` | No | — |
+| `client_to_invoice` | `number \| null \| null` | No | — |
+| `client_to_invoice_name` | `string \| null \| null` | No | — |
+| `client_to_invoice_site` | `number \| null \| null` | No | — |
+| `client_to_invoice_site_name` | `string \| null \| null` | No | — |
+| `invoiceduedaysextraclient` | `number \| null \| null` | No | — |
+| `itglue_id` | `string \| null \| null` | No | — |
+| `clientcurrency` | `string \| null \| null` | No | — |
+| `sentinel_subscription_id` | `string \| null \| null` | No | — |
+| `sentinel_workspace_name` | `string \| null \| null` | No | — |
+| `sentinel_resource_group_name` | `string \| null \| null` | No | — |
+| `sentinel_tenant_id` | `number \| null \| null` | No | — |
+| `sentinel_tenant_name` | `string \| null \| null` | No | — |
+| `default_currency_code` | `number \| null \| null` | No | — |
+| `client_to_invoice_recurring` | `number \| null \| null` | No | — |
+| `client_to_invoice_recurring_name` | `string \| null \| null` | No | — |
+| `client_to_invoice_recurring_site` | `number \| null \| null` | No | — |
+| `client_to_invoice_recurring_site_name` | `string \| null \| null` | No | — |
+| `azure_tenants` | `object[] \| null` | No | — |
+| `azure_tenant_id` | `string \| null \| null` | No | — |
+| `snow_id` | `number \| null \| null` | No | — |
+| `snowLicences` | `object[] \| null` | No | — |
+| `qbo_company_id` | `string \| null \| null` | No | — |
+| `automatic_sales_tax` | `boolean \| null \| null` | No | — |
+| `cautomateid` | `number \| null \| null` | No | — |
+| `dbc_company_id` | `string \| null \| null` | No | — |
+| `stopped` | `number \| null \| null` | No | — |
+| `customertype` | `number \| null \| null` | No | — |
+| `customer_relationship` | `object[] \| null` | No | — |
+| `customer_relationship_list` | `string \| null \| null` | No | — |
+| `servicenow_validated` | `boolean \| null \| null` | No | — |
+| `sentinel_default_user_override` | `number \| null \| null` | No | — |
+| `sentinel_default_user_override_name` | `string \| null \| null` | No | — |
+| `jira_validated` | `boolean \| null \| null` | No | — |
+| `ref` | `string \| null \| null` | No | — |
+| `ticket_invoices_for_each_site` | `number \| null \| null` | No | — |
+| `intacct_save_location` | `string \| null \| null` | No | — |
+| `is_vip` | `boolean \| null \| null` | No | — |
+| `accountownertech_name` | `string \| null \| null` | No | — |
+| `regmanagertech_name` | `string \| null \| null` | No | — |
+| `logmanagertech_name` | `string \| null \| null` | No | — |
+| `salesreptech_name` | `string \| null \| null` | No | — |
+| `cxmleadtech_name` | `string \| null \| null` | No | — |
+| `taxable` | `boolean \| null \| null` | No | — |
+| `quickbooks_details` | `object \| null` | No | A nested QuickBooksDetails record. |
+| `clear_quickbooks_company` | `boolean \| null \| null` | No | — |
+| `clear_avalara_tenant` | `boolean \| null \| null` | No | — |
+| `percentage_to_survey` | `number \| null \| null` | No | — |
+| `billing_plan_text` | `string \| null \| null` | No | — |
+| `overridepdftemplatequote` | `number \| null \| null` | No | — |
+| `overridepdftemplatequote_name` | `string \| null \| null` | No | — |
+| `avalara_tenant` | `number \| null \| null` | No | — |
+| `due_date_type` | `number \| null \| null` | No | — |
+| `toplevel_quote_currency` | `number \| null \| null` | No | — |
+| `is_account` | `boolean \| null \| null` | No | — |
+| `exclude_ai_functionality` | `boolean \| null \| null` | No | — |
+| `xero_default_payment_nominalcode` | `string \| null \| null` | No | — |
+| `main_address` | `string \| null \| null` | No | — |
+| `_isimport` | `boolean \| null \| null` | No | — |
+| `xero_branding_theme` | `object \| null` | No | A nested KeyPair2 record. |
+| `_importtypeid` | `number \| null \| null` | No | — |
+| `_importthirdpartyid` | `string \| null \| null` | No | — |
+| `_importtype` | `string \| null \| null` | No | — |
+| `import_details_id` | `number \| null \| null` | No | — |
+| `_isupdateimport` | `boolean \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="override_org_address full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="customfields full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="custombuttons full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="site_fields full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="allowed_organisations full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="site_update full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="newclient_delivery_address full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="faqlists full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="popup_notes full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="display_popup_notes full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="allowed_tickettypes full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="allowed_category1 full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="allowed_category2 full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="allowed_category3 full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="allowed_category4 full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="billingplans full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="overriding_rates full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="chargerates full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="areaitems full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="prepayhistory full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="periods full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="qbo_default_tax_code full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="import_address full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="import_notes full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="group_service_access full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="group_service_subscriptions full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="import_azure_tenant full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="kbentries full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="external_links full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="new_external_link full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="stripe_paymentmethod full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="servicenow_priority_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="servicenow_status_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="servicenow_impact_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="servicenow_urgency_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="servicenow_category_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="servicenow_service_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="servicenow_assignmentgroup full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="servicenow_defaultuser full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="intacct_location_id_list full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="jira_servicedesk full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="jira_requesttype_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="jira_user full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="jira_priority_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="jira_status_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="main_delivery_address full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="main_invoice_address full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="extratabs full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="servicenow_team_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="servicenow_ticket_sync_list full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="servicenow_fieldmappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="thirdpartynhdcustomfieldmappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="thirdpartynhd_status_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="thirdpartynhd_category_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="thirdpartynhd_tickettype_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="thirdpartynhd_outcome_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="audit_log full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="dbc_dimensions full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="stripe_chargetype_processing_fees full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="servicenow_tickettype_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="allowed_teams full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="azure_tenants full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="snowLicences full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="customer_relationship full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="quickbooks_details full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="xero_branding_theme full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`clients.delete`
+
+Delete a specific Client in Halo. Use this endpoint to delete one specific Client from Halo by appending that Client’s ID to the request URL. Note: Deleting a Client permanently deletes its Sites and Users. This cannot be undone. If successful, returns 200 OK and the Client as it was before deletion, in the same format as GET /api/Client/&#123;id&#125;. The response contains no field confirming the deletion. A subsequent GET request for the Client returns 404 Not Found. Note: A Client cannot be deleted while Tickets or Assets are assigned to it or its Sites. The request returns 400 Bad Request with a message stating what needs to be moved. A DELETE request for a Client that does not exist returns 500 Internal Server Error, not 404.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.halopsa.api.clients.delete({ id: 1042 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Halo ID of the Client being deleted |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  pax8monthlyinvoice?: number | null | null,
+  pax8annualinvoice?: number | null | null,
+  quickbookstaxexemptionreasonid?: number | null | null,
+  qbo_last_updated?: string | null | null,
+  send_automated_invoice_reminders_after_days?: number | null | null,
+  exclude_from_automated_invoice_reminders?: boolean | null | null,
+  id?: number | null,
+  name?: string | null | null,
+  toplevel_id?: number | null | null,
+  toplevel_name?: string | null | null,
+  inactive?: boolean | null | null,
+  colour?: string | null | null,
+  confirmemail?: number | null | null,
+  actionemail?: number | null | null,
+  clearemail?: number | null | null,
+  messagegroup_id?: number | null | null,
+  from_address_override?: string | null | null,
+  override_org_logo?: boolean | null | null,
+  override_org_name?: string | null | null,
+  override_org_address?: {
+  } | null,
+  override_org_phone?: string | null | null,
+  override_org_email?: string | null | null,
+  override_org_website?: string | null | null,
+  override_org_portalurl?: string | null | null,
+  mailbox_override?: number | null | null,
+  default_mailbox_id?: number | null | null,
+  calldate?: string | null | null,
+  item_tax_code?: number | null | null,
+  service_tax_code?: number | null | null,
+  prepay_tax_code?: number | null | null,
+  contract_tax_code?: number | null | null,
+  customfields?: {
+  }[] | null | null,
+  custombuttons?: {
+  }[] | null | null,
+  attachments?: {
+  }[] | null | null,
+  site_fields?: {
+  }[] | null | null,
+  pritech?: number | null | null,
+  sectech?: number | null | null,
+  accountmanagertech?: number | null | null,
+  notes?: string | null | null,
+  thirdpartynhdapiurl?: string | null | null,
+  xeroid?: string | null | null,
+  open_ticket_count?: number | null | null,
+  opps_ticket_count?: number | null | null,
+  main_site_id?: number | null | null,
+  accountsemailaddress?: string | null | null,
+  accountsccemailaddress?: string | null | null,
+  accountsfirstname?: string | null | null,
+  accountslastname?: string | null | null,
+  datecreated?: string | null | null,
+  createdfrom_id?: number | null | null,
+  announce?: string | null | null,
+  announcedate?: string | null | null,
+  pritech_name?: string | null | null,
+  sectech_name?: string | null | null,
+  prinotify?: boolean | null | null,
+  secnotify?: boolean | null | null,
+  priassign?: boolean | null | null,
+  secassign?: boolean | null | null,
+  accountmanagertech_name?: string | null | null,
+  accountmanagertech_email?: string | null | null,
+  chargeperiod?: number | null | null,
+  chargehours?: number | null | null,
+  chargecarryover?: number | null | null,
+  invoiceyes?: boolean | null | null,
+  fluserdef1?: string | null | null,
+  fluserdef2?: string | null | null,
+  fluserdef3?: string | null | null,
+  fluserdef4?: string | null | null,
+  fluserdef5?: string | null | null,
+  floverride?: boolean | null | null,
+  fluserdef1hide?: boolean | null | null,
+  fluserdef2hide?: boolean | null | null,
+  fluserdef3hide?: boolean | null | null,
+  fluserdef4hide?: boolean | null | null,
+  fluserdef5hide?: boolean | null | null,
+  fluserdef1mand?: boolean | null | null,
+  fluserdef2mand?: boolean | null | null,
+  fluserdef3mand?: boolean | null | null,
+  fluserdef4mand?: boolean | null | null,
+  fluserdef5mand?: boolean | null | null,
+  includeactions?: boolean | null | null,
+  needsinvoice?: boolean | null | null,
+  startdate?: string | null | null,
+  startbalance?: number | null | null,
+  hourlyrate?: number | null | null,
+  periodcharge?: number | null | null,
+  dontinvoice?: boolean | null | null,
+  invoicetemplate?: string | null | null,
+  invoicecomment?: string | null | null,
+  lastinvoiceenddate?: string | null | null,
+  showslaonweb?: boolean | null | null,
+  item_tax_code_name?: string | null | null,
+  service_tax_code_name?: string | null | null,
+  contract_tax_code_name?: string | null | null,
+  prepay_tax_code_name?: string | null | null,
+  imageindex?: number | null | null,
+  chargehours2?: number | null | null,
+  hourlyrate2?: number | null | null,
+  cat2?: string | null | null,
+  cat3?: string | null | null,
+  cat4?: string | null | null,
+  cat5?: string | null | null,
+  enddate?: string | null | null,
+  ucemail?: number | null | null,
+  fcemail?: number | null | null,
+  actguid?: string | null | null,
+  smsbalance?: number | null | null,
+  html?: string | null | null,
+  hv?: number | null | null,
+  hvdate?: string | null | null,
+  emailinvoice?: boolean | null | null,
+  dont_auto_send_invoices?: boolean | null | null,
+  seriousnesslevel?: number | null | null,
+  defcat1?: string | null | null,
+  defcat2?: string | null | null,
+  defcat3?: string | null | null,
+  defcat4?: string | null | null,
+  thresholdbreached?: number | null | null,
+  monthlyreportinclude?: boolean | null | null,
+  monthlyreportlastrun?: string | null | null,
+  monthlyreportemaildirect?: boolean | null | null,
+  monthlyreportemailmanager?: boolean | null | null,
+  monthlyreportshowonweb?: boolean | null | null,
+  areatype?: number | null | null,
+  unmatchedcombinations?: number | null | null,
+  prepayrecurringchargenextdate?: string | null | null,
+  billforrecurringprepayamount?: boolean | null | null,
+  prepayrecurringcharge?: number | null | null,
+  prepayrecurringhours?: number | null | null,
+  prepayrecurringchargebp?: number | null | null,
+  disclaimermatchstring?: string | null | null,
+  paymentterms?: number | null | null,
+  showallnonbillable?: boolean | null | null,
+  billinggroup?: number | null | null,
+  autotopupthreshhold?: number | null | null,
+  autotopuptoamount?: number | null | null,
+  autotopupcostperhour?: number | null | null,
+  autotopupbyamount?: number | null | null,
+  surchargeid?: number | null | null,
+  billingtemplate_id?: number | null | null,
+  billingtemplate_name?: string | null | null,
+  overidegreeting?: string | null | null,
+  clientpackage?: number | null | null,
+  scopeofbusiness?: number | null | null,
+  preferredagent?: number | null | null,
+  callhandlingnotes?: string | null | null,
+  automatic_callscript_id?: number | null | null,
+  automatic_callscript_name?: string | null | null,
+  customertype_new?: string | null | null,
+  discountperc?: number | null | null,
+  showfaqfortoplevel?: boolean | null | null,
+  isopportunity?: number | null | null,
+  snowname?: string | null | null,
+  main_site_name?: string | null | null,
+  linked_organisation_id?: number | null | null,
+  all_organisations_allowed?: boolean | null | null,
+  allowed_organisations?: {
+  }[] | null | null,
+  default_organisation_id?: number | null | null,
+  default_organisation_name?: string | null | null,
+  override_signature?: string | null | null,
+  contractaccountsdesc?: string | null | null,
+  contractaccountsdesc_item?: string | null | null,
+  prepayaccountsdesc?: string | null | null,
+  prepayaccountsdesc_item?: string | null | null,
+  site_update?: {
+  }[] | null | null,
+  newclient_sitename?: string | null | null,
+  newclient_phonenumber?: string | null | null,
+  newclient_domain?: string | null | null,
+  newclient_timezone?: string | null | null,
+  newclient_contactname?: string | null | null,
+  newclient_contactemail?: string | null | null,
+  newclient_contactphonenumber?: string | null | null,
+  newclient_contacttitle?: string | null | null,
+  newclient_web_access_level?: number | null | null,
+  newclient_sendwelcomeemail?: boolean | null | null,
+  newclient_delivery_address?: {
+  } | null,
+  newclient_countrycode?: string | null | null,
+  newclient_regioncode?: number | null | null,
+  faqlists?: {
+  }[] | null | null,
+  popup_notes?: {
+  }[] | null | null,
+  display_popup_notes?: {
+  }[] | null | null,
+  _reassign_all_to_user?: number | null | null,
+  allowall_tickettypes?: boolean | null | null,
+  allowed_tickettypes?: {
+  }[] | null | null,
+  allowall_category1?: boolean | null | null,
+  allowed_category1?: {
+  }[] | null | null,
+  allowall_category2?: boolean | null | null,
+  allowed_category2?: {
+  }[] | null | null,
+  allowall_category3?: boolean | null | null,
+  allowed_category3?: {
+  }[] | null | null,
+  allowall_category4?: boolean | null | null,
+  alocked?: boolean | null | null,
+  allowed_category4?: {
+  }[] | null | null,
+  onhold_ticket_count?: number | null | null,
+  total_ticket_count?: number | null | null,
+  opened_thismonth_count?: number | null | null,
+  billingplans?: {
+  }[] | null | null,
+  overriding_rates?: {
+  }[] | null | null,
+  allowallchargerates?: boolean | null | null,
+  chargerates?: {
+  }[] | null | null,
+  newclient_siteguid?: string | null | null,
+  allow_api_access?: boolean | null | null,
+  api_access_clientid?: string | null | null,
+  thirdpartynhdauthurl?: string | null | null,
+  thirdpartynhdtenant?: string | null | null,
+  thirdpartynhdapiclientid?: string | null | null,
+  areaitems?: {
+  }[] | null | null,
+  portal_logo?: string | null | null,
+  override_portalcolour?: boolean | null | null,
+  portalcolour?: string | null | null,
+  portalbackgroundimageurl?: string | null | null,
+  ninjarmmid?: number | null | null,
+  sales_tax_type?: string | null | null,
+  purchase_tax_type?: string | null | null,
+  isarchived_xero?: boolean | null | null,
+  sales_tax_code?: number | null | null,
+  purchase_tax_code?: number | null | null,
+  purchase_tax_code_name?: string | null | null,
+  prepayhistory?: {
+  }[] | null | null,
+  periods?: {
+  }[] | null | null,
+  prepayrecurringminimumdeduction?: number | null | null,
+  prepayrecurringminimumdeductiononlyactive?: boolean | null | null,
+  prepayrecurringautomaticdeduction?: number | null | null,
+  prepaytotal?: number | null | null,
+  prepayused?: number | null | null,
+  prepaybalance?: number | null | null,
+  preferreddeliverymethod?: number | null | null,
+  qbodefaulttax?: number | null | null,
+  default_contract?: number | null | null,
+  device42id?: number | null | null,
+  xerodetails_id?: number | null | null,
+  xero_tenant_name?: string | null | null,
+  xero_tracking_category_1_name?: string | null | null,
+  xero_tracking_category_2_name?: string | null | null,
+  servicenowid?: string | null | null,
+  isnhserveremaildefault?: boolean | null,
+  datto_id?: string | null | null,
+  datto_alternate_id?: number | null | null,
+  datto_url?: string | null | null,
+  dattocommerce_tenantid?: number | null | null,
+  qbodefaulttaxcode?: number | null | null,
+  qbodefaulttaxcodename?: string | null | null,
+  qbo_default_tax_code?: {
+  } | null,
+  connectwiseid?: number | null | null,
+  autotaskid?: number | null | null,
+  import_address?: {
+  } | null,
+  import_notes?: {
+  }[] | null | null,
+  ateraid?: number | null | null,
+  kashflowid?: number | null | null,
+  kashflow_tenant_name?: string | null | null,
+  website?: string | null | null,
+  alastupdate?: string | null | null,
+  group_service_access?: {
+  }[] | null | null,
+  group_service_subscriptions?: {
+  }[] | null | null,
+  snelstart_id?: string | null | null,
+  default_currency_code_name?: string | null | null,
+  _apply_billingtemplate?: boolean | null | null,
+  recalculate_billing?: boolean | null | null,
+  recalculate_prepay?: boolean | null | null,
+  recalculate_billing_start?: string | null | null,
+  recalculate_billing_end?: string | null | null,
+  recalculate_start?: string | null | null,
+  recalculate_end?: string | null | null,
+  datto_commerce_id?: number | null | null,
+  datto_commerce_url?: string | null | null,
+  import_azure_tenant?: {
+  } | null,
+  syncroid?: number | null | null,
+  kbentries?: {
+  }[] | null | null,
+  auvik_id?: string | null | null,
+  hubspot_id?: string | null | null,
+  hubspot_url?: string | null | null,
+  hubspot_dont_sync?: boolean | null | null,
+  hubspot_archived?: boolean | null | null,
+  domain?: string | null | null,
+  passportal_id?: number | null | null,
+  update_licences?: boolean | null | null,
+  prepayasamount?: boolean | null | null,
+  synced_to_intacct?: boolean | null | null,
+  qbo_company_name?: string | null | null,
+  oppid?: number | null | null,
+  tax_number?: string | null | null,
+  isclientdetails?: boolean | null | null,
+  hubspot_lifecycle?: string | null | null,
+  hudu_url?: string | null | null,
+  prepayrecurringexpirymonths?: number | null | null,
+  accountsbccemailaddress?: string | null | null,
+  defaultcontractoverride?: number | null | null,
+  defaultcontractoverride_ref?: string | null | null,
+  sqlimport_id?: number | null | null,
+  external_links?: {
+  }[] | null | null,
+  new_external_link?: {
+  } | null,
+  _match_thirdparty_id?: string | null | null,
+  _match_additional_id?: string | null | null,
+  _match_integration_id?: number | null | null,
+  _match_integration_name?: string | null | null,
+  _match_integration_button_caption?: string | null | null,
+  _match_integration_button_url?: string | null | null,
+  _match_integration_button_icon?: string | null | null,
+  _warning?: string | null | null,
+  donotimport?: boolean | null | null,
+  liongardid?: number | null | null,
+  liongard_url?: string | null | null,
+  sync_to_liongard?: boolean | null | null,
+  default_team_to_salesrep_override?: boolean | null | null,
+  default_team_to_salesrep_override_team?: string | null | null,
+  portalchatprofile?: string | null | null,
+  portalchatprofile_name?: string | null | null,
+  kaseyaid?: string | null | null,
+  trading_name?: string | null | null,
+  dbc_company_name?: string | null | null,
+  salesforce_dontsync?: boolean | null | null,
+  stripe_customer_id?: string | null | null,
+  stripe_payment_method_id?: string | null | null,
+  stripe_payment_method_name?: string | null | null,
+  stripe_paymentmethod?: {
+  } | null,
+  current_licences?: string | null | null,
+  servicenow_url?: string | null | null,
+  servicenow_locale?: string | null | null,
+  servicenow_username?: string | null | null,
+  servicenow_priority_mappings?: {
+  }[] | null | null,
+  servicenow_status_mappings?: {
+  }[] | null | null,
+  servicenow_impact_mappings?: {
+  }[] | null | null,
+  servicenow_urgency_mappings?: {
+  }[] | null | null,
+  servicenow_category_mappings?: {
+  }[] | null | null,
+  servicenow_service_mappings?: {
+  }[] | null | null,
+  servicenow_assignment_group?: string | null | null,
+  servicenow_assignment_group_name?: string | null | null,
+  servicenow_assignmentgroup?: {
+  } | null,
+  servicenow_defaultuser_id?: string | null | null,
+  servicenow_defaultuser_name?: string | null | null,
+  servicenow_defaultuser?: {
+  } | null,
+  test_servicenow?: boolean | null | null,
+  sage_business_cloud_details_id?: number | null | null,
+  sage_business_cloud_details_name?: string | null | null,
+  exact_division?: number | null | null,
+  exact_division_name?: string | null | null,
+  ncentral_details_id?: number | null | null,
+  currencyisocode?: string | null | null,
+  intacct_location_id?: string | null | null,
+  intacct_location_id_list?: {
+  }[] | null | null,
+  intacct_location_type?: string | null | null,
+  new_categories?: string[] | null | null,
+  jira_url?: string | null | null,
+  jira_username?: string | null | null,
+  test_jira?: boolean | null | null,
+  jira_servicedesk_id?: string | null | null,
+  jira_servicedesk_name?: string | null | null,
+  jira_servicedesk?: {
+  } | null,
+  jira_requesttype_mappings?: {
+  }[] | null | null,
+  jira_user_id?: string | null | null,
+  jira_user_name?: string | null | null,
+  jira_user?: {
+  } | null,
+  jira_priority_mappings?: {
+  }[] | null | null,
+  jira_status_mappings?: {
+  }[] | null | null,
+  jira_status_after_update?: number | null | null,
+  create_jira_webhook?: boolean | null | null,
+  jira_webhook_created?: boolean | null | null,
+  defaultpdftemplateinvoicetickets?: number | null | null,
+  defaultpdftemplateinvoiceorders?: number | null | null,
+  defaultpdftemplateinvoicerecurring?: number | null | null,
+  defaultpdftemplateinvoicetickets_name?: string | null | null,
+  defaultpdftemplateinvoiceorders_name?: string | null | null,
+  defaultpdftemplateinvoicerecurring_name?: string | null | null,
+  intacct_invoice_save_location?: string | null | null,
+  ingram_micro_details_id?: number | null | null,
+  _dont_fire_automations?: boolean | null | null,
+  main_delivery_address?: {
+  } | null,
+  main_delivery_address_line1?: string | null | null,
+  main_delivery_address_line2?: string | null | null,
+  main_delivery_address_line3?: string | null | null,
+  main_delivery_address_line4?: string | null | null,
+  main_delivery_address_line5?: string | null | null,
+  main_invoice_address?: {
+  } | null,
+  main_contact_name?: string | null | null,
+  main_contact_email?: string | null | null,
+  main_contact_phonenumber?: string | null | null,
+  main_contact_id?: number | null | null,
+  main_phonenumber?: string | null | null,
+  auvik_site_inactive?: boolean | null | null,
+  invoice_class?: string | null | null,
+  new_icon?: string | null | null,
+  fortnox_tenant?: number | null | null,
+  fortnox_tenant_name?: string | null | null,
+  servicenow_enable_webhook?: boolean | null | null,
+  servicenow_webhook_user?: number | null | null,
+  servicenow_webhook_user_name?: string | null | null,
+  servicenow_webhook_tickettype?: number | null | null,
+  servicenow_webhook_tickettype_name?: string | null | null,
+  myob_tenant?: number | null | null,
+  myob_tenant_name?: string | null | null,
+  sync_servicenow_attachments?: number | null | null,
+  twilio_subaccount_name?: string | null | null,
+  twilio_subaccount_created?: boolean | null | null,
+  twilio_subaccount_sid?: string | null | null,
+  twilio_subaccount_status?: string | null | null,
+  _create_twilio_subaccount?: boolean | null | null,
+  _close_twilio_subaccount?: boolean | null | null,
+  _pauseunpause_twilio_subaccount?: boolean | null | null,
+  _create_twilio_recurringinvoice?: boolean | null | null,
+  twilio_recurring_invoice_id?: number | null | null,
+  override_layout_id?: number | null | null,
+  override_layout_name?: string | null | null,
+  extratabs?: {
+  }[] | null | null,
+  servicenow_team_mappings?: {
+  }[] | null | null,
+  servicenow_ticket_sync?: string | null | null,
+  servicenow_ticket_sync_list?: {
+  }[] | null | null,
+  servicenow_fieldmappings?: {
+  }[] | null | null,
+  matching_value?: string | null | null,
+  jira_webhook_user?: number | null | null,
+  jira_webhook_username?: string | null | null,
+  avalara_code?: string | null | null,
+  avalara_tenant_name?: string | null | null,
+  avalara_id?: string | null | null,
+  invoice_mailbox_override?: number | null | null,
+  quote_mailbox_override?: number | null | null,
+  _merge_client_into?: number | null | null,
+  invoice_tickets_seperately_override?: boolean | null | null,
+  servicenow_authtype?: number | null | null,
+  portal_title_override?: boolean | null | null,
+  portal_title?: string | null | null,
+  reply_address_override?: string | null | null,
+  auto_redirect_failed_login?: boolean | null | null,
+  exclude_ai_profiling?: boolean | null | null,
+  dynamics_365_crm_details_id?: number | null | null,
+  test_thirdpartynhd?: boolean | null | null,
+  thirdpartynhd_validated?: boolean | null | null,
+  thirdpartynhdcustomfieldmappings?: {
+  }[] | null | null,
+  thirdpartynhd_status_mappings?: {
+  }[] | null | null,
+  thirdpartynhd_category_mappings?: {
+  }[] | null | null,
+  thirdpartynhd_tickettype_mappings?: {
+  }[] | null | null,
+  thirdpartynhd_outcome_mappings?: {
+  }[] | null | null,
+  thirdpartynhd_status?: number | null | null,
+  thirdpartynhd_status_name?: string | null | null,
+  thirdpartynhd_category?: number | null | null,
+  thirdpartynhd_category_name?: string | null | null,
+  thirdpartynhd_tickettype?: number | null | null,
+  thirdpartynhd_tickettype_name?: string | null | null,
+  thirdpartynhd_outcome?: number | null | null,
+  thirdpartynhd_outcome_name?: string | null | null,
+  thirdpartynhd_attachments?: number | null | null,
+  apiversion?: string | null | null,
+  audit_log?: {
+  }[] | null | null,
+  jira_allow_webhooks?: boolean | null | null,
+  jira_webhook_authentication?: number | null | null,
+  dont_create_pax8_invoice_lines?: boolean | null | null,
+  servicenow_sync_child?: boolean | null | null,
+  dbc_dimensions?: {
+  }[] | null | null,
+  dbc_template?: string | null | null,
+  dynamics_dimensions_enabled?: boolean | null | null,
+  dynamics_bc_synced?: boolean | null | null,
+  runbook_button_id?: number | null | null,
+  gficlientname?: string | null | null,
+  stripe_client_override_fee_type?: number | null | null,
+  stripe_processing_fee_type?: number | null | null,
+  stripe_processing_fee_perc?: number | null | null,
+  stripe_processing_fee_fixed?: number | null | null,
+  stripe_chargetype_processing_fees?: {
+  }[] | null | null,
+  _disable_extra_matching?: boolean | null | null,
+  servicenow_tickettype_mappings?: {
+  }[] | null | null,
+  servicenow_webhook_team?: number | null | null,
+  servicenow_webhook_team_name?: string | null | null,
+  xero_branding_theme_id?: string | null | null,
+  xero_branding_theme_name?: string | null | null,
+  portal_logo_alt_text?: string | null | null,
+  allowed_teams?: {
+  }[] | null | null,
+  crayon_org_thirdpartyid?: string | null | null,
+  use?: string | null | null,
+  key?: number | null,
+  table?: number | null,
+  logo?: string | null | null,
+  regmanagertech?: number | null | null,
+  logmanagertech?: number | null | null,
+  salesreptech?: number | null | null,
+  accountownertech?: number | null | null,
+  cxmleadtech?: number | null | null,
+  xero_tenant_id?: string | null | null,
+  accountsid?: string | null | null,
+  excludefrominvoicesync?: boolean | null | null,
+  gficlientid?: string | null | null,
+  overridepdftemplateinvoice?: number | null | null,
+  overridepdftemplateinvoice_name?: string | null | null,
+  kashflow_tenant_id?: number | null | null,
+  client_to_invoice?: number | null | null,
+  client_to_invoice_name?: string | null | null,
+  client_to_invoice_site?: number | null | null,
+  client_to_invoice_site_name?: string | null | null,
+  invoiceduedaysextraclient?: number | null | null,
+  itglue_id?: string | null | null,
+  clientcurrency?: string | null | null,
+  sentinel_subscription_id?: string | null | null,
+  sentinel_workspace_name?: string | null | null,
+  sentinel_resource_group_name?: string | null | null,
+  sentinel_tenant_id?: number | null | null,
+  sentinel_tenant_name?: string | null | null,
+  default_currency_code?: number | null | null,
+  client_to_invoice_recurring?: number | null | null,
+  client_to_invoice_recurring_name?: string | null | null,
+  client_to_invoice_recurring_site?: number | null | null,
+  client_to_invoice_recurring_site_name?: string | null | null,
+  azure_tenants?: {
+  }[] | null | null,
+  azure_tenant_id?: string | null | null,
+  snow_id?: number | null | null,
+  snowLicences?: {
+  }[] | null | null,
+  qbo_company_id?: string | null | null,
+  automatic_sales_tax?: boolean | null | null,
+  cautomateid?: number | null | null,
+  dbc_company_id?: string | null | null,
+  stopped?: number | null | null,
+  customertype?: number | null | null,
+  customer_relationship?: {
+  }[] | null | null,
+  customer_relationship_list?: string | null | null,
+  servicenow_validated?: boolean | null | null,
+  sentinel_default_user_override?: number | null | null,
+  sentinel_default_user_override_name?: string | null | null,
+  jira_validated?: boolean | null | null,
+  ref?: string | null | null,
+  ticket_invoices_for_each_site?: number | null | null,
+  intacct_save_location?: string | null | null,
+  is_vip?: boolean | null | null,
+  accountownertech_name?: string | null | null,
+  regmanagertech_name?: string | null | null,
+  logmanagertech_name?: string | null | null,
+  salesreptech_name?: string | null | null,
+  cxmleadtech_name?: string | null | null,
+  taxable?: boolean | null | null,
+  quickbooks_details?: {
+  } | null,
+  clear_quickbooks_company?: boolean | null | null,
+  clear_avalara_tenant?: boolean | null | null,
+  percentage_to_survey?: number | null | null,
+  billing_plan_text?: string | null | null,
+  overridepdftemplatequote?: number | null | null,
+  overridepdftemplatequote_name?: string | null | null,
+  avalara_tenant?: number | null | null,
+  due_date_type?: number | null | null,
+  toplevel_quote_currency?: number | null | null,
+  is_account?: boolean | null | null,
+  exclude_ai_functionality?: boolean | null | null,
+  xero_default_payment_nominalcode?: string | null | null,
+  main_address?: string | null | null,
+  _isimport?: boolean | null | null,
+  xero_branding_theme?: {
+  } | null,
+  _importtypeid?: number | null | null,
+  _importthirdpartyid?: string | null | null,
+  _importtype?: string | null | null,
+  import_details_id?: number | null | null,
+  _isupdateimport?: boolean | null | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`clients.get`
+
+Retrieve a specific Client in Halo. Use this endpoint to retrieve one specific Client in Halo by appending that Client's ID to the request URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.halopsa.api.clients.get({ id: 1042 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Halo ID of the Client being retrieved |
+| `domain` | `string` | No | (string) Filter on client permissions - 'opps' defaults client opportunities. |
+| `getavailablerts` | `boolean` | No | (bool) Include a list of a ticket types the client can log. |
+| `includeactivity` | `boolean` | No | Includes calculated Ticket counts for the Client |
+| `includedetails` | `boolean` | No | Includes the main contact and delivery address, names for linked Agents and tax codes, billing plans, and accounting integration names |
+| `includeperiods` | `boolean` | No | (bool) Include pre-pay periods in the response. |
+| `includeprepay` | `boolean` | No | Includes calculated prepay fields |
+| `tickettype_id` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pax8monthlyinvoice` | `number \| null \| null` | No | — |
+| `pax8annualinvoice` | `number \| null \| null` | No | — |
+| `quickbookstaxexemptionreasonid` | `number \| null \| null` | No | — |
+| `qbo_last_updated` | `string \| null \| null` | No | — |
+| `send_automated_invoice_reminders_after_days` | `number \| null \| null` | No | — |
+| `exclude_from_automated_invoice_reminders` | `boolean \| null \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null \| null` | No | — |
+| `toplevel_id` | `number \| null \| null` | No | — |
+| `toplevel_name` | `string \| null \| null` | No | — |
+| `inactive` | `boolean \| null \| null` | No | — |
+| `colour` | `string \| null \| null` | No | — |
+| `confirmemail` | `number \| null \| null` | No | — |
+| `actionemail` | `number \| null \| null` | No | — |
+| `clearemail` | `number \| null \| null` | No | — |
+| `messagegroup_id` | `number \| null \| null` | No | — |
+| `from_address_override` | `string \| null \| null` | No | — |
+| `override_org_logo` | `boolean \| null \| null` | No | — |
+| `override_org_name` | `string \| null \| null` | No | — |
+| `override_org_address` | `object \| null` | No | A nested AddressStore record. |
+| `override_org_phone` | `string \| null \| null` | No | — |
+| `override_org_email` | `string \| null \| null` | No | — |
+| `override_org_website` | `string \| null \| null` | No | — |
+| `override_org_portalurl` | `string \| null \| null` | No | — |
+| `mailbox_override` | `number \| null \| null` | No | — |
+| `default_mailbox_id` | `number \| null \| null` | No | — |
+| `calldate` | `string \| null \| null` | No | — |
+| `item_tax_code` | `number \| null \| null` | No | — |
+| `service_tax_code` | `number \| null \| null` | No | — |
+| `prepay_tax_code` | `number \| null \| null` | No | — |
+| `contract_tax_code` | `number \| null \| null` | No | — |
+| `customfields` | `object[] \| null` | No | — |
+| `custombuttons` | `object[] \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `site_fields` | `object[] \| null` | No | — |
+| `pritech` | `number \| null \| null` | No | — |
+| `sectech` | `number \| null \| null` | No | — |
+| `accountmanagertech` | `number \| null \| null` | No | — |
+| `notes` | `string \| null \| null` | No | — |
+| `thirdpartynhdapiurl` | `string \| null \| null` | No | — |
+| `xeroid` | `string \| null \| null` | No | — |
+| `open_ticket_count` | `number \| null \| null` | No | — |
+| `opps_ticket_count` | `number \| null \| null` | No | — |
+| `main_site_id` | `number \| null \| null` | No | — |
+| `accountsemailaddress` | `string \| null \| null` | No | — |
+| `accountsccemailaddress` | `string \| null \| null` | No | — |
+| `accountsfirstname` | `string \| null \| null` | No | — |
+| `accountslastname` | `string \| null \| null` | No | — |
+| `datecreated` | `string \| null \| null` | No | — |
+| `createdfrom_id` | `number \| null \| null` | No | — |
+| `announce` | `string \| null \| null` | No | — |
+| `announcedate` | `string \| null \| null` | No | — |
+| `pritech_name` | `string \| null \| null` | No | — |
+| `sectech_name` | `string \| null \| null` | No | — |
+| `prinotify` | `boolean \| null \| null` | No | — |
+| `secnotify` | `boolean \| null \| null` | No | — |
+| `priassign` | `boolean \| null \| null` | No | — |
+| `secassign` | `boolean \| null \| null` | No | — |
+| `accountmanagertech_name` | `string \| null \| null` | No | — |
+| `accountmanagertech_email` | `string \| null \| null` | No | — |
+| `chargeperiod` | `number \| null \| null` | No | — |
+| `chargehours` | `number \| null \| null` | No | — |
+| `chargecarryover` | `number \| null \| null` | No | — |
+| `invoiceyes` | `boolean \| null \| null` | No | — |
+| `fluserdef1` | `string \| null \| null` | No | — |
+| `fluserdef2` | `string \| null \| null` | No | — |
+| `fluserdef3` | `string \| null \| null` | No | — |
+| `fluserdef4` | `string \| null \| null` | No | — |
+| `fluserdef5` | `string \| null \| null` | No | — |
+| `floverride` | `boolean \| null \| null` | No | — |
+| `fluserdef1hide` | `boolean \| null \| null` | No | — |
+| `fluserdef2hide` | `boolean \| null \| null` | No | — |
+| `fluserdef3hide` | `boolean \| null \| null` | No | — |
+| `fluserdef4hide` | `boolean \| null \| null` | No | — |
+| `fluserdef5hide` | `boolean \| null \| null` | No | — |
+| `fluserdef1mand` | `boolean \| null \| null` | No | — |
+| `fluserdef2mand` | `boolean \| null \| null` | No | — |
+| `fluserdef3mand` | `boolean \| null \| null` | No | — |
+| `fluserdef4mand` | `boolean \| null \| null` | No | — |
+| `fluserdef5mand` | `boolean \| null \| null` | No | — |
+| `includeactions` | `boolean \| null \| null` | No | — |
+| `needsinvoice` | `boolean \| null \| null` | No | — |
+| `startdate` | `string \| null \| null` | No | — |
+| `startbalance` | `number \| null \| null` | No | — |
+| `hourlyrate` | `number \| null \| null` | No | — |
+| `periodcharge` | `number \| null \| null` | No | — |
+| `dontinvoice` | `boolean \| null \| null` | No | — |
+| `invoicetemplate` | `string \| null \| null` | No | — |
+| `invoicecomment` | `string \| null \| null` | No | — |
+| `lastinvoiceenddate` | `string \| null \| null` | No | — |
+| `showslaonweb` | `boolean \| null \| null` | No | — |
+| `item_tax_code_name` | `string \| null \| null` | No | — |
+| `service_tax_code_name` | `string \| null \| null` | No | — |
+| `contract_tax_code_name` | `string \| null \| null` | No | — |
+| `prepay_tax_code_name` | `string \| null \| null` | No | — |
+| `imageindex` | `number \| null \| null` | No | — |
+| `chargehours2` | `number \| null \| null` | No | — |
+| `hourlyrate2` | `number \| null \| null` | No | — |
+| `cat2` | `string \| null \| null` | No | — |
+| `cat3` | `string \| null \| null` | No | — |
+| `cat4` | `string \| null \| null` | No | — |
+| `cat5` | `string \| null \| null` | No | — |
+| `enddate` | `string \| null \| null` | No | — |
+| `ucemail` | `number \| null \| null` | No | — |
+| `fcemail` | `number \| null \| null` | No | — |
+| `actguid` | `string \| null \| null` | No | — |
+| `smsbalance` | `number \| null \| null` | No | — |
+| `html` | `string \| null \| null` | No | — |
+| `hv` | `number \| null \| null` | No | — |
+| `hvdate` | `string \| null \| null` | No | — |
+| `emailinvoice` | `boolean \| null \| null` | No | — |
+| `dont_auto_send_invoices` | `boolean \| null \| null` | No | — |
+| `seriousnesslevel` | `number \| null \| null` | No | — |
+| `defcat1` | `string \| null \| null` | No | — |
+| `defcat2` | `string \| null \| null` | No | — |
+| `defcat3` | `string \| null \| null` | No | — |
+| `defcat4` | `string \| null \| null` | No | — |
+| `thresholdbreached` | `number \| null \| null` | No | — |
+| `monthlyreportinclude` | `boolean \| null \| null` | No | — |
+| `monthlyreportlastrun` | `string \| null \| null` | No | — |
+| `monthlyreportemaildirect` | `boolean \| null \| null` | No | — |
+| `monthlyreportemailmanager` | `boolean \| null \| null` | No | — |
+| `monthlyreportshowonweb` | `boolean \| null \| null` | No | — |
+| `areatype` | `number \| null \| null` | No | — |
+| `unmatchedcombinations` | `number \| null \| null` | No | — |
+| `prepayrecurringchargenextdate` | `string \| null \| null` | No | — |
+| `billforrecurringprepayamount` | `boolean \| null \| null` | No | — |
+| `prepayrecurringcharge` | `number \| null \| null` | No | — |
+| `prepayrecurringhours` | `number \| null \| null` | No | — |
+| `prepayrecurringchargebp` | `number \| null \| null` | No | — |
+| `disclaimermatchstring` | `string \| null \| null` | No | — |
+| `paymentterms` | `number \| null \| null` | No | — |
+| `showallnonbillable` | `boolean \| null \| null` | No | — |
+| `billinggroup` | `number \| null \| null` | No | — |
+| `autotopupthreshhold` | `number \| null \| null` | No | — |
+| `autotopuptoamount` | `number \| null \| null` | No | — |
+| `autotopupcostperhour` | `number \| null \| null` | No | — |
+| `autotopupbyamount` | `number \| null \| null` | No | — |
+| `surchargeid` | `number \| null \| null` | No | — |
+| `billingtemplate_id` | `number \| null \| null` | No | — |
+| `billingtemplate_name` | `string \| null \| null` | No | — |
+| `overidegreeting` | `string \| null \| null` | No | — |
+| `clientpackage` | `number \| null \| null` | No | — |
+| `scopeofbusiness` | `number \| null \| null` | No | — |
+| `preferredagent` | `number \| null \| null` | No | — |
+| `callhandlingnotes` | `string \| null \| null` | No | — |
+| `automatic_callscript_id` | `number \| null \| null` | No | — |
+| `automatic_callscript_name` | `string \| null \| null` | No | — |
+| `customertype_new` | `string \| null \| null` | No | — |
+| `discountperc` | `number \| null \| null` | No | — |
+| `showfaqfortoplevel` | `boolean \| null \| null` | No | — |
+| `isopportunity` | `number \| null \| null` | No | — |
+| `snowname` | `string \| null \| null` | No | — |
+| `main_site_name` | `string \| null \| null` | No | — |
+| `linked_organisation_id` | `number \| null \| null` | No | — |
+| `all_organisations_allowed` | `boolean \| null \| null` | No | — |
+| `allowed_organisations` | `object[] \| null` | No | — |
+| `default_organisation_id` | `number \| null \| null` | No | — |
+| `default_organisation_name` | `string \| null \| null` | No | — |
+| `override_signature` | `string \| null \| null` | No | — |
+| `contractaccountsdesc` | `string \| null \| null` | No | — |
+| `contractaccountsdesc_item` | `string \| null \| null` | No | — |
+| `prepayaccountsdesc` | `string \| null \| null` | No | — |
+| `prepayaccountsdesc_item` | `string \| null \| null` | No | — |
+| `site_update` | `object[] \| null` | No | — |
+| `newclient_sitename` | `string \| null \| null` | No | — |
+| `newclient_phonenumber` | `string \| null \| null` | No | — |
+| `newclient_domain` | `string \| null \| null` | No | — |
+| `newclient_timezone` | `string \| null \| null` | No | — |
+| `newclient_contactname` | `string \| null \| null` | No | — |
+| `newclient_contactemail` | `string \| null \| null` | No | — |
+| `newclient_contactphonenumber` | `string \| null \| null` | No | — |
+| `newclient_contacttitle` | `string \| null \| null` | No | — |
+| `newclient_web_access_level` | `number \| null \| null` | No | — |
+| `newclient_sendwelcomeemail` | `boolean \| null \| null` | No | — |
+| `newclient_delivery_address` | `object \| null` | No | A nested AddressStore record. |
+| `newclient_countrycode` | `string \| null \| null` | No | — |
+| `newclient_regioncode` | `number \| null \| null` | No | — |
+| `faqlists` | `object[] \| null` | No | — |
+| `popup_notes` | `object[] \| null` | No | — |
+| `display_popup_notes` | `object[] \| null` | No | — |
+| `_reassign_all_to_user` | `number \| null \| null` | No | — |
+| `allowall_tickettypes` | `boolean \| null \| null` | No | — |
+| `allowed_tickettypes` | `object[] \| null` | No | — |
+| `allowall_category1` | `boolean \| null \| null` | No | — |
+| `allowed_category1` | `object[] \| null` | No | — |
+| `allowall_category2` | `boolean \| null \| null` | No | — |
+| `allowed_category2` | `object[] \| null` | No | — |
+| `allowall_category3` | `boolean \| null \| null` | No | — |
+| `allowed_category3` | `object[] \| null` | No | — |
+| `allowall_category4` | `boolean \| null \| null` | No | — |
+| `alocked` | `boolean \| null \| null` | No | — |
+| `allowed_category4` | `object[] \| null` | No | — |
+| `onhold_ticket_count` | `number \| null \| null` | No | — |
+| `total_ticket_count` | `number \| null \| null` | No | — |
+| `opened_thismonth_count` | `number \| null \| null` | No | — |
+| `billingplans` | `object[] \| null` | No | — |
+| `overriding_rates` | `object[] \| null` | No | — |
+| `allowallchargerates` | `boolean \| null \| null` | No | — |
+| `chargerates` | `object[] \| null` | No | — |
+| `newclient_siteguid` | `string \| null \| null` | No | — |
+| `allow_api_access` | `boolean \| null \| null` | No | — |
+| `api_access_clientid` | `string \| null \| null` | No | — |
+| `thirdpartynhdauthurl` | `string \| null \| null` | No | — |
+| `thirdpartynhdtenant` | `string \| null \| null` | No | — |
+| `thirdpartynhdapiclientid` | `string \| null \| null` | No | — |
+| `areaitems` | `object[] \| null` | No | — |
+| `portal_logo` | `string \| null \| null` | No | — |
+| `override_portalcolour` | `boolean \| null \| null` | No | — |
+| `portalcolour` | `string \| null \| null` | No | — |
+| `portalbackgroundimageurl` | `string \| null \| null` | No | — |
+| `ninjarmmid` | `number \| null \| null` | No | — |
+| `sales_tax_type` | `string \| null \| null` | No | — |
+| `purchase_tax_type` | `string \| null \| null` | No | — |
+| `isarchived_xero` | `boolean \| null \| null` | No | — |
+| `sales_tax_code` | `number \| null \| null` | No | — |
+| `purchase_tax_code` | `number \| null \| null` | No | — |
+| `purchase_tax_code_name` | `string \| null \| null` | No | — |
+| `prepayhistory` | `object[] \| null` | No | — |
+| `periods` | `object[] \| null` | No | — |
+| `prepayrecurringminimumdeduction` | `number \| null \| null` | No | — |
+| `prepayrecurringminimumdeductiononlyactive` | `boolean \| null \| null` | No | — |
+| `prepayrecurringautomaticdeduction` | `number \| null \| null` | No | — |
+| `prepaytotal` | `number \| null \| null` | No | — |
+| `prepayused` | `number \| null \| null` | No | — |
+| `prepaybalance` | `number \| null \| null` | No | — |
+| `preferreddeliverymethod` | `number \| null \| null` | No | — |
+| `qbodefaulttax` | `number \| null \| null` | No | — |
+| `default_contract` | `number \| null \| null` | No | — |
+| `device42id` | `number \| null \| null` | No | — |
+| `xerodetails_id` | `number \| null \| null` | No | — |
+| `xero_tenant_name` | `string \| null \| null` | No | — |
+| `xero_tracking_category_1_name` | `string \| null \| null` | No | — |
+| `xero_tracking_category_2_name` | `string \| null \| null` | No | — |
+| `servicenowid` | `string \| null \| null` | No | — |
+| `isnhserveremaildefault` | `boolean \| null` | No | — |
+| `datto_id` | `string \| null \| null` | No | — |
+| `datto_alternate_id` | `number \| null \| null` | No | — |
+| `datto_url` | `string \| null \| null` | No | — |
+| `dattocommerce_tenantid` | `number \| null \| null` | No | — |
+| `qbodefaulttaxcode` | `number \| null \| null` | No | — |
+| `qbodefaulttaxcodename` | `string \| null \| null` | No | — |
+| `qbo_default_tax_code` | `object \| null` | No | A nested KeyPair2 record. |
+| `connectwiseid` | `number \| null \| null` | No | — |
+| `autotaskid` | `number \| null \| null` | No | — |
+| `import_address` | `object \| null` | No | A nested AddressStore record. |
+| `import_notes` | `object[] \| null` | No | — |
+| `ateraid` | `number \| null \| null` | No | — |
+| `kashflowid` | `number \| null \| null` | No | — |
+| `kashflow_tenant_name` | `string \| null \| null` | No | — |
+| `website` | `string \| null \| null` | No | — |
+| `alastupdate` | `string \| null \| null` | No | — |
+| `group_service_access` | `object[] \| null` | No | — |
+| `group_service_subscriptions` | `object[] \| null` | No | — |
+| `snelstart_id` | `string \| null \| null` | No | — |
+| `default_currency_code_name` | `string \| null \| null` | No | — |
+| `_apply_billingtemplate` | `boolean \| null \| null` | No | — |
+| `recalculate_billing` | `boolean \| null \| null` | No | — |
+| `recalculate_prepay` | `boolean \| null \| null` | No | — |
+| `recalculate_billing_start` | `string \| null \| null` | No | — |
+| `recalculate_billing_end` | `string \| null \| null` | No | — |
+| `recalculate_start` | `string \| null \| null` | No | — |
+| `recalculate_end` | `string \| null \| null` | No | — |
+| `datto_commerce_id` | `number \| null \| null` | No | — |
+| `datto_commerce_url` | `string \| null \| null` | No | — |
+| `import_azure_tenant` | `object \| null` | No | A nested CSPCustomer record. |
+| `syncroid` | `number \| null \| null` | No | — |
+| `kbentries` | `object[] \| null` | No | — |
+| `auvik_id` | `string \| null \| null` | No | — |
+| `hubspot_id` | `string \| null \| null` | No | — |
+| `hubspot_url` | `string \| null \| null` | No | — |
+| `hubspot_dont_sync` | `boolean \| null \| null` | No | — |
+| `hubspot_archived` | `boolean \| null \| null` | No | — |
+| `domain` | `string \| null \| null` | No | — |
+| `passportal_id` | `number \| null \| null` | No | — |
+| `update_licences` | `boolean \| null \| null` | No | — |
+| `prepayasamount` | `boolean \| null \| null` | No | — |
+| `synced_to_intacct` | `boolean \| null \| null` | No | — |
+| `qbo_company_name` | `string \| null \| null` | No | — |
+| `oppid` | `number \| null \| null` | No | — |
+| `tax_number` | `string \| null \| null` | No | — |
+| `isclientdetails` | `boolean \| null \| null` | No | — |
+| `hubspot_lifecycle` | `string \| null \| null` | No | — |
+| `hudu_url` | `string \| null \| null` | No | — |
+| `prepayrecurringexpirymonths` | `number \| null \| null` | No | — |
+| `accountsbccemailaddress` | `string \| null \| null` | No | — |
+| `defaultcontractoverride` | `number \| null \| null` | No | — |
+| `defaultcontractoverride_ref` | `string \| null \| null` | No | — |
+| `sqlimport_id` | `number \| null \| null` | No | — |
+| `external_links` | `object[] \| null` | No | — |
+| `new_external_link` | `object \| null` | No | A nested ExternalLink_List record. |
+| `_match_thirdparty_id` | `string \| null \| null` | No | — |
+| `_match_additional_id` | `string \| null \| null` | No | — |
+| `_match_integration_id` | `number \| null \| null` | No | — |
+| `_match_integration_name` | `string \| null \| null` | No | — |
+| `_match_integration_button_caption` | `string \| null \| null` | No | — |
+| `_match_integration_button_url` | `string \| null \| null` | No | — |
+| `_match_integration_button_icon` | `string \| null \| null` | No | — |
+| `_warning` | `string \| null \| null` | No | — |
+| `donotimport` | `boolean \| null \| null` | No | — |
+| `liongardid` | `number \| null \| null` | No | — |
+| `liongard_url` | `string \| null \| null` | No | — |
+| `sync_to_liongard` | `boolean \| null \| null` | No | — |
+| `default_team_to_salesrep_override` | `boolean \| null \| null` | No | — |
+| `default_team_to_salesrep_override_team` | `string \| null \| null` | No | — |
+| `portalchatprofile` | `string \| null \| null` | No | — |
+| `portalchatprofile_name` | `string \| null \| null` | No | — |
+| `kaseyaid` | `string \| null \| null` | No | — |
+| `trading_name` | `string \| null \| null` | No | — |
+| `dbc_company_name` | `string \| null \| null` | No | — |
+| `salesforce_dontsync` | `boolean \| null \| null` | No | — |
+| `stripe_customer_id` | `string \| null \| null` | No | — |
+| `stripe_payment_method_id` | `string \| null \| null` | No | — |
+| `stripe_payment_method_name` | `string \| null \| null` | No | — |
+| `stripe_paymentmethod` | `object \| null` | No | A nested StripePaymentMethod record. |
+| `current_licences` | `string \| null \| null` | No | — |
+| `servicenow_url` | `string \| null \| null` | No | — |
+| `servicenow_locale` | `string \| null \| null` | No | — |
+| `servicenow_username` | `string \| null \| null` | No | — |
+| `servicenow_priority_mappings` | `object[] \| null` | No | — |
+| `servicenow_status_mappings` | `object[] \| null` | No | — |
+| `servicenow_impact_mappings` | `object[] \| null` | No | — |
+| `servicenow_urgency_mappings` | `object[] \| null` | No | — |
+| `servicenow_category_mappings` | `object[] \| null` | No | — |
+| `servicenow_service_mappings` | `object[] \| null` | No | — |
+| `servicenow_assignment_group` | `string \| null \| null` | No | — |
+| `servicenow_assignment_group_name` | `string \| null \| null` | No | — |
+| `servicenow_assignmentgroup` | `object \| null` | No | A nested KeyPair2 record. |
+| `servicenow_defaultuser_id` | `string \| null \| null` | No | — |
+| `servicenow_defaultuser_name` | `string \| null \| null` | No | — |
+| `servicenow_defaultuser` | `object \| null` | No | A nested KeyPair2 record. |
+| `test_servicenow` | `boolean \| null \| null` | No | — |
+| `sage_business_cloud_details_id` | `number \| null \| null` | No | — |
+| `sage_business_cloud_details_name` | `string \| null \| null` | No | — |
+| `exact_division` | `number \| null \| null` | No | — |
+| `exact_division_name` | `string \| null \| null` | No | — |
+| `ncentral_details_id` | `number \| null \| null` | No | — |
+| `currencyisocode` | `string \| null \| null` | No | — |
+| `intacct_location_id` | `string \| null \| null` | No | — |
+| `intacct_location_id_list` | `object[] \| null` | No | — |
+| `intacct_location_type` | `string \| null \| null` | No | — |
+| `new_categories` | `string[] \| null \| null` | No | — |
+| `jira_url` | `string \| null \| null` | No | — |
+| `jira_username` | `string \| null \| null` | No | — |
+| `test_jira` | `boolean \| null \| null` | No | — |
+| `jira_servicedesk_id` | `string \| null \| null` | No | — |
+| `jira_servicedesk_name` | `string \| null \| null` | No | — |
+| `jira_servicedesk` | `object \| null` | No | A nested KeyPair2 record. |
+| `jira_requesttype_mappings` | `object[] \| null` | No | — |
+| `jira_user_id` | `string \| null \| null` | No | — |
+| `jira_user_name` | `string \| null \| null` | No | — |
+| `jira_user` | `object \| null` | No | A nested KeyPair2 record. |
+| `jira_priority_mappings` | `object[] \| null` | No | — |
+| `jira_status_mappings` | `object[] \| null` | No | — |
+| `jira_status_after_update` | `number \| null \| null` | No | — |
+| `create_jira_webhook` | `boolean \| null \| null` | No | — |
+| `jira_webhook_created` | `boolean \| null \| null` | No | — |
+| `defaultpdftemplateinvoicetickets` | `number \| null \| null` | No | — |
+| `defaultpdftemplateinvoiceorders` | `number \| null \| null` | No | — |
+| `defaultpdftemplateinvoicerecurring` | `number \| null \| null` | No | — |
+| `defaultpdftemplateinvoicetickets_name` | `string \| null \| null` | No | — |
+| `defaultpdftemplateinvoiceorders_name` | `string \| null \| null` | No | — |
+| `defaultpdftemplateinvoicerecurring_name` | `string \| null \| null` | No | — |
+| `intacct_invoice_save_location` | `string \| null \| null` | No | — |
+| `ingram_micro_details_id` | `number \| null \| null` | No | — |
+| `_dont_fire_automations` | `boolean \| null \| null` | No | — |
+| `main_delivery_address` | `object \| null` | No | A nested AddressStore record. |
+| `main_delivery_address_line1` | `string \| null \| null` | No | — |
+| `main_delivery_address_line2` | `string \| null \| null` | No | — |
+| `main_delivery_address_line3` | `string \| null \| null` | No | — |
+| `main_delivery_address_line4` | `string \| null \| null` | No | — |
+| `main_delivery_address_line5` | `string \| null \| null` | No | — |
+| `main_invoice_address` | `object \| null` | No | A nested AddressStore record. |
+| `main_contact_name` | `string \| null \| null` | No | — |
+| `main_contact_email` | `string \| null \| null` | No | — |
+| `main_contact_phonenumber` | `string \| null \| null` | No | — |
+| `main_contact_id` | `number \| null \| null` | No | — |
+| `main_phonenumber` | `string \| null \| null` | No | — |
+| `auvik_site_inactive` | `boolean \| null \| null` | No | — |
+| `invoice_class` | `string \| null \| null` | No | — |
+| `new_icon` | `string \| null \| null` | No | — |
+| `fortnox_tenant` | `number \| null \| null` | No | — |
+| `fortnox_tenant_name` | `string \| null \| null` | No | — |
+| `servicenow_enable_webhook` | `boolean \| null \| null` | No | — |
+| `servicenow_webhook_user` | `number \| null \| null` | No | — |
+| `servicenow_webhook_user_name` | `string \| null \| null` | No | — |
+| `servicenow_webhook_tickettype` | `number \| null \| null` | No | — |
+| `servicenow_webhook_tickettype_name` | `string \| null \| null` | No | — |
+| `myob_tenant` | `number \| null \| null` | No | — |
+| `myob_tenant_name` | `string \| null \| null` | No | — |
+| `sync_servicenow_attachments` | `number \| null \| null` | No | — |
+| `twilio_subaccount_name` | `string \| null \| null` | No | — |
+| `twilio_subaccount_created` | `boolean \| null \| null` | No | — |
+| `twilio_subaccount_sid` | `string \| null \| null` | No | — |
+| `twilio_subaccount_status` | `string \| null \| null` | No | — |
+| `_create_twilio_subaccount` | `boolean \| null \| null` | No | — |
+| `_close_twilio_subaccount` | `boolean \| null \| null` | No | — |
+| `_pauseunpause_twilio_subaccount` | `boolean \| null \| null` | No | — |
+| `_create_twilio_recurringinvoice` | `boolean \| null \| null` | No | — |
+| `twilio_recurring_invoice_id` | `number \| null \| null` | No | — |
+| `override_layout_id` | `number \| null \| null` | No | — |
+| `override_layout_name` | `string \| null \| null` | No | — |
+| `extratabs` | `object[] \| null` | No | — |
+| `servicenow_team_mappings` | `object[] \| null` | No | — |
+| `servicenow_ticket_sync` | `string \| null \| null` | No | — |
+| `servicenow_ticket_sync_list` | `object[] \| null` | No | — |
+| `servicenow_fieldmappings` | `object[] \| null` | No | — |
+| `matching_value` | `string \| null \| null` | No | — |
+| `jira_webhook_user` | `number \| null \| null` | No | — |
+| `jira_webhook_username` | `string \| null \| null` | No | — |
+| `avalara_code` | `string \| null \| null` | No | — |
+| `avalara_tenant_name` | `string \| null \| null` | No | — |
+| `avalara_id` | `string \| null \| null` | No | — |
+| `invoice_mailbox_override` | `number \| null \| null` | No | — |
+| `quote_mailbox_override` | `number \| null \| null` | No | — |
+| `_merge_client_into` | `number \| null \| null` | No | — |
+| `invoice_tickets_seperately_override` | `boolean \| null \| null` | No | — |
+| `servicenow_authtype` | `number \| null \| null` | No | — |
+| `portal_title_override` | `boolean \| null \| null` | No | — |
+| `portal_title` | `string \| null \| null` | No | — |
+| `reply_address_override` | `string \| null \| null` | No | — |
+| `auto_redirect_failed_login` | `boolean \| null \| null` | No | — |
+| `exclude_ai_profiling` | `boolean \| null \| null` | No | — |
+| `dynamics_365_crm_details_id` | `number \| null \| null` | No | — |
+| `test_thirdpartynhd` | `boolean \| null \| null` | No | — |
+| `thirdpartynhd_validated` | `boolean \| null \| null` | No | — |
+| `thirdpartynhdcustomfieldmappings` | `object[] \| null` | No | — |
+| `thirdpartynhd_status_mappings` | `object[] \| null` | No | — |
+| `thirdpartynhd_category_mappings` | `object[] \| null` | No | — |
+| `thirdpartynhd_tickettype_mappings` | `object[] \| null` | No | — |
+| `thirdpartynhd_outcome_mappings` | `object[] \| null` | No | — |
+| `thirdpartynhd_status` | `number \| null \| null` | No | — |
+| `thirdpartynhd_status_name` | `string \| null \| null` | No | — |
+| `thirdpartynhd_category` | `number \| null \| null` | No | — |
+| `thirdpartynhd_category_name` | `string \| null \| null` | No | — |
+| `thirdpartynhd_tickettype` | `number \| null \| null` | No | — |
+| `thirdpartynhd_tickettype_name` | `string \| null \| null` | No | — |
+| `thirdpartynhd_outcome` | `number \| null \| null` | No | — |
+| `thirdpartynhd_outcome_name` | `string \| null \| null` | No | — |
+| `thirdpartynhd_attachments` | `number \| null \| null` | No | — |
+| `apiversion` | `string \| null \| null` | No | — |
+| `audit_log` | `object[] \| null` | No | — |
+| `jira_allow_webhooks` | `boolean \| null \| null` | No | — |
+| `jira_webhook_authentication` | `number \| null \| null` | No | — |
+| `dont_create_pax8_invoice_lines` | `boolean \| null \| null` | No | — |
+| `servicenow_sync_child` | `boolean \| null \| null` | No | — |
+| `dbc_dimensions` | `object[] \| null` | No | — |
+| `dbc_template` | `string \| null \| null` | No | — |
+| `dynamics_dimensions_enabled` | `boolean \| null \| null` | No | — |
+| `dynamics_bc_synced` | `boolean \| null \| null` | No | — |
+| `runbook_button_id` | `number \| null \| null` | No | — |
+| `gficlientname` | `string \| null \| null` | No | — |
+| `stripe_client_override_fee_type` | `number \| null \| null` | No | — |
+| `stripe_processing_fee_type` | `number \| null \| null` | No | — |
+| `stripe_processing_fee_perc` | `number \| null \| null` | No | — |
+| `stripe_processing_fee_fixed` | `number \| null \| null` | No | — |
+| `stripe_chargetype_processing_fees` | `object[] \| null` | No | — |
+| `_disable_extra_matching` | `boolean \| null \| null` | No | — |
+| `servicenow_tickettype_mappings` | `object[] \| null` | No | — |
+| `servicenow_webhook_team` | `number \| null \| null` | No | — |
+| `servicenow_webhook_team_name` | `string \| null \| null` | No | — |
+| `xero_branding_theme_id` | `string \| null \| null` | No | — |
+| `xero_branding_theme_name` | `string \| null \| null` | No | — |
+| `portal_logo_alt_text` | `string \| null \| null` | No | — |
+| `allowed_teams` | `object[] \| null` | No | — |
+| `crayon_org_thirdpartyid` | `string \| null \| null` | No | — |
+| `use` | `string \| null \| null` | No | — |
+| `key` | `number \| null` | No | — |
+| `table` | `number \| null` | No | — |
+| `logo` | `string \| null \| null` | No | — |
+| `regmanagertech` | `number \| null \| null` | No | — |
+| `logmanagertech` | `number \| null \| null` | No | — |
+| `salesreptech` | `number \| null \| null` | No | — |
+| `accountownertech` | `number \| null \| null` | No | — |
+| `cxmleadtech` | `number \| null \| null` | No | — |
+| `xero_tenant_id` | `string \| null \| null` | No | — |
+| `accountsid` | `string \| null \| null` | No | — |
+| `excludefrominvoicesync` | `boolean \| null \| null` | No | — |
+| `gficlientid` | `string \| null \| null` | No | — |
+| `overridepdftemplateinvoice` | `number \| null \| null` | No | — |
+| `overridepdftemplateinvoice_name` | `string \| null \| null` | No | — |
+| `kashflow_tenant_id` | `number \| null \| null` | No | — |
+| `client_to_invoice` | `number \| null \| null` | No | — |
+| `client_to_invoice_name` | `string \| null \| null` | No | — |
+| `client_to_invoice_site` | `number \| null \| null` | No | — |
+| `client_to_invoice_site_name` | `string \| null \| null` | No | — |
+| `invoiceduedaysextraclient` | `number \| null \| null` | No | — |
+| `itglue_id` | `string \| null \| null` | No | — |
+| `clientcurrency` | `string \| null \| null` | No | — |
+| `sentinel_subscription_id` | `string \| null \| null` | No | — |
+| `sentinel_workspace_name` | `string \| null \| null` | No | — |
+| `sentinel_resource_group_name` | `string \| null \| null` | No | — |
+| `sentinel_tenant_id` | `number \| null \| null` | No | — |
+| `sentinel_tenant_name` | `string \| null \| null` | No | — |
+| `default_currency_code` | `number \| null \| null` | No | — |
+| `client_to_invoice_recurring` | `number \| null \| null` | No | — |
+| `client_to_invoice_recurring_name` | `string \| null \| null` | No | — |
+| `client_to_invoice_recurring_site` | `number \| null \| null` | No | — |
+| `client_to_invoice_recurring_site_name` | `string \| null \| null` | No | — |
+| `azure_tenants` | `object[] \| null` | No | — |
+| `azure_tenant_id` | `string \| null \| null` | No | — |
+| `snow_id` | `number \| null \| null` | No | — |
+| `snowLicences` | `object[] \| null` | No | — |
+| `qbo_company_id` | `string \| null \| null` | No | — |
+| `automatic_sales_tax` | `boolean \| null \| null` | No | — |
+| `cautomateid` | `number \| null \| null` | No | — |
+| `dbc_company_id` | `string \| null \| null` | No | — |
+| `stopped` | `number \| null \| null` | No | — |
+| `customertype` | `number \| null \| null` | No | — |
+| `customer_relationship` | `object[] \| null` | No | — |
+| `customer_relationship_list` | `string \| null \| null` | No | — |
+| `servicenow_validated` | `boolean \| null \| null` | No | — |
+| `sentinel_default_user_override` | `number \| null \| null` | No | — |
+| `sentinel_default_user_override_name` | `string \| null \| null` | No | — |
+| `jira_validated` | `boolean \| null \| null` | No | — |
+| `ref` | `string \| null \| null` | No | — |
+| `ticket_invoices_for_each_site` | `number \| null \| null` | No | — |
+| `intacct_save_location` | `string \| null \| null` | No | — |
+| `is_vip` | `boolean \| null \| null` | No | — |
+| `accountownertech_name` | `string \| null \| null` | No | — |
+| `regmanagertech_name` | `string \| null \| null` | No | — |
+| `logmanagertech_name` | `string \| null \| null` | No | — |
+| `salesreptech_name` | `string \| null \| null` | No | — |
+| `cxmleadtech_name` | `string \| null \| null` | No | — |
+| `taxable` | `boolean \| null \| null` | No | — |
+| `quickbooks_details` | `object \| null` | No | A nested QuickBooksDetails record. |
+| `clear_quickbooks_company` | `boolean \| null \| null` | No | — |
+| `clear_avalara_tenant` | `boolean \| null \| null` | No | — |
+| `percentage_to_survey` | `number \| null \| null` | No | — |
+| `billing_plan_text` | `string \| null \| null` | No | — |
+| `overridepdftemplatequote` | `number \| null \| null` | No | — |
+| `overridepdftemplatequote_name` | `string \| null \| null` | No | — |
+| `avalara_tenant` | `number \| null \| null` | No | — |
+| `due_date_type` | `number \| null \| null` | No | — |
+| `toplevel_quote_currency` | `number \| null \| null` | No | — |
+| `is_account` | `boolean \| null \| null` | No | — |
+| `exclude_ai_functionality` | `boolean \| null \| null` | No | — |
+| `xero_default_payment_nominalcode` | `string \| null \| null` | No | — |
+| `main_address` | `string \| null \| null` | No | — |
+| `_isimport` | `boolean \| null \| null` | No | — |
+| `xero_branding_theme` | `object \| null` | No | A nested KeyPair2 record. |
+| `_importtypeid` | `number \| null \| null` | No | — |
+| `_importthirdpartyid` | `string \| null \| null` | No | — |
+| `_importtype` | `string \| null \| null` | No | — |
+| `import_details_id` | `number \| null \| null` | No | — |
+| `_isupdateimport` | `boolean \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="override_org_address full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="customfields full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="custombuttons full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="site_fields full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="allowed_organisations full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="site_update full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="newclient_delivery_address full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="faqlists full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="popup_notes full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="display_popup_notes full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="allowed_tickettypes full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="allowed_category1 full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="allowed_category2 full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="allowed_category3 full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="allowed_category4 full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="billingplans full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="overriding_rates full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="chargerates full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="areaitems full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="prepayhistory full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="periods full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="qbo_default_tax_code full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="import_address full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="import_notes full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="group_service_access full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="group_service_subscriptions full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="import_azure_tenant full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="kbentries full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="external_links full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="new_external_link full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="stripe_paymentmethod full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="servicenow_priority_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="servicenow_status_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="servicenow_impact_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="servicenow_urgency_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="servicenow_category_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="servicenow_service_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="servicenow_assignmentgroup full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="servicenow_defaultuser full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="intacct_location_id_list full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="jira_servicedesk full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="jira_requesttype_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="jira_user full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="jira_priority_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="jira_status_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="main_delivery_address full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="main_invoice_address full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="extratabs full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="servicenow_team_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="servicenow_ticket_sync_list full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="servicenow_fieldmappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="thirdpartynhdcustomfieldmappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="thirdpartynhd_status_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="thirdpartynhd_category_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="thirdpartynhd_tickettype_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="thirdpartynhd_outcome_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="audit_log full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="dbc_dimensions full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="stripe_chargetype_processing_fees full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="servicenow_tickettype_mappings full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="allowed_teams full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="azure_tenants full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="snowLicences full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="customer_relationship full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="quickbooks_details full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="xero_branding_theme full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`clients.list`
+
+Retrieve a list of Clients in Halo. Use this endpoint to retrieve a list of Clients in Halo. Note: By default, the response returns the first 50 active Clients, sorted by name, and record_count shows the number returned. To retrieve all Clients, use count, or paginate with pageinate, page_size and page_no together. When paginating, record_count shows the total number of Clients, and results are sorted by ID. The response includes Halo’s default 'Unknown' Client (ID 1). A search with no matches returns an empty clients array and a record_count of 0.
+
+**Risk:** `read`
+
+```ts
+await corsair.halopsa.api.clients.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountmanageronly` | `boolean` | No | (bool) Include only clients that you are an account manager of in the response. |
+| `activeinactive` | `string` | No | (string) Takes two comma separated values, the first sets includeactive and the second sets includeinactive. |
+| `advanced_search` | `string` | No | See the Advanced Search guide |
+| `azureclients` | `boolean` | No | (bool) Include only azure clients in the response. |
+| `callplan` | `boolean` | No | (bool) Include only clients that have the field acalldate in the past in the response. |
+| `columns_id` | `number` | No | — |
+| `count` | `number` | No | Sets the number of records to return |
+| `domain` | `string` | No | — |
+| `exclude_internal` | `boolean` | No | — |
+| `gficlients` | `boolean` | No | (bool) Include only GFI clients in the response. |
+| `idonly` | `boolean` | No | (bool) Returns only the ID field (Area ID) of the Clients (Not compatible with Pagination). |
+| `includeactive` | `boolean` | No | (bool) Include clients that are active in the response. |
+| `includeazuretenants` | `boolean` | No | (bool) Include azure tenants in the response. |
+| `includecolumns` | `boolean` | No | — |
+| `includeinactive` | `boolean` | No | Includes inactive Clients in the response; inactive Clients are excluded by default |
+| `includeinvoicetemplatename` | `boolean` | No | (bool) Include invoice template names in the response. |
+| `includenotes` | `boolean` | No | (bool) Include client notes in the response. |
+| `includeqbofields` | `boolean` | No | — |
+| `include_custom_fields` | `string` | No | (string) Comma separated list of Custom Field IDs to include in the response. |
+| `integration_tenantids` | `number[]` | No | — |
+| `integration_type` | `string` | No | — |
+| `isjira` | `boolean` | No | — |
+| `issentinel` | `boolean` | No | (bool) Include only sentinel clients in the response. |
+| `isservicenow` | `boolean` | No | — |
+| `lastupdatefromdate` | `boolean` | No | (bool) Include the field lastupdatefromdate in the response. |
+| `lastupdatetodate` | `boolean` | No | (bool) Include the field lastupdatetodate in the response. |
+| `order` | `string` | No | Name of the field to sort by; ascending by default |
+| `order2` | `string` | No | (string) The name of the field to order by second. |
+| `order3` | `string` | No | (string) The name of the field to order by third. |
+| `order4` | `string` | No | (string) The name of the field to order by fourth. |
+| `order5` | `string` | No | (string) The name of the field to order by fifth. |
+| `orderdesc` | `boolean` | No | Set to true to return records in descending order |
+| `orderdesc2` | `boolean` | No | (bool) Whether to order ascending or descending on second order. |
+| `orderdesc3` | `boolean` | No | (bool) Whether to order ascending or descending on third order. |
+| `orderdesc4` | `boolean` | No | (bool) Whether to order ascending or descending on fourth order. |
+| `orderdesc5` | `boolean` | No | (bool) Whether to order ascending or descending on fifth order. |
+| `page_no` | `number` | No | Set the page number to return; must be supplied with `pageinate` and `page_size` |
+| `page_size` | `number` | No | Set the number of records to be returned per page; must be supplied with `pageinate` and `page_no` |
+| `pageinate` | `boolean` | No | Set to true to return the response in pages; must be supplied with `page_size` and `page_no` |
+| `search` | `string` | No | Returns Clients matching the search text |
+| `search_name_only` | `string` | No | — |
+| `sentinelid` | `number` | No | (int) Filter by sentinel id. |
+| `showcounts` | `boolean` | No | — |
+| `sitefields` | `string` | No | (string) IDs of site fields to include in the response. |
+| `snowaccountid` | `number` | No | — |
+| `snowclients` | `boolean` | No | (bool) Include only snow clients in the response. |
+| `ticketarea_id` | `number` | No | — |
+| `toplevel_id` | `number` | No | (int) Filter by Customers belonging to a particular top level. |
+| `view_id` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_no` | `number \| null \| null` | No | — |
+| `page_size` | `number \| null \| null` | No | — |
+| `record_count` | `number \| null` | No | — |
+| `clients` | `object[] \| null` | No | — |
+| `columns_id` | `number \| null \| null` | No | — |
+| `columns_tilehtml` | `string \| null \| null` | No | — |
+| `columns` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="clients full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null | null,
+  toplevel_id?: number | null | null,
+  toplevel_name?: string | null | null,
+  inactive?: boolean | null | null,
+  colour?: string | null | null,
+  confirmemail?: number | null | null,
+  actionemail?: number | null | null,
+  clearemail?: number | null | null,
+  messagegroup_id?: number | null | null,
+  from_address_override?: string | null | null,
+  override_org_logo?: boolean | null | null,
+  override_org_name?: string | null | null,
+  override_org_address?: {
+  } | null,
+  override_org_phone?: string | null | null,
+  override_org_email?: string | null | null,
+  override_org_website?: string | null | null,
+  override_org_portalurl?: string | null | null,
+  mailbox_override?: number | null | null,
+  default_mailbox_id?: number | null | null,
+  calldate?: string | null | null,
+  item_tax_code?: number | null | null,
+  service_tax_code?: number | null | null,
+  prepay_tax_code?: number | null | null,
+  contract_tax_code?: number | null | null,
+  customfields?: {
+  }[] | null | null,
+  custombuttons?: {
+  }[] | null | null,
+  attachments?: {
+  }[] | null | null,
+  site_fields?: {
+  }[] | null | null,
+  pritech?: number | null | null,
+  sectech?: number | null | null,
+  accountmanagertech?: number | null | null,
+  notes?: string | null | null,
+  thirdpartynhdapiurl?: string | null | null,
+  xeroid?: string | null | null,
+  open_ticket_count?: number | null | null,
+  opps_ticket_count?: number | null | null,
+  main_site_id?: number | null | null,
+  accountsemailaddress?: string | null | null,
+  accountsccemailaddress?: string | null | null,
+  accountsfirstname?: string | null | null,
+  accountslastname?: string | null | null,
+  use?: string | null | null,
+  key?: number | null,
+  table?: number | null,
+  logo?: string | null | null,
+  regmanagertech?: number | null | null,
+  logmanagertech?: number | null | null,
+  salesreptech?: number | null | null,
+  accountownertech?: number | null | null,
+  cxmleadtech?: number | null | null,
+  xero_tenant_id?: string | null | null,
+  accountsid?: string | null | null,
+  excludefrominvoicesync?: boolean | null | null,
+  gficlientid?: string | null | null,
+  overridepdftemplateinvoice?: number | null | null,
+  overridepdftemplateinvoice_name?: string | null | null,
+  kashflow_tenant_id?: number | null | null,
+  client_to_invoice?: number | null | null,
+  client_to_invoice_name?: string | null | null,
+  client_to_invoice_site?: number | null | null,
+  client_to_invoice_site_name?: string | null | null,
+  invoiceduedaysextraclient?: number | null | null,
+  itglue_id?: string | null | null,
+  clientcurrency?: string | null | null,
+  sentinel_subscription_id?: string | null | null,
+  sentinel_workspace_name?: string | null | null,
+  sentinel_resource_group_name?: string | null | null,
+  sentinel_tenant_id?: number | null | null,
+  sentinel_tenant_name?: string | null | null,
+  default_currency_code?: number | null | null,
+  client_to_invoice_recurring?: number | null | null,
+  client_to_invoice_recurring_name?: string | null | null,
+  client_to_invoice_recurring_site?: number | null | null,
+  client_to_invoice_recurring_site_name?: string | null | null,
+  azure_tenants?: {
+  }[] | null | null,
+  azure_tenant_id?: string | null | null,
+  snow_id?: number | null | null,
+  snowLicences?: {
+  }[] | null | null,
+  qbo_company_id?: string | null | null,
+  automatic_sales_tax?: boolean | null | null,
+  cautomateid?: number | null | null,
+  dbc_company_id?: string | null | null,
+  stopped?: number | null | null,
+  customertype?: number | null | null,
+  customer_relationship?: {
+  }[] | null | null,
+  customer_relationship_list?: string | null | null,
+  servicenow_validated?: boolean | null | null,
+  sentinel_default_user_override?: number | null | null,
+  sentinel_default_user_override_name?: string | null | null,
+  jira_validated?: boolean | null | null,
+  ref?: string | null | null,
+  ticket_invoices_for_each_site?: number | null | null,
+  intacct_save_location?: string | null | null,
+  is_vip?: boolean | null | null,
+  accountownertech_name?: string | null | null,
+  regmanagertech_name?: string | null | null,
+  logmanagertech_name?: string | null | null,
+  salesreptech_name?: string | null | null,
+  cxmleadtech_name?: string | null | null,
+  taxable?: boolean | null | null,
+  quickbooks_details?: {
+  } | null,
+  clear_quickbooks_company?: boolean | null | null,
+  clear_avalara_tenant?: boolean | null | null,
+  percentage_to_survey?: number | null | null,
+  billing_plan_text?: string | null | null,
+  overridepdftemplatequote?: number | null | null,
+  overridepdftemplatequote_name?: string | null | null,
+  avalara_tenant?: number | null | null,
+  due_date_type?: number | null | null,
+  toplevel_quote_currency?: number | null | null,
+  is_account?: boolean | null | null,
+  exclude_ai_functionality?: boolean | null | null,
+  xero_default_payment_nominalcode?: string | null | null,
+  website?: string | null | null,
+  main_address?: string | null | null,
+  _isimport?: boolean | null | null,
+  xero_branding_theme?: {
+  } | null,
+  _importtypeid?: number | null | null,
+  _importthirdpartyid?: string | null | null,
+  _importtype?: string | null | null,
+  new_external_link?: {
+  } | null,
+  import_details_id?: number | null | null,
+  _isupdateimport?: boolean | null | null,
+  _match_thirdparty_id?: string | null | null,
+  _match_integration_id?: number | null | null,
+  _match_integration_name?: string | null | null,
+  _match_additional_id?: string | null | null,
+  _match_integration_button_caption?: string | null | null,
+  _match_integration_button_url?: string | null | null,
+  _match_integration_button_icon?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="columns full type">
+
+```text
+{
+  id?: number | null,
+  columns_id?: number | null | null,
+  column_seq?: number | null | null,
+  column_name?: string | null | null,
+  width?: number | null | null,
+  order_seq?: number | null | null,
+  order_desc?: boolean | null | null,
+  column_title_override?: string | null | null,
+  groupbystatus?: number | null | null,
+  column_default_width?: number | null | null,
+  aggregation_type?: string | null | null,
+  columns_guid?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

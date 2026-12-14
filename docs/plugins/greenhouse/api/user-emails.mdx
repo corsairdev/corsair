@@ -1,0 +1,143 @@
+---
+title: "Greenhouse API: User Emails"
+sidebarTitle: "User Emails"
+description: "Greenhouse API reference for User Emails: 2 `greenhouse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`userEmails.create`
+
+Adds an email address to a user and returns it. If the user already has the address unverified, setting `send_verification` to `true` returns only a message. That call may also resend the verification email. A user who is not a Site Admin can add addresses only to their own account. To make it the primary address once verified, use `PATCH /v3/users/{id}` with `primary_email`. Requires harvest:user_emails:create.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.greenhouse.api.userEmails.create({ user_id: 1, email: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | Yes | Id of the user to attach this email to, from `GET /v3/users`. |
+| `email` | `string` | Yes | Email address to add to the user. No other Greenhouse user can have the same address, even with different capitalization. |
+| `send_verification` | `boolean` | No | When `true`, sends a verification email for the address. If the user already has this address unverified, `true` resends the verification email and `false` returns a conflict. If the user has already verified this address, `true` returns a conflict. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `user_id` | `number \| null` | No | Id of the user this email belongs to. References a `/v3/users` row. |
+| `email` | `string \| null` | No | The email address. Stored case-insensitively and unique across all users in Greenhouse; an email can be attached to only one user at a time. |
+| `verified` | `boolean \| null` | No | Whether the user has confirmed ownership of this address. Only verified emails can be used to send mail on behalf of the user or to match interviewer calendars. |
+| `verification_token_sent_at` | `string \| null \| null` | No | When the most recent verification email was sent, as an ISO 8601 timestamp. Null if no verification email is outstanding (the address is already verified, or verification was never requested). |
+
+
+
+---
+
+## list
+
+`userEmails.list`
+
+Lists the email addresses on users, primary and secondary, with whether each is verified. To see which address is a user's primary, use `GET /v3/users`. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:user_emails:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.userEmails.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `user_ids` | `number[]` | No | Comma separated list |
+| `fields` | `(created_at \| email \| id \| updated_at \| user_id \| verification_token_sent_at \| verified)[]` | No | Comma separated list of fields to return |
+| `email` | `string[]` | No | Return only user emails matching one of these addresses. Comma separated, case-insensitive exact match; useful for resolving a list of candidate-attributed emails back to Greenhouse users. |
+| `verified` | `boolean` | No | Return only verified (`true`) or unverified (`false`) user emails. Omit to include both. |
+| `verification_token_sent_at` | `object` | No | Filter by when the verification email was last sent. Pass any combination of `gte`, `lte`, `gt`, `lt` as ISO-8601 date-times (e.g. `verification_token_sent_at[gte]=2026-01-01T00:00:00Z`). Only matches rows that have an outstanding verification. |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="verification_token_sent_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  user_id?: number | null,
+  email?: string | null,
+  verified?: boolean | null,
+  verification_token_sent_at?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

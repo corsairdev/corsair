@@ -1,0 +1,94 @@
+---
+title: "InboxKit API: Orders"
+sidebarTitle: "Orders"
+description: "InboxKit API reference for Orders: 1 `inboxkit.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [InboxKit API reference](/plugins/inboxkit/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## place
+
+`orders.place`
+
+SPENDS MONEY. Order new domains and their mailboxes in one request, charged to the wallet. Never repeat after a timeout without checking domains.list first.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inboxkit.api.orders.place({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `contact_details` | `object` | No | Top-level contact details for domain registration. If provided and valid, used for all domains unless overridden. |
+| `domains` | `object[]` | Yes | List of domains to register and provision mailboxes for. |
+| `warmup_addon_enabled` | `boolean` | No | Adds warmup to every mailbox in this order. The first month of warmup for each mailbox is charged to your wallet when the order is placed, at your warmup price (see Get Warmup Pricing). Default false. |
+
+Spends money, charged to the wallet: the order and the first month of any warmup. If the wallet can't cover both, the order isn't placed. Never repeat after a timeout without checking `domains.list`.
+
+<AccordionGroup>
+<Accordion title="contact_details full type">
+
+```text
+{
+  first_name: string,
+  last_name: string,
+  email: string,
+  phone: string,
+  organization?: string,
+  address_line1: string,
+  address_line2?: string,
+  city: string,
+  state: string,
+  country: string,
+  postal_code: string
+}
+```
+</Accordion>
+
+<Accordion title="domains full type">
+
+```text
+{
+  name: string,
+  redirect_url: string,
+  registration_years?: number,
+  contact_details?: {
+    first_name: string,
+    last_name: string,
+    email: string,
+    phone: string,
+    organization?: string,
+    address_line1: string,
+    address_line2?: string,
+    city: string,
+    state: string,
+    country: string,
+    postal_code: string
+  },
+  mailboxes: {
+    email: string,
+    first_name: string,
+    last_name: string,
+    platform?: GOOGLE | MICROSOFT | AZURE,
+    sequencer_uid?: string,
+    profile_pic_url?: string
+  }[],
+  consent_screen_url?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+

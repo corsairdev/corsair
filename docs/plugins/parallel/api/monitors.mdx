@@ -1,0 +1,642 @@
+---
+title: "Parallel API: Monitors"
+sidebarTitle: "Monitors"
+description: "Parallel API reference for Monitors: 8 `parallel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Parallel API reference](/plugins/parallel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`monitors.cancel`
+
+Permanently cancel a monitor
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.parallel.api.monitors.cancel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `event_stream \| snapshot \| string` | Yes | — |
+| `monitor_id` | `string` | Yes | — |
+| `status` | `active \| cancelled \| string` | Yes | — |
+| `frequency` | `string` | Yes | — |
+| `processor` | `lite \| base \| core \| string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `webhook` | `object \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `last_run_at` | `string \| null` | No | — |
+| `settings` | `object` | Yes | — |
+| `output` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```text
+{
+  url: string,
+  event_types?: (monitor.event.detected | monitor.execution.completed | monitor.execution.failed | string)[]
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  task_run_id: string,
+  query: string,
+  output_schema?: {
+    json_schema: Record<string, JsonValue>,
+    type?: json
+  } | null
+} | {
+  query: string,
+  output_schema?: {
+    json_schema: Record<string, JsonValue>,
+    type?: json
+  } | null,
+  include_backfill?: boolean | null,
+  advanced_settings?: {
+    source_policy?: {
+      include_domains?: string[],
+      exclude_domains?: string[],
+      after_date?: string | null
+    } | null,
+    location?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="output full type">
+
+```text
+{
+  latest_snapshot?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`monitors.create`
+
+Create a monitor
+
+**Risk:** `destructive`
+
+```ts
+await corsair.parallel.api.monitors.create({});
+```
+
+**Input:** `object`
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+  type: event_stream,
+  frequency: string,
+  processor?: lite | base | core,
+  webhook?: {
+    url: string,
+    event_types?: (monitor.event.detected | monitor.execution.completed | monitor.execution.failed)[]
+  } | null,
+  metadata?: Record<string, string> | null,
+  memory_scope_key?: string | null,
+  settings: {
+    query: string,
+    output_schema?: {
+      json_schema: Record<string, JsonValue>,
+      type?: json
+    } | null,
+    include_backfill?: boolean | null,
+    advanced_settings?: {
+      source_policy?: {
+        include_domains?: string[],
+        exclude_domains?: string[],
+        after_date?: string | null
+      } | null,
+      location?: string | null
+    } | null
+  }
+} | {
+  type: snapshot,
+  frequency: string,
+  processor?: lite | base | core,
+  webhook?: {
+    url: string,
+    event_types?: (monitor.event.detected | monitor.execution.completed | monitor.execution.failed)[]
+  } | null,
+  metadata?: Record<string, string> | null,
+  memory_scope_key?: string | null,
+  settings: {
+    task_run_id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `event_stream \| snapshot \| string` | Yes | — |
+| `monitor_id` | `string` | Yes | — |
+| `status` | `active \| cancelled \| string` | Yes | — |
+| `frequency` | `string` | Yes | — |
+| `processor` | `lite \| base \| core \| string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `webhook` | `object \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `last_run_at` | `string \| null` | No | — |
+| `settings` | `object` | Yes | — |
+| `output` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```text
+{
+  url: string,
+  event_types?: (monitor.event.detected | monitor.execution.completed | monitor.execution.failed | string)[]
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  task_run_id: string,
+  query: string,
+  output_schema?: {
+    json_schema: Record<string, JsonValue>,
+    type?: json
+  } | null
+} | {
+  query: string,
+  output_schema?: {
+    json_schema: Record<string, JsonValue>,
+    type?: json
+  } | null,
+  include_backfill?: boolean | null,
+  advanced_settings?: {
+    source_policy?: {
+      include_domains?: string[],
+      exclude_domains?: string[],
+      after_date?: string | null
+    } | null,
+    location?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="output full type">
+
+```text
+{
+  latest_snapshot?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## events
+
+`monitors.events`
+
+List monitor events
+
+**Risk:** `read`
+
+```ts
+await corsair.parallel.api.monitors.events({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | — |
+| `event_group_id` | `string \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `include_completions` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+| `warnings` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  event_type: event_stream | snapshot | completion | error | string,
+  event_id?: string,
+  event_group_id?: string,
+  event_date?: string | null,
+  timestamp?: string,
+  error_message?: string,
+  output?: JsonValue,
+  changed_output?: JsonValue,
+  previous_output?: JsonValue
+}[]
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  type: string,
+  message: string,
+  detail?: Record<string, any> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`monitors.get`
+
+Get a monitor
+
+**Risk:** `read`
+
+```ts
+await corsair.parallel.api.monitors.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `event_stream \| snapshot \| string` | Yes | — |
+| `monitor_id` | `string` | Yes | — |
+| `status` | `active \| cancelled \| string` | Yes | — |
+| `frequency` | `string` | Yes | — |
+| `processor` | `lite \| base \| core \| string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `webhook` | `object \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `last_run_at` | `string \| null` | No | — |
+| `settings` | `object` | Yes | — |
+| `output` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```text
+{
+  url: string,
+  event_types?: (monitor.event.detected | monitor.execution.completed | monitor.execution.failed | string)[]
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  task_run_id: string,
+  query: string,
+  output_schema?: {
+    json_schema: Record<string, JsonValue>,
+    type?: json
+  } | null
+} | {
+  query: string,
+  output_schema?: {
+    json_schema: Record<string, JsonValue>,
+    type?: json
+  } | null,
+  include_backfill?: boolean | null,
+  advanced_settings?: {
+    source_policy?: {
+      include_domains?: string[],
+      exclude_domains?: string[],
+      after_date?: string | null
+    } | null,
+    location?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="output full type">
+
+```text
+{
+  latest_snapshot?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`monitors.list`
+
+List monitors
+
+**Risk:** `read`
+
+```ts
+await corsair.parallel.api.monitors.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `type` | `(event_stream \| snapshot)[] \| null` | No | — |
+| `status` | `(active \| cancelled)[] \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitors` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="monitors full type">
+
+```text
+{
+  type: event_stream | snapshot | string,
+  monitor_id: string,
+  status: active | cancelled | string,
+  frequency: string,
+  processor: lite | base | core | string,
+  created_at: string,
+  webhook?: {
+    url: string,
+    event_types?: (monitor.event.detected | monitor.execution.completed | monitor.execution.failed | string)[]
+  } | null,
+  metadata?: Record<string, string> | null,
+  last_run_at?: string | null,
+  settings: {
+    task_run_id: string,
+    query: string,
+    output_schema?: {
+      json_schema: Record<string, JsonValue>,
+      type?: json
+    } | null
+  } | {
+    query: string,
+    output_schema?: {
+      json_schema: Record<string, JsonValue>,
+      type?: json
+    } | null,
+    include_backfill?: boolean | null,
+    advanced_settings?: {
+      source_policy?: {
+        include_domains?: string[],
+        exclude_domains?: string[],
+        after_date?: string | null
+      } | null,
+      location?: string | null
+    } | null
+  },
+  output?: {
+    latest_snapshot?: JsonValue | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stats
+
+`monitors.stats`
+
+Get monitor statistics
+
+**Risk:** `read`
+
+```ts
+await corsair.parallel.api.monitors.stats({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number` | Yes | — |
+| `processor_counts` | `Record<string, Record<string, Record<string, number>>>` | Yes | — |
+
+
+
+---
+
+## trigger
+
+`monitors.trigger`
+
+Trigger a monitor run
+
+**Risk:** `destructive`
+
+```ts
+await corsair.parallel.api.monitors.trigger({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | — |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## update
+
+`monitors.update`
+
+Update a monitor
+
+**Risk:** `destructive`
+
+```ts
+await corsair.parallel.api.monitors.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type?: event_stream,
+  frequency?: string,
+  processor?: lite | base | core,
+  webhook?: {
+    url: string,
+    event_types?: (monitor.event.detected | monitor.execution.completed | monitor.execution.failed)[]
+  } | null,
+  metadata?: Record<string, string> | null,
+  settings?: {
+    query?: string,
+    advanced_settings?: {
+      source_policy?: {
+        include_domains?: string[],
+        exclude_domains?: string[],
+        after_date?: string | null
+      } | null,
+      location?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `event_stream \| snapshot \| string` | Yes | — |
+| `monitor_id` | `string` | Yes | — |
+| `status` | `active \| cancelled \| string` | Yes | — |
+| `frequency` | `string` | Yes | — |
+| `processor` | `lite \| base \| core \| string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `webhook` | `object \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `last_run_at` | `string \| null` | No | — |
+| `settings` | `object` | Yes | — |
+| `output` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```text
+{
+  url: string,
+  event_types?: (monitor.event.detected | monitor.execution.completed | monitor.execution.failed | string)[]
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  task_run_id: string,
+  query: string,
+  output_schema?: {
+    json_schema: Record<string, JsonValue>,
+    type?: json
+  } | null
+} | {
+  query: string,
+  output_schema?: {
+    json_schema: Record<string, JsonValue>,
+    type?: json
+  } | null,
+  include_backfill?: boolean | null,
+  advanced_settings?: {
+    source_policy?: {
+      include_domains?: string[],
+      exclude_domains?: string[],
+      after_date?: string | null
+    } | null,
+    location?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="output full type">
+
+```text
+{
+  latest_snapshot?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

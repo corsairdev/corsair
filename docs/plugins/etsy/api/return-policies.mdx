@@ -1,0 +1,244 @@
+---
+title: "Etsy API: Return Policies"
+sidebarTitle: "Return Policies"
+description: "Etsy API reference for Return Policies: 6 `etsy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Etsy API reference](/plugins/etsy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## consolidate
+
+`returnPolicies.consolidate`
+
+Consolidates Return Policies by moving all listings from a source return policy to a destination return policy, and deleting the source return policy. This is commonly used in the event that a user attempts to update a Return Policy such that its data is a duplicate of some other Return Policy, which is prevented.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.etsy.api.returnPolicies.consolidate({ shop_id: 12345678, source_return_policy_id: 1, destination_return_policy_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `source_return_policy_id` | `number` | Yes | The numeric ID of the [Return Policy](/documentation/reference#operation/getShopReturnPolicies). |
+| `destination_return_policy_id` | `number` | Yes | The numeric ID of the [Return Policy](/documentation/reference#operation/getShopReturnPolicies). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `return_policy_id` | `number \| null` | No | The numeric ID of the [Return Policy](/documentation/reference#operation/getShopReturnPolicies). |
+| `shop_id` | `number \| null` | No | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `accepts_returns` | `boolean \| null` | No | return_policy_accepts_returns |
+| `accepts_exchanges` | `boolean \| null` | No | return_policy_accepts_exchanges |
+| `return_deadline` | `number \| null \| null` | No | The deadline for the Return Policy, measured in days. The value must be one of the following: [7, 14, 21, 30, 45, 60, 90]. |
+
+
+
+---
+
+## create
+
+`returnPolicies.create`
+
+Creates a new Return Policy. Note: if either accepts_returns or accepts_exchanges is true, then a return_deadline is required.
+
+**Risk:** `write`
+
+```ts
+await corsair.etsy.api.returnPolicies.create({
+	shop_id: 12345678,
+	accepts_returns: true,
+	accepts_exchanges: true,
+	return_deadline: 30,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `accepts_returns` | `boolean` | Yes | — |
+| `accepts_exchanges` | `boolean` | Yes | — |
+| `return_deadline` | `number \| null` | No | The deadline for the Return Policy, measured in days. The value must be one of the following: [7, 14, 21, 30, 45, 60, 90]. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `return_policy_id` | `number \| null` | No | The numeric ID of the [Return Policy](/documentation/reference#operation/getShopReturnPolicies). |
+| `shop_id` | `number \| null` | No | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `accepts_returns` | `boolean \| null` | No | return_policy_accepts_returns |
+| `accepts_exchanges` | `boolean \| null` | No | return_policy_accepts_exchanges |
+| `return_deadline` | `number \| null \| null` | No | The deadline for the Return Policy, measured in days. The value must be one of the following: [7, 14, 21, 30, 45, 60, 90]. |
+
+
+
+---
+
+## delete
+
+`returnPolicies.delete`
+
+Deletes an existing Return Policy. Deletion is only allowed for policies which have no associated listings – move them to another policy before attempting deletion.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.etsy.api.returnPolicies.delete({ shop_id: 12345678, return_policy_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `return_policy_id` | `number` | Yes | The numeric ID of the [Return Policy](/documentation/reference#operation/getShopReturnPolicies). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Etsy accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`returnPolicies.get`
+
+Retrieves an existing Return Policy.
+
+**Risk:** `read`
+
+```ts
+await corsair.etsy.api.returnPolicies.get({ shop_id: 12345678, return_policy_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `return_policy_id` | `number` | Yes | The numeric ID of the [Return Policy](/documentation/reference#operation/getShopReturnPolicies). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `return_policy_id` | `number \| null` | No | The numeric ID of the [Return Policy](/documentation/reference#operation/getShopReturnPolicies). |
+| `shop_id` | `number \| null` | No | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `accepts_returns` | `boolean \| null` | No | return_policy_accepts_returns |
+| `accepts_exchanges` | `boolean \| null` | No | return_policy_accepts_exchanges |
+| `return_deadline` | `number \| null \| null` | No | The deadline for the Return Policy, measured in days. The value must be one of the following: [7, 14, 21, 30, 45, 60, 90]. |
+
+
+
+---
+
+## list
+
+`returnPolicies.list`
+
+Returns a shop's list of existing Return Policies.
+
+**Risk:** `read`
+
+```ts
+await corsair.etsy.api.returnPolicies.list({ shop_id: 12345678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  return_policy_id?: number | null,
+  shop_id?: number | null,
+  accepts_returns?: boolean | null,
+  accepts_exchanges?: boolean | null,
+  return_deadline?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`returnPolicies.update`
+
+Updates an existing Return Policy. Note: if either accepts_returns or accepts_exchanges is true, then a return_deadline is required.
+
+**Risk:** `write`
+
+```ts
+await corsair.etsy.api.returnPolicies.update({
+	shop_id: 12345678,
+	return_policy_id: 1,
+	accepts_returns: true,
+	accepts_exchanges: true,
+	return_deadline: 30,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `return_policy_id` | `number` | Yes | The numeric ID of the [Return Policy](/documentation/reference#operation/getShopReturnPolicies). |
+| `accepts_returns` | `boolean` | Yes | — |
+| `accepts_exchanges` | `boolean` | Yes | — |
+| `return_deadline` | `number \| null` | No | The deadline for the Return Policy, measured in days. The value must be one of the following: [7, 14, 21, 30, 45, 60, 90]. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `return_policy_id` | `number \| null` | No | The numeric ID of the [Return Policy](/documentation/reference#operation/getShopReturnPolicies). |
+| `shop_id` | `number \| null` | No | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `accepts_returns` | `boolean \| null` | No | return_policy_accepts_returns |
+| `accepts_exchanges` | `boolean \| null` | No | return_policy_accepts_exchanges |
+| `return_deadline` | `number \| null \| null` | No | The deadline for the Return Policy, measured in days. The value must be one of the following: [7, 14, 21, 30, 45, 60, 90]. |
+
+
+
+---
+

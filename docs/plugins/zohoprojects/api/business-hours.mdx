@@ -1,0 +1,475 @@
+---
+title: "Zoho Projects API: Business Hours"
+sidebarTitle: "Business Hours"
+description: "Zoho Projects API reference for Business Hours: 9 `zohoprojects.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Projects API reference](/plugins/zohoprojects/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## associateOrDisassociateUser
+
+`businessHours.associateOrDisassociateUser`
+
+Associate/disassociate user from the business hours.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.businessHours.associateOrDisassociateUser({ portal_id: '123456789', business_hour_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `business_hour_id` | `string` | Yes | Identifier of a business hour. Obtained from the [Get Business Hours API](setup/business_hours#setup-business_hours-get_business_hours) - the "id" field in the response corresponds to business-hour_id. |
+| `add` | `object[]` | No | Enter the user IDs to associate. |
+| `remove` | `object[]` | No | Enter the user IDs to dissociate. |
+| `delete` | `object[]` | No | Enter the user details to dissociate. |
+
+<AccordionGroup>
+<Accordion title="add full type">
+
+```text
+{
+  zpuid?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="remove full type">
+
+```text
+{
+  zpuid?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="delete full type">
+
+```text
+{
+  zpuid?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## create
+
+`businessHours.create`
+
+Create a business calendar in the Zoho Projects portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.businessHours.create({
+	portal_id: '123456789',
+	name: 'Zylker Inventory',
+	holiday: {},
+	working_hours: [{}],
+	working_hours_type: 'all_day',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `name` | `string` | Yes | Enter the business hours' name. |
+| `holiday` | `object` | Yes | Enter the holiday list details to associate. |
+| `working_hours` | `object[]` | Yes | Enter the work hour details. |
+| `working_hours_type` | `all_day \| same_hours \| different_hours` | Yes | Enter the work hours type.&lt;/br&gt; &lt;b&gt;Accepted values&lt;/b&gt;: &lt;code&gt;all_day&lt;/code&gt;,&lt;code&gt;same_hours&lt;/code&gt;,&lt;code&gt;different_hours&lt;/code&gt; |
+
+<AccordionGroup>
+<Accordion title="holiday full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="working_hours full type">
+
+```text
+{
+  start_time?: string,
+  end_time?: string,
+  day?: 1 | 2 | 3 | 4 | 5 | 6 | 7,
+  break_hours?: {
+    start_time?: string,
+    end_time?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## delete
+
+`businessHours.delete`
+
+Remove a business calendar from the Zoho Projects portal.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoprojects.api.businessHours.delete({ portal_id: '123456789', business_hour_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `business_hour_id` | `string` | Yes | Identifier of a business hour. Obtained from the [Get Business Hours API](setup/business_hours#setup-business_hours-get_business_hours) - the "id" field in the response corresponds to business-hour_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`businessHours.get`
+
+Retrieve details of the business hours using its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.businessHours.get({ portal_id: '123456789', business_hour_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `business_hour_id` | `string` | Yes | Identifier of a business hour. Obtained from the [Get Business Hours API](setup/business_hours#setup-business_hours-get_business_hours) - the "id" field in the response corresponds to business-hour_id. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getIanaTimeZones
+
+`businessHours.getIanaTimeZones`
+
+Retrieve the list of IANA timezones from the Zoho Projects portal.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.businessHours.getIanaTimeZones({ portal_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `search_term` | `string` | No | Enter the time zone name. |
+| `page` | `number` | No | Enter the page number. |
+| `per_page` | `number` | No | Enter the number of entries to be displayed per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## getUsersFromBusinessHours
+
+`businessHours.getUsersFromBusinessHours`
+
+Retrieve the list of users associated to the business hours from the Zoho Projects portal.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.businessHours.getUsersFromBusinessHours({ portal_id: '123456789', business_hour_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `business_hour_id` | `string` | Yes | Identifier of a business hour. Obtained from the [Get Business Hours API](setup/business_hours#setup-business_hours-get_business_hours) - the "id" field in the response corresponds to business-hour_id. |
+| `search_term` | `string` | No | Enter the user details. |
+| `skip_matching_users` | `boolean` | No | Specify whether to exclude the matching users with the business hour. |
+| `page` | `number` | No | Enter the page number. |
+| `per_page` | `number` | No | Enter the number of entries to be displayed per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_info` | `object \| null` | No | — |
+| `users` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="page_info full type">
+
+```text
+{
+  per_page?: number | null,
+  has_next_page?: boolean | null,
+  page?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="users full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null,
+  email?: string | null,
+  zuid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`businessHours.list`
+
+Retrieve the list of business hours from the Zoho Projects portal.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.businessHours.list({ portal_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `filter` | `object` | No | Enter the filter criteria. |
+| `sort_by` | `string` | No | Enter the sort order.&lt;/br&gt; &lt;b&gt;Accepted values&lt;/b&gt;: &lt;code&gt;ASC(field_name)&lt;/code&gt; or &lt;code&gt;DESC(field_name)&lt;/code&gt; |
+| `page` | `number` | No | Enter the page number. |
+| `per_page` | `number` | No | Enter the number of entries to be displayed per page. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  criteria?: {
+    cfid?: number,
+    field_name?: string,
+    criteria_condition?: string,
+    value?: string[]
+  }[],
+  pattern?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## setDefaultBusinessHours
+
+`businessHours.setDefaultBusinessHours`
+
+Set default business hours in the Zoho Projects portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.businessHours.setDefaultBusinessHours({ portal_id: '123456789', business_hour_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `business_hour_id` | `string` | Yes | Identifier of a business hour. Obtained from the [Get Business Hours API](setup/business_hours#setup-business_hours-get_business_hours) - the "id" field in the response corresponds to business-hour_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`businessHours.update`
+
+Modify the work hours by archiving the business hours and creating a new one in the Zoho Projects portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.businessHours.update({ portal_id: '123456789', id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `id` | `string` | Yes | Enter the business hours' ID. |
+| `name` | `string` | No | Enter the business hours' name. |
+| `holiday` | `object` | No | Enter the holiday list details to associate. |
+| `working_hours` | `object[]` | No | Enter the work hour details. |
+| `working_hours_type` | `all_day \| same_hours \| different_hours` | No | Enter the work hours type.&lt;/br&gt; &lt;b&gt;Accepted values&lt;/b&gt;: &lt;code&gt;all_day&lt;/code&gt;,&lt;code&gt;same_hours&lt;/code&gt;,&lt;code&gt;different_hours&lt;/code&gt; |
+
+<AccordionGroup>
+<Accordion title="holiday full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="working_hours full type">
+
+```text
+{
+  start_time?: string,
+  end_time?: string,
+  day?: 1 | 2 | 3 | 4 | 5 | 6 | 7,
+  break_hours?: {
+    start_time?: string,
+    end_time?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `working_hours_type` | `string \| null` | No | — |
+| `working_hours` | `object[] \| null` | No | — |
+| `is_default` | `boolean \| null` | No | — |
+| `holiday` | `object \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `created_time` | `string \| null` | No | — |
+| `updated_by` | `object \| null` | No | — |
+| `updated_time` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `effective_from` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="working_hours full type">
+
+```text
+{
+  id?: string | null,
+  day?: string | null,
+  start_time?: string | null,
+  end_time?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="holiday full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: string | null,
+  zpuid?: string | null,
+  full_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updated_by full type">
+
+```text
+{
+  id?: string | null,
+  zpuid?: string | null,
+  full_name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

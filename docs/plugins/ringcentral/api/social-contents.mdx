@@ -1,0 +1,344 @@
+---
+title: "RingCentral API: Social Contents"
+sidebarTitle: "Social Contents"
+description: "RingCentral API reference for Social Contents: 3 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`socialContents.create`
+
+Create Content. Creates new content for use in discussions. This request is used to reply to already-posted content or to initiate a discussion. If authorized, the authenticated user will be used as the content author. Content will be created and pushed asynchronously to the channel. When the content is successfully pushed to the channel, the Content.Exported event will be reported. The account context of this request is determined by the RC Account Id associated with the access token provided in the Authorization header. Replying to customer content is usually possible unless the channel or conversation is read only. Composing content, on the contrary, depends on the channel itself. It sends the message to the customer on the social channel (WhatsApp, Facebook, ...). App permission: SocialMessaging. Rate limit group: Light.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.socialContents.create({
+	authorIdentityId: '541014e17aa58d8ccf000023',
+	body: 'Body of the content',
+	inReplyToContentId: '123414e17asdd8ccf000023',
+	sourceId: 'fff415437asdd8ccf000023',
+	attachmentIds: ['541014e17aa58d8ccf000023', '541014e17aa58d8ccf000023'],
+	title: 'An email title',
+	to: ['+33634231224'],
+	cc: ['user@acme.com'],
+	bcc: ['user@acme.com'],
+	templateName: 'customer_order_shipment_template',
+	templateLanguage: 'fr',
+	components: [{
+		type: 'body',
+		parameters: [{ type: 'text', text: 'John' }, { type: 'text', text: 'Product rocks!' }],
+	}],
+	contextData: { test1: 'value1', test2: 'value2' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authorIdentityId` | `string` | No | Identity identifier of the author of content. Not mandatory on creation, by default it uses the token's user first identity on channel. |
+| `body` | `string` | No | The content's body. On creation this field is mandatory except for WhatsApp content using templates. The following are the max length restrictions for the different channels supported. Channel and max length * Apple Messages For Business (max length 10000) * Email (max length 262144) * RingCX Digital Messaging (max length 1024) * Facebook (max length 8000) * GoogleBusinessMessages (max length 3000) * Google My Business (max length 4000) * Instagram (max length 950) * Instagram Messaging (max length 1000) * LinkedIn (max length 3000) * Messenger (max length 2000) * Twitter (max length 280) * Viber (max length 7000) * WhatsApp (max length 3800) * Youtube (max length 8000) |
+| `inReplyToContentId` | `string` | No | The content identifier to which this content is a reply to. On creation, if omitted, a new discussion will be created. If the channel does not support to initiate discussion this parameter is mandatory. |
+| `public` | `boolean` | No | True if the content is publicly visible on the remote channel (default). Private content is NOT supported on every channel. |
+| `sourceId` | `string` | No | Identifier of the channel. On creation if `inReplyToContentId` is specified, the channel will be determined from it. Otherwise, this parameter is mandatory. |
+| `attachmentIds` | `string[]` | No | An array containing the attachment identifiers that need to be attached to the content. |
+| `title` | `string` | No | Applicable to Email channels only. The subject of the email. This field is mandatory when initiating a discussion. |
+| `to` | `string[] \| string[]` | No | — |
+| `cc` | `string[]` | No | Applicable on Email channels only. An array containing the email addresses used in sections of the email. This parameter is mandatory when initiating a discussion. |
+| `bcc` | `string[]` | No | Applicable on Email channels only. An array containing the email addresses used in sections of the email. This parameter is mandatory when initiating a discussion. |
+| `templateName` | `string` | No | Applicable to WhatsApp channels only. Name of the Whatsapp template to use for the content. All available template names are visible on the Whatsapp Business Manager interface. |
+| `templateLanguage` | `string` | No | Applicable to WhatsApp channels only. Language of the Whatsapp template to use for the content. All available template languages are visible on the Whatsapp Business Manager interface. Language specified must conform to the ISO 639-1 alpha-2 codes for representing the names of languages. |
+| `components` | `object[]` | No | Applicable to WhatsApp channels only. Component configuration of the Whatsapp template to use for the content. All available components are visible on the Whatsapp Business Manager interface. |
+| `contextData` | `Record<string, string>` | No | Additional data of the content. The contextData hash keys are the custom fields keys. |
+| `autoSubmitted` | `boolean` | No | Auto submitted content: - won't reopen tasks or interventions - can be used to send automatic messages like asking an user to follow on twitter, sending a survey, etc, - doesn't get included in statistics |
+
+<AccordionGroup>
+<Accordion title="components full type">
+
+```text
+{
+  type?: string,
+  parameters?: {
+    type?: string,
+    text?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachments` | `object[] \| null` | No | An array containing the attachments that are attached to the content. |
+| `authorIdentityId` | `string \| null` | No | Identity identifier of the author of content. Not mandatory on creation, by default it uses the token's user first identity on channel. |
+| `autoSubmitted` | `boolean \| null` | No | Auto submitted content: - won't reopen tasks or interventions - can be used to send automatic messages like asking an user to follow on twitter, sending a survey, etc, - doesn't get included in statistics |
+| `body` | `string \| null` | No | The content's body. On creation this field is mandatory except for WhatsApp content using templates. The following are the max length restrictions for the different channels supported. Channel and max length * Apple Messages For Business (max length 10000) * Email (max length 262144) * RingCX Digital Messaging (max length 1024) * Facebook (max length 8000) * GoogleBusinessMessages (max length 3000) * Google My Business (max length 4000) * Instagram (max length 950) * Instagram Messaging (max length 1000) * LinkedIn (max length 3000) * Messenger (max length 2000) * Twitter (max length 280) * Viber (max length 7000) * WhatsApp (max length 3800) * Youtube (max length 8000) |
+| `bodyFormatted` | `object \| null` | No | Text and HTML formatted versions of the content body. |
+| `bodyInputFormat` | `string \| null` | No | Values can be Text or Html. |
+| `categoryIds` | `string[] \| null` | No | List of the category identifiers of the content. |
+| `contextData` | `Record<string, string> \| null` | No | Additional data of the content. The contextData hash keys are the custom fields keys. |
+| `creationTime` | `string \| null` | No | Creation time of the resource. |
+| `createdFrom` | `string \| null` | No | Created from of the content. |
+| `creatorId` | `string \| null` | No | RC user id of the creator |
+| `foreignCategories` | `string[] \| null` | No | External categories of the content. Present only if the content has foreignCategories. |
+| `id` | `string \| null` | No | Identifier of the content. |
+| `inReplyToAuthorIdentityId` | `string \| null` | No | The identity identifier of the content to which this content is a reply to. |
+| `inReplyToContentId` | `string \| null` | No | The content identifier to which this content is a reply to. On creation, if omitted, a new discussion will be created. If the channel does not support to initiate discussion this parameter is mandatory. |
+| `interventionId` | `string \| null` | No | The intervention identifier of the content. |
+| `language` | `string \| null` | No | Language of the content. |
+| `public` | `boolean \| null` | No | True if the content is publicly visible on the remote channel (default). Private content is NOT supported on every channel. |
+| `published` | `boolean \| null` | No | True if the content is published on the remote channel. |
+| `rating` | `number \| null` | No | Rating of the content. Present only if the content supports rating and rating is filled. |
+| `remotelyDeleted` | `boolean \| null` | No | True if the content has been deleted on the remote channel. |
+| `sourceId` | `string \| null` | No | Identifier of the channel. On creation if `inReplyToContentId` is specified, the channel will be determined from it. Otherwise, this parameter is mandatory. |
+| `sourceType` | `string \| null` | No | Type of the channel. |
+| `sourceUri` | `string \| null` | No | External Uri of the content channel. |
+| `status` | `string \| null` | No | Content status. |
+| `synchronizationStatus` | `string \| null` | No | Synchronization status. |
+| `synchronizationError` | `string \| null` | No | Synchronization error details. |
+| `threadId` | `string \| null` | No | Content thread identifier of the content. |
+| `title` | `string \| null` | No | Applicable to Email channels only. The subject of the email. This field is mandatory when initiating a discussion. |
+| `type` | `string \| null` | No | Type of the content. |
+| `lastModifiedTime` | `string \| null` | No | The time when the last modification was completed. |
+| `capabilitiesSupported` | `string[] \| null` | No | Types of structured messages that can be used to reply to this type of message. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  contentType?: string | null,
+  creationTime?: string | null,
+  embedded?: boolean | null,
+  filename?: string | null,
+  id?: string | null,
+  public?: boolean | null,
+  size?: number | null,
+  lastModifiedTime?: string | null,
+  uri?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bodyFormatted full type">
+
+```text
+{
+  html?: string | null,
+  text?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`socialContents.get`
+
+Get Content. Retrieves the content from the given id. App permission: SocialMessaging. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.socialContents.get({ contentId: '541014e17aa58d8ccf000023' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachments` | `object[] \| null` | No | An array containing the attachments that are attached to the content. |
+| `authorIdentityId` | `string \| null` | No | Identity identifier of the author of content. Not mandatory on creation, by default it uses the token's user first identity on channel. |
+| `autoSubmitted` | `boolean \| null` | No | Auto submitted content: - won't reopen tasks or interventions - can be used to send automatic messages like asking an user to follow on twitter, sending a survey, etc, - doesn't get included in statistics |
+| `body` | `string \| null` | No | The content's body. On creation this field is mandatory except for WhatsApp content using templates. The following are the max length restrictions for the different channels supported. Channel and max length * Apple Messages For Business (max length 10000) * Email (max length 262144) * RingCX Digital Messaging (max length 1024) * Facebook (max length 8000) * GoogleBusinessMessages (max length 3000) * Google My Business (max length 4000) * Instagram (max length 950) * Instagram Messaging (max length 1000) * LinkedIn (max length 3000) * Messenger (max length 2000) * Twitter (max length 280) * Viber (max length 7000) * WhatsApp (max length 3800) * Youtube (max length 8000) |
+| `bodyFormatted` | `object \| null` | No | Text and HTML formatted versions of the content body. |
+| `bodyInputFormat` | `string \| null` | No | Values can be Text or Html. |
+| `categoryIds` | `string[] \| null` | No | List of the category identifiers of the content. |
+| `contextData` | `Record<string, string> \| null` | No | Additional data of the content. The contextData hash keys are the custom fields keys. |
+| `creationTime` | `string \| null` | No | Creation time of the resource. |
+| `createdFrom` | `string \| null` | No | Created from of the content. |
+| `creatorId` | `string \| null` | No | RC user id of the creator |
+| `foreignCategories` | `string[] \| null` | No | External categories of the content. Present only if the content has foreignCategories. |
+| `id` | `string \| null` | No | Identifier of the content. |
+| `inReplyToAuthorIdentityId` | `string \| null` | No | The identity identifier of the content to which this content is a reply to. |
+| `inReplyToContentId` | `string \| null` | No | The content identifier to which this content is a reply to. On creation, if omitted, a new discussion will be created. If the channel does not support to initiate discussion this parameter is mandatory. |
+| `interventionId` | `string \| null` | No | The intervention identifier of the content. |
+| `language` | `string \| null` | No | Language of the content. |
+| `public` | `boolean \| null` | No | True if the content is publicly visible on the remote channel (default). Private content is NOT supported on every channel. |
+| `published` | `boolean \| null` | No | True if the content is published on the remote channel. |
+| `rating` | `number \| null` | No | Rating of the content. Present only if the content supports rating and rating is filled. |
+| `remotelyDeleted` | `boolean \| null` | No | True if the content has been deleted on the remote channel. |
+| `sourceId` | `string \| null` | No | Identifier of the channel. On creation if `inReplyToContentId` is specified, the channel will be determined from it. Otherwise, this parameter is mandatory. |
+| `sourceType` | `string \| null` | No | Type of the channel. |
+| `sourceUri` | `string \| null` | No | External Uri of the content channel. |
+| `status` | `string \| null` | No | Content status. |
+| `synchronizationStatus` | `string \| null` | No | Synchronization status. |
+| `synchronizationError` | `string \| null` | No | Synchronization error details. |
+| `threadId` | `string \| null` | No | Content thread identifier of the content. |
+| `title` | `string \| null` | No | Applicable to Email channels only. The subject of the email. This field is mandatory when initiating a discussion. |
+| `type` | `string \| null` | No | Type of the content. |
+| `lastModifiedTime` | `string \| null` | No | The time when the last modification was completed. |
+| `capabilitiesSupported` | `string[] \| null` | No | Types of structured messages that can be used to reply to this type of message. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  contentType?: string | null,
+  creationTime?: string | null,
+  embedded?: boolean | null,
+  filename?: string | null,
+  id?: string | null,
+  public?: boolean | null,
+  size?: number | null,
+  lastModifiedTime?: string | null,
+  uri?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bodyFormatted full type">
+
+```text
+{
+  html?: string | null,
+  text?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`socialContents.list`
+
+List All Contents. List contents by creation date. The default creation order is descending. The account context of this request is determined by the RC Account Id associated with the access token provided in the Authorization header. The query parameters provided shall be considered an AND operation to filter the list. A query parameter not specified or a query parameter provided with no value is treated as not required for filtering the list. App permission: SocialMessaging. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.socialContents.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `intervention` | `string[]` | No | Filter based on the specified intervention identifiers. |
+| `identity` | `string[]` | No | Filter based on the specified identity identifiers. |
+| `identityGroup` | `string[]` | No | Filter based on the specified identity group identifiers. |
+| `source` | `string[]` | No | Filter based on the specified channel identifiers. |
+| `thread` | `string[]` | No | Filter based on the specified thread identifiers. |
+| `text` | `string[]` | No | Filter based on the specified text(s). Provided multiple times, the values are ANDed. |
+| `status` | `(New \| Assigned \| Replied \| UserReply \| UserInitiated \| Ignored)[]` | No | — |
+| `orderBy` | `-creationTime \| +creationTime \| creationTime` | No | Ordering by creationTime is descending by default. |
+| `pageToken` | `string` | No | The token indicating the particular page of the result set to be retrieved. If omitted the first page will be returned. |
+| `perPage` | `number` | No | The number of items per page. If provided value in the request is greater than a maximum, the maximum value is applied |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  attachments?: {
+    contentType?: string | null,
+    creationTime?: string | null,
+    embedded?: boolean | null,
+    filename?: string | null,
+    id?: string | null,
+    public?: boolean | null,
+    size?: number | null,
+    lastModifiedTime?: string | null,
+    uri?: string | null
+  }[] | null,
+  authorIdentityId?: string | null,
+  autoSubmitted?: boolean | null,
+  body?: string | null,
+  bodyFormatted?: {
+    html?: string | null,
+    text?: string | null
+  } | null,
+  bodyInputFormat?: string | null,
+  categoryIds?: string[] | null,
+  contextData?: Record<string, string> | null,
+  creationTime?: string | null,
+  createdFrom?: string | null,
+  creatorId?: string | null,
+  foreignCategories?: string[] | null,
+  id?: string | null,
+  inReplyToAuthorIdentityId?: string | null,
+  inReplyToContentId?: string | null,
+  interventionId?: string | null,
+  language?: string | null,
+  public?: boolean | null,
+  published?: boolean | null,
+  rating?: number | null,
+  remotelyDeleted?: boolean | null,
+  sourceId?: string | null,
+  sourceType?: string | null,
+  sourceUri?: string | null,
+  status?: string | null,
+  synchronizationStatus?: string | null,
+  synchronizationError?: string | null,
+  threadId?: string | null,
+  title?: string | null,
+  type?: string | null,
+  lastModifiedTime?: string | null,
+  capabilitiesSupported?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | null,
+  pageToken?: string | null,
+  nextPageToken?: string | null,
+  previousPageToken?: string | null,
+  firstPageToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

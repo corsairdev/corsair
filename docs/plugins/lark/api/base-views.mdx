@@ -1,0 +1,299 @@
+---
+title: "Lark API: Base Views"
+sidebarTitle: "Base Views"
+description: "Lark API reference for Base Views: 5 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`baseViews.create`
+
+Add View. Add a view to the data table. Scopes (any one): `bitable:app`. Rate limit: 10 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.baseViews.create({
+	app_token: 'AppbcbWCzen6D8dezhoCH2RpMAh',
+	table_id: 'TblsRc9GRRXKqhvW',
+	view_name: 'Gantt View 1',
+	view_type: 'gantt',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_token` | `string` | Yes | Base app token |
+| `table_id` | `string` | Yes | Table id |
+| `view_name` | `string` | Yes | View name |
+| `view_type` | `grid \| kanban \| gallery \| gantt \| form` | No | View type Values: `grid`: Grid view; `kanban`: Kanban view; `gallery`: Gallery view; `gantt`: Gantt view; `form`: Form view |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view` | `object \| null` | No | View |
+
+<AccordionGroup>
+<Accordion title="view full type">
+
+```text
+{
+  view_id?: string | null,
+  view_name?: string | null,
+  view_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`baseViews.delete`
+
+Delete views from data tables. Scopes (any one): `bitable:app`. Rate limit: 10 per second.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.baseViews.delete({ app_token: 'AppbcbWCzen6D8dezhoCH2RpMAh', table_id: 'TblsRc9GRRXKqhvW', view_id: 'VIVWTpR1urY' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_token` | `string` | Yes | Base app token |
+| `table_id` | `string` | Yes | Table id |
+| `view_id` | `string` | Yes | View Id |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`baseViews.get`
+
+Get View. This interface gets existing views based on view_id. Scopes (any one): `bitable:app`, `bitable:app:readonly`. Rate limit: 20 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.baseViews.get({ app_token: 'bascnCMII2ORej2RItqpZZUNMIe', table_id: 'tblsRc9GRRXKqhvW', view_id: 'vewTpR1urY' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_token` | `string` | Yes | Base app token |
+| `table_id` | `string` | Yes | Table ID |
+| `view_id` | `string` | Yes | View ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view` | `object \| null` | No | View information |
+
+<AccordionGroup>
+<Accordion title="view full type">
+
+```text
+{
+  view_id?: string | null,
+  view_name?: string | null,
+  view_type?: string | null,
+  property?: {
+    filter_info?: {
+      conjunction?: string | null,
+      conditions?: {
+        field_id?: string | null,
+        operator?: string | null,
+        value?: string | null,
+        condition_id?: string | null,
+        field_type?: number | null
+      }[] | null,
+      condition_omitted?: boolean | null
+    } | null,
+    hidden_fields?: string[] | null,
+    hierarchy_config?: {
+      field_id?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`baseViews.list`
+
+List Views. Get all views of the data table based on app_token and table_id. Scopes (any one): `bitable:app`, `bitable:app:readonly`. Rate limit: 20 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.baseViews.list({ app_token: 'AppbcbWCzen6D8dezhoCH2RpMAh', table_id: 'TblsRc9GRRXKqhvW' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `app_token` | `string` | Yes | Base app token |
+| `table_id` | `string` | Yes | Table id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | View information |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+| `total` | `number \| null` | No | Total |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  view_id?: string | null,
+  view_name?: string | null,
+  view_type?: string | null,
+  view_public_level?: string | null,
+  view_private_owner_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`baseViews.update`
+
+Update View. This interface is used to incrementally modify view information. Scopes (any one): `bitable:app`. Rate limit: 10 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.baseViews.update({
+	app_token: 'Bascng7vrxcxpig7geggXiCtadY',
+	table_id: 'tblsRc9GRRXKqhvW',
+	view_id: 'vewTpR1urY',
+	view_name: 'grid',
+	property: {
+		filter_info: {
+			conditions: [{ field_id: 'fldpTw2262', operator: 'isGreater', value: '["ExactDate","1642672432000"]' }],
+			conjunction: 'and',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_token` | `string` | Yes | Base app token |
+| `table_id` | `string` | Yes | Table ID |
+| `view_id` | `string` | Yes | View ID |
+| `view_name` | `string` | No | View name |
+| `property` | `object` | No | View properties |
+
+<AccordionGroup>
+<Accordion title="property full type">
+
+```text
+{
+  filter_info?: {
+    conjunction: and | or,
+    conditions: {
+      field_id: string,
+      operator: is | isNot | contains | doesNotContain | isEmpty | isNotEmpty | isGreater | isGreaterEqual | isLess | isLessEqual,
+      value?: string
+    }[]
+  },
+  hidden_fields?: string[],
+  hierarchy_config?: {
+    field_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view` | `object \| null` | No | View information |
+
+<AccordionGroup>
+<Accordion title="view full type">
+
+```text
+{
+  view_id?: string | null,
+  view_name?: string | null,
+  view_type?: string | null,
+  property?: {
+    filter_info?: {
+      conjunction?: string | null,
+      conditions?: {
+        field_id?: string | null,
+        operator?: string | null,
+        value?: string | null,
+        condition_id?: string | null,
+        field_type?: number | null
+      }[] | null,
+      condition_omitted?: boolean | null
+    } | null,
+    hidden_fields?: string[] | null,
+    hierarchy_config?: {
+      field_id?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

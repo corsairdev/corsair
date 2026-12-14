@@ -1,0 +1,210 @@
+---
+title: "Mercury API: Treasury"
+sidebarTitle: "Treasury"
+description: "Mercury API reference for Treasury: 3 `mercury.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mercury API reference](/plugins/mercury/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`treasury.list`
+
+Get all treasury accounts. Mercury GET /api/v1/treasury.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.treasury.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
+| `start_after` | `string` | No | The ID of the account to start the page after (exclusive). When provided, results will begin with the account immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
+| `end_before` | `string` | No | The ID of the account to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
+| `order` | `asc \| desc` | No | Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accounts` | `object[] \| null` | No | List of treasury accounts in the current page |
+| `page` | `object \| null` | No | Pagination information including cursors for navigating to next/previous pages |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+{
+  availableBalance?: number | null,
+  createdAt?: string | null,
+  currentBalance?: number | null,
+  id?: string | null,
+  netReturns?: {
+    dividends?: {
+      amount?: number | null,
+      id?: string | null,
+      securityName?: string | null,
+      type?: string | null
+    }[] | null,
+    month?: string | null,
+    netAmount?: number | null,
+    status?: string | null,
+    treasuryFee?: number | null
+  }[] | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  nextPage?: string | null,
+  previousPage?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStatements
+
+`treasury.listStatements`
+
+Get treasury account statements. Mercury GET /api/v1/treasury/&#123;treasuryId&#125;/statements.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.treasury.listStatements({ treasuryId: '2305225d-8bf7-5053-9162-35ffa24d5493' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `treasuryId` | `string` | Yes | ID for a Mercury account. |
+| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
+| `order` | `asc \| desc` | No | Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' |
+| `start_after` | `string` | No | The ID of the statement to start the page after (exclusive). When provided, results will begin with the statement immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
+| `end_before` | `string` | No | The ID of the statement to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
+| `documentType` | `1099 \| 5498 \| MonthlyStatement \| TradeConfirmation \| 1099R \| 1042S \| 5498ESA \| 1099Q \| FMV \| SDIRA` | No | Filter statements by document type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `statements` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  nextPage?: string | null,
+  previousPage?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="statements full type">
+
+```text
+{
+  accountId?: string | null,
+  createdAt?: string | null,
+  creationDate?: string | null,
+  description?: string | null,
+  documentType?: string | null,
+  downloadUrl?: string | null,
+  id?: string | null,
+  periodEnd?: string | null,
+  periodStart?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTransactions
+
+`treasury.listTransactions`
+
+Get treasury transactions. Mercury GET /api/v1/treasury/&#123;treasuryId&#125;/transactions.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.treasury.listTransactions({ treasuryId: '2305225d-8bf7-5053-9162-35ffa24d5493' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `treasuryId` | `string` | Yes | ID for a Mercury account. |
+| `limit` | `number` | No | Maximum number of results to return. Defaults to 100 |
+| `order` | `asc \| desc` | No | Sort order for transactions. Can be 'asc' or 'desc'. Defaults to 'desc' |
+| `cursor` | `number` | No | Pagination cursor for retrieving next batch of transactions. Must be an integer &gt;= 0 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `number \| null \| null` | No | Pagination cursor for retrieving next batch of transactions |
+| `transactions` | `object[] \| null` | No | List of treasury transactions in the response |
+
+<AccordionGroup>
+<Accordion title="transactions full type">
+
+```text
+{
+  accountId?: string | null,
+  additionalDetails?: string | null | null,
+  amount?: number | null,
+  balance?: number | null,
+  canonicalDay?: string | null,
+  description?: string | null,
+  details?: {
+    creditDescription?: string | null | null,
+    depositCounterpartyId?: string | null | null,
+    feeDescription?: string | null | null,
+    manualAmendmentDescription?: string | null | null,
+    security?: string | null | null,
+    sweepDirection?: string | null | null,
+    tradeAction?: string | null | null,
+    withdrawalCounterpartyId?: string | null | null
+  } | null | null,
+  id?: string | null,
+  security?: string | null | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

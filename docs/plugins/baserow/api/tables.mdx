@@ -1,0 +1,1244 @@
+---
+title: "Baserow API: Tables"
+sidebarTitle: "Tables"
+description: "Baserow API reference for Tables: 20 `baserow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Baserow API reference](/plugins/baserow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tables.create`
+
+Creates synchronously a new table for the database related to the provided database_id parameter if the authorized user has access to the database's workspace. As an alternative you can use the create_async_database_table for better performances and importing bigger files.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.tables.create({ database_id: 1, name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `clientUndoRedoActionGroupId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular action group.Then calling the undo/redo endpoint with the same ClientSessionId header, all the actions belonging to the same action group can be undone/redone together in a single API call. |
+| `database_id` | `number \| string` | Yes | Creates a table for the database related to the provided value. |
+| `name` | `string` | Yes | — |
+| `data` | `any[][]` | No | A list of rows that needs to be created as initial table data. Each row is a list of values that are going to be added in the new table in the same order as provided. Ex: ```json [ ["row1_field1_value", "row1_field2_value"], ["row2_field1_value", "row2_field2_value"], ] ``` for creating a two rows table with two fields. If not provided, some example data is going to be created. |
+| `first_row_header` | `boolean` | No | Indicates if the first provided row is the header. If true the field names are going to be the values of the first row. Otherwise they will be called "Field N" |
+| `importer_type` | `string` | No | The frontend importer identifier used to parse the file. |
+| `original_file_name` | `string` | No | The original name of the uploaded file. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `order` | `number \| null` | No | Lowest first. |
+| `database_id` | `number \| null` | No | — |
+| `data_sync` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data_sync full type">
+
+```text
+{
+  id?: number | null,
+  type?: any | null,
+  table_id?: number | null,
+  database_id?: any | null,
+  synced_properties?: {
+    field_id?: number | null,
+    key?: string | null,
+    unique_primary?: boolean | null
+  }[] | null,
+  last_sync?: string | null | null,
+  last_error?: string | null | null,
+  auto_add_new_properties?: boolean | null,
+  delete_unmatched_rows?: boolean | null,
+  two_way_sync?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAsync
+
+`tables.createAsync`
+
+Creates a job that creates a new table for the database related to the provided database_id parameter if the authorized user has access to the database's workspace. This endpoint is asynchronous and return the created job to track the progress of the task.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.tables.createAsync({ database_id: 1, name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `database_id` | `number \| string` | Yes | Creates a table for the database related to the provided value. |
+| `name` | `string` | Yes | — |
+| `data` | `any[][]` | No | A list of rows that needs to be created as initial table data. Each row is a list of values that are going to be added in the new table in the same order as provided. Ex: ```json [ ["row1_field1_value", "row1_field2_value"], ["row2_field1_value", "row2_field2_value"], ] ``` for creating a two rows table with two fields. If not provided, some example data is going to be created. |
+| `first_row_header` | `boolean` | No | Indicates if the first provided row is the header. If true the field names are going to be the values of the first row. Otherwise they will be called "Field N" |
+| `importer_type` | `string` | No | The frontend importer identifier used to parse the file. |
+| `original_file_name` | `string` | No | The original name of the uploaded file. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `type` | `any \| null` | No | The type of the job. |
+| `progress_percentage` | `number \| null` | No | A percentage indicating how far along the job is. 100 means that it's finished. |
+| `state` | `string \| null` | No | Indicates the state of the import job. |
+| `human_readable_error` | `string \| null` | No | A human readable error message indicating what went wrong. |
+| `error_code` | `string \| null` | No | A machine readable error code indicating why the job failed. |
+| `created_on` | `string \| null` | No | — |
+| `updated_on` | `string \| null` | No | — |
+| `database_id` | `number \| null` | No | Database id where the table will be created. |
+| `name` | `string \| null` | No | The name of the new table. |
+| `table_id` | `number \| null` | No | Table id where the data will be imported. |
+| `first_row_header` | `boolean \| null` | No | — |
+| `importer_type` | `string \| null` | No | The frontend importer identifier used to parse the file. |
+| `original_file_name` | `string \| null` | No | The original name of the uploaded file. |
+| `report` | `object \| null` | No | Import error report. |
+
+<AccordionGroup>
+<Accordion title="report full type">
+
+```text
+{
+  failing_rows?: Record<string, Record<string, string[]>> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## dataSync.create
+
+`tables.dataSync.create`
+
+Creates a new data sync table with the given data sync type. This will technically create a table, but it's synchronized with the provided data sync information. This means that some fields related to it will automatically be created and will be read-only.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.tables.dataSync.create({
+	database_id: 1,
+	synced_properties: ['example'],
+	table_name: 'example',
+	type: 'ical_calendar',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `clientUndoRedoActionGroupId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular action group.Then calling the undo/redo endpoint with the same ClientSessionId header, all the actions belonging to the same action group can be undone/redone together in a single API call. |
+| `database_id` | `number \| string` | Yes | Creates a data sync table for the database related to theprovided value. |
+| `synced_properties` | `string[]` | Yes | — |
+| `type` | `ical_calendar \| local_baserow_table \| jira_issues \| github_issues \| gitlab_issues \| hubspot_contacts \| postgresql` | Yes | The type of the data sync table that must be created. * `ical_calendar` - ical_calendar * `local_baserow_table` - local_baserow_table * `jira_issues` - jira_issues * `github_issues` - github_issues * `gitlab_issues` - gitlab_issues * `hubspot_contacts` - hubspot_contacts * `postgresql` - postgresql |
+| `table_name` | `string` | Yes | — |
+| `auto_add_new_properties` | `boolean` | No | If enabled and new properties are detected on sync, then they're automatically added. Note that this means all properties will always be added. |
+| `delete_unmatched_rows` | `boolean` | No | If enabled, rows that are no longer present in the source are deleted from the synced table on every sync. If disabled, those rows are kept and reused if the matching source row reappears. |
+| `two_way_sync` | `boolean` | No | If enabled, then it's possible to make changes to the synced table. They will automatically be synced with the source data. Note that this is only possible if the data sync type has a two-way sync strategy. |
+| `ical_url` | `string` | No | — |
+| `source_table_id` | `number` | No | The ID of the source table that must be synced. |
+| `source_table_view_id` | `number \| null` | No | If provided, then only the visible fields and rows matching the filters will be synced. |
+| `jira_url` | `string` | No | The base URL of your Jira instance (e.g., https://your-domain.atlassian.net). |
+| `jira_project_key` | `string` | No | The project key of the Jira project (e.g., PROJ). |
+| `jira_authentication` | `API_TOKEN \| PERSONAL_ACCESS_TOKEN` | No | * `API_TOKEN` - API_TOKEN * `PERSONAL_ACCESS_TOKEN` - PERSONAL_ACCESS_TOKEN |
+| `jira_username` | `string` | No | The username of the Jira account used to authenticate. Is only used if the `jira_authentication` is equal `API_TOKEN` |
+| `github_issues_owner` | `string` | No | The owner of the repository on GitHub. |
+| `github_issues_repo` | `string` | No | The name of the repository on GitHub. |
+| `gitlab_url` | `string` | No | The base URL to your GitLab instance (e.g. https://gitlab.com) |
+| `gitlab_project_id` | `string` | No | The ID of the GitLab project where to sync the issues with. |
+| `postgresql_host` | `string` | No | — |
+| `postgresql_username` | `string` | No | — |
+| `postgresql_port` | `number` | No | — |
+| `postgresql_database` | `string` | No | — |
+| `postgresql_schema` | `string` | No | — |
+| `postgresql_table` | `string` | No | — |
+| `postgresql_sslmode` | `disable \| allow \| prefer \| require \| verify-ca \| verify-full` | No | * `disable` - disable * `allow` - allow * `prefer` - prefer * `require` - require * `verify-ca` - verify-ca * `verify-full` - verify-full |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `order` | `number \| null` | No | Lowest first. |
+| `database_id` | `number \| null` | No | — |
+| `data_sync` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data_sync full type">
+
+```text
+{
+  id?: number | null,
+  type?: any | null,
+  table_id?: number | null,
+  database_id?: any | null,
+  synced_properties?: {
+    field_id?: number | null,
+    key?: string | null,
+    unique_primary?: boolean | null
+  }[] | null,
+  last_sync?: string | null | null,
+  last_error?: string | null | null,
+  auto_add_new_properties?: boolean | null,
+  delete_unmatched_rows?: boolean | null,
+  two_way_sync?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## dataSync.get
+
+`tables.dataSync.get`
+
+Responds with the data sync, including the data sync type specific properties, if the user has the right permissions.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.tables.dataSync.get({ data_sync_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_sync_id` | `number \| string` | Yes | The data sync that must be fetched. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  type?: any | null,
+  table_id?: number | null,
+  database_id?: any | null,
+  synced_properties?: {
+    field_id?: number | null,
+    key?: string | null,
+    unique_primary?: boolean | null
+  }[] | null,
+  last_sync?: string | null | null,
+  last_error?: string | null | null,
+  auto_add_new_properties?: boolean | null,
+  delete_unmatched_rows?: boolean | null,
+  two_way_sync?: boolean | null,
+  ical_url?: string | null
+} | {
+  id?: number | null,
+  type?: any | null,
+  table_id?: number | null,
+  database_id?: any | null,
+  synced_properties?: {
+    field_id?: number | null,
+    key?: string | null,
+    unique_primary?: boolean | null
+  }[] | null,
+  last_sync?: string | null | null,
+  last_error?: string | null | null,
+  auto_add_new_properties?: boolean | null,
+  delete_unmatched_rows?: boolean | null,
+  two_way_sync?: boolean | null,
+  source_table_id?: number | null,
+  source_table_view_id?: number | null | null
+} | {
+  id?: number | null,
+  type?: any | null,
+  table_id?: number | null,
+  database_id?: any | null,
+  synced_properties?: {
+    field_id?: number | null,
+    key?: string | null,
+    unique_primary?: boolean | null
+  }[] | null,
+  last_sync?: string | null | null,
+  last_error?: string | null | null,
+  auto_add_new_properties?: boolean | null,
+  delete_unmatched_rows?: boolean | null,
+  two_way_sync?: boolean | null,
+  jira_url?: string | null,
+  jira_project_key?: string | null,
+  jira_authentication?: string | null,
+  jira_username?: string | null
+} | {
+  id?: number | null,
+  type?: any | null,
+  table_id?: number | null,
+  database_id?: any | null,
+  synced_properties?: {
+    field_id?: number | null,
+    key?: string | null,
+    unique_primary?: boolean | null
+  }[] | null,
+  last_sync?: string | null | null,
+  last_error?: string | null | null,
+  auto_add_new_properties?: boolean | null,
+  delete_unmatched_rows?: boolean | null,
+  two_way_sync?: boolean | null,
+  github_issues_owner?: string | null,
+  github_issues_repo?: string | null
+} | {
+  id?: number | null,
+  type?: any | null,
+  table_id?: number | null,
+  database_id?: any | null,
+  synced_properties?: {
+    field_id?: number | null,
+    key?: string | null,
+    unique_primary?: boolean | null
+  }[] | null,
+  last_sync?: string | null | null,
+  last_error?: string | null | null,
+  auto_add_new_properties?: boolean | null,
+  delete_unmatched_rows?: boolean | null,
+  two_way_sync?: boolean | null,
+  gitlab_url?: string | null,
+  gitlab_project_id?: string | null
+} | {
+  id?: number | null,
+  type?: any | null,
+  table_id?: number | null,
+  database_id?: any | null,
+  synced_properties?: {
+    field_id?: number | null,
+    key?: string | null,
+    unique_primary?: boolean | null
+  }[] | null,
+  last_sync?: string | null | null,
+  last_error?: string | null | null,
+  auto_add_new_properties?: boolean | null,
+  delete_unmatched_rows?: boolean | null,
+  two_way_sync?: boolean | null
+} | {
+  id?: number | null,
+  type?: any | null,
+  table_id?: number | null,
+  database_id?: any | null,
+  synced_properties?: {
+    field_id?: number | null,
+    key?: string | null,
+    unique_primary?: boolean | null
+  }[] | null,
+  last_sync?: string | null | null,
+  last_error?: string | null | null,
+  auto_add_new_properties?: boolean | null,
+  delete_unmatched_rows?: boolean | null,
+  two_way_sync?: boolean | null,
+  postgresql_host?: string | null,
+  postgresql_username?: string | null,
+  postgresql_port?: number | null,
+  postgresql_database?: string | null,
+  postgresql_schema?: string | null,
+  postgresql_table?: string | null,
+  postgresql_sslmode?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## dataSync.getPeriodicInterval
+
+`tables.dataSync.getPeriodicInterval`
+
+Responds with the periodic data sync interval data, if the user has the right permissions. This is an enterprise feature.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.tables.dataSync.getPeriodicInterval({ data_sync_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_sync_id` | `number \| string` | Yes | The data sync where to fetch the periodic settings for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `interval` | `string \| null` | No | * `MANUAL` - MANUAL * `DAILY` - DAILY * `HOURLY` - HOURLY |
+| `when` | `string \| null` | No | — |
+| `automatically_deactivated` | `boolean \| null` | No | Indicates whether the periodic data sync has been deactivated. |
+
+
+
+---
+
+## dataSync.getProperties
+
+`tables.dataSync.getProperties`
+
+Lists all the available properties of the provided data sync.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.tables.dataSync.getProperties({ data_sync_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `data_sync_id` | `number \| string` | Yes | Lists properties related to the provided ID. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  unique_primary?: boolean | null,
+  key?: string | null,
+  name?: string | null,
+  field_type?: any | null,
+  initially_selected?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## dataSync.getTypeProperties
+
+`tables.dataSync.getTypeProperties`
+
+Lists all the properties of the provided data sync type given the request data. This can be used to choose which properties should be included when creating the data sync. The user must have create table permissions in the database's workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.tables.dataSync.getTypeProperties({ database_id: 1, type: 'ical_calendar' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database_id` | `number \| string` | Yes | The database in whose workspace the permission check is performed. |
+| `type` | `ical_calendar \| local_baserow_table \| jira_issues \| github_issues \| gitlab_issues \| hubspot_contacts \| postgresql` | Yes | The type of the data sync to get the properties from. * `ical_calendar` - ical_calendar * `local_baserow_table` - local_baserow_table * `jira_issues` - jira_issues * `github_issues` - github_issues * `gitlab_issues` - gitlab_issues * `hubspot_contacts` - hubspot_contacts * `postgresql` - postgresql |
+| `ical_url` | `string` | No | — |
+| `source_table_id` | `number` | No | The ID of the source table that must be synced. |
+| `source_table_view_id` | `number \| null` | No | If provided, then only the visible fields and rows matching the filters will be synced. |
+| `jira_url` | `string` | No | The base URL of your Jira instance (e.g., https://your-domain.atlassian.net). |
+| `jira_project_key` | `string` | No | The project key of the Jira project (e.g., PROJ). |
+| `jira_authentication` | `API_TOKEN \| PERSONAL_ACCESS_TOKEN` | No | * `API_TOKEN` - API_TOKEN * `PERSONAL_ACCESS_TOKEN` - PERSONAL_ACCESS_TOKEN |
+| `jira_username` | `string` | No | The username of the Jira account used to authenticate. Is only used if the `jira_authentication` is equal `API_TOKEN` |
+| `github_issues_owner` | `string` | No | The owner of the repository on GitHub. |
+| `github_issues_repo` | `string` | No | The name of the repository on GitHub. |
+| `gitlab_url` | `string` | No | The base URL to your GitLab instance (e.g. https://gitlab.com) |
+| `gitlab_project_id` | `string` | No | The ID of the GitLab project where to sync the issues with. |
+| `postgresql_host` | `string` | No | — |
+| `postgresql_username` | `string` | No | — |
+| `postgresql_port` | `number` | No | — |
+| `postgresql_database` | `string` | No | — |
+| `postgresql_schema` | `string` | No | — |
+| `postgresql_table` | `string` | No | — |
+| `postgresql_sslmode` | `disable \| allow \| prefer \| require \| verify-ca \| verify-full` | No | * `disable` - disable * `allow` - allow * `prefer` - prefer * `require` - require * `verify-ca` - verify-ca * `verify-full` - verify-full |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  unique_primary?: boolean | null,
+  key?: string | null,
+  name?: string | null,
+  field_type?: any | null,
+  initially_selected?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## dataSync.syncAsync
+
+`tables.dataSync.syncAsync`
+
+Start a job to sync the data sync table with the provided data_sync_id parameter if the authorized user has access to the database's workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.tables.dataSync.syncAsync({ data_sync_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_sync_id` | `number \| string` | Yes | Starts a job to sync the data sync table related to the provided value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `type` | `any \| null` | No | The type of the job. |
+| `progress_percentage` | `number \| null` | No | A percentage indicating how far along the job is. 100 means that it's finished. |
+| `state` | `string \| null` | No | Indicates the state of the import job. |
+| `human_readable_error` | `string \| null` | No | A human readable error message indicating what went wrong. |
+| `error_code` | `string \| null` | No | A machine readable error code indicating why the job failed. |
+| `created_on` | `string \| null` | No | — |
+| `updated_on` | `string \| null` | No | — |
+| `data_sync` | `object \| null` | No | — |
+| `triggered_by` | `any \| null` | No | Whether this sync run was started manually or periodically. |
+| `user_name` | `any \| null` | No | The name of the user that started this sync run. |
+
+<AccordionGroup>
+<Accordion title="data_sync full type">
+
+```text
+{
+  id?: number | null,
+  type?: any | null,
+  table_id?: number | null,
+  database_id?: any | null,
+  synced_properties?: {
+    field_id?: number | null,
+    key?: string | null,
+    unique_primary?: boolean | null
+  }[] | null,
+  last_sync?: string | null | null,
+  last_error?: string | null | null,
+  auto_add_new_properties?: boolean | null,
+  delete_unmatched_rows?: boolean | null,
+  two_way_sync?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## dataSync.update
+
+`tables.dataSync.update`
+
+Updates the properties of the provided data sync, if the user has the right permissions. Note that if the synced_properties is not provided, the available properties change, then the unavailable ones will automatically be removed.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.tables.dataSync.update({ data_sync_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_sync_id` | `number \| string` | Yes | Updates the data sync related to the provided value. |
+| `synced_properties` | `string[]` | No | — |
+| `auto_add_new_properties` | `boolean` | No | If enabled and new properties are detected on sync, then they're automatically added. Note that this means all properties will always be added. |
+| `delete_unmatched_rows` | `boolean` | No | If enabled, rows that are no longer present in the source are deleted from the synced table on every sync. If disabled, those rows are kept and reused if the matching source row reappears. |
+| `two_way_sync` | `boolean` | No | If enabled, then it's possible to make changes to the synced table. They will automatically be synced with the source data. Note that this is only possible if the data sync type has a two-way sync strategy. |
+| `ical_url` | `string` | No | — |
+| `source_table_id` | `number` | No | The ID of the source table that must be synced. |
+| `source_table_view_id` | `number \| null` | No | If provided, then only the visible fields and rows matching the filters will be synced. |
+| `jira_url` | `string` | No | The base URL of your Jira instance (e.g., https://your-domain.atlassian.net). |
+| `jira_project_key` | `string` | No | The project key of the Jira project (e.g., PROJ). |
+| `jira_authentication` | `API_TOKEN \| PERSONAL_ACCESS_TOKEN` | No | * `API_TOKEN` - API_TOKEN * `PERSONAL_ACCESS_TOKEN` - PERSONAL_ACCESS_TOKEN |
+| `jira_username` | `string` | No | The username of the Jira account used to authenticate. Is only used if the `jira_authentication` is equal `API_TOKEN` |
+| `github_issues_owner` | `string` | No | The owner of the repository on GitHub. |
+| `github_issues_repo` | `string` | No | The name of the repository on GitHub. |
+| `gitlab_url` | `string` | No | The base URL to your GitLab instance (e.g. https://gitlab.com) |
+| `gitlab_project_id` | `string` | No | The ID of the GitLab project where to sync the issues with. |
+| `postgresql_host` | `string` | No | — |
+| `postgresql_username` | `string` | No | — |
+| `postgresql_port` | `number` | No | — |
+| `postgresql_database` | `string` | No | — |
+| `postgresql_schema` | `string` | No | — |
+| `postgresql_table` | `string` | No | — |
+| `postgresql_sslmode` | `disable \| allow \| prefer \| require \| verify-ca \| verify-full` | No | * `disable` - disable * `allow` - allow * `prefer` - prefer * `require` - require * `verify-ca` - verify-ca * `verify-full` - verify-full |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `type` | `any \| null` | No | — |
+| `table_id` | `number \| null` | No | The table where the data is synced into. |
+| `database_id` | `any \| null` | No | — |
+| `synced_properties` | `object[] \| null` | No | — |
+| `last_sync` | `string \| null \| null` | No | Timestamp when the table was last synced. |
+| `last_error` | `string \| null \| null` | No | — |
+| `auto_add_new_properties` | `boolean \| null` | No | If enabled and new properties are detected on sync, then they're automatically added. Note that this means all properties will always be added. |
+| `delete_unmatched_rows` | `boolean \| null` | No | If enabled, rows that are no longer present in the source are deleted from the synced table on every sync. If disabled, those rows are kept and reused if the matching source row reappears. |
+| `two_way_sync` | `boolean \| null` | No | If enabled, then it's possible to make changes to the synced table. They will automatically be synced with the source data. Note that this is only possible if the data sync type has a two-way sync strategy. |
+
+<AccordionGroup>
+<Accordion title="synced_properties full type">
+
+```text
+{
+  field_id?: number | null,
+  key?: string | null,
+  unique_primary?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## dataSync.updatePeriodicInterval
+
+`tables.dataSync.updatePeriodicInterval`
+
+Updates the periodic data sync interval, if the user has the right permissions. This is an enterprise feature.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.tables.dataSync.updatePeriodicInterval({ data_sync_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_sync_id` | `number \| string` | Yes | Updates the data sync related to the provided value. |
+| `interval` | `MANUAL \| DAILY \| HOURLY` | No | * `MANUAL` - MANUAL * `DAILY` - DAILY * `HOURLY` - HOURLY |
+| `when` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `interval` | `string \| null` | No | * `MANUAL` - MANUAL * `DAILY` - DAILY * `HOURLY` - HOURLY |
+| `when` | `string \| null` | No | — |
+| `automatically_deactivated` | `boolean \| null` | No | Indicates whether the periodic data sync has been deactivated. |
+
+
+
+---
+
+## delete
+
+`tables.delete`
+
+Deletes the existing table if the authorized user has access to the related database's workspace.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.tables.delete({ table_id: 1001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `clientUndoRedoActionGroupId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular action group.Then calling the undo/redo endpoint with the same ClientSessionId header, all the actions belonging to the same action group can be undone/redone together in a single API call. |
+| `table_id` | `number \| string` | Yes | Deletes the table related to the provided value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## duplicateAsync
+
+`tables.duplicateAsync`
+
+Start a job to duplicate the table with the provided table_id parameter if the authorized user has access to the database's workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.tables.duplicateAsync({ table_id: 1001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `clientUndoRedoActionGroupId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular action group.Then calling the undo/redo endpoint with the same ClientSessionId header, all the actions belonging to the same action group can be undone/redone together in a single API call. |
+| `table_id` | `number \| string` | Yes | The table to duplicate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `type` | `any \| null` | No | The type of the job. |
+| `progress_percentage` | `number \| null` | No | A percentage indicating how far along the job is. 100 means that it's finished. |
+| `state` | `string \| null` | No | Indicates the state of the import job. |
+| `human_readable_error` | `string \| null` | No | A human readable error message indicating what went wrong. |
+| `error_code` | `string \| null` | No | A machine readable error code indicating why the job failed. |
+| `created_on` | `string \| null` | No | — |
+| `updated_on` | `string \| null` | No | — |
+| `original_table` | `object \| null` | No | — |
+| `duplicated_table` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="original_table full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  order?: number | null,
+  database_id?: number | null,
+  data_sync?: {
+    id?: number | null,
+    type?: any | null,
+    table_id?: number | null,
+    database_id?: any | null,
+    synced_properties?: {
+      field_id?: number | null,
+      key?: string | null,
+      unique_primary?: boolean | null
+    }[] | null,
+    last_sync?: string | null | null,
+    last_error?: string | null | null,
+    auto_add_new_properties?: boolean | null,
+    delete_unmatched_rows?: boolean | null,
+    two_way_sync?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="duplicated_table full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  order?: number | null,
+  database_id?: number | null,
+  data_sync?: {
+    id?: number | null,
+    type?: any | null,
+    table_id?: number | null,
+    database_id?: any | null,
+    synced_properties?: {
+      field_id?: number | null,
+      key?: string | null,
+      unique_primary?: boolean | null
+    }[] | null,
+    last_sync?: string | null | null,
+    last_error?: string | null | null,
+    auto_add_new_properties?: boolean | null,
+    delete_unmatched_rows?: boolean | null,
+    two_way_sync?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## export.getJob
+
+`tables.export.getJob`
+
+Returns information such as export progress and state or the url of the exported file for the specified export job, only if the requesting user has access.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.tables.export.getJob({ job_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `number \| string` | Yes | The job id to lookup information about. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `table` | `number \| null \| null` | No | — |
+| `view` | `number \| null \| null` | No | — |
+| `exporter_type` | `string \| null` | No | — |
+| `state` | `string \| null` | No | * `pending` - pending * `exporting` - exporting * `cancelled` - cancelled * `finished` - finished * `failed` - failed * `expired` - expired |
+| `status` | `any \| null` | No | DEPRECATED: Use state instead |
+| `exported_file_name` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `progress_percentage` | `number \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+## export.start
+
+`tables.export.start`
+
+Creates and starts a new export job for a table given some exporter options. Returns an error if the requesting user does not have permissionsto view the table.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.tables.export.start({ table_id: 1001, exporter_type: 'csv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `number \| string` | Yes | The table id to create and start an export job for |
+| `view_id` | `number \| null` | No | Optional: The view for this table to export using its filters, sorts and other view specific settings. |
+| `exporter_type` | `csv \| json \| xml \| excel \| file` | Yes | The file type to export to. * `csv` - csv * `json` - json * `xml` - xml * `excel` - excel * `file` - file |
+| `export_charset` | `utf-8 \| iso-8859-6 \| windows-1256 \| iso-8859-4 \| windows-1257 \| iso-8859-14 \| iso-8859-2 \| windows-1250 \| gbk \| gb18030 \| big5 \| koi8-r \| koi8-u \| iso-8859-5 \| windows-1251 \| x-mac-cyrillic \| iso-8859-7 \| windows-1253 \| iso-8859-8 \| windows-1255 \| euc-jp \| iso-2022-jp \| shift-jis \| euc-kr \| macintosh \| iso-8859-10 \| iso-8859-16 \| windows-874 \| windows-1254 \| windows-1258 \| iso-8859-1 \| windows-1252 \| iso-8859-3` | No | The character set to use when creating the export file. * `utf-8` - utf-8 * `iso-8859-6` - iso-8859-6 * `windows-1256` - windows-1256 * `iso-8859-4` - iso-8859-4 * `windows-1257` - windows-1257 * `iso-8859-14` - iso-8859-14 * `iso-8859-2` - iso-8859-2 * `windows-1250` - windows-1250 * `gbk` - gbk * `gb18030` - gb18030 * `big5` - big5 * `koi8-r` - koi8-r * `koi8-u` - koi8-u * `iso-8859-5` - iso-8859-5 * `windows-1251` - windows-1251 * `x-mac-cyrillic` - mac-cyrillic * `iso-8859-7` - iso-8859-7 * `windows-1253` - windows-1253 * `iso-8859-8` - iso-8859-8 * `windows-1255` - windows-1255 * `euc-jp` - euc-jp * `iso-2022-jp` - iso-2022-jp * `shift-jis` - shift-jis * `euc-kr` - euc-kr * `macintosh` - macintosh * `iso-8859-10` - iso-8859-10 * `iso-8859-16` - iso-8859-16 * `windows-874` - cp874 * `windows-1254` - windows-1254 * `windows-1258` - windows-1258 * `iso-8859-1` - iso-8859-1 * `windows-1252` - windows-1252 * `iso-8859-3` - iso-8859-3 |
+| `filters` | `object \| null` | No | A JSON serialized string containing the filter tree to apply to this view. The filter tree is a nested structure containing the filters that need to be applied. An example of a valid filter tree is the following:`{"filter_type": "AND", "filters": [{"field": 1, "type": "equal", "value": "test"}]}`. The `field` value must be the ID of the field to filter on, or the name of the field if `user_field_names` is true. The following filters are available: equal, not_equal, filename_contains, files_lower_than, has_file_type, contains, contains_not, contains_word, doesnt_contain_word, starts_with, length_is_lower_than, higher_than, higher_than_or_equal, lower_than, lower_than_or_equal, is_even_and_whole, date_equal, date_before, date_before_or_equal, date_after_days_ago, date_after, date_after_or_equal, date_not_equal, date_equals_today, date_before_today, date_after_today, date_within_days, date_within_weeks, date_within_months, date_equals_days_ago, date_equals_months_ago, date_equals_years_ago, date_equals_week, date_equals_month, date_equals_day_of_month, date_equals_year, date_is, date_is_not, date_is_before, date_is_on_or_before, date_is_after, date_is_on_or_after, date_is_within, single_select_equal, single_select_not_equal, single_select_is_any_of, single_select_is_none_of, link_row_has, link_row_has_not, link_row_contains, link_row_not_contains, boolean, empty, not_empty, multiple_select_has, multiple_select_has_not, multiple_collaborators_has, multiple_collaborators_has_not, user_is, user_is_not, has_value_equal, has_not_value_equal, has_value_contains, has_not_value_contains, has_value_contains_word, has_not_value_contains_word, has_value_length_is_lower_than, has_all_values_equal, has_empty_value, has_not_empty_value, has_any_select_option_equal, has_none_select_option_equal, has_value_lower, has_value_lower_or_equal, has_value_higher, has_value_higher_or_equal, has_not_value_higher_or_equal, has_not_value_higher, has_not_value_lower_or_equal, has_not_value_lower, has_date_equal, has_not_date_equal, has_date_before, has_not_date_before, has_date_on_or_before, has_not_date_on_or_before, has_date_on_or_after, has_not_date_on_or_after, has_date_after, has_not_date_after, has_date_within, has_not_date_within. **Please note that if this parameter is provided, all other `filter__{field}__{filter}` will be ignored, as well as the `filter_type` parameter.** |
+| `order_by` | `string \| null` | No | Optionally the rows can be ordered by provided field ids separated by comma. By default a field is ordered in ascending (A-Z) order, but by prepending the field with a '-' it can be ordered descending (Z-A). |
+| `group_by` | `string \| null` | No | Optionally the rows can be grouped by provided field ids separated by comma. Group-by fields are ordered before sort fields. |
+| `fields` | `number[] \| null` | No | List of field IDs that must be included in the export, in the desired order. |
+| `include_row_id` | `boolean` | No | Whether or not to include the row id column in the export. |
+| `include_primary_field` | `boolean` | No | Whether or not to include the primary field column in the export. |
+| `csv_column_separator` | `, \| ; \| \| \| tab \| record_separator \| unit_separator` | No | The value used to separate columns in the resulting csv file. * `,` - , * `;` - ; * `\|` - \| * `tab` - * `record_separator` - * `unit_separator` - |
+| `csv_include_header` | `boolean` | No | Whether or not to generate a header row at the top of the csv file. |
+| `excel_include_header` | `boolean` | No | Whether or not to generate the field names as header row at the top of the Excel file. |
+| `organize_files` | `boolean` | No | Whether or not to group files by row id in the export. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  filter_type: AND | OR,
+  filters?: {
+    field: number,
+    type: string,
+    value: string
+  }[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `table` | `number \| null \| null` | No | — |
+| `view` | `number \| null \| null` | No | — |
+| `exporter_type` | `string \| null` | No | — |
+| `state` | `string \| null` | No | * `pending` - pending * `exporting` - exporting * `cancelled` - cancelled * `finished` - finished * `failed` - failed * `expired` - expired |
+| `status` | `any \| null` | No | DEPRECATED: Use state instead |
+| `exported_file_name` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `progress_percentage` | `number \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`tables.get`
+
+Returns the requested table if the authorized user has access to the related database's workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.tables.get({ table_id: 1001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `number \| string` | Yes | Returns the table related to the provided value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `order` | `number \| null` | No | Lowest first. |
+| `database_id` | `number \| null` | No | — |
+| `data_sync` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data_sync full type">
+
+```text
+{
+  id?: number | null,
+  type?: any | null,
+  table_id?: number | null,
+  database_id?: any | null,
+  synced_properties?: {
+    field_id?: number | null,
+    key?: string | null,
+    unique_primary?: boolean | null
+  }[] | null,
+  last_sync?: string | null | null,
+  last_error?: string | null | null,
+  auto_add_new_properties?: boolean | null,
+  delete_unmatched_rows?: boolean | null,
+  two_way_sync?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importDataAsync
+
+`tables.importDataAsync`
+
+Import data in the specified table if the authorized user has access to the related database's workspace. This endpoint is asynchronous and return the created job to track the progress of the task.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.tables.importDataAsync({
+	table_id: 1001,
+	data: [['example']],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `number \| string` | Yes | Import data into the table related to the provided value. |
+| `data` | `any[][]` | Yes | A list of rows you want to add to the specified table. Each row is a list of values, one for each **writable** field. The field values must be ordered according to the field order in the table, or according to `configuration.import_fields` when provided. All values must be compatible with the corresponding field type. Ex: ```json [ ["row1_field1_value", "row1_field2_value"], ["row2_field1_value", "row2_field2_value"], ] ``` for adding two rows to a table with two writable fields. |
+| `configuration` | `object` | No | Additional table import configuration. |
+| `importer_type` | `string` | No | The frontend importer identifier used to parse the file. |
+| `original_file_name` | `string` | No | The original name of the uploaded file. |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  import_fields?: number[] | null,
+  upsert_fields?: number[] | null,
+  upsert_values?: any[][] | null,
+  skipped_fields?: number[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `type` | `any \| null` | No | The type of the job. |
+| `progress_percentage` | `number \| null` | No | A percentage indicating how far along the job is. 100 means that it's finished. |
+| `state` | `string \| null` | No | Indicates the state of the import job. |
+| `human_readable_error` | `string \| null` | No | A human readable error message indicating what went wrong. |
+| `error_code` | `string \| null` | No | A machine readable error code indicating why the job failed. |
+| `created_on` | `string \| null` | No | — |
+| `updated_on` | `string \| null` | No | — |
+| `database_id` | `number \| null` | No | Database id where the table will be created. |
+| `name` | `string \| null` | No | The name of the new table. |
+| `table_id` | `number \| null` | No | Table id where the data will be imported. |
+| `first_row_header` | `boolean \| null` | No | — |
+| `importer_type` | `string \| null` | No | The frontend importer identifier used to parse the file. |
+| `original_file_name` | `string \| null` | No | The original name of the uploaded file. |
+| `report` | `object \| null` | No | Import error report. |
+
+<AccordionGroup>
+<Accordion title="report full type">
+
+```text
+{
+  failing_rows?: Record<string, Record<string, string[]>> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tables.list`
+
+Lists all the tables that are in the database related to the database_id parameter if the user has access to the database's workspace. A table is exactly as the name suggests. It can hold multiple fields, each having their own type and multiple rows. They can be added via the….
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.tables.list({ database_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database_id` | `number \| string` | Yes | Returns only tables that are related to the provided value. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  order?: number | null,
+  database_id?: number | null,
+  data_sync?: {
+    id?: number | null,
+    type?: any | null,
+    table_id?: number | null,
+    database_id?: any | null,
+    synced_properties?: {
+      field_id?: number | null,
+      key?: string | null,
+      unique_primary?: boolean | null
+    }[] | null,
+    last_sync?: string | null | null,
+    last_error?: string | null | null,
+    auto_add_new_properties?: boolean | null,
+    delete_unmatched_rows?: boolean | null,
+    two_way_sync?: boolean | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForToken
+
+`tables.listForToken`
+
+This endpoint only works in combination with the token authentication. It lists all the tables that the token has either create, read, update or delete access to. Takes a database token.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.tables.listForToken({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  order?: number | null,
+  database_id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## order
+
+`tables.order`
+
+Changes the order of the provided table ids to the matching position that the id has in the list. If the authorized user does not belong to the workspace it will be ignored. The order of the not provided tables will be set to 0.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.tables.order({
+	database_id: 1,
+	table_ids: [1001],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `clientUndoRedoActionGroupId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular action group.Then calling the undo/redo endpoint with the same ClientSessionId header, all the actions belonging to the same action group can be undone/redone together in a single API call. |
+| `database_id` | `number \| string` | Yes | Updates the order of the tables in the database related to the provided value. |
+| `table_ids` | `number[]` | Yes | Table ids in the desired order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`tables.update`
+
+Updates the existing table if the authorized user has access to the related database's workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.tables.update({ table_id: 1001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `clientUndoRedoActionGroupId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular action group.Then calling the undo/redo endpoint with the same ClientSessionId header, all the actions belonging to the same action group can be undone/redone together in a single API call. |
+| `table_id` | `number \| string` | Yes | Updates the table related to the provided value. |
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `order` | `number \| null` | No | Lowest first. |
+| `database_id` | `number \| null` | No | — |
+| `data_sync` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data_sync full type">
+
+```text
+{
+  id?: number | null,
+  type?: any | null,
+  table_id?: number | null,
+  database_id?: any | null,
+  synced_properties?: {
+    field_id?: number | null,
+    key?: string | null,
+    unique_primary?: boolean | null
+  }[] | null,
+  last_sync?: string | null | null,
+  last_error?: string | null | null,
+  auto_add_new_properties?: boolean | null,
+  delete_unmatched_rows?: boolean | null,
+  two_way_sync?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

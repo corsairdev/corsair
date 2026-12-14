@@ -1,0 +1,270 @@
+---
+title: "Egnyte API: Procore"
+sidebarTitle: "Procore"
+description: "Egnyte API reference for Procore: 6 `egnyte.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Egnyte API reference](/plugins/egnyte/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## companyProjects.list
+
+`procore.companyProjects.list`
+
+List Procore projects.
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.procore.companyProjects.list({ companyId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Procore company ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  isSynced?: boolean | null,
+  companyId?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sync.create
+
+`procore.sync.create`
+
+Create sync project.
+
+**Risk:** `write`
+
+```ts
+await corsair.egnyte.api.procore.sync.create({ folderPath: '/Shared/Projects', companyId: '328caaff-08d6-4461-bd52-bb2fbd556420', procoreProjectId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderPath` | `string` | Yes | Egnyte folder path (e.g. /Shared/folder) |
+| `procoreFolderPaths` | `string` | No | Comma-separated Procore folder paths to include (e.g. /01 Design Files,/03 Safety/01 Inbound). If omitted, the entire project is synced. |
+| `companyId` | `string` | Yes | Procore company ID |
+| `procoreProjectId` | `string` | Yes | Procore project ID to sync |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Synced project ID |
+| `jobId` | `string \| null` | No | Synced project job ID |
+| `egnyteDomain` | `string \| null` | No | Egnyte domain |
+| `egnyteFolderPath` | `string \| null` | No | Egnyte folder path |
+| `procoreFolderPaths` | `any[] \| null` | No | Synced Procore paths |
+| `procoreServiceAccountId` | `string \| null` | No | Procore service account ID |
+| `procoreProjectId` | `number \| null` | No | Procore project ID |
+| `procoreProjectName` | `string \| null` | No | Procore project name |
+| `syncType` | `string \| null` | No | Sync option |
+| `companyId` | `number \| null` | No | Procore company ID |
+
+
+
+---
+
+## sync.delete
+
+`procore.sync.delete`
+
+Remove sync project.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.egnyte.api.procore.sync.delete({ syncId: '11111111-2222-3333-4444-555555555555' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `syncId` | `string` | Yes | UUID of the synced project |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
+
+
+
+---
+
+## sync.get
+
+`procore.sync.get`
+
+Synced project details.
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.procore.sync.get({ syncId: '11111111-2222-3333-4444-555555555555' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `syncId` | `string` | Yes | UUID of the synced project (e.g. 11111111-2222-3333-4444-555555555555) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Synced project ID |
+| `jobId` | `string \| null` | No | Synced project job ID |
+| `folder` | `string \| null` | No | Egnyte folder path |
+| `procoreFolderPaths` | `any[] \| null` | No | Procore folder paths |
+| `project` | `string \| null` | No | Procore project name |
+| `procoreProjectId` | `number \| null` | No | Procore project ID |
+| `serviceAccountName` | `string \| null` | No | Service account name |
+| `syncType` | `string \| null` | No | Sync option |
+| `lastSuccessTime` | `string \| null` | No | Timestamp of last successful sync |
+| `isHealthy` | `boolean \| null` | No | — |
+| `isHealthyNote` | `string \| null \| null` | No | Error description when isHealthy is false |
+| `skipped` | `object[] \| null` | No | Files skipped due to errors; empty array when isHealthy is true |
+
+<AccordionGroup>
+<Accordion title="skipped full type">
+
+```text
+{
+  path?: string | null,
+  size?: number | null,
+  source?: string | null,
+  errorCode?: string | null,
+  version?: string | null,
+  ctime?: number | null,
+  checksum?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sync.list
+
+`procore.sync.list`
+
+List synced projects.
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.procore.sync.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  jobId?: string | null,
+  folder?: string | null,
+  procoreFolderPaths?: any[] | null,
+  project?: string | null,
+  procoreProjectId?: number | null,
+  serviceAccountName?: string | null,
+  syncType?: string | null,
+  lastSuccessTime?: string | null,
+  isHealthy?: boolean | null,
+  isHealthyNote?: string | null | null,
+  skipped?: {
+    path?: string | null,
+    size?: number | null,
+    source?: string | null,
+    errorCode?: string | null,
+    version?: string | null,
+    ctime?: number | null,
+    checksum?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sync.update
+
+`procore.sync.update`
+
+Update sync option (PATCH /pubapi/v1/procore/sync/&#123;syncId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.egnyte.api.procore.sync.update({ syncId: '11111111-2222-3333-4444-555555555555', syncOption: '2-way sync' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `syncId` | `string` | Yes | UUID of the synced project |
+| `syncOption` | `2-way sync \| no sync` | Yes | New sync type |
+| `procoreFolderPaths` | `string` | No | Comma-separated Procore folder paths. If omitted, the entire project is synced. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Synced project ID |
+| `jobId` | `string \| null` | No | Synced project job ID |
+| `egnyteDomain` | `string \| null` | No | Egnyte domain |
+| `egnyteFolderPath` | `string \| null` | No | Egnyte folder path |
+| `procoreFolderPaths` | `any[] \| null` | No | Synced Procore paths |
+| `procoreServiceAccountId` | `string \| null` | No | Procore service account ID |
+| `procoreProjectId` | `number \| null` | No | Procore project ID |
+| `procoreProjectName` | `string \| null` | No | Procore project name |
+| `syncType` | `string \| null` | No | Sync option |
+| `companyId` | `number \| null` | No | Procore company ID |
+
+
+
+---
+

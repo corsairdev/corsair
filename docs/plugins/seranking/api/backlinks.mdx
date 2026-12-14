@@ -1,0 +1,1231 @@
+---
+title: "SE Ranking API: Backlinks"
+sidebarTitle: "Backlinks"
+description: "SE Ranking API reference for Backlinks: 25 `seranking.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SE Ranking API reference](/plugins/seranking/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`backlinks.count`
+
+Returns the total number of backlinks for a target. Takes up to 100 targets in one call: pass target as a list, sent as repeated target= query parameters. Cost: 2 credits per target.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.backlinks.count({
+	target: ['books.toscrape.com', 'quotes.toscrape.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string \| string[]` | Yes | Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com). Pass a list of up to 100 to analyze several in one call (each is charged). |
+| `mode` | `domain \| host \| url` | No | Mode of operation: domain – analyzes all URLs in the domain, including subdomains; host – analyzes all URLs under this host only (subdomains excluded); url – analyzes a single, specific URL. Defaults to host. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metrics` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  target?: any | null,
+  backlinks?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## countReferringDomains
+
+`backlinks.countReferringDomains`
+
+Returns the number of unique domains linking to a target. Takes up to 100 targets in one call: pass target as a list, sent as repeated target= query parameters. Cost: 2 credits per target.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.backlinks.countReferringDomains({ target: 'books.toscrape.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string \| string[]` | Yes | Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com). Pass a list of up to 100 to analyze several in one call (each is charged). |
+| `mode` | `domain \| host \| url` | No | Mode of operation: domain – analyzes all URLs in the domain, including subdomains; host – analyzes all URLs under this host only (subdomains excluded); url – analyzes a single, specific URL. Defaults to host. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metrics` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  target?: any | null,
+  refdomains?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## countReferringIps
+
+`backlinks.countReferringIps`
+
+Returns the number of unique IPs linking to a target. Takes up to 100 targets in one call: pass target as a list, sent as repeated target= query parameters. Cost: 2 credits per target.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.backlinks.countReferringIps({ target: 'books.toscrape.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string \| string[]` | Yes | Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com). Pass a list of up to 100 to analyze several in one call (each is charged). |
+| `mode` | `domain \| host \| url` | No | Mode of operation: domain – analyzes all URLs in the domain, including subdomains; host – analyzes all URLs under this host only (subdomains excluded); url – analyzes a single, specific URL. Defaults to host. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metrics` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  target?: any | null,
+  ips?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## countReferringSubnets
+
+`backlinks.countReferringSubnets`
+
+Returns the number of unique subnets (C-blocks) linking to a target. Takes up to 100 targets in one call: pass target as a list, sent as repeated target= query parameters. Cost: 2 credits per target.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.backlinks.countReferringSubnets({ target: 'books.toscrape.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string \| string[]` | Yes | Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com). Pass a list of up to 100 to analyze several in one call (each is charged). |
+| `mode` | `domain \| host \| url` | No | Mode of operation: domain – analyzes all URLs in the domain, including subdomains; host – analyzes all URLs under this host only (subdomains excluded); url – analyzes a single, specific URL. Defaults to host. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metrics` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  target?: any | null,
+  subnets?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## export
+
+`backlinks.export`
+
+Exports information about all backlinks pointing to a target. Due to the potentially large data volume, this endpoint works asynchronously and returns the complete dataset as a downloadable .csv.gz file once processing is complete. Cost: 1 credit per backlink. The answer is &#123;task_status, task_id&#125;; backlinks.getExportStatus returns download_file once the export is done.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.backlinks.export({ target: 'https://books.toscrape.com/catalogue/category/books/poetry_23/index.html', mode: 'url' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string` | Yes | Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com). |
+| `mode` | `domain \| host \| url` | No | Mode of operation: domain – analyzes all URLs in the domain, including subdomains; host – analyzes all URLs under this host only (subdomains excluded); url – analyzes a single, specific URL. Defaults to host. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_status` | `any \| null` | No | — |
+| `task_id` | `any \| null` | No | — |
+| `download_file` | `any \| null` | No | — |
+
+
+
+---
+
+## getAuthority
+
+`backlinks.getAuthority`
+
+Returns the InLink Rank (Page Authority) and Domain InLink Rank (Domain Authority) for a target. Takes up to 100 targets in one call: pass target as a list, sent as repeated target= query parameters. Cost: 10 credits per target.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.backlinks.getAuthority({ target: 'books.toscrape.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string \| string[]` | Yes | Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com). Pass a list of up to 100 to analyze several in one call (each is charged). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pages full type">
+
+```text
+{
+  url?: any | null,
+  inlink_rank?: any | null,
+  domain_inlink_rank?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCumulativeHistory
+
+`backlinks.getCumulativeHistory`
+
+Returns the number of live backlinks for each day within the given date range for a target. This endpoint supports GET and POST requests, but doesn't support batching. Only a single target can be specified per request. Cost: 10 credits per target + 1 credit per date point returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.backlinks.getCumulativeHistory({ target: 'https://books.toscrape.com/catalogue/category/books/poetry_23/index.html', mode: 'url' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string` | Yes | Target to analyze: only full page URL is supported (e.g., http://seranking.com/index.html). |
+| `mode` | `domain \| host \| url` | No | Mode of operation: domain – analyzes all URLs in the domain, including subdomains; host – analyzes all URLs under this host only (subdomains excluded); url – analyzes a single, specific URL. Defaults to host. |
+| `date_from` | `string` | No | Start date (YYYY-MM-DD), inclusive. Defaults to yesterday. |
+| `date_to` | `string` | No | End date (YYYY-MM-DD), inclusive. Defaults to today. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backlinks_count` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="backlinks_count full type">
+
+```text
+{
+  date?: any | null,
+  backlinks?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDomainAuthority
+
+`backlinks.getDomainAuthority`
+
+Returns the Domain InLink Rank value of the target page's root domain. Takes up to 100 targets in one call: pass target as a list, sent as repeated target= query parameters. Cost: 5 credits per target.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.backlinks.getDomainAuthority({ target: 'books.toscrape.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string \| string[]` | Yes | Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com). Pass a list of up to 100 to analyze several in one call (each is charged). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pages full type">
+
+```text
+{
+  url?: any | null,
+  domain_inlink_rank?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDomainAuthorityDistribution
+
+`backlinks.getDomainAuthorityDistribution`
+
+Returns the distribution of Domain InLink Rank values for domains that link to a target. This endpoint doesn't support batching. Only a single target can be specified per request. Cost: 1 credit per domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.backlinks.getDomainAuthorityDistribution({ target: 'books.toscrape.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string` | Yes | Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com). |
+| `mode` | `domain \| host \| url` | No | Mode of operation: domain – analyzes all URLs in the domain, including subdomains; host – analyzes all URLs under this host only (subdomains excluded); url – analyzes a single, specific URL. Defaults to host. |
+| `histogramMode` | `string` | No | Mode of aggregation: domain – counts base domains per Domain InLink Rank; host – counts hosts per Domain InLink Rank. Defaults to host. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `histogram` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="histogram full type">
+
+```text
+{
+  domain_inlink_rank?: any | null,
+  refdomains?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDomainAuthorityHistory
+
+`backlinks.getDomainAuthorityHistory`
+
+Returns historical Domain InLink Rank values for a target. Results are returned for all dates in the requested range based on the selected granularity. This endpoint doesn't support batching. Only a single target can be specified per request. Cost: 4 credits per target + 1 credit per date point returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.backlinks.getDomainAuthorityHistory({ target: 'books.toscrape.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string` | Yes | Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com). The PLD is extracted automatically. |
+| `date_from` | `string` | No | Start date (YYYY-MM-DD, inclusive). Defaults to now − 1 month. |
+| `date_to` | `string` | No | End date (YYYY-MM-DD, inclusive). Defaults to now. |
+| `granularity` | `string` | No | Granularity at which data is returned (by_day, by_week, or by_month). Defaults to by_day. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ranks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ranks full type">
+
+```text
+{
+  date?: any | null,
+  domain_inlink_rank?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getExportStatus
+
+`backlinks.getExportStatus`
+
+Poll a backlink export queued with backlinks.export. Once task_status is complete, download_file is the .csv.gz link. Polls count against the rate limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.backlinks.getExportStatus({ task_id: 'd1d2bb44-6c66-4791-a634-26103551e2da' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | The task_id returned by backlinks.export. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_status` | `any \| null` | No | — |
+| `task_id` | `any \| null` | No | — |
+| `download_file` | `any \| null` | No | — |
+
+
+
+---
+
+## getHistoryCounts
+
+`backlinks.getHistoryCounts`
+
+Returns the daily count of newly found or lost backlinks for a specified target with the given date range. This endpoint supports GET and POST requests, but doesn't support batching. Only a single target can be specified per request. Cost: 10 credits per target + 1 credit per date point returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.backlinks.getHistoryCounts({ target: 'books.toscrape.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string` | Yes | Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com). |
+| `mode` | `domain \| host \| url` | No | Mode of operation: domain – analyzes all URLs in the domain, including subdomains; host – analyzes all URLs under this host only (subdomains excluded); url – analyzes a single, specific URL. Defaults to host. |
+| `new_lost_type` | `string` | No | Backlink status filter: new – counts newly found backlinks; lost – returns backlinks tagged as lost. If empty, both are returned. |
+| `date_from` | `string` | No | Start date (YYYY-MM-DD), inclusive. Defaults to yesterday. |
+| `date_to` | `string` | No | End date (YYYY-MM-DD), inclusive. Defaults to today. |
+| `link_type` | `string` | No | Type of backlink: href – returns standard hyperlinks; redirect – returns redirect links. If empty, all types are counted. |
+| `anchor_type` | `string` | No | Anchor type: text – returns text links; image – returns image links (if the anchor contains both text and an image, it is classified as image); undefined – returns undefined links. If empty, all types are returned. |
+| `dofollow` | `string` | No | Follow status (dofollow, nofollow, undefined). If empty, all statuses are counted. |
+| `url_from` | `string` | No | Referring domain filter (including subdomains). Example: http://seo.jouwlinkhier.nl/path returns backlinks originating from seo.jouwlinkhier.nl/*. If empty, backlinks from all domains and subdomains are returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `new_lost_backlinks_count` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="new_lost_backlinks_count full type">
+
+```text
+{
+  date?: any | null,
+  new?: any | null,
+  lost?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMetrics
+
+`backlinks.getMetrics`
+
+Returns key statistics for a target, including the number of backlinks and referring domains. Takes up to 100 targets in one call: pass target as a list, sent as repeated target= query parameters. Cost: 10 credits per target.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.backlinks.getMetrics({ target: 'books.toscrape.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string \| string[]` | Yes | Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com). Pass a list of up to 100 to analyze several in one call (each is charged). |
+| `mode` | `domain \| host \| url` | No | Mode of operation: domain – analyzes all URLs in the domain, including subdomains; host – analyzes all URLs under this host only (subdomains excluded); url – analyzes a single, specific URL. Defaults to host. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metrics` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  target?: any | null,
+  backlinks?: any | null,
+  refdomains?: any | null,
+  subnets?: any | null,
+  ips?: any | null,
+  nofollow_backlinks?: any | null,
+  dofollow_backlinks?: any | null,
+  edu_backlinks?: any | null,
+  gov_backlinks?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPageAuthority
+
+`backlinks.getPageAuthority`
+
+Returns the InLink Rank value for a target URL. Takes up to 100 targets in one call: pass target as a list, sent as repeated target= query parameters. Cost: 5 credits per target.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.backlinks.getPageAuthority({ target: 'https://books.toscrape.com/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string \| string[]` | Yes | Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com). Pass a list of up to 100 to analyze several in one call (each is charged). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pages full type">
+
+```text
+{
+  url?: any | null,
+  inlink_rank?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPageAuthorityHistory
+
+`backlinks.getPageAuthorityHistory`
+
+Returns historical InLink Rank values for a page. This endpoint doesn't support batching. Only a single target can be specified per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.backlinks.getPageAuthorityHistory({ target: 'https://books.toscrape.com/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string` | Yes | Target to analyze: only full page URL is supported (e.g., http://seranking.com/index.html). |
+| `date_from` | `string` | No | Start date (YYYY-MM-DD), inclusive. Defaults to now – 1 month. |
+| `date_to` | `string` | No | End date (YYYY-MM-DD), inclusive. Defaults to now. |
+| `granularity` | `string` | No | Granularity at which data is returned (by_day, by_week, or by_month). Aggregation uses the latest value within the aggregated range. Defaults to by_day. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ranks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ranks full type">
+
+```text
+{
+  date?: any | null,
+  inlink_rank?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReferringDomainHistoryCounts
+
+`backlinks.getReferringDomainHistoryCounts`
+
+Returns the number of referring domains with at least one backlink newly found or lost in the given date range for a target. The data is broken down by day. This endpoint supports GET and POST requests, but doesn't support batching. Only a single target can be specified per request. Cost: 10 credits per target + 1 credit per date point returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.backlinks.getReferringDomainHistoryCounts({ target: 'books.toscrape.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string` | Yes | Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com). |
+| `mode` | `domain \| host \| url` | No | Mode of operation: domain – analyzes all URLs in the domain, including subdomains; host – analyzes all URLs under this host only (subdomains excluded); url – analyzes a single, specific URL. Defaults to host. |
+| `new_lost_type` | `string` | No | Refdomain status filter: new – returns referring domains from which at least one backlink was newly found; lost – returns referring domains from which at least one backlink was lost. If empty, both are returned. |
+| `date_from` | `string` | No | Start date (YYYY-MM-DD), inclusive. Defaults to yesterday. |
+| `date_to` | `string` | No | End date (YYYY-MM-DD), inclusive. Defaults to today. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `new_lost_refdomains_count` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="new_lost_refdomains_count full type">
+
+```text
+{
+  date?: any | null,
+  new?: any | null,
+  lost?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSummary
+
+`backlinks.getSummary`
+
+Returns extended statistics for a target, including the number of backlinks, referring domains, subnets, IPs, top anchors, top TLDs, and more. Takes up to 100 targets in one call: pass target as a list, sent as repeated target= query parameters. Cost: 100 credits per target.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.backlinks.getSummary({ target: 'books.toscrape.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string \| string[]` | Yes | Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com). Pass a list of up to 100 to analyze several in one call (each is charged). |
+| `mode` | `domain \| host \| url` | No | Mode of operation: domain – analyzes all URLs in the domain, including subdomains; host – analyzes all URLs under this host only (subdomains excluded); url – analyzes a single, specific URL. Defaults to host. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summary` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  target?: any | null,
+  backlinks?: any | null,
+  refdomains?: any | null,
+  subnets?: any | null,
+  ips?: any | null,
+  nofollow_backlinks?: any | null,
+  dofollow_backlinks?: any | null,
+  edu_backlinks?: any | null,
+  gov_backlinks?: any | null,
+  inlink_rank?: any | null,
+  domain_inlink_rank?: any | null,
+  from_home_page_backlinks?: any | null,
+  dofollow_from_home_page_backlinks?: any | null,
+  text_backlinks?: any | null,
+  dofollow_refdomains?: any | null,
+  from_home_page_refdomains?: any | null,
+  edu_refdomains?: any | null,
+  gov_refdomains?: any | null,
+  anchors?: any | null,
+  dofollow_anchors?: any | null,
+  pages_with_backlinks?: any | null,
+  top_anchors_by_backlinks?: {
+    anchor?: any | null,
+    backlinks?: any | null
+  }[] | null,
+  top_anchors_by_refdomains?: {
+    anchor?: any | null,
+    refdomains?: any | null
+  }[] | null,
+  top_pages_by_backlinks?: {
+    url?: any | null,
+    backlinks?: any | null
+  }[] | null,
+  top_pages_by_refdomains?: {
+    url?: any | null,
+    refdomains?: any | null
+  }[] | null,
+  top_tlds?: {
+    tld?: any | null,
+    count?: any | null
+  }[] | null,
+  top_countries?: {
+    country?: any | null,
+    count?: any | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`backlinks.list`
+
+Returns information about backlinks pointing to a target. This endpoint supports GET and POST requests, but doesn't support batching. Only a single target can be specified per request. Cost: 1 credit per backlink.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.backlinks.list({ target: 'books.toscrape.com', limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string` | Yes | Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com). |
+| `mode` | `domain \| host \| url` | No | Mode of operation: domain – analyzes all URLs in the domain, including subdomains; host – analyzes all URLs under this host only (subdomains excluded); url – analyzes a single, specific URL. Defaults to host. |
+| `limit` | `number` | No | Maximum number of results to return. Must be within the range: [1, 10,000]. Defaults to 100. |
+| `per_domain` | `number` | No | Number of backlinks to return per referring domain. Must be within the range: [1, 100]. For example, when set to 1, each returned backlink comes from a different referring domain. If empty, all backlinks are returned. |
+| `order_by` | `string` | No | Field by which results are sorted: date_found – returns the most recent backlinks first; domain_inlink_rank – returns backlinks with the highest Domain InLink Rank first; inlink_rank – returns backlinks with the highest InLink Rank first. Defaults to date_found. |
+| `inlink_rank_from` | `number` | No | Minimum InLink Rank. Returns backlinks ≥ this value. Must be within the range: [0, 100]. Defaults to 0. |
+| `inlink_rank_to` | `number` | No | Maximum InLink Rank. Returns backlinks ≤ this value. Must be within the range: [0, 100]. Defaults to 100. |
+| `domain_inlink_rank_from` | `number` | No | Minimum Domain InLink Rank. Returns backlinks ≥ this value. Must be within the range: [0, 100]. Defaults to 0. |
+| `domain_inlink_rank_to` | `number` | No | Maximum Domain InLink Rank. Returns backlinks ≤ this value. Must be within the range: [0, 100]. Defaults to 100. |
+| `url_from_filter` | `string` | No | Text filter for referring page URL (e.g., seo-software). Maximum 2063 ASCII symbols. |
+| `url_from_filter_mode` | `contains \| does_not_contain` | No | Filter mode: contains – returns backlinks where url_from contains url_from_filter text; does_not_contain – returns backlinks where url_from doesn't contain url_from_filter text. Ignored if url_from_filter parameter is not set. Defaults to contains. |
+| `url_to_filter` | `string` | No | Text filter for destination URL (e.g., seranking.com/blog/). Maximum 2063 ASCII symbols. |
+| `url_to_filter_mode` | `contains \| does_not_contain` | No | Filter mode: contains – returns backlinks where url_to contains url_to_filter text; does_not_contain – returns backlinks where url_to doesn't contain url_to_filter text. Ignored if url_to_filter parameter is not set. Defaults to contains. |
+| `anchor_filter` | `string` | No | Text filter for link anchor (e.g., seo). Maximum 2063 ASCII symbols. |
+| `anchor_filter_mode` | `contains \| does_not_contain` | No | Filter mode: contains – returns backlinks where anchor contains anchor_filter text; does_not_contain – returns backlinks where anchor doesn't contain anchor_filter text. Ignored if anchor_filter parameter is not set. Defaults to contains. |
+| `nofollow_filter` | `nofollow_only \| dofollow_only` | No | Filter mode: nofollow_only – returns only backlinks classified as nofollow; dofollow_only – returns only backlinks classified as dofollow. If empty, all backlinks are returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backlinks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="backlinks full type">
+
+```text
+{
+  url_from?: any | null,
+  url_to?: any | null,
+  title?: any | null,
+  anchor?: any | null,
+  alt?: any | null,
+  nofollow?: any | null,
+  image?: any | null,
+  image_source?: any | null,
+  inlink_rank?: any | null,
+  domain_inlink_rank?: any | null,
+  first_seen?: any | null,
+  last_visited?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAll
+
+`backlinks.listAll`
+
+Returns all backlinks pointing to a target using cursor-based pagination. Backlinks are delivered in sequential batches. This method supports pagination and doesn't provide sorting or filtering. Unlike the List all backlinks method, which supports ordering (e.g., by InLink Rank or recency), this endpoint is designed for complete backlink retrieval, batch by batch. Pagination is handled via a cursor (next parameter). The cursor marks a specific position in the dataset and remains valid unless the item is removed. Cursors are typically valid for up to 24 hours, even if new backlinks are added. Cost: 1 credit per backlink.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.backlinks.listAll({ target: 'books.toscrape.com', limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string` | Yes | Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com). |
+| `mode` | `domain \| host \| url` | No | Mode of operation: domain – analyzes all URLs in the domain, including subdomains; host – analyzes all URLs under this host only (subdomains excluded); url – analyzes a single, specific URL. Defaults to host. |
+| `limit` | `number` | No | Maximum number of results to return in one page. Must be within the range: [1, 100,000]. Defaults to 10,000. |
+| `next` | `string` | No | Cursor pointing to the end of the previously returned page; Must not be included for the first page request; Not returned in the last page of data. |
+| `per_domain` | `number` | No | Number of sample backlinks to return per referring domain instead of all backlinks. Must be within the range: [1, 100]. For example, when set to 1, each returned backlink comes from a different referring domain. If empty, all backlinks are returned. |
+
+Pass the `next` cursor from the previous page to read the next one.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backlinks` | `object[] \| null` | No | — |
+| `next` | `string \| null` | No | Cursor for the next page, passed back as next; absent on the last page. |
+
+<AccordionGroup>
+<Accordion title="backlinks full type">
+
+```text
+{
+  url_from?: any | null,
+  url_to?: any | null,
+  title?: any | null,
+  anchor?: any | null,
+  alt?: any | null,
+  nofollow?: any | null,
+  image?: any | null,
+  image_source?: any | null,
+  inlink_rank?: any | null,
+  domain_inlink_rank?: any | null,
+  first_seen?: any | null,
+  last_visited?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAnchors
+
+`backlinks.listAnchors`
+
+Returns information about anchor texts of backlinks pointing to a target. This endpoint supports GET and POST requests, but doesn't support batching. Only a single target can be specified per request. Cost: 1 credit per anchor text.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.backlinks.listAnchors({ target: 'books.toscrape.com', limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string` | Yes | Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com). |
+| `mode` | `domain \| host \| url` | No | Mode of operation: domain – analyzes all URLs in the domain, including subdomains; host – analyzes all URLs under this host only (subdomains excluded); url – analyzes a single, specific URL. Defaults to host. |
+| `order_by` | `string` | No | Field by which results are sorted (descending): backlinks – total number of backlinks using the anchor text; refdomains – total number of referring domains using the anchor text. Defaults to backlinks. |
+| `limit` | `number` | No | Maximum number of results to return. Must be within the range: [1, 10,000]. Defaults to 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `anchors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="anchors full type">
+
+```text
+{
+  anchor?: any | null,
+  backlinks?: any | null,
+  refdomains?: any | null,
+  dofollow_backlinks?: any | null,
+  nofollow_backlinks?: any | null,
+  first_seen?: any | null,
+  last_visited?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHistory
+
+`backlinks.listHistory`
+
+Returns backlinks that were newly found or lost within a specified date range for a target. This endpoint supports GET and POST requests, but doesn't support batching. Only a single target can be specified per request. Cost: 1 credit per backlink.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.backlinks.listHistory({ target: 'books.toscrape.com', limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string` | Yes | Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com). |
+| `mode` | `domain \| host \| url` | No | Mode of operation: domain – analyzes all URLs in the domain, including subdomains; host – analyzes all URLs under this host only (subdomains excluded); url – analyzes a single, specific URL. Defaults to host. |
+| `new_lost_type` | `string` | No | Backlink status filter: new – returns newly found backlinks; lost – returns backlinks tagged as lost. If empty, both are returned. |
+| `date_from` | `string` | No | Start date (YYYY-MM-DD), inclusive. Defaults to yesterday. |
+| `date_to` | `string` | No | End date (YYYY-MM-DD), inclusive. Defaults to today. |
+| `link_type` | `string` | No | Type of backlink: href – returns standard hyperlinks; redirect – returns redirect links. If empty, all types are returned. |
+| `anchor_type` | `string` | No | Anchor type: text – returns text links; image – returns image links (if the anchor contains both text and an image, it is classified as image); undefined – returns undefined links. If empty, all types are returned. |
+| `dofollow` | `string` | No | Follow status (dofollow, nofollow, undefined). If empty, all statuses are returned. |
+| `url_from` | `string` | No | Referring domain filter (including subdomains). Example: http://seo.jouwlinkhier.nl/path returns backlinks originating from seo.jouwlinkhier.nl/*. If empty, backlinks from all domains and subdomains are returned. |
+| `limit` | `number` | No | Maximum number of results to return. Must be within the range: [1, 10,000]. Defaults to 100. |
+| `order_by` | `string` | No | Field by which results are sorted: new_lost_date – returns new or lost backlinks ordered by the date they were found or lost (most recent first); domain_inlink_rank – returns backlinks with the highest Domain InLink Rank first; inlink_rank – returns backlinks with the highest InLink Rank first. Defaults to new_lost_date. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `new_lost_backlinks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="new_lost_backlinks full type">
+
+```text
+{
+  new_lost_date?: any | null,
+  new_lost_type?: any | null,
+  url_from?: any | null,
+  url_to?: any | null,
+  title?: any | null,
+  anchor?: any | null,
+  alt?: any | null,
+  link_type?: any | null,
+  nofollow?: any | null,
+  image?: any | null,
+  image_source?: any | null,
+  redirect_chain?: any | null,
+  redirect_chain_urls?: any[] | null,
+  reason_lost?: any | null,
+  inlink_rank?: any | null,
+  domain_inlink_rank?: any | null,
+  first_seen?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIndexedPages
+
+`backlinks.listIndexedPages`
+
+Returns information about pages that belong to a target under the following conditions: The returned list contains no duplicate pages, with protocol differences taken into account when determining page uniqueness. This endpoint supports GET and POST requests, but doesn't support batching. Only a single target can be specified per request. Cost: 1 credit per site page.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.backlinks.listIndexedPages({ target: 'books.toscrape.com', limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string` | Yes | Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com). |
+| `mode` | `domain \| host \| url` | No | Mode of operation: domain – analyzes all URLs in the domain, including subdomains; host – analyzes all URLs under this host only (subdomains excluded); url – analyzes a single, specific URL. Defaults to host. |
+| `order_by` | `string` | No | Field by which results are sorted (descending): backlinks – returns pages with the highest number of backlinks first; refdomains – returns pages with the highest number of referring domains first. Defaults to backlinks. |
+| `limit` | `number` | No | Maximum number of results to return. Must be within the range: [1, 10,000]. Defaults to 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pages full type">
+
+```text
+{
+  url?: any | null,
+  backlinks?: any | null,
+  refdomains?: any | null,
+  dofollow_backlinks?: any | null,
+  nofollow_backlinks?: any | null,
+  first_seen?: any | null,
+  last_visited?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReferringDomainHistory
+
+`backlinks.listReferringDomainHistory`
+
+Returns referring domains for which at least one backlink was newly found or lost in the given date range for a target. This endpoint supports GET and POST requests, but doesn't support batching. Only a single target can be specified per request. Cost: 1 credit per refdomain.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.backlinks.listReferringDomainHistory({ target: 'books.toscrape.com', limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string` | Yes | Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com). |
+| `mode` | `domain \| host \| url` | No | Mode of operation: domain – analyzes all URLs in the domain, including subdomains; host – analyzes all URLs under this host only (subdomains excluded); url – analyzes a single, specific URL. Defaults to host. |
+| `new_lost_type` | `string` | No | Refdomain status filter: new – returns referring domains from which at least one backlink was newly found; lost – returns referring domains from which at least one backlink was lost. If empty, both are returned. |
+| `date_from` | `string` | No | Start date (YYYY-MM-DD), inclusive. Defaults to yesterday. |
+| `date_to` | `string` | No | End date (YYYY-MM-DD), inclusive. Defaults to today. |
+| `order_by` | `string` | No | Field by which results are sorted: new_lost_date – returns new or lost referring domains ordered by the date they were found or lost (most recent first); domain_inlink_rank – returns referring domains with the highest Domain InLink Rank first; inlink_rank – returns referring domains with the highest InLink Rank first. Defaults to new_lost_date. |
+| `limit` | `number` | No | Maximum number of results to return. Must be within the range: [1, 10,000]. Defaults to 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `new_lost_refdomains` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="new_lost_refdomains full type">
+
+```text
+{
+  new_lost_date?: any | null,
+  new_lost_type?: any | null,
+  refdomain?: any | null,
+  backlinks?: any | null,
+  dofollow_backlinks?: any | null,
+  first_seen?: any | null,
+  domain_inlink_rank?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReferringDomains
+
+`backlinks.listReferringDomains`
+
+Returns information about referring domains pointing to a target. This endpoint supports GET and POST requests, but doesn't support batching. Only a single target can be specified per request. Cost: 1 credit per refdomain.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.backlinks.listReferringDomains({ target: 'books.toscrape.com', limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string` | Yes | Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com). |
+| `mode` | `domain \| host \| url` | No | Mode of operation: domain – analyzes all URLs in the domain, including subdomains; host – analyzes all URLs under this host only (subdomains excluded); url – analyzes a single, specific URL. Defaults to host. |
+| `order_by` | `string` | No | Field by which results are sorted: new_lost_date – returns most recent referring domains first; domain_inlink_rank – returns referring domains with the highest Domain InLink Rank first; inlink_rank – returns referring domains with the highest InLink Rank first. Defaults to date_found. |
+| `limit` | `number` | No | Maximum number of results to return. Must be within the range: [1, 10,000]. Defaults to 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `refdomains` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="refdomains full type">
+
+```text
+{
+  refdomain?: any | null,
+  backlinks?: any | null,
+  dofollow_backlinks?: any | null,
+  first_seen?: any | null,
+  domain_inlink_rank?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReferringIps
+
+`backlinks.listReferringIps`
+
+Returns information about IPv4 addresses from which backlinks linking to a target originate. IPv6 addresses are not supported. This endpoint supports GET and POST requests, but doesn't support batching. Only a single target can be specified per request. Cost: 1 credit per referring IP.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.backlinks.listReferringIps({ target: 'books.toscrape.com', limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string` | Yes | Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com). |
+| `mode` | `domain \| host \| url` | No | Mode of operation: domain – analyzes all URLs in the domain, including subdomains; host – analyzes all URLs under this host only (subdomains excluded); url – analyzes a single, specific URL. Defaults to host. |
+| `order_by` | `string` | No | Field by which results are sorted (descending): backlinks – returns IPs with the highest number of backlinks first; refdomains – returns IPs with the highest number of referring domains first. Defaults to backlinks. |
+| `limit` | `number` | No | Maximum number of results to return. Must be within the range: [1, 10,000]. Defaults to 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ips` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ips full type">
+
+```text
+{
+  ip?: any | null,
+  backlinks?: any | null,
+  refdomains?: any | null,
+  first_seen?: any | null,
+  last_visited?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

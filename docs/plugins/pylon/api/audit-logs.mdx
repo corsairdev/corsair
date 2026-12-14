@@ -1,0 +1,252 @@
+---
+title: "Pylon API: Audit Logs"
+sidebarTitle: "Audit Logs"
+description: "Pylon API reference for Audit Logs: 2 `pylon.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pylon API reference](/plugins/pylon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`auditLogs.list`
+
+Get a list of audit logs. Returns a paginated list of audit log entries for the organization. Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.auditLogs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The cursor to use for pagination. |
+| `limit` | `number` | No | The number of audit logs to fetch. Defaults to 100. Must be greater than 0 and less than 1000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The data payload of the response. |
+| `pagination` | `object \| null` | No | Pagination information for list responses. Absent when there are no more results. |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  action?: string | null,
+  action_happened_at?: string | null,
+  actor_contact_id?: string | null,
+  actor_user_id?: string | null,
+  attributes?: Record<string, string> | null,
+  created_at?: string | null,
+  id?: string | null,
+  link?: string | null,
+  metadata?: {
+  } | null,
+  object_id?: string | null,
+  object_type?: string | null,
+  source?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  has_next_page?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`auditLogs.search`
+
+Search audit log entries with a `filter` (its description lists the fields and operators), paged with `limit` and `cursor`. Returns a filtered, paginated list of audit log entries for the organization. Pylon allows 30 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.auditLogs.search({
+	filter: { field: 'action_happened_at', operator: 'time_is_after', value: '2026-12-01T00:00:00Z' },
+	limit: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The cursor to use for pagination. |
+| `filter` | `object` | No | The filter to apply. Fields and their operators: `action`: `equals`, `in`, `not_in`, `string_contains`, `string_does_not_contain`; `action_happened_at`: `time_is_after`, `time_is_before`, `time_range`; `object_id`: `equals`, `in`, `not_in`. Timestamp values use RFC 3339 format, such as `2026-10-01T00:00:00Z`. `object_id`: The ID of the object the entry is for, matching `object_id` in the returned entries.. |
+| `limit` | `number` | No | The number of audit logs to fetch. Defaults to 100. Must be greater than 0 and less than 1000. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  field?: string,
+  operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+  related_object?: {
+    custom_field?: string,
+    filter: {
+      field?: string,
+      operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+      related_object?: {
+        custom_field?: string,
+        filter: {
+          field?: string,
+          operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+          related_object?: (recursive),
+          subfilters?: {
+            field?: string,
+            operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+            related_object?: (recursive),
+            subfilters?: (recursive)[],
+            value?: string,
+            values?: string[]
+          }[],
+          value?: string,
+          values?: string[]
+        },
+        relationship?: string
+      },
+      subfilters?: {
+        field?: string,
+        operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+        related_object?: {
+          custom_field?: string,
+          filter: {
+            field?: string,
+            operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+            related_object?: (recursive),
+            subfilters?: (recursive)[],
+            value?: string,
+            values?: string[]
+          },
+          relationship?: string
+        },
+        subfilters?: (recursive)[],
+        value?: string,
+        values?: string[]
+      }[],
+      value?: string,
+      values?: string[]
+    },
+    relationship?: string
+  },
+  subfilters?: {
+    field?: string,
+    operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+    related_object?: {
+      custom_field?: string,
+      filter: {
+        field?: string,
+        operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+        related_object?: (recursive),
+        subfilters?: {
+          field?: string,
+          operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+          related_object?: (recursive),
+          subfilters?: (recursive)[],
+          value?: string,
+          values?: string[]
+        }[],
+        value?: string,
+        values?: string[]
+      },
+      relationship?: string
+    },
+    subfilters?: {
+      field?: string,
+      operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+      related_object?: {
+        custom_field?: string,
+        filter: {
+          field?: string,
+          operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+          related_object?: (recursive),
+          subfilters?: (recursive)[],
+          value?: string,
+          values?: string[]
+        },
+        relationship?: string
+      },
+      subfilters?: (recursive)[],
+      value?: string,
+      values?: string[]
+    }[],
+    value?: string,
+    values?: string[]
+  }[],
+  value?: string,
+  values?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The data payload of the response. |
+| `pagination` | `object \| null` | No | Pagination information for list responses. Absent when there are no more results. |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  action?: string | null,
+  action_happened_at?: string | null,
+  actor_contact_id?: string | null,
+  actor_user_id?: string | null,
+  attributes?: Record<string, string> | null,
+  created_at?: string | null,
+  id?: string | null,
+  link?: string | null,
+  metadata?: {
+  } | null,
+  object_id?: string | null,
+  object_type?: string | null,
+  source?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  has_next_page?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

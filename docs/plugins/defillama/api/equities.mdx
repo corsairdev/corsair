@@ -1,0 +1,869 @@
+---
+title: "DefiLlama API: Equities"
+sidebarTitle: "Equities"
+description: "DefiLlama API reference for Equities: 13 `defillama.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [DefiLlama API reference](/plugins/defillama/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## companies
+
+`equities.companies`
+
+Get list of all tracked public companies (needs a DefiLlama Pro key)
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.equities.companies({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sector` | `string` | No | Only return companies in this sector, as a slug (`technology`, `financial-services`) or as its label in any case (`Financial Services`). Valid values are the `sectorSlug`s returned by `GET /equities/v1/sectors`. An unknown value returns an empty list. |
+| `industry` | `string` | No | Only return companies in this industry, as a slug (`semiconductors`) or as its label in any case. Valid values are the `industrySlug`s returned by `GET /equities/v1/industries`. An unknown value returns an empty list. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ticker?: string | null,
+  companyName?: string | null,
+  country?: string | null,
+  countryName?: string | null,
+  sectorSlug?: string | null,
+  industrySlug?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## dimensions
+
+`equities.dimensions`
+
+Get financial dimensions for a company (needs a DefiLlama Pro key)
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.equities.dimensions({ ticker: 'COIN', country: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string` | Yes | Stock ticker symbol (case-insensitive) |
+| `country` | `string` | Yes | Two-letter country code (ISO 3166-1 alpha-2) for the company, as returned by `GET /equities/v1/companies-list` (case-insensitive). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  annual?: (string | number)[][] | null,
+  quarterly?: (string | number)[][] | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## earningsCalendar
+
+`equities.earningsCalendar`
+
+Get earnings calendar (needs a DefiLlama Pro key)
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.equities.earningsCalendar({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string` | No | Stock ticker symbol (case-insensitive). When set, returns that company's full calendar. |
+| `from` | `string` | No | Earliest `report_date` to include, as `YYYY-MM-DD` (inclusive). |
+| `to` | `string` | No | Latest `report_date` to include, as `YYYY-MM-DD` (inclusive). |
+| `status` | `reported \| inferred \| confirmed \| estimated` | No | Only return rows with this `date_status` (case-insensitive). `confirmed` is accepted but nothing produces it yet, so it returns an empty list. |
+| `limit` | `number` | No | Maximum rows to return, taken from the earliest `report_date`. Positive integer; values above 20000 are capped at 20000. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ticker?: string | null,
+  iso2_country_code?: string | null,
+  cik?: string | null,
+  event_key?: string | null,
+  date_status?: string | null,
+  report_date?: string | null,
+  report_time?: string | null,
+  accepted_at?: string | null,
+  fiscal_year?: number | null,
+  fiscal_period?: string | null,
+  period_end?: string | null,
+  source?: string | null,
+  source_form?: string | null,
+  accession_number?: string | null,
+  max_drift_days?: number | null | null,
+  first_published_at?: string | null,
+  revision_count?: number | null,
+  previous_report_date?: string | null,
+  inserted_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## filings
+
+`equities.filings`
+
+Get filings for a company (needs a DefiLlama Pro key)
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.equities.filings({ ticker: 'COIN', country: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string` | Yes | Stock ticker symbol (case-insensitive) |
+| `country` | `string` | Yes | Two-letter country code (ISO 3166-1 alpha-2) for the company, as returned by `GET /equities/v1/companies-list` (case-insensitive). |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  filingDate?: string | null,
+  reportDate?: string | null,
+  form?: string | null,
+  primaryDocumentUrl?: string | null,
+  documentDescription?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## industries
+
+`equities.industries`
+
+Get industries (needs a DefiLlama Pro key)
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.equities.industries({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sector` | `string` | No | Only return industries in this sector, as a slug (`technology`, `financial-services`) or as its label in any case (`Financial Services`). Valid values are the `sectorSlug`s returned by `GET /equities/v1/sectors`. An unknown value returns an empty list. |
+| `industry` | `string` | No | Only return this industry, as a slug (`semiconductors`) or as its label in any case (`Semiconductors`). An unknown value returns an empty list. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  industry?: string | null,
+  industrySlug?: string | null,
+  sector?: string | null,
+  sectorSlug?: string | null,
+  rank?: number | null,
+  weight?: number | null | null,
+  sectorWeight?: number | null | null,
+  dollarVolumeShare24h?: number | null | null,
+  marketCap?: number | null | null,
+  marketCapChange1d?: number | null | null,
+  dollarVolume24h?: number | null | null,
+  revenueTTM?: number | null | null,
+  earningsTTM?: number | null | null,
+  ebitdaTTM?: number | null | null,
+  enterpriseValue?: number | null | null,
+  employeeCount?: number | null | null,
+  trailingPE?: number | null | null,
+  earningsYield?: number | null | null,
+  priceToRevenue?: number | null | null,
+  priceToBook?: number | null | null,
+  enterpriseValueToEbitda?: number | null | null,
+  dividendYield?: number | null | null,
+  holdersYield?: number | null | null,
+  operatingProfitMarginTTM?: number | null | null,
+  priceChangePercentage1d?: number | null | null,
+  priceChangePercentage7d?: number | null | null,
+  priceChangePercentage1m?: number | null | null,
+  priceChangePercentage3m?: number | null | null,
+  priceChangePercentage6m?: number | null | null,
+  priceChangePercentageYtd?: number | null | null,
+  priceChangePercentage1y?: number | null | null,
+  companyCount?: number | null,
+  coverage?: Record<string, number> | null,
+  updatedAt?: string | null | null,
+  volumeAsOf?: string | null | null,
+  topHoldings?: {
+    ticker?: string | null,
+    name?: string | null,
+    marketCap?: number | null | null,
+    sectorWeight?: number | null | null,
+    priceChangePercentage1d?: number | null | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## ohlcv
+
+`equities.ohlcv`
+
+Get OHLCV candle data for a company (needs a DefiLlama Pro key)
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.equities.ohlcv({ ticker: 'COIN', country: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string` | Yes | Stock ticker symbol (case-insensitive) |
+| `country` | `string` | Yes | Two-letter country code (ISO 3166-1 alpha-2) for the company, as returned by `GET /equities/v1/companies-list` (case-insensitive). |
+| `timeframe` | `1D \| 7D \| 1W \| 1M \| 3M \| 6M \| YTD \| 1Y \| 5Y \| MAX \| 1d \| 7d \| 1w \| 1m \| 3m \| 6m \| ytd \| 1y \| 5y \| max \| ""` | No | Optional lookback window (case-insensitive), same values as price history. `1D` returns the most recent trading session and `7D`/`1W` (aliases) the last 7 days, both as 5-minute bars; `1M` and longer are daily bars. `YTD` runs from January 1 of the current year. Omit or empty for full history (`MAX`). Intraday coverage is best-effort — a ticker without intraday data falls back to daily bars. |
+
+
+
+**Output:** `number[][]`
+
+
+---
+
+## onchain
+
+`equities.onchain`
+
+Get on-chain tradeable markets for a company (needs a DefiLlama Pro key)
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.equities.onchain({ ticker: 'COIN', country: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string` | Yes | Stock ticker symbol (case-insensitive) |
+| `country` | `string` | Yes | Two-letter country code (ISO 3166-1 alpha-2) for the company, as returned by `GET /equities/v1/companies-list` (case-insensitive). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `perps` | `object[] \| null` | No | Perpetual futures markets tracking the stock. |
+| `tokens` | `object[] \| null` | No | Tokenised equity products tracking the stock. |
+
+<AccordionGroup>
+<Accordion title="perps full type">
+
+```text
+{
+  pair?: string | null,
+  price?: number | null | null,
+  volume24h?: number | null | null,
+  openInterest?: number | null | null,
+  annualizedFundingRate?: number | null | null,
+  tradeUrl?: string | null,
+  contractSlug?: string | null,
+  exchangeProtocolSlug?: string | null,
+  rwaPlatformSlug?: string | null,
+  exchangeType?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tokens full type">
+
+```text
+{
+  issuer?: string | null,
+  issuerRwaPlatformSlug?: string | null,
+  price?: number | null | null,
+  assetSlug?: string | null,
+  activeMarketcap?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## priceHistory
+
+`equities.priceHistory`
+
+Get historical price data for a company (needs a DefiLlama Pro key)
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.equities.priceHistory({ ticker: 'COIN', country: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string` | Yes | Stock ticker symbol (case-insensitive) |
+| `country` | `string` | Yes | Two-letter country code (ISO 3166-1 alpha-2) for the company, as returned by `GET /equities/v1/companies-list` (case-insensitive). |
+| `timeframe` | `1D \| 7D \| 1W \| 1M \| 3M \| 6M \| YTD \| 1Y \| 5Y \| MAX \| 1d \| 7d \| 1w \| 1m \| 3m \| 6m \| ytd \| 1y \| 5y \| max \| ""` | No | Optional lookback window (case-insensitive). `1D` returns the most recent trading session and `7D`/`1W` (aliases) the last 7 days, both at 5-minute resolution; `1M` and longer are daily. `YTD` runs from January 1 of the current year. Omit or empty for full history (`MAX`). Intraday coverage is best-effort — a ticker without intraday data falls back to daily bars, and `1D` then returns the single most recent daily bar. |
+
+
+
+**Output:** `(string \| number)[][]`
+
+
+---
+
+## sector
+
+`equities.sector`
+
+Get details for one sector (needs a DefiLlama Pro key)
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.equities.sector({ sector: 'Technology' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sector` | `string` | Yes | Sector to return, as a slug (`technology`, `financial-services`) or as its label in any case (`Financial Services`). Valid values are the `sectorSlug`s returned by `GET /equities/v1/sectors`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sector` | `string \| null` | No | Sector name as the data vendor labels it (not GICS). Companies the vendor left unclassified roll up into `Unknown`. |
+| `sectorSlug` | `string \| null` | No | URL-safe sector id. Pass it as `sector` to the other equities endpoints. |
+| `rank` | `number \| null` | No | Position by market cap, starting at 1. |
+| `weight` | `number \| null \| null` | No | Share of all tracked US equity market cap, in percent. Sums to 100 across sectors, `Unknown` included. |
+| `dollarVolumeShare24h` | `number \| null \| null` | No | Share of all tracked US value traded in the latest session, in percent. |
+| `industryCount` | `number \| null` | No | Number of distinct industries in the sector. |
+| `marketCap` | `number \| null \| null` | No | Total market cap of the constituents, in USD. |
+| `marketCapChange1d` | `number \| null \| null` | No | Change in total market cap over the latest session, in USD. Reconciles exactly with `priceChangePercentage1d`. |
+| `dollarVolume24h` | `number \| null \| null` | No | Value traded in the latest session (shares traded × price, summed), in USD. Reads low while a session is still open; `volumeAsOf` says when it was taken. |
+| `revenueTTM` | `number \| null \| null` | No | Total trailing twelve month revenue, in USD. |
+| `earningsTTM` | `number \| null \| null` | No | Total trailing twelve month earnings, in USD. |
+| `ebitdaTTM` | `number \| null \| null` | No | Total trailing twelve month EBITDA, in USD. |
+| `enterpriseValue` | `number \| null \| null` | No | Total enterprise value, in USD. |
+| `employeeCount` | `number \| null \| null` | No | Total employees across the constituents that report a headcount. `null` when none do. |
+| `trailingPE` | `number \| null \| null` | No | Aggregate price to earnings: total market cap / total TTM earnings. `null` when total earnings are zero or negative; use `earningsYield` then. |
+| `earningsYield` | `number \| null \| null` | No | 100 × total TTM earnings / total market cap, in percent. Signed, so it stays defined when `trailingPE` is `null` for a loss-making group. |
+| `priceToRevenue` | `number \| null \| null` | No | Aggregate price to sales: total market cap / total TTM revenue. |
+| `priceToBook` | `number \| null \| null` | No | Aggregate price to book: total market cap / total shareholders' equity. |
+| `enterpriseValueToEbitda` | `number \| null \| null` | No | Aggregate EV/EBITDA: total enterprise value / total TTM EBITDA. |
+| `dividendYield` | `number \| null \| null` | No | 100 × total TTM dividends / total market cap, in percent. |
+| `holdersYield` | `number \| null \| null` | No | 100 × total TTM holders' revenue (dividends plus buybacks, net of share issuance) / total market cap, in percent. |
+| `operatingProfitMarginTTM` | `number \| null \| null` | No | Total TTM operating income / total TTM revenue, in percent. Weighted by revenue, not market cap. |
+| `priceChangePercentage1d` | `number \| null \| null` | No | Cap-weighted price change over the latest session, in percent (`0.86` is +0.86%). |
+| `priceChangePercentage7d` | `number \| null \| null` | No | Cap-weighted price change over the last 7 days, in percent. |
+| `priceChangePercentage1m` | `number \| null \| null` | No | Cap-weighted price change over the last 30 days, in percent. |
+| `priceChangePercentage3m` | `number \| null \| null` | No | Cap-weighted price change over the last 3 calendar months, in percent. |
+| `priceChangePercentage6m` | `number \| null \| null` | No | Cap-weighted price change over the last 6 calendar months, in percent. |
+| `priceChangePercentageYtd` | `number \| null \| null` | No | Cap-weighted price change since January 1, in percent. |
+| `priceChangePercentage1y` | `number \| null \| null` | No | Cap-weighted price change over the last year, in percent. |
+| `companyCount` | `number \| null` | No | Number of constituents. |
+| `coverage` | `Record<string, number> \| null` | No | Share of the constituents' market cap that supplied each metric's inputs, from 0 to 1, keyed by metric name. A ratio is served as `null` when its coverage is below 0.6, rather than as a figure computed over the wrong subset. |
+| `updatedAt` | `string \| null \| null` | No | Most recent quote time across the constituents. |
+| `volumeAsOf` | `string \| null \| null` | No | When `dollarVolume24h` was taken. |
+| `topHoldings` | `object[] \| null` | No | The ten largest constituents by market cap. |
+| `description` | `string \| null` | No | Short description of what the sector covers. |
+| `valuation` | `object \| null` | No | The sector's aggregate ratios (same values as the top-level fields) next to the median of its constituents' own ratios. Compare aggregate with aggregate and median with median, for example against `GET /equities/v1/sectors-overview`. |
+| `concentration` | `object \| null` | No | How much of the sector's market cap sits in its largest constituents. |
+
+<AccordionGroup>
+<Accordion title="topHoldings full type">
+
+```text
+{
+  ticker?: string | null,
+  name?: string | null,
+  marketCap?: number | null | null,
+  sectorWeight?: number | null | null,
+  priceChangePercentage1d?: number | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="valuation full type">
+
+```text
+{
+  trailingPE?: number | null | null,
+  earningsYield?: number | null | null,
+  priceToRevenue?: number | null | null,
+  priceToBook?: number | null | null,
+  enterpriseValueToEbitda?: number | null | null,
+  operatingProfitMarginTTM?: number | null | null,
+  dividendYield?: number | null | null,
+  medianTrailingPE?: number | null | null,
+  medianPriceToRevenue?: number | null | null,
+  medianPriceToBook?: number | null | null,
+  medianEnterpriseValueToEbitda?: number | null | null,
+  medianOperatingProfitMarginTTM?: number | null | null,
+  medianDividendYield?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="concentration full type">
+
+```text
+{
+  top10MarketCapShare?: number | null | null,
+  hhi?: number | null | null,
+  megaCapCount?: number | null,
+  megaCapThreshold?: number | null,
+  medianMarketCap?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sectors
+
+`equities.sectors`
+
+Get all sectors (needs a DefiLlama Pro key)
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.equities.sectors({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  sector?: string | null,
+  sectorSlug?: string | null,
+  rank?: number | null,
+  weight?: number | null | null,
+  dollarVolumeShare24h?: number | null | null,
+  industryCount?: number | null,
+  marketCap?: number | null | null,
+  marketCapChange1d?: number | null | null,
+  dollarVolume24h?: number | null | null,
+  revenueTTM?: number | null | null,
+  earningsTTM?: number | null | null,
+  ebitdaTTM?: number | null | null,
+  enterpriseValue?: number | null | null,
+  employeeCount?: number | null | null,
+  trailingPE?: number | null | null,
+  earningsYield?: number | null | null,
+  priceToRevenue?: number | null | null,
+  priceToBook?: number | null | null,
+  enterpriseValueToEbitda?: number | null | null,
+  dividendYield?: number | null | null,
+  holdersYield?: number | null | null,
+  operatingProfitMarginTTM?: number | null | null,
+  priceChangePercentage1d?: number | null | null,
+  priceChangePercentage7d?: number | null | null,
+  priceChangePercentage1m?: number | null | null,
+  priceChangePercentage3m?: number | null | null,
+  priceChangePercentage6m?: number | null | null,
+  priceChangePercentageYtd?: number | null | null,
+  priceChangePercentage1y?: number | null | null,
+  companyCount?: number | null,
+  coverage?: Record<string, number> | null,
+  updatedAt?: string | null | null,
+  volumeAsOf?: string | null | null,
+  topHoldings?: {
+    ticker?: string | null,
+    name?: string | null,
+    marketCap?: number | null | null,
+    sectorWeight?: number | null | null,
+    priceChangePercentage1d?: number | null | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sectorsOverview
+
+`equities.sectorsOverview`
+
+Get market-wide sector overview (needs a DefiLlama Pro key)
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.equities.sectorsOverview({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketCap` | `number \| null \| null` | No | Total market cap of the constituents, in USD. |
+| `marketCapChange1d` | `number \| null \| null` | No | Change in total market cap over the latest session, in USD. Reconciles exactly with `priceChangePercentage1d`. |
+| `dollarVolume24h` | `number \| null \| null` | No | Value traded in the latest session (shares traded × price, summed), in USD. Reads low while a session is still open; `volumeAsOf` says when it was taken. |
+| `revenueTTM` | `number \| null \| null` | No | Total trailing twelve month revenue, in USD. |
+| `earningsTTM` | `number \| null \| null` | No | Total trailing twelve month earnings, in USD. |
+| `ebitdaTTM` | `number \| null \| null` | No | Total trailing twelve month EBITDA, in USD. |
+| `enterpriseValue` | `number \| null \| null` | No | Total enterprise value, in USD. |
+| `employeeCount` | `number \| null \| null` | No | Total employees across the constituents that report a headcount. `null` when none do. |
+| `trailingPE` | `number \| null \| null` | No | Aggregate price to earnings: total market cap / total TTM earnings. `null` when total earnings are zero or negative; use `earningsYield` then. |
+| `earningsYield` | `number \| null \| null` | No | 100 × total TTM earnings / total market cap, in percent. Signed, so it stays defined when `trailingPE` is `null` for a loss-making group. |
+| `priceToRevenue` | `number \| null \| null` | No | Aggregate price to sales: total market cap / total TTM revenue. |
+| `priceToBook` | `number \| null \| null` | No | Aggregate price to book: total market cap / total shareholders' equity. |
+| `enterpriseValueToEbitda` | `number \| null \| null` | No | Aggregate EV/EBITDA: total enterprise value / total TTM EBITDA. |
+| `dividendYield` | `number \| null \| null` | No | 100 × total TTM dividends / total market cap, in percent. |
+| `holdersYield` | `number \| null \| null` | No | 100 × total TTM holders' revenue (dividends plus buybacks, net of share issuance) / total market cap, in percent. |
+| `operatingProfitMarginTTM` | `number \| null \| null` | No | Total TTM operating income / total TTM revenue, in percent. Weighted by revenue, not market cap. |
+| `priceChangePercentage1d` | `number \| null \| null` | No | Cap-weighted price change over the latest session, in percent (`0.86` is +0.86%). |
+| `priceChangePercentage7d` | `number \| null \| null` | No | Cap-weighted price change over the last 7 days, in percent. |
+| `priceChangePercentage1m` | `number \| null \| null` | No | Cap-weighted price change over the last 30 days, in percent. |
+| `priceChangePercentage3m` | `number \| null \| null` | No | Cap-weighted price change over the last 3 calendar months, in percent. |
+| `priceChangePercentage6m` | `number \| null \| null` | No | Cap-weighted price change over the last 6 calendar months, in percent. |
+| `priceChangePercentageYtd` | `number \| null \| null` | No | Cap-weighted price change since January 1, in percent. |
+| `priceChangePercentage1y` | `number \| null \| null` | No | Cap-weighted price change over the last year, in percent. |
+| `companyCount` | `number \| null` | No | Number of constituents. |
+| `coverage` | `Record<string, number> \| null` | No | Share of the constituents' market cap that supplied each metric's inputs, from 0 to 1, keyed by metric name. A ratio is served as `null` when its coverage is below 0.6, rather than as a figure computed over the wrong subset. |
+| `updatedAt` | `string \| null \| null` | No | Most recent quote time across the constituents. |
+| `volumeAsOf` | `string \| null \| null` | No | When `dollarVolume24h` was taken. |
+| `medianTrailingPE` | `number \| null \| null` | No | Median of the constituents' own P/E, over those with a positive one. |
+| `medianPriceToRevenue` | `number \| null \| null` | No | Median of the constituents' own price to sales, over those with a positive one. |
+| `medianPriceToBook` | `number \| null \| null` | No | Median of the constituents' own price to book, over those with a positive one. |
+| `medianEnterpriseValueToEbitda` | `number \| null \| null` | No | Median of the constituents' own EV/EBITDA, over those with a positive one. |
+| `medianOperatingProfitMarginTTM` | `number \| null \| null` | No | Median of the constituents' own TTM operating margin, in percent. |
+| `medianDividendYield` | `number \| null \| null` | No | Median of the constituents' own dividend yield, in percent. |
+| `medianMarketCap` | `number \| null \| null` | No | Median constituent market cap, in USD. |
+| `sectorCount` | `number \| null` | No | Number of sectors, not counting `Unknown`. |
+| `industryCount` | `number \| null` | No | Number of distinct industries. |
+| `bestSector1d` | `object \| null` | No | Sector with the highest `priceChangePercentage1d`. Never `Unknown`. |
+| `worstSector1d` | `object \| null` | No | Sector with the lowest `priceChangePercentage1d`. Never `Unknown`. |
+| `largestSector` | `object \| null` | No | Sector with the largest market cap. Never `Unknown`. |
+
+<AccordionGroup>
+<Accordion title="bestSector1d full type">
+
+```text
+{
+  sector?: string | null,
+  sectorSlug?: string | null,
+  priceChangePercentage1d?: number | null | null,
+  weight?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="worstSector1d full type">
+
+```text
+{
+  sector?: string | null,
+  sectorSlug?: string | null,
+  priceChangePercentage1d?: number | null | null,
+  weight?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="largestSector full type">
+
+```text
+{
+  sector?: string | null,
+  sectorSlug?: string | null,
+  priceChangePercentage1d?: number | null | null,
+  weight?: number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## statements
+
+`equities.statements`
+
+Get financial statements for a company (needs a DefiLlama Pro key)
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.equities.statements({ ticker: 'COIN', country: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string` | Yes | Stock ticker symbol (case-insensitive) |
+| `country` | `string` | Yes | Two-letter country code (ISO 3166-1 alpha-2) for the company, as returned by `GET /equities/v1/companies-list` (case-insensitive). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incomeStatement` | `object \| null` | No | Income statement data. The `labels` array defines the rows; `values` is a parallel array of arrays where each inner array holds one row's values across all periods. |
+| `balanceSheet` | `object \| null` | No | Balance sheet data. Follows the same structure as `incomeStatement`: top-level `labels`, `children` metadata, and `quarterly`/`annual` period objects each containing `periodEnding`, `values`, and `children`. |
+| `cashflow` | `object \| null` | No | Cash flow statement data. Follows the same structure as `incomeStatement`: top-level `labels`, `children` metadata, and `quarterly`/`annual` period objects each containing `periodEnding`, `values`, and `children`. |
+
+<AccordionGroup>
+<Accordion title="incomeStatement full type">
+
+```text
+{
+  labels?: string[] | null,
+  children?: {
+    quarterly?: Record<string, {
+      labels?: string[] | null
+    }> | null,
+    annual?: Record<string, {
+      labels?: string[] | null
+    }> | null
+  } | null,
+  quarterly?: {
+    periodEnding?: string[] | null,
+    values?: (number | null)[][] | null,
+    children?: Record<string, {
+      values?: (number | null)[][] | null
+    }> | null
+  } | null,
+  annual?: {
+    periodEnding?: string[] | null,
+    values?: (number | null)[][] | null,
+    children?: Record<string, {
+      values?: (number | null)[][] | null
+    }> | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="balanceSheet full type">
+
+```text
+{
+  labels?: string[] | null,
+  children?: {
+    quarterly?: Record<string, {
+      labels?: string[] | null
+    }> | null,
+    annual?: Record<string, {
+      labels?: string[] | null
+    }> | null
+  } | null,
+  quarterly?: {
+    periodEnding?: string[] | null,
+    values?: (number | null)[][] | null,
+    children?: Record<string, {
+      values?: (number | null)[][] | null
+    }> | null
+  } | null,
+  annual?: {
+    periodEnding?: string[] | null,
+    values?: (number | null)[][] | null,
+    children?: Record<string, {
+      values?: (number | null)[][] | null
+    }> | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cashflow full type">
+
+```text
+{
+  labels?: string[] | null,
+  children?: {
+    quarterly?: Record<string, {
+      labels?: string[] | null
+    }> | null,
+    annual?: Record<string, {
+      labels?: string[] | null
+    }> | null
+  } | null,
+  quarterly?: {
+    periodEnding?: string[] | null,
+    values?: (number | null)[][] | null,
+    children?: Record<string, {
+      values?: (number | null)[][] | null
+    }> | null
+  } | null,
+  annual?: {
+    periodEnding?: string[] | null,
+    values?: (number | null)[][] | null,
+    children?: Record<string, {
+      values?: (number | null)[][] | null
+    }> | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## summary
+
+`equities.summary`
+
+Get live market summary for a company (needs a DefiLlama Pro key)
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.equities.summary({ ticker: 'COIN', country: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string` | Yes | Stock ticker symbol (case-insensitive) |
+| `country` | `string` | Yes | Two-letter country code (ISO 3166-1 alpha-2) for the company, as returned by `GET /equities/v1/companies-list` (case-insensitive). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currentPrice` | `number \| null` | No | — |
+| `volume` | `number \| null` | No | — |
+| `marketCap` | `number \| null` | No | — |
+| `circulatingMarketCap` | `number \| null \| null` | No | — |
+| `enterpriseValue` | `number \| null \| null` | No | — |
+| `fiftyTwoWeekHigh` | `number \| null` | No | — |
+| `fiftyTwoWeekLow` | `number \| null` | No | — |
+| `dividendYield` | `number \| null \| null` | No | — |
+| `trailingPE` | `number \| null \| null` | No | — |
+| `priceToRevenue` | `number \| null \| null` | No | — |
+| `priceChangePercentage1d` | `number \| null` | No | — |
+| `priceChangePercentage7d` | `number \| null` | No | — |
+| `priceChangePercentage1m` | `number \| null` | No | — |
+| `priceChange1d` | `number \| null` | No | — |
+| `marketCapChange1d` | `number \| null` | No | — |
+| `priceToBook` | `number \| null \| null` | No | — |
+| `enterpriseValueToEbitda` | `number \| null \| null` | No | — |
+| `holdersYield` | `number \| null \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `revenueTTM` | `number \| null \| null` | No | — |
+| `grossProfitTTM` | `number \| null \| null` | No | — |
+| `earningsTTM` | `number \| null \| null` | No | — |
+| `ebitdaTTM` | `number \| null \| null` | No | — |
+| `operatingProfitMarginTTM` | `number \| null \| null` | No | — |
+| `holdersRevenueTTM` | `number \| null \| null` | No | — |
+| `holderEarningsTTM` | `number \| null \| null` | No | — |
+| `dividendsTTM` | `number \| null \| null` | No | — |
+| `stockRepurchaseTTM` | `number \| null \| null` | No | — |
+| `stockIssuanceTTM` | `number \| null \| null` | No | — |
+| `stockBasedCompensationTTM` | `number \| null \| null` | No | — |
+| `cashAndCashEquivalents` | `number \| null \| null` | No | — |
+| `totalAssets` | `number \| null \| null` | No | — |
+| `totalLiabilities` | `number \| null \| null` | No | — |
+| `totalShareholdersEquity` | `number \| null \| null` | No | — |
+| `totalDebt` | `number \| null \| null` | No | — |
+| `circulatingSupply` | `number \| null \| null` | No | — |
+| `totalSupply` | `number \| null \| null` | No | — |
+| `employeeCount` | `number \| null \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,152 @@
+---
+title: "Acuity Scheduling plugin"
+sidebarTitle: "Overview"
+description: "Book, reschedule and cancel Acuity Scheduling appointments, read availability, and manage clients, blocked-off time, package codes and webhook subscriptions (36 operations)."
+---
+
+Use **Acuity Scheduling** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Acuity authenticates with HTTP Basic: the account's numeric **User ID** and its **API key**, both on **Integrations &gt; API** in Acuity. Acuity: "CSS customization and API access are available on the Premium or Powerhouse plan" (the 7-day trial includes them). Store both before the first call, for example `pnpm corsair setup --plugin=acuityscheduling --tenant=harbor api_key=<key> user_id=<user id>`, and the plugin reads them together. For a single account you can pass `key` and `userId` in the plugin options instead; the options apply to the default tenant only.
+
+Acuity allows 10 requests a second and 20 concurrent connections per IP; above that it answers 429, which the client retries. Lists take `max` (default 100) and have no cursor: narrow them by date range instead.
+
+Booking, cancelling and rescheduling notify the client by email and SMS unless you pass `noEmail: true`; `admin: true` acts as the business (skips availability and cancellation rules, allows notes) instead of as the client.
+
+Left out: OAuth 2 (Acuity's "connect many accounts" sign-in, one scope `api-v1` for the whole account, needs a client registered with Acuity at acuityscheduling.com/oauth2/register, and webhooks are signed with an API key that an OAuth connection never sees), the `field:<id>` filter on the appointment list (its name carries the form field id), and posting a list of times to `availability.checkTimes` (one time per call here).
+
+Webhooks: Acuity POSTs a form body (`action`, `id`, and for appointments `calendarID` and `appointmentTypeID`) to a URL set on **Integrations &gt; Webhooks** (static) or with `webhookSubscriptions.create` (dynamic), signed in `X-Acuity-Signature` with the base64 HMAC-SHA256 of the body keyed with an API key: the main admin's for static webhooks, the creating user's for dynamic ones. The events `appointments.scheduled`, `appointments.rescheduled`, `appointments.canceled`, `appointments.changed` and `orders.completed` check that signature with the tenant's `api_key`, or with its stored `webhook_signature` when that is set (the main admin's key, for static webhooks when the connected key is another user's). A delivery names no Acuity account, so give each tenant its own URL ending in `?tenantId=<tenant id>`; one without it runs as the default tenant. The body only has ids: read the details with `appointments.get` or `orders.get`. `processWebhook` parses a string body as JSON, so pass Acuity's form as an object (for example from `express.urlencoded()`): the plugin encodes the fields again, in the order they arrived, to check the signature. This works with `processWebhook` (self-hosted); delivery through Hub needs Hub support.
+
+**What you get:**
+
+- 36 typed API operations
+- 5 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/acuityscheduling better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/acuityscheduling better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/acuityscheduling better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/acuityscheduling better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { acuityscheduling } from '@corsair-dev/acuityscheduling';
+
+export const corsair = createCorsair({
+	plugins: [
+		acuityscheduling(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Acuity Scheduling API key before the first call: `pnpm corsair setup --plugin=acuityscheduling --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+acuityscheduling()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'acuityscheduling',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find open slots on a date**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.acuityscheduling.api.availability.listTimes({ date: '2026-12-15', appointmentTypeID: 61423877, timezone: 'America/Los_Angeles' });
+```
+
+
+**Block off time on a calendar**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.acuityscheduling.api.blocks.create({
+	start: '2026-12-24T09:00:00-0800',
+	end: '2026-12-24T17:00:00-0800',
+	calendarID: 9817342,
+	notes: 'Clinic closed: Christmas Eve',
+});
+```
+
+
+See the full list on the [API](/plugins/acuityscheduling/api) page.
+
+## Webhooks
+
+This plugin registers **5** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/acuityscheduling/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/acuityscheduling/api">
+    Every `acuityscheduling.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/acuityscheduling/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

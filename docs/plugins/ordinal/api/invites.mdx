@@ -1,0 +1,151 @@
+---
+title: "Ordinal API: Invites"
+sidebarTitle: "Invites"
+description: "Ordinal API reference for Invites: 3 `ordinal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Ordinal API reference](/plugins/ordinal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`invites.create`
+
+Invite a user to the workspace by email. If the user already has an Ordinal account, they will be added to the workspace immediately. Otherwise, an invite email will be sent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ordinal.api.invites.create({
+	body: { email: 'newuser@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  invite?: {
+    id?: string | null,
+    createdAt?: string | null
+  } | null,
+  sentEmail?: boolean | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`invites.delete`
+
+Delete a pending invite. This will prevent the invited user from joining the workspace using this invite.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ordinal.api.invites.delete({ id: '497f6eca-6276-4993-bfeb-53cbbbba6f08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  deleted?: boolean | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`invites.list`
+
+List all pending invites for the workspace
+
+**Risk:** `read`
+
+```ts
+await corsair.ordinal.api.invites.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  createdAt?: string | null,
+  id?: string | null
+}[] | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,190 @@
+---
+title: "Front API: Analytics Exports"
+sidebarTitle: "Analytics Exports"
+description: "Front API reference for Analytics Exports: 2 `front.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Front API reference](/plugins/front/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`analyticsExports.create`
+
+Create a new analytics export of messages or events (activities) over a specific time span. The export will be executed asynchronously. The response will include a link that can be used to retrieve the export status & result. Refer to the [Analytics](https://dev.frontapp.com/reference/analytics) topic for details about specific metrics. Required scope: `analytics:read`
+
+**Risk:** `write`
+
+```ts
+await corsair.front.api.analyticsExports.create({
+	start: 1,
+	end: 1,
+	type: 'messages',
+	columns: ['Message ID'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `messages \| events` | Yes | The type of export to create. The type you specify determines which columns are available for the export. |
+| `start` | `number` | Yes | Start time of the data to include in the export (seconds since 1970-01-01T00:00:00+00). Will be rounded down to the start of the day. |
+| `end` | `number` | Yes | End time of the data to include in the export (seconds since 1970-01-01T00:00:00+00). Will be rounded up to the end of the day. |
+| `timezone` | `string` | No | [IANA name](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) of the timezone to format the dates with. If omitted, the export will use Etc/UTC. |
+| `filters` | `object` | No | Resources to compute the analytics for. Defaults to all. |
+| `columns` | `(Message ID \| Segment ID \| Conversation ID \| Ticket IDs \| Segment \| Direction \| Status \| Inbox \| Inbox API ID \| Inbox at activity time \| Inbox API IDs at activity time \| Message date \| Autoreply \| Reaction time \| Total reply time \| Handle time \| Response time \| Attributed to \| Assignee \| Author \| Contact name \| Contact handle \| Account names \| From \| To \| Cc \| Bcc \| Extract \| Tags \| Tag API IDs \| Message API ID \| Conversation API ID \| New Conversation \| First response \| Business hours \| Subject \| Segment start \| Segment end \| Segment closed \| Last segment activity \| Segment cumulative teammates \| Ticket status name \| Ticket status category \| Custom Field \| Attributed teammates)[] \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  tag_ids: string[]
+} | {
+  teammate_ids: string[]
+} | {
+  channel_ids: string[]
+} | {
+  inbox_ids: string[]
+} | {
+  team_ids: string[]
+} | {
+  account_ids: string[]
+}
+```
+</Accordion>
+
+<Accordion title="columns full type">
+
+```text
+(Message ID | Segment ID | Conversation ID | Ticket IDs | Segment | Direction | Status | Inbox | Inbox API ID | Inbox at activity time | Inbox API IDs at activity time | Message date | Autoreply | Reaction time | Total reply time | Handle time | Response time | Attributed to | Assignee | Author | Contact name | Contact handle | Account names | From | To | Cc | Bcc | Extract | Tags | Tag API IDs | Message API ID | Conversation API ID | New Conversation | First response | Business hours | Subject | Segment start | Segment end | Segment closed | Last segment activity | Segment cumulative teammates | Ticket status name | Ticket status category | Custom Field | Attributed teammates)[] | (Activity ID | Type | Source | Message ID | Segment ID | Conversation ID | Ticket IDs | Segment | Segment start | Segment end | Direction | Status | Status at activity time | Inbox | Inbox API ID | Inbox at activity time | Inbox API IDs at activity time | Previous inbox IDs | Message date | Autoreply | Reaction time | Total reply time | Handle time | Response time | Stage resolution time | Replies to resolution | Ticket resolution time | Ticket replies to resolution | Attributed to | Assignee | Author | Contact name | Contact handle | Account names | From | To | Cc | Bcc | Extract | Tags | Tag API IDs | Tags at activity time | Tag API IDs at activity time | Tag application duration | Activity API ID | Message API ID | Comment API ID | Conversation API ID | Message original ID | New Conversation | First response | Business hours | Subject | Account name | Survey rating | Survey comment | Segment closed | Segment contains messages | Last segment activity | Added tag | Added tag API ID | Removed tag | Removed tag API ID | Segment cumulative teammates | Ticket status name | Ticket status category | Time spent in Ticket Status | Transitions to Ticket Status | Smart QA score | Custom Field | Updated Custom Field | Attributed teammates | {
+  name: Smart QA score,
+  id: Comprehension | Solution_Offered | Professionalism | Professional_Behavior | Professional_Relationship | Readability | Grammar_Spelling | General_Empathy | Cognitive_Empathy | Emotional_Empathy | Compassionate_Empathy | Tone | Adaptive_Tone | Neutral_Tone | Positive_Tone | Brevity | Demo_Offered | Information_Gathering | Upsell | Friendly | Greeting_Offered | Personalisation | Adaptability
+} | {
+  name: Time spent in Ticket Status | Transitions to Ticket Status | Custom Field | Updated Custom Field,
+  id: string | number
+})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | The public ID of the analytics export |
+| `status` | `string \| null` | No | Status of the analytics |
+| `progress` | `number \| null` | No | Number ranging from 0 to 100 corresponding to the percentage of the analytics processed. |
+| `url` | `string \| null` | No | The URL from which the export data can be downloaded. Only displays after you make a GET request to the link included in the POST response. |
+| `filename` | `string \| null` | No | The filename of the export with extension included. Only displays after you make a GET request to the link included in the POST response. |
+| `size` | `number \| null \| null` | No | Size (in bytes) of the export data. Only displays after you make a GET request to the link included in the POST response. |
+| `created_at` | `number \| null` | No | Timestamp (in seconds) at which the export was requested. |
+| `filters` | `object \| null` | No | Resources to compute the analytics for. Defaults to all. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  tag_ids?: string[] | null
+} | {
+  teammate_ids?: string[] | null
+} | {
+  channel_ids?: string[] | null
+} | {
+  inbox_ids?: string[] | null
+} | {
+  team_ids?: string[] | null
+} | {
+  account_ids?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`analyticsExports.get`
+
+Fetch an analytics exports. Refer to the [Analytics](https://dev.frontapp.com/reference/analytics) topic for details about specific metrics. Required scope: `analytics:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.analyticsExports.get({ export_id: 'exp_3qhl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `export_id` | `string` | Yes | The export ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | The public ID of the analytics export |
+| `status` | `string \| null` | No | Status of the analytics |
+| `progress` | `number \| null` | No | Number ranging from 0 to 100 corresponding to the percentage of the analytics processed. |
+| `url` | `string \| null` | No | The URL from which the export data can be downloaded. Only displays after you make a GET request to the link included in the POST response. |
+| `filename` | `string \| null` | No | The filename of the export with extension included. Only displays after you make a GET request to the link included in the POST response. |
+| `size` | `number \| null \| null` | No | Size (in bytes) of the export data. Only displays after you make a GET request to the link included in the POST response. |
+| `created_at` | `number \| null` | No | Timestamp (in seconds) at which the export was requested. |
+| `filters` | `object \| null` | No | Resources to compute the analytics for. Defaults to all. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  tag_ids?: string[] | null
+} | {
+  teammate_ids?: string[] | null
+} | {
+  channel_ids?: string[] | null
+} | {
+  inbox_ids?: string[] | null
+} | {
+  team_ids?: string[] | null
+} | {
+  account_ids?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

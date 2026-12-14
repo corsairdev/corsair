@@ -1,0 +1,116 @@
+---
+title: "Adyen API: Calculate Tax"
+sidebarTitle: "Calculate Tax"
+description: "Adyen API reference for Calculate Tax: 1 `adyen.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Adyen API reference](/plugins/adyen/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`calculateTax.create`
+
+Calculate the tax for a transaction.
+
+**Risk:** `read`
+
+```ts
+await corsair.adyen.api.calculateTax.create({
+	merchantAccount: 'YOUR_MERCHANT_ACCOUNT',
+	taxCalculationContext: {
+		calculationType: 'lrsTcs',
+		lrs: { remittancePurpose: 'tourProgramme', sublimitStatus: 'exceeded' },
+		taxCountryCode: 'US',
+	},
+	taxableAmount: { currency: 'EUR', value: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchantAccount` | `string` | Yes | The merchant account identifier, with which you want to process the transaction. |
+| `taxCalculationContext` | `object` | Yes | — |
+| `taxableAmount` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="taxCalculationContext full type">
+
+```text
+{
+  calculationType: lrsTcs,
+  lrs: {
+    remittancePurpose: tourProgramme | travelNonTour | education | digital,
+    sublimitStatus: exceeded | notExceeded
+  },
+  taxCountryCode: string
+}
+```
+</Accordion>
+
+<Accordion title="taxableAmount full type">
+
+```text
+{
+  currency: string,
+  value: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taxCalculation` | `object \| null` | No | — |
+| `taxCalculationReference` | `string \| null` | No | The unique reference for the tax calculation. |
+| `taxCalculationToken` | `string \| null` | No | The encrypted and signed token representing the tax calculation. Submit this value as `taxCalculation.taxCalculationToken` in `/payments`. |
+
+<AccordionGroup>
+<Accordion title="taxCalculation full type">
+
+```text
+{
+  merchantAccount?: string | null,
+  taxCalculationContext?: {
+    calculationType?: string | null,
+    lrs?: {
+      remittancePurpose?: string | null,
+      sublimitStatus?: string | null
+    } | null,
+    taxCountryCode?: string | null
+  } | null,
+  taxCalculations?: {
+    taxAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    type?: string | null
+  }[] | null,
+  taxableAmount?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  totalAmount?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  totalTaxAmount?: {
+    currency?: string | null,
+    value?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

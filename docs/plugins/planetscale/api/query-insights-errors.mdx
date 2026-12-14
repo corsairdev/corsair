@@ -1,0 +1,161 @@
+---
+title: "PlanetScale API: Query Insights Errors"
+sidebarTitle: "Query Insights Errors"
+description: "PlanetScale API reference for Query Insights Errors: 2 `planetscale.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PlanetScale API reference](/plugins/planetscale/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`queryInsightsErrors.get`
+
+List queries for an error fingerprint.
+
+**Risk:** `read`
+
+```ts
+await corsair.planetscale.api.queryInsightsErrors.get({
+	organization: 'myorg',
+	database: 'bookstore',
+	branch: 'main',
+	fingerprint: 'be46d82c65198fef',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+| `fingerprint` | `string` | Yes | The error fingerprint |
+| `from` | `string` | No | Start time for filtering queries (ISO 8601 timestamp) |
+| `to` | `string` | No | End time for filtering queries (ISO 8601 timestamp) |
+| `period` | `15m \| 1h \| 3h \| 6h \| 12h \| 1d \| 2d \| 7d \| 8d` | No | Time period for filtering queries |
+| `page` | `number` | No | Ignored. This endpoint is not paginated and always returns the first page of results. |
+| `per_page` | `number` | No | Maximum number of results to return, from 1 to 100. Defaults to 100. This endpoint is not paginated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | The response type. Always "list" for paginated responses. |
+| `current_page` | `number \| null \| null` | No | The current page number |
+| `per_page` | `number \| null \| null` | No | The maximum number of results per page |
+| `next_page` | `number \| null \| null` | No | The next page number, or null when this is the last page |
+| `next_page_url` | `string \| null \| null` | No | The next page of results, or null when this is the last page |
+| `prev_page` | `number \| null \| null` | No | The previous page number, or null when this is the first page |
+| `prev_page_url` | `string \| null \| null` | No | The previous page of results, or null when this is the first page |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  password?: {
+  } | null,
+  tags?: {
+  }[] | null,
+  fingerprint?: string | null,
+  started_at?: string | null | null,
+  statement_type?: string | null,
+  keyspace?: string | null,
+  tables?: string[] | null,
+  username?: string | null,
+  remote_address?: string | null,
+  shard_queries?: number | null,
+  rows_read?: number | null,
+  rows_affected?: number | null,
+  rows_returned?: number | null,
+  egress_bytes?: number | null,
+  ingress_bytes?: number | null,
+  total_duration_millis?: number | null,
+  error_message?: string | null,
+  normalized_sql?: string | null,
+  syntax_highlighted_sql?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  explainable?: boolean | null,
+  truncated?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`queryInsightsErrors.list`
+
+List branch query errors.
+
+**Risk:** `read`
+
+```ts
+await corsair.planetscale.api.queryInsightsErrors.list({ organization: 'myorg', database: 'bookstore', branch: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+| `q` | `string` | No | Search query errors by error message |
+| `from` | `string` | No | Start time for filtering query errors (ISO 8601 timestamp) |
+| `to` | `string` | No | End time for filtering query errors (ISO 8601 timestamp) |
+| `period` | `15m \| 1h \| 3h \| 6h \| 12h \| 1d \| 2d \| 7d \| 8d` | No | Time period for filtering query errors |
+| `sort` | `error \| lastRun \| count \| totalTime \| timePerQuery` | No | Field to sort by |
+| `dir` | `asc \| desc` | No | Sort direction |
+| `tablet_type` | `primary \| replica \| rdonly` | No | Filter by tablet type |
+| `page` | `number` | No | Ignored. This endpoint is not paginated and always returns the first page of results. |
+| `per_page` | `number` | No | Maximum number of results to return, from 1 to 100. Defaults to 100. This endpoint is not paginated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | The response type. Always "list" for paginated responses. |
+| `current_page` | `number \| null \| null` | No | The current page number |
+| `per_page` | `number \| null \| null` | No | The maximum number of results per page |
+| `next_page` | `number \| null \| null` | No | The next page number, or null when this is the last page |
+| `next_page_url` | `string \| null \| null` | No | The next page of results, or null when this is the last page |
+| `prev_page` | `number \| null \| null` | No | The previous page number, or null when this is the first page |
+| `prev_page_url` | `string \| null \| null` | No | The previous page of results, or null when this is the first page |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  error_fingerprint?: string | null,
+  started_at?: string | null,
+  total_duration_millis?: number | null,
+  time_per_query?: number | null,
+  error_count?: number | null,
+  error_message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

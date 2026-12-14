@@ -1,0 +1,281 @@
+---
+title: "GetLeads.io API: Followers"
+sidebarTitle: "Followers"
+description: "GetLeads.io API reference for Followers: 4 `getleadsio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GetLeads.io API reference](/plugins/getleadsio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getOrder
+
+`followers.getOrder`
+
+Get follower order status for the authenticated account. Set `includeCsv` to download the file once the order provides one.
+
+**Risk:** `read`
+
+```ts
+await corsair.getleadsio.api.followers.getOrder({ orderId: '6a4082d5-5de3-4a26-bf30-5dac8cba42cd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string` | Yes | — |
+| `includeCsv` | `boolean` | No | Download the CSV in the same call when the order has a file. Corsair handles this option. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `order` | `object \| null` | No | — |
+| `csv` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  orderId?: string | null,
+  status?: string | null,
+  linkedin_company_url?: string | null,
+  company_name?: string | null,
+  requested_count?: number | null,
+  amount_cents?: number | null,
+  delivery_email?: string | null,
+  createdAt?: string | null,
+  completedAt?: string | null,
+  filters?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="csv full type">
+
+```text
+{
+  contentType?: string | null,
+  byteLength?: number | null,
+  filename?: string | null,
+  text?: string | null,
+  contentBase64?: string | null,
+  fileId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOrders
+
+`followers.listOrders`
+
+List follower orders for the authenticated GetLeads account.
+
+**Risk:** `read`
+
+```ts
+await corsair.getleadsio.api.followers.listOrders({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `orders` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="orders full type">
+
+```text
+{
+  orderId?: string | null,
+  status?: string | null,
+  linkedin_company_url?: string | null,
+  company_name?: string | null,
+  requested_count?: number | null,
+  amount_cents?: number | null,
+  delivery_email?: string | null,
+  createdAt?: string | null,
+  completedAt?: string | null,
+  filters?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  page?: number | null,
+  pageSize?: number | null,
+  total?: number | null,
+  totalPages?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## placeOrder
+
+`followers.placeOrder`
+
+Place an order to export LinkedIn followers. Debits from wallet balance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getleadsio.api.followers.placeOrder({ linkedin_company_url: 'https://www.linkedin.com/company/hubspot' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkedin_company_url` | `string` | Yes | — |
+| `requested_count` | `number` | No | — |
+| `delivery_email` | `string` | No | — |
+| `email` | `string` | No | Alias for delivery_email. |
+| `filters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  companySizes?: string[],
+  seniorities?: string[],
+  countries?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `order` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  orderId?: string | null,
+  status?: string | null,
+  linkedin_company_url?: string | null,
+  company_name?: string | null,
+  requested_count?: number | null,
+  amount_cents?: number | null,
+  delivery_email?: string | null,
+  createdAt?: string | null,
+  completedAt?: string | null,
+  filters?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## quote
+
+`followers.quote`
+
+Get a price quote for exporting LinkedIn followers of a company.
+
+**Risk:** `read`
+
+```ts
+await corsair.getleadsio.api.followers.quote({ linkedin_company_url: 'https://www.linkedin.com/company/hubspot' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkedin_company_url` | `string` | Yes | — |
+| `requested_count` | `number` | No | — |
+| `delivery_email` | `string` | No | — |
+| `filters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  companySizes?: string[],
+  seniorities?: string[],
+  countries?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `company_name` | `string \| null` | No | — |
+| `linkedin_company_url` | `string \| null` | No | — |
+| `follower_count` | `number \| null` | No | — |
+| `requested_count` | `number \| null` | No | — |
+| `cost_per_follower_cents` | `number \| null` | No | — |
+| `amount_cents` | `number \| null` | No | — |
+| `amount_usd` | `number \| null` | No | — |
+| `full_list_cost_cents` | `number \| null` | No | — |
+| `full_list_cost_usd` | `number \| null` | No | — |
+| `min_order_applied` | `boolean \| null` | No | — |
+| `delivery_email` | `string \| null` | No | — |
+| `filters` | `object \| null` | No | — |
+| `filters_note` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

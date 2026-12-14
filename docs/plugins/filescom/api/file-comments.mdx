@@ -1,0 +1,179 @@
+---
+title: "Files.com API: File Comments"
+sidebarTitle: "File Comments"
+description: "Files.com API reference for File Comments: 4 `filescom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Files.com API reference](/plugins/filescom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`fileComments.create`
+
+Create File Comment.
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.fileComments.create({ body: 'Quarterly planning', path: 'Project Alpha/Reports' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `string` | Yes | Comment body. |
+| `path` | `string` | Yes | File path. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | File Comment ID |
+| `body` | `string \| null` | No | Comment body. |
+| `reactions` | `object[] \| null` | No | Reactions to this comment. |
+
+<AccordionGroup>
+<Accordion title="reactions full type">
+
+```text
+{
+  id?: number | null,
+  emoji?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`fileComments.delete`
+
+Delete File Comment.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.filescom.api.fileComments.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | File Comment ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## files.list
+
+`fileComments.files.list`
+
+List File Comments by Path.
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.fileComments.files.list({ path: 'Project Alpha/Reports' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Path to operate on. |
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  body?: string | null,
+  reactions?: {
+    id?: number | null,
+    emoji?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`fileComments.update`
+
+Update File Comment.
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.fileComments.update({ id: 1, body: 'Quarterly planning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | File Comment ID. |
+| `body` | `string` | Yes | Comment body. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | File Comment ID |
+| `body` | `string \| null` | No | Comment body. |
+| `reactions` | `object[] \| null` | No | Reactions to this comment. |
+
+<AccordionGroup>
+<Accordion title="reactions full type">
+
+```text
+{
+  id?: number | null,
+  emoji?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

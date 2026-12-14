@@ -6,6 +6,7 @@ import type {
 	CorsairPluginContext,
 	KeyBuilderContext,
 	PickAuth,
+	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 	RequiredPluginEndpointSchemas,
@@ -27,17 +28,36 @@ export type NinoxPluginOptions = {
 	authType?: PickAuth<'api_key'>;
 	/** A Ninox workspace API key, from the workspace's integration settings. */
 	key?: string;
+	/**
+	 * The workspace the key belongs to. A Ninox key works in that workspace only,
+	 * so every call uses it unless the input names another. Without it, the
+	 * connection's saved `workspace_id` is used.
+	 */
+	workspaceId?: string;
 	hooks?: InternalNinoxPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof ninoxEndpointsNested>;
 };
 
+// A Ninox key is scoped to one workspace and no route lists workspaces, so the
+// workspace id is saved beside the key when the account connects.
+export const ninoxAuthConfig = {
+	api_key: {
+		account: ['workspace_id'] as const,
+	},
+} as const satisfies PluginAuthConfig;
+
 export type NinoxContext = CorsairPluginContext<
 	typeof NinoxSchema,
-	NinoxPluginOptions
+	NinoxPluginOptions,
+	undefined,
+	typeof ninoxAuthConfig
 >;
 
-export type NinoxKeyBuilderContext = KeyBuilderContext<NinoxPluginOptions>;
+export type NinoxKeyBuilderContext = KeyBuilderContext<
+	NinoxPluginOptions,
+	typeof ninoxAuthConfig
+>;
 
 export type NinoxBoundEndpoints = BindEndpoints<typeof ninoxEndpointsNested>;
 
@@ -286,7 +306,8 @@ export type BaseNinoxPlugin<T extends NinoxPluginOptions> = CorsairPlugin<
 	typeof ninoxEndpointsNested,
 	{},
 	T,
-	typeof defaultAuthType
+	typeof defaultAuthType,
+	typeof ninoxAuthConfig
 >;
 
 export type InternalNinoxPlugin = BaseNinoxPlugin<NinoxPluginOptions>;
@@ -303,6 +324,7 @@ export function ninox<const T extends NinoxPluginOptions>(
 	};
 	return {
 		id: 'ninox',
+		authConfig: ninoxAuthConfig,
 		schema: NinoxSchema,
 		options: options,
 		hooks: options.hooks,

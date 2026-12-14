@@ -1,0 +1,302 @@
+---
+title: "QuickBooks Time API: Users"
+sidebarTitle: "Users"
+description: "QuickBooks Time API reference for Users: 3 `tsheets.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [QuickBooks Time API reference](/plugins/tsheets/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`users.create`
+
+Add one or more users to your company. Inspect the per-item status before retrying a batch.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tsheets.api.users.create({
+	data: [{
+		username: 'joni',
+		first_name: 'Joni',
+		last_name: 'Smith',
+		email: 'worker@example.com',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  first_name: string,
+  last_name: string,
+  display_name?: string,
+  group_id?: number,
+  active?: boolean,
+  employee_number?: number,
+  salaried?: boolean,
+  exempt?: boolean,
+  username: string,
+  email?: string,
+  payroll_id?: string,
+  hire_date?: string,
+  term_date?: string,
+  mobile_number?: string,
+  submitted_to?: string,
+  approved_to?: string,
+  require_password_change?: boolean,
+  password?: string,
+  login_pin?: number,
+  permissions?: Record<string, any>,
+  customfields?: Record<string, any>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: Record<string, any> | null,
+  more?: boolean | null,
+  supplemental_data?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`users.list`
+
+Retrieves a list of all users associated with your company, with optional filters to narrow down the results. Increment page while more is true.
+
+**Risk:** `read`
+
+```ts
+await corsair.tsheets.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | No | Comma separated list of one or more user ids you'd like to filter on. |
+| `not_ids` | `number[]` | No | Comma separated list of one or more user ids you'd like to filter on. Specifically, the user ids you'd like to exclude. |
+| `employee_numbers` | `number[]` | No | Comma separated list of one or more employee numbers you'd like to filter on. |
+| `usernames` | `string[]` | No | Comma separated list of one or more usernames you'd like to filter on. |
+| `group_ids` | `number[]` | No | Comma separated list of one or more group ids you'd like to filter on. |
+| `not_group_ids` | `number[]` | No | Comma separated list of one or more group ids you'd like to filter on. Specifically, the group ids you'd like to exclude. |
+| `payroll_ids` | `string[]` | No | A comma-separated string of payroll ids. Only users with these payroll ids will be returned. |
+| `active` | `yes \| no \| both` | No | 'yes', 'no', or 'both'. Default is 'yes'. |
+| `first_name` | `string` | No | * will be interpreted as a wild card. Starts matching from the beginning of the string. |
+| `last_name` | `string` | No | * will be interpreted as a wild card. Starts matching from the beginning of the string. |
+| `modified_before` | `string` | No | Only users modified before this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`). |
+| `modified_since` | `string` | No | Only users modified since this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`). |
+| `supplemental_data` | `yes \| no` | No | 'yes' or 'no'. Default is 'yes'. Indicates whether supplemental data should be returned. |
+| `limit` | `number` | No | Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error. |
+| `page` | `number` | No | Represents the page of results you'd like to retrieve. Default is 1. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: {
+    users?: Record<string, {
+      id?: number | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      group_id?: number | null,
+      active?: boolean | null,
+      employee_number?: number | null,
+      salaried?: boolean | null,
+      exempt?: boolean | null,
+      username?: string | null,
+      email?: string | null,
+      email_verified?: boolean | null,
+      payroll_id?: string | null,
+      mobile_number?: string | null,
+      hire_date?: string | null,
+      term_date?: string | null,
+      last_modified?: string | null,
+      last_active?: string | null,
+      created?: string | null,
+      client_url?: string | null,
+      company_name?: string | null,
+      profile_image_url?: string | null,
+      display_name?: string | null,
+      pto_balances?: Record<string, number> | null,
+      submitted_to?: string | null,
+      approved_to?: string | null,
+      manager_of_group_ids?: any[] | null,
+      require_password_change?: boolean | null,
+      pay_rate?: number | null,
+      pay_interval?: string | null,
+      permissions?: {
+        admin?: boolean | null,
+        mobile?: boolean | null,
+        status_box?: boolean | null,
+        reports?: boolean | null,
+        manage_timesheets?: boolean | null,
+        manage_authorization?: boolean | null,
+        manage_users?: boolean | null,
+        manage_my_timesheets?: boolean | null,
+        manage_jobcodes?: boolean | null,
+        pin_login?: boolean | null,
+        approve_timesheets?: boolean | null,
+        manage_schedules?: boolean | null,
+        external_access?: boolean | null,
+        manage_my_schedule?: boolean | null,
+        manage_company_schedules?: boolean | null,
+        view_company_schedules?: boolean | null,
+        view_group_schedules?: boolean | null,
+        manage_no_schedules?: boolean | null,
+        view_my_schedules?: boolean | null,
+        time_tracking?: boolean | null
+      } | null,
+      customfields?: string | null
+    }> | null
+  } | null,
+  more?: boolean | null,
+  supplemental_data?: {
+    jobcodes?: Record<string, {
+      id?: number | null,
+      parent_id?: number | null,
+      assigned_to_all?: boolean | null,
+      billable?: boolean | null,
+      active?: boolean | null,
+      type?: string | null,
+      has_children?: boolean | null,
+      billable_rate?: number | null,
+      short_code?: string | null,
+      name?: string | null,
+      last_modified?: string | null,
+      created?: string | null,
+      filtered_customfielditems?: string | Record<string, number[]> | null,
+      required_customfields?: any[] | null,
+      locations?: any[] | null
+    }> | null,
+    groups?: Record<string, {
+      id?: number | null,
+      active?: boolean | null,
+      name?: string | null,
+      last_modified?: string | null,
+      created?: string | null,
+      manager_ids?: string[] | null
+    }> | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`users.update`
+
+Edit one or more users in your company. The batch of user updates is passed as a JSON string in the body of the HTTP request. If the value passed in is the same as it was previously, or if a particular property is not passed in at all, it will be ignored. Inspect the per-item status before retrying a batch.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tsheets.api.users.update({
+	data: [{ id: 933849, first_name: 'Mary', last_name: 'Samsonite' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  display_name?: string,
+  group_id?: number,
+  active?: boolean,
+  employee_number?: number,
+  salaried?: boolean,
+  exempt?: boolean,
+  username?: string,
+  email?: string,
+  payroll_id?: string,
+  hire_date?: string,
+  term_date?: string,
+  mobile_number?: string,
+  submitted_to?: string,
+  approved_to?: string,
+  require_password_change?: boolean,
+  password?: string,
+  login_pin?: number,
+  permissions?: Record<string, any>,
+  customfields?: Record<string, any>,
+  id?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: Record<string, any> | null,
+  more?: boolean | null,
+  supplemental_data?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

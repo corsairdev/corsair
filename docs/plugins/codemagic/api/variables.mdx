@@ -1,0 +1,218 @@
+---
+title: "Codemagic API: Variables"
+sidebarTitle: "Variables"
+description: "Codemagic API reference for Variables: 5 `codemagic.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Codemagic API reference](/plugins/codemagic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`variables.delete`
+
+Deletes a variable from a group; builds that import the group stop getting it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.codemagic.api.variables.delete({ variable_group_id: '6581f4a2c7e3d90012b5a8e4', variable_id: '6581f4a2c7e3d90012b5a8f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variable_group_id` | `string` | Yes | — |
+| `variable_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`variables.get`
+
+Returns one variable of a group. Secure variables come back with value null; the others with their value.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.variables.get({ variable_group_id: '6581f4a2c7e3d90012b5a8e4', variable_id: '6581f4a2c7e3d90012b5a8f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variable_group_id` | `string` | Yes | — |
+| `variable_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  value?: string | null | null,
+  secure?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## import
+
+`variables.import`
+
+Adds variables to a group in bulk (name, value, secure). Builds that import the group get them as environment variables; secure values are never shown again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.variables.import({
+	variable_group_id: '6581f4a2c7e3d90012b5a8e4',
+	secure: true,
+	variables: [{ name: 'app-store-connect', value: 'https://api.acme.com' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variable_group_id` | `string` | Yes | — |
+| `secure` | `boolean` | Yes | Whether to store all the variables encrypted. |
+| `variables` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+{
+  name: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`variables.list`
+
+Lists the variables of a group, filtered by search. Secure variables come back with value null; the others with their value; pages with page and page_size (up to 100).
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.variables.list({ variable_group_id: '6581f4a2c7e3d90012b5a8e4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variable_group_id` | `string` | Yes | — |
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `page` | `number` | No | The page number of the results to fetch. |
+| `search` | `string \| null` | No | Search query to filter variables. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  value?: string | null | null,
+  secure?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`variables.update`
+
+Changes a variable's name, value or secure flag. Builds that import the group get the new value.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.variables.update({ variable_group_id: '6581f4a2c7e3d90012b5a8e4', variable_id: '6581f4a2c7e3d90012b5a8f1', value: 'staging' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variable_group_id` | `string` | Yes | — |
+| `variable_id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `value` | `string \| null` | No | — |
+| `secure` | `boolean \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+

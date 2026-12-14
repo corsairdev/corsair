@@ -1,0 +1,954 @@
+---
+title: "WooCommerce API: Orders"
+sidebarTitle: "Orders"
+description: "WooCommerce API reference for Orders: 21 `woocommerce.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [WooCommerce API reference](/plugins/woocommerce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## batch
+
+`orders.batch`
+
+Create, update and delete up to 100 orders in one call
+
+**Risk:** `destructive`
+
+```ts
+await corsair.woocommerce.api.orders.batch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `create` | `Record<string, any>[]` | No | Records to create, each with the same fields as the create operation. |
+| `update` | `Record<string, any>[]` | No | Records to update, each with its `id` (settings: `id` and `value`) and the fields to change. |
+| `delete` | `number[]` | No | Ids of records to delete (permanently). |
+
+
+
+**Output:** `unknown`
+
+
+---
+
+## create
+
+`orders.create`
+
+Create an order with line items, billing and shipping addresses, shipping lines, fees, coupons and a status (no payment is taken; set_paid marks it paid)
+
+**Risk:** `write`
+
+```ts
+await corsair.woocommerce.api.orders.create({
+	payment_method: 'bacs',
+	set_paid: false,
+	billing: { first_name: 'Ada', last_name: 'Lovelace', email: 'ada@example.com' },
+	line_items: [{ product_id: 42, quantity: 2 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent_id` | `number` | No | Parent order ID. |
+| `created_via` | `string` | No | Shows where the order was created. |
+| `status` | `auto-draft \| pending \| processing \| on-hold \| completed \| cancelled \| refunded \| failed \| checkout-draft` | No | Order status. |
+| `currency` | `AED \| AFN \| ALL \| AMD \| ANG \| AOA \| ARS \| AUD \| AWG \| AZN \| BAM \| BBD \| BDT \| BGN \| BHD \| BIF \| BMD \| BND \| BOB \| BRL \| BSD \| BTC \| BTN \| BWP \| BYR \| BYN \| BZD \| CAD \| CDF \| CHF \| CHW \| CLP \| CNY \| COP \| CRC \| CUC \| CUP \| CVE \| CZK \| DJF \| DKK \| DOP \| DZD \| EGP \| ERN \| ETB \| EUR \| FJD \| FKP \| GBP \| GEL \| GGP \| GHS \| GIP \| GMD \| GNF \| GTQ \| GYD \| HKD \| HNL \| HRK \| HTG \| HUF \| IDR \| ILS \| IMP \| INR \| IQD \| IRR \| IRT \| ISK \| JEP \| JMD \| JOD \| JPY \| KES \| KGS \| KHR \| KMF \| KPW \| KRW \| KWD \| KYD \| KZT \| LAK \| LBP \| LKR \| LRD \| LSL \| LYD \| MAD \| MDL \| MGA \| MKD \| MMK \| MNT \| MOP \| MRU \| MUR \| MVR \| MWK \| MXN \| MYR \| MZN \| NAD \| NGN \| NIO \| NOK \| NPR \| NZD \| OMR \| PAB \| PEN \| PGK \| PHP \| PKR \| PLN \| PRB \| PYG \| QAR \| RON \| RSD \| RUB \| RWF \| SAR \| SBD \| SCR \| SDG \| SEK \| SGD \| SHP \| SLL \| SOS \| SRD \| SSP \| STN \| SYP \| SZL \| THB \| TJS \| TMT \| TND \| TOP \| TRY \| TTD \| TWD \| TZS \| UAH \| UGX \| USD \| UYU \| UZS \| VEF \| VES \| VND \| VUV \| WST \| XAF \| XCD \| XOF \| XPF \| YER \| ZAR \| ZMW` | No | Currency the order was created with, in ISO format. |
+| `customer_id` | `number` | No | User ID who owns the order. 0 for guests. |
+| `customer_note` | `string` | No | Note left by customer during checkout. |
+| `billing` | `object` | No | Billing address. |
+| `shipping` | `object` | No | Shipping address. |
+| `payment_method` | `string` | No | Payment method ID. |
+| `payment_method_title` | `string` | No | Payment method title. |
+| `transaction_id` | `string` | No | Unique transaction ID. |
+| `meta_data` | `object[]` | No | Meta data. |
+| `line_items` | `object[]` | No | Line items data. |
+| `shipping_lines` | `object[]` | No | Shipping lines data. |
+| `fee_lines` | `object[]` | No | Fee lines data. |
+| `coupon_lines` | `object[]` | No | Coupons line data. |
+| `set_paid` | `boolean` | No | Define if the order is paid. It will set the status to processing and reduce stock items. |
+| `manual_update` | `boolean` | No | Set the action as manual so that the order note registers as "added by user". |
+
+<AccordionGroup>
+<Accordion title="billing full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  company?: string,
+  address_1?: string,
+  address_2?: string,
+  city?: string,
+  state?: string,
+  postcode?: string,
+  country?: string,
+  email?: string | null,
+  phone?: string
+}
+```
+</Accordion>
+
+<Accordion title="shipping full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  company?: string,
+  address_1?: string,
+  address_2?: string,
+  city?: string,
+  state?: string,
+  postcode?: string,
+  country?: string
+}
+```
+</Accordion>
+
+<Accordion title="meta_data full type">
+
+```text
+{
+  key?: string,
+  value?: any
+}[]
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  name?: any,
+  parent_name?: string | null,
+  product_id?: any,
+  variation_id?: number,
+  quantity?: number,
+  tax_class?: string,
+  subtotal?: string,
+  total?: string,
+  meta_data?: {
+    key?: string,
+    value?: any
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="shipping_lines full type">
+
+```text
+{
+  method_title?: any,
+  method_id?: any,
+  instance_id?: string,
+  total?: string,
+  meta_data?: {
+    key?: string,
+    value?: any
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="fee_lines full type">
+
+```text
+{
+  name?: any,
+  tax_class?: string,
+  tax_status?: taxable | none,
+  total?: string,
+  meta_data?: {
+    key?: string,
+    value?: any
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="coupon_lines full type">
+
+```text
+{
+  code?: any,
+  meta_data?: {
+    key?: string,
+    value?: any
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `unknown`
+
+
+---
+
+## delete
+
+`orders.delete`
+
+Delete an order; without force true it goes to the trash
+
+**Risk:** `destructive`
+
+```ts
+await corsair.woocommerce.api.orders.delete({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier for the resource. |
+| `force` | `boolean` | No | Whether to bypass trash and force deletion. |
+
+
+
+**Output:** `unknown \| unknown`
+
+
+---
+
+## emailTemplates
+
+`orders.emailTemplates`
+
+List the emails that can be sent for an order
+
+**Risk:** `read`
+
+```ts
+await corsair.woocommerce.api.orders.emailTemplates({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier of the order. |
+
+
+
+**Output:** `unknown[]`
+
+
+---
+
+## get
+
+`orders.get`
+
+Get one order
+
+**Risk:** `read`
+
+```ts
+await corsair.woocommerce.api.orders.get({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier for the resource. |
+| `context` | `view \| edit` | No | Scope under which the request is made; determines fields present in response. |
+
+
+
+**Output:** `unknown`
+
+
+---
+
+## list
+
+`orders.list`
+
+List orders, one page at a time, with search and filters
+
+**Risk:** `read`
+
+```ts
+await corsair.woocommerce.api.orders.list({
+	status: ['processing'],
+	per_page: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `context` | `view \| edit` | No | Scope under which the request is made; determines fields present in response. |
+| `page` | `number` | No | Current page of the collection. |
+| `per_page` | `number` | No | Maximum number of items to be returned in result set. |
+| `search` | `string` | No | Limit results to those matching a string. |
+| `after` | `string` | No | Limit response to resources published after a given ISO8601 compliant date. |
+| `before` | `string` | No | Limit response to resources published before a given ISO8601 compliant date. |
+| `modified_after` | `string` | No | Limit response to resources modified after a given ISO8601 compliant date. |
+| `modified_before` | `string` | No | Limit response to resources modified before a given ISO8601 compliant date. |
+| `dates_are_gmt` | `boolean` | No | Whether to consider GMT post dates when limiting response by published or modified date. |
+| `exclude` | `number[]` | No | Ensure result set excludes specific IDs. |
+| `include` | `number[]` | No | Limit result set to specific ids. |
+| `offset` | `number` | No | Offset the result set by a specific number of items. |
+| `order` | `asc \| desc` | No | Order sort attribute ascending or descending. |
+| `orderby` | `date \| id \| include \| title \| slug \| modified` | No | Sort collection by object attribute. |
+| `parent` | `number[]` | No | Limit result set to those of particular parent IDs. |
+| `parent_exclude` | `number[]` | No | Limit result set to all items except those of a particular parent ID. |
+| `status` | `(any \| trash \| auto-draft \| pending \| processing \| on-hold \| completed \| cancelled \| refunded \| failed \| checkout-draft)[]` | No | Limit result set to orders which have specific statuses. |
+| `customer` | `number` | No | Limit result set to orders assigned a specific customer. |
+| `product` | `number` | No | Limit result set to orders assigned a specific product. |
+| `dp` | `number` | No | Number of decimal points to use in each resource. |
+| `order_item_display_meta` | `boolean` | No | Only show meta which is meant to be displayed for an order. |
+| `include_meta` | `string[]` | No | Limit meta_data to specific keys. |
+| `exclude_meta` | `string[]` | No | Ensure meta_data excludes specific keys. |
+| `created_via` | `string[]` | No | Limit result set to orders created via specific sources (e.g. checkout, admin). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `unknown[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set when this page came back full (per_page entries), null once a page comes back short. |
+
+
+
+---
+
+## notes.create
+
+`orders.notes.create`
+
+Add a note to an order; with customer_note true WooCommerce emails it to the customer
+
+**Risk:** `destructive`
+
+```ts
+await corsair.woocommerce.api.orders.notes.create({ order_id: 1001, note: 'Packed and ready to ship.', customer_note: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number` | Yes | The order ID. |
+| `note` | `string` | Yes | Order note content. |
+| `customer_note` | `boolean` | No | If true, the note will be shown to customers and they will be notified. If false, the note will be for admin reference only. |
+| `added_by_user` | `boolean` | No | If true, this note will be attributed to the current user. If false, the note will be attributed to the system. |
+
+
+
+**Output:** `unknown`
+
+
+---
+
+## notes.delete
+
+`orders.notes.delete`
+
+Delete a order note (WooCommerce needs force true)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.woocommerce.api.orders.notes.delete({ order_id: 1001, id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number` | Yes | The order ID. |
+| `id` | `number` | Yes | Unique identifier for the resource. |
+| `force` | `boolean` | No | Required to be true, as resource does not support trashing. |
+
+
+
+**Output:** `unknown \| unknown`
+
+
+---
+
+## notes.get
+
+`orders.notes.get`
+
+Get one order note
+
+**Risk:** `read`
+
+```ts
+await corsair.woocommerce.api.orders.notes.get({ order_id: 1001, id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number` | Yes | The order ID. |
+| `id` | `number` | Yes | Unique identifier for the resource. |
+| `context` | `view \| edit` | No | Scope under which the request is made; determines fields present in response. |
+
+
+
+**Output:** `unknown`
+
+
+---
+
+## notes.list
+
+`orders.notes.list`
+
+List the order notes of a order
+
+**Risk:** `read`
+
+```ts
+await corsair.woocommerce.api.orders.notes.list({ order_id: 1001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number` | Yes | The order ID. |
+| `context` | `view \| edit` | No | Scope under which the request is made; determines fields present in response. |
+| `type` | `any \| customer \| internal` | No | Limit result to customers or internal notes. |
+
+
+
+**Output:** `unknown[]`
+
+
+---
+
+## receipt.create
+
+`orders.receipt.create`
+
+Generate the receipt of an order
+
+**Risk:** `write`
+
+```ts
+await corsair.woocommerce.api.orders.receipt.create({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier of the order. |
+| `expiration_date` | `string` | No | Expiration date formatted as yyyy-mm-dd. |
+| `expiration_days` | `number` | No | Number of days to be added to the current date to get the expiration date. |
+| `force_new` | `boolean` | No | True to force the creation of a new receipt even if one already exists and has not expired yet. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## receipt.get
+
+`orders.receipt.get`
+
+Get the receipt of an order (a link to the rendered receipt)
+
+**Risk:** `read`
+
+```ts
+await corsair.woocommerce.api.orders.receipt.get({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier of the order. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## refunds.create
+
+`orders.refunds.create`
+
+Refund an order, in full or by line item; with api_refund true (the default) the payment gateway sends the money back
+
+**Risk:** `destructive`
+
+```ts
+await corsair.woocommerce.api.orders.refunds.create({
+	order_id: 1001,
+	amount: '10.00',
+	reason: 'Damaged in transit',
+	api_refund: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number` | Yes | The order ID. |
+| `amount` | `string` | No | Refund amount. |
+| `reason` | `string` | No | Reason for refund. |
+| `refunded_by` | `number` | No | User ID of user who created the refund. |
+| `meta_data` | `object[]` | No | Meta data. |
+| `shipping_lines` | `object[]` | No | Shipping lines data. |
+| `fee_lines` | `object[]` | No | Fee lines data. |
+| `api_refund` | `boolean` | No | When true, the payment gateway API is used to generate the refund. |
+| `api_restock` | `boolean` | No | When true, refunded items are restocked. |
+| `compute_totals` | `boolean` | No | When true, the server computes per-line refund amounts from quantities using the order's stored prices and taxes, validating the request against the order's refund history. Defaults to false, which preserves the pre-existing behavior of this endpoint. |
+
+<AccordionGroup>
+<Accordion title="meta_data full type">
+
+```text
+{
+  key?: string,
+  value?: any
+}[]
+```
+</Accordion>
+
+<Accordion title="shipping_lines full type">
+
+```text
+{
+  method_title?: any,
+  method_id?: any,
+  instance_id?: string,
+  total?: string,
+  meta_data?: {
+    key?: string,
+    value?: any
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="fee_lines full type">
+
+```text
+{
+  name?: any,
+  tax_class?: string,
+  tax_status?: taxable | none,
+  total?: string,
+  meta_data?: {
+    key?: string,
+    value?: any
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `unknown`
+
+
+---
+
+## refunds.delete
+
+`orders.refunds.delete`
+
+Delete a refund (WooCommerce needs force true)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.woocommerce.api.orders.refunds.delete({ order_id: 1001, id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number` | Yes | The order ID. |
+| `id` | `number` | Yes | Unique identifier for the resource. |
+| `force` | `boolean` | No | Required to be true, as resource does not support trashing. |
+
+
+
+**Output:** `unknown \| unknown`
+
+
+---
+
+## refunds.get
+
+`orders.refunds.get`
+
+Get one refund
+
+**Risk:** `read`
+
+```ts
+await corsair.woocommerce.api.orders.refunds.get({ order_id: 1001, id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number` | Yes | The order ID. |
+| `id` | `number` | Yes | Unique identifier for the resource. |
+| `context` | `view \| edit` | No | Scope under which the request is made; determines fields present in response. |
+
+
+
+**Output:** `unknown`
+
+
+---
+
+## refunds.list
+
+`orders.refunds.list`
+
+List the refunds of a order, one page at a time, with search and filters
+
+**Risk:** `read`
+
+```ts
+await corsair.woocommerce.api.orders.refunds.list({ order_id: 1001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number` | Yes | The order ID. |
+| `context` | `view \| edit` | No | Scope under which the request is made; determines fields present in response. |
+| `page` | `number` | No | Current page of the collection. |
+| `per_page` | `number` | No | Maximum number of items to be returned in result set. |
+| `search` | `string` | No | Limit results to those matching a string. |
+| `after` | `string` | No | Limit response to resources published after a given ISO8601 compliant date. |
+| `before` | `string` | No | Limit response to resources published before a given ISO8601 compliant date. |
+| `modified_after` | `string` | No | Limit response to resources modified after a given ISO8601 compliant date. |
+| `modified_before` | `string` | No | Limit response to resources modified before a given ISO8601 compliant date. |
+| `dates_are_gmt` | `boolean` | No | Whether to consider GMT post dates when limiting response by published or modified date. |
+| `exclude` | `number[]` | No | Ensure result set excludes specific IDs. |
+| `include` | `number[]` | No | Limit result set to specific ids. |
+| `offset` | `number` | No | Offset the result set by a specific number of items. |
+| `order` | `asc \| desc` | No | Order sort attribute ascending or descending. |
+| `orderby` | `date \| id \| include \| title \| slug \| modified` | No | Sort collection by object attribute. |
+| `parent` | `number[]` | No | Limit result set to those of particular parent IDs. |
+| `parent_exclude` | `number[]` | No | Limit result set to all items except those of a particular parent ID. |
+| `dp` | `number` | No | Number of decimal points to use in each resource. |
+| `order_item_display_meta` | `boolean` | No | Only show meta which is meant to be displayed for an order. |
+| `include_meta` | `string[]` | No | Limit meta_data to specific keys. |
+| `exclude_meta` | `string[]` | No | Ensure meta_data excludes specific keys. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `unknown[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set when this page came back full (per_page entries), null once a page comes back short. |
+
+
+
+---
+
+## refunds.preview
+
+`orders.refunds.preview`
+
+Work out a refund (amounts, taxes, line items) without creating it
+
+**Risk:** `read`
+
+```ts
+await corsair.woocommerce.api.orders.refunds.preview({
+	order_id: 1001,
+	line_items: [{ line_item_id: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number` | Yes | The order ID. |
+| `line_items` | `object[]` | Yes | Line items to include in the refund preview. |
+
+<AccordionGroup>
+<Accordion title="line_items full type">
+
+```text
+{
+  line_item_id: number,
+  quantity?: number,
+  refund_total?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `unknown`
+
+
+---
+
+## sendEmail
+
+`orders.sendEmail`
+
+Send one of the order emails (an invoice, a status email) to the customer or another address
+
+**Risk:** `destructive`
+
+```ts
+await corsair.woocommerce.api.orders.sendEmail({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier of the order. |
+| `email` | `string` | No | Email address to send the order details to. |
+| `force_email_update` | `boolean` | No | Whether to update the billing email of the order, even if it already has one. |
+| `template_id` | `new_order \| cancelled_order \| customer_cancelled_order \| failed_order \| customer_failed_order \| customer_on_hold_order \| customer_processing_order \| customer_completed_order \| customer_refunded_order \| customer_invoice \| customer_note \| customer_reset_password \| customer_new_account \| admin_payment_gateway_enabled \| customer_pos_completed_order \| customer_pos_refunded_order \| customer_verify_email` | No | The email template to use. If omitted, the best template is auto-selected based on order status. |
+
+
+
+**Output:** `unknown`
+
+
+---
+
+## sendOrderDetails
+
+`orders.sendOrderDetails`
+
+Email the order details (invoice) to the customer
+
+**Risk:** `destructive`
+
+```ts
+await corsair.woocommerce.api.orders.sendOrderDetails({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier of the order. |
+| `email` | `string` | No | Email address to send the order details to. |
+| `force_email_update` | `boolean` | No | Whether to update the billing email of the order, even if it already has one. |
+
+
+
+**Output:** `unknown`
+
+
+---
+
+## statuses
+
+`orders.statuses`
+
+List the order statuses the store uses, core and custom
+
+**Risk:** `read`
+
+```ts
+await corsair.woocommerce.api.orders.statuses({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `unknown[]`
+
+
+---
+
+## update
+
+`orders.update`
+
+Update an order: status (processing, completed, cancelled ...), addresses, line items, notes and meta; only the fields you pass change
+
+**Risk:** `write`
+
+```ts
+await corsair.woocommerce.api.orders.update({ id: 1001, status: 'completed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier for the resource. |
+| `parent_id` | `number` | No | Parent order ID. |
+| `created_via` | `string` | No | Shows where the order was created. |
+| `status` | `auto-draft \| pending \| processing \| on-hold \| completed \| cancelled \| refunded \| failed \| checkout-draft` | No | Order status. |
+| `currency` | `AED \| AFN \| ALL \| AMD \| ANG \| AOA \| ARS \| AUD \| AWG \| AZN \| BAM \| BBD \| BDT \| BGN \| BHD \| BIF \| BMD \| BND \| BOB \| BRL \| BSD \| BTC \| BTN \| BWP \| BYR \| BYN \| BZD \| CAD \| CDF \| CHF \| CHW \| CLP \| CNY \| COP \| CRC \| CUC \| CUP \| CVE \| CZK \| DJF \| DKK \| DOP \| DZD \| EGP \| ERN \| ETB \| EUR \| FJD \| FKP \| GBP \| GEL \| GGP \| GHS \| GIP \| GMD \| GNF \| GTQ \| GYD \| HKD \| HNL \| HRK \| HTG \| HUF \| IDR \| ILS \| IMP \| INR \| IQD \| IRR \| IRT \| ISK \| JEP \| JMD \| JOD \| JPY \| KES \| KGS \| KHR \| KMF \| KPW \| KRW \| KWD \| KYD \| KZT \| LAK \| LBP \| LKR \| LRD \| LSL \| LYD \| MAD \| MDL \| MGA \| MKD \| MMK \| MNT \| MOP \| MRU \| MUR \| MVR \| MWK \| MXN \| MYR \| MZN \| NAD \| NGN \| NIO \| NOK \| NPR \| NZD \| OMR \| PAB \| PEN \| PGK \| PHP \| PKR \| PLN \| PRB \| PYG \| QAR \| RON \| RSD \| RUB \| RWF \| SAR \| SBD \| SCR \| SDG \| SEK \| SGD \| SHP \| SLL \| SOS \| SRD \| SSP \| STN \| SYP \| SZL \| THB \| TJS \| TMT \| TND \| TOP \| TRY \| TTD \| TWD \| TZS \| UAH \| UGX \| USD \| UYU \| UZS \| VEF \| VES \| VND \| VUV \| WST \| XAF \| XCD \| XOF \| XPF \| YER \| ZAR \| ZMW` | No | Currency the order was created with, in ISO format. |
+| `customer_id` | `number` | No | User ID who owns the order. 0 for guests. |
+| `customer_note` | `string` | No | Note left by customer during checkout. |
+| `billing` | `object` | No | Billing address. |
+| `shipping` | `object` | No | Shipping address. |
+| `payment_method` | `string` | No | Payment method ID. |
+| `payment_method_title` | `string` | No | Payment method title. |
+| `transaction_id` | `string` | No | Unique transaction ID. |
+| `meta_data` | `object[]` | No | Meta data. |
+| `line_items` | `object[]` | No | Line items data. |
+| `shipping_lines` | `object[]` | No | Shipping lines data. |
+| `fee_lines` | `object[]` | No | Fee lines data. |
+| `coupon_lines` | `object[]` | No | Coupons line data. |
+| `set_paid` | `boolean` | No | Define if the order is paid. It will set the status to processing and reduce stock items. |
+| `manual_update` | `boolean` | No | Set the action as manual so that the order note registers as "added by user". |
+
+<AccordionGroup>
+<Accordion title="billing full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  company?: string,
+  address_1?: string,
+  address_2?: string,
+  city?: string,
+  state?: string,
+  postcode?: string,
+  country?: string,
+  email?: string | null,
+  phone?: string
+}
+```
+</Accordion>
+
+<Accordion title="shipping full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  company?: string,
+  address_1?: string,
+  address_2?: string,
+  city?: string,
+  state?: string,
+  postcode?: string,
+  country?: string
+}
+```
+</Accordion>
+
+<Accordion title="meta_data full type">
+
+```text
+{
+  key?: string,
+  value?: any
+}[]
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  name?: any,
+  parent_name?: string | null,
+  product_id?: any,
+  variation_id?: number,
+  quantity?: number,
+  tax_class?: string,
+  subtotal?: string,
+  total?: string,
+  meta_data?: {
+    key?: string,
+    value?: any
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="shipping_lines full type">
+
+```text
+{
+  method_title?: any,
+  method_id?: any,
+  instance_id?: string,
+  total?: string,
+  meta_data?: {
+    key?: string,
+    value?: any
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="fee_lines full type">
+
+```text
+{
+  name?: any,
+  tax_class?: string,
+  tax_status?: taxable | none,
+  total?: string,
+  meta_data?: {
+    key?: string,
+    value?: any
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="coupon_lines full type">
+
+```text
+{
+  code?: any,
+  meta_data?: {
+    key?: string,
+    value?: any
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `unknown`
+
+
+---
+

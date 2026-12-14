@@ -1,0 +1,347 @@
+---
+title: "Boat API: Ci"
+sidebarTitle: "Ci"
+description: "Boat API reference for Ci: 5 `boat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Boat API reference](/plugins/boat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## connectGithub
+
+`ci.connectGithub`
+
+Connect GitHub for CI. Returns a GitHub URL to install the boat CI app, or to authorize an existing installation when account is set. An owner of the GitHub organization must complete authorization and confirm the boat account. Jobs bill org or the wallet in scope. Needs an API key with account.admin. An organization API key gets 403 api_key_org_forbidden here (live 11-28): it needs a personal account key.
+
+**Risk:** `write`
+
+```ts
+await corsair.boat.api.ci.connectGithub({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | No | The organization whose wallet pays for the jobs. Omit for the wallet in scope. |
+| `account` | `string` | No | GitHub organization or user login. Set this to authorize and link an existing installation. Omit it to install the app. |
+| `orgApp` | `boolean` | No | Install Boat CI for orgs instead. It needs only the organization permission Self-hosted runners, not repository Administration. GitHub organizations only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `type` | `string & string \| null` | No | — |
+| `installUrl` | `string \| null` | No | Open it in a browser to install the app or authorize an existing installation. Valid 30 minutes. |
+
+
+
+---
+
+## getJob
+
+`ci.getJob`
+
+Get CI job. One job with its wait, run time, cost, sandbox and error. Needs an API key with account.read. A personal key with the admin preset got 403 api_key_action_forbidden (live 11-28). An organization API key gets 403 api_key_org_forbidden here (live 11-28): it needs a personal account key.
+
+**Risk:** `read`
+
+```ts
+await corsair.boat.api.ci.getJob({ jobId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | GitHub workflow job id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `type` | `string & string \| null` | No | — |
+| `job` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  id?: string | null,
+  repo?: string | null,
+  runId?: string | null,
+  jobName?: string | null,
+  workflowName?: string | null | null,
+  headBranch?: string | null | null,
+  headSha?: string | null | null,
+  htmlUrl?: string | null | null,
+  label?: string | null,
+  machineClass?: string | null,
+  state?: string | null,
+  error?: string | null | null,
+  sandboxId?: string | null | null,
+  sandboxState?: string | null | null,
+  queuedAt?: string | null,
+  runStartedAt?: string | null | null,
+  finishedAt?: string | null | null,
+  waitSeconds?: number | null | null,
+  runSeconds?: number | null | null,
+  costDollars?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getJobLog
+
+`ci.getJobLog`
+
+Get CI job log. The job's log from GitHub, up to the last 1 MB. Poll it while the job runs. Needs an API key with account.read. A personal key with the admin preset got 403 api_key_action_forbidden (live 11-28). An organization API key gets 403 api_key_org_forbidden here (live 11-28): it needs a personal account key.
+
+**Risk:** `read`
+
+```ts
+await corsair.boat.api.ci.getJobLog({ jobId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | GitHub workflow job id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `type` | `string & string \| null` | No | — |
+| `log` | `string \| null` | No | The GitHub log, one timestamped line each, last 1 MB. Empty before the job starts. |
+
+
+
+---
+
+## getOverview
+
+`ci.getOverview`
+
+Get CI overview. GitHub Actions on boat (runs-on: boat): the setup steps and the next one, jobs boat did not run and why, the linked GitHub accounts with every repository they can see, 7-day stats, and the jobs. The same data as the dashboard's CI tab and boat ci. An organization API key gets 403 api_key_org_forbidden here (live 11-28): it needs a personal account key.
+
+**Risk:** `read`
+
+```ts
+await corsair.boat.api.ci.getOverview({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `string` | No | Only this GitHub account (organization or user login). |
+| `repo` | `string` | No | Only this repository, as owner/name. |
+| `state` | `all \| active \| failed` | No | active = queued or running. failed = failed, never started, or refused. |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `type` | `string & string \| null` | No | — |
+| `setup` | `object \| null` | No | The four setup steps, the next one to do, and jobs boat did not run (grouped by repository and reason). |
+| `installations` | `object[] \| null` | No | — |
+| `filter` | `object \| null` | No | — |
+| `counts` | `object \| null` | No | Jobs in the last 7 days in the account and repo scope, per state tab. |
+| `stats` | `object \| null` | No | — |
+| `jobs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="setup full type">
+
+```text
+{
+  complete?: boolean | null,
+  next?: string | null | null,
+  steps?: {
+    id?: string | null,
+    title?: string | null,
+    done?: boolean | null,
+    detail?: string | null
+  }[] | null,
+  problems?: {
+    jobId?: string | null,
+    repo?: string | null,
+    message?: string | null,
+    at?: string | null,
+    count?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="installations full type">
+
+```text
+{
+  id?: string | null,
+  accountLogin?: string | null,
+  accountType?: string | null,
+  teamId?: string | null | null,
+  allowPublicRepos?: boolean | null,
+  publicRepoUsers?: string[] | null,
+  manageUrl?: string | null,
+  repositories?: {
+    fullName?: string | null,
+    private?: boolean | null,
+    htmlUrl?: string | null,
+    status?: string | null,
+    jobs7d?: number | null,
+    lastState?: string | null | null,
+    lastAt?: string | null | null,
+    lastError?: string | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+  account?: string | null | null,
+  repo?: string | null | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="counts full type">
+
+```text
+{
+  all?: number | null,
+  active?: number | null,
+  failed?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stats full type">
+
+```text
+{
+  jobs?: number | null,
+  running?: number | null,
+  successRate?: number | null | null,
+  medianWaitSeconds?: number | null | null,
+  medianRunSeconds?: number | null | null,
+  costDollars?: number | null,
+  perDay?: {
+    day?: string | null,
+    success?: number | null,
+    failure?: number | null,
+    other?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jobs full type">
+
+```text
+{
+  id?: string | null,
+  repo?: string | null,
+  runId?: string | null,
+  jobName?: string | null,
+  workflowName?: string | null | null,
+  headBranch?: string | null | null,
+  headSha?: string | null | null,
+  htmlUrl?: string | null | null,
+  label?: string | null,
+  machineClass?: string | null,
+  state?: string | null,
+  error?: string | null | null,
+  sandboxId?: string | null | null,
+  sandboxState?: string | null | null,
+  queuedAt?: string | null,
+  runStartedAt?: string | null | null,
+  finishedAt?: string | null | null,
+  waitSeconds?: number | null | null,
+  runSeconds?: number | null | null,
+  costDollars?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setPublicRepos
+
+`ci.setPublicRepos`
+
+Set CI public repositories. Turns jobs from a linked account's public repositories on or off, and sets the GitHub users whose runs may use boat there. A run is allowed only when both its author and the user who started it (a re-run) are on the list. Each user is checked on GitHub. Lets runs from those repositories bill the account. An organization API key gets 403 api_key_org_forbidden here (live 11-28): it needs a personal account key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.boat.api.ci.setPublicRepos({ account: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `string` | Yes | The linked GitHub account (login) or installation ID. |
+| `allow` | `boolean` | No | true = jobs from public repositories run. Omit to keep the current value. |
+| `users` | `string \| string[]` | No | GitHub users allowed: "alice, @bob" or a list. Commas, spaces, @ and profile URLs are accepted. "" = anyone. Omit to keep the current list. |
+| `dryRun` | `boolean` | No | Only check the users on GitHub; change nothing. |
+| `org` | `string` | No | The organization in scope. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `type` | `string & string \| null` | No | — |
+| `allowPublicRepos` | `boolean \| null` | No | — |
+| `publicRepoUsers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="publicRepoUsers full type">
+
+```text
+{
+  login?: string | null,
+  avatarUrl?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

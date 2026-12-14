@@ -1,0 +1,838 @@
+---
+title: "PlanetScale API: Insights Agent Runs"
+sidebarTitle: "Insights Agent Runs"
+description: "PlanetScale API reference for Insights Agent Runs: 4 `planetscale.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PlanetScale API reference](/plugins/planetscale/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelInsightsAgentRun
+
+`insightsAgentRuns.cancelInsightsAgentRun`
+
+Cancel an Insights Agent run.
+
+**Risk:** `write`
+
+```ts
+await corsair.planetscale.api.insightsAgentRuns.cancelInsightsAgentRun({
+	organization: 'myorg',
+	database: 'bookstore',
+	branch: 'main',
+	number: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+| `number` | `number` | Yes | The Insights Agent run number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The Insights agent run ID |
+| `number` | `number \| null` | No | The number of the Insights agent run |
+| `run_type` | `string \| null` | No | The work performed by the run |
+| `state` | `string \| null` | No | The run state |
+| `outcome` | `string \| null \| null` | No | What a completed run produced: changed code, branch tuning suggestions, or no change |
+| `title` | `string \| null \| null` | No | The agent result title |
+| `summary` | `string \| null \| null` | No | The summary of the run |
+| `html_summary` | `string \| null \| null` | No | The summary rendered as sanitized HTML |
+| `failure_message` | `string \| null \| null` | No | Why the run failed or was cancelled |
+| `html_url` | `string \| null` | No | The PlanetScale app URL for the run |
+| `actor` | `object \| null` | No | — |
+| `branch` | `object \| null` | No | — |
+| `schedule` | `object \| null` | No | — |
+| `repository` | `object \| null` | No | The repository snapshot and analyzed commit, null when the run has no repository |
+| `query_patterns` | `object[] \| null` | No | — |
+| `schema_recommendations` | `object[] \| null` | No | — |
+| `pull_request` | `object \| null` | No | — |
+| `suggestions` | `object[] \| null` | No | — |
+| `cost` | `string \| null \| null` | No | The run cost |
+| `agent_model` | `string \| null` | No | The model the agent used |
+| `attempt` | `number \| null \| null` | No | The run's latest attempt, starting at 1, once it has reported a stage |
+| `stages` | `object[] \| null` | No | — |
+| `feedback_requested` | `boolean \| null \| null` | No | Whether the caller can rate the run |
+| `feedback` | `object \| null` | No | — |
+| `submitted_at` | `string \| null \| null` | No | When the run was sent to the agent |
+| `started_at` | `string \| null \| null` | No | When execution started |
+| `finished_at` | `string \| null \| null` | No | When execution finished |
+| `created_at` | `string \| null` | No | When the run was created |
+| `updated_at` | `string \| null` | No | When the run was last updated |
+
+<AccordionGroup>
+<Accordion title="actor full type">
+
+```text
+{
+  id?: string | null,
+  display_name?: string | null,
+  avatar_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  id?: string | null,
+  run_type?: string | null,
+  enabled?: boolean | null,
+  frequency_unit?: string | null,
+  schedule_time?: string | null,
+  time_zone?: string | null,
+  day_of_week?: number | null | null,
+  day_of_month?: number | null | null,
+  next_run_at?: string | null | null,
+  actor?: {
+    id?: string | null,
+    display_name?: string | null,
+    avatar_url?: string | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="repository full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="query_patterns full type">
+
+```text
+{
+  fingerprint?: string | null,
+  keyspace?: string | null,
+  normalized_sql?: string | null | null,
+  normalized_sql_highlighted?: string | null | null,
+  html_url?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="schema_recommendations full type">
+
+```text
+{
+  id?: string | null,
+  number?: number | null,
+  title?: string | null,
+  state?: string | null,
+  html_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pull_request full type">
+
+```text
+{
+  number?: number | null,
+  url?: string | null,
+  state?: string | null,
+  merged_at?: string | null | null,
+  closed_at?: string | null | null,
+  deploy_request?: {
+    id?: string | null,
+    number?: number | null,
+    html_url?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="suggestions full type">
+
+```text
+{
+  id?: string | null,
+  kind?: string | null,
+  target?: {
+  } | null,
+  parameter?: {
+  } | null | null,
+  current_value?: string | null | null,
+  proposed_value?: string | null,
+  rationale?: string | null,
+  html_rationale?: string | null,
+  evidence?: {
+  }[] | null,
+  risk?: string | null,
+  restart_required?: boolean | null,
+  monthly_cost_delta_cents?: number | null | null,
+  state?: string | null,
+  expires_at?: string | null,
+  error?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="stages full type">
+
+```text
+{
+  name?: string | null,
+  status?: string | null,
+  message?: string | null | null,
+  started_at?: string | null,
+  finished_at?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="feedback full type">
+
+```text
+{
+  rating?: string | null,
+  reason?: string | null | null,
+  note?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`insightsAgentRuns.create`
+
+Create an Insights Agent run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planetscale.api.insightsAgentRuns.create({ organization: 'myorg', database: 'bookstore', branch: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+| `query_patterns` | `string[]` | No | The slow query patterns to review, each identified by its fingerprint and keyspace |
+| `schema_recommendations` | `string[]` | No | The numbers of the schema recommendations to implement |
+| `run_type` | `schema_recommendation \| slow_query \| branch_tuning` | No | The work the run performs. Branch tuning runs take no targets. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The Insights agent run ID |
+| `number` | `number \| null` | No | The number of the Insights agent run |
+| `run_type` | `string \| null` | No | The work performed by the run |
+| `state` | `string \| null` | No | The run state |
+| `outcome` | `string \| null \| null` | No | What a completed run produced: changed code, branch tuning suggestions, or no change |
+| `title` | `string \| null \| null` | No | The agent result title |
+| `summary` | `string \| null \| null` | No | The summary of the run |
+| `html_summary` | `string \| null \| null` | No | The summary rendered as sanitized HTML |
+| `failure_message` | `string \| null \| null` | No | Why the run failed or was cancelled |
+| `html_url` | `string \| null` | No | The PlanetScale app URL for the run |
+| `actor` | `object \| null` | No | — |
+| `branch` | `object \| null` | No | — |
+| `schedule` | `object \| null` | No | — |
+| `repository` | `object \| null` | No | The repository snapshot and analyzed commit, null when the run has no repository |
+| `query_patterns` | `object[] \| null` | No | — |
+| `schema_recommendations` | `object[] \| null` | No | — |
+| `pull_request` | `object \| null` | No | — |
+| `suggestions` | `object[] \| null` | No | — |
+| `cost` | `string \| null \| null` | No | The run cost |
+| `agent_model` | `string \| null` | No | The model the agent used |
+| `attempt` | `number \| null \| null` | No | The run's latest attempt, starting at 1, once it has reported a stage |
+| `stages` | `object[] \| null` | No | — |
+| `feedback_requested` | `boolean \| null \| null` | No | Whether the caller can rate the run |
+| `feedback` | `object \| null` | No | — |
+| `submitted_at` | `string \| null \| null` | No | When the run was sent to the agent |
+| `started_at` | `string \| null \| null` | No | When execution started |
+| `finished_at` | `string \| null \| null` | No | When execution finished |
+| `created_at` | `string \| null` | No | When the run was created |
+| `updated_at` | `string \| null` | No | When the run was last updated |
+
+<AccordionGroup>
+<Accordion title="actor full type">
+
+```text
+{
+  id?: string | null,
+  display_name?: string | null,
+  avatar_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  id?: string | null,
+  run_type?: string | null,
+  enabled?: boolean | null,
+  frequency_unit?: string | null,
+  schedule_time?: string | null,
+  time_zone?: string | null,
+  day_of_week?: number | null | null,
+  day_of_month?: number | null | null,
+  next_run_at?: string | null | null,
+  actor?: {
+    id?: string | null,
+    display_name?: string | null,
+    avatar_url?: string | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="repository full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="query_patterns full type">
+
+```text
+{
+  fingerprint?: string | null,
+  keyspace?: string | null,
+  normalized_sql?: string | null | null,
+  normalized_sql_highlighted?: string | null | null,
+  html_url?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="schema_recommendations full type">
+
+```text
+{
+  id?: string | null,
+  number?: number | null,
+  title?: string | null,
+  state?: string | null,
+  html_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pull_request full type">
+
+```text
+{
+  number?: number | null,
+  url?: string | null,
+  state?: string | null,
+  merged_at?: string | null | null,
+  closed_at?: string | null | null,
+  deploy_request?: {
+    id?: string | null,
+    number?: number | null,
+    html_url?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="suggestions full type">
+
+```text
+{
+  id?: string | null,
+  kind?: string | null,
+  target?: {
+  } | null,
+  parameter?: {
+  } | null | null,
+  current_value?: string | null | null,
+  proposed_value?: string | null,
+  rationale?: string | null,
+  html_rationale?: string | null,
+  evidence?: {
+  }[] | null,
+  risk?: string | null,
+  restart_required?: boolean | null,
+  monthly_cost_delta_cents?: number | null | null,
+  state?: string | null,
+  expires_at?: string | null,
+  error?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="stages full type">
+
+```text
+{
+  name?: string | null,
+  status?: string | null,
+  message?: string | null | null,
+  started_at?: string | null,
+  finished_at?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="feedback full type">
+
+```text
+{
+  rating?: string | null,
+  reason?: string | null | null,
+  note?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`insightsAgentRuns.get`
+
+Get an Insights Agent run.
+
+**Risk:** `read`
+
+```ts
+await corsair.planetscale.api.insightsAgentRuns.get({
+	organization: 'myorg',
+	database: 'bookstore',
+	branch: 'main',
+	number: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+| `number` | `number` | Yes | The Insights Agent run number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The Insights agent run ID |
+| `number` | `number \| null` | No | The number of the Insights agent run |
+| `run_type` | `string \| null` | No | The work performed by the run |
+| `state` | `string \| null` | No | The run state |
+| `outcome` | `string \| null \| null` | No | What a completed run produced: changed code, branch tuning suggestions, or no change |
+| `title` | `string \| null \| null` | No | The agent result title |
+| `summary` | `string \| null \| null` | No | The summary of the run |
+| `html_summary` | `string \| null \| null` | No | The summary rendered as sanitized HTML |
+| `failure_message` | `string \| null \| null` | No | Why the run failed or was cancelled |
+| `html_url` | `string \| null` | No | The PlanetScale app URL for the run |
+| `actor` | `object \| null` | No | — |
+| `branch` | `object \| null` | No | — |
+| `schedule` | `object \| null` | No | — |
+| `repository` | `object \| null` | No | The repository snapshot and analyzed commit, null when the run has no repository |
+| `query_patterns` | `object[] \| null` | No | — |
+| `schema_recommendations` | `object[] \| null` | No | — |
+| `pull_request` | `object \| null` | No | — |
+| `suggestions` | `object[] \| null` | No | — |
+| `cost` | `string \| null \| null` | No | The run cost |
+| `agent_model` | `string \| null` | No | The model the agent used |
+| `attempt` | `number \| null \| null` | No | The run's latest attempt, starting at 1, once it has reported a stage |
+| `stages` | `object[] \| null` | No | — |
+| `feedback_requested` | `boolean \| null \| null` | No | Whether the caller can rate the run |
+| `feedback` | `object \| null` | No | — |
+| `submitted_at` | `string \| null \| null` | No | When the run was sent to the agent |
+| `started_at` | `string \| null \| null` | No | When execution started |
+| `finished_at` | `string \| null \| null` | No | When execution finished |
+| `created_at` | `string \| null` | No | When the run was created |
+| `updated_at` | `string \| null` | No | When the run was last updated |
+
+<AccordionGroup>
+<Accordion title="actor full type">
+
+```text
+{
+  id?: string | null,
+  display_name?: string | null,
+  avatar_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  id?: string | null,
+  run_type?: string | null,
+  enabled?: boolean | null,
+  frequency_unit?: string | null,
+  schedule_time?: string | null,
+  time_zone?: string | null,
+  day_of_week?: number | null | null,
+  day_of_month?: number | null | null,
+  next_run_at?: string | null | null,
+  actor?: {
+    id?: string | null,
+    display_name?: string | null,
+    avatar_url?: string | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="repository full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="query_patterns full type">
+
+```text
+{
+  fingerprint?: string | null,
+  keyspace?: string | null,
+  normalized_sql?: string | null | null,
+  normalized_sql_highlighted?: string | null | null,
+  html_url?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="schema_recommendations full type">
+
+```text
+{
+  id?: string | null,
+  number?: number | null,
+  title?: string | null,
+  state?: string | null,
+  html_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pull_request full type">
+
+```text
+{
+  number?: number | null,
+  url?: string | null,
+  state?: string | null,
+  merged_at?: string | null | null,
+  closed_at?: string | null | null,
+  deploy_request?: {
+    id?: string | null,
+    number?: number | null,
+    html_url?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="suggestions full type">
+
+```text
+{
+  id?: string | null,
+  kind?: string | null,
+  target?: {
+  } | null,
+  parameter?: {
+  } | null | null,
+  current_value?: string | null | null,
+  proposed_value?: string | null,
+  rationale?: string | null,
+  html_rationale?: string | null,
+  evidence?: {
+  }[] | null,
+  risk?: string | null,
+  restart_required?: boolean | null,
+  monthly_cost_delta_cents?: number | null | null,
+  state?: string | null,
+  expires_at?: string | null,
+  error?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="stages full type">
+
+```text
+{
+  name?: string | null,
+  status?: string | null,
+  message?: string | null | null,
+  started_at?: string | null,
+  finished_at?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="feedback full type">
+
+```text
+{
+  rating?: string | null,
+  reason?: string | null | null,
+  note?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`insightsAgentRuns.list`
+
+List Insights Agent runs.
+
+**Risk:** `read`
+
+```ts
+await corsair.planetscale.api.insightsAgentRuns.list({ organization: 'myorg', database: 'bookstore', branch: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+| `fingerprint` | `string` | No | Only return runs for the slow query with this fingerprint |
+| `keyspace` | `string` | No | Only return runs for the slow query in this keyspace. Requires :fingerprint to also be set |
+| `schema_recommendation` | `number` | No | Only return runs for the schema recommendation with this number |
+| `page` | `number` | No | If provided, specifies the page offset of returned results |
+| `per_page` | `number` | No | If provided, specifies the number of returned results |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | The response type. Always "list" for paginated responses. |
+| `current_page` | `number \| null` | No | The current page number |
+| `per_page` | `number \| null` | No | The maximum number of results per page |
+| `next_page` | `number \| null \| null` | No | The next page number, or null when this is the last page |
+| `next_page_url` | `string \| null \| null` | No | The next page of results, or null when this is the last page |
+| `prev_page` | `number \| null \| null` | No | The previous page number, or null when this is the first page |
+| `prev_page_url` | `string \| null \| null` | No | The previous page of results, or null when this is the first page |
+| `total_count` | `number \| null` | No | The total number of matching results |
+| `total_pages` | `number \| null` | No | The total number of pages of matching results |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  number?: number | null,
+  run_type?: string | null,
+  state?: string | null,
+  outcome?: string | null | null,
+  title?: string | null | null,
+  summary?: string | null | null,
+  html_summary?: string | null | null,
+  failure_message?: string | null | null,
+  html_url?: string | null,
+  actor?: {
+    id?: string | null,
+    display_name?: string | null,
+    avatar_url?: string | null
+  } | null,
+  branch?: {
+    id?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    deleted_at?: string | null | null
+  } | null,
+  schedule?: {
+    id?: string | null,
+    run_type?: string | null,
+    enabled?: boolean | null,
+    frequency_unit?: string | null,
+    schedule_time?: string | null,
+    time_zone?: string | null,
+    day_of_week?: number | null | null,
+    day_of_month?: number | null | null,
+    next_run_at?: string | null | null,
+    actor?: {
+      id?: string | null,
+      display_name?: string | null,
+      avatar_url?: string | null
+    } | null
+  } | null | null,
+  repository?: {
+  } | null | null,
+  query_patterns?: {
+    fingerprint?: string | null,
+    keyspace?: string | null,
+    normalized_sql?: string | null | null,
+    normalized_sql_highlighted?: string | null | null,
+    html_url?: string | null,
+    url?: string | null
+  }[] | null,
+  schema_recommendations?: {
+    id?: string | null,
+    number?: number | null,
+    title?: string | null,
+    state?: string | null,
+    html_url?: string | null
+  }[] | null,
+  pull_request?: {
+    number?: number | null,
+    url?: string | null,
+    state?: string | null,
+    merged_at?: string | null | null,
+    closed_at?: string | null | null,
+    deploy_request?: {
+      id?: string | null,
+      number?: number | null,
+      html_url?: string | null
+    } | null | null
+  } | null | null,
+  suggestions?: {
+    id?: string | null,
+    kind?: string | null,
+    target?: {
+    } | null,
+    parameter?: {
+    } | null | null,
+    current_value?: string | null | null,
+    proposed_value?: string | null,
+    rationale?: string | null,
+    html_rationale?: string | null,
+    evidence?: {
+    }[] | null,
+    risk?: string | null,
+    restart_required?: boolean | null,
+    monthly_cost_delta_cents?: number | null | null,
+    state?: string | null,
+    expires_at?: string | null,
+    error?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  cost?: string | null | null,
+  agent_model?: string | null,
+  attempt?: number | null | null,
+  stages?: {
+    name?: string | null,
+    status?: string | null,
+    message?: string | null | null,
+    started_at?: string | null,
+    finished_at?: string | null | null
+  }[] | null | null,
+  feedback_requested?: boolean | null | null,
+  feedback?: {
+    rating?: string | null,
+    reason?: string | null | null,
+    note?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null | null,
+  submitted_at?: string | null | null,
+  started_at?: string | null | null,
+  finished_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

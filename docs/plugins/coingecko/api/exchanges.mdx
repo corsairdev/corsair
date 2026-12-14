@@ -1,0 +1,320 @@
+---
+title: "CoinGecko API: Exchanges"
+sidebarTitle: "Exchanges"
+description: "CoinGecko API reference for Exchanges: 5 `coingecko.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CoinGecko API reference](/plugins/coingecko/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`exchanges.get`
+
+Query exchange's data (name, year established, country, etc.), exchange volume in BTC and top 100 tickers based on exchange's ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.coingecko.api.exchanges.get({ id: 'binance' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Exchange ID. *refers to [`/exchanges/list`](/reference/exchanges-list). |
+| `dex_pair_format` | `contract_address \| symbol` | No | Set to `symbol` to display DEX pair base and target as symbols. Default: `contract_address` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Exchange name |
+| `year_established` | `number \| null \| null` | No | Year the exchange was established |
+| `country` | `string \| null \| null` | No | Country where the exchange is based |
+| `description` | `string \| null` | No | Exchange description |
+| `url` | `string \| null` | No | Exchange website URL |
+| `image` | `string \| null` | No | Exchange logo URL |
+| `facebook_url` | `string \| null` | No | Facebook URL |
+| `reddit_url` | `string \| null` | No | Reddit URL |
+| `telegram_url` | `string \| null` | No | Telegram URL |
+| `slack_url` | `string \| null` | No | Slack URL |
+| `other_url_1` | `string \| null` | No | Other URL 1 |
+| `other_url_2` | `string \| null` | No | Other URL 2 |
+| `twitter_handle` | `string \| null` | No | Twitter handle |
+| `has_trading_incentive` | `boolean \| null` | No | Whether the exchange has trading incentive |
+| `centralized` | `boolean \| null` | No | Whether the exchange is centralized |
+| `public_notice` | `string \| null` | No | Public notice |
+| `alert_notice` | `string \| null` | No | Alert notice |
+| `trust_score` | `number \| null \| null` | No | Exchange trust score |
+| `trust_score_rank` | `number \| null \| null` | No | Exchange trust score rank |
+| `coins` | `number \| null` | No | Number of coins listed |
+| `pairs` | `number \| null` | No | Number of trading pairs |
+| `trade_volume_24h_btc` | `number \| null` | No | Exchange 24h trading volume in BTC |
+| `tickers` | `object[] \| null` | No | Exchange tickers |
+| `status_updates` | `object[] \| null` | No | Status updates |
+
+<AccordionGroup>
+<Accordion title="tickers full type">
+
+```text
+{
+  base?: string | null,
+  target?: string | null,
+  market?: {
+    name?: string | null,
+    identifier?: string | null,
+    has_trading_incentive?: boolean | null
+  } | null,
+  last?: number | null,
+  volume?: number | null,
+  converted_last?: {
+    btc?: number | null,
+    eth?: number | null,
+    usd?: number | null
+  } | null,
+  converted_volume?: {
+    btc?: number | null,
+    eth?: number | null,
+    usd?: number | null
+  } | null,
+  trust_score?: string | null | null,
+  bid_ask_spread_percentage?: number | null,
+  timestamp?: string | null,
+  last_traded_at?: string | null,
+  last_fetch_at?: string | null,
+  is_anomaly?: boolean | null,
+  is_stale?: boolean | null,
+  trade_url?: string | null,
+  token_info_url?: string | null | null,
+  coin_id?: string | null,
+  target_coin_id?: string | null,
+  coin_mcap_usd?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="status_updates full type">
+
+```text
+{
+  description?: string | null,
+  category?: string | null,
+  created_at?: string | null,
+  user?: string | null,
+  user_title?: string | null,
+  pin?: boolean | null,
+  project?: {
+    type?: string | null,
+    id?: string | null,
+    name?: string | null,
+    image?: {
+      thumb?: string | null,
+      small?: string | null,
+      large?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ids
+
+`exchanges.ids`
+
+Query all the supported exchanges with ID and name.
+
+**Risk:** `read`
+
+```ts
+await corsair.coingecko.api.exchanges.ids({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `active \| inactive` | No | Filter by status of exchanges. Default: `active` |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`exchanges.list`
+
+Query all the supported exchanges with exchanges' data (ID, name, country, etc.) that have active trading volumes on CoinGecko.
+
+**Risk:** `read`
+
+```ts
+await corsair.coingecko.api.exchanges.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | Total results per page. Default: 100. Valid values: 1...250 |
+| `page` | `number` | No | Page through results. Default: 1 |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  year_established?: number | null | null,
+  country?: string | null | null,
+  description?: string | null,
+  url?: string | null,
+  image?: string | null,
+  has_trading_incentive?: boolean | null,
+  trust_score?: number | null | null,
+  trust_score_rank?: number | null | null,
+  trade_volume_24h_btc?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## tickers
+
+`exchanges.tickers`
+
+Query exchange's tickers based on exchange's ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.coingecko.api.exchanges.tickers({ id: 'binance' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Exchange ID. *refers to [`/exchanges/list`](/reference/exchanges-list). |
+| `coin_ids` | `string` | No | Filter tickers by coin IDs, comma-separated if querying more than 1 coin. *refers to [`/coins/list`](/reference/coins-list). |
+| `include_exchange_logo` | `boolean` | No | Include exchange logo. Default: false |
+| `page` | `number` | No | Page through results. |
+| `depth` | `boolean` | No | Include 2% orderbook depth (cost_to_move_up_usd and cost_to_move_down_usd). Default: false |
+| `order` | `market_cap_asc \| market_cap_desc \| last_traded_at_desc \| last_traded_at_asc \| volume_desc \| volume_asc \| base_target` | No | Sort the order of responses. Default: `volume_desc` |
+| `dex_pair_format` | `contract_address \| symbol` | No | Set to `symbol` to display DEX pair base and target as symbols. Default: `contract_address` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Coin name |
+| `tickers` | `object[] \| null` | No | List of tickers |
+
+<AccordionGroup>
+<Accordion title="tickers full type">
+
+```text
+{
+  base?: string | null,
+  target?: string | null,
+  market?: {
+    name?: string | null,
+    identifier?: string | null,
+    has_trading_incentive?: boolean | null,
+    logo?: string | null
+  } | null,
+  last?: number | null,
+  volume?: number | null,
+  cost_to_move_up_usd?: number | null,
+  cost_to_move_down_usd?: number | null,
+  converted_last?: {
+    btc?: number | null,
+    eth?: number | null,
+    usd?: number | null
+  } | null,
+  converted_volume?: {
+    btc?: number | null,
+    eth?: number | null,
+    usd?: number | null
+  } | null,
+  trust_score?: string | null | null,
+  bid_ask_spread_percentage?: number | null,
+  timestamp?: string | null,
+  last_traded_at?: string | null,
+  last_fetch_at?: string | null,
+  is_anomaly?: boolean | null,
+  is_stale?: boolean | null,
+  trade_url?: string | null,
+  token_info_url?: string | null | null,
+  coin_id?: string | null,
+  target_coin_id?: string | null,
+  coin_mcap_usd?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## volumeChart
+
+`exchanges.volumeChart`
+
+Query the historical volume chart data with time in UNIX and trading volume data in BTC based on exchange's ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.coingecko.api.exchanges.volumeChart({ id: 'binance', days: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Exchange ID or derivative exchange ID. *refers to [`/exchanges/list`](/reference/exchanges-list) or [`/derivatives/exchanges/list`](/reference/derivatives-exchanges-list). |
+| `days` | `1 \| 7 \| 14 \| 30 \| 90 \| 180 \| 365` | Yes | Data up to number of days ago. |
+
+
+
+**Output:** `(number \| string)[][]`
+
+
+---
+

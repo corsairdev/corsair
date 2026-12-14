@@ -1,0 +1,352 @@
+---
+title: "SmartRecruiters API: Approvals"
+sidebarTitle: "Approvals"
+description: "SmartRecruiters API reference for Approvals: 7 `smartrecruiters.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SmartRecruiters API reference](/plugins/smartrecruiters/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addComment
+
+`approvals.addComment`
+
+Add comment to given approval request.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartrecruiters.api.approvals.addComment({ approvalRequestId: '8f7e6d5c-4b3a-4291-8f7e-6d5c4b3a2910', content: 'Approved; the salary band matches the plan.', authorId: '5f3a1c9e2b7d4e8a6c0f1b2d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approvalRequestId` | `string` | Yes | Approval request identifier |
+| `content` | `string` | Yes | — |
+| `authorId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `string \| null` | No | — |
+| `authorId` | `string \| null` | No | — |
+| `createdOn` | `string \| null` | No | — |
+
+
+
+---
+
+## approve
+
+`approvals.approve`
+
+Approve the approval request by id. The decision is recorded for the approver and moves the request on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartrecruiters.api.approvals.approve({ approvalRequestId: '8f7e6d5c-4b3a-4291-8f7e-6d5c4b3a2910', approverId: '5f3a1c9e2b7d4e8a6c0f1b2d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approvalRequestId` | `string` | Yes | Approval request identifier |
+| `approverId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SmartRecruiters accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`approvals.create`
+
+Create approval request. The new approval request will be created based on approval request with provided baseId. If base approval request is pending, it will be abandoned. The newly created request will contain new id, type, decision mode and steps, as well as PENDING statuses and decisions. It abandons the pending request it is based on and asks the approvers for a decision.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartrecruiters.api.approvals.create({
+	baseId: '8f7e6d5c-4b3a-4291-8f7e-6d5c4b3a2910',
+	type: 'sequential',
+	decisionMode: 'any',
+	steps: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baseId` | `string` | Yes | Approval request id |
+| `type` | `sequential \| parallel` | Yes | — |
+| `decisionMode` | `any \| all` | Yes | — |
+| `steps` | `object[]` | Yes | Steps to complete approval |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  approvers?: {
+    id?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Approval request id |
+| `subject` | `object \| null` | No | Subject of approval request |
+| `type` | `string \| null` | No | — |
+| `decisionMode` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Status of approval request |
+| `steps` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subject full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="steps full type">
+
+```text
+{
+  status?: string | null,
+  approvers?: {
+    id?: string | null,
+    decision?: string | null,
+    decidedOn?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`approvals.get`
+
+Get approval request by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.approvals.get({ approvalRequestId: '8f7e6d5c-4b3a-4291-8f7e-6d5c4b3a2910' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approvalRequestId` | `string` | Yes | Approval request identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Approval request id |
+| `subject` | `object \| null` | No | Subject of approval request |
+| `type` | `string \| null` | No | — |
+| `decisionMode` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Status of approval request |
+| `steps` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subject full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="steps full type">
+
+```text
+{
+  status?: string | null,
+  approvers?: {
+    id?: string | null,
+    decision?: string | null,
+    decidedOn?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`approvals.list`
+
+Get pending approvals requests where you are an approver. The max number of returned approval requests is 100.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.approvals.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageId` | `string` | No | Identifier for the paged list of approval requests. To get the first page of approval request, leave it blank. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as pageId to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  content?: {
+    id?: string | null,
+    subject?: {
+      id?: string | null,
+      type?: string | null
+    } | null,
+    type?: string | null,
+    decisionMode?: string | null,
+    status?: string | null,
+    steps?: {
+      status?: string | null,
+      approvers?: {
+        id?: string | null,
+        decision?: string | null,
+        decidedOn?: string | null
+      }[] | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listComments
+
+`approvals.listComments`
+
+Get comments for given approval request.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.approvals.listComments({ approvalRequestId: '8f7e6d5c-4b3a-4291-8f7e-6d5c4b3a2910' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approvalRequestId` | `string` | Yes | Approval request identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  content?: string | null,
+  authorId?: string | null,
+  createdOn?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reject
+
+`approvals.reject`
+
+Reject the approval request by id. The decision is recorded for the approver and closes the request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartrecruiters.api.approvals.reject({ approvalRequestId: '8f7e6d5c-4b3a-4291-8f7e-6d5c4b3a2910', approverId: '5f3a1c9e2b7d4e8a6c0f1b2d', comment: 'Budget for this role moved to next quarter.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approvalRequestId` | `string` | Yes | Approval request identifier |
+| `approverId` | `string` | Yes | — |
+| `comment` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SmartRecruiters accepted the call; it answered with no body. |
+
+
+
+---
+

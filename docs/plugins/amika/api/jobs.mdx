@@ -1,0 +1,671 @@
+---
+title: "Amika API: Jobs"
+sidebarTitle: "Jobs"
+description: "Amika API reference for Jobs: 5 `amika.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amika API reference](/plugins/amika/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`jobs.create`
+
+Creates a job: a cron trigger and 1 to 20 shell steps. Each time the trigger fires, a job run runs the steps in order on one rig. Step 0 names the rig with exactly one of rig_id, rig_name, rig_ref or rig_create; later steps name none and run on step 0's rig. Set enabled false to create it paused. An idempotencyKey is made for you when you leave it out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amika.api.jobs.create({
+	name: 'nightly-tests',
+	description: 'Install and run the suite every night',
+	trigger: { kind: 'cron', schedule: '0 3 * * *', timezone: 'America/New_York' },
+	steps: [{ rig_ref: 'dev-rig', command: 'pnpm install --frozen-lockfile', timeout_ms: 600000 }, { command: 'pnpm test', timeout_ms: 1800000 }],
+	rig_status_on_finish: 'stopped',
+	enabled: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Idempotency-Key header: a retry with the same key and body returns the run or job this key already made. Leave it out and the plugin sends a new random key. |
+| `name` | `string` | Yes | Unique name in the organization. |
+| `description` | `string` | No | Free text for people. |
+| `trigger` | `object` | Yes | — |
+| `steps` | `object[]` | Yes | 1 to 20 commands. A job run runs them in order, one command run each. A step starts only after the previous step succeeds. |
+| `rig_status_on_finish` | `active \| stopped \| deleted` | No | Status to give the rig when the job run ends, after success or failure. When set, the rig stays up between steps. Omit to restore the rig's status from before the job run. |
+| `overlap_policy` | `skip \| allow` | No | `skip` (default): do not start a scheduled job run while an earlier run of this job is `pending` or `running`; record it as `skipped`. `allow`: start it. |
+| `enabled` | `boolean` | No | Set `false` to create the job paused. Default `true`. |
+
+<AccordionGroup>
+<Accordion title="trigger full type">
+
+```text
+{
+  kind: cron,
+  schedule: string,
+  timezone?: string
+}
+```
+</Accordion>
+
+<Accordion title="steps full type">
+
+```text
+{
+  rig_id?: string,
+  rig_name?: string,
+  rig_ref?: string,
+  rig_create?: {
+    name: string,
+    repo_url?: string,
+    git_url?: string,
+    github_url?: string,
+    branch?: string,
+    new_branch_name?: string,
+    provider?: daytona | e2b | freestyle | vercel | instabox | smol | lume | amika-hostd | simulate,
+    host_id?: string,
+    cloud_account_id?: string,
+    cloud_account_name?: string,
+    cloud_account_ref?: string,
+    runtime?: string,
+    resources?: {
+      vcpus: number,
+      memoryGib: number,
+      diskGib: number
+    },
+    auto_stop_interval?: number,
+    auto_delete_interval?: number,
+    amika_opencode_web?: string | number | any | null,
+    env_vars?: Record<string, string>,
+    secret_env_vars?: Record<string, string>,
+    disabled_repo_env_var_names?: string[],
+    setup_script_text?: string,
+    skip_setup_script?: boolean,
+    agent_credentials?: {
+      kind: claude | codex,
+      name?: string,
+      type?: oauth | api_key,
+      none?: true
+    }[],
+    preset?: coder | coder-plus-docker | macos-coder,
+    size?: string,
+    snapshot?: string | null,
+    integration_ids?: string[],
+    agent?: claude | codex,
+    github_auth_mode?: pat | app_token,
+    amika_api_key?: {
+      mode: new,
+      scope: org | user
+    } | {
+      mode: none
+    }
+  },
+  session?: string,
+  command: string,
+  timeout_ms: number,
+  queue_timeout_ms?: number,
+  cwd?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Job id (`job_…`). |
+| `name` | `string \| null` | No | Unique name in the organization. |
+| `description` | `string \| null \| null` | No | Free text for people. |
+| `enabled` | `boolean \| null` | No | `false` while the job is paused. |
+| `trigger` | `object \| null` | No | — |
+| `steps` | `object[] \| null` | No | Commands of each job run, in order. |
+| `rig_status_on_finish` | `string \| null \| null` | No | Status to give the rig when the job run ends, after success or failure. When set, the rig stays up between steps. Omit to restore the rig's status from before the job run. |
+| `overlap_policy` | `string \| null` | No | `skip` (default): do not start a scheduled job run while an earlier run of this job is `pending` or `running`; record it as `skipped`. `allow`: start it. |
+| `next_run_at` | `string \| string \| any \| null \| null` | No | Next time the trigger fires. Amika starts the job run within 30 seconds of it. Null while the job is paused. |
+| `created_at` | `string \| string \| null` | No | When the job was created. |
+| `updated_at` | `string \| string \| null` | No | When the job last changed. |
+
+<AccordionGroup>
+<Accordion title="trigger full type">
+
+```text
+{
+  kind?: string | null,
+  schedule?: string | null,
+  timezone?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="steps full type">
+
+```text
+{
+  rig_id?: string | null,
+  rig_name?: string | null,
+  rig_ref?: string | null,
+  rig_create?: {
+    name?: string | null,
+    repo_url?: string | null,
+    git_url?: string | null,
+    github_url?: string | null,
+    branch?: string | null,
+    new_branch_name?: string | null,
+    provider?: string | null,
+    host_id?: string | null,
+    cloud_account_id?: string | null,
+    cloud_account_name?: string | null,
+    cloud_account_ref?: string | null,
+    runtime?: string | null,
+    resources?: {
+      vcpus?: number | null,
+      memoryGib?: number | null,
+      diskGib?: number | null
+    } | null,
+    auto_stop_interval?: number | null,
+    auto_delete_interval?: number | null,
+    amika_opencode_web?: string | number | any | null | null,
+    env_vars?: Record<string, string> | null,
+    secret_env_vars?: Record<string, string> | null,
+    disabled_repo_env_var_names?: string[] | null,
+    setup_script_text?: string | null,
+    skip_setup_script?: boolean | null,
+    agent_credentials?: {
+      kind?: string | null,
+      name?: string | null,
+      type?: string | null,
+      none?: boolean | null
+    }[] | null,
+    preset?: string | null,
+    size?: string | null,
+    snapshot?: string | null | null,
+    integration_ids?: string[] | null,
+    agent?: string | null,
+    github_auth_mode?: string | null,
+    amika_api_key?: {
+      mode?: string | null,
+      scope?: string | null
+    } | {
+      mode?: string | null
+    } | null
+  } | null,
+  session?: string | null,
+  command?: string | null,
+  timeout_ms?: number | null,
+  queue_timeout_ms?: number | null,
+  cwd?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`jobs.delete`
+
+Deletes a job and all of its job runs.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.amika.api.jobs.delete({ job: 'nightly-tests' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job` | `string` | Yes | Job id (`job_…`) or name. `by` sets how to read it. |
+| `by` | `name \| id \| ref \| name_or_id` | No | How to read `{job}`: `id`, `name`, or `ref` (id or name; the default). `ref` returns 409 `resource_ref_ambiguous` if the value matches one job's id and another job's name. `name_or_id` is an alias for `ref`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Amika accepted the call; it answers with no body. |
+
+
+
+---
+
+## get
+
+`jobs.get`
+
+Reads one job by id or name.
+
+**Risk:** `read`
+
+```ts
+await corsair.amika.api.jobs.get({ job: 'nightly-tests' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job` | `string` | Yes | Job id (`job_…`) or name. `by` sets how to read it. |
+| `by` | `name \| id \| ref \| name_or_id` | No | How to read `{job}`: `id`, `name`, or `ref` (id or name; the default). `ref` returns 409 `resource_ref_ambiguous` if the value matches one job's id and another job's name. `name_or_id` is an alias for `ref`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Job id (`job_…`). |
+| `name` | `string \| null` | No | Unique name in the organization. |
+| `description` | `string \| null \| null` | No | Free text for people. |
+| `enabled` | `boolean \| null` | No | `false` while the job is paused. |
+| `trigger` | `object \| null` | No | — |
+| `steps` | `object[] \| null` | No | Commands of each job run, in order. |
+| `rig_status_on_finish` | `string \| null \| null` | No | Status to give the rig when the job run ends, after success or failure. When set, the rig stays up between steps. Omit to restore the rig's status from before the job run. |
+| `overlap_policy` | `string \| null` | No | `skip` (default): do not start a scheduled job run while an earlier run of this job is `pending` or `running`; record it as `skipped`. `allow`: start it. |
+| `next_run_at` | `string \| string \| any \| null \| null` | No | Next time the trigger fires. Amika starts the job run within 30 seconds of it. Null while the job is paused. |
+| `created_at` | `string \| string \| null` | No | When the job was created. |
+| `updated_at` | `string \| string \| null` | No | When the job last changed. |
+
+<AccordionGroup>
+<Accordion title="trigger full type">
+
+```text
+{
+  kind?: string | null,
+  schedule?: string | null,
+  timezone?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="steps full type">
+
+```text
+{
+  rig_id?: string | null,
+  rig_name?: string | null,
+  rig_ref?: string | null,
+  rig_create?: {
+    name?: string | null,
+    repo_url?: string | null,
+    git_url?: string | null,
+    github_url?: string | null,
+    branch?: string | null,
+    new_branch_name?: string | null,
+    provider?: string | null,
+    host_id?: string | null,
+    cloud_account_id?: string | null,
+    cloud_account_name?: string | null,
+    cloud_account_ref?: string | null,
+    runtime?: string | null,
+    resources?: {
+      vcpus?: number | null,
+      memoryGib?: number | null,
+      diskGib?: number | null
+    } | null,
+    auto_stop_interval?: number | null,
+    auto_delete_interval?: number | null,
+    amika_opencode_web?: string | number | any | null | null,
+    env_vars?: Record<string, string> | null,
+    secret_env_vars?: Record<string, string> | null,
+    disabled_repo_env_var_names?: string[] | null,
+    setup_script_text?: string | null,
+    skip_setup_script?: boolean | null,
+    agent_credentials?: {
+      kind?: string | null,
+      name?: string | null,
+      type?: string | null,
+      none?: boolean | null
+    }[] | null,
+    preset?: string | null,
+    size?: string | null,
+    snapshot?: string | null | null,
+    integration_ids?: string[] | null,
+    agent?: string | null,
+    github_auth_mode?: string | null,
+    amika_api_key?: {
+      mode?: string | null,
+      scope?: string | null
+    } | {
+      mode?: string | null
+    } | null
+  } | null,
+  session?: string | null,
+  command?: string | null,
+  timeout_ms?: number | null,
+  queue_timeout_ms?: number | null,
+  cwd?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`jobs.list`
+
+Lists jobs (scheduled commands on rigs) with their trigger, steps and next run.
+
+**Risk:** `read`
+
+```ts
+await corsair.amika.api.jobs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `true \| false` | No | `true`: only enabled jobs. `false`: only paused jobs. |
+| `trigger_kind` | `cron` | No | Only jobs with this trigger kind. |
+| `limit` | `number` | No | Maximum number of jobs to return. 1 to 100, default 50. |
+| `cursor` | `string` | No | Send the `next_cursor` of the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Jobs, sorted by name. |
+| `next_cursor` | `string \| null \| null` | No | Send as `cursor` to get the next page. Null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  enabled?: boolean | null,
+  trigger?: {
+    kind?: string | null,
+    schedule?: string | null,
+    timezone?: string | null
+  } | null,
+  steps?: {
+    rig_id?: string | null,
+    rig_name?: string | null,
+    rig_ref?: string | null,
+    rig_create?: {
+      name?: string | null,
+      repo_url?: string | null,
+      git_url?: string | null,
+      github_url?: string | null,
+      branch?: string | null,
+      new_branch_name?: string | null,
+      provider?: string | null,
+      host_id?: string | null,
+      cloud_account_id?: string | null,
+      cloud_account_name?: string | null,
+      cloud_account_ref?: string | null,
+      runtime?: string | null,
+      resources?: {
+        vcpus?: number | null,
+        memoryGib?: number | null,
+        diskGib?: number | null
+      } | null,
+      auto_stop_interval?: number | null,
+      auto_delete_interval?: number | null,
+      amika_opencode_web?: string | number | any | null | null,
+      env_vars?: Record<string, string> | null,
+      secret_env_vars?: Record<string, string> | null,
+      disabled_repo_env_var_names?: string[] | null,
+      setup_script_text?: string | null,
+      skip_setup_script?: boolean | null,
+      agent_credentials?: {
+        kind?: string | null,
+        name?: string | null,
+        type?: string | null,
+        none?: boolean | null
+      }[] | null,
+      preset?: string | null,
+      size?: string | null,
+      snapshot?: string | null | null,
+      integration_ids?: string[] | null,
+      agent?: string | null,
+      github_auth_mode?: string | null,
+      amika_api_key?: {
+        mode?: string | null,
+        scope?: string | null
+      } | {
+        mode?: string | null
+      } | null
+    } | null,
+    session?: string | null,
+    command?: string | null,
+    timeout_ms?: number | null,
+    queue_timeout_ms?: number | null,
+    cwd?: string | null
+  }[] | null,
+  rig_status_on_finish?: string | null | null,
+  overlap_policy?: string | null,
+  next_run_at?: string | string | any | null | null,
+  created_at?: string | string | null,
+  updated_at?: string | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`jobs.update`
+
+Updates a job: its trigger, steps or description; enabled false pauses it and true resumes it. New steps follow the jobs.create rule: only step 0 names a rig.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amika.api.jobs.update({
+	job: 'nightly-tests',
+	steps: [{ rig_ref: 'dev-rig', command: 'pnpm install --frozen-lockfile', timeout_ms: 600000 }, { command: 'pnpm test -- --ci', timeout_ms: 1800000 }],
+	enabled: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job` | `string` | Yes | Job id (`job_…`) or name. `by` sets how to read it. |
+| `by` | `name \| id \| ref \| name_or_id` | No | How to read `{job}`: `id`, `name`, or `ref` (id or name; the default). `ref` returns 409 `resource_ref_ambiguous` if the value matches one job's id and another job's name. `name_or_id` is an alias for `ref`. |
+| `name` | `string` | No | Unique name in the organization. |
+| `description` | `string \| null` | No | Free text for people. Null clears it. |
+| `enabled` | `boolean` | No | `false` pauses the job. `true` resumes it at its next future time. Missed times do not run. |
+| `trigger` | `object` | No | — |
+| `steps` | `object[]` | No | Replaces the whole list. Job runs that already started keep their steps. |
+| `rig_status_on_finish` | `active \| stopped \| deleted \| null` | No | Status to give the rig when the job run ends, after success or failure. When set, the rig stays up between steps. Omit to restore the rig's status from before the job run. Null clears it. |
+| `overlap_policy` | `skip \| allow` | No | `skip` (default): do not start a scheduled job run while an earlier run of this job is `pending` or `running`; record it as `skipped`. `allow`: start it. |
+
+<AccordionGroup>
+<Accordion title="trigger full type">
+
+```text
+{
+  kind: cron,
+  schedule: string,
+  timezone?: string
+}
+```
+</Accordion>
+
+<Accordion title="steps full type">
+
+```text
+{
+  rig_id?: string,
+  rig_name?: string,
+  rig_ref?: string,
+  rig_create?: {
+    name: string,
+    repo_url?: string,
+    git_url?: string,
+    github_url?: string,
+    branch?: string,
+    new_branch_name?: string,
+    provider?: daytona | e2b | freestyle | vercel | instabox | smol | lume | amika-hostd | simulate,
+    host_id?: string,
+    cloud_account_id?: string,
+    cloud_account_name?: string,
+    cloud_account_ref?: string,
+    runtime?: string,
+    resources?: {
+      vcpus: number,
+      memoryGib: number,
+      diskGib: number
+    },
+    auto_stop_interval?: number,
+    auto_delete_interval?: number,
+    amika_opencode_web?: string | number | any | null,
+    env_vars?: Record<string, string>,
+    secret_env_vars?: Record<string, string>,
+    disabled_repo_env_var_names?: string[],
+    setup_script_text?: string,
+    skip_setup_script?: boolean,
+    agent_credentials?: {
+      kind: claude | codex,
+      name?: string,
+      type?: oauth | api_key,
+      none?: true
+    }[],
+    preset?: coder | coder-plus-docker | macos-coder,
+    size?: string,
+    snapshot?: string | null,
+    integration_ids?: string[],
+    agent?: claude | codex,
+    github_auth_mode?: pat | app_token,
+    amika_api_key?: {
+      mode: new,
+      scope: org | user
+    } | {
+      mode: none
+    }
+  },
+  session?: string,
+  command: string,
+  timeout_ms: number,
+  queue_timeout_ms?: number,
+  cwd?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Job id (`job_…`). |
+| `name` | `string \| null` | No | Unique name in the organization. |
+| `description` | `string \| null \| null` | No | Free text for people. |
+| `enabled` | `boolean \| null` | No | `false` while the job is paused. |
+| `trigger` | `object \| null` | No | — |
+| `steps` | `object[] \| null` | No | Commands of each job run, in order. |
+| `rig_status_on_finish` | `string \| null \| null` | No | Status to give the rig when the job run ends, after success or failure. When set, the rig stays up between steps. Omit to restore the rig's status from before the job run. |
+| `overlap_policy` | `string \| null` | No | `skip` (default): do not start a scheduled job run while an earlier run of this job is `pending` or `running`; record it as `skipped`. `allow`: start it. |
+| `next_run_at` | `string \| string \| any \| null \| null` | No | Next time the trigger fires. Amika starts the job run within 30 seconds of it. Null while the job is paused. |
+| `created_at` | `string \| string \| null` | No | When the job was created. |
+| `updated_at` | `string \| string \| null` | No | When the job last changed. |
+
+<AccordionGroup>
+<Accordion title="trigger full type">
+
+```text
+{
+  kind?: string | null,
+  schedule?: string | null,
+  timezone?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="steps full type">
+
+```text
+{
+  rig_id?: string | null,
+  rig_name?: string | null,
+  rig_ref?: string | null,
+  rig_create?: {
+    name?: string | null,
+    repo_url?: string | null,
+    git_url?: string | null,
+    github_url?: string | null,
+    branch?: string | null,
+    new_branch_name?: string | null,
+    provider?: string | null,
+    host_id?: string | null,
+    cloud_account_id?: string | null,
+    cloud_account_name?: string | null,
+    cloud_account_ref?: string | null,
+    runtime?: string | null,
+    resources?: {
+      vcpus?: number | null,
+      memoryGib?: number | null,
+      diskGib?: number | null
+    } | null,
+    auto_stop_interval?: number | null,
+    auto_delete_interval?: number | null,
+    amika_opencode_web?: string | number | any | null | null,
+    env_vars?: Record<string, string> | null,
+    secret_env_vars?: Record<string, string> | null,
+    disabled_repo_env_var_names?: string[] | null,
+    setup_script_text?: string | null,
+    skip_setup_script?: boolean | null,
+    agent_credentials?: {
+      kind?: string | null,
+      name?: string | null,
+      type?: string | null,
+      none?: boolean | null
+    }[] | null,
+    preset?: string | null,
+    size?: string | null,
+    snapshot?: string | null | null,
+    integration_ids?: string[] | null,
+    agent?: string | null,
+    github_auth_mode?: string | null,
+    amika_api_key?: {
+      mode?: string | null,
+      scope?: string | null
+    } | {
+      mode?: string | null
+    } | null
+  } | null,
+  session?: string | null,
+  command?: string | null,
+  timeout_ms?: number | null,
+  queue_timeout_ms?: number | null,
+  cwd?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

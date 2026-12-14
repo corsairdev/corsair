@@ -1,0 +1,212 @@
+---
+title: "Pylon API: Account Activities"
+sidebarTitle: "Account Activities"
+description: "Pylon API reference for Account Activities: 3 `pylon.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pylon API reference](/plugins/pylon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`accountActivities.create`
+
+Create a new activity for an account. The &#123;id&#125; parameter accepts either: Internal account ID (UUID format) External ID (any string format). Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.pylon.api.accountActivities.create({ id: '5c1e7f2a-3b9d-4e8a-a6f1-0d2c4b7e9a13', slug: 'renewal_call', body_html: '<p>Renewal call held; customer plans to add 20 seats.</p>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID or external ID of the account to create the activity for. |
+| `body_html` | `string` | No | Optional HTML content to display in the activity. |
+| `contact_id` | `string` | No | Optional contact ID of the actor of the activity. |
+| `happened_at` | `string` | No | Timestamp (RFC3339) of when the activity happened. Defaults to the current time if empty. |
+| `link` | `string` | No | Optional link to add to the activity. |
+| `link_text` | `string` | No | Optional link text to display on the activity. Defaults to "Open link" if not provided. Applies only if a link is provided. |
+| `slug` | `string` | Yes | The slug of the activity to create. |
+| `user_id` | `string` | No | Optional user ID of the actor of the activity. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`accountActivities.list`
+
+Get custom activities for an account. Returns custom activities for the specified account, ordered from newest to oldest. The &#123;id&#125; parameter accepts either: Internal account ID (UUID format) External ID (any string format). Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.accountActivities.list({ id: '5c1e7f2a-3b9d-4e8a-a6f1-0d2c4b7e9a13' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID or external ID of the account to fetch activities for. |
+| `activity_type` | `string` | No | The custom activity type slug to filter by. |
+| `start_time` | `string` | No | The start time (RFC3339) of the activity time range. |
+| `end_time` | `string` | No | The end time (RFC3339) of the activity time range. |
+| `cursor` | `string` | No | The cursor to use for pagination. |
+| `limit` | `number` | No | The number of activities to fetch. Defaults to 100. Must be greater than 0 and less than or equal to 1000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The data payload of the response. |
+| `pagination` | `object \| null` | No | Pagination information for list responses. Absent when there are no more results. |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account_id?: string | null,
+  activity_type?: {
+    icon_url?: string | null,
+    id?: string | null,
+    label?: string | null,
+    slug?: string | null
+  } | null | null,
+  body_html?: string | null,
+  contact_id?: string | null,
+  created_at?: string | null,
+  happened_at?: string | null,
+  id?: string | null,
+  link?: string | null,
+  link_text?: string | null,
+  updated_at?: string | null,
+  user_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  has_next_page?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEmails
+
+`accountActivities.listEmails`
+
+Get email activities for an account. Returns email threads synced to the specified account from connected Gmail and Outlook inboxes, ordered by their latest email from newest to oldest. The &#123;id&#125; parameter accepts either: Internal account ID (UUID format) External ID (any string format). Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.accountActivities.listEmails({ id: '5c1e7f2a-3b9d-4e8a-a6f1-0d2c4b7e9a13' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID or external ID of the account to fetch email activities for. |
+| `start_time` | `string` | No | The start time (RFC3339) of the activity time range, compared against each thread's latest email. |
+| `end_time` | `string` | No | The end time (RFC3339) of the activity time range, compared against each thread's latest email. |
+| `cursor` | `string` | No | The cursor to use for pagination. |
+| `limit` | `number` | No | The number of email activities to fetch. Defaults to 20. Must be greater than 0 and less than or equal to 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The data payload of the response. |
+| `pagination` | `object \| null` | No | Pagination information for list responses. Absent when there are no more results. |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account_id?: string | null,
+  happened_at?: string | null,
+  id?: string | null,
+  messages?: {
+    contact_id?: string | null,
+    email_info?: {
+      bcc_emails?: string[] | null | null,
+      cc_emails?: string[] | null | null,
+      from_email?: string | null,
+      message_id?: string | null,
+      opens?: {
+        email?: string | null,
+        time?: string | null
+      }[] | null | null,
+      sender_authentication_status?: string | null,
+      to_emails?: string[] | null | null
+    } | null,
+    id?: string | null,
+    issue_id?: string | null,
+    message_html?: string | null,
+    subject?: string | null,
+    timestamp?: string | null,
+    user_id?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  has_next_page?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

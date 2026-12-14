@@ -1,0 +1,238 @@
+---
+title: "Files.com API: Snapshots"
+sidebarTitle: "Snapshots"
+description: "Files.com API reference for Snapshots: 6 `filescom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Files.com API reference](/plugins/filescom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`snapshots.create`
+
+Create Snapshot (POST /api/rest/v1/snapshots).
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.snapshots.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expires_at` | `string` | No | When the snapshot expires. |
+| `name` | `string` | No | A name for the snapshot. |
+| `paths` | `string[]` | No | An array of paths to add to the snapshot. |
+| `workspace_id` | `number` | No | Workspace ID. `0` means the default workspace. |
+| `shared_workflow_id` | `number` | No | Shared Workflow for which the Snapshot was created. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The snapshot's unique ID. |
+| `expires_at` | `string \| null` | No | When the snapshot expires. |
+| `finalized_at` | `string \| null` | No | When the snapshot was finalized. |
+| `name` | `string \| null` | No | A name for the snapshot. |
+| `user_id` | `number \| null` | No | The user that created this snapshot, if applicable. |
+| `bundle_id` | `number \| null` | No | The bundle using this snapshot, if applicable. |
+| `workspace_id` | `number \| null` | No | Workspace ID. `0` means the default workspace. |
+| `shared_workflow_id` | `number \| null` | No | Shared Workflow for which the Snapshot was created. |
+
+
+
+---
+
+## delete
+
+`snapshots.delete`
+
+Delete Snapshot (DELETE /api/rest/v1/snapshots/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.filescom.api.snapshots.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Snapshot ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## finalize.create
+
+`snapshots.finalize.create`
+
+Finalize Snapshot (POST /api/rest/v1/snapshots/&#123;id&#125;/finalize).
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.snapshots.finalize.create({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Snapshot ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`snapshots.get`
+
+Show Snapshot (GET /api/rest/v1/snapshots/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.snapshots.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Snapshot ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The snapshot's unique ID. |
+| `expires_at` | `string \| null` | No | When the snapshot expires. |
+| `finalized_at` | `string \| null` | No | When the snapshot was finalized. |
+| `name` | `string \| null` | No | A name for the snapshot. |
+| `user_id` | `number \| null` | No | The user that created this snapshot, if applicable. |
+| `bundle_id` | `number \| null` | No | The bundle using this snapshot, if applicable. |
+| `workspace_id` | `number \| null` | No | Workspace ID. `0` means the default workspace. |
+| `shared_workflow_id` | `number \| null` | No | Shared Workflow for which the Snapshot was created. |
+
+
+
+---
+
+## list
+
+`snapshots.list`
+
+List Snapshots (GET /api/rest/v1/snapshots).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.snapshots.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  expires_at?: string | null,
+  finalized_at?: string | null,
+  name?: string | null,
+  user_id?: number | null,
+  bundle_id?: number | null,
+  workspace_id?: number | null,
+  shared_workflow_id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`snapshots.update`
+
+Update Snapshot (PATCH /api/rest/v1/snapshots/&#123;id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.snapshots.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Snapshot ID. |
+| `expires_at` | `string` | No | When the snapshot expires. |
+| `name` | `string` | No | A name for the snapshot. |
+| `paths` | `string[]` | No | An array of paths to add to the snapshot. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The snapshot's unique ID. |
+| `expires_at` | `string \| null` | No | When the snapshot expires. |
+| `finalized_at` | `string \| null` | No | When the snapshot was finalized. |
+| `name` | `string \| null` | No | A name for the snapshot. |
+| `user_id` | `number \| null` | No | The user that created this snapshot, if applicable. |
+| `bundle_id` | `number \| null` | No | The bundle using this snapshot, if applicable. |
+| `workspace_id` | `number \| null` | No | Workspace ID. `0` means the default workspace. |
+| `shared_workflow_id` | `number \| null` | No | Shared Workflow for which the Snapshot was created. |
+
+
+
+---
+

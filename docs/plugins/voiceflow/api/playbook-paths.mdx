@@ -1,0 +1,410 @@
+---
+title: "Voiceflow API: Playbook Paths"
+sidebarTitle: "Playbook Paths"
+description: "Voiceflow API reference for Playbook Paths: 4 `voiceflow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Voiceflow API reference](/plugins/voiceflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`playbookPaths.create`
+
+Adds an exit path to a playbook; the model leaves the playbook through it when the path's description holds. Exit paths take effect when the playbook runs from a Playbook or Operator step in a workflow, where the new path appears as a port with no link.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.playbookPaths.create({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	playbookID: '6745c1a9e3b0f2a1d4c8e904',
+	name: 'Order resolved',
+	description: 'Leave when the customer confirms their order question is answered.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `playbookID` | `string` | Yes | The ID of the playbook to add the exit path to. |
+| `name` | `string` | Yes | The name of the exit path, trimmed. Use Latin letters, digits, spaces, hyphens and underscores, as the editor does: the runtime turns the name into the snake_case name of the exit tool the model calls. |
+| `description` | `string \| null` | No | The exit condition: the model reads it to decide when to leave the playbook through this path. |
+| `requiredVariables` | `object[]` | No | The variables or entities the model must fill before it can leave through this path, in order. |
+| `messages` | `object \| null` | No | What the agent says as it leaves through this path. Send only a message ID that nothing else uses: no other step in any workflow, no reprompt, no agent and no playbook. For the same words in a second place, create a new message with that text. |
+
+<AccordionGroup>
+<Accordion title="requiredVariables full type">
+
+```text
+{
+  variableOrEntityID: string,
+  description?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  generative?: {
+    execution?: {
+      enabled: boolean,
+      examples?: string[]
+    },
+    failure?: {
+      enabled: boolean,
+      examples?: string[]
+    },
+    delay?: {
+      enabled: boolean,
+      examples?: string[]
+    },
+    completion?: {
+      enabled: boolean,
+      examples?: string[]
+    }
+  },
+  delayMessageID: string | null,
+  failureMessageID: string | null,
+  executionMessageID: string | null,
+  completionMessageID: string | null,
+  delayMessageSeconds: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object \| null` | No | — |
+| `unresolvedReferences` | `object[] \| null` | No | References this write kept as literal text instead of binding, each with the reason. The write still succeeded. |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id?: string | null,
+  playbookID?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  requiredVariables?: {
+    variableOrEntityID?: string | null | null,
+    description?: string | null | null
+  }[] | null,
+  messages?: {
+    generative?: {
+      execution?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      failure?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      delay?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      completion?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null
+    } | null,
+    delayMessageID?: string | null | null,
+    failureMessageID?: string | null | null,
+    executionMessageID?: string | null | null,
+    completionMessageID?: string | null | null,
+    delayMessageSeconds?: number | null | null
+  } | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="unresolvedReferences full type">
+
+```text
+{
+  path?: string | null,
+  token?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`playbookPaths.delete`
+
+Deletes one exit path from a playbook, together with its required variables. The response carries only a confirmation message, so refetch the playbook's paths to see what is left.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.playbookPaths.delete({
+	pathID: '6745c1a9e3b0f2a1d4c8e909',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	playbookID: '6745c1a9e3b0f2a1d4c8e904',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathID` | `string` | Yes | The ID of the exit path to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `playbookID` | `string` | Yes | The ID of the playbook the exit path belongs to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the deletion. |
+
+
+
+---
+
+## list
+
+`playbookPaths.list`
+
+Returns every exit path of one playbook in one response. An exit path is a named way out of a playbook that the model takes when its exit condition holds, and workflows use its ID to link the path's port.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.playbookPaths.list({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main', playbookID: '6745c1a9e3b0f2a1d4c8e904' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `playbookID` | `string` | Yes | The ID of the playbook the exit path belongs to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paths` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="paths full type">
+
+```text
+{
+  id?: string | null,
+  playbookID?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  requiredVariables?: {
+    variableOrEntityID?: string | null | null,
+    description?: string | null | null
+  }[] | null,
+  messages?: {
+    generative?: {
+      execution?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      failure?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      delay?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      completion?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null
+    } | null,
+    delayMessageID?: string | null | null,
+    failureMessageID?: string | null | null,
+    executionMessageID?: string | null | null,
+    completionMessageID?: string | null | null,
+    delayMessageSeconds?: number | null | null
+  } | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`playbookPaths.update`
+
+Changes the name, the exit condition, or both on an exit path. Workflow ports follow the path by ID, so links made on it stay in place.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.playbookPaths.update({
+	pathID: '6745c1a9e3b0f2a1d4c8e909',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	playbookID: '6745c1a9e3b0f2a1d4c8e904',
+	description: 'Leave when the customer confirms their order question is answered.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathID` | `string` | Yes | The ID of the exit path to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `playbookID` | `string` | Yes | The ID of the playbook the exit path belongs to. |
+| `name` | `string` | No | The name of the exit path, trimmed. Use Latin letters, digits, spaces, hyphens and underscores, as the editor does: the runtime turns the name into the snake_case name of the exit tool the model calls. |
+| `description` | `string \| null` | No | The exit condition: the model reads it to decide when to leave the playbook through this path. |
+| `requiredVariables` | `object[]` | No | Replaces the stored list, in order. Leave it out to keep it; send [] to remove every one. |
+| `messages` | `object \| null` | No | Replaces the stored messages whole. Send null to remove them; leave it out to keep them. Send only a message ID that nothing else uses: no other step in any workflow, no reprompt, no agent and no playbook. For the same words in a second place, create a new message with that text. |
+
+<AccordionGroup>
+<Accordion title="requiredVariables full type">
+
+```text
+{
+  variableOrEntityID: string,
+  description?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  generative?: {
+    execution?: {
+      enabled: boolean,
+      examples?: string[]
+    },
+    failure?: {
+      enabled: boolean,
+      examples?: string[]
+    },
+    delay?: {
+      enabled: boolean,
+      examples?: string[]
+    },
+    completion?: {
+      enabled: boolean,
+      examples?: string[]
+    }
+  },
+  delayMessageID: string | null,
+  failureMessageID: string | null,
+  executionMessageID: string | null,
+  completionMessageID: string | null,
+  delayMessageSeconds: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object \| null` | No | — |
+| `unresolvedReferences` | `object[] \| null` | No | References this write kept as literal text instead of binding, each with the reason. The write still succeeded. |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id?: string | null,
+  playbookID?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  requiredVariables?: {
+    variableOrEntityID?: string | null | null,
+    description?: string | null | null
+  }[] | null,
+  messages?: {
+    generative?: {
+      execution?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      failure?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      delay?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      completion?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null
+    } | null,
+    delayMessageID?: string | null | null,
+    failureMessageID?: string | null | null,
+    executionMessageID?: string | null | null,
+    completionMessageID?: string | null | null,
+    delayMessageSeconds?: number | null | null
+  } | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="unresolvedReferences full type">
+
+```text
+{
+  path?: string | null,
+  token?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,244 @@
+---
+title: "Chili Piper API: Meeting Reminders"
+sidebarTitle: "Meeting Reminders"
+description: "Chili Piper API reference for Meeting Reminders: 4 `chilipiper.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chili Piper API reference](/plugins/chilipiper/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`meetingReminders.create`
+
+[operation: meeting-type-reminder-create] MUTATING Create a reminder in a workspace to later attach to meeting types. Creates a reminder in a workspace; attach it to a meeting type afterwards with meeting-type-attach-reminder. `trigger` is &#123;kind, offset&#125;: kind is "BeforeMeeting"/"BeforeMeetingNoResponse"/"AfterMeeting" and offset (e.g. "1 hour") is required. `title` is the email subject (Email only; ignored for Sms). `sendTo` (recipients) and `sendFrom` (sender identity) are Email-only; `smsSendFrom` (sender number) is Sms-only — each defaults to the backend value (SendToAllGuests / SendFromHost / AnyNumber) when omitted. → &#123;id, workspaceId, channel: "Email"|"Sms", trigger: &#123;kind, offset&#125;, name, title?, body, sendTo?: "SendToAllGuests"|"SendToMainGuestOnly", sendFrom?: "SendFromHost"|"SendFromBooker"|"SendFromNoReply", smsSendFrom?: "AnyNumber"|"LocalAreaNumber"&#125; Note: other advanced send-restrictions are backend-defaulted and not settable here. see: meeting-type-reminder-list (find a workspaceId), meeting-type-reminder-update (edit afterwards).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.meetingReminders.create({
+	workspaceId: '123e4567-e89b-12d3-a456-426614174000',
+	channel: 'Email',
+	trigger: { kind: 'BeforeMeeting', offset: 'example' },
+	name: 'Inbound routing',
+	body: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `channel` | `Email \| Sms` | Yes | — |
+| `trigger` | `object` | Yes | — |
+| `name` | `string` | Yes | Internal reminder name; not shown to recipients. |
+| `title` | `string` | No | Optional subject line (used by the email channel). |
+| `body` | `string` | Yes | Reminder message content delivered to the recipient. |
+| `sendTo` | `SendToAllGuests \| SendToMainGuestOnly` | No | — |
+| `sendFrom` | `SendFromHost \| SendFromBooker \| SendFromNoReply` | No | — |
+| `smsSendFrom` | `AnyNumber \| LocalAreaNumber` | No | — |
+
+<AccordionGroup>
+<Accordion title="trigger full type">
+
+```text
+{
+  kind: BeforeMeeting | BeforeMeetingNoResponse | AfterMeeting,
+  offset: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  workspaceId?: string | null,
+  channel?: string | null,
+  trigger?: {
+    kind?: string | null,
+    offset?: string | null
+  } | null,
+  name?: string | null,
+  title?: string | null,
+  body?: string | null,
+  sendTo?: string | null,
+  sendFrom?: string | null,
+  smsSendFrom?: string | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`meetingReminders.delete`
+
+[operation: meeting-type-reminder-delete] MUTATING — DESTRUCTIVE Delete a reminder entirely. Deletes a reminder entirely. To stop one meeting type sending it while keeping the reminder, use meeting-type-detach-reminder instead. → &#123;&#125; Note: an unknown reminder id (or one in another workspace) returns a typed 404, not a silent success — the id is verified in the workspace before deletion. ⚠ irreversible via API; any meeting types referencing this reminder stop sending it see: meeting-type-reminder-list (confirm the reminderId and workspaceId before deleting).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.meetingReminders.delete({ reminderId: '123e4567-e89b-12d3-a456-426614174000', workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reminderId` | `string` | Yes | — |
+| `workspaceId` | `string` | Yes | The workspace the reminder belongs to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChiliPiper accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`meetingReminders.list`
+
+[operation: meeting-type-reminder-list] READ-ONLY Browse the tenant's meeting-type reminders (Email/SMS notifications). Browses the tenant's reminders — workspace-scoped Email/Sms notifications that meeting types attach to fire before or after the meeting. Omit workspaceId to fan out across every workspace; pass it to scope to one. → [&#123;id, workspaceId, channel: "Email"|"Sms", trigger: &#123;kind: "BeforeMeeting"|"BeforeMeetingNoResponse"|"AfterMeeting", offset&#125;, name, title?, body, sendTo?: "SendToAllGuests"|"SendToMainGuestOnly", sendFrom?: "SendFromHost"|"SendFromBooker"|"SendFromNoReply", smsSendFrom?: "AnyNumber"|"LocalAreaNumber"&#125;] Note: sendTo/sendFrom are Email-only; smsSendFrom is Sms-only. Other advanced send-restrictions are managed by the backend and not exposed. see: meeting-type-reminder-create (add one), meeting-type-reminder-update (edit one), meeting-type-reminder-delete (remove one).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.meetingReminders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Filter reminders by workspace ID. Omit to list across all of the tenant's workspaces. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  workspaceId?: string | null,
+  channel?: string | null,
+  trigger?: {
+    kind?: string | null,
+    offset?: string | null
+  } | null,
+  name?: string | null,
+  title?: string | null,
+  body?: string | null,
+  sendTo?: string | null,
+  sendFrom?: string | null,
+  smsSendFrom?: string | null
+}[] | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`meetingReminders.update`
+
+[operation: meeting-type-reminder-update] MUTATING — DESTRUCTIVE, IDEMPOTENT, has external side effects Edit a reminder in place; attached meeting types pick up the change. Edits a reminder in place — attached meeting types pick up the change automatically. Send only the fields you want to change; the channel is fixed and cannot switch between Email and Sms. `trigger` is &#123;kind, offset&#125; (both required; omit trigger to keep the current one). `sendTo`/`sendFrom` patch the Email recipients/sender identity; `smsSendFrom` patches the Sms sender number — omit to keep the current value; fields for the other channel are ignored. → &#123;id, workspaceId, channel: "Email"|"Sms", trigger: &#123;kind, offset&#125;, name, title?, body, sendTo?: "SendToAllGuests"|"SendToMainGuestOnly", sendFrom?: "SendFromHost"|"SendFromBooker"|"SendFromNoReply", smsSendFrom?: "AnyNumber"|"LocalAreaNumber"&#125; Note: other advanced send-restrictions are preserved unchanged. ⚠ takes effect immediately see: meeting-type-reminder-list (find the reminderId and workspaceId before editing).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.meetingReminders.update({ reminderId: '123e4567-e89b-12d3-a456-426614174000', workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reminderId` | `string` | Yes | — |
+| `workspaceId` | `string` | Yes | The workspace the reminder belongs to. |
+| `name` | `string` | No | New internal reminder name; omit to keep the current value. |
+| `trigger` | `object` | No | — |
+| `title` | `string` | No | New subject line; omit to keep the current value. |
+| `body` | `string` | No | New message content; omit to keep the current value. |
+| `sendTo` | `SendToAllGuests \| SendToMainGuestOnly` | No | — |
+| `sendFrom` | `SendFromHost \| SendFromBooker \| SendFromNoReply` | No | — |
+| `smsSendFrom` | `AnyNumber \| LocalAreaNumber` | No | — |
+
+<AccordionGroup>
+<Accordion title="trigger full type">
+
+```text
+{
+  kind: BeforeMeeting | BeforeMeetingNoResponse | AfterMeeting,
+  offset: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  workspaceId?: string | null,
+  channel?: string | null,
+  trigger?: {
+    kind?: string | null,
+    offset?: string | null
+  } | null,
+  name?: string | null,
+  title?: string | null,
+  body?: string | null,
+  sendTo?: string | null,
+  sendFrom?: string | null,
+  smsSendFrom?: string | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

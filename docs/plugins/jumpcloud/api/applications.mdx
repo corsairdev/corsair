@@ -1,0 +1,208 @@
+---
+title: "JumpCloud API: Applications"
+sidebarTitle: "Applications"
+description: "JumpCloud API reference for Applications: 2 `jumpcloud.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [JumpCloud API reference](/plugins/jumpcloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`applications.get`
+
+Get a JumpCloud application by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpcloud.api.applications.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id (path) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `beta` | `boolean \| null` | No | — |
+| `color` | `"" \| #202D38 \| #005466 \| #3E8696 \| #006CAC \| #0617AC \| #7C6ADA \| #D5779D \| #9E2F00 \| #FFB000 \| #58C469 \| #57C49F \| #FF6C03 \| string \| null` | No | — |
+| `config` | `object \| null` | No | Only required for SAML configuration (not required for Bookmarks) |
+| `created` | `string \| null` | No | — |
+| `databaseAttributes` | `Record<string, any>[] \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `displayLabel` | `string \| null` | No | — |
+| `displayName` | `string \| null` | No | — |
+| `learnMore` | `string \| null` | No | — |
+| `logo` | `object \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `organization` | `string \| null` | No | — |
+| `sso` | `object \| null` | No | — |
+| `ssoUrl` | `string` | Yes | — |
+| `parentApp` | `string \| null` | No | — |
+| `referenceApplications` | `object[] \| null` | No | Organization-specific copies of this shared SSO application chain. Returned only for all-organizations list requests (x-org-id '-'). |
+| `aiReady` | `boolean \| null` | No | Admin opt-in that this application instance should appear as AI Ready in the User Portal. Informational only — does not grant access. Setting to true requires at least one configured MCP connection. Gated by feature flag DC-4194-app-ai-ready. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  spErrorFlow?: any | null,
+  signAssertion?: any | null,
+  signResponse?: any | null,
+  acsUrl?: {
+    label?: string | null,
+    options?: any | null,
+    position?: number | null,
+    readOnly?: boolean | null,
+    required?: boolean | null,
+    toggle?: any | null,
+    tooltip?: any | null,
+    type?: string | null,
+    value?: string | null,
+    visible?: boolean | null
+  } | null,
+  constantAttributes?: any | null,
+  databaseAttributes?: {
+    position?: number | null
+  } | null,
+  idpCertificate?: {
+    label?: string | null,
+    options?: any | null,
+    position?: number | null,
+    readOnly?: boolean | null,
+    required?: boolean | null,
+    toggle?: any | null,
+    tooltip?: any | null,
+    type?: string | null,
+    value?: string | null,
+    visible?: boolean | null
+  } | null,
+  idpEntityId?: {
+    label?: string | null,
+    options?: any | null,
+    position?: number | null,
+    readOnly?: boolean | null,
+    required?: boolean | null,
+    toggle?: any | null,
+    tooltip?: any | null,
+    type?: string | null,
+    value?: string | null,
+    visible?: boolean | null
+  } | null,
+  idpPrivateKey?: {
+    label?: string | null,
+    options?: any | null,
+    position?: number | null,
+    readOnly?: boolean | null,
+    required?: boolean | null,
+    toggle?: any | null,
+    tooltip?: any | null,
+    type?: string | null,
+    value?: string | null,
+    visible?: boolean | null
+  } | null,
+  spEntityId?: {
+    label?: string | null,
+    options?: any | null,
+    position?: number | null,
+    readOnly?: boolean | null,
+    required?: boolean | null,
+    toggle?: any | null,
+    tooltip?: any | null,
+    type?: string | null,
+    value?: string | null,
+    visible?: boolean | null
+  } | null,
+  authClaimConfiguration?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="logo full type">
+
+```text
+{
+  color?: "" | #202D38 | #005466 | #3E8696 | #006CAC | #0617AC | #7C6ADA | #D5779D | #9E2F00 | #FFB000 | #58C469 | #57C49F | #FF6C03 | string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sso full type">
+
+```text
+{
+  type?: string | null,
+  beta?: boolean | null,
+  jit?: boolean | null,
+  idpCertExpirationAt?: string | null,
+  idpCertificateUpdatedAt?: string | null,
+  idpPrivateKeyUpdatedAt?: string | null,
+  spCertificateUpdatedAt?: string | null,
+  hidden?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="referenceApplications full type">
+
+```text
+{
+  id: string,
+  orgId: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`applications.list`
+
+List JumpCloud applications with pagination
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpcloud.api.applications.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | The space separated fields included in the returned records. If omitted the default list of fields will be returned. |
+| `limit` | `number` | No | The number of records to return at once. |
+| `skip` | `number` | No | The offset into the records to return. |
+| `sort` | `string` | No | The space separated fields used to sort the collection. Default sort is ascending, prefix with - to sort descending. |
+| `filter` | `string` | No | A filter to apply to the query. See the supported operators below. For more complex searches,<br />see the related `/search/<domain>` endpoints,<br />e.g. `/search/systems`.<br /><br />**Filter structure**: The filter syntax follows a consistent pattern of `<field>:<operator>:<value>` (e.g. `department:$eq:Finance`)<br /><br />* |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `results` | `any[] \| null` | No | The list of applications. |
+| `totalCount` | `number \| null` | No | The total number of applications. |
+
+
+
+---
+

@@ -1,0 +1,952 @@
+---
+title: "Taggun API: Campaigns"
+sidebarTitle: "Campaigns"
+description: "Taggun API reference for Campaigns: 7 `taggun.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Taggun API reference](/plugins/taggun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`campaigns.create`
+
+Store a new set of validation rules under a campaign ID you choose; rejected if that ID already exists
+
+**Risk:** `write`
+
+```ts
+await corsair.taggun.api.campaigns.create({
+	campaignId: 'coffee-june-2026',
+	settings: {
+		merchantNames: {
+			allowList: ['Fresh Market'],
+		},
+		balanceOwing: { max: 0.01 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | Campaign ID, your choice, maximum 50 characters. |
+| `settings` | `object` | Yes | Validation rules for the campaign. At least one section should be present: a campaign with no sections checks nothing. |
+
+The campaign ID is yours to choose, up to 50 characters. At least one rule section is needed, or the campaign validates nothing. `balanceOwing.max` must be above zero: Taggun skips the comparison when it is 0.
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  date?: {
+    start: string,
+    end: string
+  },
+  merchantNames?: {
+    skip?: boolean,
+    allowList?: string[],
+    blockList?: string[],
+    list?: string[],
+    returnFromTheList?: boolean
+  },
+  productCodes?: {
+    skip?: boolean,
+    description?: string | null,
+    list?: string[]
+  },
+  productLineItems?: {
+    skip?: boolean,
+    names?: string[],
+    totalPrice?: {
+      min?: number,
+      max?: number
+    },
+    quantity?: {
+      min?: number,
+      max?: number
+    },
+    shouldMatchAbbreviations?: boolean
+  },
+  balanceOwing?: {
+    skip?: boolean,
+    max: number
+  },
+  fraudDetection?: {
+    skip?: boolean,
+    allowSimilarityCheck?: boolean,
+    allowTamperDetection?: boolean,
+    allowDigitalDetection?: boolean,
+    allowHandwritingDetection?: boolean
+  },
+  smartValidate?: {
+    prompts: {
+      question: string,
+      example: Record<string, boolean>,
+      skip?: boolean
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string` | No | — |
+| `statusCode` | `number` | No | — |
+
+
+
+---
+
+## delete
+
+`campaigns.delete`
+
+Remove a campaign's validation rules permanently; later submissions against that campaign cannot evaluate them
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.taggun.api.campaigns.delete({ campaignId: 'coffee-june-2026' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | Campaign ID, your choice, maximum 50 characters. |
+
+Permanently removes the campaign rules. Submit nothing against that campaign afterwards, since the removed rules cannot be evaluated.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string` | No | — |
+| `statusCode` | `number` | No | — |
+
+
+
+---
+
+## get
+
+`campaigns.get`
+
+Read one campaign's stored validation rules; sections with no rules may be omitted from the answer
+
+**Risk:** `read`
+
+```ts
+await corsair.taggun.api.campaigns.get({ campaignId: 'coffee-june-2026' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | Campaign ID, your choice, maximum 50 characters. |
+
+Sections with no rules are omitted from the response, so a campaign with only a date window returns just `date`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `object` | No | Receipt date window; both bounds are required when supplied. |
+| `merchantNames` | `object` | No | — |
+| `productCodes` | `object` | No | — |
+| `productLineItems` | `object` | No | — |
+| `balanceOwing` | `object` | No | — |
+| `fraudDetection` | `object` | No | — |
+| `smartValidate` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="date full type">
+
+```text
+{
+  start: string,
+  end: string
+}
+```
+</Accordion>
+
+<Accordion title="merchantNames full type">
+
+```text
+{
+  skip?: boolean,
+  allowList?: string[],
+  blockList?: string[],
+  list?: string[],
+  returnFromTheList?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="productCodes full type">
+
+```text
+{
+  skip?: boolean,
+  description?: string | null,
+  list?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="productLineItems full type">
+
+```text
+{
+  skip?: boolean,
+  names?: string[],
+  totalPrice?: {
+    min?: number,
+    max?: number
+  },
+  quantity?: {
+    min?: number,
+    max?: number
+  },
+  shouldMatchAbbreviations?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="balanceOwing full type">
+
+```text
+{
+  skip?: boolean,
+  max: number
+}
+```
+</Accordion>
+
+<Accordion title="fraudDetection full type">
+
+```text
+{
+  skip?: boolean,
+  allowSimilarityCheck?: boolean,
+  allowTamperDetection?: boolean,
+  allowDigitalDetection?: boolean,
+  allowHandwritingDetection?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="smartValidate full type">
+
+```text
+{
+  prompts: {
+    question: string,
+    example: Record<string, boolean>,
+    skip?: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`campaigns.list`
+
+List the campaign IDs that have validation settings stored on the account; needs the Campaign Validation feature
+
+**Risk:** `read`
+
+```ts
+await corsair.taggun.api.campaigns.list({});
+```
+
+**Input:** _empty object_
+
+Returns a bare array of campaign IDs. An account without Campaign Validation enabled gets a 400 naming the feature rather than an empty list.
+
+
+**Output:** `string[]`
+
+
+---
+
+## update
+
+`campaigns.update`
+
+Replace a campaign's stored validation rules wholesale: every section left out is removed, so re-send the response from `campaigns.get` with your changes
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.taggun.api.campaigns.update({
+	campaignId: 'coffee-june-2026',
+	settings: {
+		merchantNames: {
+			allowList: ['Fresh Market', 'Corner Store'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | Campaign ID, your choice, maximum 50 characters. |
+| `settings` | `object` | Yes | Replaces the stored settings wholesale: every section left out is removed from the campaign. |
+
+Replaces the stored rules wholesale: every section left out is removed. Read the current rules with `campaigns.get` and re-send them with your changes.
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  date?: {
+    start: string,
+    end: string
+  },
+  merchantNames?: {
+    skip?: boolean,
+    allowList?: string[],
+    blockList?: string[],
+    list?: string[],
+    returnFromTheList?: boolean
+  },
+  productCodes?: {
+    skip?: boolean,
+    description?: string | null,
+    list?: string[]
+  },
+  productLineItems?: {
+    skip?: boolean,
+    names?: string[],
+    totalPrice?: {
+      min?: number,
+      max?: number
+    },
+    quantity?: {
+      min?: number,
+      max?: number
+    },
+    shouldMatchAbbreviations?: boolean
+  },
+  balanceOwing?: {
+    skip?: boolean,
+    max: number
+  },
+  fraudDetection?: {
+    skip?: boolean,
+    allowSimilarityCheck?: boolean,
+    allowTamperDetection?: boolean,
+    allowDigitalDetection?: boolean,
+    allowHandwritingDetection?: boolean
+  },
+  smartValidate?: {
+    prompts: {
+      question: string,
+      example: Record<string, boolean>,
+      skip?: boolean
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string` | No | — |
+| `statusCode` | `number` | No | — |
+
+
+
+---
+
+## validateFile
+
+`campaigns.validateFile`
+
+Check an uploaded receipt against a campaign's stored rules and return pass/fail per rule; a failed rule is a successful call reporting `successful: false`
+
+**Risk:** `write`
+
+```ts
+await corsair.taggun.api.campaigns.validateFile({ campaignId: 'coffee-june-2026', file: new File([bytes], 'receipt.jpg') });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | Campaign ID, your choice, maximum 50 characters. |
+| `file` | `custom` | Yes | The receipt or invoice, under 20 MB: PDF, JPG, PNG, GIF or HEIC. A `File` carries its own name and type, so prefer it over a bare `Blob`. |
+| `language` | `string` | No | Two-letter language hint; leave empty for auto-detection. Taggun documents en, es, fr, jp, he/iw, et, lv, lt, fi, el, zh, th, ar and kh, recommends it for ar, kh, th and he, and ignores a code it does not act on. |
+| `near` | `string` | No | — |
+| `ipAddress` | `string` | No | — |
+| `incognito` | `boolean` | No | — |
+| `userId` | `string` | No | Caller-supplied identifier, maximum 50 characters. |
+| `subAccountId` | `string` | No | Caller-supplied identifier, maximum 50 characters. |
+| `referenceId` | `string` | No | Caller-supplied identifier, maximum 50 characters. |
+
+A failed rule is a successful call reporting `successful: false` with `failedValidations`, not an error. Each call is one billable scan.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `successful` | `boolean` | Yes | True only when every enabled check passed. A receipt that fails a rule is a successful call with `false` here, not an error. |
+| `failedValidations` | `string[]` | No | Validation keys that failed. |
+| `passedValidations` | `string[]` | No | Validation keys that passed. |
+| `productLineItems` | `object[] \| object` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `matchedProductLineItems` | `object[]` | No | Items matched by the campaign rules. |
+| `date` | `string \| object` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `merchantName` | `string \| object` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `merchantAddress` | `string \| object` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `merchantCity` | `string \| object` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `merchantState` | `string \| object` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `merchantCountryCode` | `string \| object` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `merchantPostalCode` | `string \| object` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `productCodes` | `string[] \| object` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `serialNumber` | `string \| object` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `balanceAmount` | `number \| object \| null` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `smartValidate` | `object` | No | Boolean answer per configured SmartValidate prompt. |
+| `totalAmount` | `number` | No | — |
+| `currencyCode` | `string` | No | — |
+| `receiptNumber` | `string \| number \| null` | No | — |
+| `invoiceNumber` | `string \| number \| null` | No | — |
+| `purchaseOrderNumber` | `string \| number \| null` | No | — |
+| `trackingId` | `string` | No | — |
+| `targetRotation` | `number` | No | — |
+| `similarReceipts` | `object[]` | No | — |
+| `tamperDetection` | `object` | No | — |
+| `digitalDetection` | `object` | No | — |
+| `fraudDetection` | `object` | No | Inline validation only: one verdict per enabled detector, e.g. `handwritingDetection`. |
+
+<AccordionGroup>
+<Accordion title="productLineItems full type">
+
+```text
+{
+  name?: string,
+  unitPrice?: number,
+  totalPrice?: number,
+  quantity?: number
+}[] | {
+  data?: {
+    name?: string,
+    unitPrice?: number,
+    totalPrice?: number,
+    quantity?: number
+  }[] | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}
+```
+</Accordion>
+
+<Accordion title="matchedProductLineItems full type">
+
+```text
+{
+  name?: string,
+  unitPrice?: number,
+  totalPrice?: number,
+  quantity?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="date full type">
+
+```text
+string | {
+  data?: string | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}
+```
+</Accordion>
+
+<Accordion title="merchantName full type">
+
+```text
+string | {
+  data?: string | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}
+```
+</Accordion>
+
+<Accordion title="merchantAddress full type">
+
+```text
+string | {
+  data?: string | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}
+```
+</Accordion>
+
+<Accordion title="merchantCity full type">
+
+```text
+string | {
+  data?: string | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}
+```
+</Accordion>
+
+<Accordion title="merchantState full type">
+
+```text
+string | {
+  data?: string | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}
+```
+</Accordion>
+
+<Accordion title="merchantCountryCode full type">
+
+```text
+string | {
+  data?: string | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}
+```
+</Accordion>
+
+<Accordion title="merchantPostalCode full type">
+
+```text
+string | {
+  data?: string | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}
+```
+</Accordion>
+
+<Accordion title="productCodes full type">
+
+```text
+string[] | {
+  data?: string[] | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}
+```
+</Accordion>
+
+<Accordion title="serialNumber full type">
+
+```text
+string | {
+  data?: string | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}
+```
+</Accordion>
+
+<Accordion title="balanceAmount full type">
+
+```text
+number | {
+  data?: number | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+} | null
+```
+</Accordion>
+
+<Accordion title="smartValidate full type">
+
+```text
+Record<string, boolean | {
+  data?: boolean | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}>
+```
+</Accordion>
+
+<Accordion title="similarReceipts full type">
+
+```text
+{
+  referenceId?: string | null,
+  userId?: string | null,
+  trackingId?: string,
+  similarityScore?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="tamperDetection full type">
+
+```text
+{
+  isTampered?: boolean,
+  tamperedScore?: number
+}
+```
+</Accordion>
+
+<Accordion title="digitalDetection full type">
+
+```text
+{
+  data?: {
+    isDigital?: boolean,
+    digitalScore?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="fraudDetection full type">
+
+```text
+Record<string, any | {
+  data?: any | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validateUrl
+
+`campaigns.validateUrl`
+
+Check a receipt at an HTTPS URL against a campaign's stored rules; a failed rule is a successful call reporting `successful: false`
+
+**Risk:** `write`
+
+```ts
+await corsair.taggun.api.campaigns.validateUrl({ campaignId: 'coffee-june-2026', url: 'https://example.com/receipts/receipt-123.jpg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | Campaign ID, your choice, maximum 50 characters. |
+| `url` | `string` | Yes | HTTPS URL of the receipt or invoice, reachable by Taggun. Only https is accepted; localhost, loopback, link-local and private-network targets are rejected. |
+| `headers` | `Record<string, string>` | No | Headers to forward when fetching a protected HTTPS URL the document is hosted at. |
+| `language` | `string` | No | Two-letter language hint; leave empty for auto-detection. Taggun documents en, es, fr, jp, he/iw, et, lv, lt, fi, el, zh, th, ar and kh, recommends it for ar, kh, th and he, and ignores a code it does not act on. |
+| `near` | `string` | No | — |
+| `ipAddress` | `string` | No | — |
+| `incognito` | `boolean` | No | — |
+| `userId` | `string` | No | Caller-supplied identifier, maximum 50 characters. |
+| `subAccountId` | `string` | No | Caller-supplied identifier, maximum 50 characters. |
+| `referenceId` | `string` | No | Caller-supplied identifier, maximum 50 characters. |
+
+Validates against the rules stored under `campaignId`. A failed rule is a successful call reporting `successful: false`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `successful` | `boolean` | Yes | True only when every enabled check passed. A receipt that fails a rule is a successful call with `false` here, not an error. |
+| `failedValidations` | `string[]` | No | Validation keys that failed. |
+| `passedValidations` | `string[]` | No | Validation keys that passed. |
+| `productLineItems` | `object[] \| object` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `matchedProductLineItems` | `object[]` | No | Items matched by the campaign rules. |
+| `date` | `string \| object` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `merchantName` | `string \| object` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `merchantAddress` | `string \| object` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `merchantCity` | `string \| object` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `merchantState` | `string \| object` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `merchantCountryCode` | `string \| object` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `merchantPostalCode` | `string \| object` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `productCodes` | `string[] \| object` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `serialNumber` | `string \| object` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `balanceAmount` | `number \| object \| null` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `smartValidate` | `object` | No | Boolean answer per configured SmartValidate prompt. |
+| `totalAmount` | `number` | No | — |
+| `currencyCode` | `string` | No | — |
+| `receiptNumber` | `string \| number \| null` | No | — |
+| `invoiceNumber` | `string \| number \| null` | No | — |
+| `purchaseOrderNumber` | `string \| number \| null` | No | — |
+| `trackingId` | `string` | No | — |
+| `targetRotation` | `number` | No | — |
+| `similarReceipts` | `object[]` | No | — |
+| `tamperDetection` | `object` | No | — |
+| `digitalDetection` | `object` | No | — |
+| `fraudDetection` | `object` | No | Inline validation only: one verdict per enabled detector, e.g. `handwritingDetection`. |
+
+<AccordionGroup>
+<Accordion title="productLineItems full type">
+
+```text
+{
+  name?: string,
+  unitPrice?: number,
+  totalPrice?: number,
+  quantity?: number
+}[] | {
+  data?: {
+    name?: string,
+    unitPrice?: number,
+    totalPrice?: number,
+    quantity?: number
+  }[] | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}
+```
+</Accordion>
+
+<Accordion title="matchedProductLineItems full type">
+
+```text
+{
+  name?: string,
+  unitPrice?: number,
+  totalPrice?: number,
+  quantity?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="date full type">
+
+```text
+string | {
+  data?: string | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}
+```
+</Accordion>
+
+<Accordion title="merchantName full type">
+
+```text
+string | {
+  data?: string | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}
+```
+</Accordion>
+
+<Accordion title="merchantAddress full type">
+
+```text
+string | {
+  data?: string | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}
+```
+</Accordion>
+
+<Accordion title="merchantCity full type">
+
+```text
+string | {
+  data?: string | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}
+```
+</Accordion>
+
+<Accordion title="merchantState full type">
+
+```text
+string | {
+  data?: string | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}
+```
+</Accordion>
+
+<Accordion title="merchantCountryCode full type">
+
+```text
+string | {
+  data?: string | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}
+```
+</Accordion>
+
+<Accordion title="merchantPostalCode full type">
+
+```text
+string | {
+  data?: string | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}
+```
+</Accordion>
+
+<Accordion title="productCodes full type">
+
+```text
+string[] | {
+  data?: string[] | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}
+```
+</Accordion>
+
+<Accordion title="serialNumber full type">
+
+```text
+string | {
+  data?: string | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}
+```
+</Accordion>
+
+<Accordion title="balanceAmount full type">
+
+```text
+number | {
+  data?: number | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+} | null
+```
+</Accordion>
+
+<Accordion title="smartValidate full type">
+
+```text
+Record<string, boolean | {
+  data?: boolean | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}>
+```
+</Accordion>
+
+<Accordion title="similarReceipts full type">
+
+```text
+{
+  referenceId?: string | null,
+  userId?: string | null,
+  trackingId?: string,
+  similarityScore?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="tamperDetection full type">
+
+```text
+{
+  isTampered?: boolean,
+  tamperedScore?: number
+}
+```
+</Accordion>
+
+<Accordion title="digitalDetection full type">
+
+```text
+{
+  data?: {
+    isDigital?: boolean,
+    digitalScore?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="fraudDetection full type">
+
+```text
+Record<string, any | {
+  data?: any | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

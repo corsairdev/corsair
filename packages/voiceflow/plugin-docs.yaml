@@ -1,0 +1,577 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Voiceflow's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Voiceflow
+domain: voiceflow.com
+description: "Build and run Voiceflow AI agents: projects, playbooks, workflows, tools, knowledge base documents, conversations, transcripts, evaluations, tests and analytics through the Voiceflow Platform API."
+recommendedAuth: api_key
+overviewNote: |
+  Every call uses a Voiceflow Secret Key (a personal key or a service key, created in workspace Settings). Deletes need a key with delete permissions: a Custom key with them checked (the "Read & write" preset key gets 401 on deletes). Calls go to US Public Cloud (`https://realtime-api.voiceflow.com`). An account on EU Public Cloud stores `https://realtime-http-api.eu.voiceflow.com` as its `base_url` (the default tenant sets the `baseUrl` option instead); EU keys work only there. Most project operations take `projectID` and an `environmentAlias` such as `main`; write calls change the environment's draft. `environments.compile` rebuilds the draft's runtime form, which test conversations (`conversations.send`, `conversations.runScript`) run against; `environments.publish` promotes the draft to the published version that real traffic reaches. Operations that run the agent, execute tools or functions, run or enable evaluations, run tests, synthesize a knowledge base answer, add knowledge base documents with LLM processing or scheduled refreshes, buy or route a phone number, set secret values or integration credentials, write or read API tool headers (returned in plain text), publish, or delete are marked destructive.
+
+  Webhooks: Voiceflow signs each delivery (Svix headers) with the signing secret (`whsec_...`) of the webhook that sent it, and a project's Monitoring webhook and the organization webhook each have their own. Store the project webhook's secret as `webhook_signature` and the organization webhook's as `organization_webhook_secret` with the account (the default tenant can set the `webhookSecret` and `organizationWebhookSecret` options instead), plus `project_id` and `organization_id`: a delivery is routed to the account by the project or organization in its payload. Without the secret, a direct delivery gets 401 and `webhookHooks.after` doesn't run; `webhookHooks.before` runs first, before the signature check. Deliveries work with `processWebhook` (self-hosted); Hub delivery needs Hub support, and a delivery Hub has already verified skips the check.
+examples:
+  read:
+    path: workspaces.list
+    title: List the workspaces this key can reach
+    args: {}
+  write:
+    path: variables.create
+    title: Create a project variable
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "name": "customer_tier", "color": "#515A63"}
+apiExamples:
+  agent.addToolMessage:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "slot": "delay", "nativeTool": "knowledgeBaseTool", "type": "generative"}
+  agent.deleteToolMessage:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "slot": "delay", "nativeTool": "knowledgeBaseTool"}
+  agent.get:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  agent.getInitializationWorkflow:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  agent.getInstructions:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  agent.getPrompt:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  agent.searchInstructions:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "pattern": "shipping"}
+  agent.searchPrompt:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "pattern": "shipping"}
+  agent.searchVoices:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901"}
+  agent.setInitializationWorkflow:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "workflowID": "6745c1a9e3b0f2a1d4c8e902"}
+  agent.update:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "prompt": "You are the support agent for Northstar Supply. Answer order, shipping and returns questions, and hand billing disputes to a person."}
+  agent.updateInstructions:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "oldString": "two business days", "newString": "one business day"}
+  agent.updatePrompt:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "oldString": "two business days", "newString": "one business day"}
+  agent.updatePronunciation:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "set": [{"from": "Northstar", "to": "north star"}]}
+  agent.updateToolMessage:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "slot": "delay", "nativeTool": "knowledgeBaseTool", "type": "generative"}
+  agent.updateVoices:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "primary": {"provider": "elevenlabs", "voiceID": "21m00Tcm4TlvDq8ikWAM"}}
+  analytics.queryApiToolUsage:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "endDate": "2026-11-30T23:59:59Z", "startDate": "2026-11-01T00:00:00Z"}
+  analytics.queryCallCount:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "endDate": "2026-11-30T23:59:59Z", "startDate": "2026-11-01T00:00:00Z", "interval": "hour"}
+  analytics.queryCallDuration:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "endDate": "2026-11-30T23:59:59Z", "startDate": "2026-11-01T00:00:00Z", "interval": "hour"}
+  analytics.queryDailyTokenUsage:
+    args: {"organizationID": "Kp4Lm8QxR2", "endDate": "2026-11-30T23:59:59Z", "startDate": "2026-11-01T00:00:00Z"}
+  analytics.queryFunctionUsage:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "endDate": "2026-11-30T23:59:59Z", "startDate": "2026-11-01T00:00:00Z"}
+  analytics.queryHourlyTokenUsageByOrganization:
+    args: {"organizationID": "Kp4Lm8QxR2", "endDate": "2026-11-30T23:59:59Z", "startDate": "2026-11-01T00:00:00Z"}
+  analytics.queryHourlyTokenUsageByProject:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "endDate": "2026-11-30T23:59:59Z", "startDate": "2026-11-01T00:00:00Z", "interval": "hour"}
+  analytics.queryIntegrationUsage:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "endDate": "2026-11-30T23:59:59Z", "startDate": "2026-11-01T00:00:00Z"}
+  analytics.queryIntentUsage:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "endDate": "2026-11-30T23:59:59Z", "startDate": "2026-11-01T00:00:00Z"}
+  analytics.queryInteractionCountByWorkspace:
+    args: {"workspaceID": "Bq9xZ2rL7k", "endDate": "2026-11-30T23:59:59Z", "startDate": "2026-11-01T00:00:00Z"}
+  analytics.queryInteractionsByProject:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "endDate": "2026-11-30T23:59:59Z", "startDate": "2026-11-01T00:00:00Z", "interval": "hour"}
+  analytics.queryKnowledgeBaseDocumentUsage:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "endDate": "2026-11-30T23:59:59Z", "startDate": "2026-11-01T00:00:00Z"}
+  analytics.queryMcpToolUsage:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "endDate": "2026-11-30T23:59:59Z", "startDate": "2026-11-01T00:00:00Z"}
+  analytics.queryObjectiveMetrics:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "endDate": "2026-11-30T23:59:59Z", "startDate": "2026-11-01T00:00:00Z"}
+  analytics.queryPlaybookUsage:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "endDate": "2026-11-30T23:59:59Z", "startDate": "2026-11-01T00:00:00Z"}
+  analytics.queryPromptUsage:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "endDate": "2026-11-30T23:59:59Z", "startDate": "2026-11-01T00:00:00Z"}
+  analytics.queryTokenUsageByCategory:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "endDate": "2026-11-30T23:59:59Z", "startDate": "2026-11-01T00:00:00Z", "interval": "hour"}
+  analytics.queryTokenUsageByEntity:
+    args: {"organizationID": "Kp4Lm8QxR2", "endDate": "2026-11-30T23:59:59Z", "startDate": "2026-11-01T00:00:00Z"}
+  analytics.queryTokenUsageByOrganization:
+    args: {"organizationID": "Kp4Lm8QxR2", "endDate": "2026-11-30T23:59:59Z", "startDate": "2026-11-01T00:00:00Z"}
+  analytics.queryTokenUsageByProject:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "endDate": "2026-11-30T23:59:59Z", "startDate": "2026-11-01T00:00:00Z", "interval": "hour"}
+  analytics.queryTokenUsageByWorkspace:
+    args: {"workspaceID": "Bq9xZ2rL7k", "endDate": "2026-11-30T23:59:59Z", "startDate": "2026-11-01T00:00:00Z"}
+  analytics.queryTranscriptCost:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "endDate": "2026-11-30T23:59:59Z", "startDate": "2026-11-01T00:00:00Z", "interval": "hour"}
+  analytics.queryTranscriptCountByProject:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "endDate": "2026-11-30T23:59:59Z", "startDate": "2026-11-01T00:00:00Z", "interval": "hour"}
+  analytics.queryTranscriptCountByWorkspace:
+    args: {"workspaceID": "Bq9xZ2rL7k", "endDate": "2026-11-30T23:59:59Z", "startDate": "2026-11-01T00:00:00Z"}
+  analytics.queryUniqueUserCount:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "endDate": "2026-11-30T23:59:59Z", "startDate": "2026-11-01T00:00:00Z", "interval": "hour"}
+  analytics.queryWorkflowUsage:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "endDate": "2026-11-30T23:59:59Z", "startDate": "2026-11-01T00:00:00Z"}
+  apiToolVariables.create:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "name": "order_id", "apiToolID": "6745c1a9e3b0f2a1d4c8e903", "description": "The order number from the customer's confirmation email."}
+  apiToolVariables.createMany:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "apiToolID": "6745c1a9e3b0f2a1d4c8e903", "variables": [{"name": "order_id"}]}
+  apiToolVariables.delete:
+    args: {"variableID": "6745c1a9e3b0f2a1d4c8e906", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  apiToolVariables.get:
+    args: {"variableID": "6745c1a9e3b0f2a1d4c8e906", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  apiToolVariables.list:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "apiToolID": "6745c1a9e3b0f2a1d4c8e903"}
+  apiToolVariables.update:
+    args: {"variableID": "6745c1a9e3b0f2a1d4c8e906", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "description": "The order number from the customer's confirmation email."}
+  apiTools.create:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "name": "Look up order status", "httpMethod": "get", "url": "https://api.northstar-supply.com/orders/{order_id}", "description": "Fetches an order and its shipping status."}
+  apiTools.createMany:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "apiTools": [{"name": "Look up order status", "httpMethod": "get", "url": "https://api.northstar-supply.com/orders/{order_id}"}]}
+  apiTools.delete:
+    args: {"toolID": "6745c1a9e3b0f2a1d4c8e903", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  apiTools.execute:
+    args: {"toolID": "6745c1a9e3b0f2a1d4c8e903", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "inputs": {"order_id": "4821"}}
+  apiTools.get:
+    args: {"toolID": "6745c1a9e3b0f2a1d4c8e903", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  apiTools.getSchema:
+    args: {"toolID": "6745c1a9e3b0f2a1d4c8e903", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  apiTools.list:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  apiTools.update:
+    args: {"toolID": "6745c1a9e3b0f2a1d4c8e903", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "url": "https://api.northstar-supply.com/v2/orders/{order_id}"}
+  conversationState.delete:
+    args: {"userID": "customer-4821", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "version": "draft"}
+  conversationState.get:
+    args: {"userID": "customer-4821", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "version": "draft"}
+  conversationState.update:
+    args: {"userID": "customer-4821", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "version": "draft", "stack": [{"diagramID": "6745c1a9e3b0f2a1d4c8e902", "name": "Order status", "storage": {}, "variables": {}}], "storage": {}, "variables": {"customer_tier": "gold", "order_id": "4821"}}
+  conversationState.updateVariables:
+    args: {"userID": "customer-4821", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "version": "draft", "variables": {"customer_tier": "gold", "order_id": "4821"}}
+  conversations.runScript:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "messages": ["Where is my order?", "It was order 4821"]}
+  conversations.send:
+    args: {"userID": "customer-4821", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "action": {"type": "launch"}, "version": "draft"}
+  documentFolders.create:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "name": "Shipping and returns"}
+  documentFolders.delete:
+    args: {"folderID": "6745c1a9e3b0f2a1d4c8e918", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  documentFolders.list:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  documentFolders.update:
+    args: {"folderID": "6745c1a9e3b0f2a1d4c8e918", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "name": "Returns policy"}
+  documents.createManagedSitemap:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "sitemapURL": "https://www.voiceflow.com/sitemap.xml"}
+  documents.createSitemap:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "sitemapURL": "https://www.voiceflow.com/sitemap.xml"}
+  documents.createTable:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "name": "Shipping FAQ", "items": [{"question": "How long does shipping take?", "answer": "Orders ship within two business days."}], "schema": {"searchableFields": ["question"]}}
+  documents.createText:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "file": {"base64": "T3JkZXJzIHNoaXAgd2l0aGluIHR3byBidXNpbmVzcyBkYXlzLiBSZXR1cm5zIGFyZSBhY2NlcHRlZCBmb3IgMzAgZGF5cy4=", "filename": "shipping-policy.txt", "contentType": "text/plain"}}
+  documents.createUrl:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "url": "https://www.voiceflow.com/docs"}
+  documents.delete:
+    args: {"documentID": "6745c1a9e3b0f2a1d4c8e90d", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  documents.get:
+    args: {"documentID": "6745c1a9e3b0f2a1d4c8e90d", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  documents.list:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  documents.listChanges:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "from": "2026-11-01T00:00:00.000Z", "to": "2026-11-30T23:59:59.000Z"}
+  documents.previewSitemap:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "sitemapURL": "https://www.voiceflow.com/sitemap.xml"}
+  documents.update:
+    args: {"documentID": "6745c1a9e3b0f2a1d4c8e90d", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "content": "Orders ship within one business day. Returns are accepted for 30 days."}
+  documents.updateManagedSitemap:
+    args: {"documentID": "6745c1a9e3b0f2a1d4c8e90d", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "refreshRate": "weekly", "patterns": {"include": ["/help/"], "exclude": ["/blog/"]}}
+  environments.auditWiring:
+    args: {"environmentAlias": "main", "projectID": "6745c1a9e3b0f2a1d4c8e901"}
+  environments.clone:
+    args: {"environmentAlias": "main", "projectID": "6745c1a9e3b0f2a1d4c8e901", "name": "Staging", "alias": "staging"}
+  environments.compile:
+    args: {"environmentAlias": "main", "projectID": "6745c1a9e3b0f2a1d4c8e901"}
+  environments.delete:
+    args: {"environmentAlias": "main", "projectID": "6745c1a9e3b0f2a1d4c8e901"}
+  environments.diff:
+    args: {"environmentAlias": "main", "projectID": "6745c1a9e3b0f2a1d4c8e901"}
+  environments.export:
+    args: {"environmentAlias": "main", "projectID": "6745c1a9e3b0f2a1d4c8e901"}
+  environments.get:
+    args: {"environmentAlias": "main", "projectID": "6745c1a9e3b0f2a1d4c8e901"}
+  environments.list:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901"}
+  environments.merge:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "sourceEnvironmentAlias": "staging", "targetEnvironmentAlias": "main"}
+  environments.publish:
+    args: {"environmentAlias": "main", "projectID": "6745c1a9e3b0f2a1d4c8e901", "name": "Holiday returns policy"}
+  environments.searchText:
+    args: {"environmentAlias": "main", "projectID": "6745c1a9e3b0f2a1d4c8e901", "pattern": "shipping"}
+  environments.update:
+    args: {"environmentAlias": "main", "projectID": "6745c1a9e3b0f2a1d4c8e901", "name": "Staging"}
+  environments.updateTrafficSplit:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "traffic": {"main": 90, "staging": 10}}
+  evaluations.create:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "type": "boolean", "name": "Answered the question", "prompt": "Did the agent answer the customer's question?", "enabled": false, "truePrompt": "The agent answered what the customer asked.", "falsePrompt": "The agent left the question unanswered."}
+  evaluations.delete:
+    args: {"evaluationID": "6745c1a9e3b0f2a1d4c8e910", "projectID": "6745c1a9e3b0f2a1d4c8e901"}
+  evaluations.get:
+    args: {"evaluationID": "6745c1a9e3b0f2a1d4c8e910", "projectID": "6745c1a9e3b0f2a1d4c8e901"}
+  evaluations.list:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901"}
+  evaluations.queueRuns:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "evaluationIDs": ["6745c1a9e3b0f2a1d4c8e910"], "transcriptIDs": ["6745c1a9e3b0f2a1d4c8e911"]}
+  evaluations.run:
+    args: {"evaluationID": "6745c1a9e3b0f2a1d4c8e910", "projectID": "6745c1a9e3b0f2a1d4c8e901", "transcriptID": "6745c1a9e3b0f2a1d4c8e911"}
+  evaluations.update:
+    args: {"evaluationID": "6745c1a9e3b0f2a1d4c8e910", "projectID": "6745c1a9e3b0f2a1d4c8e901", "type": "boolean"}
+  events.create:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "name": "Order shipped", "goesTo": "flow", "workflowID": "6745c1a9e3b0f2a1d4c8e902", "requestName": "order_shipped"}
+  events.delete:
+    args: {"eventID": "6745c1a9e3b0f2a1d4c8e916", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  events.get:
+    args: {"eventID": "6745c1a9e3b0f2a1d4c8e916", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  events.list:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  events.update:
+    args: {"eventID": "6745c1a9e3b0f2a1d4c8e916", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "description": "Fires when the order system marks an order as shipped."}
+  functionPaths.create:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "name": "success", "functionID": "6745c1a9e3b0f2a1d4c8e908"}
+  functionPaths.createMany:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "functionID": "6745c1a9e3b0f2a1d4c8e908", "paths": [{"name": "success"}, {"name": "not_found"}]}
+  functionPaths.delete:
+    args: {"pathID": "6745c1a9e3b0f2a1d4c8e909", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  functionPaths.get:
+    args: {"pathID": "6745c1a9e3b0f2a1d4c8e909", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  functionPaths.list:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "functionID": "6745c1a9e3b0f2a1d4c8e908"}
+  functionPaths.update:
+    args: {"pathID": "6745c1a9e3b0f2a1d4c8e909", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "label": "Order found"}
+  functionVariables.create:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "name": "orderId", "type": "input", "functionID": "6745c1a9e3b0f2a1d4c8e908", "description": "The order number to look up."}
+  functionVariables.createMany:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "functionID": "6745c1a9e3b0f2a1d4c8e908", "variables": [{"name": "orderId", "type": "input"}]}
+  functionVariables.delete:
+    args: {"variableID": "6745c1a9e3b0f2a1d4c8e906", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  functionVariables.get:
+    args: {"variableID": "6745c1a9e3b0f2a1d4c8e906", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  functionVariables.list:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "functionID": "6745c1a9e3b0f2a1d4c8e908"}
+  functionVariables.update:
+    args: {"variableID": "6745c1a9e3b0f2a1d4c8e906", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "description": "The order number to look up."}
+  functions.check:
+    args: {"functionID": "6745c1a9e3b0f2a1d4c8e908", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "cases": [{"name": "Shipped order", "inputs": {"orderId": "4821"}}]}
+  functions.create:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "name": "Check order status", "code": "export default async function main(args) { return { next: { path: 'success' } }; }", "description": "Looks up an order by number and returns its status."}
+  functions.createMany:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "functions": [{"name": "Check order status", "code": "export default async function main(args) { return { next: { path: 'success' } }; }"}]}
+  functions.delete:
+    args: {"functionID": "6745c1a9e3b0f2a1d4c8e908", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  functions.execute:
+    args: {"functionID": "6745c1a9e3b0f2a1d4c8e908", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "inputs": {"orderId": "4821"}}
+  functions.get:
+    args: {"functionID": "6745c1a9e3b0f2a1d4c8e908", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  functions.getSchema:
+    args: {"functionID": "6745c1a9e3b0f2a1d4c8e908", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  functions.list:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  functions.update:
+    args: {"functionID": "6745c1a9e3b0f2a1d4c8e908", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "code": "export default async function main(args) { return { next: { path: args.inputVars.orderId ? 'success' : 'not_found' } }; }"}
+  integrations.addTool:
+    args: {"integration": "zendesk", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "toolName": "zendesk_find_user"}
+  integrations.connect:
+    args: {"integration": "twilio", "projectID": "6745c1a9e3b0f2a1d4c8e901", "credentials": {"accountSid": "ACXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX", "apiKeySid": "SKXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX", "apiKeySecret": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX", "region": "us1"}}
+  integrations.disconnect:
+    args: {"integration": "zendesk", "projectID": "6745c1a9e3b0f2a1d4c8e901"}
+  integrations.execute:
+    args: {"integration": "zendesk", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "toolName": "zendesk_find_user"}
+  integrations.getSchema:
+    args: {"integration": "zendesk", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  integrations.list:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901"}
+  knowledgeBase.query:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "version": "draft", "question": "How long does shipping take?"}
+  mcpServers.create:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "name": "Northstar order tools", "url": "https://mcp.northstar-supply.com/mcp"}
+  mcpServers.delete:
+    args: {"serverID": "6745c1a9e3b0f2a1d4c8e90e", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  mcpServers.get:
+    args: {"serverID": "6745c1a9e3b0f2a1d4c8e90e", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  mcpServers.list:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  mcpServers.sync:
+    args: {"serverID": "6745c1a9e3b0f2a1d4c8e90e", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  mcpServers.update:
+    args: {"serverID": "6745c1a9e3b0f2a1d4c8e90e", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "description": "Order lookup and returns tools."}
+  mcpTools.execute:
+    args: {"toolID": "6745c1a9e3b0f2a1d4c8e903", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "inputs": {"order_id": "4821"}}
+  mcpTools.get:
+    args: {"toolID": "6745c1a9e3b0f2a1d4c8e903", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  mcpTools.getSchema:
+    args: {"toolID": "6745c1a9e3b0f2a1d4c8e903", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  mcpTools.list:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  messages.addVariant:
+    args: {"messageID": "6745c1a9e3b0f2a1d4c8e907", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "text": "Orders ship within two business days."}
+  messages.create:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "variants": [{"text": "Orders ship within two business days."}]}
+  messages.createMany:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "messages": [{"variants": [{"text": "Orders ship within two business days."}]}]}
+  messages.delete:
+    args: {"messageID": "6745c1a9e3b0f2a1d4c8e907", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  messages.deleteVariant:
+    args: {"messageID": "6745c1a9e3b0f2a1d4c8e907", "variantID": "6745c1a9e3b0f2a1d4c8e917", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  messages.get:
+    args: {"messageID": "6745c1a9e3b0f2a1d4c8e907", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  messages.getMany:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "ids": ["6745c1a9e3b0f2a1d4c8e906"]}
+  messages.update:
+    args: {"messageID": "6745c1a9e3b0f2a1d4c8e907", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "variantOrder": ["6745c1a9e3b0f2a1d4c8e917"]}
+  messages.updateVariant:
+    args: {"messageID": "6745c1a9e3b0f2a1d4c8e907", "variantID": "6745c1a9e3b0f2a1d4c8e917", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "text": "Your order ships within one business day."}
+  personas.create:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "name": "Returning gold customer", "items": [{"variable": "customer_tier", "value": "gold"}]}
+  personas.delete:
+    args: {"personaID": "6745c1a9e3b0f2a1d4c8e915", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  personas.get:
+    args: {"personaID": "6745c1a9e3b0f2a1d4c8e915", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  personas.list:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  personas.update:
+    args: {"personaID": "6745c1a9e3b0f2a1d4c8e915", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "items": [{"variable": "customer_tier", "value": "gold"}]}
+  phoneNumbers.assign:
+    args: {"phoneNumberID": "6745c1a9e3b0f2a1d4c8e90a", "workspaceID": "Bq9xZ2rL7k", "target": "sms", "projectID": "6745c1a9e3b0f2a1d4c8e901"}
+  phoneNumbers.create:
+    args: {"workspaceID": "Bq9xZ2rL7k", "provider": "voiceflow-telnyx"}
+  phoneNumbers.delete:
+    args: {"phoneNumberID": "6745c1a9e3b0f2a1d4c8e90a", "workspaceID": "Bq9xZ2rL7k"}
+  phoneNumbers.get:
+    args: {"phoneNumberID": "6745c1a9e3b0f2a1d4c8e90a", "workspaceID": "Bq9xZ2rL7k"}
+  phoneNumbers.list:
+    args: {"workspaceID": "Bq9xZ2rL7k"}
+  phoneNumbers.unassign:
+    args: {"phoneNumberID": "6745c1a9e3b0f2a1d4c8e90a", "workspaceID": "Bq9xZ2rL7k", "target": "sms"}
+  phoneNumbers.update:
+    args: {"phoneNumberID": "6745c1a9e3b0f2a1d4c8e90a", "workspaceID": "Bq9xZ2rL7k", "name": "Support line"}
+  playbookPaths.create:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "playbookID": "6745c1a9e3b0f2a1d4c8e904", "name": "Order resolved", "description": "Leave when the customer confirms their order question is answered."}
+  playbookPaths.delete:
+    args: {"pathID": "6745c1a9e3b0f2a1d4c8e909", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "playbookID": "6745c1a9e3b0f2a1d4c8e904"}
+  playbookPaths.list:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "playbookID": "6745c1a9e3b0f2a1d4c8e904"}
+  playbookPaths.update:
+    args: {"pathID": "6745c1a9e3b0f2a1d4c8e909", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "playbookID": "6745c1a9e3b0f2a1d4c8e904", "description": "Leave when the customer confirms their order question is answered."}
+  playbooks.addToolMessage:
+    args: {"playbookID": "6745c1a9e3b0f2a1d4c8e904", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "slot": "delay", "toolID": "6745c1a9e3b0f2a1d4c8e903", "type": "generative"}
+  playbooks.create:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "name": "Track an order", "description": "Finds an order by number and tells the customer where it is."}
+  playbooks.createMany:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "playbooks": [{"name": "Track an order"}]}
+  playbooks.delete:
+    args: {"playbookID": "6745c1a9e3b0f2a1d4c8e904", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  playbooks.deleteToolMessage:
+    args: {"playbookID": "6745c1a9e3b0f2a1d4c8e904", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "slot": "delay", "toolID": "6745c1a9e3b0f2a1d4c8e903"}
+  playbooks.duplicate:
+    args: {"playbookID": "6745c1a9e3b0f2a1d4c8e904", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "name": "Track an order (copy)"}
+  playbooks.get:
+    args: {"playbookID": "6745c1a9e3b0f2a1d4c8e904", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  playbooks.getInstructions:
+    args: {"playbookID": "6745c1a9e3b0f2a1d4c8e904", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  playbooks.list:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  playbooks.searchInstructions:
+    args: {"playbookID": "6745c1a9e3b0f2a1d4c8e904", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "pattern": "shipping"}
+  playbooks.update:
+    args: {"playbookID": "6745c1a9e3b0f2a1d4c8e904", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "instructions": "Ask for the order number, look the order up, then give its status and delivery date."}
+  playbooks.updateInstructions:
+    args: {"playbookID": "6745c1a9e3b0f2a1d4c8e904", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "oldString": "two business days", "newString": "one business day"}
+  playbooks.updateToolMessage:
+    args: {"playbookID": "6745c1a9e3b0f2a1d4c8e904", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "slot": "delay", "toolID": "6745c1a9e3b0f2a1d4c8e903", "type": "generative"}
+  projects.create:
+    args: {"name": "Northstar support agent", "workspaceID": "Bq9xZ2rL7k", "type": "webchat"}
+  projects.delete:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901"}
+  projects.get:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901"}
+  projects.list:
+    args: {"workspaceID": "Bq9xZ2rL7k"}
+  projects.update:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "name": "Northstar support agent"}
+  prompts.create:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "system": "You are a helpful support agent for Northstar Supply."}
+  prompts.delete:
+    args: {"promptID": "6745c1a9e3b0f2a1d4c8e90b", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  prompts.get:
+    args: {"promptID": "6745c1a9e3b0f2a1d4c8e90b", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  prompts.getMany:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "ids": ["6745c1a9e3b0f2a1d4c8e906"]}
+  prompts.update:
+    args: {"promptID": "6745c1a9e3b0f2a1d4c8e90b", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "system": "You are a concise support agent for Northstar Supply."}
+  prompts.updateSettings:
+    args: {"promptID": "6745c1a9e3b0f2a1d4c8e90b", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "model": "gpt-4o-mini", "temperature": 0.3, "maxTokens": 400}
+  secrets.create:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "name": "ORDER_API_TOKEN"}
+  secrets.delete:
+    args: {"secretID": "6745c1a9e3b0f2a1d4c8e919", "projectID": "6745c1a9e3b0f2a1d4c8e901"}
+  secrets.list:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901"}
+  secrets.listOverrides:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901"}
+  secrets.setValue:
+    args: {"secretID": "6745c1a9e3b0f2a1d4c8e919", "projectID": "6745c1a9e3b0f2a1d4c8e901", "value": "gold"}
+  testChecks.create:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "type": "response", "turnID": "6745c1a9e3b0f2a1d4c8e913", "payload": {"type": "equal", "value": "gold"}}
+  testChecks.createMany:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "turnID": "6745c1a9e3b0f2a1d4c8e913", "checks": [{"type": "response", "payload": {"type": "equal", "value": "gold"}}]}
+  testChecks.delete:
+    args: {"checkID": "6745c1a9e3b0f2a1d4c8e914", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  testChecks.get:
+    args: {"checkID": "6745c1a9e3b0f2a1d4c8e914", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  testChecks.list:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "turnID": "6745c1a9e3b0f2a1d4c8e913"}
+  testChecks.update:
+    args: {"checkID": "6745c1a9e3b0f2a1d4c8e914", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "type": "response"}
+  testRuns.cancel:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "runIDs": ["6745c1a9e3b0f2a1d4c8e91a"]}
+  testRuns.create:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "testID": "6745c1a9e3b0f2a1d4c8e912"}
+  testRuns.createMany:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "testIDs": ["6745c1a9e3b0f2a1d4c8e912"]}
+  testRuns.get:
+    args: {"runID": "6745c1a9e3b0f2a1d4c8e91a", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  testRuns.queryLogs:
+    args: {"runID": "6745c1a9e3b0f2a1d4c8e91a", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "levels": ["fatal", "error", "warn"], "limit": 50}
+  testRuns.search:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "take": 10, "skip": 0}
+  testRuns.wait:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "runIDs": ["6745c1a9e3b0f2a1d4c8e91a"]}
+  testTurns.create:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "type": "user", "testID": "6745c1a9e3b0f2a1d4c8e912", "payload": {"response": "Orders ship within two business days.", "variableStates": "{}"}}
+  testTurns.createMany:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "testID": "6745c1a9e3b0f2a1d4c8e912", "turns": [{"type": "user", "payload": {"response": "Orders ship within two business days.", "variableStates": "{}"}}]}
+  testTurns.delete:
+    args: {"turnID": "6745c1a9e3b0f2a1d4c8e913", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  testTurns.get:
+    args: {"turnID": "6745c1a9e3b0f2a1d4c8e913", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  testTurns.list:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "testID": "6745c1a9e3b0f2a1d4c8e912"}
+  testTurns.update:
+    args: {"turnID": "6745c1a9e3b0f2a1d4c8e913", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "type": "user"}
+  tests.create:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "name": "Order status happy path"}
+  tests.createMany:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "tests": [{"name": "Order status happy path"}]}
+  tests.delete:
+    args: {"testID": "6745c1a9e3b0f2a1d4c8e912", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  tests.get:
+    args: {"testID": "6745c1a9e3b0f2a1d4c8e912", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  tests.list:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  tests.update:
+    args: {"testID": "6745c1a9e3b0f2a1d4c8e912", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "name": "Order status happy path"}
+  tools.create:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "target": {"global": true}, "type": "api"}
+  tools.createMany:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "type": "api", "target": {"global": true}, "tools": [{"apiToolID": "6745c1a9e3b0f2a1d4c8e903"}]}
+  tools.delete:
+    args: {"toolID": "6745c1a9e3b0f2a1d4c8e903", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "type": "api"}
+  tools.get:
+    args: {"toolID": "6745c1a9e3b0f2a1d4c8e903", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "type": "api"}
+  tools.list:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "global": true}
+  tools.move:
+    args: {"toolID": "6745c1a9e3b0f2a1d4c8e903", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "type": "api", "target": {"global": true}}
+  tools.update:
+    args: {"toolID": "6745c1a9e3b0f2a1d4c8e903", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "type": "api"}
+  transcriptProperties.create:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "name": "escalated_to_human", "type": "boolean"}
+  transcriptProperties.delete:
+    args: {"propertyID": "6745c1a9e3b0f2a1d4c8e90c", "projectID": "6745c1a9e3b0f2a1d4c8e901"}
+  transcriptProperties.get:
+    args: {"propertyID": "6745c1a9e3b0f2a1d4c8e90c", "projectID": "6745c1a9e3b0f2a1d4c8e901"}
+  transcriptProperties.list:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901"}
+  transcriptProperties.setValue:
+    args: {"propertyID": "6745c1a9e3b0f2a1d4c8e90c", "projectID": "6745c1a9e3b0f2a1d4c8e901", "value": "gold", "transcriptID": "6745c1a9e3b0f2a1d4c8e911"}
+  transcriptProperties.update:
+    args: {"propertyID": "6745c1a9e3b0f2a1d4c8e90c", "projectID": "6745c1a9e3b0f2a1d4c8e901", "name": "escalated_to_human"}
+  transcripts.get:
+    args: {"transcriptID": "6745c1a9e3b0f2a1d4c8e911", "projectID": "6745c1a9e3b0f2a1d4c8e901"}
+  transcripts.grep:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "pattern": "shipping"}
+  transcripts.listFiles:
+    args: {"transcriptID": "6745c1a9e3b0f2a1d4c8e911", "projectID": "6745c1a9e3b0f2a1d4c8e901"}
+  transcripts.queryLogs:
+    args: {"transcriptID": "6745c1a9e3b0f2a1d4c8e911", "projectID": "6745c1a9e3b0f2a1d4c8e901", "levels": ["error", "warn"], "limit": 50}
+  transcripts.search:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "take": 20, "skip": 0, "startDate": "2026-11-01", "endDate": "2026-11-30"}
+  variables.create:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "name": "customer_tier", "color": "#515A63"}
+  variables.createMany:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "variables": [{"name": "customer_tier", "color": "#515A63"}]}
+  variables.delete:
+    args: {"variableID": "6745c1a9e3b0f2a1d4c8e906", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  variables.get:
+    args: {"variableID": "6745c1a9e3b0f2a1d4c8e906", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  variables.list:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  variables.update:
+    args: {"variableID": "6745c1a9e3b0f2a1d4c8e906", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "defaultValue": "standard"}
+  widget.get:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  widget.getSnippet:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  widget.update:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "type": "chat", "chat": {"placeholderText": "Ask about your order"}}
+  workflows.addActions:
+    args: {"workflowID": "6745c1a9e3b0f2a1d4c8e902", "stepID": "6745c1a9e3b0f2a1d4c8e905", "portKey": "next", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "actions": [{"kind": "goToBlock", "content": {"targetBlockID": "6745c1a9e3b0f2a1d4c8e920"}}], "expectedActions": []}
+  workflows.addBlocks:
+    args: {"workflowID": "6745c1a9e3b0f2a1d4c8e902", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "blocks": [{"key": "orderId", "name": "Greet customer", "steps": [{"kind": "message", "content": {"responseType": "message", "messageID": "6745c1a9e3b0f2a1d4c8e907"}}]}]}
+  workflows.addBranch:
+    args: {"workflowID": "6745c1a9e3b0f2a1d4c8e902", "stepID": "6745c1a9e3b0f2a1d4c8e905", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "kind": "condition"}
+  workflows.arrangeBlocks:
+    args: {"workflowID": "6745c1a9e3b0f2a1d4c8e902", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "blockIDs": ["6745c1a9e3b0f2a1d4c8e910"]}
+  workflows.create:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "name": "Order status", "description": "Looks up an order and reads back its status."}
+  workflows.createBlock:
+    args: {"workflowID": "6745c1a9e3b0f2a1d4c8e902", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "name": "Order lookup", "steps": [{"kind": "message", "content": {"responseType": "message", "messageID": "6745c1a9e3b0f2a1d4c8e907"}}]}
+  workflows.delete:
+    args: {"workflowID": "6745c1a9e3b0f2a1d4c8e902", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  workflows.deleteBlock:
+    args: {"workflowID": "6745c1a9e3b0f2a1d4c8e902", "blockID": "6745c1a9e3b0f2a1d4c8e910", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "expectedSteps": ["m1", "e1"]}
+  workflows.deleteBranch:
+    args: {"workflowID": "6745c1a9e3b0f2a1d4c8e902", "stepID": "6745c1a9e3b0f2a1d4c8e905", "branchID": "6745c1a9e3b0f2a1d4c8e91b", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  workflows.deleteStep:
+    args: {"workflowID": "6745c1a9e3b0f2a1d4c8e902", "stepID": "6745c1a9e3b0f2a1d4c8e905", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "expectedSteps": ["m1", "e1"]}
+  workflows.duplicate:
+    args: {"workflowID": "6745c1a9e3b0f2a1d4c8e902", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "name": "Order status (copy)"}
+  workflows.get:
+    args: {"workflowID": "6745c1a9e3b0f2a1d4c8e902", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  workflows.getRaw:
+    args: {"workflowID": "6745c1a9e3b0f2a1d4c8e902", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  workflows.getStep:
+    args: {"workflowID": "6745c1a9e3b0f2a1d4c8e902", "stepID": "6745c1a9e3b0f2a1d4c8e905", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  workflows.insertStep:
+    args: {"workflowID": "6745c1a9e3b0f2a1d4c8e902", "blockID": "6745c1a9e3b0f2a1d4c8e910", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "step": {"kind": "message", "content": {"responseType": "message", "messageID": "6745c1a9e3b0f2a1d4c8e907"}}, "expectedSteps": ["m1", "e1"]}
+  workflows.link:
+    args: {"workflowID": "6745c1a9e3b0f2a1d4c8e902", "stepID": "6745c1a9e3b0f2a1d4c8e905", "portKey": "next", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "toBlockID": "6745c1a9e3b0f2a1d4c8e920"}
+  workflows.linkMany:
+    args: {"workflowID": "6745c1a9e3b0f2a1d4c8e902", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "links": [{"stepID": "6745c1a9e3b0f2a1d4c8e905", "port": "next", "toBlockID": "6745c1a9e3b0f2a1d4c8e920"}]}
+  workflows.list:
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  workflows.reorderActions:
+    args: {"workflowID": "6745c1a9e3b0f2a1d4c8e902", "stepID": "6745c1a9e3b0f2a1d4c8e905", "portKey": "next", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "order": ["6745c1a9e3b0f2a1d4c8e91c", "6745c1a9e3b0f2a1d4c8e91d"]}
+  workflows.replaceAction:
+    args: {"workflowID": "6745c1a9e3b0f2a1d4c8e902", "actionID": "6745c1a9e3b0f2a1d4c8e91c", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "action": {"kind": "goToBlock", "content": {"targetBlockID": "6745c1a9e3b0f2a1d4c8e920"}}, "expectedActions": ["6745c1a9e3b0f2a1d4c8e91c"]}
+  workflows.splitBlock:
+    args: {"workflowID": "6745c1a9e3b0f2a1d4c8e902", "blockID": "6745c1a9e3b0f2a1d4c8e910", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "atStepID": "6745c1a9e3b0f2a1d4c8e905", "expectedSteps": ["m1", "e1"]}
+  workflows.unlink:
+    args: {"workflowID": "6745c1a9e3b0f2a1d4c8e902", "stepID": "6745c1a9e3b0f2a1d4c8e905", "portKey": "next", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
+  workflows.update:
+    args: {"workflowID": "6745c1a9e3b0f2a1d4c8e902", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "name": "Order status", "description": "Looks up an order and reads back its status."}
+  workflows.updateBlock:
+    args: {"workflowID": "6745c1a9e3b0f2a1d4c8e902", "blockID": "6745c1a9e3b0f2a1d4c8e910", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "name": "Order lookup"}
+  workflows.updateBranch:
+    args: {"workflowID": "6745c1a9e3b0f2a1d4c8e902", "stepID": "6745c1a9e3b0f2a1d4c8e905", "branchID": "6745c1a9e3b0f2a1d4c8e91b", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "kind": "condition"}
+  workflows.updateStep:
+    args: {"workflowID": "6745c1a9e3b0f2a1d4c8e902", "stepID": "6745c1a9e3b0f2a1d4c8e905", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "kind": "message", "content": {"messageID": "6745c1a9e3b0f2a1d4c8e907"}}
+  workspaces.create:
+    args: {"name": "Northstar Support", "organizationID": "Kp4Lm8QxR2"}
+  workspaces.delete:
+    args: {"workspaceID": "Bq9xZ2rL7k"}
+  workspaces.get:
+    args: {"workspaceID": "Bq9xZ2rL7k"}
+  workspaces.list:
+    args: {}
+  workspaces.update:
+    args: {"workspaceID": "Bq9xZ2rL7k", "name": "Northstar Support"}

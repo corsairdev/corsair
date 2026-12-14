@@ -12,6 +12,7 @@ import type {
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import {
 	SearchAnalyticsEndpoints,
 	SitemapsEndpoints,
@@ -30,7 +31,7 @@ import { errorHandlers, mergeErrorHandlers } from './error-handlers';
 import { GoogleSearchConsoleSchema } from './schema';
 
 export type GoogleSearchConsolePluginOptions = {
-	authType?: PickAuth<'oauth_2'>;
+	authType?: PickAuth<'oauth_2' | 'managed'>;
 	hooks?: InternalGoogleSearchConsolePlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<
@@ -44,6 +45,9 @@ export type GoogleSearchConsolePluginOptions = {
  */
 export const googleSearchConsoleAuthConfig = {
 	oauth_2: {
+		account: [] as const,
+	},
+	managed: {
 		account: [] as const,
 	},
 } as const satisfies PluginAuthConfig;
@@ -244,6 +248,9 @@ export function googlesearchconsole<
 		// Search Console has no key auth: the credential must be an OAuth token
 		// belonging to an account with access to the property.
 		keyBuilder: async (ctx: GoogleSearchConsoleKeyBuilderContext) => {
+			if (ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'googlesearchconsole');
+			}
 			if (ctx.authType !== 'oauth_2') {
 				throw new AuthMissingError('googlesearchconsole', 'oauth_2');
 			}

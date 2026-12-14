@@ -1,0 +1,497 @@
+---
+title: "Fleetio API: Vehicle Warranties"
+sidebarTitle: "Vehicle Warranties"
+description: "Fleetio API reference for Vehicle Warranties: 5 `fleetio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fleetio API reference](/plugins/fleetio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`vehicleWarranties.create`
+
+Creates a new Warranty on the Vehicle in the path. A start reading on either the primary meter (`start_primary_meter`) or the secondary meter (`start_secondary_meter`) is required.
+
+**Risk:** `write`
+
+```ts
+await corsair.fleetio.api.vehicleWarranties.create({
+	vehicle_id: '42',
+	name: 'Unit 42',
+	start_date: '2026-04-15',
+	term_duration_unit: 'months',
+	term_duration_value: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vehicle_id` | `string` | Yes | — |
+| `name` | `string` | Yes | The name of this Warranty. Must be unique per Vehicle, ignoring case. |
+| `description` | `string \| null` | No | A description of what this Warranty covers. |
+| `contract_number` | `string \| null` | No | The contract number for this Warranty. |
+| `coverage_type` | `standard \| extended \| null` | No | Indicates whether this Warranty is standard or extended coverage. |
+| `manufacturer_name` | `string \| null` | No | The name of the manufacturer providing this Warranty. |
+| `start_date` | `string` | Yes | The date on which this Warranty's coverage begins. |
+| `end_date` | `string \| null` | No | The date on which this Warranty's coverage ends. Accepted as given, not derived from `start_date` and the term duration. |
+| `start_primary_meter` | `number \| null` | No | The primary meter reading at which this Warranty's coverage begins. A start reading on either the primary or the secondary meter is required. |
+| `end_primary_meter` | `number \| null` | No | The primary meter reading at which this Warranty's coverage ends. Accepted as given, not derived from `start_primary_meter` and the term duration. |
+| `start_secondary_meter` | `number \| null` | No | The secondary meter reading at which this Warranty's coverage begins. A start reading on either the primary or the secondary meter is required. |
+| `end_secondary_meter` | `number \| null` | No | The secondary meter reading at which this Warranty's coverage ends. Accepted as given, not derived from `start_secondary_meter` and the term duration. |
+| `primary_meter_distance` | `number \| null` | No | The number of primary meter units this Warranty covers. Required unless `primary_meter_unlimited` is `true` or the Warranty is covered by the secondary meter. |
+| `primary_meter_unlimited` | `boolean` | No | Indicates whether this Warranty's primary meter coverage is unlimited. |
+| `secondary_meter_distance` | `number \| null` | No | The number of secondary meter units this Warranty covers. On Vehicles that track a secondary meter, required unless `secondary_meter_unlimited` is `true` or the Warranty is covered by the primary meter. |
+| `secondary_meter_unlimited` | `boolean` | No | Indicates whether this Warranty's secondary meter coverage is unlimited. |
+| `term_duration_unit` | `months \| years` | Yes | The unit of time in which this Warranty's term is measured. |
+| `term_duration_value` | `number` | Yes | The length of this Warranty's term, in `term_duration_unit` units. |
+| `vendor_id` | `number \| null` | No | The Vendor providing this Warranty. |
+| `vendor_warranties_url` | `string \| null` | No | A link to the Vendor's warranty information. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  vehicle_id?: number | null,
+  name?: string | null,
+  description?: string | null | null,
+  contract_number?: string | null | null,
+  coverage_type?: string | null | null,
+  manufacturer_name?: string | null | null,
+  start_date?: string | null,
+  end_date?: string | null | null,
+  start_primary_meter?: string | null | null,
+  end_primary_meter?: string | null | null,
+  start_secondary_meter?: string | null | null,
+  end_secondary_meter?: string | null | null,
+  primary_meter_distance?: number | null | null,
+  secondary_meter_distance?: number | null | null,
+  primary_meter_unlimited?: boolean | null,
+  secondary_meter_unlimited?: boolean | null,
+  term_duration_unit?: string | null,
+  term_duration_value?: number | null,
+  vendor_id?: number | null | null,
+  vendor_name?: string | null | null,
+  vendor_warranties_url?: string | null | null,
+  status?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`vehicleWarranties.delete`
+
+Delete a Warranty.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.fleetio.api.vehicleWarranties.delete({ vehicle_id: '42', id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vehicle_id` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`vehicleWarranties.get`
+
+Retrieve the details of a Warranty.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.vehicleWarranties.get({ vehicle_id: '42', id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vehicle_id` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  vehicle_id?: number | null,
+  name?: string | null,
+  description?: string | null | null,
+  contract_number?: string | null | null,
+  coverage_type?: string | null | null,
+  manufacturer_name?: string | null | null,
+  start_date?: string | null,
+  end_date?: string | null | null,
+  start_primary_meter?: string | null | null,
+  end_primary_meter?: string | null | null,
+  start_secondary_meter?: string | null | null,
+  end_secondary_meter?: string | null | null,
+  primary_meter_distance?: number | null | null,
+  secondary_meter_distance?: number | null | null,
+  primary_meter_unlimited?: boolean | null,
+  secondary_meter_unlimited?: boolean | null,
+  term_duration_unit?: string | null,
+  term_duration_value?: number | null,
+  vendor_id?: number | null | null,
+  vendor_name?: string | null | null,
+  vendor_warranties_url?: string | null | null,
+  status?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`vehicleWarranties.list`
+
+Returns a list of the Warranties recorded for a Vehicle. Pass next_cursor as start_cursor to continue paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.vehicleWarranties.list({ vehicle_id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vehicle_id` | `string` | Yes | — |
+| `start_cursor` | `string` | No | The start cursor for Keyset pagination. |
+| `per_page` | `number` | No | The number of records per page to return. |
+| `filter` | `object` | No | The fields, operations, and values to filter the records by. |
+| `sort` | `object` | No | The fields and direction to sort the results by. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  name?: {
+    like: string
+  } | {
+    eq: string
+  },
+  coverage_type?: {
+    eq: string
+  },
+  vendor_id?: {
+    eq: string
+  },
+  start_date?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  end_date?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  created_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  updated_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  id?: asc | desc,
+  name?: asc | desc,
+  start_date?: asc | desc,
+  end_date?: asc | desc,
+  created_at?: asc | desc,
+  updated_at?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  start_cursor?: string | null | null,
+  next_cursor?: string | null | null,
+  per_page?: number | null,
+  estimated_remaining_count?: number | null,
+  filtered_by?: (
+    {
+      name?: {
+        like?: string | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      coverage_type?: {
+        eq?: string | null
+      } | null
+    } | {
+      vendor_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      start_date?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      end_date?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      created_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      updated_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    }
+  )[] | null,
+  sorted_by?: (
+    {
+      id?: string | null
+    } | {
+      name?: string | null
+    } | {
+      start_date?: string | null
+    } | {
+      end_date?: string | null
+    } | {
+      created_at?: string | null
+    } | {
+      updated_at?: string | null
+    }
+  )[] | null,
+  records?: {
+    id?: number | null,
+    vehicle_id?: number | null,
+    name?: string | null,
+    description?: string | null | null,
+    contract_number?: string | null | null,
+    coverage_type?: string | null | null,
+    manufacturer_name?: string | null | null,
+    start_date?: string | null,
+    end_date?: string | null | null,
+    start_primary_meter?: string | null | null,
+    end_primary_meter?: string | null | null,
+    start_secondary_meter?: string | null | null,
+    end_secondary_meter?: string | null | null,
+    primary_meter_distance?: number | null | null,
+    secondary_meter_distance?: number | null | null,
+    primary_meter_unlimited?: boolean | null,
+    secondary_meter_unlimited?: boolean | null,
+    term_duration_unit?: string | null,
+    term_duration_value?: number | null,
+    vendor_id?: number | null | null,
+    vendor_name?: string | null | null,
+    vendor_warranties_url?: string | null | null,
+    status?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`vehicleWarranties.update`
+
+Updates an existing Warranty on the Vehicle in the path.
+
+**Risk:** `write`
+
+```ts
+await corsair.fleetio.api.vehicleWarranties.update({ vehicle_id: '42', id: '42', name: 'Unit 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vehicle_id` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `name` | `string` | No | The name of this Warranty. Must be unique per Vehicle, ignoring case. |
+| `description` | `string \| null` | No | A description of what this Warranty covers. |
+| `contract_number` | `string \| null` | No | The contract number for this Warranty. |
+| `coverage_type` | `standard \| extended \| null` | No | Indicates whether this Warranty is standard or extended coverage. |
+| `manufacturer_name` | `string \| null` | No | The name of the manufacturer providing this Warranty. |
+| `start_date` | `string` | No | The date on which this Warranty's coverage begins. |
+| `end_date` | `string \| null` | No | The date on which this Warranty's coverage ends. Accepted as given, not derived from `start_date` and the term duration. |
+| `start_primary_meter` | `number \| null` | No | The primary meter reading at which this Warranty's coverage begins. A start reading on either the primary or the secondary meter is required. |
+| `end_primary_meter` | `number \| null` | No | The primary meter reading at which this Warranty's coverage ends. Accepted as given, not derived from `start_primary_meter` and the term duration. |
+| `start_secondary_meter` | `number \| null` | No | The secondary meter reading at which this Warranty's coverage begins. A start reading on either the primary or the secondary meter is required. |
+| `end_secondary_meter` | `number \| null` | No | The secondary meter reading at which this Warranty's coverage ends. Accepted as given, not derived from `start_secondary_meter` and the term duration. |
+| `primary_meter_distance` | `number \| null` | No | The number of primary meter units this Warranty covers. Required unless `primary_meter_unlimited` is `true` or the Warranty is covered by the secondary meter. |
+| `primary_meter_unlimited` | `boolean` | No | Indicates whether this Warranty's primary meter coverage is unlimited. |
+| `secondary_meter_distance` | `number \| null` | No | The number of secondary meter units this Warranty covers. On Vehicles that track a secondary meter, required unless `secondary_meter_unlimited` is `true` or the Warranty is covered by the primary meter. |
+| `secondary_meter_unlimited` | `boolean` | No | Indicates whether this Warranty's secondary meter coverage is unlimited. |
+| `term_duration_unit` | `months \| years` | No | The unit of time in which this Warranty's term is measured. |
+| `term_duration_value` | `number` | No | The length of this Warranty's term, in `term_duration_unit` units. |
+| `vendor_id` | `number \| null` | No | The Vendor providing this Warranty. |
+| `vendor_warranties_url` | `string \| null` | No | A link to the Vendor's warranty information. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  vehicle_id?: number | null,
+  name?: string | null,
+  description?: string | null | null,
+  contract_number?: string | null | null,
+  coverage_type?: string | null | null,
+  manufacturer_name?: string | null | null,
+  start_date?: string | null,
+  end_date?: string | null | null,
+  start_primary_meter?: string | null | null,
+  end_primary_meter?: string | null | null,
+  start_secondary_meter?: string | null | null,
+  end_secondary_meter?: string | null | null,
+  primary_meter_distance?: number | null | null,
+  secondary_meter_distance?: number | null | null,
+  primary_meter_unlimited?: boolean | null,
+  secondary_meter_unlimited?: boolean | null,
+  term_duration_unit?: string | null,
+  term_duration_value?: number | null,
+  vendor_id?: number | null | null,
+  vendor_name?: string | null | null,
+  vendor_warranties_url?: string | null | null,
+  status?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

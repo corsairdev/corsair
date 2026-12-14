@@ -1,0 +1,317 @@
+---
+title: "Linear API: User Settings"
+sidebarTitle: "User Settings"
+description: "Linear API reference for User Settings: 5 `linear.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Linear API reference](/plugins/linear/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`userSettings.get`
+
+The authenticated user's notification and UI settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.userSettings.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archivedAt` | `string \| null` | No | When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true. |
+| `autoAssignToSelf` | `boolean \| null` | No | Whether to auto-assign newly created issues to the current user by default. |
+| `calendarHash` | `string \| null` | No | A unique hash for the user, used to construct secure calendar subscription URLs. |
+| `createdAt` | `string \| null` | No | The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time. |
+| `feedLastSeenTime` | `string \| null` | No | The user's last seen time for the pulse feed. |
+| `feedSummarySchedule` | `string \| null` | No | The user's preferred schedule for receiving feed summary digests. Null if the user has not set a preference and will use the workspace default. |
+| `id` | `string \| null` | No | The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations. |
+| `notificationChannelPreferences` | `object \| null` | No | The user's notification channel preferences, indicating which notification delivery channels (email, in-app, mobile push, Slack) are enabled. |
+| `showCodeBlockLineNumbers` | `boolean \| null` | No | Whether to show line numbers in code blocks. |
+| `showFullUserNames` | `boolean \| null` | No | Whether to show full user names instead of display names. |
+| `subscribedToChangelog` | `boolean \| null` | No | Whether this user is subscribed to receive changelog emails about Linear product updates. |
+| `subscribedToDPA` | `boolean \| null` | No | Whether this user is subscribed to receive Data Processing Agreement (DPA) related emails. |
+| `subscribedToInviteAccepted` | `boolean \| null` | No | Whether this user is subscribed to receive email notifications when their workspace invitations are accepted. |
+| `subscribedToPrivacyLegalUpdates` | `boolean \| null` | No | Whether this user is subscribed to receive emails about privacy policy and legal updates. |
+| `theme` | `object \| null` | No | The user's theme configuration for the specified color mode (light/dark) and device type (desktop/mobile). Returns null if no valid theme preset is configured. |
+| `updatedAt` | `string \| null` | No | When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp. |
+| `user` | `object \| null` | No | The user that these settings belong to. |
+
+<AccordionGroup>
+<Accordion title="notificationChannelPreferences full type">
+
+```text
+{
+  desktop?: boolean | null,
+  email?: boolean | null,
+  mobile?: boolean | null,
+  slack?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="theme full type">
+
+```text
+{
+  preset?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resetFlags
+
+`userSettings.resetFlags`
+
+Resets one or more of the user's setting flags. If no specific flags are provided, all flags are reset.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.userSettings.resetFlags({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flags` | `(agentExamplesDismissed \| agentHomeHeadlineSeen \| agentHomePageNotice \| agentLoopsPromoShown \| agentSharedSkillsPromoDismissed \| agentSharedSkillsSplashAnimationSeen \| all \| analyticsWelcomeDismissed \| canPlaySnake \| canPlayTetris \| commandMenuClearShortcutTip \| completedOnboarding \| cycleWelcomeDismissed \| desktopDownloadToastDismissed \| desktopInstalled \| desktopTabsOnboardingDismissed \| dueDateShortcutMigration \| editorSlashCommandUsed \| emptyActiveIssuesDismissed \| emptyBacklogDismissed \| emptyCustomViewsDismissed \| emptyMyIssuesDismissed \| emptyParagraphSlashCommandTip \| figmaPluginBannerDismissed \| figmaPromptDismissed \| helpIslandFeatureInsightsDismissed \| homeCardsEmptyStateDismissed \| importBannerDismissed \| initiativesBannerDismissed \| insightsHelpDismissed \| insightsWelcomeDismissed \| issueLabelSuggestionUsed \| issueMovePromptCompleted \| joinTeamIntroductionDismissed \| listSelectionTip \| loopEditRestrictionSpeedbumpShown \| migrateThemePreference \| milestoneOnboardingIsSeenAndDismissed \| pinnedDocumentsEmptyStateDismissed \| projectBacklogWelcomeDismissed \| projectBoardOnboardingIsSeenAndDismissed \| projectUpdatesWelcomeDismissed \| projectWelcomeDismissed \| pulseWelcomeDismissed \| reviewsPromptToConnectGithubDismissed \| rewindBannerDismissed \| slackAgentPromoFromCreateNewIssueShown \| slackAiFeedbackAcknowledgementShown \| slackBotWelcomeMessageShown \| slackCommentReactionTipShown \| slackProjectChannelsPromoDismissed \| slackProjectChannelsPromoShown \| teamsBotWelcomeMessageShown \| teamsPageIntroductionDismissed \| threadedCommentsNudgeIsSeen \| triageWelcomeDismissed \| tryCodexDismissed \| tryCursorDismissed \| tryCyclesDismissed \| tryGithubDismissed \| tryInvitePeopleDismissed \| tryRoadmapsDismissed \| tryTriageDismissed \| updatedSlackThreadSyncIntegration \| workspaceSetupCompletedHidden)[] \| null` | No | The flags to reset. If not provided all flags will be reset. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+
+
+---
+
+## update
+
+`userSettings.update`
+
+Updates the settings record identified by id. You must own that record or have permission to manage workspace entities. General settings and notification category or channel preferences merge with existing values. See notificationDeliveryPreferences for its schedule replacement and mobile-channel effects.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.userSettings.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the userSettings to update. |
+| `input` | `object` | Yes | A partial notification object to update the settings with. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  notificationCategoryPreferences?: Record<string, any> | null,
+  notificationChannelPreferences?: {
+    desktop?: boolean | null,
+    email?: boolean | null,
+    mobile?: boolean | null,
+    slack?: boolean | null
+  } | null,
+  notificationDeliveryPreferences?: Record<string, any> | null,
+  settings?: any | null,
+  subscribedToChangelog?: boolean | null,
+  subscribedToDPA?: boolean | null,
+  subscribedToGeneralMarketingCommunications?: boolean | null,
+  subscribedToInviteAccepted?: boolean | null,
+  subscribedToPrivacyLegalUpdates?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+| `userSettings` | `object \| null` | No | The user's settings. |
+
+<AccordionGroup>
+<Accordion title="userSettings full type">
+
+```text
+{
+  archivedAt?: string | null,
+  autoAssignToSelf?: boolean | null,
+  calendarHash?: string | null,
+  createdAt?: string | null,
+  feedLastSeenTime?: string | null,
+  feedSummarySchedule?: string | null,
+  id?: string | null,
+  notificationChannelPreferences?: {
+    desktop?: boolean | null,
+    email?: boolean | null,
+    mobile?: boolean | null,
+    slack?: boolean | null
+  } | null,
+  showCodeBlockLineNumbers?: boolean | null,
+  showFullUserNames?: boolean | null,
+  subscribedToChangelog?: boolean | null,
+  subscribedToDPA?: boolean | null,
+  subscribedToInviteAccepted?: boolean | null,
+  subscribedToPrivacyLegalUpdates?: boolean | null,
+  theme?: {
+    preset?: string | null
+  } | null,
+  updatedAt?: string | null,
+  user?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateFlag
+
+`userSettings.updateFlag`
+
+Updates a specific user settings flag by performing an operation (e.g., increment or clear) on it.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.userSettings.updateFlag({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flag` | `agentExamplesDismissed \| agentHomeHeadlineSeen \| agentHomePageNotice \| agentLoopsPromoShown \| agentSharedSkillsPromoDismissed \| agentSharedSkillsSplashAnimationSeen \| all \| analyticsWelcomeDismissed \| canPlaySnake \| canPlayTetris \| commandMenuClearShortcutTip \| completedOnboarding \| cycleWelcomeDismissed \| desktopDownloadToastDismissed \| desktopInstalled \| desktopTabsOnboardingDismissed \| dueDateShortcutMigration \| editorSlashCommandUsed \| emptyActiveIssuesDismissed \| emptyBacklogDismissed \| emptyCustomViewsDismissed \| emptyMyIssuesDismissed \| emptyParagraphSlashCommandTip \| figmaPluginBannerDismissed \| figmaPromptDismissed \| helpIslandFeatureInsightsDismissed \| homeCardsEmptyStateDismissed \| importBannerDismissed \| initiativesBannerDismissed \| insightsHelpDismissed \| insightsWelcomeDismissed \| issueLabelSuggestionUsed \| issueMovePromptCompleted \| joinTeamIntroductionDismissed \| listSelectionTip \| loopEditRestrictionSpeedbumpShown \| migrateThemePreference \| milestoneOnboardingIsSeenAndDismissed \| pinnedDocumentsEmptyStateDismissed \| projectBacklogWelcomeDismissed \| projectBoardOnboardingIsSeenAndDismissed \| projectUpdatesWelcomeDismissed \| projectWelcomeDismissed \| pulseWelcomeDismissed \| reviewsPromptToConnectGithubDismissed \| rewindBannerDismissed \| slackAgentPromoFromCreateNewIssueShown \| slackAiFeedbackAcknowledgementShown \| slackBotWelcomeMessageShown \| slackCommentReactionTipShown \| slackProjectChannelsPromoDismissed \| slackProjectChannelsPromoShown \| teamsBotWelcomeMessageShown \| teamsPageIntroductionDismissed \| threadedCommentsNudgeIsSeen \| triageWelcomeDismissed \| tryCodexDismissed \| tryCursorDismissed \| tryCyclesDismissed \| tryGithubDismissed \| tryInvitePeopleDismissed \| tryRoadmapsDismissed \| tryTriageDismissed \| updatedSlackThreadSyncIntegration \| workspaceSetupCompletedHidden` | Yes | Settings flag to increment. |
+| `operation` | `clear \| decr \| incr \| lock` | Yes | Flag operation to perform. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flag` | `string \| null` | No | The flag key which was updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+| `value` | `number \| null` | No | The flag value after update. |
+
+
+
+---
+
+## updateNotificationChannel
+
+`userSettings.updateNotificationChannel`
+
+Subscribes to or unsubscribes from one notification category on one channel, such as `assignments` by `email`.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.userSettings.updateNotificationChannel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `appsAndIntegrations \| assignments \| billing \| commentsAndReplies \| customers \| documentChanges \| feed \| loops \| mentions \| postsAndUpdates \| reactions \| reminders \| reviews \| statusChanges \| subscriptions \| system \| triage` | Yes | The notification category to subscribe to or unsubscribe from |
+| `channel` | `desktop \| email \| mobile \| slack` | Yes | The notification channel in which to subscribe to or unsubscribe from the category |
+| `subscribe` | `boolean` | Yes | True if the user wants to subscribe, false if the user wants to unsubscribe |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+| `userSettings` | `object \| null` | No | The user's settings. |
+
+<AccordionGroup>
+<Accordion title="userSettings full type">
+
+```text
+{
+  archivedAt?: string | null,
+  autoAssignToSelf?: boolean | null,
+  calendarHash?: string | null,
+  createdAt?: string | null,
+  feedLastSeenTime?: string | null,
+  feedSummarySchedule?: string | null,
+  id?: string | null,
+  notificationChannelPreferences?: {
+    desktop?: boolean | null,
+    email?: boolean | null,
+    mobile?: boolean | null,
+    slack?: boolean | null
+  } | null,
+  showCodeBlockLineNumbers?: boolean | null,
+  showFullUserNames?: boolean | null,
+  subscribedToChangelog?: boolean | null,
+  subscribedToDPA?: boolean | null,
+  subscribedToInviteAccepted?: boolean | null,
+  subscribedToPrivacyLegalUpdates?: boolean | null,
+  theme?: {
+    preset?: string | null
+  } | null,
+  updatedAt?: string | null,
+  user?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

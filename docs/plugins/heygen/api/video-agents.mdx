@@ -1,0 +1,437 @@
+---
+title: "HeyGen API: Video Agents"
+sidebarTitle: "Video Agents"
+description: "HeyGen API reference for Video Agents: 8 `heygen.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HeyGen API reference](/plugins/heygen/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createSession
+
+`videoAgents.createSession`
+
+Create a video agent session that generates a video from a text prompt
+
+**Risk:** `write`
+
+```ts
+await corsair.heygen.api.videoAgents.createSession({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `string` | Yes | — |
+| `mode` | `generate \| chat` | No | — |
+| `avatar_id` | `string \| null` | No | — |
+| `voice_id` | `string \| null` | No | — |
+| `style_id` | `string \| null` | No | — |
+| `brand_kit_id` | `string \| null` | No | — |
+| `orientation` | `landscape \| portrait \| null` | No | — |
+| `files` | `object[]` | No | — |
+| `callback_url` | `string \| null` | No | — |
+| `callback_id` | `string \| null` | No | — |
+| `incognito_mode` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+(
+  {
+    type: url,
+    url: string
+  } | {
+    type: asset_id,
+    asset_id: string
+  } | {
+    type: base64,
+    media_type: string,
+    data: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  session_id: string,
+  status: generating | thinking | completed | failed,
+  video_id?: string | null,
+  created_at: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getResource
+
+`videoAgents.getResource`
+
+Retrieve a specific resource generated within a video agent session
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.videoAgents.getResource({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | — |
+| `resource_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  resource_id: string,
+  resource_type: string,
+  source_type?: string | null,
+  url?: string | null,
+  thumbnail_url?: string | null,
+  preview_url?: string | null,
+  created_at?: number | null,
+  metadata?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSession
+
+`videoAgents.getSession`
+
+Retrieve the status, progress, and chat history of a video agent session
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.videoAgents.getSession({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  session_id: string,
+  status: thinking | waiting_for_input | reviewing | generating | completed | failed,
+  progress?: number,
+  title?: string | null,
+  video_id?: string | null,
+  created_at: number,
+  messages: {
+    role: string,
+    content: string,
+    type: text | resource | error,
+    created_at?: number | null,
+    resource_ids?: string[] | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSessions
+
+`videoAgents.listSessions`
+
+Retrieve a paginated list of video agent sessions
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.videoAgents.listSessions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `token` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+| `next_token` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  session_id: string,
+  title?: string | null,
+  created_at: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStyles
+
+`videoAgents.listStyles`
+
+Retrieve a paginated list of available video agent styles
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.videoAgents.listStyles({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `token` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+| `next_token` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  style_id: string,
+  name: string,
+  thumbnail_url?: string | null,
+  preview_video_url?: string | null,
+  tags?: string[] | null,
+  aspect_ratio?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVideos
+
+`videoAgents.listVideos`
+
+Retrieve the videos generated within a video agent session
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.videoAgents.listVideos({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+| `next_token` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  status: pending | processing | completed | failed
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendMessage
+
+`videoAgents.sendMessage`
+
+Send a chat message or revision request to an active video agent session
+
+**Risk:** `write`
+
+```ts
+await corsair.heygen.api.videoAgents.sendMessage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `avatar_id` | `string \| null` | No | — |
+| `voice_id` | `string \| null` | No | — |
+| `brand_kit_id` | `string \| null` | No | — |
+| `files` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+(
+  {
+    type: url,
+    url: string
+  } | {
+    type: asset_id,
+    asset_id: string
+  } | {
+    type: base64,
+    media_type: string,
+    data: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  session_id: string,
+  run_id: string,
+  title?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stopSession
+
+`videoAgents.stopSession`
+
+Stop an in-progress video agent session
+
+**Risk:** `write`
+
+```ts
+await corsair.heygen.api.videoAgents.stopSession({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  session_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

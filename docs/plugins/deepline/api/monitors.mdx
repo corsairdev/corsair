@@ -1,0 +1,1029 @@
+---
+title: "Deepline API: Monitors"
+sidebarTitle: "Monitors"
+description: "Deepline API reference for Monitors: 23 `deepline.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deepline API reference](/plugins/deepline/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## access
+
+`monitors.access`
+
+Check whether the workspace can use Deepline Monitors
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.monitors.access({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_access` | `boolean` | Yes | — |
+| `reason` | `string \| null` | No | — |
+
+
+
+---
+
+## available
+
+`monitors.available`
+
+List deployable monitor tools, or describe the payload, outputs and pricing of one tool
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.monitors.available({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tool` | `string` | No | A monitor tool id to describe in full (payload schema, outputs, pricing). Omit to list the catalog. |
+| `provider` | `string` | No | Only list monitor tools from this provider. |
+| `search` | `string` | No | Literal text to match against monitor tool metadata. |
+| `limit` | `number` | No | Maximum monitor tools to list. |
+| `full` | `boolean` | No | In list mode, return payload schemas and streams instead of the compact inventory. Ignored when tool is set. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  tools: {
+    tool: string,
+    display_name?: string | null,
+    description?: string | null,
+    deployed_count?: number | null
+  }[],
+  total?: number,
+  returned?: number,
+  limit?: number,
+  is_truncated?: boolean
+} | {
+  tool: string,
+  provider?: string | null,
+  display_name?: string | null,
+  payload_schema?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## batch.get
+
+`monitors.batch.get`
+
+Read a monitor batch operation, such as the plan from a dry-run start or stop
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.monitors.batch.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | operation.runId returned by a dry-run monitors.start or monitors.stop. |
+| `cursor` | `string` | No | results.continueCursor from the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | No | — |
+| `rejoined` | `boolean` | No | — |
+| `operation` | `object` | Yes | — |
+| `results` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="operation full type">
+
+```text
+{
+  runId: string,
+  kind: string,
+  state: string,
+  dryRun: boolean,
+  summary?: Record<string, any> | null,
+  lastError?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  page: Record<string, any>[],
+  isDone: boolean,
+  continueCursor: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## check
+
+`monitors.check`
+
+Validate a monitor definition and show its plan and pricing without deploying or spending credits
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.monitors.check({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | Stable public key for this monitor, unique within the workspace. |
+| `tool` | `string` | Yes | Monitor tool id from monitors.available, e.g. deepline_native.company_radar. |
+| `name` | `string` | No | Optional human-readable name shown in listings. |
+| `payload` | `Record<string, any>` | Yes | Provider-specific payload matching the payload schema monitors.available returns for this tool. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `valid` | `boolean` | Yes | — |
+| `mode` | `string \| null` | No | — |
+| `issues` | `Record<string, any>[]` | No | — |
+| `monitor` | `Record<string, any>` | No | — |
+
+
+
+---
+
+## delete
+
+`monitors.delete`
+
+Delete a deployed monitor and deprovision its upstream resource; dryRun shows the plan
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deepline.api.monitors.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | Public key of a deployed monitor, as monitors.list returns it. |
+| `dryRun` | `boolean` | No | Return the plan and cost without changing anything. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan` | `Record<string, any>` | No | — |
+| `already_deleted` | `boolean` | No | — |
+| `delete_pending` | `boolean` | No | — |
+
+
+
+---
+
+## dependents
+
+`monitors.dependents`
+
+List the published Plays that react to one monitor
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.monitors.dependents({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | Public key of a deployed monitor, as monitors.list returns it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plays` | `Record<string, any>[]` | No | — |
+
+
+
+---
+
+## deploy
+
+`monitors.deploy`
+
+Deploy a monitor from a definition; creates an upstream provider resource and may spend credits
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deepline.api.monitors.deploy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | Stable public key for this monitor, unique within the workspace. |
+| `tool` | `string` | Yes | Monitor tool id from monitors.available, e.g. deepline_native.company_radar. |
+| `name` | `string` | No | Optional human-readable name shown in listings. |
+| `payload` | `Record<string, any>` | Yes | Provider-specific payload matching the payload schema monitors.available returns for this tool. |
+| `dryRun` | `boolean` | No | Validate and return the deploy plan (cost, reuse candidates) through the free check endpoint without deploying. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `valid` | `boolean` | No | — |
+| `monitor` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## fleets.list
+
+`monitors.fleets.list`
+
+List Monitor Fleets, or their overview with status counts
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.monitors.fleets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `overview` | `boolean` | No | Return the Fleets overview (status counts, findings, paused totals) instead of the plain list. Required for q, states, sort and window. |
+| `q` | `string` | No | Overview only: search Fleet ids, source tables, tools, signals. |
+| `states` | `(needs_attention \| paused_credits \| paused_cap \| paused_billing \| setting_up \| running \| deactivated)[]` | No | Overview only: statuses to include. All but deactivated by default. |
+| `sort` | `attention \| findings \| newest \| name` | No | Overview only: row order. attention by default. |
+| `window` | `1d \| 7d \| 30d \| 90d \| 1y` | No | Overview only: the span each Fleet's findings count covers. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schemaVersion` | `number` | No | — |
+| `fleets` | `Record<string, any>[]` | Yes | — |
+| `total` | `number` | No | — |
+
+
+
+---
+
+## get
+
+`monitors.get`
+
+Get one deployed monitor by its public key
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.monitors.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | Public key of a deployed monitor, as monitors.list returns it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| null` | No | — |
+| `monitor_key` | `string \| null` | No | — |
+| `tool` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `monitor_spec` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## health
+
+`monitors.health`
+
+Read monitor delivery and convergence health
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.monitors.health({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fleetId` | `string` | No | Limit the report to one Monitor Fleet. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | No | — |
+| `scope` | `object` | Yes | — |
+| `scanned` | `number` | Yes | — |
+| `truncated` | `boolean` | Yes | — |
+| `converged` | `number` | No | — |
+| `needs_repair` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="scope full type">
+
+```text
+{
+  org_id: string,
+  fleet_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## jobs.cancel
+
+`monitors.jobs.cancel`
+
+Cancel a running Monitor Job
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deepline.api.monitors.jobs.cancel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | Monitor Job id returned by monitors.start or monitors.stop (job.id). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | No | — |
+| `job` | `object` | No | — |
+| `operation_id` | `string \| null` | No | — |
+| `logs` | `object[]` | No | — |
+| `replayed` | `boolean` | No | — |
+| `already_terminal` | `boolean` | No | — |
+| `next` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  id: string,
+  operation_id?: string | null,
+  kind?: string | null,
+  state: string,
+  phase?: string | null,
+  outcome?: string | null,
+  target?: Record<string, any> | null,
+  counts?: Record<string, any> | null,
+  error?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="logs full type">
+
+```text
+{
+  level: string,
+  phase: string,
+  message: string,
+  monitor_key?: string | null,
+  at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## jobs.get
+
+`monitors.jobs.get`
+
+Get the state, phase and counts of a Monitor Job
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.monitors.jobs.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | Monitor Job id returned by monitors.start or monitors.stop (job.id). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | No | — |
+| `job` | `object` | No | — |
+| `operation_id` | `string \| null` | No | — |
+| `logs` | `object[]` | No | — |
+| `replayed` | `boolean` | No | — |
+| `already_terminal` | `boolean` | No | — |
+| `next` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  id: string,
+  operation_id?: string | null,
+  kind?: string | null,
+  state: string,
+  phase?: string | null,
+  outcome?: string | null,
+  target?: Record<string, any> | null,
+  counts?: Record<string, any> | null,
+  error?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="logs full type">
+
+```text
+{
+  level: string,
+  phase: string,
+  message: string,
+  monitor_key?: string | null,
+  at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## jobs.logs
+
+`monitors.jobs.logs`
+
+Read the logs of a Monitor Job
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.monitors.jobs.logs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | Monitor Job id (job.id). |
+| `limit` | `number` | No | Maximum log entries to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | No | — |
+| `job` | `object` | No | — |
+| `operation_id` | `string \| null` | No | — |
+| `logs` | `object[]` | No | — |
+| `replayed` | `boolean` | No | — |
+| `already_terminal` | `boolean` | No | — |
+| `next` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  id: string,
+  operation_id?: string | null,
+  kind?: string | null,
+  state: string,
+  phase?: string | null,
+  outcome?: string | null,
+  target?: Record<string, any> | null,
+  counts?: Record<string, any> | null,
+  error?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="logs full type">
+
+```text
+{
+  level: string,
+  phase: string,
+  message: string,
+  monitor_key?: string | null,
+  at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ledger.findings
+
+`monitors.ledger.findings`
+
+List the recent findings of one monitor
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.monitors.ledger.findings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | Public key of a deployed monitor, as monitors.list returns it. |
+| `cursor` | `string` | No | Cursor from the previous findings page. |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## ledger.get
+
+`monitors.ledger.get`
+
+Get the ledger entry of one monitor
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.monitors.ledger.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | Public key of a deployed monitor, as monitors.list returns it. |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## ledger.list
+
+`monitors.ledger.list`
+
+List monitors with status, findings counts, signals and the Plays each one triggers
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.monitors.ledger.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Search name, key, subject, signal and deploy filters. |
+| `states` | `(active \| setting_up \| paused_credits \| paused_cap \| paused_billing \| errored \| stopped)[]` | No | Statuses to include. Every status except stopped by default. |
+| `signals` | `string[]` | No | Signal keys, as the response signals[].key lists them. |
+| `play` | `string` | No | A Play definition id, or none for monitors no Play listens to. |
+| `fleet` | `string` | No | A Monitor Fleet id: only the monitors that Fleet owns. |
+| `sort` | `recent \| installed \| name \| findings` | No | Row order. findings orders by most findings in window. |
+| `window` | `1d \| 7d \| 30d \| 90d \| 1y` | No | The span each row's findings count covers. 30d by default. |
+| `limit` | `number` | No | Maximum rows. |
+| `cursor` | `string` | No | next_cursor from the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schemaVersion` | `number` | No | — |
+| `monitors` | `Record<string, any>[]` | Yes | — |
+| `total` | `number` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`monitors.list`
+
+List deployed monitors by lifecycle state, with cursor paging
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.monitors.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `active \| provisioning \| billing_suspended \| errored \| disabled \| all` | No | Lifecycle state to list. The server default is active. |
+| `limit` | `number` | No | Maximum monitors on this page. |
+| `cursor` | `string` | No | next_cursor from the previous page. |
+| `includeConsumers` | `boolean` | No | Include current Play listener delivery health for each monitor. Requires limit of 20 or less. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitors` | `object[]` | Yes | — |
+| `total` | `number` | No | — |
+| `returned` | `number` | No | — |
+| `has_more` | `boolean` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="monitors full type">
+
+```text
+{
+  key?: string | null,
+  monitor_key?: string | null,
+  state?: string | null,
+  tool?: string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## preview
+
+`monitors.preview`
+
+Sample recent matches for a monitor definition before deploying; each returned match costs credits
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deepline.api.monitors.preview({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | Stable public key for this monitor, unique within the workspace. |
+| `tool` | `string` | Yes | Monitor tool id from monitors.available, e.g. deepline_native.company_radar. |
+| `name` | `string` | No | Optional human-readable name shown in listings. |
+| `payload` | `Record<string, any>` | Yes | Provider-specific payload matching the payload schema monitors.available returns for this tool. |
+| `limit` | `number` | No | Matches to sample, 1-3. The server default is 3. |
+| `idempotencyKey` | `string` | Yes | Required. Persist it before calling; reuse it after an uncertain result to recover the same preview without paying again. A new key runs a new, paid preview. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | Yes | — |
+
+
+
+---
+
+## reactivate
+
+`monitors.reactivate`
+
+Reactivate a disabled monitor, creating a replacement upstream resource; dryRun shows the cost
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deepline.api.monitors.reactivate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | Public key of a deployed monitor, as monitors.list returns it. |
+| `dryRun` | `boolean` | No | Return the plan and cost without changing anything. |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## start
+
+`monitors.start`
+
+Apply the retained definition of a stopped monitor upstream; may spend credits
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deepline.api.monitors.start({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | Public key of a deployed monitor, as monitors.list returns it. |
+| `dryRun` | `boolean` | No | Submit a dry-run batch operation that plans the change without touching the provider. Read the plan with monitors.batch.get and the returned operation.runId. |
+| `idempotencyKey` | `string` | No | Stable retry key. Reusing it joins the original operation instead of starting another. Generated when omitted. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok?: boolean,
+  rejoined?: boolean,
+  operation: {
+    runId: string,
+    kind: string,
+    state: string,
+    dryRun: boolean,
+    summary?: Record<string, any> | null,
+    lastError?: string | null
+  },
+  results?: {
+    page: Record<string, any>[],
+    isDone: boolean,
+    continueCursor: string
+  }
+} | {
+  ok?: boolean,
+  job?: {
+    id: string,
+    operation_id?: string | null,
+    kind?: string | null,
+    state: string,
+    phase?: string | null,
+    outcome?: string | null,
+    target?: Record<string, any> | null,
+    counts?: Record<string, any> | null,
+    error?: string | null
+  },
+  operation_id?: string | null,
+  logs?: {
+    level: string,
+    phase: string,
+    message: string,
+    monitor_key?: string | null,
+    at: string
+  }[],
+  replayed?: boolean,
+  already_terminal?: boolean,
+  next?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## stop
+
+`monitors.stop`
+
+Stop a monitor upstream while keeping its definition for monitors.start
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deepline.api.monitors.stop({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | Public key of a deployed monitor, as monitors.list returns it. |
+| `dryRun` | `boolean` | No | Submit a dry-run batch operation that plans the change without touching the provider. Read the plan with monitors.batch.get and the returned operation.runId. |
+| `idempotencyKey` | `string` | No | Stable retry key. Reusing it joins the original operation instead of starting another. Generated when omitted. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok?: boolean,
+  rejoined?: boolean,
+  operation: {
+    runId: string,
+    kind: string,
+    state: string,
+    dryRun: boolean,
+    summary?: Record<string, any> | null,
+    lastError?: string | null
+  },
+  results?: {
+    page: Record<string, any>[],
+    isDone: boolean,
+    continueCursor: string
+  }
+} | {
+  ok?: boolean,
+  job?: {
+    id: string,
+    operation_id?: string | null,
+    kind?: string | null,
+    state: string,
+    phase?: string | null,
+    outcome?: string | null,
+    target?: Record<string, any> | null,
+    counts?: Record<string, any> | null,
+    error?: string | null
+  },
+  operation_id?: string | null,
+  logs?: {
+    level: string,
+    phase: string,
+    message: string,
+    monitor_key?: string | null,
+    at: string
+  }[],
+  replayed?: boolean,
+  already_terminal?: boolean,
+  next?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## test
+
+`monitors.test`
+
+Validate an explicit event payload against the webhook contract of a deployed monitor; writes, charges and dispatches nothing
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.monitors.test({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | Public key of a deployed monitor, as monitors.list returns it. |
+| `payload` | `Record<string, any>` | Yes | An explicit event payload to validate against the monitor's webhook contract. Nothing is persisted, charged or dispatched. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accepted` | `boolean` | No | — |
+| `persisted_rows` | `number` | No | — |
+| `dispatched_bound_plays` | `number` | No | — |
+
+
+
+---
+
+## update
+
+`monitors.update`
+
+Update the name or payload of a deployed monitor; payload changes can replace the upstream resource and spend credits
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deepline.api.monitors.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | Public key of a deployed monitor, as monitors.list returns it. |
+| `name` | `string` | No | New display name. |
+| `payload` | `Record<string, any>` | No | Payload fields to change. Top-level fields merge with the stored payload; nested values and arrays replace whole. Changing filters can replace the upstream resource. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `change_summary` | `Record<string, any>` | No | — |
+
+
+
+---
+

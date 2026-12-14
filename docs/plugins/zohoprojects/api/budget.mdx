@@ -1,0 +1,411 @@
+---
+title: "Zoho Projects API: Budget"
+sidebarTitle: "Budget"
+description: "Zoho Projects API reference for Budget: 6 `zohoprojects.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Projects API reference](/plugins/zohoprojects/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addCurrency
+
+`budget.addCurrency`
+
+Add a new currency to the organisation.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.budget.addCurrency({
+	portal_id: '123456789',
+	currency_code: 'USD',
+	symbol: '$',
+	decimal_places: '0',
+	format: '###,##0',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `currency_code` | `string` | Yes | Enter the currency code. For example, USD, EUR, or AED. |
+| `symbol` | `string` | Yes | Enter the display symbol for the currency. For example, $, €, or AED. |
+| `decimal_places` | `0 \| 2 \| 3` | Yes | Enter the number of decimal places for the currency. Accepted values: 0, 2, or 3. |
+| `format` | `string` | Yes | Enter the display format for the currency amount. Accepted values: - No decimals: ###,##0, ###.##0, ### ##0, or #,##,##0 - 2 decimals: ###,##0.00, ###.##0,00, ### ##0,00, or #,##,##0.00 - 3 decimals: ###,##0.000, ###.##0,000, ### ##0,000, or #,##,##0.000 |
+| `exchange_rate` | `number` | No | Enter the exchange rate relative to the base currency. For example, 3.67 means 1 base unit equals 3.67 of this currency. |
+| `is_base_currency` | `boolean` | No | Specify whether to set this as the base currency. Accepted values: true or false. |
+| `conversion_type` | `1 \| 2` | No | Enter the conversion type to determine how the exchange rate is updated. Accepted values: 1 (manual) or 2 (live). |
+| `exchange_rate_json` | `string` | No | Enter the exchange rate data as a JSON string. Used for live conversion scenarios. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="currency full type">
+
+```text
+{
+  base_currency?: {
+    symbol?: string | null,
+    currency_name?: string | null,
+    exchange_rate?: string | null,
+    format_key?: string | null,
+    format?: string | null,
+    is_base_currency?: boolean | null,
+    currency_id?: string | null,
+    currency_code?: string | null,
+    decimal_places?: string | null,
+    is_delete?: boolean | null
+  } | null,
+  is_manual_conversion?: boolean | null,
+  currency_list?: {
+    symbol?: string | null,
+    currency_name?: string | null,
+    exchange_rate?: string | null,
+    format_key?: string | null,
+    format?: string | null,
+    is_base_currency?: boolean | null,
+    currency_id?: string | null,
+    currency_code?: string | null,
+    decimal_places?: string | null,
+    is_delete?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`budget.delete`
+
+Remove a currency configured for the Zoho Projects portal.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoprojects.api.budget.delete({ portal_id: '123456789', currency_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `currency_id` | `string` | Yes | Enter the currency ID. You can obtain it from the [Get Currency Setting](setup/budget#setup-budget-get_currency_setting) (the "id" field in the response in currency list). |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  currency?: {
+    base_currency?: {
+      symbol?: string | null,
+      currency_name?: string | null,
+      exchange_rate?: string | null,
+      format_key?: string | null,
+      format?: string | null,
+      is_base_currency?: boolean | null,
+      currency_id?: string | null,
+      currency_code?: string | null,
+      decimal_places?: string | null,
+      is_delete?: boolean | null
+    } | null,
+    is_manual_conversion?: boolean | null,
+    currency_list?: {
+      symbol?: string | null,
+      currency_name?: string | null,
+      exchange_rate?: string | null,
+      format_key?: string | null,
+      format?: string | null,
+      is_base_currency?: boolean | null,
+      currency_id?: string | null,
+      currency_code?: string | null,
+      decimal_places?: string | null,
+      is_delete?: boolean | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCurrencySetting
+
+`budget.getCurrencySetting`
+
+Retrieve the currency settings configured for the Zoho Projects portal.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.budget.getCurrencySetting({ portal_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="currency full type">
+
+```text
+{
+  has_budget_permission?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`budget.list`
+
+Retrieve the budget settings configured for the Zoho Projects portal.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.budget.list({ portal_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budget` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="budget full type">
+
+```text
+{
+  is_revenue_budget_enabled?: boolean | null,
+  profiles?: {
+    name?: string | null,
+    id?: string | null,
+    has_budget_permission?: boolean | null
+  }[] | null,
+  last_sync_time?: string | null,
+  evm_eac_type?: number | null,
+  is_multi_currency_enabled?: boolean | null,
+  schedule_hours?: number | null,
+  is_nonbillable_hours_included?: boolean | null,
+  is_additional_schedules_enabled?: boolean | null,
+  project_owner?: {
+    name?: string | null,
+    id?: string | null,
+    has_budget_permission?: boolean | null
+  } | null,
+  is_budget_enabled?: boolean | null,
+  is_revenue_budget_available?: boolean | null,
+  is_budget_exceed_enabled?: boolean | null,
+  is_threshold_enabled?: boolean | null,
+  has_budget_permission?: boolean | null,
+  is_evm_enabled?: boolean | null,
+  evm_chart_view?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`budget.update`
+
+Update an existing currency configured for the Zoho Projects portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.budget.update({
+	portal_id: '123456789',
+	currency_id: '123456789',
+	decimal_places: '0',
+	format: '###,##0',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `currency_id` | `string` | Yes | Enter the currency ID. You can obtain it from the [Get Currency Setting](setup/budget#setup-budget-get_currency_setting) (the "id" field in the response in currency list). |
+| `currency_code` | `string` | No | Enter the currency code. For example, USD, EUR, or AED. |
+| `symbol` | `string` | No | Enter the display symbol for the currency. For example, $, €, or AED. |
+| `decimal_places` | `0 \| 2 \| 3` | Yes | Enter the number of decimal places for the currency. Accepted values: 0, 2, or 3. |
+| `format` | `string` | Yes | Enter the display format for the currency amount. Accepted values: - No decimals: ###,##0, ###.##0, ### ##0, or #,##,##0 - 2 decimals: ###,##0.00, ###.##0,00, ### ##0,00, or #,##,##0.00 - 3 decimals: ###,##0.000, ###.##0,000, ### ##0,000, or #,##,##0.000 |
+| `exchange_rate` | `number` | No | Enter the exchange rate relative to the base currency. For example, 3.67 means 1 base unit equals 3.67 of this currency. |
+| `is_base_currency` | `boolean` | No | Specify whether to set this as the base currency. Accepted values: true or false. |
+| `conversion_type` | `1 \| 2` | No | Enter the conversion type to determine how the exchange rate is updated. Accepted values: 1 (manual) or 2 (live). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="currency full type">
+
+```text
+{
+  base_currency?: {
+    symbol?: string | null,
+    currency_name?: string | null,
+    exchange_rate?: string | null,
+    format_key?: string | null,
+    format?: string | null,
+    is_base_currency?: boolean | null,
+    currency_id?: string | null,
+    currency_code?: string | null,
+    decimal_places?: string | null,
+    is_delete?: boolean | null
+  } | null,
+  is_manual_conversion?: boolean | null,
+  currency_list?: {
+    symbol?: string | null,
+    currency_name?: string | null,
+    exchange_rate?: string | null,
+    format_key?: string | null,
+    format?: string | null,
+    is_base_currency?: boolean | null,
+    currency_id?: string | null,
+    currency_code?: string | null,
+    decimal_places?: string | null,
+    is_delete?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSetting
+
+`budget.updateSetting`
+
+Update the budget settings configured for the Zoho Projects portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.budget.updateSetting({
+	portal_id: '123456789',
+	is_budget_enabled: true,
+	schedule_hour: '24',
+	is_threshold_enabled: true,
+	is_budget_exceed_enabled: true,
+	profiles: [{}],
+	is_evm_enabled: true,
+	evm_chart_view: 'weekly',
+	evm_eac_type: 'atypical',
+	is_revenue_budget_enabled: true,
+	is_nonbillable_hours_included: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `is_budget_enabled` | `boolean` | Yes | Specify whether to enable budget tracking for the portal. Accepted values: true or false. |
+| `default_currency` | `string` | No | Enter the default currency code. For example, USD or EUR. |
+| `schedule_hour` | `1 \| 3 \| 6 \| 12 \| 24` | Yes | Enter the interval hour to auto-update the budget. Accepted values: 24, 12, 6, 3, or 1. |
+| `is_threshold_enabled` | `boolean` | Yes | Specify whether to enable budget threshold alerts. Accepted values: true or false. |
+| `is_budget_exceed_enabled` | `boolean` | Yes | Specify whether to enable budget overrun alerts. Accepted values: true or false. |
+| `profiles` | `object[]` | Yes | Specify the profiles to grant access to the project budget. |
+| `is_evm_enabled` | `boolean` | Yes | Specify whether to enable Earned Value Management (EVM) for the portal. Accepted values: true or false. |
+| `evm_chart_view` | `weekly \| monthly` | Yes | Enter the EVM chart view type. Accepted values: weekly or monthly. |
+| `evm_eac_type` | `atypical \| typical` | Yes | Enter the EVM Estimate at Completion (EAC) calculation type. Accepted values: atypical or typical. |
+| `is_revenue_budget_enabled` | `boolean` | Yes | Specify whether to enable revenue budget tracking. Accepted values: true or false. |
+| `is_nonbillable_hours_included` | `boolean` | Yes | Specify whether to include non-billable hours in budget calculations. Accepted values: true or false. |
+
+<AccordionGroup>
+<Accordion title="profiles full type">
+
+```text
+{
+  add?: {
+    id?: number
+  }[],
+  remove?: {
+    id?: number
+  }[],
+  id?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

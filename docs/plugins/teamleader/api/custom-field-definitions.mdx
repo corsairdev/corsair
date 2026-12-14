@@ -1,0 +1,209 @@
+---
+title: "Teamleader Focus API: Custom Field Definitions"
+sidebarTitle: "Custom Field Definitions"
+description: "Teamleader Focus API reference for Custom Field Definitions: 3 `teamleader.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Teamleader Focus API reference](/plugins/teamleader/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customFieldDefinitions.create`
+
+Create a custom field definition. ***Required scopes:*** `settings` Needs `label`, `type`, `context`. Answers with the new record's `id` and `type`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.customFieldDefinitions.create({ label: '', type: 'single_line', context: 'contact' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label` | `string` | Yes | — |
+| `type` | `(single_line \| multi_line \| single_select \| multi_select \| date \| money \| auto_increment \| integer \| number \| boolean \| email \| telephone \| url \| company \| contact \| product \| user) & any` | Yes | — |
+| `context` | `(contact \| company \| deal \| project \| milestone \| product \| invoice \| subscription \| ticket) & any` | Yes | — |
+| `required` | `boolean` | No | — |
+| `configuration` | `object` | No | - Use `options` when `type` is one of [`single_select`, `multi_select`] - Use `default_value` when `type` is `auto_increment` - Use `searchable` when `type` is one of [`single_line`, `company`, `integer`, `number`, `auto_increment`, `email`, `telephone`] |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  options?: string[]
+} | {
+  default_value?: number
+} | {
+  searchable?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    type?: string & string | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`customFieldDefinitions.get`
+
+Get info about a specific custom field definition. Needs `id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.customFieldDefinitions.get({ id: '9c64570b-4ec1-4e03-9662-af904f78f7fa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    context?: string & any | null,
+    type?: string | null,
+    label?: string | null,
+    group?: string | null,
+    required?: boolean | null,
+    configuration?: {
+      options?: {
+        id?: string | null,
+        value?: string | null
+      }[] | null,
+      extra_option_allowed?: boolean | null
+    } | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`customFieldDefinitions.list`
+
+Get a list of all the definitions of custom fields. Takes `filter`, `page`, `sort`. Filters: `ids`, `context`. Paged with `page.size` (20 by default) and `page.number`. Sorts with `sort: [{ field, order }]`, field one of `label`, `context`, order `asc` or `desc`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.customFieldDefinitions.list({
+	filter: {
+		ids: ['9c64570b-4ec1-4e03-9662-af904f78f7fa', 'aa6d2560-63f9-4b2f-bf96-823dc7c34df7'],
+	},
+	page: { size: 20, number: 1 },
+	sort: [{ field: 'label' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | — |
+| `page` | `object` | No | — |
+| `sort` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  ids?: string[],
+  context?: (contact | company | deal | project | milestone | product | invoice | subscription | ticket)& any
+}
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  size?: number,
+  number?: number
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  field: string & (label | context),
+  order?: asc | desc
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    context?: string & any | null,
+    type?: string | null,
+    label?: string | null,
+    group?: string | null,
+    required?: boolean | null,
+    configuration?: {
+      options?: {
+        id?: string | null,
+        value?: string | null
+      }[] | null,
+      extra_option_allowed?: boolean | null,
+      default_value?: string | null | null
+    } | null
+  }[] | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

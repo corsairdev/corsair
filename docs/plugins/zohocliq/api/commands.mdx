@@ -1,0 +1,454 @@
+---
+title: "Zoho Cliq API: Commands"
+sidebarTitle: "Commands"
+description: "Zoho Cliq API reference for Commands: 10 `zohocliq.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Cliq API reference](/plugins/zohocliq/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createHandler
+
+`commands.createHandler`
+
+Create a handler for a specific command.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.commands.createHandler({ slash_command_id: '53719000002124012', type: 'execution_handler' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slash_command_id` | `string` | Yes | Numeric long integer identifier used to reference platform components such as Commands, Functions, Widgets, Message Actions, Schedulers, and Extensions. |
+| `type` | `execution_handler \| suggestion_handler` | Yes | Type of the handler to create. Accepted values:&lt;br&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;execution_handler&lt;/code&gt;: Executes on command invocation.&lt;/li&gt; &lt;li&gt;&lt;code&gt;suggestion_handler&lt;/code&gt;: Executes to provide autocomplete suggestions as users type the command.&lt;/li&gt; &lt;/ul&gt; |
+| `script` | `string` | No | Deluge script source code for the handler.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;256000&lt;/code&gt; characters&lt;br&gt; &lt;b&gt;Maximum size:&lt;/b&gt; 250KB&lt;br&gt; &lt;b&gt;Note:&lt;/b&gt; Applicable only for &lt;b&gt;Deluge commands&lt;/b&gt;. Do not pass &lt;code&gt;script&lt;/code&gt; for Webhook commands - use &lt;code&gt;permissions&lt;/code&gt; instead. |
+| `permissions` | `(attachments \| chat \| location \| user)[]` | No | List of data attributes to forward to your server in the webhook payload when the handler fires.&lt;br&gt; &lt;b&gt;Note:&lt;/b&gt; Applicable only for &lt;b&gt;Webhook commands&lt;/b&gt;. Do not pass &lt;code&gt;permissions&lt;/code&gt; for Deluge commands - use &lt;code&gt;script&lt;/code&gt; instead.&lt;br&gt; &lt;b&gt;Maximum:&lt;/b&gt; 5 permissions per handler.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt;: &lt;ul&gt; &lt;li&gt;&lt;code&gt;attachments&lt;/code&gt;: File attachment metadata. Not available for &lt;code&gt;suggestion_handler&lt;/code&gt;.&lt;/li&gt; &lt;li&gt;&lt;code&gt;chat&lt;/code&gt;: Chat context (chat ID, type, participants).&lt;/li&gt; &lt;li&gt;&lt;code&gt;location&lt;/code&gt;: Sender's location data.&lt;/li&gt; &lt;li&gt;&lt;code&gt;user&lt;/code&gt;: Sender's user profile details.&lt;/li&gt; &lt;/ul&gt; Refer to the permissions availability table in the &lt;a href="/cliq/help/restapi/v3/slashcommands/#createCommandHandler" target="_blank"&gt;Create a handler&lt;/a&gt; endpoint for per-handler availability. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## creatingExtension
+
+`commands.creatingExtension`
+
+Create a slash command.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.commands.creatingExtension({ name: 'inventory', hint: 'Look up inventory and orders', scope: 'organization' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `execution_type` | `deluge \| webhook` | No | Defines how the command executes its handlers.&lt;br&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;deluge&lt;/code&gt;: Handler logic runs on Zoho's platform via Deluge scripts. Default when omitted.&lt;/li&gt; &lt;li&gt;&lt;code&gt;webhook&lt;/code&gt;: Handler events are forwarded to your &lt;code&gt;execution_url&lt;/code&gt; as POST requests.&lt;/li&gt; &lt;/ul&gt; |
+| `execution_url` | `string` | No | The URL that Zoho Cliq will POST handler events to when the command is invoked.&lt;br&gt; &lt;b&gt;Required&lt;/b&gt; when &lt;code&gt;execution_type&lt;/code&gt; is &lt;code&gt;webhook&lt;/code&gt;. Requests for webhook commands without it are rejected.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: 225 characters. |
+| `name` | `string` | Yes | Name of the slash command. This is the text that users will type after the "/" to invoke the command. Must be unique within the command's scope.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: 30 characters&lt;br&gt; &lt;b&gt;Allowed characters&lt;/b&gt;: Only lowercase letters. |
+| `hint` | `string` | Yes | Hint shown in the slash command picker to help users understand the command's purpose. Should be concise and descriptive.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: 128 characters |
+| `description` | `string` | No | Detailed description of the slash command's functionality. This can provide more in-depth information than the hint and may be shown in command documentation or tooltips.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: 300 characters |
+| `options` | `Record<string, string>` | No | Options are additional properties which can alter the output of a /command based on the user's requirements.&lt;br&gt; &lt;b&gt;Maximum size&lt;/b&gt;: 5 key-value pairs.&lt;br&gt; &lt;ul&gt; &lt;li&gt;&lt;b&gt;Key&lt;/b&gt;: Option name - identifies the option (e.g. &lt;code&gt;location&lt;/code&gt;, &lt;code&gt;unit&lt;/code&gt;).&lt;/li&gt; &lt;li&gt;&lt;b&gt;Value&lt;/b&gt;: Option description - explains what the option does (e.g. &lt;code&gt;"City to check weather for"&lt;/code&gt;).&lt;/li&gt; &lt;/ul&gt; &lt;b&gt;Example syntax&lt;/b&gt;:&lt;br&gt; &lt;pre&gt;&lt;code&gt;&#123;"options": &#123;"location": "City to check weather for", "unit": "Temperature unit: celsius or fahrenheit"&#125;&#125;&lt;/code&gt;&lt;/pre&gt; |
+| `scope` | `organization \| team \| personal` | Yes | Access scope of the slash command. Determines who can see and use the command.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt;:&lt;br&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;organization&lt;/code&gt;: Command is available to all users in the organization.&lt;/li&gt; &lt;li&gt;&lt;code&gt;team&lt;/code&gt;: Command is restricted to specific teams. Requires &lt;a href="/cliq/help/restapi/v3/glossary/#TEAM_ID" target="_blank"&gt;&lt;code&gt;team_ids&lt;/code&gt;&lt;/a&gt; field.&lt;/li&gt; &lt;li&gt;&lt;code&gt;personal&lt;/code&gt;: Command is only available to the creator.&lt;/li&gt; &lt;/ul&gt; |
+| `team_ids` | `number[]` | No | List of &lt;a href="/cliq/help/restapi/v3/glossary/#TEAM_ID" target="_blank"&gt;team_ids&lt;/a&gt; that are allowed to access the command when &lt;code&gt;scope&lt;/code&gt; is set to &lt;code&gt;team&lt;/code&gt;. Each ID corresponds to a team within the organization.&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: 4 team IDs can be specified.&lt;br&gt; This field is required if &lt;code&gt;scope&lt;/code&gt; is &lt;code&gt;team&lt;/code&gt;. |
+| `image` | `string` | No | Base64 encoded image used as the command icon. This icon will be displayed next to the command in the slash command picker and can help users visually identify the command.&lt;br&gt; &lt;b&gt;Format&lt;/b&gt;: Base64 data, optionally as a data URI (&lt;code&gt;data:&lt;mime&gt;;base64,...&lt;/code&gt;).&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: 3,000,000 characters.&lt;br&gt; &lt;b&gt;Image requirements&lt;/b&gt;:&lt;br&gt; &lt;ul&gt; &lt;li&gt;Format: PNG or JPEG&lt;/li&gt; &lt;li&gt;Maximum size: 100 KB&lt;/li&gt; &lt;li&gt;Recommended dimensions: 64x64 pixels for optimal display&lt;/li&gt; &lt;/ul&gt; |
+| `max_suggestions` | `number` | No | Maximum number of autocomplete suggestions that can be selected by the user when the command is typed.&lt;br&gt; &lt;br&gt;&lt;b&gt;Maximum value&lt;/b&gt;: 5 suggestions |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteHandler
+
+`commands.deleteHandler`
+
+Delete a handler from a specific command.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocliq.api.commands.deleteHandler({ command_handler_type: 'execution_handler', slash_command_id: '53719000002124012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `command_handler_type` | `execution_handler \| suggestion_handler` | Yes | Name of a slash command handler. Accepted values: &lt;code&gt;execution_handler&lt;/code&gt; (fires on command invocation), &lt;code&gt;suggestion_handler&lt;/code&gt; (fires to generate autocomplete suggestions). |
+| `slash_command_id` | `string` | Yes | Numeric long integer identifier used to reference platform components such as Commands, Functions, Widgets, Message Actions, Schedulers, and Extensions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+
+## deletingExtension
+
+`commands.deletingExtension`
+
+Delete a slash command.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocliq.api.commands.deletingExtension({ slash_command_id: '53719000002124012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slash_command_id` | `string` | Yes | Numeric long integer identifier used to reference platform components such as Commands, Functions, Widgets, Message Actions, Schedulers, and Extensions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+
+## editingExtension
+
+`commands.editingExtension`
+
+Update a slash command.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.commands.editingExtension({ slash_command_id: '53719000002124012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slash_command_id` | `string` | Yes | Numeric long integer identifier used to reference platform components such as Commands, Functions, Widgets, Message Actions, Schedulers, and Extensions. |
+| `execution_url` | `string` | No | Updated server URL where Cliq will forward handler events. Applicable only for &lt;b&gt;Webhook commands&lt;/b&gt;.&lt;br&gt; This field can be updated independently to redirect the command to a new endpoint without any other changes.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: 225 characters. |
+| `name` | `string` | No | Updated name of the slash command. This is the text users type after "/" to invoke the command. Must be unique within the command's scope.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: 30 characters&lt;br&gt; &lt;b&gt;Allowed characters&lt;/b&gt;: lowercase letters, numbers, and underscores only. No spaces or special characters allowed. |
+| `hint` | `string` | No | Updated hint shown in the slash command picker to help users understand the command's purpose. Should be concise and descriptive.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: 128 characters |
+| `description` | `string` | No | Updated detailed description of the slash command's functionality. This can provide more in-depth information than the hint and may be shown in command documentation or tooltips.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: 300 characters |
+| `options` | `Record<string, string>` | No | Updated options map. Options are additional properties which can alter the output of a /command based on the user's requirements.&lt;br&gt; &lt;b&gt;Maximum size&lt;/b&gt;: 5 key-value pairs.&lt;br&gt; &lt;ul&gt; &lt;li&gt;&lt;b&gt;Key&lt;/b&gt;: Option name - identifies the option (e.g. &lt;code&gt;location&lt;/code&gt;, &lt;code&gt;unit&lt;/code&gt;).&lt;/li&gt; &lt;li&gt;&lt;b&gt;Value&lt;/b&gt;: Option description - explains what the option does (e.g. &lt;code&gt;"City to check weather for"&lt;/code&gt;).&lt;/li&gt; &lt;/ul&gt; &lt;b&gt;Example syntax&lt;/b&gt;:&lt;br&gt; &lt;pre&gt;&lt;code&gt;&#123;"options": &#123;"location": "City to check weather for", "unit": "Temperature unit: celsius or fahrenheit"&#125;&#125;&lt;/code&gt;&lt;/pre&gt; |
+| `scope` | `organization \| team \| personal` | No | Updated access scope of the slash command. Determines who can see and use the command.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt;:&lt;br&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;organization&lt;/code&gt;: Command is available to all users in the organization.&lt;/li&gt; &lt;li&gt;&lt;code&gt;team&lt;/code&gt;: Command is restricted to specific teams. Requires &lt;a href="/cliq/help/restapi/v3/glossary/#TEAM_ID" target="_blank"&gt;&lt;code&gt;team_ids&lt;/code&gt;&lt;/a&gt; field.&lt;/li&gt; &lt;li&gt;&lt;code&gt;personal&lt;/code&gt;: Command is only available to the creator.&lt;/li&gt; &lt;/ul&gt; |
+| `team_ids` | `number[]` | No | Updated list of &lt;a href="/cliq/help/restapi/v3/glossary/#TEAM_ID" target="_blank"&gt;team_ids&lt;/a&gt; that are allowed to access the command when &lt;code&gt;scope&lt;/code&gt; is set to &lt;code&gt;team&lt;/code&gt;. Each ID corresponds to a team within the organization.&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: 4 team IDs can be specified.&lt;br&gt; This field is required if &lt;code&gt;scope&lt;/code&gt; is being changed to &lt;code&gt;team&lt;/code&gt;. |
+| `image` | `string` | No | Updated base64 encoded image used as the command icon. This icon will be displayed next to the command in the slash command picker.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;3000000&lt;/code&gt; characters&lt;br&gt; &lt;b&gt;Format&lt;/b&gt;: Base64 data, optionally as a data URI (&lt;code&gt;data:&lt;mime&gt;;base64,...&lt;/code&gt;).&lt;br&gt; &lt;b&gt;Image requirements&lt;/b&gt;:&lt;br&gt; &lt;ul&gt; &lt;li&gt;Format: PNG or JPEG&lt;/li&gt; &lt;li&gt;Maximum size: 100 KB&lt;/li&gt; &lt;li&gt;Recommended dimensions: 64x64 pixels for optimal display&lt;/li&gt; &lt;/ul&gt; |
+| `max_suggestions` | `number` | No | Updated maximum number of autocomplete suggestions that can be selected by the user when the command is typed.&lt;br&gt; &lt;b&gt;Maximum value&lt;/b&gt;: 5 suggestions |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`commands.get`
+
+Get a command in Zoho Cliq.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocliq.api.commands.get({ slash_command_id: '53719000002124012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slash_command_id` | `string` | Yes | Numeric long integer identifier used to reference platform components such as Commands, Functions, Widgets, Message Actions, Schedulers, and Extensions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDetailsSpecificComm
+
+`commands.getDetailsSpecificComm`
+
+Get details of a specific command handler.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocliq.api.commands.getDetailsSpecificComm({ command_handler_type: 'execution_handler', slash_command_id: '53719000002124012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `command_handler_type` | `execution_handler \| suggestion_handler` | Yes | Name of a slash command handler. Accepted values: &lt;code&gt;execution_handler&lt;/code&gt; (fires on command invocation), &lt;code&gt;suggestion_handler&lt;/code&gt; (fires to generate autocomplete suggestions). |
+| `slash_command_id` | `string` | Yes | Numeric long integer identifier used to reference platform components such as Commands, Functions, Widgets, Message Actions, Schedulers, and Extensions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getList
+
+`commands.getList`
+
+List all commands in Zoho Cliq.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocliq.api.commands.getList({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sync_token` | `string` | No | Sync token to fetch only commands that have changed since the last request. This token is returned in the &lt;code&gt;sync_token&lt;/code&gt; field of the API response and can be used for incremental synchronization.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;100&lt;/code&gt; characters |
+| `limit` | `number` | No | Maximum number of commands to return in the response. This can be used to control pagination and manage response size.&lt;br&gt; &lt;b&gt;Minimum&lt;/b&gt;: &lt;code&gt;1&lt;/code&gt; |
+| `next_token` | `string` | No | Pagination token to retrieve the next page of results. This token is returned in the &lt;code&gt;next_token&lt;/code&gt; field of the API response when there are more results available beyond the current page.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;100&lt;/code&gt; characters |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `sync_token` | `string \| null` | No | Token for incremental sync. Pass this in the next request to retrieve only commands updated since this response. |
+| `next_token` | `string \| null` | No | Pagination token for the next page of results. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null,
+  handlers?: {
+    type?: string | null
+  }[] | null,
+  creator?: {
+    name?: string | null,
+    id?: string | null
+  } | null,
+  execution_type?: string | null,
+  hint?: string | null,
+  status?: string | null,
+  type?: string | null,
+  description?: string | null,
+  scope?: string | null,
+  max_suggestions?: number | null,
+  options?: Record<string, string> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSlashHandlerExecutions
+
+`commands.listSlashHandlerExecutions`
+
+List execution records of a specific slash command handler.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocliq.api.commands.listSlashHandlerExecutions({ slash_command_id: '53719000002124012', command_handler_type: 'execution_handler' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slash_command_id` | `string` | Yes | Unique numeric identifier of the slash command. |
+| `command_handler_type` | `execution_handler \| suggestion_handler` | Yes | Type of the slash command handler. Accepted values: &lt;code&gt;execution_handler&lt;/code&gt;, &lt;code&gt;suggestion_handler&lt;/code&gt;. |
+| `from_time` | `number` | No | Start time (epoch milliseconds) to filter execution records. |
+| `to_time` | `number` | No | End time (epoch milliseconds) to filter execution records. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateHandler
+
+`commands.updateHandler`
+
+Update a handler for a specific command.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.commands.updateHandler({ command_handler_type: 'execution_handler', slash_command_id: '53719000002124012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `command_handler_type` | `execution_handler \| suggestion_handler` | Yes | Name of a slash command handler. Accepted values: &lt;code&gt;execution_handler&lt;/code&gt; (fires on command invocation), &lt;code&gt;suggestion_handler&lt;/code&gt; (fires to generate autocomplete suggestions). |
+| `slash_command_id` | `string` | Yes | Numeric long integer identifier used to reference platform components such as Commands, Functions, Widgets, Message Actions, Schedulers, and Extensions. |
+| `script` | `string` | No | Updated Deluge script source code for the handler.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;256000&lt;/code&gt; characters&lt;br&gt; &lt;b&gt;Maximum size:&lt;/b&gt; 250KB&lt;br&gt; &lt;b&gt;Note:&lt;/b&gt; Applicable only for &lt;b&gt;Deluge commands&lt;/b&gt;. |
+| `permissions` | `(attachments \| chat \| location \| user)[]` | No | Updated list of data attributes to forward to your server in the webhook payload.&lt;br&gt; &lt;b&gt;Note:&lt;/b&gt; Applicable only for &lt;b&gt;Webhook commands&lt;/b&gt;.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt;: &lt;code&gt;attachments&lt;/code&gt;, &lt;code&gt;chat&lt;/code&gt;, &lt;code&gt;location&lt;/code&gt;, &lt;code&gt;user&lt;/code&gt;. Note: &lt;code&gt;attachments&lt;/code&gt; is not available for &lt;code&gt;suggestion_handler&lt;/code&gt;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

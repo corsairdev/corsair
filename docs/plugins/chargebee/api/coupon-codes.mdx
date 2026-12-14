@@ -1,0 +1,210 @@
+---
+title: "Chargebee API: Coupon Codes"
+sidebarTitle: "Coupon Codes"
+description: "Chargebee API reference for Coupon Codes: 3 `chargebee.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`couponCodes.archive`
+
+Archive a coupon code. Archives a coupon code thereby making it inactive. The archived coupon code cannot be applied to any subscription.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chargebee.api.couponCodes.archive({ couponCodeCode: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `couponCodeCode` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coupon_code` | `object \| null` | No | Coupon codes are used along with existing coupons in Chargebee. You can create a coupon set using a bunch of coupon codes and this coupon set will be associated with an existing coupon. A coupon code can only be applied to a single subscription and cannot be re-used. Using coupon codes you can distribute several unique codes for a single main coupon, when you are running promotions. |
+
+<AccordionGroup>
+<Accordion title="coupon_code full type">
+
+```text
+{
+  code?: string | null,
+  status?: string | null,
+  coupon_id?: string | null,
+  coupon_set_id?: string | null,
+  coupon_set_name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`couponCodes.get`
+
+Retrieve a coupon code. Retrieves a specific coupon code details.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.couponCodes.get({ couponCodeCode: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `couponCodeCode` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coupon_code` | `object \| null` | No | Coupon codes are used along with existing coupons in Chargebee. You can create a coupon set using a bunch of coupon codes and this coupon set will be associated with an existing coupon. A coupon code can only be applied to a single subscription and cannot be re-used. Using coupon codes you can distribute several unique codes for a single main coupon, when you are running promotions. |
+
+<AccordionGroup>
+<Accordion title="coupon_code full type">
+
+```text
+{
+  code?: string | null,
+  status?: string | null,
+  coupon_id?: string | null,
+  coupon_set_id?: string | null,
+  coupon_set_name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`couponCodes.list`
+
+List coupon codes. List the available coupon codes.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.couponCodes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `limit` | `number` | No | The number of resources to be returned. |
+| `offset` | `string` | No | Determines your position in the list for pagination. To ensure that the next page is retrieved correctly, always set `offset` to the value of `next_offset` obtained in the previous iteration of the API call. |
+| `code` | `object` | No | optional, string filter Unique coupon code that can be redeemed only once. **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *code\\[is_not\\] = "OFF2009"* |
+| `coupon_id` | `object` | No | optional, string filter Id of the main coupon resource. **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *coupon_id\\[is\\] = "OFF20"* |
+| `coupon_set_name` | `object` | No | optional, string filter Coupon set name to which this coupon code would be grouped under. If the coupon set with the passed name is not present, a new coupon set will be created. **Supported operators :** is, is_not, starts_with **Example →** *coupon_set_name\\[is_not\\] = "OFF20"* |
+| `status` | `object` | No | optional, enumerated string filter Status of the coupon code. Possible values are : not_redeemed, redeemed, archived. **Supported operators :** is, is_not, in, not_in **Example →** *status\\[is\\] = "redeemed"* |
+
+<AccordionGroup>
+<Accordion title="code full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="coupon_id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="coupon_set_name full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string
+}
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  is?: not_redeemed | redeemed | archived,
+  is_not?: not_redeemed | redeemed | archived,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | — |
+| `next_offset` | `string \| null` | No | This attribute is returned only if more resources are present. To fetch the next set of resources use this value for the input parameter `offset`. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  coupon_code?: {
+    code?: string | null,
+    status?: string | null,
+    coupon_id?: string | null,
+    coupon_set_id?: string | null,
+    coupon_set_name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

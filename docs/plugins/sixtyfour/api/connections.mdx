@@ -1,0 +1,218 @@
+---
+title: "Sixtyfour API: Connections"
+sidebarTitle: "Connections"
+description: "Sixtyfour API reference for Connections: 4 `sixtyfour.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sixtyfour API reference](/plugins/sixtyfour/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteConnection
+
+`connections.deleteConnection`
+
+Deletes a connection and its secret. Runs already in progress can no longer call it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sixtyfour.api.connections.deleteConnection({ name: 'acme-crm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Connection name. |
+| `deleted` | `boolean \| null` | No | If true, the connection and its secret are deleted. |
+
+
+
+---
+
+## getConnection
+
+`connections.getConnection`
+
+Returns one connection. The secret is never returned, only its last four characters.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.connections.getConnection({ name: 'acme-crm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Connection name. Agents and runs refer to the connection by this name. |
+| `description` | `string \| null` | No | What the connection is for. Empty when none was given. |
+| `base_url` | `string \| null` | No | HTTPS URL of the API. |
+| `sign_in` | `object \| null` | No | — |
+| `allowed_requests` | `string[] \| null \| null` | No | Requests agents may make. Null means GET and HEAD on any path under `base_url`. |
+| `secret_last4` | `string \| null` | No | Last four characters of the secret. The secret itself is never returned. |
+| `created_at` | `string \| null \| null` | No | Creation time in UTC. |
+| `updated_at` | `string \| null \| null` | No | Last update time in UTC. |
+
+<AccordionGroup>
+<Accordion title="sign_in full type">
+
+```text
+{
+  type?: string | null,
+  name?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listConnections
+
+`connections.listConnections`
+
+Lists your team's connections. A connection lets your team's research agents call one of your own APIs.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.connections.listConnections({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Connections per page. Default: 20. Range: 1 to 100. |
+| `cursor` | `string \| null` | No | `next_cursor` from the previous page. Omit for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Connections in this page, ordered by name. |
+| `next_cursor` | `string \| null \| null` | No | Pass as cursor to read the next page. Null when no more results remain. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  base_url?: string | null,
+  sign_in?: {
+    type?: string | null,
+    name?: string | null | null
+  } | null,
+  allowed_requests?: string[] | null | null,
+  secret_last4?: string | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## saveConnection
+
+`connections.saveConnection`
+
+Creates the connection `name`, or replaces its settings. Runs already in progress use the new settings on their next call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sixtyfour.api.connections.saveConnection({
+	name: 'acme-crm',
+	allowed_requests: ['GET /accounts', 'POST /accounts/search'],
+	base_url: 'https://api.acme.com/v2',
+	description: 'Our CRM. Look up accounts and their owners.',
+	secret: 'YOUR_CRM_API_KEY',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `base_url` | `string` | Yes | HTTPS URL of the API. Agents can only call this URL and paths under it. |
+| `secret` | `any` | No | API key, token or password for the API. Required to create a connection. Omit on a replace to keep the saved secret. Use a read-only credential where you can. |
+| `description` | `string \| null` | No | One line telling agents what the connection is for. |
+| `sign_in` | `object \| null` | No | How the secret is sent. Default: a bearer token in the Authorization header. |
+| `username` | `any` | No | Username for a `basic` sign-in. The secret is sent as its password. |
+| `allowed_requests` | `string[] \| null` | No | Requests agents may make, each a method and a path under `base_url`, such as `POST /search`. Omit to allow GET and HEAD on any path. |
+| `create_only` | `boolean` | No | If true, fails when a connection with this name already exists instead of replacing it. Default: false. |
+
+<AccordionGroup>
+<Accordion title="sign_in full type">
+
+```text
+{
+  type: string,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Connection name. Agents and runs refer to the connection by this name. |
+| `description` | `string \| null` | No | What the connection is for. Empty when none was given. |
+| `base_url` | `string \| null` | No | HTTPS URL of the API. |
+| `sign_in` | `object \| null` | No | — |
+| `allowed_requests` | `string[] \| null \| null` | No | Requests agents may make. Null means GET and HEAD on any path under `base_url`. |
+| `secret_last4` | `string \| null` | No | Last four characters of the secret. The secret itself is never returned. |
+| `created_at` | `string \| null \| null` | No | Creation time in UTC. |
+| `updated_at` | `string \| null \| null` | No | Last update time in UTC. |
+| `created` | `boolean \| null` | No | If true, this request created the connection. If false, it replaced one. |
+
+<AccordionGroup>
+<Accordion title="sign_in full type">
+
+```text
+{
+  type?: string | null,
+  name?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

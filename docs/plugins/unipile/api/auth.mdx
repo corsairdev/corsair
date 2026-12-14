@@ -1,0 +1,229 @@
+---
+title: "Unipile API: Auth"
+sidebarTitle: "Auth"
+description: "Unipile API reference for Auth: 4 `unipile.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Unipile API reference](/plugins/unipile/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## requestCheckpoint
+
+`auth.requestCheckpoint`
+
+Ask the provider for a different checkpoint method (for example SMS instead of email) during auth.startIntent
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.auth.requestCheckpoint({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `intent_id` | `string` | Yes | The ID of the intent for which a checkpoint must be requested. |
+| `challenge` | `string` | No | The alternative verification method to switch to. Must be one of the `id`s listed in the CHALLENGE_SELECTION checkpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `checkpoint` | `object \| null` | No | The details of the checkpoint that user needs to solve. |
+| `intent_id` | `string \| null` | No | The ID of the auth intent. This should be used in Solve Checkpoint. |
+| `qrcode` | `string \| null` | No | The QR Code to scan. |
+
+<AccordionGroup>
+<Accordion title="checkpoint full type">
+
+```text
+{
+  type?: string | null,
+  channel?: string | null,
+  code?: string | null,
+  platform?: string | null,
+  public_key?: string | null | null,
+  data?: string | null | null,
+  contracts?: any[] | null,
+  products?: any[] | null,
+  challenges?: any[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resendCheckpoint
+
+`auth.resendCheckpoint`
+
+Ask the provider to send the checkpoint code or notification again during auth.startIntent
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.auth.resendCheckpoint({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `intent_id` | `string` | Yes | The ID of the intent for which a checkpoint must be resent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## solveCheckpoint
+
+`auth.solveCheckpoint`
+
+Answer the checkpoint (2FA code, OTP, captcha, in-app approval) that auth.startIntent returned
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.auth.solveCheckpoint({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | The code to solve the checkpoint. Check the AuthenticationCheckpoint response you have already obtained to see what type of code is expected. |
+| `intent_id` | `string` | Yes | The ID of the intent for which a checkpoint must be solved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `checkpoint` | `object \| null` | No | The details of the checkpoint that user needs to solve. |
+| `intent_id` | `string \| null` | No | The ID of the auth intent. This should be used in Solve Checkpoint. |
+| `qrcode` | `string \| null` | No | The QR Code to scan. |
+| `url` | `string \| null` | No | The URL to redirect to start the oauth flow of the provider. |
+| `user_id` | `string \| null` | No | The ID of the user that owns the account for the provider. |
+| `name` | `string \| null` | No | The name of the account. This is usually the display name or public identifier (phone number, email address, etc.) of the user that owns the account. |
+| `created_at` | `string \| null` | No | The date and time the account was linked with Unipile. |
+| `id` | `string \| null` | No | ID of the account. |
+| `application_id` | `string \| null` | No | ID of the parent application. |
+| `account_scope_id` | `string \| null \| null` | No | ID of the Scope assigned to the Account. Once assigned, the Scope cannot be removed or replaced. |
+| `status` | `string \| null` | No | The current status of the account. - `running` is Operational. - `errored` is Service Interuption. - `disconnected` requires authentication. |
+| `is_locked` | `boolean \| null` | No | Whether API access to the account is locked. |
+| `provider` | `string \| null` | No | The provider's of the Account. - `mock` is mock. - `whatsapp` is WhatsApp. - `linkedin` is LinkedIn. - `instagram` is Instagram. - `google` is Google. |
+| `oauth_scope` | `string \| null` | No | If the provider is OAuth, this is the scope of comma-separated permissions granted to the account. |
+| `metadata` | `object \| null` | No | Metadata associated with the Account. |
+| `initial_sync` | `object \| null` | No | Sync details if the account has initial sync enabled. |
+| `proxy` | `object \| null` | No | The proxy used for the account. |
+
+<AccordionGroup>
+<Accordion title="checkpoint full type">
+
+```text
+{
+  type?: string | null,
+  channel?: string | null,
+  code?: string | null,
+  platform?: string | null,
+  public_key?: string | null | null,
+  data?: string | null | null,
+  contracts?: any[] | null,
+  products?: any[] | null,
+  challenges?: any[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  auto_proxy_country?: string | null,
+  allow_country_fallback?: boolean | null,
+  connection_method?: string | null,
+  v1_account_id?: string | null,
+  v1_instance_port?: number | null,
+  products_connection_status?: Record<string, any> | null,
+  custom_data?: Record<string, any> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="initial_sync full type">
+
+```text
+{
+  status: string,
+  started_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="proxy full type">
+
+```text
+{
+  country: string | null,
+  auto_proxy: boolean,
+  host?: string | null,
+  port?: number | null,
+  username?: string | null,
+  protocol?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startIntent
+
+`auth.startIntent`
+
+Advanced: connect an account without Hosted Auth by sending the user's provider credentials (or UniLogin) yourself. Returns a checkpoint to solve or the new account. Prefer accounts.createAuthLink
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.auth.startIntent({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `string` | Yes | Provider to connect, e.g. LINKEDIN, WHATSAPP, GOOGLE |
+| `account_id` | `string` | No | Existing account to reconnect. Omit to link a new one |
+| `account_scope_id` | `string` | No | Scope to assign a newly linked account to |
+| `state` | `string` | No | Returned in the account.add / account.reconnect webhook |
+| `unilogin` | `boolean` | No | LinkedIn and Instagram: connect through the UniLogin extension instead of credentials |
+| `config` | `Record<string, any>` | No | — |
+
+
+
+**Output:** `any`
+
+
+---
+

@@ -1,0 +1,59 @@
+---
+title: "QuickBooks Time API: Project Activities"
+sidebarTitle: "Project Activities"
+description: "QuickBooks Time API reference for Project Activities: 1 `tsheets.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [QuickBooks Time API reference](/plugins/tsheets/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`projectActivities.list`
+
+Retrieves a list of all project activities associated with a project, with optional filters to narrow down the results. Supply at least one of project_id, ids. Increment page while more is true.
+
+**Risk:** `read`
+
+```ts
+await corsair.tsheets.api.projectActivities.list({ project_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number` | No | ID for one project you’d like to filter on. Only project_activity objects with a project_id set to this will be returned. |
+| `ids` | `number[]` | No | Comma separated list of one or more project_activity ids you would like to filter on. Only project_activity objects with an id set to one of these values will be returned. If omitted, all project_activity records matching other specified filters are returned. |
+| `activity_types` | `string[]` | No | Comma separated list of one or more activity types you would like to filter on. Only with a name set to one of these values will be returned. If omitted, all project_activity objects matching other specified filters are returned. |
+| `modified_before` | `string` | No | Only project activities modified before this date/time will be returned, in ISO 8601 format (YYYY-MM-DDThh:mm:ss±hh:mm) |
+| `modified_since` | `string` | No | Only project activities modified since this date/time will be returned, in ISO 8601 format (YYYY-MM-DDThh:mm:ss±hh:mm) |
+| `supplemental_data` | `yes \| no` | No | 'yes' or 'no'. Default is 'yes'. Indicates whether supplemental data should be returned. |
+| `limit` | `number` | No | Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error. |
+| `page` | `number` | No | Represents the page of results you would like to retrieve. Default is 1. |
+| `max_id` | `number` | No | Only project activities with an ID less than or equal to this will be returned. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: Record<string, any> | null,
+  more?: boolean | null,
+  supplemental_data?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

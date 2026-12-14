@@ -1,0 +1,359 @@
+---
+title: "HitPay API: Payment Requests"
+sidebarTitle: "Payment Requests"
+description: "HitPay API reference for Payment Requests: 5 `hitpay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HitPay API reference](/plugins/hitpay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`paymentRequests.create`
+
+This endpoint creates a new payment request. This is the first step of the payment flow, once you have all the details from the user and are ready to collect payment use this API to create a payment request. Since this is a server-to-server communication, if you have a mobile or Web client that communicates with your REST API, you must have a new endpoint E.g. /create-order, or reuse an existing endpoint. This endpoint will be responsible for making the payment request API call to HitPay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hitpay.api.paymentRequests.create({ currency: 'SGD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number` | No | It's optional field. Amount related to the payment. Example: 2500. If we pass, it should be greater than 0.3 and less than 999999999.99 |
+| `currency` | `string` | Yes | It's required field. Currency related to the payment. |
+| `payment_methods` | `string[]` | No | They're available payment methods supported on your account.(Example: paynow_online , card, wechat, alipay, grabpay_direct, grabpay_paylater, shopee_pay ... etc.). If we don't pass, use the available methods |
+| `email` | `string` | No | Buyer’s email |
+| `name` | `string` | No | Buyer’s name |
+| `phone` | `string` | No | Buyer’s phone number and should be in E.164 format. Example: +6591234567 |
+| `wifi_terminal_id` | `string` | No | It's terminal id and it's required if payment method is wifi_card_reader |
+| `staff_id` | `string` | No | It's active staff id from the dashboard |
+| `location_id` | `string` | No | The active location belongs to business. Support both `location_id` and `business_location_id` for backward compatibility, but we recommend using `business_location_id` for future use. |
+| `business_location_id` | `string` | No | The active location belongs to business. |
+| `purpose` | `string` | No | Purpose of the Payment request. |
+| `reference_number` | `string` | No | Arbitrary reference number that you can map to your internal reference number. This value cannot be edited by the customer |
+| `redirect_url` | `string` | No | URL where we redirect the user after a payment. Query arguments reference (payment request id) and status are sent along |
+| `allow_repeated_payments` | `true \| false` | No | If set to true, multiple payments can be paid on a payment request link. Default value is false |
+| `expiry_date` | `string` | No | Time after which the payment link will be expired (time in SG with YYYY-MM-DD HH:mm:ss format). Applicable for repeated payments. |
+| `expires_after` | `string` | No | E.g "30 mins" Other supported keys are "mins", "hours", "days" |
+| `send_email` | `true \| false` | No | It's "true" or "false". If set to true, an email receipt will be sent to the customer after the payment is completed. Default is false |
+| `send_sms` | `true \| false` | No | It's "true" or "false". If set to "true", SMS will be sent to the customer after the payment is completed. Default is false |
+| `address` | `object` | No | — |
+| `generate_qr` | `boolean` | No | Only valid for paynow_online, qrph_netbank and shopee_pay if generate_qr was true |
+| `metadata` | `Record<string, string>` | No | Support the key-value. The value must be string type, and the max length of the value is 500 characters, up to 50 key-value. Example: &#123;"car_model": "toyota", "car_color": "red"&#125; |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  line1: string,
+  line2?: string,
+  city: string,
+  country: string,
+  state: string,
+  postal_code: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  amount?: string | null,
+  currency?: string | null,
+  status?: string | null,
+  purpose?: string | null,
+  reference_number?: string | null,
+  payment_methods?: string[] | null,
+  url?: string | null,
+  redirect_url?: string | null,
+  webhook?: string | null,
+  send_sms?: boolean | null,
+  send_email?: boolean | null,
+  sms_status?: string | null,
+  email_status?: string | null,
+  allow_repeated_payments?: boolean | null,
+  expiry_date?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  staff_id?: string | null | null,
+  business_location_id?: string | null | null,
+  metadata?: {
+    key?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`paymentRequests.delete`
+
+This endpoint is to delete a specific payment request. Note: We don't allow to delete the completed payment request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hitpay.api.paymentRequests.delete({ request_id: '9a12fab4-d112-48af-9d6b-050d650b0a25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | It's payment request id |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`paymentRequests.get`
+
+This endpoint is to get the status of a specific payment request.
+
+**Risk:** `read`
+
+```ts
+await corsair.hitpay.api.paymentRequests.get({ request_id: '9a12fab4-d112-48af-9d6b-050d650b0a25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | It's required field |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  amount?: string | null,
+  currency?: string | null,
+  status?: string | null,
+  purpose?: string | null,
+  reference_number?: string | null,
+  payment_methods?: string[] | null,
+  url?: string | null,
+  redirect_url?: string | null,
+  webhook?: string | null,
+  send_sms?: boolean | null,
+  send_email?: boolean | null,
+  sms_status?: string | null,
+  email_status?: string | null,
+  allow_repeated_payments?: boolean | null,
+  expiry_date?: string | null,
+  address?: {
+    city?: string | null,
+    line1?: string | null,
+    line2?: string | null,
+    state?: string | null,
+    country?: string | null,
+    postal_code?: string | null
+  } | null,
+  line_items?: {
+    id?: string | null,
+    sku?: string | null,
+    url?: string | null,
+    name?: string | null,
+    price?: number | null,
+    category?: string | null,
+    quantity?: number | null,
+    description?: string | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  payments?: {
+    id?: string | null,
+    quantity?: number | null,
+    status?: string | null,
+    buyer_name?: string | null,
+    buyer_phone?: string | null,
+    buyer_email?: string | null,
+    currency?: string | null,
+    amount?: string | null,
+    refunded_amount?: string | null,
+    payment_type?: string | null,
+    fees?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`paymentRequests.list`
+
+Get all payment requests.
+
+**Risk:** `read`
+
+```ts
+await corsair.hitpay.api.paymentRequests.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | Page size |
+| `current_page` | `number` | No | Page number (not `page`) |
+| `search` | `string` | No | Partial match on email, id, or reference_number |
+| `is_default` | `boolean` | No | When set, returns only default payment links (channel = custom or link) |
+| `metadata` | `Record<string, string> \| string[]` | No | Filter by metadata key/value (exact match); only the first key/value pair is used |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`paymentRequests.update`
+
+This endpoint is to update the payment request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hitpay.api.paymentRequests.update({ request_id: '9a12fab4-d112-48af-9d6b-050d650b0a25', currency: 'SGD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | It's payment request id |
+| `amount` | `number` | No | It's required field. Amount related to the payment. |
+| `currency` | `string` | Yes | Currency related to the payment. |
+| `payment_methods` | `string[]` | No | Payment method type (paynow_online , card, wechat, alipay, grabpay_direct, grabpay_paylater, shopee_pay, zip, fpx). If we don't pass, use the available methods |
+| `email` | `string` | No | Buyer’s email |
+| `name` | `string` | No | Buyer’s name |
+| `phone` | `string` | No | Buyer’s phone number |
+| `wifi_terminal_id` | `string` | No | It's terminal id and it's required if payment method is wifi_card_reader |
+| `staff_id` | `string` | No | It's active staff id from the dashboard |
+| `purpose` | `string` | No | Purpose of the Payment request. |
+| `reference_number` | `string` | No | Arbitrary reference number that you can map to your internal reference number. This value cannot be edited by the customer |
+| `redirect_url` | `string` | No | URL where we redirect the user after a payment. Query arguments reference (payment request id) and status are sent along |
+| `allow_repeated_payments` | `true \| false` | No | If set to true, multiple payments can be paid on a payment request link. Default value is false |
+| `expiry_date` | `string` | No | Time after which the payment link will be expired(time in SG with YYYY-MM-DD HH:mm:ss format). Applicable for repeated payments. Default is Null |
+| `expires_after` | `string` | No | E.g "30 mins" Other supported keys are "mins", "hours", "days" |
+| `send_email` | `true \| false` | No | It's "true" or "false". If set to true, an email receipt will be sent to the customer after the payment is completed. Default is false |
+| `send_sms` | `true \| false` | No | It's "true" or "false". If set to "true", SMS will be sent to the customer after the payment is completed. Default is false |
+| `address` | `object` | No | — |
+| `generate_qr` | `boolean` | No | Only valid for payment methods: paynow_online, qrph_netbank and shopee_pay if generate_qr was true |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  line1: string,
+  line2?: string,
+  city: string,
+  country: string,
+  state: string,
+  postal_code: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

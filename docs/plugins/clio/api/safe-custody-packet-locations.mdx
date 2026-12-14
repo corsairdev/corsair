@@ -1,0 +1,133 @@
+---
+title: "Clio API: Safe Custody Packet Locations"
+sidebarTitle: "Safe Custody Packet Locations"
+description: "Clio API reference for Safe Custody Packet Locations: 2 `clio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clio API reference](/plugins/clio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`safeCustodyPacketLocations.create`
+
+Create a new SafeCustodyPacketLocation. Creates it from `data`. Clio returns only `id` and `etag` unless `fields` names more: created_at, etag, id, name, updated_at. Needs approval: its action (custody) messages people, changes access, moves money or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.safeCustodyPacketLocations.create({
+	data: { name: 'Safe custody packet location A' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | number | null,
+  etag?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`safeCustodyPacketLocations.list`
+
+Return the data for all SafeCustodyPacketLocations. Clio returns only `id` and `etag` unless `fields` names more: created_at, etag, id, name, updated_at.
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.safeCustodyPacketLocations.list({ fields: 'created_at,id,name,updated_at' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_since` | `string` | No | Filter SafeCustodyPacketLocation records to those having the `created_at` field after a specific time. (Expects an ISO-8601 timestamp). |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `ids` | `number[]` | No | Filter SafeCustodyPacketLocation records to those having the specified unique identifiers. |
+| `limit` | `number` | No | A limit on the number of SafeCustodyPacketLocation records to be returned. Limit can range between 1 and 200. Default: `200`. |
+| `page_token` | `string` | No | A token specifying which page to return. |
+| `updated_since` | `string` | No | Filter SafeCustodyPacketLocation records to those having the `updated_at` field after a specific time. (Expects an ISO-8601 timestamp). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | SafeCustodyPacketLocation List Response |
+| `meta` | `object \| null` | No | Paging: follow `paging.next` (or pass its `page_token`) for the next page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | number | null,
+  etag?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null,
+  updated_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  paging?: {
+    previous?: string | number | null,
+    next?: string | number | null
+  } | null,
+  records?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

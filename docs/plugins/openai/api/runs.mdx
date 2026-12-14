@@ -1,0 +1,647 @@
+---
+title: "OpenAI API: Runs"
+sidebarTitle: "Runs"
+description: "OpenAI API reference for Runs: 6 `openai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [OpenAI API reference](/plugins/openai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`runs.cancel`
+
+Cancel an in-progress run
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openai.api.runs.cancel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threadId` | `string` | Yes | — |
+| `runId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `thread.run` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `thread_id` | `string` | Yes | — |
+| `assistant_id` | `string` | Yes | — |
+| `status` | `queued \| in_progress \| requires_action \| cancelling \| cancelled \| failed \| completed \| incomplete \| expired` | Yes | — |
+| `required_action` | `Record<string, any> \| null` | No | — |
+| `last_error` | `object \| null` | No | — |
+| `model` | `string` | Yes | — |
+| `instructions` | `string \| null` | No | — |
+| `tools` | `object[]` | Yes | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="last_error full type">
+
+```text
+{
+  code: string,
+  message: string
+} | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+(
+  {
+    type: code_interpreter
+  } | {
+    type: file_search,
+    file_search?: {
+      max_num_results?: number,
+      ranking_options?: {
+        ranker?: string,
+        score_threshold?: number
+      }
+    }
+  } | {
+    type: function,
+    function: {
+      name: string,
+      description?: string,
+      parameters?: Record<string, any>,
+      strict?: boolean | null
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  prompt_tokens: number,
+  completion_tokens: number,
+  total_tokens: number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`runs.create`
+
+Create a run on a thread
+
+**Risk:** `write`
+
+```ts
+await corsair.openai.api.runs.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threadId` | `string` | Yes | — |
+| `assistantId` | `string` | Yes | — |
+| `model` | `string` | No | — |
+| `instructions` | `string \| null` | No | — |
+| `additionalInstructions` | `string \| null` | No | — |
+| `tools` | `object[] \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `temperature` | `number \| null` | No | — |
+| `topP` | `number \| null` | No | — |
+| `maxPromptTokens` | `number \| null` | No | — |
+| `maxCompletionTokens` | `number \| null` | No | — |
+| `truncationStrategy` | `object` | No | — |
+| `toolChoice` | `none \| auto \| required \| object` | No | — |
+| `parallelToolCalls` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="tools full type">
+
+```text
+(
+  {
+    type: code_interpreter
+  } | {
+    type: file_search,
+    file_search?: {
+      max_num_results?: number,
+      ranking_options?: {
+        ranker?: string,
+        score_threshold?: number
+      }
+    }
+  } | {
+    type: function,
+    function: {
+      name: string,
+      description?: string,
+      parameters?: Record<string, any>,
+      strict?: boolean | null
+    }
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="truncationStrategy full type">
+
+```text
+{
+  type: auto | last_messages,
+  last_messages?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="toolChoice full type">
+
+```text
+none | auto | required | {
+  type: function | code_interpreter | file_search,
+  function?: {
+    name: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `thread.run` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `thread_id` | `string` | Yes | — |
+| `assistant_id` | `string` | Yes | — |
+| `status` | `queued \| in_progress \| requires_action \| cancelling \| cancelled \| failed \| completed \| incomplete \| expired` | Yes | — |
+| `required_action` | `Record<string, any> \| null` | No | — |
+| `last_error` | `object \| null` | No | — |
+| `model` | `string` | Yes | — |
+| `instructions` | `string \| null` | No | — |
+| `tools` | `object[]` | Yes | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="last_error full type">
+
+```text
+{
+  code: string,
+  message: string
+} | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+(
+  {
+    type: code_interpreter
+  } | {
+    type: file_search,
+    file_search?: {
+      max_num_results?: number,
+      ranking_options?: {
+        ranker?: string,
+        score_threshold?: number
+      }
+    }
+  } | {
+    type: function,
+    function: {
+      name: string,
+      description?: string,
+      parameters?: Record<string, any>,
+      strict?: boolean | null
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  prompt_tokens: number,
+  completion_tokens: number,
+  total_tokens: number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`runs.list`
+
+List runs on a thread
+
+**Risk:** `read`
+
+```ts
+await corsair.openai.api.runs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threadId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list` | Yes | — |
+| `data` | `object[]` | Yes | — |
+| `first_id` | `string` | No | — |
+| `last_id` | `string` | No | — |
+| `has_more` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  object: thread.run,
+  created_at: number,
+  thread_id: string,
+  assistant_id: string,
+  status: queued | in_progress | requires_action | cancelling | cancelled | failed | completed | incomplete | expired,
+  required_action?: Record<string, any> | null,
+  last_error?: {
+    code: string,
+    message: string
+  } | null,
+  model: string,
+  instructions?: string | null,
+  tools: (
+    {
+      type: code_interpreter
+    } | {
+      type: file_search,
+      file_search?: {
+        max_num_results?: number,
+        ranking_options?: {
+          ranker?: string,
+          score_threshold?: number
+        }
+      }
+    } | {
+      type: function,
+      function: {
+        name: string,
+        description?: string,
+        parameters?: Record<string, any>,
+        strict?: boolean | null
+      }
+    }
+  )[],
+  metadata?: Record<string, string> | null,
+  usage?: {
+    prompt_tokens: number,
+    completion_tokens: number,
+    total_tokens: number
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## modify
+
+`runs.modify`
+
+Modify a run
+
+**Risk:** `write`
+
+```ts
+await corsair.openai.api.runs.modify({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threadId` | `string` | Yes | — |
+| `runId` | `string` | Yes | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `thread.run` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `thread_id` | `string` | Yes | — |
+| `assistant_id` | `string` | Yes | — |
+| `status` | `queued \| in_progress \| requires_action \| cancelling \| cancelled \| failed \| completed \| incomplete \| expired` | Yes | — |
+| `required_action` | `Record<string, any> \| null` | No | — |
+| `last_error` | `object \| null` | No | — |
+| `model` | `string` | Yes | — |
+| `instructions` | `string \| null` | No | — |
+| `tools` | `object[]` | Yes | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="last_error full type">
+
+```text
+{
+  code: string,
+  message: string
+} | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+(
+  {
+    type: code_interpreter
+  } | {
+    type: file_search,
+    file_search?: {
+      max_num_results?: number,
+      ranking_options?: {
+        ranker?: string,
+        score_threshold?: number
+      }
+    }
+  } | {
+    type: function,
+    function: {
+      name: string,
+      description?: string,
+      parameters?: Record<string, any>,
+      strict?: boolean | null
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  prompt_tokens: number,
+  completion_tokens: number,
+  total_tokens: number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieve
+
+`runs.retrieve`
+
+Retrieve a run
+
+**Risk:** `read`
+
+```ts
+await corsair.openai.api.runs.retrieve({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threadId` | `string` | Yes | — |
+| `runId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `thread.run` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `thread_id` | `string` | Yes | — |
+| `assistant_id` | `string` | Yes | — |
+| `status` | `queued \| in_progress \| requires_action \| cancelling \| cancelled \| failed \| completed \| incomplete \| expired` | Yes | — |
+| `required_action` | `Record<string, any> \| null` | No | — |
+| `last_error` | `object \| null` | No | — |
+| `model` | `string` | Yes | — |
+| `instructions` | `string \| null` | No | — |
+| `tools` | `object[]` | Yes | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="last_error full type">
+
+```text
+{
+  code: string,
+  message: string
+} | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+(
+  {
+    type: code_interpreter
+  } | {
+    type: file_search,
+    file_search?: {
+      max_num_results?: number,
+      ranking_options?: {
+        ranker?: string,
+        score_threshold?: number
+      }
+    }
+  } | {
+    type: function,
+    function: {
+      name: string,
+      description?: string,
+      parameters?: Record<string, any>,
+      strict?: boolean | null
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  prompt_tokens: number,
+  completion_tokens: number,
+  total_tokens: number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submitToolOutputs
+
+`runs.submitToolOutputs`
+
+Submit tool outputs to a run awaiting action
+
+**Risk:** `write`
+
+```ts
+await corsair.openai.api.runs.submitToolOutputs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threadId` | `string` | Yes | — |
+| `runId` | `string` | Yes | — |
+| `toolOutputs` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="toolOutputs full type">
+
+```text
+{
+  toolCallId?: string,
+  output?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `thread.run` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `thread_id` | `string` | Yes | — |
+| `assistant_id` | `string` | Yes | — |
+| `status` | `queued \| in_progress \| requires_action \| cancelling \| cancelled \| failed \| completed \| incomplete \| expired` | Yes | — |
+| `required_action` | `Record<string, any> \| null` | No | — |
+| `last_error` | `object \| null` | No | — |
+| `model` | `string` | Yes | — |
+| `instructions` | `string \| null` | No | — |
+| `tools` | `object[]` | Yes | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="last_error full type">
+
+```text
+{
+  code: string,
+  message: string
+} | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+(
+  {
+    type: code_interpreter
+  } | {
+    type: file_search,
+    file_search?: {
+      max_num_results?: number,
+      ranking_options?: {
+        ranker?: string,
+        score_threshold?: number
+      }
+    }
+  } | {
+    type: function,
+    function: {
+      name: string,
+      description?: string,
+      parameters?: Record<string, any>,
+      strict?: boolean | null
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  prompt_tokens: number,
+  completion_tokens: number,
+  total_tokens: number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

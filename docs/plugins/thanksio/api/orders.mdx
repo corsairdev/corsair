@@ -1,0 +1,512 @@
+---
+title: "Thanks.io API: Orders"
+sidebarTitle: "Orders"
+description: "Thanks.io API reference for Orders: 5 `thanksio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Thanks.io API reference](/plugins/thanksio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`orders.cancel`
+
+Cancel a reviewing order.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.thanksio.api.orders.cancel({ orderId: '42708' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id?: number,
+  user_id?: number,
+  sub_account_id?: number | null,
+  message?: string,
+  size?: string,
+  type?: string,
+  display_type?: string,
+  style?: number,
+  front_image?: string,
+  high_quality_preview?: string,
+  authorization_total?: number,
+  grand_total?: number,
+  order_total?: number,
+  total_estimated_recipients?: number,
+  total_recipients?: number,
+  recipient_count?: number,
+  status?: string,
+  method?: string,
+  cancellable?: boolean,
+  total_scans?: number,
+  metadata?: Record<string, any> | null,
+  created_at?: string,
+  updated_at?: string,
+  replayed_from_order_id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`orders.list`
+
+List recent orders.
+
+**Risk:** `read`
+
+```ts
+await corsair.thanksio.api.orders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `items_per_page` | `number` | No | — |
+| `sub_account_id` | `number` | No | — |
+| `type` | `postcard \| postcard6x9 \| postcard6x11 \| letter \| windowlessletter \| notecard \| giftcard \| magnacard \| 4x6-postcard \| 6x9-postcard` | No | — |
+| `creative_id` | `number` | No | — |
+| `campaign` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | No | — |
+| `links` | `object` | No | — |
+| `meta` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number,
+  user_id?: number,
+  sub_account_id?: number | null,
+  message?: string,
+  size?: string,
+  type?: string,
+  display_type?: string,
+  style?: number,
+  front_image?: string,
+  high_quality_preview?: string,
+  authorization_total?: number,
+  grand_total?: number,
+  order_total?: number,
+  total_estimated_recipients?: number,
+  total_recipients?: number,
+  recipient_count?: number,
+  status?: string,
+  method?: string,
+  cancellable?: boolean,
+  total_scans?: number,
+  metadata?: Record<string, any> | null,
+  created_at?: string,
+  updated_at?: string,
+  replayed_from_order_id?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number,
+  from?: number | null,
+  last_page?: number,
+  path?: string,
+  per_page?: number | string,
+  to?: number | null,
+  total?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listItems
+
+`orders.listItems`
+
+List individual order items.
+
+**Risk:** `read`
+
+```ts
+await corsair.thanksio.api.orders.listItems({ orderId: 42708 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `number` | Yes | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | No | — |
+| `links` | `object` | No | — |
+| `meta` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number,
+  status?: string,
+  delivery_date?: string | null,
+  scans?: number,
+  failure?: string | null,
+  recipient?: {
+    id?: number,
+    mailing_list_id?: number,
+    name?: string | null,
+    company?: string | null,
+    address?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    province?: string | null,
+    postal_code?: string | null,
+    country?: string | null,
+    dob?: string | null,
+    anniversary?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    custom1?: string | null,
+    custom2?: string | null,
+    custom3?: string | null,
+    custom4?: string | null,
+    custom5?: string | null,
+    custom6?: string | null,
+    custom7?: string | null,
+    custom8?: string | null,
+    custom9?: string | null,
+    custom10?: string | null,
+    absentee_address?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    error?: string
+  },
+  giftcard?: {
+    brand?: string,
+    amount?: number,
+    redeemed_at?: string | null,
+    invalidated_at?: string | null
+  } | null,
+  preview?: {
+    front?: string | null,
+    back?: string | null,
+    pdf?: string | null
+  },
+  created_at?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number,
+  from?: number | null,
+  last_page?: number,
+  path?: string,
+  per_page?: number | string,
+  to?: number | null,
+  total?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replay
+
+`orders.replay`
+
+Place a new copy of a settled order; this charges and mails again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.thanksio.api.orders.replay({
+	orderId: 42708,
+	body: {
+		recipients: [{ address: '123 Main Street' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `number` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  recipients?: {
+    name?: string,
+    company?: string,
+    address: string,
+    address2?: string,
+    city?: string,
+    province?: string,
+    postal_code?: string,
+    country?: string
+  }[],
+  schedule_for?: string,
+  metadata?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | No | — |
+| `user_id` | `number` | No | — |
+| `sub_account_id` | `number \| null` | No | — |
+| `message` | `string` | No | — |
+| `size` | `string` | No | — |
+| `type` | `string` | No | — |
+| `display_type` | `string` | No | — |
+| `style` | `number` | No | — |
+| `front_image` | `string` | No | — |
+| `high_quality_preview` | `string` | No | — |
+| `authorization_total` | `number` | No | — |
+| `grand_total` | `number` | No | — |
+| `order_total` | `number` | No | — |
+| `total_estimated_recipients` | `number` | No | — |
+| `total_recipients` | `number` | No | — |
+| `recipient_count` | `number` | No | — |
+| `status` | `string` | No | — |
+| `method` | `string` | No | — |
+| `cancellable` | `boolean` | No | — |
+| `total_scans` | `number` | No | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+| `created_at` | `string` | No | — |
+| `updated_at` | `string` | No | — |
+| `replayed_from_order_id` | `number` | No | — |
+
+
+
+---
+
+## track
+
+`orders.track`
+
+Track an order and its delivery statistics.
+
+**Risk:** `read`
+
+```ts
+await corsair.thanksio.api.orders.track({ orderId: 42708 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number,
+  order?: {
+    id?: number,
+    user_id?: number,
+    sub_account_id?: number | null,
+    message?: string,
+    size?: string,
+    type?: string,
+    display_type?: string,
+    style?: number,
+    front_image?: string,
+    high_quality_preview?: string,
+    authorization_total?: number,
+    grand_total?: number,
+    order_total?: number,
+    total_estimated_recipients?: number,
+    total_recipients?: number,
+    recipient_count?: number,
+    status?: string,
+    method?: string,
+    cancellable?: boolean,
+    total_scans?: number,
+    metadata?: Record<string, any> | null,
+    created_at?: string,
+    updated_at?: string,
+    replayed_from_order_id?: number
+  },
+  stats?: {
+    delivered?: number,
+    processing?: number,
+    printed?: number,
+    in_transit?: number,
+    in_local_area?: number,
+    processed_for_delivery?: number,
+    re_routed?: number,
+    returned_to_sender?: number,
+    failed?: number,
+    scans?: number,
+    multi_scans?: number
+  },
+  errors?: {
+    id?: number,
+    mailing_list_id?: number,
+    name?: string | null,
+    company?: string | null,
+    address?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    province?: string | null,
+    postal_code?: string | null,
+    country?: string | null,
+    dob?: string | null,
+    anniversary?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    custom1?: string | null,
+    custom2?: string | null,
+    custom3?: string | null,
+    custom4?: string | null,
+    custom5?: string | null,
+    custom6?: string | null,
+    custom7?: string | null,
+    custom8?: string | null,
+    custom9?: string | null,
+    custom10?: string | null,
+    absentee_address?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    error?: string,
+    failure?: string
+  }[],
+  returned?: {
+    id?: number,
+    mailing_list_id?: number,
+    name?: string | null,
+    company?: string | null,
+    address?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    province?: string | null,
+    postal_code?: string | null,
+    country?: string | null,
+    dob?: string | null,
+    anniversary?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    custom1?: string | null,
+    custom2?: string | null,
+    custom3?: string | null,
+    custom4?: string | null,
+    custom5?: string | null,
+    custom6?: string | null,
+    custom7?: string | null,
+    custom8?: string | null,
+    custom9?: string | null,
+    custom10?: string | null,
+    absentee_address?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    error?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

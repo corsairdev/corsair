@@ -1,0 +1,216 @@
+---
+title: "Shippo API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Shippo API reference for Webhooks: 5 `shippo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Shippo API reference](/plugins/shippo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Subscribe one URL to tracking, transaction or batch events, or to all of them
+
+**Risk:** `write`
+
+```ts
+await corsair.shippo.api.webhooks.create({ url: 'https://myapp.com/webhooks/shippo', event: 'track_updated' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | HTTPS endpoint Shippo POSTs to. Must be under 200 characters. |
+| `event` | `transaction_created \| transaction_updated \| track_updated \| batch_created \| batch_purchased \| all` | Yes | The event to subscribe to; `all` is the catch-all. |
+| `is_test` | `boolean` | No | Defaults to false; true limits deliveries to test-mode objects. |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+`url`, `event` and `is_test` are the only fields this route accepts, so an HMAC secret is arranged with Shippo support rather than passed here. One subscription per event, but a label it sells creates its own tracking webhook.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_id` | `string \| null` | No | — |
+| `object_owner` | `string \| null` | No | — |
+| `object_created` | `string \| null` | No | — |
+| `object_updated` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `event` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `is_test` | `boolean \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a webhook subscription. Shippo keeps creating tracking webhooks for labels it sells, so this only removes the one named
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.shippo.api.webhooks.delete({ webhook_id: '0e9b1c2d3e4f5061728394a5b6c7d8e9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | The webhook `object_id`. |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_id` | `string \| null` | No | — |
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Read one webhook subscription
+
+**Risk:** `read`
+
+```ts
+await corsair.shippo.api.webhooks.get({ webhook_id: '0e9b1c2d3e4f5061728394a5b6c7d8e9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | The webhook `object_id`. |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_id` | `string \| null` | No | — |
+| `object_owner` | `string \| null` | No | — |
+| `object_created` | `string \| null` | No | — |
+| `object_updated` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `event` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `is_test` | `boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List the webhook subscriptions on the account
+
+**Risk:** `read`
+
+```ts
+await corsair.shippo.api.webhooks.list({ });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, starting at 1. Defaults to 1. |
+| `results` | `number` | No | Results per page. Defaults to 25, except addresses which default to 5. Maximum 100. |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string \| null` | No | URL of the next page, or null. |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  object_id?: string | null,
+  object_owner?: string | null,
+  object_created?: string | null,
+  object_updated?: string | null,
+  url?: string | null,
+  event?: string | null,
+  active?: boolean | null,
+  is_test?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Change a subscription’s URL or event, or switch it on or off
+
+**Risk:** `write`
+
+```ts
+await corsair.shippo.api.webhooks.update({ webhook_id: '0e9b1c2d3e4f5061728394a5b6c7d8e9', active: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | The webhook to change. |
+| `url` | `string` | No | HTTPS endpoint Shippo POSTs to. Must be under 200 characters. |
+| `event` | `transaction_created \| transaction_updated \| track_updated \| batch_created \| batch_purchased \| all` | No | — |
+| `active` | `boolean` | No | — |
+| `is_test` | `boolean` | No | — |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_id` | `string \| null` | No | — |
+| `object_owner` | `string \| null` | No | — |
+| `object_created` | `string \| null` | No | — |
+| `object_updated` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `event` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `is_test` | `boolean \| null` | No | — |
+
+
+
+---
+

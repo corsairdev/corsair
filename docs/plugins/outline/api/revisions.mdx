@@ -1,0 +1,374 @@
+---
+title: "Outline API: Revisions"
+sidebarTitle: "Revisions"
+description: "Outline API reference for Revisions: 5 `outline.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Outline API reference](/plugins/outline/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`revisions.delete`
+
+Delete a revision
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outline.api.revisions.delete({ id: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+
+
+
+---
+
+## export
+
+`revisions.export`
+
+Export a revision
+
+**Risk:** `write`
+
+```ts
+await corsair.outline.api.revisions.export({ id: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+Returns a background FileOperation; poll `fileOperations.info` or `fileOperations.list` for status.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  fileOperation?: {
+    id?: string,
+    type?: import | export,
+    format?: string,
+    name?: string,
+    state?: creating | uploading | complete | error | expired,
+    error?: string | null,
+    size?: string,
+    collectionId?: string | null,
+    documentId?: string | null,
+    user?: {
+      id?: string,
+      name?: string,
+      avatarUrl?: string | string | null,
+      color?: string,
+      email?: string,
+      role?: admin | member | viewer | guest,
+      isSuspended?: boolean,
+      lastActiveAt?: string | null,
+      timezone?: string | null,
+      createdAt?: string,
+      updatedAt?: string,
+      deletedAt?: string | null,
+      invitedBy?: (recursive) | null
+    },
+    createdAt?: string,
+    updatedAt?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## info
+
+`revisions.info`
+
+Retrieve a revision
+
+**Risk:** `read`
+
+```ts
+await corsair.outline.api.revisions.info({ id: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  documentId?: string,
+  title?: string,
+  name?: string | null,
+  icon?: string | null,
+  color?: string | null,
+  collaborators?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  }[],
+  createdAt?: string,
+  createdBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  },
+  createdById?: string,
+  deletedAt?: string | null,
+  sourceMetadata?: {
+    authType?: api | app | mcp | oauth | null
+  } | null,
+  data?: Record<string, JsonValue>,
+  text?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`revisions.list`
+
+List all revisions
+
+**Risk:** `read`
+
+```ts
+await corsair.outline.api.revisions.list({ documentId: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `sort` | `string` | No | — |
+| `direction` | `ASC \| DESC` | No | — |
+| `documentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | No | — |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  documentId?: string,
+  title?: string,
+  name?: string | null,
+  icon?: string | null,
+  color?: string | null,
+  collaborators?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  }[],
+  createdAt?: string,
+  createdBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  },
+  createdById?: string,
+  deletedAt?: string | null,
+  sourceMetadata?: {
+    authType?: api | app | mcp | oauth | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`revisions.update`
+
+Update a revision
+
+**Risk:** `write`
+
+```ts
+await corsair.outline.api.revisions.update({ id: '00000000-0000-4000-8000-000000000001', name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  documentId?: string,
+  title?: string,
+  name?: string | null,
+  icon?: string | null,
+  color?: string | null,
+  collaborators?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  }[],
+  createdAt?: string,
+  createdBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  },
+  createdById?: string,
+  deletedAt?: string | null,
+  sourceMetadata?: {
+    authType?: api | app | mcp | oauth | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

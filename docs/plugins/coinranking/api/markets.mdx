@@ -1,0 +1,173 @@
+---
+title: "Coinranking API: Markets"
+sidebarTitle: "Markets"
+description: "Coinranking API reference for Markets: 2 `coinranking.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Coinranking API reference](/plugins/coinranking/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`markets.get`
+
+Get Market Details from Coinranking.
+
+**Risk:** `read`
+
+```ts
+await corsair.coinranking.api.markets.get({ uuid: 'MP77r-vKf4', referenceCurrencyUuid: '5k-_VTxqtCEI' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `referenceCurrencyUuid` | `string` | No | UUID of coin (either fiat or crypto), the price of the reference currency is used to calculate the volume. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint Default value: yhjMzLPhuIDl |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  market?: {
+    uuid?: string | null,
+    rank?: number | null,
+    base?: {
+      uuid?: string | null,
+      symbol?: string | null,
+      name?: string | null,
+      type?: string | null
+    } | null,
+    quote?: {
+      symbol?: string | null,
+      uuid?: string | null,
+      name?: string | null,
+      type?: string | null
+    } | null,
+    exchange?: {
+      name?: string | null,
+      uuid?: string | null,
+      iconUrl?: string | null,
+      websiteUrl?: string | null
+    } | null,
+    latestTicker?: {
+      createdAt?: number | null,
+      close?: string | null,
+      base24hVolume?: string | null,
+      quote24hVolume?: string | null
+    } | null,
+    marketShare?: string | null,
+    price?: string | null,
+    btcPrice?: string | null,
+    24hVolume?: string | null,
+    recommended?: boolean | null,
+    filters?: any[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`markets.list`
+
+Get Markets from Coinranking.
+
+**Risk:** `read`
+
+```ts
+await corsair.coinranking.api.markets.list({ referenceCurrencyUuid: '5k-_VTxqtCEI', limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `referenceCurrencyUuid` | `string` | No | UUID of coin (either fiat or crypto), in which all the prices are calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint Default value: yhjMzLPhuIDl |
+| `limit` | `number` | No | Limit. Used for pagination. Only usable when no filters are applied Default value: 50 Size range: 0-5000 |
+| `orderBy` | `24hVolume \| price` | No | Sort by either 24h volume or price. Only usable when no filters are applied Default value: 24hVolume Allowed values: 24hVolume price |
+| `orderDirection` | `desc \| asc` | No | Sort in ascending or descending order. Only usable when no filters are applied. Default value: desc Allowed values: desc asc |
+| `search` | `string` | No | Filter the results by searching for coin names, symbols or exchange names. |
+| `cursor` | `string` | No | Cursor for pagination. Use the nextCursor value from the previous response to get the next page of results, or the previousCursor value to navigate back to the previous page. See Pagination for more information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  stats?: {
+    24hVolume?: string | null,
+    total?: number | null
+  } | null,
+  markets?: {
+    uuid?: string | null,
+    base?: {
+      uuid?: string | null,
+      symbol?: string | null
+    } | null,
+    quote?: {
+      uuid?: string | null,
+      symbol?: string | null
+    } | null,
+    exchange?: {
+      name?: string | null,
+      uuid?: string | null,
+      iconUrl?: string | null
+    } | null,
+    24hVolume?: string | null,
+    price?: string | null,
+    btcPrice?: string | null,
+    rank?: number | null,
+    marketShare?: string | null,
+    recommended?: boolean | null,
+    filters?: any[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  nextCursor?: string | null,
+  previousCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

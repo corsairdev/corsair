@@ -1,0 +1,535 @@
+---
+title: "Maritime API: Organizations"
+sidebarTitle: "Organizations"
+description: "Maritime API reference for Organizations: 14 `maritime.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Maritime API reference](/plugins/maritime/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`organizations.create`
+
+Create the caller's organization: their account, shared with the people they invite
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.organizations.create({ name: 'build-42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`organizations.delete`
+
+Delete the organization
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.organizations.delete({ organization_id: 'org_4t7m1z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Maritime accepted the call; it answered with no body. |
+
+
+
+---
+
+## invites.accept
+
+`organizations.invites.accept`
+
+Accept an invite as the signed in person
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.organizations.invites.accept({ token: 'tok_example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  role?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invites.create
+
+`organizations.invites.create`
+
+Invite one email
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.organizations.invites.create({ organization_id: 'org_4t7m1z', email: 'ops@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+| `role` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `invitedBy` | `string \| null` | No | — |
+| `invitedByName` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+| `link` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## invites.list
+
+`organizations.invites.list`
+
+List an organization's open invites
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.organizations.invites.list({ organization_id: 'org_4t7m1z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  role?: string | null,
+  invitedBy?: string | null,
+  invitedByName?: string | null | null,
+  createdAt?: string | null,
+  expiresAt?: string | null,
+  link?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## invites.preview
+
+`organizations.invites.preview`
+
+Who invited you where
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.organizations.invites.preview({ token: 'tok_example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| null` | No | — |
+| `organizationName` | `string \| null` | No | — |
+| `inviterName` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+
+
+
+---
+
+## invites.resend
+
+`organizations.invites.resend`
+
+Email an organization invite again
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.organizations.invites.resend({ organization_id: 'org_4t7m1z', invite_id: 'inv_2w8n5r' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `invite_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `invitedBy` | `string \| null` | No | — |
+| `invitedByName` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+| `link` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## invites.revoke
+
+`organizations.invites.revoke`
+
+Revoke an organization invite
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.organizations.invites.revoke({ organization_id: 'org_4t7m1z', invite_id: 'inv_2w8n5r' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `invite_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Maritime accepted the call; it answered with no body. |
+
+
+
+---
+
+## leave
+
+`organizations.leave`
+
+Leave an organization
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.organizations.leave({ organization_id: 'org_4t7m1z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Maritime accepted the call; it answered with no body. |
+
+
+
+---
+
+## me
+
+`organizations.me`
+
+The person, the organization they act in, the one they own, and the others they belong to
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.organizations.me({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `own` | `object \| null` | No | — |
+| `memberships` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  role?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="own full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  role?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="memberships full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  role?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## members.changeRole
+
+`organizations.members.changeRole`
+
+Change a member's role in an organization
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.organizations.members.changeRole({ organization_id: 'org_4t7m1z', user_id: 'usr_9c3x6k', role: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+| `role` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| null` | No | — |
+| `name` | `string \| null \| null` | No | — |
+| `email` | `string \| null \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `joinedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## members.list
+
+`organizations.members.list`
+
+List an organization's members
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.organizations.members.list({ organization_id: 'org_4t7m1z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  userId?: string | null,
+  name?: string | null | null,
+  email?: string | null | null,
+  role?: string | null,
+  joinedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## members.remove
+
+`organizations.members.remove`
+
+Remove a member
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.organizations.members.remove({ organization_id: 'org_4t7m1z', user_id: 'usr_9c3x6k' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Maritime accepted the call; it answered with no body. |
+
+
+
+---
+
+## rename
+
+`organizations.rename`
+
+Rename the organization
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.organizations.rename({ organization_id: 'org_4t7m1z', name: 'build-42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+
+
+
+---
+

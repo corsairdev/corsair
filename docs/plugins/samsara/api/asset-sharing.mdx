@@ -1,0 +1,629 @@
+---
+title: "Samsara API: Asset Sharing"
+sidebarTitle: "Asset Sharing"
+description: "Samsara API reference for Asset Sharing: 10 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## acceptAgreement
+
+`assetSharing.acceptAgreement`
+
+Accept a Data Sharing Agreement. Accepts a pending Data Sharing Agreement, transitioning it to accepted. Only the organization that did not create the agreement can accept its terms as proposed. To change the terms, reject the agreement and create a new one. For older agreements, the creator is the provider and only the recipient can accept. Identify the agreement with the id query parameter. Rate limit: 100 requests/min. Token scope: Write Asset Sharing (Asset Sharing). Samsara marks this endpoint beta. Needs approval: its action (accept) messages people, changes access, controls a vehicle, moves money or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.assetSharing.acceptAgreement({ id: '495335' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the agreement. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Data Sharing Agreement response object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  acceptedAtTime?: string | number | null,
+  acceptedByUserId?: string | number | null,
+  canceledAtTime?: string | number | null,
+  canceledByParty?: string | null,
+  canceledByUserId?: string | number | null,
+  createdAtTime?: string | number | null,
+  createdByParty?: string | null,
+  createdByUserId?: string | number | null,
+  deletedByUserId?: string | number | null,
+  id?: string | number | null,
+  operator?: string | null,
+  payer?: string | null,
+  providerDataPackages?: string[] | null,
+  providerOrganizationId?: string | number | null,
+  recipientDataPackages?: string[] | null,
+  recipientOrganizationId?: string | number | null,
+  rejectedAtTime?: string | number | null,
+  rejectedByUserId?: string | number | null,
+  status?: string | null,
+  updatedAtTime?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancelAgreement
+
+`assetSharing.cancelAgreement`
+
+Cancel a Data Sharing Agreement. Cancels an accepted Data Sharing Agreement, transitioning it to the terminal canceled state and ending all asset sharing under it. Either the provider or the recipient can cancel. Identify the agreement with the id query parameter. Rate limit: 100 requests/min. Token scope: Write Asset Sharing (Asset Sharing). Samsara marks this endpoint beta. Needs approval: its action (sharing) messages people, changes access, controls a vehicle, moves money or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.assetSharing.cancelAgreement({ id: '495335' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the agreement. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Data Sharing Agreement response object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  acceptedAtTime?: string | number | null,
+  acceptedByUserId?: string | number | null,
+  canceledAtTime?: string | number | null,
+  canceledByParty?: string | null,
+  canceledByUserId?: string | number | null,
+  createdAtTime?: string | number | null,
+  createdByParty?: string | null,
+  createdByUserId?: string | number | null,
+  deletedByUserId?: string | number | null,
+  id?: string | number | null,
+  operator?: string | null,
+  payer?: string | null,
+  providerDataPackages?: string[] | null,
+  providerOrganizationId?: string | number | null,
+  recipientDataPackages?: string[] | null,
+  recipientOrganizationId?: string | number | null,
+  rejectedAtTime?: string | number | null,
+  rejectedByUserId?: string | number | null,
+  status?: string | null,
+  updatedAtTime?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancelSharedBatch
+
+`assetSharing.cancelSharedBatch`
+
+Cancel asset sharings. Cancels one or more asset sharings, each identified by its shared-asset id. Active sharings end immediately, future sharings are converted to zero-length sharings, and already-ended sharings are returned unchanged, so the request is safe to retry. Up to 100 asset sharings may be canceled per request, and the rate limit applies to this endpoint rather than to the individual asset sharings within a request. The batch may partially succeed: each asset sharing is processed independently, and callers must inspect each item's status in the response. A failure for one asset sharing does not prevent other valid asset sharings in the batch from being canceled. Rate limit: 100 requests/min. Token scope: Write Asset Sharing (Asset Sharing). Samsara marks this endpoint beta. Needs approval: its action (sharing) messages people, changes access, controls a vehicle, moves money or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.assetSharing.cancelSharedBatch({
+	data: [{ id: '12345' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | List of asset sharings to cancel. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string \| number \| null` | No | UUID for this batch request; used when reaching out to support. |
+| `responses` | `object[] \| null` | No | One result per requested asset sharing, in request order. |
+
+<AccordionGroup>
+<Accordion title="responses full type">
+
+```text
+{
+  data?: {
+    createdAtTime?: string | number | null,
+    createdByUserId?: string | number | null,
+    endTime?: string | number | null,
+    id?: string | number | null,
+    providerAssetId?: string | number | null,
+    recipientAssetId?: string | number | null,
+    serial?: string | number | null,
+    startTime?: string | number | null
+  } | null,
+  message?: string | number | null,
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAgreement
+
+`assetSharing.createAgreement`
+
+Create a Data Sharing Agreement. Creates a new Data Sharing Agreement (DSA) in pending status. When the flexible operating model is enabled, either the provider or recipient can create an agreement, and the authenticated caller determines createdByParty. The provider owns the assets, and the two organizations must differ. providerOrganizationId defaults to the caller; recipient callers supply the provider ID and providerOrganizationName. Provider callers supply recipientOrganizationName. payer selects the party whose Asset Sharing license supports the agreement and defaults to the creator. Without the flexible operating model, only the provider can create and pay. Use providerDataPackages and recipientDataPackages to declare which categories of data flow to each side, and operator to indicate which organization operates the assets (where the gateways live). Rate limit: 100 requests/min. Samsara marks this endpoint beta. Needs approval: its action (sharing) messages people, changes access, controls a vehicle, moves money or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.assetSharing.createAgreement({
+	operator: 'provider',
+	providerDataPackages: ['all', 'maintenance', 'maintenance', 'maintenance'],
+	recipientDataPackages: ['all', 'reefer', 'all', 'maintenance'],
+	recipientOrganizationId: '456',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operator` | `provider \| recipient` | Yes | Defines where the gateways will be located. Valid values: `provider`, `recipient` |
+| `payer` | `provider \| recipient` | No | Party whose Asset Sharing license supports the agreement. Defaults to the creator when the flexible operating model is enabled. Otherwise, the provider pays; omit this field or specify provider. Specifying recipient requires the flexible operating model to be enabled. Valid values: `provider`, `recipient` |
+| `providerDataPackages` | `(safety \| telematics \| location \| maintenance \| reefer \| all)[]` | Yes | List of data packages the provider will see. |
+| `providerOrganizationId` | `string` | No | ID of the organization that owns the assets. Defaults to the caller's organization. Recipient-initiated agreements require the flexible operating model to be enabled. |
+| `providerOrganizationName` | `string` | No | Display name for the provider. Required when the caller is the recipient; the caller's own organization name is resolved automatically. |
+| `recipientDataPackages` | `(safety \| telematics \| location \| maintenance \| reefer \| all)[]` | Yes | List of data packages the recipient will see. |
+| `recipientOrganizationId` | `string` | Yes | The ID of the recipient organization. |
+| `recipientOrganizationName` | `string` | No | Display name for the recipient. Required when the caller is the provider; the caller's own organization name is resolved automatically. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Data Sharing Agreement response object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  acceptedAtTime?: string | number | null,
+  acceptedByUserId?: string | number | null,
+  canceledAtTime?: string | number | null,
+  canceledByParty?: string | null,
+  canceledByUserId?: string | number | null,
+  createdAtTime?: string | number | null,
+  createdByParty?: string | null,
+  createdByUserId?: string | number | null,
+  deletedByUserId?: string | number | null,
+  id?: string | number | null,
+  operator?: string | null,
+  payer?: string | null,
+  providerDataPackages?: string[] | null,
+  providerOrganizationId?: string | number | null,
+  recipientDataPackages?: string[] | null,
+  recipientOrganizationId?: string | number | null,
+  rejectedAtTime?: string | number | null,
+  rejectedByUserId?: string | number | null,
+  status?: string | null,
+  updatedAtTime?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSharedBatch
+
+`assetSharing.createSharedBatch`
+
+Share assets. Shares one or more assets under an accepted Data Sharing Agreement, identified by the dsaId query parameter. Available only to the provider organization. Serials are matched in canonical form. For API version 2026-11-19 and later, requests are limited to 1 MiB and the batch is non-atomic: each well-formed item is processed independently and returns its own status in request order. A malformed item (for example a missing serial or an invalid timestamp) rejects the whole request with 400. Earlier API versions stop at the first failure. Rate limits apply to batch requests, not individual assets. Up to 100 assets may be shared per request; each may carry an optional startTime (defaults to now) and endTime (defaults to indefinite). Rate limit: 100 requests/min. Token scope: Write Asset Sharing (Asset Sharing). Samsara marks this endpoint beta. Needs approval: its action (share) messages people, changes access, controls a vehicle, moves money or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.assetSharing.createSharedBatch({
+	dsaId: 'Batch dsaId',
+	data: [{ serial: 'GVJC3VXXXX' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dsaId` | `string` | Yes | The unique identifier of the Data Sharing Agreement. |
+| `data` | `object[]` | Yes | List of assets to share. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  endTime?: string,
+  serial: string,
+  startTime?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string \| number \| null` | No | UUID for this batch request; use it when contacting support. |
+| `responses` | `object[] \| null` | No | One result per input, in request order. Inspect every status, including when the HTTP response is successful. |
+
+<AccordionGroup>
+<Accordion title="responses full type">
+
+```text
+{
+  data?: {
+    createdAtTime?: string | number | null,
+    createdByUserId?: string | number | null,
+    endTime?: string | number | null,
+    id?: string | number | null,
+    providerAssetId?: string | number | null,
+    recipientAssetId?: string | number | null,
+    serial?: string | number | null,
+    startTime?: string | number | null
+  } | null,
+  message?: string | number | null,
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteAgreement
+
+`assetSharing.deleteAgreement`
+
+Delete a Data Sharing Agreement. Soft-deletes a Data Sharing Agreement so it no longer appears in list results. Only the organization that created the agreement can delete (the provider for older agreements), and only while the agreement is in pending, rejected, or canceled status; an accepted agreement must be canceled first. Identify the agreement with the id query parameter. Returns 204 No Content. Rate limit: 100 requests/min. Token scope: Write Asset Sharing (Asset Sharing). Samsara marks this endpoint beta.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.assetSharing.deleteAgreement({ id: '495335' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the agreement. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Samsara accepted the call; it answered with no body. |
+
+
+
+---
+
+## listAgreements
+
+`assetSharing.listAgreements`
+
+List all Data Sharing Agreements. Returns every Data Sharing Agreement (DSA) your organization participates in, as either the provider or the recipient. Soft-deleted agreements are omitted. Narrow the results with the ids, statusIn, and roleIn filters, and page through large result sets with cursor pagination. Rate limit: 5 requests/sec. Token scope: Read Asset Sharing (Asset Sharing). Samsara marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.assetSharing.listAgreements({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Comma-separated list of agreement IDs to filter by. |
+| `statusIn` | `string[]` | No | Comma-separated list of statuses to filter by. Valid values: pending, accepted, rejected, canceled. |
+| `roleIn` | `string[]` | No | Comma-separated list of roles to filter by. Valid values: provider, recipient. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of Data Sharing Agreements. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  acceptedAtTime?: string | number | null,
+  acceptedByUserId?: string | number | null,
+  canceledAtTime?: string | number | null,
+  canceledByParty?: string | null,
+  canceledByUserId?: string | number | null,
+  createdAtTime?: string | number | null,
+  createdByParty?: string | null,
+  createdByUserId?: string | number | null,
+  deletedByUserId?: string | number | null,
+  id?: string | number | null,
+  operator?: string | null,
+  payer?: string | null,
+  providerDataPackages?: string[] | null,
+  providerOrganizationId?: string | number | null,
+  recipientDataPackages?: string[] | null,
+  recipientOrganizationId?: string | number | null,
+  rejectedAtTime?: string | number | null,
+  rejectedByUserId?: string | number | null,
+  status?: string | null,
+  updatedAtTime?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listShared
+
+`assetSharing.listShared`
+
+List shared assets for an agreement. Returns shared asset records under a Data Sharing Agreement, identified by the dsaId query parameter. Results may include ended or historical sharing records; use each record's startTime and endTime to determine whether sharing is currently active. Supports cursor pagination. Rate limit: 5 requests/sec. Token scope: Read Asset Sharing (Asset Sharing). Samsara marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.assetSharing.listShared({ dsaId: 'Asset dsaId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dsaId` | `string` | Yes | The unique identifier of the Data Sharing Agreement. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of shared assets. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAtTime?: string | number | null,
+  createdByUserId?: string | number | null,
+  endTime?: string | number | null,
+  id?: string | number | null,
+  providerAssetId?: string | number | null,
+  recipientAssetId?: string | number | null,
+  serial?: string | number | null,
+  startTime?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rejectAgreement
+
+`assetSharing.rejectAgreement`
+
+Reject a Data Sharing Agreement. Rejects a pending Data Sharing Agreement, transitioning it to the terminal rejected state. Only the organization that did not create the agreement can reject. For older agreements, the creator is the provider and only the recipient can reject. Identify the agreement with the id query parameter. Rate limit: 100 requests/min. Token scope: Write Asset Sharing (Asset Sharing). Samsara marks this endpoint beta. Needs approval: its action (reject) messages people, changes access, controls a vehicle, moves money or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.assetSharing.rejectAgreement({ id: '495335' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the agreement. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Data Sharing Agreement response object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  acceptedAtTime?: string | number | null,
+  acceptedByUserId?: string | number | null,
+  canceledAtTime?: string | number | null,
+  canceledByParty?: string | null,
+  canceledByUserId?: string | number | null,
+  createdAtTime?: string | number | null,
+  createdByParty?: string | null,
+  createdByUserId?: string | number | null,
+  deletedByUserId?: string | number | null,
+  id?: string | number | null,
+  operator?: string | null,
+  payer?: string | null,
+  providerDataPackages?: string[] | null,
+  providerOrganizationId?: string | number | null,
+  recipientDataPackages?: string[] | null,
+  recipientOrganizationId?: string | number | null,
+  rejectedAtTime?: string | number | null,
+  rejectedByUserId?: string | number | null,
+  status?: string | null,
+  updatedAtTime?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSharedBatch
+
+`assetSharing.updateSharedBatch`
+
+Update asset sharings. Updates the sharing period of one or more shared assets, each identified by its shared-asset id. Only the endTime can be changed (an empty value means indefinite sharing). To stop sharing an asset, set its endTime to the current time rather than deleting it, which preserves the rental history. Up to 100 assets may be updated per request. For API version 2026-11-19 and later, requests are limited to 1 MiB and the batch is non-atomic: each well-formed item is processed independently and returns its own status in request order. A malformed item (for example a missing id or an invalid endTime) rejects the whole request with 400. Earlier API versions stop at the first failure. Rate limits apply to batch requests, not individual assets. Rate limit: 100 requests/min. Token scope: Write Asset Sharing (Asset Sharing). Samsara marks this endpoint beta. Needs approval: its action (sharing) messages people, changes access, controls a vehicle, moves money or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.assetSharing.updateSharedBatch({
+	data: [{ endTime: '2025-01-13T10:00:00Z', id: '11111111-1111-1111-1111-111111111111' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | List of shared assets to update. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  endTime: string,
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string \| number \| null` | No | UUID for this batch request; use it when contacting support. |
+| `responses` | `object[] \| null` | No | One result per input, in request order. Inspect every status, including when the HTTP response is successful. |
+
+<AccordionGroup>
+<Accordion title="responses full type">
+
+```text
+{
+  data?: {
+    createdAtTime?: string | number | null,
+    createdByUserId?: string | number | null,
+    endTime?: string | number | null,
+    id?: string | number | null,
+    providerAssetId?: string | number | null,
+    recipientAssetId?: string | number | null,
+    serial?: string | number | null,
+    startTime?: string | number | null
+  } | null,
+  message?: string | number | null,
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

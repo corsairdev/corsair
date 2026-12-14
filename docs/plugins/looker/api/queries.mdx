@@ -1,0 +1,350 @@
+---
+title: "Looker API: Queries"
+sidebarTitle: "Queries"
+description: "Looker API reference for Queries: 6 `looker.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Looker API reference](/plugins/looker/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`queries.create`
+
+Create Query (POST /queries).
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.queries.create({ model: 'ecommerce', view: 'orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | Requested fields. |
+| `model` | `string` | Yes | Model |
+| `view` | `string` | Yes | Explore Name |
+| `bodyFields` | `string[] \| null` | No | Fields |
+| `pivots` | `string[] \| null` | No | Pivots |
+| `fill_fields` | `string[] \| null` | No | Fill Fields |
+| `filters` | `Record<string, string> \| null` | No | Filters will contain data pertaining to complex filters that do not contain "or" conditions. When "or" conditions are present, filter data will be found on the `filter_expression` property. |
+| `filter_expression` | `string \| null` | No | Filter Expression |
+| `sorts` | `string[] \| null` | No | Sorting for the query results. Use the format `["view.field", ...]` to sort on fields in ascending order. Use the format `["view.field desc", ...]` to sort on fields in descending order. Use `["__UNSORTED__"]` (2 underscores before and after) to disable sorting entirely. Empty sorts `[]` will trigger a default sort. |
+| `limit` | `string \| null` | No | Row limit. To download unlimited results, set the limit to -1 (negative one). |
+| `column_limit` | `string \| null` | No | Column Limit |
+| `total` | `boolean \| null` | No | Total |
+| `row_total` | `string \| null` | No | Raw Total |
+| `subtotals` | `string[] \| null` | No | Fields on which to run subtotals |
+| `vis_config` | `Record<string, any> \| null` | No | Visualization configuration properties. These properties are typically opaque and differ based on the type of visualization used. There is no specified set of allowed keys. The values can be any type supported by JSON. A "type" key with a string value is often present, and is used by Looker to determine which visualization to present. Visualizations ignore unknown vis_config properties. |
+| `filter_config` | `Record<string, any> \| null` | No | The filter_config represents the state of the filter UI on the explore page for a given query. When running a query via the Looker UI, this parameter takes precedence over "filters". When creating a query or modifying an existing query, "filter_config" should be set to null. Setting it to any other value could cause unexpected filtering behavior. The format should be considered opaque. |
+| `visible_ui_sections` | `string \| null` | No | Visible UI Sections |
+| `dynamic_fields` | `string \| null` | No | Dynamic Fields |
+| `client_id` | `string \| null` | No | Client Id: used to generate shortened explore URLs. If set by client, must be a unique 22 character alphanumeric string. Otherwise one will be generated. |
+| `query_timezone` | `string \| null` | No | Query Timezone |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `id` | `string \| null` | No | Unique Id |
+| `model` | `string \| null` | No | Model |
+| `view` | `string \| null` | No | Explore Name |
+| `fields` | `string[] \| null \| null` | No | Fields |
+| `pivots` | `string[] \| null \| null` | No | Pivots |
+| `fill_fields` | `string[] \| null \| null` | No | Fill Fields |
+| `filters` | `Record<string, string> \| null \| null` | No | Filters will contain data pertaining to complex filters that do not contain "or" conditions. When "or" conditions are present, filter data will be found on the `filter_expression` property. |
+| `filter_expression` | `string \| null \| null` | No | Filter Expression |
+| `sorts` | `string[] \| null \| null` | No | Sorting for the query results. Use the format `["view.field", ...]` to sort on fields in ascending order. Use the format `["view.field desc", ...]` to sort on fields in descending order. Use `["__UNSORTED__"]` (2 underscores before and after) to disable sorting entirely. Empty sorts `[]` will trigger a default sort. |
+| `limit` | `string \| null \| null` | No | Row limit. To download unlimited results, set the limit to -1 (negative one). |
+| `column_limit` | `string \| null \| null` | No | Column Limit |
+| `total` | `boolean \| null \| null` | No | Total |
+| `row_total` | `string \| null \| null` | No | Raw Total |
+| `subtotals` | `string[] \| null \| null` | No | Fields on which to run subtotals |
+| `vis_config` | `Record<string, any> \| null \| null` | No | Visualization configuration properties. These properties are typically opaque and differ based on the type of visualization used. There is no specified set of allowed keys. The values can be any type supported by JSON. A "type" key with a string value is often present, and is used by Looker to determine which visualization to present. Visualizations ignore unknown vis_config properties. |
+| `filter_config` | `Record<string, any> \| null \| null` | No | The filter_config represents the state of the filter UI on the explore page for a given query. When running a query via the Looker UI, this parameter takes precedence over "filters". When creating a query or modifying an existing query, "filter_config" should be set to null. Setting it to any other value could cause unexpected filtering behavior. The format should be considered opaque. |
+| `visible_ui_sections` | `string \| null \| null` | No | Visible UI Sections |
+| `slug` | `string \| null \| null` | No | Slug |
+| `dynamic_fields` | `string \| null \| null` | No | Dynamic Fields |
+| `client_id` | `string \| null \| null` | No | Client Id: used to generate shortened explore URLs. If set by client, must be a unique 22 character alphanumeric string. Otherwise one will be generated. |
+| `share_url` | `string \| null \| null` | No | Share Url |
+| `expanded_share_url` | `string \| null \| null` | No | Expanded Share Url |
+| `url` | `string \| null \| null` | No | Expanded Url |
+| `query_timezone` | `string \| null \| null` | No | Query Timezone |
+| `has_table_calculations` | `boolean \| null` | No | Has Table Calculations |
+
+
+
+---
+
+## get
+
+`queries.get`
+
+Get Query (GET /queries/&#123;query_id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.queries.get({ query_id: '80' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query_id` | `string` | Yes | Id of query |
+| `fields` | `string` | No | Requested fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `id` | `string \| null` | No | Unique Id |
+| `model` | `string \| null` | No | Model |
+| `view` | `string \| null` | No | Explore Name |
+| `fields` | `string[] \| null \| null` | No | Fields |
+| `pivots` | `string[] \| null \| null` | No | Pivots |
+| `fill_fields` | `string[] \| null \| null` | No | Fill Fields |
+| `filters` | `Record<string, string> \| null \| null` | No | Filters will contain data pertaining to complex filters that do not contain "or" conditions. When "or" conditions are present, filter data will be found on the `filter_expression` property. |
+| `filter_expression` | `string \| null \| null` | No | Filter Expression |
+| `sorts` | `string[] \| null \| null` | No | Sorting for the query results. Use the format `["view.field", ...]` to sort on fields in ascending order. Use the format `["view.field desc", ...]` to sort on fields in descending order. Use `["__UNSORTED__"]` (2 underscores before and after) to disable sorting entirely. Empty sorts `[]` will trigger a default sort. |
+| `limit` | `string \| null \| null` | No | Row limit. To download unlimited results, set the limit to -1 (negative one). |
+| `column_limit` | `string \| null \| null` | No | Column Limit |
+| `total` | `boolean \| null \| null` | No | Total |
+| `row_total` | `string \| null \| null` | No | Raw Total |
+| `subtotals` | `string[] \| null \| null` | No | Fields on which to run subtotals |
+| `vis_config` | `Record<string, any> \| null \| null` | No | Visualization configuration properties. These properties are typically opaque and differ based on the type of visualization used. There is no specified set of allowed keys. The values can be any type supported by JSON. A "type" key with a string value is often present, and is used by Looker to determine which visualization to present. Visualizations ignore unknown vis_config properties. |
+| `filter_config` | `Record<string, any> \| null \| null` | No | The filter_config represents the state of the filter UI on the explore page for a given query. When running a query via the Looker UI, this parameter takes precedence over "filters". When creating a query or modifying an existing query, "filter_config" should be set to null. Setting it to any other value could cause unexpected filtering behavior. The format should be considered opaque. |
+| `visible_ui_sections` | `string \| null \| null` | No | Visible UI Sections |
+| `slug` | `string \| null \| null` | No | Slug |
+| `dynamic_fields` | `string \| null \| null` | No | Dynamic Fields |
+| `client_id` | `string \| null \| null` | No | Client Id: used to generate shortened explore URLs. If set by client, must be a unique 22 character alphanumeric string. Otherwise one will be generated. |
+| `share_url` | `string \| null \| null` | No | Share Url |
+| `expanded_share_url` | `string \| null \| null` | No | Expanded Share Url |
+| `url` | `string \| null \| null` | No | Expanded Url |
+| `query_timezone` | `string \| null \| null` | No | Query Timezone |
+| `has_table_calculations` | `boolean \| null` | No | Has Table Calculations |
+
+
+
+---
+
+## modelsViews.run
+
+`queries.modelsViews.run`
+
+Run Url Encoded Query.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.queries.modelsViews.run({ model_name: 'ecommerce', view_name: 'orders', result_format: 'json' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_name` | `string` | Yes | Model name |
+| `view_name` | `string` | Yes | View name |
+| `result_format` | `json` | Yes | Return JSON results. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+}[] | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## runInlineQuery
+
+`queries.runInlineQuery`
+
+Run Inline Query (POST /queries/run/&#123;result_format&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.queries.runInlineQuery({ result_format: 'json', model: 'ecommerce', view: 'orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result_format` | `json` | Yes | Return JSON results. |
+| `limit` | `number` | No | Row limit (may override the limit in the saved query). |
+| `apply_formatting` | `boolean` | No | Apply model-specified formatting to each result. |
+| `apply_vis` | `boolean` | No | Apply visualization options to results. |
+| `cache` | `boolean` | No | Get results from cache if available. |
+| `image_width` | `number` | No | Render width for image formats. |
+| `image_height` | `number` | No | Render height for image formats. |
+| `generate_drill_links` | `boolean` | No | Generate drill links (only applicable to 'json_detail' format. |
+| `force_production` | `boolean` | No | Force use of production models even if the user is in development mode. Note that this flag being false does not guarantee development models will be used. |
+| `cache_only` | `boolean` | No | Retrieve any results from cache even if the results have expired. |
+| `path_prefix` | `string` | No | Prefix to use for drill links (url encoded). |
+| `rebuild_pdts` | `boolean` | No | Rebuild PDTS used in query. |
+| `server_table_calcs` | `boolean` | No | Perform table calculations on query results |
+| `model` | `string` | Yes | Model |
+| `view` | `string` | Yes | Explore Name |
+| `fields` | `string[] \| null` | No | Fields |
+| `pivots` | `string[] \| null` | No | Pivots |
+| `fill_fields` | `string[] \| null` | No | Fill Fields |
+| `filters` | `Record<string, string> \| null` | No | Filters will contain data pertaining to complex filters that do not contain "or" conditions. When "or" conditions are present, filter data will be found on the `filter_expression` property. |
+| `filter_expression` | `string \| null` | No | Filter Expression |
+| `sorts` | `string[] \| null` | No | Sorting for the query results. Use the format `["view.field", ...]` to sort on fields in ascending order. Use the format `["view.field desc", ...]` to sort on fields in descending order. Use `["__UNSORTED__"]` (2 underscores before and after) to disable sorting entirely. Empty sorts `[]` will trigger a default sort. |
+| `bodyLimit` | `string \| null` | No | Row limit. To download unlimited results, set the limit to -1 (negative one). |
+| `column_limit` | `string \| null` | No | Column Limit |
+| `total` | `boolean \| null` | No | Total |
+| `row_total` | `string \| null` | No | Raw Total |
+| `subtotals` | `string[] \| null` | No | Fields on which to run subtotals |
+| `vis_config` | `Record<string, any> \| null` | No | Visualization configuration properties. These properties are typically opaque and differ based on the type of visualization used. There is no specified set of allowed keys. The values can be any type supported by JSON. A "type" key with a string value is often present, and is used by Looker to determine which visualization to present. Visualizations ignore unknown vis_config properties. |
+| `filter_config` | `Record<string, any> \| null` | No | The filter_config represents the state of the filter UI on the explore page for a given query. When running a query via the Looker UI, this parameter takes precedence over "filters". When creating a query or modifying an existing query, "filter_config" should be set to null. Setting it to any other value could cause unexpected filtering behavior. The format should be considered opaque. |
+| `visible_ui_sections` | `string \| null` | No | Visible UI Sections |
+| `dynamic_fields` | `string \| null` | No | Dynamic Fields |
+| `client_id` | `string \| null` | No | Client Id: used to generate shortened explore URLs. If set by client, must be a unique 22 character alphanumeric string. Otherwise one will be generated. |
+| `query_timezone` | `string \| null` | No | Query Timezone |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+}[] | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## runQuery
+
+`queries.runQuery`
+
+Run Query (GET /queries/&#123;query_id&#125;/run/&#123;result_format&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.queries.runQuery({ query_id: '80', result_format: 'json' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query_id` | `string` | Yes | Id of query |
+| `result_format` | `json` | Yes | Return JSON results. |
+| `limit` | `number` | No | Row limit (may override the limit in the saved query). |
+| `apply_formatting` | `boolean` | No | Apply model-specified formatting to each result. |
+| `apply_vis` | `boolean` | No | Apply visualization options to results. |
+| `cache` | `boolean` | No | Get results from cache if available. |
+| `image_width` | `number` | No | Render width for image formats. |
+| `image_height` | `number` | No | Render height for image formats. |
+| `generate_drill_links` | `boolean` | No | Generate drill links (only applicable to 'json_detail' format. |
+| `force_production` | `boolean` | No | Force use of production models even if the user is in development mode. Note that this flag being false does not guarantee development models will be used. |
+| `cache_only` | `boolean` | No | Retrieve any results from cache even if the results have expired. |
+| `path_prefix` | `string` | No | Prefix to use for drill links (url encoded). |
+| `rebuild_pdts` | `boolean` | No | Rebuild PDTS used in query. |
+| `server_table_calcs` | `boolean` | No | Perform table calculations on query results |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+}[] | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## slug.get
+
+`queries.slug.get`
+
+Get Query for Slug (GET /queries/slug/&#123;slug&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.queries.slug.get({ slug: 'sales-overview' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | Slug of query |
+| `fields` | `string` | No | Requested fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `id` | `string \| null` | No | Unique Id |
+| `model` | `string \| null` | No | Model |
+| `view` | `string \| null` | No | Explore Name |
+| `fields` | `string[] \| null \| null` | No | Fields |
+| `pivots` | `string[] \| null \| null` | No | Pivots |
+| `fill_fields` | `string[] \| null \| null` | No | Fill Fields |
+| `filters` | `Record<string, string> \| null \| null` | No | Filters will contain data pertaining to complex filters that do not contain "or" conditions. When "or" conditions are present, filter data will be found on the `filter_expression` property. |
+| `filter_expression` | `string \| null \| null` | No | Filter Expression |
+| `sorts` | `string[] \| null \| null` | No | Sorting for the query results. Use the format `["view.field", ...]` to sort on fields in ascending order. Use the format `["view.field desc", ...]` to sort on fields in descending order. Use `["__UNSORTED__"]` (2 underscores before and after) to disable sorting entirely. Empty sorts `[]` will trigger a default sort. |
+| `limit` | `string \| null \| null` | No | Row limit. To download unlimited results, set the limit to -1 (negative one). |
+| `column_limit` | `string \| null \| null` | No | Column Limit |
+| `total` | `boolean \| null \| null` | No | Total |
+| `row_total` | `string \| null \| null` | No | Raw Total |
+| `subtotals` | `string[] \| null \| null` | No | Fields on which to run subtotals |
+| `vis_config` | `Record<string, any> \| null \| null` | No | Visualization configuration properties. These properties are typically opaque and differ based on the type of visualization used. There is no specified set of allowed keys. The values can be any type supported by JSON. A "type" key with a string value is often present, and is used by Looker to determine which visualization to present. Visualizations ignore unknown vis_config properties. |
+| `filter_config` | `Record<string, any> \| null \| null` | No | The filter_config represents the state of the filter UI on the explore page for a given query. When running a query via the Looker UI, this parameter takes precedence over "filters". When creating a query or modifying an existing query, "filter_config" should be set to null. Setting it to any other value could cause unexpected filtering behavior. The format should be considered opaque. |
+| `visible_ui_sections` | `string \| null \| null` | No | Visible UI Sections |
+| `slug` | `string \| null \| null` | No | Slug |
+| `dynamic_fields` | `string \| null \| null` | No | Dynamic Fields |
+| `client_id` | `string \| null \| null` | No | Client Id: used to generate shortened explore URLs. If set by client, must be a unique 22 character alphanumeric string. Otherwise one will be generated. |
+| `share_url` | `string \| null \| null` | No | Share Url |
+| `expanded_share_url` | `string \| null \| null` | No | Expanded Share Url |
+| `url` | `string \| null \| null` | No | Expanded Url |
+| `query_timezone` | `string \| null \| null` | No | Query Timezone |
+| `has_table_calculations` | `boolean \| null` | No | Has Table Calculations |
+
+
+
+---
+

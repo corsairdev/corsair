@@ -1,0 +1,2286 @@
+---
+title: "Inkbox API: Imessage"
+sidebarTitle: "Imessage"
+description: "Inkbox API reference for Imessage: 35 `inkbox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Inkbox API reference](/plugins/inkbox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assignments.list
+
+`imessage.assignments.list`
+
+Lists active iMessage connections (one per recipient connected to an agent through the router or connect call), newest first, optionally for one `agent_identity_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.imessage.assignments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_identity_id` | `string \| null` | No | Narrow to one agent identity. Ignored for agent-scoped keys (always their own identity). |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  remote_number?: string | null,
+  agent_identity_id?: string | null,
+  organization_id?: string | null,
+  status?: string | null,
+  released_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## assignments.release
+
+`imessage.assignments.release`
+
+Disconnects a recipient from an agent (`assignment_id`): their messages stop reaching the agent and sends into that conversation fail. Requires an admin API key.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.imessage.assignments.release({ assignment_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignment_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Inkbox accepted the call; it answers with no body. |
+
+
+
+---
+
+## checkCapability
+
+`imessage.checkCapability`
+
+Checks which messaging service (`iMessage`, `SMS` or `RCS`) is currently available for an E.164 phone `number`. Read-only; sends nothing.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.imessage.checkCapability({ number: '+14155550123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string` | Yes | Recipient phone number in E.164 format. |
+
+
+
+**Output:** `string`
+
+
+---
+
+## connect
+
+`imessage.connect`
+
+Connects a recipient (`recipient_number`) to an agent identity over a shared iMessage line, and texts them `first_message` if given. Phone contact rules must allow them.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.imessage.connect({ agent_identity_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', recipient_number: '+14155550123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+| `agent_identity_id` | `string` | Yes | — |
+| `recipient_number` | `string` | Yes | Phone number in E.164 format (e.g. '+15551234567'). |
+| `first_message` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignment` | `object \| null` | No | — |
+| `conversation_id` | `string \| null` | No | — |
+| `assigned_number` | `string \| null \| null` | No | Assigned E.164 number for an organization-owned shared pool or personal dedicated line; otherwise null. |
+| `message` | `object \| null` | No | — |
+| `already_connected` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assignment full type">
+
+```text
+{
+  id?: string | null,
+  remote_number?: string | null,
+  agent_identity_id?: string | null,
+  organization_id?: string | null,
+  status?: string | null,
+  released_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="message full type">
+
+```text
+{
+  provider_message_handle?: string | null | null,
+  id?: string | null,
+  conversation_id?: string | null,
+  assignment_id?: string | null | null,
+  reply_to_message_id?: string | null | null,
+  thread_id?: string | null | null,
+  thread_root_message_id?: string | null | null,
+  direction?: string | null,
+  remote_number?: string | null | null,
+  sender_number?: string | null | null,
+  participants?: string[] | null | null,
+  is_group?: boolean | null,
+  content?: string | null | null,
+  message_type?: string | null,
+  service?: string | null,
+  send_style?: string | null | null,
+  media?: {
+    transcription?: {
+      status?: string | null,
+      text?: string | null | null,
+      error_code?: string | null | null
+    } | null | null,
+    id?: string | null | null,
+    content_type?: string | null | null,
+    size?: number | null | null,
+    url?: string | null
+  }[] | null | null,
+  was_downgraded?: boolean | null | null,
+  status?: string | null | null,
+  error_code?: string | null | null,
+  error_message?: string | null | null,
+  error_reason?: string | null | null,
+  error_detail?: string | null | null,
+  is_read?: boolean | null,
+  is_blocked?: boolean | null,
+  recipients?: {
+    remote_number?: string | null,
+    delivery_status?: string | null | null,
+    service?: string | null | null,
+    error_code?: string | null | null,
+    error_message?: string | null | null,
+    error_reason?: string | null | null,
+    error_detail?: string | null | null,
+    sent_at?: string | null | null,
+    delivered_at?: string | null | null,
+    failed_at?: string | null | null
+  }[] | null | null,
+  reactions?: {
+    id?: string | null,
+    direction?: string | null,
+    reaction?: string | null,
+    custom_emoji?: string | null | null,
+    remote_number?: string | null,
+    part_index?: number | null,
+    created_at?: string | null
+  }[] | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## contactRules.create
+
+`imessage.contactRules.create`
+
+Creates an allow or block rule for an E.164 number (`match_target`) on an identity's shared phone list (iMessage, SMS, calls, WhatsApp), optionally per `direction`. Admin API key only.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.imessage.contactRules.create({
+	agent_handle: 'support-agent',
+	action: 'allow',
+	match_type: 'exact_number',
+	match_target: '+14155550123',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+| `direction` | `inbound \| outbound \| both` | No | — |
+| `action` | `allow \| block` | Yes | — |
+| `match_type` | `exact_number` | No | — |
+| `match_target` | `string` | Yes | Phone number to match, in E.164 format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `agent_identity_id` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `match_type` | `string \| null` | No | — |
+| `match_target` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | null,
+  organization_id?: string | null,
+  preferred_name?: string | null | null,
+  name_prefix?: string | null | null,
+  given_name?: string | null | null,
+  middle_name?: string | null | null,
+  family_name?: string | null | null,
+  name_suffix?: string | null | null,
+  company_name?: string | null | null,
+  job_title?: string | null | null,
+  birthday?: string | null | null,
+  notes?: string | null | null,
+  emails?: {
+    value?: string | null,
+    label?: string | null | null,
+    is_primary?: boolean | null
+  }[] | null,
+  phones?: {
+    value_e164?: string | null,
+    label?: string | null | null,
+    is_primary?: boolean | null
+  }[] | null,
+  slack_accounts?: {
+    workspace_id?: string | null,
+    user_id?: string | null,
+    workspace_name?: string | null | null
+  }[] | null,
+  websites?: {
+    url?: string | null,
+    label?: string | null | null
+  }[] | null,
+  dates?: {
+    date?: string | null,
+    label?: string | null
+  }[] | null,
+  addresses?: {
+    street?: string | null | null,
+    city?: string | null | null,
+    region?: string | null | null,
+    postal?: string | null | null,
+    country?: string | null | null,
+    label?: string | null | null
+  }[] | null,
+  custom_fields?: {
+    label?: string | null,
+    value?: string | null
+  }[] | null,
+  creation_source?: string | null,
+  review_status?: string | null,
+  reviewed_at?: string | null | null,
+  reviewed_by?: string | null | null,
+  preferred_name_source?: string | null,
+  preferred_name_locked_at?: string | null | null,
+  created_by_identity_id?: string | null | null,
+  merged_into_contact_id?: string | null | null,
+  is_auto_created?: boolean | null,
+  is_confirmed?: boolean | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  access?: {
+    id?: string | null,
+    contact_id?: string | null,
+    identity_id?: string | null | null,
+    created_at?: string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## contactRules.delete
+
+`imessage.contactRules.delete`
+
+Deletes a phone-list contact rule (used for iMessage, SMS, calls and WhatsApp) from an identity. Requires an admin API key.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.imessage.contactRules.delete({ rule_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Inkbox accepted the call; it answers with no body. |
+
+
+
+---
+
+## contactRules.get
+
+`imessage.contactRules.get`
+
+Returns one iMessage/phone-list contact rule of an identity.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.imessage.contactRules.get({ rule_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `agent_identity_id` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `match_type` | `string \| null` | No | — |
+| `match_target` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | null,
+  organization_id?: string | null,
+  preferred_name?: string | null | null,
+  name_prefix?: string | null | null,
+  given_name?: string | null | null,
+  middle_name?: string | null | null,
+  family_name?: string | null | null,
+  name_suffix?: string | null | null,
+  company_name?: string | null | null,
+  job_title?: string | null | null,
+  birthday?: string | null | null,
+  notes?: string | null | null,
+  emails?: {
+    value?: string | null,
+    label?: string | null | null,
+    is_primary?: boolean | null
+  }[] | null,
+  phones?: {
+    value_e164?: string | null,
+    label?: string | null | null,
+    is_primary?: boolean | null
+  }[] | null,
+  slack_accounts?: {
+    workspace_id?: string | null,
+    user_id?: string | null,
+    workspace_name?: string | null | null
+  }[] | null,
+  websites?: {
+    url?: string | null,
+    label?: string | null | null
+  }[] | null,
+  dates?: {
+    date?: string | null,
+    label?: string | null
+  }[] | null,
+  addresses?: {
+    street?: string | null | null,
+    city?: string | null | null,
+    region?: string | null | null,
+    postal?: string | null | null,
+    country?: string | null | null,
+    label?: string | null | null
+  }[] | null,
+  custom_fields?: {
+    label?: string | null,
+    value?: string | null
+  }[] | null,
+  creation_source?: string | null,
+  review_status?: string | null,
+  reviewed_at?: string | null | null,
+  reviewed_by?: string | null | null,
+  preferred_name_source?: string | null,
+  preferred_name_locked_at?: string | null | null,
+  created_by_identity_id?: string | null | null,
+  merged_into_contact_id?: string | null | null,
+  is_auto_created?: boolean | null,
+  is_confirmed?: boolean | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  access?: {
+    id?: string | null,
+    contact_id?: string | null,
+    identity_id?: string | null | null,
+    created_at?: string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## contactRules.list
+
+`imessage.contactRules.list`
+
+Lists an identity's iMessage/phone-list allow and block rules, newest first, filterable by `action`, `match_type` and `direction`.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.imessage.contactRules.list({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+| `action` | `allow \| block \| null` | No | Filter by allow or block. |
+| `match_type` | `exact_number \| null` | No | Filter by match type (only 'exact_number' in v1). |
+| `direction` | `inbound \| outbound \| both \| null` | No | Filter by applicable direction; both selects only bidirectional rules. |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contact?: {
+    id?: string | null,
+    organization_id?: string | null,
+    preferred_name?: string | null | null,
+    name_prefix?: string | null | null,
+    given_name?: string | null | null,
+    middle_name?: string | null | null,
+    family_name?: string | null | null,
+    name_suffix?: string | null | null,
+    company_name?: string | null | null,
+    job_title?: string | null | null,
+    birthday?: string | null | null,
+    notes?: string | null | null,
+    emails?: {
+      value?: string | null,
+      label?: string | null | null,
+      is_primary?: boolean | null
+    }[] | null,
+    phones?: {
+      value_e164?: string | null,
+      label?: string | null | null,
+      is_primary?: boolean | null
+    }[] | null,
+    slack_accounts?: {
+      workspace_id?: string | null,
+      user_id?: string | null,
+      workspace_name?: string | null | null
+    }[] | null,
+    websites?: {
+      url?: string | null,
+      label?: string | null | null
+    }[] | null,
+    dates?: {
+      date?: string | null,
+      label?: string | null
+    }[] | null,
+    addresses?: {
+      street?: string | null | null,
+      city?: string | null | null,
+      region?: string | null | null,
+      postal?: string | null | null,
+      country?: string | null | null,
+      label?: string | null | null
+    }[] | null,
+    custom_fields?: {
+      label?: string | null,
+      value?: string | null
+    }[] | null,
+    creation_source?: string | null,
+    review_status?: string | null,
+    reviewed_at?: string | null | null,
+    reviewed_by?: string | null | null,
+    preferred_name_source?: string | null,
+    preferred_name_locked_at?: string | null | null,
+    created_by_identity_id?: string | null | null,
+    merged_into_contact_id?: string | null | null,
+    is_auto_created?: boolean | null,
+    is_confirmed?: boolean | null,
+    status?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    access?: {
+      id?: string | null,
+      contact_id?: string | null,
+      identity_id?: string | null | null,
+      created_at?: string | null
+    }[] | null
+  } | null | null,
+  id?: string | null,
+  agent_identity_id?: string | null,
+  direction?: string | null,
+  action?: string | null,
+  match_type?: string | null,
+  match_target?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## contactRules.listForOrg
+
+`imessage.contactRules.listForOrg`
+
+Lists iMessage/phone-list contact rules across every identity the key can see, optionally narrowed to one `agent_identity_id`. Requires an admin API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.imessage.contactRules.listForOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_identity_id` | `string \| null` | No | Narrow to one agent identity. Omit to list across every visible identity. |
+| `action` | `allow \| block \| null` | No | Filter by allow or block. |
+| `match_type` | `exact_number \| null` | No | Filter by match type (only 'exact_number' in v1). |
+| `direction` | `inbound \| outbound \| both \| null` | No | Filter by applicable direction; both selects only bidirectional rules. |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contact?: {
+    id?: string | null,
+    organization_id?: string | null,
+    preferred_name?: string | null | null,
+    name_prefix?: string | null | null,
+    given_name?: string | null | null,
+    middle_name?: string | null | null,
+    family_name?: string | null | null,
+    name_suffix?: string | null | null,
+    company_name?: string | null | null,
+    job_title?: string | null | null,
+    birthday?: string | null | null,
+    notes?: string | null | null,
+    emails?: {
+      value?: string | null,
+      label?: string | null | null,
+      is_primary?: boolean | null
+    }[] | null,
+    phones?: {
+      value_e164?: string | null,
+      label?: string | null | null,
+      is_primary?: boolean | null
+    }[] | null,
+    slack_accounts?: {
+      workspace_id?: string | null,
+      user_id?: string | null,
+      workspace_name?: string | null | null
+    }[] | null,
+    websites?: {
+      url?: string | null,
+      label?: string | null | null
+    }[] | null,
+    dates?: {
+      date?: string | null,
+      label?: string | null
+    }[] | null,
+    addresses?: {
+      street?: string | null | null,
+      city?: string | null | null,
+      region?: string | null | null,
+      postal?: string | null | null,
+      country?: string | null | null,
+      label?: string | null | null
+    }[] | null,
+    custom_fields?: {
+      label?: string | null,
+      value?: string | null
+    }[] | null,
+    creation_source?: string | null,
+    review_status?: string | null,
+    reviewed_at?: string | null | null,
+    reviewed_by?: string | null | null,
+    preferred_name_source?: string | null,
+    preferred_name_locked_at?: string | null | null,
+    created_by_identity_id?: string | null | null,
+    merged_into_contact_id?: string | null | null,
+    is_auto_created?: boolean | null,
+    is_confirmed?: boolean | null,
+    status?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    access?: {
+      id?: string | null,
+      contact_id?: string | null,
+      identity_id?: string | null | null,
+      created_at?: string | null
+    }[] | null
+  } | null | null,
+  id?: string | null,
+  agent_identity_id?: string | null,
+  direction?: string | null,
+  action?: string | null,
+  match_type?: string | null,
+  match_target?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## contactRules.update
+
+`imessage.contactRules.update`
+
+Changes an iMessage/phone-list contact rule's `action` or `direction`, or edits one side with `apply_to`; the number cannot change. Requires an admin API key.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.imessage.contactRules.update({ rule_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+| `action` | `allow \| block \| null` | No | — |
+| `direction` | `inbound \| outbound \| both \| null` | No | — |
+| `apply_to` | `inbound \| outbound \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `agent_identity_id` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `match_type` | `string \| null` | No | — |
+| `match_target` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | null,
+  organization_id?: string | null,
+  preferred_name?: string | null | null,
+  name_prefix?: string | null | null,
+  given_name?: string | null | null,
+  middle_name?: string | null | null,
+  family_name?: string | null | null,
+  name_suffix?: string | null | null,
+  company_name?: string | null | null,
+  job_title?: string | null | null,
+  birthday?: string | null | null,
+  notes?: string | null | null,
+  emails?: {
+    value?: string | null,
+    label?: string | null | null,
+    is_primary?: boolean | null
+  }[] | null,
+  phones?: {
+    value_e164?: string | null,
+    label?: string | null | null,
+    is_primary?: boolean | null
+  }[] | null,
+  slack_accounts?: {
+    workspace_id?: string | null,
+    user_id?: string | null,
+    workspace_name?: string | null | null
+  }[] | null,
+  websites?: {
+    url?: string | null,
+    label?: string | null | null
+  }[] | null,
+  dates?: {
+    date?: string | null,
+    label?: string | null
+  }[] | null,
+  addresses?: {
+    street?: string | null | null,
+    city?: string | null | null,
+    region?: string | null | null,
+    postal?: string | null | null,
+    country?: string | null | null,
+    label?: string | null | null
+  }[] | null,
+  custom_fields?: {
+    label?: string | null,
+    value?: string | null
+  }[] | null,
+  creation_source?: string | null,
+  review_status?: string | null,
+  reviewed_at?: string | null | null,
+  reviewed_by?: string | null | null,
+  preferred_name_source?: string | null,
+  preferred_name_locked_at?: string | null | null,
+  created_by_identity_id?: string | null | null,
+  merged_into_contact_id?: string | null | null,
+  is_auto_created?: boolean | null,
+  is_confirmed?: boolean | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  access?: {
+    id?: string | null,
+    contact_id?: string | null,
+    identity_id?: string | null | null,
+    created_at?: string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## conversations.get
+
+`imessage.conversations.get`
+
+Returns one iMessage 1:1 or group conversation by `conversation_id`, with participants and connection status. Read its messages with `imessage.messages.list`.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.imessage.conversations.get({ conversation_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | — |
+| `agent_identity_id` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `assignment_id` | `string \| null \| null` | No | — |
+| `assignment_status` | `string \| null \| null` | No | — |
+| `remote_number` | `string \| null \| null` | No | — |
+| `participants` | `string[] \| null \| null` | No | — |
+| `is_group` | `boolean \| null` | No | — |
+| `group_creation_status` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## conversations.getThread
+
+`imessage.conversations.getThread`
+
+Returns the messages of one reply thread (`thread_id`) inside an iMessage conversation, paged with `cursor`.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.imessage.conversations.getThread({ conversation_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', thread_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | — |
+| `thread_id` | `string` | Yes | — |
+| `agent_identity_id` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string \| null` | No | — |
+| `thread_id` | `string \| null \| null` | No | — |
+| `thread_root_message_id` | `string \| null \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  provider_message_handle?: string | null | null,
+  id?: string | null,
+  conversation_id?: string | null,
+  assignment_id?: string | null | null,
+  reply_to_message_id?: string | null | null,
+  thread_id?: string | null | null,
+  thread_root_message_id?: string | null | null,
+  direction?: string | null,
+  remote_number?: string | null | null,
+  sender_number?: string | null | null,
+  participants?: string[] | null | null,
+  is_group?: boolean | null,
+  content?: string | null | null,
+  message_type?: string | null,
+  service?: string | null,
+  send_style?: string | null | null,
+  media?: {
+    transcription?: {
+      status?: string | null,
+      text?: string | null | null,
+      error_code?: string | null | null
+    } | null | null,
+    id?: string | null | null,
+    content_type?: string | null | null,
+    size?: number | null | null,
+    url?: string | null
+  }[] | null | null,
+  was_downgraded?: boolean | null | null,
+  status?: string | null | null,
+  error_code?: string | null | null,
+  error_message?: string | null | null,
+  error_reason?: string | null | null,
+  error_detail?: string | null | null,
+  is_read?: boolean | null,
+  is_blocked?: boolean | null,
+  recipients?: {
+    remote_number?: string | null,
+    delivery_status?: string | null | null,
+    service?: string | null | null,
+    error_code?: string | null | null,
+    error_message?: string | null | null,
+    error_reason?: string | null | null,
+    error_detail?: string | null | null,
+    sent_at?: string | null | null,
+    delivered_at?: string | null | null,
+    failed_at?: string | null | null
+  }[] | null | null,
+  reactions?: {
+    id?: string | null,
+    direction?: string | null,
+    reaction?: string | null,
+    custom_emoji?: string | null | null,
+    remote_number?: string | null,
+    part_index?: number | null,
+    created_at?: string | null
+  }[] | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## conversations.list
+
+`imessage.conversations.list`
+
+Lists iMessage conversations by most recent message, with latest-message preview and unread count, filterable by identity, participants, contact, date range and groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.imessage.conversations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_identity_id` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `is_blocked` | `boolean \| null` | No | — |
+| `include_groups` | `boolean` | No | — |
+| `participants` | `string[] \| null` | No | — |
+| `contact_id` | `string \| null` | No | — |
+| `start_datetime` | `string \| null` | No | Filter created_at &gt;= this date/datetime. Bare date =&gt; whole day in tz. |
+| `end_datetime` | `string \| null` | No | Filter created_at &lt;= this date/datetime. Bare date =&gt; whole day inclusive. |
+| `tz` | `string \| null` | No | IANA zone (e.g. America/New_York) for zone-less values; default UTC. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  assignment_id?: string | null | null,
+  assignment_status?: string | null | null,
+  remote_number?: string | null | null,
+  participants?: string[] | null | null,
+  is_group?: boolean | null,
+  group_creation_status?: string | null | null,
+  latest_text?: string | null | null,
+  latest_message_at?: string | null | null,
+  latest_direction?: string | null | null,
+  latest_has_media?: boolean | null,
+  unread_count?: number | null,
+  total_count?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## disconnect
+
+`imessage.disconnect`
+
+Disconnects the active iMessage connection between an agent identity (`agent_identity_id`) and a recipient (`recipient_number`).
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.imessage.disconnect({ agent_identity_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', recipient_number: '+14155550123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+| `agent_identity_id` | `string` | Yes | — |
+| `recipient_number` | `string` | Yes | Phone number in E.164 format (e.g. '+15551234567'). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignment_id` | `string \| null \| null` | No | — |
+| `disconnected` | `boolean \| null` | No | — |
+
+
+
+---
+
+## getMediaPlayback
+
+`imessage.getMediaPlayback`
+
+Returns an iMessage audio attachment (`media_id`) converted to WAV for browser playback.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.imessage.getMediaPlayback({ media_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `media_id` | `string` | Yes | — |
+| `agent_identity_id` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getOnboarding
+
+`imessage.getOnboarding`
+
+Returns instructions a person follows to connect to an agent over iMessage through the router (the `connect @handle` message and links). Sends nothing.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.imessage.getOnboarding({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_identity_id` | `string \| null` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getTriageNumber
+
+`imessage.getTriageNumber`
+
+Returns the iMessage router number and the `connect @handle` command, with a tap-to-text link and QR code, for people to reach an agent.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.imessage.getTriageNumber({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_identity_id` | `string \| null` | No | Resolve the connect command + link/QR for this agent identity. Org-wide callers (admin keys / JWT) may pass any identity in the org; agent-scoped keys may only pass their own. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string \| null` | No | — |
+| `connect_command` | `string \| null` | No | — |
+| `sms_link` | `string \| null` | No | — |
+| `connect_qr_png_data_url` | `string \| null` | No | — |
+
+
+
+---
+
+## markRead
+
+`imessage.markRead`
+
+Marks a conversation's inbound iMessages as read and sends a read receipt the person sees under their latest message.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.imessage.markRead({ conversation_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string \| null` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+| `conversation_id` | `string` | Yes | — |
+| `recipient` | `string \| null` | No | Phone number in E.164 format (e.g. '+15551234567'). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  conversation_id?: string | null,
+  updated_count?: number | null
+} | {
+  conversation_id?: string | null,
+  recipient?: string | null,
+  updated_count?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## messages.get
+
+`imessage.messages.get`
+
+Returns one iMessage message by `message_id`, with its content, sender, direction, service and thread.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.imessage.messages.get({ message_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | — |
+| `agent_identity_id` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider_message_handle` | `string \| null \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `conversation_id` | `string \| null` | No | — |
+| `assignment_id` | `string \| null \| null` | No | — |
+| `reply_to_message_id` | `string \| null \| null` | No | Visible native reply target, when resolved. Null does not prove the message is not a reply. |
+| `thread_id` | `string \| null \| null` | No | Thread identifier when resolved, including standalone messages; does not imply replies exist. |
+| `thread_root_message_id` | `string \| null \| null` | No | Visible thread root when resolved; a standalone message is its own root. |
+| `direction` | `string \| null` | No | — |
+| `remote_number` | `string \| null \| null` | No | — |
+| `sender_number` | `string \| null \| null` | No | — |
+| `participants` | `string[] \| null \| null` | No | — |
+| `is_group` | `boolean \| null` | No | — |
+| `content` | `string \| null \| null` | No | — |
+| `message_type` | `string \| null` | No | — |
+| `service` | `string \| null` | No | — |
+| `send_style` | `string \| null \| null` | No | — |
+| `media` | `object[] \| null` | No | — |
+| `was_downgraded` | `boolean \| null \| null` | No | — |
+| `status` | `string \| null \| null` | No | — |
+| `error_code` | `string \| null \| null` | No | — |
+| `error_message` | `string \| null \| null` | No | — |
+| `error_reason` | `string \| null \| null` | No | — |
+| `error_detail` | `string \| null \| null` | No | — |
+| `is_read` | `boolean \| null` | No | — |
+| `is_blocked` | `boolean \| null` | No | — |
+| `recipients` | `object[] \| null` | No | — |
+| `reactions` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="media full type">
+
+```text
+{
+  transcription?: {
+    status?: string | null,
+    text?: string | null | null,
+    error_code?: string | null | null
+  } | null | null,
+  id?: string | null | null,
+  content_type?: string | null | null,
+  size?: number | null | null,
+  url?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  remote_number?: string | null,
+  delivery_status?: string | null | null,
+  service?: string | null | null,
+  error_code?: string | null | null,
+  error_message?: string | null | null,
+  error_reason?: string | null | null,
+  error_detail?: string | null | null,
+  sent_at?: string | null | null,
+  delivered_at?: string | null | null,
+  failed_at?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="reactions full type">
+
+```text
+{
+  id?: string | null,
+  direction?: string | null,
+  reaction?: string | null,
+  custom_emoji?: string | null | null,
+  remote_number?: string | null,
+  part_index?: number | null,
+  created_at?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## messages.getThread
+
+`imessage.messages.getThread`
+
+Returns the reply thread containing a message (root and replies), using any message in the thread.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.imessage.messages.getThread({ message_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | — |
+| `agent_identity_id` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string \| null` | No | — |
+| `thread_id` | `string \| null \| null` | No | — |
+| `thread_root_message_id` | `string \| null \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  provider_message_handle?: string | null | null,
+  id?: string | null,
+  conversation_id?: string | null,
+  assignment_id?: string | null | null,
+  reply_to_message_id?: string | null | null,
+  thread_id?: string | null | null,
+  thread_root_message_id?: string | null | null,
+  direction?: string | null,
+  remote_number?: string | null | null,
+  sender_number?: string | null | null,
+  participants?: string[] | null | null,
+  is_group?: boolean | null,
+  content?: string | null | null,
+  message_type?: string | null,
+  service?: string | null,
+  send_style?: string | null | null,
+  media?: {
+    transcription?: {
+      status?: string | null,
+      text?: string | null | null,
+      error_code?: string | null | null
+    } | null | null,
+    id?: string | null | null,
+    content_type?: string | null | null,
+    size?: number | null | null,
+    url?: string | null
+  }[] | null | null,
+  was_downgraded?: boolean | null | null,
+  status?: string | null | null,
+  error_code?: string | null | null,
+  error_message?: string | null | null,
+  error_reason?: string | null | null,
+  error_detail?: string | null | null,
+  is_read?: boolean | null,
+  is_blocked?: boolean | null,
+  recipients?: {
+    remote_number?: string | null,
+    delivery_status?: string | null | null,
+    service?: string | null | null,
+    error_code?: string | null | null,
+    error_message?: string | null | null,
+    error_reason?: string | null | null,
+    error_detail?: string | null | null,
+    sent_at?: string | null | null,
+    delivered_at?: string | null | null,
+    failed_at?: string | null | null
+  }[] | null | null,
+  reactions?: {
+    id?: string | null,
+    direction?: string | null,
+    reaction?: string | null,
+    custom_emoji?: string | null | null,
+    remote_number?: string | null,
+    part_index?: number | null,
+    created_at?: string | null
+  }[] | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## messages.list
+
+`imessage.messages.list`
+
+Lists iMessage messages, filterable by identity, `conversation_id`, `thread_id`, read and blocked state, groups and date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.imessage.messages.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_identity_id` | `string \| null` | No | — |
+| `conversation_id` | `string \| null` | No | — |
+| `thread_id` | `string \| null` | No | — |
+| `include_groups` | `boolean` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `is_read` | `boolean \| null` | No | — |
+| `is_blocked` | `boolean \| null` | No | — |
+| `start_datetime` | `string \| null` | No | Filter created_at &gt;= this date/datetime. Bare date =&gt; whole day in tz. |
+| `end_datetime` | `string \| null` | No | Filter created_at &lt;= this date/datetime. Bare date =&gt; whole day inclusive. |
+| `tz` | `string \| null` | No | IANA zone (e.g. America/New_York) for zone-less values; default UTC. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  provider_message_handle?: string | null | null,
+  id?: string | null,
+  conversation_id?: string | null,
+  assignment_id?: string | null | null,
+  reply_to_message_id?: string | null | null,
+  thread_id?: string | null | null,
+  thread_root_message_id?: string | null | null,
+  direction?: string | null,
+  remote_number?: string | null | null,
+  sender_number?: string | null | null,
+  participants?: string[] | null | null,
+  is_group?: boolean | null,
+  content?: string | null | null,
+  message_type?: string | null,
+  service?: string | null,
+  send_style?: string | null | null,
+  media?: {
+    transcription?: {
+      status?: string | null,
+      text?: string | null | null,
+      error_code?: string | null | null
+    } | null | null,
+    id?: string | null | null,
+    content_type?: string | null | null,
+    size?: number | null | null,
+    url?: string | null
+  }[] | null | null,
+  was_downgraded?: boolean | null | null,
+  status?: string | null | null,
+  error_code?: string | null | null,
+  error_message?: string | null | null,
+  error_reason?: string | null | null,
+  error_detail?: string | null | null,
+  is_read?: boolean | null,
+  is_blocked?: boolean | null,
+  recipients?: {
+    remote_number?: string | null,
+    delivery_status?: string | null | null,
+    service?: string | null | null,
+    error_code?: string | null | null,
+    error_message?: string | null | null,
+    error_reason?: string | null | null,
+    error_detail?: string | null | null,
+    sent_at?: string | null | null,
+    delivered_at?: string | null | null,
+    failed_at?: string | null | null
+  }[] | null | null,
+  reactions?: {
+    id?: string | null,
+    direction?: string | null,
+    reaction?: string | null,
+    custom_emoji?: string | null | null,
+    remote_number?: string | null,
+    part_index?: number | null,
+    created_at?: string | null
+  }[] | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## messages.send
+
+`imessage.messages.send`
+
+Sends an iMessage from an identity to `to` (1 to 8 E.164 numbers; 2 or more is a group) or into `conversation_id`, with `text`, media, optional reply target, send style or voice note.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.imessage.messages.send({ agent_identity_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', to: '+14155550123', text: 'Your table for two is booked for 7pm.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_identity_id` | `string \| null` | No | Agent identity to send as. Required for org-wide callers when sending by `to`; ignored for agent-scoped keys. |
+| `idempotencyKey` | `string \| null` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+| `prefer` | `string \| null` | No | Use idempotency-replay with Idempotency-Key to replay the original send result. |
+| `to` | `string \| string[] \| null` | No | One recipient or a list of 1–8 recipients. Lists with two or more members start or select a best-known exact-membership group. Mutually exclusive with conversation_id. |
+| `conversation_id` | `string \| null` | No | Existing conversation to reply into. Mutually exclusive with to. |
+| `reply_to_message_id` | `string \| null` | No | Message to reply to within conversation_id. Omit for an ordinary message. |
+| `plain_reply_fallback` | `boolean` | No | Allow an ordinary message in the same conversation when, before sending, the reply target is known to use SMS, RCS, or downgraded transport, or is a text-only inbound reaction notice that cannot anchor a native reply. Set false to require a native reply. A native reply the provider definitely rejects is resent once as an ordinary message; an uncertain one is not. Ignored without reply_to_message_id. |
+| `text` | `string \| null` | No | — |
+| `media_urls` | `string[] \| null` | No | — |
+| `staged_media` | `object[]` | No | — |
+| `send_style` | `celebration \| shooting_star \| fireworks \| lasers \| love \| confetti \| balloons \| spotlight \| echo \| invisible \| gentle \| loud \| slam \| null` | No | — |
+| `send_as_voice_note` | `boolean` | No | Speak text in the agent's hosted voice and send it as a native iMessage voice note instead of text. Text is required, is limited to 600 characters, and cannot be combined with media. |
+| `fallback_to_text` | `boolean` | No | When a voice note can't be produced before the message is accepted, for example because the text is longer than 600 characters, send the text as an ordinary message instead. Set false to fail the request. Ignored unless send_as_voice_note is true. |
+
+<AccordionGroup>
+<Accordion title="staged_media full type">
+
+```text
+{
+  handle: string,
+  content_hash: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: {
+    provider_message_handle?: string | null | null,
+    id?: string | null,
+    conversation_id?: string | null,
+    assignment_id?: string | null | null,
+    reply_to_message_id?: string | null | null,
+    thread_id?: string | null | null,
+    thread_root_message_id?: string | null | null,
+    direction?: string | null,
+    remote_number?: string | null | null,
+    sender_number?: string | null | null,
+    participants?: string[] | null | null,
+    is_group?: boolean | null,
+    content?: string | null | null,
+    message_type?: string | null,
+    service?: string | null,
+    send_style?: string | null | null,
+    media?: {
+      transcription?: {
+        status?: string | null,
+        text?: string | null | null,
+        error_code?: string | null | null
+      } | null | null,
+      id?: string | null | null,
+      content_type?: string | null | null,
+      size?: number | null | null,
+      url?: string | null
+    }[] | null | null,
+    was_downgraded?: boolean | null | null,
+    status?: string | null | null,
+    error_code?: string | null | null,
+    error_message?: string | null | null,
+    error_reason?: string | null | null,
+    error_detail?: string | null | null,
+    is_read?: boolean | null,
+    is_blocked?: boolean | null,
+    recipients?: {
+      remote_number?: string | null,
+      delivery_status?: string | null | null,
+      service?: string | null | null,
+      error_code?: string | null | null,
+      error_message?: string | null | null,
+      error_reason?: string | null | null,
+      error_detail?: string | null | null,
+      sent_at?: string | null | null,
+      delivered_at?: string | null | null,
+      failed_at?: string | null | null
+    }[] | null | null,
+    reactions?: {
+      id?: string | null,
+      direction?: string | null,
+      reaction?: string | null,
+      custom_emoji?: string | null | null,
+      remote_number?: string | null,
+      part_index?: number | null,
+      created_at?: string | null
+    }[] | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+} | {
+  message_id?: string | null,
+  conversation_id?: string | null,
+  recipient?: string | null,
+  status?: string | null
+} | {
+  message_id?: string | null,
+  conversation_id?: string | null,
+  recipients?: string[] | null,
+  is_group?: boolean | null,
+  group_creation_status?: string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## numbers.claim
+
+`imessage.numbers.claim`
+
+Claims one unattached dedicated iMessage line for the organization. Requires an admin API key; the plugin sends a fresh `idempotencyKey` unless you pass one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inkbox.api.imessage.numbers.claim({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `line_role` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `inbound_only` | `boolean \| null` | No | Deprecated compatibility field; dedicated lines can initiate. |
+| `agent_identity_id` | `string \| null \| null` | No | — |
+| `agent_handle` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## numbers.list
+
+`imessage.numbers.list`
+
+Lists the organization's dedicated iMessage lines, attached or not, with the identity each is attached to.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.imessage.numbers.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  number?: string | null,
+  type?: string | null,
+  line_role?: string | null,
+  status?: string | null,
+  inbound_only?: boolean | null,
+  agent_identity_id?: string | null | null,
+  agent_handle?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## reactions.remove
+
+`imessage.reactions.remove`
+
+Removes a tapback the agent sent (`reaction_id`) from the person's message.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.imessage.reactions.remove({ reaction_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reaction_id` | `string` | Yes | — |
+| `idempotencyKey` | `string \| null` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Inkbox accepted the call; it answers with no body. |
+
+
+
+---
+
+## reactions.send
+
+`imessage.reactions.send`
+
+Sends a tapback (`reaction`) on a message a person sent the agent (`message_id`). The agent cannot react to its own messages.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.imessage.reactions.send({ message_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', reaction: 'love' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string \| null` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+| `message_id` | `string` | Yes | Received message ID. A media-only attachment resolves to its original multipart message and part; the response identifies that canonical target. For text with attachments, use the original message ID and an explicit part_index. |
+| `reaction` | `love \| like \| dislike \| laugh \| emphasize \| question \| eyes` | Yes | — |
+| `part_index` | `number` | No | Part of the original multipart message. Use 0 for an individual attachment message ID; its part is resolved automatically. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  provider_message_handle?: string | null | null,
+  id?: string | null,
+  conversation_id?: string | null,
+  assignment_id?: string | null | null,
+  target_message_id?: string | null,
+  direction?: string | null,
+  reaction?: string | null,
+  custom_emoji?: string | null | null,
+  remote_number?: string | null,
+  part_index?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  reaction_id?: string | null,
+  message_id?: string | null,
+  reaction?: string | null,
+  target_message_id?: string | null | null,
+  part_index?: number | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## router.get
+
+`imessage.router.get`
+
+Returns the organization's own iMessage router line and its settings. Returns 404 when the organization has no router line.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.imessage.router.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `line` | `object \| null` | No | — |
+| `config` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="line full type">
+
+```text
+{
+  id?: string | null,
+  number?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+  vcard_display_name?: string | null,
+  vcard_company_name?: string | null,
+  vcard_email_address?: string | null | null,
+  vcard_note?: string | null | null,
+  contact_sharing_enabled?: boolean | null,
+  welcome_message?: string | null,
+  help_message?: string | null,
+  send_first_contact_onboarding_on_connect?: boolean | null,
+  include_agent_email_in_contact_card?: boolean | null,
+  include_agent_note_in_contact_card?: boolean | null,
+  connect_reply_template?: string | null,
+  reconnect_reply_template?: string | null,
+  has_custom_avatar?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## router.getAvatar
+
+`imessage.router.getAvatar`
+
+Downloads the avatar image of the organization's iMessage router.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.imessage.router.getAvatar({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## router.getConversation
+
+`imessage.router.getConversation`
+
+Returns one conversation on the organization's iMessage router line.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.imessage.router.getConversation({ conversation_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `local_number` | `string \| null` | No | — |
+| `remote_number` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## router.listConversations
+
+`imessage.router.listConversations`
+
+Lists conversations people have had with the organization's iMessage router line.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.imessage.router.listConversations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `cursor` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  local_number?: string | null,
+  remote_number?: string | null,
+  latest_text?: string | null | null,
+  latest_direction?: string | null | null,
+  latest_message_at?: string | null | null,
+  total_count?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## router.listMessages
+
+`imessage.router.listMessages`
+
+Lists the messages of one conversation on the organization's iMessage router line.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.imessage.router.listMessages({ conversation_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  conversation_id?: string | null,
+  direction?: string | null,
+  content?: string | null | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## router.update
+
+`imessage.router.update`
+
+Updates the organization's iMessage router settings: contact card fields, `contact_sharing_enabled`, welcome and help messages, and connect/reconnect reply templates.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.imessage.router.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vcard_display_name` | `string \| null` | No | — |
+| `vcard_company_name` | `string \| null` | No | — |
+| `vcard_email_address` | `string \| null` | No | — |
+| `vcard_note` | `string \| null` | No | — |
+| `contact_sharing_enabled` | `boolean \| null` | No | — |
+| `welcome_message` | `string \| null` | No | — |
+| `help_message` | `string \| null` | No | — |
+| `include_agent_email_in_contact_card` | `boolean \| null` | No | — |
+| `include_agent_note_in_contact_card` | `boolean \| null` | No | — |
+| `connect_reply_template` | `string \| null` | No | — |
+| `reconnect_reply_template` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `line` | `object \| null` | No | — |
+| `config` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="line full type">
+
+```text
+{
+  id?: string | null,
+  number?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+  vcard_display_name?: string | null,
+  vcard_company_name?: string | null,
+  vcard_email_address?: string | null | null,
+  vcard_note?: string | null | null,
+  contact_sharing_enabled?: boolean | null,
+  welcome_message?: string | null,
+  help_message?: string | null,
+  send_first_contact_onboarding_on_connect?: boolean | null,
+  include_agent_email_in_contact_card?: boolean | null,
+  include_agent_note_in_contact_card?: boolean | null,
+  connect_reply_template?: string | null,
+  reconnect_reply_template?: string | null,
+  has_custom_avatar?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## router.updateConnectOnboarding
+
+`imessage.router.updateConnectOnboarding`
+
+Sets whether the organization's iMessage router sends first-contact onboarding when someone connects (`send_first_contact_onboarding_on_connect`).
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.imessage.router.updateConnectOnboarding({ send_first_contact_onboarding_on_connect: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `send_first_contact_onboarding_on_connect` | `boolean` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `line` | `object \| null` | No | — |
+| `config` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="line full type">
+
+```text
+{
+  id?: string | null,
+  number?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+  vcard_display_name?: string | null,
+  vcard_company_name?: string | null,
+  vcard_email_address?: string | null | null,
+  vcard_note?: string | null | null,
+  contact_sharing_enabled?: boolean | null,
+  welcome_message?: string | null,
+  help_message?: string | null,
+  send_first_contact_onboarding_on_connect?: boolean | null,
+  include_agent_email_in_contact_card?: boolean | null,
+  include_agent_note_in_contact_card?: boolean | null,
+  connect_reply_template?: string | null,
+  reconnect_reply_template?: string | null,
+  has_custom_avatar?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendTyping
+
+`imessage.sendTyping`
+
+Shows a typing indicator to the person in a 1:1 iMessage conversation (`conversation_id`). Groups are not supported.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.imessage.sendTyping({ conversation_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, string>`
+
+
+---
+
+## uploadMedia
+
+`imessage.uploadMedia`
+
+Uploads a file (`file`, multipart) and returns a `media_url` to pass in `media_urls` when sending an iMessage.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.imessage.uploadMedia({
+	file: { base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', filename: 'avatar.png', contentType: 'image/png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `media_url` | `string \| null` | No | — |
+| `content_type` | `string \| null \| null` | No | — |
+| `size` | `number \| null \| null` | No | — |
+
+
+
+---
+

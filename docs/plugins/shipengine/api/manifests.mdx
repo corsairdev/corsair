@@ -1,0 +1,404 @@
+---
+title: "ShipStation API (formerly ShipEngine) API: Manifests"
+sidebarTitle: "Manifests"
+description: "ShipStation API (formerly ShipEngine) API reference for Manifests: 4 `shipengine.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ShipStation API (formerly ShipEngine) API reference](/plugins/shipengine/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createManifest
+
+`manifests.createManifest`
+
+Create Manifest
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shipengine.api.manifests.createManifest({
+	body: { carrier_id: 'se-28529731', warehouse_id: 'se-28529731', ship_date: '2018-09-23T15:00:00.000Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+Create Manifest closes out the listed labels with the carrier. Some carriers (Royal Mail) do not let a manifested label be voided through the API, so check the label list before calling.
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  carrier_id: string,
+  excluded_label_ids?: string[],
+  label_ids?: string[],
+  warehouse_id: string,
+  ship_date: string
+} | {
+  label_ids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `manifests` | `object[]` | No | — |
+| `manifest_requests` | `object[]` | No | — |
+| `manifest_id` | `string` | Yes | — |
+| `form_id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `ship_date` | `string` | Yes | — |
+| `shipments` | `number` | Yes | — |
+| `warehouse_id` | `string` | Yes | — |
+| `submission_id` | `string` | Yes | — |
+| `carrier_id` | `string` | Yes | — |
+| `manifest_download` | `object` | Yes | — |
+| `label_ids` | `string[]` | No | — |
+| `request_id` | `string` | Yes | — |
+| `errors` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="manifests full type">
+
+```text
+{
+  manifest_id?: string,
+  form_id?: string,
+  created_at?: string,
+  ship_date?: string,
+  shipments?: number,
+  label_ids?: string[],
+  warehouse_id?: string,
+  submission_id?: string,
+  carrier_id?: string,
+  manifest_download?: {
+    href?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="manifest_requests full type">
+
+```text
+{
+  manifest_request_id?: string,
+  status?: in_progress | completed
+}[]
+```
+</Accordion>
+
+<Accordion title="manifest_download full type">
+
+```text
+{
+  href?: string
+}
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  error_source: carrier | order_source | shipengine,
+  error_type: account_status | business_rules | validation | security | system | integrations,
+  error_code: auto_fund_not_supported | batch_cannot_be_modified | carrier_conflict | carrier_disconnected | carrier_not_connected | carrier_not_supported | confirmation_not_supported | default_warehouse_cannot_be_deleted | field_conflict | field_value_required | forbidden | identifier_conflict | identifiers_must_match | insufficient_funds | invalid_address | invalid_billing_plan | invalid_field_value | invalid_identifier | invalid_status | invalid_string_length | label_images_not_supported | meter_failure | order_source_not_active | rate_limit_exceeded | refresh_not_supported | request_body_required | return_label_not_supported | settings_not_supported | subscription_inactive | terms_not_accepted | tracking_not_supported | trial_expired | unauthorized | unknown | unspecified | verification_failure | warehouse_conflict | webhook_event_type_conflict | customs_items_required | incompatible_paired_labels | invalid_charge_event | invalid_object | no_rates_returned | file_not_found | shipping_rule_not_found | service_not_determined | funding_source_registration_in_progress | insurance_failure | funding_source_missing_configuration | funding_source_error,
+  message: string,
+  carrier_id?: string,
+  carrier_code?: string,
+  field_name?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getManifestById
+
+`manifests.getManifestById`
+
+Get Manifest By Id
+
+**Risk:** `read`
+
+```ts
+await corsair.shipengine.api.manifests.getManifestById({
+	path: { manifest_id: 'se-28529731' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  manifest_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `manifest_id` | `string` | Yes | — |
+| `form_id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `ship_date` | `string` | Yes | — |
+| `shipments` | `number` | Yes | — |
+| `label_ids` | `string[]` | Yes | — |
+| `warehouse_id` | `string` | Yes | — |
+| `submission_id` | `string` | Yes | — |
+| `carrier_id` | `string` | Yes | — |
+| `manifest_download` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="manifest_download full type">
+
+```text
+{
+  href?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getManifestRequestById
+
+`manifests.getManifestRequestById`
+
+Get Manifest Request By Id
+
+**Risk:** `read`
+
+```ts
+await corsair.shipengine.api.manifests.getManifestRequestById({
+	path: { manifest_request_id: 'se-28529731' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  manifest_request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `manifests` | `object[]` | No | — |
+| `manifest_requests` | `object[]` | No | — |
+| `manifest_id` | `string` | Yes | — |
+| `form_id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `ship_date` | `string` | Yes | — |
+| `shipments` | `number` | Yes | — |
+| `warehouse_id` | `string` | Yes | — |
+| `submission_id` | `string` | Yes | — |
+| `carrier_id` | `string` | Yes | — |
+| `manifest_download` | `object` | Yes | — |
+| `label_ids` | `string[]` | No | — |
+| `request_id` | `string` | Yes | — |
+| `errors` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="manifests full type">
+
+```text
+{
+  manifest_id?: string,
+  form_id?: string,
+  created_at?: string,
+  ship_date?: string,
+  shipments?: number,
+  label_ids?: string[],
+  warehouse_id?: string,
+  submission_id?: string,
+  carrier_id?: string,
+  manifest_download?: {
+    href?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="manifest_requests full type">
+
+```text
+{
+  manifest_request_id?: string,
+  status?: in_progress | completed
+}[]
+```
+</Accordion>
+
+<Accordion title="manifest_download full type">
+
+```text
+{
+  href?: string
+}
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  error_source: carrier | order_source | shipengine,
+  error_type: account_status | business_rules | validation | security | system | integrations,
+  error_code: auto_fund_not_supported | batch_cannot_be_modified | carrier_conflict | carrier_disconnected | carrier_not_connected | carrier_not_supported | confirmation_not_supported | default_warehouse_cannot_be_deleted | field_conflict | field_value_required | forbidden | identifier_conflict | identifiers_must_match | insufficient_funds | invalid_address | invalid_billing_plan | invalid_field_value | invalid_identifier | invalid_status | invalid_string_length | label_images_not_supported | meter_failure | order_source_not_active | rate_limit_exceeded | refresh_not_supported | request_body_required | return_label_not_supported | settings_not_supported | subscription_inactive | terms_not_accepted | tracking_not_supported | trial_expired | unauthorized | unknown | unspecified | verification_failure | warehouse_conflict | webhook_event_type_conflict | customs_items_required | incompatible_paired_labels | invalid_charge_event | invalid_object | no_rates_returned | file_not_found | shipping_rule_not_found | service_not_determined | funding_source_registration_in_progress | insurance_failure | funding_source_missing_configuration | funding_source_error,
+  message: string,
+  carrier_id?: string,
+  carrier_code?: string,
+  field_name?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listManifests
+
+`manifests.listManifests`
+
+List Manifests
+
+**Risk:** `read`
+
+```ts
+await corsair.shipengine.api.manifests.listManifests({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  warehouse_id?: string,
+  ship_date_start?: string,
+  ship_date_end?: string,
+  created_at_start?: string,
+  created_at_end?: string,
+  carrier_id?: string,
+  page?: number,
+  page_size?: number,
+  label_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `manifests` | `object[]` | Yes | — |
+| `total` | `number` | Yes | — |
+| `page` | `number` | Yes | — |
+| `pages` | `number` | Yes | — |
+| `links` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="manifests full type">
+
+```text
+{
+  manifest_id?: string,
+  form_id?: string,
+  created_at?: string,
+  ship_date?: string,
+  shipments?: number,
+  label_ids?: string[],
+  warehouse_id?: string,
+  submission_id?: string,
+  carrier_id?: string,
+  manifest_download?: {
+    href?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first: {
+    href: string,
+    type?: string
+  },
+  last: {
+    href: string,
+    type?: string
+  },
+  prev: {
+    href?: string,
+    type?: string
+  },
+  next: {
+    href?: string,
+    type?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

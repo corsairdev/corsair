@@ -1,0 +1,434 @@
+---
+title: "Samsara API: Hub"
+sidebarTitle: "Hub"
+description: "Samsara API reference for Hub: 6 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createRouteTemplate
+
+`hub.createRouteTemplate`
+
+Create a route template for a specific hub. Create a new route template for a hub. Rate limit: 5 requests/sec. Token scope: Write Routes (Driver Workflow). Samsara marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.hub.createRouteTemplate({ hubId: '550e8400-e29b-41d4-a716-446655440000', name: 'Downtown Delivery Route', defaultStartTimeOfDay: '08:00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `defaultDepotEnd` | `object` | No | The default end depot for routes created from this template. |
+| `defaultDepotStart` | `object` | No | The default start depot for routes created from this template. |
+| `defaultStartTimeOfDay` | `string` | No | Default start time in HH:MM format in the hub's local timezone (e.g. '08:00'). |
+| `hubId` | `string` | Yes | The ID of the hub. |
+| `locationExternalIds` | `string[]` | No | Stop locations referenced by external ID, in the order they should be visited. |
+| `name` | `string` | Yes | The name of the route template. |
+
+<AccordionGroup>
+<Accordion title="defaultDepotEnd full type">
+
+```text
+{
+  externalId?: string
+}
+```
+</Accordion>
+
+<Accordion title="defaultDepotStart full type">
+
+```text
+{
+  externalId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A route template for a hub. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAtTime?: string | number | null,
+  defaultDepotEnd?: {
+    externalId?: string | number | null,
+    formattedAddress?: string | number | null,
+    id?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    name?: string | number | null
+  } | null,
+  defaultDepotStart?: {
+    externalId?: string | number | null,
+    formattedAddress?: string | number | null,
+    id?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    name?: string | number | null
+  } | null,
+  defaultStartTimeOfDay?: string | number | null,
+  distanceMeters?: number | string | null,
+  durationSeconds?: number | string | null,
+  hubId?: string | number | null,
+  hubTimezone?: string | number | null,
+  id?: string | number | null,
+  locations?: {
+    externalId?: string | number | null,
+    formattedAddress?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    name?: string | number | null,
+    position?: number | string | null
+  }[] | null,
+  name?: string | number | null,
+  updatedAtTime?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deletePlanOrders
+
+`hub.deletePlanOrders`
+
+Delete orders from a plan. Delete one or more orders from a plan. Pass either `orderIds` (a comma-separated list) or `deleteAll=true`; exactly one is required. Orders are automatically unassigned from their routes before deletion. Beta: This endpoint is in beta and is likely to change before being broadly available. Reach out to your Samsara Representative to have RoutePlanning APIs enabled for your organization. Rate limit: 5 requests/sec. Token scope: Write Routes (Driver Workflow). Samsara marks this endpoint beta.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.hub.deletePlanOrders({ planId: 'Order planId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `planId` | `string` | Yes | The plan identifier |
+| `orderIds` | `string` | No | Comma-separated list of order IDs to delete. Mutually exclusive with `deleteAll=true`; exactly one of the two must be provided. |
+| `deleteAll` | `boolean` | No | When `true`, every order in the plan is deleted. Must not be combined with `orderIds`. Must be set to `true` explicitly — `false` is equivalent to omitting the parameter and requires `orderIds` to be supplied. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Samsara accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteRouteTemplate
+
+`hub.deleteRouteTemplate`
+
+Delete a route template by its unique identifier. Rate limit: 5 requests/sec. Token scope: Write Routes (Driver Workflow). Samsara marks this endpoint beta.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.hub.deleteRouteTemplate({ id: '495335' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the route template to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Samsara accepted the call; it answered with no body. |
+
+
+
+---
+
+## listPlanOrders
+
+`hub.listPlanOrders`
+
+List orders for a specific plan. Retrieve all orders for a specific plan, including both assigned and unassigned orders. Beta: This endpoint is in beta and is likely to change before being broadly available. Reach out to your Samsara Representative to have RoutePlanning APIs enabled for your organization. Rate limit: 10 requests/sec. Token scope: Read Routes (Driver Workflow). Samsara marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.hub.listPlanOrders({ planId: 'Order planId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `planId` | `string` | Yes | The plan identifier |
+| `orderIds` | `string` | No | Comma-separated list of order IDs for filtering. |
+| `after` | `string` | No | If specified, should be the endCursor from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `limit` | `number` | No | Maximum number of objects to return. Default and maximum is 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Order objects |
+| `pagination` | `object \| null` | No | Pagination information |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAtTime?: string | number | null,
+  customProperties?: {
+    customPropertyId?: string | number | null,
+    name?: string | number | null,
+    value?: string | number | null
+  }[] | null,
+  customerOrderId?: string | number | null,
+  delivery?: {
+    address?: string | number | null,
+    appointmentWindow?: {
+      endTime?: string | number | null,
+      startTime?: string | number | null
+    } | null,
+    customerLocationId?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    notes?: string | number | null,
+    position?: string | null,
+    serviceTimeSeconds?: number | string | null
+  } | null,
+  hubId?: string | number | null,
+  id?: string | number | null,
+  pickup?: {
+    address?: string | number | null,
+    appointmentWindow?: {
+      endTime?: string | number | null,
+      startTime?: string | number | null
+    } | null,
+    customerLocationId?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    notes?: string | number | null,
+    position?: string | null,
+    serviceTimeSeconds?: number | string | null
+  } | null,
+  planId?: string | number | null,
+  priority?: number | string | null,
+  quantities?: {
+    capacityId?: string | number | null,
+    quantity?: number | string | null
+  }[] | null,
+  routeId?: string | number | null,
+  skillsRequired?: (string | number)[] | null,
+  updatedAtTime?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRouteTemplates
+
+`hub.listRouteTemplates`
+
+List route templates for a specific hub. Retrieve route templates for a specific hub. Optionally filter by route template ID or name. Rate limit: 10 requests/sec. Token scope: Read Routes (Driver Workflow). Samsara marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.hub.listRouteTemplates({ hubId: 'Route template hubId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hubId` | `string` | Yes | The hub identifier. |
+| `id` | `string` | No | Filter by a specific route template ID. |
+| `name` | `string` | No | Filter by route template name (exact match). |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `limit` | `number` | No | The limit for how many objects will be in the response. Default and max for this value is 100 objects. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Route templates. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAtTime?: string | number | null,
+  defaultDepotEnd?: {
+    externalId?: string | number | null,
+    formattedAddress?: string | number | null,
+    id?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    name?: string | number | null
+  } | null,
+  defaultDepotStart?: {
+    externalId?: string | number | null,
+    formattedAddress?: string | number | null,
+    id?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    name?: string | number | null
+  } | null,
+  defaultStartTimeOfDay?: string | number | null,
+  distanceMeters?: number | string | null,
+  durationSeconds?: number | string | null,
+  hubId?: string | number | null,
+  hubTimezone?: string | number | null,
+  id?: string | number | null,
+  locations?: {
+    externalId?: string | number | null,
+    formattedAddress?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    name?: string | number | null,
+    position?: number | string | null
+  }[] | null,
+  name?: string | number | null,
+  updatedAtTime?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateRouteTemplate
+
+`hub.updateRouteTemplate`
+
+Update a route template. Update an existing route template by its unique identifier. Only the fields provided in the request body are changed. Rate limit: 5 requests/sec. Token scope: Write Routes (Driver Workflow). Samsara marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.hub.updateRouteTemplate({ id: '495335', defaultDepotEndExternalId: 'DEPOT-001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the route template to update. |
+| `defaultDepotEndExternalId` | `string` | No | The external identifier of the default end depot, as configured in the hub. Send an empty string to clear it. |
+| `defaultDepotStartExternalId` | `string` | No | The external identifier of the default start depot, as configured in the hub. Send an empty string to clear it. |
+| `defaultStartTimeOfDay` | `string` | No | Default start time in HH:MM format in the hub's local timezone (e.g. '08:00'). Send an empty string to clear it. |
+| `locationsByExternalIds` | `string[]` | No | Full replacement of the ordered stop list, referenced by external ID. Omit to leave stops unchanged; send an empty array to clear all stops. |
+| `name` | `string` | No | The new name of the route template. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A route template for a hub. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAtTime?: string | number | null,
+  defaultDepotEnd?: {
+    externalId?: string | number | null,
+    formattedAddress?: string | number | null,
+    id?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    name?: string | number | null
+  } | null,
+  defaultDepotStart?: {
+    externalId?: string | number | null,
+    formattedAddress?: string | number | null,
+    id?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    name?: string | number | null
+  } | null,
+  defaultStartTimeOfDay?: string | number | null,
+  distanceMeters?: number | string | null,
+  durationSeconds?: number | string | null,
+  hubId?: string | number | null,
+  hubTimezone?: string | number | null,
+  id?: string | number | null,
+  locations?: {
+    externalId?: string | number | null,
+    formattedAddress?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    name?: string | number | null,
+    position?: number | string | null
+  }[] | null,
+  name?: string | number | null,
+  updatedAtTime?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

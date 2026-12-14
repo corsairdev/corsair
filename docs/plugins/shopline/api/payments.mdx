@@ -1,0 +1,258 @@
+---
+title: "SHOPLINE API: Payments"
+sidebarTitle: "Payments"
+description: "SHOPLINE API reference for Payments: 4 `shopline.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SHOPLINE API reference](/plugins/shopline/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createPaymentSlip
+
+`payments.createPaymentSlip`
+
+create-payment-slip. SHOPLINE applies this operation to the authenticated store. Required access scope * `write_orders`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shopline.api.payments.createPaymentSlip({
+	order_payment_list: [{
+		amount: 1,
+		currency: 'example',
+		gateway: 'example',
+		order_id: '5703943240925324252',
+		status: 'example',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_payment_list` | `object[]` | Yes | orderPaymentList |
+
+<AccordionGroup>
+<Accordion title="order_payment_list full type">
+
+```text
+{
+  order_id: string,
+  payment_details?: {
+    store_payment_name: string,
+    pay_channel_deal_id?: string,
+    store_payment_id: string
+  },
+  processed_at?: string,
+  status: string,
+  amount: number,
+  create_at?: number,
+  currency: string,
+  gateway: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  transaction_list?: {
+    amount?: number | null,
+    create_at?: string | null,
+    id?: string | null,
+    order_id?: string | null,
+    pay_channel_deal_id?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## queryPaymentSettings
+
+`payments.queryPaymentSettings`
+
+query-payment-settings. SHOPLINE applies this operation to the authenticated store. Required access scope * `write_orders`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.payments.queryPaymentSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  payment_settings?: {
+    shopline_payments_account_id?: string | null,
+    currency_code?: string | null,
+    enabled_presentment_currencies?: string[] | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## queryStorePaymentChannels
+
+`payments.queryStorePaymentChannels`
+
+query-store-payment-channels. SHOPLINE applies this operation to the authenticated store. Required access scope * `read_store_information`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.payments.queryStorePaymentChannels({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  pay_channle_list?: {
+    channel_status?: string | null,
+    pay_channel_code?: string | null,
+    pay_channel_desc?: string | null,
+    pay_channel_id?: string | null,
+    pay_channel_name?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updatePaymentSlip
+
+`payments.updatePaymentSlip`
+
+update-payment-slip. SHOPLINE applies this operation to the authenticated store. Required access scope * `write_orders`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shopline.api.payments.updatePaymentSlip({
+	transactions: [{
+		amount: 1,
+		currency: 'example',
+		gateway: 'example',
+		id: '5703943240925324252',
+		order_id: '5703943240925324252',
+		status: 'example',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactions` | `object[]` | Yes | Payment slip information list , up to 100 |
+
+<AccordionGroup>
+<Accordion title="transactions full type">
+
+```text
+{
+  amount: number,
+  currency: string,
+  gateway: string,
+  id: string,
+  kind?: string,
+  order_id: string,
+  payment_details?: {
+    pay_channel_deal_id?: string
+  },
+  status: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  transaction_list?: {
+    create_at?: string | null,
+    id?: string | null,
+    order_id?: string | null,
+    pay_channel_deal_id?: string | null,
+    status?: string | null,
+    amount?: number | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

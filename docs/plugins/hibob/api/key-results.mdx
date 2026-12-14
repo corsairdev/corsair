@@ -1,0 +1,421 @@
+---
+title: "HiBob API: Key Results"
+sidebarTitle: "Key Results"
+description: "HiBob API reference for Key Results: 6 `hibob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`keyResults.create`
+
+Creates one or more key results for a specific goal. &lt;br&gt; **OAuth scope (app-user):** `goals:write`. Each key result will be created with the specified title, `measureBy` properties, and automatically associated with the given goal.&lt;br&gt; The optional `dueDate` (`YYYY-MM-DD`) sets the key result's due date; if omitted, it defaults to the due date of the goal.&lt;br&gt;&lt;br&gt; **Limitations:**&lt;br&gt; - You can create up to 25 key results per request.&lt;br&gt; - If the request includes more than 25 items, it will return a 400 error.&lt;br&gt;&lt;br&gt; The response includes an array of the created key result IDs. &lt;br&gt; If any key result fails to be created, a structured error response will be returned with details for each failed item. &lt;br&gt;&lt;br&gt; **Testing notes:** &lt;br&gt; - Use the testing widget's **Try It!** option to test this endpoint.&lt;br&gt; - Use the **Examples &gt; Request Example** option to see how to initiate body parameters.&lt;br&gt;
+
+**Risk:** `write`
+
+```ts
+await corsair.hibob.api.keyResults.create({
+	goalId: 1,
+	items: [{
+		objectType: 'keyResult',
+		fields: {
+			title: { value: 'Engineering' },
+			measureType: { value: 'numeric' },
+			target: { value: 1 },
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `goalId` | `number` | Yes | The unique identifier of the goal to create key results for |
+| `items` | `object[]` | Yes | List of key results to create |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  objectType: keyResult,
+  fields: {
+    title: {
+      value: string
+    },
+    description?: {
+      value?: string
+    },
+    measureType: {
+      value: numeric | boolean | percentage | currency
+    },
+    target: {
+      value: number | boolean
+    },
+    startValue?: {
+      value?: number
+    },
+    currentValue?: {
+      value?: number | boolean
+    },
+    currency?: {
+      value?: string
+    },
+    currencySymbol?: {
+      value?: string
+    },
+    dueDate?: {
+      value?: string
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyResultIds` | `number[] \| null` | No | Array of created key result IDs |
+
+
+
+---
+
+## delete
+
+`keyResults.delete`
+
+Delete a specific key result from a goal. This completely removes the key result. &lt;br&gt;**Important:** This action is irreversible. The key result and all its progress history will be permanently deleted. **OAuth scope (app-user):** `goals:write`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hibob.api.keyResults.delete({ goalId: 1, keyResultId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `goalId` | `number` | Yes | The unique identifier of the goal containing the key result |
+| `keyResultId` | `number` | Yes | The unique identifier of the key result to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+
+## listMetadata
+
+`keyResults.listMetadata`
+
+Returns the key result fields. **OAuth scope (app-user):** `company.metadata:read`.
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.keyResults.listMetadata({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  fields?: {
+    id?: string | null,
+    type?: {
+      dataType?: string | null
+    }& any | null,
+    propertiesValues?: {
+      isRequired?: {
+        value?: string | boolean | number | number | null
+      }& any | null,
+      displayName?: {
+        value?: string | boolean | number | number | null
+      }& any | null,
+      description?: {
+        value?: string | boolean | number | number | null
+      }& any | null
+    }& any | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`keyResults.search`
+
+Search for Key Results of a specific Goals, using filters. The `goalId` filter is mandatory. &lt;br&gt;**Note: Pagination parameters are currently accepted but not enforced.** &lt;br&gt;&lt;br&gt; **OAuth scope (app-user):** `goals:read` or `goals:write`. **Testing notes:** &lt;br&gt; - Use the testing widget's **Try It!** option to test this endpoint.&lt;br&gt; - Use the **Examples &gt; Request Example** option to see how to initiate body parameters.&lt;br&gt;
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.keyResults.search({
+	fields: ['root.firstName'],
+	filters: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string[]` | Yes | List of fields IDs to include in the response. Use the metadata endpoints to fetch the available fields. |
+| `filters` | `object[]` | Yes | List of filters to apply to the search. Multiple filters use AND logic. &lt;br&gt;&lt;br&gt; Key Result Filters:&lt;br&gt;&lt;br&gt; `goalId` - Required for Key Results&lt;br&gt; Mandatory filter to specify which goal's key results to retrieve.&lt;br&gt; - **Values:** Goal ID as string&lt;br&gt; - **Example:** `["123"]` |
+| `limit` | `number` | No | Maximum number of results to return (Note: pagination parameters are currently accepted but not enforced). |
+| `cursor` | `string` | No | Cursor for pagination (Note: pagination parameters are currently accepted but not enforced). |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  fieldId?: string,
+  operator?: equals,
+  values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  objectType?: string | null,
+  fields?: {
+    id?: {
+      value?: number | null
+    } | null,
+    title?: {
+      value?: string | null
+    } | null,
+    goalId?: {
+      value?: number | null
+    } | null,
+    measureType?: {
+      value?: string | null
+    } | null,
+    target?: {
+      value?: number | boolean | null
+    } | null,
+    startValue?: {
+      value?: number | null
+    } | null,
+    dueDate?: {
+      value?: string | null
+    } | null,
+    currentValue?: {
+      value?: number | boolean | null
+    } | null,
+    currency?: {
+      value?: string | null
+    } | null,
+    currencySymbol?: {
+      value?: string | null
+    } | null,
+    progress?: {
+      value?: number | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`keyResults.update`
+
+Update the details of the key results of a given goal. This endpoint supports updating the details: title, measureType, target, startValue, dueDate, currency, and currencySymbol fields only. Each key result update is processed independently with individual success/failure tracking. **OAuth scope (app-user):** `goals:write`. &lt;br&gt;&lt;br&gt;**Note:** To update the key result progress (check-in), use the `/goals/goals/{goalId}/key-results/progress` endpoint. &lt;br&gt;
+
+**Risk:** `write`
+
+```ts
+await corsair.hibob.api.keyResults.update({
+	goalId: 1,
+	items: [{
+		objectType: 'keyResult',
+		fields: {
+			keyResultId: { value: 1 },
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `goalId` | `number` | Yes | The unique identifier of the goal containing the key results |
+| `items` | `object[]` | Yes | List of key results to update |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  objectType: keyResult,
+  fields: {
+    keyResultId: {
+      value: number
+    },
+    title?: {
+      value?: string
+    },
+    measureType?: {
+      value?: numeric | boolean | percentage | currency
+    },
+    target?: {
+      value?: number | boolean
+    },
+    startValue?: {
+      value?: number
+    },
+    currency?: {
+      value?: string
+    },
+    currencySymbol?: {
+      value?: string
+    },
+    dueDate?: {
+      value?: string
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the overall update was successful |
+| `goalId` | `number \| null` | No | The ID of the goal containing the key results |
+| `results` | `object[] \| null` | No | Array of individual update results |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  keyResultId?: number | null,
+  success?: boolean | null,
+  error?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateProgress
+
+`keyResults.updateProgress`
+
+Update the progress (check-in) of one or more key results for a specific goal without changing the goal status. **OAuth scope (app-user):** `goals:write`. &lt;br&gt;&lt;br&gt;**Note**: This endpoint behaves like the check-in mechanism in Bob, however, it maintains the current goal status, updating only the key result progress. To update the goal status, use the Update Goal Status endpoint. &lt;br&gt;&lt;br&gt;This endpoint supports optional audit fields at both levels: goal-level comment and key result-level notes. These parameters only affect check-in activity log for auditing purposes. They are not part of the Goal or Key Result entities, and are not returned by search/metadata endpoints.
+
+**Risk:** `write`
+
+```ts
+await corsair.hibob.api.keyResults.updateProgress({ goalId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `goalId` | `number` | Yes | The unique identifier of the goal containing the key results |
+| `keyResults` | `object[]` | No | List of key results to update |
+| `comment` | `string` | No | Optional goal-level comment for this check-in (progress update). Used for auditing only and captured in the check-in activity log. Does not update the Key Result entity, and is not returned by search/metadata endpoints. |
+
+<AccordionGroup>
+<Accordion title="keyResults full type">
+
+```text
+{
+  keyResultId?: number,
+  currentValue?: number | boolean | string,
+  notes?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the update was successful |
+| `goalId` | `number \| null` | No | The ID of the goal containing the key results |
+| `updatedKeyResults` | `object[] \| null` | No | Array of updated key results with their new values |
+
+<AccordionGroup>
+<Accordion title="updatedKeyResults full type">
+
+```text
+{
+  keyResultId?: number | null,
+  currentValue?: number | boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

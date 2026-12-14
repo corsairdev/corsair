@@ -1,0 +1,646 @@
+---
+title: "ConfigCat API: Proxy Profiles"
+sidebarTitle: "Proxy Profiles"
+description: "ConfigCat API reference for Proxy Profiles: 10 `configcat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ConfigCat API reference](/plugins/configcat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`proxyProfiles.create`
+
+Creates a new Proxy Profile in the given Organization identified by the `organizationId` parameter, which can be obtained from the List Organizations endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.configcat.api.proxyProfiles.create({ organizationId: '4f5a6b7c-8d9e-4fa0-b1c2-d3e4f5a6b7c8', name: 'Edge proxy (EU)', description: 'ConfigCat Proxy in the EU cluster' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | The identifier of the Organization. |
+| `name` | `string` | Yes | The name of the proxy profile. |
+| `description` | `string \| null` | No | The description of the proxy profile. |
+| `connectionPreferences` | `object \| null` | No | — |
+| `sdkKeySelectionRules` | `object[] \| null` | No | A collection of selection rules that determine the SDK keys applicable for a proxy profile. |
+
+<AccordionGroup>
+<Accordion title="connectionPreferences full type">
+
+```text
+{
+  sdkPollInterval?: number | null,
+  webhookNotification?: {
+    webhookProxyUrl: string
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sdkKeySelectionRules full type">
+
+```text
+{
+  kind?: include | exclude,
+  productIdFilter?: string | null,
+  configIdFilter?: string | null,
+  environmentIdFilter?: string | null,
+  productNameMatchFilter?: string | null,
+  configNameMatchFilter?: string | null,
+  environmentNameMatchFilter?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proxyProfileId` | `string \| null` | No | The unique identifier of the proxy profile. |
+| `name` | `string \| null` | No | The name of the proxy profile. |
+| `description` | `string \| null \| null` | No | The description of the proxy profile. |
+| `lastAccessedAt` | `string \| null \| null` | No | The date and time when the proxy profile was last accessed. |
+| `connectionPreferences` | `object \| null` | No | The connection preferences for the proxy profile, including SDK poll interval and webhook proxy URL. |
+| `sdkKeySelectionRules` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="connectionPreferences full type">
+
+```text
+{
+  sdkPollInterval?: number | null,
+  webhookNotification?: {
+    webhookProxyUrl?: string | null,
+    signingKey1?: string | null,
+    signingKey2?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sdkKeySelectionRules full type">
+
+```text
+{
+  kind?: string | null,
+  productIdFilter?: string | null | null,
+  configIdFilter?: string | null | null,
+  environmentIdFilter?: string | null | null,
+  productNameMatchFilter?: string | null | null,
+  configNameMatchFilter?: string | null | null,
+  environmentNameMatchFilter?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`proxyProfiles.delete`
+
+Removes a Proxy Profile identified by the `proxyProfileId` parameter.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.configcat.api.proxyProfiles.delete({ proxyProfileId: '7c8d9eaf-0112-4d23-a4e5-a6b7c8d9e0f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proxyProfileId` | `string` | Yes | The identifier of the Proxy Profile. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ConfigCat accepted the call; it answered with no body. |
+
+
+
+---
+
+## generateSecret
+
+`proxyProfiles.generateSecret`
+
+Generates a new secret token for a ConfigCat Proxy profile and returns it. The previous secret stops working.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.configcat.api.proxyProfiles.generateSecret({ proxyProfileId: '7c8d9eaf-0112-4d23-a4e5-a6b7c8d9e0f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proxyProfileId` | `string` | Yes | The identifier of the Proxy Profile. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `secretToken` | `string \| null` | No | The secret token associated with the proxy profile. |
+
+
+
+---
+
+## get
+
+`proxyProfiles.get`
+
+Returns a ConfigCat Proxy profile, including its webhook signing keys (secrets).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.configcat.api.proxyProfiles.get({ proxyProfileId: '7c8d9eaf-0112-4d23-a4e5-a6b7c8d9e0f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proxyProfileId` | `string` | Yes | The identifier of the Proxy Profile. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proxyProfileId` | `string \| null` | No | The unique identifier of the proxy profile. |
+| `name` | `string \| null` | No | The name of the proxy profile. |
+| `description` | `string \| null \| null` | No | The description of the proxy profile. |
+| `lastAccessedAt` | `string \| null \| null` | No | The date and time when the proxy profile was last accessed. |
+| `connectionPreferences` | `object \| null` | No | The connection preferences for the proxy profile, including SDK poll interval and webhook proxy URL. |
+| `sdkKeySelectionRules` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="connectionPreferences full type">
+
+```text
+{
+  sdkPollInterval?: number | null,
+  webhookNotification?: {
+    webhookProxyUrl?: string | null,
+    signingKey1?: string | null,
+    signingKey2?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sdkKeySelectionRules full type">
+
+```text
+{
+  kind?: string | null,
+  productIdFilter?: string | null | null,
+  configIdFilter?: string | null | null,
+  environmentIdFilter?: string | null | null,
+  productNameMatchFilter?: string | null | null,
+  configNameMatchFilter?: string | null | null,
+  environmentNameMatchFilter?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`proxyProfiles.list`
+
+Lists the ConfigCat Proxy profiles of an organization. Each profile includes its webhook signing keys (secrets).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.configcat.api.proxyProfiles.list({ organizationId: '4f5a6b7c-8d9e-4fa0-b1c2-d3e4f5a6b7c8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | The identifier of the Organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profiles` | `object[] \| null` | No | The list of proxy profiles. |
+
+<AccordionGroup>
+<Accordion title="profiles full type">
+
+```text
+{
+  proxyProfileId?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  lastAccessedAt?: string | null | null,
+  connectionPreferences?: {
+    sdkPollInterval?: number | null,
+    webhookNotification?: {
+      webhookProxyUrl?: string | null,
+      signingKey1?: string | null,
+      signingKey2?: string | null | null
+    } | null | null
+  } | null,
+  sdkKeySelectionRules?: {
+    kind?: string | null,
+    productIdFilter?: string | null | null,
+    configIdFilter?: string | null | null,
+    environmentIdFilter?: string | null | null,
+    productNameMatchFilter?: string | null | null,
+    configNameMatchFilter?: string | null | null,
+    environmentNameMatchFilter?: string | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`proxyProfiles.replace`
+
+Replaces a Proxy Profile identified by the `proxyProfileId` parameter. Important: As this endpoint is doing a complete replace, it's important to set every other attribute that you don't want to change in its original state. Not listing one means it will reset.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.configcat.api.proxyProfiles.replace({ proxyProfileId: '7c8d9eaf-0112-4d23-a4e5-a6b7c8d9e0f1', name: 'Edge proxy (EU)', description: 'ConfigCat Proxy in the EU cluster' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proxyProfileId` | `string` | Yes | The identifier of the Proxy Profile. |
+| `name` | `string` | Yes | The name of the proxy profile. |
+| `description` | `string \| null` | No | The description of the proxy profile. |
+| `connectionPreferences` | `object \| null` | No | — |
+| `sdkKeySelectionRules` | `object[] \| null` | No | A collection of selection rules that determine the SDK keys applicable for a proxy profile. |
+
+<AccordionGroup>
+<Accordion title="connectionPreferences full type">
+
+```text
+{
+  sdkPollInterval?: number | null,
+  webhookNotification?: {
+    webhookProxyUrl: string
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sdkKeySelectionRules full type">
+
+```text
+{
+  kind?: include | exclude,
+  productIdFilter?: string | null,
+  configIdFilter?: string | null,
+  environmentIdFilter?: string | null,
+  productNameMatchFilter?: string | null,
+  configNameMatchFilter?: string | null,
+  environmentNameMatchFilter?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proxyProfileId` | `string \| null` | No | The unique identifier of the proxy profile. |
+| `name` | `string \| null` | No | The name of the proxy profile. |
+| `description` | `string \| null \| null` | No | The description of the proxy profile. |
+| `lastAccessedAt` | `string \| null \| null` | No | The date and time when the proxy profile was last accessed. |
+| `connectionPreferences` | `object \| null` | No | The connection preferences for the proxy profile, including SDK poll interval and webhook proxy URL. |
+| `sdkKeySelectionRules` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="connectionPreferences full type">
+
+```text
+{
+  sdkPollInterval?: number | null,
+  webhookNotification?: {
+    webhookProxyUrl?: string | null,
+    signingKey1?: string | null,
+    signingKey2?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sdkKeySelectionRules full type">
+
+```text
+{
+  kind?: string | null,
+  productIdFilter?: string | null | null,
+  configIdFilter?: string | null | null,
+  environmentIdFilter?: string | null | null,
+  productNameMatchFilter?: string | null | null,
+  configNameMatchFilter?: string | null | null,
+  environmentNameMatchFilter?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sdkKeys.deselect
+
+`proxyProfiles.sdkKeys.deselect`
+
+Removes the given list of Config / Environment pairs' SDK Keys from a Proxy Profile identified by the `proxyProfileId`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.configcat.api.proxyProfiles.sdkKeys.deselect({
+	proxyProfileId: '7c8d9eaf-0112-4d23-a4e5-a6b7c8d9e0f1',
+	items: [{ configId: '2d3e4f5a-6b7c-4d8e-9fa0-b1c2d3e4f5a6', environmentId: '3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proxyProfileId` | `string` | Yes | The identifier of the Proxy Profile. |
+| `items` | `object[]` | Yes | The list of Config / Environment pairs. By only setting a `configId` means all Environments of that Config will be included. Similarly, by only setting an `environmentId` means all Configs with that Environment will be included. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  configId?: string | null,
+  environmentId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The list of SDK keys (with additional metadata) selected for the Proxy Profile. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  primarySdkKey?: string | null,
+  secondarySdkKey?: string | null | null,
+  sdkId?: string | null,
+  configId?: string | null,
+  environmentId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sdkKeys.list
+
+`proxyProfiles.sdkKeys.list`
+
+Lists the config/environment pairs selected for a ConfigCat Proxy profile, with their primary and secondary SDK keys (secrets).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.configcat.api.proxyProfiles.sdkKeys.list({ proxyProfileId: '7c8d9eaf-0112-4d23-a4e5-a6b7c8d9e0f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proxyProfileId` | `string` | Yes | The identifier of the Proxy Profile. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The list of SDK keys (with additional metadata) selected for the Proxy Profile. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  primarySdkKey?: string | null,
+  secondarySdkKey?: string | null | null,
+  sdkId?: string | null,
+  configId?: string | null,
+  environmentId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sdkKeys.select
+
+`proxyProfiles.sdkKeys.select`
+
+Adds the given list of Config / Environment pairs' SDK Keys to a Proxy Profile identified by the `proxyProfileId`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.configcat.api.proxyProfiles.sdkKeys.select({
+	proxyProfileId: '7c8d9eaf-0112-4d23-a4e5-a6b7c8d9e0f1',
+	items: [{ configId: '2d3e4f5a-6b7c-4d8e-9fa0-b1c2d3e4f5a6', environmentId: '3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proxyProfileId` | `string` | Yes | The identifier of the Proxy Profile. |
+| `items` | `object[]` | Yes | The list of Config / Environment pairs. By only setting a `configId` means all Environments of that Config will be included. Similarly, by only setting an `environmentId` means all Configs with that Environment will be included. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  configId?: string | null,
+  environmentId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The list of SDK keys (with additional metadata) selected for the Proxy Profile. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  primarySdkKey?: string | null,
+  secondarySdkKey?: string | null | null,
+  sdkId?: string | null,
+  configId?: string | null,
+  environmentId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`proxyProfiles.update`
+
+Updates a Proxy Profile identified by the `proxyProfileId` parameter with a collection of JSON Patch (https://jsonpatch.com) operations. The advantage of using JSON Patch is that you can describe individual update operations on a resource without touching attributes that you don't want to change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.configcat.api.proxyProfiles.update({
+	proxyProfileId: '7c8d9eaf-0112-4d23-a4e5-a6b7c8d9e0f1',
+	operations: [{ op: 'replace', path: '/description', value: 'ConfigCat Proxy in the EU and US clusters' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proxyProfileId` | `string` | Yes | The identifier of the Proxy Profile. |
+| `operations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="operations full type">
+
+```text
+{
+  op: unknown | add | remove | replace | move | copy | test,
+  path: string,
+  from?: string | null,
+  value?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proxyProfileId` | `string \| null` | No | The unique identifier of the proxy profile. |
+| `name` | `string \| null` | No | The name of the proxy profile. |
+| `description` | `string \| null \| null` | No | The description of the proxy profile. |
+| `lastAccessedAt` | `string \| null \| null` | No | The date and time when the proxy profile was last accessed. |
+| `connectionPreferences` | `object \| null` | No | The connection preferences for the proxy profile, including SDK poll interval and webhook proxy URL. |
+| `sdkKeySelectionRules` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="connectionPreferences full type">
+
+```text
+{
+  sdkPollInterval?: number | null,
+  webhookNotification?: {
+    webhookProxyUrl?: string | null,
+    signingKey1?: string | null,
+    signingKey2?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sdkKeySelectionRules full type">
+
+```text
+{
+  kind?: string | null,
+  productIdFilter?: string | null | null,
+  configIdFilter?: string | null | null,
+  environmentIdFilter?: string | null | null,
+  productNameMatchFilter?: string | null | null,
+  configNameMatchFilter?: string | null | null,
+  environmentNameMatchFilter?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

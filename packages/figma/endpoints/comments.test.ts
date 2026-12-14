@@ -24,6 +24,7 @@ const mockLog = jest.mocked(logEventFromContext);
 function createContext() {
 	return {
 		key: 'test-key',
+		options: {},
 		db: {
 			comments: {
 				findByEntityId: jest.fn(async () => ({
@@ -38,8 +39,9 @@ function createContext() {
 
 const INPUT = { file_key: 'file-1', comment_id: 'comment-1' };
 
-// `as never` is safe here: deleteComment only reads `ctx.key` and
-// `ctx.db.comments`, and passes `ctx` to the mocked logEventFromContext.
+// `as never` is safe here: deleteComment only reads `ctx.key`,
+// `ctx.options.authType` and `ctx.db.comments`, and passes `ctx` to the
+// mocked logEventFromContext.
 // Building a full FigmaContext would add setup none of these tests use.
 function deleteComment(ctx: ReturnType<typeof createContext>) {
 	return Comments.delete(ctx as never, INPUT);

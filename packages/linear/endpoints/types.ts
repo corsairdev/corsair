@@ -1,5 +1,15 @@
 import { z } from 'zod';
 
+export const WorkflowStateTypeSchema = z.enum([
+	'triage',
+	'backlog',
+	'unstarted',
+	'started',
+	'completed',
+	'canceled',
+	'duplicate',
+]);
+
 export const IssuePrioritySchema = z.union([
 	z.literal(0),
 	z.literal(1),
@@ -180,18 +190,7 @@ const IssuesListInputSchema = z.object({
 		.string()
 		.optional()
 		.describe('Workflow state name such as "In Progress" (case-insensitive)'),
-	stateType: z
-		.enum([
-			'triage',
-			'backlog',
-			'unstarted',
-			'started',
-			'completed',
-			'canceled',
-			'duplicate',
-		])
-		.optional()
-		.describe('Workflow state type'),
+	stateType: WorkflowStateTypeSchema.optional().describe('Workflow state type'),
 	teamKey: z
 		.string()
 		.optional()
@@ -420,7 +419,27 @@ const CommentsDeleteInputSchema = z.object({
 	id: z.string(),
 });
 
+const PlanningListInput = z.object({
+	teamId: z.string().min(1).optional(),
+	first: z.number().int().min(1).max(250).optional(),
+	after: z.string().optional(),
+	includeArchived: z.boolean().optional(),
+});
+const RelationType = z.enum(['blocks', 'duplicate', 'related']);
+
 export const LinearEndpointInputSchemas = {
+	cyclesList: PlanningListInput,
+	workflowStatesList: PlanningListInput,
+	issueLabelsList: PlanningListInput,
+	issueRelationsList: PlanningListInput.omit({ teamId: true }).extend({
+		issueId: z.string().min(1),
+		direction: z.enum(['outgoing', 'incoming']).optional(),
+	}),
+	issueRelationsCreate: z.object({
+		issueId: z.string().min(1),
+		relatedIssueId: z.string().min(1),
+		type: RelationType,
+	}),
 	issuesList: IssuesListInputSchema,
 	issuesGet: IssuesGetInputSchema,
 	issuesCreate: IssuesCreateInputSchema,
@@ -472,14 +491,6 @@ export const TeamSchema = z.object({
 	updatedAt: z.coerce.date().nullable().optional(),
 	archivedAt: z.coerce.date().nullable().optional(),
 });
-
-export const WorkflowStateTypeSchema = z.enum([
-	'backlog',
-	'unstarted',
-	'started',
-	'completed',
-	'canceled',
-]);
 
 export const WorkflowStateSchema = z.object({
 	id: z.string(),
@@ -1003,7 +1014,55 @@ const CommentTestSchema = z.object({
 	archivedAt: z.coerce.date().nullable().optional(),
 });
 
+const PlanningTeam = TeamSchema.pick({ id: true, name: true, key: true });
+const RelationIssue = z.object({
+	id: z.string(),
+	identifier: z.string(),
+	title: z.string(),
+});
+const IssueRelation = z.object({
+	id: z.string(),
+	type: z.string(),
+	issue: RelationIssue,
+	relatedIssue: RelationIssue,
+});
+function planningConnection<T extends z.ZodType>(node: T) {
+	return z.object({ nodes: z.array(node), pageInfo: PageInfoSchema });
+}
+
 export const LinearEndpointOutputSchemas = {
+	cyclesList: planningConnection(
+		z.object({
+			id: z.string(),
+			number: z.number(),
+			name: z.string().nullable(),
+			startsAt: z.string(),
+			endsAt: z.string(),
+			team: PlanningTeam,
+		}),
+	),
+	workflowStatesList: planningConnection(
+		z.object({
+			id: z.string(),
+			name: z.string(),
+			type: z.string(),
+			position: z.number(),
+			team: PlanningTeam,
+		}),
+	),
+	issueLabelsList: planningConnection(
+		z.object({
+			id: z.string(),
+			name: z.string(),
+			color: z.string(),
+			team: PlanningTeam.nullable(),
+		}),
+	),
+	issueRelationsList: planningConnection(IssueRelation),
+	issueRelationsCreate: z.object({
+		success: z.boolean(),
+		issueRelation: IssueRelation,
+	}),
 	issuesList: IssueListGetConnectionSchema,
 	issuesGet: IssueListGetSchema,
 	issuesCreate: PartialIssueSchema,

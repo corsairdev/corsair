@@ -1,0 +1,192 @@
+---
+title: "Salesloft API: Users"
+sidebarTitle: "Users"
+description: "Salesloft API reference for Users: 3 `salesloft.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Salesloft API reference](/plugins/salesloft/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`users.get`
+
+Fetches a user on the team: id, guid, display name and the email the user signs in with.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.users.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | User ID or User GUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  guid?: string | null,
+  name?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`users.list`
+
+Non Admin: Lists only your user, or all on team depending on group visibility policy Team Admin: Lists users associated with your team.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | No | IDs of users to fetch. If a record can't be found, that record won't be returned and your request will be successful |
+| `guid` | `string[]` | No | Filters list to only include guids |
+| `group_id` | `string[]` | No | Filters users by group_id. An additional value of "_is_null" can be passed to filter users that are not in a group |
+| `role_id` | `string[]` | No | Filters users by role_id |
+| `search` | `string` | No | Space-separated list of keywords used to find case-insensitive substring matches against First Name, Last Name, or Email |
+| `emails` | `string[]` | No | Array of email addresses to search for exact matches |
+| `active` | `boolean` | No | Filters users based on active attribute. Defaults to not applied |
+| `visible_only` | `boolean` | No | Defaults to true. When true, only shows users that are actionable based on the team's privacy settings. When false, shows all users on the team, even if you can't take action on that user. Deactivated users are also included when false. |
+| `per_page` | `number` | No | How many users to show per page in the range [1, 100]. Defaults to 25. Results are only paginated if the page parameter is defined |
+| `page` | `number` | No | The current page to fetch users from. Defaults to returning all users. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. |
+| `include_paging_counts` | `boolean` | No | Whether to include total_pages and total_count in the metadata. Defaults to false |
+| `has_crm_user` | `boolean` | No | Filters users based on if they have a crm user mapped or not. |
+| `work_country` | `string[]` | No | Filters users based on assigned work_country. |
+| `seat_package` | `string[]` | No | Filters users based on assigned license. |
+| `managed_ar` | `boolean` | No | Filters users based on managing the Automation Rules. |
+| `manager_user_guid` | `string[]` | No | Filters users based on the manager's user_guid |
+| `permissions` | `string[]` | No | Filters users based on specific permissions. |
+| `last_login` | `string` | No | Filters users based on last login time |
+| `calendar_connection_status` | `boolean` | No | Filters users by calendar connection status. When true, returns only users with a connected calendar. When false, returns only users without a connected calendar. |
+| `include_calendar_connection_status` | `boolean` | No | Whether to include calendar connection status in the response. Defaults to false. When true, adds a calendar_connection_status object to each user in the response that includes booleans for whether the user has a calendar connected and whether that calendar connection is valid |
+| `sort_by` | `id \| seat_package \| email \| name \| group \| last_login \| role` | No | Key to sort on, must be one of: id, seat_package, email, name, group, last_login, role. Defaults to id |
+| `sort_direction` | `ASC \| DESC` | No | Direction to sort in, must be one of: ASC, DESC. Defaults to DESC |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | Filters, page and sort the answer used (filtering-paging-sorting). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  guid?: string | null,
+  name?: string | null,
+  email?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  filtering?: {
+  } | null,
+  paging?: {
+    per_page?: number | null,
+    current_page?: number | null,
+    next_page?: number | null | null,
+    prev_page?: number | null | null,
+    total_pages?: number | null | null,
+    total_count?: number | null | null
+  } | null,
+  sorting?: {
+    sort_by?: string | null,
+    sort_direction?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`users.update`
+
+Updates a user. Changes a user's active status, role, group and seat package.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesloft.api.users.update({ id: '1', work_country: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | User ID or User GUID |
+| `active` | `boolean` | No | Active status of the user's account |
+| `work_country` | `string` | No | The user's work country (alpha-2 code) |
+| `role_id` | `string` | No | Role assigned to the user. Must be one of: Admin, User, or a custom role ID |
+| `group_id` | `number` | No | Group assigned to the user |
+| `seat_package` | `string` | No | Seat package assigned to the user |
+| `manager_user_guid` | `string` | No | Manager user guid |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  guid?: string | null,
+  name?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,184 @@
+---
+title: "HighLevel API: Forms"
+sidebarTitle: "Forms"
+description: "HighLevel API reference for Forms: 3 `highlevel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HighLevel API reference](/plugins/highlevel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`forms.list`
+
+Get Forms (GET /forms/).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.forms.list({ locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | — |
+| `skip` | `number` | No | — |
+| `limit` | `number` | No | Limit Per Page records count. will allow maximum up to 50 and default will be 10 |
+| `type` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `forms` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | Total number of forms |
+
+<AccordionGroup>
+<Accordion title="forms full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  locationId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submissions.list
+
+`forms.submissions.list`
+
+Get Forms Submissions.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.forms.submissions.list({ locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | — |
+| `page` | `number` | No | Page No. By default it will be 1 |
+| `limit` | `number` | No | Limit Per Page records count. will allow maximum up to 100 and default will be 20 |
+| `formId` | `string` | No | Filter submission by form id |
+| `q` | `string` | No | Filter by contactId, name, email or phone no. |
+| `startAt` | `string` | No | Get submission by starting of this date. By default it will be same date of last month(YYYY-MM-DD). |
+| `endAt` | `string` | No | Get submission by ending of this date. By default it will be current date(YYYY-MM-DD). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `submissions` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="submissions full type">
+
+```text
+{
+  id?: string | null,
+  contactId?: string | null,
+  createdAt?: string | null,
+  formId?: string | null,
+  name?: string | null,
+  email?: string | null,
+  others?: {
+    __submissions_other_field__?: string | null,
+    __custom_field_id__?: string | null,
+    eventData?: {
+      fbc?: string | null,
+      fbp?: string | null,
+      page?: {
+        url?: string | null,
+        title?: string | null
+      } | null,
+      type?: string | null,
+      domain?: string | null,
+      medium?: string | null,
+      source?: string | null,
+      version?: string | null,
+      adSource?: string | null,
+      mediumId?: string | null,
+      parentId?: string | null,
+      referrer?: string | null,
+      fbEventId?: string | null,
+      timestamp?: number | null,
+      parentName?: string | null,
+      fingerprint?: string | null,
+      pageVisitType?: string | null,
+      contactSessionIds?: {
+        ids?: string[] | null | null
+      } | null | null
+    } | null,
+    fieldsOriSequance?: string[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | null,
+  currentPage?: number | null,
+  nextPage?: number | null | null,
+  prevPage?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadCustomFiles.create
+
+`forms.uploadCustomFiles.create`
+
+Upload files to custom fields.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.forms.uploadCustomFiles.create({ contactId: 'ocQHyuzHvysMo5N5VsXc', locationId: '5DP41231LkQsiKESj6rh', body: 'Quarterly planning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Contact ID to upload the file to. |
+| `locationId` | `string` | Yes | Location ID of the contact. |
+| `body` | `any` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HighLevel accepted the call; it answered with no body. |
+
+
+
+---
+

@@ -1,0 +1,328 @@
+---
+title: "Zoho Analytics API: Connections"
+sidebarTitle: "Connections"
+description: "Zoho Analytics API reference for Connections: 5 `zohoanalytics.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Analytics API reference](/plugins/zohoanalytics/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getDatasources
+
+`connections.getDatasources`
+
+Get Datasources in Zoho Analytics.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoanalytics.api.connections.getDatasources({ workspace_id: '35130000001055707', organization_id: '55522777' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the request. |
+| `summary` | `string \| null` | No | Summary of the operation performed. |
+| `data` | `object \| null` | No | Datasources present in the workspace. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  dataSources?: {
+    datasourceName?: string | null,
+    datasourceId?: string | null,
+    source?: string | null,
+    fileType?: string | null,
+    authType?: string | null,
+    databridgeName?: string | null,
+    databridgeStatus?: string | null,
+    lastDataSyncStatus?: string | null,
+    lastDataSyncTime?: string | null,
+    lastDesignSyncStatus?: string | null,
+    lastDesignSyncTime?: string | null,
+    schedule?: string | null,
+    nextScheduleTime?: string | null,
+    syncUsed?: string | null,
+    totalSyncAllowed?: string | null,
+    syncIntervalId?: string | null,
+    syncIntervals?: {
+      syncIntervalId?: string | null,
+      lastDataSyncStatus?: string | null,
+      lastDataSyncTime?: string | null,
+      schedule?: string | null,
+      nextScheduleTime?: string | null,
+      syncUsed?: string | null,
+      tableDetails?: {
+        viewName?: string | null,
+        viewId?: string | null,
+        sourceName?: string | null,
+        lastSyncTime?: string | null,
+        syncStatus?: string | null,
+        schedule?: string | null,
+        nextScheduleTime?: string | null,
+        status?: string | null
+      }[] | null
+    }[] | null,
+    tableDetails?: {
+      viewName?: string | null,
+      viewId?: string | null,
+      sourceName?: string | null,
+      lastSyncTime?: string | null,
+      syncStatus?: string | null,
+      schedule?: string | null,
+      nextScheduleTime?: string | null,
+      status?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLastImportDetails
+
+`connections.getLastImportDetails`
+
+Get Last Import Details.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoanalytics.api.connections.getLastImportDetails({ workspace_id: '35130000001055707', view_id: '35130000001055707', organization_id: '55522777' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `view_id` | `string` | Yes | ID of the view. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the request. |
+| `summary` | `string \| null` | No | Summary of the operation performed. |
+| `data` | `object \| null` | No | Details of the last import performed on the view. Empty when the view has never been loaded. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  viewName?: string | null,
+  lastImportTime?: string | null,
+  lastImportStatus?: string | null,
+  importSentFromEmail?: string | null,
+  columns?: {
+    total?: string | null,
+    success?: string | null
+  } | null,
+  rows?: {
+    total?: string | null,
+    success?: string | null,
+    warning?: string | null,
+    failed?: string | null
+  } | null,
+  importErrors?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refetchDatasource
+
+`connections.refetchDatasource`
+
+Refetch Data in Zoho Analytics.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoanalytics.api.connections.refetchDatasource({ workspace_id: '35130000001055707', view_id: '35130000001055707', organization_id: '55522777' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `view_id` | `string` | Yes | ID of the view. |
+| `CONFIG` | `object` | No | JSONObject with the datasource credentials used to refetch data for the specified view. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  isFullFetch?: true | false,
+  userName?: string,
+  password?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoAnalytics accepted the call; it answered with no body. |
+
+
+
+---
+
+## syncDatasource
+
+`connections.syncDatasource`
+
+Sync Data in Zoho Analytics.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoanalytics.api.connections.syncDatasource({ workspace_id: '35130000001055707', datasource_id: '3888833000000114027', organization_id: '55522777' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `datasource_id` | `string` | Yes | ID of the datasource. |
+| `CONFIG` | `object` | No | JSONObject with configuration to initiate a data sync for the specified datasource. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  userName?: string,
+  password?: string,
+  syncIntervalId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoAnalytics accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateDatasource
+
+`connections.updateDatasource`
+
+Update Datasource Connection.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoanalytics.api.connections.updateDatasource({
+	workspace_id: '35130000001055707',
+	datasource_id: '3888833000000114027',
+	CONFIG: { serviceName: 'AMAZON RDS', hostName: 'Zylker Orders', userName: 'jason18' },
+	organization_id: '55522777',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `datasource_id` | `string` | Yes | ID of the datasource. |
+| `CONFIG` | `object` | Yes | JSONObject with the connection details of the specified datasource. This is a full replace, not a patch - attributes that are omitted are reset to their defaults rather than preserved, so resend the complete connection definition. Applies only to database style datasources. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  serviceName: AMAZON RDS | AMAZON REDSHIFT | MICROSOFT AZURE | GOOGLE CLOUD SQL | HEROKU POSTGRESQL | LOCAL DATABASE | SNOWFLAKE | AMAZON ATHENA | GOOGLE BIG QUERY | PANOPLY | RACKSPACE CLOUD | IBM CLOUD | ORACLE CLOUD | OTHER CLOUD SERVICES | MONGODB ATLAS | AMAZON DOCUMENTDB | SINGLESTORE | DIGITALOCEAN | AMAZON LIGHTSAIL | YELLOWBRICK | DATABRICKS,
+  databaseType?: AMAZON ATHENA | AMAZON AURORA MYSQL | AMAZON AURORA POSTGRESQL | AMAZON DOCUMENTDB | AMAZON VECTOR | CACHE | CLICKHOUSE | COSMOS DB | CUBRID | DATABRICKS | DB2 | DENODO | DERBY | DREMIO | DRUID | EXASOL | FILEMAKER | GOOGLE BIG QUERY | GREENPLUM | H2 | HEROKU POSTGRESQL | HFSQL | HIVE | HSQL | INFORMIX | INGRES | JDBC CONNECTION | LOCALFILE | MARIADB | MEMSQL | MONGODB | MONGODB BI CONNECTOR | MYSQL | ODBC CONNECTION | OLEDB CONNECTION | ORACLE | PERVASIVE | POSTGRESQL | PRESTO DB | PROGRESS OPENEDGE | REDSHIFT | SAP HANA | SINGLESTORE | SNOWFLAKE | SQL DATABASE | SQL MANAGED INSTANCE | SQLITE | SQLSERVER | SYBASE | SYNAPSE ANALYTICS | TERADATA | TRINO | VERTICA | WINDOWS AUTHENTICATION | YUGABYTEDB,
+  hostName: string,
+  port?: number,
+  userName: string,
+  password?: string,
+  cloudDatabaseName?: string,
+  instanceName?: string,
+  schemaName?: string,
+  s3OutputLocation?: string,
+  warehouseName?: string,
+  sId?: string,
+  projectId?: string,
+  catalogName?: string,
+  httpPath?: string,
+  workgroupName?: string,
+  dataLocation?: string,
+  connectionString?: string,
+  authSource?: string,
+  connType?: 1 | 2,
+  refreshToken?: string,
+  accessToken?: string,
+  useSSL?: true | false,
+  useSSLCertificate?: true | false,
+  useSSH?: true | false,
+  sshTunnelHost?: string,
+  sshTunnelPort?: number,
+  sshTunnelUsername?: string,
+  sshTunnelPassword?: string,
+  sshTunnelAuthType?: 0 | 1
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoAnalytics accepted the call; it answered with no body. |
+
+
+
+---
+

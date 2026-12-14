@@ -1,0 +1,286 @@
+---
+title: "Lob API: Bank Accounts"
+sidebarTitle: "Bank Accounts"
+description: "Lob API reference for Bank Accounts: 5 `lob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lob API reference](/plugins/lob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`bankAccounts.create`
+
+Add a US bank account for checks. Lob sends micro-deposits that bankAccounts.verify confirms
+
+**Risk:** `write`
+
+```ts
+await corsair.lob.api.bankAccounts.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `routing_number` | `string` | Yes | — |
+| `account_number` | `string` | Yes | — |
+| `account_type` | `company \| individual` | Yes | — |
+| `signatory` | `string` | Yes | Name of the person who signs checks drawn on it. |
+| `check_template` | `common \| jpm` | No | — |
+| `fractional_routing_number` | `string` | No | — |
+| `city` | `string` | No | — |
+| `state` | `string` | No | — |
+| `zipcode` | `string` | No | — |
+| `description` | `string` | No | — |
+| `metadata` | `Record<string, string>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `routing_number` | `string \| null` | No | — |
+| `account_number` | `string \| null` | No | — |
+| `account_type` | `string \| null` | No | — |
+| `signatory` | `string \| null` | No | — |
+| `check_template` | `string \| null` | No | — |
+| `fractional_routing_number` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `zipcode` | `string \| null` | No | — |
+| `signature_url` | `string \| null` | No | — |
+| `bank_name` | `string \| null` | No | — |
+| `verified` | `boolean \| null` | No | — |
+| `microdeposit_type` | `string \| null` | No | amounts or descriptor_code. |
+
+
+
+---
+
+## delete
+
+`bankAccounts.delete`
+
+Permanently delete a bank account. Checks can no longer draw on it
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lob.api.bankAccounts.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The bank account's ID, prefixed with bank_. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`bankAccounts.get`
+
+Read one bank account by its bank_ ID, including whether it is verified
+
+**Risk:** `read`
+
+```ts
+await corsair.lob.api.bankAccounts.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The bank account's ID, prefixed with bank_. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `routing_number` | `string \| null` | No | — |
+| `account_number` | `string \| null` | No | — |
+| `account_type` | `string \| null` | No | — |
+| `signatory` | `string \| null` | No | — |
+| `check_template` | `string \| null` | No | — |
+| `fractional_routing_number` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `zipcode` | `string \| null` | No | — |
+| `signature_url` | `string \| null` | No | — |
+| `bank_name` | `string \| null` | No | — |
+| `verified` | `boolean \| null` | No | — |
+| `microdeposit_type` | `string \| null` | No | amounts or descriptor_code. |
+
+
+
+---
+
+## list
+
+`bankAccounts.list`
+
+Page through bank accounts with cursors, date and metadata filters
+
+**Risk:** `read`
+
+```ts
+await corsair.lob.api.bankAccounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Rows per page, 1-100. Defaults to 10. |
+| `before` | `string` | No | Cursor from previous_url: rows before this one. |
+| `after` | `string` | No | Cursor from next_url: rows after this one. |
+| `include` | `total_count[]` | No | Pass ['total_count'] to have total_count filled in. |
+| `date_created` | `object` | No | — |
+| `metadata` | `Record<string, string>` | No | Only rows whose metadata carries every given key and value. |
+
+<AccordionGroup>
+<Accordion title="date_created full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `next_url` | `string \| null` | No | Pre-built URL for the next page; null on the last page. |
+| `previous_url` | `string \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `total_count` | `number \| null` | No | Present when the request passed include: ['total_count']. |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  description?: string | null,
+  metadata?: Record<string, string> | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  deleted?: boolean | null,
+  object?: string | null,
+  routing_number?: string | null,
+  account_number?: string | null,
+  account_type?: string | null,
+  signatory?: string | null,
+  check_template?: string | null,
+  fractional_routing_number?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zipcode?: string | null,
+  signature_url?: string | null,
+  bank_name?: string | null,
+  verified?: boolean | null,
+  microdeposit_type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verify
+
+`bankAccounts.verify`
+
+Verify a bank account with its two micro-deposit amounts or its descriptor code
+
+**Risk:** `write`
+
+```ts
+await corsair.lob.api.bankAccounts.verify({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The bank account's ID, prefixed with bank_. |
+| `amounts` | `number[]` | No | The two micro-deposit amounts in cents, when microdeposit_type is amounts. |
+| `descriptor_code` | `string` | No | The 6-character code from the deposit, when microdeposit_type is descriptor_code. |
+
+Pass the two micro-deposit `amounts` in cents, or the six-character `descriptor_code` (starts with SM), depending on the account's `microdeposit_type`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `routing_number` | `string \| null` | No | — |
+| `account_number` | `string \| null` | No | — |
+| `account_type` | `string \| null` | No | — |
+| `signatory` | `string \| null` | No | — |
+| `check_template` | `string \| null` | No | — |
+| `fractional_routing_number` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `zipcode` | `string \| null` | No | — |
+| `signature_url` | `string \| null` | No | — |
+| `bank_name` | `string \| null` | No | — |
+| `verified` | `boolean \| null` | No | — |
+| `microdeposit_type` | `string \| null` | No | amounts or descriptor_code. |
+
+
+
+---
+

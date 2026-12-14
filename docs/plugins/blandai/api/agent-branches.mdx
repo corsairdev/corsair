@@ -1,0 +1,404 @@
+---
+title: "Bland AI API: Agent Branches"
+sidebarTitle: "Agent Branches"
+description: "Bland AI API reference for Agent Branches: 6 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`agentBranches.create`
+
+Create a branch off the agent's dev head.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.agentBranches.create({ agent_id: 'f4f9fe3f-a996-49a6-934d-6b78b144d43b', name: 'billing-questions' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. |
+| `name` | `string` | Yes | The branch name. Trimmed, then must be 1 to 64 characters using only letters, numbers, dots, underscores, and dashes. The names `dev`, `latest`, `staging`, and `production` (any casing) and anything shaped like a version number (for example `1.2.0`) are reserved for version selectors. Any of these problems returns `400 INVALID_NAME` with a message naming the rule. Returns `409 BRANCH_EXISTS` when an open branch already has this name; names of merged or deleted branches can be reused. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The new branch. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  agent_id?: string | null,
+  name?: string | null,
+  base_version_id?: string | null | null,
+  created_by?: string | null | null,
+  created_at?: string | null,
+  behind?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`agentBranches.delete`
+
+Abandon an open branch without merging it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.agentBranches.delete({ agent_id: 'fe16b944-1d94-46bd-ba4a-7360aa311ded', branch_id: '69e0956d-561e-4c3a-8b6b-d60a84c928b4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. |
+| `branch_id` | `string` | Yes | The branch's unique identifier. Returns `404 BRANCH_NOT_FOUND` if the branch does not belong to this agent or has already been merged or deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`agentBranches.list`
+
+List an agent's open branches.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.agentBranches.list({ agent_id: 'fe16b944-1d94-46bd-ba4a-7360aa311ded' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of branch objects ordered by `created_at` ascending. Empty when the agent has no open branches. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  agent_id?: string | null,
+  name?: string | null,
+  base_version_id?: string | null | null,
+  created_by?: string | null | null,
+  created_at?: string | null,
+  behind?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## merge
+
+`agentBranches.merge`
+
+Fast-forward a branch into the agent's dev timeline.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.agentBranches.merge({ agent_id: 'a724172e-d676-42f3-8566-29f04e9c1a89', branch_id: '69e0956d-561e-4c3a-8b6b-d60a84c928b4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. |
+| `branch_id` | `string` | Yes | The branch's unique identifier. Must be an open branch on this agent, and must have at least one version saved to it; a branch with no saves of its own returns `400 NO_CHANGES`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  version?: {
+    id?: string | null,
+    org_id?: string | null,
+    agent_id?: string | null,
+    branch_id?: any | null | null,
+    snapshot?: {
+      behavior?: {
+        nodes?: {
+          id?: string | null,
+          position?: {
+            x?: number | null,
+            y?: number | null
+          } | null,
+          data?: {
+            name?: string | null,
+            rule?: string | null
+          } | null
+        }[] | null,
+        edges?: any[] | null
+      } | null,
+      settings?: {
+        displayName?: string | null,
+        systemPrompt?: string | null,
+        voice?: string | null,
+        languages?: string[] | null
+      } | null,
+      contact?: {
+        inboundNumbers?: any[] | null
+      } | null
+    } | null,
+    name?: any | null | null,
+    created_via?: string | null,
+    revision?: number | null,
+    created_by?: string | null | null,
+    created_at?: string | null
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewRebase
+
+`agentBranches.previewRebase`
+
+Preview a branch rebase onto the current dev head.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.agentBranches.previewRebase({ agent_id: 'fe16b944-1d94-46bd-ba4a-7360aa311ded', branch_id: '69e0956d-561e-4c3a-8b6b-d60a84c928b4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. |
+| `branch_id` | `string` | Yes | The branch's unique identifier. Must be an open branch on this agent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  dev_head_version_id?: string | null | null,
+  up_to_date?: boolean | null,
+  auto_merged?: number | null,
+  changes?: {
+    id?: string | null,
+    kind?: string | null,
+    key?: string | null,
+    path?: string | null,
+    path_labels?: string[] | null,
+    label?: string | null,
+    base?: string | null,
+    theirs?: string | null
+  }[] | null,
+  conflicts?: {
+    id?: string | null,
+    kind?: string | null,
+    key?: string | null,
+    path?: string | null,
+    path_labels?: any[] | null,
+    label?: string | null,
+    base?: string | null,
+    theirs?: string | null,
+    ours?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rebase
+
+`agentBranches.rebase`
+
+Rebase a branch onto the dev head with resolutions.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.agentBranches.rebase({ agent_id: '4f2abf11-7131-4935-9b8a-aa92cc4447c8', branch_id: '69e0956d-561e-4c3a-8b6b-d60a84c928b4', dev_head_version_id: '50dc2b1d-854f-4403-8c26-e845238cc03b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. |
+| `branch_id` | `string` | Yes | The branch's unique identifier. Must be an open branch on this agent. |
+| `dev_head_version_id` | `string \| null` | Yes | The `dev_head_version_id` returned by the preview, passed unchanged (including `null` when the preview returned `null`). If dev has gained a version since, the request returns `409 REBASE_STALE`; preview again and retry. Omitting the field is treated as `null` and fails the same way whenever dev has any version. |
+| `resolutions` | `object` | No | Map from conflict `id` (as reported by the preview) to how to settle it. Each value is one of: - `"ours"`: keep the branch's value. - `"theirs"`: take dev's value. - `{ "value": ... }`: write this value in place of both. Any JSON value is accepted; the merged configuration is validated as a whole before it is saved. Any other shape returns `400 INVALID_RESOLUTIONS` and nothing is written. Every conflict the merge finds must be covered, or the request returns `400 UNRESOLVED_CONFLICTS` and nothing is written. That error does not list which conflicts are outstanding, so build your resolutions from [Preview Agent Branch Rebase](https://docs.bland.ai/api-v2/post/agents-id-branches-branch-id-rebase-preview), which returns the full conflict set. Omit when the preview reported no conflicts. |
+
+<AccordionGroup>
+<Accordion title="resolutions full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  version?: {
+    id?: string | null,
+    org_id?: string | null,
+    agent_id?: string | null,
+    branch_id?: string | null,
+    snapshot?: {
+      behavior?: {
+        nodes?: {
+          id?: string | null,
+          position?: {
+            x?: number | null,
+            y?: number | null
+          } | null,
+          data?: {
+            name?: string | null,
+            rule?: string | null
+          } | null
+        }[] | null,
+        edges?: any[] | null
+      } | null,
+      settings?: {
+        displayName?: string | null,
+        systemPrompt?: string | null,
+        voice?: string | null,
+        languages?: string[] | null
+      } | null,
+      contact?: {
+        inboundNumbers?: any[] | null
+      } | null
+    } | null,
+    name?: any | null | null,
+    created_via?: string | null,
+    revision?: number | null,
+    created_by?: string | null | null,
+    created_at?: string | null
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

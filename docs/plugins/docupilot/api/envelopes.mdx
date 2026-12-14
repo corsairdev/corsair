@@ -1,0 +1,847 @@
+---
+title: "Docupilot API: Envelopes"
+sidebarTitle: "Envelopes"
+description: "Docupilot API reference for Envelopes: 17 `docupilot.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Docupilot API reference](/plugins/docupilot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`envelopes.cancel`
+
+Cancel an eSignature envelope and stop the signing workflow.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.docupilot.api.envelopes.cancel({ id: '1', reason: 'Superseded by the revised agreement' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+| `id` | `string` | Yes | — |
+| `reason` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Docupilot accepted the call; it answered with no body. |
+
+
+
+---
+
+## countByStatus
+
+`envelopes.countByStatus`
+
+Get envelope count grouped by status.
+
+**Risk:** `read`
+
+```ts
+await corsair.docupilot.api.envelopes.countByStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `number \| null` | No | — |
+| `pending` | `number \| null` | No | — |
+| `voided` | `number \| null` | No | — |
+| `declined` | `number \| null` | No | — |
+| `completed` | `number \| null` | No | — |
+
+
+
+---
+
+## create
+
+`envelopes.create`
+
+Create a new envelope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.docupilot.api.envelopes.create({
+	attachments: [{ base64: 'JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSA+PgplbmRvYmoKeHJlZgowIDQKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTggMDAwMDAgbiAKMDAwMDAwMDExNSAwMDAwMCBuIAp0cmFpbGVyCjw8IC9TaXplIDQgL1Jvb3QgMSAwIFIgPj4Kc3RhcnR4cmVmCjE4NgolJUVPRgo=', filename: 'signature-request.pdf', contentType: 'application/pdf' }],
+	name: 'Supplier agreement for signature',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+| `name` | `string` | Yes | — |
+| `attachments` | `object[]` | Yes | — |
+| `folder` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `pending_signers_count` | `number \| null` | No | — |
+| `is_waiting_for_me` | `boolean \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `envelope_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `cc` | `string[] \| null` | No | — |
+| `sequenced_signing` | `boolean \| null` | No | — |
+| `expiry` | `string \| null \| null` | No | — |
+| `first_reminder` | `string \| null \| null` | No | ex: P3D to send first reminders after 3 days of sending invite |
+| `reminder_frequency` | `string \| null \| null` | No | ex: P3D to send follow up reminders every 3 days |
+| `warn_before` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `completed_at` | `string \| null \| null` | No | — |
+| `deleted_at` | `string \| null \| null` | No | — |
+| `archived_at` | `string \| null \| null` | No | — |
+| `declined_at` | `string \| null \| null` | No | — |
+| `voided_at` | `string \| null \| null` | No | — |
+| `reason` | `string \| string \| null \| null` | No | ex: Reason for Declining or Voiding provided by signer or sender respectively |
+| `sender` | `number \| null` | No | — |
+| `voided_by` | `number \| null \| null` | No | — |
+| `updated_by` | `number \| null \| null` | No | — |
+| `folder` | `number \| null \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`envelopes.delete`
+
+Permanently delete an envelope from the trash.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.docupilot.api.envelopes.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Docupilot accepted the call; it answered with no body. |
+
+
+
+---
+
+## export
+
+`envelopes.export`
+
+Export envelope documents.
+
+**Risk:** `read`
+
+```ts
+await corsair.docupilot.api.envelopes.export({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+| `audit_trail_mode` | `send_separately \| do_not_send \| append_to_combined_pdf` | No | Defaults to the workspace e-sign audit log setting. |
+| `document_mode` | `send_separately \| combine_into_one_pdf` | No | Defaults to the workspace e-sign document delivery setting. |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`envelopes.get`
+
+Retrieve the details of an envelope.
+
+**Risk:** `read`
+
+```ts
+await corsair.docupilot.api.envelopes.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `documents` | `object[] \| null` | No | — |
+| `recipients` | `object[] \| null` | No | — |
+| `envelope_id` | `string \| null` | No | — |
+| `sn_envelope_id` | `string \| null \| null` | No | — |
+| `sn_invite_id` | `string \| null \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `cc` | `string[] \| null` | No | — |
+| `sequenced_signing` | `boolean \| null` | No | — |
+| `expiry` | `string \| null \| null` | No | — |
+| `first_reminder` | `string \| null \| null` | No | ex: P3D to send first reminders after 3 days of sending invite |
+| `reminder_frequency` | `string \| null \| null` | No | ex: P3D to send follow up reminders every 3 days |
+| `warn_before` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `completed_at` | `string \| null \| null` | No | — |
+| `deleted_at` | `string \| null \| null` | No | — |
+| `archived_at` | `string \| null \| null` | No | — |
+| `declined_at` | `string \| null \| null` | No | — |
+| `voided_at` | `string \| null \| null` | No | — |
+| `reason` | `string \| string \| null \| null` | No | ex: Reason for Declining or Voiding provided by signer or sender respectively |
+| `source` | `number \| null` | No | — |
+| `workspace` | `number \| null` | No | — |
+| `sender` | `number \| null` | No | — |
+| `voided_by` | `number \| null \| null` | No | — |
+| `updated_by` | `number \| null \| null` | No | — |
+| `folder` | `number \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="documents full type">
+
+```text
+{
+  id?: number | null,
+  document_name?: string | null,
+  fields_meta?: Record<string, any> | null | null,
+  order?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  id?: number | null,
+  recipient_id?: string | null,
+  email_address?: string | null,
+  subject?: string | null,
+  email_body?: string | null,
+  name?: string | null,
+  order?: number | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  invited_at?: string | null | null,
+  last_reminded_at?: string | null | null,
+  completed_at?: string | null | null,
+  workspace?: number | null,
+  envelope?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHistory
+
+`envelopes.getHistory`
+
+List the recorded events and actions for an eSignature envelope.
+
+**Risk:** `read`
+
+```ts
+await corsair.docupilot.api.envelopes.getHistory({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `envelope_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `cc` | `string[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `signers` | `string[] \| null` | No | — |
+| `history` | `object[] \| null` | No | — |
+| `sender_email` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="history full type">
+
+```text
+{
+  id?: number | null,
+  event_name?: string | null,
+  event_meta?: Record<string, any> | null | null,
+  server_time?: string | null,
+  client_time?: string | null,
+  ip_address?: string | null | null,
+  created_at?: string | null,
+  actor?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getResponses
+
+`envelopes.getResponses`
+
+Get consolidated field responses for an envelope.
+
+**Risk:** `read`
+
+```ts
+await corsair.docupilot.api.envelopes.getResponses({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+| `id` | `string` | Yes | — |
+| `recipient_id` | `string` | No | Filter responses by recipient id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  signer_id?: string | null,
+  document_id?: string | null | null,
+  name?: string | null,
+  type?: string | null,
+  value?: string | null | null,
+  file_name?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSigningLink
+
+`envelopes.getSigningLink`
+
+Get signing link for the envelope (sender self-sign).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.docupilot.api.envelopes.getSigningLink({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signing_link` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`envelopes.list`
+
+Get list of envelopes.
+
+**Risk:** `read`
+
+```ts
+await corsair.docupilot.api.envelopes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+| `folder` | `number` | No | Filter by folder id |
+| `ordering` | `string` | No | Which field to use when ordering the results. |
+| `page` | `number` | No | A page number within the paginated result set. |
+| `search` | `string` | No | A search term. |
+| `status` | `(completed \| created \| declined \| pending \| voided \| waiting_for_me)[]` | No | Filter by status |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+| `next` | `string \| null \| null` | No | — |
+| `previous` | `string \| null \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | null,
+  pending_signers_count?: number | null,
+  is_waiting_for_me?: boolean | null,
+  source?: string | null,
+  envelope_id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  cc?: string[] | null,
+  sequenced_signing?: boolean | null,
+  expiry?: string | null | null,
+  first_reminder?: string | null | null,
+  reminder_frequency?: string | null | null,
+  warn_before?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  completed_at?: string | null | null,
+  deleted_at?: string | null | null,
+  archived_at?: string | null | null,
+  declined_at?: string | null | null,
+  voided_at?: string | null | null,
+  reason?: string | string | null | null,
+  sender?: number | null,
+  voided_by?: number | null | null,
+  updated_by?: number | null | null,
+  folder?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTrash
+
+`envelopes.listTrash`
+
+List all envelopes in trash.
+
+**Risk:** `read`
+
+```ts
+await corsair.docupilot.api.envelopes.listTrash({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+| `next` | `string \| null \| null` | No | — |
+| `previous` | `string \| null \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | null,
+  pending_signers_count?: number | null,
+  is_waiting_for_me?: boolean | null,
+  source?: string | null,
+  envelope_id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  cc?: string[] | null,
+  sequenced_signing?: boolean | null,
+  expiry?: string | null | null,
+  first_reminder?: string | null | null,
+  reminder_frequency?: string | null | null,
+  warn_before?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  completed_at?: string | null | null,
+  deleted_at?: string | null | null,
+  archived_at?: string | null | null,
+  declined_at?: string | null | null,
+  voided_at?: string | null | null,
+  reason?: string | string | null | null,
+  sender?: number | null,
+  voided_by?: number | null | null,
+  updated_by?: number | null | null,
+  folder?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`envelopes.restore`
+
+Restore an envelope from the trash.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.docupilot.api.envelopes.restore({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `pending_signers_count` | `number \| null` | No | — |
+| `is_waiting_for_me` | `boolean \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `envelope_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `cc` | `string[] \| null` | No | — |
+| `sequenced_signing` | `boolean \| null` | No | — |
+| `expiry` | `string \| null \| null` | No | — |
+| `first_reminder` | `string \| null \| null` | No | ex: P3D to send first reminders after 3 days of sending invite |
+| `reminder_frequency` | `string \| null \| null` | No | ex: P3D to send follow up reminders every 3 days |
+| `warn_before` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `completed_at` | `string \| null \| null` | No | — |
+| `deleted_at` | `string \| null \| null` | No | — |
+| `archived_at` | `string \| null \| null` | No | — |
+| `declined_at` | `string \| null \| null` | No | — |
+| `voided_at` | `string \| null \| null` | No | — |
+| `reason` | `string \| string \| null \| null` | No | ex: Reason for Declining or Voiding provided by signer or sender respectively |
+| `sender` | `number \| null` | No | — |
+| `voided_by` | `number \| null \| null` | No | — |
+| `updated_by` | `number \| null \| null` | No | — |
+| `folder` | `number \| null \| null` | No | — |
+
+
+
+---
+
+## send
+
+`envelopes.send`
+
+Send an Envelope. Sending an envelope uses one eSignature credit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.docupilot.api.envelopes.send({ id: '1', use_default_reminders: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+| `id` | `string` | Yes | — |
+| `expiry` | `string` | No | Expiry date and time for the envelope |
+| `first_reminder` | `number \| null` | No | Days after sending invite to send first reminder |
+| `reminder_frequency` | `number \| null` | No | Frequency in days for follow-up reminders |
+| `warn_before` | `string` | No | Days before expiry to send warning |
+| `sequenced_signing` | `boolean` | No | — |
+| `use_default_reminders` | `boolean` | No | — |
+| `cc` | `string[] \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Docupilot accepted the call; it answered with no body. |
+
+
+
+---
+
+## sendCopy
+
+`envelopes.sendCopy`
+
+Email a copy of the envelope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.docupilot.api.envelopes.sendCopy({
+	id: '1',
+	emails: ['ada@example.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+| `id` | `string` | Yes | — |
+| `emails` | `string[] \| null` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Docupilot accepted the call; it answered with no body. |
+
+
+
+---
+
+## sendReminder
+
+`envelopes.sendReminder`
+
+Send a reminder for Envelope Signers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.docupilot.api.envelopes.sendReminder({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Docupilot accepted the call; it answered with no body. |
+
+
+
+---
+
+## trash
+
+`envelopes.trash`
+
+Move envelope to trash.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.docupilot.api.envelopes.trash({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Docupilot accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`envelopes.update`
+
+Update envelope config.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.docupilot.api.envelopes.update({ id: '1', reminder_frequency: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+| `id` | `string` | Yes | — |
+| `expiry` | `string` | No | Expiry date and time for the envelope |
+| `first_reminder` | `number \| null` | No | Days after sending invite to send first reminder |
+| `reminder_frequency` | `number \| null` | No | Frequency in days for follow-up reminders |
+| `warn_before` | `string` | No | Days before expiry to send warning |
+| `sequenced_signing` | `boolean` | No | — |
+| `use_default_reminders` | `boolean` | No | — |
+| `cc` | `string[] \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `pending_signers_count` | `number \| null` | No | — |
+| `is_waiting_for_me` | `boolean \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `envelope_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `cc` | `string[] \| null` | No | — |
+| `sequenced_signing` | `boolean \| null` | No | — |
+| `expiry` | `string \| null \| null` | No | — |
+| `first_reminder` | `string \| null \| null` | No | ex: P3D to send first reminders after 3 days of sending invite |
+| `reminder_frequency` | `string \| null \| null` | No | ex: P3D to send follow up reminders every 3 days |
+| `warn_before` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `completed_at` | `string \| null \| null` | No | — |
+| `deleted_at` | `string \| null \| null` | No | — |
+| `archived_at` | `string \| null \| null` | No | — |
+| `declined_at` | `string \| null \| null` | No | — |
+| `voided_at` | `string \| null \| null` | No | — |
+| `reason` | `string \| string \| null \| null` | No | ex: Reason for Declining or Voiding provided by signer or sender respectively |
+| `sender` | `number \| null` | No | — |
+| `voided_by` | `number \| null \| null` | No | — |
+| `updated_by` | `number \| null \| null` | No | — |
+| `folder` | `number \| null \| null` | No | — |
+
+
+
+---
+

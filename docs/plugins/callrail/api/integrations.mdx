@@ -1,0 +1,239 @@
+---
+title: "CallRail API: Integrations"
+sidebarTitle: "Integrations"
+description: "CallRail API reference for Integrations: 5 `callrail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CallRail API reference](/plugins/callrail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`integrations.create`
+
+Creating an Integration in CallRail.
+
+**Risk:** `write`
+
+```ts
+await corsair.callrail.api.integrations.create({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `company_id` | `string` | No | Unique identifier for the integration object. |
+| `type` | `string` | No | The type of integration represented by the object. One of "Webhooks" or "Custom". |
+| `config` | `object` | No | An object containing specific information about the configuration for the integration. The contents of this object will vary depending on the integration `type`. See the documentation for [Integration Configuration](https://apidocs.callrail.com/v3/configuring-integrations.md). |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `config` | `object \| null` | No | — |
+| `signing_key` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  pre_call_webhook?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`integrations.delete`
+
+Disabling an Integration in CallRail.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.callrail.api.integrations.delete({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', integration_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `integration_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | CallRail accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`integrations.get`
+
+Retrieving a Single Integration in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.integrations.get({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', integration_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `integration_id` | `string` | Yes | — |
+| `fields` | `string` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`integrations.list`
+
+Listing All Integrations in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.integrations.list({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', company_id: 'COM8154748ae6bd4e278a7cddd38a662f4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `company_id` | `string` | Yes | Ensures results contain integrations belonging to a single company. |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `fields` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+| `total_records` | `number \| null` | No | — |
+| `integrations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="integrations full type">
+
+```text
+{
+  id?: number | null,
+  config?: {
+    api_key?: string | null
+  } | null,
+  state?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`integrations.update`
+
+Updating an Integration in CallRail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.callrail.api.integrations.update({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', integration_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `integration_id` | `string` | Yes | — |
+| `fields` | `string` | No | — |
+| `state` | `string` | No | A valid integration state. One of "active", or "disabled". |
+| `config` | `object` | No | An object containing specific information about the configuration for the integration. The contents of this object will vary depending on the integration `type`. See the documentation for [Integration Configuration](https://apidocs.callrail.com/v3/configuring-integrations.md). |
+| `rotate_signing_key` | `boolean` | No | Optional. When `true`, generates a new `signing_key` for the company and replaces the existing one. **Consult [Rotating the Signing Key](https://apidocs.callrail.com/v3/rotating-the-signing-key.md) before executing**. Only valid for Webhooks integrations and returns `400` for other types. Defaults to `false`. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `config` | `object \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  pre_call_webhook?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -282,7 +282,12 @@ const FilesUploadInputSchema = z.object({
 const MessagesDeleteInputSchema = z.object({
 	channel: z.string(),
 	ts: z.string(),
-	as_user: z.boolean().optional(),
+	as_user: z
+		.boolean()
+		.optional()
+		.describe(
+			"Delete with the person's own Slack sign-in instead of the Corsair bot (needed for messages the person wrote). Default false.",
+		),
 });
 
 const MessagesGetPermalinkInputSchema = z.object({
@@ -467,7 +472,12 @@ const PostMessageInputSchema = z.object({
 	unfurl_links: z.boolean().optional(),
 	unfurl_media: z.boolean().optional(),
 	mrkdwn: z.boolean().optional(),
-	as_user: z.boolean().optional(),
+	as_user: z
+		.boolean()
+		.optional()
+		.describe(
+			'Send as the person with their own Slack sign-in, under their name, instead of as the Corsair bot. Default false.',
+		),
 	icon_emoji: z.string().optional(),
 	icon_url: z.string().optional(),
 	username: z.string().optional(),
@@ -495,7 +505,12 @@ const MessagesUpdateInputSchema = z.object({
 	attachments: z.array(z.record(z.string(), z.unknown())).optional(),
 	parse: z.enum(['full', 'none']).optional(),
 	link_names: z.boolean().optional(),
-	as_user: z.boolean().optional(),
+	as_user: z
+		.boolean()
+		.optional()
+		.describe(
+			"Edit with the person's own Slack sign-in instead of the Corsair bot (needed for messages the person wrote). Default false.",
+		),
 	file_ids: z.array(z.string()).optional(),
 	reply_broadcast: z.boolean().optional(),
 	metadata: z

@@ -1,0 +1,360 @@
+---
+title: "Phrase Strings API: Key Links"
+sidebarTitle: "Key Links"
+description: "Phrase Strings API reference for Key Links: 4 `phrase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Phrase Strings API reference](/plugins/phrase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`keyLinks.create`
+
+Designates a translation key as a parent and links one or more child keys to it. Once linked, child keys receive a special reference marker as their translation content, signalling that their translations are derived from the parent. Use this when you want to group related keys — for example, a short label and its long-form variant — so translators see them in context together. Pass an empty child_key_ids array to mark the key as a parent without linking any children yet. Both the parent key and every child key must belong to the main project; branch keys cannot participate in key links. A child key can have at most one parent at a time; attempting to link a child that already has a parent returns a 422 error with code CHILD_IS_ALREADY_LINKED. Parent and child key plurality must match — linking a plural child to a non-plural parent (or vice versa) also returns a 422.
+
+**Risk:** `write`
+
+```ts
+await corsair.phrase.api.keyLinks.create({
+	project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d',
+	id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0',
+	child_key_ids: ['5d7f9b1d3f5a7c9e1b3d5f7a9c1e3a5b'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `id` | `string` | Yes | Parent Translation Key ID |
+| `child_key_ids` | `string[]` | Yes | Codes of the keys to link as children. Pass an empty array to mark the parent key without linking any children. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | The timestamp when the link was created. |
+| `updated_at` | `string \| null` | No | The timestamp when the link was last updated. |
+| `created_by` | `object \| null` | No | — |
+| `updated_by` | `object \| null` | No | — |
+| `account` | `object \| null` | No | — |
+| `parent` | `object \| null` | No | — |
+| `children` | `object[] \| null` | No | The child translation keys linked to the parent. |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updated_by full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="account full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  slug?: string | null,
+  company?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  company_logo_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parent full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  plural?: boolean | null,
+  use_ordinal_rules?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="children full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  plural?: boolean | null,
+  use_ordinal_rules?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`keyLinks.delete`
+
+Removes a single child key from a parent key's link group. A link group is the relationship model that keeps child keys synchronized with a parent: while linked, a child key's translations are derived from the parent's content. When you call this endpoint, the child key leaves the group and becomes independent — its existing translations are updated with the parent's current content and then marked unverified, signalling that reviewers should confirm the content is still appropriate for the child's context. Use this endpoint when you need to detach one specific child key while keeping other children linked. To detach multiple children at once, use the batch unlink endpoint. This operation is only available on main projects. It returns 422 when the child key is not currently linked to the specified parent key, or when a translation update fails during the unlink process.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.phrase.api.keyLinks.delete({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0', child_key_id: '1234abcd1234cdef1234abcd1234cdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `id` | `string` | Yes | Parent Translation Key ID |
+| `child_key_id` | `string` | Yes | The ID of the child translation key to unlink from the parent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Phrase Strings accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteMany
+
+`keyLinks.deleteMany`
+
+Removes one or more child keys from a parent key's linked-key group, or dissolves the entire group by setting unlink_parent to true. Use this when you need to detach specific child keys from a shared translation source, or to fully break apart a linked-key group so each key manages its own translations independently. When child keys are unlinked, their translations are updated with a copy of the parent's current content (strategy keep_content, the default) or cleared (strategy remove_content). This operation is only available on main projects. It returns 422 when a child key in `child_key_ids` is not currently linked to the parent, or when a translation update fails while unlinking.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.phrase.api.keyLinks.deleteMany({
+	project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d',
+	id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0',
+	child_key_ids: ['5d7f9b1d3f5a7c9e1b3d5f7a9c1e3a5b'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `id` | `string` | Yes | Parent Translation Key ID |
+| `child_key_ids` | `string[]` | Yes | Codes of the child keys to unlink. Required when unlink_parent is false or omitted. Ignored when unlink_parent is true. |
+| `unlink_parent` | `boolean` | No | When true, dissolves the entire linked-key group by unlinking all children and removing the group. The child_key_ids field is ignored when this is set to true. |
+| `strategy` | `keep_content \| remove_content` | No | Controls what happens to child key translation content after unlinking. keep_content (default) copies the parent translation into each child; remove_content clears each child translation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | The timestamp when the link was created. |
+| `updated_at` | `string \| null` | No | The timestamp when the link was last updated. |
+| `created_by` | `object \| null` | No | — |
+| `updated_by` | `object \| null` | No | — |
+| `account` | `object \| null` | No | — |
+| `parent` | `object \| null` | No | — |
+| `children` | `object[] \| null` | No | The child translation keys linked to the parent. |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updated_by full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="account full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  slug?: string | null,
+  company?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  company_logo_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parent full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  plural?: boolean | null,
+  use_ordinal_rules?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="children full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  plural?: boolean | null,
+  use_ordinal_rules?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`keyLinks.list`
+
+Returns the key link record for a parent key, including all child keys associated with it. Key linking lets translation keys share translations — a child key inherits content from its designated parent. Use this endpoint to inspect which keys are linked under a given parent before unlinking them or auditing translation consistency across related keys. The key identified by `id` must be designated as a parent key (it must have at least one child key linked to it). Listing the links of a key that is not a parent returns 400.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.keyLinks.list({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `id` | `string` | Yes | Parent Translation Key ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | The timestamp when the link was created. |
+| `updated_at` | `string \| null` | No | The timestamp when the link was last updated. |
+| `created_by` | `object \| null` | No | — |
+| `updated_by` | `object \| null` | No | — |
+| `account` | `object \| null` | No | — |
+| `parent` | `object \| null` | No | — |
+| `children` | `object[] \| null` | No | The child translation keys linked to the parent. |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updated_by full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="account full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  slug?: string | null,
+  company?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  company_logo_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parent full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  plural?: boolean | null,
+  use_ordinal_rules?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="children full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  plural?: boolean | null,
+  use_ordinal_rules?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

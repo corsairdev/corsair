@@ -1,0 +1,200 @@
+---
+title: "Procore API: Action Plan Item Assignee Signature"
+sidebarTitle: "Action Plan Item Assignee Signature"
+description: "Procore API reference for Action Plan Item Assignee Signature: 3 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`actionPlanItemAssigneeSignature.create`
+
+Create Action Plan Item Assignee Signature. Create a single Action Plan Item Assignee Signature. Note that only one of `attachment` or `attachment_string` may be passed when creating a signature, not both. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.actionPlanItemAssigneeSignature.create({
+	project_id: 6778,
+	plan_item_assignee_id: 610189,
+	signature: { attachment_id: 42 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `plan_item_assignee_id` | `number` | Yes | Action Plan Item Assignee ID |
+| `auto_close` | `boolean` | No | Whether the Action Plan Item may close on its own when this request leaves it with nothing to wait for (every required signature collected and, with required records enabled, every required record linked). Defaults to `true`. When `false` or `0`, the change is still saved but an item that is not Closed yet moves to In Progress instead of Closed. An item that is already Closed stays Closed. |
+| `signature` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="signature full type">
+
+```text
+{
+  attachment_id: number,
+  upload_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `attachment` | `object \| null` | No | — |
+| `captured_at` | `string \| number \| null` | No | — |
+| `captured_by` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+{
+  id?: number | string | null,
+  content_type?: string | number | null,
+  name?: string | number | null,
+  url?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="captured_by full type">
+
+```text
+{
+  id?: number | string | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null,
+  name?: string | number | null,
+  user_id?: number | string | null,
+  is_employee?: boolean | null,
+  employee_id?: string | number | null | null,
+  login?: string | number | null,
+  updated_at?: string | number | null,
+  vendor?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`actionPlanItemAssigneeSignature.delete`
+
+Delete Action Plan Item Assignee Signature. Delete an Action Plan Item Assignee Signature.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.actionPlanItemAssigneeSignature.delete({ project_id: 6778, plan_item_assignee_id: 610189 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `plan_item_assignee_id` | `number` | Yes | Action Plan Item Assignee ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`actionPlanItemAssigneeSignature.list`
+
+Show Action Plan Item Assignee Signature. Get the details of an Action Plan Item Assignee Signature. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.actionPlanItemAssigneeSignature.list({ project_id: 6778, plan_item_assignee_id: 610189 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `plan_item_assignee_id` | `number` | Yes | Action Plan Item Assignee ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `attachment` | `object \| null` | No | — |
+| `captured_at` | `string \| number \| null` | No | — |
+| `captured_by` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+{
+  id?: number | string | null,
+  content_type?: string | number | null,
+  name?: string | number | null,
+  url?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="captured_by full type">
+
+```text
+{
+  id?: number | string | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null,
+  name?: string | number | null,
+  user_id?: number | string | null,
+  is_employee?: boolean | null,
+  employee_id?: string | number | null | null,
+  login?: string | number | null,
+  updated_at?: string | number | null,
+  vendor?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

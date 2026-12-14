@@ -1,0 +1,624 @@
+---
+title: "PlanetScale API: Keyspaces"
+sidebarTitle: "Keyspaces"
+description: "PlanetScale API reference for Keyspaces: 6 `planetscale.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PlanetScale API reference](/plugins/planetscale/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`keyspaces.create`
+
+Create a keyspace (POST /organizations/&#123;organization&#125;/databases/&#123;database&#125;/branches/&#123;branch&#125;/keyspaces).
+
+**Risk:** `write`
+
+```ts
+await corsair.planetscale.api.keyspaces.create({
+	organization: 'myorg',
+	database: 'bookstore',
+	branch: 'main',
+	name: 'feature-invoices',
+	cluster_size: 'PS-10',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | The name of the organization the branch belongs to |
+| `database` | `string` | Yes | The name of the database the branch belongs to |
+| `branch` | `string` | Yes | The name of the branch |
+| `name` | `string` | Yes | The name of the keyspace |
+| `cluster_size` | `string` | Yes | The database cluster size name (e.g., 'PS_10', 'PS_80'). Use the 'List available cluster sizes' endpoint to get available options for your organization. /v1/organizations/:organization/cluster-size-skus |
+| `extra_replicas` | `number` | No | The number of additional replicas beyond the included default |
+| `shards` | `number` | No | The number of shards. Default: 1 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the keyspace |
+| `name` | `string \| null` | No | Name of the keyspace |
+| `shards` | `number \| null` | No | The number of keyspace shards |
+| `sharded` | `boolean \| null` | No | If the keyspace is sharded |
+| `external` | `boolean \| null` | No | If the keyspace uses an external datasource |
+| `replicas` | `number \| null` | No | Total number of replicas in the keyspace |
+| `extra_replicas` | `number \| null` | No | Number of extra replicas in the keyspace |
+| `created_at` | `string \| null` | No | When the keyspace was created |
+| `updated_at` | `string \| null` | No | When the keyspace was last updated |
+| `cluster_name` | `string \| null` | No | The SKU representing the keyspace cluster size |
+| `cluster_display_name` | `string \| null` | No | The SKU representing the keyspace cluster size for display |
+| `resizing` | `boolean \| null` | No | Is the keyspace currently resizing |
+| `resize_in_progress` | `boolean \| null` | No | True if the keyspace has an unfinished resize request |
+| `resize_pending` | `boolean \| null` | No | Is the keyspace awaiting a resize |
+| `config_change_in_progress` | `boolean \| null` | No | Is the keyspace undergoing a config change |
+| `ready` | `boolean \| null` | No | Is the keyspace provisioned and serving traffic |
+| `metal` | `boolean \| null` | No | Is the keyspace running on metal instances |
+| `default` | `boolean \| null` | No | Is this the default keyspace for the branch |
+| `imported` | `boolean \| null` | No | Is this keyspace used in an import |
+| `vector_pool_allocation` | `number \| null \| null` | No | Percentage of buffer pool memory allocated to vector indexes |
+| `node_ttl_strategy` | `string \| null` | No | Controls when node TTL drains are allowed |
+| `storage` | `object \| null` | No | — |
+| `max_rollout` | `number \| null \| null` | No | The maximum number of shards rolled out in parallel. Null uses the infrastructure default of 1. Effective concurrency is capped at 32. |
+| `replication_durability_constraints` | `object \| null` | No | — |
+| `vreplication_flags` | `object \| null` | No | — |
+| `throttler` | `object \| null` | No | — |
+| `mysqld_options` | `object \| null` | No | MySQL daemon configuration options |
+| `vttablet_options` | `object \| null` | No | VTTablet configuration options |
+
+<AccordionGroup>
+<Accordion title="storage full type">
+
+```text
+{
+  storage_bytes?: number | null,
+  max_storage_bytes?: number | null,
+  max_storage_bytes_managed_by_staff?: boolean | null,
+  disk_scaling_strategy?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replication_durability_constraints full type">
+
+```text
+{
+  strategy?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vreplication_flags full type">
+
+```text
+{
+  optimize_inserts?: boolean | null,
+  allow_no_blob_binlog_row_image?: boolean | null,
+  vplayer_batching?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="throttler full type">
+
+```text
+{
+  enabled?: boolean | null,
+  threshold?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mysqld_options full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="vttablet_options full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`keyspaces.delete`
+
+Delete a keyspace (DELETE /organizations/&#123;organization&#125;/databases/&#123;database&#125;/branches/&#123;branch&#125;/keyspaces/&#123;keyspace&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.planetscale.api.keyspaces.delete({
+	organization: 'myorg',
+	database: 'bookstore',
+	branch: 'main',
+	keyspace: 'commerce',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | The name of the organization the branch belongs to |
+| `database` | `string` | Yes | The name of the database the branch belongs to |
+| `branch` | `string` | Yes | The name of the branch |
+| `keyspace` | `string` | Yes | The name of the keyspace |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PlanetScale accepted the call; it answered with no body. |
+
+
+
+---
+
+## getKeyspace
+
+`keyspaces.getKeyspace`
+
+Get a keyspace (GET /organizations/&#123;organization&#125;/databases/&#123;database&#125;/branches/&#123;branch&#125;/keyspaces/&#123;keyspace&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.planetscale.api.keyspaces.getKeyspace({
+	organization: 'myorg',
+	database: 'bookstore',
+	branch: 'main',
+	keyspace: 'commerce',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | The name of the organization the branch belongs to |
+| `database` | `string` | Yes | The name of the database the branch belongs to |
+| `branch` | `string` | Yes | The name of the branch |
+| `keyspace` | `string` | Yes | The name of the keyspace |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the keyspace |
+| `name` | `string \| null` | No | Name of the keyspace |
+| `shards` | `number \| null` | No | The number of keyspace shards |
+| `sharded` | `boolean \| null` | No | If the keyspace is sharded |
+| `external` | `boolean \| null` | No | If the keyspace uses an external datasource |
+| `replicas` | `number \| null` | No | Total number of replicas in the keyspace |
+| `extra_replicas` | `number \| null` | No | Number of extra replicas in the keyspace |
+| `created_at` | `string \| null` | No | When the keyspace was created |
+| `updated_at` | `string \| null` | No | When the keyspace was last updated |
+| `cluster_name` | `string \| null` | No | The SKU representing the keyspace cluster size |
+| `cluster_display_name` | `string \| null` | No | The SKU representing the keyspace cluster size for display |
+| `resizing` | `boolean \| null` | No | Is the keyspace currently resizing |
+| `resize_in_progress` | `boolean \| null` | No | True if the keyspace has an unfinished resize request |
+| `resize_pending` | `boolean \| null` | No | Is the keyspace awaiting a resize |
+| `config_change_in_progress` | `boolean \| null` | No | Is the keyspace undergoing a config change |
+| `ready` | `boolean \| null` | No | Is the keyspace provisioned and serving traffic |
+| `metal` | `boolean \| null` | No | Is the keyspace running on metal instances |
+| `default` | `boolean \| null` | No | Is this the default keyspace for the branch |
+| `imported` | `boolean \| null` | No | Is this keyspace used in an import |
+| `vector_pool_allocation` | `number \| null \| null` | No | Percentage of buffer pool memory allocated to vector indexes |
+| `node_ttl_strategy` | `string \| null` | No | Controls when node TTL drains are allowed |
+| `storage` | `object \| null` | No | — |
+| `max_rollout` | `number \| null \| null` | No | The maximum number of shards rolled out in parallel. Null uses the infrastructure default of 1. Effective concurrency is capped at 32. |
+| `replication_durability_constraints` | `object \| null` | No | — |
+| `vreplication_flags` | `object \| null` | No | — |
+| `throttler` | `object \| null` | No | — |
+| `mysqld_options` | `object \| null` | No | MySQL daemon configuration options |
+| `vttablet_options` | `object \| null` | No | VTTablet configuration options |
+
+<AccordionGroup>
+<Accordion title="storage full type">
+
+```text
+{
+  storage_bytes?: number | null,
+  max_storage_bytes?: number | null,
+  max_storage_bytes_managed_by_staff?: boolean | null,
+  disk_scaling_strategy?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replication_durability_constraints full type">
+
+```text
+{
+  strategy?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vreplication_flags full type">
+
+```text
+{
+  optimize_inserts?: boolean | null,
+  allow_no_blob_binlog_row_image?: boolean | null,
+  vplayer_batching?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="throttler full type">
+
+```text
+{
+  enabled?: boolean | null,
+  threshold?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mysqld_options full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="vttablet_options full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getKeyspaceRolloutStatus
+
+`keyspaces.getKeyspaceRolloutStatus`
+
+Get keyspace rollout status.
+
+**Risk:** `read`
+
+```ts
+await corsair.planetscale.api.keyspaces.getKeyspaceRolloutStatus({
+	organization: 'myorg',
+	database: 'bookstore',
+	branch: 'main',
+	keyspace: 'commerce',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | The name of the organization the branch belongs to |
+| `database` | `string` | Yes | The name of the database the branch belongs to |
+| `branch` | `string` | Yes | The name of the branch |
+| `keyspace` | `string` | Yes | The name of the keyspace |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the keyspace |
+| `state` | `string \| null` | No | The current state of the rollout at the keyspace level |
+| `shards` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="shards full type">
+
+```text
+{
+  name?: string | null,
+  last_rollout_started_at?: string | null,
+  last_rollout_finished_at?: string | null,
+  state?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`keyspaces.list`
+
+Get keyspaces (GET /organizations/&#123;organization&#125;/databases/&#123;database&#125;/branches/&#123;branch&#125;/keyspaces).
+
+**Risk:** `read`
+
+```ts
+await corsair.planetscale.api.keyspaces.list({ organization: 'myorg', database: 'bookstore', branch: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | The name of the organization the branch belongs to |
+| `database` | `string` | Yes | The name of the database the branch belongs to |
+| `branch` | `string` | Yes | The name of the branch |
+| `page` | `number` | No | If provided, specifies the page offset of returned results |
+| `per_page` | `number` | No | If provided, specifies the number of returned results |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | The response type. Always "list" for paginated responses. |
+| `current_page` | `number \| null` | No | The current page number |
+| `per_page` | `number \| null` | No | The maximum number of results per page |
+| `next_page` | `number \| null \| null` | No | The next page number, or null when this is the last page |
+| `next_page_url` | `string \| null \| null` | No | The next page of results, or null when this is the last page |
+| `prev_page` | `number \| null \| null` | No | The previous page number, or null when this is the first page |
+| `prev_page_url` | `string \| null \| null` | No | The previous page of results, or null when this is the first page |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  shards?: number | null,
+  sharded?: boolean | null,
+  external?: boolean | null,
+  replicas?: number | null,
+  extra_replicas?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  cluster_name?: string | null,
+  cluster_display_name?: string | null,
+  resizing?: boolean | null,
+  resize_in_progress?: boolean | null,
+  resize_pending?: boolean | null,
+  config_change_in_progress?: boolean | null,
+  ready?: boolean | null,
+  metal?: boolean | null,
+  default?: boolean | null,
+  imported?: boolean | null,
+  vector_pool_allocation?: number | null | null,
+  node_ttl_strategy?: string | null,
+  storage?: {
+    storage_bytes?: number | null,
+    max_storage_bytes?: number | null,
+    max_storage_bytes_managed_by_staff?: boolean | null,
+    disk_scaling_strategy?: string | null
+  } | null,
+  max_rollout?: number | null | null,
+  replication_durability_constraints?: {
+    strategy?: string | null | null
+  } | null,
+  vreplication_flags?: {
+    optimize_inserts?: boolean | null,
+    allow_no_blob_binlog_row_image?: boolean | null,
+    vplayer_batching?: boolean | null
+  } | null,
+  throttler?: {
+    enabled?: boolean | null,
+    threshold?: number | null | null
+  } | null,
+  mysqld_options?: {
+  } | null,
+  vttablet_options?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`keyspaces.update`
+
+Configure keyspace settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.planetscale.api.keyspaces.update({
+	organization: 'myorg',
+	database: 'bookstore',
+	branch: 'main',
+	keyspace: 'commerce',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | The name of the organization the branch belongs to |
+| `database` | `string` | Yes | The name of the database the branch belongs to |
+| `branch` | `string` | Yes | The name of the branch |
+| `keyspace` | `string` | Yes | The name of the keyspace |
+| `replication_durability_constraints` | `object` | No | — |
+| `vreplication_flags` | `object` | No | — |
+| `max_rollout` | `number \| null` | No | The maximum number of shards rolled out in parallel, from 1 to 32. Set to null to use the infrastructure default of 1. |
+| `throttler` | `object` | No | — |
+| `storage` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="replication_durability_constraints full type">
+
+```text
+{
+  strategy?: string
+}
+```
+</Accordion>
+
+<Accordion title="vreplication_flags full type">
+
+```text
+{
+  optimize_inserts?: boolean,
+  allow_no_blob_binlog_row_image?: boolean,
+  vplayer_batching?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="throttler full type">
+
+```text
+{
+  enabled?: boolean,
+  threshold?: number
+}
+```
+</Accordion>
+
+<Accordion title="storage full type">
+
+```text
+{
+  disk_scaling_strategy?: grow | disable | shrink,
+  max_storage_bytes?: number,
+  storage_bytes?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the keyspace |
+| `name` | `string \| null` | No | Name of the keyspace |
+| `shards` | `number \| null` | No | The number of keyspace shards |
+| `sharded` | `boolean \| null` | No | If the keyspace is sharded |
+| `external` | `boolean \| null` | No | If the keyspace uses an external datasource |
+| `replicas` | `number \| null` | No | Total number of replicas in the keyspace |
+| `extra_replicas` | `number \| null` | No | Number of extra replicas in the keyspace |
+| `created_at` | `string \| null` | No | When the keyspace was created |
+| `updated_at` | `string \| null` | No | When the keyspace was last updated |
+| `cluster_name` | `string \| null` | No | The SKU representing the keyspace cluster size |
+| `cluster_display_name` | `string \| null` | No | The SKU representing the keyspace cluster size for display |
+| `resizing` | `boolean \| null` | No | Is the keyspace currently resizing |
+| `resize_in_progress` | `boolean \| null` | No | True if the keyspace has an unfinished resize request |
+| `resize_pending` | `boolean \| null` | No | Is the keyspace awaiting a resize |
+| `config_change_in_progress` | `boolean \| null` | No | Is the keyspace undergoing a config change |
+| `ready` | `boolean \| null` | No | Is the keyspace provisioned and serving traffic |
+| `metal` | `boolean \| null` | No | Is the keyspace running on metal instances |
+| `default` | `boolean \| null` | No | Is this the default keyspace for the branch |
+| `imported` | `boolean \| null` | No | Is this keyspace used in an import |
+| `vector_pool_allocation` | `number \| null \| null` | No | Percentage of buffer pool memory allocated to vector indexes |
+| `node_ttl_strategy` | `string \| null` | No | Controls when node TTL drains are allowed |
+| `storage` | `object \| null` | No | — |
+| `max_rollout` | `number \| null \| null` | No | The maximum number of shards rolled out in parallel. Null uses the infrastructure default of 1. Effective concurrency is capped at 32. |
+| `replication_durability_constraints` | `object \| null` | No | — |
+| `vreplication_flags` | `object \| null` | No | — |
+| `throttler` | `object \| null` | No | — |
+| `mysqld_options` | `object \| null` | No | MySQL daemon configuration options |
+| `vttablet_options` | `object \| null` | No | VTTablet configuration options |
+
+<AccordionGroup>
+<Accordion title="storage full type">
+
+```text
+{
+  storage_bytes?: number | null,
+  max_storage_bytes?: number | null,
+  max_storage_bytes_managed_by_staff?: boolean | null,
+  disk_scaling_strategy?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replication_durability_constraints full type">
+
+```text
+{
+  strategy?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vreplication_flags full type">
+
+```text
+{
+  optimize_inserts?: boolean | null,
+  allow_no_blob_binlog_row_image?: boolean | null,
+  vplayer_batching?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="throttler full type">
+
+```text
+{
+  enabled?: boolean | null,
+  threshold?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mysqld_options full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="vttablet_options full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

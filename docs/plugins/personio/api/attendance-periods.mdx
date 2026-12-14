@@ -1,0 +1,392 @@
+---
+title: "Personio API: Attendance Periods"
+sidebarTitle: "Attendance Periods"
+description: "Personio API reference for Attendance Periods: 5 `personio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Personio API reference](/plugins/personio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`attendancePeriods.create`
+
+Create an attendance period and return newly created attendance period ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.personio.api.attendancePeriods.create({
+	person: { id: 'id1234' },
+	type: 'WORK',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skip_approval` | `boolean` | No | If true, skip any approval that this write request would otherwise require. |
+| `person` | `object` | Yes | Person reference by object ID |
+| `type` | `WORK \| BREAK` | Yes | Required valid attendance period type. |
+| `start` | `object` | No | Date time property. |
+| `end` | `object \| null` | No | Date time property. |
+| `comment` | `string` | No | Optional comment to associate with attendance period |
+| `project` | `object` | No | Project reference by object ID. Projects need to have status=ACTIVE. Periods with type=BREAK can't have a project. |
+| `duration` | `string` | No | Duration of the period in RFC3339. Minimum 0, maximum 24h. |
+| `attribution_date` | `string` | No | The date this period is attributed to. |
+
+<AccordionGroup>
+<Accordion title="person full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="start full type">
+
+```text
+{
+  date_time: string
+}
+```
+</Accordion>
+
+<Accordion title="end full type">
+
+```text
+{
+  date_time: string
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | id of the created or updated period, or id of the first created or updated period when more than one period is touched |
+| `affected_periods` | `object[] \| null` | No | list of all created and updated periods as part of this call |
+
+<AccordionGroup>
+<Accordion title="affected_periods full type">
+
+```text
+{
+  id?: string | null,
+  person?: {
+    id?: string | null
+  } | null,
+  type?: string | null,
+  is_auto_generated?: boolean | null,
+  approval?: {
+    status?: string | null
+  } | null,
+  start?: {
+    date_time?: string | null
+  } | null | null,
+  end?: {
+    date_time?: string | null
+  } | null | null,
+  duration?: string | null | null,
+  attribution_date?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  comment?: string | null | null,
+  legacy_break?: number | null,
+  project?: {
+    id?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`attendancePeriods.delete`
+
+Deletes an attendance period by ID.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.personio.api.attendancePeriods.delete({ id: 'id1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Personio accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`attendancePeriods.get`
+
+- Retrieves an attendance period by given attendance period ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.personio.api.attendancePeriods.get({ id: 'id1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `person` | `object \| null` | No | An object reference for a Person. |
+| `type` | `string \| null` | No | Field definition of attendance period types. |
+| `is_auto_generated` | `boolean \| null` | No | Only applies to break periods. Auto generated periods are created by the system based on customer configured break rules. |
+| `approval` | `object \| null` | No | An object reference for approval details. |
+| `start` | `object \| null` | No | Local Date time of when the period started. Null if exact time is unknown. Prefer [duration] if you are only interested in the period's duration. |
+| `end` | `object \| null` | No | Local Date time of when the period ended. Null for open-ended periods or if exact time is unknown. Prefer [duration] if you are only interested in the period's duration. |
+| `duration` | `string \| null \| null` | No | Duration of the period in RFC3339. Null for open-ended periods. Minimum 0, maximum 24h, seconds always 0. |
+| `attribution_date` | `string \| null` | No | The date that the work/break hours of this period are attributed to. This date can be different than both the date of the start and end time of this period, e.g. on overnight shifts. |
+| `created_at` | `string \| null` | No | Date time property |
+| `updated_at` | `string \| null` | No | Date time property |
+| `comment` | `string \| null \| null` | No | — |
+| `legacy_break` | `number \| null` | No | For old periods or created via the V1 API, breaks were modeled as a duration within the work time instead of as separate break periods. This represents a legacy break's duration, in minutes. Omitted entirely when the period has no legacy break. Never present on break type periods. The legacy break has already been deducted from the work period's duration field. |
+| `project` | `object \| null` | No | Project object reference by ID. |
+
+<AccordionGroup>
+<Accordion title="person full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="approval full type">
+
+```text
+{
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="start full type">
+
+```text
+{
+  date_time?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="end full type">
+
+```text
+{
+  date_time?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`attendancePeriods.list`
+
+List attendance periods by given filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.personio.api.attendancePeriods.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The pagination cursor to navigate over to the next list of resources. If you pass a specific limit to your request, or you rely on the default value of the number of resources to be returned, then your subsequent call has to include the cursor in order to retrieve the next list of resources. If cursor is missing, the first page is returned. |
+| `limit` | `number` | No | The maximum number of attendance periods returned per request. |
+| `id` | `string[]` | No | Filter results matching any of the provided attendance periods' ids. |
+| `person.id` | `string[]` | No | Filter results matching any of the provided persons' ids. |
+| `start.date_time.gte` | `string` | No | An RFC3339 date and timestamp without a timezone offset. |
+| `start.date_time.lte` | `string` | No | An RFC3339 date and timestamp without a timezone offset. |
+| `end.date_time.lte` | `string` | No | An RFC3339 date and timestamp without a timezone offset. |
+| `end.date_time.gte` | `string` | No | An RFC3339 date and timestamp without a timezone offset. |
+| `updated_at.gte` | `string` | No | An RFC3339 date and timestamp representing an instant in UTC. A trailing `Z` is accepted (but optional for backwards compatibility reasons, UTC is still assumed then); no other timezone offset is supported. |
+| `updated_at.lte` | `string` | No | An RFC3339 date and timestamp representing an instant in UTC. A trailing `Z` is accepted (but optional for backwards compatibility reasons, UTC is still assumed then); no other timezone offset is supported. |
+| `attribution_date.gte` | `string` | No | Matches attendance periods that are attributed to or after the provided date. |
+| `attribution_date.lte` | `string` | No | Matches attendance periods that are attributed to or before the provided date. |
+| `project.id` | `string[]` | No | Matches attendance periods associated with any of the provided project IDs. |
+| `status` | `PENDING \| CONFIRMED \| REJECTED \| EXPIRED` | No | Status of attendance periods to filter by. `EXPIRED` periods had their approval workflow abandoned before being confirmed or rejected. |
+| `duration_type` | `TIME_RANGE \| DURATION_ONLY \| ALL` | No | Filter attendance periods by how their time was tracked. `TIME_RANGE` matches periods that have a start time (including periods without an end time yet), `DURATION_ONLY` matches periods that only have a duration and an attribution date, `ALL` matches both. Default value is `TIME_RANGE`. Note that also filtering by `start.date_time` or `end.date_time` never matches `DURATION_ONLY` periods. |
+| `sort` | `string` | No | Comma-separated list of fields to sort by. Prefix a field with `-` for descending order. Ascending has nulls last and DESC has nulls first Allowed fields: `person.id`, `start.date_time`, `end.date_time`, `updated_at`, `status`. Default sort order is `person.id,start.date_time,end.date_time` (all ascending). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_data` | `object[] \| null` | No | — |
+| `_meta` | `object \| null` | No | This object represents the metadata information for an object. It's a set of arbitrary key/value attributes such as `links`. |
+
+<AccordionGroup>
+<Accordion title="_data full type">
+
+```text
+{
+  id?: string | null,
+  person?: {
+    id?: string | null
+  } | null,
+  type?: string | null,
+  is_auto_generated?: boolean | null,
+  approval?: {
+    status?: string | null
+  } | null,
+  start?: {
+    date_time?: string | null
+  } | null | null,
+  end?: {
+    date_time?: string | null
+  } | null | null,
+  duration?: string | null | null,
+  attribution_date?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  comment?: string | null | null,
+  legacy_break?: number | null,
+  project?: {
+    id?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+{
+  links?: Record<string, {
+    href?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`attendancePeriods.update`
+
+Update an attendance period by given attendance period ID and return the attendance period ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.personio.api.attendancePeriods.update({
+	id: 'id1234',
+	body: { comment: 'Corrected attendance entry' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `skip_approval` | `boolean` | No | If true, skip any approval that this write request would otherwise require. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  start?: {
+    date_time: string
+  },
+  end?: {
+    date_time: string
+  } | null,
+  duration?: string | null,
+  attribution_date?: string | null,
+  comment?: string | null,
+  project?: {
+    id: string
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Personio accepted the call; it answered with no body. |
+
+
+
+---
+

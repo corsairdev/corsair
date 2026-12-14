@@ -1,0 +1,147 @@
+---
+title: "Channel3 API: Websites"
+sidebarTitle: "Websites"
+description: "Channel3 API reference for Websites: 3 `channel3.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Channel3 API reference](/plugins/channel3/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`websites.get`
+
+Get detailed information about a specific website by its ID or domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.channel3.api.websites.get({ website_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | — |
+| `country` | `US \| GB \| EU \| AU \| CA \| IE \| DE \| AT \| FR \| BE \| IT \| ES \| NL \| SE \| FI \| PT \| CZ \| GR \| RO \| CH \| PL \| null` | No | ISO 3166-1 alpha-2 country code that `best_commission_rate` is scoped to. Defaults to 'US' when unset. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `logo_url` | `string \| null \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `best_commission_rate` | `number \| null` | No | The maximum commission rate for the website in the requested country (default 'US'), as a percentage |
+| `countries` | `string[] \| null` | No | Countries where this website has offers indexed in the catalog. Pass one in the X-Channel3-Country header to get this website's products there. Empty when the website has no products indexed yet. |
+
+
+
+---
+
+## list
+
+`websites.list`
+
+Paginated list of websites, capped at the top 5,000. With `category_ids`, lists the websites selling those categories — best first, each category contributing at most its top 1,000. Access to this endpoint is restricted. To request access, contact support@trychannel3.com. To check whether specific websites are covered, use Search Websites or Website Detail.
+
+**Risk:** `read`
+
+```ts
+await corsair.channel3.api.websites.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Max items per page (1-100). |
+| `cursor` | `string \| null` | No | Pagination cursor returned by a prior call. Omit for the first page. |
+| `category_ids` | `string[] \| null` | No | If provided, only websites selling in these categories will be returned. Accepts category slugs. Categories that do not exist, or that are not available for search, are rejected with a 422. |
+| `country` | `US \| GB \| EU \| AU \| CA \| IE \| DE \| AT \| FR \| BE \| IT \| ES \| NL \| SE \| FI \| PT \| CZ \| GR \| RO \| CH \| PL \| null` | No | ISO 3166-1 alpha-2 country code that `best_commission_rate` is scoped to. Defaults to 'US' when unset. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | List of websites |
+| `next_cursor` | `string \| null \| null` | No | Cursor to fetch the next page of results. Null if no more results. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null | null,
+  url?: string | null,
+  logo_url?: string | null | null,
+  description?: string | null | null,
+  best_commission_rate?: number | null,
+  countries?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`websites.search`
+
+Search websites by retailer name or domain, optionally within categories. Category filtering matches within each category's top 1,000 websites.
+
+**Risk:** `read`
+
+```ts
+await corsair.channel3.api.websites.search({ query: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Free-text query (e.g. 'Nordstrom', 'nike.com'). |
+| `limit` | `number` | No | Maximum number of websites to return. |
+| `category_ids` | `string[] \| null` | No | If provided, only websites selling in these categories will be matched. Accepts category slugs. Categories that do not exist, or that are not available for search, are rejected with a 422. |
+| `country` | `US \| GB \| EU \| AU \| CA \| IE \| DE \| AT \| FR \| BE \| IT \| ES \| NL \| SE \| FI \| PT \| CZ \| GR \| RO \| CH \| PL \| null` | No | ISO 3166-1 alpha-2 country code that `best_commission_rate` is scoped to. Defaults to 'US' when unset. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `websites` | `object[] \| null` | No | Websites matching the query, ordered by relevance. |
+
+<AccordionGroup>
+<Accordion title="websites full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null | null,
+  url?: string | null,
+  logo_url?: string | null | null,
+  description?: string | null | null,
+  best_commission_rate?: number | null,
+  countries?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

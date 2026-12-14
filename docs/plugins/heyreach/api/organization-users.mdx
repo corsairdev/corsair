@@ -1,0 +1,381 @@
+---
+title: "HeyReach API: Organization Users"
+sidebarTitle: "Organization Users"
+description: "HeyReach API reference for Organization Users: 5 `heyreach.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HeyReach API reference](/plugins/heyreach/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`organizationUsers.get`
+
+Get information about a given user.
+
+**Risk:** `read`
+
+```ts
+await corsair.heyreach.api.organizationUsers.get({ userId: 'USRe9d9e29e9b4a4d7f4cddd38a662f4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userDetails` | `object \| null` | No | — |
+| `organizationPermissions` | `object \| null` | No | — |
+| `workspacesPermissions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="userDetails full type">
+
+```text
+{
+  userId?: number | null,
+  name?: string | null,
+  surname?: string | null,
+  email?: string | null,
+  roles?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organizationPermissions full type">
+
+```text
+{
+  userDeactivate?: boolean | null,
+  manageWorkspace?: boolean | null,
+  manageWorkspaceMembers?: boolean | null,
+  viewBilling?: boolean | null,
+  manageBlling?: boolean | null,
+  manageBillingDetails?: boolean | null,
+  accessBillingInvoiceHistoy?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="workspacesPermissions full type">
+
+```text
+{
+  workspaceName?: string | null,
+  workspaceId?: number | null,
+  permissions?: {
+    viewLinkedInSenders?: boolean | null,
+    manageLinkedInSendersSettings?: boolean | null,
+    viewLeadLists?: boolean | null,
+    importEditManageLeadLists?: boolean | null,
+    viewMyNetwork?: boolean | null,
+    viewCampaigns?: boolean | null,
+    editManageCampaigns?: boolean | null,
+    viewLinkedInSenderInboxes?: boolean | null,
+    replyFromLinkedInSenderInboxes?: boolean | null,
+    viewIntegrations?: boolean | null,
+    manageIntegrations?: boolean | null,
+    exportDataToCRMs?: boolean | null,
+    viewNotifications?: boolean | null,
+    manageNotifications?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## inviteAdmins
+
+`organizationUsers.inviteAdmins`
+
+Invite one or multiple users as admins in your organization. The invitation emails will not be sent, only an invitation URL is generated. You can send this URL to the relevant user in order to register them to HeyReach.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heyreach.api.organizationUsers.inviteAdmins({
+	inviterEmail: 'jane.doe@northwind.test',
+	emails: ['jane.doe@northwind.test'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inviterEmail` | `string` | Yes | — |
+| `emails` | `string[]` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  errorCode?: string | null,
+  errorMessage?: string | null,
+  invitationId?: number | null,
+  invitationStatus?: string | null,
+  invitationUrl?: string | null,
+  invitationExpirationTime?: string | null,
+  emailAddress?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## inviteManagers
+
+`organizationUsers.inviteManagers`
+
+Invite one or multiple users as managers in your organization. Manager users are special kind of users that exist outside your organization and are invited to specific workspaces. These users will not be part of you organization and only have access to the specified workspaces. These users are automatically added to your workspace and don't need to register.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heyreach.api.organizationUsers.inviteManagers({
+	inviterEmail: 'jane.doe@northwind.test',
+	emails: ['jane.doe@northwind.test'],
+	workspaceIds: [42],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inviterEmail` | `string` | Yes | — |
+| `emails` | `string[]` | Yes | — |
+| `workspaceIds` | `number[]` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  workspaces?: {
+    workspaceId?: number | null,
+    success?: boolean | null,
+    errorCode?: string | null,
+    errorMessage?: string | null
+  }[] | null,
+  invitationId?: number | null,
+  invitationStatus?: string | null,
+  invitationUrl?: string | null,
+  invitationExpirationTime?: string | null,
+  emailAddress?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## inviteMembers
+
+`organizationUsers.inviteMembers`
+
+Invite one or multiple users in your organization. Specify the relevant permissions for each invited user. The invitation emails will not be sent, only an invitation URL is generated. You can send this URL to the relevant user in order to register them to HeyReach.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heyreach.api.organizationUsers.inviteMembers({
+	inviterEmail: 'jane.doe@northwind.test',
+	workspaceIds: [42],
+	permissions: {
+		viewLinkedInSenders: true,
+		manageLinkedInSendersSettings: true,
+		viewLeadLists: true,
+		importEditManageLeadLists: true,
+		viewMyNetwork: true,
+		viewCampaigns: true,
+		editManageCampaigns: true,
+		viewLinkedInSenderInboxes: true,
+		replyFromLinkedInSenderInboxes: true,
+		viewIntegrations: true,
+		manageIntegrations: true,
+		exportDataToCRMs: true,
+		viewNotifications: true,
+		manageNotifications: true,
+	},
+	emails: ['jane.doe@northwind.test'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inviterEmail` | `string` | Yes | — |
+| `workspaceIds` | `number[]` | Yes | — |
+| `permissions` | `object` | Yes | — |
+| `emails` | `string[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  viewLinkedInSenders: boolean,
+  manageLinkedInSendersSettings: boolean,
+  viewLeadLists: boolean,
+  importEditManageLeadLists: boolean,
+  viewMyNetwork: boolean,
+  viewCampaigns: boolean,
+  editManageCampaigns: boolean,
+  viewLinkedInSenderInboxes: boolean,
+  replyFromLinkedInSenderInboxes: boolean,
+  viewIntegrations: boolean,
+  manageIntegrations: boolean,
+  exportDataToCRMs: boolean,
+  viewNotifications: boolean,
+  manageNotifications: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  workspaces?: {
+    workspaceId?: number | null,
+    success?: boolean | null,
+    errorCode?: string | null,
+    errorMessage?: string | null
+  }[] | null,
+  invitationId?: number | null,
+  invitationStatus?: string | null,
+  invitationUrl?: string | null,
+  invitationExpirationTime?: string | null,
+  emailAddress?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`organizationUsers.list`
+
+Get all existing and invited users in your organization. Filter by role and invitation status.
+
+**Risk:** `read`
+
+```ts
+await corsair.heyreach.api.organizationUsers.list({
+	offset: 0,
+	role: 'Member',
+	invitationStatus: ['Customer kickoff'],
+	limit: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | Yes | — |
+| `role` | `string` | Yes | — |
+| `invitationStatus` | `string[]` | Yes | — |
+| `limit` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  userDetails?: {
+    userId?: number | null,
+    name?: string | null,
+    surname?: string | null,
+    email?: string | null,
+    roles?: string[] | null
+  } | null,
+  userInvitation?: {
+    invitationId?: number | null,
+    invitationStatus?: string | null,
+    invitationUrl?: string | null,
+    expirationTime?: string | null
+  } | null,
+  organizationPermissions?: {
+    userDeactivate?: boolean | null,
+    manageWorkspace?: boolean | null,
+    manageWorkspaceMembers?: boolean | null,
+    viewBilling?: boolean | null,
+    manageBlling?: boolean | null,
+    manageBillingDetails?: boolean | null,
+    accessBillingInvoiceHistoy?: boolean | null
+  } | null,
+  workspacesPermissions?: {
+    workspaceName?: string | null,
+    workspaceId?: number | null,
+    permissions?: {
+      viewLinkedInSenders?: boolean | null,
+      manageLinkedInSendersSettings?: boolean | null,
+      viewLeadLists?: boolean | null,
+      importEditManageLeadLists?: boolean | null,
+      viewMyNetwork?: boolean | null,
+      viewCampaigns?: boolean | null,
+      editManageCampaigns?: boolean | null,
+      viewLinkedInSenderInboxes?: boolean | null,
+      replyFromLinkedInSenderInboxes?: boolean | null,
+      viewIntegrations?: boolean | null,
+      manageIntegrations?: boolean | null,
+      exportDataToCRMs?: boolean | null,
+      viewNotifications?: boolean | null,
+      manageNotifications?: boolean | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

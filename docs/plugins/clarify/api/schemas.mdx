@@ -1,0 +1,592 @@
+---
+title: "Clarify API: Schemas"
+sidebarTitle: "Schemas"
+description: "Clarify API reference for Schemas: 8 `clarify.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clarify API reference](/plugins/clarify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createFields
+
+`schemas.createFields`
+
+Adds one or more fields to an object type in one change. The body maps each new field slug to its JSON Schema property document. A select option without an `id` gets one, and a field with `xClarifyEnumMetadata` and no `enum` gets `enum` derived from the option keys. A multi-select is always stored with `items` in `required` and with `additionalProperties: false`. A relationship field declares `xClarifyRelationship` with `kind`, `entity`, and `field`, and names its counterpart with `counterpart.title`: the counterpart is created on the related object at the slug `field` names. A slug that already exists, archived or not, on this object or as a counterpart, returns 409, and this endpoint never overwrites. The response holds the created fields of this object as `GET /workspaces/{workspace}/schemas/objects/{object}` returns them, keyed by slug.
+
+**Risk:** `write`
+
+```ts
+await corsair.clarify.api.schemas.createFields({
+	object: 'person',
+	fields: {
+		budget: {
+			type: ['number', 'null'],
+			title: 'Budget',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`). |
+| `silent` | `boolean` | No | When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds. |
+| `fields` | `object` | Yes | The new fields, keyed by field slug. Each value is a JSON Schema property document. Fails if the slug already exists. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+Record<string, {
+  type?: string | number | integer | boolean | object | array | null | (string | number | integer | boolean | object | array | null)[],
+  title?: string,
+  description?: string,
+  format?: string,
+  enum?: (string | number | boolean | null)[],
+  oneOf?: Record<string, any>[],
+  not?: Record<string, any>,
+  required?: string[],
+  additionalProperties?: boolean,
+  properties?: Record<string, Record<string, any>>,
+  default?: string | number | boolean | null,
+  minimum?: number,
+  maximum?: number,
+  minLength?: number,
+  maxLength?: number,
+  pattern?: string,
+  readOnly?: boolean,
+  xClarifyPresentation?: Record<string, any>,
+  xClarifyFormatting?: Record<string, any>,
+  xClarifyEnumMetadata?: Record<string, {
+    id?: string,
+    rank?: number,
+    color?: red | orange | amber | yellow | lime | green | emerald | teal | cyan | sky | blue | indigo | violet | purple | fuchsia | pink | rose | neutral
+  }>,
+  xClarifyAIField?: any,
+  xClarifyAutofill?: any,
+  xClarifyUnique?: boolean,
+  xClarifyAIDescription?: string,
+  xClarifyDocs?: string,
+  xClarifyRelationship?: any,
+  xClarifyProtected?: boolean,
+  counterpart?: {
+    title: string
+  }
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    type?: string | null,
+    id?: string | null,
+    attributes?: Record<string, any> | null,
+    relationships?: {
+    } | null
+  } | null
+} | {
+  success: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createObject
+
+`schemas.createObject`
+
+Creates a new custom object type in the workspace and returns its generated JSON Schema. The name is normalized to a `c_`-prefixed identifier (for example "Sales Order" becomes `c_sales_order`). The new object is also added to the end of the workspace sidebar navigation.
+
+**Risk:** `write`
+
+```ts
+await corsair.clarify.api.schemas.createObject({
+	name: 'Project',
+	plural: 'Projects',
+	description: 'A customer project tracked alongside deals and companies.',
+	icon: 'Briefcase',
+	backgroundColor: 'blue',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `silent` | `boolean` | No | When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds. |
+| `name` | `string` | Yes | The name will be normalized to a c_ prefixed identifier (e.g., "Sales Order" becomes "c_sales_order") |
+| `plural` | `string` | Yes | The plural name will be used to display the object type in the UI |
+| `description` | `string` | No | The description is stored as AI context for this object type |
+| `icon` | `Box \| Package \| FileText \| Folder \| Ticket \| Briefcase \| Store \| Component \| Layers \| MapPin \| Globe \| BankNote \| CreditCard \| Receipt \| ShoppingCart \| Car \| Truck \| Book \| GraduationCap \| Shield \| Key \| Megaphone \| Flag \| Target \| Trophy \| Rocket \| Zap \| Phone \| Image \| Tag \| Wrench \| Heart \| Users \| Handshake \| Database \| FlaskConical` | No | Icon name for the object avatar. Must be one of the curated avatar icon names (xClarifyPresentation.icon). |
+| `backgroundColor` | `red \| orange \| amber \| yellow \| lime \| green \| emerald \| teal \| cyan \| sky \| blue \| indigo \| violet \| purple \| fuchsia \| pink \| rose \| neutral` | No | Background color for the object avatar. A Tailwind color name rendered at the 500 shade (xClarifyPresentation.backgroundColor). |
+| `hiddenInNavigation` | `boolean` | No | Hides the object from the Clarify web app's sidebar, search box, and create menu, for example a junction object; the mobile app does not read it yet. Records stay reachable from the records API, relationships, filters, and URLs. The Layouts API drops a hidden object from `GET /layouts/app-navigation?scope=user` and rejects adding one with 400 `object_hidden_in_navigation` (xClarifyPresentation.hiddenInNavigation). |
+| `properties` | `object` | No | Initial fields for the object, keyed by field name and valued by JSON Schema. Built-in system fields are always added and cannot be overridden. |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+Record<string, {
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    type?: string | null,
+    id?: string | null,
+    attributes?: Record<string, any> | null,
+    relationships?: {
+    } | null
+  } | null
+} | {
+  success: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteObject
+
+`schemas.deleteObject`
+
+Deletes a custom object type and all of its records. The deletion runs asynchronously: the response returns a task you can poll to track progress. A workspace's schema changes run one at a time, so a schema change task may wait for an earlier one. Wait for it to finish before sending a change that depends on it. Only custom (`c_*`) objects can be deleted. This cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clarify.api.schemas.deleteObject({ object: 'c_project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | The custom object type to delete (a `c_*` identifier). |
+| `silent` | `boolean` | No | When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    type?: string | null,
+    id?: string | null,
+    attributes?: {
+      _id?: string | null,
+      user_id?: string | null,
+      type?: string | null,
+      progress?: number | null | null,
+      total?: number | null | null,
+      metadata?: any | null | null,
+      queued_at?: string | null | null,
+      started_at?: string | null | null,
+      completed_at?: string | null | null,
+      failed_at?: string | null | null,
+      error_code?: string | null | null,
+      _updated_at?: string | null,
+      _created_at?: string | null
+    } | null,
+    relationships?: {
+    } | null
+  } | null
+} | {
+  success: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getObject
+
+`schemas.getObject`
+
+Returns one object type as a JSON:API resource, the same item `GET /workspaces/{workspace}/schemas` lists for it. It is the document `PATCH /workspaces/{workspace}/schemas/objects/{object}` accepts: send back the parts you change.
+
+**Risk:** `read`
+
+```ts
+await corsair.clarify.api.schemas.getObject({ object: 'person' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    type?: string | null,
+    id?: string | null,
+    attributes?: Record<string, any> | null,
+    relationships?: {
+    } | null
+  } | null
+} | {
+  success: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getObjectRules
+
+`schemas.getObjectRules`
+
+Returns the conditional-required rules of an object type as a JSON:API resource. Each key of `attributes` is a rule id and each value is the rule without its id.
+
+**Risk:** `read`
+
+```ts
+await corsair.clarify.api.schemas.getObjectRules({ object: 'person' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    type?: string | null,
+    id?: string | null,
+    attributes?: Record<string, {
+      if?: {
+        required?: string[] | null,
+        properties?: Record<string, {
+          const?: string | number | boolean | null
+        } | {
+          enum?: (string | number | boolean)[] | null
+        } | {
+          minimum?: number | null
+        } | {
+          maximum?: number | null
+        }> | null
+      } | null,
+      then?: {
+        required?: string[] | null
+      } | null,
+      $comment?: string | null
+    }> | null,
+    relationships?: {
+    } | null
+  } | null
+} | {
+  success: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`schemas.list`
+
+Returns every object schema in the workspace as a cursor-paginated list of JSON:API resources. Each resource holds the full JSON Schema for one object type, including its fields, relationships, and presentation metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.clarify.api.schemas.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  links?: {
+    next?: string | null | null
+  } | null,
+  data?: {
+    type?: string | null,
+    id?: string | null,
+    attributes?: {
+    } | null,
+    relationships?: {
+    } | null
+  }[] | null
+} | {
+  success: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listActivities
+
+`schemas.listActivities`
+
+Returns the history of schema changes for an object type as a paginated list of activities. Each activity groups the change events for one modification, such as adding or editing a field.
+
+**Risk:** `read`
+
+```ts
+await corsair.clarify.api.schemas.listActivities({ object: 'person' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`). |
+| `page` | `object` | No | Offset pagination, e.g. `page[offset]=0&page[limit]=100`. |
+| `sortOrder` | `object` | No | Sort order, e.g. `sortOrder[column]=_created_at&sortOrder[dir]=DESC`. |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  offset?: number,
+  limit?: number
+}
+```
+</Accordion>
+
+<Accordion title="sortOrder full type">
+
+```text
+{
+  column: string,
+  dir: ASC | DESC
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  links?: {
+    next?: string | null | null,
+    prev?: string | null | null
+  } | null,
+  meta?: {
+    total_records?: number | null,
+    total_pages?: number | null
+  } | null,
+  data?: {
+    type?: string | null,
+    id?: string | null,
+    attributes?: {
+      _id?: string | null,
+      _created_at?: string | null,
+      aggKey?: string | null,
+      data?: {
+        _id?: string | null,
+        _created_at?: string | null,
+        type?: string | null,
+        actor?: {
+          _id?: string | null | null,
+          anonymous_id?: string | null | null,
+          entity?: string | null,
+          data?: Record<string, any> | null,
+          diff?: {
+            op?: string | null,
+            path?: (string | number)[] | null,
+            val?: any | null,
+            oldVal?: any | null
+          }[] | null,
+          source_id?: string | null | null,
+          channel?: string | null
+        } | null,
+        object?: {
+          _id?: string | null | null,
+          anonymous_id?: string | null | null,
+          entity?: string | null,
+          data?: Record<string, any> | null,
+          diff?: {
+            op?: string | null,
+            path?: (string | number)[] | null,
+            val?: any | null,
+            oldVal?: any | null
+          }[] | null
+        } | null,
+        relationship?: string | null,
+        ref?: {
+          _id?: string | null | null,
+          anonymous_id?: string | null | null,
+          entity?: string | null,
+          data?: Record<string, any> | null,
+          diff?: {
+            op?: string | null,
+            path?: (string | number)[] | null,
+            val?: any | null,
+            oldVal?: any | null
+          }[] | null
+        } | null,
+        refs?: {
+          _id?: string | null | null,
+          anonymous_id?: string | null | null,
+          entity?: string | null,
+          data?: Record<string, any> | null,
+          diff?: {
+            op?: string | null,
+            path?: (string | number)[] | null,
+            val?: any | null,
+            oldVal?: any | null
+          }[] | null
+        }[] | null,
+        origin?: {
+          _id?: string | null | null,
+          anonymous_id?: string | null | null,
+          entity?: string | null,
+          data?: Record<string, any> | null,
+          diff?: {
+            op?: string | null,
+            path?: (string | number)[] | null,
+            val?: any | null,
+            oldVal?: any | null
+          }[] | null
+        } | null,
+        target?: {
+          _id?: string | null | null,
+          anonymous_id?: string | null | null,
+          entity?: string | null,
+          data?: Record<string, any> | null,
+          diff?: {
+            op?: string | null,
+            path?: (string | number)[] | null,
+            val?: any | null,
+            oldVal?: any | null
+          }[] | null
+        } | null
+      }[] | null
+    } | null,
+    relationships?: {
+    } | null
+  }[] | null
+} | {
+  success: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listObjects
+
+`schemas.listObjects`
+
+Returns every object type in the workspace as a JSON:API list, in one page. Each item is the object exactly as `GET /workspaces/{workspace}/schemas/objects/{object}` returns it: the document `PATCH /workspaces/{workspace}/schemas/objects/{object}` patches over. Unlike `GET /workspaces/{workspace}/schemas`, it leaves out the shared `core` base definitions.
+
+**Risk:** `read`
+
+```ts
+await corsair.clarify.api.schemas.listObjects({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  links?: {
+    next?: string | null | null
+  } | null,
+  data?: {
+    type?: string | null,
+    id?: string | null,
+    attributes?: {
+    } | null,
+    relationships?: {
+    } | null
+  }[] | null
+} | {
+  success: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

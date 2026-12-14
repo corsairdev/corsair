@@ -1,0 +1,560 @@
+---
+title: "Float API: People"
+sidebarTitle: "People"
+description: "Float API reference for People: 5 `float.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Float API reference](/plugins/float/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`people.create`
+
+Add a new person (POST /people).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.float.api.people.create({ name: 'Sarah-Jane Smith' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `string` | No | Comma-delimited values expands the response with additional fields: `account`, `managers`, and `contracts` |
+| `name` | `string` | Yes | The person's full name |
+| `people_code` | `string` | No | An optional third-party identifier unique across all people enforced using case-insensitive comparison |
+| `office_id` | `number` | No | The ID of the office this person belongs to. Changing the `office_id` moves this person to the new office, including all associated items, both historically and in the future. **Early access, available by request only** |
+| `email` | `string` | No | Email address for this person |
+| `job_title` | `string` | No | The name of the person's role as defined by their `role_id` |
+| `role_id` | `number` | No | ID of a role associated with this person, `role.name` is used for `job_title`, during updates `role_id` is higher order |
+| `department` | `object` | No | — |
+| `notes` | `string` | No | Any notes related to this person. Maximum 1,500 characters |
+| `auto_email` | `number` | No | Should this person's schedule be emailed at start of week? 1 = Yes, 0 = No |
+| `employee_type` | `number` | No | Full-time or part-type. `1` = Full-time, `0` = Part-time |
+| `work_days_hours` | `number[]` | No | Hours that a part-time person is available for scheduling each day in order from Sunday to Saturday |
+| `active` | `number` | No | Is this person active or archived? `1` = Active, `0` = Archived. Archived people do not show on the schedule or contribute to billing seats and will have their access removed |
+| `people_type_id` | `number` | No | Is this person an `1` = Employee (default), `2` = Contractor, `3` = Placeholder, `4` = Role placeholder? Type `4` is not returned by default when listing people. |
+| `tags` | `object[]` | No | — |
+| `start_date` | `string` | No | Date the person started |
+| `end_date` | `string` | No | Date the person finished |
+| `default_hourly_rate` | `string \| number` | No | Default hourly rate applied when the person is added to a fee-based project, the request also accepts a decimal `number` |
+| `region_id` | `number` | No | ID of the public holiday region to which the person belongs |
+
+<AccordionGroup>
+<Accordion title="department full type">
+
+```text
+{
+  department_id: number
+}
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `people_id` | `number \| null` | No | The unique identifier for this person. Ignored when creating a person |
+| `name` | `string \| null` | No | The person's full name |
+| `people_code` | `string \| null` | No | An optional third-party identifier unique across all people enforced using case-insensitive comparison |
+| `office_id` | `number \| null` | No | The ID of the office this person belongs to. Changing the `office_id` moves this person to the new office, including all associated items, both historically and in the future. **Early access, available by request only** |
+| `email` | `string \| null` | No | Email address for this person |
+| `job_title` | `string \| null` | No | The name of the person's role as defined by their `role_id` |
+| `role_id` | `number \| null` | No | ID of a role associated with this person, `role.name` is used for `job_title`, during updates `role_id` is higher order |
+| `department` | `object \| null` | No | — |
+| `notes` | `string \| null` | No | Any notes related to this person. Maximum 1,500 characters |
+| `avatar_file` | `string \| null` | No | Filename of thumbnail image for this person |
+| `auto_email` | `number \| null` | No | Should this person's schedule be emailed at start of week? 1 = Yes, 0 = No |
+| `employee_type` | `number \| null` | No | Full-time or part-type. `1` = Full-time, `0` = Part-time |
+| `work_days_hours` | `number[] \| null` | No | Hours that a part-time person is available for scheduling each day in order from Sunday to Saturday |
+| `active` | `number \| null` | No | Is this person active or archived? `1` = Active, `0` = Archived. Archived people do not show on the schedule or contribute to billing seats and will have their access removed |
+| `people_type_id` | `number \| null` | No | Is this person an `1` = Employee (default), `2` = Contractor, `3` = Placeholder, `4` = Role placeholder? Type `4` is not returned by default when listing people. |
+| `tags` | `object[] \| null` | No | — |
+| `start_date` | `string \| null` | No | Date the person started |
+| `end_date` | `string \| null` | No | Date the person finished |
+| `default_hourly_rate` | `string \| number \| null` | No | Default hourly rate applied when the person is added to a fee-based project, the request also accepts a decimal `number` |
+| `region_id` | `number \| null` | No | ID of the public holiday region to which the person belongs |
+| `created` | `string \| null` | No | Date this record was created |
+| `modified` | `string \| null` | No | Date this record was last modified |
+| `contracts` | `object[] \| null` | No | `expand` field. List of applicable contracts determined for the person based on effective dates |
+| `account` | `object \| null` | No | — |
+| `managers` | `number[] \| null` | No | `expand` field. List of accounts by `account_id` that manage this person, multiple managers are possible using departments. `null` if none |
+
+<AccordionGroup>
+<Accordion title="department full type">
+
+```text
+{
+  department_id?: number | null,
+  parent_id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="contracts full type">
+
+```text
+{
+  effective_date?: string | null,
+  role_id?: number | null,
+  role_name?: string | null,
+  cost_rate?: string | number | null,
+  cost_rate_from?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="account full type">
+
+```text
+{
+  account_id?: number | null,
+  name?: string | null,
+  email?: string | null,
+  timezone?: string | null,
+  avatar?: string | null,
+  account_type?: number | null,
+  access?: number | null,
+  department_filter?: number[] | null,
+  view_rights?: number | null,
+  edit_rights?: number | null,
+  last_login?: string | null,
+  active?: number | null,
+  created?: string | null,
+  modified?: string | null,
+  people_id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`people.delete`
+
+Delete a person (DELETE /people/&#123;people_id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.float.api.people.delete({ people_id: 12345 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `people_id` | `number` | Yes | people id to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Float accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`people.get`
+
+Retrieve a single person.
+
+**Risk:** `read`
+
+```ts
+await corsair.float.api.people.get({ people_id: 12345 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `people_id` | `number` | Yes | The person's id |
+| `expand` | `string` | No | Comma-delimited values expands the response with additional fields: `account`, `managers`, and `contracts` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `people_id` | `number \| null` | No | The unique identifier for this person. Ignored when creating a person |
+| `name` | `string \| null` | No | The person's full name |
+| `people_code` | `string \| null` | No | An optional third-party identifier unique across all people enforced using case-insensitive comparison |
+| `office_id` | `number \| null` | No | The ID of the office this person belongs to. Changing the `office_id` moves this person to the new office, including all associated items, both historically and in the future. **Early access, available by request only** |
+| `email` | `string \| null` | No | Email address for this person |
+| `job_title` | `string \| null` | No | The name of the person's role as defined by their `role_id` |
+| `role_id` | `number \| null` | No | ID of a role associated with this person, `role.name` is used for `job_title`, during updates `role_id` is higher order |
+| `department` | `object \| null` | No | — |
+| `notes` | `string \| null` | No | Any notes related to this person. Maximum 1,500 characters |
+| `avatar_file` | `string \| null` | No | Filename of thumbnail image for this person |
+| `auto_email` | `number \| null` | No | Should this person's schedule be emailed at start of week? 1 = Yes, 0 = No |
+| `employee_type` | `number \| null` | No | Full-time or part-type. `1` = Full-time, `0` = Part-time |
+| `work_days_hours` | `number[] \| null` | No | Hours that a part-time person is available for scheduling each day in order from Sunday to Saturday |
+| `active` | `number \| null` | No | Is this person active or archived? `1` = Active, `0` = Archived. Archived people do not show on the schedule or contribute to billing seats and will have their access removed |
+| `people_type_id` | `number \| null` | No | Is this person an `1` = Employee (default), `2` = Contractor, `3` = Placeholder, `4` = Role placeholder? Type `4` is not returned by default when listing people. |
+| `tags` | `object[] \| null` | No | — |
+| `start_date` | `string \| null` | No | Date the person started |
+| `end_date` | `string \| null` | No | Date the person finished |
+| `default_hourly_rate` | `string \| number \| null` | No | Default hourly rate applied when the person is added to a fee-based project, the request also accepts a decimal `number` |
+| `region_id` | `number \| null` | No | ID of the public holiday region to which the person belongs |
+| `created` | `string \| null` | No | Date this record was created |
+| `modified` | `string \| null` | No | Date this record was last modified |
+| `contracts` | `object[] \| null` | No | `expand` field. List of applicable contracts determined for the person based on effective dates |
+| `account` | `object \| null` | No | — |
+| `managers` | `number[] \| null` | No | `expand` field. List of accounts by `account_id` that manage this person, multiple managers are possible using departments. `null` if none |
+
+<AccordionGroup>
+<Accordion title="department full type">
+
+```text
+{
+  department_id?: number | null,
+  parent_id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="contracts full type">
+
+```text
+{
+  effective_date?: string | null,
+  role_id?: number | null,
+  role_name?: string | null,
+  cost_rate?: string | number | null,
+  cost_rate_from?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="account full type">
+
+```text
+{
+  account_id?: number | null,
+  name?: string | null,
+  email?: string | null,
+  timezone?: string | null,
+  avatar?: string | null,
+  account_type?: number | null,
+  access?: number | null,
+  department_filter?: number[] | null,
+  view_rights?: number | null,
+  edit_rights?: number | null,
+  last_login?: string | null,
+  active?: number | null,
+  created?: string | null,
+  modified?: string | null,
+  people_id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`people.list`
+
+List people (GET /people).
+
+**Risk:** `read`
+
+```ts
+await corsair.float.api.people.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `number` | No | Filter only on `0` = non-active or `1` = active entities in the response |
+| `department_id` | `number` | No | A department ID to filter the response on |
+| `email` | `string` | No | An email address to filter the response (exact match, non-case sensitive) |
+| `people_code` | `string` | No | Case-insensitive, URL encoded match of a people code to filter the list response to a single person |
+| `people_type_id` | `string` | No | The people type to filter the response on `1` = Employee, `2` = Contractor, `3` = Placeholder, `4` = Role placeholder. Type `4` is not returned by default. **Note:** This parameter accepts comma-separated values (e.g., `people_type_id=1,2` or `people_type_id=4`). |
+| `employee_type` | `number` | No | The employee type to filter the response on `1` = Full time, `0` = Part time |
+| `tag_name` | `string` | No | Case-insensitive, URL encoded, exact text match of tag names to filter the response on. Comma-delimited values will return all matching records. |
+| `page` | `number \| string` | No | The page number of the page of results to return, default `1` |
+| `perPage` | `number` | No | The number of items per page, max is `200` |
+| `sort` | `string` | No | A field to sort the list values in the response, ascending (default), pre-fix `-` to apply descending. (Limited fields, varies per endpoint) |
+| `modified_since` | `string` | No | Datetime in either `YYYY-MM-DD hh:mm:ss` or as a Unix timestamp in seconds to filter on all records with an equal or later `modified` timestamp |
+| `fields` | `string[]` | No | Comma-delimited set of fields to include in the response |
+| `expand` | `string` | No | Comma-delimited values expands the response with additional fields: `account`, `managers`, and `contracts` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as page to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  people_id?: number | null,
+  name?: string | null,
+  people_code?: string | null,
+  office_id?: number | null,
+  email?: string | null,
+  job_title?: string | null,
+  role_id?: number | null,
+  department?: {
+    department_id?: number | null,
+    parent_id?: number | null,
+    name?: string | null
+  } | null,
+  notes?: string | null,
+  avatar_file?: string | null,
+  auto_email?: number | null,
+  employee_type?: number | null,
+  work_days_hours?: number[] | null,
+  active?: number | null,
+  people_type_id?: number | null,
+  tags?: {
+    name?: string | null
+  }[] | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  default_hourly_rate?: string | number | null,
+  region_id?: number | null,
+  created?: string | null,
+  modified?: string | null,
+  contracts?: {
+    effective_date?: string | null,
+    role_id?: number | null,
+    role_name?: string | null,
+    cost_rate?: string | number | null,
+    cost_rate_from?: string | null
+  }[] | null,
+  account?: {
+    account_id?: number | null,
+    name?: string | null,
+    email?: string | null,
+    timezone?: string | null,
+    avatar?: string | null,
+    account_type?: number | null,
+    access?: number | null,
+    department_filter?: number[] | null,
+    view_rights?: number | null,
+    edit_rights?: number | null,
+    last_login?: string | null,
+    active?: number | null,
+    created?: string | null,
+    modified?: string | null,
+    people_id?: number | null
+  } | null,
+  managers?: number[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`people.update`
+
+Update a person's details, read-only fields are ignored.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.float.api.people.update({ people_id: 12345 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `people_id` | `number` | Yes | The person's id |
+| `expand` | `string` | No | Comma-delimited values expands the response with additional fields: `account`, `managers`, and `contracts` |
+| `name` | `string` | No | The person's full name |
+| `people_code` | `string` | No | An optional third-party identifier unique across all people enforced using case-insensitive comparison |
+| `office_id` | `number` | No | The ID of the office this person belongs to. Changing the `office_id` moves this person to the new office, including all associated items, both historically and in the future. **Early access, available by request only** |
+| `email` | `string` | No | Email address for this person |
+| `job_title` | `string` | No | The name of the person's role as defined by their `role_id` |
+| `role_id` | `number` | No | ID of a role associated with this person, `role.name` is used for `job_title`, during updates `role_id` is higher order |
+| `department` | `object` | No | — |
+| `notes` | `string` | No | Any notes related to this person. Maximum 1,500 characters |
+| `auto_email` | `number` | No | Should this person's schedule be emailed at start of week? 1 = Yes, 0 = No |
+| `employee_type` | `number` | No | Full-time or part-type. `1` = Full-time, `0` = Part-time |
+| `work_days_hours` | `number[]` | No | Hours that a part-time person is available for scheduling each day in order from Sunday to Saturday |
+| `active` | `number` | No | Is this person active or archived? `1` = Active, `0` = Archived. Archived people do not show on the schedule or contribute to billing seats and will have their access removed |
+| `people_type_id` | `number` | No | Is this person an `1` = Employee (default), `2` = Contractor, `3` = Placeholder, `4` = Role placeholder? Type `4` is not returned by default when listing people. |
+| `tags` | `object[]` | No | — |
+| `start_date` | `string` | No | Date the person started |
+| `end_date` | `string` | No | Date the person finished |
+| `default_hourly_rate` | `string \| number` | No | Default hourly rate applied when the person is added to a fee-based project, the request also accepts a decimal `number` |
+| `region_id` | `number` | No | ID of the public holiday region to which the person belongs |
+
+<AccordionGroup>
+<Accordion title="department full type">
+
+```text
+{
+  department_id: number
+}
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `people_id` | `number \| null` | No | The unique identifier for this person. Ignored when creating a person |
+| `name` | `string \| null` | No | The person's full name |
+| `people_code` | `string \| null` | No | An optional third-party identifier unique across all people enforced using case-insensitive comparison |
+| `office_id` | `number \| null` | No | The ID of the office this person belongs to. Changing the `office_id` moves this person to the new office, including all associated items, both historically and in the future. **Early access, available by request only** |
+| `email` | `string \| null` | No | Email address for this person |
+| `job_title` | `string \| null` | No | The name of the person's role as defined by their `role_id` |
+| `role_id` | `number \| null` | No | ID of a role associated with this person, `role.name` is used for `job_title`, during updates `role_id` is higher order |
+| `department` | `object \| null` | No | — |
+| `notes` | `string \| null` | No | Any notes related to this person. Maximum 1,500 characters |
+| `avatar_file` | `string \| null` | No | Filename of thumbnail image for this person |
+| `auto_email` | `number \| null` | No | Should this person's schedule be emailed at start of week? 1 = Yes, 0 = No |
+| `employee_type` | `number \| null` | No | Full-time or part-type. `1` = Full-time, `0` = Part-time |
+| `work_days_hours` | `number[] \| null` | No | Hours that a part-time person is available for scheduling each day in order from Sunday to Saturday |
+| `active` | `number \| null` | No | Is this person active or archived? `1` = Active, `0` = Archived. Archived people do not show on the schedule or contribute to billing seats and will have their access removed |
+| `people_type_id` | `number \| null` | No | Is this person an `1` = Employee (default), `2` = Contractor, `3` = Placeholder, `4` = Role placeholder? Type `4` is not returned by default when listing people. |
+| `tags` | `object[] \| null` | No | — |
+| `start_date` | `string \| null` | No | Date the person started |
+| `end_date` | `string \| null` | No | Date the person finished |
+| `default_hourly_rate` | `string \| number \| null` | No | Default hourly rate applied when the person is added to a fee-based project, the request also accepts a decimal `number` |
+| `region_id` | `number \| null` | No | ID of the public holiday region to which the person belongs |
+| `created` | `string \| null` | No | Date this record was created |
+| `modified` | `string \| null` | No | Date this record was last modified |
+| `contracts` | `object[] \| null` | No | `expand` field. List of applicable contracts determined for the person based on effective dates |
+| `account` | `object \| null` | No | — |
+| `managers` | `number[] \| null` | No | `expand` field. List of accounts by `account_id` that manage this person, multiple managers are possible using departments. `null` if none |
+
+<AccordionGroup>
+<Accordion title="department full type">
+
+```text
+{
+  department_id?: number | null,
+  parent_id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="contracts full type">
+
+```text
+{
+  effective_date?: string | null,
+  role_id?: number | null,
+  role_name?: string | null,
+  cost_rate?: string | number | null,
+  cost_rate_from?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="account full type">
+
+```text
+{
+  account_id?: number | null,
+  name?: string | null,
+  email?: string | null,
+  timezone?: string | null,
+  avatar?: string | null,
+  account_type?: number | null,
+  access?: number | null,
+  department_filter?: number[] | null,
+  view_rights?: number | null,
+  edit_rights?: number | null,
+  last_login?: string | null,
+  active?: number | null,
+  created?: string | null,
+  modified?: string | null,
+  people_id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

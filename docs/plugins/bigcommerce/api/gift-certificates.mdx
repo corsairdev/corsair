@@ -1,0 +1,302 @@
+---
+title: "BigCommerce API: Gift Certificates"
+sidebarTitle: "Gift Certificates"
+description: "BigCommerce API reference for Gift Certificates: 6 `bigcommerce.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BigCommerce API reference](/plugins/bigcommerce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`giftCertificates.create`
+
+Create Gift Certificate. BigCommerce POST /v2/gift_certificates.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.giftCertificates.create({
+	to_name: 'Taylor Morgan',
+	to_email: 'ada@example.com',
+	from_name: 'Northwind Storefront',
+	from_email: 'ada@example.com',
+	amount: '19.95',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `to_name` | `string` | Yes | Name of the recipient. |
+| `to_email` | `string` | Yes | Email of the recipient. |
+| `from_name` | `string` | Yes | Name of the customer who purchased the gift certificate. |
+| `from_email` | `string` | Yes | Email of the customer who purchased the gift certificate. |
+| `amount` | `string` | Yes | Value of the gift certificate. |
+| `balance` | `string` | No | Remaining value of the gift certificate. If not set, will default to the amount. |
+| `purchase_date` | `string` | No | Date the gift certificate was purchased. If not assigned, this will be set to today’s date. Enter date in RFC-2822 format. |
+| `expiry_date` | `string` | No | Date on which the gift certificate is set to expire. The date must be in [RFC 2822](https://www.rfc-editor.org/rfc/rfc2822#section-3.3) format. |
+| `customer_id` | `number` | No | The ID of the customer placing the order. |
+| `template` | `birthday.html \| boy.html \| girl.html \| celebration.html \| christmas.html \| general.html` | No | The email theme to use in the message sent to the recipient. |
+| `message` | `string` | No | Text that will be sent to the recipient, such as “Congratulations.” |
+| `code` | `string` | No | A unique string that a customer enters to redeem the gift certificate. Gift certificate codes are limited to 20 characters. The API accepts values up to 255 characters without returning an error, but it saves only the first 20 characters and discards the rest. The response returns the saved, truncated code. If you don't set this field, BigCommerce generates a code automatically. |
+| `status` | `active \| pending \| expired \| disabled` | No | — |
+| `currency_code` | `string` | No | A currency code, following the ISO 4217 standard. The currency has to exist in the store first. Gift Certificates can only be used if the transactional currency of the cart is the same as the one defined in the gift certificate. If this value is not provided, the gift certificate is created using the store's default transactional currency. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `to_name` | `string \| null` | No | Name of the recipient. |
+| `to_email` | `string \| null` | No | Email of the recipient. |
+| `from_name` | `string \| null` | No | Name of the customer who purchased the gift certificate. |
+| `from_email` | `string \| null` | No | Email of the customer who purchased the gift certificate. |
+| `amount` | `string \| null` | No | Value of the gift certificate. |
+| `id` | `number \| null` | No | The ID of the gift certificate. This is a READ-ONLY field; do not set or modify its value in a POST or PUT request. |
+| `customer_id` | `number \| null` | No | The ID of the customer placing the order. |
+| `order_id` | `number \| null` | No | The ID of the order. |
+| `balance` | `string \| null` | No | Remaining value of the gift certificate. If not set, will default to the amount. |
+| `purchase_date` | `string \| null` | No | Date the gift certificate was purchased. If not assigned, this will be set to today’s date. Date displays in the Unix timestamp format. |
+| `expiry_date` | `string \| null` | No | Date on which the gift certificate is set to expire. Date displays in the Unix timestamp format. |
+| `template` | `string \| null` | No | The email theme to use in the message sent to the recipient. |
+| `message` | `string \| null` | No | Text that will be sent to the recipient, such as “Congratulations.” |
+| `code` | `string \| null` | No | A unique string that a customer enters to redeem the gift certificate. Gift certificate codes are limited to 20 characters. The API accepts values up to 255 characters without returning an error, but it saves only the first 20 characters and discards the rest. The response returns the saved, truncated code. If you don't set this field, BigCommerce generates a code automatically. |
+| `status` | `string \| null` | No | — |
+| `currency_code` | `string \| null` | No | A currency code, following the ISO 4217 standard. The currency has to exist in the store first. Gift Certificates can only be used if the transactional currency of the cart is the same as the one defined in the gift certificate. If this value is not provided, the gift certificate is created using the store's default transactional currency. |
+
+
+
+---
+
+## delete
+
+`giftCertificates.delete`
+
+Delete Gift Certificate. BigCommerce DELETE /v2/gift_certificates/&#123;id&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.giftCertificates.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of the gift certificate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BigCommerce accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteAll
+
+`giftCertificates.deleteAll`
+
+Delete All Gift Certificates. BigCommerce DELETE /v2/gift_certificates.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.giftCertificates.deleteAll({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BigCommerce accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`giftCertificates.get`
+
+Get Gift Certificate. BigCommerce GET /v2/gift_certificates/&#123;id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.giftCertificates.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of the gift certificate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `to_name` | `string \| null` | No | Name of the recipient. |
+| `to_email` | `string \| null` | No | Email of the recipient. |
+| `from_name` | `string \| null` | No | Name of the customer who purchased the gift certificate. |
+| `from_email` | `string \| null` | No | Email of the customer who purchased the gift certificate. |
+| `amount` | `string \| null` | No | Value of the gift certificate. |
+| `id` | `number \| null` | No | The ID of the gift certificate. This is a READ-ONLY field; do not set or modify its value in a POST or PUT request. |
+| `customer_id` | `number \| null` | No | The ID of the customer placing the order. |
+| `order_id` | `number \| null` | No | The ID of the order. |
+| `balance` | `string \| null` | No | Remaining value of the gift certificate. If not set, will default to the amount. |
+| `purchase_date` | `string \| null` | No | Date the gift certificate was purchased. If not assigned, this will be set to today’s date. Date displays in the Unix timestamp format. |
+| `expiry_date` | `string \| null` | No | Date on which the gift certificate is set to expire. Date displays in the Unix timestamp format. |
+| `template` | `string \| null` | No | The email theme to use in the message sent to the recipient. |
+| `message` | `string \| null` | No | Text that will be sent to the recipient, such as “Congratulations.” |
+| `code` | `string \| null` | No | A unique string that a customer enters to redeem the gift certificate. Gift certificate codes are limited to 20 characters. The API accepts values up to 255 characters without returning an error, but it saves only the first 20 characters and discards the rest. The response returns the saved, truncated code. If you don't set this field, BigCommerce generates a code automatically. |
+| `status` | `string \| null` | No | — |
+| `currency_code` | `string \| null` | No | A currency code, following the ISO 4217 standard. The currency has to exist in the store first. Gift Certificates can only be used if the transactional currency of the cart is the same as the one defined in the gift certificate. If this value is not provided, the gift certificate is created using the store's default transactional currency. |
+
+
+
+---
+
+## list
+
+`giftCertificates.list`
+
+List Gift Certificates. BigCommerce GET /v2/gift_certificates.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.giftCertificates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `min_id` | `number` | No | Filter results to those with an ID greater than or equal to this value. |
+| `max_id` | `number` | No | Filter results to those with an ID less than or equal to this value. |
+| `code` | `string` | No | Filter gift certificates by code. |
+| `order_id` | `number` | No | Filter gift certificates by the associated order ID. |
+| `to_name` | `string` | No | Filter gift certificates by recipient name. |
+| `to_email` | `string` | No | Filter gift certificates by recipient email address. |
+| `from_name` | `string` | No | Filter gift certificates by sender name. |
+| `from_email` | `string` | No | Filter gift certificates by sender email address. |
+| `page` | `number` | No | The page number of the results to return, starting at 1. |
+| `limit` | `number` | No | The number of results to return per page. |
+| `sort` | `id` | No | Field to sort results by. |
+| `direction` | `asc \| desc` | No | Sort direction. Defaults to asc. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  to_name?: string | null,
+  to_email?: string | null,
+  from_name?: string | null,
+  from_email?: string | null,
+  amount?: string | null,
+  id?: number | null,
+  customer_id?: number | null,
+  order_id?: number | null,
+  balance?: string | null,
+  purchase_date?: string | null,
+  expiry_date?: string | null,
+  template?: string | null,
+  message?: string | null,
+  code?: string | null,
+  status?: string | null,
+  currency_code?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`giftCertificates.update`
+
+Update Gift Certificate. BigCommerce PUT /v2/gift_certificates/&#123;id&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.giftCertificates.update({
+	id: 1,
+	to_name: 'Taylor Morgan',
+	to_email: 'ada@example.com',
+	from_name: 'Northwind Storefront',
+	from_email: 'ada@example.com',
+	amount: '19.95',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of the gift certificate. |
+| `to_name` | `string` | Yes | Name of the recipient. |
+| `to_email` | `string` | Yes | Email of the recipient. |
+| `from_name` | `string` | Yes | Name of the customer who purchased the gift certificate. |
+| `from_email` | `string` | Yes | Email of the customer who purchased the gift certificate. |
+| `amount` | `string` | Yes | Value of the gift certificate. |
+| `balance` | `string` | No | The remaining value of the gift certificate. If not set, will default to the amount. |
+| `purchase_date` | `string` | No | Date the gift certificate was purchased. If not assigned, this will be set to today’s date. Enter date in RFC-2822 format. |
+| `expiry_date` | `string` | No | Date on which the gift certificate is set to expire. |
+| `customer_id` | `number` | No | The ID of the customer placing the order. |
+| `template` | `birthday.html \| boy.html \| girl.html \| celebration.html \| christmas.html \| general.html` | No | The email theme to use in the message sent to the recipient. |
+| `message` | `string` | No | Text that will be sent to the recipient, such as “Congratulations.” |
+| `code` | `string` | No | A unique string that a customer enters to redeem the gift certificate. Gift certificate codes are limited to 20 characters. The API accepts values up to 255 characters without returning an error, but it saves only the first 20 characters and discards the rest. The response returns the saved, truncated code. If you don't set this field, BigCommerce generates a code automatically. |
+| `status` | `active \| pending \| expired \| disabled` | No | — |
+| `currency_code` | `string` | No | A currency code, following the ISO 4217 standard. The currency has to exist in the store first. Gift Certificates can only be used if the transactional currency of the cart is the same as the one defined in the gift certificate. If this value is not provided, the gift certificate is created using the store's default transactional currency. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `to_name` | `string \| null` | No | Name of the recipient. |
+| `to_email` | `string \| null` | No | Email of the recipient. |
+| `from_name` | `string \| null` | No | Name of the customer who purchased the gift certificate. |
+| `from_email` | `string \| null` | No | Email of the customer who purchased the gift certificate. |
+| `amount` | `string \| null` | No | Value of the gift certificate. |
+| `id` | `number \| null` | No | The ID of the gift certificate. This is a READ-ONLY field; do not set or modify its value in a POST or PUT request. |
+| `customer_id` | `number \| null` | No | The ID of the customer placing the order. |
+| `order_id` | `number \| null` | No | The ID of the order. |
+| `balance` | `string \| null` | No | Remaining value of the gift certificate. If not set, will default to the amount. |
+| `purchase_date` | `string \| null` | No | Date the gift certificate was purchased. If not assigned, this will be set to today’s date. Date displays in the Unix timestamp format. |
+| `expiry_date` | `string \| null` | No | Date on which the gift certificate is set to expire. Date displays in the Unix timestamp format. |
+| `template` | `string \| null` | No | The email theme to use in the message sent to the recipient. |
+| `message` | `string \| null` | No | Text that will be sent to the recipient, such as “Congratulations.” |
+| `code` | `string \| null` | No | A unique string that a customer enters to redeem the gift certificate. Gift certificate codes are limited to 20 characters. The API accepts values up to 255 characters without returning an error, but it saves only the first 20 characters and discards the rest. The response returns the saved, truncated code. If you don't set this field, BigCommerce generates a code automatically. |
+| `status` | `string \| null` | No | — |
+| `currency_code` | `string \| null` | No | A currency code, following the ISO 4217 standard. The currency has to exist in the store first. Gift Certificates can only be used if the transactional currency of the cart is the same as the one defined in the gift certificate. If this value is not provided, the gift certificate is created using the store's default transactional currency. |
+
+
+
+---
+

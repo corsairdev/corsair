@@ -1,0 +1,720 @@
+---
+title: "Voiceflow API: Api Tools"
+sidebarTitle: "Api Tools"
+description: "Voiceflow API reference for Api Tools: 8 `voiceflow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Voiceflow API reference](/plugins/voiceflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`apiTools.create`
+
+Adds an API tool to the environment, a saved HTTP request an agent can make. The URL, header values, and query parameter values are plain strings that reference the tool's inputs as &#123;input_name&#125;, and the response carries the ID that later calls address it by.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.apiTools.create({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	name: 'Look up order status',
+	httpMethod: 'get',
+	url: 'https://api.northstar-supply.com/orders/{order_id}',
+	description: 'Fetches an order and its shipping status.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `url` | `string \| null` | No | Plain text. &#123;input_name&#125; inserts one of THIS API tool's declared input variables — not a project variable and not a secret. &#123;input_name.path&#125; reads a field of that input; the declared input is the base name, so &#123;order.id&#125; declares an input named order. Escape a literal &#123; or \\ with a backslash. A name matching no declared input declares one on this tool as part of the write. A bare 24-hex token is the residue of a deleted reference rather than a name: it declares nothing and is reported as resource-id. Until an attachment binds a default for it, a declared input is filled by the model at runtime. A credential reaches an API tool through the attachment's inputVariables[&lt;name&gt;].defaultValue. |
+| `name` | `string` | Yes | — |
+| `body` | `object \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+| `httpMethod` | `get \| put \| post \| patch \| delete` | Yes | — |
+| `description` | `string \| null` | No | A description of what the API tool does, used by the agent to decide when to call it. |
+| `headers` | `object[]` | No | — |
+| `queryParameters` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: raw-input,
+  contentType?: text | json | xml,
+  content: string
+} | {
+  type: form-data,
+  formData: {
+    id: string,
+    key: string | null,
+    value: string | null
+  }[]
+} | {
+  type: url-encoded,
+  params: {
+    id: string,
+    key: string | null,
+    value: string | null
+  }[]
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  timeoutMs?: number
+} | null
+```
+</Accordion>
+
+<Accordion title="headers full type">
+
+```text
+{
+  key: string | null,
+  value: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="queryParameters full type">
+
+```text
+{
+  key: string | null,
+  value: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiTool` | `object \| null` | No | — |
+| `unresolvedReferences` | `object[] \| null` | No | References this write kept as literal text instead of binding, each with the reason. The write still succeeded. |
+
+<AccordionGroup>
+<Accordion title="apiTool full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  url?: string | null | null,
+  body?: {
+    type?: string | null,
+    contentType?: string | null,
+    content?: string | null
+  } | {
+    type?: string | null,
+    formData?: {
+      id?: string | null,
+      key?: string | null | null,
+      value?: string | null | null
+    }[] | null
+  } | {
+    type?: string | null,
+    params?: {
+      id?: string | null,
+      key?: string | null | null,
+      value?: string | null | null
+    }[] | null
+  } | null | null,
+  image?: string | null | null,
+  headers?: {
+    key?: string | null | null,
+    value?: string | null | null
+  }[] | null,
+  settings?: {
+    timeoutMs?: number | null
+  } | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  httpMethod?: string | null,
+  description?: string | null | null,
+  queryParameters?: {
+    key?: string | null | null,
+    value?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="unresolvedReferences full type">
+
+```text
+{
+  path?: string | null,
+  token?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`apiTools.createMany`
+
+Adds several API tools to the environment in one request, each taking the fields the single-create call takes, with URL and header values as plain strings. The response carries the created API tools in the same shape the list call returns.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.apiTools.createMany({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	apiTools: [{ name: 'Look up order status', httpMethod: 'get', url: 'https://api.northstar-supply.com/orders/{order_id}' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `apiTools` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="apiTools full type">
+
+```text
+{
+  url?: string | null,
+  name: string,
+  body?: {
+    type: raw-input,
+    contentType?: text | json | xml,
+    content: string
+  } | {
+    type: form-data,
+    formData: {
+      id: string,
+      key: string | null,
+      value: string | null
+    }[]
+  } | {
+    type: url-encoded,
+    params: {
+      id: string,
+      key: string | null,
+      value: string | null
+    }[]
+  } | null,
+  settings?: {
+    timeoutMs?: number
+  } | null,
+  httpMethod: get | put | post | patch | delete,
+  description?: string | null,
+  headers?: {
+    key: string | null,
+    value: string | null
+  }[],
+  queryParameters?: {
+    key: string | null,
+    value: string | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiTools` | `object[] \| null` | No | — |
+| `unresolvedReferences` | `object[] \| null` | No | References this write kept as literal text instead of binding, each with the reason. The write still succeeded. |
+
+<AccordionGroup>
+<Accordion title="apiTools full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  url?: string | null | null,
+  body?: {
+    type?: string | null,
+    contentType?: string | null,
+    content?: string | null
+  } | {
+    type?: string | null,
+    formData?: {
+      id?: string | null,
+      key?: string | null | null,
+      value?: string | null | null
+    }[] | null
+  } | {
+    type?: string | null,
+    params?: {
+      id?: string | null,
+      key?: string | null | null,
+      value?: string | null | null
+    }[] | null
+  } | null | null,
+  image?: string | null | null,
+  headers?: {
+    key?: string | null | null,
+    value?: string | null | null
+  }[] | null,
+  settings?: {
+    timeoutMs?: number | null
+  } | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  httpMethod?: string | null,
+  description?: string | null | null,
+  queryParameters?: {
+    key?: string | null | null,
+    value?: string | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="unresolvedReferences full type">
+
+```text
+{
+  path?: string | null,
+  token?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`apiTools.delete`
+
+Deletes a single API tool by ID. An API tool is a saved HTTP request an agent can make. The response carries only a confirmation message, so refetch the API tools to see what is left.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.apiTools.delete({ toolID: '6745c1a9e3b0f2a1d4c8e903', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `toolID` | `string` | Yes | The ID of the tool to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the deletion. |
+
+
+
+---
+
+## execute
+
+`apiTools.execute`
+
+Sends an API tool's saved request once, filling its input placeholders from the inputs in the body. The call stops at the tool's timeout or 18 seconds, whichever is shorter, and nothing is saved.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.apiTools.execute({
+	toolID: '6745c1a9e3b0f2a1d4c8e903',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	inputs: { order_id: '4821' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `toolID` | `string` | Yes | The ID of the API tool to execute. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `inputs` | `Record<string, string>` | No | A value for each of the API tool's input variables, keyed by input name. Each value replaces the tool's &#123;input_name&#125; placeholder in the URL, headers, query and body. Every declared input needs a value, and a name the tool does not declare is refused. List them with get_schema. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the tool ran and reported no error. |
+| `latencyMs` | `number \| null` | No | How long the run took, in milliseconds, measured by this API around the call. |
+| `error` | `string \| null \| null` | No | Why the run failed when `success` is false, otherwise null. Secret values read `[secret]`. |
+| `truncated` | `boolean \| null` | No | Whether a returned payload was over 64 KB and was cut to its first 64 KB of JSON text, which then arrives as a string. |
+| `output` | `object \| null` | No | What the endpoint returned. Null only when general-runtime did not answer in time. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  status?: number | null,
+  statusText?: string | null,
+  headers?: Record<string, string> | null,
+  body?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`apiTools.get`
+
+Returns a single API tool by ID, with the fields that define it. An API tool is a saved HTTP request an agent can make; its URL, header values, and query parameter values come back as plain strings. The response carries the tool's header values in plain text, including any credential stored there (live).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.apiTools.get({ toolID: '6745c1a9e3b0f2a1d4c8e903', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `toolID` | `string` | Yes | The ID of the tool to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiTool` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="apiTool full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  url?: string | null | null,
+  body?: {
+    type?: string | null,
+    contentType?: string | null,
+    content?: string | null
+  } | {
+    type?: string | null,
+    formData?: {
+      id?: string | null,
+      key?: string | null | null,
+      value?: string | null | null
+    }[] | null
+  } | {
+    type?: string | null,
+    params?: {
+      id?: string | null,
+      key?: string | null | null,
+      value?: string | null | null
+    }[] | null
+  } | null | null,
+  image?: string | null | null,
+  headers?: {
+    key?: string | null | null,
+    value?: string | null | null
+  }[] | null,
+  settings?: {
+    timeoutMs?: number | null
+  } | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  httpMethod?: string | null,
+  description?: string | null | null,
+  queryParameters?: {
+    key?: string | null | null,
+    value?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSchema
+
+`apiTools.getSchema`
+
+Returns the input variables an API tool declares, which are the names the execute call needs a value for. Call it before executing so the request body has every input.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.apiTools.getSchema({ toolID: '6745c1a9e3b0f2a1d4c8e903', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `toolID` | `string` | Yes | The ID of the API tool whose inputs to list. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inputs` | `object[] \| null` | No | The inputs execute takes, one per input variable, sorted by name. Every one is a required string. A credential input usually gets its secret from the attachment's default; write that secret's name as &#123;secret_name&#125; in the value. |
+
+<AccordionGroup>
+<Accordion title="inputs full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  required?: boolean | null,
+  description?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`apiTools.list`
+
+Returns every API tool in the environment. An API tool is a saved HTTP request an agent can make; its URL, header values, and query parameter values are plain strings that reference the tool's inputs as &#123;input_name&#125;. The call takes no paging parameters, so one request yields the whole set. The response carries each tool's header values in plain text, including any credential stored there (live).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.apiTools.list({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiTools` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="apiTools full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  url?: string | null | null,
+  body?: {
+    type?: string | null,
+    contentType?: string | null,
+    content?: string | null
+  } | {
+    type?: string | null,
+    formData?: {
+      id?: string | null,
+      key?: string | null | null,
+      value?: string | null | null
+    }[] | null
+  } | {
+    type?: string | null,
+    params?: {
+      id?: string | null,
+      key?: string | null | null,
+      value?: string | null | null
+    }[] | null
+  } | null | null,
+  image?: string | null | null,
+  headers?: {
+    key?: string | null | null,
+    value?: string | null | null
+  }[] | null,
+  settings?: {
+    timeoutMs?: number | null
+  } | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  httpMethod?: string | null,
+  description?: string | null | null,
+  queryParameters?: {
+    key?: string | null | null,
+    value?: string | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`apiTools.update`
+
+Changes an existing API tool in place, taking URL and header values as plain strings that reference the tool's inputs as &#123;input_name&#125;. The response lists any references that did not resolve; read the API tool again to see its new values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.apiTools.update({
+	toolID: '6745c1a9e3b0f2a1d4c8e903',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	url: 'https://api.northstar-supply.com/v2/orders/{order_id}',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `toolID` | `string` | Yes | The ID of the tool to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `url` | `string \| null` | No | Plain text. &#123;input_name&#125; inserts one of THIS API tool's declared input variables — not a project variable and not a secret. &#123;input_name.path&#125; reads a field of that input; the declared input is the base name, so &#123;order.id&#125; declares an input named order. Escape a literal &#123; or \\ with a backslash. A name matching no declared input declares one on this tool as part of the write. A bare 24-hex token is the residue of a deleted reference rather than a name: it declares nothing and is reported as resource-id. Until an attachment binds a default for it, a declared input is filled by the model at runtime. A credential reaches an API tool through the attachment's inputVariables[&lt;name&gt;].defaultValue. |
+| `name` | `string` | No | — |
+| `body` | `object \| null` | No | — |
+| `headers` | `object[]` | No | — |
+| `settings` | `object \| null` | No | — |
+| `httpMethod` | `get \| put \| post \| patch \| delete` | No | — |
+| `description` | `string \| null` | No | A description of what the API tool does, used by the agent to decide when to call it. |
+| `queryParameters` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: raw-input,
+  contentType?: text | json | xml,
+  content: string
+} | {
+  type: form-data,
+  formData: {
+    id: string,
+    key: string | null,
+    value: string | null
+  }[]
+} | {
+  type: url-encoded,
+  params: {
+    id: string,
+    key: string | null,
+    value: string | null
+  }[]
+} | null
+```
+</Accordion>
+
+<Accordion title="headers full type">
+
+```text
+{
+  key: string | null,
+  value: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  timeoutMs?: number
+} | null
+```
+</Accordion>
+
+<Accordion title="queryParameters full type">
+
+```text
+{
+  key: string | null,
+  value: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the update. |
+| `unresolvedReferences` | `object[] \| null` | No | References this write kept as literal text instead of binding, each with the reason. The write still succeeded. |
+
+<AccordionGroup>
+<Accordion title="unresolvedReferences full type">
+
+```text
+{
+  path?: string | null,
+  token?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

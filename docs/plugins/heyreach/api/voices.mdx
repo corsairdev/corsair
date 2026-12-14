@@ -1,0 +1,197 @@
+---
+title: "HeyReach API: Voices"
+sidebarTitle: "Voices"
+description: "HeyReach API reference for Voices: 4 `heyreach.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HeyReach API reference](/plugins/heyreach/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`voices.create`
+
+Clone a custom voice from a recorded or uploaded audio sample of **15–30 seconds**, sent as a multipart `file` part whose own `Content-Type` is the audio's MIME type (`audio/mpeg`, `audio/mp3`, `audio/wav`, `audio/x-wav`, `audio/mp4`, `audio/m4a`, `audio/x-m4a`, `audio/ogg`, `audio/webm`, `audio/aac` or `audio/flac`). The file may be at most 25 MiB; a request body over 26 MiB is refused with a bare `413`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heyreach.api.voices.create({
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | The audio sample, 15–30 seconds, at most 25 MiB. The part's own `Content-Type` must be the audio's MIME type. |
+| `name` | `string` | No | — |
+| `gender` | `MALE \| FEMALE` | No | Defaults to MALE. |
+| `source` | `RECORDED \| UPLOADED` | No | Defaults to RECORDED. |
+| `ignoreSoftWarnings` | `boolean` | No | Set to true to clone despite the soft warnings a previous call returned for the same audio. |
+| `clientRequestId` | `string` | No | One GUID per recording, reused for the re-submit and for any retry. |
+| `consentConfirmed` | `boolean` | No | Optional; not required through the API. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voice` | `Record<string, any> \| null \| null` | No | The cloned voice, in the shape of a **GetVoices** item. Null when the sample raised soft warnings and `ignoreSoftWarnings` was not set. |
+| `warnings` | `object[] \| null` | No | Soft findings on the sample: `SCRIPT_MISMATCH` or `LOW_QUALITY`. |
+
+<AccordionGroup>
+<Accordion title="warnings full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`voices.delete`
+
+Delete one of the workspace's cloned voices and unassign it from every sender using it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.heyreach.api.voices.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HeyReach accepted the call; it answered with no body. |
+
+
+
+---
+
+## getUsage
+
+`voices.getUsage`
+
+Where a voice is in use: the LinkedIn accounts it is assigned to and whether any of them is in a running campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.heyreach.api.voices.getUsage({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `kind` | `PREDEFINED \| CUSTOM` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignedAccountIds` | `number[] \| null` | No | — |
+| `usedInActiveCampaigns` | `boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`voices.list`
+
+Get the workspace's voice library: every active predefined voice plus the workspace's own cloned voices, each with the LinkedIn accounts it is assigned to. An ElevenLabs voice is listed here only while a sender uses it; the whole imported ElevenLabs library is **GetElevenLabsVoices**.
+
+**Risk:** `read`
+
+```ts
+await corsair.heyreach.api.voices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gender` | `MALE \| FEMALE` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  kind?: string | null,
+  name?: string | null,
+  gender?: string | null,
+  accent?: string | null | null,
+  language?: string | null | null,
+  description?: string | null | null,
+  source?: string | null | null,
+  status?: string | null,
+  sampleDurationMs?: number | null | null,
+  cloneFailureReason?: string | null | null,
+  createdByUserId?: number | null | null,
+  createdByFirstName?: string | null | null,
+  createdByLastName?: string | null | null,
+  hasPreviewAudio?: boolean | null,
+  assignedAccountIds?: number[] | null,
+  provider?: string | null,
+  providerVoiceId?: string | null | null,
+  providerVoiceLabel?: string | null | null,
+  genderKnown?: boolean | null,
+  unavailableReason?: string | null | null,
+  availableUntil?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

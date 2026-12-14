@@ -1,0 +1,712 @@
+---
+title: "Follow Up Boss API: Inbox Apps"
+sidebarTitle: "Inbox Apps"
+description: "Follow Up Boss API reference for Inbox Apps: 11 `followupboss.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Follow Up Boss API reference](/plugins/followupboss/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMessage
+
+`inboxApps.addMessage`
+
+Deliver a message from your system into an inbox app conversation
+
+**Risk:** `write`
+
+```ts
+await corsair.followupboss.api.inboxApps.addMessage({ inboxAppId: 'app_123', externalConversationId: 'conv_88', externalMessageId: 'msg_910', message: 'Offer accepted!', isIncoming: false, sender: { name: 'Jordan Rivera' } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboxAppId` | `string` | Yes | The Inbox App ID adding the message. |
+| `externalConversationId` | `string` | Yes | A unique identifier that references this conversation. |
+| `externalMessageId` | `string` | Yes | A unique identifier that references this message. |
+| `replyToExternalMessageId` | `string` | No | External message ID of the message this message replies to. |
+| `sentAt` | `string` | No | Delivery timestamp in ISO 8601 UTC; defaults to the current time. |
+| `subject` | `string` | No | Sets or updates the subject of the conversation. |
+| `message` | `string` | Yes | A plaintext message body. |
+| `isIncoming` | `boolean` | Yes | Whether the message was incoming to your system. |
+| `sender` | `object` | Yes | Who sent the message: a FUB User, a FUB Person or an unrelated entity. |
+| `isAutomation` | `boolean` | No | Whether the sender is an automated system. |
+| `person` | `object` | No | The person associated with the conversation; required on the first message. |
+| `owner` | `object` | No | The owner of the conversation; required on the first message. |
+| `deliveryStatus` | `Sent \| Delivered \| Read \| Not Delivered` | No | — |
+| `deliveryStatusErrorMessage` | `string` | No | User-facing error message for Not Delivered statuses. |
+| `attachments` | `object[]` | No | File attachments with a URL FUB can download for 20 minutes. |
+| `richObjects` | `string[]` | No | List of Rich Object URLs. |
+
+<AccordionGroup>
+<Accordion title="sender full type">
+
+```text
+{
+  userId?: number,
+  personId?: number,
+  relationshipId?: number,
+  participantId?: number,
+  name?: string,
+  email?: string,
+  phone?: string
+}
+```
+</Accordion>
+
+<Accordion title="person full type">
+
+```text
+{
+  id?: number,
+  name?: string,
+  email?: string,
+  phone?: string
+}
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  userId?: number,
+  inboxId?: string
+}
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  filename?: string | null,
+  url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `sentAt` | `string \| null` | No | — |
+| `deliveryStatus` | `string \| null` | No | — |
+| `deliveryStatusErrorMessage` | `string \| null` | No | — |
+| `createdById` | `number \| null` | No | — |
+| `updatedById` | `number \| null` | No | — |
+| `isIncoming` | `boolean \| number \| null` | No | — |
+| `isSystem` | `boolean \| number \| null` | No | — |
+| `systemType` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `userId` | `number \| null` | No | — |
+| `personId` | `number \| null` | No | — |
+| `sender` | `object \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `conversationDeepLinkUrl` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sender full type">
+
+```text
+{
+  userId?: number | null,
+  personId?: number | null,
+  relationshipId?: number | null,
+  participantId?: number | null,
+  name?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  avatar?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  filename?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addNote
+
+`inboxApps.addNote`
+
+Add an internal note to an inbox app conversation
+
+**Risk:** `write`
+
+```ts
+await corsair.followupboss.api.inboxApps.addNote({ inboxAppId: 'app_123', externalConversationId: 'conv_88', body: 'Client prefers evening calls', user: { name: 'Alex' } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboxAppId` | `string` | Yes | The Inbox App ID adding the note. |
+| `externalConversationId` | `string` | Yes | The unique identifier that references the conversation. |
+| `body` | `string` | Yes | The plaintext body of the note. |
+| `user` | `object` | Yes | The user adding the note. |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  email?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `createdById` | `number \| null` | No | — |
+| `updatedById` | `number \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `updatedBy` | `string \| null` | No | — |
+| `conversationId` | `number \| null` | No | — |
+| `body` | `string \| null` | No | — |
+| `isHtml` | `boolean \| number \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `conversationDeepLinkUrl` | `string \| null` | No | — |
+
+
+
+---
+
+## addSystemConfirmationMessage
+
+`inboxApps.addSystemConfirmationMessage`
+
+Add a system confirmation message to an inbox app conversation
+
+**Risk:** `write`
+
+```ts
+await corsair.followupboss.api.inboxApps.addSystemConfirmationMessage({ inboxAppId: 'app_123', externalConversationId: 'conv_88', externalMessageId: 'sys_1', type: 'success', message: 'Conversation synced' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboxAppId` | `string` | Yes | The Inbox App ID adding the message. |
+| `externalConversationId` | `string` | Yes | A unique identifier that references this conversation. |
+| `externalMessageId` | `string` | Yes | A unique identifier that references this message. |
+| `message` | `string` | Yes | A plaintext message body. |
+| `type` | `success \| info \| error` | No | The system confirmation message type. |
+| `person` | `object` | No | The person associated with the conversation; required on the first message. |
+| `owner` | `object` | No | The owner of the conversation; required on the first message. |
+
+<AccordionGroup>
+<Accordion title="person full type">
+
+```text
+{
+  id?: number,
+  name?: string,
+  email?: string,
+  phone?: string
+}
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  userId?: number,
+  inboxId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `sentAt` | `string \| null` | No | — |
+| `deliveryStatus` | `string \| null` | No | — |
+| `deliveryStatusErrorMessage` | `string \| null` | No | — |
+| `createdById` | `number \| null` | No | — |
+| `updatedById` | `number \| null` | No | — |
+| `isIncoming` | `boolean \| number \| null` | No | — |
+| `isSystem` | `boolean \| number \| null` | No | — |
+| `systemType` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `userId` | `number \| null` | No | — |
+| `personId` | `number \| null` | No | — |
+| `sender` | `object \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `conversationDeepLinkUrl` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sender full type">
+
+```text
+{
+  userId?: number | null,
+  personId?: number | null,
+  relationshipId?: number | null,
+  participantId?: number | null,
+  name?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  avatar?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  filename?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createParticipant
+
+`inboxApps.createParticipant`
+
+Add a participant to an inbox app conversation
+
+**Risk:** `write`
+
+```ts
+await corsair.followupboss.api.inboxApps.createParticipant({ inboxAppId: 'app_123', extConversationId: 'conv_88', body: { name: 'Sam Rivera' } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboxAppId` | `string` | Yes | The Inbox App ID sending the message. |
+| `extConversationId` | `string` | Yes | The unique identifier that references the conversation being updated. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  personId?: number,
+  userId?: number,
+  relationshipId?: number,
+  name?: string,
+  email?: string,
+  phone?: string,
+  isAutomation?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `userId` | `number \| null` | No | — |
+| `personId` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `isAutomation` | `boolean \| number \| null` | No | — |
+
+
+
+---
+
+## deactivate
+
+`inboxApps.deactivate`
+
+Deactivate an inbox app so it stops receiving conversations
+
+**Risk:** `destructive`
+
+```ts
+await corsair.followupboss.api.inboxApps.deactivate({ inboxAppId: 'app_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboxAppId` | `string` | Yes | The Inbox App ID to deactivate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `inboxAppId` | `string` | Yes | — |
+
+
+
+---
+
+## deleteParticipant
+
+`inboxApps.deleteParticipant`
+
+Remove a participant from an inbox app conversation
+
+**Risk:** `destructive`
+
+```ts
+await corsair.followupboss.api.inboxApps.deleteParticipant({ inboxAppId: 'app_123', extConversationId: 'conv_88', participantId: 'part_5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboxAppId` | `string` | Yes | The Inbox App ID sending the message. |
+| `extConversationId` | `string` | Yes | The unique identifier that references the conversation being updated. |
+| `participantId` | `string` | Yes | The participant's ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `participantId` | `string` | Yes | — |
+
+
+
+---
+
+## getParticipants
+
+`inboxApps.getParticipants`
+
+List the participants of an inbox app conversation
+
+**Risk:** `read`
+
+```ts
+await corsair.followupboss.api.inboxApps.getParticipants({ inboxAppId: 'app_123', extConversationId: 'conv_88' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboxAppId` | `string` | Yes | The Inbox App ID sending the message. |
+| `extConversationId` | `string` | Yes | The unique identifier that references the conversation being updated. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  status?: string | null,
+  userId?: number | null,
+  personId?: number | null,
+  name?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  isAutomation?: boolean | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## install
+
+`inboxApps.install`
+
+Install a published inbox app for a user with a subscription URL
+
+**Risk:** `write`
+
+```ts
+await corsair.followupboss.api.inboxApps.install({ publishedInboxAppId: 1, userId: 1, subscriptionUrl: 'https://hooks.example.com/inbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publishedInboxAppId` | `number` | Yes | Your Published Inbox App ID. |
+| `userId` | `number` | Yes | The User ID to scope the install to, or 0 for account-wide scope. |
+| `subscriptionUrl` | `string` | Yes | The webhook URL you will receive Inbox App replies at. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `createdById` | `number \| null` | No | — |
+| `updatedById` | `number \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `publishedInboxAppId` | `number \| null` | No | — |
+| `userId` | `number \| null` | No | — |
+| `canReply` | `boolean \| number \| null` | No | — |
+
+
+
+---
+
+## installedApp
+
+`inboxApps.installedApp`
+
+Read the installation details of a published inbox app
+
+**Risk:** `read`
+
+```ts
+await corsair.followupboss.api.inboxApps.installedApp({ publishedInboxAppId: 'pub_app_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publishedInboxAppId` | `string` | Yes | Your Published Inbox App ID, to display installations of. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboxApps` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="inboxApps full type">
+
+```text
+{
+  inboxAppId?: number | null,
+  userId?: number | null,
+  created?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateConversation
+
+`inboxApps.updateConversation`
+
+Update an inbox app conversation's subject or state
+
+**Risk:** `write`
+
+```ts
+await corsair.followupboss.api.inboxApps.updateConversation({ inboxAppId: 'app_123', extConversationId: 'conv_88', name: 'Offer negotiation' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboxAppId` | `string` | Yes | The Inbox App ID sending the message. |
+| `extConversationId` | `string` | Yes | The unique identifier that references the conversation being updated. |
+| `subject` | `string` | No | Sets or updates the subject. |
+| `archived` | `boolean` | No | Archives or unarchives. |
+| `permanentlyArchived` | `boolean` | No | Disables replies and notes; cannot be undone. |
+| `person` | `object` | No | Updates the person; only changeable before a Person ID is set. |
+| `assignedUserId` | `number` | No | The User ID to reassign to; 0 reverts to the owner. |
+| `assignedInboxId` | `number` | No | The Team Inbox ID to reassign to; 0 reverts to the owner. |
+
+<AccordionGroup>
+<Accordion title="person full type">
+
+```text
+{
+  id?: number,
+  name?: string,
+  email?: string,
+  phone?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalConversationId` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `createdById` | `string \| null` | No | — |
+| `updatedById` | `string \| null` | No | — |
+| `ownerUserId` | `number \| null` | No | — |
+| `ownerSharedInboxId` | `number \| null` | No | — |
+| `assignedUserId` | `number \| null` | No | — |
+| `assignedSharedInboxId` | `number \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `archived` | `boolean \| number \| null` | No | — |
+| `person` | `object \| null` | No | — |
+| `conversationDeepLinkUrl` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="person full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  email?: string | null,
+  phone?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMessage
+
+`inboxApps.updateMessage`
+
+Update a message previously delivered to an inbox app conversation
+
+**Risk:** `write`
+
+```ts
+await corsair.followupboss.api.inboxApps.updateMessage({ inboxAppId: 'app_123', externalMessageId: 'msg_910', deliveryStatus: 'Read' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboxAppId` | `string` | Yes | The Inbox App ID updating the message. |
+| `id` | `number` | No | FUB ID of the Inbox App message to update. |
+| `externalMessageId` | `string` | No | Identifies the message when sent alone; updates its value alongside `id`. |
+| `deliveryStatus` | `Sent \| Delivered \| Read \| Not Delivered` | No | — |
+| `deliveryStatusErrorMessage` | `string` | No | User-facing error message for Not Delivered statuses. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `sentAt` | `string \| null` | No | — |
+| `deliveryStatus` | `string \| null` | No | — |
+| `deliveryStatusErrorMessage` | `string \| null` | No | — |
+| `createdById` | `number \| null` | No | — |
+| `updatedById` | `number \| null` | No | — |
+| `isIncoming` | `boolean \| number \| null` | No | — |
+| `isSystem` | `boolean \| number \| null` | No | — |
+| `systemType` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `userId` | `number \| null` | No | — |
+| `personId` | `number \| null` | No | — |
+| `sender` | `object \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `conversationDeepLinkUrl` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sender full type">
+
+```text
+{
+  userId?: number | null,
+  personId?: number | null,
+  relationshipId?: number | null,
+  participantId?: number | null,
+  name?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  avatar?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  filename?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

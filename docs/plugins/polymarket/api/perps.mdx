@@ -1,0 +1,3904 @@
+---
+title: "Polymarket API: Perps"
+sidebarTitle: "Perps"
+description: "Polymarket API reference for Perps: 75 `polymarket.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Polymarket API reference](/plugins/polymarket/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## account.applyReferral
+
+`perps.account.applyReferral`
+
+Apply Referral Code
+
+**Risk:** `write`
+
+```ts
+await corsair.polymarket.api.perps.account.applyReferral({ code: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | Referral or invite code |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## account.approveBuilder
+
+`perps.account.approveBuilder`
+
+Approve or revoke builder fees with an account owner signature
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polymarket.api.perps.account.approveBuilder({
+	op: {
+		type: 'approveBuilder',
+		args: { builder: 'example', max_fee_rate: 'example', approval_version: 1 },
+	},
+	sig: 'example',
+	salt: 1,
+	ts: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `op` | `object` | Yes | — |
+| `sig` | `string` | Yes | Signature in hex format |
+| `salt` | `number` | Yes | Salt |
+| `ts` | `number` | Yes | Request timestamp. Unix milliseconds for most operations; Unix seconds for withdrawals (must match the on-chain EIP-712 struct verified against block.timestamp). |
+
+<AccordionGroup>
+<Accordion title="op full type">
+
+```text
+{
+  type: approveBuilder,
+  args: {
+    builder: string,
+    max_fee_rate: string,
+    approval_version: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trader` | `string \| null` | No | Address |
+| `builder` | `string \| null` | No | Address |
+| `max_fee_rate` | `string \| null` | No | Additional builder fee as a decimal fraction of executed notional, from 0 through 0.001 (10 basis points). Zero approval revokes future admission. Never a percentage string. |
+| `approval_version` | `number \| null` | No | Exactly the previous version plus one, starting at 1. Revocation retains the version and prevents signed approval replay. |
+| `timestamp` | `number \| null` | No | Timestamp in milliseconds |
+| `sequence` | `number \| null` | No | — |
+
+
+
+---
+
+## account.autoCancel
+
+`perps.account.autoCancel`
+
+Get Auto-Cancel Status
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.account.autoCancel({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deadline` | `number \| null` | No | Deadline of the armed auto-cancel schedule, in Unix milliseconds. Zero means no schedule is armed. When the deadline passes, the exchange cancels every open order on the account and the schedule clears. |
+| `triggered` | `number \| null` | No | Number of times auto-cancel has fired for this account during the current UTC day. Resets to zero at 00:00 UTC. |
+| `daily_limit` | `number \| null` | No | Maximum number of auto-cancel triggers allowed per UTC day. |
+| `next_reset` | `number \| null` | No | Unix-ms timestamp of the next UTC midnight when the daily trigger count resets to zero. |
+
+
+
+---
+
+## account.backstops
+
+`perps.account.backstops`
+
+Get Account Backstop Transfers
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.account.backstops({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_timestamp` | `number` | No | Start timestamp in milliseconds |
+| `end_timestamp` | `number` | No | End timestamp in milliseconds |
+| `cursor` | `string` | No | Pass the last row id from the previous page as a decimal string. The server resolves its exact timestamp within the authenticated account. An opaque URL-safe unpadded base64 JSON cursor with ts (native nanoseconds) and id is also accepted. Keep the timestamp window unchanged when paging. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `more` | `boolean \| null` | No | More data available |
+| `coverage` | `object \| null` | No | Present when backstop history is unavailable because its schema is pending. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  cross?: boolean | null,
+  instrument_id?: number | null | null,
+  asset?: string | null,
+  transferred?: string | null,
+  cash_before?: string | null,
+  cash_after?: string | null,
+  timestamp?: number | null,
+  sequence?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="coverage full type">
+
+```text
+{
+  notes?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## account.balances
+
+`perps.account.balances`
+
+Get Balances
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.account.balances({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  asset?: string | null,
+  balance?: string | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## account.builderApprovals
+
+`perps.account.builderApprovals`
+
+Read builder approvals, including retained revoked versions
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.account.builderApprovals({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `builder` | `string` | No | Address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  trader?: string | null,
+  builder?: string | null,
+  max_fee_rate?: string | null,
+  approval_version?: number | null,
+  timestamp?: number | null,
+  sequence?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## account.builderEarnings
+
+`perps.account.builderEarnings`
+
+Get authenticated builder receipts
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.account.builderEarnings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_timestamp` | `number` | No | Timestamp in milliseconds |
+| `end_timestamp` | `number` | No | Timestamp in milliseconds |
+| `as_of_sequence` | `number` | No | Sequence number |
+| `cursor` | `string` | No | Pagination cursor. Pass the opaque `cursor` returned by the previous page to fetch the next page. Paging follows the `sort` direction (strictly older fills when `sort=desc`, strictly newer when `sort=asc`). The trade ID of the last fill from the previous page is also accepted for backwards compatibility, except on instrument-filtered `/v1/info/fills`, which requires the returned keyset cursor. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `more` | `boolean \| null` | No | — |
+| `cursor` | `string \| null` | No | Opaque continuation preserving account, time window and fully indexed cutoff. Reuse unchanged. |
+| `start_timestamp` | `number \| null` | No | Timestamp in milliseconds |
+| `end_timestamp` | `number \| null` | No | Timestamp in milliseconds |
+| `as_of_sequence` | `number \| null` | No | Complete indexed event prefix shared with the summary. Never the largest row seen. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  earning_id?: string | null,
+  trade_id?: number | null,
+  order_id?: number | null,
+  instrument_id?: number | null,
+  side?: string | null,
+  timestamp?: number | null,
+  sequence?: number | null,
+  notional?: string | null,
+  fee_asset?: string | null,
+  builder_fee?: string | null,
+  fee_rate?: string | null,
+  trader?: string | null,
+  buy?: boolean | null,
+  price?: string | null,
+  quantity?: string | null,
+  client_order_id?: string | null,
+  fee?: string | null,
+  total_fee?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## account.builderEarningsSummary
+
+`perps.account.builderEarningsSummary`
+
+Get authenticated builder settled earnings summary
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.account.builderEarningsSummary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_timestamp` | `number` | No | Timestamp in milliseconds |
+| `end_timestamp` | `number` | No | Timestamp in milliseconds |
+| `as_of_sequence` | `number` | No | Sequence number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `start_timestamp` | `number \| null` | No | Timestamp in milliseconds |
+| `end_timestamp` | `number \| null` | No | Timestamp in milliseconds |
+| `as_of_sequence` | `number \| null` | No | — |
+| `trader_count` | `number \| null` | No | Distinct trading accounts with at least one attributed fill in this window and indexed cutoff, including zero-fee fills and counting once across markets, assets and maker/taker roles. |
+| `active_approval_count` | `number \| null` | No | Current positive, unrevoked approvals to this builder. This count is independent of the historical window and cutoff. Disabling a builder or platform admission does not erase grants. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  fee_asset?: string | null,
+  fill_count?: number | null,
+  notional?: string | null,
+  builder_fee?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## account.config
+
+`perps.account.config`
+
+Get Instrument Config
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.account.config({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instrument_id` | `number` | No | Instrument ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  instrument_id?: number | null,
+  leverage?: number | null,
+  cross?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## account.createInvite
+
+`perps.account.createInvite`
+
+Create Account Invite
+
+**Risk:** `write`
+
+```ts
+await corsair.polymarket.api.perps.account.createInvite({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `code` | `string \| null` | No | Referral or invite code |
+| `referrals_available` | `number \| null` | No | Remaining lifetime referrals for this invite code. |
+| `cooldown_ms` | `number \| null \| null` | No | Milliseconds until referrals become available again. Null for lifetime caps because no windowed cooldown applies. |
+
+
+
+---
+
+## account.credentials
+
+`perps.account.credentials`
+
+Get Credentials
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.account.credentials({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string \| null` | No | Address |
+| `keys` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="keys full type">
+
+```text
+{
+  proxy?: string | null,
+  label?: string | null,
+  expiry?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## account.deposits
+
+`perps.account.deposits`
+
+Get Deposits
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.account.deposits({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deposit_status` | `pending \| confirmed \| removed` | No | Deposit status |
+| `hash` | `string` | No | On-chain transaction hash, "0x" if not yet mined |
+| `start_timestamp` | `number` | No | Start timestamp in milliseconds |
+| `end_timestamp` | `number` | No | End timestamp in milliseconds |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `more` | `boolean \| null` | No | More data available |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  hash?: string | null,
+  asset?: string | null,
+  amount?: string | null,
+  from?: string | null,
+  to?: string | null,
+  status?: string | null,
+  confirmations?: number | null,
+  required_confirmations?: number | null,
+  created_timestamp?: number | null,
+  confirmed_timestamp?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## account.equity
+
+`perps.account.equity`
+
+Get Equity
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.account.equity({ interval: '1d', start_timestamp: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `interval` | `1s \| 1m \| 5m \| 15m \| 30m \| 1h \| 4h \| 6h \| 12h \| 1d \| 1w` | Yes | Kline interval |
+| `start_timestamp` | `number` | Yes | Start timestamp in milliseconds |
+| `end_timestamp` | `number` | No | End timestamp in milliseconds |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any[][] \| null` | No | - `1767225600000` - Timestamp - `"10000.00"` - Equity |
+| `more` | `boolean \| null` | No | More data available |
+
+
+
+---
+
+## account.fills
+
+`perps.account.fills`
+
+Get Fills
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.account.fills({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instrument_id` | `number` | No | Instrument ID — when set, only fills on this instrument are returned |
+| `start_timestamp` | `number` | No | Start timestamp in milliseconds |
+| `end_timestamp` | `number` | No | End timestamp in milliseconds |
+| `cursor` | `string` | No | Pagination cursor. Pass the opaque `cursor` returned by the previous page to fetch the next page. Paging follows the `sort` direction (strictly older fills when `sort=desc`, strictly newer when `sort=asc`). The trade ID of the last fill from the previous page is also accepted for backwards compatibility, except on instrument-filtered `/v1/info/fills`, which requires the returned keyset cursor. |
+| `sort` | `desc \| asc` | No | Time sort direction. `desc` (default) returns newest fills first; `asc` returns oldest first. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Account's trade history |
+| `more` | `boolean \| null` | No | More data available |
+| `cursor` | `string \| null` | No | Opaque keyset pagination cursor for the next page of fills. Present while `more` is true; pass it as `cursor` on the next request, keeping the other parameters the same across pages. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  trade_id?: number | null,
+  order_id?: number | null,
+  instrument_id?: number | null,
+  side?: string | null,
+  price?: string | null,
+  quantity?: string | null,
+  taker?: boolean | null,
+  fee?: string | null,
+  fee_asset?: string | null,
+  previous_size?: string | null,
+  previous_entry_price?: string | null,
+  pnl?: string | null,
+  liquidation?: boolean | null,
+  adl?: boolean | null,
+  timestamp?: number | null,
+  hash?: string | null,
+  builder_fee?: string | null,
+  total_fee?: string | null,
+  builder?: {
+    address?: string | null,
+    fee_rate?: string | null
+  } | null,
+  settlement?: boolean | null,
+  liquidation_details?: {
+    liquidated_user?: string | null,
+    mark?: string | null,
+    method?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## account.funding
+
+`perps.account.funding`
+
+Get Funding Charges
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.account.funding({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instrument_id` | `number` | No | Instrument ID |
+| `start_timestamp` | `number` | No | Start timestamp in milliseconds |
+| `end_timestamp` | `number` | No | End timestamp in milliseconds |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `more` | `boolean \| null` | No | More data available |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  instrument_id?: number | null,
+  size?: string | null,
+  funding_rate?: string | null,
+  funding_asset?: string | null,
+  funding?: string | null,
+  timestamp?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## account.internalTransfer
+
+`perps.account.internalTransfer`
+
+Internal Transfer
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polymarket.api.perps.account.internalTransfer({
+	op: {
+		type: 'internalTransfer',
+		args: {
+			account: 'example',
+			token: 'example',
+			amount: 'example',
+			to: 'example',
+		},
+	},
+	sig: 'example',
+	salt: 1,
+	ts: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `op` | `object` | Yes | — |
+| `sig` | `string` | Yes | Signature in hex format |
+| `salt` | `number` | Yes | Salt |
+| `ts` | `number` | Yes | Request timestamp. Unix milliseconds for most operations; Unix seconds for withdrawals (must match the on-chain EIP-712 struct verified against block.timestamp). |
+| `label` | `string` | No | Human-readable label for a proxy key or internal transfer |
+
+<AccordionGroup>
+<Accordion title="op full type">
+
+```text
+{
+  type: internalTransfer,
+  args: {
+    account: string,
+    token: string,
+    amount: string,
+    to: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `transfer_id` | `number \| null` | No | Internal transfer ID |
+
+
+
+---
+
+## account.internalTransfers
+
+`perps.account.internalTransfers`
+
+Get Internal Transfers
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.account.internalTransfers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direction` | `in \| out` | No | Transfer direction relative to the authenticated account |
+| `start_timestamp` | `number` | No | Start timestamp in milliseconds |
+| `end_timestamp` | `number` | No | End timestamp in milliseconds |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `more` | `boolean \| null` | No | More data available |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  transfer_id?: number | null,
+  asset?: string | null,
+  amount?: string | null,
+  direction?: string | null,
+  counterparty?: string | null,
+  label?: string | null,
+  created_timestamp?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## account.limits
+
+`perps.account.limits`
+
+Get Account Limits
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.account.limits({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actions_per_minute` | `number \| null` | No | Order action tokens used by the account in the current minute |
+| `actions_per_minute_limit` | `number \| null` | No | Maximum order action tokens per account per minute |
+| `actions_burst` | `number \| null` | No | Additional account action allowance remaining |
+| `actions_burst_limit` | `number \| null` | No | Additional account action allowance limit |
+| `open_orders` | `number \| null` | No | Current number of open orders |
+| `open_orders_limit` | `number \| null` | No | Maximum number of open orders per account |
+| `reset` | `number \| null` | No | Timestamp in milliseconds when the current interval resets |
+| `messages_per_minute` | `number \| null` | No | Display-only per-minute action/message allowance, equal to actions_per_minute_limit. Not separately configured or enforced. |
+
+
+
+---
+
+## account.markNotificationsRead
+
+`perps.account.markNotificationsRead`
+
+Mark Notifications Read
+
+**Risk:** `write`
+
+```ts
+await corsair.polymarket.api.perps.account.markNotificationsRead({
+	body: {
+		ids: ['12'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ids: string[]
+} | {
+  before: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## account.notifications
+
+`perps.account.notifications`
+
+Get Notifications
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.account.notifications({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null` | No | Opaque pagination cursor. Pass the next_cursor value from the previous page to fetch the next, older page. Null when there are no more pages. |
+| `since_seq` | `number` | No | Backfill anchor for gap recovery. Pass the sequence number (sq) of the last notifications data frame you processed before the gap, never the sq of a resync frame. The bound is inclusive, so the response repeats the boundary event in full; deduplicate by notification id. |
+| `limit` | `number` | No | Maximum number of entries to return |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `unread` | `number \| null` | No | Count of the authenticated owner's unread notifications within the retention window. |
+| `durable_source_seq` | `number \| null` | No | Highest notification sequence the store has persisted for your account. If it is still below the sequence you are catching up to, the store is lagging; retry the backfill until it catches up. |
+| `has_more` | `boolean \| null` | No | Whether older notifications exist beyond this page. |
+| `next_cursor` | `string \| null \| null` | No | Opaque pagination cursor. Pass the next_cursor value from the previous page to fetch the next, older page. Null when there are no more pages. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  notification?: {
+  } | null,
+  read_at?: number | null | null,
+  ts?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## account.openOrders
+
+`perps.account.openOrders`
+
+Get Open Orders
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.account.openOrders({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instrument_id` | `number` | No | Instrument ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  order_id?: number | null,
+  instrument_id?: number | null,
+  buy?: boolean | null,
+  price?: string | null,
+  quantity?: string | null,
+  tif?: string | null,
+  post_only?: boolean | null,
+  ro?: boolean | null,
+  resting_quantity?: string | null,
+  filled_quantity?: string | null,
+  status?: string | null,
+  created_timestamp?: number | null,
+  updated_timestamp?: number | null,
+  client_order_id?: string | null,
+  tpsl?: {
+    kind?: string | null,
+    scope?: string | null,
+    trp?: string | null,
+    parent_oid?: number | null,
+    armed_qty?: string | null,
+    slip_bps?: number | null
+  } | null,
+  builder?: {
+    address?: string | null,
+    fee_rate?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## account.orders
+
+`perps.account.orders`
+
+Get Orders
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.account.orders({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number` | No | Order ID |
+| `client_order_id` | `string` | No | Client order ID |
+| `instrument_id` | `number` | No | Instrument ID |
+| `start_timestamp` | `number` | No | Start timestamp in milliseconds |
+| `end_timestamp` | `number` | No | End timestamp in milliseconds |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  order_id?: number | null,
+  instrument_id?: number | null,
+  buy?: boolean | null,
+  price?: string | null,
+  quantity?: string | null,
+  tif?: string | null,
+  post_only?: boolean | null,
+  ro?: boolean | null,
+  resting_quantity?: string | null,
+  filled_quantity?: string | null,
+  status?: string | null,
+  created_timestamp?: number | null,
+  updated_timestamp?: number | null,
+  client_order_id?: string | null,
+  tpsl?: {
+    kind?: string | null,
+    scope?: string | null,
+    trp?: string | null,
+    parent_oid?: number | null,
+    armed_qty?: string | null,
+    slip_bps?: number | null
+  } | null,
+  builder?: {
+    address?: string | null,
+    fee_rate?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## account.pnl
+
+`perps.account.pnl`
+
+Get PnL
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.account.pnl({ interval: '1d', start_timestamp: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `interval` | `1h \| 4h \| 1d \| 1w` | Yes | PnL interval |
+| `start_timestamp` | `number` | Yes | Start timestamp in milliseconds |
+| `end_timestamp` | `number` | No | End timestamp in milliseconds |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any[][] \| null` | No | - `1767225600000` - Timestamp - `"100.50"` - Net PnL after exchange and builder fees, including funding. Do not subtract fill fees again. |
+| `more` | `boolean \| null` | No | More data available |
+
+
+
+---
+
+## account.portfolio
+
+`perps.account.portfolio`
+
+Get Portfolio
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.account.portfolio({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `positions` | `object[] \| null` | No | — |
+| `margin` | `object \| null` | No | — |
+| `withdrawable` | `string \| null` | No | Withdrawable balance in USD |
+| `in_liquidation` | `boolean \| null` | No | Whether the account is currently under liquidation |
+| `fee_tier` | `number \| null` | No | Zero-based index into `tiers` of the single perpetual fee schedule returned by `/v1/info/fees`, which applies to every perpetual regardless of category. Builder fees are additional and are not part of this tier. Defaults to 0 without a current tier assignment and is capped at the highest configured tier. WebSocket tier changes appear on the next portfolio update, published every 5 seconds. |
+| `timestamp` | `number \| null` | No | Update timestamp in milliseconds |
+
+<AccordionGroup>
+<Accordion title="positions full type">
+
+```text
+{
+  instrument_id?: number | null,
+  symbol?: string | null,
+  size?: string | null,
+  entry_price?: string | null,
+  leverage?: number | null,
+  cross?: boolean | null,
+  initial_margin?: string | null,
+  maintenance_margin?: string | null,
+  position_value?: string | null,
+  liquidation_price?: string | null,
+  unrealized_pnl?: string | null,
+  return_on_equity?: string | null,
+  cumulative_funding?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="margin full type">
+
+```text
+{
+  total_account_value?: string | null,
+  available_order_margin?: string | null,
+  total_initial_margin?: string | null,
+  total_maintenance_margin?: string | null,
+  total_position_value?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## account.referral
+
+`perps.account.referral`
+
+Get Account Referral
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.account.referral({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | Referral or invite code |
+| `parent` | `string \| null` | No | Referral or invite code |
+| `children_count` | `number \| null` | No | Number of directly referred child accounts |
+| `active_children_count` | `number \| null` | No | Number of directly referred child accounts that have traded at least once since their referral was applied |
+| `children_volume` | `string \| null` | No | Total notional volume traded by directly referred child accounts since their referral was applied |
+| `children_fees` | `string \| null` | No | Exchange fees paid by directly referred child accounts since their referral was applied. This excludes additional builder fees. |
+| `referrals_left` | `number \| null` | No | Number of additional referrals remaining for this account's invite code |
+| `fee_share_rate` | `string \| null` | No | Referral fee share rate. Defaults to 0.2. |
+
+
+
+---
+
+## account.rewards
+
+`perps.account.rewards`
+
+Get Account Rewards
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.account.rewards({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | No | UTC reward period end date in YYYY-MM-DD format |
+| `start_date` | `string` | No | Inclusive UTC start date in YYYY-MM-DD format |
+| `end_date` | `string` | No | Inclusive UTC end date in YYYY-MM-DD format |
+| `limit` | `number` | No | Maximum number of entries to return |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `more` | `boolean \| null` | No | More data available |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  date?: string | null,
+  maker_share_7d?: string | null,
+  reward_distributed?: boolean | null,
+  breakdown?: {
+    instrument_id?: number | null,
+    reward_pool?: string | null,
+    reward_amount?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## account.stats
+
+`perps.account.stats`
+
+Get Account Stats
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.account.stats({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volume_7d` | `string \| null` | No | Rolling 7-day perpetual trading volume in USD |
+| `taker_volume_7d` | `string \| null` | No | Rolling 7-day perpetual taker volume in USD |
+| `maker_volume_7d` | `string \| null` | No | Rolling 7-day perpetual maker volume in USD |
+| `account_maker_share_7d` | `string \| null` | No | Rolling 7-day account maker volume divided by total exchange volume |
+| `entity_maker_share_7d` | `string \| null` | No | Rolling 7-day entity maker volume divided by total exchange volume |
+| `entity_id` | `number \| null` | No | Liquidity rewards entity ID |
+| `entity_name` | `string \| null` | No | Liquidity rewards entity name |
+
+
+
+---
+
+## account.updateBuilder
+
+`perps.account.updateBuilder`
+
+Update your builder display name
+
+**Risk:** `write`
+
+```ts
+await corsair.polymarket.api.perps.account.updateBuilder({
+	op: {
+		type: 'updateBuilder',
+		args: { name: 'example' },
+	},
+	sig: 'example',
+	salt: 1,
+	ts: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `op` | `object` | Yes | — |
+| `sig` | `string` | Yes | Signature in hex format |
+| `salt` | `number` | Yes | Salt |
+| `ts` | `number` | Yes | Request timestamp. Unix milliseconds for most operations; Unix seconds for withdrawals (must match the on-chain EIP-712 struct verified against block.timestamp). |
+
+<AccordionGroup>
+<Accordion title="op full type">
+
+```text
+{
+  type: updateBuilder,
+  args: {
+    name: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string \| null` | No | Address |
+| `registered` | `boolean \| null` | No | — |
+| `enabled` | `boolean \| null` | No | Builder is enabled for new requests. Existing saved terms remain valid when disabled. |
+| `admission_enabled` | `boolean \| null` | No | Platform builder code admission switch. Initially false. |
+| `max_fee_rate` | `string \| null` | No | Additional builder fee as a decimal fraction of executed notional, from 0 through 0.001 (10 basis points). Zero approval revokes future admission. Never a percentage string. |
+| `name` | `string \| null \| null` | No | Saved builder display name, or null when this address is not a registered builder or has no saved name. |
+
+
+
+---
+
+## account.withdraw
+
+`perps.account.withdraw`
+
+Withdraw
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polymarket.api.perps.account.withdraw({
+	op: {
+		type: 'withdraw',
+		args: {
+			account: 'example',
+			token: 'example',
+			amount: 'example',
+			to: 'example',
+		},
+	},
+	sig: 'example',
+	salt: 1,
+	ts: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `op` | `object` | Yes | — |
+| `sig` | `string` | Yes | Signature in hex format |
+| `salt` | `number` | Yes | Salt |
+| `ts` | `number` | Yes | Request timestamp. Unix milliseconds for most operations; Unix seconds for withdrawals (must match the on-chain EIP-712 struct verified against block.timestamp). |
+
+<AccordionGroup>
+<Accordion title="op full type">
+
+```text
+{
+  type: withdraw,
+  args: {
+    account: string,
+    token: string,
+    amount: string,
+    to: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `withdraw_id` | `number \| null` | No | Withdraw ID |
+
+
+
+---
+
+## account.withdrawals
+
+`perps.account.withdrawals`
+
+Get Withdrawals
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.account.withdrawals({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `withdrawal_status` | `pending \| confirmed \| removed \| failed` | No | Withdrawal status |
+| `hash` | `string` | No | On-chain transaction hash, "0x" if not yet mined |
+| `start_timestamp` | `number` | No | Start timestamp in milliseconds |
+| `end_timestamp` | `number` | No | End timestamp in milliseconds |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `more` | `boolean \| null` | No | More data available |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  withdraw_id?: number | null,
+  asset?: string | null,
+  amount?: string | null,
+  to?: string | null,
+  fee?: string | null,
+  status?: string | null,
+  hash?: string | null,
+  confirmations?: number | null,
+  required_confirmations?: number | null,
+  created_timestamp?: number | null,
+  confirmed_timestamp?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## assets
+
+`perps.assets`
+
+Get Collateral Assets
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.assets({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  asset?: string | null,
+  address?: string | null,
+  decimals?: number | null,
+  collateral_ratio?: string | null,
+  withdrawal_fee?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## bbo
+
+`perps.bbo`
+
+Get BBO
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.bbo({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instrument_id` | `number` | No | Instrument ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  instrument_id?: number | null,
+  bid_price?: string | null,
+  bid_quantity?: string | null,
+  ask_price?: string | null,
+  ask_quantity?: string | null,
+  timestamp?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## blp.enroll
+
+`perps.blp.enroll`
+
+Set BLP Instrument Subscription
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polymarket.api.perps.blp.enroll({ instrument_id: 1, active: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instrument_id` | `number` | Yes | Instrument ID |
+| `active` | `boolean` | Yes | True subscribes the account to the instrument, false unsubscribes it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## blp.enrollment
+
+`perps.blp.enrollment`
+
+Get BLP Enrollment
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.blp.enrollment({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blp` | `boolean \| null` | No | True when the account is enrolled in the Backstop Liquidity Provider program. |
+| `instruments` | `object[] \| null` | No | Instruments the account is subscribed to, in ascending instrument-id order. Empty when the account is enrolled but not yet subscribed to any instrument. |
+
+<AccordionGroup>
+<Accordion title="instruments full type">
+
+```text
+{
+  instrument_id?: number | null,
+  symbol?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## blp.liquidations
+
+`perps.blp.liquidations`
+
+List BLP Liquidations
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.blp.liquidations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_timestamp` | `number` | No | Start timestamp in milliseconds |
+| `end_timestamp` | `number` | No | End timestamp in milliseconds |
+| `cursor` | `number` | No | Pagination cursor. Pass the liquidation ID of the last record from the previous page to fetch the next page. Paging follows the `sort` direction (strictly older records when `sort=desc`, strictly newer when `sort=asc`). |
+| `sort` | `desc \| asc` | No | Time sort direction. `desc` (default) returns the most recent liquidations first; `asc` returns the oldest first. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Backstop liquidations the account received |
+| `more` | `boolean \| null` | No | More data available |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  liquidation_id?: number | null,
+  timestamp?: number | null,
+  cross?: boolean | null,
+  margin?: string | null,
+  trades?: {
+    trade_id?: number | null,
+    instrument_id?: number | null,
+    side?: string | null,
+    quantity?: string | null,
+    price?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## book
+
+`perps.book`
+
+Get Book
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.book({ instrument_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instrument_id` | `number` | Yes | Instrument ID |
+| `depth` | `10 \| 100 \| 500 \| 1000` | No | Number of book levels to return |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instrument_id` | `number \| null` | No | Instrument ID |
+| `bids` | `string[][] \| null` | No | Bid levels |
+| `asks` | `string[][] \| null` | No | Ask levels |
+| `timestamp` | `number \| null` | No | Timestamp in milliseconds |
+| `sequence` | `number \| null` | No | Sequence number |
+
+
+
+---
+
+## builder
+
+`perps.builder`
+
+Get builder profile and eligibility
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.builder({ address: '0x56687bf447db6ffa42ffe2204a05edaa20f55839' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string` | Yes | Address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string \| null` | No | Address |
+| `registered` | `boolean \| null` | No | — |
+| `enabled` | `boolean \| null` | No | Builder is enabled for new requests. Existing saved terms remain valid when disabled. |
+| `admission_enabled` | `boolean \| null` | No | Platform builder code admission switch. Initially false. |
+| `max_fee_rate` | `string \| null` | No | Additional builder fee as a decimal fraction of executed notional, from 0 through 0.001 (10 basis points). Zero approval revokes future admission. Never a percentage string. |
+| `name` | `string \| null \| null` | No | Saved builder display name, or null when this address is not a registered builder or has no saved name. |
+
+
+
+---
+
+## competitions.account
+
+`perps.competitions.account`
+
+Get Trading Competition Account
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.competitions.account({ competition_id: 1, address: '0x56687bf447db6ffa42ffe2204a05edaa20f55839' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `competition_id` | `number` | Yes | Trading competition ID |
+| `address` | `string` | Yes | Address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `competition_id` | `number \| null` | No | Trading competition ID |
+| `status` | `string \| null` | No | Competition lifecycle status. `upcoming` before start, `live` while running, `in_review` from the end until every prize is paid (ranks can still change after disqualifications), `ended` once results are final and every prize is paid. |
+| `updated_at` | `number \| null` | No | Update timestamp in milliseconds |
+| `account` | `string \| null` | No | Account address in hex format |
+| `rank` | `number \| null` | No | Leaderboard rank under the requested ranking metric, starting at 1 |
+| `qualified` | `boolean \| null` | No | Reached the minimum volume and is ranked |
+| `score` | `string \| null` | No | Competition score, PnL × √(boosted volume), as a numeric string rounded to 6 decimal places. Can be negative. |
+| `pnl` | `string \| null` | No | — |
+| `realized_pnl` | `string \| null` | No | — |
+| `unrealized_pnl` | `string \| null` | No | — |
+| `fees` | `string \| null` | No | Fees paid net of rebates |
+| `funding` | `string \| null` | No | Funding received net of funding paid |
+| `volume` | `string \| null` | No | — |
+| `boosted_volume` | `string \| null` | No | — |
+| `first_fill_at` | `number \| null` | No | Time of the account's first counted fill in this competition, in Unix milliseconds; absent when unavailable or the account has no counted fills. Ranked ties use the configured tie-breaks, normally boosted volume then first fill order. Fill order can distinguish fills within the same millisecond. |
+| `min_volume` | `string \| null` | No | — |
+| `volume_to_qualify` | `string \| null` | No | Unboosted volume still needed to rank; "0" once qualified |
+| `qualification_progress` | `string \| null` | No | Fraction of the minimum reached, from "0" to "1" |
+| `prize` | `string \| null` | No | — |
+| `spots_from_prize_zone` | `number \| null` | No | Places between this rank and the last paid place; 0 inside the prize zone; absent when unranked |
+| `score_to_prize_zone` | `string \| null` | No | Score still needed to reach the prize zone; "0" inside it; absent when unranked |
+| `row_state` | `string \| null` | No | How a leaderboard row is shown. `live` while running (prize is projected), `provisional` while in review, `disqualified` for a rule violation, `final` once results are finalized, `paid` once the prize is paid. |
+| `payout_tx_hash` | `string \| null` | No | — |
+| `paid_at` | `number \| null` | No | — |
+| `locked_positions` | `object[] \| null` | No | Positions open at the start, by market, including ones since released. |
+
+<AccordionGroup>
+<Accordion title="locked_positions full type">
+
+```text
+{
+  instrument_id?: number | null,
+  size_at_start?: string | null,
+  released_at?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## competitions.get
+
+`perps.competitions.get`
+
+Get Trading Competition
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.competitions.get({ competition_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `competition_id` | `number` | Yes | Trading competition ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `competition_id` | `number \| null` | No | Trading competition ID |
+| `number` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `sector_label` | `string \| null` | No | — |
+| `boost_description` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Competition lifecycle status. `upcoming` before start, `live` while running, `in_review` from the end until every prize is paid (ranks can still change after disqualifications), `ended` once results are final and every prize is paid. |
+| `start_time` | `number \| null` | No | — |
+| `end_time` | `number \| null` | No | — |
+| `all_markets` | `boolean \| null` | No | Every perpetual counts, including markets listed during the competition. When false only `markets` count. |
+| `markets` | `object[] \| null` | No | When `all_markets` is true, only the boosted markets; otherwise every counted market with its boost. |
+| `min_volume` | `string \| null` | No | Unboosted notional volume needed to rank, as a numeric string |
+| `count_unrealized` | `boolean \| null` | No | Whether unrealized PnL on open qualifying positions counts |
+| `prize_pool` | `string \| null` | No | — |
+| `prize_asset_id` | `number \| null` | No | — |
+| `prize_tiers` | `object[] \| null` | No | — |
+| `paid_places` | `number \| null` | No | Size of the prize zone (ranks 1 to paid_places) |
+| `internal` | `boolean \| null` | No | — |
+| `start_trading_instrument_id` | `number \| null` | No | Instrument ID |
+| `updated_at` | `number \| null` | No | Update timestamp in milliseconds |
+| `ranked` | `number \| null` | No | Accounts on the leaderboard (qualified) |
+| `participants` | `number \| null` | No | Accounts with at least one counted fill |
+| `prize_cutoff_score` | `string \| null` | No | Competition score, PnL × √(boosted volume), as a numeric string rounded to 6 decimal places. Can be negative. |
+| `final_results` | `boolean \| null` | No | The leaderboard shows frozen end-of-competition results |
+| `scoring_version` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="markets full type">
+
+```text
+{
+  instrument_id?: number | null,
+  boost?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="prize_tiers full type">
+
+```text
+{
+  from_rank?: number | null,
+  to_rank?: number | null,
+  amount?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## competitions.leaderboard
+
+`perps.competitions.leaderboard`
+
+Get Trading Competition Leaderboard
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.competitions.leaderboard({ competition_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `competition_id` | `number` | Yes | Trading competition ID |
+| `limit` | `number` | No | Maximum number of entries to return |
+| `offset` | `number` | No | Number of entries to skip |
+| `include_unqualified` | `boolean` | No | List the traders still short of the entry gate after the ranked board. Ignored for a lottery or raffle board. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `competition_id` | `number \| null` | No | Trading competition ID |
+| `status` | `string \| null` | No | Competition lifecycle status. `upcoming` before start, `live` while running, `in_review` from the end until every prize is paid (ranks can still change after disqualifications), `ended` once results are final and every prize is paid. |
+| `updated_at` | `number \| null` | No | Update timestamp in milliseconds |
+| `total` | `number \| null` | No | Total number of ranked accounts |
+| `offset` | `number \| null` | No | Number of entries to skip |
+| `final_results` | `boolean \| null` | No | — |
+| `entries` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  rank?: number | null,
+  account?: string | null,
+  score?: string | null,
+  pnl?: string | null,
+  realized_pnl?: string | null,
+  unrealized_pnl?: string | null,
+  volume?: string | null,
+  boosted_volume?: string | null,
+  first_fill_at?: number | null,
+  qualified?: boolean | null,
+  prize?: string | null,
+  row_state?: string | null,
+  payout_tx_hash?: string | null,
+  paid_at?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## competitions.list
+
+`perps.competitions.list`
+
+Get Trading Competitions
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.competitions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string` | No | Address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timestamp` | `number \| null` | No | Update timestamp in milliseconds |
+| `live_competition_id` | `number \| null` | No | Trading competition ID |
+| `landing_competition_id` | `number \| null` | No | Trading competition ID |
+| `competitions` | `object[] \| null` | No | Newest first. |
+
+<AccordionGroup>
+<Accordion title="competitions full type">
+
+```text
+{
+  competition_id?: number | null,
+  number?: number | null,
+  name?: string | null,
+  sector_label?: string | null,
+  status?: string | null,
+  start_time?: number | null,
+  end_time?: number | null,
+  prize_pool?: string | null,
+  prize_asset_id?: number | null,
+  internal?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## competitions.widget
+
+`perps.competitions.widget`
+
+Get Trading Competition Widget
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.competitions.widget({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string` | No | Address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timestamp` | `number \| null` | No | Update timestamp in milliseconds |
+| `competition_id` | `number \| null` | No | Trading competition ID |
+| `number` | `number \| null` | No | — |
+| `end_time` | `number \| null` | No | — |
+| `rank` | `number \| null` | No | Leaderboard rank under the requested ranking metric, starting at 1 |
+| `qualified` | `boolean \| null` | No | — |
+| `volume` | `string \| null` | No | — |
+| `min_volume` | `string \| null` | No | — |
+| `qualification_progress` | `string \| null` | No | — |
+| `spots_from_prize_zone` | `number \| null` | No | — |
+| `updated_at` | `number \| null` | No | Update timestamp in milliseconds |
+
+
+
+---
+
+## exchange
+
+`perps.exchange`
+
+Get Exchange Info
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.exchange({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Exchange name used in the EIP-712 domain. |
+| `version` | `string \| null` | No | Exchange version used in the EIP-712 domain. |
+| `chain_id` | `number \| null` | No | Chain ID of the network the exchange is deployed on. |
+| `contract` | `string \| null` | No | Verifying contract address or the EIP-712 domain. |
+| `cancel_only` | `boolean \| null` | No | True while the exchange is in cancel-only (maintenance) mode — only order cancellation is accepted. |
+| `engine_version` | `string \| null` | No | Engine release version of the build serving this response. |
+
+
+
+---
+
+## exchangeStatistics
+
+`perps.exchangeStatistics`
+
+Get Exchange Statistics
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.exchangeStatistics({ start_timestamp: 1, end_timestamp: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_timestamp` | `number` | Yes | Start timestamp in milliseconds |
+| `end_timestamp` | `number` | Yes | End timestamp in milliseconds |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_timestamp` | `number \| null` | No | Start timestamp in milliseconds |
+| `end_timestamp` | `number \| null` | No | End timestamp in milliseconds |
+| `volume` | `string \| null` | No | Matched trading volume in USD notional for the requested window, as an unformatted numeric string |
+| `open_interest` | `string \| null \| null` | No | One-sided open interest in USD notional at the latest complete sample before the requested window end, as an unformatted numeric string. Null when no complete sample is available. |
+| `open_interest_timestamp` | `number \| null \| null` | No | Timestamp of the open-interest sample in Unix milliseconds. Null when no complete sample is available. |
+| `fees` | `string \| null` | No | Gross positive maker and taker trading fees in USD for the requested window, as an unformatted numeric string. Rebates, incentives, referral payments, and additional builder fees are excluded. |
+
+
+
+---
+
+## fees
+
+`perps.fees`
+
+Get Fees
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.fees({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fee_schedule` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fee_schedule full type">
+
+```text
+{
+  instrument_type?: string | null,
+  category?: string | null,
+  taker_fee_rate?: string | null,
+  maker_fee_rate?: string | null,
+  tiers?: {
+    min_volume_30d?: string | null,
+    taker_fee_rate?: string | null,
+    maker_fee_rate?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fundingHistory
+
+`perps.fundingHistory`
+
+Get Historical Funding
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.fundingHistory({ instrument_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instrument_id` | `number` | Yes | Instrument ID |
+| `start_timestamp` | `number` | No | Start timestamp in milliseconds |
+| `end_timestamp` | `number` | No | End timestamp in milliseconds |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `more` | `boolean \| null` | No | More data available |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  funding_rate?: string | null,
+  timestamp?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## index
+
+`perps.index`
+
+Get Index
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.index({ asset: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset` | `string` | Yes | Asset name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset` | `string \| null` | No | Asset name |
+| `index_price` | `string \| null` | No | Index price |
+| `constituents` | `object[] \| null` | No | — |
+| `ts` | `number \| null` | No | Request timestamp. Unix milliseconds for most operations; Unix seconds for withdrawals (must match the on-chain EIP-712 struct verified against block.timestamp). |
+
+<AccordionGroup>
+<Accordion title="constituents full type">
+
+```text
+{
+  source?: string | null,
+  symbol?: string | null,
+  weight?: string | null,
+  price?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instruments
+
+`perps.instruments`
+
+Get Instruments
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.instruments({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instrument_id` | `number` | No | Instrument ID |
+| `instrument_type` | `perpetual` | No | Instrument type |
+| `category` | `equity \| commodity \| index \| crypto` | No | Instrument category |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  instrument_id?: number | null,
+  instrument_type?: string | null,
+  category?: string | null,
+  isolated_only?: boolean | null,
+  symbol?: string | null,
+  display_symbol?: string | null,
+  base_asset?: string | null,
+  quote_asset?: string | null,
+  funding_interval?: string | null,
+  quantity_decimals?: number | null,
+  price_decimals?: number | null,
+  price_bounds?: string | null,
+  liquidation_fee?: string | null,
+  max_order_count?: number | null,
+  min_notional?: string | null,
+  max_market_notional?: string | null,
+  max_limit_notional?: string | null,
+  max_leverage?: number | null,
+  risk_tiers?: {
+    lower_bound?: string | null,
+    max_leverage?: number | null
+  }[] | null,
+  ui_live_time?: number | null | null,
+  close_only?: boolean | null,
+  settlement?: {
+    sequence?: number | null,
+    timestamp?: number | null,
+    price?: string | null,
+    insurance_debit?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## inviteCode
+
+`perps.inviteCode`
+
+Check Invite Code
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.inviteCode({ code: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | Referral or invite code |
+| `address` | `string` | No | Address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `valid` | `boolean \| null` | No | Whether the invite code can be used. |
+| `error` | `string \| null` | No | Present when the invite code is invalid or unusable. |
+
+
+
+---
+
+## klines
+
+`perps.klines`
+
+Get Klines
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.klines({ instrument_id: 1, interval: '1d', start_timestamp: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instrument_id` | `number` | Yes | Instrument ID |
+| `interval` | `1s \| 1m \| 5m \| 15m \| 30m \| 1h \| 4h \| 6h \| 12h \| 1d \| 1w` | Yes | Kline interval |
+| `start_timestamp` | `number` | Yes | Start timestamp in milliseconds |
+| `end_timestamp` | `number` | No | End timestamp in milliseconds |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any[][] \| null` | No | — |
+| `more` | `boolean \| null` | No | More data available |
+
+
+
+---
+
+## leaderboard
+
+`perps.leaderboard`
+
+Get Leaderboard
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.leaderboard({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `window` | `day \| week \| month \| all` | No | Leaderboard window, anchored to calendar UTC boundaries. `day` starts at 00:00 UTC today, `week` at Monday 00:00 UTC, `month` at the first of the month 00:00 UTC, `all` at exchange launch. |
+| `sort_by` | `pnl \| notional \| account_value \| roi` | No | Leaderboard ranking metric |
+| `limit` | `number` | No | Maximum number of entries to return |
+| `offset` | `number` | No | Number of entries to skip |
+| `address` | `string` | No | Address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `window` | `string \| null` | No | Leaderboard window, anchored to calendar UTC boundaries. `day` starts at 00:00 UTC today, `week` at Monday 00:00 UTC, `month` at the first of the month 00:00 UTC, `all` at exchange launch. |
+| `sort_by` | `string \| null` | No | Leaderboard ranking metric |
+| `timestamp` | `number \| null` | No | Update timestamp in milliseconds |
+| `total` | `number \| null` | No | Total number of ranked accounts |
+| `entries` | `object[] \| null` | No | — |
+| `account` | `object \| null` | No | Leaderboard row for the requested address. `rank` is absent when the account has no activity in the window, or when sorting by account value and that account has no computed equity in the published census. A collateral-only display fallback does not establish an equity rank. |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  rank?: number | null,
+  account?: string | null,
+  pnl?: string | null,
+  notional?: string | null,
+  account_value?: string | null,
+  roi?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="account full type">
+
+```text
+{
+  rank?: number | null,
+  account?: string | null,
+  pnl?: string | null,
+  notional?: string | null,
+  account_value?: string | null,
+  roi?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## leverage.update
+
+`perps.leverage.update`
+
+Update Leverage
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polymarket.api.perps.leverage.update({
+	op: {
+		type: 'updateLeverage',
+		args: { iid: 1, lev: 1, cross: true },
+	},
+	sig: 'example',
+	salt: 1,
+	ts: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `op` | `object` | Yes | — |
+| `sig` | `string` | Yes | Signature in hex format |
+| `salt` | `number` | Yes | Salt |
+| `ts` | `number` | Yes | Request timestamp. Unix milliseconds for most operations; Unix seconds for withdrawals (must match the on-chain EIP-712 struct verified against block.timestamp). |
+
+<AccordionGroup>
+<Accordion title="op full type">
+
+```text
+{
+  type: updateLeverage,
+  args: {
+    iid: number,
+    lev: number,
+    cross: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `instrument_id` | `number \| null` | No | Instrument ID |
+| `leverage` | `number \| null` | No | Leverage |
+| `cross` | `boolean \| null` | No | Whether to use cross margin mode |
+
+
+
+---
+
+## leverage.updateMany
+
+`perps.leverage.updateMany`
+
+Update Leverage for Multiple Instruments
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polymarket.api.perps.leverage.updateMany({
+	op: {
+		type: 'updateLeverages',
+		args: [{ iid: 1, lev: 1, cross: true }],
+	},
+	sig: 'example',
+	salt: 1,
+	ts: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `op` | `object` | Yes | — |
+| `sig` | `string` | Yes | Signature in hex format |
+| `salt` | `number` | Yes | Salt |
+| `ts` | `number` | Yes | Request timestamp. Unix milliseconds for most operations; Unix seconds for withdrawals (must match the on-chain EIP-712 struct verified against block.timestamp). |
+
+<AccordionGroup>
+<Accordion title="op full type">
+
+```text
+{
+  type: updateLeverages,
+  args: {
+    iid: number,
+    lev: number,
+    cross: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    status?: string | null,
+    instrument_id?: number | null,
+    leverage?: number | null,
+    cross?: boolean | null
+  } | {
+    status?: string | null,
+    instrument_id?: number | null,
+    error?: string | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## limitTiers
+
+`perps.limitTiers`
+
+Get Limit Tiers
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.limitTiers({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  min_volume_14d?: string | null,
+  rate_per_minute_limit?: number | null,
+  rate_burst_limit?: number | null,
+  actions_per_minute_limit?: number | null,
+  actions_burst_limit?: number | null,
+  open_orders_limit?: number | null,
+  messages_per_minute?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## margin.update
+
+`perps.margin.update`
+
+Update Isolated Margin
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polymarket.api.perps.margin.update({
+	op: {
+		type: 'updateMargin',
+		args: { iid: 1, amt: 'example' },
+	},
+	sig: 'example',
+	salt: 1,
+	ts: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `op` | `object` | Yes | — |
+| `sig` | `string` | Yes | Signature in hex format |
+| `salt` | `number` | Yes | Salt |
+| `ts` | `number` | Yes | Request timestamp. Unix milliseconds for most operations; Unix seconds for withdrawals (must match the on-chain EIP-712 struct verified against block.timestamp). |
+
+<AccordionGroup>
+<Accordion title="op full type">
+
+```text
+{
+  type: updateMargin,
+  args: {
+    iid: number,
+    amt: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null
+} | {
+  status?: string | null,
+  error?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## markHistory
+
+`perps.markHistory`
+
+Get Mark Price History
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.markHistory({ instrument_id: 1, interval: '1d', start_timestamp: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instrument_id` | `number` | Yes | Instrument ID |
+| `interval` | `1s \| 1m \| 5m \| 15m \| 30m \| 1h \| 4h \| 6h \| 12h \| 1d \| 1w` | Yes | Kline interval |
+| `start_timestamp` | `number` | Yes | Start timestamp in milliseconds |
+| `end_timestamp` | `number` | No | End timestamp in milliseconds |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any[][] \| null` | No | — |
+| `more` | `boolean \| null` | No | More data available |
+
+
+
+---
+
+## orders.cancel
+
+`perps.orders.cancel`
+
+Cancel Orders
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polymarket.api.perps.orders.cancel({
+	op: {
+		type: 'cancelOrders',
+		args: [1],
+	},
+	sig: 'example',
+	salt: 1,
+	ts: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `op` | `object` | Yes | — |
+| `sig` | `string` | Yes | Signature in hex format |
+| `salt` | `number` | Yes | Salt |
+| `ts` | `number` | Yes | Request timestamp. Unix milliseconds for most operations; Unix seconds for withdrawals (must match the on-chain EIP-712 struct verified against block.timestamp). |
+| `exp` | `number` | No | Command-processing deadline in Unix milliseconds, not an order auto-cancel time; the server caps it at now + 5 s, clamps larger values to that cap, and uses that 5 s default when omitted. Values at or before the server's clock are rejected with HTTP 400 (command expired). |
+
+<AccordionGroup>
+<Accordion title="op full type">
+
+```text
+{
+  type: cancelOrders,
+  args: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    status?: string | null,
+    oid?: number | null,
+    coid?: string | null,
+    ts?: number | null
+  } | {
+    status?: string | null,
+    oid?: number | null,
+    coid?: string | null,
+    error?: string | null,
+    ts?: number | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## orders.cancelAll
+
+`perps.orders.cancelAll`
+
+Cancel All Orders
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polymarket.api.perps.orders.cancelAll({
+	op: {
+		type: 'cancelAll',
+		args: {},
+	},
+	sig: 'example',
+	salt: 1,
+	ts: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `op` | `object` | Yes | — |
+| `sig` | `string` | Yes | Signature in hex format |
+| `salt` | `number` | Yes | Salt |
+| `ts` | `number` | Yes | Request timestamp. Unix milliseconds for most operations; Unix seconds for withdrawals (must match the on-chain EIP-712 struct verified against block.timestamp). |
+| `exp` | `number` | No | Command-processing deadline in Unix milliseconds, not an order auto-cancel time; the server caps it at now + 5 s, clamps larger values to that cap, and uses that 5 s default when omitted. Values at or before the server's clock are rejected with HTTP 400 (command expired). |
+
+<AccordionGroup>
+<Accordion title="op full type">
+
+```text
+{
+  type: cancelAll,
+  args: {
+    iid?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## orders.cancelByClientId
+
+`perps.orders.cancelByClientId`
+
+Cancel Orders COID
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polymarket.api.perps.orders.cancelByClientId({
+	op: {
+		type: 'cancelOrdersCOID',
+		args: ['0123456789abcdef0123456789abcdef'],
+	},
+	sig: 'example',
+	salt: 1,
+	ts: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `op` | `object` | Yes | — |
+| `sig` | `string` | Yes | Signature in hex format |
+| `salt` | `number` | Yes | Salt |
+| `ts` | `number` | Yes | Request timestamp. Unix milliseconds for most operations; Unix seconds for withdrawals (must match the on-chain EIP-712 struct verified against block.timestamp). |
+| `exp` | `number` | No | Command-processing deadline in Unix milliseconds, not an order auto-cancel time; the server caps it at now + 5 s, clamps larger values to that cap, and uses that 5 s default when omitted. Values at or before the server's clock are rejected with HTTP 400 (command expired). |
+
+<AccordionGroup>
+<Accordion title="op full type">
+
+```text
+{
+  type: cancelOrdersCOID,
+  args: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    status?: string | null,
+    oid?: number | null,
+    coid?: string | null,
+    ts?: number | null
+  } | {
+    status?: string | null,
+    oid?: number | null,
+    coid?: string | null,
+    error?: string | null,
+    ts?: number | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## orders.create
+
+`perps.orders.create`
+
+Create Orders
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polymarket.api.perps.orders.create({
+	op: {
+		type: 'createOrders',
+		args: [{ iid: 1, buy: true, qty: 'example' }],
+	},
+	sig: 'example',
+	salt: 1,
+	ts: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `op` | `object` | Yes | — |
+| `sig` | `string` | Yes | Signature in hex format |
+| `salt` | `number` | Yes | Salt |
+| `ts` | `number` | Yes | Request timestamp. Unix milliseconds for most operations; Unix seconds for withdrawals (must match the on-chain EIP-712 struct verified against block.timestamp). |
+| `exp` | `number` | No | Command-processing deadline in Unix milliseconds, not an order auto-cancel time; the server caps it at now + 5 s, clamps larger values to that cap, and uses that 5 s default when omitted. Values at or before the server's clock are rejected with HTTP 400 (command expired). |
+
+<AccordionGroup>
+<Accordion title="op full type">
+
+```text
+{
+  type: createOrders,
+  args: {
+    iid: number,
+    buy: boolean,
+    p?: string,
+    qty: string,
+    tif?: gtc | ioc | fok,
+    po?: boolean,
+    ro?: boolean,
+    c?: string,
+    tr?: {
+      market?: boolean,
+      trp?: string,
+      tpsl?: tp | sl
+    },
+    builder?: {
+      address: string,
+      fee_rate: string
+    }
+  }[],
+  grp?: order | position
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    status?: string | null,
+    oid?: number | null,
+    coid?: string | null,
+    builder?: {
+      address?: string | null,
+      fee_rate?: string | null
+    } | null
+  } | {
+    status?: string | null,
+    error?: string | null,
+    oid?: number | null,
+    coid?: string | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## orders.modify
+
+`perps.orders.modify`
+
+Modify Orders
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polymarket.api.perps.orders.modify({
+	op: {
+		type: 'modifyOrders',
+		args: [{ oid: 1, p: 'example', qty: 'example' }],
+	},
+	sig: 'example',
+	salt: 1,
+	ts: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `op` | `object` | Yes | — |
+| `sig` | `string` | Yes | Signature in hex format |
+| `salt` | `number` | Yes | Salt |
+| `ts` | `number` | Yes | Request timestamp. Unix milliseconds for most operations; Unix seconds for withdrawals (must match the on-chain EIP-712 struct verified against block.timestamp). |
+| `exp` | `number` | No | Command-processing deadline in Unix milliseconds, not an order auto-cancel time; the server caps it at now + 5 s, clamps larger values to that cap, and uses that 5 s default when omitted. Values at or before the server's clock are rejected with HTTP 400 (command expired). |
+
+<AccordionGroup>
+<Accordion title="op full type">
+
+```text
+{
+  type: modifyOrders,
+  args: {
+    oid: number,
+    p: string,
+    qty: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    status?: string | null,
+    order?: {
+      oid?: number | null,
+      iid?: number | null,
+      buy?: boolean | null,
+      p?: string | null,
+      qty?: string | null,
+      tif?: string | null,
+      po?: boolean | null,
+      ro?: boolean | null,
+      rest?: string | null,
+      fill?: string | null,
+      cts?: number | null,
+      uts?: number | null,
+      status?: string | null,
+      coid?: string | null,
+      builder?: {
+        address?: string | null,
+        fee_rate?: string | null
+      } | null
+    } | null
+  } | {
+    status?: string | null,
+    oid?: number | null,
+    coid?: string | null,
+    error?: string | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## orders.modifyByClientId
+
+`perps.orders.modifyByClientId`
+
+Modify Orders COID
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polymarket.api.perps.orders.modifyByClientId({
+	op: {
+		type: 'modifyOrdersCOID',
+		args: [{ coid: '0123456789abcdef0123456789abcdef', p: 'example', qty: 'example' }],
+	},
+	sig: 'example',
+	salt: 1,
+	ts: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `op` | `object` | Yes | — |
+| `sig` | `string` | Yes | Signature in hex format |
+| `salt` | `number` | Yes | Salt |
+| `ts` | `number` | Yes | Request timestamp. Unix milliseconds for most operations; Unix seconds for withdrawals (must match the on-chain EIP-712 struct verified against block.timestamp). |
+| `exp` | `number` | No | Command-processing deadline in Unix milliseconds, not an order auto-cancel time; the server caps it at now + 5 s, clamps larger values to that cap, and uses that 5 s default when omitted. Values at or before the server's clock are rejected with HTTP 400 (command expired). |
+
+<AccordionGroup>
+<Accordion title="op full type">
+
+```text
+{
+  type: modifyOrdersCOID,
+  args: {
+    coid: string,
+    p: string,
+    qty: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    status?: string | null,
+    order?: {
+      oid?: number | null,
+      iid?: number | null,
+      buy?: boolean | null,
+      p?: string | null,
+      qty?: string | null,
+      tif?: string | null,
+      po?: boolean | null,
+      ro?: boolean | null,
+      rest?: string | null,
+      fill?: string | null,
+      cts?: number | null,
+      uts?: number | null,
+      status?: string | null,
+      coid?: string | null,
+      builder?: {
+        address?: string | null,
+        fee_rate?: string | null
+      } | null
+    } | null
+  } | {
+    status?: string | null,
+    oid?: number | null,
+    coid?: string | null,
+    error?: string | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## orders.setAutoCancel
+
+`perps.orders.setAutoCancel`
+
+Set Auto-Cancel
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polymarket.api.perps.orders.setAutoCancel({
+	op: {
+		type: 'autoCancel',
+		args: { time: 1 },
+	},
+	sig: 'example',
+	salt: 1,
+	ts: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `op` | `object` | Yes | — |
+| `sig` | `string` | Yes | Signature in hex format |
+| `salt` | `number` | Yes | Salt |
+| `ts` | `number` | Yes | Request timestamp. Unix milliseconds for most operations; Unix seconds for withdrawals (must match the on-chain EIP-712 struct verified against block.timestamp). |
+
+<AccordionGroup>
+<Accordion title="op full type">
+
+```text
+{
+  type: autoCancel,
+  args: {
+    time: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `deadline` | `number \| null` | No | Deadline of the armed auto-cancel schedule, in Unix milliseconds. Zero means no schedule is armed. When the deadline passes, the exchange cancels every open order on the account and the schedule clears. |
+
+
+
+---
+
+## ping
+
+`perps.ping`
+
+Test Connection
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.ping({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## proxy.create
+
+`perps.proxy.create`
+
+Create Proxy
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polymarket.api.perps.proxy.create({
+	op: {
+		type: 'createProxy',
+		args: { owner: 'example', proxy: 'example', expiry: 1 },
+	},
+	sig: 'example',
+	salt: 1,
+	ts: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `op` | `object` | Yes | — |
+| `sig` | `string` | Yes | Signature in hex format |
+| `salt` | `number` | Yes | Salt |
+| `ts` | `number` | Yes | Request timestamp. Unix milliseconds for most operations; Unix seconds for withdrawals (must match the on-chain EIP-712 struct verified against block.timestamp). |
+| `label` | `string` | No | Human-readable label for a proxy key or internal transfer |
+| `code` | `string` | No | Referral or invite code |
+
+<AccordionGroup>
+<Accordion title="op full type">
+
+```text
+{
+  type: createProxy,
+  args: {
+    owner: string,
+    proxy: string,
+    expiry: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `secret` | `string \| null` | No | API secret |
+
+
+
+---
+
+## proxy.delete
+
+`perps.proxy.delete`
+
+Delete Proxy
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polymarket.api.perps.proxy.delete({
+	op: {
+		type: 'deleteProxy',
+		args: { proxy: 'example' },
+	},
+	sig: 'example',
+	salt: 1,
+	ts: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `op` | `object` | Yes | — |
+| `sig` | `string` | Yes | Signature in hex format |
+| `salt` | `number` | Yes | Salt |
+| `ts` | `number` | Yes | Request timestamp. Unix milliseconds for most operations; Unix seconds for withdrawals (must match the on-chain EIP-712 struct verified against block.timestamp). |
+
+<AccordionGroup>
+<Accordion title="op full type">
+
+```text
+{
+  type: deleteProxy,
+  args: {
+    proxy: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## public.fills
+
+`perps.public.fills`
+
+Get Public Fills
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.public.fills({ address: '0x56687bf447db6ffa42ffe2204a05edaa20f55839' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string` | Yes | Address |
+| `start_timestamp` | `number` | No | Start timestamp in milliseconds |
+| `instrument_id` | `number` | No | — |
+| `end_timestamp` | `number` | No | End timestamp in milliseconds |
+| `cursor` | `string` | No | Pagination cursor. Pass the opaque `cursor` returned by the previous page to fetch the next page. Paging follows the `sort` direction (strictly older fills when `sort=desc`, strictly newer when `sort=asc`). The trade ID of the last fill from the previous page is also accepted for backwards compatibility, except on instrument-filtered `/v1/info/fills`, which requires the returned keyset cursor. |
+| `sort` | `desc \| asc` | No | Time sort direction. `desc` (default) returns newest fills first; `asc` returns oldest first. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Account's trade history |
+| `more` | `boolean \| null` | No | More data available |
+| `cursor` | `string \| null` | No | Opaque keyset pagination cursor for the next page of fills. Present while `more` is true; pass it as `cursor` on the next request, keeping the other parameters the same across pages. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  trade_id?: number | null,
+  order_id?: number | null,
+  instrument_id?: number | null,
+  side?: string | null,
+  price?: string | null,
+  quantity?: string | null,
+  taker?: boolean | null,
+  fee?: string | null,
+  fee_asset?: string | null,
+  previous_size?: string | null,
+  previous_entry_price?: string | null,
+  pnl?: string | null,
+  liquidation?: boolean | null,
+  adl?: boolean | null,
+  timestamp?: number | null,
+  hash?: string | null,
+  builder_fee?: string | null,
+  total_fee?: string | null,
+  builder?: {
+    address?: string | null,
+    fee_rate?: string | null
+  } | null,
+  settlement?: boolean | null,
+  liquidation_details?: {
+    liquidated_user?: string | null,
+    mark?: string | null,
+    method?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## public.portfolio
+
+`perps.public.portfolio`
+
+Get Public Portfolio
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.public.portfolio({ address: '0x56687bf447db6ffa42ffe2204a05edaa20f55839' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string` | Yes | Address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `positions` | `object[] \| null` | No | — |
+| `equity` | `string \| null` | No | Equity in USD |
+| `timestamp` | `number \| null` | No | Update timestamp in milliseconds |
+
+<AccordionGroup>
+<Accordion title="positions full type">
+
+```text
+{
+  instrument_id?: number | null,
+  symbol?: string | null,
+  size?: string | null,
+  entry_price?: string | null,
+  unrealized_pnl?: string | null,
+  return_on_equity?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## public.positionFills
+
+`perps.public.positionFills`
+
+Get Current Position Fills
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.public.positionFills({ address: '0x56687bf447db6ffa42ffe2204a05edaa20f55839', instrument_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string` | Yes | Address |
+| `instrument_id` | `number` | Yes | Instrument ID |
+| `cursor` | `string` | No | Opaque keyset pagination cursor for the next page of fills. Present while `more` is true; pass it as `cursor` on the next request, keeping the other parameters the same across pages. |
+| `sort` | `desc \| asc` | No | Time sort direction. `desc` (default) returns newest fills first; `asc` returns oldest first. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Account's trade history |
+| `more` | `boolean \| null` | No | More data available |
+| `cursor` | `string \| null` | No | Opaque keyset pagination cursor for the next page of fills. Present while `more` is true; pass it as `cursor` on the next request, keeping the other parameters the same across pages. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  trade_id?: number | null,
+  order_id?: number | null,
+  instrument_id?: number | null,
+  side?: string | null,
+  price?: string | null,
+  quantity?: string | null,
+  taker?: boolean | null,
+  fee?: string | null,
+  fee_asset?: string | null,
+  previous_size?: string | null,
+  previous_entry_price?: string | null,
+  pnl?: string | null,
+  liquidation?: boolean | null,
+  adl?: boolean | null,
+  timestamp?: number | null,
+  hash?: string | null,
+  builder_fee?: string | null,
+  total_fee?: string | null,
+  builder?: {
+    address?: string | null,
+    fee_rate?: string | null
+  } | null,
+  settlement?: boolean | null,
+  liquidation_details?: {
+    liquidated_user?: string | null,
+    mark?: string | null,
+    method?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## public.positionSnapshots
+
+`perps.public.positionSnapshots`
+
+Get Position Share Card Snapshots
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.public.positionSnapshots({ address: '0x56687bf447db6ffa42ffe2204a05edaa20f55839' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string` | Yes | Address |
+| `active_instrument_ids` | `number[]` | No | — |
+| `history_fills` | `object[]` | No | Selected public AccountTrade fill keys, in response order. Deduplicated by (instrument_id, trade_id). |
+
+<AccordionGroup>
+<Accordion title="history_fills full type">
+
+```text
+{
+  instrument_id: number,
+  trade_id: string,
+  timestamp: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `history_as_of_at` | `number \| null` | No | Event time of the serving gateway's captured state and completed-history prefix, in Unix milliseconds. Missing trades are not_found at this horizon; horizons can differ by gateway. |
+| `active` | `object[] \| null` | No | — |
+| `history` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="active full type">
+
+```text
+{
+  instrument_id?: number | null,
+  trade_id?: string | null,
+  status?: string | null,
+  snapshot?: {
+    position_cycle_id?: string | null,
+    side?: string | null,
+    started_at?: number | null,
+    as_of_at?: number | null,
+    is_closed?: boolean | null,
+    size_after?: string | null,
+    entry_price?: string | null,
+    as_of_price?: string | null,
+    pnl?: string | null,
+    pnl_percent?: string | null | null,
+    leverage?: number | null | null,
+    chart?: {
+      candles?: {
+        position?: number | null,
+        open?: number | null,
+        high?: number | null,
+        low?: number | null,
+        close?: number | null
+      }[] | null,
+      markers?: {
+        position?: number | null,
+        kind?: string | null
+      }[] | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="history full type">
+
+```text
+{
+  instrument_id?: number | null,
+  trade_id?: string | null,
+  status?: string | null,
+  snapshot?: {
+    position_cycle_id?: string | null,
+    side?: string | null,
+    started_at?: number | null,
+    as_of_at?: number | null,
+    is_closed?: boolean | null,
+    size_after?: string | null,
+    entry_price?: string | null,
+    as_of_price?: string | null,
+    pnl?: string | null,
+    pnl_percent?: string | null | null,
+    leverage?: number | null | null,
+    chart?: {
+      candles?: {
+        position?: number | null,
+        open?: number | null,
+        high?: number | null,
+        low?: number | null,
+        close?: number | null
+      }[] | null,
+      markers?: {
+        position?: number | null,
+        kind?: string | null
+      }[] | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## registered
+
+`perps.registered`
+
+Get Registration
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.registered({ address: '0x56687bf447db6ffa42ffe2204a05edaa20f55839' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string` | Yes | Address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registered` | `boolean \| null` | No | Whether the address has a Perps account. |
+
+
+
+---
+
+## statistics
+
+`perps.statistics`
+
+Get Statistics
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.statistics({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instrument_id` | `number` | No | Instrument ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  instrument_id?: number | null,
+  symbol?: string | null,
+  volume?: string | null,
+  open_price?: string | null,
+  klines?: any[][] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## tickers
+
+`perps.tickers`
+
+Get Tickers
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.tickers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instrument_id` | `number` | No | Instrument ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  instrument_id?: number | null,
+  symbol?: string | null,
+  index_price?: string | null,
+  mark_price?: string | null,
+  last_price?: string | null,
+  mid_price?: string | null,
+  open_interest?: string | null,
+  funding_rate?: string | null,
+  next_funding?: number | null,
+  timestamp?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## time
+
+`perps.time`
+
+Get Server Time
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.time({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `time` | `number \| null` | No | Timestamp in milliseconds |
+
+
+
+---
+
+## trades
+
+`perps.trades`
+
+Get Recent Trades
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.perps.trades({ instrument_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instrument_id` | `number` | Yes | Instrument ID |
+| `start_timestamp` | `number` | No | Start timestamp in milliseconds |
+| `end_timestamp` | `number` | No | End timestamp in milliseconds |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Public trades for the instrument |
+| `more` | `boolean \| null` | No | More data available |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  trade_id?: number | null,
+  instrument_id?: number | null,
+  side?: string | null,
+  price?: string | null,
+  quantity?: string | null,
+  timestamp?: number | null,
+  hash?: string | null,
+  settlement?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

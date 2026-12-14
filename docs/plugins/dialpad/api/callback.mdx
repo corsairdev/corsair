@@ -1,0 +1,94 @@
+---
+title: "Dialpad API: Callback"
+sidebarTitle: "Callback"
+description: "Dialpad API reference for Callback: 2 `dialpad.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dialpad API reference](/plugins/dialpad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## enqueue
+
+`callback.enqueue`
+
+Call Back -- Enqueue. Requests a call back to a given number by an operator in a given call center, and returns the request's position in the queue. The call back joins the call center queue like a regular call and dials out when the next operator becomes available, respecting the call center's business and holiday hours and queue settings. International call backs are not supported, and a duplicate call back for the same number and call center is rejected. Rate limit: 1200 per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dialpad.api.callback.enqueue({ body: {"call_center_id":1,"phone_number":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  call_center_id: number | string,
+  phone_number: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `position` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## validate
+
+`callback.validate`
+
+Call Back -- Validate. Performs a dry run of a callback request without adding it to the call center queue and without placing any call. Runs the same validation as enqueuing would, so it reports the same failures (unreachable number, international destination, duplicate request, call center closed) up front. Returns whether the request would succeed. Rate limit: 1200 per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.dialpad.api.callback.validate({ body: {"call_center_id":1,"phone_number":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  call_center_id: number | string,
+  phone_number: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+

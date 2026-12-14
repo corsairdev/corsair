@@ -1,0 +1,378 @@
+---
+title: "HiBob API: Entries"
+sidebarTitle: "Entries"
+description: "HiBob API reference for Entries: 4 `hibob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`entries.create`
+
+Create one or more attendance entries (time log entries) for employees. Entries must match the &lt;b&gt;reporting method&lt;/b&gt; (duration or start-end) and rules of the &lt;b&gt;attendance policy&lt;/b&gt; linked to the employee. &lt;p&gt;&lt;b&gt;Before using this endpoint&lt;/b&gt;&lt;/p&gt; &lt;ul&gt; &lt;li&gt;Read the &lt;a href="/docs/explore-attendance-api" target="_blank"&gt;Explore Attendance API&lt;/a&gt; for concepts, usage, rate limits, and permissions.&lt;/li&gt; &lt;li&gt;Maximum &lt;b&gt;100 entries&lt;/b&gt; per request.&lt;/li&gt; &lt;li&gt;&lt;b&gt;Reporting method&lt;/b&gt;: &lt;ul&gt; &lt;li&gt;&lt;b&gt;Duration&lt;/b&gt;: Use when you only need to log a total amount of time for a day. Send &lt;code&gt;clockInDate&lt;/code&gt; (YYYY-MM-DD) and &lt;code&gt;duration&lt;/code&gt; (minutes). Maximum &lt;b&gt;24 hours&lt;/b&gt; &lt;/li&gt; &lt;li&gt;&lt;b&gt;Start-end&lt;/b&gt;: Use when you know the actual start and end times. Send &lt;code&gt;clockInTime&lt;/code&gt; (timestamp that includes the date) and optionally &lt;code&gt;clockOutTime&lt;/code&gt;. The entry date is taken from &lt;code&gt;clockInTime&lt;/code&gt;.&lt;/li&gt; &lt;/ul&gt; &lt;/li&gt; &lt;li&gt;&lt;b&gt;Cross-midnight&lt;/b&gt;: &lt;code&gt;clockInTime&lt;/code&gt; and &lt;code&gt;clo
+
+**Risk:** `write`
+
+```ts
+await corsair.hibob.api.entries.create({
+	items: [{
+		objectType: 'attendanceEntry',
+		fields: {
+			'/attendanceEntry/employeeId': {},
+			'/attendanceEntry/type': {},
+			'/attendanceEntry/reportingMethod': {},
+			'/attendanceEntry/clockInTime': {},
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | One or more attendance entries to create. Each item must conform to either duration reporting (date + duration) or start-end reporting (clock-in and optional clock-out). Maximum 100 entries per request. |
+| `request_metadata` | `object` | No | Optional metadata for the request |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    objectType: attendanceEntry,
+    fields: {
+      /attendanceEntry/employeeId: {
+        value?: string
+      },
+      /attendanceEntry/type: {
+        value?: work | break
+      },
+      /attendanceEntry/reportingMethod: {
+        value?: startEnd
+      },
+      /attendanceEntry/clockInTime: {
+        value?: string
+      },
+      /attendanceEntry/clockOutTime?: {
+        value?: string
+      },
+      /attendanceEntry/reasonCode?: {
+        value?: string
+      },
+      /attendanceEntry/notes?: {
+        value?: string
+      },
+      /attendanceEntry/projectId?: {
+        value?: number
+      },
+      /attendanceEntry/taskId?: {
+        value?: number
+      }
+    }
+  } | {
+    objectType: attendanceEntry,
+    fields: {
+      /attendanceEntry/employeeId: {
+        value?: string
+      },
+      /attendanceEntry/type: {
+        value?: work | break
+      },
+      /attendanceEntry/reportingMethod: {
+        value?: duration
+      },
+      /attendanceEntry/clockInDate: {
+        value?: string
+      },
+      /attendanceEntry/duration: {
+        value?: number
+      },
+      /attendanceEntry/reasonCode?: {
+        value?: string
+      },
+      /attendanceEntry/notes?: {
+        value?: string
+      },
+      /attendanceEntry/projectId?: {
+        value?: number
+      },
+      /attendanceEntry/taskId?: {
+        value?: number
+      }
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="request_metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[] \| null` | No | IDs of the created attendance entries |
+
+
+
+---
+
+## delete
+
+`entries.delete`
+
+Delete an attendance entry by ID.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hibob.api.entries.delete({ entryId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entryId` | `number` | Yes | The ID of the attendance entry to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+
+## search
+
+`entries.search`
+
+Fetch attendance entries (time log entries) with filters and pagination. Only fields listed in the &lt;code&gt;fields&lt;/code&gt; parameter are returned. You must provide an &lt;code&gt;employeeId&lt;/code&gt; filter and at least one &lt;code&gt;clockInDate&lt;/code&gt; filter (using &lt;code&gt;from&lt;/code&gt; and &lt;code&gt;to&lt;/code&gt; operators). The maximum date range is 33 days. &lt;p&gt;&lt;b&gt;Before using this endpoint:&lt;/b&gt;&lt;/p&gt; &lt;ul&gt; &lt;li&gt;Explore the &lt;a href="/docs/explore-attendance-api" target="_blank"&gt;Attendance API&lt;/a&gt; for more details on usage, rate limits, permissions, and more.&lt;/li&gt; &lt;li&gt;Field IDs are prefixed with &lt;code&gt;/attendanceEntry/&lt;/code&gt; (e.g. &lt;code&gt;/attendanceEntry/id&lt;/code&gt;, &lt;code&gt;/attendanceEntry/employeeId&lt;/code&gt;).&lt;/li&gt; &lt;li&gt;Use &lt;code&gt;limit&lt;/code&gt; and &lt;code&gt;cursor&lt;/code&gt; for pagination; next page cursor is in &lt;code&gt;response_metadata.next_cursor&lt;/code&gt;.&lt;/li&gt; &lt;/ul&gt;
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.entries.search({
+	fields: ['/attendanceEntry/id'],
+	filters: [{
+		fieldId: '/attendanceEntry/employeeId',
+		operator: 'equals',
+		values: ['Engineering'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `(/attendanceEntry/id \| /attendanceEntry/employeeId \| /attendanceEntry/clockInDate \| /attendanceEntry/type \| /attendanceEntry/clockInTime \| /attendanceEntry/clockOutDate \| /attendanceEntry/clockOutTime \| /attendanceEntry/duration \| /attendanceEntry/reasonCode \| /attendanceEntry/notes \| /attendanceEntry/projectId \| /attendanceEntry/taskId)[]` | Yes | List of field IDs to fetch; only these fields are returned. You must specify which field IDs to include (e.g. /attendanceEntry/id, /attendanceEntry/clockInTime). Omit a field ID to exclude it from the response. Field IDs are prefixed with /attendanceEntry/. |
+| `filters` | `object[]` | Yes | Filters to apply. You must include an employeeId filter and at least one clockInDate filter (from/to). This filters entries by date: the date is taken from the clock-in timestamp (start-end) or clock-in date (duration). |
+| `limit` | `number` | No | Maximum number of items per page. Default 50. |
+| `cursor` | `string` | No | Opaque cursor for the next page. Use value from response_metadata.next_cursor. Omit on first request. |
+| `includeHumanReadable` | `boolean` | No | Whether to include human-readable values in the response |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  fieldId: /attendanceEntry/employeeId | /attendanceEntry/clockInDate,
+  operator: equals | from | to,
+  values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Attendance entries matching the search criteria |
+| `response_metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  objectType?: string | null,
+  fields?: {
+    /attendanceEntry/id?: {
+      value?: number | null
+    } | null,
+    /attendanceEntry/employeeId?: {
+      value?: string | null
+    } | null,
+    /attendanceEntry/clockInDate?: {
+      value?: string | null
+    } | null,
+    /attendanceEntry/type?: {
+      value?: string | null
+    } | null,
+    /attendanceEntry/clockInTime?: {
+      value?: string | null
+    } | null,
+    /attendanceEntry/clockOutDate?: {
+      value?: string | null
+    } | null,
+    /attendanceEntry/clockOutTime?: {
+      value?: string | null
+    } | null,
+    /attendanceEntry/duration?: {
+      value?: number | null
+    } | null,
+    /attendanceEntry/reasonCode?: {
+      value?: string | null
+    } | null,
+    /attendanceEntry/notes?: {
+      value?: string | null
+    } | null,
+    /attendanceEntry/projectId?: {
+      value?: number | null
+    } | null,
+    /attendanceEntry/taskId?: {
+      value?: number | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`entries.update`
+
+Update one or more attendance entries (time log entries) for a specific employee. Only provided fields are updated. Entries must match the &lt;b&gt;reporting method&lt;/b&gt; (duration or start-end) and rules of the &lt;b&gt;attendance policy&lt;/b&gt; linked to the employee. Update is scoped per employee to keep authorization, validation (such as overlaps or locked days), and transactional boundaries simple and safe, since those rules are typically employee-centric. &lt;ul&gt; &lt;li&gt;Each item must include the entry &lt;code&gt;id&lt;/code&gt; field to identify the entry to update.&lt;/li&gt; &lt;li&gt;Maximum 100 entries per request.&lt;/li&gt; &lt;li&gt;&lt;b&gt;Read-only fields&lt;/b&gt;: &lt;code&gt;employeeId&lt;/code&gt;, &lt;code&gt;clockInDate&lt;/code&gt;, &lt;code&gt;type&lt;/code&gt;.&lt;/li&gt; &lt;li&gt;&lt;b&gt;Reporting method&lt;/b&gt;: &lt;ul&gt; &lt;li&gt;&lt;b&gt;Duration&lt;/b&gt;: Update &lt;code&gt;duration&lt;/code&gt;, maximum 24 hours..&lt;/li&gt; &lt;li&gt;&lt;b&gt;Start-end&lt;/b&gt;: Update &lt;code&gt;clockInTime&lt;/code&gt; and/or &lt;code&gt;clockOutTime&lt;/code&gt; (timestamps).&lt;/li&gt; &lt;li&gt;&lt;b&gt;Start-end (cross-midnight)&lt;/b&gt;: &lt;code&gt;clockInTime&lt;/code&gt; and &lt;code&gt;clockOutTime&lt;/c
+
+**Risk:** `write`
+
+```ts
+await corsair.hibob.api.entries.update({
+	employeeId: '1001',
+	items: [{
+		objectType: 'attendanceEntry',
+		fields: {
+			'/attendanceEntry/id': {},
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | The ID of the employee whose entries are being updated |
+| `items` | `object[]` | Yes | Array of entry update payloads. Each item must conform to either duration reporting (id, reportingMethod duration, duration) or start-end reporting (id, reportingMethod startEnd, clockInTime, optional clockOutTime). Maximum 100 entries per request. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    objectType: attendanceEntry,
+    fields: {
+      /attendanceEntry/id: {
+        value?: number
+      },
+      /attendanceEntry/reportingMethod?: {
+        value?: duration
+      },
+      /attendanceEntry/duration?: {
+        value?: number
+      },
+      /attendanceEntry/reasonCode?: {
+        value?: string
+      },
+      /attendanceEntry/notes?: {
+        value?: string
+      },
+      /attendanceEntry/projectId?: {
+        value?: number
+      },
+      /attendanceEntry/taskId?: {
+        value?: number
+      }
+    }
+  } | {
+    objectType: attendanceEntry,
+    fields: {
+      /attendanceEntry/id: {
+        value?: number
+      },
+      /attendanceEntry/reportingMethod?: {
+        value?: startEnd
+      },
+      /attendanceEntry/clockInTime?: {
+        value?: string
+      },
+      /attendanceEntry/clockOutTime?: {
+        value?: string
+      },
+      /attendanceEntry/reasonCode?: {
+        value?: string
+      },
+      /attendanceEntry/notes?: {
+        value?: string
+      },
+      /attendanceEntry/projectId?: {
+        value?: number
+      },
+      /attendanceEntry/taskId?: {
+        value?: number
+      }
+    }
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+

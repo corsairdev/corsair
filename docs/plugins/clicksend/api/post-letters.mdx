@@ -1,0 +1,322 @@
+---
+title: "ClickSend API: Post Letters"
+sidebarTitle: "Post Letters"
+description: "ClickSend API reference for Post Letters: 5 `clicksend.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ClickSend API reference](/plugins/clicksend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## detectAddress
+
+`postLetters.detectAddress`
+
+Detect a structured address from PDF content or text
+
+**Risk:** `write`
+
+```ts
+await corsair.clicksend.api.postLetters.detectAddress({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `string` | No | Letter content to detect the address from; at least one of content or address is expected |
+| `address` | `string` | No | Address text to parse; at least one of content or address is expected |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address_name` | `string` | No | — |
+| `address_line_1` | `string` | No | — |
+| `address_line_2` | `string` | No | — |
+| `address_city` | `string` | No | — |
+| `address_state` | `string` | No | — |
+| `address_postal_code` | `string` | No | — |
+| `address_country` | `string` | No | — |
+
+
+
+---
+
+## history
+
+`postLetters.history`
+
+List post letter history with pagination
+
+**Risk:** `read`
+
+```ts
+await corsair.clicksend.api.postLetters.history({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `current_page` | `number` | No | — |
+| `last_page` | `number` | No | — |
+| `data` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message_id?: string,
+  address_name?: string,
+  address_line_1?: string,
+  address_line_2?: string,
+  address_city?: string,
+  address_state?: string,
+  address_postal_code?: string,
+  address_country?: string,
+  return_address_id?: number,
+  custom_string?: string,
+  schedule?: number,
+  source?: string,
+  colour?: number,
+  duplex?: number,
+  post_pages?: number,
+  post_price?: number,
+  priority_post?: number,
+  date_added?: string,
+  status?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## historyExport
+
+`postLetters.historyExport`
+
+Export post letter history to a downloadable file
+
+**Risk:** `read`
+
+```ts
+await corsair.clicksend.api.postLetters.historyExport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filename` | `string` | Yes | — |
+| `q` | `string` | No | — |
+| `order_by` | `string` | No | — |
+| `date_from` | `string` | No | — |
+| `date_to` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | No | — |
+
+
+
+---
+
+## price
+
+`postLetters.price`
+
+Calculate post letter price without sending
+
+**Risk:** `write`
+
+```ts
+await corsair.clicksend.api.postLetters.price({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_url` | `string` | Yes | — |
+| `recipients` | `object[]` | Yes | — |
+| `template_used` | `number` | No | — |
+| `colour` | `number` | No | — |
+| `duplex` | `number` | No | — |
+| `priority_post` | `number` | No | — |
+| `schedule` | `number` | No | — |
+| `source` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  address_name: string,
+  address_line_1: string,
+  address_line_2?: string,
+  address_city: string,
+  address_state?: string,
+  address_postal_code: string,
+  address_country: string,
+  return_address_id: number,
+  custom_string?: string,
+  schedule?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_price` | `number` | No | — |
+| `total_cost` | `number` | No | — |
+| `recipients` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  message_id?: string,
+  address_name?: string,
+  address_line_1?: string,
+  address_line_2?: string,
+  address_city?: string,
+  address_state?: string,
+  address_postal_code?: string,
+  address_country?: string,
+  return_address_id?: number,
+  custom_string?: string,
+  schedule?: number,
+  source?: string,
+  colour?: number,
+  duplex?: number,
+  post_pages?: number,
+  post_price?: number,
+  priority_post?: number,
+  date_added?: string,
+  status?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`postLetters.send`
+
+Send a physical post letter to recipients
+
+**Risk:** `write`
+
+```ts
+await corsair.clicksend.api.postLetters.send({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_url` | `string` | Yes | — |
+| `recipients` | `object[]` | Yes | — |
+| `template_used` | `number` | No | — |
+| `colour` | `number` | No | — |
+| `duplex` | `number` | No | — |
+| `priority_post` | `number` | No | — |
+| `schedule` | `number` | No | — |
+| `source` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  address_name: string,
+  address_line_1: string,
+  address_line_2?: string,
+  address_city: string,
+  address_state?: string,
+  address_postal_code: string,
+  address_country: string,
+  return_address_id: number,
+  custom_string?: string,
+  schedule?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_price` | `number` | No | — |
+| `total_cost` | `number` | No | — |
+| `recipients` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  message_id?: string,
+  address_name?: string,
+  address_line_1?: string,
+  address_line_2?: string,
+  address_city?: string,
+  address_state?: string,
+  address_postal_code?: string,
+  address_country?: string,
+  return_address_id?: number,
+  custom_string?: string,
+  schedule?: number,
+  source?: string,
+  colour?: number,
+  duplex?: number,
+  post_pages?: number,
+  post_price?: number,
+  priority_post?: number,
+  date_added?: string,
+  status?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,166 @@
+---
+title: "BTCPay Server API: Files"
+sidebarTitle: "Files"
+description: "BTCPay Server API reference for Files: 4 `btcpay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BTCPay Server API reference](/plugins/btcpay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`files.delete`
+
+Deletes the file. Permission: btcpay.server.canmodifyserversettings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.files.delete({ fileId: '8f1e2d3c-4b5a-4968-8776-655443322110' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileId` | `string` | Yes | The file to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BTCPay Server accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`files.get`
+
+View information about the specified file. Permission: btcpay.server.canmodifyserversettings.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.files.get({ fileId: '8f1e2d3c-4b5a-4968-8776-655443322110' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileId` | `string` | Yes | The file information to fetch |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The id of the file |
+| `userId` | `string \| null` | No | The id of the user that uploaded the file |
+| `uri` | `string \| null` | No | The internal URI of the file |
+| `url` | `string \| null \| null` | No | The full URL of the file |
+| `originalName` | `string \| null \| null` | No | The original name of the file |
+| `storageName` | `string \| null \| null` | No | The storage name of the file |
+| `created` | `number \| null \| null` | No | The creation date of the file as a unix timestamp |
+
+
+
+---
+
+## list
+
+`files.list`
+
+Load all files that exist. Permission: btcpay.server.canmodifyserversettings.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.files.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  userId?: string | null,
+  uri?: string | null,
+  url?: string | null | null,
+  originalName?: string | null | null,
+  storageName?: string | null | null,
+  created?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## upload
+
+`files.upload`
+
+Uploads a file. Body: file. Permission: btcpay.server.canmodifyserversettings.
+
+**Risk:** `write`
+
+```ts
+await corsair.btcpay.api.files.upload({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | No | The profile picture |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The id of the file |
+| `userId` | `string \| null` | No | The id of the user that uploaded the file |
+| `uri` | `string \| null` | No | The internal URI of the file |
+| `url` | `string \| null \| null` | No | The full URL of the file |
+| `originalName` | `string \| null \| null` | No | The original name of the file |
+| `storageName` | `string \| null \| null` | No | The storage name of the file |
+| `created` | `number \| null \| null` | No | The creation date of the file as a unix timestamp |
+
+
+
+---
+

@@ -1,0 +1,800 @@
+---
+title: "Semrush API: Traffic Market"
+sidebarTitle: "Traffic Market"
+description: "Semrush API reference for Traffic Market: 10 `semrush.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Semrush API reference](/plugins/semrush/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## destinations
+
+`trafficMarket.destinations`
+
+The List Destinations report returns data on the most popular exit destinations. Use it to discover where your market audience goes after visiting a target. Data is updated between the 7th and 10th of each month. Cost: 80 API units per line.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.trafficMarket.destinations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Target URL to query. The length must not exceed 2000 characters. Accepts values both with the protocol (`https://`) and without it. Example: https://example.com |
+| `scope` | `string` | Yes | Which part of the URL to analyze. Supported values: ROOT_DOMAIN, SUBDOMAIN, SUBFOLDER.Example: ROOT_DOMAIN |
+| `month` | `string` | Yes | Month to analyze. Format: YYYY-MM.Example: 2024-01 |
+| `device_type` | `string` | No | Device type to filter by. Default: ALL when the parameter is omitted. Supported values: DESKTOP, MOBILE. |
+| `country` | `string` | No | Country to filter by, using the ISO 3166-1 alpha-2 code, uppercased. Mutually exclusive with subregion and state. Default: worldwide if no region parameter is set. |
+| `subregion` | `string` | No | Geographic subregion to filter by, using the UN geoscheme name in snake_case (for example, northern_africa, western_europe). Mutually exclusive with country and state. |
+| `state` | `string` | No | US state to filter by, using the ISO 3166-2 code with the country prefix (for example, US_CA, US_NY). Mutually exclusive with country and subregion. Default: worldwide if no region parameter is set. |
+| `categories` | `string[]` | No | Filter destinations by industry categories. Only results matching at least one category are included. |
+| `fields` | `string[]` | No | Response fields to include. Default: all fields. Supported values: entrances, entrances_share, categories. Identity fields, such as destination_url, are always returned and not selectable. |
+| `order_by` | `string` | No | Field name to sort by. Supported values: entrances, entrances_share. Default: entrances DESC.Example: entrances |
+| `direction` | `string` | No | Sort direction. Supported values: ASC, DESC.Example: DESC |
+| `limit` | `number` | No | Maximum number of results to return. Default: 1000. Maximum: 5000. |
+| `offset` | `number` | No | Number of results to skip. Default: 0. |
+| `format` | `json` | No | Response format. Supported values: json (default), csv. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null,
+  country?: string | null,
+  month?: string | null,
+  device_type?: string | null,
+  direction?: string | null,
+  limit?: number | null,
+  offset?: number | null,
+  order_by?: string | null,
+  scope?: string | null,
+  url?: string | null,
+  effective_url?: string | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  destination_url?: string | null,
+  entrances?: number | null,
+  entrances_share?: number | null,
+  categories?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## domainCategories
+
+`trafficMarket.domainCategories`
+
+Get the industry categories assigned to a domain, ordered by relevance. The same category values are used in the categories filter across Traffic & Market endpoints. Cost: 20 API units per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.trafficMarket.domainCategories({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | Domain to look up. Accepts values both with the protocol (`https://`) and without it. The value is reduced to its root domain (e.g., https://blog.example.com/page is looked up as example.com). |
+| `format` | `json` | No | Response format. Use json (default) or csv. Supported values: json, csv. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null,
+  domain?: string | null,
+  effective_domain?: string | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  category?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pages
+
+`trafficMarket.pages`
+
+The List Pages report returns pages data for a target. Use it to identify the most visited pages. Data is updated between the 7th and 10th of each month. Cost: API units per line returned. Cost: 20 API units per line.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.trafficMarket.pages({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Target URL to query. The length must not exceed 2000 characters. Accepts values both with the protocol (`https://`) and without it. Example: https://samplesite.com |
+| `scope` | `string` | Yes | Which part of the URL to analyze. Supported values: ROOT_DOMAIN, SUBDOMAIN, SUBFOLDER.Example: ROOT_DOMAIN |
+| `month` | `string` | Yes | Month to analyze. Format: YYYY-MM.Example: 2024-06 |
+| `device_type` | `string` | No | Device type to filter by. Default: ALL when the parameter is omitted. Supported values: DESKTOP, MOBILE. |
+| `country` | `string` | No | Country to filter by, using the ISO 3166-1 alpha-2 code, uppercased. Mutually exclusive with subregion and state. Default: worldwide if no region parameter is set. |
+| `subregion` | `string` | No | Geographic subregion to filter by, using the UN geoscheme name in snake_case (for example, northern_africa, western_europe). Mutually exclusive with country and state. |
+| `state` | `string` | No | US state to filter by, using the ISO 3166-2 code with the country prefix (for example, US_CA, US_NY). Mutually exclusive with country and subregion. Default: worldwide if no region parameter is set. |
+| `path_contains` | `string` | No | Path substring to filter pages. Example: blog |
+| `fields` | `string[]` | No | Metric fields to include in the response. Default: all fields. |
+| `order_by` | `string` | No | Field name to sort by. Supported values: visitors, visits, entrances, entrances_share, entrances_direct, entrances_search_organic, entrances_search_paid, entrances_social_organic, entrances_social_pai... |
+| `direction` | `string` | No | Sort direction. Supported values: ASC, DESC.Example: DESC |
+| `limit` | `number` | No | Maximum number of results to return. Default: 1000. Maximum: 5000. |
+| `offset` | `number` | No | Number of results to skip. Default: 0. |
+| `format` | `json` | No | Response format. Supported values: json (default), csv. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null,
+  url?: string | null,
+  scope?: string | null,
+  month?: string | null,
+  country?: string | null,
+  device_type?: string | null,
+  limit?: number | null,
+  offset?: number | null,
+  order_by?: string | null,
+  direction?: string | null,
+  effective_url?: string | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  page_url?: string | null,
+  visitors?: number | null,
+  visits?: number | null,
+  entrances?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## regions
+
+`trafficMarket.regions`
+
+The List Regions report returns traffic regions data for a target. Use it to understand which regions contribute the most traffic. Data is updated between the 7th and 10th of each month. Cost: API units per line returned. Cost: 20 API units per line.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.trafficMarket.regions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Target URL to query. The length must not exceed 2000 characters. Accepts values both with the protocol (`https://`) and without it. Example: https://samplesite.com |
+| `scope` | `string` | Yes | Which part of the URL to analyze. Supported values: ROOT_DOMAIN, SUBDOMAIN, SUBFOLDER, PAGE.Example: ROOT_DOMAIN |
+| `month` | `string` | Yes | Month to analyze. Format: YYYY-MM.Example: 2024-06 |
+| `device_type` | `string` | No | Device type to filter by. Default: ALL when the parameter is omitted. Supported values: DESKTOP, MOBILE. |
+| `region_type` | `string` | Yes | Type of regional grouping for the results. Supported values: COUNTRY, SUBREGION, STATE. |
+| `fields` | `string[]` | No | Metric fields to include in the response. Default: all fields. Supported values: visitors, visits, entrances, entrances_share, page_views_per_visit, bounces_per_visit, avg_visit_duration. |
+| `order_by` | `string` | No | Field name to sort by. Supported values: visitors, visits, entrances, entrances_share, page_views_per_visit, bounces_per_visit, avg_visit_duration. Default: entrances DESC.Example: visitors |
+| `direction` | `string` | No | Sort direction. Supported values: ASC, DESC.Example: DESC |
+| `limit` | `number` | No | Maximum number of results to return. Default: 1000. Maximum: 5000. |
+| `offset` | `number` | No | Number of results to skip. Default: 0. |
+| `format` | `json` | No | Response format. Supported values: json (default), csv. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null,
+  url?: string | null,
+  scope?: string | null,
+  month?: string | null,
+  region_type?: string | null,
+  device_type?: string | null,
+  order_by?: string | null,
+  direction?: string | null,
+  limit?: number | null,
+  offset?: number | null,
+  effective_url?: string | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  region_code?: string | null,
+  visitors?: number | null,
+  visits?: number | null,
+  entrances?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sources
+
+`trafficMarket.sources`
+
+The List Sources report returns a detailed breakdown of traffic sources with entrance counts and shares. Use it to understand how visitors reach a website and analyze traffic distribution across sources. Cost: 80 API units per line.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.trafficMarket.sources({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Target URL to query. The length must not exceed 2000 characters. Accepts values both with the protocol (`https://`) and without it. Example: https://example.com |
+| `scope` | `string` | Yes | Which part of the URL to analyze. Supported values: ROOT_DOMAIN, SUBDOMAIN, SUBFOLDER.Example: ROOT_DOMAIN |
+| `month` | `string` | Yes | Month to analyze. Format: YYYY-MM.Example: 2024-01 |
+| `device_type` | `string` | No | Device type to filter by. Default: ALL when the parameter is omitted. Supported values: DESKTOP, MOBILE. |
+| `country` | `string` | No | Country to filter by, using the ISO 3166-1 alpha-2 code, uppercased. Mutually exclusive with subregion and state. Default: worldwide if no region parameter is set. |
+| `subregion` | `string` | No | Geographic subregion to filter by, using the UN M49 geoscheme name in snake_case (for example, northern_africa, western_europe). Mutually exclusive with country and state. |
+| `state` | `string` | No | US state to filter by, using the ISO 3166-2 code with the country prefix (for example, US_CA, US_NY). Mutually exclusive with country and subregion. Default: worldwide if no region parameter is set. |
+| `channel` | `string` | No | Traffic channel to filter by. Default: ALL.Supported values: DIRECT, SEARCH_ORGANIC, SEARCH_PAID, SOCIAL_ORGANIC, SOCIAL_PAID, REFERRAL, MAIL, DISPLAY_AD, AI_ASSISTANTS, ALL. |
+| `categories` | `string[]` | No | Filter sources by industry categories. Only results matching at least one category are included. |
+| `fields` | `string[]` | No | Response fields to include. Default: all fields. Supported values: entrances, entrances_share, categories. |
+| `order_by` | `string` | No | Field name to sort by. Supported values: entrances, entrances_share. Default: entrances DESC.Example: entrances |
+| `direction` | `string` | No | Sort direction. Supported values: ASC, DESC.Example: DESC |
+| `limit` | `number` | No | Maximum number of results to return. Default: 1000. Maximum: 5000. Example: 100 |
+| `offset` | `number` | No | Number of results to skip. Default: 0. Example: 0 |
+| `format` | `json` | No | Response format. Supported values: json (default), csv. Example: json |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null,
+  url?: string | null,
+  scope?: string | null,
+  month?: string | null,
+  device_type?: string | null,
+  country?: string | null,
+  channel?: string | null,
+  direction?: string | null,
+  order_by?: string | null,
+  limit?: number | null,
+  offset?: number | null,
+  effective_url?: string | null,
+  total?: number | null,
+  total_count?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  source_url?: string | null,
+  source_display_name?: string | null,
+  channel?: string | null,
+  entrances?: number | null,
+  entrances_share?: number | null,
+  categories?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subdomains
+
+`trafficMarket.subdomains`
+
+The List Subdomains report returns detailed traffic metrics for each subdomain, including visitor counts, page views, and traffic sources. Use it to discover how traffic is distributed across the subdomains of a target. Cost: 20 API units per line.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.trafficMarket.subdomains({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Target URL to query. The length must not exceed 2000 characters. Accepts values both with the protocol (`https://`) and without it. Example: example.com |
+| `scope` | `string` | Yes | Which part of the URL to analyze. Supported values: ROOT_DOMAIN, SUBDOMAIN.Example: ROOT_DOMAIN |
+| `month` | `string` | Yes | Month to analyze. Format: YYYY-MM.Example: 2024-01 |
+| `device_type` | `string` | No | Device type to filter by. Default: ALL when the parameter is omitted. Supported values: DESKTOP, MOBILE. |
+| `country` | `string` | No | Country to filter by, using the ISO 3166-1 alpha-2 code, uppercased. Mutually exclusive with subregion and state. Default: worldwide if no region parameter is set. |
+| `subregion` | `string` | No | Geographic subregion to filter by, using the UN geoscheme name in snake_case (for example, northern_africa, western_europe). Mutually exclusive with country and state. |
+| `state` | `string` | No | US state to filter by, using the ISO 3166-2 code with the country prefix (for example, US_CA, US_NY). Mutually exclusive with country and subregion. Default: worldwide if no region parameter is set. |
+| `fields` | `string[]` | No | Metric fields to include in the response. Default: all fields. |
+| `order_by` | `string` | No | Field name to sort by. Supported values: visitors, visits, entrances, entrances_share, entrances_direct, entrances_search_organic, entrances_search_paid, entrances_social_organic, entrances_social_pai... |
+| `direction` | `string` | No | Sort direction. Supported values: ASC, DESC.Example: DESC |
+| `limit` | `number` | No | Maximum number of results to return. Default: 1000. Maximum: 5000. Example: 10 |
+| `offset` | `number` | No | Number of results to skip. Default: 0. Example: 0 |
+| `format` | `json` | No | Response format. Supported values: json (default), csv. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null,
+  url?: string | null,
+  scope?: string | null,
+  month?: string | null,
+  device_type?: string | null,
+  country?: string | null,
+  direction?: string | null,
+  order_by?: string | null,
+  limit?: number | null,
+  offset?: number | null,
+  effective_url?: string | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  subdomain_url?: string | null,
+  visitors?: number | null,
+  visits?: number | null,
+  avg_visit_duration?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subfolders
+
+`trafficMarket.subfolders`
+
+The List Subfolders report returns traffic data for the subfolders of a target domain. Use it to understand how traffic is distributed across different sections of a website. Cost: 20 API units per line.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.trafficMarket.subfolders({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Target URL to query. The length must not exceed 2000 characters. Accepts values both with the protocol (`https://`) and without it. Example: https://samplesite.com |
+| `scope` | `string` | Yes | Which part of the URL to analyze. Supported values: ROOT_DOMAIN, SUBDOMAIN, SUBFOLDER.Example: ROOT_DOMAIN |
+| `month` | `string` | Yes | Month to analyze. Format: YYYY-MM.Example: 2024-06 |
+| `device_type` | `string` | No | Device type to filter by. Default: ALL when the parameter is omitted. Supported values: DESKTOP, MOBILE.Example: DESKTOP |
+| `country` | `string` | No | Country to filter by, using the ISO 3166-1 alpha-2 code, uppercased. Mutually exclusive with subregion and state. Default: worldwide if no region parameter is set. |
+| `subregion` | `string` | No | Geographic subregion to filter by, using the UN geoscheme name in snake_case (for example, northern_africa, western_europe). Mutually exclusive with country and state. |
+| `state` | `string` | No | US state to filter by, using the ISO 3166-2 code with the country prefix (for example, US_CA, US_NY). Mutually exclusive with country and subregion. Default: worldwide if no region parameter is set. |
+| `path_contains` | `string` | No | Path substring to filter subfolders by (for example, products to match /products/, /products/electronics/, etc.). Example: products |
+| `fields` | `string[]` | No | Metric fields to include in the response. Default: all fields. |
+| `order_by` | `string` | No | Field name to sort by. Supported values: visitors, visits, entrances, entrances_share, entrances_direct, entrances_search_organic, entrances_search_paid, entrances_social_organic, entrances_social_pai... |
+| `direction` | `string` | No | Sort direction. Supported values: ASC, DESC.Example: DESC |
+| `limit` | `number` | No | Maximum number of results to return. Default: 1000. Maximum: 5000. Example: 100 |
+| `offset` | `number` | No | Number of results to skip. Default: 0. Example: 0 |
+| `format` | `json` | No | Response format. Supported values: json (default), csv. Example: json |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null,
+  country?: string | null,
+  month?: string | null,
+  device_type?: string | null,
+  scope?: string | null,
+  url?: string | null,
+  direction?: string | null,
+  order_by?: string | null,
+  limit?: number | null,
+  offset?: number | null,
+  effective_url?: string | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  subfolder_url?: string | null,
+  visitors?: number | null,
+  visits?: number | null,
+  entrances?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trendDaily
+
+`trafficMarket.trendDaily`
+
+The Get Trend Daily report returns traffic metrics for a target over a date range, grouped by day. Use it to monitor traffic fluctuations, identify trends, and compare performance across time. Cost: 80 API units per line.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.trafficMarket.trendDaily({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Target URL to query. The length must not exceed 2000 characters. Accepts values both with the protocol (`https://`) and without it. Example: https://samplesite.com |
+| `scope` | `string` | Yes | Which part of the URL to analyze. Supported values: ROOT_DOMAIN, SUBDOMAIN, SUBFOLDER, PAGE.Example: ROOT_DOMAIN |
+| `date_from` | `string` | Yes | Start of the range. Format: YYYY-MM. Must not be earlier than 2017-01. The maximum range is 12 months. Example: 2024-01 |
+| `date_to` | `string` | Yes | End of the range. Format: YYYY-MM. The maximum range is 12 months. Example: 2024-12 |
+| `device_type` | `string` | No | Device type to filter by. Default: ALL when the parameter is omitted. Supported values: DESKTOP, MOBILE. |
+| `country` | `string` | No | Country to filter by, using the ISO 3166-1 alpha-2 code, uppercased. Mutually exclusive with subregion and state. Default: worldwide if no region parameter is set. |
+| `subregion` | `string` | No | Geographic subregion to filter by, using the UN geoscheme name in snake_case (for example, northern_africa, western_europe). Mutually exclusive with country and state. |
+| `state` | `string` | No | US state to filter by, using the ISO 3166-2 code with the country prefix (for example, US_CA, US_NY). Mutually exclusive with country and subregion. Default: worldwide if no region parameter is set. |
+| `fields` | `string[]` | No | Metric fields to include in the response. Default: all fields. |
+| `include_forecast` | `boolean` | No | Whether to include forecasted data in the response. |
+| `format` | `json` | No | Response format. Supported values: json (default), csv. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null,
+  url?: string | null,
+  scope?: string | null,
+  date_from?: string | null,
+  date_to?: string | null,
+  device_type?: string | null,
+  country?: string | null,
+  effective_url?: string | null,
+  include_forecast?: boolean | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  date_from?: string | null,
+  date_to?: string | null,
+  is_forecast?: boolean | null,
+  metrics?: {
+    visitors?: number | null,
+    visits?: number | null,
+    entrances?: number | null,
+    entrances_direct?: number | null,
+    entrances_search_organic?: number | null,
+    entrances_search_paid?: number | null,
+    entrances_social_organic?: number | null,
+    entrances_social_paid?: number | null,
+    entrances_referral?: number | null,
+    entrances_mail?: number | null,
+    entrances_display_ad?: number | null,
+    entrances_ai_assistants?: number | null,
+    exits?: number | null,
+    page_views_per_visit?: number | null,
+    bounces_per_visit?: number | null,
+    purchases_per_visit?: number | null,
+    avg_visit_duration?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trendMonthly
+
+`trafficMarket.trendMonthly`
+
+The Get Trend Monthly report returns traffic metrics for a target over a date range, grouped by month. Use it to identify trends and compare performance across months. Cost: 80 API units per line.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.trafficMarket.trendMonthly({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Target URL to query. The length must not exceed 2000 characters. Accepts values both with the protocol (`https://`) and without it. Example: https://samplesite.com |
+| `scope` | `string` | Yes | Which part of the URL to analyze. Supported values: ROOT_DOMAIN, SUBDOMAIN, SUBFOLDER, PAGE.Example: ROOT_DOMAIN |
+| `date_from` | `string` | Yes | Start of the range. Format: YYYY-MM. Must not be earlier than 2017-01. The maximum range is 12 months. Example: 2024-01 |
+| `date_to` | `string` | Yes | End of the range. Format: YYYY-MM. The maximum range is 12 months. Example: 2024-12 |
+| `device_type` | `string` | No | Device type to filter by. Default: ALL when the parameter is omitted. Supported values: DESKTOP, MOBILE. |
+| `country` | `string` | No | Country to filter by, using the ISO 3166-1 alpha-2 code, uppercased. Mutually exclusive with subregion and state. Default: worldwide if no region parameter is set. |
+| `subregion` | `string` | No | Geographic subregion to filter by, using the UN geoscheme name in snake_case (for example, northern_africa, western_europe). Mutually exclusive with country and state. |
+| `state` | `string` | No | US state to filter by, using the ISO 3166-2 code with the country prefix (for example, US_CA, US_NY). Mutually exclusive with country and subregion. Default: worldwide if no region parameter is set. |
+| `fields` | `string[]` | No | Metric fields to include in the response. Default: all fields. |
+| `include_forecast` | `boolean` | No | Whether to include forecasted data in the response. Example: true |
+| `format` | `json` | No | Response format. Supported values: json (default), csv. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  country?: string | null,
+  date_from?: string | null,
+  date_to?: string | null,
+  device_type?: string | null,
+  request_id?: string | null,
+  scope?: string | null,
+  status_code?: number | null,
+  success?: boolean | null,
+  effective_url?: string | null,
+  include_forecast?: boolean | null,
+  total?: number | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  date_from?: string | null,
+  date_to?: string | null,
+  is_forecast?: boolean | null,
+  metrics?: {
+    visitors?: number | null,
+    visits?: number | null,
+    entrances?: number | null,
+    page_views_per_visit?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trendWeekly
+
+`trafficMarket.trendWeekly`
+
+The Get Trend Weekly report returns traffic metrics for a target over a date range, grouped by week. Use it to monitor traffic fluctuations and identify trends across weeks. Only complete Monday–Sunday weeks are included. Cost: 80 API units per line.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.trafficMarket.trendWeekly({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Target URL to query. The length must not exceed 2000 characters. Accepts values both with the protocol (`https://`) and without it. Example: example.com |
+| `scope` | `string` | Yes | Which part of the URL to analyze. Supported values: ROOT_DOMAIN, SUBDOMAIN, SUBFOLDER, PAGE.Example: ROOT_DOMAIN |
+| `date_from` | `string` | Yes | Start of the range. Format: YYYY-MM. Must not be earlier than 2017-01. The maximum range is 12 months. Weeks are attributed to the month in which they end (Sunday). |
+| `date_to` | `string` | Yes | End of the range. Format: YYYY-MM. The maximum range is 12 months. Week attribution follows the same end-of-week (Sunday) rule as date_from. Example: 2024-12 |
+| `device_type` | `string` | No | Device type to filter by. Default: ALL when the parameter is omitted. Supported values: DESKTOP, MOBILE. |
+| `country` | `string` | No | Country to filter by, using the ISO 3166-1 alpha-2 code, uppercased. Mutually exclusive with subregion and state. Default: worldwide if no region parameter is set. |
+| `subregion` | `string` | No | Geographic subregion to filter by, using the UN geoscheme name in snake_case (for example, northern_africa, western_europe). Mutually exclusive with country and state. |
+| `state` | `string` | No | US state to filter by, using the ISO 3166-2 code with the country prefix (for example, US_CA, US_NY). Mutually exclusive with country and subregion. Default: worldwide if no region parameter is set. |
+| `fields` | `string[]` | No | Metric fields to include in the response. Default: all fields. |
+| `include_forecast` | `boolean` | No | Whether to include forecasted data in the response. |
+| `format` | `json` | No | Response format. Supported values: json (default), csv. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null,
+  url?: string | null,
+  scope?: string | null,
+  date_from?: string | null,
+  date_to?: string | null,
+  device_type?: string | null,
+  effective_url?: string | null,
+  include_forecast?: boolean | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  date_from?: string | null,
+  date_to?: string | null,
+  is_forecast?: boolean | null,
+  metrics?: {
+    visitors?: number | null,
+    visits?: number | null,
+    page_views_per_visit?: number | null,
+    avg_visit_duration?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

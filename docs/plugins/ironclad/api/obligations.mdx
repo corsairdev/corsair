@@ -1,0 +1,647 @@
+---
+title: "Ironclad API: Obligations"
+sidebarTitle: "Obligations"
+description: "Ironclad API reference for Obligations: 5 `ironclad.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Ironclad API reference](/plugins/ironclad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`obligations.create`
+
+Create an obligation. This endpoint has two modes. Standalone obligation — omit `sourceObligationId`. Creates an obligation on the contract given by `parentId`. Do not send `status`, `dueDate`, `assigneeUserId`, or `description`; those apply only to instances (see below). Triggered instance — set `sourceObligationId` to an existing source obligation that is configured for triggered occurrences. This records a new occurrence of that obligation (for example, when its triggering condition is met). In this mode `status`, `dueDate`, and `assigneeUserId` are required; `description` is optional; `parentId` is optional and, if sent, must match the source obligation's contract; and `obligationTypeKey` may be omitted (it is inherited from the source obligation, and must match it if sent). Creating instances requires triggered obligations to be enabled for your account. An obligation's recurrence `cadence` is configured in the Ironclad app and cannot be set through this API. Instances created here are always `TRIGGERED` occurrences; recurring occurrences are generated automatically by Ironclad. See the `ObligationModel` schema for the full source/occurrence model. OAuth Scope required: `public.obligations.createObligations`.
+
+**Risk:** `write`
+
+```ts
+await corsair.ironclad.api.obligations.create({
+	name: 'Renewal notice',
+	parentId: '611fbd699f4a33b41d9f8295',
+	obligationTypeKey: ['renewal'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `name` | `string` | Yes | The name of the obligation |
+| `properties` | `object` | No | A key:value map of values to set for the obligation's existing properties. This assigns values to properties already defined on the obligation's type; it cannot create new obligation properties (a schema-level change made in Ironclad, not through this API). More details on the properties can be found in the [Obligation Properties](https://support.ironcladapp.com/hc/en-us/articles/41818852156311-Obligation-Properties) article. |
+| `obligationTypeKey` | `string[]` | Yes | The key of the obligation type to be added to the obligation. Only one obligation type can be added or updated per obligation, currently. More info on obligation types can be found in the [Obligation Types](https://support.ironcladapp.com/hc/en-us/articles/41818015138839-Obligation-Types) article. |
+| `parentId` | `string` | Yes | The ID of the contract to create the new obligation as a child of. Accepts either the contract's readable ID (its `ironcladId`, e.g. "IC-6", as returned by the records and obligations read endpoints) or its internal record ID. When creating a triggered instance (`sourceObligationId` is present), `parentId` is optional and is only used to verify that it matches the source obligation's contract. |
+| `sourceObligationId` | `string` | No | The ID of an existing source obligation to record a new triggered occurrence (instance) of. When set, this request creates an occurrence rather than a standalone obligation, and `status`, `dueDate`, and `assigneeUserId` become required. This is distinct from `parentId`, which identifies the contract the obligation belongs to. Requires triggered obligations to be enabled for your account. |
+| `description` | `string` | No | Human-readable description of the obligation. Only valid when creating a triggered instance (`sourceObligationId` is present). |
+| `status` | `string` | No | The status of the obligation instance. Required when `sourceObligationId` is present; must be omitted otherwise. Valid values are the obligation's instance statuses (for example `NOT_STARTED`, `IN_PROGRESS`, `OVERDUE`, `COMPLETED`, `WAIVED`, `CANCELLED`); the set available depends on the obligation's type and cadence. |
+| `dueDate` | `string` | No | The due date for the obligation instance (yyyy-MM-dd). Required when `sourceObligationId` is present; must be omitted otherwise. |
+| `assigneeUserId` | `string` | No | The ID of the user assigned to the obligation instance. Required when `sourceObligationId` is present; must be omitted otherwise. |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+Record<string, {
+  type: string,
+  value: string,
+  originalValue?: string
+} | {
+  type: number,
+  value: number,
+  originalValue?: number
+} | {
+  type: boolean,
+  value: boolean,
+  originalValue?: boolean
+} | {
+  type: date,
+  value: string,
+  originalValue?: string
+} | {
+  type: duration,
+  value: string,
+  originalValue?: string
+} | {
+  type: email,
+  value: string,
+  originalValue?: string
+} | {
+  type: monetary_amount,
+  value: {
+    currency: string,
+    amount: number
+  },
+  originalValue?: {
+    currency: string,
+    amount: number
+  }
+} | {
+  type: clause,
+  value: {
+    source: ai | manual,
+    clauseType?: string,
+    clauseText?: string,
+    documentId?: string,
+    languagePosition?: {
+      type: custom
+    } | {
+      type: playbook,
+      name: string,
+      preferred: boolean
+    },
+    documentLocation?: {
+      startOffset: number,
+      endOffset: number,
+      boundingPoly: {
+        x: number,
+        y: number
+      }[],
+      pageNumber?: number
+    }
+  }
+} | {
+  type: playbookClause,
+  value: string
+} | {
+  type: address,
+  value: {
+    lines?: string[],
+    locality?: string,
+    country?: string,
+    region?: string,
+    postcode?: string,
+    raw?: string
+  },
+  originalValue?: {
+    lines?: string[],
+    locality?: string,
+    country?: string,
+    region?: string,
+    postcode?: string,
+    raw?: string
+  }
+} | {
+  type: array,
+  value: (string | {
+    recordId: string,
+    subTypeId?: string,
+    namedTypeIds?: string[],
+    readableId?: string,
+    attributes?: {
+    }
+  })[]
+} | {
+  type: reference,
+  value: {
+    recordId: string,
+    subTypeId?: string,
+    namedTypeIds?: string[],
+    readableId?: string,
+    attributes?: any
+  },
+  originalValue?: {
+    recordId: string,
+    subTypeId?: string,
+    namedTypeIds?: string[],
+    readableId?: string,
+    attributes?: Record<string, any>
+  }
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  ironcladId?: string | null,
+  name?: string | null,
+  properties?: Record<string, any | any | any | any | any | any | any | any | any | any | any | any> | null,
+  lastUpdated?: string | null,
+  namedTypeIds?: string[] | null,
+  parentReadableId?: string | null,
+  parentRecordName?: string | null,
+  isActive?: boolean | null,
+  status?: string | null,
+  description?: string | null,
+  dueDate?: string | null,
+  assigneeUserId?: string | null,
+  completedAt?: string | null,
+  sourceObligationId?: string | null,
+  sourceRelationshipType?: string | null,
+  triggerSource?: string | null,
+  obligationType?: string | null,
+  cadence?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`obligations.delete`
+
+Delete an obligation. Accepts the ID or Ironclad ID of an obligation. Triggered instances are deleted directly. A recurring instance cannot be deleted on its own — it would be regenerated — so the API returns `409` with the parent obligation's ID in `sourceObligationId`; delete the parent source obligation to remove it. OAuth Scope required: `public.obligations.deleteObligations`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ironclad.api.obligations.delete({ id: '611fbd699f4a33b41d9f8295' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `id` | `string` | Yes | The ID or Ironclad ID of the Obligation to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Ironclad accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`obligations.get`
+
+View a specific obligation and its associated data. The response distinguishes a source obligation from an instance (occurrence) via the `obligationType` field; see the `ObligationModel` schema. OAuth Scope required: `public.obligations.readObligations`.
+
+**Risk:** `read`
+
+```ts
+await corsair.ironclad.api.obligations.get({ id: '611fbd699f4a33b41d9f8295' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `id` | `string` | Yes | The ID or Ironclad ID of the Obligation to fetch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the obligation |
+| `ironcladId` | `string \| null` | No | Readable Ironclad ID of the obligation |
+| `name` | `string \| null` | No | The name of the obligation |
+| `properties` | `Record<string, any \| any \| any \| any \| any \| any \| any \| any \| any \| any \| any \| any> \| null` | No | The record properties associated with the record |
+| `lastUpdated` | `string \| null` | No | The last updated date of the obligation |
+| `namedTypeIds` | `string[] \| null` | No | The unique identifiers of the types associated with the obligation. These IDs are tied with the Named Type of obligations, like 'Breach Notice', 'Compliance' and so on. |
+| `parentReadableId` | `string \| null` | No | The parent readable id of the obligation |
+| `parentRecordName` | `string \| null` | No | The parent record name of the obligation |
+| `isActive` | `boolean \| null` | No | Whether the user-facing obligation is active. Occurrences inherit their source obligation's active state. Read-only and present when the obligation lifecycle feature is enabled. |
+| `status` | `string \| null` | No | The status of the obligation. |
+| `description` | `string \| null` | No | Human-readable description of the obligation. |
+| `dueDate` | `string \| null` | No | The due date of the obligation (yyyy-MM-dd). |
+| `assigneeUserId` | `string \| null` | No | The ID of the user assigned to the obligation. |
+| `completedAt` | `string \| null` | No | The ISO 8601 timestamp at which the obligation entered the COMPLETED status. Present only while the obligation is COMPLETED. |
+| `sourceObligationId` | `string \| null` | No | The ID of the source obligation. |
+| `sourceRelationshipType` | `string \| null` | No | How the source obligation is related. `RECURRING` for obligations created by a recurring trigger, `TRIGGERED` for obligations created by a condition. Only present on obligations with a source (has a `sourceObligationId`). |
+| `triggerSource` | `string \| null` | No | The originating source of a triggered obligation. `API` when created through the public API, `MANUAL` when created in-product. Only present on obligations with a `sourceRelationshipType` of `TRIGGERED`. |
+| `obligationType` | `string \| null` | No | Distinguishes a source obligation from an occurrence. `SOURCE` obligations carry a `cadence`; `OCCURRENCE` obligations carry a `sourceObligationId` and `sourceRelationshipType`. Read-only. |
+| `cadence` | `string \| null` | No | The recurrence cadence of a source obligation. Only present on `SOURCE` obligations. Read-only; not accepted on create or update. |
+
+
+
+---
+
+## list
+
+`obligations.list`
+
+View all source obligations in the company, with filtering available via query parameters. Set `include` to `occurrences` to also return each source obligation's first occurrences; list all of a source obligation's occurrences with List Obligation Instances. OAuth Scope required: `public.obligations.readObligations`.
+
+**Risk:** `read`
+
+```ts
+await corsair.ironclad.api.obligations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `page` | `number` | No | The page number used when paginating through a list of results. |
+| `pageSize` | `number` | No | A limit of the number of results to return. |
+| `filter` | `string` | No | Filter obligations using a formula. The obligation property ID should be enclosed in brackets `[ ]` and the value should be enclosed in single quotes `' '`. Supported formula operations include the following with documentation found [here](/reference/filter-query-param): &lt;ul&gt; &lt;li&gt;Equals / NotEqual&lt;/li&gt; &lt;li&gt;Contains&lt;/li&gt; &lt;li&gt;IsEmpty / IsNotEmpty&lt;/li&gt; &lt;li&gt;LessThan / LessThanOrEqual&lt;/li&gt; &lt;li&gt;GreaterThan / GreaterThanOrEqual&lt;/li&gt; &lt;li&gt;Date / Today / RelativeDate&lt;/li&gt; &lt;li&gt;And / Or&lt;/li&gt; &lt;/ul&gt; |
+| `search` | `string` | No | Free-text search across all obligation properties, matching the in-app search. Combined with `filter` and any other parameters using logical AND. Maximum 1000 characters. |
+| `sortField` | `name \| lastUpdated` | No | The field to sort by. Default is 'name'. |
+| `sortDirection` | `ASC \| DESC` | No | The direction to sort by. Default is 'DESC'. |
+| `include` | `occurrences` | No | Set to `occurrences` to add `occurrences` (each source obligation's first 5 occurrences, ordered by due date with undated last) and `occurrenceCount` (its total) to every obligation in the list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | The zero-based page number for paginating through results |
+| `pageSize` | `number \| null` | No | The number of items to return per page |
+| `count` | `number \| null` | No | The total number of items available across all pages |
+| `list` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id?: string | null,
+  ironcladId?: string | null,
+  name?: string | null,
+  properties?: Record<string, {
+    type?: string | null,
+    value?: string | null,
+    originalValue?: string | null
+  } | {
+    type?: string | null,
+    value?: number | null,
+    originalValue?: number | null
+  } | {
+    type?: string | null,
+    value?: boolean | null,
+    originalValue?: boolean | null
+  } | {
+    type?: string | null,
+    value?: string | null,
+    originalValue?: string | null
+  } | {
+    type?: string | null,
+    value?: string | null,
+    originalValue?: string | null
+  } | {
+    type?: string | null,
+    value?: string | null,
+    originalValue?: string | null
+  } | {
+    type?: string | null,
+    value?: {
+      currency?: string | null,
+      amount?: number | null
+    } | null,
+    originalValue?: {
+      currency?: string | null,
+      amount?: number | null
+    } | null
+  } | {
+    type?: string | null,
+    value?: {
+      source?: string | null,
+      clauseType?: string | null,
+      clauseText?: string | null,
+      documentId?: string | null,
+      languagePosition?: any | any | null,
+      documentLocation?: {
+        startOffset?: number | null,
+        endOffset?: number | null,
+        boundingPoly?: {
+          x?: number | null,
+          y?: number | null
+        }[] | null,
+        pageNumber?: number | null
+      } | null
+    } | null
+  } | {
+    type?: string | null,
+    value?: string | null
+  } | {
+    type?: string | null,
+    value?: {
+      lines?: string[] | null,
+      locality?: string | null,
+      country?: string | null,
+      region?: string | null,
+      postcode?: string | null,
+      raw?: string | null
+    } | null,
+    originalValue?: {
+      lines?: string[] | null,
+      locality?: string | null,
+      country?: string | null,
+      region?: string | null,
+      postcode?: string | null,
+      raw?: string | null
+    } | null
+  } | {
+    type?: string | null,
+    value?: (string | {
+      recordId?: string | null,
+      subTypeId?: string | null,
+      namedTypeIds?: string[] | null,
+      readableId?: string | null,
+      attributes?: {
+      } | null
+    })[] | null
+  } | {
+    type?: string | null,
+    value?: any | null,
+    originalValue?: {
+      recordId?: string | null,
+      subTypeId?: string | null,
+      namedTypeIds?: string[] | null,
+      readableId?: string | null,
+      attributes?: any | null
+    } | null
+  }> | null,
+  lastUpdated?: string | null,
+  namedTypeIds?: string[] | null,
+  parentReadableId?: string | null,
+  parentRecordName?: string | null,
+  isActive?: boolean | null,
+  status?: string | null,
+  description?: string | null,
+  dueDate?: string | null,
+  assigneeUserId?: string | null,
+  completedAt?: string | null,
+  sourceObligationId?: string | null,
+  sourceRelationshipType?: string | null,
+  triggerSource?: string | null,
+  obligationType?: string | null,
+  cadence?: string | null,
+  occurrences?: {
+    id?: string | null,
+    ironcladId?: string | null,
+    name?: string | null,
+    properties?: Record<string, any | any | any | any | any | any | any | any | any | any | any | any> | null,
+    lastUpdated?: string | null,
+    namedTypeIds?: string[] | null,
+    parentReadableId?: string | null,
+    parentRecordName?: string | null,
+    isActive?: boolean | null,
+    status?: string | null,
+    description?: string | null,
+    dueDate?: string | null,
+    assigneeUserId?: string | null,
+    completedAt?: string | null,
+    sourceObligationId?: string | null,
+    sourceRelationshipType?: string | null,
+    triggerSource?: string | null,
+    obligationType?: string | null,
+    cadence?: string | null
+  }[] | null,
+  occurrenceCount?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`obligations.update`
+
+Update an existing obligation. The path `id` identifies the obligation to update. `name`, `obligationTypeKey`, `addProperties`, and `removeProperties` can be updated on any obligation. `status`, `dueDate`, `assigneeUserId`, and `description` can be changed only on instances (occurrences of a source obligation) and are rejected on source obligations; to edit an instance, include its `sourceObligationId` in the body so the path `id` is treated as an instance. `dueDate` cannot be changed on recurring instances. At least one updatable field must be supplied. OAuth Scope required: `public.obligations.updateObligations`.
+
+**Risk:** `write`
+
+```ts
+await corsair.ironclad.api.obligations.update({ id: '611fbd699f4a33b41d9f8295', name: 'Renewal notice' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `id` | `string` | Yes | The ID or Ironclad ID of the Obligation to update. |
+| `sourceObligationId` | `string` | No | Set to the instance's source obligation ID to indicate that the path `id` refers to a triggered instance, so its instance fields (`status`, `dueDate`, `assigneeUserId`, `description`) can be updated. Omit it to update a source obligation. Requires triggered obligations to be enabled for your account. |
+| `name` | `string` | No | The name of the obligation |
+| `addProperties` | `object` | No | A key:value map of values to set for the obligation's existing properties. This assigns values to properties already defined on the obligation's type; it cannot create new obligation properties (a schema-level change made in Ironclad, not through this API). More details on the properties can be found in the [Obligation Properties](https://support.ironcladapp.com/hc/en-us/articles/41818852156311-Obligation-Properties) article. |
+| `removeProperties` | `string[]` | No | A list of property keys to remove from the obligation. More details on the properties can be found in the [Obligation Properties](https://support.ironcladapp.com/hc/en-us/articles/41818852156311-Obligation-Properties) article. |
+| `obligationTypeKey` | `string[]` | No | The key of the obligation type to be added to the obligation. Only one obligation type can be added or updated per obligation, currently. More info on obligation types can be found in the [Obligation Types](https://support.ironcladapp.com/hc/en-us/articles/41818015138839-Obligation-Types) article. |
+| `status` | `string` | No | The status of the obligation instance. Mutable only on instances (obligations that have a source obligation) and rejected on source obligations; include `sourceObligationId` to target an instance. Valid values are the obligation's instance statuses; the set available depends on the obligation's type and cadence. |
+| `dueDate` | `string` | No | The due date (yyyy-MM-dd). Mutable only on instances and rejected on source obligations; include `sourceObligationId` to target an instance. Not editable on recurring instances. |
+| `assigneeUserId` | `string` | No | The ID of the user assigned to the obligation. Mutable only on instances and rejected on source obligations; include `sourceObligationId` to target an instance. |
+| `description` | `string` | No | Human-readable description of the obligation. Mutable only on instances and rejected on source obligations; include `sourceObligationId` to target an instance. |
+
+<AccordionGroup>
+<Accordion title="addProperties full type">
+
+```text
+Record<string, {
+  type: string,
+  value: string,
+  originalValue?: string
+} | {
+  type: number,
+  value: number,
+  originalValue?: number
+} | {
+  type: boolean,
+  value: boolean,
+  originalValue?: boolean
+} | {
+  type: date,
+  value: string,
+  originalValue?: string
+} | {
+  type: duration,
+  value: string,
+  originalValue?: string
+} | {
+  type: email,
+  value: string,
+  originalValue?: string
+} | {
+  type: monetary_amount,
+  value: {
+    currency: string,
+    amount: number
+  },
+  originalValue?: {
+    currency: string,
+    amount: number
+  }
+} | {
+  type: clause,
+  value: {
+    source: ai | manual,
+    clauseType?: string,
+    clauseText?: string,
+    documentId?: string,
+    languagePosition?: {
+      type: custom
+    } | {
+      type: playbook,
+      name: string,
+      preferred: boolean
+    },
+    documentLocation?: {
+      startOffset: number,
+      endOffset: number,
+      boundingPoly: {
+        x: number,
+        y: number
+      }[],
+      pageNumber?: number
+    }
+  }
+} | {
+  type: playbookClause,
+  value: string
+} | {
+  type: address,
+  value: {
+    lines?: string[],
+    locality?: string,
+    country?: string,
+    region?: string,
+    postcode?: string,
+    raw?: string
+  },
+  originalValue?: {
+    lines?: string[],
+    locality?: string,
+    country?: string,
+    region?: string,
+    postcode?: string,
+    raw?: string
+  }
+} | {
+  type: array,
+  value: (string | {
+    recordId: string,
+    subTypeId?: string,
+    namedTypeIds?: string[],
+    readableId?: string,
+    attributes?: {
+    }
+  })[]
+} | {
+  type: reference,
+  value: {
+    recordId: string,
+    subTypeId?: string,
+    namedTypeIds?: string[],
+    readableId?: string,
+    attributes?: any
+  },
+  originalValue?: {
+    recordId: string,
+    subTypeId?: string,
+    namedTypeIds?: string[],
+    readableId?: string,
+    attributes?: Record<string, any>
+  }
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  ironcladId?: string | null,
+  name?: string | null,
+  properties?: Record<string, any | any | any | any | any | any | any | any | any | any | any | any> | null,
+  lastUpdated?: string | null,
+  namedTypeIds?: string[] | null,
+  parentReadableId?: string | null,
+  parentRecordName?: string | null,
+  isActive?: boolean | null,
+  status?: string | null,
+  description?: string | null,
+  dueDate?: string | null,
+  assigneeUserId?: string | null,
+  completedAt?: string | null,
+  sourceObligationId?: string | null,
+  sourceRelationshipType?: string | null,
+  triggerSource?: string | null,
+  obligationType?: string | null,
+  cadence?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

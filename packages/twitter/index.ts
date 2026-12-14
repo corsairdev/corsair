@@ -13,6 +13,7 @@ import type {
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { X_AUTHORIZE_URL, X_TOKEN_URL } from './client';
 import {
 	TweetsEndpoints,
@@ -113,7 +114,7 @@ export type TwitterPluginOptions = {
 	 * and the app-only routes (compliance, usage, filtered-stream rules,
 	 * full-archive counts), never anything that acts as a user.
 	 */
-	authType?: PickAuth<'oauth_2' | 'api_key'>;
+	authType?: PickAuth<'oauth_2' | 'api_key' | 'managed'>;
 	/** An access token or Bearer token to use instead of the stored one. */
 	key?: string;
 	/**
@@ -188,6 +189,10 @@ export const twitterAuthConfig = {
 	},
 	api_key: {
 		account: [] as const,
+	},
+	// Signed in through Corsair's X app (Hub). Same user token as oauth_2.
+	managed: {
+		account: ['for_user_id'] as const,
 	},
 } as const satisfies PluginAuthConfig;
 
@@ -272,6 +277,7 @@ export function twitter<const T extends TwitterPluginOptions>(
 			// refreshed (and its refresh token rotated) for a call X then refuses.
 			if (source === 'endpoint' && ctx.meteredOperationId) {
 				const operation = findTwitterOperation(ctx.meteredOperationId);
+				// A managed connection holds a user token, like oauth_2.
 				const kind = ctx.authType === 'api_key' ? 'api_key' : 'oauth_2';
 				const problem = operation && authProblem(operation, kind);
 				if (problem) throw new Error(problem);
@@ -296,6 +302,12 @@ export function twitter<const T extends TwitterPluginOptions>(
 					tokenUrl: X_TOKEN_URL,
 					tokenAuthMethod: 'basic',
 				});
+			}
+
+			if (source === 'endpoint' && ctx.authType === 'managed') {
+				// Corsair's X app: Hub holds the client secret and does the
+				// refresh, and the rotated refresh token comes back to be stored.
+				return resolveManagedAccessToken(ctx, 'twitter');
 			}
 
 			throw new AuthMissingError('twitter', ctx.authType ?? 'oauth_2');

@@ -1,0 +1,644 @@
+---
+title: "Sentry API: Teams"
+sidebarTitle: "Teams"
+description: "Sentry API reference for Teams: 8 `sentry.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sentry API reference](/plugins/sentry/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`teams.create`
+
+Create a new team
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.teams.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationSlug` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `slug` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `slug` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `dateCreated` | `string \| null` | No | — |
+| `isMember` | `boolean \| null` | No | — |
+| `memberCount` | `number \| null` | No | — |
+| `hasAccess` | `boolean \| null` | No | — |
+| `isPending` | `boolean \| null` | No | — |
+| `avatar` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="avatar full type">
+
+```text
+{
+  avatarType: string,
+  avatarUuid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`teams.delete`
+
+Delete a team
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sentry.api.teams.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationSlug` | `string` | Yes | — |
+| `teamSlug` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## get
+
+`teams.get`
+
+Get a team by slug
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.teams.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationSlug` | `string` | Yes | — |
+| `teamSlug` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `slug` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `dateCreated` | `string \| null` | No | — |
+| `isMember` | `boolean \| null` | No | — |
+| `memberCount` | `number \| null` | No | — |
+| `hasAccess` | `boolean \| null` | No | — |
+| `isPending` | `boolean \| null` | No | — |
+| `avatar` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="avatar full type">
+
+```text
+{
+  avatarType: string,
+  avatarUuid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`teams.list`
+
+List teams for an organization
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.teams.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationSlug` | `string` | Yes | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  slug: string,
+  name: string,
+  dateCreated?: string | null,
+  isMember?: boolean | null,
+  memberCount?: number | null,
+  hasAccess?: boolean | null,
+  isPending?: boolean | null,
+  avatar?: {
+    avatarType: string,
+    avatarUuid?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMembers
+
+`teams.listMembers`
+
+List a Team's Members. List all members on a team. The response will not include members with pending invites. Token scopes (any one): team:admin, team:read, team:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.teams.listMembers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `team_id_or_slug` | `string` | Yes | The ID or slug of the team the resource belongs to. |
+| `cursor` | `string` | No | A pointer to the last object fetched and its sort order; used to retrieve the next or previous results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    externalUsers?: (
+      {
+        externalId?: string | null,
+        userId?: string | null,
+        teamId?: string | null,
+        id?: string | null,
+        provider?: string | null,
+        externalName?: string | null,
+        integrationId?: string | null
+      } | null
+    )[] | null,
+    role?: string | null,
+    roleName?: string | null,
+    id?: string | null,
+    email?: string | null,
+    name?: string | null,
+    user?: {
+      identities?: (
+        {
+          id?: string | null,
+          name?: string | null,
+          organization?: {
+            slug?: string | null,
+            name?: string | null
+          } | null,
+          provider?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          dateVerified?: string | null,
+          dateSynced?: string | null
+        } | null
+      )[] | null,
+      avatar?: {
+        avatarType?: letter_avatar | upload | gravatar | string | null,
+        avatarUuid?: string | null | null,
+        avatarUrl?: string | null | null
+      } | null,
+      authenticators?: (
+        {
+          id?: string | null,
+          type?: string | null,
+          name?: string | null,
+          dateCreated?: string | null,
+          dateUsed?: string | null | null
+        } | null
+      )[] | null,
+      canReset2fa?: boolean | null,
+      id?: string | null,
+      name?: string | null,
+      username?: string | null,
+      email?: string | null,
+      avatarUrl?: string | null,
+      isActive?: boolean | null,
+      isSuspended?: boolean | null,
+      hasPasswordAuth?: boolean | null,
+      isManaged?: boolean | null,
+      dateJoined?: string | null,
+      lastLogin?: string | null | null,
+      has2fa?: boolean | null,
+      lastActive?: string | null | null,
+      isSuperuser?: boolean | null,
+      isStaff?: boolean | null,
+      experiments?: {
+      } | null,
+      emails?: (
+        {
+          id?: string | null,
+          email?: string | null,
+          is_verified?: boolean | null
+        } | null
+      )[] | null
+    } | null,
+    orgRole?: string | null,
+    pending?: boolean | null,
+    expired?: boolean | null,
+    flags?: {
+      idp:provisioned?: boolean | null,
+      idp:role-restricted?: boolean | null,
+      sso:linked?: boolean | null,
+      sso:invalid?: boolean | null,
+      member-limit:restricted?: boolean | null,
+      partnership:restricted?: boolean | null
+    } | null,
+    dateCreated?: string | null,
+    inviteStatus?: approved | requested_to_be_invited | requested_to_join | string | null | null | null,
+    inviterName?: string | null | null,
+    teamRole?: string | null | null,
+    teamSlug?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMine
+
+`teams.listMine`
+
+List a User's Teams for an Organization. Returns a list of teams the user has access to in the specified organization. Note that this endpoint is restricted to user auth tokens (https://docs.sentry.io/account/auth-tokens/#user-auth-tokens). Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.teams.listMine({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: string | null,
+    slug?: string | null,
+    name?: string | null,
+    dateCreated?: string | null | null,
+    isMember?: boolean | null,
+    teamRole?: string | null | null,
+    flags?: {
+    } | null,
+    access?: (string | null)[] | null,
+    hasAccess?: boolean | null,
+    isPending?: boolean | null,
+    memberCount?: number | null,
+    avatar?: {
+      avatarType?: letter_avatar | upload | gravatar | string | null,
+      avatarUuid?: string | null | null,
+      avatarUrl?: string | null | null
+    } | null,
+    externalTeams?: (
+      {
+        externalId?: string | null,
+        userId?: string | null,
+        teamId?: string | null,
+        id?: string | null,
+        provider?: string | null,
+        externalName?: string | null,
+        integrationId?: string | null
+      } | null
+    )[] | null,
+    organization?: {
+      features?: (string | null)[] | null,
+      extraOptions?: {
+      } | null,
+      access?: (string | null)[] | null,
+      onboardingTasks?: (
+        {
+          task?: string | null | null,
+          status?: string | null,
+          completionSeen?: string | null | null,
+          dateCompleted?: string | null,
+          data?: {
+            invited_member_id?: number | null,
+            platform?: string | null | null,
+            plugin?: string | null,
+            providers?: (string | null)[] | null
+          } | null
+        } | null
+      )[] | null,
+      id?: string | null,
+      slug?: string | null,
+      status?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      name?: string | null,
+      dateCreated?: string | null,
+      isEarlyAdopter?: boolean | null,
+      require2FA?: boolean | null,
+      avatar?: {
+        avatarType?: letter_avatar | upload | gravatar | string | null,
+        avatarUuid?: string | null | null,
+        avatarUrl?: string | null | null
+      } | null,
+      links?: {
+        organizationUrl?: string | null,
+        regionUrl?: string | null
+      } | null,
+      hasAuthProvider?: boolean | null,
+      allowMemberInvite?: boolean | null,
+      allowMemberProjectCreation?: boolean | null,
+      allowSuperuserAccess?: boolean | null
+    } | null,
+    projects?: (
+      {
+        stats?: ((number | null)[] | null)[] | {
+        } | null,
+        transactionStats?: ((number | null)[] | null)[] | null,
+        sessionStats?: {
+          currentCrashFreeRate?: number | null | null,
+          previousCrashFreeRate?: number | null | null,
+          hasHealthData?: boolean | null
+        } | null,
+        id?: string | null,
+        slug?: string | null,
+        name?: string | null,
+        platform?: string | null | null,
+        dateCreated?: string | null,
+        isBookmarked?: boolean | null,
+        isMember?: boolean | null,
+        features?: (string | null)[] | null,
+        firstEvent?: string | null | null,
+        firstTransactionEvent?: boolean | null,
+        access?: (string | null)[] | null,
+        hasAccess?: boolean | null,
+        hasFeedbacks?: boolean | null,
+        hasFlags?: boolean | null,
+        hasMinifiedStackTrace?: boolean | null,
+        hasMonitors?: boolean | null,
+        hasNewFeedbacks?: boolean | null,
+        hasProfiles?: boolean | null,
+        hasReplays?: boolean | null,
+        hasSessions?: boolean | null,
+        hasInsightsHttp?: boolean | null,
+        hasInsightsDb?: boolean | null,
+        hasInsightsAssets?: boolean | null,
+        hasInsightsAppStart?: boolean | null,
+        hasInsightsScreenLoad?: boolean | null,
+        hasInsightsVitals?: boolean | null,
+        hasInsightsCaches?: boolean | null,
+        hasInsightsQueues?: boolean | null,
+        hasInsightsAgentMonitoring?: boolean | null,
+        hasInsightsMCP?: boolean | null,
+        hasLogs?: boolean | null,
+        hasTraceMetrics?: boolean | null,
+        isInternal?: boolean | null,
+        isPublic?: boolean | null,
+        avatar?: {
+          avatarType?: letter_avatar | upload | gravatar | string | null,
+          avatarUuid?: string | null | null,
+          avatarUrl?: string | null | null
+        } | null,
+        color?: string | null,
+        status?: string | null
+      } | null
+    )[] | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listProjects
+
+`teams.listProjects`
+
+List a Team's Projects. Return a list of projects bound to a team. Token scopes (any one): project:admin, project:read, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.teams.listProjects({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `team_id_or_slug` | `string` | Yes | The ID or slug of the team the resource belongs to. |
+| `cursor` | `string` | No | A pointer to the last object fetched and its sort order; used to retrieve the next or previous results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    latestDeploys?: {
+    } | null | null,
+    options?: {
+    } | null,
+    stats?: ((number | null)[] | null)[] | {
+    } | null,
+    transactionStats?: ((number | null)[] | null)[] | null,
+    sessionStats?: {
+      currentCrashFreeRate?: number | null | null,
+      previousCrashFreeRate?: number | null | null,
+      hasHealthData?: boolean | null
+    } | null,
+    id?: string | null,
+    slug?: string | null,
+    name?: string | null,
+    platform?: string | null | null,
+    dateCreated?: string | null,
+    isBookmarked?: boolean | null,
+    isMember?: boolean | null,
+    features?: (string | null)[] | null,
+    firstEvent?: string | null | null,
+    firstTransactionEvent?: boolean | null,
+    access?: (string | null)[] | null,
+    hasAccess?: boolean | null,
+    hasFeedbacks?: boolean | null,
+    hasFlags?: boolean | null,
+    hasMinifiedStackTrace?: boolean | null,
+    hasMonitors?: boolean | null,
+    hasNewFeedbacks?: boolean | null,
+    hasProfiles?: boolean | null,
+    hasReplays?: boolean | null,
+    hasSessions?: boolean | null,
+    hasInsightsHttp?: boolean | null,
+    hasInsightsDb?: boolean | null,
+    hasInsightsAssets?: boolean | null,
+    hasInsightsAppStart?: boolean | null,
+    hasInsightsScreenLoad?: boolean | null,
+    hasInsightsVitals?: boolean | null,
+    hasInsightsCaches?: boolean | null,
+    hasInsightsQueues?: boolean | null,
+    hasInsightsAgentMonitoring?: boolean | null,
+    hasInsightsMCP?: boolean | null,
+    hasLogs?: boolean | null,
+    hasTraceMetrics?: boolean | null,
+    team?: {
+      id?: string | null,
+      name?: string | null,
+      slug?: string | null
+    } | null | null,
+    teams?: (
+      {
+        id?: string | null,
+        name?: string | null,
+        slug?: string | null
+      } | null
+    )[] | null,
+    platforms?: (string | null)[] | null,
+    hasUserReports?: boolean | null,
+    environments?: (string | null)[] | null,
+    latestRelease?: {
+      version?: string | null
+    } | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`teams.update`
+
+Update a team
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.teams.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationSlug` | `string` | Yes | — |
+| `teamSlug` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `slug` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `slug` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `dateCreated` | `string \| null` | No | — |
+| `isMember` | `boolean \| null` | No | — |
+| `memberCount` | `number \| null` | No | — |
+| `hasAccess` | `boolean \| null` | No | — |
+| `isPending` | `boolean \| null` | No | — |
+| `avatar` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="avatar full type">
+
+```text
+{
+  avatarType: string,
+  avatarUuid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

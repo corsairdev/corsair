@@ -1,0 +1,743 @@
+---
+title: "Kalshi API: Events"
+sidebarTitle: "Events"
+description: "Kalshi API reference for Events: 7 `kalshi.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Kalshi API reference](/plugins/kalshi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## candlesticks
+
+`events.candlesticks`
+
+Get Event Candlesticks
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.events.candlesticks({
+	ticker: 'KXNBAGAME-26DEC06LACMIN-MIN',
+	series_ticker: 'KXNBAGAME',
+	start_ts: 1764547200,
+	end_ts: 1764633600,
+	period_interval: 60,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string` | Yes | The event ticker |
+| `series_ticker` | `string` | Yes | The series ticker |
+| `start_ts` | `number` | Yes | Start timestamp for the range |
+| `end_ts` | `number` | Yes | End timestamp for the range |
+| `period_interval` | `1 \| 60 \| 1440` | Yes | Specifies the length of each candlestick period, in minutes. Must be one minute, one hour, or one day. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `market_tickers` | `string[] \| null` | No | Array of market tickers in the event. |
+| `market_candlesticks` | `object[] \| null` | No | Array of market candlestick arrays, one for each market in the event. |
+| `adjusted_end_ts` | `number \| null` | No | Adjusted end timestamp if the requested candlesticks would be larger than maxAggregateCandidates. |
+
+<AccordionGroup>
+<Accordion title="market_candlesticks full type">
+
+```text
+{
+  end_period_ts?: number | null,
+  yes_bid?: {
+    open_dollars?: string | null,
+    low_dollars?: string | null,
+    high_dollars?: string | null,
+    close_dollars?: string | null
+  } | null,
+  yes_ask?: {
+    open_dollars?: string | null,
+    low_dollars?: string | null,
+    high_dollars?: string | null,
+    close_dollars?: string | null
+  } | null,
+  price?: {
+    open_dollars?: string | null | null,
+    low_dollars?: string | null | null,
+    high_dollars?: string | null | null,
+    close_dollars?: string | null | null,
+    mean_dollars?: string | null | null,
+    previous_dollars?: string | null | null,
+    min_dollars?: string | null | null,
+    max_dollars?: string | null | null
+  } | null,
+  volume_fp?: string | null,
+  open_interest_fp?: string | null
+}[][] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## feeChanges
+
+`events.feeChanges`
+
+Get Event Fee Changes
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.events.feeChanges({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_ticker` | `string` | No | — |
+| `limit` | `number` | No | Number of results per page. Defaults to 100. |
+| `cursor` | `string` | No | Pagination cursor. Use the cursor value returned from the previous response to get the next page of results. Leave empty for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_fee_changes` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | Pagination cursor for the next page. Empty if there are no more results. |
+
+<AccordionGroup>
+<Accordion title="event_fee_changes full type">
+
+```text
+{
+  id?: string | null,
+  event_ticker?: string | null,
+  series_ticker?: string | null,
+  fee_type_override?: string | null | null,
+  fee_multiplier_override?: number | null | null,
+  scheduled_ts?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## forecastPercentileHistory
+
+`events.forecastPercentileHistory`
+
+Get Event Forecast Percentile History
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.events.forecastPercentileHistory({
+	ticker: 'KXNBAGAME-26DEC06LACMIN-MIN',
+	series_ticker: 'KXNBAGAME',
+	percentiles: [1],
+	start_ts: 1764547200,
+	end_ts: 1764633600,
+	period_interval: 60,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string` | Yes | The event ticker |
+| `series_ticker` | `string` | Yes | The series ticker |
+| `percentiles` | `number[]` | Yes | Array of percentile values to retrieve (0-9999, max 10 values) |
+| `start_ts` | `number` | Yes | Start timestamp for the range |
+| `end_ts` | `number` | Yes | End timestamp for the range |
+| `period_interval` | `0 \| 1 \| 60 \| 1440` | Yes | Specifies the length of each forecast period, in minutes. 0 for 5-second intervals, or 1, 60, or 1440 for minute-based intervals. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `forecast_history` | `object[] \| null` | No | Array of forecast percentile data points over time. |
+
+<AccordionGroup>
+<Accordion title="forecast_history full type">
+
+```text
+{
+  event_ticker?: string | null,
+  end_period_ts?: number | null,
+  period_interval?: number | null,
+  percentile_points?: {
+    percentile?: number | null,
+    raw_numerical_forecast?: number | null,
+    numerical_forecast?: number | null,
+    formatted_forecast?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`events.get`
+
+Get an event by ticker
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.events.get({ event_ticker: 'KXNBAGAME-26DEC06LACMIN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_ticker` | `string` | Yes | Event ticker |
+| `exclude_markets` | `boolean` | No | Return event metadata without loading child markets. Use GET /markets with event_ticker, limit and cursor for bounded market pages. Cannot be combined with with_nested_markets=true. |
+| `with_nested_markets` | `boolean` | No | If true, markets are included within the event object. If false (default), markets are returned as a separate top-level field in the response. Historical markets settled before the historical cutoff will not be included. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `object \| null` | No | — |
+| `markets` | `object[] \| null` | No | Data for the markets in this event. This field is deprecated in favour of the "markets" field inside the event. Which will be filled with the same value if you use the query parameter "with_nested_markets=true". |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  event_ticker?: string | null,
+  series_ticker?: string | null,
+  sub_title?: string | null,
+  title?: string | null,
+  collateral_return_type?: string | null,
+  mutually_exclusive?: boolean | null,
+  category?: string | null,
+  strike_date?: string | null | null,
+  strike_period?: string | null | null,
+  markets?: {
+    ticker?: string | null,
+    event_ticker?: string | null,
+    market_type?: string | null,
+    title?: string | null,
+    subtitle?: string | null,
+    yes_sub_title?: string | null,
+    no_sub_title?: string | null,
+    created_time?: string | null,
+    updated_time?: string | null,
+    open_time?: string | null,
+    close_time?: string | null,
+    expected_expiration_time?: string | null | null,
+    latest_expiration_time?: string | null,
+    settlement_timer_seconds?: number | null,
+    status?: string | null,
+    yes_bid_dollars?: string | null,
+    yes_bid_size_fp?: string | null,
+    yes_ask_dollars?: string | null,
+    yes_ask_size_fp?: string | null,
+    no_bid_dollars?: string | null,
+    no_ask_dollars?: string | null,
+    last_price_dollars?: string | null,
+    volume_fp?: string | null,
+    volume_24h_fp?: string | null,
+    result?: string | null,
+    can_close_early?: boolean | null,
+    open_interest_fp?: string | null,
+    notional_value_dollars?: string | null,
+    previous_yes_bid_dollars?: string | null,
+    previous_yes_ask_dollars?: string | null,
+    previous_price_dollars?: string | null,
+    settlement_value_dollars?: string | null | null,
+    settlement_ts?: string | null | null,
+    settlement_bounds_type?: string | null,
+    settlement_floor_dollars?: string | null | null,
+    expiration_value?: string | null,
+    occurrence_datetime?: string | null | null,
+    fee_waiver_expiration_time?: string | null | null,
+    early_close_condition?: string | null | null,
+    strike_type?: string | null,
+    floor_strike?: number | null | null,
+    cap_strike?: number | null | null,
+    functional_strike?: string | null | null,
+    custom_strike?: {
+    } | null | null,
+    rules_primary?: string | null,
+    rules_secondary?: string | null,
+    mve_collection_ticker?: string | null,
+    mve_selected_legs?: {
+      event_ticker?: string | null,
+      market_ticker?: string | null,
+      side?: string | null,
+      yes_settlement_value_dollars?: string | null | null
+    }[] | null,
+    allowed_leg_misses?: number | null,
+    primary_participant_key?: string | null | null,
+    price_level_structure?: string | null,
+    price_ranges?: {
+      start?: string | null,
+      end?: string | null,
+      step?: string | null
+    }[] | null,
+    is_provisional?: boolean | null,
+    exchange_index?: number | null
+  }[] | null,
+  product_metadata?: {
+  } | null | null,
+  settlement_sources?: {
+    name?: string | null,
+    url?: string | null
+  }[] | null | null,
+  last_updated_ts?: string | null,
+  fee_type_override?: string | null | null,
+  fee_multiplier_override?: number | null | null,
+  exchange_index?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="markets full type">
+
+```text
+{
+  ticker?: string | null,
+  event_ticker?: string | null,
+  market_type?: string | null,
+  title?: string | null,
+  subtitle?: string | null,
+  yes_sub_title?: string | null,
+  no_sub_title?: string | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  open_time?: string | null,
+  close_time?: string | null,
+  expected_expiration_time?: string | null | null,
+  latest_expiration_time?: string | null,
+  settlement_timer_seconds?: number | null,
+  status?: string | null,
+  yes_bid_dollars?: string | null,
+  yes_bid_size_fp?: string | null,
+  yes_ask_dollars?: string | null,
+  yes_ask_size_fp?: string | null,
+  no_bid_dollars?: string | null,
+  no_ask_dollars?: string | null,
+  last_price_dollars?: string | null,
+  volume_fp?: string | null,
+  volume_24h_fp?: string | null,
+  result?: string | null,
+  can_close_early?: boolean | null,
+  open_interest_fp?: string | null,
+  notional_value_dollars?: string | null,
+  previous_yes_bid_dollars?: string | null,
+  previous_yes_ask_dollars?: string | null,
+  previous_price_dollars?: string | null,
+  settlement_value_dollars?: string | null | null,
+  settlement_ts?: string | null | null,
+  settlement_bounds_type?: string | null,
+  settlement_floor_dollars?: string | null | null,
+  expiration_value?: string | null,
+  occurrence_datetime?: string | null | null,
+  fee_waiver_expiration_time?: string | null | null,
+  early_close_condition?: string | null | null,
+  strike_type?: string | null,
+  floor_strike?: number | null | null,
+  cap_strike?: number | null | null,
+  functional_strike?: string | null | null,
+  custom_strike?: {
+  } | null | null,
+  rules_primary?: string | null,
+  rules_secondary?: string | null,
+  mve_collection_ticker?: string | null,
+  mve_selected_legs?: {
+    event_ticker?: string | null,
+    market_ticker?: string | null,
+    side?: string | null,
+    yes_settlement_value_dollars?: string | null | null
+  }[] | null,
+  allowed_leg_misses?: number | null,
+  primary_participant_key?: string | null | null,
+  price_level_structure?: string | null,
+  price_ranges?: {
+    start?: string | null,
+    end?: string | null,
+    step?: string | null
+  }[] | null,
+  is_provisional?: boolean | null,
+  exchange_index?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`events.list`
+
+List events with filters and cursor pagination
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.events.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Parameter to specify the number of results per page. Defaults to 200. Maximum value is 200. |
+| `cursor` | `string` | No | Parameter to specify the pagination cursor. Use the cursor value returned from the previous response to get the next page of results. Leave empty for the first page. |
+| `with_nested_markets` | `boolean` | No | Parameter to specify if nested markets should be included in the response. When true, each event will include a 'markets' field containing a list of Market objects associated with that event. Historical markets settled before the historical cutoff will not be included. |
+| `with_milestones` | `boolean` | No | If true, includes related milestones as a field alongside events. |
+| `status` | `unopened \| open \| closed \| settled \| ""` | No | Filter by event status. Possible values are 'unopened', 'open', 'closed', 'settled'. Leave empty to return events with any status. |
+| `series_ticker` | `string` | No | Filter by series ticker |
+| `tickers` | `string` | No | Filter by specific event tickers. Comma-separated list of event tickers to retrieve. |
+| `min_close_ts` | `number` | No | Filter events with at least one market with close timestamp greater than this Unix timestamp (in seconds). |
+| `min_updated_ts` | `number` | No | Filter events with metadata updated after this Unix timestamp (in seconds). Use this to efficiently poll for changes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[] \| null` | No | Array of events matching the query criteria. |
+| `milestones` | `object[] \| null` | No | Array of milestones related to the events. |
+| `cursor` | `string \| null` | No | Pagination cursor for the next page. Empty if there are no more results. |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  event_ticker?: string | null,
+  series_ticker?: string | null,
+  sub_title?: string | null,
+  title?: string | null,
+  collateral_return_type?: string | null,
+  mutually_exclusive?: boolean | null,
+  category?: string | null,
+  strike_date?: string | null | null,
+  strike_period?: string | null | null,
+  markets?: {
+    ticker?: string | null,
+    event_ticker?: string | null,
+    market_type?: string | null,
+    title?: string | null,
+    subtitle?: string | null,
+    yes_sub_title?: string | null,
+    no_sub_title?: string | null,
+    created_time?: string | null,
+    updated_time?: string | null,
+    open_time?: string | null,
+    close_time?: string | null,
+    expected_expiration_time?: string | null | null,
+    latest_expiration_time?: string | null,
+    settlement_timer_seconds?: number | null,
+    status?: string | null,
+    yes_bid_dollars?: string | null,
+    yes_bid_size_fp?: string | null,
+    yes_ask_dollars?: string | null,
+    yes_ask_size_fp?: string | null,
+    no_bid_dollars?: string | null,
+    no_ask_dollars?: string | null,
+    last_price_dollars?: string | null,
+    volume_fp?: string | null,
+    volume_24h_fp?: string | null,
+    result?: string | null,
+    can_close_early?: boolean | null,
+    open_interest_fp?: string | null,
+    notional_value_dollars?: string | null,
+    previous_yes_bid_dollars?: string | null,
+    previous_yes_ask_dollars?: string | null,
+    previous_price_dollars?: string | null,
+    settlement_value_dollars?: string | null | null,
+    settlement_ts?: string | null | null,
+    settlement_bounds_type?: string | null,
+    settlement_floor_dollars?: string | null | null,
+    expiration_value?: string | null,
+    occurrence_datetime?: string | null | null,
+    fee_waiver_expiration_time?: string | null | null,
+    early_close_condition?: string | null | null,
+    strike_type?: string | null,
+    floor_strike?: number | null | null,
+    cap_strike?: number | null | null,
+    functional_strike?: string | null | null,
+    custom_strike?: {
+    } | null | null,
+    rules_primary?: string | null,
+    rules_secondary?: string | null,
+    mve_collection_ticker?: string | null,
+    mve_selected_legs?: {
+      event_ticker?: string | null,
+      market_ticker?: string | null,
+      side?: string | null,
+      yes_settlement_value_dollars?: string | null | null
+    }[] | null,
+    allowed_leg_misses?: number | null,
+    primary_participant_key?: string | null | null,
+    price_level_structure?: string | null,
+    price_ranges?: {
+      start?: string | null,
+      end?: string | null,
+      step?: string | null
+    }[] | null,
+    is_provisional?: boolean | null,
+    exchange_index?: number | null
+  }[] | null,
+  product_metadata?: {
+  } | null | null,
+  settlement_sources?: {
+    name?: string | null,
+    url?: string | null
+  }[] | null | null,
+  last_updated_ts?: string | null,
+  fee_type_override?: string | null | null,
+  fee_multiplier_override?: number | null | null,
+  exchange_index?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="milestones full type">
+
+```text
+{
+  id?: string | null,
+  category?: string | null,
+  type?: string | null,
+  start_date?: string | null,
+  end_date?: string | null | null,
+  related_event_tickers?: string[] | null,
+  title?: string | null,
+  notification_message?: string | null,
+  source_id?: string | null | null,
+  source_ids?: Record<string, string> | null,
+  details?: {
+  } | null,
+  primary_event_tickers?: string[] | null,
+  last_updated_ts?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMultivariate
+
+`events.listMultivariate`
+
+Get Multivariate Events
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.events.listMultivariate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of results per page. Defaults to 100. Maximum value is 200. |
+| `cursor` | `string` | No | Pagination cursor. Use the cursor value returned from the previous response to get the next page of results. |
+| `series_ticker` | `string` | No | Filter by series ticker |
+| `collection_ticker` | `string` | No | Filter events by collection ticker. Returns only multivariate events belonging to the specified collection. Cannot be used together with series_ticker. |
+| `tickers` | `string` | No | Filter by specific event tickers. Comma-separated list of event tickers to retrieve. |
+| `with_nested_markets` | `boolean` | No | Parameter to specify if nested markets should be included in the response. When true, each event will include a 'markets' field containing a list of Market objects associated with that event. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[] \| null` | No | Array of multivariate events matching the query criteria. |
+| `cursor` | `string \| null` | No | Pagination cursor for the next page. Empty if there are no more results. |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  event_ticker?: string | null,
+  series_ticker?: string | null,
+  sub_title?: string | null,
+  title?: string | null,
+  collateral_return_type?: string | null,
+  mutually_exclusive?: boolean | null,
+  category?: string | null,
+  strike_date?: string | null | null,
+  strike_period?: string | null | null,
+  markets?: {
+    ticker?: string | null,
+    event_ticker?: string | null,
+    market_type?: string | null,
+    title?: string | null,
+    subtitle?: string | null,
+    yes_sub_title?: string | null,
+    no_sub_title?: string | null,
+    created_time?: string | null,
+    updated_time?: string | null,
+    open_time?: string | null,
+    close_time?: string | null,
+    expected_expiration_time?: string | null | null,
+    latest_expiration_time?: string | null,
+    settlement_timer_seconds?: number | null,
+    status?: string | null,
+    yes_bid_dollars?: string | null,
+    yes_bid_size_fp?: string | null,
+    yes_ask_dollars?: string | null,
+    yes_ask_size_fp?: string | null,
+    no_bid_dollars?: string | null,
+    no_ask_dollars?: string | null,
+    last_price_dollars?: string | null,
+    volume_fp?: string | null,
+    volume_24h_fp?: string | null,
+    result?: string | null,
+    can_close_early?: boolean | null,
+    open_interest_fp?: string | null,
+    notional_value_dollars?: string | null,
+    previous_yes_bid_dollars?: string | null,
+    previous_yes_ask_dollars?: string | null,
+    previous_price_dollars?: string | null,
+    settlement_value_dollars?: string | null | null,
+    settlement_ts?: string | null | null,
+    settlement_bounds_type?: string | null,
+    settlement_floor_dollars?: string | null | null,
+    expiration_value?: string | null,
+    occurrence_datetime?: string | null | null,
+    fee_waiver_expiration_time?: string | null | null,
+    early_close_condition?: string | null | null,
+    strike_type?: string | null,
+    floor_strike?: number | null | null,
+    cap_strike?: number | null | null,
+    functional_strike?: string | null | null,
+    custom_strike?: {
+    } | null | null,
+    rules_primary?: string | null,
+    rules_secondary?: string | null,
+    mve_collection_ticker?: string | null,
+    mve_selected_legs?: {
+      event_ticker?: string | null,
+      market_ticker?: string | null,
+      side?: string | null,
+      yes_settlement_value_dollars?: string | null | null
+    }[] | null,
+    allowed_leg_misses?: number | null,
+    primary_participant_key?: string | null | null,
+    price_level_structure?: string | null,
+    price_ranges?: {
+      start?: string | null,
+      end?: string | null,
+      step?: string | null
+    }[] | null,
+    is_provisional?: boolean | null,
+    exchange_index?: number | null
+  }[] | null,
+  product_metadata?: {
+  } | null | null,
+  settlement_sources?: {
+    name?: string | null,
+    url?: string | null
+  }[] | null | null,
+  last_updated_ts?: string | null,
+  fee_type_override?: string | null | null,
+  fee_multiplier_override?: number | null | null,
+  exchange_index?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## metadata
+
+`events.metadata`
+
+Get Event Metadata
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.events.metadata({ event_ticker: 'KXNBAGAME-26DEC06LACMIN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_ticker` | `string` | Yes | Event ticker |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image_url` | `string \| null` | No | A path to an image that represents this event. |
+| `featured_image_url` | `string \| null` | No | A path to an image that represents the image of the featured market. |
+| `market_details` | `object[] \| null` | No | Metadata for the markets in this event. |
+| `settlement_sources` | `object[] \| null` | No | A list of settlement sources for this event. |
+| `competition` | `string \| null \| null` | No | Event competition. |
+| `competition_scope` | `string \| null \| null` | No | Event scope, based on the competition. |
+
+<AccordionGroup>
+<Accordion title="market_details full type">
+
+```text
+{
+  market_ticker?: string | null,
+  image_url?: string | null,
+  color_code?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="settlement_sources full type">
+
+```text
+{
+  name?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

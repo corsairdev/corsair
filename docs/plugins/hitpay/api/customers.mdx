@@ -1,0 +1,331 @@
+---
+title: "HitPay API: Customers"
+sidebarTitle: "Customers"
+description: "HitPay API reference for Customers: 5 `hitpay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HitPay API reference](/plugins/hitpay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customers.create`
+
+This endpoint allows you to create a customer. The customer will be created with the provided details and will be returned in the response.
+
+**Risk:** `write`
+
+```ts
+await corsair.hitpay.api.customers.create({ email: 'buyer@example.com', phone_number: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | The name of the customer |
+| `email` | `string` | Yes | The email of the customer |
+| `phone_number` | `string` | Yes | The phone number of the customer |
+| `phone_number_country_code` | `string` | No | The country code of the phone number |
+| `remark` | `string` | No | The remark of the customer |
+| `birth_date` | `string` | No | The birth date of the customer |
+| `gender` | `string` | No | The gender of the customer |
+| `address` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  city: string,
+  state: string,
+  street: string,
+  postal_code: string,
+  country?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  birth_date?: string | null,
+  email?: string | null,
+  phone_number?: string | null,
+  address?: {
+    city?: string | null,
+    state?: string | null,
+    street?: string | null,
+    postal_code?: string | null,
+    country?: string | null
+  } | null,
+  gender?: string | null,
+  remark?: string | null,
+  phone_number_country_code?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`customers.delete`
+
+This endpoint allows you to delete a customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hitpay.api.customers.delete({ customer_id: '9a12fab4-d112-48af-9d6b-050d650b0a25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | Yes | The Customer id |
+
+
+
+**Output:** `number \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+number | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`customers.get`
+
+A customer is a person or a company that is registered with HitPay. This endpoint allows you to retrieve a customer's details.
+
+**Risk:** `read`
+
+```ts
+await corsair.hitpay.api.customers.get({ customer_id: '9a12fab4-d112-48af-9d6b-050d650b0a25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | Yes | The Customer id |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  birth_date?: string | null,
+  email?: string | null,
+  phone_number?: string | null,
+  address?: {
+    city?: string | null,
+    state?: string | null,
+    street?: string | null,
+    postal_code?: string | null,
+    country?: string | null
+  } | null,
+  gender?: string | null,
+  remark?: string | null,
+  phone_number_country_code?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`customers.list`
+
+This endpoint allows you to retrieve all customers.
+
+**Risk:** `read`
+
+```ts
+await corsair.hitpay.api.customers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `5 \| 10 \| 20 \| 25 \| 50 \| 100` | No | Number of customers per page. Must be one of 5, 10, 20, 25, 50 or 100. |
+| `cursor` | `string` | No | This endpoint uses cursor pagination, not page numbers (a `page` parameter is ignored). Leave `cursor` empty for the first page. For the next page, pass the `meta.next_cursor` value from the previous response (or follow `links.next`). Keep the same `per_page`, and stop when `meta.next_cursor` is `null`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    birth_date?: string | null,
+    gender?: string | null,
+    email?: string | null,
+    phone_number?: string | null,
+    address?: {
+      city?: string | null,
+      state?: string | null,
+      street?: string | null,
+      postal_code?: string | null,
+      country?: string | null
+    } | null,
+    remark?: string | null,
+    phone_number_country_code?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  links?: {
+    first?: any | null,
+    last?: any | null,
+    prev?: any | null,
+    next?: string | null
+  } | null,
+  meta?: {
+    path?: string | null,
+    per_page?: number | null,
+    next_cursor?: string | null,
+    prev_cursor?: any | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`customers.update`
+
+This endpoint allows you to update a customer's details.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hitpay.api.customers.update({ customer_id: '9a12fab4-d112-48af-9d6b-050d650b0a25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | Yes | The Customer id |
+| `name` | `string` | No | The name of the customer |
+| `email` | `string` | No | The email of the customer |
+| `phone_number` | `string` | No | The phone number of the customer |
+| `phone_number_country_code` | `string` | No | The country code of the phone number |
+| `remark` | `string` | No | The remark of the customer |
+| `birth_date` | `string` | No | The birth date of the customer |
+| `gender` | `string` | No | The gender of the customer |
+| `address` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  city: string,
+  state: string,
+  street: string,
+  postal_code: string,
+  country?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  birth_date?: string | null,
+  email?: string | null,
+  phone_number?: string | null,
+  address?: {
+    city?: string | null,
+    state?: string | null,
+    street?: string | null,
+    postal_code?: string | null,
+    country?: string | null
+  } | null,
+  gender?: string | null,
+  remark?: string | null,
+  phone_number_country_code?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

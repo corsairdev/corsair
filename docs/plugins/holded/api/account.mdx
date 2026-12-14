@@ -1,0 +1,230 @@
+---
+title: "Holded API: Account"
+sidebarTitle: "Account"
+description: "Holded API reference for Account: 6 `holded.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Holded API reference](/plugins/holded/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteAccountUser
+
+`account.deleteAccountUser`
+
+Required permission: `system:users.write` Removes a team member from the account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.account.deleteAccountUser({ userId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | User ID (24-character hex ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## deleteAccountUserInvitation
+
+`account.deleteAccountUserInvitation`
+
+Required permission: `system:users.write` Revokes a pending user invitation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.account.deleteAccountUserInvitation({ invitationId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invitationId` | `string` | Yes | Invitation ID (24-character hex ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`account.get`
+
+Required permission: `account:info.read` Returns basic information about the account associated with the Bearer token.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## inviteAccountUser
+
+`account.inviteAccountUser`
+
+Required permission: `system:users.write` Sends an invitation email to the specified address and creates a pending membership for the account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.account.inviteAccountUser({ email: 'ada@example.com', role_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email address of the user to invite |
+| `role_id` | `string` | Yes | Role identifier to assign to the invited user |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAccountUsers
+
+`account.listAccountUsers`
+
+Required permission: `system:users.read` Returns a list of active members and pending invitations for the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.account.listAccountUsers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Opaque cursor for pagination |
+| `limit` | `number` | No | Maximum number of users to return per page. Defaults to 50, maximum 200. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    email?: string | null,
+    name?: string | null,
+    role_id?: string | null,
+    status?: string | null
+  }[] | null,
+  cursor?: string | null | null,
+  has_more?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateAccountUser
+
+`account.updateAccountUser`
+
+Required permission: `system:users.write` Updates the role of an account team member.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.account.updateAccountUser({ userId: '507f1f77bcf86cd799439011', role: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | User ID (24-character hex ObjectId) |
+| `role` | `string` | Yes | Role to assign to the user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---

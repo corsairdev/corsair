@@ -1,0 +1,1013 @@
+---
+title: "Teamwork API: Comments"
+sidebarTitle: "Comments"
+description: "Teamwork API reference for Comments: 7 `teamwork.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Teamwork API reference](/plugins/teamwork/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`comments.create`
+
+Comment on a task, milestone, file, notebook or link. Teamwork notifies the people in notify.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamwork.api.comments.create({
+	path: { resource: 'tasks', resourceId: '51453032' },
+	body: {
+		comment: { body: 'Looks good, ship it.', notify: '' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  resource: string,
+  resourceId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  comment?: {
+    body?: string,
+    notify?: string,
+    isprivate?: boolean,
+    pendingFileAttachments?: string,
+    content-type?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| boolean \| null` | No | — |
+| `STATUS` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`comments.delete`
+
+Delete a comment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamwork.api.comments.delete({
+	path: { id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `STATUS` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`comments.get`
+
+Get one comment.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamwork.api.comments.get({
+	path: { id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  updatedAfterDate?: string,
+  updatedAfter?: string,
+  searchTerm?: string,
+  publishedStartDate?: string,
+  publishedEndDate?: string,
+  projectType?: string,
+  projectStatuses?: string,
+  orderMode?: asc | desc,
+  orderBy?: all | date | project | user | type | id,
+  cursor?: string,
+  commentStatus?: all | read | unread,
+  pageSize?: number,
+  page?: number,
+  limit?: number,
+  strictHTML?: boolean,
+  skipCounts?: boolean,
+  onlyStarredProjects?: boolean,
+  matchAllProjectTags?: boolean,
+  includeTentativeProjects?: boolean,
+  includeArchivedProjects?: boolean,
+  userIds?: number[],
+  projectTagIds?: number[],
+  projectOwnerIds?: number[],
+  projectIds?: number[],
+  projectHealths?: (0 | 1 | 2 | 3 | 0 | 1 | 2 | 3)[],
+  projectCompanyIds?: number[],
+  projectCategoryIds?: number[],
+  objectTypes?: (task | file | fileversion | notebook | milestone | link | projectupdate | customitemrecord)[],
+  objectType?: (task | file | fileversion | notebook | milestone | link | projectupdate | customitemrecord)[],
+  objectIds?: number[],
+  notifiedUserIds?: number[],
+  include?: (reactions | users | projects | projects.companies | files | relatedFiles | tasks | notebooks | milestones | links)[],
+  fields[
+    users
+  ]?: (id | firstName | lastName | title | email | companyId | company | isAdmin | isClientUser | isServiceAccount | type | deleted | avatarUrl | lengthOfDay | workingHoursId | workingHour | userRate | userCost | canAddProjects | updatedAt | teams)[],
+  fields[
+    tasks
+  ]?: (id | name | dateUpdated | parentTaskId | isPrivate | status | tasklistId | startDate | dueDate | estimateMinutes | accumulatedEstimatedMinutes | updatedAt | tasklist)[],
+  fields[
+    projects
+  ]?: (id | name | type | status | company | companyId | categoryId | startPage | logoIcon | logoColor | updatedAt | isStarred | allowNotifyAnyone | notifyTaskAssignee | isBillable | timelogRequiresTask | activePages | projectNumber | projectNumberCounter)[],
+  fields[
+    notebooks
+  ]?: (id | name | description | contents | type | isPrivate | locked | lockdownId | secureContent | projectId | createdByUserID | updatedByUserID | deletedByUserID | dateUpdated | dateCreated | dateDeleted | deleted | categoryId | notebookVersionID | notebookVersionCreatedDateTime | notebookVersionUpdatedDateTime | latestVersionNo | commentsCount | readCommentsCount | contentHTML | privacy | commentFollowers | changeFollowers | tagIds | updatedAt | project)[],
+  fields[
+    milestones
+  ]?: (id | name | description | deadline | completed | projectId | createdOn | lastChangedOn | creatorUserId | reminder | private | lockdownId | status | completedOn | completerId | percentageComplete | project)[],
+  fields[
+    links
+  ]?: (id | title | description | code | width | height | isPrivate | provider | projectId | createdAt | forceNewWindow | deleted | deletedAt | updatedAt | categoryId | createdBy | deletedBy | updatedBy | project)[],
+  fields[
+    fileversions
+  ]?: (fileVersionId | fileId | versionNo | name | originalName | size | uploadedBy | uploadedAt | description | status | projectId | reactions | commentsCount | commentsCountRead | displayName)[],
+  fields[
+    files
+  ]?: (isPrivate | latestFileVersionNo | versionId | status | description | lockdownId | tagIds | changeFollowers | commentFollowers | originalName | displayName | isLocked | lockedByUserId | lockedDate | size | uploadedDate | uploadedByUserID | updatedAt | deletedAt | deletedBy | fileSource | projectId | numLikes | reactions | versions | downloadURL | previewURL | thumbURL | relatedItems | commentsCount | commentsCountRead | categoryId)[],
+  fields[
+    companies
+  ]?: (id | name | logoUrl)[],
+  fields[
+    comments
+  ]?: (id | objectType | objectId | title | postedAt | postedBy | object | project)[],
+  commentIds?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comments` | `object \| null` | No | — |
+| `included` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  body?: string | null,
+  commentLink?: string | null,
+  contentType?: string | null,
+  dateDeleted?: string | null,
+  dateLastEdited?: string | null,
+  deleted?: boolean | null,
+  deletedBy?: number | null,
+  deletedByUserId?: number | null,
+  fileCount?: number | null,
+  fileIds?: (number | null)[] | null,
+  files?: (
+    {
+      id?: number | null,
+      meta?: {
+      } | null,
+      type?: string | null
+    } | null
+  )[] | null,
+  htmlBody?: string | null,
+  id?: number | null,
+  installation?: {
+    id?: number | null,
+    meta?: {
+    } | null,
+    type?: string | null
+  } | null,
+  installationId?: number | null,
+  isPrivate?: number | null,
+  lastEditedBy?: number | null,
+  lastEditedByUserId?: number | null,
+  lockdownID?: number | null,
+  meta?: {
+    isRead?: boolean | null,
+    permissions?: {
+      canDelete?: boolean | null,
+      canEdit?: boolean | null
+    } | null
+  } | null,
+  object?: {
+    id?: number | null,
+    meta?: {
+    } | null,
+    type?: string | null
+  } | null,
+  objectId?: number | null,
+  objectType?: string | null,
+  peopleNotifiedCount?: number | null,
+  postedBy?: number | null,
+  postedByUserId?: number | null,
+  postedDateTime?: string | null,
+  project?: {
+    id?: number | null,
+    meta?: {
+    } | null,
+    type?: string | null
+  } | null,
+  projectId?: number | null,
+  reactions?: (
+    {
+      emoji?: string | null,
+      installation?: {
+        id?: number | null,
+        meta?: {
+        } | null,
+        type?: string | null
+      } | null,
+      installationId?: number | null,
+      object?: {
+        id?: number | null,
+        meta?: {
+        } | null,
+        type?: string | null
+      } | null,
+      objectId?: number | null,
+      objectType?: string | null,
+      postedDateTime?: string | null,
+      type?: string | null,
+      user?: {
+        id?: number | null,
+        meta?: {
+        } | null,
+        type?: string | null
+      } | null,
+      userId?: number | null
+    } | null
+  )[] | null,
+  reactionsCount?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  companies?: {
+  } | null,
+  files?: {
+  } | null,
+  fileversions?: {
+  } | null,
+  links?: {
+  } | null,
+  milestones?: {
+  } | null,
+  notebooks?: {
+  } | null,
+  projects?: {
+  } | null,
+  tasks?: {
+  } | null,
+  users?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`comments.list`
+
+List comments across tasks, milestones, files, notebooks and links. Filter with objectIds, projectIds, userIds.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamwork.api.comments.list({
+	query: {
+		objectIds: [51453032],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | No | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  updatedAfterDate?: string,
+  updatedAfter?: string,
+  searchTerm?: string,
+  publishedStartDate?: string,
+  publishedEndDate?: string,
+  projectType?: string,
+  projectStatuses?: string,
+  orderMode?: asc | desc,
+  orderBy?: all | date | project | user | type | id,
+  cursor?: string,
+  commentStatus?: all | read | unread,
+  pageSize?: number,
+  page?: number,
+  limit?: number,
+  strictHTML?: boolean,
+  skipCounts?: boolean,
+  onlyStarredProjects?: boolean,
+  matchAllProjectTags?: boolean,
+  includeTentativeProjects?: boolean,
+  includeArchivedProjects?: boolean,
+  userIds?: number[],
+  projectTagIds?: number[],
+  projectOwnerIds?: number[],
+  projectIds?: number[],
+  projectHealths?: (0 | 1 | 2 | 3 | 0 | 1 | 2 | 3)[],
+  projectCompanyIds?: number[],
+  projectCategoryIds?: number[],
+  objectTypes?: (task | file | fileversion | notebook | milestone | link | projectupdate | customitemrecord)[],
+  objectType?: (task | file | fileversion | notebook | milestone | link | projectupdate | customitemrecord)[],
+  objectIds?: number[],
+  notifiedUserIds?: number[],
+  include?: (reactions | users | projects | projects.companies | files | relatedFiles | tasks | notebooks | milestones | links)[],
+  fields[
+    users
+  ]?: (id | firstName | lastName | title | email | companyId | company | isAdmin | isClientUser | isServiceAccount | type | deleted | avatarUrl | lengthOfDay | workingHoursId | workingHour | userRate | userCost | canAddProjects | updatedAt | teams)[],
+  fields[
+    tasks
+  ]?: (id | name | dateUpdated | parentTaskId | isPrivate | status | tasklistId | startDate | dueDate | estimateMinutes | accumulatedEstimatedMinutes | updatedAt | tasklist)[],
+  fields[
+    projects
+  ]?: (id | name | type | status | company | companyId | categoryId | startPage | logoIcon | logoColor | updatedAt | isStarred | allowNotifyAnyone | notifyTaskAssignee | isBillable | timelogRequiresTask | activePages | projectNumber | projectNumberCounter)[],
+  fields[
+    notebooks
+  ]?: (id | name | description | contents | type | isPrivate | locked | lockdownId | secureContent | projectId | createdByUserID | updatedByUserID | deletedByUserID | dateUpdated | dateCreated | dateDeleted | deleted | categoryId | notebookVersionID | notebookVersionCreatedDateTime | notebookVersionUpdatedDateTime | latestVersionNo | commentsCount | readCommentsCount | contentHTML | privacy | commentFollowers | changeFollowers | tagIds | updatedAt | project)[],
+  fields[
+    milestones
+  ]?: (id | name | description | deadline | completed | projectId | createdOn | lastChangedOn | creatorUserId | reminder | private | lockdownId | status | completedOn | completerId | percentageComplete | project)[],
+  fields[
+    links
+  ]?: (id | title | description | code | width | height | isPrivate | provider | projectId | createdAt | forceNewWindow | deleted | deletedAt | updatedAt | categoryId | createdBy | deletedBy | updatedBy | project)[],
+  fields[
+    fileversions
+  ]?: (fileVersionId | fileId | versionNo | name | originalName | size | uploadedBy | uploadedAt | description | status | projectId | reactions | commentsCount | commentsCountRead | displayName)[],
+  fields[
+    files
+  ]?: (isPrivate | latestFileVersionNo | versionId | status | description | lockdownId | tagIds | changeFollowers | commentFollowers | originalName | displayName | isLocked | lockedByUserId | lockedDate | size | uploadedDate | uploadedByUserID | updatedAt | deletedAt | deletedBy | fileSource | projectId | numLikes | reactions | versions | downloadURL | previewURL | thumbURL | relatedItems | commentsCount | commentsCountRead | categoryId)[],
+  fields[
+    companies
+  ]?: (id | name | logoUrl)[],
+  fields[
+    comments
+  ]?: (id | objectType | objectId | title | postedAt | postedBy | object | project)[],
+  commentIds?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comments` | `object[] \| null` | No | — |
+| `included` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+(
+  {
+    body?: string | null,
+    commentLink?: string | null,
+    contentType?: string | null,
+    dateDeleted?: string | null,
+    dateLastEdited?: string | null,
+    deleted?: boolean | null,
+    deletedBy?: number | null,
+    deletedByUserId?: number | null,
+    fileCount?: number | null,
+    fileIds?: (number | null)[] | null,
+    files?: (
+      {
+        id?: number | null,
+        meta?: {
+        } | null,
+        type?: string | null
+      } | null
+    )[] | null,
+    htmlBody?: string | null,
+    id?: number | null,
+    installation?: {
+      id?: number | null,
+      meta?: {
+      } | null,
+      type?: string | null
+    } | null,
+    installationId?: number | null,
+    isPrivate?: number | null,
+    lastEditedBy?: number | null,
+    lastEditedByUserId?: number | null,
+    lockdownID?: number | null,
+    meta?: {
+      isRead?: boolean | null,
+      permissions?: {
+        canDelete?: boolean | null,
+        canEdit?: boolean | null
+      } | null
+    } | null,
+    object?: {
+      id?: number | null,
+      meta?: {
+      } | null,
+      type?: string | null
+    } | null,
+    objectId?: number | null,
+    objectType?: string | null,
+    peopleNotifiedCount?: number | null,
+    postedBy?: number | null,
+    postedByUserId?: number | null,
+    postedDateTime?: string | null,
+    project?: {
+      id?: number | null,
+      meta?: {
+      } | null,
+      type?: string | null
+    } | null,
+    projectId?: number | null,
+    reactions?: (
+      {
+        emoji?: string | null,
+        installation?: {
+          id?: number | null,
+          meta?: {
+          } | null,
+          type?: string | null
+        } | null,
+        installationId?: number | null,
+        object?: {
+          id?: number | null,
+          meta?: {
+          } | null,
+          type?: string | null
+        } | null,
+        objectId?: number | null,
+        objectType?: string | null,
+        postedDateTime?: string | null,
+        type?: string | null,
+        user?: {
+          id?: number | null,
+          meta?: {
+          } | null,
+          type?: string | null
+        } | null,
+        userId?: number | null
+      } | null
+    )[] | null,
+    reactionsCount?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  companies?: {
+  } | null,
+  files?: {
+  } | null,
+  fileversions?: {
+  } | null,
+  links?: {
+  } | null,
+  milestones?: {
+  } | null,
+  notebooks?: {
+  } | null,
+  projects?: {
+  } | null,
+  tasks?: {
+  } | null,
+  users?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  averageSpend?: number | null,
+  data?: {
+  } | null,
+  financialAverageSpend?: number | null,
+  limit?: number | null,
+  nextCursor?: string | null,
+  page?: {
+    count?: number | null,
+    hasMore?: boolean | null,
+    pageOffset?: number | null,
+    pageSize?: number | null
+  } | null,
+  prevCursor?: string | null,
+  timeAverageSpend?: number | null,
+  totalCapacity?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNotified
+
+`comments.listNotified`
+
+List the users notified about a comment.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamwork.api.comments.listNotified({
+	path: { id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  updatedAfterDate?: string,
+  updatedAfter?: string,
+  searchTerm?: string,
+  publishedStartDate?: string,
+  publishedEndDate?: string,
+  projectType?: string,
+  projectStatuses?: string,
+  orderMode?: asc | desc,
+  orderBy?: all | date | project | user | type | id,
+  cursor?: string,
+  commentStatus?: all | read | unread,
+  pageSize?: number,
+  page?: number,
+  limit?: number,
+  strictHTML?: boolean,
+  skipCounts?: boolean,
+  onlyStarredProjects?: boolean,
+  matchAllProjectTags?: boolean,
+  includeTentativeProjects?: boolean,
+  includeArchivedProjects?: boolean,
+  userIds?: number[],
+  projectTagIds?: number[],
+  projectOwnerIds?: number[],
+  projectIds?: number[],
+  projectHealths?: (0 | 1 | 2 | 3 | 0 | 1 | 2 | 3)[],
+  projectCompanyIds?: number[],
+  projectCategoryIds?: number[],
+  objectTypes?: (task | file | fileversion | notebook | milestone | link | projectupdate | customitemrecord)[],
+  objectType?: (task | file | fileversion | notebook | milestone | link | projectupdate | customitemrecord)[],
+  objectIds?: number[],
+  notifiedUserIds?: number[],
+  include?: (reactions | users | projects | projects.companies | files | relatedFiles | tasks | notebooks | milestones | links)[],
+  fields[
+    users
+  ]?: (id | firstName | lastName | title | email | companyId | company | isAdmin | isClientUser | isServiceAccount | type | deleted | avatarUrl | lengthOfDay | workingHoursId | workingHour | userRate | userCost | canAddProjects | updatedAt | teams)[],
+  fields[
+    tasks
+  ]?: (id | name | dateUpdated | parentTaskId | isPrivate | status | tasklistId | startDate | dueDate | estimateMinutes | accumulatedEstimatedMinutes | updatedAt | tasklist)[],
+  fields[
+    projects
+  ]?: (id | name | type | status | company | companyId | categoryId | startPage | logoIcon | logoColor | updatedAt | isStarred | allowNotifyAnyone | notifyTaskAssignee | isBillable | timelogRequiresTask | activePages | projectNumber | projectNumberCounter)[],
+  fields[
+    notebooks
+  ]?: (id | name | description | contents | type | isPrivate | locked | lockdownId | secureContent | projectId | createdByUserID | updatedByUserID | deletedByUserID | dateUpdated | dateCreated | dateDeleted | deleted | categoryId | notebookVersionID | notebookVersionCreatedDateTime | notebookVersionUpdatedDateTime | latestVersionNo | commentsCount | readCommentsCount | contentHTML | privacy | commentFollowers | changeFollowers | tagIds | updatedAt | project)[],
+  fields[
+    milestones
+  ]?: (id | name | description | deadline | completed | projectId | createdOn | lastChangedOn | creatorUserId | reminder | private | lockdownId | status | completedOn | completerId | percentageComplete | project)[],
+  fields[
+    links
+  ]?: (id | title | description | code | width | height | isPrivate | provider | projectId | createdAt | forceNewWindow | deleted | deletedAt | updatedAt | categoryId | createdBy | deletedBy | updatedBy | project)[],
+  fields[
+    fileversions
+  ]?: (fileVersionId | fileId | versionNo | name | originalName | size | uploadedBy | uploadedAt | description | status | projectId | reactions | commentsCount | commentsCountRead | displayName)[],
+  fields[
+    files
+  ]?: (isPrivate | latestFileVersionNo | versionId | status | description | lockdownId | tagIds | changeFollowers | commentFollowers | originalName | displayName | isLocked | lockedByUserId | lockedDate | size | uploadedDate | uploadedByUserID | updatedAt | deletedAt | deletedBy | fileSource | projectId | numLikes | reactions | versions | downloadURL | previewURL | thumbURL | relatedItems | commentsCount | commentsCountRead | categoryId)[],
+  fields[
+    companies
+  ]?: (id | name | logoUrl)[],
+  fields[
+    comments
+  ]?: (id | objectType | objectId | title | postedAt | postedBy | object | project)[],
+  commentIds?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `included` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `people` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="included full type">
+
+```text
+{
+  companies?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  averageSpend?: number | null,
+  data?: {
+  } | null,
+  financialAverageSpend?: number | null,
+  limit?: number | null,
+  nextCursor?: string | null,
+  page?: {
+    count?: number | null,
+    hasMore?: boolean | null,
+    pageOffset?: number | null,
+    pageSize?: number | null
+  } | null,
+  prevCursor?: string | null,
+  timeAverageSpend?: number | null,
+  totalCapacity?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="people full type">
+
+```text
+(
+  {
+    avatarUrl?: string | null,
+    canAccessPortfolio?: boolean | null,
+    canAddProjects?: boolean | null,
+    canManagePortfolio?: boolean | null,
+    company?: {
+      id?: number | null,
+      meta?: {
+        name?: string | null
+      } | null,
+      type?: string | null
+    } | null,
+    companyId?: number | null,
+    companyRoleId?: number | null,
+    createdAt?: string | null,
+    createdBy?: {
+      id?: number | null,
+      meta?: {
+      } | null,
+      type?: string | null
+    } | null,
+    deleted?: boolean | null,
+    email?: string | null,
+    firstName?: string | null,
+    id?: number | null,
+    inOwnerCompany?: boolean | null,
+    isAdmin?: boolean | null,
+    isClientUser?: boolean | null,
+    isPlaceholderResource?: boolean | null,
+    isServiceAccount?: boolean | null,
+    jobRoles?: (
+      {
+        id?: number | null,
+        meta?: {
+        } | null,
+        type?: string | null
+      } | null
+    )[] | null,
+    lastLogin?: string | null,
+    lastName?: string | null,
+    lengthOfDay?: number | null,
+    linkedClientPortalCompany?: {
+      id?: number | null,
+      meta?: {
+      } | null,
+      type?: string | null
+    } | null,
+    linkedClientPortalCompanyId?: number | null,
+    loginTarget?: string | null,
+    meta?: {
+    } | null,
+    siteOwner?: boolean | null,
+    skills?: (
+      {
+        id?: number | null,
+        meta?: {
+          level?: number | null
+        } | null,
+        type?: string | null
+      } | null
+    )[] | null,
+    teams?: (
+      {
+        id?: number | null,
+        meta?: {
+        } | null,
+        type?: string | null
+      } | null
+    )[] | null,
+    timezone?: string | null,
+    type?: string | null,
+    updatedAt?: string | null,
+    updatedBy?: {
+      id?: number | null,
+      meta?: {
+      } | null,
+      type?: string | null
+    } | null,
+    userCost?: number | null,
+    userRate?: number | null,
+    userRates?: {
+    } | null,
+    workingHour?: {
+      id?: number | null,
+      meta?: {
+      } | null,
+      type?: string | null
+    } | null,
+    workingHoursId?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markRead
+
+`comments.markRead`
+
+Mark a comment as read.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamwork.api.comments.markRead({
+	path: { id: '1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `STATUS` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## update
+
+`comments.update`
+
+Edit a comment.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamwork.api.comments.update({
+	path: { id: 1 },
+	body: {
+		comment: { body: 'Looks good, ship it Monday.', notify: '' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  comment: {
+    body: string,
+    notify?: string,
+    isprivate?: boolean,
+    pendingFileAttachments?: string,
+    content-type?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `STATUS` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+

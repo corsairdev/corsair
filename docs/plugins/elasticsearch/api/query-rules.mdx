@@ -1,0 +1,470 @@
+---
+title: "Elasticsearch API: Query Rules"
+sidebarTitle: "Query Rules"
+description: "Elasticsearch API reference for Query Rules: 8 `elasticsearch.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Elasticsearch API reference](/plugins/elasticsearch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## rule.delete
+
+`queryRules.rule.delete`
+
+Delete a query rule (DELETE /_query_rules/&#123;ruleset_id&#125;/_rule/&#123;rule_id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.elasticsearch.api.queryRules.rule.delete({ ruleset_id: 'checkout-query-rules', rule_id: 'checkout-search-rule' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ruleset_id` | `string` | Yes | — |
+| `rule_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## rule.get
+
+`queryRules.rule.get`
+
+Get a query rule (GET /_query_rules/&#123;ruleset_id&#125;/_rule/&#123;rule_id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.queryRules.rule.get({ ruleset_id: 'checkout-query-rules', rule_id: 'checkout-search-rule' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ruleset_id` | `string` | Yes | — |
+| `rule_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule_id` | `string \| null` | No | A unique identifier for the rule. |
+| `type` | `string \| null` | No | The type of rule. `pinned` will identify and pin specific documents to the top of search results. `exclude` will exclude specific documents from search results. |
+| `criteria` | `object \| object[] \| null` | No | The criteria that must be met for the rule to be applied. If multiple criteria are specified for a rule, all criteria must be met for the rule to be applied. |
+| `actions` | `object \| null` | No | The actions to take when the rule is matched. The format of this action depends on the rule type. |
+| `priority` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+  type?: string | null,
+  metadata?: string | null,
+  values?: (string | number)[] | null
+} | {
+  type?: string | null,
+  metadata?: string | null,
+  values?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  ids?: string[] | null,
+  docs?: {
+    _id?: string | null,
+    _index?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rule.replace
+
+`queryRules.rule.replace`
+
+Create or update a query rule.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.queryRules.rule.replace({
+	ruleset_id: 'checkout-rules',
+	rule_id: 'pin-checkout-guide',
+	type: 'pinned',
+	criteria: [{
+		type: 'exact',
+		metadata: 'query_string',
+		values: ['checkout'],
+	}],
+	actions: {
+		ids: ['checkout-guide'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ruleset_id` | `string` | Yes | — |
+| `rule_id` | `string` | Yes | — |
+| `type` | `pinned \| exclude` | Yes | The type of rule. |
+| `criteria` | `object \| object[]` | Yes | The criteria that must be met for the rule to be applied. If multiple criteria are specified for a rule, all criteria must be met for the rule to be applied. |
+| `actions` | `object` | Yes | The actions to take when the rule is matched. The format of this action depends on the rule type. |
+| `priority` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+  type: global | exact | fuzzy | prefix | suffix | contains | lt | lte | gt | gte | always,
+  metadata?: string,
+  values?: (string | number)[]
+} | {
+  type: global | exact | fuzzy | prefix | suffix | contains | lt | lte | gt | gte | always,
+  metadata?: string,
+  values?: (string | number)[]
+}[]
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  ids?: string[],
+  docs?: {
+    _id: string,
+    _index?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| null` | No | — |
+
+
+
+---
+
+## ruleset.delete
+
+`queryRules.ruleset.delete`
+
+Delete a query ruleset.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.elasticsearch.api.queryRules.ruleset.delete({ ruleset_id: 'checkout-query-rules' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ruleset_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## ruleset.get
+
+`queryRules.ruleset.get`
+
+Get a query ruleset (GET /_query_rules/&#123;ruleset_id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.queryRules.ruleset.get({ ruleset_id: 'checkout-query-rules' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ruleset_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ruleset_id` | `string \| null` | No | A unique identifier for the ruleset. |
+| `rules` | `object[] \| null` | No | Rules associated with the query ruleset. |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  rule_id?: string | null,
+  type?: string | null,
+  criteria?: {
+    type?: string | null,
+    metadata?: string | null,
+    values?: (string | number)[] | null
+  } | {
+    type?: string | null,
+    metadata?: string | null,
+    values?: (string | number)[] | null
+  }[] | null,
+  actions?: {
+    ids?: string[] | null,
+    docs?: {
+      _id?: string | null,
+      _index?: string | null
+    }[] | null
+  } | null,
+  priority?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ruleset.replace
+
+`queryRules.ruleset.replace`
+
+Create or update a query ruleset.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.queryRules.ruleset.replace({
+	ruleset_id: 'checkout-rules',
+	rules: [{
+		rule_id: 'pin-checkout-guide',
+		type: 'pinned',
+		criteria: [{
+			type: 'exact',
+			metadata: 'query_string',
+			values: ['checkout'],
+		}],
+		actions: {
+			ids: ['checkout-guide'],
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ruleset_id` | `string` | Yes | — |
+| `rules` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  rule_id: string,
+  type: pinned | exclude,
+  criteria: {
+    type: global | exact | fuzzy | prefix | suffix | contains | lt | lte | gt | gte | always,
+    metadata?: string,
+    values?: (string | number)[]
+  } | {
+    type: global | exact | fuzzy | prefix | suffix | contains | lt | lte | gt | gte | always,
+    metadata?: string,
+    values?: (string | number)[]
+  }[],
+  actions: {
+    ids?: string[],
+    docs?: {
+      _id: string,
+      _index?: string
+    }[]
+  },
+  priority?: number
+} | {
+  rule_id: string,
+  type: pinned | exclude,
+  criteria: {
+    type: global | exact | fuzzy | prefix | suffix | contains | lt | lte | gt | gte | always,
+    metadata?: string,
+    values?: (string | number)[]
+  } | {
+    type: global | exact | fuzzy | prefix | suffix | contains | lt | lte | gt | gte | always,
+    metadata?: string,
+    values?: (string | number)[]
+  }[],
+  actions: {
+    ids?: string[],
+    docs?: {
+      _id: string,
+      _index?: string
+    }[]
+  },
+  priority?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| null` | No | — |
+
+
+
+---
+
+## rulesets.list
+
+`queryRules.rulesets.list`
+
+Get all query rulesets.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.queryRules.rulesets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `number` | No | The offset from the first result to fetch. |
+| `size` | `number` | No | The maximum number of results to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  ruleset_id?: string | null,
+  rule_total_count?: number | null,
+  rule_criteria_types_counts?: Record<string, number> | null,
+  rule_type_counts?: Record<string, number> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## test
+
+`queryRules.test`
+
+Test a query ruleset.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.queryRules.test({
+	ruleset_id: 'checkout-query-rules',
+	match_criteria: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ruleset_id` | `string` | Yes | — |
+| `match_criteria` | `object` | Yes | The match criteria to apply to rules in the given query ruleset. Match criteria should match the keys defined in the `criteria.metadata` field of the rule. |
+
+<AccordionGroup>
+<Accordion title="match_criteria full type">
+
+```text
+Record<string, {
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_matched_rules` | `number \| null` | No | — |
+| `matched_rules` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="matched_rules full type">
+
+```text
+{
+  ruleset_id?: string | null,
+  rule_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

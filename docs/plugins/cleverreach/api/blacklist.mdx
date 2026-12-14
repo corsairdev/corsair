@@ -1,0 +1,285 @@
+---
+title: "CleverReach API: Blacklist"
+sidebarTitle: "Blacklist"
+description: "CleverReach API reference for Blacklist: 9 `cleverreach.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CleverReach API reference](/plugins/cleverreach/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`blacklist.add`
+
+Adds an email address to the account-wide blacklist with an optional comment, so no mailing reaches it.
+
+**Risk:** `write`
+
+```ts
+await corsair.cleverreach.api.blacklist.add({ email: 'ras@guhl.org', comment: 'Asked not to be mailed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | email |
+| `comment` | `string` | No | Comment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment` | `any \| null` | No | — |
+| `email` | `any \| null` | No | — |
+| `isLocked` | `any \| null` | No | — |
+| `stamp` | `any \| null` | No | — |
+
+
+
+---
+
+## addMany
+
+`blacklist.addMany`
+
+Adds several email addresses to the account-wide blacklist at once; `items` holds one object per address with `email` and an optional `comment`. Returns how many were imported, skipped and failed.
+
+**Risk:** `write`
+
+```ts
+await corsair.cleverreach.api.blacklist.addMany({
+	items: [{ email: 'ras@guhl.org', comment: 'Asked not to be mailed' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | Blacklist entries: `email` and an optional `comment` each. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  email: string,
+  comment?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `failed` | `any \| null` | No | — |
+| `imported` | `any \| null` | No | — |
+| `skipped` | `any \| null` | No | — |
+
+
+
+---
+
+## clear
+
+`blacklist.clear`
+
+Removes every entry from the account-wide blacklist, so mailings can reach all of those addresses again. It can't be undone. An empty blacklist answers 404 `Not Found`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.blacklist.clear({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `boolean`
+
+
+---
+
+## filterEmails
+
+`blacklist.filterEmails`
+
+Returns the emails from `emails` that are not blacklisted; with a `group_id`, the group's own blocklist counts too, and `invert` returns the blacklisted ones instead.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.blacklist.filterEmails({
+	emails: ['bruce@gotham.com', 'ras@guhl.org'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `string[]` | Yes | list of emails - max 1000 entries |
+| `group_id` | `string` | No | GroupID - leave empty for global results |
+| `invert` | `boolean` | No | inverts result and returns only invalid adresses |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+## get
+
+`blacklist.get`
+
+Returns one blacklisted email address with its comment and the time it was added; 404 when the address isn't on the blacklist.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.blacklist.get({ email: 'ras@guhl.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | email |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment` | `any \| null` | No | — |
+| `email` | `any \| null` | No | — |
+| `isLocked` | `any \| null` | No | — |
+| `stamp` | `any \| null` | No | — |
+
+
+
+---
+
+## list
+
+`blacklist.list`
+
+Lists the account-wide blacklist: each email with its comment, the time it was added and whether CleverReach added it itself; `search` filters, `pagesize` and `page` page.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.blacklist.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagesize` | `number` | No | — |
+| `page` | `number` | No | — |
+| `search` | `string` | No | — |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## remove
+
+`blacklist.remove`
+
+Removes an email address from the account-wide blacklist, so mailings can reach it again.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.blacklist.remove({ email: 'ras@guhl.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | email to be deleted |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## removeMany
+
+`blacklist.removeMany`
+
+Removes several email addresses from the account-wide blacklist at once, so mailings can reach them again; `list` holds the addresses.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.blacklist.removeMany({
+	list: ['ras@guhl.org'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `string[]` | Yes | emails to be deleted |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## update
+
+`blacklist.update`
+
+Changes the comment of a blacklisted email address (the email identifies the entry).
+
+**Risk:** `write`
+
+```ts
+await corsair.cleverreach.api.blacklist.update({ email: 'ras@guhl.org', comment: 'Unsubscribed by phone' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | email |
+| `comment` | `string` | No | Comment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment` | `any \| null` | No | — |
+| `email` | `any \| null` | No | — |
+| `isLocked` | `any \| null` | No | — |
+| `stamp` | `any \| null` | No | — |
+
+
+
+---
+

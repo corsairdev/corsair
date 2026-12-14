@@ -1,0 +1,323 @@
+---
+title: "Mattermost API: Reports"
+sidebarTitle: "Reports"
+description: "Mattermost API reference for Reports: 4 `mattermost.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mattermost API reference](/plugins/mattermost/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getPostsForReporting
+
+`reports.getPostsForReporting`
+
+Get posts from a specific channel for reporting, compliance, and auditing purposes. This endpoint uses cursor-based pagination to efficiently retrieve large datasets. The cursor is an opaque, base64-encoded token that contains all pagination state. Clients should treat the cursor as an opaque string and pass it back unchanged. When a cursor is provided, query parameters from the initial request are embedded in the cursor and take precedence over request body parameters.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.reports.getPostsForReporting({ channel_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | The ID of the channel to retrieve posts from |
+| `cursor` | `string` | No | Opaque cursor string for pagination. Omit or use empty string for the first request. For subsequent requests, use the exact cursor value from the previous response's next_cursor. The cursor is base64-encoded and contains all pagination state including time, post ID, and query parameters. Do not attempt to parse or modify the cursor value. |
+| `start_time` | `number` | No | Optional start time for query range in Unix milliseconds. Only used for the first request (ignored when cursor is provided). - For "asc" (ascending): starts retrieving from this time going forward - For "desc" (descending): starts retrieving from this time going backward If omitted, defaults to 0 for ascending or MaxInt64 for descending. |
+| `time_field` | `create_at \| update_at` | No | Which timestamp field to use for sorting and filtering. Use "create_at" to retrieve posts by creation time, or "update_at" to retrieve posts by last modification time. |
+| `sort_direction` | `asc \| desc` | No | Sort direction for pagination. Use "asc" to retrieve posts from oldest to newest, or "desc" to retrieve from newest to oldest. |
+| `per_page` | `number` | No | Number of posts to return per page. Maximum 1000. |
+| `include_deleted` | `boolean` | No | If true, include posts that have been deleted (DeleteAt &gt; 0). By default, only non-deleted posts are returned. |
+| `exclude_system_posts` | `boolean` | No | If true, exclude all system posts. |
+| `include_metadata` | `boolean` | No | If true, enrich posts with additional metadata including file information, reactions, custom emojis, priority, and acknowledgements. Note that this may increase response time for large result sets. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  posts?: Record<string, {
+    id?: string | null,
+    create_at?: number | null,
+    update_at?: number | null,
+    delete_at?: number | null,
+    edit_at?: number | null,
+    user_id?: string | null,
+    channel_id?: string | null,
+    root_id?: string | null,
+    original_id?: string | null,
+    message?: string | null,
+    type?: string | null,
+    props?: {
+    } | null,
+    hashtag?: string | null,
+    file_ids?: string[] | null,
+    pending_post_id?: string | null,
+    metadata?: {
+      embeds?: {
+        type?: string | null,
+        url?: string | null,
+        data?: {
+        } | null
+      }[] | null,
+      emojis?: {
+        id?: string | null,
+        creator_id?: string | null,
+        name?: string | null,
+        create_at?: number | null,
+        update_at?: number | null,
+        delete_at?: number | null
+      }[] | null,
+      files?: {
+        id?: string | null,
+        user_id?: string | null,
+        post_id?: string | null,
+        create_at?: number | null,
+        update_at?: number | null,
+        delete_at?: number | null,
+        name?: string | null,
+        extension?: string | null,
+        size?: number | null,
+        mime_type?: string | null,
+        width?: number | null,
+        height?: number | null,
+        has_preview_image?: boolean | null
+      }[] | null,
+      images?: {
+      } | null,
+      reactions?: {
+        user_id?: string | null,
+        post_id?: string | null,
+        emoji_name?: string | null,
+        create_at?: number | null
+      }[] | null,
+      priority?: {
+        priority?: string | null,
+        requested_ack?: boolean | null,
+        persistent_notifications?: boolean | null
+      } | null,
+      acknowledgements?: {
+        user_id?: string | null,
+        post_id?: string | null,
+        acknowledged_at?: number | null
+      }[] | null,
+      property_values?: {
+        id?: string | null,
+        target_id?: string | null,
+        target_type?: string | null,
+        group_id?: string | null,
+        field_id?: string | null,
+        value?: any | null,
+        create_at?: number | null,
+        update_at?: number | null,
+        delete_at?: number | null,
+        created_by?: string | null,
+        updated_by?: string | null
+      }[] | null,
+      property_values_unavailable?: boolean | null
+    } | null
+  }> | null,
+  next_cursor?: {
+    cursor?: string | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getUserCountForReporting
+
+`reports.getUserCountForReporting`
+
+Get the full count of users admin reporting purposes, based on provided parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.reports.getUserCountForReporting({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role_filter` | `string` | No | Filter users by their role. |
+| `team_filter` | `string` | No | Filter users by a specified team ID. |
+| `has_no_team` | `boolean` | No | If true, show only users that have no team. Will ignore provided "team_filter" if true. |
+| `hide_active` | `boolean` | No | If true, show only users that are inactive. Cannot be used at the same time as "hide_inactive" |
+| `hide_inactive` | `boolean` | No | If true, show only users that are active. Cannot be used at the same time as "hide_active" |
+| `search_term` | `string` | No | A filtering search term that allows filtering by Username, FirstName, LastName, Nickname or Email |
+
+
+
+**Output:** `object \| number`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | number
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listUsersForReporting
+
+`reports.listUsersForReporting`
+
+Get a list of paged users for admin reporting purposes, based on provided parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.reports.listUsersForReporting({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort_column` | `string` | No | The column to sort the users by. Must be one of ("CreateAt", "Username", "FirstName", "LastName", "Nickname", "Email") or the API will return an error. |
+| `direction` | `string` | No | The direction to accept paging values from. Will return values ahead of the cursor if "prev", and below the cursor if "next". Default is "next". |
+| `sort_direction` | `string` | No | The sorting direction. Must be one of ("asc", "desc"). Will default to 'asc' if not specified or the input is invalid. |
+| `page_size` | `number` | No | The maximum number of users to return. |
+| `from_column_value` | `string` | No | The value of the sorted column corresponding to the cursor to read from. Should be blank for the first page asked for. |
+| `from_id` | `string` | No | The value of the user id corresponding to the cursor to read from. Should be blank for the first page asked for. |
+| `date_range` | `string` | No | The date range of the post statistics to display. Must be one of ("last30days", "previousmonth", "last6months", "alltime"). Will default to 'alltime' if the input is not valid. |
+| `role_filter` | `string` | No | Filter users by their role. |
+| `team_filter` | `string` | No | Filter users by a specified team ID. |
+| `has_no_team` | `boolean` | No | If true, show only users that have no team. Will ignore provided "team_filter" if true. |
+| `hide_active` | `boolean` | No | If true, show only users that are inactive. Cannot be used at the same time as "hide_inactive" |
+| `hide_inactive` | `boolean` | No | If true, show only users that are active. Cannot be used at the same time as "hide_active" |
+| `search_term` | `string` | No | A filtering search term that allows filtering by Username, FirstName, LastName, Nickname or Email |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  username?: string | null,
+  auth_data?: string | null,
+  auth_service?: string | null,
+  email?: string | null,
+  nickname?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  position?: string | null,
+  roles?: string | null,
+  locale?: string | null,
+  timezone?: {
+    useAutomaticTimezone?: string | null,
+    manualTimezone?: string | null,
+    automaticTimezone?: string | null
+  } | null,
+  disable_welcome_email?: boolean | null,
+  last_login?: number | null,
+  last_status_at?: number | null,
+  last_post_date?: number | null,
+  days_active?: number | null,
+  total_posts?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## startBatchUsersExport
+
+`reports.startBatchUsersExport`
+
+Starts a job to export the users to a report file.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.reports.startBatchUsersExport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_range` | `string` | No | The date range of the post statistics to display. Must be one of ("last30days", "previousmonth", "last6months", "alltime"). Will default to 'alltime' if the input is not valid. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  username?: string | null,
+  auth_data?: string | null,
+  auth_service?: string | null,
+  email?: string | null,
+  nickname?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  position?: string | null,
+  roles?: string | null,
+  locale?: string | null,
+  timezone?: {
+    useAutomaticTimezone?: string | null,
+    manualTimezone?: string | null,
+    automaticTimezone?: string | null
+  } | null,
+  disable_welcome_email?: boolean | null,
+  last_login?: number | null,
+  last_status_at?: number | null,
+  last_post_date?: number | null,
+  days_active?: number | null,
+  total_posts?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

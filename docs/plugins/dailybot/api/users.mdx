@@ -1,0 +1,138 @@
+---
+title: "Dailybot API: Users"
+sidebarTitle: "Users"
+description: "Dailybot API reference for Users: 3 `dailybot.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dailybot API reference](/plugins/dailybot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`users.get`
+
+Retrieves a single user by their UUID.
+
+**Risk:** `read`
+
+```ts
+await corsair.dailybot.api.users.get({ uuid: '3f6c2a91-7d4e-4b58-9a1c-2e8f5b7d0c43', include_email: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | User UUID. |
+| `include_email` | `boolean` | No | Include the email field. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`users.list`
+
+Paginated list of users. Supports search, only_active, include_email.
+
+**Risk:** `read`
+
+```ts
+await corsair.dailybot.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Filter by name, email, or external ID (case-insensitive). |
+| `only_active` | `boolean` | No | If set, return only active users. |
+| `include_email` | `boolean` | No | Include email in each user object. |
+| `page` | `number` | No | Page number (page-number pagination). |
+| `page_size` | `number` | No | Page size (default 20, max 100). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Total number of matching items across all pages. |
+| `next` | `string \| null \| null` | No | URL of the next page, or null on the last page. |
+| `previous` | `string \| null \| null` | No | URL of the previous page, or null on the first page. |
+| `results` | `object[] \| null` | No | The items on this page. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`users.update`
+
+Partially update a user profile.
+
+**Risk:** `write`
+
+```ts
+await corsair.dailybot.api.users.update({
+	uuid: '3f6c2a91-7d4e-4b58-9a1c-2e8f5b7d0c43',
+	timezone: 'Europe/London',
+	metadata: { department: 'Engineering' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | User UUID. |
+| `first_name` | `string` | No | User's first name. |
+| `last_name` | `string` | No | User's last name. |
+| `timezone` | `string` | No | IANA time zone such as America/New_York. |
+| `metadata` | `object` | No | Custom key-value metadata for the user. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

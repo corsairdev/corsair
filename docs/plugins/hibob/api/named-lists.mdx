@@ -1,0 +1,218 @@
+---
+title: "HiBob API: Named Lists"
+sidebarTitle: "Named Lists"
+description: "HiBob API reference for Named Lists: 5 `hibob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`namedLists.create`
+
+Add a new item to an existing list
+
+**Risk:** `write`
+
+```ts
+await corsair.hibob.api.namedLists.create({ listName: 'department', name: 'Engineering' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listName` | `string` | Yes | The internal name of the list. |
+| `name` | `string` | Yes | Name of the item. |
+| `parentId` | `number` | No | ID of the new hierarchy parent node. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the list item. |
+
+
+
+---
+
+## delete
+
+`namedLists.delete`
+
+Delete an item from an existing list
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hibob.api.namedLists.delete({ listName: 'department', itemId: '56' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listName` | `string` | Yes | The internal name of the list. |
+| `itemId` | `string` | Yes | The ID of the list item. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`namedLists.get`
+
+Get a specific company list by name
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.namedLists.get({ listName: 'department' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listName` | `string` | Yes | The internal name of the list. |
+| `includeArchived` | `boolean` | No | By default (false), archived items are excluded from the response. When set to true, archived items are included. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the list |
+| `items` | `object[] \| null` | No | The elements in the list. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  value?: string | null,
+  name?: string | null,
+  archived?: boolean | null,
+  children?: {
+    id?: number | null,
+    value?: string | null,
+    name?: string | null,
+    archived?: boolean | null,
+    children?: {
+      id?: number | null,
+      value?: string | null,
+      name?: string | null,
+      archived?: boolean | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`namedLists.list`
+
+Get all company lists
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.namedLists.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeArchived` | `boolean` | No | By default (false), archived items are excluded from the response. When set to true, archived items are included. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  items?: {
+    id?: number | null,
+    value?: string | null,
+    name?: string | null,
+    archived?: boolean | null,
+    children?: {
+      id?: number | null,
+      value?: string | null,
+      name?: string | null,
+      archived?: boolean | null,
+      children?: {
+        id?: number | null,
+        value?: string | null,
+        name?: string | null,
+        archived?: boolean | null
+      }[] | null
+    }[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`namedLists.update`
+
+Update an existing item from a list
+
+**Risk:** `write`
+
+```ts
+await corsair.hibob.api.namedLists.update({ listName: 'department', itemId: '56' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listName` | `string` | Yes | The internal name of the list. |
+| `itemId` | `string` | Yes | The ID of the list item. |
+| `name` | `string` | No | Name of the item. |
+| `parentId` | `number` | No | ID of the new hierarchy parent node. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+

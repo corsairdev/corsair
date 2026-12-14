@@ -1,0 +1,1226 @@
+---
+title: "Twitch API: Moderation"
+sidebarTitle: "Moderation"
+description: "Twitch API reference for Moderation: 25 `twitch.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Twitch API reference](/plugins/twitch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addBlockedTerm
+
+`moderation.addBlockedTerm`
+
+Add Blocked Term through Twitch Helix. See Twitch's authorization rules for moderator:manage:blocked_terms.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.moderation.addBlockedTerm({ broadcaster_id: '1000', moderator_id: '1002', text: 'Thanks for joining the stream.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+| `text` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  broadcaster_id?: string | null,
+  moderator_id?: string | null,
+  id?: string | null,
+  text?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  expires_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addChannelModerator
+
+`moderation.addChannelModerator`
+
+Add Channel Moderator through Twitch Helix. See Twitch's authorization rules for channel:manage:moderators.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.moderation.addChannelModerator({ broadcaster_id: '1000', user_id: '1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+
+## addChannelVip
+
+`moderation.addChannelVip`
+
+Add Channel VIP through Twitch Helix. See Twitch's authorization rules for channel:manage:vips.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.moderation.addChannelVip({ user_id: '1001', broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | — |
+| `broadcaster_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+
+## addSuspiciousStatusToChatUser
+
+`moderation.addSuspiciousStatusToChatUser`
+
+Add Suspicious Status to Chat User through Twitch Helix. See Twitch's authorization rules for moderator:manage:suspicious_users.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.moderation.addSuspiciousStatusToChatUser({
+	broadcaster_id: '1000',
+	moderator_id: '1002',
+	user_id: '1001',
+	status: 'ACTIVE_MONITORING',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+| `status` | `ACTIVE_MONITORING \| RESTRICTED` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: string | null,
+  broadcaster_id?: string | null,
+  moderator_id?: string | null,
+  updated_at?: string | null,
+  status?: string | null,
+  types?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## banUser
+
+`moderation.banUser`
+
+Ban User through Twitch Helix. See Twitch's authorization rules for moderator:manage:banned_users, user:bot.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.moderation.banUser({
+	broadcaster_id: '1000',
+	moderator_id: '1002',
+	data: { user_id: '1001' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_id: string,
+  duration?: number,
+  reason?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  broadcaster_id?: string | null,
+  moderator_id?: string | null,
+  user_id?: string | null,
+  created_at?: string | null,
+  end_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## checkAutomodStatus
+
+`moderation.checkAutomodStatus`
+
+Check AutoMod Status through Twitch Helix. See Twitch's authorization rules for moderation:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.moderation.checkAutomodStatus({
+	broadcaster_id: '1000',
+	data: [{ msg_id: 'e866051e-5e20-47dd-9d71-60a6d3790fd5', msg_text: 'Welcome back to the stream!' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  msg_id: string,
+  msg_text: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  msg_id?: string | null,
+  is_permitted?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMessages
+
+`moderation.deleteMessages`
+
+Delete Chat Messages through Twitch Helix. See Twitch's authorization rules for moderator:manage:chat_messages.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.moderation.deleteMessages({ broadcaster_id: '1000', moderator_id: '1002' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+| `message_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+
+## getShieldModeStatus
+
+`moderation.getShieldModeStatus`
+
+Get Shield Mode Status through Twitch Helix. See Twitch's authorization rules for moderator:read:shield_mode, moderator:manage:shield_mode.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.moderation.getShieldModeStatus({ broadcaster_id: '1000', moderator_id: '1002' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  is_active?: boolean | null,
+  moderator_id?: string | null,
+  moderator_login?: string | null,
+  moderator_name?: string | null,
+  last_activated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAutomodSettings
+
+`moderation.listAutomodSettings`
+
+Get AutoMod Settings through Twitch Helix. See Twitch's authorization rules for moderator:read:automod_settings, moderator:manage:automod_settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.moderation.listAutomodSettings({ broadcaster_id: '1000', moderator_id: '1002' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  broadcaster_id?: string | null,
+  moderator_id?: string | null,
+  overall_level?: number | null | null,
+  disability?: number | null,
+  aggression?: number | null,
+  sexuality_sex_or_gender?: number | null,
+  misogyny?: number | null,
+  bullying?: number | null,
+  swearing?: number | null,
+  race_ethnicity_or_religion?: number | null,
+  sex_based_terms?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBannedUsers
+
+`moderation.listBannedUsers`
+
+Get Banned Users through Twitch Helix. See Twitch's authorization rules for moderation:read, moderator:manage:banned_users.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.moderation.listBannedUsers({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `user_id` | `string[]` | No | — |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: string | null,
+  user_login?: string | null,
+  user_name?: string | null,
+  expires_at?: string | null,
+  created_at?: string | null,
+  reason?: string | null,
+  moderator_id?: string | null,
+  moderator_login?: string | null,
+  moderator_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBlockedTerms
+
+`moderation.listBlockedTerms`
+
+Get Blocked Terms through Twitch Helix. See Twitch's authorization rules for moderator:read:blocked_terms, moderator:manage:blocked_terms.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.moderation.listBlockedTerms({ broadcaster_id: '1000', moderator_id: '1002' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  broadcaster_id?: string | null,
+  moderator_id?: string | null,
+  id?: string | null,
+  text?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  expires_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listModeratedChannels
+
+`moderation.listModeratedChannels`
+
+Get Moderated Channels through Twitch Helix. See Twitch's authorization rules for user:read:moderated_channels.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.moderation.listModeratedChannels({ user_id: '1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | — |
+| `after` | `string` | No | — |
+| `first` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  broadcaster_id?: string | null,
+  broadcaster_login?: string | null,
+  broadcaster_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listModerators
+
+`moderation.listModerators`
+
+Get Moderators through Twitch Helix. See Twitch's authorization rules for moderation:read, channel:manage:moderators.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.moderation.listModerators({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `user_id` | `string[]` | No | — |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: string | null,
+  user_login?: string | null,
+  user_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUnbanRequests
+
+`moderation.listUnbanRequests`
+
+Get Unban Requests through Twitch Helix. See Twitch's authorization rules for moderator:read:unban_requests, moderator:manage:unban_requests.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.moderation.listUnbanRequests({ broadcaster_id: '1000', moderator_id: '1002', status: 'pending' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `user_id` | `string` | No | — |
+| `after` | `string` | No | — |
+| `first` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  broadcaster_id?: string | null,
+  broadcaster_login?: string | null,
+  broadcaster_name?: string | null,
+  moderator_id?: string | null | null,
+  moderator_login?: string | null | null,
+  moderator_name?: string | null | null,
+  user_id?: string | null,
+  user_login?: string | null,
+  user_name?: string | null,
+  text?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  resolved_at?: string | null | null,
+  resolution_text?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVips
+
+`moderation.listVips`
+
+Get VIPs through Twitch Helix. See Twitch's authorization rules for channel:read:vips, channel:manage:vips.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.moderation.listVips({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string[]` | No | — |
+| `broadcaster_id` | `string` | Yes | — |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: string | null,
+  user_name?: string | null,
+  user_login?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## manageHeldAutomodMessages
+
+`moderation.manageHeldAutomodMessages`
+
+Manage Held AutoMod Messages through Twitch Helix. See Twitch's authorization rules for moderator:manage:automod.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.moderation.manageHeldAutomodMessages({ user_id: '1001', msg_id: 'e866051e-5e20-47dd-9d71-60a6d3790fd5', action: 'ALLOW' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | — |
+| `msg_id` | `string` | Yes | — |
+| `action` | `ALLOW \| DENY` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+
+## removeBlockedTerm
+
+`moderation.removeBlockedTerm`
+
+Remove Blocked Term through Twitch Helix. See Twitch's authorization rules for moderator:manage:blocked_terms.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.moderation.removeBlockedTerm({ broadcaster_id: '1000', moderator_id: '1002', id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+
+## removeChannelModerator
+
+`moderation.removeChannelModerator`
+
+Remove Channel Moderator through Twitch Helix. See Twitch's authorization rules for channel:manage:moderators.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.moderation.removeChannelModerator({ broadcaster_id: '1000', user_id: '1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+
+## removeChannelVip
+
+`moderation.removeChannelVip`
+
+Remove Channel VIP through Twitch Helix. See Twitch's authorization rules for channel:manage:vips.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.moderation.removeChannelVip({ user_id: '1001', broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | — |
+| `broadcaster_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+
+## removeSuspiciousStatusFromChatUser
+
+`moderation.removeSuspiciousStatusFromChatUser`
+
+Remove Suspicious Status From Chat User through Twitch Helix. See Twitch's authorization rules for moderator:manage:suspicious_users.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.moderation.removeSuspiciousStatusFromChatUser({ broadcaster_id: '1000', moderator_id: '1002', user_id: '1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: string | null,
+  broadcaster_id?: string | null,
+  moderator_id?: string | null,
+  updated_at?: string | null,
+  status?: string | null,
+  types?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resolveUnbanRequests
+
+`moderation.resolveUnbanRequests`
+
+Resolve Unban Requests through Twitch Helix. See Twitch's authorization rules for moderator:manage:unban_requests.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.moderation.resolveUnbanRequests({
+	broadcaster_id: '1000',
+	moderator_id: '1002',
+	unban_request_id: 'b49be6ce-72f1-4f89-9879-3dc6861cc779',
+	status: 'approved',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+| `unban_request_id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `resolution_text` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  broadcaster_id?: string | null,
+  broadcaster_login?: string | null,
+  broadcaster_name?: string | null,
+  moderator_id?: string | null | null,
+  moderator_login?: string | null | null,
+  moderator_name?: string | null | null,
+  user_id?: string | null,
+  user_login?: string | null,
+  user_name?: string | null,
+  text?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  resolved_at?: string | null | null,
+  resolution_text?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unbanUser
+
+`moderation.unbanUser`
+
+Unban User through Twitch Helix. See Twitch's authorization rules for moderator:manage:banned_users, user:bot.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.moderation.unbanUser({ broadcaster_id: '1000', moderator_id: '1002', user_id: '1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateAutomodSettings
+
+`moderation.updateAutomodSettings`
+
+Update AutoMod Settings through Twitch Helix. See Twitch's authorization rules for moderator:manage:automod_settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.moderation.updateAutomodSettings({ broadcaster_id: '1000', moderator_id: '1002' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+| `aggression` | `number` | No | — |
+| `bullying` | `number` | No | — |
+| `disability` | `number` | No | — |
+| `misogyny` | `number` | No | — |
+| `overall_level` | `number` | No | — |
+| `race_ethnicity_or_religion` | `number` | No | — |
+| `sex_based_terms` | `number` | No | — |
+| `sexuality_sex_or_gender` | `number` | No | — |
+| `swearing` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  broadcaster_id?: string | null,
+  moderator_id?: string | null,
+  overall_level?: number | null | null,
+  disability?: number | null,
+  aggression?: number | null,
+  sexuality_sex_or_gender?: number | null,
+  misogyny?: number | null,
+  bullying?: number | null,
+  swearing?: number | null,
+  race_ethnicity_or_religion?: number | null,
+  sex_based_terms?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateShieldModeStatus
+
+`moderation.updateShieldModeStatus`
+
+Update Shield Mode Status through Twitch Helix. See Twitch's authorization rules for moderator:manage:shield_mode.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.moderation.updateShieldModeStatus({ broadcaster_id: '1000', moderator_id: '1002', is_active: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+| `is_active` | `boolean` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  is_active?: boolean | null,
+  moderator_id?: string | null,
+  moderator_login?: string | null,
+  moderator_name?: string | null,
+  last_activated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## warnChatUser
+
+`moderation.warnChatUser`
+
+Warn Chat User through Twitch Helix. See Twitch's authorization rules for moderator:manage:warnings.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.moderation.warnChatUser({
+	broadcaster_id: '1000',
+	moderator_id: '1002',
+	data: { user_id: '1001', reason: 'Repeated spam in chat' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_id: string,
+  reason: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  broadcaster_id?: string | null,
+  user_id?: string | null,
+  moderator_id?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,221 @@
+---
+title: "Bland AI API: Pathway Folders"
+sidebarTitle: "Pathway Folders"
+description: "Bland AI API reference for Pathway Folders: 6 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`pathwayFolders.create`
+
+Creates a new folder for the authenticated user.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.pathwayFolders.create({ name: 'New Folder' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the new folder. |
+| `parent_folder_id` | `string` | No | The ID of the parent folder, if creating a subfolder. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_id` | `string \| null` | No | The unique identifier of the newly created folder. |
+| `name` | `string \| null` | No | The name of the newly created folder. |
+| `parent_folder_id` | `string \| null \| null` | No | The ID of the parent folder, if applicable. |
+
+
+
+---
+
+## delete
+
+`pathwayFolders.delete`
+
+Deletes a specific folder for the authenticated user. The folder must be empty to be deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.pathwayFolders.delete({ folder_id: 'deleted_folder_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_id` | `string` | Yes | The ID of the folder to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_id` | `string \| null` | No | The ID of the deleted folder. |
+
+
+
+---
+
+## list
+
+`pathwayFolders.list`
+
+Retrieves all folders for the authenticated user, including folder ID, name, and parent folder ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.pathwayFolders.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folders` | `object[] \| null` | No | An array of folder objects. |
+
+<AccordionGroup>
+<Accordion title="folders full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  parent_folder_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPathways
+
+`pathwayFolders.listPathways`
+
+Retrieves all pathways within a specific folder for the authenticated user.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.pathwayFolders.listPathways({ folder_id: 'deleted_folder_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_id` | `string` | Yes | The ID of the folder to retrieve pathways from. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathways` | `object[] \| null` | No | An array of pathway objects within the specified folder. |
+
+<AccordionGroup>
+<Accordion title="pathways full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## movePathway
+
+`pathwayFolders.movePathway`
+
+Moves a pathway to a different folder or to the root level.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.pathwayFolders.movePathway({ pathway_id: 'pathway_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathway_id` | `string` | Yes | The ID of the pathway to move. |
+| `folder_id` | `string` | No | The ID of the destination folder. If null, the pathway will be moved to the root level. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathway_id` | `string \| null` | No | The ID of the moved pathway. |
+| `old_folder_id` | `string \| null` | No | The ID of the original folder. |
+| `new_folder_id` | `string \| null` | No | The ID of the new folder, or null if moved to root level. |
+
+
+
+---
+
+## update
+
+`pathwayFolders.update`
+
+Updates the name of a specific folder for the authenticated user.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.pathwayFolders.update({ folder_id: 'updated_folder_123', name: 'Updated Folder Name' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_id` | `string` | Yes | The ID of the folder to update. |
+| `name` | `string` | Yes | The new name for the folder. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_id` | `string \| null` | No | The unique identifier of the updated folder. |
+| `name` | `string \| null` | No | The updated name of the folder. |
+| `parent_folder_id` | `string \| null \| null` | No | The ID of the parent folder, if applicable. |
+
+
+
+---
+

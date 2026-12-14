@@ -1,0 +1,134 @@
+---
+title: "Digits API: Ledger Parties"
+sidebarTitle: "Ledger Parties"
+description: "Digits API reference for Ledger Parties: 2 `digits.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Digits API reference](/plugins/digits/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`ledgerParties.get`
+
+Get a single ledger party by its ID. Requires scope: `ledger:read`.
+
+**Risk:** `read`
+
+```ts
+await corsair.digits.api.ledgerParties.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `entityId` | `string` | No | Entity's Digits-assigned ID, obtained from entity discovery. Required unless external_id is supplied or the token already identifies the entity. |
+| `entityExternalId` | `string` | No | Entity's caller-assigned ID in the authorizing organization's namespace. Alternative to id for organization-level tokens; not a source or transaction ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `party` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="party full type">
+
+```text
+{
+  id?: {
+    issuer?: string | null,
+    id?: string | null
+  } | null,
+  name?: string | null,
+  email?: string | null,
+  kind?: string | null,
+  description?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  roles?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`ledgerParties.list`
+
+List ledger parties. Requires scope: `ledger:read`.
+
+**Risk:** `read`
+
+```ts
+await corsair.digits.api.ledgerParties.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Optional, case-insensitive name filter |
+| `kinds` | `(UnknownKind \| Person \| Business)[]` | No | Party kinds to include, empty returns all kinds |
+| `roles` | `(UnknownRole \| EntityVendorRole \| EntityCustomerRole \| EntitySupplierRole \| EntityUnspecifiedRole \| InstitutionDebitRole \| InstitutionCreditRole \| PaymentProcessorRole \| FacilitatorRole \| OwnerRole \| EntityShareholderRole \| EntityLiabilitiesRole \| EntityOwedVendorRole \| EntityLenderRole \| EntityAssetRole \| EntityPrepaidVendorRole \| EntityUnpaidCustomerRole \| EntityAssetVendorRole \| EntityOtherIncomeRole \| EntityOtherExpensesRole \| EntityAssetSupplierRole \| EntityProcessorRole \| EntityDebtorRole \| EntityInvesteeRole \| EntityBanksRole \| EntityOtherLiabilitiesRole \| EntityCreditCardsRole \| EntityRevenuePartnerRole)[]` | No | Filter by accounting role. Parties must match at least one requested role and all other supplied filters. Omit to include parties regardless of role. UnknownRole and unrecognized values are not accepted. Vendors span multiple accounting roles; include all vendor-related roles to retrieve the full vendor list. |
+| `limit` | `number` | No | The number of items to return per request. Default and max size is 100. |
+| `cursor` | `string` | No | Cursor for pagination |
+| `createdBefore` | `string` | No | Filter to parties created before this timestamp |
+| `createdAfter` | `string` | No | Filter to parties created after this timestamp |
+| `updatedBefore` | `string` | No | Filter to parties updated before this timestamp |
+| `updatedAfter` | `string` | No | Filter to parties updated after this timestamp |
+| `entityId` | `string` | No | Entity's Digits-assigned ID, obtained from entity discovery. Required unless external_id is supplied or the token already identifies the entity. |
+| `entityExternalId` | `string` | No | Entity's caller-assigned ID in the authorizing organization's namespace. Alternative to id for organization-level tokens; not a source or transaction ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parties` | `object[] \| null` | No | — |
+| `next` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="parties full type">
+
+```text
+{
+  id?: {
+    issuer?: string | null,
+    id?: string | null
+  } | null,
+  name?: string | null,
+  email?: string | null,
+  kind?: string | null,
+  description?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  roles?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  cursor?: string | null,
+  more?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

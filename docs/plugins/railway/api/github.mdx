@@ -1,0 +1,411 @@
+---
+title: "Railway API: Github"
+sidebarTitle: "Github"
+description: "Railway API reference for Github: 11 `railway.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Railway API reference](/plugins/railway/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## prInfo
+
+`github.prInfo`
+
+Get info for a GitHub pull request
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.github.prInfo({ prNumber: 1, serviceId: '00000004-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prNumber` | `number` | Yes | — |
+| `serviceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `additions` | `number \| null` | No | — |
+| `author` | `string \| null` | No | — |
+| `body` | `string \| null` | No | — |
+| `changedFiles` | `number \| null` | No | — |
+| `checks` | `object[] \| null` | No | — |
+| `deletions` | `number \| null` | No | — |
+| `mergeable` | `boolean \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="checks full type">
+
+```text
+{
+  name?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## prInfoResult
+
+`github.prInfoResult`
+
+Get info for a GitHub pull request, including fetch errors
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.github.prInfoResult({ prNumber: 1, serviceId: '00000004-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prNumber` | `number` | Yes | — |
+| `serviceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `string \| null` | No | — |
+| `prInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="prInfo full type">
+
+```text
+{
+  additions?: number | null,
+  author?: string | null,
+  body?: string | null,
+  changedFiles?: number | null,
+  deletions?: number | null,
+  mergeable?: boolean | null,
+  state?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## repoAccessAvailable
+
+`github.repoAccessAvailable`
+
+Checks if user has access to GitHub repository
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.github.repoAccessAvailable({ fullRepoName: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fullRepoName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hasAccess` | `boolean \| null` | No | — |
+| `isPublic` | `boolean \| null` | No | — |
+
+
+
+---
+
+## repos.branches
+
+`github.repos.branches`
+
+Get branches for a GitHub repo that the authenticated user has access to
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.github.repos.branches({ owner: 'example', repo: 'acme/api' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## repos.deploy
+
+`github.repos.deploy`
+
+Deploys a GitHub repo
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.github.repos.deploy({
+	input: { projectId: '00000002-5c1e-4d8a-9f43-2b6e1c0a9d17', repo: 'acme/api' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  branch?: string,
+  environmentId?: string,
+  projectId: string,
+  repo: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string`
+
+
+---
+
+## repos.get
+
+`github.repos.get`
+
+Checks if user has access to GitHub repository
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.github.repos.get({ fullRepoName: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fullRepoName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `defaultBranch` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `fullName` | `string \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `isPrivate` | `boolean \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
+## repos.isNameAvailable
+
+`github.repos.isNameAvailable`
+
+Check if a repo name is available
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.github.repos.isNameAvailable({ fullRepoName: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fullRepoName` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## repos.list
+
+`github.repos.list`
+
+Get a list of repos for a user that Railway has access to
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.github.repos.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  defaultBranch?: string | null,
+  description?: string | null,
+  fullName?: string | null,
+  id?: number | null,
+  installationId?: string | null,
+  isPrivate?: boolean | null,
+  name?: string | null,
+  ownerAvatarUrl?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## repos.update
+
+`github.repos.update`
+
+Updates a GitHub repo through the linked template
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.github.repos.update({
+	input: { environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', projectId: '00000002-5c1e-4d8a-9f43-2b6e1c0a9d17', serviceId: '00000004-5c1e-4d8a-9f43-2b6e1c0a9d17' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  environmentId: string,
+  projectId: string,
+  serviceId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## sshKeys
+
+`github.sshKeys`
+
+Gets SSH public keys from the authenticated user's GitHub account
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.github.sshKeys({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  key?: string | null,
+  title?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## writableScopes
+
+`github.writableScopes`
+
+Get a list of scopes the user has installed the installation to
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.github.writableScopes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `string[]`
+
+
+---
+

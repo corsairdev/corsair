@@ -1,0 +1,391 @@
+---
+title: "Ironclad API: Webhook Subscriptions"
+sidebarTitle: "Webhook Subscriptions"
+description: "Ironclad API reference for Webhook Subscriptions: 6 `ironclad.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Ironclad API reference](/plugins/ironclad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhookSubscriptions.create`
+
+Creates a webhook for the specified events. Send separate requests if you need to create webhooks for multiple target URLs. Each target URL may only have one active registration. OAuth Scope required: `public.webhooks.createWebhooks`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ironclad.api.webhookSubscriptions.create({
+	events: ['workflow_completed'],
+	targetURL: 'https://example.com/ironclad-events',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `events` | `(* \| workflow_launched \| workflow_updated \| workflow_cancelled \| workflow_deleted \| workflow_completed \| workflow_approval_status_changed \| workflow_attribute_updated \| workflow_comment_added \| workflow_comment_removed \| workflow_comment_updated \| workflow_comment_reaction_added \| workflow_comment_reaction_removed \| workflow_counterparty_invite_sent \| workflow_counterparty_invite_revoked \| workflow_documents_added \| workflow_documents_removed \| workflow_documents_updated \| workflow_documents_renamed \| workflow_document_edited \| workflow_changed_turn \| workflow_paused \| workflow_resumed \| workflow_signature_packet_cancelled \| workflow_signature_packet_document_moved \| workflow_signature_packet_fully_signed \| workflow_signature_packet_sent \| workflow_signature_packet_signatures_collected \| workflow_signature_packet_signer_first_viewed \| workflow_signature_packet_signer_viewed \| workflow_signature_packet_uploaded \| workflow_signer_added \| workflow_signer_removed \| workflow_signer_reassigned \| workflow_step_updated \| workflow_roles_assigned \| record_contract_status_changed \| contract_updated \| obligation_created \| obligation_status_changed \| obligation_due_date_changed \| obligation_assignee_changed \| obligation_updated \| obligations_extraction_completed)[] \| (* \| workflow_launched \| workflow_updated \| workflow_cancelled \| workflow_deleted \| workflow_completed \| workflow_approval_status_changed \| workflow_attribute_updated \| workflow_comment_added \| workflow_comment_removed \| workflow_comment_updated \| workflow_comment_reaction_added \| workflow_comment_reaction_removed \| workflow_counterparty_invite_sent \| workflow_counterparty_invite_revoked \| workflow_documents_added \| workflow_documents_removed \| workflow_documents_updated \| workflow_documents_renamed \| workflow_document_edited \| workflow_changed_turn \| workflow_paused \| workflow_resumed \| workflow_signature_packet_cancelled \| workflow_signature_packet_document_moved \| workflow_signature_packet_fully_signed \| workflow_signature_packet_sent \| workflow_signature_packet_signatures_collected \| workflow_signature_packet_signer_first_viewed \| workflow_signature_packet_signer_viewed \| workflow_signature_packet_uploaded \| workflow_signer_added \| workflow_signer_removed \| workflow_signer_reassigned \| workflow_step_updated \| workflow_roles_assigned \| record_contract_status_changed \| obligation_created \| obligation_status_changed \| obligation_due_date_changed \| obligation_assignee_changed \| obligation_updated \| obligations_extraction_completed)[]` | Yes | — |
+| `targetURL` | `string` | Yes | The HTTPS URL that receives webhook event payloads. |
+| `name` | `string` | No | A human-readable name for the webhook. Defaults to the target URL when not set. |
+| `description` | `string` | No | An optional human-readable description for the webhook. |
+| `status` | `enabled \| disabled` | No | The status of the webhook. A `disabled` webhook is not triggered. |
+| `filters` | `object` | No | Per-subscription filtering for `contract_updated`. A contract change is delivered when its record type is one of `recordTypeIds` AND its workflow stage is one of `stages`. Required when `events` includes `contract_updated`. |
+| `payload` | `object` | No | Payload shaping for `contract_updated`, separate from filtering. |
+| `deliveryMode` | `batched \| single \| batched` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  recordTypeIds: string[],
+  stages: (create | review | sign | archive | completed | cancelled | paused | imported)[]
+}
+```
+</Accordion>
+
+<Accordion title="payload full type">
+
+```text
+{
+  includeProperties?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  events?: string[] | null,
+  targetURL?: string | null,
+  name?: string | null,
+  description?: string | null,
+  companyId?: string | null,
+  status?: string | null,
+  statusLastUpdatedAt?: string | null,
+  statusLastUpdatedBy?: string | null,
+  consecutiveFailureCount?: number | null,
+  firstConsecutiveFailure?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  updatedBy?: string | null,
+  filters?: {
+    recordTypeIds?: string[] | null,
+    stages?: string[] | null
+  } | null,
+  payload?: {
+    includeProperties?: string[] | null
+  } | null,
+  deliveryMode?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`webhookSubscriptions.delete`
+
+Delete a specific webhook. OAuth Scope required: `public.webhooks.deleteWebhooks`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ironclad.api.webhookSubscriptions.delete({ id: '611fbd699f4a33b41d9f8295' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `id` | `string` | Yes | The unique identifier of the webhook |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Ironclad accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`webhookSubscriptions.get`
+
+View the data associated with a specific webhook. OAuth Scope required: `public.webhooks.readWebhooks`.
+
+**Risk:** `read`
+
+```ts
+await corsair.ironclad.api.webhookSubscriptions.get({ id: '611fbd699f4a33b41d9f8295' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `id` | `string` | Yes | The unique identifier of the webhook |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique ID of the webhook |
+| `events` | `string[] \| null` | No | Array of events to which webhook is subscribed to. |
+| `targetURL` | `string \| null` | No | Target URL to which the webhook is called. |
+| `name` | `string \| null` | No | Human-readable name of the webhook. Defaults to the target URL when not provided. |
+| `description` | `string \| null` | No | Optional human-readable description of the webhook. |
+| `companyId` | `string \| null` | No | Unique ID of the Ironclad company instance to which the webhook belongs to. |
+| `status` | `string \| null` | No | The status of the webhook. If the status is `disabled`, the webhook will not be triggered. |
+| `statusLastUpdatedAt` | `string \| null` | No | The timestamp of the most recent status change in ISO 8601 format. |
+| `statusLastUpdatedBy` | `string \| null` | No | The user or system ID that made the most recent status change. |
+| `consecutiveFailureCount` | `number \| null` | No | The number of consecutive failed deliveries of the webhook. After a certain number of consecutive failures over a certain period of time, the webhook will be disabled. See [more](https://developer.ironcladapp.com/reference/webhook-deactivation). |
+| `firstConsecutiveFailure` | `string \| null` | No | The timestamp of the first consecutive failure of the webhook in ISO 8601 format. |
+| `createdAt` | `string \| null` | No | The timestamp the webhook was created, in ISO 8601 format. |
+| `updatedAt` | `string \| null` | No | The timestamp the webhook was most recently updated, in ISO 8601 format. |
+| `updatedBy` | `string \| null` | No | The user or system ID that made the most recent update. |
+| `filters` | `object \| null` | No | Per-subscription filtering for `contract_updated`. A contract change is delivered when its record type is one of `recordTypeIds` AND its workflow stage is one of `stages`. Required when `events` includes `contract_updated`. |
+| `payload` | `object \| null` | No | Payload shaping for `contract_updated`, separate from filtering. |
+| `deliveryMode` | `string \| null` | No | How event payloads are framed. `single` sends one event object per POST; `batched` delivers events as a JSON array, each element carrying an `eventId` to deduplicate on, and is required for `contract_updated`. Subscriptions without a delivery mode behave as `single`. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  recordTypeIds?: string[] | null,
+  stages?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payload full type">
+
+```text
+{
+  includeProperties?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVerificationKey
+
+`webhookSubscriptions.getVerificationKey`
+
+View the verification key for webhook security implementations.
+
+**Risk:** `read`
+
+```ts
+await corsair.ironclad.api.webhookSubscriptions.getVerificationKey({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+
+
+
+**Output:** `string`
+
+
+---
+
+## list
+
+`webhookSubscriptions.list`
+
+View all webhooks associated with a specific company with filtering available via query parameters. OAuth Scope required: `public.webhooks.readWebhooks`.
+
+**Risk:** `read`
+
+```ts
+await corsair.ironclad.api.webhookSubscriptions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `page` | `number` | No | The page number used when paginating through a list of results. |
+| `pageSize` | `number` | No | A limit of the number of results to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `pageSize` | `number \| null` | No | — |
+| `list` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id?: string | null,
+  events?: string[] | null,
+  targetURL?: string | null,
+  name?: string | null,
+  description?: string | null,
+  companyId?: string | null,
+  status?: string | null,
+  statusLastUpdatedAt?: string | null,
+  statusLastUpdatedBy?: string | null,
+  consecutiveFailureCount?: number | null,
+  firstConsecutiveFailure?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  updatedBy?: string | null,
+  filters?: {
+    recordTypeIds?: string[] | null,
+    stages?: string[] | null
+  } | null,
+  payload?: {
+    includeProperties?: string[] | null
+  } | null,
+  deliveryMode?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhookSubscriptions.update`
+
+Update the data associated with a specific webhook. OAuth Scope required: `public.webhooks.updateWebhooks`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ironclad.api.webhookSubscriptions.update({ id: '611fbd699f4a33b41d9f8295', targetURL: 'https://example.com/ironclad-events' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `id` | `string` | Yes | The unique identifier of the webhook |
+| `events` | `(* \| workflow_launched \| workflow_updated \| workflow_cancelled \| workflow_deleted \| workflow_completed \| workflow_approval_status_changed \| workflow_attribute_updated \| workflow_comment_added \| workflow_comment_removed \| workflow_comment_updated \| workflow_comment_reaction_added \| workflow_comment_reaction_removed \| workflow_counterparty_invite_sent \| workflow_counterparty_invite_revoked \| workflow_documents_added \| workflow_documents_removed \| workflow_documents_updated \| workflow_documents_renamed \| workflow_document_edited \| workflow_changed_turn \| workflow_paused \| workflow_resumed \| workflow_signature_packet_cancelled \| workflow_signature_packet_document_moved \| workflow_signature_packet_fully_signed \| workflow_signature_packet_sent \| workflow_signature_packet_signatures_collected \| workflow_signature_packet_signer_first_viewed \| workflow_signature_packet_signer_viewed \| workflow_signature_packet_uploaded \| workflow_signer_added \| workflow_signer_removed \| workflow_signer_reassigned \| workflow_step_updated \| workflow_roles_assigned \| record_contract_status_changed \| contract_updated \| obligation_created \| obligation_status_changed \| obligation_due_date_changed \| obligation_assignee_changed \| obligation_updated \| obligations_extraction_completed)[]` | No | The event types that trigger the webhook. Use `*` to receive all events (`contract_updated` excepted), although we don't recommend this, especially for environments with higher volume. |
+| `targetURL` | `string` | No | The HTTPS URL that receives webhook event payloads. |
+| `name` | `string` | No | A human-readable name for the webhook. Defaults to the target URL when not set. |
+| `description` | `string` | No | An optional human-readable description for the webhook. |
+| `status` | `enabled \| disabled` | No | The status of the webhook. A `disabled` webhook is not triggered. |
+| `filters` | `object` | No | Per-subscription filtering for `contract_updated`. A contract change is delivered when its record type is one of `recordTypeIds` AND its workflow stage is one of `stages`. Required when `events` includes `contract_updated`. |
+| `payload` | `object` | No | Payload shaping for `contract_updated`, separate from filtering. |
+| `deliveryMode` | `single \| batched` | No | How event payloads are framed. `single` sends one event object per POST; `batched` delivers events as a JSON array, each element carrying an `eventId` to deduplicate on, and is required for `contract_updated`. Subscriptions without a delivery mode behave as `single`. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  recordTypeIds: string[],
+  stages: (create | review | sign | archive | completed | cancelled | paused | imported)[]
+}
+```
+</Accordion>
+
+<Accordion title="payload full type">
+
+```text
+{
+  includeProperties?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  events?: string[] | null,
+  targetURL?: string | null,
+  name?: string | null,
+  description?: string | null,
+  companyId?: string | null,
+  status?: string | null,
+  statusLastUpdatedAt?: string | null,
+  statusLastUpdatedBy?: string | null,
+  consecutiveFailureCount?: number | null,
+  firstConsecutiveFailure?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  updatedBy?: string | null,
+  filters?: {
+    recordTypeIds?: string[] | null,
+    stages?: string[] | null
+  } | null,
+  payload?: {
+    includeProperties?: string[] | null
+  } | null,
+  deliveryMode?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,524 @@
+---
+title: "Plaid API: Wallet"
+sidebarTitle: "Wallet"
+description: "Plaid API reference for Wallet: 6 `plaid.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Plaid API reference](/plugins/plaid/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`wallet.create`
+
+Create an e-wallet (POST /wallet/create).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.wallet.create({ iso_currency_code: 'GBP' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `iso_currency_code` | `GBP \| EUR` | Yes | An ISO-4217 currency code, used with e-wallets and transactions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `wallet_id` | `string \| null` | No | A unique ID identifying the e-wallet |
+| `balance` | `object \| null` | No | An object representing the e-wallet balance |
+| `numbers` | `object \| null` | No | An object representing the e-wallet account numbers |
+| `recipient_id` | `string \| null` | No | The ID of the recipient that corresponds to the e-wallet account numbers |
+| `status` | `string \| null` | No | The status of the wallet. `UNKNOWN`: The wallet status is unknown. `ACTIVE`: The wallet is active and ready to send money to and receive money from. `CLOSED`: The wallet is closed. Transactions to or from this wallet will fail. `BLOCKED`: The wallet is blocked by the payment provider. Transactions to or from this wallet will fail. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="balance full type">
+
+```text
+{
+  iso_currency_code?: string | null,
+  current?: number | null,
+  available?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="numbers full type">
+
+```text
+{
+  bacs?: {
+    account?: string | null,
+    sort_code?: string | null
+  } | null | null,
+  international?: {
+    iban?: string | null,
+    bic?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`wallet.get`
+
+Fetch an e-wallet (POST /wallet/get).
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.wallet.get({ wallet_id: 'wallet-id-production-53e58b32-fc1c-46fe-bbd6-e584b27a88' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `wallet_id` | `string` | Yes | The ID of the e-wallet |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `wallet_id` | `string \| null` | No | A unique ID identifying the e-wallet |
+| `balance` | `object \| null` | No | An object representing the e-wallet balance |
+| `numbers` | `object \| null` | No | An object representing the e-wallet account numbers |
+| `recipient_id` | `string \| null` | No | The ID of the recipient that corresponds to the e-wallet account numbers |
+| `status` | `string \| null` | No | The status of the wallet. `UNKNOWN`: The wallet status is unknown. `ACTIVE`: The wallet is active and ready to send money to and receive money from. `CLOSED`: The wallet is closed. Transactions to or from this wallet will fail. `BLOCKED`: The wallet is blocked by the payment provider. Transactions to or from this wallet will fail. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="balance full type">
+
+```text
+{
+  iso_currency_code?: string | null,
+  current?: number | null,
+  available?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="numbers full type">
+
+```text
+{
+  bacs?: {
+    account?: string | null,
+    sort_code?: string | null
+  } | null | null,
+  international?: {
+    iban?: string | null,
+    bic?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`wallet.list`
+
+Fetch a list of e-wallets.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.wallet.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `iso_currency_code` | `GBP \| EUR` | No | An ISO-4217 currency code, used with e-wallets and transactions. |
+| `cursor` | `string` | No | A base64 value representing the latest e-wallet that has already been requested. Set this to `next_cursor` received from the previous `/wallet/list` request. If provided, the response will only contain e-wallets created before that e-wallet. If omitted, the response will contain e-wallets starting from the most recent, and in descending order. |
+| `count` | `number` | No | The number of e-wallets to fetch |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `wallets` | `object[] \| null` | No | An array of e-wallets |
+| `next_cursor` | `string \| null` | No | Cursor used for fetching e-wallets created before the latest e-wallet provided in this response |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="wallets full type">
+
+```text
+{
+  wallet_id?: string | null,
+  balance?: {
+    iso_currency_code?: string | null,
+    current?: number | null,
+    available?: number | null
+  } | null,
+  numbers?: {
+    bacs?: {
+      account?: string | null,
+      sort_code?: string | null
+    } | null | null,
+    international?: {
+      iban?: string | null,
+      bic?: string | null
+    } | null | null
+  } | null,
+  recipient_id?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transaction.execute
+
+`wallet.transaction.execute`
+
+Execute a transaction using an e-wallet.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.wallet.transaction.execute({
+	idempotency_key: '4f564531-52a7-417d-a658-55d2a531104b',
+	wallet_id: 'wallet-id-production-53e58b32-fc1c-46fe-bbd6-e584b27a88',
+	counterparty: {
+		name: 'Sample Program',
+		numbers: {},
+	},
+	amount: { iso_currency_code: 'GBP', value: 1 },
+	reference: 'ref00001',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | Yes | A random key provided by the client, per unique wallet transaction. Maximum of 128 characters. The API supports idempotency for safely retrying requests without accidentally performing the same operation twice. If a request to execute a wallet transaction fails due to a network connection error, then after a minimum delay of one minute, you can retry the request with the same idempotency key to guarantee that only a single wallet transaction is created. If the request was successfully processed, it will prevent any transaction that uses the same idempotency key, and was received within 48 hours of the first request, from being processed. |
+| `wallet_id` | `string` | Yes | The ID of the e-wallet to debit from |
+| `counterparty` | `object` | Yes | An object representing the e-wallet transaction's counterparty |
+| `amount` | `object` | Yes | The amount and currency of a transaction |
+| `user_id` | `string` | No | The `user_id` of the end user the transaction is for, as returned by [`/user/create`](https://plaid.com/docs/api/users/#usercreate). The user must have a `name` and either an email address or a phone number. Required for new integrations. |
+| `reference` | `string` | Yes | A reference for the transaction. This must be a string of 6 to 18 characters containing only letters, numbers, and spaces. Ensure that the `reference` field is unique for each transaction. |
+| `originating_fund_source` | `object \| null` | No | The original source of the funds. This field is required by local regulation for certain businesses (e.g. money remittance) to send payouts to recipients in the EU and UK. |
+
+<AccordionGroup>
+<Accordion title="counterparty full type">
+
+```text
+{
+  name: string,
+  numbers: {
+    bacs?: {
+      account?: string,
+      sort_code?: string
+    },
+    international?: {
+      iban?: string
+    } | null
+  },
+  address?: {
+    street: string[],
+    city: string,
+    postal_code: string,
+    country: string
+  } | null,
+  date_of_birth?: string | null,
+  holder_category?: personal | business,
+  is_verified?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="amount full type">
+
+```text
+{
+  iso_currency_code: GBP | EUR,
+  value: number
+}
+```
+</Accordion>
+
+<Accordion title="originating_fund_source full type">
+
+```text
+{
+  full_name: string,
+  address: {
+    street: string[],
+    city: string,
+    postal_code: string,
+    country: string
+  } | null,
+  account_number: string,
+  bic: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `string \| null` | No | A unique ID identifying the transaction |
+| `status` | `string \| null` | No | The status of the transaction. `AUTHORISING`: The transaction is being processed for validation and compliance. `INITIATED`: The transaction has been initiated and is currently being processed. `EXECUTED`: The transaction has been successfully executed and is considered complete. This is only applicable for debit transactions. `SETTLED`: The transaction has settled and funds are available for use. This is only applicable for credit transactions. A transaction will typically settle within seconds to several days, depending on which payment rail is used. `FAILED`: The transaction failed to process successfully. This is a terminal status. `BLOCKED`: The transaction has been blocked for violating compliance rules. This is a terminal status. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## transaction.get
+
+`wallet.transaction.get`
+
+Fetch an e-wallet transaction.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.wallet.transaction.get({ transaction_id: 'wallet-transaction-id-production-53e58b32-fc1c-46fe-bbd6-e584b27a88' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `string` | Yes | The ID of the transaction to fetch |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `string \| null` | No | A unique ID identifying the transaction |
+| `wallet_id` | `string \| null` | No | The ID of the e-wallet that this transaction is associated with. |
+| `reference` | `string \| null` | No | A reference for the transaction |
+| `type` | `string \| null` | No | The type of the transaction. The supported transaction types that are returned are: `BANK_TRANSFER:` a transaction which credits an e-wallet through an external bank transfer. `PAYOUT:` a transaction which debits an e-wallet by disbursing funds to a counterparty. `PIS_PAY_IN:` a payment which credits an e-wallet through Plaid's Payment Initiation Services (PIS) APIs. For more information see the [Payment Initiation endpoints](https://plaid.com/docs/api/products/payment-initiation/). `REFUND:` a transaction which debits an e-wallet by refunding a previously initiated payment made through Plaid's [PIS APIs](https://plaid.com/docs/api/products/payment-initiation/). `FUNDS_SWEEP`: an automated transaction which debits funds from an e-wallet to a designated client-owned account. `RETURN`: an automated transaction where a debit transaction was reversed and money moved back to originating account. `RECALL`: a transaction where the sending bank has requested the return of funds due to a fraud claim, technical error, or other issue associated with the payment. `ACCOUNT_FUNDING`: an incoming transfer from an allowlisted account. Not automatically refunded. `AUTO_REFUND`: an outgoing refund automatically initiated by Plaid in response to an unexpected `BANK_TRANSFER`. `TRANSFER_OUT`: a transaction that debits an e-wallet and cannot be classified under another category, typically initiated by a non-Plaid flow due to technical errors, FPS timeouts, or other payment-related issues. |
+| `scheme` | `string \| null \| null` | No | The payment scheme used to execute this transaction. This is present only for transaction types `PAYOUT` and `REFUND`. `FASTER_PAYMENTS`: The standard payment scheme within the UK. `SEPA_CREDIT_TRANSFER`: The standard payment to a beneficiary within the SEPA area. `SEPA_CREDIT_TRANSFER_INSTANT`: Instant payment to a beneficiary within the SEPA area. |
+| `amount` | `object \| null` | No | The amount and currency of a transaction |
+| `counterparty` | `object \| null` | No | An object representing the e-wallet transaction's counterparty |
+| `status` | `string \| null` | No | The status of the transaction. `AUTHORISING`: The transaction is being processed for validation and compliance. `INITIATED`: The transaction has been initiated and is currently being processed. `EXECUTED`: The transaction has been successfully executed and is considered complete. This is only applicable for debit transactions. `SETTLED`: The transaction has settled and funds are available for use. This is only applicable for credit transactions. A transaction will typically settle within seconds to several days, depending on which payment rail is used. `FAILED`: The transaction failed to process successfully. This is a terminal status. `BLOCKED`: The transaction has been blocked for violating compliance rules. This is a terminal status. |
+| `created_at` | `string \| null` | No | Timestamp when the transaction was created, in [ISO 8601](https://wikipedia.org/wiki/ISO_8601) format. |
+| `last_status_update` | `string \| null` | No | The date and time of the last time the `status` was updated, in ISO 8601 format |
+| `payee_verification_status` | `string \| null \| null` | No | Result of payee verification check for EUR and GBP payouts. Payee verification checks whether the payee name provided matches the account holder name at the destination institution. `FULL_MATCH`: The payee name fully matches the account holder. `PARTIAL_MATCH`: The payee name partially matches the account holder. `NO_MATCH`: The payee name does not match the account holder. `ERROR`: An error occurred during payee verification. `CHECK_NOT_POSSIBLE`: Payee verification could not be performed. This field is only populated for applicable EUR and GBP payout transactions and will be `null` for other transaction types. |
+| `payment_id` | `string \| null \| null` | No | The payment id that this transaction is associated with, if any. This is present only for transaction types `PIS_PAY_IN` and `REFUND`. |
+| `failure_reason` | `string \| null \| null` | No | The error code of a failed transaction. Error codes include: `EXTERNAL_SYSTEM`: The transaction was declined by an external system. `EXPIRED`: The transaction request has expired. `CANCELLED`: The transaction request was rescinded. `INVALID`: The transaction did not meet certain criteria, such as an inactive account or no valid counterparty, etc. `ACCOUNT_INVALID`: The transaction could not be processed because the wallet account is invalid or inactive. `AUTHENTICATION_FAILED`: The transaction could not be processed because authentication with the wallet provider failed. `UNKNOWN`: The transaction was unsuccessful, but the exact cause is unknown. |
+| `error` | `object \| null` | No | Errors are identified by `error_code` and categorized by `error_type`. Use these in preference to HTTP status codes to identify and handle specific errors. HTTP status codes are set and provide the broadest categorization of errors: 4xx codes are for developer- or user-related errors, and 5xx codes are for Plaid-related errors, and the status will be 2xx in non-error cases. An Item with a non-`null` error object will only be part of an API response when calling `/item/get` to view Item status. Otherwise, error fields will be `null` if no error has occurred; if an error has occurred, an error code will be returned instead. |
+| `related_transactions` | `object[] \| null` | No | A list of wallet transactions that this transaction is associated with, if any. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  iso_currency_code?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="counterparty full type">
+
+```text
+{
+  name?: string | null,
+  numbers?: {
+    bacs?: {
+      account?: string | null,
+      sort_code?: string | null
+    } | null,
+    international?: {
+      iban?: string | null
+    } | null | null
+  } | null,
+  address?: {
+    street?: string[] | null,
+    city?: string | null,
+    postal_code?: string | null,
+    country?: string | null
+  } | null | null,
+  date_of_birth?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  error_type?: string | null,
+  error_code?: string | null,
+  error_code_reason?: string | null | null,
+  error_message?: string | null,
+  display_message?: string | null | null,
+  request_id?: string | null,
+  causes?: any[] | null,
+  status?: number | null | null,
+  documentation_url?: string | null,
+  suggested_action?: string | null | null,
+  required_account_subtypes?: string[] | null,
+  provided_account_subtypes?: string[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="related_transactions full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transaction.list
+
+`wallet.transaction.list`
+
+List e-wallet transactions.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.wallet.transaction.list({ wallet_id: 'wallet-id-production-53e58b32-fc1c-46fe-bbd6-e584b27a88' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `wallet_id` | `string` | Yes | The ID of the e-wallet to fetch transactions from |
+| `cursor` | `string` | No | A value representing the latest transaction to be included in the response. Set this from `next_cursor` received in the previous `/wallet/transaction/list` request. If provided, the response will only contain that transaction and transactions created before it. If omitted, the response will contain transactions starting from the most recent, and in descending order by the `created_at` time. |
+| `count` | `number` | No | The number of transactions to fetch |
+| `options` | `object \| null` | No | Additional wallet transaction options |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  start_time?: string,
+  end_time?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactions` | `object[] \| null` | No | An array of transactions of an e-wallet, associated with the given `wallet_id` |
+| `next_cursor` | `string \| null` | No | The value that, when used as the optional `cursor` parameter to `/wallet/transaction/list`, will return the corresponding transaction as its first entry. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="transactions full type">
+
+```text
+{
+  transaction_id?: string | null,
+  wallet_id?: string | null,
+  reference?: string | null,
+  type?: string | null,
+  scheme?: string | null | null,
+  amount?: {
+    iso_currency_code?: string | null,
+    value?: number | null
+  } | null,
+  counterparty?: {
+    name?: string | null,
+    numbers?: {
+      bacs?: {
+        account?: string | null,
+        sort_code?: string | null
+      } | null,
+      international?: {
+        iban?: string | null
+      } | null | null
+    } | null,
+    address?: {
+      street?: string[] | null,
+      city?: string | null,
+      postal_code?: string | null,
+      country?: string | null
+    } | null | null,
+    date_of_birth?: string | null | null
+  } | null,
+  status?: string | null,
+  created_at?: string | null,
+  last_status_update?: string | null,
+  payee_verification_status?: string | null | null,
+  payment_id?: string | null | null,
+  failure_reason?: string | null | null,
+  error?: {
+    error_type?: string | null,
+    error_code?: string | null,
+    error_code_reason?: string | null | null,
+    error_message?: string | null,
+    display_message?: string | null | null,
+    request_id?: string | null,
+    causes?: any[] | null,
+    status?: number | null | null,
+    documentation_url?: string | null,
+    suggested_action?: string | null | null,
+    required_account_subtypes?: string[] | null,
+    provided_account_subtypes?: string[] | null
+  } | null | null,
+  related_transactions?: {
+    id?: string | null,
+    type?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,75 @@
+---
+title: "Procore API: Coordination Issue Potential Assignees"
+sidebarTitle: "Coordination Issue Potential Assignees"
+description: "Procore API reference for Coordination Issue Potential Assignees: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listAssignableUsers
+
+`coordinationIssuePotentialAssignees.listAssignableUsers`
+
+List Coordination Issue Assignable Users. Lists potential assignees for Coordination Issues. Use the optional `min_access_level` query parameter to filter which project users (by access level on the Coordination Issues domain) are included; see that parameter for allowed values and default behavior. Results are sorted by first name, then last name. Use `filters[search]` and `filters[id][]` with `page` and `per_page` to page through large projects.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.coordinationIssuePotentialAssignees.listAssignableUsers({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `min_access_level` | `admin \| standard \| read_only` | No | Minimum project access level for users included in the assignee list for the Coordination Issues domain. `admin` limits results to Admin (plus project admins per server rules). `standard` includes Standard and Admin. `read_only` includes Read Only, Standard, and Admin. If omitted or not recognized, the response uses the same set as `standard`. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  search?: string,
+  id?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  login?: string | number | null,
+  company_name?: string | number | null | null,
+  locale?: string | number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

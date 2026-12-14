@@ -1,0 +1,253 @@
+---
+title: "Holded API: Shift Calendars"
+sidebarTitle: "Shift Calendars"
+description: "Holded API reference for Shift Calendars: 6 `holded.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Holded API reference](/plugins/holded/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`shiftCalendars.create`
+
+Required permission: `team:shifts.write` Creates a shift calendar. It is created empty — no shifts are assigned yet. A workplace and members can optionally be set at creation time, and changed later via PUT.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.shiftCalendars.create({ name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Calendar name. |
+| `workplace_id` | `string \| null` | No | Workplace this calendar belongs to. Optional — a calendar can exist without a workplace. |
+| `employee_ids` | `string[]` | No | Employees to assign to this calendar (must exist in the same account). Optional — a calendar can be created without any member. |
+| `image` | `string \| null` | No | Optional calendar image as a base64 data URI (e.g. "data:image/png;base64,..."), JPEG/PNG/WEBP/GIF, max 5 MB. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`shiftCalendars.delete`
+
+Required permission: `team:shifts.write` Deletes a shift calendar. If it was published, its assigned shifts are flagged as deleted instead of being removed. If it was a draft, they are deleted along with it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.shiftCalendars.delete({ calendarId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | Yes | Shift calendar ID (24-character hexadecimal ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`shiftCalendars.get`
+
+Required permission: `team:shifts.read` Returns a single shift calendar with its name, workplace, image, assigned members and publication status. The scheduling matrix (calendar x week) is not part of this endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.shiftCalendars.get({ calendarId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | Yes | Shift calendar ID (24-character hexadecimal ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  image?: string | null | null,
+  status?: string | null,
+  workplace_id?: string | null | null,
+  employee_ids?: string[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`shiftCalendars.list`
+
+Required permission: `team:shifts.read` Returns the shift calendars configured in your account. The list is not paginated: a calendar maps roughly one-to-one with a workplace, so the cardinality per account is small.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.shiftCalendars.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    employee_count?: number | null
+  }[] | null,
+  cursor?: string | null | null,
+  has_more?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## publish
+
+`shiftCalendars.publish`
+
+Required permission: `team:shifts.write` Publishes pending shift assignments and emails affected employees. Publishing a calendar with no pending changes has no side effects.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.shiftCalendars.publish({ calendarId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | Yes | Shift calendar ID (24-character hexadecimal ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  image?: string | null | null,
+  status?: string | null,
+  workplace_id?: string | null | null,
+  employee_ids?: string[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`shiftCalendars.update`
+
+Required permission: `team:shifts.write` Updates a shift calendar's name, workplace, members and image. `employee_ids` and `workplace_id` fully replace the existing values — omit them to clear, or send the complete desired list/value. Removing a member from an already published calendar archives their published shifts instead of deleting them.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.shiftCalendars.update({ calendarId: '507f1f77bcf86cd799439011', name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | Yes | Shift calendar ID (24-character hexadecimal ObjectId) |
+| `name` | `string` | Yes | Calendar name. |
+| `workplace_id` | `string \| null` | No | Workplace this calendar belongs to. Omit or set to null to leave the calendar without a workplace. |
+| `employee_ids` | `string[]` | No | Complete list of employees assigned to this calendar (must exist in the same account). This replaces the previous list — any employee missing from it is unassigned. |
+| `image` | `string \| null` | No | New calendar image as a base64 data URI (e.g. "data:image/png;base64,..."), JPEG/PNG/WEBP/GIF, max 5 MB. Replaces the current image when provided. |
+| `remove_image` | `boolean` | No | Set to true to remove the current image. Ignored when "image" is provided. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---

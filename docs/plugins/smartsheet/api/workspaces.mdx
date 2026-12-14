@@ -1,0 +1,377 @@
+---
+title: "Smartsheet API: Workspaces"
+sidebarTitle: "Workspaces"
+description: "Smartsheet API reference for Workspaces: 8 `smartsheet.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Smartsheet API reference](/plugins/smartsheet/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## copy
+
+`workspaces.copy`
+
+Copy workspace. Copies a workspace. To copy elements beyond the workspace structure, use the `include` query parameter.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsheet.api.workspaces.copy({ workspaceId: 7116448184199044 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | ID of the workspace being accessed. |
+| `include` | `all \| attachments \| brand \| cellLinks \| data \| discussions \| filters \| forms \| ruleRecipients \| rules \| shares` | No | A comma-separated list of elements to include: - `"all"` - doesn't include `"rules"` and `"attachments"` - `"attachments"` - `"brand"` - `"cellLinks"` - includes cross-sheet references - `"data"` - includes formatting - `"discussions"` - includes comments - `"filters"` - `"forms"` - `"ruleRecipients"` - requires `"rules"` - `"rules"` - `"shares"` **Important:** This operation doesn't copy cell history. &gt; **Important:** `"all"` doesn't copy automation rules or their recipients, even if you also specify `"rules"` and `"ruleRecipients"`. To copy automation rules and recipients, specify `"rules"` and `"attachments"`, but omit `"all"`. For example, `include=rules,ruleRecipients`. |
+| `skipRemap` | `cellLinks \| reports \| sheetHyperlinks \| sights` | No | A comma-separated list of references to NOT re-map for the newly created folder. |
+| `newName` | `string` | No | Name of the newly created workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the request was successful. |
+| `resultCode` | `number \| null` | No | * '0' Success |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  accessLevel?: string | null,
+  permalink?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`workspaces.create`
+
+Create workspace. Creates a new workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsheet.api.workspaces.create({ name: 'New workspace' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Workspace name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the request was successful. |
+| `resultCode` | `number \| null` | No | * '0' Success |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  accessLevel?: string | null,
+  permalink?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createFolder
+
+`workspaces.createFolder`
+
+Create folder in workspace. Creates a new folder in the workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsheet.api.workspaces.createFolder({ workspaceId: 7116448184199044 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | ID of the workspace being accessed. |
+| `name` | `string` | No | Folder name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the request was successful. |
+| `resultCode` | `number \| null` | No | * '0' Success |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  permalink?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`workspaces.delete`
+
+Delete workspace. Deletes a workspace.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smartsheet.api.workspaces.delete({ workspaceId: 7116448184199044 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | ID of the workspace being accessed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+
+
+
+---
+
+## getMetadata
+
+`workspaces.getMetadata`
+
+Get workspace metadata. Gets the metadata of a workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.workspaces.getMetadata({ workspaceId: 7116448184199044 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | The ID of the workspace |
+| `include` | `source` | No | A comma-separated list of optional elements to include in the response: * **source** - adds the Source object indicating which object this resource was created from, if any |
+| `numericDates` | `boolean` | No | Set to `true` to use Unix timestamps--milliseconds since the Epoch (January 1, 1970, UTC)--for all date/time fields. **Important:** If you're also specifying date criteria (such as a modified since date) using another input parameter, use the same date format you're specifying here. |
+| `accessApiLevel` | `number` | No | Allows COMMENTER access for inputs and return values. For backwards-compatibility, VIEWER is the default. For example, to see whether a user has COMMENTER access for a sheet, use accessApiLevel=1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Workspace ID. |
+| `name` | `string \| null` | No | Workspace name. |
+| `permalink` | `string \| null` | No | URL to the workspace in Smartsheet. |
+| `createdAt` | `string \| number \| null` | No | — |
+| `modifiedAt` | `string \| number \| null` | No | — |
+| `accessLevel` | `string & any \| null` | No | — |
+
+
+
+---
+
+## list
+
+`workspaces.list`
+
+List workspaces. Retrieves a list of workspaces that the user has access to. It returns metadata for the workspaces only and doesn't include nested sub-structures.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.workspaces.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accessApiLevel` | `number` | No | Allows COMMENTER access for inputs and return values. For backwards-compatibility, VIEWER is the default. For example, to see whether a user has COMMENTER access for a sheet, use accessApiLevel=1. |
+| `maxItems` | `number` | No | Request query parameter used in ListWorkspaces endpoints that support token based pagination. The maximum amount of items to return in the response. The default and minimum are 100. |
+| `lastKey` | `string` | No | The lastKey token returned from the previous page of results. If not specified, the first page of results is returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastKey` | `string \| null` | No | A token that is used to retrieve the next page of results when passed as the `lastKey` query parameter. This value will be absent when there are no further pages. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  accessLevel?: string | null,
+  permalink?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listChildren
+
+`workspaces.listChildren`
+
+List workspace children. Retrieves a paginated list of immediate child resources within a specified workspace. **Key Characteristics** - **Shallow representation:** It returns metadata for the direct children only, rather than the full content or nested sub-structures.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.workspaces.listChildren({ workspaceId: 7116448184199044 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | The ID of the workspace |
+| `childrenResourceTypes` | `sheets \| reports \| sights \| folders \| templates` | No | A comma-separated list of the child types to include in the response. When `templates` is included, you must also include `sheets` in `childrenResourceTypes` since templates are sheet templates. |
+| `include` | `source \| ownerInfo` | No | A comma-separated list of optional elements to include in the response: * **source** - adds the Source object indicating which object this resource was created from, if any * **ownerInfo** Returns the user with owner permissions, or the user with admin permissions if there is no owner assigned. If no owner or admins are assigned, the Plan Asset Admin is returned. If no Plan Asset Admin is assigned, the System Admin is returned. If no owner or admins are available, no owner info data is returned. |
+| `numericDates` | `boolean` | No | Set to `true` to use Unix timestamps--milliseconds since the Epoch (January 1, 1970, UTC)--for all date/time fields. **Important:** If you're also specifying date criteria (such as a modified since date) using another input parameter, use the same date format you're specifying here. |
+| `accessApiLevel` | `number` | No | Allows COMMENTER access for inputs and return values. For backwards-compatibility, VIEWER is the default. For example, to see whether a user has COMMENTER access for a sheet, use accessApiLevel=1. |
+| `lastKey` | `string` | No | The lastKey token returned from the previous page of results. If not specified, the first page of results is returned. |
+| `maxItems` | `number` | No | The maximum number of items to return in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of assets of the requested type in this folder. |
+| `lastKey` | `string \| null` | No | A token that is used to retrieve the next page of results when passed as the `lastKey` query parameter. This value will be absent when there are no further pages. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: number | null,
+    name?: string | null,
+    permalink?: string | null,
+    createdAt?: string | number | null,
+    modifiedAt?: string | number | null,
+    accessLevel?: string | null,
+    resourceType?: string | null
+  } | {
+    id?: number | null,
+    name?: string | null,
+    permalink?: string | null,
+    createdAt?: string | number | null,
+    modifiedAt?: string | number | null,
+    resourceType?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`workspaces.update`
+
+Update workspace. Updates a workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsheet.api.workspaces.update({ workspaceId: 7116448184199044 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | ID of the workspace being accessed. |
+| `name` | `string` | No | The new Workspace name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the request was successful. |
+| `resultCode` | `number \| null` | No | * '0' Success |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  accessLevel?: string | null,
+  permalink?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

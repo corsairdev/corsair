@@ -1,0 +1,87 @@
+---
+title: "Linear API: Search"
+sidebarTitle: "Search"
+description: "Linear API reference for Search: 1 `linear.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Linear API reference](/plugins/linear/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## semantic
+
+`search.semantic`
+
+Searches accessible issues, projects, initiatives, and documents together using a natural-language query. Use types to choose resource types and filters to narrow each type separately.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.search.semantic({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object \| null` | No | Filters to apply to the semantic search results of each type. |
+| `includeArchived` | `boolean \| null` | No | Whether to include archived results in the search (default: false). |
+| `maxResults` | `number \| null` | No | The requested number of ranked search results, from 1 to 50; defaults to 50. Exact matches and original issues for matching duplicates can add results beyond this number. |
+| `query` | `string` | Yes | A search phrase or natural-language description of what you are looking for, from 1 to 1024 characters. Results combine text matching with relevance by meaning. |
+| `types` | `(document \| initiative \| issue \| project)[] \| null` | No | The types of results to return (default: all). |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  documents?: Record<string, any> | null,
+  initiatives?: Record<string, any> | null,
+  issues?: Record<string, any> | null,
+  projects?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | The list of matching search results, ordered by relevance score. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  document?: {
+    id?: string | null,
+    title?: string | null
+  } | null,
+  id?: string | null,
+  initiative?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  issue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

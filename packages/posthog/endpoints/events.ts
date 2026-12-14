@@ -1,7 +1,7 @@
 import { logEventFromContext } from 'corsair/core';
 import {
+	canCallPrivateApi,
 	invalidateCaptureToken,
-	isPersonalApiKey,
 	makePostHogRequest,
 	PostHogAPIError,
 	resolveCaptureTarget,
@@ -15,9 +15,10 @@ import {
 } from './types';
 
 /**
- * Sends one event to `/capture/`. With a personal key the project token is
- * looked up and cached; if PostHog rejects it (rotated token), the cache entry
- * is dropped and the event is sent once more with a fresh token.
+ * Sends one event to `/capture/`. With a personal key or an OAuth token the
+ * project token is looked up and cached; if PostHog rejects it (rotated
+ * token), the cache entry is dropped and the event is sent once more with a
+ * fresh token.
  */
 async function capture<T>(
 	ctxKey: string,
@@ -41,7 +42,7 @@ async function capture<T>(
 			!(
 				error instanceof PostHogAPIError &&
 				error.status === 401 &&
-				isPersonalApiKey(credentials.key)
+				canCallPrivateApi(credentials.key)
 			)
 		) {
 			throw error;

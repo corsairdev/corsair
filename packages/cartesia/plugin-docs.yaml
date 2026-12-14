@@ -1,0 +1,32 @@
+displayName: Cartesia
+domain: cartesia.ai
+category: ai
+description: "Find Cartesia voices, check model support and synthesize MP3 or WAV speech."
+recommendedAuth: api_key
+overviewNote: |
+  Store the API key on each account. The key option applies only when the SDK confirms default scope without an explicit account. Pass the last voice or dictionary ID as starting_after when has_more is true. Speech synthesis spends credits and returns audioBase64. Decode it as the requested format. Responses are limited to 25 MiB.
+  Sign up for Cartesia and open [Playground Webhooks](https://play.cartesia.ai/webhooks). Create an HTTPS post-call webhook on port 443, attach it to an agent and save the one-time `whsec_` signing secret as `webhook_signature`. The [call_ended](https://docs.cartesia.ai/agents/webhooks) receiver checks Standard Webhooks signatures within five minutes. Deduplicate Standard Webhooks deliveries by the `webhook-id` header. For an existing legacy webhook use a separate account with its own X-Webhook-Secret value (visible ASCII without commas or a whsec_ prefix). Store that legacy secret in `webhook_signature` on the separate account. Deduplicate legacy deliveries by `webhook_request_id` in the JSON body. Legacy events are call_started, call_turn, call_completed, call_failed and post_call_analysis. Hub retries strip that fixed header. After hooks expose only type, IDs and the post-call status. Pre-call call_initiation requires a synchronous dynamic variables response and is outside this notification receiver. Use a distinct secret per account. Bind the receiver to the intended tenant and account server-side. Reject duplicate credential headers before processWebhook normalizes them. Pass the original body string and query to processWebhook and consume only successful after-hook data. Never log the SDK's raw body.
+examples:
+  read:
+    path: models.list
+    title: "List available models by capability."
+    args: {"capability": "tts"}
+  write:
+    path: speech.generate
+    title: "Spend credits to synthesize up to 5,000 characters as MP3 or WAV."
+    args: {"model_id": "sonic-3", "transcript": "Welcome aboard.", "voice": {"mode": "id", "id": "694f9389-aac1-45b6-b726-9d9369183238"}, "output_format": {"container": "mp3", "sample_rate": 44100, "bit_rate": 128000}}
+apiExamples:
+  models.list:
+    args: {"capability": "tts"}
+  voices.list:
+    args: {"limit": 5, "is_owner": false, "q": "Sample"}
+  voices.get:
+    args: {"id": "694f9389-aac1-45b6-b726-9d9369183238"}
+  accents.list:
+    args: {}
+  dictionaries.list:
+    args: {"limit": 3}
+  dictionaries.get:
+    args: {"id": "dict_1"}
+  speech.generate:
+    args: {"model_id": "sonic-3", "transcript": "Welcome aboard.", "voice": {"mode": "id", "id": "694f9389-aac1-45b6-b726-9d9369183238"}, "output_format": {"container": "mp3", "sample_rate": 44100, "bit_rate": 128000}}

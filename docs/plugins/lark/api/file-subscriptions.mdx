@@ -1,0 +1,110 @@
+---
+title: "Lark API: File Subscriptions"
+sidebarTitle: "File Subscriptions"
+description: "Lark API reference for File Subscriptions: 2 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`fileSubscriptions.create`
+
+Create Subscription. Lark sends the document's comment events to the app's callback address. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `drive:drive`, `drive:drive:readonly`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.fileSubscriptions.create({ file_token: 'doxcnxxxxxxxxxxxxxxxxxxxxxx', subscription_type: 'comment_update', file_type: 'docx' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_token` | `string` | Yes | file token |
+| `subscription_id` | `string` | No | subsription id |
+| `subscription_type` | `string` | Yes | subscription type - `comment_update`: subscribe comment |
+| `is_subcribe` | `boolean` | No | Whether to subscribe |
+| `file_type` | `string` | Yes | file type - `doc`: doc - `docx`: docx - `wiki`: wiki |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription` | `object \| null` | No | subscription |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  subscription_id?: string | null,
+  subscription_type?: string | null,
+  is_subcribe?: boolean | null,
+  file_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`fileSubscriptions.update`
+
+update subscription status. Lark sends the document's comment events to the app's callback address. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `drive:drive`, `drive:drive:readonly`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.fileSubscriptions.update({
+	file_token: 'doxcnxxxxxxxxxxxxxxxxxxxxxx',
+	subscription_id: '1234567890987654321',
+	is_subscribe: false,
+	file_type: 'docx',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_token` | `string` | Yes | File token |
+| `subscription_id` | `string` | Yes | Subscription ID |
+| `is_subscribe` | `boolean` | Yes | Whether to subscribe |
+| `file_type` | `string` | Yes | file type - `doc`: doc 1.0 - `docx`: doc2.0 - `wiki`: wiki |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription` | `object \| null` | No | Subscription information for this modified document |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  subscription_id?: string | null,
+  subscription_type?: string | null,
+  is_subcribe?: boolean | null,
+  file_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

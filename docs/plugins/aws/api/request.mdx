@@ -1,0 +1,75 @@
+---
+title: "AWS API: Request"
+sidebarTitle: "Request"
+description: "AWS API reference for Request: 1 `aws.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [AWS API reference](/plugins/aws/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## request
+
+`request`
+
+Send a signed HTTP request to any AWS API (Signature Version 4, the connection's credentials): for REST APIs that call can't reach (API Gateway, Bedrock, Athena, OpenSearch, Lambda URLs signed with IAM). Give the method and path from the API reference; the host defaults to `<service>.<region>.amazonaws.com` (`.amazonaws.com.cn` in China, `.amazonaws.eu` in the European Sovereign Cloud) and must be an AWS host. Can do anything the credentials allow, so it always asks for approval in cautious mode.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.request({
+	service: 'bedrock',
+	method: 'GET',
+	path: '/foundation-models',
+	query: { byOutputModality: 'TEXT' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service` | `string` | Yes | The name requests are signed for (bedrock, execute-api, es, apigateway). |
+| `method` | `GET \| POST \| PUT \| PATCH \| DELETE \| HEAD` | Yes | — |
+| `path` | `string` | Yes | The path, starting with /, with each value URL-encoded (/model/anthropic.claude-v2/invoke). |
+| `query` | `Record<string, string \| string[]>` | No | Query parameters. |
+| `headers` | `Record<string, string>` | No | Extra headers (content-type, x-amz-target). Signing headers are set by the plugin. |
+| `body` | `string \| Record<string, any> \| any[]` | No | The body: a string as is, or JSON (sent with content-type application/json unless headers set one). |
+| `host` | `string` | No | The host, when it is not &lt;service&gt;.&lt;region&gt;.amazonaws.com (.amazonaws.com.cn in China, .amazonaws.eu in the European Sovereign Cloud), e.g. bedrock-runtime.us-east-1.amazonaws.com. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+The host defaults to `<service>.<region>.amazonaws.com` (`.amazonaws.com.cn` in the China regions, `.amazonaws.eu` in the European Sovereign Cloud) and must end in amazonaws.com, amazonaws.com.cn, amazonaws.eu, api.aws or on.aws: a signed request is never sent anywhere else. Signing headers are set by the plugin; any `Authorization` header passed in is dropped.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number` | Yes | — |
+| `headers` | `Record<string, string>` | Yes | — |
+| `json` | `any` | No | The body, when it is JSON. |
+| `text` | `string` | No | The body, when it is text or XML. |
+| `file` | `object` | No | The body, when it is binary. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

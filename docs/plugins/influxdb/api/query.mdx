@@ -1,0 +1,305 @@
+---
+title: "InfluxDB API: Query"
+sidebarTitle: "Query"
+description: "InfluxDB API reference for Query: 5 `influxdb.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [InfluxDB API reference](/plugins/influxdb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## analyze
+
+`query.analyze`
+
+Analyze a Flux query.
+
+**Risk:** `read`
+
+```ts
+await corsair.influxdb.api.query.analyze({ query: 'from(bucket: "get-started") |> range(start: -1h)' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `extern` | `object` | No | Represents a source from a single file |
+| `query` | `string` | Yes | The query script to execute. |
+| `type` | `flux` | No | The type of query. Must be "flux". |
+| `params` | `object` | No | Key-value pairs passed as parameters during query execution. To use parameters in your query, pass a _`query`_ with `params` references (in dot notation)--for example: ```json query: "from(bucket: params.mybucket)\\ \|> range(start: params.rangeStart) \|> limit(n:1)" ``` and pass _`params`_ with the key-value pairs--for example: ```json params: { "mybucket": "environment", "rangeStart": "-30d" } ``` During query execution, InfluxDB passes _`params`_ to your script and substitutes the values. #### Limitations - If you use _`params`_, you can't use _`extern`_. |
+| `dialect` | `object` | No | Options for tabular data output. Default output is [annotated CSV](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/syntax/annotated-csv/#csv-response-format) with headers. For more information about tabular data **dialect**, see [W3 metadata vocabulary for tabular data](https://www.w3.org/TR/2015/REC-tabular-metadata-20151217/#dialect-descriptions). |
+| `now` | `string` | No | Specifies the time that should be reported as `now` in the query. Default is the server `now` time. |
+
+<AccordionGroup>
+<Accordion title="extern full type">
+
+```text
+{
+  type?: string,
+  name?: string,
+  package?: {
+    type?: string
+  },
+  imports?: {
+    type?: string
+  }[],
+  body?: {
+    type?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="params full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="dialect full type">
+
+```text
+{
+  header?: boolean,
+  delimiter?: string,
+  annotations?: (group | datatype | default)[],
+  commentPrefix?: string,
+  dateTimeFormat?: RFC3339 | RFC3339Nano
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  line?: number | null,
+  column?: number | null,
+  character?: number | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAst
+
+`query.getAst`
+
+Generate a query Abstract Syntax Tree (AST).
+
+**Risk:** `read`
+
+```ts
+await corsair.influxdb.api.query.getAst({ query: 'from(bucket: "get-started") |> range(start: -1h)' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The Flux query script to be analyzed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ast` | `object \| null` | No | Represents a complete package source tree. |
+
+<AccordionGroup>
+<Accordion title="ast full type">
+
+```text
+{
+  type?: string | null,
+  path?: string | null,
+  package?: string | null,
+  files?: {
+    type?: string | null,
+    name?: string | null,
+    package?: {
+      type?: string | null
+    } | null,
+    imports?: {
+      type?: string | null
+    }[] | null,
+    body?: {
+      type?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## run
+
+`query.run`
+
+Query data in the connected InfluxDB instance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.query.run({ query: 'from(bucket: "get-started") |> range(start: -1h)' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | No | An organization name or ID. #### InfluxDB Cloud - Doesn't use the `org` parameter or `orgID` parameter. - Queries the bucket in the organization associated with the authorization (API token). #### InfluxDB OSS - Requires either the `org` parameter or `orgID` parameter. - Queries the bucket in the specified organization. |
+| `orgID` | `string` | No | An organization ID. #### InfluxDB Cloud - Doesn't use the `org` parameter or `orgID` parameter. - Queries the bucket in the organization associated with the authorization (API token). #### InfluxDB OSS - Requires either the `org` parameter or `orgID` parameter. - Queries the bucket in the specified organization. |
+| `extern` | `object` | No | Represents a source from a single file |
+| `query` | `string` | Yes | The query script to execute. |
+| `type` | `flux` | No | The type of query. Must be "flux". |
+| `params` | `object` | No | Key-value pairs passed as parameters during query execution. To use parameters in your query, pass a _`query`_ with `params` references (in dot notation)--for example: ```json query: "from(bucket: params.mybucket)\\ \|> range(start: params.rangeStart) \|> limit(n:1)" ``` and pass _`params`_ with the key-value pairs--for example: ```json params: { "mybucket": "environment", "rangeStart": "-30d" } ``` During query execution, InfluxDB passes _`params`_ to your script and substitutes the values. #### Limitations - If you use _`params`_, you can't use _`extern`_. |
+| `dialect` | `object` | No | Options for tabular data output. Default output is [annotated CSV](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/syntax/annotated-csv/#csv-response-format) with headers. For more information about tabular data **dialect**, see [W3 metadata vocabulary for tabular data](https://www.w3.org/TR/2015/REC-tabular-metadata-20151217/#dialect-descriptions). |
+| `now` | `string` | No | Specifies the time that should be reported as `now` in the query. Default is the server `now` time. |
+
+<AccordionGroup>
+<Accordion title="extern full type">
+
+```text
+{
+  type?: string,
+  name?: string,
+  package?: {
+    type?: string
+  },
+  imports?: {
+    type?: string
+  }[],
+  body?: {
+    type?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="params full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="dialect full type">
+
+```text
+{
+  header?: boolean,
+  delimiter?: string,
+  annotations?: (group | datatype | default)[],
+  commentPrefix?: string,
+  dateTimeFormat?: RFC3339 | RFC3339Nano
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The response body as text. |
+| `contentType` | `string \| null` | Yes | The content type InfluxDB answered with. |
+
+
+
+---
+
+## suggestions.get
+
+`query.suggestions.get`
+
+Retrieve a query suggestion for a branching suggestion.
+
+**Risk:** `read`
+
+```ts
+await corsair.influxdb.api.query.suggestions.get({ name: 'get-started' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | A [Flux function](https://docs.influxdata.com/flux/v0.x/stdlib/all-functions/) name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `params` | `Record<string, string> \| null` | No | — |
+
+
+
+---
+
+## suggestions.list
+
+`query.suggestions.list`
+
+List Flux query suggestions.
+
+**Risk:** `read`
+
+```ts
+await corsair.influxdb.api.query.suggestions.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `funcs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="funcs full type">
+
+```text
+{
+  name?: string | null,
+  params?: Record<string, string> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

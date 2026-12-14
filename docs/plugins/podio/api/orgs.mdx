@@ -1,0 +1,655 @@
+---
+title: "Podio API: Orgs"
+sidebarTitle: "Orgs"
+description: "Podio API reference for Orgs: 22 `podio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Podio API reference](/plugins/podio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`orgs.create`
+
+Add new organization. Creates a new organization. This call is blocked for ShareFile organisation.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.orgs.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | The name of the new organization |
+| `logo` | `number` | No | The file id of the logo of the organization |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## createAppStoreProfile
+
+`orgs.createAppStoreProfile`
+
+Create organization app store profile. Creates an app store profile for the organization if it doesn't already exist. It creates the organization's public App Market profile. It makes something reachable outside the workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podio.api.orgs.createAppStoreProfile({
+	org_id: 1873402,
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteAppStoreProfile
+
+`orgs.deleteAppStoreProfile`
+
+Delete organization app store profile. Deletes the organizations app store profile. Podio's API has no way to restore it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.podio.api.orgs.deleteAppStoreProfile({ org_id: 1873402 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `number` | Yes | — |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteMemberRole
+
+`orgs.deleteMemberRole`
+
+Delete organization member role. Removes the role from the given user on the given organization. It removes the person's admin role in the organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podio.api.orgs.deleteMemberRole({ org_id: 1873402, user_id: 5129873 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `number` | Yes | — |
+| `user_id` | `number` | Yes | — |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## endMembership
+
+`orgs.endMembership`
+
+End organization membership. Ends the users membership of all spaces in the organization. In workspaces in the organization where the user is the last admin, other users will be promoted to admins. Workspaces where the user is the only member will be deleted. It removes the person from the organization and every space in it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podio.api.orgs.endMembership({ org_id: 1873402, user_id: 5129873 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `number` | Yes | — |
+| `user_id` | `number` | Yes | — |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`orgs.get`
+
+Get organization. Gets the organization with the given id.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.orgs.get({ org_id: 1873402 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getAppStoreProfile
+
+`orgs.getAppStoreProfile`
+
+Get organization app store profile. Gets the appstore profile of an organization, if any.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.orgs.getAppStoreProfile({ org_id: 1873402 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getByUrl
+
+`orgs.getByUrl`
+
+Get organization by URL. Returns the organization with the given full URL. The URL does not have to be truncated to the root, it can be to any resource on the URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.orgs.getByUrl({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | No | The URL of the organization |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getLoginReport
+
+`orgs.getLoginReport`
+
+Get organization login report. Returns the login report for the organization. This reports list the total number of users and the total number of active users per week.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.orgs.getLoginReport({ org_id: 1873402 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `number` | Yes | — |
+| `limit` | `number` | No | The number of weeks to return counting backwards from the previous week, but no more than 16. It will also never return data older than when the organization was created. |
+| `offset` | `number` | No | The offset into the weeks to return. |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## getMember
+
+`orgs.getMember`
+
+Get organization member. Returns the member data for the given user in the given organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.orgs.getMember({ org_id: 1873402, user_id: 5129873 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `number` | Yes | — |
+| `user_id` | `number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getSpaceByUrl
+
+`orgs.getSpaceByUrl`
+
+Get space by org and URL. Return the space with the given URL on the space. To get the space related to http://company.podio.com/intranet, first lookup the organization on "company" and then the space using this function using the URL "intranet".
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.orgs.getSpaceByUrl({ org_id: 1873402, url: 'https://acme.podio.com/sales' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `number` | Yes | — |
+| `url` | `string` | Yes | The full URL of the space. The URL does not have to be truncated to the space root, it can be the full URL of the resource. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`orgs.list`
+
+Get organizations. Returns a list of all the organizations and spaces the user is member of.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.orgs.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `any[]`
+
+
+---
+
+## listAdminOrgsByEmail
+
+`orgs.listAdminOrgsByEmail`
+
+Get Admin Orgs by Email. Get Orgs For which given email is an admin along with free orgs where email is part of.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.orgs.listAdminOrgsByEmail({ email: 'dana.kim@acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## listAdmins
+
+`orgs.listAdmins`
+
+Get organization admins. Returns the administrators of the organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.orgs.listAdmins({ org_id: 1873402 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `number` | Yes | — |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## listAllSpaces
+
+`orgs.listAllSpaces`
+
+Get all spaces on organization. Returns all workspaces in an organization, when the admin viewing this information is not a member of a workspace, the name will not be returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.orgs.listAllSpaces({ org_id: 1873402 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `number` | Yes | — |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## listMembers
+
+`orgs.listMembers`
+
+Get organization members. Returns the members, both invited and active, of the given organization. This method is only available for organization administrators. For users only invited, only very limited information will be returned for the user and profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.orgs.listMembers({ org_id: 1873402 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `number` | Yes | — |
+| `limit` | `number` | No | The limit on the number of results returned |
+| `member_type` | `string` | No | The type of members that should be returned. Possible values are: employee external admin regular guest premium |
+| `offset` | `number` | No | The offset to use when returning the list |
+| `query` | `string` | No | Any search term to match. |
+| `sort_by` | `string` | No | The sorting order of the results returned. Valid options are "name" and "last_seen_on". |
+| `sort_desc` | `boolean` | No | True if the results should be sorted descending, false otherwise. |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## listMemberSpaceMemberships
+
+`orgs.listMemberSpaceMemberships`
+
+Get space memberships for org member. Returns all space memberships the specified org member has in this organization. If the org admin requesting this information is not a member of any of these workspaces, sensitive information like name and url will not be exposed.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.orgs.listMemberSpaceMemberships({ org_id: 1873402, user_id: 5129873 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `number` | Yes | — |
+| `user_id` | `number` | Yes | — |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## listShared
+
+`orgs.listShared`
+
+Get shared organizations. Returns the organizations and spaces that the logged in user shares with the specified user. The organizations and spaces will be returned sorted by name.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.orgs.listShared({ user_id: 5129873 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | Yes | — |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## listSpaces
+
+`orgs.listSpaces`
+
+Get spaces on organization. Returns all the spaces for the organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.orgs.listSpaces({ org_id: 1873402 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `number` | Yes | — |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## searchMembers
+
+`orgs.searchMembers`
+
+Search organization members. Searches organization members by name.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.orgs.searchMembers({ org_id: 1873402 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `number` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## update
+
+`orgs.update`
+
+Update organization. Updates an organization with new name and logo. Note that the URL of the organization will not change even though the name changes. It changes the organization for every member.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podio.api.orgs.update({ org_id: 1873402 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `number` | Yes | — |
+| `name` | `string` | No | The name of the new organization |
+| `url_label` | `string` | No | The new subdomain of the URL of the organization, defaults to the existing URL |
+| `logo` | `number` | No | The file id of the logo of the organization |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateAppStoreProfile
+
+`orgs.updateAppStoreProfile`
+
+Update organization app store profile. Updates the appstore profile of the organization. It changes the organization's public App Market profile. It makes something reachable outside the workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podio.api.orgs.updateAppStoreProfile({
+	org_id: 1873402,
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

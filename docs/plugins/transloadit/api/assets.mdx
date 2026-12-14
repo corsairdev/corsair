@@ -1,0 +1,407 @@
+---
+title: "Transloadit API: Assets"
+sidebarTitle: "Assets"
+description: "Transloadit API reference for Assets: 6 `transloadit.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Transloadit API reference](/plugins/transloadit/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`assets.delete`
+
+Delete a DAM asset using Transloadit.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.transloadit.api.assets.delete({
+	assetId: 'aaaaaaaaaaaaaaaaaaaaaA',
+	params: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetId` | `string` | Yes | — |
+| `params` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="params full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_id` | `string \| null` | No | Case-sensitive, canonical 22-character Base64URL DAM identifier. |
+| `deleted_at` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `ok` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteMany
+
+`assets.deleteMany`
+
+Delete DAM assets in bulk.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.transloadit.api.assets.deleteMany({
+	params: {
+		asset_ids: ['aaaaaaaaaaaaaaaaaaaaaA'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `params` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="params full type">
+
+```text
+{
+  asset_ids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assets` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `ok` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assets full type">
+
+```text
+{
+  asset_id?: string | null,
+  deleted_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`assets.get`
+
+Retrieve a Storage asset.
+
+**Risk:** `read`
+
+```ts
+await corsair.transloadit.api.assets.get({ assetId: 'aaaaaaaaaaaaaaaaaaaaaA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetId` | `string` | Yes | — |
+| `params` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="params full type">
+
+```text
+{
+  version_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `ok` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asset full type">
+
+```text
+{
+  asset_id?: string | null,
+  has_alpha?: boolean | null,
+  height?: number | null,
+  md5hash?: string | null,
+  mime?: string | null | null,
+  path?: string | null,
+  sha256?: string | null,
+  size?: number | null,
+  thumbhash?: string | null,
+  version_id?: string | null,
+  width?: number | null,
+  workspace?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`assets.list`
+
+List Storage assets using Transloadit.
+
+**Risk:** `read`
+
+```ts
+await corsair.transloadit.api.assets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `params` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="params full type">
+
+```text
+{
+  cursor?: string,
+  limit?: number,
+  prefix?: string,
+  search?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assets` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+| `ok` | `string \| null` | No | — |
+| `workspace` | `string \| null` | No | Workspace slug that owns this asset. Authenticate for the same Workspace when reading or managing it. |
+
+<AccordionGroup>
+<Accordion title="assets full type">
+
+```text
+{
+  asset_id?: string | null,
+  has_alpha?: boolean | null,
+  height?: number | null,
+  md5hash?: string | null,
+  mime?: string | null | null,
+  path?: string | null,
+  sha256?: string | null,
+  size?: number | null,
+  thumbhash?: string | null,
+  version_id?: string | null,
+  width?: number | null,
+  workspace?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`assets.move`
+
+Move or rename a DAM asset.
+
+**Risk:** `write`
+
+```ts
+await corsair.transloadit.api.assets.move({
+	assetId: 'aaaaaaaaaaaaaaaaaaaaaA',
+	params: { destination_folder_id: null },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetId` | `string` | Yes | — |
+| `params` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="params full type">
+
+```text
+{
+  destination_folder_id?: string | null,
+  filename?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset` | `object \| null` | No | — |
+| `asset_id` | `string \| null` | No | Case-sensitive, canonical 22-character Base64URL DAM identifier. |
+| `deleted_at` | `string \| null \| null` | No | — |
+| `filename` | `string \| null` | No | — |
+| `folder_id` | `string \| null \| null` | No | Case-sensitive, canonical 22-character Base64URL DAM identifier. |
+| `message` | `string \| null` | No | — |
+| `ok` | `string \| null` | No | — |
+| `path` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asset full type">
+
+```text
+{
+  asset_id?: string | null,
+  has_alpha?: boolean | null,
+  height?: number | null,
+  md5hash?: string | null,
+  mime?: string | null | null,
+  path?: string | null,
+  sha256?: string | null,
+  size?: number | null,
+  thumbhash?: string | null,
+  version_id?: string | null,
+  width?: number | null,
+  workspace?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## moveMany
+
+`assets.moveMany`
+
+Move DAM assets in bulk.
+
+**Risk:** `write`
+
+```ts
+await corsair.transloadit.api.assets.moveMany({
+	params: {
+		asset_ids: ['aaaaaaaaaaaaaaaaaaaaaA'],
+		destination_folder_id: 'aaaaaaaaaaaaaaaaaaaaaA',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `params` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="params full type">
+
+```text
+{
+  asset_ids: string[],
+  destination_folder_id: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assets` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `ok` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assets full type">
+
+```text
+{
+  asset?: {
+    asset_id?: string | null,
+    has_alpha?: boolean | null,
+    height?: number | null,
+    md5hash?: string | null,
+    mime?: string | null | null,
+    path?: string | null,
+    sha256?: string | null,
+    size?: number | null,
+    thumbhash?: string | null,
+    version_id?: string | null,
+    width?: number | null,
+    workspace?: string | null
+  } | null,
+  asset_id?: string | null,
+  deleted_at?: string | null | null,
+  filename?: string | null,
+  folder_id?: string | null | null,
+  path?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

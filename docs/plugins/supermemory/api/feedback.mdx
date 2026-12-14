@@ -1,0 +1,49 @@
+---
+title: "Supermemory API: Feedback"
+sidebarTitle: "Feedback"
+description: "Supermemory API reference for Feedback: 1 `supermemory.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Supermemory API reference](/plugins/supermemory/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## send
+
+`feedback.send`
+
+Send feedback. Report a bug, request a feature or flag a docs problem to the Supermemory team. Built for AI agents: send structured JSON and an engineer picks it up. Authentication is optional for requests with a usable client IP. Cross-zone Cloudflare Worker requests and requests without a client IP must provide an API key. Sends a message to Supermemory; it is not undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.supermemory.api.feedback.send({ type: 'bug', title: 'Search missed a recent document', description: 'A document added a minute ago did not show up in search results.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `bug \| feature_request \| docs \| other` | Yes | Kind of feedback |
+| `title` | `string` | Yes | One-line summary |
+| `description` | `string` | Yes | What happened, with enough detail for an engineer to act on it |
+| `endpoint` | `string` | No | API operation the feedback is about |
+| `requestId` | `string` | No | Request ID of a failing call, if there is one |
+| `expected` | `string` | No | What you expected to happen |
+| `actual` | `string` | No | What actually happened |
+| `client` | `string` | No | Agent, tool or SDK sending the feedback |
+| `contactEmail` | `string` | No | Where to reach you about this feedback |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Feedback reference |
+| `remaining` | `number \| null` | No | Submissions left for this caller until 00:00 UTC |
+
+
+
+---
+

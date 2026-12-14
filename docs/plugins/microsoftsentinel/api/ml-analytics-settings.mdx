@@ -1,0 +1,379 @@
+---
+title: "Microsoft Sentinel API: Ml Analytics Settings"
+sidebarTitle: "Ml Analytics Settings"
+description: "Microsoft Sentinel API reference for Ml Analytics Settings: 4 `microsoftsentinel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Sentinel API reference](/plugins/microsoftsentinel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createOrUpdate
+
+`mlAnalyticsSettings.createOrUpdate`
+
+Creates or updates the Security ML Analytics Settings. Can turn off or change a machine learning anomaly detection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftsentinel.api.mlAnalyticsSettings.createOrUpdate({
+	subscriptionId: 'd0cfe6b2-9ac0-4464-9919-dccaee2e48c0',
+	resourceGroupName: 'myRg',
+	workspaceName: 'myWorkspace',
+	settingsResourceName: 'f209187f-1d17-4431-94af-c141bf5f23db',
+	kind: 'Anomaly',
+	etag: '"260090e2-0000-0d00-0000-5d6fb8670000"',
+	properties: {
+		displayName: 'Login from unusual region',
+		description: 'When account logs from a source region that has rarely been logged in from during the last 14 days, an anomaly is triggered.',
+		enabled: true,
+		requiredDataConnectors: [{
+			connectorId: 'AWS',
+			dataTypes: ['AWSCloudTrail'],
+		}],
+		tactics: ['Exfiltration', 'CommandAndControl'],
+		techniques: ['T1037', 'T1021'],
+		anomalyVersion: '1.0.5',
+		customizableObservations: {
+			multiSelectObservations: null,
+			singleSelectObservations: [{
+				supportedValues: ['Palo Alto Networks', 'Fortinet', 'Check Point'],
+				value: ['Palo Alto Networks'],
+				supportedValuesKql: null,
+				valuesKql: null,
+				name: 'Device vendor',
+				description: 'Select device vendor of network connection logs from CommonSecurityLog',
+				sequenceNumber: 1,
+				rerun: 'RerunAlways',
+			}],
+			prioritizeExcludeObservations: null,
+			thresholdObservations: [{
+				minimum: '1',
+				maximum: '100',
+				value: '25',
+				name: 'Daily data transfer threshold in MB',
+				description: 'Suppress anomalies when daily data transfered (in MB) per hour is less than the chosen value',
+				sequenceNumber: 1,
+				rerun: 'RerunAlways',
+			}, {
+				minimum: '2',
+				maximum: '10',
+				value: '3',
+				name: 'Number of standard deviations',
+				description: 'Triggers anomalies when number of standard deviations is greater than the chosen value',
+				sequenceNumber: 2,
+				rerun: 'RerunAlways',
+			}],
+			singleValueObservations: null,
+		},
+		frequency: 'PT1H',
+		settingsStatus: 'Production',
+		isDefaultSettings: true,
+		anomalySettingsVersion: 0,
+		settingsDefinitionId: 'f209187f-1d17-4431-94af-c141bf5f23db',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the monitor workspace. |
+| `settingsResourceName` | `string` | Yes | Security ML Analytics Settings resource name |
+| `id` | `any` | No | Set by Sentinel; left out when sent. |
+| `name` | `any` | No | Set by Sentinel; left out when sent. |
+| `type` | `any` | No | Set by Sentinel; left out when sent. |
+| `systemData` | `any` | No | Set by Sentinel; left out when sent. |
+| `kind` | `Anomaly` | Yes | Which kind: Anomaly. |
+| `etag` | `string` | No | Etag of the azure resource |
+| `properties` | `object` | No | AnomalySecurityMLAnalytics settings base property bag. |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  description?: string,
+  displayName: string,
+  enabled: boolean,
+  lastModifiedUtc?: any,
+  requiredDataConnectors?: {
+    connectorId?: string,
+    dataTypes?: string[]
+  }[],
+  tactics?: (Reconnaissance | ResourceDevelopment | InitialAccess | Execution | Persistence | PrivilegeEscalation | DefenseEvasion | CredentialAccess | Discovery | LateralMovement | Collection | Exfiltration | CommandAndControl | Impact | PreAttack | ImpairProcessControl | InhibitResponseFunction)[],
+  techniques?: string[],
+  anomalyVersion: string,
+  customizableObservations?: any,
+  frequency: string,
+  settingsStatus: Production | Flighting,
+  isDefaultSettings: boolean,
+  anomalySettingsVersion?: number,
+  settingsDefinitionId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  systemData?: {
+    createdBy?: string | null,
+    createdByType?: string | null,
+    createdAt?: string | null,
+    lastModifiedBy?: string | null,
+    lastModifiedByType?: string | null,
+    lastModifiedAt?: string | null
+  } | null,
+  kind?: string | null,
+  properties?: {
+    description?: string | null,
+    displayName?: string | null,
+    enabled?: boolean | null,
+    lastModifiedUtc?: string | null,
+    requiredDataConnectors?: {
+      connectorId?: string | null,
+      dataTypes?: string[] | null
+    }[] | null,
+    tactics?: string[] | null,
+    techniques?: string[] | null,
+    anomalyVersion?: string | null,
+    customizableObservations?: any | null,
+    frequency?: string | null,
+    settingsStatus?: string | null,
+    isDefaultSettings?: boolean | null,
+    anomalySettingsVersion?: number | null,
+    settingsDefinitionId?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`mlAnalyticsSettings.delete`
+
+Delete the Security ML Analytics Settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftsentinel.api.mlAnalyticsSettings.delete({
+	subscriptionId: 'd0cfe6b2-9ac0-4464-9919-dccaee2e48c0',
+	resourceGroupName: 'myRg',
+	workspaceName: 'myWorkspace',
+	settingsResourceName: 'f209187f-1d17-4431-94af-c141bf5f23db',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the monitor workspace. |
+| `settingsResourceName` | `string` | Yes | Security ML Analytics Settings resource name |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`mlAnalyticsSettings.get`
+
+Gets the Security ML Analytics Settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftsentinel.api.mlAnalyticsSettings.get({
+	subscriptionId: 'd0cfe6b2-9ac0-4464-9919-dccaee2e48c0',
+	resourceGroupName: 'myRg',
+	workspaceName: 'myWorkspace',
+	settingsResourceName: 'myFirstAnomalySettings',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the monitor workspace. |
+| `settingsResourceName` | `string` | Yes | Security ML Analytics Settings resource name |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  systemData?: {
+    createdBy?: string | null,
+    createdByType?: string | null,
+    createdAt?: string | null,
+    lastModifiedBy?: string | null,
+    lastModifiedByType?: string | null,
+    lastModifiedAt?: string | null
+  } | null,
+  kind?: string | null,
+  properties?: {
+    description?: string | null,
+    displayName?: string | null,
+    enabled?: boolean | null,
+    lastModifiedUtc?: string | null,
+    requiredDataConnectors?: {
+      connectorId?: string | null,
+      dataTypes?: string[] | null
+    }[] | null,
+    tactics?: string[] | null,
+    techniques?: string[] | null,
+    anomalyVersion?: string | null,
+    customizableObservations?: any | null,
+    frequency?: string | null,
+    settingsStatus?: string | null,
+    isDefaultSettings?: boolean | null,
+    anomalySettingsVersion?: number | null,
+    settingsDefinitionId?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`mlAnalyticsSettings.list`
+
+Gets all Security ML Analytics Settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftsentinel.api.mlAnalyticsSettings.list({ subscriptionId: 'd0cfe6b2-9ac0-4464-9919-dccaee2e48c0', resourceGroupName: 'myRg', workspaceName: 'myWorkspace' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the monitor workspace. |
+| `nextLink` | `string` | No | The `nextLink` of the previous page, to read the next one. The link carries the previous call's filters; it must be this route on management.azure.com. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  value?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    systemData?: {
+      createdBy?: string | null,
+      createdByType?: string | null,
+      createdAt?: string | null,
+      lastModifiedBy?: string | null,
+      lastModifiedByType?: string | null,
+      lastModifiedAt?: string | null
+    } | null,
+    kind?: string | null,
+    properties?: {
+      description?: string | null,
+      displayName?: string | null,
+      enabled?: boolean | null,
+      lastModifiedUtc?: string | null,
+      requiredDataConnectors?: {
+        connectorId?: string | null,
+        dataTypes?: string[] | null
+      }[] | null,
+      tactics?: string[] | null,
+      techniques?: string[] | null,
+      anomalyVersion?: string | null,
+      customizableObservations?: any | null,
+      frequency?: string | null,
+      settingsStatus?: string | null,
+      isDefaultSettings?: boolean | null,
+      anomalySettingsVersion?: number | null,
+      settingsDefinitionId?: string | null
+    } | null
+  }[] | null,
+  nextLink?: string | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

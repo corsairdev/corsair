@@ -1,0 +1,1225 @@
+---
+title: "EspoCRM API: Documents"
+sidebarTitle: "Documents"
+description: "EspoCRM API reference for Documents: 20 `espocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [EspoCRM API reference](/plugins/espocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## accounts.link
+
+`documents.accounts.link`
+
+Add existing records on the accounts relationship of this Document record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.espocrm.api.documents.accounts.link({ id: '55643ca033f7ab4c5', relatedId: '55643ca033f7ab4c6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A record ID. |
+| `relatedId` | `string` | No | An ID of Account record. |
+| `relatedIds` | `string[]` | No | IDs of related records. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | EspoCrm accepted the call; it answered with no body. |
+
+
+
+---
+
+## accounts.list
+
+`documents.accounts.list`
+
+List accounts linked to the record. Use offset and maxSize to select a page.
+
+**Risk:** `read`
+
+```ts
+await corsair.espocrm.api.documents.accounts.list({ id: '55643ca033f7ab4c5', maxSize: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A record ID. |
+| `offset` | `number` | No | A pagination offset. |
+| `maxSize` | `number` | No | The maximum number of records to return. |
+| `orderBy` | `string` | No | An attribute (field) to order by. |
+| `order` | `asc \| desc` | No | An order direction. |
+| `textFilter` | `string` | No | A text filter query. Wildcard (*) is supported. |
+| `primaryFilter` | `customers \| resellers \| partners \| recentlyCreated` | No | A primary filter. |
+| `boolFilterList` | `onlyMy[]` | No | Bool filters. |
+| `attributeSelect` | `(name \| website \| emailAddressIsOptedOut \| emailAddressIsInvalid \| emailAddress \| emailAddressData \| phoneNumberIsOptedOut \| phoneNumberIsInvalid \| phoneNumber \| phoneNumberData \| type \| industry \| sicCode \| contactRole \| contactIsInactive \| billingAddressStreet \| billingAddressCity \| billingAddressState \| billingAddressCountry \| billingAddressPostalCode \| shippingAddressStreet \| shippingAddressCity \| shippingAddressState \| shippingAddressCountry \| shippingAddressPostalCode \| description \| campaignId \| campaignName \| createdAt \| modifiedAt \| createdById \| createdByName \| modifiedById \| modifiedByName \| assignedUserId \| assignedUserName \| teamsIds \| teamsNames \| targetListsIds \| targetListsNames \| targetListId \| targetListName \| originalLeadId \| originalLeadName \| targetListIsOptedOut \| billingAddressMap \| shippingAddressMap \| streamUpdatedAt)[]` | No | Attributes to return. Select only the necessary ones to improve performance. |
+| `whereGroup` | `object[]` | No | Where items. |
+
+<AccordionGroup>
+<Accordion title="whereGroup full type">
+
+```text
+{
+  type: and | or | not | subQueryNotIn | subQueryIn | expression | in | notIn | equals | notEquals | on | notOn | like | notLike | startsWith | endsWith | contains | notContains | greaterThan | lessThan | greaterThanOrEquals | lessThanOrEquals | after | before | between | ever | any | none | isNull | isNotNull | isTrue | isFalse | today | past | future | lastSevenDays | lastXDays | nextXDays | olderThanXDays | afterXDays | currentMonth | nextMonth | lastMonth | currentQuarter | lastQuarter | currentYear | lastYear | currentFiscalYear | lastFiscalYear | currentFiscalQuarter | lastFiscalQuarter | arrayAnyOf | arrayNoneOf | arrayAllOf | arrayIsEmpty | arrayIsNotEmpty | linkedWith | notLinkedWith | linkedWithAll | isLinked | isNotLinked,
+  attribute?: string,
+  value?: string | number | number | boolean | null | {
+    type: and | or | not | subQueryNotIn | subQueryIn | expression | in | notIn | equals | notEquals | on | notOn | like | notLike | startsWith | endsWith | contains | notContains | greaterThan | lessThan | greaterThanOrEquals | lessThanOrEquals | after | before | between | ever | any | none | isNull | isNotNull | isTrue | isFalse | today | past | future | lastSevenDays | lastXDays | nextXDays | olderThanXDays | afterXDays | currentMonth | nextMonth | lastMonth | currentQuarter | lastQuarter | currentYear | lastYear | currentFiscalYear | lastFiscalYear | currentFiscalQuarter | lastFiscalQuarter | arrayAnyOf | arrayNoneOf | arrayAllOf | arrayIsEmpty | arrayIsNotEmpty | linkedWith | notLinkedWith | linkedWithAll | isLinked | isNotLinked,
+    attribute?: string,
+    value?: string | number | number | boolean | null | (recursive)[] | string[],
+    dateTime?: boolean,
+    timeZone?: string
+  }[] | string[],
+  dateTime?: boolean,
+  timeZone?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | Records. |
+| `total` | `number \| null` | No | The total number of records. If the total number is disabled, special values are returned: -1 – there are more records to paginate, -2 – there are no more records. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  website?: string | null | null,
+  emailAddress?: string | null | null,
+  emailAddressData?: {
+    emailAddress?: string | null,
+    primary?: boolean | null,
+    optOut?: boolean | null,
+    invalid?: boolean | null,
+    lower?: string | null
+  }[] | null | null,
+  phoneNumber?: string | null | null,
+  phoneNumberData?: {
+    phoneNumber?: string | null,
+    primary?: boolean | null,
+    optOut?: boolean | null,
+    invalid?: boolean | null,
+    type?: string | null
+  }[] | null | null,
+  type?: string | null | null,
+  industry?: string | null | null,
+  sicCode?: string | null | null,
+  billingAddressStreet?: string | null | null,
+  billingAddressCity?: string | null | null,
+  billingAddressState?: string | null | null,
+  billingAddressCountry?: string | null | null,
+  billingAddressPostalCode?: string | null | null,
+  shippingAddressStreet?: string | null | null,
+  shippingAddressCity?: string | null | null,
+  shippingAddressState?: string | null | null,
+  shippingAddressCountry?: string | null | null,
+  shippingAddressPostalCode?: string | null | null,
+  description?: string | null | null,
+  campaignId?: string | null | null,
+  campaignName?: string | null | null,
+  createdAt?: string | null | null,
+  modifiedAt?: string | null | null,
+  createdById?: string | null | null,
+  createdByName?: string | null | null,
+  modifiedById?: string | null | null,
+  modifiedByName?: string | null | null,
+  assignedUserId?: string | null | null,
+  assignedUserName?: string | null | null,
+  teamsIds?: string[] | null | null,
+  teamsNames?: Record<string, string> | null | null,
+  targetListsIds?: string[] | null | null,
+  targetListsNames?: Record<string, string> | null | null,
+  targetListId?: string | null | null,
+  targetListName?: string | null | null,
+  originalLeadId?: string | null | null,
+  originalLeadName?: string | null | null,
+  emailAddressIsOptedOut?: boolean | null,
+  emailAddressIsInvalid?: boolean | null,
+  phoneNumberIsOptedOut?: boolean | null,
+  phoneNumberIsInvalid?: boolean | null,
+  streamUpdatedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## accounts.unlink
+
+`documents.accounts.unlink`
+
+Remove existing records on the accounts relationship of this Document record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.espocrm.api.documents.accounts.unlink({ id: '55643ca033f7ab4c5', relatedId: '55643ca033f7ab4c6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A record ID. |
+| `relatedId` | `string` | No | An ID of Account record. |
+| `relatedIds` | `string[]` | No | IDs of related records. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | EspoCrm accepted the call; it answered with no body. |
+
+
+
+---
+
+## contacts.link
+
+`documents.contacts.link`
+
+Add existing records on the contacts relationship of this Document record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.espocrm.api.documents.contacts.link({ id: '55643ca033f7ab4c5', relatedId: '55643ca033f7ab4c6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A record ID. |
+| `relatedId` | `string` | No | An ID of Contact record. |
+| `relatedIds` | `string[]` | No | IDs of related records. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | EspoCrm accepted the call; it answered with no body. |
+
+
+
+---
+
+## contacts.list
+
+`documents.contacts.list`
+
+List contacts linked to the record. Use offset and maxSize to select a page.
+
+**Risk:** `read`
+
+```ts
+await corsair.espocrm.api.documents.contacts.list({ id: '55643ca033f7ab4c5', maxSize: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A record ID. |
+| `offset` | `number` | No | A pagination offset. |
+| `maxSize` | `number` | No | The maximum number of records to return. |
+| `orderBy` | `string` | No | An attribute (field) to order by. |
+| `order` | `asc \| desc` | No | An order direction. |
+| `textFilter` | `string` | No | A text filter query. Wildcard (*) is supported. |
+| `primaryFilter` | `portalUsers \| notPortalUsers \| accountActive` | No | A primary filter. |
+| `boolFilterList` | `onlyMy[]` | No | Bool filters. |
+| `attributeSelect` | `(salutationName \| firstName \| lastName \| middleName \| name \| accountAnyId \| title \| description \| emailAddressIsOptedOut \| emailAddressIsInvalid \| emailAddress \| emailAddressData \| phoneNumberIsOptedOut \| phoneNumberIsInvalid \| phoneNumber \| phoneNumberData \| doNotCall \| addressStreet \| addressCity \| addressState \| addressCountry \| addressPostalCode \| accountId \| accountName \| accountsIds \| accountsColumns \| accountsNames \| accountRole \| accountIsInactive \| accountType \| opportunityRole \| acceptanceStatus \| acceptanceStatusMeetings \| acceptanceStatusCalls \| campaignId \| campaignName \| createdAt \| modifiedAt \| createdById \| createdByName \| modifiedById \| modifiedByName \| assignedUserId \| assignedUserName \| teamsIds \| teamsNames \| targetListsIds \| targetListsNames \| targetListId \| targetListName \| portalUserId \| portalUserName \| hasPortalUser \| originalLeadId \| originalLeadName \| targetListIsOptedOut \| originalEmailId \| originalEmailName \| addressMap \| streamUpdatedAt)[]` | No | Attributes to return. Select only the necessary ones to improve performance. |
+| `whereGroup` | `object[]` | No | Where items. |
+
+<AccordionGroup>
+<Accordion title="whereGroup full type">
+
+```text
+{
+  type: and | or | not | subQueryNotIn | subQueryIn | expression | in | notIn | equals | notEquals | on | notOn | like | notLike | startsWith | endsWith | contains | notContains | greaterThan | lessThan | greaterThanOrEquals | lessThanOrEquals | after | before | between | ever | any | none | isNull | isNotNull | isTrue | isFalse | today | past | future | lastSevenDays | lastXDays | nextXDays | olderThanXDays | afterXDays | currentMonth | nextMonth | lastMonth | currentQuarter | lastQuarter | currentYear | lastYear | currentFiscalYear | lastFiscalYear | currentFiscalQuarter | lastFiscalQuarter | arrayAnyOf | arrayNoneOf | arrayAllOf | arrayIsEmpty | arrayIsNotEmpty | linkedWith | notLinkedWith | linkedWithAll | isLinked | isNotLinked,
+  attribute?: string,
+  value?: string | number | number | boolean | null | {
+    type: and | or | not | subQueryNotIn | subQueryIn | expression | in | notIn | equals | notEquals | on | notOn | like | notLike | startsWith | endsWith | contains | notContains | greaterThan | lessThan | greaterThanOrEquals | lessThanOrEquals | after | before | between | ever | any | none | isNull | isNotNull | isTrue | isFalse | today | past | future | lastSevenDays | lastXDays | nextXDays | olderThanXDays | afterXDays | currentMonth | nextMonth | lastMonth | currentQuarter | lastQuarter | currentYear | lastYear | currentFiscalYear | lastFiscalYear | currentFiscalQuarter | lastFiscalQuarter | arrayAnyOf | arrayNoneOf | arrayAllOf | arrayIsEmpty | arrayIsNotEmpty | linkedWith | notLinkedWith | linkedWithAll | isLinked | isNotLinked,
+    attribute?: string,
+    value?: string | number | number | boolean | null | (recursive)[] | string[],
+    dateTime?: boolean,
+    timeZone?: string
+  }[] | string[],
+  dateTime?: boolean,
+  timeZone?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | Records. |
+| `total` | `number \| null` | No | The total number of records. If the total number is disabled, special values are returned: -1 – there are more records to paginate, -2 – there are no more records. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id?: string | null,
+  salutationName?: string | null | null,
+  firstName?: string | null | null,
+  lastName?: string | null,
+  title?: string | null | null,
+  description?: string | null | null,
+  emailAddress?: string | null | null,
+  emailAddressData?: {
+    emailAddress?: string | null,
+    primary?: boolean | null,
+    optOut?: boolean | null,
+    invalid?: boolean | null,
+    lower?: string | null
+  }[] | null | null,
+  phoneNumber?: string | null | null,
+  phoneNumberData?: {
+    phoneNumber?: string | null,
+    primary?: boolean | null,
+    optOut?: boolean | null,
+    invalid?: boolean | null,
+    type?: string | null
+  }[] | null | null,
+  doNotCall?: boolean | null,
+  addressStreet?: string | null | null,
+  addressCity?: string | null | null,
+  addressState?: string | null | null,
+  addressCountry?: string | null | null,
+  addressPostalCode?: string | null | null,
+  accountId?: string | null | null,
+  accountName?: string | null | null,
+  accountsIds?: string[] | null | null,
+  accountsNames?: Record<string, string> | null | null,
+  accountsColumns?: Record<string, {
+    role?: string | null,
+    isInactive?: boolean | null
+  }> | null | null,
+  accountRole?: string | null | null,
+  accountIsInactive?: boolean | null,
+  accountType?: string | null | null,
+  opportunityRole?: string | null | null,
+  acceptanceStatusMeetings?: string | null,
+  acceptanceStatusCalls?: string | null,
+  campaignId?: string | null | null,
+  campaignName?: string | null | null,
+  createdAt?: string | null | null,
+  modifiedAt?: string | null | null,
+  createdById?: string | null | null,
+  createdByName?: string | null | null,
+  modifiedById?: string | null | null,
+  modifiedByName?: string | null | null,
+  assignedUserId?: string | null | null,
+  assignedUserName?: string | null | null,
+  teamsIds?: string[] | null | null,
+  teamsNames?: Record<string, string> | null | null,
+  targetListsIds?: string[] | null | null,
+  targetListsNames?: Record<string, string> | null | null,
+  targetListId?: string | null | null,
+  targetListName?: string | null | null,
+  portalUserId?: string | null | null,
+  portalUserName?: string | null | null,
+  hasPortalUser?: boolean | null,
+  originalLeadId?: string | null | null,
+  originalLeadName?: string | null | null,
+  originalEmailId?: string | null | null,
+  originalEmailName?: string | null | null,
+  middleName?: string | null | null,
+  emailAddressIsOptedOut?: boolean | null,
+  emailAddressIsInvalid?: boolean | null,
+  phoneNumberIsOptedOut?: boolean | null,
+  phoneNumberIsInvalid?: boolean | null,
+  streamUpdatedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## contacts.unlink
+
+`documents.contacts.unlink`
+
+Remove existing records on the contacts relationship of this Document record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.espocrm.api.documents.contacts.unlink({ id: '55643ca033f7ab4c5', relatedId: '55643ca033f7ab4c6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A record ID. |
+| `relatedId` | `string` | No | An ID of Contact record. |
+| `relatedIds` | `string[]` | No | IDs of related records. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | EspoCrm accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`documents.create`
+
+Create an Document record with the writable fields available to the connected API user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.espocrm.api.documents.create({ name: 'Product brochure', fileId: '55643ca033f7ab4c6', publishDate: '2026-12-15' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skipDuplicateCheck` | `true \| false` | No | Skip duplicate check. |
+| `duplicateSourceId` | `string` | No | A record ID of the entity that is being duplicated. |
+| `name` | `string` | No | A one-line string. |
+| `fileId` | `string` | No | An ID of the record of the Attachment type. |
+| `status` | `Draft \| Active \| Canceled \| Expired` | No | — |
+| `type` | `Contract \| NDA \| EULA \| License Agreement \| null` | No | — |
+| `publishDate` | `string` | No | A date. |
+| `expirationDate` | `string \| null` | No | A date. |
+| `description` | `string \| null` | No | A multi-line text. |
+| `assignedUserId` | `string \| null` | No | An ID of the record of the User type. |
+| `teamsIds` | `string[] \| null` | No | IDs of records of the Team type. |
+| `accountsIds` | `string[] \| null` | No | IDs of records of the Account type. |
+| `folderId` | `string \| null` | No | An ID of the record of the DocumentFolder type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | An ID. |
+| `name` | `string \| null` | No | A one-line string. |
+| `fileId` | `string \| null` | No | An ID of the record of the Attachment type. |
+| `fileName` | `string \| null \| null` | No | A foreign record name. |
+| `status` | `string \| null` | No | — |
+| `type` | `string \| null \| null` | No | — |
+| `publishDate` | `string \| null` | No | A date. |
+| `expirationDate` | `string \| null \| null` | No | A date. |
+| `description` | `string \| null \| null` | No | A multi-line text. |
+| `createdAt` | `string \| null \| null` | No | A timestamp in UTC. |
+| `modifiedAt` | `string \| null \| null` | No | A timestamp in UTC. |
+| `createdById` | `string \| null \| null` | No | An ID of the record of the User type. |
+| `createdByName` | `string \| null \| null` | No | A foreign record name. |
+| `modifiedById` | `string \| null \| null` | No | An ID of the record of the User type. |
+| `modifiedByName` | `string \| null \| null` | No | A foreign record name. |
+| `assignedUserId` | `string \| null \| null` | No | An ID of the record of the User type. |
+| `assignedUserName` | `string \| null \| null` | No | A foreign record name. |
+| `teamsIds` | `string[] \| null \| null` | No | IDs of records of the Team type. |
+| `teamsNames` | `Record<string, string> \| null \| null` | No | An &#123;ID =&gt; record name&#125; map. |
+| `accountsIds` | `string[] \| null \| null` | No | IDs of records of the Account type. |
+| `accountsNames` | `Record<string, string> \| null \| null` | No | An &#123;ID =&gt; record name&#125; map. |
+| `folderId` | `string \| null \| null` | No | An ID of the record of the DocumentFolder type. |
+| `folderName` | `string \| null \| null` | No | A foreign record name. |
+
+
+
+---
+
+## delete
+
+`documents.delete`
+
+Delete one existing Document record by ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.espocrm.api.documents.delete({ id: '55643ca033f7ab4c5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A record ID. |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## get
+
+`documents.get`
+
+Read an existing Document record by its EspoCRM ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.espocrm.api.documents.get({ id: '55643ca033f7ab4c5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A record ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | An ID. |
+| `name` | `string \| null` | No | A one-line string. |
+| `fileId` | `string \| null` | No | An ID of the record of the Attachment type. |
+| `fileName` | `string \| null \| null` | No | A foreign record name. |
+| `status` | `string \| null` | No | — |
+| `type` | `string \| null \| null` | No | — |
+| `publishDate` | `string \| null` | No | A date. |
+| `expirationDate` | `string \| null \| null` | No | A date. |
+| `description` | `string \| null \| null` | No | A multi-line text. |
+| `createdAt` | `string \| null \| null` | No | A timestamp in UTC. |
+| `modifiedAt` | `string \| null \| null` | No | A timestamp in UTC. |
+| `createdById` | `string \| null \| null` | No | An ID of the record of the User type. |
+| `createdByName` | `string \| null \| null` | No | A foreign record name. |
+| `modifiedById` | `string \| null \| null` | No | An ID of the record of the User type. |
+| `modifiedByName` | `string \| null \| null` | No | A foreign record name. |
+| `assignedUserId` | `string \| null \| null` | No | An ID of the record of the User type. |
+| `assignedUserName` | `string \| null \| null` | No | A foreign record name. |
+| `teamsIds` | `string[] \| null \| null` | No | IDs of records of the Team type. |
+| `teamsNames` | `Record<string, string> \| null \| null` | No | An &#123;ID =&gt; record name&#125; map. |
+| `accountsIds` | `string[] \| null \| null` | No | IDs of records of the Account type. |
+| `accountsNames` | `Record<string, string> \| null \| null` | No | An &#123;ID =&gt; record name&#125; map. |
+| `folderId` | `string \| null \| null` | No | An ID of the record of the DocumentFolder type. |
+| `folderName` | `string \| null \| null` | No | A foreign record name. |
+
+
+
+---
+
+## leads.link
+
+`documents.leads.link`
+
+Add existing records on the leads relationship of this Document record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.espocrm.api.documents.leads.link({ id: '55643ca033f7ab4c5', relatedId: '55643ca033f7ab4c6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A record ID. |
+| `relatedId` | `string` | No | An ID of Lead record. |
+| `relatedIds` | `string[]` | No | IDs of related records. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | EspoCrm accepted the call; it answered with no body. |
+
+
+
+---
+
+## leads.list
+
+`documents.leads.list`
+
+List leads linked to the record. Use offset and maxSize to select a page.
+
+**Risk:** `read`
+
+```ts
+await corsair.espocrm.api.documents.leads.list({ id: '55643ca033f7ab4c5', maxSize: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A record ID. |
+| `offset` | `number` | No | A pagination offset. |
+| `maxSize` | `number` | No | The maximum number of records to return. |
+| `orderBy` | `string` | No | An attribute (field) to order by. |
+| `order` | `asc \| desc` | No | An order direction. |
+| `textFilter` | `string` | No | A text filter query. Wildcard (*) is supported. |
+| `primaryFilter` | `actual \| active \| converted` | No | A primary filter. |
+| `boolFilterList` | `onlyMy[]` | No | Bool filters. |
+| `attributeSelect` | `(salutationName \| firstName \| lastName \| middleName \| name \| title \| status \| source \| industry \| opportunityAmountCurrency \| opportunityAmount \| opportunityAmountConverted \| website \| addressStreet \| addressCity \| addressState \| addressCountry \| addressPostalCode \| emailAddressIsOptedOut \| emailAddressIsInvalid \| emailAddress \| emailAddressData \| phoneNumberIsOptedOut \| phoneNumberIsInvalid \| phoneNumber \| phoneNumberData \| doNotCall \| description \| convertedAt \| createdAt \| modifiedAt \| createdById \| createdByName \| modifiedById \| modifiedByName \| accountName \| assignedUserId \| assignedUserName \| acceptanceStatus \| acceptanceStatusMeetings \| acceptanceStatusCalls \| teamsIds \| teamsNames \| campaignId \| campaignName \| createdAccountId \| createdAccountName \| createdContactId \| createdContactName \| createdOpportunityId \| createdOpportunityName \| targetListsIds \| targetListsNames \| targetListId \| targetListName \| targetListIsOptedOut \| originalEmailId \| originalEmailName \| addressMap \| streamUpdatedAt)[]` | No | Attributes to return. Select only the necessary ones to improve performance. |
+| `whereGroup` | `object[]` | No | Where items. |
+
+<AccordionGroup>
+<Accordion title="whereGroup full type">
+
+```text
+{
+  type: and | or | not | subQueryNotIn | subQueryIn | expression | in | notIn | equals | notEquals | on | notOn | like | notLike | startsWith | endsWith | contains | notContains | greaterThan | lessThan | greaterThanOrEquals | lessThanOrEquals | after | before | between | ever | any | none | isNull | isNotNull | isTrue | isFalse | today | past | future | lastSevenDays | lastXDays | nextXDays | olderThanXDays | afterXDays | currentMonth | nextMonth | lastMonth | currentQuarter | lastQuarter | currentYear | lastYear | currentFiscalYear | lastFiscalYear | currentFiscalQuarter | lastFiscalQuarter | arrayAnyOf | arrayNoneOf | arrayAllOf | arrayIsEmpty | arrayIsNotEmpty | linkedWith | notLinkedWith | linkedWithAll | isLinked | isNotLinked,
+  attribute?: string,
+  value?: string | number | number | boolean | null | {
+    type: and | or | not | subQueryNotIn | subQueryIn | expression | in | notIn | equals | notEquals | on | notOn | like | notLike | startsWith | endsWith | contains | notContains | greaterThan | lessThan | greaterThanOrEquals | lessThanOrEquals | after | before | between | ever | any | none | isNull | isNotNull | isTrue | isFalse | today | past | future | lastSevenDays | lastXDays | nextXDays | olderThanXDays | afterXDays | currentMonth | nextMonth | lastMonth | currentQuarter | lastQuarter | currentYear | lastYear | currentFiscalYear | lastFiscalYear | currentFiscalQuarter | lastFiscalQuarter | arrayAnyOf | arrayNoneOf | arrayAllOf | arrayIsEmpty | arrayIsNotEmpty | linkedWith | notLinkedWith | linkedWithAll | isLinked | isNotLinked,
+    attribute?: string,
+    value?: string | number | number | boolean | null | (recursive)[] | string[],
+    dateTime?: boolean,
+    timeZone?: string
+  }[] | string[],
+  dateTime?: boolean,
+  timeZone?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | Records. |
+| `total` | `number \| null` | No | The total number of records. If the total number is disabled, special values are returned: -1 – there are more records to paginate, -2 – there are no more records. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id?: string | null,
+  salutationName?: string | null | null,
+  firstName?: string | null | null,
+  lastName?: string | null | null,
+  title?: string | null | null,
+  status?: string | null,
+  source?: string | null | null,
+  industry?: string | null | null,
+  opportunityAmount?: number | null | null,
+  opportunityAmountCurrency?: string | null | null,
+  opportunityAmountConverted?: number | null | null,
+  website?: string | null | null,
+  addressStreet?: string | null | null,
+  addressCity?: string | null | null,
+  addressState?: string | null | null,
+  addressCountry?: string | null | null,
+  addressPostalCode?: string | null | null,
+  emailAddress?: string | null | null,
+  emailAddressData?: {
+    emailAddress?: string | null,
+    primary?: boolean | null,
+    optOut?: boolean | null,
+    invalid?: boolean | null,
+    lower?: string | null
+  }[] | null | null,
+  phoneNumber?: string | null | null,
+  phoneNumberData?: {
+    phoneNumber?: string | null,
+    primary?: boolean | null,
+    optOut?: boolean | null,
+    invalid?: boolean | null,
+    type?: string | null
+  }[] | null | null,
+  doNotCall?: boolean | null,
+  description?: string | null | null,
+  convertedAt?: string | null | null,
+  createdAt?: string | null | null,
+  modifiedAt?: string | null | null,
+  createdById?: string | null | null,
+  createdByName?: string | null | null,
+  modifiedById?: string | null | null,
+  modifiedByName?: string | null | null,
+  accountName?: string | null | null,
+  assignedUserId?: string | null | null,
+  assignedUserName?: string | null | null,
+  acceptanceStatusMeetings?: string | null,
+  acceptanceStatusCalls?: string | null,
+  teamsIds?: string[] | null | null,
+  teamsNames?: Record<string, string> | null | null,
+  campaignId?: string | null | null,
+  campaignName?: string | null | null,
+  createdAccountId?: string | null | null,
+  createdAccountName?: string | null | null,
+  createdContactId?: string | null | null,
+  createdContactName?: string | null | null,
+  createdOpportunityId?: string | null | null,
+  createdOpportunityName?: string | null | null,
+  targetListsIds?: string[] | null | null,
+  targetListsNames?: Record<string, string> | null | null,
+  targetListId?: string | null | null,
+  targetListName?: string | null | null,
+  originalEmailId?: string | null | null,
+  originalEmailName?: string | null | null,
+  middleName?: string | null | null,
+  emailAddressIsOptedOut?: boolean | null,
+  emailAddressIsInvalid?: boolean | null,
+  phoneNumberIsOptedOut?: boolean | null,
+  phoneNumberIsInvalid?: boolean | null,
+  streamUpdatedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## leads.unlink
+
+`documents.leads.unlink`
+
+Remove existing records on the leads relationship of this Document record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.espocrm.api.documents.leads.unlink({ id: '55643ca033f7ab4c5', relatedId: '55643ca033f7ab4c6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A record ID. |
+| `relatedId` | `string` | No | An ID of Lead record. |
+| `relatedIds` | `string[]` | No | IDs of related records. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | EspoCrm accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`documents.list`
+
+List documents. Use offset and maxSize to select a page.
+
+**Risk:** `read`
+
+```ts
+await corsair.espocrm.api.documents.list({ maxSize: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noTotal` | `true \| false` | No | Disable calculation of the total number of records. |
+| `offset` | `number` | No | A pagination offset. |
+| `maxSize` | `number` | No | The maximum number of records to return. |
+| `orderBy` | `string` | No | An attribute (field) to order by. |
+| `order` | `asc \| desc` | No | An order direction. |
+| `textFilter` | `string` | No | A text filter query. Wildcard (*) is supported. |
+| `primaryFilter` | `active \| draft` | No | A primary filter. |
+| `boolFilterList` | `onlyMy[]` | No | Bool filters. |
+| `attributeSelect` | `(name \| fileId \| fileName \| status \| type \| publishDate \| expirationDate \| description \| createdAt \| modifiedAt \| createdById \| createdByName \| modifiedById \| modifiedByName \| assignedUserId \| assignedUserName \| teamsIds \| teamsNames \| accountsIds \| accountsNames \| folderId \| folderName)[]` | No | Attributes to return. Select only the necessary ones to improve performance. |
+| `whereGroup` | `object[]` | No | Where items. |
+
+<AccordionGroup>
+<Accordion title="whereGroup full type">
+
+```text
+{
+  type: and | or | not | subQueryNotIn | subQueryIn | expression | in | notIn | equals | notEquals | on | notOn | like | notLike | startsWith | endsWith | contains | notContains | greaterThan | lessThan | greaterThanOrEquals | lessThanOrEquals | after | before | between | ever | any | none | isNull | isNotNull | isTrue | isFalse | today | past | future | lastSevenDays | lastXDays | nextXDays | olderThanXDays | afterXDays | currentMonth | nextMonth | lastMonth | currentQuarter | lastQuarter | currentYear | lastYear | currentFiscalYear | lastFiscalYear | currentFiscalQuarter | lastFiscalQuarter | arrayAnyOf | arrayNoneOf | arrayAllOf | arrayIsEmpty | arrayIsNotEmpty | linkedWith | notLinkedWith | linkedWithAll | isLinked | isNotLinked,
+  attribute?: string,
+  value?: string | number | number | boolean | null | {
+    type: and | or | not | subQueryNotIn | subQueryIn | expression | in | notIn | equals | notEquals | on | notOn | like | notLike | startsWith | endsWith | contains | notContains | greaterThan | lessThan | greaterThanOrEquals | lessThanOrEquals | after | before | between | ever | any | none | isNull | isNotNull | isTrue | isFalse | today | past | future | lastSevenDays | lastXDays | nextXDays | olderThanXDays | afterXDays | currentMonth | nextMonth | lastMonth | currentQuarter | lastQuarter | currentYear | lastYear | currentFiscalYear | lastFiscalYear | currentFiscalQuarter | lastFiscalQuarter | arrayAnyOf | arrayNoneOf | arrayAllOf | arrayIsEmpty | arrayIsNotEmpty | linkedWith | notLinkedWith | linkedWithAll | isLinked | isNotLinked,
+    attribute?: string,
+    value?: string | number | number | boolean | null | (recursive)[] | string[],
+    dateTime?: boolean,
+    timeZone?: string
+  }[] | string[],
+  dateTime?: boolean,
+  timeZone?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | Records. |
+| `total` | `number \| null` | No | The total number of records. If the total number is disabled, special values are returned: -1 – there are more records to paginate, -2 – there are no more records. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  fileId?: string | null,
+  fileName?: string | null | null,
+  status?: string | null,
+  type?: string | null | null,
+  publishDate?: string | null,
+  expirationDate?: string | null | null,
+  description?: string | null | null,
+  createdAt?: string | null | null,
+  modifiedAt?: string | null | null,
+  createdById?: string | null | null,
+  createdByName?: string | null | null,
+  modifiedById?: string | null | null,
+  modifiedByName?: string | null | null,
+  assignedUserId?: string | null | null,
+  assignedUserName?: string | null | null,
+  teamsIds?: string[] | null | null,
+  teamsNames?: Record<string, string> | null | null,
+  accountsIds?: string[] | null | null,
+  accountsNames?: Record<string, string> | null | null,
+  folderId?: string | null | null,
+  folderName?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## opportunities.link
+
+`documents.opportunities.link`
+
+Add existing records on the opportunities relationship of this Document record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.espocrm.api.documents.opportunities.link({ id: '55643ca033f7ab4c5', relatedId: '55643ca033f7ab4c6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A record ID. |
+| `relatedId` | `string` | No | An ID of Opportunity record. |
+| `relatedIds` | `string[]` | No | IDs of related records. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | EspoCrm accepted the call; it answered with no body. |
+
+
+
+---
+
+## opportunities.list
+
+`documents.opportunities.list`
+
+List opportunities linked to the record. Use offset and maxSize to select a page.
+
+**Risk:** `read`
+
+```ts
+await corsair.espocrm.api.documents.opportunities.list({ id: '55643ca033f7ab4c5', maxSize: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A record ID. |
+| `offset` | `number` | No | A pagination offset. |
+| `maxSize` | `number` | No | The maximum number of records to return. |
+| `orderBy` | `string` | No | An attribute (field) to order by. |
+| `order` | `asc \| desc` | No | An order direction. |
+| `textFilter` | `string` | No | A text filter query. Wildcard (*) is supported. |
+| `primaryFilter` | `open \| won \| lost` | No | A primary filter. |
+| `boolFilterList` | `onlyMy[]` | No | Bool filters. |
+| `attributeSelect` | `(name \| amountCurrency \| amount \| amountConverted \| amountWeightedConverted \| accountId \| accountName \| contactsIds \| contactsColumns \| contactsNames \| contactId \| contactName \| stage \| lastStage \| probability \| leadSource \| closeDate \| description \| campaignId \| campaignName \| originalLeadId \| originalLeadName \| contactRole \| createdAt \| modifiedAt \| createdById \| createdByName \| modifiedById \| modifiedByName \| assignedUserId \| assignedUserName \| teamsIds \| teamsNames \| streamUpdatedAt)[]` | No | Attributes to return. Select only the necessary ones to improve performance. |
+| `whereGroup` | `object[]` | No | Where items. |
+
+<AccordionGroup>
+<Accordion title="whereGroup full type">
+
+```text
+{
+  type: and | or | not | subQueryNotIn | subQueryIn | expression | in | notIn | equals | notEquals | on | notOn | like | notLike | startsWith | endsWith | contains | notContains | greaterThan | lessThan | greaterThanOrEquals | lessThanOrEquals | after | before | between | ever | any | none | isNull | isNotNull | isTrue | isFalse | today | past | future | lastSevenDays | lastXDays | nextXDays | olderThanXDays | afterXDays | currentMonth | nextMonth | lastMonth | currentQuarter | lastQuarter | currentYear | lastYear | currentFiscalYear | lastFiscalYear | currentFiscalQuarter | lastFiscalQuarter | arrayAnyOf | arrayNoneOf | arrayAllOf | arrayIsEmpty | arrayIsNotEmpty | linkedWith | notLinkedWith | linkedWithAll | isLinked | isNotLinked,
+  attribute?: string,
+  value?: string | number | number | boolean | null | {
+    type: and | or | not | subQueryNotIn | subQueryIn | expression | in | notIn | equals | notEquals | on | notOn | like | notLike | startsWith | endsWith | contains | notContains | greaterThan | lessThan | greaterThanOrEquals | lessThanOrEquals | after | before | between | ever | any | none | isNull | isNotNull | isTrue | isFalse | today | past | future | lastSevenDays | lastXDays | nextXDays | olderThanXDays | afterXDays | currentMonth | nextMonth | lastMonth | currentQuarter | lastQuarter | currentYear | lastYear | currentFiscalYear | lastFiscalYear | currentFiscalQuarter | lastFiscalQuarter | arrayAnyOf | arrayNoneOf | arrayAllOf | arrayIsEmpty | arrayIsNotEmpty | linkedWith | notLinkedWith | linkedWithAll | isLinked | isNotLinked,
+    attribute?: string,
+    value?: string | number | number | boolean | null | (recursive)[] | string[],
+    dateTime?: boolean,
+    timeZone?: string
+  }[] | string[],
+  dateTime?: boolean,
+  timeZone?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | Records. |
+| `total` | `number \| null` | No | The total number of records. If the total number is disabled, special values are returned: -1 – there are more records to paginate, -2 – there are no more records. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  amount?: number | null,
+  amountCurrency?: string | null,
+  amountConverted?: number | null | null,
+  amountWeightedConverted?: number | null | null,
+  accountId?: string | null | null,
+  accountName?: string | null | null,
+  contactsIds?: string[] | null | null,
+  contactsNames?: Record<string, string> | null | null,
+  contactsColumns?: Record<string, {
+    role?: string | null | null
+  }> | null | null,
+  contactId?: string | null | null,
+  contactName?: string | null | null,
+  stage?: string | null,
+  lastStage?: string | null,
+  probability?: number | null | null,
+  leadSource?: string | null | null,
+  closeDate?: string | null,
+  description?: string | null | null,
+  campaignId?: string | null | null,
+  campaignName?: string | null | null,
+  originalLeadId?: string | null | null,
+  originalLeadName?: string | null | null,
+  contactRole?: string | null | null,
+  createdAt?: string | null | null,
+  modifiedAt?: string | null | null,
+  createdById?: string | null | null,
+  createdByName?: string | null | null,
+  modifiedById?: string | null | null,
+  modifiedByName?: string | null | null,
+  assignedUserId?: string | null | null,
+  assignedUserName?: string | null | null,
+  teamsIds?: string[] | null | null,
+  teamsNames?: Record<string, string> | null | null,
+  streamUpdatedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## opportunities.unlink
+
+`documents.opportunities.unlink`
+
+Remove existing records on the opportunities relationship of this Document record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.espocrm.api.documents.opportunities.unlink({ id: '55643ca033f7ab4c5', relatedId: '55643ca033f7ab4c6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A record ID. |
+| `relatedId` | `string` | No | An ID of Opportunity record. |
+| `relatedIds` | `string[]` | No | IDs of related records. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | EspoCrm accepted the call; it answered with no body. |
+
+
+
+---
+
+## teams.link
+
+`documents.teams.link`
+
+Add existing records on the teams relationship of this Document record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.espocrm.api.documents.teams.link({ id: '55643ca033f7ab4c5', relatedId: '55643ca033f7ab4c6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A record ID. |
+| `relatedId` | `string` | No | An ID of Team record. |
+| `relatedIds` | `string[]` | No | IDs of related records. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | EspoCrm accepted the call; it answered with no body. |
+
+
+
+---
+
+## teams.list
+
+`documents.teams.list`
+
+List teams linked to the record. Use offset and maxSize to select a page.
+
+**Risk:** `read`
+
+```ts
+await corsair.espocrm.api.documents.teams.list({ id: '55643ca033f7ab4c5', maxSize: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A record ID. |
+| `offset` | `number` | No | A pagination offset. |
+| `maxSize` | `number` | No | The maximum number of records to return. |
+| `orderBy` | `string` | No | An attribute (field) to order by. |
+| `order` | `asc \| desc` | No | An order direction. |
+| `textFilter` | `string` | No | A text filter query. Wildcard (*) is supported. |
+| `boolFilterList` | `onlyMy[]` | No | Bool filters. |
+| `attributeSelect` | `(name \| rolesIds \| rolesNames \| positionList \| userRole \| layoutSetId \| layoutSetName \| workingTimeCalendarId \| workingTimeCalendarName \| createdAt \| modifiedAt)[]` | No | Attributes to return. Select only the necessary ones to improve performance. |
+| `whereGroup` | `object[]` | No | Where items. |
+
+<AccordionGroup>
+<Accordion title="whereGroup full type">
+
+```text
+{
+  type: and | or | not | subQueryNotIn | subQueryIn | expression | in | notIn | equals | notEquals | on | notOn | like | notLike | startsWith | endsWith | contains | notContains | greaterThan | lessThan | greaterThanOrEquals | lessThanOrEquals | after | before | between | ever | any | none | isNull | isNotNull | isTrue | isFalse | today | past | future | lastSevenDays | lastXDays | nextXDays | olderThanXDays | afterXDays | currentMonth | nextMonth | lastMonth | currentQuarter | lastQuarter | currentYear | lastYear | currentFiscalYear | lastFiscalYear | currentFiscalQuarter | lastFiscalQuarter | arrayAnyOf | arrayNoneOf | arrayAllOf | arrayIsEmpty | arrayIsNotEmpty | linkedWith | notLinkedWith | linkedWithAll | isLinked | isNotLinked,
+  attribute?: string,
+  value?: string | number | number | boolean | null | {
+    type: and | or | not | subQueryNotIn | subQueryIn | expression | in | notIn | equals | notEquals | on | notOn | like | notLike | startsWith | endsWith | contains | notContains | greaterThan | lessThan | greaterThanOrEquals | lessThanOrEquals | after | before | between | ever | any | none | isNull | isNotNull | isTrue | isFalse | today | past | future | lastSevenDays | lastXDays | nextXDays | olderThanXDays | afterXDays | currentMonth | nextMonth | lastMonth | currentQuarter | lastQuarter | currentYear | lastYear | currentFiscalYear | lastFiscalYear | currentFiscalQuarter | lastFiscalQuarter | arrayAnyOf | arrayNoneOf | arrayAllOf | arrayIsEmpty | arrayIsNotEmpty | linkedWith | notLinkedWith | linkedWithAll | isLinked | isNotLinked,
+    attribute?: string,
+    value?: string | number | number | boolean | null | (recursive)[] | string[],
+    dateTime?: boolean,
+    timeZone?: string
+  }[] | string[],
+  dateTime?: boolean,
+  timeZone?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | Records. |
+| `total` | `number \| null` | No | The total number of records. If the total number is disabled, special values are returned: -1 – there are more records to paginate, -2 – there are no more records. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null | null,
+  rolesIds?: string[] | null | null,
+  rolesNames?: Record<string, string> | null | null,
+  positionList?: string[] | null,
+  layoutSetId?: string | null | null,
+  layoutSetName?: string | null | null,
+  workingTimeCalendarId?: string | null | null,
+  workingTimeCalendarName?: string | null | null,
+  createdAt?: string | null | null,
+  modifiedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## teams.unlink
+
+`documents.teams.unlink`
+
+Remove existing records on the teams relationship of this Document record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.espocrm.api.documents.teams.unlink({ id: '55643ca033f7ab4c5', relatedId: '55643ca033f7ab4c6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A record ID. |
+| `relatedId` | `string` | No | An ID of Team record. |
+| `relatedIds` | `string[]` | No | IDs of related records. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | EspoCrm accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`documents.update`
+
+Update supplied fields on an existing Document record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.espocrm.api.documents.update({ id: '55643ca033f7ab4c5', name: 'Product brochure' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A record ID. |
+| `name` | `string` | No | A one-line string. |
+| `fileId` | `string` | No | An ID of the record of the Attachment type. |
+| `status` | `Draft \| Active \| Canceled \| Expired` | No | — |
+| `type` | `Contract \| NDA \| EULA \| License Agreement \| null` | No | — |
+| `publishDate` | `string` | No | A date. |
+| `expirationDate` | `string \| null` | No | A date. |
+| `description` | `string \| null` | No | A multi-line text. |
+| `assignedUserId` | `string \| null` | No | An ID of the record of the User type. |
+| `teamsIds` | `string[] \| null` | No | IDs of records of the Team type. |
+| `accountsIds` | `string[] \| null` | No | IDs of records of the Account type. |
+| `folderId` | `string \| null` | No | An ID of the record of the DocumentFolder type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | An ID. |
+| `name` | `string \| null` | No | A one-line string. |
+| `fileId` | `string \| null` | No | An ID of the record of the Attachment type. |
+| `fileName` | `string \| null \| null` | No | A foreign record name. |
+| `status` | `string \| null` | No | — |
+| `type` | `string \| null \| null` | No | — |
+| `publishDate` | `string \| null` | No | A date. |
+| `expirationDate` | `string \| null \| null` | No | A date. |
+| `description` | `string \| null \| null` | No | A multi-line text. |
+| `createdAt` | `string \| null \| null` | No | A timestamp in UTC. |
+| `modifiedAt` | `string \| null \| null` | No | A timestamp in UTC. |
+| `createdById` | `string \| null \| null` | No | An ID of the record of the User type. |
+| `createdByName` | `string \| null \| null` | No | A foreign record name. |
+| `modifiedById` | `string \| null \| null` | No | An ID of the record of the User type. |
+| `modifiedByName` | `string \| null \| null` | No | A foreign record name. |
+| `assignedUserId` | `string \| null \| null` | No | An ID of the record of the User type. |
+| `assignedUserName` | `string \| null \| null` | No | A foreign record name. |
+| `teamsIds` | `string[] \| null \| null` | No | IDs of records of the Team type. |
+| `teamsNames` | `Record<string, string> \| null \| null` | No | An &#123;ID =&gt; record name&#125; map. |
+| `accountsIds` | `string[] \| null \| null` | No | IDs of records of the Account type. |
+| `accountsNames` | `Record<string, string> \| null \| null` | No | An &#123;ID =&gt; record name&#125; map. |
+| `folderId` | `string \| null \| null` | No | An ID of the record of the DocumentFolder type. |
+| `folderName` | `string \| null \| null` | No | A foreign record name. |
+
+
+
+---

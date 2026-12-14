@@ -1,0 +1,68 @@
+---
+title: "Clarify API: Tasks"
+sidebarTitle: "Tasks"
+description: "Clarify API reference for Tasks: 1 `clarify.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Clarify API reference](/plugins/clarify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getStatus
+
+`tasks.getStatus`
+
+Returns one background task as a JSON:API resource, such as the schema change a `202 Accepted` response started. Poll it until `completed_at` or `failed_at` is set; a failed task carries an `error_code`. Only the user or API key a task belongs to can read it.
+
+**Risk:** `read`
+
+```ts
+await corsair.clarify.api.tasks.getStatus({ id: 'a1b2c3d4-e5f6-4890-8bcd-1234567890ab' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the async task, from the 202 response of the request that started it. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    type?: string | null,
+    id?: string | null,
+    attributes?: {
+      _id?: string | null,
+      user_id?: string | null,
+      type?: string | null,
+      progress?: number | null | null,
+      total?: number | null | null,
+      metadata?: any | null | null,
+      queued_at?: string | null | null,
+      started_at?: string | null | null,
+      completed_at?: string | null | null,
+      failed_at?: string | null | null,
+      error_code?: string | null | null,
+      _updated_at?: string | null,
+      _created_at?: string | null
+    } | null,
+    relationships?: {
+    } | null
+  } | null
+} | {
+  success: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

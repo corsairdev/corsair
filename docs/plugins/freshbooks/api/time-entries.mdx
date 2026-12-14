@@ -1,0 +1,427 @@
+---
+title: "FreshBooks API: Time Entries"
+sidebarTitle: "Time Entries"
+description: "FreshBooks API reference for Time Entries: 6 `freshbooks.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [FreshBooks API reference](/plugins/freshbooks/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`timeEntries.create`
+
+Log a time entry (duration in seconds, started_at, project, service, client), or start a timer with is_logged false.
+
+**Risk:** `write`
+
+```ts
+await corsair.freshbooks.api.timeEntries.create({
+	time_entry: {
+		is_logged: true,
+		duration: 3600,
+		started_at: '2026-11-28T09:00:00.000Z',
+		note: 'Planning',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | No | The numeric business id. Left out, the plugin reads it from users.me (or the businessId option). |
+| `time_entry` | `object` | Yes | The time entry fields (FreshBooks wraps every body in its resource name). |
+
+<AccordionGroup>
+<Accordion title="time_entry full type">
+
+```text
+{
+  is_logged?: any,
+  duration?: any,
+  note?: any,
+  started_at?: any,
+  client_id?: any,
+  project_id?: any,
+  service_id?: any,
+  identity_id?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `time_entry` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="time_entry full type">
+
+```text
+{
+  id?: any | null,
+  identity_id?: any | null,
+  timer?: any | null,
+  is_logged?: any | null,
+  started_at?: any | null,
+  created_at?: any | null,
+  duration?: any | null,
+  client_id?: any | null,
+  project_id?: any | null,
+  pending_client?: any | null,
+  pending_project?: any | null,
+  pending_task?: any | null,
+  task_id?: any | null,
+  service_id?: any | null,
+  note?: any | null,
+  active?: any | null,
+  billable?: any | null,
+  billed?: any | null,
+  internal?: any | null,
+  retainer_id?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`timeEntries.delete`
+
+Delete a time entry. Cannot be undone. (DELETE /timetracking/business/&#123;businessId&#125;/time_entries/&#123;timeEntryId&#125;)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.freshbooks.api.timeEntries.delete({ timeEntryId: '5095' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | No | The numeric business id. Left out, the plugin reads it from users.me (or the businessId option). |
+| `timeEntryId` | `string \| number` | Yes | The time entry id. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`timeEntries.get`
+
+Read one time entry. (GET /timetracking/business/&#123;businessId&#125;/time_entries/&#123;timeEntryId&#125;)
+
+**Risk:** `read`
+
+```ts
+await corsair.freshbooks.api.timeEntries.get({ timeEntryId: '5095' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | No | The numeric business id. Left out, the plugin reads it from users.me (or the businessId option). |
+| `timeEntryId` | `string \| number` | Yes | The time entry id. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`timeEntries.list`
+
+List time entries with filters (billed, client, teammate, date range) and paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.freshbooks.api.timeEntries.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | No | The numeric business id. Left out, the plugin reads it from users.me (or the businessId option). |
+| `page` | `number` | No | Page number. |
+| `per_page` | `number` | No | Results per page (default 15; FreshBooks caps every page at 100). |
+| `billable` | `boolean` | No | True returns entries that can be automatically added to an invoice. |
+| `billed` | `boolean` | No | True returns entries that have already been added to an invoice. |
+| `client_id` | `string` | No | Matches exact client id. |
+| `include_deleted` | `boolean` | No | True returns deleted time entries. |
+| `team` | `boolean` | No | True returns entries logged by all members of the business. |
+| `include_unlogged` | `boolean` | No | True returns entries currently in progress for a running timer. |
+| `started_from` | `string` | No | Matches entries that take place at or after the specified UTC date/time (ISO 8601, UTC). |
+| `started_to` | `string` | No | Matches entries that take place before or at the specified UTC date/time (ISO 8601, UTC). |
+| `updated_since` | `string` | No | Matches entries that have been updated at or after the specified UTC date/time (ISO 8601, UTC). |
+| `identity_id` | `string` | No | Matches entries logged against a specific teammate or user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `time_entries` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  total_logged?: any | null,
+  total_unbilled?: any | null,
+  total?: any | null,
+  per_page?: any | null,
+  page?: any | null,
+  pages?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="time_entries full type">
+
+```text
+{
+  id?: any | null,
+  identity_id?: any | null,
+  timer?: any | null,
+  is_logged?: any | null,
+  started_at?: any | null,
+  created_at?: any | null,
+  duration?: any | null,
+  client_id?: any | null,
+  project_id?: any | null,
+  pending_client?: any | null,
+  pending_project?: any | null,
+  pending_task?: any | null,
+  task_id?: any | null,
+  service_id?: any | null,
+  note?: any | null,
+  active?: any | null,
+  billable?: any | null,
+  billed?: any | null,
+  internal?: any | null,
+  retainer_id?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`timeEntries.search`
+
+Search time entries across the business (the time entry details report).
+
+**Risk:** `read`
+
+```ts
+await corsair.freshbooks.api.timeEntries.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | No | The numeric business id. Left out, the plugin reads it from users.me (or the businessId option). |
+| `q` | `string` | No | Text to match (a person, client or project name). |
+| `sort` | `string` | No | Sort, for example -started_at. |
+| `started_from` | `string` | No | Entries at or after this UTC date/time. |
+| `started_to` | `string` | No | Entries at or before this UTC date/time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `time_entries` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `aggregations` | `any \| null` | No | — |
+| `download_token` | `any \| null` | No | — |
+| `abilities` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="time_entries full type">
+
+```text
+{
+  id?: any | null,
+  identity_id?: any | null,
+  timer?: any | null,
+  is_logged?: any | null,
+  started_at?: any | null,
+  created_at?: any | null,
+  duration?: any | null,
+  client_id?: any | null,
+  project_id?: any | null,
+  pending_client?: any | null,
+  pending_project?: any | null,
+  pending_task?: any | null,
+  task_id?: any | null,
+  service_id?: any | null,
+  note?: any | null,
+  active?: any | null,
+  billable?: any | null,
+  billed?: any | null,
+  internal?: any | null,
+  retainer_id?: any | null,
+  highlight?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: any | null,
+  per_page?: any | null,
+  page?: any | null,
+  pages?: any | null,
+  total_logged?: any | null,
+  total_unbilled?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="abilities full type">
+
+```text
+{
+  time_entry_id?: any | null,
+  abilities?: {
+    name?: any | null,
+    value?: any | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`timeEntries.update`
+
+Change a time entry. (PUT /timetracking/business/&#123;businessId&#125;/time_entries/&#123;timeEntryId&#125;)
+
+**Risk:** `write`
+
+```ts
+await corsair.freshbooks.api.timeEntries.update({
+	timeEntryId: '5095',
+	time_entry: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | No | The numeric business id. Left out, the plugin reads it from users.me (or the businessId option). |
+| `timeEntryId` | `string \| number` | Yes | The time entry id. |
+| `time_entry` | `object` | Yes | The time entry fields (FreshBooks wraps every body in its resource name). |
+
+<AccordionGroup>
+<Accordion title="time_entry full type">
+
+```text
+{
+  is_logged?: any,
+  duration?: any,
+  note?: any,
+  started_at?: any,
+  timer?: {
+    id?: any
+  },
+  client_id?: any,
+  project_id?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `time_entry` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="time_entry full type">
+
+```text
+{
+  id?: any | null,
+  identity_id?: any | null,
+  timer?: any | null,
+  is_logged?: any | null,
+  started_at?: any | null,
+  created_at?: any | null,
+  duration?: any | null,
+  client_id?: any | null,
+  project_id?: any | null,
+  pending_client?: any | null,
+  pending_project?: any | null,
+  pending_task?: any | null,
+  task_id?: any | null,
+  service_id?: any | null,
+  note?: any | null,
+  active?: any | null,
+  billable?: any | null,
+  billed?: any | null,
+  internal?: any | null,
+  retainer_id?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,301 @@
+---
+title: "Wistia API: Subfolders"
+sidebarTitle: "Subfolders"
+description: "Wistia API reference for Subfolders: 6 `wistia.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Wistia API reference](/plugins/wistia/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`subfolders.create`
+
+Creates a new subfolder within a folder.
+
+**Risk:** `write`
+
+```ts
+await corsair.wistia.api.subfolders.create({ folderId: 'c76994e2-1df1-5cfa-8b0a-8ac5fa50c592', name: 'Studio update' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderId` | `string` | Yes | The hashed ID of the folder |
+| `name` | `string` | Yes | The display name of the subfolder. |
+| `description` | `string \| null` | No | A description for the subfolder. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hashed_id` | `string \| null \| null` | No | A unique alphanumeric identifier for this subfolder. |
+| `name` | `string \| null \| null` | No | The display name of the subfolder. |
+| `description` | `string \| null \| null` | No | A description for the subfolder. |
+| `position` | `number \| null \| null` | No | The position of this subfolder within its folder, used for ordering. |
+| `created` | `string \| null \| null` | No | The date when the subfolder was created. |
+| `updated` | `string \| null \| null` | No | The date when the subfolder was last modified. |
+| `cursor` | `string \| null \| null` | No | A cursor for stable pagination based on current `sort_by` order. You can pass this to `cursor[before]` or `cursor[after]` as a parameter to fetch the records before or after this record in the same sort order. This is only populated if records were fetched with `cursor[enabled]`, or `cursor[before]` or `cursor[after]`. |
+
+
+
+---
+
+## delete
+
+`subfolders.delete`
+
+Deletes one subfolder and moves its media to the folder's root level.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wistia.api.subfolders.delete({ folderId: 'c76994e2-1df1-5cfa-8b0a-8ac5fa50c592', subfolderId: 'cb679815-8fb6-5c9b-a630-317320abb01b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderId` | `string` | Yes | The hashed ID of the folder |
+| `subfolderId` | `string` | Yes | The hashed ID of the subfolder |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hashed_id` | `string \| null \| null` | No | A unique alphanumeric identifier for this subfolder. |
+| `name` | `string \| null \| null` | No | The display name of the subfolder. |
+| `description` | `string \| null \| null` | No | A description for the subfolder. |
+| `position` | `number \| null \| null` | No | The position of this subfolder within its folder, used for ordering. |
+| `created` | `string \| null \| null` | No | The date when the subfolder was created. |
+| `updated` | `string \| null \| null` | No | The date when the subfolder was last modified. |
+| `cursor` | `string \| null \| null` | No | A cursor for stable pagination based on current `sort_by` order. You can pass this to `cursor[before]` or `cursor[after]` as a parameter to fetch the records before or after this record in the same sort order. This is only populated if records were fetched with `cursor[enabled]`, or `cursor[before]` or `cursor[after]`. |
+
+
+
+---
+
+## deleteMany
+
+`subfolders.deleteMany`
+
+Bulk Delete Subfolders.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wistia.api.subfolders.deleteMany({
+	folderId: 'c76994e2-1df1-5cfa-8b0a-8ac5fa50c592',
+	hashed_ids: ['northwind-hashedids'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderId` | `string` | Yes | The hashed ID of the folder containing the subfolders |
+| `hashed_ids` | `string[]` | Yes | An array of the subfolder hashed IDs to be deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A confirmation message that the background job has been queued. |
+| `background_job_status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="background_job_status full type">
+
+```text
+{
+  id?: number | null,
+  hashed_id?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`subfolders.get`
+
+Retrieves detailed information about a specific subfolder, including all media contained within it.
+
+**Risk:** `read`
+
+```ts
+await corsair.wistia.api.subfolders.get({ folderId: 'c76994e2-1df1-5cfa-8b0a-8ac5fa50c592', subfolderId: 'cb679815-8fb6-5c9b-a630-317320abb01b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderId` | `string` | Yes | The hashed ID of the folder |
+| `subfolderId` | `string` | Yes | The hashed ID of the subfolder |
+| `description_format` | `markdown` | No | Format for media descriptions |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hashed_id` | `string \| null \| null` | No | A unique alphanumeric identifier for this subfolder. |
+| `name` | `string \| null \| null` | No | The display name of the subfolder. |
+| `description` | `string \| null \| null` | No | A description for the subfolder. |
+| `position` | `number \| null \| null` | No | The position of this subfolder within its folder, used for ordering. |
+| `created` | `string \| null \| null` | No | The date when the subfolder was created. |
+| `updated` | `string \| null \| null` | No | The date when the subfolder was last modified. |
+| `cursor` | `string \| null \| null` | No | A cursor for stable pagination based on current `sort_by` order. You can pass this to `cursor[before]` or `cursor[after]` as a parameter to fetch the records before or after this record in the same sort order. This is only populated if records were fetched with `cursor[enabled]`, or `cursor[before]` or `cursor[after]`. |
+| `medias` | `object[] \| null` | No | Array of media files contained in this subfolder. |
+
+<AccordionGroup>
+<Accordion title="medias full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  type?: string | null,
+  archived?: boolean | null,
+  created?: string | null,
+  updated?: string | null,
+  duration?: number | null | null,
+  embedCode?: string | null,
+  hashed_id?: string | null,
+  description?: string | null,
+  progress?: number | null,
+  status?: string | null,
+  section?: string | null | null,
+  thumbnail?: {
+    url?: string | null,
+    width?: number | null,
+    height?: number | null
+  } | null,
+  protected?: boolean | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`subfolders.list`
+
+Lists subfolders in a specific folder.
+
+**Risk:** `read`
+
+```ts
+await corsair.wistia.api.subfolders.list({ folderId: 'c76994e2-1df1-5cfa-8b0a-8ac5fa50c592' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderId` | `string` | Yes | The hashed ID of the folder |
+| `page` | `number` | No | The page number to retrieve. This cannot be combined with `cursor`, pagination. |
+| `per_page` | `number` | No | The number of medias per page. Use this for both offset pagination and cursor pagination. |
+| `cursor` | `object` | No | Cursor pagination. When cursor pagination is enabled, each record returned has a `cursor`: pass the last one as `cursor[after]` for the next page, or the first one as `cursor[before]` for the previous page. A cursor only works with the `sort_by` it was fetched with. For example, you cannot fetch using `sort_by` id and then pass that cursor value to a `sort_by` name. Setting `cursor[enabled]` to 1 fetches the first page with cursor pagination on, up to `per_page` records. Setting `cursor[before]` or `cursor[after]` turns it on too. |
+| `sort_by` | `name \| created \| updated \| position \| id` | No | Field to sort by. When using cursor pagination (see cursor param), only `id` is supported. |
+| `sort_direction` | `0 \| 1` | No | Sort direction (0 = desc, 1 = asc; default is 1) |
+| `hashed_ids[]` | `string[]` | No | Filter subfolders by their hashed IDs |
+
+<AccordionGroup>
+<Accordion title="cursor full type">
+
+```text
+{
+  enabled?: 0 | 1,
+  before?: string,
+  after?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  hashed_id?: string | null | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  position?: number | null | null,
+  created?: string | null | null,
+  updated?: string | null | null,
+  cursor?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`subfolders.update`
+
+Updates a subfolder's name and/or description.
+
+**Risk:** `write`
+
+```ts
+await corsair.wistia.api.subfolders.update({ folderId: 'c76994e2-1df1-5cfa-8b0a-8ac5fa50c592', subfolderId: 'cb679815-8fb6-5c9b-a630-317320abb01b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderId` | `string` | Yes | The hashed ID of the folder |
+| `subfolderId` | `string` | Yes | The hashed ID of the subfolder |
+| `name` | `string` | No | The new name for the subfolder |
+| `description` | `string \| null` | No | The new description for the subfolder |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hashed_id` | `string \| null \| null` | No | A unique alphanumeric identifier for this subfolder. |
+| `name` | `string \| null \| null` | No | The display name of the subfolder. |
+| `description` | `string \| null \| null` | No | A description for the subfolder. |
+| `position` | `number \| null \| null` | No | The position of this subfolder within its folder, used for ordering. |
+| `created` | `string \| null \| null` | No | The date when the subfolder was created. |
+| `updated` | `string \| null \| null` | No | The date when the subfolder was last modified. |
+| `cursor` | `string \| null \| null` | No | A cursor for stable pagination based on current `sort_by` order. You can pass this to `cursor[before]` or `cursor[after]` as a parameter to fetch the records before or after this record in the same sort order. This is only populated if records were fetched with `cursor[enabled]`, or `cursor[before]` or `cursor[after]`. |
+
+
+
+---
+

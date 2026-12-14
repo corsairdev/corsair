@@ -1,0 +1,265 @@
+---
+title: "Employment Hero API: Contractor Unavailability"
+sidebarTitle: "Contractor Unavailability"
+description: "Employment Hero API reference for Contractor Unavailability: 5 `employmenthero.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Employment Hero API reference](/plugins/employmenthero/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`contractorUnavailability.create`
+
+Contractor Unavailabilities.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.contractorUnavailability.create({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	member_id: '6ddbfb24-8153-42a9-9248-c41c9b6c755e',
+	start_date: '2027-06-01',
+	end_date: '2027-06-03',
+	all_day: false,
+	start_time: '09:00',
+	end_time: '12:00',
+	description: 'Medical appointments',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `member_id` | `string` | Yes | The ID of an active contractor in the organisation. |
+| `start_date` | `string` | Yes | The first day of the unavailability in `YYYY-MM-DD` format. |
+| `end_date` | `string` | Yes | The last day of the unavailability in `YYYY-MM-DD` format (inclusive). Must not be before `start_date` or more than 366 days after it. |
+| `all_day` | `boolean` | No | Defaults to `true`. Set to `false` for a partial-day unavailability from `start_time` to `end_time` on each day of the range. The whole range is stored as one record. |
+| `start_time` | `string` | No | Start time of each day in the range, in zero-padded 24-hour `HH:MM` format, for example `09:00`. Wall-clock time in the organisation's local time, with no timezone conversion. Required when `all_day` is `false`; must be omitted when `all_day` is `true`. |
+| `end_time` | `string` | No | End time of each day in the range, in zero-padded 24-hour `HH:MM` format, for example `12:00`. Wall-clock time in the organisation's local time, with no timezone conversion. Must be after `start_time`. Required when `all_day` is `false`; must be omitted when `all_day` is `true`. |
+| `description` | `string` | No | Optional description. Maximum 500 characters. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`contractorUnavailability.delete`
+
+Delete contractor unavailability.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.employmenthero.api.contractorUnavailability.delete({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', contractor_unavailability_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `contractor_unavailability_id` | `string` | Yes | The ID of the contractor unavailability to delete. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`contractorUnavailability.get`
+
+Get contractor unavailability.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.contractorUnavailability.get({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', contractor_unavailability_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `contractor_unavailability_id` | `string` | Yes | The ID of the contractor unavailability. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`contractorUnavailability.list`
+
+Contractor Unavailabilities. Use page_index and item_per_page to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.contractorUnavailability.list({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', start_date: '2024-01-01', end_date: '2024-01-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `start_date` | `string` | Yes | Start of the date window in `YYYY-MM-DD` format. Records that overlap the window are returned, including records that start before this date. |
+| `end_date` | `string` | Yes | End of the date window in `YYYY-MM-DD` format. Must not be before `start_date` or more than 366 days after it. |
+| `member_id` | `string` | No | If set, only return unavailability of this contractor. Must be the ID of a contractor in the organisation. |
+| `page_index` | `number` | No | Current page index |
+| `item_per_page` | `number` | No | Number of items per page |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    items?: {
+      id?: string | null,
+      member_id?: string | null,
+      member_name?: string | null | null,
+      start_date?: string | null,
+      end_date?: string | null,
+      all_day?: boolean | null,
+      start_time?: string | null | null,
+      end_time?: string | null | null,
+      recurring?: boolean | null,
+      description?: string | null | null,
+      status?: string | null
+    }[] | null,
+    page_index?: any | null,
+    item_per_page?: any | null,
+    total_items?: number | null,
+    total_pages?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`contractorUnavailability.update`
+
+Update contractor unavailability.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.contractorUnavailability.update({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	contractor_unavailability_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	start_time: '10:00',
+	end_time: '13:00',
+	description: 'Medical appointments (rescheduled)',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `contractor_unavailability_id` | `string` | Yes | The ID of the contractor unavailability to update. |
+| `start_date` | `string` | No | The revised first day in `YYYY-MM-DD` format. Cannot be `null`. If `end_date` is omitted, the existing end date is kept. |
+| `end_date` | `string` | No | The revised last day in `YYYY-MM-DD` format (inclusive). Cannot be `null`. If `start_date` is omitted, the existing start date is kept. The resulting `end_date` must not be before `start_date` or more than 366 days after it. |
+| `all_day` | `boolean` | No | Set to `false` to make the record partial-day; `start_time` and `end_time` must then be sent, or already be stored on the record. Set to `true` to make it all-day, which clears the times. Cannot be `null`. |
+| `start_time` | `string` | No | Start time of each day in the range, in zero-padded 24-hour `HH:MM` format, for example `09:00`. Wall-clock time in the organisation's local time, with no timezone conversion. Can be sent on its own, keeping the stored end time. Rejected for an all-day record unless `all_day` is `false` in the same request. Cannot be `null`. |
+| `end_time` | `string` | No | End time of each day in the range, in zero-padded 24-hour `HH:MM` format, for example `12:00`. Wall-clock time in the organisation's local time, with no timezone conversion. Must be after the start time, whether sent or stored. Can be sent on its own, keeping the stored start time. Rejected for an all-day record unless `all_day` is `false` in the same request. Cannot be `null`. |
+| `description` | `string` | No | The revised description. Maximum 500 characters. Send an empty string to clear it; `null` is rejected. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

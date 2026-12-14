@@ -1,0 +1,456 @@
+---
+title: "RingCentral API: Notes"
+sidebarTitle: "Notes"
+description: "RingCentral API reference for Notes: 8 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`notes.create`
+
+Create Note. Creates a new note in the specified chat. App permission: TeamMessaging. Rate limit group: Medium.
+
+**Risk:** `write`
+
+```ts
+await corsair.ringcentral.api.notes.create({ chatId: '1586847746', title: 'Front desk handover', body: 'Courier pickup at 4 PM; spare keys are in the top drawer.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatId` | `string` | Yes | Internal identifier of a chat to create a note in |
+| `title` | `string` | Yes | Title of a note. Max allowed length is 250 characters |
+| `body` | `string` | No | Contents of a note; HTML markup text. Max allowed length is 1048576 characters (1 Mb). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a note |
+| `title` | `string \| null` | No | Title of a note |
+| `chatIds` | `string[] \| null` | No | Internal identifiers of the chat(s) where the note is posted or shared. |
+| `preview` | `string \| null` | No | Preview of a note (first 150 characters of a body) |
+| `creator` | `object \| null` | No | Note creator information |
+| `lastModifiedBy` | `object \| null` | No | Note last modification information |
+| `lockedBy` | `object \| null` | No | Returned for the note being edited (locked) at the current moment. Information on the user editing the note |
+| `status` | `string \| null` | No | Note publishing status. Any note is created in 'Draft' status. After it is posted it becomes 'Active' |
+| `creationTime` | `string \| null` | No | Creation time |
+| `lastModifiedTime` | `string \| null` | No | Datetime of the note last update |
+| `type` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lastModifiedBy full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lockedBy full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`notes.delete`
+
+Delete Note. Deletes the specified note. App permission: TeamMessaging. Rate limit group: Medium.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ringcentral.api.notes.delete({ noteId: '1474117901' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | Internal identifier of a note to be deleted |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`notes.get`
+
+Get Note. Returns the specified note(s). It is possible to fetch up to 50 notes per request. App permission: TeamMessaging. Rate limit group: Medium.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.notes.get({ noteId: '1474117901' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | Internal identifier of a note to be fetched |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a note |
+| `title` | `string \| null` | No | Title of a note |
+| `chatIds` | `string[] \| null` | No | Internal identifiers of the chat(s) where the note is posted or shared. |
+| `preview` | `string \| null` | No | Preview of a note (first 150 characters of a body) |
+| `creator` | `object \| null` | No | Note creator information |
+| `lastModifiedBy` | `object \| null` | No | Note last modification information |
+| `lockedBy` | `object \| null` | No | Returned for the note being edited (locked) at the current moment. Information on the user editing the note |
+| `status` | `string \| null` | No | Note publishing status. Any note is created in 'Draft' status. After it is posted it becomes 'Active' |
+| `creationTime` | `string \| null` | No | Creation time |
+| `lastModifiedTime` | `string \| null` | No | Datetime of the note last update |
+| `type` | `string \| null` | No | — |
+| `body` | `string \| null` | No | Text of a note |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lastModifiedBy full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lockedBy full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`notes.list`
+
+List Notes. Returns the list of chat notes. App permission: TeamMessaging. Rate limit group: Heavy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.notes.list({ chatId: '1586847746' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatId` | `string` | Yes | Internal identifier of a chat to fetch notes from. |
+| `creationTimeTo` | `string` | No | The end datetime for resulting records in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format including timezone, e.g. 2019-03-10T18:23:45. The default value is Now. |
+| `creationTimeFrom` | `string` | No | The start datetime for resulting records in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format including timezone |
+| `creatorId` | `string` | No | Internal identifier of the user that created the note. Multiple values are supported |
+| `status` | `Active \| Draft` | No | Status of notes to be fetched; if not specified all notes are fetched by default. |
+| `pageToken` | `string` | No | Pagination token |
+| `recordCount` | `number` | No | Max number of notes to be fetched by one request; the value range is 1-250. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | — |
+| `navigation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  chatIds?: string[] | null,
+  preview?: string | null,
+  creator?: {
+    id?: string | null
+  } | null,
+  lastModifiedBy?: {
+    id?: string | null
+  } | null,
+  lockedBy?: {
+    id?: string | null
+  } | null,
+  status?: string | null,
+  creationTime?: string | null,
+  lastModifiedTime?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="navigation full type">
+
+```text
+{
+  prevPageToken?: string | null,
+  nextPageToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lock
+
+`notes.lock`
+
+Lock Note. Locks a note providing the user with the unique write access for 5 hours. App permission: TeamMessaging. Rate limit group: Light.
+
+**Risk:** `write`
+
+```ts
+await corsair.ringcentral.api.notes.lock({ noteId: '1474117901' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | Internal identifier of a note to be locked |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## publish
+
+`notes.publish`
+
+Publish Note. Publishes a note making it visible to other users. Publishing shows the note to every member of the chat. App permission: TeamMessaging. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.notes.publish({ noteId: '1474117901' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | Internal identifier of a note to be published |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a note |
+| `title` | `string \| null` | No | Title of a note |
+| `chatIds` | `string[] \| null` | No | Internal identifiers of the chat(s) where the note is posted or shared. |
+| `preview` | `string \| null` | No | Preview of a note (first 150 characters of a body) |
+| `creator` | `object \| null` | No | Note creator information |
+| `lastModifiedBy` | `object \| null` | No | Note last modification information |
+| `lockedBy` | `object \| null` | No | Returned for the note being edited (locked) at the current moment. Information on the user editing the note |
+| `status` | `string \| null` | No | Note publishing status. Any note is created in 'Draft' status. After it is posted it becomes 'Active' |
+| `creationTime` | `string \| null` | No | Creation time |
+| `lastModifiedTime` | `string \| null` | No | Datetime of the note last update |
+| `type` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lastModifiedBy full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lockedBy full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unlock
+
+`notes.unlock`
+
+Unlock Note. Unlocks a note letting other users edit this note. Once the note is locked (by another user) it cannot be unlocked during 5 hours since the lock datetime. App permission: TeamMessaging. Rate limit group: Light.
+
+**Risk:** `write`
+
+```ts
+await corsair.ringcentral.api.notes.unlock({ noteId: '1474117901' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | Internal identifier of a note to be unlocked |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`notes.update`
+
+Update Note. Edits a note. Once posted to a chat, a note can be edited by anyone in that chat. Editing a published note changes what everyone in the chat sees. App permission: TeamMessaging. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.notes.update({ noteId: '1474117901', title: 'Front desk handover', body: 'Courier pickup moved to 5 PM.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | Internal identifier of a note to be updated |
+| `releaseLock` | `boolean` | No | If true then note lock (if any) will be released upon request |
+| `title` | `string` | Yes | Title of a note. Max allowed length is 250 characters |
+| `body` | `string` | No | Contents of a note; HTML markup text. Max allowed length is 1048576 characters (1 Mb). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a note |
+| `title` | `string \| null` | No | Title of a note |
+| `chatIds` | `string[] \| null` | No | Internal identifiers of the chat(s) where the note is posted or shared. |
+| `preview` | `string \| null` | No | Preview of a note (first 150 characters of a body) |
+| `creator` | `object \| null` | No | Note creator information |
+| `lastModifiedBy` | `object \| null` | No | Note last modification information |
+| `lockedBy` | `object \| null` | No | Returned for the note being edited (locked) at the current moment. Information on the user editing the note |
+| `status` | `string \| null` | No | Note publishing status. Any note is created in 'Draft' status. After it is posted it becomes 'Active' |
+| `creationTime` | `string \| null` | No | Creation time |
+| `lastModifiedTime` | `string \| null` | No | Datetime of the note last update |
+| `type` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lastModifiedBy full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lockedBy full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,260 @@
+---
+title: "Mailgun API: Complaints"
+sidebarTitle: "Complaints"
+description: "Mailgun API reference for Complaints: 6 `mailgun.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mailgun API reference](/plugins/mailgun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`complaints.add`
+
+Add complaints (POST /v3/&#123;domain_name&#125;/complaints).
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.complaints.add({
+	domain_name: 'test.com',
+	body: [{ address: 'foo@bar.com', created_at: 'Tue, 09 Aug 2011 20:50:27 -0000' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Domain to add the complaint to |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  address: string,
+  created_at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+
+
+
+---
+
+## delete
+
+`complaints.delete`
+
+Remove complaint (DELETE /v3/&#123;domain_name&#125;/complaints/&#123;address&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailgun.api.complaints.delete({ domain_name: 'test.com', address: 'foo@bar.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Domain to delete the complaint from |
+| `address` | `string` | Yes | The address to remove |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+| `address` | `string \| null` | No | Email address |
+
+
+
+---
+
+## deleteAll
+
+`complaints.deleteAll`
+
+Clear all complaints.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailgun.api.complaints.deleteAll({ domain_name: 'test.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Domain to delete complaints from |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+
+
+
+---
+
+## get
+
+`complaints.get`
+
+Lookup complaint record.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.complaints.get({ domain_name: 'test.com', address: 'foo@bar.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Domain to retrieve the complaint from |
+| `address` | `string` | Yes | The address to search for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string \| null` | No | Email address for the original recipient |
+| `created_at` | `string \| null` | No | Timestamp for when the Complaint event was received in RFC822 format |
+
+
+
+---
+
+## import.create
+
+`complaints.import.create`
+
+Import complaint list.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.complaints.import.create({
+	domain_name: 'mg.northwind.test',
+	file: { base64: 'YWRkcmVzcwphZGFAbm9ydGh3aW5kLnRlc3QK', filename: 'complaints.csv', contentType: 'text/csv' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Domain to update complaints for |
+| `file` | `string \| object \| custom` | Yes | CSV file to upload |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+
+
+
+---
+
+## list
+
+`complaints.list`
+
+List all complaints (GET /v3/&#123;domain_name&#125;/complaints).
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.complaints.list({ domain_name: 'test.com', address: 'foo@bar.com', term: 'Northwind' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Domain to retrieve complaints from |
+| `limit` | `number` | No | Maximum number of records to return (optional, default: 100, max: 1000) |
+| `page` | `string` | No | Page direction relative to the above address, can be `next`, `previous` or `last`, if empty, returns the first page |
+| `address` | `string` | Yes | address serving as a "divider" between pages |
+| `term` | `string` | Yes | Filter records based on addresses that start with the specified substring. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  address?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  previous?: string | null,
+  first?: string | null,
+  next?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

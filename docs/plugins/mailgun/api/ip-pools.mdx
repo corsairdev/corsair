@@ -1,0 +1,434 @@
+---
+title: "Mailgun API: Ip Pools"
+sidebarTitle: "Ip Pools"
+description: "Mailgun API reference for Ip Pools: 11 `mailgun.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mailgun API reference](/plugins/mailgun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`ipPools.add`
+
+Add a new DIPP to the account.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.ipPools.add({ description: 'Production alerts webhook', name: 'hard bounce rate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string` | Yes | Description of the DIPP |
+| `ip` | `string` | No | IP address to add to the DIPP (may be specified multiple times) |
+| `name` | `string` | Yes | Short name of the DIPP |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `pool_id` | `string \| null` | No | — |
+
+
+
+---
+
+## delegate.delete
+
+`ipPools.delegate.delete`
+
+Revoke DIPP from Subaccount.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailgun.api.ipPools.delegate.delete({ pool_id: '658041ae44842b99ee2eaa1b', subaccount_id: '67890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pool_id` | `string` | Yes | The ID of the dedicated IP pool to revoke |
+| `subaccount_id` | `string` | Yes | The ID of the subaccount to revoke the pool from |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## delegate.update
+
+`ipPools.delegate.update`
+
+Delegate DIPP to Subaccount.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.ipPools.delegate.update({ pool_id: '658041ae44842b99ee2eaa1b', subaccount_id: '67890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pool_id` | `string` | Yes | The ID of the dedicated IP pool to delegate |
+| `subaccount_id` | `string` | Yes | The ID of the subaccount to delegate the pool to |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`ipPools.delete`
+
+Delete the DIPP (DELETE /v3/ip_pools/&#123;pool_id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailgun.api.ipPools.delete({ pool_id: '658041ae44842b99ee2eaa1b', ip: '1.2.3.4', replacement_pool_id: '5c1a3e7671d81c04c017d5c7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pool_id` | `string` | Yes | Id of the DIPP to delete |
+| `ip` | `string` | Yes | Replacement IP or a special value `shared` |
+| `replacement_pool_id` | `string` | Yes | Id of the replacement DIPP |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowed` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="allowed full type">
+
+```text
+{
+  dedicated?: number | null,
+  shared?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## domains.list
+
+`ipPools.domains.list`
+
+Get domains linked to DIPP.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.ipPools.domains.list({ pool_id: '658041ae44842b99ee2eaa1b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pool_id` | `string` | Yes | Id of the DIPP to get details about |
+| `limit` | `number` | No | The maximum number of records to return |
+| `page` | `string` | No | Encoded page identifier retrieved from previous call |
+| `search` | `string` | No | Filter domains by name (substring match) |
+| `sort_by` | `string` | No | Field to sort by. One of: `name`, `linked_at`. Defaults to `name` |
+| `sort_order` | `string` | No | Sort direction. One of: `ascending`, `descending`. Defaults to `ascending` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domains` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  linked_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  first?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`ipPools.get`
+
+Get DIPP details (GET /v3/ip_pools/&#123;pool_id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.ipPools.get({ pool_id: '658041ae44842b99ee2eaa1b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pool_id` | `string` | Yes | Id of the DIPP to get details about |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `details` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  description?: string | null,
+  ips?: string[] | null,
+  is_linked?: boolean | null,
+  linked_domains?: string[] | null,
+  name?: string | null,
+  pool_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ips.add
+
+`ipPools.ips.add`
+
+Add an IP to a DIPP (PUT /v3/ip_pools/&#123;pool_id&#125;/ips/&#123;ip&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.ipPools.ips.add({ ip: '1.2.3.4', pool_id: '658041ae44842b99ee2eaa1b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string` | Yes | IP to add to the DIPP |
+| `pool_id` | `string` | Yes | Id of the DIPP to update |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## ips.delete
+
+`ipPools.ips.delete`
+
+Remove an IP from a DIPP.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailgun.api.ipPools.ips.delete({ ip: '1.2.3.4', pool_id: '658041ae44842b99ee2eaa1b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string` | Yes | The IP to remove |
+| `pool_id` | `string` | Yes | The id of the DIPP |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## ipsJson.add
+
+`ipPools.ipsJson.add`
+
+Add multiple IPs to the DIPP.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.ipPools.ipsJson.add({
+	pool_id: '658041ae44842b99ee2eaa1b',
+	ips: ['1.2.3.4'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pool_id` | `string` | Yes | Id of the DIPP to update |
+| `ips` | `string[]` | Yes | IPs to add to the DIPP |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`ipPools.list`
+
+List dedicated IP pools of the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.ipPools.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip_pools` | `object[] \| null` | No | list of dedicated IP pools of the account |
+| `message` | `string \| null` | No | success if the request was successful, otherwise contains a description of the error |
+
+<AccordionGroup>
+<Accordion title="ip_pools full type">
+
+```text
+{
+  description?: string | null,
+  ips?: string[] | null,
+  metadata?: {
+    assignments?: Record<string, {
+      linked_at?: string | null
+    }> | null
+  } | null,
+  is_inherited?: boolean | null,
+  is_linked?: boolean | null,
+  name?: string | null,
+  pool_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`ipPools.update`
+
+Edit DIPP (PATCH /v3/ip_pools/&#123;pool_id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.ipPools.update({ pool_id: '658041ae44842b99ee2eaa1b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pool_id` | `string` | Yes | Id of the DIPP to edit |
+| `add_ip` | `string` | No | The IP to add to the DIPP (may be specified multiple times) |
+| `description` | `string` | No | The new description for the DIPP |
+| `link_domain` | `string` | No | The ID of the domain link to the DIPP (may be specified multiple times) |
+| `name` | `string` | No | The new short for the DIPP |
+| `remove_ip` | `string` | No | The IP to remove from the DIPP (may be specified multiple times) |
+| `unlink_domain` | `string` | No | The ID of the domain to unlink from the DIPP (may be specified multiple times) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+

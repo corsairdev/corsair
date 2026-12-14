@@ -1,0 +1,432 @@
+---
+title: "Agile CRM API: Events"
+sidebarTitle: "Events"
+description: "Agile CRM API reference for Events: 4 `agilecrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Agile CRM API reference](/plugins/agilecrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`events.create`
+
+Creates a calendar event and returns it.
+
+**Risk:** `write`
+
+```ts
+await corsair.agilecrm.api.events.create({
+	title: 'Today Test event',
+	allDay: true,
+	color: 'red',
+	start: 1409682600,
+	end: 1409768100,
+	contacts: ['721001', '722001'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `start` | `number` | Yes | Start, epoch seconds. |
+| `end` | `number` | Yes | End, epoch seconds. |
+| `allDay` | `boolean` | No | — |
+| `color` | `string` | No | Priority colour: red (high), #36C (normal) or green (low). |
+| `is_event_starred` | `boolean` | No | — |
+| `contacts` | `(number \| string)[]` | No | Ids of the contacts related to the event. |
+| `description` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | An Agile CRM id (a long; some routes send it as a string). |
+| `title` | `string \| null` | No | — |
+| `allDay` | `boolean \| null` | No | — |
+| `color` | `string \| null` | No | — |
+| `start` | `number \| null` | No | — |
+| `end` | `number \| null` | No | — |
+| `created_time` | `number \| null` | No | — |
+| `is_event_starred` | `boolean \| null` | No | — |
+| `contacts` | `object[] \| null` | No | — |
+| `owner` | `object \| null` | No | An Agile CRM user of the account. |
+| `type` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  created_time?: number | null,
+  updated_time?: number | null,
+  last_contacted?: number | null,
+  last_emailed?: number | null,
+  last_campaign_emaild?: number | null,
+  last_called?: number | null,
+  viewed_time?: number | null,
+  viewed?: {
+    viewed_time?: number | null,
+    viewer_id?: number | string | null
+  } | null,
+  star_value?: number | null,
+  lead_score?: number | null,
+  klout_score?: string | null,
+  tags?: string[] | null,
+  tagsWithTime?: {
+    tag?: string | null,
+    createdTime?: number | null,
+    availableCount?: number | null,
+    entity_type?: string | null
+  }[] | null,
+  properties?: {
+    name?: string | null,
+    type?: string | null,
+    subtype?: string | null,
+    value?: any | null
+  }[] | null,
+  campaignStatus?: {
+  }[] | null,
+  unsubscribeStatus?: {
+  }[] | null,
+  emailBounceStatus?: {
+  }[] | null,
+  entity_type?: string | null,
+  contact_company_id?: number | string | null,
+  formId?: number | null,
+  owner?: {
+    id?: number | string | null,
+    domain?: string | null,
+    email?: string | null,
+    name?: string | null,
+    phone?: string | null,
+    pic?: string | null,
+    is_admin?: boolean | null,
+    is_account_owner?: boolean | null,
+    is_disabled?: boolean | null,
+    schedule_id?: string | null,
+    calendar_url?: string | null
+  } | null,
+  cursor?: string | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: number | string | null,
+  domain?: string | null,
+  email?: string | null,
+  name?: string | null,
+  phone?: string | null,
+  pic?: string | null,
+  is_admin?: boolean | null,
+  is_account_owner?: boolean | null,
+  is_disabled?: boolean | null,
+  schedule_id?: string | null,
+  calendar_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`events.delete`
+
+Deletes the event with this id.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.agilecrm.api.events.delete({ id: '5149503652888576' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Event id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | AgileCRM accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`events.list`
+
+Lists the events between start and end (epoch seconds).
+
+**Risk:** `read`
+
+```ts
+await corsair.agilecrm.api.events.list({ start: 1409423400, end: 1413052200 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `number` | Yes | Window start, epoch seconds. |
+| `end` | `number` | Yes | Window end, epoch seconds. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | null,
+  allDay?: boolean | null,
+  color?: string | null,
+  start?: number | null,
+  end?: number | null,
+  created_time?: number | null,
+  is_event_starred?: boolean | null,
+  contacts?: {
+    id?: number | string | null,
+    type?: string | null,
+    created_time?: number | null,
+    updated_time?: number | null,
+    last_contacted?: number | null,
+    last_emailed?: number | null,
+    last_campaign_emaild?: number | null,
+    last_called?: number | null,
+    viewed_time?: number | null,
+    viewed?: {
+      viewed_time?: number | null,
+      viewer_id?: number | string | null
+    } | null,
+    star_value?: number | null,
+    lead_score?: number | null,
+    klout_score?: string | null,
+    tags?: string[] | null,
+    tagsWithTime?: {
+      tag?: string | null,
+      createdTime?: number | null,
+      availableCount?: number | null,
+      entity_type?: string | null
+    }[] | null,
+    properties?: {
+      name?: string | null,
+      type?: string | null,
+      subtype?: string | null,
+      value?: any | null
+    }[] | null,
+    campaignStatus?: {
+    }[] | null,
+    unsubscribeStatus?: {
+    }[] | null,
+    emailBounceStatus?: {
+    }[] | null,
+    entity_type?: string | null,
+    contact_company_id?: number | string | null,
+    formId?: number | null,
+    owner?: {
+      id?: number | string | null,
+      domain?: string | null,
+      email?: string | null,
+      name?: string | null,
+      phone?: string | null,
+      pic?: string | null,
+      is_admin?: boolean | null,
+      is_account_owner?: boolean | null,
+      is_disabled?: boolean | null,
+      schedule_id?: string | null,
+      calendar_url?: string | null
+    } | null,
+    cursor?: string | null,
+    count?: number | string | null
+  }[] | null,
+  owner?: {
+    id?: number | string | null,
+    domain?: string | null,
+    email?: string | null,
+    name?: string | null,
+    phone?: string | null,
+    pic?: string | null,
+    is_admin?: boolean | null,
+    is_account_owner?: boolean | null,
+    is_disabled?: boolean | null,
+    schedule_id?: string | null,
+    calendar_url?: string | null
+  } | null,
+  type?: string | null,
+  description?: string | null
+}[] | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`events.update`
+
+Updates the event with this id and returns it. id is required; use events.create for a new event.
+
+**Risk:** `write`
+
+```ts
+await corsair.agilecrm.api.events.update({
+	id: '5758048710688768',
+	title: 'Today Test event',
+	allDay: true,
+	color: 'red',
+	start: 1409682600,
+	end: 1409768100,
+	contacts: ['721001', '722001'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | An Agile CRM id (a long; some routes send it as a string). |
+| `title` | `string` | Yes | — |
+| `start` | `number` | Yes | Start, epoch seconds. |
+| `end` | `number` | Yes | End, epoch seconds. |
+| `allDay` | `boolean` | No | — |
+| `color` | `string` | No | Priority colour: red (high), #36C (normal) or green (low). |
+| `is_event_starred` | `boolean` | No | — |
+| `contacts` | `(number \| string)[]` | No | Ids of the contacts related to the event. |
+| `description` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | An Agile CRM id (a long; some routes send it as a string). |
+| `title` | `string \| null` | No | — |
+| `allDay` | `boolean \| null` | No | — |
+| `color` | `string \| null` | No | — |
+| `start` | `number \| null` | No | — |
+| `end` | `number \| null` | No | — |
+| `created_time` | `number \| null` | No | — |
+| `is_event_starred` | `boolean \| null` | No | — |
+| `contacts` | `object[] \| null` | No | — |
+| `owner` | `object \| null` | No | An Agile CRM user of the account. |
+| `type` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  created_time?: number | null,
+  updated_time?: number | null,
+  last_contacted?: number | null,
+  last_emailed?: number | null,
+  last_campaign_emaild?: number | null,
+  last_called?: number | null,
+  viewed_time?: number | null,
+  viewed?: {
+    viewed_time?: number | null,
+    viewer_id?: number | string | null
+  } | null,
+  star_value?: number | null,
+  lead_score?: number | null,
+  klout_score?: string | null,
+  tags?: string[] | null,
+  tagsWithTime?: {
+    tag?: string | null,
+    createdTime?: number | null,
+    availableCount?: number | null,
+    entity_type?: string | null
+  }[] | null,
+  properties?: {
+    name?: string | null,
+    type?: string | null,
+    subtype?: string | null,
+    value?: any | null
+  }[] | null,
+  campaignStatus?: {
+  }[] | null,
+  unsubscribeStatus?: {
+  }[] | null,
+  emailBounceStatus?: {
+  }[] | null,
+  entity_type?: string | null,
+  contact_company_id?: number | string | null,
+  formId?: number | null,
+  owner?: {
+    id?: number | string | null,
+    domain?: string | null,
+    email?: string | null,
+    name?: string | null,
+    phone?: string | null,
+    pic?: string | null,
+    is_admin?: boolean | null,
+    is_account_owner?: boolean | null,
+    is_disabled?: boolean | null,
+    schedule_id?: string | null,
+    calendar_url?: string | null
+  } | null,
+  cursor?: string | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: number | string | null,
+  domain?: string | null,
+  email?: string | null,
+  name?: string | null,
+  phone?: string | null,
+  pic?: string | null,
+  is_admin?: boolean | null,
+  is_account_owner?: boolean | null,
+  is_disabled?: boolean | null,
+  schedule_id?: string | null,
+  calendar_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,71 @@
+---
+title: "Clover API: Voided Line Items"
+sidebarTitle: "Voided Line Items"
+description: "Clover API reference for Voided Line Items: 1 `clover.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Clover API reference](/plugins/clover/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getTotals
+
+`voidedLineItems.getTotals`
+
+Get summary about line items and orders which were deleted. Clover GET /v3/merchants/&#123;mId&#125;/voided_line_items/totals.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.voidedLineItems.getTotals({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `filter` | `string` | No | Filter fields: [reason, quantity, orderId, revenueClassName, deleteType, isRevenue, approvedByUuid, sortByName, printed, orderType.id, price, name, showInReporting, lineItemUuid, id, deletedTime] |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `printed` | `number \| null` | No | number of printed line items deleted |
+| `unprinted` | `number \| null` | No | number of unprinted line items deleted |
+| `price` | `number \| null` | No | sum of price of all the items, in cents of merchant currency. |
+| `priceWithQuantity` | `number \| null` | No | sum of price of all the items, in cents of merchant currency multiplied by quantity. |
+| `priceWithQuantityAndModifiers` | `number \| null` | No | sum of price of all the items multiplied with quantity and includes modifiers. |
+| `deletedOrders` | `number \| null` | No | number of orders deleted |
+| `deletedItems` | `number \| null` | No | number of line items deleted |
+| `chartSummary` | `object \| null` | No | summary of the chart data |
+
+<AccordionGroup>
+<Accordion title="chartSummary full type">
+
+```text
+{
+  hasModifiers?: boolean | null,
+  chartData?: {
+    revenueClassName?: string | null,
+    priceWithQuantity?: number | null,
+    priceWithQuantityAndModifiers?: number | null,
+    count?: number | null
+  }[] | null,
+  chartTotals?: {
+    revenueClassName?: string | null,
+    priceWithQuantity?: number | null,
+    priceWithQuantityAndModifiers?: number | null,
+    count?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

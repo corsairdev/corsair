@@ -1,0 +1,800 @@
+---
+title: "SendFox API: Contacts"
+sidebarTitle: "Contacts"
+description: "SendFox API reference for Contacts: 14 `sendfox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SendFox API reference](/plugins/sendfox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activity
+
+`contacts.activity`
+
+Get email activity for a contact
+
+**Risk:** `read`
+
+```ts
+await corsair.sendfox.api.contacts.activity({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+GET /contacts/&#123;id&#125;/activity
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object \| null` | No | — |
+| `deliverables` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  last_sent_at?: string | null | null,
+  last_opened_at?: string | null | null,
+  last_clicked_at?: string | null | null,
+  unsubscribed_at?: string | null | null,
+  bounced_at?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deliverables full type">
+
+```text
+{
+  data?: {
+    campaign_title?: string | null,
+    campaign_id?: number | null,
+    sent_at?: string | null | null,
+    opened_at?: string | null | null,
+    clicked_at?: string | null | null,
+    bounced_at?: string | null | null,
+    unsubscribed_at?: string | null | null,
+    spam_at?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addTag
+
+`contacts.addTag`
+
+Attach a tag to a contact
+
+**Risk:** `write`
+
+```ts
+await corsair.sendfox.api.contacts.addTag({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number` | Yes | — |
+| `tag_id` | `number` | Yes | — |
+
+POST /contacts/&#123;contact_id&#125;/tags/&#123;tag_id&#125;
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  user_id?: number | null,
+  name?: string | null,
+  color?: string | null,
+  contacts_count?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## batchImport
+
+`contacts.batchImport`
+
+Batch import contacts
+
+**Risk:** `write`
+
+```ts
+await corsair.sendfox.api.contacts.batchImport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object[]` | Yes | — |
+
+POST /contacts/batch
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  email: string,
+  first_name?: string,
+  last_name?: string,
+  lists?: number[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `number \| null` | No | — |
+| `updated` | `number \| null` | No | — |
+
+
+
+---
+
+## bulkAction
+
+`contacts.bulkAction`
+
+Apply or remove a tag, or add to or remove from a list, for every contact matching a filter (queued). dry_run: true only counts the matches. Bulk writes cannot be undone: removing a tag again also strips it from contacts that had it before.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendfox.api.contacts.bulkAction({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `apply_tag \| remove_tag \| add_to_list \| remove_from_list` | Yes | — |
+| `target_id` | `number` | Yes | The tag id (apply_tag/remove_tag) or list id (add_to_list/remove_from_list) |
+| `dry_run` | `boolean` | No | When true, only count the matches — nothing is modified |
+| `filter` | `object` | No | An engagement filter over the account's contacts. Every condition is AND-ed. Omitting the object entirely means "all contacts". |
+
+POST /contacts/bulk-actions
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  status?: active | engaged | inactive | new | unconfirmed | unsubscribed | bounced | bounce_paused | invalid,
+  last_opened_after?: string,
+  last_opened_before?: string,
+  last_clicked_after?: string,
+  last_clicked_before?: string,
+  last_sent_after?: string,
+  last_sent_before?: string,
+  created_after?: string,
+  created_before?: string,
+  never_opened?: boolean,
+  never_clicked?: boolean,
+  never_sent?: boolean,
+  in_list_ids?: number[],
+  not_in_list_ids?: number[],
+  tag_ids?: number[],
+  not_tag_ids?: number[],
+  opened_campaign_id?: number,
+  not_opened_campaign_id?: number,
+  clicked_campaign_id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `target_id` | `number \| null` | No | — |
+| `dry_run` | `boolean \| null` | No | — |
+| `filter` | `string \| null` | No | Human-readable rendering of the filter that was applied |
+| `matched_count` | `number \| null \| null` | No | Number of contacts the filter matched; null until counted |
+| `processed_count` | `number \| null` | No | — |
+| `error` | `string \| null \| null` | No | — |
+| `started_at` | `string \| null \| null` | No | — |
+| `completed_at` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## create
+
+`contacts.create`
+
+Add a contact, or update the one with that email. Never resubscribes anyone unless resubscribe is true, which emails them a confirmation.
+
+**Risk:** `write`
+
+```ts
+await corsair.sendfox.api.contacts.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `first_name` | `string` | No | — |
+| `last_name` | `string` | No | — |
+| `ip_address` | `string` | No | — |
+| `lists` | `number[]` | No | Array of list IDs to add the contact to |
+| `tags` | `number[]` | No | Legacy alias for `lists`. These are list IDs, not contact tag IDs. Use `contact_tags` to tag a contact. |
+| `contact_tags` | `number[]` | No | IDs of contact tags (see `/contact-tags`) to add, up to 100. Applies to existing and unsubscribed contacts too; a tag the contact already has is left alone. An ID the account doesn't own returns 400 and nothing is written. |
+| `contact_fields` | `object[]` | No | — |
+| `resubscribe` | `boolean` | No | Set only when this person just asked to rejoin, such as on your own signup form. Never set it on a sync or import. If they unsubscribed from your account or from one of the given lists, they get a consent email and stay unsubscribed until they confirm it. Confirming covers your account-wide opt-o... |
+
+POST /contacts
+
+<AccordionGroup>
+<Accordion title="contact_fields full type">
+
+```text
+{
+  name?: string,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  ip_address?: string | null,
+  unsubscribed_at?: string | null | null,
+  bounced_at?: string | null | null,
+  bounce_paused_at?: string | null | null,
+  bounce_paused_until?: string | null | null,
+  invalid_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}& {
+  created?: boolean | null,
+  subscription_status?: string | null,
+  resubscribe_confirmation_sent?: boolean | null,
+  resubscribe_confirmation_reason?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`contacts.delete`
+
+Delete a contact
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendfox.api.contacts.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+DELETE /contacts/&#123;id&#125;
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`contacts.get`
+
+Get a specific contact
+
+**Risk:** `read`
+
+```ts
+await corsair.sendfox.api.contacts.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+GET /contacts/&#123;id&#125;
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `ip_address` | `string \| null` | No | — |
+| `unsubscribed_at` | `string \| null \| null` | No | — |
+| `bounced_at` | `string \| null \| null` | No | When this address hard bounced. A hard bounce also sets unsubscribed_at. If unsubscribed_at is null, or far from this date, the bounce isn't what's stopping their email; they were resubscribed or opted out separately. |
+| `bounce_paused_at` | `string \| null \| null` | No | When this contact was last paused for repeated bounces. Can remain set after the pause has ended; read bounce_paused_until to tell. |
+| `bounce_paused_until` | `string \| null \| null` | No | When the current repeated-bounce pause ends. Null if the contact isn't paused, or has since unsubscribed or become invalid, since no retry is coming. |
+| `invalid_at` | `string \| null \| null` | No | When this address was found to be invalid. It isn't mailed while this is set. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## getBulkAction
+
+`contacts.getBulkAction`
+
+Check the progress of a bulk contact action
+
+**Risk:** `read`
+
+```ts
+await corsair.sendfox.api.contacts.getBulkAction({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+GET /contacts/bulk-actions/&#123;id&#125;
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `target_id` | `number \| null` | No | — |
+| `dry_run` | `boolean \| null` | No | — |
+| `filter` | `string \| null` | No | Human-readable rendering of the filter that was applied |
+| `matched_count` | `number \| null \| null` | No | Number of contacts the filter matched; null until counted |
+| `processed_count` | `number \| null` | No | — |
+| `error` | `string \| null \| null` | No | — |
+| `started_at` | `string \| null \| null` | No | — |
+| `completed_at` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+List contacts with their lists, filtered by search text, email, status, engagement dates, lists or tags; count_only returns just the count.
+
+**Risk:** `read`
+
+```ts
+await corsair.sendfox.api.contacts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | Search query for filtering contacts |
+| `unsubscribed` | `boolean` | No | Filter unsubscribed contacts |
+| `email` | `string` | No | Filter by specific email |
+| `per_page` | `number` | No | Contacts per page |
+| `count_only` | `boolean` | No | Return only the number of matching contacts, with no contact records |
+| `filter[status]` | `active \| engaged \| inactive \| new \| unconfirmed \| unsubscribed \| bounced \| bounce_paused \| invalid` | No | Engagement status |
+| `filter[last_opened_after]` | `string` | No | Contacts whose most recent open is on or after this date |
+| `filter[last_opened_before]` | `string` | No | Contacts whose most recent open is before this date. Excludes contacts who never opened — use filter[never_opened] for those. |
+| `filter[last_clicked_after]` | `string` | No | Contacts whose most recent click is on or after this date |
+| `filter[last_clicked_before]` | `string` | No | Contacts whose most recent click is before this date |
+| `filter[last_sent_after]` | `string` | No | Contacts last sent to on or after this date |
+| `filter[last_sent_before]` | `string` | No | Contacts last sent to before this date |
+| `filter[created_after]` | `string` | No | Contacts created on or after this date |
+| `filter[created_before]` | `string` | No | Contacts created before this date |
+| `filter[never_opened]` | `boolean` | No | Only contacts who have never opened an email |
+| `filter[never_clicked]` | `boolean` | No | Only contacts who have never clicked a link |
+| `filter[never_sent]` | `boolean` | No | Only contacts who have never been sent an email |
+| `filter[in_list_ids]` | `number[]` | No | Only contacts still subscribed to any of these lists. Members who unsubscribed from the list are not matched, so results may be smaller than before per-list unsubscribe shipped. |
+| `filter[not_in_list_ids]` | `number[]` | No | Exclude contacts who are members of any of these lists, whether or not they unsubscribed from it. |
+| `filter[tag_ids]` | `number[]` | No | Only contacts still subscribed to any of these tags. Somebody who opted out of the tag keeps it but is not matched. Same rule as filter[in_list_ids]; see the tag_ids note in the bulk-action filter schema. |
+| `filter[not_tag_ids]` | `number[]` | No | Exclude contacts carrying any of these tags |
+| `page` | `number` | No | Page number, from 1. |
+
+GET /contacts
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: (
+    {
+      id?: number | null,
+      email?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      ip_address?: string | null,
+      unsubscribed_at?: string | null | null,
+      bounced_at?: string | null | null,
+      bounce_paused_at?: string | null | null,
+      bounce_paused_until?: string | null | null,
+      invalid_at?: string | null | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    }& {
+      lists?: (
+        {
+          id?: number | null,
+          name?: string | null,
+          user_id?: number | null,
+          subscribed_contacts_count?: number | null,
+          unsubscribed_contacts_count?: number | null,
+          public_description?: string | null | null,
+          subscriber_description?: string | null | null,
+          average_email_open_percent?: number | null,
+          average_email_click_percent?: number | null,
+          created_at?: string | null,
+          updated_at?: string | null
+        }& {
+          list_unsubscribed_at?: string | null | null
+        }
+      )[] | null
+    }
+  )[] | null,
+  current_page?: number | null,
+  total?: number | null,
+  per_page?: number | null
+} | {
+  count?: number | null,
+  filter?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeTag
+
+`contacts.removeTag`
+
+Remove a tag from a contact
+
+**Risk:** `write`
+
+```ts
+await corsair.sendfox.api.contacts.removeTag({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number` | Yes | — |
+| `tag_id` | `number` | Yes | — |
+
+DELETE /contacts/&#123;contact_id&#125;/tags/&#123;tag_id&#125;
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  user_id?: number | null,
+  name?: string | null,
+  color?: string | null,
+  contacts_count?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## tags
+
+`contacts.tags`
+
+List a contact's tags
+
+**Risk:** `read`
+
+```ts
+await corsair.sendfox.api.contacts.tags({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number` | Yes | — |
+
+GET /contacts/&#123;contact_id&#125;/tags
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  user_id?: number | null,
+  name?: string | null,
+  color?: string | null,
+  contacts_count?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unsubscribe
+
+`contacts.unsubscribe`
+
+Unsubscribe a contact from all of the account's email. There is no resubscribe call: only the person can rejoin (contacts.create with resubscribe emails them to confirm).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendfox.api.contacts.unsubscribe({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+
+PATCH /unsubscribe
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `ip_address` | `string \| null` | No | — |
+| `unsubscribed_at` | `string \| null \| null` | No | — |
+| `bounced_at` | `string \| null \| null` | No | When this address hard bounced. A hard bounce also sets unsubscribed_at. If unsubscribed_at is null, or far from this date, the bounce isn't what's stopping their email; they were resubscribed or opted out separately. |
+| `bounce_paused_at` | `string \| null \| null` | No | When this contact was last paused for repeated bounces. Can remain set after the pause has ended; read bounce_paused_until to tell. |
+| `bounce_paused_until` | `string \| null \| null` | No | When the current repeated-bounce pause ends. Null if the contact isn't paused, or has since unsubscribed or become invalid, since no retry is coming. |
+| `invalid_at` | `string \| null \| null` | No | When this address was found to be invalid. It isn't mailed while this is set. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## unsubscribed
+
+`contacts.unsubscribed`
+
+List unsubscribed contacts
+
+**Risk:** `read`
+
+```ts
+await corsair.sendfox.api.contacts.unsubscribed({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | Search query for filtering contacts |
+| `page` | `number` | No | Page number, from 1. |
+
+GET /contacts/unsubscribed
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: number | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    ip_address?: string | null,
+    unsubscribed_at?: string | null | null,
+    bounced_at?: string | null | null,
+    bounce_paused_at?: string | null | null,
+    bounce_paused_until?: string | null | null,
+    invalid_at?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }& {
+    lists?: (
+      {
+        id?: number | null,
+        name?: string | null,
+        user_id?: number | null,
+        subscribed_contacts_count?: number | null,
+        unsubscribed_contacts_count?: number | null,
+        public_description?: string | null | null,
+        subscriber_description?: string | null | null,
+        average_email_open_percent?: number | null,
+        average_email_click_percent?: number | null,
+        created_at?: string | null,
+        updated_at?: string | null
+      }& {
+        list_unsubscribed_at?: string | null | null
+      }
+    )[] | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`contacts.update`
+
+Update a contact
+
+**Risk:** `write`
+
+```ts
+await corsair.sendfox.api.contacts.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `first_name` | `string` | No | — |
+| `last_name` | `string` | No | — |
+| `lists` | `number[]` | No | Array of list IDs (replaces all current list memberships) |
+| `contact_fields` | `object[]` | No | — |
+
+PATCH /contacts/&#123;id&#125;
+
+<AccordionGroup>
+<Accordion title="contact_fields full type">
+
+```text
+{
+  name?: string,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `ip_address` | `string \| null` | No | — |
+| `unsubscribed_at` | `string \| null \| null` | No | — |
+| `bounced_at` | `string \| null \| null` | No | When this address hard bounced. A hard bounce also sets unsubscribed_at. If unsubscribed_at is null, or far from this date, the bounce isn't what's stopping their email; they were resubscribed or opted out separately. |
+| `bounce_paused_at` | `string \| null \| null` | No | When this contact was last paused for repeated bounces. Can remain set after the pause has ended; read bounce_paused_until to tell. |
+| `bounce_paused_until` | `string \| null \| null` | No | When the current repeated-bounce pause ends. Null if the contact isn't paused, or has since unsubscribed or become invalid, since no retry is coming. |
+| `invalid_at` | `string \| null \| null` | No | When this address was found to be invalid. It isn't mailed while this is set. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+

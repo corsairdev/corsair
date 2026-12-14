@@ -1,0 +1,260 @@
+---
+title: "Samsara API: Maintenance Sites"
+sidebarTitle: "Maintenance Sites"
+description: "Samsara API reference for Maintenance Sites: 3 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`maintenanceSites.create`
+
+Create a maintenance site. Creates a maintenance site for the organization. Exactly one of placeIds or customAddress must be set. Rate limit: 100 requests/min. Token scope: Write Maintenance Sites (Work Orders).
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.maintenanceSites.create({
+	name: '12345',
+	siteCode: '12345',
+	siteType: 'Unknown',
+	description: '12345',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customAddress` | `object` | No | MaintenanceSiteCustomAddress object |
+| `description` | `string` | No | Description of the maintenance site. |
+| `externalIds` | `object[]` | No | Customer-supplied external identifiers for the site, interchangeable with id in filters. Only included in the response when includeExternalIds is set. |
+| `name` | `string` | Yes | Name of the maintenance site. Org-unique. |
+| `placeIds` | `string[]` | No | Places this site is linked to. Mutually exclusive with customAddress. At most one entry is accepted today, though the field is an array to allow for future expansion. |
+| `siteCode` | `string` | Yes | Org-unique 3-character code for the site, used to generate inventory batch numbers. |
+| `siteType` | `Unknown \| CentralWarehouse \| MaintenanceShop \| MobileServiceVehicle \| YardOnsite \| Consignment \| Other` | Yes | Type of maintenance site, for example central warehouse, maintenance shop, or yard/onsite. Valid values: `Unknown`, `CentralWarehouse`, `MaintenanceShop`, `MobileServiceVehicle`, `YardOnsite`, `Consignment`, `Other` |
+
+<AccordionGroup>
+<Accordion title="customAddress full type">
+
+```text
+{
+  formattedAddress: string,
+  latitude: number,
+  longitude: number
+}
+```
+</Accordion>
+
+<Accordion title="externalIds full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | MaintenanceSite object |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  archivedAt?: string | number | null,
+  createdAt?: string | number | null,
+  customAddress?: {
+    formattedAddress?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null
+  } | null,
+  description?: string | number | null,
+  externalIds?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null,
+  id?: string | number | null,
+  isArchived?: boolean | null,
+  name?: string | number | null,
+  places?: {
+    id?: string | number | null
+  }[] | null,
+  siteCode?: string | number | null,
+  siteType?: string | null,
+  updatedAt?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`maintenanceSites.list`
+
+List maintenance sites. Returns a paginated list of maintenance sites for the organization. Rate limit: 5 requests/sec. Token scope: Read Maintenance Sites (Work Orders).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.maintenanceSites.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | No | A filter on the data based on this comma-separated list of ID values. |
+| `isArchived` | `boolean` | No | A filter on the data based on Archived. Whether the site is archived. Archived sites are no longer active but are retained for historical record. |
+| `placeIds` | `string` | No | A filter on the data based on this comma-separated list of Place IDs values. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `limit` | `number` | No | The limit for how many objects will be in the response. Default and max for this value is 200 objects. |
+| `includeExternalIds` | `boolean` | No | If true, include externalIds in each response object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of MaintenanceSites |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  archivedAt?: string | number | null,
+  createdAt?: string | number | null,
+  customAddress?: {
+    formattedAddress?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null
+  } | null,
+  description?: string | number | null,
+  externalIds?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null,
+  id?: string | number | null,
+  isArchived?: boolean | null,
+  name?: string | number | null,
+  places?: {
+    id?: string | number | null
+  }[] | null,
+  siteCode?: string | number | null,
+  siteType?: string | null,
+  updatedAt?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`maintenanceSites.update`
+
+Update a maintenance site. Updates an existing maintenance site for the organization. Moving a site between placeIds and customAddress is not supported. Rate limit: 100 requests/min. Token scope: Write Maintenance Sites (Work Orders).
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.maintenanceSites.update({ id: '495335', description: '12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the MaintenanceSite record. |
+| `description` | `string` | No | Description of the maintenance site. |
+| `externalIds` | `object[]` | No | Customer-supplied external identifiers for the site, interchangeable with id in filters. Only included in the response when includeExternalIds is set. |
+| `name` | `string` | No | Name of the maintenance site. Org-unique. |
+| `siteCode` | `string` | No | Org-unique 3-character code for the site, used to generate inventory batch numbers. |
+| `siteType` | `Unknown \| CentralWarehouse \| MaintenanceShop \| MobileServiceVehicle \| YardOnsite \| Consignment \| Other` | No | Type of maintenance site, for example central warehouse, maintenance shop, or yard/onsite. Valid values: `Unknown`, `CentralWarehouse`, `MaintenanceShop`, `MobileServiceVehicle`, `YardOnsite`, `Consignment`, `Other` |
+
+<AccordionGroup>
+<Accordion title="externalIds full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | MaintenanceSite object |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  archivedAt?: string | number | null,
+  createdAt?: string | number | null,
+  customAddress?: {
+    formattedAddress?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null
+  } | null,
+  description?: string | number | null,
+  externalIds?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null,
+  id?: string | number | null,
+  isArchived?: boolean | null,
+  name?: string | number | null,
+  places?: {
+    id?: string | number | null
+  }[] | null,
+  siteCode?: string | number | null,
+  siteType?: string | null,
+  updatedAt?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,234 @@
+---
+title: "Olostep API: Searches"
+sidebarTitle: "Searches"
+description: "Olostep API reference for Searches: 2 `olostep.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Olostep API reference](/plugins/olostep/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`searches.create`
+
+Create Search on the connected Olostep account.
+
+**Risk:** `read`
+
+```ts
+await corsair.olostep.api.searches.create({ query: 'HTML parser documentation' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storage` | `object` | No | Controls how long this search's stored files (its file and any scraped link content) are retained. When omitted, they are kept for 7 days. The value in effect is returned in the response as storage.expires_in. See the Storage section in the feature docs. An invalid value returns 400 with code invalid_storage_expires_in. |
+| `query` | `string` | No | The search query in natural language, in any language. Required unless `category.type` is `people` or `companies`, where `category.parameters` can be sent instead. With `people` or `companies` it is translated into `category.parameters`. |
+| `category` | `object` | No | What to search. `any` (default) is the web search. `people` and `companies` search professional profiles and companies: send `query` in natural language, `parameters`, or both. `limit`, `include_domains`, `exclude_domains` and `scrape_options` are then ignored. A people or companies search costs 40 credits when it returns at least one result, and 0 otherwise. |
+| `limit` | `number` | No | Maximum number of links to return after deduplication. |
+| `include_domains` | `string[]` | No | Restrict results to these domains. Bare hosts only — leading `http(s)://` and trailing slashes are stripped automatically. |
+| `exclude_domains` | `string[]` | No | Exclude results from these domains. Bare hosts only — leading `http(s)://` and trailing slashes are stripped automatically. |
+| `fast_mode` | `boolean` | No | Request a direct, low-latency search using your query verbatim. Default mode performs a broader search pass for wider result coverage. |
+| `zero_data_retention` | `boolean` | No | When true, Olostep does not store the search result: it is returned inline in `result.json_content` and `result.json_hosted_url` is null. Olostep keeps only the search id and creation time, with the query stored as "[redacted]". Cannot be combined with `storage`, `scrape_options` or the `Idempotency-Key` header (400). See [Zero data retention](https://docs.olostep.com/features/search#zero-data-retention). |
+| `scrape_options` | `object` | No | Optional. When provided, each returned link is also scraped and its content embedded into the response. Per-page scrape credits are billed automatically by the underlying /v1/scrapes endpoint. |
+
+<AccordionGroup>
+<Accordion title="storage full type">
+
+```text
+{
+  expires_in?: 7d | 10d | 30d | 60d | 90d | 180d | 365d | never
+}
+```
+</Accordion>
+
+<Accordion title="category full type">
+
+```text
+{
+  type: any | people | companies,
+  parameters?: {
+    name?: string,
+    job_title?: string,
+    location?: string,
+    years_of_experience?: number,
+    current_employer?: string,
+    size?: number,
+    revenue_usd?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="scrape_options full type">
+
+```text
+{
+  formats?: (html | markdown)[],
+  remove_css_selectors?: string,
+  timeout?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storage` | `object \| null` | No | Retention applied to this search's stored files. |
+| `id` | `string \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `created` | `number \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `query` | `string \| null` | No | — |
+| `credits_consumed` | `number \| null` | No | Total credits consumed by this request: 15 base search credits + sum of per-page scrape credits when scrape_options was used. |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="storage full type">
+
+```text
+{
+  expires_in?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+  json_content?: string | null | null,
+  json_hosted_url?: string | null | null,
+  links?: {
+    url?: string | null,
+    title?: string | null | null,
+    description?: string | null | null,
+    markdown_content?: string | null | null,
+    html_content?: string | null | null
+  }[] | null,
+  people?: {
+  }[] | null,
+  companies?: {
+  }[] | null,
+  parameters?: {
+    name?: string | null,
+    job_title?: string | null,
+    location?: string | null,
+    years_of_experience?: number | null,
+    current_employer?: string | null,
+    size?: number | null,
+    revenue_usd?: number | null
+  } | null,
+  size_exceeded?: boolean | null,
+  credits_consumed?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`searches.get`
+
+Get Search on the connected Olostep account.
+
+**Risk:** `read`
+
+```ts
+await corsair.olostep.api.searches.get({ search_id: 'search_a1b2c3d4e5f6g7h8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_id` | `string` | Yes | Unique identifier for the search to be retrieved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storage` | `object \| null` | No | Retention applied to this search's stored files. |
+| `id` | `string \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `created` | `number \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `query` | `string \| null` | No | The query stored for this search. `"[redacted]"` when the search was created with `zero_data_retention`. |
+| `credits_consumed` | `number \| null` | No | Total credits consumed by the original search request (15 base credits + sum of per-page scrape credits, if scrape_options was used). |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="storage full type">
+
+```text
+{
+  expires_in?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+  json_content?: string | null | null,
+  json_hosted_url?: string | null | null,
+  links?: {
+    url?: string | null,
+    title?: string | null | null,
+    description?: string | null | null,
+    markdown_content?: string | null | null,
+    html_content?: string | null | null
+  }[] | null,
+  people?: {
+  }[] | null,
+  companies?: {
+  }[] | null,
+  parameters?: {
+    name?: string | null,
+    job_title?: string | null,
+    location?: string | null,
+    years_of_experience?: number | null,
+    current_employer?: string | null,
+    size?: number | null,
+    revenue_usd?: number | null
+  } | null,
+  size_exceeded?: boolean | null,
+  credits_consumed?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

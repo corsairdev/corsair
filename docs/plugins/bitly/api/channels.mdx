@@ -1,0 +1,245 @@
+---
+title: "Bitly API: Channels"
+sidebarTitle: "Channels"
+description: "Bitly API reference for Channels: 5 `bitly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bitly API reference](/plugins/bitly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addBitlinks
+
+`channels.addBitlinks`
+
+Adds the given bitlinks to a channel without affecting any bitlinks already associated with it, unlike Update a Channel which replaces the channel's entire bitlink membership. All bitlinks in a single request are associated with the same campaign_guid. If the given campaign has not already been associated with this channel, that association is created on first use before the bitlinks are added.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitly.api.channels.addBitlinks({
+	channel_guid: 'Ha1bc2DefGh',
+	campaign_guid: 'Ca1bcd2EFGh',
+	bitlinks: ['bit.ly/1234abcd', 'bit.ly/5678efgh'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_guid` | `string` | Yes | A GUID for a Bitly Channel |
+| `campaign_guid` | `string` | Yes | The campaign to associate the given bitlinks with on this channel. All bitlinks in the request are associated with this single campaign_guid. |
+| `bitlinks` | `string[]` | Yes | Bitlink IDs to add to the channel, up to 100 per request. Bitlinks already associated with the channel are left untouched. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_guid` | `string \| null` | No | The GUID of the channel the bitlinks were added to. |
+| `campaign_guid` | `string \| null` | No | The GUID of the campaign the bitlinks are associated with on this channel. |
+| `bitlinks` | `string[] \| null` | No | Bitlink IDs now associated with the channel. |
+
+
+
+---
+
+## create
+
+`channels.create`
+
+Creates a channel in a group, with a `name` and optional `bitlinks` (each a `bitlink_id` and the `campaign_guid` it belongs to).
+
+**Risk:** `write`
+
+```ts
+await corsair.bitly.api.channels.create({
+	name: 'My Channel',
+	group_guid: 'Ba1bc23dE4F',
+	bitlinks: [{ campaign_guid: 'Ca1bcd2EFGh', bitlink_id: 'bit.ly/1234abcd' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `guid` | `string` | No | — |
+| `created` | `string` | No | ISO TIMESTAMP |
+| `modified` | `string` | No | ISO_TIMESTAMP |
+| `group_guid` | `string` | No | — |
+| `bitlinks` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="bitlinks full type">
+
+```text
+{
+  campaign_guid?: string,
+  bitlink_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `guid` | `string \| null` | No | — |
+| `created` | `string \| null` | No | ISO TIMESTAMP |
+| `modified` | `string \| null` | No | ISO_TIMESTAMP |
+| `group_guid` | `string \| null` | No | — |
+| `references` | `Record<string, string> \| null` | No | — |
+
+
+
+---
+
+## get
+
+`channels.get`
+
+Returns one channel: its name, group and timestamps.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.channels.get({ channel_guid: 'Ha1bc2DefGh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_guid` | `string` | Yes | A GUID for a Bitly Channel |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `guid` | `string \| null` | No | — |
+| `created` | `string \| null` | No | ISO TIMESTAMP |
+| `modified` | `string \| null` | No | ISO_TIMESTAMP |
+| `group_guid` | `string \| null` | No | — |
+| `references` | `Record<string, string> \| null` | No | — |
+
+
+
+---
+
+## list
+
+`channels.list`
+
+Returns the channels available to a user.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.channels.list({ group_guid: 'Ba1bc23dE4F' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_guid` | `string` | No | A GUID for a Bitly group |
+| `campaign_guid` | `string` | No | A GUID for a Bitly campaign |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channels` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="channels full type">
+
+```text
+{
+  name?: string | null,
+  guid?: string | null,
+  created?: string | null,
+  modified?: string | null,
+  group_guid?: string | null,
+  references?: Record<string, string> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`channels.update`
+
+Updates a channel's `name`, group or `bitlinks` (each a `bitlink_id` and the `campaign_guid` it belongs to).
+
+**Risk:** `write`
+
+```ts
+await corsair.bitly.api.channels.update({
+	channel_guid: 'Ha1bc2DefGh',
+	name: 'My Channel',
+	guid: 'Ha1bc2DefGh',
+	group_guid: 'Ba1bc23dE4F',
+	bitlinks: [{ campaign_guid: 'Ca1bcd2EFGh', bitlink_id: 'bit.ly/1234abcd' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_guid` | `string` | Yes | A GUID for a Bitly Channel |
+| `name` | `string` | No | — |
+| `guid` | `string` | No | — |
+| `created` | `string` | No | ISO TIMESTAMP |
+| `modified` | `string` | No | ISO_TIMESTAMP |
+| `group_guid` | `string` | No | — |
+| `bitlinks` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="bitlinks full type">
+
+```text
+{
+  campaign_guid?: string,
+  bitlink_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `guid` | `string \| null` | No | — |
+| `created` | `string \| null` | No | ISO TIMESTAMP |
+| `modified` | `string \| null` | No | ISO_TIMESTAMP |
+| `group_guid` | `string \| null` | No | — |
+| `references` | `Record<string, string> \| null` | No | — |
+
+
+
+---
+

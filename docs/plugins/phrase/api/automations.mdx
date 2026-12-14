@@ -1,0 +1,544 @@
+---
+title: "Phrase Strings API: Automations"
+sidebarTitle: "Automations"
+description: "Phrase Strings API reference for Automations: 9 `phrase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Phrase Strings API reference](/plugins/phrase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`automations.activate`
+
+Activate an automation. For feature availability, see Jobs (Strings) (https://support.phrase.com/hc/en-us/articles/5784100517788-Jobs-Strings).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.phrase.api.automations.activate({ account_id: 'abcd1234', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `id` | `string` | Yes | ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `trigger` | `string \| null` | No | — |
+| `status_filters` | `string[] \| null` | No | translation key statuses used to filter keys that are added to jobs |
+| `project_id` | `string \| null` | No | — |
+| `project_ids` | `string[] \| null` | No | All project IDs the automation applies to. Returned alongside the singular `project_id` for backwards compatibility. |
+| `job_template_id` | `string \| null` | No | — |
+| `job_owner_id` | `string \| null \| null` | No | User ID of the job owner that newly created jobs are assigned to. |
+| `include_only_updated_locales` | `boolean \| null` | No | When `true`, the automation only acts on locales that changed since its last run. |
+| `include_branches` | `boolean \| null` | No | When true, the automation targets branches of the configured projects in addition to the main project. Requires the designated job owner to have permission to create jobs in branches for every configured project. |
+| `tags` | `string[] \| null` | No | — |
+| `cron_schedule` | `string \| null` | No | — |
+| `time_zone` | `string \| null` | No | — |
+| `account` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  slug?: string | null,
+  company?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  company_logo_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`automations.create`
+
+Create a new automation. For feature availability, see Jobs (Strings) (https://support.phrase.com/hc/en-us/articles/5784100517788-Jobs-Strings).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.phrase.api.automations.create({
+	account_id: 'abcd1234',
+	name: 'checkout-flow',
+	trigger: 'schedule',
+	project_ids: ['1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d'],
+	status_filters: ['unverified'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `name` | `string` | Yes | name of the automation |
+| `trigger` | `schedule \| upload` | Yes | — |
+| `project_ids` | `string[]` | Yes | List of project IDs to associate with the automation. Providing more than one project ID requires the `advanced_job_automation` plan feature; accounts without this feature receive a 422 response with error field `project_ids`. |
+| `job_template_id` | `string` | No | id of job template that the automation uses to create jobs from |
+| `status_filters` | `(unverified \| untranslated \| ready_for_review)[]` | Yes | Translation states used when selecting keys for a job. States are derived from associated translations, not the keys themselves. When review workflow is enabled, `ready_for_review` is internally treated as `translated`. |
+| `tags` | `string[]` | No | used to filter which keys are added to jobs |
+| `cron_schedule` | `string` | No | along with time_zone, specifies when the scheduled automation is supposed to run |
+| `time_zone` | `string` | No | along with cron_schedule, specifies when the scheduled automation is supposed to run |
+| `job_owner_id` | `string` | No | User ID of the job owner that newly created jobs are assigned to. |
+| `include_only_updated_locales` | `boolean` | No | When `true`, the automation only acts on locales that changed since its last run. Defaults to `false`. |
+| `include_branches` | `boolean` | No | When true, the automation also runs against branches of the configured projects. The designated job owner must have permission to create jobs in branches for every configured project; otherwise the request is rejected with 403. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `trigger` | `string \| null` | No | — |
+| `status_filters` | `string[] \| null` | No | translation key statuses used to filter keys that are added to jobs |
+| `project_id` | `string \| null` | No | — |
+| `project_ids` | `string[] \| null` | No | All project IDs the automation applies to. Returned alongside the singular `project_id` for backwards compatibility. |
+| `job_template_id` | `string \| null` | No | — |
+| `job_owner_id` | `string \| null \| null` | No | User ID of the job owner that newly created jobs are assigned to. |
+| `include_only_updated_locales` | `boolean \| null` | No | When `true`, the automation only acts on locales that changed since its last run. |
+| `include_branches` | `boolean \| null` | No | When true, the automation targets branches of the configured projects in addition to the main project. Requires the designated job owner to have permission to create jobs in branches for every configured project. |
+| `tags` | `string[] \| null` | No | — |
+| `cron_schedule` | `string \| null` | No | — |
+| `time_zone` | `string \| null` | No | — |
+| `account` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  slug?: string | null,
+  company?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  company_logo_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deactivate
+
+`automations.deactivate`
+
+Deactivate an automation. For feature availability, see Jobs (Strings) (https://support.phrase.com/hc/en-us/articles/5784100517788-Jobs-Strings).
+
+**Risk:** `write`
+
+```ts
+await corsair.phrase.api.automations.deactivate({ account_id: 'abcd1234', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `id` | `string` | Yes | ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `trigger` | `string \| null` | No | — |
+| `status_filters` | `string[] \| null` | No | translation key statuses used to filter keys that are added to jobs |
+| `project_id` | `string \| null` | No | — |
+| `project_ids` | `string[] \| null` | No | All project IDs the automation applies to. Returned alongside the singular `project_id` for backwards compatibility. |
+| `job_template_id` | `string \| null` | No | — |
+| `job_owner_id` | `string \| null \| null` | No | User ID of the job owner that newly created jobs are assigned to. |
+| `include_only_updated_locales` | `boolean \| null` | No | When `true`, the automation only acts on locales that changed since its last run. |
+| `include_branches` | `boolean \| null` | No | When true, the automation targets branches of the configured projects in addition to the main project. Requires the designated job owner to have permission to create jobs in branches for every configured project. |
+| `tags` | `string[] \| null` | No | — |
+| `cron_schedule` | `string \| null` | No | — |
+| `time_zone` | `string \| null` | No | — |
+| `account` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  slug?: string | null,
+  company?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  company_logo_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`automations.delete`
+
+Destroy an automation of an account. For feature availability, see Jobs (Strings) (https://support.phrase.com/hc/en-us/articles/5784100517788-Jobs-Strings).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.phrase.api.automations.delete({ account_id: 'abcd1234', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `id` | `string` | Yes | ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Phrase Strings accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`automations.get`
+
+Get details of a single automation. For feature availability, see Jobs (Strings) (https://support.phrase.com/hc/en-us/articles/5784100517788-Jobs-Strings).
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.automations.get({ account_id: 'abcd1234', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `id` | `string` | Yes | ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `trigger` | `string \| null` | No | — |
+| `status_filters` | `string[] \| null` | No | translation key statuses used to filter keys that are added to jobs |
+| `project_id` | `string \| null` | No | — |
+| `project_ids` | `string[] \| null` | No | All project IDs the automation applies to. Returned alongside the singular `project_id` for backwards compatibility. |
+| `job_template_id` | `string \| null` | No | — |
+| `job_owner_id` | `string \| null \| null` | No | User ID of the job owner that newly created jobs are assigned to. |
+| `include_only_updated_locales` | `boolean \| null` | No | When `true`, the automation only acts on locales that changed since its last run. |
+| `include_branches` | `boolean \| null` | No | When true, the automation targets branches of the configured projects in addition to the main project. Requires the designated job owner to have permission to create jobs in branches for every configured project. |
+| `tags` | `string[] \| null` | No | — |
+| `cron_schedule` | `string \| null` | No | — |
+| `time_zone` | `string \| null` | No | — |
+| `account` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  slug?: string | null,
+  company?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  company_logo_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`automations.list`
+
+List all automations for an account. For feature availability, see Jobs (Strings) (https://support.phrase.com/hc/en-us/articles/5784100517788-Jobs-Strings).
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.automations.list({ account_id: 'abcd1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Limit on the number of objects to be returned, between 1 and 100. 25 by default |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  trigger?: string | null,
+  status_filters?: string[] | null,
+  project_id?: string | null,
+  project_ids?: string[] | null,
+  job_template_id?: string | null,
+  job_owner_id?: string | null | null,
+  include_only_updated_locales?: boolean | null,
+  include_branches?: boolean | null,
+  tags?: string[] | null,
+  cron_schedule?: string | null,
+  time_zone?: string | null,
+  account?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    company?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    company_logo_url?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEvents
+
+`automations.listEvents`
+
+Returns the run history for a specific automation, newest-first. For feature availability, see Jobs (Strings) (https://support.phrase.com/hc/en-us/articles/5784100517788-Jobs-Strings).
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.automations.listEvents({ account_id: 'abcd1234', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `id` | `string` | Yes | ID |
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Limit on the number of objects to be returned, between 1 and 100. 25 by default |
+| `state` | `success \| failure \| in_progress` | No | Filter events by outcome state. Unrecognized values are ignored. |
+| `triggered_by` | `manual \| schedule \| upload \| upload_batch` | No | Filter events by what triggered the automation run. Unrecognized values are ignored. |
+| `project_id` | `string` | No | Filter events by project ID. Accepts a single ID or a comma-separated list of IDs. |
+| `project_ids` | `string[]` | No | Filter events by one or more project IDs. |
+| `created_after` | `string` | No | Return only events created after this ISO 8601 timestamp. Returns 400 if the value is not a valid date-time. |
+| `created_before` | `string` | No | Return only events created before this ISO 8601 timestamp. Returns 400 if the value is not a valid date-time. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  automation_id?: string | null,
+  state?: string | null,
+  triggered_by?: string | null,
+  created_at?: string | null,
+  jobs_created?: number | null,
+  job_ids?: string[] | null,
+  project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  details?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## trigger
+
+`automations.trigger`
+
+Runs an automation now, outside its schedule (for example creating jobs for new untranslated keys). Needs an active automation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.phrase.api.automations.trigger({ account_id: 'abcd1234', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `id` | `string` | Yes | ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Phrase Strings accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`automations.update`
+
+Update an existing automation. For feature availability, see Jobs (Strings) (https://support.phrase.com/hc/en-us/articles/5784100517788-Jobs-Strings).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.phrase.api.automations.update({
+	account_id: 'abcd1234',
+	id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0',
+	name: 'checkout-flow',
+	trigger: 'schedule',
+	project_ids: ['1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d'],
+	status_filters: ['unverified'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `id` | `string` | Yes | ID |
+| `name` | `string` | Yes | name of the automation |
+| `trigger` | `schedule \| upload` | Yes | — |
+| `project_ids` | `string[]` | Yes | List of project IDs to associate with the automation. Providing more than one project ID requires the `advanced_job_automation` plan feature; accounts without this feature receive a 422 response with error field `project_ids`. |
+| `job_template_id` | `string` | No | id of job template that the automation uses to create jobs from |
+| `status_filters` | `(unverified \| untranslated \| ready_for_review)[]` | Yes | translation key statuses used to filter keys that are added to jobs |
+| `tags` | `string[]` | No | used to filter which keys are added to jobs |
+| `cron_schedule` | `string` | No | along with time_zone, specifies when the scheduled automation is supposed to run |
+| `time_zone` | `string` | No | along with cron_schedule, specifies when the scheduled automation is supposed to run |
+| `job_owner_id` | `string` | No | User ID of the job owner that newly created jobs are assigned to. |
+| `include_only_updated_locales` | `boolean` | No | When `true`, the automation only acts on locales that changed since its last run. |
+| `include_branches` | `boolean` | No | When true, the automation also runs against branches of the configured projects. The designated job owner must have permission to create jobs in branches for every configured project; otherwise the request is rejected with 403. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `trigger` | `string \| null` | No | — |
+| `status_filters` | `string[] \| null` | No | translation key statuses used to filter keys that are added to jobs |
+| `project_id` | `string \| null` | No | — |
+| `project_ids` | `string[] \| null` | No | All project IDs the automation applies to. Returned alongside the singular `project_id` for backwards compatibility. |
+| `job_template_id` | `string \| null` | No | — |
+| `job_owner_id` | `string \| null \| null` | No | User ID of the job owner that newly created jobs are assigned to. |
+| `include_only_updated_locales` | `boolean \| null` | No | When `true`, the automation only acts on locales that changed since its last run. |
+| `include_branches` | `boolean \| null` | No | When true, the automation targets branches of the configured projects in addition to the main project. Requires the designated job owner to have permission to create jobs in branches for every configured project. |
+| `tags` | `string[] \| null` | No | — |
+| `cron_schedule` | `string \| null` | No | — |
+| `time_zone` | `string \| null` | No | — |
+| `account` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  slug?: string | null,
+  company?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  company_logo_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,137 @@
+---
+title: "PingOne API: Metrics"
+sidebarTitle: "Metrics"
+description: "PingOne API reference for Metrics: 1 `pingone.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getDavinciCounts
+
+`metrics.getDavinciCounts`
+
+Returns DaVinci flow node data for the specified environment. Needs the PingOne permission `visualization:read:davinciMetrics`. The reference documents these request shapes: Read DaVinci connector execution counts; Read DaVinci flow execution counts; Read DaVinci flow node metrics.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.metrics.getDavinciCounts({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	entityType: 'DAVINCI_CONNECTOR_EXECUTION_COUNTS',
+	selectFields: ['flowId', 'flowVersion', 'connectorType', 'companyId', 'bucketTimestamp', 'count'],
+	aggregations: [{ field: 'count', aggregatorType: 'SUM' }, { field: 'count', aggregatorType: 'AVG' }, { field: 'count', aggregatorType: 'MAX' }],
+	groupBy: ['flowId', 'flowVersion', 'connectorType', 'companyId', 'bucketTimestamp', 'count'],
+	orderBy: { field: 'count', sortDirection: 'DESC' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `entityType` | `string` | Yes | — |
+| `selectFields` | `string[]` | Yes | — |
+| `aggregations` | `object[]` | Yes | — |
+| `queryFilters` | `object[]` | No | — |
+| `groupBy` | `string[]` | Yes | — |
+| `orderBy` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="aggregations full type">
+
+```text
+{
+  field?: string,
+  aggregatorType?: string,
+  alias?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="queryFilters full type">
+
+```text
+{
+  field?: string,
+  operator?: string,
+  values?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="orderBy full type">
+
+```text
+{
+  field?: string,
+  sortDirection?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `originalRequest` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  hasMoreResults?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="originalRequest full type">
+
+```text
+{
+  entityType?: string | null,
+  environmentId?: string | null,
+  selectedFields?: string[] | null,
+  aggregations?: {
+    field?: string | null,
+    aggregatorType?: string | null,
+    alias?: string | null
+  }[] | null,
+  queryFilters?: {
+    field?: string | null,
+    operator?: string | null,
+    values?: string[] | null
+  }[] | null,
+  groupBy?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

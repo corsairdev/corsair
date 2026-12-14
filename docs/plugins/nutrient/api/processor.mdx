@@ -1,0 +1,1017 @@
+---
+title: "Nutrient API: Processor"
+sidebarTitle: "Processor"
+description: "Nutrient API reference for Processor: 9 `nutrient.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Nutrient API reference](/plugins/nutrient/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## convertToPdf
+
+`processor.convertToPdf`
+
+Convert documents of any supported format to PDF. Office conversion costs $0.15 per operation and image conversion costs $0.0375 per operation; rates depend on the source type.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nutrient.api.processor.convertToPdf({ url: 'https://www.nutrient.io/api/assets/downloads/samples/docx/template.docx' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | No | An uploaded file in place of a remote URL. |
+| `url` | `string` | No | Specifies the URL from a file can be downloaded |
+| `password` | `string` | No | The password for a password-protected PDF input file. Password-protected Office documents (for example DOCX, XLSX, or PPTX) are not supported yet and are rejected with a `400` response, whether or not a password is provided. |
+| `layout` | `object` | No | — |
+| `pages` | `object` | No | Defines the range of pages in a document. The indexing starts from 0. It is possible to use negative numbers to refer to pages from the last page. For example, `-1` refers to the last page. |
+| `content_type` | `string` | No | The content type of the file. Used to determine the file type when the file content type is not available and can't be inferred. |
+| `markup_mode` | `noMarkup \| original \| simpleMarkup \| allMarkup` | No | Controls how markup (comments, tracked changes) is preserved when converting Word documents. Supported for Office Open XML Word documents (.docx, .docm, .dotx, .dotm). Requests that set it for other inputs, including DOC, RTF, and ODT, are rejected with a `400` response. - `noMarkup` — Render the document as if all changes were accepted. - `original` — Render the document as if all changes were rejected. - `simpleMarkup` — Render with changes accepted and comments as annotations. - `allMarkup` — Render with all markups visible, including redlines and comments. |
+| `email_language` | `string` | No | BCP 47 language tag used for email (EML and MSG) conversion. Controls email date/time formatting and header label translations. When omitted for email conversion, Document Engine uses `en-US`. |
+| `email_timezone` | `string` | No | IANA timezone name used for email (EML and MSG) conversion. Controls the timezone used when rendering email timestamps. Document Engine validates the value against the system timezone database. When omitted for email conversion, Document Engine uses `UTC`. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="layout full type">
+
+```text
+{
+  orientation?: portrait | landscape,
+  size?: A0 | A1 | A2 | A3 | A4 | A5 | A6 | A7 | A8 | Letter | Legal | {
+    width?: number,
+    height?: number
+  },
+  margin?: {
+    left?: number,
+    top?: number,
+    right?: number,
+    bottom?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="pages full type">
+
+```text
+{
+  start?: number,
+  end?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+| `usage` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="usage full type">
+
+```text
+{
+  requestCostCredits?: number,
+  remainingCredits?: number,
+  requestCostUsd?: number,
+  balanceUsd?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## htmlToPdf
+
+`processor.htmlToPdf`
+
+Generate PDF from HTML with assets (CSS, images, fonts, etc.). HTML conversion costs $0.0375 per operation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nutrient.api.processor.htmlToPdf({ url: 'https://www.nutrient.io/api/assets/downloads/samples/html/basic.html' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetFiles` | `object` | No | Files for referenced HTML assets, keyed by the relative names used in the HTML. |
+| `file` | `string \| object \| custom` | No | An uploaded file in place of a remote URL. |
+| `url` | `string` | No | Specifies the URL from a file can be downloaded |
+| `assets` | `string[]` | No | List of asset names imported in the HTML. References the name passed in the multipart request. When `html` is a URL and `assets` is provided, relative URLs in the HTML refer to these assets instead of resolving against the URL of the HTML. |
+| `layout` | `object` | No | Defines the layout of the generated pages. |
+
+<AccordionGroup>
+<Accordion title="assetFiles full type">
+
+```text
+Record<string, string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom>
+```
+</Accordion>
+
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="layout full type">
+
+```text
+{
+  orientation?: portrait | landscape,
+  size?: A0 | A1 | A2 | A3 | A4 | A5 | A6 | A7 | A8 | Letter | Legal | {
+    width?: number,
+    height?: number
+  },
+  margin?: {
+    left?: number,
+    top?: number,
+    right?: number,
+    bottom?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+| `usage` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="usage full type">
+
+```text
+{
+  requestCostCredits?: number,
+  remainingCredits?: number,
+  requestCostUsd?: number,
+  balanceUsd?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markdownToPdf
+
+`processor.markdownToPdf`
+
+Convert up to 5 MB of Markdown to a styled PDF. Provide html for an inline template and assetFiles for referenced images. Markdown conversion costs $0.075 per operation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nutrient.api.processor.markdownToPdf({ markdown: '# Order confirmation' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `markdown` | `string` | Yes | The Markdown content to convert. Maximum size: 5 MB. |
+| `html` | `string` | No | Inline HTML template with a &#123;&#123;content&#125;&#125; placeholder. Submitting HTML uses multipart and overrides custom CSS. |
+| `assetFiles` | `object` | No | Multipart image assets keyed by the relative filenames referenced in the Markdown. |
+| `template` | `built-in:default \| built-in:minimal \| built-in:corporate \| built-in:elegant \| built-in:executive \| built-in:nordic \| built-in:nordic-report \| built-in:technical \| built-in:elegant-presentation \| built-in:nordic-executive \| built-in:nordic-presentation` | No | A built-in template identifier. When specified, the template's CSS and layout are used as the base styling. Use the `css` parameter to override specific styles on top of the template and `layout` to override default page layout. When omitted, `built-in:default` is used. **Report templates** — optimized for multi-page documents, articles, and documentation: \| Template \| Page \| Description \| \|----------\|------\|-------------\| \| `built-in:default` \| A4 \| GitHub-flavored Markdown style. Arimo font, 14px body, heading underlines, light gray table headers. Used when no template is specified. \| \| `built-in:minimal` \| A4, narrow margins \| Clean and lightweight. Carlito 10pt, no heading borders, minimal decoration. Maximizes content area. \| \| `built-in:corporate` \| US Letter, 1in margins \| Professional business style. Carlito 11pt, navy headings and table headers. Suitable for formal business documents. \| \| `built-in:elegant` \| A4 \| Dense report style with blue accent on H5/H6 headings. Carlito 10pt body, dark table headers. Optimized for data-heavy reports. \| \| `built-in:executive` \| A4, 1in margins \| Premium and polished. Carlito 10pt with generous whitespace, large 32pt title. Designed for presentation-quality reports. \| \| `built-in:nordic` \| A4 \| Scandinavian design with serif headings (Caladea) and sans-serif body (Carlito 11pt). Blue accent on H3–H6. \| \| `built-in:nordic-report` \| A4 \| Dense Nordic style for data-heavy reports. Carlito 10pt, dark navy table headers, alternating row colors. \| \| `built-in:technical` \| A4, tight margins \| Information-dense technical documentation. Carlito 10pt with tight line-height, prominent code blocks. Maximizes content per page. \| **Presentation templates** — larger text and more whitespace for executive briefings: \| Template \| Page \| Description \| \|----------\|------\|-------------\| \| `built-in:elegant-presentation` \| A4 \| Elegant scaled up for presentations. Carlito 12pt body, 36pt title, 28pt H1. Blue accent on H5/H6. \| \| `built-in:nordic-executive` \| A4 \| Premium with massive 48pt title, 36pt H1 with blue border-bottom. Inverted code blocks (dark background). \| \| `built-in:nordic-presentation` \| A4 \| Nordic style scaled 1.3× for projection. 36pt title, 28pt H1, dark navy table headers. \| |
+| `css` | `string` | No | Custom CSS appended after the template stylesheet. Use this to override or extend the template styling. When no template is specified, the CSS is appended after the default stylesheet. |
+| `layout` | `object` | No | Defines the layout of the generated pages. |
+| `markdown_options` | `object` | No | Options controlling Markdown parsing, rendering, and syntax highlighting. All sub-objects are optional — when omitted, defaults are applied. See individual sections for defaults. |
+
+<AccordionGroup>
+<Accordion title="assetFiles full type">
+
+```text
+Record<string, string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom>
+```
+</Accordion>
+
+<Accordion title="layout full type">
+
+```text
+{
+  orientation?: portrait | landscape,
+  size?: A0 | A1 | A2 | A3 | A4 | A5 | A6 | A7 | A8 | Letter | Legal | {
+    width?: number,
+    height?: number
+  },
+  margin?: {
+    left?: number,
+    top?: number,
+    right?: number,
+    bottom?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="markdown_options full type">
+
+```text
+{
+  syntax_highlight?: {
+    theme?: string
+  } | false
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+| `usage` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="usage full type">
+
+```text
+{
+  requestCostCredits?: number,
+  remainingCredits?: number,
+  requestCostUsd?: number,
+  balanceUsd?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ocr
+
+`processor.ocr`
+
+Perform optical character recognition (OCR) on a PDF document to extract text and make it searchable. OCR costs $0.0015 per page.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nutrient.api.processor.ocr({ url: 'https://storage.example.com/invoice.pdf', language: 'english' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | No | An uploaded file in place of a remote URL. |
+| `url` | `string` | No | Specifies the URL from a file can be downloaded |
+| `language` | `croatian \| czech \| danish \| dutch \| english \| finnish \| french \| german \| indonesian \| italian \| malay \| norwegian \| polish \| portuguese \| serbian \| slovak \| slovenian \| spanish \| swedish \| turkish \| afr \| amh \| ara \| asm \| aze \| aze_cyrl \| bel \| ben \| bod \| bos \| bre \| bul \| cat \| ceb \| ces \| chi_sim \| chi_sim_vert \| chi_tra \| chi_tra_vert \| chr \| cos \| cym \| dan \| dan_frak \| deu \| deu_frak \| digits \| div \| dzo \| ell \| eng \| enm \| epo \| equ \| est \| eus \| fao \| fas \| fil \| fin \| fra \| frk \| frm \| fry \| gla \| gle \| glg \| grc \| guj \| hat \| heb \| hin \| hrv \| hun \| hye \| iku \| ind \| isl \| ita \| ita_old \| jav \| jpn \| jpn_vert \| kan \| kat \| kat_old \| kaz \| khm \| kir \| kmr \| kor \| kor_vert \| kur \| lao \| lat \| lav \| lit \| ltz \| mal \| mar \| mkd \| mlt \| mon \| mri \| msa \| mya \| nep \| nld \| nor \| oci \| ocrb \| ori \| osd \| pan \| pol \| por \| pus \| que \| ron \| rus \| san \| sin \| slk \| slk_frak \| slv \| snd \| spa \| spa_old \| sqi \| srp \| srp_latn \| sun \| swa \| swe \| syr \| tam \| tat \| tel \| tgk \| tgl \| tha \| tir \| ton \| tur \| uig \| ukr \| urd \| uzb \| uzb_cyrl \| vie \| yid \| yor \| (croatian \| czech \| danish \| dutch \| english \| finnish \| french \| german \| indonesian \| italian \| malay \| norwegian \| polish \| portuguese \| serbian \| slovak \| slovenian \| spanish \| swedish \| turkish \| afr \| amh \| ara \| asm \| aze \| aze_cyrl \| bel \| ben \| bod \| bos \| bre \| bul \| cat \| ceb \| ces \| chi_sim \| chi_sim_vert \| chi_tra \| chi_tra_vert \| chr \| cos \| cym \| dan \| dan_frak \| deu \| deu_frak \| digits \| div \| dzo \| ell \| eng \| enm \| epo \| equ \| est \| eus \| fao \| fas \| fil \| fin \| fra \| frk \| frm \| fry \| gla \| gle \| glg \| grc \| guj \| hat \| heb \| hin \| hrv \| hun \| hye \| iku \| ind \| isl \| ita \| ita_old \| jav \| jpn \| jpn_vert \| kan \| kat \| kat_old \| kaz \| khm \| kir \| kmr \| kor \| kor_vert \| kur \| lao \| lat \| lav \| lit \| ltz \| mal \| mar \| mkd \| mlt \| mon \| mri \| msa \| mya \| nep \| nld \| nor \| oci \| ocrb \| ori \| osd \| pan \| pol \| por \| pus \| que \| ron \| rus \| san \| sin \| slk \| slk_frak \| slv \| snd \| spa \| spa_old \| sqi \| srp \| srp_latn \| sun \| swa \| swe \| syr \| tam \| tat \| tel \| tgk \| tgl \| tha \| tir \| ton \| tur \| uig \| ukr \| urd \| uzb \| uzb_cyrl \| vie \| yid \| yor)[]` | No | OCR dictionary to be used for text extraction. Defaults to `english` if not specified. You can specify either a single language or an array of languages for multilingual documents. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+| `usage` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="usage full type">
+
+```text
+{
+  requestCostCredits?: number,
+  remainingCredits?: number,
+  requestCostUsd?: number,
+  balanceUsd?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## populateTemplate
+
+`processor.populateTemplate`
+
+Populates a DOCX, XLSX, or PPTX template with JSON model data and returns the processed document in the same format as the input template. Template processing costs $0.15 per operation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nutrient.api.processor.populateTemplate({
+	document: { base64: 'UEsDBA==', filename: 'template.docx' },
+	model: {
+		model: { name: 'Customer' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document` | `string \| object \| custom` | Yes | The DOCX, XLSX, or PPTX template to process. |
+| `model` | `object` | Yes | Full office template payload for the multipart `model` request part. The preferred shape is `{ "config": { ... }, "model": { ... } }`. The API also accepts legacy bare model objects for backward compatibility. |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="model full type">
+
+```text
+{
+  config?: {
+    delimiter?: {
+      start?: string,
+      end?: string,
+      objectDelimiter?: string
+    }
+  },
+  model?: Record<string, string | number | boolean | {
+  }[] | {
+  } | {
+    source?: base64 | dataUrl
+  } | {
+    source?: url
+  } | null>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+| `usage` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="usage full type">
+
+```text
+{
+  requestCostCredits?: number,
+  remainingCredits?: number,
+  requestCostUsd?: number,
+  balanceUsd?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## redact
+
+`processor.redact`
+
+Create and optionally apply redactions to a PDF document. Redaction costs $0.075 per operation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nutrient.api.processor.redact({
+	url: 'https://storage.example.com/invoice.pdf',
+	strategy: 'text',
+	strategyOptions: { text: 'Account number' },
+	redactionState: 'apply',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | No | An uploaded file in place of a remote URL. |
+| `url` | `string` | No | Specifies the URL from a file can be downloaded |
+| `strategy` | `text \| regex \| preset \| word_based` | Yes | The redaction strategy to use. See the Build API's CreateRedactionsAction for details. |
+| `strategyOptions` | `object` | Yes | Options for the redaction strategy. Schema depends on the strategy chosen. |
+| `redactionState` | `stage \| apply` | No | `apply` creates the redactions and permanently removes the matched content. `stage` only creates redaction annotations, to review and apply later. Any other value is rejected. |
+| `content` | `object` | No | How the created redactions look: the `content` object of the Build API's `createRedactions` action. Each redaction's position comes from the search, so only the properties below are used. |
+| `password` | `string` | No | The password for a password-protected PDF input file. Password-protected Office documents (for example DOCX, XLSX, or PPTX) are not supported yet and are rejected with a `400` response, whether or not a password is provided. |
+
+Set redactionState to stage to preview marked matches. The service defaults to apply, which permanently removes matches.
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="strategyOptions full type">
+
+```text
+{
+  text: string,
+  includeAnnotations?: boolean,
+  caseSensitive?: boolean,
+  start?: number,
+  limit?: number
+} | {
+  regex: string,
+  includeAnnotations?: boolean,
+  caseSensitive?: boolean,
+  start?: number,
+  limit?: number
+} | {
+  preset: credit-card-number | date | email-address | international-phone-number | ipv4 | ipv6 | mac-address | north-american-phone-number | social-security-number | time | url | us-zip-code | vin,
+  includeAnnotations?: boolean,
+  start?: number,
+  limit?: number
+} | {
+  word_based: string,
+  includeAnnotations?: boolean,
+  caseSensitive?: boolean,
+  start?: number,
+  limit?: number
+}
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  fillColor?: string,
+  outlineColor?: string,
+  overlayText?: string,
+  repeatOverlayText?: boolean,
+  color?: string,
+  creatorName?: string,
+  customData?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+| `usage` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="usage full type">
+
+```text
+{
+  requestCostCredits?: number,
+  remainingCredits?: number,
+  requestCostUsd?: number,
+  balanceUsd?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## redactSensitive
+
+`processor.redactSensitive`
+
+Redacts sensitive information from a document based on the provided criteria. AI redaction costs $0.00375 per page plus $0.075 per redaction. The service does not cap the number of redactions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nutrient.api.processor.redactSensitive({
+	file: { base64: 'JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvQ29udGVudHMgNCAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCAwID4+CnN0cmVhbQoKZW5kc3RyZWFtCmVuZG9iagp4cmVmCjAgNQowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMDkgMDAwMDAgbiAKMDAwMDAwMDA1OCAwMDAwMCBuIAowMDAwMDAwMTE1IDAwMDAwIG4gCjAwMDAwMDAyMDIgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA1IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgoyNTEKJSVFT0YK', filename: 'sample.pdf', contentType: 'application/pdf' },
+	data: {
+		documents: [{ file: 'file' }],
+		criteria: 'Redact email addresses',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `file` | `string \| object \| custom` | Yes | The PDF to redact. Its part name must match `documents[0].file` in `data`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  documents: {
+    file: string | {
+      url: string
+    },
+    pages?: number[] | {
+      start: number,
+      end: number
+    }
+  }[],
+  criteria: string,
+  redaction_state?: stage | apply,
+  options?: {
+    confidence?: {
+      threshold: number
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+| `usage` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="usage full type">
+
+```text
+{
+  requestCostCredits?: number,
+  remainingCredits?: number,
+  requestCostUsd?: number,
+  balanceUsd?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sign
+
+`processor.sign`
+
+Use this endpoint to digitally sign a PDF file. DWS creates a CAdES B-LT signature with a certificate it manages. Signing costs $0.75 per document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nutrient.api.processor.sign({
+	file: { base64: 'JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvQ29udGVudHMgNCAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCAwID4+CnN0cmVhbQoKZW5kc3RyZWFtCmVuZG9iagp4cmVmCjAgNQowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMDkgMDAwMDAgbiAKMDAwMDAwMDA1OCAwMDAwMCBuIAowMDAwMDAwMTE1IDAwMDAwIG4gCjAwMDAwMDAyMDIgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA1IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgoyNTEKJSVFT0YK', filename: 'sample.pdf', contentType: 'application/pdf' },
+	data: { flatten: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pdfPassword` | `string` | No | The PDF document password. The value can be either a plain-text password or a base64 encoded password in a form `base64:<encoded-password>`. Use the Base64 encoding if your password contains characters that are not allowed in HTTP header or would be otherwise mangled (e.g. trailing or leading spaces) If the document is password protected, any operations performed on it require supplying a password. |
+| `file` | `string \| object \| custom` | Yes | The binary content of a PDF file to be signed. |
+| `data` | `object` | Yes | — |
+| `image` | `string \| object \| custom` | No | The watermark drawn behind the signature appearance. Optional. PNG, JPEG or PDF; the type is detected from the file. |
+| `graphicImage` | `string \| object \| custom` | No | Image of the signature itself, such as a handwritten signature. Drawn in `signatureAndDescription` mode. Optional. PNG, JPEG or PDF; the type is detected from the file. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  flatten?: boolean,
+  formFieldName?: string,
+  appearance?: {
+    mode?: signatureOnly | signatureAndDescription | descriptionOnly,
+    contentType?: string,
+    showWatermark?: boolean,
+    showSignDate?: boolean,
+    showDateTimezone?: boolean
+  },
+  position?: {
+    pageIndex: number,
+    rect: number[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="image full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="graphicImage full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+| `usage` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="usage full type">
+
+```text
+{
+  requestCostCredits?: number,
+  remainingCredits?: number,
+  requestCostUsd?: number,
+  balanceUsd?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## watermark
+
+`processor.watermark`
+
+Add text or image watermarks to all pages of a PDF document. Watermarking costs $0.075 per operation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nutrient.api.processor.watermark({
+	url: 'https://storage.example.com/invoice.pdf',
+	text: 'DRAFT',
+	width: '35%',
+	height: '12%',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watermarkFile` | `string \| object \| custom` | No | An uploaded watermark image. Use with the PDF file. |
+| `file` | `string \| object \| custom` | No | An uploaded file in place of a remote URL. |
+| `url` | `string` | No | Specifies the URL from a file can be downloaded |
+| `text` | `string` | No | Text used for watermarking |
+| `fontFamily` | `string` | No | The font used to render the text. The server draws the watermark, so use a font available on the server. If it isn't found, the first available font that can render the text is used. |
+| `fontSize` | `number` | No | Size of the text in points. |
+| `fontColor` | `string` | No | A foreground color of the text. |
+| `fontStyle` | `(bold \| italic)[]` | No | Text style. Can be only italic, only bold, italic and bold, or none of these. |
+| `image` | `object` | No | Object pointing to remote file |
+| `width` | `number & any \| string & any \| object` | Yes | — |
+| `height` | `number & any \| string & any \| object` | Yes | — |
+| `top` | `number & any \| string & any \| object` | No | — |
+| `right` | `number & any \| string & any \| object` | No | — |
+| `bottom` | `number & any \| string & any \| object` | No | — |
+| `left` | `number & any \| string & any \| object` | No | — |
+| `rotation` | `number` | No | Rotation of the watermark in counterclockwise degrees. |
+| `opacity` | `number` | No | Watermark opacity. 0 is fully transparent, 1 is fully opaque. |
+
+<AccordionGroup>
+<Accordion title="watermarkFile full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="image full type">
+
+```text
+{
+  url: string,
+  sha256?: string
+}
+```
+</Accordion>
+
+<Accordion title="width full type">
+
+```text
+number & any | string & any | {
+  value: number,
+  unit: pt | %
+}& any
+```
+</Accordion>
+
+<Accordion title="height full type">
+
+```text
+number & any | string & any | {
+  value: number,
+  unit: pt | %
+}& any
+```
+</Accordion>
+
+<Accordion title="top full type">
+
+```text
+number & any | string & any | {
+  value: number,
+  unit: pt | %
+}& any
+```
+</Accordion>
+
+<Accordion title="right full type">
+
+```text
+number & any | string & any | {
+  value: number,
+  unit: pt | %
+}& any
+```
+</Accordion>
+
+<Accordion title="bottom full type">
+
+```text
+number & any | string & any | {
+  value: number,
+  unit: pt | %
+}& any
+```
+</Accordion>
+
+<Accordion title="left full type">
+
+```text
+number & any | string & any | {
+  value: number,
+  unit: pt | %
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+| `usage` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="usage full type">
+
+```text
+{
+  requestCostCredits?: number,
+  remainingCredits?: number,
+  requestCostUsd?: number,
+  balanceUsd?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

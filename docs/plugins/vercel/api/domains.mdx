@@ -1,0 +1,671 @@
+---
+title: "Vercel API: Domains"
+sidebarTitle: "Domains"
+description: "Vercel API reference for Domains: 11 `vercel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Vercel API reference](/plugins/vercel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addDomain
+
+`domains.addDomain`
+
+Add a domain you already own to the account. No purchase or transfer. It may need ownership verification through DNS before it serves; zone: true creates a Vercel DNS zone (use when its nameservers point at Vercel). To serve it from a project, also call addProjectDomain.
+
+**Risk:** `write`
+
+```ts
+await corsair.vercel.api.domains.addDomain({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `name` | `string` | Yes | Apex domain you already own, e.g. example.com. |
+| `cdnEnabled` | `boolean` | No | Whether the Vercel CDN is enabled for the domain. |
+| `zone` | `boolean` | No | Create a Vercel DNS zone for the domain. Set true when its nameservers point at Vercel. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="domain full type">
+
+```text
+{
+  id: string,
+  name: string,
+  boughtAt?: number | null,
+  createdAt?: number | null,
+  expiresAt?: number | null,
+  transferredAt?: number | null,
+  transferStartedAt?: number | null,
+  creator?: {
+    id?: string | null,
+    username?: string | null,
+    email?: string | null,
+    customerId?: string | null,
+    isDomainReseller?: boolean | null
+  } | null,
+  customNameservers?: string[] | null,
+  intendedNameservers?: string[] | null,
+  nameservers?: string[] | null,
+  echMode?: string | null,
+  renew?: boolean | null,
+  serviceType?: string | null,
+  suffix?: boolean | null,
+  teamId?: string | null,
+  userId?: string | null,
+  verified?: boolean | null,
+  cdnEnabled?: boolean | null,
+  zone?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addProjectDomain
+
+`domains.addProjectDomain`
+
+Assign a domain to a project, optionally as a redirect or tied to a git branch or custom environment. If verified comes back false, set the record listed in verification, then call verifyProjectDomain. Errors if the domain is already on the project.
+
+**Risk:** `write`
+
+```ts
+await corsair.vercel.api.domains.addProjectDomain({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `idOrName` | `string` | Yes | Project id (prj_…) or project name. |
+| `name` | `string` | Yes | Domain to add to the project, e.g. www.example.com. |
+| `customEnvironmentId` | `string` | No | Custom environment the domain serves. |
+| `gitBranch` | `string \| null` | No | Git branch whose latest preview deployment this domain serves. null clears it. |
+| `redirect` | `string \| null` | No | Domain to redirect to, e.g. example.com. null clears it. |
+| `redirectStatusCode` | `301 \| 302 \| 307 \| 308 \| null` | No | HTTP status for the redirect: 301, 302, 307 or 308. null clears it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `apexName` | `string \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `redirect` | `string \| null` | No | — |
+| `redirectStatusCode` | `number \| null` | No | — |
+| `gitBranch` | `string \| null` | No | — |
+| `customEnvironmentId` | `string \| null` | No | — |
+| `createdAt` | `number \| null` | No | — |
+| `updatedAt` | `number \| null` | No | — |
+| `verified` | `boolean \| null` | No | — |
+| `verification` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="verification full type">
+
+```text
+{
+  type?: string | null,
+  domain?: string | null,
+  value?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteDomain
+
+`domains.deleteDomain`
+
+Remove a domain from the account. Also removes its aliases and every DNS record in its Vercel DNS zone; the records cannot be recovered. Does not cancel a registration held at another registrar.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.vercel.api.domains.deleteDomain({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `domain` | `string` | Yes | Domain name, e.g. example.com. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `boolean` | Yes | — |
+| `domain` | `string` | Yes | — |
+| `uid` | `string \| null` | No | — |
+
+
+
+---
+
+## getDomain
+
+`domains.getDomain`
+
+Get one account domain by name: whether ownership is verified, current and intended nameservers, whether Vercel serves its DNS (serviceType), and purchase/expiry dates when bought through Vercel.
+
+**Risk:** `read`
+
+```ts
+await corsair.vercel.api.domains.getDomain({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `domain` | `string` | Yes | Domain name, e.g. example.com. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="domain full type">
+
+```text
+{
+  id: string,
+  name: string,
+  boughtAt?: number | null,
+  createdAt?: number | null,
+  expiresAt?: number | null,
+  transferredAt?: number | null,
+  transferStartedAt?: number | null,
+  creator?: {
+    id?: string | null,
+    username?: string | null,
+    email?: string | null,
+    customerId?: string | null,
+    isDomainReseller?: boolean | null
+  } | null,
+  customNameservers?: string[] | null,
+  intendedNameservers?: string[] | null,
+  nameservers?: string[] | null,
+  echMode?: string | null,
+  renew?: boolean | null,
+  serviceType?: string | null,
+  suffix?: boolean | null,
+  teamId?: string | null,
+  userId?: string | null,
+  verified?: boolean | null,
+  cdnEnabled?: boolean | null,
+  zone?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDomainConfig
+
+`domains.getDomainConfig`
+
+Check whether a domain's DNS points at Vercel: misconfigured, configuredBy (A, CNAME, http or null) and the recommended A and CNAME values to set at the DNS provider. Pass projectIdOrName for a domain not on a project yet.
+
+**Risk:** `read`
+
+```ts
+await corsair.vercel.api.domains.getDomainConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `domain` | `string` | Yes | Domain name, e.g. example.com. |
+| `projectIdOrName` | `string` | No | Project the domain will be used on. Pass it when the domain is not on a project yet. |
+| `strict` | `boolean` | No | true: report only nameservers set on this exact domain. false (default): fall back to the parent zone's nameservers. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `misconfigured` | `boolean` | Yes | — |
+| `configuredBy` | `string \| null` | No | — |
+| `acceptedChallenges` | `string[] \| null` | No | — |
+| `recommendedCNAME` | `object[] \| null` | No | — |
+| `recommendedIPv4` | `object[] \| null` | No | — |
+| `nameservers` | `string[] \| null` | No | — |
+| `serviceType` | `string \| null` | No | — |
+| `cnames` | `string[] \| null` | No | — |
+| `aValues` | `string[] \| null` | No | — |
+| `conflicts` | `any[] \| null` | No | — |
+| `ipStatus` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recommendedCNAME full type">
+
+```text
+{
+  rank?: number | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recommendedIPv4 full type">
+
+```text
+{
+  rank?: number | null,
+  value?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDomains
+
+`domains.getDomains`
+
+List the domains in the account or team (apex domains, not per-project assignments), newest first, 20 per page by default. For the next page pass pagination.next as until.
+
+**Risk:** `read`
+
+```ts
+await corsair.vercel.api.domains.getDomains({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `limit` | `number` | No | Maximum number of results to return. |
+| `since` | `number` | No | Only results created after this timestamp (ms). |
+| `until` | `number` | No | Only results created before this timestamp (ms). Pass the previous page’s pagination.next to get the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domains` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+{
+  id: string,
+  name: string,
+  boughtAt?: number | null,
+  createdAt?: number | null,
+  expiresAt?: number | null,
+  transferredAt?: number | null,
+  transferStartedAt?: number | null,
+  creator?: {
+    id?: string | null,
+    username?: string | null,
+    email?: string | null,
+    customerId?: string | null,
+    isDomainReseller?: boolean | null
+  } | null,
+  customNameservers?: string[] | null,
+  intendedNameservers?: string[] | null,
+  nameservers?: string[] | null,
+  echMode?: string | null,
+  renew?: boolean | null,
+  serviceType?: string | null,
+  suffix?: boolean | null,
+  teamId?: string | null,
+  userId?: string | null,
+  verified?: boolean | null,
+  cdnEnabled?: boolean | null,
+  zone?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number,
+  next?: number | null,
+  prev?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProjectDomain
+
+`domains.getProjectDomain`
+
+Get one domain on a project, including the verification challenge (the DNS record to set) when verified is false.
+
+**Risk:** `read`
+
+```ts
+await corsair.vercel.api.domains.getProjectDomain({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `idOrName` | `string` | Yes | Project id (prj_…) or project name. |
+| `domain` | `string` | Yes | Domain on the project, e.g. www.example.com. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `apexName` | `string \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `redirect` | `string \| null` | No | — |
+| `redirectStatusCode` | `number \| null` | No | — |
+| `gitBranch` | `string \| null` | No | — |
+| `customEnvironmentId` | `string \| null` | No | — |
+| `createdAt` | `number \| null` | No | — |
+| `updatedAt` | `number \| null` | No | — |
+| `verified` | `boolean \| null` | No | — |
+| `verification` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="verification full type">
+
+```text
+{
+  type?: string | null,
+  domain?: string | null,
+  value?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProjectDomains
+
+`domains.getProjectDomains`
+
+List the domains assigned to a project (custom domains and *.vercel.app) with their redirect, git branch and verification state. Filters: production, target, gitBranch, verified, redirects, redirect, customEnvironmentId.
+
+**Risk:** `read`
+
+```ts
+await corsair.vercel.api.domains.getProjectDomains({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `idOrName` | `string` | Yes | Project id (prj_…) or project name. |
+| `limit` | `number` | No | Maximum number of results to return. |
+| `since` | `number` | No | Only results created after this timestamp (ms). |
+| `until` | `number` | No | Only results created before this timestamp (ms). Pass the previous page’s pagination.next to get the next page. |
+| `production` | `boolean` | No | true: only production domains. |
+| `target` | `production \| preview` | No | Only domains for this target. |
+| `customEnvironmentId` | `string` | No | Only domains of this custom environment. |
+| `gitBranch` | `string` | No | Only domains linked to this git branch. |
+| `redirects` | `boolean` | No | false: leave out domains that redirect. Default true. |
+| `redirect` | `string` | No | Only domains that redirect to this domain. |
+| `verified` | `boolean` | No | Only verified (true) or unverified (false) domains. |
+| `order` | `ASC \| DESC` | No | Sort by creation time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domains` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+{
+  name: string,
+  apexName?: string | null,
+  projectId?: string | null,
+  redirect?: string | null,
+  redirectStatusCode?: number | null,
+  gitBranch?: string | null,
+  customEnvironmentId?: string | null,
+  createdAt?: number | null,
+  updatedAt?: number | null,
+  verified?: boolean | null,
+  verification?: {
+    type?: string | null,
+    domain?: string | null,
+    value?: string | null,
+    reason?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number,
+  next?: number | null,
+  prev?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeProjectDomain
+
+`domains.removeProjectDomain`
+
+Unassign a domain from a project; it stops serving that project immediately. The domain stays in the account and can be added back, though it may need verifying again. removeRedirects: true also removes the project domains that redirect to it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vercel.api.domains.removeProjectDomain({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `idOrName` | `string` | Yes | Project id (prj_…) or project name. |
+| `domain` | `string` | Yes | Domain on the project, e.g. www.example.com. |
+| `removeRedirects` | `boolean` | No | true: also remove this project's domains that redirect to the removed domain. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `removed` | `boolean` | Yes | — |
+| `idOrName` | `string` | Yes | — |
+| `domain` | `string` | Yes | — |
+
+
+
+---
+
+## updateProjectDomain
+
+`domains.updateProjectDomain`
+
+Change a project domain's git branch or redirect (target domain and status code). Pass null to clear a field.
+
+**Risk:** `write`
+
+```ts
+await corsair.vercel.api.domains.updateProjectDomain({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `idOrName` | `string` | Yes | Project id (prj_…) or project name. |
+| `domain` | `string` | Yes | Domain on the project, e.g. www.example.com. |
+| `gitBranch` | `string \| null` | No | Git branch whose latest preview deployment this domain serves. null clears it. |
+| `redirect` | `string \| null` | No | Domain to redirect to, e.g. example.com. null clears it. |
+| `redirectStatusCode` | `301 \| 302 \| 307 \| 308 \| null` | No | HTTP status for the redirect: 301, 302, 307 or 308. null clears it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `apexName` | `string \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `redirect` | `string \| null` | No | — |
+| `redirectStatusCode` | `number \| null` | No | — |
+| `gitBranch` | `string \| null` | No | — |
+| `customEnvironmentId` | `string \| null` | No | — |
+| `createdAt` | `number \| null` | No | — |
+| `updatedAt` | `number \| null` | No | — |
+| `verified` | `boolean \| null` | No | — |
+| `verification` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="verification full type">
+
+```text
+{
+  type?: string | null,
+  domain?: string | null,
+  value?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verifyProjectDomain
+
+`domains.verifyProjectDomain`
+
+Re-check an unverified project domain's verification challenge and mark it verified once the DNS record is in place. Errors if the challenge isn't satisfied yet.
+
+**Risk:** `write`
+
+```ts
+await corsair.vercel.api.domains.verifyProjectDomain({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `idOrName` | `string` | Yes | Project id (prj_…) or project name. |
+| `domain` | `string` | Yes | Domain on the project, e.g. www.example.com. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `apexName` | `string \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `redirect` | `string \| null` | No | — |
+| `redirectStatusCode` | `number \| null` | No | — |
+| `gitBranch` | `string \| null` | No | — |
+| `customEnvironmentId` | `string \| null` | No | — |
+| `createdAt` | `number \| null` | No | — |
+| `updatedAt` | `number \| null` | No | — |
+| `verified` | `boolean \| null` | No | — |
+| `verification` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="verification full type">
+
+```text
+{
+  type?: string | null,
+  domain?: string | null,
+  value?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,2752 @@
+---
+title: "Inkbox API: Slack"
+sidebarTitle: "Slack"
+description: "Inkbox API reference for Slack: 55 `inkbox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Inkbox API reference](/plugins/inkbox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## actions.get
+
+`slack.actions.get`
+
+Returns the recorded result of a Slack message send (`action_id`): status, conversation, message timestamp or error. Does not contact Slack.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.slack.actions.get({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', action_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `action_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `connection_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `conversation_id` | `string \| null` | No | — |
+| `message_ts` | `string \| null \| null` | No | — |
+| `thread_ts` | `string \| null \| null` | No | — |
+| `error_code` | `string \| null \| null` | No | — |
+| `retry_after` | `number \| null \| null` | No | Immediate retry delay in seconds; null on stored outcomes. |
+
+
+
+---
+
+## actions.getByKey
+
+`slack.actions.getByKey`
+
+Looks up a Slack message send by the idempotency key it was sent with, to check whether a timed-out send went through without sending again.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.slack.actions.getByKey({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', idempotencyKey: 'send-2026-11-23-001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | Yes | The Idempotency-Key the earlier request was sent with. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `connection_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `conversation_id` | `string \| null` | No | — |
+| `message_ts` | `string \| null \| null` | No | — |
+| `thread_ts` | `string \| null \| null` | No | — |
+| `error_code` | `string \| null \| null` | No | — |
+| `retry_after` | `number \| null \| null` | No | Immediate retry delay in seconds; null on stored outcomes. |
+
+
+
+---
+
+## applications.getRemoval
+
+`slack.applications.getRemoval`
+
+Returns the progress of a Slack app removal (`operation_id`), including whether the app was deleted from Slack.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.slack.applications.getRemoval({ operation_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operation_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operation_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `deletion_status` | `string \| null` | No | — |
+| `deletion_error_code` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## applications.prepare
+
+`slack.applications.prepare`
+
+Starts creating the identity's dedicated Slack app in a saved provisioning workspace (`identity_id`, `provisioning_workspace_id`). Runs in the background; repeat calls reuse it.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.slack.applications.prepare({ identity_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', provisioning_workspace_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity_id` | `string` | Yes | — |
+| `provisioning_workspace_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `provisioning_workspace_id` | `string \| null \| null` | No | — |
+| `retry_at` | `string \| null \| null` | No | — |
+| `error_code` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## applications.remove
+
+`slack.applications.remove`
+
+Removes an identity's Slack app from Inkbox and tries to delete it from Slack (`expected_application_generation`, `request_id`); its connection and history become inaccessible. Admin key.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.slack.applications.remove({ identity_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', expected_application_generation: 1, request_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity_id` | `string` | Yes | — |
+| `expected_application_generation` | `number` | Yes | — |
+| `request_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operation_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `deletion_status` | `string \| null` | No | — |
+| `deletion_error_code` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## archive.backfill
+
+`slack.archive.backfill`
+
+Imports accessible past Slack history for one conversation (`conversation_id`) or thread (`thread_ts`) into a connection's retained archive.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.slack.archive.backfill({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', conversation_id: 'C0123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `restart` | `boolean` | No | — |
+| `conversation_id` | `string` | Yes | — |
+| `thread_ts` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string \| null` | No | — |
+| `thread_ts` | `string \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `imported_count` | `number \| null` | No | — |
+| `oldest_ts` | `string \| null \| null` | No | — |
+| `newest_ts` | `string \| null \| null` | No | — |
+| `error_code` | `string \| null \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `includes_all_threads` | `boolean \| null` | No | — |
+| `access_revoked` | `boolean \| null` | No | Last observed membership callback, not current access authority. |
+
+
+
+---
+
+## archive.getCoverage
+
+`slack.archive.getCoverage`
+
+Shows which Slack conversations and threads a connection's archive has imported history for, and how far back.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.slack.archive.getCoverage({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coverage` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="coverage full type">
+
+```text
+{
+  conversation_id?: string | null,
+  thread_ts?: string | null | null,
+  status?: string | null,
+  imported_count?: number | null,
+  oldest_ts?: string | null | null,
+  newest_ts?: string | null | null,
+  error_code?: string | null | null,
+  updated_at?: string | null,
+  includes_all_threads?: boolean | null,
+  access_revoked?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## archive.getSettings
+
+`slack.archive.getSettings`
+
+Returns the retention period (`retention_days`; null means no age limit) for a Slack connection's retained message archive.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.slack.archive.getSettings({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `retention_days` | `number \| null \| null` | No | — |
+| `revision` | `number \| null` | No | — |
+
+
+
+---
+
+## archive.listMessages
+
+`slack.archive.listMessages`
+
+Lists retained Slack messages from a connection's archive, newest first, by conversation, thread or timestamp range, with optional cached sender, reaction and file details.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.slack.archive.listMessages({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `conversation_id` | `string \| null` | No | — |
+| `thread_ts` | `string \| null` | No | — |
+| `before_ts` | `string \| null` | No | — |
+| `after_ts` | `string \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+| `latest_per_conversation` | `boolean` | No | Return only the latest matching message per conversation; limit counts conversations. |
+| `roots_only` | `boolean` | No | Page roots, broadcasts, and replies with no retained parent. |
+| `include` | `string \| null` | No | Optional cached expansions: conversation,sender,reactions,files. |
+| `message_id` | `string \| null` | No | Return only this retained message, such as a received event's data.message_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+| `page_boundary` | `object \| null` | No | Oldest scanned position for a nonterminal chronological page, before access filtering. Not necessarily a visible message; null for search and exhausted pages. |
+| `source` | `string \| null` | No | — |
+| `included` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  sender_access?: string | null | null,
+  id?: string | null,
+  connection_id?: string | null,
+  conversation_id?: string | null,
+  message_ts?: string | null,
+  thread_ts?: string | null | null,
+  user_id?: string | null | null,
+  bot_id?: string | null | null,
+  subtype?: string | null | null,
+  edited_ts?: string | null | null,
+  reply_count?: number | null | null,
+  text?: string | null,
+  files?: {
+  }[] | null,
+  mentioned?: boolean | null,
+  source?: string | null,
+  captured_at?: string | null,
+  blocks?: {
+  }[] | null | null,
+  attachments?: {
+  }[] | null | null,
+  latest_reply?: string | null | null,
+  reactions?: {
+    name?: string | null,
+    count?: number | null | null,
+    users?: string[] | null,
+    users_complete?: boolean | null,
+    reacted?: boolean | null | null
+  }[] | null | null,
+  reactions_complete?: boolean | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page_boundary full type">
+
+```text
+{
+  message_ts?: string | null,
+  id?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  conversations?: Record<string, {
+    id?: string | null,
+    name?: string | null | null,
+    title?: string | null | null,
+    type?: string | null | null,
+    topic?: string | null | null,
+    purpose?: string | null | null,
+    counterpart_user_id?: string | null | null,
+    member_ids?: string[] | null | null,
+    members_complete?: boolean | null | null,
+    is_archived?: boolean | null | null,
+    is_private?: boolean | null | null,
+    status?: string | null,
+    fetched_at?: string | null | null
+  }> | null,
+  actors?: Record<string, {
+    id?: string | null,
+    kind?: string | null,
+    name?: string | null | null,
+    avatar_url?: string | null | null,
+    avatar_cached?: boolean | null,
+    deleted?: boolean | null | null,
+    status?: string | null,
+    fetched_at?: string | null | null
+  }> | null,
+  emoji?: Record<string, {
+    name?: string | null,
+    alias_of?: string | null | null,
+    image_url?: string | null | null,
+    image_cached?: boolean | null,
+    status?: string | null
+  }> | null,
+  files?: Record<string, {
+    id?: string | null,
+    name?: string | null | null,
+    title?: string | null | null,
+    mimetype?: string | null | null,
+    size?: number | null | null,
+    content_cached?: boolean | null,
+    preview_cached?: boolean | null,
+    preview_url?: string | null | null,
+    status?: string | null,
+    error_code?: string | null | null
+  }> | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## archive.purge
+
+`slack.archive.purge`
+
+Deletes all retained Slack messages in a connection's archive and cannot be undone; new messages keep being captured. Requires an admin API key.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.slack.archive.purge({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, string>`
+
+
+---
+
+## archive.search
+
+`slack.archive.search`
+
+Searches retained Slack messages in one connection's archive by keyword (`q`), optionally by conversation, user or time range. Not semantic search.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.slack.archive.search({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', q: 'invoice' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `q` | `string` | Yes | — |
+| `conversation_id` | `string \| null` | No | — |
+| `user_id` | `string \| null` | No | — |
+| `after_ts` | `string \| null` | No | — |
+| `before_ts` | `string \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+| `page_boundary` | `object \| null` | No | Oldest scanned position for a nonterminal chronological page, before access filtering. Not necessarily a visible message; null for search and exhausted pages. |
+| `source` | `string \| null` | No | — |
+| `included` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  sender_access?: string | null | null,
+  id?: string | null,
+  connection_id?: string | null,
+  conversation_id?: string | null,
+  message_ts?: string | null,
+  thread_ts?: string | null | null,
+  user_id?: string | null | null,
+  bot_id?: string | null | null,
+  subtype?: string | null | null,
+  edited_ts?: string | null | null,
+  reply_count?: number | null | null,
+  text?: string | null,
+  files?: {
+  }[] | null,
+  mentioned?: boolean | null,
+  source?: string | null,
+  captured_at?: string | null,
+  blocks?: {
+  }[] | null | null,
+  attachments?: {
+  }[] | null | null,
+  latest_reply?: string | null | null,
+  reactions?: {
+    name?: string | null,
+    count?: number | null | null,
+    users?: string[] | null,
+    users_complete?: boolean | null,
+    reacted?: boolean | null | null
+  }[] | null | null,
+  reactions_complete?: boolean | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page_boundary full type">
+
+```text
+{
+  message_ts?: string | null,
+  id?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  conversations?: Record<string, {
+    id?: string | null,
+    name?: string | null | null,
+    title?: string | null | null,
+    type?: string | null | null,
+    topic?: string | null | null,
+    purpose?: string | null | null,
+    counterpart_user_id?: string | null | null,
+    member_ids?: string[] | null | null,
+    members_complete?: boolean | null | null,
+    is_archived?: boolean | null | null,
+    is_private?: boolean | null | null,
+    status?: string | null,
+    fetched_at?: string | null | null
+  }> | null,
+  actors?: Record<string, {
+    id?: string | null,
+    kind?: string | null,
+    name?: string | null | null,
+    avatar_url?: string | null | null,
+    avatar_cached?: boolean | null,
+    deleted?: boolean | null | null,
+    status?: string | null,
+    fetched_at?: string | null | null
+  }> | null,
+  emoji?: Record<string, {
+    name?: string | null,
+    alias_of?: string | null | null,
+    image_url?: string | null | null,
+    image_cached?: boolean | null,
+    status?: string | null
+  }> | null,
+  files?: Record<string, {
+    id?: string | null,
+    name?: string | null | null,
+    title?: string | null | null,
+    mimetype?: string | null | null,
+    size?: number | null | null,
+    content_cached?: boolean | null,
+    preview_cached?: boolean | null,
+    preview_url?: string | null | null,
+    status?: string | null,
+    error_code?: string | null | null
+  }> | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## archive.updateSettings
+
+`slack.archive.updateSettings`
+
+Sets how many days a Slack connection keeps retained messages (`retention_days`; null for no limit); shortening it schedules older messages for deletion. Admin API key only.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inkbox.api.slack.archive.updateSettings({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `retention_days` | `number \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `retention_days` | `number \| null \| null` | No | — |
+| `revision` | `number \| null` | No | — |
+
+
+
+---
+
+## connections.disconnect
+
+`slack.connections.disconnect`
+
+Disconnects a Slack workspace connection from its identity; live Slack operations stop. Requires an admin API key.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.slack.connections.disconnect({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `identity_id` | `string \| null` | No | — |
+| `workspace_id` | `string \| null` | No | — |
+| `workspace_name` | `string \| null` | No | — |
+| `bot_user_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `scopes` | `string[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `generation` | `number \| null` | No | Installation version; invalidate local display caches when it changes. |
+
+
+
+---
+
+## connections.getCapabilities
+
+`slack.connections.getCapabilities`
+
+Returns a Slack connection's granted and missing scopes, the features they enable, native status and task-streaming support, and the upload size limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.slack.connections.getCapabilities({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string \| null` | No | — |
+| `scopes` | `string[] \| null` | No | — |
+| `missing_scopes` | `string[] \| null` | No | — |
+| `capabilities` | `object \| null` | No | — |
+| `native_processing_status` | `string \| null` | No | — |
+| `native_task_streaming` | `string \| null` | No | — |
+| `max_upload_bytes` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="capabilities full type">
+
+```text
+Record<string, {
+  required_scopes?: string[] | null,
+  missing_scopes?: string[] | null,
+  scopes_satisfied?: boolean | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## connections.importContacts
+
+`slack.connections.importContacts`
+
+Imports Slack users the connection can see (workspace directory, DMs, shared channels, or one `conversation_id`) as Inkbox contacts, one page per call. Requires an admin API key.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.slack.connections.importContacts({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+| `conversation_id` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `imported_count` | `number \| null` | No | — |
+| `skipped_count` | `number \| null` | No | — |
+| `contact_ids` | `string[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## connections.list
+
+`slack.connections.list`
+
+Lists an identity's Slack workspace connections (`identity_id`) with status, scopes, and app setup and installation state.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.slack.connections.list({ identity_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connections` | `object[] \| null` | No | — |
+| `application_generation` | `number \| null \| null` | No | — |
+| `provisioning_workspace` | `object \| null` | No | — |
+| `installation_available` | `boolean \| null` | No | — |
+| `application_created` | `boolean \| null` | No | A provider app is known to exist, even when Slack is disabled. |
+| `setup` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="connections full type">
+
+```text
+{
+  id?: string | null,
+  identity_id?: string | null,
+  workspace_id?: string | null,
+  workspace_name?: string | null,
+  bot_user_id?: string | null,
+  status?: string | null,
+  scopes?: string[] | null,
+  created_at?: string | null,
+  generation?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="provisioning_workspace full type">
+
+```text
+{
+  id?: string | null,
+  workspace_id?: string | null,
+  workspace_name?: string | null,
+  user_id?: string | null,
+  user_name?: string | null | null,
+  status?: string | null,
+  token_expires_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="setup full type">
+
+```text
+{
+  status?: string | null,
+  provisioning_workspace_id?: string | null | null,
+  retry_at?: string | null | null,
+  error_code?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## connections.listAvailable
+
+`slack.connections.listAvailable`
+
+Lists connected Slack workspaces across the organization, optionally for one `identity_id`, from saved metadata. Requires an admin API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.slack.connections.listAvailable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity_id` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connections` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="connections full type">
+
+```text
+{
+  id?: string | null,
+  identity_id?: string | null,
+  agent_handle?: string | null,
+  workspace_id?: string | null,
+  workspace_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## conversations.get
+
+`slack.conversations.get`
+
+Returns one Slack channel, DM or group DM (`conversation_id`) visible to the connection.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.slack.conversations.get({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', conversation_id: 'C0123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `conversation_id` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## conversations.join
+
+`slack.conversations.join`
+
+Makes the identity's Slack bot join a public channel (`conversation_id`).
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.slack.conversations.join({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', conversation_id: 'C0123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `conversation_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `connection_id` | `string \| null` | No | — |
+| `operation` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `conversation_id` | `string \| null` | No | — |
+| `message_ts` | `string \| null \| null` | No | — |
+| `thread_ts` | `string \| null \| null` | No | — |
+| `file_id` | `string \| null \| null` | No | — |
+| `error_code` | `string \| null \| null` | No | — |
+| `retry_after` | `number \| null \| null` | No | — |
+| `processing_status` | `string \| null \| null` | No | — |
+| `agent_status` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## conversations.leave
+
+`slack.conversations.leave`
+
+Makes the identity's Slack bot leave a channel (`conversation_id`).
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.slack.conversations.leave({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', conversation_id: 'C0123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `conversation_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `connection_id` | `string \| null` | No | — |
+| `operation` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `conversation_id` | `string \| null` | No | — |
+| `message_ts` | `string \| null \| null` | No | — |
+| `thread_ts` | `string \| null \| null` | No | — |
+| `file_id` | `string \| null \| null` | No | — |
+| `error_code` | `string \| null \| null` | No | — |
+| `retry_after` | `number \| null \| null` | No | — |
+| `processing_status` | `string \| null \| null` | No | — |
+| `agent_status` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## conversations.list
+
+`slack.conversations.list`
+
+Lists Slack conversations the bot is a member of through a connection, including Slack Connect channels; `include_unjoined` adds channels it has not joined.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.slack.conversations.list({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `include_unjoined` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversations` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="conversations full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## conversations.listMembers
+
+`slack.conversations.listMembers`
+
+Lists the member user IDs of a Slack conversation.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.slack.conversations.listMembers({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', conversation_id: 'C0123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `conversation_id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `members` | `string[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## conversations.open
+
+`slack.conversations.open`
+
+Opens or resumes a Slack DM or group DM with `user_ids` and returns the conversation. Sends no message.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.slack.conversations.open({
+	connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+	user_ids: ['U0123456789'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `user_ids` | `string[]` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## conversations.setProcessingStatus
+
+`slack.conversations.setProcessingStatus`
+
+Sets Slack's native agent status (`status`: active, processing, suspended or closed) on a thread (`thread_ts`). Not a message; fails where unsupported.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.slack.conversations.setProcessingStatus({
+	connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+	conversation_id: 'C0123456789',
+	thread_ts: '1732377600.000100',
+	status: 'active',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `conversation_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+| `thread_ts` | `string` | Yes | — |
+| `status` | `active \| processing \| suspended \| closed` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `connection_id` | `string \| null` | No | — |
+| `operation` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `conversation_id` | `string \| null` | No | — |
+| `message_ts` | `string \| null \| null` | No | — |
+| `thread_ts` | `string \| null \| null` | No | — |
+| `file_id` | `string \| null \| null` | No | — |
+| `error_code` | `string \| null \| null` | No | — |
+| `retry_after` | `number \| null \| null` | No | — |
+| `processing_status` | `string \| null \| null` | No | — |
+| `agent_status` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## files.download
+
+`slack.files.download`
+
+Downloads the bytes of a Slack file (`file_id`) through a connection.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.slack.files.download({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', file_id: 'F0123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `file_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## files.get
+
+`slack.files.get`
+
+Returns metadata for a Slack file (`file_id`): name, title, MIME type, size and whether it can be downloaded.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.slack.files.get({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', file_id: 'F0123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `file_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null \| null` | No | — |
+| `title` | `string \| null \| null` | No | — |
+| `mimetype` | `string \| null \| null` | No | — |
+| `size` | `number \| null \| null` | No | — |
+| `downloadable` | `boolean \| null` | No | — |
+
+
+
+---
+
+## files.getPreview
+
+`slack.files.getPreview`
+
+Downloads a cached preview image of a Slack file, when one has been captured.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.slack.files.getPreview({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', file_id: 'F0123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `file_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## files.upload
+
+`slack.files.upload`
+
+Uploads a file (`filename`, `content_base64`) to a Slack conversation, optionally in a thread with an `initial_comment`. Posts to Slack.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.slack.files.upload({
+	connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+	conversation_id: 'C0123456789',
+	filename: 'invoice.pdf',
+	content_base64: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+| `conversation_id` | `string` | Yes | — |
+| `filename` | `string` | Yes | — |
+| `content_base64` | `string` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `initial_comment` | `string \| null` | No | — |
+| `thread_ts` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `connection_id` | `string \| null` | No | — |
+| `operation` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `conversation_id` | `string \| null` | No | — |
+| `message_ts` | `string \| null \| null` | No | — |
+| `thread_ts` | `string \| null \| null` | No | — |
+| `file_id` | `string \| null \| null` | No | — |
+| `error_code` | `string \| null \| null` | No | — |
+| `retry_after` | `number \| null \| null` | No | — |
+| `processing_status` | `string \| null \| null` | No | — |
+| `agent_status` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## getCachedMedia
+
+`slack.getCachedMedia`
+
+Downloads a cached Slack display image: a user or bot avatar or a custom emoji (`kind`, `resource_id`).
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.slack.getCachedMedia({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', kind: 'user', resource_id: 'U0123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `kind` | `string` | Yes | — |
+| `resource_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## installations.start
+
+`slack.installations.start`
+
+Returns a Slack `authorization_url` to open in a browser to install or reconnect the identity's Slack app in a workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.slack.installations.start({ identity_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity_id` | `string` | Yes | — |
+| `workspace_id` | `string \| null` | No | — |
+| `return_url` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authorization_url` | `string \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+
+
+
+---
+
+## listEmoji
+
+`slack.listEmoji`
+
+Lists a Slack workspace's cached custom emoji, optionally filtered by name `q`.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.slack.listEmoji({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `q` | `string \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emoji` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `error_code` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="emoji full type">
+
+```text
+{
+  name?: string | null,
+  alias_of?: string | null | null,
+  image_url?: string | null | null,
+  image_cached?: boolean | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOrgContactRules
+
+`slack.listOrgContactRules`
+
+Lists Slack contact rules across every identity in the organization, optionally for one `agent_identity_id`, filterable by `action`, `match_type` and `direction`.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.slack.listOrgContactRules({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_identity_id` | `string \| null` | No | Narrow to a single agent identity. Omit to list across every identity in the org. |
+| `action` | `allow \| block \| null` | No | Filter by allow or block. |
+| `match_type` | `exact_user \| workspace \| null` | No | Filter by exact_user or workspace. |
+| `direction` | `inbound \| outbound \| both \| null` | No | Filter by applicable direction; both selects only bidirectional rules. |
+| `limit` | `number` | No | Max rules to return. |
+| `offset` | `number` | No | Number of rules to skip. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contact?: {
+    id?: string | null,
+    organization_id?: string | null,
+    preferred_name?: string | null | null,
+    name_prefix?: string | null | null,
+    given_name?: string | null | null,
+    middle_name?: string | null | null,
+    family_name?: string | null | null,
+    name_suffix?: string | null | null,
+    company_name?: string | null | null,
+    job_title?: string | null | null,
+    birthday?: string | null | null,
+    notes?: string | null | null,
+    emails?: {
+      value?: string | null,
+      label?: string | null | null,
+      is_primary?: boolean | null
+    }[] | null,
+    phones?: {
+      value_e164?: string | null,
+      label?: string | null | null,
+      is_primary?: boolean | null
+    }[] | null,
+    slack_accounts?: {
+      workspace_id?: string | null,
+      user_id?: string | null,
+      workspace_name?: string | null | null
+    }[] | null,
+    websites?: {
+      url?: string | null,
+      label?: string | null | null
+    }[] | null,
+    dates?: {
+      date?: string | null,
+      label?: string | null
+    }[] | null,
+    addresses?: {
+      street?: string | null | null,
+      city?: string | null | null,
+      region?: string | null | null,
+      postal?: string | null | null,
+      country?: string | null | null,
+      label?: string | null | null
+    }[] | null,
+    custom_fields?: {
+      label?: string | null,
+      value?: string | null
+    }[] | null,
+    creation_source?: string | null,
+    review_status?: string | null,
+    reviewed_at?: string | null | null,
+    reviewed_by?: string | null | null,
+    preferred_name_source?: string | null,
+    preferred_name_locked_at?: string | null | null,
+    created_by_identity_id?: string | null | null,
+    merged_into_contact_id?: string | null | null,
+    is_auto_created?: boolean | null,
+    is_confirmed?: boolean | null,
+    status?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    access?: {
+      id?: string | null,
+      contact_id?: string | null,
+      identity_id?: string | null | null,
+      created_at?: string | null
+    }[] | null
+  } | null | null,
+  id?: string | null,
+  agent_identity_id?: string | null,
+  action?: string | null,
+  match_type?: string | null,
+  match_target?: string | null,
+  direction?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## messages.delete
+
+`slack.messages.delete`
+
+Deletes a bot message (`message_ts`) from a Slack conversation; other users' messages cannot be deleted.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.slack.messages.delete({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', conversation_id: 'C0123456789', message_ts: '1732377600.000100' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `conversation_id` | `string` | Yes | — |
+| `message_ts` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `connection_id` | `string \| null` | No | — |
+| `operation` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `conversation_id` | `string \| null` | No | — |
+| `message_ts` | `string \| null \| null` | No | — |
+| `thread_ts` | `string \| null \| null` | No | — |
+| `file_id` | `string \| null \| null` | No | — |
+| `error_code` | `string \| null \| null` | No | — |
+| `retry_after` | `number \| null \| null` | No | — |
+| `processing_status` | `string \| null \| null` | No | — |
+| `agent_status` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## messages.get
+
+`slack.messages.get`
+
+Returns one Slack message (`message_ts`) from a conversation, under the same permission and retained-history rules as `slack.messages.list`; pass `thread_ts` for a reply.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.slack.messages.get({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', conversation_id: 'C0123456789', message_ts: '1732377600.000100' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `conversation_id` | `string` | Yes | — |
+| `message_ts` | `string` | Yes | — |
+| `thread_ts` | `string \| null` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## messages.getContext
+
+`slack.messages.getContext`
+
+Returns the Slack messages around one message (`message_ts`), in its conversation or thread, up to 15 per side.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.slack.messages.getContext({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', conversation_id: 'C0123456789', message_ts: '1732377600.000100' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `conversation_id` | `string` | Yes | — |
+| `message_ts` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `thread_ts` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+| `window` | `string \| null` | No | — |
+| `complete` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## messages.getPermalink
+
+`slack.messages.getPermalink`
+
+Returns a Slack permalink URL for a message. The link does not grant its recipient access to the conversation.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.slack.messages.getPermalink({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', conversation_id: 'C0123456789', message_ts: '1732377600.000100' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `conversation_id` | `string` | Yes | — |
+| `message_ts` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string \| null` | No | — |
+| `message_ts` | `string \| null` | No | — |
+| `permalink` | `string \| null` | No | — |
+
+
+
+---
+
+## messages.list
+
+`slack.messages.list`
+
+Reads a Slack conversation's history, or a thread's replies with `thread_ts`: live from Slack with current read permission, otherwise only previously retained messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.slack.messages.list({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', conversation_id: 'C0123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `conversation_id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `thread_ts` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## messages.send
+
+`slack.messages.send`
+
+Posts a message (`text`) as the identity's Slack bot to a conversation, optionally in a thread (`thread_ts`) or as a voice note. Pass `idempotencyKey` to make a retry safe; otherwise the plugin sends a fresh one.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.slack.messages.send({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', conversation_id: 'C0123456789', text: 'Thanks, your order ships tomorrow.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+| `conversation_id` | `string` | Yes | — |
+| `text` | `string` | Yes | — |
+| `thread_ts` | `string \| null` | No | — |
+| `send_as_voice_note` | `boolean` | No | Speak text in the agent's hosted voice and send it as an MP3 audio file instead of text. Text is required, is limited to 600 characters, and cannot be combined with media. |
+| `fallback_to_text` | `boolean` | No | When a voice note can't be produced before the message is accepted, for example because the text is longer than 600 characters, send the text as an ordinary message instead. Set false to fail the request. Ignored unless send_as_voice_note is true. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `connection_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `conversation_id` | `string \| null` | No | — |
+| `message_ts` | `string \| null \| null` | No | — |
+| `thread_ts` | `string \| null \| null` | No | — |
+| `error_code` | `string \| null \| null` | No | — |
+| `retry_after` | `number \| null \| null` | No | Immediate retry delay in seconds; null on stored outcomes. |
+
+
+
+---
+
+## messages.update
+
+`slack.messages.update`
+
+Edits the `text` of a bot message in a Slack conversation; other users' messages cannot be edited.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.slack.messages.update({
+	connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+	conversation_id: 'C0123456789',
+	message_ts: '1732377600.000100',
+	text: 'Thanks, your order ships tomorrow.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `conversation_id` | `string` | Yes | — |
+| `message_ts` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+| `text` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `connection_id` | `string \| null` | No | — |
+| `operation` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `conversation_id` | `string \| null` | No | — |
+| `message_ts` | `string \| null \| null` | No | — |
+| `thread_ts` | `string \| null \| null` | No | — |
+| `file_id` | `string \| null \| null` | No | — |
+| `error_code` | `string \| null \| null` | No | — |
+| `retry_after` | `number \| null \| null` | No | — |
+| `processing_status` | `string \| null \| null` | No | — |
+| `agent_status` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## operations.get
+
+`slack.operations.get`
+
+Returns the result of a Slack operation (edit, delete, reaction, pin, join, file upload, task stream) by `operation_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.slack.operations.get({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', operation_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `operation_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `connection_id` | `string \| null` | No | — |
+| `operation` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `conversation_id` | `string \| null` | No | — |
+| `message_ts` | `string \| null \| null` | No | — |
+| `thread_ts` | `string \| null \| null` | No | — |
+| `file_id` | `string \| null \| null` | No | — |
+| `error_code` | `string \| null \| null` | No | — |
+| `retry_after` | `number \| null \| null` | No | — |
+| `processing_status` | `string \| null \| null` | No | — |
+| `agent_status` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## operations.getByKey
+
+`slack.operations.getByKey`
+
+Looks up a Slack operation (edit, reaction, pin, file upload, task stream) by its idempotency key, to check a timed-out request without repeating it.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.slack.operations.getByKey({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', idempotencyKey: 'send-2026-11-23-001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | Yes | The Idempotency-Key the earlier request was sent with. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `connection_id` | `string \| null` | No | — |
+| `operation` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `conversation_id` | `string \| null` | No | — |
+| `message_ts` | `string \| null \| null` | No | — |
+| `thread_ts` | `string \| null \| null` | No | — |
+| `file_id` | `string \| null \| null` | No | — |
+| `error_code` | `string \| null \| null` | No | — |
+| `retry_after` | `number \| null \| null` | No | — |
+| `processing_status` | `string \| null \| null` | No | — |
+| `agent_status` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## pins.add
+
+`slack.pins.add`
+
+Pins a message (`message_ts`) in a Slack conversation.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.slack.pins.add({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', conversation_id: 'C0123456789', message_ts: '1732377600.000100' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `conversation_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+| `message_ts` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `connection_id` | `string \| null` | No | — |
+| `operation` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `conversation_id` | `string \| null` | No | — |
+| `message_ts` | `string \| null \| null` | No | — |
+| `thread_ts` | `string \| null \| null` | No | — |
+| `file_id` | `string \| null \| null` | No | — |
+| `error_code` | `string \| null \| null` | No | — |
+| `retry_after` | `number \| null \| null` | No | — |
+| `processing_status` | `string \| null \| null` | No | — |
+| `agent_status` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## pins.list
+
+`slack.pins.list`
+
+Lists the pinned items in a Slack conversation.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.slack.pins.list({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', conversation_id: 'C0123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `conversation_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `truncated` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pins.remove
+
+`slack.pins.remove`
+
+Unpins a message (`message_ts`) in a Slack conversation.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.slack.pins.remove({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', conversation_id: 'C0123456789', message_ts: '1732377600.000100' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `conversation_id` | `string` | Yes | — |
+| `message_ts` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `connection_id` | `string \| null` | No | — |
+| `operation` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `conversation_id` | `string \| null` | No | — |
+| `message_ts` | `string \| null \| null` | No | — |
+| `thread_ts` | `string \| null \| null` | No | — |
+| `file_id` | `string \| null \| null` | No | — |
+| `error_code` | `string \| null \| null` | No | — |
+| `retry_after` | `number \| null \| null` | No | — |
+| `processing_status` | `string \| null \| null` | No | — |
+| `agent_status` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## provisioningWorkspaces.list
+
+`slack.provisioningWorkspaces.list`
+
+Lists the Slack workspaces saved for creating identity apps, with their saved-record `id` (not the Slack workspace ID).
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.slack.provisioningWorkspaces.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaces` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workspaces full type">
+
+```text
+{
+  id?: string | null,
+  workspace_id?: string | null,
+  workspace_name?: string | null,
+  user_id?: string | null,
+  user_name?: string | null | null,
+  status?: string | null,
+  token_expires_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## provisioningWorkspaces.save
+
+`slack.provisioningWorkspaces.save`
+
+Saves a Slack workspace's app-configuration tokens (`access_token`, `refresh_token`) so Inkbox can create identity apps there. Tokens are never returned.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.slack.provisioningWorkspaces.save({ access_token: 'example', refresh_token: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_token` | `string` | Yes | — |
+| `refresh_token` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `workspace_id` | `string \| null` | No | — |
+| `workspace_name` | `string \| null` | No | — |
+| `user_id` | `string \| null` | No | — |
+| `user_name` | `string \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `token_expires_at` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## reactions.add
+
+`slack.reactions.add`
+
+Adds an emoji reaction (`name`) from the bot to a Slack message.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.slack.reactions.add({
+	connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+	conversation_id: 'C0123456789',
+	message_ts: '1732377600.000100',
+	name: 'white_check_mark',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `conversation_id` | `string` | Yes | — |
+| `message_ts` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `connection_id` | `string \| null` | No | — |
+| `operation` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `conversation_id` | `string \| null` | No | — |
+| `message_ts` | `string \| null \| null` | No | — |
+| `thread_ts` | `string \| null \| null` | No | — |
+| `file_id` | `string \| null \| null` | No | — |
+| `error_code` | `string \| null \| null` | No | — |
+| `retry_after` | `number \| null \| null` | No | — |
+| `processing_status` | `string \| null \| null` | No | — |
+| `agent_status` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## reactions.list
+
+`slack.reactions.list`
+
+Lists the emoji reactions on a Slack message, with counts and reacting users.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.slack.reactions.list({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', conversation_id: 'C0123456789', message_ts: '1732377600.000100' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `conversation_id` | `string` | Yes | — |
+| `message_ts` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string \| null` | No | — |
+| `message_ts` | `string \| null` | No | — |
+| `reactions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reactions full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reactions.remove
+
+`slack.reactions.remove`
+
+Removes the bot's emoji reaction (`name`) from a Slack message.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.slack.reactions.remove({
+	connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+	conversation_id: 'C0123456789',
+	message_ts: '1732377600.000100',
+	name: 'white_check_mark',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `conversation_id` | `string` | Yes | — |
+| `message_ts` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `connection_id` | `string \| null` | No | — |
+| `operation` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `conversation_id` | `string \| null` | No | — |
+| `message_ts` | `string \| null \| null` | No | — |
+| `thread_ts` | `string \| null \| null` | No | — |
+| `file_id` | `string \| null \| null` | No | — |
+| `error_code` | `string \| null \| null` | No | — |
+| `retry_after` | `number \| null \| null` | No | — |
+| `processing_status` | `string \| null \| null` | No | — |
+| `agent_status` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## search
+
+`slack.search`
+
+Searches retained Slack messages by keyword (`q`) across all workspace connections of one identity, optionally narrowed by connection, conversation, user or time.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.slack.search({ q: 'invoice' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | — |
+| `identity_id` | `string \| null` | No | — |
+| `connection_id` | `string \| null` | No | — |
+| `conversation_id` | `string \| null` | No | — |
+| `user_id` | `string \| null` | No | — |
+| `after_ts` | `string \| null` | No | — |
+| `before_ts` | `string \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+| `page_boundary` | `object \| null` | No | Oldest scanned position for a nonterminal chronological page, before access filtering. Not necessarily a visible message; null for search and exhausted pages. |
+| `source` | `string \| null` | No | — |
+| `included` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  sender_access?: string | null | null,
+  id?: string | null,
+  connection_id?: string | null,
+  conversation_id?: string | null,
+  message_ts?: string | null,
+  thread_ts?: string | null | null,
+  user_id?: string | null | null,
+  bot_id?: string | null | null,
+  subtype?: string | null | null,
+  edited_ts?: string | null | null,
+  reply_count?: number | null | null,
+  text?: string | null,
+  files?: {
+  }[] | null,
+  mentioned?: boolean | null,
+  source?: string | null,
+  captured_at?: string | null,
+  blocks?: {
+  }[] | null | null,
+  attachments?: {
+  }[] | null | null,
+  latest_reply?: string | null | null,
+  reactions?: {
+    name?: string | null,
+    count?: number | null | null,
+    users?: string[] | null,
+    users_complete?: boolean | null,
+    reacted?: boolean | null | null
+  }[] | null | null,
+  reactions_complete?: boolean | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page_boundary full type">
+
+```text
+{
+  message_ts?: string | null,
+  id?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  conversations?: Record<string, {
+    id?: string | null,
+    name?: string | null | null,
+    title?: string | null | null,
+    type?: string | null | null,
+    topic?: string | null | null,
+    purpose?: string | null | null,
+    counterpart_user_id?: string | null | null,
+    member_ids?: string[] | null | null,
+    members_complete?: boolean | null | null,
+    is_archived?: boolean | null | null,
+    is_private?: boolean | null | null,
+    status?: string | null,
+    fetched_at?: string | null | null
+  }> | null,
+  actors?: Record<string, {
+    id?: string | null,
+    kind?: string | null,
+    name?: string | null | null,
+    avatar_url?: string | null | null,
+    avatar_cached?: boolean | null,
+    deleted?: boolean | null | null,
+    status?: string | null,
+    fetched_at?: string | null | null
+  }> | null,
+  emoji?: Record<string, {
+    name?: string | null,
+    alias_of?: string | null | null,
+    image_url?: string | null | null,
+    image_cached?: boolean | null,
+    status?: string | null
+  }> | null,
+  files?: Record<string, {
+    id?: string | null,
+    name?: string | null | null,
+    title?: string | null | null,
+    mimetype?: string | null | null,
+    size?: number | null | null,
+    content_cached?: boolean | null,
+    preview_cached?: boolean | null,
+    preview_url?: string | null | null,
+    status?: string | null,
+    error_code?: string | null | null
+  }> | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## streams.append
+
+`slack.streams.append`
+
+Adds task-update `chunks` to an open Slack task stream (`stream_id`) to show progress in a thread.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.slack.streams.append({
+	connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+	conversation_id: 'C0123456789',
+	stream_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+	chunks: [{
+		type: 'task_update',
+		id: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+		title: 'example',
+		status: 'in_progress',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `conversation_id` | `string` | Yes | — |
+| `stream_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+| `chunks` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="chunks full type">
+
+```text
+(
+  {
+    type: task_update,
+    id: string,
+    title: string,
+    status: in_progress | complete | error,
+    details?: string | null,
+    output?: string | null
+  } | {
+    type: plan_update,
+    title: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `connection_id` | `string \| null` | No | — |
+| `operation` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `conversation_id` | `string \| null` | No | — |
+| `message_ts` | `string \| null \| null` | No | — |
+| `thread_ts` | `string \| null \| null` | No | — |
+| `file_id` | `string \| null \| null` | No | — |
+| `error_code` | `string \| null \| null` | No | — |
+| `retry_after` | `number \| null \| null` | No | — |
+| `processing_status` | `string \| null \| null` | No | — |
+| `agent_status` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## streams.start
+
+`slack.streams.start`
+
+Starts a native Slack task stream in a thread (`thread_ts`) for a recipient user, with initial task-update `chunks`, to show work progress. Does not start any work.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.slack.streams.start({
+	connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+	conversation_id: 'C0123456789',
+	thread_ts: '1732377600.000100',
+	recipient_user_id: 'U0123456789',
+	recipient_team_id: 'T0123456789',
+	chunks: [{
+		type: 'task_update',
+		id: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+		title: 'example',
+		status: 'in_progress',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `conversation_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+| `thread_ts` | `string` | Yes | — |
+| `recipient_user_id` | `string` | Yes | — |
+| `recipient_team_id` | `string` | Yes | — |
+| `task_display_mode` | `timeline \| plan` | No | — |
+| `chunks` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="chunks full type">
+
+```text
+(
+  {
+    type: task_update,
+    id: string,
+    title: string,
+    status: in_progress | complete | error,
+    details?: string | null,
+    output?: string | null
+  } | {
+    type: plan_update,
+    title: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `connection_id` | `string \| null` | No | — |
+| `operation` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `conversation_id` | `string \| null` | No | — |
+| `message_ts` | `string \| null \| null` | No | — |
+| `thread_ts` | `string \| null \| null` | No | — |
+| `file_id` | `string \| null \| null` | No | — |
+| `error_code` | `string \| null \| null` | No | — |
+| `retry_after` | `number \| null \| null` | No | — |
+| `processing_status` | `string \| null \| null` | No | — |
+| `agent_status` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## streams.stop
+
+`slack.streams.stop`
+
+Closes a Slack task stream (`stream_id`), optionally with final task-update `chunks`.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.slack.streams.stop({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', conversation_id: 'C0123456789', stream_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `conversation_id` | `string` | Yes | — |
+| `stream_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+| `chunks` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="chunks full type">
+
+```text
+(
+  {
+    type: task_update,
+    id: string,
+    title: string,
+    status: in_progress | complete | error,
+    details?: string | null,
+    output?: string | null
+  } | {
+    type: plan_update,
+    title: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `connection_id` | `string \| null` | No | — |
+| `operation` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `conversation_id` | `string \| null` | No | — |
+| `message_ts` | `string \| null \| null` | No | — |
+| `thread_ts` | `string \| null \| null` | No | — |
+| `file_id` | `string \| null \| null` | No | — |
+| `error_code` | `string \| null \| null` | No | — |
+| `retry_after` | `number \| null \| null` | No | — |
+| `processing_status` | `string \| null \| null` | No | — |
+| `agent_status` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## users.get
+
+`slack.users.get`
+
+Returns one Slack user's profile (`user_id`) through a connection.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.slack.users.get({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', user_id: 'U0123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## users.list
+
+`slack.users.list`
+
+Lists users in the connected Slack workspace, paged with `cursor`.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.slack.users.list({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

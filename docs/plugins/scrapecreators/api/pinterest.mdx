@@ -1,0 +1,210 @@
+---
+title: "ScrapeCreators API: Pinterest"
+sidebarTitle: "Pinterest"
+description: "ScrapeCreators API reference for Pinterest: 5 `scrapecreators.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ScrapeCreators API reference](/plugins/scrapecreators/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## board
+
+`pinterest.board`
+
+Fetches a paginated list of pins from a Pinterest board by URL, returning each pin's id, description, title, images, board info, pin_join annotations, and...
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.pinterest.board({ url: 'https://www.pinterest.com/pinterest/kitchen-gamechangers-under-50/', trim: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | The URL of the board to get |
+| `trim` | `boolean` | No | Set to true for a trimmed down version of the response. Retains pins[].aggregated_pin_data.aggregated_stats.saves and pins[].pin_join.visual_annotation when Pinterest supplies them; these native save counts and keyword labels are not guaranteed for every pin. Only these nested leaves are retained, not the full aggregated_pin_data or pin_join objects. |
+| `cursor` | `string \| number` | No | The cursor to get the next page of results |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `pins` | `any[] \| null` | No | — |
+| `cursor` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## pin
+
+`pinterest.pin`
+
+Fetches detailed information about a single Pinterest pin by URL, returning title, description, link, dominantColor, originPinner, pinner, images at...
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.pinterest.pin({ url: 'https://www.pinterest.com/pin/1042020432563128019', trim: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Pinterest pin URL |
+| `trim` | `boolean` | No | Set to true for a trimmed down version of the response |
+| `cache_max_age` | `1d \| 3d \| 7d \| 14d \| 30d` | No | If we have a response in the cache that is this many days old or newer, return the cached response (0 credits, with "cached": true and a "cached_at" timestamp). Otherwise, scrape a live result (1 credit). [See the Caching page for details.](https://docs.scrapecreators.com/caching) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `entityId` | `string \| number \| null` | No | — |
+| `seoAltText` | `string \| number \| null` | No | — |
+| `originPinner` | `Record<string, any> \| null` | No | — |
+| `pinner` | `Record<string, any> \| null` | No | — |
+| `imageSpec_orig` | `Record<string, any> \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `shareCount` | `string \| number \| null` | No | — |
+| `nativeCreator` | `any` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `repinCount` | `string \| number \| null` | No | — |
+| `totalReactionCount` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## search
+
+`pinterest.search`
+
+Searches Pinterest for pins matching a query, returning results with id, url, title, description, images, link, domain, board info, and pinner details
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.pinterest.search({ query: 'rocket launch', trim: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Search query |
+| `trim` | `boolean` | No | Set to true for a trimmed down version of the response |
+| `cursor` | `string \| number` | No | Cursor |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `pins` | `any[] \| null` | No | — |
+| `cursor` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## topic
+
+`pinterest.topic`
+
+Retrieves a public Pinterest topic by its ideas URL, returning id, name, url, search_count, updated_at, and refinements in the normal success envelope
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.pinterest.topic({ url: 'https://www.pinterest.com/ideas/how-to-stop-leash-pulling/894604313079/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | The Pinterest ideas URL of the topic to get. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `search_count` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `refinements` | `any[] \| null` | No | — |
+
+
+
+---
+
+## userBoards
+
+`pinterest.userBoards`
+
+Fetches a paginated list of boards for a Pinterest user, returning each board's name, url, description, pin_count, follower_count, owner info, cover_images...
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.pinterest.userBoards({ handle: 'pinterest', trim: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | The username of the user to get boards for. (e.g. broadstbullycom from https://www.pinterest.com/broadstbullycom/) |
+| `trim` | `boolean` | No | Set to true for a trimmed down version of the response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `boards` | `any[] \| null` | No | — |
+| `cursor` | `string \| number \| null` | No | — |
+
+
+
+---
+

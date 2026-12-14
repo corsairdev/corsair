@@ -1,0 +1,436 @@
+---
+title: "OpenAI API: Assistants"
+sidebarTitle: "Assistants"
+description: "OpenAI API reference for Assistants: 5 `openai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [OpenAI API reference](/plugins/openai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`assistants.create`
+
+Create an assistant
+
+**Risk:** `write`
+
+```ts
+await corsair.openai.api.assistants.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `instructions` | `string \| null` | No | — |
+| `tools` | `object[]` | No | — |
+| `toolResources` | `object` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `temperature` | `number \| null` | No | — |
+| `topP` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tools full type">
+
+```text
+(
+  {
+    type: code_interpreter
+  } | {
+    type: file_search,
+    file_search?: {
+      max_num_results?: number,
+      ranking_options?: {
+        ranker?: string,
+        score_threshold?: number
+      }
+    }
+  } | {
+    type: function,
+    function: {
+      name: string,
+      description?: string,
+      parameters?: Record<string, any>,
+      strict?: boolean | null
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="toolResources full type">
+
+```text
+{
+  code_interpreter?: {
+    file_ids: string[]
+  },
+  file_search?: {
+    vector_store_ids: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `assistant` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `name` | `string \| null` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `model` | `string` | Yes | — |
+| `instructions` | `string \| null` | Yes | — |
+| `tools` | `object[]` | Yes | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `temperature` | `number \| null` | No | — |
+| `top_p` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tools full type">
+
+```text
+(
+  {
+    type: code_interpreter
+  } | {
+    type: file_search,
+    file_search?: {
+      max_num_results?: number,
+      ranking_options?: {
+        ranker?: string,
+        score_threshold?: number
+      }
+    }
+  } | {
+    type: function,
+    function: {
+      name: string,
+      description?: string,
+      parameters?: Record<string, any>,
+      strict?: boolean | null
+    }
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`assistants.delete`
+
+Delete an assistant
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openai.api.assistants.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assistantId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `assistant.deleted` | Yes | — |
+| `deleted` | `boolean` | Yes | — |
+
+
+
+---
+
+## list
+
+`assistants.list`
+
+List assistants
+
+**Risk:** `read`
+
+```ts
+await corsair.openai.api.assistants.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list` | Yes | — |
+| `data` | `object[]` | Yes | — |
+| `first_id` | `string` | No | — |
+| `last_id` | `string` | No | — |
+| `has_more` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  object: assistant,
+  created_at: number,
+  name: string | null,
+  description: string | null,
+  model: string,
+  instructions: string | null,
+  tools: (
+    {
+      type: code_interpreter
+    } | {
+      type: file_search,
+      file_search?: {
+        max_num_results?: number,
+        ranking_options?: {
+          ranker?: string,
+          score_threshold?: number
+        }
+      }
+    } | {
+      type: function,
+      function: {
+        name: string,
+        description?: string,
+        parameters?: Record<string, any>,
+        strict?: boolean | null
+      }
+    }
+  )[],
+  metadata?: Record<string, string> | null,
+  temperature?: number | null,
+  top_p?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## modify
+
+`assistants.modify`
+
+Modify an assistant
+
+**Risk:** `write`
+
+```ts
+await corsair.openai.api.assistants.modify({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assistantId` | `string` | Yes | — |
+| `model` | `string` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `instructions` | `string \| null` | No | — |
+| `tools` | `object[]` | No | — |
+| `toolResources` | `object` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `temperature` | `number \| null` | No | — |
+| `topP` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tools full type">
+
+```text
+(
+  {
+    type: code_interpreter
+  } | {
+    type: file_search,
+    file_search?: {
+      max_num_results?: number,
+      ranking_options?: {
+        ranker?: string,
+        score_threshold?: number
+      }
+    }
+  } | {
+    type: function,
+    function: {
+      name: string,
+      description?: string,
+      parameters?: Record<string, any>,
+      strict?: boolean | null
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="toolResources full type">
+
+```text
+{
+  code_interpreter?: {
+    file_ids: string[]
+  },
+  file_search?: {
+    vector_store_ids: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `assistant` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `name` | `string \| null` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `model` | `string` | Yes | — |
+| `instructions` | `string \| null` | Yes | — |
+| `tools` | `object[]` | Yes | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `temperature` | `number \| null` | No | — |
+| `top_p` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tools full type">
+
+```text
+(
+  {
+    type: code_interpreter
+  } | {
+    type: file_search,
+    file_search?: {
+      max_num_results?: number,
+      ranking_options?: {
+        ranker?: string,
+        score_threshold?: number
+      }
+    }
+  } | {
+    type: function,
+    function: {
+      name: string,
+      description?: string,
+      parameters?: Record<string, any>,
+      strict?: boolean | null
+    }
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieve
+
+`assistants.retrieve`
+
+Retrieve an assistant by id
+
+**Risk:** `read`
+
+```ts
+await corsair.openai.api.assistants.retrieve({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assistantId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `assistant` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `name` | `string \| null` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `model` | `string` | Yes | — |
+| `instructions` | `string \| null` | Yes | — |
+| `tools` | `object[]` | Yes | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `temperature` | `number \| null` | No | — |
+| `top_p` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tools full type">
+
+```text
+(
+  {
+    type: code_interpreter
+  } | {
+    type: file_search,
+    file_search?: {
+      max_num_results?: number,
+      ranking_options?: {
+        ranker?: string,
+        score_threshold?: number
+      }
+    }
+  } | {
+    type: function,
+    function: {
+      name: string,
+      description?: string,
+      parameters?: Record<string, any>,
+      strict?: boolean | null
+    }
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

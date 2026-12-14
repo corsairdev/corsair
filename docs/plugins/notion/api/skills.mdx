@@ -1,0 +1,175 @@
+---
+title: "Notion API: Skills"
+sidebarTitle: "Skills"
+description: "Notion API reference for Skills: 4 `notion.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Notion API reference](/plugins/notion/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`skills.get`
+
+A temporary download URL for a skill directory (instructions and files); the id is the skill page id.
+
+**Risk:** `read`
+
+```ts
+await corsair.notion.api.skills.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Identifier for a Notion skill page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Identifier for the skill page. |
+| `version_id` | `string \| null` | No | Stable content version for the generated skill directory. |
+| `url` | `string \| null` | No | Temporary signed URL for downloading the skill directory archive. |
+
+
+
+---
+
+## getPlugin
+
+`skills.getPlugin`
+
+A temporary download URL for a plugin directory (its skills and files).
+
+**Risk:** `read`
+
+```ts
+await corsair.notion.api.skills.getPlugin({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `version_id` | `string \| null` | No | Opaque version identifier for the plugin directory. Compare this value for equality to determine whether the directory has changed. This matches the version_id in the corresponding plugin summary. |
+| `url` | `string \| null` | No | Temporary signed URL for downloading the plugin directory as a gzipped tar archive. |
+
+
+
+---
+
+## listPlugins
+
+`skills.listPlugins`
+
+Skills plugins available to this connection.
+
+**Risk:** `read`
+
+```ts
+await corsair.notion.api.skills.listPlugins({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | The number of items to return. Maximum: 100. |
+| `start_cursor` | `string` | No | An opaque cursor returned by the previous page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list \| null` | No | Always `list` |
+| `results` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+| `type` | `plugin \| null` | No | Always `plugin` |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    version_id?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`skills.upload`
+
+Replace a skill page's files with a gzip-compressed tar archive (up to 20 MiB).
+
+**Risk:** `write`
+
+```ts
+await corsair.notion.api.skills.upload({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Target page in a Skills database. Create a new page first to import a new skill. |
+| `file` | `string \| object \| custom` | Yes | The skill directory as a gzip-compressed tar archive (maximum 20 MiB). The file: a public URL, &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125;. Its content type must match the file upload's. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `completed \| null` | No | Import committed. |
+| `page_id` | `string \| null` | No | Updated skill page. |
+| `version_id` | `string \| null` | No | Content version of the uploaded skill. Matches `version_id` from GET /v1/ai/skills/&#123;id&#125; until the skill changes. |
+
+
+
+---
+

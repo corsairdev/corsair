@@ -1,0 +1,229 @@
+---
+title: "CentralStationCRM API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "CentralStationCRM API reference for Webhooks: 4 `centralstationcrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CentralStationCRM API reference](/plugins/centralstationcrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Creates a hook in the connected CentralStationCRM account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.centralstationcrm.api.webhooks.create({
+	hook: {
+		model: 'Person',
+		event: 'create',
+		target_url: 'https://example.com/centralstationcrm',
+		object_type: 'hook_with_structure_and_record',
+		hook_type: 'url',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includes` | `string` | No | possible option: filter_groups |
+| `reference_for_webhooks` | `string` | No | Correlation value echoed in webhooks triggered by this change. |
+| `hook` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="hook full type">
+
+```text
+{
+  model: Person | Company | Deal | Project,
+  event: create | update | destroy,
+  state?: active | disabled,
+  target_url: string,
+  object_type: nested | api | lean | hook_with_structure_and_record,
+  includes?: string | null,
+  methods?: string[] | null,
+  hook_type: url,
+  failed?: number,
+  failed_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hook` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="hook full type">
+
+```text
+{
+  model?: string | null,
+  event?: string | null,
+  state?: string | null,
+  target_url?: string | null,
+  object_type?: string | null,
+  includes?: string | null | null,
+  methods?: string[] | null | null,
+  hook_type?: string | null,
+  failed?: number & number | null,
+  failed_at?: (string | null)& (string | null) | null,
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Destroy a hook in the connected CentralStationCRM account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.centralstationcrm.api.webhooks.delete({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `reference_for_webhooks` | `string` | No | Correlation value echoed in webhooks triggered by this change. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | CentralStationCRM accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Retrieves a hook in the connected CentralStationCRM account.
+
+**Risk:** `read`
+
+```ts
+await corsair.centralstationcrm.api.webhooks.get({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `includes` | `string` | No | possible option: filter_groups |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hook` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="hook full type">
+
+```text
+{
+  model?: string | null,
+  event?: string | null,
+  state?: string | null,
+  target_url?: string | null,
+  object_type?: string | null,
+  includes?: string | null | null,
+  methods?: string[] | null | null,
+  hook_type?: string | null,
+  failed?: number & number | null,
+  failed_at?: (string | null)& (string | null) | null,
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+Retrieves all hooks of the account with the specified pagination and filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.centralstationcrm.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `perpage` | `number` | No | Elements per page, maximum of 250 |
+| `page` | `number` | No | Retrieve records of the given page |
+| `includes` | `string` | No | possible option: filter_groups |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  hook?: {
+    model?: string | null,
+    event?: string | null,
+    state?: string | null,
+    target_url?: string | null,
+    object_type?: string | null,
+    includes?: string | null | null,
+    methods?: string[] | null | null,
+    hook_type?: string | null,
+    failed?: number & number | null,
+    failed_at?: (string | null)& (string | null) | null,
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

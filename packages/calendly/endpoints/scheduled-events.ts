@@ -121,7 +121,7 @@ export const deleteData: CalendlyEndpoints['scheduledEventsDeleteData'] =
 	async (ctx, input) => {
 		const result = await makeCalendlyRequest<
 			CalendlyEndpointOutputs['scheduledEventsDeleteData']
-		>('data_compliance/deletion/scheduled_events', ctx.key, {
+		>('data_compliance/deletion/events', ctx.key, {
 			method: 'POST',
 			body: input,
 		});

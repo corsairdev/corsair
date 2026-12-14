@@ -1,0 +1,191 @@
+---
+title: "Discourse API: Events"
+sidebarTitle: "Events"
+description: "Discourse API reference for Events: 2 `discourse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Discourse API reference](/plugins/discourse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## exportIcs
+
+`events.exportIcs`
+
+Export calendar events in iCalendar format. Needs the Discourse Calendar (post event) plugin: without it the route answers 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.discourse.api.events.exportIcs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category_id` | `number` | No | Filter events by category ID |
+| `include_subcategories` | `boolean` | No | Include events from subcategories when filtering by category |
+| `attending_user` | `string` | No | Filter to events where the specified user (username) has RSVP'd as going |
+| `before` | `string` | No | Return events starting before this date/time (ISO 8601 format) |
+| `after` | `string` | No | Return events starting after this date/time (ISO 8601 format) |
+| `order` | `asc \| desc` | No | Sort order for events by start date (default: asc) |
+| `limit` | `number` | No | Maximum number of events to return (default: 200) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## list
+
+`events.list`
+
+List calendar events. Needs the Discourse Calendar (post event) plugin: without it the route answers 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.discourse.api.events.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_details` | `boolean` | No | Include detailed event information (creator, invitees, stats, etc.) |
+| `include_card` | `boolean` | No | Include card fields without detailed event HTML or statistics |
+| `category_id` | `number` | No | Filter events by category ID |
+| `include_subcategories` | `boolean` | No | Include events from subcategories when filtering by category |
+| `post_id` | `number` | No | Filter to events associated with a specific post ID |
+| `attending_user` | `string` | No | Filter to events where the specified user (username) has RSVP'd as going |
+| `before` | `string` | No | Return events starting before this date/time (ISO 8601 format) |
+| `after` | `string` | No | Return events starting after this date/time (ISO 8601 format) |
+| `order` | `asc \| desc` | No | Sort order for events by start date (default: asc) |
+| `limit` | `number` | No | Maximum number of events to return (default: 200) |
+| `tags` | `string[]` | No | Filter to events whose topic has every specified tag |
+| `search` | `string` | No | Search event names, descriptions, and locations |
+| `status` | `public \| private \| standalone` | No | Filter by event attendance status |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  id?: number | null,
+  category_id?: number | null | null,
+  name?: string | null | null,
+  recurrence?: string | null | null,
+  recurrence_until?: string | null | null,
+  starts_at?: string | null | null,
+  ends_at?: string | null | null,
+  rrule?: string | null,
+  show_local_time?: boolean | null,
+  timezone?: string | null | null,
+  duration?: string | null,
+  all_day?: boolean | null,
+  custom_fields?: {
+  } | null | null,
+  post?: {
+    id?: number | null,
+    post_number?: number | null,
+    url?: string | null,
+    category_slug?: string | null,
+    topic?: {
+      id?: number | null,
+      title?: string | null,
+      tags?: string[] | null,
+      tags_descriptions?: {
+      } | null,
+      slug?: string | null
+    } | null
+  } | null,
+  occurrences?: {
+    starts_at?: string | null | null,
+    ends_at?: string | null | null
+  }[] | null,
+  can_act_on_discourse_post_event?: boolean | null | null,
+  can_update_attendance?: boolean | null | null,
+  creator?: {
+    id?: number | null,
+    username?: string | null,
+    name?: string | null | null,
+    avatar_template?: string | null
+  } | null,
+  hosts?: {
+    id?: number | null,
+    username?: string | null,
+    name?: string | null | null,
+    avatar_template?: string | null,
+    title?: string | null | null
+  }[] | null,
+  is_closed?: boolean | null,
+  is_expired?: boolean | null,
+  is_ongoing?: boolean | null,
+  is_private?: boolean | null,
+  is_public?: boolean | null,
+  is_standalone?: boolean | null,
+  minimal?: boolean | null | null,
+  raw_invitees?: string[] | null | null,
+  reminders?: {
+    value?: number | null,
+    unit?: string | null,
+    period?: string | null,
+    type?: string | null
+  }[] | null,
+  sample_invitees?: {
+  }[] | null,
+  should_display_invitees?: boolean | null,
+  stats?: {
+  } | null,
+  status?: string | null,
+  url?: string | null,
+  description?: string | null | null,
+  description_html?: string | null | null,
+  location?: string | null | null,
+  url_restates_location?: boolean | null,
+  watching_invitee?: {
+  } | null | null,
+  chat_enabled?: boolean | null | null,
+  channel?: {
+  } | null,
+  livestream?: boolean | null,
+  allow_anonymous_livestream?: boolean | null,
+  livestream_onebox?: string | null | null,
+  is_zoom_livestream?: boolean | null,
+  recording_url?: string | null,
+  recording_onebox?: string | null | null,
+  max_attendees?: number | null | null,
+  at_capacity?: boolean | null,
+  image_upload?: {
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

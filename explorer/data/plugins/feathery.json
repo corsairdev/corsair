@@ -1,0 +1,2104 @@
+{
+  "id": "feathery",
+  "displayName": "Feathery",
+  "description": "Manage Feathery forms, submissions, documents, data hubs, and workspaces.",
+  "npmPackageName": "@corsair-dev/feathery",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 56,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "forms",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "region",
+        "credential_kind",
+        "oauth_client_id",
+        "oauth_client_secret",
+        "webhook_form_id",
+        "webhook_secrets",
+        "webhook_destinations"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "feathery.api.accounts.get",
+      "shortPath": "accounts.get",
+      "description": "Retrieve your Feathery account information.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { team?: string | null, accounts?: { email?: string | null, role?: string | null, id?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "feathery.api.accounts.invite",
+      "shortPath": "accounts.invite",
+      "description": "Invite new users to your Feathery team.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ email: string, role?: admin | editor | viewer, permission_edit_form_results?: boolean, permission_invite_collaborators?: boolean, permission_edit_collaborator_template?: boolean, permission_edit_logic?: boolean, permission_edit_theme?: boolean, user_groups?: string[] }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | {}[] | {}"
+      }
+    },
+    {
+      "path": "feathery.api.accounts.removeMany",
+      "shortPath": "accounts.removeMany",
+      "description": "Remove user from your Feathery team.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ email?: string, account_id?: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | {}[] | {}"
+      }
+    },
+    {
+      "path": "feathery.api.accounts.updateMany",
+      "shortPath": "accounts.updateMany",
+      "description": "Edit a Feathery account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ email?: string, account_id?: string, role?: admin | editor | viewer, permission_edit_form_results?: boolean, permission_invite_collaborators?: boolean, permission_edit_collaborator_template?: boolean, permission_edit_logic?: boolean, permission_edit_theme?: boolean }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | {}[] | {}"
+      }
+    },
+    {
+      "path": "feathery.api.computerAgents.getRun",
+      "shortPath": "computerAgents.getRun",
+      "description": "Retrieve the status and result of a computer agent run, along with the data stored on its user / submission. Poll this endpoint until status is succeeded, failed, or cancelled.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agent_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "run_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { id?: string | null, agent?: string | null, status?: string | null, result?: { status?: string | null, notes?: string | null, confirmation_number?: string | null, field_mismatches?: any[] | null } | null, error?: string | null, run_url?: string | null, user_id?: string | null, data?: { policy_number?: string | null, loss_date?: string | null } | null, file_values?: { claim_receipt?: {}[] | null } | null, created_at?: string | null, started_at?: string | null, finished_at?: string | null }"
+      }
+    },
+    {
+      "path": "feathery.api.computerAgents.listRuns",
+      "shortPath": "computerAgents.listRuns",
+      "description": "List a computer agent's runs, newest first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agent_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { count?: number | null, next?: any | null, previous?: any | null, total_pages?: number | null, current_page?: number | null, results?: { id?: string | null, agent?: string | null, status?: string | null, result?: {} | null, error?: string | null, run_url?: string | null, user_id?: string | null, data?: {} | null, file_values?: {} | null, created_at?: string | null, started_at?: string | null, finished_at?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "feathery.api.dataHubEntries.act",
+      "shortPath": "dataHubEntries.act",
+      "description": "Create, fetch, update, or delete data hub entries with typed filters and optional relation changes.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hub_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "operation",
+            "optional": false,
+            "type": "create | get | update | delete",
+            "description": "The action to perform on hub entries."
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "A mapping of hub field keys to values. Used as the entry data for create/update, or as filter criteria for get. Relation fields go in relations instead. See File Fields for writing a file field."
+          },
+          {
+            "key": "relations",
+            "optional": true,
+            "type": "Record<string, string[] | { add?: string[], remove?: string[] } | null>"
+          },
+          {
+            "key": "entry_id",
+            "optional": true,
+            "type": "string",
+            "description": "The ID of an existing entry. Required for update and delete unless where is sent. If provided for get, returns that single entry."
+          },
+          {
+            "key": "where",
+            "optional": true,
+            "type": "({ entry_id: string } | { field_id: string, operator?: equals | not_equals | in | not_in | greater_than | greater_than_or_equal | less_than | less_than_or_equal | contains | not_contains | starts_with | ends_with | is_empty | is_filled, value?: any })[]"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "For get only. A list of field keys to include in the response. If omitted, all fields are returned. Name a relation field to get its links, or <relation>.<column> to also get that column of each linked record. Keys that don't match a field are ignored."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "For get only. A field key, or <relation>.<column> to sort by a linked record's column. Entries without a value come last."
+          },
+          {
+            "key": "sort_direction",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "For get only. Defaults to asc."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "For get only. Return at most this many entries, from 1 to 1,000. With no sort, the newest entries are returned first."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { id?: string | null, data?: { name?: string | null, age?: number | null } | null } | { id?: string | null, data?: { name?: string | null, age?: number | null } | null }[] | { deleted?: boolean | null }"
+      }
+    },
+    {
+      "path": "feathery.api.dataHubEntries.list",
+      "shortPath": "dataHubEntries.list",
+      "description": "List a page of a data hub's entries in the mode (Live/Test) of your API key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hub_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated field keys to return. If omitted, every field and relation field is returned. Can include up to 10 <relation>.<column> paths, which add that column of each linked record."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "A stringified JSON object of field keys to values. Only entries whose fields exactly equal those values are returned. Relation fields can't be filtered here."
+          },
+          {
+            "key": "verification",
+            "optional": true,
+            "type": "string",
+            "description": "verified (default), unverified or all."
+          },
+          {
+            "key": "updated_after",
+            "optional": true,
+            "type": "string",
+            "description": "Only return entries whose data or links changed at or after this time."
+          },
+          {
+            "key": "updated_before",
+            "optional": true,
+            "type": "string",
+            "description": "Only return entries whose data or links changed at or before this time."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "created_at or updated_at, where updated_at is the last time the entry's data or links changed. Defaults to updated_at when updated_after or updated_before is sent, otherwise created_at."
+          },
+          {
+            "key": "sort_direction",
+            "optional": true,
+            "type": "string",
+            "description": "ascending or descending. Defaults to ascending when updated_after or updated_before is sent, otherwise descending."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "The page to return. Defaults to 1."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Entries per page. Defaults to 50, at most 100."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { count?: number | null, next?: any | null, previous?: any | null, total_pages?: number | null, current_page?: number | null, results?: { id?: string | null, verified?: boolean | null, data?: {} | null, relations?: {} | null, created_at?: string | null, updated_at?: string | null, relations_updated_at?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "feathery.api.documents.fill",
+      "shortPath": "documents.fill",
+      "description": "Fill a document template and optionally send the result to a specified signer.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the document to fill"
+          },
+          {
+            "key": "field_values",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "A mapping of field ID to field value to fill the document"
+          },
+          {
+            "key": "signer_email",
+            "optional": true,
+            "type": "string",
+            "description": "The document will route to the specified email for signature after being filled"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string",
+            "description": "Associate an existing Feathery user with the generated document"
+          },
+          {
+            "key": "hub_association",
+            "optional": true,
+            "type": "{ hub_id: string, entry_id: string, field?: string | null, label?: string, tags?: string[] }",
+            "description": "Associate the generated files with a data hub record."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { file_url?: string | null }"
+      }
+    },
+    {
+      "path": "feathery.api.documents.list",
+      "shortPath": "documents.list",
+      "description": "List document templates uploaded by your team.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Get a list of document templates whose names contain this value."
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "Tag filter. Use ;; to match any tag in a set (OR operation). Use multiple tags to require multiple sets (AND operation)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { id?: string | null, name?: string | null, type?: string | null, file?: string | null, tags?: string[] | null, updated_at?: string | null, created_at?: string | null }[]"
+      }
+    },
+    {
+      "path": "feathery.api.documents.uploadMany",
+      "shortPath": "documents.uploadMany",
+      "description": "Upload document template files with optional metadata keyed by filename.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "files",
+            "optional": false,
+            "type": "(string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom)[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, { name?: string, tags?: string[], type?: docx | idml | pdf | pptx | xlsx }>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { id?: string | null, name?: string | null, type?: string | null, file?: string | null, tags?: string[] | null, updated_at?: string | null, created_at?: string | null }[]"
+      }
+    },
+    {
+      "path": "feathery.api.envelopes.delete",
+      "shortPath": "envelopes.delete",
+      "description": "Delete a specific Feathery document envelope.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "envelope_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | {}"
+      }
+    },
+    {
+      "path": "feathery.api.envelopes.list",
+      "shortPath": "envelopes.list",
+      "description": "List document envelopes that your users have filled out in Feathery. You can find the envelopes corresponding to either a particular document template or a particular submission.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "document | user",
+            "description": "Either document or user, specifying how to look up envelopes of interest."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "If method is document, this is the document ID. If method is user, this is the user ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { id?: string | null, document?: string | null, user?: string | null, signer?: string | null, sender?: string | null, file?: string | null, type?: string | null, viewed?: boolean | null, signed?: boolean | null, tags?: string[] | null, created_at?: string | null }[]"
+      }
+    },
+    {
+      "path": "feathery.api.extractionRuns.list",
+      "shortPath": "extractionRuns.list",
+      "description": "List runs for a specific AI document extraction.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "extraction_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string",
+            "description": "Fetch runs that started after this start time"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string",
+            "description": "Fetch runs that started before this end time"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string",
+            "description": "Fetch runs that were triggered for a specific user / submission"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { id?: string | null, user_id?: string | null, file_name?: string | null, success?: boolean | null, approved?: boolean | null, approver?: string | null, identity?: string | null, inbound_message?: any | null, email_extracted_at?: string | null, document_extracted_at?: string | null, data?: {}[] | null, created_at?: string | null, updated_at?: string | null }[]"
+      }
+    },
+    {
+      "path": "feathery.api.extractions.get",
+      "shortPath": "extractions.get",
+      "description": "Retrieve full configuration details for a single extraction, including all queries, variants, and active integrations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "extraction_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { id?: string | null, name?: string | null, file_type?: string | null, extraction_type?: string | null, merge_files?: boolean | null, check_continuous_pages?: boolean | null, accept_spreadsheets?: boolean | null, confidence_scores_enabled?: boolean | null, context_rules?: string[] | null, file_sources?: { id?: string | null, internal_id?: string | null, source?: string | null, type?: string | null }[] | null, file_filter_query?: string | null, page_filter?: any | null, queries?: { id?: string | null, question_type?: string | null, entities?: string[] | null, criteria?: string | null, data_validation_rules?: any[] | null, properties?: {} | null, save_to_fields?: {}[] | null, run_email_mode?: string | null, created_at?: string | null, updated_at?: string | null }[] | null, variants?: any[] | null, rules?: any[] | null, integrations?: { type?: string | null }[] | null, created_at?: string | null, updated_at?: string | null }"
+      }
+    },
+    {
+      "path": "feathery.api.extractions.list",
+      "shortPath": "extractions.list",
+      "description": "List all extractions for your organization. Requires the Document Intelligence feature to be enabled on your account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { count?: number | null, next?: any | null, previous?: any | null, results?: { id?: string | null, name?: string | null, file_type?: string | null, extraction_type?: string | null, created_at?: string | null, updated_at?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "feathery.api.extractions.run",
+      "shortPath": "extractions.run",
+      "description": "Extract data from documents you send to Feathery via API. The extraction must already be defined in your Feathery account, and you must have document intelligence enabled.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "extraction_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "files",
+            "optional": false,
+            "type": "(string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom)[]"
+          },
+          {
+            "key": "webhook",
+            "optional": true,
+            "type": "{ url: string, waitForBoundingBoxes?: boolean, waitForConfidenceScores?: boolean }"
+          },
+          {
+            "key": "hub_association",
+            "optional": true,
+            "type": "{ hub_id: string, entry_id: string, field?: string | null, label?: string, tags?: string[] }",
+            "description": "Associate the generated files with a data hub record."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { user_id?: string | null }"
+      }
+    },
+    {
+      "path": "feathery.api.formDefaults.get",
+      "shortPath": "formDefaults.get",
+      "description": "Fetch the form settings your team applies to newly created forms.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { defaults?: { clear_hide_if_fields?: boolean | null, track_users?: boolean | null } | null }"
+      }
+    },
+    {
+      "path": "feathery.api.formDefaults.update",
+      "shortPath": "formDefaults.update",
+      "description": "Set the form settings your team applies to newly created forms, so you don't have to configure them one form at a time.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "redirect_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "null"
+          },
+          {
+            "key": "error_type",
+            "optional": true,
+            "type": "html5 | inline",
+            "description": "html5"
+          },
+          {
+            "key": "autocomplete",
+            "optional": true,
+            "type": "boolean",
+            "description": "true"
+          },
+          {
+            "key": "autofocus",
+            "optional": true,
+            "type": "boolean",
+            "description": "true"
+          },
+          {
+            "key": "enter_submit",
+            "optional": true,
+            "type": "boolean",
+            "description": "true"
+          },
+          {
+            "key": "autoscroll",
+            "optional": true,
+            "type": "none | top_of_form | top_of_window",
+            "description": "top_of_form"
+          },
+          {
+            "key": "brand_position",
+            "optional": true,
+            "type": "top_left | top_right | bottom_left | bottom_right",
+            "description": "bottom_right"
+          },
+          {
+            "key": "complete_required_fields_submission",
+            "optional": true,
+            "type": "boolean",
+            "description": "true"
+          },
+          {
+            "key": "completion_behavior",
+            "optional": true,
+            "type": "\"\" | redirect | show_completed_screen",
+            "description": "\"\""
+          },
+          {
+            "key": "track_users",
+            "optional": true,
+            "type": "boolean",
+            "description": "true"
+          },
+          {
+            "key": "save_user_data",
+            "optional": true,
+            "type": "boolean",
+            "description": "true"
+          },
+          {
+            "key": "save_user_location",
+            "optional": true,
+            "type": "boolean",
+            "description": "false"
+          },
+          {
+            "key": "is_authenticated",
+            "optional": true,
+            "type": "none | email_login | sso",
+            "description": "none"
+          },
+          {
+            "key": "hide_logout_button",
+            "optional": true,
+            "type": "boolean",
+            "description": "false"
+          },
+          {
+            "key": "allow_edits",
+            "optional": true,
+            "type": "boolean",
+            "description": "true"
+          },
+          {
+            "key": "save_hide_if_fields",
+            "optional": true,
+            "type": "boolean",
+            "description": "false"
+          },
+          {
+            "key": "clear_hide_if_fields",
+            "optional": true,
+            "type": "boolean",
+            "description": "false"
+          },
+          {
+            "key": "save_url_params",
+            "optional": true,
+            "type": "boolean",
+            "description": "false"
+          },
+          {
+            "key": "track_hashes",
+            "optional": true,
+            "type": "boolean",
+            "description": "true"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { defaults?: { clear_hide_if_fields?: boolean | null, error_type?: string | null, track_users?: boolean | null } | null }"
+      }
+    },
+    {
+      "path": "feathery.api.forms.copy",
+      "shortPath": "forms.copy",
+      "description": "Copy a form by its identifier into a form with a new name.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_name",
+            "optional": false,
+            "type": "string",
+            "description": "The name of your new form"
+          },
+          {
+            "key": "copy_form_id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the form to be copied"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { id?: string | null, name?: string | null, active?: boolean | null, created_at?: string | null, updated_at?: string | null }"
+      }
+    },
+    {
+      "path": "feathery.api.forms.create",
+      "shortPath": "forms.create",
+      "description": "Create a form by copying a template and its integrations, with custom steps, navigation and logic.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_name",
+            "optional": false,
+            "type": "string",
+            "description": "The name of the new form being created (must be unique)"
+          },
+          {
+            "key": "template_form_id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the template form to copy from"
+          },
+          {
+            "key": "steps",
+            "optional": false,
+            "type": "{ step_id: string, template_step_id?: string, origin?: boolean, images?: { id: string, source_url: string, asset?: string }[], videos?: { id: string, source_url: string, asset?: string }[], progress_bars?: { id: string, progress: number, asset?: string }[], texts?: { id: string, text: string, asset?: string }[], buttons?: { id: string, text: string, asset?: string }[], fields?: { id: string, field_id?: string, type?: string, description?: string, required?: boolean, max_length?: number, min_length?: number, placeholder?: string, tooltipText?: string, submit_trigger?: string, metadata?: Record<string, JsonValue>, asset?: string }[] }[]"
+          },
+          {
+            "key": "navigation_rules",
+            "optional": false,
+            "type": "{ previous_step_id: string, next_step_id: string, trigger: string, element_type: string, element_id: string, rules: { comparison: string, field_key: string, value: string }[] }[]"
+          },
+          {
+            "key": "logic_rules",
+            "optional": true,
+            "type": "{ name: string, code: string, trigger_event: change | load | form_complete | submit | error | view | action, steps?: string[], elements?: string[], description?: string, index?: number }[]"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "If the created form should be enabled or disabled. If not specified, will inherit the status of the template form."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { id?: string | null, name?: string | null }"
+      }
+    },
+    {
+      "path": "feathery.api.forms.delete",
+      "shortPath": "forms.delete",
+      "description": "Delete a specific form.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "confirm_delete",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | {}"
+      }
+    },
+    {
+      "path": "feathery.api.forms.get",
+      "shortPath": "forms.get",
+      "description": "Retrieve the schema of a form created in Feathery.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | {}"
+      }
+    },
+    {
+      "path": "feathery.api.forms.list",
+      "shortPath": "forms.list",
+      "description": "List your Feathery forms.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string",
+            "description": "Only return forms that have all of these tags in a comma-separated list."
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only return forms that are active or inactive."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { id?: string | null, name?: string | null, active?: boolean | null, created_at?: string | null, updated_at?: string | null }[]"
+      }
+    },
+    {
+      "path": "feathery.api.forms.update",
+      "shortPath": "forms.update",
+      "description": "Change form settings, including publication, webhook destinations, and replacement of code or logic rules.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the form should be enabled or disabled"
+          },
+          {
+            "key": "form_name",
+            "optional": true,
+            "type": "string",
+            "description": "The new name to set for the form"
+          },
+          {
+            "key": "translations",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "A mapping of default text to translations"
+          },
+          {
+            "key": "integrations",
+            "optional": true,
+            "type": "{ type: webhook, active?: boolean, metadata: { webhook: string, test_webhook?: string, trigger?: data_received | form_completion } }[]"
+          },
+          {
+            "key": "logic_rules",
+            "optional": true,
+            "type": "{ name: string, code: Record<string, JsonValue>, trigger_event: change | load | form_complete | submit | error | view | action, steps?: string[], elements?: string[], description?: string, index?: number, id?: string }[]"
+          },
+          {
+            "key": "shared_codes",
+            "optional": true,
+            "type": "{ id?: string, name: string, code: Record<string, JsonValue> }[]"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ id: string, tags: Record<string, JsonValue> }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { enabled?: boolean | null, form_name?: string | null, rules?: { id?: string | null, name?: string | null, description?: string | null, trigger_event?: string | null, index?: number | null, steps?: any[] | null, code?: {} | null, elements?: any[] | null, enabled?: boolean | null, valid?: boolean | null, mode?: string | null, created_at?: string | null, updated_at?: string | null }[] | null, shared_codes?: { id?: string | null, name?: string | null, code?: string | null, valid?: boolean | null, created_at?: string | null, updated_at?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "feathery.api.hiddenFields.create",
+      "shortPath": "hiddenFields.create",
+      "description": "Create multiple hidden fields in your Feathery account by passing an array of field objects. Bulk creation is limited to 100 fields per request.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, type: json_value | number_value | text_value, server_side: boolean, tags?: Record<string, string> }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { id?: string | null, internal_id?: string | null, type?: string | null, server_side?: boolean | null, tags?: { category?: string | null, group?: string | null } | null, created_at?: string | null, updated_at?: string | null }"
+      }
+    },
+    {
+      "path": "feathery.api.hiddenFields.deleteMany",
+      "shortPath": "hiddenFields.deleteMany",
+      "description": "Delete one or more hidden fields from your Feathery account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "field_ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "The unique IDs of the hidden fields to delete"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { field_ids?: string[] | null }"
+      }
+    },
+    {
+      "path": "feathery.api.hiddenFields.list",
+      "shortPath": "hiddenFields.list",
+      "description": "List all hidden fields in your Feathery account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { id?: string | null, internal_id?: string | null, type?: string | null, server_side?: boolean | null, tags?: { category?: string | null, group?: string | null } | null, created_at?: string | null, updated_at?: string | null }[]"
+      }
+    },
+    {
+      "path": "feathery.api.hiddenFields.updateMany",
+      "shortPath": "hiddenFields.updateMany",
+      "description": "Edit one or more hidden fields in your Feathery account by passing an array of field objects. Bulk edits are limited to 100 fields per request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, type?: json_value | number_value | text_value, server_side?: boolean, tags?: Record<string, string> }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { id?: string | null, internal_id?: string | null, type?: string | null, server_side?: boolean | null, tags?: { category?: string | null, group?: string | null } | null, created_at?: string | null, updated_at?: string | null }[]"
+      }
+    },
+    {
+      "path": "feathery.api.logs.listAudit",
+      "shortPath": "logs.listAudit",
+      "description": "List audit events. Reuse next_cursor to fetch another page or poll a pending response after the returned retry delay.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string",
+            "description": "Only return events at or after this time. Defaults to 7 days before end."
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string",
+            "description": "Only return events at or before this time. Defaults to now. The range between start and end may span at most 90 days."
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "login | data | bulk_export | config_change | permission_denied"
+          },
+          {
+            "key": "action",
+            "optional": true,
+            "type": "string",
+            "description": "Only return events with this action, e.g. view, create, update, delete, login, publish, export."
+          },
+          {
+            "key": "actor_id",
+            "optional": true,
+            "type": "string",
+            "description": "Only return events performed by this actor: a dashboard user's ID, or the ID of the mode (Live/Test) whose API key was used."
+          },
+          {
+            "key": "resource_id",
+            "optional": true,
+            "type": "string",
+            "description": "Only return events about this resource, e.g. a form or submission internal ID."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Events per page. Defaults to 100, maximum 500. May be sent alongside cursor to change the page size."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "The next_cursor from a previous response. Resumes a pending query or fetches the next page. Cannot be combined with the filters above."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { status?: string | null, next_cursor?: string | null, events?: { event_id?: string | null, timestamp?: string | null, category?: string | null, action?: string | null, actor_type?: string | null, actor_id?: string | null, actor_label?: string | null, resource_type?: string | null, resource_id?: string | null, resource_label?: string | null, form_id?: string | null, ip?: string | null, user_agent?: string | null }[] | null, retry_after?: number | null }"
+      }
+    },
+    {
+      "path": "feathery.api.logs.listConnectorErrors",
+      "shortPath": "logs.listConnectorErrors",
+      "description": "List all recent response errors from API connector requests triggered from Feathery forms, up to the last week of data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string",
+            "description": "Only return errors after this time."
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string",
+            "description": "Only return errors before this time."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { url?: string | null, status_code?: number | null, created_at?: string | null }[]"
+      }
+    },
+    {
+      "path": "feathery.api.logs.listEmailIssues",
+      "shortPath": "logs.listEmailIssues",
+      "description": "List all Bounce and Complaint events that occured when sending emails using Feathery.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": true,
+            "type": "string",
+            "description": "Either 'Bounce' or 'Complaint'. Defaults to both."
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string",
+            "description": "Only return emails sent after this time."
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string",
+            "description": "Only return emails sent before this time."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { event_type?: string | null, recipients?: string[] | null, rejected_recipients?: string[] | null, subject?: string | null, sender?: string | null, created_at?: string | null }[]"
+      }
+    },
+    {
+      "path": "feathery.api.logs.listExtractionEmails",
+      "shortPath": "logs.listExtractionEmails",
+      "description": "List emails that triggered an AI extraction and were then forwarded.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "extraction_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string",
+            "description": "Only return emails forwarded after this time."
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string",
+            "description": "Only return emails forwarded before this time."
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string",
+            "description": "The user (if identified) who triggered the AI extraction."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { sender?: string | null, subject?: string | null, group_name?: string | null, prefix?: string | null, recipients?: string[] | null, created_at?: string | null, user_id?: string | null }[]"
+      }
+    },
+    {
+      "path": "feathery.api.logs.listFormEmails",
+      "shortPath": "logs.listFormEmails",
+      "description": "List all recent emails sent via Feathery's email integration, up to the last week of data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string",
+            "description": "Only return emails sent after this time."
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string",
+            "description": "Only return emails sent before this time."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { template_id?: string | null, recipients?: string[] | null, subject?: string | null, created_at?: string | null }[]"
+      }
+    },
+    {
+      "path": "feathery.api.logs.listQuikRequests",
+      "shortPath": "logs.listQuikRequests",
+      "description": "List all recent Quik integration requests and responses triggered from Feathery forms, up to the last week of data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string",
+            "description": "Only return requests after this time."
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string",
+            "description": "Only return errors before this time."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { url?: string | null, status_code?: number | null, created_at?: string | null }[]"
+      }
+    },
+    {
+      "path": "feathery.api.logs.listWebhookErrors",
+      "shortPath": "logs.listWebhookErrors",
+      "description": "List webhook delivery failures and status metadata without logged request and response contents.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string",
+            "description": "Only return errors after this time."
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string",
+            "description": "Only return errors before this time."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { url?: string | null, status_code?: number | null, created_at?: string | null }[]"
+      }
+    },
+    {
+      "path": "feathery.api.oneTimeLinks.create",
+      "shortPath": "oneTimeLinks.create",
+      "description": "Create a restricted access link for a form submission. The output contains the access URL.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form",
+            "optional": false,
+            "type": "string",
+            "description": "The ID, slug, or name of the form the link opens."
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string",
+            "description": "A new or existing user ID. If not provided, a random ID is generated and returned. An existing user ID reuses that submission instead of starting a new one, except with collaborator_email, which needs a new user ID."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "A mapping from field identifier (ID or Internal ID) to the value to prefill on the submission. Prefilled values do not trigger field change rules or integrations."
+          },
+          {
+            "key": "expires_in",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "single_use",
+            "optional": true,
+            "type": "boolean",
+            "description": "A single-use link binds to the first device that opens it, and is refused everywhere else. Defaults to true. Send false for a link that can be reopened on any device until it expires."
+          },
+          {
+            "key": "collaborator_email",
+            "optional": true,
+            "type": "string",
+            "description": "The collaborator the link is for. Only supported on collaborative forms, and required when the form accepts collaborative submissions only."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { id?: string | null, url?: string | null, user_id?: string | null, collaborator_id?: any | null, expires_at?: string | null, single_use?: boolean | null, status?: string | null, redeemed_at?: any | null, revoked_at?: any | null }"
+      }
+    },
+    {
+      "path": "feathery.api.oneTimeLinks.list",
+      "shortPath": "oneTimeLinks.list",
+      "description": "List one-time link statuses for a form, omitting the credential and URL.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form",
+            "optional": true,
+            "type": "string",
+            "description": "Only return links for this form, specified by ID, slug, or name."
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string",
+            "description": "Only return links for this submission."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { count?: number | null, next?: any | null, previous?: any | null, total_pages?: number | null, current_page?: number | null, results?: { id?: string | null, user_id?: string | null, collaborator_id?: any | null, expires_at?: string | null, single_use?: boolean | null, status?: string | null, redeemed_at?: string | null, revoked_at?: any | null }[] | null }"
+      }
+    },
+    {
+      "path": "feathery.api.oneTimeLinks.revoke",
+      "shortPath": "oneTimeLinks.revoke",
+      "description": "Revoke a specific one-time link. The link stops opening its form immediately, and the response returns the link in its final state rather than an empty body. Revoking a link that is already revoked leaves it unchanged.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "link_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { id?: string | null, user_id?: string | null, collaborator_id?: any | null, expires_at?: string | null, single_use?: boolean | null, status?: string | null, redeemed_at?: string | null, revoked_at?: string | null }"
+      }
+    },
+    {
+      "path": "feathery.api.submissions.exportPdf",
+      "shortPath": "submissions.exportPdf",
+      "description": "Start a single or bulk PDF export. The approved call returns download URLs that may take time to become available.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of the form whose submission(s) you want to export."
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string",
+            "description": "The unique ID of a specific Feathery user/submission to export. Mutually exclusive with date range filters."
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string",
+            "description": "Export submissions last submitted at or after this time. Pair with end_time."
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string",
+            "description": "Export submissions last submitted at or before this time. Pair with start_time."
+          },
+          {
+            "key": "created_after",
+            "optional": true,
+            "type": "string",
+            "description": "Export submissions created at or after this time. Pair with created_before."
+          },
+          {
+            "key": "created_before",
+            "optional": true,
+            "type": "string",
+            "description": "Export submissions created at or before this time. Pair with created_after."
+          },
+          {
+            "key": "completed",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter bulk exports to only completed (true) or incomplete (false) submissions."
+          },
+          {
+            "key": "webhook",
+            "optional": true,
+            "type": "string",
+            "description": "Callback URL. Once a submission's PDF has finished generating (or fails to generate), Feathery will POST a notification to this URL instead of you needing to poll pdf_url."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { pdf_url?: string | null, results?: { pdf_url?: string | null, user_id?: string | null }[] | null, submission_count?: number | null }"
+      }
+    },
+    {
+      "path": "feathery.api.submissions.list",
+      "shortPath": "submissions.list",
+      "description": "List submission data for a particular form.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the Form to get data for."
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string",
+            "description": "If specified, only return submissions for the user with this ID."
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string",
+            "description": "Limit submissions to after this update time"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string",
+            "description": "Limit submissions to before this update time"
+          },
+          {
+            "key": "created_after",
+            "optional": true,
+            "type": "string",
+            "description": "Limit submissions to after this creation time"
+          },
+          {
+            "key": "created_before",
+            "optional": true,
+            "type": "string",
+            "description": "Limit submissions to before this creation time"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number",
+            "description": "Limit the number of returned submissions to the specified number (sorted by either last submission time or similarity if fuzzy search is leveraged)."
+          },
+          {
+            "key": "completed",
+            "optional": true,
+            "type": "boolean",
+            "description": "If specified, only fetch submissions that are either completed or incomplete"
+          },
+          {
+            "key": "field_search",
+            "optional": true,
+            "type": "{ field_id: string, value: any }"
+          },
+          {
+            "key": "fuzzy_search",
+            "optional": true,
+            "type": "{ threshold: number, parameters: { field_id: string, term: string, weight: number }[] }"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated list of field IDs. If specified, limit returned data to the specified field IDs."
+          },
+          {
+            "key": "no_field_values",
+            "optional": true,
+            "type": "boolean",
+            "description": "Don't return field data. If this is enabled, you may fetch more records and the endpoint is more performant."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "If \"layout\", the returned field values will be sorted in the way fields are laid out in the form. Otherwise, values will be sorted by field ID alphabetically."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "By default the API pagination returns 500 results in each page. You can specify a different page size using this parameter up to a maximum of 1000."
+          },
+          {
+            "key": "use_cache",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, results are obtained from a cached source which reduces response time but the data might not reflect the live results and could be a few minutes old. Cached results don't include value_created_at or value_updated_at."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { count?: number | null, next?: string | null, previous?: any | null, total_pages?: number | null, current_page?: number | null, results?: { values?: {}[] | null, user_id?: string | null, submission_start?: string | null, last_submitted?: string | null, collaborators?: {}[] | null }[] | null }"
+      }
+    },
+    {
+      "path": "feathery.api.submissions.upsert",
+      "shortPath": "submissions.upsert",
+      "description": "Write field data to a submission and optionally mark it complete or generate documents.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "A mapping from field identifier (ID or Internal ID) to associated field values to create. For a signature field, pass {\"file\": <base64 string>, \"name\": <file name>}"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string",
+            "description": "A new or existing user ID. If not provided, a random ID will be generated and returned."
+          },
+          {
+            "key": "forms",
+            "optional": true,
+            "type": "string[]",
+            "description": "An array of form IDs to initialize submissions for"
+          },
+          {
+            "key": "complete",
+            "optional": true,
+            "type": "boolean",
+            "description": "If this submission is complete or incomplete. If the submission already exists and this flag is not specified, the completion status will not be changed."
+          },
+          {
+            "key": "documents",
+            "optional": true,
+            "type": "{ id: string, output_location?: { sheet: string, cell: string } }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | {}"
+      }
+    },
+    {
+      "path": "feathery.api.users.delete",
+      "shortPath": "users.delete",
+      "description": "Delete a specific user.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | {}"
+      }
+    },
+    {
+      "path": "feathery.api.users.ensure",
+      "shortPath": "users.ensure",
+      "description": "Create, update, or retrieve the information of a specific user.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Your unique user ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { id?: string | null, created_at?: string | null, updated_at?: string | null }"
+      }
+    },
+    {
+      "path": "feathery.api.users.getSession",
+      "shortPath": "users.getSession",
+      "description": "Get form session data for a user, including all forms and their progress.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { auth_id?: string | null, internal_id?: string | null, forms?: { current_step_id?: string | null, completed_at?: any | null, name?: string | null, track_location?: boolean | null }[] | null }"
+      }
+    },
+    {
+      "path": "feathery.api.users.list",
+      "shortPath": "users.list",
+      "description": "List all of your users in Feathery. A user is equivalent to their form submissions across all forms.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created_after",
+            "optional": true,
+            "type": "string",
+            "description": "Limit users to after this creation time"
+          },
+          {
+            "key": "created_before",
+            "optional": true,
+            "type": "string",
+            "description": "Limit users to before this creation time"
+          },
+          {
+            "key": "filter_field_id",
+            "optional": true,
+            "type": "string",
+            "description": "The ID of a form or hidden field to filter users by."
+          },
+          {
+            "key": "filter_field_value",
+            "optional": true,
+            "type": "string",
+            "description": "The value of the field to filter on. Paired with filter_field_id to only return users who have this field value."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { id?: string | null, created_at?: string | null, updated_at?: string | null, collaborators?: any[] | null }[]"
+      }
+    },
+    {
+      "path": "feathery.api.users.listEvents",
+      "shortPath": "users.listEvents",
+      "description": "Get the form events for a user, including when they loaded, completed, or skipped a given step.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { form_name?: string | null, events?: {}[] | null }[]"
+      }
+    },
+    {
+      "path": "feathery.api.users.listFields",
+      "shortPath": "users.listFields",
+      "description": "For a specific user, list all of the field data they submitted.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string",
+            "description": "Your unique user ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { id?: string | null, type?: string | null, display_text?: string | null, value?: string | null, created_at?: string | null, updated_at?: string | null, value_created_at?: string | null, value_updated_at?: string | null, internal_id?: string | null }[]"
+      }
+    },
+    {
+      "path": "feathery.api.workspaces.create",
+      "shortPath": "workspaces.create",
+      "description": "Create a new workspace connected to your main account. If querying with the test API key, will create a test workspace.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The human-readable name of the workspace, e.g. \"Company 1\""
+          },
+          {
+            "key": "logo",
+            "optional": true,
+            "type": "string",
+            "description": "A URL to the logo to display in this workspace"
+          },
+          {
+            "key": "brand_url",
+            "optional": true,
+            "type": "string",
+            "description": "A link to the brand website"
+          },
+          {
+            "key": "brand_favicon",
+            "optional": true,
+            "type": "string",
+            "description": "A link to the brand favicon to display"
+          },
+          {
+            "key": "brand_name",
+            "optional": true,
+            "type": "string",
+            "description": "The name of the white label brand"
+          },
+          {
+            "key": "brand_primary_color",
+            "optional": true,
+            "type": "string",
+            "description": "6-digit hex code of the primary color of the brand"
+          },
+          {
+            "key": "brand_secondary_color",
+            "optional": true,
+            "type": "string",
+            "description": "6-digit hex code of the secondary color of the brand"
+          },
+          {
+            "key": "features",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Key-value pairs of account features. Available options are live_forms (# of live forms available), submissions (# of submissions available in current cycle), cycle_interval (month or year for billing tracking), and ab_testing (is AB testing enabled)"
+          },
+          {
+            "key": "disabled_global_tabs",
+            "optional": true,
+            "type": "(themes | ab_tests | all_users)[]",
+            "description": "Hide specific tabs from the global workspace dashboard."
+          },
+          {
+            "key": "disabled_form_tabs",
+            "optional": true,
+            "type": "(flow | integrations | results | settings)[]",
+            "description": "Hide specific tabs from the form editor."
+          },
+          {
+            "key": "disabled_form_settings",
+            "optional": true,
+            "type": "(form_properties | form_behavior | user_tracking | data_tracking | seo | international_support | form_promotion | delete)[]",
+            "description": "Hide specific tabs from form settings."
+          },
+          {
+            "key": "disabled_form_elements",
+            "optional": true,
+            "type": "string[]",
+            "description": "Hide specific elements from the form designer element selector. Element type enums can be found here."
+          },
+          {
+            "key": "enabled_integrations",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only enable specific form integrations for the workspace. Specify a list of integration types to enable."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Key-value pairs of arbitrary metadata to configure and identify this workspace"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { id?: string | null, name?: string | null, logo?: string | null, brand_url?: string | null, brand_favicon?: string | null, brand_name?: string | null, brand_primary_color?: string | null, brand_secondary_color?: string | null, features?: {} | null, disabled_global_tabs?: any[] | null, disabled_form_tabs?: any[] | null, disabled_form_settings?: any[] | null, disabled_form_elements?: any[] | null, enabled_integrations?: any[] | null, metadata?: { tag1?: string | null } | null, accounts?: { email?: string | null, role?: string | null }[] | null, created_at?: string | null }"
+      }
+    },
+    {
+      "path": "feathery.api.workspaces.createForm",
+      "shortPath": "workspaces.createForm",
+      "description": "Create a form in your workspace from one of your admin account forms or custom templates.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "form_name",
+            "optional": false,
+            "type": "string",
+            "description": "The name of the new form to create."
+          },
+          {
+            "key": "template_id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the form template to populate in the workspace."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | {}"
+      }
+    },
+    {
+      "path": "feathery.api.workspaces.delete",
+      "shortPath": "workspaces.delete",
+      "description": "Delete a workspace connected to your main Feathery account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | {}"
+      }
+    },
+    {
+      "path": "feathery.api.workspaces.get",
+      "shortPath": "workspaces.get",
+      "description": "Retrieve a specific Feathery workspace connected to your main account, including its API keys. This is only available for Feathery's white label product. If querying with the test API key, will only return test API keys.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "submission_data",
+            "optional": true,
+            "type": "boolean",
+            "description": "If set to true, each workspace's submission data will be fetched as well."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { id?: string | null, name?: string | null, logo?: string | null, brand_url?: string | null, brand_favicon?: string | null, brand_name?: string | null, brand_primary_color?: string | null, brand_secondary_color?: string | null, features?: {} | null, disabled_global_tabs?: any[] | null, disabled_form_tabs?: any[] | null, disabled_form_settings?: any[] | null, disabled_form_elements?: any[] | null, enabled_integrations?: any[] | null, metadata?: { tag1?: string | null } | null, accounts?: { email?: string | null, role?: string | null }[] | null, created_at?: string | null }"
+      }
+    },
+    {
+      "path": "feathery.api.workspaces.list",
+      "shortPath": "workspaces.list",
+      "description": "List all of the Feathery workspaces connected to your main account. This is only available for Feathery's white label product. If querying with the test API key, will only return test workspaces.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "submission_data",
+            "optional": true,
+            "type": "boolean",
+            "description": "If set to true, each workspace's submission data will be fetched as well."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { id?: string | null, name?: string | null, logo?: string | null, brand_url?: string | null, brand_favicon?: string | null, brand_name?: string | null, brand_primary_color?: string | null, brand_secondary_color?: string | null, features?: {} | null, disabled_global_tabs?: any[] | null, disabled_form_tabs?: any[] | null, disabled_form_settings?: any[] | null, disabled_form_elements?: any[] | null, enabled_integrations?: any[] | null, metadata?: { tag1?: string | null } | null, accounts?: {}[] | null, created_at?: string | null }[]"
+      }
+    },
+    {
+      "path": "feathery.api.workspaces.listFormReport",
+      "shortPath": "workspaces.listFormReport",
+      "description": "Paginated report of all child workspaces, each with a list of their forms and per-field-type usage stats. Also returns field_types, the full list of standard field type values. This is only available for Feathery's white label product. If querying with the test API key, only test workspaces are returned.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number. Defaults to 1."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Results per page. Defaults to 50, max 100."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { count?: number | null, next?: any | null, previous?: any | null, total_pages?: number | null, current_page?: number | null, results?: { id?: string | null, name?: string | null, created_at?: string | null, forms?: {}[] | null, form_field_stats?: {} | null }[] | null, field_types?: string[] | null }"
+      }
+    },
+    {
+      "path": "feathery.api.workspaces.listSubmissionReport",
+      "shortPath": "workspaces.listSubmissionReport",
+      "description": "For each workspace, returns the number of completed submissions within a billing cycle, optionally broken down by hidden field id. This is only available for Feathery's white label product. If querying with the test API key, only test workspaces are returned.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number. Defaults to 1."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Results per page. Defaults to 50, max 100."
+          },
+          {
+            "key": "billing_cycle_offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "hidden_field_id",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "Hidden field ID(s) to include per-workspace submission counts for. Can be repeated (?hidden_field_id=a&hidden_field_id=b). Max 10 distinct values."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { count?: number | null, next?: any | null, previous?: any | null, total_pages?: number | null, current_page?: number | null, results?: { id?: string | null, name?: string | null, created_at?: string | null, submissions?: number | null, hidden_field_counts?: {} | null }[] | null, cycle_start?: string | null, cycle_end?: string | null }"
+      }
+    },
+    {
+      "path": "feathery.api.workspaces.update",
+      "shortPath": "workspaces.update",
+      "description": "Update an existing workspace connected to your main account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "The human-readable name of the workspace, e.g. \"Company 1\""
+          },
+          {
+            "key": "logo",
+            "optional": true,
+            "type": "string",
+            "description": "A URL to the logo to display in this workspace"
+          },
+          {
+            "key": "brand_url",
+            "optional": true,
+            "type": "string",
+            "description": "A link to the brand website"
+          },
+          {
+            "key": "brand_favicon",
+            "optional": true,
+            "type": "string",
+            "description": "A link to the brand favicon to display"
+          },
+          {
+            "key": "brand_name",
+            "optional": true,
+            "type": "string",
+            "description": "The name of the white label brand"
+          },
+          {
+            "key": "brand_primary_color",
+            "optional": true,
+            "type": "string",
+            "description": "6-digit hex code of the primary color of the brand"
+          },
+          {
+            "key": "brand_secondary_color",
+            "optional": true,
+            "type": "string",
+            "description": "6-digit hex code of the secondary color of the brand"
+          },
+          {
+            "key": "features",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Key-value pairs of account features. Available options are live_forms (# of live forms available), submissions (# of submissions available in current cycle), cycle_interval (month or year for billing tracking), and ab_testing (is AB testing enabled)"
+          },
+          {
+            "key": "disabled_global_tabs",
+            "optional": true,
+            "type": "(themes | ab_tests | all_users)[]",
+            "description": "Hide specific tabs from the global workspace dashboard."
+          },
+          {
+            "key": "disabled_form_tabs",
+            "optional": true,
+            "type": "(flow | integrations | results | settings)[]",
+            "description": "Hide specific tabs from the form editor."
+          },
+          {
+            "key": "disabled_form_settings",
+            "optional": true,
+            "type": "(form_properties | form_behavior | user_tracking | data_tracking | seo | international_support | delete)[]",
+            "description": "Hide specific tabs from form settings."
+          },
+          {
+            "key": "disabled_form_elements",
+            "optional": true,
+            "type": "string[]",
+            "description": "Hide specific elements from the form designer element selector. Element type enums can be found here."
+          },
+          {
+            "key": "enabled_integrations",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only enable specific form integrations for the workspace. Specify a list of integration types to enable."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Key-value pairs of arbitrary metadata to configure and identify this workspace"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { id?: string | null, name?: string | null, logo?: string | null, brand_url?: string | null, brand_favicon?: string | null, brand_name?: string | null, brand_primary_color?: string | null, brand_secondary_color?: string | null, features?: {} | null, disabled_global_tabs?: any[] | null, disabled_form_tabs?: any[] | null, disabled_form_settings?: any[] | null, disabled_form_elements?: any[] | null, enabled_integrations?: any[] | null, metadata?: { tag1?: string | null } | null, accounts?: { email?: string | null, role?: string | null }[] | null, created_at?: string | null }"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "feathery.webhooks.events.submissionReceived",
+      "shortPath": "events.submissionReceived",
+      "description": "Provides the form and user IDs, and the step ID when available, for a Feathery data or completion event.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "feathery_form_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "feathery_user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "feathery_step_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "usageExample": "feathery({\n    webhookHooks: {\n        events: {\n            submissionReceived: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

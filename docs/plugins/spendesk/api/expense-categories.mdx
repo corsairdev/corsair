@@ -1,0 +1,325 @@
+---
+title: "Spendesk API: Expense Categories"
+sidebarTitle: "Expense Categories"
+description: "Spendesk API reference for Expense Categories: 6 `spendesk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Spendesk API reference](/plugins/spendesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`expenseCategories.create`
+
+Allowed Scopes: `experimental:expense-category-v2:write` Creates a new expense category for the expense category field. Returns 404 if the field or a cost center in costCenters does not exist. Returns 409 if a category with the same name already exists for the field.
+
+**Risk:** `write`
+
+```ts
+await corsair.spendesk.api.expenseCategories.create({ fieldId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf', name: 'Marketing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fieldId` | `string` | Yes | Expense category field ID. |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+| `costCenters` | `object[]` | No | Cost centers to associate with the expense category. |
+| `name` | `string` | Yes | Expense category name. |
+
+<AccordionGroup>
+<Accordion title="costCenters full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    costCenters?: {
+      id?: string | null,
+      name?: string | null
+    }[] | null,
+    id?: string | null,
+    isArchived?: boolean | null,
+    name?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`expenseCategories.delete`
+
+Allowed Scopes: `experimental:expense-category-v2:write` Archives an expense category by ID for the expense category field: it stays listed with isArchived set to true, and later updates on it return 404. Returns 404 if the field or the category does not exist.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spendesk.api.expenseCategories.delete({ fieldId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf', categoryId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fieldId` | `string` | Yes | Expense category field ID. |
+| `categoryId` | `string` | Yes | Expense category ID. |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Spendesk accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`expenseCategories.get`
+
+Allowed Scopes: `experimental:expense-category-v2:read` Returns a single expense category by ID for the expense category field. Returns 404 if the field or the category does not exist. Expense category data is cached for up to 24 hours. Changes made through the API are returned by subsequent reads; changes made in Spendesk can take up to 24 hours to appear.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.expenseCategories.get({ fieldId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf', categoryId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fieldId` | `string` | Yes | Expense category field ID. |
+| `categoryId` | `string` | Yes | Expense category ID. |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    costCenters?: {
+      id?: string | null,
+      name?: string | null
+    }[] | null,
+    id?: string | null,
+    isArchived?: boolean | null,
+    name?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`expenseCategories.list`
+
+Allowed Scopes: `experimental:expense-category-v2:read` Returns expense categories for the expense category field, using forward-only cursor pagination. Returns 404 if the field does not exist. Expense categories are cached for up to 24 hours. Changes made through the API are returned by subsequent reads; changes made in Spendesk can take up to 24 hours to appear. Archived categories are included by default.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.expenseCategories.list({ fieldId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of categories to return. |
+| `cursor` | `string` | No | Opaque pagination cursor returned as `meta.pagination.nextCursor` by a previous call. Omit to fetch the first page. |
+| `fieldId` | `string` | Yes | Expense category field ID. |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    costCenters?: {
+      id?: string | null,
+      name?: string | null
+    }[] | null,
+    id?: string | null,
+    isArchived?: boolean | null,
+    name?: string | null
+  }[] | null,
+  meta?: {
+    pagination?: {
+      hasNextPage?: boolean | null,
+      limit?: number | null,
+      nextCursor?: string | null | null,
+      nextUrl?: string | null | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listStandard
+
+`expenseCategories.listStandard`
+
+Allowed Scopes: `expense-category:read` Returns expense categories of the Spendesk entity (company). Expense category and cost center data are cached for up to 24 hours. Changes, including those made through the API, can take up to 24 hours to appear.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.expenseCategories.listStandard({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Expense category IDs to filter by. |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    costCenters?: {
+      id?: string | null,
+      name?: string | null
+    }[] | null,
+    id?: string | null,
+    name?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`expenseCategories.update`
+
+Allowed Scopes: `experimental:expense-category-v2:write` Partially updates an existing expense category for the expense category field. Returns 404 if the field, the category or a cost center in costCenters does not exist. Returns 409 if a category with the same name already exists for the field.
+
+**Risk:** `write`
+
+```ts
+await corsair.spendesk.api.expenseCategories.update({ fieldId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf', categoryId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fieldId` | `string` | Yes | Expense category field ID. |
+| `categoryId` | `string` | Yes | Expense category ID. |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+| `costCenters` | `object[]` | No | Cost centers to associate with the expense category. An empty array means all cost centers. |
+| `name` | `string` | No | Expense category name. |
+
+<AccordionGroup>
+<Accordion title="costCenters full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    costCenters?: {
+      id?: string | null,
+      name?: string | null
+    }[] | null,
+    id?: string | null,
+    isArchived?: boolean | null,
+    name?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

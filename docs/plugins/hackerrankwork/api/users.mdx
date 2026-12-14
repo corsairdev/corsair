@@ -1,0 +1,398 @@
+---
+title: "HackerRank Work API: Users"
+sidebarTitle: "Users"
+description: "HackerRank Work API reference for Users: 6 `hackerrankwork.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HackerRank Work API reference](/plugins/hackerrankwork/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`users.create`
+
+Create a user and grant the supplied role and team access. Defaults to sending an activation email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hackerrankwork.api.users.create({
+	email: 'ada@example.com',
+	firstname: 'example',
+	role: 'recruiter',
+	teams: [{ id: 'doc_8f2k1x9q' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email address of user |
+| `firstname` | `string` | Yes | First name of user |
+| `lastname` | `string` | No | last name of user |
+| `country` | `string` | No | country of user |
+| `role` | `recruiter \| developer \| interviewer \| admin` | Yes | When role is admin, it defaults to recruiter. Role of user |
+| `send_email` | `boolean` | No | Whether to send activation mail to user. Please note that this should be set to false only when you are using SSO to login to HackerRank |
+| `phone` | `string` | No | Phone number of the user |
+| `questions_permission` | `0 \| 3` | No | Whether user has permission to create questions |
+| `tests_permission` | `0 \| 3` | No | Whether user has permission to create tests |
+| `interviews_permission` | `0 \| 3` | No | Whether user has permission to create interviews |
+| `candidates_permission` | `0 \| 3` | No | Whether user has permission to create candidates |
+| `shared_questions_permission` | `0 \| 1 \| 2 \| 3` | No | Whether user has permission to view/edit/delete questions shared with it. |
+| `shared_tests_permission` | `0 \| 1 \| 2 \| 3` | No | Whether user has permission to view/edit/delete tests shared with it. |
+| `shared_interviews_permission` | `0 \| 1 \| 2 \| 3` | No | Whether user has permission to view/edit/delete interviews shared with it. |
+| `shared_candidates_permission` | `0 \| 1 \| 2 \| 3` | No | Whether user has permission to view/edit/delete candidates shared with it. |
+| `company_admin` | `boolean` | No | Whether the user is a company admin or not. |
+| `team_admin` | `boolean` | No | Whether the user is a team admin of the teams that it is a part of. |
+| `teams` | `object[]` | Yes | List of teams user belongs to. |
+
+<AccordionGroup>
+<Accordion title="teams full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  email?: string | null,
+  firstname?: string | null,
+  lastname?: string | null,
+  country?: string | null,
+  role?: string | null,
+  status?: string | null,
+  phone?: string | null,
+  timezone?: string | null,
+  questions_permission?: number | null,
+  tests_permission?: number | null,
+  interviews_permission?: number | null,
+  candidates_permission?: number | null,
+  shared_questions_permission?: number | null,
+  shared_tests_permission?: number | null,
+  shared_interviews_permission?: number | null,
+  shared_candidates_permission?: number | null,
+  company_admin?: boolean | null,
+  team_admin?: boolean | null,
+  teams?: string[] | null,
+  activated?: boolean | null,
+  last_activity_time?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`users.get`
+
+Retrieves the details of an existing user. You need only supply the unique customer identifier that was returned upon user creation.
+
+**Risk:** `read`
+
+```ts
+await corsair.hackerrankwork.api.users.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of user to retrieve |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  email?: string | null,
+  firstname?: string | null,
+  lastname?: string | null,
+  country?: string | null,
+  role?: string | null,
+  status?: string | null,
+  phone?: string | null,
+  timezone?: string | null,
+  questions_permission?: number | null,
+  tests_permission?: number | null,
+  interviews_permission?: number | null,
+  candidates_permission?: number | null,
+  shared_questions_permission?: number | null,
+  shared_tests_permission?: number | null,
+  shared_interviews_permission?: number | null,
+  shared_candidates_permission?: number | null,
+  company_admin?: boolean | null,
+  team_admin?: boolean | null,
+  teams?: string[] | null,
+  activated?: boolean | null,
+  last_activity_time?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`users.list`
+
+Returns the list of your users.
+
+**Risk:** `read`
+
+```ts
+await corsair.hackerrankwork.api.users.list({ limit: 20, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of records to fetch |
+| `offset` | `number` | No | Offset of records |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    email?: string | null,
+    firstname?: string | null,
+    lastname?: string | null,
+    country?: string | null,
+    role?: string | null,
+    status?: string | null,
+    phone?: string | null,
+    timezone?: string | null,
+    questions_permission?: number | null,
+    tests_permission?: number | null,
+    interviews_permission?: number | null,
+    candidates_permission?: number | null,
+    shared_questions_permission?: number | null,
+    shared_tests_permission?: number | null,
+    shared_interviews_permission?: number | null,
+    shared_candidates_permission?: number | null,
+    company_admin?: boolean | null,
+    team_admin?: boolean | null,
+    teams?: string[] | null,
+    activated?: boolean | null,
+    last_activity_time?: string | null
+  }[] | null,
+  page_total?: number | null,
+  offset?: number | null,
+  previous?: string | null,
+  next?: string | null,
+  first?: string | null,
+  last?: string | null,
+  total?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## lock
+
+`users.lock`
+
+Lock a user and remove them from all their teams.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hackerrankwork.api.users.lock({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of user to lock |
+
+
+
+**Output:** `object \| any`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`users.search`
+
+Search users.
+
+**Risk:** `read`
+
+```ts
+await corsair.hackerrankwork.api.users.search({ search: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | Yes | Name or email |
+| `limit` | `number` | No | Number of records to fetch |
+| `offset` | `number` | No | Offset of records |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    email?: string | null,
+    firstname?: string | null,
+    lastname?: string | null,
+    country?: string | null,
+    role?: string | null,
+    status?: string | null,
+    phone?: string | null,
+    timezone?: string | null,
+    questions_permission?: number | null,
+    tests_permission?: number | null,
+    interviews_permission?: number | null,
+    candidates_permission?: number | null,
+    shared_questions_permission?: number | null,
+    shared_tests_permission?: number | null,
+    shared_interviews_permission?: number | null,
+    shared_candidates_permission?: number | null,
+    company_admin?: boolean | null,
+    team_admin?: boolean | null,
+    teams?: string[] | null,
+    activated?: boolean | null,
+    last_activity_time?: string | null
+  }[] | null,
+  page_total?: number | null,
+  offset?: number | null,
+  previous?: string | null,
+  next?: string | null,
+  first?: string | null,
+  last?: string | null,
+  total?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`users.update`
+
+Updates the specified user by setting the values of the parameters passed. Any parameters not provided will be left unchanged. This request accepts mostly the same arguments as the user creation call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hackerrankwork.api.users.update({ id: '10001', firstname: 'Avery' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of user to update |
+| `firstname` | `string` | No | First name of user |
+| `lastname` | `string` | No | last name of user |
+| `country` | `string` | No | country of user |
+| `role` | `recruiter \| developer \| interviewer \| admin` | No | When role is admin, it defaults to recruiter. Role of user |
+| `phone` | `string` | No | Phone number of the user |
+| `questions_permission` | `0 \| 3` | No | Whether user has permission to create questions |
+| `tests_permission` | `0 \| 3` | No | Whether user has permission to create tests |
+| `interviews_permission` | `0 \| 3` | No | Whether user has permission to create interviews |
+| `candidates_permission` | `0 \| 3` | No | Whether user has permission to create candidates |
+| `shared_questions_permission` | `0 \| 1 \| 2 \| 3` | No | Whether user has permission to view/edit/delete questions shared with it. |
+| `shared_tests_permission` | `0 \| 1 \| 2 \| 3` | No | Whether user has permission to view/edit/delete tests shared with it. |
+| `shared_interviews_permission` | `0 \| 1 \| 2 \| 3` | No | Whether user has permission to view/edit/delete interviews shared with it. |
+| `shared_candidates_permission` | `0 \| 1 \| 2 \| 3` | No | Whether user has permission to view/edit/delete candidates shared with it. |
+| `company_admin` | `boolean` | No | Whether the user is a company admin or not. |
+| `team_admin` | `boolean` | No | Whether the user is a team admin of the teams that it is a part of. |
+
+
+
+**Output:** `object \| any`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

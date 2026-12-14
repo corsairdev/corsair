@@ -1,0 +1,283 @@
+---
+title: "Maritime API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Maritime API reference for Webhooks: 7 `maritime.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Maritime API reference](/plugins/maritime/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Subscribe an https URL to agent, message, exec and end-user events (the signing secret is returned once)
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.webhooks.create({
+	url: 'https://example.com/maritime/webhook',
+	events: ['agent.error', 'agent.deployed'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | HTTPS endpoint that will receive POSTed events (public hosts only) |
+| `events` | `string[]` | No | Events to receive (subset of ['agent.deployed', 'agent.error', 'agent.restarted', 'agent.sleeping', 'agent.stopped', 'agent.woken', 'exec.finished', 'message.failed', 'message.reply']). Empty = all. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `events` | `string[] \| null` | No | — |
+| `isActive` | `boolean \| null` | No | — |
+| `lastDeliveredAt` | `string \| null \| null` | No | — |
+| `lastStatusCode` | `number \| null \| null` | No | — |
+| `consecutiveFailures` | `number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `secret` | `string \| null` | No | Signing secret, shown once. Verify X-Maritime-Signature with it. |
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a webhook subscription
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.webhooks.delete({ sub_id: 'whk_1c5v7n' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sub_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Maritime accepted the call; it answered with no body. |
+
+
+
+---
+
+## deliveries.list
+
+`webhooks.deliveries.list`
+
+The delivery log of one subscription, newest first
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.webhooks.deliveries.list({ sub_id: 'whk_1c5v7n' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sub_id` | `string` | Yes | — |
+| `status` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  subscriptionId?: string | null,
+  event?: string | null,
+  status?: string | null,
+  attempts?: number | null,
+  nextAttemptAt?: string | null | null,
+  lastStatusCode?: number | null | null,
+  lastError?: string | null | null,
+  createdAt?: string | null,
+  deliveredAt?: string | null | null,
+  payload?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deliveries.replay
+
+`webhooks.deliveries.replay`
+
+Sends one delivery again now, whatever its state, and returns the result
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.webhooks.deliveries.replay({ delivery_id: 'dlv_6m3q8z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `delivery_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `subscriptionId` | `string \| null` | No | — |
+| `event` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `attempts` | `number \| null` | No | — |
+| `nextAttemptAt` | `string \| null \| null` | No | — |
+| `lastStatusCode` | `number \| null \| null` | No | — |
+| `lastError` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `deliveredAt` | `string \| null \| null` | No | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List the account's webhook subscriptions
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.webhooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  events?: string[] | null,
+  isActive?: boolean | null,
+  lastDeliveredAt?: string | null | null,
+  lastStatusCode?: number | null | null,
+  consecutiveFailures?: number | null,
+  createdAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## test
+
+`webhooks.test`
+
+Deliver a synthetic `ping` event to the subscription and return the result
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.webhooks.test({ sub_id: 'whk_1c5v7n' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sub_id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Update a webhook subscription: URL, events, or isActive (true re-enables it and resets the failure count)
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.webhooks.update({ sub_id: 'whk_1c5v7n' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sub_id` | `string` | Yes | — |
+| `events` | `string[] \| null` | No | — |
+| `isActive` | `boolean \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `events` | `string[] \| null` | No | — |
+| `isActive` | `boolean \| null` | No | — |
+| `lastDeliveredAt` | `string \| null \| null` | No | — |
+| `lastStatusCode` | `number \| null \| null` | No | — |
+| `consecutiveFailures` | `number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,2976 @@
+---
+title: "Stripe API: Charges"
+sidebarTitle: "Charges"
+description: "Stripe API reference for Charges: 8 `stripe.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Stripe API reference](/plugins/stripe/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## capture
+
+`charges.capture`
+
+Capture a charge. This method is deprecated and will be removed soon. If your integration uses it, you need to update it to use a different payment flow, such as the Payment Intents API.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.stripe.api.charges.capture({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `charge` | `string` | Yes | Unique identifier for the object. |
+| `amount` | `number` | No | The amount to capture, which must be less than or equal to the original amount. |
+| `application_fee` | `number` | No | An application fee to add on to this charge. |
+| `application_fee_amount` | `number` | No | An application fee amount to add on to this charge, which must be less than or equal to the original amount. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `receipt_email` | `string` | No | The email address to send this charge's receipt to. This will override the previously-specified email address for this charge, if one was set. Receipts are only sent for payments in live mode. |
+| `statement_descriptor` | `string` | No | For a non-card charge, text that appears on the customer's statement as the statement descriptor. This value overrides the account's default statement descriptor. For information about requirements, including the 22-character limit, see [the Statement Descriptor docs](https://docs.stripe.com/get-started/account/statement-descriptors). For a card charge, this value is ignored unless you don't specify a `statement_descriptor_suffix`, in which case this value is used as the suffix. |
+| `statement_descriptor_suffix` | `string` | No | Provides information about a card charge. Concatenated to the account's [statement descriptor prefix](https://docs.stripe.com/get-started/account/statement-descriptors#static) to form the complete statement descriptor that appears on the customer's statement. If the account has no prefix value, the suffix is concatenated to the account's statement descriptor. |
+| `transfer_data` | `object` | No | An optional dictionary including the account to automatically transfer to as part of a destination charge. [See the Connect documentation](https://docs.stripe.com/connect/destination-charges) for details. |
+| `transfer_group` | `string` | No | A string that identifies this transaction as part of a group. `transfer_group` may only be provided if it has not been set. See the [Connect documentation](https://docs.stripe.com/connect/separate-charges-and-transfers#transfer-options) for details. |
+
+<AccordionGroup>
+<Accordion title="transfer_data full type">
+
+```text
+{
+  amount?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number \| null` | No | Amount intended to be collected by this payment. A positive integer representing how much to charge in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal) (e.g., 100 cents to charge $1.00 or 100 to charge ¥100, a zero-decimal currency). The minimum amount is $0.50 US or [equivalent in charge currency](https://docs.stripe.com/currencies#minimum-and-maximum-charge-amounts). The amount value supports up to eight digits (e.g., a value of 99999999 for a USD charge of $999,999.99). |
+| `amount_captured` | `number \| null` | No | Amount in cents (or local equivalent) captured (can be less than the amount attribute on the charge if a partial capture was made). |
+| `amount_refunded` | `number \| null` | No | Amount in cents (or local equivalent) refunded (can be less than the amount attribute on the charge if a partial refund was issued). |
+| `application` | `string \| object \| null` | No | ID of the Connect application that created the charge. |
+| `application_fee` | `string \| object \| null` | No | The application fee (if any) for the charge. [See the Connect documentation](https://docs.stripe.com/connect/direct-charges#collect-fees) for details. |
+| `application_fee_amount` | `number \| null \| null` | No | The amount of the application fee (if any) requested for the charge. [See the Connect documentation](https://docs.stripe.com/connect/direct-charges#collect-fees) for details. |
+| `authorization_code` | `string \| null` | No | Authorization code on the charge. |
+| `balance_transaction` | `string \| object \| null` | No | ID of the balance transaction that describes the impact of this charge on your account balance (not including refunds or disputes). |
+| `billing_details` | `object \| null` | No | — |
+| `calculated_statement_descriptor` | `string \| null \| null` | No | The full statement descriptor that is passed to card networks, and that is displayed on your customers' credit card and bank statements. Allows you to see what the statement descriptor looks like after the static and dynamic portions are combined. This value only exists for card payments. |
+| `captured` | `boolean \| null` | No | If the charge was created without capturing, this Boolean represents whether it is still uncaptured or has since been captured. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `customer` | `string \| object \| null` | No | ID of the customer this charge is for if one exists. |
+| `description` | `string \| null \| null` | No | An arbitrary string attached to the object. Often useful for displaying to users. |
+| `disputed` | `boolean \| null` | No | Whether the charge has been disputed. |
+| `failure_balance_transaction` | `string \| object \| null` | No | ID of the balance transaction that describes the reversal of the balance on your account due to payment failure. |
+| `failure_code` | `string \| null \| null` | No | Error code explaining reason for charge failure if available (see [the errors section](https://docs.stripe.com/error-codes) for a list of codes). |
+| `failure_message` | `string \| null \| null` | No | Message to user further explaining reason for charge failure if available. |
+| `fraud_details` | `object \| null` | No | Information on fraud assessments for the charge. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `level3` | `object \| null` | No | — |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `object` | `charge \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `on_behalf_of` | `string \| object \| null` | No | The account (if any) the charge was made on behalf of without triggering an automatic transfer. See the [Connect documentation](https://docs.stripe.com/connect/separate-charges-and-transfers) for details. |
+| `outcome` | `object \| null` | No | Details about whether the payment was accepted, and why. See [understanding declines](https://docs.stripe.com/declines) for details. |
+| `paid` | `boolean \| null` | No | `true` if the charge succeeded, or was successfully authorized for later capture. |
+| `payment_intent` | `string \| object \| null` | No | ID of the PaymentIntent associated with this charge, if one exists. |
+| `payment_method` | `string \| null \| null` | No | ID of the payment method used in this charge. |
+| `payment_method_details` | `object \| null` | No | Details about the payment method at the time of the transaction. |
+| `presentment_details` | `object \| null` | No | — |
+| `radar_options` | `object \| null` | No | Options to configure Radar. See [Radar Session](https://docs.stripe.com/radar/radar-session) for more information. |
+| `receipt_email` | `string \| null \| null` | No | This is the email address that the receipt for this charge was sent to. |
+| `receipt_number` | `string \| null \| null` | No | This is the transaction number that appears on email receipts sent for this charge. This attribute will be `null` until a receipt has been sent. |
+| `receipt_url` | `string \| null \| null` | No | This is the URL to view the receipt for this charge. The receipt is kept up-to-date to the latest state of the charge, including any refunds. If the charge is for an Invoice, the receipt will be stylized as an Invoice receipt. |
+| `refunded` | `boolean \| null` | No | Whether the charge has been fully refunded. If the charge is only partially refunded, this attribute will still be false. |
+| `refunds` | `object \| null` | No | A list of refunds that have been applied to the charge. |
+| `review` | `string \| object \| null` | No | ID of the review associated with this charge if one exists. |
+| `shipping` | `object \| null` | No | Shipping information for the charge. |
+| `source` | `object \| null` | No | This is a legacy field that will be removed in the future. It contains the Source, Card, or BankAccount object used for the charge. For details about the payment method used for this charge, refer to `payment_method` or `payment_method_details` instead. |
+| `source_transfer` | `string \| object \| null` | No | The transfer ID which created this charge. Only present if the charge came from another Stripe account. [See the Connect documentation](https://docs.stripe.com/connect/destination-charges) for details. |
+| `statement_descriptor` | `string \| null \| null` | No | For a non-card charge, text that appears on the customer's statement as the statement descriptor. This value overrides the account's default statement descriptor. For information about requirements, including the 22-character limit, see [the Statement Descriptor docs](https://docs.stripe.com/get-started/account/statement-descriptors). For a card charge, this value is ignored unless you don't specify a `statement_descriptor_suffix`, in which case this value is used as the suffix. |
+| `statement_descriptor_suffix` | `string \| null \| null` | No | Provides information about a card charge. Concatenated to the account's [statement descriptor prefix](https://docs.stripe.com/get-started/account/statement-descriptors#static) to form the complete statement descriptor that appears on the customer's statement. If the account has no prefix value, the suffix is concatenated to the account's statement descriptor. |
+| `status` | `failed \| pending \| succeeded \| string \| null` | No | The status of the payment is either `succeeded`, `pending`, or `failed`. |
+| `transfer` | `string \| object \| null` | No | ID of the transfer to the `destination` account (only applicable if the charge was created using the `destination` parameter). |
+| `transfer_data` | `object \| null` | No | An optional dictionary including the account to automatically transfer to as part of a destination charge. [See the Connect documentation](https://docs.stripe.com/connect/destination-charges) for details. |
+| `transfer_group` | `string \| null \| null` | No | A string that identifies this transaction as part of a group. See the [Connect documentation](https://docs.stripe.com/connect/separate-charges-and-transfers#transfer-options) for details. |
+
+<AccordionGroup>
+<Accordion title="application full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="application_fee full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="balance_transaction full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="billing_details full type">
+
+```text
+{
+  address?: {
+    city?: string | null | null,
+    country?: string | null | null,
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    state?: string | null | null
+  } | null | null,
+  email?: string | null | null,
+  name?: string | null | null,
+  phone?: string | null | null,
+  tax_id?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="failure_balance_transaction full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="fraud_details full type">
+
+```text
+{
+  stripe_report?: string | null,
+  user_report?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="level3 full type">
+
+```text
+{
+  customer_reference?: string | null,
+  line_items?: (
+    {
+      discount_amount?: number | null | null,
+      product_code?: string | null,
+      product_description?: string | null,
+      quantity?: number | null | null,
+      tax_amount?: number | null | null,
+      unit_cost?: number | null | null
+    } | null
+  )[] | null,
+  merchant_reference?: string | null,
+  shipping_address_zip?: string | null,
+  shipping_amount?: number | null,
+  shipping_from_zip?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="on_behalf_of full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="outcome full type">
+
+```text
+{
+  advice_code?: confirm_card_data | do_not_try_again | try_again_later | string | null | null,
+  network_advice_code?: string | null | null,
+  network_decline_code?: string | null | null,
+  network_status?: string | null | null,
+  reason?: string | null | null,
+  risk_level?: string | null,
+  risk_score?: number | null,
+  rule?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  seller_message?: string | null | null,
+  type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="payment_intent full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="payment_method_details full type">
+
+```text
+{
+  ach_credit_transfer?: {
+    account_number?: string | null | null,
+    bank_name?: string | null | null,
+    routing_number?: string | null | null,
+    swift_code?: string | null | null
+  } | null,
+  ach_debit?: {
+    account_holder_type?: company | individual | string | null | null,
+    bank_name?: string | null | null,
+    country?: string | null | null,
+    fingerprint?: string | null | null,
+    last4?: string | null | null,
+    routing_number?: string | null | null
+  } | null,
+  acss_debit?: {
+    bank_name?: string | null | null,
+    expected_debit_date?: string | null,
+    fingerprint?: string | null | null,
+    institution_number?: string | null | null,
+    last4?: string | null | null,
+    mandate?: string | null,
+    transit_number?: string | null | null
+  } | null,
+  affirm?: {
+    location?: string | null,
+    reader?: string | null,
+    transaction_id?: string | null | null
+  } | null,
+  afterpay_clearpay?: {
+    order_id?: string | null | null,
+    reference?: string | null | null
+  } | null,
+  alipay?: {
+    buyer_id?: string | null,
+    fingerprint?: string | null | null,
+    transaction_id?: string | null | null
+  } | null,
+  alma?: {
+    installments?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    transaction_id?: string | null | null
+  } | null,
+  amazon_pay?: {
+    funding?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    transaction_id?: string | null | null
+  } | null,
+  au_becs_debit?: {
+    bsb_number?: string | null | null,
+    expected_debit_date?: string | null,
+    fingerprint?: string | null | null,
+    last4?: string | null | null,
+    mandate?: string | null
+  } | null,
+  bacs_debit?: {
+    expected_debit_date?: string | null,
+    fingerprint?: string | null | null,
+    last4?: string | null | null,
+    mandate?: string | null | null,
+    sort_code?: string | null | null
+  } | null,
+  bancontact?: {
+    bank_code?: string | null | null,
+    bank_name?: string | null | null,
+    bic?: string | null | null,
+    generated_sepa_debit?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    generated_sepa_debit_mandate?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    iban_last4?: string | null | null,
+    preferred_language?: de | en | fr | nl | string | null | null,
+    verified_name?: string | null | null
+  } | null,
+  billie?: {
+    transaction_id?: string | null | null
+  } | null,
+  bizum?: {
+    buyer_id?: string | null | null,
+    transaction_id?: string | null | null
+  } | null,
+  blik?: {
+    buyer_id?: string | null | null
+  } | null,
+  boleto?: {
+    tax_id?: string | null
+  } | null,
+  card?: {
+    amount_authorized?: number | null | null,
+    authorization_code?: string | null | null,
+    brand?: string | null | null,
+    capture_before?: number | null,
+    checks?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    country?: string | null | null,
+    description?: string | null | null,
+    electronic_commerce_indicator?: string | null | null,
+    exp_month?: number | null,
+    exp_year?: number | null,
+    extended_authorization?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    fingerprint?: string | null | null,
+    funding?: string | null | null,
+    iin?: string | null | null,
+    incremental_authorization?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    installments?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    issuer?: string | null | null,
+    last4?: string | null | null,
+    mandate?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    moto?: boolean | null | null,
+    multicapture?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    network?: string | null | null,
+    network_token?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    network_transaction_id?: string | null | null,
+    overcapture?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    regulated_status?: regulated | unregulated | string | null | null,
+    setup_credential_usage?: installment | recurring | unscheduled | string | null,
+    stored_credential_usage?: installment | recurring | unscheduled | string | null,
+    three_d_secure?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    transaction_link_id?: string | null | null,
+    wallet?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null
+  } | null,
+  card_present?: {
+    amount_authorized?: number | null | null,
+    brand?: string | null | null,
+    brand_product?: string | null | null,
+    capture_before?: number | null,
+    cardholder_name?: string | null | null,
+    country?: string | null | null,
+    description?: string | null | null,
+    emv_auth_data?: string | null | null,
+    exp_month?: number | null,
+    exp_year?: number | null,
+    fingerprint?: string | null | null,
+    funding?: string | null | null,
+    generated_card?: string | null | null,
+    iin?: string | null | null,
+    incremental_authorization_supported?: boolean | null,
+    issuer?: string | null | null,
+    last4?: string | null | null,
+    location?: string | null,
+    network?: string | null | null,
+    network_transaction_id?: string | null | null,
+    offline?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    overcapture_supported?: boolean | null,
+    preferred_locales?: (string | null)[] | null | null,
+    read_method?: contact_emv | contactless_emv | contactless_magstripe_mode | magnetic_stripe_fallback | magnetic_stripe_track2 | string | null | null,
+    reader?: string | null,
+    receipt?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    wallet?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  cashapp?: {
+    buyer_id?: string | null | null,
+    cashtag?: string | null | null,
+    transaction_id?: string | null | null
+  } | null,
+  crypto?: {
+    buyer_address?: string | null,
+    network?: base | ethereum | polygon | solana | sui | tempo | tron | string | null,
+    token_currency?: ousd | phantom_cash | usdc | usdg | usdp | usdsui | usdt | string | null,
+    transaction_hash?: string | null
+  } | null,
+  customer_balance?: {
+  } | null,
+  eps?: {
+    bank?: arzte_und_apotheker_bank | austrian_anadi_bank_ag | bank_austria | bankhaus_carl_spangler | bankhaus_schelhammer_und_schattera_ag | bawag_psk_ag | bks_bank_ag | brull_kallmus_bank_ag | btv_vier_lander_bank | capital_bank_grawe_gruppe_ag | deutsche_bank_ag | dolomitenbank | easybank_ag | erste_bank_und_sparkassen | hypo_alpeadriabank_international_ag | hypo_bank_burgenland_aktiengesellschaft | hypo_noe_lb_fur_niederosterreich_u_wien | hypo_oberosterreich_salzburg_steiermark | hypo_tirol_bank_ag | hypo_vorarlberg_bank_ag | marchfelder_bank | oberbank_ag | raiffeisen_bankengruppe_osterreich | schoellerbank_ag | sparda_bank_wien | volksbank_gruppe | volkskreditbank_ag | vr_bank_braunau | string | null | null,
+    verified_name?: string | null | null
+  } | null,
+  fpx?: {
+    account_holder_type?: company | individual | string | null | null,
+    bank?: affin_bank | agrobank | alliance_bank | ambank | bank_islam | bank_muamalat | bank_of_china | bank_rakyat | bnp_paribas | bsn | cimb | citibank | deutsche_bank | hong_leong_bank | hsbc | kfh | maybank2e | maybank2u | mbsb_bank | ocbc | pb_enterprise | public_bank | rhb | standard_chartered | uob | string | null,
+    transaction_id?: string | null | null
+  } | null,
+  giropay?: {
+    bank_code?: string | null | null,
+    bank_name?: string | null | null,
+    bic?: string | null | null,
+    verified_name?: string | null | null
+  } | null,
+  grabpay?: {
+    transaction_id?: string | null | null
+  } | null,
+  ideal?: {
+    bank?: abn_amro | adyen | asn_bank | bunq | buut | finom | handelsbanken | ing | knab | mollie | moneyou | n26 | nn | rabobank | regiobank | revolut | sns_bank | triodos_bank | van_lanschot | yoursafe | string | null | null,
+    bic?: ABNANL2A | ADYBNL2A | ASNBNL21 | BITSNL2A | BUNQNL2A | BUUTNL2A | FNOMNL22 | FVLBNL22 | HANDNL2A | INGBNL2A | KNABNL2H | MLLENL2A | MOYONL21 | NNBANL2G | NTSBDEB1 | RABONL2U | RBRBNL21 | REVOIE23 | REVOLT21 | SNSBNL2A | TRIONL2U | string | null | null,
+    generated_sepa_debit?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    generated_sepa_debit_mandate?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    iban_last4?: string | null | null,
+    transaction_id?: string | null | null,
+    verified_name?: string | null | null
+  } | null,
+  interac_present?: {
+    brand?: string | null | null,
+    cardholder_name?: string | null | null,
+    country?: string | null | null,
+    description?: string | null | null,
+    emv_auth_data?: string | null | null,
+    exp_month?: number | null,
+    exp_year?: number | null,
+    fingerprint?: string | null | null,
+    funding?: string | null | null,
+    generated_card?: string | null | null,
+    iin?: string | null | null,
+    issuer?: string | null | null,
+    last4?: string | null | null,
+    location?: string | null,
+    network?: string | null | null,
+    network_transaction_id?: string | null | null,
+    preferred_locales?: (string | null)[] | null | null,
+    read_method?: contact_emv | contactless_emv | contactless_magstripe_mode | magnetic_stripe_fallback | magnetic_stripe_track2 | string | null | null,
+    reader?: string | null,
+    receipt?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null
+  } | null,
+  kakao_pay?: {
+    buyer_id?: string | null | null,
+    transaction_id?: string | null | null
+  } | null,
+  klarna?: {
+    location?: string | null,
+    payer_details?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    payment_method_category?: string | null | null,
+    preferred_locale?: string | null | null,
+    reader?: string | null
+  } | null,
+  konbini?: {
+    store?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null
+  } | null,
+  kr_card?: {
+    brand?: bc | citi | hana | hyundai | jeju | jeonbuk | kakaobank | kbank | kdbbank | kookmin | kwangju | lotte | mg | nh | post | samsung | savingsbank | shinhan | shinhyup | suhyup | tossbank | woori | string | null | null,
+    buyer_id?: string | null | null,
+    last4?: string | null | null,
+    transaction_id?: string | null | null
+  } | null,
+  link?: {
+    country?: string | null | null,
+    funding_source_group?: string | null,
+    funding_sources?: (
+      {
+        id?: string | null,
+        object?: string | null
+      } | null
+    )[] | null
+  } | null,
+  mb_way?: {
+  } | null,
+  mobilepay?: {
+    card?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null
+  } | null,
+  multibanco?: {
+    entity?: string | null | null,
+    reference?: string | null | null
+  } | null,
+  naver_pay?: {
+    buyer_id?: string | null | null,
+    transaction_id?: string | null | null
+  } | null,
+  nz_bank_account?: {
+    account_holder_name?: string | null | null,
+    bank_code?: string | null,
+    bank_name?: string | null,
+    branch_code?: string | null,
+    expected_debit_date?: string | null,
+    last4?: string | null,
+    suffix?: string | null | null
+  } | null,
+  oxxo?: {
+    number?: string | null | null
+  } | null,
+  p24?: {
+    bank?: alior_bank | bank_millennium | bank_nowy_bfg_sa | bank_pekao_sa | banki_spbdzielcze | blik | bnp_paribas | boz | citi_handlowy | credit_agricole | envelobank | etransfer_pocztowy24 | getin_bank | ideabank | ing | inteligo | mbank_mtransfer | nest_przelew | noble_pay | pbac_z_ipko | plus_bank | santander_przelew24 | tmobile_usbugi_bankowe | toyota_bank | velobank | volkswagen_bank | string | null | null,
+    reference?: string | null | null,
+    verified_name?: string | null | null
+  } | null,
+  pay_by_bank?: {
+  } | null,
+  payco?: {
+    buyer_id?: string | null | null,
+    transaction_id?: string | null | null
+  } | null,
+  paynow?: {
+    location?: string | null,
+    reader?: string | null,
+    reference?: string | null | null
+  } | null,
+  paypal?: {
+    country?: string | null | null,
+    payer_email?: string | null | null,
+    payer_id?: string | null | null,
+    payer_name?: string | null | null,
+    seller_protection?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    transaction_id?: string | null | null
+  } | null,
+  paypay?: {
+    fingerprint?: string | null | null
+  } | null,
+  payto?: {
+    bsb_number?: string | null | null,
+    last4?: string | null | null,
+    mandate?: string | null,
+    pay_id?: string | null | null
+  } | null,
+  pix?: {
+    bank_transaction_id?: string | null | null,
+    fingerprint?: string | null | null,
+    mandate?: string | null
+  } | null,
+  promptpay?: {
+    reference?: string | null | null
+  } | null,
+  revolut_pay?: {
+    funding?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    transaction_id?: string | null | null
+  } | null,
+  samsung_pay?: {
+    buyer_id?: string | null | null,
+    transaction_id?: string | null | null
+  } | null,
+  satispay?: {
+    transaction_id?: string | null | null
+  } | null,
+  scalapay?: {
+    transaction_id?: string | null | null
+  } | null,
+  sepa_credit_transfer?: {
+    bank_name?: string | null | null,
+    bic?: string | null | null,
+    iban?: string | null | null
+  } | null,
+  sepa_debit?: {
+    bank_code?: string | null | null,
+    branch_code?: string | null | null,
+    country?: string | null | null,
+    expected_debit_date?: string | null,
+    fingerprint?: string | null | null,
+    last4?: string | null | null,
+    mandate?: string | null | null
+  } | null,
+  sequra?: {
+    transaction_id?: string | null | null
+  } | null,
+  sofort?: {
+    bank_code?: string | null | null,
+    bank_name?: string | null | null,
+    bic?: string | null | null,
+    country?: string | null | null,
+    generated_sepa_debit?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    generated_sepa_debit_mandate?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    iban_last4?: string | null | null,
+    preferred_language?: de | en | es | fr | it | nl | pl | string | null | null,
+    verified_name?: string | null | null
+  } | null,
+  stripe_account?: {
+  } | null,
+  sunbit?: {
+    transaction_id?: string | null | null
+  } | null,
+  swish?: {
+    fingerprint?: string | null | null,
+    payment_reference?: string | null | null,
+    verified_phone_last4?: string | null | null
+  } | null,
+  twint?: {
+    mandate?: string | null
+  } | null,
+  type?: string | null,
+  upi?: {
+    vpa?: string | null | null
+  } | null,
+  us_bank_account?: {
+    account_holder_type?: company | individual | string | null | null,
+    account_type?: checking | savings | string | null | null,
+    bank_name?: string | null | null,
+    expected_debit_date?: string | null,
+    fingerprint?: string | null | null,
+    last4?: string | null | null,
+    mandate?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    payment_reference?: string | null | null,
+    routing_number?: string | null | null
+  } | null,
+  wechat?: {
+  } | null,
+  wechat_pay?: {
+    fingerprint?: string | null | null,
+    location?: string | null,
+    reader?: string | null,
+    transaction_id?: string | null | null
+  } | null,
+  zip?: {
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="presentment_details full type">
+
+```text
+{
+  presentment_amount?: number | null,
+  presentment_currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="radar_options full type">
+
+```text
+{
+  session?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="refunds full type">
+
+```text
+{
+  data?: (
+    {
+      amount?: number | null,
+      application?: string | {
+        id?: string | null,
+        object?: string | null
+      } | null | null,
+      balance_transaction?: string | {
+        id?: string | null,
+        object?: string | null
+      } | null | null,
+      charge?: string | {
+        id?: string | null,
+        object?: string | null
+      } | null | null,
+      created?: number | null,
+      currency?: string | null,
+      customer?: string | {
+        id?: string | null,
+        object?: string | null
+      } | null | null,
+      customer_account?: string | null | null,
+      description?: string | null,
+      destination_details?: {
+        affirm?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        afterpay_clearpay?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        alipay?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        alma?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        amazon_pay?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        au_bank_transfer?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        bizum?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        blik?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        br_bank_transfer?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        card?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        cashapp?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        crypto?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        customer_cash_balance?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        eps?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        eu_bank_transfer?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        gb_bank_transfer?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        giropay?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        grabpay?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        jp_bank_transfer?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        klarna?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        mb_way?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        multibanco?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        mx_bank_transfer?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        nz_bank_transfer?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        p24?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        paynow?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        paypal?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        pix?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        revolut?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        scalapay?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        sofort?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        swish?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        th_bank_transfer?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        twint?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        type?: string | null,
+        upi?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        us_bank_transfer?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        wechat_pay?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        zip?: {
+          id?: string | null,
+          object?: string | null
+        } | null
+      } | null,
+      failure_balance_transaction?: string | {
+        id?: string | null,
+        object?: string | null
+      } | null,
+      failure_reason?: string | null,
+      id?: string | null,
+      instructions_email?: string | null,
+      metadata?: {
+      } | null | null,
+      next_action?: {
+        display_details?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        type?: string | null
+      } | null,
+      object?: refund | string | null,
+      payment_intent?: string | {
+        id?: string | null,
+        object?: string | null
+      } | null | null,
+      payment_method?: string | {
+        id?: string | null,
+        object?: string | null
+      } | null | null,
+      pending_reason?: charge_pending | insufficient_funds | processing | string | null,
+      presentment_details?: {
+        presentment_amount?: number | null,
+        presentment_currency?: string | null
+      } | null,
+      reason?: duplicate | expired_uncaptured_charge | fraudulent | requested_by_customer | string | null | null,
+      receipt_number?: string | null | null,
+      source_transfer_reversal?: string | {
+        id?: string | null,
+        object?: string | null
+      } | null | null,
+      status?: string | null | null,
+      transfer_reversal?: string | {
+        id?: string | null,
+        object?: string | null
+      } | null | null
+    } | null
+  )[] | null,
+  has_more?: boolean | null,
+  object?: list | string | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="review full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="shipping full type">
+
+```text
+{
+  address?: {
+    city?: string | null | null,
+    country?: string | null | null,
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    state?: string | null | null
+  } | null,
+  carrier?: string | null | null,
+  name?: string | null,
+  phone?: string | null | null,
+  tracking_number?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  business_profile?: {
+    id?: string | null,
+    object?: string | null
+  } | null | null,
+  business_type?: company | government_entity | individual | non_profit | string | null | null,
+  capabilities?: {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  charges_enabled?: boolean | null,
+  company?: {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  controller?: {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  country?: string | null,
+  created?: number | null,
+  default_currency?: string | null,
+  details_submitted?: boolean | null,
+  email?: string | null | null,
+  external_accounts?: {
+    data?: (
+      {
+        id?: string | null,
+        object?: string | null
+      } | {
+        id?: string | null,
+        object?: string | null
+      } | null
+    )[] | null,
+    has_more?: boolean | null,
+    object?: list | string | null,
+    url?: string | null
+  } | null,
+  future_requirements?: {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  groups?: {
+    id?: string | null,
+    object?: string | null
+  } | null | null,
+  id?: string | null,
+  individual?: {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  metadata?: {
+  } | null,
+  object?: account | string | null,
+  payouts_enabled?: boolean | null,
+  requirements?: {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  settings?: {
+    id?: string | null,
+    object?: string | null
+  } | null | null,
+  tos_acceptance?: {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  type?: custom | express | none | standard | string | null
+} | {
+  account?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null | null,
+  account_holder_name?: string | null | null,
+  account_holder_type?: string | null | null,
+  account_type?: string | null | null,
+  available_payout_methods?: (instant | standard | string | null)[] | null | null,
+  bank_name?: string | null | null,
+  country?: string | null,
+  currency?: string | null,
+  customer?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null | null,
+  default_for_currency?: boolean | null | null,
+  fingerprint?: string | null | null,
+  future_requirements?: {
+    id?: string | null,
+    object?: string | null
+  } | null | null,
+  id?: string | null,
+  last4?: string | null,
+  metadata?: {
+  } | null | null,
+  object?: bank_account | string | null,
+  requirements?: {
+    id?: string | null,
+    object?: string | null
+  } | null | null,
+  routing_number?: string | null | null,
+  status?: string | null
+} | {
+  account?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null | null,
+  address_city?: string | null | null,
+  address_country?: string | null | null,
+  address_line1?: string | null | null,
+  address_line1_check?: string | null | null,
+  address_line2?: string | null | null,
+  address_state?: string | null | null,
+  address_zip?: string | null | null,
+  address_zip_check?: string | null | null,
+  allow_redisplay?: always | limited | unspecified | string | null | null,
+  available_payout_methods?: (instant | standard | string | null)[] | null | null,
+  brand?: string | null,
+  country?: string | null | null,
+  currency?: string | null | null,
+  customer?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null | null,
+  cvc_check?: string | null | null,
+  default_for_currency?: boolean | null | null,
+  description?: string | null,
+  dynamic_last4?: string | null | null,
+  exp_month?: number | null,
+  exp_year?: number | null,
+  fingerprint?: string | null | null,
+  funding?: string | null,
+  id?: string | null,
+  iin?: string | null,
+  issuer?: string | null,
+  last4?: string | null,
+  metadata?: {
+  } | null | null,
+  name?: string | null | null,
+  networks?: {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  object?: card | string | null,
+  regulated_status?: regulated | unregulated | string | null | null,
+  status?: string | null | null,
+  tokenization_method?: string | null | null
+} | {
+  ach_credit_transfer?: {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  ach_debit?: {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  acss_debit?: {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  alipay?: {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  allow_redisplay?: always | limited | unspecified | string | null | null,
+  amount?: number | null | null,
+  au_becs_debit?: {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  bancontact?: {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  card?: {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  card_present?: {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  client_secret?: string | null,
+  code_verification?: {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  created?: number | null,
+  currency?: string | null | null,
+  customer?: string | null,
+  eps?: {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  flow?: string | null,
+  giropay?: {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  id?: string | null,
+  ideal?: {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  klarna?: {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  livemode?: boolean | null,
+  metadata?: {
+  } | null | null,
+  multibanco?: {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  object?: source | string | null,
+  owner?: {
+    id?: string | null,
+    object?: string | null
+  } | null | null,
+  p24?: {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  receiver?: {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  redirect?: {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  sepa_credit_transfer?: {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  sepa_debit?: {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  sofort?: {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  source_order?: {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  statement_descriptor?: string | null | null,
+  status?: string | null,
+  three_d_secure?: {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  type?: ach_credit_transfer | ach_debit | acss_debit | alipay | au_becs_debit | bancontact | card | card_present | eps | giropay | ideal | klarna | multibanco | p24 | sepa_credit_transfer | sepa_debit | sofort | three_d_secure | wechat | string | null,
+  usage?: string | null | null,
+  wechat?: {
+    id?: string | null,
+    object?: string | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="source_transfer full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="transfer full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transfer_data full type">
+
+```text
+{
+  amount?: number | null | null,
+  destination?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`charges.create`
+
+Create a new Stripe charge
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.charges.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `source` | `string` | No | — |
+| `customer` | `string` | No | — |
+| `description` | `string` | No | — |
+| `metadata` | `Record<string, string>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `charge` | Yes | — |
+| `amount` | `number` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `customer` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `paid` | `boolean` | No | — |
+| `refunded` | `boolean` | No | — |
+| `created` | `number` | No | — |
+| `payment_intent` | `string \| null` | No | — |
+| `failure_code` | `string \| null` | No | — |
+| `failure_message` | `string \| null` | No | — |
+| `metadata` | `Record<string, string>` | No | — |
+
+
+
+---
+
+## get
+
+`charges.get`
+
+Retrieve a Stripe charge by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.charges.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `charge` | Yes | — |
+| `amount` | `number` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `customer` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `paid` | `boolean` | No | — |
+| `refunded` | `boolean` | No | — |
+| `created` | `number` | No | — |
+| `payment_intent` | `string \| null` | No | — |
+| `failure_code` | `string \| null` | No | — |
+| `failure_message` | `string \| null` | No | — |
+| `metadata` | `Record<string, string>` | No | — |
+
+
+
+---
+
+## getRefund
+
+`charges.getRefund`
+
+Retrieves the details of an existing refund.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.charges.getRefund({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `charge` | `string` | Yes | — |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `refund` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number \| null` | No | Amount, in cents (or local equivalent). |
+| `application` | `string \| object \| null` | No | ID of the Connect application that created the refund. This can differ from the application on the associated Charge or PaymentIntent. A null value does not necessarily mean the refund was created without a Connect application. |
+| `balance_transaction` | `string \| object \| null` | No | Balance transaction that describes the impact on your account balance. |
+| `charge` | `string \| object \| null` | No | ID of the charge that's refunded. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `customer` | `string \| object \| null` | No | ID of the customer of this refund. |
+| `customer_account` | `string \| null \| null` | No | ID of the account of this refund. |
+| `description` | `string \| null` | No | An arbitrary string attached to the object. You can use this for displaying to users (available on non-card refunds only). |
+| `destination_details` | `object \| null` | No | — |
+| `failure_balance_transaction` | `string \| object \| null` | No | After the refund fails, this balance transaction describes the adjustment made on your account balance that reverses the initial balance transaction. |
+| `failure_reason` | `string \| null` | No | Provides the reason for the refund failure. Possible values are: `lost_or_stolen_card`, `expired_or_canceled_card`, `charge_for_pending_refund_disputed`, `insufficient_funds`, `declined`, `merchant_request`, or `unknown`. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `instructions_email` | `string \| null` | No | For payment methods without native refund support (for example, Konbini, PromptPay), provide an email address for the customer to receive refund instructions. |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `next_action` | `object \| null` | No | — |
+| `object` | `refund \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `payment_intent` | `string \| object \| null` | No | ID of the PaymentIntent that's refunded. |
+| `payment_method` | `string \| object \| null` | No | ID of the payment method associated with this refund. |
+| `pending_reason` | `charge_pending \| insufficient_funds \| processing \| string \| null` | No | Provides the reason for why the refund is pending. Possible values are: `processing`, `insufficient_funds`, or `charge_pending`. |
+| `presentment_details` | `object \| null` | No | — |
+| `reason` | `duplicate \| expired_uncaptured_charge \| fraudulent \| requested_by_customer \| string \| null \| null` | No | Reason for the refund, which is either user-provided (`duplicate`, `fraudulent`, or `requested_by_customer`) or generated by Stripe internally (`expired_uncaptured_charge`). |
+| `receipt_number` | `string \| null \| null` | No | This is the transaction number that appears on email receipts sent for this refund. |
+| `source_transfer_reversal` | `string \| object \| null` | No | The transfer reversal that's associated with the refund. Only present if the charge came from another Stripe account. |
+| `status` | `string \| null \| null` | No | Status of the refund. This can be `pending`, `requires_action`, `succeeded`, `failed`, or `canceled`. Learn more about [failed refunds](https://docs.stripe.com/refunds#failed-refunds). |
+| `transfer_reversal` | `string \| object \| null` | No | This refers to the transfer reversal object if the accompanying transfer reverses. This is only applicable if the charge was created using the destination parameter. |
+
+<AccordionGroup>
+<Accordion title="application full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="balance_transaction full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="charge full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="destination_details full type">
+
+```text
+{
+  affirm?: {
+  } | null,
+  afterpay_clearpay?: {
+    reference?: string | null | null,
+    reference_status?: string | null | null
+  } | null,
+  alipay?: {
+  } | null,
+  alma?: {
+  } | null,
+  amazon_pay?: {
+  } | null,
+  au_bank_transfer?: {
+  } | null,
+  bizum?: {
+    reference?: string | null | null,
+    reference_status?: string | null | null
+  } | null,
+  blik?: {
+    network_decline_code?: string | null | null,
+    reference?: string | null | null,
+    reference_status?: string | null | null
+  } | null,
+  br_bank_transfer?: {
+    reference?: string | null | null,
+    reference_status?: string | null | null
+  } | null,
+  card?: {
+    reference?: string | null,
+    reference_status?: string | null,
+    reference_type?: string | null,
+    type?: pending | refund | reversal | string | null
+  } | null,
+  cashapp?: {
+  } | null,
+  crypto?: {
+    reference?: string | null | null
+  } | null,
+  customer_cash_balance?: {
+  } | null,
+  eps?: {
+  } | null,
+  eu_bank_transfer?: {
+    reference?: string | null | null,
+    reference_status?: string | null | null
+  } | null,
+  gb_bank_transfer?: {
+    reference?: string | null | null,
+    reference_status?: string | null | null
+  } | null,
+  giropay?: {
+  } | null,
+  grabpay?: {
+  } | null,
+  jp_bank_transfer?: {
+    reference?: string | null | null,
+    reference_status?: string | null | null
+  } | null,
+  klarna?: {
+    reference?: string | null | null,
+    reference_status?: string | null | null
+  } | null,
+  mb_way?: {
+    reference?: string | null | null,
+    reference_status?: string | null | null
+  } | null,
+  multibanco?: {
+    reference?: string | null | null,
+    reference_status?: string | null | null
+  } | null,
+  mx_bank_transfer?: {
+    reference?: string | null | null,
+    reference_status?: string | null | null
+  } | null,
+  nz_bank_transfer?: {
+  } | null,
+  p24?: {
+    reference?: string | null | null,
+    reference_status?: string | null | null
+  } | null,
+  paynow?: {
+  } | null,
+  paypal?: {
+    network_decline_code?: string | null | null,
+    reference?: string | null | null,
+    reference_status?: string | null | null
+  } | null,
+  pix?: {
+  } | null,
+  revolut?: {
+  } | null,
+  scalapay?: {
+  } | null,
+  sofort?: {
+  } | null,
+  swish?: {
+    network_decline_code?: string | null | null,
+    reference?: string | null | null,
+    reference_status?: string | null | null
+  } | null,
+  th_bank_transfer?: {
+    reference?: string | null | null,
+    reference_status?: string | null | null
+  } | null,
+  twint?: {
+  } | null,
+  type?: string | null,
+  upi?: {
+    reference?: string | null | null,
+    reference_status?: string | null | null
+  } | null,
+  us_bank_transfer?: {
+    reference?: string | null | null,
+    reference_status?: string | null | null
+  } | null,
+  wechat_pay?: {
+  } | null,
+  zip?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="failure_balance_transaction full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="next_action full type">
+
+```text
+{
+  display_details?: {
+    email_sent?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    expires_at?: number | null
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_intent full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="payment_method full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="presentment_details full type">
+
+```text
+{
+  presentment_amount?: number | null,
+  presentment_currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="source_transfer_reversal full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="transfer_reversal full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`charges.list`
+
+List Stripe charges with optional filters
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.charges.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer` | `string` | No | — |
+| `payment_intent` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `starting_after` | `string` | No | — |
+| `ending_before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list` | Yes | — |
+| `url` | `string` | No | — |
+| `has_more` | `boolean` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  object: charge,
+  amount: number,
+  currency: string,
+  status: string,
+  customer?: string | null,
+  description?: string | null,
+  paid?: boolean,
+  refunded?: boolean,
+  created?: number,
+  payment_intent?: string | null,
+  failure_code?: string | null,
+  failure_message?: string | null,
+  metadata?: Record<string, string>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRefunds
+
+`charges.listRefunds`
+
+List all refunds. You can see a list of the refunds belonging to a specific charge. Note that the 10 most recent refunds are always available by default on the charge object. If you need more than those 10, you can use this API method and the limit and starting_after parameters to page through additional refunds.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.charges.listRefunds({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `charge` | `string` | Yes | Unique identifier for the object. |
+| `ending_before` | `string` | No | A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `limit` | `number` | No | A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10. |
+| `starting_after` | `string` | No | A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with `obj_foo`, your subsequent call can include `starting_after=obj_foo` in order to fetch the next page of the list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Details about each object. |
+| `has_more` | `boolean \| null` | No | True if this list has another page of items after this one that can be fetched. |
+| `object` | `list \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. Always has the value `list`. |
+| `url` | `string \| null` | No | The URL where this list can be accessed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    amount?: number | null,
+    application?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    balance_transaction?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    charge?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    created?: number | null,
+    currency?: string | null,
+    customer?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    customer_account?: string | null | null,
+    description?: string | null,
+    destination_details?: {
+      affirm?: {
+      } | null,
+      afterpay_clearpay?: {
+        reference?: string | null | null,
+        reference_status?: string | null | null
+      } | null,
+      alipay?: {
+      } | null,
+      alma?: {
+      } | null,
+      amazon_pay?: {
+      } | null,
+      au_bank_transfer?: {
+      } | null,
+      bizum?: {
+        reference?: string | null | null,
+        reference_status?: string | null | null
+      } | null,
+      blik?: {
+        network_decline_code?: string | null | null,
+        reference?: string | null | null,
+        reference_status?: string | null | null
+      } | null,
+      br_bank_transfer?: {
+        reference?: string | null | null,
+        reference_status?: string | null | null
+      } | null,
+      card?: {
+        reference?: string | null,
+        reference_status?: string | null,
+        reference_type?: string | null,
+        type?: pending | refund | reversal | string | null
+      } | null,
+      cashapp?: {
+      } | null,
+      crypto?: {
+        reference?: string | null | null
+      } | null,
+      customer_cash_balance?: {
+      } | null,
+      eps?: {
+      } | null,
+      eu_bank_transfer?: {
+        reference?: string | null | null,
+        reference_status?: string | null | null
+      } | null,
+      gb_bank_transfer?: {
+        reference?: string | null | null,
+        reference_status?: string | null | null
+      } | null,
+      giropay?: {
+      } | null,
+      grabpay?: {
+      } | null,
+      jp_bank_transfer?: {
+        reference?: string | null | null,
+        reference_status?: string | null | null
+      } | null,
+      klarna?: {
+        reference?: string | null | null,
+        reference_status?: string | null | null
+      } | null,
+      mb_way?: {
+        reference?: string | null | null,
+        reference_status?: string | null | null
+      } | null,
+      multibanco?: {
+        reference?: string | null | null,
+        reference_status?: string | null | null
+      } | null,
+      mx_bank_transfer?: {
+        reference?: string | null | null,
+        reference_status?: string | null | null
+      } | null,
+      nz_bank_transfer?: {
+      } | null,
+      p24?: {
+        reference?: string | null | null,
+        reference_status?: string | null | null
+      } | null,
+      paynow?: {
+      } | null,
+      paypal?: {
+        network_decline_code?: string | null | null,
+        reference?: string | null | null,
+        reference_status?: string | null | null
+      } | null,
+      pix?: {
+      } | null,
+      revolut?: {
+      } | null,
+      scalapay?: {
+      } | null,
+      sofort?: {
+      } | null,
+      swish?: {
+        network_decline_code?: string | null | null,
+        reference?: string | null | null,
+        reference_status?: string | null | null
+      } | null,
+      th_bank_transfer?: {
+        reference?: string | null | null,
+        reference_status?: string | null | null
+      } | null,
+      twint?: {
+      } | null,
+      type?: string | null,
+      upi?: {
+        reference?: string | null | null,
+        reference_status?: string | null | null
+      } | null,
+      us_bank_transfer?: {
+        reference?: string | null | null,
+        reference_status?: string | null | null
+      } | null,
+      wechat_pay?: {
+      } | null,
+      zip?: {
+      } | null
+    } | null,
+    failure_balance_transaction?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    failure_reason?: string | null,
+    id?: string | null,
+    instructions_email?: string | null,
+    metadata?: {
+    } | null | null,
+    next_action?: {
+      display_details?: {
+        email_sent?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        expires_at?: number | null
+      } | null,
+      type?: string | null
+    } | null,
+    object?: refund | string | null,
+    payment_intent?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    payment_method?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    pending_reason?: charge_pending | insufficient_funds | processing | string | null,
+    presentment_details?: {
+      presentment_amount?: number | null,
+      presentment_currency?: string | null
+    } | null,
+    reason?: duplicate | expired_uncaptured_charge | fraudulent | requested_by_customer | string | null | null,
+    receipt_number?: string | null | null,
+    source_transfer_reversal?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    status?: string | null | null,
+    transfer_reversal?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`charges.search`
+
+Search charges. Search for charges you’ve previously created using Stripe’s Search Query Language. Don’t use search in read-after-write flows where strict consistency is necessary. Under normal operating conditions, data is searchable in less than a minute. Occasionally, propagation of new or updated data can be up to an hour behind during outages. Search functionality is not available to merchants in India.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.charges.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `limit` | `number` | No | A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10. |
+| `page` | `string` | No | A cursor for pagination across multiple pages of results. Don't include this parameter on the first call. Use the next_page value returned in a previous response to request subsequent results. |
+| `query` | `string` | Yes | The search query string. See [search query language](https://docs.stripe.com/search#search-query-language) and the list of supported [query fields for charges](https://docs.stripe.com/search#query-fields-for-charges). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+| `next_page` | `string \| null \| null` | No | — |
+| `object` | `search_result \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `total_count` | `number \| null` | No | The total number of objects that match the query, only accurate up to 10,000. |
+| `url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    amount?: number | null,
+    amount_captured?: number | null,
+    amount_refunded?: number | null,
+    application?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    application_fee?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    application_fee_amount?: number | null | null,
+    authorization_code?: string | null,
+    balance_transaction?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    billing_details?: {
+      address?: {
+        city?: string | null | null,
+        country?: string | null | null,
+        line1?: string | null | null,
+        line2?: string | null | null,
+        postal_code?: string | null | null,
+        state?: string | null | null
+      } | null | null,
+      email?: string | null | null,
+      name?: string | null | null,
+      phone?: string | null | null,
+      tax_id?: string | null | null
+    } | null,
+    calculated_statement_descriptor?: string | null | null,
+    captured?: boolean | null,
+    created?: number | null,
+    currency?: string | null,
+    customer?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    description?: string | null | null,
+    disputed?: boolean | null,
+    failure_balance_transaction?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    failure_code?: string | null | null,
+    failure_message?: string | null | null,
+    fraud_details?: {
+      stripe_report?: string | null,
+      user_report?: string | null
+    } | null | null,
+    id?: string | null,
+    level3?: {
+      customer_reference?: string | null,
+      line_items?: (
+        {
+          discount_amount?: number | null | null,
+          product_code?: string | null,
+          product_description?: string | null,
+          quantity?: number | null | null,
+          tax_amount?: number | null | null,
+          unit_cost?: number | null | null
+        } | null
+      )[] | null,
+      merchant_reference?: string | null,
+      shipping_address_zip?: string | null,
+      shipping_amount?: number | null,
+      shipping_from_zip?: string | null
+    } | null,
+    livemode?: boolean | null,
+    metadata?: {
+    } | null,
+    object?: charge | string | null,
+    on_behalf_of?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    outcome?: {
+      advice_code?: confirm_card_data | do_not_try_again | try_again_later | string | null | null,
+      network_advice_code?: string | null | null,
+      network_decline_code?: string | null | null,
+      network_status?: string | null | null,
+      reason?: string | null | null,
+      risk_level?: string | null,
+      risk_score?: number | null,
+      rule?: string | {
+        id?: string | null,
+        object?: string | null
+      } | null,
+      seller_message?: string | null | null,
+      type?: string | null
+    } | null | null,
+    paid?: boolean | null,
+    payment_intent?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    payment_method?: string | null | null,
+    payment_method_details?: {
+      ach_credit_transfer?: {
+        account_number?: string | null | null,
+        bank_name?: string | null | null,
+        routing_number?: string | null | null,
+        swift_code?: string | null | null
+      } | null,
+      ach_debit?: {
+        account_holder_type?: company | individual | string | null | null,
+        bank_name?: string | null | null,
+        country?: string | null | null,
+        fingerprint?: string | null | null,
+        last4?: string | null | null,
+        routing_number?: string | null | null
+      } | null,
+      acss_debit?: {
+        bank_name?: string | null | null,
+        expected_debit_date?: string | null,
+        fingerprint?: string | null | null,
+        institution_number?: string | null | null,
+        last4?: string | null | null,
+        mandate?: string | null,
+        transit_number?: string | null | null
+      } | null,
+      affirm?: {
+        location?: string | null,
+        reader?: string | null,
+        transaction_id?: string | null | null
+      } | null,
+      afterpay_clearpay?: {
+        order_id?: string | null | null,
+        reference?: string | null | null
+      } | null,
+      alipay?: {
+        buyer_id?: string | null,
+        fingerprint?: string | null | null,
+        transaction_id?: string | null | null
+      } | null,
+      alma?: {
+        installments?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        transaction_id?: string | null | null
+      } | null,
+      amazon_pay?: {
+        funding?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        transaction_id?: string | null | null
+      } | null,
+      au_becs_debit?: {
+        bsb_number?: string | null | null,
+        expected_debit_date?: string | null,
+        fingerprint?: string | null | null,
+        last4?: string | null | null,
+        mandate?: string | null
+      } | null,
+      bacs_debit?: {
+        expected_debit_date?: string | null,
+        fingerprint?: string | null | null,
+        last4?: string | null | null,
+        mandate?: string | null | null,
+        sort_code?: string | null | null
+      } | null,
+      bancontact?: {
+        bank_code?: string | null | null,
+        bank_name?: string | null | null,
+        bic?: string | null | null,
+        generated_sepa_debit?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        generated_sepa_debit_mandate?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        iban_last4?: string | null | null,
+        preferred_language?: de | en | fr | nl | string | null | null,
+        verified_name?: string | null | null
+      } | null,
+      billie?: {
+        transaction_id?: string | null | null
+      } | null,
+      bizum?: {
+        buyer_id?: string | null | null,
+        transaction_id?: string | null | null
+      } | null,
+      blik?: {
+        buyer_id?: string | null | null
+      } | null,
+      boleto?: {
+        tax_id?: string | null
+      } | null,
+      card?: {
+        amount_authorized?: number | null | null,
+        authorization_code?: string | null | null,
+        brand?: string | null | null,
+        capture_before?: number | null,
+        checks?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        country?: string | null | null,
+        description?: string | null | null,
+        electronic_commerce_indicator?: string | null | null,
+        exp_month?: number | null,
+        exp_year?: number | null,
+        extended_authorization?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        fingerprint?: string | null | null,
+        funding?: string | null | null,
+        iin?: string | null | null,
+        incremental_authorization?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        installments?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        issuer?: string | null | null,
+        last4?: string | null | null,
+        mandate?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        moto?: boolean | null | null,
+        multicapture?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        network?: string | null | null,
+        network_token?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        network_transaction_id?: string | null | null,
+        overcapture?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        regulated_status?: regulated | unregulated | string | null | null,
+        setup_credential_usage?: installment | recurring | unscheduled | string | null,
+        stored_credential_usage?: installment | recurring | unscheduled | string | null,
+        three_d_secure?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        transaction_link_id?: string | null | null,
+        wallet?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null
+      } | null,
+      card_present?: {
+        amount_authorized?: number | null | null,
+        brand?: string | null | null,
+        brand_product?: string | null | null,
+        capture_before?: number | null,
+        cardholder_name?: string | null | null,
+        country?: string | null | null,
+        description?: string | null | null,
+        emv_auth_data?: string | null | null,
+        exp_month?: number | null,
+        exp_year?: number | null,
+        fingerprint?: string | null | null,
+        funding?: string | null | null,
+        generated_card?: string | null | null,
+        iin?: string | null | null,
+        incremental_authorization_supported?: boolean | null,
+        issuer?: string | null | null,
+        last4?: string | null | null,
+        location?: string | null,
+        network?: string | null | null,
+        network_transaction_id?: string | null | null,
+        offline?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        overcapture_supported?: boolean | null,
+        preferred_locales?: (string | null)[] | null | null,
+        read_method?: contact_emv | contactless_emv | contactless_magstripe_mode | magnetic_stripe_fallback | magnetic_stripe_track2 | string | null | null,
+        reader?: string | null,
+        receipt?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        wallet?: {
+          id?: string | null,
+          object?: string | null
+        } | null
+      } | null,
+      cashapp?: {
+        buyer_id?: string | null | null,
+        cashtag?: string | null | null,
+        transaction_id?: string | null | null
+      } | null,
+      crypto?: {
+        buyer_address?: string | null,
+        network?: base | ethereum | polygon | solana | sui | tempo | tron | string | null,
+        token_currency?: ousd | phantom_cash | usdc | usdg | usdp | usdsui | usdt | string | null,
+        transaction_hash?: string | null
+      } | null,
+      customer_balance?: {
+      } | null,
+      eps?: {
+        bank?: arzte_und_apotheker_bank | austrian_anadi_bank_ag | bank_austria | bankhaus_carl_spangler | bankhaus_schelhammer_und_schattera_ag | bawag_psk_ag | bks_bank_ag | brull_kallmus_bank_ag | btv_vier_lander_bank | capital_bank_grawe_gruppe_ag | deutsche_bank_ag | dolomitenbank | easybank_ag | erste_bank_und_sparkassen | hypo_alpeadriabank_international_ag | hypo_bank_burgenland_aktiengesellschaft | hypo_noe_lb_fur_niederosterreich_u_wien | hypo_oberosterreich_salzburg_steiermark | hypo_tirol_bank_ag | hypo_vorarlberg_bank_ag | marchfelder_bank | oberbank_ag | raiffeisen_bankengruppe_osterreich | schoellerbank_ag | sparda_bank_wien | volksbank_gruppe | volkskreditbank_ag | vr_bank_braunau | string | null | null,
+        verified_name?: string | null | null
+      } | null,
+      fpx?: {
+        account_holder_type?: company | individual | string | null | null,
+        bank?: affin_bank | agrobank | alliance_bank | ambank | bank_islam | bank_muamalat | bank_of_china | bank_rakyat | bnp_paribas | bsn | cimb | citibank | deutsche_bank | hong_leong_bank | hsbc | kfh | maybank2e | maybank2u | mbsb_bank | ocbc | pb_enterprise | public_bank | rhb | standard_chartered | uob | string | null,
+        transaction_id?: string | null | null
+      } | null,
+      giropay?: {
+        bank_code?: string | null | null,
+        bank_name?: string | null | null,
+        bic?: string | null | null,
+        verified_name?: string | null | null
+      } | null,
+      grabpay?: {
+        transaction_id?: string | null | null
+      } | null,
+      ideal?: {
+        bank?: abn_amro | adyen | asn_bank | bunq | buut | finom | handelsbanken | ing | knab | mollie | moneyou | n26 | nn | rabobank | regiobank | revolut | sns_bank | triodos_bank | van_lanschot | yoursafe | string | null | null,
+        bic?: ABNANL2A | ADYBNL2A | ASNBNL21 | BITSNL2A | BUNQNL2A | BUUTNL2A | FNOMNL22 | FVLBNL22 | HANDNL2A | INGBNL2A | KNABNL2H | MLLENL2A | MOYONL21 | NNBANL2G | NTSBDEB1 | RABONL2U | RBRBNL21 | REVOIE23 | REVOLT21 | SNSBNL2A | TRIONL2U | string | null | null,
+        generated_sepa_debit?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        generated_sepa_debit_mandate?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        iban_last4?: string | null | null,
+        transaction_id?: string | null | null,
+        verified_name?: string | null | null
+      } | null,
+      interac_present?: {
+        brand?: string | null | null,
+        cardholder_name?: string | null | null,
+        country?: string | null | null,
+        description?: string | null | null,
+        emv_auth_data?: string | null | null,
+        exp_month?: number | null,
+        exp_year?: number | null,
+        fingerprint?: string | null | null,
+        funding?: string | null | null,
+        generated_card?: string | null | null,
+        iin?: string | null | null,
+        issuer?: string | null | null,
+        last4?: string | null | null,
+        location?: string | null,
+        network?: string | null | null,
+        network_transaction_id?: string | null | null,
+        preferred_locales?: (string | null)[] | null | null,
+        read_method?: contact_emv | contactless_emv | contactless_magstripe_mode | magnetic_stripe_fallback | magnetic_stripe_track2 | string | null | null,
+        reader?: string | null,
+        receipt?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null
+      } | null,
+      kakao_pay?: {
+        buyer_id?: string | null | null,
+        transaction_id?: string | null | null
+      } | null,
+      klarna?: {
+        location?: string | null,
+        payer_details?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        payment_method_category?: string | null | null,
+        preferred_locale?: string | null | null,
+        reader?: string | null
+      } | null,
+      konbini?: {
+        store?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null
+      } | null,
+      kr_card?: {
+        brand?: bc | citi | hana | hyundai | jeju | jeonbuk | kakaobank | kbank | kdbbank | kookmin | kwangju | lotte | mg | nh | post | samsung | savingsbank | shinhan | shinhyup | suhyup | tossbank | woori | string | null | null,
+        buyer_id?: string | null | null,
+        last4?: string | null | null,
+        transaction_id?: string | null | null
+      } | null,
+      link?: {
+        country?: string | null | null,
+        funding_source_group?: string | null,
+        funding_sources?: (
+          {
+            id?: string | null,
+            object?: string | null
+          } | null
+        )[] | null
+      } | null,
+      mb_way?: {
+      } | null,
+      mobilepay?: {
+        card?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null
+      } | null,
+      multibanco?: {
+        entity?: string | null | null,
+        reference?: string | null | null
+      } | null,
+      naver_pay?: {
+        buyer_id?: string | null | null,
+        transaction_id?: string | null | null
+      } | null,
+      nz_bank_account?: {
+        account_holder_name?: string | null | null,
+        bank_code?: string | null,
+        bank_name?: string | null,
+        branch_code?: string | null,
+        expected_debit_date?: string | null,
+        last4?: string | null,
+        suffix?: string | null | null
+      } | null,
+      oxxo?: {
+        number?: string | null | null
+      } | null,
+      p24?: {
+        bank?: alior_bank | bank_millennium | bank_nowy_bfg_sa | bank_pekao_sa | banki_spbdzielcze | blik | bnp_paribas | boz | citi_handlowy | credit_agricole | envelobank | etransfer_pocztowy24 | getin_bank | ideabank | ing | inteligo | mbank_mtransfer | nest_przelew | noble_pay | pbac_z_ipko | plus_bank | santander_przelew24 | tmobile_usbugi_bankowe | toyota_bank | velobank | volkswagen_bank | string | null | null,
+        reference?: string | null | null,
+        verified_name?: string | null | null
+      } | null,
+      pay_by_bank?: {
+      } | null,
+      payco?: {
+        buyer_id?: string | null | null,
+        transaction_id?: string | null | null
+      } | null,
+      paynow?: {
+        location?: string | null,
+        reader?: string | null,
+        reference?: string | null | null
+      } | null,
+      paypal?: {
+        country?: string | null | null,
+        payer_email?: string | null | null,
+        payer_id?: string | null | null,
+        payer_name?: string | null | null,
+        seller_protection?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        transaction_id?: string | null | null
+      } | null,
+      paypay?: {
+        fingerprint?: string | null | null
+      } | null,
+      payto?: {
+        bsb_number?: string | null | null,
+        last4?: string | null | null,
+        mandate?: string | null,
+        pay_id?: string | null | null
+      } | null,
+      pix?: {
+        bank_transaction_id?: string | null | null,
+        fingerprint?: string | null | null,
+        mandate?: string | null
+      } | null,
+      promptpay?: {
+        reference?: string | null | null
+      } | null,
+      revolut_pay?: {
+        funding?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        transaction_id?: string | null | null
+      } | null,
+      samsung_pay?: {
+        buyer_id?: string | null | null,
+        transaction_id?: string | null | null
+      } | null,
+      satispay?: {
+        transaction_id?: string | null | null
+      } | null,
+      scalapay?: {
+        transaction_id?: string | null | null
+      } | null,
+      sepa_credit_transfer?: {
+        bank_name?: string | null | null,
+        bic?: string | null | null,
+        iban?: string | null | null
+      } | null,
+      sepa_debit?: {
+        bank_code?: string | null | null,
+        branch_code?: string | null | null,
+        country?: string | null | null,
+        expected_debit_date?: string | null,
+        fingerprint?: string | null | null,
+        last4?: string | null | null,
+        mandate?: string | null | null
+      } | null,
+      sequra?: {
+        transaction_id?: string | null | null
+      } | null,
+      sofort?: {
+        bank_code?: string | null | null,
+        bank_name?: string | null | null,
+        bic?: string | null | null,
+        country?: string | null | null,
+        generated_sepa_debit?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        generated_sepa_debit_mandate?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        iban_last4?: string | null | null,
+        preferred_language?: de | en | es | fr | it | nl | pl | string | null | null,
+        verified_name?: string | null | null
+      } | null,
+      stripe_account?: {
+      } | null,
+      sunbit?: {
+        transaction_id?: string | null | null
+      } | null,
+      swish?: {
+        fingerprint?: string | null | null,
+        payment_reference?: string | null | null,
+        verified_phone_last4?: string | null | null
+      } | null,
+      twint?: {
+        mandate?: string | null
+      } | null,
+      type?: string | null,
+      upi?: {
+        vpa?: string | null | null
+      } | null,
+      us_bank_account?: {
+        account_holder_type?: company | individual | string | null | null,
+        account_type?: checking | savings | string | null | null,
+        bank_name?: string | null | null,
+        expected_debit_date?: string | null,
+        fingerprint?: string | null | null,
+        last4?: string | null | null,
+        mandate?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        payment_reference?: string | null | null,
+        routing_number?: string | null | null
+      } | null,
+      wechat?: {
+      } | null,
+      wechat_pay?: {
+        fingerprint?: string | null | null,
+        location?: string | null,
+        reader?: string | null,
+        transaction_id?: string | null | null
+      } | null,
+      zip?: {
+      } | null
+    } | null | null,
+    presentment_details?: {
+      presentment_amount?: number | null,
+      presentment_currency?: string | null
+    } | null,
+    radar_options?: {
+      session?: string | null
+    } | null,
+    receipt_email?: string | null | null,
+    receipt_number?: string | null | null,
+    receipt_url?: string | null | null,
+    refunded?: boolean | null,
+    refunds?: {
+      data?: (
+        {
+          amount?: number | null,
+          application?: string | {
+            id?: string | null,
+            object?: string | null
+          } | null | null,
+          balance_transaction?: string | {
+            id?: string | null,
+            object?: string | null
+          } | null | null,
+          charge?: string | {
+            id?: string | null,
+            object?: string | null
+          } | null | null,
+          created?: number | null,
+          currency?: string | null,
+          customer?: string | {
+            id?: string | null,
+            object?: string | null
+          } | null | null,
+          customer_account?: string | null | null,
+          description?: string | null,
+          destination_details?: {
+            affirm?: {
+              id?: string | null,
+              object?: string | null
+            } | null,
+            afterpay_clearpay?: {
+              id?: string | null,
+              object?: string | null
+            } | null,
+            alipay?: {
+              id?: string | null,
+              object?: string | null
+            } | null,
+            alma?: {
+              id?: string | null,
+              object?: string | null
+            } | null,
+            amazon_pay?: {
+              id?: string | null,
+              object?: string | null
+            } | null,
+            au_bank_transfer?: {
+              id?: string | null,
+              object?: string | null
+            } | null,
+            bizum?: {
+              id?: string | null,
+              object?: string | null
+            } | null,
+            blik?: {
+              id?: string | null,
+              object?: string | null
+            } | null,
+            br_bank_transfer?: {
+              id?: string | null,
+              object?: string | null
+            } | null,
+            card?: {
+              id?: string | null,
+              object?: string | null
+            } | null,
+            cashapp?: {
+              id?: string | null,
+              object?: string | null
+            } | null,
+            crypto?: {
+              id?: string | null,
+              object?: string | null
+            } | null,
+            customer_cash_balance?: {
+              id?: string | null,
+              object?: string | null
+            } | null,
+            eps?: {
+              id?: string | null,
+              object?: string | null
+            } | null,
+            eu_bank_transfer?: {
+              id?: string | null,
+              object?: string | null
+            } | null,
+            gb_bank_transfer?: {
+              id?: string | null,
+              object?: string | null
+            } | null,
+            giropay?: {
+              id?: string | null,
+              object?: string | null
+            } | null,
+            grabpay?: {
+              id?: string | null,
+              object?: string | null
+            } | null,
+            jp_bank_transfer?: {
+              id?: string | null,
+              object?: string | null
+            } | null,
+            klarna?: {
+              id?: string | null,
+              object?: string | null
+            } | null,
+            mb_way?: {
+              id?: string | null,
+              object?: string | null
+            } | null,
+            multibanco?: {
+              id?: string | null,
+              object?: string | null
+            } | null,
+            mx_bank_transfer?: {
+              id?: string | null,
+              object?: string | null
+            } | null,
+            nz_bank_transfer?: {
+              id?: string | null,
+              object?: string | null
+            } | null,
+            p24?: {
+              id?: string | null,
+              object?: string | null
+            } | null,
+            paynow?: {
+              id?: string | null,
+              object?: string | null
+            } | null,
+            paypal?: {
+              id?: string | null,
+              object?: string | null
+            } | null,
+            pix?: {
+              id?: string | null,
+              object?: string | null
+            } | null,
+            revolut?: {
+              id?: string | null,
+              object?: string | null
+            } | null,
+            scalapay?: {
+              id?: string | null,
+              object?: string | null
+            } | null,
+            sofort?: {
+              id?: string | null,
+              object?: string | null
+            } | null,
+            swish?: {
+              id?: string | null,
+              object?: string | null
+            } | null,
+            th_bank_transfer?: {
+              id?: string | null,
+              object?: string | null
+            } | null,
+            twint?: {
+              id?: string | null,
+              object?: string | null
+            } | null,
+            type?: string | null,
+            upi?: {
+              id?: string | null,
+              object?: string | null
+            } | null,
+            us_bank_transfer?: {
+              id?: string | null,
+              object?: string | null
+            } | null,
+            wechat_pay?: {
+              id?: string | null,
+              object?: string | null
+            } | null,
+            zip?: {
+              id?: string | null,
+              object?: string | null
+            } | null
+          } | null,
+          failure_balance_transaction?: string | {
+            id?: string | null,
+            object?: string | null
+          } | null,
+          failure_reason?: string | null,
+          id?: string | null,
+          instructions_email?: string | null,
+          metadata?: {
+          } | null | null,
+          next_action?: {
+            display_details?: {
+              id?: string | null,
+              object?: string | null
+            } | null,
+            type?: string | null
+          } | null,
+          object?: refund | string | null,
+          payment_intent?: string | {
+            id?: string | null,
+            object?: string | null
+          } | null | null,
+          payment_method?: string | {
+            id?: string | null,
+            object?: string | null
+          } | null | null,
+          pending_reason?: charge_pending | insufficient_funds | processing | string | null,
+          presentment_details?: {
+            presentment_amount?: number | null,
+            presentment_currency?: string | null
+          } | null,
+          reason?: duplicate | expired_uncaptured_charge | fraudulent | requested_by_customer | string | null | null,
+          receipt_number?: string | null | null,
+          source_transfer_reversal?: string | {
+            id?: string | null,
+            object?: string | null
+          } | null | null,
+          status?: string | null | null,
+          transfer_reversal?: string | {
+            id?: string | null,
+            object?: string | null
+          } | null | null
+        } | null
+      )[] | null,
+      has_more?: boolean | null,
+      object?: list | string | null,
+      url?: string | null
+    } | null | null,
+    review?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    shipping?: {
+      address?: {
+        city?: string | null | null,
+        country?: string | null | null,
+        line1?: string | null | null,
+        line2?: string | null | null,
+        postal_code?: string | null | null,
+        state?: string | null | null
+      } | null,
+      carrier?: string | null | null,
+      name?: string | null,
+      phone?: string | null | null,
+      tracking_number?: string | null | null
+    } | null | null,
+    source?: {
+      business_profile?: {
+        id?: string | null,
+        object?: string | null
+      } | null | null,
+      business_type?: company | government_entity | individual | non_profit | string | null | null,
+      capabilities?: {
+        id?: string | null,
+        object?: string | null
+      } | null,
+      charges_enabled?: boolean | null,
+      company?: {
+        id?: string | null,
+        object?: string | null
+      } | null,
+      controller?: {
+        id?: string | null,
+        object?: string | null
+      } | null,
+      country?: string | null,
+      created?: number | null,
+      default_currency?: string | null,
+      details_submitted?: boolean | null,
+      email?: string | null | null,
+      external_accounts?: {
+        data?: (
+          {
+            id?: string | null,
+            object?: string | null
+          } | {
+            id?: string | null,
+            object?: string | null
+          } | null
+        )[] | null,
+        has_more?: boolean | null,
+        object?: list | string | null,
+        url?: string | null
+      } | null,
+      future_requirements?: {
+        id?: string | null,
+        object?: string | null
+      } | null,
+      groups?: {
+        id?: string | null,
+        object?: string | null
+      } | null | null,
+      id?: string | null,
+… 234 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`charges.update`
+
+Update a Stripe charge
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.charges.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `metadata` | `Record<string, string>` | No | — |
+| `receipt_email` | `string` | No | — |
+| `shipping` | `Record<string, any>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `charge` | Yes | — |
+| `amount` | `number` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `customer` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `paid` | `boolean` | No | — |
+| `refunded` | `boolean` | No | — |
+| `created` | `number` | No | — |
+| `payment_intent` | `string \| null` | No | — |
+| `failure_code` | `string \| null` | No | — |
+| `failure_message` | `string \| null` | No | — |
+| `metadata` | `Record<string, string>` | No | — |
+
+
+
+---
+

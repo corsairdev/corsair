@@ -1,0 +1,231 @@
+---
+title: "Lark API: Task Attachments"
+sidebarTitle: "Task Attachments"
+description: "Lark API reference for Task Attachments: 4 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`taskAttachments.delete`
+
+Delete Attachment. Scopes (any one): `task:attachment:write`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.taskAttachments.delete({ attachment_guid: 'b59aa7a3-e98c-4830-8273-cbb29f89b837' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment_guid` | `string` | Yes | GUID of attachment to delete, which can be created by Upload AttachmentAPI, or fetched byList AttachmentAPI. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`taskAttachments.get`
+
+Get Attachment. The result has a temporary download link (3 minutes, 3 downloads) that works without signing in. Scopes (any one): `task:attachment:read`, `task:attachment:write`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.taskAttachments.get({ attachment_guid: 'b59aa7a3-e98c-4830-8273-cbb29f89b837' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `string` | No | User ID categories |
+| `attachment_guid` | `string` | Yes | Attachment GUID, which can be created by Upload AttachmentAPI, or fetched byList AttachmentAPI. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment` | `object \| null` | No | Attachment details |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+{
+  guid?: string | null,
+  file_token?: string | null,
+  name?: string | null,
+  size?: number | null,
+  resource?: {
+    type?: string | null,
+    id?: string | null
+  } | null,
+  uploader?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  } | null,
+  is_cover?: boolean | null,
+  uploaded_at?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`taskAttachments.list`
+
+List Attachment. Scopes (any one): `task:attachment:read`, `task:attachment:write`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.taskAttachments.list({ resource_id: '9842501a-9f47-4ff5-a622-d319eeecb97f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | paging size |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `resource_type` | `string` | No | The resource type to which the attachment belongs. Currently only "task" is supported. |
+| `resource_id` | `string` | Yes | The id of the attachment home resource, used with resource_type. For example, if you want to get the attachment of the task, you need to set resource_type as task, resource_id as the task GUID. To get task GUID, you can refer to Task Features Overview. |
+| `user_id_type` | `string` | No | User ID categories |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Attachment list |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  guid?: string | null,
+  file_token?: string | null,
+  name?: string | null,
+  size?: number | null,
+  resource?: {
+    type?: string | null,
+    id?: string | null
+  } | null,
+  uploader?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  } | null,
+  is_cover?: boolean | null,
+  uploaded_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`taskAttachments.upload`
+
+Upload Attachment. Scopes (any one): `task:attachment:write`. Rate limit: 10 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.taskAttachments.upload({
+	resource_id: 'fe96108d-b004-4a47-b2f8-6886e758b3a5',
+	file: { base64: 'JVBERi0xLjQKJcfsj6IK', filename: 'quarterly-report.pdf', contentType: 'application/pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `resource_type` | `string` | No | Resource Type the attachment belongs to. |
+| `resource_id` | `string` | Yes | The resource ID to which the attachment belongs. When `resource_type` is "task", `resource_id` should be filled in a task GUID. Task GUID can be feched by Task APIs。 |
+| `file` | `string \| object \| custom` | Yes | files to be uploaded, up to 5 files per request. The result attachments will keep the input order. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | List of uploaded attachments |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  guid?: string | null,
+  file_token?: string | null,
+  name?: string | null,
+  size?: number | null,
+  resource?: {
+    type?: string | null,
+    id?: string | null
+  } | null,
+  uploader?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  } | null,
+  is_cover?: boolean | null,
+  uploaded_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

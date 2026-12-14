@@ -1,0 +1,492 @@
+---
+title: "Podio API: Files"
+sidebarTitle: "Files"
+description: "Podio API reference for Files: 14 `podio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Podio API reference](/plugins/podio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## attach
+
+`files.attach`
+
+Attach file. Attaches the uploaded file to the given object. Valid objects are "status", "item", "comment", "space", or "task". Works with app authentication.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.files.attach({ file_id: 1638029911 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `number` | Yes | — |
+| `silent` | `boolean` | No | If set to true, the object will not be bumped up in the stream and notifications will not be generated. |
+| `ref_type` | `string` | No | The type of object the file should be attached to |
+| `ref_id` | `number` | No | The id of the object the file should be attached to |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## copy
+
+`files.copy`
+
+Copy file. Copies the file, which makes it available for attaching to another object. The external_id of the new file will be "file_`old_file_id`", f.ex. "file_1234". Works with app authentication.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.files.copy({ file_id: 1638029911 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## delete
+
+`files.delete`
+
+Delete file. Deletes the file with the given id. Podio's API has no way to restore it. Works with app authentication.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.podio.api.files.delete({ file_id: 1638029911 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `number` | Yes | — |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## download
+
+`files.download`
+
+Download file. Downloads a file's contents from files.podio.com (the file's `link`), with the access token. Works with app authentication.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.files.download({ file_id: 1638029911 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `number` | Yes | The id of the file. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`files.get`
+
+Get file. Returns the file with the given id. Works with app authentication.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.files.get({ file_id: 1638029911 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`files.list`
+
+Get files. Returns a list of all files matching the given filters and sorted by the specified attribute.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.files.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attached_to` | `string` | No | The type of the entity the file is attached to. Can be one of &#123;"item", "status", "task" and "space"&#125;. |
+| `created_by` | `string` | No | The entities that created the file. See auth objects on the view area for details. |
+| `created_on` | `string` | No | The from and to date the file was created between. For valid operations see date filtering under the view area. |
+| `filetype` | `string` | No | The type of the file. Can be one of &#123;"image", "application", "video", "text", "audio"&#125;. |
+| `hosted_by` | `string` | No | Which provider actually hosts the files. Currently can be one of &#123;"podio", "google", "boxnet", "dropbox", "evernote", "live", "sharefile", "sugarsync", "yousendit"&#125;. |
+| `limit` | `number` | No | The maximum number of files to return |
+| `sort_by` | `string` | No | How the files should be sorted. Can be one of &#123;"name", "created_on"&#125; |
+| `sort_desc` | `boolean` | No | True for to sort in descending order, false in ascending |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## listByApp
+
+`files.listByApp`
+
+Get files on app. Returns all the files related to the items in the application. This includes files both on the item itself and in comments on the item. Works with app authentication.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.files.listByApp({ app_id: 26394110 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number` | Yes | — |
+| `attached_to` | `string` | No | The type of the entity the file is attached to. Can be one of &#123;"item", "status", "task" and "space"&#125;. |
+| `created_by` | `string` | No | The entities that created the file. See auth objects on the view area for details. |
+| `created_on` | `string` | No | The from and to date the file was created between. For valid operations see date filtering under the view area. |
+| `filetype` | `string` | No | The type of the file. Can be one of &#123;"image", "application", "video", "text", "audio"&#125;. |
+| `hosted_by` | `string` | No | Which provider actually hosts the files. Currently can be one of &#123;"podio", "google", "boxnet", "dropbox", "evernote", "live", "sharefile", "sugarsync", "yousendit"&#125;. |
+| `limit` | `number` | No | The maximum number of files to return |
+| `offset` | `number` | No | The offset to use when returning files to be used for pagination. |
+| `sort_by` | `string` | No | How the files should be sorted. Can be one of &#123;"name", "created_on"&#125; |
+| `sort_desc` | `boolean` | No | True for to sort in descending order, false in ascending |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## listBySpace
+
+`files.listBySpace`
+
+Get files on space. Returns all the files on the space order by the file name.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.files.listBySpace({ space_id: 7413206 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `number` | Yes | — |
+| `attached_to` | `string` | No | The type of the entity the file is attached to. Can be one of &#123;"item", "status", "task" and "space"&#125;. |
+| `created_by` | `string` | No | The entities that created the file. See auth objects on the view area for details. |
+| `created_on` | `string` | No | The from and to date the file was created between. For valid operations see date filtering under the view area. |
+| `filetype` | `string` | No | The type of the file. Can be one of &#123;"image", "application", "video", "text", "audio"&#125;. |
+| `hosted_by` | `string` | No | Which provider actually hosts the files. Currently can be one of &#123;"podio", "google", "boxnet", "dropbox", "evernote", "live", "sharefile", "sugarsync", "yousendit"&#125;. |
+| `limit` | `number` | No | The maximum number of files to return |
+| `offset` | `number` | No | The offset to use when returning files to be used for pagination. |
+| `sort_by` | `string` | No | How the files should be sorted. Can be one of &#123;"name", "created_on"&#125; |
+| `sort_desc` | `boolean` | No | True for to sort in descending order, false in ascending |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## listLatestBySpace
+
+`files.listLatestBySpace`
+
+Get latest files on space. Returns the latest files on the space order descending by the date the file was uploaded.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.files.listLatestBySpace({ space_id: 7413206 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `number` | Yes | — |
+| `limit` | `number` | No | The limit of how many files should be returned. Cannot be any higher than 50. |
+| `offset` | `number` | No | The offset to use when returning files to be used for pagination. |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## listLinkedAccount
+
+`files.listLinkedAccount`
+
+Get linked account files. Returns a list of all linked account files and folders associated with the given linked_account_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.files.listLinkedAccount({ linked_account_id: 77821 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linked_account_id` | `number` | Yes | — |
+| `external_folder_id` | `number` | No | Return only files under the given folder |
+| `filetype` | `string` | No | The type of the file. Can be one of &#123;"image", "application", "video", "text", "audio"&#125;. |
+| `limit` | `number` | No | The maximum number of documents to be returned |
+| `name` | `string` | No | Filter the files and folders by the name |
+| `sort_by` | `string` | No | Sort the files by the given attribute. The available sorting options are: name mimetype created_on updated_on |
+| `sort_desc` | `boolean` | No | False to sort in ascending order, true in descending |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## replace
+
+`files.replace`
+
+Replace file. Marks the current file as an replacement for the old file. Only files with type of "attachment" can be replaced. It replaces the file everywhere it is attached. Rate limit: Limit A (250 calls an hour). Works with app authentication.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podio.api.files.replace({ file_id: 1638029911 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `number` | Yes | — |
+| `old_file_id` | `number` | No | The id of the old file that should be replacd with the new file |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Podio accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`files.update`
+
+Update file. Used to update the description of the file. Works with app authentication.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.files.update({ file_id: 1638029911 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `number` | Yes | — |
+| `description` | `string` | No | The new description of the file |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## upload
+
+`files.upload`
+
+Upload file. Uploads a new file. After upload the file can either be attached directly to a file using the attach operation, used to replace an existing file using the replace operation or used as file id when posting a new object. We use multipart/form-data for the request format, since most uploaded files are binary. Rate limit: Limit A (250 calls an hour). Works with app authentication.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.files.upload({
+	source: { base64: 'JVBERi0xLjQKJcfsj6IK', filename: 'acme-contract.pdf', contentType: 'application/pdf' },
+	filename: 'acme-contract.pdf',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string \| object \| custom` | Yes | The file contents. |
+| `filename` | `string` | Yes | The file name, with its extension. |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## uploadLinkedAccount
+
+`files.uploadLinkedAccount`
+
+Upload linked account file. Uploads a linked account file for the given linked_account_id. After upload the file can either be attached directly to a file using the attach operation, used to replace an existing file using the replace operation or used as file id when posting a new object.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.files.uploadLinkedAccount({ linked_account_id: 77821 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linked_account_id` | `number` | Yes | — |
+| `external_file_id` | `number` | No | The unique identifier of the file returned by the get files method |
+| `preserve_permissions` | `boolean` | No | Indicates if the current permissions of the file should be preserved (optional) |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

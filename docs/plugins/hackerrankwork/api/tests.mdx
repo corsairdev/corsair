@@ -1,0 +1,525 @@
+---
+title: "HackerRank Work API: Tests"
+sidebarTitle: "Tests"
+description: "HackerRank Work API reference for Tests: 7 `hackerrankwork.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HackerRank Work API reference](/plugins/hackerrankwork/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`tests.archive`
+
+Archive an assessment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hackerrankwork.api.tests.archive({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the test |
+
+
+
+**Output:** `object \| any`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`tests.create`
+
+Create an assessment. Setting draft to false publishes it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hackerrankwork.api.tests.create({
+	name: 'Backend screening',
+	duration: 60,
+	role_ids: ['role-id'],
+	experience: ['2-5 years'],
+	draft: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the test. |
+| `starttime` | `string` | No | If set, then logins before this time will be disabled. Candidates already logged in will not be affected. |
+| `endtime` | `string` | No | If set, then logins after this time will be disabled. Candidates who are already logged in will be able to give the test normally even after endtime. |
+| `duration` | `number` | Yes | Duration of test in minutes. |
+| `instructions` | `string` | No | HTML for instructions displayed to candidate in the test login page. |
+| `locked` | `boolean` | No | Whether this test is locked or not. Locked test cannot be edited, however candidates can be invited to the test. |
+| `draft` | `true \| false` | No | Describes if this test is currently in Draft( true )/Published( false ) state. Candidates can only be invited for published tests. |
+| `languages` | `string[] \| null` | No | List of languages available in the test for coding and approximate questions. Note: *null* in this fields means that all languages are enabled |
+| `candidate_details` | `object[]` | No | List of details that candidates will be asked to enter before logging into the test. These details will be available in the report view of the test. It should be an Array of JSON . List of default fields:[ full_name , city , work_experience , roll_number , email_address , year_of_graduation , cgpa , univ , phone_number , contact_recruiter , branch , gender , degree , role , resume , pgdegree , city_graduation , gpa , major , linkedin ] For default fields add field in following way &#123;predefined_label: 'roll_number', required: true&#125; in the array. If you want to add another field to candidate_details not present in default list, you can add in the following way: &#123;title: 'First Name', required: true, type: 'input'&#125; . Following are the supported input types: [input, select, radio, checkbox, file] In case of input being select, you can send options for select in following way: &#123;title: 'Age', required: true, type: 'select', options: [' 30']&#125; Order of candidate_details will be same as order of array |
+| `custom_acknowledge_text` | `string` | No | Candidate will be asked to agree to this text before logging into the test. |
+| `cutoff_score` | `number` | No | If set, then candidates scoring equal or more than this value will automatically be placed into "Qualified" bucket, while candidates scoring less will be placed in "Failed" bucket |
+| `master_password` | `string \| null` | No | If set, candidates can login to the test using this password |
+| `hide_compile_test` | `boolean \| null` | No | If set to true then candidate will not be able to see compile button for coding and approximate type questions. |
+| `tags` | `string[]` | No | List of tags associated with this test |
+| `role_ids` | `string[]` | Yes | List of role ids associated with this test. |
+| `experience` | `(Intern \| New Graduate \| 0-2 years \| 2-5 years \| >5 years \| All Experience Levels)[]` | Yes | Experience levels associated with this test. |
+| `questions` | `string[] \| null` | No | List of question ids associated with this test. |
+| `mcq_incorrect_score` | `number` | No | Score to deduct from total score per incorect MCQ question |
+| `mcq_correct_score` | `number` | No | Score to add to total score per correct MCQ question |
+| `shuffle_questions` | `boolean \| null` | No | If true than questions will be shuffled |
+| `test_admins` | `string[] \| null` | No | Test admins will also receive summary report mails when candidate completes a test. |
+| `hide_template` | `boolean \| null` | No | If set to true then head and tail templates will not be shown to candidates. |
+| `enable_acknowledgement` | `boolean \| null` | No | If set to false, then candidate will not be asked to agree to acknowledgement text. |
+| `enable_proctoring` | `boolean` | No | If set to true, then this will force the candidate to turn their webcam on before starting the Test.We will take snapshots periodically during the Test, and you can view them in the Candidate's report.This corresponds to Image Proctoring setting under Integrity settings of a test By default this field is set to false . |
+| `enable_advanced_proctoring` | `boolean` | No | If set to true, candidate webcam photos are analyzed using AI to detect suspicious activity.We will take snapshots periodically during the Test, and you can view them in the Candidate's report.This corresponds to Image analysis setting under Integrity settings of a test By default this field is set to false . |
+| `enable_secure_assessment_mode` | `boolean` | No | If set to true, then this will enable secure mode for the test.This corresponds to Secure mode setting under Integrity settings of a test By default this field is set to false . |
+| `enable_ml_plagiarism_analysis` | `boolean` | No | If set to true, this detects whether a candidate has received help from an external source.This corresponds to AI Plagiarism setting under Integrity settings of a test By default this field is set to false . |
+| `enable_photo_identification` | `boolean` | No | If set to true, this requires candidates to take a photo before starting the test.This corresponds to Photo Identification setting under Integrity settings of a test By default this field is set to false . |
+| `ide_config` | `ide_and_git \| ide \| git` | No | Configure IDE for candidates to solve Front-end, Back-end, and Full-stack questions. Default is set to ide . |
+
+<AccordionGroup>
+<Accordion title="candidate_details full type">
+
+```text
+(
+  {
+    predefined_label: string,
+    required?: boolean
+  } | {
+    title: string,
+    required?: boolean,
+    type: input | select | radio | checkbox | file,
+    options?: string[]
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  unique_id?: string | null,
+  name?: string | null,
+  starttime?: string | null,
+  endtime?: string | null,
+  duration?: number | null,
+  owner?: string | null,
+  instructions?: string | null,
+  starred?: boolean | null,
+  created_at?: string | null,
+  state?: string | null,
+  locked?: boolean | null,
+  draft?: boolean | null,
+  languages?: string[] | null,
+  custom_acknowledge_text?: string | null,
+  cutoff_score?: number | null,
+  hide_compile_test?: boolean | null,
+  tags?: string[] | null,
+  role_ids?: string[] | null,
+  experience?: string[] | null,
+  questions?: string[] | null,
+  sections?: {
+  } | null,
+  mcq_incorrect_score?: number | null,
+  mcq_correct_score?: number | null,
+  locked_by?: string | null,
+  shuffle_questions?: boolean | null,
+  test_admins?: string[] | null,
+  hide_template?: boolean | null,
+  enable_acknowledgement?: boolean | null,
+  enable_proctoring?: boolean | null,
+  enable_advanced_proctoring?: boolean | null,
+  enable_secure_assessment_mode?: boolean | null,
+  enable_ml_plagiarism_analysis?: boolean | null,
+  enable_photo_identification?: boolean | null,
+  ide_config?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`tests.delete`
+
+Permanently delete an assessment.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hackerrankwork.api.tests.delete({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the test |
+
+
+
+**Output:** `object \| any`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`tests.get`
+
+Retrieve test.
+
+**Risk:** `read`
+
+```ts
+await corsair.hackerrankwork.api.tests.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the Test |
+| `additionalFields` | `string` | No | Supported test fields to get detailed info on those fields (Comma separated field names). Following fields are supported: languages, candidate_details, custom_acknowledge_text, cutoff_score, cutoff_score_percentage, candidate_max_score, master_password, hide_compile_test, mcq_incorrect_score, mcq_correct_score, locked_by, secure, short_login_url, public_login_url, shuffle_questions, test_admins, hide_template, enable_acknowledgement, experience, job_roles, invited, in_progress, to_evaluate, qualified, failed, completed, questions_count, predefined, draft, ddna_star_rating_enabled, ats_id, ats_job, ats_perform_as, block_publish, blocked_by_library_access, max_score, public_url, role_ids, enable_proctoring, candidate_tab_switch, track_editor_paste, parent_id, hr_certified, disable_leakage_protection, ai_proctor_frozen_flag, enable_ai_proctor, enable_live_face_detection, enable_candidate_screenshare, enable_hackerrank_app, enable_ai_evaluation, enable_ai_assisted_test, updated_at, sections_data |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  unique_id?: string | null,
+  name?: string | null,
+  starttime?: string | null,
+  endtime?: string | null,
+  duration?: number | null,
+  owner?: string | null,
+  instructions?: string | null,
+  starred?: boolean | null,
+  created_at?: string | null,
+  state?: string | null,
+  locked?: boolean | null,
+  draft?: boolean | null,
+  languages?: string[] | null,
+  custom_acknowledge_text?: string | null,
+  cutoff_score?: number | null,
+  hide_compile_test?: boolean | null,
+  tags?: string[] | null,
+  role_ids?: string[] | null,
+  experience?: string[] | null,
+  questions?: string[] | null,
+  sections?: {
+  } | null,
+  mcq_incorrect_score?: number | null,
+  mcq_correct_score?: number | null,
+  locked_by?: string | null,
+  shuffle_questions?: boolean | null,
+  test_admins?: string[] | null,
+  hide_template?: boolean | null,
+  enable_acknowledgement?: boolean | null,
+  enable_proctoring?: boolean | null,
+  enable_advanced_proctoring?: boolean | null,
+  enable_secure_assessment_mode?: boolean | null,
+  enable_ml_plagiarism_analysis?: boolean | null,
+  enable_photo_identification?: boolean | null,
+  ide_config?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`tests.list`
+
+List all tests.
+
+**Risk:** `read`
+
+```ts
+await corsair.hackerrankwork.api.tests.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of records to fetch |
+| `offset` | `number` | No | Offset of records |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    unique_id?: string | null,
+    name?: string | null,
+    starttime?: string | null,
+    endtime?: string | null,
+    duration?: number | null,
+    owner?: string | null,
+    instructions?: string | null,
+    starred?: boolean | null,
+    created_at?: string | null,
+    state?: string | null,
+    locked?: boolean | null,
+    draft?: boolean | null,
+    languages?: string[] | null,
+    custom_acknowledge_text?: string | null,
+    cutoff_score?: number | null,
+    hide_compile_test?: boolean | null,
+    tags?: string[] | null,
+    role_ids?: string[] | null,
+    experience?: string[] | null,
+    questions?: string[] | null,
+    sections?: {
+    } | null,
+    mcq_incorrect_score?: number | null,
+    mcq_correct_score?: number | null,
+    locked_by?: string | null,
+    shuffle_questions?: boolean | null,
+    test_admins?: string[] | null,
+    hide_template?: boolean | null,
+    enable_acknowledgement?: boolean | null,
+    enable_proctoring?: boolean | null,
+    enable_advanced_proctoring?: boolean | null,
+    enable_secure_assessment_mode?: boolean | null,
+    enable_ml_plagiarism_analysis?: boolean | null,
+    enable_photo_identification?: boolean | null,
+    ide_config?: string | null
+  }[] | null,
+  page_total?: number | null,
+  offset?: number | null,
+  previous?: string | null,
+  next?: string | null,
+  first?: string | null,
+  last?: string | null,
+  total?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listInviters
+
+`tests.listInviters`
+
+List users who can invite candidates to the assessment.
+
+**Risk:** `read`
+
+```ts
+await corsair.hackerrankwork.api.tests.listInviters({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the test |
+| `limit` | `number` | No | Number of records to fetch |
+| `offset` | `number` | No | Offset of records |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    email?: string | null,
+    firstname?: string | null,
+    lastname?: string | null,
+    role?: string | null,
+    status?: string | null,
+    phone?: string | null,
+    timezone?: string | null,
+    questions_permission?: number | null,
+    tests_permission?: number | null,
+    interviews_permission?: number | null,
+    candidates_permission?: number | null,
+    teams?: string[] | null,
+    candidates_invited?: number | null,
+    activated?: boolean | null
+  }[] | null,
+  page_total?: number | null,
+  offset?: number | null,
+  previous?: string | null,
+  next?: string | null,
+  first?: string | null,
+  last?: string | null,
+  total?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`tests.update`
+
+Update an assessment. Changes can affect publication, candidate access, scoring or integrity controls.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hackerrankwork.api.tests.update({ id: 'assessment-id', duration: 60 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the Test |
+| `name` | `string` | No | Name of the test. |
+| `starttime` | `string` | No | If set, then logins before this time will be disabled. Candidates already logged in will not be affected. |
+| `endtime` | `string` | No | If set, then logins after this time will be disabled. Candidates who are already logged in will be able to give the test normally even after endtime. |
+| `duration` | `number` | No | Duration of test in minutes. |
+| `instructions` | `string` | No | HTML for instructions displayed to candidate in the test login page. |
+| `locked` | `boolean` | No | Whether this test is locked or not. Locked test cannot be edited, however candidates can be invited to the test. |
+| `draft` | `true \| false` | No | Describes if this test is currently in Draft( true )/Published( false ) state. Candidates can only be invited for published tests. |
+| `languages` | `string[] \| null` | No | List of languages available in the test for coding and approximate questions. Note: *null* in this fields means that all languages are enabled |
+| `candidate_details` | `object[]` | No | List of details that candidates will be asked to enter before logging into the test. These details will be available in the report view of the test. It should be an Array of JSON . List of default fields:[ full_name , city , work_experience , roll_number , email_address , year_of_graduation , cgpa , univ , phone_number , contact_recruiter , branch , gender , degree , role , resume , pgdegree , city_graduation , gpa , major , linkedin ] For default fields add field in following way &#123;predefined_label: 'roll_number', required: true&#125; in the array. If you want to add another field to candidate_details not present in default list, you can add in the following way: &#123;title: 'First Name', required: true, type: 'input'&#125; . Following are the supported input types: [input, select, radio, checkbox, file] In case of input being select, you can send options for select in following way: &#123;title: 'Age', required: true, type: 'select', options: [' 30']&#125; Order of candidate_details will be same as order of array |
+| `custom_acknowledge_text` | `string` | No | Candidate will be asked to agree to this text before logging into the test. |
+| `cutoff_score` | `number` | No | If set, then candidates scoring equal or more than this value will automatically be placed into "Qualified" bucket, while candidates scoring less will be placed in "Failed" bucket |
+| `master_password` | `string \| null` | No | If set, candidates can login to the test using this password |
+| `hide_compile_test` | `boolean \| null` | No | If set to true then candidate will not be able to see compile button for coding and approximate type questions. |
+| `tags` | `string[]` | No | List of tags associated with this test |
+| `role_ids` | `string[]` | No | List of role ids associated with this test. |
+| `experience` | `(Intern \| New Graduate \| 0-2 years \| 2-5 years \| >5 years \| All Experience Levels)[]` | No | Experience levels associated with this test. |
+| `questions` | `string[] \| null` | No | List of question ids associated with this test. |
+| `mcq_incorrect_score` | `number` | No | Score to deduct from total score per incorect MCQ question |
+| `mcq_correct_score` | `number` | No | Score to add to total score per correct MCQ question |
+| `shuffle_questions` | `boolean \| null` | No | If true than questions will be shuffled |
+| `test_admins` | `string[] \| null` | No | Test admins will also receive summary report mails when candidate completes a test. |
+| `hide_template` | `boolean \| null` | No | If set to true then head and tail templates will not be shown to candidates. |
+| `enable_acknowledgement` | `boolean \| null` | No | If set to false, then candidate will not be asked to agree to acknowledgement text. |
+| `enable_proctoring` | `boolean` | No | If set to true, then this will force the candidate to turn their webcam on before starting the Test.We will take snapshots periodically during the Test, and you can view them in the Candidate's report.This corresponds to Image Proctoring setting under Integrity settings of a test By default this field is set to false . |
+| `enable_advanced_proctoring` | `boolean` | No | If set to true, candidate webcam photos are analyzed using AI to detect suspicious activity.We will take snapshots periodically during the Test, and you can view them in the Candidate's report.This corresponds to Image analysis setting under Integrity settings of a test By default this field is set to false . |
+| `enable_secure_assessment_mode` | `boolean` | No | If set to true, then this will enable secure mode for the test.This corresponds to Secure mode setting under Integrity settings of a test By default this field is set to false . |
+| `enable_ml_plagiarism_analysis` | `boolean` | No | If set to true, this detects whether a candidate has received help from an external source.This corresponds to AI Plagiarism setting under Integrity settings of a test By default this field is set to false . |
+| `enable_photo_identification` | `boolean` | No | If set to true, this requires candidates to take a photo before starting the test.This corresponds to Photo Identification setting under Integrity settings of a test By default this field is set to false . |
+| `ide_config` | `ide_and_git \| ide \| git` | No | Configure IDE for candidates to solve Front-end, Back-end, and Full-stack questions. Default is set to ide . |
+
+<AccordionGroup>
+<Accordion title="candidate_details full type">
+
+```text
+(
+  {
+    predefined_label: string,
+    required?: boolean
+  } | {
+    title: string,
+    required?: boolean,
+    type: input | select | radio | checkbox | file,
+    options?: string[]
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| any`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

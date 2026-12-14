@@ -1,0 +1,225 @@
+---
+title: "Publora API: Accounts"
+sidebarTitle: "Accounts"
+description: "Publora API reference for Accounts: 4 `publora.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Publora API reference](/plugins/publora/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getContext
+
+`accounts.getContext`
+
+The plan, features, monthly and scheduled post quotas, latest allowed schedule date and allowed networks of the key's account. Check it before a batch of posts.
+
+**Risk:** `read`
+
+```ts
+await corsair.publora.api.accounts.getContext({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduledTime` | `string` | No | ISO 8601 date-time of a planned batch; selects its monthly quota period. Omit for the current period. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+| `context` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="context full type">
+
+```text
+{
+  plan?: {
+    key?: string | null,
+    name?: string | null
+  } | null,
+  features?: Record<string, boolean> | null,
+  quotas?: {
+    monthlyPosts?: {
+      metric?: string | null,
+      scope?: string | null,
+      unit?: string | null,
+      limit?: number | null,
+      used?: number | null,
+      remaining?: number | null,
+      resetAt?: string | null
+    } | null,
+    scheduledPosts?: {
+      metric?: string | null,
+      scope?: string | null,
+      unit?: string | null,
+      limit?: number | null,
+      used?: number | null,
+      remaining?: number | null,
+      resetAt?: string | null
+    } | null,
+    scheduleHorizon?: {
+      limit?: number | null,
+      maxScheduledDate?: string | null
+    } | null,
+    connections?: {
+      metric?: string | null,
+      scope?: string | null,
+      unit?: string | null,
+      limit?: number | null,
+      used?: number | null,
+      remaining?: number | null,
+      resetAt?: string | null
+    } | null
+  } | null,
+  allowedPlatforms?: string[] | null,
+  serverTime?: string | null,
+  advisory?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPlatformLimits
+
+`accounts.getPlatformLimits`
+
+Live per-network limits Publora checks before scheduling (characters, images, videos, documents, GIFs, thumbnails). Use them to validate a post before sending it.
+
+**Risk:** `read`
+
+```ts
+await corsair.publora.api.accounts.getPlatformLimits({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `schemaVersion` | `number \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `packageVersion` | `string \| null` | No | — |
+| `limitsLastUpdated` | `string \| null` | No | — |
+| `supportedPlatforms` | `string[] \| null` | No | — |
+| `platforms` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## list
+
+`accounts.list`
+
+List connected social accounts (LinkedIn, X, Instagram, Threads, TikTok, YouTube, Facebook Pages, Bluesky, Mastodon, Telegram) with connection and token status. Their platformId values are the targets for posts.create.
+
+**Risk:** `read`
+
+```ts
+await corsair.publora.api.accounts.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+| `connections` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="connections full type">
+
+```text
+{
+  platformId: string,
+  username?: string | null,
+  displayName?: string | null,
+  profileImageUrl?: string | null,
+  profileUrl?: string | null,
+  connectionStatus?: string | null,
+  tokenStatus?: string | null,
+  accessTokenExpiresAt?: string | null,
+  tokenExpiresIn?: string | null,
+  lastSuccessfulPost?: string | null,
+  lastError?: {
+    message?: string | null,
+    occurredAt?: string | null
+  } | null,
+  subscriptionType?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testConnection
+
+`accounts.testConnection`
+
+Check that one connected account still works: token status, granted permissions and the last error, if any.
+
+**Risk:** `read`
+
+```ts
+await corsair.publora.api.accounts.testConnection({ platformId: 'linkedin-ABC123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platformId` | `string` | Yes | Connection id from accounts.list (platformId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `string \| null` | No | — |
+| `platformId` | `string \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `status` | `string \| null` | No | ok or error |
+| `message` | `string \| null` | No | — |
+| `permissions` | `string[] \| null` | No | — |
+| `permissionsKnown` | `boolean \| null` | No | — |
+| `tokenExpiresIn` | `string \| null` | No | — |
+| `lastSuccessfulPost` | `string \| null` | No | — |
+| `lastError` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lastError full type">
+
+```text
+{
+  message?: string | null,
+  occurredAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,148 @@
+---
+title: "Mixpanel API: Insights"
+sidebarTitle: "Insights"
+description: "Mixpanel API reference for Insights: 2 `mixpanel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mixpanel API reference](/plugins/mixpanel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## query
+
+`insights.query`
+
+Read the data behind one saved Insights report by its bookmark id
+
+**Risk:** `read`
+
+```ts
+await corsair.mixpanel.api.insights.query({ bookmark_id: 12345 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark_id` | `number` | Yes | The id of the saved Insights report. |
+| `workspace_id` | `number` | No | The workspace (data view) to run in; omit for the project default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `computed_at` | `string \| null` | No | — |
+| `date_range` | `object \| null` | No | — |
+| `headers` | `string[] \| null` | No | — |
+| `series` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="date_range full type">
+
+```text
+{
+  from_date?: string | null,
+  to_date?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## run
+
+`insights.run`
+
+Run an ad hoc Insights query (events, funnels, retention, cohorts, formulas) without a saved report
+
+**Risk:** `read`
+
+```ts
+await corsair.mixpanel.api.insights.run({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metrics` | `object[]` | Yes | What to measure; each has `type`: event, funnel, retention, cohort or formula (see Mixpanel Insights query reference). |
+| `time` | `object` | Yes | start/end as YYYY-MM-DD, YYYY-MM-DDTHH:mm or a relative date object; unit such as day or week. |
+| `filters` | `object[]` | No | — |
+| `breakdowns` | `object[]` | No | — |
+| `time_comparison` | `object` | No | — |
+| `lift_comparison` | `object` | No | — |
+| `workspace_id` | `number` | No | The workspace (data view) to run in; omit for the project default. |
+
+`POST /insights/query`: an ad hoc report from metrics, time, filters and
+breakdowns, in Mixpanel's Insights query format.
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  type: string
+}[]
+```
+</Accordion>
+
+<Accordion title="time full type">
+
+```text
+{
+  start: string | {
+  },
+  end?: string | {
+  },
+  unit?: string
+}
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  type: string
+}[]
+```
+</Accordion>
+
+<Accordion title="breakdowns full type">
+
+```text
+{
+  type: string
+}[]
+```
+</Accordion>
+
+<Accordion title="time_comparison full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="lift_comparison full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+

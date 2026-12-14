@@ -1,0 +1,337 @@
+---
+title: "Mailcoach API: Subscriber Imports"
+sidebarTitle: "Subscriber Imports"
+description: "Mailcoach API reference for Subscriber Imports: 7 `mailcoach.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mailcoach API reference](/plugins/mailcoach/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## append
+
+`subscriberImports.append`
+
+Append CSV rows without repeating the header to a draft import.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailcoach.api.subscriberImports.append({ importUuid: '2ca0e737-b907-468f-819f-5d16e6bd6852', subscribers_csv: 'next@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `importUuid` | `string` | Yes | — |
+| `subscribers_csv` | `string` | Yes | — |
+
+Append CSV rows without repeating the header, then call start separately.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid: string,
+  status?: string,
+  email_list_uuid?: string,
+  imported_subscribers_count?: number | null,
+  error_count?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`subscriberImports.create`
+
+Create a draft CSV subscriber import without starting processing.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailcoach.api.subscriberImports.create({
+	subscribers_csv: 'email\nperson@example.com',
+	email_list_uuid: 'a69075c6-ff5c-4b6a-b217-12026cb72e4f',
+	subscribe_unsubscribed: false,
+	unsubscribe_others: false,
+	replace_tags: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscribers_csv` | `string` | Yes | — |
+| `email_list_uuid` | `string` | Yes | — |
+| `subscribe_unsubscribed` | `boolean` | No | — |
+| `unsubscribe_others` | `boolean` | No | — |
+| `replace_tags` | `boolean` | No | — |
+
+Creates a draft only. CSV imports bypass confirmation and can resubscribe or unsubscribe existing contacts depending on the optional flags. Import only consented addresses.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid: string,
+  status?: string,
+  email_list_uuid?: string,
+  imported_subscribers_count?: number | null,
+  error_count?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`subscriberImports.delete`
+
+Delete a subscriber import.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailcoach.api.subscriberImports.delete({ importUuid: '2ca0e737-b907-468f-819f-5d16e6bd6852' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `importUuid` | `string` | Yes | — |
+
+
+
+**Output:** `void`
+
+
+---
+
+## get
+
+`subscriberImports.get`
+
+Get subscriber-import status and processing counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailcoach.api.subscriberImports.get({ importUuid: '2ca0e737-b907-468f-819f-5d16e6bd6852' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `importUuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid: string,
+  status?: string,
+  email_list_uuid?: string,
+  imported_subscribers_count?: number | null,
+  error_count?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`subscriberImports.list`
+
+List subscriber imports with pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailcoach.api.subscriberImports.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object` | Yes | — |
+| `meta` | `Record<string, JsonValue>` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid: string,
+  status?: string,
+  email_list_uuid?: string,
+  imported_subscribers_count?: number | null,
+  error_count?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## start
+
+`subscriberImports.start`
+
+Start processing an import that can subscribe or unsubscribe contacts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailcoach.api.subscriberImports.start({ importUuid: '2ca0e737-b907-468f-819f-5d16e6bd6852' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `importUuid` | `string` | Yes | — |
+
+Starts asynchronous processing and returns 204 with no body. Poll subscriberImports.get until completed or failed; completed imports may still have row errors.
+
+
+
+**Output:** `void`
+
+
+---
+
+## update
+
+`subscriberImports.update`
+
+Replace the CSV and options of a draft subscriber import.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailcoach.api.subscriberImports.update({
+	importUuid: '2ca0e737-b907-468f-819f-5d16e6bd6852',
+	body: { subscribers_csv: 'email\nperson@example.com', email_list_uuid: 'a69075c6-ff5c-4b6a-b217-12026cb72e4f' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `importUuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+Only draft imports can be updated; resend both required fields.
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subscribers_csv: string,
+  email_list_uuid: string,
+  subscribe_unsubscribed?: boolean,
+  unsubscribe_others?: boolean,
+  replace_tags?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid: string,
+  status?: string,
+  email_list_uuid?: string,
+  imported_subscribers_count?: number | null,
+  error_count?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

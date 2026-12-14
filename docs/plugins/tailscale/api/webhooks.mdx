@@ -1,0 +1,277 @@
+---
+title: "Tailscale API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Tailscale API reference for Webhooks: 7 `tailscale.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Tailscale API reference](/plugins/tailscale/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Add a webhook endpoint for tailnet events (nodeCreated, nodeNeedsApproval, nodeKeyExpiringInOneDay, nodeDeleted, policyUpdate, userNeedsApproval, userRoleUpdated, ...), or a whole category (categoryTailnetManagement, categoryDeviceMisconfigurations) that also takes events Tailscale adds later. Tailscale signs each event with the secret (Tailscale-Webhook-Signature). providerType "slack", "discord", "mattermost" or "googlechat" formats the message for that chat app; "" or none sends the generic format. The signing secret is returned once: keep it to verify events.
+
+**Risk:** `write`
+
+```ts
+await corsair.tailscale.api.webhooks.create({
+	endpointUrl: 'https://hooks.slack.com/services/T000/B000/XXXX',
+	providerType: 'slack',
+	subscriptions: ['nodeNeedsApproval', 'nodeCreated', 'policyUpdate'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+| `endpointUrl` | `string` | Yes | The endpoint that events are sent to from Tailscale via POST requests. |
+| `providerType` | `"" \| slack \| mattermost \| googlechat \| discord` | No | — |
+| `subscriptions` | `(nodeCreated \| nodeNeedsApproval \| nodeApproved \| nodeKeyExpiringInOneDay \| nodeKeyExpired \| nodeDeleted \| nodeSigned \| nodeNeedsSignature \| policyUpdate \| userCreated \| userNeedsApproval \| userSuspended \| userRestored \| userDeleted \| userApproved \| userRoleUpdated \| subnetIPForwardingNotEnabled \| exitNodeIPForwardingNotEnabled \| categoryTailnetManagement \| categoryDeviceMisconfigurations)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpointId` | `string \| null` | No | ID of the webhook endpoint. |
+| `endpointUrl` | `string \| null` | No | The endpoint that events are sent to from Tailscale via POST requests. |
+| `providerType` | `string \| null` | No | The provider type for the webhook destination, or an empty string if none are applicable. Outgoing webhook events are sent in the format expected by the provider type if non-empty. |
+| `creatorLoginName` | `string \| null` | No | The login name for the creator of the webhook endpoint. In some cases, such as webhooks created with an OAuth client, this can be blank. |
+| `created` | `string \| null` | No | The time the webhook endpoint was created. |
+| `lastModified` | `string \| null` | No | The time the webhook endpoint was last modified. |
+| `subscriptions` | `string[] \| null` | No | The list of subscribed events that trigger POST requests to the configured endpoint URL. Learn more about [webhook events](https://tailscale.com/docs/features/webhooks#events). |
+| `secret` | `string \| null` | No | The webhook secret associated with the endpoint. Only populated on creation or when the secret is rotated. This secret is used for generating the `Tailscale-Webhook-Signature` header in requests sent to the endpoint URL. Learn more about [verifying webhook event signatures](https://tailscale.com/docs/features/webhooks#verifying-an-event-signature). |
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a webhook endpoint; Tailscale stops sending it events.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tailscale.api.webhooks.delete({ endpointId: 'w5S9wB4zAH11CNTRL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpointId` | `string` | Yes | ID for the webhook endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Tailscale accepted the call; it answers with no body. |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get a webhook endpoint: URL, provider type and subscribed events.
+
+**Risk:** `read`
+
+```ts
+await corsair.tailscale.api.webhooks.get({ endpointId: 'w5S9wB4zAH11CNTRL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpointId` | `string` | Yes | ID for the webhook endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpointId` | `string \| null` | No | ID of the webhook endpoint. |
+| `endpointUrl` | `string \| null` | No | The endpoint that events are sent to from Tailscale via POST requests. |
+| `providerType` | `string \| null` | No | The provider type for the webhook destination, or an empty string if none are applicable. Outgoing webhook events are sent in the format expected by the provider type if non-empty. |
+| `creatorLoginName` | `string \| null` | No | The login name for the creator of the webhook endpoint. In some cases, such as webhooks created with an OAuth client, this can be blank. |
+| `created` | `string \| null` | No | The time the webhook endpoint was created. |
+| `lastModified` | `string \| null` | No | The time the webhook endpoint was last modified. |
+| `subscriptions` | `string[] \| null` | No | The list of subscribed events that trigger POST requests to the configured endpoint URL. Learn more about [webhook events](https://tailscale.com/docs/features/webhooks#events). |
+| `secret` | `string \| null` | No | The webhook secret associated with the endpoint. Only populated on creation or when the secret is rotated. This secret is used for generating the `Tailscale-Webhook-Signature` header in requests sent to the endpoint URL. Learn more about [verifying webhook event signatures](https://tailscale.com/docs/features/webhooks#verifying-an-event-signature). |
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List the webhook endpoints that receive tailnet events (device added, needs approval, policy changed, user joined, ...).
+
+**Risk:** `read`
+
+```ts
+await corsair.tailscale.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhooks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```text
+{
+  endpointId?: string | null,
+  endpointUrl?: string | null,
+  providerType?: string | null,
+  creatorLoginName?: string | null,
+  created?: string | null,
+  lastModified?: string | null,
+  subscriptions?: string[] | null,
+  secret?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rotateSecret
+
+`webhooks.rotateSecret`
+
+Replace a webhook endpoint's signing secret. The new one is returned once; signatures made with the old one stop verifying.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tailscale.api.webhooks.rotateSecret({ endpointId: 'w5S9wB4zAH11CNTRL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpointId` | `string` | Yes | ID for the webhook endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpointId` | `string \| null` | No | ID of the webhook endpoint. |
+| `endpointUrl` | `string \| null` | No | The endpoint that events are sent to from Tailscale via POST requests. |
+| `providerType` | `string \| null` | No | The provider type for the webhook destination, or an empty string if none are applicable. Outgoing webhook events are sent in the format expected by the provider type if non-empty. |
+| `creatorLoginName` | `string \| null` | No | The login name for the creator of the webhook endpoint. In some cases, such as webhooks created with an OAuth client, this can be blank. |
+| `created` | `string \| null` | No | The time the webhook endpoint was created. |
+| `lastModified` | `string \| null` | No | The time the webhook endpoint was last modified. |
+| `subscriptions` | `string[] \| null` | No | The list of subscribed events that trigger POST requests to the configured endpoint URL. Learn more about [webhook events](https://tailscale.com/docs/features/webhooks#events). |
+| `secret` | `string \| null` | No | The webhook secret associated with the endpoint. Only populated on creation or when the secret is rotated. This secret is used for generating the `Tailscale-Webhook-Signature` header in requests sent to the endpoint URL. Learn more about [verifying webhook event signatures](https://tailscale.com/docs/features/webhooks#verifying-an-event-signature). |
+
+
+
+---
+
+## test
+
+`webhooks.test`
+
+Send a test event to a webhook endpoint (a chat channel, for a Slack or Discord one) to check it receives and accepts deliveries.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tailscale.api.webhooks.test({ endpointId: 'w5S9wB4zAH11CNTRL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpointId` | `string` | Yes | ID for the webhook endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Tailscale accepted the call; it answers with no body. |
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Change which events a webhook endpoint receives.
+
+**Risk:** `write`
+
+```ts
+await corsair.tailscale.api.webhooks.update({
+	endpointId: 'w5S9wB4zAH11CNTRL',
+	subscriptions: ['nodeNeedsApproval', 'userNeedsApproval'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpointId` | `string` | Yes | ID for the webhook endpoint. |
+| `subscriptions` | `(nodeCreated \| nodeNeedsApproval \| nodeApproved \| nodeKeyExpiringInOneDay \| nodeKeyExpired \| nodeDeleted \| nodeSigned \| nodeNeedsSignature \| policyUpdate \| userCreated \| userNeedsApproval \| userSuspended \| userRestored \| userDeleted \| userApproved \| userRoleUpdated \| subnetIPForwardingNotEnabled \| exitNodeIPForwardingNotEnabled \| categoryTailnetManagement \| categoryDeviceMisconfigurations)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpointId` | `string \| null` | No | ID of the webhook endpoint. |
+| `endpointUrl` | `string \| null` | No | The endpoint that events are sent to from Tailscale via POST requests. |
+| `providerType` | `string \| null` | No | The provider type for the webhook destination, or an empty string if none are applicable. Outgoing webhook events are sent in the format expected by the provider type if non-empty. |
+| `creatorLoginName` | `string \| null` | No | The login name for the creator of the webhook endpoint. In some cases, such as webhooks created with an OAuth client, this can be blank. |
+| `created` | `string \| null` | No | The time the webhook endpoint was created. |
+| `lastModified` | `string \| null` | No | The time the webhook endpoint was last modified. |
+| `subscriptions` | `string[] \| null` | No | The list of subscribed events that trigger POST requests to the configured endpoint URL. Learn more about [webhook events](https://tailscale.com/docs/features/webhooks#events). |
+| `secret` | `string \| null` | No | The webhook secret associated with the endpoint. Only populated on creation or when the secret is rotated. This secret is used for generating the `Tailscale-Webhook-Signature` header in requests sent to the endpoint URL. Learn more about [verifying webhook event signatures](https://tailscale.com/docs/features/webhooks#verifying-an-event-signature). |
+
+
+
+---
+

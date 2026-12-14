@@ -1,0 +1,162 @@
+---
+title: "GetResponse API: Tags"
+sidebarTitle: "Tags"
+description: "GetResponse API reference for Tags: 4 `getresponse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GetResponse API reference](/plugins/getresponse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tags.create`
+
+Add a new tag. Takes `name`.
+
+**Risk:** `write`
+
+```ts
+await corsair.getresponse.api.tags.create({ name: 'Mój tag-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The tag name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagId` | `string \| null` | No | The tag ID. |
+| `createdAt` | `string \| null` | No | — |
+| `name` | `string \| null` | No | The tag name |
+| `color` | `string \| null` | No | The tag color (deprecated) |
+
+
+
+---
+
+## delete
+
+`tags.delete`
+
+Delete tag by ID. Takes `tagId`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.getresponse.api.tags.delete({ tagId: 'vBd5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagId` | `string` | Yes | The tag ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | GetResponse accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`tags.get`
+
+Retrieve a specific tag by its ID
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.tags.get({ tagId: 'vBd5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagId` | `string` | Yes | Unique identifier of the tag. You can retrieve this ID from the [list of tags](https://apireference.getresponse.com/#operation/getTagsList) field: `tagId` |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagId` | `string \| null` | No | The tag ID. |
+| `createdAt` | `string \| null` | No | — |
+| `name` | `string \| null` | No | The tag name |
+| `color` | `string \| null` | No | The tag color (deprecated) |
+
+
+
+---
+
+## list
+
+`tags.list`
+
+Provides a list of tags.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.tags.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query[name]` | `string` | No | Search tags by name |
+| `query[createdAt][from]` | `string \| string` | No | — |
+| `query[createdAt][to]` | `string \| string` | No | — |
+| `sort[createdAt]` | `ASC \| DESC` | No | — |
+| `sort[name]` | `ASC \| DESC` | No | — |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `perPage` | `number` | No | Requested number of results per page |
+| `page` | `number` | No | Page number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of the list. |
+| `currentPage` | `number` | No | The page this is (GetResponse's `CurrentPage` header). |
+| `totalPages` | `number` | No | How many pages the list has at this `perPage` (`TotalPages` header). |
+| `totalCount` | `number` | No | How many items the list holds in all (`TotalCount` header). |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  tagId?: string | null,
+  href?: string | null,
+  createdAt?: string | null,
+  name?: string | null,
+  color?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

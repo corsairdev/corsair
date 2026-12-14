@@ -1,0 +1,332 @@
+---
+title: "beehiiv API: Newsletter Lists"
+sidebarTitle: "Newsletter Lists"
+description: "beehiiv API reference for Newsletter Lists: 5 `beehiiv.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [beehiiv API reference](/plugins/beehiiv/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`newsletterLists.create`
+
+Create newsletter list &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: newsletter_lists:write&lt;/Badge&gt;.
+
+**Risk:** `write`
+
+```ts
+await corsair.beehiiv.api.newsletterLists.create({ publicationId: 'pub_00000000-0000-0000-0000-000000000000', name: 'Weekly Digest' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `name` | `string` | Yes | The name of the newsletter list. |
+| `description` | `string \| null` | No | A description of the newsletter list. |
+| `slug` | `string \| null` | No | A unique slug for the newsletter list. Auto-generated from the name if not provided. |
+| `auto_subscribe` | `boolean \| null` | No | Whether new subscribers are automatically subscribed to this list. |
+| `show_in_preference_center` | `boolean \| null` | No | Whether the list appears on the subscriber Manage Preferences page, where subscribers can opt in to or out of it. Defaults to `false`. |
+| `email_settings` | `object \| null` | No | Sending identity for posts sent to this list. Each field falls back to the publication when left unset. |
+| `headers` | `Record<string, string \| null> \| null` | No | Custom email headers for posts sent to this list. Merges with publication headers at send time, with this list's values winning on a key collision. Set a value to `null` to suppress a header inherited from the publication. System-managed headers (e.g. List-Unsubscribe, X-SMTPAPI) cannot be overridden. Headers SendGrid reserves, such as From, Reply-To and Subject, are rejected. |
+| `utm_source` | `string \| null` | No | The utm_source appended to links in posts sent to this list. |
+| `utm_medium` | `string \| null` | No | The utm_medium appended to links in posts sent to this list. |
+| `utm_campaign` | `string \| null` | No | The utm_campaign appended to links in posts sent to this list. |
+| `utm_params_enabled` | `boolean \| null` | No | Whether UTM parameters are appended to links in posts sent to this list. Omit to inherit from the publication. |
+| `tier_ids` | `string[] \| null` | No | The prefixed IDs of the paid tiers that gate this list. Only subscribers on one of these tiers can see and join the list from the Manage Preferences page. Each tier must belong to the publication. Tier gating is in beta and this field is ignored until it has been enabled for the publication. |
+
+<AccordionGroup>
+<Accordion title="email_settings full type">
+
+```text
+{
+  from_address?: string | null,
+  reply_to_address?: string | null,
+  sender_name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  slug?: string | null,
+  description?: string | null | null,
+  status?: string | null,
+  auto_subscribe?: boolean | null,
+  show_in_preference_center?: boolean | null,
+  subscriber_count?: number | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  from_address?: string | null | null,
+  reply_to_address?: string | null | null,
+  sender_name?: string | null | null,
+  headers?: Record<string, string | null> | null | null,
+  utm_source?: string | null | null,
+  utm_medium?: string | null | null,
+  utm_campaign?: string | null | null,
+  utm_params_enabled?: boolean | null | null,
+  tier_ids?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`newsletterLists.delete`
+
+Delete newsletter list &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: newsletter_lists:write&lt;/Badge&gt;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.beehiiv.api.newsletterLists.delete({ publicationId: 'pub_00000000-0000-0000-0000-000000000000', newsletterListId: 'nl_list_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `newsletterListId` | `string` | Yes | The prefixed ID of the newsletter list. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`newsletterLists.get`
+
+Get newsletter list &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: newsletter_lists:read&lt;/Badge&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.beehiiv.api.newsletterLists.get({ publicationId: 'pub_00000000-0000-0000-0000-000000000000', newsletterListId: 'nl_list_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `newsletterListId` | `string` | Yes | The prefixed ID of the newsletter list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  slug?: string | null,
+  description?: string | null | null,
+  status?: string | null,
+  auto_subscribe?: boolean | null,
+  show_in_preference_center?: boolean | null,
+  subscriber_count?: number | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  from_address?: string | null | null,
+  reply_to_address?: string | null | null,
+  sender_name?: string | null | null,
+  headers?: Record<string, string | null> | null | null,
+  utm_source?: string | null | null,
+  utm_medium?: string | null | null,
+  utm_campaign?: string | null | null,
+  utm_params_enabled?: boolean | null | null,
+  tier_ids?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`newsletterLists.list`
+
+List newsletter lists &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: newsletter_lists:read&lt;/Badge&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.beehiiv.api.newsletterLists.list({ publicationId: 'pub_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `limit` | `number \| null` | No | A limit on the number of objects to be returned. The limit can range between 1 and 100, and the default is 10. |
+| `page` | `number \| null` | No | Pagination returns the results in pages. Each page contains the number of results specified by the `limit` (default: 10).&lt;br&gt;If not specified, results 1-10 from page 1 will be returned. |
+| `direction` | `asc \| desc \| null` | No | The direction of the request. Defaults to `asc`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `limit` | `number \| null` | No | The limit placed on the results. If no limit was specified in the request, this defaults to 10. |
+| `page` | `number \| null` | No | The page number the results are from. If no page was specified in the request, this defaults to page 1. |
+| `total_results` | `number \| null` | No | The total number of results from all pages. |
+| `total_pages` | `number \| null` | No | The total number of pages. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  slug?: string | null,
+  description?: string | null | null,
+  status?: string | null,
+  auto_subscribe?: boolean | null,
+  show_in_preference_center?: boolean | null,
+  subscriber_count?: number | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  from_address?: string | null | null,
+  reply_to_address?: string | null | null,
+  sender_name?: string | null | null,
+  headers?: Record<string, string | null> | null | null,
+  utm_source?: string | null | null,
+  utm_medium?: string | null | null,
+  utm_campaign?: string | null | null,
+  utm_params_enabled?: boolean | null | null,
+  tier_ids?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`newsletterLists.update`
+
+Update newsletter list &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: newsletter_lists:write&lt;/Badge&gt;.
+
+**Risk:** `write`
+
+```ts
+await corsair.beehiiv.api.newsletterLists.update({ publicationId: 'pub_00000000-0000-0000-0000-000000000000', newsletterListId: 'nl_list_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `newsletterListId` | `string` | Yes | The prefixed ID of the newsletter list. |
+| `name` | `string \| null` | No | The name of the newsletter list. |
+| `description` | `string \| null` | No | A description of the newsletter list. |
+| `slug` | `string \| null` | No | A unique slug for the newsletter list. |
+| `auto_subscribe` | `boolean \| null` | No | Whether new subscribers are automatically subscribed to this list. |
+| `show_in_preference_center` | `boolean \| null` | No | Whether the list appears on the subscriber Manage Preferences page, where subscribers can opt in to or out of it. Archived lists cannot be shown; archiving a list hides it. |
+| `status` | `active \| archived \| null` | No | Valid status values when updating a newsletter list. draft is not permitted. |
+| `email_settings` | `object \| null` | No | Sending identity for posts sent to this list. Each field falls back to the publication when left unset. |
+| `headers` | `Record<string, string \| null> \| null` | No | Custom email headers for posts sent to this list. When provided, this replaces all existing headers on the list. Merges with publication headers at send time, with this list's values winning on a key collision. Set a value to `null` to suppress a header inherited from the publication. System-managed headers (e.g. List-Unsubscribe, X-SMTPAPI) cannot be overridden. Headers SendGrid reserves, such as From, Reply-To and Subject, are rejected. |
+| `utm_source` | `string \| null` | No | The utm_source appended to links in posts sent to this list. |
+| `utm_medium` | `string \| null` | No | The utm_medium appended to links in posts sent to this list. |
+| `utm_campaign` | `string \| null` | No | The utm_campaign appended to links in posts sent to this list. |
+| `utm_params_enabled` | `boolean \| null` | No | Whether UTM parameters are appended to links in posts sent to this list. When left unset on the list, falls back to the publication. |
+| `tier_ids` | `string[] \| null` | No | The prefixed IDs of the paid tiers that gate this list. When provided, this replaces the list's gating tiers. Pass an empty array to open the list to everyone, and omit it or pass null to leave the tiers unchanged. Each tier must belong to the publication. Tier gating is in beta and this field is ignored until it has been enabled for the publication. |
+
+<AccordionGroup>
+<Accordion title="email_settings full type">
+
+```text
+{
+  from_address?: string | null,
+  reply_to_address?: string | null,
+  sender_name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  slug?: string | null,
+  description?: string | null | null,
+  status?: string | null,
+  auto_subscribe?: boolean | null,
+  show_in_preference_center?: boolean | null,
+  subscriber_count?: number | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  from_address?: string | null | null,
+  reply_to_address?: string | null | null,
+  sender_name?: string | null | null,
+  headers?: Record<string, string | null> | null | null,
+  utm_source?: string | null | null,
+  utm_medium?: string | null | null,
+  utm_campaign?: string | null | null,
+  utm_params_enabled?: boolean | null | null,
+  tier_ids?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,699 @@
+---
+title: "Auth0 API: Network Acls"
+sidebarTitle: "Network Acls"
+description: "Auth0 API reference for Network Acls: 6 `auth0.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Auth0 API reference](/plugins/auth0/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`networkAcls.create`
+
+Create Access Control List.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.networkAcls.create({
+	description: 'Support portal access for workspace administrators.',
+	active: true,
+	rule: {
+		action: {},
+		scope: 'management',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string` | Yes | — |
+| `active` | `boolean` | Yes | Indicates whether or not this access control list is actively being used |
+| `priority` | `number` | No | Indicates the order in which the ACL will be evaluated relative to other ACL rules. |
+| `rule` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rule full type">
+
+```text
+{
+  action: {
+    block?: true,
+    allow?: true,
+    log?: true,
+    redirect?: true,
+    redirect_uri?: string
+  },
+  match?: {
+    asns?: number[],
+    auth0_managed?: string[],
+    geo_country_codes?: string[],
+    geo_subdivision_codes?: string[],
+    ipv4_cidrs?: (string | string)[],
+    ipv6_cidrs?: (string | string)[],
+    ja3_fingerprints?: string[],
+    ja4_fingerprints?: string[],
+    user_agents?: string[],
+    hostnames?: string[],
+    connecting_ipv4_cidrs?: (string | string)[],
+    connecting_ipv6_cidrs?: (string | string)[],
+    http_message_signature?: {
+      keys: {
+        id: string
+      }[]
+    }
+  },
+  not_match?: {
+    asns?: number[],
+    auth0_managed?: string[],
+    geo_country_codes?: string[],
+    geo_subdivision_codes?: string[],
+    ipv4_cidrs?: (string | string)[],
+    ipv6_cidrs?: (string | string)[],
+    ja3_fingerprints?: string[],
+    ja4_fingerprints?: string[],
+    user_agents?: string[],
+    hostnames?: string[],
+    connecting_ipv4_cidrs?: (string | string)[],
+    connecting_ipv6_cidrs?: (string | string)[],
+    http_message_signature?: {
+      keys: {
+        id: string
+      }[]
+    }
+  },
+  match_all?: true,
+  scope: management | authentication | tenant | dynamic_client_registration
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## delete
+
+`networkAcls.delete`
+
+Delete Access Control List.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.networkAcls.delete({ id: 'nacl_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the ACL to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`networkAcls.get`
+
+Get a specific access control list entry for a tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.networkAcls.get({ id: 'nacl_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the access control list to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `priority` | `number \| null` | No | — |
+| `rule` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | The timestamp when the Network ACL Configuration was created |
+| `updated_at` | `string \| null` | No | The timestamp when the Network ACL Configuration was last updated |
+
+<AccordionGroup>
+<Accordion title="rule full type">
+
+```text
+{
+  action?: {
+    block?: boolean | null,
+    allow?: boolean | null,
+    log?: boolean | null,
+    redirect?: boolean | null,
+    redirect_uri?: string | null
+  } | null,
+  match?: {
+    asns?: number[] | null,
+    auth0_managed?: string[] | null,
+    geo_country_codes?: string[] | null,
+    geo_subdivision_codes?: string[] | null,
+    ipv4_cidrs?: (string | string)[] | null,
+    ipv6_cidrs?: (string | string)[] | null,
+    ja3_fingerprints?: string[] | null,
+    ja4_fingerprints?: string[] | null,
+    user_agents?: string[] | null,
+    hostnames?: string[] | null,
+    connecting_ipv4_cidrs?: (string | string)[] | null,
+    connecting_ipv6_cidrs?: (string | string)[] | null,
+    http_message_signature?: {
+      keys?: {
+        id?: string | null
+      }[] | null
+    } | null
+  } | null,
+  not_match?: {
+    asns?: number[] | null,
+    auth0_managed?: string[] | null,
+    geo_country_codes?: string[] | null,
+    geo_subdivision_codes?: string[] | null,
+    ipv4_cidrs?: (string | string)[] | null,
+    ipv6_cidrs?: (string | string)[] | null,
+    ja3_fingerprints?: string[] | null,
+    ja4_fingerprints?: string[] | null,
+    user_agents?: string[] | null,
+    hostnames?: string[] | null,
+    connecting_ipv4_cidrs?: (string | string)[] | null,
+    connecting_ipv6_cidrs?: (string | string)[] | null,
+    http_message_signature?: {
+      keys?: {
+        id?: string | null
+      }[] | null
+    } | null
+  } | null,
+  match_all?: boolean | null,
+  scope?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`networkAcls.list`
+
+Get all access control list entries for a tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.networkAcls.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Use this field to request a specific page of the list results. |
+| `per_page` | `number` | No | The amount of results per page. |
+| `include_totals` | `boolean` | No | Return results inside an object that contains the total result count (true) or as a direct array of results (false, default). |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  network_acls?: {
+    id?: string | null,
+    description?: string | null,
+    active?: boolean | null,
+    priority?: number | null,
+    rule?: {
+      action?: {
+        block?: boolean | null,
+        allow?: boolean | null,
+        log?: boolean | null,
+        redirect?: boolean | null,
+        redirect_uri?: string | null
+      } | null,
+      match?: {
+        asns?: number[] | null,
+        auth0_managed?: string[] | null,
+        geo_country_codes?: string[] | null,
+        geo_subdivision_codes?: string[] | null,
+        ipv4_cidrs?: (string | string)[] | null,
+        ipv6_cidrs?: (string | string)[] | null,
+        ja3_fingerprints?: string[] | null,
+        ja4_fingerprints?: string[] | null,
+        user_agents?: string[] | null,
+        hostnames?: string[] | null,
+        connecting_ipv4_cidrs?: (string | string)[] | null,
+        connecting_ipv6_cidrs?: (string | string)[] | null,
+        http_message_signature?: {
+          keys?: {
+            id?: string | null
+          }[] | null
+        } | null
+      } | null,
+      not_match?: {
+        asns?: number[] | null,
+        auth0_managed?: string[] | null,
+        geo_country_codes?: string[] | null,
+        geo_subdivision_codes?: string[] | null,
+        ipv4_cidrs?: (string | string)[] | null,
+        ipv6_cidrs?: (string | string)[] | null,
+        ja3_fingerprints?: string[] | null,
+        ja4_fingerprints?: string[] | null,
+        user_agents?: string[] | null,
+        hostnames?: string[] | null,
+        connecting_ipv4_cidrs?: (string | string)[] | null,
+        connecting_ipv6_cidrs?: (string | string)[] | null,
+        http_message_signature?: {
+          keys?: {
+            id?: string | null
+          }[] | null
+        } | null
+      } | null,
+      match_all?: boolean | null,
+      scope?: string | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  start?: number | null,
+  limit?: number | null,
+  total?: number | null
+} | {
+  id?: string | null,
+  description?: string | null,
+  active?: boolean | null,
+  priority?: number | null,
+  rule?: {
+    action?: {
+      block?: boolean | null,
+      allow?: boolean | null,
+      log?: boolean | null,
+      redirect?: boolean | null,
+      redirect_uri?: string | null
+    } | null,
+    match?: {
+      asns?: number[] | null,
+      auth0_managed?: string[] | null,
+      geo_country_codes?: string[] | null,
+      geo_subdivision_codes?: string[] | null,
+      ipv4_cidrs?: (string | string)[] | null,
+      ipv6_cidrs?: (string | string)[] | null,
+      ja3_fingerprints?: string[] | null,
+      ja4_fingerprints?: string[] | null,
+      user_agents?: string[] | null,
+      hostnames?: string[] | null,
+      connecting_ipv4_cidrs?: (string | string)[] | null,
+      connecting_ipv6_cidrs?: (string | string)[] | null,
+      http_message_signature?: {
+        keys?: {
+          id?: string | null
+        }[] | null
+      } | null
+    } | null,
+    not_match?: {
+      asns?: number[] | null,
+      auth0_managed?: string[] | null,
+      geo_country_codes?: string[] | null,
+      geo_subdivision_codes?: string[] | null,
+      ipv4_cidrs?: (string | string)[] | null,
+      ipv6_cidrs?: (string | string)[] | null,
+      ja3_fingerprints?: string[] | null,
+      ja4_fingerprints?: string[] | null,
+      user_agents?: string[] | null,
+      hostnames?: string[] | null,
+      connecting_ipv4_cidrs?: (string | string)[] | null,
+      connecting_ipv6_cidrs?: (string | string)[] | null,
+      http_message_signature?: {
+        keys?: {
+          id?: string | null
+        }[] | null
+      } | null
+    } | null,
+    match_all?: boolean | null,
+    scope?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replace
+
+`networkAcls.replace`
+
+Update Access Control List.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.networkAcls.replace({
+	id: 'nacl_0000000000000001',
+	description: 'Support portal access for workspace administrators.',
+	active: true,
+	rule: {
+		action: {},
+		scope: 'management',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the ACL to update. |
+| `description` | `string` | Yes | — |
+| `active` | `boolean` | Yes | Indicates whether or not this access control list is actively being used |
+| `priority` | `number` | No | Indicates the order in which the ACL will be evaluated relative to other ACL rules. |
+| `rule` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rule full type">
+
+```text
+{
+  action: {
+    block?: true,
+    allow?: true,
+    log?: true,
+    redirect?: true,
+    redirect_uri?: string
+  },
+  match?: {
+    asns?: number[],
+    auth0_managed?: string[],
+    geo_country_codes?: string[],
+    geo_subdivision_codes?: string[],
+    ipv4_cidrs?: (string | string)[],
+    ipv6_cidrs?: (string | string)[],
+    ja3_fingerprints?: string[],
+    ja4_fingerprints?: string[],
+    user_agents?: string[],
+    hostnames?: string[],
+    connecting_ipv4_cidrs?: (string | string)[],
+    connecting_ipv6_cidrs?: (string | string)[],
+    http_message_signature?: {
+      keys: {
+        id: string
+      }[]
+    }
+  },
+  not_match?: {
+    asns?: number[],
+    auth0_managed?: string[],
+    geo_country_codes?: string[],
+    geo_subdivision_codes?: string[],
+    ipv4_cidrs?: (string | string)[],
+    ipv6_cidrs?: (string | string)[],
+    ja3_fingerprints?: string[],
+    ja4_fingerprints?: string[],
+    user_agents?: string[],
+    hostnames?: string[],
+    connecting_ipv4_cidrs?: (string | string)[],
+    connecting_ipv6_cidrs?: (string | string)[],
+    http_message_signature?: {
+      keys: {
+        id: string
+      }[]
+    }
+  },
+  match_all?: true,
+  scope: management | authentication | tenant | dynamic_client_registration
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `priority` | `number \| null` | No | — |
+| `rule` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | The timestamp when the Network ACL Configuration was created |
+| `updated_at` | `string \| null` | No | The timestamp when the Network ACL Configuration was last updated |
+
+<AccordionGroup>
+<Accordion title="rule full type">
+
+```text
+{
+  action?: {
+    block?: boolean | null,
+    allow?: boolean | null,
+    log?: boolean | null,
+    redirect?: boolean | null,
+    redirect_uri?: string | null
+  } | null,
+  match?: {
+    asns?: number[] | null,
+    auth0_managed?: string[] | null,
+    geo_country_codes?: string[] | null,
+    geo_subdivision_codes?: string[] | null,
+    ipv4_cidrs?: (string | string)[] | null,
+    ipv6_cidrs?: (string | string)[] | null,
+    ja3_fingerprints?: string[] | null,
+    ja4_fingerprints?: string[] | null,
+    user_agents?: string[] | null,
+    hostnames?: string[] | null,
+    connecting_ipv4_cidrs?: (string | string)[] | null,
+    connecting_ipv6_cidrs?: (string | string)[] | null,
+    http_message_signature?: {
+      keys?: {
+        id?: string | null
+      }[] | null
+    } | null
+  } | null,
+  not_match?: {
+    asns?: number[] | null,
+    auth0_managed?: string[] | null,
+    geo_country_codes?: string[] | null,
+    geo_subdivision_codes?: string[] | null,
+    ipv4_cidrs?: (string | string)[] | null,
+    ipv6_cidrs?: (string | string)[] | null,
+    ja3_fingerprints?: string[] | null,
+    ja4_fingerprints?: string[] | null,
+    user_agents?: string[] | null,
+    hostnames?: string[] | null,
+    connecting_ipv4_cidrs?: (string | string)[] | null,
+    connecting_ipv6_cidrs?: (string | string)[] | null,
+    http_message_signature?: {
+      keys?: {
+        id?: string | null
+      }[] | null
+    } | null
+  } | null,
+  match_all?: boolean | null,
+  scope?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`networkAcls.update`
+
+Partial Update for an Access Control List.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.networkAcls.update({ id: 'nacl_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the ACL to update. |
+| `description` | `string` | No | — |
+| `active` | `boolean` | No | Indicates whether or not this access control list is actively being used |
+| `priority` | `number` | No | Indicates the order in which the ACL will be evaluated relative to other ACL rules. |
+| `rule` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="rule full type">
+
+```text
+{
+  action: {
+    block?: true,
+    allow?: true,
+    log?: true,
+    redirect?: true,
+    redirect_uri?: string
+  },
+  match?: {
+    asns?: number[],
+    auth0_managed?: string[],
+    geo_country_codes?: string[],
+    geo_subdivision_codes?: string[],
+    ipv4_cidrs?: (string | string)[],
+    ipv6_cidrs?: (string | string)[],
+    ja3_fingerprints?: string[],
+    ja4_fingerprints?: string[],
+    user_agents?: string[],
+    hostnames?: string[],
+    connecting_ipv4_cidrs?: (string | string)[],
+    connecting_ipv6_cidrs?: (string | string)[],
+    http_message_signature?: {
+      keys: {
+        id: string
+      }[]
+    }
+  },
+  not_match?: {
+    asns?: number[],
+    auth0_managed?: string[],
+    geo_country_codes?: string[],
+    geo_subdivision_codes?: string[],
+    ipv4_cidrs?: (string | string)[],
+    ipv6_cidrs?: (string | string)[],
+    ja3_fingerprints?: string[],
+    ja4_fingerprints?: string[],
+    user_agents?: string[],
+    hostnames?: string[],
+    connecting_ipv4_cidrs?: (string | string)[],
+    connecting_ipv6_cidrs?: (string | string)[],
+    http_message_signature?: {
+      keys: {
+        id: string
+      }[]
+    }
+  },
+  match_all?: true,
+  scope: management | authentication | tenant | dynamic_client_registration
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `priority` | `number \| null` | No | — |
+| `rule` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | The timestamp when the Network ACL Configuration was created |
+| `updated_at` | `string \| null` | No | The timestamp when the Network ACL Configuration was last updated |
+
+<AccordionGroup>
+<Accordion title="rule full type">
+
+```text
+{
+  action?: {
+    block?: boolean | null,
+    allow?: boolean | null,
+    log?: boolean | null,
+    redirect?: boolean | null,
+    redirect_uri?: string | null
+  } | null,
+  match?: {
+    asns?: number[] | null,
+    auth0_managed?: string[] | null,
+    geo_country_codes?: string[] | null,
+    geo_subdivision_codes?: string[] | null,
+    ipv4_cidrs?: (string | string)[] | null,
+    ipv6_cidrs?: (string | string)[] | null,
+    ja3_fingerprints?: string[] | null,
+    ja4_fingerprints?: string[] | null,
+    user_agents?: string[] | null,
+    hostnames?: string[] | null,
+    connecting_ipv4_cidrs?: (string | string)[] | null,
+    connecting_ipv6_cidrs?: (string | string)[] | null,
+    http_message_signature?: {
+      keys?: {
+        id?: string | null
+      }[] | null
+    } | null
+  } | null,
+  not_match?: {
+    asns?: number[] | null,
+    auth0_managed?: string[] | null,
+    geo_country_codes?: string[] | null,
+    geo_subdivision_codes?: string[] | null,
+    ipv4_cidrs?: (string | string)[] | null,
+    ipv6_cidrs?: (string | string)[] | null,
+    ja3_fingerprints?: string[] | null,
+    ja4_fingerprints?: string[] | null,
+    user_agents?: string[] | null,
+    hostnames?: string[] | null,
+    connecting_ipv4_cidrs?: (string | string)[] | null,
+    connecting_ipv6_cidrs?: (string | string)[] | null,
+    http_message_signature?: {
+      keys?: {
+        id?: string | null
+      }[] | null
+    } | null
+  } | null,
+  match_all?: boolean | null,
+  scope?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

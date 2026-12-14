@@ -1,0 +1,431 @@
+---
+title: "Google Merchant Center API: Accounts"
+sidebarTitle: "Accounts"
+description: "Google Merchant Center API reference for Accounts: 7 `googlemerchantcenter.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Google Merchant Center API reference](/plugins/googlemerchantcenter/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createAndConfigure
+
+`accounts.createAndConfigure`
+
+Creates a Merchant Center account with additional configuration. Adds the user that makes the request as an admin for the new account. For step-by-step instructions, see [Create accounts](https://developers.google.com/merchant/api/guides/accounts/create-accounts).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlemerchantcenter.api.accounts.createAndConfigure({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  setAlias?: {
+    accountIdAlias: string,
+    provider: string
+  }[],
+  account: {
+    adultContent?: boolean,
+    name?: string,
+    accountName: string,
+    timeZone: {
+      version?: string,
+      id?: string
+    },
+    languageCode: string
+  },
+  service: {
+    provider: string,
+    productsManagement?: {
+    },
+    externalAccountId?: string,
+    accountManagement?: {
+    },
+    campaignsManagement?: {
+    },
+    accountAggregation?: {
+    },
+    comparisonShopping?: {
+    }
+  }[],
+  user?: {
+    userId: string,
+    user?: {
+      name?: string,
+      accessRights: (ACCESS_RIGHT_UNSPECIFIED | STANDARD | READ_ONLY | ADMIN | PERFORMANCE_REPORTING | API_DEVELOPER)[]
+    },
+    verificationMailSettings?: {
+      verificationMailMode?: VERIFICATION_MAIL_MODE_UNSPECIFIED | SEND_VERIFICATION_MAIL | SUPPRESS_VERIFICATION_MAIL
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adultContent` | `boolean \| null` | No | — |
+| `homePageUri` | `string \| null` | No | — |
+| `accountId` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `accountName` | `string \| null` | No | — |
+| `timeZone` | `object \| null` | No | — |
+| `testAccount` | `boolean \| null` | No | — |
+| `languageCode` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="timeZone full type">
+
+```text
+{
+  version?: string | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTestAccount
+
+`accounts.createTestAccount`
+
+Creates a Merchant Center test account. Test accounts are intended for development and testing purposes, such as validating API integrations or new feature behavior. Key characteristics and limitations of test accounts: - Immutable Type: A test account cannot be converted into a regular (live) Merchant Center account. Likewise, a regular account cannot be converted into a test account. - Non-Serving Products: Any products, offers, or data created within a test account will not be published or made visible to end-users on any Google surfaces. They are strictly for testing environments. - Separate Environment: Test accounts operate in a sandbox-like manner, isolated from live serving and real user traffic. For more information, see [Create test accounts](https://developers.google.com/merchant/api/guides/accounts/test-accounts).
+
+**Risk:** `write`
+
+```ts
+await corsair.googlemerchantcenter.api.accounts.createTestAccount({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  adultContent?: boolean,
+  name?: string,
+  accountName: string,
+  timeZone: {
+    version?: string,
+    id?: string
+  },
+  languageCode: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adultContent` | `boolean \| null` | No | — |
+| `homePageUri` | `string \| null` | No | — |
+| `accountId` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `accountName` | `string \| null` | No | — |
+| `timeZone` | `object \| null` | No | — |
+| `testAccount` | `boolean \| null` | No | — |
+| `languageCode` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="timeZone full type">
+
+```text
+{
+  version?: string | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`accounts.delete`
+
+Deletes the specified account regardless of its type: standalone, advanced account or sub-account. Deleting an advanced account leads to the deletion of all of its sub-accounts. This also deletes the account's [developer registration entity](https://developers.google.com/merchant/api/reference/rest/accounts_v1/accounts.developerRegistration) and any associated GCP project to the account. Executing this method requires admin access. The deletion succeeds only if the account does not provide services to any other account and has no processed offers. You can use the `force` parameter to override this.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlemerchantcenter.api.accounts.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `force` | `boolean` | No | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`accounts.get`
+
+Retrieves an account from your Merchant Center account. After inserting, updating, or deleting an account, it may take several minutes before changes take effect.
+
+**Risk:** `read`
+
+```ts
+await corsair.googlemerchantcenter.api.accounts.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adultContent` | `boolean \| null` | No | — |
+| `homePageUri` | `string \| null` | No | — |
+| `accountId` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `accountName` | `string \| null` | No | — |
+| `timeZone` | `object \| null` | No | — |
+| `testAccount` | `boolean \| null` | No | — |
+| `languageCode` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="timeZone full type">
+
+```text
+{
+  version?: string | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`accounts.list`
+
+Note: For the `accounts.list` method, quota and limits usage are charged for each user, and not for the Merchant Center ID or the advanced account ID. To list several sub-accounts, you should use the `accounts.listSubaccounts` method, which is more suitable for advanced accounts use case. For more information, see [Filter accounts you can access](https://developers.google.com/merchant/api/guides/accounts/filter).
+
+**Risk:** `read`
+
+```ts
+await corsair.googlemerchantcenter.api.accounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageToken` | `string` | No | — |
+| `pageSize` | `number` | No | — |
+| `filter` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | — |
+| `accounts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+(
+  {
+    adultContent?: boolean | null,
+    homePageUri?: string | null,
+    accountId?: string | null,
+    name?: string | null,
+    accountName?: string | null,
+    timeZone?: {
+      version?: string | null,
+      id?: string | null
+    } | null,
+    testAccount?: boolean | null,
+    languageCode?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubaccounts
+
+`accounts.listSubaccounts`
+
+List all sub-accounts for a given advanced account. This is a convenience wrapper for the more powerful `accounts.list` method. This method will produce the same results as calling `ListsAccounts` with the following filter: `relationship(providerId={parent} AND service(type="ACCOUNT_AGGREGATION"))`
+
+**Risk:** `read`
+
+```ts
+await corsair.googlemerchantcenter.api.accounts.listSubaccounts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `string` | Yes | — |
+| `pageToken` | `string` | No | — |
+| `pageSize` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | — |
+| `accounts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+(
+  {
+    adultContent?: boolean | null,
+    homePageUri?: string | null,
+    accountId?: string | null,
+    name?: string | null,
+    accountName?: string | null,
+    timeZone?: {
+      version?: string | null,
+      id?: string | null
+    } | null,
+    testAccount?: boolean | null,
+    languageCode?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## patch
+
+`accounts.patch`
+
+Updates an account regardless of its type: standalone, advanced account or sub-account. Executing this method requires admin access.
+
+**Risk:** `write`
+
+```ts
+await corsair.googlemerchantcenter.api.accounts.patch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `updateMask` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  adultContent?: boolean,
+  name?: string,
+  accountName: string,
+  timeZone: {
+    version?: string,
+    id?: string
+  },
+  languageCode: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adultContent` | `boolean \| null` | No | — |
+| `homePageUri` | `string \| null` | No | — |
+| `accountId` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `accountName` | `string \| null` | No | — |
+| `timeZone` | `object \| null` | No | — |
+| `testAccount` | `boolean \| null` | No | — |
+| `languageCode` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="timeZone full type">
+
+```text
+{
+  version?: string | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

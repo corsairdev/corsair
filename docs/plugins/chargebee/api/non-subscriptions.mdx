@@ -1,0 +1,88 @@
+---
+title: "Chargebee API: Non Subscriptions"
+sidebarTitle: "Non Subscriptions"
+description: "Chargebee API reference for Non Subscriptions: 1 `chargebee.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## oneTimePurchase
+
+`nonSubscriptions.oneTimePurchase`
+
+One time purchase. This API is used to sync consumable, non-consumable, and non-renewing product payments in Chargebee.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chargebee.api.nonSubscriptions.oneTimePurchase({ nonSubscriptionAppId: 'example', receipt: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `nonSubscriptionAppId` | `string` | Yes | — |
+| `receipt` | `string` | Yes | **Google Play Store** : The purchase `token` taken from the Android device after successful creation of the in-app purchase. **Apple App Store** : The Base64 encoded [App Store in-app purchase receipt](https://developer.apple.com/documentation/storekit/original_api_for_in-app_purchase/validating_receipts_with_the_app_store?language=objc#overview) taken from the Apple device after successful creation of the in-app purchase. |
+| `product` | `object` | No | Parameters for product |
+| `customer` | `object` | No | Parameters for customer |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  id: string,
+  currency_code: string,
+  price: number,
+  type: consumable | non_consumable | non_renewing_subscription,
+  name?: string,
+  price_in_decimal?: string
+}
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string,
+  email?: string,
+  first_name?: string,
+  last_name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `non_subscription` | `object \| null` | No | **Important:** * We've stopped giving access to the legacy solution due to the limitations mentioned [here](https://www.chargebee.com/docs/billing/2.0/mobile-subscriptions/mobile-subscriptions-limitations). Please [request access](https://app.chargebee.com/login?forward=https://app.chargebee.com/request_access/omnichannel-subscription&ref=feature) for enabling the new [Omnichannel Subscriptions](/docs/api/recorded_purchases/recorded-purchase-object) solution. * These APIs operate asynchronously. When you receive a successful response code from an API call, it indicates only the successful submission of your request, not the completion of the operation. Using the Non-Subscription resource, you can track one-time payments made for consumable, non-consumable, and non-renewing products in Chargebee. Call this API to notify Chargebee of non-subscription purchases made at stores. |
+
+<AccordionGroup>
+<Accordion title="non_subscription full type">
+
+```text
+{
+  invoice_id?: string | null,
+  customer_id?: string | null,
+  charge_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

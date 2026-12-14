@@ -1,0 +1,194 @@
+---
+title: "Checkr API: Hierarchy"
+sidebarTitle: "Hierarchy"
+description: "Checkr API reference for Hierarchy: 4 `checkr.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Checkr API reference](/plugins/checkr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addNodes
+
+`hierarchy.addNodes`
+
+Add nodes to a hierarchy. Adds new nodes to an existing Account Hierarchy. This endpoint creates the nodes synchronously. Needs approval: it adds nodes to the account hierarchy that scopes access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkr.api.hierarchy.addNodes({
+	nodes: [{ name: 'Acme Staffing', custom_id: 'zpy8orej4r614ize' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  name: string,
+  custom_id: string,
+  tier?: string,
+  parent_custom_id?: string,
+  packages?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| number`
+
+
+---
+
+## get
+
+`hierarchy.get`
+
+Retrieve Hierarchy (Deprecated). Note: This endpoint is _deprecated_ and will no longer be supported. Please use the new List existing Nodes (docs.checkr.com/apis/openapi/nodes/nodeslist) endpoint instead. Retrieves the current Hierarchy for the Account. Returns the account hierarchy in its entirety, or from a specific node to its children. The returned JSON object will include the Packages assigned to each node in the dashboard. This is useful for building UIs that truncate the list of Packages displayed to a requester, or display only the nodes that are relevant to the requester. Output is arranged hierarchically, with child nodes accessible through the parent node. Customers without large hierarchy mode enabled who do not specify pagination parameters will be returned the entire hierarchy.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.hierarchy.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node_custom_ids` | `string[]` | No | An array of `custom_ids` for the nodes to return. Returns the portion(s) of the Account Hierarchy matching the input nodes and their descendants. |
+| `page` | `number \| null` | No | Specifies the page to retrieve. The default page is 1. |
+| `per_page` | `number \| null` | No | Indicates how many nodes each page should contain. The default per_page value is 20. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sync_id` | `string \| number \| null` | No | The `uri_name` of the Account, plus a randomly generated hexadecimal ID, linked with a hyphen. |
+| `time` | `string \| number \| null` | No | The date and time at which the ingestion job began. |
+| `nodes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  name?: string | number | null,
+  custom_id?: string | number | null,
+  tier?: string | number | null,
+  children?: {
+    name?: string | number | null,
+    custom_id?: string | number | null,
+    tier?: string | number | null,
+    children?: (recursive)[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatus
+
+`hierarchy.getStatus`
+
+Retrieve Hierarchy update status. Returns the status of the latest Hierarchy ingestion request. This call requires no input, and is provided as a means to determine the progress of an asynchronous `POST /hierarchy` request.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.hierarchy.getStatus({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hierarchy_present` | `boolean \| null` | No | If `true`, a valid hierarchy exists for the account. |
+| `hierarchy_pending` | `boolean \| null` | No | If `true`, a hierarchy ingestion request is currently processing. |
+| `latest_ingestion` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="latest_ingestion full type">
+
+```text
+{
+  sync_id?: string | number | null,
+  time?: string | number | null,
+  successful?: boolean | null,
+  errors?: (string | number)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`hierarchy.replace`
+
+Create Hierarchy. Creates a new or replaces an existing Account Hierarchy. The Hierarchy endpoint performs ingestion asynchronously. Check the status of the ingestion by calling `GET /v1/hierarchy/status`. Once ingested, use the Checkr Dashboard to assign your nodes to Packages, PAMs, and Users. Needs approval: it replaces the account hierarchy that scopes who can order and see which checks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkr.api.hierarchy.replace({
+	nodes: [{ name: 'Acme Staffing', custom_id: 'zpy8orej4r614ize' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  name: string,
+  custom_id: string,
+  tier?: string,
+  parent_custom_id?: string,
+  packages?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sync_id` | `string \| number \| null` | No | The `uri_name` of the Account, plus a randomly generated hexadecimal ID, linked with a hyphen. |
+| `time` | `string \| number \| null` | No | The date and time at which the ingestion job began. |
+
+
+
+---
+

@@ -1,0 +1,157 @@
+---
+title: "Checkout.com API: Transfers"
+sidebarTitle: "Transfers"
+description: "Checkout.com API reference for Transfers: 2 `checkoutcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Checkout.com API reference](/plugins/checkoutcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`transfers.create`
+
+Initiate a transfer of funds from source entity to destination entity. Moves funds between Checkout.com entities (commission, promotion or refund). Pass `idempotency_key` (required) so a retry never moves the money twice. Amounts are in the currency's minor unit (`6540` is 65.40 USD; zero-decimal currencies such as JPY use whole units).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.checkoutcom.api.transfers.create({
+	idempotency_key: 'transfer-5023-attempt-1',
+	transfer_type: 'commission',
+	source: { id: 'ent_w4jelhppmfiufdnatam37wrfc4', amount: 100 },
+	destination: { id: 'ent_6akzqy4nonquqiqc5kbbdkrmqq' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | Yes | An idempotency key for safely retrying transfer requests |
+| `reference` | `string` | No | A reference you can use later to identify this transfer |
+| `transfer_type` | `commission \| promotion \| refund` | Yes | The type of transfer |
+| `source` | `object` | Yes | — |
+| `destination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  id?: string,
+  amount?: number,
+  currency?: string
+}
+```
+</Accordion>
+
+<Accordion title="destination full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The `id` representing the initiated transfer. |
+| `status` | `string \| null` | No | The current state of the initiated transfer. |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`transfers.get`
+
+Retrieve transfer details using the transfer identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkoutcom.api.transfers.get({ id: 'tra_y3oqhf46pyzuxjbcn2giaqnb4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The transfer identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The transfer identifier |
+| `reference` | `string \| null` | No | A unique reference used to identify this transfer |
+| `status` | `string \| null` | No | The current state of the initiated transfer. |
+| `transfer_type` | `string \| null` | No | The type of transfer |
+| `requested_on` | `string \| null` | No | The date the transfer was requested on |
+| `reason_codes` | `string[] \| null` | No | An optional set of reason codes describing why the transfer is in its current state |
+| `source` | `object \| null` | No | The source of the funds involved in the transfer |
+| `destination` | `object \| null` | No | The destination of the funds involved in the transfer |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  entity_id?: string | null,
+  amount?: number | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="destination full type">
+
+```text
+{
+  entity_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

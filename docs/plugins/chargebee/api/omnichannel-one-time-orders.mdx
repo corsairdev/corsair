@@ -1,0 +1,195 @@
+---
+title: "Chargebee API: Omnichannel One Time Orders"
+sidebarTitle: "Omnichannel One Time Orders"
+description: "Chargebee API reference for Omnichannel One Time Orders: 2 `chargebee.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`omnichannelOneTimeOrders.get`
+
+Retrieve a one time order. Retrieves an omnichannel_one_time_order by its Chargebee id. You can obtain the ID from: * A successful record a purchase response (linked_omnichannel_one_time_orders) * The list omnichannel one-time orders API * Omnichannel webhook events such as omnichannel_one_time_order_created.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.omnichannelOneTimeOrders.get({ omnichannelOneTimeOrderId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `omnichannelOneTimeOrderId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `omnichannel_one_time_order` | `object \| null` | No | Represents a one-time in-app product purchase from Apple App Store or Google Play Store, normalized into Chargebee's omnichannel model. Omnichannel one-time orders are typically created when you [record a purchase](/docs/api/recorded_purchases/record-a-purchase) and may be updated via store notifications (for example, refunds). Unlike subscriptions, one-time order items do not carry a recurring `status` field; cancellation is expressed via item `cancelled_at` / `cancellation_reason`. **Apple App Store** : Parent `id_at_source` is the **Transaction ID** . Nested `purchase_transaction.id_at_source` is the same Transaction ID for the purchase row. **Google Play Store** : Parent `id_at_source` is the **purchase token** . Nested `purchase_transaction.id_at_source` is the **Order ID** (`GPA....`). See [omnichannel events](/docs/api/omnichannel_events) for recording and cancel mappings, and [`omnichannel_transaction`](/docs/api/omnichannel_transactions) for price / `transacted_at` guidance. **Note:** This resource specifically represents in-app product purchases made via the Apple App Store and Google Play Store. |
+
+<AccordionGroup>
+<Accordion title="omnichannel_one_time_order full type">
+
+```text
+{
+  id?: string | null,
+  app_id?: string | null,
+  customer_id?: string | null,
+  id_at_source?: string | null,
+  origin?: string | null,
+  source?: string | null,
+  created_at?: number | null,
+  resource_version?: number | null,
+  omnichannel_one_time_order_items?: {
+    id?: string | null,
+    item_id_at_source?: string | null,
+    item_type_at_source?: string | null,
+    quantity?: number | null,
+    cancelled_at?: number | null,
+    cancellation_reason?: string | null,
+    created_at?: number | null,
+    resource_version?: number | null
+  }[] | null,
+  purchase_transaction?: {
+    id?: string | null,
+    id_at_source?: string | null,
+    app_id?: string | null,
+    price_currency?: string | null,
+    price_units?: number | null,
+    price_nanos?: number | null,
+    type?: string | null,
+    transacted_at?: number | null,
+    created_at?: number | null,
+    resource_version?: number | null,
+    linked_omnichannel_subscriptions?: {
+      omnichannel_subscription_id?: string | null
+    }[] | null,
+    linked_omnichannel_one_time_orders?: {
+      omnichannel_one_time_order_id?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`omnichannelOneTimeOrders.list`
+
+List omnichannel one time orders. Returns a list of omnichannel_one_time_order objects. Filter by customer_id or source (apple_app_store / google_play_store). Use this together with record a purchase and webhook events such as omnichannel_one_time_order_created to reconcile one-time purchases.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.omnichannelOneTimeOrders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `limit` | `number` | No | The number of resources to be returned. |
+| `offset` | `string` | No | Determines your position in the list for pagination. To ensure that the next page is retrieved correctly, always set `offset` to the value of `next_offset` obtained in the previous iteration of the API call. |
+| `source` | `object` | No | optional, enumerated string filter To filter based on OmnichannelOneTimeOrder Source. Possible values are : apple_app_store, google_play_store. **Supported operators :** is, is_not, in, not_in **Example →** *source\\[is_not\\] = "apple_app_store"* |
+| `customer_id` | `object` | No | optional, string filter Chargebee Customer External Identifier. **Supported operators :** is, is_not, starts_with **Example →** *customer_id\\[is\\] = "8gsnbYfsMLds"* |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  is?: apple_app_store | google_play_store | roku | amazon_app_store,
+  is_not?: apple_app_store | google_play_store | roku | amazon_app_store,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="customer_id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | — |
+| `next_offset` | `string \| null` | No | This attribute is returned only if more resources are present. To fetch the next set of resources use this value for the input parameter `offset`. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  omnichannel_one_time_order?: {
+    id?: string | null,
+    app_id?: string | null,
+    customer_id?: string | null,
+    id_at_source?: string | null,
+    origin?: string | null,
+    source?: string | null,
+    created_at?: number | null,
+    resource_version?: number | null,
+    omnichannel_one_time_order_items?: {
+      id?: string | null,
+      item_id_at_source?: string | null,
+      item_type_at_source?: string | null,
+      quantity?: number | null,
+      cancelled_at?: number | null,
+      cancellation_reason?: string | null,
+      created_at?: number | null,
+      resource_version?: number | null
+    }[] | null,
+    purchase_transaction?: {
+      id?: string | null,
+      id_at_source?: string | null,
+      app_id?: string | null,
+      price_currency?: string | null,
+      price_units?: number | null,
+      price_nanos?: number | null,
+      type?: string | null,
+      transacted_at?: number | null,
+      created_at?: number | null,
+      resource_version?: number | null,
+      linked_omnichannel_subscriptions?: {
+        omnichannel_subscription_id?: string | null
+      }[] | null,
+      linked_omnichannel_one_time_orders?: {
+        omnichannel_one_time_order_id?: string | null
+      }[] | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

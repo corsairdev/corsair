@@ -1,0 +1,1738 @@
+---
+title: "Okta API: Device Assurances"
+sidebarTitle: "Device Assurances"
+description: "Okta API reference for Device Assurances: 5 `okta.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Okta API reference](/plugins/okta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`deviceAssurances.create`
+
+Create a device assurance policy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.deviceAssurances.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `displayRemediationMode` | `HIDE \| SHOW` | No | Represents the remediation mode of this device assurance policy when users are denied access due to device noncompliance |
+| `gracePeriod` | `object` | No | Represents the Grace Period configuration for the device assurance policy |
+| `name` | `string` | No | Display name of the device assurance policy |
+| `platform` | `ANDROID \| CHROMEOS \| IOS \| MACOS \| WINDOWS` | No | — |
+| `_links` | `object` | No | Specifies link relations (see [Web Linking](https://www.rfc-editor.org/rfc/rfc8288)) available using the [JSON Hypertext Application Language](https://datatracker.ietf.org/doc/html/draft-kelly-json-hal-06) specification. This object is used for dynamic discovery of related resources and lifecycle operations. |
+| `diskEncryptionType` | `object` | No | — |
+| `osVersion` | `object` | No | — |
+| `osVersionConstraints` | `object[]` | No | Specifies the Windows version requirements for the assurance policy. Each requirement must correspond to a different major version (Windows 11 or Windows 10). If a requirement isn't specified for a major version, then devices on that major version satisfy the condition. There are two types of OS requirements: * **Static**: A specific Windows version requirement that doesn't change until you update the policy. A static OS Windows requirement is specified with `majorVersionConstraint` and `minimum`. * **Dynamic**: A Windows version requirement that is relative to the latest major release and security patch. A dynamic OS Windows requirement is specified with `majorVersionConstraint` and `dynamicVersionRequirement`. &gt; **Note:** Dynamic OS requirements are available only if the **Dynamic OS version compliance** [self-service EA](/openapi/okta-management/guides/release-lifecycle/#early-access-ea) feature is enabled. The `osVersionConstraints` property is only supported for the Windows platform. You can't specify both `osVersion.minimum` and `osVersionConstraints` properties at the same time. |
+| `screenLockType` | `object` | No | — |
+| `secureHardwarePresent` | `boolean` | No | — |
+| `thirdPartySignalProviders` | `object` | No | — |
+| `jailbreak` | `boolean` | No | — |
+| `callerContext` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="gracePeriod full type">
+
+```text
+{
+  expiry?: string | string,
+  type?: BY_DATE_TIME | BY_DURATION
+}
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href: string
+  }& any
+}
+```
+</Accordion>
+
+<Accordion title="diskEncryptionType full type">
+
+```text
+{
+  include?: ALL_INTERNAL_VOLUMES[]
+} | {
+  include?: (FULL | USER)[]
+}
+```
+</Accordion>
+
+<Accordion title="osVersion full type">
+
+```text
+{
+  minimum?: string
+} | {
+  dynamicVersionRequirement?: {
+    type?: MINIMUM | EXACT | EXACT_ANY_SUPPORTED,
+    distanceFromLatestMajor?: number,
+    latestSecurityPatch?: boolean
+  },
+  minimum?: string
+}
+```
+</Accordion>
+
+<Accordion title="osVersionConstraints full type">
+
+```text
+{
+  dynamicVersionRequirement?: {
+    type?: MINIMUM | EXACT | EXACT_ANY_SUPPORTED | NOT_ALLOWED,
+    distanceFromLatestMajor?: number,
+    latestSecurityPatch?: boolean
+  },
+  majorVersionConstraint: WINDOWS_11 | WINDOWS_10,
+  minimum?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="screenLockType full type">
+
+```text
+{
+  include?: (BIOMETRIC | NONE | PASSCODE)[]
+}
+```
+</Accordion>
+
+<Accordion title="thirdPartySignalProviders full type">
+
+```text
+{
+  dtc?: {
+    antivirusEnabled?: boolean,
+    browserVersion?: {
+      minimum?: string
+    },
+    builtInDnsClientEnabled?: boolean,
+    chromeRemoteDesktopAppBlocked?: boolean,
+    crowdStrikeAgentId?: string,
+    crowdStrikeCustomerId?: string,
+    deviceEnrollmentDomain?: string,
+    diskEncrypted?: boolean,
+    keyTrustLevel?: CHROME_BROWSER_HW_KEY | CHROME_BROWSER_OS_KEY,
+    osFirewall?: boolean,
+    osVersion?: {
+      minimum?: string
+    },
+    passwordProtectionWarningTrigger?: PASSWORD_PROTECTION_OFF | PASSWORD_REUSE | PHISHING_REUSE,
+    realtimeUrlCheckMode?: boolean,
+    safeBrowsingProtectionLevel?: ENHANCED_PROTECTION | NO_SAFE_BROWSING | STANDARD_PROTECTION,
+    screenLockSecured?: boolean,
+    secureBootEnabled?: boolean,
+    siteIsolationEnabled?: boolean,
+    thirdPartyBlockingEnabled?: boolean,
+    windowsMachineDomain?: string,
+    windowsUserDomain?: string
+  },
+  devicePostureIdP?: {
+    compliant?: boolean,
+    managed?: boolean
+  }
+} | {
+  dtc?: {
+    browserVersion?: {
+      minimum?: string
+    },
+    builtInDnsClientEnabled?: boolean,
+    chromeRemoteDesktopAppBlocked?: boolean,
+    deviceEnrollmentDomain?: string,
+    diskEncrypted?: boolean,
+    keyTrustLevel?: CHROME_BROWSER_HW_KEY | CHROME_BROWSER_OS_KEY,
+    osFirewall?: boolean,
+    osVersion?: {
+      minimum?: string
+    },
+    passwordProtectionWarningTrigger?: PASSWORD_PROTECTION_OFF | PASSWORD_REUSE | PHISHING_REUSE,
+    realtimeUrlCheckMode?: boolean,
+    safeBrowsingProtectionLevel?: ENHANCED_PROTECTION | NO_SAFE_BROWSING | STANDARD_PROTECTION,
+    screenLockSecured?: boolean,
+    siteIsolationEnabled?: boolean
+  },
+  devicePostureIdP?: {
+    compliant?: boolean,
+    managed?: boolean
+  }
+} | {
+  dtc?: {
+    allowScreenLock?: boolean,
+    browserVersion?: {
+      minimum?: string
+    },
+    builtInDnsClientEnabled?: boolean,
+    chromeRemoteDesktopAppBlocked?: boolean,
+    deviceEnrollmentDomain?: string,
+    diskEncrypted?: boolean,
+    keyTrustLevel?: CHROME_OS_DEVELOPER_MODE | CHROME_OS_VERIFIED_MODE,
+    managedDevice?: boolean,
+    osFirewall?: boolean,
+    osVersion?: {
+      minimum?: string
+    },
+    passwordProtectionWarningTrigger?: PASSWORD_PROTECTION_OFF | PASSWORD_REUSE | PHISHING_REUSE,
+    realtimeUrlCheckMode?: boolean,
+    safeBrowsingProtectionLevel?: ENHANCED_PROTECTION | NO_SAFE_BROWSING | STANDARD_PROTECTION,
+    screenLockSecured?: boolean,
+    siteIsolationEnabled?: boolean
+  },
+  devicePostureIdP?: {
+    compliant?: boolean,
+    managed?: boolean
+  }
+} | {
+  devicePostureIdP?: {
+    compliant?: boolean,
+    managed?: boolean
+  }
+} | {
+  androidDeviceTrust?: {
+    deviceIntegrityLevel?: MEETS_BASIC_INTEGRITY | MEETS_DEVICE_INTEGRITY | MEETS_STRONG_INTEGRITY,
+    networkProxyDisabled?: boolean,
+    playProtectVerdict?: HIGH | LOW | MEDIUM,
+    requireMajorVersionUpdate?: boolean,
+    screenLockComplexity?: HIGH | LOW | MEDIUM,
+    usbDebuggingDisabled?: boolean,
+    wifiSecured?: boolean
+  },
+  devicePostureIdP?: {
+    compliant?: boolean,
+    managed?: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="callerContext full type">
+
+```text
+{
+  managedApp?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  createdBy?: string | null,
+  createdDate?: string | null,
+  displayRemediationMode?: string | null,
+  gracePeriod?: {
+    expiry?: string | string | null,
+    type?: string | null
+  } | null,
+  id?: string | null,
+  lastUpdate?: string | null,
+  lastUpdatedBy?: string | null,
+  name?: string | null,
+  platform?: string | null,
+  _links?: {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null,
+  diskEncryptionType?: {
+    include?: string[] | null
+  } | null,
+  osVersion?: {
+    minimum?: string | null
+  } | null,
+  osVersionConstraints?: {
+    dynamicVersionRequirement?: {
+      type?: string | null,
+      distanceFromLatestMajor?: number | null,
+      latestSecurityPatch?: boolean | null
+    } | null,
+    majorVersionConstraint?: string | null,
+    minimum?: string | null
+  }[] | null,
+  screenLockType?: {
+    include?: string[] | null
+  } | null,
+  secureHardwarePresent?: boolean | null,
+  thirdPartySignalProviders?: {
+    dtc?: {
+      antivirusEnabled?: boolean | null,
+      browserVersion?: {
+        minimum?: string | null
+      } | null,
+      builtInDnsClientEnabled?: boolean | null,
+      chromeRemoteDesktopAppBlocked?: boolean | null,
+      crowdStrikeAgentId?: string | null,
+      crowdStrikeCustomerId?: string | null,
+      deviceEnrollmentDomain?: string | null,
+      diskEncrypted?: boolean | null,
+      keyTrustLevel?: string | null,
+      osFirewall?: boolean | null,
+      osVersion?: {
+        minimum?: string | null
+      } | null,
+      passwordProtectionWarningTrigger?: string | null,
+      realtimeUrlCheckMode?: boolean | null,
+      safeBrowsingProtectionLevel?: string | null,
+      screenLockSecured?: boolean | null,
+      secureBootEnabled?: boolean | null,
+      siteIsolationEnabled?: boolean | null,
+      thirdPartyBlockingEnabled?: boolean | null,
+      windowsMachineDomain?: string | null,
+      windowsUserDomain?: string | null
+    } | null,
+    devicePostureIdP?: {
+      compliant?: boolean | null,
+      managed?: boolean | null
+    } | null
+  } | null
+} | {
+  createdBy?: string | null,
+  createdDate?: string | null,
+  displayRemediationMode?: string | null,
+  gracePeriod?: {
+    expiry?: string | string | null,
+    type?: string | null
+  } | null,
+  id?: string | null,
+  lastUpdate?: string | null,
+  lastUpdatedBy?: string | null,
+  name?: string | null,
+  platform?: string | null,
+  _links?: {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null,
+  diskEncryptionType?: {
+    include?: string[] | null
+  } | null,
+  osVersion?: {
+    dynamicVersionRequirement?: {
+      type?: string | null,
+      distanceFromLatestMajor?: number | null,
+      latestSecurityPatch?: boolean | null
+    } | null,
+    minimum?: string | null
+  } | null,
+  screenLockType?: {
+    include?: string[] | null
+  } | null,
+  secureHardwarePresent?: boolean | null,
+  thirdPartySignalProviders?: {
+    dtc?: {
+      browserVersion?: {
+        minimum?: string | null
+      } | null,
+      builtInDnsClientEnabled?: boolean | null,
+      chromeRemoteDesktopAppBlocked?: boolean | null,
+      deviceEnrollmentDomain?: string | null,
+      diskEncrypted?: boolean | null,
+      keyTrustLevel?: string | null,
+      osFirewall?: boolean | null,
+      osVersion?: {
+        minimum?: string | null
+      } | null,
+      passwordProtectionWarningTrigger?: string | null,
+      realtimeUrlCheckMode?: boolean | null,
+      safeBrowsingProtectionLevel?: string | null,
+      screenLockSecured?: boolean | null,
+      siteIsolationEnabled?: boolean | null
+    } | null,
+    devicePostureIdP?: {
+      compliant?: boolean | null,
+      managed?: boolean | null
+    } | null
+  } | null
+} | {
+  createdBy?: string | null,
+  createdDate?: string | null,
+  displayRemediationMode?: string | null,
+  gracePeriod?: {
+    expiry?: string | string | null,
+    type?: string | null
+  } | null,
+  id?: string | null,
+  lastUpdate?: string | null,
+  lastUpdatedBy?: string | null,
+  name?: string | null,
+  platform?: string | null,
+  _links?: {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null,
+  thirdPartySignalProviders?: {
+    dtc?: {
+      allowScreenLock?: boolean | null,
+      browserVersion?: {
+        minimum?: string | null
+      } | null,
+      builtInDnsClientEnabled?: boolean | null,
+      chromeRemoteDesktopAppBlocked?: boolean | null,
+      deviceEnrollmentDomain?: string | null,
+      diskEncrypted?: boolean | null,
+      keyTrustLevel?: string | null,
+      managedDevice?: boolean | null,
+      osFirewall?: boolean | null,
+      osVersion?: {
+        minimum?: string | null
+      } | null,
+      passwordProtectionWarningTrigger?: string | null,
+      realtimeUrlCheckMode?: boolean | null,
+      safeBrowsingProtectionLevel?: string | null,
+      screenLockSecured?: boolean | null,
+      siteIsolationEnabled?: boolean | null
+    } | null,
+    devicePostureIdP?: {
+      compliant?: boolean | null,
+      managed?: boolean | null
+    } | null
+  } | null
+} | {
+  createdBy?: string | null,
+  createdDate?: string | null,
+  displayRemediationMode?: string | null,
+  gracePeriod?: {
+    expiry?: string | string | null,
+    type?: string | null
+  } | null,
+  id?: string | null,
+  lastUpdate?: string | null,
+  lastUpdatedBy?: string | null,
+  name?: string | null,
+  platform?: string | null,
+  _links?: {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null,
+  jailbreak?: boolean | null,
+  osVersion?: {
+    dynamicVersionRequirement?: {
+      type?: string | null,
+      distanceFromLatestMajor?: number | null,
+      latestSecurityPatch?: boolean | null
+    } | null,
+    minimum?: string | null
+  } | null,
+  screenLockType?: {
+    include?: string[] | null
+  } | null,
+  thirdPartySignalProviders?: {
+    devicePostureIdP?: {
+      compliant?: boolean | null,
+      managed?: boolean | null
+    } | null
+  } | null
+} | {
+  createdBy?: string | null,
+  createdDate?: string | null,
+  displayRemediationMode?: string | null,
+  gracePeriod?: {
+    expiry?: string | string | null,
+    type?: string | null
+  } | null,
+  id?: string | null,
+  lastUpdate?: string | null,
+  lastUpdatedBy?: string | null,
+  name?: string | null,
+  platform?: string | null,
+  _links?: {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null,
+  callerContext?: {
+    managedApp?: boolean | null
+  } | null,
+  diskEncryptionType?: {
+    include?: string[] | null
+  } | null,
+  jailbreak?: boolean | null,
+  osVersion?: {
+    dynamicVersionRequirement?: {
+      type?: string | null,
+      distanceFromLatestMajor?: number | null,
+      latestSecurityPatch?: boolean | null
+    } | null,
+    minimum?: string | null
+  } | null,
+  screenLockType?: {
+    include?: string[] | null
+  } | null,
+  secureHardwarePresent?: boolean | null,
+  thirdPartySignalProviders?: {
+    androidDeviceTrust?: {
+      deviceIntegrityLevel?: string | null,
+      networkProxyDisabled?: boolean | null,
+      playProtectVerdict?: string | null,
+      requireMajorVersionUpdate?: boolean | null,
+      screenLockComplexity?: string | null,
+      usbDebuggingDisabled?: boolean | null,
+      wifiSecured?: boolean | null
+    } | null,
+    devicePostureIdP?: {
+      compliant?: boolean | null,
+      managed?: boolean | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`deviceAssurances.delete`
+
+Delete a device assurance policy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.okta.api.deviceAssurances.delete({ deviceAssuranceId: 'dau4hY4gJuvFAt7940g7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceAssuranceId` | `string` | Yes | Id of the device assurance policy |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Okta accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`deviceAssurances.get`
+
+Retrieve a device assurance policy.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.deviceAssurances.get({ deviceAssuranceId: 'dau4hY4gJuvFAt7940g7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceAssuranceId` | `string` | Yes | Id of the device assurance policy |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  createdBy?: string | null,
+  createdDate?: string | null,
+  displayRemediationMode?: string | null,
+  gracePeriod?: {
+    expiry?: string | string | null,
+    type?: string | null
+  } | null,
+  id?: string | null,
+  lastUpdate?: string | null,
+  lastUpdatedBy?: string | null,
+  name?: string | null,
+  platform?: string | null,
+  _links?: {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null,
+  diskEncryptionType?: {
+    include?: string[] | null
+  } | null,
+  osVersion?: {
+    minimum?: string | null
+  } | null,
+  osVersionConstraints?: {
+    dynamicVersionRequirement?: {
+      type?: string | null,
+      distanceFromLatestMajor?: number | null,
+      latestSecurityPatch?: boolean | null
+    } | null,
+    majorVersionConstraint?: string | null,
+    minimum?: string | null
+  }[] | null,
+  screenLockType?: {
+    include?: string[] | null
+  } | null,
+  secureHardwarePresent?: boolean | null,
+  thirdPartySignalProviders?: {
+    dtc?: {
+      antivirusEnabled?: boolean | null,
+      browserVersion?: {
+        minimum?: string | null
+      } | null,
+      builtInDnsClientEnabled?: boolean | null,
+      chromeRemoteDesktopAppBlocked?: boolean | null,
+      crowdStrikeAgentId?: string | null,
+      crowdStrikeCustomerId?: string | null,
+      deviceEnrollmentDomain?: string | null,
+      diskEncrypted?: boolean | null,
+      keyTrustLevel?: string | null,
+      osFirewall?: boolean | null,
+      osVersion?: {
+        minimum?: string | null
+      } | null,
+      passwordProtectionWarningTrigger?: string | null,
+      realtimeUrlCheckMode?: boolean | null,
+      safeBrowsingProtectionLevel?: string | null,
+      screenLockSecured?: boolean | null,
+      secureBootEnabled?: boolean | null,
+      siteIsolationEnabled?: boolean | null,
+      thirdPartyBlockingEnabled?: boolean | null,
+      windowsMachineDomain?: string | null,
+      windowsUserDomain?: string | null
+    } | null,
+    devicePostureIdP?: {
+      compliant?: boolean | null,
+      managed?: boolean | null
+    } | null
+  } | null
+} | {
+  createdBy?: string | null,
+  createdDate?: string | null,
+  displayRemediationMode?: string | null,
+  gracePeriod?: {
+    expiry?: string | string | null,
+    type?: string | null
+  } | null,
+  id?: string | null,
+  lastUpdate?: string | null,
+  lastUpdatedBy?: string | null,
+  name?: string | null,
+  platform?: string | null,
+  _links?: {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null,
+  diskEncryptionType?: {
+    include?: string[] | null
+  } | null,
+  osVersion?: {
+    dynamicVersionRequirement?: {
+      type?: string | null,
+      distanceFromLatestMajor?: number | null,
+      latestSecurityPatch?: boolean | null
+    } | null,
+    minimum?: string | null
+  } | null,
+  screenLockType?: {
+    include?: string[] | null
+  } | null,
+  secureHardwarePresent?: boolean | null,
+  thirdPartySignalProviders?: {
+    dtc?: {
+      browserVersion?: {
+        minimum?: string | null
+      } | null,
+      builtInDnsClientEnabled?: boolean | null,
+      chromeRemoteDesktopAppBlocked?: boolean | null,
+      deviceEnrollmentDomain?: string | null,
+      diskEncrypted?: boolean | null,
+      keyTrustLevel?: string | null,
+      osFirewall?: boolean | null,
+      osVersion?: {
+        minimum?: string | null
+      } | null,
+      passwordProtectionWarningTrigger?: string | null,
+      realtimeUrlCheckMode?: boolean | null,
+      safeBrowsingProtectionLevel?: string | null,
+      screenLockSecured?: boolean | null,
+      siteIsolationEnabled?: boolean | null
+    } | null,
+    devicePostureIdP?: {
+      compliant?: boolean | null,
+      managed?: boolean | null
+    } | null
+  } | null
+} | {
+  createdBy?: string | null,
+  createdDate?: string | null,
+  displayRemediationMode?: string | null,
+  gracePeriod?: {
+    expiry?: string | string | null,
+    type?: string | null
+  } | null,
+  id?: string | null,
+  lastUpdate?: string | null,
+  lastUpdatedBy?: string | null,
+  name?: string | null,
+  platform?: string | null,
+  _links?: {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null,
+  thirdPartySignalProviders?: {
+    dtc?: {
+      allowScreenLock?: boolean | null,
+      browserVersion?: {
+        minimum?: string | null
+      } | null,
+      builtInDnsClientEnabled?: boolean | null,
+      chromeRemoteDesktopAppBlocked?: boolean | null,
+      deviceEnrollmentDomain?: string | null,
+      diskEncrypted?: boolean | null,
+      keyTrustLevel?: string | null,
+      managedDevice?: boolean | null,
+      osFirewall?: boolean | null,
+      osVersion?: {
+        minimum?: string | null
+      } | null,
+      passwordProtectionWarningTrigger?: string | null,
+      realtimeUrlCheckMode?: boolean | null,
+      safeBrowsingProtectionLevel?: string | null,
+      screenLockSecured?: boolean | null,
+      siteIsolationEnabled?: boolean | null
+    } | null,
+    devicePostureIdP?: {
+      compliant?: boolean | null,
+      managed?: boolean | null
+    } | null
+  } | null
+} | {
+  createdBy?: string | null,
+  createdDate?: string | null,
+  displayRemediationMode?: string | null,
+  gracePeriod?: {
+    expiry?: string | string | null,
+    type?: string | null
+  } | null,
+  id?: string | null,
+  lastUpdate?: string | null,
+  lastUpdatedBy?: string | null,
+  name?: string | null,
+  platform?: string | null,
+  _links?: {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null,
+  jailbreak?: boolean | null,
+  osVersion?: {
+    dynamicVersionRequirement?: {
+      type?: string | null,
+      distanceFromLatestMajor?: number | null,
+      latestSecurityPatch?: boolean | null
+    } | null,
+    minimum?: string | null
+  } | null,
+  screenLockType?: {
+    include?: string[] | null
+  } | null,
+  thirdPartySignalProviders?: {
+    devicePostureIdP?: {
+      compliant?: boolean | null,
+      managed?: boolean | null
+    } | null
+  } | null
+} | {
+  createdBy?: string | null,
+  createdDate?: string | null,
+  displayRemediationMode?: string | null,
+  gracePeriod?: {
+    expiry?: string | string | null,
+    type?: string | null
+  } | null,
+  id?: string | null,
+  lastUpdate?: string | null,
+  lastUpdatedBy?: string | null,
+  name?: string | null,
+  platform?: string | null,
+  _links?: {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null,
+  callerContext?: {
+    managedApp?: boolean | null
+  } | null,
+  diskEncryptionType?: {
+    include?: string[] | null
+  } | null,
+  jailbreak?: boolean | null,
+  osVersion?: {
+    dynamicVersionRequirement?: {
+      type?: string | null,
+      distanceFromLatestMajor?: number | null,
+      latestSecurityPatch?: boolean | null
+    } | null,
+    minimum?: string | null
+  } | null,
+  screenLockType?: {
+    include?: string[] | null
+  } | null,
+  secureHardwarePresent?: boolean | null,
+  thirdPartySignalProviders?: {
+    androidDeviceTrust?: {
+      deviceIntegrityLevel?: string | null,
+      networkProxyDisabled?: boolean | null,
+      playProtectVerdict?: string | null,
+      requireMajorVersionUpdate?: boolean | null,
+      screenLockComplexity?: string | null,
+      usbDebuggingDisabled?: boolean | null,
+      wifiSecured?: boolean | null
+    } | null,
+    devicePostureIdP?: {
+      compliant?: boolean | null,
+      managed?: boolean | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`deviceAssurances.list`
+
+List all device assurance policies.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.deviceAssurances.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    createdBy?: string | null,
+    createdDate?: string | null,
+    displayRemediationMode?: string | null,
+    gracePeriod?: {
+      expiry?: string | string | null,
+      type?: string | null
+    } | null,
+    id?: string | null,
+    lastUpdate?: string | null,
+    lastUpdatedBy?: string | null,
+    name?: string | null,
+    platform?: string | null,
+    _links?: {
+      self?: {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      }& any | null
+    } | null,
+    diskEncryptionType?: {
+      include?: string[] | null
+    } | null,
+    osVersion?: {
+      minimum?: string | null
+    } | null,
+    osVersionConstraints?: {
+      dynamicVersionRequirement?: {
+        type?: string | null,
+        distanceFromLatestMajor?: number | null,
+        latestSecurityPatch?: boolean | null
+      } | null,
+      majorVersionConstraint?: string | null,
+      minimum?: string | null
+    }[] | null,
+    screenLockType?: {
+      include?: string[] | null
+    } | null,
+    secureHardwarePresent?: boolean | null,
+    thirdPartySignalProviders?: {
+      dtc?: {
+        antivirusEnabled?: boolean | null,
+        browserVersion?: {
+          minimum?: string | null
+        } | null,
+        builtInDnsClientEnabled?: boolean | null,
+        chromeRemoteDesktopAppBlocked?: boolean | null,
+        crowdStrikeAgentId?: string | null,
+        crowdStrikeCustomerId?: string | null,
+        deviceEnrollmentDomain?: string | null,
+        diskEncrypted?: boolean | null,
+        keyTrustLevel?: string | null,
+        osFirewall?: boolean | null,
+        osVersion?: {
+          minimum?: string | null
+        } | null,
+        passwordProtectionWarningTrigger?: string | null,
+        realtimeUrlCheckMode?: boolean | null,
+        safeBrowsingProtectionLevel?: string | null,
+        screenLockSecured?: boolean | null,
+        secureBootEnabled?: boolean | null,
+        siteIsolationEnabled?: boolean | null,
+        thirdPartyBlockingEnabled?: boolean | null,
+        windowsMachineDomain?: string | null,
+        windowsUserDomain?: string | null
+      } | null,
+      devicePostureIdP?: {
+        compliant?: boolean | null,
+        managed?: boolean | null
+      } | null
+    } | null
+  } | {
+    createdBy?: string | null,
+    createdDate?: string | null,
+    displayRemediationMode?: string | null,
+    gracePeriod?: {
+      expiry?: string | string | null,
+      type?: string | null
+    } | null,
+    id?: string | null,
+    lastUpdate?: string | null,
+    lastUpdatedBy?: string | null,
+    name?: string | null,
+    platform?: string | null,
+    _links?: {
+      self?: {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      }& any | null
+    } | null,
+    diskEncryptionType?: {
+      include?: string[] | null
+    } | null,
+    osVersion?: {
+      dynamicVersionRequirement?: {
+        type?: string | null,
+        distanceFromLatestMajor?: number | null,
+        latestSecurityPatch?: boolean | null
+      } | null,
+      minimum?: string | null
+    } | null,
+    screenLockType?: {
+      include?: string[] | null
+    } | null,
+    secureHardwarePresent?: boolean | null,
+    thirdPartySignalProviders?: {
+      dtc?: {
+        browserVersion?: {
+          minimum?: string | null
+        } | null,
+        builtInDnsClientEnabled?: boolean | null,
+        chromeRemoteDesktopAppBlocked?: boolean | null,
+        deviceEnrollmentDomain?: string | null,
+        diskEncrypted?: boolean | null,
+        keyTrustLevel?: string | null,
+        osFirewall?: boolean | null,
+        osVersion?: {
+          minimum?: string | null
+        } | null,
+        passwordProtectionWarningTrigger?: string | null,
+        realtimeUrlCheckMode?: boolean | null,
+        safeBrowsingProtectionLevel?: string | null,
+        screenLockSecured?: boolean | null,
+        siteIsolationEnabled?: boolean | null
+      } | null,
+      devicePostureIdP?: {
+        compliant?: boolean | null,
+        managed?: boolean | null
+      } | null
+    } | null
+  } | {
+    createdBy?: string | null,
+    createdDate?: string | null,
+    displayRemediationMode?: string | null,
+    gracePeriod?: {
+      expiry?: string | string | null,
+      type?: string | null
+    } | null,
+    id?: string | null,
+    lastUpdate?: string | null,
+    lastUpdatedBy?: string | null,
+    name?: string | null,
+    platform?: string | null,
+    _links?: {
+      self?: {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      }& any | null
+    } | null,
+    thirdPartySignalProviders?: {
+      dtc?: {
+        allowScreenLock?: boolean | null,
+        browserVersion?: {
+          minimum?: string | null
+        } | null,
+        builtInDnsClientEnabled?: boolean | null,
+        chromeRemoteDesktopAppBlocked?: boolean | null,
+        deviceEnrollmentDomain?: string | null,
+        diskEncrypted?: boolean | null,
+        keyTrustLevel?: string | null,
+        managedDevice?: boolean | null,
+        osFirewall?: boolean | null,
+        osVersion?: {
+          minimum?: string | null
+        } | null,
+        passwordProtectionWarningTrigger?: string | null,
+        realtimeUrlCheckMode?: boolean | null,
+        safeBrowsingProtectionLevel?: string | null,
+        screenLockSecured?: boolean | null,
+        siteIsolationEnabled?: boolean | null
+      } | null,
+      devicePostureIdP?: {
+        compliant?: boolean | null,
+        managed?: boolean | null
+      } | null
+    } | null
+  } | {
+    createdBy?: string | null,
+    createdDate?: string | null,
+    displayRemediationMode?: string | null,
+    gracePeriod?: {
+      expiry?: string | string | null,
+      type?: string | null
+    } | null,
+    id?: string | null,
+    lastUpdate?: string | null,
+    lastUpdatedBy?: string | null,
+    name?: string | null,
+    platform?: string | null,
+    _links?: {
+      self?: {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      }& any | null
+    } | null,
+    jailbreak?: boolean | null,
+    osVersion?: {
+      dynamicVersionRequirement?: {
+        type?: string | null,
+        distanceFromLatestMajor?: number | null,
+        latestSecurityPatch?: boolean | null
+      } | null,
+      minimum?: string | null
+    } | null,
+    screenLockType?: {
+      include?: string[] | null
+    } | null,
+    thirdPartySignalProviders?: {
+      devicePostureIdP?: {
+        compliant?: boolean | null,
+        managed?: boolean | null
+      } | null
+    } | null
+  } | {
+    createdBy?: string | null,
+    createdDate?: string | null,
+    displayRemediationMode?: string | null,
+    gracePeriod?: {
+      expiry?: string | string | null,
+      type?: string | null
+    } | null,
+    id?: string | null,
+    lastUpdate?: string | null,
+    lastUpdatedBy?: string | null,
+    name?: string | null,
+    platform?: string | null,
+    _links?: {
+      self?: {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      }& any | null
+    } | null,
+    callerContext?: {
+      managedApp?: boolean | null
+    } | null,
+    diskEncryptionType?: {
+      include?: string[] | null
+    } | null,
+    jailbreak?: boolean | null,
+    osVersion?: {
+      dynamicVersionRequirement?: {
+        type?: string | null,
+        distanceFromLatestMajor?: number | null,
+        latestSecurityPatch?: boolean | null
+      } | null,
+      minimum?: string | null
+    } | null,
+    screenLockType?: {
+      include?: string[] | null
+    } | null,
+    secureHardwarePresent?: boolean | null,
+    thirdPartySignalProviders?: {
+      androidDeviceTrust?: {
+        deviceIntegrityLevel?: string | null,
+        networkProxyDisabled?: boolean | null,
+        playProtectVerdict?: string | null,
+        requireMajorVersionUpdate?: boolean | null,
+        screenLockComplexity?: string | null,
+        usbDebuggingDisabled?: boolean | null,
+        wifiSecured?: boolean | null
+      } | null,
+      devicePostureIdP?: {
+        compliant?: boolean | null,
+        managed?: boolean | null
+      } | null
+    } | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replace
+
+`deviceAssurances.replace`
+
+Replace a device assurance policy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.deviceAssurances.replace({ deviceAssuranceId: 'dau4hY4gJuvFAt7940g7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceAssuranceId` | `string` | Yes | Id of the device assurance policy |
+| `displayRemediationMode` | `HIDE \| SHOW` | No | Represents the remediation mode of this device assurance policy when users are denied access due to device noncompliance |
+| `gracePeriod` | `object` | No | Represents the Grace Period configuration for the device assurance policy |
+| `name` | `string` | No | Display name of the device assurance policy |
+| `platform` | `ANDROID \| CHROMEOS \| IOS \| MACOS \| WINDOWS` | No | — |
+| `_links` | `object` | No | Specifies link relations (see [Web Linking](https://www.rfc-editor.org/rfc/rfc8288)) available using the [JSON Hypertext Application Language](https://datatracker.ietf.org/doc/html/draft-kelly-json-hal-06) specification. This object is used for dynamic discovery of related resources and lifecycle operations. |
+| `diskEncryptionType` | `object` | No | — |
+| `osVersion` | `object` | No | — |
+| `osVersionConstraints` | `object[]` | No | Specifies the Windows version requirements for the assurance policy. Each requirement must correspond to a different major version (Windows 11 or Windows 10). If a requirement isn't specified for a major version, then devices on that major version satisfy the condition. There are two types of OS requirements: * **Static**: A specific Windows version requirement that doesn't change until you update the policy. A static OS Windows requirement is specified with `majorVersionConstraint` and `minimum`. * **Dynamic**: A Windows version requirement that is relative to the latest major release and security patch. A dynamic OS Windows requirement is specified with `majorVersionConstraint` and `dynamicVersionRequirement`. &gt; **Note:** Dynamic OS requirements are available only if the **Dynamic OS version compliance** [self-service EA](/openapi/okta-management/guides/release-lifecycle/#early-access-ea) feature is enabled. The `osVersionConstraints` property is only supported for the Windows platform. You can't specify both `osVersion.minimum` and `osVersionConstraints` properties at the same time. |
+| `screenLockType` | `object` | No | — |
+| `secureHardwarePresent` | `boolean` | No | — |
+| `thirdPartySignalProviders` | `object` | No | — |
+| `jailbreak` | `boolean` | No | — |
+| `callerContext` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="gracePeriod full type">
+
+```text
+{
+  expiry?: string | string,
+  type?: BY_DATE_TIME | BY_DURATION
+}
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href: string
+  }& any
+}
+```
+</Accordion>
+
+<Accordion title="diskEncryptionType full type">
+
+```text
+{
+  include?: ALL_INTERNAL_VOLUMES[]
+} | {
+  include?: (FULL | USER)[]
+}
+```
+</Accordion>
+
+<Accordion title="osVersion full type">
+
+```text
+{
+  minimum?: string
+} | {
+  dynamicVersionRequirement?: {
+    type?: MINIMUM | EXACT | EXACT_ANY_SUPPORTED,
+    distanceFromLatestMajor?: number,
+    latestSecurityPatch?: boolean
+  },
+  minimum?: string
+}
+```
+</Accordion>
+
+<Accordion title="osVersionConstraints full type">
+
+```text
+{
+  dynamicVersionRequirement?: {
+    type?: MINIMUM | EXACT | EXACT_ANY_SUPPORTED | NOT_ALLOWED,
+    distanceFromLatestMajor?: number,
+    latestSecurityPatch?: boolean
+  },
+  majorVersionConstraint: WINDOWS_11 | WINDOWS_10,
+  minimum?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="screenLockType full type">
+
+```text
+{
+  include?: (BIOMETRIC | NONE | PASSCODE)[]
+}
+```
+</Accordion>
+
+<Accordion title="thirdPartySignalProviders full type">
+
+```text
+{
+  dtc?: {
+    antivirusEnabled?: boolean,
+    browserVersion?: {
+      minimum?: string
+    },
+    builtInDnsClientEnabled?: boolean,
+    chromeRemoteDesktopAppBlocked?: boolean,
+    crowdStrikeAgentId?: string,
+    crowdStrikeCustomerId?: string,
+    deviceEnrollmentDomain?: string,
+    diskEncrypted?: boolean,
+    keyTrustLevel?: CHROME_BROWSER_HW_KEY | CHROME_BROWSER_OS_KEY,
+    osFirewall?: boolean,
+    osVersion?: {
+      minimum?: string
+    },
+    passwordProtectionWarningTrigger?: PASSWORD_PROTECTION_OFF | PASSWORD_REUSE | PHISHING_REUSE,
+    realtimeUrlCheckMode?: boolean,
+    safeBrowsingProtectionLevel?: ENHANCED_PROTECTION | NO_SAFE_BROWSING | STANDARD_PROTECTION,
+    screenLockSecured?: boolean,
+    secureBootEnabled?: boolean,
+    siteIsolationEnabled?: boolean,
+    thirdPartyBlockingEnabled?: boolean,
+    windowsMachineDomain?: string,
+    windowsUserDomain?: string
+  },
+  devicePostureIdP?: {
+    compliant?: boolean,
+    managed?: boolean
+  }
+} | {
+  dtc?: {
+    browserVersion?: {
+      minimum?: string
+    },
+    builtInDnsClientEnabled?: boolean,
+    chromeRemoteDesktopAppBlocked?: boolean,
+    deviceEnrollmentDomain?: string,
+    diskEncrypted?: boolean,
+    keyTrustLevel?: CHROME_BROWSER_HW_KEY | CHROME_BROWSER_OS_KEY,
+    osFirewall?: boolean,
+    osVersion?: {
+      minimum?: string
+    },
+    passwordProtectionWarningTrigger?: PASSWORD_PROTECTION_OFF | PASSWORD_REUSE | PHISHING_REUSE,
+    realtimeUrlCheckMode?: boolean,
+    safeBrowsingProtectionLevel?: ENHANCED_PROTECTION | NO_SAFE_BROWSING | STANDARD_PROTECTION,
+    screenLockSecured?: boolean,
+    siteIsolationEnabled?: boolean
+  },
+  devicePostureIdP?: {
+    compliant?: boolean,
+    managed?: boolean
+  }
+} | {
+  dtc?: {
+    allowScreenLock?: boolean,
+    browserVersion?: {
+      minimum?: string
+    },
+    builtInDnsClientEnabled?: boolean,
+    chromeRemoteDesktopAppBlocked?: boolean,
+    deviceEnrollmentDomain?: string,
+    diskEncrypted?: boolean,
+    keyTrustLevel?: CHROME_OS_DEVELOPER_MODE | CHROME_OS_VERIFIED_MODE,
+    managedDevice?: boolean,
+    osFirewall?: boolean,
+    osVersion?: {
+      minimum?: string
+    },
+    passwordProtectionWarningTrigger?: PASSWORD_PROTECTION_OFF | PASSWORD_REUSE | PHISHING_REUSE,
+    realtimeUrlCheckMode?: boolean,
+    safeBrowsingProtectionLevel?: ENHANCED_PROTECTION | NO_SAFE_BROWSING | STANDARD_PROTECTION,
+    screenLockSecured?: boolean,
+    siteIsolationEnabled?: boolean
+  },
+  devicePostureIdP?: {
+    compliant?: boolean,
+    managed?: boolean
+  }
+} | {
+  devicePostureIdP?: {
+    compliant?: boolean,
+    managed?: boolean
+  }
+} | {
+  androidDeviceTrust?: {
+    deviceIntegrityLevel?: MEETS_BASIC_INTEGRITY | MEETS_DEVICE_INTEGRITY | MEETS_STRONG_INTEGRITY,
+    networkProxyDisabled?: boolean,
+    playProtectVerdict?: HIGH | LOW | MEDIUM,
+    requireMajorVersionUpdate?: boolean,
+    screenLockComplexity?: HIGH | LOW | MEDIUM,
+    usbDebuggingDisabled?: boolean,
+    wifiSecured?: boolean
+  },
+  devicePostureIdP?: {
+    compliant?: boolean,
+    managed?: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="callerContext full type">
+
+```text
+{
+  managedApp?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  createdBy?: string | null,
+  createdDate?: string | null,
+  displayRemediationMode?: string | null,
+  gracePeriod?: {
+    expiry?: string | string | null,
+    type?: string | null
+  } | null,
+  id?: string | null,
+  lastUpdate?: string | null,
+  lastUpdatedBy?: string | null,
+  name?: string | null,
+  platform?: string | null,
+  _links?: {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null,
+  diskEncryptionType?: {
+    include?: string[] | null
+  } | null,
+  osVersion?: {
+    minimum?: string | null
+  } | null,
+  osVersionConstraints?: {
+    dynamicVersionRequirement?: {
+      type?: string | null,
+      distanceFromLatestMajor?: number | null,
+      latestSecurityPatch?: boolean | null
+    } | null,
+    majorVersionConstraint?: string | null,
+    minimum?: string | null
+  }[] | null,
+  screenLockType?: {
+    include?: string[] | null
+  } | null,
+  secureHardwarePresent?: boolean | null,
+  thirdPartySignalProviders?: {
+    dtc?: {
+      antivirusEnabled?: boolean | null,
+      browserVersion?: {
+        minimum?: string | null
+      } | null,
+      builtInDnsClientEnabled?: boolean | null,
+      chromeRemoteDesktopAppBlocked?: boolean | null,
+      crowdStrikeAgentId?: string | null,
+      crowdStrikeCustomerId?: string | null,
+      deviceEnrollmentDomain?: string | null,
+      diskEncrypted?: boolean | null,
+      keyTrustLevel?: string | null,
+      osFirewall?: boolean | null,
+      osVersion?: {
+        minimum?: string | null
+      } | null,
+      passwordProtectionWarningTrigger?: string | null,
+      realtimeUrlCheckMode?: boolean | null,
+      safeBrowsingProtectionLevel?: string | null,
+      screenLockSecured?: boolean | null,
+      secureBootEnabled?: boolean | null,
+      siteIsolationEnabled?: boolean | null,
+      thirdPartyBlockingEnabled?: boolean | null,
+      windowsMachineDomain?: string | null,
+      windowsUserDomain?: string | null
+    } | null,
+    devicePostureIdP?: {
+      compliant?: boolean | null,
+      managed?: boolean | null
+    } | null
+  } | null
+} | {
+  createdBy?: string | null,
+  createdDate?: string | null,
+  displayRemediationMode?: string | null,
+  gracePeriod?: {
+    expiry?: string | string | null,
+    type?: string | null
+  } | null,
+  id?: string | null,
+  lastUpdate?: string | null,
+  lastUpdatedBy?: string | null,
+  name?: string | null,
+  platform?: string | null,
+  _links?: {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null,
+  diskEncryptionType?: {
+    include?: string[] | null
+  } | null,
+  osVersion?: {
+    dynamicVersionRequirement?: {
+      type?: string | null,
+      distanceFromLatestMajor?: number | null,
+      latestSecurityPatch?: boolean | null
+    } | null,
+    minimum?: string | null
+  } | null,
+  screenLockType?: {
+    include?: string[] | null
+  } | null,
+  secureHardwarePresent?: boolean | null,
+  thirdPartySignalProviders?: {
+    dtc?: {
+      browserVersion?: {
+        minimum?: string | null
+      } | null,
+      builtInDnsClientEnabled?: boolean | null,
+      chromeRemoteDesktopAppBlocked?: boolean | null,
+      deviceEnrollmentDomain?: string | null,
+      diskEncrypted?: boolean | null,
+      keyTrustLevel?: string | null,
+      osFirewall?: boolean | null,
+      osVersion?: {
+        minimum?: string | null
+      } | null,
+      passwordProtectionWarningTrigger?: string | null,
+      realtimeUrlCheckMode?: boolean | null,
+      safeBrowsingProtectionLevel?: string | null,
+      screenLockSecured?: boolean | null,
+      siteIsolationEnabled?: boolean | null
+    } | null,
+    devicePostureIdP?: {
+      compliant?: boolean | null,
+      managed?: boolean | null
+    } | null
+  } | null
+} | {
+  createdBy?: string | null,
+  createdDate?: string | null,
+  displayRemediationMode?: string | null,
+  gracePeriod?: {
+    expiry?: string | string | null,
+    type?: string | null
+  } | null,
+  id?: string | null,
+  lastUpdate?: string | null,
+  lastUpdatedBy?: string | null,
+  name?: string | null,
+  platform?: string | null,
+  _links?: {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null,
+  thirdPartySignalProviders?: {
+    dtc?: {
+      allowScreenLock?: boolean | null,
+      browserVersion?: {
+        minimum?: string | null
+      } | null,
+      builtInDnsClientEnabled?: boolean | null,
+      chromeRemoteDesktopAppBlocked?: boolean | null,
+      deviceEnrollmentDomain?: string | null,
+      diskEncrypted?: boolean | null,
+      keyTrustLevel?: string | null,
+      managedDevice?: boolean | null,
+      osFirewall?: boolean | null,
+      osVersion?: {
+        minimum?: string | null
+      } | null,
+      passwordProtectionWarningTrigger?: string | null,
+      realtimeUrlCheckMode?: boolean | null,
+      safeBrowsingProtectionLevel?: string | null,
+      screenLockSecured?: boolean | null,
+      siteIsolationEnabled?: boolean | null
+    } | null,
+    devicePostureIdP?: {
+      compliant?: boolean | null,
+      managed?: boolean | null
+    } | null
+  } | null
+} | {
+  createdBy?: string | null,
+  createdDate?: string | null,
+  displayRemediationMode?: string | null,
+  gracePeriod?: {
+    expiry?: string | string | null,
+    type?: string | null
+  } | null,
+  id?: string | null,
+  lastUpdate?: string | null,
+  lastUpdatedBy?: string | null,
+  name?: string | null,
+  platform?: string | null,
+  _links?: {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null,
+  jailbreak?: boolean | null,
+  osVersion?: {
+    dynamicVersionRequirement?: {
+      type?: string | null,
+      distanceFromLatestMajor?: number | null,
+      latestSecurityPatch?: boolean | null
+    } | null,
+    minimum?: string | null
+  } | null,
+  screenLockType?: {
+    include?: string[] | null
+  } | null,
+  thirdPartySignalProviders?: {
+    devicePostureIdP?: {
+      compliant?: boolean | null,
+      managed?: boolean | null
+    } | null
+  } | null
+} | {
+  createdBy?: string | null,
+  createdDate?: string | null,
+  displayRemediationMode?: string | null,
+  gracePeriod?: {
+    expiry?: string | string | null,
+    type?: string | null
+  } | null,
+  id?: string | null,
+  lastUpdate?: string | null,
+  lastUpdatedBy?: string | null,
+  name?: string | null,
+  platform?: string | null,
+  _links?: {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null,
+  callerContext?: {
+    managedApp?: boolean | null
+  } | null,
+  diskEncryptionType?: {
+    include?: string[] | null
+  } | null,
+  jailbreak?: boolean | null,
+  osVersion?: {
+    dynamicVersionRequirement?: {
+      type?: string | null,
+      distanceFromLatestMajor?: number | null,
+      latestSecurityPatch?: boolean | null
+    } | null,
+    minimum?: string | null
+  } | null,
+  screenLockType?: {
+    include?: string[] | null
+  } | null,
+  secureHardwarePresent?: boolean | null,
+  thirdPartySignalProviders?: {
+    androidDeviceTrust?: {
+      deviceIntegrityLevel?: string | null,
+      networkProxyDisabled?: boolean | null,
+      playProtectVerdict?: string | null,
+      requireMajorVersionUpdate?: boolean | null,
+      screenLockComplexity?: string | null,
+      usbDebuggingDisabled?: boolean | null,
+      wifiSecured?: boolean | null
+    } | null,
+    devicePostureIdP?: {
+      compliant?: boolean | null,
+      managed?: boolean | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,181 @@
+---
+title: "HiBob API: Job Profiles"
+sidebarTitle: "Job Profiles"
+description: "HiBob API reference for Job Profiles: 2 `hibob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listMetadata
+
+`jobProfiles.listMetadata`
+
+Returns a list of all fields of object type job profile.&lt;br/&gt; &lt;br /&gt;&lt;br /&gt; **&lt;b&gt;Required permissions&lt;/b&gt;** &lt;br /&gt; The service user making the call must have the required permissions: see &lt;a href="/reference/job-catalog#permissions-required" target="_blank"&gt;Permissions required&lt;/a&gt;. &lt;br /&gt;
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.jobProfiles.listMetadata({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `object[] \| null` | No | The list of fields of the object type. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  fieldType?: {
+    type?: string | null,
+    typeData?: {
+      listId?: string | null
+    } | null
+  } | null,
+  jsonPath?: {
+    root?: string | null,
+    rawData?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`jobProfiles.search`
+
+This endpoint returns a list of company job profiles filtered by the specified attributes. Note that this endpoint requires body parameters, which is why it is implemented as a POST request. &lt;br /&gt;&lt;br /&gt; To successfully use this endpoint, a filter is mandatory. Ensure you use the filter provided in the **Example &gt; Request example** option; otherwise, the call will fail. &lt;br /&gt;&lt;br /&gt; **&lt;b&gt;Required permissions&lt;/b&gt;** &lt;br /&gt; The service user making the call must have the required permissions: see &lt;a href="/reference/job-catalog#permissions-required" target="_blank"&gt;Permissions required&lt;/a&gt;. &lt;br /&gt;&lt;br /&gt; **&lt;b&gt;Pagination&lt;/b&gt;** &lt;br /&gt; This endpoint uses cursor-based pagination to handle large number of table entries. To learn more, see &lt;a href="https://apidocs.hibob.com/docs/pagination" target="_blank"&gt;Pagination in Bob's API&lt;/a&gt;
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.jobProfiles.search({
+	fields: ['/jobProfile/id'],
+	filters: [{
+		fieldId: '/jobProfile/id',
+		operator: 'equals',
+		values: ['Engineering'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `(/jobProfile/id \| /jobProfile/jobLevelRoleId \| /jobProfile/jobRoleId \| /jobProfile/jobFamilyId \| /jobProfile/jobFamilyGroupId \| /jobProfile/code \| /jobProfile/title \| /jobProfile/status \| /jobProfile/description \| /jobProfile/assignedEmployees \| string)[]` | Yes | List of field IDs to include in the response. Available standard fields are listed in the response schema. Custom fields follow the pattern /jobProfile/field_&lt;number&gt;. The array can contain 1 to 50 field IDs. To find out the field ID of a custom field, use the &lt;a href="https://apidocs.hibob.com/reference/get_job-catalog-job-profiles-metadata" target="_blank"&gt;Get all job profiles fields&lt;/a&gt; metadata endpoint. |
+| `filters` | `object[]` | Yes | An array of filtering conditions. |
+| `pagination` | `object` | No | Optional pagination parameters. |
+| `includeHumanReadable` | `boolean` | No | Whether to include the additional "humanReadable" entry in the response. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  fieldId: /jobProfile/id | /jobProfile/status | /jobProfile/jobFamilyGroupId | /jobProfile/jobFamilyId | /jobProfile/jobRoleId,
+  operator: equals | notEqual,
+  values: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number,
+  cursor?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `object[] \| null` | No | — |
+| `response_metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+  /jobProfile/id?: {
+    humanReadable?: string | null,
+    value?: number | null
+  } | null,
+  /jobProfile/jobLevelRoleId?: {
+    humanReadable?: string | null,
+    value?: number | null
+  } | null,
+  /jobProfile/jobRoleId?: {
+    humanReadable?: string | null,
+    value?: number | null
+  } | null,
+  /jobProfile/jobFamilyId?: {
+    humanReadable?: string | null,
+    value?: number | null
+  } | null,
+  /jobProfile/jobFamilyGroupId?: {
+    humanReadable?: string | null,
+    value?: number | null
+  } | null,
+  /jobProfile/code?: {
+    humanReadable?: string | null,
+    value?: string | null
+  } | null,
+  /jobProfile/title?: {
+    humanReadable?: string | null,
+    value?: string | null
+  } | null,
+  /jobProfile/status?: {
+    humanReadable?: string | null,
+    value?: string | null
+  } | null,
+  /jobProfile/description?: {
+    humanReadable?: string | null,
+    value?: string | null
+  } | null,
+  /jobProfile/assignedEmployees?: {
+    humanReadable?: string[] | null,
+    value?: string[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

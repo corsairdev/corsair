@@ -1,0 +1,220 @@
+---
+title: "Freshservice API: Communications"
+sidebarTitle: "Communications"
+description: "Freshservice API reference for Communications: 3 `freshservice.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Freshservice API reference](/plugins/freshservice/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`communications.create`
+
+Trigger email for a major incident
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freshservice.api.communications.create({ ticket_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `number` | Yes | — |
+| `type` | `string` | No | — |
+| `subject` | `string` | No | — |
+| `message` | `string` | No | — |
+| `notifiers` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="notifiers full type">
+
+```text
+{
+  type?: number,
+  id?: number,
+  address?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `communication` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="communication full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  object_id?: number | null,
+  object_type?: string | null,
+  sender_id?: number | null,
+  type?: string | null,
+  notifiers?: {
+    id?: number | null,
+    type?: number | null,
+    address?: string | null
+  }[] | null,
+  meta_info?: {
+    message?: string | null,
+    attachments?: any[] | null,
+    subject?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`communications.get`
+
+Retrieve specific emails using ID
+
+**Risk:** `read`
+
+```ts
+await corsair.freshservice.api.communications.get({ ticket_id: 1, communication_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `number` | Yes | — |
+| `communication_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `communication` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="communication full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  object_id?: number | null,
+  object_type?: string | null,
+  sender_id?: number | null,
+  type?: string | null,
+  notifiers?: {
+    id?: number | null,
+    type?: number | null,
+    address?: string | null
+  }[] | null,
+  meta_info?: {
+    message?: string | null,
+    attachments?: {
+      attachment_url?: string | null,
+      content_type?: string | null,
+      created_at?: string | null,
+      id?: number | null,
+      name?: string | null,
+      size?: number | null,
+      updated_at?: string | null
+    }[] | null,
+    subject?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`communications.list`
+
+Retrieve emails related to a ticket
+
+**Risk:** `read`
+
+```ts
+await corsair.freshservice.api.communications.list({ ticket_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `number` | Yes | — |
+| `type` | `string` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `communications` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="communications full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  object_id?: number | null,
+  object_type?: string | null,
+  sender_id?: number | null,
+  type?: string | null,
+  notifiers?: {
+    id?: number | null,
+    type?: number | null,
+    address?: string | null
+  }[] | null,
+  meta_info?: {
+    subject?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total_items?: number | null,
+  total_pages?: number | null,
+  current_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 const INLINE_CODE_CLASS =
-	'rounded bg-[#1c1c1c0d] px-1.5 py-0.5 font-[family-name:var(--landing-font-mono)] text-[0.9em] text-[#1c1c1c]';
+	'rounded bg-foreground/5 px-1.5 py-0.5 font-[family-name:var(--font-code)] text-[0.9em] text-foreground';
 
 export function renderTextWithInlineCode(text: string): ReactNode[] {
 	const parts = text.split(/(`[^`]+`)/g);

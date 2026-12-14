@@ -1,0 +1,399 @@
+---
+title: "Daytona API: Runners"
+sidebarTitle: "Runners"
+description: "Daytona API reference for Runners: 7 `daytona.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Daytona API reference](/plugins/daytona/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`runners.create`
+
+Create runner
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daytona.api.runners.create({ name: 'my-sandbox', regionId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `regionId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `tags` | `string[]` | No | Tags to associate with the runner |
+| `sandboxClass` | `container \| linux-vm \| windows \| null` | No | The sandbox class supported by the runner. Defaults to container when omitted or null. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the runner |
+| `apiKey` | `string \| null` | No | The API key for the runner |
+
+
+
+---
+
+## delete
+
+`runners.delete`
+
+Delete runner
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.daytona.api.runners.delete({ id: '7a1c3e5f-2b4d-4e6a-8c0b-9d1f3a5c7e9b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Runner ID |
+| `force` | `boolean` | No | Delete the runner without waiting for sandboxes already marked for destruction. Requires the runner to have stopped reporting as ready. |
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Daytona accepted the call; it answered with no body. |
+
+
+
+---
+
+## getById
+
+`runners.getById`
+
+Get runner by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.runners.getById({ id: '7a1c3e5f-2b4d-4e6a-8c0b-9d1f3a5c7e9b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Runner ID |
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the runner |
+| `domain` | `string \| null` | No | The domain of the runner |
+| `apiUrl` | `string \| null` | No | The API URL of the runner |
+| `proxyUrl` | `string \| null` | No | The proxy URL of the runner |
+| `sshGatewayUrl` | `string \| null` | No | The address of the runner SSH gateway; unset means the runner domain on the default port (2220) |
+| `cpu` | `number \| null` | No | The CPU capacity of the runner |
+| `memory` | `number \| null` | No | The memory capacity of the runner in GiB |
+| `disk` | `number \| null` | No | The disk capacity of the runner in GiB |
+| `gpu` | `number \| null` | No | The GPU capacity of the runner |
+| `gpuType` | `string \| null` | No | The type of GPU |
+| `sandboxClass` | `string \| null` | No | The sandbox class supported by this runner |
+| `currentCpuUsagePercentage` | `number \| null` | No | Current CPU usage percentage |
+| `currentMemoryUsagePercentage` | `number \| null` | No | Current RAM usage percentage |
+| `currentDiskUsagePercentage` | `number \| null` | No | Current disk usage percentage |
+| `currentAllocatedCpu` | `number \| null` | No | Current allocated CPU |
+| `currentAllocatedMemoryGiB` | `number \| null` | No | Current allocated memory in GiB |
+| `currentAllocatedDiskGiB` | `number \| null` | No | Current allocated disk in GiB |
+| `currentSnapshotCount` | `number \| null` | No | Current snapshot count |
+| `currentStartedSandboxes` | `number \| null` | No | Current number of started sandboxes |
+| `availabilityScore` | `number \| null` | No | Runner availability score |
+| `region` | `string \| null` | No | The region of the runner |
+| `name` | `string \| null` | No | The name of the runner |
+| `state` | `string \| null` | No | The state of the runner |
+| `lastChecked` | `string \| null` | No | The last time the runner was checked |
+| `unschedulable` | `boolean \| null` | No | Whether the runner is unschedulable |
+| `tags` | `string[] \| null` | No | Tags associated with the runner |
+| `createdAt` | `string \| null` | No | The creation timestamp of the runner |
+| `updatedAt` | `string \| null` | No | The last update timestamp of the runner |
+| `version` | `string \| null` | No | The version of the runner (deprecated in favor of apiVersion) |
+| `apiVersion` | `string \| null` | No | The api version of the runner |
+| `runnerClass` | `string \| null` | No | The class of the runner. Deprecated and always returns "container" for backward compatibility - use sandboxClass instead. |
+| `appVersion` | `string \| null` | No | The app version of the runner |
+| `class` | `string \| null` | No | Deprecated runner class property |
+
+
+
+---
+
+## getFullById
+
+`runners.getFullById`
+
+Get runner by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.runners.getFullById({ id: '7a1c3e5f-2b4d-4e6a-8c0b-9d1f3a5c7e9b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Runner ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the runner |
+| `domain` | `string \| null` | No | The domain of the runner |
+| `apiUrl` | `string \| null` | No | The API URL of the runner |
+| `proxyUrl` | `string \| null` | No | The proxy URL of the runner |
+| `sshGatewayUrl` | `string \| null` | No | The address of the runner SSH gateway; unset means the runner domain on the default port (2220) |
+| `cpu` | `number \| null` | No | The CPU capacity of the runner |
+| `memory` | `number \| null` | No | The memory capacity of the runner in GiB |
+| `disk` | `number \| null` | No | The disk capacity of the runner in GiB |
+| `gpu` | `number \| null` | No | The GPU capacity of the runner |
+| `gpuType` | `string \| null` | No | The type of GPU |
+| `sandboxClass` | `string \| null` | No | The sandbox class supported by this runner |
+| `currentCpuUsagePercentage` | `number \| null` | No | Current CPU usage percentage |
+| `currentMemoryUsagePercentage` | `number \| null` | No | Current RAM usage percentage |
+| `currentDiskUsagePercentage` | `number \| null` | No | Current disk usage percentage |
+| `currentAllocatedCpu` | `number \| null` | No | Current allocated CPU |
+| `currentAllocatedMemoryGiB` | `number \| null` | No | Current allocated memory in GiB |
+| `currentAllocatedDiskGiB` | `number \| null` | No | Current allocated disk in GiB |
+| `currentSnapshotCount` | `number \| null` | No | Current snapshot count |
+| `currentStartedSandboxes` | `number \| null` | No | Current number of started sandboxes |
+| `availabilityScore` | `number \| null` | No | Runner availability score |
+| `region` | `string \| null` | No | The region of the runner |
+| `name` | `string \| null` | No | The name of the runner |
+| `state` | `string \| null` | No | The state of the runner |
+| `lastChecked` | `string \| null` | No | The last time the runner was checked |
+| `unschedulable` | `boolean \| null` | No | Whether the runner is unschedulable |
+| `tags` | `string[] \| null` | No | Tags associated with the runner |
+| `createdAt` | `string \| null` | No | The creation timestamp of the runner |
+| `updatedAt` | `string \| null` | No | The last update timestamp of the runner |
+| `version` | `string \| null` | No | The version of the runner (deprecated in favor of apiVersion) |
+| `apiVersion` | `string \| null` | No | The api version of the runner |
+| `runnerClass` | `string \| null` | No | The class of the runner. Deprecated and always returns "container" for backward compatibility - use sandboxClass instead. |
+| `appVersion` | `string \| null` | No | The app version of the runner |
+| `class` | `string \| null` | No | Deprecated runner class property |
+| `apiKey` | `string \| null` | No | The API key for the runner |
+| `regionType` | `string \| null` | No | The region type of the runner |
+
+
+
+---
+
+## list
+
+`runners.list`
+
+List all runners
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.runners.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `regionId` | `string` | No | Filter runners by region ID |
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  domain?: string | null,
+  apiUrl?: string | null,
+  proxyUrl?: string | null,
+  sshGatewayUrl?: string | null,
+  cpu?: number | null,
+  memory?: number | null,
+  disk?: number | null,
+  gpu?: number | null,
+  gpuType?: string | null,
+  sandboxClass?: string | null,
+  currentCpuUsagePercentage?: number | null,
+  currentMemoryUsagePercentage?: number | null,
+  currentDiskUsagePercentage?: number | null,
+  currentAllocatedCpu?: number | null,
+  currentAllocatedMemoryGiB?: number | null,
+  currentAllocatedDiskGiB?: number | null,
+  currentSnapshotCount?: number | null,
+  currentStartedSandboxes?: number | null,
+  availabilityScore?: number | null,
+  region?: string | null,
+  name?: string | null,
+  state?: string | null,
+  lastChecked?: string | null,
+  unschedulable?: boolean | null,
+  tags?: string[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  version?: string | null,
+  apiVersion?: string | null,
+  runnerClass?: string | null,
+  appVersion?: string | null,
+  class?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateDraining
+
+`runners.updateDraining`
+
+Update runner draining status
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.runners.updateDraining({ id: '7a1c3e5f-2b4d-4e6a-8c0b-9d1f3a5c7e9b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Runner ID |
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the runner |
+| `domain` | `string \| null` | No | The domain of the runner |
+| `apiUrl` | `string \| null` | No | The API URL of the runner |
+| `proxyUrl` | `string \| null` | No | The proxy URL of the runner |
+| `sshGatewayUrl` | `string \| null` | No | The address of the runner SSH gateway; unset means the runner domain on the default port (2220) |
+| `cpu` | `number \| null` | No | The CPU capacity of the runner |
+| `memory` | `number \| null` | No | The memory capacity of the runner in GiB |
+| `disk` | `number \| null` | No | The disk capacity of the runner in GiB |
+| `gpu` | `number \| null` | No | The GPU capacity of the runner |
+| `gpuType` | `string \| null` | No | The type of GPU |
+| `sandboxClass` | `string \| null` | No | The sandbox class supported by this runner |
+| `currentCpuUsagePercentage` | `number \| null` | No | Current CPU usage percentage |
+| `currentMemoryUsagePercentage` | `number \| null` | No | Current RAM usage percentage |
+| `currentDiskUsagePercentage` | `number \| null` | No | Current disk usage percentage |
+| `currentAllocatedCpu` | `number \| null` | No | Current allocated CPU |
+| `currentAllocatedMemoryGiB` | `number \| null` | No | Current allocated memory in GiB |
+| `currentAllocatedDiskGiB` | `number \| null` | No | Current allocated disk in GiB |
+| `currentSnapshotCount` | `number \| null` | No | Current snapshot count |
+| `currentStartedSandboxes` | `number \| null` | No | Current number of started sandboxes |
+| `availabilityScore` | `number \| null` | No | Runner availability score |
+| `region` | `string \| null` | No | The region of the runner |
+| `name` | `string \| null` | No | The name of the runner |
+| `state` | `string \| null` | No | The state of the runner |
+| `lastChecked` | `string \| null` | No | The last time the runner was checked |
+| `unschedulable` | `boolean \| null` | No | Whether the runner is unschedulable |
+| `tags` | `string[] \| null` | No | Tags associated with the runner |
+| `createdAt` | `string \| null` | No | The creation timestamp of the runner |
+| `updatedAt` | `string \| null` | No | The last update timestamp of the runner |
+| `version` | `string \| null` | No | The version of the runner (deprecated in favor of apiVersion) |
+| `apiVersion` | `string \| null` | No | The api version of the runner |
+| `runnerClass` | `string \| null` | No | The class of the runner. Deprecated and always returns "container" for backward compatibility - use sandboxClass instead. |
+| `appVersion` | `string \| null` | No | The app version of the runner |
+| `class` | `string \| null` | No | Deprecated runner class property |
+
+
+
+---
+
+## updateScheduling
+
+`runners.updateScheduling`
+
+Update runner scheduling status
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.runners.updateScheduling({ id: '7a1c3e5f-2b4d-4e6a-8c0b-9d1f3a5c7e9b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Runner ID |
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the runner |
+| `domain` | `string \| null` | No | The domain of the runner |
+| `apiUrl` | `string \| null` | No | The API URL of the runner |
+| `proxyUrl` | `string \| null` | No | The proxy URL of the runner |
+| `sshGatewayUrl` | `string \| null` | No | The address of the runner SSH gateway; unset means the runner domain on the default port (2220) |
+| `cpu` | `number \| null` | No | The CPU capacity of the runner |
+| `memory` | `number \| null` | No | The memory capacity of the runner in GiB |
+| `disk` | `number \| null` | No | The disk capacity of the runner in GiB |
+| `gpu` | `number \| null` | No | The GPU capacity of the runner |
+| `gpuType` | `string \| null` | No | The type of GPU |
+| `sandboxClass` | `string \| null` | No | The sandbox class supported by this runner |
+| `currentCpuUsagePercentage` | `number \| null` | No | Current CPU usage percentage |
+| `currentMemoryUsagePercentage` | `number \| null` | No | Current RAM usage percentage |
+| `currentDiskUsagePercentage` | `number \| null` | No | Current disk usage percentage |
+| `currentAllocatedCpu` | `number \| null` | No | Current allocated CPU |
+| `currentAllocatedMemoryGiB` | `number \| null` | No | Current allocated memory in GiB |
+| `currentAllocatedDiskGiB` | `number \| null` | No | Current allocated disk in GiB |
+| `currentSnapshotCount` | `number \| null` | No | Current snapshot count |
+| `currentStartedSandboxes` | `number \| null` | No | Current number of started sandboxes |
+| `availabilityScore` | `number \| null` | No | Runner availability score |
+| `region` | `string \| null` | No | The region of the runner |
+| `name` | `string \| null` | No | The name of the runner |
+| `state` | `string \| null` | No | The state of the runner |
+| `lastChecked` | `string \| null` | No | The last time the runner was checked |
+| `unschedulable` | `boolean \| null` | No | Whether the runner is unschedulable |
+| `tags` | `string[] \| null` | No | Tags associated with the runner |
+| `createdAt` | `string \| null` | No | The creation timestamp of the runner |
+| `updatedAt` | `string \| null` | No | The last update timestamp of the runner |
+| `version` | `string \| null` | No | The version of the runner (deprecated in favor of apiVersion) |
+| `apiVersion` | `string \| null` | No | The api version of the runner |
+| `runnerClass` | `string \| null` | No | The class of the runner. Deprecated and always returns "container" for backward compatibility - use sandboxClass instead. |
+| `appVersion` | `string \| null` | No | The app version of the runner |
+| `class` | `string \| null` | No | Deprecated runner class property |
+
+
+
+---
+

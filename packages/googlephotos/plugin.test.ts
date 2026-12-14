@@ -44,10 +44,10 @@ describe('googlephotos plugin definition', () => {
 	const plugin = googlephotos();
 	const meta = metaOf(plugin);
 
-	it('registers as googlephotos with oauth_2 auth only', () => {
+	it('registers as googlephotos with oauth_2 by default, plus managed', () => {
 		expect(plugin.id).toBe('googlephotos');
 		expect(plugin.options?.authType).toBe('oauth_2');
-		expect(Object.keys(googlePhotosAuthConfig)).toEqual(['oauth_2']);
+		expect(Object.keys(googlePhotosAuthConfig)).toEqual(['oauth_2', 'managed']);
 	});
 
 	it('requests only the scopes that survived the March 2025 change', () => {

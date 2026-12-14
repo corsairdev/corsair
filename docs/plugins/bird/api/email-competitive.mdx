@@ -1,0 +1,659 @@
+---
+title: "Bird API: Email Competitive"
+sidebarTitle: "Email Competitive"
+description: "Bird API reference for Email Competitive: 10 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createWatchlistBrand
+
+`emailCompetitive.createWatchlistBrand`
+
+Add a competitor brand to the watchlist.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.emailCompetitive.createWatchlistBrand({ brand_id: '12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `brand_id` | `string` | Yes | Identifier of the brand in the panel's catalog, used to add it to the watchlist. It is a string for the same reason a campaign id is: the values are wide enough that a client storing every number as a floating point value would round them, and a rounded identifier matches no brand at all. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `brand_id` | `string \| null` | No | Identifier of the brand in the panel's catalog, used to add it to the watchlist. It is a string for the same reason a campaign id is: the values are wide enough that a client storing every number as a floating point value would round them, and a rounded identifier matches no brand at all. |
+| `name` | `string \| null` | No | The brand's name when it was added. It is kept as it was so the row still reads correctly if the brand is later renamed or stops being tracked. |
+| `industry` | `string \| null \| null` | No | The brand's industry when it was added, or null when the brand is not classified. |
+| `sending_domains` | `string[] \| null` | No | The domains this brand's figures describe. Always one domain today, chosen as the one the panel sees the most of its mail from. |
+
+
+
+---
+
+## deleteWatchlistBrand
+
+`emailCompetitive.deleteWatchlistBrand`
+
+Remove a competitor brand from the watchlist.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bird.api.emailCompetitive.deleteWatchlistBrand({ watchlist_brand_id: 'cwb_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watchlist_brand_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bird accepted the call; it answered with no body. |
+
+
+
+---
+
+## getBrand
+
+`emailCompetitive.getBrand`
+
+Get a watched brand's figures.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailCompetitive.getBrand({ watchlist_brand_id: 'cwb_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watchlist_brand_id` | `string` | Yes | — |
+| `range` | `7 \| 30 \| 90` | No | How many days back the response covers, counting from now. One of three fixed trend windows rather than an open date range, matching how a competitive-intelligence chart is read. Defaults to 30. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | The period the response describes. Most reports resolve a rolling window when requested; send-time and notable reports can carry the panel's own window. These bounds describe coverage, not a guarantee of measurement freshness. |
+| `brand` | `object \| null` | No | One brand on the watchlist, with its figures for the requested period. Your own workspace appears as a row too, so the table can be read as a single ranking. Metrics are present on every row. Interpret `null` using each field's description: it can mean unavailable, no observed campaign, or no overlap returned by the panel. A `0` is a measurement rather than a gap. Your measured sends and cadence cover the workspace. Your panel rates and overlap describe only its highest-volume sending domain. `esp` and `list_size` are the exception. They are populated only when you read a single brand, and are always `null` on the watchlist whatever `panel_status` reports. |
+| `providers` | `object[] \| null` | No | Placement per mailbox provider, in the order the panel returned them. Empty when the panel published no breakdown for the brand's domains. |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  days?: number | null,
+  from?: string | null,
+  to?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="brand full type">
+
+```text
+{
+  watchlist_brand_id?: string | null,
+  is_workspace?: boolean | null,
+  name?: string | null,
+  industry?: string | null | null,
+  sending_domains?: string[] | null,
+  esp?: string | null | null,
+  list_size?: number | null | null,
+  panel_status?: string | null,
+  sends?: number | null | null,
+  sends_change_percent?: number | null | null,
+  cadence_per_week?: number | null | null,
+  inbox_placement_rate?: number | null | null,
+  read_rate?: number | null | null,
+  audience_overlap_rate?: number | null | null,
+  last_campaign?: {
+    id?: string | null,
+    subject?: string | null,
+    sent_at?: string | null,
+    image_url?: string | null | null
+  } | null | null,
+  provenance?: {
+    sends?: string | null,
+    cadence_per_week?: string | null,
+    inbox_placement_rate?: string | null,
+    read_rate?: string | null,
+    audience_overlap_rate?: string | null,
+    last_campaign?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="providers full type">
+
+```text
+{
+  mailbox_provider?: string | null,
+  inbox_rate?: number | null,
+  spam_rate?: number | null,
+  workspace_inbox_rate?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBrandCampaign
+
+`emailCompetitive.getBrandCampaign`
+
+Get one campaign a watched brand sent.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailCompetitive.getBrandCampaign({ watchlist_brand_id: 'cwb_01krdgeqcxet5s7t44vh8rt9mg', campaign_id: '12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watchlist_brand_id` | `string` | Yes | — |
+| `campaign_id` | `string` | Yes | The campaign to return, taken from the brand's campaign list. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The identifier for this campaign. Use it to fetch this one campaign on its own. It is a string, and it needs to stay one. The values are long enough that JavaScript, and any other language that stores every number as a floating point value, will round them, and a rounded identifier matches no campaign at all. Compare it and pass it back as text. |
+| `subject` | `string \| null` | No | The subject line the panel saw on this campaign. |
+| `sent_at` | `string \| null` | No | When the panel first saw this campaign arrive. |
+| `image_url` | `string \| null \| null` | No | Where the panel's capture of the rendered email can be fetched, null when it captured none. Panels image only some of what they observe, so an absent creative is an ordinary outcome rather than a failed one. The image is served from the panel's own host rather than from ours, so a page embedding it has to allow that host. |
+| `reach` | `number \| null \| null` | No | Estimated recipients this campaign reached, null when the panel observed the campaign but published no estimate for it. |
+| `read_rate` | `number \| null \| null` | No | Estimated share of recipients who read this campaign, null when the panel published no rate for it. Panel read rates count dwell time, so they do not move with the automatic opens that inflate a sender's own open rate. |
+| `has_creative` | `boolean \| null` | No | Whether the panel captured the rendered email for this campaign. |
+| `discount_percent` | `number \| null \| null` | No | The first recognized percentage-discount offer in the subject, null when none is recognized. Does not detect dollar discounts, free shipping or offers revealed only inside the email. |
+| `inbox_rate` | `number \| null \| null` | No | Share of this campaign that reached an inbox, null when the panel observed it without recording where it landed. It describes this send rather than the brand's domain, so a single bad campaign is visible against a brand whose overall placement still looks healthy. |
+| `spam_rate` | `number \| null \| null` | No | Share of this campaign that was filed as spam, null on the same terms. |
+
+
+
+---
+
+## getBrandCampaigns
+
+`emailCompetitive.getBrandCampaigns`
+
+Get the campaigns a watched brand sent.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailCompetitive.getBrandCampaigns({ watchlist_brand_id: 'cwb_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watchlist_brand_id` | `string` | Yes | — |
+| `range` | `7 \| 30 \| 90` | No | How many days back the response covers, counting from now. One of three fixed trend windows rather than an open date range, matching how a competitive-intelligence chart is read. Defaults to 30. |
+| `sort` | `sent_at` | No | Field used to sort campaigns. |
+| `order` | `asc \| desc` | No | Sort direction, ascending or descending. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | The period the response describes. Most reports resolve a rolling window when requested; send-time and notable reports can carry the panel's own window. These bounds describe coverage, not a guarantee of measurement freshness. |
+| `panel_status` | `string \| null` | No | Whether panel figures are available for a row, and when they are not, why. `ok` means the panel reported figures for the requested period. `not_in_panel` means the panel does not track the sending domain at all, which is common for smaller and newer senders. `no_data` means the panel tracks the domain but observed no mail from it in the period. `unavailable` means the figures could not be retrieved this time and the same request may well succeed on a retry. |
+| `captured` | `number \| null` | No | Number of eligible campaigns in the first 100 newest panel rows for each tracked domain. This sampled value is independent of the returned page. |
+| `promo_rate` | `number \| null \| null` | No | Fraction of captured campaigns whose subject contains a recognized percentage-discount offer. Dollar discounts and free-shipping offers do not count. Null when captured is zero. This sampled value is independent of the returned page. |
+| `truncated` | `boolean \| null` | No | Whether the sampled statistics or returned page omit part of the requested collection. Use next_cursor to determine whether another page is available. |
+| `data` | `object[] \| null` | No | Campaigns in this page, in the requested order. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  days?: number | null,
+  from?: string | null,
+  to?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  subject?: string | null,
+  sent_at?: string | null,
+  image_url?: string | null | null,
+  reach?: number | null | null,
+  read_rate?: number | null | null,
+  has_creative?: boolean | null,
+  discount_percent?: number | null | null,
+  inbox_rate?: number | null | null,
+  spam_rate?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBrandSendTime
+
+`emailCompetitive.getBrandSendTime`
+
+Get when a watched brand sends.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailCompetitive.getBrandSendTime({ watchlist_brand_id: 'cwb_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watchlist_brand_id` | `string` | Yes | — |
+| `timezone` | `string` | No | IANA timezone identifier, such as `America/New_York`, `Europe/Amsterdam`, or `UTC`. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | The period the response describes. Most reports resolve a rolling window when requested; send-time and notable reports can carry the panel's own window. These bounds describe coverage, not a guarantee of measurement freshness. |
+| `timezone` | `string \| null` | No | IANA timezone identifier, such as `America/New_York`, `Europe/Amsterdam`, or `UTC`. |
+| `panel_status` | `string \| null` | No | Whether panel figures are available for a row, and when they are not, why. `ok` means the panel reported figures for the requested period. `not_in_panel` means the panel does not track the sending domain at all, which is common for smaller and newer senders. `no_data` means the panel tracks the domain but observed no mail from it in the period. `unavailable` means the figures could not be retrieved this time and the same request may well succeed on a retry. |
+| `cells` | `object[] \| null` | No | Every weekday and hour of the week, Monday first and hour ascending: 168 in all, whether or not the brand sent in them, so the grid needs no filling in. Empty when there was nothing to read, which `panel_status` explains. |
+| `peak_send_window` | `object \| null` | No | The hour of the day the brand sends most of its mail in, totalled across the whole week, or null when nothing was observed. It carries no weekday: for most brands the hour of the day is where the pattern is and the day of the week barely moves, so naming a busiest weekday would give a figure more meaning than it has. It is also not always the darkest cell, on the same reasoning: one busy Wednesday can outweigh the hour the brand mails in every single day. |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  days?: number | null,
+  from?: string | null,
+  to?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cells full type">
+
+```text
+{
+  weekday?: string | null,
+  hour?: number | null,
+  share_percent?: number | null,
+  intensity?: number | null,
+  sample_days?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="peak_send_window full type">
+
+```text
+{
+  start_hour?: number | null,
+  end_hour?: number | null,
+  share_percent?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNotableCampaigns
+
+`emailCompetitive.getNotableCampaigns`
+
+Get the notable campaigns across watched brands.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailCompetitive.getNotableCampaigns({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `range` | `7 \| 30 \| 90` | No | How many days back the response covers, counting from now. One of three fixed trend windows rather than an open date range, matching how a competitive-intelligence chart is read. Defaults to 30. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | The period the response describes. Most reports resolve a rolling window when requested; send-time and notable reports can carry the panel's own window. These bounds describe coverage, not a guarantee of measurement freshness. |
+| `panel_status` | `string \| null` | No | Whether panel figures are available for a row, and when they are not, why. `ok` means the panel reported figures for the requested period. `not_in_panel` means the panel does not track the sending domain at all, which is common for smaller and newer senders. `no_data` means the panel tracks the domain but observed no mail from it in the period. `unavailable` means the figures could not be retrieved this time and the same request may well succeed on a retry. |
+| `data` | `object[] \| null` | No | Up to 100 campaigns selected across watched brands. Selection takes turns across brands in watchlist order until the response is full, prioritizing spam placement, biggest sends, then read-rate standouts within each brand. Within one signal, rows compare the matching spam rate, volume ratio, or read rate descending; missing values sort last and ties retain tracked-domain and source order. Selected rows are returned in watchlist order, then biggest-send, read-rate, and spam signal order, followed by tracked-domain and source order. One campaign may appear once per signal because each row carries different evidence. Empty when nothing qualified; check `panel_status` to distinguish that from an unavailable panel. |
+| `truncated` | `boolean \| null` | No | Whether Bird omitted eligible panel findings to keep this response to 100 rows. False does not promise that the panel observed every qualifying campaign in the period. |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  days?: number | null,
+  from?: string | null,
+  to?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  watchlist_brand_id?: string | null,
+  brand_name?: string | null,
+  signal?: string | null,
+  claim?: {
+    text?: string | null
+  } | null | null,
+  evidence?: {
+    ratio_to_median?: number | null | null,
+    read_rate_observations?: number | null | null,
+    mailbox_provider_spam_rate?: number | null | null,
+    mailbox_provider_observations?: number | null | null
+  } | null,
+  mailbox_provider?: string | null | null,
+  campaign?: {
+    id?: string | null,
+    subject?: string | null,
+    sent_at?: string | null,
+    image_url?: string | null | null,
+    reach?: number | null | null,
+    read_rate?: number | null | null,
+    has_creative?: boolean | null,
+    discount_percent?: number | null | null,
+    inbox_rate?: number | null | null,
+    spam_rate?: number | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVolumeSeries
+
+`emailCompetitive.getVolumeSeries`
+
+Get send volume over time for watched brands.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailCompetitive.getVolumeSeries({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `range` | `7 \| 30 \| 90` | No | How many days back the response covers, counting from now. One of three fixed trend windows rather than an open date range, matching how a competitive-intelligence chart is read. Defaults to 30. |
+| `brand_ids` | `string[]` | No | Which watched brands to plot, in the order you want the lines. Omit to get only your own line. An id your workspace does not watch is rejected rather than skipped, so a chart cannot quietly lose a line. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | The period the response describes. Most reports resolve a rolling window when requested; send-time and notable reports can carry the panel's own window. These bounds describe coverage, not a guarantee of measurement freshness. |
+| `data` | `object[] \| null` | No | Your own line first, then the requested brands in the order they were asked for. Your line is present once your workspace has sent email. Every line carries the same days in the same order, so they can be plotted against one axis without aligning them first. |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  days?: number | null,
+  from?: string | null,
+  to?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  watchlist_brand_id?: string | null,
+  is_workspace?: boolean | null,
+  name?: string | null,
+  sending_domains?: string[] | null,
+  panel_status?: string | null,
+  source?: string | null,
+  points?: {
+    date?: string | null,
+    sends?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getWatchlist
+
+`emailCompetitive.getWatchlist`
+
+Get the competitor watchlist with its latest figures.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailCompetitive.getWatchlist({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `range` | `7 \| 30 \| 90` | No | How many days back the response covers, counting from now. One of three fixed trend windows rather than an open date range, matching how a competitive-intelligence chart is read. Defaults to 30. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | The period the response describes. Most reports resolve a rolling window when requested; send-time and notable reports can carry the panel's own window. These bounds describe coverage, not a guarantee of measurement freshness. |
+| `summary` | `object \| null` | No | Where your sending sits against the brands you watch, over the same period as the rows. Every figure here is derived from those rows rather than measured separately, so the two always agree. As on a row, each is present and `null` when the rows cannot support it: the peer medians need at least one watched brand the panel reported on, and the share figures need sending of your own to compare. |
+| `data` | `object[] \| null` | No | Your own row first, then each watched brand in the order it was added. Your row is present once your workspace has sent email, since before that there is no sending of yours to compare against. Empty for a workspace that has neither sent nor added a brand. |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  days?: number | null,
+  from?: string | null,
+  to?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  share_of_volume_percent?: number | null | null,
+  share_of_volume_change_points?: number | null | null,
+  competitor_sends?: number | null | null,
+  competitor_sends_change_percent?: number | null | null,
+  peer_cadence_median_per_week?: number | null | null,
+  peer_inbox_placement_median_rate?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  watchlist_brand_id?: string | null,
+  is_workspace?: boolean | null,
+  name?: string | null,
+  industry?: string | null | null,
+  sending_domains?: string[] | null,
+  esp?: string | null | null,
+  list_size?: number | null | null,
+  panel_status?: string | null,
+  sends?: number | null | null,
+  sends_change_percent?: number | null | null,
+  cadence_per_week?: number | null | null,
+  inbox_placement_rate?: number | null | null,
+  read_rate?: number | null | null,
+  audience_overlap_rate?: number | null | null,
+  last_campaign?: {
+    id?: string | null,
+    subject?: string | null,
+    sent_at?: string | null,
+    image_url?: string | null | null
+  } | null | null,
+  provenance?: {
+    sends?: string | null,
+    cadence_per_week?: string | null,
+    inbox_placement_rate?: string | null,
+    read_rate?: string | null,
+    audience_overlap_rate?: string | null,
+    last_campaign?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchBrands
+
+`emailCompetitive.searchBrands`
+
+Search brands to add to the watchlist.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailCompetitive.searchBrands({ q: 'everlane' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | A brand name, or a sending domain to look up the brand behind it. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Watchable matches returned for this query. A capped search or an unresolved sending domain can omit a brand; an empty result does not establish that the panel has never observed it. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  brand_id?: string | null,
+  name?: string | null,
+  sending_domains?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

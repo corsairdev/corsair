@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 const linkClassName =
-	'text-[#1c1c1c] underline decoration-[#1c1c1c33] underline-offset-2 transition-colors hover:decoration-[#1c1c1c]';
+	'text-foreground underline decoration-foreground/20 underline-offset-2 transition-colors hover:decoration-foreground';
 
 export function LegalDocument({
 	title,
@@ -20,21 +20,23 @@ export function LegalDocument({
 	return (
 		<main className="mx-auto max-w-3xl px-4 py-12 md:px-6 md:py-16">
 			<div className="mb-10">
-				<p className="mb-2 font-[family-name:var(--landing-font-mono)] text-[11px] font-semibold uppercase tracking-wider text-[#1c1c1c66]">
+				<p className="mb-2 font-[family-name:var(--font-code)] text-[11px] font-semibold uppercase tracking-wider text-foreground/40">
 					{eyebrow}
 				</p>
-				<h1 className="mb-3 text-3xl font-semibold tracking-tight text-[#1c1c1c] md:text-4xl">
+				<h1 className="mb-3 text-3xl font-semibold tracking-tight text-foreground md:text-4xl">
 					{title}
 				</h1>
-				<p className="text-sm text-[#1c1c1c66]">Last updated: {lastUpdated}</p>
+				<p className="text-sm text-foreground/40">
+					Last updated: {lastUpdated}
+				</p>
 			</div>
 
-			<article className="space-y-10 text-base leading-relaxed text-[#1c1c1c99]">
+			<article className="space-y-10 text-base leading-relaxed text-muted-foreground">
 				{children}
 			</article>
 
 			{relatedLink ? (
-				<p className="mt-12 border-t border-[#1c1c1c0d] pt-8 text-sm text-[#1c1c1c66]">
+				<p className="mt-12 border-t border-border pt-8 text-sm text-foreground/40">
 					See also:{' '}
 					<Link href={relatedLink.href} className={linkClassName}>
 						{relatedLink.label}
@@ -54,7 +56,7 @@ export function LegalSection({
 }) {
 	return (
 		<section className="space-y-4">
-			<h2 className="text-xl font-semibold tracking-tight text-[#1c1c1c]">
+			<h2 className="text-xl font-semibold tracking-tight text-foreground">
 				{title}
 			</h2>
 			{children}
@@ -71,14 +73,14 @@ export function LegalSubsection({
 }) {
 	return (
 		<div className="space-y-4">
-			<h3 className="text-lg font-semibold text-[#1c1c1c]">{title}</h3>
+			<h3 className="text-lg font-semibold text-foreground">{title}</h3>
 			{children}
 		</div>
 	);
 }
 
 export function LegalDivider() {
-	return <hr className="border-[#1c1c1c1a]" />;
+	return <hr className="border-border" />;
 }
 
 export const legalLinkClassName = linkClassName;

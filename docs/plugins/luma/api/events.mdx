@@ -1,0 +1,800 @@
+---
+title: "Luma API: Events"
+sidebarTitle: "Events"
+description: "Luma API reference for Events: 4 `luma.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Luma API reference](/plugins/luma/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`events.cancel`
+
+Permanently cancel an event, notify guests, and refund paid guests when requested.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.luma.api.events.cancel({
+	body: { event_id: 'evt-example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  event_id: string,
+  should_refund?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`events.create`
+
+Events created with a team calendar or organization API key have no host, so no one hosting the event gets notified about registrations (guests still get their confirmations).
+
+**Risk:** `write`
+
+```ts
+await corsair.luma.api.events.create({
+	body: {
+		name: 'Sample event',
+		start_at: '2026-12-18T18:00:00Z',
+		timezone: 'America/New_York',
+		end_at: '2026-12-18T20:00:00Z',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  confirmation_email_md?: string,
+  pending_approval_email_md?: string,
+  declined_email_md?: string,
+  can_register_for_multiple_tickets?: boolean,
+  cover_url?: string,
+  create_meeting?: zoom | google-meet,
+  meeting_owner_email?: string,
+  description_md?: string,
+  end_at?: string,
+  font?: alternate | alverata | avant-garde | beaufort | berkeley | blithe | caslon | degular | departure | factoria | futura | garamond | geist-mono | google | ivy-mode | ivy-presto | museo | neuzeit | new-spirit | poster | roc-grotesk | season | snpro | strenuous | pearl | null,
+  geo_address_json?: {
+    type: manual,
+    address: string
+  } | {
+    type: google,
+    place_id: string,
+    description?: string | null
+  } | {
+    type: lookup,
+    query: string,
+    description?: string | null
+  },
+  location_visibility?: public | guests-only,
+  max_capacity?: number | null,
+  meeting_url?: string,
+  name: string,
+  name_requirement?: full-name | first-last,
+  phone_number_requirement?: optional | required | null,
+  registration_open?: boolean,
+  registration_questions?: (
+    {
+      id: string,
+      label: string,
+      required: boolean,
+      source?: {
+        type: calendar,
+        calendar_api_id: string,
+        question_id: string
+      } | null,
+      question_type: agree-check
+    } | {
+      id: string,
+      label: string,
+      required: boolean,
+      source?: {
+        type: calendar,
+        calendar_api_id: string,
+        question_id: string
+      } | null,
+      question_type: company,
+      collect_job_title?: boolean | null,
+      job_title_label?: string | null
+    } | {
+      id: string,
+      label: string,
+      required: boolean,
+      source?: {
+        type: calendar,
+        calendar_api_id: string,
+        question_id: string
+      } | null,
+      question_type: github
+    } | {
+      id: string,
+      label: string,
+      required: boolean,
+      source?: {
+        type: calendar,
+        calendar_api_id: string,
+        question_id: string
+      } | null,
+      question_type: instagram
+    } | {
+      id: string,
+      label: string,
+      required: boolean,
+      source?: {
+        type: calendar,
+        calendar_api_id: string,
+        question_id: string
+      } | null,
+      question_type: linkedin
+    } | {
+      id: string,
+      label: string,
+      required: boolean,
+      source?: {
+        type: calendar,
+        calendar_api_id: string,
+        question_id: string
+      } | null,
+      question_type: phone-number
+    } | {
+      id: string,
+      label: string,
+      required: boolean,
+      source?: {
+        type: calendar,
+        calendar_api_id: string,
+        question_id: string
+      } | null,
+      question_type: select,
+      options: string[],
+      multiple?: boolean | null
+    } | {
+      id: string,
+      label: string,
+      required: boolean,
+      source?: {
+        type: calendar,
+        calendar_api_id: string,
+        question_id: string
+      } | null,
+      question_type: telegram
+    } | {
+      id: string,
+      label: string,
+      required: boolean,
+      source?: {
+        type: calendar,
+        calendar_api_id: string,
+        question_id: string
+      } | null,
+      question_type: text,
+      multiline?: boolean | null
+    } | {
+      id: string,
+      label: string,
+      required: boolean,
+      source?: {
+        type: calendar,
+        calendar_api_id: string,
+        question_id: string
+      } | null,
+      question_type: twitter
+    } | {
+      id: string,
+      label: string,
+      required: boolean,
+      source?: {
+        type: calendar,
+        calendar_api_id: string,
+        question_id: string
+      } | null,
+      question_type: url
+    } | {
+      id: string,
+      label: string,
+      required: boolean,
+      source?: {
+        type: calendar,
+        calendar_api_id: string,
+        question_id: string
+      } | null,
+      question_type: youtube
+    } | {
+      id: string,
+      label: string,
+      required: boolean,
+      question_type: terms,
+      terms: {
+        content_type: text,
+        content_md: string,
+        collect_signature: boolean,
+        require_review?: boolean
+      } | {
+        content_type: link,
+        url: string,
+        collect_signature: boolean
+      }
+    }
+  )[],
+  reminders_disabled?: boolean,
+  feedback_email?: {
+    enabled: boolean,
+    delay?: string
+  },
+  show_guest_list?: boolean,
+  slug?: string,
+  start_at: string,
+  theme?: standard | cross | diamond | falling-leaves | fireworks | floral | grain-dark | grain-light | grid | bats | holiday-diwali | holiday-foliage | holiday-hanukkah | lights | holiday-pie | holiday-santa | holiday-sweater | holiday-turkey | hypnotic | ascii-dark | ascii-light | celebrate-dark | celebrate-light | clouds | impressionist | starry | aurora | rain-dark | rain-light | arcade | seaside-dark | seaside-light | glow-dark | glow-light | paper-dark | paper-light | tiles-dark | tiles-light | rothko-dark | rothko-light | riso-dark | riso-light | pegboard-dark | pegboard-light | glass-dark | glass-light | knit-dark | knit-light | denim-dark | denim-light | banknote-dark | banknote-light | blueprint-dark | blueprint-light | life | matrix | particles-bokeh | particles-champagne | plus | iridescent-dark | iridescent-light | polkadot | pool-dark | pool-light | snake | blocks | snow-dark | snow-light | space-war | sunny-shades | tamagotchi | warp | wave | zigzag,
+  timezone: string,
+  tint_color?: string,
+  visibility?: public | members-only | private,
+  waitlist_status?: disabled | enabled,
+  ticket_types?: {
+    name: string,
+    require_approval?: boolean,
+    is_hidden?: boolean,
+    description?: string | null,
+    valid_start_at?: string | string | null,
+    valid_end_at?: string | string | null,
+    max_capacity?: number | null,
+    max_per_guest?: number | null,
+    tint_color?: string | null,
+    type: free | paid,
+    cents?: number | null,
+    currency?: string | null,
+    is_flexible?: boolean,
+    min_cents?: number | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`events.get`
+
+Return details about an event.
+
+**Risk:** `read`
+
+```ts
+await corsair.luma.api.events.get({ event_id: 'evt-example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | No | — |
+| `event_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  platform?: string | null,
+  meeting_url?: string | null,
+  id?: string | null,
+  user_id?: string | null | null,
+  calendar_id?: string | null,
+  start_at?: string | null,
+  duration_interval?: string | null,
+  end_at?: string | null,
+  created_at?: string | null,
+  timezone?: string | null,
+  name?: string | null,
+  cover_url?: string | null,
+  url?: string | null,
+  visibility?: string | null,
+  location_type?: string | null,
+  location_visibility?: string | null,
+  waitlist_status?: string | null,
+  registration_open?: boolean | null,
+  require_approval?: boolean | null,
+  spots_remaining?: number | null | null,
+  display_price?: {
+    amount?: number | null,
+    currency?: string | null,
+    is_flexible?: boolean | null
+  } | null | null,
+  access?: string | null,
+  geo_address_json?: {
+    address?: string | null,
+    city?: string | null | null,
+    region?: string | null | null,
+    country?: string | null | null,
+    city_state?: string | null | null,
+    full_address?: string | null | null,
+    google_maps_place_id?: string | null | null,
+    apple_maps_place_id?: string | null | null,
+    description?: string | null | null
+  } | null | null,
+  coordinate?: {
+    longitude?: number | null,
+    latitude?: number | null
+  } | null | null,
+  description?: string | null,
+  description_md?: string | null,
+  hosts?: {
+    id?: string | null,
+    name?: string | null | null,
+    avatar_url?: string | null
+  }[] | null
+} | {
+  platform?: string | null,
+  id?: string | null,
+  user_id?: string | null | null,
+  created_by_api_key_id?: string | null | null,
+  calendar_id?: string | null,
+  start_at?: string | null,
+  duration_interval?: string | null,
+  end_at?: string | null,
+  created_at?: string | null,
+  timezone?: string | null,
+  name?: string | null,
+  geo_address_json?: {
+    address?: string | null,
+    city?: string | null | null,
+    region?: string | null | null,
+    country?: string | null | null,
+    city_state?: string | null | null,
+    full_address?: string | null | null,
+    google_maps_place_id?: string | null | null,
+    apple_maps_place_id?: string | null | null,
+    description?: string | null | null
+  } | null | null,
+  coordinate?: {
+    longitude?: number | null,
+    latitude?: number | null
+  } | null | null,
+  meeting_url?: string | null | null,
+  location_type?: string | null,
+  location_visibility?: string | null,
+  cover_url?: string | null,
+  registration_questions?: (
+    {
+      id?: any | null,
+      label?: any | null,
+      required?: any | null,
+      source?: any | null,
+      question_type?: any | null
+    } | {
+      id?: any | null,
+      label?: any | null,
+      required?: any | null,
+      source?: any | null,
+      question_type?: any | null,
+      collect_job_title?: any | null,
+      job_title_label?: any | null
+    } | {
+      id?: any | null,
+      label?: any | null,
+      required?: any | null,
+      source?: any | null,
+      question_type?: any | null,
+      options?: any | null,
+      multiple?: any | null
+    } | {
+      id?: any | null,
+      label?: any | null,
+      required?: any | null,
+      source?: any | null,
+      question_type?: any | null,
+      multiline?: any | null
+    } | {
+      id?: any | null,
+      label?: any | null,
+      required?: any | null,
+      question_type?: any | null,
+      terms?: any | null
+    }
+  )[] | null,
+  url?: string | null,
+  visibility?: string | null,
+  waitlist_status?: string | null,
+  registration_open?: boolean | null,
+  require_approval?: boolean | null,
+  max_capacity?: number | null | null,
+  can_register_for_multiple_tickets?: boolean | null,
+  spots_remaining?: number | null | null,
+  display_price?: {
+    amount?: number | null,
+    currency?: string | null,
+    is_flexible?: boolean | null
+  } | null | null,
+  feedback_email?: {
+    enabled?: boolean | null,
+    delay?: string | null
+  } | null,
+  name_requirement?: string | null,
+  phone_number_requirement?: string | null | null,
+  reminders_disabled?: boolean | null,
+  show_guest_list?: boolean | null,
+  access?: string | null,
+  description?: string | null,
+  description_md?: string | null,
+  confirmation_email_md?: string | null,
+  pending_approval_email_md?: string | null,
+  declined_email_md?: string | null,
+  hosts?: {
+    id?: string | null,
+    email?: string | null,
+    name?: string | null | null,
+    first_name?: string | null | null,
+    last_name?: string | null | null,
+    avatar_url?: string | null
+  }[] | null,
+  guest_counts?: {
+    approved?: {
+      guests?: number | null,
+      tickets?: number | null
+    } | null,
+    pending_approval?: {
+      guests?: number | null,
+      tickets?: number | null
+    } | null,
+    waitlist?: {
+      guests?: number | null,
+      tickets?: number | null
+    } | null,
+    invited?: {
+      guests?: number | null,
+      tickets?: number | null
+    } | null,
+    declined?: {
+      guests?: number | null,
+      tickets?: number | null
+    } | null,
+    checked_in?: {
+      guests?: number | null,
+      tickets?: number | null
+    } | null
+  } | null,
+  tax_config?: {
+    tax_percent?: number | null,
+    tax_name?: string | null
+  } | null | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`events.update`
+
+Update an event. Changes to the time or location can notify guests.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.luma.api.events.update({
+	body: { event_id: 'evt-example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  event_id: string,
+  suppress_email?: boolean,
+  suppress_notifications?: boolean,
+  tax_config?: {
+    tax_percent: number,
+    tax_name: string
+  } | null,
+  confirmation_email_md?: string,
+  pending_approval_email_md?: string,
+  declined_email_md?: string,
+  can_register_for_multiple_tickets?: boolean,
+  cover_url?: string,
+  create_meeting?: zoom | google-meet,
+  meeting_owner_email?: string,
+  description_md?: string,
+  end_at?: string,
+  font?: alternate | alverata | avant-garde | beaufort | berkeley | blithe | caslon | degular | departure | factoria | futura | garamond | geist-mono | google | ivy-mode | ivy-presto | museo | neuzeit | new-spirit | poster | roc-grotesk | season | snpro | strenuous | pearl | null,
+  geo_address_json?: {
+    type: manual,
+    address: string
+  } | {
+    type: google,
+    place_id: string,
+    description?: string | null
+  } | {
+    type: lookup,
+    query: string,
+    description?: string | null
+  },
+  location_visibility?: public | guests-only,
+  max_capacity?: number | null,
+  meeting_url?: string,
+  name?: string,
+  name_requirement?: full-name | first-last,
+  phone_number_requirement?: optional | required | null,
+  registration_open?: boolean,
+  registration_questions?: (
+    {
+      id: string,
+      label: string,
+      required: boolean,
+      source?: {
+        type: calendar,
+        calendar_api_id: string,
+        question_id: string
+      } | null,
+      question_type: agree-check
+    } | {
+      id: string,
+      label: string,
+      required: boolean,
+      source?: {
+        type: calendar,
+        calendar_api_id: string,
+        question_id: string
+      } | null,
+      question_type: company,
+      collect_job_title?: boolean | null,
+      job_title_label?: string | null
+    } | {
+      id: string,
+      label: string,
+      required: boolean,
+      source?: {
+        type: calendar,
+        calendar_api_id: string,
+        question_id: string
+      } | null,
+      question_type: github
+    } | {
+      id: string,
+      label: string,
+      required: boolean,
+      source?: {
+        type: calendar,
+        calendar_api_id: string,
+        question_id: string
+      } | null,
+      question_type: instagram
+    } | {
+      id: string,
+      label: string,
+      required: boolean,
+      source?: {
+        type: calendar,
+        calendar_api_id: string,
+        question_id: string
+      } | null,
+      question_type: linkedin
+    } | {
+      id: string,
+      label: string,
+      required: boolean,
+      source?: {
+        type: calendar,
+        calendar_api_id: string,
+        question_id: string
+      } | null,
+      question_type: phone-number
+    } | {
+      id: string,
+      label: string,
+      required: boolean,
+      source?: {
+        type: calendar,
+        calendar_api_id: string,
+        question_id: string
+      } | null,
+      question_type: select,
+      options: string[],
+      multiple?: boolean | null
+    } | {
+      id: string,
+      label: string,
+      required: boolean,
+      source?: {
+        type: calendar,
+        calendar_api_id: string,
+        question_id: string
+      } | null,
+      question_type: telegram
+    } | {
+      id: string,
+      label: string,
+      required: boolean,
+      source?: {
+        type: calendar,
+        calendar_api_id: string,
+        question_id: string
+      } | null,
+      question_type: text,
+      multiline?: boolean | null
+    } | {
+      id: string,
+      label: string,
+      required: boolean,
+      source?: {
+        type: calendar,
+        calendar_api_id: string,
+        question_id: string
+      } | null,
+      question_type: twitter
+    } | {
+      id: string,
+      label: string,
+      required: boolean,
+      source?: {
+        type: calendar,
+        calendar_api_id: string,
+        question_id: string
+      } | null,
+      question_type: url
+    } | {
+      id: string,
+      label: string,
+      required: boolean,
+      source?: {
+        type: calendar,
+        calendar_api_id: string,
+        question_id: string
+      } | null,
+      question_type: youtube
+    } | {
+      id: string,
+      label: string,
+      required: boolean,
+      question_type: terms,
+      terms: {
+        content_type: text,
+        content_md: string,
+        collect_signature: boolean,
+        require_review?: boolean
+      } | {
+        content_type: link,
+        url: string,
+        collect_signature: boolean
+      }
+    }
+  )[],
+  reminders_disabled?: boolean,
+  feedback_email?: {
+    enabled: boolean,
+    delay?: string
+  },
+  show_guest_list?: boolean,
+  slug?: string,
+  start_at?: string,
+  theme?: standard | cross | diamond | falling-leaves | fireworks | floral | grain-dark | grain-light | grid | bats | holiday-diwali | holiday-foliage | holiday-hanukkah | lights | holiday-pie | holiday-santa | holiday-sweater | holiday-turkey | hypnotic | ascii-dark | ascii-light | celebrate-dark | celebrate-light | clouds | impressionist | starry | aurora | rain-dark | rain-light | arcade | seaside-dark | seaside-light | glow-dark | glow-light | paper-dark | paper-light | tiles-dark | tiles-light | rothko-dark | rothko-light | riso-dark | riso-light | pegboard-dark | pegboard-light | glass-dark | glass-light | knit-dark | knit-light | denim-dark | denim-light | banknote-dark | banknote-light | blueprint-dark | blueprint-light | life | matrix | particles-bokeh | particles-champagne | plus | iridescent-dark | iridescent-light | polkadot | pool-dark | pool-light | snake | blocks | snow-dark | snow-light | space-war | sunny-shades | tamagotchi | warp | wave | zigzag,
+  timezone?: string,
+  tint_color?: string,
+  visibility?: public | members-only | private,
+  waitlist_status?: disabled | enabled
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

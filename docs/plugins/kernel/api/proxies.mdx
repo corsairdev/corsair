@@ -1,0 +1,442 @@
+---
+title: "Kernel API: Proxies"
+sidebarTitle: "Proxies"
+description: "Kernel API reference for Proxies: 6 `kernel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Kernel API reference](/plugins/kernel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## check
+
+`proxies.check`
+
+Check that a proxy works and see its exit IP.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.proxies.check({ id_or_name: 'my-proxy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Proxy ID. Name-based addressing is supported only for retrieval. |
+| `url` | `string` | No | An optional URL to test reachability against. If provided, the proxy check will test connectivity to this URL instead of the default test URLs. Only HTTP and HTTPS schemes are allowed, and the URL must resolve to a public IP address. For ISP proxies, the exit IP is stable, so a successful check reliably indicates that subsequent browser sessions will reach the target site with the same IP. For residential and mobile proxies, the exit node changes between requests, so a successful check validates proxy configuration but does not guarantee that a subsequent browser session will use the same exit IP or reach the same site — it is useful for verifying credentials and connectivity, not for predicting site-specific behavior. When provided, the check result does not update the proxy's health status, since a failure may indicate a problem with the target site rather than the proxy itself. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bypass_hosts` | `string[] \| null` | No | Hostnames that should bypass the parent proxy and connect directly. |
+| `config` | `object \| null` | No | Configuration specific to the selected proxy `type`. |
+| `id` | `string \| null` | No | — |
+| `ip_address` | `string \| null` | No | IP address that the proxy uses when making requests. |
+| `last_checked` | `string \| null` | No | Timestamp of the last health check performed on this proxy. |
+| `name` | `string \| null` | No | Readable name of the proxy. |
+| `protocol` | `string \| null` | No | Protocol to use for the proxy connection. |
+| `status` | `string \| null` | No | Current health status of the proxy. |
+| `type` | `string \| null` | No | Proxy type to use. In terms of quality for avoiding bot-detection, from best to worst: `mobile` &gt; `residential` &gt; `isp`. `datacenter` is deprecated; use `isp` instead. Existing datacenter proxies remain supported. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  country?: string | null
+} | {
+  country?: string | null,
+  ip_address?: string | null
+} | {
+  asn?: string | null,
+  city?: string | null,
+  country?: string | null,
+  os?: string | null,
+  state?: string | null,
+  zip?: string | null
+} | {
+  city?: string | null,
+  country?: string | null,
+  state?: string | null
+} | {
+  has_ca_bundle?: boolean | null,
+  has_password?: boolean | null,
+  host?: string | null,
+  port?: number | null,
+  username?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`proxies.create`
+
+Create a proxy configuration (datacenter, ISP, residential, mobile or your own) for browsers to route through.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.proxies.create({ type: 'datacenter' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bypass_hosts` | `string[]` | No | Hostnames that should bypass the parent proxy and connect directly. |
+| `config` | `object` | No | Configuration specific to the selected proxy `type`. |
+| `name` | `string` | No | Readable name of the proxy. |
+| `protocol` | `http \| https` | No | Protocol to use for the proxy connection. |
+| `type` | `datacenter \| isp \| residential \| mobile \| custom` | Yes | Proxy type to use. In terms of quality for avoiding bot-detection, from best to worst: `mobile` &gt; `residential` &gt; `isp`. `datacenter` is deprecated; use `isp` instead. Datacenter proxy creation remains supported for backward compatibility. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  country?: string
+} | {
+  country?: string,
+  ip_address?: string
+} | {
+  asn?: string,
+  city?: string,
+  country?: string,
+  os?: windows | macos | android,
+  state?: string,
+  zip?: string
+} | {
+  city?: string,
+  country?: string,
+  state?: string
+} | {
+  ca_bundle?: string,
+  host: string,
+  password?: string,
+  port: number,
+  username?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bypass_hosts` | `string[] \| null` | No | Hostnames that should bypass the parent proxy and connect directly. |
+| `config` | `object \| null` | No | Configuration specific to the selected proxy `type`. |
+| `id` | `string \| null` | No | — |
+| `ip_address` | `string \| null` | No | IP address that the proxy uses when making requests. |
+| `last_checked` | `string \| null` | No | Timestamp of the last health check performed on this proxy. |
+| `name` | `string \| null` | No | Readable name of the proxy. |
+| `protocol` | `string \| null` | No | Protocol to use for the proxy connection. |
+| `status` | `string \| null` | No | Current health status of the proxy. |
+| `type` | `string \| null` | No | Proxy type to use. In terms of quality for avoiding bot-detection, from best to worst: `mobile` &gt; `residential` &gt; `isp`. `datacenter` is deprecated; use `isp` instead. Existing datacenter proxies remain supported. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  country?: string | null
+} | {
+  country?: string | null,
+  ip_address?: string | null
+} | {
+  asn?: string | null,
+  city?: string | null,
+  country?: string | null,
+  os?: string | null,
+  state?: string | null,
+  zip?: string | null
+} | {
+  city?: string | null,
+  country?: string | null,
+  state?: string | null
+} | {
+  has_ca_bundle?: boolean | null,
+  has_password?: boolean | null,
+  host?: string | null,
+  port?: number | null,
+  username?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`proxies.delete`
+
+Delete a proxy configuration. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kernel.api.proxies.delete({ id_or_name: 'my-proxy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Proxy ID. Name-based addressing is supported only for retrieval. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kernel accepted the call; it answers with no body. |
+
+
+
+---
+
+## get
+
+`proxies.get`
+
+Get a proxy configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.proxies.get({ id_or_name: 'my-proxy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bypass_hosts` | `string[] \| null` | No | Hostnames that should bypass the parent proxy and connect directly. |
+| `config` | `object \| null` | No | Configuration specific to the selected proxy `type`. |
+| `id` | `string \| null` | No | — |
+| `ip_address` | `string \| null` | No | IP address that the proxy uses when making requests. |
+| `last_checked` | `string \| null` | No | Timestamp of the last health check performed on this proxy. |
+| `name` | `string \| null` | No | Readable name of the proxy. |
+| `protocol` | `string \| null` | No | Protocol to use for the proxy connection. |
+| `status` | `string \| null` | No | Current health status of the proxy. |
+| `type` | `string \| null` | No | Proxy type to use. In terms of quality for avoiding bot-detection, from best to worst: `mobile` &gt; `residential` &gt; `isp`. `datacenter` is deprecated; use `isp` instead. Existing datacenter proxies remain supported. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  country?: string | null
+} | {
+  country?: string | null,
+  ip_address?: string | null
+} | {
+  asn?: string | null,
+  city?: string | null,
+  country?: string | null,
+  os?: string | null,
+  state?: string | null,
+  zip?: string | null
+} | {
+  city?: string | null,
+  country?: string | null,
+  state?: string | null
+} | {
+  has_ca_bundle?: boolean | null,
+  has_password?: boolean | null,
+  host?: string | null,
+  port?: number | null,
+  username?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`proxies.list`
+
+List proxy configurations.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.proxies.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Limit the number of proxies to return. |
+| `offset` | `number` | No | Offset the number of proxies to return. |
+| `query` | `string` | No | Case-insensitive substring match against proxy name, host, or IP address. IDs match by exact value. |
+| `name` | `string` | No | Exact-match filter on proxy name using the database collation. In production, matching is case- and accent-insensitive. Names are not required to be unique, so multiple proxies may match. |
+| `ip_address` | `string` | No | Exact match on the primary exit IP of ISP proxies. Must be an IPv4 address. Only ISP proxies are matched: the ip_address shown on other proxy types is a one-time observation, not a stable identity. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `has_more` | `boolean` | Yes | True when more results follow; pass next_offset as offset to read them. |
+| `next_offset` | `number \| null` | Yes | Value for `offset` that reads the next page, or null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  bypass_hosts?: string[] | null,
+  config?: {
+    country?: string | null
+  } | {
+    country?: string | null,
+    ip_address?: string | null
+  } | {
+    asn?: string | null,
+    city?: string | null,
+    country?: string | null,
+    os?: string | null,
+    state?: string | null,
+    zip?: string | null
+  } | {
+    city?: string | null,
+    country?: string | null,
+    state?: string | null
+  } | {
+    has_ca_bundle?: boolean | null,
+    has_password?: boolean | null,
+    host?: string | null,
+    port?: number | null,
+    username?: string | null
+  } | null,
+  id?: string | null,
+  ip_address?: string | null,
+  last_checked?: string | null,
+  name?: string | null,
+  protocol?: string | null,
+  status?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`proxies.update`
+
+Change a proxy configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.proxies.update({ id_or_name: 'my-proxy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Proxy ID. Name-based addressing is supported only for retrieval. |
+| `config` | `object` | No | Type-specific changes. Only ISP proxies accept a config update. |
+| `name` | `string` | No | New proxy name. Proxy names are trimmed and length-checked only; duplicates are allowed because proxies are updated by ID, not by name. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  ip_address: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bypass_hosts` | `string[] \| null` | No | Hostnames that should bypass the parent proxy and connect directly. |
+| `config` | `object \| null` | No | Configuration specific to the selected proxy `type`. |
+| `id` | `string \| null` | No | — |
+| `ip_address` | `string \| null` | No | IP address that the proxy uses when making requests. |
+| `last_checked` | `string \| null` | No | Timestamp of the last health check performed on this proxy. |
+| `name` | `string \| null` | No | Readable name of the proxy. |
+| `protocol` | `string \| null` | No | Protocol to use for the proxy connection. |
+| `status` | `string \| null` | No | Current health status of the proxy. |
+| `type` | `string \| null` | No | Proxy type to use. In terms of quality for avoiding bot-detection, from best to worst: `mobile` &gt; `residential` &gt; `isp`. `datacenter` is deprecated; use `isp` instead. Existing datacenter proxies remain supported. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  country?: string | null
+} | {
+  country?: string | null,
+  ip_address?: string | null
+} | {
+  asn?: string | null,
+  city?: string | null,
+  country?: string | null,
+  os?: string | null,
+  state?: string | null,
+  zip?: string | null
+} | {
+  city?: string | null,
+  country?: string | null,
+  state?: string | null
+} | {
+  has_ca_bundle?: boolean | null,
+  has_password?: boolean | null,
+  host?: string | null,
+  port?: number | null,
+  username?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

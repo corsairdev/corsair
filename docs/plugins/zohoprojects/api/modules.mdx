@@ -1,0 +1,438 @@
+---
+title: "Zoho Projects API: Modules"
+sidebarTitle: "Modules"
+description: "Zoho Projects API reference for Modules: 10 `zohoprojects.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Projects API reference](/plugins/zohoprojects/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`modules.create`
+
+Create a new custom module in the Zoho Projects portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.modules.create({ portal_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `singular_name` | `string` | No | Enter the singular display name of the module. |
+| `plural_name` | `string` | No | Enter the plural display name of the module. |
+| `icon_class` | `string` | No | Enter the icon class of the module. |
+| `is_global_module` | `boolean` | No | Specify whether the module is global or project-specific. Accepted values: true or false. |
+| `is_all_projects` | `boolean` | No | Specify whether this project module to be shown in the all projects. Accepted values: true or false. |
+| `is_overview_needed` | `boolean` | No | Specify whether this project module to be shown in the overview. Accepted values: true or false. |
+| `projects` | `object[]` | No | Enter the project association details. |
+
+<AccordionGroup>
+<Accordion title="projects full type">
+
+```text
+{
+  project: {
+    id: string
+  },
+  is_selected?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## delete
+
+`modules.delete`
+
+Remove a module from the trash permanently.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoprojects.api.modules.delete({ portal_id: '123456789', bin_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `bin_id` | `string` | Yes | Identifier of the deleted module in the recycle bin. Obtained from the [Get Modules API](module_meta/modules#module_meta-modules-get_modules) - the "id" field of a deleted module corresponds to bin_id.' |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`modules.get`
+
+Retrieve the details of a specific module using its ID or API name.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.modules.get({ portal_id: '123456789', module_id: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `module_id` | `string` | Yes | Identifier of a module. Obtained from the [Get Module API](module_meta/modules#module_meta-modules-get_modules) - the "id" field in the response corresponds to module_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `api_name` | `string \| null` | No | — |
+| `singular_name` | `string \| null` | No | — |
+| `plural_name` | `string \| null` | No | — |
+| `icon_class` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `is_global_module` | `boolean \| null` | No | — |
+| `is_all_projects` | `boolean \| null` | No | — |
+| `is_all_profiles` | `boolean \| null` | No | — |
+| `tabName` | `string \| null` | No | — |
+| `module_name` | `string \| null` | No | — |
+| `is_overview_needed` | `boolean \| null` | No | — |
+| `module_property` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="module_property full type">
+
+```text
+{
+  search_module_id?: string | null,
+  is_indexed_module?: boolean | null,
+  default_layout_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConfiguration
+
+`modules.getConfiguration`
+
+Retrieve field configuration details for a module, including supported field types and field limits.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.modules.getConfiguration({ portal_id: '123456789', module: 'Contacts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `module` | `string` | Yes | Enter the module API name or ID. You can obtain it from the [Get Modules API](module_meta/modules#module_meta-modules-get_modules) (the "id" field in the response). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `supported_field_types` | `string[] \| null` | No | Field types that can be added to the module. |
+| `datatype_limitations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="datatype_limitations full type">
+
+```text
+{
+  data_type?: string | null,
+  allowed_fields?: string | null,
+  used_fields?: string | null,
+  deactivated_fields?: string | null,
+  shared_field_types?: {
+    field_type?: string | null,
+    allowed_fields?: string | null,
+    used_fields?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGlobalStatuses
+
+`modules.getGlobalStatuses`
+
+Retrieve the list of global statuses configured for a module along with their metadata such as status ID, name, color, type, and sequence order.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.modules.getGlobalStatuses({ portal_id: '123456789', module: 'Contacts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `module` | `string` | Yes | Enter the module API name or ID. You can obtain it from the [Get Modules API](module_meta/modules#module_meta-modules-get_modules) (the "id" field in the response). |
+| `filter` | `object` | No | Enter filter criteria to refine results. Use only one filter attribute per request. |
+| `page` | `number` | No | Enter the page number. |
+| `per_page` | `number` | No | Enter the number of entries to be displayed per page. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  status_ids?: string[],
+  status_names?: string[],
+  search_term?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## list
+
+`modules.list`
+
+Retrieve a list of modules available in the portal along with their configuration details.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.modules.list({ portal_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `filter` | `object` | No | Enter the filter criteria to refine the results. Use it to combine multiple filter conditions. |
+| `page` | `number` | No | Enter the page number. |
+| `per_page` | `number` | No | Enter the number of entries to be displayed per page. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  is_customized?: boolean,
+  is_default?: boolean,
+  is_web_tab?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  api_name?: string | null,
+  singular_name?: string | null,
+  icon_class?: string | null,
+  type?: string | null,
+  status?: string | null,
+  is_global_module?: boolean | null,
+  is_all_projects?: boolean | null,
+  is_all_profiles?: boolean | null,
+  overviewNeeded?: boolean | null,
+  tabName?: string | null,
+  module_name?: string | null,
+  is_overview_needed?: boolean | null,
+  module_property?: {
+    search_module_id?: string | null,
+    is_indexed_module?: boolean | null,
+    default_layout_type?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## moveAModuleToTrash
+
+`modules.moveAModuleToTrash`
+
+Move a module to Trash.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoprojects.api.modules.moveAModuleToTrash({ portal_id: '123456789', module_id: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `module_id` | `string` | Yes | Identifier of a module. Obtained from the [Get Module API](module_meta/modules#module_meta-modules-get_modules) - the "id" field in the response corresponds to module_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## recoverAModule
+
+`modules.recoverAModule`
+
+Restore a module from the trash.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.modules.recoverAModule({ portal_id: '123456789', bin_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `bin_id` | `string` | Yes | Identifier of the deleted module in the recycle bin. Obtained from the [Get Modules API](module_meta/modules#module_meta-modules-get_modules) - the "id" field of a deleted module corresponds to bin_id.' |
+
+
+
+**Output:** `any`
+
+
+---
+
+## update
+
+`modules.update`
+
+Modify the configuration of an existing module.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.modules.update({ portal_id: '123456789', module_id: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `module_id` | `string` | Yes | Identifier of a module. Obtained from the [Get Module API](module_meta/modules#module_meta-modules-get_modules) - the "id" field in the response corresponds to module_id. |
+| `singular_name` | `string` | No | Enter the singular display name of the module. |
+| `plural_name` | `string` | No | Enter the plural display name of the module. |
+| `icon_class` | `string` | No | Enter the icon class of the module. |
+| `is_all_projects` | `boolean` | No | Specify whether this project module to be shown in the all projects. Accepted values: true or false. |
+| `is_overview_needed` | `boolean` | No | Specify whether this project module to be shown in the overview. Accepted values: true or false. |
+| `module_property` | `object` | No | Enter the custom module properties to update. |
+
+<AccordionGroup>
+<Accordion title="module_property full type">
+
+```text
+{
+  default_layout_type?: private | public
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateStatus
+
+`modules.updateStatus`
+
+Activate or deactivate a module.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.modules.updateStatus({ portal_id: '123456789', module_id: '3888833000000114027', status: 'activate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `module_id` | `string` | Yes | Identifier of a module. Obtained from the [Get Module API](module_meta/modules#module_meta-modules-get_modules) - the "id" field in the response corresponds to module_id. |
+| `status` | `activate \| deactivate` | Yes | Status to apply to the module. Use "activate" to enable the module in the portal and "deactivate" to disable it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+

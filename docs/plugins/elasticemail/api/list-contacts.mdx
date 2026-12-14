@@ -1,0 +1,142 @@
+---
+title: "Elastic Email API: List Contacts"
+sidebarTitle: "List Contacts"
+description: "Elastic Email API reference for List Contacts: 3 `elasticemail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Elastic Email API reference](/plugins/elasticemail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMany
+
+`listContacts.addMany`
+
+Add existing Contacts to specified list. Required Access Level: ModifyContacts.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticemail.api.listContacts.addMany({ name: 'October newsletter' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of your list. |
+| `Rule` | `string` | No | SQL-like rule. Sending 'All' as a value loads all resources of the given type. Help for building a segment rule can be found here: https://help.elasticemail.com/en/articles/5162182-segment-rules |
+| `Emails` | `string[]` | No | Comma delimited list of contact emails |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ListName` | `string \| null` | No | Name of your list. |
+| `PublicListID` | `string \| null \| null` | No | ID code of list. Please note that this is different from the listid field. |
+| `DateAdded` | `string \| null` | No | Date of creation in YYYY-MM-DDThh:ii:ss format |
+| `AllowUnsubscribe` | `boolean \| null` | No | True: Allow unsubscribing from this list. Otherwise, false |
+
+
+
+---
+
+## list
+
+`listContacts.list`
+
+Returns a list of contacts. Required Access Level: ViewContacts.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticemail.api.listContacts.list({ listname: 'My List 1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listname` | `string` | Yes | Name of your list. |
+| `limit` | `number` | No | Maximum number of returned items. |
+| `offset` | `number` | No | How many items should be returned ahead. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Email?: string | null,
+  Status?: string | null,
+  FirstName?: string | null,
+  LastName?: string | null,
+  CustomFields?: Record<string, string> | null,
+  Consent?: {
+    ConsentIP?: string | null,
+    ConsentDate?: string | null | null,
+    ConsentTracking?: string | null
+  } | null,
+  Source?: string | null,
+  SourceInfo?: string | null,
+  DateAdded?: string | null,
+  DateUpdated?: string | null | null,
+  StatusChangeDate?: string | null | null,
+  Activity?: {
+    TotalSent?: number | null,
+    TotalOpened?: number | null,
+    TotalClicked?: number | null,
+    TotalFailed?: number | null,
+    LastSent?: string | null | null,
+    LastOpened?: string | null | null,
+    LastClicked?: string | null | null,
+    LastFailed?: string | null | null,
+    LastIP?: string | null,
+    ErrorCode?: number | null | null,
+    FriendlyErrorMessage?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeMany
+
+`listContacts.removeMany`
+
+Remove specified Contacts from your list. Required Access Level: ModifyContacts.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticemail.api.listContacts.removeMany({ name: 'October newsletter' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of your list. |
+| `Rule` | `string` | No | SQL-like rule. Sending 'All' as a value loads all resources of the given type. Help for building a segment rule can be found here: https://help.elasticemail.com/en/articles/5162182-segment-rules |
+| `Emails` | `string[]` | No | Comma delimited list of contact emails |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Elastic Email accepted the call; it answered with no body. |
+
+
+
+---
+

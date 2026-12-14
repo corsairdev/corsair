@@ -1,0 +1,167 @@
+---
+title: "Deel API: Payroll Groups"
+sidebarTitle: "Payroll Groups"
+description: "Deel API reference for Payroll Groups: 2 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`payrollGroups.create`
+
+Creates an active Global Payroll group for a legal entity, with its regular payroll calendars generated from the first pay period start date and the employee pay date. Take `team_id` from `organizations.listTeams`; the first payroll group of a legal entity sets up Global Payroll on that team. Names are unique among the active groups of the legal entity. Send an `Idempotency-Key` header so a retried request does not create a second group. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scope: global-payroll:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.payrollGroups.create({
+	data: {
+		name: 'Ireland monthly',
+		team_id: 'bbe25ff6-5595-5b7d-846a-480fb2706ba6',
+		legal_entity_id: '69c6841c-74a3-5e30-ae73-732711d4d052',
+		employee_pay_date: 'LAST_DAY_OF_CYCLE',
+		regular_cycle_cadence: 'WEEKLY',
+		first_pay_period_start_date: '2026-04-09',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | No | Unique key for this write, up to 64 characters, kept for 24 hours. Repeating a successful request with the same key returns the first response instead of writing again; a failed request is not kept and can be retried with the same key. A request whose key is still in progress, or was used for a different request, gets 409. |
+| `data` | `object` | Yes | The payroll group to create. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name: string,
+  team_id: string,
+  fixed_day?: number,
+  days_shift?: number,
+  legal_entity_id: string,
+  employee_pay_date: LAST_DAY_OF_CYCLE | BEFORE_CYCLE_ENDS | AFTER_CYCLE_ENDS | FIXED_DAY_OF_MONTH,
+  regular_cycle_cadence: WEEKLY | BIWEEKLY | MONTHLY | BIMONTHLY | FOUR_WEEKLY | QUARTERLY,
+  first_pay_period_start_date: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  calendars?: {
+    id?: string | null,
+    values?: Record<string, {
+      value?: string | null
+    }> | null,
+    calendar_type?: string | null
+  }[] | null,
+  is_active?: boolean | null,
+  regular_cycle_cadence?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`payrollGroups.list`
+
+Lists the active payroll groups of a legal entity, with the REGULAR payroll calendars of each group that start in the chosen year (the current year by default). Use it to find the payroll groups of a legal entity and their calendars for a given year; leave the calendars out when you only need the groups. Deel scope: global-payroll:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.payrollGroups.list({ legalEntityId: 'c20976dc-a74d-549c-a27c-6450ef9256fe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `string` | Yes | Public UUID of the legal entity whose payroll groups to retrieve. |
+| `calendarYear` | `number` | No | Calendar year to filter payroll cycles by. Defaults to the current year. |
+| `includePayrollCalendar` | `boolean` | No | Whether to include REGULAR payroll calendars for each group. Defaults to true. Set to false to skip calendar fetching for a faster response. |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number,
+  cursor?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  calendars?: {
+    id?: string | null,
+    values?: Record<string, {
+      value?: string | null
+    }> | null,
+    calendar_type?: string | null
+  }[] | null,
+  is_active?: boolean | null,
+  regular_cycle_cadence?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  hasMore?: boolean | null,
+  nextCursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

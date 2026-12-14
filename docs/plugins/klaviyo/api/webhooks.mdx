@@ -1,0 +1,375 @@
+---
+title: "Klaviyo API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Klaviyo API reference for Webhooks: 5 `klaviyo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Klaviyo API reference](/plugins/klaviyo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Create a webhook with an endpoint URL, a shared secret and one or more topics; Klaviyo signs each delivery with that secret
+
+**Risk:** `write`
+
+```ts
+await corsair.klaviyo.api.webhooks.create({ name: 'Order events', endpointUrl: 'https://example.com/klaviyo/events', secretKey: 'a-long-shared-secret', topicIds: ['Placed Order'] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | A name for the webhook. |
+| `endpointUrl` | `string` | Yes | Where Klaviyo POSTs the events. |
+| `secretKey` | `string` | Yes | The shared secret Klaviyo signs deliveries with; the spec marks it required. Use a long random value and verify the signature on your side. |
+| `topicIds` | `string[]` | Yes | The webhook topic ids to subscribe to, from webhookTopics.list. |
+| `description` | `string` | No | — |
+
+The spec marks a secret key and at least one topic required. Klaviyo signs each delivery with `secretKey`, so keep it and verify on your side.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | Related resources requested through `include`. |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: webhook,
+  id: string,
+  attributes?: {
+    name?: string | null,
+    description?: string | null,
+    endpoint_url?: string | null,
+    enabled?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  links?: {
+    self?: string | null,
+    next?: string | null,
+    prev?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  type: string,
+  id: string,
+  attributes?: Record<string, JsonValue> | null,
+  relationships?: Record<string, JsonValue> | null,
+  links?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  prev?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Read one webhook by id
+
+**Risk:** `read`
+
+```ts
+await corsair.klaviyo.api.webhooks.get({ id: 'Wh123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | Related resources requested through `include`. |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: webhook,
+  id: string,
+  attributes?: {
+    name?: string | null,
+    description?: string | null,
+    endpoint_url?: string | null,
+    enabled?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  links?: {
+    self?: string | null,
+    next?: string | null,
+    prev?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  type: string,
+  id: string,
+  attributes?: Record<string, JsonValue> | null,
+  relationships?: Record<string, JsonValue> | null,
+  links?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  prev?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List the webhooks configured on the account
+
+**Risk:** `read`
+
+```ts
+await corsair.klaviyo.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The `page[cursor]` value, taken from the previous response `links.next`. Omit for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `included` | `object[] \| null` | No | Related resources requested through `include`. |
+| `nextCursor` | `string \| null` | No | Pass as `cursor` to read the next page; absent on the last one. |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: webhook,
+  id: string,
+  attributes?: {
+    name?: string | null,
+    description?: string | null,
+    endpoint_url?: string | null,
+    enabled?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  links?: {
+    self?: string | null,
+    next?: string | null,
+    prev?: string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  type: string,
+  id: string,
+  attributes?: Record<string, JsonValue> | null,
+  relationships?: Record<string, JsonValue> | null,
+  links?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  prev?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`webhooks.remove`
+
+Delete a webhook; deliveries stop immediately and it cannot be restored
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.klaviyo.api.webhooks.remove({ id: 'Wh123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Change a webhook name, description, endpoint URL or enabled flag
+
+**Risk:** `write`
+
+```ts
+await corsair.klaviyo.api.webhooks.update({ id: 'Wh123', enabled: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `endpointUrl` | `string` | No | — |
+| `enabled` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | Related resources requested through `include`. |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: webhook,
+  id: string,
+  attributes?: {
+    name?: string | null,
+    description?: string | null,
+    endpoint_url?: string | null,
+    enabled?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  links?: {
+    self?: string | null,
+    next?: string | null,
+    prev?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  type: string,
+  id: string,
+  attributes?: Record<string, JsonValue> | null,
+  relationships?: Record<string, JsonValue> | null,
+  links?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  prev?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

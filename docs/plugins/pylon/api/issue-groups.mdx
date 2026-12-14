@@ -1,0 +1,296 @@
+---
+title: "Pylon API: Issue Groups"
+sidebarTitle: "Issue Groups"
+description: "Pylon API reference for Issue Groups: 3 `pylon.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pylon API reference](/plugins/pylon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addChildren
+
+`issueGroups.addChildren`
+
+Add children to an issue group. Adds one or more child issues atomically. Issues already attached to this group are ignored. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.pylon.api.issueGroups.addChildren({
+	issue_group_id: 'c2e4a6b8-0d1f-4a3c-9e5b-7d9f1b3d5f7a',
+	child_issue_ids: ['9b4e7f32-5d8c-4fa6-81e9-2a3b4c5d6e7f'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_group_id` | `string` | Yes | The ID of the issue group. |
+| `child_issue_ids` | `string[]` | Yes | The IDs of the issues to add to the group. At least one is required. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+| `success` | `boolean \| null` | No | Whether the mutation succeeded. |
+
+
+
+---
+
+## create
+
+`issueGroups.create`
+
+Create an issue group. Creates an issue group and attaches its initial child issues atomically. Pylon allows 30 requests per minute to this route for the whole organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.pylon.api.issueGroups.create({
+	title: 'CSV export outage 2026-12-08',
+	child_issue_ids: ['8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d', '9b4e7f32-5d8c-4fa6-81e9-2a3b4c5d6e7f'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `child_issue_ids` | `string[]` | Yes | The IDs of the issues to include in the group. At least one is required. |
+| `title` | `string` | Yes | The title of the issue group. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account?: {
+    external_ids?: {
+      external_id?: string | null,
+      label?: string | null
+    }[] | null | null,
+    id?: string | null
+  } | null | null,
+  active_time_by_user?: {
+    active_time_seconds?: number | null,
+    business_hours_active_time_seconds?: number | null,
+    user_id?: string | null
+  }[] | null,
+  active_time_seconds?: number | null,
+  assignee?: {
+    email?: string | null,
+    id?: string | null
+  } | null | null,
+  attachment_urls?: string[] | null,
+  author_unverified?: boolean | null,
+  body_html?: string | null,
+  business_hours_active_time_seconds?: number | null,
+  business_hours_first_response_seconds?: number | null,
+  business_hours_resolution_seconds?: number | null,
+  business_hours_time_in_state_seconds?: Record<string, number> | null,
+  business_hours_time_in_status_seconds?: Record<string, number> | null,
+  chat_widget_info?: {
+    page_url?: string | null
+  } | null,
+  child_issues?: {
+    id?: string | null,
+    number?: number | null,
+    title?: string | null
+  }[] | null,
+  created_at?: string | null,
+  csat_responses?: {
+    comment?: string | null | null,
+    score?: number | null
+  }[] | null,
+  custom_fields?: Record<string, {
+    slug?: string | null,
+    value?: string | null,
+    values?: string[] | null
+  }> | null | null,
+  customer_portal_title?: string | null,
+  customer_portal_visible?: boolean | null,
+  external_incidents?: {
+    external_id?: string | null,
+    link?: string | null,
+    reference?: string | null,
+    source?: string | null
+  }[] | null,
+  external_issues?: {
+    external_id?: string | null,
+    key?: string | null,
+    link?: string | null,
+    source?: string | null,
+    state?: string | null
+  }[] | null,
+  first_resolution_time?: string | null | null,
+  first_response_assignee_id_at_breach?: string | null,
+  first_response_breach_time?: string | null,
+  first_response_resolving_user_id?: string | null,
+  first_response_seconds?: number | null,
+  first_response_time?: string | null | null,
+  follow_up?: {
+    assignee_id_at_breach?: string | null,
+    breach_time?: string | null,
+    business_hours_seconds?: number | null,
+    resolving_user_id?: string | null,
+    seconds?: number | null,
+    time?: string | null | null
+  } | null,
+  google_chat?: {
+    message_id?: string | null,
+    space_id?: string | null,
+    thread_id?: string | null
+  } | null,
+  id?: string | null,
+  is_issue_group?: boolean | null,
+  latest_message_time?: string | null | null,
+  link?: string | null,
+  microsoft_teams?: {
+    channel_id?: string | null,
+    message_id?: string | null,
+    permalink?: string | null,
+    team_id?: string | null
+  } | null,
+  next_reply?: {
+    assignee_id_at_breach?: string | null,
+    breach_time?: string | null,
+    business_hours_seconds?: number | null,
+    resolving_user_id?: string | null,
+    seconds?: number | null,
+    time?: string | null | null
+  } | null,
+  number?: number | null,
+  number_of_touches?: number | null,
+  parent_issue_group?: {
+    id?: string | null,
+    number?: number | null,
+    title?: string | null
+  } | null,
+  requester?: {
+    email?: string | null,
+    id?: string | null
+  } | null | null,
+  resolution_assignee_id_at_breach?: string | null,
+  resolution_breach_time?: string | null,
+  resolution_resolving_user_id?: string | null,
+  resolution_seconds?: number | null,
+  resolution_time?: string | null | null,
+  slack?: {
+    channel_id?: string | null,
+    message_ts?: string | null,
+    workspace_id?: string | null
+  } | null,
+  snoozed_until_time?: string | null,
+  source?: string | null,
+  state?: string | null,
+  tags?: string[] | null | null,
+  team?: {
+    id?: string | null
+  } | null | null,
+  team_slas?: {
+    first_resolution?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    first_response?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    follow_up?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    next_reply?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    resolution?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    team_id?: string | null
+  }[] | null,
+  time_in_state_seconds?: Record<string, number> | null,
+  time_in_status_seconds?: Record<string, number> | null,
+  title?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  whatsapp_conversation_type?: string | null,
+  workspace_email?: string | null,
+  workspace_phone_number?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeChild
+
+`issueGroups.removeChild`
+
+Remove a child from an issue group. Removes one child issue. An issue group must retain at least one child. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pylon.api.issueGroups.removeChild({ issue_group_id: 'c2e4a6b8-0d1f-4a3c-9e5b-7d9f1b3d5f7a', child_issue_id: '9b4e7f32-5d8c-4fa6-81e9-2a3b4c5d6e7f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_group_id` | `string` | Yes | The ID of the issue group. |
+| `child_issue_id` | `string` | Yes | The ID of the child issue to remove. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+| `success` | `boolean \| null` | No | Whether the mutation succeeded. |
+
+
+
+---
+

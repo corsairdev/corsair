@@ -1,0 +1,461 @@
+---
+title: "Amika API: Job Runs"
+sidebarTitle: "Job Runs"
+description: "Amika API reference for Job Runs: 4 `amika.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amika API reference](/plugins/amika/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`jobRuns.cancel`
+
+Cancels a pending or running job run.
+
+**Risk:** `write`
+
+```ts
+await corsair.amika.api.jobRuns.cancel({ id: 'jr_01M82D2E4G6J8L0N2Q4S6U8W0Y' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Job run id (`jr_…`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Job run id (`jr_…`). |
+| `job_id` | `string \| null` | No | Job of this job run. |
+| `trigger_kind` | `string \| null` | No | `cron`: the job's schedule. `manual`: `POST /job-runs`. |
+| `scheduled_at` | `string \| string \| null` | No | Time the schedule fired, or the request time for `manual`. Compare with `created_at` to see the delay. |
+| `status` | `string \| null` | No | `pending`: recorded; no step started. `running`: a step's run, or the finish run, did not complete. `succeeded`: every step concluded `success`. `failed`: a step did not succeed, or Amika could not create its run; later steps did not start. `skipped`: `overlap_policy` dropped it. `cancelled`: `POST /job-runs/{id}/cancel` stopped it; later steps did not start. |
+| `current_step` | `number \| null` | No | Index of the step in progress, or of the step that ended the job run. |
+| `step_count` | `number \| null` | No | Number of steps. |
+| `steps` | `object[] \| null` | No | The job's steps when the job run was recorded. Later changes to the job do not change them. |
+| `command_run_ids` | `string[] \| null` | No | One command run per started step, in step order. Read each with `GET /command-runs/{id}`. |
+| `finish_command_run_id` | `string \| null \| null` | No | Command run that applied the job's `rig_status_on_finish` when no step run could. Null when not necessary. |
+| `error` | `string \| null \| null` | No | Why the job run failed, was skipped, or was cancelled. A `running` job run with an `error` waits for its finish run. |
+| `cancel_requested_at` | `string \| string \| any \| null \| null` | No | When `POST /job-runs/{id}/cancel` was called. A `running` job run with this set starts no more steps, and becomes `cancelled` once its current step and any finish run complete. |
+| `rig_id` | `string \| null \| null` | No | Rig of step 0's run. Null before step 0 has a run, and after the rig is deleted. |
+| `rig_name` | `string \| null \| null` | No | Name of the rig. Null when `rig_id` is null. |
+| `created_at` | `string \| string \| null` | No | When the job run was recorded. |
+| `updated_at` | `string \| string \| null` | No | When the job run last changed. |
+| `completed_at` | `string \| string \| any \| null \| null` | No | When the job run became `succeeded`, `failed`, `skipped`, or `cancelled`. |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  rig_id?: string | null,
+  rig_name?: string | null,
+  rig_ref?: string | null,
+  rig_create?: {
+    name?: string | null,
+    repo_url?: string | null,
+    git_url?: string | null,
+    github_url?: string | null,
+    branch?: string | null,
+    new_branch_name?: string | null,
+    provider?: string | null,
+    host_id?: string | null,
+    cloud_account_id?: string | null,
+    cloud_account_name?: string | null,
+    cloud_account_ref?: string | null,
+    runtime?: string | null,
+    resources?: {
+      vcpus?: number | null,
+      memoryGib?: number | null,
+      diskGib?: number | null
+    } | null,
+    auto_stop_interval?: number | null,
+    auto_delete_interval?: number | null,
+    amika_opencode_web?: string | number | any | null | null,
+    env_vars?: Record<string, string> | null,
+    secret_env_vars?: Record<string, string> | null,
+    disabled_repo_env_var_names?: string[] | null,
+    setup_script_text?: string | null,
+    skip_setup_script?: boolean | null,
+    agent_credentials?: {
+      kind?: string | null,
+      name?: string | null,
+      type?: string | null,
+      none?: boolean | null
+    }[] | null,
+    preset?: string | null,
+    size?: string | null,
+    snapshot?: string | null | null,
+    integration_ids?: string[] | null,
+    agent?: string | null,
+    github_auth_mode?: string | null,
+    amika_api_key?: {
+      mode?: string | null,
+      scope?: string | null
+    } | {
+      mode?: string | null
+    } | null
+  } | null,
+  session?: string | null,
+  command?: string | null,
+  timeout_ms?: number | null,
+  queue_timeout_ms?: number | null,
+  cwd?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`jobRuns.get`
+
+Reads one job run: status, timing and the command run of each step.
+
+**Risk:** `read`
+
+```ts
+await corsair.amika.api.jobRuns.get({ id: 'jr_01M82D2E4G6J8L0N2Q4S6U8W0Y' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Job run id (`jr_…`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Job run id (`jr_…`). |
+| `job_id` | `string \| null` | No | Job of this job run. |
+| `trigger_kind` | `string \| null` | No | `cron`: the job's schedule. `manual`: `POST /job-runs`. |
+| `scheduled_at` | `string \| string \| null` | No | Time the schedule fired, or the request time for `manual`. Compare with `created_at` to see the delay. |
+| `status` | `string \| null` | No | `pending`: recorded; no step started. `running`: a step's run, or the finish run, did not complete. `succeeded`: every step concluded `success`. `failed`: a step did not succeed, or Amika could not create its run; later steps did not start. `skipped`: `overlap_policy` dropped it. `cancelled`: `POST /job-runs/{id}/cancel` stopped it; later steps did not start. |
+| `current_step` | `number \| null` | No | Index of the step in progress, or of the step that ended the job run. |
+| `step_count` | `number \| null` | No | Number of steps. |
+| `steps` | `object[] \| null` | No | The job's steps when the job run was recorded. Later changes to the job do not change them. |
+| `command_run_ids` | `string[] \| null` | No | One command run per started step, in step order. Read each with `GET /command-runs/{id}`. |
+| `finish_command_run_id` | `string \| null \| null` | No | Command run that applied the job's `rig_status_on_finish` when no step run could. Null when not necessary. |
+| `error` | `string \| null \| null` | No | Why the job run failed, was skipped, or was cancelled. A `running` job run with an `error` waits for its finish run. |
+| `cancel_requested_at` | `string \| string \| any \| null \| null` | No | When `POST /job-runs/{id}/cancel` was called. A `running` job run with this set starts no more steps, and becomes `cancelled` once its current step and any finish run complete. |
+| `rig_id` | `string \| null \| null` | No | Rig of step 0's run. Null before step 0 has a run, and after the rig is deleted. |
+| `rig_name` | `string \| null \| null` | No | Name of the rig. Null when `rig_id` is null. |
+| `created_at` | `string \| string \| null` | No | When the job run was recorded. |
+| `updated_at` | `string \| string \| null` | No | When the job run last changed. |
+| `completed_at` | `string \| string \| any \| null \| null` | No | When the job run became `succeeded`, `failed`, `skipped`, or `cancelled`. |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  rig_id?: string | null,
+  rig_name?: string | null,
+  rig_ref?: string | null,
+  rig_create?: {
+    name?: string | null,
+    repo_url?: string | null,
+    git_url?: string | null,
+    github_url?: string | null,
+    branch?: string | null,
+    new_branch_name?: string | null,
+    provider?: string | null,
+    host_id?: string | null,
+    cloud_account_id?: string | null,
+    cloud_account_name?: string | null,
+    cloud_account_ref?: string | null,
+    runtime?: string | null,
+    resources?: {
+      vcpus?: number | null,
+      memoryGib?: number | null,
+      diskGib?: number | null
+    } | null,
+    auto_stop_interval?: number | null,
+    auto_delete_interval?: number | null,
+    amika_opencode_web?: string | number | any | null | null,
+    env_vars?: Record<string, string> | null,
+    secret_env_vars?: Record<string, string> | null,
+    disabled_repo_env_var_names?: string[] | null,
+    setup_script_text?: string | null,
+    skip_setup_script?: boolean | null,
+    agent_credentials?: {
+      kind?: string | null,
+      name?: string | null,
+      type?: string | null,
+      none?: boolean | null
+    }[] | null,
+    preset?: string | null,
+    size?: string | null,
+    snapshot?: string | null | null,
+    integration_ids?: string[] | null,
+    agent?: string | null,
+    github_auth_mode?: string | null,
+    amika_api_key?: {
+      mode?: string | null,
+      scope?: string | null
+    } | {
+      mode?: string | null
+    } | null
+  } | null,
+  session?: string | null,
+  command?: string | null,
+  timeout_ms?: number | null,
+  queue_timeout_ms?: number | null,
+  cwd?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`jobRuns.list`
+
+Lists job runs, filtered by job, status or trigger kind.
+
+**Risk:** `read`
+
+```ts
+await corsair.amika.api.jobRuns.list({ job_ref: 'nightly-tests', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | No | Only job runs of this job, by id. |
+| `job_name` | `string` | No | Only job runs of this job, by name. |
+| `job_ref` | `string` | No | Only job runs of this job, by id or name. |
+| `rig` | `string` | No | Only job runs on this rig. `rig_by` sets how to read the value. |
+| `rig_by` | `name \| id \| ref \| name_or_id` | No | How to read `rig`: `id`, `name`, or `ref` (id or name; the default). `name_or_id` is an alias for `ref`. |
+| `status` | `pending \| running \| succeeded \| failed \| skipped \| cancelled` | No | Only job runs with this status. |
+| `trigger_kind` | `cron \| manual` | No | Only job runs with this trigger kind. |
+| `limit` | `number` | No | Maximum number of job runs to return. 1 to 100, default 20. |
+| `latest_per_job` | `true \| false` | No | `true`: return only the latest matching job run of each job, sorted by job id, in pages. |
+| `cursor` | `string` | No | Send the `next_cursor` of the previous page. Requires `latest_per_job=true`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Job runs, newest first. With `latest_per_job`, the latest of each job, sorted by job id. |
+| `next_cursor` | `string \| null \| null` | No | With `latest_per_job`: send as `cursor` to get the next page; null on the last page. Otherwise always null. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  job_id?: string | null,
+  trigger_kind?: string | null,
+  scheduled_at?: string | string | null,
+  status?: string | null,
+  current_step?: number | null,
+  step_count?: number | null,
+  steps?: {
+    rig_id?: string | null,
+    rig_name?: string | null,
+    rig_ref?: string | null,
+    rig_create?: {
+      name?: string | null,
+      repo_url?: string | null,
+      git_url?: string | null,
+      github_url?: string | null,
+      branch?: string | null,
+      new_branch_name?: string | null,
+      provider?: string | null,
+      host_id?: string | null,
+      cloud_account_id?: string | null,
+      cloud_account_name?: string | null,
+      cloud_account_ref?: string | null,
+      runtime?: string | null,
+      resources?: {
+        vcpus?: number | null,
+        memoryGib?: number | null,
+        diskGib?: number | null
+      } | null,
+      auto_stop_interval?: number | null,
+      auto_delete_interval?: number | null,
+      amika_opencode_web?: string | number | any | null | null,
+      env_vars?: Record<string, string> | null,
+      secret_env_vars?: Record<string, string> | null,
+      disabled_repo_env_var_names?: string[] | null,
+      setup_script_text?: string | null,
+      skip_setup_script?: boolean | null,
+      agent_credentials?: {
+        kind?: string | null,
+        name?: string | null,
+        type?: string | null,
+        none?: boolean | null
+      }[] | null,
+      preset?: string | null,
+      size?: string | null,
+      snapshot?: string | null | null,
+      integration_ids?: string[] | null,
+      agent?: string | null,
+      github_auth_mode?: string | null,
+      amika_api_key?: {
+        mode?: string | null,
+        scope?: string | null
+      } | {
+        mode?: string | null
+      } | null
+    } | null,
+    session?: string | null,
+    command?: string | null,
+    timeout_ms?: number | null,
+    queue_timeout_ms?: number | null,
+    cwd?: string | null
+  }[] | null,
+  command_run_ids?: string[] | null,
+  finish_command_run_id?: string | null | null,
+  error?: string | null | null,
+  cancel_requested_at?: string | string | any | null | null,
+  rig_id?: string | null | null,
+  rig_name?: string | null | null,
+  created_at?: string | string | null,
+  updated_at?: string | string | null,
+  completed_at?: string | string | any | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## start
+
+`jobRuns.start`
+
+Starts a run of a job now, outside its schedule.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.amika.api.jobRuns.start({ job_ref: 'nightly-tests' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Idempotency-Key header: a retry with the same key and body returns the run or job this key already made. Leave it out and the plugin sends a new random key. |
+| `job_id` | `string` | No | Job to run, by id. |
+| `job_name` | `string` | No | Job to run, by name. |
+| `job_ref` | `string` | No | Job to run, by id or name. Returns 409 `resource_ref_ambiguous` if the value matches one job's id and another job's name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Job run id (`jr_…`). |
+| `job_id` | `string \| null` | No | Job of this job run. |
+| `trigger_kind` | `string \| null` | No | `cron`: the job's schedule. `manual`: `POST /job-runs`. |
+| `scheduled_at` | `string \| string \| null` | No | Time the schedule fired, or the request time for `manual`. Compare with `created_at` to see the delay. |
+| `status` | `string \| null` | No | `pending`: recorded; no step started. `running`: a step's run, or the finish run, did not complete. `succeeded`: every step concluded `success`. `failed`: a step did not succeed, or Amika could not create its run; later steps did not start. `skipped`: `overlap_policy` dropped it. `cancelled`: `POST /job-runs/{id}/cancel` stopped it; later steps did not start. |
+| `current_step` | `number \| null` | No | Index of the step in progress, or of the step that ended the job run. |
+| `step_count` | `number \| null` | No | Number of steps. |
+| `steps` | `object[] \| null` | No | The job's steps when the job run was recorded. Later changes to the job do not change them. |
+| `command_run_ids` | `string[] \| null` | No | One command run per started step, in step order. Read each with `GET /command-runs/{id}`. |
+| `finish_command_run_id` | `string \| null \| null` | No | Command run that applied the job's `rig_status_on_finish` when no step run could. Null when not necessary. |
+| `error` | `string \| null \| null` | No | Why the job run failed, was skipped, or was cancelled. A `running` job run with an `error` waits for its finish run. |
+| `cancel_requested_at` | `string \| string \| any \| null \| null` | No | When `POST /job-runs/{id}/cancel` was called. A `running` job run with this set starts no more steps, and becomes `cancelled` once its current step and any finish run complete. |
+| `rig_id` | `string \| null \| null` | No | Rig of step 0's run. Null before step 0 has a run, and after the rig is deleted. |
+| `rig_name` | `string \| null \| null` | No | Name of the rig. Null when `rig_id` is null. |
+| `created_at` | `string \| string \| null` | No | When the job run was recorded. |
+| `updated_at` | `string \| string \| null` | No | When the job run last changed. |
+| `completed_at` | `string \| string \| any \| null \| null` | No | When the job run became `succeeded`, `failed`, `skipped`, or `cancelled`. |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  rig_id?: string | null,
+  rig_name?: string | null,
+  rig_ref?: string | null,
+  rig_create?: {
+    name?: string | null,
+    repo_url?: string | null,
+    git_url?: string | null,
+    github_url?: string | null,
+    branch?: string | null,
+    new_branch_name?: string | null,
+    provider?: string | null,
+    host_id?: string | null,
+    cloud_account_id?: string | null,
+    cloud_account_name?: string | null,
+    cloud_account_ref?: string | null,
+    runtime?: string | null,
+    resources?: {
+      vcpus?: number | null,
+      memoryGib?: number | null,
+      diskGib?: number | null
+    } | null,
+    auto_stop_interval?: number | null,
+    auto_delete_interval?: number | null,
+    amika_opencode_web?: string | number | any | null | null,
+    env_vars?: Record<string, string> | null,
+    secret_env_vars?: Record<string, string> | null,
+    disabled_repo_env_var_names?: string[] | null,
+    setup_script_text?: string | null,
+    skip_setup_script?: boolean | null,
+    agent_credentials?: {
+      kind?: string | null,
+      name?: string | null,
+      type?: string | null,
+      none?: boolean | null
+    }[] | null,
+    preset?: string | null,
+    size?: string | null,
+    snapshot?: string | null | null,
+    integration_ids?: string[] | null,
+    agent?: string | null,
+    github_auth_mode?: string | null,
+    amika_api_key?: {
+      mode?: string | null,
+      scope?: string | null
+    } | {
+      mode?: string | null
+    } | null
+  } | null,
+  session?: string | null,
+  command?: string | null,
+  timeout_ms?: number | null,
+  queue_timeout_ms?: number | null,
+  cwd?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,151 @@
+---
+title: "DeepL API: Documents"
+sidebarTitle: "Documents"
+description: "DeepL API reference for Documents: 3 `deepl.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [DeepL API reference](/plugins/deepl/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`documents.download`
+
+Download Translated Document.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deepl.api.documents.download({ document_id: '04DE5AD98A02647D83285A36021911C6', document_key: '0CB0054F1C132C1625B392EADDA41CB754A742822F6877173029A6C487E7F60A' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string` | Yes | The document ID that was sent to the client when the document was uploaded to the API. |
+| `document_key` | `string` | Yes | The document encryption key that was sent to the client when the document was uploaded to the API. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getStatus
+
+`documents.getStatus`
+
+Check Document Status.
+
+**Risk:** `read`
+
+```ts
+await corsair.deepl.api.documents.getStatus({ document_id: '04DE5AD98A02647D83285A36021911C6', document_key: '0CB0054F1C132C1625B392EADDA41CB754A742822F6877173029A6C487E7F60A' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string` | Yes | The document ID that was sent to the client when the document was uploaded to the API. |
+| `document_key` | `string` | Yes | The document encryption key that was sent to the client when the document was uploaded to the API. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string \| null` | No | A unique ID assigned to the uploaded document and the requested translation process. The same ID that was used when requesting the translation status. |
+| `status` | `string \| null` | No | A short description of the state the document translation process is currently in. Possible values are: * `queued` - the translation job is waiting in line to be processed * `translating` - the translation is currently ongoing * `done` - the translation is done and the translated document is ready for download * `error` - an irrecoverable error occurred while translating the document |
+| `seconds_remaining` | `number \| null` | No | Estimated number of seconds until the translation is done. This parameter is only included while `status` is `"translating"`. |
+| `billed_characters` | `number \| null` | No | The number of characters billed to your account. The characters will only be billed after a successful download request. |
+| `error_message` | `string \| null` | No | A short description of the error, if available. Note that the content is subject to change. This parameter may be included if an error occurred during translation. |
+
+
+
+---
+
+## translate
+
+`documents.translate`
+
+Upload and Translate a Document.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deepl.api.documents.translate({
+	target_lang: 'EN',
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_lang` | `string` | No | Language of the text to be translated. If this parameter is omitted, the API will attempt to detect the language of the text and translate it. For the full list of supported source languages, see [supported languages](https://developers.deepl.com/docs/getting-started/supported-languages) or query the [`GET /v3/languages` endpoint](https://developers.deepl.com/docs/languages/using-the-languages-api). |
+| `target_lang` | `string` | Yes | The language into which the text should be translated. For the full list of supported target languages, see [supported languages](https://developers.deepl.com/docs/getting-started/supported-languages) or query the [`GET /v3/languages` endpoint](https://developers.deepl.com/docs/languages/using-the-languages-api). |
+| `file` | `string \| object \| custom` | Yes | The document file to be translated. The file name should be included in this part's content disposition. As an alternative, the filename parameter can be used. The following file types and extensions are supported: * `docx` - Microsoft Word Document * `pptx` - Microsoft PowerPoint Document * `xlsx` - Microsoft Excel Document * `xlsm` - Microsoft Excel Macro-Enabled Workbook * `pdf` - Portable Document Format * `htm / html` - HTML Document * `txt` - Plain Text Document * `xlf / xliff` - XLIFF Document (versions 1.2, 2.0, and 2.1) * `srt` - SRT Document * `vtt` - WebVTT Subtitle Document * `idml` - Adobe InDesign Markup Language * `xml` - XML Document * `json` - JSON Document * `yaml / yml` - YAML Document * `properties` - Java Properties Document * `strings` - iOS/macOS Strings Document * `md / markdown` - Markdown Document * `dita` - DITA topic (Darwin Information Typing Architecture) * `mif` - Adobe FrameMaker Interchange Format * `zip` - SCORM Package (e-learning content) * `odt` - OpenDocument Text Document * `rtf` - Rich Text Format Document * `resx` - .NET Resource Document * `jpeg` / `jpg` / `png` - Image |
+| `filename` | `string` | No | The name of the uploaded file. Can be used as an alternative to including the file name in the file part's content disposition. |
+| `output_format` | `string` | No | File extension of desired format of translated file, for example: `docx`. If unspecified, by default the translated file will be in the same format as the input file. |
+| `input_conversion_options` | `string` | No | Comma-separated list of `key:value` conversion options, prefixed with a version, that control how the input document is converted before translation. For example: `version:1,suppress-image-types:all`. Supported keys: * `suppress-image-types` - Leaves the specified types of images embedded in the document untranslated. The value is a hyphen-separated list of image content types (for example `logo-photo` suppresses logos and photos), or `all` to suppress every embedded image. Recognized image content types: `logo`, `icon`, `decorative`, `barcode`, `formula`, `signature`, `handwriting`, `stamp`, `screenshot`, `diagram`, `chart`, `photo`, `illustration`, `comic`, `music`, `infographic`, `table`, `text`, `other`, `unknown`. Only `pptx` documents support this key. * `json-placeholders` - Controls how brace-delimited placeholders in `json` string values are handled. `protect` (the default) keeps identifier-shaped placeholders such as `{stars}` or `{{userName}}` verbatim so they are not translated; `translate` translates them along with the surrounding text. ICU MessageFormat skeletons such as `{count, plural, one {# item} other {# items}}` are always protected, with only the branch text translated, in both modes. Multi-word groups such as `{see note}` are treated as translatable text in both modes. For other file types this parameter is ignored. Unrecognized keys are ignored. |
+| `formality` | `default \| more \| less \| prefer_more \| prefer_less` | No | Sets whether the translated text should lean towards formal or informal language. This feature is only available for certain target languages. Setting this parameter with a target language that does not support formality will fail, unless one of the `prefer_...` options are used. Possible options are: * `default` (default) * `more` - for a more formal language * `less` - for a more informal language * `prefer_more` - for a more formal language if available, otherwise fallback to default formality * `prefer_less` - for a more informal language if available, otherwise fallback to default formality |
+| `glossary_id` | `string` | No | A unique ID assigned to a glossary. To check glossary support for a language pair, call `GET /v3/languages?resource=translate_document` and verify the `glossary` feature key is present on both the source and target language. Requires the `source_lang` parameter. The request returns a `400` if `source_lang` is omitted. Cannot be used together with `glossary_ids`. |
+| `glossary_ids` | `string[]` | No | Comma-separated list of up to 5 glossary IDs to use for the translation. Each glossary's matching terms are applied to the translated document. May also be sent as a repeated parameter. Every listed glossary must contain a dictionary for the requested language pair. Requires the `source_lang` parameter. The request returns a `400` if `source_lang` is omitted. Cannot be used together with `glossary_id`. |
+| `style_id` | `string` | No | Specify the [style rule list](/docs/customize/using-style-rules) to use for the translation. **Important:** The target language has to match the language of the style rule list. A list created for a root language (for example `en`) applies to that language and all of its variants (`EN-GB`, `EN-US`). A list created for a variant (for example `en-GB`) applies only when `target_lang` is that variant. |
+| `translation_memory_id` | `string` | No | A unique ID assigned to a translation memory. |
+| `translation_memory_threshold` | `number` | No | The minimum matching percentage required for a translation memory segment to be applied (recommended to be 75% or higher). A value below 50 is treated as 50. |
+| `translation_memory_ids` | `string[]` | No | Comma-separated list of up to 5 translation memory IDs to use for the translation. Each segment is compared against all of them and the best match is applied, wherever it is stored; the order of the list does not set a priority. `translation_memory_threshold` applies to every listed translation memory. A listed translation memory that does not exist, that your account cannot access, or that does not support the language pair of the document is left out without an error and is not reported. If none of them can be used, the document is translated without a translation memory. Very large translation memories may not all be searched for one document. They are then taken in the order listed, starting with the first, so list the translation memories you rely on most first. Cannot be used together with `translation_memory_id`. A request that combines them, lists more than 5 translation memories, or contains an ID that is not a valid UUID is rejected with `400 Bad Request`. |
+| `custom_instructions` | `string` | No | Specify a list of instructions to customize the translation behavior, as a JSON array of strings, for example `["Use a friendly, diplomatic tone"]`. Up to 10 custom instructions can be specified, each with a maximum of 300 characters. Rejected with `400` before the upload is accepted if the value is not a JSON array of strings or exceeds these limits. |
+| `style_profile_id` | `string` | No | Translate with a [style profile](/api-reference/style-profiles/list-all-style-profiles): its glossaries, style rule lists and translation memories through one ID. The profile is applied once the document's source language is known: the glossaries with a dictionary for the language pair, the style rule list for the target language, and the translation memories whose source language matches the document. A component that does not fit the language pair is left out; this is not an error. Cannot be combined with `glossary_id`, `glossary_ids`, `style_id`, `translation_memory_id`, `translation_memory_ids`, `translation_memory_threshold` or `custom_instructions`. A request that combines them is rejected with `400 Bad Request`. A style profile that does not exist or that your account cannot access is not rejected at upload: the document status reports an error with the message `Style profile not found.`. |
+| `enable_watermark` | `boolean` | No | When `true`, adds a "Translated by DeepL" watermark to the translated document. Only supported for `docx` and `pdf` output. For all other output formats the parameter is ignored and the document is returned without a watermark. |
+| `enable_quality_evaluation` | `boolean` | No | (beta) When `true`, DeepL also evaluates the finished translation and returns a `quality_evaluation_job_id`. Poll [`GET /v1/quality-evaluations/{job_id}`](/api-reference/quality-evaluations/poll) with it for a per-segment report of translation issues. The translation itself is unaffected. **Important:** Available to select customers; contact your customer success manager to enable it. Supported for `docx`, `pptx`, `pdf`, `srt`, `idml`, `xml`, `dita`, `mif`, and XLIFF 2.1 uploads, and for the [supported language pairs](/api-reference/quality-evaluations/poll#supported-language-pairs) only. Rejected before the upload is accepted: `403` if quality evaluation is not enabled for the account, `400` for an ineligible file type, an unsupported language pair, or a value other than `true` or `false`. |
+| `enable_beta_languages` | `boolean` | No | This parameter is maintained for backward compatibility and has no effect. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string \| null` | No | A unique ID assigned to the uploaded document and the translation process. Must be used when referring to this particular document in subsequent API requests. |
+| `document_key` | `string \| null` | No | A unique key that is used to encrypt the uploaded document as well as the resulting translation on the server side. Must be provided with every subsequent API request regarding this particular document. |
+| `quality_evaluation_job_id` | `string \| null` | No | (beta) A unique ID assigned to the quality evaluation. Returned only when the request set `enable_quality_evaluation=true`. Use it to retrieve the report from [`GET /v1/quality-evaluations/{job_id}`](/api-reference/quality-evaluations/poll). |
+
+
+
+---
+

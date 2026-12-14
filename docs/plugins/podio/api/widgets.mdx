@@ -1,0 +1,233 @@
+---
+title: "Podio API: Widgets"
+sidebarTitle: "Widgets"
+description: "Podio API reference for Widgets: 7 `podio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Podio API reference](/plugins/podio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clone
+
+`widgets.clone`
+
+Clone widget. Clones the widget to a new position. The widget will be placed at the bottom of existing widgets.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.widgets.clone({ widget_id: 1982734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `widget_id` | `number` | Yes | — |
+| `type` | `user \| space` | No | The type of the new position, either "user" or "space" |
+| `id` | `any` | No | The id of the new position. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## create
+
+`widgets.create`
+
+Create widget. Create a new widget on the given reference. Supported references are organizations, spaces, apps and users. Not all widgets types can references all of the reference types, e.g. a widget of type "apps" can only reference a user.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.widgets.create({ ref_type: 'item', ref_id: 2148306524 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ref_type` | `string` | Yes | — |
+| `ref_id` | `number` | Yes | — |
+| `type` | `string` | No | The type of widget, see the area for possible values |
+| `title` | `string` | No | The title of the widget |
+| `config` | `any` | No | The configuration, depends on the types. See the area for details |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## delete
+
+`widgets.delete`
+
+Delete widget. Deletes the given widget. Podio's API has no way to restore it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.podio.api.widgets.delete({ widget_id: 1982734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `widget_id` | `number` | Yes | — |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`widgets.get`
+
+Get widget. Returns the widget with the given id. Works with app authentication.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.widgets.get({ widget_id: 1982734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `widget_id` | `number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`widgets.list`
+
+Get widgets. Returns the widgets on the given reference for display. This includes the current data to be shown in the widgets. Rate limit: Limit A (250 calls an hour). Works with app authentication.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.widgets.list({ ref_type: 'item', ref_id: 2148306524 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ref_type` | `string` | Yes | — |
+| `ref_id` | `number` | Yes | — |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## update
+
+`widgets.update`
+
+Update widget. Updates a widget with a new title and configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.widgets.update({ widget_id: 1982734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `widget_id` | `number` | Yes | — |
+| `title` | `string` | No | The new title of the widget |
+| `config` | `any` | No | The new configuration, see the area for possible options |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateOrder
+
+`widgets.updateOrder`
+
+Update widget order. Updates the order of the widgets on a reference. The ids of the widgets should be put in the new requested order.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.widgets.updateOrder({
+	ref_type: 'space',
+	ref_id: 7413206,
+	body: [1982735, 1982734],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ref_type` | `string` | Yes | — |
+| `ref_id` | `number` | Yes | — |
+| `body` | `number[]` | Yes | Every widget id on the reference, in the new order. |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

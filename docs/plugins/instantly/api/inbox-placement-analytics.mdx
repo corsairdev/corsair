@@ -1,0 +1,278 @@
+---
+title: "Instantly API: Inbox Placement Analytics"
+sidebarTitle: "Inbox Placement Analytics"
+description: "Instantly API reference for Inbox Placement Analytics: 5 `instantly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Instantly API reference](/plugins/instantly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`inboxPlacementAnalytics.get`
+
+Get one inbox placement result
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.inboxPlacementAnalytics.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the requested item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the inbox placement analytics entry |
+| `timestamp_created` | `string \| null` | No | Timestamp when the inbox placement analytics was created |
+| `timestamp_created_date` | `string \| null` | No | Date when the inbox placement analytics was created |
+| `organization_id` | `string \| null` | No | Organization ID |
+| `test_id` | `string \| null` | No | Inbox Placement Test ID |
+| `is_spam` | `boolean \| null` | No | Indicates if the email landed in spam (null if not determined). Only present when record_type is 2 (received). |
+| `has_category` | `boolean \| null` | No | Indicates if the email was categorized like promotions, social, etc. (null if not determined). Only present when record_type is 2... |
+| `sender_email` | `string \| null` | No | Email address of the sender |
+| `sender_esp` | `number \| null` | No | The sender ESP (Email Service Provider). Only present when record_type is 2 (received).; 1 Google, 2 Microsoft, 8 AirMail, 12 Web.de, 13 Libero.it |
+| `recipient_email` | `string \| null` | No | Email address of the recipient |
+| `recipient_esp` | `number \| null` | No | The recipient ESP (Email Service Provider); 1 Google, 2 Microsoft, 8 AirMail, 12 Web.de, 13 Libero.it |
+| `recipient_geo` | `number \| null` | No | The geographic location of the recipient; 1 United States, 2 Italy, 3 Germany, 4 France |
+| `recipient_type` | `number \| null` | No | The type of recipient; 1 Professional, 2 Personal |
+| `spf_pass` | `boolean \| null` | No | Indicates if the email passed SPF validation. Only present when record_type is 2 (received). |
+| `dkim_pass` | `boolean \| null` | No | Indicates if the email passed DKIM validation. Only present when record_type is 2 (received). |
+| `dmarc_pass` | `boolean \| null` | No | Indicates if the email passed DMARC validation. Only present when record_type is 2 (received). |
+| `smtp_ip_blacklist_report` | `Record<string, any> \| null` | No | Blacklist report for the SMTP IP address. Only present when record_type is 2 (received). |
+| `authentication_failure_results` | `Record<string, any> \| null` | No | Details of authentication failures for SPF, DKIM, and DMARC. Only present when record_type is 2 (received). |
+| `record_type` | `number \| null` | No | The type of record (sent or received); 1 Sent, 2 Received |
+
+
+
+---
+
+## getDeliverabilityInsights
+
+`inboxPlacementAnalytics.getDeliverabilityInsights`
+
+Deliverability insights for one inbox placement test, optionally against an earlier period; changes nothing
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.inboxPlacementAnalytics.getDeliverabilityInsights({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `test_id` | `string` | Yes | — |
+| `date_from` | `string` | No | — |
+| `date_to` | `string` | No | — |
+| `previous_date_from` | `string` | No | — |
+| `previous_date_to` | `string` | No | — |
+| `show_previous` | `boolean` | No | — |
+| `recipient_geo` | `(1 \| 2 \| 3 \| 4)[]` | No | — |
+| `recipient_type` | `(1 \| 2)[]` | No | — |
+| `recipient_esp` | `(1 \| 2 \| 8 \| 12 \| 13)[]` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  test_id?: string | null,
+  from?: string | null,
+  to?: string | null,
+  previous_from?: string | null,
+  previous_to?: string | null,
+  sender_esp?: number | null,
+  recipient_esp?: number | null,
+  spam_percentage?: number | null,
+  inbox_percentage?: number | null,
+  category_percentage?: number | null,
+  prev_spam_percentage?: number | null,
+  prev_inbox_percentage?: number | null,
+  prev_category_percentage?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getStatsByDate
+
+`inboxPlacementAnalytics.getStatsByDate`
+
+Inbox, spam and category counts per day for a scheduled inbox placement test; changes nothing
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.inboxPlacementAnalytics.getStatsByDate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `test_id` | `string` | Yes | — |
+| `date_from` | `string` | No | — |
+| `date_to` | `string` | No | — |
+| `recipient_geo` | `(1 \| 2 \| 3 \| 4)[]` | No | — |
+| `recipient_type` | `(1 \| 2)[]` | No | — |
+| `recipient_esp` | `(1 \| 2 \| 8 \| 12 \| 13)[]` | No | — |
+| `sender_email` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  timestamp_created_date?: string | null,
+  sent_count?: number | null,
+  received_count?: number | null,
+  spam_count?: number | null,
+  inbox_count?: number | null,
+  category_count?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getStatsByTest
+
+`inboxPlacementAnalytics.getStatsByTest`
+
+Inbox, spam and category counts for inbox placement tests; changes nothing
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.inboxPlacementAnalytics.getStatsByTest({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `test_ids` | `string[]` | Yes | — |
+| `date_from` | `string` | No | — |
+| `date_to` | `string` | No | — |
+| `recipient_geo` | `(1 \| 2 \| 3 \| 4)[]` | No | — |
+| `recipient_type` | `(1 \| 2)[]` | No | — |
+| `recipient_esp` | `(1 \| 2 \| 8 \| 12 \| 13)[]` | No | — |
+| `sender_email` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  test_id?: string | null,
+  count?: number | null,
+  spam_count?: number | null,
+  spam_percent?: number | null,
+  inbox_count?: number | null,
+  inbox_percent?: number | null,
+  category_count?: number | null,
+  category_percent?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`inboxPlacementAnalytics.list`
+
+Where each inbox placement test email landed, per recipient; filter by test, date, provider or sender
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.inboxPlacementAnalytics.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The number of items to return |
+| `starting_after` | `string` | No | The ID of the last item in the previous page - used for pagination. You can use the value of the `next_starting_after` field from the previous response. |
+| `test_id` | `string` | Yes | — |
+| `date_from` | `string` | No | — |
+| `date_to` | `string` | No | — |
+| `recipient_geo` | `string` | No | A comma-separated list of recipient geo values. |
+| `recipient_type` | `string` | No | A comma-separated list of recipient type values. |
+| `recipient_esp` | `string` | No | A comma-separated list of recipient ESP values. |
+| `sender_email` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next_starting_after` | `string \| null` | No | Pass as starting_after to get the next page; absent on the last page |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  timestamp_created?: string | null,
+  timestamp_created_date?: string | null,
+  organization_id?: string | null,
+  test_id?: string | null,
+  is_spam?: boolean | null,
+  has_category?: boolean | null,
+  sender_email?: string | null,
+  sender_esp?: number | null,
+  recipient_email?: string | null,
+  recipient_esp?: number | null,
+  recipient_geo?: number | null,
+  recipient_type?: number | null,
+  spf_pass?: boolean | null,
+  dkim_pass?: boolean | null,
+  dmarc_pass?: boolean | null,
+  smtp_ip_blacklist_report?: Record<string, any> | null,
+  authentication_failure_results?: Record<string, any> | null,
+  record_type?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

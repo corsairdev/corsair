@@ -1,0 +1,408 @@
+---
+title: "Slack API: Team"
+sidebarTitle: "Team"
+description: "Slack API reference for Team: 9 `slack.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Slack API reference](/plugins/slack/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## accessLogs
+
+`team.accessLogs`
+
+Gets the access logs for the current team. Needs the person's own Slack sign-in (a user token).
+
+**Risk:** `read`
+
+```ts
+await corsair.slack.api.team.accessLogs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `before` | `now` | No | End of time range of logs to include in results (inclusive). Example: 1457989166. |
+| `count` | `string` | No | — |
+| `page` | `string` | No | — |
+| `cursor` | `string` | No | Parameter for pagination. Set `cursor` equal to the `next_cursor` attribute returned by the previous request's `response_metadata`. This parameter is optional, but pagination is mandatory: the default value simply fetches the first "page" of the collection. See pagination for more details. Example: dXNlcjpVMDYxTkZUVDI=. |
+| `limit` | `number` | No | The maximum number of items to return. Fewer than the requested number of items may be returned, even if the end of the list hasn't been reached. If specified, result is returned using a cursor-based approach instead of a classic one. 0 Example: 20. |
+| `team_id` | `string` | No | encoded team id to get logs from, required if org token is used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `logins` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="logins full type">
+
+```text
+(
+  {
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  count?: string | number | null,
+  total?: string | number | null,
+  page?: string | number | null,
+  pages?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## billableInfo
+
+`team.billableInfo`
+
+Gets billable users information for the current team. Needs the person's own Slack sign-in (a user token).
+
+**Risk:** `read`
+
+```ts
+await corsair.slack.api.team.billableInfo({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Set `cursor` to `next_cursor` returned by previous call, to indicate from where you want to list next page of users list. Default value fetches the first page. Example: dXNlcjpVMDYxTkZUVDI=. |
+| `limit` | `number` | No | The maximum number of items to return. Example: 20. |
+| `user` | `string` | No | A user to retrieve the billable information for. Defaults to all users. |
+| `team_id` | `string` | No | encoded team id to get the billable information from, required if org token is used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `billable_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="billable_info full type">
+
+```text
+{
+  U0632EWRW?: {
+  } | null,
+  U02UCPE1R?: {
+  } | null,
+  U02UEBSD2?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## billingInfo
+
+`team.billingInfo`
+
+Reads a workspace's billing plan information.
+
+**Risk:** `read`
+
+```ts
+await corsair.slack.api.team.billingInfo({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `as_user` | `boolean` | No | Read with the person's own Slack sign-in (true) or the Corsair bot (false). Default: the person's when this connection has one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `plan` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## externalTeamsDisconnect
+
+`team.externalTeamsDisconnect`
+
+Disconnect an external organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.slack.api.team.externalTeamsDisconnect({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target_team` | `string` | Yes | The team ID of the target team. Example: T726G27TT. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+
+
+
+---
+
+## externalTeamsList
+
+`team.externalTeamsList`
+
+Returns a list of all the external teams connected and details about the connection.
+
+**Risk:** `read`
+
+```ts
+await corsair.slack.api.team.externalTeamsList({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The maximum number of items to return per page |
+| `cursor` | `string` | No | Paginate through collections of data by setting parameter to the `team_id` attribute returned by a previous request's `response_metadata`. If not provided, the first page of the collection is returned. See pagination for more detail. Example: T123ABC456. |
+| `sort_field` | `team_name \| last_active_timestamp \| connection_status` | No | Name of the parameter that we are sorting by |
+| `sort_direction` | `asc \| desc` | No | Direction to sort in asc or desc |
+| `slack_connect_pref_filter` | `approved_orgs_only \| allow_sc_file_uploads \| profile_visibility \| away_team_sc_invite_permissions \| accept_sc_invites \| sc_mpdm_to_private \| external_awareness_context_bar \| interact_with_externally_owned_workflows \| external_teams_interact_with_locally_owned_workflows` | No | Filters connected orgs by Slack Connect pref override(s). Value can be: `approved_orgs_only` `allow_sc_file_uploads` `profile_visibility` `away_team_sc_invite_permissions` `accept_sc_invites` `sc_mpdm_to_private` `external_awareness_context_bar` |
+| `workspace_filter` | `any[] \| string` | No | Shows connected orgs which are connected on a specified encoded workspace ID |
+| `connection_status_filter` | `CONNECTED \| DISCONNECTED \| BLOCKED \| IN_REVIEW` | No | Status of the connected team. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `organizations` | `object[] \| null` | No | — |
+| `total_count` | `string \| number \| null` | No | — |
+| `response_metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="organizations full type">
+
+```text
+(
+  {
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`team.get`
+
+Gets information about the current team.
+
+**Risk:** `read`
+
+```ts
+await corsair.slack.api.team.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | No | Query by domain instead of team (only when team is null). This only works for domains in the same enterprise as the querying team token. This also expects the domain to belong to a team and not the enterprise itself. This is the value set up for the 'Joining This Workspace' workspace setting. If it contains more than one domain, the field will contain multiple comma-separated domain values. |
+| `team` | `string` | No | Team to get info about; if omitted, will return information about the current team. |
+| `include_slackbot_availability` | `boolean` | No | Include advisory Slackbot availability for the returned workspace or organization. Only applies to a single team in the caller's own workspace or organization; omitted for external teams. Does not guarantee individual eligibility, remaining usage, or access to a particular app. |
+| `as_user` | `boolean` | No | Read with the person's own Slack sign-in (true) or the Corsair bot (false). Default: the person's when this connection has one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `team` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="team full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  domain?: string | number | null,
+  email_domain?: string | number | null,
+  icon?: {
+  } | null,
+  enterprise_id?: string | number | null,
+  enterprise_name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProfile
+
+`team.getProfile`
+
+Retrieve a team's profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.slack.api.team.getProfile({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `visibility` | `all \| visible \| hidden` | No | Filter by visibility. Example: all. |
+| `as_user` | `boolean` | No | Read with the person's own Slack sign-in (true) or the Corsair bot (false). Default: the person's when this connection has one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `profile` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+{
+  fields?: (any | null)[] | null,
+  sections?: (any | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## integrationLogs
+
+`team.integrationLogs`
+
+Gets the integration logs for the current team. Needs the person's own Slack sign-in (a user token).
+
+**Risk:** `read`
+
+```ts
+await corsair.slack.api.team.integrationLogs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | No | Filter logs to this Slack app. Defaults to all logs. |
+| `change_type` | `added \| removed \| enabled \| disabled \| updated` | No | Filter logs with this change type. Possible values are `added`, `removed`, `enabled`, `disabled`, and `updated`. Defaults to all logs. Example: added. |
+| `count` | `string` | No | — |
+| `page` | `string` | No | — |
+| `service_id` | `string` | No | Filter logs to this service. Defaults to all logs. |
+| `team_id` | `string` | No | encoded team id to get logs from, required if org token is used |
+| `user` | `string` | No | Filter logs generated by this user’s actions. Defaults to all logs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+
+
+
+---
+
+## preferencesList
+
+`team.preferencesList`
+
+Retrieve a list of a workspace's team preferences.
+
+**Risk:** `read`
+
+```ts
+await corsair.slack.api.team.preferencesList({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `as_user` | `boolean` | No | Read with the person's own Slack sign-in (true) or the Corsair bot (false). Default: the person's when this connection has one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `display_real_names` | `boolean \| null` | No | — |
+| `disable_file_uploads` | `string \| number \| null` | No | — |
+| `msg_edit_window_mins` | `string \| number \| null` | No | — |
+| `who_can_post_general` | `string \| number \| null` | No | — |
+
+
+
+---
+

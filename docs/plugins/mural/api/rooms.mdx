@@ -1,0 +1,841 @@
+---
+title: "Mural API: Rooms"
+sidebarTitle: "Rooms"
+description: "Mural API reference for Rooms: 9 `mural.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mural API reference](/plugins/mural/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createRoom
+
+`rooms.createRoom`
+
+Create a room
+
+**Risk:** `write`
+
+```ts
+await corsair.mural.api.rooms.createRoom({
+	body: { name: 'x', type: 'open', workspaceId: 'xxxxx' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | No | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  confidential?: boolean,
+  description?: string,
+  name: string,
+  type: open | private,
+  workspaceId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: number,
+  name: string,
+  description: string,
+  favorite?: boolean,
+  createdOn: number,
+  createdBy: {
+    firstName?: string,
+    lastName?: string,
+    id?: string
+  },
+  updatedBy: {
+    firstName?: string,
+    lastName?: string,
+    id?: string
+  },
+  updatedOn: number,
+  type: open | private,
+  confidential: boolean,
+  workspaceId: string,
+  isMember: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createRoomFolder
+
+`rooms.createRoomFolder`
+
+Create a folder in a room
+
+**Risk:** `write`
+
+```ts
+await corsair.mural.api.rooms.createRoomFolder({
+	path: { roomId: 1 },
+	body: { name: 'x' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  roomId: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  parentId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  children: {
+    children: (recursive)[],
+    id: string,
+    name: string
+  }[],
+  id: string,
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteFolderById
+
+`rooms.deleteFolderById`
+
+Delete a folder from a room
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mural.api.rooms.deleteFolderById({
+	path: { roomId: 1, folderId: 'x' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  roomId: number,
+  folderId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteRoomById
+
+`rooms.deleteRoomById`
+
+Delete single room
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mural.api.rooms.deleteRoomById({
+	path: { roomId: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  roomId: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## getRoomFolders
+
+`rooms.getRoomFolders`
+
+Get folders for a room
+
+**Risk:** `read`
+
+```ts
+await corsair.mural.api.rooms.getRoomFolders({
+	path: { roomId: 1 },
+	query: { limit: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  roomId: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  limit?: number,
+  next?: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    value?: {
+    }[]
+  }& {
+    next?: string
+  }
+)& {
+  value?: {
+    children: {
+      children: (recursive)[],
+      id: string,
+      name: string
+    }[],
+    id: string,
+    name: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getRoomInfoById
+
+`rooms.getRoomInfoById`
+
+Get single room
+
+**Risk:** `read`
+
+```ts
+await corsair.mural.api.rooms.getRoomInfoById({
+	path: { roomId: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  roomId: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number,
+  name: string,
+  description: string,
+  favorite?: boolean,
+  createdOn: number,
+  createdBy: {
+    firstName?: string,
+    lastName?: string,
+    id?: string
+  },
+  updatedBy: {
+    firstName?: string,
+    lastName?: string,
+    id?: string
+  },
+  updatedOn: number,
+  type: open | private,
+  confidential: boolean,
+  workspaceId: string,
+  isMember: boolean
+}& {
+  sharingSettings?: {
+    link?: string
+  }
+} | {
+  id?: number,
+  name: string,
+  description: string,
+  favorite?: boolean,
+  createdOn: number,
+  createdBy: {
+    firstName?: string,
+    lastName?: string,
+    id?: string
+  },
+  updatedBy: {
+    firstName?: string,
+    lastName?: string,
+    id?: string
+  },
+  updatedOn: number,
+  type: open | private,
+  confidential: boolean,
+  workspaceId: string,
+  isMember: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getWorkspaceOpenRooms
+
+`rooms.getWorkspaceOpenRooms`
+
+Get open rooms for a workspace
+
+**Risk:** `read`
+
+```ts
+await corsair.mural.api.rooms.getWorkspaceOpenRooms({
+	path: { workspaceId: 'x' },
+	query: { limit: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  workspaceId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  limit?: number,
+  next?: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    value?: {
+    }[]
+  }& {
+    next?: string
+  }
+)& {
+  value?: (
+    {
+      id?: number,
+      name: string,
+      description: string,
+      favorite?: boolean,
+      createdOn: number,
+      createdBy: {
+        firstName?: string,
+        lastName?: string,
+        id?: string
+      },
+      updatedBy: {
+        firstName?: string,
+        lastName?: string,
+        id?: string
+      },
+      updatedOn: number,
+      type: open | private,
+      confidential: boolean,
+      workspaceId: string,
+      isMember: boolean
+    }& {
+      sharingSettings?: {
+        link?: string
+      }
+    } | {
+      id?: number,
+      name: string,
+      description: string,
+      favorite?: boolean,
+      createdOn: number,
+      createdBy: {
+        firstName?: string,
+        lastName?: string,
+        id?: string
+      },
+      updatedBy: {
+        firstName?: string,
+        lastName?: string,
+        id?: string
+      },
+      updatedOn: number,
+      type: open | private,
+      confidential: boolean,
+      workspaceId: string,
+      isMember: boolean
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getWorkspaceRooms
+
+`rooms.getWorkspaceRooms`
+
+Get rooms for a workspace
+
+**Risk:** `read`
+
+```ts
+await corsair.mural.api.rooms.getWorkspaceRooms({
+	path: { workspaceId: 'x' },
+	query: { limit: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  workspaceId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  limit?: number,
+  next?: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    value?: {
+    }[]
+  }& {
+    next?: string
+  }
+)& {
+  value?: (
+    {
+      id?: number,
+      name: string,
+      description: string,
+      favorite?: boolean,
+      createdOn: number,
+      createdBy: {
+        firstName?: string,
+        lastName?: string,
+        id?: string
+      },
+      updatedBy: {
+        firstName?: string,
+        lastName?: string,
+        id?: string
+      },
+      updatedOn: number,
+      type: open | private,
+      confidential: boolean,
+      workspaceId: string,
+      isMember: boolean
+    }& {
+      sharingSettings?: {
+        link?: string
+      }
+    } | {
+      id?: number,
+      name: string,
+      description: string,
+      favorite?: boolean,
+      createdOn: number,
+      createdBy: {
+        firstName?: string,
+        lastName?: string,
+        id?: string
+      },
+      updatedBy: {
+        firstName?: string,
+        lastName?: string,
+        id?: string
+      },
+      updatedOn: number,
+      type: open | private,
+      confidential: boolean,
+      workspaceId: string,
+      isMember: boolean
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateRoomById
+
+`rooms.updateRoomById`
+
+Update single room
+
+**Risk:** `write`
+
+```ts
+await corsair.mural.api.rooms.updateRoomById({
+	path: { roomId: 1 },
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  roomId: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  description?: string,
+  favorite?: boolean,
+  name?: string,
+  type?: open | private
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: number,
+  name: string,
+  description: string,
+  favorite?: boolean,
+  createdOn: number,
+  createdBy: {
+    firstName?: string,
+    lastName?: string,
+    id?: string
+  },
+  updatedBy: {
+    firstName?: string,
+    lastName?: string,
+    id?: string
+  },
+  updatedOn: number,
+  type: open | private,
+  confidential: boolean,
+  workspaceId: string,
+  isMember: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

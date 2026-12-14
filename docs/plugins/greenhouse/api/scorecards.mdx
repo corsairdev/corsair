@@ -1,0 +1,300 @@
+---
+title: "Greenhouse API: Scorecards"
+sidebarTitle: "Scorecards"
+description: "Greenhouse API reference for Scorecards: 3 `greenhouse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`scorecards.create`
+
+Creates a scorecard for an application against an interview kit and returns it. If the submitter already has a draft for that kit and application, it updates that draft instead. It submits the scorecard and sends progress notifications unless `status` is `draft`. Submitting links the scorecard to an interview on the kit's interview step. If there is no such interview and that step is active, it creates a completed one. Requires harvest:scorecards:create.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.greenhouse.api.scorecards.create({
+	interview_kit_id: 1,
+	interviewer_id: 1,
+	interviewed_at: '2026-04-09T10:00:00Z',
+	application_id: 1,
+	submitter_id: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `interview_kit_id` | `number` | Yes | Id of the interview kit this scorecard is filled out against, from `GET /v3/interview_kits`. Must belong to the same job as the `application_id`. |
+| `interviewer_id` | `number` | Yes | Id of the Greenhouse user this scorecard is assigned to (the interviewer being scored against), from `GET /v3/users`. |
+| `interviewed_at` | `string` | Yes | Timestamp the interview took place, in ISO 8601. Used to compute time-to-submit and to align the scorecard with the interview slot. |
+| `notes` | `string` | No | Free-text "key takeaways" the interviewer is recording (pros, cons, follow-ups). Plain text; `@`-mentions are accepted and stored alongside the rendered names. |
+| `candidate_rating` | `strong_no \| no \| yes \| strong_yes \| no_decision` | No | Overall recommendation for the candidate. One of `strong_no` ("Definitely Not"), `no`, `yes`, `strong_yes`, or `no_decision`. Pass `no_decision` to submit the scorecard without picking a recommendation. |
+| `private_notes` | `string` | No | Free-text private notes; only users with the "see private notes" permission can read these back. |
+| `status` | `draft \| complete` | No | Send `draft` to save an in-progress scorecard. Send `complete`, or leave out `status`, to submit the scorecard and set `submitted_at`. |
+| `public_notes` | `string` | No | Free-text "note to other interviewers" shared with the rest of the hiring team. |
+| `application_id` | `number` | Yes | Id of the application the scorecard belongs to, from `GET /v3/applications`. The application's job must own the supplied `interview_kit_id`. |
+| `submitter_id` | `number` | Yes | Id of the user submitting the scorecard, from `GET /v3/users`. Usually matches `interviewer_id`; set differently when an admin is filing the scorecard on the interviewer's behalf. |
+| `question_answers` | `object[]` | No | Answers to the interview kit's scorecard questions, written atomically with the scorecard. Each entry identifies the question by `scorecard_question_id` and supplies a `value` shaped by the question's `answer_type`. Questions omitted here are left unanswered. |
+| `candidate_attributes` | `object[]` | No | Ratings for the job's candidate attributes, written atomically with the scorecard. Each entry identifies the attribute by `job_candidate_attribute_id`. Attributes omitted here are left unrated. |
+
+<AccordionGroup>
+<Accordion title="question_answers full type">
+
+```text
+{
+  scorecard_question_id: number,
+  value: string | boolean | number | number[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="candidate_attributes full type">
+
+```text
+{
+  job_candidate_attribute_id: number,
+  value?: definitely_not | no | yes | strong_yes | mixed | no_decision | null,
+  note?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `interview_kit_id` | `number \| null` | No | Id of the interview kit this scorecard was filled out against. The kit determines the questions, focus attributes, and rating scale on the scorecard. The kit also identifies which interview slot on the job's interview plan produced this scorecard. |
+| `interviewer_id` | `number \| null` | No | Id of the Greenhouse user who participated in the interview and to whom this scorecard is assigned. Each interviewer on a multi-interviewer interview gets their own scorecard. |
+| `interviewed_at` | `string \| null \| null` | No | Timestamp the interview took place, in ISO 8601. Mirrors the underlying interview's scheduled time and is set when the scorecard is created (manual scorecards may set this independently). |
+| `notes` | `string \| null \| null` | No | Free-text "key takeaways" the interviewer recorded on the scorecard (pros, cons, follow-ups). Plain text with `@`-mentions rendered as user names; use `notes_with_tags` for the version where mentions are tagged for downstream parsing. |
+| `notes_with_tags` | `string \| null \| null` | No | `notes` with `@`-mentions rendered as embedded user tags (e.g. `@[User Name](user:123)`) instead of plain user names, for partners that need to resolve mentioned users. |
+| `submitter_id` | `number \| null` | No | Id of the Greenhouse user who actually submitted the scorecard. Usually the same as `interviewer_id`, but differs when an admin submits a scorecard on another interviewer's behalf. |
+| `candidate_rating` | `string \| null` | No | Interviewer's overall recommendation on whether the candidate passed the interview. One of `strong_no` ("Definitely Not" in the UI), `no`, `yes`, `strong_yes`, or `no_decision`. `no_decision` is recorded when the interviewer submitted the scorecard without choosing a recommendation. |
+| `private_notes` | `string \| null \| null` | No | Free-text private notes visible only to users with the "see private notes" permission. Plain text with `@`-mentions rendered as user names; use `private_notes_with_tags` for the tagged version. |
+| `private_notes_with_tags` | `string \| null \| null` | No | `private_notes` with `@`-mentions rendered as embedded user tags instead of plain user names. |
+| `status` | `string \| null` | No | Lifecycle status of the scorecard. `complete` is submitted feedback (and `submitted_at` is set). `draft` is an autosaved working copy owned by the user who opened the form; it is not shown as feedback and does not mean feedback is owed. Only complete scorecards count toward interview completion and downstream analysis. |
+| `public_notes` | `string \| null \| null` | No | Free-text "note to other interviewers" the interviewer leaves for the rest of the hiring team. Plain text with `@`-mentions rendered as user names; use `public_notes_with_tags` for the tagged version. |
+| `public_notes_with_tags` | `string \| null \| null` | No | `public_notes` with `@`-mentions rendered as embedded user tags instead of plain user names. |
+| `application_id` | `number \| null` | No | Id of the application this scorecard belongs to. Use it to look up the candidate via the applications endpoint. |
+| `submitted_at` | `string \| null \| null` | No | Timestamp the scorecard was submitted (moved from `draft` to `complete`), in ISO 8601. `null` while `status` is `draft`. The delta between `interviewed_at` and `submitted_at` is a common "time to submit scorecard" measure. |
+
+
+
+---
+
+## list
+
+`scorecards.list`
+
+Lists scorecards with their ratings, notes and status. To find feedback still owed, use `GET /v3/interviewers` instead, because a `draft` scorecard does not mean feedback is owed. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:scorecards:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.scorecards.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `interview_kit_ids` | `number[]` | No | Comma separated list |
+| `submitter_ids` | `number[]` | No | Comma separated list |
+| `application_ids` | `number[]` | No | Comma separated list |
+| `interviewer_ids` | `number[]` | No | Return only scorecards assigned to these interviewer user ids. |
+| `fields` | `(application_id \| candidate_rating \| created_at \| id \| interview_kit_id \| interviewed_at \| interviewer_id \| notes \| notes_with_tags \| private_notes \| private_notes_with_tags \| public_notes \| public_notes_with_tags \| status \| submitted_at \| submitter_id \| updated_at)[]` | No | Comma separated list of fields to return |
+| `interviewed_at` | `object` | No | Filter by interview timestamp on the scorecard. Pass any combination of `gte`, `lte`, `gt`, `lt` as ISO-8601 date-times (e.g. `interviewed_at[gte]=2026-01-01T00:00:00Z&interviewed_at[lte]=2026-02-01T00:00:00Z`). |
+| `submitted_at` | `object` | No | Filter by submission timestamp. Pass any combination of `gte`, `lte`, `gt`, `lt` as ISO-8601 date-times. Only `complete` scorecards have a `submitted_at`; draft scorecards are excluded by this filter. |
+| `status` | `draft \| complete` | No | Filter by scorecard lifecycle status. `complete` returns submitted scorecards. `draft` returns autosaved working copies, not scorecards still owed. For outstanding feedback, use `/v3/interviewers` rows with no `scorecard_id` on interviews in `awaiting_feedback` or `received` status. |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="interviewed_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="submitted_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  interview_kit_id?: number | null,
+  interviewer_id?: number | null,
+  interviewed_at?: string | null | null,
+  notes?: string | null | null,
+  notes_with_tags?: string | null | null,
+  submitter_id?: number | null,
+  candidate_rating?: string | null,
+  private_notes?: string | null | null,
+  private_notes_with_tags?: string | null | null,
+  status?: string | null,
+  public_notes?: string | null | null,
+  public_notes_with_tags?: string | null | null,
+  application_id?: number | null,
+  submitted_at?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`scorecards.update`
+
+Updates draft scorecard `{id}` and returns it. It writes only `{id}`, recording `submitter_id` on it as the submitting or last-editing user, who must be an active user you can read. It submits the scorecard when `status` is `complete`. If you leave out `status`, it keeps the current status of `{id}`. Submitting has the same side effects as `POST /v3/scorecards`. Requires harvest:scorecards:update.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.greenhouse.api.scorecards.update({
+	id: 42,
+	interviewer_id: 1,
+	interviewed_at: '2026-04-09T10:00:00Z',
+	submitter_id: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `interviewer_id` | `number` | Yes | Id of the Greenhouse user this scorecard is assigned to (the interviewer being scored against), from `GET /v3/users`. |
+| `interviewed_at` | `string` | Yes | Timestamp the interview took place, in ISO 8601. |
+| `notes` | `string` | No | Free-text "key takeaways" (pros, cons, follow-ups). Replaces the existing value wholesale. |
+| `candidate_rating` | `strong_no \| no \| yes \| strong_yes \| no_decision` | No | Overall recommendation. One of `strong_no` ("Definitely Not"), `no`, `yes`, `strong_yes`, or `no_decision`. |
+| `private_notes` | `string` | No | Free-text private notes; only readers with the "see private notes" permission see these. Replaces the existing value wholesale. |
+| `status` | `draft \| complete` | No | Send `draft` to keep the scorecard a draft. Send `complete` to submit the scorecard and set `submitted_at`. Leave out `status` to keep the current status of `{id}`. |
+| `public_notes` | `string` | No | Free-text "note to other interviewers". Replaces the existing value wholesale. |
+| `submitter_id` | `number` | Yes | Id of the user submitting (or last editing) the scorecard, from `GET /v3/users`. Usually matches `interviewer_id`. It is recorded on this scorecard and must be an active user you can read who has no other draft for this interview kit and application, or the request returns 422. |
+| `question_answers` | `object[]` | No | Answers to merge into the draft, matched to existing answer rows by `scorecard_question_id`. Entries present are updated; entries omitted are untouched; `value: null` clears an answer. Matching is against the kit's active questions — an answer whose question has since been deactivated can only be edited via the per-resource endpoints. |
+| `candidate_attributes` | `object[]` | No | Attribute ratings to merge into the draft, matched to existing rows by `job_candidate_attribute_id`. Entries present are updated; entries omitted are untouched; `value: null` clears a rating. |
+
+<AccordionGroup>
+<Accordion title="question_answers full type">
+
+```text
+{
+  scorecard_question_id: number,
+  value: string | boolean | number | number[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="candidate_attributes full type">
+
+```text
+{
+  job_candidate_attribute_id: number,
+  value?: definitely_not | no | yes | strong_yes | mixed | no_decision | null,
+  note?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `interview_kit_id` | `number \| null` | No | Id of the interview kit this scorecard was filled out against. The kit determines the questions, focus attributes, and rating scale on the scorecard. The kit also identifies which interview slot on the job's interview plan produced this scorecard. |
+| `interviewer_id` | `number \| null` | No | Id of the Greenhouse user who participated in the interview and to whom this scorecard is assigned. Each interviewer on a multi-interviewer interview gets their own scorecard. |
+| `interviewed_at` | `string \| null \| null` | No | Timestamp the interview took place, in ISO 8601. Mirrors the underlying interview's scheduled time and is set when the scorecard is created (manual scorecards may set this independently). |
+| `notes` | `string \| null \| null` | No | Free-text "key takeaways" the interviewer recorded on the scorecard (pros, cons, follow-ups). Plain text with `@`-mentions rendered as user names; use `notes_with_tags` for the version where mentions are tagged for downstream parsing. |
+| `notes_with_tags` | `string \| null \| null` | No | `notes` with `@`-mentions rendered as embedded user tags (e.g. `@[User Name](user:123)`) instead of plain user names, for partners that need to resolve mentioned users. |
+| `submitter_id` | `number \| null` | No | Id of the Greenhouse user who actually submitted the scorecard. Usually the same as `interviewer_id`, but differs when an admin submits a scorecard on another interviewer's behalf. |
+| `candidate_rating` | `string \| null` | No | Interviewer's overall recommendation on whether the candidate passed the interview. One of `strong_no` ("Definitely Not" in the UI), `no`, `yes`, `strong_yes`, or `no_decision`. `no_decision` is recorded when the interviewer submitted the scorecard without choosing a recommendation. |
+| `private_notes` | `string \| null \| null` | No | Free-text private notes visible only to users with the "see private notes" permission. Plain text with `@`-mentions rendered as user names; use `private_notes_with_tags` for the tagged version. |
+| `private_notes_with_tags` | `string \| null \| null` | No | `private_notes` with `@`-mentions rendered as embedded user tags instead of plain user names. |
+| `status` | `string \| null` | No | Lifecycle status of the scorecard. `complete` is submitted feedback (and `submitted_at` is set). `draft` is an autosaved working copy owned by the user who opened the form; it is not shown as feedback and does not mean feedback is owed. Only complete scorecards count toward interview completion and downstream analysis. |
+| `public_notes` | `string \| null \| null` | No | Free-text "note to other interviewers" the interviewer leaves for the rest of the hiring team. Plain text with `@`-mentions rendered as user names; use `public_notes_with_tags` for the tagged version. |
+| `public_notes_with_tags` | `string \| null \| null` | No | `public_notes` with `@`-mentions rendered as embedded user tags instead of plain user names. |
+| `application_id` | `number \| null` | No | Id of the application this scorecard belongs to. Use it to look up the candidate via the applications endpoint. |
+| `submitted_at` | `string \| null \| null` | No | Timestamp the scorecard was submitted (moved from `draft` to `complete`), in ISO 8601. `null` while `status` is `draft`. The delta between `interviewed_at` and `submitted_at` is a common "time to submit scorecard" measure. |
+
+
+
+---
+

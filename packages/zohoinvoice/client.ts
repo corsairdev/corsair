@@ -9,7 +9,10 @@ export type ZohoInvoiceRegion =
 	| 'jp'
 	| 'ca'
 	| 'cn'
-	| 'sa';
+	| 'sa'
+	| 'uk'
+	| 'ae'
+	| 'sg';
 
 const REGION_TLD: Record<ZohoInvoiceRegion, string> = {
 	us: 'com',
@@ -20,10 +23,70 @@ const REGION_TLD: Record<ZohoInvoiceRegion, string> = {
 	ca: 'ca',
 	cn: 'com.cn',
 	sa: 'sa',
+	uk: 'uk',
+	ae: 'ae',
+	sg: 'sg',
 };
 
 function regionTld(region: ZohoInvoiceRegion = 'us'): string {
 	return REGION_TLD[region];
+}
+
+/**
+ * The data center named by an `api_domain` from a Zoho token response:
+ * https://www.zohoapis.<tld> or https://api.zoho.<tld> (also api.zohocloud.ca
+ * for Canada). Only those https hosts of a known data center count; anything
+ * else is undefined. The host itself is never called: calls go to that data
+ * center's www.zohoapis.<tld>.
+ */
+export function zohoInvoiceRegionFromApiDomain(
+	apiDomain: string,
+): ZohoInvoiceRegion | undefined {
+	let host: string;
+	try {
+		const trimmed = apiDomain.trim();
+		const url = new URL(
+			trimmed.includes('://') ? trimmed : `https://${trimmed}`,
+		);
+		if (url.protocol !== 'https:') return undefined;
+		host = url.hostname.toLowerCase();
+	} catch {
+		return undefined;
+	}
+	const regions = Object.keys(REGION_TLD) as ZohoInvoiceRegion[];
+	return regions.find((region) => {
+		const tld = REGION_TLD[region];
+		return (
+			host === `www.zohoapis.${tld}` ||
+			host === `zohoapis.${tld}` ||
+			host === `api.zoho.${tld}` ||
+			// Canada's api host is on zohocloud.ca; api.zoho.ca stays accepted too.
+			(region === 'ca' && host === 'api.zohocloud.ca')
+		);
+	});
+}
+
+/**
+ * The data center for a call: the one named by the `api_domain` stored with
+ * the account (the token's own data center), else the `region` option, else
+ * US. A stored value that is blank or not a Zoho API host is ignored; a read
+ * that fails throws.
+ */
+export async function resolveZohoInvoiceRegion(ctx: {
+	options: { region?: ZohoInvoiceRegion; key?: string };
+	keys?: { get_api_domain?: () => Promise<string | null | undefined> };
+}): Promise<ZohoInvoiceRegion | undefined> {
+	// A `key` option is not the account's token, so the data center stored
+	// with the account doesn't apply to it: `region` stays in charge.
+	if (ctx.options.key) return ctx.options.region;
+	// A read that fails throws: falling back would send this call to another
+	// data center than a read that worked elsewhere in the same operation.
+	const stored = await ctx.keys?.get_api_domain?.();
+	const fromStored =
+		typeof stored === 'string'
+			? zohoInvoiceRegionFromApiDomain(stored)
+			: undefined;
+	return fromStored ?? ctx.options.region;
 }
 
 export function zohoInvoiceApiBase(region?: ZohoInvoiceRegion): string {

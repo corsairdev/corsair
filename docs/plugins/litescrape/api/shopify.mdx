@@ -1,0 +1,85 @@
+---
+title: "LiteScrape API: Shopify"
+sidebarTitle: "Shopify"
+description: "LiteScrape API reference for Shopify: 1 `litescrape.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [LiteScrape API reference](/plugins/litescrape/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## products
+
+`shopify.products`
+
+Page through published product catalogs with variants, prices, and availability
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.shopify.products({ store: 'allbirds', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store` | `string` | Yes | Shopify store subdomain, or allbirds or colourpop for their public storefronts. The store must publish its product catalog. |
+| `page` | `number` | No | Product page, starting at one. |
+| `limit` | `number` | No | Products per page, up to 250. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store` | `string \| null` | No | — |
+| `page` | `number \| null` | No | — |
+| `next_page` | `number \| null \| null` | No | — |
+| `products` | `object[] \| null` | No | — |
+| `search_parameters` | `object \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null,
+  handle?: string | null,
+  url?: string | null,
+  description?: string | null,
+  vendor?: string | null,
+  product_type?: string | null,
+  images?: string[] | null,
+  variants?: {
+    id?: number | null,
+    title?: string | null,
+    sku?: string | null | null,
+    price?: string | null,
+    compare_at_price?: string | null | null,
+    available?: boolean | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="search_parameters full type">
+
+```text
+{
+  store?: string | null,
+  page?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,895 @@
+---
+title: "Slack API: Messages"
+sidebarTitle: "Messages"
+description: "Slack API reference for Messages: 12 `slack.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Slack API reference](/plugins/slack/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`messages.delete`
+
+Delete a message. The bot can delete only its own messages; pass as_user: true to delete one the person sent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.slack.api.messages.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | Yes | — |
+| `ts` | `string` | Yes | — |
+| `as_user` | `boolean` | No | Delete with the person's own Slack sign-in instead of the Corsair bot (needed for messages the person wrote). Default false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+| `response_metadata` | `object` | No | — |
+| `channel` | `string` | No | — |
+| `ts` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string,
+  messages?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteScheduled
+
+`messages.deleteScheduled`
+
+Deletes a pending scheduled message from the queue. Use the same as_user the message was scheduled with. Fails within 60 seconds of the post time.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.slack.api.messages.deleteScheduled({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | Yes | The channel the scheduled\\_message is posting to Example: C123456789. |
+| `scheduled_message_id` | `string` | Yes | `scheduled_message_id` returned from call to chat.scheduleMessage Example: Q1234ABCD. |
+| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+
+
+
+---
+
+## getPermalink
+
+`messages.getPermalink`
+
+Get a permalink for a message
+
+**Risk:** `read`
+
+```ts
+await corsair.slack.api.messages.getPermalink({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | Yes | — |
+| `message_ts` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+| `response_metadata` | `object` | No | — |
+| `channel` | `string` | No | — |
+| `permalink` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string,
+  messages?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listScheduled
+
+`messages.listScheduled`
+
+Returns a list of scheduled messages. Only messages scheduled through the API with the same token: as_user true for ones scheduled as the person, false (default) for the bot's. Messages scheduled in the Slack app don't appear.
+
+**Risk:** `read`
+
+```ts
+await corsair.slack.api.messages.listScheduled({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | No | The channel of the scheduled messages Example: C123456789. |
+| `cursor` | `string` | No | For pagination purposes, this is the `cursor` value returned from a previous call to `chat.scheduledmessages.list` indicating where you want to start this call from. Example: dXNlcjpVMDYxTkZUVDI=. |
+| `latest` | `string` | No | A Unix timestamp of the latest value in the time range Example: 1562137200. |
+| `limit` | `number` | No | Maximum number of original entries to return. Example: 100. |
+| `oldest` | `string` | No | A Unix timestamp of the oldest value in the time range Example: 1562137200. |
+| `team_id` | `string` | No | encoded team id to list channels in, required if org token is used |
+| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `scheduled_messages` | `object[] \| null` | No | — |
+| `response_metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="scheduled_messages full type">
+
+```text
+(
+  {
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## post
+
+`messages.post`
+
+Post a message to a channel or DM. Sends as the Corsair bot; with as_user: true it sends as the person, under their name, with their own Slack sign-in.
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.messages.post({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | Yes | — |
+| `text` | `string` | No | — |
+| `blocks` | `object[]` | No | — |
+| `attachments` | `Record<string, any>[]` | No | — |
+| `thread_ts` | `string` | No | — |
+| `reply_broadcast` | `boolean` | No | — |
+| `parse` | `full \| none` | No | — |
+| `link_names` | `boolean` | No | — |
+| `unfurl_links` | `boolean` | No | — |
+| `unfurl_media` | `boolean` | No | — |
+| `mrkdwn` | `boolean` | No | — |
+| `as_user` | `boolean` | No | Send as the person with their own Slack sign-in, under their name, instead of as the Corsair bot. Default false. |
+| `icon_emoji` | `string` | No | — |
+| `icon_url` | `string` | No | — |
+| `username` | `string` | No | — |
+| `metadata` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="blocks full type">
+
+```text
+{
+  type: string
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  event_type: string,
+  event_payload: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+| `response_metadata` | `object` | No | — |
+| `channel` | `string` | No | — |
+| `ts` | `string` | No | — |
+| `message` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string,
+  messages?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="message full type">
+
+```text
+{
+  type?: string,
+  subtype?: string,
+  text?: string,
+  ts?: string,
+  user?: string,
+  bot_id?: string,
+  app_id?: string,
+  team?: string,
+  username?: string,
+  icons?: {
+    emoji?: string,
+    image_36?: string,
+    image_48?: string,
+    image_72?: string
+  },
+  blocks?: {
+    type: string
+  }[],
+  attachments?: Record<string, any>[],
+  thread_ts?: string,
+  parent_user_id?: string,
+  reply_count?: number,
+  reply_users_count?: number,
+  latest_reply?: string,
+  reply_users?: string[],
+  is_locked?: boolean,
+  subscribed?: boolean,
+  reactions?: {
+    name: string,
+    count: number,
+    users: string[]
+  }[],
+  edited?: {
+    user: string,
+    ts: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## postEphemeral
+
+`messages.postEphemeral`
+
+Sends an ephemeral message to a user in a channel. Visible only to the given user, and not kept: it can't be read back or edited.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.slack.api.messages.postEphemeral({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | Yes | Channel, private group, or IM channel to send message to. Can be an encoded ID, or a name. |
+| `user` | `string` | Yes | `id` of the user who will receive the ephemeral message. The user should be in the channel specified by the `channel` argument. Example: U0BPQUNTA. |
+| `attachments` | `any[] \| string` | No | A JSON-based array of structured attachments, presented as a URL-encoded string. |
+| `blocks` | `any[] \| string` | No | A JSON-based array of structured blocks, presented as a URL-encoded string. |
+| `icon_emoji` | `string` | No | Emoji to use as the icon for this message. Overrides `icon_url`. Example: :chart_with_upwards_trend:. |
+| `icon_url` | `string` | No | URL to an image to use as the icon for this message. Example: http://lorempixel.com/48/48. |
+| `link_names` | `boolean` | No | Find and link channel names and usernames. Example: true. |
+| `markdown_text` | `string` | No | Accepts message text formatted in markdown. This argument should not be used in conjunction with `blocks` or `text`. Limit this field to 12,000 characters. Example: **This is bold text**. |
+| `metadata` | `object \| string` | No | JSON object with an `entities` array of work object entity metadata, presented as a URL-encoded string. Only entity metadata is supported: ephemeral messages are not persisted and never dispatch `message_metadata_*` events, so `event_type`/`event_payload` message metadata is ignored here. Each entity requires `entity_type`, `entity_payload`, `external_ref`, and `url`. |
+| `parse` | `none \| full \| mrkdwn \| false` | No | Change how messages are treated. Defaults to `none`. See below. Example: full. |
+| `text` | `string` | No | How this field works and whether it is required depends on other fields you use in your API call. See below for more detail. Example: Hello world. |
+| `thread_ts` | `string` | No | Provide another message's `ts` value to post this message in a thread. Avoid using a reply's `ts` value; use its parent's value instead. Ephemeral messages in threads are only shown if there is already an active thread. |
+| `username` | `string` | No | Set your bot's user name. Example: My Bot. |
+| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | string
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `message_ts` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## postMeMessage
+
+`messages.postMeMessage`
+
+Share a me message into a channel.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.slack.api.messages.postMeMessage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | Yes | Channel to send message to. Can be a public channel, private group or IM channel. Can be an encoded ID, or a name. |
+| `text` | `string` | Yes | Text of the message to send. Example: Hello world. |
+| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `channel` | `string \| number \| null` | No | — |
+| `ts` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## schedule
+
+`messages.schedule`
+
+Schedules a message to be sent to a channel. post_at is a Unix time in seconds, at most 120 days ahead; Slack takes at most 30 per channel per 5 minutes. messages.listScheduled and messages.deleteScheduled only see messages scheduled with the same token, so pass the same as_user to them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.slack.api.messages.schedule({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | Yes | Channel, private group, or DM channel to send message to. Can be an encoded ID, or a name. See below for more details. |
+| `post_at` | `number` | Yes | Unix timestamp representing the future time the message should post to Slack. Example: 299876400. |
+| `attachments` | `string` | No | A JSON-based array of structured attachments, presented as a URL-encoded string. Example: [&#123;"pretext": "pre-hello", "text": "text-world"&#125;]. |
+| `blocks` | `string` | No | A JSON-based array of structured blocks, presented as a URL-encoded string. |
+| `link_names` | `boolean` | No | Find and link user groups. No longer supports linking individual users; use syntax shown in Mentioning Users instead. Example: true. |
+| `markdown_text` | `string` | No | Accepts message text formatted in markdown. This argument should not be used in conjunction with `blocks` or `text`. Limit this field to 12,000 characters. Example: **This is bold text**. |
+| `parse` | `none \| full` | No | Change how messages are treated. See chat.postMessage. Example: full. |
+| `reply_broadcast` | `boolean` | No | Used in conjunction with `thread_ts` and indicates whether reply should be made visible to everyone in the channel or conversation. Defaults to `false`. Example: true. |
+| `text` | `string` | No | How this field works and whether it is required depends on other fields you use in your API call. See below for more detail. Example: Hello world. |
+| `thread_ts` | `string` | No | Provide another message's `ts` value to make this message a reply. Avoid using a reply's `ts` value; use its parent instead. |
+| `unfurl_links` | `boolean` | No | Pass true to enable unfurling of primarily text-based content. Example: true. |
+| `unfurl_media` | `boolean` | No | Pass false to disable unfurling of media content. Example: false. |
+| `metadata` | `string` | No | JSON object with event\\_type and event\\_payload fields, presented as a URL-encoded string. Metadata you post to Slack is accessible to any app or user who is a member of that workspace. |
+| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `channel` | `string \| number \| null` | No | — |
+| `scheduled_message_id` | `string \| number \| null` | No | — |
+| `post_at` | `string \| number \| null` | No | — |
+| `message` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  text?: string | number | null,
+  username?: string | number | null,
+  bot_id?: string | number | null,
+  attachments?: (any | null)[] | null,
+  type?: string | number | null,
+  subtype?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`messages.search`
+
+Search messages with structured fields (keywords, in, from, with, after, before, on, during, hasPin, hasReaction, isThread, ...) or a raw query in Slack search syntax; no modifier syntax needed. Needs a user token.
+
+**Risk:** `read`
+
+```ts
+await corsair.slack.api.messages.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | Slack search string; modifiers such as in:#channel, from:@user and has: narrow it. Optional: prefer the structured fields below; when both are given, a message must match both. |
+| `keywords` | `string[]` | No | Words that must all appear in the message |
+| `exactPhrase` | `string` | No | Exact phrase that must appear in the message |
+| `exclude` | `string[]` | No | Words that must not appear in the message |
+| `in` | `string` | No | Channel name, e.g. "team-marketing" (the # is added for you) |
+| `notIn` | `string[]` | No | Channel names to leave out of the results |
+| `from` | `string` | No | Sender display name, e.g. "Sara" (the @ is added for you) |
+| `notFrom` | `string[]` | No | Sender display names to leave out of the results |
+| `with` | `string` | No | Display name of a person: threads and DMs with them |
+| `after` | `string` | No | Only messages after this date (YYYY-MM-DD) |
+| `before` | `string` | No | Only messages before this date (YYYY-MM-DD) |
+| `on` | `string` | No | Only messages on this date (YYYY-MM-DD) |
+| `during` | `string` | No | A month or year, e.g. "august" or "2025" |
+| `hasPin` | `boolean` | No | true: only pinned messages |
+| `hasReaction` | `string` | No | Emoji name of a reaction on the message, e.g. "eyes" |
+| `isSaved` | `boolean` | No | true: only messages you saved for later |
+| `isThread` | `boolean` | No | true: only messages that are part of a thread |
+| `sort` | `score \| timestamp` | No | Default score (relevance). Use timestamp to sort by time. |
+| `sort_dir` | `asc \| desc` | No | Default desc. |
+| `highlight` | `boolean` | No | — |
+| `team_id` | `string` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `page` | `number` | No | Default 1. |
+| `count` | `number` | No | Results per page, default 20, at most 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+| `response_metadata` | `object` | No | — |
+| `query` | `string` | No | — |
+| `messages` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string,
+  messages?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  total?: number,
+  pagination?: {
+    total_count?: number,
+    page?: number,
+    per_page?: number,
+    page_count?: number,
+    first?: number,
+    last?: number
+  },
+  paging?: {
+    count: number,
+    total: number,
+    page: number,
+    pages: number
+  },
+  matches?: {
+    type?: string,
+    subtype?: string,
+    text?: string,
+    ts?: string,
+    user?: string,
+    bot_id?: string,
+    app_id?: string,
+    team?: string,
+    username?: string,
+    icons?: {
+      emoji?: string,
+      image_36?: string,
+      image_48?: string,
+      image_72?: string
+    },
+    blocks?: {
+      type: string
+    }[],
+    attachments?: Record<string, any>[],
+    thread_ts?: string,
+    parent_user_id?: string,
+    reply_count?: number,
+    reply_users_count?: number,
+    latest_reply?: string,
+    reply_users?: string[],
+    is_locked?: boolean,
+    subscribed?: boolean,
+    reactions?: {
+      name: string,
+      count: number,
+      users: string[]
+    }[],
+    edited?: {
+      user: string,
+      ts: string
+    },
+    channel?: {
+      id: string,
+      name?: string
+    },
+    permalink?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchAll
+
+`messages.searchAll`
+
+Searches for messages and files matching a query. Legacy search (search:read). Needs the person's own Slack sign-in (a user token).
+
+**Risk:** `read`
+
+```ts
+await corsair.slack.api.messages.searchAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Search query. May contains booleans, etc. Example: pickleface. |
+| `count` | `number` | No | — |
+| `highlight` | `boolean` | No | Pass a value of `true` to enable query highlight markers (see below). Example: true. |
+| `page` | `number` | No | — |
+| `sort` | `string` | No | Return matches sorted by either `score` or `timestamp`. Example: timestamp. |
+| `sort_dir` | `asc \| desc` | No | Change sort direction to ascending (`asc`) or descending (`desc`). Example: asc. |
+| `team_id` | `string` | No | encoded team id to search in, required if org token is used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `files` | `object \| null` | No | — |
+| `messages` | `object \| null` | No | — |
+| `ok` | `boolean` | Yes | — |
+| `posts` | `object \| null` | No | — |
+| `query` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  matches?: (any | null)[] | null,
+  pagination?: {
+  } | null,
+  paging?: {
+  } | null,
+  total?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  matches?: (any | null)[] | null,
+  pagination?: {
+  } | null,
+  paging?: {
+  } | null,
+  total?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="posts full type">
+
+```text
+{
+  matches?: (any | null)[] | null,
+  total?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchRealTime
+
+`messages.searchRealTime`
+
+Searches messages, files, channels and users across your Slack organization. Slack's Real-time Search. Slack allows it only for apps listed in the Slack Marketplace and internal apps; for other apps use messages.search.
+
+**Risk:** `read`
+
+```ts
+await corsair.slack.api.messages.searchRealTime({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | User prompt or search query Example: What is project gizmo?. |
+| `action_token` | `string` | No | Send `action_token` as received in a message event. Example: 12345.98765.abcd2358fdea. |
+| `channel_types` | `public_channel \| private_channel \| mpim \| im` | No | Mix and match channel types by providing a comma-separated list of any combination of `public_channel`, `private_channel`, `mpim`, `im`. |
+| `content_types` | `messages \| files \| enterprise \| channels \| users` | No | Content types to include, a comma-separated list of any combination of `messages`, `files`, `channels`, `users`. |
+| `include_bots` | `boolean` | No | Whether the results should include bots. Example: true. |
+| `include_deleted_users` | `boolean` | No | Whether to include deleted users in the user search results. Defaults to false. Example: false. |
+| `before` | `number` | No | UNIX timestamp filter. If present, filters for results before this date. Example: 1754670081. |
+| `after` | `number` | No | UNIX timestamp filter. If present, filters for results after this date. Example: 1754670081. |
+| `include_context_messages` | `boolean` | No | Whether to include context messages surrounding the main message result. Defaults to false if unspecified. Example: true. |
+| `context_channel_id` | `string` | No | Context channel ID to support scoping the search when applicable. |
+| `cursor` | `string` | No | The cursor returned by the API. Leave this blank for the first request and use this to get the next page of results. Example: asf91j9jfd. |
+| `limit` | `number` | No | Number of results to return, up to a max of 20. Defaults to 20. Example: 20. |
+| `sort` | `score \| timestamp` | No | The field to sort the results by. Defaults to score. Can be one of: score, timestamp. |
+| `sort_dir` | `asc \| desc` | No | The direction to sort the results by. Defaults to desc. |
+| `include_message_blocks` | `boolean` | No | Whether to return the message blocks in the response. |
+| `highlight` | `boolean` | No | Whether to highlight the search query in the results. Defaults to false if unspecified. |
+| `term_clauses` | `any[] \| string` | No | A list of term clauses. A term clause is a string with search terms. Search results returned will match every term clause specified (i.e., conjunctive normal form). _Minimum:_ `1` _Maximum:_ `5` |
+| `modifiers` | `string` | No | A string containing only modifiers in the format of `modifier:value`. Search results returned will match the modifier value. For now modifiers only affect term clauses. Example: has:pin before:yesterday. |
+| `include_archived_channels` | `boolean` | No | Whether to include archived channels in the search results. |
+| `disable_semantic_search` | `boolean` | No | Whether to disable semantic search. When true, only keyword-based search is used. Defaults to false. |
+| `as_user` | `boolean` | No | Read with the person's own Slack sign-in (true) or the Corsair bot (false). Default: the person's when this connection has one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `results` | `object \| null` | No | — |
+| `response_metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  messages?: (any | null)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`messages.update`
+
+Edit a message. The bot can edit only its own messages; pass as_user: true to edit one the person sent.
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.messages.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | Yes | — |
+| `ts` | `string` | Yes | — |
+| `text` | `string` | No | — |
+| `blocks` | `object[]` | No | — |
+| `attachments` | `Record<string, any>[]` | No | — |
+| `parse` | `full \| none` | No | — |
+| `link_names` | `boolean` | No | — |
+| `as_user` | `boolean` | No | Edit with the person's own Slack sign-in instead of the Corsair bot (needed for messages the person wrote). Default false. |
+| `file_ids` | `string[]` | No | — |
+| `reply_broadcast` | `boolean` | No | — |
+| `metadata` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="blocks full type">
+
+```text
+{
+  type: string
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  event_type: string,
+  event_payload: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+| `response_metadata` | `object` | No | — |
+| `channel` | `string` | No | — |
+| `ts` | `string` | No | — |
+| `text` | `string` | No | — |
+| `message` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string,
+  messages?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="message full type">
+
+```text
+{
+  type?: string,
+  subtype?: string,
+  text?: string,
+  ts?: string,
+  user?: string,
+  bot_id?: string,
+  app_id?: string,
+  team?: string,
+  username?: string,
+  icons?: {
+    emoji?: string,
+    image_36?: string,
+    image_48?: string,
+    image_72?: string
+  },
+  blocks?: {
+    type: string
+  }[],
+  attachments?: Record<string, any>[],
+  thread_ts?: string,
+  parent_user_id?: string,
+  reply_count?: number,
+  reply_users_count?: number,
+  latest_reply?: string,
+  reply_users?: string[],
+  is_locked?: boolean,
+  subscribed?: boolean,
+  reactions?: {
+    name: string,
+    count: number,
+    users: string[]
+  }[],
+  edited?: {
+    user: string,
+    ts: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

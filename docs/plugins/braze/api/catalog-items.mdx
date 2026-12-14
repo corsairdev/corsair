@@ -1,0 +1,446 @@
+---
+title: "Braze API: Catalog Items"
+sidebarTitle: "Catalog Items"
+description: "Braze API reference for Catalog Items: 10 `braze.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Braze API reference](/plugins/braze/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`catalogItems.create`
+
+Create catalog item in Braze.
+
+**Risk:** `write`
+
+```ts
+await corsair.braze.api.catalogItems.create({
+	catalog_name: 'inventory',
+	item_id: 'sku-123',
+	items: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_name` | `string` | Yes | Name of the catalog. |
+| `item_id` | `string` | Yes | The ID of the catalog item. |
+| `items` | `object[]` | Yes | An array that contains item objects. The item objects should contain all of the fields in the catalog except for the `id` field. Only one item object is allowed per request. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## createMany
+
+`catalogItems.createMany`
+
+Create multiple catalog items.
+
+**Risk:** `write`
+
+```ts
+await corsair.braze.api.catalogItems.createMany({
+	catalog_name: 'inventory',
+	items: [{ id: 'doc_8f2k1x9q' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_name` | `string` | Yes | Name of the catalog. |
+| `items` | `object[]` | Yes | An array that contains item objects. The item objects should contain all of the fields in the catalog. Up to 50 item objects are allowed per request. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`catalogItems.delete`
+
+Delete a catalog item.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braze.api.catalogItems.delete({ catalog_name: 'inventory', item_id: 'sku-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_name` | `string` | Yes | Name of the catalog. |
+| `item_id` | `string` | Yes | The ID of the catalog item. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteMany
+
+`catalogItems.deleteMany`
+
+Delete multiple catalog items.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braze.api.catalogItems.deleteMany({
+	catalog_name: 'inventory',
+	items: [{ id: 'doc_8f2k1x9q' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_name` | `string` | Yes | Name of the catalog. |
+| `items` | `object[]` | Yes | An array that contains item objects. The item objects should contain an `id` referencing the items Braze should delete. Up to 50 item objects are allowed per request. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`catalogItems.get`
+
+List catalog item details.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.catalogItems.get({ catalog_name: 'inventory', item_id: 'sku-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_name` | `string` | Yes | Name of the catalog. |
+| `item_id` | `string` | Yes | The ID of the catalog item. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The requested catalog item. |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`catalogItems.list`
+
+List multiple catalog item details.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.catalogItems.list({ catalog_name: 'inventory' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_name` | `string` | Yes | Name of the catalog. |
+| `cursor` | `string` | No | Determines the pagination of the catalog items. Omit `cursor` to get the first page. To get another page, use the `cursor` from the `Link` header of a previous response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The catalog items on this page. Each call returns up to 50 items. |
+| `message` | `string \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Cursor from the Link header. Pass as cursor for the next page. Null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`catalogItems.replace`
+
+Replace catalog item.
+
+**Risk:** `write`
+
+```ts
+await corsair.braze.api.catalogItems.replace({
+	catalog_name: 'inventory',
+	item_id: 'sku-123',
+	items: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_name` | `string` | Yes | Name of the catalog. |
+| `item_id` | `string` | Yes | The ID of the catalog item. |
+| `items` | `object[]` | Yes | An array that contains item objects. The item objects should contain fields that exist in the catalog except for the `id` field. Only one item object is allowed per request. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## replaceMany
+
+`catalogItems.replaceMany`
+
+Replace catalog items.
+
+**Risk:** `write`
+
+```ts
+await corsair.braze.api.catalogItems.replaceMany({
+	catalog_name: 'inventory',
+	items: [{ id: 'doc_8f2k1x9q' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_name` | `string` | Yes | Name of the catalog. |
+| `items` | `object[]` | Yes | An array that contains item objects. Each object must have an ID. The item objects should contain fields that exist in the catalog. Up to 50 item objects are allowed per request. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`catalogItems.update`
+
+Edit catalog item in Braze.
+
+**Risk:** `write`
+
+```ts
+await corsair.braze.api.catalogItems.update({
+	catalog_name: 'inventory',
+	item_id: 'sku-123',
+	items: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_name` | `string` | Yes | Name of the catalog. |
+| `item_id` | `string` | Yes | The ID of the catalog item. |
+| `items` | `object[]` | Yes | An array that contains item objects. The item objects should contain fields that exist in the catalog except for the `id` field. Only one item object is allowed per request. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## updateMany
+
+`catalogItems.updateMany`
+
+Edit multiple catalog items.
+
+**Risk:** `write`
+
+```ts
+await corsair.braze.api.catalogItems.updateMany({
+	catalog_name: 'inventory',
+	items: [{ id: 'doc_8f2k1x9q' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_name` | `string` | Yes | Name of the catalog. |
+| `items` | `object[]` | Yes | An array that contains item objects. The item objects should contain fields that exist in the catalog. Up to 50 item objects are allowed per request. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+

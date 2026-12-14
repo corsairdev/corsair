@@ -1,0 +1,250 @@
+---
+title: "Desearch API reference"
+sidebarTitle: "API"
+description: "API reference for the Desearch plugin in Corsair: every `desearch.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Extract
+
+### page
+
+`extract.page`
+
+Extract a public web page as text, Markdown or HTML
+
+**Risk:** `read`
+
+```ts
+await corsair.desearch.api.extract.page({ url: 'https://www.desearch.ai/docs', format: 'markdown' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Public HTTP or HTTPS page URL |
+| `format` | `text \| markdown \| html` | No | — |
+| `js` | `boolean` | No | Render JavaScript |
+| `full_page` | `boolean` | No | — |
+| `wait` | `number` | No | Render wait in milliseconds |
+
+The return value is a string in the requested format. The `wait` setting applies when `js` is true.
+
+
+
+**Output:** `string`
+
+
+---
+
+## Search
+
+### ranked
+
+`search.ranked`
+
+Run a ranked web search with optional domain filters and a cited summary
+
+**Risk:** `read`
+
+```ts
+await corsair.desearch.api.search.ranked({ query: 'open access research on sea level rise', summary: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Search query |
+| `mode` | `fast \| balanced` | No | — |
+| `count` | `10 \| 15 \| 20` | No | — |
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `highlights` | `boolean` | No | — |
+| `page_text` | `boolean` | No | — |
+| `summary` | `boolean` | No | — |
+| `include_domains` | `string[]` | No | — |
+| `exclude_domains` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `summary` | `object \| null` | No | — |
+| `meta` | `object` | Yes | — |
+| `cost_usd` | `number` | Yes | — |
+| `usage_count` | `number` | Yes | — |
+| `service` | `string` | Yes | — |
+| `currency` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  url: string,
+  title: string,
+  published_date?: string | null,
+  highlights?: string[] | null,
+  page_text?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  text: string,
+  citations?: {
+    index: number,
+    url: string,
+    title: string
+  }[]
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  notices?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### web
+
+`search.web`
+
+Search the web with an optional result offset
+
+**Risk:** `read`
+
+```ts
+await corsair.desearch.api.search.web({ query: 'public climate data', start: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Search query |
+| `start` | `number` | No | Result offset |
+
+Advance `start` by the number of results returned. Stop when the result list is empty or the next offset exceeds 100.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  title: string,
+  snippet: string,
+  link: string,
+  highlights?: string[] | null,
+  text?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### x
+
+`search.x`
+
+Search public X posts and return a cursor when another page is available
+
+**Risk:** `read`
+
+```ts
+await corsair.desearch.api.search.x({ query: 'open source research', sort: 'Latest' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | X search query |
+| `cursor` | `string` | No | Opaque cursor from the previous page |
+| `sort` | `Top \| Latest` | No | — |
+| `user` | `string` | No | — |
+| `start_date` | `string \| string` | No | — |
+| `end_date` | `string \| string` | No | — |
+| `lang` | `string` | No | — |
+| `verified` | `boolean` | No | — |
+| `blue_verified` | `boolean` | No | — |
+| `is_quote` | `boolean` | No | — |
+| `is_video` | `boolean` | No | — |
+| `is_image` | `boolean` | No | — |
+| `min_retweets` | `number` | No | — |
+| `min_replies` | `number` | No | — |
+| `min_likes` | `number` | No | — |
+
+Pass `nextCursor` back as `cursor` with the same query and filters. An absent cursor means there is no next page.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `posts` | `object[]` | Yes | — |
+| `nextCursor` | `string` | No | Cursor to request the next page |
+
+<AccordionGroup>
+<Accordion title="posts full type">
+
+```text
+{
+  id: string,
+  text: string,
+  created_at: string,
+  reply_count: number,
+  retweet_count: number,
+  like_count: number,
+  quote_count: number,
+  bookmark_count: number,
+  view_count?: number | null,
+  url?: string | null,
+  user?: {
+    id?: string | null,
+    name?: string | null,
+    username?: string | null,
+    verified?: boolean | null,
+    is_blue_verified?: boolean | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

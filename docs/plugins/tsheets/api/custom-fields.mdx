@@ -1,0 +1,236 @@
+---
+title: "QuickBooks Time API: Custom Fields"
+sidebarTitle: "Custom Fields"
+description: "QuickBooks Time API reference for Custom Fields: 3 `tsheets.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [QuickBooks Time API reference](/plugins/tsheets/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customFields.create`
+
+Add one or more customfields. Inspect the per-item status before retrying a batch.
+
+**Risk:** `write`
+
+```ts
+await corsair.tsheets.api.customFields.create({
+	data: [{
+		name: 'Vehicle Number',
+		required: true,
+		active: true,
+		applies_to: 'timesheet',
+		type: 'managed-list',
+		show_to_all: true,
+		short_code: 'vin',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  active?: boolean,
+  name: string,
+  short_code?: string,
+  show_to_all?: boolean,
+  required?: boolean,
+  applies_to: string,
+  type: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: {
+    customfields?: Record<string, {
+      _status_code?: number | null,
+      _status_message?: string | null,
+      id?: number | null,
+      name?: string | null,
+      required?: boolean | null,
+      active?: boolean | null,
+      applies_to?: string | null,
+      type?: string | null,
+      short_code?: string | null,
+      regex_filter?: string | null,
+      show_to_all?: boolean | null,
+      last_modified?: string | null,
+      created?: string | null,
+      ui_preference?: string | null,
+      required_customfields?: any[] | null
+    }> | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`customFields.list`
+
+Retrieves a list of all customfields associated with your company, with optional filters to narrow down the results. Increment page while more is true.
+
+**Risk:** `read`
+
+```ts
+await corsair.tsheets.api.customFields.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | No | Comma separated list of one or more customfield ids you'd like to filter on. Only customfields with an id set to one of these values will be returned. If omitted, all customfields matching other specified filters are returned. |
+| `active` | `yes \| no \| both` | No | 'yes', 'no', or 'both'. Default is 'yes'. |
+| `applies_to` | `timesheet \| user \| jobcode \| all` | No | 'timesheet', 'user', 'jobcode', or 'all'. Default is 'timesheet'. |
+| `value_type` | `string` | No | 'managed-list', 'free-form', or 'both'. Default is 'both'. |
+| `modified_before` | `string` | No | Only customfields modified before this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`). |
+| `modified_since` | `string` | No | Only customfields modified since this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`). |
+| `supplemental_data` | `yes \| no` | No | 'yes' or 'no'. Default is 'yes'. Indicates whether supplemental data should be returned. |
+| `limit` | `number` | No | Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error. |
+| `page` | `number` | No | Represents the page of results you'd like to retrieve. Default is 1. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: {
+    customfields?: Record<string, {
+      id?: number | null,
+      active?: boolean | null,
+      required?: boolean | null,
+      applies_to?: string | null,
+      type?: string | null,
+      short_code?: string | null,
+      regex_filter?: string | null,
+      name?: string | null,
+      last_modified?: string | null,
+      created?: string | null,
+      ui_preference?: string | null,
+      required_customfields?: any[] | null,
+      show_to_all?: boolean | null
+    }> | null
+  } | null,
+  more?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`customFields.update`
+
+Edit one or more customfields. Inspect the per-item status before retrying a batch.
+
+**Risk:** `write`
+
+```ts
+await corsair.tsheets.api.customFields.update({
+	data: [{ id: 19142, name: 'Vehicle' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  active?: boolean,
+  name?: string,
+  short_code?: string,
+  show_to_all?: boolean,
+  required?: boolean,
+  applies_to?: timesheet | user | jobcode,
+  id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: {
+    customfields?: Record<string, {
+      _status_code?: number | null,
+      _status_message?: string | null,
+      id?: number | null,
+      name?: string | null,
+      required?: boolean | null,
+      active?: boolean | null,
+      applies_to?: string | null,
+      type?: string | null,
+      short_code?: string | null,
+      regex_filter?: string | null,
+      show_to_all?: boolean | null,
+      last_modified?: string | null,
+      created?: string | null,
+      ui_preference?: string | null,
+      required_customfields?: any[] | null
+    }> | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

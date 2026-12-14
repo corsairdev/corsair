@@ -1,0 +1,690 @@
+---
+title: "Clio API: Rate Tables"
+sidebarTitle: "Rate Tables"
+description: "Clio API reference for Rate Tables: 10 `clio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clio API reference](/plugins/clio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`rateTables.activate`
+
+Activate a draft rate table. Moves a draft Rate Table to active, so it can be assigned to Matters and Contacts. Activating an active table returns it unchanged. Archived tables can't be activated: unarchive them first, which returns them as drafts. Only available when rate table groups is turned on for the account. Needs approval: it changes billing, rates, bank, payment or trust-account records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.rateTables.activate({ id: 110133 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier for the RateTable. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  currency_id?: number | string | null,
+  status?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  categories?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    position?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  currency?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    code?: string | number | null,
+    sign?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## archive
+
+`rateTables.archive`
+
+Archive a rate table. Archives a Rate Table and permanently removes every assignment of it to a Matter or Contact; those Matters and Contacts fall back to their next rate source. Unarchiving does not restore the assignments. Archiving an already-archived table returns it unchanged. Needs approval: it changes billing, rates, bank, payment or trust-account records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.rateTables.archive({ id: 110133 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier for the RateTable. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  currency_id?: number | string | null,
+  status?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  categories?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    position?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  currency?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    code?: string | number | null,
+    sign?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## copy
+
+`rateTables.copy`
+
+Copy a rate table into a new draft. Copies a Rate Table, whether it is active, archived or draft, into a new draft. The copy gets the categories in use today, in the same order, and every user and group rate in effect today or scheduled after it; a rate already running starts today in the copy. Past rates, removed categories and assignments aren't copied, and the original isn't changed. `name` defaults to "Copy of" followed by the original's name, and `description` to the original's description. The copy always has the original's currency; sending `currency_id` is rejected. Only available when rate table groups is turned on for the account. Needs approval: it changes billing, rates, bank, payment or trust-account records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.rateTables.copy({
+	id: 110133,
+	data: { description: 'Rate table: checked on site 2026-04-09' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier for the RateTable. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  description?: string,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  currency_id?: number | string | null,
+  status?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  categories?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    position?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  currency?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    code?: string | number | null,
+    sign?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`rateTables.create`
+
+Create a new rate table. Creates a Rate Table with no categories. When rate table groups is turned on for the account, the table starts as a draft and has to be activated before it can be assigned to Matters or Contacts; otherwise it starts as active. Clio returns only `id` and `etag` unless `fields` names more: id, etag, name, description, currency_id, status, created_at, updated_at, categories, currency. Needs approval: it changes billing, rates, bank, payment or trust-account records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.rateTables.create({
+	data: { name: 'Rate table A', currency_id: 617532 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  currency_id: number,
+  description?: string,
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  currency_id?: number | string | null,
+  status?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  categories?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    position?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  currency?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    code?: string | number | null,
+    sign?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deactivate
+
+`rateTables.deactivate`
+
+Return an active rate table to draft. Moves an active Rate Table back to draft. A draft can't be assigned to Matters or Contacts, so a table that is still assigned to any Matter or Contact is refused with a `422` that gives the number of each; remove those assignments first. Deactivating a draft returns it unchanged. Archived tables can't be deactivated. Only available when rate table groups is turned on for the account. Needs approval: it changes billing, rates, bank, payment or trust-account records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.rateTables.deactivate({ id: 110133 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier for the RateTable. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  currency_id?: number | string | null,
+  status?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  categories?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    position?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  currency?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    code?: string | number | null,
+    sign?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`rateTables.delete`
+
+Permanently delete a rate table. Permanently deletes a Rate Table, whether it is active or archived. This removes: - the table's categories and every rate in them - every assignment of the table to a Matter or Contact; those Matters fall back to their next rate source Existing activities keep the rate table and category names they were priced with.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.rateTables.delete({ id: 110133 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier for the RateTable. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clio accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`rateTables.get`
+
+Return a single rate table. Returns what Clio holds for it. Clio returns only `id` and `etag` unless `fields` names more: id, etag, name, description, currency_id, status, created_at, updated_at, categories, currency.
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.rateTables.get({ id: 110133, fields: 'id,name,description,currency_id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `id` | `number` | Yes | The unique identifier for the RateTable. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  currency_id?: number | string | null,
+  status?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  categories?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    position?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  currency?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    code?: string | number | null,
+    sign?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`rateTables.list`
+
+Return the rate tables visible to the current user. Clio returns only `id` and `etag` unless `fields` names more: id, etag, name, description, currency_id, status, created_at, updated_at, categories, currency.
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.rateTables.list({ fields: 'id,name,description,currency_id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_since` | `string` | No | Filter RateTable records to those having the `created_at` field after a specific time. (Expects an ISO-8601 timestamp). |
+| `currency_id` | `number` | No | Filter RateTable records to those of a specific currency. |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `ids` | `number[]` | No | Filter RateTable records to those having the specified unique identifiers. |
+| `limit` | `number` | No | A limit on the number of RateTable records to be returned. Limit can range between 1 and 200. Default: `200`. |
+| `order` | `id(asc) \| id(desc) \| name(asc) \| name(desc)` | No | Orders the RateTable records by the given field. Default: `name(asc)`. |
+| `page_token` | `string` | No | A token specifying which page to return. |
+| `status` | `active \| archived \| draft` | No | Filter RateTable records to those with the given status. One of `active`, `archived` or `draft`. |
+| `updated_since` | `string` | No | Filter RateTable records to those having the `updated_at` field after a specific time. (Expects an ISO-8601 timestamp). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | RateTable List Response |
+| `meta` | `object \| null` | No | Paging: follow `paging.next` (or pass its `page_token`) for the next page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  currency_id?: number | string | null,
+  status?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  categories?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    position?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  currency?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    code?: string | number | null,
+    sign?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  paging?: {
+    previous?: string | number | null,
+    next?: string | number | null
+  } | null,
+  records?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unarchive
+
+`rateTables.unarchive`
+
+Unarchive a rate table. Moves an archived Rate Table back to active, or to draft when rate table groups is turned on for the account; a draft has to be activated before it can be assigned. Assignments removed when it was archived are not restored. Unarchiving an active table, or a draft when rate table groups is turned on, returns it unchanged. Needs approval: it changes billing, rates, bank, payment or trust-account records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.rateTables.unarchive({ id: 110133 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier for the RateTable. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  currency_id?: number | string | null,
+  status?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  categories?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    position?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  currency?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    code?: string | number | null,
+    sign?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`rateTables.update`
+
+Update a rate table. Changes only the fields given in `data`. Clio returns only `id` and `etag` unless `fields` names more: id, etag, name, description, currency_id, status, created_at, updated_at, categories, currency. Needs approval: it changes billing, rates, bank, payment or trust-account records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.rateTables.update({
+	id: 110133,
+	data: { currency_id: 617532 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `if_match` | `string` | No | The server will update the requested resource and send back a 200 status, but only if value in the header matches the existing resource's [ETag](#section/ETags). |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `id` | `number` | Yes | The unique identifier for the RateTable. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  currency_id?: number,
+  description?: string,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  currency_id?: number | string | null,
+  status?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  categories?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    position?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  currency?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    code?: string | number | null,
+    sign?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

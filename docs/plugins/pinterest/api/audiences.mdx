@@ -1,0 +1,669 @@
+---
+title: "Pinterest API: Audiences"
+sidebarTitle: "Audiences"
+description: "Pinterest API reference for Audiences: 7 `pinterest.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pinterest API reference](/plugins/pinterest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`audiences.create`
+
+Create a new audience for the ad account.
+
+**Risk:** `write`
+
+```ts
+await corsair.pinterest.api.audiences.create({ ad_account_id: '549755885175' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+| `audience_type` | `CUSTOMER_LIST \| VISITOR \| ENGAGEMENT \| ACTALIKE \| PERSONA` | No | [Audience types](/docs/reference/glossary/#Audience Types): ACTALIKE, ENGAGEMENT, CUSTOMER_LIST and VISITOR |
+| `description` | `string \| null` | No | Audience description. |
+| `name` | `string` | No | Audience name. |
+| `rule` | `object` | No | JSON object defining targeted audience users. Example rule formats per audience type: CUSTOMER_LIST: &#123; "customer_list_id": "&lt;customer list ID&gt;"&#125; ACTALIKE: &#123; "seed_id": ["&lt;audience ID&gt;"], "country": "US", "percentage": "10" &#125; (Valid countries include: "US", "CA", and "GB". Percentage should be 1-10. The targeted audience should be this % size across Pinterest.) VISITOR: &#123; "visitor_source_id": ["&lt;conversion tag ID&gt;"], "retention_days": "180", "event_source": &#123;"=": ["web", "mobile"]&#125;, "ingestion_source": &#123;"=": ["tag"]&#125;&#125; (Retention days should be 1-540. Retention applies to specific customers.) ENGAGEMENT: &#123;"engagement_domain": ["www.example.com"], "engager_type": 1&#125; Learn more about [engagement audiences](/docs/work-with-targets-and-audiences/create-audiences/#engagement-audience). |
+
+<AccordionGroup>
+<Accordion title="rule full type">
+
+```text
+{
+  ad_account_id?: string,
+  ad_id?: string[],
+  campaign_id?: string[],
+  country?: string,
+  customer_list_id?: string,
+  engagement_domain?: string[],
+  engagement_type?: string,
+  engager_type?: number,
+  event?: string,
+  event_data?: {
+    currency?: UNK | USD | GBP | CAD | EUR | AUD | NZD | SEK | ILS | CHF | HKD | JPY | SGD | KRW | NOK | DKK | PLN | RON | HUF | CZK | BRL | MXN | ARS | CLP | COP | INR | TRY,
+    lead_type?: string,
+    line_items?: {
+      product_brand?: string,
+      product_category?: string,
+      product_id?: number,
+      product_name?: string,
+      product_price?: string,
+      product_quantity?: number,
+      product_variant?: string,
+      product_variant_id?: string
+    },
+    order_id?: string,
+    order_quantity?: number,
+    page_name?: string,
+    promo_code?: string,
+    property?: string,
+    search_query?: string,
+    value?: string,
+    video_title?: string
+  },
+  event_source?: {
+  },
+  ingestion_source?: {
+  },
+  objective_type?: (AWARENESS | CONSIDERATION | WEB_CONVERSION | CATALOG_SALES | VIDEO_COMPLETION | SALES)[],
+  percentage?: string | number,
+  pin_id?: string[],
+  prefill?: boolean,
+  retention_days?: number,
+  seed_id?: number[] | string[],
+  url?: string[],
+  visitor_source_id?: string | string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string \| null` | No | Ad account ID. |
+| `audience_type` | `string \| null` | No | [Audience types](/docs/reference/glossary/#Audience Types): ACTALIKE, ENGAGEMENT, CUSTOMER_LIST and VISITOR |
+| `category` | `string \| null` | No | Audience category. |
+| `created_by_company_name` | `string \| null \| null` | No | The company that created this audience. |
+| `created_timestamp` | `number \| null \| null` | No | Creation time. Unix timestamp in seconds. |
+| `data_source` | `string \| null` | No | Audience data source. |
+| `description` | `string \| null \| null` | No | Audience description. |
+| `geography` | `string[] \| null` | No | Audience geography as ISO 3166-1 alpha-2 country codes. |
+| `id` | `string \| null` | No | Audience ID. |
+| `is_nca` | `boolean \| null` | No | Whether the audience derives from a new customer acquisition (expanded matching) customer list. Read-only. |
+| `name` | `string \| null` | No | Audience name. |
+| `refresh_cadence` | `string \| null` | No | Audience refresh cadence. |
+| `rule` | `object \| null` | No | JSON object defining targeted audience users. Example rule formats per audience type: CUSTOMER_LIST: &#123; "customer_list_id": "&lt;customer list ID&gt;"&#125; ACTALIKE: &#123; "seed_id": ["&lt;audience ID&gt;"], "country": "US", "percentage": "10" &#125; (Valid countries include: "US", "CA", and "GB". Percentage should be 1-10. The targeted audience should be this % size across Pinterest.) VISITOR: &#123; "visitor_source_id": ["&lt;conversion tag ID&gt;"], "retention_days": "180", "event_source": &#123;"=": ["web", "mobile"]&#125;, "ingestion_source": &#123;"=": ["tag"]&#125;&#125; (Retention days should be 1-540. Retention applies to specific customers.) ENGAGEMENT: &#123;"engagement_domain": ["www.example.com"], "engager_type": 1&#125; Learn more about [engagement audiences](/docs/work-with-targets-and-audiences/create-audiences/#engagement-audience). |
+| `size` | `number \| null \| null` | No | Audience size. |
+| `status` | `string \| null` | No | Audience status. READY, INITIALIZING, TOO_SMALL - Each audience list needs to have at least 100 people with Pinterest accounts before you can start using it. |
+| `type` | `string \| null` | No | Always "audience". |
+| `updated_timestamp` | `number \| null \| null` | No | Last update time. Unix timestamp in seconds. |
+| `vertical` | `string \| null` | No | Audience vertical. |
+
+<AccordionGroup>
+<Accordion title="rule full type">
+
+```text
+{
+  ad_account_id?: string | null,
+  ad_id?: string[] | null,
+  campaign_id?: string[] | null,
+  country?: string | null,
+  customer_list_id?: string | null,
+  engagement_domain?: string[] | null,
+  engagement_type?: string | null,
+  engager_type?: number | null,
+  event?: string | null,
+  event_data?: {
+    currency?: string | null,
+    lead_type?: string | null,
+    line_items?: {
+      product_brand?: string | null,
+      product_category?: string | null,
+      product_id?: number | null,
+      product_name?: string | null,
+      product_price?: string | null,
+      product_quantity?: number | null,
+      product_variant?: string | null,
+      product_variant_id?: string | null
+    } | null,
+    order_id?: string | null,
+    order_quantity?: number | null,
+    page_name?: string | null,
+    promo_code?: string | null,
+    property?: string | null,
+    search_query?: string | null,
+    value?: string | null,
+    video_title?: string | null
+  } | null,
+  event_source?: {
+  } | null,
+  ingestion_source?: {
+  } | null,
+  objective_type?: string[] | null,
+  percentage?: string | number | null,
+  pin_id?: string[] | null,
+  prefill?: boolean | null,
+  retention_days?: number | null,
+  seed_id?: number[] | string[] | null,
+  url?: string[] | null,
+  visitor_source_id?: string | string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`audiences.get`
+
+Reads one audience by id: name, type, status, size, the rule that defines it (customer list, engagement filters, visitor event), geography, data source and created time.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.audiences.get({ audience_id: '2542621871096', ad_account_id: '549755885175' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audience_id` | `string` | Yes | Audience ID. |
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string \| null` | No | Ad account ID. |
+| `audience_type` | `string \| null` | No | [Audience types](/docs/reference/glossary/#Audience Types): ACTALIKE, ENGAGEMENT, CUSTOMER_LIST and VISITOR |
+| `category` | `string \| null` | No | Audience category. |
+| `created_by_company_name` | `string \| null \| null` | No | The company that created this audience. |
+| `created_timestamp` | `number \| null \| null` | No | Creation time. Unix timestamp in seconds. |
+| `data_source` | `string \| null` | No | Audience data source. |
+| `description` | `string \| null \| null` | No | Audience description. |
+| `geography` | `string[] \| null` | No | Audience geography as ISO 3166-1 alpha-2 country codes. |
+| `id` | `string \| null` | No | Audience ID. |
+| `is_nca` | `boolean \| null` | No | Whether the audience derives from a new customer acquisition (expanded matching) customer list. Read-only. |
+| `name` | `string \| null` | No | Audience name. |
+| `refresh_cadence` | `string \| null` | No | Audience refresh cadence. |
+| `rule` | `object \| null` | No | JSON object defining targeted audience users. Example rule formats per audience type: CUSTOMER_LIST: &#123; "customer_list_id": "&lt;customer list ID&gt;"&#125; ACTALIKE: &#123; "seed_id": ["&lt;audience ID&gt;"], "country": "US", "percentage": "10" &#125; (Valid countries include: "US", "CA", and "GB". Percentage should be 1-10. The targeted audience should be this % size across Pinterest.) VISITOR: &#123; "visitor_source_id": ["&lt;conversion tag ID&gt;"], "retention_days": "180", "event_source": &#123;"=": ["web", "mobile"]&#125;, "ingestion_source": &#123;"=": ["tag"]&#125;&#125; (Retention days should be 1-540. Retention applies to specific customers.) ENGAGEMENT: &#123;"engagement_domain": ["www.example.com"], "engager_type": 1&#125; Learn more about [engagement audiences](/docs/work-with-targets-and-audiences/create-audiences/#engagement-audience). |
+| `size` | `number \| null \| null` | No | Audience size. |
+| `status` | `string \| null` | No | Audience status. READY, INITIALIZING, TOO_SMALL - Each audience list needs to have at least 100 people with Pinterest accounts before you can start using it. |
+| `type` | `string \| null` | No | Always "audience". |
+| `updated_timestamp` | `number \| null \| null` | No | Last update time. Unix timestamp in seconds. |
+| `vertical` | `string \| null` | No | Audience vertical. |
+
+<AccordionGroup>
+<Accordion title="rule full type">
+
+```text
+{
+  ad_account_id?: string | null,
+  ad_id?: string[] | null,
+  campaign_id?: string[] | null,
+  country?: string | null,
+  customer_list_id?: string | null,
+  engagement_domain?: string[] | null,
+  engagement_type?: string | null,
+  engager_type?: number | null,
+  event?: string | null,
+  event_data?: {
+    currency?: string | null,
+    lead_type?: string | null,
+    line_items?: {
+      product_brand?: string | null,
+      product_category?: string | null,
+      product_id?: number | null,
+      product_name?: string | null,
+      product_price?: string | null,
+      product_quantity?: number | null,
+      product_variant?: string | null,
+      product_variant_id?: string | null
+    } | null,
+    order_id?: string | null,
+    order_quantity?: number | null,
+    page_name?: string | null,
+    promo_code?: string | null,
+    property?: string | null,
+    search_query?: string | null,
+    value?: string | null,
+    video_title?: string | null
+  } | null,
+  event_source?: {
+  } | null,
+  ingestion_source?: {
+  } | null,
+  objective_type?: string[] | null,
+  percentage?: string | number | null,
+  pin_id?: string[] | null,
+  prefill?: boolean | null,
+  retention_days?: number | null,
+  seed_id?: number[] | string[] | null,
+  url?: string[] | null,
+  visitor_source_id?: string | string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`audiences.list`
+
+Lists the ad account's audiences (customer list, engagement, visitor and actalike): name, type, status (READY, INITIALIZING, TOO_SMALL), size, rule and created time, with bookmark paging. `ownership_type` filters by owner and `exclude_nca` leaves out new-customer-acquisition audiences.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.audiences.list({ ad_account_id: '549755885175' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string` | No | Cursor used to fetch the next page of items |
+| `page_size` | `number` | No | Maximum number of items to include in a single page. See documentation on [Pagination](/docs/reference/pagination/) for more information. |
+| `order` | `ASCENDING \| DESCENDING` | No | — |
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+| `ownership_type` | `OWNED \| RECEIVED` | No | Filter audiences by ownership type. |
+| `exclude_nca` | `boolean` | No | When true, excludes audiences derived from new customer acquisition (expanded matching) customer lists from the result. Defaults to false (include all). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  ad_account_id?: string | null,
+  audience_type?: string | null,
+  category?: string | null,
+  created_by_company_name?: string | null | null,
+  created_timestamp?: number | null | null,
+  data_source?: string | null,
+  description?: string | null | null,
+  geography?: string[] | null,
+  id?: string | null,
+  is_nca?: boolean | null,
+  name?: string | null,
+  refresh_cadence?: string | null,
+  rule?: {
+    ad_account_id?: string | null,
+    ad_id?: string[] | null,
+    campaign_id?: string[] | null,
+    country?: string | null,
+    customer_list_id?: string | null,
+    engagement_domain?: string[] | null,
+    engagement_type?: string | null,
+    engager_type?: number | null,
+    event?: string | null,
+    event_data?: {
+      currency?: string | null,
+      lead_type?: string | null,
+      line_items?: {
+        product_brand?: string | null,
+        product_category?: string | null,
+        product_id?: number | null,
+        product_name?: string | null,
+        product_price?: string | null,
+        product_quantity?: number | null,
+        product_variant?: string | null,
+        product_variant_id?: string | null
+      } | null,
+      order_id?: string | null,
+      order_quantity?: number | null,
+      page_name?: string | null,
+      promo_code?: string | null,
+      property?: string | null,
+      search_query?: string | null,
+      value?: string | null,
+      video_title?: string | null
+    } | null,
+    event_source?: {
+    } | null,
+    ingestion_source?: {
+    } | null,
+    objective_type?: string[] | null,
+    percentage?: string | number | null,
+    pin_id?: string[] | null,
+    prefill?: boolean | null,
+    retention_days?: number | null,
+    seed_id?: number[] | string[] | null,
+    url?: string[] | null,
+    visitor_source_id?: string | string[] | null
+  } | null,
+  size?: number | null | null,
+  status?: string | null,
+  type?: string | null,
+  updated_timestamp?: number | null | null,
+  vertical?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSharedAccounts
+
+`audiences.listSharedAccounts`
+
+List all ad accounts and/or businesses that have access to a specific audience. The audience must be owned by the requesting ad account.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.audiences.listSharedAccounts({ audience_id: '2542621871096', account_type: 'AD_ACCOUNT', ad_account_id: '549755885175' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audience_id` | `string` | Yes | Unique identifier of the audience to use to filter the results. |
+| `account_type` | `AD_ACCOUNT \| BUSINESS_ACCOUNT` | Yes | Account type filter for audience sharing. |
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+| `bookmark` | `string` | No | Cursor used to fetch the next page of items |
+| `page_size` | `number` | No | Maximum number of items to include in a single page. See documentation on [Pagination](/docs/reference/pagination/) for more information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  account_id?: string | null,
+  account_name?: string | null,
+  account_type?: string | null,
+  shared_on_timestamp?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## shareWithAdAccounts
+
+`audiences.shareWithAdAccounts`
+
+From an ad account, share a specific audience with another ad account, or revoke access to a previously shared audience. Only the audience owner account can share the audience. The recipient ad account(s) must be in the same Pinterest Business Hierarchy as the business owner of the ad account. This endpoint is not available to all apps.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.audiences.shareWithAdAccounts({
+	ad_account_id: '549755885175',
+	audience_id: '2542621871096',
+	operation_type: 'SHARE',
+	recipient_account_ids: ['549756359984'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+| `audience_id` | `string` | Yes | Unique identifier of an audience |
+| `operation_type` | `SHARE \| REVOKE` | Yes | Operation type to share a specific audience or revoke access to a previously shared audience |
+| `recipient_account_ids` | `string[]` | Yes | Ad account IDs to share with or revoke from (request) / that received the audience (response). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audience_id` | `string \| null` | No | Unique identifier of an audience |
+| `permissions` | `string[] \| null` | No | Permissions granted to the recipients. |
+| `recipient_account_ids` | `string[] \| null` | No | Ad account IDs to share with or revoke from (request) / that received the audience (response). |
+
+
+
+---
+
+## shareWithBusinesses
+
+`audiences.shareWithBusinesses`
+
+From an ad account, share a specific audience with a business account, or revoke access to a previously shared audience. Only the audience owner account can share the audience. The recipient business account must be in the same business hierarchy as the business owner of the ad account. This endpoint is not available to all apps.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.audiences.shareWithBusinesses({
+	ad_account_id: '549755885175',
+	audience_id: '2542621871096',
+	operation_type: 'SHARE',
+	recipient_business_ids: ['729090764583391194'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+| `audience_id` | `string` | Yes | Unique identifier of an audience |
+| `operation_type` | `SHARE \| REVOKE` | Yes | Operation type to share a specific audience or revoke access to a previously shared audience |
+| `recipient_business_ids` | `string[]` | Yes | Business IDs to share with or revoke from (request) / that received the audience (response). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audience_id` | `string \| null` | No | Unique identifier of an audience |
+| `permissions` | `string[] \| null` | No | Permissions granted to the recipients. |
+| `recipient_business_ids` | `string[] \| null` | No | Business IDs to share with or revoke from (request) / that received the audience (response). |
+
+
+
+---
+
+## update
+
+`audiences.update`
+
+Update an existing audience for the ad account.
+
+**Risk:** `write`
+
+```ts
+await corsair.pinterest.api.audiences.update({ audience_id: '2542621871096', ad_account_id: '549755885175' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audience_id` | `string` | Yes | Audience ID. |
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+| `audience_type` | `CUSTOMER_LIST \| VISITOR \| ENGAGEMENT \| ACTALIKE \| PERSONA` | No | [Audience types](/docs/reference/glossary/#Audience Types): ACTALIKE, ENGAGEMENT, CUSTOMER_LIST and VISITOR |
+| `category` | `string` | No | Audience category. |
+| `data_source` | `UNSPECIFIED` | No | Audience data source. |
+| `description` | `string \| null` | No | Audience description. |
+| `geography` | `(AD \| AE \| AF \| AG \| AI \| AL \| AM \| AO \| AQ \| AR \| AS \| AT \| AU \| AW \| AX \| AZ \| BA \| BB \| BD \| BE \| BF \| BG \| BH \| BI \| BJ \| BL \| BM \| BN \| BO \| BQ \| BR \| BS \| BT \| BV \| BW \| BY \| BZ \| CA \| CC \| CD \| CF \| CG \| CH \| CI \| CK \| CL \| CM \| CN \| CO \| CR \| CU \| CV \| CW \| CX \| CY \| CZ \| DE \| DJ \| DK \| DM \| DO \| DZ \| EC \| EE \| EG \| EH \| ER \| ES \| ET \| FI \| FJ \| FK \| FM \| FO \| FR \| GA \| GB \| GD \| GE \| GF \| GG \| GH \| GI \| GL \| GM \| GN \| GP \| GQ \| GR \| GS \| GT \| GU \| GW \| GY \| HK \| HM \| HN \| HR \| HT \| HU \| ID \| IE \| IL \| IM \| IN \| IO \| IQ \| IR \| IS \| IT \| JE \| JM \| JO \| JP \| KE \| KG \| KH \| KI \| KM \| KN \| KR \| KW \| KY \| KZ \| LA \| LB \| LC \| LI \| LK \| LR \| LS \| LT \| LU \| LV \| LY \| MA \| MC \| MD \| ME \| MF \| MG \| MH \| MK \| ML \| MM \| MN \| MO \| MP \| MQ \| MR \| MS \| MT \| MU \| MV \| MW \| MX \| MY \| MZ \| NA \| NC \| NE \| NF \| NG \| NI \| NL \| NO \| NP \| NR \| NU \| NZ \| OM \| PA \| PE \| PF \| PG \| PH \| PK \| PL \| PM \| PN \| PR \| PS \| PT \| PW \| PY \| QA \| RE \| RO \| RS \| RU \| RW \| SA \| SB \| SC \| SD \| SE \| SG \| SH \| SI \| SJ \| SK \| SL \| SM \| SN \| SO \| SR \| SS \| ST \| SV \| SX \| SY \| SZ \| TC \| TD \| TF \| TG \| TH \| TJ \| TK \| TL \| TM \| TN \| TO \| TR \| TT \| TV \| TW \| TZ \| UA \| UG \| UM \| US \| UY \| UZ \| VA \| VC \| VE \| VG \| VI \| VN \| VU \| WF \| WS \| YE \| YT \| ZA \| ZM \| ZW)[]` | No | Audience geography as ISO 3166-1 alpha-2 country codes. |
+| `name` | `string` | No | Audience name. |
+| `operation_type` | `UPDATE \| REMOVE` | No | Audience operation type (update or remove). Only valid in update request body. |
+| `refresh_cadence` | `UNSPECIFIED` | No | Audience refresh cadence. |
+| `rule` | `object` | No | JSON object defining targeted audience users. Example rule formats per audience type: CUSTOMER_LIST: &#123; "customer_list_id": "&lt;customer list ID&gt;"&#125; ACTALIKE: &#123; "seed_id": ["&lt;audience ID&gt;"], "country": "US", "percentage": "10" &#125; (Valid countries include: "US", "CA", and "GB". Percentage should be 1-10. The targeted audience should be this % size across Pinterest.) VISITOR: &#123; "visitor_source_id": ["&lt;conversion tag ID&gt;"], "retention_days": "180", "event_source": &#123;"=": ["web", "mobile"]&#125;, "ingestion_source": &#123;"=": ["tag"]&#125;&#125; (Retention days should be 1-540. Retention applies to specific customers.) ENGAGEMENT: &#123;"engagement_domain": ["www.example.com"], "engager_type": 1&#125; Learn more about [engagement audiences](/docs/work-with-targets-and-audiences/create-audiences/#engagement-audience). |
+| `vertical` | `UNSPECIFIED` | No | Audience vertical. |
+
+<AccordionGroup>
+<Accordion title="rule full type">
+
+```text
+{
+  ad_account_id?: string,
+  ad_id?: string[],
+  campaign_id?: string[],
+  country?: string,
+  customer_list_id?: string,
+  engagement_domain?: string[],
+  engagement_type?: string,
+  engager_type?: number,
+  event?: string,
+  event_data?: {
+    currency?: UNK | USD | GBP | CAD | EUR | AUD | NZD | SEK | ILS | CHF | HKD | JPY | SGD | KRW | NOK | DKK | PLN | RON | HUF | CZK | BRL | MXN | ARS | CLP | COP | INR | TRY,
+    lead_type?: string,
+    line_items?: {
+      product_brand?: string,
+      product_category?: string,
+      product_id?: number,
+      product_name?: string,
+      product_price?: string,
+      product_quantity?: number,
+      product_variant?: string,
+      product_variant_id?: string
+    },
+    order_id?: string,
+    order_quantity?: number,
+    page_name?: string,
+    promo_code?: string,
+    property?: string,
+    search_query?: string,
+    value?: string,
+    video_title?: string
+  },
+  event_source?: {
+  },
+  ingestion_source?: {
+  },
+  objective_type?: (AWARENESS | CONSIDERATION | WEB_CONVERSION | CATALOG_SALES | VIDEO_COMPLETION | SALES)[],
+  percentage?: string | number,
+  pin_id?: string[],
+  prefill?: boolean,
+  retention_days?: number,
+  seed_id?: number[] | string[],
+  url?: string[],
+  visitor_source_id?: string | string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string \| null` | No | Ad account ID. |
+| `audience_type` | `string \| null` | No | [Audience types](/docs/reference/glossary/#Audience Types): ACTALIKE, ENGAGEMENT, CUSTOMER_LIST and VISITOR |
+| `category` | `string \| null` | No | Audience category. |
+| `created_by_company_name` | `string \| null \| null` | No | The company that created this audience. |
+| `created_timestamp` | `number \| null \| null` | No | Creation time. Unix timestamp in seconds. |
+| `data_source` | `string \| null` | No | Audience data source. |
+| `description` | `string \| null \| null` | No | Audience description. |
+| `geography` | `string[] \| null` | No | Audience geography as ISO 3166-1 alpha-2 country codes. |
+| `id` | `string \| null` | No | Audience ID. |
+| `is_nca` | `boolean \| null` | No | Whether the audience derives from a new customer acquisition (expanded matching) customer list. Read-only. |
+| `name` | `string \| null` | No | Audience name. |
+| `refresh_cadence` | `string \| null` | No | Audience refresh cadence. |
+| `rule` | `object \| null` | No | JSON object defining targeted audience users. Example rule formats per audience type: CUSTOMER_LIST: &#123; "customer_list_id": "&lt;customer list ID&gt;"&#125; ACTALIKE: &#123; "seed_id": ["&lt;audience ID&gt;"], "country": "US", "percentage": "10" &#125; (Valid countries include: "US", "CA", and "GB". Percentage should be 1-10. The targeted audience should be this % size across Pinterest.) VISITOR: &#123; "visitor_source_id": ["&lt;conversion tag ID&gt;"], "retention_days": "180", "event_source": &#123;"=": ["web", "mobile"]&#125;, "ingestion_source": &#123;"=": ["tag"]&#125;&#125; (Retention days should be 1-540. Retention applies to specific customers.) ENGAGEMENT: &#123;"engagement_domain": ["www.example.com"], "engager_type": 1&#125; Learn more about [engagement audiences](/docs/work-with-targets-and-audiences/create-audiences/#engagement-audience). |
+| `size` | `number \| null \| null` | No | Audience size. |
+| `status` | `string \| null` | No | Audience status. READY, INITIALIZING, TOO_SMALL - Each audience list needs to have at least 100 people with Pinterest accounts before you can start using it. |
+| `type` | `string \| null` | No | Always "audience". |
+| `updated_timestamp` | `number \| null \| null` | No | Last update time. Unix timestamp in seconds. |
+| `vertical` | `string \| null` | No | Audience vertical. |
+
+<AccordionGroup>
+<Accordion title="rule full type">
+
+```text
+{
+  ad_account_id?: string | null,
+  ad_id?: string[] | null,
+  campaign_id?: string[] | null,
+  country?: string | null,
+  customer_list_id?: string | null,
+  engagement_domain?: string[] | null,
+  engagement_type?: string | null,
+  engager_type?: number | null,
+  event?: string | null,
+  event_data?: {
+    currency?: string | null,
+    lead_type?: string | null,
+    line_items?: {
+      product_brand?: string | null,
+      product_category?: string | null,
+      product_id?: number | null,
+      product_name?: string | null,
+      product_price?: string | null,
+      product_quantity?: number | null,
+      product_variant?: string | null,
+      product_variant_id?: string | null
+    } | null,
+    order_id?: string | null,
+    order_quantity?: number | null,
+    page_name?: string | null,
+    promo_code?: string | null,
+    property?: string | null,
+    search_query?: string | null,
+    value?: string | null,
+    video_title?: string | null
+  } | null,
+  event_source?: {
+  } | null,
+  ingestion_source?: {
+  } | null,
+  objective_type?: string[] | null,
+  percentage?: string | number | null,
+  pin_id?: string[] | null,
+  prefill?: boolean | null,
+  retention_days?: number | null,
+  seed_id?: number[] | string[] | null,
+  url?: string[] | null,
+  visitor_source_id?: string | string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

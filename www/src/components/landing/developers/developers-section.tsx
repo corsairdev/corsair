@@ -18,14 +18,14 @@ export function DevelopersSection({
 			className="relative w-full scroll-mt-16 py-14 sm:py-20"
 		>
 			<div className="mx-auto max-w-[1100px] px-4 sm:px-6 md:px-10">
-				<div className="grid grid-cols-1 gap-8 rounded-xl border border-[#1c1c1c]/10 bg-[#1c1c1c] px-6 py-8 text-white sm:px-10 sm:py-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:gap-12">
+				<div className="grid grid-cols-1 gap-8 rounded-xl border border-foreground/10 bg-foreground px-6 py-8 text-background sm:px-10 sm:py-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:gap-12">
 					<div className="min-w-0">
-						<p className="font-[family-name:var(--landing-font-mono)] text-[11px] font-medium uppercase tracking-[0.06em] text-[#a99ffb]">
+						<p className="font-[family-name:var(--font-code)] text-[11px] font-medium uppercase tracking-[0.06em] text-primary/60">
 							For developers
 						</p>
 						<h2
 							id="developers-heading"
-							className="mt-3 font-[family-name:var(--landing-font-serif)] text-[clamp(1.75rem,3.4vw,2.5rem)] font-light leading-[1.1] tracking-[-0.02em]"
+							className="mt-3 font-[family-name:var(--font-sign)] text-[clamp(1.75rem,3.4vw,2.5rem)] leading-[1.1] tracking-[0.02em]"
 						>
 							Building your own product? Put the same layer inside it.
 						</h2>
@@ -33,11 +33,11 @@ export function DevelopersSection({
 							{DEVELOPER_POINTS.map((point) => (
 								<li
 									key={point}
-									className="flex items-start gap-2.5 text-[14px] leading-snug text-white/80"
+									className="flex items-start gap-2.5 text-[14px] leading-snug text-background/80"
 								>
 									<span
 										aria-hidden
-										className="mt-[7px] size-1.5 shrink-0 rounded-full bg-[#a99ffb]"
+										className="mt-[7px] size-1.5 shrink-0 rounded-full bg-primary/60"
 									/>
 									{point}
 								</li>
@@ -46,10 +46,10 @@ export function DevelopersSection({
 					</div>
 
 					<div className="min-w-0 space-y-4">
-						<div className="space-y-2 rounded-lg bg-white p-3 text-[#1c1c1c]">
+						<div className="space-y-2 rounded-lg bg-card p-3 text-foreground">
 							<CopyableCodeSnippet code="npm install corsair" />
 							<CopyableCodeSnippet code="npx skills add corsairdev/corsair" />
-							<p className="px-1 text-[12px] text-[#1c1c1c99]">
+							<p className="px-1 text-[12px] text-muted-foreground">
 								The second line gives your coding agent the setup skill.
 							</p>
 						</div>
@@ -58,7 +58,7 @@ export function DevelopersSection({
 								href={GITHUB_URL}
 								target="_blank"
 								rel="noopener noreferrer"
-								className="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-[14px] font-medium text-[#1c1c1c] no-underline transition-colors hover:bg-white/90"
+								className="inline-flex items-center gap-2 rounded-lg bg-card px-4 py-2.5 text-[14px] font-medium text-foreground no-underline transition-colors hover:bg-card/90"
 							>
 								<Star
 									size={16}
@@ -68,20 +68,20 @@ export function DevelopersSection({
 								/>
 								Star on GitHub
 								{starCount != null ? (
-									<span className="font-[family-name:var(--landing-font-mono)] text-[13px] text-amber-600 tabular-nums">
+									<span className="font-[family-name:var(--font-code)] text-[13px] text-amber-600 tabular-nums">
 										{formatStarCount(starCount)}
 									</span>
 								) : null}
 							</a>
 							<a
 								href={DOCS_URL}
-								className="text-[14px] font-medium text-white no-underline hover:underline"
+								className="text-[14px] font-medium text-background no-underline hover:underline"
 							>
 								Read the docs
 							</a>
 							<Link
 								href="/developers"
-								className="inline-flex items-center gap-1 text-[14px] font-medium text-[#a99ffb] no-underline hover:underline"
+								className="inline-flex items-center gap-1 text-[14px] font-medium text-primary/60 no-underline hover:underline"
 							>
 								More for developers
 								<ArrowRight size={14} weight="bold" aria-hidden />

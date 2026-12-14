@@ -1,0 +1,1072 @@
+---
+title: "eBay API: Marketplace"
+sidebarTitle: "Marketplace"
+description: "eBay API reference for Marketplace: 16 `ebay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [eBay API reference](/plugins/ebay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAutomotivePartsCompatibilityPolicies
+
+`marketplace.getAutomotivePartsCompatibilityPolicies`
+
+marketplace.getAutomotivePartsCompatibilityPolicies. eBay GET /sell/metadata/v1/marketplace/&#123;marketplace_id&#125;/get_automotive_parts_compatibility_policies.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.marketplace.getAutomotivePartsCompatibilityPolicies({ marketplace_id: '0ed68e38-4a4f-535d-8447-a854e292f329' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | This query parameter limits the response by returning policy information for only the selected sections of the category tree. Supply &lt;b&gt;categoryId&lt;/b&gt; values for the sections of the tree you want returned. Use the &lt;a href="/api-docs/commerce/taxonomy/overview.html" target="_blank "&gt;Taxonomy API&lt;/a&gt; to retrieve category ID values.&lt;br&gt;&lt;br&gt;The parameter takes a list of &lt;b&gt;categoryId&lt;/b&gt; values and you can specify up to 50 separate category IDs. Separate multiple values with a pipe character ('\|'). If you specify more than 50 &lt;code&gt;categoryId&lt;/code&gt; values, eBay returns the policies for the first 50 IDs and a warning that not all categories were returned. &lt;br&gt;&lt;br&gt;&lt;b&gt;Example:&lt;/b&gt; &lt;code&gt;filter=categoryIds:&#123;183521\|183523\|183524&#125;&lt;/code&gt; &lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note: &lt;/b&gt;URL-encoding of the parameter list is no longer required.&lt;/span&gt; |
+| `marketplace_id` | `string` | Yes | This path parameter specifies the eBay marketplace for which policy information is retrieved. &lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note: &lt;/b&gt;Only the following eBay marketplaces support automotive parts compatibility: &lt;ul&gt; &lt;li&gt;EBAY_MOTORS_US&lt;/li&gt; &lt;li&gt;EBAY_AU&lt;/li&gt; &lt;li&gt;EBAY_CA&lt;/li&gt; &lt;li&gt;EBAY_DE&lt;/li&gt; &lt;li&gt;EBAY_ES&lt;/li&gt; &lt;li&gt;EBAY_FR&lt;/li&gt; &lt;li&gt;EBAY_GB&lt;/li&gt; &lt;li&gt;EBAY_IT&lt;/li&gt;&lt;/ul&gt;&lt;/span&gt; |
+| `accept-encoding` | `string` | No | This header indicates the compression-encoding algorithms the client accepts for the response. This value should be set to &lt;code&gt;gzip&lt;/code&gt;. &lt;br&gt;&lt;br&gt; For more information, refer to &lt;a href="/api-docs/static/rest-request-components.html#HTTP" target="_blank "&gt;HTTP request headers&lt;/a&gt;. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  automotivePartsCompatibilityPolicies?: {
+    categoryId?: string | null,
+    categoryTreeId?: string | null,
+    compatibilityBasedOn?: string | null,
+    compatibleVehicleTypes?: string[] | null,
+    maxNumberOfCompatibleVehicles?: number | null
+  }[] | null,
+  warnings?: {
+    category?: string | null,
+    domain?: string | null,
+    errorId?: number | null,
+    inputRefIds?: string[] | null,
+    longMessage?: string | null,
+    message?: string | null,
+    outputRefIds?: string[] | null,
+    parameters?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    subdomain?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCategoryPolicies
+
+`marketplace.getCategoryPolicies`
+
+marketplace.getCategoryPolicies. eBay GET /sell/metadata/v1/marketplace/&#123;marketplace_id&#125;/get_category_policies.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.marketplace.getCategoryPolicies({ marketplace_id: '0ed68e38-4a4f-535d-8447-a854e292f329' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | This query parameter limits the response by only returning metadata for the specified leaf categories. Supply the &lt;b&gt;categoryId&lt;/b&gt; for one or more leaf categories. You can verify if a category is a leaf category by using the &lt;a href="/api-docs/commerce/taxonomy/overview.html" target="_blank "&gt;Taxonomy API&lt;/a&gt; and looking for a &lt;code&gt;"leafCategory": true&lt;/code&gt; tag. &lt;br&gt;&lt;br&gt;The parameter takes a list of &lt;b&gt;categoryId&lt;/b&gt; values and you can specify up to 50 separate category IDs. Separate multiple values with a pipe character ('\|'). If you specify more than 50 &lt;code&gt;categoryId&lt;/code&gt; values, eBay returns the policies for the first 50 IDs and a warning that not all categories were returned.&lt;br&gt;&lt;br&gt;&lt;b&gt;Example:&lt;/b&gt; &lt;code&gt;filter=categoryIds:&#123;3767\|171784&#125;&lt;/code&gt; |
+| `marketplace_id` | `string` | Yes | This path parameter specifies the eBay marketplace for which policy information is retrieved.&lt;br&gt;&lt;br&gt;See &lt;a href="/api-docs/static/rest-request-components.html#marketpl" target="_blank"&gt;HTTP Request Headers&lt;/a&gt; for a list of supported eBay marketplace ID values. |
+| `accept-language` | `string` | No | This header is required to retrieve metadata for the French Canada, French Belgium, and Dutch Belgium marketplaces.&lt;br&gt;&lt;br&gt;Follow the instructions below to retrieve metadata for these three marketplaces:&lt;ul&gt;&lt;li&gt;&lt;b&gt;French Belgium&lt;/b&gt;: Set the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter value to &lt;code&gt;EBAY_BE&lt;/code&gt;, and include the &lt;b&gt;Accept-Language&lt;/b&gt; header with a value of &lt;code&gt;fr-BE&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Dutch Belgium&lt;/b&gt;: Set the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter value to &lt;code&gt;EBAY_BE&lt;/code&gt;, and include the &lt;b&gt;Accept-Language&lt;/b&gt; header with a value of &lt;code&gt;nl-BE&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;French Canada&lt;/b&gt;: Set the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter value to &lt;code&gt;EBAY_CA&lt;/code&gt;, and include the &lt;b&gt;Accept-Language&lt;/b&gt; header with a value of &lt;code&gt;fr-CA&lt;/code&gt;.&lt;/li&gt;&lt;/ul&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; If &lt;code&gt;EBAY_CA&lt;/code&gt; is set as the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter and the &lt;b&gt;Accept-Language&lt;/b&gt; header is not used, the marketplace will default to the English Canada marketplace.&lt;/span&gt; |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  categoryPolicies?: {
+    autoPayEnabled?: boolean | null,
+    b2bVatEnabled?: boolean | null,
+    categoryId?: string | null,
+    categoryTreeId?: string | null,
+    eanSupport?: string | null,
+    expired?: boolean | null,
+    intangibleEnabled?: boolean | null,
+    isbnSupport?: string | null,
+    lsd?: boolean | null,
+    minimumReservePrice?: number | null,
+    orpa?: boolean | null,
+    orra?: boolean | null,
+    paymentMethods?: string[] | null,
+    reduceReserveAllowed?: boolean | null,
+    reservePriceAllowed?: boolean | null,
+    upcSupport?: string | null,
+    valueCategory?: boolean | null,
+    virtual?: boolean | null
+  }[] | null,
+  warnings?: {
+    category?: string | null,
+    domain?: string | null,
+    errorId?: number | null,
+    inputRefIds?: string[] | null,
+    longMessage?: string | null,
+    message?: string | null,
+    outputRefIds?: string[] | null,
+    parameters?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    subdomain?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getClassifiedAdPolicies
+
+`marketplace.getClassifiedAdPolicies`
+
+marketplace.getClassifiedAdPolicies. eBay GET /sell/metadata/v1/marketplace/&#123;marketplace_id&#125;/get_classified_ad_policies.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.marketplace.getClassifiedAdPolicies({ marketplace_id: '0ed68e38-4a4f-535d-8447-a854e292f329' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | This query parameter limits the response by only returning metadata for the specified leaf categories. Supply the &lt;b&gt;categoryId&lt;/b&gt; for one or more leaf categories. You can verify if a category is a leaf category by using the &lt;a href="/api-docs/commerce/taxonomy/overview.html" target="_blank "&gt;Taxonomy API&lt;/a&gt; and looking for a &lt;code&gt;"leafCategory": true&lt;/code&gt; tag. &lt;br&gt;&lt;br&gt;The parameter takes a list of &lt;b&gt;categoryId&lt;/b&gt; values and you can specify up to 50 separate category IDs. Separate multiple values with a pipe character ('\|'). If you specify more than 50 &lt;code&gt;categoryId&lt;/code&gt; values, eBay returns the policies for the first 50 IDs and a warning that not all categories were returned.&lt;br&gt;&lt;br&gt;&lt;b&gt;Example:&lt;/b&gt;&lt;code&gt;filter=categoryIds:&#123;3767\|171784&#125;&lt;/code&gt; |
+| `marketplace_id` | `string` | Yes | This path parameter specifies the eBay marketplace for which policy information is retrieved.&lt;br&gt;&lt;br&gt;See &lt;a href="/api-docs/sell/metadata/types/bas:MarketplaceIdEnum" target="_blank"&gt;MarketplaceIdEnum&lt;/a&gt; for a list of supported eBay marketplace ID values. |
+| `accept-language` | `string` | No | This header is required to retrieve metadata for the French Canada, French Belgium, and Dutch Belgium marketplaces.&lt;br&gt;&lt;br&gt;Follow the instructions below to retrieve metadata for these three marketplaces:&lt;ul&gt;&lt;li&gt;&lt;b&gt;French Belgium&lt;/b&gt;: Set the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter value to &lt;code&gt;EBAY_BE&lt;/code&gt;, and include the &lt;b&gt;Accept-Language&lt;/b&gt; header with a value of &lt;code&gt;fr-BE&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Dutch Belgium&lt;/b&gt;: Set the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter value to &lt;code&gt;EBAY_BE&lt;/code&gt;, and include the &lt;b&gt;Accept-Language&lt;/b&gt; header with a value of &lt;code&gt;nl-BE&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;French Canada&lt;/b&gt;: Set the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter value to &lt;code&gt;EBAY_CA&lt;/code&gt;, and include the &lt;b&gt;Accept-Language&lt;/b&gt; header with a value of &lt;code&gt;fr-CA&lt;/code&gt;.&lt;/li&gt;&lt;/ul&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; If &lt;code&gt;EBAY_CA&lt;/code&gt; is set as the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter and the &lt;b&gt;Accept-Language&lt;/b&gt; header is not used, the marketplace will default to the English Canada marketplace.&lt;/span&gt; |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  classifiedAdPolicies?: {
+    adFormatEnabled?: string | null,
+    categoryId?: string | null,
+    categoryTreeId?: string | null,
+    classifiedAdAutoAcceptEnabled?: boolean | null,
+    classifiedAdAutoDeclineEnabled?: boolean | null,
+    classifiedAdBestOfferEnabled?: string | null,
+    classifiedAdCompanyNameEnabled?: boolean | null,
+    classifiedAdContactByAddressEnabled?: boolean | null,
+    classifiedAdContactByEmailEnabled?: boolean | null,
+    classifiedAdContactByPhoneEnabled?: boolean | null,
+    classifiedAdCounterOfferEnabled?: boolean | null,
+    classifiedAdPaymentMethodEnabled?: string | null,
+    classifiedAdPhoneCount?: number | null,
+    classifiedAdShippingMethodEnabled?: boolean | null,
+    classifiedAdStreetCount?: number | null,
+    sellerContactDetailsEnabled?: boolean | null
+  }[] | null,
+  warnings?: {
+    category?: string | null,
+    domain?: string | null,
+    errorId?: number | null,
+    inputRefIds?: string[] | null,
+    longMessage?: string | null,
+    message?: string | null,
+    outputRefIds?: string[] | null,
+    parameters?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    subdomain?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCurrencies
+
+`marketplace.getCurrencies`
+
+marketplace.getCurrencies. eBay GET /sell/metadata/v1/marketplace/&#123;marketplace_id&#125;/get_currencies.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.marketplace.getCurrencies({ marketplace_id: '0ed68e38-4a4f-535d-8447-a854e292f329' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketplace_id` | `string` | Yes | This path parameter specifies the eBay marketplace for which currency information is retrieved.&lt;br&gt;&lt;br&gt;See the &lt;a href="/api-docs/sell/metadata/types/bas:MarketplaceIdEnum" target="_blank"&gt;MarketplaceIdEnum&lt;/a&gt; type for a list of supported eBay marketplace ID values. |
+| `accept-language` | `string` | No | This header is required to retrieve metadata for the French Canada and French Belgium marketplaces.&lt;br&gt;&lt;br&gt;Follow the instructions below to retrieve metadata for these marketplaces:&lt;ul&gt;&lt;li&gt;&lt;b&gt;French Belgium&lt;/b&gt;: Set the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter value to &lt;code&gt;EBAY_BE&lt;/code&gt;, and include the &lt;b&gt;Accept-Language&lt;/b&gt; header with a value of &lt;code&gt;fr-BE&lt;/code&gt;.&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; If &lt;code&gt;EBAY_BE&lt;/code&gt; is set as the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter and the &lt;b&gt;Accept-Language&lt;/b&gt; header is not used, the marketplace will default to the Dutch Belgium marketplace.&lt;/span&gt;&lt;/li&gt;&lt;li&gt;&lt;b&gt;French Canada&lt;/b&gt;: Set the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter value to &lt;code&gt;EBAY_CA&lt;/code&gt; and include the &lt;b&gt;Accept-Language&lt;/b&gt; header with a value of &lt;code&gt;fr-CA&lt;/code&gt;.&lt;/li&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; If &lt;code&gt;EBAY_CA&lt;/code&gt; is set as the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter and the &lt;b&gt;Accept-Language&lt;/b&gt; header is not used, the marketplace will default to the English Canada marketplace.&lt;/span&gt;&lt;/ul&gt; |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  defaultCurrency?: {
+    code?: string | null,
+    description?: string | null
+  } | null,
+  marketplaceId?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getExtendedProducerResponsibilityPolicies
+
+`marketplace.getExtendedProducerResponsibilityPolicies`
+
+marketplace.getExtendedProducerResponsibilityPolicies. eBay GET /sell/metadata/v1/marketplace/&#123;marketplace_id&#125;/get_extended_producer_responsibility_policies.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.marketplace.getExtendedProducerResponsibilityPolicies({ marketplace_id: '0ed68e38-4a4f-535d-8447-a854e292f329' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | A query parameter that can be used to limit the response by returning policy information for only the selected sections of the category tree. Supply &lt;b&gt;categoryId&lt;/b&gt; values for the sections of the tree that should be returned.&lt;br&gt;&lt;br&gt;When a &lt;b&gt;categoryId&lt;/b&gt; value is specified, the returned category tree includes the policies for that parent node, as well as the policies for any child nodes below that parent node.&lt;br&gt;&lt;br&gt;Pass in the &lt;b&gt;categoryId&lt;/b&gt; values using a URL-encoded, pipe-separated ('\|') list. For example:&lt;br&gt;&lt;br&gt;&lt;code&gt;filter=categoryIds%3A%7B100%7C101%7C102%7D&lt;/code&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Maximum:&lt;/b&gt; 50 |
+| `marketplace_id` | `string` | Yes | This path parameter specifies the eBay marketplace for which policy information shall be retrieved.&lt;br&gt;&lt;br&gt;See &lt;a href="/api-docs/static/rest-request-components.html#marketpl" target="_blank"&gt;HTTP Request Headers&lt;/a&gt; for a list of supported eBay marketplace ID values. |
+| `accept-encoding` | `string` | No | This header indicates the compression-encoding algorithms the client accepts for the response. This value should be set to &lt;code&gt;gzip&lt;/code&gt;. &lt;br&gt;&lt;br&gt; For more information, refer to &lt;a href="/api-docs/static/rest-request-components.html#HTTP" target="_blank "&gt;HTTP request headers&lt;/a&gt;. |
+| `accept-language` | `string` | No | This header is required to retrieve metadata for the French Canada, French Belgium, and Dutch Belgium marketplaces.&lt;br&gt;&lt;br&gt;Follow the instructions below to retrieve metadata for these three marketplaces:&lt;ul&gt;&lt;li&gt;&lt;b&gt;French Belgium&lt;/b&gt;: Set the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter value to &lt;code&gt;EBAY_BE&lt;/code&gt;, and include the &lt;b&gt;Accept-Language&lt;/b&gt; header with a value of &lt;code&gt;fr-BE&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Dutch Belgium&lt;/b&gt;: Set the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter value to &lt;code&gt;EBAY_BE&lt;/code&gt;, and include the &lt;b&gt;Accept-Language&lt;/b&gt; header with a value of &lt;code&gt;nl-BE&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;French Canada&lt;/b&gt;: Set the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter value to &lt;code&gt;EBAY_CA&lt;/code&gt;, and include the &lt;b&gt;Accept-Language&lt;/b&gt; header with a value of &lt;code&gt;fr-CA&lt;/code&gt;.&lt;/li&gt;&lt;/ul&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; If &lt;code&gt;EBAY_CA&lt;/code&gt; is set as the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter and the &lt;b&gt;Accept-Language&lt;/b&gt; header is not used, the marketplace will default to the English Canada marketplace.&lt;/span&gt; |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  extendedProducerResponsibilities?: {
+    categoryId?: string | null,
+    categoryTreeId?: string | null,
+    supportedAttributes?: {
+      enabledForVariations?: boolean | null,
+      name?: string | null,
+      usage?: string | null
+    }[] | null
+  }[] | null,
+  warnings?: {
+    category?: string | null,
+    domain?: string | null,
+    errorId?: number | null,
+    inputRefIds?: string[] | null,
+    longMessage?: string | null,
+    message?: string | null,
+    outputRefIds?: string[] | null,
+    parameters?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    subdomain?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getHazardousMaterialsLabels
+
+`marketplace.getHazardousMaterialsLabels`
+
+marketplace.getHazardousMaterialsLabels. eBay GET /sell/metadata/v1/marketplace/&#123;marketplace_id&#125;/get_hazardous_materials_labels.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.marketplace.getHazardousMaterialsLabels({ marketplace_id: '0ed68e38-4a4f-535d-8447-a854e292f329' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketplace_id` | `string` | Yes | This path parameter specifies the eBay marketplace for which hazardous materials label information shall be retrieved.&lt;br&gt;&lt;br&gt;See &lt;a href="/api-docs/static/rest-request-components.html#marketpl" target="_blank"&gt;HTTP Request Headers&lt;/a&gt; for a list of supported eBay marketplace ID values. |
+| `accept-language` | `string` | No | This header is required to retrieve metadata for the French Canada, French Belgium, and Dutch Belgium marketplaces.&lt;br&gt;&lt;br&gt;Follow the instructions below to retrieve metadata for these three marketplaces:&lt;ul&gt;&lt;li&gt;&lt;b&gt;French Belgium&lt;/b&gt;: Set the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter value to &lt;code&gt;EBAY_BE&lt;/code&gt;, and include the &lt;b&gt;Accept-Language&lt;/b&gt; header with a value of &lt;code&gt;fr-BE&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Dutch Belgium&lt;/b&gt;: Set the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter value to &lt;code&gt;EBAY_BE&lt;/code&gt;, and include the &lt;b&gt;Accept-Language&lt;/b&gt; header with a value of &lt;code&gt;nl-BE&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;French Canada&lt;/b&gt;: Set the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter value to &lt;code&gt;EBAY_CA&lt;/code&gt;, and include the &lt;b&gt;Accept-Language&lt;/b&gt; header with a value of &lt;code&gt;fr-CA&lt;/code&gt;.&lt;/li&gt;&lt;/ul&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; If &lt;code&gt;EBAY_CA&lt;/code&gt; is set as the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter and the &lt;b&gt;Accept-Language&lt;/b&gt; header is not used, the marketplace will default to the English Canada marketplace.&lt;/span&gt; |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  signalWords?: {
+    signalWordId?: string | null,
+    signalWordDescription?: string | null
+  }[] | null,
+  statements?: {
+    statementId?: string | null,
+    statementDescription?: string | null
+  }[] | null,
+  pictograms?: {
+    pictogramId?: string | null,
+    pictogramDescription?: string | null,
+    pictogramUrl?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getItemConditionPolicies
+
+`marketplace.getItemConditionPolicies`
+
+marketplace.getItemConditionPolicies. eBay GET /sell/metadata/v1/marketplace/&#123;marketplace_id&#125;/get_item_condition_policies.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.marketplace.getItemConditionPolicies({ marketplace_id: '0ed68e38-4a4f-535d-8447-a854e292f329' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | This query parameter limits the response by returning policy information for only the selected sections of the category tree. Supply &lt;b&gt;categoryId&lt;/b&gt; values for the sections of the tree you want returned. &lt;br&gt;&lt;br&gt;When you specify a &lt;b&gt;categoryId&lt;/b&gt; value, the returned category tree includes the policies for that parent node, plus the policies for any leaf nodes below that parent node. &lt;br&gt;&lt;br&gt;The parameter takes a list of &lt;b&gt;categoryId&lt;/b&gt; values and you can specify up to 50 separate category IDs. Separate multiple values with a pipe character ('\|'). If you specify more than 50 &lt;code&gt;categoryId&lt;/code&gt; values, eBay returns the policies for the first 50 IDs and a warning that not all categories were returned. &lt;br&gt;&lt;br&gt;&lt;b&gt;Example:&lt;/b&gt; &lt;code&gt;filter=categoryIds:&#123;100\|101\|102&#125;&lt;/code&gt; &lt;br&gt;&lt;br&gt;Note that you must URL-encode the parameter list, which results in the following filter for the above example: &lt;br&gt;&lt;br&gt; &nbsp;&nbsp;&lt;code&gt;filter=categoryIds%3A%7B100%7C101%7C102%7D&lt;/code&gt; |
+| `marketplace_id` | `string` | Yes | This path parameter specifies the eBay marketplace for which policy information is retrieved.&lt;br&gt;&lt;br&gt;See &lt;a href="/api-docs/static/rest-request-components.html#marketpl" target="_blank"&gt;HTTP Request Headers&lt;/a&gt; for a list of supported eBay marketplace ID values. |
+| `accept-encoding` | `string` | No | This header indicates the compression-encoding algorithms the client accepts for the response. This value should be set to &lt;code&gt;gzip&lt;/code&gt;. &lt;br&gt;&lt;br&gt; For more information, refer to &lt;a href="/api-docs/static/rest-request-components.html#HTTP" target="_blank "&gt;HTTP request headers&lt;/a&gt;. |
+| `accept-language` | `string` | No | This header is required to retrieve metadata for the French Canada, French Belgium, and Dutch Belgium marketplaces.&lt;br&gt;&lt;br&gt;Follow the instructions below to retrieve metadata for these three marketplaces:&lt;ul&gt;&lt;li&gt;&lt;b&gt;French Belgium&lt;/b&gt;: Set the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter value to &lt;code&gt;EBAY_BE&lt;/code&gt;, and include the &lt;b&gt;Accept-Language&lt;/b&gt; header with a value of &lt;code&gt;fr-BE&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Dutch Belgium&lt;/b&gt;: Set the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter value to &lt;code&gt;EBAY_BE&lt;/code&gt;, and include the &lt;b&gt;Accept-Language&lt;/b&gt; header with a value of &lt;code&gt;nl-BE&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;French Canada&lt;/b&gt;: Set the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter value to &lt;code&gt;EBAY_CA&lt;/code&gt;, and include the &lt;b&gt;Accept-Language&lt;/b&gt; header with a value of &lt;code&gt;fr-CA&lt;/code&gt;.&lt;/li&gt;&lt;/ul&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; If &lt;code&gt;EBAY_CA&lt;/code&gt; is set as the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter and the &lt;b&gt;Accept-Language&lt;/b&gt; header is not used, the marketplace will default to the English Canada marketplace.&lt;/span&gt; |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  itemConditionPolicies?: {
+    categoryId?: string | null,
+    categoryTreeId?: string | null,
+    itemConditionRequired?: boolean | null,
+    itemConditions?: {
+      conditionDescription?: string | null,
+      conditionDescriptors?: {
+        conditionDescriptorConstraint?: {
+          applicableToConditionDescriptorIds?: string[] | null,
+          cardinality?: string | null,
+          defaultConditionDescriptorValueId?: string | null,
+          maxLength?: number | null,
+          mode?: string | null,
+          usage?: string | null
+        } | null,
+        conditionDescriptorHelpText?: string | null,
+        conditionDescriptorId?: string | null,
+        conditionDescriptorName?: string | null,
+        conditionDescriptorValues?: {
+          conditionDescriptorValueAdditionalHelpText?: string[] | null,
+          conditionDescriptorValueConstraints?: {
+            applicableToConditionDescriptorId?: string | null,
+            applicableToConditionDescriptorValueIds?: string[] | null
+          }[] | null,
+          conditionDescriptorValueHelpText?: string | null,
+          conditionDescriptorValueId?: string | null,
+          conditionDescriptorValueName?: string | null
+        }[] | null
+      }[] | null,
+      conditionHelpText?: string | null,
+      conditionId?: string | null,
+      usage?: string | null
+    }[] | null
+  }[] | null,
+  warnings?: {
+    category?: string | null,
+    domain?: string | null,
+    errorId?: number | null,
+    inputRefIds?: string[] | null,
+    longMessage?: string | null,
+    message?: string | null,
+    outputRefIds?: string[] | null,
+    parameters?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    subdomain?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getListingStructurePolicies
+
+`marketplace.getListingStructurePolicies`
+
+marketplace.getListingStructurePolicies. eBay GET /sell/metadata/v1/marketplace/&#123;marketplace_id&#125;/get_listing_structure_policies.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.marketplace.getListingStructurePolicies({ marketplace_id: '0ed68e38-4a4f-535d-8447-a854e292f329' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | This query parameter limits the response by returning policy information for only the selected sections of the category tree. Supply &lt;b&gt;categoryId&lt;/b&gt; values for the sections of the tree you want returned. &lt;br&gt;&lt;br&gt;When you specify a &lt;b&gt;categoryId&lt;/b&gt; value, the returned category tree includes the policies for that parent node, plus the policies for any leaf nodes below that parent node. &lt;br&gt;&lt;br&gt;The parameter takes a list of &lt;b&gt;categoryId&lt;/b&gt; values and you can specify up to 50 separate category IDs. Separate multiple values with a pipe character ('\|'). If you specify more than 50 &lt;code&gt;categoryId&lt;/code&gt; values, eBay returns the policies for the first 50 IDs and a warning that not all categories were returned. &lt;br&gt;&lt;br&gt;&lt;b&gt;Example:&lt;/b&gt; &lt;code&gt;filter=categoryIds:&#123;100\|101\|102&#125;&lt;/code&gt; &lt;br&gt;&lt;br&gt;Note that you must URL-encode the parameter list, which results in the following filter for the above example: &lt;br&gt;&lt;br&gt; &nbsp;&nbsp;&lt;code&gt;filter=categoryIds%3A%7B100%7C101%7C102%7D&lt;/code&gt; |
+| `marketplace_id` | `string` | Yes | This path parameter specifies the eBay marketplace for which policy information is retrieved. &lt;br&gt;&lt;br&gt;See &lt;a href="/api-docs/static/rest-request-components.html#marketpl" target="_blank"&gt;HTTP Request Headers&lt;/a&gt; for a list of supported eBay marketplace ID values. |
+| `accept-encoding` | `string` | No | This header indicates the compression-encoding algorithms the client accepts for the response. This value should be set to &lt;code&gt;gzip&lt;/code&gt;. &lt;br&gt;&lt;br&gt; For more information, refer to &lt;a href="/api-docs/static/rest-request-components.html#HTTP" target="_blank "&gt;HTTP request headers&lt;/a&gt;. |
+| `accept-language` | `string` | No | This header is required to retrieve metadata for the French Canada, French Belgium, and Dutch Belgium marketplaces.&lt;br&gt;&lt;br&gt;Follow the instructions below to retrieve metadata for these three marketplaces:&lt;ul&gt;&lt;li&gt;&lt;b&gt;French Belgium&lt;/b&gt;: Set the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter value to &lt;code&gt;EBAY_BE&lt;/code&gt;, and include the &lt;b&gt;Accept-Language&lt;/b&gt; header with a value of &lt;code&gt;fr-BE&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Dutch Belgium&lt;/b&gt;: Set the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter value to &lt;code&gt;EBAY_BE&lt;/code&gt;, and include the &lt;b&gt;Accept-Language&lt;/b&gt; header with a value of &lt;code&gt;nl-BE&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;French Canada&lt;/b&gt;: Set the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter value to &lt;code&gt;EBAY_CA&lt;/code&gt;, and include the &lt;b&gt;Accept-Language&lt;/b&gt; header with a value of &lt;code&gt;fr-CA&lt;/code&gt;.&lt;/li&gt;&lt;/ul&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; If &lt;code&gt;EBAY_CA&lt;/code&gt; is set as the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter and the &lt;b&gt;Accept-Language&lt;/b&gt; header is not used, the marketplace will default to the English Canada marketplace.&lt;/span&gt; |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  listingStructurePolicies?: {
+    categoryId?: string | null,
+    categoryTreeId?: string | null,
+    variationsSupported?: boolean | null
+  }[] | null,
+  warnings?: {
+    category?: string | null,
+    domain?: string | null,
+    errorId?: number | null,
+    inputRefIds?: string[] | null,
+    longMessage?: string | null,
+    message?: string | null,
+    outputRefIds?: string[] | null,
+    parameters?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    subdomain?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getListingTypePolicies
+
+`marketplace.getListingTypePolicies`
+
+marketplace.getListingTypePolicies. eBay GET /sell/metadata/v1/marketplace/&#123;marketplace_id&#125;/get_listing_type_policies.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.marketplace.getListingTypePolicies({ marketplace_id: '0ed68e38-4a4f-535d-8447-a854e292f329' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | This query parameter limits the response by only returning metadata for the specified leaf categories. Supply the &lt;b&gt;categoryId&lt;/b&gt; for one or more leaf categories. You can verify if a category is a leaf category by using the &lt;a href="/api-docs/commerce/taxonomy/overview.html" target="_blank "&gt;Taxonomy API&lt;/a&gt; and looking for a &lt;code&gt;"leafCategory": true&lt;/code&gt; tag.&lt;br&gt;&lt;br&gt;The parameter takes a list of &lt;b&gt;categoryId&lt;/b&gt; values and you can specify up to 50 separate category IDs. Separate multiple values with a pipe character ('\|'). If you specify more than 50 &lt;code&gt;categoryId&lt;/code&gt; values, eBay returns the policies for the first 50 IDs and a warning that not all categories were returned.&lt;br&gt;&lt;br&gt;&lt;b&gt;Example:&lt;/b&gt; &lt;code&gt;filter=categoryIds:&#123;3767\|171784&#125;&lt;/code&gt; |
+| `marketplace_id` | `string` | Yes | This path parameter specifies the eBay marketplace for which policy information is retrieved.&lt;br&gt;&lt;br&gt;See &lt;a href="/api-docs/static/rest-request-components.html#marketpl" target="_blank"&gt;HTTP Request Headers&lt;/a&gt; for a list of supported eBay marketplace ID values. |
+| `accept-language` | `string` | No | This header is required to retrieve metadata for the French Canada, French Belgium, and Dutch Belgium marketplaces.&lt;br&gt;&lt;br&gt;Follow the instructions below to retrieve metadata for these three marketplaces:&lt;ul&gt;&lt;li&gt;&lt;b&gt;French Belgium&lt;/b&gt;: Set the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter value to &lt;code&gt;EBAY_BE&lt;/code&gt;, and include the &lt;b&gt;Accept-Language&lt;/b&gt; header with a value of &lt;code&gt;fr-BE&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Dutch Belgium&lt;/b&gt;: Set the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter value to &lt;code&gt;EBAY_BE&lt;/code&gt;, and include the &lt;b&gt;Accept-Language&lt;/b&gt; header with a value of &lt;code&gt;nl-BE&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;French Canada&lt;/b&gt;: Set the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter value to &lt;code&gt;EBAY_CA&lt;/code&gt;, and include the &lt;b&gt;Accept-Language&lt;/b&gt; header with a value of &lt;code&gt;fr-CA&lt;/code&gt;.&lt;/li&gt;&lt;/ul&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; If &lt;code&gt;EBAY_CA&lt;/code&gt; is set as the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter and the &lt;b&gt;Accept-Language&lt;/b&gt; header is not used, the marketplace will default to the English Canada marketplace.&lt;/span&gt; |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  listingTypePolicies?: {
+    categoryId?: string | null,
+    categoryTreeId?: string | null,
+    digitalGoodDeliveryEnabled?: boolean | null,
+    listingDurations?: {
+      durationValues?: string[] | null,
+      listingType?: string | null
+    }[] | null,
+    pickupDropOffEnabled?: boolean | null
+  }[] | null,
+  warnings?: {
+    category?: string | null,
+    domain?: string | null,
+    errorId?: number | null,
+    inputRefIds?: string[] | null,
+    longMessage?: string | null,
+    message?: string | null,
+    outputRefIds?: string[] | null,
+    parameters?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    subdomain?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getMotorsListingPolicies
+
+`marketplace.getMotorsListingPolicies`
+
+marketplace.getMotorsListingPolicies. eBay GET /sell/metadata/v1/marketplace/&#123;marketplace_id&#125;/get_motors_listing_policies.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.marketplace.getMotorsListingPolicies({ marketplace_id: '0ed68e38-4a4f-535d-8447-a854e292f329' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | This query parameter limits the response by only returning metadata for the specified leaf categories. Supply the &lt;b&gt;categoryId&lt;/b&gt; for one or more leaf categories. You can verify if a category is a leaf category by using the &lt;a href="/api-docs/commerce/taxonomy/overview.html" target="_blank "&gt;Taxonomy API&lt;/a&gt; and looking for a &lt;code&gt;"leafCategory": true&lt;/code&gt; tag. &lt;br&gt;&lt;br&gt;The parameter takes a list of &lt;b&gt;categoryId&lt;/b&gt; values and you can specify up to 50 separate category IDs. Separate multiple values with a pipe character ('\|'). If you specify more than 50 &lt;code&gt;categoryId&lt;/code&gt; values, eBay returns the policies for the first 50 IDs and a warning that not all categories were returned.&lt;br&gt;&lt;br&gt;&lt;b&gt;Example:&lt;/b&gt; &lt;code&gt;filter=categoryIds:&#123;3767\|171784&#125;&lt;/code&gt; |
+| `marketplace_id` | `string` | Yes | This path parameter specifies the eBay marketplace for which policy information is retrieved.&lt;br&gt;&lt;br&gt;See &lt;a href="/api-docs/static/rest-request-components.html#marketpl" target="_blank"&gt;HTTP Request Headers&lt;/a&gt; for a list of supported eBay marketplace ID values. |
+| `accept-language` | `string` | No | This header is required to retrieve metadata for the French Canada, French Belgium, and Dutch Belgium marketplaces.&lt;br&gt;&lt;br&gt;Follow the instructions below to retrieve metadata for these three marketplaces:&lt;ul&gt;&lt;li&gt;&lt;b&gt;French Belgium&lt;/b&gt;: Set the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter value to &lt;code&gt;EBAY_BE&lt;/code&gt;, and include the &lt;b&gt;Accept-Language&lt;/b&gt; header with a value of &lt;code&gt;fr-BE&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Dutch Belgium&lt;/b&gt;: Set the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter value to &lt;code&gt;EBAY_BE&lt;/code&gt;, and include the &lt;b&gt;Accept-Language&lt;/b&gt; header with a value of &lt;code&gt;nl-BE&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;French Canada&lt;/b&gt;: Set the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter value to &lt;code&gt;EBAY_CA&lt;/code&gt;, and include the &lt;b&gt;Accept-Language&lt;/b&gt; header with a value of &lt;code&gt;fr-CA&lt;/code&gt;.&lt;/li&gt;&lt;/ul&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; If &lt;code&gt;EBAY_CA&lt;/code&gt; is set as the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter and the &lt;b&gt;Accept-Language&lt;/b&gt; header is not used, the marketplace will default to the English Canada marketplace.&lt;/span&gt; |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  motorsListingPolicies?: {
+    categoryId?: string | null,
+    categoryTreeId?: string | null,
+    depositSupported?: boolean | null,
+    ebayMotorsProAdFormatEnabled?: string | null,
+    ebayMotorsProAutoAcceptEnabled?: boolean | null,
+    ebayMotorsProAutoDeclineEnabled?: boolean | null,
+    ebayMotorsProBestOfferEnabled?: string | null,
+    ebayMotorsProCompanyNameEnabled?: boolean | null,
+    ebayMotorsProContactByAddressEnabled?: boolean | null,
+    ebayMotorsProContactByEmailEnabled?: boolean | null,
+    ebayMotorsProContactByPhoneEnabled?: boolean | null,
+    ebayMotorsProCounterOfferEnabled?: boolean | null,
+    ebayMotorsProPaymentMethodCheckOutEnabled?: string | null,
+    ebayMotorsProPhoneCount?: number | null,
+    ebayMotorsProSellerContactDetailsEnabled?: boolean | null,
+    ebayMotorsProShippingMethodEnabled?: boolean | null,
+    ebayMotorsProStreetCount?: number | null,
+    epidSupported?: boolean | null,
+    kTypeSupported?: boolean | null,
+    localListingDistances?: {
+      distances?: number[] | null,
+      distanceType?: string | null
+    }[] | null,
+    localMarketAdFormatEnabled?: string | null,
+    localMarketAutoAcceptEnabled?: boolean | null,
+    localMarketAutoDeclineEnabled?: boolean | null,
+    localMarketBestOfferEnabled?: string | null,
+    localMarketCompanyNameEnabled?: boolean | null,
+    localMarketContactByAddressEnabled?: boolean | null,
+    localMarketContactByEmailEnabled?: boolean | null,
+    localMarketContactByPhoneEnabled?: boolean | null,
+    localMarketCounterOfferEnabled?: boolean | null,
+    localMarketNonSubscription?: boolean | null,
+    localMarketPaymentMethodCheckOutEnabled?: string | null,
+    localMarketPhoneCount?: number | null,
+    localMarketPremiumSubscription?: boolean | null,
+    localMarketRegularSubscription?: boolean | null,
+    localMarketSellerContactDetailsEnabled?: boolean | null,
+    localMarketShippingMethodEnabled?: boolean | null,
+    localMarketSpecialitySubscription?: boolean | null,
+    localMarketStreetCount?: number | null,
+    maxGranularFitmentCount?: number | null,
+    maxItemCompatibility?: number | null,
+    minItemCompatibility?: number | null,
+    nonSubscription?: string | null,
+    premiumSubscription?: string | null,
+    regularSubscription?: string | null,
+    sellerProvidedTitleSupported?: boolean | null,
+    specialitySubscription?: string | null,
+    vinSupported?: boolean | null,
+    vrmSupported?: boolean | null
+  }[] | null,
+  warnings?: {
+    category?: string | null,
+    domain?: string | null,
+    errorId?: number | null,
+    inputRefIds?: string[] | null,
+    longMessage?: string | null,
+    message?: string | null,
+    outputRefIds?: string[] | null,
+    parameters?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    subdomain?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getNegotiatedPricePolicies
+
+`marketplace.getNegotiatedPricePolicies`
+
+marketplace.getNegotiatedPricePolicies. eBay GET /sell/metadata/v1/marketplace/&#123;marketplace_id&#125;/get_negotiated_price_policies.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.marketplace.getNegotiatedPricePolicies({ marketplace_id: '0ed68e38-4a4f-535d-8447-a854e292f329' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | This query parameter limits the response by returning policy information for only the selected sections of the category tree. Supply &lt;b&gt;categoryId&lt;/b&gt; values for the sections of the tree you want returned. &lt;br&gt;&lt;br&gt;When you specify a &lt;b&gt;categoryId&lt;/b&gt; value, the returned category tree includes the policies for that parent node, plus the policies for any leaf nodes below that parent node. &lt;br&gt;&lt;br&gt;The parameter takes a list of &lt;b&gt;categoryId&lt;/b&gt; values and you can specify up to 50 separate category IDs. Separate multiple values with a pipe character ('\|'). If you specify more than 50 &lt;code&gt;categoryId&lt;/code&gt; values, eBay returns the policies for the first 50 IDs and a warning that not all categories were returned. &lt;br&gt;&lt;br&gt;&lt;b&gt;Example:&lt;/b&gt; &lt;code&gt;filter=categoryIds:&#123;100\|101\|102&#125;&lt;/code&gt; &lt;br&gt;&lt;br&gt;Note that you must URL-encode the parameter list, which results in the following filter for the above example: &lt;br&gt;&lt;br&gt; &nbsp;&nbsp;&lt;code&gt;filter=categoryIds%3A%7B100%7C101%7C102%7D&lt;/code&gt; |
+| `marketplace_id` | `string` | Yes | This path parameter specifies the eBay marketplace for which policy information is retrieved.&lt;br&gt;&lt;br&gt;See &lt;a href="/api-docs/static/rest-request-components.html#marketpl" target="_blank"&gt;HTTP Request Headers&lt;/a&gt; for a list of supported eBay marketplace ID values. |
+| `accept-encoding` | `string` | No | This header indicates the compression-encoding algorithms the client accepts for the response. This value should be set to &lt;code&gt;gzip&lt;/code&gt;. &lt;br&gt;&lt;br&gt; For more information, refer to &lt;a href="/api-docs/static/rest-request-components.html#HTTP" target="_blank "&gt;HTTP request headers&lt;/a&gt;. |
+| `accept-language` | `string` | No | This header is required to retrieve metadata for the French Canada, French Belgium, and Dutch Belgium marketplaces.&lt;br&gt;&lt;br&gt;Follow the instructions below to retrieve metadata for these three marketplaces:&lt;ul&gt;&lt;li&gt;&lt;b&gt;French Belgium&lt;/b&gt;: Set the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter value to &lt;code&gt;EBAY_BE&lt;/code&gt;, and include the &lt;b&gt;Accept-Language&lt;/b&gt; header with a value of &lt;code&gt;fr-BE&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Dutch Belgium&lt;/b&gt;: Set the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter value to &lt;code&gt;EBAY_BE&lt;/code&gt;, and include the &lt;b&gt;Accept-Language&lt;/b&gt; header with a value of &lt;code&gt;nl-BE&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;French Canada&lt;/b&gt;: Set the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter value to &lt;code&gt;EBAY_CA&lt;/code&gt;, and include the &lt;b&gt;Accept-Language&lt;/b&gt; header with a value of &lt;code&gt;fr-CA&lt;/code&gt;.&lt;/li&gt;&lt;/ul&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; If &lt;code&gt;EBAY_CA&lt;/code&gt; is set as the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter and the &lt;b&gt;Accept-Language&lt;/b&gt; header is not used, the marketplace will default to the English Canada marketplace.&lt;/span&gt; |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  negotiatedPricePolicies?: {
+    bestOfferAutoAcceptEnabled?: boolean | null,
+    bestOfferAutoDeclineEnabled?: boolean | null,
+    bestOfferCounterEnabled?: boolean | null,
+    categoryId?: string | null,
+    categoryTreeId?: string | null
+  }[] | null,
+  warnings?: {
+    category?: string | null,
+    domain?: string | null,
+    errorId?: number | null,
+    inputRefIds?: string[] | null,
+    longMessage?: string | null,
+    message?: string | null,
+    outputRefIds?: string[] | null,
+    parameters?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    subdomain?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getProductSafetyLabels
+
+`marketplace.getProductSafetyLabels`
+
+marketplace.getProductSafetyLabels. eBay GET /sell/metadata/v1/marketplace/&#123;marketplace_id&#125;/get_product_safety_labels.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.marketplace.getProductSafetyLabels({ marketplace_id: '0ed68e38-4a4f-535d-8447-a854e292f329' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketplace_id` | `string` | Yes | This path parameter specifies the eBay marketplace for which policy information is retrieved.&lt;br&gt;&lt;br&gt;See &lt;a href="/api-docs/static/rest-request-components.html#marketpl" target="_blank"&gt;HTTP Request Headers&lt;/a&gt; for a list of supported eBay marketplace ID values. See the following note for exceptions.&lt;span class="tablenote"&gt;&lt;span style="color:#478415"&gt;&lt;strong&gt;Note: &lt;/strong&gt;&lt;/span&gt;This method is not supported in the &lt;code&gt;EBAY_HK&lt;/code&gt;, &lt;code&gt;EBAY_MY&lt;/code&gt;, &lt;code&gt;EBAY_TW&lt;/code&gt;, or &lt;code&gt;EBAY_PH&lt;/code&gt; marketplaces.&lt;/span&gt; |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  pictograms?: {
+    pictogramDescription?: string | null,
+    pictogramId?: string | null,
+    pictogramUrl?: string | null
+  }[] | null,
+  statements?: {
+    statementDescription?: string | null,
+    statementId?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getRegulatoryPolicies
+
+`marketplace.getRegulatoryPolicies`
+
+marketplace.getRegulatoryPolicies. eBay GET /sell/metadata/v1/marketplace/&#123;marketplace_id&#125;/get_regulatory_policies.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.marketplace.getRegulatoryPolicies({ marketplace_id: '0ed68e38-4a4f-535d-8447-a854e292f329' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | A query parameter that can be used to limit the response by returning policy information for only the selected sections of the category tree. Supply &lt;b&gt;categoryId&lt;/b&gt; values for the sections of the tree that should be returned.&lt;br&gt;&lt;br&gt;Pass in the &lt;b&gt;categoryId&lt;/b&gt; values using a URL-encoded, pipe-separated ('\|') list. For example: &lt;br&gt;&lt;br&gt;&lt;code&gt;filter=categoryIds%3A%7B100%7C101%7C102%7D&lt;/code&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Maximum:&lt;/b&gt; 50 |
+| `marketplace_id` | `string` | Yes | This path parameter specifies the eBay marketplace for which policy information shall be retrieved.&lt;br&gt;&lt;br&gt;See &lt;a href="/api-docs/static/rest-request-components.html#marketpl" target="_blank"&gt;HTTP Request Headers&lt;/a&gt; for a list of supported eBay marketplace ID values.&lt;span class="tablenote"&gt;&lt;span style="color:#478415"&gt;&lt;strong&gt;Note: &lt;/strong&gt;&lt;/span&gt;This method is not supported in the &lt;code&gt;EBAY_HK&lt;/code&gt;, &lt;code&gt;EBAY_MY&lt;/code&gt;, &lt;code&gt;EBAY_TW&lt;/code&gt;, or &lt;code&gt;EBAY_PH&lt;/code&gt; marketplaces.&lt;/span&gt; |
+| `accept-language` | `string` | No | This header is required to retrieve metadata for the French Canada, French Belgium, and Dutch Belgium marketplaces.&lt;br&gt;&lt;br&gt;Follow the instructions below to retrieve metadata for these three marketplaces:&lt;ul&gt;&lt;li&gt;&lt;b&gt;French Belgium&lt;/b&gt;: Set the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter value to &lt;code&gt;EBAY_BE&lt;/code&gt;, and include the &lt;b&gt;Accept-Language&lt;/b&gt; header with a value of &lt;code&gt;fr-BE&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Dutch Belgium&lt;/b&gt;: Set the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter value to &lt;code&gt;EBAY_BE&lt;/code&gt;, and include the &lt;b&gt;Accept-Language&lt;/b&gt; header with a value of &lt;code&gt;nl-BE&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;French Canada&lt;/b&gt;: Set the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter value to &lt;code&gt;EBAY_CA&lt;/code&gt;, and include the &lt;b&gt;Accept-Language&lt;/b&gt; header with a value of &lt;code&gt;fr-CA&lt;/code&gt;.&lt;/li&gt;&lt;/ul&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; If &lt;code&gt;EBAY_CA&lt;/code&gt; is set as the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter and the &lt;b&gt;Accept-Language&lt;/b&gt; header is not used, the marketplace will default to the English Canada marketplace.&lt;/span&gt; |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  regulatoryPolicies?: {
+    categoryId?: string | null,
+    categoryTreeId?: string | null,
+    supportedAttributes?: {
+      name?: string | null,
+      usage?: string | null
+    }[] | null
+  }[] | null,
+  warnings?: {
+    category?: string | null,
+    domain?: string | null,
+    errorId?: number | null,
+    inputRefIds?: string[] | null,
+    longMessage?: string | null,
+    message?: string | null,
+    outputRefIds?: string[] | null,
+    parameters?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    subdomain?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getReturnPolicies
+
+`marketplace.getReturnPolicies`
+
+marketplace.getReturnPolicies. eBay GET /sell/metadata/v1/marketplace/&#123;marketplace_id&#125;/get_return_policies.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.marketplace.getReturnPolicies({ marketplace_id: '0ed68e38-4a4f-535d-8447-a854e292f329' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | This query parameter limits the response by returning policy information for only the selected sections of the category tree. Supply &lt;b&gt;categoryId&lt;/b&gt; values for the sections of the tree you want returned. &lt;br&gt;&lt;br&gt;When you specify a &lt;b&gt;categoryId&lt;/b&gt; value, the returned category tree includes the policies for that parent node, plus the policies for any leaf nodes below that parent node. &lt;br&gt;&lt;br&gt;The parameter takes a list of &lt;b&gt;categoryId&lt;/b&gt; values and you can specify up to 50 separate category IDs. Separate multiple values with a pipe character ('\|'). If you specify more than 50 &lt;code&gt;categoryId&lt;/code&gt; values, eBay returns the policies for the first 50 IDs and a warning that not all categories were returned. &lt;br&gt;&lt;br&gt;&lt;b&gt;Example:&lt;/b&gt; &lt;code&gt;filter=categoryIds:&#123;100\|101\|102&#125;&lt;/code&gt; &lt;br&gt;&lt;br&gt;Note that you must URL-encode the parameter list, which results in the following filter for the above example: &lt;br&gt;&lt;br&gt; &nbsp;&nbsp;&lt;code&gt;filter=categoryIds%3A%7B100%7C101%7C102%7D&lt;/code&gt; |
+| `marketplace_id` | `string` | Yes | This path parameter specifies the eBay marketplace for which policy information is retrieved.&lt;br&gt;&lt;br&gt;See &lt;a href="/api-docs/static/rest-request-components.html#marketpl" target="_blank"&gt;HTTP Request Headers&lt;/a&gt; for a list of supported eBay marketplace ID values. |
+| `accept-encoding` | `string` | No | This header indicates the compression-encoding algorithms the client accepts for the response. This value should be set to &lt;code&gt;gzip&lt;/code&gt;. &lt;br&gt;&lt;br&gt; For more information, refer to &lt;a href="/api-docs/static/rest-request-components.html#HTTP" target="_blank "&gt;HTTP request headers&lt;/a&gt;. |
+| `accept-language` | `string` | No | This header is required to retrieve metadata for the French Canada, French Belgium, and Dutch Belgium marketplaces.&lt;br&gt;&lt;br&gt;Follow the instructions below to retrieve metadata for these three marketplaces:&lt;ul&gt;&lt;li&gt;&lt;b&gt;French Belgium&lt;/b&gt;: Set the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter value to &lt;code&gt;EBAY_BE&lt;/code&gt;, and include the &lt;b&gt;Accept-Language&lt;/b&gt; header with a value of &lt;code&gt;fr-BE&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Dutch Belgium&lt;/b&gt;: Set the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter value to &lt;code&gt;EBAY_BE&lt;/code&gt;, and include the &lt;b&gt;Accept-Language&lt;/b&gt; header with a value of &lt;code&gt;nl-BE&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;French Canada&lt;/b&gt;: Set the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter value to &lt;code&gt;EBAY_CA&lt;/code&gt;, and include the &lt;b&gt;Accept-Language&lt;/b&gt; header with a value of &lt;code&gt;fr-CA&lt;/code&gt;.&lt;/li&gt;&lt;/ul&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; If &lt;code&gt;EBAY_CA&lt;/code&gt; is set as the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter and the &lt;b&gt;Accept-Language&lt;/b&gt; header is not used, the marketplace will default to the English Canada marketplace.&lt;/span&gt; |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  returnPolicies?: {
+    categoryId?: string | null,
+    categoryTreeId?: string | null,
+    domestic?: {
+      policyDescriptionEnabled?: boolean | null,
+      refundMethods?: string[] | null,
+      returnMethods?: string[] | null,
+      returnPeriods?: {
+        unit?: string | null,
+        value?: number | null
+      }[] | null,
+      returnsAcceptanceEnabled?: boolean | null,
+      returnShippingCostPayers?: string[] | null
+    } | null,
+    international?: {
+      policyDescriptionEnabled?: boolean | null,
+      refundMethods?: string[] | null,
+      returnMethods?: string[] | null,
+      returnPeriods?: {
+        unit?: string | null,
+        value?: number | null
+      }[] | null,
+      returnsAcceptanceEnabled?: boolean | null,
+      returnShippingCostPayers?: string[] | null
+    } | null,
+    required?: boolean | null
+  }[] | null,
+  warnings?: {
+    category?: string | null,
+    domain?: string | null,
+    errorId?: number | null,
+    inputRefIds?: string[] | null,
+    longMessage?: string | null,
+    message?: string | null,
+    outputRefIds?: string[] | null,
+    parameters?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    subdomain?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getShippingPolicies
+
+`marketplace.getShippingPolicies`
+
+marketplace.getShippingPolicies. eBay GET /sell/metadata/v1/marketplace/&#123;marketplace_id&#125;/get_shipping_policies.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.marketplace.getShippingPolicies({ marketplace_id: '0ed68e38-4a4f-535d-8447-a854e292f329' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | This query parameter limits the response by only returning metadata for the specified leaf categories. Supply the &lt;b&gt;categoryId&lt;/b&gt; for one or more leaf categories. You can verify if a category is a leaf category by using the &lt;a href="/api-docs/commerce/taxonomy/overview.html" target="_blank "&gt;Taxonomy API&lt;/a&gt; and looking for a &lt;code&gt;"leafCategory": true&lt;/code&gt; tag. &lt;br&gt;&lt;br&gt;The parameter takes a list of &lt;b&gt;categoryId&lt;/b&gt; values and you can specify up to 50 separate category IDs. Separate multiple values with a pipe character ('\|'). If you specify more than 50 &lt;code&gt;categoryId&lt;/code&gt; values, eBay returns the policies for the first 50 IDs and a warning that not all categories were returned.&lt;br&gt;&lt;br&gt;&lt;b&gt;Example:&lt;/b&gt; &lt;code&gt;filter=categoryIds:&#123;3767\|171784&#125;&lt;/code&gt; |
+| `marketplace_id` | `string` | Yes | This path parameter specifies the eBay marketplace for which policy information is retrieved.&lt;br&gt;&lt;br&gt;See &lt;a href="/api-docs/static/rest-request-components.html#marketpl" target="_blank"&gt;HTTP Request Headers&lt;/a&gt; for a list of supported eBay marketplace ID values. |
+| `accept-language` | `string` | No | This header is required to retrieve metadata for the French Canada, French Belgium, and Dutch Belgium marketplaces.&lt;br&gt;&lt;br&gt;Follow the instructions below to retrieve metadata for these three marketplaces:&lt;ul&gt;&lt;li&gt;&lt;b&gt;French Belgium&lt;/b&gt;: Set the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter value to &lt;code&gt;EBAY_BE&lt;/code&gt;, and include the &lt;b&gt;Accept-Language&lt;/b&gt; header with a value of &lt;code&gt;fr-BE&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Dutch Belgium&lt;/b&gt;: Set the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter value to &lt;code&gt;EBAY_BE&lt;/code&gt;, and include the &lt;b&gt;Accept-Language&lt;/b&gt; header with a value of &lt;code&gt;nl-BE&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;French Canada&lt;/b&gt;: Set the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter value to &lt;code&gt;EBAY_CA&lt;/code&gt;, and include the &lt;b&gt;Accept-Language&lt;/b&gt; header with a value of &lt;code&gt;fr-CA&lt;/code&gt;.&lt;/li&gt;&lt;/ul&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; If &lt;code&gt;EBAY_CA&lt;/code&gt; is set as the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter and the &lt;b&gt;Accept-Language&lt;/b&gt; header is not used, the marketplace will default to the English Canada marketplace.&lt;/span&gt; |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  shippingPolicies?: {
+    categoryId?: string | null,
+    categoryTreeId?: string | null,
+    globalShippingEnabled?: boolean | null,
+    group1MaxFlatShippingCost?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    group2MaxFlatShippingCost?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    group3MaxFlatShippingCost?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    handlingTimeEnabled?: boolean | null,
+    maxFlatShippingCost?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    shippingTermsRequired?: boolean | null
+  }[] | null,
+  warnings?: {
+    category?: string | null,
+    domain?: string | null,
+    errorId?: number | null,
+    inputRefIds?: string[] | null,
+    longMessage?: string | null,
+    message?: string | null,
+    outputRefIds?: string[] | null,
+    parameters?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    subdomain?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSiteVisibilityPolicies
+
+`marketplace.getSiteVisibilityPolicies`
+
+marketplace.getSiteVisibilityPolicies. eBay GET /sell/metadata/v1/marketplace/&#123;marketplace_id&#125;/get_site_visibility_policies.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.marketplace.getSiteVisibilityPolicies({ marketplace_id: '0ed68e38-4a4f-535d-8447-a854e292f329' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | This query parameter limits the response by only returning metadata for the specified leaf categories. Supply the &lt;b&gt;categoryId&lt;/b&gt; for one or more leaf categories. You can verify if a category is a leaf category by using the &lt;a href="/api-docs/commerce/taxonomy/overview.html" target="_blank "&gt;Taxonomy API&lt;/a&gt; and looking for a &lt;code&gt;"leafCategory": true&lt;/code&gt; tag. &lt;br&gt;&lt;br&gt;The parameter takes a list of &lt;b&gt;categoryId&lt;/b&gt; values and you can specify up to 50 separate category IDs. Separate multiple values with a pipe character ('\|'). If you specify more than 50 &lt;code&gt;categoryId&lt;/code&gt; values, eBay returns the policies for the first 50 IDs and a warning that not all categories were returned.&lt;br&gt;&lt;br&gt;&lt;b&gt;Example:&lt;/b&gt;&lt;code&gt;filter=categoryIds:&#123;3767\|171784&#125;&lt;/code&gt; |
+| `marketplace_id` | `string` | Yes | This path parameter specifies the eBay marketplace for which policy information is retrieved.&lt;br&gt;&lt;br&gt;See &lt;a href="/api-docs/static/rest-request-components.html#marketpl" target="_blank"&gt;HTTP Request Headers&lt;/a&gt; for a list of supported eBay marketplace ID values. |
+| `accept-language` | `string` | No | This header is required to retrieve metadata for the French Canada, French Belgium, and Dutch Belgium marketplaces.&lt;br&gt;&lt;br&gt;Follow the instructions below to retrieve metadata for these three marketplaces:&lt;ul&gt;&lt;li&gt;&lt;b&gt;French Belgium&lt;/b&gt;: Set the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter value to &lt;code&gt;EBAY_BE&lt;/code&gt;, and include the &lt;b&gt;Accept-Language&lt;/b&gt; header with a value of &lt;code&gt;fr-BE&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Dutch Belgium&lt;/b&gt;: Set the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter value to &lt;code&gt;EBAY_BE&lt;/code&gt;, and include the &lt;b&gt;Accept-Language&lt;/b&gt; header with a value of &lt;code&gt;nl-BE&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;French Canada&lt;/b&gt;: Set the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter value to &lt;code&gt;EBAY_CA&lt;/code&gt;, and include the &lt;b&gt;Accept-Language&lt;/b&gt; header with a value of &lt;code&gt;fr-CA&lt;/code&gt;.&lt;/li&gt;&lt;/ul&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; If &lt;code&gt;EBAY_CA&lt;/code&gt; is set as the &lt;b&gt;marketplace_id&lt;/b&gt; path parameter and the &lt;b&gt;Accept-Language&lt;/b&gt; header is not used, the marketplace will default to the English Canada marketplace.&lt;/span&gt; |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  siteVisibilityPolicies?: {
+    categoryId?: string | null,
+    categoryTreeId?: string | null,
+    crossBorderTradeAustraliaEnabled?: boolean | null,
+    crossBorderTradeGBEnabled?: boolean | null,
+    crossBorderTradeNorthAmericaEnabled?: boolean | null
+  }[] | null,
+  warnings?: {
+    category?: string | null,
+    domain?: string | null,
+    errorId?: number | null,
+    inputRefIds?: string[] | null,
+    longMessage?: string | null,
+    message?: string | null,
+    outputRefIds?: string[] | null,
+    parameters?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    subdomain?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

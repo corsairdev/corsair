@@ -1,0 +1,534 @@
+---
+title: "Celigo API: Flows"
+sidebarTitle: "Flows"
+description: "Celigo API reference for Flows: 13 `celigo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Celigo API reference](/plugins/celigo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clone
+
+`flows.clone`
+
+Clone a flow, optionally remapping connections
+
+**Risk:** `write`
+
+```ts
+await corsair.celigo.api.flows.clone({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+| `name` | `string` | No | — |
+| `connectionMap` | `Record<string, string>` | No | Maps source connection _id to target connection _id |
+| `_integrationId` | `string` | Yes | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id: string,
+  name?: string,
+  createdAt?: string,
+  lastModified?: string
+} | {
+  model: string,
+  _id: string,
+  name?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`flows.create`
+
+Create a flow
+
+**Risk:** `write`
+
+```ts
+await corsair.celigo.api.flows.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `createdAt` | `string` | No | — |
+| `lastModified` | `string` | No | — |
+
+
+
+---
+
+## delete
+
+`flows.delete`
+
+Delete a flow
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.celigo.api.flows.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`flows.get`
+
+Get a flow by id
+
+**Risk:** `read`
+
+```ts
+await corsair.celigo.api.flows.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+| `mergeInstance` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `createdAt` | `string` | No | — |
+| `lastModified` | `string` | No | — |
+
+
+
+---
+
+## getAudit
+
+`flows.getAudit`
+
+List audit log entries for a flow
+
+**Risk:** `read`
+
+```ts
+await corsair.celigo.api.flows.getAudit({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+| `limit` | `number` | No | Maximum number of results per page |
+| `after` | `string` | No | Return results after this _id (cursor from the Link header) |
+| `from` | `string` | No | ISO timestamp lower bound |
+| `to` | `string` | No | ISO timestamp upper bound |
+| `action` | `create \| update \| delete \| view \| restore \| purge \| signin \| signout \| purgelogs` | No | — |
+| `source` | `ui \| api \| system \| connector \| script \| stack \| sso \| cli \| mcp \| ora` | No | — |
+| `_byUserId` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id: string,
+  resourceType?: string,
+  _resourceId?: string,
+  source?: string,
+  action?: string,
+  time?: string,
+  byUser?: {
+    _id?: string,
+    email?: string,
+    name?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getDependencies
+
+`flows.getDependencies`
+
+List resources that depend on a flow
+
+**Risk:** `read`
+
+```ts
+await corsair.celigo.api.flows.getDependencies({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## getDescendants
+
+`flows.getDescendants`
+
+List the exports, imports and tools a flow uses
+
+**Risk:** `read`
+
+```ts
+await corsair.celigo.api.flows.getDescendants({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exports` | `object[]` | No | — |
+| `imports` | `object[]` | No | — |
+| `tools` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="exports full type">
+
+```text
+{
+  _id: string,
+  name?: string,
+  createdAt?: string,
+  lastModified?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="imports full type">
+
+```text
+{
+  _id: string,
+  name?: string,
+  createdAt?: string,
+  lastModified?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+  _id: string,
+  name?: string,
+  createdAt?: string,
+  lastModified?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLastExportDateTime
+
+`flows.getLastExportDateTime`
+
+Get when a flow last exported data
+
+**Risk:** `read`
+
+```ts
+await corsair.celigo.api.flows.getLastExportDateTime({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastExportDateTime` | `string \| null` | Yes | — |
+
+
+
+---
+
+## getLatestJobs
+
+`flows.getLatestJobs`
+
+Get the most recent jobs for a flow
+
+**Risk:** `read`
+
+```ts
+await corsair.celigo.api.flows.getLatestJobs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+| `include` | `string` | No | Comma-separated fields to return |
+| `exclude` | `string` | No | Comma-separated fields to omit |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id: string,
+  type?: string,
+  status?: string,
+  _flowId?: string,
+  numError?: number,
+  numSuccess?: number,
+  startedAt?: string,
+  endedAt?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTemplate
+
+`flows.getTemplate`
+
+Get a signed URL to download a flow as a template zip
+
+**Risk:** `read`
+
+```ts
+await corsair.celigo.api.flows.getTemplate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signedURL` | `string` | Yes | — |
+| `key` | `string` | No | — |
+
+
+
+---
+
+## list
+
+`flows.list`
+
+List flows in the account
+
+**Risk:** `read`
+
+```ts
+await corsair.celigo.api.flows.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_abstractFlowId` | `string` | No | — |
+| `externalId` | `string` | No | — |
+| `name` | `string` | No | — |
+| `disabled` | `boolean` | No | — |
+| `_integrationId` | `string` | No | — |
+| `sort_by` | `lastExecutedAt` | No | — |
+| `includeInstances` | `boolean` | No | — |
+| `limit` | `number` | No | Maximum number of results per page |
+| `after` | `string` | No | Return results after this _id (cursor from the Link header) |
+| `include` | `string` | No | Comma-separated fields to return |
+| `exclude` | `string` | No | Comma-separated fields to omit |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id: string,
+  name?: string,
+  createdAt?: string,
+  lastModified?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## patch
+
+`flows.patch`
+
+Apply JSON Patch operations to a flow
+
+**Risk:** `write`
+
+```ts
+await corsair.celigo.api.flows.patch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+| `operations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="operations full type">
+
+```text
+{
+  op: replace | add | remove,
+  path: string,
+  value?: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## update
+
+`flows.update`
+
+Replace a flow document. Send the full document; omitted fields are cleared
+
+**Risk:** `write`
+
+```ts
+await corsair.celigo.api.flows.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `createdAt` | `string` | No | — |
+| `lastModified` | `string` | No | — |
+
+
+
+---
+

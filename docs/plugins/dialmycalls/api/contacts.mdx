@@ -1,0 +1,406 @@
+---
+title: "DialMyCalls API: Contacts"
+sidebarTitle: "Contacts"
+description: "DialMyCalls API reference for Contacts: 6 `dialmycalls.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [DialMyCalls API reference](/plugins/dialmycalls/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`contacts.add`
+
+Add a contact and optional group memberships
+
+**Risk:** `write`
+
+```ts
+await corsair.dialmycalls.api.contacts.add({ phone: '5550100100', firstname: 'Example', lastname: 'Contact' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firstname` | `string` | No | — |
+| `lastname` | `string` | No | — |
+| `phone` | `string` | Yes | — |
+| `extension` | `string` | No | — |
+| `email` | `string` | No | — |
+| `extra1` | `string` | No | — |
+| `groups` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string,
+  firstname?: string,
+  lastname?: string,
+  miscellaneous?: string,
+  phone?: string,
+  extension?: string,
+  email?: string,
+  extra1?: string,
+  groups?: {
+    id: string
+  }[],
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  result: success,
+  status: number,
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`contacts.delete`
+
+Permanently delete a contact
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dialmycalls.api.contacts.delete({ contactId: '00000000-0000-4000-8000-000000000004' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  result: success,
+  status: number,
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`contacts.get`
+
+Retrieve one contact
+
+**Risk:** `read`
+
+```ts
+await corsair.dialmycalls.api.contacts.get({ contactId: '00000000-0000-4000-8000-000000000004' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string,
+  firstname?: string,
+  lastname?: string,
+  miscellaneous?: string,
+  phone?: string,
+  extension?: string,
+  email?: string,
+  extra1?: string,
+  groups?: {
+    id: string
+  }[],
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  result: success,
+  status: number,
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+List contacts with optional Range pagination
+
+**Risk:** `read`
+
+```ts
+await corsair.dialmycalls.api.contacts.list({ range: 'records=1-25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `range` | `string` | No | — |
+
+Pagination uses the `Range` request header in the form `records=start-end`; the requested interval cannot exceed 100 records.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string,
+  firstname?: string,
+  lastname?: string,
+  miscellaneous?: string,
+  phone?: string,
+  extension?: string,
+  email?: string,
+  extra1?: string,
+  groups?: {
+    id: string
+  }[],
+  created_at?: string,
+  updated_at?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  result: success,
+  status: number,
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInGroup
+
+`contacts.listInGroup`
+
+List group contacts with optional Range pagination
+
+**Risk:** `read`
+
+```ts
+await corsair.dialmycalls.api.contacts.listInGroup({ groupId: '00000000-0000-4000-8000-000000000005', range: 'records=1-25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+| `range` | `string` | No | — |
+
+The provider route is GET /contacts/&#123;GroupId&#125;; pagination uses the `Range` request header.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string,
+  firstname?: string,
+  lastname?: string,
+  miscellaneous?: string,
+  phone?: string,
+  extension?: string,
+  email?: string,
+  extra1?: string,
+  groups?: {
+    id: string
+  }[],
+  created_at?: string,
+  updated_at?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  result: success,
+  status: number,
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`contacts.update`
+
+Update a contact
+
+**Risk:** `write`
+
+```ts
+await corsair.dialmycalls.api.contacts.update({ contactId: '00000000-0000-4000-8000-000000000004', phone: '5550100100', firstname: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | — |
+| `firstname` | `string` | No | — |
+| `lastname` | `string` | No | — |
+| `phone` | `string` | Yes | — |
+| `extension` | `string` | No | — |
+| `email` | `string` | No | — |
+| `extra1` | `string` | No | — |
+| `groups` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string,
+  firstname?: string,
+  lastname?: string,
+  miscellaneous?: string,
+  phone?: string,
+  extension?: string,
+  email?: string,
+  extra1?: string,
+  groups?: {
+    id: string
+  }[],
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  result: success,
+  status: number,
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

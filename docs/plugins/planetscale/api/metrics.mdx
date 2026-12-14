@@ -1,0 +1,473 @@
+---
+title: "PlanetScale API: Metrics"
+sidebarTitle: "Metrics"
+description: "PlanetScale API reference for Metrics: 8 `planetscale.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PlanetScale API reference](/plugins/planetscale/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getBranchKeyspaceTableMetrics
+
+`metrics.getBranchKeyspaceTableMetrics`
+
+Get table storage metrics by keyspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.planetscale.api.metrics.getBranchKeyspaceTableMetrics({ organization: 'myorg', database: 'bookstore', branch: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PlanetScale accepted the call; it answered with no body. |
+
+
+
+---
+
+## getBranchMetrics
+
+`metrics.getBranchMetrics`
+
+Get time-series metrics.
+
+**Risk:** `read`
+
+```ts
+await corsair.planetscale.api.metrics.getBranchMetrics({ organization: 'myorg', database: 'bookstore', branch: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+| `metrics` | `(avg_parallel_workers \| avg_shard_queries \| block_cache_hit_ratio \| blocks_dirtied \| blocks_hit \| blocks_read \| blocks_written \| connections \| cpu_duration_millis \| egress_bytes \| egress_bytes_per_query \| ingress_bytes \| ingress_bytes_per_query \| io_duration_millis \| latency_max \| latency_p50 \| latency_p95 \| latency_p99 \| latency_p999 \| max_egress_bytes \| max_ingress_bytes \| max_shard_queries \| planetscale_dedicated_pgbouncer_cpu_usage \| planetscale_dedicated_pgbouncer_current_connections \| planetscale_dedicated_pgbouncer_memory_usage \| planetscale_edge_bytes_received \| planetscale_edge_bytes_received_rate \| planetscale_edge_bytes_sent \| planetscale_edge_bytes_sent_rate \| planetscale_neki_router_pods_container_ooms \| planetscale_neki_router_pods_container_restarts \| planetscale_neki_router_pods_container_waiting_reason \| planetscale_neki_router_pods_cpu_util_percentages \| planetscale_neki_router_pods_mem_util_percentages \| planetscale_neki_router_pods_status_phase \| planetscale_neki_router_queries \| planetscale_neki_router_query_errors \| planetscale_neki_router_query_latency_avg \| planetscale_neki_router_query_latency_avg_by_database \| planetscale_neki_router_query_latency_p50 \| planetscale_neki_router_query_latency_p50_by_database \| planetscale_neki_router_query_latency_p95 \| planetscale_neki_router_query_latency_p95_by_database \| planetscale_neki_router_query_latency_p99 \| planetscale_neki_router_query_latency_p99_by_database \| planetscale_neki_sidecar_pool_capacity \| planetscale_neki_sidecar_pool_connections_active \| planetscale_neki_sidecar_pool_connections_available \| planetscale_neki_sidecar_pool_connections_in_use \| planetscale_neki_sidecar_pool_connections_waiting \| planetscale_neki_sidecar_pool_wait_time_avg \| planetscale_neki_sidecar_pool_waits_rate \| planetscale_pgbouncer_current_connections \| planetscale_pgbouncer_pools_client \| planetscale_pgbouncer_pools_server \| planetscale_pods_container_ooms \| planetscale_pods_container_restarts \| planetscale_pods_container_waiting_reason \| planetscale_pods_cpu_util_percentages \| planetscale_pods_iops_total \| planetscale_pods_mem_util_percentages \| planetscale_primary_memory_active_cache_bytes \| planetscale_primary_memory_inactive_cache_bytes \| planetscale_primary_memory_mmap_bytes \| planetscale_primary_memory_rss_bytes \| planetscale_primary_pgbouncer_cpu_util_percentages \| planetscale_primary_pgbouncer_mem_util_percentages \| planetscale_primary_pods_cpu_util_percentages \| planetscale_primary_pods_iops_total \| planetscale_primary_pods_mem_util_percentages \| planetscale_primary_pods_status_phase \| planetscale_primary_postgres_connection_state \| planetscale_primary_postgres_locks \| planetscale_primary_storage_usage \| planetscale_primary_storage_usage_bytes \| planetscale_primary_volume_usage_percentages \| planetscale_primary_xact_commit_rate \| planetscale_replica_lag_seconds \| planetscale_replica_memory_active_cache_bytes \| planetscale_replica_memory_inactive_cache_bytes \| planetscale_replica_memory_mmap_bytes \| planetscale_replica_memory_rss_bytes \| planetscale_replica_pgbouncer_cpu_util_percentages \| planetscale_replica_pgbouncer_current_connections \| planetscale_replica_pgbouncer_mem_util_percentages \| planetscale_replica_pods_cpu_util_percentages \| planetscale_replica_pods_iops_total \| planetscale_replica_pods_mem_util_percentages \| planetscale_replica_pods_status_phase \| planetscale_replica_postgres_connection_state \| planetscale_replica_postgres_locks \| planetscale_replica_storage_usage_bytes \| planetscale_replica_volume_usage_percentages \| planetscale_replication_slot_max_wal_retained_bytes \| planetscale_replication_slots_lost \| planetscale_settings_max_slot_wal_keep_size_bytes \| planetscale_storage_usage_bytes \| planetscale_volume_usage_percentages \| planetscale_wal_archiver_failed_rate \| planetscale_wal_archiver_lag_bytes \| planetscale_wal_archiver_last_age_succeeded \| planetscale_wal_archiver_succeeded_rate \| planetscale_wal_size_bytes \| queries \| query_errors \| rows_affected_per_query \| rows_read \| rows_read_per_query \| rows_read_per_returned \| rows_returned \| rows_returned_per_query \| rows_written \| storage_per_table \| total_duration_millis \| traffic_control_throttled \| traffic_control_warnings \| violations \| vtgate_cpu_avg_by_az \| vtgate_cpu_by_az \| vtgate_latency_p50 \| vtgate_latency_p95 \| vtgate_memory_avg_by_az \| vtgate_memory_by_az \| vtgate_requests)[]` | No | Metric names to retrieve. Pass as `metrics[]=name` (repeat for multiple), `metrics=name`, or a comma-separated list (`metrics=name,other`). Time range is `period` (for example `15m`) or ISO 8601 `from`/`to`. |
+| `period` | `15m \| 1h \| 3h \| 6h \| 12h \| 1d \| 2d \| 7d \| 8d` | No | Named time period to retrieve. Defaults to 12h. |
+| `from` | `string` | No | Start of a custom time range as an ISO 8601 timestamp |
+| `to` | `string` | No | End of a custom time range as an ISO 8601 timestamp |
+| `steps` | `number` | No | Number of data points to return |
+| `tablet_type` | `primary \| replica \| rdonly` | No | Filter by tablet type |
+| `keyspace` | `string` | No | Filter by keyspace |
+| `shard` | `string` | No | Filter by shard |
+| `shard_config_profile` | `string` | No | Filter by configuration profile name |
+| `router` | `string` | No | Filter by router |
+| `role` | `string` | No | Filter by Postgres role |
+| `container` | `string` | No | Filter by container |
+| `pod` | `string` | No | Filter by pod |
+| `pods` | `string[]` | No | Filter by pods |
+| `query_ids` | `string[]` | No | Filter by query pattern IDs |
+| `fingerprint` | `string` | No | Filter by query fingerprint |
+| `budget_id` | `string` | No | Filter by traffic budget ID |
+| `rule_id` | `string` | No | Filter by traffic rule ID |
+| `q` | `string` | No | Filter by search terms |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | The metrics response type |
+| `start_date` | `string \| null` | No | The start of the time range for the metric series |
+| `end_date` | `string \| null` | No | The end of the time range for the metric series |
+| `interval` | `number \| null` | No | The step interval in seconds between data points |
+| `series` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="series full type">
+
+```text
+{
+  type?: string | null,
+  metric?: string | null,
+  label?: string | null,
+  labels?: {
+  } | null,
+  points?: number[][] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBranchQueryMetrics
+
+`metrics.getBranchQueryMetrics`
+
+Get time-series metrics for SQL queries.
+
+**Risk:** `read`
+
+```ts
+await corsair.planetscale.api.metrics.getBranchQueryMetrics({ organization: 'myorg', database: 'bookstore', branch: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+| `metrics` | `(avg_parallel_workers \| avg_shard_queries \| block_cache_hit_ratio \| blocks_dirtied \| blocks_hit \| blocks_read \| blocks_written \| cpu_duration_millis \| egress_bytes \| egress_bytes_per_query \| index_usage_percent \| ingress_bytes \| ingress_bytes_per_query \| io_duration_millis \| latency_max \| latency_min \| latency_p50 \| latency_p95 \| latency_p99 \| latency_p999 \| max_egress_bytes \| max_ingress_bytes \| max_shard_queries \| plan_change_score \| queries \| query_errors \| routing_index_usage_percent \| rows_affected_per_query \| rows_read \| rows_read_per_query \| rows_read_per_returned \| rows_returned \| rows_returned_per_query \| rows_written \| total_duration_millis \| traffic_control_throttled \| traffic_control_warnings)[]` | No | Metric names to retrieve. Pass as `metrics[]=name` (repeat for multiple), `metrics=name`, or a comma-separated list (`metrics=name,other`). Time range is `period` (for example `15m`) or ISO 8601 `from`/`to`. |
+| `query_ids` | `string[]` | No | Query pattern IDs to retrieve metrics for |
+| `fingerprint` | `string` | No | Filter by query fingerprint |
+| `keyspace` | `string` | No | Keyspace for the query fingerprint |
+| `period` | `15m \| 1h \| 3h \| 6h \| 12h \| 1d \| 2d \| 7d \| 8d` | No | Named time period to retrieve. Defaults to 12h. |
+| `from` | `string` | No | Start of a custom time range as an ISO 8601 timestamp |
+| `to` | `string` | No | End of a custom time range as an ISO 8601 timestamp |
+| `steps` | `number` | No | Number of data points to return |
+| `tablet_type` | `primary \| replica \| rdonly` | No | Filter by tablet type |
+| `budget_id` | `string` | No | Filter by traffic budget ID |
+| `rule_id` | `string` | No | Filter by traffic rule ID |
+| `q` | `string` | No | Filter by search terms |
+| `per_page` | `number` | No | Without `query_ids` or `fingerprint`, retrieve metrics for the top query patterns that the branch insights list returns for the same `per_page`, `sort`, `dir`, `type`, time range, and filters |
+| `sort` | `keyspace \| query \| lastRun \| count \| errorCount \| rowsRead \| rowsAffected \| rowsReturned \| rowsReadPerReturned \| rowsReadPerQuery \| rowsReturnedPerQuery \| rowsAffectedPerQuery \| totalTime \| cpuTime \| ioTime \| sumShardQueries \| maxShardQueries \| avgShardQueries \| avgParallelWorkers \| table \| qualifiedTable \| tableKeyspace \| indexes \| routingIndexes \| p50Latency \| p99Latency \| maxLatency \| percentTime \| percentCpuTime \| percentIoTime \| egressBytes \| egressBytesPerQuery \| maxEgressBytes \| ingressBytes \| ingressBytesPerQuery \| maxIngressBytes \| blocksRead \| blocksHit \| blockCacheHitRatio \| blocksDirtied \| blocksWritten \| trafficControlWarnings \| trafficControlThrottled \| trafficControlChecked \| trafficControlBudgetsUsed` | No | Field to rank query patterns by, with `per_page` |
+| `dir` | `asc \| desc` | No | Direction to rank query patterns in, with `per_page` |
+| `type` | `SELECT \| INSERT \| UPDATE \| DELETE` | No | Filter ranked query patterns by statement type, with `per_page` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | The metrics response type |
+| `start_date` | `string \| null` | No | The start of the time range for the metric series |
+| `end_date` | `string \| null` | No | The end of the time range for the metric series |
+| `interval` | `number \| null` | No | The step interval in seconds between data points |
+| `series` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="series full type">
+
+```text
+{
+  type?: string | null,
+  metric?: string | null,
+  label?: string | null,
+  labels?: {
+  } | null,
+  points?: number[][] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBranchTableMetrics
+
+`metrics.getBranchTableMetrics`
+
+Get table storage metrics.
+
+**Risk:** `read`
+
+```ts
+await corsair.planetscale.api.metrics.getBranchTableMetrics({ organization: 'myorg', database: 'bookstore', branch: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PlanetScale accepted the call; it answered with no body. |
+
+
+
+---
+
+## getBranchTagMetrics
+
+`metrics.getBranchTagMetrics`
+
+Get time-series metrics grouped by query tags.
+
+**Risk:** `read`
+
+```ts
+await corsair.planetscale.api.metrics.getBranchTagMetrics({ organization: 'myorg', database: 'bookstore', branch: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+| `metrics` | `(avg_parallel_workers \| avg_shard_queries \| block_cache_hit_ratio \| blocks_dirtied \| blocks_hit \| blocks_read \| blocks_written \| cpu_duration_millis \| egress_bytes \| egress_bytes_per_query \| ingress_bytes \| ingress_bytes_per_query \| io_duration_millis \| latency_max \| latency_min \| latency_p50 \| latency_p95 \| latency_p99 \| latency_p999 \| max_egress_bytes \| max_ingress_bytes \| max_shard_queries \| queries \| query_errors \| rows_affected_per_query \| rows_read \| rows_read_per_query \| rows_read_per_returned \| rows_returned \| rows_returned_per_query \| rows_written \| total_duration_millis \| traffic_control_throttled \| traffic_control_warnings)[]` | No | Metric names to retrieve. Pass as `metrics[]=name` (repeat for multiple), `metrics=name`, or a comma-separated list (`metrics=name,other`). Time range is `period` (for example `15m`) or ISO 8601 `from`/`to`. |
+| `tag_sets` | `string[]` | No | Tag sets to retrieve metrics for |
+| `period` | `15m \| 1h \| 3h \| 6h \| 12h \| 1d \| 2d \| 7d \| 8d` | No | Named time period to retrieve. Defaults to 12h. |
+| `from` | `string` | No | Start of a custom time range as an ISO 8601 timestamp |
+| `to` | `string` | No | End of a custom time range as an ISO 8601 timestamp |
+| `steps` | `number` | No | Number of data points to return |
+| `tablet_type` | `primary \| replica \| rdonly` | No | Filter by tablet type |
+| `budget_id` | `string` | No | Filter by traffic budget ID |
+| `rule_id` | `string` | No | Filter by traffic rule ID |
+| `q` | `string` | No | Filter by search terms |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | The metrics response type |
+| `start_date` | `string \| null` | No | The start of the time range for the metric series |
+| `end_date` | `string \| null` | No | The end of the time range for the metric series |
+| `interval` | `number \| null` | No | The step interval in seconds between data points |
+| `series` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="series full type">
+
+```text
+{
+  type?: string | null,
+  metric?: string | null,
+  label?: string | null,
+  labels?: {
+  } | null,
+  points?: number[][] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInstantBranchMetrics
+
+`metrics.getInstantBranchMetrics`
+
+Get current metric values.
+
+**Risk:** `read`
+
+```ts
+await corsair.planetscale.api.metrics.getInstantBranchMetrics({ organization: 'myorg', database: 'bookstore', branch: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+| `metrics` | `(planetscale_backup_fetch_percent \| planetscale_backup_restore_active \| planetscale_dedicated_pgbouncer_cpu_usage \| planetscale_dedicated_pgbouncer_current_client_connections \| planetscale_dedicated_pgbouncer_current_connections \| planetscale_dedicated_pgbouncer_current_server_connections \| planetscale_dedicated_pgbouncer_max_connections \| planetscale_dedicated_pgbouncer_memory_usage \| planetscale_pgbouncer_current_client_connections \| planetscale_pgbouncer_current_server_connections \| planetscale_pgbouncer_settings_max_client_conn \| planetscale_postgres_connection_state \| planetscale_postgres_settings_max_connections \| planetscale_postgres_settings_max_wal_size_bytes \| planetscale_volume_capacity_bytes \| planetscale_volume_disk_usage_bytes \| planetscale_volume_usage_percentage)[]` | No | Metric names to retrieve. Pass as `metrics[]=name` (repeat for multiple), `metrics=name`, or a comma-separated list (`metrics=name,other`). |
+| `role` | `string` | No | Filter by Postgres role |
+| `shard` | `string` | No | Filter by shard |
+| `shard_config_profile` | `string` | No | Filter by configuration profile name |
+| `container` | `string` | No | Filter by container |
+| `pod` | `string` | No | Filter by pod |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | The metrics response type |
+| `branch` | `object \| null` | No | — |
+| `metrics` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="branch full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metrics full type">
+
+```text
+{
+  metric?: string | null,
+  label?: string | null,
+  values?: {
+    pod?: string | null,
+    role?: string | null,
+    value?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInstantTabletMetrics
+
+`metrics.getInstantTabletMetrics`
+
+Get current tablet metrics.
+
+**Risk:** `read`
+
+```ts
+await corsair.planetscale.api.metrics.getInstantTabletMetrics({ organization: 'myorg', database: 'bookstore', branch: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+| `metrics` | `(replication_lag \| primary_cpu_usage \| primary_memory_usage \| vtgate_cpu_usage \| vtgate_memory_usage)[]` | No | Metric names to retrieve. Pass as `metrics[]=name` (repeat for multiple), `metrics=name`, or a comma-separated list (`metrics=name,other`). |
+| `keyspace` | `string` | No | Filter by keyspace |
+| `shard` | `string` | No | Filter by shard |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | The metrics response type |
+| `branch` | `object \| null` | No | — |
+| `metrics` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="branch full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metrics full type">
+
+```text
+{
+  metric?: string | null,
+  label?: string | null,
+  values?: {
+    pod?: string | null,
+    role?: string | null,
+    value?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTabletMetrics
+
+`metrics.getTabletMetrics`
+
+Get time-series tablet metrics.
+
+**Risk:** `read`
+
+```ts
+await corsair.planetscale.api.metrics.getTabletMetrics({ organization: 'myorg', database: 'bookstore', branch: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+| `metrics` | `(replication_lag \| vreplication_lag \| pod_cpu_usage \| pod_memory_usage \| pod_queries \| pod_rows_read \| pod_iops \| pod_ooms \| primary_cpu_usage \| primary_memory_usage \| primary_iops \| primary_queries \| primary_rows_read \| primary_rows_written \| shard_storage_usage \| shard_storage_available)[]` | No | Metric names to retrieve. Pass as `metrics[]=name` (repeat for multiple), `metrics=name`, or a comma-separated list (`metrics=name,other`). Time range is `period` (for example `15m`) or ISO 8601 `from`/`to`. |
+| `period` | `15m \| 1h \| 3h \| 6h \| 12h \| 1d \| 2d \| 7d \| 8d` | No | Named time period to retrieve. Defaults to 12h. |
+| `from` | `string` | No | Start of a custom time range as an ISO 8601 timestamp |
+| `to` | `string` | No | End of a custom time range as an ISO 8601 timestamp |
+| `steps` | `number` | No | Number of data points to return |
+| `keyspace` | `string` | No | Filter by keyspace |
+| `shard` | `string` | No | Filter by shard |
+| `pod` | `string` | No | Filter by pod |
+| `workflow` | `string` | No | Filter by workflow name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | The metrics response type |
+| `start_date` | `string \| null` | No | The start of the time range for the metric series |
+| `end_date` | `string \| null` | No | The end of the time range for the metric series |
+| `interval` | `number \| null` | No | The step interval in seconds between data points |
+| `series` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="series full type">
+
+```text
+{
+  type?: string | null,
+  metric?: string | null,
+  label?: string | null,
+  labels?: {
+  } | null,
+  points?: number[][] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

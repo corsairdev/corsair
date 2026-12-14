@@ -1,0 +1,109 @@
+---
+title: "Affinity API: Users"
+sidebarTitle: "Users"
+description: "Affinity API reference for Users: 2 `affinity.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Affinity API reference](/plugins/affinity/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`users.get`
+
+(Beta) Returns information about a single internal User, including name, primary email address, all email addresses, photo URL, account status, and account role. The `userId` path parameter is the same identifier as the User's corresponding Person ID — every internal User has a matching Person record, and they share the same numeric ID. You can use a Person ID returned from any Persons endpoint here, and vice versa. The `emailAddresses` and `role` properties are only returned to callers with the "Manage Users" permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.users.get({ userId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The user's unique identifier |
+| `firstName` | `string \| null` | No | The user's first name |
+| `lastName` | `string \| null \| null` | No | The user's last name |
+| `primaryEmailAddress` | `string \| null \| null` | No | The user's primary email address |
+| `emailAddresses` | `string[] \| null` | No | All of the user's email addresses. Only returned when the authenticated user has the "Manage Users" [permission](/pages/external-api-v2/permissions). |
+| `photoUrl` | `string \| null \| null` | No | URL of the user's profile photo |
+| `status` | `string \| null` | No | The user's account status. - `active`: the user can sign in and use Affinity. - `invited`: the user has been invited to the product but has not yet accepted the invitation and thus cannot have taken any actions. - `deactivated`: the user was once active but has been deactivated and can no longer use the product. |
+| `role` | `string \| null` | No | The user's account role. Only returned when the authenticated user has the "Manage Users" [permission](/pages/external-api-v2/permissions). |
+
+
+
+---
+
+## list
+
+`users.list`
+
+(Beta) Paginate through internal Users in your organization. Returns information about each User, including name, primary email address, all email addresses, photo URL, account status, and account role. The `emailAddresses` and `role` properties are only returned to callers with the "Manage Users" permission. Use the optional `term` parameter to filter by first name, last name, or primary email address. You can also filter users using the `filter` query parameter. The filter parameter is a string that you can specify conditions based on the following properties.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor for the next or previous page |
+| `limit` | `number` | No | Number of items to include in the page |
+| `term` | `string` | No | Case-insensitive search across first name, last name, and primary email address. Returns users matching the term as a substring. |
+| `filter` | `string` | No | Filter options |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | A page of UserData results |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  firstName?: string | null,
+  lastName?: string | null | null,
+  primaryEmailAddress?: string | null | null,
+  emailAddresses?: string[] | null,
+  photoUrl?: string | null | null,
+  status?: string | null,
+  role?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  prevUrl?: string | null | null,
+  nextUrl?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,2024 @@
+---
+title: "Amazon Selling Partner API: Shipping"
+sidebarTitle: "Shipping"
+description: "Amazon Selling Partner API reference for Shipping: 19 `amazonsellingpartner.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelShipment
+
+`shipping.cancelShipment`
+
+Cancels a purchased shipment. Returns an empty object if the shipment is successfully cancelled. Cancels a purchased label; the shipment can no longer ship with it. Amazon allows cancelShipment 80 calls a second (burst 100).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.shipping.cancelShipment({ shipmentId: '89108749065090' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string` | Yes | The shipment identifier originally returned by the purchaseShipment operation. |
+| `shippingBusinessId` | `AmazonShipping_US \| AmazonShipping_IN \| AmazonShipping_UK \| AmazonShipping_UAE \| AmazonShipping_SA \| AmazonShipping_EG \| AmazonShipping_IT \| AmazonShipping_ES \| AmazonShipping_FR \| AmazonShipping_JP` | No | Amazon shipping business to assume for this request. The default is AmazonShipping_UK. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `Record<string, any> \| null` | No | The payload for the cancelShipment operation. |
+
+
+
+---
+
+## createClaim
+
+`shipping.createClaim`
+
+This API will be used to create claim for single eligible shipment. Body: trackingId (required), declaredValue, claimReason (required), isReplacementPackageSent, proofs, settlementType (required). Files a claim with the carrier for a lost or damaged shipment. Amazon allows createClaim 80 calls a second (burst 100).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.shipping.createClaim({ trackingId: '1Z999AA10123456784', claimReason: 'LOST_IN_TRANSIT', settlementType: 'REFUND' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shippingBusinessId` | `AmazonShipping_US \| AmazonShipping_IN \| AmazonShipping_UK \| AmazonShipping_UAE \| AmazonShipping_SA \| AmazonShipping_EG \| AmazonShipping_IT \| AmazonShipping_ES \| AmazonShipping_FR \| AmazonShipping_JP` | No | Amazon shipping business to assume for this request. The default is AmazonShipping_UK. |
+| `trackingId` | `string` | Yes | The carrier generated identifier for a package in a purchased shipment. |
+| `declaredValue` | `object` | No | This is required for off-Amazon shipments to determine value of shipments |
+| `claimReason` | `LOST_IN_TRANSIT \| DAMAGED_IN_TRANSIT \| DELIVERED_NOT_RECEIVED \| ITEM_MISSING_SWITCHEROO \| COD_ABUSE` | Yes | The reason for which shipper is filing the claim for a particular shipment. |
+| `isReplacementPackageSent` | `boolean` | No | Applicable for only On Amazon shipments to identify if replacement was sent |
+| `proofs` | `string[]` | No | A list of proof URLs for a claim. Basic URL validation will happen for each URLs present in the list |
+| `settlementType` | `REFUND \| CERTIFICATE_OF_FACT` | Yes | Type of settlement the shipper wants to receive for a particular shipment. |
+
+<AccordionGroup>
+<Accordion title="declaredValue full type">
+
+```text
+{
+  value: number,
+  unit: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `claimId` | `string \| null` | No | The claim identifier originally returned by the createClaim operation. |
+
+
+
+---
+
+## directPurchaseShipment
+
+`shipping.directPurchaseShipment`
+
+Purchases the shipping service for a shipment using the best fit service offering. Returns purchase related details and documents. Body: shipTo, shipFrom, returnTo, packages, channelDetails (required), labelSpecifications. Buys a shipping label at the best-fit rate and charges the seller. Amazon allows directPurchaseShipment 80 calls a second (burst 100).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.shipping.directPurchaseShipment({
+	channelDetails: { channelType: 'AMAZON' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | A unique value which the server uses to recognize subsequent retries of the same request. |
+| `locale` | `string` | No | The IETF Language Tag. Note that this only supports the primary language subtag with one secondary language subtag (i.e. en-US, fr-CA). The secondary language subtag is almost always a regional designation. This does not support additional subtags beyond the primary and secondary language subtags. |
+| `shippingBusinessId` | `AmazonShipping_US \| AmazonShipping_IN \| AmazonShipping_UK \| AmazonShipping_UAE \| AmazonShipping_SA \| AmazonShipping_EG \| AmazonShipping_IT \| AmazonShipping_ES \| AmazonShipping_FR \| AmazonShipping_JP` | No | Amazon shipping business to assume for this request. The default is AmazonShipping_UK. |
+| `shipTo` | `object` | No | The address where the shipment will be delivered. For vendor orders, shipTo information is pulled directly from the Amazon order. |
+| `shipFrom` | `object` | No | The address where the package will be picked up. |
+| `returnTo` | `object` | No | The address where the package will be returned if it cannot be delivered. |
+| `packages` | `object[]` | No | A list of packages to be shipped through a shipping service offering. |
+| `channelDetails` | `object` | Yes | Shipment source channel related information. |
+| `labelSpecifications` | `object` | No | The document (label) specifications requested. The default label returned is PNG DPI 203 4x6 if no label specification is provided. Requesting an invalid file format results in a failure. |
+
+<AccordionGroup>
+<Accordion title="shipTo full type">
+
+```text
+{
+  name: string,
+  addressLine1: string,
+  addressLine2?: string,
+  addressLine3?: string,
+  companyName?: string,
+  stateOrRegion: string,
+  city: string,
+  countryCode: string,
+  postalCode: string,
+  email?: string,
+  phoneNumber?: string,
+  geocode?: {
+    latitude?: string,
+    longitude?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="shipFrom full type">
+
+```text
+{
+  name: string,
+  addressLine1: string,
+  addressLine2?: string,
+  addressLine3?: string,
+  companyName?: string,
+  stateOrRegion: string,
+  city: string,
+  countryCode: string,
+  postalCode: string,
+  email?: string,
+  phoneNumber?: string,
+  geocode?: {
+    latitude?: string,
+    longitude?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="returnTo full type">
+
+```text
+{
+  name: string,
+  addressLine1: string,
+  addressLine2?: string,
+  addressLine3?: string,
+  companyName?: string,
+  stateOrRegion: string,
+  city: string,
+  countryCode: string,
+  postalCode: string,
+  email?: string,
+  phoneNumber?: string,
+  geocode?: {
+    latitude?: string,
+    longitude?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="packages full type">
+
+```text
+{
+  dimensions: {
+    length: number,
+    width: number,
+    height: number,
+    unit: INCH | CENTIMETER
+  },
+  weight: {
+    unit: GRAM | KILOGRAM | OUNCE | POUND,
+    value: number
+  },
+  insuredValue: {
+    value: number,
+    unit: string
+  },
+  isHazmat?: boolean,
+  sellerDisplayName?: string,
+  charges?: {
+    amount?: {
+      value: number,
+      unit: string
+    },
+    chargeType?: TAX | DISCOUNT
+  }[],
+  packageClientReferenceId: string,
+  items: {
+    itemValue?: {
+      value: number,
+      unit: string
+    },
+    description?: string,
+    itemIdentifier?: string,
+    quantity: number,
+    weight?: {
+      unit: GRAM | KILOGRAM | OUNCE | POUND,
+      value: number
+    },
+    liquidVolume?: {
+      unit: ML | L | FL_OZ | GAL | PT | QT | C,
+      value: number
+    },
+    isHazmat?: boolean,
+    dangerousGoodsDetails?: {
+      unitedNationsRegulatoryId?: string,
+      transportationRegulatoryClass?: string,
+      packingGroup?: I | II | III,
+      packingInstruction?: PI965_SECTION_IA | PI965_SECTION_IB | PI965_SECTION_II | PI966_SECTION_I | PI966_SECTION_II | PI967_SECTION_I | PI967_SECTION_II | PI968_SECTION_IA | PI968_SECTION_IB | PI969_SECTION_I | PI969_SECTION_II | PI970_SECTION_I | PI970_SECTION_II
+    },
+    productType?: string,
+    invoiceDetails?: {
+      invoiceNumber?: string,
+      invoiceDate?: string
+    },
+    serialNumbers?: string[],
+    directFulfillmentItemIdentifiers?: {
+      lineItemID: string,
+      pieceNumber?: string
+    }
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="channelDetails full type">
+
+```text
+{
+  channelType: AMAZON | EXTERNAL,
+  amazonOrderDetails?: {
+    orderId: string
+  },
+  amazonShipmentDetails?: {
+    shipmentId: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="labelSpecifications full type">
+
+```text
+{
+  format: PDF | PNG | ZPL,
+  size: {
+    width: number,
+    length: number,
+    unit: INCH | CENTIMETER
+  },
+  dpi?: number,
+  pageLayout?: string,
+  needFileJoining: boolean,
+  requestedDocumentTypes: (PACKSLIP | LABEL | RECEIPT | CUSTOM_FORM)[],
+  requestedLabelCustomization?: {
+    requestAttributes?: (PACKAGE_CLIENT_REFERENCE_ID | SELLER_DISPLAY_NAME | COLLECT_ON_DELIVERY_AMOUNT)[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the directPurchaseShipment operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  shipmentId?: string | null,
+  packageDocumentDetailList?: {
+    packageClientReferenceId?: string | null,
+    packageDocuments?: {
+      type?: string | null,
+      format?: string | null,
+      contents?: string | null
+    }[] | null,
+    trackingId?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateCollectionForm
+
+`shipping.generateCollectionForm`
+
+This API Call to generate the collection form. Body: clientReferenceDetails, carrierId (required), shipFromAddress. Amazon allows generateCollectionForm 80 calls a second (burst 100).
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.shipping.generateCollectionForm({ carrierId: 'UPS' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | A unique value which the server uses to recognize subsequent retries of the same request. |
+| `shippingBusinessId` | `AmazonShipping_US \| AmazonShipping_IN \| AmazonShipping_UK \| AmazonShipping_UAE \| AmazonShipping_SA \| AmazonShipping_EG \| AmazonShipping_IT \| AmazonShipping_ES \| AmazonShipping_FR \| AmazonShipping_JP` | No | Amazon shipping business to assume for this request. The default is AmazonShipping_UK. |
+| `clientReferenceDetails` | `object[]` | No | Object to pass additional information about the MCI Integrator shipperType: List of ClientReferenceDetail |
+| `carrierId` | `string` | Yes | The carrier identifier for the offering, provided by the carrier. |
+| `shipFromAddress` | `object` | No | The address. |
+
+<AccordionGroup>
+<Accordion title="clientReferenceDetails full type">
+
+```text
+{
+  clientReferenceType: IntegratorShipperId | IntegratorMerchantId,
+  clientReferenceId: string
+}[]
+```
+</Accordion>
+
+<Accordion title="shipFromAddress full type">
+
+```text
+{
+  name: string,
+  addressLine1: string,
+  addressLine2?: string,
+  addressLine3?: string,
+  companyName?: string,
+  stateOrRegion: string,
+  city: string,
+  countryCode: string,
+  postalCode: string,
+  email?: string,
+  phoneNumber?: string,
+  geocode?: {
+    latitude?: string,
+    longitude?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionsFormDocument` | `object \| null` | No | Collection Form Document Details |
+
+<AccordionGroup>
+<Accordion title="collectionsFormDocument full type">
+
+```text
+{
+  base64EncodedContent?: string | null,
+  documentFormat?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAccessPoints
+
+`shipping.getAccessPoints`
+
+Returns a list of access points in proximity of input postal code. Query: accessPointTypes (required), countryCode (required), postalCode (required). Amazon allows getAccessPoints 80 calls a second (burst 100).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.shipping.getAccessPoints({
+	accessPointTypes: ['HELIX'],
+	countryCode: 'US',
+	postalCode: '98109',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accessPointTypes` | `(HELIX \| CAMPUS_LOCKER \| OMNI_LOCKER \| ODIN_LOCKER \| DOBBY_LOCKER \| CORE_LOCKER \| 3P \| CAMPUS_ROOM)[]` | Yes | Access point types |
+| `countryCode` | `string` | Yes | Country code for access point |
+| `postalCode` | `string` | Yes | postal code for access point |
+| `shippingBusinessId` | `AmazonShipping_US \| AmazonShipping_IN \| AmazonShipping_UK \| AmazonShipping_UAE \| AmazonShipping_SA \| AmazonShipping_EG \| AmazonShipping_IT \| AmazonShipping_ES \| AmazonShipping_FR \| AmazonShipping_JP` | No | Amazon shipping business to assume for this request. The default is AmazonShipping_UK. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the GetAccessPoints API. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  accessPointsMap?: Record<string, {
+    accessPointId?: string | null,
+    name?: string | null,
+    timezone?: string | null,
+    type?: string | null,
+    accessibilityAttributes?: {
+      distance?: string | null,
+      driveTime?: number | null
+    } | null,
+    address?: {
+      name?: string | null,
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      addressLine3?: string | null,
+      companyName?: string | null,
+      stateOrRegion?: string | null,
+      city?: string | null,
+      countryCode?: string | null,
+      postalCode?: string | null,
+      email?: string | null,
+      phoneNumber?: string | null,
+      geocode?: {
+        latitude?: string | null,
+        longitude?: string | null
+      } | null
+    } | null,
+    exceptionOperatingHours?: {
+      dateRange?: {
+        startDate?: string | null,
+        endDate?: string | null
+      } | null,
+      operatingHours?: {
+        closingTime?: {
+          hourOfDay?: number | null,
+          minuteOfHour?: number | null,
+          secondOfMinute?: number | null
+        } | null,
+        openingTime?: {
+          hourOfDay?: number | null,
+          minuteOfHour?: number | null,
+          secondOfMinute?: number | null
+        } | null,
+        midDayClosures?: {
+          hourOfDay?: number | null,
+          minuteOfHour?: number | null,
+          secondOfMinute?: number | null
+        }[] | null
+      } | null
+    }[] | null,
+    assistanceType?: string | null,
+    score?: string | null,
+    standardOperatingHours?: Record<string, {
+      closingTime?: {
+        hourOfDay?: number | null,
+        minuteOfHour?: number | null,
+        secondOfMinute?: number | null
+      } | null,
+      openingTime?: {
+        hourOfDay?: number | null,
+        minuteOfHour?: number | null,
+        secondOfMinute?: number | null
+      } | null,
+      midDayClosures?: {
+        hourOfDay?: number | null,
+        minuteOfHour?: number | null,
+        secondOfMinute?: number | null
+      }[] | null
+    }> | null
+  }[]> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAdditionalInputs
+
+`shipping.getAdditionalInputs`
+
+Returns the JSON schema to use for providing additional inputs when needed to purchase a shipping offering. Call the getAdditionalInputs operation when the response to a previous call to the getRates operation indicates that additional inputs are required for the rate (shipping offering) that you want to purchase. Query: requestToken (required), rateId (required). Amazon allows getAdditionalInputs 80 calls a second (burst 100).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.shipping.getAdditionalInputs({ requestToken: 'amzn1.rq.3c8e1f2a9b7d', rateId: 'rate-8a1f0c42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestToken` | `string` | Yes | The request token returned in the response to the getRates operation. |
+| `rateId` | `string` | Yes | The rate identifier for the shipping offering (rate) returned in the response to the getRates operation. |
+| `shippingBusinessId` | `AmazonShipping_US \| AmazonShipping_IN \| AmazonShipping_UK \| AmazonShipping_UAE \| AmazonShipping_SA \| AmazonShipping_EG \| AmazonShipping_IT \| AmazonShipping_ES \| AmazonShipping_FR \| AmazonShipping_JP` | No | Amazon shipping business to assume for this request. The default is AmazonShipping_UK. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `Record<string, any> \| null` | No | The JSON schema to use to provide additional inputs when required to purchase a shipping offering. |
+
+
+
+---
+
+## getCarrierAccountFormInputs
+
+`shipping.getCarrierAccountFormInputs`
+
+This API will return a list of input schema required to register a shipper account with the carrier. Amazon allows getCarrierAccountFormInputs 80 calls a second (burst 100).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.shipping.getCarrierAccountFormInputs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shippingBusinessId` | `AmazonShipping_US \| AmazonShipping_IN \| AmazonShipping_UK \| AmazonShipping_UAE \| AmazonShipping_SA \| AmazonShipping_EG \| AmazonShipping_IT \| AmazonShipping_ES \| AmazonShipping_FR \| AmazonShipping_JP` | No | Amazon shipping business to assume for this request. The default is AmazonShipping_UK. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkableCarriersList` | `object[] \| null` | No | A list of LinkableCarrier |
+
+<AccordionGroup>
+<Accordion title="linkableCarriersList full type">
+
+```text
+{
+  carrierId?: string | null,
+  linkableAccountTypes?: {
+    accountType?: string | null,
+    carrierAccountInputs?: {
+      descriptionLocalizationKey?: string | null,
+      name?: string | null,
+      groupName?: string | null,
+      inputType?: string | null,
+      isMandatory?: boolean | null,
+      isConfidential?: boolean | null,
+      isHidden?: boolean | null,
+      validationMetadata?: {
+        errorMessage?: string | null,
+        validationStrategy?: string | null,
+        value?: string | null
+      }[] | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCarrierAccounts
+
+`shipping.getCarrierAccounts`
+
+This API will return Get all carrier accounts for a merchant. Body: clientReferenceDetails. Amazon allows getCarrierAccounts 80 calls a second (burst 100).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.shipping.getCarrierAccounts({
+	clientReferenceDetails: [{ clientReferenceType: 'IntegratorShipperId', clientReferenceId: 'NW-SHIPPER-01' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shippingBusinessId` | `AmazonShipping_US \| AmazonShipping_IN \| AmazonShipping_UK \| AmazonShipping_UAE \| AmazonShipping_SA \| AmazonShipping_EG \| AmazonShipping_IT \| AmazonShipping_ES \| AmazonShipping_FR \| AmazonShipping_JP` | No | Amazon shipping business to assume for this request. The default is AmazonShipping_UK. |
+| `clientReferenceDetails` | `object[]` | No | Object to pass additional information about the MCI Integrator shipperType: List of ClientReferenceDetail |
+
+<AccordionGroup>
+<Accordion title="clientReferenceDetails full type">
+
+```text
+{
+  clientReferenceType: IntegratorShipperId | IntegratorMerchantId,
+  clientReferenceId: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activeAccounts` | `object[] \| null` | No | A list of ActiveAccount |
+
+<AccordionGroup>
+<Accordion title="activeAccounts full type">
+
+```text
+{
+  accountId?: string | null,
+  carrierId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCollectionForm
+
+`shipping.getCollectionForm`
+
+This API reprint a collection form. Amazon allows getCollectionForm 80 calls a second (burst 100).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.shipping.getCollectionForm({ collectionFormId: 'cf-20261205-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionFormId` | `string` | Yes | collection form Id to reprint a collection. |
+| `shippingBusinessId` | `AmazonShipping_US \| AmazonShipping_IN \| AmazonShipping_UK \| AmazonShipping_UAE \| AmazonShipping_SA \| AmazonShipping_EG \| AmazonShipping_IT \| AmazonShipping_ES \| AmazonShipping_FR \| AmazonShipping_JP` | No | Amazon shipping business to assume for this request. The default is AmazonShipping_UK. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionsFormDocument` | `object \| null` | No | Collection Form Document Details |
+
+<AccordionGroup>
+<Accordion title="collectionsFormDocument full type">
+
+```text
+{
+  base64EncodedContent?: string | null,
+  documentFormat?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCollectionFormHistory
+
+`shipping.getCollectionFormHistory`
+
+This API Call to get the history of the previously generated collection forms. Body: clientReferenceDetails, maxResults, carrierId, shipFromAddress, dateRange. Amazon allows getCollectionFormHistory 80 calls a second (burst 100).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.shipping.getCollectionFormHistory({ carrierId: 'UPS' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shippingBusinessId` | `AmazonShipping_US \| AmazonShipping_IN \| AmazonShipping_UK \| AmazonShipping_UAE \| AmazonShipping_SA \| AmazonShipping_EG \| AmazonShipping_IT \| AmazonShipping_ES \| AmazonShipping_FR \| AmazonShipping_JP` | No | Amazon shipping business to assume for this request. The default is AmazonShipping_UK. |
+| `clientReferenceDetails` | `object[]` | No | Object to pass additional information about the MCI Integrator shipperType: List of ClientReferenceDetail |
+| `maxResults` | `number` | No | max Number of Results for query . |
+| `carrierId` | `string` | No | The carrier identifier for the offering, provided by the carrier. |
+| `shipFromAddress` | `object` | No | The address. |
+| `dateRange` | `object` | No | Date Range for query the results. |
+
+<AccordionGroup>
+<Accordion title="clientReferenceDetails full type">
+
+```text
+{
+  clientReferenceType: IntegratorShipperId | IntegratorMerchantId,
+  clientReferenceId: string
+}[]
+```
+</Accordion>
+
+<Accordion title="shipFromAddress full type">
+
+```text
+{
+  name: string,
+  addressLine1: string,
+  addressLine2?: string,
+  addressLine3?: string,
+  companyName?: string,
+  stateOrRegion: string,
+  city: string,
+  countryCode: string,
+  postalCode: string,
+  email?: string,
+  phoneNumber?: string,
+  geocode?: {
+    latitude?: string,
+    longitude?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="dateRange full type">
+
+```text
+{
+  startDate?: string,
+  endDate?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionFormsHistoryRecordList` | `object[] \| null` | No | A list of CollectionFormsHistoryRecord |
+| `lastRefreshedDate` | `string \| null` | No | Last Refereshed Date of collection |
+
+<AccordionGroup>
+<Accordion title="collectionFormsHistoryRecordList full type">
+
+```text
+{
+  carrierName?: string | null,
+  creationDate?: string | number | null,
+  generationStatus?: string | null,
+  collectionFormId?: string | null,
+  shipFromAddress?: {
+    name?: string | null,
+    addressLine1?: string | null,
+    addressLine2?: string | null,
+    addressLine3?: string | null,
+    companyName?: string | null,
+    stateOrRegion?: string | null,
+    city?: string | null,
+    countryCode?: string | null,
+    postalCode?: string | null,
+    email?: string | null,
+    phoneNumber?: string | null,
+    geocode?: {
+      latitude?: string | null,
+      longitude?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRates
+
+`shipping.getRates`
+
+Returns the available shipping service offerings. Body: shipTo, shipFrom (required), returnTo, shipDate, shipperInstruction, packages (required), valueAddedServices, taxDetails, channelDetails (required), clientReferenceDetails, and more. Amazon allows getRates 80 calls a second (burst 100).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.shipping.getRates({
+	channelDetails: { channelType: 'AMAZON' },
+	packages: [{
+		dimensions: {
+			height: 1,
+			length: 1,
+			unit: 'INCH',
+			width: 1,
+		},
+		insuredValue: { unit: 'inc', value: 2.5 },
+		items: [{ quantity: 1 }],
+		packageClientReferenceId: 'nw-pkg-0042',
+		weight: { unit: 'GRAM', value: 2.5 },
+	}],
+	shipFrom: {
+		addressLine1: '2201 Westlake Ave',
+		city: 'Seattle',
+		countryCode: 'US',
+		name: 'Northwind Outdoor',
+		postalCode: '98109',
+		stateOrRegion: 'WA',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shippingBusinessId` | `AmazonShipping_US \| AmazonShipping_IN \| AmazonShipping_UK \| AmazonShipping_UAE \| AmazonShipping_SA \| AmazonShipping_EG \| AmazonShipping_IT \| AmazonShipping_ES \| AmazonShipping_FR \| AmazonShipping_JP` | No | Amazon shipping business to assume for this request. The default is AmazonShipping_UK. |
+| `shipTo` | `object` | No | The ship to address. |
+| `shipFrom` | `object` | Yes | The ship from address. |
+| `returnTo` | `object` | No | The return to address. |
+| `shipDate` | `string` | No | The ship date and time (the requested pickup). This defaults to the current date and time. |
+| `shipperInstruction` | `object` | No | This field describe shipper instruction. |
+| `packages` | `object[]` | Yes | A list of packages to be shipped through a shipping service offering. |
+| `valueAddedServices` | `object` | No | A collection of supported value-added services. |
+| `taxDetails` | `object[]` | No | A list of tax detail information. |
+| `channelDetails` | `object` | Yes | Shipment source channel related information. |
+| `clientReferenceDetails` | `object[]` | No | Object to pass additional information about the MCI Integrator shipperType: List of ClientReferenceDetail |
+| `shipmentType` | `FORWARD \| RETURNS` | No | Shipment type. |
+| `destinationAccessPointDetails` | `object` | No | AccessPointDetails object |
+| `carrierAccounts` | `object[]` | No | A list of CarrierAccounts |
+
+<AccordionGroup>
+<Accordion title="shipTo full type">
+
+```text
+{
+  name: string,
+  addressLine1: string,
+  addressLine2?: string,
+  addressLine3?: string,
+  companyName?: string,
+  stateOrRegion: string,
+  city: string,
+  countryCode: string,
+  postalCode: string,
+  email?: string,
+  phoneNumber?: string,
+  geocode?: {
+    latitude?: string,
+    longitude?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="shipFrom full type">
+
+```text
+{
+  name: string,
+  addressLine1: string,
+  addressLine2?: string,
+  addressLine3?: string,
+  companyName?: string,
+  stateOrRegion: string,
+  city: string,
+  countryCode: string,
+  postalCode: string,
+  email?: string,
+  phoneNumber?: string,
+  geocode?: {
+    latitude?: string,
+    longitude?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="returnTo full type">
+
+```text
+{
+  name: string,
+  addressLine1: string,
+  addressLine2?: string,
+  addressLine3?: string,
+  companyName?: string,
+  stateOrRegion: string,
+  city: string,
+  countryCode: string,
+  postalCode: string,
+  email?: string,
+  phoneNumber?: string,
+  geocode?: {
+    latitude?: string,
+    longitude?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="shipperInstruction full type">
+
+```text
+{
+  deliveryNotes?: string
+}
+```
+</Accordion>
+
+<Accordion title="packages full type">
+
+```text
+{
+  dimensions: {
+    length: number,
+    width: number,
+    height: number,
+    unit: INCH | CENTIMETER
+  },
+  weight: {
+    unit: GRAM | KILOGRAM | OUNCE | POUND,
+    value: number
+  },
+  insuredValue: {
+    value: number,
+    unit: string
+  },
+  isHazmat?: boolean,
+  sellerDisplayName?: string,
+  charges?: {
+    amount?: {
+      value: number,
+      unit: string
+    },
+    chargeType?: TAX | DISCOUNT
+  }[],
+  packageClientReferenceId: string,
+  items: {
+    itemValue?: {
+      value: number,
+      unit: string
+    },
+    description?: string,
+    itemIdentifier?: string,
+    quantity: number,
+    weight?: {
+      unit: GRAM | KILOGRAM | OUNCE | POUND,
+      value: number
+    },
+    liquidVolume?: {
+      unit: ML | L | FL_OZ | GAL | PT | QT | C,
+      value: number
+    },
+    isHazmat?: boolean,
+    dangerousGoodsDetails?: {
+      unitedNationsRegulatoryId?: string,
+      transportationRegulatoryClass?: string,
+      packingGroup?: I | II | III,
+      packingInstruction?: PI965_SECTION_IA | PI965_SECTION_IB | PI965_SECTION_II | PI966_SECTION_I | PI966_SECTION_II | PI967_SECTION_I | PI967_SECTION_II | PI968_SECTION_IA | PI968_SECTION_IB | PI969_SECTION_I | PI969_SECTION_II | PI970_SECTION_I | PI970_SECTION_II
+    },
+    productType?: string,
+    invoiceDetails?: {
+      invoiceNumber?: string,
+      invoiceDate?: string
+    },
+    serialNumbers?: string[],
+    directFulfillmentItemIdentifiers?: {
+      lineItemID: string,
+      pieceNumber?: string
+    }
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="valueAddedServices full type">
+
+```text
+{
+  collectOnDelivery?: {
+    amount: {
+      value: number,
+      unit: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="taxDetails full type">
+
+```text
+{
+  taxType: GST,
+  taxRegistrationNumber: string
+}[]
+```
+</Accordion>
+
+<Accordion title="channelDetails full type">
+
+```text
+{
+  channelType: AMAZON | EXTERNAL,
+  amazonOrderDetails?: {
+    orderId: string
+  },
+  amazonShipmentDetails?: {
+    shipmentId: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="clientReferenceDetails full type">
+
+```text
+{
+  clientReferenceType: IntegratorShipperId | IntegratorMerchantId,
+  clientReferenceId: string
+}[]
+```
+</Accordion>
+
+<Accordion title="destinationAccessPointDetails full type">
+
+```text
+{
+  accessPointId?: string
+}
+```
+</Accordion>
+
+<Accordion title="carrierAccounts full type">
+
+```text
+{
+  carrierAccountId: string,
+  carrierId: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the getRates operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  requestToken?: string | null,
+  rates?: {
+    rateId?: string | null,
+    carrierId?: string | null,
+    carrierName?: string | null,
+    serviceId?: string | null,
+    serviceName?: string | null,
+    billedWeight?: {
+      unit?: string | null,
+      value?: number | null
+    } | null,
+    totalCharge?: {
+      value?: number | null,
+      unit?: string | null
+    } | null,
+    promise?: {
+      deliveryWindow?: {
+        start?: string | null,
+        end?: string | null
+      } | null,
+      pickupWindow?: {
+        start?: string | null,
+        end?: string | null
+      } | null
+    } | null,
+    supportedDocumentSpecifications?: {
+      format?: string | null,
+      size?: {
+        width?: number | null,
+        length?: number | null,
+        unit?: string | null
+      } | null,
+      printOptions?: {
+        supportedDPIs?: number[] | null,
+        supportedPageLayouts?: string[] | null,
+        supportedFileJoiningOptions?: boolean[] | null,
+        supportedDocumentDetails?: {
+          name?: string | null,
+          isMandatory?: boolean | null
+        }[] | null
+      }[] | null
+    }[] | null,
+    availableValueAddedServiceGroups?: {
+      groupId?: string | null,
+      groupDescription?: string | null,
+      isRequired?: boolean | null,
+      valueAddedServices?: {
+        id?: string | null,
+        name?: string | null,
+        cost?: {
+          value?: number | null,
+          unit?: string | null
+        } | null
+      }[] | null
+    }[] | null,
+    requiresAdditionalInputs?: boolean | null,
+    rateItemList?: {
+      rateItemID?: string | null,
+      rateItemType?: string | null,
+      rateItemCharge?: {
+        value?: number | null,
+        unit?: string | null
+      } | null,
+      rateItemNameLocalization?: string | null
+    }[] | null,
+    paymentType?: string | null,
+    benefits?: {
+      includedBenefits?: string[] | null,
+      excludedBenefits?: {
+        benefit?: string | null,
+        reasonCodes?: string[] | null
+      }[] | null
+    } | null
+  }[] | null,
+  ineligibleRates?: {
+    serviceId?: string | null,
+    serviceName?: string | null,
+    carrierName?: string | null,
+    carrierId?: string | null,
+    ineligibilityReasons?: {
+      code?: string | null,
+      message?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getShipmentDocuments
+
+`shipping.getShipmentDocuments`
+
+Returns the shipping documents associated with a package in a shipment. Query: packageClientReferenceId (required), format, dpi. Amazon allows getShipmentDocuments 80 calls a second (burst 100).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.shipping.getShipmentDocuments({ shipmentId: '89108749065090', packageClientReferenceId: 'nw-pkg-0042' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string` | Yes | The shipment identifier originally returned by the purchaseShipment operation. |
+| `packageClientReferenceId` | `string` | Yes | The package client reference identifier originally provided in the request body parameter for the getRates operation. |
+| `format` | `string` | No | The file format of the document. Must be one of the supported formats returned by the getRates operation. |
+| `dpi` | `number` | No | The resolution of the document (for example, 300 means 300 dots per inch). Must be one of the supported resolutions returned in the response to the getRates operation. |
+| `shippingBusinessId` | `AmazonShipping_US \| AmazonShipping_IN \| AmazonShipping_UK \| AmazonShipping_UAE \| AmazonShipping_SA \| AmazonShipping_EG \| AmazonShipping_IT \| AmazonShipping_ES \| AmazonShipping_FR \| AmazonShipping_JP` | No | Amazon shipping business to assume for this request. The default is AmazonShipping_UK. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the getShipmentDocuments operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  shipmentId?: string | null,
+  packageDocumentDetail?: {
+    packageClientReferenceId?: string | null,
+    packageDocuments?: {
+      type?: string | null,
+      format?: string | null,
+      contents?: string | null
+    }[] | null,
+    trackingId?: string | null
+  } | null,
+  benefits?: {
+    includedBenefits?: string[] | null,
+    excludedBenefits?: {
+      benefit?: string | null,
+      reasonCodes?: string[] | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTracking
+
+`shipping.getTracking`
+
+Returns tracking information for a purchased shipment. Query: trackingId (required), carrierId (required). Amazon allows getTracking 80 calls a second (burst 100).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.shipping.getTracking({ trackingId: '1Z999AA10123456784', carrierId: 'UPS' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trackingId` | `string` | Yes | A carrier-generated tracking identifier originally returned by the purchaseShipment operation. |
+| `carrierId` | `string` | Yes | A carrier identifier originally returned by the getRates operation for the selected rate. |
+| `shippingBusinessId` | `AmazonShipping_US \| AmazonShipping_IN \| AmazonShipping_UK \| AmazonShipping_UAE \| AmazonShipping_SA \| AmazonShipping_EG \| AmazonShipping_IT \| AmazonShipping_ES \| AmazonShipping_FR \| AmazonShipping_JP` | No | Amazon shipping business to assume for this request. The default is AmazonShipping_UK. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the getTracking operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  trackingId?: string | null,
+  alternateLegTrackingId?: string | null,
+  eventHistory?: {
+    eventCode?: string | null,
+    location?: {
+      stateOrRegion?: string | null,
+      city?: string | null,
+      countryCode?: string | null,
+      postalCode?: string | null
+    } | null,
+    eventTime?: string | null,
+    shipmentType?: string | null
+  }[] | null,
+  promisedDeliveryDate?: string | null,
+  summary?: {
+    status?: string | null,
+    trackingDetailCodes?: {
+      forward?: string[] | null,
+      returns?: string[] | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUnmanifestedShipments
+
+`shipping.getUnmanifestedShipments`
+
+This API Get all unmanifested carriers with shipment locations. Any locations which has unmanifested shipments with an eligible carrier for manifesting shall be returned. Body: clientReferenceDetails. Amazon allows getUnmanifestedShipments 80 calls a second (burst 100).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.shipping.getUnmanifestedShipments({
+	clientReferenceDetails: [{ clientReferenceType: 'IntegratorShipperId', clientReferenceId: 'NW-SHIPPER-01' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shippingBusinessId` | `AmazonShipping_US \| AmazonShipping_IN \| AmazonShipping_UK \| AmazonShipping_UAE \| AmazonShipping_SA \| AmazonShipping_EG \| AmazonShipping_IT \| AmazonShipping_ES \| AmazonShipping_FR \| AmazonShipping_JP` | No | Amazon shipping business to assume for this request. The default is AmazonShipping_UK. |
+| `clientReferenceDetails` | `object[]` | No | Object to pass additional information about the MCI Integrator shipperType: List of ClientReferenceDetail |
+
+<AccordionGroup>
+<Accordion title="clientReferenceDetails full type">
+
+```text
+{
+  clientReferenceType: IntegratorShipperId | IntegratorMerchantId,
+  clientReferenceId: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unmanifestedCarrierInformationList` | `object[] \| null` | No | A list of UnmanifestedCarrierInformation |
+
+<AccordionGroup>
+<Accordion title="unmanifestedCarrierInformationList full type">
+
+```text
+{
+  carrierId?: string | null,
+  carrierName?: string | null,
+  unmanifestedShipmentLocationList?: {
+    address?: {
+      name?: string | null,
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      addressLine3?: string | null,
+      companyName?: string | null,
+      stateOrRegion?: string | null,
+      city?: string | null,
+      countryCode?: string | null,
+      postalCode?: string | null,
+      email?: string | null,
+      phoneNumber?: string | null,
+      geocode?: {
+        latitude?: string | null,
+        longitude?: string | null
+      } | null
+    } | null,
+    lastManifestDate?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## linkCarrierAccount
+
+`shipping.linkCarrierAccount`
+
+This API associates/links the specified carrier account with the merchant. Body: clientReferenceDetails, carrierAccountType (required), carrierAccountAttributes (required), encryptedCarrierAccountAttributes. Links the seller's own carrier account: Amazon Shipping can buy its labels with it from then on. Amazon allows linkCarrierAccount 80 calls a second (burst 100).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.shipping.linkCarrierAccount({
+	carrierId: 'UPS',
+	carrierAccountAttributes: [{ attributeName: 'accountNumber', propertyGroup: 'AccountDetails', value: 'W4E7R2' }],
+	carrierAccountType: 'SHIPPER_ACCOUNT',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `carrierId` | `string` | Yes | An identifier for the carrier with which the seller's account is being linked. |
+| `shippingBusinessId` | `AmazonShipping_US \| AmazonShipping_IN \| AmazonShipping_UK \| AmazonShipping_UAE \| AmazonShipping_SA \| AmazonShipping_EG \| AmazonShipping_IT \| AmazonShipping_ES \| AmazonShipping_FR \| AmazonShipping_JP` | No | Amazon shipping business to assume for this request. The default is AmazonShipping_UK. |
+| `clientReferenceDetails` | `object[]` | No | Object to pass additional information about the MCI Integrator shipperType: List of ClientReferenceDetail |
+| `carrierAccountType` | `string` | Yes | CarrierAccountType associated with account. |
+| `carrierAccountAttributes` | `object[]` | Yes | A list of all attributes required by the carrier in order to successfully link the merchant's account |
+| `encryptedCarrierAccountAttributes` | `object[]` | No | A list of all attributes required by the carrier in order to successfully link the merchant's account |
+
+<AccordionGroup>
+<Accordion title="clientReferenceDetails full type">
+
+```text
+{
+  clientReferenceType: IntegratorShipperId | IntegratorMerchantId,
+  clientReferenceId: string
+}[]
+```
+</Accordion>
+
+<Accordion title="carrierAccountAttributes full type">
+
+```text
+{
+  attributeName?: string,
+  propertyGroup?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="encryptedCarrierAccountAttributes full type">
+
+```text
+{
+  attributeName?: string,
+  propertyGroup?: string,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registrationStatus` | `string \| null` | No | Account Status. |
+| `accountId` | `string \| null` | No | Identifier for the seller's carrier account. |
+
+
+
+---
+
+## oneClickShipment
+
+`shipping.oneClickShipment`
+
+Purchases a shipping service identifier and returns purchase-related details and documents. Body: shipTo, shipFrom (required), returnTo, shipDate, goodsOwner, packages (required), valueAddedServicesDetails, taxDetails, channelDetails (required), labelSpecifications (required), and more. Buys the shipping service named and charges the seller. Amazon allows oneClickShipment 80 calls a second (burst 100).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.shipping.oneClickShipment({
+	channelDetails: { channelType: 'AMAZON' },
+	packages: [{
+		dimensions: {
+			height: 1,
+			length: 1,
+			unit: 'INCH',
+			width: 1,
+		},
+		insuredValue: { unit: 'inc', value: 2.5 },
+		items: [{ quantity: 1 }],
+		packageClientReferenceId: 'nw-pkg-0042',
+		weight: { unit: 'GRAM', value: 2.5 },
+	}],
+	shipFrom: {
+		addressLine1: '2201 Westlake Ave',
+		city: 'Seattle',
+		countryCode: 'US',
+		name: 'Northwind Outdoor',
+		postalCode: '98109',
+		stateOrRegion: 'WA',
+	},
+	labelSpecifications: {
+		format: 'PDF',
+		needFileJoining: true,
+		requestedDocumentTypes: ['PACKSLIP'],
+		size: { length: 1, unit: 'INCH', width: 1 },
+	},
+	serviceSelection: {
+		serviceId: ['std-us-swa-mfn'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shippingBusinessId` | `AmazonShipping_US \| AmazonShipping_IN \| AmazonShipping_UK \| AmazonShipping_UAE \| AmazonShipping_SA \| AmazonShipping_EG \| AmazonShipping_IT \| AmazonShipping_ES \| AmazonShipping_FR \| AmazonShipping_JP` | No | Amazon shipping business to assume for this request. The default is AmazonShipping_UK. |
+| `shipTo` | `object` | No | The ship to address. |
+| `shipFrom` | `object` | Yes | The ship from address. |
+| `returnTo` | `object` | No | The return to address. |
+| `shipDate` | `string` | No | The ship date and time (the requested pickup). This defaults to the current date and time. |
+| `goodsOwner` | `object` | No | The seller owning the goods before handing them over to the carrier |
+| `packages` | `object[]` | Yes | A list of packages to be shipped through a shipping service offering. |
+| `valueAddedServicesDetails` | `object[]` | No | The value-added services to be added to a shipping service purchase. |
+| `taxDetails` | `object[]` | No | A list of tax detail information. |
+| `channelDetails` | `object` | Yes | Shipment source channel related information. |
+| `labelSpecifications` | `object` | Yes | The document specifications requested. For calls to the purchaseShipment operation, the shipment purchase fails if the specified document specifications are not among those returned in the response to the getRates operation. |
+| `serviceSelection` | `object` | Yes | Service Selection Criteria. |
+| `shipperInstruction` | `object` | No | Optional field for shipper instruction. |
+| `destinationAccessPointDetails` | `object` | No | AccessPointDetails object |
+
+<AccordionGroup>
+<Accordion title="shipTo full type">
+
+```text
+{
+  name: string,
+  addressLine1: string,
+  addressLine2?: string,
+  addressLine3?: string,
+  companyName?: string,
+  stateOrRegion: string,
+  city: string,
+  countryCode: string,
+  postalCode: string,
+  email?: string,
+  phoneNumber?: string,
+  geocode?: {
+    latitude?: string,
+    longitude?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="shipFrom full type">
+
+```text
+{
+  name: string,
+  addressLine1: string,
+  addressLine2?: string,
+  addressLine3?: string,
+  companyName?: string,
+  stateOrRegion: string,
+  city: string,
+  countryCode: string,
+  postalCode: string,
+  email?: string,
+  phoneNumber?: string,
+  geocode?: {
+    latitude?: string,
+    longitude?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="returnTo full type">
+
+```text
+{
+  name: string,
+  addressLine1: string,
+  addressLine2?: string,
+  addressLine3?: string,
+  companyName?: string,
+  stateOrRegion: string,
+  city: string,
+  countryCode: string,
+  postalCode: string,
+  email?: string,
+  phoneNumber?: string,
+  geocode?: {
+    latitude?: string,
+    longitude?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="goodsOwner full type">
+
+```text
+{
+  merchantId: string
+}
+```
+</Accordion>
+
+<Accordion title="packages full type">
+
+```text
+{
+  dimensions: {
+    length: number,
+    width: number,
+    height: number,
+    unit: INCH | CENTIMETER
+  },
+  weight: {
+    unit: GRAM | KILOGRAM | OUNCE | POUND,
+    value: number
+  },
+  insuredValue: {
+    value: number,
+    unit: string
+  },
+  isHazmat?: boolean,
+  sellerDisplayName?: string,
+  charges?: {
+    amount?: {
+      value: number,
+      unit: string
+    },
+    chargeType?: TAX | DISCOUNT
+  }[],
+  packageClientReferenceId: string,
+  items: {
+    itemValue?: {
+      value: number,
+      unit: string
+    },
+    description?: string,
+    itemIdentifier?: string,
+    quantity: number,
+    weight?: {
+      unit: GRAM | KILOGRAM | OUNCE | POUND,
+      value: number
+    },
+    liquidVolume?: {
+      unit: ML | L | FL_OZ | GAL | PT | QT | C,
+      value: number
+    },
+    isHazmat?: boolean,
+    dangerousGoodsDetails?: {
+      unitedNationsRegulatoryId?: string,
+      transportationRegulatoryClass?: string,
+      packingGroup?: I | II | III,
+      packingInstruction?: PI965_SECTION_IA | PI965_SECTION_IB | PI965_SECTION_II | PI966_SECTION_I | PI966_SECTION_II | PI967_SECTION_I | PI967_SECTION_II | PI968_SECTION_IA | PI968_SECTION_IB | PI969_SECTION_I | PI969_SECTION_II | PI970_SECTION_I | PI970_SECTION_II
+    },
+    productType?: string,
+    invoiceDetails?: {
+      invoiceNumber?: string,
+      invoiceDate?: string
+    },
+    serialNumbers?: string[],
+    directFulfillmentItemIdentifiers?: {
+      lineItemID: string,
+      pieceNumber?: string
+    }
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="valueAddedServicesDetails full type">
+
+```text
+{
+  id: string,
+  amount?: {
+    value: number,
+    unit: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="taxDetails full type">
+
+```text
+{
+  taxType: GST,
+  taxRegistrationNumber: string
+}[]
+```
+</Accordion>
+
+<Accordion title="channelDetails full type">
+
+```text
+{
+  channelType: AMAZON | EXTERNAL,
+  amazonOrderDetails?: {
+    orderId: string
+  },
+  amazonShipmentDetails?: {
+    shipmentId: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="labelSpecifications full type">
+
+```text
+{
+  format: PDF | PNG | ZPL,
+  size: {
+    width: number,
+    length: number,
+    unit: INCH | CENTIMETER
+  },
+  dpi?: number,
+  pageLayout?: string,
+  needFileJoining: boolean,
+  requestedDocumentTypes: (PACKSLIP | LABEL | RECEIPT | CUSTOM_FORM)[],
+  requestedLabelCustomization?: {
+    requestAttributes?: (PACKAGE_CLIENT_REFERENCE_ID | SELLER_DISPLAY_NAME | COLLECT_ON_DELIVERY_AMOUNT)[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="serviceSelection full type">
+
+```text
+{
+  serviceId: string[]
+}
+```
+</Accordion>
+
+<Accordion title="shipperInstruction full type">
+
+```text
+{
+  deliveryNotes?: string
+}
+```
+</Accordion>
+
+<Accordion title="destinationAccessPointDetails full type">
+
+```text
+{
+  accessPointId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the OneClickShipment API. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  shipmentId?: string | null,
+  packageDocumentDetails?: {
+    packageClientReferenceId?: string | null,
+    packageDocuments?: {
+      type?: string | null,
+      format?: string | null,
+      contents?: string | null
+    }[] | null,
+    trackingId?: string | null
+  }[] | null,
+  promise?: {
+    deliveryWindow?: {
+      start?: string | null,
+      end?: string | null
+    } | null,
+    pickupWindow?: {
+      start?: string | null,
+      end?: string | null
+    } | null
+  } | null,
+  carrier?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  service?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  totalCharge?: {
+    value?: number | null,
+    unit?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## purchaseShipment
+
+`shipping.purchaseShipment`
+
+Purchases a shipping service and returns purchase related details and documents. Note: You must complete the purchase within 10 minutes of rate creation by the shipping service provider. If you make the request after the 10 minutes have expired, you will receive an error response with the error code equal to "TOKEN_EXPIRED". If you receive this error response, you must get the rates for the shipment again. Body: requestToken (required), rateId (required), requestedDocumentSpecification (required), requestedValueAddedServices, additionalInputs. Buys the shipping label at the rate chosen and charges the seller. Amazon allows purchaseShipment 80 calls a second (burst 100).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.shipping.purchaseShipment({
+	rateId: 'rate-8a1f0c42',
+	requestedDocumentSpecification: {
+		format: 'PDF',
+		needFileJoining: true,
+		requestedDocumentTypes: ['PACKSLIP'],
+		size: { length: 1, unit: 'INCH', width: 1 },
+	},
+	requestToken: 'amzn1.rq.3c8e1f2a9b7d',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | A unique value which the server uses to recognize subsequent retries of the same request. |
+| `shippingBusinessId` | `AmazonShipping_US \| AmazonShipping_IN \| AmazonShipping_UK \| AmazonShipping_UAE \| AmazonShipping_SA \| AmazonShipping_EG \| AmazonShipping_IT \| AmazonShipping_ES \| AmazonShipping_FR \| AmazonShipping_JP` | No | Amazon shipping business to assume for this request. The default is AmazonShipping_UK. |
+| `requestToken` | `string` | Yes | A unique token generated to identify a getRates operation. |
+| `rateId` | `string` | Yes | An identifier for the rate (shipment offering) provided by a shipping service provider. |
+| `requestedDocumentSpecification` | `object` | Yes | The document specifications requested. For calls to the purchaseShipment operation, the shipment purchase fails if the specified document specifications are not among those returned in the response to the getRates operation. |
+| `requestedValueAddedServices` | `object[]` | No | The value-added services to be added to a shipping service purchase. |
+| `additionalInputs` | `Record<string, any>` | No | The additional inputs required to purchase a shipping offering, in JSON format. The JSON provided here must adhere to the JSON schema that is returned in the response to the getAdditionalInputs operation. Additional inputs are only required when indicated by the requiresAdditionalInputs property in the response to the getRates operation. |
+
+<AccordionGroup>
+<Accordion title="requestedDocumentSpecification full type">
+
+```text
+{
+  format: PDF | PNG | ZPL,
+  size: {
+    width: number,
+    length: number,
+    unit: INCH | CENTIMETER
+  },
+  dpi?: number,
+  pageLayout?: string,
+  needFileJoining: boolean,
+  requestedDocumentTypes: (PACKSLIP | LABEL | RECEIPT | CUSTOM_FORM)[],
+  requestedLabelCustomization?: {
+    requestAttributes?: (PACKAGE_CLIENT_REFERENCE_ID | SELLER_DISPLAY_NAME | COLLECT_ON_DELIVERY_AMOUNT)[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="requestedValueAddedServices full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the purchaseShipment operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  shipmentId?: string | null,
+  packageDocumentDetails?: {
+    packageClientReferenceId?: string | null,
+    packageDocuments?: {
+      type?: string | null,
+      format?: string | null,
+      contents?: string | null
+    }[] | null,
+    trackingId?: string | null
+  }[] | null,
+  promise?: {
+    deliveryWindow?: {
+      start?: string | null,
+      end?: string | null
+    } | null,
+    pickupWindow?: {
+      start?: string | null,
+      end?: string | null
+    } | null
+  } | null,
+  benefits?: {
+    includedBenefits?: string[] | null,
+    excludedBenefits?: {
+      benefit?: string | null,
+      reasonCodes?: string[] | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submitNdrFeedback
+
+`shipping.submitNdrFeedback`
+
+This API submits the NDR (Non-delivery Report) Feedback for any eligible shipment. Body: trackingId (required), ndrAction (required), ndrRequestData. Tells the carrier to reattempt delivery or return the package to the seller. Amazon allows submitNdrFeedback 80 calls a second (burst 100).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.shipping.submitNdrFeedback({ trackingId: '1Z999AA10123456784', ndrAction: 'RESCHEDULE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shippingBusinessId` | `AmazonShipping_US \| AmazonShipping_IN \| AmazonShipping_UK \| AmazonShipping_UAE \| AmazonShipping_SA \| AmazonShipping_EG \| AmazonShipping_IT \| AmazonShipping_ES \| AmazonShipping_FR \| AmazonShipping_JP` | No | Amazon shipping business to assume for this request. The default is AmazonShipping_UK. |
+| `trackingId` | `string` | Yes | The carrier generated identifier for a package in a purchased shipment. |
+| `ndrAction` | `RESCHEDULE \| REATTEMPT \| RTO` | Yes | The type of NDR action shipper wants to take for a particular shipment. |
+| `ndrRequestData` | `object` | No | Additional information required for the NDR action that has been filed. If the NDR Action is RESCHEDULE, rescheduleDate is a required field. Otherwise, if the NDR Action is REATTEMPT, additionalAddressNotes is a required field. |
+
+<AccordionGroup>
+<Accordion title="ndrRequestData full type">
+
+```text
+{
+  rescheduleDate?: string,
+  additionalAddressNotes?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Amazon SP-API accepted the call; it answered with no body. |
+
+
+
+---
+
+## unlinkCarrierAccount
+
+`shipping.unlinkCarrierAccount`
+
+This API Unlink the specified carrier account with the merchant. Body: clientReferenceDetails, accountId. Unlinks a carrier account: its rates and labels stop being offered. Amazon allows unlinkCarrierAccount 80 calls a second (burst 100).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.shipping.unlinkCarrierAccount({
+	carrierId: 'UPS',
+	clientReferenceDetails: [{ clientReferenceType: 'IntegratorShipperId', clientReferenceId: 'NW-SHIPPER-01' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `carrierId` | `string` | Yes | carrier Id to unlink with merchant. |
+| `shippingBusinessId` | `AmazonShipping_US \| AmazonShipping_IN \| AmazonShipping_UK \| AmazonShipping_UAE \| AmazonShipping_SA \| AmazonShipping_EG \| AmazonShipping_IT \| AmazonShipping_ES \| AmazonShipping_FR \| AmazonShipping_JP` | No | Amazon shipping business to assume for this request. The default is AmazonShipping_UK. |
+| `clientReferenceDetails` | `object[]` | No | Object to pass additional information about the MCI Integrator shipperType: List of ClientReferenceDetail |
+| `accountId` | `string` | No | Identifier for the seller's carrier account. |
+
+<AccordionGroup>
+<Accordion title="clientReferenceDetails full type">
+
+```text
+{
+  clientReferenceType: IntegratorShipperId | IntegratorMerchantId,
+  clientReferenceId: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isUnlinked` | `boolean \| null` | No | Is Carrier unlinked from Merchant |
+
+
+
+---
+

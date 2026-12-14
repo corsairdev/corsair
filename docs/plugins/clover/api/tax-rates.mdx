@@ -1,0 +1,460 @@
+---
+title: "Clover API: Tax Rates"
+sidebarTitle: "Tax Rates"
+description: "Clover API reference for Tax Rates: 6 `clover.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clover API reference](/plugins/clover/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`taxRates.create`
+
+Create a tax rate for a merchant. Clover POST /v3/merchants/&#123;mId&#125;/tax_rates.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.taxRates.create({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', name: '' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `expand` | `string` | No | Expandable fields: [items] |
+| `id` | `string` | No | — |
+| `name` | `string` | Yes | — |
+| `taxType` | `VAT_TAXABLE \| VAT_NON_TAXABLE \| VAT_EXEMPT \| INTERNAL_TAX \| PARTNER_TAX` | No | Tax type used in Argentina. |
+| `rate` | `number` | No | For percentage based discounts like sales tax |
+| `isDefault` | `boolean` | No | — |
+| `items` | `object[]` | No | Items associated with this tax rate |
+| `taxAmount` | `number` | No | For a flat tax like recycling redemption fee, expressed as number of cents |
+| `deletedTime` | `number` | No | Timestamp when tax rate was last deleted |
+| `modifiedTime` | `number` | No | Timestamp when tax rate was last modified |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `taxType` | `string \| null` | No | Tax type used in Argentina. |
+| `rate` | `number \| null` | No | For percentage based discounts like sales tax |
+| `isDefault` | `boolean \| null` | No | — |
+| `items` | `object[] \| null` | No | Items associated with this tax rate |
+| `taxAmount` | `number \| null` | No | For a flat tax like recycling redemption fee, expressed as number of cents |
+| `deletedTime` | `number \| null` | No | Timestamp when tax rate was last deleted |
+| `modifiedTime` | `number \| null` | No | Timestamp when tax rate was last modified |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`taxRates.delete`
+
+Delete a single tax rate. Clover DELETE /v3/merchants/&#123;mId&#125;/tax_rates/&#123;taxId&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.clover.api.taxRates.delete({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', taxId: '83f64d48-dfa7-5c67-a8c3-082753e0d6f4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `taxId` | `string` | Yes | Tax Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`taxRates.get`
+
+Get a single tax rate. Clover GET /v3/merchants/&#123;mId&#125;/tax_rates/&#123;taxId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.taxRates.get({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', taxId: '83f64d48-dfa7-5c67-a8c3-082753e0d6f4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `taxId` | `string` | Yes | Tax Id |
+| `expand` | `string` | No | Expandable fields: [items] |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `taxType` | `string \| null` | No | Tax type used in Argentina. |
+| `rate` | `number \| null` | No | For percentage based discounts like sales tax |
+| `isDefault` | `boolean \| null` | No | — |
+| `items` | `object[] \| null` | No | Items associated with this tax rate |
+| `taxAmount` | `number \| null` | No | For a flat tax like recycling redemption fee, expressed as number of cents |
+| `deletedTime` | `number \| null` | No | Timestamp when tax rate was last deleted |
+| `modifiedTime` | `number \| null` | No | Timestamp when tax rate was last modified |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getItems
+
+`taxRates.getItems`
+
+Get items by tax rate. Clover GET /v3/merchants/&#123;mId&#125;/tax_rates/&#123;taxId&#125;/items.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.taxRates.getItems({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', taxId: '83f64d48-dfa7-5c67-a8c3-082753e0d6f4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `taxId` | `string` | Yes | Tax Id |
+| `filter` | `string` | No | Filter fields: [modifiedTime, hidden, itemCode, available, option.id, modifierGroup.id, autoManage, price, id, sku, defaultTaxRates, tags.id, alternateName, isRevenue, tags.name, deleted, item.id, name, itemStock.quantity, itemGroup.id] |
+| `expand` | `string` | No | Expandable fields: [items] |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier |
+| `hidden` | `boolean \| null` | No | True if this item is hidden from Clover Register App |
+| `available` | `boolean \| null` | No | True if this item is available for sale across all channels |
+| `autoManage` | `boolean \| null` | No | False manually manage item availability, True item availability depends on stock count |
+| `itemGroup` | `object \| null` | No | Reference to an item group |
+| `options` | `object[] \| null` | No | List of options pertaining to this item's attribute variation |
+| `name` | `string \| null` | No | Name of the item |
+| `alternateName` | `string \| null` | No | Alternate name of the item |
+| `code` | `string \| null` | No | Product code, e.g. UPC or EAN |
+| `sku` | `string \| null` | No | SKU of the item |
+| `price` | `number \| null` | No | Price of the item, typically in cents; use priceType and merchant currency to determine actual item price. For non-VAT merchants, this field is exclusive of tax. For VAT merchants, this field is inclusive of tax. |
+| `priceType` | `string \| null` | No | — |
+| `defaultTaxRates` | `boolean \| null` | No | Flag to indicate whether or not to use default tax rates |
+| `unitName` | `string \| null` | No | Unit name, e.g. oz, lb |
+| `cost` | `number \| null` | No | Cost of the item to merchant, as opposed to customer price |
+| `isRevenue` | `boolean \| null` | No | True if this item should be counted as revenue. For example, gift cards and donations would not be counted as revenue. |
+| `stockCount` | `number \| null` | No | Deprecated, use itemStock instead. |
+| `taxRates` | `object[] \| null` | No | — |
+| `modifierGroups` | `object[] \| null` | No | — |
+| `categories` | `object[] \| null` | No | Categories associated with this item |
+| `tags` | `object[] \| null` | No | Tags associated with this item |
+| `canonical` | `object \| null` | No | Reference to canonical items |
+| `itemStock` | `object \| null` | No | Item stock attribute that can be expanded to show stock quantity |
+| `modifiedTime` | `number \| null` | No | — |
+| `deletedTime` | `number \| null` | No | Timestamp when item was last deleted |
+| `priceWithoutVat` | `number \| null` | No | The price without value-added tax (VAT). For non-VAT merchants, this field is ignored. For VAT merchants, this field is the base price of an item. |
+| `colorCode` | `string \| null` | No | Hex code representation of the color assigned to item in the form of #fff, #ffffff, or #ffffffff |
+
+<AccordionGroup>
+<Accordion title="itemGroup full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  attribute?: {
+    id?: string | null
+  } | null,
+  items?: {
+    id?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="taxRates full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  taxType?: string | null,
+  rate?: number | null,
+  isDefault?: boolean | null,
+  items?: {
+    id?: string | null
+  }[] | null,
+  taxAmount?: number | null,
+  deletedTime?: number | null,
+  modifiedTime?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="modifierGroups full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  alternateName?: string | null,
+  minRequired?: number | null,
+  maxAllowed?: number | null,
+  showByDefault?: boolean | null,
+  modifiers?: {
+    id?: string | null,
+    name?: string | null,
+    alternateName?: string | null,
+    available?: boolean | null,
+    price?: number | null,
+    modifierGroup?: {
+      id?: string | null
+    } | null
+  }[] | null,
+  modifierIds?: string | null,
+  items?: {
+    id?: string | null
+  }[] | null,
+  sortOrder?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  sortOrder?: number | null,
+  items?: {
+    id?: string | null
+  }[] | null,
+  colorCode?: string | null,
+  deleted?: boolean | null,
+  modifiedTime?: number | null,
+  canonical?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  showInReporting?: boolean | null,
+  items?: {
+    id?: string | null
+  }[] | null,
+  printers?: {
+    id?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="canonical full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="itemStock full type">
+
+```text
+{
+  item?: {
+    id?: string | null
+  } | null,
+  stockCount?: number | null,
+  quantity?: number | null,
+  modifiedTime?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`taxRates.list`
+
+Get all tax rates. Clover GET /v3/merchants/&#123;mId&#125;/tax_rates.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.taxRates.list({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant identifier. |
+| `filter` | `string` | No | Filter fields to display search results: [isDefault, rate, items.id, name, id, taxAmount, taxType] |
+| `expand` | `string` | No | Additional information provided as an expanded response: [items] |
+| `offset` | `number` | No | Position of the first line item returned in the search results. Indicates the number of line items that are excluded from the search results. |
+| `limit` | `number` | No | Maximum number of line items returned in the search result. Default: 100 Maximum limit: 1000 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `taxType` | `string \| null` | No | Tax type used in Argentina. |
+| `rate` | `number \| null` | No | For percentage based discounts like sales tax |
+| `isDefault` | `boolean \| null` | No | — |
+| `items` | `object[] \| null` | No | Items associated with this tax rate |
+| `taxAmount` | `number \| null` | No | For a flat tax like recycling redemption fee, expressed as number of cents |
+| `deletedTime` | `number \| null` | No | Timestamp when tax rate was last deleted |
+| `modifiedTime` | `number \| null` | No | Timestamp when tax rate was last modified |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`taxRates.update`
+
+Update a single tax rate. Clover POST /v3/merchants/&#123;mId&#125;/tax_rates/&#123;taxId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.taxRates.update({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', taxId: '83f64d48-dfa7-5c67-a8c3-082753e0d6f4', name: '' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `taxId` | `string` | Yes | Tax Id |
+| `id` | `string` | No | — |
+| `name` | `string` | Yes | — |
+| `taxType` | `VAT_TAXABLE \| VAT_NON_TAXABLE \| VAT_EXEMPT \| INTERNAL_TAX \| PARTNER_TAX` | No | Tax type used in Argentina. |
+| `rate` | `number` | No | For percentage based discounts like sales tax |
+| `isDefault` | `boolean` | No | — |
+| `items` | `object[]` | No | Items associated with this tax rate |
+| `taxAmount` | `number` | No | For a flat tax like recycling redemption fee, expressed as number of cents |
+| `deletedTime` | `number` | No | Timestamp when tax rate was last deleted |
+| `modifiedTime` | `number` | No | Timestamp when tax rate was last modified |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+

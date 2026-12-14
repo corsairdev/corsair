@@ -1,0 +1,647 @@
+---
+title: "Harvest API: Estimates"
+sidebarTitle: "Estimates"
+description: "Harvest API reference for Estimates: 9 `harvest.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Harvest API reference](/plugins/harvest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`estimates.create`
+
+Create a draft estimate
+
+**Risk:** `write`
+
+```ts
+await corsair.harvest.api.estimates.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_id` | `number` | Yes | — |
+| `subject` | `string` | No | — |
+| `notes` | `string` | No | — |
+| `number` | `string` | No | — |
+| `purchase_order` | `string` | No | — |
+| `currency` | `string` | No | — |
+| `issue_date` | `string` | No | — |
+| `tax` | `number` | No | — |
+| `tax2` | `number` | No | — |
+| `discount` | `number` | No | — |
+| `line_items` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="line_items full type">
+
+```text
+{
+  id?: number,
+  kind: string,
+  description?: string,
+  quantity?: number,
+  unit_price: number,
+  taxed?: boolean,
+  taxed2?: boolean,
+  project_id?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `client` | `object \| null` | No | — |
+| `line_items` | `object[] \| null` | No | — |
+| `creator` | `object \| null` | No | — |
+| `client_key` | `string \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `purchase_order` | `string \| null` | No | — |
+| `amount` | `number \| null` | No | — |
+| `tax` | `number \| null` | No | — |
+| `tax_amount` | `number \| null` | No | — |
+| `tax2` | `number \| null` | No | — |
+| `tax2_amount` | `number \| null` | No | — |
+| `discount` | `number \| null` | No | — |
+| `discount_amount` | `number \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `issue_date` | `string \| null` | No | — |
+| `sent_at` | `string \| null` | No | — |
+| `accepted_at` | `string \| null` | No | — |
+| `declined_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="client full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  code?: string | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  id?: number | null,
+  kind?: string | null,
+  description?: string | null,
+  quantity?: number | null,
+  unit_price?: number | null,
+  amount?: number | null,
+  taxed?: boolean | null,
+  taxed2?: boolean | null,
+  project?: {
+    id?: number | null,
+    name?: string | null,
+    code?: string | null,
+    currency?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  code?: string | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createItemCategory
+
+`estimates.createItemCategory`
+
+Create an estimate item category
+
+**Risk:** `write`
+
+```ts
+await corsair.harvest.api.estimates.createItemCategory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## createMessage
+
+`estimates.createMessage`
+
+Create an estimate message; event_type "send" emails the client
+
+**Risk:** `write`
+
+```ts
+await corsair.harvest.api.estimates.createMessage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimate_id` | `number` | Yes | — |
+| `event_type` | `send \| accept \| decline \| re-open` | No | — |
+| `subject` | `string` | No | — |
+| `body` | `string` | No | — |
+| `send_me_a_copy` | `boolean` | No | — |
+| `recipients` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  name?: string,
+  email: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `sent_by` | `string \| null` | No | — |
+| `sent_by_email` | `string \| null` | No | — |
+| `sent_from` | `string \| null` | No | — |
+| `sent_from_email` | `string \| null` | No | — |
+| `send_me_a_copy` | `boolean \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `body` | `string \| null` | No | — |
+| `event_type` | `string \| null` | No | — |
+| `recipients` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  name?: string | null,
+  email?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`estimates.delete`
+
+Delete an estimate
+
+**Risk:** `destructive`
+
+```ts
+await corsair.harvest.api.estimates.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimate_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `id` | `number \| null` | No | — |
+
+
+
+---
+
+## deleteMessage
+
+`estimates.deleteMessage`
+
+Delete an estimate message
+
+**Risk:** `destructive`
+
+```ts
+await corsair.harvest.api.estimates.deleteMessage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimate_id` | `number` | Yes | — |
+| `message_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `id` | `number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`estimates.get`
+
+Get an estimate by id
+
+**Risk:** `read`
+
+```ts
+await corsair.harvest.api.estimates.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimate_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `client` | `object \| null` | No | — |
+| `line_items` | `object[] \| null` | No | — |
+| `creator` | `object \| null` | No | — |
+| `client_key` | `string \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `purchase_order` | `string \| null` | No | — |
+| `amount` | `number \| null` | No | — |
+| `tax` | `number \| null` | No | — |
+| `tax_amount` | `number \| null` | No | — |
+| `tax2` | `number \| null` | No | — |
+| `tax2_amount` | `number \| null` | No | — |
+| `discount` | `number \| null` | No | — |
+| `discount_amount` | `number \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `issue_date` | `string \| null` | No | — |
+| `sent_at` | `string \| null` | No | — |
+| `accepted_at` | `string \| null` | No | — |
+| `declined_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="client full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  code?: string | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  id?: number | null,
+  kind?: string | null,
+  description?: string | null,
+  quantity?: number | null,
+  unit_price?: number | null,
+  amount?: number | null,
+  taxed?: boolean | null,
+  taxed2?: boolean | null,
+  project?: {
+    id?: number | null,
+    name?: string | null,
+    code?: string | null,
+    currency?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  code?: string | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMessages
+
+`estimates.listMessages`
+
+List the messages recorded against an estimate
+
+**Risk:** `read`
+
+```ts
+await corsair.harvest.api.estimates.listMessages({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimate_id` | `number` | Yes | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `updated_since` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimate_messages` | `object[]` | Yes | — |
+| `per_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+| `total_entries` | `number \| null` | No | — |
+| `next_page` | `number \| null` | No | — |
+| `previous_page` | `number \| null` | No | — |
+| `page` | `number \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="estimate_messages full type">
+
+```text
+{
+  id?: number | null,
+  sent_by?: string | null,
+  sent_by_email?: string | null,
+  sent_from?: string | null,
+  sent_from_email?: string | null,
+  send_me_a_copy?: boolean | null,
+  subject?: string | null,
+  body?: string | null,
+  event_type?: string | null,
+  recipients?: {
+    name?: string | null,
+    email?: string | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  next?: string | null,
+  previous?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`estimates.update`
+
+Update an estimate
+
+**Risk:** `write`
+
+```ts
+await corsair.harvest.api.estimates.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimate_id` | `number` | Yes | — |
+| `client_id` | `number` | No | — |
+| `subject` | `string` | No | — |
+| `notes` | `string` | No | — |
+| `number` | `string` | No | — |
+| `purchase_order` | `string` | No | — |
+| `currency` | `string` | No | — |
+| `issue_date` | `string` | No | — |
+| `tax` | `number` | No | — |
+| `tax2` | `number` | No | — |
+| `discount` | `number` | No | — |
+| `line_items` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="line_items full type">
+
+```text
+{
+  id?: number,
+  kind: string,
+  description?: string,
+  quantity?: number,
+  unit_price: number,
+  taxed?: boolean,
+  taxed2?: boolean,
+  project_id?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `client` | `object \| null` | No | — |
+| `line_items` | `object[] \| null` | No | — |
+| `creator` | `object \| null` | No | — |
+| `client_key` | `string \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `purchase_order` | `string \| null` | No | — |
+| `amount` | `number \| null` | No | — |
+| `tax` | `number \| null` | No | — |
+| `tax_amount` | `number \| null` | No | — |
+| `tax2` | `number \| null` | No | — |
+| `tax2_amount` | `number \| null` | No | — |
+| `discount` | `number \| null` | No | — |
+| `discount_amount` | `number \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `issue_date` | `string \| null` | No | — |
+| `sent_at` | `string \| null` | No | — |
+| `accepted_at` | `string \| null` | No | — |
+| `declined_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="client full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  code?: string | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  id?: number | null,
+  kind?: string | null,
+  description?: string | null,
+  quantity?: number | null,
+  unit_price?: number | null,
+  amount?: number | null,
+  taxed?: boolean | null,
+  taxed2?: boolean | null,
+  project?: {
+    id?: number | null,
+    name?: string | null,
+    code?: string | null,
+    currency?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  code?: string | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateItemCategory
+
+`estimates.updateItemCategory`
+
+Rename an estimate item category
+
+**Risk:** `write`
+
+```ts
+await corsair.harvest.api.estimates.updateItemCategory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimate_item_category_id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,261 @@
+---
+title: "Kernel API: Projects"
+sidebarTitle: "Projects"
+description: "Kernel API reference for Projects: 7 `kernel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Kernel API reference](/plugins/kernel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projects.create`
+
+Create a project to keep browsers, profiles and keys separate within the org.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.projects.create({ name: 'my-name' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Project name (1-255 Unicode code points; cannot contain `/` or `%`) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | When the project was created |
+| `id` | `string \| null` | No | Unique project identifier |
+| `name` | `string \| null` | No | Project name |
+| `status` | `string \| null` | No | Project status |
+| `updated_at` | `string \| null` | No | When the project was last updated |
+
+
+
+---
+
+## delete
+
+`projects.delete`
+
+Delete a project. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kernel.api.projects.delete({ id_or_name: 'my-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Project ID or name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kernel accepted the call; it answers with no body. |
+
+
+
+---
+
+## get
+
+`projects.get`
+
+Get a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.projects.get({ id_or_name: 'my-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Project ID or name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | When the project was created |
+| `id` | `string \| null` | No | Unique project identifier |
+| `name` | `string \| null` | No | Project name |
+| `status` | `string \| null` | No | Project status |
+| `updated_at` | `string \| null` | No | When the project was last updated |
+
+
+
+---
+
+## limits.get
+
+`projects.limits.get`
+
+Get a project's concurrency limit and use.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.projects.limits.get({ id_or_name: 'my-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Project ID or name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max_concurrent_invocations` | `number \| null \| null` | No | Maximum concurrent app invocations for this project. Null means no project-level cap. |
+| `max_concurrent_sessions` | `number \| null \| null` | No | Maximum concurrent browsers for this project, covering both on-demand sessions (`browsers.create()`) and browser pool reservations. Null means no project-level cap. |
+| `max_pooled_sessions` | `number \| null \| null` | No | Deprecated: pooled browsers now count toward `max_concurrent_sessions`. Always null. |
+
+
+
+---
+
+## limits.update
+
+`projects.limits.update`
+
+Set a project's concurrent-browser cap.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.projects.limits.update({ id_or_name: 'my-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Project ID or name |
+| `max_concurrent_invocations` | `number \| null` | No | Maximum concurrent app invocations for this project. Set to 0 to remove the cap; omit to leave unchanged. |
+| `max_concurrent_sessions` | `number \| null` | No | Maximum concurrent browsers for this project, covering both on-demand sessions and browser pool reservations. Set to 0 to remove the cap; omit to leave unchanged. |
+| `max_pooled_sessions` | `number \| null` | No | Deprecated: pooled browsers now count toward `max_concurrent_sessions`. Requests that set this field are rejected with a 400. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max_concurrent_invocations` | `number \| null \| null` | No | Maximum concurrent app invocations for this project. Null means no project-level cap. |
+| `max_concurrent_sessions` | `number \| null \| null` | No | Maximum concurrent browsers for this project, covering both on-demand sessions (`browsers.create()`) and browser pool reservations. Null means no project-level cap. |
+| `max_pooled_sessions` | `number \| null \| null` | No | Deprecated: pooled browsers now count toward `max_concurrent_sessions`. Always null. |
+
+
+
+---
+
+## list
+
+`projects.list`
+
+List the org's projects.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.projects.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of results to return |
+| `offset` | `number` | No | Number of results to skip |
+| `query` | `string` | No | Case-insensitive substring match against project name |
+| `name` | `string` | No | Exact-match filter on project name using the database collation. In production, matching is case- and accent-insensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `has_more` | `boolean` | Yes | True when more results follow; pass next_offset as offset to read them. |
+| `next_offset` | `number \| null` | Yes | Value for `offset` that reads the next page, or null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created_at?: string | null,
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`projects.update`
+
+Rename or change a project.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.projects.update({ id_or_name: 'my-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Project ID or name |
+| `name` | `string` | No | New project name (1-255 Unicode code points; cannot contain `/` or `%`) |
+| `status` | `active \| archived` | No | New project status |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | When the project was created |
+| `id` | `string \| null` | No | Unique project identifier |
+| `name` | `string \| null` | No | Project name |
+| `status` | `string \| null` | No | Project status |
+| `updated_at` | `string \| null` | No | When the project was last updated |
+
+
+
+---
+

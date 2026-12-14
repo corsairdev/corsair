@@ -1,0 +1,97 @@
+---
+title: "NationBuilder API: Sites"
+sidebarTitle: "Sites"
+description: "NationBuilder API reference for Sites: 1 `nationbuilder.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [NationBuilder API reference](/plugins/nationbuilder/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`sites.list`
+
+List sites in the connected NationBuilder nation.
+
+**Risk:** `read`
+
+```ts
+await corsair.nationbuilder.api.sites.list({ 'page[number]': '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `string` | No | Comma-delimited list of sideloaded resources to include as part of the site response. See guidance [here](https://support.nationbuilder.com/en/articles/9899245-api-v2-walkthrough#h_2d5333adab) about sideloading large numbers of resources and pagination. Supported sideloads: (none) |
+| `fields[sites]` | `(domain \| name \| slug)[]` | No | Comma-delimited list of site attributes to only return in the response |
+| `page[number]` | `string` | No | Page number to list (starting at 1) |
+| `page[size]` | `string` | No | Number of results to display per page (default: 20, max: 100, min: 1) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The page of resource objects for this collection; each resource binds its concrete item schema here via allOf composition. |
+| `links` | `object \| null` | No | JSON:API pagination links for the pages of a collection. A key whose page is unavailable, or that the server's pagination strategy does not provide, is omitted or null. |
+| `included` | `object[] \| null` | No | Sideloaded resources requested via the include query parameter. Each entry is a full resource object whose shape is documented under its own resource type. |
+| `meta` | `object \| null` | No | Non-standard information about the document, such as requested statistics. Empty unless the endpoint has metadata to convey. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    domain?: string | null | null,
+    name?: string | null | null,
+    slug?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  first?: string | null | null,
+  last?: string | null | null,
+  prev?: string | null | null,
+  next?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

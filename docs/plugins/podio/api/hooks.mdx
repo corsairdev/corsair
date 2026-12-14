@@ -1,0 +1,178 @@
+---
+title: "Podio API: Hooks"
+sidebarTitle: "Hooks"
+description: "Podio API reference for Hooks: 5 `podio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Podio API reference](/plugins/podio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`hooks.create`
+
+Create hook. Create a new hook on the given object. See the area for details. Once verified, it sends the app's or space's events (ids) to the URL you give. Works with app authentication.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podio.api.hooks.create({
+	ref_type: 'app',
+	ref_id: 26394110,
+	url: 'https://hooks.acme.com/podio',
+	type: 'item.create',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ref_type` | `string` | Yes | — |
+| `ref_id` | `number` | Yes | — |
+| `url` | `string` | No | The url of endpoint |
+| `type` | `string` | No | The type of events to listen to, see the area for options |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## delete
+
+`hooks.delete`
+
+Delete hook. Deletes the hook with the given id. Podio's API has no way to restore it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.podio.api.hooks.delete({ hook_id: 19821744 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hook_id` | `number` | Yes | — |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`hooks.list`
+
+Get hooks. Returns the hooks on the object. Works with app authentication.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.hooks.list({ ref_type: 'item', ref_id: 2148306524 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ref_type` | `string` | Yes | — |
+| `ref_id` | `number` | Yes | — |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## requestVerification
+
+`hooks.requestVerification`
+
+Request hook verification. Request the hook to be validated. This will cause the hook to send a request to the URL with the parameter "type" set to "hook.verify" and "code" set to the verification code. The endpoint must then call the validate method with the code to complete the verification. Works with app authentication.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.hooks.requestVerification({ hook_id: 19821744 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hook_id` | `number` | Yes | — |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## validateVerification
+
+`hooks.validateVerification`
+
+Validate hook verification. Validates the hook using the code received from the verify call. On successful validation the hook will become active. It turns the hook on: Podio starts calling its URL with events.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podio.api.hooks.validateVerification({ hook_id: 19821744, code: '3f9a1c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hook_id` | `number` | Yes | — |
+| `code` | `string` | No | The verification code |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

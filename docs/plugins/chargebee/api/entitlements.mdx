@@ -1,0 +1,167 @@
+---
+title: "Chargebee API: Entitlements"
+sidebarTitle: "Entitlements"
+description: "Chargebee API reference for Entitlements: 2 `chargebee.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`entitlements.create`
+
+Manage entitlements for a feature. Create, update, or remove a set of entitlements for a feature. The behavior depends on the specified action. It tries to create, update, or delete entitlement objects. If any of the entitlement objects fail to process, the entire operation stops with an error, and no entitlements are processed.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.entitlements.create({ action: 'upsert' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `action` | `upsert \| remove` | Yes | The specific action to be performed for each `entitlement` specified. * upsert - If the `entitlement` already exists for the `feature_id` and `entity_id` combination, the `value` of the `entitlement` is updated. If it doesn't exist, a new `entitlement` is created. * remove - Deletes the `entitlement` for the `feature_id` and `entity_id` combination, if it exists. |
+| `change_reason` | `string` | No | Comments or reason for this entitlement change. |
+| `entitlements` | `object` | No | Parameters for entitlements |
+
+<AccordionGroup>
+<Accordion title="entitlements full type">
+
+```text
+{
+  entity_id: string[],
+  feature_id: string[],
+  entity_type?: (plan | addon | charge | plan_price | addon_price)[],
+  value?: string[],
+  apply_grandfathering?: boolean[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  entitlement?: {
+    id?: string | null,
+    entity_id?: string | null,
+    entity_type?: string | null,
+    feature_id?: string | null,
+    feature_name?: string | null,
+    value?: string | null,
+    name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`entitlements.list`
+
+List entitlements. Retrieves a list of all the entitlements associated with the specified feature.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.entitlements.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `limit` | `number` | No | The number of resources to be returned. |
+| `offset` | `string` | No | Determines your position in the list for pagination. To ensure that the next page is retrieved correctly, always set `offset` to the value of `next_offset` obtained in the previous iteration of the API call. |
+| `feature_id` | `object` | No | optional, string filter The `id` of the feature associated with this entitlement. **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *feature_id\\[is\\] = "user-licenses"* |
+| `entity_type` | `object` | No | optional, enumerated string filter The `type` of the `entity` to which this entitlement belongs. Possible values are : plan, addon, charge, plan_price, addon_price. **Supported operators :** is, is_not, in, not_in, in, not_in **Example →** *entity_type\\[in\\] = "plan_price"* |
+| `entity_id` | `object` | No | optional, string filter The `id` of the `entity` to which this entitlement belongs. . **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *entity_id\\[in\\] = "usd-professional-monthly"* |
+
+<AccordionGroup>
+<Accordion title="feature_id full type">
+
+```text
+{
+  is?: string,
+  in?: string
+}
+```
+</Accordion>
+
+<Accordion title="entity_type full type">
+
+```text
+{
+  is?: plan | addon | charge | plan_price | addon_price,
+  in?: string
+}
+```
+</Accordion>
+
+<Accordion title="entity_id full type">
+
+```text
+{
+  is?: string,
+  in?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | — |
+| `next_offset` | `string \| null` | No | This attribute is returned only if more resources are present. To fetch the next set of resources use this value for the input parameter `offset`. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  entitlement?: {
+    id?: string | null,
+    entity_id?: string | null,
+    entity_type?: string | null,
+    feature_id?: string | null,
+    feature_name?: string | null,
+    value?: string | null,
+    name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,4090 @@
+---
+title: "Okta API: Identity Providers"
+sidebarTitle: "Identity Providers"
+description: "Okta API reference for Identity Providers: 27 `okta.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Okta API reference](/plugins/okta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`identityProviders.activate`
+
+Activate an IdP (POST /api/v1/idps/&#123;idpId&#125;/lifecycle/activate).
+
+**Risk:** `write`
+
+```ts
+await corsair.okta.api.identityProviders.activate({ idpId: '0oa62bfdjnK55Z5x80h7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idpId` | `string` | Yes | `id` of IdP |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| null` | No | Timestamp when the object was created |
+| `id` | `string \| null` | No | Unique key for the IdP |
+| `issuerMode` | `string \| null` | No | Indicates whether Okta uses the original Okta org domain URL or a custom domain URL in the request to the social IdP |
+| `lastUpdated` | `string \| null` | No | Timestamp when the object was last updated |
+| `name` | `string \| null` | No | Unique name for the IdP |
+| `policy` | `object \| null` | No | Policy settings for the IdP. The following provisioning and account linking actions are supported by each IdP provider: \| IdP type \| User provisioning actions \| Group provisioning actions \| Account link actions \| Account link filters \| \| ----------------------------------------------------------------- \| ------------------------- \| ------------------------------------- \| -------------------- \| -------------------- \| \| `SAML2` \| `AUTO` or `DISABLED` \| `NONE`, `ASSIGN`, `APPEND`, or `SYNC` \| `AUTO`, `DISABLED` \| `groups`, `users` \| \| `X509`, `IDV_PERSONA`, `IDV_INCODE`, `IDV_CLEAR` and `IDV_STANDARD`\| `DISABLED` \| No support for JIT provisioning \| \| \| \| All other IdP types \| `AUTO`, `DISABLED` \| `NONE` or `ASSIGN` \| `AUTO`, `DISABLED` \| `groups`, `users` \| |
+| `properties` | `object \| null` | No | The properties in the IdP `properties` object vary depending on the IdP type |
+| `protocol` | `object \| null` | No | IdP-specific protocol settings for endpoints, bindings, and algorithms used to connect with the IdP and validate messages |
+| `status` | `string \| null` | No | — |
+| `type` | `string \| null` | No | The IdP object's `type` property identifies the social or enterprise IdP used for authentication. Each IdP uses a specific protocol, therefore the `protocol` object must correspond with the IdP `type`. If the protocol is OAuth 2.0-based, the `protocol` object's `scopes` property must also correspond with the scopes supported by the IdP `type`. For policy actions supported by each IdP type, see [IdP type policy actions](https://developer.okta.com/docs/api/openapi/okta-management/management/tag/IdentityProvider/#tag/IdentityProvider/operation/createIdentityProvider!path=policy&t=request). \| Type \| Description \| Corresponding protocol \| Corresponding protocol scopes \| \| ------------------ \| ----------------------------------------------------------------------------------------------------------------------------------------------------- \| ---------------------- \| -------------------------------------------------------------------- \| \| `AMAZON` \| [Amazon](https://developer.amazon.com/settings/console/registration?return_to=/)&nbsp;as the IdP \| OpenID Connect \| `profile`, `profile:user_id` \| \| `APPLE` \| [Apple](https://developer.apple.com/sign-in-with-apple/)&nbsp;as the IdP \| OpenID Connect \| `names`, `email`, `openid` \| \| `DISCORD` \| [Discord](https://discord.com/login)&nbsp;as the IdP \| OAuth 2.0 \| `identify`, `email` \| \| `FACEBOOK` \| [Facebook](https://developers.facebook.com)&nbsp;as the IdP \| OAuth 2.0 \| `public_profile`, `email` \| \| `GITHUB` \| [GitHub](https://github.com/join)&nbsp;as the IdP \| OAuth 2.0 \| `user` \| \| `GITLAB` \| [GitLab](https://gitlab.com/users/sign_in)&nbsp;as the IdP \| OpenID Connect \| `openid`, `read_user`, `profile`, `email` \| \| `GOOGLE` \| [Google](https://accounts.google.com/signup)&nbsp;as the IdP \| OpenID Connect \| `openid`, `email`, `profile` \| \| `IDV_PERSONA` \| [Persona](https://app.withpersona.com/dashboard/login)&nbsp;as the IDV IdP \| ID verification \| \| \| `IDV_CLEAR` \| [CLEAR Verified](https://www.clearme.com/)&nbsp;as the IDV IdP \| ID verification \| `openid`, `profile`, `identity_assurance` \| \| `IDV_INCODE` \| [Incode](https://incode.com/)&nbsp;as the IDV IdP \| ID verification \| `openid`, `profile`, `identity_assurance` \| \| `IDV_STANDARD` \| Custom IDV&nbsp;as the IDV IdP \| ID verification \| `openid`, `profile`, `identity_assurance` \| \| `LINKEDIN` \| [LinkedIn](https://developer.linkedin.com/)&nbsp;as the IdP \| OAuth 2.0 \| `r_emailaddress`, `r_liteprofile` \| \| `LOGINGOV` \| [Login.gov](https://developers.login.gov/)&nbsp;as the IdP \| OpenID Connect \| `email`, `profile`, `profile:name` \| \| `LOGINGOV_SANDBOX` \| [Login.gov's identity sandbox](https://developers.login.gov/testing/)&nbsp;as the IdP \| OpenID Connect \| `email`, `profile`, `profile:name` \| \| `MICROSOFT` \| [Microsoft Enterprise SSO](https://azure.microsoft.com/)&nbsp;as the IdP \| OpenID Connect \| `openid`, `email`, `profile`, `https://graph.microsoft.com/User.Read` \| \| `OIDC` \| IdP that supports [OpenID Connect](https://openid.net/specs/openid-connect-core-1_0.html) \| OpenID Connect \| `openid`, `email`, `profile` \| \| `PAYPAL` \| [Paypal](https://www.paypal.com/signin)&nbsp;as the IdP \| OpenID Connect \| `openid`, `email`, `profile` \| \| `PAYPAL_SANDBOX` \| [Paypal Sandbox](https://developer.paypal.com/tools/sandbox/)&nbsp;as the IdP \| OpenID Connect \| `openid`, `email`, `profile` \| \| `SALESFORCE` \| [SalesForce](https://login.salesforce.com/)&nbsp;as the IdP \| OAuth 2.0 \| `id`, `email`, `profile` \| \| `SAML2` \| Enterprise IdP that supports the [SAML 2.0 Web Browser SSO Profile](https://docs.oasis-open.org/security/saml/v2.0/saml-profiles-2.0-os.pdf)\| SAML 2.0 \| \| \| `SPOTIFY` \| [Spotify](https://developer.spotify.com/)&nbsp;as the IdP \| OpenID Connect \| `user-read-email`, `user-read-private` \| \| `X509` \| [Smart Card IdP](https://tools.ietf.org/html/rfc5280) \| Mutual TLS \| \| \| `XERO` \| [Xero](https://www.xero.com/us/signup/api/)&nbsp;as the IdP \| OpenID Connect \| `openid`, `profile`, `email` \| \| `YAHOO` \| [Yahoo](https://login.yahoo.com/)&nbsp;as the IdP \| OpenID Connect \| `openid`, `profile`, `email` \| \| `YAHOOJP` \| [Yahoo Japan](https://login.yahoo.co.jp/config/login)&nbsp;as the IdP \| OpenID Connect \| `openid`, `profile`, `email` \| \| `OKTA_INTEGRATION` \| IdP that supports the [OpenID Connect](https://openid.net/specs/openid-connect-core-1_0.html) Org2Org IdP \| OpenID Connect \| `openid`, `email`, `profile` \| |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="policy full type">
+
+```text
+{
+  accountLink?: {
+    action?: string | null,
+    filter?: {
+      groups?: {
+        include?: string[] | null
+      } | null,
+      users?: {
+        exclude?: string[] | null,
+        excludeAdmins?: boolean | null
+      } | null
+    } | null
+  } | null,
+  maxClockSkew?: number | null,
+  trustClaims?: boolean | null,
+  provisioning?: {
+    action?: string | null,
+    conditions?: {
+      deprovisioned?: {
+        action?: string | null
+      } | null,
+      suspended?: {
+        action?: string | null
+      } | null
+    } | null,
+    groups?: {
+      action?: string | null,
+      assignments?: string[] | null,
+      filter?: string[] | null,
+      sourceAttributeName?: string | null
+    } | null,
+    profileMaster?: boolean | null
+  } | null,
+  subject?: {
+    filter?: string | null,
+    matchAttribute?: string | null,
+    matchType?: string | null,
+    userNameTemplate?: {
+      template?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+  aalValue?: string | null | null,
+  additionalAmr?: string[] | null | null,
+  allowDynamicUserMatching?: boolean | null,
+  allowUserUpdates?: boolean | null,
+  ialValue?: string | null | null,
+  idvMetadata?: {
+    vendorDisplayName?: string | null,
+    termsOfUse?: string | null,
+    privacyPolicy?: string | null
+  } | null,
+  inquiryTemplateId?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="protocol full type">
+
+```text
+{
+  algorithms?: {
+    request?: {
+      digest?: string | null,
+      signature?: {
+        algorithm?: string | null,
+        scope?: string | null
+      } | null
+    } | null,
+    response?: {
+      signature?: {
+        algorithm?: string | null,
+        scope?: string | null
+      } | null
+    } | null
+  } | null,
+  credentials?: {
+    signing?: {
+      kid?: string | null
+    } | null,
+    trust?: {
+      additionalKids?: string[] | null,
+      audience?: string | null,
+      issuer?: string | null,
+      kid?: string | null
+    } | null
+  } | null,
+  endpoints?: {
+    acs?: {
+      binding?: string | null,
+      type?: string | null
+    } | null,
+    slo?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    sso?: {
+      binding?: string | null,
+      destination?: string | null,
+      url?: string | null
+    } | null
+  } | null,
+  relayState?: {
+    format?: string | null
+  } | null,
+  settings?: {
+    honorPersistentNameId?: boolean | null,
+    nameFormat?: string | null,
+    participateSlo?: boolean | null,
+    sendApplicationContext?: boolean | null
+  } | null,
+  type?: string | null
+} | {
+  credentials?: {
+    client?: {
+      client_id?: string | null,
+      client_secret?: string | null,
+      pkce_required?: boolean | null,
+      token_endpoint_auth_method?: string | null
+    } | null,
+    signing?: {
+      kid?: string | null,
+      privateKey?: string | null,
+      teamId?: string | null
+    } | null
+  } | null,
+  endpoints?: {
+    authorization?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    jwks?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    slo?: {
+      url?: string | null
+    } | null,
+    token?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    userInfo?: {
+      binding?: string | null,
+      url?: string | null
+    } | null
+  } | null,
+  scopes?: string[] | null,
+  type?: string | null
+} | {
+  algorithms?: {
+    request?: {
+      signature?: {
+        algorithm?: string | null,
+        scope?: string | null
+      } | null
+    } | null
+  } | null,
+  credentials?: {
+    client?: {
+      client_id?: string | null,
+      client_secret?: string | null,
+      pkce_required?: boolean | null,
+      token_endpoint_auth_method?: string | null
+    } | null,
+    signing?: {
+      kid?: string | null,
+      privateKey?: string | null,
+      teamId?: string | null
+    } | null
+  } | null,
+  endpoints?: {
+    authorization?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    jwks?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    slo?: {
+      url?: string | null
+    } | null,
+    token?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    userInfo?: {
+      binding?: string | null,
+      url?: string | null
+    } | null
+  } | null,
+  issuer?: {
+    url?: string | null
+  } | null,
+  oktaIdpOrgUrl?: string | null,
+  scopes?: string[] | null,
+  settings?: {
+    participateSlo?: boolean | null,
+    sendApplicationContext?: boolean | null
+  } | null,
+  type?: string | null
+} | {
+  credentials?: {
+    trust?: {
+      audience?: string | null,
+      issuer?: string | null,
+      kid?: string | null,
+      revocation?: string | null,
+      revocationCacheLifetime?: number | null
+    } | null
+  } | null,
+  endpoints?: {
+    sso?: {
+      url?: string | null
+    } | null
+  } | null,
+  type?: string | null
+} | {
+  credentials?: {
+    bearer?: {
+      apiKey?: string | null
+    } | null,
+    client?: {
+      client_id?: string | null,
+      client_secret?: string | null
+    } | null
+  } | null,
+  endpoints?: {
+    authorization?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    jwks?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    par?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    token?: {
+      binding?: string | null,
+      url?: string | null
+    } | null
+  } | null,
+  scopes?: string[] | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  acs?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  authorize?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  clientRedirectUri?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  metadata?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  users?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  deactivate?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  activate?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  keys?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`identityProviders.create`
+
+Create an IdP (POST /api/v1/idps).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.identityProviders.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string` | No | Timestamp when the object was created |
+| `issuerMode` | `CUSTOM_URL \| DYNAMIC \| ORG_URL` | No | Indicates whether Okta uses the original Okta org domain URL or a custom domain URL in the request to the social IdP |
+| `lastUpdated` | `string` | No | Timestamp when the object was last updated |
+| `name` | `string` | No | Unique name for the IdP |
+| `policy` | `object` | No | Policy settings for the IdP. The following provisioning and account linking actions are supported by each IdP provider: \| IdP type \| User provisioning actions \| Group provisioning actions \| Account link actions \| Account link filters \| \| ----------------------------------------------------------------- \| ------------------------- \| ------------------------------------- \| -------------------- \| -------------------- \| \| `SAML2` \| `AUTO` or `DISABLED` \| `NONE`, `ASSIGN`, `APPEND`, or `SYNC` \| `AUTO`, `DISABLED` \| `groups`, `users` \| \| `X509`, `IDV_PERSONA`, `IDV_INCODE`, `IDV_CLEAR` and `IDV_STANDARD`\| `DISABLED` \| No support for JIT provisioning \| \| \| \| All other IdP types \| `AUTO`, `DISABLED` \| `NONE` or `ASSIGN` \| `AUTO`, `DISABLED` \| `groups`, `users` \| |
+| `properties` | `object \| null` | No | The properties in the IdP `properties` object vary depending on the IdP type |
+| `protocol` | `object` | No | IdP-specific protocol settings for endpoints, bindings, and algorithms used to connect with the IdP and validate messages |
+| `status` | `ACTIVE \| INACTIVE` | No | — |
+| `type` | `AMAZON \| APPLE \| DISCORD \| FACEBOOK \| GITHUB \| GITLAB \| GOOGLE \| IDV_CLEAR \| IDV_INCODE \| IDV_PERSONA \| IDV_STANDARD \| LINKEDIN \| LOGINGOV \| LOGINGOV_SANDBOX \| MICROSOFT \| OIDC \| OKTA_INTEGRATION \| PAYPAL \| PAYPAL_SANDBOX \| SALESFORCE \| SAML2 \| SPOTIFY \| X509 \| XERO \| YAHOO \| YAHOOJP` | No | The IdP object's `type` property identifies the social or enterprise IdP used for authentication. Each IdP uses a specific protocol, therefore the `protocol` object must correspond with the IdP `type`. If the protocol is OAuth 2.0-based, the `protocol` object's `scopes` property must also correspond with the scopes supported by the IdP `type`. For policy actions supported by each IdP type, see [IdP type policy actions](https://developer.okta.com/docs/api/openapi/okta-management/management/tag/IdentityProvider/#tag/IdentityProvider/operation/createIdentityProvider!path=policy&t=request). \| Type \| Description \| Corresponding protocol \| Corresponding protocol scopes \| \| ------------------ \| ----------------------------------------------------------------------------------------------------------------------------------------------------- \| ---------------------- \| -------------------------------------------------------------------- \| \| `AMAZON` \| [Amazon](https://developer.amazon.com/settings/console/registration?return_to=/)&nbsp;as the IdP \| OpenID Connect \| `profile`, `profile:user_id` \| \| `APPLE` \| [Apple](https://developer.apple.com/sign-in-with-apple/)&nbsp;as the IdP \| OpenID Connect \| `names`, `email`, `openid` \| \| `DISCORD` \| [Discord](https://discord.com/login)&nbsp;as the IdP \| OAuth 2.0 \| `identify`, `email` \| \| `FACEBOOK` \| [Facebook](https://developers.facebook.com)&nbsp;as the IdP \| OAuth 2.0 \| `public_profile`, `email` \| \| `GITHUB` \| [GitHub](https://github.com/join)&nbsp;as the IdP \| OAuth 2.0 \| `user` \| \| `GITLAB` \| [GitLab](https://gitlab.com/users/sign_in)&nbsp;as the IdP \| OpenID Connect \| `openid`, `read_user`, `profile`, `email` \| \| `GOOGLE` \| [Google](https://accounts.google.com/signup)&nbsp;as the IdP \| OpenID Connect \| `openid`, `email`, `profile` \| \| `IDV_PERSONA` \| [Persona](https://app.withpersona.com/dashboard/login)&nbsp;as the IDV IdP \| ID verification \| \| \| `IDV_CLEAR` \| [CLEAR Verified](https://www.clearme.com/)&nbsp;as the IDV IdP \| ID verification \| `openid`, `profile`, `identity_assurance` \| \| `IDV_INCODE` \| [Incode](https://incode.com/)&nbsp;as the IDV IdP \| ID verification \| `openid`, `profile`, `identity_assurance` \| \| `IDV_STANDARD` \| Custom IDV&nbsp;as the IDV IdP \| ID verification \| `openid`, `profile`, `identity_assurance` \| \| `LINKEDIN` \| [LinkedIn](https://developer.linkedin.com/)&nbsp;as the IdP \| OAuth 2.0 \| `r_emailaddress`, `r_liteprofile` \| \| `LOGINGOV` \| [Login.gov](https://developers.login.gov/)&nbsp;as the IdP \| OpenID Connect \| `email`, `profile`, `profile:name` \| \| `LOGINGOV_SANDBOX` \| [Login.gov's identity sandbox](https://developers.login.gov/testing/)&nbsp;as the IdP \| OpenID Connect \| `email`, `profile`, `profile:name` \| \| `MICROSOFT` \| [Microsoft Enterprise SSO](https://azure.microsoft.com/)&nbsp;as the IdP \| OpenID Connect \| `openid`, `email`, `profile`, `https://graph.microsoft.com/User.Read` \| \| `OIDC` \| IdP that supports [OpenID Connect](https://openid.net/specs/openid-connect-core-1_0.html) \| OpenID Connect \| `openid`, `email`, `profile` \| \| `PAYPAL` \| [Paypal](https://www.paypal.com/signin)&nbsp;as the IdP \| OpenID Connect \| `openid`, `email`, `profile` \| \| `PAYPAL_SANDBOX` \| [Paypal Sandbox](https://developer.paypal.com/tools/sandbox/)&nbsp;as the IdP \| OpenID Connect \| `openid`, `email`, `profile` \| \| `SALESFORCE` \| [SalesForce](https://login.salesforce.com/)&nbsp;as the IdP \| OAuth 2.0 \| `id`, `email`, `profile` \| \| `SAML2` \| Enterprise IdP that supports the [SAML 2.0 Web Browser SSO Profile](https://docs.oasis-open.org/security/saml/v2.0/saml-profiles-2.0-os.pdf)\| SAML 2.0 \| \| \| `SPOTIFY` \| [Spotify](https://developer.spotify.com/)&nbsp;as the IdP \| OpenID Connect \| `user-read-email`, `user-read-private` \| \| `X509` \| [Smart Card IdP](https://tools.ietf.org/html/rfc5280) \| Mutual TLS \| \| \| `XERO` \| [Xero](https://www.xero.com/us/signup/api/)&nbsp;as the IdP \| OpenID Connect \| `openid`, `profile`, `email` \| \| `YAHOO` \| [Yahoo](https://login.yahoo.com/)&nbsp;as the IdP \| OpenID Connect \| `openid`, `profile`, `email` \| \| `YAHOOJP` \| [Yahoo Japan](https://login.yahoo.co.jp/config/login)&nbsp;as the IdP \| OpenID Connect \| `openid`, `profile`, `email` \| \| `OKTA_INTEGRATION` \| IdP that supports the [OpenID Connect](https://openid.net/specs/openid-connect-core-1_0.html) Org2Org IdP \| OpenID Connect \| `openid`, `email`, `profile` \| |
+| `_links` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="policy full type">
+
+```text
+{
+  accountLink?: {
+    action?: AUTO | DISABLED,
+    filter?: {
+      groups?: {
+        include?: string[]
+      },
+      users?: {
+        exclude?: string[],
+        excludeAdmins?: boolean
+      }
+    }
+  },
+  maxClockSkew?: number,
+  trustClaims?: boolean,
+  provisioning?: {
+    action?: AUTO | DISABLED,
+    conditions?: {
+      deprovisioned?: {
+        action?: NONE | REACTIVATE
+      },
+      suspended?: {
+        action?: NONE | UNSUSPEND
+      }
+    },
+    groups?: {
+      action?: APPEND | ASSIGN | NONE | SYNC,
+      assignments?: string[],
+      filter?: string[],
+      sourceAttributeName?: string
+    },
+    profileMaster?: boolean
+  },
+  subject?: {
+    filter?: string,
+    matchAttribute?: string,
+    matchType?: CUSTOM_ATTRIBUTE | EMAIL | USERNAME | USERNAME_OR_EMAIL,
+    userNameTemplate?: {
+      template?: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+  aalValue?: string | null,
+  additionalAmr?: (sc | hwk | pin | mfa)[] | null,
+  allowDynamicUserMatching?: boolean,
+  allowUserUpdates?: boolean,
+  ialValue?: string | null,
+  idvMetadata?: {
+    vendorDisplayName?: string,
+    termsOfUse?: string,
+    privacyPolicy?: string
+  },
+  inquiryTemplateId: string
+} | null
+```
+</Accordion>
+
+<Accordion title="protocol full type">
+
+```text
+{
+  algorithms?: {
+    request?: {
+      digest?: SHA-1 | SHA-256,
+      signature?: {
+        algorithm?: SHA-1 | SHA-256,
+        scope?: NONE | REQUEST
+      }
+    },
+    response?: {
+      signature?: {
+        algorithm?: SHA-1 | SHA-256,
+        scope?: ANY | RESPONSE | TOKEN
+      }
+    }
+  },
+  credentials?: {
+    signing?: {
+      kid?: string
+    },
+    trust?: {
+      additionalKids?: string[],
+      audience?: string,
+      issuer?: string,
+      kid?: string
+    }
+  },
+  endpoints?: {
+    acs?: {
+      binding?: HTTP-POST | HTTP-REDIRECT,
+      type?: INSTANCE | ORG
+    },
+    slo?: {
+      binding?: HTTP-POST | HTTP-REDIRECT,
+      url?: string
+    },
+    sso?: {
+      binding?: HTTP-POST | HTTP-REDIRECT,
+      destination?: string,
+      url?: string
+    }
+  },
+  relayState?: {
+    format?: FROM_URL | OPAQUE
+  },
+  settings?: {
+    honorPersistentNameId?: boolean,
+    nameFormat?: urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress | urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified | urn:oasis:names:tc:SAML:2.0:nameid-format:persistent | urn:oasis:names:tc:SAML:2.0:nameid-format:transient,
+    participateSlo?: boolean,
+    sendApplicationContext?: boolean
+  },
+  type?: SAML2
+} | {
+  credentials?: {
+    client?: {
+      client_id?: string,
+      client_secret?: string,
+      pkce_required?: boolean,
+      token_endpoint_auth_method?: private_key_jwt
+    },
+    signing?: {
+      kid?: string,
+      privateKey?: string,
+      teamId?: string
+    }
+  },
+  endpoints?: {
+    authorization?: {
+      binding?: HTTP-POST | HTTP-REDIRECT,
+      url?: string
+    },
+    jwks?: {
+      binding?: HTTP-POST | HTTP-REDIRECT,
+      url?: string
+    },
+    slo?: {
+      url?: string
+    },
+    token?: {
+      binding?: HTTP-POST | HTTP-REDIRECT,
+      url?: string
+    },
+    userInfo?: {
+      binding?: HTTP-POST | HTTP-REDIRECT,
+      url?: string
+    }
+  },
+  scopes?: string[],
+  type?: OAUTH2
+} | {
+  algorithms?: {
+    request?: {
+      signature?: {
+        algorithm?: HS256 | HS384 | HS512 | RS256 | RS384 | RS512,
+        scope?: NONE | REQUEST
+      }
+    }
+  },
+  credentials?: {
+    client?: {
+      client_id?: string,
+      client_secret?: string,
+      pkce_required?: boolean,
+      token_endpoint_auth_method?: private_key_jwt
+    },
+    signing?: {
+      kid?: string,
+      privateKey?: string,
+      teamId?: string
+    }
+  },
+  endpoints?: {
+    authorization?: {
+      binding?: HTTP-POST | HTTP-REDIRECT,
+      url?: string
+    },
+    jwks?: {
+      binding?: HTTP-POST | HTTP-REDIRECT,
+      url?: string
+    },
+    slo?: {
+      url?: string
+    },
+    token?: {
+      binding?: HTTP-POST | HTTP-REDIRECT,
+      url?: string
+    },
+    userInfo?: {
+      binding?: HTTP-POST | HTTP-REDIRECT,
+      url?: string
+    }
+  },
+  issuer?: {
+    url?: string
+  },
+  oktaIdpOrgUrl?: string,
+  scopes?: string[],
+  settings?: {
+    participateSlo?: boolean,
+    sendApplicationContext?: boolean
+  },
+  type?: OIDC
+} | {
+  credentials?: {
+    trust?: {
+      audience?: string,
+      issuer?: string,
+      kid?: string,
+      revocation?: CRL | DELTA_CRL | OCSP,
+      revocationCacheLifetime?: number
+    }
+  },
+  endpoints?: {
+    sso?: {
+      url?: string
+    }
+  },
+  type?: MTLS
+} | {
+  credentials?: {
+    bearer?: {
+      apiKey: string
+    },
+    client?: {
+      client_id: string,
+      client_secret: string
+    }
+  },
+  endpoints?: {
+    authorization: {
+      binding?: HTTP-REDIRECT,
+      url?: string
+    },
+    jwks: {
+      binding?: HTTP-POST | HTTP-REDIRECT,
+      url?: string
+    },
+    par: {
+      binding?: HTTP-POST,
+      url?: string
+    },
+    token: {
+      binding?: HTTP-POST,
+      url?: string
+    }
+  },
+  scopes?: string[],
+  type?: ID_PROOFING
+}
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href: string
+  }& any,
+  acs?: {
+    href: string
+  },
+  authorize?: {
+    href: string
+  },
+  clientRedirectUri?: {
+    href: string
+  },
+  metadata?: {
+    href: string
+  },
+  users?: {
+    href: string
+  },
+  deactivate?: {
+    href: string
+  },
+  activate?: {
+    href: string
+  },
+  keys?: {
+    href: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| null` | No | Timestamp when the object was created |
+| `id` | `string \| null` | No | Unique key for the IdP |
+| `issuerMode` | `string \| null` | No | Indicates whether Okta uses the original Okta org domain URL or a custom domain URL in the request to the social IdP |
+| `lastUpdated` | `string \| null` | No | Timestamp when the object was last updated |
+| `name` | `string \| null` | No | Unique name for the IdP |
+| `policy` | `object \| null` | No | Policy settings for the IdP. The following provisioning and account linking actions are supported by each IdP provider: \| IdP type \| User provisioning actions \| Group provisioning actions \| Account link actions \| Account link filters \| \| ----------------------------------------------------------------- \| ------------------------- \| ------------------------------------- \| -------------------- \| -------------------- \| \| `SAML2` \| `AUTO` or `DISABLED` \| `NONE`, `ASSIGN`, `APPEND`, or `SYNC` \| `AUTO`, `DISABLED` \| `groups`, `users` \| \| `X509`, `IDV_PERSONA`, `IDV_INCODE`, `IDV_CLEAR` and `IDV_STANDARD`\| `DISABLED` \| No support for JIT provisioning \| \| \| \| All other IdP types \| `AUTO`, `DISABLED` \| `NONE` or `ASSIGN` \| `AUTO`, `DISABLED` \| `groups`, `users` \| |
+| `properties` | `object \| null` | No | The properties in the IdP `properties` object vary depending on the IdP type |
+| `protocol` | `object \| null` | No | IdP-specific protocol settings for endpoints, bindings, and algorithms used to connect with the IdP and validate messages |
+| `status` | `string \| null` | No | — |
+| `type` | `string \| null` | No | The IdP object's `type` property identifies the social or enterprise IdP used for authentication. Each IdP uses a specific protocol, therefore the `protocol` object must correspond with the IdP `type`. If the protocol is OAuth 2.0-based, the `protocol` object's `scopes` property must also correspond with the scopes supported by the IdP `type`. For policy actions supported by each IdP type, see [IdP type policy actions](https://developer.okta.com/docs/api/openapi/okta-management/management/tag/IdentityProvider/#tag/IdentityProvider/operation/createIdentityProvider!path=policy&t=request). \| Type \| Description \| Corresponding protocol \| Corresponding protocol scopes \| \| ------------------ \| ----------------------------------------------------------------------------------------------------------------------------------------------------- \| ---------------------- \| -------------------------------------------------------------------- \| \| `AMAZON` \| [Amazon](https://developer.amazon.com/settings/console/registration?return_to=/)&nbsp;as the IdP \| OpenID Connect \| `profile`, `profile:user_id` \| \| `APPLE` \| [Apple](https://developer.apple.com/sign-in-with-apple/)&nbsp;as the IdP \| OpenID Connect \| `names`, `email`, `openid` \| \| `DISCORD` \| [Discord](https://discord.com/login)&nbsp;as the IdP \| OAuth 2.0 \| `identify`, `email` \| \| `FACEBOOK` \| [Facebook](https://developers.facebook.com)&nbsp;as the IdP \| OAuth 2.0 \| `public_profile`, `email` \| \| `GITHUB` \| [GitHub](https://github.com/join)&nbsp;as the IdP \| OAuth 2.0 \| `user` \| \| `GITLAB` \| [GitLab](https://gitlab.com/users/sign_in)&nbsp;as the IdP \| OpenID Connect \| `openid`, `read_user`, `profile`, `email` \| \| `GOOGLE` \| [Google](https://accounts.google.com/signup)&nbsp;as the IdP \| OpenID Connect \| `openid`, `email`, `profile` \| \| `IDV_PERSONA` \| [Persona](https://app.withpersona.com/dashboard/login)&nbsp;as the IDV IdP \| ID verification \| \| \| `IDV_CLEAR` \| [CLEAR Verified](https://www.clearme.com/)&nbsp;as the IDV IdP \| ID verification \| `openid`, `profile`, `identity_assurance` \| \| `IDV_INCODE` \| [Incode](https://incode.com/)&nbsp;as the IDV IdP \| ID verification \| `openid`, `profile`, `identity_assurance` \| \| `IDV_STANDARD` \| Custom IDV&nbsp;as the IDV IdP \| ID verification \| `openid`, `profile`, `identity_assurance` \| \| `LINKEDIN` \| [LinkedIn](https://developer.linkedin.com/)&nbsp;as the IdP \| OAuth 2.0 \| `r_emailaddress`, `r_liteprofile` \| \| `LOGINGOV` \| [Login.gov](https://developers.login.gov/)&nbsp;as the IdP \| OpenID Connect \| `email`, `profile`, `profile:name` \| \| `LOGINGOV_SANDBOX` \| [Login.gov's identity sandbox](https://developers.login.gov/testing/)&nbsp;as the IdP \| OpenID Connect \| `email`, `profile`, `profile:name` \| \| `MICROSOFT` \| [Microsoft Enterprise SSO](https://azure.microsoft.com/)&nbsp;as the IdP \| OpenID Connect \| `openid`, `email`, `profile`, `https://graph.microsoft.com/User.Read` \| \| `OIDC` \| IdP that supports [OpenID Connect](https://openid.net/specs/openid-connect-core-1_0.html) \| OpenID Connect \| `openid`, `email`, `profile` \| \| `PAYPAL` \| [Paypal](https://www.paypal.com/signin)&nbsp;as the IdP \| OpenID Connect \| `openid`, `email`, `profile` \| \| `PAYPAL_SANDBOX` \| [Paypal Sandbox](https://developer.paypal.com/tools/sandbox/)&nbsp;as the IdP \| OpenID Connect \| `openid`, `email`, `profile` \| \| `SALESFORCE` \| [SalesForce](https://login.salesforce.com/)&nbsp;as the IdP \| OAuth 2.0 \| `id`, `email`, `profile` \| \| `SAML2` \| Enterprise IdP that supports the [SAML 2.0 Web Browser SSO Profile](https://docs.oasis-open.org/security/saml/v2.0/saml-profiles-2.0-os.pdf)\| SAML 2.0 \| \| \| `SPOTIFY` \| [Spotify](https://developer.spotify.com/)&nbsp;as the IdP \| OpenID Connect \| `user-read-email`, `user-read-private` \| \| `X509` \| [Smart Card IdP](https://tools.ietf.org/html/rfc5280) \| Mutual TLS \| \| \| `XERO` \| [Xero](https://www.xero.com/us/signup/api/)&nbsp;as the IdP \| OpenID Connect \| `openid`, `profile`, `email` \| \| `YAHOO` \| [Yahoo](https://login.yahoo.com/)&nbsp;as the IdP \| OpenID Connect \| `openid`, `profile`, `email` \| \| `YAHOOJP` \| [Yahoo Japan](https://login.yahoo.co.jp/config/login)&nbsp;as the IdP \| OpenID Connect \| `openid`, `profile`, `email` \| \| `OKTA_INTEGRATION` \| IdP that supports the [OpenID Connect](https://openid.net/specs/openid-connect-core-1_0.html) Org2Org IdP \| OpenID Connect \| `openid`, `email`, `profile` \| |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="policy full type">
+
+```text
+{
+  accountLink?: {
+    action?: string | null,
+    filter?: {
+      groups?: {
+        include?: string[] | null
+      } | null,
+      users?: {
+        exclude?: string[] | null,
+        excludeAdmins?: boolean | null
+      } | null
+    } | null
+  } | null,
+  maxClockSkew?: number | null,
+  trustClaims?: boolean | null,
+  provisioning?: {
+    action?: string | null,
+    conditions?: {
+      deprovisioned?: {
+        action?: string | null
+      } | null,
+      suspended?: {
+        action?: string | null
+      } | null
+    } | null,
+    groups?: {
+      action?: string | null,
+      assignments?: string[] | null,
+      filter?: string[] | null,
+      sourceAttributeName?: string | null
+    } | null,
+    profileMaster?: boolean | null
+  } | null,
+  subject?: {
+    filter?: string | null,
+    matchAttribute?: string | null,
+    matchType?: string | null,
+    userNameTemplate?: {
+      template?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+  aalValue?: string | null | null,
+  additionalAmr?: string[] | null | null,
+  allowDynamicUserMatching?: boolean | null,
+  allowUserUpdates?: boolean | null,
+  ialValue?: string | null | null,
+  idvMetadata?: {
+    vendorDisplayName?: string | null,
+    termsOfUse?: string | null,
+    privacyPolicy?: string | null
+  } | null,
+  inquiryTemplateId?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="protocol full type">
+
+```text
+{
+  algorithms?: {
+    request?: {
+      digest?: string | null,
+      signature?: {
+        algorithm?: string | null,
+        scope?: string | null
+      } | null
+    } | null,
+    response?: {
+      signature?: {
+        algorithm?: string | null,
+        scope?: string | null
+      } | null
+    } | null
+  } | null,
+  credentials?: {
+    signing?: {
+      kid?: string | null
+    } | null,
+    trust?: {
+      additionalKids?: string[] | null,
+      audience?: string | null,
+      issuer?: string | null,
+      kid?: string | null
+    } | null
+  } | null,
+  endpoints?: {
+    acs?: {
+      binding?: string | null,
+      type?: string | null
+    } | null,
+    slo?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    sso?: {
+      binding?: string | null,
+      destination?: string | null,
+      url?: string | null
+    } | null
+  } | null,
+  relayState?: {
+    format?: string | null
+  } | null,
+  settings?: {
+    honorPersistentNameId?: boolean | null,
+    nameFormat?: string | null,
+    participateSlo?: boolean | null,
+    sendApplicationContext?: boolean | null
+  } | null,
+  type?: string | null
+} | {
+  credentials?: {
+    client?: {
+      client_id?: string | null,
+      client_secret?: string | null,
+      pkce_required?: boolean | null,
+      token_endpoint_auth_method?: string | null
+    } | null,
+    signing?: {
+      kid?: string | null,
+      privateKey?: string | null,
+      teamId?: string | null
+    } | null
+  } | null,
+  endpoints?: {
+    authorization?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    jwks?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    slo?: {
+      url?: string | null
+    } | null,
+    token?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    userInfo?: {
+      binding?: string | null,
+      url?: string | null
+    } | null
+  } | null,
+  scopes?: string[] | null,
+  type?: string | null
+} | {
+  algorithms?: {
+    request?: {
+      signature?: {
+        algorithm?: string | null,
+        scope?: string | null
+      } | null
+    } | null
+  } | null,
+  credentials?: {
+    client?: {
+      client_id?: string | null,
+      client_secret?: string | null,
+      pkce_required?: boolean | null,
+      token_endpoint_auth_method?: string | null
+    } | null,
+    signing?: {
+      kid?: string | null,
+      privateKey?: string | null,
+      teamId?: string | null
+    } | null
+  } | null,
+  endpoints?: {
+    authorization?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    jwks?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    slo?: {
+      url?: string | null
+    } | null,
+    token?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    userInfo?: {
+      binding?: string | null,
+      url?: string | null
+    } | null
+  } | null,
+  issuer?: {
+    url?: string | null
+  } | null,
+  oktaIdpOrgUrl?: string | null,
+  scopes?: string[] | null,
+  settings?: {
+    participateSlo?: boolean | null,
+    sendApplicationContext?: boolean | null
+  } | null,
+  type?: string | null
+} | {
+  credentials?: {
+    trust?: {
+      audience?: string | null,
+      issuer?: string | null,
+      kid?: string | null,
+      revocation?: string | null,
+      revocationCacheLifetime?: number | null
+    } | null
+  } | null,
+  endpoints?: {
+    sso?: {
+      url?: string | null
+    } | null
+  } | null,
+  type?: string | null
+} | {
+  credentials?: {
+    bearer?: {
+      apiKey?: string | null
+    } | null,
+    client?: {
+      client_id?: string | null,
+      client_secret?: string | null
+    } | null
+  } | null,
+  endpoints?: {
+    authorization?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    jwks?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    par?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    token?: {
+      binding?: string | null,
+      url?: string | null
+    } | null
+  } | null,
+  scopes?: string[] | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  acs?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  authorize?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  clientRedirectUri?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  metadata?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  users?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  deactivate?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  activate?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  keys?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## credentialsCsrs.generate
+
+`identityProviders.credentialsCsrs.generate`
+
+Generate a certificate signing request.
+
+**Risk:** `write`
+
+```ts
+await corsair.okta.api.identityProviders.credentialsCsrs.generate({ idpId: '0oa62bfdjnK55Z5x80h7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idpId` | `string` | Yes | `id` of IdP |
+| `subject` | `object` | No | — |
+| `subjectAltNames` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="subject full type">
+
+```text
+{
+  commonName?: string,
+  countryName?: string,
+  localityName?: string,
+  organizationalUnitName?: string,
+  organizationName?: string,
+  stateOrProvinceName?: string
+}
+```
+</Accordion>
+
+<Accordion title="subjectAltNames full type">
+
+```text
+{
+  dnsNames?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| null` | No | Timestamp when the object was created |
+| `csr` | `string \| null` | No | Base64-encoded CSR in DER format |
+| `id` | `string \| null` | No | Unique identifier for the CSR |
+| `kty` | `string \| null` | No | Cryptographic algorithm family for the CSR's keypair |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  publish?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## credentialsCsrs.get
+
+`identityProviders.credentialsCsrs.get`
+
+Retrieve a certificate signing request.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.identityProviders.credentialsCsrs.get({ idpId: '0oa62bfdjnK55Z5x80h7', idpCsrId: '1uEhyE65oV3H6KM9gYcN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idpId` | `string` | Yes | `id` of IdP |
+| `idpCsrId` | `string` | Yes | `id` of the IdP CSR |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| null` | No | Timestamp when the object was created |
+| `csr` | `string \| null` | No | Base64-encoded CSR in DER format |
+| `id` | `string \| null` | No | Unique identifier for the CSR |
+| `kty` | `string \| null` | No | Cryptographic algorithm family for the CSR's keypair |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  publish?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## credentialsCsrs.list
+
+`identityProviders.credentialsCsrs.list`
+
+List all certificate signing requests.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.identityProviders.credentialsCsrs.list({ idpId: '0oa62bfdjnK55Z5x80h7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idpId` | `string` | Yes | `id` of IdP |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  created?: string | null,
+  csr?: string | null,
+  id?: string | null,
+  kty?: string | null,
+  _links?: {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    publish?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## credentialsCsrs.publish
+
+`identityProviders.credentialsCsrs.publish`
+
+Publish a certificate signing request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.identityProviders.credentialsCsrs.publish({
+	idpId: '0oa62bfdjnK55Z5x80h7',
+	idpCsrId: '1uEhyE65oV3H6KM9gYcN',
+	file: { base64: 'UmVwbGFjZSB3aXRoIHlvdXIgREVSIGNlcnRpZmljYXRl', filename: 'replace-with-your-certificate.der', contentType: 'application/pkix-cert' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idpId` | `string` | Yes | `id` of IdP |
+| `idpCsrId` | `string` | Yes | `id` of the IdP CSR |
+| `file` | `string \| object \| custom` | Yes | The file to upload. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| null` | No | Timestamp when the object was created |
+| `e` | `string \| null` | No | The exponent value for the RSA public key |
+| `expiresAt` | `string \| null` | No | Timestamp when the object expires |
+| `kid` | `string \| null` | No | Unique identifier for the key |
+| `kty` | `string \| null` | No | Identifies the cryptographic algorithm family used with the key |
+| `lastUpdated` | `string \| null` | No | Timestamp when the object was last updated |
+| `n` | `string \| null` | No | The modulus value for the RSA public key |
+| `use` | `string \| null` | No | Intended use of the public key |
+| `x5c` | `string[] \| null` | No | Base64-encoded X.509 certificate chain with DER encoding |
+| `x5t#S256` | `string \| null` | No | Base64url-encoded SHA-256 thumbprint of the DER encoding of an X.509 certificate |
+
+
+
+---
+
+## credentialsCsrs.revoke
+
+`identityProviders.credentialsCsrs.revoke`
+
+Revoke a certificate signing request.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.okta.api.identityProviders.credentialsCsrs.revoke({ idpId: '0oa62bfdjnK55Z5x80h7', idpCsrId: '1uEhyE65oV3H6KM9gYcN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idpId` | `string` | Yes | `id` of IdP |
+| `idpCsrId` | `string` | Yes | `id` of the IdP CSR |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Okta accepted the call; it answered with no body. |
+
+
+
+---
+
+## credentialsKeys.clone
+
+`identityProviders.credentialsKeys.clone`
+
+Clone a signing key credential for IdP.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.identityProviders.credentialsKeys.clone({ idpId: '0oa62bfdjnK55Z5x80h7', kid: 'KmMo85SSsU7TZzOShcGb', targetIdpId: '0oa62b57p7c8PaGpU0h7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idpId` | `string` | Yes | `id` of IdP |
+| `kid` | `string` | Yes | Unique `id` of the IdP key credential |
+| `targetIdpId` | `string` | Yes | `id` of the target IdP |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| null` | No | Timestamp when the object was created |
+| `e` | `string \| null` | No | The exponent value for the RSA public key |
+| `expiresAt` | `string \| null` | No | Timestamp when the object expires |
+| `kid` | `string \| null` | No | Unique identifier for the key |
+| `kty` | `string \| null` | No | Identifies the cryptographic algorithm family used with the key |
+| `lastUpdated` | `string \| null` | No | Timestamp when the object was last updated |
+| `n` | `string \| null` | No | The modulus value for the RSA public key |
+| `use` | `string \| null` | No | Intended use of the public key |
+| `x5c` | `string[] \| null` | No | Base64-encoded X.509 certificate chain with DER encoding |
+| `x5t#S256` | `string \| null` | No | Base64url-encoded SHA-256 thumbprint of the DER encoding of an X.509 certificate |
+
+
+
+---
+
+## credentialsKeys.create
+
+`identityProviders.credentialsKeys.create`
+
+Create an IdP key credential.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.identityProviders.credentialsKeys.create({
+	x5c: ['<base64-encoded DER certificate>'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x5c` | `string[]` | Yes | Base64-encoded X.509 certificate chain with DER encoding |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| null` | No | Timestamp when the object was created |
+| `e` | `string \| null` | No | The exponent value for the RSA public key |
+| `expiresAt` | `string \| null` | No | Timestamp when the object expires |
+| `kid` | `string \| null` | No | Unique identifier for the key |
+| `kty` | `string \| null` | No | Identifies the cryptographic algorithm family used with the key |
+| `lastUpdated` | `string \| null` | No | Timestamp when the object was last updated |
+| `n` | `string \| null` | No | The modulus value for the RSA public key |
+| `use` | `string \| null` | No | Intended use of the public key |
+| `x5c` | `string[] \| null` | No | Base64-encoded X.509 certificate chain with DER encoding |
+| `x5t#S256` | `string \| null` | No | Base64url-encoded SHA-256 thumbprint of the DER encoding of an X.509 certificate |
+
+
+
+---
+
+## credentialsKeys.delete
+
+`identityProviders.credentialsKeys.delete`
+
+Delete an IdP key credential.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.okta.api.identityProviders.credentialsKeys.delete({ kid: 'KmMo85SSsU7TZzOShcGb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kid` | `string` | Yes | Unique `id` of the IdP key credential |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Okta accepted the call; it answered with no body. |
+
+
+
+---
+
+## credentialsKeys.generate
+
+`identityProviders.credentialsKeys.generate`
+
+Generate a new signing key credential for IdP.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.identityProviders.credentialsKeys.generate({ idpId: '0oa62bfdjnK55Z5x80h7', validityYears: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idpId` | `string` | Yes | `id` of IdP |
+| `validityYears` | `number` | Yes | expiry of the IdP key credential |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| null` | No | Timestamp when the object was created |
+| `e` | `string \| null` | No | The exponent value for the RSA public key |
+| `expiresAt` | `string \| null` | No | Timestamp when the object expires |
+| `kid` | `string \| null` | No | Unique identifier for the key |
+| `kty` | `string \| null` | No | Identifies the cryptographic algorithm family used with the key |
+| `lastUpdated` | `string \| null` | No | Timestamp when the object was last updated |
+| `n` | `string \| null` | No | The modulus value for the RSA public key |
+| `use` | `string \| null` | No | Intended use of the public key |
+| `x5c` | `string[] \| null` | No | Base64-encoded X.509 certificate chain with DER encoding |
+| `x5t#S256` | `string \| null` | No | Base64url-encoded SHA-256 thumbprint of the DER encoding of an X.509 certificate |
+
+
+
+---
+
+## credentialsKeys.get
+
+`identityProviders.credentialsKeys.get`
+
+Retrieve a signing key credential for IdP.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.identityProviders.credentialsKeys.get({ idpId: '0oa62bfdjnK55Z5x80h7', kid: 'KmMo85SSsU7TZzOShcGb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idpId` | `string` | Yes | `id` of IdP |
+| `kid` | `string` | Yes | Unique `id` of the IdP key credential |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| null` | No | Timestamp when the object was created |
+| `e` | `string \| null` | No | The exponent value for the RSA public key |
+| `expiresAt` | `string \| null` | No | Timestamp when the object expires |
+| `kid` | `string \| null` | No | Unique identifier for the key |
+| `kty` | `string \| null` | No | Identifies the cryptographic algorithm family used with the key |
+| `lastUpdated` | `string \| null` | No | Timestamp when the object was last updated |
+| `n` | `string \| null` | No | The modulus value for the RSA public key |
+| `use` | `string \| null` | No | Intended use of the public key |
+| `x5c` | `string[] \| null` | No | Base64-encoded X.509 certificate chain with DER encoding |
+| `x5t#S256` | `string \| null` | No | Base64url-encoded SHA-256 thumbprint of the DER encoding of an X.509 certificate |
+
+
+
+---
+
+## credentialsKeys.list
+
+`identityProviders.credentialsKeys.list`
+
+List all signing key credentials for IdP.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.identityProviders.credentialsKeys.list({ idpId: '0oa62bfdjnK55Z5x80h7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idpId` | `string` | Yes | `id` of IdP |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  created?: string | null,
+  e?: string | null,
+  expiresAt?: string | null,
+  kid?: string | null,
+  kty?: string | null,
+  lastUpdated?: string | null,
+  n?: string | null,
+  use?: string | null,
+  x5c?: string[] | null,
+  x5t#S256?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## credentialsKeys.replace
+
+`identityProviders.credentialsKeys.replace`
+
+Replace an IdP key credential.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.identityProviders.credentialsKeys.replace({ kid: 'KmMo85SSsU7TZzOShcGb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kid` | `string` | Yes | Unique `id` of the IdP key credential |
+| `created` | `string` | No | Timestamp when the object was created |
+| `e` | `string` | No | The exponent value for the RSA public key |
+| `expiresAt` | `string` | No | Timestamp when the object expires |
+| `kty` | `string` | No | Identifies the cryptographic algorithm family used with the key |
+| `lastUpdated` | `string` | No | Timestamp when the object was last updated |
+| `n` | `string` | No | The modulus value for the RSA public key |
+| `use` | `string` | No | Intended use of the public key |
+| `x5c` | `string[]` | No | Base64-encoded X.509 certificate chain with DER encoding |
+| `x5t#S256` | `string` | No | Base64url-encoded SHA-256 thumbprint of the DER encoding of an X.509 certificate |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| null` | No | Timestamp when the object was created |
+| `e` | `string \| null` | No | The exponent value for the RSA public key |
+| `expiresAt` | `string \| null` | No | Timestamp when the object expires |
+| `kid` | `string \| null` | No | Unique identifier for the key |
+| `kty` | `string \| null` | No | Identifies the cryptographic algorithm family used with the key |
+| `lastUpdated` | `string \| null` | No | Timestamp when the object was last updated |
+| `n` | `string \| null` | No | The modulus value for the RSA public key |
+| `use` | `string \| null` | No | Intended use of the public key |
+| `x5c` | `string[] \| null` | No | Base64-encoded X.509 certificate chain with DER encoding |
+| `x5t#S256` | `string \| null` | No | Base64url-encoded SHA-256 thumbprint of the DER encoding of an X.509 certificate |
+
+
+
+---
+
+## credentialsKeysActive.list
+
+`identityProviders.credentialsKeysActive.list`
+
+List the active signing key credential for IdP.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.identityProviders.credentialsKeysActive.list({ idpId: '0oa62bfdjnK55Z5x80h7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idpId` | `string` | Yes | `id` of IdP |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  created?: string | null,
+  e?: string | null,
+  expiresAt?: string | null,
+  kid?: string | null,
+  kty?: string | null,
+  lastUpdated?: string | null,
+  n?: string | null,
+  use?: string | null,
+  x5c?: string[] | null,
+  x5t#S256?: string | null
+}[] | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deactivate
+
+`identityProviders.deactivate`
+
+Deactivate an IdP (POST /api/v1/idps/&#123;idpId&#125;/lifecycle/deactivate).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.identityProviders.deactivate({ idpId: '0oa62bfdjnK55Z5x80h7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idpId` | `string` | Yes | `id` of IdP |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| null` | No | Timestamp when the object was created |
+| `id` | `string \| null` | No | Unique key for the IdP |
+| `issuerMode` | `string \| null` | No | Indicates whether Okta uses the original Okta org domain URL or a custom domain URL in the request to the social IdP |
+| `lastUpdated` | `string \| null` | No | Timestamp when the object was last updated |
+| `name` | `string \| null` | No | Unique name for the IdP |
+| `policy` | `object \| null` | No | Policy settings for the IdP. The following provisioning and account linking actions are supported by each IdP provider: \| IdP type \| User provisioning actions \| Group provisioning actions \| Account link actions \| Account link filters \| \| ----------------------------------------------------------------- \| ------------------------- \| ------------------------------------- \| -------------------- \| -------------------- \| \| `SAML2` \| `AUTO` or `DISABLED` \| `NONE`, `ASSIGN`, `APPEND`, or `SYNC` \| `AUTO`, `DISABLED` \| `groups`, `users` \| \| `X509`, `IDV_PERSONA`, `IDV_INCODE`, `IDV_CLEAR` and `IDV_STANDARD`\| `DISABLED` \| No support for JIT provisioning \| \| \| \| All other IdP types \| `AUTO`, `DISABLED` \| `NONE` or `ASSIGN` \| `AUTO`, `DISABLED` \| `groups`, `users` \| |
+| `properties` | `object \| null` | No | The properties in the IdP `properties` object vary depending on the IdP type |
+| `protocol` | `object \| null` | No | IdP-specific protocol settings for endpoints, bindings, and algorithms used to connect with the IdP and validate messages |
+| `status` | `string \| null` | No | — |
+| `type` | `string \| null` | No | The IdP object's `type` property identifies the social or enterprise IdP used for authentication. Each IdP uses a specific protocol, therefore the `protocol` object must correspond with the IdP `type`. If the protocol is OAuth 2.0-based, the `protocol` object's `scopes` property must also correspond with the scopes supported by the IdP `type`. For policy actions supported by each IdP type, see [IdP type policy actions](https://developer.okta.com/docs/api/openapi/okta-management/management/tag/IdentityProvider/#tag/IdentityProvider/operation/createIdentityProvider!path=policy&t=request). \| Type \| Description \| Corresponding protocol \| Corresponding protocol scopes \| \| ------------------ \| ----------------------------------------------------------------------------------------------------------------------------------------------------- \| ---------------------- \| -------------------------------------------------------------------- \| \| `AMAZON` \| [Amazon](https://developer.amazon.com/settings/console/registration?return_to=/)&nbsp;as the IdP \| OpenID Connect \| `profile`, `profile:user_id` \| \| `APPLE` \| [Apple](https://developer.apple.com/sign-in-with-apple/)&nbsp;as the IdP \| OpenID Connect \| `names`, `email`, `openid` \| \| `DISCORD` \| [Discord](https://discord.com/login)&nbsp;as the IdP \| OAuth 2.0 \| `identify`, `email` \| \| `FACEBOOK` \| [Facebook](https://developers.facebook.com)&nbsp;as the IdP \| OAuth 2.0 \| `public_profile`, `email` \| \| `GITHUB` \| [GitHub](https://github.com/join)&nbsp;as the IdP \| OAuth 2.0 \| `user` \| \| `GITLAB` \| [GitLab](https://gitlab.com/users/sign_in)&nbsp;as the IdP \| OpenID Connect \| `openid`, `read_user`, `profile`, `email` \| \| `GOOGLE` \| [Google](https://accounts.google.com/signup)&nbsp;as the IdP \| OpenID Connect \| `openid`, `email`, `profile` \| \| `IDV_PERSONA` \| [Persona](https://app.withpersona.com/dashboard/login)&nbsp;as the IDV IdP \| ID verification \| \| \| `IDV_CLEAR` \| [CLEAR Verified](https://www.clearme.com/)&nbsp;as the IDV IdP \| ID verification \| `openid`, `profile`, `identity_assurance` \| \| `IDV_INCODE` \| [Incode](https://incode.com/)&nbsp;as the IDV IdP \| ID verification \| `openid`, `profile`, `identity_assurance` \| \| `IDV_STANDARD` \| Custom IDV&nbsp;as the IDV IdP \| ID verification \| `openid`, `profile`, `identity_assurance` \| \| `LINKEDIN` \| [LinkedIn](https://developer.linkedin.com/)&nbsp;as the IdP \| OAuth 2.0 \| `r_emailaddress`, `r_liteprofile` \| \| `LOGINGOV` \| [Login.gov](https://developers.login.gov/)&nbsp;as the IdP \| OpenID Connect \| `email`, `profile`, `profile:name` \| \| `LOGINGOV_SANDBOX` \| [Login.gov's identity sandbox](https://developers.login.gov/testing/)&nbsp;as the IdP \| OpenID Connect \| `email`, `profile`, `profile:name` \| \| `MICROSOFT` \| [Microsoft Enterprise SSO](https://azure.microsoft.com/)&nbsp;as the IdP \| OpenID Connect \| `openid`, `email`, `profile`, `https://graph.microsoft.com/User.Read` \| \| `OIDC` \| IdP that supports [OpenID Connect](https://openid.net/specs/openid-connect-core-1_0.html) \| OpenID Connect \| `openid`, `email`, `profile` \| \| `PAYPAL` \| [Paypal](https://www.paypal.com/signin)&nbsp;as the IdP \| OpenID Connect \| `openid`, `email`, `profile` \| \| `PAYPAL_SANDBOX` \| [Paypal Sandbox](https://developer.paypal.com/tools/sandbox/)&nbsp;as the IdP \| OpenID Connect \| `openid`, `email`, `profile` \| \| `SALESFORCE` \| [SalesForce](https://login.salesforce.com/)&nbsp;as the IdP \| OAuth 2.0 \| `id`, `email`, `profile` \| \| `SAML2` \| Enterprise IdP that supports the [SAML 2.0 Web Browser SSO Profile](https://docs.oasis-open.org/security/saml/v2.0/saml-profiles-2.0-os.pdf)\| SAML 2.0 \| \| \| `SPOTIFY` \| [Spotify](https://developer.spotify.com/)&nbsp;as the IdP \| OpenID Connect \| `user-read-email`, `user-read-private` \| \| `X509` \| [Smart Card IdP](https://tools.ietf.org/html/rfc5280) \| Mutual TLS \| \| \| `XERO` \| [Xero](https://www.xero.com/us/signup/api/)&nbsp;as the IdP \| OpenID Connect \| `openid`, `profile`, `email` \| \| `YAHOO` \| [Yahoo](https://login.yahoo.com/)&nbsp;as the IdP \| OpenID Connect \| `openid`, `profile`, `email` \| \| `YAHOOJP` \| [Yahoo Japan](https://login.yahoo.co.jp/config/login)&nbsp;as the IdP \| OpenID Connect \| `openid`, `profile`, `email` \| \| `OKTA_INTEGRATION` \| IdP that supports the [OpenID Connect](https://openid.net/specs/openid-connect-core-1_0.html) Org2Org IdP \| OpenID Connect \| `openid`, `email`, `profile` \| |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="policy full type">
+
+```text
+{
+  accountLink?: {
+    action?: string | null,
+    filter?: {
+      groups?: {
+        include?: string[] | null
+      } | null,
+      users?: {
+        exclude?: string[] | null,
+        excludeAdmins?: boolean | null
+      } | null
+    } | null
+  } | null,
+  maxClockSkew?: number | null,
+  trustClaims?: boolean | null,
+  provisioning?: {
+    action?: string | null,
+    conditions?: {
+      deprovisioned?: {
+        action?: string | null
+      } | null,
+      suspended?: {
+        action?: string | null
+      } | null
+    } | null,
+    groups?: {
+      action?: string | null,
+      assignments?: string[] | null,
+      filter?: string[] | null,
+      sourceAttributeName?: string | null
+    } | null,
+    profileMaster?: boolean | null
+  } | null,
+  subject?: {
+    filter?: string | null,
+    matchAttribute?: string | null,
+    matchType?: string | null,
+    userNameTemplate?: {
+      template?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+  aalValue?: string | null | null,
+  additionalAmr?: string[] | null | null,
+  allowDynamicUserMatching?: boolean | null,
+  allowUserUpdates?: boolean | null,
+  ialValue?: string | null | null,
+  idvMetadata?: {
+    vendorDisplayName?: string | null,
+    termsOfUse?: string | null,
+    privacyPolicy?: string | null
+  } | null,
+  inquiryTemplateId?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="protocol full type">
+
+```text
+{
+  algorithms?: {
+    request?: {
+      digest?: string | null,
+      signature?: {
+        algorithm?: string | null,
+        scope?: string | null
+      } | null
+    } | null,
+    response?: {
+      signature?: {
+        algorithm?: string | null,
+        scope?: string | null
+      } | null
+    } | null
+  } | null,
+  credentials?: {
+    signing?: {
+      kid?: string | null
+    } | null,
+    trust?: {
+      additionalKids?: string[] | null,
+      audience?: string | null,
+      issuer?: string | null,
+      kid?: string | null
+    } | null
+  } | null,
+  endpoints?: {
+    acs?: {
+      binding?: string | null,
+      type?: string | null
+    } | null,
+    slo?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    sso?: {
+      binding?: string | null,
+      destination?: string | null,
+      url?: string | null
+    } | null
+  } | null,
+  relayState?: {
+    format?: string | null
+  } | null,
+  settings?: {
+    honorPersistentNameId?: boolean | null,
+    nameFormat?: string | null,
+    participateSlo?: boolean | null,
+    sendApplicationContext?: boolean | null
+  } | null,
+  type?: string | null
+} | {
+  credentials?: {
+    client?: {
+      client_id?: string | null,
+      client_secret?: string | null,
+      pkce_required?: boolean | null,
+      token_endpoint_auth_method?: string | null
+    } | null,
+    signing?: {
+      kid?: string | null,
+      privateKey?: string | null,
+      teamId?: string | null
+    } | null
+  } | null,
+  endpoints?: {
+    authorization?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    jwks?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    slo?: {
+      url?: string | null
+    } | null,
+    token?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    userInfo?: {
+      binding?: string | null,
+      url?: string | null
+    } | null
+  } | null,
+  scopes?: string[] | null,
+  type?: string | null
+} | {
+  algorithms?: {
+    request?: {
+      signature?: {
+        algorithm?: string | null,
+        scope?: string | null
+      } | null
+    } | null
+  } | null,
+  credentials?: {
+    client?: {
+      client_id?: string | null,
+      client_secret?: string | null,
+      pkce_required?: boolean | null,
+      token_endpoint_auth_method?: string | null
+    } | null,
+    signing?: {
+      kid?: string | null,
+      privateKey?: string | null,
+      teamId?: string | null
+    } | null
+  } | null,
+  endpoints?: {
+    authorization?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    jwks?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    slo?: {
+      url?: string | null
+    } | null,
+    token?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    userInfo?: {
+      binding?: string | null,
+      url?: string | null
+    } | null
+  } | null,
+  issuer?: {
+    url?: string | null
+  } | null,
+  oktaIdpOrgUrl?: string | null,
+  scopes?: string[] | null,
+  settings?: {
+    participateSlo?: boolean | null,
+    sendApplicationContext?: boolean | null
+  } | null,
+  type?: string | null
+} | {
+  credentials?: {
+    trust?: {
+      audience?: string | null,
+      issuer?: string | null,
+      kid?: string | null,
+      revocation?: string | null,
+      revocationCacheLifetime?: number | null
+    } | null
+  } | null,
+  endpoints?: {
+    sso?: {
+      url?: string | null
+    } | null
+  } | null,
+  type?: string | null
+} | {
+  credentials?: {
+    bearer?: {
+      apiKey?: string | null
+    } | null,
+    client?: {
+      client_id?: string | null,
+      client_secret?: string | null
+    } | null
+  } | null,
+  endpoints?: {
+    authorization?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    jwks?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    par?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    token?: {
+      binding?: string | null,
+      url?: string | null
+    } | null
+  } | null,
+  scopes?: string[] | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  acs?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  authorize?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  clientRedirectUri?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  metadata?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  users?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  deactivate?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  activate?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  keys?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`identityProviders.delete`
+
+Delete an IdP (DELETE /api/v1/idps/&#123;idpId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.okta.api.identityProviders.delete({ idpId: '0oa62bfdjnK55Z5x80h7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idpId` | `string` | Yes | `id` of IdP |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Okta accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`identityProviders.get`
+
+Retrieve an IdP (GET /api/v1/idps/&#123;idpId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.identityProviders.get({ idpId: '0oa62bfdjnK55Z5x80h7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idpId` | `string` | Yes | `id` of IdP |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| null` | No | Timestamp when the object was created |
+| `id` | `string \| null` | No | Unique key for the IdP |
+| `issuerMode` | `string \| null` | No | Indicates whether Okta uses the original Okta org domain URL or a custom domain URL in the request to the social IdP |
+| `lastUpdated` | `string \| null` | No | Timestamp when the object was last updated |
+| `name` | `string \| null` | No | Unique name for the IdP |
+| `policy` | `object \| null` | No | Policy settings for the IdP. The following provisioning and account linking actions are supported by each IdP provider: \| IdP type \| User provisioning actions \| Group provisioning actions \| Account link actions \| Account link filters \| \| ----------------------------------------------------------------- \| ------------------------- \| ------------------------------------- \| -------------------- \| -------------------- \| \| `SAML2` \| `AUTO` or `DISABLED` \| `NONE`, `ASSIGN`, `APPEND`, or `SYNC` \| `AUTO`, `DISABLED` \| `groups`, `users` \| \| `X509`, `IDV_PERSONA`, `IDV_INCODE`, `IDV_CLEAR` and `IDV_STANDARD`\| `DISABLED` \| No support for JIT provisioning \| \| \| \| All other IdP types \| `AUTO`, `DISABLED` \| `NONE` or `ASSIGN` \| `AUTO`, `DISABLED` \| `groups`, `users` \| |
+| `properties` | `object \| null` | No | The properties in the IdP `properties` object vary depending on the IdP type |
+| `protocol` | `object \| null` | No | IdP-specific protocol settings for endpoints, bindings, and algorithms used to connect with the IdP and validate messages |
+| `status` | `string \| null` | No | — |
+| `type` | `string \| null` | No | The IdP object's `type` property identifies the social or enterprise IdP used for authentication. Each IdP uses a specific protocol, therefore the `protocol` object must correspond with the IdP `type`. If the protocol is OAuth 2.0-based, the `protocol` object's `scopes` property must also correspond with the scopes supported by the IdP `type`. For policy actions supported by each IdP type, see [IdP type policy actions](https://developer.okta.com/docs/api/openapi/okta-management/management/tag/IdentityProvider/#tag/IdentityProvider/operation/createIdentityProvider!path=policy&t=request). \| Type \| Description \| Corresponding protocol \| Corresponding protocol scopes \| \| ------------------ \| ----------------------------------------------------------------------------------------------------------------------------------------------------- \| ---------------------- \| -------------------------------------------------------------------- \| \| `AMAZON` \| [Amazon](https://developer.amazon.com/settings/console/registration?return_to=/)&nbsp;as the IdP \| OpenID Connect \| `profile`, `profile:user_id` \| \| `APPLE` \| [Apple](https://developer.apple.com/sign-in-with-apple/)&nbsp;as the IdP \| OpenID Connect \| `names`, `email`, `openid` \| \| `DISCORD` \| [Discord](https://discord.com/login)&nbsp;as the IdP \| OAuth 2.0 \| `identify`, `email` \| \| `FACEBOOK` \| [Facebook](https://developers.facebook.com)&nbsp;as the IdP \| OAuth 2.0 \| `public_profile`, `email` \| \| `GITHUB` \| [GitHub](https://github.com/join)&nbsp;as the IdP \| OAuth 2.0 \| `user` \| \| `GITLAB` \| [GitLab](https://gitlab.com/users/sign_in)&nbsp;as the IdP \| OpenID Connect \| `openid`, `read_user`, `profile`, `email` \| \| `GOOGLE` \| [Google](https://accounts.google.com/signup)&nbsp;as the IdP \| OpenID Connect \| `openid`, `email`, `profile` \| \| `IDV_PERSONA` \| [Persona](https://app.withpersona.com/dashboard/login)&nbsp;as the IDV IdP \| ID verification \| \| \| `IDV_CLEAR` \| [CLEAR Verified](https://www.clearme.com/)&nbsp;as the IDV IdP \| ID verification \| `openid`, `profile`, `identity_assurance` \| \| `IDV_INCODE` \| [Incode](https://incode.com/)&nbsp;as the IDV IdP \| ID verification \| `openid`, `profile`, `identity_assurance` \| \| `IDV_STANDARD` \| Custom IDV&nbsp;as the IDV IdP \| ID verification \| `openid`, `profile`, `identity_assurance` \| \| `LINKEDIN` \| [LinkedIn](https://developer.linkedin.com/)&nbsp;as the IdP \| OAuth 2.0 \| `r_emailaddress`, `r_liteprofile` \| \| `LOGINGOV` \| [Login.gov](https://developers.login.gov/)&nbsp;as the IdP \| OpenID Connect \| `email`, `profile`, `profile:name` \| \| `LOGINGOV_SANDBOX` \| [Login.gov's identity sandbox](https://developers.login.gov/testing/)&nbsp;as the IdP \| OpenID Connect \| `email`, `profile`, `profile:name` \| \| `MICROSOFT` \| [Microsoft Enterprise SSO](https://azure.microsoft.com/)&nbsp;as the IdP \| OpenID Connect \| `openid`, `email`, `profile`, `https://graph.microsoft.com/User.Read` \| \| `OIDC` \| IdP that supports [OpenID Connect](https://openid.net/specs/openid-connect-core-1_0.html) \| OpenID Connect \| `openid`, `email`, `profile` \| \| `PAYPAL` \| [Paypal](https://www.paypal.com/signin)&nbsp;as the IdP \| OpenID Connect \| `openid`, `email`, `profile` \| \| `PAYPAL_SANDBOX` \| [Paypal Sandbox](https://developer.paypal.com/tools/sandbox/)&nbsp;as the IdP \| OpenID Connect \| `openid`, `email`, `profile` \| \| `SALESFORCE` \| [SalesForce](https://login.salesforce.com/)&nbsp;as the IdP \| OAuth 2.0 \| `id`, `email`, `profile` \| \| `SAML2` \| Enterprise IdP that supports the [SAML 2.0 Web Browser SSO Profile](https://docs.oasis-open.org/security/saml/v2.0/saml-profiles-2.0-os.pdf)\| SAML 2.0 \| \| \| `SPOTIFY` \| [Spotify](https://developer.spotify.com/)&nbsp;as the IdP \| OpenID Connect \| `user-read-email`, `user-read-private` \| \| `X509` \| [Smart Card IdP](https://tools.ietf.org/html/rfc5280) \| Mutual TLS \| \| \| `XERO` \| [Xero](https://www.xero.com/us/signup/api/)&nbsp;as the IdP \| OpenID Connect \| `openid`, `profile`, `email` \| \| `YAHOO` \| [Yahoo](https://login.yahoo.com/)&nbsp;as the IdP \| OpenID Connect \| `openid`, `profile`, `email` \| \| `YAHOOJP` \| [Yahoo Japan](https://login.yahoo.co.jp/config/login)&nbsp;as the IdP \| OpenID Connect \| `openid`, `profile`, `email` \| \| `OKTA_INTEGRATION` \| IdP that supports the [OpenID Connect](https://openid.net/specs/openid-connect-core-1_0.html) Org2Org IdP \| OpenID Connect \| `openid`, `email`, `profile` \| |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="policy full type">
+
+```text
+{
+  accountLink?: {
+    action?: string | null,
+    filter?: {
+      groups?: {
+        include?: string[] | null
+      } | null,
+      users?: {
+        exclude?: string[] | null,
+        excludeAdmins?: boolean | null
+      } | null
+    } | null
+  } | null,
+  maxClockSkew?: number | null,
+  trustClaims?: boolean | null,
+  provisioning?: {
+    action?: string | null,
+    conditions?: {
+      deprovisioned?: {
+        action?: string | null
+      } | null,
+      suspended?: {
+        action?: string | null
+      } | null
+    } | null,
+    groups?: {
+      action?: string | null,
+      assignments?: string[] | null,
+      filter?: string[] | null,
+      sourceAttributeName?: string | null
+    } | null,
+    profileMaster?: boolean | null
+  } | null,
+  subject?: {
+    filter?: string | null,
+    matchAttribute?: string | null,
+    matchType?: string | null,
+    userNameTemplate?: {
+      template?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+  aalValue?: string | null | null,
+  additionalAmr?: string[] | null | null,
+  allowDynamicUserMatching?: boolean | null,
+  allowUserUpdates?: boolean | null,
+  ialValue?: string | null | null,
+  idvMetadata?: {
+    vendorDisplayName?: string | null,
+    termsOfUse?: string | null,
+    privacyPolicy?: string | null
+  } | null,
+  inquiryTemplateId?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="protocol full type">
+
+```text
+{
+  algorithms?: {
+    request?: {
+      digest?: string | null,
+      signature?: {
+        algorithm?: string | null,
+        scope?: string | null
+      } | null
+    } | null,
+    response?: {
+      signature?: {
+        algorithm?: string | null,
+        scope?: string | null
+      } | null
+    } | null
+  } | null,
+  credentials?: {
+    signing?: {
+      kid?: string | null
+    } | null,
+    trust?: {
+      additionalKids?: string[] | null,
+      audience?: string | null,
+      issuer?: string | null,
+      kid?: string | null
+    } | null
+  } | null,
+  endpoints?: {
+    acs?: {
+      binding?: string | null,
+      type?: string | null
+    } | null,
+    slo?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    sso?: {
+      binding?: string | null,
+      destination?: string | null,
+      url?: string | null
+    } | null
+  } | null,
+  relayState?: {
+    format?: string | null
+  } | null,
+  settings?: {
+    honorPersistentNameId?: boolean | null,
+    nameFormat?: string | null,
+    participateSlo?: boolean | null,
+    sendApplicationContext?: boolean | null
+  } | null,
+  type?: string | null
+} | {
+  credentials?: {
+    client?: {
+      client_id?: string | null,
+      client_secret?: string | null,
+      pkce_required?: boolean | null,
+      token_endpoint_auth_method?: string | null
+    } | null,
+    signing?: {
+      kid?: string | null,
+      privateKey?: string | null,
+      teamId?: string | null
+    } | null
+  } | null,
+  endpoints?: {
+    authorization?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    jwks?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    slo?: {
+      url?: string | null
+    } | null,
+    token?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    userInfo?: {
+      binding?: string | null,
+      url?: string | null
+    } | null
+  } | null,
+  scopes?: string[] | null,
+  type?: string | null
+} | {
+  algorithms?: {
+    request?: {
+      signature?: {
+        algorithm?: string | null,
+        scope?: string | null
+      } | null
+    } | null
+  } | null,
+  credentials?: {
+    client?: {
+      client_id?: string | null,
+      client_secret?: string | null,
+      pkce_required?: boolean | null,
+      token_endpoint_auth_method?: string | null
+    } | null,
+    signing?: {
+      kid?: string | null,
+      privateKey?: string | null,
+      teamId?: string | null
+    } | null
+  } | null,
+  endpoints?: {
+    authorization?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    jwks?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    slo?: {
+      url?: string | null
+    } | null,
+    token?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    userInfo?: {
+      binding?: string | null,
+      url?: string | null
+    } | null
+  } | null,
+  issuer?: {
+    url?: string | null
+  } | null,
+  oktaIdpOrgUrl?: string | null,
+  scopes?: string[] | null,
+  settings?: {
+    participateSlo?: boolean | null,
+    sendApplicationContext?: boolean | null
+  } | null,
+  type?: string | null
+} | {
+  credentials?: {
+    trust?: {
+      audience?: string | null,
+      issuer?: string | null,
+      kid?: string | null,
+      revocation?: string | null,
+      revocationCacheLifetime?: number | null
+    } | null
+  } | null,
+  endpoints?: {
+    sso?: {
+      url?: string | null
+    } | null
+  } | null,
+  type?: string | null
+} | {
+  credentials?: {
+    bearer?: {
+      apiKey?: string | null
+    } | null,
+    client?: {
+      client_id?: string | null,
+      client_secret?: string | null
+    } | null
+  } | null,
+  endpoints?: {
+    authorization?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    jwks?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    par?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    token?: {
+      binding?: string | null,
+      url?: string | null
+    } | null
+  } | null,
+  scopes?: string[] | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  acs?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  authorize?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  clientRedirectUri?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  metadata?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  users?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  deactivate?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  activate?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  keys?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`identityProviders.list`
+
+List all IdPs (GET /api/v1/idps).
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.identityProviders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | Searches the `name` property of IdPs for matching value |
+| `after` | `string` | No | The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). |
+| `limit` | `number` | No | A limit on the number of objects to return |
+| `type` | `AMAZON \| APPLE \| DISCORD \| FACEBOOK \| GITHUB \| GITLAB \| GOOGLE \| IDV_CLEAR \| IDV_INCODE \| IDV_PERSONA \| IDV_STANDARD \| LINKEDIN \| LOGINGOV \| LOGINGOV_SANDBOX \| MICROSOFT \| OIDC \| OKTA_INTEGRATION \| PAYPAL \| PAYPAL_SANDBOX \| SALESFORCE \| SAML2 \| SPOTIFY \| X509 \| XERO \| YAHOO \| YAHOOJP` | No | The IdP object's `type` property identifies the social or enterprise IdP used for authentication. Each IdP uses a specific protocol, therefore the `protocol` object must correspond with the IdP `type`. If the protocol is OAuth 2.0-based, the `protocol` object's `scopes` property must also correspond with the scopes supported by the IdP `type`. For policy actions supported by each IdP type, see [IdP type policy actions](https://developer.okta.com/docs/api/openapi/okta-management/management/tag/IdentityProvider/#tag/IdentityProvider/operation/createIdentityProvider!path=policy&t=request). \| Type \| Description \| Corresponding protocol \| Corresponding protocol scopes \| \| ------------------ \| ----------------------------------------------------------------------------------------------------------------------------------------------------- \| ---------------------- \| -------------------------------------------------------------------- \| \| `AMAZON` \| [Amazon](https://developer.amazon.com/settings/console/registration?return_to=/)&nbsp;as the IdP \| OpenID Connect \| `profile`, `profile:user_id` \| \| `APPLE` \| [Apple](https://developer.apple.com/sign-in-with-apple/)&nbsp;as the IdP \| OpenID Connect \| `names`, `email`, `openid` \| \| `DISCORD` \| [Discord](https://discord.com/login)&nbsp;as the IdP \| OAuth 2.0 \| `identify`, `email` \| \| `FACEBOOK` \| [Facebook](https://developers.facebook.com)&nbsp;as the IdP \| OAuth 2.0 \| `public_profile`, `email` \| \| `GITHUB` \| [GitHub](https://github.com/join)&nbsp;as the IdP \| OAuth 2.0 \| `user` \| \| `GITLAB` \| [GitLab](https://gitlab.com/users/sign_in)&nbsp;as the IdP \| OpenID Connect \| `openid`, `read_user`, `profile`, `email` \| \| `GOOGLE` \| [Google](https://accounts.google.com/signup)&nbsp;as the IdP \| OpenID Connect \| `openid`, `email`, `profile` \| \| `IDV_PERSONA` \| [Persona](https://app.withpersona.com/dashboard/login)&nbsp;as the IDV IdP \| ID verification \| \| \| `IDV_CLEAR` \| [CLEAR Verified](https://www.clearme.com/)&nbsp;as the IDV IdP \| ID verification \| `openid`, `profile`, `identity_assurance` \| \| `IDV_INCODE` \| [Incode](https://incode.com/)&nbsp;as the IDV IdP \| ID verification \| `openid`, `profile`, `identity_assurance` \| \| `IDV_STANDARD` \| Custom IDV&nbsp;as the IDV IdP \| ID verification \| `openid`, `profile`, `identity_assurance` \| \| `LINKEDIN` \| [LinkedIn](https://developer.linkedin.com/)&nbsp;as the IdP \| OAuth 2.0 \| `r_emailaddress`, `r_liteprofile` \| \| `LOGINGOV` \| [Login.gov](https://developers.login.gov/)&nbsp;as the IdP \| OpenID Connect \| `email`, `profile`, `profile:name` \| \| `LOGINGOV_SANDBOX` \| [Login.gov's identity sandbox](https://developers.login.gov/testing/)&nbsp;as the IdP \| OpenID Connect \| `email`, `profile`, `profile:name` \| \| `MICROSOFT` \| [Microsoft Enterprise SSO](https://azure.microsoft.com/)&nbsp;as the IdP \| OpenID Connect \| `openid`, `email`, `profile`, `https://graph.microsoft.com/User.Read` \| \| `OIDC` \| IdP that supports [OpenID Connect](https://openid.net/specs/openid-connect-core-1_0.html) \| OpenID Connect \| `openid`, `email`, `profile` \| \| `PAYPAL` \| [Paypal](https://www.paypal.com/signin)&nbsp;as the IdP \| OpenID Connect \| `openid`, `email`, `profile` \| \| `PAYPAL_SANDBOX` \| [Paypal Sandbox](https://developer.paypal.com/tools/sandbox/)&nbsp;as the IdP \| OpenID Connect \| `openid`, `email`, `profile` \| \| `SALESFORCE` \| [SalesForce](https://login.salesforce.com/)&nbsp;as the IdP \| OAuth 2.0 \| `id`, `email`, `profile` \| \| `SAML2` \| Enterprise IdP that supports the [SAML 2.0 Web Browser SSO Profile](https://docs.oasis-open.org/security/saml/v2.0/saml-profiles-2.0-os.pdf)\| SAML 2.0 \| \| \| `SPOTIFY` \| [Spotify](https://developer.spotify.com/)&nbsp;as the IdP \| OpenID Connect \| `user-read-email`, `user-read-private` \| \| `X509` \| [Smart Card IdP](https://tools.ietf.org/html/rfc5280) \| Mutual TLS \| \| \| `XERO` \| [Xero](https://www.xero.com/us/signup/api/)&nbsp;as the IdP \| OpenID Connect \| `openid`, `profile`, `email` \| \| `YAHOO` \| [Yahoo](https://login.yahoo.com/)&nbsp;as the IdP \| OpenID Connect \| `openid`, `profile`, `email` \| \| `YAHOOJP` \| [Yahoo Japan](https://login.yahoo.co.jp/config/login)&nbsp;as the IdP \| OpenID Connect \| `openid`, `profile`, `email` \| \| `OKTA_INTEGRATION` \| IdP that supports the [OpenID Connect](https://openid.net/specs/openid-connect-core-1_0.html) Org2Org IdP \| OpenID Connect \| `openid`, `email`, `profile` \| |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as after to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created?: string | null,
+  id?: string | null,
+  issuerMode?: string | null,
+  lastUpdated?: string | null,
+  name?: string | null,
+  policy?: {
+    accountLink?: {
+      action?: string | null,
+      filter?: {
+        groups?: {
+          include?: string[] | null
+        } | null,
+        users?: {
+          exclude?: string[] | null,
+          excludeAdmins?: boolean | null
+        } | null
+      } | null
+    } | null,
+    maxClockSkew?: number | null,
+    trustClaims?: boolean | null,
+    provisioning?: {
+      action?: string | null,
+      conditions?: {
+        deprovisioned?: {
+          action?: string | null
+        } | null,
+        suspended?: {
+          action?: string | null
+        } | null
+      } | null,
+      groups?: {
+        action?: string | null,
+        assignments?: string[] | null,
+        filter?: string[] | null,
+        sourceAttributeName?: string | null
+      } | null,
+      profileMaster?: boolean | null
+    } | null,
+    subject?: {
+      filter?: string | null,
+      matchAttribute?: string | null,
+      matchType?: string | null,
+      userNameTemplate?: {
+        template?: string | null
+      } | null
+    } | null
+  } | null,
+  properties?: {
+    aalValue?: string | null | null,
+    additionalAmr?: string[] | null | null,
+    allowDynamicUserMatching?: boolean | null,
+    allowUserUpdates?: boolean | null,
+    ialValue?: string | null | null,
+    idvMetadata?: {
+      vendorDisplayName?: string | null,
+      termsOfUse?: string | null,
+      privacyPolicy?: string | null
+    } | null,
+    inquiryTemplateId?: string | null
+  } | null | null,
+  protocol?: {
+    algorithms?: {
+      request?: {
+        digest?: string | null,
+        signature?: {
+          algorithm?: string | null,
+          scope?: string | null
+        } | null
+      } | null,
+      response?: {
+        signature?: {
+          algorithm?: string | null,
+          scope?: string | null
+        } | null
+      } | null
+    } | null,
+    credentials?: {
+      signing?: {
+        kid?: string | null
+      } | null,
+      trust?: {
+        additionalKids?: string[] | null,
+        audience?: string | null,
+        issuer?: string | null,
+        kid?: string | null
+      } | null
+    } | null,
+    endpoints?: {
+      acs?: {
+        binding?: string | null,
+        type?: string | null
+      } | null,
+      slo?: {
+        binding?: string | null,
+        url?: string | null
+      } | null,
+      sso?: {
+        binding?: string | null,
+        destination?: string | null,
+        url?: string | null
+      } | null
+    } | null,
+    relayState?: {
+      format?: string | null
+    } | null,
+    settings?: {
+      honorPersistentNameId?: boolean | null,
+      nameFormat?: string | null,
+      participateSlo?: boolean | null,
+      sendApplicationContext?: boolean | null
+    } | null,
+    type?: string | null
+  } | {
+    credentials?: {
+      client?: {
+        client_id?: string | null,
+        client_secret?: string | null,
+        pkce_required?: boolean | null,
+        token_endpoint_auth_method?: string | null
+      } | null,
+      signing?: {
+        kid?: string | null,
+        privateKey?: string | null,
+        teamId?: string | null
+      } | null
+    } | null,
+    endpoints?: {
+      authorization?: {
+        binding?: string | null,
+        url?: string | null
+      } | null,
+      jwks?: {
+        binding?: string | null,
+        url?: string | null
+      } | null,
+      slo?: {
+        url?: string | null
+      } | null,
+      token?: {
+        binding?: string | null,
+        url?: string | null
+      } | null,
+      userInfo?: {
+        binding?: string | null,
+        url?: string | null
+      } | null
+    } | null,
+    scopes?: string[] | null,
+    type?: string | null
+  } | {
+    algorithms?: {
+      request?: {
+        signature?: {
+          algorithm?: string | null,
+          scope?: string | null
+        } | null
+      } | null
+    } | null,
+    credentials?: {
+      client?: {
+        client_id?: string | null,
+        client_secret?: string | null,
+        pkce_required?: boolean | null,
+        token_endpoint_auth_method?: string | null
+      } | null,
+      signing?: {
+        kid?: string | null,
+        privateKey?: string | null,
+        teamId?: string | null
+      } | null
+    } | null,
+    endpoints?: {
+      authorization?: {
+        binding?: string | null,
+        url?: string | null
+      } | null,
+      jwks?: {
+        binding?: string | null,
+        url?: string | null
+      } | null,
+      slo?: {
+        url?: string | null
+      } | null,
+      token?: {
+        binding?: string | null,
+        url?: string | null
+      } | null,
+      userInfo?: {
+        binding?: string | null,
+        url?: string | null
+      } | null
+    } | null,
+    issuer?: {
+      url?: string | null
+    } | null,
+    oktaIdpOrgUrl?: string | null,
+    scopes?: string[] | null,
+    settings?: {
+      participateSlo?: boolean | null,
+      sendApplicationContext?: boolean | null
+    } | null,
+    type?: string | null
+  } | {
+    credentials?: {
+      trust?: {
+        audience?: string | null,
+        issuer?: string | null,
+        kid?: string | null,
+        revocation?: string | null,
+        revocationCacheLifetime?: number | null
+      } | null
+    } | null,
+    endpoints?: {
+      sso?: {
+        url?: string | null
+      } | null
+    } | null,
+    type?: string | null
+  } | {
+    credentials?: {
+      bearer?: {
+        apiKey?: string | null
+      } | null,
+      client?: {
+        client_id?: string | null,
+        client_secret?: string | null
+      } | null
+    } | null,
+    endpoints?: {
+      authorization?: {
+        binding?: string | null,
+        url?: string | null
+      } | null,
+      jwks?: {
+        binding?: string | null,
+        url?: string | null
+      } | null,
+      par?: {
+        binding?: string | null,
+        url?: string | null
+      } | null,
+      token?: {
+        binding?: string | null,
+        url?: string | null
+      } | null
+    } | null,
+    scopes?: string[] | null,
+    type?: string | null
+  } | null,
+  status?: string | null,
+  type?: string | null,
+  _links?: {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    acs?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    authorize?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    clientRedirectUri?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    metadata?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    users?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    deactivate?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    activate?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    keys?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## orgCredentialKeys.get
+
+`identityProviders.orgCredentialKeys.get`
+
+Retrieve an IdP key credential.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.identityProviders.orgCredentialKeys.get({ kid: 'KmMo85SSsU7TZzOShcGb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kid` | `string` | Yes | Unique `id` of the IdP key credential |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| null` | No | Timestamp when the object was created |
+| `e` | `string \| null` | No | The exponent value for the RSA public key |
+| `expiresAt` | `string \| null` | No | Timestamp when the object expires |
+| `kid` | `string \| null` | No | Unique identifier for the key |
+| `kty` | `string \| null` | No | Identifies the cryptographic algorithm family used with the key |
+| `lastUpdated` | `string \| null` | No | Timestamp when the object was last updated |
+| `n` | `string \| null` | No | The modulus value for the RSA public key |
+| `use` | `string \| null` | No | Intended use of the public key |
+| `x5c` | `string[] \| null` | No | Base64-encoded X.509 certificate chain with DER encoding |
+| `x5t#S256` | `string \| null` | No | Base64url-encoded SHA-256 thumbprint of the DER encoding of an X.509 certificate |
+
+
+
+---
+
+## orgCredentialKeys.list
+
+`identityProviders.orgCredentialKeys.list`
+
+List all IdP key credentials.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.identityProviders.orgCredentialKeys.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). |
+| `limit` | `number` | No | A limit on the number of objects to return |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as after to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created?: string | null,
+  e?: string | null,
+  expiresAt?: string | null,
+  kid?: string | null,
+  kty?: string | null,
+  lastUpdated?: string | null,
+  n?: string | null,
+  use?: string | null,
+  x5c?: string[] | null,
+  x5t#S256?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`identityProviders.replace`
+
+Replace an IdP (PUT /api/v1/idps/&#123;idpId&#125;).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.identityProviders.replace({ idpId: '0oa62bfdjnK55Z5x80h7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idpId` | `string` | Yes | `id` of IdP |
+| `created` | `string` | No | Timestamp when the object was created |
+| `issuerMode` | `CUSTOM_URL \| DYNAMIC \| ORG_URL` | No | Indicates whether Okta uses the original Okta org domain URL or a custom domain URL in the request to the social IdP |
+| `lastUpdated` | `string` | No | Timestamp when the object was last updated |
+| `name` | `string` | No | Unique name for the IdP |
+| `policy` | `object` | No | Policy settings for the IdP. The following provisioning and account linking actions are supported by each IdP provider: \| IdP type \| User provisioning actions \| Group provisioning actions \| Account link actions \| Account link filters \| \| ----------------------------------------------------------------- \| ------------------------- \| ------------------------------------- \| -------------------- \| -------------------- \| \| `SAML2` \| `AUTO` or `DISABLED` \| `NONE`, `ASSIGN`, `APPEND`, or `SYNC` \| `AUTO`, `DISABLED` \| `groups`, `users` \| \| `X509`, `IDV_PERSONA`, `IDV_INCODE`, `IDV_CLEAR` and `IDV_STANDARD`\| `DISABLED` \| No support for JIT provisioning \| \| \| \| All other IdP types \| `AUTO`, `DISABLED` \| `NONE` or `ASSIGN` \| `AUTO`, `DISABLED` \| `groups`, `users` \| |
+| `properties` | `object \| null` | No | The properties in the IdP `properties` object vary depending on the IdP type |
+| `protocol` | `object` | No | IdP-specific protocol settings for endpoints, bindings, and algorithms used to connect with the IdP and validate messages |
+| `status` | `ACTIVE \| INACTIVE` | No | — |
+| `type` | `AMAZON \| APPLE \| DISCORD \| FACEBOOK \| GITHUB \| GITLAB \| GOOGLE \| IDV_CLEAR \| IDV_INCODE \| IDV_PERSONA \| IDV_STANDARD \| LINKEDIN \| LOGINGOV \| LOGINGOV_SANDBOX \| MICROSOFT \| OIDC \| OKTA_INTEGRATION \| PAYPAL \| PAYPAL_SANDBOX \| SALESFORCE \| SAML2 \| SPOTIFY \| X509 \| XERO \| YAHOO \| YAHOOJP` | No | The IdP object's `type` property identifies the social or enterprise IdP used for authentication. Each IdP uses a specific protocol, therefore the `protocol` object must correspond with the IdP `type`. If the protocol is OAuth 2.0-based, the `protocol` object's `scopes` property must also correspond with the scopes supported by the IdP `type`. For policy actions supported by each IdP type, see [IdP type policy actions](https://developer.okta.com/docs/api/openapi/okta-management/management/tag/IdentityProvider/#tag/IdentityProvider/operation/createIdentityProvider!path=policy&t=request). \| Type \| Description \| Corresponding protocol \| Corresponding protocol scopes \| \| ------------------ \| ----------------------------------------------------------------------------------------------------------------------------------------------------- \| ---------------------- \| -------------------------------------------------------------------- \| \| `AMAZON` \| [Amazon](https://developer.amazon.com/settings/console/registration?return_to=/)&nbsp;as the IdP \| OpenID Connect \| `profile`, `profile:user_id` \| \| `APPLE` \| [Apple](https://developer.apple.com/sign-in-with-apple/)&nbsp;as the IdP \| OpenID Connect \| `names`, `email`, `openid` \| \| `DISCORD` \| [Discord](https://discord.com/login)&nbsp;as the IdP \| OAuth 2.0 \| `identify`, `email` \| \| `FACEBOOK` \| [Facebook](https://developers.facebook.com)&nbsp;as the IdP \| OAuth 2.0 \| `public_profile`, `email` \| \| `GITHUB` \| [GitHub](https://github.com/join)&nbsp;as the IdP \| OAuth 2.0 \| `user` \| \| `GITLAB` \| [GitLab](https://gitlab.com/users/sign_in)&nbsp;as the IdP \| OpenID Connect \| `openid`, `read_user`, `profile`, `email` \| \| `GOOGLE` \| [Google](https://accounts.google.com/signup)&nbsp;as the IdP \| OpenID Connect \| `openid`, `email`, `profile` \| \| `IDV_PERSONA` \| [Persona](https://app.withpersona.com/dashboard/login)&nbsp;as the IDV IdP \| ID verification \| \| \| `IDV_CLEAR` \| [CLEAR Verified](https://www.clearme.com/)&nbsp;as the IDV IdP \| ID verification \| `openid`, `profile`, `identity_assurance` \| \| `IDV_INCODE` \| [Incode](https://incode.com/)&nbsp;as the IDV IdP \| ID verification \| `openid`, `profile`, `identity_assurance` \| \| `IDV_STANDARD` \| Custom IDV&nbsp;as the IDV IdP \| ID verification \| `openid`, `profile`, `identity_assurance` \| \| `LINKEDIN` \| [LinkedIn](https://developer.linkedin.com/)&nbsp;as the IdP \| OAuth 2.0 \| `r_emailaddress`, `r_liteprofile` \| \| `LOGINGOV` \| [Login.gov](https://developers.login.gov/)&nbsp;as the IdP \| OpenID Connect \| `email`, `profile`, `profile:name` \| \| `LOGINGOV_SANDBOX` \| [Login.gov's identity sandbox](https://developers.login.gov/testing/)&nbsp;as the IdP \| OpenID Connect \| `email`, `profile`, `profile:name` \| \| `MICROSOFT` \| [Microsoft Enterprise SSO](https://azure.microsoft.com/)&nbsp;as the IdP \| OpenID Connect \| `openid`, `email`, `profile`, `https://graph.microsoft.com/User.Read` \| \| `OIDC` \| IdP that supports [OpenID Connect](https://openid.net/specs/openid-connect-core-1_0.html) \| OpenID Connect \| `openid`, `email`, `profile` \| \| `PAYPAL` \| [Paypal](https://www.paypal.com/signin)&nbsp;as the IdP \| OpenID Connect \| `openid`, `email`, `profile` \| \| `PAYPAL_SANDBOX` \| [Paypal Sandbox](https://developer.paypal.com/tools/sandbox/)&nbsp;as the IdP \| OpenID Connect \| `openid`, `email`, `profile` \| \| `SALESFORCE` \| [SalesForce](https://login.salesforce.com/)&nbsp;as the IdP \| OAuth 2.0 \| `id`, `email`, `profile` \| \| `SAML2` \| Enterprise IdP that supports the [SAML 2.0 Web Browser SSO Profile](https://docs.oasis-open.org/security/saml/v2.0/saml-profiles-2.0-os.pdf)\| SAML 2.0 \| \| \| `SPOTIFY` \| [Spotify](https://developer.spotify.com/)&nbsp;as the IdP \| OpenID Connect \| `user-read-email`, `user-read-private` \| \| `X509` \| [Smart Card IdP](https://tools.ietf.org/html/rfc5280) \| Mutual TLS \| \| \| `XERO` \| [Xero](https://www.xero.com/us/signup/api/)&nbsp;as the IdP \| OpenID Connect \| `openid`, `profile`, `email` \| \| `YAHOO` \| [Yahoo](https://login.yahoo.com/)&nbsp;as the IdP \| OpenID Connect \| `openid`, `profile`, `email` \| \| `YAHOOJP` \| [Yahoo Japan](https://login.yahoo.co.jp/config/login)&nbsp;as the IdP \| OpenID Connect \| `openid`, `profile`, `email` \| \| `OKTA_INTEGRATION` \| IdP that supports the [OpenID Connect](https://openid.net/specs/openid-connect-core-1_0.html) Org2Org IdP \| OpenID Connect \| `openid`, `email`, `profile` \| |
+| `_links` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="policy full type">
+
+```text
+{
+  accountLink?: {
+    action?: AUTO | DISABLED,
+    filter?: {
+      groups?: {
+        include?: string[]
+      },
+      users?: {
+        exclude?: string[],
+        excludeAdmins?: boolean
+      }
+    }
+  },
+  maxClockSkew?: number,
+  trustClaims?: boolean,
+  provisioning?: {
+    action?: AUTO | DISABLED,
+    conditions?: {
+      deprovisioned?: {
+        action?: NONE | REACTIVATE
+      },
+      suspended?: {
+        action?: NONE | UNSUSPEND
+      }
+    },
+    groups?: {
+      action?: APPEND | ASSIGN | NONE | SYNC,
+      assignments?: string[],
+      filter?: string[],
+      sourceAttributeName?: string
+    },
+    profileMaster?: boolean
+  },
+  subject?: {
+    filter?: string,
+    matchAttribute?: string,
+    matchType?: CUSTOM_ATTRIBUTE | EMAIL | USERNAME | USERNAME_OR_EMAIL,
+    userNameTemplate?: {
+      template?: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+  aalValue?: string | null,
+  additionalAmr?: (sc | hwk | pin | mfa)[] | null,
+  allowDynamicUserMatching?: boolean,
+  allowUserUpdates?: boolean,
+  ialValue?: string | null,
+  idvMetadata?: {
+    vendorDisplayName?: string,
+    termsOfUse?: string,
+    privacyPolicy?: string
+  },
+  inquiryTemplateId: string
+} | null
+```
+</Accordion>
+
+<Accordion title="protocol full type">
+
+```text
+{
+  algorithms?: {
+    request?: {
+      digest?: SHA-1 | SHA-256,
+      signature?: {
+        algorithm?: SHA-1 | SHA-256,
+        scope?: NONE | REQUEST
+      }
+    },
+    response?: {
+      signature?: {
+        algorithm?: SHA-1 | SHA-256,
+        scope?: ANY | RESPONSE | TOKEN
+      }
+    }
+  },
+  credentials?: {
+    signing?: {
+      kid?: string
+    },
+    trust?: {
+      additionalKids?: string[],
+      audience?: string,
+      issuer?: string,
+      kid?: string
+    }
+  },
+  endpoints?: {
+    acs?: {
+      binding?: HTTP-POST | HTTP-REDIRECT,
+      type?: INSTANCE | ORG
+    },
+    slo?: {
+      binding?: HTTP-POST | HTTP-REDIRECT,
+      url?: string
+    },
+    sso?: {
+      binding?: HTTP-POST | HTTP-REDIRECT,
+      destination?: string,
+      url?: string
+    }
+  },
+  relayState?: {
+    format?: FROM_URL | OPAQUE
+  },
+  settings?: {
+    honorPersistentNameId?: boolean,
+    nameFormat?: urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress | urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified | urn:oasis:names:tc:SAML:2.0:nameid-format:persistent | urn:oasis:names:tc:SAML:2.0:nameid-format:transient,
+    participateSlo?: boolean,
+    sendApplicationContext?: boolean
+  },
+  type?: SAML2
+} | {
+  credentials?: {
+    client?: {
+      client_id?: string,
+      client_secret?: string,
+      pkce_required?: boolean,
+      token_endpoint_auth_method?: private_key_jwt
+    },
+    signing?: {
+      kid?: string,
+      privateKey?: string,
+      teamId?: string
+    }
+  },
+  endpoints?: {
+    authorization?: {
+      binding?: HTTP-POST | HTTP-REDIRECT,
+      url?: string
+    },
+    jwks?: {
+      binding?: HTTP-POST | HTTP-REDIRECT,
+      url?: string
+    },
+    slo?: {
+      url?: string
+    },
+    token?: {
+      binding?: HTTP-POST | HTTP-REDIRECT,
+      url?: string
+    },
+    userInfo?: {
+      binding?: HTTP-POST | HTTP-REDIRECT,
+      url?: string
+    }
+  },
+  scopes?: string[],
+  type?: OAUTH2
+} | {
+  algorithms?: {
+    request?: {
+      signature?: {
+        algorithm?: HS256 | HS384 | HS512 | RS256 | RS384 | RS512,
+        scope?: NONE | REQUEST
+      }
+    }
+  },
+  credentials?: {
+    client?: {
+      client_id?: string,
+      client_secret?: string,
+      pkce_required?: boolean,
+      token_endpoint_auth_method?: private_key_jwt
+    },
+    signing?: {
+      kid?: string,
+      privateKey?: string,
+      teamId?: string
+    }
+  },
+  endpoints?: {
+    authorization?: {
+      binding?: HTTP-POST | HTTP-REDIRECT,
+      url?: string
+    },
+    jwks?: {
+      binding?: HTTP-POST | HTTP-REDIRECT,
+      url?: string
+    },
+    slo?: {
+      url?: string
+    },
+    token?: {
+      binding?: HTTP-POST | HTTP-REDIRECT,
+      url?: string
+    },
+    userInfo?: {
+      binding?: HTTP-POST | HTTP-REDIRECT,
+      url?: string
+    }
+  },
+  issuer?: {
+    url?: string
+  },
+  oktaIdpOrgUrl?: string,
+  scopes?: string[],
+  settings?: {
+    participateSlo?: boolean,
+    sendApplicationContext?: boolean
+  },
+  type?: OIDC
+} | {
+  credentials?: {
+    trust?: {
+      audience?: string,
+      issuer?: string,
+      kid?: string,
+      revocation?: CRL | DELTA_CRL | OCSP,
+      revocationCacheLifetime?: number
+    }
+  },
+  endpoints?: {
+    sso?: {
+      url?: string
+    }
+  },
+  type?: MTLS
+} | {
+  credentials?: {
+    bearer?: {
+      apiKey: string
+    },
+    client?: {
+      client_id: string,
+      client_secret: string
+    }
+  },
+  endpoints?: {
+    authorization: {
+      binding?: HTTP-REDIRECT,
+      url?: string
+    },
+    jwks: {
+      binding?: HTTP-POST | HTTP-REDIRECT,
+      url?: string
+    },
+    par: {
+      binding?: HTTP-POST,
+      url?: string
+    },
+    token: {
+      binding?: HTTP-POST,
+      url?: string
+    }
+  },
+  scopes?: string[],
+  type?: ID_PROOFING
+}
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href: string
+  }& any,
+  acs?: {
+    href: string
+  },
+  authorize?: {
+    href: string
+  },
+  clientRedirectUri?: {
+    href: string
+  },
+  metadata?: {
+    href: string
+  },
+  users?: {
+    href: string
+  },
+  deactivate?: {
+    href: string
+  },
+  activate?: {
+    href: string
+  },
+  keys?: {
+    href: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| null` | No | Timestamp when the object was created |
+| `id` | `string \| null` | No | Unique key for the IdP |
+| `issuerMode` | `string \| null` | No | Indicates whether Okta uses the original Okta org domain URL or a custom domain URL in the request to the social IdP |
+| `lastUpdated` | `string \| null` | No | Timestamp when the object was last updated |
+| `name` | `string \| null` | No | Unique name for the IdP |
+| `policy` | `object \| null` | No | Policy settings for the IdP. The following provisioning and account linking actions are supported by each IdP provider: \| IdP type \| User provisioning actions \| Group provisioning actions \| Account link actions \| Account link filters \| \| ----------------------------------------------------------------- \| ------------------------- \| ------------------------------------- \| -------------------- \| -------------------- \| \| `SAML2` \| `AUTO` or `DISABLED` \| `NONE`, `ASSIGN`, `APPEND`, or `SYNC` \| `AUTO`, `DISABLED` \| `groups`, `users` \| \| `X509`, `IDV_PERSONA`, `IDV_INCODE`, `IDV_CLEAR` and `IDV_STANDARD`\| `DISABLED` \| No support for JIT provisioning \| \| \| \| All other IdP types \| `AUTO`, `DISABLED` \| `NONE` or `ASSIGN` \| `AUTO`, `DISABLED` \| `groups`, `users` \| |
+| `properties` | `object \| null` | No | The properties in the IdP `properties` object vary depending on the IdP type |
+| `protocol` | `object \| null` | No | IdP-specific protocol settings for endpoints, bindings, and algorithms used to connect with the IdP and validate messages |
+| `status` | `string \| null` | No | — |
+| `type` | `string \| null` | No | The IdP object's `type` property identifies the social or enterprise IdP used for authentication. Each IdP uses a specific protocol, therefore the `protocol` object must correspond with the IdP `type`. If the protocol is OAuth 2.0-based, the `protocol` object's `scopes` property must also correspond with the scopes supported by the IdP `type`. For policy actions supported by each IdP type, see [IdP type policy actions](https://developer.okta.com/docs/api/openapi/okta-management/management/tag/IdentityProvider/#tag/IdentityProvider/operation/createIdentityProvider!path=policy&t=request). \| Type \| Description \| Corresponding protocol \| Corresponding protocol scopes \| \| ------------------ \| ----------------------------------------------------------------------------------------------------------------------------------------------------- \| ---------------------- \| -------------------------------------------------------------------- \| \| `AMAZON` \| [Amazon](https://developer.amazon.com/settings/console/registration?return_to=/)&nbsp;as the IdP \| OpenID Connect \| `profile`, `profile:user_id` \| \| `APPLE` \| [Apple](https://developer.apple.com/sign-in-with-apple/)&nbsp;as the IdP \| OpenID Connect \| `names`, `email`, `openid` \| \| `DISCORD` \| [Discord](https://discord.com/login)&nbsp;as the IdP \| OAuth 2.0 \| `identify`, `email` \| \| `FACEBOOK` \| [Facebook](https://developers.facebook.com)&nbsp;as the IdP \| OAuth 2.0 \| `public_profile`, `email` \| \| `GITHUB` \| [GitHub](https://github.com/join)&nbsp;as the IdP \| OAuth 2.0 \| `user` \| \| `GITLAB` \| [GitLab](https://gitlab.com/users/sign_in)&nbsp;as the IdP \| OpenID Connect \| `openid`, `read_user`, `profile`, `email` \| \| `GOOGLE` \| [Google](https://accounts.google.com/signup)&nbsp;as the IdP \| OpenID Connect \| `openid`, `email`, `profile` \| \| `IDV_PERSONA` \| [Persona](https://app.withpersona.com/dashboard/login)&nbsp;as the IDV IdP \| ID verification \| \| \| `IDV_CLEAR` \| [CLEAR Verified](https://www.clearme.com/)&nbsp;as the IDV IdP \| ID verification \| `openid`, `profile`, `identity_assurance` \| \| `IDV_INCODE` \| [Incode](https://incode.com/)&nbsp;as the IDV IdP \| ID verification \| `openid`, `profile`, `identity_assurance` \| \| `IDV_STANDARD` \| Custom IDV&nbsp;as the IDV IdP \| ID verification \| `openid`, `profile`, `identity_assurance` \| \| `LINKEDIN` \| [LinkedIn](https://developer.linkedin.com/)&nbsp;as the IdP \| OAuth 2.0 \| `r_emailaddress`, `r_liteprofile` \| \| `LOGINGOV` \| [Login.gov](https://developers.login.gov/)&nbsp;as the IdP \| OpenID Connect \| `email`, `profile`, `profile:name` \| \| `LOGINGOV_SANDBOX` \| [Login.gov's identity sandbox](https://developers.login.gov/testing/)&nbsp;as the IdP \| OpenID Connect \| `email`, `profile`, `profile:name` \| \| `MICROSOFT` \| [Microsoft Enterprise SSO](https://azure.microsoft.com/)&nbsp;as the IdP \| OpenID Connect \| `openid`, `email`, `profile`, `https://graph.microsoft.com/User.Read` \| \| `OIDC` \| IdP that supports [OpenID Connect](https://openid.net/specs/openid-connect-core-1_0.html) \| OpenID Connect \| `openid`, `email`, `profile` \| \| `PAYPAL` \| [Paypal](https://www.paypal.com/signin)&nbsp;as the IdP \| OpenID Connect \| `openid`, `email`, `profile` \| \| `PAYPAL_SANDBOX` \| [Paypal Sandbox](https://developer.paypal.com/tools/sandbox/)&nbsp;as the IdP \| OpenID Connect \| `openid`, `email`, `profile` \| \| `SALESFORCE` \| [SalesForce](https://login.salesforce.com/)&nbsp;as the IdP \| OAuth 2.0 \| `id`, `email`, `profile` \| \| `SAML2` \| Enterprise IdP that supports the [SAML 2.0 Web Browser SSO Profile](https://docs.oasis-open.org/security/saml/v2.0/saml-profiles-2.0-os.pdf)\| SAML 2.0 \| \| \| `SPOTIFY` \| [Spotify](https://developer.spotify.com/)&nbsp;as the IdP \| OpenID Connect \| `user-read-email`, `user-read-private` \| \| `X509` \| [Smart Card IdP](https://tools.ietf.org/html/rfc5280) \| Mutual TLS \| \| \| `XERO` \| [Xero](https://www.xero.com/us/signup/api/)&nbsp;as the IdP \| OpenID Connect \| `openid`, `profile`, `email` \| \| `YAHOO` \| [Yahoo](https://login.yahoo.com/)&nbsp;as the IdP \| OpenID Connect \| `openid`, `profile`, `email` \| \| `YAHOOJP` \| [Yahoo Japan](https://login.yahoo.co.jp/config/login)&nbsp;as the IdP \| OpenID Connect \| `openid`, `profile`, `email` \| \| `OKTA_INTEGRATION` \| IdP that supports the [OpenID Connect](https://openid.net/specs/openid-connect-core-1_0.html) Org2Org IdP \| OpenID Connect \| `openid`, `email`, `profile` \| |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="policy full type">
+
+```text
+{
+  accountLink?: {
+    action?: string | null,
+    filter?: {
+      groups?: {
+        include?: string[] | null
+      } | null,
+      users?: {
+        exclude?: string[] | null,
+        excludeAdmins?: boolean | null
+      } | null
+    } | null
+  } | null,
+  maxClockSkew?: number | null,
+  trustClaims?: boolean | null,
+  provisioning?: {
+    action?: string | null,
+    conditions?: {
+      deprovisioned?: {
+        action?: string | null
+      } | null,
+      suspended?: {
+        action?: string | null
+      } | null
+    } | null,
+    groups?: {
+      action?: string | null,
+      assignments?: string[] | null,
+      filter?: string[] | null,
+      sourceAttributeName?: string | null
+    } | null,
+    profileMaster?: boolean | null
+  } | null,
+  subject?: {
+    filter?: string | null,
+    matchAttribute?: string | null,
+    matchType?: string | null,
+    userNameTemplate?: {
+      template?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+  aalValue?: string | null | null,
+  additionalAmr?: string[] | null | null,
+  allowDynamicUserMatching?: boolean | null,
+  allowUserUpdates?: boolean | null,
+  ialValue?: string | null | null,
+  idvMetadata?: {
+    vendorDisplayName?: string | null,
+    termsOfUse?: string | null,
+    privacyPolicy?: string | null
+  } | null,
+  inquiryTemplateId?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="protocol full type">
+
+```text
+{
+  algorithms?: {
+    request?: {
+      digest?: string | null,
+      signature?: {
+        algorithm?: string | null,
+        scope?: string | null
+      } | null
+    } | null,
+    response?: {
+      signature?: {
+        algorithm?: string | null,
+        scope?: string | null
+      } | null
+    } | null
+  } | null,
+  credentials?: {
+    signing?: {
+      kid?: string | null
+    } | null,
+    trust?: {
+      additionalKids?: string[] | null,
+      audience?: string | null,
+      issuer?: string | null,
+      kid?: string | null
+    } | null
+  } | null,
+  endpoints?: {
+    acs?: {
+      binding?: string | null,
+      type?: string | null
+    } | null,
+    slo?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    sso?: {
+      binding?: string | null,
+      destination?: string | null,
+      url?: string | null
+    } | null
+  } | null,
+  relayState?: {
+    format?: string | null
+  } | null,
+  settings?: {
+    honorPersistentNameId?: boolean | null,
+    nameFormat?: string | null,
+    participateSlo?: boolean | null,
+    sendApplicationContext?: boolean | null
+  } | null,
+  type?: string | null
+} | {
+  credentials?: {
+    client?: {
+      client_id?: string | null,
+      client_secret?: string | null,
+      pkce_required?: boolean | null,
+      token_endpoint_auth_method?: string | null
+    } | null,
+    signing?: {
+      kid?: string | null,
+      privateKey?: string | null,
+      teamId?: string | null
+    } | null
+  } | null,
+  endpoints?: {
+    authorization?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    jwks?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    slo?: {
+      url?: string | null
+    } | null,
+    token?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    userInfo?: {
+      binding?: string | null,
+      url?: string | null
+    } | null
+  } | null,
+  scopes?: string[] | null,
+  type?: string | null
+} | {
+  algorithms?: {
+    request?: {
+      signature?: {
+        algorithm?: string | null,
+        scope?: string | null
+      } | null
+    } | null
+  } | null,
+  credentials?: {
+    client?: {
+      client_id?: string | null,
+      client_secret?: string | null,
+      pkce_required?: boolean | null,
+      token_endpoint_auth_method?: string | null
+    } | null,
+    signing?: {
+      kid?: string | null,
+      privateKey?: string | null,
+      teamId?: string | null
+    } | null
+  } | null,
+  endpoints?: {
+    authorization?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    jwks?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    slo?: {
+      url?: string | null
+    } | null,
+    token?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    userInfo?: {
+      binding?: string | null,
+      url?: string | null
+    } | null
+  } | null,
+  issuer?: {
+    url?: string | null
+  } | null,
+  oktaIdpOrgUrl?: string | null,
+  scopes?: string[] | null,
+  settings?: {
+    participateSlo?: boolean | null,
+    sendApplicationContext?: boolean | null
+  } | null,
+  type?: string | null
+} | {
+  credentials?: {
+    trust?: {
+      audience?: string | null,
+      issuer?: string | null,
+      kid?: string | null,
+      revocation?: string | null,
+      revocationCacheLifetime?: number | null
+    } | null
+  } | null,
+  endpoints?: {
+    sso?: {
+      url?: string | null
+    } | null
+  } | null,
+  type?: string | null
+} | {
+  credentials?: {
+    bearer?: {
+      apiKey?: string | null
+    } | null,
+    client?: {
+      client_id?: string | null,
+      client_secret?: string | null
+    } | null
+  } | null,
+  endpoints?: {
+    authorization?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    jwks?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    par?: {
+      binding?: string | null,
+      url?: string | null
+    } | null,
+    token?: {
+      binding?: string | null,
+      url?: string | null
+    } | null
+  } | null,
+  scopes?: string[] | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  acs?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  authorize?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  clientRedirectUri?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  metadata?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  users?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  deactivate?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  activate?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  keys?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## users.get
+
+`identityProviders.users.get`
+
+Retrieve a user for IdP.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.identityProviders.users.get({ idpId: '0oa62bfdjnK55Z5x80h7', userId: '00ub0oNGTSWTBKOLGLNR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idpId` | `string` | Yes | `id` of IdP |
+| `userId` | `string` | Yes | ID of an existing Okta user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| null` | No | Timestamp when the object was created |
+| `externalId` | `string \| null` | No | Unique IdP-specific identifier for the user |
+| `id` | `string \| null` | No | Unique key of the user |
+| `lastUpdated` | `string \| null` | No | Timestamp when the object was last updated |
+| `profile` | `object \| null` | No | IdP-specific profile for the user. IdP user profiles are IdP-specific but may be customized by the Profile Editor in the Admin Console. &gt; **Note:** Okta variable names have reserved characters that may conflict with the name of an IdP assertion attribute. You can use the **External name** to define the attribute name as defined in an IdP assertion such as a SAML attribute name. |
+| `_embedded` | `object \| null` | No | Embedded resources related to the IdP user |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+Record<string, {
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+Record<string, {
+}> | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  next?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  idp?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  user?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## users.link
+
+`identityProviders.users.link`
+
+Link a user to IdP (POST /api/v1/idps/&#123;idpId&#125;/users/&#123;userId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.okta.api.identityProviders.users.link({ idpId: '0oa62bfdjnK55Z5x80h7', userId: '00ub0oNGTSWTBKOLGLNR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idpId` | `string` | Yes | `id` of IdP |
+| `userId` | `string` | Yes | ID of an existing Okta user |
+| `externalId` | `string` | No | Unique IdP-specific identifier for a user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| null` | No | Timestamp when the object was created |
+| `externalId` | `string \| null` | No | Unique IdP-specific identifier for the user |
+| `id` | `string \| null` | No | Unique key of the user |
+| `lastUpdated` | `string \| null` | No | Timestamp when the object was last updated |
+| `profile` | `object \| null` | No | IdP-specific profile for the user. IdP user profiles are IdP-specific but may be customized by the Profile Editor in the Admin Console. &gt; **Note:** Okta variable names have reserved characters that may conflict with the name of an IdP assertion attribute. You can use the **External name** to define the attribute name as defined in an IdP assertion such as a SAML attribute name. |
+| `_embedded` | `object \| null` | No | Embedded resources related to the IdP user |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+Record<string, {
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+Record<string, {
+}> | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  next?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  idp?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  user?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## users.list
+
+`identityProviders.users.list`
+
+List all users for IdP.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.identityProviders.users.list({ idpId: '0oa62bfdjnK55Z5x80h7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idpId` | `string` | Yes | `id` of IdP |
+| `q` | `string` | No | Searches the records for matching value |
+| `after` | `string` | No | The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). |
+| `limit` | `number` | No | A limit on the number of objects to return |
+| `expand` | `string` | No | Expand user data |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as after to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created?: string | null,
+  externalId?: string | null,
+  id?: string | null,
+  lastUpdated?: string | null,
+  profile?: Record<string, {
+  }> | null,
+  _embedded?: Record<string, {
+  }> | null,
+  _links?: {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    next?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    idp?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    user?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## users.unlink
+
+`identityProviders.users.unlink`
+
+Unlink a user from IdP.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.okta.api.identityProviders.users.unlink({ idpId: '0oa62bfdjnK55Z5x80h7', userId: '00ub0oNGTSWTBKOLGLNR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idpId` | `string` | Yes | `id` of IdP |
+| `userId` | `string` | Yes | ID of an existing Okta user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Okta accepted the call; it answered with no body. |
+
+
+
+---
+
+## usersCredentialsTokens.revealAll
+
+`identityProviders.usersCredentialsTokens.revealAll`
+
+List all tokens from OIDC IdP.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.identityProviders.usersCredentialsTokens.revealAll({ idpId: '0oa62bfdjnK55Z5x80h7', userId: '00ub0oNGTSWTBKOLGLNR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idpId` | `string` | Yes | `id` of IdP |
+| `userId` | `string` | Yes | ID of an existing Okta user |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  expiresAt?: string | null,
+  id?: string | null,
+  scopes?: string[] | null,
+  token?: string | null,
+  tokenAuthScheme?: string | null,
+  tokenType?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

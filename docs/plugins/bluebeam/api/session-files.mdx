@@ -1,0 +1,230 @@
+---
+title: "Bluebeam API: Session Files"
+sidebarTitle: "Session Files"
+description: "Bluebeam API reference for Session Files: 6 `bluebeam.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bluebeam API reference](/plugins/bluebeam/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkin
+
+`sessionFiles.checkin`
+
+If you checked a file out from a Studio Project and added that file into a Studio Session, you can use this endpoint to update the Studio Project copy with any changes made in the Studio Session. This call will only work on a file that has been checked out from the Studio Project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bluebeam.api.sessionFiles.checkin({ sessionId: 'example', id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `id` | `number` | Yes | — |
+| `Comment` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bluebeam accepted the call; it answered with no body. |
+
+
+
+---
+
+## delete
+
+`sessionFiles.delete`
+
+Delete a Studio Session file. Select the relevant Studio region on the connection before sending this request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bluebeam.api.sessionFiles.delete({ sessionId: 'example', id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bluebeam accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`sessionFiles.get`
+
+Includes DownloadUrl which can be used to download file content. DownloadUrl is valid for 10 minutes to begin download.
+
+**Risk:** `read`
+
+```ts
+await corsair.bluebeam.api.sessionFiles.get({ sessionId: 'example', id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `id` | `number` | Yes | — |
+| `includeFinalized` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CRC` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `DownloadUrl` | `string \| null` | No | — |
+| `Id` | `number \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `Size` | `number \| null` | No | — |
+| `SnapshotCreated` | `string \| null` | No | — |
+| `SnapshotDownloadUrl` | `string \| null` | No | — |
+| `SnapshotModified` | `string \| null` | No | — |
+| `Source` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+
+
+
+---
+
+## getSnapshot
+
+`sessionFiles.getSnapshot`
+
+Returns Status and possible extended message on snapshot jobs as they are processed. &lt;br /&gt;Statuses begin with "NoSnapshot", "Requested", "InProgress", "Complete", and "Error", and may be followed by additional information. For Example: &lt;br /&gt; Complete &lt;br /&gt; Error - An unknown error occurred; please try again or contact Bluebeam Support if this continues &lt;br /&gt; Returns a download link to the last completed snapshot, and the time the snapshot was completed.
+
+**Risk:** `read`
+
+```ts
+await corsair.bluebeam.api.sessionFiles.getSnapshot({ sessionId: 'example', id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DownloadUrl` | `string \| null` | No | — |
+| `LastSnapshotTime` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `StatusTime` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`sessionFiles.list`
+
+Get all files in a Studio Session. Select the relevant Studio region on the connection before sending this request.
+
+**Risk:** `read`
+
+```ts
+await corsair.bluebeam.api.sessionFiles.list({ sessionId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `includeDeleted` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Files` | `object[] \| null` | No | — |
+| `TotalCount` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Files full type">
+
+```text
+{
+  CRC?: string | null,
+  Created?: string | null,
+  Id?: number | null,
+  Name?: string | null,
+  Size?: number | null,
+  Source?: string | null,
+  Status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startSnapshot
+
+`sessionFiles.startSnapshot`
+
+sessionFiles.getSnapshot will contain info of the last successful snapshot. Password protected documents, documents with complex javascript, or documents with errors in them may not work.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bluebeam.api.sessionFiles.startSnapshot({ sessionId: 'example', id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bluebeam accepted the call; it answered with no body. |
+
+
+
+---

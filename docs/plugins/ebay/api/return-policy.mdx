@@ -1,0 +1,579 @@
+---
+title: "eBay API: Return Policy"
+sidebarTitle: "Return Policy"
+description: "eBay API reference for Return Policy: 6 `ebay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [eBay API reference](/plugins/ebay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`returnPolicy.create`
+
+returnPolicy.create. eBay POST /sell/account/v1/return_policy.
+
+**Risk:** `write`
+
+```ts
+await corsair.ebay.api.returnPolicy.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryTypes` | `object[]` | No | This container indicates which category group that the return policy applies to.&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note&lt;/b&gt;: Return business policies are not applicable to motor vehicle listings, so the &lt;b&gt;categoryTypes.name&lt;/b&gt; value must be set to &lt;code&gt;ALL_EXCLUDING_MOTORS_VEHICLES&lt;/code&gt; for return business policies.&lt;/span&gt; |
+| `description` | `string` | No | A seller-defined description of the return business policy. This description is only for the seller's use, and is not exposed on any eBay pages. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 250 |
+| `extendedHolidayReturnsOffered` | `boolean` | No | &lt;p class="tablenote"&gt;&lt;span style="color: #dd1e31;"&gt;&lt;b&gt;Important!&lt;/b&gt;&lt;/span&gt; This field is deprecated, since eBay no longer supports extended holiday returns. Any value supplied in this field is neither read nor returned.&lt;/p&gt; |
+| `internationalOverride` | `object` | No | This type defines the fields for a seller's international return policy. Sellers have the ability to set separate domestic and international return policies, but if an international return policy is not set, the same return policy settings specified for the domestic return policy are also used for returns for international buyers. |
+| `marketplaceId` | `string` | No | The ID of the eBay marketplace to which this return business policy applies. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/account/types/ba:MarketplaceIdEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `name` | `string` | No | A seller-defined name for this return business policy. Names must be unique for policies assigned to the same marketplace. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 64 |
+| `refundMethod` | `string` | No | This field sets the refund method to use for returned items. Its value defaults to &lt;code&gt;MONEY_BACK&lt;/code&gt; if omitted, so this field is only needed for &lt;b&gt;Buy online, Pickup in Store&lt;/b&gt; or &lt;b&gt;Click and Collect&lt;/b&gt; items where the seller is willing to offer merchandise credit as an additional refund method to buyers. Getting their money back for returned items is always an option for buyers, regardless of what the seller sets in this field.&lt;p class="tablenote"&gt;&lt;span style="color: #dd1e31;"&gt;&lt;b&gt;Important!&lt;/b&gt;&lt;/span&gt; If this field is not included in a return business policy, it will default to &lt;code&gt;MONEY_BACK&lt;/code&gt;.&lt;/p&gt; For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/account/types/api:RefundMethodEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `restockingFeePercentage` | `string` | No | &lt;p class="tablenote"&gt;&lt;span style="color: #dd1e31;"&gt;&lt;b&gt;Important!&lt;/b&gt;&lt;/span&gt; This field is deprecated, since eBay no longer allows sellers to charge a restocking fee for buyer remorse returns. If this field is included, it is ignored.&lt;/p&gt; |
+| `returnInstructions` | `string` | No | This text-based field provides more details on seller-specified return instructions. &lt;br&gt;&lt;p class="tablenote"&gt;&lt;span style="color: #dd1e31;"&gt;&lt;b&gt;Important!&lt;/b&gt;&lt;/span&gt; This field is no longer supported on many eBay marketplaces. To see if a marketplace and eBay category does support this field, call &lt;a href="/api-docs/sell/metadata/resources/marketplace/methods/getReturnPolicies"&gt;getReturnPolicies&lt;/a&gt; method of the &lt;b&gt;Metadata API&lt;/b&gt;. Then you will look for the &lt;b&gt;policyDescriptionEnabled&lt;/b&gt; field with a value of &lt;code&gt;true&lt;/code&gt; for the eBay category.&lt;/span&gt;&lt;/p&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 5000 (8000 for DE) |
+| `returnMethod` | `string` | No | This field can be used if the seller is willing and able to offer a replacement item as an alternative to 'Money Back'. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/account/types/api:ReturnMethodEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `returnPeriod` | `object` | No | A type used to specify a period of time using a specified time-measurement unit. Payment, return, and fulfillment business policies all use this type to specify time windows.&lt;br&gt;&lt;br&gt;Whenever a container that uses this type is used in a request, both of these fields are required. Similarly, whenever a container that uses this type is returned in a response, both of these fields are always returned. |
+| `returnsAccepted` | `boolean` | No | If set to &lt;code&gt;true&lt;/code&gt;, the seller accepts returns. If set to &lt;code&gt;false&lt;/code&gt;, the seller does not accept returns.&lt;br&gt;&lt;p&gt;&lt;span class="tablenote"&gt;&lt;strong&gt;Note:&lt;/strong&gt;Top-Rated sellers must accept item returns and the &lt;b&gt;handlingTime&lt;/b&gt; should be set to zero days or one day for a listing to receive a Top-Rated Plus badge on the View Item or search result pages. For more information on eBay's Top-Rated seller program, see &lt;a href="http://pages.ebay.com/help/sell/top-rated.html "&gt;Becoming a Top Rated Seller and qualifying for Top Rated Plus benefits&lt;/a&gt;.&lt;/span&gt;&lt;/p&gt; |
+| `returnShippingCostPayer` | `string` | No | This field indicates who is responsible for paying for the shipping charges for returned items. The field can be set to either &lt;code&gt;BUYER&lt;/code&gt; or &lt;code&gt;SELLER&lt;/code&gt;. &lt;p&gt;&lt;span class="tablenote"&gt;&lt;span style="color:#004680"&gt;&lt;strong&gt;Note: &lt;/strong&gt;Eligible Parts & Accessories (P&A) listings require sellers to offer buyers free returns with a minimum return period of 30 days. See &lt;a href="/api-docs/user-guides/static/trading-user-guide/ebay-motors-parts-accessories-easy-returns.html" target="_blank"&gt;Support for easy returns in Parts and Accessories&lt;/a&gt; for details.&lt;/span&gt;&lt;/p&gt; &lt;br&gt;Depending on the return policy and specifics of the return, either the buyer or the seller can be responsible for the return shipping costs. Note that the seller is always responsible for return shipping costs for SNAD-related issues. &lt;br&gt;&lt;br&gt;This field is conditionally required if &lt;b&gt;returnsAccepted&lt;/b&gt; is set to &lt;code&gt;true&lt;/code&gt;. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/account/types/api:ReturnShippingCostPayerEnum'&gt;eBay API documentation&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="categoryTypes full type">
+
+```text
+{
+  default?: boolean,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="internationalOverride full type">
+
+```text
+{
+  returnMethod?: string,
+  returnPeriod?: {
+    unit?: string,
+    value?: number
+  },
+  returnsAccepted?: boolean,
+  returnShippingCostPayer?: string
+}
+```
+</Accordion>
+
+<Accordion title="returnPeriod full type">
+
+```text
+{
+  unit?: string,
+  value?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryTypes` | `object[] \| null` | No | This field always returns &lt;code&gt;ALL_EXCLUDING_MOTORS_VEHICLES&lt;/code&gt; for return business policies, since return business policies are not applicable to motor vehicle listings. |
+| `description` | `string \| null` | No | A seller-defined description of the return business policy. This description is only for the seller's use, and is not exposed on any eBay pages. This field is returned if set for the policy. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 250 |
+| `extendedHolidayReturnsOffered` | `boolean \| null` | No | &lt;p class="tablenote"&gt;&lt;span style="color: #dd1e31;"&gt;&lt;b&gt;Important!&lt;/b&gt;&lt;/span&gt; This field is deprecated, since eBay no longer supports extended holiday returns. This field should no longer be returned.&lt;/p&gt; |
+| `internationalOverride` | `object \| null` | No | This type defines the fields for a seller's international return policy. Sellers have the ability to set separate domestic and international return policies, but if an international return policy is not set, the same return policy settings specified for the domestic return policy are also used for returns for international buyers. |
+| `marketplaceId` | `string \| null` | No | The ID of the eBay marketplace to which this return business policy applies. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/account/types/ba:MarketplaceIdEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `name` | `string \| null` | No | A seller-defined name for this return business policy. Names must be unique for policies assigned to the same marketplace.&lt;br&gt;&lt;br&gt;&lt;b&gt;Max length:&lt;/b&gt; 64 |
+| `refundMethod` | `string \| null` | No | If a seller indicates that they will accept buyer returns, this value will be &lt;code&gt;MONEY_BACK&lt;/code&gt;. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/account/types/api:RefundMethodEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `restockingFeePercentage` | `string \| null` | No | &lt;p class="tablenote"&gt;&lt;span style="color: #dd1e31;"&gt;&lt;b&gt;Important!&lt;/b&gt;&lt;/span&gt; This field is deprecated, since eBay no longer allows sellers to charge a restocking fee for buyer remorse returns.&lt;/p&gt; |
+| `returnInstructions` | `string \| null` | No | This text-based field provides more details on seller-specified return instructions. &lt;br&gt;&lt;p class="tablenote"&gt;&lt;span style="color: #dd1e31;"&gt;&lt;b&gt;Important!&lt;/b&gt;&lt;/span&gt; This field is no longer supported on many eBay marketplaces. To see if a marketplace and eBay category does support this field, call &lt;a href="/api-docs/sell/metadata/resources/marketplace/methods/getReturnPolicies"&gt;getReturnPolicies&lt;/a&gt; method of the &lt;b&gt;Metadata API&lt;/b&gt;. Then you will look for the &lt;b&gt;policyDescriptionEnabled&lt;/b&gt; field with a value of &lt;code&gt;true&lt;/code&gt; for the eBay category.&lt;/span&gt;&lt;/p&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 5000 (8000 for DE) |
+| `returnMethod` | `string \| null` | No | This field will be returned if the seller is willing and able to offer a replacement item as an alternative to 'Money Back'. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/account/types/api:ReturnMethodEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `returnPeriod` | `object \| null` | No | A type used to specify a period of time using a specified time-measurement unit. Payment, return, and fulfillment business policies all use this type to specify time windows.&lt;br&gt;&lt;br&gt;Whenever a container that uses this type is used in a request, both of these fields are required. Similarly, whenever a container that uses this type is returned in a response, both of these fields are always returned. |
+| `returnPolicyId` | `string \| null` | No | A unique eBay-assigned ID for a return business policy. This ID is generated when the policy is created. |
+| `returnsAccepted` | `boolean \| null` | No | If set to &lt;code&gt;true&lt;/code&gt;, the seller accepts returns. If set to &lt;code&gt;false&lt;/code&gt;, this field indicates that the seller does not accept returns. |
+| `returnShippingCostPayer` | `string \| null` | No | This field indicates who is responsible for paying for the shipping charges for returned items. The field can be set to either &lt;code&gt;BUYER&lt;/code&gt; or &lt;code&gt;SELLER&lt;/code&gt;. &lt;p&gt;&lt;span class="tablenote"&gt;&lt;span style="color:#004680"&gt;&lt;strong&gt;Note: &lt;/strong&gt;Eligible Parts & Accessories (P&A) listings require sellers to offer buyers free returns with a minimum return period of 30 days. See &lt;a href="/api-docs/user-guides/static/trading-user-guide/ebay-motors-parts-accessories-easy-returns.html" target="_blank"&gt;Support for easy returns in Parts and Accessories&lt;/a&gt; for details.&lt;/span&gt;&lt;/p&gt; &lt;br&gt;Note that the seller is always responsible for return shipping costs for SNAD-related issues. &lt;br&gt;&lt;br&gt;This container will be returned unless the business policy states that the seller does not accept returns. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/account/types/api:ReturnShippingCostPayerEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `warnings` | `object[] \| null` | No | An array of one or more errors or warnings that were generated during the processing of the request. If there were no issues with the request, this array will return empty. |
+| `location` | `string \| null \| null` | No | URL of the created eBay resource. |
+
+<AccordionGroup>
+<Accordion title="categoryTypes full type">
+
+```text
+{
+  default?: boolean | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="internationalOverride full type">
+
+```text
+{
+  returnMethod?: string | null,
+  returnPeriod?: {
+    unit?: string | null,
+    value?: number | null
+  } | null,
+  returnsAccepted?: boolean | null,
+  returnShippingCostPayer?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="returnPeriod full type">
+
+```text
+{
+  unit?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  category?: string | null,
+  domain?: string | null,
+  errorId?: number | null,
+  inputRefIds?: string[] | null,
+  longMessage?: string | null,
+  message?: string | null,
+  outputRefIds?: string[] | null,
+  parameters?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  subdomain?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`returnPolicy.delete`
+
+returnPolicy.delete. eBay DELETE /sell/account/v1/return_policy/&#123;return_policy_id&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ebay.api.returnPolicy.delete({ return_policy_id: 'a7a18def-2f4a-5875-b7bf-87a19d24bb61' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `return_policy_id` | `string` | Yes | This path parameter specifies the unique identifier of the return policy you want to delete.&lt;br&gt;&lt;br&gt; This ID can be retrieved for a return policy by using the &lt;a href="/api-docs/sell/account/resources/return_policy/methods/getReturnPolicies" target="_blank "&gt;getReturnPolicies&lt;/a&gt; method. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | eBay accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`returnPolicy.get`
+
+returnPolicy.get. eBay GET /sell/account/v1/return_policy/&#123;return_policy_id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.returnPolicy.get({ return_policy_id: 'a7a18def-2f4a-5875-b7bf-87a19d24bb61' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `return_policy_id` | `string` | Yes | This path parameter specifies the unique identifier of the return policy you want to retrieve. &lt;br&gt;&lt;br&gt; This ID can be retrieved for a return policy by using the &lt;a href="/api-docs/sell/account/resources/return_policy/methods/getReturnPolicies" target="_blank "&gt;getReturnPolicies&lt;/a&gt; method. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryTypes` | `object[] \| null` | No | This container indicates which category group that the return policy applies to.&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note&lt;/b&gt;: Return business policies are not applicable to motor vehicle listings, so the &lt;b&gt;categoryTypes.name&lt;/b&gt; value will always be &lt;code&gt;ALL_EXCLUDING_MOTORS_VEHICLES&lt;/code&gt; for return business policies.&lt;/span&gt; |
+| `description` | `string \| null` | No | A seller-defined description of the return business policy. This description is only for the seller's use, and is not exposed on any eBay pages. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 250 |
+| `extendedHolidayReturnsOffered` | `boolean \| null` | No | &lt;p class="tablenote"&gt;&lt;span style="color: #dd1e31;"&gt;&lt;b&gt;Important!&lt;/b&gt;&lt;/span&gt; This field is deprecated, since eBay no longer supports extended holiday returns. Any value supplied in this field is neither read nor returned.&lt;/p&gt; |
+| `internationalOverride` | `object \| null` | No | This type defines the fields for a seller's international return policy. Sellers have the ability to set separate domestic and international return policies, but if an international return policy is not set, the same return policy settings specified for the domestic return policy are also used for returns for international buyers. |
+| `marketplaceId` | `string \| null` | No | The ID of the eBay marketplace to which this return business policy applies. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/account/types/ba:MarketplaceIdEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `name` | `string \| null` | No | A seller-defined name for this return business policy. Names must be unique for policies assigned to the same marketplace.&lt;br&gt;&lt;br&gt;&lt;b&gt;Max length:&lt;/b&gt; 64 |
+| `refundMethod` | `string \| null` | No | This field indicates the refund method offered by the seller. Its value will be &lt;code&gt;MONEY_BACK&lt;/code&gt; unless the seller is enabled for &lt;b&gt;Buy online, Pickup in Store&lt;/b&gt; or &lt;b&gt;Click and Collect&lt;/b&gt;, and then it might be &lt;code&gt;MERCHANDISE_CREDIT&lt;/code&gt;. Getting their money back for returned items is always an option for buyers, regardless of what the seller sets in this field. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/account/types/api:RefundMethodEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `restockingFeePercentage` | `string \| null` | No | &lt;p class="tablenote"&gt;&lt;span style="color: #dd1e31;"&gt;&lt;b&gt;Important!&lt;/b&gt;&lt;/span&gt; This field is deprecated, since eBay no longer allows sellers to charge a restocking fee for buyer remorse returns. If this field is included, it is ignored and it is no longer returned.&lt;/p&gt; |
+| `returnInstructions` | `string \| null` | No | This text-based field provides more details on seller-specified return instructions. This field is only returned if set for the return business policy.&lt;br&gt;&lt;p class="tablenote"&gt;&lt;span style="color: #dd1e31;"&gt;&lt;b&gt;Important!&lt;/b&gt;&lt;/span&gt; This field is no longer supported on many eBay marketplaces. To see if a marketplace and eBay category does support this field, call &lt;a href="/api-docs/sell/metadata/resources/marketplace/methods/getReturnPolicies"&gt;getReturnPolicies&lt;/a&gt; method of the &lt;b&gt;Metadata API&lt;/b&gt;. Then you will look for the &lt;b&gt;policyDescriptionEnabled&lt;/b&gt; field with a value of &lt;code&gt;true&lt;/code&gt; for the eBay category.&lt;/span&gt;&lt;/p&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 5000 (8000 for DE) |
+| `returnMethod` | `string \| null` | No | This field is only returned if the seller is willing to offer a replacement item as an alternative to 'Money Back'. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/account/types/api:ReturnMethodEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `returnPeriod` | `object \| null` | No | A type used to specify a period of time using a specified time-measurement unit. Payment, return, and fulfillment business policies all use this type to specify time windows.&lt;br&gt;&lt;br&gt;Whenever a container that uses this type is used in a request, both of these fields are required. Similarly, whenever a container that uses this type is returned in a response, both of these fields are always returned. |
+| `returnPolicyId` | `string \| null` | No | A unique eBay-assigned ID for a return business policy. This ID is generated when the policy is created. |
+| `returnsAccepted` | `boolean \| null` | No | If this field is returned as &lt;code&gt;true&lt;/code&gt;, the seller accepts returns. If set to &lt;code&gt;false&lt;/code&gt;, the seller does not accept returns.&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;strong&gt;Note:&lt;/strong&gt; Top-Rated sellers must accept item returns and the &lt;b&gt;handlingTime&lt;/b&gt; should be set to zero days or one day for a listing to receive a Top-Rated Plus badge on the View Item or search result pages. For more information on eBay's Top-Rated seller program, see &lt;a href="https://pages.ebay.com/help/sell/top-rated.html "&gt;Becoming a Top Rated Seller and qualifying for Top Rated Plus benefits&lt;/a&gt;.&lt;/span&gt; |
+| `returnShippingCostPayer` | `string \| null` | No | This field indicates who is responsible for paying for the shipping charges for returned items. The field can be set to either &lt;code&gt;BUYER&lt;/code&gt; or &lt;code&gt;SELLER&lt;/code&gt;. &lt;br&gt;&lt;br&gt;Depending on the return policy and specifics of the return, either the buyer or the seller can be responsible for the return shipping costs. Note that the seller is always responsible for return shipping costs for SNAD-related issues. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/account/types/api:ReturnShippingCostPayerEnum'&gt;eBay API documentation&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="categoryTypes full type">
+
+```text
+{
+  default?: boolean | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="internationalOverride full type">
+
+```text
+{
+  returnMethod?: string | null,
+  returnPeriod?: {
+    unit?: string | null,
+    value?: number | null
+  } | null,
+  returnsAccepted?: boolean | null,
+  returnShippingCostPayer?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="returnPeriod full type">
+
+```text
+{
+  unit?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReturnPolicyByName
+
+`returnPolicy.getReturnPolicyByName`
+
+returnPolicy.getReturnPolicyByName. eBay GET /sell/account/v1/return_policy/get_by_policy_name.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.returnPolicy.getReturnPolicyByName({ marketplace_id: '0ed68e38-4a4f-535d-8447-a854e292f329', name: 'Spring collection' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content-language` | `string` | No | Get the correct policy for a marketplace that supports multiple locales using the &lt;code&gt;Content-Language&lt;/code&gt; request header. For example, get a policy for the French locale of the Canadian marketplace by specifying &lt;code&gt;fr-CA&lt;/code&gt; for the &lt;code&gt;Content-Language&lt;/code&gt; header. Likewise, target the Dutch locale of the Belgium marketplace by setting &lt;code&gt;Content-Language: nl-BE&lt;/code&gt;. For details on header values, see &lt;a href="/api-docs/static/rest-request-components.html#HTTP"&gt;HTTP request headers&lt;/a&gt;. |
+| `marketplace_id` | `string` | Yes | This query parameter specifies the ID of the eBay marketplace of the policy you want to retrieve. For implementation help, refer to eBay API documentation at https://developer.ebay.com/api-docs/sell/account/types/ba:MarketplaceIdEnum |
+| `name` | `string` | Yes | This query parameter specifies the seller-defined name of the return policy you want to retrieve.&lt;br&gt;&lt;br&gt; This value can be retrieved for a return policy by using the &lt;a href="/api-docs/sell/account/resources/return_policy/methods/getReturnPolicies" target="_blank "&gt;getReturnPolicies&lt;/a&gt; method. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryTypes` | `object[] \| null` | No | This container indicates which category group that the return policy applies to.&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note&lt;/b&gt;: Return business policies are not applicable to motor vehicle listings, so the &lt;b&gt;categoryTypes.name&lt;/b&gt; value will always be &lt;code&gt;ALL_EXCLUDING_MOTORS_VEHICLES&lt;/code&gt; for return business policies.&lt;/span&gt; |
+| `description` | `string \| null` | No | A seller-defined description of the return business policy. This description is only for the seller's use, and is not exposed on any eBay pages. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 250 |
+| `extendedHolidayReturnsOffered` | `boolean \| null` | No | &lt;p class="tablenote"&gt;&lt;span style="color: #dd1e31;"&gt;&lt;b&gt;Important!&lt;/b&gt;&lt;/span&gt; This field is deprecated, since eBay no longer supports extended holiday returns. Any value supplied in this field is neither read nor returned.&lt;/p&gt; |
+| `internationalOverride` | `object \| null` | No | This type defines the fields for a seller's international return policy. Sellers have the ability to set separate domestic and international return policies, but if an international return policy is not set, the same return policy settings specified for the domestic return policy are also used for returns for international buyers. |
+| `marketplaceId` | `string \| null` | No | The ID of the eBay marketplace to which this return business policy applies. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/account/types/ba:MarketplaceIdEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `name` | `string \| null` | No | A seller-defined name for this return business policy. Names must be unique for policies assigned to the same marketplace.&lt;br&gt;&lt;br&gt;&lt;b&gt;Max length:&lt;/b&gt; 64 |
+| `refundMethod` | `string \| null` | No | This field indicates the refund method offered by the seller. Its value will be &lt;code&gt;MONEY_BACK&lt;/code&gt; unless the seller is enabled for &lt;b&gt;Buy online, Pickup in Store&lt;/b&gt; or &lt;b&gt;Click and Collect&lt;/b&gt;, and then it might be &lt;code&gt;MERCHANDISE_CREDIT&lt;/code&gt;. Getting their money back for returned items is always an option for buyers, regardless of what the seller sets in this field. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/account/types/api:RefundMethodEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `restockingFeePercentage` | `string \| null` | No | &lt;p class="tablenote"&gt;&lt;span style="color: #dd1e31;"&gt;&lt;b&gt;Important!&lt;/b&gt;&lt;/span&gt; This field is deprecated, since eBay no longer allows sellers to charge a restocking fee for buyer remorse returns. If this field is included, it is ignored and it is no longer returned.&lt;/p&gt; |
+| `returnInstructions` | `string \| null` | No | This text-based field provides more details on seller-specified return instructions. This field is only returned if set for the return business policy.&lt;br&gt;&lt;p class="tablenote"&gt;&lt;span style="color: #dd1e31;"&gt;&lt;b&gt;Important!&lt;/b&gt;&lt;/span&gt; This field is no longer supported on many eBay marketplaces. To see if a marketplace and eBay category does support this field, call &lt;a href="/api-docs/sell/metadata/resources/marketplace/methods/getReturnPolicies"&gt;getReturnPolicies&lt;/a&gt; method of the &lt;b&gt;Metadata API&lt;/b&gt;. Then you will look for the &lt;b&gt;policyDescriptionEnabled&lt;/b&gt; field with a value of &lt;code&gt;true&lt;/code&gt; for the eBay category.&lt;/span&gt;&lt;/p&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 5000 (8000 for DE) |
+| `returnMethod` | `string \| null` | No | This field is only returned if the seller is willing to offer a replacement item as an alternative to 'Money Back'. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/account/types/api:ReturnMethodEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `returnPeriod` | `object \| null` | No | A type used to specify a period of time using a specified time-measurement unit. Payment, return, and fulfillment business policies all use this type to specify time windows.&lt;br&gt;&lt;br&gt;Whenever a container that uses this type is used in a request, both of these fields are required. Similarly, whenever a container that uses this type is returned in a response, both of these fields are always returned. |
+| `returnPolicyId` | `string \| null` | No | A unique eBay-assigned ID for a return business policy. This ID is generated when the policy is created. |
+| `returnsAccepted` | `boolean \| null` | No | If this field is returned as &lt;code&gt;true&lt;/code&gt;, the seller accepts returns. If set to &lt;code&gt;false&lt;/code&gt;, the seller does not accept returns.&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;strong&gt;Note:&lt;/strong&gt; Top-Rated sellers must accept item returns and the &lt;b&gt;handlingTime&lt;/b&gt; should be set to zero days or one day for a listing to receive a Top-Rated Plus badge on the View Item or search result pages. For more information on eBay's Top-Rated seller program, see &lt;a href="https://pages.ebay.com/help/sell/top-rated.html "&gt;Becoming a Top Rated Seller and qualifying for Top Rated Plus benefits&lt;/a&gt;.&lt;/span&gt; |
+| `returnShippingCostPayer` | `string \| null` | No | This field indicates who is responsible for paying for the shipping charges for returned items. The field can be set to either &lt;code&gt;BUYER&lt;/code&gt; or &lt;code&gt;SELLER&lt;/code&gt;. &lt;br&gt;&lt;br&gt;Depending on the return policy and specifics of the return, either the buyer or the seller can be responsible for the return shipping costs. Note that the seller is always responsible for return shipping costs for SNAD-related issues. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/account/types/api:ReturnShippingCostPayerEnum'&gt;eBay API documentation&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="categoryTypes full type">
+
+```text
+{
+  default?: boolean | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="internationalOverride full type">
+
+```text
+{
+  returnMethod?: string | null,
+  returnPeriod?: {
+    unit?: string | null,
+    value?: number | null
+  } | null,
+  returnsAccepted?: boolean | null,
+  returnShippingCostPayer?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="returnPeriod full type">
+
+```text
+{
+  unit?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`returnPolicy.list`
+
+returnPolicy.list. eBay GET /sell/account/v1/return_policy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.returnPolicy.list({ marketplace_id: '0ed68e38-4a4f-535d-8447-a854e292f329' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content-language` | `string` | No | Get the correct policies for a marketplace that supports multiple locales using the &lt;code&gt;Content-Language&lt;/code&gt; request header. For example, get the policies for the French locale of the Canadian marketplace by specifying &lt;code&gt;fr-CA&lt;/code&gt; for the &lt;code&gt;Content-Language&lt;/code&gt; header. Likewise, target the Dutch locale of the Belgium marketplace by setting &lt;code&gt;Content-Language: nl-BE&lt;/code&gt;. For details on header values, see &lt;a href="/api-docs/static/rest-request-components.html#HTTP" target="_blank"&gt;HTTP request headers&lt;/a&gt;. |
+| `marketplace_id` | `string` | Yes | This query parameter specifies the ID of the eBay marketplace of the policies you want to retrieve. For implementation help, refer to eBay API documentation at https://developer.ebay.com/api-docs/sell/account/types/ba:MarketplaceIdEnum |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `href` | `string \| null` | No | This field is for future use. |
+| `limit` | `number \| null` | No | This field is for future use. |
+| `next` | `string \| null` | No | This field is for future use. |
+| `offset` | `number \| null` | No | This field is for future use. |
+| `prev` | `string \| null` | No | This field is for future use. |
+| `returnPolicies` | `object[] \| null` | No | A list of all of the seller's return business policies defined for the specified marketplace. This array will be returned as empty if no return business policies are defined for the specified marketplace. |
+| `total` | `number \| null` | No | The total number of return business policies retrieved in the result set. &lt;br&gt;&lt;br&gt;If no return business policies are defined for the specified marketplace, this field is returned with a value of &lt;code&gt;0&lt;/code&gt;. |
+
+<AccordionGroup>
+<Accordion title="returnPolicies full type">
+
+```text
+{
+  categoryTypes?: {
+    default?: boolean | null,
+    name?: string | null
+  }[] | null,
+  description?: string | null,
+  extendedHolidayReturnsOffered?: boolean | null,
+  internationalOverride?: {
+    returnMethod?: string | null,
+    returnPeriod?: {
+      unit?: string | null,
+      value?: number | null
+    } | null,
+    returnsAccepted?: boolean | null,
+    returnShippingCostPayer?: string | null
+  } | null,
+  marketplaceId?: string | null,
+  name?: string | null,
+  refundMethod?: string | null,
+  restockingFeePercentage?: string | null,
+  returnInstructions?: string | null,
+  returnMethod?: string | null,
+  returnPeriod?: {
+    unit?: string | null,
+    value?: number | null
+  } | null,
+  returnPolicyId?: string | null,
+  returnsAccepted?: boolean | null,
+  returnShippingCostPayer?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`returnPolicy.update`
+
+returnPolicy.update. eBay PUT /sell/account/v1/return_policy/&#123;return_policy_id&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.ebay.api.returnPolicy.update({ return_policy_id: 'a7a18def-2f4a-5875-b7bf-87a19d24bb61' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `return_policy_id` | `string` | Yes | This path parameter specifies the ID of the return policy you want to update. &lt;br&gt;&lt;br&gt; This ID can be retrieved for a return policy by using the &lt;a href="/api-docs/sell/account/resources/return_policy/methods/getReturnPolicies" target="_blank "&gt;getReturnPolicies&lt;/a&gt; method. |
+| `categoryTypes` | `object[]` | No | This container indicates which category group that the return policy applies to.&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note&lt;/b&gt;: Return business policies are not applicable to motor vehicle listings, so the &lt;b&gt;categoryTypes.name&lt;/b&gt; value must be set to &lt;code&gt;ALL_EXCLUDING_MOTORS_VEHICLES&lt;/code&gt; for return business policies.&lt;/span&gt; |
+| `description` | `string` | No | A seller-defined description of the return business policy. This description is only for the seller's use, and is not exposed on any eBay pages. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 250 |
+| `extendedHolidayReturnsOffered` | `boolean` | No | &lt;p class="tablenote"&gt;&lt;span style="color: #dd1e31;"&gt;&lt;b&gt;Important!&lt;/b&gt;&lt;/span&gt; This field is deprecated, since eBay no longer supports extended holiday returns. Any value supplied in this field is neither read nor returned.&lt;/p&gt; |
+| `internationalOverride` | `object` | No | This type defines the fields for a seller's international return policy. Sellers have the ability to set separate domestic and international return policies, but if an international return policy is not set, the same return policy settings specified for the domestic return policy are also used for returns for international buyers. |
+| `marketplaceId` | `string` | No | The ID of the eBay marketplace to which this return business policy applies. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/account/types/ba:MarketplaceIdEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `name` | `string` | No | A seller-defined name for this return business policy. Names must be unique for policies assigned to the same marketplace. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 64 |
+| `refundMethod` | `string` | No | This field sets the refund method to use for returned items. Its value defaults to &lt;code&gt;MONEY_BACK&lt;/code&gt; if omitted, so this field is only needed for &lt;b&gt;Buy online, Pickup in Store&lt;/b&gt; or &lt;b&gt;Click and Collect&lt;/b&gt; items where the seller is willing to offer merchandise credit as an additional refund method to buyers. Getting their money back for returned items is always an option for buyers, regardless of what the seller sets in this field.&lt;p class="tablenote"&gt;&lt;span style="color: #dd1e31;"&gt;&lt;b&gt;Important!&lt;/b&gt;&lt;/span&gt; If this field is not included in a return business policy, it will default to &lt;code&gt;MONEY_BACK&lt;/code&gt;.&lt;/p&gt; For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/account/types/api:RefundMethodEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `restockingFeePercentage` | `string` | No | &lt;p class="tablenote"&gt;&lt;span style="color: #dd1e31;"&gt;&lt;b&gt;Important!&lt;/b&gt;&lt;/span&gt; This field is deprecated, since eBay no longer allows sellers to charge a restocking fee for buyer remorse returns. If this field is included, it is ignored.&lt;/p&gt; |
+| `returnInstructions` | `string` | No | This text-based field provides more details on seller-specified return instructions. &lt;br&gt;&lt;p class="tablenote"&gt;&lt;span style="color: #dd1e31;"&gt;&lt;b&gt;Important!&lt;/b&gt;&lt;/span&gt; This field is no longer supported on many eBay marketplaces. To see if a marketplace and eBay category does support this field, call &lt;a href="/api-docs/sell/metadata/resources/marketplace/methods/getReturnPolicies"&gt;getReturnPolicies&lt;/a&gt; method of the &lt;b&gt;Metadata API&lt;/b&gt;. Then you will look for the &lt;b&gt;policyDescriptionEnabled&lt;/b&gt; field with a value of &lt;code&gt;true&lt;/code&gt; for the eBay category.&lt;/span&gt;&lt;/p&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 5000 (8000 for DE) |
+| `returnMethod` | `string` | No | This field can be used if the seller is willing and able to offer a replacement item as an alternative to 'Money Back'. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/account/types/api:ReturnMethodEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `returnPeriod` | `object` | No | A type used to specify a period of time using a specified time-measurement unit. Payment, return, and fulfillment business policies all use this type to specify time windows.&lt;br&gt;&lt;br&gt;Whenever a container that uses this type is used in a request, both of these fields are required. Similarly, whenever a container that uses this type is returned in a response, both of these fields are always returned. |
+| `returnsAccepted` | `boolean` | No | If set to &lt;code&gt;true&lt;/code&gt;, the seller accepts returns. If set to &lt;code&gt;false&lt;/code&gt;, the seller does not accept returns.&lt;br&gt;&lt;p&gt;&lt;span class="tablenote"&gt;&lt;strong&gt;Note:&lt;/strong&gt;Top-Rated sellers must accept item returns and the &lt;b&gt;handlingTime&lt;/b&gt; should be set to zero days or one day for a listing to receive a Top-Rated Plus badge on the View Item or search result pages. For more information on eBay's Top-Rated seller program, see &lt;a href="http://pages.ebay.com/help/sell/top-rated.html "&gt;Becoming a Top Rated Seller and qualifying for Top Rated Plus benefits&lt;/a&gt;.&lt;/span&gt;&lt;/p&gt; |
+| `returnShippingCostPayer` | `string` | No | This field indicates who is responsible for paying for the shipping charges for returned items. The field can be set to either &lt;code&gt;BUYER&lt;/code&gt; or &lt;code&gt;SELLER&lt;/code&gt;. &lt;p&gt;&lt;span class="tablenote"&gt;&lt;span style="color:#004680"&gt;&lt;strong&gt;Note: &lt;/strong&gt;Eligible Parts & Accessories (P&A) listings require sellers to offer buyers free returns with a minimum return period of 30 days. See &lt;a href="/api-docs/user-guides/static/trading-user-guide/ebay-motors-parts-accessories-easy-returns.html" target="_blank"&gt;Support for easy returns in Parts and Accessories&lt;/a&gt; for details.&lt;/span&gt;&lt;/p&gt; &lt;br&gt;Depending on the return policy and specifics of the return, either the buyer or the seller can be responsible for the return shipping costs. Note that the seller is always responsible for return shipping costs for SNAD-related issues. &lt;br&gt;&lt;br&gt;This field is conditionally required if &lt;b&gt;returnsAccepted&lt;/b&gt; is set to &lt;code&gt;true&lt;/code&gt;. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/account/types/api:ReturnShippingCostPayerEnum'&gt;eBay API documentation&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="categoryTypes full type">
+
+```text
+{
+  default?: boolean,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="internationalOverride full type">
+
+```text
+{
+  returnMethod?: string,
+  returnPeriod?: {
+    unit?: string,
+    value?: number
+  },
+  returnsAccepted?: boolean,
+  returnShippingCostPayer?: string
+}
+```
+</Accordion>
+
+<Accordion title="returnPeriod full type">
+
+```text
+{
+  unit?: string,
+  value?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryTypes` | `object[] \| null` | No | This field always returns &lt;code&gt;ALL_EXCLUDING_MOTORS_VEHICLES&lt;/code&gt; for return business policies, since return business policies are not applicable to motor vehicle listings. |
+| `description` | `string \| null` | No | A seller-defined description of the return business policy. This description is only for the seller's use, and is not exposed on any eBay pages. This field is returned if set for the policy. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 250 |
+| `extendedHolidayReturnsOffered` | `boolean \| null` | No | &lt;p class="tablenote"&gt;&lt;span style="color: #dd1e31;"&gt;&lt;b&gt;Important!&lt;/b&gt;&lt;/span&gt; This field is deprecated, since eBay no longer supports extended holiday returns. This field should no longer be returned.&lt;/p&gt; |
+| `internationalOverride` | `object \| null` | No | This type defines the fields for a seller's international return policy. Sellers have the ability to set separate domestic and international return policies, but if an international return policy is not set, the same return policy settings specified for the domestic return policy are also used for returns for international buyers. |
+| `marketplaceId` | `string \| null` | No | The ID of the eBay marketplace to which this return business policy applies. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/account/types/ba:MarketplaceIdEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `name` | `string \| null` | No | A seller-defined name for this return business policy. Names must be unique for policies assigned to the same marketplace.&lt;br&gt;&lt;br&gt;&lt;b&gt;Max length:&lt;/b&gt; 64 |
+| `refundMethod` | `string \| null` | No | If a seller indicates that they will accept buyer returns, this value will be &lt;code&gt;MONEY_BACK&lt;/code&gt;. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/account/types/api:RefundMethodEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `restockingFeePercentage` | `string \| null` | No | &lt;p class="tablenote"&gt;&lt;span style="color: #dd1e31;"&gt;&lt;b&gt;Important!&lt;/b&gt;&lt;/span&gt; This field is deprecated, since eBay no longer allows sellers to charge a restocking fee for buyer remorse returns.&lt;/p&gt; |
+| `returnInstructions` | `string \| null` | No | This text-based field provides more details on seller-specified return instructions. &lt;br&gt;&lt;p class="tablenote"&gt;&lt;span style="color: #dd1e31;"&gt;&lt;b&gt;Important!&lt;/b&gt;&lt;/span&gt; This field is no longer supported on many eBay marketplaces. To see if a marketplace and eBay category does support this field, call &lt;a href="/api-docs/sell/metadata/resources/marketplace/methods/getReturnPolicies"&gt;getReturnPolicies&lt;/a&gt; method of the &lt;b&gt;Metadata API&lt;/b&gt;. Then you will look for the &lt;b&gt;policyDescriptionEnabled&lt;/b&gt; field with a value of &lt;code&gt;true&lt;/code&gt; for the eBay category.&lt;/span&gt;&lt;/p&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 5000 (8000 for DE) |
+| `returnMethod` | `string \| null` | No | This field will be returned if the seller is willing and able to offer a replacement item as an alternative to 'Money Back'. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/account/types/api:ReturnMethodEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `returnPeriod` | `object \| null` | No | A type used to specify a period of time using a specified time-measurement unit. Payment, return, and fulfillment business policies all use this type to specify time windows.&lt;br&gt;&lt;br&gt;Whenever a container that uses this type is used in a request, both of these fields are required. Similarly, whenever a container that uses this type is returned in a response, both of these fields are always returned. |
+| `returnPolicyId` | `string \| null` | No | A unique eBay-assigned ID for a return business policy. This ID is generated when the policy is created. |
+| `returnsAccepted` | `boolean \| null` | No | If set to &lt;code&gt;true&lt;/code&gt;, the seller accepts returns. If set to &lt;code&gt;false&lt;/code&gt;, this field indicates that the seller does not accept returns. |
+| `returnShippingCostPayer` | `string \| null` | No | This field indicates who is responsible for paying for the shipping charges for returned items. The field can be set to either &lt;code&gt;BUYER&lt;/code&gt; or &lt;code&gt;SELLER&lt;/code&gt;. &lt;p&gt;&lt;span class="tablenote"&gt;&lt;span style="color:#004680"&gt;&lt;strong&gt;Note: &lt;/strong&gt;Eligible Parts & Accessories (P&A) listings require sellers to offer buyers free returns with a minimum return period of 30 days. See &lt;a href="/api-docs/user-guides/static/trading-user-guide/ebay-motors-parts-accessories-easy-returns.html" target="_blank"&gt;Support for easy returns in Parts and Accessories&lt;/a&gt; for details.&lt;/span&gt;&lt;/p&gt; &lt;br&gt;Note that the seller is always responsible for return shipping costs for SNAD-related issues. &lt;br&gt;&lt;br&gt;This container will be returned unless the business policy states that the seller does not accept returns. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/account/types/api:ReturnShippingCostPayerEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `warnings` | `object[] \| null` | No | An array of one or more errors or warnings that were generated during the processing of the request. If there were no issues with the request, this array will return empty. |
+
+<AccordionGroup>
+<Accordion title="categoryTypes full type">
+
+```text
+{
+  default?: boolean | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="internationalOverride full type">
+
+```text
+{
+  returnMethod?: string | null,
+  returnPeriod?: {
+    unit?: string | null,
+    value?: number | null
+  } | null,
+  returnsAccepted?: boolean | null,
+  returnShippingCostPayer?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="returnPeriod full type">
+
+```text
+{
+  unit?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  category?: string | null,
+  domain?: string | null,
+  errorId?: number | null,
+  inputRefIds?: string[] | null,
+  longMessage?: string | null,
+  message?: string | null,
+  outputRefIds?: string[] | null,
+  parameters?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  subdomain?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

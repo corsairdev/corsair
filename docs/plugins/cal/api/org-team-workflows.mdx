@@ -1,0 +1,1867 @@
+---
+title: "Cal.com API: Org Team Workflows"
+sidebarTitle: "Org Team Workflows"
+description: "Cal.com API reference for Org Team Workflows: 11 `cal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Cal.com API reference](/plugins/cal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`orgTeamWorkflows.create`
+
+Create organization team workflow for event-types.
+
+**Risk:** `write`
+
+```ts
+await corsair.cal.api.orgTeamWorkflows.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string \| number` | Yes | The team's uuid (preferred), its short-uuid (Flickr Base58) form, or its numeric id. |
+| `orgId` | `number` | Yes | — |
+| `name` | `string` | Yes | Name of the workflow |
+| `activation` | `object` | Yes | Activation settings for the workflow |
+| `trigger` | `object` | Yes | Trigger configuration for the event-type workflow, allowed triggers are beforeEvent,eventCancelled,newEvent,afterEvent,rescheduleEvent,afterHostsCalVideoNoShow,afterGuestsCalVideoNoShow,bookingRejected,bookingRequested,bookingPaymentInitiated,bookingPaid,bookingNoShowUpdated |
+| `steps` | `object[]` | Yes | Steps to execute as part of the event-type workflow, allowed steps are email_host,email_attendee,email_address,sms_attendee,sms_number,whatsapp_attendee,whatsapp_number,cal_ai_phone_call,paths,filter |
+
+<AccordionGroup>
+<Accordion title="activation full type">
+
+```text
+{
+  isActiveOnAllEventTypes: boolean,
+  activeOnEventTypeIds?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="trigger full type">
+
+```text
+{
+  offset: {
+    value: number,
+    unit: hour | minute | day
+  },
+  type: beforeEvent
+} | {
+  offset: {
+    value: number,
+    unit: hour | minute | day
+  },
+  type: afterEvent
+} | {
+  type: eventCancelled
+} | {
+  type: newEvent
+} | {
+  type: rescheduleEvent
+} | {
+  offset: {
+    value: number,
+    unit: hour | minute | day
+  },
+  type: afterGuestsCalVideoNoShow
+} | {
+  offset: {
+    value: number,
+    unit: hour | minute | day
+  },
+  type: afterHostsCalVideoNoShow
+} | {
+  type: bookingRejected
+} | {
+  type: bookingRequested
+} | {
+  type: bookingPaid
+} | {
+  type: bookingPaymentInitiated
+} | {
+  type: bookingNoShowUpdated
+}
+```
+</Accordion>
+
+<Accordion title="steps full type">
+
+```text
+(
+  {
+    action: paths,
+    paths?: {
+      id?: string,
+      name: string,
+      matches?: all | any | none | not_all,
+      conditions?: {
+        id?: string,
+        field: string,
+        operator: between | equal | greater | greater_or_equal | is_empty | is_not_empty | less | less_or_equal | like | multiselect_equals | multiselect_not_equals | not_between | not_equal | not_like | select_any_in | select_equals | select_not_any_in | select_not_equals | starts_with,
+        values?: string[]
+      }[]
+    }[],
+    pathId?: string
+  } | {
+    action: filter,
+    gatedPathId?: string,
+    matches?: all | any | none | not_all,
+    conditions?: {
+      id?: string,
+      field: string,
+      operator: between | equal | greater | greater_or_equal | is_empty | is_not_empty | less | less_or_equal | like | multiselect_equals | multiselect_not_equals | not_between | not_equal | not_like | select_any_in | select_equals | select_not_any_in | select_not_equals | starts_with,
+      values?: string[]
+    }[],
+    pathId?: string
+  } | {
+    action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
+    stepNumber: number,
+    recipient: const | attendee | email | phone_number,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
+    sender: string,
+    autoTranslateEnabled?: boolean,
+    sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
+    pathId?: string,
+    verifiedEmailId: number,
+    includeCalendarEvent: boolean,
+    message: {
+      subject: string,
+      html: string
+    }
+  } | {
+    action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
+    stepNumber: number,
+    recipient: const | attendee | email | phone_number,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
+    sender: string,
+    autoTranslateEnabled?: boolean,
+    sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
+    pathId?: string,
+    includeCalendarEvent: boolean,
+    skipNoShowAttendees?: boolean,
+    message: {
+      subject: string,
+      html: string
+    }
+  } | {
+    action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
+    stepNumber: number,
+    recipient: const | attendee | email | phone_number,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
+    sender: string,
+    autoTranslateEnabled?: boolean,
+    sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
+    pathId?: string,
+    includeCalendarEvent: boolean,
+    message: {
+      subject: string,
+      html: string
+    }
+  } | {
+    action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
+    stepNumber: number,
+    recipient: const | attendee | email | phone_number,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
+    sender: string,
+    autoTranslateEnabled?: boolean,
+    sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
+    pathId?: string,
+    message: {
+      subject: string,
+      text: string
+    },
+    phoneRequired?: boolean
+  } | {
+    action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
+    stepNumber: number,
+    recipient: const | attendee | email | phone_number,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
+    sender: string,
+    autoTranslateEnabled?: boolean,
+    sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
+    pathId?: string,
+    verifiedPhoneId: number,
+    message: {
+      subject: string,
+      text: string
+    }
+  } | {
+    action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
+    stepNumber: number,
+    recipient: const | attendee | email | phone_number,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
+    sender: string,
+    autoTranslateEnabled?: boolean,
+    sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
+    pathId?: string,
+    verifiedPhoneId: number,
+    message: {
+      subject: string,
+      text: string
+    }
+  } | {
+    action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
+    stepNumber: number,
+    recipient: const | attendee | email | phone_number,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
+    sender: string,
+    autoTranslateEnabled?: boolean,
+    sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
+    pathId?: string,
+    message: {
+      subject: string,
+      text: string
+    },
+    phoneRequired?: boolean
+  } | {
+    action: webhook,
+    stepNumber: number,
+    url: string,
+    secret?: string,
+    pathId?: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | Indicates the status of the response |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  userId?: number | null,
+  teamId?: number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  type?: event-type | string | null,
+  activation?: {
+    isActiveOnAllEventTypes?: boolean | null,
+    activeOnEventTypeIds?: (number | null)[] | null
+  } | null,
+  trigger?: {
+    type?: beforeEvent | eventCancelled | newEvent | afterEvent | rescheduleEvent | afterHostsCalVideoNoShow | afterGuestsCalVideoNoShow | bookingRejected | bookingRequested | bookingPaymentInitiated | bookingPaid | bookingNoShowUpdated | string | null,
+    offset?: {
+      value?: number | null,
+      unit?: hour | minute | day | string | null
+    } | null
+  } | null,
+  steps?: (
+    {
+      id?: number | null,
+      stepNumber?: number | null,
+      recipient?: const | attendee | email | phone_number | string | null,
+      email?: string | null,
+      phone?: string | null,
+      phoneRequired?: boolean | null,
+      template?: reminder | custom | rescheduled | completed | rating | cancelled | string | null,
+      includeCalendarEvent?: boolean | null,
+      skipNoShowAttendees?: boolean | null,
+      sender?: string | null,
+      message?: {
+        subject?: string | null,
+        html?: string | null,
+        text?: string | null
+      } | null,
+      autoTranslateEnabled?: boolean | null,
+      sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null | null,
+      pathId?: string | null,
+      action?: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call | string | null
+    } | {
+      id?: number | null,
+      stepNumber?: number | null,
+      action?: paths | string | null,
+      pathId?: string | null,
+      paths?: (
+        {
+          id?: string | null,
+          name?: string | null,
+          position?: number | null,
+          conditions?: (
+            {
+              id?: string | null,
+              field?: string | null,
+              operator?: between | equal | greater | greater_or_equal | is_empty | is_not_empty | less | less_or_equal | like | multiselect_equals | multiselect_not_equals | not_between | not_equal | not_like | select_any_in | select_equals | select_not_any_in | select_not_equals | starts_with | string | null,
+              values?: (string | null)[] | null
+            } | null
+          )[] | null,
+          matches?: all | any | none | not_all | string | null
+        } | null
+      )[] | null
+    } | {
+      id?: number | null,
+      stepNumber?: number | null,
+      action?: filter | string | null,
+      gatedPathId?: string | null,
+      conditions?: (
+        {
+          id?: string | null,
+          field?: string | null,
+          operator?: between | equal | greater | greater_or_equal | is_empty | is_not_empty | less | less_or_equal | like | multiselect_equals | multiselect_not_equals | not_between | not_equal | not_like | select_any_in | select_equals | select_not_any_in | select_not_equals | starts_with | string | null,
+          values?: (string | null)[] | null
+        } | null
+      )[] | null,
+      pathId?: string | null,
+      matches?: all | any | none | not_all | string | null
+    } | {
+      id?: number | null,
+      stepNumber?: number | null,
+      action?: delay | string | null,
+      delay?: {
+        value?: number | null,
+        unit?: hour | minute | day | string | null
+      } | null,
+      pathId?: string | null
+    } | {
+      id?: number | null,
+      stepNumber?: number | null,
+      action?: lead_enrichment | string | null,
+      pathId?: string | null
+    } | {
+      id?: number | null,
+      stepNumber?: number | null,
+      action?: webhook | string | null,
+      url?: string | null,
+      hasSecret?: boolean | null,
+      pathId?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createForRoutingForms
+
+`orgTeamWorkflows.createForRoutingForms`
+
+Create organization team workflow for routing-forms.
+
+**Risk:** `write`
+
+```ts
+await corsair.cal.api.orgTeamWorkflows.createForRoutingForms({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string \| number` | Yes | The team's uuid (preferred), its short-uuid (Flickr Base58) form, or its numeric id. |
+| `orgId` | `number` | Yes | — |
+| `name` | `string` | Yes | Name of the workflow |
+| `activation` | `object` | Yes | Activation settings for the workflow |
+| `trigger` | `object` | Yes | Trigger configuration for the routing-form workflow, allowed triggers are formSubmitted,formSubmittedNoEvent |
+| `steps` | `object[]` | Yes | Steps to execute as part of the routing-form workflow, allowed steps are email_attendee,email_address,sms_attendee,sms_number |
+
+<AccordionGroup>
+<Accordion title="activation full type">
+
+```text
+{
+  isActiveOnAllRoutingForms: boolean,
+  activeOnRoutingFormIds?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="trigger full type">
+
+```text
+{
+  type: formSubmitted
+} | {
+  offset: {
+    value: number,
+    unit: hour | minute | day
+  },
+  type: formSubmittedNoEvent
+}
+```
+</Accordion>
+
+<Accordion title="steps full type">
+
+```text
+(
+  {
+    action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
+    stepNumber: number,
+    recipient: const | attendee | email | phone_number,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
+    sender: string,
+    autoTranslateEnabled?: boolean,
+    sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
+    verifiedEmailId: number,
+    includeCalendarEvent: boolean,
+    message: {
+      subject: string,
+      html: string
+    }
+  } | {
+    action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
+    stepNumber: number,
+    recipient: const | attendee | email | phone_number,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
+    sender: string,
+    autoTranslateEnabled?: boolean,
+    sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
+    includeCalendarEvent: boolean,
+    skipNoShowAttendees?: boolean,
+    message: {
+      subject: string,
+      html: string
+    }
+  } | {
+    action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
+    stepNumber: number,
+    recipient: const | attendee | email | phone_number,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
+    sender: string,
+    autoTranslateEnabled?: boolean,
+    sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
+    message: {
+      subject: string,
+      text: string
+    },
+    phoneRequired?: boolean
+  } | {
+    action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
+    stepNumber: number,
+    recipient: const | attendee | email | phone_number,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
+    sender: string,
+    autoTranslateEnabled?: boolean,
+    sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
+    verifiedPhoneId: number,
+    message: {
+      subject: string,
+      text: string
+    }
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | Indicates the status of the response |
+| `data` | `object[] \| null` | No | workflow |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: number | null,
+    name?: string | null,
+    userId?: number | null,
+    teamId?: number | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    type?: routing-form | string | null,
+    activation?: {
+      isActiveOnAllRoutingForms?: boolean | null,
+      activeOnRoutingFormIds?: (string | null)[] | null
+    } | null,
+    trigger?: {
+      type?: formSubmitted | formSubmittedNoEvent | string | null,
+      offset?: {
+        value?: number | null,
+        unit?: hour | minute | day | string | null
+      } | null
+    } | null,
+    steps?: (
+      {
+        id?: number | null,
+        stepNumber?: number | null,
+        recipient?: const | attendee | email | phone_number | string | null,
+        email?: string | null,
+        phone?: string | null,
+        phoneRequired?: boolean | null,
+        template?: reminder | custom | rescheduled | completed | rating | cancelled | string | null,
+        includeCalendarEvent?: boolean | null,
+        skipNoShowAttendees?: boolean | null,
+        sender?: string | null,
+        message?: {
+          subject?: string | null,
+          html?: string | null,
+          text?: string | null
+        } | null,
+        autoTranslateEnabled?: boolean | null,
+        sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null | null,
+        pathId?: string | null,
+        action?: email_attendee | email_address | sms_attendee | sms_number | string | null
+      } | {
+        id?: number | null,
+        stepNumber?: number | null,
+        action?: paths | string | null,
+        paths?: (
+          {
+            id?: string | null,
+            name?: string | null,
+            position?: number | null,
+            matches?: all | any | none | string | null,
+            conditions?: (
+              {
+                id?: string | null,
+                field?: string | null,
+                operator?: between | equal | greater | greater_or_equal | is_empty | is_not_empty | less | less_or_equal | like | multiselect_equals | multiselect_not_equals | not_between | not_equal | not_like | select_any_in | select_equals | select_not_any_in | select_not_equals | starts_with | string | null,
+                values?: (string | null)[] | null
+              } | null
+            )[] | null
+          } | null
+        )[] | null,
+        pathId?: string | null
+      } | {
+        id?: number | null,
+        stepNumber?: number | null,
+        action?: filter | string | null,
+        gatedPathId?: string | null,
+        matches?: all | any | none | string | null,
+        conditions?: (
+          {
+            id?: string | null,
+            field?: string | null,
+            operator?: between | equal | greater | greater_or_equal | is_empty | is_not_empty | less | less_or_equal | like | multiselect_equals | multiselect_not_equals | not_between | not_equal | not_like | select_any_in | select_equals | select_not_any_in | select_not_equals | starts_with | string | null,
+            values?: (string | null)[] | null
+          } | null
+        )[] | null,
+        pathId?: string | null
+      } | {
+        id?: number | null,
+        stepNumber?: number | null,
+        action?: delay | string | null,
+        delay?: {
+          value?: number | null,
+          unit?: hour | minute | day | string | null
+        } | null,
+        pathId?: string | null
+      } | {
+        id?: number | null,
+        stepNumber?: number | null,
+        action?: lead_enrichment | string | null,
+        pathId?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`orgTeamWorkflows.delete`
+
+Delete organization team workflow.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cal.api.orgTeamWorkflows.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `number` | Yes | — |
+| `teamId` | `string \| number` | Yes | The team's uuid (preferred), its short-uuid (Flickr Base58) form, or its numeric id. |
+| `orgId` | `number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteForRoutingForms
+
+`orgTeamWorkflows.deleteForRoutingForms`
+
+Delete organization team routing-form workflow.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cal.api.orgTeamWorkflows.deleteForRoutingForms({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `number` | Yes | — |
+| `teamId` | `string \| number` | Yes | The team's uuid (preferred), its short-uuid (Flickr Base58) form, or its numeric id. |
+| `orgId` | `number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`orgTeamWorkflows.get`
+
+Get organization team workflow.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.orgTeamWorkflows.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `number` | Yes | — |
+| `teamId` | `string \| number` | Yes | The team's uuid (preferred), its short-uuid (Flickr Base58) form, or its numeric id. |
+| `orgId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | Indicates the status of the response |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  userId?: number | null,
+  teamId?: number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  type?: event-type | string | null,
+  activation?: {
+    isActiveOnAllEventTypes?: boolean | null,
+    activeOnEventTypeIds?: (number | null)[] | null
+  } | null,
+  trigger?: {
+    type?: beforeEvent | eventCancelled | newEvent | afterEvent | rescheduleEvent | afterHostsCalVideoNoShow | afterGuestsCalVideoNoShow | bookingRejected | bookingRequested | bookingPaymentInitiated | bookingPaid | bookingNoShowUpdated | string | null,
+    offset?: {
+      value?: number | null,
+      unit?: hour | minute | day | string | null
+    } | null
+  } | null,
+  steps?: (
+    {
+      id?: number | null,
+      stepNumber?: number | null,
+      recipient?: const | attendee | email | phone_number | string | null,
+      email?: string | null,
+      phone?: string | null,
+      phoneRequired?: boolean | null,
+      template?: reminder | custom | rescheduled | completed | rating | cancelled | string | null,
+      includeCalendarEvent?: boolean | null,
+      skipNoShowAttendees?: boolean | null,
+      sender?: string | null,
+      message?: {
+        subject?: string | null,
+        html?: string | null,
+        text?: string | null
+      } | null,
+      autoTranslateEnabled?: boolean | null,
+      sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null | null,
+      pathId?: string | null,
+      action?: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call | string | null
+    } | {
+      id?: number | null,
+      stepNumber?: number | null,
+      action?: paths | string | null,
+      pathId?: string | null,
+      paths?: (
+        {
+          id?: string | null,
+          name?: string | null,
+          position?: number | null,
+          conditions?: (
+            {
+              id?: string | null,
+              field?: string | null,
+              operator?: between | equal | greater | greater_or_equal | is_empty | is_not_empty | less | less_or_equal | like | multiselect_equals | multiselect_not_equals | not_between | not_equal | not_like | select_any_in | select_equals | select_not_any_in | select_not_equals | starts_with | string | null,
+              values?: (string | null)[] | null
+            } | null
+          )[] | null,
+          matches?: all | any | none | not_all | string | null
+        } | null
+      )[] | null
+    } | {
+      id?: number | null,
+      stepNumber?: number | null,
+      action?: filter | string | null,
+      gatedPathId?: string | null,
+      conditions?: (
+        {
+          id?: string | null,
+          field?: string | null,
+          operator?: between | equal | greater | greater_or_equal | is_empty | is_not_empty | less | less_or_equal | like | multiselect_equals | multiselect_not_equals | not_between | not_equal | not_like | select_any_in | select_equals | select_not_any_in | select_not_equals | starts_with | string | null,
+          values?: (string | null)[] | null
+        } | null
+      )[] | null,
+      pathId?: string | null,
+      matches?: all | any | none | not_all | string | null
+    } | {
+      id?: number | null,
+      stepNumber?: number | null,
+      action?: delay | string | null,
+      delay?: {
+        value?: number | null,
+        unit?: hour | minute | day | string | null
+      } | null,
+      pathId?: string | null
+    } | {
+      id?: number | null,
+      stepNumber?: number | null,
+      action?: lead_enrichment | string | null,
+      pathId?: string | null
+    } | {
+      id?: number | null,
+      stepNumber?: number | null,
+      action?: webhook | string | null,
+      url?: string | null,
+      hasSecret?: boolean | null,
+      pathId?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConditionFields
+
+`orgTeamWorkflows.getConditionFields`
+
+Get organization team workflow condition fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.orgTeamWorkflows.getConditionFields({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `number` | Yes | — |
+| `teamId` | `string \| number` | Yes | The team's uuid (preferred), its short-uuid (Flickr Base58) form, or its numeric id. |
+| `orgId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  truncated?: boolean | null,
+  fields?: (
+    {
+      id?: string | null,
+      label?: string | null,
+      type?: string | null,
+      operators?: (
+        {
+          id?: string | null,
+          label?: string | null
+        } | null
+      )[] | null,
+      options?: (
+        {
+          value?: string | null,
+          label?: string | null
+        } | null
+      )[] | null,
+      missingFrom?: (string | null)[] | null,
+      hasTypeConflict?: boolean | null
+    } | null
+  )[] | null,
+  activeOn?: (string | null)[] | null,
+  isActiveOnAll?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getForRoutingForms
+
+`orgTeamWorkflows.getForRoutingForms`
+
+Get organization team routing form workflow.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.orgTeamWorkflows.getForRoutingForms({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `number` | Yes | — |
+| `teamId` | `string \| number` | Yes | The team's uuid (preferred), its short-uuid (Flickr Base58) form, or its numeric id. |
+| `orgId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | Indicates the status of the response |
+| `data` | `object[] \| null` | No | workflow |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: number | null,
+    name?: string | null,
+    userId?: number | null,
+    teamId?: number | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    type?: routing-form | string | null,
+    activation?: {
+      isActiveOnAllRoutingForms?: boolean | null,
+      activeOnRoutingFormIds?: (string | null)[] | null
+    } | null,
+    trigger?: {
+      type?: formSubmitted | formSubmittedNoEvent | string | null,
+      offset?: {
+        value?: number | null,
+        unit?: hour | minute | day | string | null
+      } | null
+    } | null,
+    steps?: (
+      {
+        id?: number | null,
+        stepNumber?: number | null,
+        recipient?: const | attendee | email | phone_number | string | null,
+        email?: string | null,
+        phone?: string | null,
+        phoneRequired?: boolean | null,
+        template?: reminder | custom | rescheduled | completed | rating | cancelled | string | null,
+        includeCalendarEvent?: boolean | null,
+        skipNoShowAttendees?: boolean | null,
+        sender?: string | null,
+        message?: {
+          subject?: string | null,
+          html?: string | null,
+          text?: string | null
+        } | null,
+        autoTranslateEnabled?: boolean | null,
+        sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null | null,
+        pathId?: string | null,
+        action?: email_attendee | email_address | sms_attendee | sms_number | string | null
+      } | {
+        id?: number | null,
+        stepNumber?: number | null,
+        action?: paths | string | null,
+        paths?: (
+          {
+            id?: string | null,
+            name?: string | null,
+            position?: number | null,
+            matches?: all | any | none | string | null,
+            conditions?: (
+              {
+                id?: string | null,
+                field?: string | null,
+                operator?: between | equal | greater | greater_or_equal | is_empty | is_not_empty | less | less_or_equal | like | multiselect_equals | multiselect_not_equals | not_between | not_equal | not_like | select_any_in | select_equals | select_not_any_in | select_not_equals | starts_with | string | null,
+                values?: (string | null)[] | null
+              } | null
+            )[] | null
+          } | null
+        )[] | null,
+        pathId?: string | null
+      } | {
+        id?: number | null,
+        stepNumber?: number | null,
+        action?: filter | string | null,
+        gatedPathId?: string | null,
+        matches?: all | any | none | string | null,
+        conditions?: (
+          {
+            id?: string | null,
+            field?: string | null,
+            operator?: between | equal | greater | greater_or_equal | is_empty | is_not_empty | less | less_or_equal | like | multiselect_equals | multiselect_not_equals | not_between | not_equal | not_like | select_any_in | select_equals | select_not_any_in | select_not_equals | starts_with | string | null,
+            values?: (string | null)[] | null
+          } | null
+        )[] | null,
+        pathId?: string | null
+      } | {
+        id?: number | null,
+        stepNumber?: number | null,
+        action?: delay | string | null,
+        delay?: {
+          value?: number | null,
+          unit?: hour | minute | day | string | null
+        } | null,
+        pathId?: string | null
+      } | {
+        id?: number | null,
+        stepNumber?: number | null,
+        action?: lead_enrichment | string | null,
+        pathId?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`orgTeamWorkflows.list`
+
+Get organization team workflows.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.orgTeamWorkflows.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `number` | Yes | — |
+| `take` | `number` | No | Maximum number of items to return |
+| `skip` | `number` | No | Number of items to skip |
+| `teamId` | `string \| number` | Yes | The team's uuid (preferred), its short-uuid (Flickr Base58) form, or its numeric id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | Indicates the status of the response |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: number | null,
+    name?: string | null,
+    userId?: number | null,
+    teamId?: number | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    type?: event-type | string | null,
+    activation?: {
+      isActiveOnAllEventTypes?: boolean | null,
+      activeOnEventTypeIds?: (number | null)[] | null
+    } | null,
+    trigger?: {
+      type?: beforeEvent | eventCancelled | newEvent | afterEvent | rescheduleEvent | afterHostsCalVideoNoShow | afterGuestsCalVideoNoShow | bookingRejected | bookingRequested | bookingPaymentInitiated | bookingPaid | bookingNoShowUpdated | string | null,
+      offset?: {
+        value?: number | null,
+        unit?: hour | minute | day | string | null
+      } | null
+    } | null,
+    steps?: (
+      {
+        id?: number | null,
+        stepNumber?: number | null,
+        recipient?: const | attendee | email | phone_number | string | null,
+        email?: string | null,
+        phone?: string | null,
+        phoneRequired?: boolean | null,
+        template?: reminder | custom | rescheduled | completed | rating | cancelled | string | null,
+        includeCalendarEvent?: boolean | null,
+        skipNoShowAttendees?: boolean | null,
+        sender?: string | null,
+        message?: {
+          subject?: string | null,
+          html?: string | null,
+          text?: string | null
+        } | null,
+        autoTranslateEnabled?: boolean | null,
+        sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null | null,
+        pathId?: string | null,
+        action?: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call | string | null
+      } | {
+        id?: number | null,
+        stepNumber?: number | null,
+        action?: paths | string | null,
+        pathId?: string | null,
+        paths?: (
+          {
+            id?: string | null,
+            name?: string | null,
+            position?: number | null,
+            conditions?: (
+              {
+                id?: string | null,
+                field?: string | null,
+                operator?: between | equal | greater | greater_or_equal | is_empty | is_not_empty | less | less_or_equal | like | multiselect_equals | multiselect_not_equals | not_between | not_equal | not_like | select_any_in | select_equals | select_not_any_in | select_not_equals | starts_with | string | null,
+                values?: (string | null)[] | null
+              } | null
+            )[] | null,
+            matches?: all | any | none | not_all | string | null
+          } | null
+        )[] | null
+      } | {
+        id?: number | null,
+        stepNumber?: number | null,
+        action?: filter | string | null,
+        gatedPathId?: string | null,
+        conditions?: (
+          {
+            id?: string | null,
+            field?: string | null,
+            operator?: between | equal | greater | greater_or_equal | is_empty | is_not_empty | less | less_or_equal | like | multiselect_equals | multiselect_not_equals | not_between | not_equal | not_like | select_any_in | select_equals | select_not_any_in | select_not_equals | starts_with | string | null,
+            values?: (string | null)[] | null
+          } | null
+        )[] | null,
+        pathId?: string | null,
+        matches?: all | any | none | not_all | string | null
+      } | {
+        id?: number | null,
+        stepNumber?: number | null,
+        action?: delay | string | null,
+        delay?: {
+          value?: number | null,
+          unit?: hour | minute | day | string | null
+        } | null,
+        pathId?: string | null
+      } | {
+        id?: number | null,
+        stepNumber?: number | null,
+        action?: lead_enrichment | string | null,
+        pathId?: string | null
+      } | {
+        id?: number | null,
+        stepNumber?: number | null,
+        action?: webhook | string | null,
+        url?: string | null,
+        hasSecret?: boolean | null,
+        pathId?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForRoutingForms
+
+`orgTeamWorkflows.listForRoutingForms`
+
+Get organization team routing form workflows.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.orgTeamWorkflows.listForRoutingForms({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `number` | Yes | — |
+| `take` | `number` | No | Maximum number of items to return |
+| `skip` | `number` | No | Number of items to skip |
+| `teamId` | `string \| number` | Yes | The team's uuid (preferred), its short-uuid (Flickr Base58) form, or its numeric id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | Indicates the status of the response |
+| `data` | `object[] \| null` | No | List of workflows |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: number | null,
+    name?: string | null,
+    userId?: number | null,
+    teamId?: number | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    type?: routing-form | string | null,
+    activation?: {
+      isActiveOnAllRoutingForms?: boolean | null,
+      activeOnRoutingFormIds?: (string | null)[] | null
+    } | null,
+    trigger?: {
+      type?: formSubmitted | formSubmittedNoEvent | string | null,
+      offset?: {
+        value?: number | null,
+        unit?: hour | minute | day | string | null
+      } | null
+    } | null,
+    steps?: (
+      {
+        id?: number | null,
+        stepNumber?: number | null,
+        recipient?: const | attendee | email | phone_number | string | null,
+        email?: string | null,
+        phone?: string | null,
+        phoneRequired?: boolean | null,
+        template?: reminder | custom | rescheduled | completed | rating | cancelled | string | null,
+        includeCalendarEvent?: boolean | null,
+        skipNoShowAttendees?: boolean | null,
+        sender?: string | null,
+        message?: {
+          subject?: string | null,
+          html?: string | null,
+          text?: string | null
+        } | null,
+        autoTranslateEnabled?: boolean | null,
+        sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null | null,
+        pathId?: string | null,
+        action?: email_attendee | email_address | sms_attendee | sms_number | string | null
+      } | {
+        id?: number | null,
+        stepNumber?: number | null,
+        action?: paths | string | null,
+        paths?: (
+          {
+            id?: string | null,
+            name?: string | null,
+            position?: number | null,
+            matches?: all | any | none | string | null,
+            conditions?: (
+              {
+                id?: string | null,
+                field?: string | null,
+                operator?: between | equal | greater | greater_or_equal | is_empty | is_not_empty | less | less_or_equal | like | multiselect_equals | multiselect_not_equals | not_between | not_equal | not_like | select_any_in | select_equals | select_not_any_in | select_not_equals | starts_with | string | null,
+                values?: (string | null)[] | null
+              } | null
+            )[] | null
+          } | null
+        )[] | null,
+        pathId?: string | null
+      } | {
+        id?: number | null,
+        stepNumber?: number | null,
+        action?: filter | string | null,
+        gatedPathId?: string | null,
+        matches?: all | any | none | string | null,
+        conditions?: (
+          {
+            id?: string | null,
+            field?: string | null,
+            operator?: between | equal | greater | greater_or_equal | is_empty | is_not_empty | less | less_or_equal | like | multiselect_equals | multiselect_not_equals | not_between | not_equal | not_like | select_any_in | select_equals | select_not_any_in | select_not_equals | starts_with | string | null,
+            values?: (string | null)[] | null
+          } | null
+        )[] | null,
+        pathId?: string | null
+      } | {
+        id?: number | null,
+        stepNumber?: number | null,
+        action?: delay | string | null,
+        delay?: {
+          value?: number | null,
+          unit?: hour | minute | day | string | null
+        } | null,
+        pathId?: string | null
+      } | {
+        id?: number | null,
+        stepNumber?: number | null,
+        action?: lead_enrichment | string | null,
+        pathId?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`orgTeamWorkflows.update`
+
+Update organization team workflow.
+
+**Risk:** `write`
+
+```ts
+await corsair.cal.api.orgTeamWorkflows.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `number` | Yes | — |
+| `teamId` | `string \| number` | Yes | The team's uuid (preferred), its short-uuid (Flickr Base58) form, or its numeric id. |
+| `orgId` | `number` | Yes | — |
+| `name` | `string` | No | Name of the workflow |
+| `activation` | `object` | No | Activation settings for the workflow |
+| `trigger` | `object` | No | Trigger configuration for the event-type workflow, allowed triggers are beforeEvent,eventCancelled,newEvent,afterEvent,rescheduleEvent,afterHostsCalVideoNoShow,afterGuestsCalVideoNoShow,bookingRejected,bookingRequested,bookingPaymentInitiated,bookingPaid,bookingNoShowUpdated |
+| `steps` | `object[]` | No | Steps to execute. This is the complete desired step list: omitted steps are deleted and omitted pathId makes a sending step unconditional. Omit steps entirely to preserve the graph. Existing delays and lead enrichment must still be echoed by id and keep their relative order. |
+
+<AccordionGroup>
+<Accordion title="activation full type">
+
+```text
+{
+  isActiveOnAllEventTypes: boolean,
+  activeOnEventTypeIds?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="trigger full type">
+
+```text
+{
+  offset: {
+    value: number,
+    unit: hour | minute | day
+  },
+  type: beforeEvent
+} | {
+  offset: {
+    value: number,
+    unit: hour | minute | day
+  },
+  type: afterEvent
+} | {
+  type: eventCancelled
+} | {
+  type: newEvent
+} | {
+  type: rescheduleEvent
+} | {
+  offset: {
+    value: number,
+    unit: hour | minute | day
+  },
+  type: afterGuestsCalVideoNoShow
+} | {
+  offset: {
+    value: number,
+    unit: hour | minute | day
+  },
+  type: afterHostsCalVideoNoShow
+} | {
+  type: bookingRejected
+} | {
+  type: bookingRequested
+} | {
+  type: bookingPaid
+} | {
+  type: bookingPaymentInitiated
+} | {
+  type: bookingNoShowUpdated
+}
+```
+</Accordion>
+
+<Accordion title="steps full type">
+
+```text
+(
+  {
+    action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
+    stepNumber: number,
+    recipient: const | attendee | email | phone_number,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
+    sender: string,
+    autoTranslateEnabled?: boolean,
+    sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
+    pathId?: string,
+    verifiedEmailId: number,
+    includeCalendarEvent: boolean,
+    message: {
+      subject: string,
+      html: string
+    },
+    id?: number
+  } | {
+    action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
+    stepNumber: number,
+    recipient: const | attendee | email | phone_number,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
+    sender: string,
+    autoTranslateEnabled?: boolean,
+    sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
+    pathId?: string,
+    includeCalendarEvent: boolean,
+    skipNoShowAttendees?: boolean,
+    message: {
+      subject: string,
+      html: string
+    },
+    id?: number
+  } | {
+    action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
+    stepNumber: number,
+    recipient: const | attendee | email | phone_number,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
+    sender: string,
+    autoTranslateEnabled?: boolean,
+    sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
+    pathId?: string,
+    includeCalendarEvent: boolean,
+    message: {
+      subject: string,
+      html: string
+    },
+    id?: number
+  } | {
+    action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
+    stepNumber: number,
+    recipient: const | attendee | email | phone_number,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
+    sender: string,
+    autoTranslateEnabled?: boolean,
+    sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
+    pathId?: string,
+    message: {
+      subject: string,
+      text: string
+    },
+    phoneRequired?: boolean,
+    id?: number
+  } | {
+    action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
+    stepNumber: number,
+    recipient: const | attendee | email | phone_number,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
+    sender: string,
+    autoTranslateEnabled?: boolean,
+    sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
+    pathId?: string,
+    verifiedPhoneId: number,
+    message: {
+      subject: string,
+      text: string
+    },
+    id?: number
+  } | {
+    action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
+    stepNumber: number,
+    recipient: const | attendee | email | phone_number,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
+    sender: string,
+    autoTranslateEnabled?: boolean,
+    sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
+    pathId?: string,
+    message: {
+      subject: string,
+      text: string
+    },
+    phoneRequired?: boolean,
+    id?: number
+  } | {
+    action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
+    stepNumber: number,
+    recipient: const | attendee | email | phone_number,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
+    sender: string,
+    autoTranslateEnabled?: boolean,
+    sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
+    pathId?: string,
+    verifiedPhoneId: number,
+    message: {
+      subject: string,
+      text: string
+    },
+    id?: number
+  } | {
+    action: paths,
+    id?: number,
+    paths?: {
+      id?: string,
+      name: string,
+      matches?: all | any | none | not_all,
+      conditions?: {
+        id?: string,
+        field: string,
+        operator: between | equal | greater | greater_or_equal | is_empty | is_not_empty | less | less_or_equal | like | multiselect_equals | multiselect_not_equals | not_between | not_equal | not_like | select_any_in | select_equals | select_not_any_in | select_not_equals | starts_with,
+        values?: string[]
+      }[]
+    }[],
+    pathId?: string
+  } | {
+    action: filter,
+    id?: number,
+    gatedPathId?: string,
+    matches?: all | any | none | not_all,
+    conditions?: {
+      id?: string,
+      field: string,
+      operator: between | equal | greater | greater_or_equal | is_empty | is_not_empty | less | less_or_equal | like | multiselect_equals | multiselect_not_equals | not_between | not_equal | not_like | select_any_in | select_equals | select_not_any_in | select_not_equals | starts_with,
+      values?: string[]
+    }[],
+    pathId?: string
+  } | {
+    action: delay,
+    id: number
+  } | {
+    action: lead_enrichment,
+    id: number
+  } | {
+    action: webhook,
+    stepNumber: number,
+    id?: number,
+    url?: string,
+    secret?: string | null,
+    pathId?: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | Indicates the status of the response |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  userId?: number | null,
+  teamId?: number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  type?: event-type | string | null,
+  activation?: {
+    isActiveOnAllEventTypes?: boolean | null,
+    activeOnEventTypeIds?: (number | null)[] | null
+  } | null,
+  trigger?: {
+    type?: beforeEvent | eventCancelled | newEvent | afterEvent | rescheduleEvent | afterHostsCalVideoNoShow | afterGuestsCalVideoNoShow | bookingRejected | bookingRequested | bookingPaymentInitiated | bookingPaid | bookingNoShowUpdated | string | null,
+    offset?: {
+      value?: number | null,
+      unit?: hour | minute | day | string | null
+    } | null
+  } | null,
+  steps?: (
+    {
+      id?: number | null,
+      stepNumber?: number | null,
+      recipient?: const | attendee | email | phone_number | string | null,
+      email?: string | null,
+      phone?: string | null,
+      phoneRequired?: boolean | null,
+      template?: reminder | custom | rescheduled | completed | rating | cancelled | string | null,
+      includeCalendarEvent?: boolean | null,
+      skipNoShowAttendees?: boolean | null,
+      sender?: string | null,
+      message?: {
+        subject?: string | null,
+        html?: string | null,
+        text?: string | null
+      } | null,
+      autoTranslateEnabled?: boolean | null,
+      sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null | null,
+      pathId?: string | null,
+      action?: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call | string | null
+    } | {
+      id?: number | null,
+      stepNumber?: number | null,
+      action?: paths | string | null,
+      pathId?: string | null,
+      paths?: (
+        {
+          id?: string | null,
+          name?: string | null,
+          position?: number | null,
+          conditions?: (
+            {
+              id?: string | null,
+              field?: string | null,
+              operator?: between | equal | greater | greater_or_equal | is_empty | is_not_empty | less | less_or_equal | like | multiselect_equals | multiselect_not_equals | not_between | not_equal | not_like | select_any_in | select_equals | select_not_any_in | select_not_equals | starts_with | string | null,
+              values?: (string | null)[] | null
+            } | null
+          )[] | null,
+          matches?: all | any | none | not_all | string | null
+        } | null
+      )[] | null
+    } | {
+      id?: number | null,
+      stepNumber?: number | null,
+      action?: filter | string | null,
+      gatedPathId?: string | null,
+      conditions?: (
+        {
+          id?: string | null,
+          field?: string | null,
+          operator?: between | equal | greater | greater_or_equal | is_empty | is_not_empty | less | less_or_equal | like | multiselect_equals | multiselect_not_equals | not_between | not_equal | not_like | select_any_in | select_equals | select_not_any_in | select_not_equals | starts_with | string | null,
+          values?: (string | null)[] | null
+        } | null
+      )[] | null,
+      pathId?: string | null,
+      matches?: all | any | none | not_all | string | null
+    } | {
+      id?: number | null,
+      stepNumber?: number | null,
+      action?: delay | string | null,
+      delay?: {
+        value?: number | null,
+        unit?: hour | minute | day | string | null
+      } | null,
+      pathId?: string | null
+    } | {
+      id?: number | null,
+      stepNumber?: number | null,
+      action?: lead_enrichment | string | null,
+      pathId?: string | null
+    } | {
+      id?: number | null,
+      stepNumber?: number | null,
+      action?: webhook | string | null,
+      url?: string | null,
+      hasSecret?: boolean | null,
+      pathId?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateForRoutingForms
+
+`orgTeamWorkflows.updateForRoutingForms`
+
+Update organization routing form team workflow.
+
+**Risk:** `write`
+
+```ts
+await corsair.cal.api.orgTeamWorkflows.updateForRoutingForms({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `number` | Yes | — |
+| `teamId` | `string \| number` | Yes | The team's uuid (preferred), its short-uuid (Flickr Base58) form, or its numeric id. |
+| `orgId` | `number` | Yes | — |
+| `name` | `string` | No | Name of the workflow |
+| `trigger` | `object` | No | Trigger configuration for the routing-form workflow, allowed triggers are formSubmitted,formSubmittedNoEvent |
+| `steps` | `object[]` | No | Steps to execute as part of the routing-form workflow, allowed steps are email_attendee,email_address,sms_attendee,sms_number. If the workflow has conditional paths, delays or lead enrichment, the array must also include its existing "paths", "filter", "delay" and "lead_enrichment" steps and every step that belongs to a path, using the ids returned by GET — paths, filters, delays and lead enrichment can only be edited in the Cal.com app. |
+| `activation` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="trigger full type">
+
+```text
+{
+  type: formSubmitted
+} | {
+  offset: {
+    value: number,
+    unit: hour | minute | day
+  },
+  type: formSubmittedNoEvent
+}
+```
+</Accordion>
+
+<Accordion title="steps full type">
+
+```text
+(
+  {
+    action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
+    stepNumber: number,
+    recipient: const | attendee | email | phone_number,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
+    sender: string,
+    autoTranslateEnabled?: boolean,
+    sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
+    verifiedEmailId: number,
+    includeCalendarEvent: boolean,
+    message: {
+      subject: string,
+      html: string
+    },
+    id?: number
+  } | {
+    action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
+    stepNumber: number,
+    recipient: const | attendee | email | phone_number,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
+    sender: string,
+    autoTranslateEnabled?: boolean,
+    sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
+    includeCalendarEvent: boolean,
+    skipNoShowAttendees?: boolean,
+    message: {
+      subject: string,
+      html: string
+    },
+    id?: number
+  } | {
+    action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
+    stepNumber: number,
+    recipient: const | attendee | email | phone_number,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
+    sender: string,
+    autoTranslateEnabled?: boolean,
+    sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
+    message: {
+      subject: string,
+      text: string
+    },
+    phoneRequired?: boolean,
+    id?: number
+  } | {
+    action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
+    stepNumber: number,
+    recipient: const | attendee | email | phone_number,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
+    sender: string,
+    autoTranslateEnabled?: boolean,
+    sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
+    verifiedPhoneId: number,
+    message: {
+      subject: string,
+      text: string
+    },
+    id?: number
+  } | {
+    action: paths,
+    id: number
+  } | {
+    action: filter,
+    id: number
+  } | {
+    action: delay,
+    id: number
+  } | {
+    action: lead_enrichment,
+    id: number
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="activation full type">
+
+```text
+{
+  isActiveOnAllRoutingForms: boolean,
+  activeOnRoutingFormIds?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | Indicates the status of the response |
+| `data` | `object[] \| null` | No | workflow |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: number | null,
+    name?: string | null,
+    userId?: number | null,
+    teamId?: number | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    type?: routing-form | string | null,
+    activation?: {
+      isActiveOnAllRoutingForms?: boolean | null,
+      activeOnRoutingFormIds?: (string | null)[] | null
+    } | null,
+    trigger?: {
+      type?: formSubmitted | formSubmittedNoEvent | string | null,
+      offset?: {
+        value?: number | null,
+        unit?: hour | minute | day | string | null
+      } | null
+    } | null,
+    steps?: (
+      {
+        id?: number | null,
+        stepNumber?: number | null,
+        recipient?: const | attendee | email | phone_number | string | null,
+        email?: string | null,
+        phone?: string | null,
+        phoneRequired?: boolean | null,
+        template?: reminder | custom | rescheduled | completed | rating | cancelled | string | null,
+        includeCalendarEvent?: boolean | null,
+        skipNoShowAttendees?: boolean | null,
+        sender?: string | null,
+        message?: {
+          subject?: string | null,
+          html?: string | null,
+          text?: string | null
+        } | null,
+        autoTranslateEnabled?: boolean | null,
+        sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null | null,
+        pathId?: string | null,
+        action?: email_attendee | email_address | sms_attendee | sms_number | string | null
+      } | {
+        id?: number | null,
+        stepNumber?: number | null,
+        action?: paths | string | null,
+        paths?: (
+          {
+            id?: string | null,
+            name?: string | null,
+            position?: number | null,
+            matches?: all | any | none | string | null,
+            conditions?: (
+              {
+                id?: string | null,
+                field?: string | null,
+                operator?: between | equal | greater | greater_or_equal | is_empty | is_not_empty | less | less_or_equal | like | multiselect_equals | multiselect_not_equals | not_between | not_equal | not_like | select_any_in | select_equals | select_not_any_in | select_not_equals | starts_with | string | null,
+                values?: (string | null)[] | null
+              } | null
+            )[] | null
+          } | null
+        )[] | null,
+        pathId?: string | null
+      } | {
+        id?: number | null,
+        stepNumber?: number | null,
+        action?: filter | string | null,
+        gatedPathId?: string | null,
+        matches?: all | any | none | string | null,
+        conditions?: (
+          {
+            id?: string | null,
+            field?: string | null,
+            operator?: between | equal | greater | greater_or_equal | is_empty | is_not_empty | less | less_or_equal | like | multiselect_equals | multiselect_not_equals | not_between | not_equal | not_like | select_any_in | select_equals | select_not_any_in | select_not_equals | starts_with | string | null,
+            values?: (string | null)[] | null
+          } | null
+        )[] | null,
+        pathId?: string | null
+      } | {
+        id?: number | null,
+        stepNumber?: number | null,
+        action?: delay | string | null,
+        delay?: {
+          value?: number | null,
+          unit?: hour | minute | day | string | null
+        } | null,
+        pathId?: string | null
+      } | {
+        id?: number | null,
+        stepNumber?: number | null,
+        action?: lead_enrichment | string | null,
+        pathId?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

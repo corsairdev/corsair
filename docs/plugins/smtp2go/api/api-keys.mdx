@@ -1,0 +1,324 @@
+---
+title: "SMTP2GO API: Api Keys"
+sidebarTitle: "Api Keys"
+description: "SMTP2GO API reference for Api Keys: 6 `smtp2go.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SMTP2GO API reference](/plugins/smtp2go/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`apiKeys.add`
+
+Add a new API key: add a new API key to your accountThis endpoint is rate-limited to 5 requests per minute. (mints a new credential)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smtp2go.api.apiKeys.add({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string` | No | A comment or description of your new API key |
+| `custom_ratelimit` | `boolean` | No | If true, a custom rate limit will be enabled for this user, and defined by the custom_ratelimit_value and custom_ratelimit_period. |
+| `custom_ratelimit_value` | `number` | No | If passed, defines the limit of emails this user can send in the period specified in custom_ratelimit_period.Note: Only stores this value if custom_ratelimit is true. |
+| `custom_ratelimit_period` | `string` | No | If passed, defines the period for which this user will be limited to the number of emails specified in custom_ratelimit_value.Syntax: "\\ [hour[s]\|day[s]\|week[s]\|month[s]] [hh:mm:ss]".Examples:… |
+| `ip_pool` | `number` | No | If passed, any emails sent with this API key will use dedicated IP's in this IP Pool, This value can be found on the /v3/dedicated_ips/view endpoint. |
+| `feedback_enabled` | `boolean` | No | If true, custom feedback via the unsubscribe footer will be enabled and defined by the below settings. |
+| `feedback_html` | `string` | No | The HTML content to insert into the custom feedback email body via the unsubscribe footer.System Variables (Only available here):Unsubscribe URL = %%UNSUBSCRIBE%% Email address = %%EMAIL%% |
+| `feedback_text` | `string` | No | The text content to insert into the custom feedback email body via the unsubscribe footer.System Variables (Only available here):Unsubscribe URL = %%UNSUBSCRIBE%% Email address = %%EMAIL%% |
+| `open_tracking_enabled` | `boolean` | No | If true, open tracking will be enabled for this API key. |
+| `click_tracking_enabled` | `boolean` | No | If true, click tracking will be enabled for this API key. |
+| `archive_enabled` | `boolean` | No | If true, archiving (available on paid plans) will be enabled for this API key. |
+| `audit_email` | `string` | No | If passed, this email will be BCC'd on all emails sent by this API key. |
+| `bounce_notifications` | `string` | No | If passed, will control how bounce notifications are handled. Must be one of [from, drop, or a valid email address]. [from] will return the email to sender, [drop] will discard the event, and the… |
+| `status` | `string` | No | The initial status of the API key, one of ['allowed', 'blocked', 'sandbox']. |
+| `endpoints` | `string[]` | No | An array of endpoints that this API key will be allowed to use.The endpoints passed must be a subset of the endpoints allowed by the API key making this call.A full list of endpoints can be found in… |
+| `subaccount_id` | `string` | No | If you wish to make this API call on behalf of a subaccount then include its unique ID here. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  api_key?: string | null,
+  username?: string | null,
+  description?: string | null,
+  status?: string | null,
+  sending_status?: string | null,
+  endpoints?: string[] | null,
+  bounce_notifications?: string | null,
+  default_ratelimit_period?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## edit
+
+`apiKeys.edit`
+
+Edit an API key: edit an existing API key
+
+**Risk:** `write`
+
+```ts
+await corsair.smtp2go.api.apiKeys.edit({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the existing API key you wish to edit. |
+| `description` | `string` | No | A comment or description of your new API key |
+| `custom_ratelimit` | `boolean` | No | If true, a custom rate limit will be enabled for this user, and defined by the custom_ratelimit_value and custom_ratelimit_period. |
+| `custom_ratelimit_value` | `number` | No | If passed, defines the limit of emails this user can send in the period specified in custom_ratelimit_period.Note: Only stores this value if custom_ratelimit is true. |
+| `custom_ratelimit_period` | `string` | No | If passed, defines the period for which this user will be limited to the number of emails specified in custom_ratelimit_value.Syntax: "\\ [hour[s]\|day[s]\|week[s]\|month[s]] [hh:mm:ss]".Examples:… |
+| `ip_pool` | `number` | No | If passed, any emails sent with this API key will use dedicated IP's in this IP Pool, This value can be found on the /v3/dedicated_ips/view endpoint. |
+| `feedback_enabled` | `boolean` | No | If true, custom feedback via the unsubscribe footer will be enabled and defined by the below settings. |
+| `feedback_html` | `string` | No | The HTML content to insert into the custom feedback email body via the unsubscribe footer.System Variables (Only available here):Unsubscribe URL = %%UNSUBSCRIBE%% Email address = %%EMAIL%% |
+| `feedback_text` | `string` | No | The text content to insert into the custom feedback email body via the unsubscribe footer.System Variables (Only available here):Unsubscribe URL = %%UNSUBSCRIBE%% Email address = %%EMAIL%% |
+| `open_tracking_enabled` | `boolean` | No | If true, open tracking will be enabled for this API key. |
+| `click_tracking_enabled` | `boolean` | No | If true, click tracking will be enabled for this API key. |
+| `archive_enabled` | `boolean` | No | If true, archiving (available on paid plans) will be enabled for this API key. |
+| `audit_email` | `string` | No | If passed, this email will be BCC'd on all emails sent by this API key. |
+| `bounce_notifications` | `string` | No | If passed, will control how bounce notifications are handled. Must be one of [from, drop, or a valid email address]. [from] will return the email to sender, [drop] will discard the event, and the… |
+| `status` | `string` | No | The initial status of the API key, one of ['allowed', 'blocked', 'sandbox']. |
+| `endpoints` | `string[]` | No | An array of endpoints that this API key will be allowed to use.Any additional endpoints passed must be a subset of the endpoints allowed by the API key making this call.A full list of endpoints can… |
+| `subaccount_id` | `string` | No | If you wish to make this API call on behalf of a subaccount then include its unique ID here. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  api_key?: string | null,
+  username?: string | null,
+  description?: string | null,
+  status?: string | null,
+  sending_status?: string | null,
+  endpoints?: string[] | null,
+  bounce_notifications?: string | null,
+  default_ratelimit_period?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`apiKeys.list`
+
+View API Keys: retrieve a list of API keys on this account
+
+**Risk:** `read`
+
+```ts
+await corsair.smtp2go.api.apiKeys.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | A full API key to retrieve the information for. |
+| `search` | `string` | No | A search keyword used to refine the results. |
+| `subaccount_id` | `string` | No | If you wish to make this API call on behalf of a subaccount then include its unique ID here. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  api_key?: string | null,
+  username?: string | null,
+  description?: string | null,
+  custom_rate_limit?: boolean | null,
+  custom_ratelimit_value?: number | null,
+  custom_ratelimit_period?: string | null,
+  default_ratelimit_value?: string | null,
+  default_ratelimit_period?: string | null,
+  ippool?: number | null,
+  feedback_enabled?: boolean | null,
+  feedback_html?: string | null,
+  feedback_text?: string | null,
+  open_tracking_enabled?: boolean | null,
+  click_tracking_enabled?: boolean | null,
+  archive_enabled?: boolean | null,
+  audit_email?: string | null,
+  bounce_notifications?: string | null,
+  status?: string | null,
+  sending_status?: string | null,
+  endpoints?: any[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## patch
+
+`apiKeys.patch`
+
+Patch an API key: patch an existing API key ignoring missing properties
+
+**Risk:** `write`
+
+```ts
+await corsair.smtp2go.api.apiKeys.patch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the existing API key you wish to edit. |
+| `description` | `string` | No | A comment or description of your new API key |
+| `custom_ratelimit` | `boolean` | No | If true, a custom rate limit will be enabled for this user, and defined by the custom_ratelimit_value and custom_ratelimit_period. |
+| `custom_ratelimit_value` | `number` | No | If passed, defines the limit of emails this user can send in the period specified in custom_ratelimit_period.Note: Only stores this value if custom_ratelimit is true. |
+| `custom_ratelimit_period` | `string` | No | If passed, defines the period for which this user will be limited to the number of emails specified in custom_ratelimit_value.Syntax: "\\ [hour[s]\|day[s]\|week[s]\|month[s]] [hh:mm:ss]".Examples:… |
+| `ip_pool` | `number` | No | If passed, any emails sent with this API key will use dedicated IP's in this IP Pool, This value can be found on the /v3/dedicated_ips/view endpoint. |
+| `feedback_enabled` | `boolean` | No | If true, custom feedback via the unsubscribe footer will be enabled and defined by the below settings. |
+| `feedback_html` | `string` | No | The HTML content to insert into the custom feedback email body via the unsubscribe footer.System Variables (Only available here):Unsubscribe URL = %%UNSUBSCRIBE%% Email address = %%EMAIL%% |
+| `feedback_text` | `string` | No | The text content to insert into the custom feedback email body via the unsubscribe footer.System Variables (Only available here):Unsubscribe URL = %%UNSUBSCRIBE%% Email address = %%EMAIL%% |
+| `open_tracking_enabled` | `boolean` | No | If true, open tracking will be enabled for this API key. |
+| `click_tracking_enabled` | `boolean` | No | If true, click tracking will be enabled for this API key. |
+| `archive_enabled` | `boolean` | No | If true, archiving (available on paid plans) will be enabled for this API key. |
+| `audit_email` | `string` | No | If passed, this email will be BCC'd on all emails sent by this API key. |
+| `bounce_notifications` | `string` | No | If passed, will control how bounce notifications are handled. Must be one of [from, drop, or a valid email address]. [from] will return the email to sender, [drop] will discard the event, and the… |
+| `status` | `string` | No | The initial status of the API key, one of ['allowed', 'blocked', 'sandbox']. |
+| `endpoints` | `string[]` | No | An array of endpoints that this API key will be allowed to use.Any additional endpoints passed must be a subset of the endpoints allowed by the API key making this call.A full list of endpoints can… |
+| `subaccount_id` | `string` | No | If you wish to make this API call on behalf of a subaccount then include its unique ID here. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  api_key?: string | null,
+  username?: string | null,
+  description?: string | null,
+  status?: string | null,
+  sending_status?: string | null,
+  endpoints?: string[] | null,
+  bounce_notifications?: string | null,
+  default_ratelimit_period?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## permissions
+
+`apiKeys.permissions`
+
+View Permissions: retrieve a list of endpoints this API Key can use. This endpoint is available to all API Keys.
+
+**Risk:** `read`
+
+```ts
+await corsair.smtp2go.api.apiKeys.permissions({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `string[] \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+
+
+
+---
+
+## remove
+
+`apiKeys.remove`
+
+Remove an API key: remove an existing API key (revokes the key)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smtp2go.api.apiKeys.remove({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the existing API key you wish to remove. |
+| `subaccount_id` | `string` | No | If you wish to make this API call on behalf of a subaccount then include its unique ID here. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any \| null` | No | — |
+
+
+
+---
+

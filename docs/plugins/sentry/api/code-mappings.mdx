@@ -1,0 +1,540 @@
+---
+title: "Sentry API: Code Mappings"
+sidebarTitle: "Code Mappings"
+description: "Sentry API reference for Code Mappings: 7 `sentry.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sentry API reference](/plugins/sentry/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkUpsert
+
+`codeMappings.bulkUpsert`
+
+Create or Update Organization Code Mappings in Bulk. Create or update multiple repository path mappings for a project. Mappings with matching project, stack root, and source root are updated. Token scopes (any one): org:admin, org:ci, org:integrations, org:read, org:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.codeMappings.bulkUpsert({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project` | `number \| string` | Yes | The ID or slug of the project to configure. |
+| `repository` | `string` | Yes | The repository name as it appears in Sentry. |
+| `mappings` | `object[]` | Yes | One or more stack-root and source-root mappings (maximum 300). |
+| `provider` | `string \| null` | No | Optional repository provider used to disambiguate or find the repository. If no matching Sentry repository exists, the repository is created after the provider confirms it exists. |
+| `default_branch` | `string` | No | The repository branch to use; inferred from the integration when omitted. |
+
+<AccordionGroup>
+<Accordion title="mappings full type">
+
+```text
+{
+  stack_root: string,
+  source_root: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `number \| null` | No | Number of mappings created |
+| `updated` | `number \| null` | No | Number of existing mappings updated |
+| `errors` | `number \| null` | No | Number of mappings that failed |
+| `mappings` | `object[] \| null` | No | Result for each requested mapping, in request order |
+
+<AccordionGroup>
+<Accordion title="mappings full type">
+
+```text
+(
+  {
+    stackRoot?: string | null,
+    sourceRoot?: string | null,
+    status?: created | updated | error | string | null,
+    detail?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`codeMappings.create`
+
+Create an Organization Code Mapping. Create a repository path mapping for a project and installed integration. Token scopes (any one): org:admin, org:integrations, org:read, org:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.codeMappings.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `repository_id` | `number` | Yes | The ID of a repository belonging to the installed integration. |
+| `project_id` | `number` | Yes | The ID of the project to associate with the code mapping. |
+| `stack_root` | `string` | Yes | The path prefix to replace in stack trace filenames. |
+| `source_root` | `string` | Yes | The repository path prefix to substitute for the stack trace prefix. |
+| `integration_id` | `number` | Yes | The ID of the installed integration that provides the repository. |
+| `default_branch` | `string` | No | The default branch to use when resolving source files. May be empty for Perforce. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the code mapping |
+| `projectId` | `string \| null` | No | ID of the project |
+| `projectSlug` | `string \| null` | No | Slug of the project |
+| `repoId` | `string \| null` | No | ID of the repository |
+| `repoName` | `string \| null` | No | Name of the repository |
+| `integrationId` | `string \| null \| null` | No | ID of the repository's integration |
+| `provider` | `object \| null` | No | Provider of the repository's integration |
+| `stackRoot` | `string \| null` | No | Stack trace path prefix that the mapping replaces |
+| `sourceRoot` | `string \| null` | No | Repository path prefix that replaces the stack root |
+| `defaultBranch` | `string \| null \| null` | No | Branch to link source files on |
+| `automaticallyGenerated` | `boolean \| null` | No | Whether Sentry created the mapping automatically |
+| `hasCodeOwner` | `boolean \| null` | No | Whether the mapping has a CODEOWNERS file linked |
+
+<AccordionGroup>
+<Accordion title="provider full type">
+
+```text
+{
+  key?: string | null,
+  slug?: string | null,
+  name?: string | null,
+  canAdd?: boolean | null,
+  canDisable?: boolean | null,
+  features?: (string | null)[] | null,
+  aspects?: {
+    alerts?: (
+      {
+        type?: string | null,
+        icon?: string | null,
+        text?: string | null
+      } | null
+    )[] | null,
+    configure_integration?: {
+      title?: string | null
+    } | null,
+    directEnable?: boolean | null,
+    disable_dialog?: {
+      actionText?: string | null,
+      body?: string | null
+    } | null,
+    externalInstall?: {
+    } | null,
+    removal_dialog?: {
+      actionText?: string | null,
+      body?: string | null
+    } | null
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`codeMappings.delete`
+
+Delete an Organization Code Mapping. Delete a repository project path config :auth: required. Token scopes (any one): org:admin, org:integrations.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sentry.api.codeMappings.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `config_id` | `number \| string` | Yes | The ID of the code mapping to delete. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## getStacktraceLink
+
+`codeMappings.getStacktraceLink`
+
+Get a Source Code Link for a Stack Trace Frame. Resolve a stack trace filename to its linked source file using the project's code mappings and connected source code integrations. Token scopes (any one): project:admin, project:read, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.codeMappings.getStacktraceLink({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `file` | `string` | Yes | The file path from the stack trace frame. |
+| `platform` | `string` | No | The platform associated with the frame. |
+| `absPath` | `string` | No | The absolute path of the stack frame, if known. |
+| `commitId` | `string` | No | The commit ID associated with the event. |
+| `sdkName` | `string` | No | The SDK name associated with the event. |
+| `module` | `string` | No | The module name, if known. |
+| `package` | `string` | No | The package name, if known. |
+| `lineNo` | `string` | No | The source line number, if known. |
+| `groupId` | `string` | No | The issue ID, if known. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourcePath` | `string \| null \| null` | No | Path of the file in the repository after the code mapping is applied |
+| `attemptedUrl` | `string \| null \| null` | No | URL Sentry tried when it couldn't find the file |
+| `error` | `string \| null \| null` | No | Why no link was found, such as no_code_mappings_for_project, stack_root_mismatch or file_not_found. Null when a link was found |
+| `config` | `object \| null` | No | Code mapping used for the link. Null when no code mapping matches |
+| `sourceUrl` | `string \| null \| null` | No | URL of the file in the repository. Null when no link was found |
+| `integrations` | `object[] \| null` | No | Source code integrations of the organization |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  id?: string | null,
+  projectId?: string | null,
+  projectSlug?: string | null,
+  repoId?: string | null,
+  repoName?: string | null,
+  integrationId?: string | null | null,
+  provider?: {
+    key?: string | null,
+    slug?: string | null,
+    name?: string | null,
+    canAdd?: boolean | null,
+    canDisable?: boolean | null,
+    features?: (string | null)[] | null,
+    aspects?: {
+      alerts?: (
+        {
+          type?: string | null,
+          icon?: string | null,
+          text?: string | null
+        } | null
+      )[] | null,
+      configure_integration?: {
+        title?: string | null
+      } | null,
+      directEnable?: boolean | null,
+      disable_dialog?: {
+        actionText?: string | null,
+        body?: string | null
+      } | null,
+      externalInstall?: {
+      } | null,
+      removal_dialog?: {
+        actionText?: string | null,
+        body?: string | null
+      } | null
+    } | null
+  } | null | null,
+  stackRoot?: string | null,
+  sourceRoot?: string | null,
+  defaultBranch?: string | null | null,
+  automaticallyGenerated?: boolean | null,
+  hasCodeOwner?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="integrations full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: string | null,
+    icon?: string | null | null,
+    domainName?: string | null | null,
+    accountType?: string | null | null,
+    scopes?: (string | null)[] | null | null,
+    outOfDate?: boolean | null | null,
+    missingFeatures?: (
+      {
+        key?: string | null,
+        description?: string | null
+      } | null
+    )[] | null | null,
+    status?: active | disabled | pending_deletion | deletion_in_progress | string | null,
+    provider?: {
+      key?: string | null,
+      slug?: string | null,
+      name?: string | null,
+      canAdd?: boolean | null,
+      canDisable?: boolean | null,
+      features?: (string | null)[] | null,
+      aspects?: {
+        alerts?: (
+          {
+            type?: string | null,
+            icon?: string | null,
+            text?: string | null
+          } | null
+        )[] | null,
+        configure_integration?: {
+          title?: string | null
+        } | null,
+        directEnable?: boolean | null,
+        disable_dialog?: {
+          actionText?: string | null,
+          body?: string | null
+        } | null,
+        externalInstall?: {
+        } | null,
+        removal_dialog?: {
+          actionText?: string | null,
+          body?: string | null
+        } | null
+      } | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`codeMappings.list`
+
+List an Organization's Code Mappings. Return repository path mappings for projects the user can access. Token scopes (any one): org:admin, org:ci, org:integrations, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.codeMappings.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `integrationId` | `string` | No | Filter mappings to a specific installed integration. |
+| `project` | `string[] \| string` | No | Filter by project ID or slug. Pass `-1` to include all projects the user can access. When omitted, mappings include all projects the user can access. |
+| `cursor` | `string` | No | A pointer to the last object fetched and its sort order; used to retrieve the next or previous results. |
+| `per_page` | `number \| string` | No | The maximum number of mappings to return per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    id?: string | null,
+    projectId?: string | null,
+    projectSlug?: string | null,
+    repoId?: string | null,
+    repoName?: string | null,
+    integrationId?: string | null | null,
+    provider?: {
+      key?: string | null,
+      slug?: string | null,
+      name?: string | null,
+      canAdd?: boolean | null,
+      canDisable?: boolean | null,
+      features?: (string | null)[] | null,
+      aspects?: {
+      } | null
+    } | null | null,
+    stackRoot?: string | null,
+    sourceRoot?: string | null,
+    defaultBranch?: string | null | null,
+    automaticallyGenerated?: boolean | null,
+    hasCodeOwner?: boolean | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStackPrefixes
+
+`codeMappings.listStackPrefixes`
+
+List Stack Trace Directory Prefixes for Code Mapping Autocomplete. Return ranked directory prefixes from stack traces and existing mappings to help configure a code mapping. Token scopes (any one): project:admin, project:read, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.codeMappings.listStackPrefixes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prefixes` | `object[] \| null` | No | Path prefixes of the project's stack trace frames |
+
+<AccordionGroup>
+<Accordion title="prefixes full type">
+
+```text
+(
+  {
+    path?: string | null,
+    fileCount?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`codeMappings.update`
+
+Update an Organization Code Mapping. Update the repository, project, or path settings for a code mapping. Token scopes (any one): org:admin, org:integrations, org:read, org:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.codeMappings.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `config_id` | `number \| string` | Yes | The ID of the code mapping to update. |
+| `repository_id` | `number` | Yes | The ID of a repository belonging to the installed integration. |
+| `project_id` | `number` | Yes | The ID of the project to associate with the code mapping. |
+| `stack_root` | `string` | Yes | The path prefix to replace in stack trace filenames. |
+| `source_root` | `string` | Yes | The repository path prefix to substitute for the stack trace prefix. |
+| `default_branch` | `string` | No | The default branch to use when resolving source files. May be empty for Perforce. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the code mapping |
+| `projectId` | `string \| null` | No | ID of the project |
+| `projectSlug` | `string \| null` | No | Slug of the project |
+| `repoId` | `string \| null` | No | ID of the repository |
+| `repoName` | `string \| null` | No | Name of the repository |
+| `integrationId` | `string \| null \| null` | No | ID of the repository's integration |
+| `provider` | `object \| null` | No | Provider of the repository's integration |
+| `stackRoot` | `string \| null` | No | Stack trace path prefix that the mapping replaces |
+| `sourceRoot` | `string \| null` | No | Repository path prefix that replaces the stack root |
+| `defaultBranch` | `string \| null \| null` | No | Branch to link source files on |
+| `automaticallyGenerated` | `boolean \| null` | No | Whether Sentry created the mapping automatically |
+| `hasCodeOwner` | `boolean \| null` | No | Whether the mapping has a CODEOWNERS file linked |
+
+<AccordionGroup>
+<Accordion title="provider full type">
+
+```text
+{
+  key?: string | null,
+  slug?: string | null,
+  name?: string | null,
+  canAdd?: boolean | null,
+  canDisable?: boolean | null,
+  features?: (string | null)[] | null,
+  aspects?: {
+    alerts?: (
+      {
+        type?: string | null,
+        icon?: string | null,
+        text?: string | null
+      } | null
+    )[] | null,
+    configure_integration?: {
+      title?: string | null
+    } | null,
+    directEnable?: boolean | null,
+    disable_dialog?: {
+      actionText?: string | null,
+      body?: string | null
+    } | null,
+    externalInstall?: {
+    } | null,
+    removal_dialog?: {
+      actionText?: string | null,
+      body?: string | null
+    } | null
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

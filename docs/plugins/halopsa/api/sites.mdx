@@ -1,0 +1,1571 @@
+---
+title: "HaloPSA API: Sites"
+sidebarTitle: "Sites"
+description: "HaloPSA API reference for Sites: 4 `halopsa.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HaloPSA API reference](/plugins/halopsa/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createOrUpdate
+
+`sites.createOrUpdate`
+
+Create or update a Site in Halo To create a Site, send a POST request without an id in the request body. To update an existing Site, include its id. The request body is always an array, even for a single Site. Note: Fields that are left out of the request keep their current values. Halo creates a General User with each new Site. Unless they are set in the request, a new Site uses its Client’s colour and tax codes. Returns the created or updated Site as a single object, in the same format as GET /api/Site/&#123;id&#125;, with these differences: - Both responses include users_update, which holds the Site’s General User. - The create response does not include client, client_name, clientsite_name, colour or maincontact_name, and only includes delivery_address and fields when they are sent. - Dates set by the request are returned in UTC with a Z. Pass the array as `records`. The body can send the new site contact a welcome email (newsite_sendwelcomeemail), store a remote-access password (teamviewerpassword) and delete the site's contacts (delete_site_contacts).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.halopsa.api.sites.createOrUpdate({
+	records: [{ name: 'Leeds office', client_id: 12 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  accountsid?: string | null,
+  accountsfirstname?: string | null,
+  accountslastname?: string | null,
+  accountsemailaddress?: string | null,
+  accountsccemailaddress?: string | null,
+  accountsbccemailaddress?: string | null,
+  sitephonenumberint?: number | null,
+  id?: number,
+  name?: string | null,
+  client_id?: number | null,
+  client_name?: string | null,
+  clientsite_name?: string | null,
+  inactive?: boolean | null,
+  sla_id?: number | null,
+  phonenumber?: string | null,
+  colour?: string | null,
+  timezone?: string | null,
+  invoice_address_isdelivery?: boolean | null,
+  notes?: string | null,
+  isstocklocation?: boolean | null,
+  messagegroup_id?: number | null,
+  item_quantity_in_stock?: number | null,
+  item_serialised_assets_in_stock?: number | null,
+  item_quantity_reserved?: number | null,
+  item_quantity_reserved_on_order?: number | null,
+  item_quantity_available?: number | null,
+  stopped?: number | null,
+  datecreated?: string | null,
+  text?: number | null,
+  globx?: number | null,
+  globy?: number | null,
+  style?: number | null,
+  inuseby?: number | null,
+  upwho?: number | null,
+  uptimestamp?: string | null,
+  xrefsite?: number | null,
+  zoffsetx?: number | null,
+  zoffsety?: number | null,
+  zoomx?: number | null,
+  zoomy?: number | null,
+  smallx?: number | null,
+  smally?: number | null,
+  bigx?: number | null,
+  bigy?: number | null,
+  ldapstring?: string | null,
+  emaildomain?: string | null,
+  email_start_tag?: string | null,
+  email_end_tag?: string | null,
+  deliverby?: number | null,
+  isinvoicesite?: boolean | null,
+  refnumber?: number | null,
+  defaultdelivery?: boolean | null,
+  seriousnesslevel?: number | null,
+  todomain?: string | null,
+  defaultstocklocation?: number | null,
+  sitetimeoffset?: number | null,
+  sitedateformat?: number | null,
+  disclaimermatchstring?: string | null,
+  emailsubjectprefix?: string | null,
+  regionaldirector?: number | null,
+  facilitiesmanager?: number | null,
+  actguid?: string | null,
+  teamviewerpassword?: string | null,
+  contractlastchecked?: string | null,
+  wildcardref?: string | null,
+  monthlyreportlastrun?: string | null,
+  monthlyreportinclude?: boolean | null,
+  monthlyreportemailmanager?: boolean | null,
+  accountmanagertech?: boolean | null,
+  monthlyreportemaildirect?: boolean | null,
+  language_id?: number | null,
+  language_name?: string | null,
+  snowname?: string | null,
+  linked_organisation_id?: number | null,
+  slocked?: boolean | null,
+  newsite_contactname?: string | null,
+  newsite_contactemail?: string | null,
+  newsite_contactphonenumber?: string | null,
+  newsite_contacttitle?: string | null,
+  newsite_web_access_level?: number | null,
+  newsite_sendwelcomeemail?: boolean | null,
+  delivery_address?: {
+  },
+  invoice_address?: {
+  },
+  popup_notes?: {
+  }[] | null,
+  all_popup_notes?: {
+  }[] | null,
+  _reassign_all_to_user?: number | null,
+  fields?: {
+  }[] | null,
+  open_ticket_count?: number | null,
+  onhold_ticket_count?: number | null,
+  total_ticket_count?: number | null,
+  opened_thismonth_count?: number | null,
+  guid?: string | null,
+  sitecontacts?: {
+  }[] | null,
+  add_site_contacts?: {
+  }[] | null,
+  delete_site_contacts?: number[] | null,
+  cautomateid?: number | null,
+  ninjarmmid?: number | null,
+  _isxero?: boolean | null,
+  _match_first_site?: boolean | null,
+  servicenowid?: string | null,
+  isnhserveremaildefault?: boolean,
+  device42id?: number | null,
+  datto_id?: string | null,
+  datto_alternate_id?: number | null,
+  datto_url?: string | null,
+  connectwiseid?: number | null,
+  azuretenantid?: string | null,
+  autotaskid?: number | null,
+  pagerdutywildcard?: string | null,
+  ateraid?: number | null,
+  slastupdate?: string | null,
+  site_service_tax_code?: number | null,
+  site_prepay_tax_code?: number | null,
+  site_contract_tax_code?: number | null,
+  site_item_tax_code_name?: string | null,
+  site_service_tax_code_name?: string | null,
+  site_contract_tax_code_name?: string | null,
+  site_prepay_tax_code_name?: string | null,
+  site_sales_tax_code?: number | null,
+  site_purchase_tax_code?: number | null,
+  site_purchase_tax_code_name?: string | null,
+  syncroid?: number | null,
+  third_party_client_name?: string | null,
+  auvik_id?: string | null,
+  faqlists?: {
+  }[] | null,
+  all_faqlists_allowed?: boolean | null,
+  hubspot_id?: string | null,
+  passportal_id?: number | null,
+  import_site_mapping?: number | null,
+  _warning?: string | null,
+  issitedetails?: boolean | null,
+  hudu_url?: string | null,
+  liongardid?: number | null,
+  kaseyaid?: string | null,
+  surchargeid?: number | null,
+  country_code?: string | null,
+  region_code?: number | null,
+  ncentral_details_id?: number | null,
+  new_external_link?: {
+  },
+  _match_additional_id?: string | null,
+  _match_integration_button_caption?: string | null,
+  _match_integration_button_url?: string | null,
+  _match_integration_button_icon?: string | null,
+  hasitemsinstock?: boolean | null,
+  _dont_fire_automations?: boolean | null,
+  sqlimport_id?: number | null,
+  matching_value?: string | null,
+  lapsafe_default_installation_name?: string | null,
+  lapsafe_default_installation_obj?: {
+  },
+  external_links?: {
+  }[] | null,
+  extratabs?: {
+  }[] | null,
+  businesscentral_area_company_id?: number | null,
+  businesscentral_billing_client?: {
+  },
+  _convert_phonenumbers?: boolean | null,
+  sequence?: number | null,
+  authrocket_locale?: string | null,
+  taxable?: number | null,
+  default_currency_code_name?: string | null,
+  clients?: {
+  }[] | null,
+  audit_log?: {
+  }[] | null,
+  maintenance_windows?: {
+  }[] | null,
+  change_freeze_periods?: {
+  }[] | null,
+  runbook_button_id?: number | null,
+  estimate_lat_long?: boolean | null,
+  get_address_from_client_name?: boolean | null,
+  use?: string | null,
+  key?: number,
+  table?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 980 | 981 | 986 | 987 | 988 | 989 | 990 | 991 | 992 | 993 | 995 | 996 | 997 | 998 | 999 | 1001 | 1002 | 1003 | 1005 | 1006 | 1007 | 1008 | 1009 | 1010 | 1011 | 1012 | 1013 | 1014 | 1015 | 1016 | 1017 | 1018 | 1019 | 1020 | 1021 | 1022 | 1023 | 1024 | 1025 | 1026 | 1027 | 1029 | 1030 | 1031 | 1032 | 1033 | 1034 | 1035 | 1036 | 1037 | 1038 | 1039 | 1040 | 1041 | 1042 | -1,
+  customfields?: {
+  }[] | null,
+  site_fields?: {
+  }[] | null,
+  gfisiteid?: number | null,
+  delivery_address_line1?: string | null,
+  delivery_address_line2?: string | null,
+  delivery_address_line3?: string | null,
+  delivery_address_line4?: string | null,
+  delivery_address_line5?: string | null,
+  invoice_address_line1?: string | null,
+  invoice_address_line2?: string | null,
+  invoice_address_line3?: string | null,
+  invoice_address_line4?: string | null,
+  invoice_address_line5?: string | null,
+  itglue_id?: string | null,
+  client_itglue_id?: string | null,
+  custombuttons?: {
+  }[] | null,
+  stockbin_id?: number | null,
+  stockbin_name?: string | null,
+  country_code_name?: string | null,
+  country_code_alpha2?: string | null,
+  country_code_alpha3?: string | null,
+  country_code_numeric?: number | null,
+  region_code_name?: string | null,
+  ref?: string | null,
+  lapsafe_default_installation?: string | null,
+  maincontact_id?: number | null,
+  maincontact_name?: string | null,
+  site_item_tax_code?: number | null,
+  stockbins?: {
+  }[] | null,
+  default_currency_code?: number | null,
+  default_client_currency_code?: number | null,
+  main_address?: string | null,
+  client_to_invoice?: number | null,
+  client_to_invoice_name?: string | null,
+  client_to_invoice_site?: number | null,
+  client_to_invoice_site_name?: string | null,
+  client_to_invoice_recurring?: number | null,
+  client_to_invoice_recurring_name?: string | null,
+  client_to_invoice_recurring_site?: number | null,
+  client_to_invoice_recurring_site_name?: string | null,
+  geocoord1?: number | null,
+  geocoord2?: number | null,
+  _isimport?: boolean | null,
+  _importtypeid?: number | null,
+  _importthirdpartyid?: string | null,
+  _importtype?: string | null,
+  import_details_id?: number | null,
+  _isupdateimport?: boolean | null,
+  _match_thirdparty_id?: string | null,
+  _match_integration_id?: number | null,
+  _match_integration_name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountsid` | `string \| null \| null` | No | — |
+| `accountsfirstname` | `string \| null \| null` | No | — |
+| `accountslastname` | `string \| null \| null` | No | — |
+| `accountsemailaddress` | `string \| null \| null` | No | — |
+| `accountsccemailaddress` | `string \| null \| null` | No | — |
+| `accountsbccemailaddress` | `string \| null \| null` | No | — |
+| `sitephonenumberint` | `number \| null \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null \| null` | No | — |
+| `client_id` | `number \| null \| null` | No | — |
+| `client_name` | `string \| null \| null` | No | — |
+| `clientsite_name` | `string \| null \| null` | No | — |
+| `inactive` | `boolean \| null \| null` | No | — |
+| `sla_id` | `number \| null \| null` | No | — |
+| `phonenumber` | `string \| null \| null` | No | — |
+| `colour` | `string \| null \| null` | No | — |
+| `timezone` | `string \| null \| null` | No | — |
+| `invoice_address_isdelivery` | `boolean \| null \| null` | No | — |
+| `notes` | `string \| null \| null` | No | — |
+| `isstocklocation` | `boolean \| null \| null` | No | — |
+| `messagegroup_id` | `number \| null \| null` | No | — |
+| `item_quantity_in_stock` | `number \| null \| null` | No | — |
+| `item_serialised_assets_in_stock` | `number \| null \| null` | No | — |
+| `item_quantity_reserved` | `number \| null \| null` | No | — |
+| `item_quantity_reserved_on_order` | `number \| null \| null` | No | — |
+| `item_quantity_available` | `number \| null \| null` | No | — |
+| `stopped` | `number \| null \| null` | No | — |
+| `datecreated` | `string \| null \| null` | No | — |
+| `text` | `number \| null \| null` | No | — |
+| `globx` | `number \| null \| null` | No | — |
+| `globy` | `number \| null \| null` | No | — |
+| `style` | `number \| null \| null` | No | — |
+| `inuseby` | `number \| null \| null` | No | — |
+| `upwho` | `number \| null \| null` | No | — |
+| `uptimestamp` | `string \| null \| null` | No | — |
+| `xrefsite` | `number \| null \| null` | No | — |
+| `zoffsetx` | `number \| null \| null` | No | — |
+| `zoffsety` | `number \| null \| null` | No | — |
+| `zoomx` | `number \| null \| null` | No | — |
+| `zoomy` | `number \| null \| null` | No | — |
+| `smallx` | `number \| null \| null` | No | — |
+| `smally` | `number \| null \| null` | No | — |
+| `bigx` | `number \| null \| null` | No | — |
+| `bigy` | `number \| null \| null` | No | — |
+| `ldapstring` | `string \| null \| null` | No | — |
+| `emaildomain` | `string \| null \| null` | No | — |
+| `email_start_tag` | `string \| null \| null` | No | — |
+| `email_end_tag` | `string \| null \| null` | No | — |
+| `deliverby` | `number \| null \| null` | No | — |
+| `isinvoicesite` | `boolean \| null \| null` | No | — |
+| `refnumber` | `number \| null \| null` | No | — |
+| `defaultdelivery` | `boolean \| null \| null` | No | — |
+| `seriousnesslevel` | `number \| null \| null` | No | — |
+| `todomain` | `string \| null \| null` | No | — |
+| `defaultstocklocation` | `number \| null \| null` | No | — |
+| `sitetimeoffset` | `number \| null \| null` | No | — |
+| `sitedateformat` | `number \| null \| null` | No | — |
+| `disclaimermatchstring` | `string \| null \| null` | No | — |
+| `emailsubjectprefix` | `string \| null \| null` | No | — |
+| `regionaldirector` | `number \| null \| null` | No | — |
+| `facilitiesmanager` | `number \| null \| null` | No | — |
+| `actguid` | `string \| null \| null` | No | — |
+| `contractlastchecked` | `string \| null \| null` | No | — |
+| `wildcardref` | `string \| null \| null` | No | — |
+| `monthlyreportlastrun` | `string \| null \| null` | No | — |
+| `monthlyreportinclude` | `boolean \| null \| null` | No | — |
+| `monthlyreportemailmanager` | `boolean \| null \| null` | No | — |
+| `accountmanagertech` | `boolean \| null \| null` | No | — |
+| `monthlyreportemaildirect` | `boolean \| null \| null` | No | — |
+| `language_id` | `number \| null \| null` | No | — |
+| `language_name` | `string \| null \| null` | No | — |
+| `snowname` | `string \| null \| null` | No | — |
+| `linked_organisation_id` | `number \| null \| null` | No | — |
+| `slocked` | `boolean \| null \| null` | No | — |
+| `newsite_contactname` | `string \| null \| null` | No | — |
+| `newsite_contactemail` | `string \| null \| null` | No | — |
+| `newsite_contactphonenumber` | `string \| null \| null` | No | — |
+| `newsite_contacttitle` | `string \| null \| null` | No | — |
+| `newsite_web_access_level` | `number \| null \| null` | No | — |
+| `newsite_sendwelcomeemail` | `boolean \| null \| null` | No | — |
+| `delivery_address` | `object \| null` | No | A nested AddressStore record. |
+| `invoice_address` | `object \| null` | No | A nested AddressStore record. |
+| `popup_notes` | `object[] \| null` | No | — |
+| `all_popup_notes` | `object[] \| null` | No | — |
+| `_reassign_all_to_user` | `number \| null \| null` | No | — |
+| `fields` | `object[] \| null` | No | — |
+| `open_ticket_count` | `number \| null \| null` | No | — |
+| `onhold_ticket_count` | `number \| null \| null` | No | — |
+| `total_ticket_count` | `number \| null \| null` | No | — |
+| `opened_thismonth_count` | `number \| null \| null` | No | — |
+| `guid` | `string \| null \| null` | No | — |
+| `sitecontacts` | `object[] \| null` | No | — |
+| `add_site_contacts` | `object[] \| null` | No | — |
+| `delete_site_contacts` | `number[] \| null \| null` | No | — |
+| `cautomateid` | `number \| null \| null` | No | — |
+| `ninjarmmid` | `number \| null \| null` | No | — |
+| `_isxero` | `boolean \| null \| null` | No | — |
+| `_match_first_site` | `boolean \| null \| null` | No | — |
+| `servicenowid` | `string \| null \| null` | No | — |
+| `isnhserveremaildefault` | `boolean \| null` | No | — |
+| `device42id` | `number \| null \| null` | No | — |
+| `datto_id` | `string \| null \| null` | No | — |
+| `datto_alternate_id` | `number \| null \| null` | No | — |
+| `datto_url` | `string \| null \| null` | No | — |
+| `connectwiseid` | `number \| null \| null` | No | — |
+| `azuretenantid` | `string \| null \| null` | No | — |
+| `autotaskid` | `number \| null \| null` | No | — |
+| `pagerdutywildcard` | `string \| null \| null` | No | — |
+| `ateraid` | `number \| null \| null` | No | — |
+| `slastupdate` | `string \| null \| null` | No | — |
+| `site_service_tax_code` | `number \| null \| null` | No | — |
+| `site_prepay_tax_code` | `number \| null \| null` | No | — |
+| `site_contract_tax_code` | `number \| null \| null` | No | — |
+| `site_item_tax_code_name` | `string \| null \| null` | No | — |
+| `site_service_tax_code_name` | `string \| null \| null` | No | — |
+| `site_contract_tax_code_name` | `string \| null \| null` | No | — |
+| `site_prepay_tax_code_name` | `string \| null \| null` | No | — |
+| `site_sales_tax_code` | `number \| null \| null` | No | — |
+| `site_purchase_tax_code` | `number \| null \| null` | No | — |
+| `site_purchase_tax_code_name` | `string \| null \| null` | No | — |
+| `syncroid` | `number \| null \| null` | No | — |
+| `third_party_client_name` | `string \| null \| null` | No | — |
+| `auvik_id` | `string \| null \| null` | No | — |
+| `faqlists` | `object[] \| null` | No | — |
+| `all_faqlists_allowed` | `boolean \| null \| null` | No | — |
+| `hubspot_id` | `string \| null \| null` | No | — |
+| `passportal_id` | `number \| null \| null` | No | — |
+| `import_site_mapping` | `number \| null \| null` | No | — |
+| `_warning` | `string \| null \| null` | No | — |
+| `issitedetails` | `boolean \| null \| null` | No | — |
+| `hudu_url` | `string \| null \| null` | No | — |
+| `liongardid` | `number \| null \| null` | No | — |
+| `kaseyaid` | `string \| null \| null` | No | — |
+| `surchargeid` | `number \| null \| null` | No | — |
+| `country_code` | `string \| null \| null` | No | — |
+| `region_code` | `number \| null \| null` | No | — |
+| `ncentral_details_id` | `number \| null \| null` | No | — |
+| `new_external_link` | `object \| null` | No | A nested ExternalLink_List record. |
+| `_match_additional_id` | `string \| null \| null` | No | — |
+| `_match_integration_button_caption` | `string \| null \| null` | No | — |
+| `_match_integration_button_url` | `string \| null \| null` | No | — |
+| `_match_integration_button_icon` | `string \| null \| null` | No | — |
+| `hasitemsinstock` | `boolean \| null \| null` | No | — |
+| `_dont_fire_automations` | `boolean \| null \| null` | No | — |
+| `sqlimport_id` | `number \| null \| null` | No | — |
+| `matching_value` | `string \| null \| null` | No | — |
+| `lapsafe_default_installation_name` | `string \| null \| null` | No | — |
+| `lapsafe_default_installation_obj` | `object \| null` | No | A nested KeyPair2 record. |
+| `external_links` | `object[] \| null` | No | — |
+| `extratabs` | `object[] \| null` | No | — |
+| `businesscentral_area_company_id` | `number \| null \| null` | No | — |
+| `businesscentral_billing_client` | `object \| null` | No | A nested BusinessCentralCustomer record. |
+| `_convert_phonenumbers` | `boolean \| null \| null` | No | — |
+| `sequence` | `number \| null \| null` | No | — |
+| `authrocket_locale` | `string \| null \| null` | No | — |
+| `taxable` | `number \| null \| null` | No | — |
+| `default_currency_code_name` | `string \| null \| null` | No | — |
+| `clients` | `object[] \| null` | No | — |
+| `audit_log` | `object[] \| null` | No | — |
+| `maintenance_windows` | `object[] \| null` | No | — |
+| `change_freeze_periods` | `object[] \| null` | No | — |
+| `runbook_button_id` | `number \| null \| null` | No | — |
+| `estimate_lat_long` | `boolean \| null \| null` | No | — |
+| `get_address_from_client_name` | `boolean \| null \| null` | No | — |
+| `use` | `string \| null \| null` | No | — |
+| `key` | `number \| null` | No | — |
+| `table` | `number \| null` | No | — |
+| `customfields` | `object[] \| null` | No | — |
+| `site_fields` | `object[] \| null` | No | — |
+| `gfisiteid` | `number \| null \| null` | No | — |
+| `delivery_address_line1` | `string \| null \| null` | No | — |
+| `delivery_address_line2` | `string \| null \| null` | No | — |
+| `delivery_address_line3` | `string \| null \| null` | No | — |
+| `delivery_address_line4` | `string \| null \| null` | No | — |
+| `delivery_address_line5` | `string \| null \| null` | No | — |
+| `invoice_address_line1` | `string \| null \| null` | No | — |
+| `invoice_address_line2` | `string \| null \| null` | No | — |
+| `invoice_address_line3` | `string \| null \| null` | No | — |
+| `invoice_address_line4` | `string \| null \| null` | No | — |
+| `invoice_address_line5` | `string \| null \| null` | No | — |
+| `itglue_id` | `string \| null \| null` | No | — |
+| `client_itglue_id` | `string \| null \| null` | No | — |
+| `custombuttons` | `object[] \| null` | No | — |
+| `stockbin_id` | `number \| null \| null` | No | — |
+| `stockbin_name` | `string \| null \| null` | No | — |
+| `country_code_name` | `string \| null \| null` | No | — |
+| `country_code_alpha2` | `string \| null \| null` | No | — |
+| `country_code_alpha3` | `string \| null \| null` | No | — |
+| `country_code_numeric` | `number \| null \| null` | No | — |
+| `region_code_name` | `string \| null \| null` | No | — |
+| `ref` | `string \| null \| null` | No | — |
+| `lapsafe_default_installation` | `string \| null \| null` | No | — |
+| `maincontact_id` | `number \| null \| null` | No | — |
+| `maincontact_name` | `string \| null \| null` | No | — |
+| `site_item_tax_code` | `number \| null \| null` | No | — |
+| `stockbins` | `object[] \| null` | No | — |
+| `default_currency_code` | `number \| null \| null` | No | — |
+| `default_client_currency_code` | `number \| null \| null` | No | — |
+| `main_address` | `string \| null \| null` | No | — |
+| `client_to_invoice` | `number \| null \| null` | No | — |
+| `client_to_invoice_name` | `string \| null \| null` | No | — |
+| `client_to_invoice_site` | `number \| null \| null` | No | — |
+| `client_to_invoice_site_name` | `string \| null \| null` | No | — |
+| `client_to_invoice_recurring` | `number \| null \| null` | No | — |
+| `client_to_invoice_recurring_name` | `string \| null \| null` | No | — |
+| `client_to_invoice_recurring_site` | `number \| null \| null` | No | — |
+| `client_to_invoice_recurring_site_name` | `string \| null \| null` | No | — |
+| `geocoord1` | `number \| null \| null` | No | — |
+| `geocoord2` | `number \| null \| null` | No | — |
+| `_isimport` | `boolean \| null \| null` | No | — |
+| `_importtypeid` | `number \| null \| null` | No | — |
+| `_importthirdpartyid` | `string \| null \| null` | No | — |
+| `_importtype` | `string \| null \| null` | No | — |
+| `import_details_id` | `number \| null \| null` | No | — |
+| `_isupdateimport` | `boolean \| null \| null` | No | — |
+| `_match_thirdparty_id` | `string \| null \| null` | No | — |
+| `_match_integration_id` | `number \| null \| null` | No | — |
+| `_match_integration_name` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="delivery_address full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="invoice_address full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="popup_notes full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="all_popup_notes full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="sitecontacts full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="add_site_contacts full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="faqlists full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="new_external_link full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="lapsafe_default_installation_obj full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="external_links full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="extratabs full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="businesscentral_billing_client full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="clients full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="audit_log full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="maintenance_windows full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="change_freeze_periods full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="customfields full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="site_fields full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="custombuttons full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="stockbins full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`sites.delete`
+
+Delete a specific Site in Halo. Use this endpoint to delete one specific Site from Halo by appending that Site’s ID to the request URL. Note: Deleting a Site permanently deletes its Users. This cannot be undone. If it is the Client’s last Site, the Client cannot be selected when logging a Ticket until a new Site is added. If successful, returns 200 OK and the Site as it was before deletion, in the same format as GET /api/Site/&#123;id&#125;. The response contains no field confirming the deletion. A subsequent GET request for the Site returns 404 Not Found. Note: A Site cannot be deleted while Tickets or Assets are assigned to it. The request returns 400 Bad Request with a message stating what needs to be moved. A DELETE request for a Site that does not exist returns 500 Internal Server Error, not 404.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.halopsa.api.sites.delete({ id: 1042 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Halo ID of the Site being deleted |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  accountsid?: string | null | null,
+  accountsfirstname?: string | null | null,
+  accountslastname?: string | null | null,
+  accountsemailaddress?: string | null | null,
+  accountsccemailaddress?: string | null | null,
+  accountsbccemailaddress?: string | null | null,
+  sitephonenumberint?: number | null | null,
+  id?: number | null,
+  name?: string | null | null,
+  client_id?: number | null | null,
+  client_name?: string | null | null,
+  clientsite_name?: string | null | null,
+  inactive?: boolean | null | null,
+  sla_id?: number | null | null,
+  phonenumber?: string | null | null,
+  colour?: string | null | null,
+  timezone?: string | null | null,
+  invoice_address_isdelivery?: boolean | null | null,
+  notes?: string | null | null,
+  isstocklocation?: boolean | null | null,
+  messagegroup_id?: number | null | null,
+  item_quantity_in_stock?: number | null | null,
+  item_serialised_assets_in_stock?: number | null | null,
+  item_quantity_reserved?: number | null | null,
+  item_quantity_reserved_on_order?: number | null | null,
+  item_quantity_available?: number | null | null,
+  stopped?: number | null | null,
+  datecreated?: string | null | null,
+  text?: number | null | null,
+  globx?: number | null | null,
+  globy?: number | null | null,
+  style?: number | null | null,
+  inuseby?: number | null | null,
+  upwho?: number | null | null,
+  uptimestamp?: string | null | null,
+  xrefsite?: number | null | null,
+  zoffsetx?: number | null | null,
+  zoffsety?: number | null | null,
+  zoomx?: number | null | null,
+  zoomy?: number | null | null,
+  smallx?: number | null | null,
+  smally?: number | null | null,
+  bigx?: number | null | null,
+  bigy?: number | null | null,
+  ldapstring?: string | null | null,
+  emaildomain?: string | null | null,
+  email_start_tag?: string | null | null,
+  email_end_tag?: string | null | null,
+  deliverby?: number | null | null,
+  isinvoicesite?: boolean | null | null,
+  refnumber?: number | null | null,
+  defaultdelivery?: boolean | null | null,
+  seriousnesslevel?: number | null | null,
+  todomain?: string | null | null,
+  defaultstocklocation?: number | null | null,
+  sitetimeoffset?: number | null | null,
+  sitedateformat?: number | null | null,
+  disclaimermatchstring?: string | null | null,
+  emailsubjectprefix?: string | null | null,
+  regionaldirector?: number | null | null,
+  facilitiesmanager?: number | null | null,
+  actguid?: string | null | null,
+  contractlastchecked?: string | null | null,
+  wildcardref?: string | null | null,
+  monthlyreportlastrun?: string | null | null,
+  monthlyreportinclude?: boolean | null | null,
+  monthlyreportemailmanager?: boolean | null | null,
+  accountmanagertech?: boolean | null | null,
+  monthlyreportemaildirect?: boolean | null | null,
+  language_id?: number | null | null,
+  language_name?: string | null | null,
+  snowname?: string | null | null,
+  linked_organisation_id?: number | null | null,
+  slocked?: boolean | null | null,
+  newsite_contactname?: string | null | null,
+  newsite_contactemail?: string | null | null,
+  newsite_contactphonenumber?: string | null | null,
+  newsite_contacttitle?: string | null | null,
+  newsite_web_access_level?: number | null | null,
+  newsite_sendwelcomeemail?: boolean | null | null,
+  delivery_address?: {
+  } | null,
+  invoice_address?: {
+  } | null,
+  popup_notes?: {
+  }[] | null | null,
+  all_popup_notes?: {
+  }[] | null | null,
+  _reassign_all_to_user?: number | null | null,
+  fields?: {
+  }[] | null | null,
+  open_ticket_count?: number | null | null,
+  onhold_ticket_count?: number | null | null,
+  total_ticket_count?: number | null | null,
+  opened_thismonth_count?: number | null | null,
+  guid?: string | null | null,
+  sitecontacts?: {
+  }[] | null | null,
+  add_site_contacts?: {
+  }[] | null | null,
+  delete_site_contacts?: number[] | null | null,
+  cautomateid?: number | null | null,
+  ninjarmmid?: number | null | null,
+  _isxero?: boolean | null | null,
+  _match_first_site?: boolean | null | null,
+  servicenowid?: string | null | null,
+  isnhserveremaildefault?: boolean | null,
+  device42id?: number | null | null,
+  datto_id?: string | null | null,
+  datto_alternate_id?: number | null | null,
+  datto_url?: string | null | null,
+  connectwiseid?: number | null | null,
+  azuretenantid?: string | null | null,
+  autotaskid?: number | null | null,
+  pagerdutywildcard?: string | null | null,
+  ateraid?: number | null | null,
+  slastupdate?: string | null | null,
+  site_service_tax_code?: number | null | null,
+  site_prepay_tax_code?: number | null | null,
+  site_contract_tax_code?: number | null | null,
+  site_item_tax_code_name?: string | null | null,
+  site_service_tax_code_name?: string | null | null,
+  site_contract_tax_code_name?: string | null | null,
+  site_prepay_tax_code_name?: string | null | null,
+  site_sales_tax_code?: number | null | null,
+  site_purchase_tax_code?: number | null | null,
+  site_purchase_tax_code_name?: string | null | null,
+  syncroid?: number | null | null,
+  third_party_client_name?: string | null | null,
+  auvik_id?: string | null | null,
+  faqlists?: {
+  }[] | null | null,
+  all_faqlists_allowed?: boolean | null | null,
+  hubspot_id?: string | null | null,
+  passportal_id?: number | null | null,
+  import_site_mapping?: number | null | null,
+  _warning?: string | null | null,
+  issitedetails?: boolean | null | null,
+  hudu_url?: string | null | null,
+  liongardid?: number | null | null,
+  kaseyaid?: string | null | null,
+  surchargeid?: number | null | null,
+  country_code?: string | null | null,
+  region_code?: number | null | null,
+  ncentral_details_id?: number | null | null,
+  new_external_link?: {
+  } | null,
+  _match_additional_id?: string | null | null,
+  _match_integration_button_caption?: string | null | null,
+  _match_integration_button_url?: string | null | null,
+  _match_integration_button_icon?: string | null | null,
+  hasitemsinstock?: boolean | null | null,
+  _dont_fire_automations?: boolean | null | null,
+  sqlimport_id?: number | null | null,
+  matching_value?: string | null | null,
+  lapsafe_default_installation_name?: string | null | null,
+  lapsafe_default_installation_obj?: {
+  } | null,
+  external_links?: {
+  }[] | null | null,
+  extratabs?: {
+  }[] | null | null,
+  businesscentral_area_company_id?: number | null | null,
+  businesscentral_billing_client?: {
+  } | null,
+  _convert_phonenumbers?: boolean | null | null,
+  sequence?: number | null | null,
+  authrocket_locale?: string | null | null,
+  taxable?: number | null | null,
+  default_currency_code_name?: string | null | null,
+  clients?: {
+  }[] | null | null,
+  audit_log?: {
+  }[] | null | null,
+  maintenance_windows?: {
+  }[] | null | null,
+  change_freeze_periods?: {
+  }[] | null | null,
+  runbook_button_id?: number | null | null,
+  estimate_lat_long?: boolean | null | null,
+  get_address_from_client_name?: boolean | null | null,
+  use?: string | null | null,
+  key?: number | null,
+  table?: number | null,
+  customfields?: {
+  }[] | null | null,
+  site_fields?: {
+  }[] | null | null,
+  gfisiteid?: number | null | null,
+  delivery_address_line1?: string | null | null,
+  delivery_address_line2?: string | null | null,
+  delivery_address_line3?: string | null | null,
+  delivery_address_line4?: string | null | null,
+  delivery_address_line5?: string | null | null,
+  invoice_address_line1?: string | null | null,
+  invoice_address_line2?: string | null | null,
+  invoice_address_line3?: string | null | null,
+  invoice_address_line4?: string | null | null,
+  invoice_address_line5?: string | null | null,
+  itglue_id?: string | null | null,
+  client_itglue_id?: string | null | null,
+  custombuttons?: {
+  }[] | null | null,
+  stockbin_id?: number | null | null,
+  stockbin_name?: string | null | null,
+  country_code_name?: string | null | null,
+  country_code_alpha2?: string | null | null,
+  country_code_alpha3?: string | null | null,
+  country_code_numeric?: number | null | null,
+  region_code_name?: string | null | null,
+  ref?: string | null | null,
+  lapsafe_default_installation?: string | null | null,
+  maincontact_id?: number | null | null,
+  maincontact_name?: string | null | null,
+  site_item_tax_code?: number | null | null,
+  stockbins?: {
+  }[] | null | null,
+  default_currency_code?: number | null | null,
+  default_client_currency_code?: number | null | null,
+  main_address?: string | null | null,
+  client_to_invoice?: number | null | null,
+  client_to_invoice_name?: string | null | null,
+  client_to_invoice_site?: number | null | null,
+  client_to_invoice_site_name?: string | null | null,
+  client_to_invoice_recurring?: number | null | null,
+  client_to_invoice_recurring_name?: string | null | null,
+  client_to_invoice_recurring_site?: number | null | null,
+  client_to_invoice_recurring_site_name?: string | null | null,
+  geocoord1?: number | null | null,
+  geocoord2?: number | null | null,
+  _isimport?: boolean | null | null,
+  _importtypeid?: number | null | null,
+  _importthirdpartyid?: string | null | null,
+  _importtype?: string | null | null,
+  import_details_id?: number | null | null,
+  _isupdateimport?: boolean | null | null,
+  _match_thirdparty_id?: string | null | null,
+  _match_integration_id?: number | null | null,
+  _match_integration_name?: string | null | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`sites.get`
+
+Retrieve all information on a Site in Halo. Use this endpoint to retrieve all information on one specific Site in Halo by appending that Site’s ID to the request URL. Note: The response includes the Site’s Client as a nested client object. It is left out of the example. For the Client’s fields, see GET /api/Client/&#123;id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.halopsa.api.sites.get({ id: 1042 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Halo ID of the Site being retrieved |
+| `client_override` | `number` | No | (int) Filters on a given client id. |
+| `domain` | `string` | No | (string) Filter on site permissions - 'opps' defaults sites opportunities. |
+| `includeactivity` | `boolean` | No | Adds Ticket counts for the Site: open, on hold, total and opened this month |
+| `includedetails` | `boolean` | No | Adds display names for linked IDs, such as `site_item_tax_code_name`, and related lists such as `sitecontacts` |
+| `issetup` | `boolean` | No | — |
+| `tickettype_id` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountsid` | `string \| null \| null` | No | — |
+| `accountsfirstname` | `string \| null \| null` | No | — |
+| `accountslastname` | `string \| null \| null` | No | — |
+| `accountsemailaddress` | `string \| null \| null` | No | — |
+| `accountsccemailaddress` | `string \| null \| null` | No | — |
+| `accountsbccemailaddress` | `string \| null \| null` | No | — |
+| `sitephonenumberint` | `number \| null \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null \| null` | No | — |
+| `client_id` | `number \| null \| null` | No | — |
+| `client_name` | `string \| null \| null` | No | — |
+| `clientsite_name` | `string \| null \| null` | No | — |
+| `inactive` | `boolean \| null \| null` | No | — |
+| `sla_id` | `number \| null \| null` | No | — |
+| `phonenumber` | `string \| null \| null` | No | — |
+| `colour` | `string \| null \| null` | No | — |
+| `timezone` | `string \| null \| null` | No | — |
+| `invoice_address_isdelivery` | `boolean \| null \| null` | No | — |
+| `notes` | `string \| null \| null` | No | — |
+| `isstocklocation` | `boolean \| null \| null` | No | — |
+| `messagegroup_id` | `number \| null \| null` | No | — |
+| `item_quantity_in_stock` | `number \| null \| null` | No | — |
+| `item_serialised_assets_in_stock` | `number \| null \| null` | No | — |
+| `item_quantity_reserved` | `number \| null \| null` | No | — |
+| `item_quantity_reserved_on_order` | `number \| null \| null` | No | — |
+| `item_quantity_available` | `number \| null \| null` | No | — |
+| `stopped` | `number \| null \| null` | No | — |
+| `datecreated` | `string \| null \| null` | No | — |
+| `text` | `number \| null \| null` | No | — |
+| `globx` | `number \| null \| null` | No | — |
+| `globy` | `number \| null \| null` | No | — |
+| `style` | `number \| null \| null` | No | — |
+| `inuseby` | `number \| null \| null` | No | — |
+| `upwho` | `number \| null \| null` | No | — |
+| `uptimestamp` | `string \| null \| null` | No | — |
+| `xrefsite` | `number \| null \| null` | No | — |
+| `zoffsetx` | `number \| null \| null` | No | — |
+| `zoffsety` | `number \| null \| null` | No | — |
+| `zoomx` | `number \| null \| null` | No | — |
+| `zoomy` | `number \| null \| null` | No | — |
+| `smallx` | `number \| null \| null` | No | — |
+| `smally` | `number \| null \| null` | No | — |
+| `bigx` | `number \| null \| null` | No | — |
+| `bigy` | `number \| null \| null` | No | — |
+| `ldapstring` | `string \| null \| null` | No | — |
+| `emaildomain` | `string \| null \| null` | No | — |
+| `email_start_tag` | `string \| null \| null` | No | — |
+| `email_end_tag` | `string \| null \| null` | No | — |
+| `deliverby` | `number \| null \| null` | No | — |
+| `isinvoicesite` | `boolean \| null \| null` | No | — |
+| `refnumber` | `number \| null \| null` | No | — |
+| `defaultdelivery` | `boolean \| null \| null` | No | — |
+| `seriousnesslevel` | `number \| null \| null` | No | — |
+| `todomain` | `string \| null \| null` | No | — |
+| `defaultstocklocation` | `number \| null \| null` | No | — |
+| `sitetimeoffset` | `number \| null \| null` | No | — |
+| `sitedateformat` | `number \| null \| null` | No | — |
+| `disclaimermatchstring` | `string \| null \| null` | No | — |
+| `emailsubjectprefix` | `string \| null \| null` | No | — |
+| `regionaldirector` | `number \| null \| null` | No | — |
+| `facilitiesmanager` | `number \| null \| null` | No | — |
+| `actguid` | `string \| null \| null` | No | — |
+| `contractlastchecked` | `string \| null \| null` | No | — |
+| `wildcardref` | `string \| null \| null` | No | — |
+| `monthlyreportlastrun` | `string \| null \| null` | No | — |
+| `monthlyreportinclude` | `boolean \| null \| null` | No | — |
+| `monthlyreportemailmanager` | `boolean \| null \| null` | No | — |
+| `accountmanagertech` | `boolean \| null \| null` | No | — |
+| `monthlyreportemaildirect` | `boolean \| null \| null` | No | — |
+| `language_id` | `number \| null \| null` | No | — |
+| `language_name` | `string \| null \| null` | No | — |
+| `snowname` | `string \| null \| null` | No | — |
+| `linked_organisation_id` | `number \| null \| null` | No | — |
+| `slocked` | `boolean \| null \| null` | No | — |
+| `newsite_contactname` | `string \| null \| null` | No | — |
+| `newsite_contactemail` | `string \| null \| null` | No | — |
+| `newsite_contactphonenumber` | `string \| null \| null` | No | — |
+| `newsite_contacttitle` | `string \| null \| null` | No | — |
+| `newsite_web_access_level` | `number \| null \| null` | No | — |
+| `newsite_sendwelcomeemail` | `boolean \| null \| null` | No | — |
+| `delivery_address` | `object \| null` | No | A nested AddressStore record. |
+| `invoice_address` | `object \| null` | No | A nested AddressStore record. |
+| `popup_notes` | `object[] \| null` | No | — |
+| `all_popup_notes` | `object[] \| null` | No | — |
+| `_reassign_all_to_user` | `number \| null \| null` | No | — |
+| `fields` | `object[] \| null` | No | — |
+| `open_ticket_count` | `number \| null \| null` | No | — |
+| `onhold_ticket_count` | `number \| null \| null` | No | — |
+| `total_ticket_count` | `number \| null \| null` | No | — |
+| `opened_thismonth_count` | `number \| null \| null` | No | — |
+| `guid` | `string \| null \| null` | No | — |
+| `sitecontacts` | `object[] \| null` | No | — |
+| `add_site_contacts` | `object[] \| null` | No | — |
+| `delete_site_contacts` | `number[] \| null \| null` | No | — |
+| `cautomateid` | `number \| null \| null` | No | — |
+| `ninjarmmid` | `number \| null \| null` | No | — |
+| `_isxero` | `boolean \| null \| null` | No | — |
+| `_match_first_site` | `boolean \| null \| null` | No | — |
+| `servicenowid` | `string \| null \| null` | No | — |
+| `isnhserveremaildefault` | `boolean \| null` | No | — |
+| `device42id` | `number \| null \| null` | No | — |
+| `datto_id` | `string \| null \| null` | No | — |
+| `datto_alternate_id` | `number \| null \| null` | No | — |
+| `datto_url` | `string \| null \| null` | No | — |
+| `connectwiseid` | `number \| null \| null` | No | — |
+| `azuretenantid` | `string \| null \| null` | No | — |
+| `autotaskid` | `number \| null \| null` | No | — |
+| `pagerdutywildcard` | `string \| null \| null` | No | — |
+| `ateraid` | `number \| null \| null` | No | — |
+| `slastupdate` | `string \| null \| null` | No | — |
+| `site_service_tax_code` | `number \| null \| null` | No | — |
+| `site_prepay_tax_code` | `number \| null \| null` | No | — |
+| `site_contract_tax_code` | `number \| null \| null` | No | — |
+| `site_item_tax_code_name` | `string \| null \| null` | No | — |
+| `site_service_tax_code_name` | `string \| null \| null` | No | — |
+| `site_contract_tax_code_name` | `string \| null \| null` | No | — |
+| `site_prepay_tax_code_name` | `string \| null \| null` | No | — |
+| `site_sales_tax_code` | `number \| null \| null` | No | — |
+| `site_purchase_tax_code` | `number \| null \| null` | No | — |
+| `site_purchase_tax_code_name` | `string \| null \| null` | No | — |
+| `syncroid` | `number \| null \| null` | No | — |
+| `third_party_client_name` | `string \| null \| null` | No | — |
+| `auvik_id` | `string \| null \| null` | No | — |
+| `faqlists` | `object[] \| null` | No | — |
+| `all_faqlists_allowed` | `boolean \| null \| null` | No | — |
+| `hubspot_id` | `string \| null \| null` | No | — |
+| `passportal_id` | `number \| null \| null` | No | — |
+| `import_site_mapping` | `number \| null \| null` | No | — |
+| `_warning` | `string \| null \| null` | No | — |
+| `issitedetails` | `boolean \| null \| null` | No | — |
+| `hudu_url` | `string \| null \| null` | No | — |
+| `liongardid` | `number \| null \| null` | No | — |
+| `kaseyaid` | `string \| null \| null` | No | — |
+| `surchargeid` | `number \| null \| null` | No | — |
+| `country_code` | `string \| null \| null` | No | — |
+| `region_code` | `number \| null \| null` | No | — |
+| `ncentral_details_id` | `number \| null \| null` | No | — |
+| `new_external_link` | `object \| null` | No | A nested ExternalLink_List record. |
+| `_match_additional_id` | `string \| null \| null` | No | — |
+| `_match_integration_button_caption` | `string \| null \| null` | No | — |
+| `_match_integration_button_url` | `string \| null \| null` | No | — |
+| `_match_integration_button_icon` | `string \| null \| null` | No | — |
+| `hasitemsinstock` | `boolean \| null \| null` | No | — |
+| `_dont_fire_automations` | `boolean \| null \| null` | No | — |
+| `sqlimport_id` | `number \| null \| null` | No | — |
+| `matching_value` | `string \| null \| null` | No | — |
+| `lapsafe_default_installation_name` | `string \| null \| null` | No | — |
+| `lapsafe_default_installation_obj` | `object \| null` | No | A nested KeyPair2 record. |
+| `external_links` | `object[] \| null` | No | — |
+| `extratabs` | `object[] \| null` | No | — |
+| `businesscentral_area_company_id` | `number \| null \| null` | No | — |
+| `businesscentral_billing_client` | `object \| null` | No | A nested BusinessCentralCustomer record. |
+| `_convert_phonenumbers` | `boolean \| null \| null` | No | — |
+| `sequence` | `number \| null \| null` | No | — |
+| `authrocket_locale` | `string \| null \| null` | No | — |
+| `taxable` | `number \| null \| null` | No | — |
+| `default_currency_code_name` | `string \| null \| null` | No | — |
+| `clients` | `object[] \| null` | No | — |
+| `audit_log` | `object[] \| null` | No | — |
+| `maintenance_windows` | `object[] \| null` | No | — |
+| `change_freeze_periods` | `object[] \| null` | No | — |
+| `runbook_button_id` | `number \| null \| null` | No | — |
+| `estimate_lat_long` | `boolean \| null \| null` | No | — |
+| `get_address_from_client_name` | `boolean \| null \| null` | No | — |
+| `use` | `string \| null \| null` | No | — |
+| `key` | `number \| null` | No | — |
+| `table` | `number \| null` | No | — |
+| `customfields` | `object[] \| null` | No | — |
+| `site_fields` | `object[] \| null` | No | — |
+| `gfisiteid` | `number \| null \| null` | No | — |
+| `delivery_address_line1` | `string \| null \| null` | No | — |
+| `delivery_address_line2` | `string \| null \| null` | No | — |
+| `delivery_address_line3` | `string \| null \| null` | No | — |
+| `delivery_address_line4` | `string \| null \| null` | No | — |
+| `delivery_address_line5` | `string \| null \| null` | No | — |
+| `invoice_address_line1` | `string \| null \| null` | No | — |
+| `invoice_address_line2` | `string \| null \| null` | No | — |
+| `invoice_address_line3` | `string \| null \| null` | No | — |
+| `invoice_address_line4` | `string \| null \| null` | No | — |
+| `invoice_address_line5` | `string \| null \| null` | No | — |
+| `itglue_id` | `string \| null \| null` | No | — |
+| `client_itglue_id` | `string \| null \| null` | No | — |
+| `custombuttons` | `object[] \| null` | No | — |
+| `stockbin_id` | `number \| null \| null` | No | — |
+| `stockbin_name` | `string \| null \| null` | No | — |
+| `country_code_name` | `string \| null \| null` | No | — |
+| `country_code_alpha2` | `string \| null \| null` | No | — |
+| `country_code_alpha3` | `string \| null \| null` | No | — |
+| `country_code_numeric` | `number \| null \| null` | No | — |
+| `region_code_name` | `string \| null \| null` | No | — |
+| `ref` | `string \| null \| null` | No | — |
+| `lapsafe_default_installation` | `string \| null \| null` | No | — |
+| `maincontact_id` | `number \| null \| null` | No | — |
+| `maincontact_name` | `string \| null \| null` | No | — |
+| `site_item_tax_code` | `number \| null \| null` | No | — |
+| `stockbins` | `object[] \| null` | No | — |
+| `default_currency_code` | `number \| null \| null` | No | — |
+| `default_client_currency_code` | `number \| null \| null` | No | — |
+| `main_address` | `string \| null \| null` | No | — |
+| `client_to_invoice` | `number \| null \| null` | No | — |
+| `client_to_invoice_name` | `string \| null \| null` | No | — |
+| `client_to_invoice_site` | `number \| null \| null` | No | — |
+| `client_to_invoice_site_name` | `string \| null \| null` | No | — |
+| `client_to_invoice_recurring` | `number \| null \| null` | No | — |
+| `client_to_invoice_recurring_name` | `string \| null \| null` | No | — |
+| `client_to_invoice_recurring_site` | `number \| null \| null` | No | — |
+| `client_to_invoice_recurring_site_name` | `string \| null \| null` | No | — |
+| `geocoord1` | `number \| null \| null` | No | — |
+| `geocoord2` | `number \| null \| null` | No | — |
+| `_isimport` | `boolean \| null \| null` | No | — |
+| `_importtypeid` | `number \| null \| null` | No | — |
+| `_importthirdpartyid` | `string \| null \| null` | No | — |
+| `_importtype` | `string \| null \| null` | No | — |
+| `import_details_id` | `number \| null \| null` | No | — |
+| `_isupdateimport` | `boolean \| null \| null` | No | — |
+| `_match_thirdparty_id` | `string \| null \| null` | No | — |
+| `_match_integration_id` | `number \| null \| null` | No | — |
+| `_match_integration_name` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="delivery_address full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="invoice_address full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="popup_notes full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="all_popup_notes full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="sitecontacts full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="add_site_contacts full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="faqlists full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="new_external_link full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="lapsafe_default_installation_obj full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="external_links full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="extratabs full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="businesscentral_billing_client full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="clients full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="audit_log full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="maintenance_windows full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="change_freeze_periods full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="customfields full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="site_fields full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="custombuttons full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="stockbins full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sites.list`
+
+Retrieve a list of Sites in Halo A GET request to this endpoint will return a list of all Sites in Halo. Note: By default, the response returns the first 50 active Sites, sorted by name, and record_count shows the number returned. To retrieve all Sites, use count, or paginate with pageinate, page_size and page_no together. When paginating, record_count shows the total number of Sites, and results are sorted by ID. The response includes Halo’s default Unknown Site (ID 1). The list returns fewer fields than GET /api/Site/&#123;id&#125;. For example, it does not include slastupdate or the Site’s custom fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.halopsa.api.sites.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activeinactive` | `string` | No | (string) Takes two comma separated values, the first sets includeactive and the second sets includeinactive. |
+| `advanced_search` | `string` | No | See the Advanced Search guide |
+| `azuresites` | `boolean` | No | (bool) Include only azure sites in the response. |
+| `client_id` | `number` | No | Filter the response by Client ID |
+| `contract_id` | `number` | No | — |
+| `count` | `number` | No | Maximum number of Sites to return; not compatible with pagination |
+| `exclude_internal` | `boolean` | No | — |
+| `gfisites` | `boolean` | No | (bool) Include only GFI sites in the response. |
+| `idonly` | `boolean` | No | Returns only the id of each Site |
+| `includeactive` | `boolean` | No | (bool) Include sites that are active in the response. |
+| `includeaddress` | `boolean` | No | Includes the delivery and invoice address of each Site |
+| `includeinactive` | `boolean` | No | Includes inactive Sites in the response |
+| `includenonstocklocations` | `boolean` | No | (bool) Include sites that are not a stock location in the response. |
+| `includenoorderstockbin` | `boolean` | No | — |
+| `includenotes` | `boolean` | No | (bool) Include site notes in the response. |
+| `includestocklocations` | `boolean` | No | (bool) Include sites that are a stock location in the response. |
+| `include_custom_fields` | `string` | No | (string) Comma separated list of Custom Field IDs to include in the response. |
+| `iscalendarfilter` | `boolean` | No | — |
+| `item_id_qty` | `number` | No | (bool) Include stock information fields for the specified item id in the response. |
+| `item_salesorder_id` | `number` | No | (bool) Include stock information fields for the specified sales order id in the response. |
+| `item_salesorder_line` | `number` | No | (bool) Include stock information fields for the specified sales oreder line id in the response. |
+| `lastupdatefromdate` | `boolean` | No | (bool) Include the field lastupdatefromdate in the response. |
+| `lastupdatetodate` | `boolean` | No | (bool) Include the field lastupdatetodate in the response. |
+| `order` | `string` | No | Name of the field to sort by; ascending by default, unless `orderdesc` is `true` |
+| `order2` | `string` | No | (string) The name of the field to order by second. |
+| `order3` | `string` | No | (string) The name of the field to order by third. |
+| `order4` | `string` | No | (string) The name of the field to order by fourth. |
+| `order5` | `string` | No | (string) The name of the field to order by fifth. |
+| `orderdesc` | `boolean` | No | Sorts in descending order when `true`; used with `order` |
+| `orderdesc2` | `boolean` | No | (bool) Whether to order ascending or descending on second order. |
+| `orderdesc3` | `boolean` | No | (bool) Whether to order ascending or descending on third order. |
+| `orderdesc4` | `boolean` | No | (bool) Whether to order ascending or descending on fourth order. |
+| `orderdesc5` | `boolean` | No | (bool) Whether to order ascending or descending on fifth order. |
+| `override_enablestockbins` | `boolean` | No | — |
+| `page_no` | `number` | No | (pagination) Page number to return; must be sent with `pageinate` and `page_size` |
+| `page_size` | `number` | No | (pagination) Number of Sites per page; must be sent with `pageinate` and `page_no` |
+| `pageinate` | `boolean` | No | Paginates the response; must be sent with `page_size` and `page_no` |
+| `search` | `string` | No | Returns Sites matching the search text |
+| `site_id` | `number` | No | — |
+| `sitefields` | `string` | No | (string) IDs of site fields to include in the response. |
+| `stocklocation` | `string` | No | (string) Filter on stock locations, comma separated. |
+| `toplevel_id` | `number` | No | Filter the response by Top Level ID |
+| `user_override` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_no` | `number \| null \| null` | No | — |
+| `page_size` | `number \| null \| null` | No | — |
+| `record_count` | `number \| null` | No | — |
+| `sites` | `object[] \| null` | No | — |
+| `columns_id` | `number \| null \| null` | No | — |
+| `columns_tilehtml` | `string \| null \| null` | No | — |
+| `columns` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sites full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null | null,
+  client_id?: number | null | null,
+  client_name?: string | null | null,
+  clientsite_name?: string | null | null,
+  inactive?: boolean | null | null,
+  sla_id?: number | null | null,
+  phonenumber?: string | null | null,
+  colour?: string | null | null,
+  timezone?: string | null | null,
+  invoice_address_isdelivery?: boolean | null | null,
+  notes?: string | null | null,
+  isstocklocation?: boolean | null | null,
+  messagegroup_id?: number | null | null,
+  item_quantity_in_stock?: number | null | null,
+  item_serialised_assets_in_stock?: number | null | null,
+  item_quantity_reserved?: number | null | null,
+  item_quantity_reserved_on_order?: number | null | null,
+  item_quantity_available?: number | null | null,
+  stopped?: number | null | null,
+  use?: string | null | null,
+  key?: number | null,
+  table?: number | null,
+  customfields?: {
+  }[] | null | null,
+  site_fields?: {
+  }[] | null | null,
+  gfisiteid?: number | null | null,
+  delivery_address_line1?: string | null | null,
+  delivery_address_line2?: string | null | null,
+  delivery_address_line3?: string | null | null,
+  delivery_address_line4?: string | null | null,
+  delivery_address_line5?: string | null | null,
+  invoice_address_line1?: string | null | null,
+  invoice_address_line2?: string | null | null,
+  invoice_address_line3?: string | null | null,
+  invoice_address_line4?: string | null | null,
+  invoice_address_line5?: string | null | null,
+  itglue_id?: string | null | null,
+  client_itglue_id?: string | null | null,
+  custombuttons?: {
+  }[] | null | null,
+  stockbin_id?: number | null | null,
+  stockbin_name?: string | null | null,
+  country_code_name?: string | null | null,
+  country_code_alpha2?: string | null | null,
+  country_code_alpha3?: string | null | null,
+  country_code_numeric?: number | null | null,
+  region_code_name?: string | null | null,
+  ref?: string | null | null,
+  lapsafe_default_installation?: string | null | null,
+  maincontact_id?: number | null | null,
+  maincontact_name?: string | null | null,
+  isinvoicesite?: boolean | null | null,
+  site_item_tax_code?: number | null | null,
+  stockbins?: {
+  }[] | null | null,
+  default_currency_code?: number | null | null,
+  default_client_currency_code?: number | null | null,
+  main_address?: string | null | null,
+  client_to_invoice?: number | null | null,
+  client_to_invoice_name?: string | null | null,
+  client_to_invoice_site?: number | null | null,
+  client_to_invoice_site_name?: string | null | null,
+  client_to_invoice_recurring?: number | null | null,
+  client_to_invoice_recurring_name?: string | null | null,
+  client_to_invoice_recurring_site?: number | null | null,
+  client_to_invoice_recurring_site_name?: string | null | null,
+  geocoord1?: number | null | null,
+  geocoord2?: number | null | null,
+  _isimport?: boolean | null | null,
+  _importtypeid?: number | null | null,
+  _importthirdpartyid?: string | null | null,
+  _importtype?: string | null | null,
+  new_external_link?: {
+  } | null,
+  import_details_id?: number | null | null,
+  _isupdateimport?: boolean | null | null,
+  _match_thirdparty_id?: string | null | null,
+  _match_integration_id?: number | null | null,
+  _match_integration_name?: string | null | null,
+  _match_additional_id?: string | null | null,
+  _match_integration_button_caption?: string | null | null,
+  _match_integration_button_url?: string | null | null,
+  _match_integration_button_icon?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="columns full type">
+
+```text
+{
+  id?: number | null,
+  columns_id?: number | null | null,
+  column_seq?: number | null | null,
+  column_name?: string | null | null,
+  width?: number | null | null,
+  order_seq?: number | null | null,
+  order_desc?: boolean | null | null,
+  column_title_override?: string | null | null,
+  groupbystatus?: number | null | null,
+  column_default_width?: number | null | null,
+  aggregation_type?: string | null | null,
+  columns_guid?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

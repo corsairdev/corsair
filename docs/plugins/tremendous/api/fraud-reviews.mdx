@@ -1,0 +1,356 @@
+---
+title: "Tremendous API: Fraud Reviews"
+sidebarTitle: "Fraud Reviews"
+description: "Tremendous API reference for Fraud Reviews: 4 `tremendous.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Tremendous API reference](/plugins/tremendous/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## block
+
+`fraudReviews.block`
+
+Completes the fraud review identified by the given `id` in the URL, and blocks the reward. The reward is canceled and the amount refunded.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tremendous.api.fraudReviews.block({ id: '2V3PCCL7QXDA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the reward that should be blocked. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  fraud_review?: {
+    status?: string | null,
+    reasons?: string[] | null,
+    device_id?: string | null,
+    redemption_method?: string | null,
+    redeemed_at?: string | null,
+    geo?: {
+      ip?: string | null,
+      country?: string | null,
+      city?: string | null
+    } | null,
+    reward?: {
+      id?: string | null,
+      order_id?: string | null,
+      created_at?: string | null,
+      expires_at?: string | null | null,
+      value?: {
+        denomination?: number | null,
+        currency_code?: string | null
+      } | null,
+      recipient?: {
+        name?: string | null | null,
+        email?: string | null,
+        phone?: string | null
+      } | null,
+      deliver_at?: string | null,
+      custom_fields?: {
+        id?: string | null,
+        value?: string | null | null,
+        label?: string | null
+      }[] | null,
+      delivery?: {
+        method?: string | null,
+        status?: string | null
+      } | null
+    } | null,
+    reviewed_by?: string | null,
+    reviewed_at?: string | null,
+    redemption_method_account_hash?: string | null,
+    risk?: string | null,
+    related_rewards?: {
+      ids?: string[] | null,
+      count?: number | null,
+      blocked_count?: number | null,
+      aggregated_value?: number | null,
+      currency_code?: string | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`fraudReviews.get`
+
+Retrieve the details of a fraud review, identified by the given `id` in the URL. Returns additional details regarding the fraud review beyond what's provided in the List fraud reviews endpoint, including reward details, recipient geolocation, etc.
+
+**Risk:** `read`
+
+```ts
+await corsair.tremendous.api.fraudReviews.get({ id: '2V3PCCL7QXDA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the reward that should be retrieved. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  fraud_review?: {
+    status?: string | null,
+    reasons?: string[] | null,
+    device_id?: string | null,
+    redemption_method?: string | null,
+    redeemed_at?: string | null,
+    geo?: {
+      ip?: string | null,
+      country?: string | null,
+      city?: string | null
+    } | null,
+    reward?: {
+      id?: string | null,
+      order_id?: string | null,
+      created_at?: string | null,
+      expires_at?: string | null | null,
+      value?: {
+        denomination?: number | null,
+        currency_code?: string | null
+      } | null,
+      recipient?: {
+        name?: string | null | null,
+        email?: string | null,
+        phone?: string | null
+      } | null,
+      deliver_at?: string | null,
+      custom_fields?: {
+        id?: string | null,
+        value?: string | null | null,
+        label?: string | null
+      }[] | null,
+      delivery?: {
+        method?: string | null,
+        status?: string | null
+      } | null
+    } | null,
+    reviewed_by?: string | null,
+    reviewed_at?: string | null,
+    redemption_method_account_hash?: string | null,
+    risk?: string | null,
+    related_rewards?: {
+      ids?: string[] | null,
+      count?: number | null,
+      blocked_count?: number | null,
+      aggregated_value?: number | null,
+      currency_code?: string | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`fraudReviews.list`
+
+Retrieve a paginated list of all fraud reviews. List can be filtered by status, created or redeemed at dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.tremendous.api.fraudReviews.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Offsets the returned list by the given number of records. The returned fraud reviews are ordered (and offsetted) by their redemption date (DESC). |
+| `limit` | `number` | No | Limits the number of fraud reviews listed. The default value is 10. |
+| `status` | `flagged \| blocked \| released` | No | Filters fraud reviews by status. Can be `flagged`, `blocked` or `released`. |
+| `created_at[gte]` | `string` | No | Return results where the created_at field is &gt;= to the supplied value. Expects an ISO 8601 datetime. |
+| `created_at[lte]` | `string` | No | Return results where the created_at field is &lt;= to the supplied value. Expects an ISO 8601 datetime. |
+| `redeemed_at[gte]` | `string` | No | Return results where the redeemed_at field is &gt;= the supplied value. Expects an ISO 8601 datetime. |
+| `redeemed_at[lte]` | `string` | No | Return results where the redeemed_at field is &lt;= the supplied value. Expects an ISO 8601 datetime. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  fraud_reviews?: {
+    status?: string | null,
+    reasons?: string[] | null,
+    device_id?: string | null,
+    redemption_method?: string | null,
+    redeemed_at?: string | null,
+    geo?: {
+      ip?: string | null,
+      country?: string | null,
+      city?: string | null
+    } | null,
+    reward?: {
+      id?: string | null,
+      order_id?: string | null,
+      created_at?: string | null,
+      expires_at?: string | null | null,
+      value?: {
+        denomination?: number | null,
+        currency_code?: string | null
+      } | null,
+      recipient?: {
+        name?: string | null | null,
+        email?: string | null,
+        phone?: string | null
+      } | null,
+      deliver_at?: string | null,
+      custom_fields?: {
+        id?: string | null,
+        value?: string | null | null,
+        label?: string | null
+      }[] | null,
+      delivery?: {
+        method?: string | null,
+        status?: string | null
+      } | null
+    } | null,
+    reviewed_by?: string | null,
+    reviewed_at?: string | null,
+    redemption_method_account_hash?: string | null
+  }[] | null,
+  total_count?: number | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## release
+
+`fraudReviews.release`
+
+Completes the fraud review identified by the given `id` in the URL, and releases the associated reward to the recipient.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tremendous.api.fraudReviews.release({ id: '2V3PCCL7QXDA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the reward that should be released. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  fraud_review?: {
+    status?: string | null,
+    reasons?: string[] | null,
+    device_id?: string | null,
+    redemption_method?: string | null,
+    redeemed_at?: string | null,
+    geo?: {
+      ip?: string | null,
+      country?: string | null,
+      city?: string | null
+    } | null,
+    reward?: {
+      id?: string | null,
+      order_id?: string | null,
+      created_at?: string | null,
+      expires_at?: string | null | null,
+      value?: {
+        denomination?: number | null,
+        currency_code?: string | null
+      } | null,
+      recipient?: {
+        name?: string | null | null,
+        email?: string | null,
+        phone?: string | null
+      } | null,
+      deliver_at?: string | null,
+      custom_fields?: {
+        id?: string | null,
+        value?: string | null | null,
+        label?: string | null
+      }[] | null,
+      delivery?: {
+        method?: string | null,
+        status?: string | null
+      } | null
+    } | null,
+    reviewed_by?: string | null,
+    reviewed_at?: string | null,
+    redemption_method_account_hash?: string | null,
+    risk?: string | null,
+    related_rewards?: {
+      ids?: string[] | null,
+      count?: number | null,
+      blocked_count?: number | null,
+      aggregated_value?: number | null,
+      currency_code?: string | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,113 @@
+---
+title: "Auth0 API: Tickets"
+sidebarTitle: "Tickets"
+description: "Auth0 API reference for Tickets: 2 `auth0.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Auth0 API reference](/plugins/auth0/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## emailVerification.create
+
+`tickets.emailVerification.create`
+
+Create an email verification ticket.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.auth0.api.tickets.emailVerification.create({ user_id: '5457edea1b8f22891a000004' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customDomain` | `string` | No | Custom domain to be used for this request |
+| `result_url` | `string` | No | URL the user will be redirected to in the classic Universal Login experience once the ticket is used. Cannot be specified when using client_id or organization_id. |
+| `user_id` | `string` | Yes | user_id of for whom the ticket should be created. |
+| `client_id` | `string` | No | ID of the client (application). If provided for tenants using the New Universal Login experience, the email template and UI displays application details, and the user is prompted to redirect to the application's &lt;a target='' href='https://auth0.com/docs/authenticate/login/auth0-universal-login/configure-default-login-routes#completing-the-password-reset-flow'&gt;default login route&lt;/a&gt; after the ticket is used. client_id is required to use the &lt;a target='' href='https://auth0.com/docs/customize/actions/flows-and-triggers/post-change-password-flow'&gt;Password Reset Post Challenge&lt;/a&gt; trigger. |
+| `organization_id` | `string` | No | (Optional) Organization ID – the ID of the Organization. If provided, organization parameters will be made available to the email template and organization branding will be applied to the prompt. In addition, the redirect link in the prompt will include organization_id and organization_name query string parameters. |
+| `ttl_sec` | `number` | No | Number of seconds for which the ticket is valid before expiration. If unspecified or set to 0, this value defaults to 432000 seconds (5 days). |
+| `includeEmailInRedirect` | `boolean` | No | Whether to include the email address as part of the returnUrl in the reset_email (true), or not (false). |
+| `identity` | `object` | No | This must be provided to verify primary social, enterprise and passwordless email identities. Also, is needed to verify secondary identities. |
+
+<AccordionGroup>
+<Accordion title="identity full type">
+
+```text
+{
+  user_id: string,
+  provider: ad | adfs | amazon | apple | dropbox | bitbucket | auth0-oidc | auth0 | baidu | bitly | box | custom | daccount | dwolla | email | evernote-sandbox | evernote | exact | facebook | fitbit | github | google-apps | google-oauth2 | instagram | ip | line | linkedin | oauth1 | oauth2 | office365 | oidc | okta | paypal | paypal-sandbox | pingfederate | planningcenter | salesforce-community | salesforce-sandbox | salesforce | samlp | sharepoint | shopify | shop | sms | soundcloud | thirtysevensignals | twitter | untappd | vkontakte | waad | weibo | windowslive | wordpress | yahoo | yandex,
+  connection_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket` | `string \| null` | No | URL representing the ticket. |
+
+
+
+---
+
+## passwordChange.create
+
+`tickets.passwordChange.create`
+
+Create a password change ticket.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.tickets.passwordChange.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customDomain` | `string` | No | Custom domain to be used for this request |
+| `result_url` | `string` | No | URL the user will be redirected to in the classic Universal Login experience once the ticket is used. Cannot be specified when using organization_id. May be specified together with client_id when the tenant has a custom password reset page enabled and a password-reset-post-challenge Action bound. |
+| `user_id` | `string` | No | user_id of for whom the ticket should be created. |
+| `client_id` | `string` | No | ID of the client (application). If provided for tenants using the New Universal Login experience, the email template and UI displays application details, and the user is prompted to redirect to the application's &lt;a target='' href='https://auth0.com/docs/authenticate/login/auth0-universal-login/configure-default-login-routes#completing-the-password-reset-flow'&gt;default login route&lt;/a&gt; after the ticket is used. client_id is required to use the &lt;a target='' href='https://auth0.com/docs/customize/actions/flows-and-triggers/post-change-password-flow'&gt;Password Reset Post Challenge&lt;/a&gt; trigger. |
+| `organization_id` | `string` | No | (Optional) Organization ID – the ID of the Organization. If provided, organization parameters will be made available to the email template and organization branding will be applied to the prompt. In addition, the redirect link in the prompt will include organization_id and organization_name query string parameters. |
+| `connection_id` | `string` | No | ID of the connection. If provided, allows the user to be specified using email instead of user_id. If you set this value, you must also send the email parameter. You cannot send user_id when specifying a connection_id. |
+| `email` | `string` | No | Email address of the user for whom the tickets should be created. Requires the connection_id parameter. Cannot be specified when using user_id. |
+| `ttl_sec` | `number` | No | Number of seconds for which the ticket is valid before expiration. If unspecified or set to 0, this value defaults to 432000 seconds (5 days). |
+| `mark_email_as_verified` | `boolean` | No | Whether to set the email_verified attribute to true (true) or whether it should not be updated (false). |
+| `includeEmailInRedirect` | `boolean` | No | Whether to include the email address as part of the returnUrl in the reset_email (true), or not (false). |
+| `identity` | `object` | No | The user's identity. If you set this value, you must also send the user_id parameter. |
+
+<AccordionGroup>
+<Accordion title="identity full type">
+
+```text
+{
+  user_id: string,
+  provider: auth0,
+  connection_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket` | `string \| null` | No | URL representing the ticket. |
+
+
+
+---
+

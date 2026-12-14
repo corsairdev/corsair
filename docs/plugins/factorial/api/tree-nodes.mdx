@@ -1,0 +1,78 @@
+---
+title: "Factorial API: Tree Nodes"
+sidebarTitle: "Tree Nodes"
+description: "Factorial API reference for Tree Nodes: 1 `factorial.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`treeNodes.list`
+
+Fetch Job Catalog Tree Node. For now only admins can see all the nodes' information, regular users won't have access to the nodes' information. In general there are four node types level, function, role and family. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.treeNodes.list({ node_type: 'jobcatalog_treelevel' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuids` | `string[]` | No | List of Job Catalog node UUIDs to fetch. Must reference nodes of a single type. |
+| `node_type` | `jobcatalog_treeroot \| jobcatalog_treefamily \| jobcatalog_treefunction \| jobcatalog_treerole \| jobcatalog_treelevel` | Yes | Node type scope for the query. Required with IDs, ancestor filters, or name search. Accepted values: jobcatalog_treelevel, jobcatalog_treefunction, jobcatalog_treerole, jobcatalog_treefamily. |
+| `ancestor_uuids` | `string[]` | No | Return nodes that descend from any of these ancestor UUIDs (single node type only). |
+| `include_full_path` | `boolean` | No | When true, includes each node's ordered ancestor path up to the root. |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    type?: string | null,
+    uuid?: string | null,
+    ancestor_uuid?: string | null,
+    name?: string | null,
+    description?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    full_path_to_root?: {
+      uuid?: string | null,
+      name?: string | null,
+      description?: string | null
+    }[] | null,
+    job_catalog_title?: string | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

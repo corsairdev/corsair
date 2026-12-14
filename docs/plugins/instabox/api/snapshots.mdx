@@ -1,0 +1,241 @@
+---
+title: "InstaBox API: Snapshots"
+sidebarTitle: "Snapshots"
+description: "InstaBox API reference for Snapshots: 4 `instabox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [InstaBox API reference](/plugins/instabox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`snapshots.delete`
+
+Delete a snapshot
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.instabox.api.snapshots.delete({ id: 'm_k3m7q2abx5wr4hj6zpcnfa2etd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Snapshot ID (`sn_`, or `im_` for older snapshots, + 26 lowercase base32 characters). |
+| `idempotency_key` | `string` | No | Idempotency-Key header: a retry with the same key returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+| `confirm_delete` | `string` | No | X-Confirm-Delete header: the ID or exact name of what is deleted. Left out, the plugin sends the id from the path. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Instabox accepted the call; it answered with no body. |
+
+
+
+---
+
+## files.list
+
+`snapshots.files.list`
+
+Read a file or directory of a snapshot's system files
+
+**Risk:** `read`
+
+```ts
+await corsair.instabox.api.snapshots.files.list({ id: 'm_k3m7q2abx5wr4hj6zpcnfa2etd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Snapshot ID (`sn_`, or `im_` for older snapshots, + 26 lowercase base32 characters). |
+| `path` | `string` | No | Absolute path, at most 4096 bytes (default "/"). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `binary` | `boolean \| null` | No | The file is not UTF-8 text; content is empty. |
+| `content` | `string \| null` | No | A text file's content (UTF-8). |
+| `entries` | `object[] \| null` | No | A directory's entries, directories first, then by name. |
+| `modTime` | `string \| null` | No | — |
+| `mode` | `string \| null` | No | As ls -l, for example drwxr-xr-x. |
+| `path` | `string \| null` | No | The path read, with symbolic links resolved. |
+| `size` | `number \| null` | No | Bytes; 0 for a directory. |
+| `truncated` | `boolean \| null` | No | The directory has more entries, or the file more bytes, than returned. |
+| `type` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  modTime?: string | null,
+  mode?: string | null,
+  name?: string | null,
+  size?: number | null,
+  target?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`snapshots.get`
+
+Get a snapshot of one of your orgs
+
+**Risk:** `read`
+
+```ts
+await corsair.instabox.api.snapshots.get({ id: 'm_k3m7q2abx5wr4hj6zpcnfa2etd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Snapshot ID (`sn_`, or `im_` for older snapshots, + 26 lowercase base32 characters). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | — |
+| `dataSizeBytes` | `number \| null` | No | The logical size of the storage disk (`/data`) a sandbox created from it gets, not the bytes stored (the saved data is sparse and compressed); absent for system-files-only snapshots. Sandboxes created from it get at least this much storage. |
+| `defaultSpec` | `object \| null` | No | The size a sandbox created from this snapshot gets when the create names none: with `sizeLocked`, the vCPUs and memory of the sandbox it was saved from, the only size a create from it may name; without (saved before this rule), the default size (`limits.machineSpec`, 4 vCPU / 8 GiB on api.instabox.sh); a GPU snapshot: its GPU type's size for the count, which a create may change with `gpu`. Plus the storage (`/data`) and system disk sizes the snapshot was saved with, which a created sandbox gets at least. Absent when its template is unknown. |
+| `description` | `string \| null` | No | — |
+| `error` | `string \| null` | No | Why a `failed` snapshot failed. |
+| `exclusiveBytes` | `number \| null` | No | No longer computed; servers leave it out. (Was the stored bytes only this snapshot references.) |
+| `guestUser` | `string \| null` | No | The source sandbox's Linux user (`Machine.guestUser`), which a sandbox created from this snapshot keeps unless the create names another. `dev` for snapshots of sandboxes from older templates. |
+| `id` | `string \| null` | No | `sn_...` (`im_...` for older snapshots). |
+| `model` | `string \| null` | No | The Mac model (`TemplateModel.name`) a macOS snapshot was saved on. A create from it runs there unless it names another `model` or that model is closed. |
+| `name` | `string \| null` | No | Unique among the org's live snapshots. |
+| `orgId` | `string \| null` | No | The org the snapshot belongs to (its source sandbox's). |
+| `publishedAt` | `string \| null` | No | When the visibility became community or official. |
+| `publisherLogin` | `string \| null` | No | Who shared or published it. |
+| `rootSizeBytes` | `number \| null` | No | The logical size of the system disk a sandbox created from it gets (its provisioned capacity), not the bytes stored: a snapshot is saved sparse and compressed. |
+| `sizeLocked` | `boolean \| null` | No | True for a snapshot (not of a GPU sandbox) saved since a create from a snapshot gets its source's size one to one: a create from it gets `defaultSpec`'s vCPUs and memory only (another is `400 spec_not_allowed`). Absent for older snapshots, which create at any size. |
+| `sourceMachineId` | `string \| null` | No | — |
+| `sourceSnapshotSeq` | `number \| null` | No | The source sandbox's saved state (`storage.snapshotSeq`) this snapshot was taken from; 0 for a live snapshot of a sandbox that was never stopped. |
+| `status` | `string \| null` | No | `ready` can be used. A snapshot of a running sandbox is `pending` while it uploads (its sizes are the sandbox's until then), then `ready` or `failed`. |
+| `template` | `object \| null` | No | — |
+| `visibility` | `string \| null` | No | Who can create from the snapshot (docs/community-templates.md): `private` (the default, its org's members), `community` (every signed-in account) or `official` (listed next to the built-in templates). Absent on older servers: treat as private. Handlers do not set community or official yet. |
+
+<AccordionGroup>
+<Accordion title="defaultSpec full type">
+
+```text
+{
+  gpuType?: string | null,
+  gpus?: number | null,
+  memMiB?: number | null,
+  persistentDiskGiB?: number | null,
+  rootDiskGiB?: number | null,
+  vcpus?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  digest?: string | null,
+  id?: string | null,
+  kernel?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`snapshots.list`
+
+List the snapshots of your orgs
+
+**Risk:** `read`
+
+```ts
+await corsair.instabox.api.snapshots.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `snapshots` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="snapshots full type">
+
+```text
+{
+  createdAt?: string | null,
+  dataSizeBytes?: number | null,
+  defaultSpec?: {
+    gpuType?: string | null,
+    gpus?: number | null,
+    memMiB?: number | null,
+    persistentDiskGiB?: number | null,
+    rootDiskGiB?: number | null,
+    vcpus?: number | null
+  } | null,
+  description?: string | null,
+  error?: string | null,
+  exclusiveBytes?: number | null,
+  guestUser?: string | null,
+  id?: string | null,
+  model?: string | null,
+  name?: string | null,
+  orgId?: string | null,
+  publishedAt?: string | null,
+  publisherLogin?: string | null,
+  rootSizeBytes?: number | null,
+  sizeLocked?: boolean | null,
+  sourceMachineId?: string | null,
+  sourceSnapshotSeq?: number | null,
+  status?: string | null,
+  template?: {
+    digest?: string | null,
+    id?: string | null,
+    kernel?: string | null,
+    version?: string | null
+  } | null,
+  visibility?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

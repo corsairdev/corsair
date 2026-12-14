@@ -1,0 +1,419 @@
+---
+title: "Deel API: Org Structures"
+sidebarTitle: "Org Structures"
+description: "Deel API reference for Org Structures: 8 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`orgStructures.create`
+
+Creates a new organization structure within the HRIS, returning the created record including its assigned `id` and `organization_id`. The `is_multi_select` and `enable_roles` flags on the request body control whether the structure supports multiple team assignments and role management respectively. Deel scope: organizations:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.deel.api.orgStructures.create({
+	data: {
+		name: 'Departments',
+		external_id: 'ORG-DEPT',
+		teams: [{ name: 'Engineering', external_id: 'TEAM-ENG' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string,
+  teams?: {
+    name?: string,
+    external_id?: string
+  }[],
+  external_id?: string,
+  enable_roles?: boolean,
+  is_multiple_select?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  external_id?: string | null,
+  enable_roles?: boolean | null,
+  is_multi_select?: boolean | null,
+  organization_id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`orgStructures.delete`
+
+Deletes an organization structure identified by its Deel identifier. This action is irreversible. By default the deletion is checked against profiles still assigned to the structure, and that check can be overridden to remove the structure anyway; to delete by your own external identifier, use `orgStructures.deleteByExternalId` instead. Deel scope: organizations:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deel.api.orgStructures.delete({ hris_org_structure_id: '5177ba79-47f9-588e-8eae-27746a4a53d2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hris_org_structure_id` | `string` | Yes | Org Structure |
+| `force` | `boolean` | No | Set to true to delete the structure even when profiles are still assigned to it. Defaults to false, which refuses the deletion in that case. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteByExternalId
+
+`orgStructures.deleteByExternalId`
+
+Deletes an organization structure identified by the external identifier your own system uses for it, so the Deel identifier is not needed. This action is irreversible. By default the deletion is checked against profiles still assigned to the structure, and that check can be overridden to remove it anyway; to delete by Deel identifier, use `orgStructures.delete` instead. Deel scope: organizations:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deel.api.orgStructures.deleteByExternalId({ external_id: 'EXT-ENG-001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_id` | `string` | Yes | External ID |
+| `force` | `boolean` | No | Set to true to delete the structure even when profiles are still assigned to it. Defaults to false, which refuses the deletion in that case. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`orgStructures.get`
+
+Retrieves detailed information about a specific organizational structure including its teams and roles. Deel scope: organizations:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.orgStructures.get({ hris_org_structure_id: '5177ba79-47f9-588e-8eae-27746a4a53d2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hris_org_structure_id` | `string` | Yes | HRIS Organization Structure ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  roles?: {
+    id?: number | null,
+    name?: string | null
+  }[] | null,
+  teams?: {
+  }[] | null,
+  external_id?: string | null,
+  teams_count?: number | null,
+  enable_roles?: boolean | null,
+  is_multiselect?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByExternalId
+
+`orgStructures.getByExternalId`
+
+Fetches a single organization structure, returning associated roles and teams alongside structure metadata. Deel scope: organizations:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.orgStructures.getByExternalId({ external_id: 'EXT-ENG-001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_id` | `string` | Yes | External ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  roles?: {
+    id?: number | null,
+    name?: string | null
+  }[] | null,
+  teams?: {
+  }[] | null,
+  external_id?: string | null,
+  teams_count?: number | null,
+  enable_roles?: boolean | null,
+  is_multiselect?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`orgStructures.list`
+
+Returns the organization's hierarchical structure, including departments and teams, with offset-based pagination. Deel scopes: organizations:read, worker:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.orgStructures.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Return a page of results with given number of records. |
+| `limit` | `number` | No | Return a page of results with given number of records. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  roles?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  teams?: {
+    id?: string | null,
+    name?: string | null,
+    parent?: string | null | null,
+    children?: {
+    }[] | null,
+    created_at?: string | null,
+    name_route?: string | null | null,
+    external_id?: string | null | null
+  }[] | null,
+  editable?: boolean | null,
+  created_at?: string | null,
+  external_id?: string | null | null,
+  teams_count?: number | null,
+  enable_roles?: boolean | null,
+  is_multiselect?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`orgStructures.update`
+
+Avoid this endpoint for team changes. Here a team sent with only its id is deleted, and one call can rename, move or delete many teams. Use this only for the structure name or settings, or a deliberate bulk change to the whole hierarchy. A team sent with only its id is deleted, so the call is rated destructive. Deel scope: organizations:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.orgStructures.update({
+	hris_org_structure_id: '5177ba79-47f9-588e-8eae-27746a4a53d2',
+	data: {
+		teams: [{ id: '73bd8695-a429-55c1-9beb-2f559254bdff', name: 'Platform Engineering' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hris_org_structure_id` | `string` | Yes | Org Structure |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string,
+  teams: {
+    id?: string,
+    name?: string,
+    children?: {
+      id?: string,
+      name?: string,
+      children?: {
+      }[],
+      externalId?: string | null
+    }[],
+    externalId?: string | null
+  }[],
+  external_id?: string,
+  enable_roles?: boolean,
+  is_multiselect?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateByExternalId
+
+`orgStructures.updateByExternalId`
+
+Avoid this endpoint for team changes. Here a team sent with only its id is deleted, and one call can rename, move or delete many teams. Use this only for the structure name or settings, or a deliberate bulk change to the whole hierarchy. Fields left out of the body keep their current values. A team sent with only its id is deleted, so the call is rated destructive. Deel scope: organizations:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.orgStructures.updateByExternalId({
+	external_id: 'EXT-ENG-001',
+	data: {
+		teams: [{ name: 'Data', externalId: 'TEAM-DATA' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_id` | `string` | Yes | External ID |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string,
+  teams: {
+    id?: string,
+    name?: string,
+    children?: {
+      id?: string,
+      name?: string,
+      children?: {
+      }[],
+      externalId?: string | null
+    }[],
+    externalId?: string | null
+  }[],
+  external_id?: string,
+  enable_roles?: boolean,
+  is_multiselect?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+

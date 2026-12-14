@@ -1,0 +1,161 @@
+---
+title: "Procore API: Advanced Forecasting"
+sidebarTitle: "Advanced Forecasting"
+description: "Procore API reference for Advanced Forecasting: 2 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getRowsForProject
+
+`advancedForecasting.getRowsForProject`
+
+Get Advanced Forecasting Rows of a Project. Get Advanced forecasting rows. Each page will have a maximum of 100 items. Without budget_view_id, forecast_to_complete is the stored forecast amount, so rows that use the automatic forecast method return 0.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.advancedForecasting.getRowsForProject({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `budget_view_id` | `string` | No | Unique identifier for the Budget View (also known as Budget Template). Required to return spread amount for other curves besides manual. Also required when column-based forecasting is enabled. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object[]` | No | Array structure to filter the result of the advanced forecasting endpoint Supported filter objects (with and without budget_view_id): - WBS segment item filter Structure: - id: &lt;segment_id&gt; - tier: &lt;segment_tier&gt; - type: 'segment' - values: &lt;array of segment item ids&gt; Example: `{"id": "23", tier: <segment_tier>, "type": "segment", "values": [2]}` URL example: https://app.procore.com/rest/v2.0/companies/&lt;company_id&gt;/projects/&lt;project_id&gt;/advanced_forecastings/rows?filters[][id]=23&filters[][tier]=1&filters[][type]=segment&filters[][values][]=2&page=1&per_page=100&budget_view_id=2 Supported filters only if budget_view_id is provided: - Actuals by date Structure: - id: 'date_range_for_actuals' - code: 'date_range_for_actuals' - type: 'date_range_for_actuals' - values: [`<start_date>(YYYY-MM-DD)`, `<end_date>(YYYY-MM-DD)`, `<include_actuals_without_dates (boolean)>`]. Example: `{"id": "date_range_for_actuals", "code": "date_range_for_actuals", "type": "date_range_for_actuals", "values": ["2021-01-01", "2021-01-31", false]}` URL Example: https://app.procore.com/rest/v2.0/companies/&lt;company_id&gt;/projects/&lt;project_id&gt;/advanced_forecastings/rows?filters[][code]=date_range_for_actuals&filters[][id]=date_range_for_actuals&filters[][type]=date_range_for_actuals&filters[][values][]=2021-01-01&filters[][values][]=2021-01-31&filters[][values][]=false&page=1&per_page=100&budget_view_id=2 |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  id?: string,
+  code?: string,
+  tier?: number,
+  type?: segment | forecast_start_date | date_range_for_actuals | budget_row_type,
+  values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    budget_line_item_id?: string | number | null,
+    wbs_code_id?: string | number | null,
+    start_date?: string | number | null,
+    end_date?: string | number | null,
+    curve?: string | null,
+    forecast_to_complete?: number | string | null,
+    periods?: {
+      period_date?: string | number | null,
+      amount?: number | string | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateRows
+
+`advancedForecasting.updateRows`
+
+Update Advanced Forecasting Rows, matched by `wbs_code_id` (at most 100 rows per request). Sending `forecast_to_complete` saves the row's forecast as a lump sum and deletes its manual forecast line items. When `async: true` and Budget Columns 2.0 is enabled, the response is `202 Accepted` with a single `receipt_id` that the client should use to poll `Check confirm budget version` API before re-fetching budget data. When `async: false` (default) or Budget Columns 2.0 is disabled, the response is `200 OK` with the updated rows.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.advancedForecasting.updateRows({ company_id: '8', project_id: '6778', budget_view_id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `async` | `boolean` | No | Request asynchronous processing. When `true`, Budget Columns 2.0 must be enabled or the request will return `422`. On success returns `202 Accepted` with a single `receipt_id` that the client should use to poll `Check confirm budget version` API before re-fetching budget data. |
+| `budget_view_id` | `string` | No | ID of the Budget View (also known as Budget Template), used to scope the update to the correct spreadable column. When column-based forecasting is enabled, it is required on every request; requests without it return 422. Integer IDs are also accepted. |
+| `forecasting_rows` | `object[]` | No | Rows to update, at most 100 per request. Required. |
+
+<AccordionGroup>
+<Accordion title="forecasting_rows full type">
+
+```text
+{
+  budget_line_item_id?: string,
+  wbs_code_id: string,
+  start_date?: string,
+  end_date?: string,
+  curve?: bell | back_loaded | front_loaded | linear | manual,
+  forecast_to_complete?: number,
+  periods?: {
+    period_date: string,
+    amount?: number,
+    percentage?: number
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    budget_line_item_id?: string | number | null,
+    wbs_code_id?: string | number | null,
+    start_date?: string | number | null,
+    end_date?: string | number | null,
+    curve?: string | null,
+    forecast_to_complete?: number | string | null,
+    periods?: {
+      period_date?: string | number | null,
+      amount?: number | string | null
+    }[] | null
+  }[] | null
+} | {
+  data?: {
+    receipt_id?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

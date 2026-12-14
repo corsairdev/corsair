@@ -1,0 +1,636 @@
+---
+title: "Pylon API: Messages"
+sidebarTitle: "Messages"
+description: "Pylon API reference for Messages: 7 `pylon.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pylon API reference](/plugins/pylon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addReaction
+
+`messages.addReaction`
+
+Add a reaction to a message. Adds an emoji reaction to a message as the API token's user. Works on internal notes and internal thread messages, and on messages from Slack, Discord, Telegram, Google Chat, and Microsoft Teams channels, where the reaction is also added in that channel. Adding a reaction the user has already added does nothing. Reactions on channel messages appear in the response's reactions once the channel confirms them, which can take a few seconds. Reacting to an internal note requires permission to send internal notes; reacting to any other message requires issue write access. On a Slack, Discord, Telegram, Google Chat or Microsoft Teams message the reaction is also added in that channel. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pylon.api.messages.addReaction({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d', message_id: 'a1c3e5f7-9b0d-4f2a-8c4e-6a8b0c2d4e6f', name: 'eyes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID or number of the issue that the message belongs to. |
+| `message_id` | `string` | Yes | The ID of the message to react to. |
+| `name` | `string` | Yes | The emoji name without colons, as Slack names it, such as "eyes" or "white_check_mark". Slack workspace custom emoji names are accepted too. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  author?: {
+    avatar_url?: string | null,
+    contact?: {
+      email?: string | null,
+      id?: string | null
+    } | null,
+    name?: string | null,
+    user?: {
+      email?: string | null,
+      id?: string | null
+    } | null
+  } | null | null,
+  author_unverified?: boolean | null,
+  email_info?: {
+    bcc_emails?: string[] | null | null,
+    cc_emails?: string[] | null | null,
+    from_email?: string | null,
+    message_id?: string | null,
+    opens?: {
+      email?: string | null,
+      time?: string | null
+    }[] | null | null,
+    sender_authentication_status?: string | null,
+    to_emails?: string[] | null | null
+  } | null,
+  file_urls?: string[] | null,
+  google_chat_info?: {
+    message_id?: string | null,
+    space_id?: string | null,
+    thread_id?: string | null
+  } | null,
+  has_full_body?: boolean | null,
+  id?: string | null,
+  is_private?: boolean | null,
+  message_html?: string | null,
+  microsoft_teams_info?: {
+    channel_id?: string | null,
+    message_id?: string | null,
+    permalink?: string | null,
+    team_id?: string | null
+  } | null,
+  reactions?: {
+    count?: number | null,
+    name?: string | null
+  }[] | null | null,
+  slack_info?: {
+    channel_id?: string | null,
+    message_ts?: string | null,
+    permalink?: string | null,
+    thread_ts?: string | null
+  } | null,
+  source?: string | null,
+  thread_id?: string | null,
+  timestamp?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`messages.delete`
+
+Delete a message. Permanently deletes a message from an issue and its connected external system. Pylon allows 30 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pylon.api.messages.delete({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d', message_id: 'a1c3e5f7-9b0d-4f2a-8c4e-6a8b0c2d4e6f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the issue that the message belongs to. |
+| `message_id` | `string` | Yes | The ID of the message to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+
+
+---
+
+## get
+
+`messages.get`
+
+Get a message on an issue. Returns a single message. When has_full_body is true, full_message_html contains the full original email, including quoted history and any answers typed inline inside it that message_html omits. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.messages.get({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d', message_id: 'a1c3e5f7-9b0d-4f2a-8c4e-6a8b0c2d4e6f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the issue that the message belongs to. |
+| `message_id` | `string` | Yes | The top-level Pylon message ID, from the `id` field returned by GET /issues/&#123;id&#125;/messages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  author?: {
+    avatar_url?: string | null,
+    contact?: {
+      email?: string | null,
+      id?: string | null
+    } | null,
+    name?: string | null,
+    user?: {
+      email?: string | null,
+      id?: string | null
+    } | null
+  } | null | null,
+  author_unverified?: boolean | null,
+  email_info?: {
+    bcc_emails?: string[] | null | null,
+    cc_emails?: string[] | null | null,
+    from_email?: string | null,
+    message_id?: string | null,
+    opens?: {
+      email?: string | null,
+      time?: string | null
+    }[] | null | null,
+    sender_authentication_status?: string | null,
+    to_emails?: string[] | null | null
+  } | null,
+  file_urls?: string[] | null,
+  full_message_html?: string | null,
+  google_chat_info?: {
+    message_id?: string | null,
+    space_id?: string | null,
+    thread_id?: string | null
+  } | null,
+  has_full_body?: boolean | null,
+  id?: string | null,
+  is_private?: boolean | null,
+  message_html?: string | null,
+  microsoft_teams_info?: {
+    channel_id?: string | null,
+    message_id?: string | null,
+    permalink?: string | null,
+    team_id?: string | null
+  } | null,
+  reactions?: {
+    count?: number | null,
+    name?: string | null
+  }[] | null | null,
+  slack_info?: {
+    channel_id?: string | null,
+    message_ts?: string | null,
+    permalink?: string | null,
+    thread_ts?: string | null
+  } | null,
+  source?: string | null,
+  thread_id?: string | null,
+  timestamp?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`messages.list`
+
+Get messages on an issue. Returns messages for the specified issue, including replies and internal notes, ordered from oldest to newest. Set public_only=true to exclude internal notes and hidden messages and remove internal metadata. This option does not authenticate a customer or apply customer-portal access rules. To post a reply, use the message's top-level id—not thread_id or email_info.message_id. To post an internal note, use an internal thread's thread_id or an internal note's top-level id. Omit both limit and cursor to return all messages; when cursor is provided without limit, the page size defaults to 100. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.messages.list({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the issue to fetch messages for. |
+| `cursor` | `string` | No | The cursor to use for pagination. |
+| `limit` | `number` | No | The number of messages to fetch. Must be greater than 0 and at most 1000. If omitted, all messages are returned for backward compatibility. |
+| `public_only` | `boolean` | No | Return only customer-visible messages, excluding internal notes and hidden messages. Clears BCC recipients, email-open tracking, Slack, Microsoft Teams, and Google Chat metadata, internal thread IDs, and the author's internal user email. Defaults to false. This does not enforce a portal visitor's ticket access or portal identity settings; callers must authorize their customers separately. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The data payload of the response. |
+| `pagination` | `object \| null` | No | Pagination information for list responses. Absent when there are no more results. |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  author?: {
+    avatar_url?: string | null,
+    contact?: {
+      email?: string | null,
+      id?: string | null
+    } | null,
+    name?: string | null,
+    user?: {
+      email?: string | null,
+      id?: string | null
+    } | null
+  } | null | null,
+  author_unverified?: boolean | null,
+  email_info?: {
+    bcc_emails?: string[] | null | null,
+    cc_emails?: string[] | null | null,
+    from_email?: string | null,
+    message_id?: string | null,
+    opens?: {
+      email?: string | null,
+      time?: string | null
+    }[] | null | null,
+    sender_authentication_status?: string | null,
+    to_emails?: string[] | null | null
+  } | null,
+  file_urls?: string[] | null,
+  google_chat_info?: {
+    message_id?: string | null,
+    space_id?: string | null,
+    thread_id?: string | null
+  } | null,
+  has_full_body?: boolean | null,
+  id?: string | null,
+  is_private?: boolean | null,
+  message_html?: string | null,
+  microsoft_teams_info?: {
+    channel_id?: string | null,
+    message_id?: string | null,
+    permalink?: string | null,
+    team_id?: string | null
+  } | null,
+  reactions?: {
+    count?: number | null,
+    name?: string | null
+  }[] | null | null,
+  slack_info?: {
+    channel_id?: string | null,
+    message_ts?: string | null,
+    permalink?: string | null,
+    thread_ts?: string | null
+  } | null,
+  source?: string | null,
+  thread_id?: string | null,
+  timestamp?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  has_next_page?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## redact
+
+`messages.redact`
+
+Redact a message. Permanently replaces a message's stored content with redacted_body_message and optionally deletes its attachments. This action cannot be undone. When omitted, redacted_body_message defaults to "This message has been redacted." and redact_attachments defaults to true. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pylon.api.messages.redact({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d', message_id: 'a1c3e5f7-9b0d-4f2a-8c4e-6a8b0c2d4e6f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the issue that the message belongs to. |
+| `message_id` | `string` | Yes | The ID of the message to redact. |
+| `redact_attachments` | `boolean` | No | Whether to permanently delete the message's attachments. Defaults to true. |
+| `redacted_body_message` | `string` | No | Replacement message body in HTML. The caller is responsible for replacing any sensitive portions. Defaults to "This message has been redacted." |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  author?: {
+    avatar_url?: string | null,
+    contact?: {
+      email?: string | null,
+      id?: string | null
+    } | null,
+    name?: string | null,
+    user?: {
+      email?: string | null,
+      id?: string | null
+    } | null
+  } | null | null,
+  author_unverified?: boolean | null,
+  email_info?: {
+    bcc_emails?: string[] | null | null,
+    cc_emails?: string[] | null | null,
+    from_email?: string | null,
+    message_id?: string | null,
+    opens?: {
+      email?: string | null,
+      time?: string | null
+    }[] | null | null,
+    sender_authentication_status?: string | null,
+    to_emails?: string[] | null | null
+  } | null,
+  file_urls?: string[] | null,
+  google_chat_info?: {
+    message_id?: string | null,
+    space_id?: string | null,
+    thread_id?: string | null
+  } | null,
+  has_full_body?: boolean | null,
+  id?: string | null,
+  is_private?: boolean | null,
+  message_html?: string | null,
+  microsoft_teams_info?: {
+    channel_id?: string | null,
+    message_id?: string | null,
+    permalink?: string | null,
+    team_id?: string | null
+  } | null,
+  reactions?: {
+    count?: number | null,
+    name?: string | null
+  }[] | null | null,
+  slack_info?: {
+    channel_id?: string | null,
+    message_ts?: string | null,
+    permalink?: string | null,
+    thread_ts?: string | null
+  } | null,
+  source?: string | null,
+  thread_id?: string | null,
+  timestamp?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeReaction
+
+`messages.removeReaction`
+
+Remove a reaction from a message. Removes the API token's user's emoji reaction from a message, and from its channel for channel messages. Removing a reaction the user hasn't added does nothing. Removing a reaction needs the same permissions as adding it. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pylon.api.messages.removeReaction({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d', message_id: 'a1c3e5f7-9b0d-4f2a-8c4e-6a8b0c2d4e6f', name: 'eyes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID or number of the issue that the message belongs to. |
+| `message_id` | `string` | Yes | The ID of the message to remove the reaction from. |
+| `name` | `string` | Yes | The emoji name without colons, such as "eyes". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  author?: {
+    avatar_url?: string | null,
+    contact?: {
+      email?: string | null,
+      id?: string | null
+    } | null,
+    name?: string | null,
+    user?: {
+      email?: string | null,
+      id?: string | null
+    } | null
+  } | null | null,
+  author_unverified?: boolean | null,
+  email_info?: {
+    bcc_emails?: string[] | null | null,
+    cc_emails?: string[] | null | null,
+    from_email?: string | null,
+    message_id?: string | null,
+    opens?: {
+      email?: string | null,
+      time?: string | null
+    }[] | null | null,
+    sender_authentication_status?: string | null,
+    to_emails?: string[] | null | null
+  } | null,
+  file_urls?: string[] | null,
+  google_chat_info?: {
+    message_id?: string | null,
+    space_id?: string | null,
+    thread_id?: string | null
+  } | null,
+  has_full_body?: boolean | null,
+  id?: string | null,
+  is_private?: boolean | null,
+  message_html?: string | null,
+  microsoft_teams_info?: {
+    channel_id?: string | null,
+    message_id?: string | null,
+    permalink?: string | null,
+    team_id?: string | null
+  } | null,
+  reactions?: {
+    count?: number | null,
+    name?: string | null
+  }[] | null | null,
+  slack_info?: {
+    channel_id?: string | null,
+    message_ts?: string | null,
+    permalink?: string | null,
+    thread_ts?: string | null
+  } | null,
+  source?: string | null,
+  thread_id?: string | null,
+  timestamp?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`messages.update`
+
+Edit a message. Replaces the body of a message and syncs the edit to its connected channel (Slack, Microsoft Teams, Discord, Google Chat, Telegram, or the chat widget). Only messages authored by the API token's user can be edited. Emails, customer messages, and redacted messages cannot be edited. Callers without issue write access can edit only their own internal notes. The edit is synced to the message's channel (Slack, Microsoft Teams, Discord, Google Chat, Telegram or the chat widget), where the customer sees it. Pylon allows 30 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pylon.api.messages.update({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d', message_id: 'a1c3e5f7-9b0d-4f2a-8c4e-6a8b0c2d4e6f', body_html: '<p>Thanks for the report. We can reproduce the export failure and are working on a fix.</p>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the issue that the message belongs to. |
+| `message_id` | `string` | Yes | The ID of the message to edit. |
+| `body_html` | `string` | Yes | The new message body in HTML. Replaces the existing body. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  author?: {
+    avatar_url?: string | null,
+    contact?: {
+      email?: string | null,
+      id?: string | null
+    } | null,
+    name?: string | null,
+    user?: {
+      email?: string | null,
+      id?: string | null
+    } | null
+  } | null | null,
+  author_unverified?: boolean | null,
+  email_info?: {
+    bcc_emails?: string[] | null | null,
+    cc_emails?: string[] | null | null,
+    from_email?: string | null,
+    message_id?: string | null,
+    opens?: {
+      email?: string | null,
+      time?: string | null
+    }[] | null | null,
+    sender_authentication_status?: string | null,
+    to_emails?: string[] | null | null
+  } | null,
+  file_urls?: string[] | null,
+  google_chat_info?: {
+    message_id?: string | null,
+    space_id?: string | null,
+    thread_id?: string | null
+  } | null,
+  has_full_body?: boolean | null,
+  id?: string | null,
+  is_private?: boolean | null,
+  message_html?: string | null,
+  microsoft_teams_info?: {
+    channel_id?: string | null,
+    message_id?: string | null,
+    permalink?: string | null,
+    team_id?: string | null
+  } | null,
+  reactions?: {
+    count?: number | null,
+    name?: string | null
+  }[] | null | null,
+  slack_info?: {
+    channel_id?: string | null,
+    message_ts?: string | null,
+    permalink?: string | null,
+    thread_ts?: string | null
+  } | null,
+  source?: string | null,
+  thread_id?: string | null,
+  timestamp?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

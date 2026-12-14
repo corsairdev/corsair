@@ -1,0 +1,190 @@
+---
+title: "HTML/CSS to Image API: Api Keys"
+sidebarTitle: "Api Keys"
+description: "HTML/CSS to Image API reference for Api Keys: 4 `htmlcsstoimage.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HTML/CSS to Image API reference](/plugins/htmlcsstoimage/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`apiKeys.delete`
+
+Disables the API key; it is not permanently deleted. The caller must be able to grant all of the key's existing permissions. The key remains retrievable and appears in list results with include_disabled=true. It can be re-enabled through update, subject to permission checks. Deleting an already disabled key succeeds when authorized. Use id, not api_id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.htmlcsstoimage.api.apiKeys.delete({ id: 'example_key_id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HtmlCssToImage accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`apiKeys.get`
+
+Returns the key's metadata and permissions, including for disabled keys. Does not return the secret. Use id, not api_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.htmlcsstoimage.api.apiKeys.get({ id: 'example_key_id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID used to retrieve, update, or delete this API key. |
+| `api_id` | `string \| null` | No | API ID used as the username when authenticating API requests. |
+| `name` | `string \| null` | No | Display name for the key. |
+| `description` | `string \| null \| null` | No | Description of the key's purpose, if provided. |
+| `enabled` | `boolean \| null` | No | Whether the key is enabled. |
+| `all_future_permissions` | `boolean \| null` | No | Whether the key automatically receives all current and future permissions. |
+| `permissions` | `string[] \| null` | No | — |
+| `created_at` | `string \| null` | No | When the key was created, in UTC. |
+| `updated_at` | `string \| null` | No | When the key was last updated, in UTC. |
+
+
+
+---
+
+## list
+
+`apiKeys.list`
+
+Returns keys in descending creation order. Disabled keys are excluded unless include_disabled=true. with_permission filters use all-of matching. Follow pagination.next_page_start until null. Secrets are never returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.htmlcsstoimage.api.apiKeys.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string` | No | Maximum number of keys to return, from 1 to 100. Defaults to 10. |
+| `page_start` | `string` | No | pagination.next_page_start from the previous response. Omit for the first page. |
+| `include_disabled` | `boolean` | No | Include disabled keys. Defaults to false. |
+| `with_permission` | `(api_keys:create_update \| api_keys:delete \| api_keys:read \| assets:create_update \| assets:delete \| assets:read \| debugs:create \| debugs:read \| images:create \| images:delete \| images:read \| images:store \| og_configs:create_update \| og_configs:delete \| og_configs:read \| proxies:create_update \| proxies:delete \| proxies:read \| storage_destinations:create_update \| storage_destinations:delete \| storage_destinations:read \| templates:create_update \| templates:delete \| templates:read \| usage:read \| webhooks:create_update \| webhooks:delete \| webhooks:read)[]` | No | Return keys allowing every specified permission, including wildcard grants. Repeat this query parameter for multiple permissions; do not separate names with spaces or commas. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  api_id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  enabled?: boolean | null,
+  all_future_permissions?: boolean | null,
+  permissions?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_page_start?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`apiKeys.update`
+
+Replaces the key's name, description, disabled state, and permissions. The caller must be able to grant both the existing and requested permissions. This also applies when disabling or re-enabling a key. Does not rotate or return the secret. Use id, not api_id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.htmlcsstoimage.api.apiKeys.update({
+	name: 'Production renderer',
+	description: 'Image generation for the website',
+	disabled: false,
+	all_future_permissions: false,
+	permissions: ['images:create', 'images:store', 'usage:read'],
+	id: 'example_key_id',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | Display name for the key, up to 255 characters. Omitted, null, or blank names use Key created YYYY-MM-DD HH:mm:ss, based on the key's original creation time in UTC. |
+| `description` | `string \| null` | No | Optional description of the key's purpose, up to 2000 characters. Omitted, null, or blank clears the description. |
+| `disabled` | `boolean` | No | Whether the key is disabled. Disabled keys cannot authenticate requests. Defaults to false. |
+| `all_future_permissions` | `boolean` | No | Grant all current and future permissions. Only callers with this authority can enable it. Defaults to false. |
+| `permissions` | `(api_keys:create_update \| api_keys:delete \| api_keys:read \| assets:create_update \| assets:delete \| assets:read \| debugs:create \| debugs:read \| images:create \| images:delete \| images:read \| images:store \| og_configs:create_update \| og_configs:delete \| og_configs:read \| proxies:create_update \| proxies:delete \| proxies:read \| storage_destinations:create_update \| storage_destinations:delete \| storage_destinations:read \| templates:create_update \| templates:delete \| templates:read \| usage:read \| webhooks:create_update \| webhooks:delete \| webhooks:read)[]` | Yes | Complete list of current permissions to grant, for example images:create or templates:read. Ignored when all_future_permissions is true; supply an empty array in that case. Otherwise, an empty array grants no product permissions. Permissions cannot exceed the caller's authority. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID used to retrieve, update, or delete this API key. |
+| `api_id` | `string \| null` | No | API ID used as the username when authenticating API requests. |
+| `name` | `string \| null` | No | Display name for the key. |
+| `description` | `string \| null \| null` | No | Description of the key's purpose, if provided. |
+| `enabled` | `boolean \| null` | No | Whether the key is enabled. |
+| `all_future_permissions` | `boolean \| null` | No | Whether the key automatically receives all current and future permissions. |
+| `permissions` | `string[] \| null` | No | — |
+| `created_at` | `string \| null` | No | When the key was created, in UTC. |
+| `updated_at` | `string \| null` | No | When the key was last updated, in UTC. |
+
+
+
+---
+

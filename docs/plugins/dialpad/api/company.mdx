@@ -1,0 +1,317 @@
+---
+title: "Dialpad API: Company"
+sidebarTitle: "Company"
+description: "Dialpad API reference for Company: 6 `dialpad.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dialpad API reference](/plugins/dialpad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`company.get`
+
+Company -- Get. Gets company information: name, primary office, admin contact, plan state and billing address. Rate limit: 1200 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.company.get({  });
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_type` | `enterprise \| free \| pro \| standard \| string \| null` | No | — |
+| `admin_email` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `office_count` | `number \| string \| null` | No | — |
+| `settings` | `object` | No | — |
+| `state` | `active \| cancelled \| deleted \| pending \| suspended \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  allow_ai_training?: boolean | null,
+  has_callai?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get_ai_settings
+
+`company.get_ai_settings`
+
+Company -- Get AI Settings. Gets the company-level AI settings: whether Call AI is enabled and whether the company allows its data to be used for AI training. Rate limit: 1200 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.company.get_ai_settings({  });
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allow_ai_training` | `boolean \| null` | No | — |
+| `enable_ai` | `boolean \| null` | No | — |
+
+
+
+---
+
+## sms_opt_out
+
+`company.sms_opt_out`
+
+Company -- Get SMS Opt-out List. Lists the external phone numbers that have opted out of (or back in to) SMS from this company, filtered by opt-out state and optionally by A2P campaign. Use this before sending SMS to confirm a recipient has not opted out. Requires a company admin API key. Rate limit: 250 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.company.sms_opt_out({ path: {"id":"sample-value"}, query: {"opt_out_state":"opted_back_in"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  a2p_campaign_id?: number | string,
+  cursor?: string,
+  opt_out_state: opted_back_in | opted_out
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  date?: number | string | null,
+  external_endpoint: string,
+  opt_out_scope_info?: {
+    opt_out_scope_level: a2p_campaign | company | string,
+    scope_id: number | string
+  },
+  opt_out_state: opted_back_in | opted_out | string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`company.update`
+
+Company -- Update. Updates the company's name. For a company with a single office, the office is renamed too. Only an admin of the company acting as a user can call this: a missing user credential gets a 401, and a user who is not an admin of this company gets a 403. Rate limit: 1200 per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.dialpad.api.company.update({ body: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_type` | `enterprise \| free \| pro \| standard \| string \| null` | No | — |
+| `admin_email` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `office_count` | `number \| string \| null` | No | — |
+| `settings` | `object` | No | — |
+| `state` | `active \| cancelled \| deleted \| pending \| suspended \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  allow_ai_training?: boolean | null,
+  has_callai?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update_ai_settings
+
+`company.update_ai_settings`
+
+Company -- Update AI Settings. Updates the company-level AI settings, and syncs the change to the enterprise the same way the admin portal does. Settings that are omitted are left unchanged, and a setting cannot be cleared, so an explicit null is rejected with a 400, as is a request that sets nothing. A company-level API key can call this without a user credential. Any other caller must be a company admin, the admin of a single-office company, or have write access to AI settings: a missing user credential gets a 401, and any other caller gets a 403. Rate limit: 1200 per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.dialpad.api.company.update_ai_settings({ body: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  allow_ai_training?: boolean | null,
+  enable_ai?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allow_ai_training` | `boolean \| null` | No | — |
+| `enable_ai` | `boolean \| null` | No | — |
+
+
+
+---
+
+## update_settings
+
+`company.update_settings`
+
+Company -- Update Settings. Updates company settings. Requires a company admin API key. Rate limit: 1200 per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.dialpad.api.company.update_settings({ query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  has_callai?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_type` | `enterprise \| free \| pro \| standard \| string \| null` | No | — |
+| `admin_email` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `office_count` | `number \| string \| null` | No | — |
+| `settings` | `object` | No | — |
+| `state` | `active \| cancelled \| deleted \| pending \| suspended \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  allow_ai_training?: boolean | null,
+  has_callai?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

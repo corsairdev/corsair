@@ -1,0 +1,526 @@
+---
+title: "ConfigCat API: Products"
+sidebarTitle: "Products"
+description: "ConfigCat API reference for Products: 11 `configcat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ConfigCat API reference](/plugins/configcat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`products.create`
+
+Creates a new Product in a specified Organization identified by the `organizationId` parameter, which can be obtained from the List Organizations endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.configcat.api.products.create({ organizationId: '4f5a6b7c-8d9e-4fa0-b1c2-d3e4f5a6b7c8', name: 'Checkout', description: 'Flags owned by the checkout team' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | The identifier of the Organization. |
+| `name` | `string` | Yes | The name of the Product. |
+| `description` | `string \| null` | No | The description of the Product. |
+| `order` | `number \| null` | No | The order of the Product represented on the ConfigCat Dashboard. Determined from an ascending sequence of integers. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `object \| null` | No | Details of the Organization. |
+| `productId` | `string \| null` | No | Identifier of the Product. |
+| `name` | `string \| null` | No | Name of the Product. |
+| `description` | `string \| null \| null` | No | Description of the Product. |
+| `order` | `number \| null` | No | The order of the Product represented on the ConfigCat Dashboard. Determined from an ascending sequence of integers. |
+| `reasonRequired` | `boolean \| null` | No | Determines whether a mandatory reason must be given every time when the Feature Flags or Settings within a Product are saved. |
+| `approveRequired` | `boolean \| null` | No | Determines whether changes must be approved before they are applied within a Product. |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  organizationId?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`products.delete`
+
+Removes a Product identified by the `productId` parameter.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.configcat.api.products.delete({ productId: '1c2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | The identifier of the Product. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ConfigCat accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`products.get`
+
+Returns the metadata of a Product identified by the `productId`.
+
+**Risk:** `read`
+
+```ts
+await corsair.configcat.api.products.get({ productId: '1c2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | The identifier of the Product. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `object \| null` | No | Details of the Organization. |
+| `productId` | `string \| null` | No | Identifier of the Product. |
+| `name` | `string \| null` | No | Name of the Product. |
+| `description` | `string \| null \| null` | No | Description of the Product. |
+| `order` | `number \| null` | No | The order of the Product represented on the ConfigCat Dashboard. Determined from an ascending sequence of integers. |
+| `reasonRequired` | `boolean \| null` | No | Determines whether a mandatory reason must be given every time when the Feature Flags or Settings within a Product are saved. |
+| `approveRequired` | `boolean \| null` | No | Determines whether changes must be approved before they are applied within a Product. |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  organizationId?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invitations.list
+
+`products.invitations.list`
+
+Returns the list of pending invitations within the given Product identified by the `productId` parameter.
+
+**Risk:** `read`
+
+```ts
+await corsair.configcat.api.products.invitations.list({ productId: '1c2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | The identifier of the Product. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  invitationId?: string | null,
+  email?: string | null,
+  permissionGroupId?: number | null,
+  createdAt?: string | null,
+  expired?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`products.list`
+
+Returns the list of the Products that belongs to the user.
+
+**Risk:** `read`
+
+```ts
+await corsair.configcat.api.products.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  organization?: {
+    organizationId?: string | null,
+    name?: string | null
+  } | null,
+  productId?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  order?: number | null,
+  reasonRequired?: boolean | null,
+  approveRequired?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## members.delete
+
+`products.members.delete`
+
+Removes a Member identified by the `userId` from the given Product identified by the `productId` parameter.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.configcat.api.products.members.delete({ productId: '1c2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6', userId: 'a3f9c2d1e8b74f60' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | The identifier of the Product. |
+| `userId` | `string` | Yes | The identifier of the Member. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ConfigCat accepted the call; it answered with no body. |
+
+
+
+---
+
+## members.invite
+
+`products.members.invite`
+
+Invites people to a product by email. ConfigCat emails each address an invitation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.configcat.api.products.members.invite({
+	productId: '1c2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6',
+	emails: ['ada@acme.com'],
+	permissionGroupId: 30218,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | The identifier of the Product. |
+| `emails` | `string[]` | Yes | List of email addresses to invite. |
+| `permissionGroupId` | `number` | Yes | Identifier of the Permission Group to where the invited users should be added. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ConfigCat accepted the call; it answered with no body. |
+
+
+
+---
+
+## members.list
+
+`products.members.list`
+
+Returns the list of Members that belongs to the given Product, identified by the `productId` parameter.
+
+**Risk:** `read`
+
+```ts
+await corsair.configcat.api.products.members.list({ productId: '1c2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | The identifier of the Product. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  userId?: string | null,
+  productId?: string | null,
+  permissionGroupId?: number | null,
+  fullName?: string | null,
+  email?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## preferences.get
+
+`products.preferences.get`
+
+Returns the preferences of a Product identified by the `productId`.
+
+**Risk:** `read`
+
+```ts
+await corsair.configcat.api.products.preferences.get({ productId: '1c2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | The identifier of the Product. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reasonRequired` | `boolean \| null` | No | Indicates that a mandatory note required for saving and publishing. |
+| `keyGenerationMode` | `string \| null` | No | Determines the Feature Flag key generation mode. |
+| `showVariationId` | `boolean \| null` | No | Indicates whether a variation ID's must be shown on the ConfigCat Dashboard. |
+| `reasonRequiredEnvironments` | `object[] \| null` | No | List of Environments where mandatory note must be set before saving and publishing. |
+| `mandatorySettingHint` | `boolean \| null` | No | Indicates whether Feature flags and Settings must have a hint. |
+| `approveRequired` | `boolean \| null` | No | Indicates that a mandatory approval is required for saving and publishing. |
+| `approveRequiredEnvironments` | `object[] \| null` | No | List of Environments where mandatory approval must be given before changes are applied. |
+
+<AccordionGroup>
+<Accordion title="reasonRequiredEnvironments full type">
+
+```text
+{
+  environmentId?: string | null,
+  reasonRequired?: boolean | null,
+  environmentName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="approveRequiredEnvironments full type">
+
+```text
+{
+  environmentId?: string | null,
+  approveRequired?: boolean | null,
+  environmentName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## preferences.update
+
+`products.preferences.update`
+
+Updates the preferences of a Product identified by the `productId` parameter.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.configcat.api.products.preferences.update({ productId: '1c2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6', reasonRequired: true, mandatorySettingHint: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | The identifier of the Product. |
+| `reasonRequired` | `boolean \| null` | No | Indicates that a mandatory note is required for saving and publishing. |
+| `keyGenerationMode` | `camelCase \| lowerCase \| upperCase \| pascalCase \| kebabCase \| null` | No | Determines the Feature Flag key generation mode. |
+| `showVariationId` | `boolean \| null` | No | Indicates whether a variation ID's must be shown on the ConfigCat Dashboard. |
+| `mandatorySettingHint` | `boolean \| null` | No | Indicates whether Feature flags and Settings must have a hint. |
+| `reasonRequiredEnvironments` | `object[] \| null` | No | List of Environments where mandatory note must be set before saving and publishing. |
+| `approveRequired` | `boolean \| null` | No | Indicates that a mandatory approval is required before changes are applied. |
+| `approveRequiredEnvironments` | `object[] \| null` | No | List of Environments where mandatory approval must be given before changes are applied. |
+
+<AccordionGroup>
+<Accordion title="reasonRequiredEnvironments full type">
+
+```text
+{
+  environmentId?: string,
+  reasonRequired?: boolean
+}[] | null
+```
+</Accordion>
+
+<Accordion title="approveRequiredEnvironments full type">
+
+```text
+{
+  environmentId?: string,
+  approveRequired?: boolean
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reasonRequired` | `boolean \| null` | No | Indicates that a mandatory note required for saving and publishing. |
+| `keyGenerationMode` | `string \| null` | No | Determines the Feature Flag key generation mode. |
+| `showVariationId` | `boolean \| null` | No | Indicates whether a variation ID's must be shown on the ConfigCat Dashboard. |
+| `reasonRequiredEnvironments` | `object[] \| null` | No | List of Environments where mandatory note must be set before saving and publishing. |
+| `mandatorySettingHint` | `boolean \| null` | No | Indicates whether Feature flags and Settings must have a hint. |
+| `approveRequired` | `boolean \| null` | No | Indicates that a mandatory approval is required for saving and publishing. |
+| `approveRequiredEnvironments` | `object[] \| null` | No | List of Environments where mandatory approval must be given before changes are applied. |
+
+<AccordionGroup>
+<Accordion title="reasonRequiredEnvironments full type">
+
+```text
+{
+  environmentId?: string | null,
+  reasonRequired?: boolean | null,
+  environmentName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="approveRequiredEnvironments full type">
+
+```text
+{
+  environmentId?: string | null,
+  approveRequired?: boolean | null,
+  environmentName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`products.update`
+
+Updates a Product identified by the `productId` parameter.
+
+**Risk:** `write`
+
+```ts
+await corsair.configcat.api.products.update({ productId: '1c2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6', name: 'Checkout', description: 'Flags owned by the checkout and payments teams' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | The identifier of the Product. |
+| `name` | `string \| null` | No | The name of the Product. |
+| `description` | `string \| null` | No | The description of the Product. |
+| `order` | `number \| null` | No | The order of the Product represented on the ConfigCat Dashboard. Determined from an ascending sequence of integers. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `object \| null` | No | Details of the Organization. |
+| `productId` | `string \| null` | No | Identifier of the Product. |
+| `name` | `string \| null` | No | Name of the Product. |
+| `description` | `string \| null \| null` | No | Description of the Product. |
+| `order` | `number \| null` | No | The order of the Product represented on the ConfigCat Dashboard. Determined from an ascending sequence of integers. |
+| `reasonRequired` | `boolean \| null` | No | Determines whether a mandatory reason must be given every time when the Feature Flags or Settings within a Product are saved. |
+| `approveRequired` | `boolean \| null` | No | Determines whether changes must be approved before they are applied within a Product. |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  organizationId?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

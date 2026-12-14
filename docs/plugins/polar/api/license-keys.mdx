@@ -1,0 +1,745 @@
+---
+title: "Polar API: License Keys"
+sidebarTitle: "License Keys"
+description: "Polar API reference for License Keys: 8 `polar.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Polar API reference](/plugins/polar/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`licenseKeys.activate`
+
+Activates an instance of a license key (label, conditions, meta) and returns the activation; it fails when the key has no activations left. Body: key (required), organization_id (required), label (required), conditions, meta. Scope: license_keys:write. Uses up one of the key's activations: the instance validates from then on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polar.api.licenseKeys.activate({ key: 'PRO-5C1B8F2E-9A4D-4E7B-B3C6-0D8F1A2E4B9C', organization_id: '1dbfc517-0bbf-4301-9ba8-555ca42b9737', label: 'john-macbook-pro' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `organization_id` | `string` | Yes | — |
+| `label` | `string` | Yes | — |
+| `conditions` | `Record<string, string \| number \| number \| boolean>` | No | Key-value object allowing you to set conditions that must match when validating the license key. The key must be a string with a maximum length of **40 characters**. The value must be either: * A string with a maximum length of **500 characters** * An integer * A floating-point number * A boolean You can store up to **50 key-value pairs**. |
+| `meta` | `Record<string, string \| number \| number \| boolean>` | No | Key-value object allowing you to store additional information about the activation The key must be a string with a maximum length of **40 characters**. The value must be either: * A string with a maximum length of **500 characters** * An integer * A floating-point number * A boolean You can store up to **50 key-value pairs**. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `license_key_id` | `string \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `meta` | `Record<string, string \| number \| number \| boolean> \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `modified_at` | `string \| null \| null` | No | — |
+| `license_key` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="license_key full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  organization_id?: string | null,
+  customer_id?: string | null,
+  customer?: {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    external_id?: string | null | null,
+    email?: string | null | null,
+    email_verified?: boolean | null,
+    type?: string | null,
+    name?: string | null | null,
+    billing_name?: string | null | null,
+    billing_address?: {
+      line1?: string | null | null,
+      line2?: string | null | null,
+      postal_code?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      country?: string | null
+    } | null | null,
+    tax_id?: any[] | null | null,
+    locale?: string | null | null,
+    organization_id?: string | null,
+    default_payment_method_id?: string | null | null,
+    deleted_at?: string | null | null,
+    first_user_event_at?: string | null | null,
+    avatar_url?: string | null | null
+  } | null,
+  member_id?: string | null | null,
+  member?: {
+    id?: string | null,
+    email?: string | null,
+    external_id?: string | null | null
+  } | null | null,
+  benefit_id?: string | null,
+  display_key?: string | null,
+  status?: string | null,
+  limit_activations?: number | null | null,
+  usage?: number | null,
+  limit_usage?: number | null | null,
+  validations?: number | null,
+  last_validated_at?: string | null | null,
+  expires_at?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deactivate
+
+`licenseKeys.deactivate`
+
+Deactivate a license key instance. Body: key (required), organization_id (required), activation_id (required). Scope: license_keys:write. Frees an activation: the instance stops validating.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polar.api.licenseKeys.deactivate({ key: 'PRO-5C1B8F2E-9A4D-4E7B-B3C6-0D8F1A2E4B9C', organization_id: '1dbfc517-0bbf-4301-9ba8-555ca42b9737', activation_id: 'f2d4c6b8-0a1e-4c3b-9d5f-7e8a9b0c1d66' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `organization_id` | `string` | Yes | — |
+| `activation_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Polar accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`licenseKeys.get`
+
+Returns a license key with its activations, status, usage and limits, without the key string (display_key, the masked form, stays). Returns id, created_at, modified_at, organization_id, customer_id, customer, member_id, member, benefit_id, display_key, status, limit_activations…. Scope: license_keys:read or license_keys:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.polar.api.licenseKeys.get({ id: 'b6e2f1a9-4c3d-4e5f-8a7b-0c1d2e3f4a55' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the object. |
+| `created_at` | `string \| null` | No | Creation timestamp of the object. |
+| `modified_at` | `string \| null \| null` | No | Last modification timestamp of the object. |
+| `organization_id` | `string \| null` | No | — |
+| `customer_id` | `string \| null` | No | — |
+| `customer` | `object \| null` | No | — |
+| `member_id` | `string \| null \| null` | No | The ID of the seat member holding this key, if any. |
+| `member` | `object \| null` | No | The seat member holding this key. Set for keys granted through a seat-based product; `null` for keys granted to the customer directly. |
+| `benefit_id` | `string \| null` | No | The benefit ID. |
+| `display_key` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `limit_activations` | `number \| null \| null` | No | — |
+| `usage` | `number \| null` | No | — |
+| `limit_usage` | `number \| null \| null` | No | — |
+| `validations` | `number \| null` | No | — |
+| `last_validated_at` | `string \| null \| null` | No | — |
+| `expires_at` | `string \| null \| null` | No | — |
+| `activations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  external_id?: string | null | null,
+  email?: string | null | null,
+  email_verified?: boolean | null,
+  type?: string | null,
+  name?: string | null | null,
+  billing_name?: string | null | null,
+  billing_address?: {
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    country?: string | null
+  } | null | null,
+  tax_id?: any[] | null | null,
+  locale?: string | null | null,
+  organization_id?: string | null,
+  default_payment_method_id?: string | null | null,
+  deleted_at?: string | null | null,
+  first_user_event_at?: string | null | null,
+  avatar_url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="member full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  external_id?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="activations full type">
+
+```text
+{
+  id?: string | null,
+  license_key_id?: string | null,
+  label?: string | null,
+  meta?: Record<string, string | number | number | boolean> | null,
+  created_at?: string | null,
+  modified_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getActivation
+
+`licenseKeys.getActivation`
+
+Returns one activation of a license key (label, meta, when it was made) with the license key it belongs to, without the key string (display_key stays). Returns id, license_key_id, label, meta, created_at, modified_at, license_key. Scope: license_keys:read or license_keys:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.polar.api.licenseKeys.getActivation({ id: 'b6e2f1a9-4c3d-4e5f-8a7b-0c1d2e3f4a55', activation_id: 'f2d4c6b8-0a1e-4c3b-9d5f-7e8a9b0c1d66' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `activation_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `license_key_id` | `string \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `meta` | `Record<string, string \| number \| number \| boolean> \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `modified_at` | `string \| null \| null` | No | — |
+| `license_key` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="license_key full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  organization_id?: string | null,
+  customer_id?: string | null,
+  customer?: {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    external_id?: string | null | null,
+    email?: string | null | null,
+    email_verified?: boolean | null,
+    type?: string | null,
+    name?: string | null | null,
+    billing_name?: string | null | null,
+    billing_address?: {
+      line1?: string | null | null,
+      line2?: string | null | null,
+      postal_code?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      country?: string | null
+    } | null | null,
+    tax_id?: any[] | null | null,
+    locale?: string | null | null,
+    organization_id?: string | null,
+    default_payment_method_id?: string | null | null,
+    deleted_at?: string | null | null,
+    first_user_event_at?: string | null | null,
+    avatar_url?: string | null | null
+  } | null,
+  member_id?: string | null | null,
+  member?: {
+    id?: string | null,
+    email?: string | null,
+    external_id?: string | null | null
+  } | null | null,
+  benefit_id?: string | null,
+  display_key?: string | null,
+  status?: string | null,
+  limit_activations?: number | null | null,
+  usage?: number | null,
+  limit_usage?: number | null | null,
+  validations?: number | null,
+  last_validated_at?: string | null | null,
+  expires_at?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`licenseKeys.list`
+
+Lists license keys connected to the organization (filter by benefit). Each key comes back without its key string (display_key, the masked form, stays); only licenseKeys.rotate returns a key string. Filters: organization_id, benefit_id, status. Scope: license_keys:read or license_keys:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.polar.api.licenseKeys.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string \| string[] \| null` | No | Filter by organization ID. |
+| `benefit_id` | `string \| string[] \| null` | No | Filter by benefit ID. |
+| `status` | `granted \| revoked \| disabled \| (granted \| revoked \| disabled)[] \| null` | No | Filter by license key status. |
+| `page` | `number` | No | Page number, defaults to 1. |
+| `limit` | `number` | No | Size of a page, defaults to 10. Maximum is 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  organization_id?: string | null,
+  customer_id?: string | null,
+  customer?: {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    external_id?: string | null | null,
+    email?: string | null | null,
+    email_verified?: boolean | null,
+    type?: string | null,
+    name?: string | null | null,
+    billing_name?: string | null | null,
+    billing_address?: {
+      line1?: string | null | null,
+      line2?: string | null | null,
+      postal_code?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      country?: string | null
+    } | null | null,
+    tax_id?: any[] | null | null,
+    locale?: string | null | null,
+    organization_id?: string | null,
+    default_payment_method_id?: string | null | null,
+    deleted_at?: string | null | null,
+    first_user_event_at?: string | null | null,
+    avatar_url?: string | null | null
+  } | null,
+  member_id?: string | null | null,
+  member?: {
+    id?: string | null,
+    email?: string | null,
+    external_id?: string | null | null
+  } | null | null,
+  benefit_id?: string | null,
+  display_key?: string | null,
+  status?: string | null,
+  limit_activations?: number | null | null,
+  usage?: number | null,
+  limit_usage?: number | null | null,
+  validations?: number | null,
+  last_validated_at?: string | null | null,
+  expires_at?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total_count?: number | null,
+  max_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rotate
+
+`licenseKeys.rotate`
+
+Rotate a license key. Generates a new key string for the same license key record. The previous key string immediately stops validating. Status, usage, limits, expiry, and activations are preserved. Scope: license_keys:write. The old key string stops validating at once; the customer needs the new one. The answer holds the new key string (the only answer that does), which unlocks the software for whoever has it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.polar.api.licenseKeys.rotate({ id: 'b6e2f1a9-4c3d-4e5f-8a7b-0c1d2e3f4a55' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the object. |
+| `created_at` | `string \| null` | No | Creation timestamp of the object. |
+| `modified_at` | `string \| null \| null` | No | Last modification timestamp of the object. |
+| `organization_id` | `string \| null` | No | — |
+| `customer_id` | `string \| null` | No | — |
+| `customer` | `object \| null` | No | — |
+| `member_id` | `string \| null \| null` | No | The ID of the seat member holding this key, if any. |
+| `member` | `object \| null` | No | The seat member holding this key. Set for keys granted through a seat-based product; `null` for keys granted to the customer directly. |
+| `benefit_id` | `string \| null` | No | The benefit ID. |
+| `key` | `string \| null` | No | — |
+| `display_key` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `limit_activations` | `number \| null \| null` | No | — |
+| `usage` | `number \| null` | No | — |
+| `limit_usage` | `number \| null \| null` | No | — |
+| `validations` | `number \| null` | No | — |
+| `last_validated_at` | `string \| null \| null` | No | — |
+| `expires_at` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  external_id?: string | null | null,
+  email?: string | null | null,
+  email_verified?: boolean | null,
+  type?: string | null,
+  name?: string | null | null,
+  billing_name?: string | null | null,
+  billing_address?: {
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    country?: string | null
+  } | null | null,
+  tax_id?: any[] | null | null,
+  locale?: string | null | null,
+  organization_id?: string | null,
+  default_payment_method_id?: string | null | null,
+  deleted_at?: string | null | null,
+  first_user_event_at?: string | null | null,
+  avatar_url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="member full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  external_id?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`licenseKeys.update`
+
+Update a license key. Body: status, usage, limit_activations, limit_usage, expires_at. Scope: license_keys:write. Can revoke or disable the key (status), or change its usage and activation limits and expiry.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polar.api.licenseKeys.update({ id: 'b6e2f1a9-4c3d-4e5f-8a7b-0c1d2e3f4a55', limit_activations: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `granted \| revoked \| disabled \| null` | No | — |
+| `usage` | `number` | No | — |
+| `limit_activations` | `number \| null` | No | — |
+| `limit_usage` | `number \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the object. |
+| `created_at` | `string \| null` | No | Creation timestamp of the object. |
+| `modified_at` | `string \| null \| null` | No | Last modification timestamp of the object. |
+| `organization_id` | `string \| null` | No | — |
+| `customer_id` | `string \| null` | No | — |
+| `customer` | `object \| null` | No | — |
+| `member_id` | `string \| null \| null` | No | The ID of the seat member holding this key, if any. |
+| `member` | `object \| null` | No | The seat member holding this key. Set for keys granted through a seat-based product; `null` for keys granted to the customer directly. |
+| `benefit_id` | `string \| null` | No | The benefit ID. |
+| `display_key` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `limit_activations` | `number \| null \| null` | No | — |
+| `usage` | `number \| null` | No | — |
+| `limit_usage` | `number \| null \| null` | No | — |
+| `validations` | `number \| null` | No | — |
+| `last_validated_at` | `string \| null \| null` | No | — |
+| `expires_at` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  external_id?: string | null | null,
+  email?: string | null | null,
+  email_verified?: boolean | null,
+  type?: string | null,
+  name?: string | null | null,
+  billing_name?: string | null | null,
+  billing_address?: {
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    country?: string | null
+  } | null | null,
+  tax_id?: any[] | null | null,
+  locale?: string | null | null,
+  organization_id?: string | null,
+  default_payment_method_id?: string | null | null,
+  deleted_at?: string | null | null,
+  first_user_event_at?: string | null | null,
+  avatar_url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="member full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  external_id?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validate
+
+`licenseKeys.validate`
+
+Validates a license key for an organization (and optionally an activation, benefit or customer); increment_usage counts a use against its limit. Body: key (required), organization_id (required), activation_id, benefit_id, customer_id, increment_usage, conditions. Scope: license_keys:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.polar.api.licenseKeys.validate({ key: 'PRO-5C1B8F2E-9A4D-4E7B-B3C6-0D8F1A2E4B9C', organization_id: '1dbfc517-0bbf-4301-9ba8-555ca42b9737', activation_id: 'f2d4c6b8-0a1e-4c3b-9d5f-7e8a9b0c1d66' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `organization_id` | `string` | Yes | — |
+| `activation_id` | `string \| null` | No | — |
+| `benefit_id` | `string \| null` | No | The benefit ID. |
+| `customer_id` | `string \| null` | No | — |
+| `increment_usage` | `number \| null` | No | — |
+| `conditions` | `Record<string, string \| number \| number \| boolean>` | No | Key-value object allowing you to set conditions that must match when validating the license key. The key must be a string with a maximum length of **40 characters**. The value must be either: * A string with a maximum length of **500 characters** * An integer * A floating-point number * A boolean You can store up to **50 key-value pairs**. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the object. |
+| `created_at` | `string \| null` | No | Creation timestamp of the object. |
+| `modified_at` | `string \| null \| null` | No | Last modification timestamp of the object. |
+| `organization_id` | `string \| null` | No | — |
+| `customer_id` | `string \| null` | No | — |
+| `customer` | `object \| null` | No | — |
+| `member_id` | `string \| null \| null` | No | The ID of the seat member holding this key, if any. |
+| `member` | `object \| null` | No | The seat member holding this key. Set for keys granted through a seat-based product; `null` for keys granted to the customer directly. |
+| `benefit_id` | `string \| null` | No | The benefit ID. |
+| `display_key` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `limit_activations` | `number \| null \| null` | No | — |
+| `usage` | `number \| null` | No | — |
+| `limit_usage` | `number \| null \| null` | No | — |
+| `validations` | `number \| null` | No | — |
+| `last_validated_at` | `string \| null \| null` | No | — |
+| `expires_at` | `string \| null \| null` | No | — |
+| `activation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  external_id?: string | null | null,
+  email?: string | null | null,
+  email_verified?: boolean | null,
+  type?: string | null,
+  name?: string | null | null,
+  billing_name?: string | null | null,
+  billing_address?: {
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    country?: string | null
+  } | null | null,
+  tax_id?: any[] | null | null,
+  locale?: string | null | null,
+  organization_id?: string | null,
+  default_payment_method_id?: string | null | null,
+  deleted_at?: string | null | null,
+  first_user_event_at?: string | null | null,
+  avatar_url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="member full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  external_id?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="activation full type">
+
+```text
+{
+  id?: string | null,
+  license_key_id?: string | null,
+  label?: string | null,
+  meta?: Record<string, string | number | number | boolean> | null,
+  created_at?: string | null,
+  modified_at?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

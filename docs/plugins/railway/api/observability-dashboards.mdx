@@ -1,0 +1,221 @@
+---
+title: "Railway API: Observability Dashboards"
+sidebarTitle: "Observability Dashboards"
+description: "Railway API reference for Observability Dashboards: 4 `railway.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Railway API reference](/plugins/railway/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`observabilityDashboards.create`
+
+Create an observability dashboard
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.observabilityDashboards.create({
+	input: { environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  environmentId: string,
+  items?: {
+    dashboardItem: {
+      config: {
+        httpMetric?: LATENCY | REQUESTS | STATUS_RATIO,
+        logsFilter?: string,
+        measurements?: (AGENT_CACHE_READ_TOKENS | AGENT_CACHE_WRITE_TOKENS | AGENT_INPUT_TOKENS | AGENT_OUTPUT_TOKENS | AGENT_SPEND_USD | BACKUP_USAGE_GB | CPU_LIMIT | CPU_USAGE | CPU_USAGE_2 | DISK_USAGE_GB | EPHEMERAL_DISK_USAGE_GB | MEASUREMENT_UNSPECIFIED | MEMORY_LIMIT_GB | MEMORY_USAGE_GB | NETWORK_RX_GB | NETWORK_TX_GB | UNRECOGNIZED)[],
+        projectUsageProperties?: (BACKUP_USAGE | CPU_USAGE | CURRENT_USAGE | DISK_USAGE | ESTIMATED_USAGE | MEMORY_USAGE | NETWORK_USAGE)[],
+        query?: string,
+        resourceIds?: string[],
+        visualization?: string
+      },
+      description?: string,
+      id: string,
+      name: string,
+      type: DNS_LOGS_ITEM | HTTP_LOGS_ITEM | HTTP_METRICS_ITEM | NETWORK_LOGS_ITEM | PROJECT_USAGE_ITEM | RAILQL_ITEM | SERVICE_LOGS_ITEM | SERVICE_METRICS_ITEM | VOLUME_METRICS_ITEM
+    },
+    displayConfig: any,
+    id: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## list
+
+`observabilityDashboards.list`
+
+Get all observability dashboards for an environment, one page at a time (first/after)
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.observabilityDashboards.list({ environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+| `environmentId` | `string` | Yes | — |
+| `first` | `number` | No | — |
+| `last` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The nodes of this page. |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  items?: {
+    displayConfig?: any | null,
+    id?: string | null
+  }[] | null,
+  revision?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null,
+  endCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reset
+
+`observabilityDashboards.reset`
+
+Reset an observability dashboard to default dashboard items
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.observabilityDashboards.reset({ id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## update
+
+`observabilityDashboards.update`
+
+Update an observability dashboard
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.observabilityDashboards.update({
+	id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17',
+	input: [{
+		dashboardItem: {
+			config: {},
+			id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17',
+			name: 'api',
+			type: 'DNS_LOGS_ITEM',
+		},
+		displayConfig: 'example',
+		id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `input` | `object[]` | Yes | — |
+| `revision` | `string` | No | The dashboard's revision when it was read. Given, a save based on an older one is refused with DASHBOARD_CHANGED. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  dashboardItem: {
+    config: {
+      httpMetric?: LATENCY | REQUESTS | STATUS_RATIO,
+      logsFilter?: string,
+      measurements?: (AGENT_CACHE_READ_TOKENS | AGENT_CACHE_WRITE_TOKENS | AGENT_INPUT_TOKENS | AGENT_OUTPUT_TOKENS | AGENT_SPEND_USD | BACKUP_USAGE_GB | CPU_LIMIT | CPU_USAGE | CPU_USAGE_2 | DISK_USAGE_GB | EPHEMERAL_DISK_USAGE_GB | MEASUREMENT_UNSPECIFIED | MEMORY_LIMIT_GB | MEMORY_USAGE_GB | NETWORK_RX_GB | NETWORK_TX_GB | UNRECOGNIZED)[],
+      projectUsageProperties?: (BACKUP_USAGE | CPU_USAGE | CURRENT_USAGE | DISK_USAGE | ESTIMATED_USAGE | MEMORY_USAGE | NETWORK_USAGE)[],
+      query?: string,
+      resourceIds?: string[],
+      visualization?: string
+    },
+    description?: string,
+    id: string,
+    name: string,
+    type: DNS_LOGS_ITEM | HTTP_LOGS_ITEM | HTTP_METRICS_ITEM | NETWORK_LOGS_ITEM | PROJECT_USAGE_ITEM | RAILQL_ITEM | SERVICE_LOGS_ITEM | SERVICE_METRICS_ITEM | VOLUME_METRICS_ITEM
+  },
+  displayConfig: any,
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean`
+
+
+---
+

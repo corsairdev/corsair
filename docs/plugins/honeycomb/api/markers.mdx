@@ -1,0 +1,180 @@
+---
+title: "Honeycomb API: Markers"
+sidebarTitle: "Markers"
+description: "Honeycomb API reference for Markers: 4 `honeycomb.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Honeycomb API reference](/plugins/honeycomb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`markers.create`
+
+Create a Marker (POST /1/markers/&#123;datasetSlug&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.honeycomb.api.markers.create({ datasetSlug: 'backend' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetSlug` | `string` | Yes | The dataset slug or use `__all__` for endpoints that support environment-wide operations. |
+| `start_time` | `number` | No | Indicates the time the Marker should be placed. If missing, defaults to the time the request arrives. Expressed in Unix Time. |
+| `end_time` | `number` | No | Specifies end time, and allows a Marker to be recorded as representing a time range, such as a 5 minute deploy. Expressed in Unix Time. |
+| `message` | `string` | No | A message to describe this specific Marker. |
+| `type` | `string` | No | Groups similar Markers. For example, `deploys`. All Markers of the same type appear with the same color on the graph. Refer to the [Marker Settings](/api/marker-settings/) API for altering the color of each type. |
+| `url` | `string` | No | A target for the marker. Clicking the marker text will take you to this URL. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_time` | `number \| null` | No | Indicates the time the Marker should be placed. If missing, defaults to the time the request arrives. Expressed in Unix Time. |
+| `end_time` | `number \| null` | No | Specifies end time, and allows a Marker to be recorded as representing a time range, such as a 5 minute deploy. Expressed in Unix Time. |
+| `message` | `string \| null` | No | A message to describe this specific Marker. |
+| `type` | `string \| null` | No | Groups similar Markers. For example, `deploys`. All Markers of the same type appear with the same color on the graph. Refer to the [Marker Settings](/api/marker-settings/) API for altering the color of each type. |
+| `url` | `string \| null` | No | A target for the marker. Clicking the marker text will take you to this URL. |
+| `id` | `string \| null` | No | A 6 character hexadecimal string assigned on Marker creation. |
+| `created_at` | `string \| null` | No | The ISO8601-formatted time when the Marker was created. |
+| `updated_at` | `string \| null` | No | The ISO8601-formatted time when the Marker was updated. |
+| `color` | `string \| null` | No | Color can be assigned to Markers using the Marker Settings endpoint. This field will be populated when List All Markers is called. |
+
+
+
+---
+
+## delete
+
+`markers.delete`
+
+Delete a Marker (DELETE /1/markers/&#123;datasetSlug&#125;/&#123;markerId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.honeycomb.api.markers.delete({ datasetSlug: 'backend', markerId: 'd1c84ec0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetSlug` | `string` | Yes | The dataset slug or use `__all__` for endpoints that support environment-wide operations. |
+| `markerId` | `string` | Yes | The unique identifier (ID) of a Marker. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_time` | `number \| null` | No | Indicates the time the Marker should be placed. If missing, defaults to the time the request arrives. Expressed in Unix Time. |
+| `end_time` | `number \| null` | No | Specifies end time, and allows a Marker to be recorded as representing a time range, such as a 5 minute deploy. Expressed in Unix Time. |
+| `message` | `string \| null` | No | A message to describe this specific Marker. |
+| `type` | `string \| null` | No | Groups similar Markers. For example, `deploys`. All Markers of the same type appear with the same color on the graph. Refer to the [Marker Settings](/api/marker-settings/) API for altering the color of each type. |
+| `url` | `string \| null` | No | A target for the marker. Clicking the marker text will take you to this URL. |
+| `id` | `string \| null` | No | A 6 character hexadecimal string assigned on Marker creation. |
+| `created_at` | `string \| null` | No | The ISO8601-formatted time when the Marker was created. |
+| `updated_at` | `string \| null` | No | The ISO8601-formatted time when the Marker was updated. |
+| `color` | `string \| null` | No | Color can be assigned to Markers using the Marker Settings endpoint. This field will be populated when List All Markers is called. |
+
+
+
+---
+
+## list
+
+`markers.list`
+
+List All Markers (GET /1/markers/&#123;datasetSlug&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.honeycomb.api.markers.list({ datasetSlug: 'backend' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetSlug` | `string` | Yes | The dataset slug or use `__all__` for endpoints that support environment-wide operations. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  start_time?: number | null,
+  end_time?: number | null,
+  message?: string | null,
+  type?: string | null,
+  url?: string | null,
+  id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  color?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replace
+
+`markers.replace`
+
+Update a Marker (PUT /1/markers/&#123;datasetSlug&#125;/&#123;markerId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.honeycomb.api.markers.replace({ datasetSlug: 'backend', markerId: 'd1c84ec0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetSlug` | `string` | Yes | The dataset slug or use `__all__` for endpoints that support environment-wide operations. |
+| `markerId` | `string` | Yes | The unique identifier (ID) of a Marker. |
+| `start_time` | `number` | No | Indicates the time the Marker should be placed. If missing, defaults to the time the request arrives. Expressed in Unix Time. |
+| `end_time` | `number` | No | Specifies end time, and allows a Marker to be recorded as representing a time range, such as a 5 minute deploy. Expressed in Unix Time. |
+| `message` | `string` | No | A message to describe this specific Marker. |
+| `type` | `string` | No | Groups similar Markers. For example, `deploys`. All Markers of the same type appear with the same color on the graph. Refer to the [Marker Settings](/api/marker-settings/) API for altering the color of each type. |
+| `url` | `string` | No | A target for the marker. Clicking the marker text will take you to this URL. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_time` | `number \| null` | No | Indicates the time the Marker should be placed. If missing, defaults to the time the request arrives. Expressed in Unix Time. |
+| `end_time` | `number \| null` | No | Specifies end time, and allows a Marker to be recorded as representing a time range, such as a 5 minute deploy. Expressed in Unix Time. |
+| `message` | `string \| null` | No | A message to describe this specific Marker. |
+| `type` | `string \| null` | No | Groups similar Markers. For example, `deploys`. All Markers of the same type appear with the same color on the graph. Refer to the [Marker Settings](/api/marker-settings/) API for altering the color of each type. |
+| `url` | `string \| null` | No | A target for the marker. Clicking the marker text will take you to this URL. |
+| `id` | `string \| null` | No | A 6 character hexadecimal string assigned on Marker creation. |
+| `created_at` | `string \| null` | No | The ISO8601-formatted time when the Marker was created. |
+| `updated_at` | `string \| null` | No | The ISO8601-formatted time when the Marker was updated. |
+| `color` | `string \| null` | No | Color can be assigned to Markers using the Marker Settings endpoint. This field will be populated when List All Markers is called. |
+
+
+
+---
+

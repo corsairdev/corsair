@@ -1,0 +1,166 @@
+---
+title: "HiBob API: Training"
+sidebarTitle: "Training"
+description: "HiBob API reference for Training: 3 `hibob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`training.create`
+
+Create a new training record in the Training table. Follow the parameters description for more details on the values to pass to this endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.hibob.api.training.create({ id: '1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Employee ID. |
+| `name` | `string` | No | The backend-id of the relevant entry in the Training Name list. To find out the list items backend-ids, use the Lists metadata endpoint to fetch the `TraningName` list. Note that the backend-ids may consist of out-of-the-box list items which will be represented as strings (like 'Training'), or a numeric value for user-defined items. To learn more, see &lt;a href="https://apidocs.hibob.com/docs/fields-metadata"&gt;Fields and lists metadata&lt;/a&gt;. |
+| `description` | `string` | No | Further description about the training entry. |
+| `cost` | `object` | No | — |
+| `status` | `string` | No | The status of the training entry |
+| `frequency` | `string` | No | The frequency of the training entry. The name must be of "Once", "Weekly", "Monthly", "Yearly". This is an item in the frequency list. |
+| `startDate` | `string` | No | The date this entry becomes effective. |
+| `endDate` | `string` | No | The date of training completion. |
+| `documentId` | `number` | No | ID of the document attached to this training entry. |
+| `customColumns` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="cost full type">
+
+```text
+{
+  value: number,
+  currency: string
+}
+```
+</Accordion>
+
+<Accordion title="customColumns full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+
+## delete
+
+`training.delete`
+
+Deletes any training records for an employee
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hibob.api.training.delete({ id: '1001', entry_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Employee ID. |
+| `entry_id` | `number` | Yes | The Entry ID to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`training.list`
+
+Returns a list of training entries from the employee's Training table, for a given employee.
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.training.list({ id: '1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the employee. |
+| `includeArchived` | `boolean` | No | By default (false), archived columns are excluded from the response. When set to true, archived columns are included. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `object[] \| null` | No | — |
+| `restricted_columns` | `object \| null` | No | Indicates which columns were filtered from the response due to field-level permissions. This object is only present when the service user has partial column permissions. To learn more, see &lt;a href="https://apidocs.hibob.com/docs/employee-data-api-field-level-permissions#detecting-restricted-columns-in-api-responses" target="_blank"&gt;Field level permissions&lt;/a&gt;. |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null,
+  cost?: {
+    value?: number | null,
+    currency?: string | null
+  } | null,
+  status?: string | null,
+  frequency?: string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  documentId?: number | null,
+  customColumns?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="restricted_columns full type">
+
+```text
+{
+  no_view_permission?: string[] | null,
+  no_view_history_permission?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

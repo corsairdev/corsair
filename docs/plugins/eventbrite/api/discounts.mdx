@@ -1,0 +1,314 @@
+---
+title: "Eventbrite API: Discounts"
+sidebarTitle: "Discounts"
+description: "Eventbrite API reference for Discounts: 5 `eventbrite.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Eventbrite API reference](/plugins/eventbrite/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`discounts.create`
+
+Create a discount or access code: a fixed amount or a percentage off (optional on an access code), optionally limited by quantity, dates or ticket classes
+
+**Risk:** `write`
+
+```ts
+await corsair.eventbrite.api.discounts.create({ organization_id: '154830740213', discount: { code: 'CORSAIR20', type: 'coded', percent_off: '20', event_id: '2000937221092' } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string \| number` | Yes | The organization the discount belongs to. |
+| `discount` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="discount full type">
+
+```text
+{
+  code: string,
+  type: access | coded | hold | public,
+  amount_off?: string,
+  percent_off?: string,
+  event_id?: string | number,
+  ticket_class_ids?: (string | number)[],
+  quantity_available?: number,
+  start_date?: string,
+  end_date?: string,
+  start_date_relative?: number,
+  end_date_relative?: number,
+  ticket_group_id?: string | number,
+  hold_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `amount_off` | `string \| null` | No | — |
+| `percent_off` | `string \| null` | No | — |
+| `event_id` | `string \| null` | No | — |
+| `ticket_class_ids` | `string[] \| null` | No | — |
+| `quantity_available` | `number \| null` | No | — |
+| `quantity_sold` | `number \| null` | No | — |
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `start_date_relative` | `number \| null` | No | — |
+| `end_date_relative` | `number \| null` | No | — |
+| `ticket_group_id` | `string \| null` | No | — |
+| `hold_ids` | `string[] \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`discounts.delete`
+
+Delete a discount code. Only an unused code can be deleted, and a deleted code cannot be restored
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.eventbrite.api.discounts.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount_id` | `string \| number` | Yes | The discount to read. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `boolean` | Yes | — |
+| `discount` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="discount full type">
+
+```text
+{
+  id?: string | null,
+  code?: string | null,
+  type?: string | null,
+  amount_off?: string | null,
+  percent_off?: string | null,
+  event_id?: string | null,
+  ticket_class_ids?: string[] | null,
+  quantity_available?: number | null,
+  quantity_sold?: number | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  start_date_relative?: number | null,
+  end_date_relative?: number | null,
+  ticket_group_id?: string | null,
+  hold_ids?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`discounts.get`
+
+Read one discount code with its amount and usage
+
+**Risk:** `read`
+
+```ts
+await corsair.eventbrite.api.discounts.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount_id` | `string \| number` | Yes | The discount to read. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `amount_off` | `string \| null` | No | — |
+| `percent_off` | `string \| null` | No | — |
+| `event_id` | `string \| null` | No | — |
+| `ticket_class_ids` | `string[] \| null` | No | — |
+| `quantity_available` | `number \| null` | No | — |
+| `quantity_sold` | `number \| null` | No | — |
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `start_date_relative` | `number \| null` | No | — |
+| `end_date_relative` | `number \| null` | No | — |
+| `ticket_group_id` | `string \| null` | No | — |
+| `hold_ids` | `string[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`discounts.list`
+
+List an organization’s discounts for one scope (`event`, `multi_events` or `user`), optionally by code
+
+**Risk:** `read`
+
+```ts
+await corsair.eventbrite.api.discounts.list({ organization_id: '154830740213', scope: 'event', event_id: '2000937221092' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string \| number` | Yes | The organization whose discounts to list. |
+| `scope` | `event \| multi_events \| user` | Yes | Discount scope. Eventbrite requires it. |
+| `event_id` | `string \| number` | No | Required when `scope` is `event`; rejected with `multi_events`. |
+| `code_filter` | `string` | No | Approximate code or name match. |
+| `code` | `string` | No | Exact code or name match. |
+| `type` | `access \| coded \| hold \| public` | No | — |
+| `ticket_group_id` | `string \| number` | No | — |
+| `hold_ids` | `string[]` | No | — |
+| `order_by` | `code_asc \| code_desc \| discount_type_asc \| discount_type_desc \| start_asc \| start_desc` | No | Sorting is only allowed together with exactly one of `code` and `code_filter`. |
+| `page_size` | `number` | No | Results per page. Eventbrite defaults to 50 and caps the value at 300. |
+| `continuation` | `string` | No | Cursor from the previous response’s `pagination.continuation`. Pass it instead of `page` to walk the list. |
+| `page` | `number` | No | Page number, starting at 1. Ignored when `continuation` is set. |
+
+`scope` is required, and `event` scope also requires `event_id`. Sorting needs exactly one of `code` and `code_filter`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discounts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="discounts full type">
+
+```text
+{
+  id?: string | null,
+  code?: string | null,
+  type?: string | null,
+  amount_off?: string | null,
+  percent_off?: string | null,
+  event_id?: string | null,
+  ticket_class_ids?: string[] | null,
+  quantity_available?: number | null,
+  quantity_sold?: number | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  start_date_relative?: number | null,
+  end_date_relative?: number | null,
+  ticket_group_id?: string | null,
+  hold_ids?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`discounts.update`
+
+Change a discount code
+
+**Risk:** `write`
+
+```ts
+await corsair.eventbrite.api.discounts.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount_id` | `string \| number` | Yes | The discount to change. |
+| `discount` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="discount full type">
+
+```text
+{
+  code?: string,
+  type?: access | coded | hold | public,
+  amount_off?: string,
+  percent_off?: string,
+  event_id?: string | number,
+  ticket_class_ids?: (string | number)[],
+  quantity_available?: number,
+  start_date?: string,
+  end_date?: string,
+  start_date_relative?: number,
+  end_date_relative?: number,
+  ticket_group_id?: string | number,
+  hold_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `amount_off` | `string \| null` | No | — |
+| `percent_off` | `string \| null` | No | — |
+| `event_id` | `string \| null` | No | — |
+| `ticket_class_ids` | `string[] \| null` | No | — |
+| `quantity_available` | `number \| null` | No | — |
+| `quantity_sold` | `number \| null` | No | — |
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `start_date_relative` | `number \| null` | No | — |
+| `end_date_relative` | `number \| null` | No | — |
+| `ticket_group_id` | `string \| null` | No | — |
+| `hold_ids` | `string[] \| null` | No | — |
+
+
+
+---
+

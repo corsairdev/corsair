@@ -1,0 +1,314 @@
+---
+title: "Aircall API: Numbers"
+sidebarTitle: "Numbers"
+description: "Aircall API reference for Numbers: 5 `aircall.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Aircall API reference](/plugins/aircall/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`numbers.get`
+
+Retrieve details of a specific Number .
+
+**Risk:** `read`
+
+```ts
+await corsair.aircall.api.numbers.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="number full type">
+
+```text
+{
+  id?: number | null,
+  direct_link?: string | null,
+  name?: string | null,
+  digits?: string | null,
+  created_at?: string | null,
+  country?: string | null,
+  time_zone?: string | null,
+  open?: boolean | null,
+  availability_status?: string | null,
+  is_ivr?: boolean | null,
+  live_recording_activated?: boolean | null,
+  priority?: any | null | null,
+  messages?: {
+    welcome?: string | null,
+    waiting?: string | null,
+    ivr?: string | null,
+    voicemail?: string | null,
+    closed?: string | null,
+    callback_later?: string | null,
+    unanswered_call?: string | null,
+    after_hours?: string | null,
+    ringing_tone?: string | null
+  } | null,
+  users?: {
+    id?: number | null,
+    direct_link?: string | null,
+    name?: string | null,
+    email?: string | null,
+    available?: boolean | null,
+    availability_status?: string | null,
+    created_at?: string | null,
+    time_zone?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRegistrationStatus
+
+`numbers.getRegistrationStatus`
+
+Fetch compliance status for:
+
+**Risk:** `read`
+
+```ts
+await corsair.aircall.api.numbers.getRegistrationStatus({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getWhatsappStatus
+
+`numbers.getWhatsappStatus`
+
+Retrieve the current WhatsApp registration and health status of a WhatsApp-capable number. Use this endpoint to check whether a number is online, its messaging limit tier, and whether it can currently send messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.aircall.api.numbers.getWhatsappStatus({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `wabaId` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `canSendMessage` | `boolean \| null` | No | — |
+| `messagingLimitTier` | `string \| null` | No | — |
+| `qualityRating` | `string \| null` | No | — |
+| `businessVerificationStatus` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`numbers.list`
+
+Fetch all Numbers associated to a company and their information.
+
+**Risk:** `read`
+
+```ts
+await corsair.aircall.api.numbers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Set a minimal creation date for Numbers (UNIX timestamp). |
+| `to` | `string` | No | Set a maximal creation date for Numbers (UNIX timestamp). |
+| `order` | `string` | No | Reorder entries by created_at . Can be asc or desc . Default value is asc |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `numbers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  count?: number | null,
+  total?: number | null,
+  current_page?: number | null,
+  per_page?: number | null,
+  next_page_link?: any | null | null,
+  previous_page_link?: any | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="numbers full type">
+
+```text
+{
+  id?: number | null,
+  direct_link?: string | null,
+  name?: string | null,
+  digits?: string | null,
+  created_at?: string | null,
+  country?: string | null,
+  time_zone?: string | null,
+  open?: boolean | null,
+  availability_status?: string | null,
+  is_ivr?: boolean | null,
+  live_recording_activated?: boolean | null,
+  priority?: any | null | null,
+  messages?: {
+    welcome?: string | null,
+    waiting?: string | null,
+    ivr?: string | null,
+    voicemail?: string | null,
+    closed?: string | null,
+    callback_later?: string | null,
+    unanswered_call?: string | null,
+    after_hours?: string | null,
+    ringing_tone?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`numbers.update`
+
+Updates a specific Number . Response will be the updated Number .
+
+**Risk:** `write`
+
+```ts
+await corsair.aircall.api.numbers.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | No | Can't be empty or null . |
+| `availability_status` | `string` | No | Updates the first Time Rule widget in the call flow. This widget has replaced the legacy availability setting. The availability status setting has been deprecated. Business Hours are now managed with the Time Rule widget , and holidays or special dates with the Date Rule widget . |
+| `is_ivr` | `boolean` | No | Deprecated. Updating this will not change any behavior. This setting has been deprecated as the distinction between Classic and IVR widget numbers is no longer applicable. An IVR can now be configured directly within the Smartflows Editor for any number. |
+| `live_recording_activated` | `boolean` | No | Set to true if you want to enable call recording on the specified Number. It will enable both inbound AND outbound at the same time. More information on our Knowledge Base . |
+| `priority` | `number \| null` | No | Can be null , 0 (no priority) or 1 (top priority). Default value is null |
+| `messages` | `object` | No | See Update a Number's Music & Messages section. |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="number full type">
+
+```text
+{
+  id?: number | null,
+  direct_link?: string | null,
+  name?: string | null,
+  digits?: string | null,
+  created_at?: string | null,
+  country?: string | null,
+  time_zone?: string | null,
+  open?: boolean | null,
+  availability_status?: string | null,
+  is_ivr?: boolean | null,
+  live_recording_activated?: boolean | null,
+  priority?: any | null | null,
+  messages?: {
+    welcome?: string | null,
+    waiting?: string | null,
+    ivr?: string | null,
+    voicemail?: string | null,
+    closed?: string | null,
+    callback_later?: string | null,
+    unanswered_call?: string | null,
+    after_hours?: string | null,
+    ringing_tone?: string | null
+  } | null,
+  users?: {
+    id?: number | null,
+    direct_link?: string | null,
+    created_at?: string | null,
+    name?: string | null,
+    email?: string | null,
+    available?: boolean | null,
+    availability_status?: string | null,
+    time_zone?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

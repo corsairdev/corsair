@@ -1,0 +1,143 @@
+---
+title: "Pendo API: Servers"
+sidebarTitle: "Servers"
+description: "Pendo API reference for Servers: 3 `pendo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pendo API reference](/plugins/pendo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`servers.get`
+
+Returns a single server by name.
+
+**Risk:** `read`
+
+```ts
+await corsair.pendo.api.servers.get({ name: 'Trial users' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  flags?: {
+    blacklisted?: boolean | null,
+    staging?: boolean | null
+  } | null,
+  lastUpdatedAt?: number | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`servers.list`
+
+Gets all server names recorded by Pendo over the life of the subscription. A note on server exclusion: two mechanisms, two endpoints When a server is added to the exclude list, it's recorded in one of two ways depending on how it was entered in the UI: Selected from the known server list: The exact server name is recorded and tracked against that server's record. These exclusions are reflected in the /servername endpoint, which returns all known servers along with their exclusion and staging status. Typed in manually: Text entered manually is saved as a pattern (type: serverGlob) rather than a match to an exact server. This is most commonly used for wildcard entries like \*.server.com. If the value entered is an exact domain name (e.g.app.server.com), it is still stored as a pattern. This /servername endpoint does not return serverGlob entries even when a pattern exactly matches a known server name. This means a server can appear as "blacklisted": false in this /servername response while still being effectively excluded from analytics via a matching pattern. To get a complete picture of all excluded servers, you must query both: GET /servername:returns known servers with their exclusion status GET /blacklist/type/serverGlob: returns all pattern-based exclusions Example: app.server.com showing "blacklisted": false in the /servername response does not mean it is active — a matching serverGlob entry may be excluding it. Always cross-reference both endpoints.
+
+**Risk:** `read`
+
+```ts
+await corsair.pendo.api.servers.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  flags?: {
+    blacklisted?: boolean | null,
+    staging?: boolean | null
+  } | null,
+  lastUpdatedAt?: number | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByFlag
+
+`servers.listByFlag`
+
+Returns a list of all excluded (blacklisted) or staging servers.
+
+**Risk:** `read`
+
+```ts
+await corsair.pendo.api.servers.listByFlag({ flagName: 'blacklisted' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flagName` | `blacklisted \| staging` | Yes | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  flags?: {
+    blacklisted?: boolean | null,
+    staging?: boolean | null
+  } | null,
+  lastUpdatedAt?: number | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,3252 @@
+---
+title: "Procore API: Observations"
+sidebarTitle: "Observations"
+description: "Procore API reference for Observations: 20 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createItem
+
+`observations.createItem`
+
+Create Observation Item. Creates an Observation Item on the specified Project. `observation[name]` and `observation[type_id]` are required; `number`, `personal` and `due_date` default from the Project's Observations configuration when omitted. Every assignee must be a user the requesting user is permitted to assign, so check `GET /rest/v1.0/observations/assignees` first or the request is rejected with a `403`. Distribution members must be eligible to view the selected Observation category. A `403` response lists the rejected users as `{id, name}` objects in `ineligible_assignees` and `ineligible_distribution_members`. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.observations.createItem({
+	project_id: 123,
+	observation: { name: 'Example Observation', type_id: 456 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `run_configurable_validations` | `boolean` | No | Whether or not Configurable validations from the Observation Items Category Configurable Field Set should be run (default: false). See (https://developers.procore.com/reference/observations#list-observation-category-configurable-field-sets) for a list of Observation Category configurable validations enabled on this project. |
+| `view` | `flat_v0 \| normal \| safety_hub` | No | Controls which Observation Item fields are returned. `normal` (the default) returns the documented detail payload, including `distribution_members`. `flat_v0` adds `distribution_member_ids`, which always matches `distribution_members`. `safety_hub` returns a minimal payload plus `overdue`. |
+| `project_id` | `number` | Yes | The ID of the Project the Observation Item belongs to |
+| `inspection_item_failed` | `number` | No | 1 denotes that this Observation Item is being created from a failed Checklist Item. This will update the status of the Checklist Item to 'no' (fail). `observation[checklist_item_id]` must be provided for this to work. |
+| `observation` | `object` | Yes | Item object |
+
+<AccordionGroup>
+<Accordion title="observation full type">
+
+```text
+{
+  assignee_id?: number,
+  assignee_ids?: number[],
+  asset_ids?: string[],
+  contributing_behavior_id?: number,
+  contributing_condition_id?: number,
+  checklist_item_id?: number,
+  coordination_issue_id?: number,
+  created_by_id?: number,
+  description?: string,
+  due_date?: string,
+  hazard_id?: number,
+  incident_action_id?: number,
+  name: string,
+  number?: number,
+  personal?: boolean,
+  priority?: Low | Medium | High | Urgent,
+  specification_section_id?: number,
+  status?: initiated | ready_for_review | not_accepted | closed | draft,
+  trade_id?: number,
+  type_id: number,
+  distribution_member_ids?: number[],
+  location_id?: number,
+  mt_location?: string[],
+  custom_field_%{
+    custom_field_definition_id
+  }?: string | number | boolean | number[],
+  prostore_file_ids?: number[],
+  drawing_revision_ids?: number[],
+  file_version_ids?: number[],
+  form_ids?: number[],
+  image_ids?: number[],
+  upload_ids?: string[],
+  document_management_document_revision_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `number` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `description_rich_text` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `checklist_item` | `object \| null` | No | — |
+| `checklist_list` | `object \| null` | No | — |
+| `priority` | `string \| null` | No | — |
+| `date_notified` | `string \| number \| null \| null` | No | — |
+| `due_date` | `string \| number \| null \| null` | No | — |
+| `closed_at` | `string \| number \| null \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `deleted_at` | `string \| number \| null \| null` | No | — |
+| `personal` | `boolean \| null` | No | — |
+| `asset_ids` | `(string \| number)[] \| null` | No | — |
+| `current_drawing_revision_ids` | `(number \| string)[] \| null` | No | — |
+| `drawing_revisions` | `(number \| string)[] \| null` | No | — |
+| `drawing_ids` | `(number \| string)[] \| null` | No | — |
+| `origin` | `object \| null` | No | — |
+| `viewpoint` | `object \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `assignee` | `object \| null` | No | — |
+| `assignees` | `object[] \| null` | No | — |
+| `distribution_members` | `object[] \| null` | No | — |
+| `distribution_member_ids` | `(number \| string)[] \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `specification_section` | `object \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `trade` | `object \| null` | No | — |
+| `type` | `object \| null` | No | — |
+| `contributing_behavior` | `object \| null` | No | — |
+| `contributing_condition` | `object \| null` | No | — |
+| `hazard` | `object \| null` | No | — |
+| `download_all_attachments_uuid` | `string \| number \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="checklist_item full type">
+
+```text
+{
+  id?: number | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="checklist_list full type">
+
+```text
+{
+  id?: number | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="origin full type">
+
+```text
+{
+  type?: string | null,
+  payload?: {
+    checklist_item_id?: number | string | null,
+    checklist_list_id?: number | string | null,
+    coordination_issue_id?: number | string | null,
+    coordination_issue_number?: number | string | null,
+    incident_action_id?: number | string | null,
+    incident_id?: number | string | null,
+    bim_model_id?: number | string | null,
+    bim_model_name?: string | number | null,
+    name?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="viewpoint full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  bim_file_id?: number | string | null,
+  camera_data?: {
+  } | null,
+  redlines_data?: {
+  } | null,
+  sections_data?: {
+  } | null,
+  snapshot?: {
+    id?: number | string | null,
+    filename?: string | number | null,
+    name?: string | number | null,
+    url?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+(
+  {
+    attached_to_item_id?: string | number | null,
+    attached_to_item_type?: string | number | null,
+    viewer_url?: string | number | null | null
+  } | {
+    id?: number | string | null,
+    name?: string | number | null,
+    url?: string | number | null,
+    filename?: string | number | null,
+    can_be_viewed?: boolean | null,
+    viewable?: boolean | null,
+    attached_to_item_id?: string | number | null | null,
+    attached_to_item_type?: string | number | null | null,
+    viewer_url?: string | number | null | null,
+    thumbnail_url?: string | number | null | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="assignee full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  vendor?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignees full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  vendor?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="distribution_members full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  login?: string | number | null,
+  vendor?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="specification_section full type">
+
+```text
+{
+  id?: number | string | null,
+  description?: string | number | null,
+  number?: string | number | null,
+  section?: string | number | null,
+  latest_revision_url?: string | number | null | null,
+  current_revision_id?: number | string | null | null,
+  viewable_document_id?: number | string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  node_name?: string | number | null,
+  parent_id?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="trade full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  active?: boolean | null,
+  updated_at?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="type full type">
+
+```text
+{
+  id?: number | string | null,
+  category?: string | number | null,
+  category_key?: string | number | null,
+  category_id?: number | string | null,
+  name?: string | number | null,
+  observations_category?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    grouping?: string | null | null,
+    updated_at?: string | number | null
+  } | null,
+  active?: boolean | null,
+  company_active?: boolean | null,
+  parent_inactive?: boolean | null,
+  in_use?: boolean | null,
+  kind?: string | number | null,
+  name_translations?: {
+    en?: string | number | null,
+    es?: string | number | null,
+    fr-CA?: string | number | null,
+    en-AU?: string | number | null
+  } | null | null,
+  localized_name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contributing_behavior full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="contributing_condition full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="hazard full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: string | number | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: number | string | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createItemResponseLog
+
+`observations.createItemResponseLog`
+
+Create Observation Item Response Log. Adds a comment and/or status change to an Observation Item's activity feed. Supplying a top-level `status` also moves the Observation itself to that status. Notifies the Observation's distribution list.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.observations.createItemResponseLog({
+	item_id: 706429,
+	project_id: 123456,
+	response_log: { comment: 'Response log comment' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `item_id` | `number` | Yes | Observation Item ID |
+| `run_configurable_validations` | `boolean` | No | Whether or not Configurable validations from the Observation Items Category Configurable Field Set should be run (default: false). See (https://developers.procore.com/reference/observations#list-observation-category-configurable-field-sets) for a list of Observation Category configurable validations enabled on this project. |
+| `project_id` | `number` | Yes | The ID of the Project the Observation Item Response Log belongs to |
+| `response_log` | `object` | Yes | Response Log body |
+| `status` | `initiated \| ready_for_review \| not_accepted \| closed \| draft` | No | The Status of the Observation |
+
+<AccordionGroup>
+<Accordion title="response_log full type">
+
+```text
+{
+  comment?: string,
+  custom_status_id?: number,
+  prostore_file_ids?: number[],
+  upload_ids?: string[],
+  document_management_document_revision_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `item_id` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `comment` | `string \| number \| null \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `created_by_name` | `string \| number \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `custom_status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+(
+  {
+    id?: number | string | null,
+    name?: string | number | null,
+    url?: string | number | null,
+    filename?: string | number | null,
+    can_be_viewed?: boolean | null,
+    viewable?: boolean | null,
+    attached_to_item_id?: string | number | null | null,
+    attached_to_item_type?: string | number | null | null,
+    viewer_url?: string | number | null | null,
+    thumbnail_url?: string | number | null | null
+  } | {
+    attached_to_item_id?: string | number | null,
+    attached_to_item_type?: string | number | null,
+    viewer_url?: string | number | null | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_status full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  default?: boolean | null,
+  is_active?: boolean | null,
+  global_status?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteItem
+
+`observations.deleteItem`
+
+Delete Observation Item. Sends the specified Observation Item to the recycle bin.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.observations.deleteItem({ project_id: 6778, id: 61524 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Observation ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## getItem
+
+`observations.getItem`
+
+Show Observation Item. Returns a single Observation Item with its full detail payload, including attachments, drawing links, root-cause associations, distribution members and custom field values. Also returns `download_all_attachments_uuid`, a token for bulk-downloading every attachment on the Observation. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.observations.getItem({ id: 61524, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | Observation Item ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `view` | `flat_v0 \| normal \| safety_hub` | No | Controls which Observation Item fields are returned. `normal` (the default) returns the documented detail payload, including `distribution_members`. `flat_v0` adds `distribution_member_ids`, which always matches `distribution_members`. `safety_hub` returns a minimal payload plus `overdue`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `number` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `description_rich_text` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `checklist_item` | `object \| null` | No | — |
+| `checklist_list` | `object \| null` | No | — |
+| `priority` | `string \| null` | No | — |
+| `date_notified` | `string \| number \| null \| null` | No | — |
+| `due_date` | `string \| number \| null \| null` | No | — |
+| `closed_at` | `string \| number \| null \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `deleted_at` | `string \| number \| null \| null` | No | — |
+| `personal` | `boolean \| null` | No | — |
+| `asset_ids` | `(string \| number)[] \| null` | No | — |
+| `current_drawing_revision_ids` | `(number \| string)[] \| null` | No | — |
+| `drawing_revisions` | `(number \| string)[] \| null` | No | — |
+| `drawing_ids` | `(number \| string)[] \| null` | No | — |
+| `origin` | `object \| null` | No | — |
+| `viewpoint` | `object \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `assignee` | `object \| null` | No | — |
+| `assignees` | `object[] \| null` | No | — |
+| `distribution_members` | `object[] \| null` | No | — |
+| `distribution_member_ids` | `(number \| string)[] \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `specification_section` | `object \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `trade` | `object \| null` | No | — |
+| `type` | `object \| null` | No | — |
+| `contributing_behavior` | `object \| null` | No | — |
+| `contributing_condition` | `object \| null` | No | — |
+| `hazard` | `object \| null` | No | — |
+| `download_all_attachments_uuid` | `string \| number \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="checklist_item full type">
+
+```text
+{
+  id?: number | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="checklist_list full type">
+
+```text
+{
+  id?: number | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="origin full type">
+
+```text
+{
+  type?: string | null,
+  payload?: {
+    checklist_item_id?: number | string | null,
+    checklist_list_id?: number | string | null,
+    coordination_issue_id?: number | string | null,
+    coordination_issue_number?: number | string | null,
+    incident_action_id?: number | string | null,
+    incident_id?: number | string | null,
+    bim_model_id?: number | string | null,
+    bim_model_name?: string | number | null,
+    name?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="viewpoint full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  bim_file_id?: number | string | null,
+  camera_data?: {
+  } | null,
+  redlines_data?: {
+  } | null,
+  sections_data?: {
+  } | null,
+  snapshot?: {
+    id?: number | string | null,
+    filename?: string | number | null,
+    name?: string | number | null,
+    url?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+(
+  {
+    attached_to_item_id?: string | number | null,
+    attached_to_item_type?: string | number | null,
+    viewer_url?: string | number | null | null
+  } | {
+    id?: number | string | null,
+    name?: string | number | null,
+    url?: string | number | null,
+    filename?: string | number | null,
+    can_be_viewed?: boolean | null,
+    viewable?: boolean | null,
+    attached_to_item_id?: string | number | null | null,
+    attached_to_item_type?: string | number | null | null,
+    viewer_url?: string | number | null | null,
+    thumbnail_url?: string | number | null | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="assignee full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  vendor?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignees full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  vendor?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="distribution_members full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  login?: string | number | null,
+  vendor?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="specification_section full type">
+
+```text
+{
+  id?: number | string | null,
+  description?: string | number | null,
+  number?: string | number | null,
+  section?: string | number | null,
+  latest_revision_url?: string | number | null | null,
+  current_revision_id?: number | string | null | null,
+  viewable_document_id?: number | string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  node_name?: string | number | null,
+  parent_id?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="trade full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  active?: boolean | null,
+  updated_at?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="type full type">
+
+```text
+{
+  id?: number | string | null,
+  category?: string | number | null,
+  category_key?: string | number | null,
+  category_id?: number | string | null,
+  name?: string | number | null,
+  observations_category?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    grouping?: string | null | null,
+    updated_at?: string | number | null
+  } | null,
+  active?: boolean | null,
+  company_active?: boolean | null,
+  parent_inactive?: boolean | null,
+  in_use?: boolean | null,
+  kind?: string | number | null,
+  name_translations?: {
+    en?: string | number | null,
+    es?: string | number | null,
+    fr-CA?: string | number | null,
+    en-AU?: string | number | null
+  } | null | null,
+  localized_name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contributing_behavior full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="contributing_condition full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="hazard full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: string | number | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: number | string | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getItemPdfUrl
+
+`observations.getItemPdfUrl`
+
+Get Observation Item PDF url. Generates a PDF of a single Observation Item and returns a time-limited download URL. This also records a "PDF shared" entry in the Observation's change history, so treat it as an action rather than a cacheable read. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.observations.getItemPdfUrl({ id: 61524, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | Observation Item ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `pdf_url` | `string \| number \| null \| null` | No | — |
+
+
+
+---
+
+## getRecycled
+
+`observations.getRecycled`
+
+Show Recycled Observation. Returns a single Observation that is currently in the recycle bin. The response has the same shape as `GET /rest/v1.0/projects/{project_id}/observations/items/{id}` and honors the same `view` parameter. Restore the Observation with `PATCH /rest/v1.0/projects/{project_id}/recycle_bin/observations/items/{id}/restore`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.observations.getRecycled({ project_id: 6778, id: 61524 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Observation ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `number` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `description_rich_text` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `priority` | `string \| null \| null` | No | — |
+| `date_notified` | `string \| number \| null \| null` | No | — |
+| `due_date` | `string \| number \| null` | No | — |
+| `closed_at` | `string \| number \| null \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `deleted_at` | `string \| number \| null \| null` | No | — |
+| `personal` | `boolean \| null` | No | — |
+| `current_drawing_revision_ids` | `(number \| string)[] \| null` | No | — |
+| `drawing_revisions` | `(number \| string)[] \| null` | No | — |
+| `drawing_ids` | `(number \| string)[] \| null` | No | — |
+| `origin` | `object \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `assignee` | `object \| null` | No | — |
+| `distribution_members` | `object[] \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `specification_section` | `object \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `trade` | `object \| null` | No | — |
+| `type` | `object \| null` | No | — |
+| `category` | `object \| null` | No | — |
+| `assignees` | `object[] \| null` | No | — |
+| `permissions` | `object \| null` | No | — |
+| `viewpoint` | `object \| null` | No | — |
+| `hazard_id` | `number \| string \| null \| null` | No | — |
+| `location_id` | `number \| string \| null \| null` | No | — |
+| `trade_id` | `number \| string \| null \| null` | No | — |
+| `overdue` | `boolean \| null` | No | — |
+| `contributing_behavior` | `object \| null` | No | — |
+| `contributing_condition` | `object \| null` | No | — |
+| `hazard` | `object \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="origin full type">
+
+```text
+{
+  type?: string | number | null,
+  payload?: {
+    checklist_item_id?: number | string | null,
+    checklist_list_id?: number | string | null,
+    coordination_issue_id?: number | string | null,
+    coordination_issue_number?: number | string | null,
+    incident_action_id?: number | string | null,
+    incident_id?: number | string | null,
+    bim_model_id?: number | string | null,
+    bim_model_name?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  url?: string | number | null,
+  filename?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="assignee full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  vendor?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="distribution_members full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  login?: string | number | null,
+  vendor?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="specification_section full type">
+
+```text
+{
+  id?: number | string | null,
+  description?: string | number | null,
+  number?: string | number | null,
+  section?: string | number | null,
+  latest_revision_url?: string | number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  node_name?: string | number | null,
+  parent_id?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trade full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  active?: boolean | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="type full type">
+
+```text
+{
+  id?: number | string | null,
+  category?: string | number | null,
+  category_key?: string | number | null,
+  category_id?: number | string | null,
+  name?: string | number | null,
+  observations_category?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    grouping?: string | null | null,
+    updated_at?: string | number | null
+  } | null,
+  active?: boolean | null,
+  company_active?: boolean | null,
+  parent_inactive?: boolean | null,
+  in_use?: boolean | null,
+  kind?: string | null,
+  name_translations?: {
+    en?: string | number | null,
+    es?: string | number | null,
+    fr-CA?: string | number | null,
+    en-AU?: string | number | null
+  } | null | null,
+  localized_name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="category full type">
+
+```text
+{
+  name?: string | number | null,
+  grouping?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="assignees full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  current?: boolean | null,
+  vendor?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  can_edit?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="viewpoint full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  bim_file_id?: number | string | null,
+  camera_data?: {
+  } | null,
+  redlines_data?: {
+  } | null,
+  sections_data?: {
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="contributing_behavior full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contributing_condition full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="hazard full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: string | number | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: number | string | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAvailableItemStatusesWithLocalized
+
+`observations.listAvailableItemStatusesWithLocalized`
+
+List available Observation Item statuses with localized labels. Returns the Observation statuses available on this Project, each paired with a localized label suitable for a status picker. When `id` is omitted, every available status is returned without permission filtering. When `id` is supplied, the list is narrowed to the statuses the requesting user is actually allowed to set on that Observation — call it with `id` before rendering a status dropdown so users are not offered transitions that will be rejected. The Observation edit page and the Activity Feed both use this list.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.observations.listAvailableItemStatusesWithLocalized({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | No | Observation Item ID. When provided, returns only the statuses the requesting user may set on that specific Observation. When omitted, returns all statuses available on the Project. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  value?: string | null,
+  label?: string | number | null,
+  custom_status_id?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCategoryConfigurableFieldSets
+
+`observations.listCategoryConfigurableFieldSets`
+
+List Observation Category Configurable Field Sets. Returns a collection of Observation Category Configurable Field Sets from the Project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.observations.listCategoryConfigurableFieldSets({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null | null,
+  category?: string | null,
+  category_key?: string | number | null,
+  observations_category_id?: number | string | null | null,
+  configurable_field_set?: {
+    id?: number | string | null | null,
+    name?: string | number | null | null,
+    category?: string | number | null,
+    class_name?: string | number | null,
+    fields?: {
+      field_1?: {
+        name?: string | number | null,
+        visible?: boolean | null,
+        required?: boolean | null
+      } | null,
+      custom_field_1?: {
+        id?: number | string | null,
+        name?: string | number | null,
+        label?: string | number | null,
+        description?: string | number | null,
+        custom_field_definition_id?: number | string | null,
+        data_type?: string | null,
+        variant?: string | null,
+        position?: number | string | null,
+        required?: boolean | null,
+        visible?: boolean | null,
+        row?: number | string | null,
+        column?: number | string | null,
+        column_width?: number | string | null
+      } | null
+    } | null,
+    sections?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      description?: string | number | null,
+      position?: number | string | null,
+      from_v1_custom_fields?: boolean | null
+    }[] | null,
+    inspection_type_id?: number | string | null | null,
+    generic_tool_id?: number | string | null | null,
+    action_plan_type_id?: number | string | null | null,
+    observations_category_id?: number | string | null | null,
+    type?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDefaultDistributionMembers
+
+`observations.listDefaultDistributionMembers`
+
+List Observation Default Distribution Members. Returns a collection of Users that are of the Observations Default Distribution list.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.observations.listDefaultDistributionMembers({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listItemResponseLogs
+
+`observations.listItemResponseLogs`
+
+List Observation Item Response Logs. Returns a collection of Response Logs for a given Observation Item.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.observations.listItemResponseLogs({ item_id: 706429, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `item_id` | `number` | Yes | Observation Item ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  item_id?: number | string | null,
+  status?: string | null,
+  comment?: string | number | null | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  created_by_name?: string | number | null,
+  attachments?: (
+    {
+      id?: number | string | null,
+      name?: string | number | null,
+      url?: string | number | null,
+      filename?: string | number | null,
+      can_be_viewed?: boolean | null,
+      viewable?: boolean | null,
+      attached_to_item_id?: string | number | null | null,
+      attached_to_item_type?: string | number | null | null,
+      viewer_url?: string | number | null | null,
+      thumbnail_url?: string | number | null | null
+    } | {
+      attached_to_item_id?: string | number | null,
+      attached_to_item_type?: string | number | null,
+      viewer_url?: string | number | null | null
+    }
+  )[] | null,
+  created_by?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  custom_status?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    default?: boolean | null,
+    is_active?: boolean | null,
+    global_status?: {
+      id?: number | string | null,
+      name?: string | number | null
+    } | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listItems
+
+`observations.listItems`
+
+List Observation Items. Returns a collection of Observation Items. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.observations.listItems({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `assignee \| assignee_company \| contributing_behavior \| contributing_condition \| created_at \| created_by \| date_notified \| due_date \| hazard \| location \| name \| number \| origin \| priority \| specification_section \| status \| trade \| type` | No | Sort item(s) by an attribute. The default sort is ascending. To sort in descending order, prepend the sort value with a hyphen character '-'. Default sort is number ascending. |
+| `view` | `base \| compact \| full \| ids \| normal \| permissions \| safety_hub \| web` | No | Controls how much of each Observation is returned. `normal` (the default) returns the documented response body. `ids` returns a bare array of Observation IDs — by far the cheapest option when you only need to know which Observations match a filter. `compact` trims the payload to list-row essentials, `base` is smaller still, `web` and `full` add attachments, drawings, root-cause associations and distribution members, `permissions` populates the `permissions` object, and `safety_hub` returns a minimal set plus `overdue`. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  asset_id?: string[],
+  assignee_company_id?: number[],
+  checklist_list_id?: string[],
+  created_by_id?: number[],
+  id?: number[],
+  location_id?: number[],
+  assignee_id?: number[],
+  created_at?: string,
+  current_assignee_id?: number[],
+  checklist_item_id?: number,
+  custom_fields?: {
+  },
+  priority?: (Low | Medium | High | Urgent)[],
+  search?: string,
+  status?: (0 | 1 | 2 | 3 | 4)[],
+  type_id?: number[],
+  trade_ids?: number[],
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  created_at?: string | number | null,
+  closed_at?: string | number | null | null,
+  deleted_at?: string | number | null | null,
+  updated_at?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  description_rich_text?: string | number | null,
+  status?: string | null,
+  priority?: string | null,
+  date_notified?: string | number | null | null,
+  due_date?: string | number | null | null,
+  personal?: boolean | null,
+  origin?: {
+    type?: string | null,
+    payload?: {
+      checklist_item_id?: number | string | null,
+      checklist_list_id?: number | string | null,
+      coordination_issue_id?: number | string | null,
+      coordination_issue_number?: number | string | null,
+      incident_action_id?: number | string | null,
+      incident_id?: number | string | null,
+      bim_model_id?: number | string | null,
+      bim_model_name?: string | number | null
+    } | null
+  } | null | null,
+  assignee?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    vendor?: {
+      id?: number | string | null,
+      name?: string | number | null
+    } | null | null
+  } | null | null,
+  assignees?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    current?: boolean | null,
+    vendor?: {
+      id?: number | string | null,
+      name?: string | number | null
+    } | null | null
+  }[] | null,
+  created_by?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null,
+    company_name?: string | number | null | null,
+    vendor?: {
+      id?: number | string | null,
+      name?: string | number | null | null
+    } | null
+  } | null,
+  location?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    node_name?: string | number | null,
+    parent_id?: number | string | null | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null | null,
+  specification_section?: {
+    id?: number | string | null,
+    description?: string | number | null,
+    number?: string | number | null,
+    latest_revision_url?: string | number | null | null,
+    current_revision_id?: number | string | null | null,
+    viewable_document_id?: number | string | null | null
+  } | null | null,
+  trade?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    active?: boolean | null,
+    updated_at?: string | number | null
+  } | null | null,
+  category?: {
+    name?: string | number | null,
+    grouping?: string | null | null
+  } | null | null,
+  type?: {
+    id?: number | string | null,
+    category?: string | number | null,
+    category_key?: string | number | null,
+    category_id?: number | string | null,
+    name?: string | number | null,
+    observations_category?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      grouping?: string | null | null,
+      updated_at?: string | number | null
+    } | null,
+    active?: boolean | null,
+    company_active?: boolean | null,
+    parent_inactive?: boolean | null,
+    in_use?: boolean | null,
+    kind?: string | null,
+    name_translations?: {
+      en?: string | number | null,
+      es?: string | number | null,
+      fr-CA?: string | number | null,
+      en-AU?: string | number | null
+    } | null | null,
+    localized_name?: string | number | null
+  } | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: string | number | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: number | string | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: {
+        id?: number | string | null,
+        label?: string | number | null
+      } | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: {
+        id?: number | string | null,
+        label?: string | number | null
+      }[] | null
+    } | null
+  } | null,
+  permissions?: {
+    can_edit?: boolean | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNextAvailableNumberForItems
+
+`observations.listNextAvailableNumberForItems`
+
+Show Next Available Number for Observation Items. Returns the `number` that would be assigned to the next Observation created on this Project. Use it to pre-fill a create form. The value is not reserved, so a concurrent create can claim it first — omit `observation[number]` on create to let the server assign it safely.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.observations.listNextAvailableNumberForItems({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_available_number` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## listPotentialDistributionMembers
+
+`observations.listPotentialDistributionMembers`
+
+List Observation Potential Distribution Members. Returns a collection of Potential Users for the Observations Distribution List.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.observations.listPotentialDistributionMembers({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  search?: string,
+  category_id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecycledItems
+
+`observations.listRecycledItems`
+
+List Recycled Observation Items. Returns a collection of Recycled Observation Items. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.observations.listRecycledItems({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  type_id?: number[],
+  trade_ids?: number[],
+  assignee_id?: number[],
+  current_assignee_id?: number[],
+  status?: (0 | 1 | 2 | 3 | 4)[],
+  priority?: (Low | Medium | High | Urgent)[],
+  location_id?: number[],
+  created_by_id?: number[],
+  assignee_company_id?: number[],
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  created_at?: string | number | null,
+  closed_at?: string | number | null | null,
+  deleted_at?: string | number | null | null,
+  updated_at?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  description_rich_text?: string | number | null,
+  status?: string | null,
+  priority?: string | null,
+  date_notified?: string | number | null | null,
+  due_date?: string | number | null | null,
+  personal?: boolean | null,
+  origin?: {
+    type?: string | null,
+    payload?: {
+      checklist_item_id?: number | string | null,
+      checklist_list_id?: number | string | null,
+      coordination_issue_id?: number | string | null,
+      coordination_issue_number?: number | string | null,
+      incident_action_id?: number | string | null,
+      incident_id?: number | string | null,
+      bim_model_id?: number | string | null,
+      bim_model_name?: string | number | null
+    } | null
+  } | null | null,
+  assignee?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    vendor?: {
+      id?: number | string | null,
+      name?: string | number | null
+    } | null | null
+  } | null | null,
+  assignees?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    current?: boolean | null,
+    vendor?: {
+      id?: number | string | null,
+      name?: string | number | null
+    } | null | null
+  }[] | null,
+  created_by?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null,
+    company_name?: string | number | null | null,
+    vendor?: {
+      id?: number | string | null,
+      name?: string | number | null | null
+    } | null
+  } | null,
+  location?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    node_name?: string | number | null,
+    parent_id?: number | string | null | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null | null,
+  specification_section?: {
+    id?: number | string | null,
+    description?: string | number | null,
+    number?: string | number | null,
+    latest_revision_url?: string | number | null | null,
+    current_revision_id?: number | string | null | null,
+    viewable_document_id?: number | string | null | null
+  } | null | null,
+  trade?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    active?: boolean | null,
+    updated_at?: string | number | null
+  } | null | null,
+  category?: {
+    name?: string | number | null,
+    grouping?: string | null | null
+  } | null | null,
+  type?: {
+    id?: number | string | null,
+    category?: string | number | null,
+    category_key?: string | number | null,
+    category_id?: number | string | null,
+    name?: string | number | null,
+    observations_category?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      grouping?: string | null | null,
+      updated_at?: string | number | null
+    } | null,
+    active?: boolean | null,
+    company_active?: boolean | null,
+    parent_inactive?: boolean | null,
+    in_use?: boolean | null,
+    kind?: string | null,
+    name_translations?: {
+      en?: string | number | null,
+      es?: string | number | null,
+      fr-CA?: string | number | null,
+      en-AU?: string | number | null
+    } | null | null,
+    localized_name?: string | number | null
+  } | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: string | number | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: number | string | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: {
+        id?: number | string | null,
+        label?: string | number | null
+      } | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: {
+        id?: number | string | null,
+        label?: string | number | null
+      }[] | null
+    } | null
+  } | null,
+  permissions?: {
+    can_edit?: boolean | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listResponseLogs
+
+`observations.listResponseLogs`
+
+List Observations Response Logs. Returns a collection of Response Logs scoped to viewable Observations See Filtering on List Actions (https://developers.procore.com/documentation/filtering-on-list-actions) for information on using the filtering capabilities provided by this endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.observations.listResponseLogs({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  id?: number[],
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  item_id?: number | string | null,
+  status?: string | null,
+  comment?: string | number | null | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  created_by_name?: string | number | null,
+  attachments?: (
+    {
+      id?: number | string | null,
+      name?: string | number | null,
+      url?: string | number | null,
+      filename?: string | number | null,
+      can_be_viewed?: boolean | null,
+      viewable?: boolean | null,
+      attached_to_item_id?: string | number | null | null,
+      attached_to_item_type?: string | number | null | null,
+      viewer_url?: string | number | null | null,
+      thumbnail_url?: string | number | null | null
+    } | {
+      attached_to_item_id?: string | number | null,
+      attached_to_item_type?: string | number | null,
+      viewer_url?: string | number | null | null
+    }
+  )[] | null,
+  created_by?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  custom_status?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    default?: boolean | null,
+    is_active?: boolean | null,
+    global_status?: {
+      id?: number | string | null,
+      name?: string | number | null
+    } | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTypes
+
+`observations.listTypes`
+
+List Observation Types. Returns a collection of Observation Types from the Project's Company or from the Company, depending on which query parameter is used. NOTE: Though both query parameters are marked as required below, only one of the two needs to be passed in (i.e., if you pass in a project_id then you do not need to also pass in a company_id, and vice versa).
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.observations.listTypes({ project_id: 6778, company_id: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  category?: string | number | null,
+  category_key?: string | number | null,
+  category_id?: number | string | null,
+  name?: string | number | null,
+  active?: boolean | null,
+  company_active?: boolean | null,
+  parent_inactive?: boolean | null,
+  in_use?: boolean | null,
+  kind?: string | null,
+  name_translations?: {
+    en?: string | number | null,
+    es?: string | number | null,
+    fr-CA?: string | number | null,
+    en-AU?: string | number | null
+  } | null | null,
+  localized_name?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`observations.restore`
+
+Retrieve Recycled Observation. Restores a single Observation from the recycle bin and returns it. The restored Observation's `deleted_at` is cleared and it becomes visible to the standard list and show endpoints again. To restore many Observations at once, use `PATCH /rest/v1.0/observations/items/batch_restore_async`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.observations.restore({ project_id: 6778, id: 61524 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Observation ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `number` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `description_rich_text` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `priority` | `string \| null \| null` | No | — |
+| `date_notified` | `string \| number \| null \| null` | No | — |
+| `due_date` | `string \| number \| null` | No | — |
+| `closed_at` | `string \| number \| null \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `deleted_at` | `string \| number \| null \| null` | No | — |
+| `personal` | `boolean \| null` | No | — |
+| `current_drawing_revision_ids` | `(number \| string)[] \| null` | No | — |
+| `drawing_revisions` | `(number \| string)[] \| null` | No | — |
+| `drawing_ids` | `(number \| string)[] \| null` | No | — |
+| `origin` | `object \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `assignee` | `object \| null` | No | — |
+| `distribution_members` | `object[] \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `specification_section` | `object \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `trade` | `object \| null` | No | — |
+| `type` | `object \| null` | No | — |
+| `category` | `object \| null` | No | — |
+| `assignees` | `object[] \| null` | No | — |
+| `permissions` | `object \| null` | No | — |
+| `viewpoint` | `object \| null` | No | — |
+| `hazard_id` | `number \| string \| null \| null` | No | — |
+| `location_id` | `number \| string \| null \| null` | No | — |
+| `trade_id` | `number \| string \| null \| null` | No | — |
+| `overdue` | `boolean \| null` | No | — |
+| `contributing_behavior` | `object \| null` | No | — |
+| `contributing_condition` | `object \| null` | No | — |
+| `hazard` | `object \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="origin full type">
+
+```text
+{
+  type?: string | number | null,
+  payload?: {
+    checklist_item_id?: number | string | null,
+    checklist_list_id?: number | string | null,
+    coordination_issue_id?: number | string | null,
+    coordination_issue_number?: number | string | null,
+    incident_action_id?: number | string | null,
+    incident_id?: number | string | null,
+    bim_model_id?: number | string | null,
+    bim_model_name?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  url?: string | number | null,
+  filename?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="assignee full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  vendor?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="distribution_members full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  login?: string | number | null,
+  vendor?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="specification_section full type">
+
+```text
+{
+  id?: number | string | null,
+  description?: string | number | null,
+  number?: string | number | null,
+  section?: string | number | null,
+  latest_revision_url?: string | number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  node_name?: string | number | null,
+  parent_id?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trade full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  active?: boolean | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="type full type">
+
+```text
+{
+  id?: number | string | null,
+  category?: string | number | null,
+  category_key?: string | number | null,
+  category_id?: number | string | null,
+  name?: string | number | null,
+  observations_category?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    grouping?: string | null | null,
+    updated_at?: string | number | null
+  } | null,
+  active?: boolean | null,
+  company_active?: boolean | null,
+  parent_inactive?: boolean | null,
+  in_use?: boolean | null,
+  kind?: string | null,
+  name_translations?: {
+    en?: string | number | null,
+    es?: string | number | null,
+    fr-CA?: string | number | null,
+    en-AU?: string | number | null
+  } | null | null,
+  localized_name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="category full type">
+
+```text
+{
+  name?: string | number | null,
+  grouping?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="assignees full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  current?: boolean | null,
+  vendor?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  can_edit?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="viewpoint full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  bim_file_id?: number | string | null,
+  camera_data?: {
+  } | null,
+  redlines_data?: {
+  } | null,
+  sections_data?: {
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="contributing_behavior full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contributing_condition full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="hazard full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: string | number | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: number | string | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendItemEmail
+
+`observations.sendItemEmail`
+
+Send Observation Item Email. Sends an email for an Observation Item in a Project. Needs approval: it can email the people named in bcc_distribution_ids, cc_distribution_ids, distribution_ids.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.observations.sendItemEmail({ id: 61524, project_id: 6778, subject: 'Description of email' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | Observation Item ID |
+| `project_id` | `number` | Yes | Project ID |
+| `subject` | `string` | No | Email Subject |
+| `body` | `string` | No | Email Body |
+| `distribution_ids` | `number[]` | No | — |
+| `cc_distribution_ids` | `number[]` | No | — |
+| `bcc_distribution_ids` | `number[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## sendUnsentItems
+
+`observations.sendUnsentItems`
+
+Send unsent Observation Items. Sends the pending notification digests for every Observation on the Project that has not yet been notified, and stamps each one's `date_notified`. Users without permission to email all Observations only send their own. Use `GET /rest/v1.0/observations/items/stats` to check how many are pending first. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.observations.sendUnsentItems({ project_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | ID of the Project |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  created_at?: string | number | null,
+  closed_at?: string | number | null | null,
+  deleted_at?: string | number | null | null,
+  updated_at?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  description_rich_text?: string | number | null,
+  status?: string | null,
+  priority?: string | null,
+  date_notified?: string | number | null | null,
+  due_date?: string | number | null | null,
+  personal?: boolean | null,
+  origin?: {
+    type?: string | null,
+    payload?: {
+      checklist_item_id?: number | string | null,
+      checklist_list_id?: number | string | null,
+      coordination_issue_id?: number | string | null,
+      coordination_issue_number?: number | string | null,
+      incident_action_id?: number | string | null,
+      incident_id?: number | string | null,
+      bim_model_id?: number | string | null,
+      bim_model_name?: string | number | null
+    } | null
+  } | null | null,
+  assignee?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    vendor?: {
+      id?: number | string | null,
+      name?: string | number | null
+    } | null | null
+  } | null | null,
+  assignees?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    current?: boolean | null,
+    vendor?: {
+      id?: number | string | null,
+      name?: string | number | null
+    } | null | null
+  }[] | null,
+  created_by?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null,
+    company_name?: string | number | null | null,
+    vendor?: {
+      id?: number | string | null,
+      name?: string | number | null | null
+    } | null
+  } | null,
+  location?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    node_name?: string | number | null,
+    parent_id?: number | string | null | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null | null,
+  specification_section?: {
+    id?: number | string | null,
+    description?: string | number | null,
+    number?: string | number | null,
+    latest_revision_url?: string | number | null | null,
+    current_revision_id?: number | string | null | null,
+    viewable_document_id?: number | string | null | null
+  } | null | null,
+  trade?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    active?: boolean | null,
+    updated_at?: string | number | null
+  } | null | null,
+  category?: {
+    name?: string | number | null,
+    grouping?: string | null | null
+  } | null | null,
+  type?: {
+    id?: number | string | null,
+    category?: string | number | null,
+    category_key?: string | number | null,
+    category_id?: number | string | null,
+    name?: string | number | null,
+    observations_category?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      grouping?: string | null | null,
+      updated_at?: string | number | null
+    } | null,
+    active?: boolean | null,
+    company_active?: boolean | null,
+    parent_inactive?: boolean | null,
+    in_use?: boolean | null,
+    kind?: string | null,
+    name_translations?: {
+      en?: string | number | null,
+      es?: string | number | null,
+      fr-CA?: string | number | null,
+      en-AU?: string | number | null
+    } | null | null,
+    localized_name?: string | number | null
+  } | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: string | number | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: number | string | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: {
+        id?: number | string | null,
+        label?: string | number | null
+      } | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: {
+        id?: number | string | null,
+        label?: string | number | null
+      }[] | null
+    } | null
+  } | null,
+  permissions?: {
+    can_edit?: boolean | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateItem
+
+`observations.updateItem`
+
+Update Observation Item. Updates an Observation Item. Only the attributes you send are changed. Changing `status` appends a Response Log entry and notifies the distribution list; changing the assignee set notifies the users added. Assignees and distribution members must be eligible for the Observation category; a `403` response lists the rejected users as `{id, name}` objects in `ineligible_assignees` and `ineligible_distribution_members`. Changing `type_id` revalidates the existing assignees and distribution members against the new type's category. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.observations.updateItem({
+	id: 61524,
+	project_id: 449476,
+	observation: { name: 'Example Observation Item', type_id: 456 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | Observation Item ID |
+| `view` | `flat_v0 \| normal \| safety_hub` | No | Controls which Observation Item fields are returned. `normal` (the default) returns the documented detail payload, including `distribution_members`. `flat_v0` adds `distribution_member_ids`, which always matches `distribution_members`. `safety_hub` returns a minimal payload plus `overdue`. |
+| `project_id` | `number` | Yes | The ID of the Project the Observation Item belongs to |
+| `observation` | `object` | Yes | Item object |
+
+<AccordionGroup>
+<Accordion title="observation full type">
+
+```text
+{
+  assignee_id?: number | null,
+  assignee_ids?: number[],
+  asset_ids?: string[],
+  checklist_item_id?: number,
+  contributing_behavior_id?: number,
+  contributing_condition_id?: number,
+  coordination_issue_id?: number,
+  description?: string,
+  due_date?: string,
+  hazard_id?: number,
+  name: string,
+  number?: string,
+  incident_action_id?: number,
+  personal?: boolean,
+  priority?: Low | Medium | High | Urgent,
+  specification_section_id?: number,
+  status?: initiated | ready_for_review | not_accepted | closed | draft,
+  trade_id?: number,
+  type_id: number,
+  distribution_member_ids?: number[],
+  location_id?: number,
+  mt_location?: string[],
+  custom_field_%{
+    custom_field_definition_id
+  }?: string | number | boolean | number[],
+  prostore_file_ids?: number[],
+  drawing_revision_ids?: number[],
+  file_version_ids?: number[],
+  form_ids?: number[],
+  image_ids?: number[],
+  upload_ids?: string[],
+  document_management_document_revision_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `number` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `description_rich_text` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `checklist_item` | `object \| null` | No | — |
+| `checklist_list` | `object \| null` | No | — |
+| `priority` | `string \| null` | No | — |
+| `date_notified` | `string \| number \| null \| null` | No | — |
+| `due_date` | `string \| number \| null \| null` | No | — |
+| `closed_at` | `string \| number \| null \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `deleted_at` | `string \| number \| null \| null` | No | — |
+| `personal` | `boolean \| null` | No | — |
+| `asset_ids` | `(string \| number)[] \| null` | No | — |
+| `current_drawing_revision_ids` | `(number \| string)[] \| null` | No | — |
+| `drawing_revisions` | `(number \| string)[] \| null` | No | — |
+| `drawing_ids` | `(number \| string)[] \| null` | No | — |
+| `origin` | `object \| null` | No | — |
+| `viewpoint` | `object \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `assignee` | `object \| null` | No | — |
+| `assignees` | `object[] \| null` | No | — |
+| `distribution_members` | `object[] \| null` | No | — |
+| `distribution_member_ids` | `(number \| string)[] \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `specification_section` | `object \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `trade` | `object \| null` | No | — |
+| `type` | `object \| null` | No | — |
+| `contributing_behavior` | `object \| null` | No | — |
+| `contributing_condition` | `object \| null` | No | — |
+| `hazard` | `object \| null` | No | — |
+| `download_all_attachments_uuid` | `string \| number \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="checklist_item full type">
+
+```text
+{
+  id?: number | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="checklist_list full type">
+
+```text
+{
+  id?: number | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="origin full type">
+
+```text
+{
+  type?: string | null,
+  payload?: {
+    checklist_item_id?: number | string | null,
+    checklist_list_id?: number | string | null,
+    coordination_issue_id?: number | string | null,
+    coordination_issue_number?: number | string | null,
+    incident_action_id?: number | string | null,
+    incident_id?: number | string | null,
+    bim_model_id?: number | string | null,
+    bim_model_name?: string | number | null,
+    name?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="viewpoint full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  bim_file_id?: number | string | null,
+  camera_data?: {
+  } | null,
+  redlines_data?: {
+  } | null,
+  sections_data?: {
+  } | null,
+  snapshot?: {
+    id?: number | string | null,
+    filename?: string | number | null,
+    name?: string | number | null,
+    url?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+(
+  {
+    attached_to_item_id?: string | number | null,
+    attached_to_item_type?: string | number | null,
+    viewer_url?: string | number | null | null
+  } | {
+    id?: number | string | null,
+    name?: string | number | null,
+    url?: string | number | null,
+    filename?: string | number | null,
+    can_be_viewed?: boolean | null,
+    viewable?: boolean | null,
+    attached_to_item_id?: string | number | null | null,
+    attached_to_item_type?: string | number | null | null,
+    viewer_url?: string | number | null | null,
+    thumbnail_url?: string | number | null | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="assignee full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  vendor?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignees full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  vendor?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="distribution_members full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  login?: string | number | null,
+  vendor?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="specification_section full type">
+
+```text
+{
+  id?: number | string | null,
+  description?: string | number | null,
+  number?: string | number | null,
+  section?: string | number | null,
+  latest_revision_url?: string | number | null | null,
+  current_revision_id?: number | string | null | null,
+  viewable_document_id?: number | string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  node_name?: string | number | null,
+  parent_id?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="trade full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  active?: boolean | null,
+  updated_at?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="type full type">
+
+```text
+{
+  id?: number | string | null,
+  category?: string | number | null,
+  category_key?: string | number | null,
+  category_id?: number | string | null,
+  name?: string | number | null,
+  observations_category?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    grouping?: string | null | null,
+    updated_at?: string | number | null
+  } | null,
+  active?: boolean | null,
+  company_active?: boolean | null,
+  parent_inactive?: boolean | null,
+  in_use?: boolean | null,
+  kind?: string | number | null,
+  name_translations?: {
+    en?: string | number | null,
+    es?: string | number | null,
+    fr-CA?: string | number | null,
+    en-AU?: string | number | null
+  } | null | null,
+  localized_name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contributing_behavior full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="contributing_condition full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="hazard full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: string | number | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: number | string | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

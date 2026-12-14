@@ -1,0 +1,77 @@
+---
+title: "Fireworks AI API: Audit Logs"
+sidebarTitle: "Audit Logs"
+description: "Fireworks AI API reference for Audit Logs: 1 `fireworks.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Fireworks AI API reference](/plugins/fireworks/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`auditLogs.list`
+
+List User Audit Logs.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireworks.api.auditLogs.list({ account_id: 'fireworks' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startTime` | `string` | No | Start time of the audit logs to retrieve. If unspecified, the default is 30 days before now. |
+| `endTime` | `string` | No | End time of the audit logs to retrieve. If unspecified, the default is the current time. |
+| `email` | `string` | No | Optional. Filter audit logs for user email associated with the account. |
+| `pageSize` | `number` | No | The maximum number of audit logs to return. The maximum page_size is 200, values above 200 will be coerced to 200. If unspecified, the default is 10. |
+| `pageToken` | `string` | No | A page token, received from a previous ListAuditLogs call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to ListAuditLogs must match the call that provided the page token, except that `version` may be left at VERSION_UNSPECIFIED when continuing a V2 read. |
+| `filter` | `string` | No | Unused but required to use existing ListRequest functionality. |
+| `orderBy` | `string` | No | Unused but required to use existing ListRequest functionality. |
+| `readMask` | `string` | No | The fields to be returned in the response. If empty or "*", all fields will be returned. |
+| `version` | `VERSION_UNSPECIFIED \| V1 \| V2` | No | The audit log version to read. Defaults to VERSION_UNSPECIFIED. Any other value is rejected with INVALID_ARGUMENT. A page_token can only be used with the version that issued it, except that VERSION_UNSPECIFIED continues a V2 read; a mismatch is rejected with INVALID_ARGUMENT. - VERSION_UNSPECIFIED: The account's default version. - V1: The original audit log format, with RPC method names such as `CreateDeployment`. Requires audit logs to be enabled for the account; otherwise PERMISSION_DENIED. - V2: Canonical audit events, with `event_type` names such as `deployment.created` and the `api_key_id` and `target_api_key_id` fields, which can also be filtered on. Returns UNIMPLEMENTED when version 2 is not yet available. |
+| `account_id` | `string` | Yes | The Account Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auditLogs` | `object[] \| null` | No | — |
+| `nextPageToken` | `string \| null` | No | A token, which can be sent as `page_token` to retrieve the next page. If this field is omitted, there are no subsequent pages. |
+| `totalSize` | `number \| null` | No | The total number of request logs matching the request. |
+
+<AccordionGroup>
+<Accordion title="auditLogs full type">
+
+```text
+{
+  id?: string | null,
+  method?: string | null,
+  principal?: string | null,
+  payload?: {
+  } | null,
+  status?: {
+    code?: string | null,
+    message?: string | null
+  } | null,
+  timestamp?: string | null,
+  message?: string | null,
+  resource?: string | null,
+  isAdminAction?: boolean | null,
+  userAgent?: string | null,
+  clientIp?: string | null,
+  apiKeyId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

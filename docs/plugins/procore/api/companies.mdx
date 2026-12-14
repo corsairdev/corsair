@@ -1,0 +1,63 @@
+---
+title: "Procore API: Companies"
+sidebarTitle: "Companies"
+description: "Procore API reference for Companies: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`companies.list`
+
+List Companies. Returns companies visible to the current user. NOTE: This endpoint does not require the ['Procore-Company-Id' header] (https://developers.procore.com/documentation/tutorial-mpz) to be included on a request.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.companies.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `include_free_companies` | `boolean` | No | When true, includes free companies that are otherwise excluded by default. |
+| `all` | `boolean` | No | When the value is the string `true`, returns all companies available to the user, including other zones and owners companies. Ignores `view` and returns the `with_owners_and_timed_out` shape. |
+| `view` | `compact \| with_root \| with_owners \| with_owners_and_timed_out \| all_zones_with_is_demo \| pcn \| erp \| my_company \| show \| with_locale_and_segment \| enable_docusign_integration \| legacy_internal_super_user_view` | No | Response view for the company list. Defaults to `compact`. The 200 schema documents that default. Other values change which fields are returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  is_active?: boolean | null,
+  logo_url?: string | number | null,
+  pcn_business_experience?: boolean | null | null,
+  my_company?: boolean | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

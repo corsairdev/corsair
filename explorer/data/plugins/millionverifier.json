@@ -1,0 +1,678 @@
+{
+  "id": "millionverifier",
+  "displayName": "MillionVerifier",
+  "description": "Verify email addresses one at a time or in bulk files, read the reports and check the credit balance through the MillionVerifier API.",
+  "npmPackageName": "@corsair-dev/millionverifier",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 8,
+    "webhooks": 0,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "millionverifier.api.account.getCredits",
+      "shortPath": "account.getCredits",
+      "description": "Read the credits left on the account (credits, bulk_credits, renewing_credits) and the plan number. Free.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "credits",
+            "optional": true,
+            "type": "number | null",
+            "description": "Remaining credits"
+          },
+          {
+            "key": "bulk_credits",
+            "optional": true,
+            "type": "number | null",
+            "description": "Remaining credits, same as \"credits\""
+          },
+          {
+            "key": "renewing_credits",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "plan",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "millionverifier.api.emails.verify",
+      "shortPath": "emails.verify",
+      "description": "Verify one email address in real time: result (ok, catch_all, unknown, disposable, invalid), quality, subresult, free/role flags, a did-you-mean suggestion and the credits left. Costs 1 credit, except risky results (catch_all, unknown).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "Email address that needs to be verified"
+          },
+          {
+            "key": "timeout",
+            "optional": true,
+            "type": "number",
+            "description": "Time in seconds to terminate the connection in case no response recevied from the recipient server. You can set between 2 and 60 seconds. Default timeout is 20 seconds."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null",
+            "description": "The verified email address."
+          },
+          {
+            "key": "quality",
+            "optional": true,
+            "type": "string | null",
+            "description": "The quality of the email address."
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "string | null",
+            "description": "The result of email verification."
+          },
+          {
+            "key": "resultcode",
+            "optional": true,
+            "type": "number | null",
+            "description": "The result of email verification as an integer. 1 (ok), 2 (catch_all), 3 (unknown), 4 (error), 5 (disposable), 6 (invalid)"
+          },
+          {
+            "key": "subresult",
+            "optional": true,
+            "type": "string | null",
+            "description": "Subresult of email verification."
+          },
+          {
+            "key": "free",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "True if the email address is provided by a free email service such as Gmail or Yahoo."
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "True if the email address if linked to a role as opposed to a person. For example: admin@, sales@"
+          },
+          {
+            "key": "didyoumean",
+            "optional": true,
+            "type": "string | null",
+            "description": "Autocorrection suggestion for common typos."
+          },
+          {
+            "key": "credits",
+            "optional": true,
+            "type": "number | null",
+            "description": "Remaining credits in your account."
+          },
+          {
+            "key": "executiontime",
+            "optional": true,
+            "type": "number | null",
+            "description": "The time in milliseconds for the email verification."
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null",
+            "description": "Error message displayed here if result is \"error\"."
+          },
+          {
+            "key": "livemode",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the request was made with a real or demo API key"
+          }
+        ]
+      }
+    },
+    {
+      "path": "millionverifier.api.files.delete",
+      "shortPath": "files.delete",
+      "description": "Delete an uploaded file and its report.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string",
+            "description": "The file id that files.upload or files.list returned (a UUID; older files have a number)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "any | null",
+            "description": "Result of the request"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "any | null",
+            "description": "Error message if the request resulted in an error"
+          }
+        ]
+      }
+    },
+    {
+      "path": "millionverifier.api.files.download",
+      "shortPath": "files.download",
+      "description": "Download a finished file's report as CSV text: all rows, the ok ones, ok and catch-all, unknown, invalid, or a custom mix of results and free/role flags.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string",
+            "description": "The file id that files.upload or files.list returned (a UUID; older files have a number)."
+          },
+          {
+            "key": "filter",
+            "optional": false,
+            "type": "ok | ok_and_catch_all | unknown | invalid | all | custom",
+            "description": "Download only filtered results"
+          },
+          {
+            "key": "statuses",
+            "optional": true,
+            "type": "(ok | catch_all | unknown | invalid | disposable)[]",
+            "description": "With filter 'custom': only these results. Left out, all of them."
+          },
+          {
+            "key": "free",
+            "optional": true,
+            "type": "0 | 1",
+            "description": "When the 'custom' filter is used, this option decides whether to filter for free domains or not. If omitted, both type of domains will be in the results"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "0 | 1",
+            "description": "When the 'custom' filter is used, this option decides whether to filter for role emails or not. If omitted, both type of emails will be in the results"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "The response body as text."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string | null",
+            "description": "The content type MillionVerifier answered with."
+          }
+        ]
+      }
+    },
+    {
+      "path": "millionverifier.api.files.get",
+      "shortPath": "files.get",
+      "description": "Read one uploaded file's progress and counts: status, percent, unique emails, ok, catch_all, disposable, invalid, unknown, credits used and the estimated time left.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string",
+            "description": "The file id that files.upload or files.list returned (a UUID; older files have a number)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": true,
+            "type": "any | null",
+            "description": "The ID of the uploaded file"
+          },
+          {
+            "key": "file_name",
+            "optional": true,
+            "type": "any | null",
+            "description": "The name of the uploaded file"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "any | null",
+            "description": "The status of the verification"
+          },
+          {
+            "key": "unique_emails",
+            "optional": true,
+            "type": "any | null",
+            "description": "The number of unique emails found in the file"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "any | null",
+            "description": "The last update of the file"
+          },
+          {
+            "key": "createdate",
+            "optional": true,
+            "type": "any | null",
+            "description": "The date of creation"
+          },
+          {
+            "key": "percent",
+            "optional": true,
+            "type": "any | null",
+            "description": "Progress percentage"
+          },
+          {
+            "key": "total_rows",
+            "optional": true,
+            "type": "any | null",
+            "description": "Total rows in the file"
+          },
+          {
+            "key": "verified",
+            "optional": true,
+            "type": "any | null",
+            "description": "Amount of verified"
+          },
+          {
+            "key": "unverified",
+            "optional": true,
+            "type": "any | null",
+            "description": "Amount of unverified"
+          },
+          {
+            "key": "ok",
+            "optional": true,
+            "type": "any | null",
+            "description": "Amount of ok emails"
+          },
+          {
+            "key": "catch_all",
+            "optional": true,
+            "type": "any | null",
+            "description": "Amount of catch all emails"
+          },
+          {
+            "key": "disposable",
+            "optional": true,
+            "type": "any | null",
+            "description": "Amount of disposable emails"
+          },
+          {
+            "key": "invalid",
+            "optional": true,
+            "type": "any | null",
+            "description": "Amount of invalid emails"
+          },
+          {
+            "key": "unknown",
+            "optional": true,
+            "type": "any | null",
+            "description": "Amount of unknown emails"
+          },
+          {
+            "key": "reverify",
+            "optional": true,
+            "type": "any | null",
+            "description": "Amount of emails that needs to be reverified"
+          },
+          {
+            "key": "credit",
+            "optional": true,
+            "type": "any | null",
+            "description": "Amount of credits needed for the verification of the file"
+          },
+          {
+            "key": "estimated_time_sec",
+            "optional": true,
+            "type": "any | null",
+            "description": "Amount of estimated seconds it will take to verify the file"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "any | null",
+            "description": "Any errors that happened with the file"
+          }
+        ]
+      }
+    },
+    {
+      "path": "millionverifier.api.files.list",
+      "shortPath": "files.list",
+      "description": "List uploaded files, newest first, up to 50 per page, filtered by id, name, state, dates, progress or errors.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Offset for pagination"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "The amount of files to show on one page. Defaults to 50, which is also the maximum amount that can be used for limit"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these file ids."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Only files whose name contains this text."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "(in_progress | error | finished | canceled | paused | in_queue_to_start)[]",
+            "description": "Only files in these states."
+          },
+          {
+            "key": "updated_at_from",
+            "optional": true,
+            "type": "string",
+            "description": "Filter for files that were updated after the given date time (yyyy-MM-dd HH:mm:ss)."
+          },
+          {
+            "key": "updated_at_to",
+            "optional": true,
+            "type": "string",
+            "description": "Filter for files that were updated before the given date time (yyyy-MM-dd HH:mm:ss)."
+          },
+          {
+            "key": "createdate_from",
+            "optional": true,
+            "type": "string",
+            "description": "Filter for files that were created after the given date time (yyyy-MM-dd HH:mm:ss)."
+          },
+          {
+            "key": "createdate_to",
+            "optional": true,
+            "type": "string",
+            "description": "Filter for files that were created before the given date time (yyyy-MM-dd HH:mm:ss)."
+          },
+          {
+            "key": "percent_from",
+            "optional": true,
+            "type": "number",
+            "description": "Filter for files that has a progress over the given percentage"
+          },
+          {
+            "key": "percent_to",
+            "optional": true,
+            "type": "number",
+            "description": "Filter for files that has a progress below the given percentage"
+          },
+          {
+            "key": "has_error",
+            "optional": true,
+            "type": "0 | 1",
+            "description": "\"1\": only files that had an error; \"0\": only files without."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "files",
+            "optional": true,
+            "type": "{ file_id?: any | null, file_name?: any | null, status?: any | null, unique_emails?: any | null, updated_at?: any | null, createdate?: any | null, percent?: any | null, total_rows?: any | null, verified?: any | null, unverified?: any | null, ok?: any | null, catch_all?: any | null, disposable?: any | null, invalid?: any | null, unknown?: any | null, reverify?: any | null, credit?: any | null, estimated_time_sec?: any | null, error?: any | null }[] | null",
+            "description": "An array of files"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "any | null",
+            "description": "The amount of total files matching the given filters"
+          }
+        ]
+      }
+    },
+    {
+      "path": "millionverifier.api.files.stop",
+      "shortPath": "files.stop",
+      "description": "Stop a file that is being verified. Emails already verified stay in its report, which can be downloaded a few seconds later; the rest are not verified.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string",
+            "description": "The file id that files.upload or files.list returned (a UUID; older files have a number)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "any | null",
+            "description": "Result of the request"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "any | null",
+            "description": "Error message if the request resulted in an error"
+          }
+        ]
+      }
+    },
+    {
+      "path": "millionverifier.api.files.upload",
+      "shortPath": "files.upload",
+      "description": "Upload a list of emails for bulk verification, as a list or as the text of a .txt/.csv file, at most 10,000 emails per call. Verification starts at once and spends up to 1 credit per unique email (risky results are not charged), so at worst 10,000 credits a call. The list and its report stay stored at MillionVerifier until files.delete. The answer is the file record with its file_id.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_name",
+            "optional": false,
+            "type": "string",
+            "description": "The name the file gets in MillionVerifier, ending in .txt or .csv."
+          },
+          {
+            "key": "emails",
+            "optional": true,
+            "type": "string[]",
+            "description": "The emails to verify (at most 10,000), sent as a .txt file with one email per line. Give exactly one of emails or content."
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string",
+            "description": "The text of a .txt or .csv file holding the emails: at most 10,000 rows with an email and 5,000,000 characters. Other CSV columns are kept in the report. Give exactly one of emails or content."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": true,
+            "type": "any | null",
+            "description": "The ID of the uploaded file"
+          },
+          {
+            "key": "file_name",
+            "optional": true,
+            "type": "any | null",
+            "description": "The name of the uploaded file"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "any | null",
+            "description": "The status of the verification"
+          },
+          {
+            "key": "unique_emails",
+            "optional": true,
+            "type": "any | null",
+            "description": "Number of unique emails in file"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "any | null",
+            "description": "The last update of the file"
+          },
+          {
+            "key": "createdate",
+            "optional": true,
+            "type": "any | null",
+            "description": "The date of creation"
+          },
+          {
+            "key": "percent",
+            "optional": true,
+            "type": "any | null",
+            "description": "Progress percentage"
+          },
+          {
+            "key": "total_rows",
+            "optional": true,
+            "type": "any | null",
+            "description": "Total rows in the file"
+          },
+          {
+            "key": "verified",
+            "optional": true,
+            "type": "any | null",
+            "description": "Amount of verified"
+          },
+          {
+            "key": "unverified",
+            "optional": true,
+            "type": "any | null",
+            "description": "Amount of unverified"
+          },
+          {
+            "key": "ok",
+            "optional": true,
+            "type": "any | null",
+            "description": "Amount of ok emails"
+          },
+          {
+            "key": "catch_all",
+            "optional": true,
+            "type": "any | null",
+            "description": "Amount of catch all emails"
+          },
+          {
+            "key": "disposable",
+            "optional": true,
+            "type": "any | null",
+            "description": "Amount of disposable emails"
+          },
+          {
+            "key": "invalid",
+            "optional": true,
+            "type": "any | null",
+            "description": "Amount of invalid emails"
+          },
+          {
+            "key": "unknown",
+            "optional": true,
+            "type": "any | null",
+            "description": "Amount of unknown emails"
+          },
+          {
+            "key": "reverify",
+            "optional": true,
+            "type": "any | null",
+            "description": "Amount of emails that needs to be reverified"
+          },
+          {
+            "key": "credit",
+            "optional": true,
+            "type": "any | null",
+            "description": "Amount of credits needed for the verification of the file"
+          },
+          {
+            "key": "estimated_time_sec",
+            "optional": true,
+            "type": "any | null",
+            "description": "Amount of estimated seconds it will take to verify the file"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "any | null",
+            "description": "Error message"
+          },
+          {
+            "key": "credits",
+            "optional": true,
+            "type": "any | null",
+            "description": "Available credits"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": [],
+  "category": "email"
+}

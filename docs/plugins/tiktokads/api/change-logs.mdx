@@ -1,0 +1,229 @@
+---
+title: "TikTok Ads API: Change Logs"
+sidebarTitle: "Change Logs"
+description: "TikTok Ads API reference for Change Logs: 4 `tiktokads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [TikTok Ads API reference](/plugins/tiktokads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkTask
+
+`changeLogs.checkTask`
+
+Use this endpoint to check whether a change log download task has completed or not. Permission scope: Ads Management &gt; Change Log &gt; Change Log.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.changeLogs.checkTask({ advertiser_id: '7012345678901234567', task_id: '1a69fcf3-9d1f-5885-8e6b-1f5b62840205' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `task_id` | `string` | Yes | Task ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTask
+
+`changeLogs.createTask`
+
+Use this endpoint to initiate a change log download task for an ad account based on the parameters that you specify. Permission scope: Ads Management &gt; Change Log &gt; Change Log.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.changeLogs.createTask({ advertiser_id: '7012345678901234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID |
+| `start_time` | `string` | No | Query start time, in the format of `YYYY-MM-DD HH:MM:SS`. Example: `2025-09-01 00:00:00`. |
+| `end_time` | `string` | No | Query end time, in the format of `YYYY-MM-DD HH:MM:SS` Example: `2025-09-01 00:00:00`. Note : The largest time gap allowed is 30 days, so please specify a date within 30 days after the start_time as end_time. |
+| `timezone` | `string` | No | Timezone of returned value, refer to Appendix-Time Zone for optional values. |
+| `module` | `string` | No | Module to be queried, optional values: - `BIDDING_AND_OPTIMIZATION` - `BUDGET` - `STATUS` - `TARGETING` |
+| `object_ids` | `string[]` | No | Query object ID |
+| `object_type` | `string` | No | Query object type, optional values: `AD`,`ADGROUP`,`ADVERTISER`,`CAMPAIGN`,`INSTANT_FORM` |
+| `operation_types` | `string[]` | No | Operation type, optional values: `CREATE`, `AUDIT`, `STATUS`, `UPDATE`, `DELETE`, `DOWNLOAD_LEADS`, `SUBSCRIBE_FORM`, `UNSUBSCRIBE_FORM` |
+| `order_fields` | `string[]` | No | Order by fields |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  task_id?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## downloadTask
+
+`changeLogs.downloadTask`
+
+Use this endpoint to download the change log file. Permission scope: Ads Management &gt; Change Log &gt; Change Log.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.changeLogs.downloadTask({ advertiser_id: '7012345678901234567', task_id: '1a69fcf3-9d1f-5885-8e6b-1f5b62840205' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID |
+| `task_id` | `string` | Yes | Task ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: any | null,
+  changelog?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`changeLogs.list`
+
+Use this endpoint to get the activity log of Business Centers. The activity log records the operation history of the Business Center. Permission scope: Ads Management &gt; Change Log &gt; Change Log.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.changeLogs.list({ bc_id: '7023456789012345678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID. To obtain the list of Business Centers that you can access, use /bc/get/. |
+| `filtering` | `object` | No | Filtering conditions. |
+| `lang` | `string` | No | The language of the activity log. Default value: `en`. To find out the enum values, see Enum values for lang . |
+| `sort_field` | `string` | No | Field to sort by. Enum value: - `operation_time`: To sort by the time when the activity occurred, which corresponds to the `time` parameter within the returned object array `changelog_list`. Default value: `operation_time`. |
+| `sort_type` | `string` | No | Sorting order. Enum values: - `DESC`: Descending. - When `sort_field` is `operation_time` or not passed, this value means to sort from the most recent to earliest activity. - `ASC`: Ascending. |
+| `page` | `number` | No | Current page number. Value range: ≥ 1. Default value: 1. |
+| `page_size` | `number` | No | Page size. Value range: 1-50. Default value: 10. |
+
+<AccordionGroup>
+<Accordion title="filtering full type">
+
+```text
+{
+  start_date?: string,
+  end_date?: string,
+  activity_type?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  changelog_list?: (
+    {
+      time?: any | null,
+      activity_type?: any | null,
+      operator_id?: any | null,
+      activity_log?: any | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

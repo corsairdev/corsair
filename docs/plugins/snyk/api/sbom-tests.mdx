@@ -1,0 +1,259 @@
+---
+title: "Snyk API: Sbom Tests"
+sidebarTitle: "Sbom Tests"
+description: "Snyk API reference for Sbom Tests: 3 `snyk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Snyk API reference](/plugins/snyk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`sbomTests.create`
+
+Create an SBOM test run by supplying an SBOM document. The components contained in the given document will get analyzed for known vulnerabilities. In order for component identification to be successful, they must have a PackageURL (purl) of a supported purl type assigned. Analysis will be skipped for any component that does not fulfill this requirement. Supported SBOM formats: CycloneDX 1.4 JSON, CycloneDX 1.5 JSON, CycloneDX 1.6 JSON, SPDX 2.3 JSON Supported purl types: apk, cargo, cocoapods, composer, conan, deb, gem, generic, golang, hex, maven, npm, nuget, pub, pypi, rpm, swift. (Beta: Snyk may change it without a new version.)
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.sbomTests.create({
+	org_id: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	data: {
+		type: 'sbom_test',
+		attributes: {
+			sbom: {
+				bomFormat: 'CycloneDX',
+				specVersion: '1.4',
+				version: 1,
+				components: [{
+					type: 'library',
+					name: 'lodash',
+					version: '4.17.20',
+					purl: 'pkg:npm/lodash@4.17.20',
+				}],
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Org ID |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    format?: string,
+    sbom: Record<string, any>
+  },
+  type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | SBOM test resource object |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  last?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  next?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  prev?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  related?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`sbomTests.get`
+
+Gets an SBOM test run status (Early Access). Get an SBOM test run status. (Beta: Snyk may change it without a new version.)
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.sbomTests.get({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed', job_id: '9f258322-7391-5f70-a2f0-483d02231642' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Org ID |
+| `job_id` | `string` | Yes | Job ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | SBOM test resource object |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    status?: string | null
+  } | null,
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  last?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  next?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  prev?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  related?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listResults
+
+`sbomTests.listResults`
+
+Gets an SBOM test run result (Early Access). Get an SBOM test run result. (Beta: Snyk may change it without a new version.)
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.sbomTests.listResults({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed', job_id: '9f258322-7391-5f70-a2f0-483d02231642' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `starting_after` | `string` | No | Return the page of results immediately after this cursor |
+| `ending_before` | `string` | No | Return the page of results immediately before this cursor |
+| `limit` | `number` | No | Number of results to return per page |
+| `org_id` | `string` | Yes | Org ID |
+| `job_id` | `string` | Yes | Job ID |
+
+
+
+**Output:** _empty object_
+
+
+---
+

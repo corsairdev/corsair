@@ -1,0 +1,278 @@
+---
+title: "Front API: Teams"
+sidebarTitle: "Teams"
+description: "Front API reference for Teams: 5 `front.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Front API reference](/plugins/front/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addByTeammateGroups
+
+`teams.addByTeammateGroups`
+
+Adds teams to the teammate group. Any teams added to the teammate group will automatically link public inboxes. Non-public inboxes can be added to the teammate group separately. Required scope: `teammate_groups:write`
+
+**Risk:** `write`
+
+```ts
+await corsair.front.api.teams.addByTeammateGroups({
+	teammate_group_id: 'tmg_3qhl',
+	team_ids: ['tim_3qhl'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teammate_group_id` | `string` | Yes | The teammate group ID. |
+| `team_ids` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Front accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`teams.get`
+
+Fetch a team (workspace). Required scope: `teams:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.teams.get({ team_id: 'tim_3qhl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | The Team ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier of the team |
+| `name` | `string \| null` | No | Name of the team |
+| `inboxes` | `object[] \| null` | No | List of the inboxes in the team |
+| `members` | `object[] \| null` | No | List of the teammates that have access to the team |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="inboxes full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      teammates?: string | null,
+      conversations?: string | null,
+      channels?: string | null,
+      owner?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  is_private?: boolean | null,
+  is_public?: boolean | null,
+  custom_fields?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="members full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      inboxes?: string | null,
+      conversations?: string | null,
+      botSource?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  email?: string | null,
+  username?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  is_admin?: boolean | null,
+  is_available?: boolean | null,
+  is_blocked?: boolean | null,
+  type?: string | null,
+  custom_fields?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`teams.list`
+
+List the teams (workspaces) in the company. Required scope: `teams:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.teams.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_results full type">
+
+```text
+{
+  _links?: {
+    self?: string | null
+  } | null,
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByTeammateGroups
+
+`teams.listByTeammateGroups`
+
+List teams added to the teammate group. Any teams added to the teammate group will automatically link public inboxes. Required scope: `teams:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.teams.listByTeammateGroups({ teammate_group_id: 'tmg_3qhl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teammate_group_id` | `string` | Yes | The teammate group ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_results full type">
+
+```text
+{
+  _links?: {
+    self?: string | null
+  } | null,
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeManyByTeammateGroups
+
+`teams.removeManyByTeammateGroups`
+
+Remove teams from the teammate group. Unlinks to any associated team inboxes. Required scope: `teammate_groups:write`
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.front.api.teams.removeManyByTeammateGroups({
+	teammate_group_id: 'tmg_3qhl',
+	team_ids: ['tim_3qhl'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teammate_group_id` | `string` | Yes | The teammate group ID. |
+| `team_ids` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Front accepted the call; it answered with no body. |
+
+
+
+---
+

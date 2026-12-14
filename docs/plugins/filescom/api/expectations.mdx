@@ -1,0 +1,523 @@
+---
+title: "Files.com API: Expectations"
+sidebarTitle: "Expectations"
+description: "Files.com API reference for Expectations: 6 `filescom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Files.com API reference](/plugins/filescom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`expectations.create`
+
+Create Expectation (POST /api/rest/v1/expectations).
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.expectations.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Expectation name. |
+| `description` | `string` | No | Expectation description. |
+| `path` | `string` | No | Path scope for the expectation. Supports workspace-relative presentation. |
+| `source` | `string` | No | Source glob used to select candidate files. |
+| `exclude_pattern` | `string` | No | Optional source exclusion glob. |
+| `disabled` | `boolean` | No | If true, the expectation is disabled. |
+| `trigger` | `manual \| upload \| daily \| custom_schedule` | No | How this expectation opens windows. |
+| `interval` | `string` | No | If trigger is `daily`, this specifies how often to run the expectation. |
+| `recurring_day` | `number` | No | If trigger is `daily`, this selects the day number inside the chosen interval. |
+| `recurring_days` | `number[]` | No | If trigger is `daily`, this selects one or more day numbers inside a `week`, `month`, `quarter`, or `year` interval. |
+| `schedule_id` | `number` | No | If trigger is `custom_schedule`, the reusable Schedule used instead of the Expectation's schedule fields. |
+| `schedule_days_of_week` | `number[]` | No | If trigger is `custom_schedule`, the 0-based weekdays used by the schedule. |
+| `schedule_interval_minutes` | `number` | No | Set a delivery deadline every N minutes (1–59, subject to the Site plan minimum). Use by itself with `custom_schedule`. |
+| `schedule_times_of_day` | `string[]` | No | Times of day in HH:MM format for the Expectation schedule. |
+| `schedule_time_zone` | `string` | No | Time zone used by the Expectation schedule. |
+| `holiday_region` | `string` | No | Optional holiday region used by the Expectation schedule. |
+| `schedule_time_exceptions` | `object[]` | No | Calendar-based replacement due times. Matching dates replace all normal times; holiday exclusions still apply. Calendars specifying different times on the same date conflict. |
+| `lookback_interval` | `number` | No | How many seconds before the due boundary the window starts. |
+| `late_acceptance_interval` | `number` | No | How many seconds a schedule-driven window may remain eligible to close as late. |
+| `inactivity_interval` | `number` | No | How many quiet seconds are required before final closure. |
+| `max_open_interval` | `number` | No | Hard-stop duration in seconds for unscheduled expectations. |
+| `criteria` | `object` | No | Versioned success criteria definition for the expectation, including optional Files Transform Script content validation in criteria v2. |
+| `workspace_id` | `number` | No | Workspace ID. `0` means the default workspace. |
+
+<AccordionGroup>
+<Accordion title="schedule_time_exceptions full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="criteria full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Expectation ID |
+| `workspace_id` | `number \| null` | No | Workspace ID. `0` means the default workspace. |
+| `name` | `string \| null` | No | Expectation name. |
+| `description` | `string \| null` | No | Expectation description. |
+| `path` | `string \| null` | No | Path scope for the expectation. Supports workspace-relative presentation. |
+| `source` | `string \| null` | No | Source glob used to select candidate files. |
+| `exclude_pattern` | `string \| null` | No | Optional source exclusion glob. |
+| `disabled` | `boolean \| null` | No | If true, the expectation is disabled. |
+| `expectations_version` | `number \| null` | No | Criteria schema version for this expectation. |
+| `trigger` | `string \| null` | No | How this expectation opens windows. |
+| `interval` | `string \| null` | No | If trigger is `daily`, this specifies how often to run the expectation. |
+| `recurring_day` | `number \| null` | No | If trigger is `daily`, this selects the day number inside the chosen interval. |
+| `recurring_days` | `number[] \| null` | No | If trigger is `daily`, this selects one or more day numbers inside a `week`, `month`, `quarter`, or `year` interval. |
+| `schedule_id` | `number \| null` | No | If trigger is `custom_schedule`, the reusable Schedule used instead of the Expectation's schedule fields. |
+| `schedule_days_of_week` | `number[] \| null` | No | If trigger is `custom_schedule`, the 0-based weekdays used by the schedule. |
+| `schedule_interval_minutes` | `number \| null` | No | Set a delivery deadline every N minutes (1–59, subject to the Site plan minimum). Use by itself with `custom_schedule`. |
+| `schedule_times_of_day` | `string[] \| null` | No | Times of day in HH:MM format for the Expectation schedule. |
+| `schedule_time_zone` | `string \| null` | No | Time zone used by the Expectation schedule. |
+| `holiday_region` | `string \| null` | No | Optional holiday region used by the Expectation schedule. |
+| `lookback_interval` | `number \| null` | No | How many seconds before the due boundary the window starts. |
+| `schedule_time_exceptions` | `object[] \| null` | No | Calendar-based replacement due times. Matching dates replace all normal times; holiday exclusions still apply. Calendars specifying different times on the same date conflict. |
+| `late_acceptance_interval` | `number \| null` | No | How many seconds a schedule-driven window may remain eligible to close as late. |
+| `inactivity_interval` | `number \| null` | No | How many quiet seconds are required before final closure. |
+| `max_open_interval` | `number \| null` | No | Hard-stop duration in seconds for unscheduled expectations. |
+| `criteria` | `object \| null` | No | Versioned success criteria definition for the expectation. Criteria v2 supports optional FTS content validation. |
+| `last_evaluated_at` | `string \| null` | No | Last time this expectation was evaluated. |
+| `last_success_at` | `string \| null` | No | Last time this expectation closed successfully. |
+| `last_failure_at` | `string \| null` | No | Last time this expectation closed with a failure result. |
+| `last_result` | `string \| null` | No | Most recent terminal result for this expectation. |
+| `created_at` | `string \| null` | No | Creation time. |
+| `updated_at` | `string \| null` | No | Last update time. |
+
+<AccordionGroup>
+<Accordion title="schedule_time_exceptions full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="criteria full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`expectations.delete`
+
+Delete Expectation (DELETE /api/rest/v1/expectations/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.filescom.api.expectations.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Expectation ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`expectations.get`
+
+Show Expectation (GET /api/rest/v1/expectations/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.expectations.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Expectation ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Expectation ID |
+| `workspace_id` | `number \| null` | No | Workspace ID. `0` means the default workspace. |
+| `name` | `string \| null` | No | Expectation name. |
+| `description` | `string \| null` | No | Expectation description. |
+| `path` | `string \| null` | No | Path scope for the expectation. Supports workspace-relative presentation. |
+| `source` | `string \| null` | No | Source glob used to select candidate files. |
+| `exclude_pattern` | `string \| null` | No | Optional source exclusion glob. |
+| `disabled` | `boolean \| null` | No | If true, the expectation is disabled. |
+| `expectations_version` | `number \| null` | No | Criteria schema version for this expectation. |
+| `trigger` | `string \| null` | No | How this expectation opens windows. |
+| `interval` | `string \| null` | No | If trigger is `daily`, this specifies how often to run the expectation. |
+| `recurring_day` | `number \| null` | No | If trigger is `daily`, this selects the day number inside the chosen interval. |
+| `recurring_days` | `number[] \| null` | No | If trigger is `daily`, this selects one or more day numbers inside a `week`, `month`, `quarter`, or `year` interval. |
+| `schedule_id` | `number \| null` | No | If trigger is `custom_schedule`, the reusable Schedule used instead of the Expectation's schedule fields. |
+| `schedule_days_of_week` | `number[] \| null` | No | If trigger is `custom_schedule`, the 0-based weekdays used by the schedule. |
+| `schedule_interval_minutes` | `number \| null` | No | Set a delivery deadline every N minutes (1–59, subject to the Site plan minimum). Use by itself with `custom_schedule`. |
+| `schedule_times_of_day` | `string[] \| null` | No | Times of day in HH:MM format for the Expectation schedule. |
+| `schedule_time_zone` | `string \| null` | No | Time zone used by the Expectation schedule. |
+| `holiday_region` | `string \| null` | No | Optional holiday region used by the Expectation schedule. |
+| `lookback_interval` | `number \| null` | No | How many seconds before the due boundary the window starts. |
+| `schedule_time_exceptions` | `object[] \| null` | No | Calendar-based replacement due times. Matching dates replace all normal times; holiday exclusions still apply. Calendars specifying different times on the same date conflict. |
+| `late_acceptance_interval` | `number \| null` | No | How many seconds a schedule-driven window may remain eligible to close as late. |
+| `inactivity_interval` | `number \| null` | No | How many quiet seconds are required before final closure. |
+| `max_open_interval` | `number \| null` | No | Hard-stop duration in seconds for unscheduled expectations. |
+| `criteria` | `object \| null` | No | Versioned success criteria definition for the expectation. Criteria v2 supports optional FTS content validation. |
+| `last_evaluated_at` | `string \| null` | No | Last time this expectation was evaluated. |
+| `last_success_at` | `string \| null` | No | Last time this expectation closed successfully. |
+| `last_failure_at` | `string \| null` | No | Last time this expectation closed with a failure result. |
+| `last_result` | `string \| null` | No | Most recent terminal result for this expectation. |
+| `created_at` | `string \| null` | No | Creation time. |
+| `updated_at` | `string \| null` | No | Last update time. |
+
+<AccordionGroup>
+<Accordion title="schedule_time_exceptions full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="criteria full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`expectations.list`
+
+List Expectations (GET /api/rest/v1/expectations).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.expectations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+| `sort_by` | `object` | No | If set, sort records by the specified field in either `asc` or `desc` direction. Valid fields are `workspace_id`, `name` or `disabled`. |
+| `filter` | `object` | No | If set, return records where the specified field is equal to the supplied value. Valid fields are `disabled` and `workspace_id`. Valid field combinations are `[ workspace_id, disabled ]`. |
+
+<AccordionGroup>
+<Accordion title="sort_by full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  workspace_id?: number | null,
+  name?: string | null,
+  description?: string | null,
+  path?: string | null,
+  source?: string | null,
+  exclude_pattern?: string | null,
+  disabled?: boolean | null,
+  expectations_version?: number | null,
+  trigger?: string | null,
+  interval?: string | null,
+  recurring_day?: number | null,
+  recurring_days?: number[] | null,
+  schedule_id?: number | null,
+  schedule_days_of_week?: number[] | null,
+  schedule_interval_minutes?: number | null,
+  schedule_times_of_day?: string[] | null,
+  schedule_time_zone?: string | null,
+  holiday_region?: string | null,
+  lookback_interval?: number | null,
+  schedule_time_exceptions?: {
+  }[] | null,
+  late_acceptance_interval?: number | null,
+  inactivity_interval?: number | null,
+  max_open_interval?: number | null,
+  criteria?: {
+  } | null,
+  last_evaluated_at?: string | null,
+  last_success_at?: string | null,
+  last_failure_at?: string | null,
+  last_result?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## triggerEvaluation
+
+`expectations.triggerEvaluation`
+
+Manually open an Expectation window.
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.expectations.triggerEvaluation({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Expectation ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | ExpectationEvaluation ID |
+| `workspace_id` | `number \| null` | No | Workspace ID. `0` means the default workspace. |
+| `expectation_id` | `number \| null` | No | Expectation ID. |
+| `status` | `string \| null` | No | Evaluation status. |
+| `opened_via` | `string \| null` | No | How the evaluation window was opened. |
+| `opened_at` | `string \| null` | No | When the evaluation row was opened. |
+| `window_start_at` | `string \| null` | No | Logical start of the candidate window. |
+| `window_end_at` | `string \| null` | No | Actual candidate cutoff boundary for the window. |
+| `deadline_at` | `string \| null` | No | Logical due boundary for schedule-driven windows. |
+| `late_acceptance_cutoff_at` | `string \| null` | No | Logical cutoff for late acceptance, when present. |
+| `hard_close_at` | `string \| null` | No | Hard stop after which the window may not remain open. |
+| `closed_at` | `string \| null` | No | When the evaluation row was finalized. |
+| `matched_files` | `object[] \| null` | No | Captured evidence for files that matched the window. |
+| `missing_files` | `object[] \| null` | No | Captured evidence for required files that were missing. |
+| `criteria_errors` | `string[] \| null` | No | Captured criteria failures for the window, including file-scoped FTS errors and returned validation details. |
+| `summary` | `object \| null` | No | Compact evaluator summary payload. |
+| `created_at` | `string \| null` | No | Creation time. |
+| `updated_at` | `string \| null` | No | Last update time. |
+
+<AccordionGroup>
+<Accordion title="matched_files full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="missing_files full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`expectations.update`
+
+Update Expectation (PATCH /api/rest/v1/expectations/&#123;id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.expectations.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Expectation ID. |
+| `name` | `string` | No | Expectation name. |
+| `description` | `string` | No | Expectation description. |
+| `path` | `string` | No | Path scope for the expectation. Supports workspace-relative presentation. |
+| `source` | `string` | No | Source glob used to select candidate files. |
+| `exclude_pattern` | `string` | No | Optional source exclusion glob. |
+| `disabled` | `boolean` | No | If true, the expectation is disabled. |
+| `trigger` | `manual \| upload \| daily \| custom_schedule` | No | How this expectation opens windows. |
+| `interval` | `string` | No | If trigger is `daily`, this specifies how often to run the expectation. |
+| `recurring_day` | `number` | No | If trigger is `daily`, this selects the day number inside the chosen interval. |
+| `recurring_days` | `number[]` | No | If trigger is `daily`, this selects one or more day numbers inside a `week`, `month`, `quarter`, or `year` interval. |
+| `schedule_id` | `number` | No | If trigger is `custom_schedule`, the reusable Schedule used instead of the Expectation's schedule fields. |
+| `schedule_days_of_week` | `number[]` | No | If trigger is `custom_schedule`, the 0-based weekdays used by the schedule. |
+| `schedule_interval_minutes` | `number` | No | Set a delivery deadline every N minutes (1–59, subject to the Site plan minimum). Use by itself with `custom_schedule`. |
+| `schedule_times_of_day` | `string[]` | No | Times of day in HH:MM format for the Expectation schedule. |
+| `schedule_time_zone` | `string` | No | Time zone used by the Expectation schedule. |
+| `holiday_region` | `string` | No | Optional holiday region used by the Expectation schedule. |
+| `schedule_time_exceptions` | `object[]` | No | Calendar-based replacement due times. Matching dates replace all normal times; holiday exclusions still apply. Calendars specifying different times on the same date conflict. |
+| `lookback_interval` | `number` | No | How many seconds before the due boundary the window starts. |
+| `late_acceptance_interval` | `number` | No | How many seconds a schedule-driven window may remain eligible to close as late. |
+| `inactivity_interval` | `number` | No | How many quiet seconds are required before final closure. |
+| `max_open_interval` | `number` | No | Hard-stop duration in seconds for unscheduled expectations. |
+| `criteria` | `object` | No | Versioned success criteria definition for the expectation, including optional Files Transform Script content validation in criteria v2. |
+| `workspace_id` | `number` | No | Workspace ID. `0` means the default workspace. |
+
+<AccordionGroup>
+<Accordion title="schedule_time_exceptions full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="criteria full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Expectation ID |
+| `workspace_id` | `number \| null` | No | Workspace ID. `0` means the default workspace. |
+| `name` | `string \| null` | No | Expectation name. |
+| `description` | `string \| null` | No | Expectation description. |
+| `path` | `string \| null` | No | Path scope for the expectation. Supports workspace-relative presentation. |
+| `source` | `string \| null` | No | Source glob used to select candidate files. |
+| `exclude_pattern` | `string \| null` | No | Optional source exclusion glob. |
+| `disabled` | `boolean \| null` | No | If true, the expectation is disabled. |
+| `expectations_version` | `number \| null` | No | Criteria schema version for this expectation. |
+| `trigger` | `string \| null` | No | How this expectation opens windows. |
+| `interval` | `string \| null` | No | If trigger is `daily`, this specifies how often to run the expectation. |
+| `recurring_day` | `number \| null` | No | If trigger is `daily`, this selects the day number inside the chosen interval. |
+| `recurring_days` | `number[] \| null` | No | If trigger is `daily`, this selects one or more day numbers inside a `week`, `month`, `quarter`, or `year` interval. |
+| `schedule_id` | `number \| null` | No | If trigger is `custom_schedule`, the reusable Schedule used instead of the Expectation's schedule fields. |
+| `schedule_days_of_week` | `number[] \| null` | No | If trigger is `custom_schedule`, the 0-based weekdays used by the schedule. |
+| `schedule_interval_minutes` | `number \| null` | No | Set a delivery deadline every N minutes (1–59, subject to the Site plan minimum). Use by itself with `custom_schedule`. |
+| `schedule_times_of_day` | `string[] \| null` | No | Times of day in HH:MM format for the Expectation schedule. |
+| `schedule_time_zone` | `string \| null` | No | Time zone used by the Expectation schedule. |
+| `holiday_region` | `string \| null` | No | Optional holiday region used by the Expectation schedule. |
+| `lookback_interval` | `number \| null` | No | How many seconds before the due boundary the window starts. |
+| `schedule_time_exceptions` | `object[] \| null` | No | Calendar-based replacement due times. Matching dates replace all normal times; holiday exclusions still apply. Calendars specifying different times on the same date conflict. |
+| `late_acceptance_interval` | `number \| null` | No | How many seconds a schedule-driven window may remain eligible to close as late. |
+| `inactivity_interval` | `number \| null` | No | How many quiet seconds are required before final closure. |
+| `max_open_interval` | `number \| null` | No | Hard-stop duration in seconds for unscheduled expectations. |
+| `criteria` | `object \| null` | No | Versioned success criteria definition for the expectation. Criteria v2 supports optional FTS content validation. |
+| `last_evaluated_at` | `string \| null` | No | Last time this expectation was evaluated. |
+| `last_success_at` | `string \| null` | No | Last time this expectation closed successfully. |
+| `last_failure_at` | `string \| null` | No | Last time this expectation closed with a failure result. |
+| `last_result` | `string \| null` | No | Most recent terminal result for this expectation. |
+| `created_at` | `string \| null` | No | Creation time. |
+| `updated_at` | `string \| null` | No | Last update time. |
+
+<AccordionGroup>
+<Accordion title="schedule_time_exceptions full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="criteria full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

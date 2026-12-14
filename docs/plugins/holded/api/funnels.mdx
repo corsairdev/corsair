@@ -1,0 +1,295 @@
+---
+title: "Holded API: Funnels"
+sidebarTitle: "Funnels"
+description: "Holded API reference for Funnels: 5 `holded.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Holded API reference](/plugins/holded/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createCrm
+
+`funnels.createCrm`
+
+Required permission: `crm:funnels.write` Creates a CRM funnel (embudo) with its stages. The caller becomes the owner of the funnel. The response returns the new funnel `id`. Use the stages of the funnel (see 'Get a CRM funnel') to create deals in it.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.funnels.createCrm({
+	name: 'example',
+	stages: [{ name: 'example', probability: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the funnel, up to 100 characters |
+| `stages` | `object[]` | Yes | Stages of the funnel, in order; at least one and at most 50 |
+| `member_ids` | `string[]` | No | Users that reach the funnel besides its owner, who is the caller |
+
+<AccordionGroup>
+<Accordion title="stages full type">
+
+```text
+{
+  id?: string | null,
+  name: string,
+  probability: number,
+  description?: string,
+  color?: blue | green | red | orange | amber | purple | teal | pink | lime | brown | gray | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteCrm
+
+`funnels.deleteCrm`
+
+Required permission: `crm:funnels.write` Deletes a CRM funnel (embudo). A funnel that holds deals can only be deleted by moving them to another funnel with `reassign_to_funnel_id`; they join the first stage of that funnel, which must be active. Only the owner of the funnel and the owners and admins of the account can delete it. An archived funnel cannot be deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.funnels.deleteCrm({ funnelId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `funnelId` | `string` | Yes | Funnel ID (24-char hex ObjectId) |
+| `reassign_to_funnel_id` | `string` | No | Funnel that receives the deals of the funnel being deleted; required only when it holds deals |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## getCrm
+
+`funnels.getCrm`
+
+Required permission: `crm:funnels.read` Returns a single CRM funnel (embudo) with its stages, members and the reasons a deal can be lost with. Use it to read the stages of a funnel before creating or moving a deal, or to check who reaches it. A funnel the caller cannot see answers 403.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.funnels.getCrm({ funnelId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `funnelId` | `string` | Yes | Funnel ID (24-char hex ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  owner_id?: string | null | null,
+  rotting_days?: number | null | null,
+  stages?: {
+    id?: string | null,
+    name?: string | null,
+    probability?: number | null,
+    description?: string | null,
+    color?: string | null | null
+  }[] | null,
+  members?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  lost_reasons?: {
+    id?: string | null,
+    label?: string | null,
+    is_system?: boolean | null
+  }[] | null,
+  archived_at?: string | null | null,
+  custom_fields?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    options?: string[] | null,
+    is_inherited?: boolean | null,
+    is_enabled?: boolean | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCrmFunnels
+
+`funnels.listCrmFunnels`
+
+Required permission: `crm:funnels.read` Returns the CRM funnels (embudos) the caller can see, each with its stages, members and the reasons a deal can be lost with. Use it to find the `funnel_id` and the `stage_id` of a stage before creating or moving a deal. Archived funnels are left out unless `include_archived` is true. Results are paginated with `limit` and `cursor`. Default page size is 50, up to 200.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.funnels.listCrmFunnels({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of funnels to return per page. Defaults to 50, maximum 200. |
+| `cursor` | `string` | No | Pagination cursor returned by the previous response. Omit to start from the first page. |
+| `include_archived` | `boolean` | No | Whether to include archived funnels in the results |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    name?: string | null,
+    owner_id?: string | null | null,
+    rotting_days?: number | null | null,
+    stages?: {
+      id?: string | null,
+      name?: string | null,
+      probability?: number | null,
+      description?: string | null,
+      color?: string | null | null
+    }[] | null,
+    members?: {
+      id?: string | null,
+      name?: string | null
+    }[] | null,
+    lost_reasons?: {
+      id?: string | null,
+      label?: string | null,
+      is_system?: boolean | null
+    }[] | null,
+    archived_at?: string | null | null,
+    custom_fields?: {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      options?: string[] | null,
+      is_inherited?: boolean | null,
+      is_enabled?: boolean | null
+    }[] | null
+  }[] | null,
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateCrm
+
+`funnels.updateCrm`
+
+Required permission: `crm:funnels.write` Updates a CRM funnel (embudo). Only the fields included in the request body change; omitted fields keep their value. Only the owner of the funnel and the owners and admins of the account can change it. An archived funnel cannot be changed.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.funnels.updateCrm({ funnelId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `funnelId` | `string` | Yes | Funnel ID (24-char hex ObjectId) |
+| `name` | `string` | No | New name of the funnel, up to 100 characters |
+| `stages` | `object[]` | No | Replaces the stages of the funnel. Send the `id` of every stage to keep, in the new order; a stage without `id` is created and a stage left out is removed, which is refused while it holds deals |
+| `member_ids` | `string[]` | No | Replaces the users that reach the funnel besides its owner |
+| `rotting_days` | `number \| null` | No | Days without activity after which an open deal is flagged as rotting, from 1 to 365; null or 0 turns the flag off |
+
+<AccordionGroup>
+<Accordion title="stages full type">
+
+```text
+{
+  id?: string | null,
+  name: string,
+  probability: number,
+  description?: string,
+  color?: blue | green | red | orange | amber | purple | teal | pink | lime | brown | gray | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---

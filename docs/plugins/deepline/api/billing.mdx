@@ -1,0 +1,1277 @@
+---
+title: "Deepline API: Billing"
+sidebarTitle: "Billing"
+description: "Deepline API reference for Billing: 20 `deepline.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deepline API reference](/plugins/deepline/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## autoRecharge.get
+
+`billing.autoRecharge.get`
+
+Read the automatic credit recharge settings
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.billing.autoRecharge.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | — |
+| `enabled` | `boolean` | Yes | — |
+| `available` | `boolean` | Yes | — |
+| `reason` | `string \| null \| null` | No | — |
+| `threshold_credits` | `number \| null \| null` | No | — |
+| `refill_to_credits` | `number \| null \| null` | No | — |
+| `rolling_limit_cents` | `number \| null \| null` | No | — |
+| `purchase_limit_cents` | `number \| null \| null` | No | — |
+| `purchase_limit_credits` | `number \| null \| null` | No | — |
+| `rolling_committed_cents` | `number \| null` | No | — |
+| `rolling_committed_credits` | `number \| null` | No | — |
+
+
+
+---
+
+## autoRecharge.update
+
+`billing.autoRecharge.update`
+
+Turn automatic recharge on or off or change its limits (lets Deepline charge the saved card automatically)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deepline.api.billing.autoRecharge.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean` | Yes | true turns automatic recharge on (the saved card is charged whenever the balance drops below threshold_credits); false turns it off. |
+| `threshold_credits` | `number` | No | Required when enabled is true: recharge when the balance drops below this many credits. |
+| `refill_to_credits` | `number` | No | Required when enabled is true: buy enough credits to bring the balance back to this amount. |
+| `purchase_limit_credits` | `number \| null` | No | Only with enabled true: maximum credits bought automatically over a rolling 30 days; 0 stops purchases, null removes the cap. |
+| `idempotencyKey` | `string` | Yes | Required caller-owned key, 1-200 printable ASCII characters with no surrounding whitespace (a UUID works). Persist it before calling. Retrying with the same key and the same input replays the original operation instead of charging again; never generate a fresh key to retry an uncertain call. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | — |
+| `enabled` | `boolean` | Yes | — |
+| `available` | `boolean` | Yes | — |
+| `reason` | `string \| null \| null` | No | — |
+| `threshold_credits` | `number \| null \| null` | No | — |
+| `refill_to_credits` | `number \| null \| null` | No | — |
+| `rolling_limit_cents` | `number \| null \| null` | No | — |
+| `purchase_limit_cents` | `number \| null \| null` | No | — |
+| `purchase_limit_credits` | `number \| null \| null` | No | — |
+| `rolling_committed_cents` | `number \| null` | No | — |
+| `rolling_committed_credits` | `number \| null` | No | — |
+
+
+
+---
+
+## balance
+
+`billing.balance`
+
+Get workspace credit balance
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.billing.balance({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view` | `pill` | No | Set pill for the compact display response; omit for the full balance and exposure breakdown. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  org_id: string,
+  balance: number,
+  balance_display?: string | null,
+  rough_usd_balance?: number | null,
+  posted_balance_credits?: number | null | null,
+  pending_spend_credits?: number | null | null,
+  spendable_balance_credits: number | null,
+  spendable_balance_status: string,
+  spendable_balance_checked_at?: string | null | null,
+  spendable_balance_message?: string | null,
+  temporary_hold_credits?: number | null | null,
+  temporary_hold_credits_truncated?: boolean | null | null,
+  rough_usd_temporary_holds?: number | null | null,
+  estimated_hold_credits?: number | null | null,
+  incurred_unsettled_credits?: number | null | null,
+  pending_wallet_debit_credits?: number | null | null,
+  pending_wallet_refund_credits?: number | null | null,
+  unpriced_unsettled_reservation_count?: number | null | null,
+  exposure_status: string,
+  exposure_message?: string | null,
+  temporary_hold_message?: string | null,
+  balance_status?: string | null,
+  has_payment_method?: boolean | null,
+  payment_method?: Record<string, any> | null | null,
+  recovery?: Record<string, any> | null,
+  updated_at?: string | null | null
+} | {
+  org_id: string,
+  view: pill,
+  balance: number,
+  balance_display: string,
+  rough_usd_balance: number,
+  balance_status: string,
+  updated_at: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## catalog
+
+`billing.catalog`
+
+Read the published plan catalog, meters and the plan the workspace is on
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.billing.catalog({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string` | Yes | — |
+| `catalog_version` | `string` | Yes | — |
+| `active_plan` | `object` | Yes | — |
+| `plans` | `object[]` | Yes | — |
+| `meters` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="active_plan full type">
+
+```text
+{
+  plan_family_id: string,
+  plan_version_id: string,
+  public_name: string,
+  display_name?: string | null,
+  rate_card_id?: string | null,
+  assigned_by?: string | null,
+  assigned_at?: string | null | null,
+  has_subscription?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="plans full type">
+
+```text
+{
+  plan_family_id: string,
+  plan_version_id: string,
+  public_name: string,
+  display_name?: string | null,
+  price_usd?: number | null | null,
+  price_interval?: string | null | null,
+  monthly_grant_credits: number,
+  rollover?: {
+    mode: string,
+    max_credits?: number | null
+  } | null,
+  acquirable: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="meters full type">
+
+```text
+{
+  id: string,
+  name: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## creditPurchases.create
+
+`billing.creditPurchases.create`
+
+Buy credits through a payment-gated purchase (spends money)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deepline.api.billing.creditPurchases.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credits` | `number` | Yes | Deepline credits to buy through the payment-gated commercial purchase flow. |
+| `idempotencyKey` | `string` | Yes | Required caller-owned key, 1-200 printable ASCII characters with no surrounding whitespace (a UUID works). Persist it before calling. Retrying with the same key and the same input replays the original operation instead of charging again; never generate a fresh key to retry an uncertain call. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, any>` | Yes | — |
+| `operation` | `object` | Yes | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="operation full type">
+
+```text
+{
+  id: string,
+  state: string,
+  version: number,
+  next_action?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## creditPurchases.recover
+
+`billing.creditPurchases.recover`
+
+Check or retire an uncertain credit purchase by its original key (never charges)
+
+**Risk:** `write`
+
+```ts
+await corsair.deepline.api.billing.creditPurchases.recover({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credits` | `number` | Yes | The exact credit amount of the original purchase. |
+| `org_id` | `string` | Yes | The original workspace org_id; must match the authenticated workspace. |
+| `idempotencyKey` | `string` | Yes | The ORIGINAL purchase idempotency key. Never generate a new key for recovery. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, any>` | Yes | — |
+| `operation` | `object` | Yes | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="operation full type">
+
+```text
+{
+  id: string,
+  state: string,
+  version: number,
+  next_action?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## entitlements
+
+`billing.entitlements`
+
+Read current workspace provider benefits
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.billing.entitlements({});
+```
+
+**Input:** `Record<string, any>`
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | — |
+| `as_of` | `number` | Yes | — |
+| `plan` | `object \| null` | Yes | — |
+| `benefits` | `object` | Yes | — |
+| `effective_limits` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="plan full type">
+
+```text
+{
+  sku?: string | null,
+  name?: string | null,
+  catalog_revision?: string | null | null,
+  included_credits?: number | null,
+  interval?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="benefits full type">
+
+```text
+{
+  quickenrichUnlimited?: {
+    status: string,
+    value: {
+      enabled: boolean,
+      requestsPerMinute: number
+    },
+    expiresAt?: number | null
+  } | null,
+  peopleSearch?: {
+    status: string,
+    value: {
+      enabled: boolean,
+      requestsPerMinute: number,
+      profilesPerMonth: number,
+      overageCreditsPerProfile?: number | null
+    },
+    expiresAt?: number | null,
+    usage: {
+      month: string,
+      periodStartsAt?: number | null,
+      resetsAt?: number | null,
+      resetsOn?: string | null,
+      limit: number,
+      consumed: number,
+      remaining: number
+    }
+  } | null,
+  includedStorage?: {
+    status: string,
+    usage: {
+      limit: number,
+      consumed: number,
+      remaining: number,
+      measuredDay: string,
+      overageCharged: boolean
+    }
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="effective_limits full type">
+
+```text
+{
+  quickenrichUnlimited?: {
+    baseline: number,
+    effective: number,
+    source: string,
+    override_expires_at?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## includedCompute
+
+`billing.includedCompute`
+
+Read Play compute pricing, included minutes and minutes used this period
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.billing.includedCompute({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_overage` | `boolean` | No | true also returns overage_credits: settled plan-rate sandbox credits paid beyond included compute this period. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `credits_per_minute` | `number \| null \| null` | No | — |
+| `included_minutes` | `number` | Yes | — |
+| `plan` | `object` | Yes | — |
+| `period_start_at` | `string` | Yes | — |
+| `period_end_at` | `string` | Yes | — |
+| `resets_on` | `string` | Yes | — |
+| `included_minutes_used` | `number` | Yes | — |
+| `included_credits_used` | `number \| null` | No | — |
+| `overage_credits` | `number \| null` | No | — |
+| `minutes_used` | `number` | Yes | — |
+| `days` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="plan full type">
+
+```text
+{
+  included_minutes: number,
+  credits_per_minute: number
+}
+```
+</Accordion>
+
+<Accordion title="days full type">
+
+```text
+{
+  day: string,
+  minutes: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invoices
+
+`billing.invoices`
+
+List subscription invoices and credit purchase receipts, newest first
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.billing.invoices({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum entries, 1-100; the server default is 24. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | — |
+| `entries` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  kind: string,
+  id: string,
+  created_at: string,
+  description: string,
+  amount_cents: number,
+  currency: string,
+  status: string,
+  url?: string | null | null,
+  pdf_url?: string | null | null,
+  invoice_url?: string | null | null,
+  receipt_url?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ledger
+
+`billing.ledger`
+
+List or export the credit ledger
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.billing.ledger({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | JSON page size; default 50, clamped to 5000. CSV export ignores the requested page limit. |
+| `since_at` | `number` | No | Lower creation-time bound as Unix milliseconds. |
+| `before_at` | `number` | No | Upper creation-time bound as Unix milliseconds. |
+| `cursor` | `string` | No | Opaque next_cursor from the previous JSON page. Preserve all filters. Ignored for CSV. |
+| `run_id` | `string` | No | Exact public run ID. |
+| `operation` | `string` | No | Exact billed operation name. |
+
+Requires workspace admin access. Returns JSON pages, including has_more and next_cursor.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | — |
+| `scope` | `object` | Yes | — |
+| `entries` | `object[]` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+| `next_cursor` | `string \| null` | Yes | — |
+| `next_before_at` | `null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="scope full type">
+
+```text
+{
+  kind: org
+}
+```
+</Accordion>
+
+<Accordion title="entries full type">
+
+```text
+{
+  id: string,
+  delta: number,
+  reason: string,
+  provider: string | null,
+  operation: string | null,
+  request_id: string | null,
+  run_id: string | null,
+  billing_stage: string | null,
+  charge_state: string | null,
+  billing_mode: string | null,
+  pricing_model: string | null,
+  pricing_basis: string | null,
+  charge_credits: number,
+  outcome: string | null,
+  result_count: number | null,
+  deepline_rough_usd: number | null,
+  api_key_id: string | null,
+  metadata: Record<string, any> | null,
+  billing_audit: Record<string, any>,
+  stripe_session_id: string | null,
+  created_at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## plans
+
+`billing.plans`
+
+List plans that can be started or changed to, and check a promo code without redeeming it
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.billing.plans({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promo_code` | `string` | No | Optional plan promo code to evaluate; the response reports its status (applied, unknown, expired, already_redeemed, unavailable). Reading never redeems it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | — |
+| `plans` | `object[]` | Yes | — |
+| `current_plan_sku` | `string` | Yes | — |
+| `pending_plan_sku` | `string \| null \| null` | No | — |
+| `pending_plan_display_name` | `string \| null \| null` | No | — |
+| `acquisition_enabled` | `boolean` | Yes | — |
+| `enabled_offer_keys` | `string[] \| null` | No | — |
+| `promo_code` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="plans full type">
+
+```text
+{
+  sku: string,
+  name: string,
+  display_name?: string | null,
+  recurring_price_usd: number,
+  first_month_price_usd?: number | null | null,
+  bonus_credits?: number | null | null,
+  interval: string,
+  included_credits: number,
+  benefits?: Record<string, any> | null,
+  purchased_credit_price_usd: number,
+  acquisition_enabled: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="promo_code full type">
+
+```text
+{
+  code: string,
+  status: string,
+  plan_skus: string[],
+  expires_at?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## planTransitions.create
+
+`billing.planTransitions.create`
+
+Start, change, cancel or restore the billing plan (changes what the workspace pays)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deepline.api.billing.planTransitions.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `start_or_change \| cancel \| undo_cancel` | Yes | start_or_change starts or changes the plan; cancel ends it at period end; undo_cancel restores a pending cancellation. |
+| `target_plan_sku` | `string` | No | Required for start_or_change: plan SKU from billing.plans, e.g. payg-v1, builder-v1, growth-v1, team-v2. |
+| `billing_email` | `string` | No | Only for start_or_change: billing email for plan invoices. |
+| `promo_code` | `string` | No | Only for start_or_change: plan promo code; an unknown, expired or used code refuses the change. |
+| `idempotencyKey` | `string` | Yes | Required caller-owned key, 1-200 printable ASCII characters with no surrounding whitespace (a UUID works). Persist it before calling. Retrying with the same key and the same input replays the original operation instead of charging again; never generate a fresh key to retry an uncertain call. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, any>` | Yes | — |
+| `operation` | `object` | Yes | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="operation full type">
+
+```text
+{
+  id: string,
+  state: string,
+  version: number,
+  next_action?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## portalSessions.create
+
+`billing.portalSessions.create`
+
+Create a Stripe billing portal link for payment details and invoices (the link grants billing access)
+
+**Risk:** `write`
+
+```ts
+await corsair.deepline.api.billing.portalSessions.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow` | `customer_update` | No | customer_update opens the billing address editor directly; omit for the general portal (payment recovery and invoices). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+
+
+
+---
+
+## quote
+
+`billing.quote`
+
+Estimate the maximum credits for Play sandbox sessions (quote only, spends nothing)
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.billing.quote({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quantity` | `number` | Yes | Number of Play sandbox sessions to quote. |
+| `sandbox_runtime` | `object` | No | Runtime declaration for each session; omit for defaults. |
+
+<AccordionGroup>
+<Accordion title="sandbox_runtime full type">
+
+```text
+{
+  timeout?: string,
+  size?: standard | large | xlarge | 1gb | 4gb | 8gb
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope` | `string` | Yes | — |
+| `quantity` | `number` | Yes | — |
+| `resources` | `object` | Yes | — |
+| `maximum_backend` | `string \| null` | No | — |
+| `priced_backends` | `string[] \| null` | No | — |
+| `maximum_credits` | `number` | Yes | — |
+| `maximum_billing_seconds` | `number` | Yes | — |
+| `total_play_credits` | `number \| null \| null` | No | — |
+| `total_budget_supported` | `boolean \| null` | No | — |
+| `unbounded_components` | `string[]` | Yes | — |
+| `explanation` | `string` | Yes | — |
+| `plan_version_id` | `string \| null` | No | — |
+| `rate_card_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="resources full type">
+
+```text
+{
+  timeoutSeconds: number,
+  memoryGiB: number,
+  cpu: number,
+  diskGiB: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## status
+
+`billing.status`
+
+Read plan, payment, recharge and invoice state
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.billing.status({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | — |
+| `plan` | `object` | Yes | — |
+| `state` | `string` | Yes | — |
+| `changes_allowed` | `boolean` | Yes | — |
+| `payment_state` | `string` | Yes | — |
+| `recharge_state` | `string` | Yes | — |
+| `billing_email` | `string \| null \| null` | No | — |
+| `billing_address` | `Record<string, any> \| null \| null` | No | — |
+| `collection_method` | `string \| null` | No | — |
+| `payment_access_policy` | `string \| null` | No | — |
+| `plan_invoice` | `Record<string, any> \| null \| null` | No | — |
+| `outstanding_invoice` | `Record<string, any> \| null \| null` | No | — |
+| `next_action` | `string \| null \| null` | No | — |
+| `pending_plan_sku` | `string \| null \| null` | No | — |
+| `pending_plan_starts_at` | `string \| null \| null` | No | — |
+| `current_period_end` | `string \| null \| null` | No | — |
+| `as_of` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="plan full type">
+
+```text
+{
+  sku: string,
+  name: string,
+  display_name?: string | null,
+  recurring_price_usd?: number | null | null,
+  interval?: string | null | null,
+  included_credits?: number | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscription.cancel
+
+`billing.subscription.cancel`
+
+Cancel the subscription at period end, or undo a pending cancellation (changes the subscription)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deepline.api.billing.subscription.cancel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `cancel \| undo_cancel` | Yes | cancel schedules cancellation at the end of the paid period (credits are kept); undo_cancel reverses a pending cancellation before the period ends. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | — |
+| `subscription_id` | `string` | Yes | — |
+| `cancel_at_period_end` | `boolean` | Yes | — |
+| `current_period_end` | `string \| null \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## subscription.status
+
+`billing.subscription.status`
+
+Read subscription state, renewal and cancellation facts, and remaining credit pools
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.billing.subscription.status({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | — |
+| `plan_version_id` | `string` | Yes | — |
+| `plan_name` | `string` | Yes | — |
+| `plan_display_name` | `string \| null` | No | — |
+| `plan_family_id` | `string` | Yes | — |
+| `subscribed` | `boolean` | Yes | — |
+| `price_usd` | `number \| null \| null` | No | — |
+| `price_interval` | `string \| null \| null` | No | — |
+| `monthly_grant_credits` | `number` | Yes | — |
+| `assigned_by` | `string \| null` | No | — |
+| `assigned_at` | `string \| null \| null` | No | — |
+| `credit_pools` | `object[]` | Yes | — |
+| `pooled_credits_remaining` | `number` | Yes | — |
+| `current_period_end` | `string \| null \| null` | No | — |
+| `cancel_at_period_end` | `boolean \| null \| null` | No | — |
+| `stripe_status` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="credit_pools full type">
+
+```text
+{
+  grant_id?: string | null,
+  pool: string,
+  credits_remaining: number,
+  credits_granted: number,
+  source: string,
+  cycle_key?: string | null | null,
+  effective_at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## topUp
+
+`billing.topUp`
+
+Charge the saved payment method and add credits (spends money)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deepline.api.billing.topUp({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credits` | `number` | Yes | Deepline credits to buy and charge to the saved payment method. |
+| `idempotencyKey` | `string` | Yes | Required caller-owned key, 1-200 printable ASCII characters with no surrounding whitespace (a UUID works). Persist it before calling. Retrying with the same key and the same input replays the original operation instead of charging again; never generate a fresh key to retry an uncertain call. |
+| `receipt` | `boolean` | No | true requests a durable operation receipt (status pending or applied) instead of waiting for the charge result; a pending receipt does not mean payment or credits have landed. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: pending,
+  operation_id: string,
+  operation_state: string,
+  requested_credits: number,
+  amount_cents: number,
+  currency: string
+} | {
+  status: applied,
+  operation_id: string,
+  operation_state: string,
+  applied_credits: number,
+  amount_cents: number,
+  currency: string,
+  balance?: number | null,
+  stripe_payment_intent_id?: string | null
+} | {
+  ok: true,
+  credits: number,
+  amount_cents: number,
+  currency: string,
+  balance: number,
+  stripe_payment_intent_id: string,
+  payment_method?: Record<string, any> | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## usage
+
+`billing.usage`
+
+Get usage and recent charges
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.billing.usage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string` | No | Filter recent charges and include spend for this exact public run ID. |
+| `request_id` | `string` | No | Exact call lookup, at most 200 characters. Cannot be combined with run_id, recent_cursor, or recent_offset. Returns only org_id and recent. |
+| `recent_limit` | `number` | No | Recent page size; default 10, clamped to 100. Ignored for request_id. |
+| `recent_offset` | `number` | No | Zero-based recent activity offset, at most 500. Follow recent.next_offset while recent.has_more is true. |
+| `recent_cursor` | `string` | No | Legacy cursor input. Prefer recent_offset; cannot be combined with request_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | — |
+| `balance` | `number \| null` | No | — |
+| `balance_display` | `string \| null` | No | — |
+| `rough_usd_balance` | `number \| null` | No | — |
+| `balance_updated_at` | `string \| null \| null` | No | — |
+| `plan` | `object \| null` | No | — |
+| `managed_usd_per_email` | `number \| null \| null` | No | — |
+| `has_payment_method` | `boolean \| null` | No | — |
+| `payment_method` | `Record<string, any> \| null \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+| `run` | `object \| null` | No | — |
+| `quota` | `object \| null` | No | — |
+| `autobill` | `Record<string, any> \| null` | No | — |
+| `recent` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="plan full type">
+
+```text
+{
+  public_name: string,
+  usd_per_credit: number
+} | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  month_spent_credits: number,
+  rough_usd_spent: number,
+  last_30_days_usage_credits: number,
+  rough_usd_last_30_days_usage: number,
+  temporary_hold_credits: number,
+  temporary_hold_credits_truncated: boolean,
+  rough_usd_temporary_holds: number,
+  period_start_at: string,
+  period_end_at: string
+} | null
+```
+</Accordion>
+
+<Accordion title="run full type">
+
+```text
+{
+  run_id?: string | null,
+  spent_credits?: number | null,
+  rough_usd_spent?: number | null,
+  event_count?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="quota full type">
+
+```text
+{
+  enabled: boolean,
+  monthly_credits_limit: number | null,
+  monthly_rough_usd_limit: number | null,
+  remaining_credits: number | null,
+  remaining_rough_usd: number | null,
+  updated_at: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recent full type">
+
+```text
+{
+  run_id: string | null,
+  request_id?: string | null,
+  total: number,
+  total_is_exact?: boolean | null,
+  total_lower_bound?: number | null,
+  offset: number,
+  limit: number,
+  next_offset: number,
+  next_cursor: string | null,
+  has_more: boolean,
+  incomplete: boolean,
+  entries: {
+    id: string,
+    provider: string,
+    operation: string,
+    status: string,
+    request_id: string,
+    run_id: string | null,
+    play_run_id?: string | null | null,
+    workflow_id?: string | null | null,
+    billing_run_id?: string | null | null,
+    execution_run_id?: string | null | null,
+    included_in_run_id?: string | null | null,
+    billing_scope?: string | null | null,
+    step_block_id?: string | null | null,
+    step_alias?: string | null | null,
+    auth_type?: string | null | null,
+    user_id?: string | null | null,
+    api_key_id?: string | null | null,
+    credits: number,
+    billing_mode?: string | null | null,
+    pricing_model?: string | null | null,
+    pricing_basis?: string | null | null,
+    pricing_unit_amount?: number | null | null,
+    outcome?: string | null | null,
+    policy_id?: string | null | null,
+    provider_units?: number | null | null,
+    batch_count?: number | null | null,
+    total_results?: number | null | null,
+    delta?: number | null | null,
+    reason?: string | null | null,
+    stripe_session_id?: string | null | null,
+    metadata?: Record<string, any> | null | null,
+    billing_note?: string | null | null,
+    charge_state: string,
+    charge_finality?: string | null,
+    rough_usd_cost?: number | null | null,
+    created_at?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## usageEvents
+
+`billing.usageEvents`
+
+Page raw per-request usage events, or look up one by request_id (not a final charge)
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.billing.usageEvents({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | No | Exact lookup of one execution by the request_id/job_id from a tool execution, 1-200 characters. Cannot be combined with limit, cursor or run_id. An unknown request_id is a 404 error. |
+| `limit` | `number` | No | Page size, 1-500; the server default is 200. |
+| `cursor` | `string` | No | Opaque next_cursor from the preceding page. Follow next_cursor until it is null, even when a page is empty. |
+| `run_id` | `string` | No | Only events attributed to this exact public run ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | — |
+| `run_id` | `string \| null \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+| `entries` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  id?: string | null | null,
+  provider: string,
+  operation: string,
+  status: string,
+  request_id: string,
+  billing_outcome_reason?: string | null | null,
+  credits?: number | null | null,
+  billing_mode?: string | null | null,
+  pricing_model?: string | null | null,
+  policy_id?: string | null | null,
+  created_at: string,
+  run_id?: string | null | null,
+  charge_state?: any,
+  charge_finality?: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

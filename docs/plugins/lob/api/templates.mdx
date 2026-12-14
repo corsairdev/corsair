@@ -1,0 +1,234 @@
+---
+title: "Lob API: Templates"
+sidebarTitle: "Templates"
+description: "Lob API reference for Templates: 5 `lob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lob API reference](/plugins/lob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`templates.create`
+
+Save an HTML template that mailpieces can name by tmpl_ ID
+
+**Risk:** `write`
+
+```ts
+await corsair.lob.api.templates.create({ html: '<html>Hi {{name}}</html>', engine: 'handlebars', description: 'Welcome card' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `html` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `metadata` | `Record<string, string>` | No | — |
+| `engine` | `legacy \| handlebars` | No | Template engine. Defaults to 'legacy'. |
+| `required_vars` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `versions` | `any` | No | — |
+| `published_version` | `any` | No | — |
+
+
+
+---
+
+## delete
+
+`templates.delete`
+
+Permanently delete a template and its versions
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lob.api.templates.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The template's ID, prefixed with tmpl_. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`templates.get`
+
+Read one template by its tmpl_ ID, with its published version
+
+**Risk:** `read`
+
+```ts
+await corsair.lob.api.templates.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The template's ID, prefixed with tmpl_. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `versions` | `any` | No | — |
+| `published_version` | `any` | No | — |
+
+
+
+---
+
+## list
+
+`templates.list`
+
+Page through templates with cursors, date and metadata filters
+
+**Risk:** `read`
+
+```ts
+await corsair.lob.api.templates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Rows per page, 1-100. Defaults to 10. |
+| `before` | `string` | No | Cursor from previous_url: rows before this one. |
+| `after` | `string` | No | Cursor from next_url: rows after this one. |
+| `include` | `total_count[]` | No | Pass ['total_count'] to have total_count filled in. |
+| `date_created` | `object` | No | — |
+| `metadata` | `Record<string, string>` | No | Only rows whose metadata carries every given key and value. |
+
+<AccordionGroup>
+<Accordion title="date_created full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `next_url` | `string \| null` | No | Pre-built URL for the next page; null on the last page. |
+| `previous_url` | `string \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `total_count` | `number \| null` | No | Present when the request passed include: ['total_count']. |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  description?: string | null,
+  metadata?: Record<string, string> | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  deleted?: boolean | null,
+  object?: string | null,
+  versions?: any,
+  published_version?: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`templates.update`
+
+Change a template's description or which version is published
+
+**Risk:** `write`
+
+```ts
+await corsair.lob.api.templates.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The template's ID, prefixed with tmpl_. |
+| `description` | `string` | No | — |
+| `published_version` | `string` | No | vrsn_ ID to publish. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `versions` | `any` | No | — |
+| `published_version` | `any` | No | — |
+
+
+
+---
+

@@ -1,0 +1,1385 @@
+---
+title: "PromptLayer webhooks"
+sidebarTitle: "Webhooks"
+description: "PromptLayer incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The PromptLayer plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/promptlayer/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `agent_run_finished` (`agent_run_finished`)
+- `dataset_version_created_by_file` (`dataset_version_created_by_file`)
+- `dataset_version_created_by_file_failed` (`dataset_version_created_by_file_failed`)
+- `dataset_version_created_from_filter_params` (`dataset_version_created_from_filter_params`)
+- `prompt_template_deleted` (`prompt_template_deleted`)
+- `prompt_template_label_change_approved` (`prompt_template_label_change_approved`)
+- `prompt_template_label_change_denied` (`prompt_template_label_change_denied`)
+- `prompt_template_label_change_requested` (`prompt_template_label_change_requested`)
+- `prompt_template_label_created` (`prompt_template_label_created`)
+- `prompt_template_label_deleted` (`prompt_template_label_deleted`)
+- `prompt_template_label_moved` (`prompt_template_label_moved`)
+- `prompt_template_name_changed` (`prompt_template_name_changed`)
+- `prompt_template_updated` (`prompt_template_updated`)
+- `prompt_template_version_created` (`prompt_template_version_created`)
+- `report_finished` (`report_finished`)
+- `skill_collection_files_changed` (`skill_collection_files_changed`)
+- `table_sheet_created_from_file` (`table_sheet_created_from_file`)
+- `table_sheet_created_from_file_failed` (`table_sheet_created_from_file_failed`)
+- `table_sheet_created_from_request_history` (`table_sheet_created_from_request_history`)
+- `table_sheet_created_from_request_history_failed` (`table_sheet_created_from_request_history_failed`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Agent Run Finished
+
+### Agent Run Finished
+
+`agent_run_finished`
+
+When an agent (workflow) run is completed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `agent_run_finished` | Yes | — |
+| `details` | `object` | Yes | — |
+| `workspace_id` | `number` | Yes | — |
+| `user_id` | `number \| null` | No | — |
+| `user_name` | `string \| null` | No | — |
+| `user_email` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: agent_run_finished,
+  details: {
+  },
+  workspace_id: number,
+  user_id?: number | null,
+  timestamp?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+promptlayer({
+    webhookHooks: {
+        agent_run_finished: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Dataset Version Created By File
+
+### Dataset Version Created By File
+
+`dataset_version_created_by_file`
+
+When a dataset version is successfully created from a file upload.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `dataset_version_created_by_file` | Yes | — |
+| `details` | `object` | Yes | — |
+| `workspace_id` | `number` | Yes | — |
+| `user_id` | `number \| null` | No | — |
+| `user_name` | `string \| null` | No | — |
+| `user_email` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: dataset_version_created_by_file,
+  details: {
+  },
+  workspace_id: number,
+  user_id?: number | null,
+  timestamp?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+promptlayer({
+    webhookHooks: {
+        dataset_version_created_by_file: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Dataset Version Created By File Failed
+
+### Dataset Version Created By File Failed
+
+`dataset_version_created_by_file_failed`
+
+When file processing fails for a draft dataset.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `dataset_version_created_by_file_failed` | Yes | — |
+| `details` | `object` | Yes | — |
+| `workspace_id` | `number` | Yes | — |
+| `user_id` | `number \| null` | No | — |
+| `user_name` | `string \| null` | No | — |
+| `user_email` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: dataset_version_created_by_file_failed,
+  details: {
+  },
+  workspace_id: number,
+  user_id?: number | null,
+  timestamp?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+promptlayer({
+    webhookHooks: {
+        dataset_version_created_by_file_failed: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Dataset Version Created From Filter Params
+
+### Dataset Version Created From Filter Params
+
+`dataset_version_created_from_filter_params`
+
+When a dataset version is created from filter parameters.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `dataset_version_created_from_filter_params` | Yes | — |
+| `details` | `object` | Yes | — |
+| `workspace_id` | `number` | Yes | — |
+| `user_id` | `number \| null` | No | — |
+| `user_name` | `string \| null` | No | — |
+| `user_email` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: dataset_version_created_from_filter_params,
+  details: {
+  },
+  workspace_id: number,
+  user_id?: number | null,
+  timestamp?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+promptlayer({
+    webhookHooks: {
+        dataset_version_created_from_filter_params: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Prompt Template Deleted
+
+### Prompt Template Deleted
+
+`prompt_template_deleted`
+
+When a prompt template is deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `prompt_template_deleted` | Yes | — |
+| `details` | `object` | Yes | — |
+| `workspace_id` | `number` | Yes | — |
+| `user_id` | `number \| null` | No | — |
+| `user_name` | `string \| null` | No | — |
+| `user_email` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: prompt_template_deleted,
+  details: {
+  },
+  workspace_id: number,
+  user_id?: number | null,
+  timestamp?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+promptlayer({
+    webhookHooks: {
+        prompt_template_deleted: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Prompt Template Label Change Approved
+
+### Prompt Template Label Change Approved
+
+`prompt_template_label_change_approved`
+
+When a pending change to a protected release label is approved.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `prompt_template_label_change_approved` | Yes | — |
+| `details` | `object` | Yes | — |
+| `workspace_id` | `number` | Yes | — |
+| `user_id` | `number \| null` | No | — |
+| `user_name` | `string \| null` | No | — |
+| `user_email` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: prompt_template_label_change_approved,
+  details: {
+  },
+  workspace_id: number,
+  user_id?: number | null,
+  timestamp?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+promptlayer({
+    webhookHooks: {
+        prompt_template_label_change_approved: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Prompt Template Label Change Denied
+
+### Prompt Template Label Change Denied
+
+`prompt_template_label_change_denied`
+
+When a pending change to a protected release label is denied.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `prompt_template_label_change_denied` | Yes | — |
+| `details` | `object` | Yes | — |
+| `workspace_id` | `number` | Yes | — |
+| `user_id` | `number \| null` | No | — |
+| `user_name` | `string \| null` | No | — |
+| `user_email` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: prompt_template_label_change_denied,
+  details: {
+  },
+  workspace_id: number,
+  user_id?: number | null,
+  timestamp?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+promptlayer({
+    webhookHooks: {
+        prompt_template_label_change_denied: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Prompt Template Label Change Requested
+
+### Prompt Template Label Change Requested
+
+`prompt_template_label_change_requested`
+
+When a change to a protected release label is requested and requires approval.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `prompt_template_label_change_requested` | Yes | — |
+| `details` | `object` | Yes | — |
+| `workspace_id` | `number` | Yes | — |
+| `user_id` | `number \| null` | No | — |
+| `user_name` | `string \| null` | No | — |
+| `user_email` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: prompt_template_label_change_requested,
+  details: {
+  },
+  workspace_id: number,
+  user_id?: number | null,
+  timestamp?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+promptlayer({
+    webhookHooks: {
+        prompt_template_label_change_requested: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Prompt Template Label Created
+
+### Prompt Template Label Created
+
+`prompt_template_label_created`
+
+When a new release label for a prompt template is created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `prompt_template_label_created` | Yes | — |
+| `details` | `object` | Yes | — |
+| `workspace_id` | `number` | Yes | — |
+| `user_id` | `number \| null` | No | — |
+| `user_name` | `string \| null` | No | — |
+| `user_email` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: prompt_template_label_created,
+  details: {
+  },
+  workspace_id: number,
+  user_id?: number | null,
+  timestamp?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+promptlayer({
+    webhookHooks: {
+        prompt_template_label_created: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Prompt Template Label Deleted
+
+### Prompt Template Label Deleted
+
+`prompt_template_label_deleted`
+
+When a release label for a prompt template is deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `prompt_template_label_deleted` | Yes | — |
+| `details` | `object` | Yes | — |
+| `workspace_id` | `number` | Yes | — |
+| `user_id` | `number \| null` | No | — |
+| `user_name` | `string \| null` | No | — |
+| `user_email` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: prompt_template_label_deleted,
+  details: {
+  },
+  workspace_id: number,
+  user_id?: number | null,
+  timestamp?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+promptlayer({
+    webhookHooks: {
+        prompt_template_label_deleted: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Prompt Template Label Moved
+
+### Prompt Template Label Moved
+
+`prompt_template_label_moved`
+
+When a release label is moved between prompt template versions.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `prompt_template_label_moved` | Yes | — |
+| `details` | `object` | Yes | — |
+| `workspace_id` | `number` | Yes | — |
+| `user_id` | `number \| null` | No | — |
+| `user_name` | `string \| null` | No | — |
+| `user_email` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: prompt_template_label_moved,
+  details: {
+  },
+  workspace_id: number,
+  user_id?: number | null,
+  timestamp?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+promptlayer({
+    webhookHooks: {
+        prompt_template_label_moved: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Prompt Template Name Changed
+
+### Prompt Template Name Changed
+
+`prompt_template_name_changed`
+
+When a prompt template's name is changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `prompt_template_name_changed` | Yes | — |
+| `details` | `object` | Yes | — |
+| `workspace_id` | `number` | Yes | — |
+| `user_id` | `number \| null` | No | — |
+| `user_name` | `string \| null` | No | — |
+| `user_email` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: prompt_template_name_changed,
+  details: {
+  },
+  workspace_id: number,
+  user_id?: number | null,
+  timestamp?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+promptlayer({
+    webhookHooks: {
+        prompt_template_name_changed: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Prompt Template Updated
+
+### Prompt Template Updated
+
+`prompt_template_updated`
+
+When a snippet imported in a prompt template is updated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `prompt_template_updated` | Yes | — |
+| `details` | `object` | Yes | — |
+| `workspace_id` | `number` | Yes | — |
+| `user_id` | `number \| null` | No | — |
+| `user_name` | `string \| null` | No | — |
+| `user_email` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: prompt_template_updated,
+  details: {
+  },
+  workspace_id: number,
+  user_id?: number | null,
+  timestamp?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+promptlayer({
+    webhookHooks: {
+        prompt_template_updated: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Prompt Template Version Created
+
+### Prompt Template Version Created
+
+`prompt_template_version_created`
+
+When a new version of a prompt template is created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `prompt_template_version_created` | Yes | — |
+| `details` | `object` | Yes | — |
+| `workspace_id` | `number` | Yes | — |
+| `user_id` | `number \| null` | No | — |
+| `user_name` | `string \| null` | No | — |
+| `user_email` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: prompt_template_version_created,
+  details: {
+  },
+  workspace_id: number,
+  user_id?: number | null,
+  timestamp?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+promptlayer({
+    webhookHooks: {
+        prompt_template_version_created: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Report Finished
+
+### Report Finished
+
+`report_finished`
+
+When a evaluation report is completed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `report_finished` | Yes | — |
+| `details` | `object` | Yes | — |
+| `workspace_id` | `number` | Yes | — |
+| `user_id` | `number \| null` | No | — |
+| `user_name` | `string \| null` | No | — |
+| `user_email` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: report_finished,
+  details: {
+  },
+  workspace_id: number,
+  user_id?: number | null,
+  timestamp?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+promptlayer({
+    webhookHooks: {
+        report_finished: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Skill Collection Files Changed
+
+### Skill Collection Files Changed
+
+`skill_collection_files_changed`
+
+When a Skill Collection is created, a new version is saved, a collection is deleted, or a version is restored.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `skill_collection_files_changed` | Yes | — |
+| `details` | `object` | Yes | — |
+| `workspace_id` | `number` | Yes | — |
+| `user_id` | `number \| null` | No | — |
+| `user_name` | `string \| null` | No | — |
+| `user_email` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: skill_collection_files_changed,
+  details: {
+  },
+  workspace_id: number,
+  user_id?: number | null,
+  timestamp?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+promptlayer({
+    webhookHooks: {
+        skill_collection_files_changed: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Table Sheet Created From File
+
+### Table Sheet Created From File
+
+`table_sheet_created_from_file`
+
+When a Table sheet file import succeeds.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `table_sheet_created_from_file` | Yes | — |
+| `details` | `object` | Yes | — |
+| `workspace_id` | `number` | Yes | — |
+| `user_id` | `number \| null` | No | — |
+| `user_name` | `string \| null` | No | — |
+| `user_email` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: table_sheet_created_from_file,
+  details: {
+  },
+  workspace_id: number,
+  user_id?: number | null,
+  timestamp?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+promptlayer({
+    webhookHooks: {
+        table_sheet_created_from_file: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Table Sheet Created From File Failed
+
+### Table Sheet Created From File Failed
+
+`table_sheet_created_from_file_failed`
+
+When a Table sheet file import fails.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `table_sheet_created_from_file_failed` | Yes | — |
+| `details` | `object` | Yes | — |
+| `workspace_id` | `number` | Yes | — |
+| `user_id` | `number \| null` | No | — |
+| `user_name` | `string \| null` | No | — |
+| `user_email` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: table_sheet_created_from_file_failed,
+  details: {
+  },
+  workspace_id: number,
+  user_id?: number | null,
+  timestamp?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+promptlayer({
+    webhookHooks: {
+        table_sheet_created_from_file_failed: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Table Sheet Created From Request History
+
+### Table Sheet Created From Request History
+
+`table_sheet_created_from_request_history`
+
+When a Table sheet request history import succeeds.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `table_sheet_created_from_request_history` | Yes | — |
+| `details` | `object` | Yes | — |
+| `workspace_id` | `number` | Yes | — |
+| `user_id` | `number \| null` | No | — |
+| `user_name` | `string \| null` | No | — |
+| `user_email` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: table_sheet_created_from_request_history,
+  details: {
+  },
+  workspace_id: number,
+  user_id?: number | null,
+  timestamp?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+promptlayer({
+    webhookHooks: {
+        table_sheet_created_from_request_history: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Table Sheet Created From Request History Failed
+
+### Table Sheet Created From Request History Failed
+
+`table_sheet_created_from_request_history_failed`
+
+When a Table sheet request history import fails.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `table_sheet_created_from_request_history_failed` | Yes | — |
+| `details` | `object` | Yes | — |
+| `workspace_id` | `number` | Yes | — |
+| `user_id` | `number \| null` | No | — |
+| `user_name` | `string \| null` | No | — |
+| `user_email` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: table_sheet_created_from_request_history_failed,
+  details: {
+  },
+  workspace_id: number,
+  user_id?: number | null,
+  timestamp?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+promptlayer({
+    webhookHooks: {
+        table_sheet_created_from_request_history_failed: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+

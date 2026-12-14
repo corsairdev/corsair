@@ -1,0 +1,386 @@
+---
+title: "Felt API: Sources"
+sidebarTitle: "Sources"
+description: "Felt API reference for Sources: 9 `felt.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Felt API reference](/plugins/felt/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`sources.create`
+
+Connect a new cloud database or warehouse data source
+
+**Risk:** `write`
+
+```ts
+await corsair.felt.api.sources.create({
+	name: 'Enterprise PostGIS',
+	connection: {
+		type: 'postgresql',
+		host: 'db.example.com',
+		port: 5432,
+		database: 'gis',
+		user: 'felt_reader',
+		password: '<password>',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `connection` | `Record<string, any>` | Yes | — |
+| `permissions` | `Record<string, any>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `connection_type` | `string` | No | — |
+| `created_at` | `number \| string \| null` | No | — |
+| `updated_at` | `number \| string \| null` | No | — |
+| `last_synced_at` | `number \| string \| null` | No | — |
+| `sync_status` | `string` | No | — |
+| `automatic_sync` | `string` | No | — |
+
+
+
+---
+
+## createCredential
+
+`sources.createCredential`
+
+Add an authentication credential to a data source
+
+**Risk:** `write`
+
+```ts
+await corsair.felt.api.sources.createCredential({
+	source_id: 'src_123',
+	name: 'Snowflake token',
+	use_case: 'source_authentication',
+	credential: { type: 'snowflake_pat', token: '<snowflake-token>' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `use_case` | `string` | Yes | — |
+| `credential` | `Record<string, any>` | Yes | — |
+
+Adds a credential a source uses to authenticate (AWS role, Azure connection string, custom headers, GCP service account, key pair or Snowflake token). Secret values are redacted from errors and event logs.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `source_id` | `string` | No | — |
+| `name` | `string` | No | — |
+| `use_case` | `string` | No | — |
+| `created_at` | `number \| string \| null` | No | — |
+| `updated_at` | `number \| string \| null` | No | — |
+| `credential` | `Record<string, any>` | No | — |
+
+
+
+---
+
+## delete
+
+`sources.delete`
+
+Permanently delete a data source connection
+
+**Risk:** `destructive`
+
+```ts
+await corsair.felt.api.sources.delete({ source_id: 'src_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `id` | `string` | No | — |
+
+
+
+---
+
+## deleteCredential
+
+`sources.deleteCredential`
+
+Permanently delete a credential from a data source
+
+**Risk:** `destructive`
+
+```ts
+await corsair.felt.api.sources.deleteCredential({ source_id: 'src_123', credential_id: 'cred_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_id` | `string` | Yes | — |
+| `credential_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `id` | `string` | No | — |
+
+
+
+---
+
+## get
+
+`sources.get`
+
+Get details of a connected data source and its datasets
+
+**Risk:** `read`
+
+```ts
+await corsair.felt.api.sources.get({ source_id: 'src_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `type` | `string` | No | — |
+| `created_at` | `number \| string \| null` | No | — |
+| `updated_at` | `number \| string \| null` | No | — |
+| `last_synced_at` | `number \| string \| null` | No | — |
+| `sync_status` | `string` | No | — |
+| `automatic_sync` | `string` | No | — |
+| `owner_id` | `string` | No | — |
+| `workspace_id` | `string` | No | — |
+| `connection` | `Record<string, any> \| null` | No | — |
+| `datasets` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="datasets full type">
+
+```text
+{
+  id: string,
+  name: string,
+  created_at?: number | string,
+  updated_at?: number | string,
+  description?: string | null,
+  geometry_type?: string | null,
+  inspection_status?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sources.list`
+
+List connected data sources in the workspace
+
+**Risk:** `read`
+
+```ts
+await corsair.felt.api.sources.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  connection_type?: string,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  last_synced_at?: number | string | null,
+  sync_status?: string,
+  automatic_sync?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sync
+
+`sources.sync`
+
+Trigger a manual sync of a connected data source
+
+**Risk:** `write`
+
+```ts
+await corsair.felt.api.sources.sync({ source_id: 'src_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `connection_type` | `string` | No | — |
+| `created_at` | `number \| string \| null` | No | — |
+| `updated_at` | `number \| string \| null` | No | — |
+| `last_synced_at` | `number \| string \| null` | No | — |
+| `sync_status` | `string` | No | — |
+| `automatic_sync` | `string` | No | — |
+
+
+
+---
+
+## update
+
+`sources.update`
+
+Update data source configuration or permissions
+
+**Risk:** `write`
+
+```ts
+await corsair.felt.api.sources.update({ source_id: 'src_123', name: 'Updated PostGIS' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `connection` | `Record<string, any>` | No | — |
+| `permissions` | `Record<string, any>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `connection_type` | `string` | No | — |
+| `created_at` | `number \| string \| null` | No | — |
+| `updated_at` | `number \| string \| null` | No | — |
+| `last_synced_at` | `number \| string \| null` | No | — |
+| `sync_status` | `string` | No | — |
+| `automatic_sync` | `string` | No | — |
+
+
+
+---
+
+## updateCredential
+
+`sources.updateCredential`
+
+Update an authentication credential on a data source
+
+**Risk:** `write`
+
+```ts
+await corsair.felt.api.sources.updateCredential({ source_id: 'src_123', credential_id: 'cred_123', name: 'Snowflake token (rotated)' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_id` | `string` | Yes | — |
+| `credential_id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `use_case` | `string` | No | — |
+| `credential` | `Record<string, any>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `source_id` | `string` | No | — |
+| `name` | `string` | No | — |
+| `use_case` | `string` | No | — |
+| `created_at` | `number \| string \| null` | No | — |
+| `updated_at` | `number \| string \| null` | No | — |
+| `credential` | `Record<string, any>` | No | — |
+
+
+
+---
+

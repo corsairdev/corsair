@@ -1,0 +1,619 @@
+---
+title: "Statsig API: Evals"
+sidebarTitle: "Evals"
+description: "Statsig API reference for Evals: 10 `statsig.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Statsig API reference](/plugins/statsig/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`evals.create`
+
+Create Eval (POST /console/v1/evals).
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.evals.create({ name: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Eval name. |
+| `description` | `string` | No | — |
+| `promptID` | `string` | No | Prompt name or ID this eval belongs to, if any. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  aiConfigID?: string | null | null,
+  createdTime?: number | null,
+  lastModifiedTime?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`evals.delete`
+
+Delete Eval (DELETE /console/v1/evals/&#123;name&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.statsig.api.evals.delete({ name: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`evals.get`
+
+Get Eval (GET /console/v1/evals/&#123;name&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.evals.get({ name: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  aiConfigID?: string | null | null,
+  createdTime?: number | null,
+  lastModifiedTime?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`evals.list`
+
+List Evals (GET /console/v1/evals).
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.evals.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `string \| number` | No | Results per page |
+| `page` | `string \| number` | No | Page number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `pagination` | `object \| null` | No | Pagination metadata for checking if there is next page for example. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  itemsPerPage?: number | null,
+  pageNumber?: number | null,
+  nextPage?: string | null | null,
+  previousPage?: string | null | null,
+  totalItems?: number | null,
+  all?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  aiConfigID?: string | null | null,
+  createdTime?: number | null,
+  lastModifiedTime?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`evals.replace`
+
+Create Eval Run (POST /console/v1/evals/&#123;name&#125;).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.statsig.api.evals.replace({
+	name: 'checkout_redesign',
+	graders: ['exact_match'],
+	dataset: 'dataset1',
+	outputColumns: ['conversion_rate'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | name |
+| `graders` | `string[]` | Yes | The list of grader names |
+| `dataset` | `string` | Yes | Name of the dataset to score. |
+| `outputColumns` | `string[]` | Yes | Dataset columns that hold the outputs to grade. A column the dataset doesn't have returns a 400. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  evalID?: string | null,
+  status?: string | null,
+  createdTime?: number | null,
+  finishTime?: number | null | null,
+  runTime?: number | null | null,
+  datasetID?: string | null | null,
+  datasetItemCount?: number | null,
+  graderIDs?: string[] | null,
+  primaryEvalGraderID?: string | null | null,
+  parameters?: Record<string, string> | null | null,
+  errorReason?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runs.get
+
+`evals.runs.get`
+
+Get Eval Run (GET /console/v1/evals/&#123;name&#125;/runs/&#123;runId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.evals.runs.get({ name: 'checkout_redesign', runId: 'run_01HXYZ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Eval name |
+| `runId` | `string` | Yes | Eval run ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  evalID?: string | null,
+  status?: string | null,
+  createdTime?: number | null,
+  finishTime?: number | null | null,
+  runTime?: number | null | null,
+  datasetID?: string | null | null,
+  datasetItemCount?: number | null,
+  graderIDs?: string[] | null,
+  primaryEvalGraderID?: string | null | null,
+  parameters?: Record<string, string> | null | null,
+  errorReason?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runs.list
+
+`evals.runs.list`
+
+List Eval Runs (GET /console/v1/evals/&#123;name&#125;/runs).
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.evals.runs.list({ name: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | name |
+| `limit` | `string \| number` | No | Results per page |
+| `page` | `string \| number` | No | Page number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `pagination` | `object \| null` | No | Pagination metadata for checking if there is next page for example. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  itemsPerPage?: number | null,
+  pageNumber?: number | null,
+  nextPage?: string | null | null,
+  previousPage?: string | null | null,
+  totalItems?: number | null,
+  all?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  evalID?: string | null,
+  status?: string | null,
+  createdTime?: number | null,
+  finishTime?: number | null | null,
+  runTime?: number | null | null,
+  datasetID?: string | null | null,
+  datasetItemCount?: number | null,
+  graderIDs?: string[] | null,
+  primaryEvalGraderID?: string | null | null,
+  parameters?: Record<string, string> | null | null,
+  errorReason?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runsResults.get
+
+`evals.runsResults.get`
+
+Get Eval Run Results.
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.evals.runsResults.get({ name: 'checkout_redesign', runId: 'run_01HXYZ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Eval name |
+| `runId` | `string` | Yes | Eval run ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  runID?: string | null,
+  status?: string | null,
+  primaryGraderScore?: number | null | null,
+  graders?: {
+    graderID?: string | null,
+    graderName?: string | null,
+    graderType?: string | null,
+    score?: number | null,
+    isPrimary?: boolean | null,
+    isCritical?: boolean | null,
+    groups?: {
+      name?: string | null,
+      score?: number | null
+    }[] | null,
+    tokenCounts?: {
+      input?: number | null,
+      output?: number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runsResultsRows.list
+
+`evals.runsResultsRows.list`
+
+List Eval Run Result Rows.
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.evals.runsResultsRows.list({ name: 'checkout_redesign', runId: 'run_01HXYZ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Eval name |
+| `runId` | `string` | Yes | Eval run ID |
+| `limit` | `string \| number` | No | Results per page |
+| `page` | `string \| number` | No | Page number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `pagination` | `object \| null` | No | Pagination metadata for checking if there is next page for example. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  itemsPerPage?: number | null,
+  pageNumber?: number | null,
+  nextPage?: string | null | null,
+  previousPage?: string | null | null,
+  totalItems?: number | null,
+  all?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  rowID?: string | null,
+  graderID?: string | null,
+  score?: number | null | null,
+  error?: string | null | null,
+  columns?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  resolvedPrompts?: {
+    role?: string | null,
+    content?: string | null
+  }[] | null,
+  output?: string | null,
+  judgeResponse?: string | null,
+  groups?: string[] | null,
+  traceID?: string | null | null,
+  spanID?: string | null | null,
+  runTime?: number | null,
+  latencyMs?: number | null | null,
+  inputTokens?: number | null | null,
+  outputTokens?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendResults.create
+
+`evals.sendResults.create`
+
+Send eval results (POST /console/v1/evals/send_results/&#123;name&#125;).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.statsig.api.evals.sendResults.create({
+	name: 'checkout_redesign',
+	results: [{
+		input: 'Return the order status.',
+		output: 'Order shipped',
+		scores: {},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | name |
+| `results` | `object[]` | Yes | Results with input, expected, output and score fields, up to 10,000 per request. Statsig stores `latencyMs`, `inputTokens` and `outputTokens` without scoring them, and List Eval Run Result Rows returns them. |
+| `dataset` | `string` | No | Name or id of the eval dataset the results were produced from. Runs on the same dataset are compared row by row. |
+| `parameters` | `Record<string, string>` | No | Parameters |
+| `summaryScores` | `Record<string, number>` | No | Summary scores |
+| `primaryGrader` | `string` | No | Score name shown as the primary result. Defaults to the first score. |
+| `criticalGraders` | `string[]` | No | Score names treated as release gates: a mean of 0 fails the whole run. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  input: string,
+  expected?: string,
+  output: string,
+  category?: string[] | string,
+  rowID?: string,
+  traceID?: string,
+  spanID?: string,
+  latencyMs?: number,
+  inputTokens?: number,
+  outputTokens?: number,
+  scores: Record<string, {
+    score: number,
+    metadata?: Record<string, string>
+  }>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  evalID?: string | null,
+  status?: string | null,
+  createdTime?: number | null,
+  finishTime?: number | null | null,
+  runTime?: number | null | null,
+  datasetID?: string | null | null,
+  datasetItemCount?: number | null,
+  graderIDs?: string[] | null,
+  primaryEvalGraderID?: string | null | null,
+  parameters?: Record<string, string> | null | null,
+  errorReason?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,285 @@
+---
+title: "Bird API: Verify Verifications"
+sidebarTitle: "Verify Verifications"
+description: "Bird API reference for Verify Verifications: 3 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`verifyVerifications.create`
+
+Create a verification.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.verifyVerifications.create({
+	to: { phone_number: '+14155550100' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `to` | `object` | Yes | The recipient to verify. Provide an `email`, a `phone_number`, or both; at least one is required. The addresses also identify the verification: a check must supply exactly the set used on the create call, so a verification created with both addresses is not found by either one alone. |
+| `options` | `object` | No | Per-request overrides applied to this verification only. `language` picks one of Bird's built-in translations; a custom sender that carries its own template renders the language that template stocks instead. An email template pinned to a custom email sender falls back to its own default language rather than to English (Verify only accepts templates whose language settings fall back). A WhatsApp authentication template follows its own missing-language policy: it falls back to its default or, when set to fail, refuses the send for a language it does not stock. The requested tag stays fixed for the verification. |
+| `metadata` | `object` | No | Optional key/value pairs to attach to the verification, for example a correlation id. Returned on the verification and copied onto the SMS, WhatsApp or email message that carries the code, so reads of that message and its webhooks return it too. The copy is skipped when the object is larger than 2 KB serialized. |
+
+<AccordionGroup>
+<Accordion title="to full type">
+
+```text
+{
+  email?: string,
+  phone_number?: string
+}
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  code_length?: number,
+  channels?: string[],
+  language?: string,
+  autofill_origin?: string,
+  autofill_top_level_origin?: string,
+  android_app_hash?: string
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | The verification's current state: - `pending`: Awaiting a correct passcode. - `verified`: A correct passcode was submitted. - `failed`: The verification cannot be completed. Either too many incorrect passcodes were submitted, or no planned channel could deliver one. Read `reason` to tell those apart. - `expired`: The validity window elapsed before a correct passcode. - `canceled`: The verification was canceled before completion. - `blocked`: A fraud or abuse control stopped the verification. |
+| `reason` | `string \| null \| null` | No | Why the verification reached its final state, or `null` while `pending` and once `verified`. See the enum for the values it can take. |
+| `to` | `object \| null` | No | The recipient to verify. Provide an `email`, a `phone_number`, or both; at least one is required. The addresses also identify the verification: a check must supply exactly the set used on the create call, so a verification created with both addresses is not found by either one alone. |
+| `channels` | `object[] \| null` | No | The channels this verification uses to deliver the passcode, in attempt order: the first entry is tried first and later entries are fallbacks. An email recipient is verified over email; a phone recipient is verified over the phone channels enabled for its destination country, in the order that country's configuration sets. |
+| `last_channel` | `string \| null \| null` | No | The channel the most recent passcode was sent on, or `null` before the first send. Open enum; new channels may be added over time, so treat any unrecognized value as a future channel rather than an error. |
+| `metadata` | `object \| null` | No | The key/value pairs attached when the verification was created. |
+| `expires_at` | `string \| null` | No | When the verification expires if no correct passcode is submitted first. After this time its status reports `expired`. |
+| `verified_at` | `string \| null \| null` | No | When the verification was completed, or `null` if it is not yet verified. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="to full type">
+
+```text
+{
+  email?: string | null,
+  phone_number?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="channels full type">
+
+```text
+{
+  channel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCheck
+
+`verifyVerifications.createCheck`
+
+Create a verification passcode check.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.verifyVerifications.createCheck({
+	to: { phone_number: '+14155550100' },
+	code: '123456',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `to` | `object` | Yes | The recipient to verify. Provide an `email`, a `phone_number`, or both; at least one is required. The addresses also identify the verification: a check must supply exactly the set used on the create call, so a verification created with both addresses is not found by either one alone. |
+| `code` | `string` | Yes | The passcode the recipient received. Passcodes are numeric; submit the digits exactly as delivered. An incorrect value is a normal `200` outcome with `success: false`. It does not return an error. |
+
+<AccordionGroup>
+<Accordion title="to full type">
+
+```text
+{
+  email?: string,
+  phone_number?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the submitted passcode verified this verification. `true` means the passcode was correct and the verification is now complete; `false` means it did not verify, and `reason` says why. A verification that has already reached a final state is no longer checkable and returns `404`. |
+| `reason` | `string \| null \| null` | No | Why the check did not succeed: - `incorrect_code`: The passcode was wrong and attempts remain. - `expired`: The validity window elapsed. - `attempts_exhausted`: Too many incorrect attempts were submitted. `null` when `success` is `true`. Treat unrecognized values as reasons added later. |
+| `verification` | `object \| null` | No | — |
+| `attempts_remaining` | `number \| null \| null` | No | The number of check attempts left while the verification is still pending, or `null` once it has reached a final state. |
+
+<AccordionGroup>
+<Accordion title="verification full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  reason?: string | null | null,
+  to?: {
+    email?: string | null,
+    phone_number?: string | null
+  } | null,
+  channels?: {
+    channel?: string | null
+  }[] | null,
+  last_channel?: string | null | null,
+  metadata?: {
+  } | null,
+  expires_at?: string | null,
+  verified_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createNextChannel
+
+`verifyVerifications.createNextChannel`
+
+Create the next verification channel attempt.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.verifyVerifications.createNextChannel({
+	to: { phone_number: '+14155550100' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `to` | `object` | Yes | The recipient to verify. Provide an `email`, a `phone_number`, or both; at least one is required. The addresses also identify the verification: a check must supply exactly the set used on the create call, so a verification created with both addresses is not found by either one alone. |
+
+<AccordionGroup>
+<Accordion title="to full type">
+
+```text
+{
+  email?: string,
+  phone_number?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | The verification's current state: - `pending`: Awaiting a correct passcode. - `verified`: A correct passcode was submitted. - `failed`: The verification cannot be completed. Either too many incorrect passcodes were submitted, or no planned channel could deliver one. Read `reason` to tell those apart. - `expired`: The validity window elapsed before a correct passcode. - `canceled`: The verification was canceled before completion. - `blocked`: A fraud or abuse control stopped the verification. |
+| `reason` | `string \| null \| null` | No | Why the verification reached its final state, or `null` while `pending` and once `verified`. See the enum for the values it can take. |
+| `to` | `object \| null` | No | The recipient to verify. Provide an `email`, a `phone_number`, or both; at least one is required. The addresses also identify the verification: a check must supply exactly the set used on the create call, so a verification created with both addresses is not found by either one alone. |
+| `channels` | `object[] \| null` | No | The channels this verification uses to deliver the passcode, in attempt order: the first entry is tried first and later entries are fallbacks. An email recipient is verified over email; a phone recipient is verified over the phone channels enabled for its destination country, in the order that country's configuration sets. |
+| `last_channel` | `string \| null \| null` | No | The channel the most recent passcode was sent on, or `null` before the first send. Open enum; new channels may be added over time, so treat any unrecognized value as a future channel rather than an error. |
+| `metadata` | `object \| null` | No | The key/value pairs attached when the verification was created. |
+| `expires_at` | `string \| null` | No | When the verification expires if no correct passcode is submitted first. After this time its status reports `expired`. |
+| `verified_at` | `string \| null \| null` | No | When the verification was completed, or `null` if it is not yet verified. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="to full type">
+
+```text
+{
+  email?: string | null,
+  phone_number?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="channels full type">
+
+```text
+{
+  channel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

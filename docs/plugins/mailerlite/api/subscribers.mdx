@@ -1,0 +1,1099 @@
+---
+title: "MailerLite API: Subscribers"
+sidebarTitle: "Subscribers"
+description: "MailerLite API reference for Subscribers: 13 `mailerlite.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MailerLite API reference](/plugins/mailerlite/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activity
+
+`subscribers.activity`
+
+MailerLite activity subscribers.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailerlite.api.subscribers.activity({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  filter[
+    log_name
+  ]?: string,
+  limit?: number,
+  page?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object` | No | — |
+| `meta` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  log_name: string,
+  subject_id?: string | number,
+  subject_type?: string,
+  properties?: Record<string, JsonValue> | JsonValue[],
+  created_at?: string,
+  updated_at?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number,
+  last_page?: number,
+  per_page?: number,
+  total?: number,
+  next_cursor?: string | null,
+  prev_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addToGroup
+
+`subscribers.addToGroup`
+
+MailerLite add to group subscribers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailerlite.api.subscribers.addToGroup({ subscriberId: '1', groupId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberId` | `string` | Yes | — |
+| `groupId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  email?: string,
+  status?: active | unsubscribed | unconfirmed | bounced | junk,
+  source?: string | null,
+  sent?: number | null,
+  opens_count?: number | null,
+  clicks_count?: number | null,
+  open_rate?: number | null,
+  click_rate?: number | null,
+  ip_address?: string | null,
+  subscribed_at?: string | null,
+  unsubscribed_at?: string | null,
+  opted_in_at?: string | null,
+  optin_ip?: string | null,
+  deleted_at?: string | null,
+  forget_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  fields?: Record<string, string | number | boolean | null>,
+  groups?: {
+    id: string | number,
+    name?: string | null,
+    active_count?: number | null,
+    sent_count?: number | null,
+    opens_count?: number | null,
+    clicks_count?: number | null,
+    open_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    click_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    total?: number | null,
+    unsubscribed_count?: number | null,
+    unconfirmed_count?: number | null,
+    bounced_count?: number | null,
+    junk_count?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## count
+
+`subscribers.count`
+
+MailerLite count subscribers.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailerlite.api.subscribers.count({
+	query: { limit: 0 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  limit: 0,
+  filter[
+    status
+  ]?: string,
+  filter[
+    subscribed_from
+  ]?: string,
+  filter[
+    subscribed_to
+  ]?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number` | Yes | — |
+
+
+
+---
+
+## create
+
+`subscribers.create`
+
+MailerLite create subscribers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailerlite.api.subscribers.create({
+	body: { email: 'test@mailerlite.test' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+The plugin pins X-Version to the implementation date and preserves MailerLite's Retry-After value. Subscriber status and group changes follow MailerLite's consent rules; do not use resubscribe without renewed consent.
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  fields?: Record<string, string | number | boolean | null>,
+  groups?: (string | number)[],
+  status?: active | unsubscribed | unconfirmed | bounced | junk,
+  subscribed_at?: string,
+  ip_address?: string,
+  opted_in_at?: string,
+  optin_ip?: string,
+  unsubscribed_at?: string,
+  resubscribe?: boolean,
+  double_optin?: boolean,
+  notes?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  email?: string,
+  status?: active | unsubscribed | unconfirmed | bounced | junk,
+  source?: string | null,
+  sent?: number | null,
+  opens_count?: number | null,
+  clicks_count?: number | null,
+  open_rate?: number | null,
+  click_rate?: number | null,
+  ip_address?: string | null,
+  subscribed_at?: string | null,
+  unsubscribed_at?: string | null,
+  opted_in_at?: string | null,
+  optin_ip?: string | null,
+  deleted_at?: string | null,
+  forget_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  fields?: Record<string, string | number | boolean | null>,
+  groups?: {
+    id: string | number,
+    name?: string | null,
+    active_count?: number | null,
+    sent_count?: number | null,
+    opens_count?: number | null,
+    clicks_count?: number | null,
+    open_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    click_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    total?: number | null,
+    unsubscribed_count?: number | null,
+    unconfirmed_count?: number | null,
+    bounced_count?: number | null,
+    junk_count?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`subscribers.delete`
+
+MailerLite delete subscribers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailerlite.api.subscribers.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## ecommerceOrders
+
+`subscribers.ecommerceOrders`
+
+MailerLite ecommerce orders subscribers.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailerlite.api.subscribers.ecommerceOrders({
+	id: '1',
+	query: { shop_id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  shop_id: number,
+  limit?: number,
+  page?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object` | No | — |
+| `meta` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscriber: {
+    id: string | number,
+    email: string
+  },
+  total: number,
+  updated_at: string,
+  order: string,
+  email: {
+    id: string | number,
+    name?: string | null,
+    subject?: string | null,
+    from_name?: string | null,
+    from?: string | null,
+    reply_to?: string | null,
+    status?: string | null,
+    editor?: string | null,
+    plain_text?: string | null,
+    screenshot_url?: string | null,
+    preview_url?: string | null,
+    is_designed?: boolean | null,
+    language_id?: string | number | null,
+    is_winner?: boolean | null,
+    stats?: {
+      sent?: number | null,
+      opens_count?: number | null,
+      unique_opens_count?: number | null,
+      open_rate?: number | {
+        float?: number,
+        string: string
+      } | null,
+      clicks_count?: number | null,
+      unique_clicks_count?: number | null,
+      click_rate?: number | {
+        float?: number,
+        string: string
+      } | null,
+      unsubscribes_count?: number | null,
+      unsubscribe_rate?: number | {
+        float?: number,
+        string: string
+      } | null,
+      spam_count?: number | null,
+      spam_rate?: number | {
+        float?: number,
+        string: string
+      } | null,
+      hard_bounces_count?: number | null,
+      hard_bounce_rate?: number | {
+        float?: number,
+        string: string
+      } | null,
+      soft_bounces_count?: number | null,
+      soft_bounce_rate?: number | {
+        float?: number,
+        string: string
+      } | null,
+      forwards_count?: number | null,
+      forward_rate?: number | {
+        float?: number,
+        string: string
+      } | null,
+      deliveries_count?: number | null,
+      delivery_rate?: number | {
+        float?: number,
+        string: string
+      } | null,
+      social_interactions_count?: number | null,
+      social_interaction_rate?: number | {
+        float?: number,
+        string: string
+      } | null,
+      click_to_open_rate?: number | {
+        float?: number,
+        string: string
+      } | null
+    } | null,
+    send_after?: string | null,
+    track_opens?: boolean | null,
+    uses_survey?: boolean | null,
+    uses_quiz?: boolean | null,
+    preheader?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number,
+  last_page?: number,
+  per_page?: number,
+  total?: number,
+  next_cursor?: string | null,
+  prev_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ecommerceStats
+
+`subscribers.ecommerceStats`
+
+MailerLite ecommerce stats subscribers.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailerlite.api.subscribers.ecommerceStats({
+	id: '1',
+	query: { shop_id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  shop_id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ecommerce: {
+    orders_count: number,
+    revenue: number,
+    average_order_value: number,
+    conversion_rate: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## forget
+
+`subscribers.forget`
+
+MailerLite forget subscribers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailerlite.api.subscribers.forget({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  email?: string,
+  status?: active | unsubscribed | unconfirmed | bounced | junk,
+  source?: string | null,
+  sent?: number | null,
+  opens_count?: number | null,
+  clicks_count?: number | null,
+  open_rate?: number | null,
+  click_rate?: number | null,
+  ip_address?: string | null,
+  subscribed_at?: string | null,
+  unsubscribed_at?: string | null,
+  opted_in_at?: string | null,
+  optin_ip?: string | null,
+  deleted_at?: string | null,
+  forget_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  fields?: Record<string, string | number | boolean | null>,
+  groups?: {
+    id: string | number,
+    name?: string | null,
+    active_count?: number | null,
+    sent_count?: number | null,
+    opens_count?: number | null,
+    clicks_count?: number | null,
+    open_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    click_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    total?: number | null,
+    unsubscribed_count?: number | null,
+    unconfirmed_count?: number | null,
+    bounced_count?: number | null,
+    junk_count?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`subscribers.get`
+
+MailerLite get subscribers.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailerlite.api.subscribers.get({ identifier: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  email?: string,
+  status?: active | unsubscribed | unconfirmed | bounced | junk,
+  source?: string | null,
+  sent?: number | null,
+  opens_count?: number | null,
+  clicks_count?: number | null,
+  open_rate?: number | null,
+  click_rate?: number | null,
+  ip_address?: string | null,
+  subscribed_at?: string | null,
+  unsubscribed_at?: string | null,
+  opted_in_at?: string | null,
+  optin_ip?: string | null,
+  deleted_at?: string | null,
+  forget_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  fields?: Record<string, string | number | boolean | null>,
+  groups?: {
+    id: string | number,
+    name?: string | null,
+    active_count?: number | null,
+    sent_count?: number | null,
+    opens_count?: number | null,
+    clicks_count?: number | null,
+    open_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    click_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    total?: number | null,
+    unsubscribed_count?: number | null,
+    unconfirmed_count?: number | null,
+    bounced_count?: number | null,
+    junk_count?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importStatus
+
+`subscribers.importStatus`
+
+MailerLite import status subscribers.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailerlite.api.subscribers.importStatus({ importId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `importId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  total: number,
+  processed: number,
+  imported: number,
+  updated: number,
+  errored: number,
+  percent: number,
+  done: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`subscribers.list`
+
+MailerLite list subscribers.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailerlite.api.subscribers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  filter[
+    status
+  ]?: string,
+  filter[
+    subscribed_from
+  ]?: string,
+  filter[
+    subscribed_to
+  ]?: string,
+  filter[
+    group
+  ]?: string,
+  filter[
+    automation
+  ]?: string,
+  filter[
+    form
+  ]?: string,
+  filter[
+    site
+  ]?: string,
+  filter[
+    page
+  ]?: string,
+  filter[
+    import
+  ]?: string,
+  filter[
+    post
+  ]?: string,
+  limit?: number,
+  cursor?: string,
+  sort?: name | type | -name | -type,
+  include?: groups,
+  start_date?: string,
+  end_date?: string,
+  with_fields?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object` | No | — |
+| `meta` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  email?: string,
+  status?: active | unsubscribed | unconfirmed | bounced | junk,
+  source?: string | null,
+  sent?: number | null,
+  opens_count?: number | null,
+  clicks_count?: number | null,
+  open_rate?: number | null,
+  click_rate?: number | null,
+  ip_address?: string | null,
+  subscribed_at?: string | null,
+  unsubscribed_at?: string | null,
+  opted_in_at?: string | null,
+  optin_ip?: string | null,
+  deleted_at?: string | null,
+  forget_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  fields?: Record<string, string | number | boolean | null>,
+  groups?: {
+    id: string | number,
+    name?: string | null,
+    active_count?: number | null,
+    sent_count?: number | null,
+    opens_count?: number | null,
+    clicks_count?: number | null,
+    open_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    click_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    total?: number | null,
+    unsubscribed_count?: number | null,
+    unconfirmed_count?: number | null,
+    bounced_count?: number | null,
+    junk_count?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number,
+  last_page?: number,
+  per_page?: number,
+  total?: number,
+  next_cursor?: string | null,
+  prev_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeFromGroup
+
+`subscribers.removeFromGroup`
+
+MailerLite remove from group subscribers.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailerlite.api.subscribers.removeFromGroup({ subscriberId: '1', groupId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberId` | `string` | Yes | — |
+| `groupId` | `string` | Yes | — |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## update
+
+`subscribers.update`
+
+MailerLite update subscribers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailerlite.api.subscribers.update({
+	id: '1',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email?: string,
+  fields?: Record<string, string | number | boolean | null>,
+  groups?: (string | number)[],
+  status?: active | unsubscribed | unconfirmed | bounced | junk,
+  subscribed_at?: string,
+  ip_address?: string,
+  opted_in_at?: string,
+  optin_ip?: string,
+  unsubscribed_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  email?: string,
+  status?: active | unsubscribed | unconfirmed | bounced | junk,
+  source?: string | null,
+  sent?: number | null,
+  opens_count?: number | null,
+  clicks_count?: number | null,
+  open_rate?: number | null,
+  click_rate?: number | null,
+  ip_address?: string | null,
+  subscribed_at?: string | null,
+  unsubscribed_at?: string | null,
+  opted_in_at?: string | null,
+  optin_ip?: string | null,
+  deleted_at?: string | null,
+  forget_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  fields?: Record<string, string | number | boolean | null>,
+  groups?: {
+    id: string | number,
+    name?: string | null,
+    active_count?: number | null,
+    sent_count?: number | null,
+    opens_count?: number | null,
+    clicks_count?: number | null,
+    open_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    click_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    total?: number | null,
+    unsubscribed_count?: number | null,
+    unconfirmed_count?: number | null,
+    bounced_count?: number | null,
+    junk_count?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

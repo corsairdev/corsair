@@ -1,0 +1,1793 @@
+---
+title: "CompanyEnrich API: Companies"
+sidebarTitle: "Companies"
+description: "CompanyEnrich API reference for Companies: 9 `companyenrich.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CompanyEnrich API reference](/plugins/companyenrich/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## autocomplete
+
+`companies.autocomplete`
+
+Suggest up to 10 companies whose domain starts with the query. Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.companyenrich.api.companies.autocomplete({ query: 'acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  domain: string,
+  logoUrl: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enrichBatch
+
+`companies.enrichBatch`
+
+Enrich up to 50 company domains in one request. Costs 1 credit per unique company found.
+
+**Risk:** `read`
+
+```ts
+await corsair.companyenrich.api.companies.enrichBatch({
+	domains: ['acme.example', 'northstar.example'],
+	expand: ['financial', 'technologies'],
+	waitForEnrichment: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domains` | `string[]` | Yes | — |
+| `expand` | `(financial \| keywords \| naicsCodes \| technologies \| workforce)[]` | No | — |
+| `waitForEnrichment` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  domain: string,
+  status: found | not-found | invalid-domain | pending | string,
+  company?: {
+    id: string,
+    name?: string | null,
+    legalName?: string | null,
+    domain: string,
+    website: string,
+    logoUrl: string,
+    description?: string | null,
+    type?: private | public | self-employed | self-owned | partnership | nonprofit | educational | government | string | null,
+    foundedYear?: number | null,
+    employees?: 1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K | string | null,
+    revenue?: under-1m | 1m-10m | 10m-50m | 50m-100m | 100m-200m | 200m-1b | over-1b | string | null,
+    industry?: string | null,
+    industries?: string[] | null,
+    categories?: (b2b | b2c | b2g | e-commerce | media | service-provider | mobile | saas | local-business | string)[] | null,
+    location?: {
+      country?: {
+        code: string,
+        name: string
+      } | null,
+      state?: {
+        id: number,
+        name: string,
+        code?: string | null
+      } | null,
+      city?: {
+        id: number,
+        name: string
+      } | null,
+      address?: string | null,
+      postalCode?: string | null,
+      phone?: string | null
+    } | null,
+    socials?: {
+      linkedinUrl?: string | null,
+      linkedinId?: string | null,
+      twitterUrl?: string | null,
+      facebookUrl?: string | null,
+      instagramUrl?: string | null,
+      angellistUrl?: string | null,
+      crunchbaseUrl?: string | null,
+      youtubeUrl?: string | null,
+      githubUrl?: string | null,
+      g2Url?: string | null
+    } | null,
+    updatedAt: string,
+    financial?: {
+      stockSymbol?: string | null,
+      stockExchange?: string | null,
+      totalFunding?: number | null,
+      fundingStage?: string | null,
+      fundingDate?: string | null,
+      fundingRounds?: {
+        date?: string | null,
+        amount?: string | null,
+        type?: string | null,
+        url?: string | null,
+        investors?: string | null
+      }[] | null
+    } | null,
+    keywords?: string[] | null,
+    naicsCodes?: string[] | null,
+    technologies?: string[] | null,
+    workforce?: {
+      companyId: string,
+      domain: string,
+      observedEmployeeCount: number,
+      employeeCountRange?: 1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K | string | null,
+      departmentHeadcount: {
+        cSuite?: number | null,
+        productManagement?: number | null,
+        engineeringTechnical?: number | null,
+        design?: number | null,
+        education?: number | null,
+        finance?: number | null,
+        humanResources?: number | null,
+        informationTechnology?: number | null,
+        legal?: number | null,
+        marketing?: number | null,
+        medicalHealth?: number | null,
+        operations?: number | null,
+        sales?: number | null,
+        consulting?: number | null
+      },
+      unclassifiedHeadcount: number,
+      historyFrom: string,
+      historyTo: string,
+      history?: {
+        date: string,
+        observedEmployeeCount: number,
+        employeeCountRange?: 1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K | string | null,
+        departmentHeadcount: {
+          cSuite?: number | null,
+          productManagement?: number | null,
+          engineeringTechnical?: number | null,
+          design?: number | null,
+          education?: number | null,
+          finance?: number | null,
+          humanResources?: number | null,
+          informationTechnology?: number | null,
+          legal?: number | null,
+          marketing?: number | null,
+          medicalHealth?: number | null,
+          operations?: number | null,
+          sales?: number | null,
+          consulting?: number | null
+        },
+        unclassifiedHeadcount: number
+      }[] | null,
+      nextCursor?: string | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enrichByDomain
+
+`companies.enrichByDomain`
+
+Enrich a company from its domain, optionally waiting for on-demand enrichment. Costs 1 credit per success.
+
+**Risk:** `read`
+
+```ts
+await corsair.companyenrich.api.companies.enrichByDomain({
+	domain: 'acme.example',
+	expand: ['financial', 'workforce'],
+	waitForEnrichment: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `expand` | `(financial \| keywords \| naicsCodes \| technologies \| workforce)[]` | No | — |
+| `waitForEnrichment` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `legalName` | `string \| null` | No | — |
+| `domain` | `string` | Yes | — |
+| `website` | `string` | Yes | — |
+| `logoUrl` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `type` | `private \| public \| self-employed \| self-owned \| partnership \| nonprofit \| educational \| government \| string \| null` | No | — |
+| `foundedYear` | `number \| null` | No | — |
+| `employees` | `1-10 \| 11-50 \| 51-200 \| 201-500 \| 501-1K \| 1K-5K \| 5K-10K \| over-10K \| string \| null` | No | — |
+| `revenue` | `under-1m \| 1m-10m \| 10m-50m \| 50m-100m \| 100m-200m \| 200m-1b \| over-1b \| string \| null` | No | — |
+| `industry` | `string \| null` | No | — |
+| `industries` | `string[] \| null` | No | — |
+| `categories` | `(b2b \| b2c \| b2g \| e-commerce \| media \| service-provider \| mobile \| saas \| local-business \| string)[] \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `socials` | `object \| null` | No | — |
+| `updatedAt` | `string` | Yes | — |
+| `financial` | `object \| null` | No | — |
+| `keywords` | `string[] \| null` | No | — |
+| `naicsCodes` | `string[] \| null` | No | — |
+| `technologies` | `string[] \| null` | No | — |
+| `workforce` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  country?: {
+    code: string,
+    name: string
+  } | null,
+  state?: {
+    id: number,
+    name: string,
+    code?: string | null
+  } | null,
+  city?: {
+    id: number,
+    name: string
+  } | null,
+  address?: string | null,
+  postalCode?: string | null,
+  phone?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="socials full type">
+
+```text
+{
+  linkedinUrl?: string | null,
+  linkedinId?: string | null,
+  twitterUrl?: string | null,
+  facebookUrl?: string | null,
+  instagramUrl?: string | null,
+  angellistUrl?: string | null,
+  crunchbaseUrl?: string | null,
+  youtubeUrl?: string | null,
+  githubUrl?: string | null,
+  g2Url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="financial full type">
+
+```text
+{
+  stockSymbol?: string | null,
+  stockExchange?: string | null,
+  totalFunding?: number | null,
+  fundingStage?: string | null,
+  fundingDate?: string | null,
+  fundingRounds?: {
+    date?: string | null,
+    amount?: string | null,
+    type?: string | null,
+    url?: string | null,
+    investors?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="workforce full type">
+
+```text
+{
+  companyId: string,
+  domain: string,
+  observedEmployeeCount: number,
+  employeeCountRange?: 1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K | string | null,
+  departmentHeadcount: {
+    cSuite?: number | null,
+    productManagement?: number | null,
+    engineeringTechnical?: number | null,
+    design?: number | null,
+    education?: number | null,
+    finance?: number | null,
+    humanResources?: number | null,
+    informationTechnology?: number | null,
+    legal?: number | null,
+    marketing?: number | null,
+    medicalHealth?: number | null,
+    operations?: number | null,
+    sales?: number | null,
+    consulting?: number | null
+  },
+  unclassifiedHeadcount: number,
+  historyFrom: string,
+  historyTo: string,
+  history?: {
+    date: string,
+    observedEmployeeCount: number,
+    employeeCountRange?: 1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K | string | null,
+    departmentHeadcount: {
+      cSuite?: number | null,
+      productManagement?: number | null,
+      engineeringTechnical?: number | null,
+      design?: number | null,
+      education?: number | null,
+      finance?: number | null,
+      humanResources?: number | null,
+      informationTechnology?: number | null,
+      legal?: number | null,
+      marketing?: number | null,
+      medicalHealth?: number | null,
+      operations?: number | null,
+      sales?: number | null,
+      consulting?: number | null
+    },
+    unclassifiedHeadcount: number
+  }[] | null,
+  nextCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enrichByProperties
+
+`companies.enrichByProperties`
+
+Enrich a company from identifying properties such as name or social URLs. Costs 1 credit when a company is returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.companyenrich.api.companies.enrichByProperties({
+	name: 'Example Systems',
+	expand: ['keywords', 'technologies'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `linkedinUrl` | `string` | No | — |
+| `linkedinId` | `string` | No | — |
+| `twitterUrl` | `string` | No | — |
+| `facebookUrl` | `string` | No | — |
+| `instagramUrl` | `string` | No | — |
+| `youtubeUrl` | `string` | No | — |
+| `expand` | `(financial \| keywords \| naicsCodes \| technologies \| workforce)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `legalName` | `string \| null` | No | — |
+| `domain` | `string` | Yes | — |
+| `website` | `string` | Yes | — |
+| `logoUrl` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `type` | `private \| public \| self-employed \| self-owned \| partnership \| nonprofit \| educational \| government \| string \| null` | No | — |
+| `foundedYear` | `number \| null` | No | — |
+| `employees` | `1-10 \| 11-50 \| 51-200 \| 201-500 \| 501-1K \| 1K-5K \| 5K-10K \| over-10K \| string \| null` | No | — |
+| `revenue` | `under-1m \| 1m-10m \| 10m-50m \| 50m-100m \| 100m-200m \| 200m-1b \| over-1b \| string \| null` | No | — |
+| `industry` | `string \| null` | No | — |
+| `industries` | `string[] \| null` | No | — |
+| `categories` | `(b2b \| b2c \| b2g \| e-commerce \| media \| service-provider \| mobile \| saas \| local-business \| string)[] \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `socials` | `object \| null` | No | — |
+| `updatedAt` | `string` | Yes | — |
+| `financial` | `object \| null` | No | — |
+| `keywords` | `string[] \| null` | No | — |
+| `naicsCodes` | `string[] \| null` | No | — |
+| `technologies` | `string[] \| null` | No | — |
+| `workforce` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  country?: {
+    code: string,
+    name: string
+  } | null,
+  state?: {
+    id: number,
+    name: string,
+    code?: string | null
+  } | null,
+  city?: {
+    id: number,
+    name: string
+  } | null,
+  address?: string | null,
+  postalCode?: string | null,
+  phone?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="socials full type">
+
+```text
+{
+  linkedinUrl?: string | null,
+  linkedinId?: string | null,
+  twitterUrl?: string | null,
+  facebookUrl?: string | null,
+  instagramUrl?: string | null,
+  angellistUrl?: string | null,
+  crunchbaseUrl?: string | null,
+  youtubeUrl?: string | null,
+  githubUrl?: string | null,
+  g2Url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="financial full type">
+
+```text
+{
+  stockSymbol?: string | null,
+  stockExchange?: string | null,
+  totalFunding?: number | null,
+  fundingStage?: string | null,
+  fundingDate?: string | null,
+  fundingRounds?: {
+    date?: string | null,
+    amount?: string | null,
+    type?: string | null,
+    url?: string | null,
+    investors?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="workforce full type">
+
+```text
+{
+  companyId: string,
+  domain: string,
+  observedEmployeeCount: number,
+  employeeCountRange?: 1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K | string | null,
+  departmentHeadcount: {
+    cSuite?: number | null,
+    productManagement?: number | null,
+    engineeringTechnical?: number | null,
+    design?: number | null,
+    education?: number | null,
+    finance?: number | null,
+    humanResources?: number | null,
+    informationTechnology?: number | null,
+    legal?: number | null,
+    marketing?: number | null,
+    medicalHealth?: number | null,
+    operations?: number | null,
+    sales?: number | null,
+    consulting?: number | null
+  },
+  unclassifiedHeadcount: number,
+  historyFrom: string,
+  historyTo: string,
+  history?: {
+    date: string,
+    observedEmployeeCount: number,
+    employeeCountRange?: 1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K | string | null,
+    departmentHeadcount: {
+      cSuite?: number | null,
+      productManagement?: number | null,
+      engineeringTechnical?: number | null,
+      design?: number | null,
+      education?: number | null,
+      finance?: number | null,
+      humanResources?: number | null,
+      informationTechnology?: number | null,
+      legal?: number | null,
+      marketing?: number | null,
+      medicalHealth?: number | null,
+      operations?: number | null,
+      sales?: number | null,
+      consulting?: number | null
+    },
+    unclassifiedHeadcount: number
+  }[] | null,
+  nextCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`companies.get`
+
+Get a stored company by its CompanyEnrich ID. Costs 1 credit plus 1 per expansion (financial, keywords, NAICS codes, technologies, workforce with 12 months of history).
+
+**Risk:** `read`
+
+```ts
+await corsair.companyenrich.api.companies.get({
+	companyId: '00000000-0000-4000-8000-000000000001',
+	expand: ['financial', 'workforce'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | — |
+| `expand` | `(financial \| keywords \| naicsCodes \| technologies \| workforce)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `legalName` | `string \| null` | No | — |
+| `domain` | `string` | Yes | — |
+| `website` | `string` | Yes | — |
+| `logoUrl` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `type` | `private \| public \| self-employed \| self-owned \| partnership \| nonprofit \| educational \| government \| string \| null` | No | — |
+| `foundedYear` | `number \| null` | No | — |
+| `employees` | `1-10 \| 11-50 \| 51-200 \| 201-500 \| 501-1K \| 1K-5K \| 5K-10K \| over-10K \| string \| null` | No | — |
+| `revenue` | `under-1m \| 1m-10m \| 10m-50m \| 50m-100m \| 100m-200m \| 200m-1b \| over-1b \| string \| null` | No | — |
+| `industry` | `string \| null` | No | — |
+| `industries` | `string[] \| null` | No | — |
+| `categories` | `(b2b \| b2c \| b2g \| e-commerce \| media \| service-provider \| mobile \| saas \| local-business \| string)[] \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `socials` | `object \| null` | No | — |
+| `updatedAt` | `string` | Yes | — |
+| `financial` | `object \| null` | No | — |
+| `keywords` | `string[] \| null` | No | — |
+| `naicsCodes` | `string[] \| null` | No | — |
+| `technologies` | `string[] \| null` | No | — |
+| `workforce` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  country?: {
+    code: string,
+    name: string
+  } | null,
+  state?: {
+    id: number,
+    name: string,
+    code?: string | null
+  } | null,
+  city?: {
+    id: number,
+    name: string
+  } | null,
+  address?: string | null,
+  postalCode?: string | null,
+  phone?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="socials full type">
+
+```text
+{
+  linkedinUrl?: string | null,
+  linkedinId?: string | null,
+  twitterUrl?: string | null,
+  facebookUrl?: string | null,
+  instagramUrl?: string | null,
+  angellistUrl?: string | null,
+  crunchbaseUrl?: string | null,
+  youtubeUrl?: string | null,
+  githubUrl?: string | null,
+  g2Url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="financial full type">
+
+```text
+{
+  stockSymbol?: string | null,
+  stockExchange?: string | null,
+  totalFunding?: number | null,
+  fundingStage?: string | null,
+  fundingDate?: string | null,
+  fundingRounds?: {
+    date?: string | null,
+    amount?: string | null,
+    type?: string | null,
+    url?: string | null,
+    investors?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="workforce full type">
+
+```text
+{
+  companyId: string,
+  domain: string,
+  observedEmployeeCount: number,
+  employeeCountRange?: 1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K | string | null,
+  departmentHeadcount: {
+    cSuite?: number | null,
+    productManagement?: number | null,
+    engineeringTechnical?: number | null,
+    design?: number | null,
+    education?: number | null,
+    finance?: number | null,
+    humanResources?: number | null,
+    informationTechnology?: number | null,
+    legal?: number | null,
+    marketing?: number | null,
+    medicalHealth?: number | null,
+    operations?: number | null,
+    sales?: number | null,
+    consulting?: number | null
+  },
+  unclassifiedHeadcount: number,
+  historyFrom: string,
+  historyTo: string,
+  history?: {
+    date: string,
+    observedEmployeeCount: number,
+    employeeCountRange?: 1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K | string | null,
+    departmentHeadcount: {
+      cSuite?: number | null,
+      productManagement?: number | null,
+      engineeringTechnical?: number | null,
+      design?: number | null,
+      education?: number | null,
+      finance?: number | null,
+      humanResources?: number | null,
+      informationTechnology?: number | null,
+      legal?: number | null,
+      marketing?: number | null,
+      medicalHealth?: number | null,
+      operations?: number | null,
+      sales?: number | null,
+      consulting?: number | null
+    },
+    unclassifiedHeadcount: number
+  }[] | null,
+  nextCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`companies.search`
+
+Search companies by filters, a semantic query or lookalike seed domains, with cursor pagination. Costs 1 credit per company (2 semantic, 5 lookalike).
+
+**Risk:** `read`
+
+```ts
+await corsair.companyenrich.api.companies.search({
+	pageSize: 10,
+	filter: { domain: 'acme.example', type: 'private' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `expand` | `(financial \| keywords \| naicsCodes \| technologies \| workforce)[]` | No | — |
+| `filter` | `object` | No | — |
+| `semantic` | `object` | No | — |
+| `lookalike` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  query?: string | string[] | {
+    in?: string[],
+    notIn?: string[]
+  },
+  id?: string | string[] | {
+    in?: string[],
+    notIn?: string[]
+  },
+  domain?: string | string[] | {
+    in?: string[],
+    notIn?: string[]
+  },
+  keywords?: string | string[] | {
+    in?: string[],
+    notIn?: string[],
+    all?: string[]
+  },
+  technologies?: string | string[] | {
+    in?: string[],
+    notIn?: string[],
+    all?: string[]
+  },
+  region?: string | string[] | {
+    in?: string[],
+    notIn?: string[]
+  },
+  country?: string | string[] | {
+    in?: string[],
+    notIn?: string[]
+  },
+  state?: number | number[] | {
+    in?: number[],
+    notIn?: number[]
+  },
+  city?: number | number[] | {
+    in?: number[],
+    notIn?: number[]
+  },
+  type?: private | public | self-employed | self-owned | partnership | nonprofit | educational | government | (private | public | self-employed | self-owned | partnership | nonprofit | educational | government)[] | {
+    in?: (private | public | self-employed | self-owned | partnership | nonprofit | educational | government)[],
+    notIn?: (private | public | self-employed | self-owned | partnership | nonprofit | educational | government)[]
+  },
+  employees?: 1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K | (1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K)[] | {
+    in?: (1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K)[],
+    notIn?: (1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K)[]
+  },
+  reportedEmployees?: 1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K | (1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K)[] | {
+    in?: (1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K)[],
+    notIn?: (1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K)[]
+  },
+  revenue?: under-1m | 1m-10m | 10m-50m | 50m-100m | 100m-200m | 200m-1b | over-1b | (under-1m | 1m-10m | 10m-50m | 50m-100m | 100m-200m | 200m-1b | over-1b)[] | {
+    in?: (under-1m | 1m-10m | 10m-50m | 50m-100m | 100m-200m | 200m-1b | over-1b)[],
+    notIn?: (under-1m | 1m-10m | 10m-50m | 50m-100m | 100m-200m | 200m-1b | over-1b)[]
+  },
+  workforceGrowth?: {
+    period?: m6 | y1 | y2,
+    department?: overall | c_suite | product_management | engineering_technical | design | education | finance | human_resources | information_technology | legal | marketing | medical_health | operations | sales | consulting,
+    min?: number,
+    max?: number
+  },
+  workforceSize?: {
+    department?: overall | c_suite | product_management | engineering_technical | design | education | finance | human_resources | information_technology | legal | marketing | medical_health | operations | sales | consulting,
+    min?: number,
+    max?: number
+  }[],
+  naicsCodes?: string | string[] | {
+    in?: string[],
+    notIn?: string[],
+    all?: string[]
+  },
+  categories?: b2b | b2c | b2g | e-commerce | media | service-provider | mobile | saas | local-business | (b2b | b2c | b2g | e-commerce | media | service-provider | mobile | saas | local-business)[] | {
+    in?: (b2b | b2c | b2g | e-commerce | media | service-provider | mobile | saas | local-business)[],
+    notIn?: (b2b | b2c | b2g | e-commerce | media | service-provider | mobile | saas | local-business)[],
+    all?: (b2b | b2c | b2g | e-commerce | media | service-provider | mobile | saas | local-business)[]
+  },
+  foundedYear?: {
+    min?: number,
+    max?: number
+  },
+  fundingRounds?: seed | debt_financing | angel | venture | series_a | series_b | series_c | series_d | series_e | series_f | series_g | series_h | other | (seed | debt_financing | angel | venture | series_a | series_b | series_c | series_d | series_e | series_f | series_g | series_h | other)[] | {
+    in?: (seed | debt_financing | angel | venture | series_a | series_b | series_c | series_d | series_e | series_f | series_g | series_h | other)[],
+    notIn?: (seed | debt_financing | angel | venture | series_a | series_b | series_c | series_d | series_e | series_f | series_g | series_h | other)[]
+  },
+  fundingAmount?: {
+    min?: number,
+    max?: number
+  },
+  fundingYear?: {
+    min?: number,
+    max?: number
+  },
+  require?: linkedin | twitter | facebook | instagram | angellist | crunchbase | youtube | country | city | state | revenue | foundedYear | anyFunding | (linkedin | twitter | facebook | instagram | angellist | crunchbase | youtube | country | city | state | revenue | foundedYear | anyFunding)[] | {
+    all: (linkedin | twitter | facebook | instagram | angellist | crunchbase | youtube | country | city | state | revenue | foundedYear | anyFunding)[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="semantic full type">
+
+```text
+{
+  query: string,
+  weight?: number,
+  autoFilter?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="lookalike full type">
+
+```text
+{
+  domains: string[],
+  weight?: number,
+  minScore?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | No | — |
+| `scores` | `Record<string, number> \| null` | No | — |
+| `interpretation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  legalName?: string | null,
+  domain: string,
+  website: string,
+  logoUrl: string,
+  description?: string | null,
+  type?: private | public | self-employed | self-owned | partnership | nonprofit | educational | government | string | null,
+  foundedYear?: number | null,
+  employees?: 1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K | string | null,
+  revenue?: under-1m | 1m-10m | 10m-50m | 50m-100m | 100m-200m | 200m-1b | over-1b | string | null,
+  industry?: string | null,
+  industries?: string[] | null,
+  categories?: (b2b | b2c | b2g | e-commerce | media | service-provider | mobile | saas | local-business | string)[] | null,
+  location?: {
+    country?: {
+      code: string,
+      name: string
+    } | null,
+    state?: {
+      id: number,
+      name: string,
+      code?: string | null
+    } | null,
+    city?: {
+      id: number,
+      name: string
+    } | null,
+    address?: string | null,
+    postalCode?: string | null,
+    phone?: string | null
+  } | null,
+  socials?: {
+    linkedinUrl?: string | null,
+    linkedinId?: string | null,
+    twitterUrl?: string | null,
+    facebookUrl?: string | null,
+    instagramUrl?: string | null,
+    angellistUrl?: string | null,
+    crunchbaseUrl?: string | null,
+    youtubeUrl?: string | null,
+    githubUrl?: string | null,
+    g2Url?: string | null
+  } | null,
+  updatedAt: string,
+  financial?: {
+    stockSymbol?: string | null,
+    stockExchange?: string | null,
+    totalFunding?: number | null,
+    fundingStage?: string | null,
+    fundingDate?: string | null,
+    fundingRounds?: {
+      date?: string | null,
+      amount?: string | null,
+      type?: string | null,
+      url?: string | null,
+      investors?: string | null
+    }[] | null
+  } | null,
+  keywords?: string[] | null,
+  naicsCodes?: string[] | null,
+  technologies?: string[] | null,
+  workforce?: {
+    companyId: string,
+    domain: string,
+    observedEmployeeCount: number,
+    employeeCountRange?: 1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K | string | null,
+    departmentHeadcount: {
+      cSuite?: number | null,
+      productManagement?: number | null,
+      engineeringTechnical?: number | null,
+      design?: number | null,
+      education?: number | null,
+      finance?: number | null,
+      humanResources?: number | null,
+      informationTechnology?: number | null,
+      legal?: number | null,
+      marketing?: number | null,
+      medicalHealth?: number | null,
+      operations?: number | null,
+      sales?: number | null,
+      consulting?: number | null
+    },
+    unclassifiedHeadcount: number,
+    historyFrom: string,
+    historyTo: string,
+    history?: {
+      date: string,
+      observedEmployeeCount: number,
+      employeeCountRange?: 1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K | string | null,
+      departmentHeadcount: {
+        cSuite?: number | null,
+        productManagement?: number | null,
+        engineeringTechnical?: number | null,
+        design?: number | null,
+        education?: number | null,
+        finance?: number | null,
+        humanResources?: number | null,
+        informationTechnology?: number | null,
+        legal?: number | null,
+        marketing?: number | null,
+        medicalHealth?: number | null,
+        operations?: number | null,
+        sales?: number | null,
+        consulting?: number | null
+      },
+      unclassifiedHeadcount: number
+    }[] | null,
+    nextCursor?: string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="interpretation full type">
+
+```text
+{
+  filter?: {
+    query?: string | string[] | {
+      in?: string[],
+      notIn?: string[]
+    } | null,
+    id?: string | string[] | {
+      in?: string[],
+      notIn?: string[]
+    } | null,
+    domain?: string | string[] | {
+      in?: string[],
+      notIn?: string[]
+    } | null,
+    keywords?: string | string[] | {
+      in?: string[],
+      notIn?: string[],
+      all?: string[]
+    } | null,
+    technologies?: string | string[] | {
+      in?: string[],
+      notIn?: string[],
+      all?: string[]
+    } | null,
+    region?: string | string[] | {
+      in?: string[],
+      notIn?: string[]
+    } | null,
+    country?: string | string[] | {
+      in?: string[],
+      notIn?: string[]
+    } | null,
+    state?: number | number[] | {
+      in?: number[],
+      notIn?: number[]
+    } | null,
+    city?: number | number[] | {
+      in?: number[],
+      notIn?: number[]
+    } | null,
+    type?: private | public | self-employed | self-owned | partnership | nonprofit | educational | government | (private | public | self-employed | self-owned | partnership | nonprofit | educational | government)[] | {
+      in?: (private | public | self-employed | self-owned | partnership | nonprofit | educational | government)[],
+      notIn?: (private | public | self-employed | self-owned | partnership | nonprofit | educational | government)[]
+    } | null,
+    employees?: 1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K | (1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K)[] | {
+      in?: (1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K)[],
+      notIn?: (1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K)[]
+    } | null,
+    reportedEmployees?: 1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K | (1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K)[] | {
+      in?: (1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K)[],
+      notIn?: (1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K)[]
+    } | null,
+    revenue?: under-1m | 1m-10m | 10m-50m | 50m-100m | 100m-200m | 200m-1b | over-1b | (under-1m | 1m-10m | 10m-50m | 50m-100m | 100m-200m | 200m-1b | over-1b)[] | {
+      in?: (under-1m | 1m-10m | 10m-50m | 50m-100m | 100m-200m | 200m-1b | over-1b)[],
+      notIn?: (under-1m | 1m-10m | 10m-50m | 50m-100m | 100m-200m | 200m-1b | over-1b)[]
+    } | null,
+    workforceGrowth?: {
+      period?: m6 | y1 | y2 | null,
+      department?: overall | c_suite | product_management | engineering_technical | design | education | finance | human_resources | information_technology | legal | marketing | medical_health | operations | sales | consulting | null,
+      min?: number | null,
+      max?: number | null
+    } | null,
+    workforceSize?: {
+      department?: overall | c_suite | product_management | engineering_technical | design | education | finance | human_resources | information_technology | legal | marketing | medical_health | operations | sales | consulting | null,
+      min?: number | null,
+      max?: number | null
+    }[] | null,
+    naicsCodes?: string | string[] | {
+      in?: string[],
+      notIn?: string[],
+      all?: string[]
+    } | null,
+    categories?: b2b | b2c | b2g | e-commerce | media | service-provider | mobile | saas | local-business | (b2b | b2c | b2g | e-commerce | media | service-provider | mobile | saas | local-business)[] | {
+      in?: (b2b | b2c | b2g | e-commerce | media | service-provider | mobile | saas | local-business)[],
+      notIn?: (b2b | b2c | b2g | e-commerce | media | service-provider | mobile | saas | local-business)[],
+      all?: (b2b | b2c | b2g | e-commerce | media | service-provider | mobile | saas | local-business)[]
+    } | null,
+    foundedYear?: {
+      min?: number | null,
+      max?: number | null
+    } | null,
+    fundingRounds?: seed | debt_financing | angel | venture | series_a | series_b | series_c | series_d | series_e | series_f | series_g | series_h | other | (seed | debt_financing | angel | venture | series_a | series_b | series_c | series_d | series_e | series_f | series_g | series_h | other)[] | {
+      in?: (seed | debt_financing | angel | venture | series_a | series_b | series_c | series_d | series_e | series_f | series_g | series_h | other)[],
+      notIn?: (seed | debt_financing | angel | venture | series_a | series_b | series_c | series_d | series_e | series_f | series_g | series_h | other)[]
+    } | null,
+    fundingAmount?: {
+      min?: number | null,
+      max?: number | null
+    } | null,
+    fundingYear?: {
+      min?: number | null,
+      max?: number | null
+    } | null,
+    require?: linkedin | twitter | facebook | instagram | angellist | crunchbase | youtube | country | city | state | revenue | foundedYear | anyFunding | (linkedin | twitter | facebook | instagram | angellist | crunchbase | youtube | country | city | state | revenue | foundedYear | anyFunding)[] | {
+      all: (linkedin | twitter | facebook | instagram | angellist | crunchbase | youtube | country | city | state | revenue | foundedYear | anyFunding)[]
+    } | null
+  } | null,
+  boost?: {
+    names?: string[] | null,
+    categories?: (b2b | b2c | b2g | e-commerce | media | service-provider | mobile | saas | local-business | string)[] | null,
+    revenue?: (under-1m | 1m-10m | 10m-50m | 50m-100m | 100m-200m | 200m-1b | over-1b | string)[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchCount
+
+`companies.searchCount`
+
+Count companies matching the same filters, semantic query or lookalike seeds as search. Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.companyenrich.api.companies.searchCount({
+	filter: { type: 'private', country: 'US' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | — |
+| `semantic` | `object` | No | — |
+| `lookalike` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  query?: string | string[] | {
+    in?: string[],
+    notIn?: string[]
+  },
+  id?: string | string[] | {
+    in?: string[],
+    notIn?: string[]
+  },
+  domain?: string | string[] | {
+    in?: string[],
+    notIn?: string[]
+  },
+  keywords?: string | string[] | {
+    in?: string[],
+    notIn?: string[],
+    all?: string[]
+  },
+  technologies?: string | string[] | {
+    in?: string[],
+    notIn?: string[],
+    all?: string[]
+  },
+  region?: string | string[] | {
+    in?: string[],
+    notIn?: string[]
+  },
+  country?: string | string[] | {
+    in?: string[],
+    notIn?: string[]
+  },
+  state?: number | number[] | {
+    in?: number[],
+    notIn?: number[]
+  },
+  city?: number | number[] | {
+    in?: number[],
+    notIn?: number[]
+  },
+  type?: private | public | self-employed | self-owned | partnership | nonprofit | educational | government | (private | public | self-employed | self-owned | partnership | nonprofit | educational | government)[] | {
+    in?: (private | public | self-employed | self-owned | partnership | nonprofit | educational | government)[],
+    notIn?: (private | public | self-employed | self-owned | partnership | nonprofit | educational | government)[]
+  },
+  employees?: 1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K | (1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K)[] | {
+    in?: (1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K)[],
+    notIn?: (1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K)[]
+  },
+  reportedEmployees?: 1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K | (1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K)[] | {
+    in?: (1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K)[],
+    notIn?: (1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K)[]
+  },
+  revenue?: under-1m | 1m-10m | 10m-50m | 50m-100m | 100m-200m | 200m-1b | over-1b | (under-1m | 1m-10m | 10m-50m | 50m-100m | 100m-200m | 200m-1b | over-1b)[] | {
+    in?: (under-1m | 1m-10m | 10m-50m | 50m-100m | 100m-200m | 200m-1b | over-1b)[],
+    notIn?: (under-1m | 1m-10m | 10m-50m | 50m-100m | 100m-200m | 200m-1b | over-1b)[]
+  },
+  workforceGrowth?: {
+    period?: m6 | y1 | y2,
+    department?: overall | c_suite | product_management | engineering_technical | design | education | finance | human_resources | information_technology | legal | marketing | medical_health | operations | sales | consulting,
+    min?: number,
+    max?: number
+  },
+  workforceSize?: {
+    department?: overall | c_suite | product_management | engineering_technical | design | education | finance | human_resources | information_technology | legal | marketing | medical_health | operations | sales | consulting,
+    min?: number,
+    max?: number
+  }[],
+  naicsCodes?: string | string[] | {
+    in?: string[],
+    notIn?: string[],
+    all?: string[]
+  },
+  categories?: b2b | b2c | b2g | e-commerce | media | service-provider | mobile | saas | local-business | (b2b | b2c | b2g | e-commerce | media | service-provider | mobile | saas | local-business)[] | {
+    in?: (b2b | b2c | b2g | e-commerce | media | service-provider | mobile | saas | local-business)[],
+    notIn?: (b2b | b2c | b2g | e-commerce | media | service-provider | mobile | saas | local-business)[],
+    all?: (b2b | b2c | b2g | e-commerce | media | service-provider | mobile | saas | local-business)[]
+  },
+  foundedYear?: {
+    min?: number,
+    max?: number
+  },
+  fundingRounds?: seed | debt_financing | angel | venture | series_a | series_b | series_c | series_d | series_e | series_f | series_g | series_h | other | (seed | debt_financing | angel | venture | series_a | series_b | series_c | series_d | series_e | series_f | series_g | series_h | other)[] | {
+    in?: (seed | debt_financing | angel | venture | series_a | series_b | series_c | series_d | series_e | series_f | series_g | series_h | other)[],
+    notIn?: (seed | debt_financing | angel | venture | series_a | series_b | series_c | series_d | series_e | series_f | series_g | series_h | other)[]
+  },
+  fundingAmount?: {
+    min?: number,
+    max?: number
+  },
+  fundingYear?: {
+    min?: number,
+    max?: number
+  },
+  require?: linkedin | twitter | facebook | instagram | angellist | crunchbase | youtube | country | city | state | revenue | foundedYear | anyFunding | (linkedin | twitter | facebook | instagram | angellist | crunchbase | youtube | country | city | state | revenue | foundedYear | anyFunding)[] | {
+    all: (linkedin | twitter | facebook | instagram | angellist | crunchbase | youtube | country | city | state | revenue | foundedYear | anyFunding)[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="semantic full type">
+
+```text
+{
+  query: string,
+  weight?: number,
+  autoFilter?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="lookalike full type">
+
+```text
+{
+  domains: string[],
+  weight?: number,
+  minScore?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `total` | `number` | Yes | — |
+| `interpretation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="interpretation full type">
+
+```text
+{
+  filter?: {
+    query?: string | string[] | {
+      in?: string[],
+      notIn?: string[]
+    } | null,
+    id?: string | string[] | {
+      in?: string[],
+      notIn?: string[]
+    } | null,
+    domain?: string | string[] | {
+      in?: string[],
+      notIn?: string[]
+    } | null,
+    keywords?: string | string[] | {
+      in?: string[],
+      notIn?: string[],
+      all?: string[]
+    } | null,
+    technologies?: string | string[] | {
+      in?: string[],
+      notIn?: string[],
+      all?: string[]
+    } | null,
+    region?: string | string[] | {
+      in?: string[],
+      notIn?: string[]
+    } | null,
+    country?: string | string[] | {
+      in?: string[],
+      notIn?: string[]
+    } | null,
+    state?: number | number[] | {
+      in?: number[],
+      notIn?: number[]
+    } | null,
+    city?: number | number[] | {
+      in?: number[],
+      notIn?: number[]
+    } | null,
+    type?: private | public | self-employed | self-owned | partnership | nonprofit | educational | government | (private | public | self-employed | self-owned | partnership | nonprofit | educational | government)[] | {
+      in?: (private | public | self-employed | self-owned | partnership | nonprofit | educational | government)[],
+      notIn?: (private | public | self-employed | self-owned | partnership | nonprofit | educational | government)[]
+    } | null,
+    employees?: 1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K | (1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K)[] | {
+      in?: (1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K)[],
+      notIn?: (1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K)[]
+    } | null,
+    reportedEmployees?: 1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K | (1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K)[] | {
+      in?: (1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K)[],
+      notIn?: (1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K)[]
+    } | null,
+    revenue?: under-1m | 1m-10m | 10m-50m | 50m-100m | 100m-200m | 200m-1b | over-1b | (under-1m | 1m-10m | 10m-50m | 50m-100m | 100m-200m | 200m-1b | over-1b)[] | {
+      in?: (under-1m | 1m-10m | 10m-50m | 50m-100m | 100m-200m | 200m-1b | over-1b)[],
+      notIn?: (under-1m | 1m-10m | 10m-50m | 50m-100m | 100m-200m | 200m-1b | over-1b)[]
+    } | null,
+    workforceGrowth?: {
+      period?: m6 | y1 | y2 | null,
+      department?: overall | c_suite | product_management | engineering_technical | design | education | finance | human_resources | information_technology | legal | marketing | medical_health | operations | sales | consulting | null,
+      min?: number | null,
+      max?: number | null
+    } | null,
+    workforceSize?: {
+      department?: overall | c_suite | product_management | engineering_technical | design | education | finance | human_resources | information_technology | legal | marketing | medical_health | operations | sales | consulting | null,
+      min?: number | null,
+      max?: number | null
+    }[] | null,
+    naicsCodes?: string | string[] | {
+      in?: string[],
+      notIn?: string[],
+      all?: string[]
+    } | null,
+    categories?: b2b | b2c | b2g | e-commerce | media | service-provider | mobile | saas | local-business | (b2b | b2c | b2g | e-commerce | media | service-provider | mobile | saas | local-business)[] | {
+      in?: (b2b | b2c | b2g | e-commerce | media | service-provider | mobile | saas | local-business)[],
+      notIn?: (b2b | b2c | b2g | e-commerce | media | service-provider | mobile | saas | local-business)[],
+      all?: (b2b | b2c | b2g | e-commerce | media | service-provider | mobile | saas | local-business)[]
+    } | null,
+    foundedYear?: {
+      min?: number | null,
+      max?: number | null
+    } | null,
+    fundingRounds?: seed | debt_financing | angel | venture | series_a | series_b | series_c | series_d | series_e | series_f | series_g | series_h | other | (seed | debt_financing | angel | venture | series_a | series_b | series_c | series_d | series_e | series_f | series_g | series_h | other)[] | {
+      in?: (seed | debt_financing | angel | venture | series_a | series_b | series_c | series_d | series_e | series_f | series_g | series_h | other)[],
+      notIn?: (seed | debt_financing | angel | venture | series_a | series_b | series_c | series_d | series_e | series_f | series_g | series_h | other)[]
+    } | null,
+    fundingAmount?: {
+      min?: number | null,
+      max?: number | null
+    } | null,
+    fundingYear?: {
+      min?: number | null,
+      max?: number | null
+    } | null,
+    require?: linkedin | twitter | facebook | instagram | angellist | crunchbase | youtube | country | city | state | revenue | foundedYear | anyFunding | (linkedin | twitter | facebook | instagram | angellist | crunchbase | youtube | country | city | state | revenue | foundedYear | anyFunding)[] | {
+      all: (linkedin | twitter | facebook | instagram | angellist | crunchbase | youtube | country | city | state | revenue | foundedYear | anyFunding)[]
+    } | null
+  } | null,
+  boost?: {
+    names?: string[] | null,
+    categories?: (b2b | b2c | b2g | e-commerce | media | service-provider | mobile | saas | local-business | string)[] | null,
+    revenue?: (under-1m | 1m-10m | 10m-50m | 50m-100m | 100m-200m | 200m-1b | over-1b | string)[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchPreview
+
+`companies.searchPreview`
+
+Preview up to 25 matching companies with the search ranking. Free, needs a plan with previews.
+
+**Risk:** `read`
+
+```ts
+await corsair.companyenrich.api.companies.searchPreview({
+	lookalike: {
+		domains: ['acme.example'],
+		minScore: 0.8,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | — |
+| `semantic` | `object` | No | — |
+| `lookalike` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  query?: string | string[] | {
+    in?: string[],
+    notIn?: string[]
+  },
+  id?: string | string[] | {
+    in?: string[],
+    notIn?: string[]
+  },
+  domain?: string | string[] | {
+    in?: string[],
+    notIn?: string[]
+  },
+  keywords?: string | string[] | {
+    in?: string[],
+    notIn?: string[],
+    all?: string[]
+  },
+  technologies?: string | string[] | {
+    in?: string[],
+    notIn?: string[],
+    all?: string[]
+  },
+  region?: string | string[] | {
+    in?: string[],
+    notIn?: string[]
+  },
+  country?: string | string[] | {
+    in?: string[],
+    notIn?: string[]
+  },
+  state?: number | number[] | {
+    in?: number[],
+    notIn?: number[]
+  },
+  city?: number | number[] | {
+    in?: number[],
+    notIn?: number[]
+  },
+  type?: private | public | self-employed | self-owned | partnership | nonprofit | educational | government | (private | public | self-employed | self-owned | partnership | nonprofit | educational | government)[] | {
+    in?: (private | public | self-employed | self-owned | partnership | nonprofit | educational | government)[],
+    notIn?: (private | public | self-employed | self-owned | partnership | nonprofit | educational | government)[]
+  },
+  employees?: 1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K | (1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K)[] | {
+    in?: (1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K)[],
+    notIn?: (1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K)[]
+  },
+  reportedEmployees?: 1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K | (1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K)[] | {
+    in?: (1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K)[],
+    notIn?: (1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K)[]
+  },
+  revenue?: under-1m | 1m-10m | 10m-50m | 50m-100m | 100m-200m | 200m-1b | over-1b | (under-1m | 1m-10m | 10m-50m | 50m-100m | 100m-200m | 200m-1b | over-1b)[] | {
+    in?: (under-1m | 1m-10m | 10m-50m | 50m-100m | 100m-200m | 200m-1b | over-1b)[],
+    notIn?: (under-1m | 1m-10m | 10m-50m | 50m-100m | 100m-200m | 200m-1b | over-1b)[]
+  },
+  workforceGrowth?: {
+    period?: m6 | y1 | y2,
+    department?: overall | c_suite | product_management | engineering_technical | design | education | finance | human_resources | information_technology | legal | marketing | medical_health | operations | sales | consulting,
+    min?: number,
+    max?: number
+  },
+  workforceSize?: {
+    department?: overall | c_suite | product_management | engineering_technical | design | education | finance | human_resources | information_technology | legal | marketing | medical_health | operations | sales | consulting,
+    min?: number,
+    max?: number
+  }[],
+  naicsCodes?: string | string[] | {
+    in?: string[],
+    notIn?: string[],
+    all?: string[]
+  },
+  categories?: b2b | b2c | b2g | e-commerce | media | service-provider | mobile | saas | local-business | (b2b | b2c | b2g | e-commerce | media | service-provider | mobile | saas | local-business)[] | {
+    in?: (b2b | b2c | b2g | e-commerce | media | service-provider | mobile | saas | local-business)[],
+    notIn?: (b2b | b2c | b2g | e-commerce | media | service-provider | mobile | saas | local-business)[],
+    all?: (b2b | b2c | b2g | e-commerce | media | service-provider | mobile | saas | local-business)[]
+  },
+  foundedYear?: {
+    min?: number,
+    max?: number
+  },
+  fundingRounds?: seed | debt_financing | angel | venture | series_a | series_b | series_c | series_d | series_e | series_f | series_g | series_h | other | (seed | debt_financing | angel | venture | series_a | series_b | series_c | series_d | series_e | series_f | series_g | series_h | other)[] | {
+    in?: (seed | debt_financing | angel | venture | series_a | series_b | series_c | series_d | series_e | series_f | series_g | series_h | other)[],
+    notIn?: (seed | debt_financing | angel | venture | series_a | series_b | series_c | series_d | series_e | series_f | series_g | series_h | other)[]
+  },
+  fundingAmount?: {
+    min?: number,
+    max?: number
+  },
+  fundingYear?: {
+    min?: number,
+    max?: number
+  },
+  require?: linkedin | twitter | facebook | instagram | angellist | crunchbase | youtube | country | city | state | revenue | foundedYear | anyFunding | (linkedin | twitter | facebook | instagram | angellist | crunchbase | youtube | country | city | state | revenue | foundedYear | anyFunding)[] | {
+    all: (linkedin | twitter | facebook | instagram | angellist | crunchbase | youtube | country | city | state | revenue | foundedYear | anyFunding)[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="semantic full type">
+
+```text
+{
+  query: string,
+  weight?: number,
+  autoFilter?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="lookalike full type">
+
+```text
+{
+  domains: string[],
+  weight?: number,
+  minScore?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total` | `number` | Yes | — |
+| `scores` | `Record<string, number> \| null` | No | — |
+| `interpretation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  logoUrl: string,
+  industry?: string | null,
+  updatedAt: string
+}[]
+```
+</Accordion>
+
+<Accordion title="interpretation full type">
+
+```text
+{
+  filter?: {
+    query?: string | string[] | {
+      in?: string[],
+      notIn?: string[]
+    } | null,
+    id?: string | string[] | {
+      in?: string[],
+      notIn?: string[]
+    } | null,
+    domain?: string | string[] | {
+      in?: string[],
+      notIn?: string[]
+    } | null,
+    keywords?: string | string[] | {
+      in?: string[],
+      notIn?: string[],
+      all?: string[]
+    } | null,
+    technologies?: string | string[] | {
+      in?: string[],
+      notIn?: string[],
+      all?: string[]
+    } | null,
+    region?: string | string[] | {
+      in?: string[],
+      notIn?: string[]
+    } | null,
+    country?: string | string[] | {
+      in?: string[],
+      notIn?: string[]
+    } | null,
+    state?: number | number[] | {
+      in?: number[],
+      notIn?: number[]
+    } | null,
+    city?: number | number[] | {
+      in?: number[],
+      notIn?: number[]
+    } | null,
+    type?: private | public | self-employed | self-owned | partnership | nonprofit | educational | government | (private | public | self-employed | self-owned | partnership | nonprofit | educational | government)[] | {
+      in?: (private | public | self-employed | self-owned | partnership | nonprofit | educational | government)[],
+      notIn?: (private | public | self-employed | self-owned | partnership | nonprofit | educational | government)[]
+    } | null,
+    employees?: 1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K | (1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K)[] | {
+      in?: (1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K)[],
+      notIn?: (1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K)[]
+    } | null,
+    reportedEmployees?: 1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K | (1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K)[] | {
+      in?: (1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K)[],
+      notIn?: (1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K)[]
+    } | null,
+    revenue?: under-1m | 1m-10m | 10m-50m | 50m-100m | 100m-200m | 200m-1b | over-1b | (under-1m | 1m-10m | 10m-50m | 50m-100m | 100m-200m | 200m-1b | over-1b)[] | {
+      in?: (under-1m | 1m-10m | 10m-50m | 50m-100m | 100m-200m | 200m-1b | over-1b)[],
+      notIn?: (under-1m | 1m-10m | 10m-50m | 50m-100m | 100m-200m | 200m-1b | over-1b)[]
+    } | null,
+    workforceGrowth?: {
+      period?: m6 | y1 | y2 | null,
+      department?: overall | c_suite | product_management | engineering_technical | design | education | finance | human_resources | information_technology | legal | marketing | medical_health | operations | sales | consulting | null,
+      min?: number | null,
+      max?: number | null
+    } | null,
+    workforceSize?: {
+      department?: overall | c_suite | product_management | engineering_technical | design | education | finance | human_resources | information_technology | legal | marketing | medical_health | operations | sales | consulting | null,
+      min?: number | null,
+      max?: number | null
+    }[] | null,
+    naicsCodes?: string | string[] | {
+      in?: string[],
+      notIn?: string[],
+      all?: string[]
+    } | null,
+    categories?: b2b | b2c | b2g | e-commerce | media | service-provider | mobile | saas | local-business | (b2b | b2c | b2g | e-commerce | media | service-provider | mobile | saas | local-business)[] | {
+      in?: (b2b | b2c | b2g | e-commerce | media | service-provider | mobile | saas | local-business)[],
+      notIn?: (b2b | b2c | b2g | e-commerce | media | service-provider | mobile | saas | local-business)[],
+      all?: (b2b | b2c | b2g | e-commerce | media | service-provider | mobile | saas | local-business)[]
+    } | null,
+    foundedYear?: {
+      min?: number | null,
+      max?: number | null
+    } | null,
+    fundingRounds?: seed | debt_financing | angel | venture | series_a | series_b | series_c | series_d | series_e | series_f | series_g | series_h | other | (seed | debt_financing | angel | venture | series_a | series_b | series_c | series_d | series_e | series_f | series_g | series_h | other)[] | {
+      in?: (seed | debt_financing | angel | venture | series_a | series_b | series_c | series_d | series_e | series_f | series_g | series_h | other)[],
+      notIn?: (seed | debt_financing | angel | venture | series_a | series_b | series_c | series_d | series_e | series_f | series_g | series_h | other)[]
+    } | null,
+    fundingAmount?: {
+      min?: number | null,
+      max?: number | null
+    } | null,
+    fundingYear?: {
+      min?: number | null,
+      max?: number | null
+    } | null,
+    require?: linkedin | twitter | facebook | instagram | angellist | crunchbase | youtube | country | city | state | revenue | foundedYear | anyFunding | (linkedin | twitter | facebook | instagram | angellist | crunchbase | youtube | country | city | state | revenue | foundedYear | anyFunding)[] | {
+      all: (linkedin | twitter | facebook | instagram | angellist | crunchbase | youtube | country | city | state | revenue | foundedYear | anyFunding)[]
+    } | null
+  } | null,
+  boost?: {
+    names?: string[] | null,
+    categories?: (b2b | b2c | b2g | e-commerce | media | service-provider | mobile | saas | local-business | string)[] | null,
+    revenue?: (under-1m | 1m-10m | 10m-50m | 50m-100m | 100m-200m | 200m-1b | over-1b | string)[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## workforce
+
+`companies.workforce`
+
+Get observed headcount and department breakdowns for one company by ID or domain, 12 months of history per page. Costs 1 credit per page.
+
+**Risk:** `read`
+
+```ts
+await corsair.companyenrich.api.companies.workforce({ id: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `domain` | `string` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | — |
+| `domain` | `string` | Yes | — |
+| `observedEmployeeCount` | `number` | Yes | — |
+| `employeeCountRange` | `1-10 \| 11-50 \| 51-200 \| 201-500 \| 501-1K \| 1K-5K \| 5K-10K \| over-10K \| string \| null` | No | — |
+| `departmentHeadcount` | `object` | Yes | — |
+| `unclassifiedHeadcount` | `number` | Yes | — |
+| `historyFrom` | `string` | Yes | — |
+| `historyTo` | `string` | Yes | — |
+| `history` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="departmentHeadcount full type">
+
+```text
+{
+  cSuite?: number | null,
+  productManagement?: number | null,
+  engineeringTechnical?: number | null,
+  design?: number | null,
+  education?: number | null,
+  finance?: number | null,
+  humanResources?: number | null,
+  informationTechnology?: number | null,
+  legal?: number | null,
+  marketing?: number | null,
+  medicalHealth?: number | null,
+  operations?: number | null,
+  sales?: number | null,
+  consulting?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="history full type">
+
+```text
+{
+  date: string,
+  observedEmployeeCount: number,
+  employeeCountRange?: 1-10 | 11-50 | 51-200 | 201-500 | 501-1K | 1K-5K | 5K-10K | over-10K | string | null,
+  departmentHeadcount: {
+    cSuite?: number | null,
+    productManagement?: number | null,
+    engineeringTechnical?: number | null,
+    design?: number | null,
+    education?: number | null,
+    finance?: number | null,
+    humanResources?: number | null,
+    informationTechnology?: number | null,
+    legal?: number | null,
+    marketing?: number | null,
+    medicalHealth?: number | null,
+    operations?: number | null,
+    sales?: number | null,
+    consulting?: number | null
+  },
+  unclassifiedHeadcount: number
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

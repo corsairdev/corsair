@@ -1,0 +1,186 @@
+---
+title: "Modal API: Images"
+sidebarTitle: "Images"
+description: "Modal API reference for Images: 5 `modal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Modal API reference](/plugins/modal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## build
+
+`images.build`
+
+Build an image (registry base plus optional Dockerfile commands) on Modal and return its id. The build runs on Modal compute; later sandboxes reuse the cached image.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.modal.api.images.build({
+	image: { registry: 'my.ecr/app:1', registryType: 'aws_ecr', registrySecret: 'aws' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `appName` | `string` | No | App to build in; created if missing (default "corsair-sandboxes"). |
+| `image` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+{
+  imageId?: string,
+  registry?: string,
+  registryType?: public | aws_ecr | gcp_artifact_registry,
+  registrySecret?: string,
+  publishedName?: string,
+  dockerfileCommands?: string[],
+  dockerfileEnv?: Record<string, string>,
+  dockerfileSecrets?: string[],
+  forceBuild?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `imageId` | `string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`images.delete`
+
+Delete an image. Sandboxes and functions using it keep running, but it cannot be used again.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.modal.api.images.delete({ imageId: 'im-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `imageId` | `string` | Yes | Image id (im-...). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`images.get`
+
+Check that an image id exists and return it.
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.images.get({ imageId: 'im-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `imageId` | `string` | Yes | Image id (im-...). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `imageId` | `string` | Yes | — |
+
+
+
+---
+
+## getByName
+
+`images.getByName`
+
+Look up an image published with images.publish by its name.
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.images.getByName({ name: 'base' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `imageId` | `string` | Yes | — |
+
+
+
+---
+
+## publish
+
+`images.publish`
+
+Give a built image a name in the environment, so images.getByName and sandboxes.create (publishedName) can use it.
+
+**Risk:** `write`
+
+```ts
+await corsair.modal.api.images.publish({ imageId: 'im-1', name: 'base' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `imageId` | `string` | Yes | Image id (im-...). |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+

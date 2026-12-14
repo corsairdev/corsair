@@ -1,0 +1,357 @@
+---
+title: "Krea API: Styles"
+sidebarTitle: "Styles"
+description: "Krea API reference for Styles: 7 `krea.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Krea API reference](/plugins/krea/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`styles.get`
+
+Get a single style by ID. Returns public styles or your own private styles.
+
+**Risk:** `read`
+
+```ts
+await corsair.krea.api.styles.get({ id: 'cb4a6ec6-2557-4b48-8dd2-44924f865e2d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A unique identifier for a style |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the style |
+| `title` | `string \| null \| null` | No | Name of the style |
+| `urls` | `string[] \| null` | No | Portrait-oriented preview URLs |
+| `public` | `boolean \| null` | No | Whether the style is publicly visible |
+| `cover_url` | `string \| null \| null` | No | Cover image URL |
+| `prompt` | `string \| null` | No | Suggested prompt for using this style |
+| `models` | `string[] \| null` | No | Compatible model names (e.g., flux_dev, wan) |
+| `owner` | `object \| null` | No | Style creator info (null for Krea-official styles) |
+| `like_count` | `number \| null` | No | Number of likes |
+| `created_at` | `string \| null` | No | Creation timestamp |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  avatar_url?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getShareLink
+
+`styles.getShareLink`
+
+Generate or retrieve a shareable link for a style you own. The link allows others to access the style.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.styles.getShareLink({ id: 'cb4a6ec6-2557-4b48-8dd2-44924f865e2d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A unique identifier for a style |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `share_link` | `string \| null` | No | Shareable URL for the style |
+| `is_new` | `boolean \| null` | No | Whether the share link is new |
+
+
+
+---
+
+## list
+
+`styles.list`
+
+List styles with pagination and filtering. Returns public styles, user-created styles, or shared styles based on the filter parameter.
+
+**Risk:** `read`
+
+```ts
+await corsair.krea.api.styles.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `ids` | `string` | No | — |
+| `liked` | `boolean` | No | — |
+| `user` | `string` | No | — |
+| `model` | `string` | No | — |
+| `filter` | `all \| user \| community \| krea \| shared \| unapproved \| editor \| gallery \| public` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null | null,
+  urls?: string[] | null,
+  public?: boolean | null,
+  cover_url?: string | null | null,
+  prompt?: string | null,
+  models?: string[] | null,
+  owner?: {
+    id?: string | null,
+    name?: string | null,
+    avatar_url?: string | null | null
+  } | null | null,
+  like_count?: number | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## shareWithWorkspace
+
+`styles.shareWithWorkspace`
+
+Share a style you own with your API workspace. All members of the workspace will be able to use the style.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.styles.shareWithWorkspace({ id: 'cb4a6ec6-2557-4b48-8dd2-44924f865e2d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A unique identifier for a style |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the operation succeeded |
+| `style_id` | `string \| null` | No | The ID of the shared style |
+| `workspace` | `object \| null` | No | The workspace the style was shared with |
+
+<AccordionGroup>
+<Accordion title="workspace full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## train
+
+`styles.train`
+
+Train a custom style (LoRA) with simplified parameters. Uses intelligent defaults based on the training type (Default/Style/Object/Character).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.styles.train({
+	name: 'Frozen lake cabins',
+	type: 'Style',
+	urls: ['https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg/1280px-Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg', 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Lovely_Quiet_Lake_%287396351898%29.jpg/1280px-Lovely_Quiet_Lake_%287396351898%29.jpg'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `model` | `flux_dev \| wan22 \| qwen \| z-image \| k2 \| k2-large` | No | — |
+| `type` | `Style \| Object \| Character \| Default` | No | — |
+| `name` | `string` | Yes | — |
+| `urls` | `string[]` | Yes | — |
+| `trigger_word` | `string` | No | — |
+| `learning_rate` | `number` | No | — |
+| `max_train_steps` | `number` | No | — |
+| `batch_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unshareFromWorkspace
+
+`styles.unshareFromWorkspace`
+
+Remove a style you own from your API workspace. Workspace members will no longer have access to the style.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.styles.unshareFromWorkspace({ id: 'cb4a6ec6-2557-4b48-8dd2-44924f865e2d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A unique identifier for a style |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## update
+
+`styles.update`
+
+Update style properties. Currently supports updating the public visibility of a style you own.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.styles.update({ id: 'cb4a6ec6-2557-4b48-8dd2-44924f865e2d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A unique identifier for a style |
+| `public` | `boolean` | No | — |
+| `urls` | `string[]` | No | — |
+| `title` | `string` | No | — |
+| `cover_url` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the style |
+| `title` | `string \| null \| null` | No | Name of the style |
+| `urls` | `string[] \| null` | No | Portrait-oriented preview URLs |
+| `public` | `boolean \| null` | No | Whether the style is publicly visible |
+| `cover_url` | `string \| null \| null` | No | Cover image URL |
+| `prompt` | `string \| null` | No | Suggested prompt for using this style |
+| `models` | `string[] \| null` | No | Compatible model names (e.g., flux_dev, wan) |
+| `owner` | `object \| null` | No | Style creator info (null for Krea-official styles) |
+| `like_count` | `number \| null` | No | Number of likes |
+| `created_at` | `string \| null` | No | Creation timestamp |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  avatar_url?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

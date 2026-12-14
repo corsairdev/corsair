@@ -1,0 +1,213 @@
+---
+title: "Lark API: Permissions"
+sidebarTitle: "Permissions"
+description: "Lark API reference for Permissions: 4 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMember
+
+`permissions.addMember`
+
+Add permissions. This API is used to add permissions on a document for a user based on a filetoken. The person or group gets access to the document (and is notified with need_notification). Scopes (any one): `drive:file`, `docs:doc`, `sheets:spreadsheet`, `drive:drive` (or 1 more).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.permissions.addMember({
+	token: 'doccnBKgoMyY5OMbUG6FioTXuBe',
+	type: 'doc',
+	member_type: 'openid',
+	member_id: 'ou_7dab8a3d3cdcc9da365777c7ad535d62',
+	perm: 'view',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | Token of the file. For more information about how to obtain the token, see Overview. |
+| `type` | `string` | Yes | Type of the file, for example, `?type drive.v1.permission.member.method.create.request.body.table.required-column.width=$$$10% - `doc`: Doc - `sheet`: Sheet - `file`: File in My Space - `wiki`: Wiki node (Partially supported) - `bitable`: Bitable - `docx`: Doc (Not supported) |
+| `need_notification` | `boolean` | No | Specifies whether to notify the user after the permissions are added for the user. Note: When you use `tenant_access_token` to access the API, you cannot use this parameter. |
+| `member_type` | `email \| openid \| openchat \| opendepartmentid \| userid` | Yes | User type. This field corresponds to the `member_id` field in the request body. Optional values are: - `email`: Lark business email - `openid`: Open ID - `openchat`: Group chat on the Open Platform - `opendepartmentid`: Department ID on the Open Platform - `userid`: Custom user ID (Supports app identity) Note: When you use `tenant_access_token` to access the API, you cannot add `opendepartmentid`. |
+| `member_id` | `string` | Yes | Value that corresponds to the user type. |
+| `perm` | `view \| edit \| full_access` | Yes | Permissions to update. Optional values are: - `view`: view permission - `edit`: edit permission - `full_access`: full access |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `member` | `object \| null` | No | Information about the user for whom you need to add the permissions. |
+
+<AccordionGroup>
+<Accordion title="member full type">
+
+```text
+{
+  member_type?: string | null,
+  member_id?: string | null,
+  perm?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeMember
+
+`permissions.removeMember`
+
+DeletePermissionMember. This API is used to delete permissions of a document collaborator based on a filetoken. The collaborator loses access to the document. Scopes (any one): `drive:file`, `docs:doc`, `sheets:spreadsheet`, `drive:drive` (or 1 more).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.permissions.removeMember({
+	token: 'doccnBKgoMyY5OMbUG6FioTXuBe',
+	member_id: 'ou_7dab8a3d3cdcc9da365777c7ad535d62',
+	type: 'doc',
+	member_type: 'openid',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | Token of the file. For more information about how to obtain the token, see Overview. |
+| `member_id` | `string` | Yes | ID of the member for whom you need to delete the permissions. This field corresponds to the `member_type` field. |
+| `type` | `string` | Yes | The type of file, placed in the query parameter, e.g.`?type = doc` - `doc`: Doc - `sheet`: Sheet - `file`: File in My Space - `wiki`: Wiki node (Partially supported) - `bitable`: Bitable - `docx`: Doc (Not supported) |
+| `member_type` | `string` | Yes | Type of the member for whom you need to delete the permissions, for example, `?member_type drive.v1.permission.member.method.delete.query.prop.type.desc=$$$Type of the file, for example, `?type=doc`. This field is included in the query parameters. - `email`: Email address - `openid`: Open ID - `openchat`: Group ID on the Open Platform - `opendepartmentid`: Department ID on the Open Platform - `userid`: Custom user ID |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateMember
+
+`permissions.updateMember`
+
+UpdatePermissionMember. This API is used to update permissions of a document collaborator based on a filetoken. It changes what the collaborator can do with the document. Scopes (any one): `drive:file`, `docs:doc`, `sheets:spreadsheet`, `drive:drive` (or 1 more).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.permissions.updateMember({
+	token: 'doccnBKgoMyY5OMbUG6FioTXuBe',
+	member_id: 'ou_7dab8a3d3cdcc9da365777c7ad535d62',
+	type: 'doc',
+	member_type: 'openid',
+	perm: 'view',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | Token of the file. For more information about how to obtain the token, see Overview. |
+| `member_id` | `string` | Yes | ID of the member for whom you need to update the permissions. This field corresponds to the `member_type` field. |
+| `need_notification` | `boolean` | No | Specifies whether to notify the user after the permissions of the user are updated. Note: When you use `tenant_access_token` to access the API, you cannot use this parameter. |
+| `type` | `string` | Yes | Type of the file, for example, `?type drive.v1.permission.member.method.update.path.prop.member_id.string.example=$$$ou_7dab8a3d3cdcc9da365777c7ad535d62 - `doc`: Doc - `sheet`: Sheet - `file`: File in My Space - `wiki`: Wiki node (Partially supported) - `bitable`: Bitable - `docx`: Doc (Not supported) |
+| `member_type` | `email \| openid \| openchat \| opendepartmentid \| userid` | Yes | User type. This field corresponds to the `member_id` field in the request body. Optional values are: - `email`: Lark business email - `openid`: Open ID - `openchat`: Group chat on the Open Platform - `opendepartmentid`: Department ID on the Open Platform - `userid`: Custom user ID (Supports app identity) Note: When you use `tenant_access_token` to access the API, you cannot add `opendepartmentid`. |
+| `perm` | `view \| edit \| full_access` | Yes | Permissions to update. Optional values are: - `view`: view permission - `edit`: edit permission - `full_access`: full access |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `member` | `object \| null` | No | Information about the user for whom you need to update the permissions. |
+
+<AccordionGroup>
+<Accordion title="member full type">
+
+```text
+{
+  member_type?: string | null,
+  member_id?: string | null,
+  perm?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePublic
+
+`permissions.updatePublic`
+
+Update document sharing settings. This API is used to update the common settings of a document based on a filetoken. Link sharing settings decide who can open the document without being added. Scopes (any one): `drive:file`, `docs:doc`, `sheets:spreadsheet`, `drive:drive` (or 1 more).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.permissions.updatePublic({
+	token: 'doccnBKgoMyY5OMbUG6FioTXuBe',
+	type: 'doc',
+	external_access: true,
+	security_entity: 'anyone_can_view',
+	comment_entity: 'anyone_can_view',
+	share_entity: 'anyone',
+	link_share_entity: 'tenant_readable',
+	invite_external: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | Token of the file. For more information about how to obtain the token, see Overview. |
+| `type` | `string` | Yes | Type of the permission object, for example, `?type drive.v1.enum.TokenType.option.Wiki.desc=$$$Wiki node (Partially supported) - `doc`: Doc - `sheet`: Sheet - `file`: File in My Space - `wiki`: Wiki node (Partially supported) - `bitable`: Bitable - `docx`: Doc (Not supported) |
+| `external_access` | `boolean` | No | Indicates whether sharing out of the tenant is allowed. |
+| `security_entity` | `string` | No | Settings of the permission to make a copy of, print, export, and copy the document. - `anyone_can_view`: All users who can access this document. - `anyone_can_edit`: Users with the edit permission. |
+| `comment_entity` | `string` | No | Settings of the permission to comment on the document. - `anyone_can_view`: All users who can access this document. - `anyone_can_edit`: Users with the edit permission. |
+| `share_entity` | `string` | No | Indicates who can add and manage collaborators. - `anyone`: All users who can read or edit this document. - `same_tenant`: All users who can read or edit this document in the organization. - `only_full_access`: Only users with full access. |
+| `link_share_entity` | `string` | No | Link sharing - `tenant_readable`: Users who obtain the link in the organization can read the document. - `tenant_editable`: Users who obtain the link in the organization can edit the document. - `anyone_readable`: All users who obtain the link can read the document. (This option is valid only when `external_access drive.v1.type.permission_public.prop.link_share_entity.option.Closed.desc=$$$Link sharing is disabled. - `anyone_editable`: All users who obtain the link can edit the document. (This option is valid only when `external_access drive.v1.enum.TokenType.option.Sheet.desc=$$$Sheet - `closed`: Closed share link. |
+| `invite_external` | `boolean` | No | Specifies whether users without full access and non-owners are allowed to invite external participants. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permission_public` | `object \| null` | No | New common settings of the document after the current update. |
+
+<AccordionGroup>
+<Accordion title="permission_public full type">
+
+```text
+{
+  external_access?: boolean | null,
+  security_entity?: string | null,
+  comment_entity?: string | null,
+  share_entity?: string | null,
+  link_share_entity?: string | null,
+  invite_external?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

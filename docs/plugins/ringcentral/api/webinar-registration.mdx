@@ -1,0 +1,139 @@
+---
+title: "RingCentral API: Webinar Registration"
+sidebarTitle: "Webinar Registration"
+description: "RingCentral API reference for Webinar Registration: 2 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getSession
+
+`webinarRegistration.getSession`
+
+Get Registration Session Info. Returns a registration Session information by ID. A caller must be an authorized user: either a host of the webinar or an IT Admin: a user from host's account with "WebinarSettings" permission. App permission: ReadWebinars. Rate limit group: Heavy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.webinarRegistration.getSession({ sessionId: '353535353' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | Identifier of the Session. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the session |
+| `registrationStatus` | `string \| null` | No | Status of the registration |
+| `registrationPageUri` | `string \| null` | No | The URI of the registration landing page |
+| `brandingDescriptorUri` | `string \| null` | No | The URI of the branding descriptor |
+| `registrantCount` | `number \| null` | No | The current number of registrants |
+| `hasRealRegistrants` | `boolean \| null` | No | Indicates that there are non-test registrants |
+| `icalendarSequence` | `number \| null` | No | Sequence number for iCalendar email attachments |
+| `settings` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  autoCloseLimit?: number | null,
+  suppressEmails?: boolean | null,
+  registrationDigestEnabled?: boolean | null,
+  preventMultipleDeviceJoins?: boolean | null,
+  workEmailRequired?: boolean | null,
+  viewRecording?: boolean | null,
+  onDemandDuration?: string | null,
+  recordingExist?: boolean | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSession
+
+`webinarRegistration.updateSession`
+
+Update Registration Session. Updates a Session by ID. This is a PARTIAL update (PATCH), client may call it providing only attributes which are to be changed. A caller must be an authorized user: either a host of the webinar or an IT Admin: a user from host's account with "WebinarSettings" permission. If a session record with given ID doesn't exist on Registration Service side the API should return HTTP 404. It opens or closes public registration for the session and its emails. App permission: EditWebinars. Rate limit group: Heavy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.webinarRegistration.updateSession({ sessionId: '353535353', registrationStatus: 'Open' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | Identifier of the Session. |
+| `registrationStatus` | `Open \| Closed` | Yes | Status of the registration |
+| `settings` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  autoCloseLimit?: number,
+  suppressEmails?: boolean,
+  registrationDigestEnabled?: boolean,
+  preventMultipleDeviceJoins?: boolean,
+  workEmailRequired?: boolean,
+  viewRecording?: boolean,
+  onDemandDuration?: OneMonth | TwoMonths | ThreeMonths | SixMonths | OneYear
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the session |
+| `registrationStatus` | `string \| null` | No | Status of the registration |
+| `registrationPageUri` | `string \| null` | No | The URI of the registration landing page |
+| `brandingDescriptorUri` | `string \| null` | No | The URI of the branding descriptor |
+| `registrantCount` | `number \| null` | No | The current number of registrants |
+| `hasRealRegistrants` | `boolean \| null` | No | Indicates that there are non-test registrants |
+| `icalendarSequence` | `number \| null` | No | Sequence number for iCalendar email attachments |
+| `settings` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  autoCloseLimit?: number | null,
+  suppressEmails?: boolean | null,
+  registrationDigestEnabled?: boolean | null,
+  preventMultipleDeviceJoins?: boolean | null,
+  workEmailRequired?: boolean | null,
+  viewRecording?: boolean | null,
+  onDemandDuration?: string | null,
+  recordingExist?: boolean | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,290 @@
+---
+title: "Snyk API: Targets"
+sidebarTitle: "Targets"
+description: "Snyk API reference for Targets: 3 `snyk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Snyk API reference](/plugins/snyk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`targets.delete`
+
+Delete target by target ID. Delete the specified target.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.snyk.api.targets.delete({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed', target_id: 'debf69ff-2959-51e3-abe6-8c4d703f6db0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The id of the org to delete |
+| `target_id` | `string` | Yes | The id of the target to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Snyk accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`targets.get`
+
+Get target by target ID. Get a specified target for an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.targets.get({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed', target_id: 'debf69ff-2959-51e3-abe6-8c4d703f6db0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The id of the org to return the target from |
+| `target_id` | `string` | Yes | The id of the target to return |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    created_at?: string | null,
+    display_name?: string | null,
+    is_private?: boolean | null,
+    url?: string | null | null
+  } | null,
+  id?: string | null,
+  relationships?: {
+    integration?: {
+      data?: {
+        attributes?: {
+          integration_type?: string | null
+        } | null,
+        id?: string | null | null,
+        type?: string | null
+      } | null
+    } | null,
+    organization?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  last?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  next?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  prev?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  related?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`targets.list`
+
+Get targets by org ID. Get a list of an organization's targets.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.targets.list({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `starting_after` | `string` | No | Return the page of results immediately after this cursor |
+| `ending_before` | `string` | No | Return the page of results immediately before this cursor |
+| `count` | `boolean` | No | Calculate total amount of filtered results |
+| `limit` | `number` | No | Number of results to return per page |
+| `org_id` | `string` | Yes | The id of the org to return a list of targets |
+| `is_private` | `boolean` | No | Return targets that match the provided value of is_private |
+| `exclude_empty` | `boolean` | No | Return only the targets that has projects |
+| `url` | `string` | No | Return targets that match the provided remote_url. |
+| `source_types` | `(bitbucket-server \| gitlab \| github-enterprise \| bitbucket-cloud \| bitbucket-connect-app \| azure-repos \| github \| github-cloud-app \| github-server-app \| cli \| docker-hub \| in-memory-fs \| acr \| ecr \| gcr \| artifactory-cr \| harbor-cr \| quay-cr \| github-cr \| nexus-cr \| nexus-private-repo \| digitalocean-cr \| gitlab-cr \| google-artifact-cr \| heroku \| kubernetes \| api \| aws-lambda \| azure-functions \| cloud-foundry \| pivotal \| ibm-cloud \| terraform-cloud)[]` | No | Return targets that match the provided source_types |
+| `display_name` | `string` | No | Return targets with display names starting with the provided string |
+| `created_gte` | `string` | No | Return only targets which have been created at or after the specified date. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    created_at?: string | null,
+    display_name?: string | null,
+    is_private?: boolean | null,
+    url?: string | null | null
+  } | null,
+  id?: string | null,
+  relationships?: {
+    integration?: {
+      data?: {
+        attributes?: {
+          integration_type?: string | null
+        } | null,
+        id?: string | null | null,
+        type?: string | null
+      } | null
+    } | null,
+    organization?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  } | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  last?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  next?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  prev?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  related?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

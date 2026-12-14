@@ -1,0 +1,142 @@
+---
+title: "Mistral AI API: Ocr"
+sidebarTitle: "Ocr"
+description: "Mistral AI API reference for Ocr: 1 `mistralai.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Mistral AI API reference](/plugins/mistralai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## process
+
+`ocr.process`
+
+Read a PDF or image (URL or uploaded file) into markdown per page, with optional structured annotations; spends Mistral credits
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mistralai.api.ocr.process({ model: 'mistral-ocr-latest', document: { type: 'document_url', document_url: 'https://arxiv.org/pdf/2201.04234' }, pages: [0, 1] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | An OCR model, for example mistral-ocr-latest. |
+| `document` | `object` | Yes | &#123; type: "document_url", document_url &#125; for a PDF, &#123; type: "image_url", image_url &#125; for an image, or &#123; type: "file", file_id &#125; for an uploaded file. document_url and image_url take a URL or a base64 data URL, for example "data:application/pdf;base64,..." or "data:image/png;base64,...". |
+| `pages` | `string \| number[]` | No | Pages to read, 0-based, for example [0, 1] or "0-3". |
+| `include_image_base64` | `boolean` | No | — |
+| `image_limit` | `number` | No | — |
+| `image_min_size` | `number` | No | — |
+| `bbox_annotation_format` | `object` | No | — |
+| `document_annotation_format` | `object` | No | — |
+| `document_annotation_prompt` | `string` | No | — |
+| `table_format` | `markdown \| html` | No | — |
+| `extract_header` | `boolean` | No | — |
+| `extract_footer` | `boolean` | No | — |
+| `include_blocks` | `boolean` | No | — |
+| `confidence_scores_granularity` | `word \| page \| block` | No | — |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  type: document_url,
+  document_url: string,
+  document_name?: string
+} | {
+  type: image_url,
+  image_url: string | {
+    url: string,
+    detail?: string
+  }
+} | {
+  type: file,
+  file_id: string
+}
+```
+</Accordion>
+
+<Accordion title="bbox_annotation_format full type">
+
+```text
+{
+  type: text | json_object | json_schema,
+  json_schema?: {
+    name: string,
+    description?: string,
+    schema: Record<string, any>,
+    strict?: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="document_annotation_format full type">
+
+```text
+{
+  type: text | json_object | json_schema,
+  json_schema?: {
+    name: string,
+    description?: string,
+    schema: Record<string, any>,
+    strict?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | — |
+| `pages` | `object[]` | Yes | — |
+| `document_annotation` | `string \| null` | No | — |
+| `usage_info` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pages full type">
+
+```text
+{
+  index: number,
+  markdown: string,
+  images?: {
+    id: string,
+    image_base64?: string | null,
+    image_annotation?: string | null
+  }[] | null,
+  header?: string | null,
+  footer?: string | null,
+  dimensions?: {
+    dpi: number,
+    height: number,
+    width: number
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="usage_info full type">
+
+```text
+{
+  pages_processed: number,
+  doc_size_bytes?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

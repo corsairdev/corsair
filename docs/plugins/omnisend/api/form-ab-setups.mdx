@@ -1,0 +1,351 @@
+---
+title: "Omnisend API: Form Ab Setups"
+sidebarTitle: "Form Ab Setups"
+description: "Omnisend API reference for Form Ab Setups: 6 `omnisend.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Omnisend API reference](/plugins/omnisend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`formAbSetups.create`
+
+Create a form A/B setup. Create a draft form A/B setup from an existing popup, flyout or fullscreen form. Only those display types are eligible; the source form becomes the setup's main form and its two variants start as identical copies that can be edited independently afterward.
+
+**Risk:** `write`
+
+```ts
+await corsair.omnisend.api.formAbSetups.create({ formID: '6650a1b2c3d4e5f6a7b8c9d2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formID` | `string` | Yes | Main form unique identifier |
+| `versions` | `object[]` | No | Two competing form variants. When omitted, both variants use a weight of 50 |
+
+<AccordionGroup>
+<Accordion title="versions full type">
+
+```text
+{
+  name?: string,
+  weight?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `autoClose` | `object \| null` | No | Auto-close policy configured when the test was started (read-only). Absent when the test does not close automatically. |
+| `createdAt` | `string \| null` | No | A/B setup creation timestamp (read-only) |
+| `enabledAt` | `string \| null` | No | A/B setup enable timestamp (read-only) |
+| `id` | `string \| null` | No | A/B setup unique identifier (read-only) |
+| `launchedAt` | `string \| null` | No | A/B setup launch timestamp (read-only) |
+| `mainForm` | `object \| null` | No | Main form of the A/B setup |
+| `status` | `string \| null` | No | A/B setup status (read-only) |
+| `updatedAt` | `string \| null` | No | A/B setup last update timestamp (read-only) |
+| `versions` | `object[] \| null` | No | Variant forms of the A/B setup |
+
+<AccordionGroup>
+<Accordion title="autoClose full type">
+
+```text
+{
+  endsAt?: string | null,
+  stopOnSignificance?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mainForm full type">
+
+```text
+{
+  formID?: string | null,
+  name?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="versions full type">
+
+```text
+{
+  formID?: string | null,
+  name?: string | null,
+  weight?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`formAbSetups.delete`
+
+Delete a form A/B setup. Delete a single form A/B setup by ID. Only draft form A/B setups can be deleted; enabled or completed setups cannot. Deleting a non-existent form A/B setup succeeds (idempotent).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.omnisend.api.formAbSetups.delete({ abSetupID: '6650a1b2c3d4e5f6a7b8c9d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `abSetupID` | `string` | Yes | Form A/B setup ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Omnisend accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`formAbSetups.get`
+
+Get a form A/B setup. Get a single form A/B setup by ID, including its main form, variant forms with their weights, status, lifecycle timestamps, and the auto-close policy configured when the test was started (if any).
+
+**Risk:** `read`
+
+```ts
+await corsair.omnisend.api.formAbSetups.get({ abSetupID: '6650a1b2c3d4e5f6a7b8c9d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `abSetupID` | `string` | Yes | Form A/B setup ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `autoClose` | `object \| null` | No | Auto-close policy configured when the test was started (read-only). Absent when the test does not close automatically. |
+| `createdAt` | `string \| null` | No | A/B setup creation timestamp (read-only) |
+| `enabledAt` | `string \| null` | No | A/B setup enable timestamp (read-only) |
+| `id` | `string \| null` | No | A/B setup unique identifier (read-only) |
+| `launchedAt` | `string \| null` | No | A/B setup launch timestamp (read-only) |
+| `mainForm` | `object \| null` | No | Main form of the A/B setup |
+| `status` | `string \| null` | No | A/B setup status (read-only) |
+| `updatedAt` | `string \| null` | No | A/B setup last update timestamp (read-only) |
+| `versions` | `object[] \| null` | No | Variant forms of the A/B setup |
+
+<AccordionGroup>
+<Accordion title="autoClose full type">
+
+```text
+{
+  endsAt?: string | null,
+  stopOnSignificance?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mainForm full type">
+
+```text
+{
+  formID?: string | null,
+  name?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="versions full type">
+
+```text
+{
+  formID?: string | null,
+  name?: string | null,
+  weight?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`formAbSetups.list`
+
+List form A/B setups. List form A/B setups with sorting and cursor-based pagination support. Each setup includes the auto-close policy configured when the test was started (if any).
+
+**Risk:** `read`
+
+```ts
+await corsair.omnisend.api.formAbSetups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Page size (1-250) |
+| `after` | `string` | No | Cursor for next page (base64-encoded, obtained from previous response) |
+| `before` | `string` | No | Cursor for previous page (base64-encoded, obtained from previous response) |
+| `sort` | `createdAt \| launchedAt \| enabledAt \| updatedAt` | No | Sort field (only needed on first request) |
+| `direction` | `asc \| desc` | No | Sort direction (only needed on first request) |
+| `status` | `draft \| enabled \| disabled` | No | Filter by status |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `abSetups` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | Cursor-based pagination metadata |
+
+<AccordionGroup>
+<Accordion title="abSetups full type">
+
+```text
+{
+  autoClose?: {
+    endsAt?: string | null,
+    stopOnSignificance?: boolean | null
+  } | null,
+  createdAt?: string | null,
+  enabledAt?: string | null,
+  id?: string | null,
+  launchedAt?: string | null,
+  mainForm?: {
+    formID?: string | null,
+    name?: string | null,
+    status?: string | null
+  } | null,
+  status?: string | null,
+  updatedAt?: string | null,
+  versions?: {
+    formID?: string | null,
+    name?: string | null,
+    weight?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    after?: string | null | null,
+    before?: string | null | null
+  } | null,
+  hasMore?: boolean | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## selectWinner
+
+`formAbSetups.selectWinner`
+
+Select a form A/B setup winner. Select a winning variant for a form A/B setup by its version form ID. A winner can only be selected for an enabled (started) setup; selecting one concludes the test in favor of the chosen variant.
+
+**Risk:** `write`
+
+```ts
+await corsair.omnisend.api.formAbSetups.selectWinner({ abSetupID: '6650a1b2c3d4e5f6a7b8c9d4', versionFormID: '6650a1b2c3d4e5f6a7b8c9d2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `abSetupID` | `string` | Yes | Form A/B setup ID |
+| `versionFormID` | `string` | Yes | Winner version form ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Omnisend accepted the call; it answered with no body. |
+
+
+
+---
+
+## start
+
+`formAbSetups.start`
+
+Start a form A/B setup. Start a form A/B test by ID. Launches the A/B setup so its variants begin serving to visitors according to their weights, moving the setup to enabled status. Starting a form A/B setup that has already been started returns a conflict.
+
+**Risk:** `write`
+
+```ts
+await corsair.omnisend.api.formAbSetups.start({ abSetupID: '6650a1b2c3d4e5f6a7b8c9d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `abSetupID` | `string` | Yes | Form A/B setup ID |
+| `autoClose` | `object` | No | Optional auto-close policy applied when the test starts. Omit for a test that never closes automatically. |
+
+<AccordionGroup>
+<Accordion title="autoClose full type">
+
+```text
+{
+  endsAt?: string,
+  stopOnSignificance?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Omnisend accepted the call; it answered with no body. |
+
+
+
+---
+

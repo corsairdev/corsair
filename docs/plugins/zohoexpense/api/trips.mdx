@@ -1,0 +1,1007 @@
+---
+title: "Zoho Expense API: Trips"
+sidebarTitle: "Trips"
+description: "Zoho Expense API reference for Trips: 9 `zohoexpense.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Expense API reference](/plugins/zohoexpense/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approve
+
+`trips.approve`
+
+Approve a submitted trip request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohoexpense.api.trips.approve({ trip_id: '3888833000000114027', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trip_id` | `string` | Yes | Unique identifier of the trip. |
+| `organizationId` | `string` | Yes | ID of the organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## cancel
+
+`trips.cancel`
+
+Cancel a trip.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoexpense.api.trips.cancel({ trip_id: '3888833000000114027', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trip_id` | `string` | Yes | Unique identifier of the trip. |
+| `organizationId` | `string` | Yes | ID of the organization |
+| `comments` | `object[]` | No | List of comments associated with the trip. |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  description?: string,
+  commented_by_id?: string,
+  commented_by?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## close
+
+`trips.close`
+
+Close an approved trip.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoexpense.api.trips.close({ trip_id: '3888833000000114027', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trip_id` | `string` | Yes | Unique identifier of the trip. |
+| `organizationId` | `string` | Yes | ID of the organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`trips.create`
+
+Create a new trip.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoexpense.api.trips.create({ organizationId: '10001', travel_type: 'domestic', trip_name: 'Zylker Orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | ID of the organization |
+| `policy_id` | `string` | No | Unique ID of the policy applied to the trip request. |
+| `trip_name` | `string` | Yes | Name for the trip request. |
+| `travel_type` | `domestic \| international` | Yes | Whether the trip is an &lt;code&gt;international&lt;/code&gt; or &lt;code&gt;domestic&lt;/code&gt; trip. |
+| `destination_country_code` | `string` | No | Enter the two-letter alpha-2 country code for the trip's destination country (for example, US for the United States, AU for Australia).&lt;strong&gt; This field is required when &lt;code&gt;travel_type&lt;/code&gt; is set to &lt;code&gt;international&lt;/code&gt;&lt;/strong&gt;. |
+| `is_visa_required` | `boolean` | No | Indicates whether visa assistance is required for an international trip. Set this to true if the traveller requires assistance obtaining a visa for the destination country, or false otherwise. &lt;strong&gt;This field can only be specified when &lt;code&gt;travel_type&lt;/code&gt; is &lt;code&gt;international&lt;/code&gt;&lt;/strong&gt;. If provided for a domestic trip, it will be ignored. |
+| `business_purpose` | `string` | No | Purpose of the trip. |
+| `budget` | `object` | No | Budget amount for the trip. |
+| `other_travellers` | `object[]` | No | Co-travellers on the trip. |
+| `customer_id` | `string` | No | Unique ID of the customer associated with the trip. |
+| `project_id` | `string` | No | Unique ID of the project associated with the trip. |
+| `is_billable` | `boolean` | No | Whether the customer needs to be billed for the trip. |
+| `custom_fields` | `object[]` | No | Custom fields for the trip. |
+
+<AccordionGroup>
+<Accordion title="budget full type">
+
+```text
+{
+  amount: number,
+  currency_id: string,
+  exchange_rate?: number
+}
+```
+</Accordion>
+
+<Accordion title="other_travellers full type">
+
+```text
+{
+  user_id: number | string
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  customfield_id: number | string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `trip` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="trip full type">
+
+```text
+{
+  trip_id?: string | null,
+  travel_type?: string | null,
+  trip_name?: string | null,
+  destination_country_code?: string | null,
+  policy_id?: string | null,
+  policy_name?: string | null,
+  is_visa_required?: boolean | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  trip_number?: string | null,
+  business_purpose?: string | null,
+  departure?: string | null,
+  destination_country?: string | null,
+  destination_city?: string | null,
+  is_billable?: boolean | null,
+  customer_id?: string | null,
+  project_id?: string | null,
+  project_name?: string | null,
+  customer_name?: string | null,
+  budget?: {
+    amount?: number | null,
+    currency_id?: string | null,
+    exchange_rate?: number | null
+  } | null,
+  status?: string | null,
+  custom_fields?: {
+    customfield_id?: string | null,
+    data_type?: string | null,
+    is_active?: boolean | null,
+    is_mandatory?: boolean | null,
+    label?: string | null,
+    value?: string | null
+  }[] | null,
+  submitted_date?: string | null,
+  last_submitted_date?: string | null,
+  approved_date?: string | null,
+  approver_id?: string | null,
+  approver_name?: string | null,
+  approver_email?: string | null,
+  submitted_to_id?: string | null,
+  submitted_to_name?: string | null,
+  submitted_to_email?: string | null,
+  submitted_to_employee_no?: string | null,
+  submitted_to_department_name?: string | null,
+  submitted_by?: string | null,
+  submitter_name?: string | null,
+  submitter_email?: string | null,
+  submitter_employee_no?: string | null,
+  submitter_department_name?: string | null,
+  employee_number?: string | null,
+  department_id?: string | null,
+  department_name?: string | null,
+  next_approver_id?: string | null,
+  next_approver_email?: string | null,
+  next_approver_name?: string | null,
+  approver_employee_no?: string | null,
+  approver_department_name?: string | null,
+  previous_approver_id?: string | null,
+  previous_approver_name?: string | null,
+  previous_approver_email?: string | null,
+  previous_approver_employee_no?: string | null,
+  previous_approver_department_name?: string | null,
+  other_travellers?: {
+    user_id?: number | null
+  }[] | null,
+  itineraries?: {
+    itinerary_id?: string | number | null,
+    travel_mode?: string | null,
+    is_personal_travel?: boolean | null,
+    description?: string | null,
+    flight?: {
+      departure_airport_code?: string | null,
+      departure_date?: string | null,
+      arrival_airport_code?: string | null,
+      meal_type?: string | null,
+      seat_type?: string | null,
+      class?: string | null,
+      time_preference?: string | null
+    } | null,
+    car?: {
+      pick_up_location?: string | null,
+      pick_up_date?: string | null,
+      drop_off_location?: string | null,
+      drop_off_date?: string | null,
+      car_type?: string | null,
+      driver_type?: string | null
+    } | null,
+    bus?: {
+      departure_city?: string | null,
+      departure_date?: string | null,
+      arrival_city?: string | null
+    } | null,
+    train?: {
+      departure_city?: string | null,
+      departure_date?: string | null,
+      arrival_city?: string | null
+    } | null,
+    hotel?: {
+      check_in_date?: string | null,
+      check_out_date?: string | null,
+      city?: string | null
+    } | null,
+    ferry?: {
+      departure_city?: string | null,
+      departure_date?: string | null,
+      arrival_city?: string | null
+    } | null
+  }[] | null,
+  no_of_days?: number | null,
+  comments?: {
+    description?: string | null,
+    commented_by_id?: string | null,
+    commented_by?: string | null
+  }[] | null,
+  created_time?: string | null,
+  created_date?: string | null,
+  last_modified_time?: string | null,
+  documents?: {
+    file_name?: string | null,
+    file_size_formatted?: string | null,
+    attachment_order?: number | null,
+    document_id?: string | null
+  }[] | null,
+  created_by_id?: string | null,
+  created_by_name?: string | null,
+  user_id?: string | null,
+  user_name?: string | null,
+  user_email?: string | null,
+  created_by_email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`trips.delete`
+
+Delete a trip request. Approved, Closed and Cancelled trips cannot be deleted.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoexpense.api.trips.delete({ trip_id: '3888833000000114027', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trip_id` | `string` | Yes | Unique identifier of the trip. |
+| `organizationId` | `string` | Yes | ID of the organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`trips.get`
+
+Retrieve details of an existing trip.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoexpense.api.trips.get({ trip_id: '3888833000000114027', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trip_id` | `string` | Yes | Unique identifier of the trip. |
+| `organizationId` | `string` | Yes | ID of the organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `trip` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="trip full type">
+
+```text
+{
+  trip_id?: string | null,
+  travel_type?: string | null,
+  trip_name?: string | null,
+  destination_country_code?: string | null,
+  policy_id?: string | null,
+  policy_name?: string | null,
+  is_visa_required?: boolean | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  trip_number?: string | null,
+  business_purpose?: string | null,
+  departure?: string | null,
+  destination_country?: string | null,
+  destination_city?: string | null,
+  is_billable?: boolean | null,
+  customer_id?: string | null,
+  project_id?: string | null,
+  project_name?: string | null,
+  customer_name?: string | null,
+  budget?: {
+    amount?: number | null,
+    currency_id?: string | null,
+    exchange_rate?: number | null
+  } | null,
+  status?: string | null,
+  custom_fields?: {
+    customfield_id?: string | null,
+    data_type?: string | null,
+    is_active?: boolean | null,
+    is_mandatory?: boolean | null,
+    label?: string | null,
+    value?: string | null
+  }[] | null,
+  submitted_date?: string | null,
+  last_submitted_date?: string | null,
+  approved_date?: string | null,
+  approver_id?: string | null,
+  approver_name?: string | null,
+  approver_email?: string | null,
+  submitted_to_id?: string | null,
+  submitted_to_name?: string | null,
+  submitted_to_email?: string | null,
+  submitted_to_employee_no?: string | null,
+  submitted_to_department_name?: string | null,
+  submitted_by?: string | null,
+  submitter_name?: string | null,
+  submitter_email?: string | null,
+  submitter_employee_no?: string | null,
+  submitter_department_name?: string | null,
+  employee_number?: string | null,
+  department_id?: string | null,
+  department_name?: string | null,
+  next_approver_id?: string | null,
+  next_approver_email?: string | null,
+  next_approver_name?: string | null,
+  approver_employee_no?: string | null,
+  approver_department_name?: string | null,
+  previous_approver_id?: string | null,
+  previous_approver_name?: string | null,
+  previous_approver_email?: string | null,
+  previous_approver_employee_no?: string | null,
+  previous_approver_department_name?: string | null,
+  other_travellers?: {
+    user_id?: number | null
+  }[] | null,
+  itineraries?: {
+    itinerary_id?: string | number | null,
+    travel_mode?: string | null,
+    is_personal_travel?: boolean | null,
+    description?: string | null,
+    flight?: {
+      departure_airport_code?: string | null,
+      departure_date?: string | null,
+      arrival_airport_code?: string | null,
+      meal_type?: string | null,
+      seat_type?: string | null,
+      class?: string | null,
+      time_preference?: string | null
+    } | null,
+    car?: {
+      pick_up_location?: string | null,
+      pick_up_date?: string | null,
+      drop_off_location?: string | null,
+      drop_off_date?: string | null,
+      car_type?: string | null,
+      driver_type?: string | null
+    } | null,
+    bus?: {
+      departure_city?: string | null,
+      departure_date?: string | null,
+      arrival_city?: string | null
+    } | null,
+    train?: {
+      departure_city?: string | null,
+      departure_date?: string | null,
+      arrival_city?: string | null
+    } | null,
+    hotel?: {
+      check_in_date?: string | null,
+      check_out_date?: string | null,
+      city?: string | null
+    } | null,
+    ferry?: {
+      departure_city?: string | null,
+      departure_date?: string | null,
+      arrival_city?: string | null
+    } | null
+  }[] | null,
+  no_of_days?: number | null,
+  comments?: {
+    description?: string | null,
+    commented_by_id?: string | null,
+    commented_by?: string | null
+  }[] | null,
+  created_time?: string | null,
+  created_date?: string | null,
+  last_modified_time?: string | null,
+  documents?: {
+    file_name?: string | null,
+    file_size_formatted?: string | null,
+    attachment_order?: number | null,
+    document_id?: string | null
+  }[] | null,
+  created_by_id?: string | null,
+  created_by_name?: string | null,
+  user_id?: string | null,
+  user_name?: string | null,
+  user_email?: string | null,
+  created_by_email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`trips.list`
+
+List all existing trips.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoexpense.api.trips.list({ organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | ID of the organization |
+| `filter_by` | `object` | No | For filtering trips based on status. |
+| `page` | `number \| string` | No | Page number to be fetched. Default value is 1. |
+| `per_page` | `number \| string` | No | Number of records to be fetched per page. Default value is 200. |
+
+<AccordionGroup>
+<Accordion title="filter_by full type">
+
+```text
+{
+  Type.Trip%2CStatus.Submitted?: string,
+  Type.Trip%2CStatus.Approved?: string,
+  Type.Trip%2CStatus.Rejected?: string,
+  Type.Trip%2CStatus.Closed?: string,
+  Type.Trip%2CStatus.Cancelled?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `trips` | `object[] \| null` | No | — |
+| `page_context` | `object \| null` | No | Pagination and list context. |
+
+<AccordionGroup>
+<Accordion title="trips full type">
+
+```text
+{
+  trip_id?: string | null,
+  travel_type?: string | null,
+  trip_name?: string | null,
+  destination_country_code?: string | null,
+  policy_id?: string | null,
+  policy_name?: string | null,
+  is_visa_required?: boolean | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  trip_number?: string | null,
+  business_purpose?: string | null,
+  description?: string | null,
+  departure?: string | null,
+  destination_country?: string | null,
+  destination_city?: string | null,
+  is_billable?: boolean | null,
+  customer_id?: string | null,
+  project_id?: string | null,
+  project_name?: string | null,
+  customer_name?: string | null,
+  status?: string | null,
+  custom_fields?: {
+    customfield_id?: string | null,
+    data_type?: string | null,
+    is_active?: boolean | null,
+    is_mandatory?: boolean | null,
+    label?: string | null,
+    value?: string | null
+  }[] | null,
+  submitted_date?: string | null,
+  last_submitted_date?: string | null,
+  approved_date?: string | null,
+  approver_id?: string | null,
+  approver_name?: string | null,
+  approver_email?: string | null,
+  submitted_to_id?: string | null,
+  submitted_to_name?: string | null,
+  submitted_to_email?: string | null,
+  submitted_to_employee_no?: string | null,
+  submitted_to_department_name?: string | null,
+  submitted_by?: string | null,
+  submitter_name?: string | null,
+  submitter_email?: string | null,
+  submitter_employee_no?: string | null,
+  submitter_department_name?: string | null,
+  employee_number?: string | null,
+  department_id?: string | null,
+  department_name?: string | null,
+  next_approver_id?: string | null,
+  next_approver_email?: string | null,
+  next_approver_name?: string | null,
+  approver_employee_no?: string | null,
+  approver_department_name?: string | null,
+  previous_approver_id?: string | null,
+  previous_approver_name?: string | null,
+  previous_approver_email?: string | null,
+  previous_approver_employee_no?: string | null,
+  previous_approver_department_name?: string | null,
+  comments?: {
+    description?: string | null,
+    commented_by_id?: string | null,
+    commented_by?: string | null
+  }[] | null,
+  created_time?: string | null,
+  created_date?: string | null,
+  last_modified_time?: string | null,
+  created_by_id?: string | null,
+  created_by_name?: string | null,
+  created_by_email?: string | null,
+  user_id?: string | null,
+  user_name?: string | null,
+  user_email?: string | null,
+  user_employee_no?: string | null,
+  user_department_name?: string | null,
+  documents?: {
+    file_name?: string | null,
+    file_size_formatted?: string | null,
+    attachment_order?: number | null,
+    document_id?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page_context full type">
+
+```text
+{
+  page?: number | null,
+  per_page?: number | null,
+  has_more_page?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reject
+
+`trips.reject`
+
+Reject a submitted trip request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohoexpense.api.trips.reject({ trip_id: '3888833000000114027', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trip_id` | `string` | Yes | Unique identifier of the trip. |
+| `organizationId` | `string` | Yes | ID of the organization |
+| `comments` | `object[]` | No | List of comments associated with the trip. |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  description?: string,
+  commented_by_id?: string,
+  commented_by?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`trips.update`
+
+Update a trip. Include every itinerary ID you want to keep. Zoho permanently deletes omitted itineraries.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoexpense.api.trips.update({
+	organizationId: '10001',
+	trip_id: '16367000000073001',
+	itineraries: [{ itinerary_id: '16367000000083065', travel_mode: 'flight' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trip_id` | `string` | Yes | Unique identifier of the trip. |
+| `organizationId` | `string` | Yes | ID of the organization |
+| `policy_id` | `string` | No | Unique ID of the policy applied to the trip request. |
+| `trip_name` | `string` | No | Name for the trip request. |
+| `travel_type` | `domestic \| international` | No | Whether the trip is an &lt;code&gt;international&lt;/code&gt; or &lt;code&gt;domestic&lt;/code&gt; trip. |
+| `destination_country_code` | `string` | No | Enter the two-letter alpha-2 country code for the trip's destination country (for example, US for the United States, AU for Australia).&lt;strong&gt; This field is required when &lt;code&gt;travel_type&lt;/code&gt; is set to &lt;code&gt;international&lt;/code&gt;&lt;/strong&gt;. |
+| `is_visa_required` | `boolean` | No | Indicates whether visa assistance is required for an international trip. Set this to true if the traveller requires assistance obtaining a visa for the destination country, or false otherwise. &lt;strong&gt;This field can only be specified when &lt;code&gt;travel_type&lt;/code&gt; is &lt;code&gt;international&lt;/code&gt;&lt;/strong&gt;. If provided for a domestic trip, it will be ignored. |
+| `business_purpose` | `string` | No | Purpose of the trip. |
+| `budget` | `object` | No | Budget amount for the trip. |
+| `other_travellers` | `object[]` | No | Co-travellers on the trip. |
+| `customer_id` | `string` | No | Unique ID of the customer associated with the trip. |
+| `project_id` | `string` | No | Unique ID of the project associated with the trip. |
+| `is_billable` | `boolean` | No | Whether the customer needs to be billed for the trip. |
+| `custom_fields` | `object[]` | No | Custom fields for the trip. |
+| `itineraries` | `object[]` | Yes | A list of itineraries for the trip. &lt;ul&gt; &lt;li&gt;&lt;strong&gt;Delete an existing itinerary:&lt;/strong&gt; Remove it from the list. Any itinerary not included in the request will be permanently removed from the trip.&lt;/li&gt; &lt;li&gt;&lt;strong&gt;Add a new itinerary:&lt;/strong&gt; Include the new itinerary details in the list. The server will automatically create it as part of the trip.&lt;/li&gt; &lt;li&gt;&lt;strong&gt;Update an existing itinerary:&lt;/strong&gt; Include the itinerary with the fields you want to change. Only the provided fields will be updated; the rest will remain as they are.&lt;/li&gt; &lt;/ul&gt; Include all itineraries you want to retain in the trip. Not including an existing itinerary will result in its deletion. |
+
+<AccordionGroup>
+<Accordion title="budget full type">
+
+```text
+{
+  amount: number,
+  currency_id: string,
+  exchange_rate?: number
+}
+```
+</Accordion>
+
+<Accordion title="other_travellers full type">
+
+```text
+{
+  user_id: number | string
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  customfield_id: number | string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="itineraries full type">
+
+```text
+{
+  itinerary_id?: string | number | string,
+  travel_mode: flight | hotel | car | bus | train | ferry,
+  is_personal_travel?: boolean,
+  description?: string,
+  flight?: {
+    departure_airport_code: string,
+    departure_date: string,
+    arrival_airport_code: string,
+    meal_type?: avml | vgml | vlml | vjml | bbml | chml | dbml | blml | fpml | gfml | hnml | ksml | moml | lfml | lsml | nlml | lcml,
+    seat_type?: window | aisle | middle,
+    class?: none | first | economy | premium_economy | business,
+    time_preference?: morning | afternoon | evening | night
+  },
+  car?: {
+    pick_up_location: string,
+    pick_up_date: string,
+    drop_off_location: string,
+    drop_off_date: string,
+    car_type?: small | medium | large | estate | premium | people_carrier | suv,
+    driver_type?: not_available | available_free
+  },
+  bus?: {
+    departure_city: string,
+    departure_date: string,
+    arrival_city: string
+  },
+  train?: {
+    departure_city: string,
+    departure_date: string,
+    arrival_city: string
+  },
+  hotel?: {
+    check_in_date: string,
+    check_out_date: string,
+    city: string
+  },
+  ferry?: {
+    departure_city: string,
+    departure_date: string,
+    arrival_city: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `trip` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="trip full type">
+
+```text
+{
+  trip_id?: string | null,
+  travel_type?: string | null,
+  trip_name?: string | null,
+  destination_country_code?: string | null,
+  policy_id?: string | null,
+  policy_name?: string | null,
+  is_visa_required?: boolean | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  trip_number?: string | null,
+  business_purpose?: string | null,
+  departure?: string | null,
+  destination_country?: string | null,
+  destination_city?: string | null,
+  is_billable?: boolean | null,
+  customer_id?: string | null,
+  project_id?: string | null,
+  project_name?: string | null,
+  customer_name?: string | null,
+  budget?: {
+    amount?: number | null,
+    currency_id?: string | null,
+    exchange_rate?: number | null
+  } | null,
+  status?: string | null,
+  custom_fields?: {
+    customfield_id?: string | null,
+    data_type?: string | null,
+    is_active?: boolean | null,
+    is_mandatory?: boolean | null,
+    label?: string | null,
+    value?: string | null
+  }[] | null,
+  submitted_date?: string | null,
+  last_submitted_date?: string | null,
+  approved_date?: string | null,
+  approver_id?: string | null,
+  approver_name?: string | null,
+  approver_email?: string | null,
+  submitted_to_id?: string | null,
+  submitted_to_name?: string | null,
+  submitted_to_email?: string | null,
+  submitted_to_employee_no?: string | null,
+  submitted_to_department_name?: string | null,
+  submitted_by?: string | null,
+  submitter_name?: string | null,
+  submitter_email?: string | null,
+  submitter_employee_no?: string | null,
+  submitter_department_name?: string | null,
+  employee_number?: string | null,
+  department_id?: string | null,
+  department_name?: string | null,
+  next_approver_id?: string | null,
+  next_approver_email?: string | null,
+  next_approver_name?: string | null,
+  approver_employee_no?: string | null,
+  approver_department_name?: string | null,
+  previous_approver_id?: string | null,
+  previous_approver_name?: string | null,
+  previous_approver_email?: string | null,
+  previous_approver_employee_no?: string | null,
+  previous_approver_department_name?: string | null,
+  other_travellers?: {
+    user_id?: number | null
+  }[] | null,
+  itineraries?: {
+    itinerary_id?: string | number | null,
+    travel_mode?: string | null,
+    is_personal_travel?: boolean | null,
+    description?: string | null,
+    flight?: {
+      departure_airport_code?: string | null,
+      departure_date?: string | null,
+      arrival_airport_code?: string | null,
+      meal_type?: string | null,
+      seat_type?: string | null,
+      class?: string | null,
+      time_preference?: string | null
+    } | null,
+    car?: {
+      pick_up_location?: string | null,
+      pick_up_date?: string | null,
+      drop_off_location?: string | null,
+      drop_off_date?: string | null,
+      car_type?: string | null,
+      driver_type?: string | null
+    } | null,
+    bus?: {
+      departure_city?: string | null,
+      departure_date?: string | null,
+      arrival_city?: string | null
+    } | null,
+    train?: {
+      departure_city?: string | null,
+      departure_date?: string | null,
+      arrival_city?: string | null
+    } | null,
+    hotel?: {
+      check_in_date?: string | null,
+      check_out_date?: string | null,
+      city?: string | null
+    } | null,
+    ferry?: {
+      departure_city?: string | null,
+      departure_date?: string | null,
+      arrival_city?: string | null
+    } | null
+  }[] | null,
+  no_of_days?: number | null,
+  comments?: {
+    description?: string | null,
+    commented_by_id?: string | null,
+    commented_by?: string | null
+  }[] | null,
+  created_time?: string | null,
+  created_date?: string | null,
+  last_modified_time?: string | null,
+  documents?: {
+    file_name?: string | null,
+    file_size_formatted?: string | null,
+    attachment_order?: number | null,
+    document_id?: string | null
+  }[] | null,
+  created_by_id?: string | null,
+  created_by_name?: string | null,
+  user_id?: string | null,
+  user_name?: string | null,
+  user_email?: string | null,
+  created_by_email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

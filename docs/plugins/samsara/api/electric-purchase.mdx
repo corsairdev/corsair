@@ -1,0 +1,105 @@
+---
+title: "Samsara API: Electric Purchase"
+sidebarTitle: "Electric Purchase"
+description: "Samsara API reference for Electric Purchase: 1 `samsara.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`electricPurchase.create`
+
+Create an electric purchase transaction. Create an electric charging purchase transaction, measured in kilowatt hours. Rate limit: 100 requests/min. Token scope: Write Fuel Purchase (Fuel & Energy). Samsara marks this endpoint beta. Needs approval: its action (purchase) messages people, changes access, controls a vehicle, moves money or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.electricPurchase.create({
+	energyKilowattHours: '42.7',
+	transactionLocation: '350 Rhode Island St, San Francisco, CA 94103',
+	transactionPrice: { amount: '640.2', currency: 'usd' },
+	transactionReference: 'CP-88231',
+	transactionTime: '2026-10-12T08:41:05-07:00',
+	driverId: '1234',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount` | `object` | No | The amount of money discounted from the gross price of the charging transaction in the currency of the country where the transaction occurred. |
+| `driverId` | `string` | No | Samsara ID of the driver. |
+| `energyKilowattHours` | `string` | Yes | The amount of energy delivered in kilowatt hours, as a decimal string greater than 0. |
+| `merchantName` | `string` | No | Name of the charging network or operator. For example: ChargePoint, Electrify America. |
+| `source` | `string` | No | The integration provider. For example: Customer, ChargePoint Integration |
+| `transactionLocation` | `string` | Yes | The full street address of the charger, as it might be recognized by Google Maps (example: 1 De Haro St, San Francisco, CA 94107, United States). Alternatively, exact latitude/longitude can be provided (example: 40.748441, -73.985664). |
+| `transactionPrice` | `object` | Yes | The gross price of the charging transaction in the currency of the country where the transaction occurred. |
+| `transactionReference` | `string` | Yes | The charging transaction reference. This is the transaction identifier, such as the receipt or charging session number. |
+| `transactionTime` | `string` | Yes | The time of the charging transaction in RFC 3339 format. Timezone must be specified. For example, 2022-07-13T14:20:50.52-07:00 is a time in Pacific Daylight Time. |
+| `vehicleId` | `string` | No | Samsara ID of the vehicle that was charged. |
+
+<AccordionGroup>
+<Accordion title="discount full type">
+
+```text
+{
+  amount: string,
+  currency: usd | gbp | cad | eur | chf | mxn
+}
+```
+</Accordion>
+
+<Accordion title="transactionPrice full type">
+
+```text
+{
+  amount: string,
+  currency: usd | gbp | cad | eur | chf | mxn
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The electric charging purchase transaction that was created. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  discount?: {
+    amount?: string | number | null,
+    currency?: string | null
+  } | null,
+  driverId?: string | number | null,
+  energyKilowattHours?: string | number | null,
+  id?: string | number | null,
+  merchantName?: string | number | null,
+  source?: string | number | null,
+  transactionLocation?: string | number | null,
+  transactionPrice?: {
+    amount?: string | number | null,
+    currency?: string | null
+  } | null,
+  transactionReference?: string | number | null,
+  transactionTime?: string | number | null,
+  vehicleId?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,164 @@
+---
+title: "Files.com API: Group Users"
+sidebarTitle: "Group Users"
+description: "Files.com API reference for Group Users: 4 `filescom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Files.com API reference](/plugins/filescom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`groupUsers.create`
+
+Create Group User (POST /api/rest/v1/group_users).
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.groupUsers.create({ group_id: 1, user_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number` | Yes | Group ID to add user to. |
+| `user_id` | `number` | Yes | User ID to add to group. |
+| `admin` | `boolean` | No | Is the user a group administrator? |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_name` | `string \| null` | No | Group name |
+| `group_id` | `number \| null` | No | Group ID |
+| `user_id` | `number \| null` | No | User ID |
+| `admin` | `boolean \| null` | No | Is this user an administrator of this group? |
+| `username` | `string \| null` | No | Username of the user |
+
+
+
+---
+
+## delete
+
+`groupUsers.delete`
+
+Delete Group User (DELETE /api/rest/v1/group_users/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.filescom.api.groupUsers.delete({ id: 1, group_id: 1, user_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Group User ID. |
+| `group_id` | `number` | Yes | Group ID from which to remove user. |
+| `user_id` | `number` | Yes | User ID to remove from group. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`groupUsers.list`
+
+List Group Users (GET /api/rest/v1/group_users).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.groupUsers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+| `group_id` | `number` | No | Group ID. If provided, returns memberships of this group. Requires a Site Administrator, a Read-only Administrator, a Workspace Administrator for the group's workspace, or a Group Administrator of this group. |
+| `user_id` | `number` | No | User ID. If provided, will return group_users of this user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  group_name?: string | null,
+  group_id?: number | null,
+  user_id?: number | null,
+  admin?: boolean | null,
+  username?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`groupUsers.update`
+
+Update Group User (PATCH /api/rest/v1/group_users/&#123;id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.groupUsers.update({ id: 1, group_id: 1, user_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Group User ID. |
+| `group_id` | `number` | Yes | Group ID to add user to. |
+| `user_id` | `number` | Yes | User ID to add to group. |
+| `admin` | `boolean` | No | Is the user a group administrator? |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_name` | `string \| null` | No | Group name |
+| `group_id` | `number \| null` | No | Group ID |
+| `user_id` | `number \| null` | No | User ID |
+| `admin` | `boolean \| null` | No | Is this user an administrator of this group? |
+| `username` | `string \| null` | No | Username of the user |
+
+
+
+---
+

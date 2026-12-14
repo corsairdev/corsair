@@ -1,0 +1,140 @@
+---
+title: "SignNow API: Merchant Accounts"
+sidebarTitle: "Merchant Accounts"
+description: "SignNow API reference for Merchant Accounts: 3 `signnow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SignNow API reference](/plugins/signnow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`merchantAccounts.create`
+
+Connect to personal merchant account.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.merchantAccounts.create({ account_name: 'My Stripe', account_type: 'Stripe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency` | `string` | No | The currency used for recipient transactions. |
+| `secure_key` | `string` | No | Secure API key (secret) given by Stripe. Required if `account_type` is `Stripe`. |
+| `account_name` | `string` | Yes | Name of the new merchant account. |
+| `account_type` | `string` | Yes | The type of payment service. Allowed values: `Stripe`, `StripeConnect`. |
+| `publishable_key` | `string` | No | Publishable API key given by Stripe. Required if `account_type` is `Stripe`. |
+| `display_ach_form` | `boolean` | No | Deprecated. Boolean indicating whether to display the ACH payment form by Stripe. If `account_type` is `Stripe`, the only accepted value is `false`. Omit this parameter. |
+| `display_credit_card_form` | `boolean` | No | Boolean indicating whether to display the credit card form by Stripe. Required if `account_type` is `Stripe`, and the only accepted value is `true`. Other account types ignore this parameter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Connected merchant account. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`merchantAccounts.delete`
+
+Delete personal merchant account.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.signnow.api.merchantAccounts.delete({ merchant_account_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchant_account_id` | `any` | Yes | ID of the connected payment account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SignNow accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`merchantAccounts.get`
+
+Get personal merchant account.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.merchantAccounts.get({ merchant_account_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchant_account_id` | `any` | Yes | ID of the connected payment account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Personal merchant account. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  active?: boolean | null,
+  created?: number | null,
+  updated?: number | null,
+  currency?: string | null,
+  secure_key?: string | null,
+  entity_type?: string | null,
+  currency_name?: string | null,
+  merchant_type?: string | null,
+  publishable_key?: string | null,
+  display_ach_form?: boolean | null,
+  merchant_account_name?: string | null,
+  display_credit_card_form?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

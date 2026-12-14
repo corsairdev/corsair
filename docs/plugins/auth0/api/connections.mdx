@@ -1,0 +1,2134 @@
+---
+title: "Auth0 API: Connections"
+sidebarTitle: "Connections"
+description: "Auth0 API reference for Connections: 30 `auth0.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Auth0 API reference](/plugins/auth0/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clients.list
+
+`connections.clients.list`
+
+Get enabled clients for a connection.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.connections.clients.list({ id: 'con_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the connection for which enabled clients are to be retrieved |
+| `take` | `number` | No | Number of results per page. Defaults to 50. |
+| `from` | `string` | No | Optional Id from which to start selection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clients` | `object[] \| null` | No | Clients for which the connection is enabled |
+| `next` | `string \| null` | No | Encoded next token |
+
+<AccordionGroup>
+<Accordion title="clients full type">
+
+```text
+{
+  client_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## clients.update
+
+`connections.clients.update`
+
+Update enabled clients for a connection.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.connections.clients.update({
+	id: 'con_1234567890abcdef',
+	body: [{ client_id: 'm8DAxghyfE0KdpzogfXgMSxrkCSdKVEF', status: true }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the connection to modify |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  client_id: string,
+  status: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`connections.create`
+
+Create a connection (POST /connections).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.auth0.api.connections.create({ name: 'customer-support', strategy: 'ad' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the connection. Must start and end with an alphanumeric character and can only contain alphanumeric characters and '-'. Max length 128 |
+| `display_name` | `string` | No | Connection name used in the new universal login experience |
+| `strategy` | `ad \| adfs \| amazon \| apple \| dropbox \| bitbucket \| auth0-oidc \| auth0 \| baidu \| bitly \| box \| custom \| daccount \| dwolla \| email \| evernote-sandbox \| evernote \| exact \| facebook \| fitbit \| github \| google-apps \| google-oauth2 \| instagram \| ip \| line \| linkedin \| oauth1 \| oauth2 \| office365 \| oidc \| okta \| paypal \| paypal-sandbox \| pingfederate \| planningcenter \| salesforce-community \| salesforce-sandbox \| salesforce \| samlp \| sharepoint \| shopify \| shop \| sms \| soundcloud \| thirtysevensignals \| twitter \| untappd \| vkontakte \| waad \| weibo \| windowslive \| wordpress \| yahoo \| yandex \| notion-mcp \| asana \| atlassian \| cloudflare-mcp \| gitlab \| hubspot-mcp \| linear-mcp \| sentry-mcp \| slack` | Yes | The identity provider identifier for the connection |
+| `options` | `object` | No | The connection's options (depend on the connection strategy) |
+| `enabled_clients` | `string[]` | No | Use of this property is NOT RECOMMENDED. Use the PATCH /v2/connections/&#123;id&#125;/clients endpoint to enable the connection for a set of clients. |
+| `is_domain_connection` | `boolean` | No | &lt;code&gt;true&lt;/code&gt; promotes to a domain-level connection so that third-party applications can use it. &lt;code&gt;false&lt;/code&gt; does not promote the connection, so only first-party applications with the connection enabled can use it. (Defaults to &lt;code&gt;false&lt;/code&gt;.) |
+| `show_as_button` | `boolean` | No | Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. (Defaults to &lt;code&gt;false&lt;/code&gt;.) |
+| `realms` | `string[]` | No | Defines the realms for which the connection will be used (ie: email domains). If the array is empty or the property is not specified, the connection name will be added as realm. |
+| `metadata` | `Record<string, string \| null>` | No | Metadata associated with the connection in the form of an object with string values (max 255 chars). Maximum of 10 metadata properties allowed. |
+| `authentication` | `object` | No | Configure the purpose of a connection to be used for authentication during login. |
+| `connected_accounts` | `object` | No | Configure the purpose of a connection to be used for connected accounts and Token Vault. |
+| `cross_app_access_requesting_app` | `object` | No | Configure the connection to be used as a Requesting Application for Cross App Access. |
+| `cross_app_access_resource_app` | `object` | No | Cross App Access - Resource App settings that apply to this connection. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  validation?: {
+    username?: {
+      min: number,
+      max: number
+    } | null
+  } | null,
+  non_persistent_attrs?: string[] | null,
+  precedence?: (email | phone_number | username)[],
+  attributes?: {
+    email?: {
+      identifier?: {
+        active?: boolean,
+        default_method?: password | email_otp
+      },
+      unique?: boolean,
+      profile_required?: boolean,
+      verification_method?: link | otp,
+      signup?: {
+        status?: required | optional | inactive,
+        verification?: {
+          active?: boolean
+        }
+      }
+    },
+    phone_number?: {
+      identifier?: {
+        active?: boolean,
+        default_method?: password | phone_otp
+      },
+      profile_required?: boolean,
+      signup?: {
+        status?: required | optional | inactive,
+        verification?: {
+          active?: boolean
+        }
+      }
+    },
+    username?: {
+      identifier?: {
+        active?: boolean
+      },
+      profile_required?: boolean,
+      signup?: {
+        status?: required | optional | inactive
+      },
+      validation?: {
+        min_length?: number,
+        max_length?: number,
+        allowed_types?: {
+          email?: boolean,
+          phone_number?: boolean
+        }
+      }
+    }
+  },
+  enable_script_context?: boolean,
+  enabledDatabaseCustomization?: boolean,
+  import_mode?: boolean,
+  configuration?: Record<string, string | null> | null,
+  customScripts?: {
+    login?: string,
+    get_user?: string,
+    delete?: string,
+    change_password?: string,
+    verify?: string,
+    create?: string,
+    change_username?: string,
+    change_email?: string,
+    change_phone_number?: string
+  },
+  otp_settings?: {
+    email?: {
+      otp_length?: number,
+      otp_expiry?: number
+    },
+    phone?: {
+      otp_length?: number,
+      otp_expiry?: number
+    }
+  },
+  authentication_methods?: {
+    password?: {
+      enabled?: boolean,
+      api_behavior?: required | optional,
+      signup_behavior?: allow | block
+    },
+    passkey?: {
+      enabled?: boolean,
+      signup_behavior?: allow | block
+    },
+    email_otp?: {
+      enabled?: boolean
+    },
+    phone_otp?: {
+      enabled?: boolean
+    }
+  } | null,
+  passkey_options?: {
+    challenge_ui?: both | autofill | button,
+    progressive_enrollment_enabled?: boolean,
+    local_enrollment_enabled?: boolean
+  } | null,
+  passwordPolicy?: none | low | fair | good | excellent | null,
+  password_complexity_options?: {
+    min_length?: number
+  } | null,
+  password_history?: {
+    enable: boolean,
+    size?: number
+  } | null,
+  password_no_personal_info?: {
+    enable: boolean
+  } | null,
+  password_dictionary?: {
+    enable: boolean,
+    dictionary?: string[]
+  } | null,
+  api_enable_users?: boolean,
+  api_enable_groups?: boolean,
+  basic_profile?: boolean,
+  ext_admin?: boolean,
+  ext_is_suspended?: boolean,
+  ext_agreed_terms?: boolean,
+  ext_groups?: boolean,
+  ext_assigned_plans?: boolean,
+  ext_profile?: boolean,
+  disable_self_service_change_password?: boolean,
+  upstream_params?: Record<string, {
+    alias?: acr_values | audience | client_id | display | id_token_hint | login_hint | max_age | prompt | resource | response_mode | response_type | ui_locales
+  } | {
+    value?: string
+  }> | null,
+  set_user_root_attributes?: on_each_login | on_first_login | never_on_login,
+  gateway_authentication?: {
+    method: string,
+    subject?: string,
+    audience: string,
+    secret: string,
+    secret_base64_encoded?: boolean
+  } | null,
+  password_options?: {
+    complexity?: {
+      min_length?: number,
+      character_types?: (uppercase | lowercase | number | special)[],
+      character_type_rule?: all | three_of_four,
+      identical_characters?: allow | block,
+      sequential_characters?: allow | block,
+      max_length_exceeded?: truncate | error
+    },
+    dictionary?: {
+      active?: boolean,
+      custom?: string[],
+      match_type?: exact | substring,
+      default?: en_10k | en_100k
+    },
+    history?: {
+      active?: boolean,
+      size?: number
+    },
+    profile_data?: {
+      active?: boolean,
+      blocked_fields?: string[]
+    }
+  },
+  assertion_decryption_settings?: {
+    algorithm_profile: v2026-1,
+    algorithm_exceptions?: string[]
+  },
+  id_token_signed_response_algs?: (ES256 | ES384 | PS256 | PS384 | RS256 | RS384 | RS512)[] | null,
+  dpop_signing_alg?: ES256 | ES384 | ES512 | Ed25519,
+  id_token_encrypted_response_alg?: RSA-OAEP-256 | RSA-OAEP-384 | RSA-OAEP-512 | ECDH-ES | ECDH-ES+A128KW | ECDH-ES+A192KW | ECDH-ES+A256KW,
+  id_token_encrypted_response_encs?: (A128CBC-HS256 | A192CBC-HS384 | A256CBC-HS512 | A128GCM | A192GCM | A256GCM)[],
+  enable_pushed_authorization_requests?: boolean,
+  pushed_authorization_request_endpoint?: string,
+  token_endpoint_auth_method?: client_secret_post | private_key_jwt | null,
+  token_endpoint_auth_signing_alg?: ES256 | ES384 | PS256 | PS384 | RS256 | RS384 | RS512 | null,
+  token_endpoint_jwtca_aud_format?: issuer | token_endpoint,
+  id_token_session_expiry_supported?: boolean,
+  useOauthSpecScope?: boolean,
+  client_id?: string | null,
+  allowed_audiences?: string[] | null,
+  discovery_url?: string | null,
+  oidc_metadata?: {
+    issuer?: string,
+    authorization_endpoint?: string,
+    token_endpoint?: string,
+    userinfo_endpoint?: string,
+    jwks_uri?: string,
+    registration_endpoint?: string,
+    scopes_supported?: string[] | null,
+    response_modes_supported?: string[],
+    response_types_supported?: string[],
+    grant_types_supported?: string[],
+    acr_values_supported?: string[],
+    subject_types_supported?: string[] | null,
+    id_token_signing_alg_values_supported?: string[],
+    id_token_encryption_alg_values_supported?: string[],
+    id_token_encryption_enc_values_supported?: string[],
+    userinfo_signing_alg_values_supported?: string[],
+    userinfo_encryption_alg_values_supported?: string[],
+    userinfo_encryption_enc_values_supported?: string[],
+    request_object_signing_alg_values_supported?: string[],
+    request_object_encryption_alg_values_supported?: string[],
+    request_object_encryption_enc_values_supported?: string[],
+    token_endpoint_auth_methods_supported?: string[],
+    token_endpoint_auth_signing_alg_values_supported?: string[],
+    display_values_supported?: string[],
+    claim_types_supported?: string[],
+    claims_supported?: string[],
+    service_documentation?: string,
+    claims_locales_supported?: string[],
+    ui_locales_supported?: string[],
+    claims_parameter_supported?: boolean,
+    request_parameter_supported?: boolean,
+    request_uri_parameter_supported?: boolean,
+    require_request_uri_registration?: boolean,
+    op_policy_uri?: string,
+    op_tos_uri?: string,
+    end_session_endpoint?: string,
+    pushed_authorization_request_endpoint?: string,
+    require_pushed_authorization_requests?: boolean,
+    dpop_signing_alg_values_supported?: string[]
+  } | null,
+  thumbprints?: string[],
+  thumbprints_sha384?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="authentication full type">
+
+```text
+{
+  active: boolean
+}
+```
+</Accordion>
+
+<Accordion title="connected_accounts full type">
+
+```text
+{
+  active: boolean,
+  cross_app_access?: boolean,
+  allow_missing_user_id?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="cross_app_access_requesting_app full type">
+
+```text
+{
+  active: boolean
+}
+```
+</Accordion>
+
+<Accordion title="cross_app_access_resource_app full type">
+
+```text
+{
+  status: enabled | disabled
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the connection |
+| `display_name` | `string \| null` | No | Connection name used in login screen |
+| `options` | `object \| null` | No | In order to return options in the response, the `read:connections_options` scope must be present |
+| `id` | `string \| null` | No | The connection's identifier |
+| `strategy` | `string \| null` | No | The type of the connection, related to the identity provider |
+| `realms` | `string[] \| null` | No | Defines the realms for which the connection will be used (ie: email domains). If the array is empty or the property is not specified, the connection name will be added as realm. |
+| `enabled_clients` | `string[] \| null` | No | DEPRECATED property. Use the GET /connections/:id/clients endpoint to get the ids of the clients for which the connection is enabled |
+| `is_domain_connection` | `boolean \| null` | No | True if the connection is domain level |
+| `show_as_button` | `boolean \| null` | No | Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. |
+| `metadata` | `Record<string, string \| null> \| null` | No | Metadata associated with the connection in the form of an object with string values (max 255 chars). Maximum of 10 metadata properties allowed. |
+| `authentication` | `object \| null` | No | Configure the purpose of a connection to be used for authentication during login. |
+| `connected_accounts` | `object \| null` | No | Configure the purpose of a connection to be used for connected accounts and Token Vault. |
+| `cross_app_access_requesting_app` | `object \| null` | No | Configure the connection to be used as a Requesting Application for Cross App Access. |
+| `cross_app_access_resource_app` | `object \| null` | No | Cross App Access - Resource App settings that apply to this connection. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="authentication full type">
+
+```text
+{
+  active?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="connected_accounts full type">
+
+```text
+{
+  active?: boolean | null,
+  cross_app_access?: boolean | null,
+  allow_missing_user_id?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cross_app_access_requesting_app full type">
+
+```text
+{
+  active?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cross_app_access_resource_app full type">
+
+```text
+{
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`connections.delete`
+
+Delete a connection (DELETE /connections/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.connections.delete({ id: 'con_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the connection to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## directoryProvisioning.create
+
+`connections.directoryProvisioning.create`
+
+Create a directory provisioning configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.connections.directoryProvisioning.create({ id: 'con_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the connection to create its directory provisioning configuration |
+| `mapping` | `object[]` | No | The mapping between Auth0 and IDP user attributes |
+| `synchronize_automatically` | `boolean` | No | Whether periodic automatic synchronization is enabled |
+| `synchronize_groups` | `all \| off \| selected` | No | Group synchronization configuration |
+
+<AccordionGroup>
+<Accordion title="mapping full type">
+
+```text
+{
+  auth0: string,
+  idp: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string \| null` | No | The connection's identifier |
+| `connection_name` | `string \| null` | No | The connection's name |
+| `strategy` | `string \| null` | No | The connection's strategy |
+| `mapping` | `object[] \| null` | No | The mapping between Auth0 and IDP user attributes |
+| `synchronize_automatically` | `boolean \| null` | No | Whether periodic automatic synchronization is enabled |
+| `synchronize_groups` | `string \| null` | No | Group synchronization configuration |
+| `created_at` | `string \| null` | No | The timestamp at which the directory provisioning configuration was created |
+| `updated_at` | `string \| null` | No | The timestamp at which the directory provisioning configuration was last updated |
+| `last_synchronization_at` | `string \| null` | No | The timestamp at which the connection was last synchronized |
+| `last_synchronization_status` | `string \| null` | No | The status of the last synchronization |
+| `last_synchronization_error` | `string \| null` | No | The error message of the last synchronization, if any |
+
+<AccordionGroup>
+<Accordion title="mapping full type">
+
+```text
+{
+  auth0?: string | null,
+  idp?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## directoryProvisioning.delete
+
+`connections.directoryProvisioning.delete`
+
+Delete a directory provisioning configuration.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.connections.directoryProvisioning.delete({ id: 'con_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the connection to delete its directory provisioning configuration |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## directoryProvisioning.get
+
+`connections.directoryProvisioning.get`
+
+Get a directory provisioning configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.connections.directoryProvisioning.get({ id: 'con_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the connection to retrieve its directory provisioning configuration |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string \| null` | No | The connection's identifier |
+| `connection_name` | `string \| null` | No | The connection's name |
+| `strategy` | `string \| null` | No | The connection's strategy |
+| `mapping` | `object[] \| null` | No | The mapping between Auth0 and IDP user attributes |
+| `synchronize_automatically` | `boolean \| null` | No | Whether periodic automatic synchronization is enabled |
+| `synchronize_groups` | `string \| null` | No | Group synchronization configuration |
+| `created_at` | `string \| null` | No | The timestamp at which the directory provisioning configuration was created |
+| `updated_at` | `string \| null` | No | The timestamp at which the directory provisioning configuration was last updated |
+| `last_synchronization_at` | `string \| null` | No | The timestamp at which the connection was last synchronized |
+| `last_synchronization_status` | `string \| null` | No | The status of the last synchronization |
+| `last_synchronization_error` | `string \| null` | No | The error message of the last synchronization, if any |
+
+<AccordionGroup>
+<Accordion title="mapping full type">
+
+```text
+{
+  auth0?: string | null,
+  idp?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## directoryProvisioning.update
+
+`connections.directoryProvisioning.update`
+
+Patch a directory provisioning configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.connections.directoryProvisioning.update({ id: 'con_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the connection to create its directory provisioning configuration |
+| `mapping` | `object[]` | No | The mapping between Auth0 and IDP user attributes |
+| `synchronize_automatically` | `boolean` | No | Whether periodic automatic synchronization is enabled |
+| `synchronize_groups` | `all \| off \| selected` | No | Group synchronization configuration |
+
+<AccordionGroup>
+<Accordion title="mapping full type">
+
+```text
+{
+  auth0: string,
+  idp: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string \| null` | No | The connection's identifier |
+| `connection_name` | `string \| null` | No | The connection's name |
+| `strategy` | `string \| null` | No | The connection's strategy |
+| `mapping` | `object[] \| null` | No | The mapping between Auth0 and IDP user attributes |
+| `synchronize_automatically` | `boolean \| null` | No | Whether periodic automatic synchronization is enabled |
+| `synchronize_groups` | `string \| null` | No | Group synchronization configuration |
+| `created_at` | `string \| null` | No | The timestamp at which the directory provisioning configuration was created |
+| `updated_at` | `string \| null` | No | The timestamp at which the directory provisioning configuration was last updated |
+| `last_synchronization_at` | `string \| null` | No | The timestamp at which the connection was last synchronized |
+| `last_synchronization_status` | `string \| null` | No | The status of the last synchronization |
+| `last_synchronization_error` | `string \| null` | No | The error message of the last synchronization, if any |
+
+<AccordionGroup>
+<Accordion title="mapping full type">
+
+```text
+{
+  auth0?: string | null,
+  idp?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## directoryProvisioningDefaultMapping.get
+
+`connections.directoryProvisioningDefaultMapping.get`
+
+Get a connection's default directory provisioning attribute mapping.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.connections.directoryProvisioningDefaultMapping.get({ id: 'con_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the connection to retrieve its directory provisioning configuration |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mapping` | `object[] \| null` | No | The mapping between Auth0 and IDP user attributes |
+
+<AccordionGroup>
+<Accordion title="mapping full type">
+
+```text
+{
+  auth0?: string | null,
+  idp?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## directoryProvisioningSynchronizations.create
+
+`connections.directoryProvisioningSynchronizations.create`
+
+Request an on-demand synchronization of the directory.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.connections.directoryProvisioningSynchronizations.create({ id: 'con_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the connection to trigger synchronization for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string \| null` | No | The connection's identifier |
+| `synchronization_id` | `string \| null` | No | The synchronization's identifier |
+| `status` | `string \| null` | No | The synchronization status |
+
+
+
+---
+
+## directoryProvisioningSynchronizedGroups.create
+
+`connections.directoryProvisioningSynchronizedGroups.create`
+
+Add synchronized group selections to a directory provisioning configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.connections.directoryProvisioningSynchronizedGroups.create({
+	id: 'con_0000000000000001',
+	groups: [{ id: '00g1abcdEFGH12ijk3l5' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the connection to add synchronized groups to |
+| `groups` | `object[]` | Yes | Array of Google Workspace Directory group objects to synchronize. |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  email?: string,
+  direct_members_count?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## directoryProvisioningSynchronizedGroups.deleteMany
+
+`connections.directoryProvisioningSynchronizedGroups.deleteMany`
+
+Delete synchronized group selections for a directory provisioning configuration.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.connections.directoryProvisioningSynchronizedGroups.deleteMany({
+	id: 'con_0000000000000001',
+	groups: [{ id: '00g1abcdEFGH12ijk3l5' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the connection to delete synchronized group selections for |
+| `groups` | `object[]` | Yes | Array of groups to remove from the selection set. |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## directoryProvisioningSynchronizedGroups.list
+
+`connections.directoryProvisioningSynchronizedGroups.list`
+
+Get synchronized groups for a directory provisioning configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.connections.directoryProvisioningSynchronizedGroups.list({ id: 'con_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the connection to list synchronized groups for. |
+| `from` | `string` | No | Optional Id from which to start selection. |
+| `take` | `number` | No | Number of results per page. Defaults to 50. |
+| `q` | `string` | No | Query in &lt;a target='_new' href ='https://lucene.apache.org/core/2_9_4/queryparsersyntax.html'&gt;Lucene query string syntax&lt;/a&gt;. Only prefix search on "name" or "email" fields are allowed, with a single wildcard suffix. Operators, modifiers, and groupings are not allowed. Terms are treated as case-insensitive. Example query: "name:engineering*". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object[] \| null` | No | Array of Google Workspace group ids configured for synchronization. |
+| `next` | `string \| null` | No | The cursor to be used as the "from" query parameter for the next page of results. |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  email?: string | null,
+  direct_members_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## directoryProvisioningSynchronizedGroups.replace
+
+`connections.directoryProvisioningSynchronizedGroups.replace`
+
+Create or replace synchronized group selections for a directory provisioning configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.connections.directoryProvisioningSynchronizedGroups.replace({
+	id: 'con_0000000000000001',
+	groups: [{ id: '00g1abcdEFGH12ijk3l5' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the connection to create or replace synchronized groups for |
+| `groups` | `object[]` | Yes | Array of Google Workspace Directory group objects to synchronize. |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  email?: string,
+  direct_members_count?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`connections.get`
+
+Get a connection (GET /connections/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.connections.get({ id: 'con_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the connection to retrieve |
+| `fields` | `string` | No | A comma separated list of fields to include or exclude (depending on include_fields) from the result, empty to retrieve all fields |
+| `include_fields` | `boolean` | No | &lt;code&gt;true&lt;/code&gt; if the fields specified are to be included in the result, &lt;code&gt;false&lt;/code&gt; otherwise (defaults to &lt;code&gt;true&lt;/code&gt;) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the connection |
+| `display_name` | `string \| null` | No | Connection name used in login screen |
+| `options` | `object \| null` | No | In order to return options in the response, the `read:connections_options` scope must be present |
+| `id` | `string \| null` | No | The connection's identifier |
+| `strategy` | `string \| null` | No | The type of the connection, related to the identity provider |
+| `realms` | `string[] \| null` | No | Defines the realms for which the connection will be used (ie: email domains). If the array is empty or the property is not specified, the connection name will be added as realm. |
+| `enabled_clients` | `string[] \| null` | No | DEPRECATED property. Use the GET /connections/:id/clients endpoint to get the ids of the clients for which the connection is enabled |
+| `is_domain_connection` | `boolean \| null` | No | True if the connection is domain level |
+| `show_as_button` | `boolean \| null` | No | Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. |
+| `metadata` | `Record<string, string \| null> \| null` | No | Metadata associated with the connection in the form of an object with string values (max 255 chars). Maximum of 10 metadata properties allowed. |
+| `authentication` | `object \| null` | No | Configure the purpose of a connection to be used for authentication during login. |
+| `connected_accounts` | `object \| null` | No | Configure the purpose of a connection to be used for connected accounts and Token Vault. |
+| `cross_app_access_requesting_app` | `object \| null` | No | Configure the connection to be used as a Requesting Application for Cross App Access. |
+| `cross_app_access_resource_app` | `object \| null` | No | Cross App Access - Resource App settings that apply to this connection. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="authentication full type">
+
+```text
+{
+  active?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="connected_accounts full type">
+
+```text
+{
+  active?: boolean | null,
+  cross_app_access?: boolean | null,
+  allow_missing_user_id?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cross_app_access_requesting_app full type">
+
+```text
+{
+  active?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cross_app_access_resource_app full type">
+
+```text
+{
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatus
+
+`connections.getStatus`
+
+Check connection status.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.connections.getStatus({ id: 'con_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the connection to check |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## keys.create
+
+`connections.keys.create`
+
+Create connection keys.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.connections.keys.create({ id: 'con_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the connection |
+| `key_use` | `encryption \| signing` | No | Key use, whether for encryption or signing |
+| `signing_alg` | `RS256 \| RS384 \| RS512 \| PS256 \| PS384 \| ES256 \| ES384` | No | Selected Signing Algorithm. Only applicable when key_use is "signing". |
+| `encryption_alg` | `RSA-OAEP-256 \| RSA-OAEP-384 \| RSA-OAEP-512 \| ECDH-ES \| ECDH-ES+A128KW \| ECDH-ES+A192KW \| ECDH-ES+A256KW` | No | Key-management algorithm the upstream IdP uses to encrypt the ID token. Also the algorithm of the encryption keys Auth0 creates or rotates when no algorithm is selected. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  kid?: string | null,
+  cert?: string | null,
+  pkcs?: string | null,
+  current?: boolean | null,
+  next?: boolean | null,
+  current_since?: string | null,
+  fingerprint?: string | null,
+  thumbprint?: string | null,
+  algorithm?: string | null,
+  key_use?: string | null,
+  subject_dn?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## keys.get
+
+`connections.keys.get`
+
+Get connection keys (GET /connections/&#123;id&#125;/keys).
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.connections.keys.get({ id: 'con_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the connection |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  kid?: string | null,
+  cert?: string | null,
+  pkcs?: string | null,
+  current?: boolean | null,
+  next?: boolean | null,
+  previous?: boolean | null,
+  current_since?: string | null,
+  fingerprint?: string | null,
+  thumbprint?: string | null,
+  algorithm?: string | null,
+  key_use?: string | null,
+  subject_dn?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## keys.rotate
+
+`connections.keys.rotate`
+
+Rotate connection keys.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.auth0.api.connections.keys.rotate({ id: 'con_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the connection |
+| `key_use` | `encryption \| signing` | No | Key use, whether for encryption or signing |
+| `signing_alg` | `RS256 \| RS384 \| RS512 \| PS256 \| PS384 \| ES256 \| ES384` | No | Selected Signing Algorithm. Only applicable when key_use is "signing". |
+| `encryption_alg` | `RSA-OAEP-256 \| RSA-OAEP-384 \| RSA-OAEP-512 \| ECDH-ES \| ECDH-ES+A128KW \| ECDH-ES+A192KW \| ECDH-ES+A256KW` | No | Key-management algorithm the upstream IdP uses to encrypt the ID token. Also the algorithm of the encryption keys Auth0 creates or rotates when no algorithm is selected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kid` | `string \| null` | No | The key id of the signing or encryption key |
+| `cert` | `string \| null` | No | The public certificate of the signing or encryption key |
+| `pkcs` | `string \| null` | No | The public certificate of the signing or encryption key in pkcs7 format |
+| `next` | `boolean \| null` | No | True if the key is the the next key |
+| `fingerprint` | `string \| null` | No | The cert fingerprint |
+| `thumbprint` | `string \| null` | No | The cert thumbprint |
+| `algorithm` | `string \| null` | No | Key algorithm: a signing algorithm for signing keys, or a key-management algorithm for encryption keys |
+| `key_use` | `string \| null` | No | Key use, whether for encryption or signing |
+| `subject_dn` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`connections.list`
+
+Get all connections (GET /connections).
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.connections.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | The amount of entries per page. Defaults to 100 if not provided |
+| `page` | `number` | No | The page number. Zero based |
+| `include_totals` | `boolean` | No | true if a query summary must be included in the result, false otherwise. Not returned when using checkpoint pagination. Default &lt;code&gt;false&lt;/code&gt;. |
+| `from` | `string` | No | Optional Id from which to start selection. |
+| `take` | `number` | No | Number of results per page. Defaults to 50. |
+| `strategy` | `(ad \| adfs \| amazon \| apple \| dropbox \| bitbucket \| auth0-oidc \| auth0 \| baidu \| bitly \| box \| custom \| daccount \| dwolla \| email \| evernote-sandbox \| evernote \| exact \| facebook \| fitbit \| github \| google-apps \| google-oauth2 \| instagram \| ip \| line \| linkedin \| oauth1 \| oauth2 \| office365 \| oidc \| okta \| paypal \| paypal-sandbox \| pingfederate \| planningcenter \| salesforce-community \| salesforce-sandbox \| salesforce \| samlp \| sharepoint \| shopify \| shop \| sms \| soundcloud \| thirtysevensignals \| twitter \| untappd \| vkontakte \| waad \| weibo \| windowslive \| wordpress \| yahoo \| yandex \| notion-mcp \| asana \| atlassian \| cloudflare-mcp \| gitlab \| hubspot-mcp \| linear-mcp \| sentry-mcp \| slack \| auth0-adldap)[]` | No | Provide strategies to only retrieve connections with such strategies |
+| `name` | `string` | No | Provide the name of the connection to retrieve |
+| `fields` | `string` | No | A comma separated list of fields to include or exclude (depending on include_fields) from the result, empty to retrieve all fields |
+| `include_fields` | `boolean` | No | &lt;code&gt;true&lt;/code&gt; if the fields specified are to be included in the result, &lt;code&gt;false&lt;/code&gt; otherwise (defaults to &lt;code&gt;true&lt;/code&gt;) |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  display_name?: string | null,
+  options?: {
+  } | null,
+  id?: string | null,
+  strategy?: string | null,
+  realms?: string[] | null,
+  is_domain_connection?: boolean | null,
+  show_as_button?: boolean | null,
+  metadata?: Record<string, string | null> | null,
+  authentication?: {
+    active?: boolean | null
+  } | null,
+  connected_accounts?: {
+    active?: boolean | null,
+    cross_app_access?: boolean | null,
+    allow_missing_user_id?: boolean | null
+  } | null,
+  cross_app_access_requesting_app?: {
+    active?: boolean | null
+  } | null,
+  cross_app_access_resource_app?: {
+    status?: string | null
+  } | null
+}[] | {
+  start?: number | null,
+  limit?: number | null,
+  total?: number | null,
+  connections?: {
+    name?: string | null,
+    display_name?: string | null,
+    options?: {
+    } | null,
+    id?: string | null,
+    strategy?: string | null,
+    realms?: string[] | null,
+    is_domain_connection?: boolean | null,
+    show_as_button?: boolean | null,
+    metadata?: Record<string, string | null> | null,
+    authentication?: {
+      active?: boolean | null
+    } | null,
+    connected_accounts?: {
+      active?: boolean | null,
+      cross_app_access?: boolean | null,
+      allow_missing_user_id?: boolean | null
+    } | null,
+    cross_app_access_requesting_app?: {
+      active?: boolean | null
+    } | null,
+    cross_app_access_resource_app?: {
+      status?: string | null
+    } | null
+  }[] | null
+} | {
+  next?: string | null,
+  connections?: {
+    name?: string | null,
+    display_name?: string | null,
+    options?: {
+    } | null,
+    id?: string | null,
+    strategy?: string | null,
+    realms?: string[] | null,
+    is_domain_connection?: boolean | null,
+    show_as_button?: boolean | null,
+    metadata?: Record<string, string | null> | null,
+    authentication?: {
+      active?: boolean | null
+    } | null,
+    connected_accounts?: {
+      active?: boolean | null,
+      cross_app_access?: boolean | null,
+      allow_missing_user_id?: boolean | null
+    } | null,
+    cross_app_access_requesting_app?: {
+      active?: boolean | null
+    } | null,
+    cross_app_access_resource_app?: {
+      status?: string | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## scimConfiguration.create
+
+`connections.scimConfiguration.create`
+
+Create a SCIM configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.connections.scimConfiguration.create({ id: 'con_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the connection to create its SCIM configuration |
+| `user_id_attribute` | `string` | No | User ID attribute for generating unique user ids |
+| `mapping` | `object[]` | No | The mapping between auth0 and SCIM |
+
+<AccordionGroup>
+<Accordion title="mapping full type">
+
+```text
+{
+  auth0?: string,
+  scim?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string \| null` | No | The connection's identifier |
+| `connection_name` | `string \| null` | No | The connection's name |
+| `strategy` | `string \| null` | No | The connection's strategy |
+| `tenant_name` | `string \| null` | No | The tenant's name |
+| `user_id_attribute` | `string \| null` | No | User ID attribute for generating unique user ids |
+| `mapping` | `object[] \| null` | No | The mapping between auth0 and SCIM |
+| `created_at` | `string \| null` | No | The ISO 8601 date and time the SCIM configuration was created at |
+| `updated_on` | `string \| null` | No | The ISO 8601 date and time the SCIM configuration was last updated on |
+
+<AccordionGroup>
+<Accordion title="mapping full type">
+
+```text
+{
+  auth0?: string | null,
+  scim?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## scimConfiguration.delete
+
+`connections.scimConfiguration.delete`
+
+Delete a connection's SCIM configuration.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.connections.scimConfiguration.delete({ id: 'con_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the connection to delete its SCIM configuration |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## scimConfiguration.get
+
+`connections.scimConfiguration.get`
+
+Get a connection's SCIM configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.connections.scimConfiguration.get({ id: 'con_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the connection to retrieve its SCIM configuration |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string \| null` | No | The connection's identifier |
+| `connection_name` | `string \| null` | No | The connection's name |
+| `strategy` | `string \| null` | No | The connection's strategy |
+| `tenant_name` | `string \| null` | No | The tenant's name |
+| `user_id_attribute` | `string \| null` | No | User ID attribute for generating unique user ids |
+| `mapping` | `object[] \| null` | No | The mapping between auth0 and SCIM |
+| `created_at` | `string \| null` | No | The ISO 8601 date and time the SCIM configuration was created at |
+| `updated_on` | `string \| null` | No | The ISO 8601 date and time the SCIM configuration was last updated on |
+
+<AccordionGroup>
+<Accordion title="mapping full type">
+
+```text
+{
+  auth0?: string | null,
+  scim?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## scimConfiguration.update
+
+`connections.scimConfiguration.update`
+
+Patch a connection's SCIM configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.connections.scimConfiguration.update({
+	id: 'con_0000000000000001',
+	user_id_attribute: 'userName',
+	mapping: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the connection to update its SCIM configuration |
+| `user_id_attribute` | `string` | Yes | User ID attribute for generating unique user ids |
+| `mapping` | `object[]` | Yes | The mapping between auth0 and SCIM |
+
+<AccordionGroup>
+<Accordion title="mapping full type">
+
+```text
+{
+  auth0?: string,
+  scim?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string \| null` | No | The connection's identifier |
+| `connection_name` | `string \| null` | No | The connection's name |
+| `strategy` | `string \| null` | No | The connection's strategy |
+| `tenant_name` | `string \| null` | No | The tenant's name |
+| `user_id_attribute` | `string \| null` | No | User ID attribute for generating unique user ids |
+| `mapping` | `object[] \| null` | No | The mapping between auth0 and SCIM |
+| `created_at` | `string \| null` | No | The ISO 8601 date and time the SCIM configuration was created at |
+| `updated_on` | `string \| null` | No | The ISO 8601 date and time the SCIM configuration was last updated on |
+
+<AccordionGroup>
+<Accordion title="mapping full type">
+
+```text
+{
+  auth0?: string | null,
+  scim?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## scimConfigurationDefaultMapping.get
+
+`connections.scimConfigurationDefaultMapping.get`
+
+Get a connection's default SCIM mapping.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.connections.scimConfigurationDefaultMapping.get({ id: 'con_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the connection to retrieve its default SCIM mapping |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mapping` | `object[] \| null` | No | The mapping between auth0 and SCIM |
+
+<AccordionGroup>
+<Accordion title="mapping full type">
+
+```text
+{
+  auth0?: string | null,
+  scim?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## scimConfigurationTokens.create
+
+`connections.scimConfigurationTokens.create`
+
+Create a SCIM Token (POST /connections/&#123;id&#125;/scim-configuration/tokens).
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.connections.scimConfigurationTokens.create({ id: 'con_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the connection to create its SCIM token |
+| `scopes` | `string[]` | No | The scopes of the scim token |
+| `token_lifetime` | `number \| null` | No | Lifetime of the token in seconds. Must be greater than 900 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token_id` | `string \| null` | No | The token's identifier |
+| `token` | `string \| null` | No | The scim client's token |
+| `scopes` | `string[] \| null` | No | The scopes of the scim token |
+| `created_at` | `string \| null` | No | The token's created at timestamp |
+| `valid_until` | `string \| null` | No | The token's valid until at timestamp |
+
+
+
+---
+
+## scimConfigurationTokens.delete
+
+`connections.scimConfigurationTokens.delete`
+
+Delete a connection's SCIM token.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.connections.scimConfigurationTokens.delete({ id: 'con_0000000000000001', tokenId: 'sct_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The connection id that owns the SCIM token to delete |
+| `tokenId` | `string` | Yes | The id of the scim token to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## scimConfigurationTokens.get
+
+`connections.scimConfigurationTokens.get`
+
+Get a connection's SCIM tokens.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.connections.scimConfigurationTokens.get({ id: 'con_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the connection to retrieve its SCIM configuration |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  token_id?: string | null,
+  scopes?: string[] | null,
+  created_at?: string | null,
+  valid_until?: string | null,
+  last_used_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`connections.update`
+
+Update a connection (PATCH /connections/&#123;id&#125;).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.auth0.api.connections.update({ id: 'con_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the connection to update |
+| `display_name` | `string` | No | The connection name used in the new universal login experience. If display_name is not included in the request, the field will be overwritten with the name value. |
+| `options` | `object \| null` | No | The connection's options (depend on the connection strategy). To update these options, the `update:connections_options` scope must be present. To verify your changes, also include the `read:connections_options` scope. If this scope is not specified, you will not be able to review the updated object. |
+| `enabled_clients` | `string[] \| null` | No | DEPRECATED property. Use the PATCH /v2/connections/&#123;id&#125;/clients endpoint to enable or disable the connection for any clients. |
+| `is_domain_connection` | `boolean` | No | &lt;code&gt;true&lt;/code&gt; promotes to a domain-level connection so that third-party applications can use it. &lt;code&gt;false&lt;/code&gt; does not promote the connection, so only first-party applications with the connection enabled can use it. (Defaults to &lt;code&gt;false&lt;/code&gt;.) |
+| `show_as_button` | `boolean` | No | Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. (Defaults to &lt;code&gt;false&lt;/code&gt;.) |
+| `realms` | `string[]` | No | Defines the realms for which the connection will be used (ie: email domains). If the array is empty or the property is not specified, the connection name will be added as realm. |
+| `metadata` | `Record<string, string \| null>` | No | Metadata associated with the connection in the form of an object with string values (max 255 chars). Maximum of 10 metadata properties allowed. |
+| `authentication` | `object` | No | Configure the purpose of a connection to be used for authentication during login. |
+| `connected_accounts` | `object` | No | Configure the purpose of a connection to be used for connected accounts and Token Vault. |
+| `cross_app_access_requesting_app` | `object` | No | Configure the connection to be used as a Requesting Application for Cross App Access. |
+| `cross_app_access_resource_app` | `object \| null` | No | Cross App Access - Resource App settings that apply to this connection. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  validation?: {
+    username?: {
+      min: number,
+      max: number
+    } | null
+  } | null,
+  non_persistent_attrs?: string[] | null,
+  precedence?: (email | phone_number | username)[],
+  attributes?: {
+    email?: {
+      identifier?: {
+        active?: boolean,
+        default_method?: password | email_otp
+      },
+      unique?: boolean,
+      profile_required?: boolean,
+      verification_method?: link | otp,
+      signup?: {
+        status?: required | optional | inactive,
+        verification?: {
+          active?: boolean
+        }
+      }
+    },
+    phone_number?: {
+      identifier?: {
+        active?: boolean,
+        default_method?: password | phone_otp
+      },
+      profile_required?: boolean,
+      signup?: {
+        status?: required | optional | inactive,
+        verification?: {
+          active?: boolean
+        }
+      }
+    },
+    username?: {
+      identifier?: {
+        active?: boolean
+      },
+      profile_required?: boolean,
+      signup?: {
+        status?: required | optional | inactive
+      },
+      validation?: {
+        min_length?: number,
+        max_length?: number,
+        allowed_types?: {
+          email?: boolean,
+          phone_number?: boolean
+        }
+      }
+    }
+  },
+  enable_script_context?: boolean,
+  enabledDatabaseCustomization?: boolean,
+  import_mode?: boolean,
+  configuration?: Record<string, string | null> | null,
+  customScripts?: {
+    login?: string,
+    get_user?: string,
+    delete?: string,
+    change_password?: string,
+    verify?: string,
+    create?: string,
+    change_username?: string,
+    change_email?: string,
+    change_phone_number?: string
+  },
+  otp_settings?: {
+    email?: {
+      otp_length?: number,
+      otp_expiry?: number
+    },
+    phone?: {
+      otp_length?: number,
+      otp_expiry?: number
+    }
+  },
+  authentication_methods?: {
+    password?: {
+      enabled?: boolean,
+      api_behavior?: required | optional,
+      signup_behavior?: allow | block
+    },
+    passkey?: {
+      enabled?: boolean,
+      signup_behavior?: allow | block
+    },
+    email_otp?: {
+      enabled?: boolean
+    },
+    phone_otp?: {
+      enabled?: boolean
+    }
+  } | null,
+  passkey_options?: {
+    challenge_ui?: both | autofill | button,
+    progressive_enrollment_enabled?: boolean,
+    local_enrollment_enabled?: boolean
+  } | null,
+  passwordPolicy?: none | low | fair | good | excellent | null,
+  password_complexity_options?: {
+    min_length?: number
+  } | null,
+  password_history?: {
+    enable: boolean,
+    size?: number
+  } | null,
+  password_no_personal_info?: {
+    enable: boolean
+  } | null,
+  password_dictionary?: {
+    enable: boolean,
+    dictionary?: string[]
+  } | null,
+  api_enable_users?: boolean,
+  api_enable_groups?: boolean,
+  basic_profile?: boolean,
+  ext_admin?: boolean,
+  ext_is_suspended?: boolean,
+  ext_agreed_terms?: boolean,
+  ext_groups?: boolean,
+  ext_assigned_plans?: boolean,
+  ext_profile?: boolean,
+  disable_self_service_change_password?: boolean,
+  upstream_params?: Record<string, {
+    alias?: acr_values | audience | client_id | display | id_token_hint | login_hint | max_age | prompt | resource | response_mode | response_type | ui_locales
+  } | {
+    value?: string
+  }> | null,
+  set_user_root_attributes?: on_each_login | on_first_login | never_on_login,
+  gateway_authentication?: {
+    method: string,
+    subject?: string,
+    audience: string,
+    secret: string,
+    secret_base64_encoded?: boolean
+  } | null,
+  password_options?: {
+    complexity?: {
+      min_length?: number,
+      character_types?: (uppercase | lowercase | number | special)[],
+      character_type_rule?: all | three_of_four,
+      identical_characters?: allow | block,
+      sequential_characters?: allow | block,
+      max_length_exceeded?: truncate | error
+    },
+    dictionary?: {
+      active?: boolean,
+      custom?: string[],
+      match_type?: exact | substring,
+      default?: en_10k | en_100k
+    },
+    history?: {
+      active?: boolean,
+      size?: number
+    },
+    profile_data?: {
+      active?: boolean,
+      blocked_fields?: string[]
+    }
+  },
+  assertion_decryption_settings?: {
+    algorithm_profile: v2026-1,
+    algorithm_exceptions?: string[]
+  },
+  id_token_signed_response_algs?: (ES256 | ES384 | PS256 | PS384 | RS256 | RS384 | RS512)[] | null,
+  dpop_signing_alg?: ES256 | ES384 | ES512 | Ed25519,
+  id_token_encrypted_response_alg?: RSA-OAEP-256 | RSA-OAEP-384 | RSA-OAEP-512 | ECDH-ES | ECDH-ES+A128KW | ECDH-ES+A192KW | ECDH-ES+A256KW,
+  id_token_encrypted_response_encs?: (A128CBC-HS256 | A192CBC-HS384 | A256CBC-HS512 | A128GCM | A192GCM | A256GCM)[],
+  enable_pushed_authorization_requests?: boolean,
+  pushed_authorization_request_endpoint?: string,
+  token_endpoint_auth_method?: client_secret_post | private_key_jwt | null,
+  token_endpoint_auth_signing_alg?: ES256 | ES384 | PS256 | PS384 | RS256 | RS384 | RS512 | null,
+  token_endpoint_jwtca_aud_format?: issuer | token_endpoint,
+  id_token_session_expiry_supported?: boolean,
+  useOauthSpecScope?: boolean,
+  client_id?: string | null,
+  allowed_audiences?: string[] | null,
+  discovery_url?: string | null,
+  oidc_metadata?: {
+    issuer?: string,
+    authorization_endpoint?: string,
+    token_endpoint?: string,
+    userinfo_endpoint?: string,
+    jwks_uri?: string,
+    registration_endpoint?: string,
+    scopes_supported?: string[] | null,
+    response_modes_supported?: string[],
+    response_types_supported?: string[],
+    grant_types_supported?: string[],
+    acr_values_supported?: string[],
+    subject_types_supported?: string[] | null,
+    id_token_signing_alg_values_supported?: string[],
+    id_token_encryption_alg_values_supported?: string[],
+    id_token_encryption_enc_values_supported?: string[],
+    userinfo_signing_alg_values_supported?: string[],
+    userinfo_encryption_alg_values_supported?: string[],
+    userinfo_encryption_enc_values_supported?: string[],
+    request_object_signing_alg_values_supported?: string[],
+    request_object_encryption_alg_values_supported?: string[],
+    request_object_encryption_enc_values_supported?: string[],
+    token_endpoint_auth_methods_supported?: string[],
+    token_endpoint_auth_signing_alg_values_supported?: string[],
+    display_values_supported?: string[],
+    claim_types_supported?: string[],
+    claims_supported?: string[],
+    service_documentation?: string,
+    claims_locales_supported?: string[],
+    ui_locales_supported?: string[],
+    claims_parameter_supported?: boolean,
+    request_parameter_supported?: boolean,
+    request_uri_parameter_supported?: boolean,
+    require_request_uri_registration?: boolean,
+    op_policy_uri?: string,
+    op_tos_uri?: string,
+    end_session_endpoint?: string,
+    pushed_authorization_request_endpoint?: string,
+    require_pushed_authorization_requests?: boolean,
+    dpop_signing_alg_values_supported?: string[]
+  } | null,
+  thumbprints?: string[],
+  thumbprints_sha384?: string[]
+} | null
+```
+</Accordion>
+
+<Accordion title="authentication full type">
+
+```text
+{
+  active: boolean
+}
+```
+</Accordion>
+
+<Accordion title="connected_accounts full type">
+
+```text
+{
+  active: boolean,
+  cross_app_access?: boolean,
+  allow_missing_user_id?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="cross_app_access_requesting_app full type">
+
+```text
+{
+  active: boolean
+}
+```
+</Accordion>
+
+<Accordion title="cross_app_access_resource_app full type">
+
+```text
+{
+  status: enabled | disabled
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the connection |
+| `display_name` | `string \| null` | No | Connection name used in login screen |
+| `options` | `object \| null` | No | In order to return options in the response, the `read:connections_options` scope must be present |
+| `id` | `string \| null` | No | The connection's identifier |
+| `strategy` | `string \| null` | No | The type of the connection, related to the identity provider |
+| `realms` | `string[] \| null` | No | Defines the realms for which the connection will be used (ie: email domains). If the array is empty or the property is not specified, the connection name will be added as realm. |
+| `enabled_clients` | `string[] \| null` | No | DEPRECATED property. Use the GET /connections/:id/clients endpoint to get the ids of the clients for which the connection is enabled |
+| `is_domain_connection` | `boolean \| null` | No | True if the connection is domain level |
+| `show_as_button` | `boolean \| null` | No | Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. |
+| `metadata` | `Record<string, string \| null> \| null` | No | Metadata associated with the connection in the form of an object with string values (max 255 chars). Maximum of 10 metadata properties allowed. |
+| `authentication` | `object \| null` | No | Configure the purpose of a connection to be used for authentication during login. |
+| `connected_accounts` | `object \| null` | No | Configure the purpose of a connection to be used for connected accounts and Token Vault. |
+| `cross_app_access_requesting_app` | `object \| null` | No | Configure the connection to be used as a Requesting Application for Cross App Access. |
+| `cross_app_access_resource_app` | `object \| null` | No | Cross App Access - Resource App settings that apply to this connection. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="authentication full type">
+
+```text
+{
+  active?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="connected_accounts full type">
+
+```text
+{
+  active?: boolean | null,
+  cross_app_access?: boolean | null,
+  allow_missing_user_id?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cross_app_access_requesting_app full type">
+
+```text
+{
+  active?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cross_app_access_resource_app full type">
+
+```text
+{
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## users.delete
+
+`connections.users.delete`
+
+Delete a connection user.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.connections.users.delete({ id: 'con_0000000000000001', email: 'ada@mycompany.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the connection (currently only database connections are supported) |
+| `email` | `string` | Yes | The email of the user to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+

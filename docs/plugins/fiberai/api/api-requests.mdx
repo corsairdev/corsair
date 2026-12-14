@@ -1,0 +1,142 @@
+---
+title: "Fiber AI API: Api Requests"
+sidebarTitle: "Api Requests"
+description: "Fiber AI API reference for Api Requests: 1 `fiberai.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Fiber AI API reference](/plugins/fiberai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listApiRequests
+
+`apiRequests.listApiRequests`
+
+List the API requests your organization has made, newest first, with the parameters you sent and how each call turned out. Use it to answer 'what did my agent actually run?' — debugging a failed run, auditing usage, or quoting an `errorCode` in a support request. Each entry also carries the credits that call charged or refunded and the API key that made it, so you can reconcile individual requests against your credit balance. Filter by time range, route, method, status code, or error code, and page through results with `cursor`. History is retained for 14 days; anything older has been purged. Response bodies are not returned — only the request side of each call. No credits charged. Results can include logged request inputs such as contact details submitted in prior calls. Credits charged is null for requests without a billing record. API key information is null when a call was rejected before authentication.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.apiRequests.listApiRequests({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string \| null` | No | Only return requests received at or after this ISO 8601 timestamp. Logs are retained for 14 days, so earlier timestamps simply return nothing. |
+| `to` | `string \| null` | No | Only return requests received strictly before this ISO 8601 timestamp. |
+| `routePath` | `string \| null` | No | Only return requests to this exact route template, e.g. "/v1/person/search". |
+| `method` | `string \| null` | No | Only return requests using this HTTP method, e.g. "POST". |
+| `statusCode` | `number \| null` | No | Only return requests that returned this exact status code. |
+| `errorCode` | `string \| null` | No | Only return the request carrying this error correlation code. |
+| `cursor` | `string \| null` | No | The cursor from where to start fetching the next page of results. Provide the `nextCursor` from the previous response to continue from there. Keep the same filters as the call that produced the cursor — reusing a cursor while changing filters silently skips rows. |
+| `pageSize` | `number` | No | The number of results to fetch per page. Defaults to 25. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  apiRequests?: {
+    id?: string | null,
+    organizationId?: string | null,
+    createdAt?: string | null,
+    method?: string | null,
+    routePath?: string | null,
+    statusCode?: number | null,
+    durationMs?: number | null | null,
+    errorCode?: string | null | null,
+    request?: any | null,
+    groupCallId?: string | null | null,
+    creditsCharged?: number | null | null,
+    creditsRefunded?: number | null | null,
+    apiKeyInfo?: {
+      hash?: string | null,
+      name?: string | null | null,
+      prefix?: string | null | null,
+      mode?: string | null | null
+    } | null | null
+  }[] | null,
+  nextCursor?: string | null | null,
+  hasMore?: boolean | null,
+  retentionDays?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

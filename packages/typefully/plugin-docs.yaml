@@ -1,0 +1,77 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Typefully's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Typefully
+domain: typefully.com
+description: "Write, schedule and publish posts and threads to X, LinkedIn, Threads, Bluesky, Mastodon and Substack Notes from Typefully drafts, and manage social sets, tags, media uploads, the posting queue, draft comments and engagements through the Typefully API v2."
+recommendedAuth: api_key
+overviewNote: |
+  Covers the Typefully API v2 for the user whose API key connects: social sets (each a group of connected X, LinkedIn, Mastodon, Threads, Bluesky and Substack accounts), drafts (write, plan, schedule, publish now, update, delete), media uploads, tags, the posting queue and its weekly slot rules, comment threads on drafts, engagements (a draft that publishes a set time after another and quotes it), resolving a LinkedIn company URL for mentions, and webhooks for draft events. Nearly every route takes a `social_set_id`: socialSets.list returns them. Webhook endpoints belong to the user, not to an app: each tenant adds its own endpoint in Settings > API with `?tenantId=<tenant>` in the URL, because a delivery names only the social set, which several people on a team can share. Then store that endpoint's signing secret for the same tenant with `corsair.withTenant(tenantId).typefully.keys.set_webhook_signature(secret)` (several endpoints: their secrets separated by spaces); a tenant without one gets 401 for every delivery. The `webhookSecret` plugin option is read for the default tenant only.
+examples:
+  read:
+    path: drafts.list
+    title: List scheduled drafts
+    args: {"social_set_id": 67890, "status": "scheduled", "limit": 10}
+  write:
+    path: drafts.create
+    title: Save a thread as a draft
+    args: {"social_set_id": 67890, "draft_title": "Product Launch Announcement", "platforms": {"x": {"enabled": true, "posts": [{"text": "Just shipped a new feature!"}, {"text": "Here is how it works."}]}}}
+apiExamples:
+  comments.add:
+    args: {"social_set_id": 67890, "draft_id": 12345, "comment_thread_id": "95efa21e-2996-5d04-85f6-756fc47ecacc", "text": "Spring products are available now."}
+  comments.createThread:
+    args: {"social_set_id": 67890, "draft_id": 12345, "platform": "x", "post_index": 0, "selected_text": "new feature", "text": "Can we add the launch date here?"}
+  comments.delete:
+    args: {"social_set_id": 67890, "draft_id": 12345, "comment_thread_id": "95efa21e-2996-5d04-85f6-756fc47ecacc", "comment_id": "34631127-5537-563e-b24d-851e6ef20afe"}
+  comments.deleteThread:
+    args: {"social_set_id": 67890, "draft_id": 12345, "comment_thread_id": "95efa21e-2996-5d04-85f6-756fc47ecacc"}
+  comments.listThreads:
+    args: {"social_set_id": 67890, "draft_id": 12345}
+  comments.resolveThread:
+    args: {"social_set_id": 67890, "draft_id": 12345, "comment_thread_id": "95efa21e-2996-5d04-85f6-756fc47ecacc"}
+  comments.update:
+    args: {"social_set_id": 67890, "draft_id": 12345, "comment_thread_id": "95efa21e-2996-5d04-85f6-756fc47ecacc", "comment_id": "34631127-5537-563e-b24d-851e6ef20afe", "text": "Spring products are available now."}
+  drafts.create:
+    args: {"social_set_id": 67890, "draft_title": "Product Launch Announcement", "platforms": {"x": {"enabled": true, "posts": [{"text": "Just shipped a new feature!"}, {"text": "Here is how it works."}]}}}
+  drafts.delete:
+    args: {"social_set_id": 67890, "draft_id": 12345}
+  drafts.get:
+    args: {"social_set_id": 67890, "draft_id": 12345}
+  drafts.list:
+    args: {"social_set_id": 67890}
+  drafts.update:
+    args: {"social_set_id": 67890, "draft_id": 12345}
+  engagements.create:
+    args: {"social_set_id": 67890, "draft_id": 12345, "engagement_draft_id": 812, "offset_seconds": 86400, "engagement_kind": "quote"}
+  engagements.detach:
+    args: {"social_set_id": 67890, "draft_id": 12345, "engagement_id": 812}
+  engagements.getParent:
+    args: {"social_set_id": 67890, "draft_id": 12345}
+  engagements.list:
+    args: {"social_set_id": 67890, "draft_id": 12345}
+  engagements.update:
+    args: {"social_set_id": 67890, "draft_id": 12345, "engagement_id": 812, "offset_seconds": 7200}
+  linkedin.resolveOrganization:
+    args: {"social_set_id": 67890, "organization_url": "https://www.linkedin.com/company/typefullycom"}
+  media.createUpload:
+    args: {"social_set_id": 67890, "file_name": "profile-photo.jpg"}
+  media.get:
+    args: {"social_set_id": 67890, "media_id": "d8088126-0f00-5a19-88d3-9c7e301340d4"}
+  media.update:
+    args: {"social_set_id": 67890, "media_id": "d8088126-0f00-5a19-88d3-9c7e301340d4"}
+  queue.get:
+    args: {"social_set_id": 67890, "start_date": "2026-04-10", "end_date": "2026-04-10"}
+  queue.getSchedule:
+    args: {"social_set_id": 67890}
+  queue.replaceSchedule:
+    args: {"social_set_id": 67890, "rules": [{"h": 9, "m": 30, "days": ["mon", "tue", "wed", "thu", "fri"]}]}
+  socialSets.get:
+    args: {"social_set_id": 67890}
+  socialSets.list:
+    args: {}
+  tags.create:
+    args: {"social_set_id": 67890, "name": "Marketing"}
+  tags.list:
+    args: {"social_set_id": 67890}
+  user.get:
+    args: {}

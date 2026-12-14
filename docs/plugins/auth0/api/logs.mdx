@@ -1,0 +1,224 @@
+---
+title: "Auth0 API: Logs"
+sidebarTitle: "Logs"
+description: "Auth0 API reference for Logs: 2 `auth0.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Auth0 API reference](/plugins/auth0/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`logs.get`
+
+Get a log event by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.logs.get({ id: '90020260101120000000000000000000000000000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | log_id of the log to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string \| object \| null` | No | — |
+| `type` | `string \| null` | No | Type of event. |
+| `description` | `string \| null \| null` | No | Description of this event. |
+| `connection` | `string \| null` | No | Name of the connection the event relates to. |
+| `connection_id` | `string \| null` | No | ID of the connection the event relates to. |
+| `client_id` | `string \| null` | No | ID of the client (application). |
+| `client_name` | `string \| null` | No | Name of the client (application). |
+| `ip` | `string \| null` | No | IP address of the log event source. |
+| `hostname` | `string \| null` | No | Hostname the event applies to. |
+| `user_id` | `string \| null` | No | ID of the user involved in the event. |
+| `user_name` | `string \| null` | No | Name of the user involved in the event. |
+| `audience` | `string \| null` | No | API audience the event applies to. |
+| `scope` | `string \| null` | No | Scope permissions applied to the event. |
+| `strategy` | `string \| null` | No | Name of the strategy involved in the event. |
+| `strategy_type` | `string \| null` | No | Type of strategy involved in the event. |
+| `log_id` | `string \| null` | No | Unique ID of the event. |
+| `isMobile` | `boolean \| null` | No | Whether the client was a mobile device (true) or desktop/laptop/server (false). |
+| `details` | `object \| null` | No | Additional useful details about this event (structure is dependent upon event type). |
+| `user_agent` | `string \| null` | No | User agent string from the client device that caused the event. |
+| `security_context` | `object \| null` | No | Information about security-related signals. |
+| `location_info` | `object \| null` | No | Information about the location that triggered this event based on the `ip`. |
+
+<AccordionGroup>
+<Accordion title="date full type">
+
+```text
+string | {
+} | null
+```
+</Accordion>
+
+<Accordion title="details full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="security_context full type">
+
+```text
+{
+  ja3?: string | null,
+  ja4?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="location_info full type">
+
+```text
+{
+  country_code?: string | null,
+  country_code3?: string | null,
+  country_name?: string | null,
+  city_name?: string | null,
+  latitude?: number | null,
+  longitude?: number | null,
+  time_zone?: string | null,
+  continent_code?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`logs.list`
+
+Search log events (GET /logs).
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.logs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page index of the results to return. First page is 0. |
+| `per_page` | `number` | No | Number of results per page. Paging is disabled if parameter not sent. Default: &lt;code&gt;50&lt;/code&gt;. Max value: &lt;code&gt;100&lt;/code&gt; |
+| `sort` | `string` | No | Field to use for sorting appended with &lt;code&gt;:1&lt;/code&gt; for ascending and &lt;code&gt;:-1&lt;/code&gt; for descending. e.g. &lt;code&gt;date:-1&lt;/code&gt; |
+| `fields` | `string` | No | Comma-separated list of fields to include or exclude (based on value provided for &lt;code&gt;include_fields&lt;/code&gt;) in the result. Leave empty to retrieve all fields. |
+| `include_fields` | `boolean` | No | Whether specified fields are to be included (&lt;code&gt;true&lt;/code&gt;) or excluded (&lt;code&gt;false&lt;/code&gt;) |
+| `include_totals` | `boolean` | No | Return results as an array when false (default). Return results inside an object that also contains a total result count when true. |
+| `from` | `string` | No | Log Event Id from which to start selection from. |
+| `take` | `number` | No | Number of entries to retrieve when using the &lt;code&gt;from&lt;/code&gt; parameter. Default &lt;code&gt;50&lt;/code&gt;, max &lt;code&gt;100&lt;/code&gt; |
+| `search` | `string` | No | Retrieves logs that match the specified search criteria. This parameter can be combined with all the others in the /api/logs endpoint but is specified separately for clarity. If no fields are provided a case insensitive 'starts with' search is performed on all of the following fields: client_name, connection, user_name. Otherwise, you can specify multiple fields and specify the search using the %field%:%search%, for example: application:node user:"John@contoso.com". Values specified without quotes are matched using a case insensitive 'starts with' search. If quotes are used a case insensitve exact search is used. If multiple fields are used, the AND operator is used to join the clauses. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  date?: string | {
+  } | null,
+  type?: string | null,
+  description?: string | null | null,
+  connection?: string | null,
+  connection_id?: string | null,
+  client_id?: string | null,
+  client_name?: string | null,
+  ip?: string | null,
+  hostname?: string | null,
+  user_id?: string | null,
+  user_name?: string | null,
+  audience?: string | null,
+  scope?: string | null,
+  strategy?: string | null,
+  strategy_type?: string | null,
+  log_id?: string | null,
+  isMobile?: boolean | null,
+  details?: {
+  } | null,
+  user_agent?: string | null,
+  security_context?: {
+    ja3?: string | null,
+    ja4?: string | null
+  } | null,
+  location_info?: {
+    country_code?: string | null,
+    country_code3?: string | null,
+    country_name?: string | null,
+    city_name?: string | null,
+    latitude?: number | null,
+    longitude?: number | null,
+    time_zone?: string | null,
+    continent_code?: string | null
+  } | null
+}[] | {
+  start?: number | null,
+  limit?: number | null,
+  length?: number | null,
+  total?: number | null,
+  logs?: {
+    date?: string | {
+    } | null,
+    type?: string | null,
+    description?: string | null | null,
+    connection?: string | null,
+    connection_id?: string | null,
+    client_id?: string | null,
+    client_name?: string | null,
+    ip?: string | null,
+    hostname?: string | null,
+    user_id?: string | null,
+    user_name?: string | null,
+    audience?: string | null,
+    scope?: string | null,
+    strategy?: string | null,
+    strategy_type?: string | null,
+    log_id?: string | null,
+    isMobile?: boolean | null,
+    details?: {
+    } | null,
+    user_agent?: string | null,
+    security_context?: {
+      ja3?: string | null,
+      ja4?: string | null
+    } | null,
+    location_info?: {
+      country_code?: string | null,
+      country_code3?: string | null,
+      country_name?: string | null,
+      city_name?: string | null,
+      latitude?: number | null,
+      longitude?: number | null,
+      time_zone?: string | null,
+      continent_code?: string | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

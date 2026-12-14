@@ -1,0 +1,471 @@
+---
+title: "Zoho CRM API: Shift Hours"
+sidebarTitle: "Shift Hours"
+description: "Zoho CRM API reference for Shift Hours: 6 `zohocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho CRM API reference](/plugins/zohocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`shiftHours.create`
+
+Add shift hours. Creates one or more shift hour configurations for the organization. Each shift hour specifies the name, time zone, active days, timing, optional break windows, optional holidays, and optional user assignments.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.shiftHours.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shift_hours` | `object[]` | No | Lists the shift hour configurations to be created or updated in the request. Each entry specifies a shift hour with its timing, break hours, holidays, and assigned users. |
+
+<AccordionGroup>
+<Accordion title="shift_hours full type">
+
+```text
+{
+  break_hours?: {
+    break_days?: (Monday | Thursday | Friday | Sunday | Wednesday | Tuesday | Saturday)[],
+    daily_timing?: string[],
+    custom_timing?: {
+      break_timing: string[],
+      days: Monday | Thursday | Friday | Sunday | Wednesday | Tuesday | Saturday
+    }[],
+    same_as_everyday: string
+  }[],
+  daily_timing?: string[],
+  shift_days?: (Monday | Thursday | Friday | Sunday | Wednesday | Tuesday | Saturday)[],
+  custom_timing?: {
+    shift_timing: string[],
+    days: Monday | Thursday | Friday | Sunday | Wednesday | Tuesday | Saturday
+  }[],
+  timezone: string,
+  name: string,
+  same_as_everyday: boolean,
+  holidays?: {
+    date: string,
+    name: string
+  }[],
+  users?: {
+    id: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shift_hours` | `object[] \| null` | No | Lists the shift hour configurations in the request or response. |
+
+<AccordionGroup>
+<Accordion title="shift_hours full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`shiftHours.delete`
+
+Delete a shift hour. Deletes the shift hour identified by the shift path parameter. Once deleted, the shift hour configuration and all of its user assignments are removed. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.shiftHours.delete({ shift: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shift` | `string` | Yes | Represents the unique identifier of the shift hour to retrieve, update, or delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shift_hours` | `object[] \| null` | No | Lists the shift hour configurations in the request or response. |
+
+<AccordionGroup>
+<Accordion title="shift_hours full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`shiftHours.get`
+
+Get a shift hour. Retrieves the configuration of the shift hour identified by the shift path parameter, including its timing, break hours, holidays, time zone, and the users assigned to it.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.shiftHours.get({ shift: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shift` | `string` | Yes | Represents the unique identifier of the shift hour to retrieve, update, or delete. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  shift_hours?: {
+    same_as_everyday?: boolean | null,
+    shift_days?: string[] | null,
+    daily_timing?: string[] | null | null,
+    custom_timing?: {
+      days?: string | null,
+      shift_timing?: string[] | null
+    }[] | null | null,
+    id?: string | null,
+    break_hours?: {
+      same_as_everyday?: boolean | null,
+      break_days?: string[] | null,
+      daily_timing?: string[] | null,
+      custom_timing?: {
+        days?: string | null,
+        break_timing?: string[] | null
+      }[] | null | null,
+      id?: string | null
+    }[] | null | null,
+    users?: {
+      role?: {
+        name?: string | null,
+        id?: string | null
+      } | null,
+      name?: string | null,
+      id?: string | null,
+      email?: string | null,
+      zuid?: string | null,
+      effective_from?: string | null
+    }[] | null | null,
+    holidays?: {
+      date?: string | null,
+      year?: {
+      } | null,
+      name?: string | null,
+      id?: string | null,
+      userFmt?: string | null
+    }[] | null | null,
+    users_count?: number | null,
+    timezone?: string | null,
+    name?: string | null
+  }[] | null,
+  shift_count?: {
+    total_shift_with_user?: number | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`shiftHours.list`
+
+Get shift hours. Retrieves every shift hour configured for the organization, along with the timing, break hours, holidays, time zone, and assigned users of each shift, and an aggregate count of shifts that have at least one user assigned.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.shiftHours.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  shift_count?: {
+    total_shift_with_user?: number | null
+  } | null,
+  shift_hours?: {
+    custom_timing?: {
+      days?: string | null,
+      shift_timing?: string[] | null
+    }[] | null | null,
+    users_count?: number | null,
+    holidays?: {
+      date?: string | null,
+      year?: string | null,
+      name?: string | null,
+      userFmt?: string | null,
+      id?: string | null
+    }[] | null | null,
+    daily_timing?: string[] | null | null,
+    timezone?: string | null,
+    name?: string | null,
+    break_hours?: {
+      custom_timing?: {
+        break_timing?: string[] | null,
+        days?: string | null
+      }[] | null | null,
+      daily_timing?: string[] | null | null,
+      same_as_everyday?: boolean | null,
+      id?: string | null,
+      break_days?: string[] | null
+    }[] | null | null,
+    shift_days?: string[] | null,
+    same_as_everyday?: boolean | null,
+    id?: string | null,
+    users?: {
+      role?: {
+        name?: string | null,
+        id?: string | null
+      } | null,
+      name?: string | null,
+      id?: string | null,
+      email?: string | null,
+      zuid?: string | null,
+      effective_from?: string | null
+    }[] | null | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`shiftHours.update`
+
+Update a shift hour. Updates the configuration of the shift hour identified by the shift path parameter. The request body specifies the fields to change, such as the time zone, active days, timing, break windows, holidays, or user assignments. The updated timing must fall within the configured business hours.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.shiftHours.update({ shift: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shift` | `string` | Yes | Represents the unique identifier of the shift hour to retrieve, update, or delete. |
+| `shift_hours` | `object[]` | No | Lists the shift hour configurations to be created or updated in the request. |
+
+<AccordionGroup>
+<Accordion title="shift_hours full type">
+
+```text
+{
+  break_hours?: {
+    break_days?: (Monday | Thursday | Friday | Sunday | Wednesday | Tuesday | Saturday)[],
+    daily_timing?: string[],
+    custom_timing?: {
+      break_timing?: string[],
+      days?: Monday | Thursday | Friday | Sunday | Wednesday | Tuesday | Saturday
+    }[],
+    same_as_everyday?: string
+  }[],
+  daily_timing?: string[],
+  shift_days?: (Monday | Thursday | Friday | Sunday | Wednesday | Tuesday | Saturday)[],
+  custom_timing?: {
+    shift_timing?: string[],
+    days?: Monday | Thursday | Friday | Sunday | Wednesday | Tuesday | Saturday
+  }[],
+  timezone?: string,
+  name?: string,
+  same_as_everyday?: boolean,
+  holidays?: {
+    date?: string,
+    name?: string
+  }[],
+  users?: {
+    id?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  shift_hours?: {
+    code?: string | null,
+    message?: string | null,
+    details?: {
+      id?: string | null
+    } | null,
+    status?: string | null
+  }[] | null
+} | {
+  shift_hours?: {
+    code?: string | null,
+    message?: string | null,
+    details?: {
+      id?: string | null
+    } | null,
+    status?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateMany
+
+`shiftHours.updateMany`
+
+Update shift hours. Updates one or more shift hour configurations for the organization. Each entry in shift_hours identifies the shift hour to update and the fields to change, such as the time zone, active days, timing, break windows, holidays, or user assignments.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.shiftHours.updateMany({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shift_hours` | `object[]` | No | Lists the shift hour configurations to be created or updated in the request. |
+
+<AccordionGroup>
+<Accordion title="shift_hours full type">
+
+```text
+{
+  break_hours?: {
+    break_days?: (Monday | Thursday | Friday | Sunday | Wednesday | Tuesday | Saturday)[],
+    daily_timing?: string[],
+    custom_timing?: {
+      break_timing?: string[],
+      days?: Monday | Thursday | Friday | Sunday | Wednesday | Tuesday | Saturday
+    }[],
+    same_as_everyday?: string
+  }[],
+  daily_timing?: string[],
+  shift_days?: (Monday | Thursday | Friday | Sunday | Wednesday | Tuesday | Saturday)[],
+  custom_timing?: {
+    shift_timing?: string[],
+    days?: Monday | Thursday | Friday | Sunday | Wednesday | Tuesday | Saturday
+  }[],
+  timezone?: string,
+  name?: string,
+  same_as_everyday?: boolean,
+  holidays?: {
+    date?: string,
+    name?: string
+  }[],
+  users?: {
+    id?: string
+  }[],
+  id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  shift_hours?: {
+    code?: string | null,
+    message?: string | null,
+    details?: {
+      id?: string | null
+    } | null,
+    status?: string | null
+  }[] | null
+} | {
+  shift_hours?: {
+    code?: string | null,
+    message?: string | null,
+    details?: {
+      id?: string | null
+    } | null,
+    status?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

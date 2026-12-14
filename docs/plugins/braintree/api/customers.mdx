@@ -1,0 +1,350 @@
+---
+title: "Braintree API: Customers"
+sidebarTitle: "Customers"
+description: "Braintree API reference for Customers: 4 `braintree.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Braintree API reference](/plugins/braintree/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customers.create`
+
+Create a customer for storing individual customer information and/or grouping transactions and multi-use payment methods.
+
+**Risk:** `write`
+
+```ts
+await corsair.braintree.api.customers.create({
+	input: {
+		customer: { firstName: 'Ada', lastName: 'Lovelace', email: 'ada@northwind.test' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | No | Top-level field for creating a customer. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  customer?: {
+    company?: string,
+    customFields?: {
+      name: any,
+      value?: string
+    }[],
+    email?: string,
+    firstName?: string,
+    lastName?: string,
+    phoneNumber?: string,
+    fax?: string,
+    website?: any,
+    taxIdentifiers?: {
+      identifier: string,
+      countryCode: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `customer` | `object \| null` | No | Information about a customer and their associated payment methods and transactions. |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string | null,
+  legacyId?: string | null,
+  company?: string | null,
+  createdAt?: any | null,
+  email?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  phoneNumber?: string | null,
+  fax?: string | null,
+  website?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`customers.delete`
+
+Delete a customer, breaking association between any of the customer's transactions. Will not delete if the customer has existing payment methods.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braintree.api.customers.delete({
+	input: { customerId: 'Y3VzdG9tZXJfMTIzNDU2' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Top-level input fields for deleting a customer. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  customerId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+
+
+
+---
+
+## list
+
+`customers.list`
+
+A paginated list of customers that match the CustomerSearchInput.
+
+**Risk:** `read`
+
+```ts
+await corsair.braintree.api.customers.list({
+	input: {},
+	first: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Input fields for searching for customers. |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  id?: {
+    is?: string,
+    in?: string[]
+  },
+  company?: {
+    is?: string,
+    isNot?: string,
+    startsWith?: string,
+    endsWith?: string,
+    contains?: string
+  },
+  createdAt?: {
+    greaterThanOrEqualTo?: any,
+    lessThanOrEqualTo?: any
+  },
+  email?: {
+    is?: string,
+    isNot?: string,
+    startsWith?: string,
+    endsWith?: string,
+    contains?: string
+  },
+  firstName?: {
+    is?: string,
+    isNot?: string,
+    startsWith?: string,
+    endsWith?: string,
+    contains?: string
+  },
+  lastName?: {
+    is?: string,
+    isNot?: string,
+    startsWith?: string,
+    endsWith?: string,
+    contains?: string
+  },
+  phoneNumber?: {
+    is?: string,
+    isNot?: string,
+    startsWith?: string,
+    endsWith?: string,
+    contains?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The nodes of this page. |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  legacyId?: string | null,
+  company?: string | null,
+  createdAt?: any | null,
+  customFields?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  defaultPaymentMethod?: {
+    id?: string | null,
+    legacyId?: string | null,
+    usage?: string | null,
+    createdAt?: any | null
+  } | null,
+  email?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  phoneNumber?: string | null,
+  fax?: string | null,
+  website?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null,
+  endCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customers.update`
+
+Update a customer's information.
+
+**Risk:** `write`
+
+```ts
+await corsair.braintree.api.customers.update({
+	input: { customerId: 'Y3VzdG9tZXJfMTIzNDU2' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Top-level field for updating a customer. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  customerId: string,
+  customer?: {
+    company?: string,
+    customFields?: {
+      name: any,
+      value?: string
+    }[],
+    email?: string,
+    firstName?: string,
+    lastName?: string,
+    phoneNumber?: string,
+    fax?: string,
+    website?: any,
+    taxIdentifiers?: {
+      identifier: string,
+      countryCode: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `customer` | `object \| null` | No | Information about a customer and their associated payment methods and transactions. |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string | null,
+  legacyId?: string | null,
+  company?: string | null,
+  createdAt?: any | null,
+  email?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  phoneNumber?: string | null,
+  fax?: string | null,
+  website?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1570 @@
+---
+title: "Zoho Expense API: Expenses"
+sidebarTitle: "Expenses"
+description: "Zoho Expense API reference for Expenses: 20 `zohoexpense.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Expense API reference](/plugins/zohoexpense/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addComment
+
+`expenses.addComment`
+
+To add a comment to an expense, pass the organization ID, specify the expense, and include the comment text in the request body.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoexpense.api.expenses.addComment({ expense_id: '10003', organizationId: '10001', comments: 'Ready for review.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_id` | `string` | Yes | Unique identifier of the expense. |
+| `organizationId` | `string` | Yes | ID of the organization |
+| `comments` | `string` | Yes | Content of the comment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `comment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comment full type">
+
+```text
+{
+  comment_id?: string | null,
+  expense_id?: string | null,
+  description?: string | null,
+  commented_by_id?: string | null,
+  commented_by?: string | null,
+  date?: string | null,
+  time?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addDocuments
+
+`expenses.addDocuments`
+
+To attach documents to an expense, pass the organization ID and specify the expense. Upload the document files (PDF, JPG, or PNG) in the request body. You can optionally flag one document as the primary document at the time of upload.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoexpense.api.expenses.addDocuments({
+	expense_id: '10003',
+	organizationId: '10001',
+	attachment: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_id` | `string` | Yes | Unique identifier of the expense. |
+| `organizationId` | `string` | Yes | ID of the organization |
+| `attachment` | `string \| object \| custom` | Yes | Receipt document file to attach to the expense. Used for direct file uploads. |
+| `doc` | `string` | No | JSON string describing documents to attach from a connected cloud source. Supported sources: Zoho WorkDrive, Google Drive, OneDrive, Dropbox, Box, and Evernote. Each entry contains the docId, docName, and docType of the cloud file. |
+| `totalFiles` | `number \| string` | No | Total number of files being attached from the cloud source. |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `documents` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="documents full type">
+
+```text
+{
+  document_id?: string | null,
+  file_name?: string | null,
+  file_type?: string | null,
+  file_size?: number | null,
+  file_size_formatted?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addMany
+
+`expenses.addMany`
+
+To create multiple expenses in a single request, pass the organization ID and provide an array of expense objects in the request body. Each object must include the amount, currency, date, and category. Additional expense-level fields can be included per object as needed.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoexpense.api.expenses.addMany({
+	organizationId: '10001',
+	expenses: [{ category_id: '10005', amount: 25 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | ID of the organization |
+| `expenses` | `object[]` | Yes | List of expenses. Each expense carries its category and amount directly (not nested under line_items). |
+
+<AccordionGroup>
+<Accordion title="expenses full type">
+
+```text
+{
+  category_id: string,
+  amount: number,
+  date?: string,
+  currency_id?: string,
+  tax_id?: string,
+  description?: string,
+  reference_number?: string,
+  merchant_id?: string,
+  report_id?: string,
+  customer_id?: string,
+  project_id?: string,
+  payment_mode?: string,
+  is_billable?: boolean,
+  is_reimbursable?: boolean,
+  is_inclusive_tax?: boolean,
+  is_personal?: boolean,
+  tags?: {
+    tag_id: string,
+    tag_name?: string,
+    tag_option_id: string,
+    tag_option_name?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `expenses` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="expenses full type">
+
+```text
+{
+  expense_id?: string | null,
+  total?: number | null,
+  bcy_total?: number | null,
+  is_billable?: boolean | null,
+  is_reimbursable?: boolean | null,
+  date?: string | null,
+  currency_id?: string | null,
+  currency_code?: string | null,
+  exchange_rate?: number | null,
+  is_inclusive_tax?: boolean | null,
+  customer_id?: string | null,
+  customer_name?: string | null,
+  project_id?: string | null,
+  project_name?: string | null,
+  paid_through_account_id?: string | null,
+  paid_through_account_name?: string | null,
+  created_time?: string | null,
+  last_modified_time?: string | null,
+  status?: string | null,
+  merchant_id?: string | null,
+  merchant_name?: string | null,
+  report_id?: string | null,
+  report_name?: string | null,
+  mileage_type?: string | null,
+  due_days?: string | null,
+  is_expired?: boolean | null,
+  gl_code?: string | null,
+  payment_mode?: string | null,
+  attendees?: {
+    attendee_id?: string | null,
+    user_id?: string | null,
+    department_id?: string | null,
+    department_name?: string | null,
+    name?: string | null,
+    employee_number?: string | null,
+    customer_id?: string | null,
+    email?: string | null
+  }[] | null,
+  custom_fields?: {
+    customfield_id?: string | null,
+    label?: string | null,
+    value?: string | null
+  }[] | null,
+  line_items?: {
+    line_item_id?: string | null,
+    category_id?: string | null,
+    category_name?: string | null,
+    description?: string | null,
+    tax_id?: string | null,
+    tax_name?: string | null,
+    tax_percentage?: number | null,
+    item_total?: number | null,
+    amount?: number | null,
+    item_order?: number | null,
+    tags?: {
+      tag_id?: string | null,
+      tag_name?: string | null,
+      tag_option_id?: string | null,
+      tag_option_name?: string | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## associateTags
+
+`expenses.associateTags`
+
+To link tags to an expense, pass the organization ID, specify the expense, and provide an array of tag identifiers in the request body. Tags must already exist in your organization. Use the Tags API to create them before associating.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoexpense.api.expenses.associateTags({
+	expense_id: '10003',
+	organizationId: '10001',
+	tags: [{ tag_id: '3888833000000114027', tag_option_id: '3888833000000114027' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_id` | `string` | Yes | Unique identifier of the expense. |
+| `organizationId` | `string` | Yes | ID of the organization |
+| `tags` | `object[]` | Yes | Tags associated with the Line Item. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  tag_id: string,
+  tag_name?: string,
+  tag_option_id: string,
+  tag_option_name?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## comments.delete
+
+`expenses.comments.delete`
+
+To delete a comment, pass the organization ID and specify both the expense and the comment. Users can only delete comments they authored.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoexpense.api.expenses.comments.delete({ expense_id: '10003', comment_id: '3888833000000114027', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_id` | `string` | Yes | Unique identifier of the expense. |
+| `comment_id` | `string` | Yes | Unique identifier of the comment. |
+| `organizationId` | `string` | Yes | ID of the organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`expenses.create`
+
+To create a new expense, pass the organization ID. Provide the amount, currency, date, and expense category as required fields. You can also include optional details such as merchant name, description, payment mode, project, cost center, tags, and custom fields.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoexpense.api.expenses.create({
+	organizationId: '10001',
+	currency_id: '10002',
+	date: '2026-12-08',
+	line_items: [{ category_id: '10005', amount: 25 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | ID of the organization |
+| `currency_id` | `string` | Yes | Unique ID for currency. |
+| `date` | `string` | Yes | Date of the expense. |
+| `is_reimbursable` | `boolean` | No | Whether the expense is reimbursable. It can either be &lt;code&gt;true&lt;/code&gt; or &lt;code&gt;false&lt;/code&gt;. |
+| `paid_through_account_id` | `string` | No | Unique ID for the paid through account. |
+| `distance` | `number` | No | Distance travelled. |
+| `merchant_id` | `string` | No | Unique ID for merchant. |
+| `report_id` | `string` | No | Unique ID for report. |
+| `payment_mode` | `string` | No | Payment mode. |
+| `customer_id` | `string` | No | Unique ID for the customer. |
+| `project_id` | `string` | No | Unique ID for the project. |
+| `is_billable` | `boolean` | No | Whether the expense is billable. It can either be &lt;code&gt;true&lt;/code&gt; or &lt;code&gt;false&lt;/code&gt;. |
+| `is_inclusive_tax` | `boolean` | No | Whether the expense amount is inclusive of tax. It can either be &lt;code&gt;true&lt;/code&gt; or &lt;code&gt;false&lt;/code&gt;. |
+| `attendees` | `object[]` | No | Attendees for the expense. |
+| `custom_fields` | `object[]` | No | Custom Fields. |
+| `line_items` | `object[]` | Yes | Line Items of the expense. |
+
+<AccordionGroup>
+<Accordion title="attendees full type">
+
+```text
+{
+  user_id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  customfield_id: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  category_id: string,
+  amount: number,
+  tax_id?: string,
+  description?: string,
+  tags?: {
+    tag_id: string,
+    tag_name?: string,
+    tag_option_id: string,
+    tag_option_name?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `expenses` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="expenses full type">
+
+```text
+{
+  expense_id?: string | null,
+  total?: number | null,
+  bcy_total?: number | null,
+  is_billable?: boolean | null,
+  is_reimbursable?: boolean | null,
+  date?: string | null,
+  currency_id?: string | null,
+  currency_code?: string | null,
+  exchange_rate?: number | null,
+  is_inclusive_tax?: boolean | null,
+  customer_id?: string | null,
+  customer_name?: string | null,
+  project_id?: string | null,
+  project_name?: string | null,
+  paid_through_account_id?: string | null,
+  paid_through_account_name?: string | null,
+  created_time?: string | null,
+  last_modified_time?: string | null,
+  status?: string | null,
+  merchant_id?: string | null,
+  merchant_name?: string | null,
+  report_id?: string | null,
+  report_name?: string | null,
+  mileage_type?: string | null,
+  due_days?: string | null,
+  is_expired?: boolean | null,
+  gl_code?: string | null,
+  payment_mode?: string | null,
+  attendees?: {
+    attendee_id?: string | null,
+    user_id?: string | null,
+    department_id?: string | null,
+    department_name?: string | null,
+    name?: string | null,
+    employee_number?: string | null,
+    customer_id?: string | null,
+    email?: string | null
+  }[] | null,
+  custom_fields?: {
+    customfield_id?: string | null,
+    label?: string | null,
+    value?: string | null
+  }[] | null,
+  line_items?: {
+    line_item_id?: string | null,
+    category_id?: string | null,
+    category_name?: string | null,
+    description?: string | null,
+    tax_id?: string | null,
+    tax_name?: string | null,
+    tax_percentage?: number | null,
+    item_total?: number | null,
+    amount?: number | null,
+    item_order?: number | null,
+    tags?: {
+      tag_id?: string | null,
+      tag_name?: string | null,
+      tag_option_id?: string | null,
+      tag_option_name?: string | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`expenses.delete`
+
+To delete a single expense, pass the organization ID and specify the expense in the request URL. You cannot delete expenses in the Submitted, Approved, and Reimbursed statuses.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoexpense.api.expenses.delete({ expense_id: '10003', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_id` | `string` | Yes | Unique identifier of the expense. |
+| `organizationId` | `string` | Yes | ID of the organization |
+| `receipt` | `boolean` | No | Set to &lt;code&gt;true&lt;/code&gt; to delete only the receipt attached to the expense. Allowed values &lt;code&gt;true&lt;/code&gt; and &lt;code&gt;false&lt;/code&gt;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteMany
+
+`expenses.deleteMany`
+
+To delete multiple expenses at once, pass the organization ID and provide an array of expense identifiers in the request body. You cannot delete expenses in the Submitted, Approved, and Reimbursed statuses.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoexpense.api.expenses.deleteMany({ organizationId: '10001', expense_ids: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | ID of the organization |
+| `expense_ids` | `string` | Yes | Comma-separated unique IDs of the expenses to be deleted. |
+| `receipt` | `boolean` | No | Set to &lt;code&gt;true&lt;/code&gt; to delete only the receipts attached to the expenses. Allowed values &lt;code&gt;true&lt;/code&gt; and &lt;code&gt;false&lt;/code&gt;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## documents.delete
+
+`expenses.documents.delete`
+
+To remove a document from an expense, pass the organization ID and specify both the expense and the document.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoexpense.api.expenses.documents.delete({ expense_id: '10003', document_id: '3888833000000114027', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_id` | `string` | Yes | Unique identifier of the expense. |
+| `document_id` | `string` | Yes | Unique identifier of the document. |
+| `organizationId` | `string` | Yes | ID of the organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## fieldUpdateMany
+
+`expenses.fieldUpdateMany`
+
+To update a single field across multiple expenses at once, pass the organization ID and provide an array of expense identifiers, the field name to update, and the new value.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoexpense.api.expenses.fieldUpdateMany({ organizationId: '10001', expense_ids: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | ID of the organization |
+| `expense_ids` | `string` | Yes | Comma-separated unique IDs of the expenses to update. |
+| `description` | `string` | No | Description about the line item. |
+| `paid_through_account_id` | `string` | No | Unique ID for the paid through account. |
+| `date` | `string` | No | Date of the expense. |
+| `is_reimbursable` | `boolean` | No | Whether the expense is reimbursable. It can either be &lt;code&gt;true&lt;/code&gt; or &lt;code&gt;false&lt;/code&gt;. |
+| `currency_id` | `string` | No | Unique ID for currency. |
+| `merchant_id` | `string` | No | Unique ID for merchant. |
+| `report_id` | `string` | No | Unique ID for report. |
+| `payment_mode` | `string` | No | Payment mode. |
+| `customer_id` | `string` | No | Unique ID for the customer. |
+| `project_id` | `string` | No | Unique ID for the project. |
+| `is_billable` | `boolean` | No | Whether the expense is billable. It can either be &lt;code&gt;true&lt;/code&gt; or &lt;code&gt;false&lt;/code&gt;. |
+| `is_inclusive_tax` | `boolean` | No | Whether the expense amount is inclusive of tax. It can either be &lt;code&gt;true&lt;/code&gt; or &lt;code&gt;false&lt;/code&gt;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`expenses.get`
+
+To retrieve the full details of a specific expense, pass the organization ID along with the expense identifier in the request URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoexpense.api.expenses.get({ expense_id: '10003', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_id` | `string` | Yes | Unique identifier of the expense. |
+| `organizationId` | `string` | Yes | ID of the organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `expense` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="expense full type">
+
+```text
+{
+  expense_id?: string | null,
+  total?: number | null,
+  bcy_total?: number | null,
+  is_billable?: boolean | null,
+  is_reimbursable?: boolean | null,
+  date?: string | null,
+  currency_id?: string | null,
+  currency_code?: string | null,
+  exchange_rate?: number | null,
+  is_inclusive_tax?: boolean | null,
+  customer_id?: string | null,
+  customer_name?: string | null,
+  project_id?: string | null,
+  project_name?: string | null,
+  paid_through_account_id?: string | null,
+  paid_through_account_name?: string | null,
+  created_time?: string | null,
+  last_modified_time?: string | null,
+  status?: string | null,
+  merchant_id?: string | null,
+  merchant_name?: string | null,
+  report_id?: string | null,
+  report_name?: string | null,
+  mileage_type?: string | null,
+  due_days?: string | null,
+  is_expired?: boolean | null,
+  gl_code?: string | null,
+  payment_mode?: string | null,
+  attendees?: {
+    attendee_id?: string | null,
+    user_id?: string | null,
+    department_id?: string | null,
+    department_name?: string | null,
+    name?: string | null,
+    employee_number?: string | null,
+    customer_id?: string | null,
+    email?: string | null
+  }[] | null,
+  custom_fields?: {
+    customfield_id?: string | null,
+    label?: string | null,
+    value?: string | null
+  }[] | null,
+  line_items?: {
+    line_item_id?: string | null,
+    category_id?: string | null,
+    category_name?: string | null,
+    description?: string | null,
+    tax_id?: string | null,
+    tax_name?: string | null,
+    tax_percentage?: number | null,
+    item_total?: number | null,
+    amount?: number | null,
+    item_order?: number | null,
+    tags?: {
+      tag_id?: string | null,
+      tag_name?: string | null,
+      tag_option_id?: string | null,
+      tag_option_name?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDocument
+
+`expenses.getDocument`
+
+To retrieve a specific document attached to an expense, pass the organization ID and specify both the expense and the document.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoexpense.api.expenses.getDocument({ expense_id: '10003', document_id: '3888833000000114027', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_id` | `string` | Yes | Unique identifier of the expense. |
+| `document_id` | `string` | Yes | Unique identifier of the document. |
+| `organizationId` | `string` | Yes | ID of the organization |
+| `image_size` | `string` | No | Size of the document image to be returned. Allowed values &lt;code&gt;thumb&lt;/code&gt;, &lt;code&gt;medium&lt;/code&gt;, &lt;code&gt;large&lt;/code&gt; and &lt;code&gt;original&lt;/code&gt;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## list
+
+`expenses.list`
+
+To retrieve all expenses in your organization, pass the organization ID. You can narrow down the results using optional filters such as status, category, project, submitted by, and date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoexpense.api.expenses.list({ organizationId: '10001', page: 1, per_page: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | ID of the organization |
+| `status` | `string` | No | Status of the expense report with which the expense is associated. |
+| `date_start` | `string` | No | Starting Date |
+| `date_end` | `string` | No | Ending Date |
+| `category_id` | `string` | No | Unique ID for expense category. |
+| `merchant_id` | `string` | No | Unique ID for merchant. |
+| `customer_id` | `string` | No | Unique ID for the customer. |
+| `project_id` | `string` | No | Unique ID for the project. |
+| `page` | `number \| string` | No | Page number to be fetched. Default value is 1. |
+| `per_page` | `number \| string` | No | Number of records to be fetched per page. Default value is 200. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `page_context` | `object \| null` | No | — |
+| `expenses` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="page_context full type">
+
+```text
+{
+  page?: number | null,
+  per_page?: number | null,
+  has_more_page?: boolean | null,
+  report_name?: string | null,
+  applied_filter?: string | null,
+  sort_column?: string | null,
+  sort_order?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="expenses full type">
+
+```text
+{
+  expense_id?: string | null,
+  date?: string | null,
+  description?: string | null,
+  created_by?: string | null,
+  created_by_name?: string | null,
+  employee_number?: string | null,
+  currency_id?: string | null,
+  currency_code?: string | null,
+  paid_through_account_id?: string | null,
+  paid_through_account_name?: string | null,
+  bcy_total?: number | null,
+  bcy_subtotal?: number | null,
+  total?: number | null,
+  total_without_tax?: number | null,
+  is_billable?: boolean | null,
+  is_reimbursable?: boolean | null,
+  reference_number?: string | null,
+  due_days?: string | null,
+  merchant_id?: string | null,
+  merchant_name?: string | null,
+  status?: string | null,
+  created_time?: string | null,
+  last_modified_time?: string | null,
+  receipt_name?: string | null,
+  report_id?: string | null,
+  mileage_type?: string | null,
+  report_name?: string | null,
+  is_receipt_only?: string | null,
+  distance?: number | null,
+  per_diem_rate?: number | null,
+  per_diem_days?: number | null,
+  per_diem_id?: string | null,
+  per_diem_name?: string | null,
+  expense_type?: string | null,
+  location?: string | null,
+  receipt_type?: string | null,
+  policy_violated?: boolean | null,
+  comments_count?: number | null,
+  report_status?: string | null,
+  price_precision?: number | null,
+  mileage_rate?: number | null,
+  mileage_unit?: string | null,
+  receipt_status?: string | null,
+  is_uncategorized?: boolean | null,
+  is_expired?: boolean | null,
+  gl_code?: string | null,
+  exchange_rate?: number | null,
+  start_reading?: string | null,
+  end_reading?: string | null,
+  payment_mode?: string | null,
+  customer_id?: string | null,
+  customer_name?: string | null,
+  custom_fields?: {
+    customfield_id?: string | null,
+    label?: string | null,
+    value?: string | null
+  }[] | null,
+  project_id?: string | null,
+  project_name?: string | null,
+  transaction_description?: string | null,
+  tax_id?: string | null,
+  tax_name?: string | null,
+  tax_percentage?: number | null,
+  amount?: number | null,
+  is_inclusive_tax?: boolean | null,
+  vehicle_type?: string | null,
+  vehicle_id?: string | null,
+  fuel_type?: string | null,
+  engine_capacity_range?: string | null,
+  is_personal?: boolean | null,
+  policy_id?: string | null,
+  policy_name?: string | null,
+  documents?: {
+    file_name?: string | null,
+    file_size_formatted?: string | null,
+    attachment_order?: number | null,
+    document_id?: string | null
+  }[] | null,
+  reimbursement_reference?: string | null,
+  reimbursement_date?: string | null,
+  reimbursement_paid_through_account_id?: string | null,
+  reimbursement_paid_through_account_name?: string | null,
+  reimbursement_currency_id?: string | null,
+  reimbursement_currency_code?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listComments
+
+`expenses.listComments`
+
+To retrieve all comments on an expense, pass the organization ID and specify the expense.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoexpense.api.expenses.listComments({ expense_id: '10003', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_id` | `string` | Yes | Unique identifier of the expense. |
+| `organizationId` | `string` | Yes | ID of the organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  comment_id?: string | null,
+  expense_id?: string | null,
+  description?: string | null,
+  comments?: string | null,
+  commented_by_id?: string | null,
+  commented_by?: string | null,
+  date?: string | null,
+  time?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDuplicates
+
+`expenses.listDuplicates`
+
+To retrieve expenses flagged as potential duplicates in your organization, pass the organization ID. You can optionally filter the results by date range, status, or the employee who submitted the expenses.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoexpense.api.expenses.listDuplicates({ expense_id: '10003', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_id` | `string` | Yes | Unique identifier of the expense. |
+| `organizationId` | `string` | Yes | ID of the organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `page_context` | `object \| null` | No | — |
+| `expenses` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="page_context full type">
+
+```text
+{
+  page?: number | null,
+  per_page?: number | null,
+  has_more_page?: boolean | null,
+  report_name?: string | null,
+  applied_filter?: string | null,
+  sort_column?: string | null,
+  sort_order?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="expenses full type">
+
+```text
+{
+  expense_id?: string | null,
+  date?: string | null,
+  description?: string | null,
+  created_by?: string | null,
+  created_by_name?: string | null,
+  employee_number?: string | null,
+  currency_id?: string | null,
+  currency_code?: string | null,
+  paid_through_account_id?: string | null,
+  paid_through_account_name?: string | null,
+  bcy_total?: number | null,
+  bcy_subtotal?: number | null,
+  total?: number | null,
+  total_without_tax?: number | null,
+  is_billable?: boolean | null,
+  is_reimbursable?: boolean | null,
+  reference_number?: string | null,
+  due_days?: string | null,
+  merchant_id?: string | null,
+  merchant_name?: string | null,
+  status?: string | null,
+  created_time?: string | null,
+  last_modified_time?: string | null,
+  receipt_name?: string | null,
+  report_id?: string | null,
+  mileage_type?: string | null,
+  report_name?: string | null,
+  is_receipt_only?: string | null,
+  distance?: number | null,
+  per_diem_rate?: number | null,
+  per_diem_days?: number | null,
+  per_diem_id?: string | null,
+  per_diem_name?: string | null,
+  expense_type?: string | null,
+  location?: string | null,
+  receipt_type?: string | null,
+  policy_violated?: boolean | null,
+  comments_count?: number | null,
+  report_status?: string | null,
+  price_precision?: number | null,
+  mileage_rate?: number | null,
+  mileage_unit?: string | null,
+  receipt_status?: string | null,
+  is_uncategorized?: boolean | null,
+  is_expired?: boolean | null,
+  gl_code?: string | null,
+  exchange_rate?: number | null,
+  start_reading?: string | null,
+  end_reading?: string | null,
+  payment_mode?: string | null,
+  customer_id?: string | null,
+  customer_name?: string | null,
+  custom_fields?: {
+    customfield_id?: string | null,
+    label?: string | null,
+    value?: string | null
+  }[] | null,
+  project_id?: string | null,
+  project_name?: string | null,
+  transaction_description?: string | null,
+  tax_id?: string | null,
+  tax_name?: string | null,
+  tax_percentage?: number | null,
+  amount?: number | null,
+  is_inclusive_tax?: boolean | null,
+  vehicle_type?: string | null,
+  vehicle_id?: string | null,
+  fuel_type?: string | null,
+  engine_capacity_range?: string | null,
+  is_personal?: boolean | null,
+  policy_id?: string | null,
+  policy_name?: string | null,
+  documents?: {
+    file_name?: string | null,
+    file_size_formatted?: string | null,
+    attachment_order?: number | null,
+    document_id?: string | null
+  }[] | null,
+  reimbursement_reference?: string | null,
+  reimbursement_date?: string | null,
+  reimbursement_paid_through_account_id?: string | null,
+  reimbursement_paid_through_account_name?: string | null,
+  reimbursement_currency_id?: string | null,
+  reimbursement_currency_code?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markPrimaryDocument
+
+`expenses.markPrimaryDocument`
+
+To set a document as the primary document for an expense, pass the organization ID and specify both the expense and the document.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoexpense.api.expenses.markPrimaryDocument({ expense_id: '10003', document_id: '3888833000000114027', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_id` | `string` | Yes | Unique identifier of the expense. |
+| `document_id` | `string` | Yes | Unique identifier of the document. |
+| `organizationId` | `string` | Yes | ID of the organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `documents` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="documents full type">
+
+```text
+{
+  document_id?: string | null,
+  file_name?: string | null,
+  file_type?: string | null,
+  file_size?: number | null,
+  file_size_formatted?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## merge
+
+`expenses.merge`
+
+To merge multiple expenses into one, pass the organization ID. Provide an array of at least two expense identifiers and specify which one should be the primary expense, the one into which the others will be merged. You cannot merge Submitted, Approved, and Reimbursed expenses.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoexpense.api.expenses.merge({ expense_id: '10003', organizationId: '10001', duplicate_expense_id: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_id` | `string` | Yes | Unique identifier of the expense. |
+| `organizationId` | `string` | Yes | ID of the organization |
+| `duplicate_expense_id` | `string` | Yes | Unique ID of the expense to be merged. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## skipDuplicate
+
+`expenses.skipDuplicate`
+
+To mark an expense as not a duplicate and bypass further duplicate detection, pass the organization ID and specify the expense.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoexpense.api.expenses.skipDuplicate({ expense_id: '10003', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_id` | `string` | Yes | Unique identifier of the expense. |
+| `organizationId` | `string` | Yes | ID of the organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## split
+
+`expenses.split`
+
+To split an expense, pass the organization ID and specify the expense. Provide an array of split objects, each containing the amount and category. The sum of all split amounts must equal the original expense amount. You can optionally assign different project, cost center, or custom field values to each split.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoexpense.api.expenses.split({
+	expense_id: '10003',
+	organizationId: '10001',
+	expenses: [{ category_id: '10005', amount: 25 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_id` | `string` | Yes | Unique identifier of the expense. |
+| `organizationId` | `string` | Yes | ID of the organization |
+| `expenses` | `object[]` | Yes | List of expenses. Each expense carries its category and amount directly (not nested under line_items). |
+
+<AccordionGroup>
+<Accordion title="expenses full type">
+
+```text
+{
+  category_id: string,
+  amount: number,
+  date?: string,
+  currency_id?: string,
+  tax_id?: string,
+  description?: string,
+  reference_number?: string,
+  merchant_id?: string,
+  report_id?: string,
+  customer_id?: string,
+  project_id?: string,
+  payment_mode?: string,
+  is_billable?: boolean,
+  is_reimbursable?: boolean,
+  is_inclusive_tax?: boolean,
+  is_personal?: boolean,
+  tags?: {
+    tag_id: string,
+    tag_name?: string,
+    tag_option_id: string,
+    tag_option_name?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `expenses` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="expenses full type">
+
+```text
+{
+  expense_id?: string | null,
+  total?: number | null,
+  bcy_total?: number | null,
+  is_billable?: boolean | null,
+  is_reimbursable?: boolean | null,
+  date?: string | null,
+  currency_id?: string | null,
+  currency_code?: string | null,
+  exchange_rate?: number | null,
+  is_inclusive_tax?: boolean | null,
+  customer_id?: string | null,
+  customer_name?: string | null,
+  project_id?: string | null,
+  project_name?: string | null,
+  paid_through_account_id?: string | null,
+  paid_through_account_name?: string | null,
+  created_time?: string | null,
+  last_modified_time?: string | null,
+  status?: string | null,
+  merchant_id?: string | null,
+  merchant_name?: string | null,
+  report_id?: string | null,
+  report_name?: string | null,
+  mileage_type?: string | null,
+  due_days?: string | null,
+  is_expired?: boolean | null,
+  gl_code?: string | null,
+  payment_mode?: string | null,
+  attendees?: {
+    attendee_id?: string | null,
+    user_id?: string | null,
+    department_id?: string | null,
+    department_name?: string | null,
+    name?: string | null,
+    employee_number?: string | null,
+    customer_id?: string | null,
+    email?: string | null
+  }[] | null,
+  custom_fields?: {
+    customfield_id?: string | null,
+    label?: string | null,
+    value?: string | null
+  }[] | null,
+  line_items?: {
+    line_item_id?: string | null,
+    category_id?: string | null,
+    category_name?: string | null,
+    description?: string | null,
+    tax_id?: string | null,
+    tax_name?: string | null,
+    tax_percentage?: number | null,
+    item_total?: number | null,
+    amount?: number | null,
+    item_order?: number | null,
+    tags?: {
+      tag_id?: string | null,
+      tag_name?: string | null,
+      tag_option_id?: string | null,
+      tag_option_name?: string | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`expenses.update`
+
+To update an expense, pass the organization ID and specify the expense in the request URL. Include only the fields you want to update, such as amount, date, category, merchant name, description, project, cost center, or custom fields.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoexpense.api.expenses.update({
+	expense_id: '10003',
+	organizationId: '10001',
+	line_items: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_id` | `string` | Yes | Unique identifier of the expense. |
+| `organizationId` | `string` | Yes | ID of the organization |
+| `paid_through_account_id` | `string` | No | Unique ID for the paid through account. |
+| `date` | `string` | No | Date of the expense. |
+| `is_reimbursable` | `boolean` | No | Whether the expense is reimbursable. It can either be &lt;code&gt;true&lt;/code&gt; or &lt;code&gt;false&lt;/code&gt;. |
+| `currency_id` | `string` | No | Unique ID for currency. |
+| `merchant_id` | `string` | No | Unique ID for merchant. |
+| `report_id` | `string` | No | Unique ID for report. |
+| `payment_mode` | `string` | No | Payment mode. |
+| `customer_id` | `string` | No | Unique ID for the customer. |
+| `project_id` | `string` | No | Unique ID for the project. |
+| `is_billable` | `boolean` | No | Whether the expense is billable. It can either be &lt;code&gt;true&lt;/code&gt; or &lt;code&gt;false&lt;/code&gt;. |
+| `is_inclusive_tax` | `boolean` | No | Whether the expense amount is inclusive of tax. It can either be &lt;code&gt;true&lt;/code&gt; or &lt;code&gt;false&lt;/code&gt;. |
+| `attendees` | `object[]` | No | Attendees for the expense. |
+| `custom_fields` | `object[]` | No | Custom Fields. |
+| `line_items` | `object[]` | Yes | Line Items of the expense. |
+
+<AccordionGroup>
+<Accordion title="attendees full type">
+
+```text
+{
+  attendee_id?: string,
+  user_id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  customfield_id: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  line_item_id?: string,
+  category_id?: string,
+  description?: string,
+  tax_id?: string,
+  amount?: number,
+  item_order?: number | string,
+  tags?: {
+    tag_id: string,
+    tag_name?: string,
+    tag_option_id: string,
+    tag_option_name?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `expense` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="expense full type">
+
+```text
+{
+  expense_id?: string | null,
+  total?: number | null,
+  bcy_total?: number | null,
+  is_billable?: boolean | null,
+  is_reimbursable?: boolean | null,
+  date?: string | null,
+  currency_id?: string | null,
+  currency_code?: string | null,
+  exchange_rate?: number | null,
+  is_inclusive_tax?: boolean | null,
+  customer_id?: string | null,
+  customer_name?: string | null,
+  project_id?: string | null,
+  project_name?: string | null,
+  paid_through_account_id?: string | null,
+  paid_through_account_name?: string | null,
+  created_time?: string | null,
+  last_modified_time?: string | null,
+  status?: string | null,
+  merchant_id?: string | null,
+  merchant_name?: string | null,
+  report_id?: string | null,
+  report_name?: string | null,
+  mileage_type?: string | null,
+  due_days?: string | null,
+  is_expired?: boolean | null,
+  gl_code?: string | null,
+  payment_mode?: string | null,
+  attendees?: {
+    attendee_id?: string | null,
+    user_id?: string | null,
+    department_id?: string | null,
+    department_name?: string | null,
+    name?: string | null,
+    employee_number?: string | null,
+    customer_id?: string | null,
+    email?: string | null
+  }[] | null,
+  policy_name?: string | null,
+  custom_fields?: {
+    customfield_id?: string | null,
+    label?: string | null,
+    value?: string | null
+  }[] | null,
+  line_items?: {
+    line_item_id?: string | null,
+    category_id?: string | null,
+    category_name?: string | null,
+    description?: string | null,
+    tax_id?: string | null,
+    tax_name?: string | null,
+    tax_percentage?: number | null,
+    item_total?: number | null,
+    amount?: number | null,
+    item_order?: number | null,
+    tags?: {
+      tag_id?: string | null,
+      tag_name?: string | null,
+      tag_option_id?: string | null,
+      tag_option_name?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

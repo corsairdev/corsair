@@ -1,0 +1,163 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Agile CRM's REST API README;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Agile CRM
+domain: agilecrm.com
+description: "Search and manage Agile CRM contacts, companies, deals, tasks, events, notes, tracks, campaigns, documents and help desk tickets (70 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  Agile CRM authenticates with HTTP Basic: the email address of an Agile CRM user and that user's REST API key (**Admin Settings > Developers & API > API Key**, the first key, "REST API"). Each account has its own subdomain: for `https://acme.agilecrm.com`, the domain is `acme`. Store all three before the first call, for example `pnpm corsair setup --plugin=agilecrm --tenant=acme api_key=<key> email=<user email> domain=acme`, and the plugin reads them together. For a single account you can pass `key`, `email` and `domain` in the plugin options instead; the options apply to the default tenant only, and a stored domain that differs from the `domain` option is refused.
+
+  Lists answer with a JSON array. To read the next page, pass the `cursor` field of the last item as `cursor`; the first item carries `count`. Several list and lookup routes answer with no body when nothing matches; the operation then returns `{ success: true }`.
+
+  Some write routes take form fields whose values are JSON (tag lists, id lists, filter rules): pass them as arrays or objects and the plugin encodes them the way Agile CRM expects. The README documents no route to delete a document. Agile CRM webhooks are not wired in: Agile CRM does not sign its webhook deliveries.
+examples:
+  read:
+    path: contacts.list
+    title: List contacts
+    args: {"page_size": 25}
+  write:
+    path: notes.create
+    title: Add a note to contacts
+    args: {"subject": "Note subject", "description": "Note description", "contact_ids": ["5688267051630592", "5721389839417344"]}
+apiExamples:
+  campaigns.addContact:
+    args: {"email": "tester@gmail.com", "workflow_id": "5727517264576512"}
+  campaigns.list:
+    args: {}
+  campaigns.removeContact:
+    args: {"workflow_id": "5727517264576512", "contact_id": "5725836472745984"}
+  companies.list:
+    args: {"page_size": 25, "global_sort_key": "-created_time"}
+  contacts.addScoreByEmail:
+    args: {"email": "samson@walt.ltd", "score": 100}
+  contacts.addTags:
+    args: {"id": "5725836472745984", "tags": ["test1", "test2"]}
+  contacts.addTagsByEmail:
+    args: {"email": "samson@walt.ltd", "tags": ["testingtesto"]}
+  contacts.changeOwner:
+    args: {"owner_email": "test@agilecrm.com", "contact_id": "5646748928180224"}
+  contacts.create:
+    args: {"star_value": 4, "lead_score": 92, "tags": ["Lead", "Likely Buyer"], "properties": [{"type": "SYSTEM", "name": "first_name", "value": "Samson"}, {"type": "SYSTEM", "name": "last_name", "value": "Nolan"}, {"type": "SYSTEM", "name": "email", "subtype": "work", "value": "samson@walt.ltd"}]}
+  contacts.delete:
+    args: {"id": "5725836472745984"}
+  contacts.findByEmails:
+    args: {"email_ids": ["samson@walt.ltd"]}
+  contacts.get:
+    args: {"id": "5725836472745984"}
+  contacts.getByEmail:
+    args: {"email": "samson@walt.ltd"}
+  contacts.getByPhone:
+    args: {"phone_number": "45500000"}
+  contacts.list:
+    args: {}
+  contacts.listDeals:
+    args: {"id": "5694691248963584"}
+  contacts.listDocuments:
+    args: {"contact_id": "5725836472745984"}
+  contacts.listEvents:
+    args: {"contact_id": "5725836472745984"}
+  contacts.listTasks:
+    args: {"contact_id": "5725836472745984"}
+  contacts.removeTags:
+    args: {"id": "5725836472745984", "tags": ["test1", "test2"]}
+  contacts.removeTagsByEmail:
+    args: {"email": "samson@walt.ltd", "tags": ["testingtesto"]}
+  contacts.search:
+    args: {"q": "ab", "type": "COMPANY"}
+  contacts.setLeadScore:
+    args: {"id": "5725836472745984", "lead_score": 150}
+  contacts.setPropertyByEmail:
+    args: {"email": "samson@walt.ltd", "type": "SYSTEM", "name": "first_name", "value": "hans"}
+  contacts.setStarValue:
+    args: {"id": "5725836472745984", "star_value": 2}
+  contacts.updateProperties:
+    args: {"id": "5725836472745984", "properties": [{"type": "SYSTEM", "name": "first_name", "value": "Santar"}]}
+  deals.create:
+    args: {"name": "Deal-Tomato", "expected_value": "500", "probability": "75", "close_date": 1455042600, "milestone": "Proposal", "contact_ids": ["5694691248963584"], "custom_data": [{"name": "Group Size", "value": "10"}]}
+  deals.createForEmail:
+    args: {"email": "samson@walt.ltd", "name": "Deal-Tomato", "expected_value": "500", "probability": "75", "close_date": 1455042600, "milestone": "Proposal", "custom_data": [{"name": "Group Size", "value": "10"}]}
+  deals.delete:
+    args: {"id": "5717827835133952"}
+  deals.get:
+    args: {"id": "981"}
+  deals.list:
+    args: {}
+  deals.listByMilestone:
+    args: {}
+  deals.listByTrack:
+    args: {"pipeline_id": "4756437"}
+  deals.listMine:
+    args: {}
+  deals.listTrackByMilestone:
+    args: {"pipeline_id": "4756437"}
+  deals.removeContacts:
+    args: {"id": "6429943999234048", "contact_ids": ["4930210138947584", "4600356650614784"]}
+  deals.update:
+    args: {"id": "5717827835133952", "name": "Deal-Tomato", "expected_value": "600", "probability": "100", "milestone": "Proposal", "contact_ids": ["5694691248963584"]}
+  documents.create:
+    args: {"extension": "chrome-window2.PNG", "doc_type": "ATTACHMENT", "name": "Address proof", "url": "https://s3.amazonaws.com/agilecrm/panel/uploaded-logo/ghanshyam/1489549880850/chrome-window2.PNG?id=uploadDocumentForm", "network_type": "S3", "contact_ids": ["5668302869233664"], "deal_ids": ["6238333076242432"]}
+  documents.update:
+    args: {"id": "4823318989373440", "extension": "chrome-window2.PNG", "doc_type": "ATTACHMENT", "name": "Address proof3", "url": "https://s3.amazonaws.com/agilecrm/panel/uploaded-logo/ghanshyam/1489549880850/chrome-window2.PNG?id=uploadDocumentForm", "contact_ids": ["5735113836986368"], "deal_ids": ["6238333076242432"]}
+  events.create:
+    args: {"title": "Today Test event", "allDay": true, "color": "red", "start": 1409682600, "end": 1409768100, "contacts": ["721001", "722001"]}
+  events.delete:
+    args: {"id": "5149503652888576"}
+  events.list:
+    args: {"start": 1409423400, "end": 1413052200}
+  events.update:
+    args: {"id": "5758048710688768", "title": "Today Test event", "allDay": true, "color": "red", "start": 1409682600, "end": 1409768100, "contacts": ["721001", "722001"]}
+  filters.run:
+    args: {"page_size": 25, "global_sort_key": "-created_time", "filterJson": {"rules": [{"LHS": "tags", "CONDITION": "EQUALS", "RHS": "linkedin prospect"}], "contact_type": "PERSON"}}
+  notes.create:
+    args: {"subject": "Note subject", "description": "Note description", "contact_ids": ["5688267051630592", "5721389839417344"]}
+  notes.createByEmail:
+    args: {"email": "notifications@basecamp.com", "note": {"subject": "test", "description": "testing description"}}
+  notes.createForDeal:
+    args: {"subject": "Deal From Albany", "description": "This deal came directly from customer. No advertisement and hence very important for us.", "deal_ids": ["5088304026353664"]}
+  notes.deleteForContact:
+    args: {"contact_id": "5725836472745984", "note_id": "5641751750508544"}
+  notes.deleteMany:
+    args: {"ids": ["5641751750508544"]}
+  notes.listForContact:
+    args: {"contact_id": "5725836472745984"}
+  notes.listForDeal:
+    args: {"deal_id": "5088304026353664"}
+  notes.updateForDeal:
+    args: {"id": "5714548224950272", "subject": "Deal From Albany Edit", "description": "This deal came directly from customer. No advertisement and hence very important for us.", "deal_ids": ["5088304026353664"]}
+  tasks.create:
+    args: {"progress": 0, "subject": "Need to contact", "type": "EMAIL", "due": 1456986600, "task_ending_time": "12:00", "priority_type": "HIGH", "status": "YET_TO_START", "contacts": ["5725836472745984"]}
+  tasks.createForEmail:
+    args: {"email": "samson@walt.ltd", "subject": "Need to contact1", "type": "EMAIL", "due": 1456986600, "task_ending_time": "12:00", "priority_type": "HIGH", "status": "YET_TO_START"}
+  tasks.delete:
+    args: {"id": "5149503652888576"}
+  tasks.filter:
+    args: {}
+  tasks.get:
+    args: {"id": "5149503652888576"}
+  tasks.list:
+    args: {}
+  tasks.listPending:
+    args: {"days": 3}
+  tasks.update:
+    args: {"id": "5690477483393024", "subject": "sample edit", "type": "EMAIL", "due": 1448941500, "contacts": ["5725836472745984", "6487118603878400"]}
+  tickets.addMessage:
+    args: {"ticket_id": "5639274879778816", "html_text": "Note description", "note_type": "PRIVATE"}
+  tickets.create:
+    args: {"requester_name": "yeki", "requester_email": "yeki@yopmail.com", "subject": "Test not working ??", "priority": "LOW", "status": "OPEN", "groupID": "5756098678095872", "html_text": "Hello I am testing your docs and find that Test is not working. Please help me", "cc_emails": ["tester@gmail.com"]}
+  tickets.delete:
+    args: {"id": "100"}
+  tickets.list:
+    args: {"filter_id": "5716987632156672"}
+  tickets.listMessages:
+    args: {"ticket_id": "5639274879778816"}
+  tickets.listViews:
+    args: {}
+  tracks.create:
+    args: {"name": "Test", "milestones": "Open,New,Prospect,Proposal,Won,Lost"}
+  tracks.delete:
+    args: {"id": "5149503652888576"}
+  tracks.list:
+    args: {}
+  tracks.update:
+    args: {"id": "5146448186310656", "name": "Test", "milestones": "Open,New,Prospect,Proposal,Won,Lost"}

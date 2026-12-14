@@ -1,0 +1,1959 @@
+---
+title: "sevdesk API: Credit Note"
+sidebarTitle: "Credit Note"
+description: "sevdesk API reference for Credit Note: 15 `sevdesk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [sevdesk API reference](/plugins/sevdesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bookCreditNote
+
+`creditNote.bookCreditNote`
+
+Book a credit note. Confirm before sending, booking, deleting, or legally enshrining accounting records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sevdesk.api.creditNote.bookCreditNote({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceVersion` | `string` | No | — |
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  creditNoteId: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  amount: number,
+  date: number,
+  type: FULL_PAYMENT | N | CB | CF | O | OF | MTC,
+  checkAccount: {
+    id: number,
+    objectName: string
+  },
+  checkAccountTransaction?: {
+    id: number,
+    objectName: string
+  },
+  createFeed?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `objectName` | `string` | No | — |
+| `additionalInformation` | `string` | No | — |
+| `create` | `string` | No | — |
+| `creditNote` | `object` | No | — |
+| `fromStatus` | `string` | No | — |
+| `toStatus` | `string` | No | — |
+| `ammountPayed` | `string` | No | — |
+| `bookingDate` | `string` | No | — |
+| `sevClient` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="creditNote full type">
+
+```text
+{
+  id: number,
+  objectName: string
+}
+```
+</Accordion>
+
+<Accordion title="sevClient full type">
+
+```text
+{
+  id: number,
+  objectName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createcreditNote
+
+`creditNote.createcreditNote`
+
+Create a new creditNote. Changes Sevdesk data or starts an export job.
+
+**Risk:** `write`
+
+```ts
+await corsair.sevdesk.api.creditNote.createcreditNote({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceVersion` | `string` | No | — |
+| `path` | `object` | No | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+
+For Update 2.0, use taxRule and position taxRate values allowed by ReceiptGuidance. New credit notes are created as DRAFT and need a deliveryDate; enshrining is separate and irreversible. Update 2.0 does not support ACCOUNTING_TYPE bookingCategory or credit notes from vouchers; delivery dates must agree with the source invoice.
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  creditNote: {
+    id?: number,
+    objectName: string,
+    mapAll: boolean,
+    creditNoteNumber: string,
+    contact: {
+      id: number,
+      objectName: string
+    },
+    creditNoteDate: string,
+    deliveryDate?: string | null,
+    deliveryDateUntil?: number | null,
+    status: 100 | 200 | 300 | 500 | 750 | 1000,
+    header: string,
+    headText?: string | null,
+    footText?: string | null,
+    addressCountry: {
+      id: number,
+      objectName: string
+    } | null,
+    smallSettlement?: boolean | null,
+    contactPerson: {
+      id: number,
+      objectName: string
+    },
+    taxRule: {
+      id: 1 | 2 | 3 | 4 | 5 | 11 | 17 | 18 | 19 | 20 | 21,
+      objectName: TaxRule
+    },
+    taxRate: number,
+    taxSet?: {
+      id: number,
+      objectName: string
+    } | null,
+    taxText: string,
+    taxType: string,
+    sendDate?: string | null,
+    address?: string | null,
+    bookingCategory: PROVISION | ROYALTY_ASSIGNED | ROYALTY_UNASSIGNED | UNDERACHIEVEMENT | ACCOUNTING_TYPE,
+    currency: string,
+    customerInternalNote?: string | null,
+    showNet?: boolean,
+    sendType?: VPR | VPDF | VM | VP
+  },
+  creditNotePosSave?: {
+    objectName: string,
+    mapAll: boolean,
+    creditNote?: {
+      id: number,
+      objectName: string
+    },
+    part?: {
+      id: number,
+      objectName: string
+    },
+    quantity: number,
+    price?: number | null,
+    priceTax?: number | null,
+    priceGross?: number | null,
+    name?: string | null,
+    unity: {
+      id: number,
+      objectName: string
+    },
+    positionNumber?: number | null,
+    text?: string | null,
+    discount?: number | null,
+    optional?: boolean | null,
+    taxRate: number
+  }[],
+  creditNotePosDelete?: {
+    id: number,
+    objectName: string
+  },
+  discountSave?: {
+    discount: boolean,
+    text: string,
+    percentage: boolean,
+    value: number,
+    objectName: string,
+    mapAll: boolean
+  },
+  discountDelete?: {
+    id: number,
+    objectName: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objects` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="objects full type">
+
+```text
+{
+  creditNote?: {
+    id?: string,
+    objectName?: string,
+    create?: string,
+    update?: string,
+    creditNoteNumber?: string | null,
+    contact?: {
+      id: string,
+      objectName: string
+    } | null,
+    creditNoteDate?: string,
+    status?: 100 | 200 | 750 | 1000,
+    header?: string | null,
+    headText?: string | null,
+    footText?: string | null,
+    addressCountry?: {
+      id: string,
+      objectName: string
+    } | null,
+    createUser?: {
+      id: string,
+      objectName: string
+    },
+    sevClient?: {
+      id: string,
+      objectName: string
+    },
+    deliveryDate?: string,
+    smallSettlement?: boolean | null,
+    contactPerson?: {
+      id: string,
+      objectName: string
+    } | null,
+    taxRate?: string | null,
+    taxRule?: {
+      id: 1 | 2 | 3 | 4 | 5 | 11 | 17 | 18 | 19 | 20 | 21,
+      objectName: TaxRule
+    },
+    taxSet?: {
+      id: string,
+      objectName: string
+    } | null,
+    taxText?: string | null,
+    taxType?: string | null,
+    sendDate?: string | null,
+    address?: string | null,
+    currency?: string | null,
+    sumNet?: string,
+    sumTax?: string,
+    sumGross?: string,
+    sumDiscounts?: string,
+    sumNetForeignCurrency?: string,
+    sumTaxForeignCurrency?: string,
+    sumGrossForeignCurrency?: string,
+    sumDiscountsForeignCurrency?: string,
+    customerInternalNote?: string | null,
+    showNet?: boolean,
+    sendType?: VPR | VPDF | VM | VP
+  },
+  creditNotePos?: {
+    id?: string,
+    objectName?: string,
+    create?: string,
+    update?: string,
+    creditNote: {
+      id: string,
+      objectName: string
+    },
+    part?: {
+      id: string,
+      objectName: string
+    },
+    quantity: string,
+    price?: string | null,
+    priceNet?: string | null,
+    priceTax?: string | null,
+    priceGross?: string | null,
+    name?: string | null,
+    unity: {
+      id: string,
+      objectName: string
+    },
+    sevClient?: {
+      id: string,
+      objectName: string
+    },
+    positionNumber?: string | null,
+    text?: string | null,
+    discount?: string | null,
+    optional?: boolean | null,
+    taxRate: string,
+    sumDiscount?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCreditNoteFromInvoice
+
+`creditNote.createCreditNoteFromInvoice`
+
+Creates a new creditNote from an invoice. Changes Sevdesk data or starts an export job.
+
+**Risk:** `write`
+
+```ts
+await corsair.sevdesk.api.creditNote.createCreditNoteFromInvoice({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceVersion` | `string` | No | — |
+| `path` | `object` | No | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  invoice: {
+    id: number,
+    objectName: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objects` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="objects full type">
+
+```text
+{
+  creditNote?: {
+    id?: string,
+    objectName?: string,
+    create?: string,
+    update?: string,
+    creditNoteNumber?: string | null,
+    contact?: {
+      id: string,
+      objectName: string
+    } | null,
+    creditNoteDate?: string,
+    status?: 100 | 200 | 750 | 1000,
+    header?: string | null,
+    headText?: string | null,
+    footText?: string | null,
+    addressCountry?: {
+      id: string,
+      objectName: string
+    } | null,
+    createUser?: {
+      id: string,
+      objectName: string
+    },
+    sevClient?: {
+      id: string,
+      objectName: string
+    },
+    deliveryDate?: string,
+    smallSettlement?: boolean | null,
+    contactPerson?: {
+      id: string,
+      objectName: string
+    } | null,
+    taxRate?: string | null,
+    taxRule?: {
+      id: 1 | 2 | 3 | 4 | 5 | 11 | 17 | 18 | 19 | 20 | 21,
+      objectName: TaxRule
+    },
+    taxSet?: {
+      id: string,
+      objectName: string
+    } | null,
+    taxText?: string | null,
+    taxType?: string | null,
+    sendDate?: string | null,
+    address?: string | null,
+    currency?: string | null,
+    sumNet?: string,
+    sumTax?: string,
+    sumGross?: string,
+    sumDiscounts?: string,
+    sumNetForeignCurrency?: string,
+    sumTaxForeignCurrency?: string,
+    sumGrossForeignCurrency?: string,
+    sumDiscountsForeignCurrency?: string,
+    customerInternalNote?: string | null,
+    showNet?: boolean,
+    sendType?: VPR | VPDF | VM | VP
+  },
+  creditNotePos?: {
+    id?: string,
+    objectName?: string,
+    create?: string,
+    update?: string,
+    creditNote: {
+      id: string,
+      objectName: string
+    },
+    part?: {
+      id: string,
+      objectName: string
+    },
+    quantity: string,
+    price?: string | null,
+    priceNet?: string | null,
+    priceTax?: string | null,
+    priceGross?: string | null,
+    name?: string | null,
+    unity: {
+      id: string,
+      objectName: string
+    },
+    sevClient?: {
+      id: string,
+      objectName: string
+    },
+    positionNumber?: string | null,
+    text?: string | null,
+    discount?: string | null,
+    optional?: boolean | null,
+    taxRate: string,
+    sumDiscount?: string | null
+  }[],
+  discount?: {
+    id?: number,
+    objectName?: string,
+    create?: string,
+    update?: string,
+    sevClient?: string,
+    discount?: string,
+    text?: string,
+    percentage?: string,
+    value?: string,
+    isNet?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCreditNoteFromVoucher
+
+`creditNote.createCreditNoteFromVoucher`
+
+Creates a new creditNote from a voucher. Changes Sevdesk data or starts an export job.
+
+**Risk:** `write`
+
+```ts
+await corsair.sevdesk.api.creditNote.createCreditNoteFromVoucher({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceVersion` | `string` | No | — |
+| `path` | `object` | No | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+
+This documented legacy route is unavailable on Sevdesk Update 2.0; use only with accounts still on bookkeeping system 1.0.
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  voucher: {
+    id: number,
+    objectName: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objects` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="objects full type">
+
+```text
+{
+  creditNote?: {
+    id?: string,
+    objectName?: string,
+    create?: string,
+    update?: string,
+    creditNoteNumber?: string | null,
+    contact?: {
+      id: string,
+      objectName: string
+    } | null,
+    creditNoteDate?: string,
+    status?: 100 | 200 | 750 | 1000,
+    header?: string | null,
+    headText?: string | null,
+    footText?: string | null,
+    addressCountry?: {
+      id: string,
+      objectName: string
+    } | null,
+    createUser?: {
+      id: string,
+      objectName: string
+    },
+    sevClient?: {
+      id: string,
+      objectName: string
+    },
+    deliveryDate?: string,
+    smallSettlement?: boolean | null,
+    contactPerson?: {
+      id: string,
+      objectName: string
+    } | null,
+    taxRate?: string | null,
+    taxRule?: {
+      id: 1 | 2 | 3 | 4 | 5 | 11 | 17 | 18 | 19 | 20 | 21,
+      objectName: TaxRule
+    },
+    taxSet?: {
+      id: string,
+      objectName: string
+    } | null,
+    taxText?: string | null,
+    taxType?: string | null,
+    sendDate?: string | null,
+    address?: string | null,
+    currency?: string | null,
+    sumNet?: string,
+    sumTax?: string,
+    sumGross?: string,
+    sumDiscounts?: string,
+    sumNetForeignCurrency?: string,
+    sumTaxForeignCurrency?: string,
+    sumGrossForeignCurrency?: string,
+    sumDiscountsForeignCurrency?: string,
+    customerInternalNote?: string | null,
+    showNet?: boolean,
+    sendType?: VPR | VPDF | VM | VP
+  },
+  creditNotePos?: {
+    id?: string,
+    objectName?: string,
+    create?: string,
+    update?: string,
+    creditNote: {
+      id: string,
+      objectName: string
+    },
+    part?: {
+      id: string,
+      objectName: string
+    },
+    quantity: string,
+    price?: string | null,
+    priceNet?: string | null,
+    priceTax?: string | null,
+    priceGross?: string | null,
+    name?: string | null,
+    unity: {
+      id: string,
+      objectName: string
+    },
+    sevClient?: {
+      id: string,
+      objectName: string
+    },
+    positionNumber?: string | null,
+    text?: string | null,
+    discount?: string | null,
+    optional?: boolean | null,
+    taxRate: string,
+    sumDiscount?: string | null
+  }[],
+  discount?: {
+    id?: number,
+    objectName?: string,
+    create?: string,
+    update?: string,
+    sevClient?: string,
+    discount?: string,
+    text?: string,
+    percentage?: string,
+    value?: string,
+    isNet?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## creditNoteEnshrine
+
+`creditNote.creditNoteEnshrine`
+
+Enshrine. Confirm before sending, booking, deleting, or legally enshrining accounting records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sevdesk.api.creditNote.creditNoteEnshrine({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceVersion` | `string` | No | — |
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | No | — |
+
+Enshrining cannot be undone for legal reasons; confirm the target credit note before execution.
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  creditNoteId: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objects` | `JsonValue` | No | — |
+
+
+
+---
+
+## creditNoteGetPdf
+
+`creditNote.creditNoteGetPdf`
+
+Retrieve pdf document of a credit note. Confirm before sending, booking, deleting, or legally enshrining accounting records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sevdesk.api.creditNote.creditNoteGetPdf({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceVersion` | `string` | No | — |
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  creditNoteId: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  download?: boolean,
+  preventSendBy?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filename` | `string` | No | — |
+| `mimeType` | `string` | No | — |
+| `base64encoded` | `boolean` | No | — |
+| `content` | `string` | No | — |
+
+
+
+---
+
+## creditNoteResetToDraft
+
+`creditNote.creditNoteResetToDraft`
+
+Reset status to draft. Changes Sevdesk data or starts an export job.
+
+**Risk:** `write`
+
+```ts
+await corsair.sevdesk.api.creditNote.creditNoteResetToDraft({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceVersion` | `string` | No | — |
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  creditNoteId: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objects` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="objects full type">
+
+```text
+{
+  id?: string,
+  objectName?: string,
+  create?: string,
+  update?: string,
+  creditNoteNumber?: string | null,
+  contact?: {
+    id: string,
+    objectName: string
+  } | null,
+  creditNoteDate?: string,
+  status?: 100 | 200 | 750 | 1000,
+  header?: string | null,
+  headText?: string | null,
+  footText?: string | null,
+  addressCountry?: {
+    id: string,
+    objectName: string
+  } | null,
+  createUser?: {
+    id: string,
+    objectName: string
+  },
+  sevClient?: {
+    id: string,
+    objectName: string
+  },
+  deliveryDate?: string,
+  smallSettlement?: boolean | null,
+  contactPerson?: {
+    id: string,
+    objectName: string
+  } | null,
+  taxRate?: string | null,
+  taxRule?: {
+    id: 1 | 2 | 3 | 4 | 5 | 11 | 17 | 18 | 19 | 20 | 21,
+    objectName: TaxRule
+  },
+  taxSet?: {
+    id: string,
+    objectName: string
+  } | null,
+  taxText?: string | null,
+  taxType?: string | null,
+  sendDate?: string | null,
+  address?: string | null,
+  currency?: string | null,
+  sumNet?: string,
+  sumTax?: string,
+  sumGross?: string,
+  sumDiscounts?: string,
+  sumNetForeignCurrency?: string,
+  sumTaxForeignCurrency?: string,
+  sumGrossForeignCurrency?: string,
+  sumDiscountsForeignCurrency?: string,
+  customerInternalNote?: string | null,
+  showNet?: boolean,
+  sendType?: VPR | VPDF | VM | VP
+}& {
+  taxText?: JsonValue,
+  customerInternalNote?: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## creditNoteResetToOpen
+
+`creditNote.creditNoteResetToOpen`
+
+Reset status to open. Changes Sevdesk data or starts an export job.
+
+**Risk:** `write`
+
+```ts
+await corsair.sevdesk.api.creditNote.creditNoteResetToOpen({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceVersion` | `string` | No | — |
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  creditNoteId: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objects` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="objects full type">
+
+```text
+{
+  id?: string,
+  objectName?: string,
+  create?: string,
+  update?: string,
+  creditNoteNumber?: string | null,
+  contact?: {
+    id: string,
+    objectName: string
+  } | null,
+  creditNoteDate?: string,
+  status?: 100 | 200 | 750 | 1000,
+  header?: string | null,
+  headText?: string | null,
+  footText?: string | null,
+  addressCountry?: {
+    id: string,
+    objectName: string
+  } | null,
+  createUser?: {
+    id: string,
+    objectName: string
+  },
+  sevClient?: {
+    id: string,
+    objectName: string
+  },
+  deliveryDate?: string,
+  smallSettlement?: boolean | null,
+  contactPerson?: {
+    id: string,
+    objectName: string
+  } | null,
+  taxRate?: string | null,
+  taxRule?: {
+    id: 1 | 2 | 3 | 4 | 5 | 11 | 17 | 18 | 19 | 20 | 21,
+    objectName: TaxRule
+  },
+  taxSet?: {
+    id: string,
+    objectName: string
+  } | null,
+  taxText?: string | null,
+  taxType?: string | null,
+  sendDate?: string | null,
+  address?: string | null,
+  currency?: string | null,
+  sumNet?: string,
+  sumTax?: string,
+  sumGross?: string,
+  sumDiscounts?: string,
+  sumNetForeignCurrency?: string,
+  sumTaxForeignCurrency?: string,
+  sumGrossForeignCurrency?: string,
+  sumDiscountsForeignCurrency?: string,
+  customerInternalNote?: string | null,
+  showNet?: boolean,
+  sendType?: VPR | VPDF | VM | VP
+}& {
+  status?: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## creditNoteSendBy
+
+`creditNote.creditNoteSendBy`
+
+Mark credit note as sent. Confirm before sending, booking, deleting, or legally enshrining accounting records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sevdesk.api.creditNote.creditNoteSendBy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceVersion` | `string` | No | — |
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  creditNoteId: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  sendType: VPR | VP | VM | VPDF,
+  sendDraft: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objects` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="objects full type">
+
+```text
+{
+  id?: string,
+  objectName?: string,
+  create?: string,
+  update?: string,
+  creditNoteNumber?: string | null,
+  contact?: {
+    id: string,
+    objectName: string
+  } | null,
+  creditNoteDate?: string,
+  status?: 100 | 200 | 750 | 1000,
+  header?: string | null,
+  headText?: string | null,
+  footText?: string | null,
+  addressCountry?: {
+    id: string,
+    objectName: string
+  } | null,
+  createUser?: {
+    id: string,
+    objectName: string
+  },
+  sevClient?: {
+    id: string,
+    objectName: string
+  },
+  deliveryDate?: string,
+  smallSettlement?: boolean | null,
+  contactPerson?: {
+    id: string,
+    objectName: string
+  } | null,
+  taxRate?: string | null,
+  taxRule?: {
+    id: 1 | 2 | 3 | 4 | 5 | 11 | 17 | 18 | 19 | 20 | 21,
+    objectName: TaxRule
+  },
+  taxSet?: {
+    id: string,
+    objectName: string
+  } | null,
+  taxText?: string | null,
+  taxType?: string | null,
+  sendDate?: string | null,
+  address?: string | null,
+  currency?: string | null,
+  sumNet?: string,
+  sumTax?: string,
+  sumGross?: string,
+  sumDiscounts?: string,
+  sumNetForeignCurrency?: string,
+  sumTaxForeignCurrency?: string,
+  sumGrossForeignCurrency?: string,
+  sumDiscountsForeignCurrency?: string,
+  customerInternalNote?: string | null,
+  showNet?: boolean,
+  sendType?: VPR | VPDF | VM | VP
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deletecreditNote
+
+`creditNote.deletecreditNote`
+
+Deletes an creditNote. Confirm before sending, booking, deleting, or legally enshrining accounting records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sevdesk.api.creditNote.deletecreditNote({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceVersion` | `string` | No | — |
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  creditNoteId: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objects` | `JsonValue[]` | No | — |
+
+
+
+---
+
+## getcreditNoteById
+
+`creditNote.getcreditNoteById`
+
+Find creditNote by ID. Reads Sevdesk data.
+
+**Risk:** `read`
+
+```ts
+await corsair.sevdesk.api.creditNote.getcreditNoteById({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceVersion` | `string` | No | — |
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  creditNoteId: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objects` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="objects full type">
+
+```text
+{
+  id?: string,
+  objectName?: string,
+  create?: string,
+  update?: string,
+  creditNoteNumber?: string | null,
+  contact?: {
+    id: string,
+    objectName: string
+  } | null,
+  creditNoteDate?: string,
+  status?: 100 | 200 | 750 | 1000,
+  header?: string | null,
+  headText?: string | null,
+  footText?: string | null,
+  addressCountry?: {
+    id: string,
+    objectName: string
+  } | null,
+  createUser?: {
+    id: string,
+    objectName: string
+  },
+  sevClient?: {
+    id: string,
+    objectName: string
+  },
+  deliveryDate?: string,
+  smallSettlement?: boolean | null,
+  contactPerson?: {
+    id: string,
+    objectName: string
+  } | null,
+  taxRate?: string | null,
+  taxRule?: {
+    id: 1 | 2 | 3 | 4 | 5 | 11 | 17 | 18 | 19 | 20 | 21,
+    objectName: TaxRule
+  },
+  taxSet?: {
+    id: string,
+    objectName: string
+  } | null,
+  taxText?: string | null,
+  taxType?: string | null,
+  sendDate?: string | null,
+  address?: string | null,
+  currency?: string | null,
+  sumNet?: string,
+  sumTax?: string,
+  sumGross?: string,
+  sumDiscounts?: string,
+  sumNetForeignCurrency?: string,
+  sumTaxForeignCurrency?: string,
+  sumGrossForeignCurrency?: string,
+  sumDiscountsForeignCurrency?: string,
+  customerInternalNote?: string | null,
+  showNet?: boolean,
+  sendType?: VPR | VPDF | VM | VP
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCreditNotes
+
+`creditNote.getCreditNotes`
+
+Retrieve CreditNote. Reads Sevdesk data.
+
+**Risk:** `read`
+
+```ts
+await corsair.sevdesk.api.creditNote.getCreditNotes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceVersion` | `string` | No | — |
+| `path` | `object` | No | — |
+| `query` | `object` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  status?: 100 | 200 | 300 | 500 | 750 | 1000,
+  creditNoteNumber?: string,
+  startDate?: number,
+  endDate?: number,
+  contact[
+    id
+  ]?: number,
+  contact[
+    objectName
+  ]?: string,
+  limit?: number,
+  offset?: number,
+  countAll?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objects` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="objects full type">
+
+```text
+{
+  id?: string,
+  objectName?: string,
+  create?: string,
+  update?: string,
+  creditNoteNumber?: string | null,
+  contact?: {
+    id: string,
+    objectName: string
+  } | null,
+  creditNoteDate?: string,
+  status?: 100 | 200 | 750 | 1000,
+  header?: string | null,
+  headText?: string | null,
+  footText?: string | null,
+  addressCountry?: {
+    id: string,
+    objectName: string
+  } | null,
+  createUser?: {
+    id: string,
+    objectName: string
+  },
+  sevClient?: {
+    id: string,
+    objectName: string
+  },
+  deliveryDate?: string,
+  smallSettlement?: boolean | null,
+  contactPerson?: {
+    id: string,
+    objectName: string
+  } | null,
+  taxRate?: string | null,
+  taxRule?: {
+    id: 1 | 2 | 3 | 4 | 5 | 11 | 17 | 18 | 19 | 20 | 21,
+    objectName: TaxRule
+  },
+  taxSet?: {
+    id: string,
+    objectName: string
+  } | null,
+  taxText?: string | null,
+  taxType?: string | null,
+  sendDate?: string | null,
+  address?: string | null,
+  currency?: string | null,
+  sumNet?: string,
+  sumTax?: string,
+  sumGross?: string,
+  sumDiscounts?: string,
+  sumNetForeignCurrency?: string,
+  sumTaxForeignCurrency?: string,
+  sumGrossForeignCurrency?: string,
+  sumDiscountsForeignCurrency?: string,
+  customerInternalNote?: string | null,
+  showNet?: boolean,
+  sendType?: VPR | VPDF | VM | VP
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendCreditNoteByPrinting
+
+`creditNote.sendCreditNoteByPrinting`
+
+Send credit note by printing. Confirm before sending, booking, deleting, or legally enshrining accounting records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sevdesk.api.creditNote.sendCreditNoteByPrinting({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceVersion` | `string` | No | — |
+| `path` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  creditNoteId: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  sendType: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objects` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="objects full type">
+
+```text
+{
+  pdf?: string,
+  docId?: string,
+  parameters?: {
+    key?: string,
+    name?: string,
+    values?: {
+      name?: string,
+      translationCade?: string,
+      value?: string
+    }[],
+    visible?: boolean,
+    value?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendCreditNoteViaEMail
+
+`creditNote.sendCreditNoteViaEMail`
+
+Send credit note via email. Confirm before sending, booking, deleting, or legally enshrining accounting records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sevdesk.api.creditNote.sendCreditNoteViaEMail({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceVersion` | `string` | No | — |
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  creditNoteId: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  toEmail: string,
+  subject: string,
+  text: string,
+  copy?: boolean,
+  additionalAttachments?: string,
+  ccEmail?: string,
+  bccEmail?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objects` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="objects full type">
+
+```text
+{
+  id?: number,
+  objectName?: string,
+  additionalInformation?: string,
+  create?: string,
+  update?: string,
+  object?: {
+    id?: string,
+    objectName?: string,
+    create?: string,
+    update?: string,
+    creditNoteNumber?: string | null,
+    contact?: {
+      id: string,
+      objectName: string
+    } | null,
+    creditNoteDate?: string,
+    status?: 100 | 200 | 750 | 1000,
+    header?: string | null,
+    headText?: string | null,
+    footText?: string | null,
+    addressCountry?: {
+      id: string,
+      objectName: string
+    } | null,
+    createUser?: {
+      id: string,
+      objectName: string
+    },
+    sevClient?: {
+      id: string,
+      objectName: string
+    },
+    deliveryDate?: string,
+    smallSettlement?: boolean | null,
+    contactPerson?: {
+      id: string,
+      objectName: string
+    } | null,
+    taxRate?: string | null,
+    taxRule?: {
+      id: 1 | 2 | 3 | 4 | 5 | 11 | 17 | 18 | 19 | 20 | 21,
+      objectName: TaxRule
+    },
+    taxSet?: {
+      id: string,
+      objectName: string
+    } | null,
+    taxText?: string | null,
+    taxType?: string | null,
+    sendDate?: string | null,
+    address?: string | null,
+    currency?: string | null,
+    sumNet?: string,
+    sumTax?: string,
+    sumGross?: string,
+    sumDiscounts?: string,
+    sumNetForeignCurrency?: string,
+    sumTaxForeignCurrency?: string,
+    sumGrossForeignCurrency?: string,
+    sumDiscountsForeignCurrency?: string,
+    customerInternalNote?: string | null,
+    showNet?: boolean,
+    sendType?: VPR | VPDF | VM | VP
+  },
+  from?: string,
+  to?: string,
+  subject?: string,
+  text?: string,
+  sevClient?: {
+    id: number,
+    objectName: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatecreditNote
+
+`creditNote.updatecreditNote`
+
+Update an existing creditNote. Changes Sevdesk data or starts an export job.
+
+**Risk:** `write`
+
+```ts
+await corsair.sevdesk.api.creditNote.updatecreditNote({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceVersion` | `string` | No | — |
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  creditNoteId: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  creditNoteNumber?: string | null,
+  contact?: {
+    id: number,
+    objectName: string
+  } | null,
+  creditNoteDate?: string,
+  status?: 100 | 200 | 750 | 1000,
+  header?: string | null,
+  headText?: string | null,
+  footText?: string | null,
+  addressCountry?: {
+    id: number,
+    objectName: string
+  } | null,
+  deliveryDate?: string,
+  smallSettlement?: boolean | null,
+  contactPerson?: {
+    id: number,
+    objectName: string
+  } | null,
+  taxRate?: number | null,
+  taxRule?: {
+    id: 1 | 2 | 3 | 4 | 5 | 11 | 17 | 18 | 19 | 20 | 21,
+    objectName: TaxRule
+  },
+  taxSet?: {
+    id: number,
+    objectName: string
+  } | null,
+  taxText?: string | null,
+  taxType?: string | null,
+  sendDate?: string | null,
+  address?: string | null,
+  currency?: string | null,
+  customerInternalNote?: string | null,
+  showNet?: boolean,
+  sendType?: VPR | VPDF | VM | VP
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objects` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="objects full type">
+
+```text
+{
+  id?: string,
+  objectName?: string,
+  create?: string,
+  update?: string,
+  creditNoteNumber?: string | null,
+  contact?: {
+    id: string,
+    objectName: string
+  } | null,
+  creditNoteDate?: string,
+  status?: 100 | 200 | 750 | 1000,
+  header?: string | null,
+  headText?: string | null,
+  footText?: string | null,
+  addressCountry?: {
+    id: string,
+    objectName: string
+  } | null,
+  createUser?: {
+    id: string,
+    objectName: string
+  },
+  sevClient?: {
+    id: string,
+    objectName: string
+  },
+  deliveryDate?: string,
+  smallSettlement?: boolean | null,
+  contactPerson?: {
+    id: string,
+    objectName: string
+  } | null,
+  taxRate?: string | null,
+  taxRule?: {
+    id: 1 | 2 | 3 | 4 | 5 | 11 | 17 | 18 | 19 | 20 | 21,
+    objectName: TaxRule
+  },
+  taxSet?: {
+    id: string,
+    objectName: string
+  } | null,
+  taxText?: string | null,
+  taxType?: string | null,
+  sendDate?: string | null,
+  address?: string | null,
+  currency?: string | null,
+  sumNet?: string,
+  sumTax?: string,
+  sumGross?: string,
+  sumDiscounts?: string,
+  sumNetForeignCurrency?: string,
+  sumTaxForeignCurrency?: string,
+  sumGrossForeignCurrency?: string,
+  sumDiscountsForeignCurrency?: string,
+  customerInternalNote?: string | null,
+  showNet?: boolean,
+  sendType?: VPR | VPDF | VM | VP
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

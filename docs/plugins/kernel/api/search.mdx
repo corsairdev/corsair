@@ -1,0 +1,945 @@
+---
+title: "Kernel API: Search"
+sidebarTitle: "Search"
+description: "Kernel API reference for Search: 4 `kernel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Kernel API reference](/plugins/kernel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## contents.fetch
+
+`search.contents.fetch`
+
+Fetch the page contents of chosen results from an earlier search (by result_ids or the top limit results).
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.search.contents.fetch({ id: 'search_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Search resource ID returned by POST /search. |
+| `content` | `object` | No | — |
+| `limit` | `number` | No | Maximum number of search results to fetch when result_ids is omitted, starting from rank 1. Mutually exclusive with result_ids. |
+| `result_ids` | `string[]` | No | Kernel-generated IDs from the referenced retained search, in desired response order. They are not provider-standard IDs. Mutually exclusive with limit. |
+| `timeout_ms` | `number` | No | Overall deadline across all selected results. |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  browser?: {
+    browser_id?: string,
+    mode?: curl | render
+  },
+  format?: markdown | text,
+  max_age_hours?: number,
+  max_chars?: number,
+  source?: auto | provider | browser,
+  timeout_ms?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contents` | `object[] \| null` | No | — |
+| `search_id` | `string \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contents full type">
+
+```text
+{
+  cache_status?: string | null,
+  completeness?: string | null,
+  error?: {
+    code?: string | null,
+    message?: string | null,
+    retryable?: boolean | null
+  } | null,
+  extractor_version?: string | null,
+  fetched_at?: string | null | null,
+  final_url?: string | null,
+  format?: string | null,
+  http_status?: number | null,
+  method?: string | null,
+  result_id?: string | null,
+  status?: string | null,
+  text?: string | null,
+  truncated?: boolean | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  content_fetches?: number | null,
+  cost?: number | null,
+  results_count?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null,
+  provider?: string | null,
+  result_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`search.create`
+
+Search the web through one of Kernel's search providers and get ranked results (titles, URLs, snippets), kept for search.contents.fetch.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.search.create({ query: 'kernel browser automation' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `true \| object` | No | Optional portable content retrieval. Pass true for defaults or an options object. Omission never starts Kernel browser work; provider-supplied content is still returned when available, including when requested through native options. Both inline and deferred retrieval use the same options schema. |
+| `country` | `string` | No | ISO 3166-1 alpha-2 search locale preference. |
+| `end_date` | `string` | No | Inclusive publication-date upper bound; must not precede start_date. If recency is also supplied, recency takes precedence with a warning. Unsupported or approximated filtering is reported, or rejected under strict_params. |
+| `exclude_domains` | `string[]` | No | Hostname exclusions, with the same best-effort/strict behavior as include_domains. Provider-specific combinations that cannot be represented are reported via warnings or rejected in strict mode. |
+| `include_domains` | `string[]` | No | Hostname inclusion preference, matching a hostname and its subdomains. Empty means unrestricted. Translated, emulated, or dropped with a warning according to provider capability unless strict_params is true. Native boost modes remain advisory and are identified in warnings. |
+| `include_raw` | `boolean` | No | Include untouched per-result payloads and the full serving-provider response in raw fields. Off by default; native top-level outputs such as answer remain available without it. |
+| `language` | `string` | No | BCP 47 search language preference. |
+| `max_results` | `number` | No | Requested result count from 1 through 100. The effective count is clamped to the serving provider's cap with a warning. Effective native counts are the lower of this limit and supplied provider-native count aliases. Strict mode rejects unsupported counts. |
+| `query` | `string` | Yes | Primary search query. A provider-native multi-query option applies only to that provider; other providers in a fallback chain receive this query. |
+| `recency` | `hour \| day \| week \| month \| year` | No | Relative search window. Takes precedence over start_date/end_date with a warning if both are set. Provider-native recency behavior is retained, including documented hour-to-day widening. Unsupported filters are rejected only in strict mode. |
+| `safe_search` | `off \| moderate \| strict` | No | Optional safety preference. Omit to use provider defaults. Unsupported values are dropped with a warning unless strict_params is true. A search filter is not an authorization boundary. |
+| `start_date` | `string` | No | Inclusive publication-date lower bound. If recency is also supplied, recency takes precedence with a warning. Provider date semantics, precision, and unsupported filters are reported; unknown source dates are not fabricated or universally post-filtered. |
+| `strategy` | `object` | No | — |
+| `strict_params` | `boolean` | No | When false, unsupported portable parameters are omitted and approximations are described in warnings. When true, every supplied portable parameter must be honored exactly. Requests that cannot be served with those parameters are rejected. This does not guarantee identical rankings or document timestamps across indexes. Authentication and project isolation are always enforced. |
+| `timeout_ms` | `number` | No | Overall deadline across search attempts and inline retrieval. No new attempt starts after the deadline. Completed search results survive inline retrieval timeouts. |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+true | {
+  browser?: {
+    browser_id?: string,
+    mode?: curl | render
+  },
+  format?: markdown | text,
+  max_age_hours?: number,
+  max_chars?: number,
+  source?: auto | provider | browser,
+  timeout_ms?: number
+}
+```
+</Accordion>
+
+<Accordion title="strategy full type">
+
+```text
+{
+  fallback_on?: (error | timeout | empty)[],
+  provider_options?: (
+    {
+      options?: {
+        count?: number,
+        extra_snippets?: boolean,
+        goggles?: string,
+        goggles_id?: string,
+        include_fetch_metadata?: boolean,
+        offset?: number,
+        operators?: string,
+        result_filter?: string,
+        search_lang?: string,
+        spellcheck?: boolean,
+        ui_lang?: string,
+        units?: metric | imperial
+      },
+      provider: brave
+    } | {
+      options?: {
+        category?: string,
+        compliance?: string,
+        contents?: {
+          highlights?: boolean,
+          text?: boolean
+        },
+        maxAgeHours?: number,
+        numResults?: number,
+        type?: auto | fast | instant
+      },
+      provider: exa
+    } | {
+      options?: {
+        last_updated_after_filter?: string,
+        last_updated_before_filter?: string,
+        max_results?: number,
+        max_tokens?: number,
+        max_tokens_per_page?: number,
+        query?: string[],
+        search_context_size?: low | medium | high,
+        search_language_filter?: string[]
+      },
+      provider: perplexity
+    } | {
+      options?: {
+        country?: string,
+        excludeDomains?: string[],
+        freshness?: last_24_hours | last_week | last_month | last_year,
+        includeDomains?: string[],
+        markdownOptions?: {
+          enabled?: boolean,
+          includeFrames?: boolean,
+          includeImages?: boolean,
+          includeLinks?: boolean,
+          maxAgeMs?: number,
+          pdf?: {
+            shouldParse?: boolean
+          },
+          shortenBase64Images?: boolean,
+          timeoutMS?: number,
+          useMainContentOnly?: boolean,
+          waitForMs?: number
+        },
+        numResults?: number,
+        queryFanout?: boolean,
+        tags?: string[],
+        timeoutMS?: number
+      },
+      provider: context
+    } | {
+      options?: {
+        advanced_settings?: {
+          excerpt_settings?: {
+            max_chars_per_result?: number | null
+          },
+          fetch_policy?: {
+            disable_cache_fallback?: boolean,
+            max_age_seconds?: number | null,
+            timeout_seconds?: number | null
+          },
+          location?: string | null,
+          max_results?: number | null,
+          source_policy?: {
+            after_date?: string | null,
+            exclude_domains?: string[],
+            include_domains?: string[]
+          }
+        },
+        client_model?: string,
+        max_chars_total?: number,
+        mode?: turbo | fast | basic | advanced,
+        objective?: string,
+        search_queries?: string[],
+        session_id?: string
+      },
+      provider: parallel
+    } | {
+      options?: {
+        count?: number,
+        end_time?: string,
+        exclude_domains?: string[],
+        exclude_text?: string[],
+        format?: markdown | text,
+        full_content?: {
+          enable?: boolean,
+          max_tokens?: number
+        },
+        highlight?: {
+          enable?: boolean,
+          max_tokens?: number
+        },
+        include_domains?: string[],
+        include_images?: boolean,
+        include_text?: string[],
+        language?: string[],
+        safesearch?: off | strict,
+        start_time?: string,
+        time_basis?: auto | published | crawled,
+        time_range?: day | week | month | year | d | w | m | y,
+        topic?: general | news
+      },
+      provider: octen
+    } | {
+      options?: {
+        boost_domains?: string[],
+        count?: number,
+        crawl_timeout?: number,
+        extraction?: {
+          extraction_mode: highlights | full_page,
+          full_page?: {
+            extraction_formats?: (html | markdown)[]
+          }
+        },
+        knowledge?: core,
+        language?: string,
+        offset?: number
+      },
+      provider: you
+    } | {
+      options?: {
+        auto_parameters?: boolean,
+        chunks_per_source?: number,
+        exact_match?: boolean,
+        filter_by_language?: boolean,
+        include_answer?: boolean | basic | advanced,
+        include_domains_mode?: filter | boost,
+        include_favicon?: boolean,
+        include_image_descriptions?: boolean,
+        include_images?: boolean,
+        include_raw_content?: boolean | markdown | text,
+        language?: string,
+        max_results?: number,
+        search_depth?: advanced | basic | fast | ultra-fast,
+        topic?: general | news | finance
+      },
+      provider: tavily
+    }
+  )[],
+  type: auto
+} | {
+  provider: {
+    options?: {
+      count?: number,
+      extra_snippets?: boolean,
+      goggles?: string,
+      goggles_id?: string,
+      include_fetch_metadata?: boolean,
+      offset?: number,
+      operators?: string,
+      result_filter?: string,
+      search_lang?: string,
+      spellcheck?: boolean,
+      ui_lang?: string,
+      units?: metric | imperial
+    },
+    provider: brave
+  } | {
+    options?: {
+      category?: string,
+      compliance?: string,
+      contents?: {
+        highlights?: boolean,
+        text?: boolean
+      },
+      maxAgeHours?: number,
+      numResults?: number,
+      type?: auto | fast | instant
+    },
+    provider: exa
+  } | {
+    options?: {
+      last_updated_after_filter?: string,
+      last_updated_before_filter?: string,
+      max_results?: number,
+      max_tokens?: number,
+      max_tokens_per_page?: number,
+      query?: string[],
+      search_context_size?: low | medium | high,
+      search_language_filter?: string[]
+    },
+    provider: perplexity
+  } | {
+    options?: {
+      country?: string,
+      excludeDomains?: string[],
+      freshness?: last_24_hours | last_week | last_month | last_year,
+      includeDomains?: string[],
+      markdownOptions?: {
+        enabled?: boolean,
+        includeFrames?: boolean,
+        includeImages?: boolean,
+        includeLinks?: boolean,
+        maxAgeMs?: number,
+        pdf?: {
+          shouldParse?: boolean
+        },
+        shortenBase64Images?: boolean,
+        timeoutMS?: number,
+        useMainContentOnly?: boolean,
+        waitForMs?: number
+      },
+      numResults?: number,
+      queryFanout?: boolean,
+      tags?: string[],
+      timeoutMS?: number
+    },
+    provider: context
+  } | {
+    options?: {
+      advanced_settings?: {
+        excerpt_settings?: {
+          max_chars_per_result?: number | null
+        },
+        fetch_policy?: {
+          disable_cache_fallback?: boolean,
+          max_age_seconds?: number | null,
+          timeout_seconds?: number | null
+        },
+        location?: string | null,
+        max_results?: number | null,
+        source_policy?: {
+          after_date?: string | null,
+          exclude_domains?: string[],
+          include_domains?: string[]
+        }
+      },
+      client_model?: string,
+      max_chars_total?: number,
+      mode?: turbo | fast | basic | advanced,
+      objective?: string,
+      search_queries?: string[],
+      session_id?: string
+    },
+    provider: parallel
+  } | {
+    options?: {
+      count?: number,
+      end_time?: string,
+      exclude_domains?: string[],
+      exclude_text?: string[],
+      format?: markdown | text,
+      full_content?: {
+        enable?: boolean,
+        max_tokens?: number
+      },
+      highlight?: {
+        enable?: boolean,
+        max_tokens?: number
+      },
+      include_domains?: string[],
+      include_images?: boolean,
+      include_text?: string[],
+      language?: string[],
+      safesearch?: off | strict,
+      start_time?: string,
+      time_basis?: auto | published | crawled,
+      time_range?: day | week | month | year | d | w | m | y,
+      topic?: general | news
+    },
+    provider: octen
+  } | {
+    options?: {
+      boost_domains?: string[],
+      count?: number,
+      crawl_timeout?: number,
+      extraction?: {
+        extraction_mode: highlights | full_page,
+        full_page?: {
+          extraction_formats?: (html | markdown)[]
+        }
+      },
+      knowledge?: core,
+      language?: string,
+      offset?: number
+    },
+    provider: you
+  } | {
+    options?: {
+      auto_parameters?: boolean,
+      chunks_per_source?: number,
+      exact_match?: boolean,
+      filter_by_language?: boolean,
+      include_answer?: boolean | basic | advanced,
+      include_domains_mode?: filter | boost,
+      include_favicon?: boolean,
+      include_image_descriptions?: boolean,
+      include_images?: boolean,
+      include_raw_content?: boolean | markdown | text,
+      language?: string,
+      max_results?: number,
+      search_depth?: advanced | basic | fast | ultra-fast,
+      topic?: general | news | finance
+    },
+    provider: tavily
+  },
+  type: pinned
+} | {
+  fallback_on?: (error | timeout | empty)[],
+  providers: (
+    {
+      options?: {
+        count?: number,
+        extra_snippets?: boolean,
+        goggles?: string,
+        goggles_id?: string,
+        include_fetch_metadata?: boolean,
+        offset?: number,
+        operators?: string,
+        result_filter?: string,
+        search_lang?: string,
+        spellcheck?: boolean,
+        ui_lang?: string,
+        units?: metric | imperial
+      },
+      provider: brave
+    } | {
+      options?: {
+        category?: string,
+        compliance?: string,
+        contents?: {
+          highlights?: boolean,
+          text?: boolean
+        },
+        maxAgeHours?: number,
+        numResults?: number,
+        type?: auto | fast | instant
+      },
+      provider: exa
+    } | {
+      options?: {
+        last_updated_after_filter?: string,
+        last_updated_before_filter?: string,
+        max_results?: number,
+        max_tokens?: number,
+        max_tokens_per_page?: number,
+        query?: string[],
+        search_context_size?: low | medium | high,
+        search_language_filter?: string[]
+      },
+      provider: perplexity
+    } | {
+      options?: {
+        country?: string,
+        excludeDomains?: string[],
+        freshness?: last_24_hours | last_week | last_month | last_year,
+        includeDomains?: string[],
+        markdownOptions?: {
+          enabled?: boolean,
+          includeFrames?: boolean,
+          includeImages?: boolean,
+          includeLinks?: boolean,
+          maxAgeMs?: number,
+          pdf?: {
+            shouldParse?: boolean
+          },
+          shortenBase64Images?: boolean,
+          timeoutMS?: number,
+          useMainContentOnly?: boolean,
+          waitForMs?: number
+        },
+        numResults?: number,
+        queryFanout?: boolean,
+        tags?: string[],
+        timeoutMS?: number
+      },
+      provider: context
+    } | {
+      options?: {
+        advanced_settings?: {
+          excerpt_settings?: {
+            max_chars_per_result?: number | null
+          },
+          fetch_policy?: {
+            disable_cache_fallback?: boolean,
+            max_age_seconds?: number | null,
+            timeout_seconds?: number | null
+          },
+          location?: string | null,
+          max_results?: number | null,
+          source_policy?: {
+            after_date?: string | null,
+            exclude_domains?: string[],
+            include_domains?: string[]
+          }
+        },
+        client_model?: string,
+        max_chars_total?: number,
+        mode?: turbo | fast | basic | advanced,
+        objective?: string,
+        search_queries?: string[],
+        session_id?: string
+      },
+      provider: parallel
+    } | {
+      options?: {
+        count?: number,
+        end_time?: string,
+        exclude_domains?: string[],
+        exclude_text?: string[],
+        format?: markdown | text,
+        full_content?: {
+          enable?: boolean,
+          max_tokens?: number
+        },
+        highlight?: {
+          enable?: boolean,
+          max_tokens?: number
+        },
+        include_domains?: string[],
+        include_images?: boolean,
+        include_text?: string[],
+        language?: string[],
+        safesearch?: off | strict,
+        start_time?: string,
+        time_basis?: auto | published | crawled,
+        time_range?: day | week | month | year | d | w | m | y,
+        topic?: general | news
+      },
+      provider: octen
+    } | {
+      options?: {
+        boost_domains?: string[],
+        count?: number,
+        crawl_timeout?: number,
+        extraction?: {
+          extraction_mode: highlights | full_page,
+          full_page?: {
+            extraction_formats?: (html | markdown)[]
+          }
+        },
+        knowledge?: core,
+        language?: string,
+        offset?: number
+      },
+      provider: you
+    } | {
+      options?: {
+        auto_parameters?: boolean,
+        chunks_per_source?: number,
+        exact_match?: boolean,
+        filter_by_language?: boolean,
+        include_answer?: boolean | basic | advanced,
+        include_domains_mode?: filter | boost,
+        include_favicon?: boolean,
+        include_image_descriptions?: boolean,
+        include_images?: boolean,
+        include_raw_content?: boolean | markdown | text,
+        language?: string,
+        max_results?: number,
+        search_depth?: advanced | basic | fast | ultra-fast,
+        topic?: general | news | finance
+      },
+      provider: tavily
+    }
+  )[],
+  type: fallback
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `answer` | `string \| null` | No | Provider-generated answer when requested (e.g. via Tavily include_answer or Perplexity). Preserved independently of include_raw. |
+| `attempts` | `object[] \| null` | No | — |
+| `expires_at` | `string \| null` | No | Expiration of result IDs for deferred retrieval. Results expire 24 hours after search completion. |
+| `id` | `string \| null` | No | Search resource ID. Request tracing uses X-Request-Id. |
+| `provider` | `string \| null` | No | Concrete serving provider, never auto or fallback. |
+| `query` | `string \| null` | No | Echo of the query. Native multi-query inputs are visible in the selected strategy target and the optional raw response. |
+| `raw` | `any \| null` | No | Full serving-provider response, including top-level metadata that does not belong to a result. Present only with include_raw=true; untrusted provider data. |
+| `results` | `object[] \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attempts full type">
+
+```text
+{
+  duration_ms?: number | null,
+  error_code?: string | null,
+  outcome?: string | null,
+  provider?: string | null,
+  retryable?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  additional_snippets?: string[] | null,
+  content?: {
+    cache_status?: string | null,
+    completeness?: string | null,
+    error?: {
+      code?: string | null,
+      message?: string | null,
+      retryable?: boolean | null
+    } | null,
+    extractor_version?: string | null,
+    fetched_at?: string | null | null,
+    final_url?: string | null,
+    format?: string | null,
+    http_status?: number | null,
+    method?: string | null,
+    status?: string | null,
+    text?: string | null,
+    truncated?: boolean | null
+  } | null,
+  id?: string | null,
+  published_date?: string | null | null,
+  rank?: number | null,
+  raw?: any | null,
+  snippet?: string | null | null,
+  source?: string | null | null,
+  title?: string | null | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  content_fetches?: number | null,
+  cost?: number | null,
+  results_count?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null,
+  provider?: string | null,
+  result_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`search.get`
+
+Get a search that was run earlier, with its results.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.search.get({ id: 'search_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Search resource ID returned by POST /search. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `answer` | `string \| null` | No | Provider-generated answer when requested (e.g. via Tavily include_answer or Perplexity). Preserved independently of include_raw. |
+| `attempts` | `object[] \| null` | No | — |
+| `expires_at` | `string \| null` | No | Expiration of result IDs for deferred retrieval. Results expire 24 hours after search completion. |
+| `id` | `string \| null` | No | Search resource ID. Request tracing uses X-Request-Id. |
+| `provider` | `string \| null` | No | Concrete serving provider, never auto or fallback. |
+| `query` | `string \| null` | No | Echo of the query. Native multi-query inputs are visible in the selected strategy target and the optional raw response. |
+| `raw` | `any \| null` | No | Full serving-provider response, including top-level metadata that does not belong to a result. Present only with include_raw=true; untrusted provider data. |
+| `results` | `object[] \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attempts full type">
+
+```text
+{
+  duration_ms?: number | null,
+  error_code?: string | null,
+  outcome?: string | null,
+  provider?: string | null,
+  retryable?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  additional_snippets?: string[] | null,
+  content?: {
+    cache_status?: string | null,
+    completeness?: string | null,
+    error?: {
+      code?: string | null,
+      message?: string | null,
+      retryable?: boolean | null
+    } | null,
+    extractor_version?: string | null,
+    fetched_at?: string | null | null,
+    final_url?: string | null,
+    format?: string | null,
+    http_status?: number | null,
+    method?: string | null,
+    status?: string | null,
+    text?: string | null,
+    truncated?: boolean | null
+  } | null,
+  id?: string | null,
+  published_date?: string | null | null,
+  rank?: number | null,
+  raw?: any | null,
+  snippet?: string | null | null,
+  source?: string | null | null,
+  title?: string | null | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  content_fetches?: number | null,
+  cost?: number | null,
+  results_count?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null,
+  provider?: string | null,
+  result_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## providers.list
+
+`search.providers.list`
+
+List the search providers and the options each supports.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.search.providers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `brave \| exa \| perplexity \| context \| parallel \| octen \| you \| tavily` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  content?: {
+    freshness_control?: boolean | null,
+    inline?: boolean | null,
+    post_hoc?: boolean | null
+  } | null,
+  max_results_cap?: number | null,
+  notes?: string[] | null,
+  params?: {
+    country?: {
+      notes?: string | null,
+      support?: string | null
+    } | null,
+    end_date?: {
+      notes?: string | null,
+      support?: string | null
+    } | null,
+    exclude_domains?: {
+      notes?: string | null,
+      support?: string | null
+    } | null,
+    include_domains?: {
+      notes?: string | null,
+      support?: string | null
+    } | null,
+    language?: {
+      notes?: string | null,
+      support?: string | null
+    } | null,
+    recency?: {
+      notes?: string | null,
+      support?: string | null
+    } | null,
+    safe_search?: {
+      notes?: string | null,
+      support?: string | null
+    } | null,
+    start_date?: {
+      notes?: string | null,
+      support?: string | null
+    } | null
+  } | null,
+  provider_options?: {
+    examples?: {
+    }[] | null,
+    schema?: {
+    } | null,
+    schema_ref?: string | null
+  } | null,
+  slug?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

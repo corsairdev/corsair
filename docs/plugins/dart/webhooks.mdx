@@ -1,0 +1,473 @@
+---
+title: "Dart webhooks"
+sidebarTitle: "Webhooks"
+description: "Dart incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Dart plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/dart/overview) for setup context and the exact URL shape).
+
+<Info>
+The `after` hook runs after the callback is authenticated.
+
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `events`
+  - `commentCreated` (`events.commentCreated`)
+  - `docCreated` (`events.docCreated`)
+  - `docDeleted` (`events.docDeleted`)
+  - `docUpdated` (`events.docUpdated`)
+  - `taskAssigneesUpdated` (`events.taskAssigneesUpdated`)
+  - `taskCreated` (`events.taskCreated`)
+  - `taskDeleted` (`events.taskDeleted`)
+  - `taskStatusUpdated` (`events.taskStatusUpdated`)
+  - `taskUpdated` (`events.taskUpdated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Events
+
+### Comment Created
+
+`events.commentCreated`
+
+A comment was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `comment.created` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  model: {
+    id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+dart({
+    webhookHooks: {
+        events: {
+            commentCreated: {
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Doc Created
+
+`events.docCreated`
+
+A doc was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `doc.created` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  model: {
+    id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+dart({
+    webhookHooks: {
+        events: {
+            docCreated: {
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Doc Deleted
+
+`events.docDeleted`
+
+A doc was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `doc.deleted` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  model: {
+    id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+dart({
+    webhookHooks: {
+        events: {
+            docDeleted: {
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Doc Updated
+
+`events.docUpdated`
+
+A doc was updated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `doc.updated` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  model: {
+    id: string
+  },
+  oldModel: {
+    id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+dart({
+    webhookHooks: {
+        events: {
+            docUpdated: {
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Task Assignees Updated
+
+`events.taskAssigneesUpdated`
+
+A task’s assignees changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `task.assignees_updated` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  model: {
+    id: string
+  },
+  oldAssignees: any[],
+  newAssignees: any[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+dart({
+    webhookHooks: {
+        events: {
+            taskAssigneesUpdated: {
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Task Created
+
+`events.taskCreated`
+
+A task was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `task.created` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  model: {
+    id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+dart({
+    webhookHooks: {
+        events: {
+            taskCreated: {
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Task Deleted
+
+`events.taskDeleted`
+
+A task was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `task.deleted` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  model: {
+    id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+dart({
+    webhookHooks: {
+        events: {
+            taskDeleted: {
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Task Status Updated
+
+`events.taskStatusUpdated`
+
+A task changed status.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `task.status_updated` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  model: {
+    id: string
+  },
+  oldStatus: string | null,
+  newStatus: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+dart({
+    webhookHooks: {
+        events: {
+            taskStatusUpdated: {
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Task Updated
+
+`events.taskUpdated`
+
+A task was updated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `task.updated` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  model: {
+    id: string
+  },
+  oldModel: {
+    id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+dart({
+    webhookHooks: {
+        events: {
+            taskUpdated: {
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

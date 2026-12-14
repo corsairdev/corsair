@@ -1,0 +1,253 @@
+---
+title: "LeadMagic API: Batches"
+sidebarTitle: "Batches"
+description: "LeadMagic API reference for Batches: 5 `leadmagic.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [LeadMagic API reference](/plugins/leadmagic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`batches.get`
+
+Return status, progress, cost, and metadata for a mixed-product batch.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.batches.get({ batchId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batchId` | `string` | Yes | Identifier of the batch returned when it was submitted. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`batches.list`
+
+List batches across all products for the authenticated organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.batches.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `string` | No | — |
+| `status` | `string` | No | — |
+| `client_id` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## previewCost
+
+`batches.previewCost`
+
+Estimate the credit cost and budget impact of a batch enrichment without reserving or consuming credits. FREE dry-run.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.batches.previewCost({
+	items: [{
+		product: 'email_validation',
+		input: { email: 'alex@example.com' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `budget_user_id` | `string` | No | User ID to check against configured Credit Budgets. |
+| `client_id` | `string` | No | — |
+| `client_name` | `string` | No | — |
+| `metadata` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  product: string,
+  input: {
+  },
+  client_id?: string,
+  client_name?: string,
+  metadata?: {
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalItems` | `number \| null` | No | — |
+| `creditsPerItem` | `number \| null \| null` | No | — |
+| `totalCredits` | `number \| null` | No | — |
+| `estimatedCostUsd` | `number \| null` | No | — |
+| `perProduct` | `object[] \| null` | No | — |
+| `clientCreditRemaining` | `string \| null \| null` | No | — |
+| `willExceedBudget` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="perProduct full type">
+
+```text
+{
+  product?: string | null,
+  items?: number | null,
+  creditsPerItem?: number | null,
+  credits?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submit
+
+`batches.submit`
+
+Submit a Mixed-Product Batch.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadmagic.api.batches.submit({
+	items: [{
+		product: 'email_validation',
+		input: { email: 'alex@example.com' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | Batch items. Each item carries `product` (required for mixed-product batches), `input`, and optional `client_id`, `client_name`, and `metadata`. |
+| `idempotencyKey` | `string` | No | Submitting the same key twice returns the original batch instead of creating a duplicate. |
+| `metadata` | `object` | No | Arbitrary metadata stored with the batch. |
+| `client_id` | `string` | No | Associate the whole batch with a client record. |
+| `client_name` | `string` | No | Client name recorded alongside the batch. |
+| `budget_user_id` | `string` | No | Charge the batch against this member's credit budget. |
+| `webhook_url` | `string` | No | HTTPS URL notified when the batch completes. SSRF-validated — must resolve to a public IP. |
+| `priority` | `normal \| low` | No | Queue priority for this batch. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  product: string,
+  input: {
+  },
+  client_id?: string,
+  client_name?: string,
+  metadata?: {
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## update
+
+`batches.update`
+
+Update Batch Metadata.
+
+**Risk:** `write`
+
+```ts
+await corsair.leadmagic.api.batches.update({ product: 'email_validation', batchId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `string` | Yes | Enrichment product slug, e.g. `email-finder`. Hyphens and underscores are both accepted. |
+| `batchId` | `string` | Yes | Identifier of the batch returned when it was submitted. |
+| `metadata` | `object` | No | — |
+| `client_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Leadmagic accepted the call; it answered with no body. |
+
+
+
+---
+

@@ -1,0 +1,533 @@
+---
+title: "SimpleLocalize API: Project"
+sidebarTitle: "Project"
+description: "SimpleLocalize API reference for Project: 5 `simplelocalize.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SimpleLocalize API reference](/plugins/simplelocalize/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`project.get`
+
+Returns the API key's project: name, project token, languages, namespaces, key and translation counts per language, plan and usage.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.project.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  projectToken?: string | null,
+  languages?: {
+    key?: string | null,
+    name?: string | null,
+    isDefault?: boolean | null,
+    translationProvider?: string | null,
+    providerLanguage?: string | null
+  }[] | null,
+  customers?: {
+    key?: string | null
+  }[] | null,
+  namespaces?: {
+    name?: string | null
+  }[] | null,
+  environments?: {
+    name?: string | null,
+    key?: string | null,
+    color?: string | null
+  }[] | null,
+  keys?: number | null,
+  unpublishedChanges?: number | null,
+  translatedPercentage?: number | null,
+  lastActivityAt?: string | null,
+  lastEditedAt?: string | null,
+  createdAt?: string | null,
+  translatedKeysByLanguage?: Record<string, number> | null,
+  hostingResources?: {
+    path?: string | null,
+    namespace?: string | null,
+    language?: string | null,
+    customerId?: string | null,
+    key?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAccess
+
+`project.getAccess`
+
+Returns the personal token user's role in a project, the permissions it allows and the languages they can access. projectToken names the project (sent as X-Project-Token). Needs a personal token (personal_access_token or the personalAccessToken option).
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.project.getAccess({ projectToken: 'a3f9c27e5b8d41f0e6c2b7d9a1e4f508' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectToken` | `string` | Yes | The project's token (projects.list, project.get), naming the project to read. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  role?: string | null,
+  permissions?: string[] | null,
+  languages?: {
+    key?: string | null,
+    access?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSettings
+
+`project.getSettings`
+
+Returns the project settings by section: name, AI, auto-translation (with the AI context), Translation Hosting, QA checks, community suggestions and tasks. Translation provider API keys come back masked as **** (empty when not set).
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.project.getSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  ai?: {
+    aiEnabled?: boolean | null
+  } | null,
+  autoTranslation?: {
+    exclusionDialect?: string | null,
+    exclusionCharacters?: string | null,
+    excludedWords?: string | null,
+    deeplApiKey?: string | null,
+    googleTranslateApiKey?: string | null,
+    aiContext?: string | null,
+    applyMemoryMatches?: boolean | null,
+    allowLargeAutoTranslate?: boolean | null,
+    openAiSettings?: {
+      apiKey?: string | null,
+      model?: string | null,
+      systemPrompt?: string | null
+    } | null,
+    deeplSettings?: {
+      context?: string | null
+    } | null,
+    customAiSettings?: {
+      apiKey?: string | null,
+      baseUrl?: string | null,
+      endpoint?: string | null,
+      model?: string | null,
+      systemPrompt?: string | null
+    } | null,
+    openRouterSettings?: {
+      apiKey?: string | null,
+      model?: string | null,
+      systemPrompt?: string | null
+    } | null,
+    anthropicSettings?: {
+      apiKey?: string | null,
+      model?: string | null
+    } | null,
+    geminiSettings?: {
+      apiKey?: string | null,
+      model?: string | null
+    } | null
+  } | null,
+  translationHosting?: {
+    cdnMissingTranslations?: string | null,
+    cdnFallbackTranslations?: string | null,
+    cdnWriteNested?: boolean | null,
+    cdnEnabled?: boolean | null,
+    cdnPublicationLabels?: boolean | null,
+    cdnPublishLanguagesList?: boolean | null,
+    cdnPublishCustomersList?: boolean | null,
+    cdnPublishTranslationsIndex?: boolean | null,
+    cdnPublishTranslationsPerLanguage?: boolean | null,
+    cdnPublishTranslationsPerCustomer?: boolean | null,
+    cdnPublishTranslationsPerTag?: boolean | null
+  } | null,
+  qaChecks?: {
+    checksEnabled?: boolean | null,
+    ignoredCheckTypes?: {
+      type?: string | null,
+      ignored?: boolean | null
+    }[] | null
+  } | null,
+  suggestions?: {
+    enabled?: boolean | null,
+    anonymousEnabled?: boolean | null,
+    name?: string | null,
+    website?: string | null,
+    welcomeMessage?: string | null,
+    logoUrl?: string | null,
+    languageAccess?: {
+      key?: string | null,
+      level?: string | null
+    }[] | null
+  } | null,
+  tasks?: {
+    tasksEnabled?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSetup
+
+`project.getSetup`
+
+Returns the project's setup steps with their status, and what an app needs to load its translations: the project token, languages, namespaces and Translation Hosting URLs.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.project.getSetup({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  steps?: {
+    step?: string | null,
+    done?: boolean | null
+  }[] | null,
+  completed?: number | null,
+  total?: number | null,
+  integration?: {
+    projectToken?: string | null,
+    projectName?: string | null,
+    defaultLanguage?: string | null,
+    languages?: string[] | null,
+    namespaces?: string[] | null,
+    cdnUrls?: Record<string, string> | null,
+    publishedEnvironments?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSettings
+
+`project.updateSettings`
+
+Updates the sections and fields present in the body (same shape as project.getSettings) and returns the settings; everything else stays. A masked key (****) keeps the stored provider key and an empty string removes it. Changing translationHosting marks every hosted file as changed, so the next publication republishes them all. Needs the project API key, or the personal token of the owner or an administrator.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.simplelocalize.api.project.updateSettings({ name: 'Checkout web app' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `ai` | `object` | No | — |
+| `autoTranslation` | `object` | No | — |
+| `translationHosting` | `object` | No | — |
+| `qaChecks` | `object` | No | — |
+| `suggestions` | `object` | No | — |
+| `tasks` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="ai full type">
+
+```text
+{
+  aiEnabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="autoTranslation full type">
+
+```text
+{
+  exclusionCharacters?: string,
+  excludedWords?: string,
+  deeplApiKey?: string,
+  googleTranslateApiKey?: string,
+  aiContext?: string,
+  applyMemoryMatches?: boolean,
+  allowLargeAutoTranslate?: boolean,
+  openAiSettings?: {
+    apiKey?: string,
+    model?: string,
+    systemPrompt?: string
+  },
+  deeplSettings?: {
+    context?: string
+  },
+  openRouterSettings?: {
+    apiKey?: string,
+    model?: string,
+    systemPrompt?: string
+  },
+  customAiSettings?: {
+    apiKey?: string,
+    baseUrl?: string,
+    endpoint?: string,
+    model?: string,
+    systemPrompt?: string
+  },
+  anthropicSettings?: {
+    apiKey?: string,
+    model?: string
+  },
+  geminiSettings?: {
+    apiKey?: string,
+    model?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="translationHosting full type">
+
+```text
+{
+  cdnMissingTranslations?: USE_EMPTY_STRING | EXCLUDE,
+  cdnFallbackTranslations?: DEFAULT_LANGUAGE | NONE,
+  cdnWriteNested?: boolean,
+  environmentsOrder?: string[],
+  cdnEnabled?: boolean,
+  cdnPublicationLabels?: boolean,
+  cdnPublishLanguagesList?: boolean,
+  cdnPublishCustomersList?: boolean,
+  cdnPublishTranslationsIndex?: boolean,
+  cdnPublishTranslationsPerLanguage?: boolean,
+  cdnPublishTranslationsPerCustomer?: boolean,
+  cdnPublishTranslationsPerTag?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="qaChecks full type">
+
+```text
+{
+  checksEnabled?: boolean,
+  ignoredCheckTypes?: {
+    type?: CAPITALIZATION | PUNCTUATION | WHITESPACE | LENGTH | LINEBREAK | VARIABLE | HTML | UNICODE | REPETITION | LINK | EMAIL | ICU_MESSAGE_FORMAT | MEANING | GLOSSARY | JSON,
+    ignored?: boolean
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="suggestions full type">
+
+```text
+{
+  enabled?: boolean,
+  anonymousEnabled?: boolean,
+  name?: string,
+  website?: string,
+  welcomeMessage?: string,
+  languageAccess?: {
+    key?: string,
+    level?: OPEN | CLOSE | HIDE
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="tasks full type">
+
+```text
+{
+  tasksEnabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  ai?: {
+    aiEnabled?: boolean | null
+  } | null,
+  autoTranslation?: {
+    exclusionDialect?: string | null,
+    exclusionCharacters?: string | null,
+    excludedWords?: string | null,
+    deeplApiKey?: string | null,
+    googleTranslateApiKey?: string | null,
+    aiContext?: string | null,
+    applyMemoryMatches?: boolean | null,
+    allowLargeAutoTranslate?: boolean | null,
+    openAiSettings?: {
+      apiKey?: string | null,
+      model?: string | null,
+      systemPrompt?: string | null
+    } | null,
+    deeplSettings?: {
+      context?: string | null
+    } | null,
+    customAiSettings?: {
+      apiKey?: string | null,
+      baseUrl?: string | null,
+      endpoint?: string | null,
+      model?: string | null,
+      systemPrompt?: string | null
+    } | null,
+    openRouterSettings?: {
+      apiKey?: string | null,
+      model?: string | null,
+      systemPrompt?: string | null
+    } | null,
+    anthropicSettings?: {
+      apiKey?: string | null,
+      model?: string | null
+    } | null,
+    geminiSettings?: {
+      apiKey?: string | null,
+      model?: string | null
+    } | null
+  } | null,
+  translationHosting?: {
+    cdnMissingTranslations?: string | null,
+    cdnFallbackTranslations?: string | null,
+    cdnWriteNested?: boolean | null,
+    cdnEnabled?: boolean | null,
+    cdnPublicationLabels?: boolean | null,
+    cdnPublishLanguagesList?: boolean | null,
+    cdnPublishCustomersList?: boolean | null,
+    cdnPublishTranslationsIndex?: boolean | null,
+    cdnPublishTranslationsPerLanguage?: boolean | null,
+    cdnPublishTranslationsPerCustomer?: boolean | null,
+    cdnPublishTranslationsPerTag?: boolean | null
+  } | null,
+  qaChecks?: {
+    checksEnabled?: boolean | null,
+    ignoredCheckTypes?: {
+      type?: string | null,
+      ignored?: boolean | null
+    }[] | null
+  } | null,
+  suggestions?: {
+    enabled?: boolean | null,
+    anonymousEnabled?: boolean | null,
+    name?: string | null,
+    website?: string | null,
+    welcomeMessage?: string | null,
+    logoUrl?: string | null,
+    languageAccess?: {
+      key?: string | null,
+      level?: string | null
+    }[] | null
+  } | null,
+  tasks?: {
+    tasksEnabled?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,176 @@
+---
+title: "Lokalise API: Payment Cards"
+sidebarTitle: "Payment Cards"
+description: "Lokalise API reference for Payment Cards: 4 `lokalise.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lokalise API reference](/plugins/lokalise/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`paymentCards.create`
+
+Create a card (POST /payment_cards).
+
+**Risk:** `write`
+
+```ts
+await corsair.lokalise.api.paymentCards.create({
+	number: '4242424242424242',
+	cvc: '123',
+	exp_month: 1,
+	exp_year: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string` | Yes | Card number. |
+| `cvc` | `string` | Yes | 3-digit card CVC code. |
+| `exp_month` | `number` | Yes | Card expiration month (1-12). |
+| `exp_year` | `number` | Yes | Card expiration year. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card_id` | `number \| null` | No | A unique identifier of the card. |
+| `last4` | `string \| null` | No | Last 4 digits of the card. |
+| `brand` | `string \| null` | No | Card brand. |
+| `created_at` | `string \| null` | No | Date/time at which the card was created. |
+| `created_at_timestamp` | `number \| null` | No | Unix timestamp when the card was created. |
+
+
+
+---
+
+## delete
+
+`paymentCards.delete`
+
+Delete a card (DELETE /payment_cards/&#123;card_id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lokalise.api.paymentCards.delete({ card_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card_id` | `number` | Yes | A unique identifier of the card. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card_id` | `number \| null` | No | — |
+| `card_deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`paymentCards.get`
+
+Retrieve a card (GET /payment_cards/&#123;card_id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.lokalise.api.paymentCards.get({ card_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card_id` | `number` | Yes | A unique identifier of the card. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| null` | No | — |
+| `payment_cards` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payment_cards full type">
+
+```text
+{
+  card_id?: number | null,
+  last4?: string | null,
+  brand?: string | null,
+  created_at?: string | null,
+  created_at_timestamp?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`paymentCards.list`
+
+List all cards (GET /payment_cards).
+
+**Risk:** `read`
+
+```ts
+await corsair.lokalise.api.paymentCards.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of items to include (max 5000). |
+| `page` | `number` | No | Return results starting from this page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| null` | No | — |
+| `payment_cards` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payment_cards full type">
+
+```text
+{
+  card_id?: number | null,
+  last4?: string | null,
+  brand?: string | null,
+  created_at?: string | null,
+  created_at_timestamp?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

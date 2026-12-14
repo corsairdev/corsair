@@ -1,0 +1,644 @@
+---
+title: "Zoho Billing API: Reporting Tags"
+sidebarTitle: "Reporting Tags"
+description: "Zoho Billing API reference for Reporting Tags: 11 `zohobilling.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Billing API reference](/plugins/zohobilling/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`reportingTags.create`
+
+Create Reporting Tag.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.reportingTags.create({
+	tag_name: 'inventory',
+	entities: [{}],
+	multi_preference_entities: {},
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `tag_name` | `string` | Yes | Tag Name |
+| `description` | `string` | No | Description |
+| `is_mandatory` | `boolean` | No | Is Mandatory |
+| `entities` | `object[]` | Yes | Entities that can only be enabled or disabled which can also be called as mono-preference entities. |
+| `multi_preference_entities` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="entities full type">
+
+```text
+{
+  entity_name?: customers | items,
+  is_enabled?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="multi_preference_entities full type">
+
+```text
+{
+  preference?: string,
+  entities?: {
+    entity_name?: sales | purchases | journals | inventory_adjustment,
+    is_enabled?: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tag full type">
+
+```text
+{
+  tag_id?: string | null,
+  tag_name?: string | null,
+  description?: string | null,
+  is_mandatory?: boolean | null,
+  entities?: {
+    entity_name?: string | null,
+    is_enabled?: boolean | null
+  }[] | null,
+  multi_preference_entities?: {
+    preference?: string | null,
+    entities?: {
+      entity_name?: string | null,
+      is_enabled?: boolean | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`reportingTags.delete`
+
+Delete a reporting tag.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohobilling.api.reportingTags.delete({ tag_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_id` | `string` | Yes | ID of the reporting tag |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`reportingTags.list`
+
+List of all Reporting Tags.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.reportingTags.list({ organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reporting_tags` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reporting_tags full type">
+
+```text
+{
+  tag_id?: string | null,
+  tag_name?: string | null,
+  tag_order?: number | null,
+  description?: string | null,
+  is_active?: boolean | null,
+  is_mandatory?: boolean | null,
+  is_class?: boolean | null,
+  is_draft?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOptionsWithCriteria
+
+`reportingTags.listOptionsWithCriteria`
+
+Get Reporting Tags Options Detail Page.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.reportingTags.listOptionsWithCriteria({ tag_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_id` | `string` | Yes | ID of the reporting tag |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `dependent_tags` | `object[] \| null` | No | The tags and location that is associated as filter for the tag |
+| `description` | `string \| null` | No | Description |
+| `is_class` | `boolean \| null` | No | Is segmentation enabled for the tag |
+| `is_draft` | `boolean \| null` | No | Is tag still in draft state |
+| `tag_id` | `string \| null` | No | Tag ID |
+| `tag_name` | `string \| null` | No | Tag Name |
+| `options` | `object[] \| null` | No | Options selected for the criteria |
+| `page_context` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dependent_tags full type">
+
+```text
+{
+  dependent_id?: string | null,
+  dependent_name?: string | null,
+  dependent_order?: number | null,
+  dependent_type?: string | null,
+  dependent_options?: {
+    dependent_option_id?: string | null,
+    dependent_option_name?: string | null,
+    dependent_option_order?: number | null
+  }[] | null,
+  tag_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  option_id?: string | null,
+  option_name?: string | null,
+  option_order?: number | null,
+  parent_id?: string | null,
+  parent_name?: string | null,
+  is_active?: boolean | null,
+  is_default?: boolean | null,
+  criteria?: {
+    criteria_id?: string | null,
+    tag_id?: string | null,
+    type?: string | null,
+    options?: string[] | null
+  } | null,
+  children?: {
+    option_id?: string | null,
+    option_name?: string | null,
+    option_order?: number | null,
+    parent_id?: string | null,
+    parent_name?: string | null,
+    is_active?: boolean | null,
+    is_default?: boolean | null,
+    criteria?: {
+      criteria_id?: string | null,
+      tag_id?: string | null,
+      type?: string | null,
+      options?: string[] | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page_context full type">
+
+```text
+{
+  page?: number | null,
+  per_page?: number | null,
+  has_more_page?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markReportingTagAsActive
+
+`reportingTags.markReportingTagAsActive`
+
+Mark Reporting Tag as active.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.reportingTags.markReportingTagAsActive({ tag_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_id` | `string` | Yes | ID of the reporting tag |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## markReportingTagAsInactive
+
+`reportingTags.markReportingTagAsInactive`
+
+Mark Reporting Tag as inactive.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.reportingTags.markReportingTagAsInactive({ tag_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_id` | `string` | Yes | ID of the reporting tag |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## markReportingTagOptionAsDefault
+
+`reportingTags.markReportingTagOptionAsDefault`
+
+Mark an option as default for a reporting tag.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.reportingTags.markReportingTagOptionAsDefault({ tag_id: '3888833000000114027', default_option_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_id` | `string` | Yes | ID of the reporting tag |
+| `default_option_id` | `string` | Yes | Option ID |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## reorder
+
+`reportingTags.reorder`
+
+Reorder Reporting Tags.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.reportingTags.reorder({ organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `tags` | `string[]` | No | List of reporting tag IDs in the desired order |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  tag_id?: string | null,
+  tag_name?: string | null,
+  tag_order?: number | null,
+  description?: string | null,
+  is_active?: boolean | null,
+  is_mandatory?: boolean | null,
+  is_class?: boolean | null,
+  is_draft?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`reportingTags.update`
+
+Update Reporting Tag.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.reportingTags.update({
+	tag_id: '3888833000000114027',
+	tag_name: 'inventory',
+	entities: [{}],
+	multi_preference_entities: {},
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_id` | `string` | Yes | ID of the reporting tag |
+| `organization_id` | `string` | Yes | — |
+| `tag_name` | `string` | Yes | Tag Name |
+| `description` | `string` | No | Description |
+| `is_mandatory` | `boolean` | No | Is Mandatory |
+| `entities` | `object[]` | Yes | Entities that can only be enabled or disabled which can also be called as mono-preference entities. |
+| `multi_preference_entities` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="entities full type">
+
+```text
+{
+  entity_name?: customers | items,
+  is_enabled?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="multi_preference_entities full type">
+
+```text
+{
+  preference?: string,
+  entities?: {
+    entity_name?: sales | purchases | journals | inventory_adjustment,
+    is_enabled?: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tag full type">
+
+```text
+{
+  tag_id?: string | null,
+  tag_name?: string | null,
+  description?: string | null,
+  is_mandatory?: boolean | null,
+  entities?: {
+    entity_name?: string | null,
+    is_enabled?: boolean | null
+  }[] | null,
+  multi_preference_entities?: {
+    preference?: string | null,
+    entities?: {
+      entity_name?: string | null,
+      is_enabled?: boolean | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCriteria
+
+`reportingTags.updateCriteria`
+
+Update Reporting Tag - Visibility Conditions.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.reportingTags.updateCriteria({
+	tag_id: '3888833000000114027',
+	criteria_tags: [{}],
+	options: [{}],
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_id` | `string` | Yes | ID of the reporting tag |
+| `organization_id` | `string` | Yes | — |
+| `criteria_tags` | `object[]` | Yes | Filter tags and location |
+| `options` | `object[]` | Yes | Options for criteria |
+
+<AccordionGroup>
+<Accordion title="criteria_tags full type">
+
+```text
+{
+  tag_id?: string,
+  type?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  option_id?: string,
+  criteria_options?: {
+    tag_id?: string,
+    type?: string,
+    options?: string[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## updateOptions
+
+`reportingTags.updateOptions`
+
+Update Reporting Tag Options.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.reportingTags.updateOptions({
+	tag_id: '3888833000000114027',
+	options: [{}],
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_id` | `string` | Yes | ID of the reporting tag |
+| `organization_id` | `string` | Yes | — |
+| `options` | `object[]` | Yes | List of options for the reporting tag. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  option_name?: string,
+  option_id?: string,
+  is_active?: boolean,
+  is_default?: boolean,
+  children?: {
+    option_id?: string,
+    option_name?: string,
+    is_active?: boolean,
+    is_default?: boolean
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+

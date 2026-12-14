@@ -1,0 +1,346 @@
+---
+title: "Front API: Links"
+sidebarTitle: "Links"
+description: "Front API reference for Links: 7 `front.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Front API reference](/plugins/front/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addByConversations
+
+`links.addByConversations`
+
+Adds one or more links to a conversation For more information on links, see the [Links](https://dev.frontapp.com/reference/links) topic. Required scope: `conversations:write`
+
+**Risk:** `write`
+
+```ts
+await corsair.front.api.links.addByConversations({ conversation_id: 'cnv_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | The conversation ID |
+| `link_ids` | `string[]` | No | Link IDs to add. Either link_ids or link_external_urls must be specified but not both |
+| `link_external_urls` | `string[]` | No | Link external URLs to add. Creates links if necessary. Either link_ids or link_external_urls must be specified but not both |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Front accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`links.create`
+
+Create a link. You must supply either `pattern` or `external_url` in the request, but not both (`pattern` is for application objects while `external_url` is for standard links). If `pattern` is provided, the API call updates the application objects matching the exact pattern. Keep in mind this endpoint only creates or updates an existing link from an application object. It does not create new application objects. If the link is resolved to an installed links integration, any name retrieved from the integration will override the provided name in the request. Required scope: `links:write`
+
+**Risk:** `write`
+
+```ts
+await corsair.front.api.links.create({ external_url: 'https://app.acme.test/orders/ORDER-777' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Name of the link. If none is specified, the external_url is used as a default |
+| `external_url` | `string` | No | Underlying identifying url of the link |
+| `pattern` | `string` | No | The string that application object configurations will match on to update a specific application object. For example, if you've configured an application object to match on ORDER-&#123;Digits&#125;, and you want to specifically update the application objects for ORDER-777 to retrieve the latest information from external systems, send "ORDER-777". Repeat for other specific identifiers, such as "ORDER-435". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier of the link |
+| `name` | `string \| null` | No | Display name of the link |
+| `type` | `string \| null` | No | Type of the link. Typically associated with the underlying link provider (if known) |
+| `external_url` | `string \| null` | No | Underlying identifying external URL of the link |
+| `custom_fields` | `object \| null` | No | An object whose key is the `name` property defined for the custom field in the Front UI. The value of the key must use the same `type` specified for the custom field, as described in https://dev.frontapp.com/reference/custom-fields |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`links.get`
+
+Fetch a link. For more information on links, see the [Links](https://dev.frontapp.com/reference/links) topic. Required scope: `links:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.links.get({ link_id: 'top_3qhl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `link_id` | `string` | Yes | The link ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier of the link |
+| `name` | `string \| null` | No | Display name of the link |
+| `type` | `string \| null` | No | Type of the link. Typically associated with the underlying link provider (if known) |
+| `external_url` | `string \| null` | No | Underlying identifying external URL of the link |
+| `custom_fields` | `object \| null` | No | An object whose key is the `name` property defined for the custom field in the Front UI. The value of the key must use the same `type` specified for the custom field, as described in https://dev.frontapp.com/reference/custom-fields |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`links.list`
+
+List the links of the company paginated by id. Allows filtering by link type via the q.types param. These links include application objects; for more details, see the [Links](https://dev.frontapp.com/reference/links) topic. Required scope: `links:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.links.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | [Search query object](https://dev.frontapp.com/docs/query-object-q) with a property `types`, whose value should be a list of link types. Links created via the API have type `web` and links created by application objects have type `app_<uid>`, matching the app UID where the object is configured. There are also types `jira`, `asana`, `monday`, `trello`, and `github`, which correspond to the integrations built by Front. |
+| `limit` | `number` | No | Max number of results per [page](https://dev.frontapp.com/docs/pagination) |
+| `page_token` | `string` | No | Token to use to request the [next page](https://dev.frontapp.com/docs/pagination) |
+| `sort_by` | `string` | No | Field used to sort the links. Only supports `id`. |
+| `sort_order` | `asc \| desc` | No | Order by which results should be sorted |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_pagination` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_pagination full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_results full type">
+
+```text
+{
+  _links?: {
+    self?: string | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  external_url?: string | null,
+  custom_fields?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomFields
+
+`links.listCustomFields`
+
+Lists the custom fields that can be attached to a Link. For more information on links, see the [Links](https://dev.frontapp.com/reference/links) topic. Required scope: `custom_fields:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.links.listCustomFields({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_results full type">
+
+```text
+{
+  _links?: {
+    self?: string | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  type?: string | null,
+  values?: {
+    value?: string | null,
+    label?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeManyByConversations
+
+`links.removeManyByConversations`
+
+Removes one or more links to a conversation. For more information on links, see the [Links](https://dev.frontapp.com/reference/links) topic. Required scope: `conversations:write`
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.front.api.links.removeManyByConversations({
+	conversation_id: 'cnv_123',
+	link_ids: ['top_3qhl'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | The conversation ID |
+| `link_ids` | `string[]` | Yes | Link IDs to remove. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Front accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`links.update`
+
+Update a link. For more information on links, see the [Links](https://dev.frontapp.com/reference/links) topic. Required scope: `links:write`
+
+**Risk:** `write`
+
+```ts
+await corsair.front.api.links.update({ link_id: 'top_3qhl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `link_id` | `string` | Yes | The Link ID |
+| `name` | `string` | No | Name of the link |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Front accepted the call; it answered with no body. |
+
+
+
+---
+

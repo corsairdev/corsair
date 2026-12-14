@@ -1,0 +1,191 @@
+---
+title: "Jibble API: Schedules"
+sidebarTitle: "Schedules"
+description: "Jibble API reference for Schedules: 3 `jibble.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Jibble API reference](/plugins/jibble/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`schedules.create`
+
+&lt;p&gt;Create a &lt;code&gt;Schedule&lt;/code&gt; Object.&lt;/p&gt; &lt;h4 id="request-body"&gt;Request Body&lt;/h4&gt; &lt;ul&gt; &lt;li&gt;&lt;p&gt;&lt;code&gt;name&lt;/code&gt; (string): &lt;strong&gt;Required&lt;/strong&gt;. Display name of the schedule&lt;/p&gt; &lt;/li&gt; &lt;li&gt;&lt;p&gt;&lt;code&gt;workArrangement&lt;/code&gt; (string, enum): Possible values: &lt;code&gt;Fixed, Flexible&lt;/code&gt;. If &lt;code&gt;Fixed&lt;/code&gt; value is set, then in &lt;code&gt;daySchedule&lt;/code&gt; array items required to have fields &lt;code&gt;from&lt;/code&gt; and &lt;code&gt;to&lt;/code&gt;. If &lt;code&gt;Flexible&lt;/code&gt;, then &lt;code&gt;duration&lt;/code&gt; is reqiured for items in &lt;code&gt;daySchedule&lt;/code&gt;&lt;/p&gt; &lt;/li&gt; &lt;li&gt;&lt;p&gt;&lt;code&gt;daySchedules&lt;/code&gt; (array): Settings for particular day&lt;/p&gt; &lt;ul&gt; &lt;li&gt;&lt;p&gt;&lt;code&gt;day&lt;/code&gt; (string): Day of the week&lt;/p&gt; &lt;/li&gt; &lt;li&gt;&lt;p&gt;&lt;code&gt;from&lt;/code&gt; (string, HH:MM:SS format): Time of the day from which fixed day should start&lt;/p&gt; &lt;/li&gt; &lt;li&gt;&lt;p&gt;&lt;code&gt;to&lt;/code&gt; (string, HH:MM:SS format): Time of the end of the fixed day&lt;/p&gt; &lt;/li&gt; &lt;li&gt;&lt;p&gt;&lt;code&gt;duration&lt;/code&gt; (string, &lt;a href="https://en.wikipedia.org/wiki/ISO_8601#Durations"&gt;ISO 8601&lt;/a&gt;) : Duration of the flexible day&lt;/p&gt; &lt;/li&gt; &lt;/ul&gt; &lt;/li&gt; &lt;li&gt;&lt;p&gt;&lt;code&gt;breaksType&lt;/code&gt; (string, enum): Possiblevalues: &lt;code&gt;Paid&lt;/code&gt;, &lt;code&gt;Unpaid&lt;/code&gt;. Only one type of break per schedule.&lt;/p&gt; &lt;/li&gt; &lt;li&gt;&lt;p&gt;&lt;code&gt;breaks&lt;/code&gt; (array): Collection of breaks&lt;/p&gt; &lt;ul&gt; &lt;li&gt;&lt;p&gt;&lt;code&gt;id&lt;/code&gt; (uuid): Required. Unique Id of the break.&lt;/p&gt; &lt;/li&gt; &lt;li&gt;&lt;p&gt;&lt;code&gt;name&lt;/code&gt; (string): Display name of the break.&lt;/p&gt; &lt;/li&gt; &lt;li&gt;&lt;p&gt;&lt;code&gt;duration&lt;/code&gt; (string, &lt;a href="https://en.wikipedia.org/wiki/ISO_8601#Durations"&gt;ISO 8601&lt;/a&gt;): Duration of the break.&lt;/p&gt; &lt;/li&gt; &lt;li&gt;&lt;p&gt;&lt;code&gt;allowToBeTakenFromTo&lt;/code&gt; (bool): Optional. Flag indicating if break can be anytime or during particular time of the day (see &lt;code&gt;from&lt;/code&gt; and &lt;code&gt;to&lt;/code&gt; fields below).&lt;/p&gt; &lt;/li&gt; &lt;li&gt;&lt;p&gt;&lt;code&gt;from&lt;/code&gt; (string, HH:MM:SS format): Optional. Time of the day since when break can be taken.&lt;/p&gt; &lt;/li&gt; &lt;li&gt;&lt;p&gt;&lt;code&gt;to&lt;/code&gt; (string, HH:MM:SS format): Optional. Time of the day until when break can be taken.&lt;/p&gt; &lt;/li&gt; &lt;/ul&gt; &lt;/li&gt; &lt;/ul&gt;.
+
+**Risk:** `write`
+
+```ts
+await corsair.jibble.api.schedules.create({
+	name: 'Fixed start and end time schedule',
+	workArrangement: 'Fixed',
+	daySchedules: [{
+		day: 'Wednesday',
+		from: '09:00:00',
+		to: '17:00:00',
+		duration: 'PT8H',
+	}, {
+		day: 'Thursday',
+		from: '09:00:00',
+		to: '18:00:00',
+		duration: 'PT8H',
+	}, {
+		day: 'Friday',
+		from: '10:00:00',
+		to: '17:00:00',
+		duration: 'PT8H',
+	}],
+	breaksType: 'Unpaid',
+	breaks: [{ id: 'f4dacd68-1c4c-4709-b28a-dfc0270c52a0', name: 'Unpaid break any time during the day', duration: 'PT1H' }, {
+		id: '8c58012a-23d3-4933-90bb-85195d27aebb',
+		name: 'Unpaid 30m break between 1PM and 2PM only',
+		duration: 'PT30M',
+		from: '13:00:00.0000000',
+		to: '14:00:00.0000000',
+		allowToBeTakenFromTo: true,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `workArrangement` | `Fixed \| Flexible` | Yes | — |
+| `daySchedules` | `object[]` | Yes | — |
+| `breaksType` | `Paid \| Unpaid` | No | — |
+| `breaks` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="daySchedules full type">
+
+```text
+{
+  day: Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday,
+  from?: string,
+  to?: string,
+  duration?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="breaks full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  duration?: string,
+  allowToBeTakenFromTo?: boolean,
+  from?: string,
+  to?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`schedules.list`
+
+&lt;p&gt;Get the &lt;code&gt;Schedules&lt;/code&gt; of an organization.&lt;/p&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.jibble.api.schedules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `select` | `string` | No | — |
+| `expand` | `string` | No | — |
+| `filter` | `string` | No | — |
+| `count` | `boolean` | No | — |
+| `skip` | `number` | No | — |
+| `top` | `number` | No | — |
+| `orderby` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  value?: {
+  }[] | null,
+  @odata.count?: number | null,
+  @odata.nextLink?: string | null,
+  @odata.context?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`schedules.update`
+
+&lt;p&gt;Updates a &lt;code&gt;Schedule&lt;/code&gt;.&lt;/p&gt;.
+
+**Risk:** `write`
+
+```ts
+await corsair.jibble.api.schedules.update({ name: 'Rippin - Ward - Schedule', scheduleId: '4055ee3d-b2a1-45b2-add4-0363a71edee6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduleId` | `string` | Yes | — |
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---

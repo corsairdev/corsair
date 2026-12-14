@@ -1,0 +1,181 @@
+---
+title: "Kalshi API: Incentives"
+sidebarTitle: "Incentives"
+description: "Kalshi API reference for Incentives: 3 `kalshi.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Kalshi API reference](/plugins/kalshi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## dlpPrograms
+
+`incentives.dlpPrograms`
+
+List designated liquidity provider programs. In Kalshi's spec, but every Kalshi host answered 404 on 2026-12-04, so expect Not Found until Kalshi serves it
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.incentives.dlpPrograms({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bidding_periods` | `object[] \| null` | No | Programs whose round is taking bids now. |
+| `incentivized_series` | `object[] \| null` | No | Programs whose DLPs are selected and whose incentive period has not ended. |
+
+<AccordionGroup>
+<Accordion title="bidding_periods full type">
+
+```text
+{
+  id?: string | null,
+  category?: string | null,
+  title?: string | null,
+  series_tickers?: string[] | null,
+  period_start?: string | null,
+  period_end?: string | null,
+  target_dlps?: number | null,
+  closes_ts?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="incentivized_series full type">
+
+```text
+{
+  id?: string | null,
+  category?: string | null,
+  title?: string | null,
+  series_tickers?: string[] | null,
+  period_start?: string | null,
+  period_end?: string | null,
+  selected_dlps?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## programs
+
+`incentives.programs`
+
+Get Incentives
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.incentives.programs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `all \| active \| upcoming \| closed \| paid_out` | No | Status filter. Can be "all", "active", "upcoming", "closed", or "paid_out". Default is "all". |
+| `type` | `all \| liquidity \| volume \| margin_maker_volume \| margin_taker_volume` | No | Type filter. Can be "all", "liquidity", "volume", "margin_maker_volume", or "margin_taker_volume". Default is "all". |
+| `incentive_description` | `string` | No | Filter by exact incentive description. |
+| `series_ticker` | `string` | No | Filter to one series' incentives. |
+| `event_ticker` | `string` | No | Filter to one event's incentives. A perpetual's incentives belong to no event. |
+| `limit` | `number` | No | Number of results per page. Defaults to 100. Maximum value is 10000. |
+| `cursor` | `string` | No | Cursor for pagination |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incentive_programs` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null` | No | Cursor for pagination to get the next page of results |
+
+<AccordionGroup>
+<Accordion title="incentive_programs full type">
+
+```text
+{
+  id?: string | null,
+  market_id?: string | null,
+  market_ticker?: string | null,
+  series_ticker?: string | null,
+  event_ticker?: string | null,
+  incentive_type?: string | null,
+  incentive_description?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  period_reward?: number | null,
+  paid_out?: boolean | null,
+  discount_factor_bps?: number | null | null,
+  target_size_fp?: string | null | null,
+  max_reward_per_account?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schedules
+
+`incentives.schedules`
+
+Get Incentive Schedules
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.incentives.schedules({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedules` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="schedules full type">
+
+```text
+{
+  series_ticker?: string | null,
+  series_title?: string | null,
+  series_category?: string | null,
+  event_ticker?: string | null,
+  event_title?: string | null,
+  incentive_type?: string | null,
+  source?: string | null,
+  reward?: number | null,
+  window_days?: number | null,
+  discount_factor_bps?: number | null | null,
+  target_size_fp?: string | null | null,
+  ends?: string | null | null,
+  description?: string | null,
+  all_markets?: boolean | null,
+  posted_ts?: string | null,
+  updated_ts?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

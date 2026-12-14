@@ -1,0 +1,1531 @@
+---
+title: "OpenSEO API: Ai Visibility"
+sidebarTitle: "Ai Visibility"
+description: "OpenSEO API reference for Ai Visibility: 16 `openseo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [OpenSEO API reference](/plugins/openseo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## completeResearchSetup
+
+`aiVisibility.completeResearchSetup`
+
+Set up Prompt Research keywords for a project (can turn on weekly paid AI checks)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openseo.api.aiVisibility.completeResearchSetup({ projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `recovery` | `string \| null` | No | — |
+| `runId` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  keywords?: string[] | null,
+  status?: string | null,
+  review?: {
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## estimateCost
+
+`aiVisibility.estimateCost`
+
+Estimate the cost of AI visibility checks without running them
+
+**Risk:** `read`
+
+```ts
+await corsair.openseo.api.aiVisibility.estimateCost({ projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31', scheduleInterval: 'weekly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `scheduleInterval` | `daily \| weekly \| monthly` | No | Cadence for the monthly cost estimate. Defaults to the saved schedule, or weekly. |
+| `patch` | `object` | No | Optional proposed changes to estimate before saving. |
+| `promptIds` | `string[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="patch full type">
+
+```text
+{
+  engines?: (chatgpt | gemini | google_ai_overview | google_ai_mode | claude | perplexity)[],
+  locationCode?: number,
+  languageCode?: string,
+  prompts?: {
+    id?: string,
+    text: string,
+    topic?: string,
+    paused?: boolean
+  }[],
+  archivePromptIds?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `recovery` | `string \| null` | No | — |
+| `runId` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  promptCount?: number | null,
+  engineCount?: number | null,
+  observations?: number | null,
+  providerCostUsd?: number | null,
+  costUsd?: number | null,
+  costCredits?: number | null,
+  runNowCostUsd?: number | null,
+  runNowCostCredits?: number | null,
+  scheduleInterval?: string | null,
+  checksPerMonth?: number | null,
+  monthlyCostUsd?: number | null,
+  currency: USD,
+  warnings?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## explorePrompt
+
+`aiVisibility.explorePrompt`
+
+Ask a prompt in ChatGPT, Claude, Gemini or Perplexity and see answers, citations and brand mentions
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openseo.api.aiVisibility.explorePrompt({
+	projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31',
+	prompt: 'What is the best coffee subscription?',
+	models: ['chat_gpt'],
+	highlightBrand: 'Acme Coffee',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Required. The OpenSEO project ID to scope this call to. Get one from list_projects. |
+| `prompt` | `string` | Yes | The exact question to ask, up to 500 characters. Preserve the user's wording. |
+| `models` | `(chat_gpt \| claude \| gemini \| perplexity)[]` | No | Models to query: chat_gpt, claude, gemini, perplexity. Defaults to ChatGPT only. Supply a list to compare selected models; each uncached model uses credits. |
+| `highlightBrand` | `string` | No | Optional brand to highlight in answer text and citations. Does not change the prompt sent to the models. |
+| `webSearch` | `boolean` | No | Allow web search, default true. Answers report whether the model actually searched; permission does not guarantee citations. |
+| `webSearchCountryCode` | `AD \| AE \| AF \| AG \| AI \| AL \| AM \| AO \| AQ \| AR \| AS \| AT \| AU \| AW \| AX \| AZ \| BA \| BB \| BD \| BE \| BF \| BG \| BH \| BI \| BJ \| BL \| BM \| BN \| BO \| BQ \| BR \| BS \| BT \| BV \| BW \| BY \| BZ \| CA \| CC \| CD \| CF \| CG \| CH \| CI \| CK \| CL \| CM \| CN \| CO \| CR \| CU \| CV \| CW \| CX \| CY \| CZ \| DE \| DJ \| DK \| DM \| DO \| DZ \| EC \| EE \| EG \| EH \| ER \| ES \| ET \| FI \| FJ \| FK \| FM \| FO \| FR \| GA \| GB \| GD \| GE \| GF \| GG \| GH \| GI \| GL \| GM \| GN \| GP \| GQ \| GR \| GS \| GT \| GU \| GW \| GY \| HK \| HM \| HN \| HR \| HT \| HU \| ID \| IE \| IL \| IM \| IN \| IO \| IQ \| IR \| IS \| IT \| JE \| JM \| JO \| JP \| KE \| KG \| KH \| KI \| KM \| KN \| KP \| KR \| KW \| KY \| KZ \| LA \| LB \| LC \| LI \| LK \| LR \| LS \| LT \| LU \| LV \| LY \| MA \| MC \| MD \| ME \| MF \| MG \| MH \| MK \| ML \| MM \| MN \| MO \| MP \| MQ \| MR \| MS \| MT \| MU \| MV \| MW \| MX \| MY \| MZ \| NA \| NC \| NE \| NF \| NG \| NI \| NL \| NO \| NP \| NR \| NU \| NZ \| OM \| PA \| PE \| PF \| PG \| PH \| PK \| PL \| PM \| PN \| PR \| PS \| PT \| PW \| PY \| QA \| RE \| RO \| RS \| RU \| RW \| SA \| SB \| SC \| SD \| SE \| SG \| SH \| SI \| SJ \| SK \| SL \| SM \| SN \| SO \| SR \| SS \| ST \| SV \| SX \| SY \| SZ \| TC \| TD \| TF \| TG \| TH \| TJ \| TK \| TL \| TM \| TN \| TO \| TR \| TT \| TV \| TW \| TZ \| UA \| UG \| UM \| US \| UY \| UZ \| VA \| VC \| VE \| VG \| VI \| VN \| VU \| WF \| WS \| YE \| YT \| ZA \| ZM \| ZW` | No | Optional two-letter web-search country code. Omit to use the project's country, or no country preference when a selected model cannot use it. Gemini always answers without a country. A country you name returns per-model errors for other models that cannot use it, without a paid call. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `string \| null` | No | — |
+| `highlightBrand` | `string \| null \| null` | No | — |
+| `fetchedAt` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+(
+  {
+    status: success,
+    model?: string | null,
+    modelName?: string | null | null,
+    text?: string | null,
+    citations?: {
+      url?: string | null,
+      domain?: string | null | null,
+      title?: string | null | null,
+      matchedBrand?: boolean | null
+    }[] | null,
+    fanOutQueries?: string[] | null,
+    brandMentioned?: boolean | null | null,
+    outputTokens?: number | null | null,
+    webSearch?: boolean | null,
+    webSearchCountryCode?: string | null | null
+  } | {
+    status: error,
+    model?: string | null,
+    errorCode?: string | null,
+    message?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## export
+
+`aiVisibility.export`
+
+Export stored AI visibility observations as a CSV or JSON download link
+
+**Risk:** `read`
+
+```ts
+await corsair.openseo.api.aiVisibility.export({ projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31', format: 'csv', includeHistory: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `runId` | `string \| null` | No | Omit or null for the latest baseline/scheduled run. Reuse the returned runId for related source/answer reads. Do not use the string all. |
+| `topic` | `string \| null` | No | Omit or null for all topics in the run. Filter by an exact saved topic name only when requested; do not use the string all. |
+| `engines` | `(chatgpt \| gemini \| google_ai_overview \| google_ai_mode \| claude \| perplexity)[] \| null` | No | Omit or null for all engines in one call. Provide one or more engines for an explicitly requested subset, or an empty array for no engines. Do not make separate calls for each engine or use the string all. |
+| `promptId` | `string \| null` | No | Omit or null for all prompts in the run. Provide an exact prompt ID only when requested; includeHistory returns that prompt's prior observations. Do not use the string all. |
+| `includeHistory` | `boolean` | No | — |
+| `competitorGap` | `boolean` | No | Use false for the initial review, overall sources and branded diagnostics. True restricts rows to answers where a competitor appears and your brand is absent; an empty gap subset does not mean answer details are missing. |
+| `branded` | `all \| neutral \| branded` | No | — |
+| `cursor` | `string \| null` | No | Omit or null for the first page. Use only a returned nextCursor for another page; do not use the string all. |
+| `limit` | `number` | No | — |
+| `format` | `json \| csv` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `recovery` | `string \| null` | No | — |
+| `runId` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url?: string | null,
+  expiresAt?: string | null,
+  format?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generatePrompts
+
+`aiVisibility.generatePrompts`
+
+Generate topic and prompt suggestions for AI visibility tracking
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openseo.api.aiVisibility.generatePrompts({
+	projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31',
+	topic: 'Coffee subscriptions',
+	locationCode: 2840,
+	languageCode: 'en',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `topic` | `string` | No | A saved topic to add prompts to, or a new topic name. Omit to let the model name a new topic. |
+| `excludePrompts` | `string[]` | No | — |
+| `locationCode` | `number` | Yes | — |
+| `languageCode` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `recovery` | `string \| null` | No | — |
+| `runId` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  topic?: string | null,
+  prompts?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAnswer
+
+`aiVisibility.getAnswer`
+
+Get one stored AI answer with its prompt, mentions and citations
+
+**Risk:** `read`
+
+```ts
+await corsair.openseo.api.aiVisibility.getAnswer({ projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31', observationId: 'e4b8c2a6-1d3f-4a97-8c5e-2f6a0b9d7e13' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `observationId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `recovery` | `string \| null` | No | — |
+| `runId` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  observation?: {
+    id?: string | null,
+    runId?: string | null,
+    promptId?: string | null,
+    prompt?: string | null,
+    topic?: string | null,
+    branded?: boolean | null,
+    engine?: string | null,
+    status?: string | null,
+    brands?: {
+      name?: string | null,
+      domain?: string | null,
+      own?: boolean | null,
+      mentioned?: boolean | null,
+      cited?: boolean | null,
+      firstMention?: number | null | null
+    }[] | null,
+    answerStatus?: string | null | null,
+    citationCount?: number | null,
+    collectedAt?: string | null | null,
+    error?: string | null | null
+  } | null,
+  answerText?: string | null | null,
+  answerMarkdown?: string | null | null,
+  sources?: {
+    url?: string | null,
+    domain?: string | null,
+    title?: string | null | null,
+    position?: number | null
+  }[] | null,
+  mentions?: {
+    domain?: string | null,
+    spans?: {
+      start?: number | null,
+      end?: number | null
+    }[] | null
+  }[] | null,
+  requestedLocationCode?: number | null,
+  requestedLanguageCode?: string | null,
+  truncated?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getResults
+
+`aiVisibility.getResults`
+
+Get how often the brand and competitors appear in AI answers for a run
+
+**Risk:** `read`
+
+```ts
+await corsair.openseo.api.aiVisibility.getResults({ projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31', competitorGap: true, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `runId` | `string \| null` | No | Omit or null for the latest baseline/scheduled run. Reuse the returned runId for related source/answer reads. Do not use the string all. |
+| `topic` | `string \| null` | No | Omit or null for all topics in the run. Filter by an exact saved topic name only when requested; do not use the string all. |
+| `engines` | `(chatgpt \| gemini \| google_ai_overview \| google_ai_mode \| claude \| perplexity)[] \| null` | No | Omit or null for all engines in one call. Provide one or more engines for an explicitly requested subset, or an empty array for no engines. Do not make separate calls for each engine or use the string all. |
+| `promptId` | `string \| null` | No | Omit or null for all prompts in the run. Provide an exact prompt ID only when requested; includeHistory returns that prompt's prior observations. Do not use the string all. |
+| `includeHistory` | `boolean` | No | — |
+| `competitorGap` | `boolean` | No | Use false for the initial review, overall sources and branded diagnostics. True restricts rows to answers where a competitor appears and your brand is absent; an empty gap subset does not mean answer details are missing. |
+| `branded` | `all \| neutral \| branded` | No | — |
+| `cursor` | `string \| null` | No | Omit or null for the first page. Use only a returned nextCursor for another page; do not use the string all. |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `recovery` | `string \| null` | No | — |
+| `runId` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  runId?: string | null | null,
+  run?: {
+    id?: string | null,
+    status?: string | null,
+    trigger?: string | null,
+    expected?: number | null,
+    completed?: number | null,
+    failed?: number | null,
+    pending?: number | null,
+    createdAt?: string | null,
+    completedAt?: string | null | null,
+    pollAfterSeconds?: number | null
+  } | null | null,
+  rows?: {
+    id?: string | null,
+    runId?: string | null,
+    promptId?: string | null,
+    prompt?: string | null,
+    topic?: string | null,
+    branded?: boolean | null,
+    engine?: string | null,
+    status?: string | null,
+    brands?: {
+      name?: string | null,
+      domain?: string | null,
+      own?: boolean | null,
+      mentioned?: boolean | null,
+      cited?: boolean | null,
+      firstMention?: number | null | null
+    }[] | null,
+    answerStatus?: string | null | null,
+    citationCount?: number | null,
+    collectedAt?: string | null | null,
+    error?: string | null | null
+  }[] | null,
+  totalCount?: number | null,
+  nextCursor?: string | null | null,
+  summaries?: {
+    name?: string | null,
+    domain?: string | null,
+    own?: boolean | null,
+    answers?: number | null,
+    mentions?: number | null,
+    citations?: number | null,
+    positionTotal?: number | null,
+    positionCount?: number | null
+  }[] | null,
+  coverage?: {
+    expected?: number | null,
+    completed?: number | null,
+    failed?: number | null,
+    pending?: number | null,
+    noAnswer?: number | null
+  } | null,
+  appliedFilters?: {
+    topic?: string | null,
+    engines?: string[] | null,
+    competitorGap?: boolean | null,
+    branded?: string | null
+  } | null,
+  truncated?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRun
+
+`aiVisibility.getRun`
+
+Get the progress of an AI visibility check
+
+**Risk:** `read`
+
+```ts
+await corsair.openseo.api.aiVisibility.getRun({ projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31', runId: 'c7a3d9e1-5b2f-4c86-a0d4-9e1f3b7c5a28' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `runId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `recovery` | `string \| null` | No | — |
+| `runId` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  trigger?: string | null,
+  expected?: number | null,
+  completed?: number | null,
+  failed?: number | null,
+  pending?: number | null,
+  createdAt?: string | null,
+  completedAt?: string | null | null,
+  pollAfterSeconds?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSources
+
+`aiVisibility.getSources`
+
+List the pages or domains AI answers cited in a run
+
+**Risk:** `read`
+
+```ts
+await corsair.openseo.api.aiVisibility.getSources({
+	projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31',
+	groupBy: 'domain',
+	ownership: 'competitor',
+	limit: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `runId` | `string \| null` | No | Omit or null for the latest baseline/scheduled run. Reuse the returned runId for related source/answer reads. Do not use the string all. |
+| `topic` | `string \| null` | No | Omit or null for all topics in the run. Filter by an exact saved topic name only when requested; do not use the string all. |
+| `engines` | `(chatgpt \| gemini \| google_ai_overview \| google_ai_mode \| claude \| perplexity)[] \| null` | No | Omit or null for all engines in one call. Provide one or more engines for an explicitly requested subset, or an empty array for no engines. Do not make separate calls for each engine or use the string all. |
+| `promptId` | `string \| null` | No | Omit or null for all prompts in the run. Provide an exact prompt ID only when requested; includeHistory returns that prompt's prior observations. Do not use the string all. |
+| `includeHistory` | `boolean` | No | — |
+| `competitorGap` | `boolean` | No | Use false for the initial review, overall sources and branded diagnostics. True restricts rows to answers where a competitor appears and your brand is absent; an empty gap subset does not mean answer details are missing. |
+| `branded` | `all \| neutral \| branded` | No | — |
+| `cursor` | `string \| null` | No | Omit or null for the first page. Use only a returned nextCursor for another page; do not use the string all. |
+| `limit` | `number` | No | — |
+| `groupBy` | `url \| domain` | No | — |
+| `ownership` | `all \| own \| competitor \| other` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `recovery` | `string \| null` | No | — |
+| `runId` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  runId?: string | null | null,
+  rows?: {
+    key?: string | null,
+    url?: string | null | null,
+    domain?: string | null,
+    title?: string | null | null,
+    ownership?: string | null,
+    answerCount?: number | null,
+    promptCount?: number | null,
+    promptIds?: string[] | null,
+    engines?: {
+      engine?: string | null,
+      answerCount?: number | null
+    }[] | null,
+    observationIds?: string[] | null,
+    truncated?: boolean | null
+  }[] | null,
+  totalCount?: number | null,
+  nextCursor?: string | null | null,
+  coverage?: {
+    expected?: number | null,
+    completed?: number | null,
+    failed?: number | null,
+    pending?: number | null,
+    noAnswer?: number | null
+  } | null,
+  appliedFilters?: {
+    topic?: string | null,
+    engines?: string[] | null,
+    competitorGap?: boolean | null,
+    branded?: string | null,
+    ownership?: string | null
+  } | null,
+  groupBy?: string | null,
+  truncated?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTracker
+
+`aiVisibility.getTracker`
+
+Get a project's AI visibility tracking setup: topics, prompts, engines and schedule
+
+**Risk:** `read`
+
+```ts
+await corsair.openseo.api.aiVisibility.getTracker({ projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `recovery` | `string \| null` | No | — |
+| `runId` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  configured?: boolean | null,
+  providerConfigured?: boolean | null,
+  tracker?: {
+    id?: string | null,
+    projectId?: string | null,
+    enabled?: boolean | null,
+    locationCode?: number | null,
+    languageCode?: string | null,
+    scheduleInterval?: string | null,
+    nextCheckAt?: string | null | null,
+    lastSkipReason?: string | null | null,
+    createdAt?: string | null
+  } | null | null,
+  topics?: string[] | null,
+  prompts?: {
+    id?: string | null,
+    text?: string | null,
+    topic?: string | null,
+    paused?: boolean | null,
+    archived?: boolean | null,
+    branded?: boolean | null,
+    hasResults?: boolean | null
+  }[] | null,
+  brands?: {
+    name?: string | null,
+    domain?: string | null,
+    own?: boolean | null
+  }[] | null,
+  engines?: string[] | null,
+  capabilities?: {
+    engine?: string | null,
+    label?: string | null,
+    unsupportedLocationCodes?: number[] | null,
+    maxPromptLength?: number | null,
+    note?: string | null,
+    modelApi?: boolean | null
+  }[] | null,
+  recentRuns?: {
+    id?: string | null,
+    status?: string | null,
+    trigger?: string | null,
+    expected?: number | null,
+    completed?: number | null,
+    failed?: number | null,
+    pending?: number | null,
+    createdAt?: string | null,
+    completedAt?: string | null | null,
+    pollAfterSeconds?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTrend
+
+`aiVisibility.getTrend`
+
+Compare recent AI visibility with the previous period
+
+**Risk:** `read`
+
+```ts
+await corsair.openseo.api.aiVisibility.getTrend({ projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31', days: 28 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `days` | `7 \| 28 \| 90` | No | Length of each period. Compares the latest N days with the N days before. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `recovery` | `string \| null` | No | — |
+| `runId` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  days?: number | null,
+  comparison?: string | null,
+  current?: {
+    start?: string | null,
+    end?: string | null,
+    coverage?: {
+      runs?: number | null,
+      expected?: number | null,
+      answered?: number | null,
+      noAnswer?: number | null,
+      failed?: number | null
+    } | null
+  } | null,
+  previous?: {
+    start?: string | null,
+    end?: string | null,
+    coverage?: {
+      runs?: number | null,
+      expected?: number | null,
+      answered?: number | null,
+      noAnswer?: number | null,
+      failed?: number | null
+    } | null
+  } | null,
+  mentions?: {
+    current?: number | null | null,
+    previous?: number | null | null,
+    change?: number | null | null,
+    matchedCells?: number | null,
+    currentCells?: number | null,
+    previousCells?: number | null
+  } | null,
+  citations?: {
+    current?: number | null | null,
+    previous?: number | null | null,
+    change?: number | null | null,
+    matchedCells?: number | null,
+    currentCells?: number | null,
+    previousCells?: number | null
+  } | null,
+  engines?: {
+    engine?: string | null,
+    mentions?: {
+      current?: number | null | null,
+      previous?: number | null | null,
+      change?: number | null | null,
+      matchedCells?: number | null,
+      currentCells?: number | null,
+      previousCells?: number | null
+    } | null,
+    citations?: {
+      current?: number | null | null,
+      previous?: number | null | null,
+      change?: number | null | null,
+      matchedCells?: number | null,
+      currentCells?: number | null,
+      previousCells?: number | null
+    } | null
+  }[] | null,
+  runs?: {
+    runId?: string | null,
+    createdAt?: string | null,
+    mentionRate?: number | null | null,
+    citationRate?: number | null | null,
+    coverage?: {
+      runs?: number | null,
+      expected?: number | null,
+      answered?: number | null,
+      noAnswer?: number | null,
+      failed?: number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## researchPrompts
+
+`aiVisibility.researchPrompts`
+
+Find questions people ask AI about a keyword, with ChatGPT's answers and sources
+
+**Risk:** `read`
+
+```ts
+await corsair.openseo.api.aiVisibility.researchPrompts({ projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31', keyword: 'coffee subscription' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `keyword` | `string` | Yes | A short head term such as a tracker topic name. Exact multi-word phrases return few prompts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `recovery` | `string \| null` | No | — |
+| `runId` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  keyword?: string | null,
+  prompts?: {
+    text?: string | null,
+    variants?: string[] | null,
+    sources?: {
+      domain?: string | null,
+      url?: string | null,
+      title?: string | null | null,
+      own?: boolean | null
+    }[] | null,
+    ownDomainCited?: boolean | null,
+    brandMentioned?: boolean | null,
+    tracked?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runCheck
+
+`aiVisibility.runCheck`
+
+Start a one-off paid AI visibility check now
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openseo.api.aiVisibility.runCheck({ projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31', maxCostUsd: 0.5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `maxCostUsd` | `number` | Yes | Spending ceiling for this one check: runNowCostUsd from estimate_ai_visibility_cost. The check is refused if its current cost is higher. |
+| `promptIds` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `recovery` | `string \| null` | No | — |
+| `runId` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  trigger?: string | null,
+  expected?: number | null,
+  completed?: number | null,
+  failed?: number | null,
+  pending?: number | null,
+  createdAt?: string | null,
+  completedAt?: string | null | null,
+  pollAfterSeconds?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## saveTracker
+
+`aiVisibility.saveTracker`
+
+Create or update AI visibility tracking prompts, topics, engines and market
+
+**Risk:** `write`
+
+```ts
+await corsair.openseo.api.aiVisibility.saveTracker({
+	projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31',
+	engines: ['chatgpt', 'perplexity'],
+	prompts: [{ text: 'What is the best coffee subscription?', topic: 'Coffee subscriptions' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `engines` | `(chatgpt \| gemini \| google_ai_overview \| google_ai_mode \| claude \| perplexity)[]` | No | — |
+| `locationCode` | `number` | No | Country for collection, as a DataForSEO location code from the project market list (2840 = United States). A new tracker defaults to the project's market. Check capabilities for countries an engine cannot use. |
+| `languageCode` | `string` | No | Language for collection. Omit when changing country to use that country's default language. |
+| `prompts` | `object[]` | No | — |
+| `archivePromptIds` | `string[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="prompts full type">
+
+```text
+{
+  id?: string,
+  text: string,
+  topic?: string,
+  paused?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `recovery` | `string \| null` | No | — |
+| `runId` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  state?: {
+    configured?: boolean | null,
+    providerConfigured?: boolean | null,
+    tracker?: {
+      id?: string | null,
+      projectId?: string | null,
+      enabled?: boolean | null,
+      locationCode?: number | null,
+      languageCode?: string | null,
+      scheduleInterval?: string | null,
+      nextCheckAt?: string | null | null,
+      lastSkipReason?: string | null | null,
+      createdAt?: string | null
+    } | null | null,
+    topics?: string[] | null,
+    prompts?: {
+      id?: string | null,
+      text?: string | null,
+      topic?: string | null,
+      paused?: boolean | null,
+      archived?: boolean | null,
+      branded?: boolean | null,
+      hasResults?: boolean | null
+    }[] | null,
+    brands?: {
+      name?: string | null,
+      domain?: string | null,
+      own?: boolean | null
+    }[] | null,
+    engines?: string[] | null,
+    capabilities?: {
+      engine?: string | null,
+      label?: string | null,
+      unsupportedLocationCodes?: number[] | null,
+      maxPromptLength?: number | null,
+      note?: string | null,
+      modelApi?: boolean | null
+    }[] | null,
+    recentRuns?: {
+      id?: string | null,
+      status?: string | null,
+      trigger?: string | null,
+      expected?: number | null,
+      completed?: number | null,
+      failed?: number | null,
+      pending?: number | null,
+      createdAt?: string | null,
+      completedAt?: string | null | null,
+      pollAfterSeconds?: number | null
+    }[] | null
+  } | null,
+  created?: number | null,
+  updated?: number | null,
+  skipped?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setSchedule
+
+`aiVisibility.setSchedule`
+
+Turn scheduled AI visibility checks on, change the cadence or pause them
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openseo.api.aiVisibility.setSchedule({
+	projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31',
+	enabled: true,
+	scheduleInterval: 'weekly',
+	scheduleTime: {
+		weekday: 1,
+		hour: 9,
+		minute: 0,
+		timeZone: 'America/New_York',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `enabled` | `boolean` | Yes | — |
+| `scheduleInterval` | `daily \| weekly \| monthly` | No | Cadence when enabling. Defaults to the saved schedule, or weekly. Ignored when pausing. |
+| `scheduleTime` | `object` | No | Run time when enabling. Omit to keep the current next check when the cadence is unchanged, or to pick a time between 04:00 and 10:00 UTC. |
+
+<AccordionGroup>
+<Accordion title="scheduleTime full type">
+
+```text
+{
+  weekday?: number,
+  hour: number,
+  minute: number,
+  timeZone?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `recovery` | `string \| null` | No | — |
+| `runId` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  state?: {
+    configured?: boolean | null,
+    providerConfigured?: boolean | null,
+    tracker?: {
+      id?: string | null,
+      projectId?: string | null,
+      enabled?: boolean | null,
+      locationCode?: number | null,
+      languageCode?: string | null,
+      scheduleInterval?: string | null,
+      nextCheckAt?: string | null | null,
+      lastSkipReason?: string | null | null,
+      createdAt?: string | null
+    } | null | null,
+    topics?: string[] | null,
+    prompts?: {
+      id?: string | null,
+      text?: string | null,
+      topic?: string | null,
+      paused?: boolean | null,
+      archived?: boolean | null,
+      branded?: boolean | null,
+      hasResults?: boolean | null
+    }[] | null,
+    brands?: {
+      name?: string | null,
+      domain?: string | null,
+      own?: boolean | null
+    }[] | null,
+    engines?: string[] | null,
+    capabilities?: {
+      engine?: string | null,
+      label?: string | null,
+      unsupportedLocationCodes?: number[] | null,
+      maxPromptLength?: number | null,
+      note?: string | null,
+      modelApi?: boolean | null
+    }[] | null,
+    recentRuns?: {
+      id?: string | null,
+      status?: string | null,
+      trigger?: string | null,
+      expected?: number | null,
+      completed?: number | null,
+      failed?: number | null,
+      pending?: number | null,
+      createdAt?: string | null,
+      completedAt?: string | null | null,
+      pollAfterSeconds?: number | null
+    }[] | null
+  } | null,
+  run?: {
+    id?: string | null,
+    status?: string | null,
+    trigger?: string | null,
+    expected?: number | null,
+    completed?: number | null,
+    failed?: number | null,
+    pending?: number | null,
+    createdAt?: string | null,
+    completedAt?: string | null | null,
+    pollAfterSeconds?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateResearchKeywords
+
+`aiVisibility.updateResearchKeywords`
+
+Add or remove a project's saved Prompt Research keywords
+
+**Risk:** `write`
+
+```ts
+await corsair.openseo.api.aiVisibility.updateResearchKeywords({
+	projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31',
+	add: ['coffee subscription'],
+	remove: ['coffee pods'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `remove` | `string[]` | No | Saved keywords to take off the list. Case and spacing don't matter. |
+| `add` | `string[]` | No | Keywords to put at the top of the list, such as replacements for the removed ones. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keywords` | `string[] \| null` | No | — |
+| `trackedTopics` | `string[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

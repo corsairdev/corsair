@@ -1,0 +1,335 @@
+---
+title: "Shippo API: Carrier Accounts"
+sidebarTitle: "Carrier Accounts"
+description: "Shippo API reference for Carrier Accounts: 6 `shippo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Shippo API reference](/plugins/shippo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`carrierAccounts.create`
+
+Connect the caller’s own carrier account, with that carrier’s credential set
+
+**Risk:** `write`
+
+```ts
+await corsair.shippo.api.carrierAccounts.create({ carrier: 'fedex', account_id: '321123', parameters: { first_name: 'Shwan', last_name: 'Ippotle', phone_number: '5553419393', from_address_st: '215 Clayton St.', from_address_city: 'San Francisco', from_address_state: 'CA', from_address_zip: '94117', from_address_country_iso2: 'US' } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `carrier` | `string` | Yes | Carrier slug, e.g. `usps`, `fedex`, `ups`, `dhl_express`. |
+| `account_id` | `string` | Yes | Your account number or id with the carrier. Together with `carrier` it identifies the account. |
+| `parameters` | `Record<string, any>` | Yes | Carrier-specific credentials, e.g. `{ account_number: … }`. |
+| `active` | `boolean` | No | Defaults to true. |
+| `metadata` | `string` | No | — |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_id` | `string \| null` | No | — |
+| `object_owner` | `string \| null` | No | — |
+| `carrier` | `string \| null` | No | Carrier slug, e.g. `usps`. |
+| `carrier_name` | `string \| null` | No | — |
+| `account_id` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `is_shippo_account` | `boolean \| null` | No | True when Shippo supplies the credentials rather than the account owner. |
+| `test` | `boolean \| null` | No | — |
+| `parameters` | `Record<string, any> \| null` | No | Carrier-specific credentials, as stored on the account. |
+| `service_levels` | `object[] \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="service_levels full type">
+
+```text
+{
+  name?: string | null,
+  token?: string | null,
+  terms?: string | null,
+  extended_token?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`carrierAccounts.get`
+
+Read one carrier account
+
+**Risk:** `read`
+
+```ts
+await corsair.shippo.api.carrierAccounts.get({ carrier_account_id: '078870331023437cb917f5187429b093' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `carrier_account_id` | `string` | Yes | The carrier account `object_id`. |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_id` | `string \| null` | No | — |
+| `object_owner` | `string \| null` | No | — |
+| `carrier` | `string \| null` | No | Carrier slug, e.g. `usps`. |
+| `carrier_name` | `string \| null` | No | — |
+| `account_id` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `is_shippo_account` | `boolean \| null` | No | True when Shippo supplies the credentials rather than the account owner. |
+| `test` | `boolean \| null` | No | — |
+| `parameters` | `Record<string, any> \| null` | No | Carrier-specific credentials, as stored on the account. |
+| `service_levels` | `object[] \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="service_levels full type">
+
+```text
+{
+  name?: string | null,
+  token?: string | null,
+  terms?: string | null,
+  extended_token?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`carrierAccounts.list`
+
+List the carrier accounts on the account. Every call that asks for rates depends on one of these being active
+
+**Risk:** `read`
+
+```ts
+await corsair.shippo.api.carrierAccounts.list({ results: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, starting at 1. Defaults to 1. |
+| `results` | `number` | No | Results per page. Defaults to 25, except addresses which default to 5. Maximum 100. |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string \| null` | No | URL of the next page, or null. |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  object_id?: string | null,
+  object_owner?: string | null,
+  carrier?: string | null,
+  carrier_name?: string | null,
+  account_id?: string | null,
+  active?: boolean | null,
+  is_shippo_account?: boolean | null,
+  test?: boolean | null,
+  parameters?: Record<string, any> | null,
+  service_levels?: {
+    name?: string | null,
+    token?: string | null,
+    terms?: string | null,
+    extended_token?: string | null
+  }[] | null,
+  metadata?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## register
+
+`carrierAccounts.register`
+
+Enrol a Shippo-supplied carrier account rather than the caller’s own
+
+**Risk:** `write`
+
+```ts
+await corsair.shippo.api.carrierAccounts.register({ carrier: 'usps', parameters: { account_number: '1234567890' } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `carrier` | `string` | Yes | A Shippo-supplied carrier slug, e.g. `usps`. |
+| `parameters` | `Record<string, any>` | Yes | Credentials for the Shippo-supplied account. |
+| `active` | `boolean` | No | — |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_id` | `string \| null` | No | — |
+| `object_owner` | `string \| null` | No | — |
+| `carrier` | `string \| null` | No | Carrier slug, e.g. `usps`. |
+| `carrier_name` | `string \| null` | No | — |
+| `account_id` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `is_shippo_account` | `boolean \| null` | No | True when Shippo supplies the credentials rather than the account owner. |
+| `test` | `boolean \| null` | No | — |
+| `parameters` | `Record<string, any> \| null` | No | Carrier-specific credentials, as stored on the account. |
+| `service_levels` | `object[] \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="service_levels full type">
+
+```text
+{
+  name?: string | null,
+  token?: string | null,
+  terms?: string | null,
+  extended_token?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## registrationStatus
+
+`carrierAccounts.registrationStatus`
+
+Check whether a carrier has approved the account for live rates
+
+**Risk:** `read`
+
+```ts
+await corsair.shippo.api.carrierAccounts.registrationStatus({ carrier: 'usps' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `carrier` | `string` | Yes | Carrier slug to check. |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `carrier_account` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Registration state, e.g. `PENDING_TERMS`: whether the carrier has approved the account for live rates. |
+| `registration_status` | `string \| null` | No | — |
+| `registration_steps` | `any \| null` | No | — |
+
+
+
+---
+
+## update
+
+`carrierAccounts.update`
+
+Change a carrier account’s credentials or switch it on or off
+
+**Risk:** `write`
+
+```ts
+await corsair.shippo.api.carrierAccounts.update({ carrier_account_id: '078870331023437cb917f5187429b093', account_id: '321123', carrier: 'fedex', active: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `carrier_account_id` | `string` | Yes | The carrier account to change. |
+| `account_id` | `string` | No | The account’s existing `account_id`. Shippo’s reference lists it as required on an update; it cannot be changed. |
+| `carrier` | `string` | No | The account’s existing carrier slug. Shippo’s reference lists it as required on an update; it cannot be changed. |
+| `parameters` | `Record<string, any>` | No | — |
+| `active` | `boolean` | No | — |
+| `metadata` | `string` | No | — |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_id` | `string \| null` | No | — |
+| `object_owner` | `string \| null` | No | — |
+| `carrier` | `string \| null` | No | Carrier slug, e.g. `usps`. |
+| `carrier_name` | `string \| null` | No | — |
+| `account_id` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `is_shippo_account` | `boolean \| null` | No | True when Shippo supplies the credentials rather than the account owner. |
+| `test` | `boolean \| null` | No | — |
+| `parameters` | `Record<string, any> \| null` | No | Carrier-specific credentials, as stored on the account. |
+| `service_levels` | `object[] \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="service_levels full type">
+
+```text
+{
+  name?: string | null,
+  token?: string | null,
+  terms?: string | null,
+  extended_token?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

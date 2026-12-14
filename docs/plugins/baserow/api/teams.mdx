@@ -1,0 +1,686 @@
+---
+title: "Baserow API: Teams"
+sidebarTitle: "Teams"
+description: "Baserow API reference for Teams: 16 `baserow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Baserow API reference](/plugins/baserow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`teams.create`
+
+Creates a new team. (POST /api/teams/workspace/&#123;workspace_id&#125;/)
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.teams.create({ workspace_id: 101, name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `workspace_id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | A human friendly name for this team. |
+| `default_role` | `string \| null` | No | The uid of the role you want to assign to the team in the given workspace. You can omit this property if you want to remove the role. |
+| `subjects` | `object[]` | No | An array of subject ID/type objects to be used during team create and update. When updating, omit it to keep the members of the team as they are. |
+
+<AccordionGroup>
+<Accordion title="subjects full type">
+
+```text
+{
+  subject_id?: number,
+  subject_user_email?: string,
+  subject_type: auth.User
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | A human friendly name for this team. |
+| `workspace` | `number \| null` | No | The workspace that this team belongs to. |
+| `created_on` | `string \| null` | No | — |
+| `updated_on` | `string \| null` | No | — |
+| `default_role` | `string \| null` | No | The uid of the role this team has in its workspace. |
+| `subject_count` | `number \| null` | No | The amount of subjects (e.g. users) that are currently assigned to this team. |
+| `subject_sample` | `object[] \| null` | No | A sample, by default 10, of the most recent subjects to join this team. |
+
+<AccordionGroup>
+<Accordion title="subject_sample full type">
+
+```text
+{
+  user_type?: any | null | null,
+  subject_id?: number | null,
+  subject_type?: string | null,
+  subject_label?: string | null,
+  team_subject_id?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createInvitation
+
+`teams.createInvitation`
+
+Invites an email address to the team. The person joins the workspace without a workspace role, so that the role of the team applies, and is added to the team once they accept. If a pending invitation already exists for the address, the team is added to it. The invitation email is sent out….
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baserow.api.teams.createInvitation({ team_id: 1, email: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `team_id` | `number \| string` | Yes | The team the invitations add people to. |
+| `email` | `string` | Yes | The email address of the person that is invited to the team. |
+| `captcha_token` | `string` | No | The captcha token proving the request comes from a person, only required if a captcha provider is enabled for workspace invitations. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `invitation_id` | `number \| null` | No | The workspace invitation that adds the person to the team once accepted. |
+| `email` | `string \| null` | No | — |
+| `team_id` | `number \| null` | No | The team the person joins once the invitation is accepted. |
+| `created_on` | `string \| null` | No | — |
+
+
+
+---
+
+## createInvitationLink
+
+`teams.createInvitationLink`
+
+Creates a permanent link that anyone can use to join the team. People who aren't a member of the workspace yet join it without a workspace role, so that the role of the team applies, and members of the workspace are added to the team. The link has no role of its own.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.teams.createInvitationLink({ team_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `team_id` | `number \| string` | Yes | The team the invitations add people to. |
+| `name` | `string` | No | A name that reminds the admins what the link is for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `workspace` | `number \| null` | No | The workspace that people join through the link. |
+| `team_id` | `number \| null` | No | The team the link adds people to. |
+| `name` | `any \| null` | No | A name that reminds the admins what the link is for. |
+| `slug` | `string \| null` | No | The unique slug of the public link URL. |
+| `has_password` | `boolean \| null` | No | Whether people must enter a password before they can use the link. |
+| `created_on` | `string \| null` | No | — |
+
+
+
+---
+
+## createSubject
+
+`teams.createSubject`
+
+Creates a new team subject. (POST /api/teams/&#123;team_id&#125;/subjects/)
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.teams.createSubject({ team_id: 1, subject_type: 'auth.User' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `team_id` | `number \| string` | Yes | — |
+| `subject_id` | `number` | No | The subject's unique identifier. |
+| `subject_user_email` | `string` | No | The user subject's email address. |
+| `subject_type` | `auth.User` | Yes | The type of subject that is being invited. * `auth.User` - auth.User |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `subject_id` | `number \| null` | No | The unique subject ID. |
+| `subject_type` | `any \| null` | No | Returns the TeamSubject's `subject_type` natural key. :param obj: The TeamSubject record. :return: The subject's content type natural key. |
+| `team` | `number \| null` | No | The team this subject belongs to. |
+
+
+
+---
+
+## delete
+
+`teams.delete`
+
+Deletes a team if the authorized user is in the team's workspace. All the related children (e.g. subjects) are also going to be deleted.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.teams.delete({ team_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `team_id` | `number \| string` | Yes | Deletes the team related to the provided value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteInvitation
+
+`teams.deleteInvitation`
+
+Revokes the invitation of a person to the team. The workspace invitation itself is kept.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.teams.deleteInvitation({ team_id: 1, team_invitation_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `team_id` | `number \| string` | Yes | The team the invitations add people to. |
+| `team_invitation_id` | `number \| string` | Yes | The team invitation to revoke. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteInvitationLink
+
+`teams.deleteInvitationLink`
+
+Deletes an invitation link to the team, after which it can't be used anymore. People who joined through it stay in the team.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.teams.deleteInvitationLink({ invitation_link_id: 1, team_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `invitation_link_id` | `number \| string` | Yes | The invitation link of the team. |
+| `team_id` | `number \| string` | Yes | The team the invitations add people to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteSubject
+
+`teams.deleteSubject`
+
+Deletes a subject if the authorized user is in the team's workspace.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.teams.deleteSubject({ subject_id: 1, team_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `subject_id` | `number \| string` | Yes | The subject id to remove from the team. |
+| `team_id` | `number \| string` | Yes | The team id which the subject will be removed from. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`teams.get`
+
+Returns the information related to the provided team id.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.teams.get({ team_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `number \| string` | Yes | Returns the team related to the provided value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | A human friendly name for this team. |
+| `workspace` | `number \| null` | No | The workspace that this team belongs to. |
+| `created_on` | `string \| null` | No | — |
+| `updated_on` | `string \| null` | No | — |
+| `default_role` | `string \| null` | No | The uid of the role this team has in its workspace. |
+| `subject_count` | `number \| null` | No | The amount of subjects (e.g. users) that are currently assigned to this team. |
+| `subject_sample` | `object[] \| null` | No | A sample, by default 10, of the most recent subjects to join this team. |
+
+<AccordionGroup>
+<Accordion title="subject_sample full type">
+
+```text
+{
+  user_type?: any | null | null,
+  subject_id?: number | null,
+  subject_type?: string | null,
+  subject_label?: string | null,
+  team_subject_id?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSubject
+
+`teams.getSubject`
+
+Returns the information related to the provided subject id.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.teams.getSubject({ subject_id: 1, team_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subject_id` | `number \| string` | Yes | Returns the subject related to the provided value. |
+| `team_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `subject_id` | `number \| null` | No | The unique subject ID. |
+| `subject_type` | `any \| null` | No | Returns the TeamSubject's `subject_type` natural key. :param obj: The TeamSubject record. :return: The subject's content type natural key. |
+| `team` | `number \| null` | No | The team this subject belongs to. |
+
+
+
+---
+
+## list
+
+`teams.list`
+
+Lists all teams in a given workspace. (GET /api/teams/workspace/&#123;workspace_id&#125;/)
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.teams.list({ workspace_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Search for teams by their name. |
+| `sorts` | `string` | No | Sort teams by name or subjects. |
+| `workspace_id` | `number \| string` | Yes | Lists all teams in a given workspace. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  workspace?: number | null,
+  created_on?: string | null,
+  updated_on?: string | null,
+  default_role?: string | null,
+  subject_count?: number | null,
+  subject_sample?: {
+    user_type?: any | null | null,
+    subject_id?: number | null,
+    subject_type?: string | null,
+    subject_label?: string | null,
+    team_subject_id?: number | null
+  }[] | null,
+  role_assignment_count?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listInvitationLinks
+
+`teams.listInvitationLinks`
+
+Lists the permanent invitation links that anyone can use to join the team.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.teams.listInvitationLinks({ team_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `number \| string` | Yes | The team the invitations add people to. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  workspace?: number | null,
+  team_id?: number | null,
+  name?: any | null,
+  slug?: string | null,
+  has_password?: boolean | null,
+  created_on?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listInvitations
+
+`teams.listInvitations`
+
+Lists the pending invitations that add a person to the team once they are accepted.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.teams.listInvitations({ team_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `number \| string` | Yes | The team the invitations add people to. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  invitation_id?: number | null,
+  email?: string | null,
+  team_id?: number | null,
+  created_on?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSubjects
+
+`teams.listSubjects`
+
+Lists all team subjects in a given team.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.teams.listSubjects({ team_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  subject_id?: number | null,
+  subject_type?: any | null,
+  team?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`teams.update`
+
+Updates an existing team with a new name.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.teams.update({ team_id: 1, name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `team_id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | A human friendly name for this team. |
+| `default_role` | `string \| null` | No | The uid of the role you want to assign to the team in the given workspace. You can omit this property if you want to remove the role. |
+| `subjects` | `object[]` | No | An array of subject ID/type objects to be used during team create and update. When updating, omit it to keep the members of the team as they are. |
+
+<AccordionGroup>
+<Accordion title="subjects full type">
+
+```text
+{
+  subject_id?: number,
+  subject_user_email?: string,
+  subject_type: auth.User
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | A human friendly name for this team. |
+| `workspace` | `number \| null` | No | The workspace that this team belongs to. |
+| `created_on` | `string \| null` | No | — |
+| `updated_on` | `string \| null` | No | — |
+| `default_role` | `string \| null` | No | The uid of the role this team has in its workspace. |
+| `subject_count` | `number \| null` | No | The amount of subjects (e.g. users) that are currently assigned to this team. |
+| `subject_sample` | `object[] \| null` | No | A sample, by default 10, of the most recent subjects to join this team. |
+
+<AccordionGroup>
+<Accordion title="subject_sample full type">
+
+```text
+{
+  user_type?: any | null | null,
+  subject_id?: number | null,
+  subject_type?: string | null,
+  subject_label?: string | null,
+  team_subject_id?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateInvitationLink
+
+`teams.updateInvitationLink`
+
+Changes the name of an invitation link to the team or its password.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.teams.updateInvitationLink({ invitation_link_id: 1, team_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `invitation_link_id` | `number \| string` | Yes | The invitation link of the team. |
+| `team_id` | `number \| string` | Yes | The team the invitations add people to. |
+| `name` | `string` | No | A name that reminds the admins what the link is for. |
+| `password` | `string \| string` | No | The password people must enter before they can use the link, or an empty string to remove it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `workspace` | `number \| null` | No | The workspace that people join through the link. |
+| `team_id` | `number \| null` | No | The team the link adds people to. |
+| `name` | `any \| null` | No | A name that reminds the admins what the link is for. |
+| `slug` | `string \| null` | No | The unique slug of the public link URL. |
+| `has_password` | `boolean \| null` | No | Whether people must enter a password before they can use the link. |
+| `created_on` | `string \| null` | No | — |
+
+
+
+---
+

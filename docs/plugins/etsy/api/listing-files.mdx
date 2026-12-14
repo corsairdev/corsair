@@ -1,0 +1,199 @@
+---
+title: "Etsy API: Listing Files"
+sidebarTitle: "Listing Files"
+description: "Etsy API reference for Listing Files: 4 `etsy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Etsy API reference](/plugins/etsy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`listingFiles.delete`
+
+Deletes a file from a digital listing by `listing_file_id`. Deleting a listing's last file turns it into a physical listing. Returns `{ success: true }` once Etsy accepts the delete; call listingFiles.list for the files that remain. Needs `listings_w`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.etsy.api.listingFiles.delete({ shop_id: 12345678, listing_id: 192837465, listing_file_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `listing_id` | `number` | Yes | The numeric ID for the [listing](/documentation/reference#tag/ShopListing) associated to this transaction. |
+| `listing_file_id` | `number` | Yes | The unique numeric ID of a file associated with a digital listing. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Etsy accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`listingFiles.get`
+
+Retrieves a single file associated with the given digital listing. Requesting a file from a physical listing returns an empty result.
+
+**Risk:** `read`
+
+```ts
+await corsair.etsy.api.listingFiles.get({ shop_id: 12345678, listing_id: 192837465, listing_file_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `listing_id` | `number` | Yes | The numeric ID for the [listing](/documentation/reference#tag/ShopListing) associated to this transaction. |
+| `listing_file_id` | `number` | Yes | The unique numeric ID of a file associated with a digital listing. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listing_file_id` | `number \| null` | No | The unique numeric ID of a file associated with a digital listing. |
+| `listing_id` | `number \| null` | No | The numeric ID for the [listing](/documentation/reference#tag/ShopListing) associated to this transaction. |
+| `rank` | `number \| null` | No | The numeric index of the display order position of this file in the listing, starting at 1. |
+| `filename` | `string \| null` | No | The file name string for a file associated with a digital listing. |
+| `filesize` | `string \| null` | No | A human-readable format size string for the size of a file. |
+| `size_bytes` | `number \| null` | No | A number indicating the size of a file, measured in bytes. |
+| `filetype` | `string \| null` | No | A type string indicating a file's MIME type. |
+| `create_timestamp` | `number \| null` | No | The unique numeric ID of a file associated with a digital listing. |
+| `created_timestamp` | `number \| null` | No | The unique numeric ID of a file associated with a digital listing. |
+
+
+
+---
+
+## list
+
+`listingFiles.list`
+
+Retrieves all the files associated with the given digital listing. Requesting files from a physical listing returns an empty result.
+
+**Risk:** `read`
+
+```ts
+await corsair.etsy.api.listingFiles.list({ listing_id: 192837465, shop_id: 12345678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listing_id` | `number` | Yes | The numeric ID for the [listing](/documentation/reference#tag/ShopListing) associated to this transaction. |
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of ShopListingFiles being returned.. |
+| `results` | `object[] \| null` | No | An array of ShopListingFile resources. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  listing_file_id?: number | null,
+  listing_id?: number | null,
+  rank?: number | null,
+  filename?: string | null,
+  filesize?: string | null,
+  size_bytes?: number | null,
+  filetype?: string | null,
+  create_timestamp?: number | null,
+  created_timestamp?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`listingFiles.upload`
+
+Uploads a new file for a digital listing, or associates an existing file with a specific listing. You must either provide the `listing_file_id` of an existing file, or the name and binary file data for a file to upload. Associating an existing file to a physical listing converts the physical listing into a digital listing, which removes all shipping costs and any product and inventory variations.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.etsy.api.listingFiles.upload({
+	shop_id: 12345678,
+	listing_id: 192837465,
+	file: { base64: 'V2FsbGV0IHNld2luZyBwYXR0ZXJuOiBjdXQgdHdvIDkgeCAxMSBjbSBwaWVjZXMgb2YgbGVhdGhlci4K', filename: 'wallet-sewing-pattern.txt', contentType: 'text/plain' },
+	name: 'wallet-sewing-pattern.txt',
+	rank: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `listing_id` | `number` | Yes | The numeric ID for the [listing](/documentation/reference#tag/ShopListing) associated to this transaction. |
+| `listing_file_id` | `number` | No | The unique numeric ID of a file associated with a digital listing. |
+| `file` | `string \| object \| custom \| null` | No | A binary file to upload. |
+| `name` | `string` | No | The file name string of a file to upload |
+| `rank` | `number` | No | The positive non-zero numeric position in the images displayed in a listing, with rank 1 images appearing in the left-most position in a listing. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listing_file_id` | `number \| null` | No | The unique numeric ID of a file associated with a digital listing. |
+| `listing_id` | `number \| null` | No | The numeric ID for the [listing](/documentation/reference#tag/ShopListing) associated to this transaction. |
+| `rank` | `number \| null` | No | The numeric index of the display order position of this file in the listing, starting at 1. |
+| `filename` | `string \| null` | No | The file name string for a file associated with a digital listing. |
+| `filesize` | `string \| null` | No | A human-readable format size string for the size of a file. |
+| `size_bytes` | `number \| null` | No | A number indicating the size of a file, measured in bytes. |
+| `filetype` | `string \| null` | No | A type string indicating a file's MIME type. |
+| `create_timestamp` | `number \| null` | No | The unique numeric ID of a file associated with a digital listing. |
+| `created_timestamp` | `number \| null` | No | The unique numeric ID of a file associated with a digital listing. |
+
+
+
+---
+

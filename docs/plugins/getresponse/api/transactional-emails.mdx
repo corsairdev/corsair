@@ -1,0 +1,377 @@
+---
+title: "GetResponse API: Transactional Emails"
+sidebarTitle: "Transactional Emails"
+description: "GetResponse API reference for Transactional Emails: 4 `getresponse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GetResponse API reference](/plugins/getresponse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`transactionalEmails.get`
+
+Get transactional email details by transactional email ID. Takes `transactionalEmailId`.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.transactionalEmails.get({ transactionalEmailId: 'tE9x' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionalEmailId` | `string` | Yes | The transactional email ID |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fromField` | `object \| null` | No | The 'From' address ID to be used as the message sender |
+| `replyTo` | `object \| null` | No | The 'From' address ID to be used as the Reply-to |
+| `subject` | `string \| null` | No | — |
+| `tag` | `object \| null` | No | The tag ID used for statistical data collection |
+| `recipients` | `object \| null` | No | — |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `transactionalEmailId` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fromField full type">
+
+```text
+{
+  fromFieldId?: string | null,
+  href?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replyTo full type">
+
+```text
+{
+  fromFieldId?: string | null,
+  href?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tag full type">
+
+```text
+{
+  tagId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  to?: {
+    statuses?: {
+      rejectedOn?: string | null | null,
+      openedOn?: string | null | null,
+      bouncedOn?: string | null | null,
+      complainedOn?: string | null | null,
+      sentOn?: string | null | null
+    } | null,
+    clickedLinks?: {
+      url?: string | null,
+      clickedOn?: string | null
+    }[] | null,
+    email?: string | null,
+    name?: string | null,
+    status?: string | null
+  } | null,
+  cc?: {
+    statuses?: {
+      rejectedOn?: string | null | null,
+      openedOn?: string | null | null,
+      bouncedOn?: string | null | null,
+      complainedOn?: string | null | null,
+      sentOn?: string | null | null
+    } | null,
+    clickedLinks?: {
+      url?: string | null,
+      clickedOn?: string | null
+    }[] | null,
+    email?: string | null,
+    name?: string | null,
+    status?: string | null
+  }[] | null,
+  bcc?: {
+    statuses?: {
+      rejectedOn?: string | null | null,
+      openedOn?: string | null | null,
+      bouncedOn?: string | null | null,
+      complainedOn?: string | null | null,
+      sentOn?: string | null | null
+    } | null,
+    clickedLinks?: {
+      url?: string | null,
+      clickedOn?: string | null
+    }[] | null,
+    email?: string | null,
+    name?: string | null,
+    status?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatistics
+
+`transactionalEmails.getStatistics`
+
+Get the overall statistics of transactional emails. Takes `query[groupBy]`, `query[timeFrame][from]`, `query[timeFrame][to]`, `query[tagged]`, `query[tagId]`.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.transactionalEmails.getStatistics({ 'query[groupBy]': 'total' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query[groupBy]` | `total \| day` | Yes | Group results by time interval |
+| `query[timeFrame][from]` | `string \| string` | No | — |
+| `query[timeFrame][to]` | `string \| string` | No | — |
+| `query[tagged]` | `true \| false` | No | — |
+| `query[tagId]` | `string` | No | Search transactional emails with a specific tag ID |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  timeFrame?: string | null,
+  sent?: number | null,
+  opened?: number | null,
+  bounced?: number | null,
+  complaint?: number | null,
+  clicks?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`transactionalEmails.list`
+
+Get the list of transactional emails. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[sentOn][from]`, `query[sentOn][to]`, `query[tagged]`, `query[tagId]`.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.transactionalEmails.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query[sentOn][from]` | `string \| string` | No | — |
+| `query[sentOn][to]` | `string \| string` | No | — |
+| `query[tagged]` | `true \| false` | No | — |
+| `query[tagId]` | `string` | No | Search transactional emails with a specific tag ID |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `perPage` | `number` | No | Requested number of results per page |
+| `page` | `number` | No | Page number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of the list. |
+| `currentPage` | `number` | No | The page this is (GetResponse's `CurrentPage` header). |
+| `totalPages` | `number` | No | How many pages the list has at this `perPage` (`TotalPages` header). |
+| `totalCount` | `number` | No | How many items the list holds in all (`TotalCount` header). |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  transactionalEmailId?: string | null,
+  fromField?: {
+    fromFieldId?: string | null,
+    href?: string | null
+  } | null,
+  recipients?: {
+    to?: {
+      statuses?: {
+        sentOn?: string | null | null
+      } | null,
+      email?: string | null,
+      name?: string | null,
+      status?: string | null
+    } | null
+  } | null,
+  subject?: string | null,
+  tag?: {
+    tagId?: string | null
+  } | null,
+  href?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`transactionalEmails.send`
+
+Send transactional email. Takes `fromField`, `replyTo`, `tag`, `recipients`, `contentType`, `subject`, `attachments`, `content` and more. Sends an email to the recipient right away.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getresponse.api.transactionalEmails.send({
+	fromField: { fromFieldId: 'TTzW' },
+	recipients: {
+		to: { email: 'john.doe@acme.com' },
+	},
+	contentType: 'direct',
+	subject: 'Order Confirmation - Example Shop',
+	content: { plain: 'Your order has been confirmed. Thank you for shopping with us!', html: '<h1>Your order has been confirmed</h1><strong>Thank you for shopping with us!</strong>' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fromField` | `object` | Yes | The 'From' address ID to be used as the message sender |
+| `replyTo` | `object` | No | The 'From' address ID to be used as the Reply-to |
+| `tag` | `object` | No | The tag ID used for statistical data collection |
+| `recipients` | `object` | Yes | A field containing the message recipients. You can enter up to 8 recipients. |
+| `contentType` | `direct \| template` | Yes | The message content type |
+| `subject` | `string` | No | With contentType `direct`. |
+| `attachments` | `object[]` | No | With contentType `direct`, `template`. |
+| `content` | `object` | No | With contentType `direct`. The message content. At least one field is required. The maximum combined size of plain text and HTML is 16MB |
+| `template` | `object` | No | With contentType `template`. The message template. At least templateId is required |
+
+<AccordionGroup>
+<Accordion title="fromField full type">
+
+```text
+{
+  fromFieldId: string
+}
+```
+</Accordion>
+
+<Accordion title="replyTo full type">
+
+```text
+{
+  fromFieldId: string
+}
+```
+</Accordion>
+
+<Accordion title="tag full type">
+
+```text
+{
+  tagId: string
+}
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  to: {
+    validSince?: string,
+    email: string,
+    name?: string
+  },
+  cc?: {
+    email: string,
+    name?: string
+  }[],
+  bcc?: {
+    email: string,
+    name?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  fileName: string,
+  mimeType: string,
+  content: string
+}[]
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  plain?: string,
+  html?: string
+}
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  templateId: string,
+  lexpad?: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionalEmailId` | `string \| null` | No | — |
+
+
+
+---
+

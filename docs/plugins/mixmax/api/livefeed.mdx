@@ -1,0 +1,209 @@
+---
+title: "Mixmax API: Livefeed"
+sidebarTitle: "Livefeed"
+description: "Mixmax API reference for Livefeed: 2 `mixmax.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mixmax API reference](/plugins/mixmax/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## events
+
+`livefeed.events`
+
+List individual Mixmax live feed events such as opens, clicks, and replies.
+
+**Risk:** `read`
+
+```ts
+await corsair.mixmax.api.livefeed.events({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | No | — |
+| `wasSentViaMixmax` | `boolean \| true \| false` | No | — |
+| `contactEmail` | `string` | No | — |
+| `includeGroupMembers` | `boolean \| true \| false` | No | — |
+| `includeTeammates` | `boolean \| true \| false` | No | — |
+| `limit` | `number` | No | — |
+| `next` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `hasNext` | `boolean` | No | — |
+| `next` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  _id?: string,
+  type?: string,
+  recipientEmail?: string | null,
+  recipientName?: string | null,
+  subject?: string,
+  serviceThreadId?: string,
+  country?: string | null,
+  region?: string | null,
+  city?: string | null,
+  os?: string | null,
+  program?: string | null,
+  linkUrl?: string | null,
+  linkText?: string | null,
+  fileName?: string | null,
+  activityType?: string,
+  timestamp?: number,
+  isMobile?: number | null,
+  location?: {
+    country?: string | null,
+    region?: string | null,
+    city?: string | null
+  },
+  device?: {
+    os?: string | null,
+    program?: string | null,
+    isMobile?: number | null
+  },
+  metadata?: {
+    linkUrl?: string | null,
+    linkText?: string | null,
+    fileName?: string | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`livefeed.list`
+
+List the user’s Mixmax live feed of tracked email activity, with optional stats.
+
+**Risk:** `read`
+
+```ts
+await corsair.mixmax.api.livefeed.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | — |
+| `timezone` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `next` | `string` | No | — |
+| `previous` | `string` | No | — |
+| `stats` | `boolean \| true \| false` | No | — |
+| `showOnlySyncedToMixmax` | `boolean \| true \| false` | No | — |
+| `messageIds` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `hasNext` | `boolean` | No | — |
+| `next` | `string` | No | — |
+| `hasPrevious` | `boolean` | No | — |
+| `previous` | `string` | No | — |
+| `stats` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  _id?: string,
+  userId?: string,
+  fromEmail?: string,
+  fromName?: string | null,
+  delegatorEmail?: string | null,
+  delegatorName?: string | null,
+  subject?: string,
+  service?: string,
+  serviceMessageId?: string,
+  serviceThreadId?: string,
+  lastEventType?: string,
+  lastEventByEmail?: string | null,
+  lastEventByName?: string | null,
+  sent?: number,
+  wasSentViaMixmax?: number,
+  includeInTeamLiveFeed?: number,
+  showContentTeamFeed?: number,
+  trackingMuted?: number,
+  wasDeliveredWithTrackedOpens?: number,
+  wasDeliveredWithTrackedLinks?: number,
+  wasDeliveredWithTrackedFiles?: number,
+  numOpens?: number,
+  numClicks?: number,
+  numDownloads?: number,
+  wasReplied?: number,
+  wasAccepted?: number,
+  wasDeclined?: number,
+  wasTentative?: number,
+  wasBounced?: number,
+  lastEventAt?: number,
+  recipients?: {
+    email?: string,
+    name?: string | null
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="stats full type">
+
+```text
+{
+  sent?: number,
+  delivered?: number,
+  recipients?: number,
+  opened?: number,
+  clicked?: number,
+  downloaded?: number,
+  replied?: number,
+  accepted?: number,
+  declined?: number,
+  tentative?: number,
+  bounced?: number,
+  percentages?: {
+    opened?: number,
+    clicked?: number,
+    downloaded?: number,
+    replied?: number,
+    accepted?: number,
+    declined?: number,
+    tentative?: number,
+    bounced?: number,
+    unsubscribed?: number,
+    delivered?: number,
+    tasksCompleted?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

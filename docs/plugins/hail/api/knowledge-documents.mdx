@@ -1,0 +1,388 @@
+---
+title: "Hail API: Knowledge Documents"
+sidebarTitle: "Knowledge Documents"
+description: "Hail API reference for Knowledge Documents: 8 `hail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hail API reference](/plugins/hail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`knowledgeDocuments.create`
+
+Add an uploaded file to the knowledge base. Send the bytes using a knowledge_document upload (POST /v1/uploads) before calling this endpoint. Hail reads PDFs with text, DOCX, TXT, Markdown, CSV and XLSX in the background (a table is cut into pieces of up to 25 rows, each with its column names). Poll GET /v1/knowledge/documents/&#123;id&#125; until status is ready or failed (error says why).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hail.api.knowledgeDocuments.create({ upload_id: '31559560-5f99-404d-86c3-e66399e5d83f', name: 'Appointment checklist' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upload_id` | `string` | Yes | A `knowledge_document` upload (`POST /v1/uploads`, then the PUT), stored and not yet used by another document. |
+| `name` | `string \| null` | No | Display name. Omitted: the upload's filename. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  content_type?: string | null,
+  size_bytes?: number | null,
+  status?: string | null,
+  error?: string | null | null,
+  piece_count?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  tags?: {
+    type?: string | null,
+    value?: string | null,
+    source?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`knowledgeDocuments.delete`
+
+Delete a document: its file in storage, then its pieces. Agents stop using it for new calls and messages at once. Works while the knowledge base is off too, so a workspace can always remove its files.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hail.api.knowledgeDocuments.delete({ document_id: '31559560-5f99-404d-86c3-e66399e5d83f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## download
+
+`knowledgeDocuments.download`
+
+Download the file through Hail. The plugin returns the file bytes without exposing a presigned storage URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.hail.api.knowledgeDocuments.download({ document_id: '31559560-5f99-404d-86c3-e66399e5d83f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## findTags
+
+`knowledgeDocuments.findTags`
+
+Find tags in the whole file: Hail reads every part of the document, not only its start, and replaces its automatic tags with what it finds. For very large files, such as spreadsheets with codes all the way to the end. Types a person set on the document stay as they are. A column with a different value on almost every row (such as unit serial numbers) still gives no tags. Hail reads in the background: poll GET /v1/knowledge/documents/&#123;id&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.hail.api.knowledgeDocuments.findTags({ document_id: '31559560-5f99-404d-86c3-e66399e5d83f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  document_id?: string | null,
+  parts?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`knowledgeDocuments.get`
+
+One knowledge document and its reading status. Works while the knowledge base is off too.
+
+**Risk:** `read`
+
+```ts
+await corsair.hail.api.knowledgeDocuments.get({ document_id: '31559560-5f99-404d-86c3-e66399e5d83f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  content_type?: string | null,
+  size_bytes?: number | null,
+  status?: string | null,
+  error?: string | null | null,
+  piece_count?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  tags?: {
+    type?: string | null,
+    value?: string | null,
+    source?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`knowledgeDocuments.list`
+
+List the workspace's knowledge documents, newest first. Works while the knowledge base is off too, so a workspace can see and remove its files. Send tag_type and tag_value to list only the documents with that tag.
+
+**Risk:** `read`
+
+```ts
+await corsair.hail.api.knowledgeDocuments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+| `tag_type` | `brand \| serial_id \| null` | No | Only documents with this tag. Send it with `tag_value`. |
+| `tag_value` | `string \| null` | No | The tag's value, for example `Northgate Solar` or `NX-3600`. Matches any spelling of it: a brand regardless of case, a serial ID regardless of case, spaces and separators. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  items?: {
+    id?: string | null,
+    name?: string | null,
+    content_type?: string | null,
+    size_bytes?: number | null,
+    status?: string | null,
+    error?: string | null | null,
+    piece_count?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    tags?: {
+      type?: string | null,
+      value?: string | null,
+      source?: string | null
+    }[] | null
+  }[] | null,
+  next_cursor?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`knowledgeDocuments.search`
+
+Search the workspace's indexed content by meaning and by words, the same way its agents do. A multilingual model matches across languages. Keyword search matches IDs and part numbers across spacing and dashes. Returns the best pieces after merging the ranks.
+
+**Risk:** `write`
+
+```ts
+await corsair.hail.api.knowledgeDocuments.search({ query: 'appointment' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | A question or keywords, in any supported language. |
+| `limit` | `number` | No | How many pieces to return (1 to 10). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: {
+    document_id?: string | null,
+    document_name?: string | null,
+    text?: string | null,
+    page?: number | null | null,
+    row?: number | null | null,
+    score?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateTags
+
+`knowledgeDocuments.updateTags`
+
+Set every value of one tag type on a document, without changing its other types. An empty list clears the type. From then on Hail never changes that type on this document by itself.
+
+**Risk:** `write`
+
+```ts
+await corsair.hail.api.knowledgeDocuments.updateTags({ type: 'brand', document_id: '31559560-5f99-404d-86c3-e66399e5d83f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string` | Yes | — |
+| `type` | `brand \| serial_id` | Yes | Type of tag to set: `brand` (the maker) or `serial_id` (a model or product code, like `NX-3600`). |
+| `values` | `string[] \| null` | No | Every value of this type the document should have. It replaces the document's values of this type. Send an empty list (or null) to clear them: the type then stays empty, and Hail does not add values of it to this document by itself. Existing values reuse the workspace's display spelling: a brand regardless of case, a serial ID regardless of case, spaces and separators (`NX 3600` is `NX-3600`). Send `values` or `value`, not both. |
+| `value` | `string \| null` | No | One value: the same as `values` with just this value. Send null to clear this type. Kept for older clients; prefer `values`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  content_type?: string | null,
+  size_bytes?: number | null,
+  status?: string | null,
+  error?: string | null | null,
+  piece_count?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  tags?: {
+    type?: string | null,
+    value?: string | null,
+    source?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,477 @@
+---
+title: "HighLevel API: Blogs"
+sidebarTitle: "Blogs"
+description: "HighLevel API reference for Blogs: 7 `highlevel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HighLevel API reference](/plugins/highlevel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## authors.list
+
+`blogs.authors.list`
+
+Get all blog authors.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.blogs.authors.list({ locationId: '5DP41231LkQsiKESj6rh', limit: 1, offset: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | Sub-account (location) identifier the author belongs to |
+| `limit` | `number` | Yes | Maximum number of authors to return (0-50) |
+| `offset` | `number` | Yes | Number of authors to skip before returning results |
+| `searchTerm` | `string` | No | Free-text search across author name and description |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authors` | `object[] \| null` | No | Array of authors |
+| `count` | `number \| null` | No | Total number of authors matching the query, ignoring limit/offset |
+
+<AccordionGroup>
+<Accordion title="authors full type">
+
+```text
+{
+  locationId?: string | null,
+  name?: string | null,
+  description?: string | null,
+  role?: string | null,
+  imageUrl?: string | null,
+  imageAltText?: string | null,
+  socials?: {
+    url?: string | null,
+    type?: string | null
+  }[] | null,
+  canonicalLink?: string | null,
+  _id?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## categories.list
+
+`blogs.categories.list`
+
+Get all blog categories.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.blogs.categories.list({ locationId: '5DP41231LkQsiKESj6rh', limit: 1, offset: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | Sub-account (location) identifier the category belongs to |
+| `limit` | `number` | Yes | Maximum number of categories to return (0-50) |
+| `offset` | `number` | Yes | Number of categories to skip before returning results |
+| `searchTerm` | `string` | No | Free-text search across category label and description |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categories` | `object[] \| null` | No | Array of categories |
+| `count` | `number \| null` | No | Total number of categories matching the query, ignoring limit/offset |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```text
+{
+  locationId?: string | null,
+  label?: string | null,
+  urlSlug?: string | null,
+  imageUrl?: string | null,
+  description?: string | null,
+  imageAltText?: string | null,
+  canonicalLink?: string | null,
+  _id?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## posts.create
+
+`blogs.posts.create`
+
+Create Blog Post (POST /blogs/posts).
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.blogs.posts.create({
+	locationId: '5DP41231LkQsiKESj6rh',
+	blogId: 'lMOzIQZne5m6zQ528sT6',
+	rawHTML: 'Quarterly planning',
+	status: 'DRAFT',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | No | Title of the blog post |
+| `locationId` | `string` | Yes | Sub-account (location) identifier the blog post belongs to |
+| `blogId` | `string` | Yes | Identifier of the blog site the post belongs to |
+| `imageUrl` | `string` | No | Cover image URL for the blog post |
+| `description` | `string` | No | Short description or excerpt for the blog post |
+| `rawHTML` | `string` | Yes | Full HTML body of the blog post |
+| `status` | `DRAFT \| PUBLISHED \| SCHEDULED \| ARCHIVED \| DELETED` | Yes | Publication status of the blog post |
+| `wordCount` | `number` | No | Total word count of the blog post body |
+| `readTimeInMinutes` | `number` | No | Estimated read time of the blog post, in minutes |
+| `archived` | `boolean` | No | Whether the blog post is archived |
+| `imageAltText` | `string` | No | Alt text for the cover image |
+| `currentVersion` | `string` | No | Identifier of the current version of the blog post |
+| `metaData` | `object` | No | Metadata about actors that performed lifecycle actions on the post |
+| `categories` | `string[]` | No | Identifiers of categories the blog post belongs to |
+| `tags` | `string[]` | No | Tags applied to the blog post |
+| `author` | `string` | No | Identifier of the author of the blog post |
+| `urlSlug` | `string` | No | URL-safe slug used in the blog post path |
+| `canonicalLink` | `string` | No | Canonical link override for SEO |
+| `importId` | `string` | No | Identifier of the import record this post was created from |
+| `type` | `string` | No | Post type marker (e.g., "preview") |
+| `publishedAt` | `string` | No | Timestamp when the post was (or will be) published |
+
+<AccordionGroup>
+<Accordion title="metaData full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Object containing response data of blog post create |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  categories?: string[] | null,
+  tags?: string[] | null,
+  archived?: boolean | null,
+  _id?: string | null,
+  title?: string | null,
+  description?: string | null,
+  imageUrl?: string | null,
+  status?: string | null,
+  locationId?: string | null,
+  imageAltText?: string | null,
+  blogId?: string | null,
+  urlSlug?: string | null,
+  canonicalLink?: string | null,
+  author?: string | null,
+  publishedAt?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  currentVersion?: string | null,
+  isAiGenerated?: boolean | null,
+  isAIGenerated?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## posts.update
+
+`blogs.posts.update`
+
+Update Blog Post (PUT /blogs/posts/&#123;postId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.blogs.posts.update({
+	postId: '66c381b38be80858b9af62b6',
+	locationId: '5DP41231LkQsiKESj6rh',
+	blogId: 'lMOzIQZne5m6zQ528sT6',
+	rawHTML: 'Quarterly planning',
+	status: 'DRAFT',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postId` | `string` | Yes | Identifier of the blog post to fetch |
+| `title` | `string` | No | Title of the blog post |
+| `locationId` | `string` | Yes | Sub-account (location) identifier the blog post belongs to |
+| `blogId` | `string` | Yes | Identifier of the blog site the post belongs to |
+| `imageUrl` | `string` | No | Cover image URL for the blog post |
+| `description` | `string` | No | Short description or excerpt for the blog post |
+| `rawHTML` | `string` | Yes | Full HTML body of the blog post |
+| `status` | `DRAFT \| PUBLISHED \| SCHEDULED \| ARCHIVED \| DELETED` | Yes | Publication status of the blog post |
+| `wordCount` | `number` | No | Total word count of the blog post body |
+| `readTimeInMinutes` | `number` | No | Estimated read time of the blog post, in minutes |
+| `archived` | `boolean` | No | Whether the blog post is archived |
+| `imageAltText` | `string` | No | Alt text for the cover image |
+| `currentVersion` | `string` | No | Identifier of the current version of the blog post |
+| `metaData` | `object` | No | Metadata about actors that performed lifecycle actions on the post |
+| `categories` | `string[]` | No | Identifiers of categories the blog post belongs to |
+| `tags` | `string[]` | No | Tags applied to the blog post |
+| `author` | `string` | No | Identifier of the author of the blog post |
+| `urlSlug` | `string` | No | URL-safe slug used in the blog post path |
+| `canonicalLink` | `string` | No | Canonical link override for SEO |
+| `importId` | `string` | No | Identifier of the import record this post was created from |
+| `type` | `string` | No | Post type marker (e.g., "preview") |
+| `publishedAt` | `string` | No | Timestamp when the post was (or will be) published |
+| `scheduledAt` | `string` | No | Timestamp when the post is scheduled to publish |
+| `externalFonts` | `string[]` | No | External fonts referenced by the blog post body |
+| `originId` | `string` | No | External identifier when the post was imported from another system |
+| `tocStyle` | `string` | No | Table-of-contents style preference for the post |
+| `isAutoSave` | `boolean` | No | Whether this update is an automatic save from the editor |
+| `conversationHistoryPath` | `string` | No | Storage path of the conversation history for AI-assisted edits |
+| `assistModeData` | `object` | No | Assist-mode configuration captured at the time of generation |
+| `isAiGenerated` | `boolean` | No | Whether the blog post was generated using AI assistance |
+| `isAIGenerated` | `boolean` | No | Deprecated. Use `isAiGenerated` instead. Kept for backwards compatibility. |
+
+<AccordionGroup>
+<Accordion title="metaData full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="assistModeData full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updatedBlogPost` | `object \| null` | No | Object containing response data of blog post update |
+
+<AccordionGroup>
+<Accordion title="updatedBlogPost full type">
+
+```text
+{
+  categories?: string[] | null,
+  tags?: string[] | null,
+  archived?: boolean | null,
+  _id?: string | null,
+  title?: string | null,
+  description?: string | null,
+  imageUrl?: string | null,
+  status?: string | null,
+  locationId?: string | null,
+  imageAltText?: string | null,
+  blogId?: string | null,
+  urlSlug?: string | null,
+  canonicalLink?: string | null,
+  author?: string | null,
+  publishedAt?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  currentVersion?: string | null,
+  isAiGenerated?: boolean | null,
+  isAIGenerated?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## postsAll.get
+
+`blogs.postsAll.get`
+
+Get Blog posts by Blog ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.blogs.postsAll.get({
+	locationId: '5DP41231LkQsiKESj6rh',
+	limit: 1,
+	offset: 1,
+	blogId: 'lMOzIQZne5m6zQ528sT6',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | Sub-account (location) identifier whose posts are being listed |
+| `limit` | `number` | Yes | Maximum number of records to return (0-50) |
+| `offset` | `number` | Yes | Number of records to skip for pagination |
+| `searchTerm` | `string` | No | Free-text search across post title, description, url slug and category name |
+| `status` | `ALL \| DRAFT \| PUBLISHED \| SCHEDULED \| SCHEDULE_FAILED \| ARCHIVED \| DELETED` | No | Filter by publication status |
+| `blogId` | `string` | Yes | Identifier of the blog site whose posts are being listed |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogs` | `object[] \| null` | No | Blog posts matching the query |
+| `count` | `number \| null` | No | Total number of blog posts matching the query, ignoring limit/offset |
+
+<AccordionGroup>
+<Accordion title="blogs full type">
+
+```text
+{
+  categories?: string[] | null,
+  tags?: string[] | null,
+  archived?: boolean | null,
+  _id?: string | null,
+  title?: string | null,
+  description?: string | null,
+  imageUrl?: string | null,
+  status?: string | null,
+  locationId?: string | null,
+  imageAltText?: string | null,
+  blogId?: string | null,
+  urlSlug?: string | null,
+  canonicalLink?: string | null,
+  author?: string | null,
+  publishedAt?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  currentVersion?: string | null,
+  isAiGenerated?: boolean | null,
+  isAIGenerated?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## postsUrlSlugExists.get
+
+`blogs.postsUrlSlugExists.get`
+
+Check url slug (GET /blogs/posts/url-slug-exists).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.blogs.postsUrlSlugExists.get({ urlSlug: 'my-blog-post', locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `urlSlug` | `string` | Yes | URL slug to check for uniqueness |
+| `locationId` | `string` | Yes | Sub-account (location) identifier the slug is being checked under |
+| `postId` | `string` | No | Identifier of the existing post to exclude from the uniqueness check |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exists` | `boolean \| null` | No | Indicates whether the url slug exists or not |
+
+
+
+---
+
+## siteAll.get
+
+`blogs.siteAll.get`
+
+Get Blogs by Location ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.blogs.siteAll.get({ locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | Sub-account (location) identifier whose blog sites are being listed |
+| `skip` | `number` | No | Number of records to skip for pagination |
+| `limit` | `number` | No | Maximum number of records to return |
+| `searchTerm` | `string` | No | Free-text search across blog site name and description |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Blog sites matching the query |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

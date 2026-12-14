@@ -1,0 +1,398 @@
+---
+title: "Bland AI API: Agent Versions"
+sidebarTitle: "Agent Versions"
+description: "Bland AI API reference for Agent Versions: 4 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`agentVersions.create`
+
+Save an agent configuration snapshot as a new version.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.agentVersions.create({
+	agent_id: 'ec74c83e-5370-450b-9aa0-59757ec25a81',
+	snapshot: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. |
+| `snapshot` | `object` | Yes | The complete agent configuration: `behavior`, `settings`, `contact`, and optionally `knowledge`. Structural problems return `400 INVALID_SNAPSHOT` with one error entry per problem (up to 20). A snapshot larger than 2,097,152 bytes when serialized is rejected outright. The root behavior graph, shaped `{ "nodes": [], "edges": [] }`. Each node needs a string `id` that is unique within its flow, a `position` of `{ "x": number, "y": number }`, and a `data` object. `type` names the node kind (for example `start`, `scenario`, `complex-scenario`, `auth`). Container nodes carry a nested `data.flow` with the same `{ nodes, edges }` shape, validated recursively; flows may nest at most 10 levels deep. Each edge needs string `id`, `source`, and `target` values, and `source` and `target` must reference nodes in the same flow. Agent-wide configuration. `displayName` and `systemPrompt` must be strings. The remaining keys the dashboard writes (`voice`, `languages`, `enableMemory`, `interruptionSensitivity`, `backgroundNoise`, `voiceCall`, `webChat`, `requestData`, `metadata`, `color`, and others) are stored as sent and applied at call time. `guardrails` is optional. When present it must be an array (not `null`). Each entry has a unique string `id`, a `kind`, and an `actions` array whose items are `{ "type": "end_call" }`, `{ "type": "transfer", "phoneNumber": "..." }`, or `{ "type": "move_to_node", "nodeId": "..." }`. Accepted kinds: - `tcpa:ai_disclosure`, `tcpa:recording_disclosure`, `tcpa:self_introduction`: also require `endSeconds`, an integer from 1 to 600. - `tcpa:opt_out`: no extra fields. - `custom`: requires a non-empty `name`, a string `description`, and a non-empty `prompt`. At most 5 custom guardrails per agent. Each built-in kind may appear once. A `move_to_node` target must be a step the agent can actually move to. Custom guardrails require an enterprise plan: adding one that is not already saved on this agent returns `403 ENTERPRISE_REQUIRED`. Custom guardrails already saved keep running and can still be edited. `inboundNumbers` must be an array of phone number strings routed to this agent, or a single `{{env.KEY}}` reference string that resolves to an environment variable at call time. When present, must be `{ "kbIds": string[] }`, the knowledge base item IDs the agent retrieves against on every call. `null` is rejected; omit the key instead. Order carries no meaning. |
+| `name` | `string` | No | Display name for the version. Leading and trailing whitespace is trimmed; an empty or whitespace-only value is treated as no name. A named version is always written as a new row and is never pruned. |
+| `branch_id` | `string` | No | Save onto an open branch instead of the dev timeline. Returns `404 BRANCH_NOT_FOUND` if the branch is not open or does not belong to this agent. |
+| `autosave` | `boolean` | No | Mark this as an editor background save. While the timeline's head is an unnamed autosave that nothing references (no environment pin, deployment, branch base, experiment, or check run), the save rewrites that head in place and increments its `revision` instead of appending. The response then carries version metadata only, without `org_id` or `snapshot`. Any value other than `true` is treated as `false`. |
+| `parent_version_id` | `string \| null` | No | Compare-and-set guard. The version ID you believe is the current head of the timeline you are saving onto; send `null` to assert the timeline is empty. On a branch with no saves of its own, the head is the branch's base version. If the real head differs, nothing is written and the response is `409 STALE_HEAD` with the real head's ID and revision at the top level of the body as `head_version_id` and `head_revision`. Omit the field to skip the check. |
+| `parent_revision` | `number` | No | Second half of the compare-and-set: the head's `revision` as you last saw it. An in-place autosave keeps the head's ID stable, so `parent_version_id` alone cannot detect a concurrent autosave from another editor; the revision can. Checked only when `parent_version_id` matches. Non-integer values are ignored. Omit to skip. |
+
+<AccordionGroup>
+<Accordion title="snapshot full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The saved version. |
+| `errors` | `object[] \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `head_version_id` | `string \| null` | No | — |
+| `head_revision` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_id?: string | null,
+  agent_id?: string | null,
+  branch_id?: string | null | null,
+  snapshot?: {
+    behavior?: {
+      nodes?: {
+        id?: string | null,
+        type?: string | null,
+        position?: {
+          x?: number | null,
+          y?: number | null
+        } | null,
+        data?: {
+          name?: string | null,
+          rule?: string | null,
+          target?: {
+            kind?: string | null,
+            label?: string | null
+          } | null,
+          loopWhile?: string | null,
+          variables?: any[] | null,
+          entry?: {
+            mode?: string | null,
+            label?: string | null,
+            description?: string | null,
+            alwaysPick?: boolean | null,
+            conditions?: any[] | null
+          } | null
+        } | null
+      }[] | null,
+      edges?: {
+        id?: string | null,
+        source?: string | null,
+        target?: string | null
+      }[] | null
+    } | null,
+    settings?: {
+      displayName?: string | null,
+      systemPrompt?: string | null,
+      languages?: string[] | null,
+      enableMemory?: boolean | null,
+      backgroundNoise?: string | null
+    } | null,
+    contact?: {
+      inboundNumbers?: string[] | null
+    } | null,
+    knowledge?: {
+      kbIds?: any[] | null
+    } | null
+  } | null,
+  name?: string | null | null,
+  created_via?: string | null,
+  revision?: number | null,
+  created_by?: string | null | null,
+  created_at?: string | null,
+  collaboration_baseline?: string | null,
+  warnings?: any[] | null,
+  warning_details?: any[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`agentVersions.get`
+
+Retrieve a published version by its semantic version.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.agentVersions.get({ agent_id: '405c75d5-c228-462d-bfe4-c4ce0b5c9f7f', semver: '1.2.0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. |
+| `semver` | `string` | Yes | The version's semantic version in strict `MAJOR.MINOR.PATCH` form with numeric components, for example `1.2.0`. No `v` prefix and no prerelease or build suffix. Any other format returns `400 INVALID_VERSION`. A well-formed semver that was never minted for this agent returns `404 NOT_FOUND`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The published version, with its snapshot. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_id?: string | null,
+  agent_id?: string | null,
+  branch_id?: string | null | null,
+  snapshot?: {
+    behavior?: {
+      nodes?: {
+        id?: string | null,
+        type?: string | null,
+        position?: {
+          x?: number | null,
+          y?: number | null
+        } | null,
+        data?: {
+          name?: string | null,
+          rule?: string | null,
+          target?: {
+            kind?: string | null,
+            label?: string | null
+          } | null,
+          loopWhile?: string | null,
+          variables?: any[] | null,
+          entry?: {
+            mode?: string | null,
+            label?: string | null,
+            description?: string | null,
+            alwaysPick?: boolean | null,
+            conditions?: any[] | null
+          } | null
+        } | null
+      }[] | null,
+      edges?: {
+        id?: string | null,
+        source?: string | null,
+        target?: string | null
+      }[] | null
+    } | null,
+    settings?: {
+      displayName?: string | null,
+      systemPrompt?: string | null,
+      languages?: string[] | null,
+      enableMemory?: boolean | null,
+      backgroundNoise?: string | null
+    } | null,
+    contact?: {
+      inboundNumbers?: string[] | null
+    } | null,
+    knowledge?: {
+      kbIds?: any[] | null
+    } | null
+  } | null,
+  name?: string | null | null,
+  created_via?: string | null,
+  revision?: number | null,
+  created_by?: string | null | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLatest
+
+`agentVersions.getLatest`
+
+Retrieve the newest saved version with its full snapshot.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.agentVersions.getLatest({ agent_id: '9f242ae9-7d90-49df-8bd9-8450a97f1504' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. A fresh agent with no saved versions returns `404 NO_VERSIONS`. |
+| `branch` | `string` | No | An open branch's ID. Returns that branch's newest save, falling back to its base version when the branch has none. Returns `404 BRANCH_NOT_FOUND` if the branch is not open or does not belong to this agent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The newest version, with its snapshot. |
+| `errors` | `object[] \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_id?: string | null,
+  agent_id?: string | null,
+  branch_id?: string | null | null,
+  snapshot?: {
+    behavior?: {
+      nodes?: {
+        id?: string | null,
+        type?: string | null,
+        position?: {
+          x?: number | null,
+          y?: number | null
+        } | null,
+        data?: {
+          name?: string | null,
+          rule?: string | null,
+          target?: {
+            kind?: string | null,
+            label?: string | null
+          } | null,
+          loopWhile?: string | null,
+          variables?: any[] | null,
+          entry?: {
+            mode?: string | null,
+            label?: string | null,
+            description?: string | null,
+            alwaysPick?: boolean | null,
+            conditions?: any[] | null
+          } | null
+        } | null
+      }[] | null,
+      edges?: {
+        id?: string | null,
+        source?: string | null,
+        target?: string | null
+      }[] | null
+    } | null,
+    settings?: {
+      displayName?: string | null,
+      systemPrompt?: string | null,
+      languages?: string[] | null,
+      enableMemory?: boolean | null,
+      backgroundNoise?: string | null
+    } | null,
+    contact?: {
+      inboundNumbers?: string[] | null
+    } | null,
+    knowledge?: {
+      kbIds?: any[] | null
+    } | null
+  } | null,
+  name?: string | null | null,
+  created_via?: string | null,
+  revision?: number | null,
+  created_by?: string | null | null,
+  created_at?: string | null,
+  collaboration_baseline?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`agentVersions.list`
+
+List an agent's saved versions, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.agentVersions.list({ agent_id: '475fd530-91f5-4fcf-8743-ab55966a7f86' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. |
+| `limit` | `number` | No | Maximum number of versions to return. Minimum `1`, maximum `200`. Values outside that range are clamped; a non-numeric value falls back to the default. |
+| `branch` | `string` | No | A branch ID. When set, only that branch's own saves are listed (its base version is not included). When omitted, only dev-timeline versions are listed and branch saves are excluded. An unknown branch ID returns an empty array. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of version metadata objects. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  agent_id?: string | null,
+  name?: string | null | null,
+  created_via?: string | null,
+  created_by?: string | null | null,
+  created_at?: string | null,
+  semver?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

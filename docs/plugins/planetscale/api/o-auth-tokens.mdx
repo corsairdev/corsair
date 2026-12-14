@@ -1,0 +1,151 @@
+---
+title: "PlanetScale API: O Auth Tokens"
+sidebarTitle: "O Auth Tokens"
+description: "PlanetScale API reference for O Auth Tokens: 1 `planetscale.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [PlanetScale API reference](/plugins/planetscale/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`oAuthTokens.create`
+
+Create or renew an OAuth token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planetscale.api.oAuthTokens.create({
+	organization: 'myorg',
+	id: '34rbgzmvgb9m',
+	client_id: 'app_34rbgzmvgb9m',
+	client_secret: '<client secret>',
+	grant_type: 'authorization_code',
+	code: '<authorization code from PlanetScale>',
+	redirect_uri: 'https://portal.northwind.test/oauth/planetscale/callback',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | The name of the organization the OAuth application belongs to |
+| `id` | `string` | Yes | The ID of the OAuth application |
+| `client_id` | `string` | Yes | The OAuth application's client ID |
+| `client_secret` | `string` | Yes | The OAuth application's client secret |
+| `grant_type` | `authorization_code \| refresh_token` | Yes | Whether an OAuth grant code or a refresh token is being exchanged for an OAuth token |
+| `code` | `string` | No | The OAuth grant code provided to your OAuth application's redirect URI. Required when grant_type is authorization_code |
+| `redirect_uri` | `string` | No | The OAuth application's redirect URI. Required when grant_type is authorization_code |
+| `refresh_token` | `string` | No | The refresh token from the original OAuth token grant. Required when grant_type is refresh_token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the service token |
+| `name` | `string \| null \| null` | No | The name of the service token |
+| `cidrs` | `string[] \| null \| null` | No | List of IP addresses or CIDR ranges that can use this service token. Empty means unrestricted. |
+| `display_name` | `string \| null` | No | The display name of the service token |
+| `token` | `string \| null \| null` | No | The plaintext token. Available only after create. |
+| `plain_text_refresh_token` | `string \| null \| null` | No | The plaintext refresh token. Available only after create. |
+| `avatar_url` | `string \| null` | No | The image source for the avatar of the service token |
+| `created_at` | `string \| null` | No | When the service token was created |
+| `updated_at` | `string \| null` | No | When the service token was last updated |
+| `expires_at` | `string \| null \| null` | No | When the service token will expire |
+| `last_used_at` | `string \| null \| null` | No | When the service token was last used |
+| `last_used_ip` | `string \| null \| null` | No | The IP address from the service token's latest use |
+| `last_used_location` | `string \| null \| null` | No | The location of the service token's latest use |
+| `last_used_asn` | `number \| null \| null` | No | The autonomous system number for the service token's latest use |
+| `last_used_asn_organization` | `string \| null \| null` | No | The autonomous system organization for the service token's latest use |
+| `actor_id` | `string \| null \| null` | No | The ID of the actor on whose behalf the service token was created |
+| `actor_display_name` | `string \| null \| null` | No | The name of the actor on whose behalf the service token was created |
+| `actor_type` | `string \| null \| null` | No | The type of the actor on whose behalf the service token was created |
+| `service_token_accesses` | `object[] \| null` | No | — |
+| `oauth_accesses_by_resource` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="service_token_accesses full type">
+
+```text
+{
+  id?: string | null,
+  access?: string | null,
+  description?: string | null,
+  resource_name?: string | null,
+  resource_id?: string | null,
+  resource_type?: string | null,
+  resource?: {
+    id?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    deleted_at?: string | null | null
+  } | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="oauth_accesses_by_resource full type">
+
+```text
+{
+  database?: {
+    databases?: {
+      name?: string | null,
+      id?: string | null,
+      organization?: string | null,
+      url?: string | null
+    }[] | null,
+    accesses?: {
+      name?: string | null,
+      description?: string | null
+    }[] | null
+  } | null,
+  organization?: {
+    organizations?: {
+      name?: string | null,
+      id?: string | null,
+      url?: string | null
+    }[] | null,
+    accesses?: {
+      name?: string | null,
+      description?: string | null
+    }[] | null
+  } | null,
+  branch?: {
+    branches?: {
+      name?: string | null,
+      id?: string | null,
+      database?: string | null,
+      organization?: string | null,
+      url?: string | null
+    }[] | null,
+    accesses?: {
+      name?: string | null,
+      description?: string | null
+    }[] | null
+  } | null,
+  user?: {
+    users?: {
+      name?: string | null,
+      id?: string | null
+    }[] | null,
+    accesses?: {
+      name?: string | null,
+      description?: string | null
+    }[] | null
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

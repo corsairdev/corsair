@@ -1,0 +1,1068 @@
+---
+title: "MongoDB Atlas API: Data Federation"
+sidebarTitle: "Data Federation"
+description: "MongoDB Atlas API reference for Data Federation: 14 `mongodbatlas.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MongoDB Atlas API reference](/plugins/mongodbatlas/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createDataFederation
+
+`dataFederation.createDataFederation`
+
+Create One Federated Database Instance in One Project: creates one federated database instance in the specified project
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mongodbatlas.api.dataFederation.createDataFederation({ groupId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `skipRoleValidation` | `boolean` | No | Flag that indicates whether this request should check if the requesting IAM role can read from the S3 bucket. AWS checks if the role can list the objects in the bucket before writing to it. Some IAM roles only need write permissions. This flag allows you to skip that check. |
+| `cloudProviderConfig` | `object` | No | Cloud provider where this Federated Database Instance is hosted. |
+| `dataProcessRegion` | `object` | No | Information about the cloud provider region to which the Federated Database Instance routes client connections. |
+| `name` | `string` | No | Human-readable label that identifies the Federated Database Instance. |
+| `storage` | `object` | No | Configuration information for each data store and its mapping to MongoDB Cloud databases. |
+
+<AccordionGroup>
+<Accordion title="cloudProviderConfig full type">
+
+```text
+{
+  aws?: {
+    roleId: string,
+    testS3Bucket: string
+  },
+  azure?: {
+    roleId: string
+  },
+  gcp?: {
+    roleId: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="dataProcessRegion full type">
+
+```text
+{
+  cloudProvider: AWS | AZURE | GCP,
+  region: SYDNEY_AUS | MUMBAI_IND | FRANKFURT_DEU | DUBLIN_IRL | LONDON_GBR | VIRGINIA_USA | OREGON_USA | SAOPAULO_BRA | MONTREAL_CAN | TOKYO_JPN | SEOUL_KOR | SINGAPORE_SGP | VIRGINIA_USA | AMSTERDAM_NLD | SAOPAULO_BRA | IOWA_USA | BELGIUM_EU
+}
+```
+</Accordion>
+
+<Accordion title="storage full type">
+
+```text
+{
+  databases?: {
+    collections?: {
+      dataSources?: {
+        allowInsecure?: boolean,
+        collection?: string,
+        collectionRegex?: string,
+        database?: string,
+        databaseRegex?: string,
+        datasetName?: string,
+        datasetPrefix?: string,
+        defaultFormat?: .avro | .avro.bz2 | .avro.gz | .bson | .bson.bz2 | .bson.gz | .bsonx | .csv | .csv.bz2 | .csv.gz | .json | .json.bz2 | .json.gz | .orc | .parquet | .tsv | .tsv.bz2 | .tsv.gz,
+        path?: string,
+        provenanceFieldName?: string,
+        storeName?: string,
+        trimLevel?: number,
+        urls?: string[]
+      }[],
+      name?: string
+    }[],
+    maxWildcardCollections?: number,
+    name?: string,
+    views?: {
+      name?: string,
+      pipeline?: string,
+      source?: string
+    }[]
+  }[],
+  stores?: {
+    name?: string,
+    provider: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cloudProviderConfig` | `object \| null` | No | Cloud provider where this Federated Database Instance is hosted. |
+| `dataProcessRegion` | `object \| null` | No | Information about the cloud provider region to which the Federated Database Instance routes client connections. |
+| `groupId` | `string \| null` | No | Unique 24-hexadecimal character string that identifies the project. |
+| `hostnames` | `string[] \| null` | No | List that contains the hostnames assigned to the Federated Database Instance. |
+| `name` | `string \| null` | No | Human-readable label that identifies the Federated Database Instance. |
+| `privateEndpointHostnames` | `object[] \| null` | No | List that contains the sets of private endpoints and hostnames. |
+| `state` | `string \| null` | No | Label that indicates the status of the Federated Database Instance. |
+| `storage` | `object \| null` | No | Configuration information for each data store and its mapping to MongoDB Cloud databases. |
+
+<AccordionGroup>
+<Accordion title="cloudProviderConfig full type">
+
+```text
+{
+  aws?: {
+    externalId?: string | null,
+    iamAssumedRoleARN?: string | null,
+    iamUserARN?: string | null,
+    roleId?: string | null,
+    testS3Bucket?: string | null
+  } | null,
+  azure?: {
+    atlasAppId?: string | null,
+    roleId?: string | null,
+    servicePrincipalId?: string | null,
+    tenantId?: string | null
+  } | null,
+  gcp?: {
+    gcpServiceAccount?: string | null,
+    roleId?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dataProcessRegion full type">
+
+```text
+{
+  cloudProvider?: string | null,
+  region?: string | string | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="privateEndpointHostnames full type">
+
+```text
+{
+  hostname?: string | null,
+  privateEndpoint?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="storage full type">
+
+```text
+{
+  databases?: {
+    collections?: {
+      dataSources?: {
+        allowInsecure?: boolean | null,
+        collection?: string | null,
+        collectionRegex?: string | null,
+        database?: string | null,
+        databaseRegex?: string | null,
+        datasetName?: string | null,
+        datasetPrefix?: string | null,
+        defaultFormat?: string | null,
+        path?: string | null,
+        provenanceFieldName?: string | null,
+        storeName?: string | null,
+        trimLevel?: number | null,
+        urls?: string[] | null
+      }[] | null,
+      name?: string | null
+    }[] | null,
+    maxWildcardCollections?: number | null,
+    name?: string | null,
+    views?: {
+      name?: string | null,
+      pipeline?: string | null,
+      source?: string | null
+    }[] | null
+  }[] | null,
+  stores?: {
+    name?: string | null,
+    provider?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createPrivateEndpointId
+
+`dataFederation.createPrivateEndpointId`
+
+Create One Federated Database Instance and Online Archive Private Endpoint for One Project: adds one private endpoint for Federated Database Instances and Online Archives to the specified projects
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mongodbatlas.api.dataFederation.createPrivateEndpointId({ groupId: '5f43e7f0a1b2c3d4e5f60718', endpointId: 'vpce-0123456789abcdef0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `azureLinkId` | `string` | No | Link ID that identifies the Azure private endpoint connection. |
+| `comment` | `string` | No | Human-readable string to associate with this private endpoint. |
+| `customerEndpointDNSName` | `string` | No | Human-readable label to identify customer's VPC endpoint DNS name. If defined, you must also specify a value for `region`. |
+| `customerEndpointIPAddress` | `string` | No | IP address used to connect to the Azure private endpoint. |
+| `endpointId` | `string` | Yes | Unique string that identifies the private endpoint. For AWS, this is a 22-character alphanumeric string in the format `vpce-<17 hex characters>`. For Azure, this is the full resource ID in the format `/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/privateEndpoints/{endpointName}`. |
+| `errorMessage` | `string` | No | Error message describing a failure approving the private endpoint request. |
+| `provider` | `AWS \| AZURE` | No | Human-readable label that identifies the cloud service provider. Atlas Data Lake supports Amazon Web Services and Azure. |
+| `region` | `string` | No | Human-readable label to identify the region of customer's VPC endpoint. If defined, you must also specify a value for `customerEndpointDNSName`. |
+| `status` | `PENDING \| OK \| FAILED \| DELETING` | No | Status of the private endpoint connection request. |
+| `type` | `DATA_LAKE` | No | Human-readable label that identifies the resource type associated with this private endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  azureLinkId?: string | null,
+  comment?: string | null,
+  customerEndpointDNSName?: string | null,
+  customerEndpointIPAddress?: string | null,
+  endpointId?: string | null,
+  errorMessage?: string | null,
+  provider?: string | null,
+  region?: string | null,
+  status?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteDataFederation
+
+`dataFederation.deleteDataFederation`
+
+Remove One Federated Database Instance from One Project: removes one federated database instance from the specified project
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.dataFederation.deleteDataFederation({ groupId: '5f43e7f0a1b2c3d4e5f60718', tenantName: 'example-tenant' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `tenantName` | `string` | Yes | Human-readable label that identifies the federated database instance to remove. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## deleteDataFederationLimit
+
+`dataFederation.deleteDataFederationLimit`
+
+Delete One Query Limit for One Federated Database Instance: deletes one query limit for one federated database instance
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.dataFederation.deleteDataFederationLimit({ groupId: '5f43e7f0a1b2c3d4e5f60718', tenantName: 'example-tenant', limitName: 'bytesProcessed.query' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `tenantName` | `string` | Yes | Human-readable label that identifies the federated database instance to which the query limit applies. |
+| `limitName` | `bytesProcessed.query \| bytesProcessed.daily \| bytesProcessed.weekly \| bytesProcessed.monthly` | Yes | Human-readable label that identifies this data federation instance limit. \| Limit Name \| Description \| Default \| \| --- \| --- \| --- \| \| `bytesProcessed.query` \| Limit on the number of bytes processed during a single data federation query \| N/A \| \| `bytesProcessed.daily` \| Limit on the number of bytes processed for the data federation instance for the current day \| N/A \| \| `bytesProcessed.weekly` \| Limit on the number of bytes processed for the data federation instance for the current week \| N/A \| |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## deletePrivateEndpointId
+
+`dataFederation.deletePrivateEndpointId`
+
+Remove One Federated Database Instance and Online Archive Private Endpoint from One Project: removes one private endpoint for Federated Database Instances and Online Archives in the specified project
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.dataFederation.deletePrivateEndpointId({ groupId: '5f43e7f0a1b2c3d4e5f60718', endpointId: 'vpce-0123456789abcdef0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `endpointId` | `string` | Yes | Unique 22-character alphanumeric string that identifies the private endpoint to remove. Atlas Data Federation supports AWS private endpoints using the AWS PrivateLink feature. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## downloadFederationQueryLogs
+
+`dataFederation.downloadFederationQueryLogs`
+
+Download Query Logs for One Federated Database Instance: downloads the query logs for the specified federated database instance (returned as a file)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.dataFederation.downloadFederationQueryLogs({ groupId: '5f43e7f0a1b2c3d4e5f60718', tenantName: 'example-tenant' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `endDate` | `number` | No | Timestamp that specifies the end point for the range of log messages to download. MongoDB Cloud expresses this timestamp in the number of seconds that have elapsed since the UNIX epoch. |
+| `startDate` | `number` | No | Timestamp that specifies the starting point for the range of log messages to download. MongoDB Cloud expresses this timestamp in the number of seconds that have elapsed since the UNIX epoch. |
+| `tenantName` | `string` | Yes | Human-readable label that identifies the federated database instance for which you want to download query logs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getDataFederation
+
+`dataFederation.getDataFederation`
+
+Return One Federated Database Instance in One Project: returns the details of one federated database instance within the specified project
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.dataFederation.getDataFederation({ groupId: '5f43e7f0a1b2c3d4e5f60718', tenantName: 'example-tenant' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `tenantName` | `string` | Yes | Human-readable label that identifies the Federated Database to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cloudProviderConfig` | `object \| null` | No | Cloud provider where this Federated Database Instance is hosted. |
+| `dataProcessRegion` | `object \| null` | No | Information about the cloud provider region to which the Federated Database Instance routes client connections. |
+| `groupId` | `string \| null` | No | Unique 24-hexadecimal character string that identifies the project. |
+| `hostnames` | `string[] \| null` | No | List that contains the hostnames assigned to the Federated Database Instance. |
+| `name` | `string \| null` | No | Human-readable label that identifies the Federated Database Instance. |
+| `privateEndpointHostnames` | `object[] \| null` | No | List that contains the sets of private endpoints and hostnames. |
+| `state` | `string \| null` | No | Label that indicates the status of the Federated Database Instance. |
+| `storage` | `object \| null` | No | Configuration information for each data store and its mapping to MongoDB Cloud databases. |
+
+<AccordionGroup>
+<Accordion title="cloudProviderConfig full type">
+
+```text
+{
+  aws?: {
+    externalId?: string | null,
+    iamAssumedRoleARN?: string | null,
+    iamUserARN?: string | null,
+    roleId?: string | null,
+    testS3Bucket?: string | null
+  } | null,
+  azure?: {
+    atlasAppId?: string | null,
+    roleId?: string | null,
+    servicePrincipalId?: string | null,
+    tenantId?: string | null
+  } | null,
+  gcp?: {
+    gcpServiceAccount?: string | null,
+    roleId?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dataProcessRegion full type">
+
+```text
+{
+  cloudProvider?: string | null,
+  region?: string | string | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="privateEndpointHostnames full type">
+
+```text
+{
+  hostname?: string | null,
+  privateEndpoint?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="storage full type">
+
+```text
+{
+  databases?: {
+    collections?: {
+      dataSources?: {
+        allowInsecure?: boolean | null,
+        collection?: string | null,
+        collectionRegex?: string | null,
+        database?: string | null,
+        databaseRegex?: string | null,
+        datasetName?: string | null,
+        datasetPrefix?: string | null,
+        defaultFormat?: string | null,
+        path?: string | null,
+        provenanceFieldName?: string | null,
+        storeName?: string | null,
+        trimLevel?: number | null,
+        urls?: string[] | null
+      }[] | null,
+      name?: string | null
+    }[] | null,
+    maxWildcardCollections?: number | null,
+    name?: string | null,
+    views?: {
+      name?: string | null,
+      pipeline?: string | null,
+      source?: string | null
+    }[] | null
+  }[] | null,
+  stores?: {
+    name?: string | null,
+    provider?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDataFederationLimit
+
+`dataFederation.getDataFederationLimit`
+
+Return One Federated Database Instance Query Limit for One Project: returns the details of one query limit for the specified federated database instance in the specified project
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.dataFederation.getDataFederationLimit({ groupId: '5f43e7f0a1b2c3d4e5f60718', tenantName: 'example-tenant', limitName: 'bytesProcessed.query' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `tenantName` | `string` | Yes | Human-readable label that identifies the federated database instance to which the query limit applies. |
+| `limitName` | `bytesProcessed.query \| bytesProcessed.daily \| bytesProcessed.weekly \| bytesProcessed.monthly` | Yes | Human-readable label that identifies this data federation instance limit. \| Limit Name \| Description \| Default \| \| --- \| --- \| --- \| \| `bytesProcessed.query` \| Limit on the number of bytes processed during a single data federation query \| N/A \| \| `bytesProcessed.daily` \| Limit on the number of bytes processed for the data federation instance for the current day \| N/A \| \| `bytesProcessed.weekly` \| Limit on the number of bytes processed for the data federation instance for the current week \| N/A \| |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currentUsage` | `number \| null` | No | Amount that indicates the current usage of the limit. |
+| `defaultLimit` | `number \| null` | No | Default value of the limit. |
+| `lastModifiedDate` | `string \| null` | No | Only used for Data Federation limits. Timestamp that indicates when this usage limit was last modified. This field uses the ISO 8601 timestamp format in UTC. |
+| `maximumLimit` | `number \| null` | No | Maximum value of the limit. |
+| `name` | `string \| null` | No | Human-readable label that identifies the user-managed limit to modify. |
+| `overrunPolicy` | `string \| null` | No | Only used for Data Federation limits. Action to take when the usage limit is exceeded. If limit span is set to QUERY, this is ignored because MongoDB Cloud stops the query when it exceeds the usage limit. |
+| `tenantName` | `string \| null` | No | Human-readable label that identifies the Federated Database Instance. If specified, the usage limit is for the specified federated database instance only. If omitted, the usage limit is for all federated database instances in the project. |
+| `value` | `number \| null` | No | Amount to set the limit to. |
+
+
+
+---
+
+## getPrivateEndpointId
+
+`dataFederation.getPrivateEndpointId`
+
+Return One Federated Database Instance and Online Archive Private Endpoint in One Project: returns the specified private endpoint for Federated Database Instances or Online Archives in the specified project
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.dataFederation.getPrivateEndpointId({ groupId: '5f43e7f0a1b2c3d4e5f60718', endpointId: 'vpce-0123456789abcdef0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `endpointId` | `string` | Yes | Unique 22-character alphanumeric string that identifies the private endpoint to return. Atlas Data Federation supports AWS private endpoints using the AWS PrivateLink feature. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `azureLinkId` | `string \| null` | No | Link ID that identifies the Azure private endpoint connection. |
+| `comment` | `string \| null` | No | Human-readable string to associate with this private endpoint. |
+| `customerEndpointDNSName` | `string \| null` | No | Human-readable label to identify customer's VPC endpoint DNS name. If defined, you must also specify a value for `region`. |
+| `customerEndpointIPAddress` | `string \| null` | No | IP address used to connect to the Azure private endpoint. |
+| `endpointId` | `string \| null` | No | Unique string that identifies the private endpoint. For AWS, this is a 22-character alphanumeric string in the format `vpce-<17 hex characters>`. For Azure, this is the full resource ID in the format `/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/privateEndpoints/{endpointName}`. |
+| `errorMessage` | `string \| null` | No | Error message describing a failure approving the private endpoint request. |
+| `provider` | `string \| null` | No | Human-readable label that identifies the cloud service provider. Atlas Data Lake supports Amazon Web Services and Azure. |
+| `region` | `string \| null` | No | Human-readable label to identify the region of customer's VPC endpoint. If defined, you must also specify a value for `customerEndpointDNSName`. |
+| `status` | `string \| null` | No | Status of the private endpoint connection request. |
+| `type` | `string \| null` | No | Human-readable label that identifies the resource type associated with this private endpoint. |
+
+
+
+---
+
+## listDataFederation
+
+`dataFederation.listDataFederation`
+
+Return All Federated Database Instances in One Project: returns the details of all federated database instances in the specified project
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.dataFederation.listDataFederation({ groupId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `type` | `USER \| ONLINE_ARCHIVE` | No | Type of Federated Database Instances to return. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  cloudProviderConfig?: {
+    aws?: {
+      externalId?: string | null,
+      iamAssumedRoleARN?: string | null,
+      iamUserARN?: string | null,
+      roleId?: string | null,
+      testS3Bucket?: string | null
+    } | null,
+    azure?: {
+      atlasAppId?: string | null,
+      roleId?: string | null,
+      servicePrincipalId?: string | null,
+      tenantId?: string | null
+    } | null,
+    gcp?: {
+      gcpServiceAccount?: string | null,
+      roleId?: string | null
+    } | null
+  } | null,
+  dataProcessRegion?: {
+    cloudProvider?: string | null,
+    region?: string | string | string | null
+  } | null,
+  groupId?: string | null,
+  hostnames?: string[] | null,
+  name?: string | null,
+  privateEndpointHostnames?: {
+    hostname?: string | null,
+    privateEndpoint?: string | null
+  }[] | null,
+  state?: string | null,
+  storage?: {
+    databases?: {
+      collections?: {
+        dataSources?: {
+          allowInsecure?: boolean | null,
+          collection?: string | null,
+          collectionRegex?: string | null,
+          database?: string | null,
+          databaseRegex?: string | null,
+          datasetName?: string | null,
+          datasetPrefix?: string | null,
+          defaultFormat?: string | null,
+          path?: string | null,
+          provenanceFieldName?: string | null,
+          storeName?: string | null,
+          trimLevel?: number | null,
+          urls?: string[] | null
+        }[] | null,
+        name?: string | null
+      }[] | null,
+      maxWildcardCollections?: number | null,
+      name?: string | null,
+      views?: {
+        name?: string | null,
+        pipeline?: string | null,
+        source?: string | null
+      }[] | null
+    }[] | null,
+    stores?: {
+      name?: string | null,
+      provider?: string | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDataFederationLimits
+
+`dataFederation.listDataFederationLimits`
+
+Return All Query Limits for One Federated Database Instance: returns query limits for a federated databases instance in the specified project
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.dataFederation.listDataFederationLimits({ groupId: '5f43e7f0a1b2c3d4e5f60718', tenantName: 'example-tenant' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `tenantName` | `string` | Yes | Human-readable label that identifies the federated database instance for which you want to retrieve query limits. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  currentUsage?: number | null,
+  defaultLimit?: number | null,
+  lastModifiedDate?: string | null,
+  maximumLimit?: number | null,
+  name?: string | null,
+  overrunPolicy?: string | null,
+  tenantName?: string | null,
+  value?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPrivateEndpointIds
+
+`dataFederation.listPrivateEndpointIds`
+
+Return All Federated Database Instance and Online Archive Private Endpoints in One Project: returns all private endpoints for Federated Database Instances and Online Archives in the specified project (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.dataFederation.listPrivateEndpointIds({ groupId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  azureLinkId?: string | null,
+  comment?: string | null,
+  customerEndpointDNSName?: string | null,
+  customerEndpointIPAddress?: string | null,
+  endpointId?: string | null,
+  errorMessage?: string | null,
+  provider?: string | null,
+  region?: string | null,
+  status?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setDataFederationLimit
+
+`dataFederation.setDataFederationLimit`
+
+Configure One Query Limit for One Federated Database Instance: creates or updates one query limit for one federated database instance
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.dataFederation.setDataFederationLimit({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	tenantName: 'example-tenant',
+	limitName: 'bytesProcessed.query',
+	value: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `tenantName` | `string` | Yes | Human-readable label that identifies the federated database instance to which the query limit applies. |
+| `limitName` | `bytesProcessed.query \| bytesProcessed.daily \| bytesProcessed.weekly \| bytesProcessed.monthly` | Yes | Human-readable label that identifies this data federation instance limit. \| Limit Name \| Description \| Default \| \| --- \| --- \| --- \| \| `bytesProcessed.query` \| Limit on the number of bytes processed during a single data federation query \| N/A \| \| `bytesProcessed.daily` \| Limit on the number of bytes processed for the data federation instance for the current day \| N/A \| \| `bytesProcessed.weekly` \| Limit on the number of bytes processed for the data federation instance for the current week \| N/A \| |
+| `overrunPolicy` | `BLOCK \| BLOCK_AND_KILL` | No | Only used for Data Federation limits. Action to take when the usage limit is exceeded. If limit span is set to QUERY, this is ignored because MongoDB Cloud stops the query when it exceeds the usage limit. |
+| `value` | `number` | Yes | Amount to set the limit to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currentUsage` | `number \| null` | No | Amount that indicates the current usage of the limit. |
+| `defaultLimit` | `number \| null` | No | Default value of the limit. |
+| `lastModifiedDate` | `string \| null` | No | Only used for Data Federation limits. Timestamp that indicates when this usage limit was last modified. This field uses the ISO 8601 timestamp format in UTC. |
+| `maximumLimit` | `number \| null` | No | Maximum value of the limit. |
+| `name` | `string \| null` | No | Human-readable label that identifies the user-managed limit to modify. |
+| `overrunPolicy` | `string \| null` | No | Only used for Data Federation limits. Action to take when the usage limit is exceeded. If limit span is set to QUERY, this is ignored because MongoDB Cloud stops the query when it exceeds the usage limit. |
+| `tenantName` | `string \| null` | No | Human-readable label that identifies the Federated Database Instance. If specified, the usage limit is for the specified federated database instance only. If omitted, the usage limit is for all federated database instances in the project. |
+| `value` | `number \| null` | No | Amount to set the limit to. |
+
+
+
+---
+
+## updateDataFederation
+
+`dataFederation.updateDataFederation`
+
+Update One Federated Database Instance in One Project: updates the details of one federated database instance in the specified project
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.dataFederation.updateDataFederation({ groupId: '5f43e7f0a1b2c3d4e5f60718', tenantName: 'example-tenant', skipRoleValidation: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `tenantName` | `string` | Yes | Human-readable label that identifies the federated database instance to update. |
+| `skipRoleValidation` | `boolean` | Yes | Flag that indicates whether this request should check if the requesting IAM role can read from the S3 bucket. AWS checks if the role can list the objects in the bucket before writing to it. Some IAM roles only need write permissions. This flag allows you to skip that check. |
+| `cloudProviderConfig` | `object` | No | Cloud provider where this Federated Database Instance is hosted. |
+| `dataProcessRegion` | `object` | No | Information about the cloud provider region to which the Federated Database Instance routes client connections. |
+| `name` | `string` | No | Human-readable label that identifies the Federated Database Instance. |
+| `storage` | `object` | No | Configuration information for each data store and its mapping to MongoDB Cloud databases. |
+
+<AccordionGroup>
+<Accordion title="cloudProviderConfig full type">
+
+```text
+{
+  aws?: {
+    roleId: string,
+    testS3Bucket: string
+  },
+  azure?: {
+    roleId: string
+  },
+  gcp?: {
+    roleId: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="dataProcessRegion full type">
+
+```text
+{
+  cloudProvider: AWS | AZURE | GCP,
+  region: SYDNEY_AUS | MUMBAI_IND | FRANKFURT_DEU | DUBLIN_IRL | LONDON_GBR | VIRGINIA_USA | OREGON_USA | SAOPAULO_BRA | MONTREAL_CAN | TOKYO_JPN | SEOUL_KOR | SINGAPORE_SGP | VIRGINIA_USA | AMSTERDAM_NLD | SAOPAULO_BRA | IOWA_USA | BELGIUM_EU
+}
+```
+</Accordion>
+
+<Accordion title="storage full type">
+
+```text
+{
+  databases?: {
+    collections?: {
+      dataSources?: {
+        allowInsecure?: boolean,
+        collection?: string,
+        collectionRegex?: string,
+        database?: string,
+        databaseRegex?: string,
+        datasetName?: string,
+        datasetPrefix?: string,
+        defaultFormat?: .avro | .avro.bz2 | .avro.gz | .bson | .bson.bz2 | .bson.gz | .bsonx | .csv | .csv.bz2 | .csv.gz | .json | .json.bz2 | .json.gz | .orc | .parquet | .tsv | .tsv.bz2 | .tsv.gz,
+        path?: string,
+        provenanceFieldName?: string,
+        storeName?: string,
+        trimLevel?: number,
+        urls?: string[]
+      }[],
+      name?: string
+    }[],
+    maxWildcardCollections?: number,
+    name?: string,
+    views?: {
+      name?: string,
+      pipeline?: string,
+      source?: string
+    }[]
+  }[],
+  stores?: {
+    name?: string,
+    provider: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cloudProviderConfig` | `object \| null` | No | Cloud provider where this Federated Database Instance is hosted. |
+| `dataProcessRegion` | `object \| null` | No | Information about the cloud provider region to which the Federated Database Instance routes client connections. |
+| `groupId` | `string \| null` | No | Unique 24-hexadecimal character string that identifies the project. |
+| `hostnames` | `string[] \| null` | No | List that contains the hostnames assigned to the Federated Database Instance. |
+| `name` | `string \| null` | No | Human-readable label that identifies the Federated Database Instance. |
+| `privateEndpointHostnames` | `object[] \| null` | No | List that contains the sets of private endpoints and hostnames. |
+| `state` | `string \| null` | No | Label that indicates the status of the Federated Database Instance. |
+| `storage` | `object \| null` | No | Configuration information for each data store and its mapping to MongoDB Cloud databases. |
+
+<AccordionGroup>
+<Accordion title="cloudProviderConfig full type">
+
+```text
+{
+  aws?: {
+    externalId?: string | null,
+    iamAssumedRoleARN?: string | null,
+    iamUserARN?: string | null,
+    roleId?: string | null,
+    testS3Bucket?: string | null
+  } | null,
+  azure?: {
+    atlasAppId?: string | null,
+    roleId?: string | null,
+    servicePrincipalId?: string | null,
+    tenantId?: string | null
+  } | null,
+  gcp?: {
+    gcpServiceAccount?: string | null,
+    roleId?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dataProcessRegion full type">
+
+```text
+{
+  cloudProvider?: string | null,
+  region?: string | string | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="privateEndpointHostnames full type">
+
+```text
+{
+  hostname?: string | null,
+  privateEndpoint?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="storage full type">
+
+```text
+{
+  databases?: {
+    collections?: {
+      dataSources?: {
+        allowInsecure?: boolean | null,
+        collection?: string | null,
+        collectionRegex?: string | null,
+        database?: string | null,
+        databaseRegex?: string | null,
+        datasetName?: string | null,
+        datasetPrefix?: string | null,
+        defaultFormat?: string | null,
+        path?: string | null,
+        provenanceFieldName?: string | null,
+        storeName?: string | null,
+        trimLevel?: number | null,
+        urls?: string[] | null
+      }[] | null,
+      name?: string | null
+    }[] | null,
+    maxWildcardCollections?: number | null,
+    name?: string | null,
+    views?: {
+      name?: string | null,
+      pipeline?: string | null,
+      source?: string | null
+    }[] | null
+  }[] | null,
+  stores?: {
+    name?: string | null,
+    provider?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,996 @@
+---
+title: "Moco API: Activities"
+sidebarTitle: "Activities"
+description: "Moco API reference for Activities: 10 `moco.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Moco API reference](/plugins/moco/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkCreate
+
+`activities.bulkCreate`
+
+Create activities in bulk
+
+**Risk:** `write`
+
+```ts
+await corsair.moco.api.activities.bulkCreate({
+	activities: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activities` | `object[]` | Yes | Up to 100 activity entries. |
+
+<AccordionGroup>
+<Accordion title="activities full type">
+
+```text
+{
+  date?: string,
+  task_id?: number,
+  company_id?: number,
+  project_id?: number,
+  description?: string,
+  tag?: string,
+  seconds?: number,
+  hours?: number,
+  billable?: boolean,
+  remote_service?: "" | trello | jira | asana | basecamp | wunderlist | basecamp2 | basecamp3 | toggl | mite | github | youtrack | null,
+  remote_url?: string,
+  remote_id?: string,
+  stop_timer?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  date?: string | null,
+  hours?: number | null,
+  description?: string | null | null,
+  billed?: boolean | null,
+  billable?: boolean | null,
+  invoice_id?: number | null | null,
+  tag?: string | null | null,
+  remote_service?: string | null | null,
+  remote_id?: string | null | null,
+  remote_url?: string | null | null,
+  project?: {
+    id?: number | null,
+    identifier?: string | null | null,
+    name?: string | null,
+    billable?: boolean | null | null
+  } | null,
+  task?: {
+    id?: number | null,
+    name?: string | null,
+    billable?: boolean | null | null
+  } | null,
+  customer?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  user?: {
+    id?: number | null,
+    firstname?: string | null,
+    lastname?: string | null
+  } | null | null,
+  deal?: {
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  hourly_rate?: number | null | null,
+  seconds?: number | null,
+  worked_seconds?: number | null,
+  timer_started_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`activities.create`
+
+Create a time entry on a project task for the authenticated user, in hours or seconds
+
+**Risk:** `write`
+
+```ts
+await corsair.moco.api.activities.create({
+	date: '2026-04-09',
+	project_id: 1234567,
+	task_id: 7536,
+	seconds: 1800,
+	description: 'Kickoff call',
+	billable: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `impersonate_user_id` | `number` | No | Execute request on behalf of another user if the authenticated user has permission to *Staff*. Some resources, such as Activities and User Presences, can be created for other users only if this header is used. |
+| `date` | `string` | No | Activity date. |
+| `task_id` | `number` | No | Task/service ID. |
+| `company_id` | `number` | No | Optional company/customer ID shortcut. |
+| `project_id` | `number` | No | Project ID (mapped internally to assignment). |
+| `description` | `string` | No | Free-text activity description. |
+| `tag` | `string` | No | Optional activity tag label. |
+| `seconds` | `number` | No | Duration in seconds. |
+| `hours` | `number` | No | Deprecated duration field, converted to seconds. |
+| `billable` | `boolean` | No | Whether the activity is billable. |
+| `remote_service` | `"" \| trello \| jira \| asana \| basecamp \| wunderlist \| basecamp2 \| basecamp3 \| toggl \| mite \| github \| youtrack \| null` | No | External source system identifier. |
+| `remote_url` | `string` | No | URL to related external item. |
+| `remote_id` | `string` | No | External identifier of linked remote item. |
+| `stop_timer` | `boolean` | No | If true, stops any running timer before applying the update. This allows updating `seconds` even when a timer is running. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Activity ID. |
+| `date` | `string \| null` | No | Activity date. |
+| `hours` | `number \| null` | No | Tracked hours as decimal value. |
+| `description` | `string \| null \| null` | No | Free-text description. |
+| `billed` | `boolean \| null` | No | Whether this activity has been billed. |
+| `billable` | `boolean \| null` | No | Whether this activity is billable. |
+| `invoice_id` | `number \| null \| null` | No | Linked invoice ID if billed. |
+| `tag` | `string \| null \| null` | No | Activity tag. |
+| `remote_service` | `string \| null \| null` | No | External integration identifier. |
+| `remote_id` | `string \| null \| null` | No | External activity ID. |
+| `remote_url` | `string \| null \| null` | No | External activity URL. |
+| `project` | `object \| null` | No | Minimal project reference used in nested resources. |
+| `task` | `object \| null` | No | Minimal task reference used in nested resources. |
+| `customer` | `object \| null` | No | Minimal company reference used in nested resources. |
+| `user` | `object \| null` | No | Minimal user reference used in nested resources. |
+| `deal` | `object \| null` | No | — |
+| `hourly_rate` | `number \| null \| null` | No | Effective hourly rate if visible to caller. |
+| `seconds` | `number \| null` | No | Tracked seconds. |
+| `worked_seconds` | `number \| null` | No | Effective worked seconds including rounding logic. |
+| `timer_started_at` | `string \| null \| null` | No | Active timer start timestamp, if timer is running. |
+| `created_at` | `string \| null` | No | Creation timestamp in UTC. |
+| `updated_at` | `string \| null` | No | Last update timestamp in UTC. |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id?: number | null,
+  identifier?: string | null | null,
+  name?: string | null,
+  billable?: boolean | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="task full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  billable?: boolean | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: number | null,
+  firstname?: string | null,
+  lastname?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="deal full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`activities.delete`
+
+Delete a time entry; billed entries cannot be deleted this way
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.moco.api.activities.delete({ id: 654321 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Resource ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  date?: string | null,
+  hours?: number | null,
+  description?: string | null | null,
+  billed?: boolean | null,
+  billable?: boolean | null,
+  invoice_id?: number | null | null,
+  tag?: string | null | null,
+  remote_service?: string | null | null,
+  remote_id?: string | null | null,
+  remote_url?: string | null | null,
+  project?: {
+    id?: number | null,
+    identifier?: string | null | null,
+    name?: string | null,
+    billable?: boolean | null | null
+  } | null,
+  task?: {
+    id?: number | null,
+    name?: string | null,
+    billable?: boolean | null | null
+  } | null,
+  customer?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  user?: {
+    id?: number | null,
+    firstname?: string | null,
+    lastname?: string | null
+  } | null | null,
+  deal?: {
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  hourly_rate?: number | null | null,
+  seconds?: number | null,
+  worked_seconds?: number | null,
+  timer_started_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## disregard
+
+`activities.disregard`
+
+Disregard activities for invoicing: marks selected activities as disregarded for billing calculations
+
+**Risk:** `write`
+
+```ts
+await corsair.moco.api.activities.disregard({
+	company_id: 889,
+	reason: 'Created by mistake',
+	activity_ids: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Customer/company ID used for disregard context. |
+| `customer_id` | `number` | No | Deprecated alias for `company_id`. |
+| `reason` | `string` | Yes | Reason shown in history/audit context. |
+| `project_id` | `number` | No | Optional project scope. |
+| `activity_ids` | `number[]` | Yes | IDs of activities to disregard. |
+
+
+
+**Output:** `number[]`
+
+
+---
+
+## get
+
+`activities.get`
+
+Read one time entry
+
+**Risk:** `read`
+
+```ts
+await corsair.moco.api.activities.get({ id: 654321 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Resource ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Activity ID. |
+| `date` | `string \| null` | No | Activity date. |
+| `hours` | `number \| null` | No | Tracked hours as decimal value. |
+| `description` | `string \| null \| null` | No | Free-text description. |
+| `billed` | `boolean \| null` | No | Whether this activity has been billed. |
+| `billable` | `boolean \| null` | No | Whether this activity is billable. |
+| `invoice_id` | `number \| null \| null` | No | Linked invoice ID if billed. |
+| `tag` | `string \| null \| null` | No | Activity tag. |
+| `remote_service` | `string \| null \| null` | No | External integration identifier. |
+| `remote_id` | `string \| null \| null` | No | External activity ID. |
+| `remote_url` | `string \| null \| null` | No | External activity URL. |
+| `project` | `object \| null` | No | Minimal project reference used in nested resources. |
+| `task` | `object \| null` | No | Minimal task reference used in nested resources. |
+| `customer` | `object \| null` | No | Minimal company reference used in nested resources. |
+| `user` | `object \| null` | No | Minimal user reference used in nested resources. |
+| `deal` | `object \| null` | No | — |
+| `hourly_rate` | `number \| null \| null` | No | Effective hourly rate if visible to caller. |
+| `seconds` | `number \| null` | No | Tracked seconds. |
+| `worked_seconds` | `number \| null` | No | Effective worked seconds including rounding logic. |
+| `timer_started_at` | `string \| null \| null` | No | Active timer start timestamp, if timer is running. |
+| `created_at` | `string \| null` | No | Creation timestamp in UTC. |
+| `updated_at` | `string \| null` | No | Last update timestamp in UTC. |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id?: number | null,
+  identifier?: string | null | null,
+  name?: string | null,
+  billable?: boolean | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="task full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  billable?: boolean | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: number | null,
+  firstname?: string | null,
+  lastname?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="deal full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`activities.list`
+
+List time entries with date, user, project, task, billable and billed filters, one page at a time
+
+**Risk:** `read`
+
+```ts
+await corsair.moco.api.activities.list({ from: '2026-04-01', to: '2026-04-30', project_id: 1234567 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, starting at 1. |
+| `per_page` | `number` | No | Page size. |
+| `ids` | `number \| string` | No | Comma-separated IDs. |
+| `sort_by` | `string` | No | Field and optional direction, e.g. `title desc`. |
+| `updated_after` | `string` | No | ISO 8601 UTC timestamp (e.g. `2026-01-31T14:30:00Z`). Returns entities created or updated after this timestamp and is intended for incremental synchronization. Combine with delete webhooks for full synchronization. |
+| `from` | `string` | No | Start date filter. Format: YYYY-MM-DD (e.g. `2026-01-01`). |
+| `to` | `string` | No | End date filter. Format: YYYY-MM-DD (e.g. `2026-01-31`). |
+| `user_id` | `number` | No | — |
+| `task_id` | `number` | No | — |
+| `company_id` | `number` | No | — |
+| `project_id` | `number` | No | — |
+| `deal_id` | `number \| string` | No | Single ID or comma-separated list. |
+| `billable` | `boolean` | No | — |
+| `billed` | `boolean` | No | — |
+| `term` | `string` | No | — |
+| `tag` | `string` | No | Single tag or comma-separated list of tags. |
+| `remote_id` | `number \| string` | No | Single remote ID or comma-separated list of remote IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set while this page came back full (per_page, default 100), null once it came back short. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  date?: string | null,
+  hours?: number | null,
+  description?: string | null | null,
+  billed?: boolean | null,
+  billable?: boolean | null,
+  invoice_id?: number | null | null,
+  tag?: string | null | null,
+  remote_service?: string | null | null,
+  remote_id?: string | null | null,
+  remote_url?: string | null | null,
+  project?: {
+    id?: number | null,
+    identifier?: string | null | null,
+    name?: string | null,
+    billable?: boolean | null | null
+  } | null,
+  task?: {
+    id?: number | null,
+    name?: string | null,
+    billable?: boolean | null | null
+  } | null,
+  customer?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  user?: {
+    id?: number | null,
+    firstname?: string | null,
+    lastname?: string | null
+  } | null | null,
+  deal?: {
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  hourly_rate?: number | null | null,
+  seconds?: number | null,
+  worked_seconds?: number | null,
+  timer_started_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startTimer
+
+`activities.startTimer`
+
+Start activity timer: starts the timer for an existing activity
+
+**Risk:** `write`
+
+```ts
+await corsair.moco.api.activities.startTimer({ id: 1234567 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Resource ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Activity ID. |
+| `date` | `string \| null` | No | Activity date. |
+| `hours` | `number \| null` | No | Tracked hours as decimal value. |
+| `description` | `string \| null \| null` | No | Free-text description. |
+| `billed` | `boolean \| null` | No | Whether this activity has been billed. |
+| `billable` | `boolean \| null` | No | Whether this activity is billable. |
+| `invoice_id` | `number \| null \| null` | No | Linked invoice ID if billed. |
+| `tag` | `string \| null \| null` | No | Activity tag. |
+| `remote_service` | `string \| null \| null` | No | External integration identifier. |
+| `remote_id` | `string \| null \| null` | No | External activity ID. |
+| `remote_url` | `string \| null \| null` | No | External activity URL. |
+| `project` | `object \| null` | No | Minimal project reference used in nested resources. |
+| `task` | `object \| null` | No | Minimal task reference used in nested resources. |
+| `customer` | `object \| null` | No | Minimal company reference used in nested resources. |
+| `user` | `object \| null` | No | Minimal user reference used in nested resources. |
+| `deal` | `object \| null` | No | — |
+| `hourly_rate` | `number \| null \| null` | No | Effective hourly rate if visible to caller. |
+| `seconds` | `number \| null` | No | Tracked seconds. |
+| `worked_seconds` | `number \| null` | No | Effective worked seconds including rounding logic. |
+| `timer_started_at` | `string \| null \| null` | No | Active timer start timestamp, if timer is running. |
+| `created_at` | `string \| null` | No | Creation timestamp in UTC. |
+| `updated_at` | `string \| null` | No | Last update timestamp in UTC. |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id?: number | null,
+  identifier?: string | null | null,
+  name?: string | null,
+  billable?: boolean | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="task full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  billable?: boolean | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: number | null,
+  firstname?: string | null,
+  lastname?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="deal full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stopTimer
+
+`activities.stopTimer`
+
+Stop activity timer: stops a running timer and writes tracked duration back to the activity
+
+**Risk:** `write`
+
+```ts
+await corsair.moco.api.activities.stopTimer({ id: 1234567 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Resource ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Activity ID. |
+| `date` | `string \| null` | No | Activity date. |
+| `hours` | `number \| null` | No | Tracked hours as decimal value. |
+| `description` | `string \| null \| null` | No | Free-text description. |
+| `billed` | `boolean \| null` | No | Whether this activity has been billed. |
+| `billable` | `boolean \| null` | No | Whether this activity is billable. |
+| `invoice_id` | `number \| null \| null` | No | Linked invoice ID if billed. |
+| `tag` | `string \| null \| null` | No | Activity tag. |
+| `remote_service` | `string \| null \| null` | No | External integration identifier. |
+| `remote_id` | `string \| null \| null` | No | External activity ID. |
+| `remote_url` | `string \| null \| null` | No | External activity URL. |
+| `project` | `object \| null` | No | Minimal project reference used in nested resources. |
+| `task` | `object \| null` | No | Minimal task reference used in nested resources. |
+| `customer` | `object \| null` | No | Minimal company reference used in nested resources. |
+| `user` | `object \| null` | No | Minimal user reference used in nested resources. |
+| `deal` | `object \| null` | No | — |
+| `hourly_rate` | `number \| null \| null` | No | Effective hourly rate if visible to caller. |
+| `seconds` | `number \| null` | No | Tracked seconds. |
+| `worked_seconds` | `number \| null` | No | Effective worked seconds including rounding logic. |
+| `timer_started_at` | `string \| null \| null` | No | Active timer start timestamp, if timer is running. |
+| `created_at` | `string \| null` | No | Creation timestamp in UTC. |
+| `updated_at` | `string \| null` | No | Last update timestamp in UTC. |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id?: number | null,
+  identifier?: string | null | null,
+  name?: string | null,
+  billable?: boolean | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="task full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  billable?: boolean | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: number | null,
+  firstname?: string | null,
+  lastname?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="deal full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`activities.update`
+
+Update a time entry
+
+**Risk:** `write`
+
+```ts
+await corsair.moco.api.activities.update({ id: 654321, description: 'Kickoff call with follow-up', seconds: 2700 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Resource ID. |
+| `date` | `string` | No | Activity date. |
+| `task_id` | `number` | No | Task/service ID. |
+| `company_id` | `number` | No | Optional company/customer ID shortcut. |
+| `project_id` | `number` | No | Project ID (mapped internally to assignment). |
+| `description` | `string` | No | Free-text activity description. |
+| `tag` | `string` | No | Optional activity tag label. |
+| `seconds` | `number` | No | Duration in seconds. |
+| `hours` | `number` | No | Deprecated duration field, converted to seconds. |
+| `billable` | `boolean` | No | Whether the activity is billable. |
+| `remote_service` | `"" \| trello \| jira \| asana \| basecamp \| wunderlist \| basecamp2 \| basecamp3 \| toggl \| mite \| github \| youtrack \| null` | No | External source system identifier. |
+| `remote_url` | `string` | No | URL to related external item. |
+| `remote_id` | `string` | No | External identifier of linked remote item. |
+| `stop_timer` | `boolean` | No | If true, stops any running timer before applying the update. This allows updating `seconds` even when a timer is running. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Activity ID. |
+| `date` | `string \| null` | No | Activity date. |
+| `hours` | `number \| null` | No | Tracked hours as decimal value. |
+| `description` | `string \| null \| null` | No | Free-text description. |
+| `billed` | `boolean \| null` | No | Whether this activity has been billed. |
+| `billable` | `boolean \| null` | No | Whether this activity is billable. |
+| `invoice_id` | `number \| null \| null` | No | Linked invoice ID if billed. |
+| `tag` | `string \| null \| null` | No | Activity tag. |
+| `remote_service` | `string \| null \| null` | No | External integration identifier. |
+| `remote_id` | `string \| null \| null` | No | External activity ID. |
+| `remote_url` | `string \| null \| null` | No | External activity URL. |
+| `project` | `object \| null` | No | Minimal project reference used in nested resources. |
+| `task` | `object \| null` | No | Minimal task reference used in nested resources. |
+| `customer` | `object \| null` | No | Minimal company reference used in nested resources. |
+| `user` | `object \| null` | No | Minimal user reference used in nested resources. |
+| `deal` | `object \| null` | No | — |
+| `hourly_rate` | `number \| null \| null` | No | Effective hourly rate if visible to caller. |
+| `seconds` | `number \| null` | No | Tracked seconds. |
+| `worked_seconds` | `number \| null` | No | Effective worked seconds including rounding logic. |
+| `timer_started_at` | `string \| null \| null` | No | Active timer start timestamp, if timer is running. |
+| `created_at` | `string \| null` | No | Creation timestamp in UTC. |
+| `updated_at` | `string \| null` | No | Last update timestamp in UTC. |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id?: number | null,
+  identifier?: string | null | null,
+  name?: string | null,
+  billable?: boolean | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="task full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  billable?: boolean | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: number | null,
+  firstname?: string | null,
+  lastname?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="deal full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateBillableSeconds
+
+`activities.updateBillableSeconds`
+
+Update activity billable seconds
+
+**Risk:** `write`
+
+```ts
+await corsair.moco.api.activities.updateBillableSeconds({ id: 1234567 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Resource ID. |
+| `seconds` | `number` | No | Billable seconds (may differ from worked_seconds). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Activity ID. |
+| `date` | `string \| null` | No | Activity date. |
+| `hours` | `number \| null` | No | Tracked hours as decimal value. |
+| `description` | `string \| null \| null` | No | Free-text description. |
+| `billed` | `boolean \| null` | No | Whether this activity has been billed. |
+| `billable` | `boolean \| null` | No | Whether this activity is billable. |
+| `invoice_id` | `number \| null \| null` | No | Linked invoice ID if billed. |
+| `tag` | `string \| null \| null` | No | Activity tag. |
+| `remote_service` | `string \| null \| null` | No | External integration identifier. |
+| `remote_id` | `string \| null \| null` | No | External activity ID. |
+| `remote_url` | `string \| null \| null` | No | External activity URL. |
+| `project` | `object \| null` | No | Minimal project reference used in nested resources. |
+| `task` | `object \| null` | No | Minimal task reference used in nested resources. |
+| `customer` | `object \| null` | No | Minimal company reference used in nested resources. |
+| `user` | `object \| null` | No | Minimal user reference used in nested resources. |
+| `deal` | `object \| null` | No | — |
+| `hourly_rate` | `number \| null \| null` | No | Effective hourly rate if visible to caller. |
+| `seconds` | `number \| null` | No | Tracked seconds. |
+| `worked_seconds` | `number \| null` | No | Effective worked seconds including rounding logic. |
+| `timer_started_at` | `string \| null \| null` | No | Active timer start timestamp, if timer is running. |
+| `created_at` | `string \| null` | No | Creation timestamp in UTC. |
+| `updated_at` | `string \| null` | No | Last update timestamp in UTC. |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id?: number | null,
+  identifier?: string | null | null,
+  name?: string | null,
+  billable?: boolean | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="task full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  billable?: boolean | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: number | null,
+  firstname?: string | null,
+  lastname?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="deal full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

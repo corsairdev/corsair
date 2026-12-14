@@ -1,0 +1,890 @@
+---
+title: "SAP Concur API: Accounting"
+sidebarTitle: "Accounting"
+description: "SAP Concur API reference for Accounting: 14 `sapconcur.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SAP Concur API reference](/plugins/sapconcur/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addErpPackage
+
+`accounting.addErpPackage`
+
+Register an ERP integration. After success you can start sending data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sapconcur.api.accounting.addErpPackage({
+	companyId: '32C2FCC3-B2E8-4907-9672-5B3F49B1C643',
+	partnerAppName: 'example',
+	erpName: 'example',
+	externalErpId: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Universally unique identifier of the company in Concur |
+| `partnerAppName` | `string` | Yes | Name of the Partner App |
+| `features` | `SUPPORTS_RECEIPT_POSTING[]` | No | Feature capabilities of the ERP integration |
+| `erpName` | `string` | Yes | The ERP name |
+| `externalErpId` | `string` | Yes | External ERP ID. The external ERP ID is a unique identifier of the company in the ERP. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  partnerAppName?: string | null,
+  features?: string[] | null,
+  erpName?: string | null,
+  externalErpId?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  location?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteErpPackage
+
+`accounting.deleteErpPackage`
+
+Unregister an ERP integration. No API calls for this integration will be accepted after unregistering.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sapconcur.api.accounting.deleteErpPackage({ companyId: '32C2FCC3-B2E8-4907-9672-5B3F49B1C643', erpId: '32C2FCC3-B2E8-4907-9672-5B3F49B1C643' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Universally unique identifier of the company in Concur |
+| `erpId` | `string` | Yes | Universally unique identifier of the ERP for the integration with Concur |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SapConcur accepted the call; it answered with no body. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+| `location` | `string` | No | — |
+
+
+
+---
+
+## getAccounts
+
+`accounting.getAccounts`
+
+Get the ERP Account data. SAP Concur requires a bearer token authorized for this resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.sapconcur.api.accounting.getAccounts({ companyId: '32C2FCC3-B2E8-4907-9672-5B3F49B1C643', erpId: '32C2FCC3-B2E8-4907-9672-5B3F49B1C643' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Universally unique identifier of the company in Concur |
+| `erpId` | `string` | Yes | Universally unique identifier of the ERP for the integration with Concur |
+| `next` | `string` | No | Next page ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    isDeleted?: boolean | null,
+    id?: string | null,
+    number?: string | null,
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  links?: {
+    rel?: string | null,
+    href?: string | null,
+    hreflang?: string | null,
+    media?: string | null,
+    title?: string | null,
+    type?: string | null,
+    deprecation?: string | null,
+    profile?: string | null,
+    name?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  location?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCompanyMappingsForErp
+
+`accounting.getCompanyMappingsForErp`
+
+Retrieve the configuration settings and mappings.
+
+**Risk:** `read`
+
+```ts
+await corsair.sapconcur.api.accounting.getCompanyMappingsForErp({ companyId: '32C2FCC3-B2E8-4907-9672-5B3F49B1C643', erpId: '32C2FCC3-B2E8-4907-9672-5B3F49B1C643' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Universally unique identifier of the company in Concur |
+| `erpId` | `string` | Yes | Universally unique identifier of the ERP for the integration with Concur |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  erpId?: string | null,
+  features?: {
+    id?: string | null,
+    value?: string | null,
+    description?: string | null
+  }[] | null,
+  files?: {
+    fileId?: string | null,
+    paymentTypes?: {
+      patKey?: string | null,
+      transactionType?: string | null,
+      liabilityAccountCode?: string | null,
+      postingDate?: string | null,
+      clearingAccountCode?: string | null,
+      name?: string | null,
+      creditCardVendorId?: string | null,
+      currencyCode?: string | null
+    }[] | null,
+    listMappings?: {
+      erpListId?: string | null,
+      concurListId?: string | null,
+      fieldMappings?: {
+        formTypeCode?: string | null,
+        fields?: {
+          alternateFieldId?: string | null,
+          level?: number | null
+        }[] | null
+      }[] | null
+    }[] | null,
+    invoiceLiabilityAccount?: {
+      isDeleted?: boolean | null,
+      id?: string | null,
+      number?: string | null,
+      name?: string | null,
+      type?: string | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  location?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getErpPackage
+
+`accounting.getErpPackage`
+
+Get the ERP integration details.
+
+**Risk:** `read`
+
+```ts
+await corsair.sapconcur.api.accounting.getErpPackage({ companyId: '32C2FCC3-B2E8-4907-9672-5B3F49B1C643', erpId: '32C2FCC3-B2E8-4907-9672-5B3F49B1C643' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Universally unique identifier of the company in Concur |
+| `erpId` | `string` | Yes | Universally unique identifier of the ERP for the integration with Concur |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  partnerAppName?: string | null,
+  features?: string[] | null,
+  erpName?: string | null,
+  externalErpId?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  location?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getErpPackages
+
+`accounting.getErpPackages`
+
+Get the details of all ERP integrations.
+
+**Risk:** `read`
+
+```ts
+await corsair.sapconcur.api.accounting.getErpPackages({ companyId: '32C2FCC3-B2E8-4907-9672-5B3F49B1C643' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Universally unique identifier of the company in Concur |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    partnerAppName?: string | null,
+    features?: string[] | null,
+    erpName?: string | null,
+    externalErpId?: string | null
+  }[] | null,
+  links?: {
+    rel?: string | null,
+    href?: string | null,
+    hreflang?: string | null,
+    media?: string | null,
+    title?: string | null,
+    type?: string | null,
+    deprecation?: string | null,
+    profile?: string | null,
+    name?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  location?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getLists
+
+`accounting.getLists`
+
+Get the ERP List names. SAP Concur requires a bearer token authorized for this resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.sapconcur.api.accounting.getLists({ companyId: '32C2FCC3-B2E8-4907-9672-5B3F49B1C643', erpId: '32C2FCC3-B2E8-4907-9672-5B3F49B1C643' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Universally unique identifier of the company in Concur |
+| `erpId` | `string` | Yes | Universally unique identifier of the ERP for the integration with Concur |
+| `next` | `string` | No | Next page ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    isDeleted?: boolean | null,
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  links?: {
+    rel?: string | null,
+    href?: string | null,
+    hreflang?: string | null,
+    media?: string | null,
+    title?: string | null,
+    type?: string | null,
+    deprecation?: string | null,
+    profile?: string | null,
+    name?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  location?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getProcessingErrors
+
+`accounting.getProcessingErrors`
+
+Retrieve the processing errors for a given request.
+
+**Risk:** `read`
+
+```ts
+await corsair.sapconcur.api.accounting.getProcessingErrors({ companyId: '32C2FCC3-B2E8-4907-9672-5B3F49B1C643', erpId: '32C2FCC3-B2E8-4907-9672-5B3F49B1C643', requestId: '32C2FCC3-B2E8-4907-9672-5B3F49B1C643' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Universally unique identifier of the company in Concur |
+| `erpId` | `string` | Yes | Universally unique identifier of the ERP for the integration with Concur |
+| `requestId` | `string` | Yes | Unique identifier of the request in UUID format |
+| `next` | `string` | No | Next page ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    companyId?: string | null,
+    erpId?: string | null,
+    requestId?: string | null,
+    errorCode?: string | null,
+    errorMessage?: string | null,
+    objectType?: string | null,
+    values?: string | null,
+    validationErrors?: {
+      source?: string | null,
+      errorMessage?: string | null,
+      errorCode?: string | null
+    }[] | null
+  }[] | null,
+  links?: {
+    rel?: string | null,
+    href?: string | null,
+    hreflang?: string | null,
+    media?: string | null,
+    title?: string | null,
+    type?: string | null,
+    deprecation?: string | null,
+    profile?: string | null,
+    name?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  location?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getProcessingStatus
+
+`accounting.getProcessingStatus`
+
+Retrieve the status of a given request.
+
+**Risk:** `read`
+
+```ts
+await corsair.sapconcur.api.accounting.getProcessingStatus({ companyId: '32C2FCC3-B2E8-4907-9672-5B3F49B1C643', erpId: '32C2FCC3-B2E8-4907-9672-5B3F49B1C643', requestId: '32C2FCC3-B2E8-4907-9672-5B3F49B1C643' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Universally unique identifier of the company in Concur |
+| `erpId` | `string` | Yes | Universally unique identifier of the ERP for the integration with Concur |
+| `requestId` | `string` | Yes | Unique identifier of the request in UUID format |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  companyId?: string | null,
+  erpId?: string | null,
+  requestId?: string | null,
+  status?: string | null,
+  links?: {
+    rel?: string | null,
+    href?: string | null,
+    hreflang?: string | null,
+    media?: string | null,
+    title?: string | null,
+    type?: string | null,
+    deprecation?: string | null,
+    profile?: string | null,
+    name?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  location?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getVendors
+
+`accounting.getVendors`
+
+Get the ERP Vendor data. SAP Concur requires a bearer token authorized for this resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.sapconcur.api.accounting.getVendors({ companyId: '32C2FCC3-B2E8-4907-9672-5B3F49B1C643', erpId: '32C2FCC3-B2E8-4907-9672-5B3F49B1C643' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Universally unique identifier of the company in Concur |
+| `erpId` | `string` | Yes | Universally unique identifier of the ERP for the integration with Concur |
+| `next` | `string` | No | Next page ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    isDeleted?: boolean | null,
+    id?: string | null,
+    type?: string | null,
+    currencyCode?: string | null,
+    lastName?: string | null,
+    firstName?: string | null,
+    name?: string | null,
+    employeeId?: string | null,
+    companyName?: string | null,
+    email?: string | null,
+    taxId?: string | null,
+    phone?: string | null,
+    accountNumber?: string | null,
+    address?: {
+      addr1?: string | null,
+      addr2?: string | null,
+      addr3?: string | null,
+      state?: string | null,
+      country?: string | null,
+      postalCode?: string | null,
+      city?: string | null,
+      note?: string | null
+    } | null
+  }[] | null,
+  links?: {
+    rel?: string | null,
+    href?: string | null,
+    hreflang?: string | null,
+    media?: string | null,
+    title?: string | null,
+    type?: string | null,
+    deprecation?: string | null,
+    profile?: string | null,
+    name?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  location?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## patchAccounts
+
+`accounting.patchAccounts`
+
+Update or delete the ERP Account data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sapconcur.api.accounting.patchAccounts({ companyId: '32C2FCC3-B2E8-4907-9672-5B3F49B1C643', erpId: '32C2FCC3-B2E8-4907-9672-5B3F49B1C643' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ifNoneMatch` | `string` | No | Unique identifier of the request in UUID format |
+| `companyId` | `string` | Yes | Universally unique identifier of the company in Concur |
+| `erpId` | `string` | Yes | Universally unique identifier of the ERP for the integration with Concur |
+| `deleteAll` | `boolean` | No | If deleteAll flag is true foe a request we will delete all data for the given object type before processing the new data. |
+| `data` | `object[]` | No | Data to be stored from the ERP. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  isDeleted?: boolean,
+  id: string,
+  number?: string,
+  name: string,
+  type: ACCOUNTS_PAYABLE | ACCOUNTS_RECEIVABLE | BANK | COST_OF_GOODS_SOLD | CREDIT_CARD | DEPRECIATION | EQUITY | EXPENSE | FIXED_ASSETS | FUTURE_ASSETS | INCOME | LOAN | LONG_TERM_LIABILITIES | OTHER_ASSETS | OTHER_CURRENT_ASSETS | OTHER_CURRENT_LIABILITIES | OTHER_EXPENSE | OTHER_INCOME
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  companyId?: string | null,
+  erpId?: string | null,
+  requestId?: string | null,
+  status?: string | null,
+  links?: {
+    rel?: string | null,
+    href?: string | null,
+    hreflang?: string | null,
+    media?: string | null,
+    title?: string | null,
+    type?: string | null,
+    deprecation?: string | null,
+    profile?: string | null,
+    name?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  location?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## patchLists
+
+`accounting.patchLists`
+
+Update or delete the ERP List names.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sapconcur.api.accounting.patchLists({ companyId: '32C2FCC3-B2E8-4907-9672-5B3F49B1C643', erpId: '32C2FCC3-B2E8-4907-9672-5B3F49B1C643' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ifNoneMatch` | `string` | No | Unique identifier of the request in UUID format |
+| `companyId` | `string` | Yes | Universally unique identifier of the company in Concur |
+| `erpId` | `string` | Yes | Universally unique identifier of the ERP for the integration with Concur |
+| `deleteAll` | `boolean` | No | If deleteAll flag is true foe a request we will delete all data for the given object type before processing the new data. |
+| `data` | `object[]` | No | Data to be stored from the ERP. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  isDeleted?: boolean,
+  id: string,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  companyId?: string | null,
+  erpId?: string | null,
+  requestId?: string | null,
+  status?: string | null,
+  links?: {
+    rel?: string | null,
+    href?: string | null,
+    hreflang?: string | null,
+    media?: string | null,
+    title?: string | null,
+    type?: string | null,
+    deprecation?: string | null,
+    profile?: string | null,
+    name?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  location?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## patchVendors
+
+`accounting.patchVendors`
+
+Update or delete the ERP Vendor data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sapconcur.api.accounting.patchVendors({ companyId: '32C2FCC3-B2E8-4907-9672-5B3F49B1C643', erpId: '32C2FCC3-B2E8-4907-9672-5B3F49B1C643' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ifNoneMatch` | `string` | No | Unique identifier of the request in UUID format |
+| `companyId` | `string` | Yes | Universally unique identifier of the company in Concur |
+| `erpId` | `string` | Yes | Universally unique identifier of the ERP for the integration with Concur |
+| `deleteAll` | `boolean` | No | If deleteAll flag is true foe a request we will delete all data for the given object type before processing the new data. |
+| `data` | `object[]` | No | Data to be stored from the ERP. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  isDeleted?: boolean,
+  id: string,
+  type: ACCOUNTING | EMPLOYEE,
+  currencyCode?: string,
+  lastName?: string,
+  firstName?: string,
+  name?: string,
+  employeeId?: string,
+  companyName?: string,
+  email?: string,
+  taxId?: string,
+  phone?: string,
+  accountNumber?: string,
+  address?: {
+    addr1?: string,
+    addr2?: string,
+    addr3?: string,
+    state?: string,
+    country?: string,
+    postalCode?: string,
+    city?: string,
+    note?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  companyId?: string | null,
+  erpId?: string | null,
+  requestId?: string | null,
+  status?: string | null,
+  links?: {
+    rel?: string | null,
+    href?: string | null,
+    hreflang?: string | null,
+    media?: string | null,
+    title?: string | null,
+    type?: string | null,
+    deprecation?: string | null,
+    profile?: string | null,
+    name?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  location?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateErpPackage
+
+`accounting.updateErpPackage`
+
+Update the registered ERP integration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sapconcur.api.accounting.updateErpPackage({
+	companyId: '32C2FCC3-B2E8-4907-9672-5B3F49B1C643',
+	erpId: '32C2FCC3-B2E8-4907-9672-5B3F49B1C643',
+	partnerAppName: 'example',
+	erpName: 'example',
+	externalErpId: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Universally unique identifier of the company in Concur |
+| `erpId` | `string` | Yes | Universally unique identifier of the ERP for the integration with Concur |
+| `partnerAppName` | `string` | Yes | Name of the Partner App |
+| `features` | `SUPPORTS_RECEIPT_POSTING[]` | No | Feature capabilities of the ERP integration |
+| `erpName` | `string` | Yes | The ERP name |
+| `externalErpId` | `string` | Yes | External ERP ID. The external ERP ID is a unique identifier of the company in the ERP. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  partnerAppName?: string | null,
+  features?: string[] | null,
+  erpName?: string | null,
+  externalErpId?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  location?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

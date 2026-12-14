@@ -1,0 +1,148 @@
+---
+title: "MeisterTask API: Subtasks"
+sidebarTitle: "Subtasks"
+description: "MeisterTask API reference for Subtasks: 2 `meistertask.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MeisterTask API reference](/plugins/meistertask/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`subtasks.create`
+
+Create a subtask and link it to its parent in one request. The status can trash a task, and assigning a person can notify them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meistertask.api.subtasks.create({ task_id: 123, name: 'Research SSO requirements' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number` | Yes | — |
+| `name` | `string` | Yes | Title of the subtask |
+| `notes` | `string` | No | The description of the task |
+| `assigned_to_id` | `number` | No | The ID of the person to whom the task is assigned. |
+| `due` | `string` | No | The due date and time of the task. |
+| `status` | `1 \| 2 \| 8 \| 18` | No | The status of the task. Any of: 1 (open), 2 (completed), 8 (trashed), 18 (completed_archived) |
+| `section_id` | `number` | No | The id of the section under which the subtask should be created. The current parent task section_id will be used as a default if none is passed. The section must be under the same project as the parent task. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subtask` | `object[] \| null` | No | — |
+| `parent_to_child_relationship` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subtask full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  notes?: string | null,
+  status?: number | null,
+  status_updated_at?: string | null,
+  section_id?: number | null,
+  section_name?: string | null,
+  project_id?: number | null,
+  sequence?: number | null,
+  assigned_to_id?: number | null,
+  assignee_name?: string | null,
+  tracked_time?: number | null,
+  due?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="parent_to_child_relationship full type">
+
+```text
+{
+  id?: number | null,
+  owner_id?: number | null,
+  target_id?: number | null,
+  type?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByTask
+
+`subtasks.listByTask`
+
+List the subtasks of the parent task. The response includes page metadata and the next page number when present.
+
+**Risk:** `read`
+
+```ts
+await corsair.meistertask.api.subtasks.listByTask({ task_id: 123, page: 1, items: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number` | Yes | The ID of the parent task. |
+| `items` | `number` | No | Controls how many items should be shown on each page. See [Pagination](doc:pagination) for more information. |
+| `page` | `number` | No | Controls which page to view. See [Pagination](doc:pagination) for more information. |
+| `sort` | `string` | No | Controls how to sort results. See [Sorting](doc:sorting) for more information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `currentPage` | `number \| null` | No | — |
+| `pageItems` | `number \| null` | No | — |
+| `nextPage` | `number \| null` | No | — |
+| `link` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  notes?: string | null,
+  status?: number | null,
+  status_updated_at?: string | null,
+  section_id?: number | null,
+  section_name?: string | null,
+  project_id?: number | null,
+  sequence?: number | null,
+  assigned_to_id?: number | null,
+  assignee_name?: string | null,
+  tracked_time?: number | null,
+  due?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

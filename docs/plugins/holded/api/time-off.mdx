@@ -1,0 +1,332 @@
+---
+title: "Holded API: Time Off"
+sidebarTitle: "Time Off"
+description: "Holded API reference for Time Off: 7 `holded.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Holded API reference](/plugins/holded/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approve
+
+`timeOff.approve`
+
+Required permission: `team:time-off.write` Approves a pending time off request (absence, holiday, vacation, sick leave, etc.) and records the review as HR &gt; Absences does. The resolution email to the employee is only sent when the reviewer is also an employee of the account; with an API key it is not sent. Answers 422 when the request is not pending (already approved, rejected or cancelled).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.timeOff.approve({ employeeId: '507f1f77bcf86cd799439011', timeOffId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Employee ID (24-character hexadecimal ObjectId) |
+| `timeOffId` | `string` | Yes | Time off request ID (24-character hexadecimal ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## create
+
+`timeOff.create`
+
+Required permission: `team:time-off.write` Creates a new time off request (absence, holiday, vacation, sick leave, etc.) for the specified employee.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.timeOff.create({
+	employeeId: '507f1f77bcf86cd799439011',
+	time_off_type_id: '507f1f77bcf86cd799439011',
+	start_date: 'example',
+	end_date: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Employee ID (24-character hexadecimal ObjectId) |
+| `time_off_type_id` | `string` | Yes | Time off type identifier (e.g. holiday, sick leave, vacation, parental leave) |
+| `start_date` | `string` | Yes | Start date (YYYY-MM-DD) |
+| `end_date` | `string` | Yes | End date (YYYY-MM-DD). Equal to start_date for single-day requests. |
+| `start_period` | `morning \| afternoon \| full_day \| hourly \| null` | No | Half-day granularity: morning, afternoon, full_day |
+| `reason` | `string \| null` | No | Optional note or reason |
+| `start_hour` | `string \| null` | No | Start time for HOURS-granularity types (HH:MM) |
+| `num_hours` | `number \| null` | No | Duration in hours. Multiple of 0.5. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`timeOff.get`
+
+Required permission: `team:time-off.read` Returns a single time off request (absence, holiday, vacation, sick leave, etc.) for the specified employee.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.timeOff.get({ employeeId: '507f1f77bcf86cd799439011', timeOffId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Employee ID (24-character hexadecimal ObjectId) |
+| `timeOffId` | `string` | Yes | Time off request ID (24-character hexadecimal ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  employee_id?: string | null | null,
+  time_off_type_id?: string | null | null,
+  time_off_type_name?: string | null | null,
+  start_date?: string | null,
+  end_date?: string | null | null,
+  day_period?: string | null | null,
+  status?: string | null | null,
+  days?: string | null,
+  description?: string | null | null,
+  reason?: string | null | null,
+  start_hour?: string | null | null,
+  end_hour?: string | null | null,
+  num_hours?: string | null | null,
+  attachments?: {
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAllTimeOffs
+
+`timeOff.listAllTimeOffs`
+
+Required permission: `team:time-off.read` Returns time off requests (absences, holidays, vacations, sick leave, etc.) across all employees in the account, ordered by start date descending. The `start_date_from` / `start_date_to` range is required.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.timeOff.listAllTimeOffs({ start_date_from: 'example', start_date_to: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `start_date_from` | `string` | Yes | Start date lower bound (YYYY-MM-DD) |
+| `start_date_to` | `string` | Yes | Start date upper bound (YYYY-MM-DD) |
+| `status` | `pending \| accepted \| rejected \| cancelled` | No | Filter by status |
+| `time_off_type_id` | `string` | No | Filter by absence / time off type (e.g. holiday, sick leave, vacation) |
+| `team_id` | `string` | No | Filter by team |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    employee_id?: string | null | null,
+    time_off_type_id?: string | null | null,
+    time_off_type_name?: string | null | null,
+    start_date?: string | null,
+    end_date?: string | null | null,
+    status?: string | null | null,
+    days?: string | null
+  }[] | null,
+  cursor?: string | null | null,
+  has_more?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEmployeeTimeOffs
+
+`timeOff.listEmployeeTimeOffs`
+
+Required permission: `team:time-off.read` Returns time off requests (absences, holidays, vacations, sick leave, etc.) for the specified employee, ordered by start date descending. The `start_date_from` / `start_date_to` range is required.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.timeOff.listEmployeeTimeOffs({ employeeId: '507f1f77bcf86cd799439011', start_date_from: 'example', start_date_to: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Employee ID (24-character hexadecimal ObjectId) |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `start_date_from` | `string` | Yes | Start date lower bound (YYYY-MM-DD) |
+| `start_date_to` | `string` | Yes | Start date upper bound (YYYY-MM-DD) |
+| `status` | `pending \| accepted \| rejected \| cancelled` | No | Filter by status |
+| `time_off_type_id` | `string` | No | Filter by absence / time off type (e.g. holiday, sick leave, vacation) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    employee_id?: string | null | null,
+    time_off_type_id?: string | null | null,
+    time_off_type_name?: string | null | null,
+    start_date?: string | null,
+    end_date?: string | null | null,
+    status?: string | null | null,
+    days?: string | null
+  }[] | null,
+  cursor?: string | null | null,
+  has_more?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## reject
+
+`timeOff.reject`
+
+Required permission: `team:time-off.write` Rejects a pending time off request (absence, holiday, vacation, sick leave, etc.) and records the review as HR &gt; Absences does. The resolution email to the employee is only sent when the reviewer is also an employee of the account; with an API key it is not sent. The reason is optional, but the request body must be a JSON object: send `{}` when there is no reason. Answers 422 when the request is not pending (already approved, rejected or cancelled).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.timeOff.reject({ employeeId: '507f1f77bcf86cd799439011', timeOffId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Employee ID (24-character hexadecimal ObjectId) |
+| `timeOffId` | `string` | Yes | Time off request ID (24-character hexadecimal ObjectId) |
+| `reason` | `string` | No | Optional reason for rejecting the request. A blank reason is treated as no reason |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## update
+
+`timeOff.update`
+
+Required permission: `team:time-off.write` Updates the end date of a time off request (absence, holiday, vacation, sick leave, etc.). Only `end_date` is accepted; all other fields in the body are ignored.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.timeOff.update({ employeeId: '507f1f77bcf86cd799439011', timeOffId: '507f1f77bcf86cd799439011', end_date: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Employee ID (24-character hexadecimal ObjectId) |
+| `timeOffId` | `string` | Yes | Time off request ID (24-character hexadecimal ObjectId) |
+| `end_date` | `string` | Yes | New end date (YYYY-MM-DD) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---

@@ -1,0 +1,186 @@
+---
+title: "Pinterest API: Conversion Deletion Requests"
+sidebarTitle: "Conversion Deletion Requests"
+description: "Pinterest API reference for Conversion Deletion Requests: 4 `pinterest.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pinterest API reference](/plugins/pinterest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`conversionDeletionRequests.create`
+
+This endpoint is currently in beta and not available to all apps. Create a request to delete conversion data for a list of user emails and/or EPIKs, limited to the specified `ad_account_id`. After 72 hours the request is processed and submitted to our deletion process. Then the deletion process ensures deletion within a 30 days period, once the request is submitted to the deletion process it cannot be canceled.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.conversionDeletionRequests.create({
+	ad_account_id: '549755885175',
+	deletion_targets: {
+		user_emails: ['ada@northwind-outfitters.com'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+| `deletion_targets` | `object` | Yes | Object containing the targets of the conversion deletion request. Users can be identified with user_emails, epiks, or both within the same request. |
+
+<AccordionGroup>
+<Accordion title="deletion_targets full type">
+
+```text
+{
+  user_emails: string[]
+} | {
+  epiks: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_time` | `string \| null` | No | Timestamp when the conversion deletion request was succesfully created. |
+| `processed_time` | `string \| null \| null` | No | Timestamp when the conversion deletion request was processed. |
+| `request_id` | `string \| null` | No | Unique identifier of the conversion deletion request |
+| `status` | `string \| null` | No | Represents the status of the conversion deletion request. "PENDING" or "SUBMITTED". "PENDING" meaning the Advertiser can cancel the request. The advertiser has a 7 day time window after the conversion deletion request was submitted to cancel it. "SUBMITTED" meaning that the Data Deletion process has begun and can no longer be canceled. |
+
+
+
+---
+
+## delete
+
+`conversionDeletionRequests.delete`
+
+This endpoint is currently in beta and not available to all apps. Delete a conversion deletion request from `ad_account_id` with `request_id`. This will cancel the request and prevent it from being processed. This can only be done if the request is in the `PENDING` status and before the 72 hours mark.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.conversionDeletionRequests.delete({ request_id: '2680059592705', ad_account_id: '549755885175' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | Unique identifier of the conversion deletion request |
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  created_time?: string | null,
+  processed_time?: string | null | null,
+  request_id?: string | null,
+  status?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`conversionDeletionRequests.get`
+
+This endpoint is currently in beta and not available to all apps. Get a single conversion deletion request from `ad_account_id` with `request_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.conversionDeletionRequests.get({ request_id: '2680059592705', ad_account_id: '549755885175' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | Unique identifier of the conversion deletion request |
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_time` | `string \| null` | No | Timestamp when the conversion deletion request was succesfully created. |
+| `processed_time` | `string \| null \| null` | No | Timestamp when the conversion deletion request was processed. |
+| `request_id` | `string \| null` | No | Unique identifier of the conversion deletion request |
+| `status` | `string \| null` | No | Represents the status of the conversion deletion request. "PENDING" or "SUBMITTED". "PENDING" meaning the Advertiser can cancel the request. The advertiser has a 7 day time window after the conversion deletion request was submitted to cancel it. "SUBMITTED" meaning that the Data Deletion process has begun and can no longer be canceled. |
+
+
+
+---
+
+## list
+
+`conversionDeletionRequests.list`
+
+This endpoint is currently in beta and not available to all apps. Get a list of the conversion deletion requests for the specified `ad_account_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.conversionDeletionRequests.list({ ad_account_id: '549755885175' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string` | No | Cursor used to fetch the next page of items |
+| `page_size` | `number` | No | Maximum number of items to include in a single page. See documentation on [Pagination](/docs/reference/pagination/) for more information. |
+| `order` | `ASCENDING \| DESCENDING` | No | — |
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created_time?: string | null,
+  processed_time?: string | null | null,
+  request_id?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

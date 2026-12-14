@@ -1,0 +1,453 @@
+---
+title: "Dailybot API: Checkins"
+sidebarTitle: "Checkins"
+description: "Dailybot API reference for Checkins: 9 `dailybot.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dailybot API reference](/plugins/dailybot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`checkins.archive`
+
+Sets check-in inactive and archived. Idempotent. Dailybot stops asking participants; the check-in and its answers are kept.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dailybot.api.checkins.archive({ uuid: 'c4e8a2f6-1b3d-4c5e-9f7a-0d2b4e6a8c13' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Check-in UUID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Dailybot accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`checkins.create`
+
+Creates a check-in with schedule, questions, and participants (≥1 user or team required). Admin/manager only. Dailybot starts asking every participant in chat on the check-in's schedule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dailybot.api.checkins.create({
+	name: 'Daily standup',
+	questions: [{ type: 'text', label: 'What did you do yesterday?', short_question: 'Yesterday' }, {
+		type: 'text',
+		label: 'Anything blocking you?',
+		short_question: 'Blockers',
+		is_blocker: true,
+	}],
+	participants: {
+		team_uuids: ['5a9e3c17-6b2d-4f84-8e0a-1c7d9b3f5a62'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Check-in name. |
+| `questions` | `object[]` | Yes | The questions, in order. |
+| `participants` | `object` | Yes | Who answers: at least one user or team. |
+| `schedule` | `object` | No | When the check-in runs (days, time, time zone). |
+| `report_channels` | `string[]` | No | Report channel ids (reportChannels.list); at most 3. |
+
+<AccordionGroup>
+<Accordion title="questions full type">
+
+```text
+{
+  type: string,
+  label: string,
+  short_question?: string,
+  is_blocker?: boolean,
+  options?: any[]
+}[]
+```
+</Accordion>
+
+<Accordion title="participants full type">
+
+```text
+{
+  user_uuids?: string[],
+  team_uuids?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null | null,
+  name?: string | null | null,
+  schedule?: {
+  } | null | null,
+  questions?: any[] | null | null,
+  participants?: {
+  } | null | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`checkins.get`
+
+Returns a check-in (checkins.getDetail has the full configuration).
+
+**Risk:** `read`
+
+```ts
+await corsair.dailybot.api.checkins.get({ uuid: 'c4e8a2f6-1b3d-4c5e-9f7a-0d2b4e6a8c13' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Check-in UUID. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getDetail
+
+`checkins.getDetail`
+
+Returns full check-in metadata: schedule, questions, participants, report channels, and all configuration fields. Prefer over GET /v1/checkins/&#123;uuid&#125;/ for authoring.
+
+**Risk:** `read`
+
+```ts
+await corsair.dailybot.api.checkins.getDetail({ uuid: 'c4e8a2f6-1b3d-4c5e-9f7a-0d2b4e6a8c13' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Check-in UUID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null \| null` | No | — |
+| `schedule` | `object \| null` | No | — |
+| `questions` | `any[] \| null \| null` | No | — |
+| `participants` | `object \| null` | No | — |
+| `report_channels` | `any[] \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="participants full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`checkins.list`
+
+Lists the check-ins of the organization, with optional completion summary and pending users for a date.
+
+**Risk:** `read`
+
+```ts
+await corsair.dailybot.api.checkins.list({ search: 'standup', include_summary: false, page_size: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number (1-indexed). Default: 1. |
+| `page_size` | `number` | No | Items per page. Default: 50, max: 200. |
+| `search` | `string` | No | Case-insensitive substring search on check-in name. Max 256 chars. |
+| `date` | `string` | No | Date for context. When provided, used for summary and pending users context. |
+| `team_uuid` | `string` | No | Filter to check-ins belonging to a specific team. |
+| `user_uuid` | `string` | No | Filter to check-ins associated with a specific user. |
+| `include_summary` | `boolean` | No | Include AI-generated summary in the response. |
+| `include_pending_users` | `boolean` | No | Include list of users who have not yet responded. |
+| `labels` | `string` | No | Comma-separated Label UUIDs (max 50). Returns items that have at least one of the selected Labels (match-any OR within the comma-separated set). Requires Labels entitlement (feature enabled). When list enrichment is temporarily unavailable → 503 dashboard_enrichment_temporarily_unavailable. |
+| `featured` | `boolean` | No | Filter by caller's private Featured state: true or false. |
+| `prioritize_featured` | `boolean` | No | When true, Featured rows first before pagination. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Total number of matching items across all pages. |
+| `next` | `string \| null \| null` | No | URL of the next page, or null on the last page. |
+| `previous` | `string \| null \| null` | No | URL of the previous page, or null on the first page. |
+| `results` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+}[]& (
+  {
+  }[] | null
+) | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPending
+
+`checkins.listPending`
+
+Returns the check-ins waiting for the caller's answers today, with their questions (the same list `dailybot checkin list` shows). Works with a self-registered agent key on any plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.dailybot.api.checkins.listPending({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null \| null` | No | How many check-ins wait for your answer. |
+| `pending_checkins` | `object[] \| null` | No | The check-ins that wait for your answer today. |
+
+<AccordionGroup>
+<Accordion title="pending_checkins full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setLabels
+
+`checkins.setLabels`
+
+POST replace-set of Label UUIDs on one check-in. Uses POST (not PUT).
+
+**Risk:** `write`
+
+```ts
+await corsair.dailybot.api.checkins.setLabels({
+	uuid: 'c4e8a2f6-1b3d-4c5e-9f7a-0d2b4e6a8c13',
+	label_uuids: ['d1f3b5c7-9e0a-4c2e-b4d6-8f0a2c4e6b59'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Check-in UUID. |
+| `label_uuids` | `string[]` | Yes | The labels the item ends up with (replaces its current labels). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid?: string | null | null,
+  labels?: {
+  }[] | null | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setLabelsMany
+
+`checkins.setLabelsMany`
+
+Atomic batch add/remove/replace labels on multiple check-ins. Uses POST (not PUT).
+
+**Risk:** `write`
+
+```ts
+await corsair.dailybot.api.checkins.setLabelsMany({
+	entity_uuids: ['c4e8a2f6-1b3d-4c5e-9f7a-0d2b4e6a8c13'],
+	label_uuids: ['d1f3b5c7-9e0a-4c2e-b4d6-8f0a2c4e6b59'],
+	mode: 'add',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity_uuids` | `string[]` | Yes | Items to change. |
+| `label_uuids` | `string[]` | Yes | Labels to add, remove or set. |
+| `mode` | `add \| remove \| replace` | Yes | add, remove, or replace (sets exactly these labels). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  updated?: number | null | null,
+  results?: any[] | null | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateConfig
+
+`checkins.updateConfig`
+
+Partial update. participants fully replaces current set when included. Unknown fields return 400 unknown_field. participants replaces the whole set (people left out stop being asked) and privacy changes who sees the answers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dailybot.api.checkins.updateConfig({ uuid: 'c4e8a2f6-1b3d-4c5e-9f7a-0d2b4e6a8c13', reminders_max_count: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Check-in UUID. |
+| `name` | `string` | No | Check-in name. |
+| `schedule` | `object` | No | When the check-in runs. |
+| `participants` | `object` | No | Replaces the whole participant set. |
+| `privacy` | `string` | No | Who sees the answers, such as everyone. |
+| `reminders_max_count` | `number` | No | Most reminders sent per run. |
+| `report_channels` | `string[]` | No | Report channel ids; replaces the current set (at most 3). |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="participants full type">
+
+```text
+{
+  user_uuids?: string[],
+  team_uuids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

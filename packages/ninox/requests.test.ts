@@ -23,15 +23,18 @@ import {
 const API_KEY = 'ninox-workspace-key';
 const WORKSPACE = 'abcdefghijkl';
 
-function makeContext() {
+function makeContext({
+	options = {} as NinoxPluginOptions,
+	savedWorkspace = null as string | null,
+} = {}) {
 	return {
 		key: API_KEY,
 		authType: 'api_key' as const,
-		options: {} as NinoxPluginOptions,
+		options,
 		tenantId: 'default',
 		log: async () => undefined,
 		db: {},
-		keys: {},
+		keys: { get_workspace_id: async () => savedWorkspace },
 		_http: {},
 	};
 }
@@ -47,7 +50,11 @@ async function capture(
 	endpoint: Endpoint,
 	input: unknown,
 	body: unknown,
-	{ status = 200, contentType = 'application/json' } = {},
+	{
+		status = 200,
+		contentType = 'application/json',
+		context = makeContext(),
+	} = {},
 ): Promise<{ result: unknown; url: string; init: RequestInit }> {
 	const original = globalThis.fetch;
 	let url = '';
@@ -62,7 +69,7 @@ async function capture(
 	}) as typeof fetch;
 
 	try {
-		const result = await endpoint(makeContext() as never, input);
+		const result = await endpoint(context as never, input);
 		if (!url) throw new Error('no request was made');
 		return { result, url, init };
 	} finally {
@@ -95,6 +102,147 @@ describe('request shape', () => {
 		await expect(
 			endpoints.workspace.get(makeContext() as never, { workspaceId: 'short' }),
 		).rejects.toThrow(/12-character/);
+	});
+});
+
+describe('workspace id', () => {
+	it('uses the workspace saved with the connection when the input has none', async () => {
+		const { url } = await capture(endpoints.modules.list, {}, modules, {
+			context: makeContext({ savedWorkspace: WORKSPACE }),
+		});
+
+		expect(url).toBe(
+			`https://go.ninox.com/api/v1/workspace/${WORKSPACE}/modules`,
+		);
+	});
+
+	it('prefers the plugin option over the saved workspace', async () => {
+		const { url } = await capture(endpoints.workspace.get, {}, workspace, {
+			context: makeContext({
+				options: { workspaceId: 'optionspace1' },
+				savedWorkspace: WORKSPACE,
+			}),
+		});
+
+		expect(url).toBe('https://go.ninox.com/api/v1/workspace/optionspace1');
+	});
+
+	it('prefers the input over the plugin option and the saved workspace', async () => {
+		const { url } = await capture(
+			endpoints.workspace.get,
+			{ workspaceId: 'inputspace12' },
+			workspace,
+			{
+				context: makeContext({
+					options: { workspaceId: 'optionspace1' },
+					savedWorkspace: WORKSPACE,
+				}),
+			},
+		);
+
+		expect(url).toBe('https://go.ninox.com/api/v1/workspace/inputspace12');
+	});
+
+	it('skips a blank plugin option and uses the saved workspace', async () => {
+		const { url } = await capture(endpoints.workspace.get, {}, workspace, {
+			context: makeContext({
+				options: { workspaceId: '  ' },
+				savedWorkspace: WORKSPACE,
+			}),
+		});
+
+		expect(url).toBe(`https://go.ninox.com/api/v1/workspace/${WORKSPACE}`);
+	});
+
+	it('trims a saved workspace id', async () => {
+		const { url } = await capture(endpoints.workspace.get, {}, workspace, {
+			context: makeContext({ savedWorkspace: ` ${WORKSPACE} ` }),
+		});
+
+		expect(url).toBe(`https://go.ninox.com/api/v1/workspace/${WORKSPACE}`);
+	});
+
+	it('refuses a malformed option before sending it, without echoing it', async () => {
+		const error = await endpoints.modules
+			.list(
+				makeContext({ options: { workspaceId: 'short-secretish' } }) as never,
+				{},
+			)
+			.catch((caught: unknown) => caught); // unknown: a rejection reason has no static type
+
+		expect(String(error)).toContain('in the plugin options');
+		expect(String(error)).not.toContain('short-secretish');
+	});
+
+	it('refuses a pasted address saved with the connection', async () => {
+		await expect(
+			endpoints.workspace.get(
+				makeContext({
+					savedWorkspace: 'https://go.ninox.com/abcdefghijkl/mnopqrstuvwx/home',
+				}) as never,
+				{},
+			),
+		).rejects.toThrow(/saved with the connection/);
+	});
+
+	it('says where to find the workspace id when there is no key store', async () => {
+		const context = { ...makeContext(), keys: undefined };
+		await expect(endpoints.workspace.get(context as never, {})).rejects.toThrow(
+			/second one/,
+		);
+	});
+
+	it('says where to find the workspace id when none is known', async () => {
+		await expect(
+			endpoints.workspace.get(makeContext() as never, {}),
+		).rejects.toThrow(/second one/);
+	});
+
+	it('explains the orchestrator 401 an organization id gets', async () => {
+		const error = await capture(
+			endpoints.workspace.get,
+			{ workspaceId: 'coztxoprk9es' },
+			'Workspace orchestrator error',
+			{ status: 401, contentType: 'text/plain' },
+		).catch((caught: unknown) => caught); // unknown: a rejection reason has no static type
+
+		expect(String(error)).toContain('Workspace orchestrator error');
+		expect(String(error)).toContain('second id in the Ninox address bar');
+		// Corsair's runtime quotes only the body's message to the agent.
+		const said = asRecord(asRecord(asRecord(error)?.body)?.error)?.message;
+		expect(String(said)).toContain('second id in the Ninox address bar');
+		expect(String(said).length).toBeLessThanOrEqual(200);
+	});
+
+	it('explains the 401 for a key made in another workspace', async () => {
+		const error = await capture(
+			endpoints.records.list,
+			{ workspaceId: WORKSPACE, moduleName: 'CRM', tableName: 'Contacts' },
+			{
+				error: {
+					message: `This API key is not authorized for workspace '${WORKSPACE}'`,
+				},
+			},
+			{ status: 401 },
+		).catch((caught: unknown) => caught); // unknown: a rejection reason has no static type
+
+		const said = asRecord(asRecord(asRecord(error)?.body)?.error)?.message;
+		expect(String(said)).toContain(
+			'works only in the workspace it was created in',
+		);
+		expect(String(said).length).toBeLessThanOrEqual(200);
+	});
+
+	it('reads the auth layer’s invalid-key message and adds no workspace hint', async () => {
+		const error = await capture(
+			endpoints.workspace.get,
+			{ workspaceId: WORKSPACE },
+			{ message: 'Invalid API key', error: 'Unauthorized', statusCode: 401 },
+			{ status: 401 },
+		).catch((caught: unknown) => caught); // unknown: a rejection reason has no static type
+
+		expect(String(error)).toContain('Invalid API key');
+		expect(String(error)).not.toContain('address bar');
 	});
 });
 
@@ -699,6 +847,7 @@ describe('ninox plugin definition', () => {
 		const plugin = ninox();
 		expect(plugin.id).toBe('ninox');
 		expect(plugin.options?.authType).toBe('api_key');
+		expect(plugin.authConfig?.api_key?.account).toEqual(['workspace_id']);
 		expect(plugin.webhooks).toEqual({});
 		expect(
 			plugin.pluginWebhookMatcher?.({ headers: {}, body: {} } as never),

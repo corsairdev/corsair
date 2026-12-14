@@ -1,0 +1,567 @@
+---
+title: "Microsoft To Do API: Attachments"
+sidebarTitle: "Attachments"
+description: "Microsoft To Do API reference for Attachments: 12 `microsofttodo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft To Do API reference](/plugins/microsofttodo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`attachments.create`
+
+Create taskFileAttachment.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsofttodo.api.attachments.create({
+	todoTaskListId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	todoTaskId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	'@odata.type': '#microsoft.graph.taskFileAttachment',
+	name: 'Launch checklist',
+	contentBytes: 'AQID',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `todoTaskListId` | `string` | Yes | The unique identifier of todoTaskList |
+| `todoTaskId` | `string` | Yes | The unique identifier of todoTask |
+| `@odata.type` | `#microsoft.graph.taskFileAttachment` | Yes | — |
+| `name` | `string` | Yes | — |
+| `contentBytes` | `string` | Yes | Base64-encoded attachment bytes. |
+| `contentType` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for an entity. Read-only. |
+| `@odata.type` | `string & string \| null` | No | — |
+| `contentType` | `string \| null \| null` | No | The MIME type. |
+| `lastModifiedDateTime` | `string \| null \| null` | No | The Timestamp type represents date and time information using ISO 8601 format and is always in UTC time. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z. |
+| `name` | `string \| null \| null` | No | The display name of the attachment. This doesn't need to be the actual file name. |
+| `size` | `number \| null` | No | The length of the attachment in bytes. |
+
+
+
+---
+
+## createForUser
+
+`attachments.createForUser`
+
+Create new navigation property to attachments for users.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsofttodo.api.attachments.createForUser({
+	userId: 'f8cdef31-a31e-4b4a-93e4-5f571e91255a',
+	todoTaskListId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	todoTaskId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	'@odata.type': '#microsoft.graph.taskFileAttachment',
+	name: 'Launch checklist',
+	contentBytes: 'AQID',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | The unique identifier of user |
+| `todoTaskListId` | `string` | Yes | The unique identifier of todoTaskList |
+| `todoTaskId` | `string` | Yes | The unique identifier of todoTask |
+| `@odata.type` | `#microsoft.graph.taskFileAttachment` | Yes | — |
+| `name` | `string` | Yes | — |
+| `contentBytes` | `string` | Yes | Base64-encoded attachment bytes. |
+| `contentType` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for an entity. Read-only. |
+| `@odata.type` | `string & string \| null` | No | — |
+| `contentType` | `string \| null \| null` | No | The MIME type. |
+| `lastModifiedDateTime` | `string \| null \| null` | No | The Timestamp type represents date and time information using ISO 8601 format and is always in UTC time. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z. |
+| `name` | `string \| null \| null` | No | The display name of the attachment. This doesn't need to be the actual file name. |
+| `size` | `number \| null` | No | The length of the attachment in bytes. |
+
+
+
+---
+
+## createUploadSession
+
+`attachments.createUploadSession`
+
+Invoke action createUploadSession.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsofttodo.api.attachments.createUploadSession({
+	todoTaskListId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	todoTaskId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	attachmentInfo: { attachmentType: 'file', name: 'Launch checklist', size: 4194304 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `todoTaskListId` | `string` | Yes | The unique identifier of todoTaskList |
+| `todoTaskId` | `string` | Yes | The unique identifier of todoTask |
+| `attachmentInfo` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="attachmentInfo full type">
+
+```text
+{
+  attachmentType: file,
+  name: string,
+  size: number,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expirationDateTime` | `string \| null \| null` | No | The date and time in UTC that the upload session expires. The complete file must be uploaded before this expiration time is reached. Each fragment uploaded during the session extends the expiration time. |
+| `nextExpectedRanges` | `(string \| null)[] \| null` | No | A collection of byte ranges that the server is missing for the file. These ranges are zero indexed and of the format 'start-end' (for example '0-26' to indicate the first 27 bytes of the file). When uploading files as Outlook attachments, instead of a collection of ranges, this property always indicates a single value '&#123;start&#125;', the location in the file where the next upload should begin. |
+| `uploadUrl` | `string \| null \| null` | No | The URL endpoint that accepts PUT requests for byte ranges of the file. |
+| `@odata.type` | `string \| null` | No | — |
+
+
+
+---
+
+## createUploadSessionForUser
+
+`attachments.createUploadSessionForUser`
+
+Invoke action createUploadSession.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsofttodo.api.attachments.createUploadSessionForUser({
+	userId: 'f8cdef31-a31e-4b4a-93e4-5f571e91255a',
+	todoTaskListId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	todoTaskId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	attachmentInfo: { attachmentType: 'file', name: 'Launch checklist', size: 4194304 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | The unique identifier of user |
+| `todoTaskListId` | `string` | Yes | The unique identifier of todoTaskList |
+| `todoTaskId` | `string` | Yes | The unique identifier of todoTask |
+| `attachmentInfo` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="attachmentInfo full type">
+
+```text
+{
+  attachmentType: file,
+  name: string,
+  size: number,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expirationDateTime` | `string \| null \| null` | No | The date and time in UTC that the upload session expires. The complete file must be uploaded before this expiration time is reached. Each fragment uploaded during the session extends the expiration time. |
+| `nextExpectedRanges` | `(string \| null)[] \| null` | No | A collection of byte ranges that the server is missing for the file. These ranges are zero indexed and of the format 'start-end' (for example '0-26' to indicate the first 27 bytes of the file). When uploading files as Outlook attachments, instead of a collection of ranges, this property always indicates a single value '&#123;start&#125;', the location in the file where the next upload should begin. |
+| `uploadUrl` | `string \| null \| null` | No | The URL endpoint that accepts PUT requests for byte ranges of the file. |
+| `@odata.type` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`attachments.delete`
+
+Delete taskFileAttachment.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsofttodo.api.attachments.delete({ todoTaskListId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', todoTaskId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', attachmentBaseId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `todoTaskListId` | `string` | Yes | The unique identifier of todoTaskList |
+| `todoTaskId` | `string` | Yes | The unique identifier of todoTask |
+| `attachmentBaseId` | `string` | Yes | The unique identifier of attachmentBase |
+| `ifMatch` | `string` | No | ETag |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MicrosoftTodo accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteForUser
+
+`attachments.deleteForUser`
+
+Delete navigation property attachments for users.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsofttodo.api.attachments.deleteForUser({
+	userId: 'f8cdef31-a31e-4b4a-93e4-5f571e91255a',
+	todoTaskListId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	todoTaskId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	attachmentBaseId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | The unique identifier of user |
+| `todoTaskListId` | `string` | Yes | The unique identifier of todoTaskList |
+| `todoTaskId` | `string` | Yes | The unique identifier of todoTask |
+| `attachmentBaseId` | `string` | Yes | The unique identifier of attachmentBase |
+| `ifMatch` | `string` | No | ETag |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MicrosoftTodo accepted the call; it answered with no body. |
+
+
+
+---
+
+## download
+
+`attachments.download`
+
+Download the file content of a task attachment.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsofttodo.api.attachments.download({ todoTaskListId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', todoTaskId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', attachmentBaseId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `todoTaskListId` | `string` | Yes | The unique identifier of todoTaskList |
+| `todoTaskId` | `string` | Yes | The unique identifier of todoTask |
+| `attachmentBaseId` | `string` | Yes | The unique identifier of attachmentBase |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## downloadForUser
+
+`attachments.downloadForUser`
+
+Download the file content of a task attachment.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsofttodo.api.attachments.downloadForUser({
+	userId: 'f8cdef31-a31e-4b4a-93e4-5f571e91255a',
+	todoTaskListId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	todoTaskId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	attachmentBaseId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | The unique identifier of user |
+| `todoTaskListId` | `string` | Yes | The unique identifier of todoTaskList |
+| `todoTaskId` | `string` | Yes | The unique identifier of todoTask |
+| `attachmentBaseId` | `string` | Yes | The unique identifier of attachmentBase |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`attachments.get`
+
+Get taskFileAttachment.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsofttodo.api.attachments.get({ todoTaskListId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', todoTaskId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', attachmentBaseId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `todoTaskListId` | `string` | Yes | The unique identifier of todoTaskList |
+| `todoTaskId` | `string` | Yes | The unique identifier of todoTask |
+| `attachmentBaseId` | `string` | Yes | The unique identifier of attachmentBase |
+| `select` | `string[]` | No | Select properties to be returned |
+| `expand` | `string[]` | No | Expand related entities |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for an entity. Read-only. |
+| `@odata.type` | `string & string \| null` | No | — |
+| `contentType` | `string \| null \| null` | No | The MIME type. |
+| `lastModifiedDateTime` | `string \| null \| null` | No | The Timestamp type represents date and time information using ISO 8601 format and is always in UTC time. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z. |
+| `name` | `string \| null \| null` | No | The display name of the attachment. This doesn't need to be the actual file name. |
+| `size` | `number \| null` | No | The length of the attachment in bytes. |
+
+
+
+---
+
+## getForUser
+
+`attachments.getForUser`
+
+Get attachments from users.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsofttodo.api.attachments.getForUser({
+	userId: 'f8cdef31-a31e-4b4a-93e4-5f571e91255a',
+	todoTaskListId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	todoTaskId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	attachmentBaseId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | The unique identifier of user |
+| `todoTaskListId` | `string` | Yes | The unique identifier of todoTaskList |
+| `todoTaskId` | `string` | Yes | The unique identifier of todoTask |
+| `attachmentBaseId` | `string` | Yes | The unique identifier of attachmentBase |
+| `select` | `string[]` | No | Select properties to be returned |
+| `expand` | `string[]` | No | Expand related entities |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for an entity. Read-only. |
+| `@odata.type` | `string & string \| null` | No | — |
+| `contentType` | `string \| null \| null` | No | The MIME type. |
+| `lastModifiedDateTime` | `string \| null \| null` | No | The Timestamp type represents date and time information using ISO 8601 format and is always in UTC time. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z. |
+| `name` | `string \| null \| null` | No | The display name of the attachment. This doesn't need to be the actual file name. |
+| `size` | `number \| null` | No | The length of the attachment in bytes. |
+
+
+
+---
+
+## list
+
+`attachments.list`
+
+List taskFileAttachments.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsofttodo.api.attachments.list({ todoTaskListId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', todoTaskId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `todoTaskListId` | `string` | Yes | The unique identifier of todoTaskList |
+| `todoTaskId` | `string` | Yes | The unique identifier of todoTask |
+| `top` | `number` | No | Show only the first n items |
+| `skip` | `number` | No | Skip the first n items |
+| `search` | `string` | No | Search items by search phrases |
+| `filter` | `string` | No | Filter items by property values |
+| `count` | `boolean` | No | Include count of items |
+| `orderby` | `string[]` | No | Order items by property values |
+| `select` | `string[]` | No | Select properties to be returned |
+| `expand` | `string[]` | No | Expand related entities |
+| `nextLink` | `string` | No | Pass the @odata.nextLink returned by this collection to continue the same request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.count` | `number \| null \| null` | No | — |
+| `@odata.nextLink` | `string \| null \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  @odata.type?: string & string | null,
+  contentType?: string | null | null,
+  lastModifiedDateTime?: string | null | null,
+  name?: string | null | null,
+  size?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForUser
+
+`attachments.listForUser`
+
+Get attachments from users.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsofttodo.api.attachments.listForUser({ userId: 'f8cdef31-a31e-4b4a-93e4-5f571e91255a', todoTaskListId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', todoTaskId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | The unique identifier of user |
+| `todoTaskListId` | `string` | Yes | The unique identifier of todoTaskList |
+| `todoTaskId` | `string` | Yes | The unique identifier of todoTask |
+| `top` | `number` | No | Show only the first n items |
+| `skip` | `number` | No | Skip the first n items |
+| `search` | `string` | No | Search items by search phrases |
+| `filter` | `string` | No | Filter items by property values |
+| `count` | `boolean` | No | Include count of items |
+| `orderby` | `string[]` | No | Order items by property values |
+| `select` | `string[]` | No | Select properties to be returned |
+| `expand` | `string[]` | No | Expand related entities |
+| `nextLink` | `string` | No | Pass the @odata.nextLink returned by this collection to continue the same request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.count` | `number \| null \| null` | No | — |
+| `@odata.nextLink` | `string \| null \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  @odata.type?: string & string | null,
+  contentType?: string | null | null,
+  lastModifiedDateTime?: string | null | null,
+  name?: string | null | null,
+  size?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,565 @@
+---
+title: "Mailgun API: Domains"
+sidebarTitle: "Domains"
+description: "Mailgun API reference for Domains: 6 `mailgun.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mailgun API reference](/plugins/mailgun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`domains.create`
+
+Create a domain (POST /v4/domains).
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.domains.create({ name: 'hard bounce rate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archive_to` | `string` | No | If set to a URL, then each successfully delivered message will be submitted in an HTTP POST request to the URL. The Content-Type of the POST requests is application/mime and the request body is exactly what the recipient SMTP server received. |
+| `dkim_host_name` | `string` | No | Set the DKIM host name for the domain that is being created. Note, the value must be a valid domain name, and can be the domain name being created or the root domain. This parameter cannot be used in conjunction with force_dkim_authority or force_root_dkim_host. |
+| `dkim_key_size` | `string` | No | The size of the new domain's DKIM key. Shall be either 1024 or 2048. |
+| `dkim_selector` | `string` | No | Explicitly set the value of the DKIM selector for the domain being created. If the domain key does not already exist, one will be created. The selector must be a valid atom per RFC2822. e.g valid value `foobar`, invalid value `foo.bar` https://datatracker.ietf.org/doc/html/rfc2822#section-3.2.4 |
+| `encrypt_incoming_message` | `boolean` | No | Enable encrypting incoming messages for the given domain. This cannot be altered via API after being set for security purposes. Reach out to Support to disable if necessary. Default to false |
+| `force_dkim_authority` | `boolean` | No | If set to true, the domain will be the DKIM authority for itself even if the root domain is registered on the same mailgun account. If set to false, the domain will have the same DKIM authority as the root domain registered on the same mailgun account. Default to false. |
+| `force_root_dkim_host` | `boolean` | No | If set to true, the root domain will be the DKIM Host for the domain being created even if the root domain itself is not registered with Mailgun. The domain being created will still need to pass domain verification with valid spf records for the domain and valid DKIM record for the root domain. This does not effect the smtp mail-from host for the domain being created. The mail-from host will remain the domain name being created, not the root domain. |
+| `wildcard` | `boolean` | No | Allows domain to accept inbound messages received on subdomains that have MX records pointed to Mailgun. Default is false. |
+| `name` | `string` | Yes | The name of the new domain |
+| `pool_id` | `string` | No | Requested IP Pool to be assigned to the domain at creation. |
+| `ips` | `string` | No | An optional, comma-separated list of IP addresses to be assigned to this domain. If not specified, all dedicated IP addresses on the account will be assigned. If the request cannot be fulfilled (e.g. a requested IP is not assigned to the account, etc), a 400 will be returned. |
+| `require_tls` | `boolean` | No | If set to true, this requires messages for the domain only be sent over a TLS connection. If a TLS connection cannot be established, Mailgun will not deliver the message. If set to false, Mailgun will still try and upgrade the connection, but if Mailgun cannot, the message will be delivered over a plaintext SMTP connection. The default value is false. |
+| `skip_verification` | `boolean` | No | If set to true, the certificate and hostname will not be verified when trying to establish a TLS connection and Mailgun will accept any certificate during delivery of a message. If set to false, Mailgun will verify the certificate and hostname. If either one can not be verified, a TLS connection will not be established. The default value is false. |
+| `spam_action` | `string` | No | Disabled, block or tag. Default to disabled. If disabled, no spam filtering will occur for inbound messages. If block, inbound spam messages will not be delivered. If tag, inbound messages will be tagged with a spam header. See Spam Filter. |
+| `smtp_password` | `string` | No | Password for SMTP authentication |
+| `use_automatic_sender_security` | `boolean` | No | Enable Automatic Sender Security. This requires setting DNS CNAME entries for DKIM keys instead of a TXT record. Defaults to false. |
+| `webhooks_redact_pii` | `boolean` | No | If set to true, Personally Identifiable Information (PII) will be redacted from the payload of any webhook posted for this domain |
+| `web_prefix` | `string` | No | Sets your open, click and unsubscribe URLs domain name prefix. Links rewritten or added by Mailgun in your emails will look like &lt;web_scheme&gt;://&lt;web_prefix&gt;.&lt;domain_name&gt;/... Default to email |
+| `web_scheme` | `string` | No | Sets your open, click and unsubscribe URLs to use http or https. Value either `http` or `https`. Defaults to http. In order for https to work, you must have a valid cert created for your domain. See Domain Tracking for TLS cert generation. |
+| `message_ttl` | `number` | No | Specifies the time-to-live (TTL) in seconds for retrieving both incoming and outgoing messages. The maximum TTL value is determined by your subscription plan. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+| `domain` | `object \| null` | No | Details of the newly created domain |
+| `receiving_dns_records` | `object[] \| null` | No | List of DNS records required for receiving emails |
+| `sending_dns_records` | `object[] \| null` | No | List of DNS records required for sending emails |
+
+<AccordionGroup>
+<Accordion title="domain full type">
+
+```text
+{
+  archive_to?: string | null,
+  created_at?: string | null,
+  id?: string | null,
+  is_disabled?: boolean | null,
+  name?: string | null,
+  require_tls?: boolean | null,
+  skip_verification?: boolean | null,
+  smtp_login?: string | null,
+  smtp_password?: string | null,
+  spam_action?: string | null,
+  subaccount_id?: string | null,
+  state?: string | null,
+  type?: string | null,
+  tracking_host?: string | null,
+  use_automatic_sender_security?: boolean | null,
+  webhooks_redact_pii?: boolean | null,
+  web_prefix?: string | null,
+  web_scheme?: string | null,
+  wildcard?: boolean | null,
+  disabled?: {
+    code?: string | null,
+    note?: string | null,
+    permanently?: boolean | null,
+    reason?: string | null,
+    until?: string | null
+  } | null | null,
+  encrypt_incoming_message?: boolean | null,
+  message_ttl?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="receiving_dns_records full type">
+
+```text
+(
+  {
+    is_active?: boolean | null,
+    cached?: string[] | null,
+    name?: string | null,
+    priority?: string | null,
+    record_type?: string | null,
+    valid?: string | null,
+    value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="sending_dns_records full type">
+
+```text
+(
+  {
+    is_active?: boolean | null,
+    cached?: string[] | null,
+    name?: string | null,
+    priority?: string | null,
+    record_type?: string | null,
+    valid?: string | null,
+    value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`domains.delete`
+
+Delete a domain (DELETE /v3/domains/&#123;name&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailgun.api.domains.delete({ name: 'hard bounce rate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the domain to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+
+
+
+---
+
+## get
+
+`domains.get`
+
+Get domain details (GET /v4/domains/&#123;name&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.domains.get({ name: 'hard bounce rate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the domain you want to fetch |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `object \| null` | No | Domain details |
+| `receiving_dns_records` | `object[] \| null` | No | List of DNS records required for receiving emails |
+| `sending_dns_records` | `object[] \| null` | No | List of DNS records required for sending emails |
+
+<AccordionGroup>
+<Accordion title="domain full type">
+
+```text
+{
+  archive_to?: string | null,
+  created_at?: string | null,
+  id?: string | null,
+  is_disabled?: boolean | null,
+  name?: string | null,
+  require_tls?: boolean | null,
+  skip_verification?: boolean | null,
+  smtp_login?: string | null,
+  smtp_password?: string | null,
+  spam_action?: string | null,
+  subaccount_id?: string | null,
+  state?: string | null,
+  type?: string | null,
+  tracking_host?: string | null,
+  use_automatic_sender_security?: boolean | null,
+  webhooks_redact_pii?: boolean | null,
+  web_prefix?: string | null,
+  web_scheme?: string | null,
+  wildcard?: boolean | null,
+  disabled?: {
+    code?: string | null,
+    note?: string | null,
+    permanently?: boolean | null,
+    reason?: string | null,
+    until?: string | null
+  } | null | null,
+  encrypt_incoming_message?: boolean | null,
+  message_ttl?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="receiving_dns_records full type">
+
+```text
+(
+  {
+    is_active?: boolean | null,
+    cached?: string[] | null,
+    name?: string | null,
+    priority?: string | null,
+    record_type?: string | null,
+    valid?: string | null,
+    value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="sending_dns_records full type">
+
+```text
+(
+  {
+    is_active?: boolean | null,
+    cached?: string[] | null,
+    name?: string | null,
+    priority?: string | null,
+    record_type?: string | null,
+    valid?: string | null,
+    value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`domains.list`
+
+Get domains (GET /v4/domains).
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.domains.list({ limit: 20, skip: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Max count of items. Max: 1000. Default: 100 |
+| `skip` | `number` | No | Get the list of items starting at the nth element. Default: 0 |
+| `state` | `string` | No | Get only domains with a specific state. Can be either active, unverified or disabled. |
+| `sort` | `string` | No | Valid sort options are `name` which defaults to asc order, `name:asc`, or `name:desc`. If sorting is not specified domains are returned in reverse creation date order. |
+| `authority` | `string` | No | Get only domains with a specific authority. If state is specified then only state filtering will be proceed |
+| `search` | `string` | No | Search domains by the given partial or complete name. Does not support wildcards |
+| `include_subaccounts` | `boolean` | No | Search on every domain that belongs to any subaccounts under this account. Default to false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | Total number of domains |
+| `items` | `object[] \| null` | No | List of domains |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  archive_to?: string | null,
+  created_at?: string | null,
+  id?: string | null,
+  is_disabled?: boolean | null,
+  name?: string | null,
+  require_tls?: boolean | null,
+  skip_verification?: boolean | null,
+  smtp_login?: string | null,
+  smtp_password?: string | null,
+  spam_action?: string | null,
+  subaccount_id?: string | null,
+  state?: string | null,
+  type?: string | null,
+  tracking_host?: string | null,
+  use_automatic_sender_security?: boolean | null,
+  webhooks_redact_pii?: boolean | null,
+  web_prefix?: string | null,
+  web_scheme?: string | null,
+  wildcard?: boolean | null,
+  disabled?: {
+    code?: string | null,
+    note?: string | null,
+    permanently?: boolean | null,
+    reason?: string | null,
+    until?: string | null
+  } | null | null,
+  encrypt_incoming_message?: boolean | null,
+  message_ttl?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`domains.update`
+
+Update domain (PUT /v4/domains/&#123;name&#125;).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailgun.api.domains.update({ name: 'hard bounce rate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the domain you want to update |
+| `archive_to` | `string` | No | If set to a URL, then each successfully delivered message will be submitted in an HTTP POST request to the URL. The Content-Type of the POST requests is application/mime and the request body is exactly what the recipient SMTP server received. |
+| `mailfrom_host` | `string` | No | The hostname to update to. Must be in lower case |
+| `message_ttl` | `number` | No | Specifies the time-to-live (TTL) in seconds for retrieving both incoming and outgoing messages. The maximum TTL value is determined by your subscription plan. |
+| `require_tls` | `boolean` | No | If set to true, this requires messages for the domain only be sent over a TLS connection. If a TLS connection cannot be established, Mailgun will not deliver the message. If set to false, Mailgun will still try and upgrade the connection, but if Mailgun cannot, the message will be delivered over a plaintext SMTP connection. The default value is false. |
+| `skip_verification` | `boolean` | No | If set to true, the certificate and hostname will not be verified when trying to establish a TLS connection and Mailgun will accept any certificate during delivery of a message. If set to false, Mailgun will verify the certificate and hostname. If either one can not be verified, a TLS connection will not be established. The default value is false. |
+| `smtp_password` | `string` | No | Updates the domain's SMTP credentials with the given string |
+| `spam_action` | `string` | No | Updates the domain's spam action. Valid values are 'disabled', 'tag', and 'block' |
+| `use_automatic_sender_security` | `boolean` | No | Enable or disable Automatic Sender Security. If enabled, requires setting DNS CNAME entries for DKIM keys instead of a TXT record. Domain must be reverified after changing this field. Defaults to false |
+| `webhooks_redact_pii` | `boolean` | No | If set to true, Personally Identifiable Information (PII) will be redacted from the payload of any webhook posted for this domain |
+| `web_scheme` | `string` | No | Updates your open, click and unsubscribe URLs to use http or https. Value either `http` or `https`. Defaults to http. In order for https to work, you must have a valid cert created for your domain. See Domain Tracking for TLS cert generation. |
+| `web_prefix` | `string` | No | This updates the web prefix used for a domain's tracking features. Must be a valid atom. Nothing will be updated if omitted. This impacts click, open, and unsubscribe tracking features. Note: Updating the web prefix for a domain will require also updating the domain's DNS to include the CNAME record to match. For example, if you set the web prefix to `zed` for the domain `my-domain.com`, the corresponding CNAME `zed.my-domain.com` will need to be created in your domain's dns zone. |
+| `wildcard` | `boolean` | No | Updates the domain's wildcard status with the given boolean |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Success message |
+| `domain` | `object \| null` | No | Domain object |
+| `receiving_dns_records` | `object[] \| null` | No | List of DNS records required for receiving emails |
+| `sending_dns_records` | `object[] \| null` | No | List of DNS records required for sending emails |
+
+<AccordionGroup>
+<Accordion title="domain full type">
+
+```text
+{
+  archive_to?: string | null,
+  created_at?: string | null,
+  id?: string | null,
+  is_disabled?: boolean | null,
+  name?: string | null,
+  require_tls?: boolean | null,
+  skip_verification?: boolean | null,
+  smtp_login?: string | null,
+  smtp_password?: string | null,
+  spam_action?: string | null,
+  subaccount_id?: string | null,
+  state?: string | null,
+  type?: string | null,
+  tracking_host?: string | null,
+  use_automatic_sender_security?: boolean | null,
+  webhooks_redact_pii?: boolean | null,
+  web_prefix?: string | null,
+  web_scheme?: string | null,
+  wildcard?: boolean | null,
+  disabled?: {
+    code?: string | null,
+    note?: string | null,
+    permanently?: boolean | null,
+    reason?: string | null,
+    until?: string | null
+  } | null | null,
+  encrypt_incoming_message?: boolean | null,
+  message_ttl?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="receiving_dns_records full type">
+
+```text
+(
+  {
+    is_active?: boolean | null,
+    cached?: string[] | null,
+    name?: string | null,
+    priority?: string | null,
+    record_type?: string | null,
+    valid?: string | null,
+    value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="sending_dns_records full type">
+
+```text
+(
+  {
+    is_active?: boolean | null,
+    cached?: string[] | null,
+    name?: string | null,
+    priority?: string | null,
+    record_type?: string | null,
+    valid?: string | null,
+    value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verify
+
+`domains.verify`
+
+Verify Domain (PUT /v4/domains/&#123;name&#125;/verify).
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.domains.verify({ name: 'hard bounce rate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the domain you want to verify |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+| `domain` | `object \| null` | No | Domain record information |
+| `sending_dns_records` | `object[] \| null` | No | List of DNS records required for sending emails |
+| `receiving_dns_records` | `object[] \| null` | No | List of DNS records required for receiving emails |
+
+<AccordionGroup>
+<Accordion title="domain full type">
+
+```text
+{
+  archive_to?: string | null,
+  created_at?: string | null,
+  id?: string | null,
+  is_disabled?: boolean | null,
+  name?: string | null,
+  require_tls?: boolean | null,
+  skip_verification?: boolean | null,
+  smtp_login?: string | null,
+  smtp_password?: string | null,
+  spam_action?: string | null,
+  subaccount_id?: string | null,
+  state?: string | null,
+  type?: string | null,
+  tracking_host?: string | null,
+  use_automatic_sender_security?: boolean | null,
+  webhooks_redact_pii?: boolean | null,
+  web_prefix?: string | null,
+  web_scheme?: string | null,
+  wildcard?: boolean | null,
+  disabled?: {
+    code?: string | null,
+    note?: string | null,
+    permanently?: boolean | null,
+    reason?: string | null,
+    until?: string | null
+  } | null | null,
+  encrypt_incoming_message?: boolean | null,
+  message_ttl?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="sending_dns_records full type">
+
+```text
+(
+  {
+    is_active?: boolean | null,
+    cached?: string[] | null,
+    name?: string | null,
+    priority?: string | null,
+    record_type?: string | null,
+    valid?: string | null,
+    value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="receiving_dns_records full type">
+
+```text
+(
+  {
+    is_active?: boolean | null,
+    cached?: string[] | null,
+    name?: string | null,
+    priority?: string | null,
+    record_type?: string | null,
+    valid?: string | null,
+    value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

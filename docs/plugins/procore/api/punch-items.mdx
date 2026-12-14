@@ -1,0 +1,2148 @@
+---
+title: "Procore API: Punch Items"
+sidebarTitle: "Punch Items"
+description: "Procore API reference for Punch Items: 13 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAttachmentsTo
+
+`punchItems.addAttachmentsTo`
+
+Add Attachments to Punch Item Uploading images To upload images you must upload the entire payload as `multipart/form-data` content-type and specify each parameter as form-data together with `attachments[]` as files.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.punchItems.addAttachmentsTo({
+	id: 1,
+	project_id: 6778,
+	attachments: [{ base64: 'JVBERi0xLjQK', contentType: 'application/pdf', filename: 'attachment.pdf' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | ID of the Punch Item |
+| `project_id` | `number` | Yes | ID of the project |
+| `attachments` | `object[]` | Yes | Punch Item Assignment attachments. To upload attachments you must upload the entire payload as `multipart/form-data` content-type and specify each parameter as form-data together with `attachments[]` as files. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `filename` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## create
+
+`punchItems.create`
+
+Create Punch Item. Create a new Punch Item in a Project. Uploading images To upload images you must upload the entire payload as `multipart/form-data` content-type and specify each parameter as form-data together with `punch_item[images][]` as files. Needs approval: it can email the people named in distribution_member_ids.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.punchItems.create({
+	project_id: 449476,
+	punch_item: { name: 'My Updated Item' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `run_configurable_validations` | `boolean` | No | If true, validations are run for the corresponding Configurable Field Set. |
+| `project_id` | `number` | Yes | Project ID to which the Punch Item belongs to |
+| `punch_item` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="punch_item full type">
+
+```text
+{
+  description?: string,
+  due?: string,
+  name: string,
+  schedule_risk?: ml_low | ml_medium | ml_high,
+  position?: number,
+  priority?: string,
+  private?: boolean,
+  status?: open | closed,
+  date_initiated?: string,
+  schedule_impact?: string,
+  schedule_impact_days?: number,
+  reference?: string,
+  cost_code_id?: number,
+  cost_impact?: string,
+  cost_impact_amount?: number,
+  trade_id?: number,
+  category_id?: number | null,
+  custom_status_id?: number | null,
+  punch_item_type_id?: number,
+  login_information_ids?: number[],
+  distribution_member_ids?: number[],
+  punch_item_manager_id?: number,
+  final_approver_id?: number,
+  location_id?: number,
+  mt_location?: string[],
+  workflow_status?: draft | initiated | in_dispute | work_required | ready_for_review | work_not_accepted | ready_to_close | not_accepted_by_creator | closed,
+  drawing_revision_ids?: number[],
+  file_version_ids?: number[],
+  form_ids?: number[],
+  image_ids?: number[],
+  upload_ids?: string[],
+  prostore_file_ids?: number[],
+  custom_field_%{
+    custom_field_definition_id
+  }?: string | number | boolean | number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `ball_in_court` | `object[] \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `closed_at` | `string \| number \| null` | No | — |
+| `deleted_at` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `due_date` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `schedule_risk` | `string \| number \| null` | No | — |
+| `schedule_risk_reason` | `string \| number \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `priority` | `string \| number \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `date_initiated` | `string \| number \| null` | No | — |
+| `schedule_impact` | `string \| null` | No | — |
+| `schedule_impact_days` | `number \| string \| null` | No | — |
+| `reference` | `string \| number \| null` | No | — |
+| `cost_impact` | `string \| null` | No | — |
+| `cost_impact_amount` | `number \| string \| null` | No | — |
+| `can_email` | `boolean \| null` | No | — |
+| `drawing_ids` | `(number \| string)[] \| null` | No | — |
+| `current_drawing_revision_ids` | `(number \| string)[] \| null` | No | — |
+| `distribution_members` | `object[] \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `trade` | `object \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `closed_by` | `object \| null` | No | — |
+| `punch_item_manager` | `object \| null` | No | — |
+| `final_approver` | `object \| null` | No | — |
+| `punch_item_type` | `object \| null` | No | — |
+| `category` | `object \| null` | No | — |
+| `cost_code` | `object \| null` | No | — |
+| `assignments` | `object[] \| null` | No | — |
+| `rich_text_description` | `string \| number \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `images` | `object[] \| null` | No | — |
+| `web_images` | `object[] \| null` | No | — |
+| `workflow_status` | `string \| null` | No | — |
+| `custom_status` | `object \| null` | No | — |
+| `download_all_attachments_uuid` | `string \| number \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ball_in_court full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  locale?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  id?: number | string | null,
+  body?: string | number | null,
+  creator?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null
+  } | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="distribution_members full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null,
+  company_name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  node_name?: string | number | null,
+  parent_id?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trade full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  active?: boolean | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  login?: string | number | null,
+  company_name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="closed_by full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  login?: string | number | null,
+  company_name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="punch_item_manager full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  login?: string | number | null,
+  company_name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="final_approver full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  login?: string | number | null,
+  company_name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="punch_item_type full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="category full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  active?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="cost_code full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignments full type">
+
+```text
+{
+  id?: number | string | null,
+  approved?: boolean | null,
+  comment?: string | number | null,
+  notified_at?: string | number | null,
+  ready_for_review_at?: string | number | null,
+  work_not_accepted_at?: string | number | null,
+  formatted_status?: string | number | null,
+  updated_at?: string | number | null,
+  login_information?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null,
+    active?: boolean | null
+  } | null,
+  attachments?: {
+    id?: number | string | null,
+    url?: string | number | null,
+    filename?: string | number | null,
+    viewable?: boolean | null,
+    can_be_viewed?: boolean | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | number | null,
+  filename?: string | number | null,
+  viewable_document_id?: number | string | null,
+  attached_to_item_id?: number | string | null | null,
+  attached_to_item_type?: string | number | null | null,
+  viewer_url?: string | number | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="images full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | number | null,
+  filename?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="web_images full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | number | null,
+  filename?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_status full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  default?: boolean | null,
+  is_active?: boolean | null,
+  legacy_workflow_status?: string | null | null,
+  global_status?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: string | number | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: number | string | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createComment
+
+`punchItems.createComment`
+
+Create Punch Item Comment. Create a new Punch Item Comment in a Project.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.punchItems.createComment({
+	id: 213899,
+	project_id: 6778,
+	comment: { body: 'Punch item body' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | ID of the Punch Item |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `comment` | `object` | Yes | — |
+| `attachments` | `string[]` | No | Attachments. To upload attachments you must upload the entire payload as `multipart/form-data` content-type and specify each parameter as form-data together with `attachments[]` as files. |
+
+<AccordionGroup>
+<Accordion title="comment full type">
+
+```text
+{
+  body: string,
+  document_management_document_revision_ids?: string[],
+  prostore_file_ids?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `body` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  url?: string | number | null,
+  filename?: string | number | null,
+  thumbnail_url?: string | number | null,
+  viewable_document_id?: number | string | null,
+  attached_to_item_id?: number | string | null | null,
+  attached_to_item_type?: string | number | null | null,
+  viewer_url?: string | number | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  login?: string | number | null,
+  company_name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`punchItems.delete`
+
+Delete Punch Item. Delete a specific Punch Item. Takes `id`, `project_id`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.punchItems.delete({ id: 213899, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | ID of the Punch Item |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`punchItems.get`
+
+Show Punch Item. Return detailed information about a specific Punch Item in a Project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.punchItems.get({ id: 213899, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | ID of the Punch Item |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `include_deleted` | `boolean` | No | Returns deleted items when set to true |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `ball_in_court` | `object[] \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `closed_at` | `string \| number \| null` | No | — |
+| `deleted_at` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `due_date` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `schedule_risk` | `string \| number \| null` | No | — |
+| `schedule_risk_reason` | `string \| number \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `priority` | `string \| number \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `date_initiated` | `string \| number \| null` | No | — |
+| `schedule_impact` | `string \| null` | No | — |
+| `schedule_impact_days` | `number \| string \| null` | No | — |
+| `reference` | `string \| number \| null` | No | — |
+| `cost_impact` | `string \| null` | No | — |
+| `cost_impact_amount` | `number \| string \| null` | No | — |
+| `can_email` | `boolean \| null` | No | — |
+| `drawing_ids` | `(number \| string)[] \| null` | No | — |
+| `current_drawing_revision_ids` | `(number \| string)[] \| null` | No | — |
+| `distribution_members` | `object[] \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `trade` | `object \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `closed_by` | `object \| null` | No | — |
+| `punch_item_manager` | `object \| null` | No | — |
+| `final_approver` | `object \| null` | No | — |
+| `punch_item_type` | `object \| null` | No | — |
+| `category` | `object \| null` | No | — |
+| `cost_code` | `object \| null` | No | — |
+| `assignments` | `object[] \| null` | No | — |
+| `rich_text_description` | `string \| number \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `images` | `object[] \| null` | No | — |
+| `web_images` | `object[] \| null` | No | — |
+| `workflow_status` | `string \| null` | No | — |
+| `custom_status` | `object \| null` | No | — |
+| `download_all_attachments_uuid` | `string \| number \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ball_in_court full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  locale?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  id?: number | string | null,
+  body?: string | number | null,
+  creator?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null
+  } | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="distribution_members full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null,
+  company_name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  node_name?: string | number | null,
+  parent_id?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trade full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  active?: boolean | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  login?: string | number | null,
+  company_name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="closed_by full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  login?: string | number | null,
+  company_name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="punch_item_manager full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  login?: string | number | null,
+  company_name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="final_approver full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  login?: string | number | null,
+  company_name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="punch_item_type full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="category full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  active?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="cost_code full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignments full type">
+
+```text
+{
+  id?: number | string | null,
+  approved?: boolean | null,
+  comment?: string | number | null,
+  notified_at?: string | number | null,
+  ready_for_review_at?: string | number | null,
+  work_not_accepted_at?: string | number | null,
+  formatted_status?: string | number | null,
+  updated_at?: string | number | null,
+  login_information?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null,
+    active?: boolean | null
+  } | null,
+  attachments?: {
+    id?: number | string | null,
+    url?: string | number | null,
+    filename?: string | number | null,
+    viewable?: boolean | null,
+    can_be_viewed?: boolean | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | number | null,
+  filename?: string | number | null,
+  viewable_document_id?: number | string | null,
+  attached_to_item_id?: number | string | null | null,
+  attached_to_item_type?: string | number | null | null,
+  viewer_url?: string | number | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="images full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | number | null,
+  filename?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="web_images full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | number | null,
+  filename?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_status full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  default?: boolean | null,
+  is_active?: boolean | null,
+  legacy_workflow_status?: string | null | null,
+  global_status?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: string | number | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: number | string | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`punchItems.list`
+
+List Punch Items. Return a list of all Punch Items for a specified Project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.punchItems.list({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `id \| position \| name \| due \| created_at \| closed_at \| description \| priority \| workflow_status \| location_name \| punch_item_type_name \| reference \| status_text \| trade_name \| category_name \| custom_status \| closed_by \| created_by \| final_approver \| punch_item_manager` | No | Field to sort the returned Punch Items by. Direction (asc/desc) can be controlled by the presence or absence of '-' before the sort parameter, for example sort=name for A-Z or sort=-created_at for newest first. Sorting by category_name orders by the assigned Category name; uncategorized Punch Items sort together as a single group. Sorting by custom_status orders alphabetically by the status name each Punch Item displays, translated for the requesting user's locale; a Punch Item without an assigned custom status sorts under its company default status name for its workflow_status. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  status?: open | closed | pending,
+  priority?: low | medium | high,
+  punch_item_type_id?: number,
+  location_id?: number[],
+  include_sublocations?: boolean,
+  approver_login_information_id?: number,
+  vendor_id?: number,
+  assignee_response?: boolean,
+  trade_id?: number,
+  category_id?: string[],
+  id?: number[],
+  query?: string,
+  updated_at?: string,
+  created_at?: string,
+  failed_items_by_operation_id?: number,
+  error_category?: string | string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  ball_in_court?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    locale?: string | number | null
+  }[] | null,
+  closed_at?: string | number | null,
+  cost_impact?: string | null,
+  cost_impact_amount?: string | number | null,
+  created_at?: string | number | null,
+  deleted_at?: string | number | null,
+  description?: string | number | null,
+  due_date?: string | number | null,
+  name?: string | number | null,
+  reference?: string | number | null,
+  schedule_impact?: string | null,
+  schedule_impact_days?: number | string | null,
+  schedule_risk?: string | null,
+  schedule_risk_reason?: string | number | null,
+  schedule_risk_confidence?: number | string | null,
+  schedule_risk_probability?: number | string | null,
+  position?: number | string | null,
+  priority?: string | number | null,
+  private?: boolean | null,
+  status?: string | null,
+  has_resolved_responses?: boolean | null,
+  has_unresolved_responses?: boolean | null,
+  updated_at?: string | number | null,
+  location?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    node_name?: string | number | null,
+    parent_id?: number | string | null | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    code?: string | number | null | null,
+    location_drawing_metadata?: {
+      drawing_revision_id?: number | string | null,
+      extracted_location_hierarchy_id?: number | string | null | null,
+      x?: number | string | null | null,
+      y?: number | string | null | null,
+      w?: number | string | null | null,
+      h?: number | string | null | null,
+      ml_generated_node_id?: number | string | null | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      overridden?: boolean | null,
+      boundary_coordinates?: {
+        x?: number | string | null,
+        y?: number | string | null
+      }[] | null,
+      zoom_x?: number | string | null | null,
+      zoom_y?: number | string | null | null,
+      dpi?: number | string | null | null,
+      drawing_png_file_id?: string | number | null | null,
+      drawing_png_url?: string | number | null | null
+    } | null | null
+  } | null | null,
+  trade?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    active?: boolean | null,
+    updated_at?: string | number | null
+  } | null | null,
+  created_by?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    locale?: string | number | null,
+    company_name?: string | number | null | null
+  } | null | null,
+  closed_by?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    locale?: string | number | null,
+    company_name?: string | number | null | null
+  } | null | null,
+  punch_item_manager?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    locale?: string | number | null,
+    company_name?: string | number | null | null
+  } | null,
+  final_approver?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    locale?: string | number | null,
+    company_name?: string | number | null | null
+  } | null,
+  punch_item_type?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  category?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    active?: boolean | null
+  } | null | null,
+  cost_code?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  assignments?: {
+    id?: number | string | null,
+    approved?: boolean | null,
+    comment?: string | number | null,
+    login_information_id?: number | string | null,
+    login_information_name?: string | number | null,
+    login_information?: {
+      id?: number | string | null,
+      login?: string | number | null,
+      name?: string | number | null
+    } | null,
+    attachments?: {
+      id?: number | string | null,
+      url?: string | number | null,
+      filename?: string | number | null
+    }[] | null,
+    vendor?: {
+      id?: number | string | null,
+      name?: string | number | null
+    } | null,
+    notified_at?: string | number | null,
+    responded_at?: string | number | null,
+    status?: string | number | null,
+    manager_accepted_at?: string | number | null,
+    user_name?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  asset_ids?: (string | number)[] | null,
+  assignees?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  workflow_status?: string | null,
+  custom_status_id?: number | string | null | null,
+  custom_status?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    default?: boolean | null,
+    is_active?: boolean | null,
+    legacy_workflow_status?: string | null | null,
+    global_status?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null
+  } | null | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: string | number | null,
+      variant?: string | number | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: number | string | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: {
+        id?: number | string | null,
+        label?: string | number | null
+      } | null,
+      variant?: string | number | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: {
+        id?: number | string | null,
+        label?: string | number | null
+      }[] | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActivities
+
+`punchItems.listActivities`
+
+List Punch Item Activities. Returns a list of all Punch Item Activities for a specified Punch Item.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.punchItems.listActivities({ id: 213899, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | ID of the Punch Item |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  assignee?: {
+    id?: number | string | null,
+    approved?: boolean | null,
+    comment?: string | number | null,
+    login_information_id?: number | string | null,
+    login_information_name?: string | number | null,
+    login_information?: {
+      id?: number | string | null,
+      login?: string | number | null,
+      name?: string | number | null
+    } | null,
+    attachments?: {
+      id?: number | string | null,
+      url?: string | number | null,
+      filename?: string | number | null
+    }[] | null,
+    vendor?: {
+      id?: number | string | null,
+      name?: string | number | null
+    } | null,
+    notified_at?: string | number | null,
+    responded_at?: string | number | null,
+    manager_accepted_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  attachments?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    url?: string | number | null,
+    filename?: string | number | null,
+    thumbnail_url?: string | number | null
+  }[] | null,
+  comment?: string | number | null,
+  created_at?: string | number | null,
+  created_by?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    login?: string | number | null,
+    locale?: string | number | null
+  } | null,
+  global_status?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null | null,
+  status?: string | number | null,
+  type?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDefaultDistribution
+
+`punchItems.listDefaultDistribution`
+
+List Punch Item Default Distribution List. Returns a collection of Default Distribution Members for a given Punch Item.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.punchItems.listDefaultDistribution({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDeleted
+
+`punchItems.listDeleted`
+
+List Deleted Punch Items. Return an array of Deleted Punch objects for a specified Project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.punchItems.listDeleted({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `sort` | `id \| position \| name \| due \| created_at \| closed_at \| description \| priority \| workflow_status \| location_name \| punch_item_type_name \| reference \| status_text \| trade_name \| category_name \| custom_status \| closed_by \| created_by \| final_approver \| punch_item_manager` | No | Field to sort the returned Punch Items by. Direction (asc/desc) can be controlled by the presence or absence of '-' before the sort parameter, for example sort=name for A-Z or sort=-created_at for newest first. Sorting by category_name orders by the assigned Category name; uncategorized Punch Items sort together as a single group. Sorting by custom_status orders alphabetically by the status name each Punch Item displays, translated for the requesting user's locale; a Punch Item without an assigned custom status sorts under its company default status name for its workflow_status. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  category_id?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `ball_in_court` | `object[] \| null` | No | — |
+| `closed_at` | `string \| number \| null` | No | — |
+| `cost_impact` | `string \| null` | No | — |
+| `cost_impact_amount` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `deleted_at` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `due_date` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `reference` | `string \| number \| null` | No | — |
+| `schedule_impact` | `string \| null` | No | — |
+| `schedule_impact_days` | `number \| string \| null` | No | — |
+| `schedule_risk` | `string \| null` | No | — |
+| `schedule_risk_reason` | `string \| number \| null` | No | — |
+| `schedule_risk_confidence` | `number \| string \| null` | No | — |
+| `schedule_risk_probability` | `number \| string \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `priority` | `string \| number \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `has_resolved_responses` | `boolean \| null` | No | — |
+| `has_unresolved_responses` | `boolean \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `trade` | `object \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `closed_by` | `object \| null` | No | — |
+| `punch_item_manager` | `object \| null` | No | — |
+| `final_approver` | `object \| null` | No | — |
+| `punch_item_type` | `object \| null` | No | — |
+| `category` | `object \| null` | No | — |
+| `cost_code` | `object \| null` | No | — |
+| `assignments` | `object[] \| null` | No | — |
+| `asset_ids` | `(string \| number)[] \| null` | No | — |
+| `assignees` | `object[] \| null` | No | — |
+| `workflow_status` | `string \| null` | No | — |
+| `custom_status_id` | `number \| string \| null \| null` | No | — |
+| `custom_status` | `object \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ball_in_court full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  locale?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  node_name?: string | number | null,
+  parent_id?: number | string | null | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  code?: string | number | null | null,
+  location_drawing_metadata?: {
+    drawing_revision_id?: number | string | null,
+    extracted_location_hierarchy_id?: number | string | null | null,
+    x?: number | string | null | null,
+    y?: number | string | null | null,
+    w?: number | string | null | null,
+    h?: number | string | null | null,
+    ml_generated_node_id?: number | string | null | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    overridden?: boolean | null,
+    boundary_coordinates?: {
+      x?: number | string | null,
+      y?: number | string | null
+    }[] | null,
+    zoom_x?: number | string | null | null,
+    zoom_y?: number | string | null | null,
+    dpi?: number | string | null | null,
+    drawing_png_file_id?: string | number | null | null,
+    drawing_png_url?: string | number | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="trade full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  active?: boolean | null,
+  updated_at?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  locale?: string | number | null,
+  company_name?: string | number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="closed_by full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  locale?: string | number | null,
+  company_name?: string | number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="punch_item_manager full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  locale?: string | number | null,
+  company_name?: string | number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="final_approver full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  locale?: string | number | null,
+  company_name?: string | number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="punch_item_type full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="category full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  active?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="cost_code full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignments full type">
+
+```text
+{
+  id?: number | string | null,
+  approved?: boolean | null,
+  comment?: string | number | null,
+  login_information_id?: number | string | null,
+  login_information_name?: string | number | null,
+  login_information?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null
+  } | null,
+  attachments?: {
+    id?: number | string | null,
+    url?: string | number | null,
+    filename?: string | number | null
+  }[] | null,
+  vendor?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  notified_at?: string | number | null,
+  responded_at?: string | number | null,
+  status?: string | number | null,
+  manager_accepted_at?: string | number | null,
+  user_name?: string | number | null,
+  updated_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="assignees full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_status full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  default?: boolean | null,
+  is_active?: boolean | null,
+  legacy_workflow_status?: string | null | null,
+  global_status?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: string | number | null,
+    variant?: string | number | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: number | string | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    } | null,
+    variant?: string | number | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendEmail
+
+`punchItems.sendEmail`
+
+Send Punch Item Email. Send an email for a Punch Item in a Project. Needs approval: it can email the people named in bcc_distribution_ids, cc_distribution_ids, distribution_ids.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.punchItems.sendEmail({ id: 213899, subject: 'Description of email' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | ID of the Punch Item |
+| `subject` | `string` | No | Email Subject |
+| `body` | `string` | No | Email Body |
+| `distribution_ids` | `number[]` | No | — |
+| `cc_distribution_ids` | `number[]` | No | — |
+| `bcc_distribution_ids` | `number[]` | No | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## sendUnsent
+
+`punchItems.sendUnsent`
+
+Send unsent Punch Items. Sends email notifications for unsent Punch Items. Needs approval: its action (send) notifies people, moves money, changes access or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.punchItems.sendUnsent({ project_id: 449476 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | ID of the Project |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## sendUnsentEmails
+
+`punchItems.sendUnsentEmails`
+
+Send all unsent Punch Item emails in a Project. Takes `project_id`; optional `punch_ids`, `recipient`. Needs approval: its action (send) notifies people, moves money, changes access or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.punchItems.sendUnsentEmails({ project_id: 6778, recipient: 'manager' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `punch_ids` | `number[]` | No | — |
+| `recipient` | `assignee \| manager` | No | Recipient role |
+
+
+
+**Output:** `any`
+
+
+---
+
+## update
+
+`punchItems.update`
+
+Update Punch Item. Update a specific Punch Item in a Project. Uploading images To upload images, upload the entire payload as `multipart/form-data` and include the images using `punch_item[images][]` as files, or alternatively provide Upload IDs using `punch_item[upload_ids][]`. Needs approval: it can email the people named in distribution_member_ids.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.punchItems.update({
+	id: 213899,
+	project_id: 449476,
+	punch_item: { name: 'My Updated Item' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | ID of the Punch Item |
+| `run_configurable_validations` | `boolean` | No | If true, validations are run for the corresponding Configurable Field Set. |
+| `project_id` | `number` | Yes | Project ID to which the Punch Item belongs to |
+| `punch_item` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="punch_item full type">
+
+```text
+{
+  description?: string,
+  due?: string,
+  name: string,
+  schedule_risk?: ml_low | ml_medium | ml_high,
+  position?: number,
+  priority?: string,
+  private?: boolean,
+  status?: open | closed,
+  date_initiated?: string,
+  schedule_impact?: string,
+  schedule_impact_days?: number,
+  reference?: string,
+  cost_impact?: string,
+  cost_impact_amount?: number,
+  trade_id?: number,
+  category_id?: number | null,
+  custom_status_id?: number | null,
+  punch_item_type_id?: number,
+  login_information_ids?: number[],
+  distribution_member_ids?: number[],
+  punch_item_manager_id?: number,
+  final_approver_id?: number,
+  location_id?: number,
+  mt_location?: string[],
+  workflow_status?: draft | initiated | in_dispute | work_required | ready_for_review | work_not_accepted | ready_to_close | not_accepted_by_creator | closed,
+  drawing_revision_ids?: number[],
+  file_version_ids?: number[],
+  form_ids?: number[],
+  image_ids?: number[],
+  upload_ids?: string[],
+  prostore_file_ids?: number[],
+  custom_field_%{
+    custom_field_definition_id
+  }?: string | number | boolean | number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `ball_in_court` | `object[] \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `closed_at` | `string \| number \| null` | No | — |
+| `deleted_at` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `due_date` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `schedule_risk` | `string \| number \| null` | No | — |
+| `schedule_risk_reason` | `string \| number \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `priority` | `string \| number \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `date_initiated` | `string \| number \| null` | No | — |
+| `schedule_impact` | `string \| null` | No | — |
+| `schedule_impact_days` | `number \| string \| null` | No | — |
+| `reference` | `string \| number \| null` | No | — |
+| `cost_impact` | `string \| null` | No | — |
+| `cost_impact_amount` | `number \| string \| null` | No | — |
+| `can_email` | `boolean \| null` | No | — |
+| `drawing_ids` | `(number \| string)[] \| null` | No | — |
+| `current_drawing_revision_ids` | `(number \| string)[] \| null` | No | — |
+| `distribution_members` | `object[] \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `trade` | `object \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `closed_by` | `object \| null` | No | — |
+| `punch_item_manager` | `object \| null` | No | — |
+| `final_approver` | `object \| null` | No | — |
+| `punch_item_type` | `object \| null` | No | — |
+| `category` | `object \| null` | No | — |
+| `cost_code` | `object \| null` | No | — |
+| `assignments` | `object[] \| null` | No | — |
+| `rich_text_description` | `string \| number \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `images` | `object[] \| null` | No | — |
+| `web_images` | `object[] \| null` | No | — |
+| `workflow_status` | `string \| null` | No | — |
+| `custom_status` | `object \| null` | No | — |
+| `download_all_attachments_uuid` | `string \| number \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ball_in_court full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  locale?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  id?: number | string | null,
+  body?: string | number | null,
+  creator?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null
+  } | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="distribution_members full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null,
+  company_name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  node_name?: string | number | null,
+  parent_id?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trade full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  active?: boolean | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  login?: string | number | null,
+  company_name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="closed_by full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  login?: string | number | null,
+  company_name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="punch_item_manager full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  login?: string | number | null,
+  company_name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="final_approver full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  login?: string | number | null,
+  company_name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="punch_item_type full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="category full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  active?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="cost_code full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignments full type">
+
+```text
+{
+  id?: number | string | null,
+  approved?: boolean | null,
+  comment?: string | number | null,
+  notified_at?: string | number | null,
+  ready_for_review_at?: string | number | null,
+  work_not_accepted_at?: string | number | null,
+  formatted_status?: string | number | null,
+  updated_at?: string | number | null,
+  login_information?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null,
+    active?: boolean | null
+  } | null,
+  attachments?: {
+    id?: number | string | null,
+    url?: string | number | null,
+    filename?: string | number | null,
+    viewable?: boolean | null,
+    can_be_viewed?: boolean | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | number | null,
+  filename?: string | number | null,
+  viewable_document_id?: number | string | null,
+  attached_to_item_id?: number | string | null | null,
+  attached_to_item_type?: string | number | null | null,
+  viewer_url?: string | number | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="images full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | number | null,
+  filename?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="web_images full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | number | null,
+  filename?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_status full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  default?: boolean | null,
+  is_active?: boolean | null,
+  legacy_workflow_status?: string | null | null,
+  global_status?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: string | number | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: number | string | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

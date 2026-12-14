@@ -1,0 +1,186 @@
+---
+title: "Crustdata API: Employee Reviews"
+sidebarTitle: "Employee Reviews"
+description: "Crustdata API reference for Employee Reviews: 1 `crustdata.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Crustdata API reference](/plugins/crustdata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## enrich
+
+`employeeReviews.enrich`
+
+Enrich a company with employee review data.
+
+**Risk:** `read`
+
+```ts
+await corsair.crustdata.api.employeeReviews.enrich({ crustdata_company_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crustdata_company_id` | `number` | Yes | Crustdata internal company identifier. Use `POST /company/identify` or `POST /company/search` if you only have a domain, name, or profile URL. |
+| `fields` | `string[] \| string` | No | Response paths to return, such as `overall_rating` or `reviews.pros`. A section name such as `reviews` returns the whole section. Send a list or a comma-separated string. Leave it out to get the full record. An unknown path returns `400` with `Invalid fields: <path>` and the valid paths in `metadata[0].available_fields`. Sending `return_fields` instead returns `400`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crustdata_company_id` | `number \| null` | No | Crustdata internal company identifier. |
+| `company_name` | `string \| null \| null` | No | Legal or display name of the company. |
+| `website` | `string \| null \| null` | No | Primary company website as published on the employee review profile. |
+| `logo_url` | `string \| null \| null` | No | URL of the company logo image. |
+| `headquarters` | `string \| null \| null` | No | Headquarters location as a free-form "City, Country" string. |
+| `company_size` | `string \| null \| null` | No | Employee count range (bucketed). Values are free-form ranges like "1001 to 5000 Employees" or "10000+ Employees". |
+| `company_type` | `string \| null \| null` | No | Ownership/legal type. Common values include "Company - Public", "Company - Private", and "Nonprofit". |
+| `revenue` | `string \| null \| null` | No | Revenue range (bucketed), formatted as USD strings like "$5 to $10 billion (USD)" or "$10+ billion (USD)". |
+| `stock_ticker` | `string \| null \| null` | No | Stock ticker symbol for publicly traded companies. |
+| `founded_year` | `number \| null \| null` | No | Year the company was founded. |
+| `active_status` | `string \| null \| null` | No | Whether the underlying employee review profile is currently active. Commonly `ACTIVE` or `INACTIVE`. |
+| `approval_status` | `string \| null \| null` | No | Moderation/approval status of the profile. Commonly `APPROVED`. |
+| `description` | `string \| null \| null` | No | Company description as published on the employee review profile. |
+| `mission` | `string \| null \| null` | No | Company mission statement as published on the profile. |
+| `glassdoor_profile_url` | `string \| null \| null` | No | URL of the employee review profile page on the source site. |
+| `company_ceo` | `object \| null` | No | CEO information including approval rating and ratings count. |
+| `primary_industry` | `object \| null` | No | Primary industry classification (industry name + sector). |
+| `review_count` | `number \| null \| null` | No | Total number of employee reviews indexed for the company. |
+| `salary_count` | `number \| null \| null` | No | Total number of salary reports indexed for the company. |
+| `interview_count` | `number \| null \| null` | No | Total number of interview reports indexed for the company. |
+| `benefit_count` | `number \| null \| null` | No | Total number of benefit reports indexed for the company. |
+| `photo_count` | `number \| null \| null` | No | Total number of company photos indexed. |
+| `global_job_count` | `number \| null \| null` | No | Total number of open job listings indexed across all locations. |
+| `overall_rating` | `object \| null` | No | Overall rating summary with average and star distribution counts. |
+| `culture_and_values_rating` | `number \| null \| null` | No | Average Culture & Values rating, on a 1.0–5.0 scale. |
+| `diversity_and_inclusion_rating` | `number \| null \| null` | No | Average Diversity & Inclusion rating, on a 1.0–5.0 scale. |
+| `work_life_balance_rating` | `number \| null \| null` | No | Average Work/Life Balance rating, on a 1.0–5.0 scale. |
+| `senior_management_rating` | `number \| null \| null` | No | Average Senior Management rating, on a 1.0–5.0 scale. |
+| `compensation_and_benefits_rating` | `number \| null \| null` | No | Average Compensation & Benefits rating, on a 1.0–5.0 scale. |
+| `career_opportunities_rating` | `number \| null \| null` | No | Average Career Opportunities rating, on a 1.0–5.0 scale. |
+| `recommend_to_friend_rating` | `number \| null \| null` | No | Share of reviewers who would recommend the company to a friend, expressed as a ratio between 0.0 and 1.0. |
+| `business_outlook_rating` | `number \| null \| null` | No | Share of reviewers with a positive business outlook, expressed as a ratio between 0.0 and 1.0. |
+| `office_locations` | `object[] \| null` | No | List of office locations with city, state, country, and geo coordinates. |
+| `awards` | `object[] \| null` | No | List of company awards with award name, source, and year. |
+| `reviews` | `object[] \| null` | No | Individual employee reviews — summary, pros/cons, advice, category star ratings, reviewer role and tenure, and sentiment enums. |
+| `metadata` | `object \| null` | No | Record metadata and refresh timestamps. |
+
+<AccordionGroup>
+<Accordion title="company_ceo full type">
+
+```text
+{
+  award_display_name?: string | null | null,
+  award_time_period?: string | null | null,
+  profile_picture_url?: string | null | null,
+  name?: string | null | null,
+  title?: string | null | null,
+  ceo_rating?: number | null | null,
+  ceo_ratings_count?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="primary_industry full type">
+
+```text
+{
+  name?: string | null | null,
+  sector_name?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="overall_rating full type">
+
+```text
+{
+  rating?: number | null | null,
+  total_count?: number | null | null,
+  rating_1_count?: number | null | null,
+  rating_2_count?: number | null | null,
+  rating_3_count?: number | null | null,
+  rating_4_count?: number | null | null,
+  rating_5_count?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="office_locations full type">
+
+```text
+{
+  city_name?: string | null | null,
+  city_long_name?: string | null | null,
+  state?: string | null | null,
+  country?: string | null | null,
+  continent_name?: string | null | null,
+  address_line1?: string | null | null,
+  address_line2?: string | null | null,
+  zip_code?: string | null | null,
+  latitude?: number | null | null,
+  longitude?: number | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="awards full type">
+
+```text
+{
+  name?: string | null | null,
+  source?: string | null | null,
+  year?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="reviews full type">
+
+```text
+{
+  id?: number | null | null,
+  summary?: string | null | null,
+  pros?: string | null | null,
+  cons?: string | null | null,
+  advice?: string | null | null,
+  reviewer_job_title?: string | null | null,
+  reviewer_location_city?: string | null | null,
+  reviewer_employment_status?: string | null | null,
+  is_current_job?: string | null | null,
+  length_of_employment?: string | null | null,
+  review_date?: string | null | null,
+  overall_rating?: number | null | null,
+  career_opportunities_rating?: number | null | null,
+  compensation_and_benefits_rating?: number | null | null,
+  culture_and_values_rating?: number | null | null,
+  diversity_and_inclusion_rating?: number | null | null,
+  work_life_balance_rating?: number | null | null,
+  senior_management_rating?: number | null | null,
+  business_outlook_rating?: string | null | null,
+  ceo_rating?: string | null | null,
+  recommend_to_friend_rating?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  last_scraped_at?: string | null | null,
+  rating_as_of_date?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

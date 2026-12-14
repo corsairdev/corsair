@@ -1,0 +1,110 @@
+---
+title: "Instantly API: Inbox Placement Reports"
+sidebarTitle: "Inbox Placement Reports"
+description: "Instantly API reference for Inbox Placement Reports: 2 `instantly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Instantly API reference](/plugins/instantly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`inboxPlacementReports.get`
+
+Get one blacklist and SpamAssassin report
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.inboxPlacementReports.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the requested item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the inbox placement report entry |
+| `timestamp_created` | `string \| null` | No | Timestamp when the inbox placement report was created |
+| `timestamp_created_date` | `string \| null` | No | Date when the inbox placement report was created |
+| `organization_id` | `string \| null` | No | Organization ID |
+| `test_id` | `string \| null` | No | Inbox Placement Test ID |
+| `domain_blacklist_count` | `number \| null` | No | Count of blacklists the domain is listed on |
+| `domain` | `string \| null` | No | Domain of the inbox placement report |
+| `domain_ip` | `string \| null` | No | IP address of the domain |
+| `domain_ip_blacklist_count` | `number \| null` | No | Count of blacklists the domain IP is listed on |
+| `spam_assassin_score` | `number \| null` | No | SpamAssassin score for the email, indicating spam likelihood |
+| `spam_assassin_report` | `Record<string, any> \| null` | No | Detailed SpamAssassin analysis report |
+| `blacklist_report` | `Record<string, any> \| null` | No | Detailed blacklist report for the domain or IP |
+
+
+
+---
+
+## list
+
+`inboxPlacementReports.list`
+
+List blacklist and SpamAssassin reports for inbox placement tests
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.inboxPlacementReports.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The number of items to return |
+| `starting_after` | `string` | No | The ID of the last item in the previous page - used for pagination. You can use the value of the `next_starting_after` field from the previous response. |
+| `test_id` | `string` | Yes | — |
+| `date_from` | `string` | No | — |
+| `date_to` | `string` | No | — |
+| `skip_spam_assassin_report` | `boolean` | No | Flag to skip including spam_assassin_report JSON |
+| `skip_blacklist_report` | `boolean` | No | Flag to skip including blacklist_report JSON |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next_starting_after` | `string \| null` | No | Pass as starting_after to get the next page; absent on the last page |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  timestamp_created?: string | null,
+  timestamp_created_date?: string | null,
+  organization_id?: string | null,
+  test_id?: string | null,
+  domain_blacklist_count?: number | null,
+  domain?: string | null,
+  domain_ip?: string | null,
+  domain_ip_blacklist_count?: number | null,
+  spam_assassin_score?: number | null,
+  spam_assassin_report?: Record<string, any> | null,
+  blacklist_report?: Record<string, any> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

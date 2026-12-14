@@ -1,0 +1,302 @@
+---
+title: "Digits API: Organization Entities"
+sidebarTitle: "Organization Entities"
+description: "Digits API reference for Organization Entities: 5 `digits.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Digits API reference](/plugins/digits/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`organizationEntities.create`
+
+Create a new entity within the organization. The entity object is created synchronously, but data provisioning (chart of accounts, etc.) completes asynchronously. Requires scope: `organization:sync`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digits.api.organizationEntities.create({ externalId: 'example', name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string` | Yes | Caller-assigned ID for idempotency. |
+| `name` | `string` | Yes | Entity name. |
+| `coaTemplateId` | `string` | No | Optional chart of accounts template ID owned by the caller's organization. When set, this template takes precedence. When omitted, the organization's sole active template is used; if it has zero or multiple active templates, the Digits canonical template is used. |
+| `fiscalYearStartMonth` | `string` | No | Fiscal year start month (JAN-DEC). |
+| `timezone` | `string` | No | IANA timezone. |
+| `address` | `object` | No | Mailing address. |
+| `websiteUrl` | `string` | No | Website URL. |
+| `phoneNumber` | `string` | No | Phone number. |
+| `displayId` | `string` | No | Optional caller-assigned display ID (e.g., account number). |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  line1?: string,
+  line2?: string,
+  city?: string,
+  state?: string,
+  postalCode?: string,
+  country?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Entity's Digits-assigned ID. |
+| `externalId` | `string \| null` | No | Entity's caller-assigned ID. |
+| `name` | `string \| null` | No | Entity name. |
+| `organizationId` | `string \| null` | No | Parent organization's Digits-assigned ID. |
+| `organizationExternalId` | `string \| null` | No | Parent organization's caller-assigned ID. |
+| `fiscalYearStartMonth` | `string \| null` | No | Fiscal year start month (JAN-DEC). |
+| `timezone` | `string \| null` | No | IANA timezone. |
+| `address` | `object \| null` | No | Mailing address. |
+| `websiteUrl` | `string \| null` | No | Website URL. |
+| `phoneNumber` | `string \| null` | No | Phone number. |
+| `displayId` | `string \| null` | No | Optional caller-assigned display ID (e.g., account number). |
+| `emailAddress` | `string \| null` | No | Digits-generated address for forwarding vendor bills and invoices to this entity. Documents emailed here are ingested as bills. Read-only. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  line1?: string | null,
+  line2?: string | null,
+  city?: string | null,
+  state?: string | null,
+  postalCode?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`organizationEntities.delete`
+
+Delete an entity. Deleting an entity also removes all employee access bindings for that entity. Requires scope: `organization:sync`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digits.api.organizationEntities.delete({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Entity's Digits-assigned ID. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`organizationEntities.get`
+
+Get a single entity by its Digits-assigned ID. Requires an organization token. No OAuth scopes are required.
+
+**Risk:** `read`
+
+```ts
+await corsair.digits.api.organizationEntities.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Entity's Digits-assigned ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Entity's Digits-assigned ID. |
+| `externalId` | `string \| null` | No | Entity's caller-assigned ID. |
+| `name` | `string \| null` | No | Entity name. |
+| `organizationId` | `string \| null` | No | Parent organization's Digits-assigned ID. |
+| `organizationExternalId` | `string \| null` | No | Parent organization's caller-assigned ID. |
+| `fiscalYearStartMonth` | `string \| null` | No | Fiscal year start month (JAN-DEC). |
+| `timezone` | `string \| null` | No | IANA timezone. |
+| `address` | `object \| null` | No | Mailing address. |
+| `websiteUrl` | `string \| null` | No | Website URL. |
+| `phoneNumber` | `string \| null` | No | Phone number. |
+| `displayId` | `string \| null` | No | Optional caller-assigned display ID (e.g., account number). |
+| `emailAddress` | `string \| null` | No | Digits-generated address for forwarding vendor bills and invoices to this entity. Documents emailed here are ingested as bills. Read-only. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  line1?: string | null,
+  line2?: string | null,
+  city?: string | null,
+  state?: string | null,
+  postalCode?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`organizationEntities.list`
+
+List all entities in the organization. Requires an organization token. No OAuth scopes are required.
+
+**Risk:** `read`
+
+```ts
+await corsair.digits.api.organizationEntities.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The number of items to return per request. Default and max size is 100. |
+| `cursor` | `string` | No | Cursor for pagination. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `object[] \| null` | No | — |
+| `next` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entities full type">
+
+```text
+{
+  id?: string | null,
+  externalId?: string | null,
+  name?: string | null,
+  organizationId?: string | null,
+  organizationExternalId?: string | null,
+  fiscalYearStartMonth?: string | null,
+  timezone?: string | null,
+  address?: {
+    line1?: string | null,
+    line2?: string | null,
+    city?: string | null,
+    state?: string | null,
+    postalCode?: string | null,
+    country?: string | null
+  } | null,
+  websiteUrl?: string | null,
+  phoneNumber?: string | null,
+  displayId?: string | null,
+  emailAddress?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  cursor?: string | null,
+  more?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`organizationEntities.update`
+
+Update an entity owned by the organization. Only the fields present in the request are changed; omitted fields are left untouched. Requires scope: `organization:write`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digits.api.organizationEntities.update({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Entity's Digits-assigned ID. |
+| `name` | `string` | No | New display name. Omit to leave the name unchanged. Cannot be empty. Names longer than 70 characters are shortened. A name that violates the naming policy is rejected. |
+| `displayId` | `string` | No | New caller-assigned display ID (e.g., account number). Omit to leave it unchanged; send an empty string to clear it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Entity's Digits-assigned ID. |
+| `externalId` | `string \| null` | No | Entity's caller-assigned ID. |
+| `name` | `string \| null` | No | Entity name. |
+| `organizationId` | `string \| null` | No | Parent organization's Digits-assigned ID. |
+| `organizationExternalId` | `string \| null` | No | Parent organization's caller-assigned ID. |
+| `fiscalYearStartMonth` | `string \| null` | No | Fiscal year start month (JAN-DEC). |
+| `timezone` | `string \| null` | No | IANA timezone. |
+| `address` | `object \| null` | No | Mailing address. |
+| `websiteUrl` | `string \| null` | No | Website URL. |
+| `phoneNumber` | `string \| null` | No | Phone number. |
+| `displayId` | `string \| null` | No | Optional caller-assigned display ID (e.g., account number). |
+| `emailAddress` | `string \| null` | No | Digits-generated address for forwarding vendor bills and invoices to this entity. Documents emailed here are ingested as bills. Read-only. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  line1?: string | null,
+  line2?: string | null,
+  city?: string | null,
+  state?: string | null,
+  postalCode?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

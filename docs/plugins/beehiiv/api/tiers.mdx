@@ -1,0 +1,290 @@
+---
+title: "beehiiv API: Tiers"
+sidebarTitle: "Tiers"
+description: "beehiiv API reference for Tiers: 4 `beehiiv.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [beehiiv API reference](/plugins/beehiiv/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tiers.create`
+
+Create a tier &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: tiers:write&lt;/Badge&gt;.
+
+**Risk:** `write`
+
+```ts
+await corsair.beehiiv.api.tiers.create({ publicationId: 'pub_00000000-0000-0000-0000-000000000000', name: 'Weekly Digest' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `prices_attributes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="prices_attributes full type">
+
+```text
+{
+  currency: usd | aud | cad | eur | gbp | inr | brl | mxn | nzd | dkk,
+  amount_cents: number,
+  enabled?: boolean | null,
+  interval: month | quarter | year | one_time | donation,
+  interval_display?: string | null,
+  cta?: string | null,
+  features?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The subscription tier object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  description?: string | null | null,
+  stats?: {
+    active_subscriptions?: number | null
+  } | null | null,
+  prices?: {
+    id?: string | null | null,
+    currency?: string | null | null,
+    amount_cents?: number | null | null,
+    enabled?: boolean | null | null,
+    interval?: string | null | null,
+    denominator?: string | null | null,
+    cta?: string | null | null,
+    features?: string[] | null | null
+  }[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`tiers.get`
+
+Get tier &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: tiers:read&lt;/Badge&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.beehiiv.api.tiers.get({ publicationId: 'pub_00000000-0000-0000-0000-000000000000', tierId: 'tier_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `tierId` | `string` | Yes | The prefixed ID of the tier. |
+| `expand[]` | `(string \| null)[]` | No | Optional list of expandable objects.&lt;br&gt;`stats` - Returns statistics about the tier(s).&lt;br&gt;`prices` - Returns prices for the tier(s). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The subscription tier object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  description?: string | null | null,
+  stats?: {
+    active_subscriptions?: number | null
+  } | null | null,
+  prices?: {
+    id?: string | null | null,
+    currency?: string | null | null,
+    amount_cents?: number | null | null,
+    enabled?: boolean | null | null,
+    interval?: string | null | null,
+    denominator?: string | null | null,
+    cta?: string | null | null,
+    features?: string[] | null | null
+  }[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tiers.list`
+
+List tiers &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: tiers:read&lt;/Badge&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.beehiiv.api.tiers.list({ publicationId: 'pub_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `expand[]` | `(string \| null)[]` | No | Optional list of expandable objects.&lt;br&gt;`stats` - Returns statistics about the tier(s).&lt;br&gt;`prices` - Returns prices for the tier(s). |
+| `limit` | `number \| null` | No | A limit on the number of objects to be returned. The limit can range between 1 and 100, and the default is 10. |
+| `page` | `number \| null` | No | Pagination returns the results in pages. Each page contains the number of results specified by the `limit` (default: 10).&lt;br&gt;If not specified, results 1-10 from page 1 will be returned. |
+| `direction` | `asc \| desc \| null` | No | The direction of the request. Defaults to `asc`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `limit` | `number \| null` | No | The limit placed on the results. If no limit was specified in the request,this defaults to 10. |
+| `page` | `number \| null` | No | The page number the results are from. If no page was specified in the request, this defaults to page 1. |
+| `total_results` | `number \| null` | No | The total number of results from all pages. |
+| `total_pages` | `number \| null` | No | The total number of pages. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  description?: string | null | null,
+  stats?: {
+    active_subscriptions?: number | null
+  } | null | null,
+  prices?: {
+    id?: string | null | null,
+    currency?: string | null | null,
+    amount_cents?: number | null | null,
+    enabled?: boolean | null | null,
+    interval?: string | null | null,
+    denominator?: string | null | null,
+    cta?: string | null | null,
+    features?: string[] | null | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tiers.update`
+
+Update a tier &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: tiers:write&lt;/Badge&gt;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.beehiiv.api.tiers.update({ publicationId: 'pub_00000000-0000-0000-0000-000000000000', tierId: 'tier_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `tierId` | `string` | Yes | The prefixed ID of the tier. |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `prices_attributes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="prices_attributes full type">
+
+```text
+{
+  id: string,
+  currency: usd | aud | cad | eur | gbp | inr | brl | mxn | nzd | dkk,
+  amount_cents: number,
+  interval: month | quarter | year | one_time | donation,
+  interval_display?: string | null,
+  cta?: string | null,
+  features?: string[] | null,
+  delete?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The subscription tier object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  description?: string | null | null,
+  stats?: {
+    active_subscriptions?: number | null
+  } | null | null,
+  prices?: {
+    id?: string | null | null,
+    currency?: string | null | null,
+    amount_cents?: number | null | null,
+    enabled?: boolean | null | null,
+    interval?: string | null | null,
+    denominator?: string | null | null,
+    cta?: string | null | null,
+    features?: string[] | null | null
+  }[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

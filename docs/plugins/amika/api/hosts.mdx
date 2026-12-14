@@ -1,0 +1,533 @@
+---
+title: "Amika API: Hosts"
+sidebarTitle: "Hosts"
+description: "Amika API reference for Hosts: 7 `amika.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amika API reference](/plugins/amika/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkHealth
+
+`hosts.checkHealth`
+
+Checks whether a host's daemon is answering.
+
+**Risk:** `read`
+
+```ts
+await corsair.amika.api.hosts.checkHealth({ id: 'host_1b2c3d4e-5f60-4a7b-8c9d-0e1f2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `message` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## create
+
+`hosts.create`
+
+Registers a host for bring-your-own-compute. amika-hostd setup normally does this.
+
+**Risk:** `write`
+
+```ts
+await corsair.amika.api.hosts.create({ hostname: 'studio-mac', secret: 'replace-with-output-of-openssl-rand-hex-24' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hostname` | `string` | Yes | — |
+| `url` | `string \| null` | No | — |
+| `secret` | `string` | Yes | — |
+| `sizes` | `object` | No | — |
+| `capabilities` | `object \| null` | No | — |
+| `transport_mode` | `listen \| tunnel` | No | — |
+
+<AccordionGroup>
+<Accordion title="sizes full type">
+
+```text
+Record<string, {
+  vcpus: number,
+  memoryGib: number,
+  diskGib: number,
+  diskGrowOnly: boolean
+}>
+```
+</Accordion>
+
+<Accordion title="capabilities full type">
+
+```text
+{
+  runtimes: Record<string, {
+    kind: vm | container | host,
+    os: linux | macos,
+    arch?: string,
+    max_running?: number,
+    snapshots: boolean,
+    sizes: Record<string, {
+      vcpus: number,
+      memory_gib: number,
+      disk_gib: number,
+      disk_grow_only?: boolean
+    }>,
+    resources?: {
+      vcpus: number,
+      memory_gib: number,
+      disk_gib: number
+    },
+    ssh_user?: string
+  }>,
+  presets: Record<string, {
+    os: linux | macos,
+    default_runtime: string,
+    runtimes: string[]
+  }>
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `hostname` | `string \| null` | No | — |
+| `url` | `string \| null \| null` | No | — |
+| `org_id` | `string \| null` | No | — |
+| `sizes` | `object \| null` | No | — |
+| `capabilities` | `object \| null` | No | — |
+| `transport_mode` | `string \| null` | No | — |
+| `created_at` | `string \| string \| null` | No | — |
+| `updated_at` | `string \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sizes full type">
+
+```text
+Record<string, {
+  vcpus?: number | null,
+  memoryGib?: number | null,
+  diskGib?: number | null,
+  diskGrowOnly?: boolean | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="capabilities full type">
+
+```text
+{
+  runtimes?: Record<string, {
+    kind?: string | null,
+    os?: string | null,
+    arch?: string | null,
+    max_running?: number | null,
+    snapshots?: boolean | null,
+    sizes?: Record<string, {
+      vcpus?: number | null,
+      memory_gib?: number | null,
+      disk_gib?: number | null,
+      disk_grow_only?: boolean | null
+    }> | null,
+    resources?: {
+      vcpus?: number | null,
+      memory_gib?: number | null,
+      disk_gib?: number | null
+    } | null,
+    ssh_user?: string | null
+  }> | null,
+  presets?: Record<string, {
+    os?: string | null,
+    default_runtime?: string | null,
+    runtimes?: string[] | null
+  }> | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`hosts.delete`
+
+Deletes a host and its stored secret; rigs can no longer be created on it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.amika.api.hosts.delete({ id: 'host_1b2c3d4e-5f60-4a7b-8c9d-0e1f2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Amika accepted the call; it answers with no body. |
+
+
+
+---
+
+## enrol
+
+`hosts.enrol`
+
+Enrols a tunnel host with its gateway.
+
+**Risk:** `write`
+
+```ts
+await corsair.amika.api.hosts.enrol({ id: 'host_1b2c3d4e-5f60-4a7b-8c9d-0e1f2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credential` | `string \| null` | No | The host's secret, whole and opaque. Sent as `x-amika-host-token` when the host dials the gateway. |
+| `generation` | `number \| null` | No | How many times this host's credential has been replaced. The gateway fences a stale connection with it, so a daemon that reconnects sends the generation it enrolled with. |
+| `gateway_url` | `string \| null` | No | The WebSocket address to dial, path included. |
+| `transport_mode` | `string \| null` | No | Always `tunnel`. A `listen` host is refused: it binds a port and is reached at its registered URL. |
+
+
+
+---
+
+## get
+
+`hosts.get`
+
+Reads one of your own hosts: its hostname, runtimes, sizes and status.
+
+**Risk:** `read`
+
+```ts
+await corsair.amika.api.hosts.get({ id: 'host_1b2c3d4e-5f60-4a7b-8c9d-0e1f2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `hostname` | `string \| null` | No | — |
+| `url` | `string \| null \| null` | No | — |
+| `org_id` | `string \| null` | No | — |
+| `sizes` | `object \| null` | No | — |
+| `capabilities` | `object \| null` | No | — |
+| `transport_mode` | `string \| null` | No | — |
+| `created_at` | `string \| string \| null` | No | — |
+| `updated_at` | `string \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sizes full type">
+
+```text
+Record<string, {
+  vcpus?: number | null,
+  memoryGib?: number | null,
+  diskGib?: number | null,
+  diskGrowOnly?: boolean | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="capabilities full type">
+
+```text
+{
+  runtimes?: Record<string, {
+    kind?: string | null,
+    os?: string | null,
+    arch?: string | null,
+    max_running?: number | null,
+    snapshots?: boolean | null,
+    sizes?: Record<string, {
+      vcpus?: number | null,
+      memory_gib?: number | null,
+      disk_gib?: number | null,
+      disk_grow_only?: boolean | null
+    }> | null,
+    resources?: {
+      vcpus?: number | null,
+      memory_gib?: number | null,
+      disk_gib?: number | null
+    } | null,
+    ssh_user?: string | null
+  }> | null,
+  presets?: Record<string, {
+    os?: string | null,
+    default_runtime?: string | null,
+    runtimes?: string[] | null
+  }> | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`hosts.list`
+
+Lists the organization's own hosts (machines running amika-hostd) and their runtimes and sizes.
+
+**Risk:** `read`
+
+```ts
+await corsair.amika.api.hosts.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  hostname?: string | null,
+  url?: string | null | null,
+  org_id?: string | null,
+  sizes?: Record<string, {
+    vcpus?: number | null,
+    memoryGib?: number | null,
+    diskGib?: number | null,
+    diskGrowOnly?: boolean | null
+  }> | null,
+  capabilities?: {
+    runtimes?: Record<string, {
+      kind?: string | null,
+      os?: string | null,
+      arch?: string | null,
+      max_running?: number | null,
+      snapshots?: boolean | null,
+      sizes?: Record<string, {
+        vcpus?: number | null,
+        memory_gib?: number | null,
+        disk_gib?: number | null,
+        disk_grow_only?: boolean | null
+      }> | null,
+      resources?: {
+        vcpus?: number | null,
+        memory_gib?: number | null,
+        disk_gib?: number | null
+      } | null,
+      ssh_user?: string | null
+    }> | null,
+    presets?: Record<string, {
+      os?: string | null,
+      default_runtime?: string | null,
+      runtimes?: string[] | null
+    }> | null
+  } | null | null,
+  transport_mode?: string | null,
+  created_at?: string | string | null,
+  updated_at?: string | string | null,
+  rig?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replace
+
+`hosts.replace`
+
+Replaces a host's registration: hostname, URL and settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.amika.api.hosts.replace({ id: 'host_1b2c3d4e-5f60-4a7b-8c9d-0e1f2a3b4c5d', hostname: 'studio-mac' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `hostname` | `string` | Yes | — |
+| `url` | `string \| null` | No | — |
+| `secret` | `string` | No | — |
+| `sizes` | `object` | No | — |
+| `capabilities` | `object \| null` | No | — |
+| `transport_mode` | `listen \| tunnel` | No | — |
+
+<AccordionGroup>
+<Accordion title="sizes full type">
+
+```text
+Record<string, {
+  vcpus: number,
+  memoryGib: number,
+  diskGib: number,
+  diskGrowOnly: boolean
+}>
+```
+</Accordion>
+
+<Accordion title="capabilities full type">
+
+```text
+{
+  runtimes: Record<string, {
+    kind: vm | container | host,
+    os: linux | macos,
+    arch?: string,
+    max_running?: number,
+    snapshots: boolean,
+    sizes: Record<string, {
+      vcpus: number,
+      memory_gib: number,
+      disk_gib: number,
+      disk_grow_only?: boolean
+    }>,
+    resources?: {
+      vcpus: number,
+      memory_gib: number,
+      disk_gib: number
+    },
+    ssh_user?: string
+  }>,
+  presets: Record<string, {
+    os: linux | macos,
+    default_runtime: string,
+    runtimes: string[]
+  }>
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `hostname` | `string \| null` | No | — |
+| `url` | `string \| null \| null` | No | — |
+| `org_id` | `string \| null` | No | — |
+| `sizes` | `object \| null` | No | — |
+| `capabilities` | `object \| null` | No | — |
+| `transport_mode` | `string \| null` | No | — |
+| `created_at` | `string \| string \| null` | No | — |
+| `updated_at` | `string \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sizes full type">
+
+```text
+Record<string, {
+  vcpus?: number | null,
+  memoryGib?: number | null,
+  diskGib?: number | null,
+  diskGrowOnly?: boolean | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="capabilities full type">
+
+```text
+{
+  runtimes?: Record<string, {
+    kind?: string | null,
+    os?: string | null,
+    arch?: string | null,
+    max_running?: number | null,
+    snapshots?: boolean | null,
+    sizes?: Record<string, {
+      vcpus?: number | null,
+      memory_gib?: number | null,
+      disk_gib?: number | null,
+      disk_grow_only?: boolean | null
+    }> | null,
+    resources?: {
+      vcpus?: number | null,
+      memory_gib?: number | null,
+      disk_gib?: number | null
+    } | null,
+    ssh_user?: string | null
+  }> | null,
+  presets?: Record<string, {
+    os?: string | null,
+    default_runtime?: string | null,
+    runtimes?: string[] | null
+  }> | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

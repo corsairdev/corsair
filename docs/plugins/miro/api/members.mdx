@@ -1,0 +1,252 @@
+---
+title: "Miro API: Members"
+sidebarTitle: "Members"
+description: "Miro API reference for Members: 5 `miro.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Miro API reference](/plugins/miro/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`members.get`
+
+Read one board member's role and details
+
+**Risk:** `read`
+
+```ts
+await corsair.miro.api.members.get({ boardId: 'uXjVK1abcd=', memberId: '3074457345618258603' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boardId` | `string` | Yes | The board id, as shown in the board URL. |
+| `memberId` | `string` | Yes | The board member id, not a user id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `role` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `modifiedAt` | `string \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`members.list`
+
+List who has access to a board, with their role
+
+**Risk:** `read`
+
+```ts
+await corsair.miro.api.members.list({ boardId: 'uXjVK1abcd=' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boardId` | `string` | Yes | The board id, as shown in the board URL. |
+| `limit` | `number` | No | Results per page, up to 50. Defaults to 20. |
+| `offset` | `number` | No | Zero-based offset of the first result. Defaults to 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `members` | `object[]` | Yes | — |
+| `total` | `number \| null` | No | Members across all pages. |
+| `size` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  id: string,
+  role?: string | null,
+  name?: string | null,
+  type?: string | null,
+  email?: string | null,
+  createdAt?: string | null,
+  modifiedAt?: string | null,
+  links?: {
+    self?: string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`members.remove`
+
+Remove a member's access to a board; their role cannot be restored by another call
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.miro.api.members.remove({ boardId: 'uXjVK1abcd=', memberId: '3074457345618258603' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boardId` | `string` | Yes | The board id, as shown in the board URL. |
+| `memberId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## share
+
+`members.share`
+
+Invite email addresses to a board with a role, which grants them access to its content
+
+**Risk:** `write`
+
+```ts
+await corsair.miro.api.members.share({ boardId: 'uXjVK1abcd=', emails: ['jordan@acme.com'], role: 'editor' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boardId` | `string` | Yes | The board id, as shown in the board URL. |
+| `emails` | `string[]` | Yes | Email addresses to invite to the board, up to 20 per call. |
+| `role` | `viewer \| commenter \| editor \| coowner \| owner` | No | The role they get. Defaults to `commenter`; `owner` is treated as `coowner`. |
+| `message` | `string` | No | Note included in the invitation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `successful` | `(string \| number)[] \| null` | No | Ids of the invitations that were sent, one per address that worked. |
+| `failed` | `object[] \| null` | No | The addresses that could not be invited, each with a reason. |
+
+<AccordionGroup>
+<Accordion title="failed full type">
+
+```text
+{
+  email?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`members.update`
+
+Change a board member's role, for example promoting a viewer to an editor
+
+**Risk:** `write`
+
+```ts
+await corsair.miro.api.members.update({ boardId: 'uXjVK1abcd=', memberId: '3074457345618258603', role: 'commenter' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boardId` | `string` | Yes | The board id, as shown in the board URL. |
+| `memberId` | `string` | Yes | — |
+| `role` | `viewer \| commenter \| editor \| coowner \| owner` | Yes | The new role. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `role` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `modifiedAt` | `string \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

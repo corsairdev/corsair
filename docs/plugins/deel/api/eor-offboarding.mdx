@@ -1,0 +1,894 @@
+---
+title: "Deel API: Eor Offboarding"
+sidebarTitle: "Eor Offboarding"
+description: "Deel API reference for Eor Offboarding: 9 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`eorOffboarding.get`
+
+Retrieves the offboarding request and termination details for one EOR contract. Use it to follow that contract through offboarding once a resignation or termination has been submitted; `offboarding.get` looks up termination details by tracker id instead. Deel scopes: contracts:read, worker:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.eorOffboarding.get({ contract_id: 'm7q2v8d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | The unique identifier of the employee contract. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  end_date?: string | null | null,
+  documents?: {
+    supporting?: {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      is_additional_supporting_document?: boolean | null
+    }[] | null,
+    offboarding?: {
+      id?: string | null,
+      files?: {
+        id?: string | null,
+        name?: string | null,
+        type?: string | null,
+        created_at?: string | null,
+        updated_at?: string | null
+      }[] | null,
+      status?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      reviewed_at?: string | null | null,
+      reviewed_by?: string | null | null,
+      reviewer_type?: string | null,
+      reviewer_feedback?: string | null | null,
+      notification_instructions?: string | null | null,
+      is_employee_notification_required?: boolean | null
+    }[] | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  contract_id?: string | null,
+  is_sensitive?: boolean | null,
+  request_data?: {
+    reason?: string | null,
+    end_date?: string | null | null,
+    reason_detail?: string | null | null,
+    used_time_off?: {
+      time_offs?: {
+        unit?: string | null,
+        policy_type?: string | null,
+        tracking_periods?: {
+          used?: number | null,
+          end_date?: string | null,
+          start_date?: string | null
+        }[] | null,
+        scheduled_until_end_date?: number | null
+      }[] | null,
+      additional_details?: {
+        notes?: string | null | null,
+        updated_by?: string | null | null,
+        last_updated_at?: string | null | null
+      } | null | null,
+      is_deel_pto_confirmed?: boolean | null
+    } | null,
+    desired_end_date?: string | null | null,
+    eligible_for_rehire?: string | null | null,
+    eligible_for_rehire_reason?: string | null | null
+  } | null | null,
+  desired_end_date?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAttachment
+
+`eorOffboarding.getAttachment`
+
+Downloads the content of a specific attachment associated with the termination for a given contract. Deel scope: contracts:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.eorOffboarding.getAttachment({ contract_id: 'm7q2v8d', attachment_id: '81f543d9-de80-5fcf-b290-eed3081aa572' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | The unique identifier of the employee contract. |
+| `attachment_id` | `string` | Yes | The unique identifier of the attachment to download. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getRequiredInformation
+
+`eorOffboarding.getRequiredInformation`
+
+Returns country-specific mandatory and optional questions, and identifies required supporting documents, that must be provided when initiating the offboarding process for a contract. Deel scope: contracts:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.eorOffboarding.getRequiredInformation({ contract_id: 'm7q2v8d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | The unique identifier of the employee contract. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Specifies the text of additional questions that the client must answer when requesting a termination |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  documents?: string | null | null,
+  questions?: {
+    text?: string | null,
+    is_optional?: boolean | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRestrictedDates
+
+`eorOffboarding.listRestrictedDates`
+
+Returns the country-specific dates, such as weekends and public holidays, on which the offboarding of an EOR contract cannot end. Call it before choosing the desired end date for a termination or resignation request, so the date you submit is one that is available. Deel scope: contracts:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.eorOffboarding.listRestrictedDates({ contract_id: 'm7q2v8d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | The unique identifier of the employee contract. |
+| `termination_type` | `TERMINATION \| RESIGNATION` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  restricted_dates?: string[] | null,
+  earliest_available_end_date?: string | null,
+  is_out_work_scheduled_allowed?: boolean | null,
+  is_end_date_allowed_on_holidays?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTimeOffs
+
+`eorOffboarding.listTimeOffs`
+
+Returns the time off the employee on a contract has already taken and has scheduled, which is the time off information an offboarding request asks for. Use it while preparing an offboarding request so that information can be completed. Deel scope: contracts:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.eorOffboarding.listTimeOffs({ contract_id: 'm7q2v8d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | The unique identifier of the employee contract. |
+| `end_date` | `string` | No | Desired end date for offboarding |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  contract_id?: string | null,
+  entitlements?: {
+    id?: string | null,
+    used?: number | null,
+    requests?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    tracking_period?: string | null,
+    entitlement_unit?: string | null,
+    tracking_period_end_date?: string | null
+  }[] | null,
+  tracking_type?: string | null,
+  policy_settings?: {
+    entitlement_unit?: string | null,
+    is_accrued_days_available?: boolean | null,
+    is_estimated_payout_available?: boolean | null
+  } | null,
+  remaining_balance?: number | null | null,
+  upcoming_time_offs?: {
+    id?: string | null,
+    amount?: number | null,
+    status?: string | null,
+    end_date?: string | null,
+    created_at?: string | null,
+    start_date?: string | null,
+    updated_at?: string | null,
+    approved_at?: string | null,
+    requested_at?: string | null
+  }[] | null,
+  has_external_integration?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## requestResignation
+
+`eorOffboarding.requestResignation`
+
+Initiates a resignation request for an EOR contract. Deel scope: contracts:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deel.api.eorOffboarding.requestResignation({
+	contract_id: 'm7q2v8d',
+	data: {
+		reason: 'EMPLOYEE_IS_MOVING_TO_ANOTHER_COUNTRY',
+		used_time_off: { tracking_type: 'ON_PLATFORM' },
+		is_employee_staying_with_deel: false,
+		reason_detail: 'Accepted a role at another company; last day agreed with the manager.',
+		desired_end_date: '2026-05-31',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | The unique identifier of the employee contract. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  reason: EMPLOYEE_IS_MOVING_TO_ANOTHER_COUNTRY | MOVING_EMPLOYEE_TO_INTERNAL_ENTITY | MOVING_EMPLOYEE_TO_DEEL_PEO | EMPLOYEE_FOUND_ANOTHER_JOB | EMPLOYEE_NOT_HAPPY_WITH_BENEFITS | EMPLOYEE_NOT_HAPPY_WITH_SALARY | EMPLOYEE_NOT_HAPPY_WITH_THE_ROLE | EMPLOYEE_NOT_HAPPY_WITH_COMPANY_CULTURE | EMPLOYEE_NOT_HAPPY_WITH_DEEL | EMPLOYEE_PROJECT_ENDED | EMPLOYEE_SWITCHING_TO_OTHER_EOR_PROVIDER | EMPLOYEE_LEFT_ROLE_FOR_PERSONAL_MATTERS | EMPLOYEE_MOVING_FROM_EOR_TO_CONTRACTOR_OR_FREELANCE | WORKER_TYPE_CHANGE | DEEL_COLLECTIONS | EMPLOYEE_DID_NOT_TAKE_THE_OFFER | EMPLOYEE_PROVIDED_NO_REASON | OTHER_BUSINESS_REASONS,
+  attachments?: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  } | custom,
+  is_sensitive?: boolean,
+  reason_detail?: string,
+  used_time_off: {
+    tracking_type?: ON_PLATFORM | OFF_PLATFORM,
+    off_platform_used_time_off?: {
+      entitlements: {
+        used: string,
+        tracking_period: string,
+        tracking_period_end_date: string
+      }[],
+      total_scheduled: string,
+      entitlement_unit: BUSINESS_DAY | CALENDAR_DAY | HOUR | WEEK | MONTH | YEAR
+    } | null
+  },
+  severance_type?: DAYS | WEEKS | MONTHS | CASH,
+  desired_end_date?: string,
+  severance_amount?: string,
+  additional_reason?: MOVING_TO_INTERNAL_ENTITY_WITH_DEEL_GLOBAL_PAYROLL | MOVING_TO_INTERNAL_ENTITY_WITH_OTHER_PROVIDER | null,
+  termination_notes?: string[],
+  eligible_for_rehire?: YES | NO | DONT_KNOW | null,
+  eligible_for_rehire_reason?: string | null,
+  is_employee_staying_with_deel: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  end_date?: string | null | null,
+  documents?: {
+    supporting?: {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      is_additional_supporting_document?: boolean | null
+    }[] | null,
+    offboarding?: {
+      id?: string | null,
+      files?: {
+        id?: string | null,
+        name?: string | null,
+        type?: string | null,
+        created_at?: string | null,
+        updated_at?: string | null
+      }[] | null,
+      status?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      reviewed_at?: string | null | null,
+      reviewed_by?: string | null | null,
+      reviewer_type?: string | null,
+      reviewer_feedback?: string | null | null,
+      notification_instructions?: string | null | null,
+      is_employee_notification_required?: boolean | null
+    }[] | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  contract_id?: string | null,
+  is_sensitive?: boolean | null,
+  request_data?: {
+    reason?: string | null,
+    end_date?: string | null | null,
+    reason_detail?: string | null | null,
+    used_time_off?: {
+      time_offs?: {
+        unit?: string | null,
+        policy_type?: string | null,
+        tracking_periods?: {
+          used?: number | null,
+          end_date?: string | null,
+          start_date?: string | null
+        }[] | null,
+        scheduled_until_end_date?: number | null
+      }[] | null,
+      additional_details?: {
+        notes?: string | null | null,
+        updated_by?: string | null | null,
+        last_updated_at?: string | null | null
+      } | null | null,
+      is_deel_pto_confirmed?: boolean | null
+    } | null,
+    desired_end_date?: string | null | null,
+    eligible_for_rehire?: string | null | null,
+    eligible_for_rehire_reason?: string | null | null
+  } | null | null,
+  desired_end_date?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reviewResignationPto
+
+`eorOffboarding.reviewResignationPto`
+
+Submits PTO details for a resignation request, triggers related notifications, and finalizes the PTO review step. Only callable when the resignation status is `AWAITING_PTO`. Deel scope: contracts:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deel.api.eorOffboarding.reviewResignationPto({
+	contract_id: 'm7q2v8d',
+	data: {
+		has_client_accepted_resignation_request: true,
+		used_time_off: { tracking_type: 'ON_PLATFORM' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | The unique identifier of the employee contract. |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  used_time_off?: {
+    tracking_type?: ON_PLATFORM | OFF_PLATFORM,
+    off_platform_used_time_off?: {
+      entitlements: {
+        used: string,
+        tracking_period: string,
+        tracking_period_end_date: string
+      }[],
+      total_scheduled: string,
+      entitlement_unit: BUSINESS_DAY | CALENDAR_DAY | HOUR | WEEK | MONTH | YEAR
+    } | null
+  },
+  decline_reason?: NOT_AGREE_WITH_END_DATE | NOT_A_RESIGNATION_BUT_TERMINATION | EMPLOYEE_UNDER_REVIEW_OR_INVESTIGATION_FOR_DISCIPLINARY_ACTIONS | OTHER,
+  severance_type?: DAYS | WEEKS | MONTHS | CASH,
+  severance_amount?: string,
+  decline_reason_detail?: string,
+  has_client_accepted_resignation_request?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  end_date?: string | null | null,
+  documents?: {
+    supporting?: {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      is_additional_supporting_document?: boolean | null
+    }[] | null,
+    offboarding?: {
+      id?: string | null,
+      files?: {
+        id?: string | null,
+        name?: string | null,
+        type?: string | null,
+        created_at?: string | null,
+        updated_at?: string | null
+      }[] | null,
+      status?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      reviewed_at?: string | null | null,
+      reviewed_by?: string | null | null,
+      reviewer_type?: string | null,
+      reviewer_feedback?: string | null | null,
+      notification_instructions?: string | null | null,
+      is_employee_notification_required?: boolean | null
+    }[] | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  contract_id?: string | null,
+  is_sensitive?: boolean | null,
+  request_data?: {
+    reason?: string | null,
+    end_date?: string | null | null,
+    reason_detail?: string | null | null,
+    used_time_off?: {
+      time_offs?: {
+        unit?: string | null,
+        policy_type?: string | null,
+        tracking_periods?: {
+          used?: number | null,
+          end_date?: string | null,
+          start_date?: string | null
+        }[] | null,
+        scheduled_until_end_date?: number | null
+      }[] | null,
+      additional_details?: {
+        notes?: string | null | null,
+        updated_by?: string | null | null,
+        last_updated_at?: string | null | null
+      } | null | null,
+      is_deel_pto_confirmed?: boolean | null
+    } | null,
+    desired_end_date?: string | null | null,
+    eligible_for_rehire?: string | null | null,
+    eligible_for_rehire_reason?: string | null | null
+  } | null | null,
+  desired_end_date?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## signOff
+
+`eorOffboarding.signOff`
+
+Submits a client sign-off decision—approval or change request—for the offboarding documents of a specific contract during the client sign-off step. Deel scope: contracts:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deel.api.eorOffboarding.signOff({
+	contract_id: 'm7q2v8d',
+	data: { has_client_approved: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | The unique identifier of the employee contract. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  reviewer_feedback?: string | null,
+  has_client_approved: boolean,
+  has_employee_been_notified?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  end_date?: string | null | null,
+  documents?: {
+    supporting?: {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      is_additional_supporting_document?: boolean | null
+    }[] | null,
+    offboarding?: {
+      id?: string | null,
+      files?: {
+        id?: string | null,
+        name?: string | null,
+        type?: string | null,
+        created_at?: string | null,
+        updated_at?: string | null
+      }[] | null,
+      status?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      reviewed_at?: string | null | null,
+      reviewed_by?: string | null | null,
+      reviewer_type?: string | null,
+      reviewer_feedback?: string | null | null,
+      notification_instructions?: string | null | null,
+      is_employee_notification_required?: boolean | null
+    }[] | null,
+    resignation_letter?: {
+      id?: string | null,
+      signature?: string | null | null,
+      signed_at?: string | null | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  contract_id?: string | null,
+  is_sensitive?: boolean | null,
+  request_data?: {
+    reason?: string | null,
+    end_date?: string | null | null,
+    reason_detail?: string | null | null,
+    used_time_off?: {
+      time_offs?: {
+        unit?: string | null,
+        policy_type?: string | null,
+        tracking_periods?: {
+          used?: number | null,
+          end_date?: string | null,
+          start_date?: string | null
+        }[] | null,
+        scheduled_until_end_date?: number | null
+      }[] | null,
+      additional_details?: {
+        notes?: string | null | null,
+        updated_by?: string | null | null,
+        last_updated_at?: string | null | null
+      } | null | null,
+      is_deel_pto_confirmed?: boolean | null
+    } | null,
+    desired_end_date?: string | null | null,
+    eligible_for_rehire?: string | null | null,
+    eligible_for_rehire_reason?: string | null | null
+  } | null | null,
+  desired_end_date?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## terminate
+
+`eorOffboarding.terminate`
+
+Initiates a termination request for an EOR contract, beginning the offboarding process for the employee associated with the specified contract_id. The response captures the desired and confirmed end dates along with any termination documents generated at the time of the request. Deel scope: contracts:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deel.api.eorOffboarding.terminate({
+	contract_id: 'm7q2v8d',
+	data: {
+		reason: 'WORK_RELATED',
+		reason_detail: 'Role eliminated in the Q2 restructuring of the design team; the employee was told in a 1:1 with their manager and HR on 2 April and offered help finding a new role.',
+		used_time_off: { tracking_type: 'ON_PLATFORM' },
+		is_employee_notified: true,
+		desired_end_date: '2026-06-30',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | The unique identifier of the employee contract. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  reason: DEEL_COLLECTIONS | STATUS_CHANGE | RELOCATION | COMPENSATION | RETIREMENT | JOB_ABANDONMENT | WORK_RELATED | PERSONAL | OTHER_OPPORTUNITY | NON_RENEWAL | PROBATION | ASSIGNMENT_ENDED | POSITION_ELIMINATION | FORCE_REDUCTION | DEATH | FOR_CAUSE | PERFORMANCE | MEDICAL | PERFORMANCE_ISSUES | ATTENDANCE_ISSUES | REORGANIZATION_DOWNSIZING_BUDGET_OR_REDUCTION_OF_WORKFORCE | ROLE_BECAME_REDUNDANT_OR_ROLE_CHANGED | OFFER_WAS_REVOKED | EXITING_THE_MARKET | NO_LONGER_WISH_TO_WORK_WITH_DEEL | COMPANY_ACQUIRED | STEALING | MISCONDUCT | FALSIFYING | HARASSMENT | VIOLENCE | REORGANIZATION_DOWNSIZING_BUDGET_OR_REDUCTION_OF_WORKFORCE_OR_ROLE_BECAME_REDUNDANT_OR_ROLE_CHANGED | UNAUTHORIZED_ABSENCES_OR_LACK_OF_ATTENDANCE | STANDARD_RESELLER_PRACTICE | MOVING_EMPLOYEE_TO_INTERNAL_ENTITY | MOVING_EMPLOYEE_TO_DEEL_PEO | OTHER,
+  attachments?: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  } | custom,
+  is_sensitive?: boolean,
+  reason_detail: string,
+  used_time_off: {
+    tracking_type?: ON_PLATFORM | OFF_PLATFORM,
+    off_platform_used_time_off?: {
+      entitlements: {
+        used: string,
+        tracking_period: string,
+        tracking_period_end_date: string
+      }[],
+      total_scheduled: string,
+      entitlement_unit: BUSINESS_DAY | CALENDAR_DAY | HOUR | WEEK | MONTH | YEAR
+    } | null
+  },
+  severance_type?: DAYS | WEEKS | MONTHS | CASH,
+  desired_end_date?: string,
+  severance_amount?: number,
+  additional_reason?: DISSATISFIED_WITH_DEEL_SERVICE | DISSATISFIED_WITH_DEEL_PRICING | DISSATISFIED_WITH_DEEL_PRODUCT | null,
+  termination_notes?: string[],
+  eligible_for_rehire?: YES | NO | DONT_KNOW | null,
+  is_employee_notified: boolean,
+  required_information?: {
+    answer: boolean | null,
+    question: string
+  }[],
+  termination_impact_id?: string,
+  employee_notification_detail?: string | null,
+  additional_supporting_documents?: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  } | custom
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  end_date?: string | null | null,
+  documents?: {
+    supporting?: {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      is_additional_supporting_document?: boolean | null
+    }[] | null,
+    offboarding?: {
+      id?: string | null,
+      files?: {
+        id?: string | null,
+        name?: string | null,
+        type?: string | null,
+        created_at?: string | null,
+        updated_at?: string | null
+      }[] | null,
+      status?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      reviewed_at?: string | null | null,
+      reviewed_by?: string | null | null,
+      reviewer_type?: string | null,
+      reviewer_feedback?: string | null | null,
+      notification_instructions?: string | null | null,
+      is_employee_notification_required?: boolean | null
+    }[] | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  contract_id?: string | null,
+  is_sensitive?: boolean | null,
+  request_data?: {
+    reason?: string | null,
+    end_date?: string | null | null,
+    reason_detail?: string | null | null,
+    used_time_off?: {
+      time_offs?: {
+        unit?: string | null,
+        policy_type?: string | null,
+        tracking_periods?: {
+          used?: number | null,
+          end_date?: string | null,
+          start_date?: string | null
+        }[] | null,
+        scheduled_until_end_date?: number | null
+      }[] | null,
+      additional_details?: {
+        notes?: string | null | null,
+        updated_by?: string | null | null,
+        last_updated_at?: string | null | null
+      } | null | null,
+      is_deel_pto_confirmed?: boolean | null
+    } | null,
+    desired_end_date?: string | null | null,
+    eligible_for_rehire?: string | null | null,
+    eligible_for_rehire_reason?: string | null | null
+  } | null | null,
+  desired_end_date?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

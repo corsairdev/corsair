@@ -1,0 +1,2430 @@
+---
+title: "Sauce Labs API: Ai Authoring"
+sidebarTitle: "Ai Authoring"
+description: "Sauce Labs API reference for Ai Authoring: 29 `saucelabs.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sauce Labs API reference](/plugins/saucelabs/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## artifacts.download
+
+`aiAuthoring.artifacts.download`
+
+Downloads a stored artifact (e.g. screenshot) by its UUID. Supports both dashed and dashless UUID formats.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.aiAuthoring.artifacts.download({ id: '6571c2d9e4f8a10012b3c4d5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Artifact UUID (accepts both dashed and dashless formats) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## schedules.create
+
+`aiAuthoring.schedules.create`
+
+Creates a schedule that runs test suites of AI-authored tests: name, settings (cron, timezone, the user it runs as, optional start, end and run limit), testSuiteIds and stateName (active or paused). Each run uses test minutes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saucelabs.api.aiAuthoring.schedules.create({
+	name: 'corsair-plugin-test',
+	settings: { cron: '0 */1 * * *', timezone: 'America/New_York', runningUserId: '3d60780314724ab8ac688b50aadd9ff9' },
+	testSuiteIds: ['6571c2d9e4f8a10012b3c4f7'],
+	stateName: 'ENABLED',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Human-readable schedule name (1–255 characters) |
+| `settings` | `object` | Yes | — |
+| `testSuiteIds` | `string[]` | Yes | UUIDs of the test suites to run on each trigger |
+| `stateName` | `ENABLED \| DISABLED` | Yes | Initial schedule state. Use ENABLED to start triggering immediately. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  cron: string,
+  timezone: string,
+  runningUserId: string,
+  startDate?: string,
+  endDate?: string,
+  maxRuns?: number,
+  scTunnelName?: string,
+  buildName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  orgId?: string | null,
+  teamId?: string | null,
+  creatorUserId?: string | null,
+  creatorUserName?: string | null | null,
+  creationDate?: string | null,
+  lastModifierUserId?: string | null,
+  lastModifierUserName?: string | null | null,
+  lastUpdateDate?: string | null,
+  name?: string | null,
+  settings?: {
+    startDate?: string | null,
+    endDate?: string | null,
+    maxRuns?: number | null,
+    cron?: string | null,
+    timezone?: string | null,
+    scTunnelName?: string | null,
+    buildName?: string | null,
+    runningUserId?: string | null
+  } | null,
+  state?: {
+    stateName?: string | null,
+    lastRunError?: string | null,
+    lastRunDate?: string | null,
+    nextRunDate?: string | null,
+    remainingRuns?: number | null
+  } | null,
+  testSuiteIds?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schedules.delete
+
+`aiAuthoring.schedules.delete`
+
+Deletes a test schedule; runs it already started keep going.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saucelabs.api.aiAuthoring.schedules.delete({ id: '6571c2d9e4f8a10012b3c4d5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Test schedule UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sauce Labs accepted the call; it answered with no body. |
+
+
+
+---
+
+## schedules.get
+
+`aiAuthoring.schedules.get`
+
+Returns a test schedule: name, cron and timezone, its test suites, state, and who created and last changed it.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.aiAuthoring.schedules.get({ id: '6571c2d9e4f8a10012b3c4d5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Test schedule UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  orgId?: string | null,
+  teamId?: string | null,
+  creatorUserId?: string | null,
+  creatorUserName?: string | null | null,
+  creationDate?: string | null,
+  lastModifierUserId?: string | null,
+  lastModifierUserName?: string | null | null,
+  lastUpdateDate?: string | null,
+  name?: string | null,
+  settings?: {
+    startDate?: string | null,
+    endDate?: string | null,
+    maxRuns?: number | null,
+    cron?: string | null,
+    timezone?: string | null,
+    scTunnelName?: string | null,
+    buildName?: string | null,
+    runningUserId?: string | null
+  } | null,
+  state?: {
+    stateName?: string | null,
+    lastRunError?: string | null,
+    lastRunDate?: string | null,
+    nextRunDate?: string | null,
+    remainingRuns?: number | null
+  } | null,
+  testSuiteIds?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schedules.list
+
+`aiAuthoring.schedules.list`
+
+Returns a paginated list of test schedules. Supports filtering by IDs, search term, date range, user, team, and test suite IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.aiAuthoring.schedules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Filter by specific schedule UUID(s). Accepts a single value or an array. |
+| `search` | `string` | No | Case-insensitive search term matched against the schedule name |
+| `startDate` | `string` | No | ISO 8601 start date filter — only return schedules created on or after this date |
+| `endDate` | `string` | No | ISO 8601 end date filter — only return schedules created on or before this date |
+| `userId` | `string` | No | Filter by creator user UUID |
+| `teamId` | `string` | No | Filter by team UUID |
+| `skip` | `number` | No | Number of results to skip (for offset-based pagination). Defaults to 0. |
+| `limit` | `number` | No | Maximum number of results to return |
+| `testSuiteIds` | `string[]` | No | Filter schedules that contain any of these test suite UUID(s). Accepts a single value or an array. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    orgId?: string | null,
+    teamId?: string | null,
+    creatorUserId?: string | null,
+    creatorUserName?: string | null | null,
+    creationDate?: string | null,
+    lastModifierUserId?: string | null,
+    lastModifierUserName?: string | null | null,
+    lastUpdateDate?: string | null,
+    name?: string | null,
+    settings?: {
+      startDate?: string | null,
+      endDate?: string | null,
+      maxRuns?: number | null,
+      cron?: string | null,
+      timezone?: string | null,
+      scTunnelName?: string | null,
+      buildName?: string | null,
+      runningUserId?: string | null
+    } | null,
+    state?: {
+      stateName?: string | null,
+      lastRunError?: string | null,
+      lastRunDate?: string | null,
+      nextRunDate?: string | null,
+      remainingRuns?: number | null
+    } | null,
+    testSuiteIds?: string[] | null
+  }[] | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schedules.update
+
+`aiAuthoring.schedules.update`
+
+Changes a test schedule: name, settings, its test suites (testSuiteIds replaces them; addTestSuiteIds and removeTestSuiteIds change them) or stateName (active or paused). An active schedule runs tests, which use test minutes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saucelabs.api.aiAuthoring.schedules.update({ id: '6571c2d9e4f8a10012b3c4d5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Test schedule UUID |
+| `name` | `string` | No | New schedule name (1–255 characters) |
+| `settings` | `object` | No | — |
+| `testSuiteIds` | `string[]` | No | Replace all test suites with these UUIDs. Mutually exclusive with addTestSuiteIds/removeTestSuiteIds. |
+| `addTestSuiteIds` | `string[]` | No | Test suite UUIDs to append to the schedule |
+| `removeTestSuiteIds` | `string[]` | No | Test suite UUIDs to remove from the schedule |
+| `stateName` | `ENABLED \| DISABLED` | No | Set to ENABLED to activate or DISABLED to pause the schedule |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  startDate?: string,
+  endDate?: string,
+  maxRuns?: number,
+  cron?: string,
+  timezone?: string,
+  scTunnelName?: string | null,
+  buildName?: string | null,
+  runningUserId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  orgId?: string | null,
+  teamId?: string | null,
+  creatorUserId?: string | null,
+  creatorUserName?: string | null | null,
+  creationDate?: string | null,
+  lastModifierUserId?: string | null,
+  lastModifierUserName?: string | null | null,
+  lastUpdateDate?: string | null,
+  name?: string | null,
+  settings?: {
+    startDate?: string | null,
+    endDate?: string | null,
+    maxRuns?: number | null,
+    cron?: string | null,
+    timezone?: string | null,
+    scTunnelName?: string | null,
+    buildName?: string | null,
+    runningUserId?: string | null
+  } | null,
+  state?: {
+    stateName?: string | null,
+    lastRunError?: string | null,
+    lastRunDate?: string | null,
+    nextRunDate?: string | null,
+    remainingRuns?: number | null
+  } | null,
+  testSuiteIds?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testCases.delete
+
+`aiAuthoring.testCases.delete`
+
+Deletes an AI-authored test case and its revisions.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saucelabs.api.aiAuthoring.testCases.delete({ id: '6571c2d9e4f8a10012b3c4d5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Test case ObjectId (24-character hex string) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sauce Labs accepted the call; it answered with no body. |
+
+
+
+---
+
+## testCases.generate
+
+`aiAuthoring.testCases.generate`
+
+Kicks off an asynchronous test case generation task. Use the returned `taskId` to poll for status via `GET /testcases/generate/{taskId}`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saucelabs.api.aiAuthoring.testCases.generate({
+	name: 'corsair-plugin-test',
+	runSettings: {
+		target: {
+			capabilities: {},
+		},
+	},
+	promptSettings: { intent: 'Sign in with the demo account and add the first product to the cart' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Human-readable test case name (1–255 characters) |
+| `testSuiteId` | `string` | No | UUID (dashed or dashless). Dashes are stripped automatically. |
+| `tags` | `string[]` | No | User-defined tags to assign to the generated test case. Up to 20 tags, each at most 60 characters. |
+| `runSettings` | `object` | Yes | — |
+| `promptSettings` | `object` | Yes | — |
+| `timeout` | `number` | No | Generation timeout in milliseconds (from 1 minute to 1 hour). |
+
+<AccordionGroup>
+<Accordion title="runSettings full type">
+
+```text
+{
+  target: {
+    capabilities: {
+    }
+  },
+  testUrl?: string,
+  scTunnelName?: string
+}
+```
+</Accordion>
+
+<Accordion title="promptSettings full type">
+
+```text
+{
+  intent: string,
+  maxSteps?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Result of accepting a generation request. `sauceJobId` (UUID) is the Sauce Labs job ID of the WebDriver session driven during generation, for correlating with Sauce Labs. Applies to both VDC and real device (RDC) sessions. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  taskId?: string | null,
+  sauceJobId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testCases.get
+
+`aiAuthoring.testCases.get`
+
+Returns an AI-authored test case: name, tags, test suite, run settings (target browser or device, test URL, tunnel), its revisions and who created and last changed it.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.aiAuthoring.testCases.get({ id: '6571c2d9e4f8a10012b3c4d5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Test case ObjectId (24-character hex string) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  orgId?: string | null,
+  creatorUserId?: string | null,
+  creatorUserName?: string | null | null,
+  lastModifierUserId?: string | null,
+  lastModifierUserName?: string | null | null,
+  name?: string | null,
+  revisions?: {
+    id?: string | null,
+    intent?: string | null,
+    steps?: {
+      id?: string | null,
+      tool?: {
+        type?: string | null,
+        args?: {
+          reasoning?: string | null,
+          url?: string | null
+        } | null
+      } | {
+        type?: string | null,
+        args?: {
+          reasoning?: string | null,
+          matcher?: string | null
+        } | null
+      } | {
+        type?: string | null,
+        args?: {
+          reasoning?: string | null
+        } | null
+      } | {
+        type?: string | null,
+        args?: {
+          reasoning?: string | null,
+          time?: number | null
+        } | null
+      } | {
+        type?: string | null,
+        args?: {
+          reasoning?: string | null,
+          xpath?: string | null,
+          selector?: {
+            type?: string | null,
+            value?: string | null,
+            index?: number | null
+          } | {
+            type?: string | null,
+            value?: string | null,
+            index?: number | null
+          } | null
+        } | null
+      } | {
+        type?: string | null,
+        args?: {
+          reasoning?: string | null,
+          xpath?: string | null,
+          selector?: {
+            type?: string | null,
+            value?: string | null,
+            index?: number | null
+          } | {
+            type?: string | null,
+            value?: string | null,
+            index?: number | null
+          } | null,
+          text?: string | null
+        } | null
+      } | {
+        type?: string | null,
+        args?: {
+          reasoning?: string | null,
+          direction?: string | null
+        } | null
+      } | {
+        type?: string | null,
+        args?: {
+          reasoning?: string | null,
+          xpath?: string | null,
+          selector?: {
+            type?: string | null,
+            value?: string | null,
+            index?: number | null
+          } | {
+            type?: string | null,
+            value?: string | null,
+            index?: number | null
+          } | null,
+          direction?: string | null
+        } | null
+      } | {
+        type?: string | null,
+        args?: {
+          reasoning?: string | null,
+          xpath?: string | null,
+          selector?: {
+            type?: string | null,
+            value?: string | null,
+            index?: number | null
+          } | {
+            type?: string | null,
+            value?: string | null,
+            index?: number | null
+          } | null,
+          not?: boolean | null,
+          matcher?: {
+            name?: string | null,
+            args?: any[] | null
+          } | null
+        } | null
+      } | {
+        type?: string | null,
+        args?: {
+          reasoning?: string | null,
+          xpath?: string | null,
+          selector?: {
+            type?: string | null,
+            value?: string | null,
+            index?: number | null
+          } | {
+            type?: string | null,
+            value?: string | null,
+            index?: number | null
+          } | null,
+          optionValue?: string | null
+        } | null
+      } | {
+        type?: string | null,
+        args?: {
+          reasoning?: string | null,
+          xpath?: string | null,
+          selector?: {
+            type?: string | null,
+            value?: string | null,
+            index?: number | null
+          } | {
+            type?: string | null,
+            value?: string | null,
+            index?: number | null
+          } | null,
+          tool?: {
+          } | null
+        } | null
+      } | {
+        type?: string | null,
+        args?: {
+          reasoning?: string | null
+        } | null
+      } | null,
+      result?: {
+        success?: boolean | null,
+        message?: string | null
+      } | null,
+      screenshotUrl?: string | null
+    }[] | null,
+    discoveredIntent?: string | null,
+    description?: string | null,
+    reasoning?: {
+      title?: string | null,
+      description?: string | null
+    }[] | null
+  }[] | null,
+  creationDate?: string | null,
+  lastUpdateDate?: string | null,
+  runSettings?: {
+    testUrl?: string | null | null,
+    scTunnelName?: string | null | null,
+    primaryTarget?: {
+      capabilities?: Record<string, string | number> | null,
+      isRdc?: boolean | null
+    } | null,
+    runTargets?: {
+      capabilities?: Record<string, string | number> | null,
+      isRdc?: boolean | null
+    }[] | null,
+    lastBuildName?: string | null | null
+  } | null,
+  testSuiteId?: string | null,
+  tags?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testCases.getCode
+
+`aiAuthoring.testCases.getCode`
+
+Returns source code in the requested target language/framework for the latest revision of a saved test case. Idempotent — no database write.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.aiAuthoring.testCases.getCode({ id: '6571c2d9e4f8a10012b3c4d5', target: 'javascript_webdriverio' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Test case ObjectId (24-character hex string) |
+| `target` | `string` | Yes | Code generation target name (e.g. javascript_webdriverio). Call `GET /testcases/{id}/code/targets` first to discover valid values for this test case. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Generated source code wrapper |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  code?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testCases.getGeneration
+
+`aiAuthoring.testCases.getGeneration`
+
+Returns the current status of an asynchronous generation task. While in progress, includes the test steps and AI reasoning captured so far (partial; updates as the task runs). On completion, includes the generated test case id (fetch the full test case for its final steps and reasoning). On failure, includes the underlying task error along with the steps and reasoning captured before it failed. Polling: poll every 2-3 seconds while the task is `QUEUED` or `IN_PROGRESS`, and stop once the status is terminal (`COMPLETED` or `FAILED`).
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.aiAuthoring.testCases.getGeneration({ taskId: '7a2c1e9f-4b3d-4a5e-8c6f-0d1e2f3a4b5c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | Task ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null
+} | {
+  status?: string | null,
+  steps?: {
+    action?: {
+      type?: string | null,
+      args?: {
+        reasoning?: string | null,
+        url?: string | null
+      } | null
+    } | {
+      type?: string | null,
+      args?: {
+        reasoning?: string | null,
+        matcher?: string | null
+      } | null
+    } | {
+      type?: string | null,
+      args?: {
+        reasoning?: string | null
+      } | null
+    } | {
+      type?: string | null,
+      args?: {
+        reasoning?: string | null,
+        time?: number | null
+      } | null
+    } | {
+      type?: string | null,
+      args?: {
+        reasoning?: string | null,
+        xpath?: string | null,
+        selector?: {
+          type?: string | null,
+          value?: string | null,
+          index?: number | null
+        } | {
+          type?: string | null,
+          value?: string | null,
+          index?: number | null
+        } | null
+      } | null
+    } | {
+      type?: string | null,
+      args?: {
+        reasoning?: string | null,
+        xpath?: string | null,
+        selector?: {
+          type?: string | null,
+          value?: string | null,
+          index?: number | null
+        } | {
+          type?: string | null,
+          value?: string | null,
+          index?: number | null
+        } | null,
+        text?: string | null
+      } | null
+    } | {
+      type?: string | null,
+      args?: {
+        reasoning?: string | null,
+        direction?: string | null
+      } | null
+    } | {
+      type?: string | null,
+      args?: {
+        reasoning?: string | null,
+        xpath?: string | null,
+        selector?: {
+          type?: string | null,
+          value?: string | null,
+          index?: number | null
+        } | {
+          type?: string | null,
+          value?: string | null,
+          index?: number | null
+        } | null,
+        direction?: string | null
+      } | null
+    } | {
+      type?: string | null,
+      args?: {
+        reasoning?: string | null,
+        xpath?: string | null,
+        selector?: {
+          type?: string | null,
+          value?: string | null,
+          index?: number | null
+        } | {
+          type?: string | null,
+          value?: string | null,
+          index?: number | null
+        } | null,
+        not?: boolean | null,
+        matcher?: {
+          name?: string | null,
+          args?: any[] | null
+        } | null
+      } | null
+    } | {
+      type?: string | null,
+      args?: {
+        reasoning?: string | null,
+        xpath?: string | null,
+        selector?: {
+          type?: string | null,
+          value?: string | null,
+          index?: number | null
+        } | {
+          type?: string | null,
+          value?: string | null,
+          index?: number | null
+        } | null,
+        optionValue?: string | null
+      } | null
+    } | {
+      type?: string | null,
+      args?: {
+        reasoning?: string | null,
+        xpath?: string | null,
+        selector?: {
+          type?: string | null,
+          value?: string | null,
+          index?: number | null
+        } | {
+          type?: string | null,
+          value?: string | null,
+          index?: number | null
+        } | null,
+        tool?: {
+        } | null
+      } | null
+    } | {
+      type?: string | null,
+      args?: {
+        reasoning?: string | null
+      } | null
+    } | null,
+    result?: {
+      success?: boolean | null,
+      message?: string | null
+    } | null
+  }[] | null,
+  reasoning?: {
+    title?: string | null,
+    description?: string | null
+  }[] | null
+} | {
+  status?: string | null,
+  testCaseId?: string | null
+} | {
+  status?: string | null,
+  error?: {
+    code?: string | null,
+    detail?: string | null
+  } | null,
+  steps?: {
+    action?: {
+      type?: string | null,
+      args?: {
+        reasoning?: string | null,
+        url?: string | null
+      } | null
+    } | {
+      type?: string | null,
+      args?: {
+        reasoning?: string | null,
+        matcher?: string | null
+      } | null
+    } | {
+      type?: string | null,
+      args?: {
+        reasoning?: string | null
+      } | null
+    } | {
+      type?: string | null,
+      args?: {
+        reasoning?: string | null,
+        time?: number | null
+      } | null
+    } | {
+      type?: string | null,
+      args?: {
+        reasoning?: string | null,
+        xpath?: string | null,
+        selector?: {
+          type?: string | null,
+          value?: string | null,
+          index?: number | null
+        } | {
+          type?: string | null,
+          value?: string | null,
+          index?: number | null
+        } | null
+      } | null
+    } | {
+      type?: string | null,
+      args?: {
+        reasoning?: string | null,
+        xpath?: string | null,
+        selector?: {
+          type?: string | null,
+          value?: string | null,
+          index?: number | null
+        } | {
+          type?: string | null,
+          value?: string | null,
+          index?: number | null
+        } | null,
+        text?: string | null
+      } | null
+    } | {
+      type?: string | null,
+      args?: {
+        reasoning?: string | null,
+        direction?: string | null
+      } | null
+    } | {
+      type?: string | null,
+      args?: {
+        reasoning?: string | null,
+        xpath?: string | null,
+        selector?: {
+          type?: string | null,
+          value?: string | null,
+          index?: number | null
+        } | {
+          type?: string | null,
+          value?: string | null,
+          index?: number | null
+        } | null,
+        direction?: string | null
+      } | null
+    } | {
+      type?: string | null,
+      args?: {
+        reasoning?: string | null,
+        xpath?: string | null,
+        selector?: {
+          type?: string | null,
+          value?: string | null,
+          index?: number | null
+        } | {
+          type?: string | null,
+          value?: string | null,
+          index?: number | null
+        } | null,
+        not?: boolean | null,
+        matcher?: {
+          name?: string | null,
+          args?: any[] | null
+        } | null
+      } | null
+    } | {
+      type?: string | null,
+      args?: {
+        reasoning?: string | null,
+        xpath?: string | null,
+        selector?: {
+          type?: string | null,
+          value?: string | null,
+          index?: number | null
+        } | {
+          type?: string | null,
+          value?: string | null,
+          index?: number | null
+        } | null,
+        optionValue?: string | null
+      } | null
+    } | {
+      type?: string | null,
+      args?: {
+        reasoning?: string | null,
+        xpath?: string | null,
+        selector?: {
+          type?: string | null,
+          value?: string | null,
+          index?: number | null
+        } | {
+          type?: string | null,
+          value?: string | null,
+          index?: number | null
+        } | null,
+        tool?: {
+        } | null
+      } | null
+    } | {
+      type?: string | null,
+      args?: {
+        reasoning?: string | null
+      } | null
+    } | null,
+    result?: {
+      success?: boolean | null,
+      message?: string | null
+    } | null
+  }[] | null,
+  reasoning?: {
+    title?: string | null,
+    description?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testCases.getRun
+
+`aiAuthoring.testCases.getRun`
+
+Returns one run of an AI-authored test case: its build, the Sauce Labs jobs it started, who ran it and when.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.aiAuthoring.testCases.getRun({ id: '6571c2d9e4f8a10012b3c4d5', runId: '6571c2d9e4f8a10012b3c4e6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Test case ObjectId (24-character hex string) |
+| `runId` | `string` | Yes | Test case run UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  orgId?: string | null,
+  teamId?: string | null,
+  userId?: string | null,
+  testCaseId?: string | null,
+  build?: string | null,
+  jobs?: {
+    id?: string | null,
+    sauceJobId?: string | null,
+    target?: {
+      capabilities?: Record<string, string | number> | null,
+      isRdc?: boolean | null
+    } | null,
+    name?: string | null,
+    url?: string | null,
+    isRdc?: boolean | null,
+    success?: boolean | null,
+    error?: string | null
+  }[] | null,
+  creationDate?: string | null,
+  testUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testCases.list
+
+`aiAuthoring.testCases.list`
+
+Returns a paginated list of test cases. Supports filtering by search term, date range, user, team, and test suite.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.aiAuthoring.testCases.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Case-insensitive search term matched against the test case name |
+| `startDate` | `string` | No | ISO 8601 start date filter — only return test cases created on or after this date |
+| `endDate` | `string` | No | ISO 8601 end date filter — only return test cases created on or before this date |
+| `userId` | `string` | No | Filter by creator user UUID |
+| `teamId` | `string` | No | Filter by team UUID |
+| `testSuiteId` | `(string \| null)[]` | No | Filter by test suite UUID(s). Pass "null" to find unassigned test cases. Accepts a single value or an array. |
+| `tags` | `string[]` | No | Filter by tag(s). Returns test cases that have at least one of the specified tags. Accepts a single value or an array. |
+| `skip` | `number` | No | Number of results to skip (for offset-based pagination). Defaults to 0. |
+| `limit` | `number` | No | Maximum number of results to return. Set to 0 to only retrieve the total count. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    orgId?: string | null,
+    creatorUserId?: string | null,
+    creatorUserName?: string | null | null,
+    lastModifierUserId?: string | null,
+    lastModifierUserName?: string | null | null,
+    name?: string | null,
+    revisions?: {
+      id?: string | null,
+      intent?: string | null,
+      steps?: {
+        id?: string | null,
+        tool?: {
+          type?: string | null,
+          args?: {
+            reasoning?: string | null,
+            url?: string | null
+          } | null
+        } | {
+          type?: string | null,
+          args?: {
+            reasoning?: string | null,
+            matcher?: string | null
+          } | null
+        } | {
+          type?: string | null,
+          args?: {
+            reasoning?: string | null
+          } | null
+        } | {
+          type?: string | null,
+          args?: {
+            reasoning?: string | null,
+            time?: number | null
+          } | null
+        } | {
+          type?: string | null,
+          args?: {
+            reasoning?: string | null,
+            xpath?: string | null,
+            selector?: {
+              type?: string | null,
+              value?: string | null,
+              index?: number | null
+            } | {
+              type?: string | null,
+              value?: string | null,
+              index?: number | null
+            } | null
+          } | null
+        } | {
+          type?: string | null,
+          args?: {
+            reasoning?: string | null,
+            xpath?: string | null,
+            selector?: {
+              type?: string | null,
+              value?: string | null,
+              index?: number | null
+            } | {
+              type?: string | null,
+              value?: string | null,
+              index?: number | null
+            } | null,
+            text?: string | null
+          } | null
+        } | {
+          type?: string | null,
+          args?: {
+            reasoning?: string | null,
+            direction?: string | null
+          } | null
+        } | {
+          type?: string | null,
+          args?: {
+            reasoning?: string | null,
+            xpath?: string | null,
+            selector?: {
+              type?: string | null,
+              value?: string | null,
+              index?: number | null
+            } | {
+              type?: string | null,
+              value?: string | null,
+              index?: number | null
+            } | null,
+            direction?: string | null
+          } | null
+        } | {
+          type?: string | null,
+          args?: {
+            reasoning?: string | null,
+            xpath?: string | null,
+            selector?: {
+              type?: string | null,
+              value?: string | null,
+              index?: number | null
+            } | {
+              type?: string | null,
+              value?: string | null,
+              index?: number | null
+            } | null,
+            not?: boolean | null,
+            matcher?: {
+              name?: string | null,
+              args?: any[] | null
+            } | null
+          } | null
+        } | {
+          type?: string | null,
+          args?: {
+            reasoning?: string | null,
+            xpath?: string | null,
+            selector?: {
+              type?: string | null,
+              value?: string | null,
+              index?: number | null
+            } | {
+              type?: string | null,
+              value?: string | null,
+              index?: number | null
+            } | null,
+            optionValue?: string | null
+          } | null
+        } | {
+          type?: string | null,
+          args?: {
+            reasoning?: string | null,
+            xpath?: string | null,
+            selector?: {
+              type?: string | null,
+              value?: string | null,
+              index?: number | null
+            } | {
+              type?: string | null,
+              value?: string | null,
+              index?: number | null
+            } | null,
+            tool?: {
+            } | null
+          } | null
+        } | {
+          type?: string | null,
+          args?: {
+            reasoning?: string | null
+          } | null
+        } | null,
+        result?: {
+          success?: boolean | null,
+          message?: string | null
+        } | null,
+        screenshotUrl?: string | null
+      }[] | null,
+      discoveredIntent?: string | null,
+      description?: string | null,
+      reasoning?: {
+        title?: string | null,
+        description?: string | null
+      }[] | null
+    }[] | null,
+    creationDate?: string | null,
+    lastUpdateDate?: string | null,
+    runSettings?: {
+      testUrl?: string | null | null,
+      scTunnelName?: string | null | null,
+      primaryTarget?: {
+        capabilities?: Record<string, string | number> | null,
+        isRdc?: boolean | null
+      } | null,
+      runTargets?: {
+        capabilities?: Record<string, string | number> | null,
+        isRdc?: boolean | null
+      }[] | null,
+      lastBuildName?: string | null | null
+    } | null,
+    testSuiteId?: string | null,
+    tags?: string[] | null
+  }[] | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testCases.listCodeTargets
+
+`aiAuthoring.testCases.listCodeTargets`
+
+Returns target name strings valid for the test case platform. Pass one of these to the `target` query parameter on `GET /testcases/{id}/code`.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.aiAuthoring.testCases.listCodeTargets({ id: '6571c2d9e4f8a10012b3c4d5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Test case ObjectId (24-character hex string) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Valid code generation targets for a saved test case |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  targets?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testCases.listRuns
+
+`aiAuthoring.testCases.listRuns`
+
+Lists the runs of an AI-authored test case, newest first, filtered by period, user or team; pages with skip and limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.aiAuthoring.testCases.listRuns({ id: '6571c2d9e4f8a10012b3c4d5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Test case ObjectId (24-character hex string) |
+| `startDate` | `string` | No | ISO 8601 start date filter — only return runs created on or after this date |
+| `endDate` | `string` | No | ISO 8601 end date filter — only return runs created on or before this date |
+| `userId` | `string` | No | Filter runs by the UUID of the user who initiated them |
+| `teamId` | `string` | No | Filter runs by team UUID |
+| `testCaseId` | `string` | No | Filter runs by test case ObjectId |
+| `skip` | `number` | No | Number of results to skip (for offset-based pagination). Defaults to 0. |
+| `limit` | `number` | No | Maximum number of results to return |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    orgId?: string | null,
+    teamId?: string | null,
+    userId?: string | null,
+    testCaseId?: string | null,
+    build?: string | null,
+    jobs?: {
+      id?: string | null,
+      sauceJobId?: string | null,
+      target?: {
+        capabilities?: Record<string, string | number> | null,
+        isRdc?: boolean | null
+      } | null,
+      name?: string | null,
+      url?: string | null,
+      isRdc?: boolean | null,
+      success?: boolean | null,
+      error?: string | null
+    }[] | null,
+    creationDate?: string | null,
+    testUrl?: string | null
+  }[] | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testCases.listTags
+
+`aiAuthoring.testCases.listTags`
+
+Returns every distinct tag currently assigned to any test case in the caller organization. Use it to populate tag pickers or as autocomplete data for the `tags` filter on `GET /testcases`.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.aiAuthoring.testCases.listTags({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `string[] \| null` | No | — |
+
+
+
+---
+
+## testCases.rename
+
+`aiAuthoring.testCases.rename`
+
+Renames an AI-authored test case and returns it.
+
+**Risk:** `write`
+
+```ts
+await corsair.saucelabs.api.aiAuthoring.testCases.rename({ id: '6571c2d9e4f8a10012b3c4d5', name: 'corsair-plugin-test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Test case ObjectId (24-character hex string) |
+| `name` | `string` | Yes | Human-readable test case name (1–255 characters) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  orgId?: string | null,
+  creatorUserId?: string | null,
+  creatorUserName?: string | null | null,
+  lastModifierUserId?: string | null,
+  lastModifierUserName?: string | null | null,
+  name?: string | null,
+  revisions?: {
+    id?: string | null,
+    intent?: string | null,
+    steps?: {
+      id?: string | null,
+      tool?: {
+        type?: string | null,
+        args?: {
+          reasoning?: string | null,
+          url?: string | null
+        } | null
+      } | {
+        type?: string | null,
+        args?: {
+          reasoning?: string | null,
+          matcher?: string | null
+        } | null
+      } | {
+        type?: string | null,
+        args?: {
+          reasoning?: string | null
+        } | null
+      } | {
+        type?: string | null,
+        args?: {
+          reasoning?: string | null,
+          time?: number | null
+        } | null
+      } | {
+        type?: string | null,
+        args?: {
+          reasoning?: string | null,
+          xpath?: string | null,
+          selector?: {
+            type?: string | null,
+            value?: string | null,
+            index?: number | null
+          } | {
+            type?: string | null,
+            value?: string | null,
+            index?: number | null
+          } | null
+        } | null
+      } | {
+        type?: string | null,
+        args?: {
+          reasoning?: string | null,
+          xpath?: string | null,
+          selector?: {
+            type?: string | null,
+            value?: string | null,
+            index?: number | null
+          } | {
+            type?: string | null,
+            value?: string | null,
+            index?: number | null
+          } | null,
+          text?: string | null
+        } | null
+      } | {
+        type?: string | null,
+        args?: {
+          reasoning?: string | null,
+          direction?: string | null
+        } | null
+      } | {
+        type?: string | null,
+        args?: {
+          reasoning?: string | null,
+          xpath?: string | null,
+          selector?: {
+            type?: string | null,
+            value?: string | null,
+            index?: number | null
+          } | {
+            type?: string | null,
+            value?: string | null,
+            index?: number | null
+          } | null,
+          direction?: string | null
+        } | null
+      } | {
+        type?: string | null,
+        args?: {
+          reasoning?: string | null,
+          xpath?: string | null,
+          selector?: {
+            type?: string | null,
+            value?: string | null,
+            index?: number | null
+          } | {
+            type?: string | null,
+            value?: string | null,
+            index?: number | null
+          } | null,
+          not?: boolean | null,
+          matcher?: {
+            name?: string | null,
+            args?: any[] | null
+          } | null
+        } | null
+      } | {
+        type?: string | null,
+        args?: {
+          reasoning?: string | null,
+          xpath?: string | null,
+          selector?: {
+            type?: string | null,
+            value?: string | null,
+            index?: number | null
+          } | {
+            type?: string | null,
+            value?: string | null,
+            index?: number | null
+          } | null,
+          optionValue?: string | null
+        } | null
+      } | {
+        type?: string | null,
+        args?: {
+          reasoning?: string | null,
+          xpath?: string | null,
+          selector?: {
+            type?: string | null,
+            value?: string | null,
+            index?: number | null
+          } | {
+            type?: string | null,
+            value?: string | null,
+            index?: number | null
+          } | null,
+          tool?: {
+          } | null
+        } | null
+      } | {
+        type?: string | null,
+        args?: {
+          reasoning?: string | null
+        } | null
+      } | null,
+      result?: {
+        success?: boolean | null,
+        message?: string | null
+      } | null,
+      screenshotUrl?: string | null
+    }[] | null,
+    discoveredIntent?: string | null,
+    description?: string | null,
+    reasoning?: {
+      title?: string | null,
+      description?: string | null
+    }[] | null
+  }[] | null,
+  creationDate?: string | null,
+  lastUpdateDate?: string | null,
+  runSettings?: {
+    testUrl?: string | null | null,
+    scTunnelName?: string | null | null,
+    primaryTarget?: {
+      capabilities?: Record<string, string | number> | null,
+      isRdc?: boolean | null
+    } | null,
+    runTargets?: {
+      capabilities?: Record<string, string | number> | null,
+      isRdc?: boolean | null
+    }[] | null,
+    lastBuildName?: string | null | null
+  } | null,
+  testSuiteId?: string | null,
+  tags?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testCases.run
+
+`aiAuthoring.testCases.run`
+
+Starts a test case run. Optionally target a specific revision by appending `/{revisionId}` to the path.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saucelabs.api.aiAuthoring.testCases.run({ id: '6571c2d9e4f8a10012b3c4d5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Test case ObjectId (24-character hex string) |
+| `buildName` | `string \| null` | No | Sauce Labs build name to group the run under (max 100 characters) |
+| `scTunnelName` | `string \| null` | No | Name of an active Sauce Connect tunnel to route traffic through |
+| `targets` | `object[]` | No | List of browser/device targets to run the test against. Each entry specifies a capabilities object. |
+
+<AccordionGroup>
+<Accordion title="targets full type">
+
+```text
+{
+  capabilities: {
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  orgId?: string | null,
+  teamId?: string | null,
+  userId?: string | null,
+  testCaseId?: string | null,
+  build?: string | null,
+  jobs?: {
+    id?: string | null,
+    sauceJobId?: string | null,
+    target?: {
+      capabilities?: Record<string, string | number> | null,
+      isRdc?: boolean | null
+    } | null,
+    name?: string | null,
+    url?: string | null,
+    isRdc?: boolean | null,
+    success?: boolean | null,
+    error?: string | null
+  }[] | null,
+  creationDate?: string | null,
+  testUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testSuites.create
+
+`aiAuthoring.testSuites.create`
+
+Creates a test suite for AI-authored test cases: name, tags and the ids of test cases to put in it.
+
+**Risk:** `write`
+
+```ts
+await corsair.saucelabs.api.aiAuthoring.testSuites.create({ name: 'corsair-plugin-test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Human-readable suite name (1–255 characters) |
+| `tags` | `string[]` | No | Free-form tags for categorization (each tag 1–100 characters) |
+| `testCases` | `string[]` | No | Test case ObjectIds to include in the suite |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  orgId?: string | null,
+  teamId?: string | null,
+  name?: string | null,
+  tags?: string[] | null,
+  creationDate?: string | null,
+  lastUpdate?: string | null,
+  creatorUserId?: string | null,
+  creatorUserName?: string | null | null,
+  lastModifierUserId?: string | null,
+  lastModifierUserName?: string | null | null,
+  testCaseCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testSuites.delete
+
+`aiAuthoring.testSuites.delete`
+
+Deletes a test suite; deleteTestCases true deletes its test cases too, otherwise they stay without a suite.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saucelabs.api.aiAuthoring.testSuites.delete({ id: '6571c2d9e4f8a10012b3c4d5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Test suite UUID |
+| `deleteTestCases` | `boolean` | No | When true, permanently deletes all test cases belonging to this suite as well |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sauce Labs accepted the call; it answered with no body. |
+
+
+
+---
+
+## testSuites.get
+
+`aiAuthoring.testSuites.get`
+
+Returns a test suite of AI-authored test cases: name, tags, how many test cases it holds, and who created and last changed it.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.aiAuthoring.testSuites.get({ id: '6571c2d9e4f8a10012b3c4d5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Test suite UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  orgId?: string | null,
+  teamId?: string | null,
+  name?: string | null,
+  tags?: string[] | null,
+  creationDate?: string | null,
+  lastUpdate?: string | null,
+  creatorUserId?: string | null,
+  creatorUserName?: string | null | null,
+  lastModifierUserId?: string | null,
+  lastModifierUserName?: string | null | null,
+  testCaseCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testSuites.list
+
+`aiAuthoring.testSuites.list`
+
+Returns a paginated list of test suites. Supports filtering by IDs, search term, date range, user, and team.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.aiAuthoring.testSuites.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Filter by specific test suite UUID(s). Accepts a single value or an array. |
+| `search` | `string` | No | Case-insensitive search term matched against the suite name |
+| `startDate` | `string` | No | ISO 8601 start date filter — only return suites created on or after this date |
+| `endDate` | `string` | No | ISO 8601 end date filter — only return suites created on or before this date |
+| `userId` | `string` | No | Filter by creator user UUID |
+| `teamId` | `string` | No | Filter by team UUID |
+| `skip` | `number` | No | Number of results to skip (for offset-based pagination). Defaults to 0. |
+| `limit` | `number` | No | Maximum number of results to return |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    orgId?: string | null,
+    teamId?: string | null,
+    name?: string | null,
+    tags?: string[] | null,
+    creationDate?: string | null,
+    lastUpdate?: string | null,
+    creatorUserId?: string | null,
+    creatorUserName?: string | null | null,
+    lastModifierUserId?: string | null,
+    lastModifierUserName?: string | null | null,
+    testCaseCount?: number | null
+  }[] | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testSuites.run
+
+`aiAuthoring.testSuites.run`
+
+Queues a run of every test case in a test suite; buildName names the build the runs go to. Runs use test minutes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saucelabs.api.aiAuthoring.testSuites.run({ id: '6571c2d9e4f8a10012b3c4d5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Test suite UUID |
+| `buildName` | `string \| null` | No | Sauce Labs build name to group all suite runs under (max 255 characters) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  orgId?: string | null,
+  teamId?: string | null,
+  userId?: string | null,
+  runCount?: number | null,
+  buildName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testSuites.update
+
+`aiAuthoring.testSuites.update`
+
+Changes a test suite: name, tags, and its test cases (testCases replaces the list; addTestCases and removeTestCases change it).
+
+**Risk:** `write`
+
+```ts
+await corsair.saucelabs.api.aiAuthoring.testSuites.update({ id: '6571c2d9e4f8a10012b3c4d5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Test suite UUID |
+| `name` | `string` | No | New suite name (1–255 characters) |
+| `tags` | `string[]` | No | Replace all tags with this list (each tag 1–100 characters) |
+| `testCases` | `string[]` | No | Replace all test cases in the suite with these ObjectIds. Mutually exclusive with addTestCases/removeTestCases. |
+| `addTestCases` | `string[]` | No | Test case ObjectIds to append to the suite |
+| `removeTestCases` | `string[]` | No | Test case ObjectIds to remove from the suite |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  orgId?: string | null,
+  teamId?: string | null,
+  name?: string | null,
+  tags?: string[] | null,
+  creationDate?: string | null,
+  lastUpdate?: string | null,
+  creatorUserId?: string | null,
+  creatorUserName?: string | null | null,
+  lastModifierUserId?: string | null,
+  lastModifierUserName?: string | null | null,
+  testCaseCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## variables.create
+
+`aiAuthoring.variables.create`
+
+Creates a variable for AI-authored tests at a scope (org, team, testSuite with testSuiteId, or testCase with testCaseId): name, value, description and isSecret. Its value is a credential when isSecret is true, so this is rated destructive.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saucelabs.api.aiAuthoring.variables.create({
+	scope: 'team',
+	name: 'corsair_plugin_test',
+	description: 'Base URL of the staging site',
+	isSecret: false,
+	value: 'https://staging.acme.com',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope` | `org \| team \| testSuite \| testCase` | Yes | Scope at which the variable is defined. The variable inherits the caller team via the auth context. |
+| `testSuiteId` | `string` | No | Required when scope=testSuite. Must be omitted for other scopes. |
+| `testCaseId` | `string` | No | Required when scope=testCase. Must be omitted for other scopes. |
+| `name` | `string` | Yes | Variable name (1–255 characters; letters, digits, and underscores only) |
+| `description` | `string` | No | Optional human-readable description of the variable (max 1000 characters). |
+| `isSecret` | `boolean` | Yes | When true, the value is stored separately in variableSecrets and never returned in GET /variables responses. |
+| `value` | `string` | Yes | Plaintext value (1+ characters). For secrets, the value is stored separately and never returned in GET /variables responses. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  orgId?: string | null,
+  teamId?: string | null,
+  testSuiteId?: string | null | null,
+  testCaseId?: string | null | null,
+  scope?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  isSecret?: boolean | null,
+  value?: string | null | null,
+  creatorUserId?: string | null,
+  creatorUserName?: string | null | null,
+  lastModifierUserId?: string | null,
+  lastModifierUserName?: string | null | null,
+  creationDate?: string | null,
+  lastUpdate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## variables.delete
+
+`aiAuthoring.variables.delete`
+
+If the variable is a secret, the secret row is cascaded in the same transaction. Requires `expectedLastUpdate` (echo the value from the prior GET) to detect concurrent edits; returns 412 on mismatch. Deletion is only permitted from the team that owns the variable.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saucelabs.api.aiAuthoring.variables.delete({ id: '6571c2d9e4f8a10012b3c4d5', expectedLastUpdate: '2026-11-20T10:15:00.000Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Variable UUID |
+| `expectedLastUpdate` | `string` | Yes | The `lastUpdate` value from the prior GET response (ISO 8601). Used for optimistic concurrency control — the request returns 412 if the variable has been modified since. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sauce Labs accepted the call; it answered with no body. |
+
+
+
+---
+
+## variables.get
+
+`aiAuthoring.variables.get`
+
+Returns a variable of AI-authored tests: name, scope (org, team, testSuite or testCase), description and value. A secret variable comes back without its value.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.aiAuthoring.variables.get({ id: '6571c2d9e4f8a10012b3c4d5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Variable UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  orgId?: string | null,
+  teamId?: string | null,
+  testSuiteId?: string | null | null,
+  testCaseId?: string | null | null,
+  scope?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  isSecret?: boolean | null,
+  value?: string | null | null,
+  creatorUserId?: string | null,
+  creatorUserName?: string | null | null,
+  lastModifierUserId?: string | null,
+  lastModifierUserName?: string | null | null,
+  creationDate?: string | null,
+  lastUpdate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## variables.list
+
+`aiAuthoring.variables.list`
+
+Returns a paginated list of variables. Secret values are masked (the `value` field is absent for secrets).
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.aiAuthoring.variables.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skip` | `number` | No | Number of results to skip (for offset-based pagination). Defaults to 0. |
+| `limit` | `number` | No | Maximum number of results to return (1–200). |
+| `scope` | `org \| team \| testSuite \| testCase` | No | Filter by scope: org, team, testSuite, or testCase. Org-scoped variables are visible to every team in the org; other scopes are restricted to the caller`s team. |
+| `testSuiteId` | `string` | No | Filter by test suite UUID (required when scope=testSuite) |
+| `testCaseId` | `string` | No | Filter by test case ObjectId (required when scope=testCase) |
+| `search` | `string` | No | Case-insensitive search term matched against the variable name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    orgId?: string | null,
+    teamId?: string | null,
+    testSuiteId?: string | null | null,
+    testCaseId?: string | null | null,
+    scope?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    isSecret?: boolean | null,
+    value?: string | null | null,
+    creatorUserId?: string | null,
+    creatorUserName?: string | null | null,
+    lastModifierUserId?: string | null,
+    lastModifierUserName?: string | null | null,
+    creationDate?: string | null,
+    lastUpdate?: string | null
+  }[] | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## variables.update
+
+`aiAuthoring.variables.update`
+
+Changes a variable's name, description, value or isSecret. Needs expectedLastUpdate (the lastUpdate value from aiAuthoring.variables.get) and answers 412 when the variable changed since. Values can be credentials, so this is rated destructive.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saucelabs.api.aiAuthoring.variables.update({
+	id: '6571c2d9e4f8a10012b3c4d5',
+	description: 'Base URL of the staging site',
+	value: 'https://staging2.acme.com',
+	expectedLastUpdate: '2026-11-20T10:15:00.000Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Variable UUID |
+| `name` | `string` | No | New variable name (1–255 characters; letters, digits, and underscores only) |
+| `description` | `string` | No | New description (max 1000 characters). Send an empty string to clear it; omit to leave it unchanged. |
+| `value` | `string` | No | New value (plaintext, 1+ characters) |
+| `isSecret` | `boolean` | No | Toggle the secret flag. A new `value` is optional in either direction: when omitted, the existing value is moved across the variable/secret boundary so a UI toggle flip works without re-supplying it. |
+| `expectedLastUpdate` | `string` | Yes | The `lastUpdate` value from the prior GET response (ISO 8601). Used for optimistic concurrency control — the request returns 412 if the variable has been modified since. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  orgId?: string | null,
+  teamId?: string | null,
+  testSuiteId?: string | null | null,
+  testCaseId?: string | null | null,
+  scope?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  isSecret?: boolean | null,
+  value?: string | null | null,
+  creatorUserId?: string | null,
+  creatorUserName?: string | null | null,
+  lastModifierUserId?: string | null,
+  lastModifierUserName?: string | null | null,
+  creationDate?: string | null,
+  lastUpdate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

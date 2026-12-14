@@ -1,0 +1,132 @@
+---
+title: "Aircall API: Phone Details"
+sidebarTitle: "Phone Details"
+description: "Aircall API reference for Phone Details: 3 `aircall.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Aircall API reference](/plugins/aircall/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`phoneDetails.create`
+
+Phone numbers can be added one by one to a Contact (with a limit of 20, beyond 20 numbers, a 400 error will be returned).
+
+**Risk:** `write`
+
+```ts
+await corsair.aircall.api.phoneDetails.create({ id: 1, value: 'Support' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `label` | `string` | No | Can't be blank if defined. |
+| `value` | `string` | Yes | Aircall stores any phone number format. The number needs to be valid, if not, agents won't be able to dial the contact Mandatory field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_detail` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="phone_detail full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`phoneDetails.delete`
+
+Phone numbers can be removed from a Contact by using the following endpoint.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aircall.api.phoneDetails.delete({ id: 1, phone_number_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `phone_number_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Aircall accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`phoneDetails.update`
+
+Phone number's value will be normalized before being stored.
+
+**Risk:** `write`
+
+```ts
+await corsair.aircall.api.phoneDetails.update({ id: 1, phone_number_id: 1, value: 'Support' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `phone_number_id` | `number` | Yes | — |
+| `label` | `string` | No | Can't be blank if defined. |
+| `value` | `string` | Yes | Aircall stores any phone number format. It is recommended to store a valid phone number so agent can dial them easily. Mandatory field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_detail` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="phone_detail full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

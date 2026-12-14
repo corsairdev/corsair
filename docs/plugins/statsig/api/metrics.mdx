@@ -1,0 +1,2951 @@
+---
+title: "Statsig API: Metrics"
+sidebarTitle: "Metrics"
+description: "Statsig API reference for Metrics: 20 `statsig.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Statsig API reference](/plugins/statsig/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelArchive
+
+`metrics.cancelArchive`
+
+Cancel archive a metric.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.metrics.cancelArchive({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`metrics.create`
+
+Create Metric (POST /console/v1/metrics).
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.metrics.create({ name: 'checkout_redesign', type: 'ratio' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the new metric, which identifies it within the system. |
+| `type` | `ratio \| mean \| event_count_custom \| event_user \| funnel \| composite \| composite_sum \| sum \| user_warehouse \| percentile \| latest_value` | Yes | — |
+| `isVerified` | `boolean` | No | Marks the metric as verified for internal trustworthiness. |
+| `isReadOnly` | `boolean` | No | Set to true to make the metric definition editable only from the Console API. |
+| `unitTypes` | `string[]` | No | Array of unit types associated with the metric, such as stableID or userID. |
+| `metricEvents` | `object[]` | No | An array of event definitions used to compute the metric. For ratio metrics, each event must use count or count_distinct aggregation. |
+| `metricComponentMetrics` | `object[]` | No | List of input metrics used to calculate the new metric for composite types. |
+| `description` | `string` | No | A description of the new metric, providing context and purpose. |
+| `directionality` | `increase \| decrease` | No | Indicates the desired change direction for the metric. Use "increase" for positive changes and "decrease" for negative changes. |
+| `tags` | `string[] \| string` | No | Tags associated with the metric for categorization and searchability. |
+| `isPermanent` | `boolean` | No | Indicates whether the metric is permanent and should not be deleted. |
+| `rollupTimeWindow` | `string` | No | Time window for the metric rollup. Specify "custom" for a customized time window. |
+| `customRollUpStart` | `number` | No | Custom time window start date in days since exposure. |
+| `customRollUpEnd` | `number` | No | Custom time window end date in days since exposure. |
+| `percentile` | `number` | No | Percentile value for percentile metrics. |
+| `funnelEventList` | `object[]` | No | List of events used to create funnel metrics. |
+| `funnelCountDistinct` | `events \| users` | No | Specifies whether to count events or distinct users for the funnel metric. |
+| `warehouseNative` | `object` | No | Defines warehouse native metrics for advanced configurations. |
+| `team` | `string \| null` | No | The team associated with the metric, applicable for enterprise environments. |
+| `teamID` | `string \| null` | No | The team ID associated with the metric, applicable for enterprise environments. |
+| `localMetric` | `object` | No | Attaches the new metric to an experiment or gate as a local metric. Statsig stores the name as `<configName>:<name>` unless `name` already starts with that prefix. Dimension filters and breakdown columns go on `warehouseNative.criteria` and `warehouseNative.metricDimensionColumns`. |
+| `dryRun` | `boolean` | No | Skips persisting the metric (used to validate that inputs are correct) |
+
+<AccordionGroup>
+<Accordion title="metricEvents full type">
+
+```text
+{
+  name: string,
+  type?: count | count_distinct | value | metadata | currency | null,
+  metadataKey?: string,
+  currencyCodeKey?: string,
+  currencyValueKey?: string,
+  defaultCurrency?: string,
+  criteria?: (
+    {
+      type: value | metadata | user | user_custom,
+      column?: string,
+      condition: in | not_in | = |
+    > | < |>= | <= | is_null | non_null | contains | not_contains | sql_filter | starts_with | ends_with | after_exposure | before_exposure | is_true | is_false, values?: string[], nullVacuousOverride?: boolean}
+  )[]
+}[]
+```
+</Accordion>
+
+<Accordion title="metricComponentMetrics full type">
+
+```text
+{
+  name: string,
+  type: string
+}[]
+```
+</Accordion>
+
+<Accordion title="funnelEventList full type">
+
+```text
+{
+  name: string,
+  type: event_dau | event_user | event_count | event_count_custom
+}[]
+```
+</Accordion>
+
+<Accordion title="warehouseNative full type">
+
+```text
+{
+  aggregation?: count | sum | mean | daily_participation | ratio | funnel | count_distinct | percentile | first_value | latest_value | retention | max | min | composite | "",
+  metricSourceName?: string,
+  criteria?: (
+    {
+      type: value | metadata | user | user_custom,
+      column?: string,
+      condition: in | not_in | = |
+    > | < |>= | <= | is_null | non_null | contains | not_contains | sql_filter | starts_with | ends_with | after_exposure | before_exposure | is_true | is_false, values?: string[], nullVacuousOverride?: boolean}
+  )[],
+  metricSources?: {
+    metricSourceName: string,
+    criteria: (
+      {
+        type: value | metadata | user | user_custom,
+        column?: string,
+        condition: in | not_in | = |
+      > | < |>= | <= | is_null | non_null | contains | not_contains | sql_filter | starts_with | ends_with | after_exposure | before_exposure | is_true | is_false, values?: string[], nullVacuousOverride?: boolean}
+    )[],
+    valueColumn?: string
+  }[],
+  waitForCohortWindow?: boolean,
+  denominatorCriteria?: (
+    {
+      type: value | metadata | user | user_custom,
+      column?: string,
+      condition: in | not_in | = |
+    > | < |>= | <= | is_null | non_null | contains | not_contains | sql_filter | starts_with | ends_with | after_exposure | before_exposure | is_true | is_false, values?: string[], nullVacuousOverride?: boolean}
+  )[],
+  denominatorAggregation?: count | sum | mean | daily_participation | ratio | funnel | count_distinct | percentile | first_value | latest_value | retention | max | min | composite | "",
+  denominatorCustomRollupEnd?: number,
+  denominatorCustomRollupStart?: number,
+  denominatorMetricSourceName?: string,
+  denominatorRollupTimeWindow?: string,
+  denominatorValueColumn?: string,
+  funnelCalculationWindow?: number,
+  funnelCountDistinct?: sessions | users,
+  funnelEvents?: {
+    criteria?: (
+      {
+        type: value | metadata | user | user_custom,
+        column?: string,
+        condition: in | not_in | = |
+      > | < |>= | <= | is_null | non_null | contains | not_contains | sql_filter | starts_with | ends_with | after_exposure | before_exposure | is_true | is_false, values?: string[], nullVacuousOverride?: boolean}
+    )[],
+    metricSourceName?: string,
+    name?: string | null,
+    sessionIdentifierField?: string | null
+  }[],
+  funnelStartCriteria?: start_event | exposure,
+  metricDimensionColumns?: string[],
+  metricDimensionLimits?: {
+    name: string,
+    limit: number
+  }[],
+  metricBakeDays?: number,
+  loadingWindow?: number,
+  numeratorAggregation?: count | sum | mean | daily_participation | ratio | funnel | count_distinct | percentile | first_value | latest_value | retention | max | min | composite | "",
+  valueColumn?: string,
+  valueThreshold?: number,
+  allowNullRatioDenominator?: boolean,
+  funnelStrictOrdering?: boolean,
+  funnelUseExposureAsFirstEvent?: boolean,
+  funnelTimestampAllowanceMs?: number,
+  funnelTimeToConvert?: boolean,
+  winsorizationHigh?: number | null,
+  winsorizationLow?: number | null,
+  winsorizationHighDenominator?: number | null,
+  winsorizationLowDenominator?: number | null,
+  cupedAttributionWindow?: number | null,
+  rollupTimeWindow?: string,
+  customRollUpStart?: number,
+  customRollUpEnd?: number,
+  onlyIncludeUsersWithConversionEvent?: boolean,
+  denominatorCustomRollupMeasureInMinutes?: boolean,
+  customRollupMeasureInMinutes?: boolean,
+  percentile?: number,
+  useLogTransform?: boolean,
+  useSecondaryRetentionEvent?: boolean,
+  retentionEnd?: number,
+  retentionLength?: number,
+  logTransformBase?: number | null,
+  cap?: number,
+  surrogateMetricMSE?: number | null,
+  components?: {
+    operator: + | -,
+    aggregation?: count | sum | mean | daily_participation | ratio | funnel | count_distinct | percentile | first_value | latest_value | retention | max | min | composite | "",
+    metricSourceName?: string,
+    name?: string | null,
+    criteria?: (
+      {
+        type: value | metadata | user | user_custom,
+        column?: string,
+        condition: in | not_in | = |
+      > | < |>= | <= | is_null | non_null | contains | not_contains | sql_filter | starts_with | ends_with | after_exposure | before_exposure | is_true | is_false, values?: string[], nullVacuousOverride?: boolean}
+    )[],
+    valueColumn?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="localMetric full type">
+
+```text
+{
+  configName: string,
+  section: primary | secondary | other | monitoring,
+  clusterUnitType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  isVerified?: boolean | null,
+  isReadOnly?: boolean | null,
+  unitTypes?: string[] | null,
+  metricEvents?: {
+    name?: string | null,
+    type?: string | null | null,
+    metadataKey?: string | null,
+    currencyCodeKey?: string | null,
+    currencyValueKey?: string | null,
+    defaultCurrency?: string | null,
+    criteria?: {
+      type?: string | null,
+      column?: string | null,
+      condition?: string | null,
+      values?: string[] | null,
+      nullVacuousOverride?: boolean | null
+    }[] | null
+  }[] | null,
+  metricComponentMetrics?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  description?: string | null,
+  directionality?: string | null,
+  tags?: string[] | null,
+  isPermanent?: boolean | null,
+  rollupTimeWindow?: string | null,
+  customRollUpStart?: number | null,
+  customRollUpEnd?: number | null,
+  percentile?: number | null,
+  funnelEventList?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  funnelCountDistinct?: string | null,
+  warehouseNative?: {
+    aggregation?: string | null,
+    metricSourceName?: string | null,
+    criteria?: {
+      type?: string | null,
+      column?: string | null,
+      condition?: string | null,
+      values?: string[] | null,
+      nullVacuousOverride?: boolean | null
+    }[] | null,
+    metricSources?: {
+      metricSourceName?: string | null,
+      criteria?: {
+        type?: string | null,
+        column?: string | null,
+        condition?: string | null,
+        values?: string[] | null,
+        nullVacuousOverride?: boolean | null
+      }[] | null,
+      valueColumn?: string | null
+    }[] | null,
+    waitForCohortWindow?: boolean | null,
+    denominatorCriteria?: {
+      type?: string | null,
+      column?: string | null,
+      condition?: string | null,
+      values?: string[] | null,
+      nullVacuousOverride?: boolean | null
+    }[] | null,
+    denominatorAggregation?: string | null,
+    denominatorCustomRollupEnd?: number | null,
+    denominatorCustomRollupStart?: number | null,
+    denominatorMetricSourceName?: string | null,
+    denominatorRollupTimeWindow?: string | null,
+    denominatorValueColumn?: string | null,
+    funnelCalculationWindow?: number | null,
+    funnelCountDistinct?: string | null,
+    funnelEvents?: {
+      criteria?: {
+        type?: string | null,
+        column?: string | null,
+        condition?: string | null,
+        values?: string[] | null,
+        nullVacuousOverride?: boolean | null
+      }[] | null,
+      metricSourceName?: string | null,
+      name?: string | null | null,
+      sessionIdentifierField?: string | null | null
+    }[] | null,
+    funnelStartCriteria?: string | null,
+    metricDimensionColumns?: string[] | null,
+    metricDimensionLimits?: {
+      name?: string | null,
+      limit?: number | null
+    }[] | null,
+    metricBakeDays?: number | null,
+    loadingWindow?: number | null,
+    numeratorAggregation?: string | null,
+    valueColumn?: string | null,
+    valueThreshold?: number | null,
+    allowNullRatioDenominator?: boolean | null,
+    funnelStrictOrdering?: boolean | null,
+    funnelUseExposureAsFirstEvent?: boolean | null,
+    funnelTimestampAllowanceMs?: number | null,
+    funnelTimeToConvert?: boolean | null,
+    winsorizationHigh?: number | null,
+    winsorizationLow?: number | null,
+    winsorizationHighDenominator?: number | null,
+    winsorizationLowDenominator?: number | null,
+    cupedAttributionWindow?: number | null | null,
+    rollupTimeWindow?: string | null,
+    customRollUpStart?: number | null,
+    customRollUpEnd?: number | null,
+    onlyIncludeUsersWithConversionEvent?: boolean | null,
+    denominatorCustomRollupMeasureInMinutes?: boolean | null,
+    customRollupMeasureInMinutes?: boolean | null,
+    percentile?: number | null,
+    useLogTransform?: boolean | null,
+    useSecondaryRetentionEvent?: boolean | null,
+    retentionEnd?: number | null,
+    retentionLength?: number | null,
+    logTransformBase?: number | null | null,
+    cap?: number | null,
+    surrogateMetricMSE?: number | null | null,
+    components?: {
+      operator?: string | null,
+      aggregation?: string | null,
+      metricSourceName?: string | null,
+      name?: string | null | null,
+      criteria?: {
+        type?: string | null,
+        column?: string | null,
+        condition?: string | null,
+        values?: string[] | null,
+        nullVacuousOverride?: boolean | null
+      }[] | null,
+      valueColumn?: string | null
+    }[] | null
+  } | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  localMetric?: {
+    configName?: string | null,
+    section?: string | null,
+    clusterUnitType?: string | null
+  } | null,
+  dryRun?: boolean | null,
+  id?: string | null,
+  isHidden?: boolean | null,
+  lineage?: {
+    events?: string[] | null,
+    metrics?: string[] | null
+  } | null,
+  creatorName?: string | null | null,
+  creatorEmail?: string | null | null,
+  createdTime?: number | null,
+  lastModifierID?: string | null | null,
+  lastModifiedTime?: number | null | null,
+  lastModifierEmail?: string | null | null,
+  lastModifierName?: string | null | null,
+  scheduledReloadHour?: number | null | null,
+  scheduledReloadDays?: number[] | null | null,
+  owner?: {
+    ownerID?: string | null,
+    ownerType?: string | null,
+    ownerName?: string | null,
+    ownerEmail?: string | null
+  } | null,
+  permalink?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`metrics.delete`
+
+Delete a metric (DELETE /console/v1/metrics/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.statsig.api.metrics.delete({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: string | null
+} | {
+  message?: string | null,
+  data?: {
+    review_id?: string | null,
+    status?: string | null,
+    type?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## experiments.list
+
+`metrics.experiments.list`
+
+Lineage: List experiments related to Metric.
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.metrics.experiments.list({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `layerID` | `string` | No | Which layer to place the experiment into. |
+| `idType` | `string` | No | The idType the experiment will be performed on |
+| `teamID` | `string \| null` | No | The team ID associated with the experiment, Enterprise only. |
+| `status` | `active \| setup \| decision_made \| abandoned \| archived \| experiment_stopped \| assignment_stopped \| (active \| setup \| decision_made \| abandoned \| archived \| experiment_stopped \| assignment_stopped)[]` | No | The current status of the experiment |
+| `targetAppID` | `string` | No | — |
+| `stale` | `boolean` | No | When true, only returns stale experiments. If omitted or false, returns all experiments. |
+| `createdStartDate` | `string` | No | Expected valid date in the form of YYYY-MM-DD |
+| `createdEndDate` | `string` | No | Expected valid date in the form of YYYY-MM-DD |
+| `experimentType` | `BASE \| GEO \| SWITCHBACK \| PROMPT \| SIDECAR \| GRID_SEARCH \| (BASE \| GEO \| SWITCHBACK \| PROMPT \| SIDECAR \| GRID_SEARCH)[]` | No | Filter by experiment type |
+| `ids` | `string[]` | No | Fetch a specific set of experiments by ID in a single request (comma-separated, max 100). Only experiments matching these IDs are returned; unknown IDs are omitted. For more than 100, split into batches of 100. Combine with `fields` to fetch trimmed details for several experiments at once. |
+| `fields` | `string[]` | No | Comma-separated list of top-level fields to return (sparse fieldset), e.g. `id,name,hypothesis,groups`. `id` is always included. Reduces response size; when omitted the full experiment is returned. |
+| `creatorName` | `string \| null` | No | Name of the creator. |
+| `creatorID` | `string \| null` | No | ID of the user who created the entity. |
+| `tags` | `string \| string[]` | No | Filter by tags |
+| `limit` | `string \| number` | No | Results per page |
+| `page` | `string \| number` | No | Page number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `pagination` | `object \| null` | No | Pagination metadata for checking if there is next page for example. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  itemsPerPage?: number | null,
+  pageNumber?: number | null,
+  nextPage?: string | null | null,
+  previousPage?: string | null | null,
+  totalItems?: number | null,
+  all?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  reviewSettings?: {
+    requiredReview?: boolean | null,
+    allowedReviewers?: {
+      id?: string | null,
+      name?: string | null,
+      email?: string | null
+    }[] | null | null
+  } | null,
+  activeReview?: {
+    reviewID?: string | null,
+    reviewStatus?: string | null,
+    description?: string | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  idType?: string | null,
+  description?: string | null,
+  lastModifierID?: string | null | null,
+  lastModifiedTime?: number | null | null,
+  lastModifierEmail?: string | null | null,
+  lastModifierName?: string | null | null,
+  creatorID?: string | null | null,
+  createdTime?: number | null,
+  creatorName?: string | null | null,
+  creatorEmail?: string | null | null,
+  tags?: string[] | null,
+  targetApps?: string | string[] | null,
+  holdoutIDs?: string[] | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  version?: number | null,
+  qualifyingEvent?: {
+    qualifyingEventID?: string | null,
+    filters?: {
+      type?: string | null,
+      key?: string | null,
+      condition?: string | null,
+      values?: string[] | null,
+      id?: string | null,
+      null_vacuous_override?: boolean | null
+    }[] | null,
+    withinTime?: {
+      units?: string | null,
+      value?: number | null
+    } | null,
+    isExclusion?: boolean | null,
+    useQualifyingEventTimestamp?: boolean | null
+  } | null | null,
+  secondaryIDType?: string | null | null,
+  identifierMappingMode?: string | null,
+  identityResolutionSource?: string | null | null,
+  hypothesis?: string | null,
+  links?: {
+    url?: string | null,
+    title?: string | null
+  }[] | null,
+  externalEvents?: {
+    name?: string | null,
+    timestamp?: number | null
+  }[] | null,
+  groups?: {
+    name?: string | null,
+    id?: string | null | null,
+    size?: number | null,
+    parameterValues?: Record<string, any> | null,
+    disabled?: boolean | null,
+    description?: string | null,
+    foreignGroupID?: string | null,
+    highlighted?: boolean | null,
+    isControl?: boolean | null,
+    shipped?: boolean | null,
+    images?: string[] | null,
+    foreignGroupIDVerified?: boolean | null | null
+  }[] | null,
+  controlGroupID?: string | null,
+  allocation?: number | null,
+  userBuckets?: number[] | null,
+  primaryMetricTags?: string[] | null,
+  secondaryMetricTags?: string[] | null,
+  primaryMetrics?: {
+    name?: string | null,
+    type?: string | null,
+    direction?: string | null,
+    hypothesizedValue?: number | null
+  }[] | null,
+  secondaryMetrics?: {
+    name?: string | null,
+    type?: string | null,
+    direction?: string | null,
+    hypothesizedValue?: number | null
+  }[] | null,
+  otherMetrics?: {
+    name?: string | null,
+    type?: string | null,
+    direction?: string | null,
+    hypothesizedValue?: number | null
+  }[] | null,
+  duration?: number | null,
+  targetExposures?: number | null,
+  targetingGateID?: string | null | null,
+  sequentialTesting?: boolean | null,
+  bonferroniCorrection?: boolean | null,
+  bonferroniCorrectionPerMetric?: boolean | null,
+  benjaminiHochbergPerVariant?: boolean | null,
+  benjaminiHochbergPerMetric?: boolean | null,
+  benjaminiPrimaryMetricsOnly?: boolean | null,
+  defaultConfidenceInterval?: string | null,
+  defaultRollupWindow?: number | null,
+  defaultChanceToBeatThreshold?: number | null,
+  bayesianPriors?: {
+    metric?: {
+      name?: string | null,
+      type?: string | null
+    } | null,
+    priorMean?: number | null,
+    priorStdDev?: number | null
+  }[] | null,
+  manualQualityScores?: {
+    criteriaName?: string | string | null,
+    status?: string | null,
+    criteriaDescription?: string | null,
+    score?: number | null,
+    weight?: number | null
+  }[] | null,
+  status?: string | null,
+  launchedGroupID?: string | null | null,
+  assignmentSourceName?: string | null,
+  assignmentSourceExperimentName?: string | null,
+  isAnalysisOnly?: boolean | null,
+  allocationDuration?: number | null | null,
+  cohortedAnalysisDuration?: number | null,
+  cohortedMetricsMatureAfterEnd?: boolean | null,
+  cohortWaitUntilEndToInclude?: boolean | null,
+  fixedAnalysisDuration?: number | null,
+  scheduledReloadHour?: number | null | null,
+  scheduledReloadType?: string | null,
+  scheduledReloadDays?: number[] | null | null,
+  turboMode?: boolean | null,
+  autoLoadToplineImpact?: boolean | null,
+  analysisEndTime?: string | null,
+  assignmentSourceFilters?: {
+    column?: string | null,
+    condition?: string | null,
+    values?: string[] | null
+  }[] | null,
+  analyticsType?: string | null | null,
+  defaultSPRTPowerParam?: number | null,
+  defaultSPRTMDE?: number | null,
+  sprtBaselineMode?: string | null,
+  sprtMDESettings?: {
+    metricKey?: string | null,
+    groupSettings?: {
+      groupKey?: string | null,
+      mde?: number | null,
+      mean?: number | null,
+      stdDev?: number | null
+    }[] | null
+  }[] | null,
+  isSidecar?: boolean | null,
+  sidecarEditorURL?: string | null,
+  sidecarURLFilters?: {
+    type?: string | null,
+    value?: string | null
+  }[] | null,
+  sidecarDisableAutoRun?: boolean | null,
+  sidecarPrerunScript?: string | null | null,
+  decisionReason?: string | null | null,
+  preComputedUserDimensions?: {
+    propertySource?: string | null,
+    name?: string | null
+  }[] | null,
+  cureCovariates?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  stratifiedSampling?: {
+    status?: string | null,
+    metric?: {
+      name?: string | null,
+      type?: string | null,
+      startDate?: string | null,
+      endDate?: string | null
+    } | null,
+    entityPropertySource?: {
+      propertySourceName?: string | null,
+      column?: string | null
+    } | null,
+    csv?: {
+      original?: string | null,
+      identifier?: string | null
+    } | null,
+    useStratifiedSalt?: boolean | null,
+    useUnits?: boolean | null,
+    deltaReduction?: number | null,
+    spreadReduction?: number | null
+  } | null | null,
+  enabledNonProdEnvironments?: string[] | null,
+  subtype?: string | null,
+  externalExperimentName?: string | null,
+  rolloutPhaseData?: {
+    percentage?: number | null,
+    time?: number | null,
+    timeString?: string | null,
+    isComplete?: boolean | null,
+    phaseDurationMs?: number | null
+  }[] | null,
+  rolloutGroupID?: string | null,
+  rolloutPercentage?: number | null,
+  preRolloutSnapshotID?: string | null,
+  salt?: string | null,
+  scheduledStartTime?: number | null,
+  scheduledStopTime?: number | null,
+  scheduledStopActionType?: string | null,
+  restartReason?: string | null | null,
+  originalTargetDuration?: number | null | null,
+  wasAutoDisabled?: boolean | null,
+  isPromptExperiment?: boolean | null,
+  isTemplate?: boolean | null,
+  subscribers?: (
+    {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }
+  )[] | null,
+  allowOverridesInPulse?: boolean | null,
+  excludePausedExposuresAndEvents?: boolean | null,
+  defaultImpactMultiplier?: number | null,
+  bonferroniPrimaryMetricWeight?: number | null,
+  defaultSPRTTestDelta?: number | null,
+  defaultSPRTControlDelta?: number | null,
+  isImpactBankEnabled?: boolean | null,
+  originalTargetExposures?: number | null | null,
+  reviewsRequiredLocally?: boolean | null,
+  isHistoricalCloudExperiment?: boolean | null,
+  originalScheduledReloadHour?: number | null | null,
+  layerID?: string | null | null,
+  startTime?: number | null | null,
+  endTime?: number | null | null,
+  decisionTime?: number | null | null,
+  healthChecks?: {
+    name?: string | null,
+    description?: string | null,
+    status?: string | null,
+    metadata?: {
+      type?: string | null,
+      lastPulseLoadTime?: number | null,
+      crossoverPercent?: number | null,
+      p_value?: number | null,
+      assignmentSourceID?: string | null,
+      assignmentSourceName?: string | null,
+      foreignExperimentID?: string | null,
+      deduplication_rate?: number | null,
+      deduplication_rates?: {
+        group_id?: string | null,
+        rate?: number | null,
+        group_name?: string | null
+      }[] | null,
+      primary_id_type?: string | null,
+      secondary_id_type?: string | null,
+      missingMetrics?: string[] | null,
+      metrics?: {
+        metric_name?: string | null,
+        earliest_date?: string | null | null,
+        latest_date?: string | null | null
+      }[] | null,
+      lastUpdatedDs?: string | null,
+      groups?: {
+        groupID?: string | null,
+        groupName?: string | null,
+        status?: string | null,
+        metrics?: {
+          metricKey?: string | null,
+          metricTitle?: string | null,
+          status?: string | null
+        }[] | null
+      }[] | null,
+      groupBucketInfo?: {
+        groupID?: string | null,
+        averageBucketSize?: number | null
+      }[] | null
+    } | null,
+    type?: string | null
+  }[] | null,
+  healthCheckStatus?: string | null,
+  experimentType?: string | null,
+  isStale?: boolean | null,
+  owner?: {
+    ownerID?: string | null,
+    ownerType?: string | null,
+    ownerName?: string | null,
+    ownerEmail?: string | null
+  } | null | null,
+  inlineTargetingRulesJSON?: string | null | null,
+  inlineTargetingRules?: {
+    name?: string | null,
+    passPercentage?: number | null,
+    conditions?: {
+      targetValue?: string[] | number[] | string | number | null | null,
+      operator?: string | null,
+      field?: string | null | null,
+      customID?: string | null | null,
+      type?: string | null
+    }[] | null,
+    environments?: string[] | null | null,
+    id?: string | null,
+    baseID?: string | null,
+    returnValue?: Record<string, any> | null,
+    completedAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    pendingAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    safeguard?: {
+      alertAction?: string | null,
+      guardrailAlerts?: string[] | null,
+      toplineAlerts?: string[] | null | null,
+      toplineEvaluationPeriodInMs?: number | null | number | null,
+      manualEvaluationRenewalTimeInMs?: number | null | null
+    } | null | null
+  }[] | null,
+  qualityScore?: {
+    score?: number | null,
+    breakdown?: {
+      criterion?: string | null,
+      status?: string | null | null,
+      passingDescription?: string | null,
+      score?: number | null,
+      weight?: number | null
+    }[] | null
+  } | null | null,
+  summarySections?: {
+    name?: string | null,
+    content?: string | null | null
+  }[] | null | null,
+  permalink?: string | null,
+  shipWithHoldout?: {
+    holdoutPercent?: number | null,
+    shippedGroupID?: string | null,
+    shippedGroupName?: string | null,
+    shippedWithHoldoutTime?: number | null,
+    expectedDuration?: number | null
+  } | null,
+  powerAnalyses?: {
+    id?: string | null,
+    name?: string | null | null,
+    status?: string | null,
+    isPrimary?: boolean | null
+  }[] | null,
+  geotestData?: {
+    geoIDType?: string | null,
+    treatmentStartDS?: string | null,
+    treatmentEndDS?: string | null,
+    preTreatmentDuration?: number | null | null,
+    expectedEffectSize?: number | null,
+    oneSidedDirection?: string | null,
+    alpha?: number | null,
+    model?: string | null | null,
+    method?: string | null | null,
+    budgeting?: {
+      totalBudget?: number | null,
+      incrementalCost?: number | null
+    } | null,
+    conformalGridSize?: number | null | null,
+    includeFixedEffects?: boolean | null | null,
+    conformalType?: string | null | null,
+    iidResamples?: number | null | null,
+    domainSet?: string[] | null,
+    designStartDS?: string | null | null,
+    designEndDS?: string | null | null,
+    groups?: {
+      name?: string | null,
+      includedInTreatment?: string[] | null,
+      excludedFromTreatment?: string[] | null
+    }[] | null,
+    treatmentGeoNumMin?: number | null | null,
+    treatmentGeoNumMax?: number | null | null,
+    rollingLookbackWindows?: number | null | null,
+    includeCorrelations?: boolean | null | null,
+    dynamicTimeWarping?: number | null | null,
+    controlShareBounds?: {
+      lowerBound?: number | null,
+      upperBound?: number | null
+    } | null | null,
+    finalGroups?: {
+      name?: string | null,
+      geos?: string[] | null
+    }[] | null | null
+  } | null,
+  geotestDesignSets?: {
+    id?: string | null,
+    name?: string | null,
+    state?: string | null,
+    creatorName?: string | null,
+    createdTime?: number | null,
+    parameters?: {
+      geoIDType?: string | null,
+      treatmentStartDS?: string | null,
+      treatmentEndDS?: string | null,
+      preTreatmentDuration?: number | null | null,
+      expectedEffectSize?: number | null,
+      oneSidedDirection?: string | null,
+      alpha?: number | null,
+      model?: string | null | null,
+      method?: string | null | null,
+      budgeting?: {
+        totalBudget?: number | null,
+        incrementalCost?: number | null
+      } | null,
+      conformalGridSize?: number | null | null,
+      includeFixedEffects?: boolean | null | null,
+      conformalType?: string | null | null,
+      iidResamples?: number | null | null,
+      domainSet?: string[] | null,
+      designStartDS?: string | null | null,
+      designEndDS?: string | null | null,
+      groups?: {
+        name?: string | null,
+        includedInTreatment?: string[] | null,
+        excludedFromTreatment?: string[] | null
+      }[] | null,
+      treatmentGeoNumMin?: number | null | null,
+      treatmentGeoNumMax?: number | null | null,
+      rollingLookbackWindows?: number | null | null,
+      includeCorrelations?: boolean | null | null,
+      dynamicTimeWarping?: number | null | null,
+      controlShareBounds?: {
+        lowerBound?: number | null,
+        upperBound?: number | null
+      } | null | null,
+      finalGroups?: {
+        name?: string | null,
+        geos?: string[] | null
+      }[] | null | null
+    } | null,
+    designOptions?: {
+      power?: number | null,
+      cost?: number | null,
+      percentPerGroup?: number[] | null,
+      geosInGroup?: string[][] | null,
+      unusedGeos?: string[] | null,
+      duration?: number | null,
+      effect_size?: number | null,
+      avg_scaled_l2_imbalance?: number | null,
+      avg_att?: number | null,
+      average_mde?: number | null,
+      abs_lift_in_zero?: number | null,
+      proportion_total_Y?: number | null,
+      holdout?: number | null,
+      rank?: number | null,
+      correlation?: number | null | null
+    }[] | null
+  }[] | null,
+  gridSearchData?: {
+    desiredTargetGroups?: number | null,
+    parameters?: {
+      name?: string | null,
+      type?: string | null,
+      baseline?: string | null,
+      values?: string[] | null
+    }[] | null,
+    exclusions?: Record<string, string>[] | null,
+    bucketMapping?: Record<string, number[]> | null,
+    dropMapping?: Record<string, {
+      drop_time?: number | null,
+      drop_ds?: string | null
+    }> | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`metrics.get`
+
+Read Metric Definition.
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.metrics.get({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  isVerified?: boolean | null,
+  isReadOnly?: boolean | null,
+  unitTypes?: string[] | null,
+  metricEvents?: {
+    name?: string | null,
+    type?: string | null | null,
+    metadataKey?: string | null,
+    currencyCodeKey?: string | null,
+    currencyValueKey?: string | null,
+    defaultCurrency?: string | null,
+    criteria?: {
+      type?: string | null,
+      column?: string | null,
+      condition?: string | null,
+      values?: string[] | null,
+      nullVacuousOverride?: boolean | null
+    }[] | null
+  }[] | null,
+  metricComponentMetrics?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  description?: string | null,
+  directionality?: string | null,
+  tags?: string[] | null,
+  isPermanent?: boolean | null,
+  rollupTimeWindow?: string | null,
+  customRollUpStart?: number | null,
+  customRollUpEnd?: number | null,
+  percentile?: number | null,
+  funnelEventList?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  funnelCountDistinct?: string | null,
+  warehouseNative?: {
+    aggregation?: string | null,
+    metricSourceName?: string | null,
+    criteria?: {
+      type?: string | null,
+      column?: string | null,
+      condition?: string | null,
+      values?: string[] | null,
+      nullVacuousOverride?: boolean | null
+    }[] | null,
+    metricSources?: {
+      metricSourceName?: string | null,
+      criteria?: {
+        type?: string | null,
+        column?: string | null,
+        condition?: string | null,
+        values?: string[] | null,
+        nullVacuousOverride?: boolean | null
+      }[] | null,
+      valueColumn?: string | null
+    }[] | null,
+    waitForCohortWindow?: boolean | null,
+    denominatorCriteria?: {
+      type?: string | null,
+      column?: string | null,
+      condition?: string | null,
+      values?: string[] | null,
+      nullVacuousOverride?: boolean | null
+    }[] | null,
+    denominatorAggregation?: string | null,
+    denominatorCustomRollupEnd?: number | null,
+    denominatorCustomRollupStart?: number | null,
+    denominatorMetricSourceName?: string | null,
+    denominatorRollupTimeWindow?: string | null,
+    denominatorValueColumn?: string | null,
+    funnelCalculationWindow?: number | null,
+    funnelCountDistinct?: string | null,
+    funnelEvents?: {
+      criteria?: {
+        type?: string | null,
+        column?: string | null,
+        condition?: string | null,
+        values?: string[] | null,
+        nullVacuousOverride?: boolean | null
+      }[] | null,
+      metricSourceName?: string | null,
+      name?: string | null | null,
+      sessionIdentifierField?: string | null | null
+    }[] | null,
+    funnelStartCriteria?: string | null,
+    metricDimensionColumns?: string[] | null,
+    metricDimensionLimits?: {
+      name?: string | null,
+      limit?: number | null
+    }[] | null,
+    metricBakeDays?: number | null,
+    loadingWindow?: number | null,
+    numeratorAggregation?: string | null,
+    valueColumn?: string | null,
+    valueThreshold?: number | null,
+    allowNullRatioDenominator?: boolean | null,
+    funnelStrictOrdering?: boolean | null,
+    funnelUseExposureAsFirstEvent?: boolean | null,
+    funnelTimestampAllowanceMs?: number | null,
+    funnelTimeToConvert?: boolean | null,
+    winsorizationHigh?: number | null,
+    winsorizationLow?: number | null,
+    winsorizationHighDenominator?: number | null,
+    winsorizationLowDenominator?: number | null,
+    cupedAttributionWindow?: number | null | null,
+    rollupTimeWindow?: string | null,
+    customRollUpStart?: number | null,
+    customRollUpEnd?: number | null,
+    onlyIncludeUsersWithConversionEvent?: boolean | null,
+    denominatorCustomRollupMeasureInMinutes?: boolean | null,
+    customRollupMeasureInMinutes?: boolean | null,
+    percentile?: number | null,
+    useLogTransform?: boolean | null,
+    useSecondaryRetentionEvent?: boolean | null,
+    retentionEnd?: number | null,
+    retentionLength?: number | null,
+    logTransformBase?: number | null | null,
+    cap?: number | null,
+    surrogateMetricMSE?: number | null | null,
+    components?: {
+      operator?: string | null,
+      aggregation?: string | null,
+      metricSourceName?: string | null,
+      name?: string | null | null,
+      criteria?: {
+        type?: string | null,
+        column?: string | null,
+        condition?: string | null,
+        values?: string[] | null,
+        nullVacuousOverride?: boolean | null
+      }[] | null,
+      valueColumn?: string | null
+    }[] | null
+  } | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  localMetric?: {
+    configName?: string | null,
+    section?: string | null,
+    clusterUnitType?: string | null
+  } | null,
+  dryRun?: boolean | null,
+  id?: string | null,
+  isHidden?: boolean | null,
+  lineage?: {
+    events?: string[] | null,
+    metrics?: string[] | null
+  } | null,
+  creatorName?: string | null | null,
+  creatorEmail?: string | null | null,
+  createdTime?: number | null,
+  lastModifierID?: string | null | null,
+  lastModifiedTime?: number | null | null,
+  lastModifierEmail?: string | null | null,
+  lastModifierName?: string | null | null,
+  scheduledReloadHour?: number | null | null,
+  scheduledReloadDays?: number[] | null | null,
+  owner?: {
+    ownerID?: string | null,
+    ownerType?: string | null,
+    ownerName?: string | null,
+    ownerEmail?: string | null
+  } | null,
+  permalink?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByNameAndType
+
+`metrics.getByNameAndType`
+
+Read Metric Definition by Name.
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.metrics.getByNameAndType({ name: 'checkout_redesign', type: 'daily_cumulative_checks' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | name |
+| `type` | `string` | Yes | type |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  isVerified?: boolean | null,
+  isReadOnly?: boolean | null,
+  unitTypes?: string[] | null,
+  metricEvents?: {
+    name?: string | null,
+    type?: string | null | null,
+    metadataKey?: string | null,
+    currencyCodeKey?: string | null,
+    currencyValueKey?: string | null,
+    defaultCurrency?: string | null,
+    criteria?: {
+      type?: string | null,
+      column?: string | null,
+      condition?: string | null,
+      values?: string[] | null,
+      nullVacuousOverride?: boolean | null
+    }[] | null
+  }[] | null,
+  metricComponentMetrics?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  description?: string | null,
+  directionality?: string | null,
+  tags?: string[] | null,
+  isPermanent?: boolean | null,
+  rollupTimeWindow?: string | null,
+  customRollUpStart?: number | null,
+  customRollUpEnd?: number | null,
+  percentile?: number | null,
+  funnelEventList?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  funnelCountDistinct?: string | null,
+  warehouseNative?: {
+    aggregation?: string | null,
+    metricSourceName?: string | null,
+    criteria?: {
+      type?: string | null,
+      column?: string | null,
+      condition?: string | null,
+      values?: string[] | null,
+      nullVacuousOverride?: boolean | null
+    }[] | null,
+    metricSources?: {
+      metricSourceName?: string | null,
+      criteria?: {
+        type?: string | null,
+        column?: string | null,
+        condition?: string | null,
+        values?: string[] | null,
+        nullVacuousOverride?: boolean | null
+      }[] | null,
+      valueColumn?: string | null
+    }[] | null,
+    waitForCohortWindow?: boolean | null,
+    denominatorCriteria?: {
+      type?: string | null,
+      column?: string | null,
+      condition?: string | null,
+      values?: string[] | null,
+      nullVacuousOverride?: boolean | null
+    }[] | null,
+    denominatorAggregation?: string | null,
+    denominatorCustomRollupEnd?: number | null,
+    denominatorCustomRollupStart?: number | null,
+    denominatorMetricSourceName?: string | null,
+    denominatorRollupTimeWindow?: string | null,
+    denominatorValueColumn?: string | null,
+    funnelCalculationWindow?: number | null,
+    funnelCountDistinct?: string | null,
+    funnelEvents?: {
+      criteria?: {
+        type?: string | null,
+        column?: string | null,
+        condition?: string | null,
+        values?: string[] | null,
+        nullVacuousOverride?: boolean | null
+      }[] | null,
+      metricSourceName?: string | null,
+      name?: string | null | null,
+      sessionIdentifierField?: string | null | null
+    }[] | null,
+    funnelStartCriteria?: string | null,
+    metricDimensionColumns?: string[] | null,
+    metricDimensionLimits?: {
+      name?: string | null,
+      limit?: number | null
+    }[] | null,
+    metricBakeDays?: number | null,
+    loadingWindow?: number | null,
+    numeratorAggregation?: string | null,
+    valueColumn?: string | null,
+    valueThreshold?: number | null,
+    allowNullRatioDenominator?: boolean | null,
+    funnelStrictOrdering?: boolean | null,
+    funnelUseExposureAsFirstEvent?: boolean | null,
+    funnelTimestampAllowanceMs?: number | null,
+    funnelTimeToConvert?: boolean | null,
+    winsorizationHigh?: number | null,
+    winsorizationLow?: number | null,
+    winsorizationHighDenominator?: number | null,
+    winsorizationLowDenominator?: number | null,
+    cupedAttributionWindow?: number | null | null,
+    rollupTimeWindow?: string | null,
+    customRollUpStart?: number | null,
+    customRollUpEnd?: number | null,
+    onlyIncludeUsersWithConversionEvent?: boolean | null,
+    denominatorCustomRollupMeasureInMinutes?: boolean | null,
+    customRollupMeasureInMinutes?: boolean | null,
+    percentile?: number | null,
+    useLogTransform?: boolean | null,
+    useSecondaryRetentionEvent?: boolean | null,
+    retentionEnd?: number | null,
+    retentionLength?: number | null,
+    logTransformBase?: number | null | null,
+    cap?: number | null,
+    surrogateMetricMSE?: number | null | null,
+    components?: {
+      operator?: string | null,
+      aggregation?: string | null,
+      metricSourceName?: string | null,
+      name?: string | null | null,
+      criteria?: {
+        type?: string | null,
+        column?: string | null,
+        condition?: string | null,
+        values?: string[] | null,
+        nullVacuousOverride?: boolean | null
+      }[] | null,
+      valueColumn?: string | null
+    }[] | null
+  } | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  localMetric?: {
+    configName?: string | null,
+    section?: string | null,
+    clusterUnitType?: string | null
+  } | null,
+  dryRun?: boolean | null,
+  id?: string | null,
+  isHidden?: boolean | null,
+  lineage?: {
+    events?: string[] | null,
+    metrics?: string[] | null
+  } | null,
+  creatorName?: string | null | null,
+  creatorEmail?: string | null | null,
+  createdTime?: number | null,
+  lastModifierID?: string | null | null,
+  lastModifiedTime?: number | null | null,
+  lastModifierEmail?: string | null | null,
+  lastModifierName?: string | null | null,
+  scheduledReloadHour?: number | null | null,
+  scheduledReloadDays?: number[] | null | null,
+  owner?: {
+    ownerID?: string | null,
+    ownerType?: string | null,
+    ownerName?: string | null,
+    ownerEmail?: string | null
+  } | null,
+  permalink?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list.list
+
+`metrics.list.list`
+
+List all Metrics (GET /console/v1/metrics/list).
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.metrics.list.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `showHiddenMetrics` | `boolean` | No | Should hidden metrics be returned: Allowed values are "true" or "false". |
+| `tags` | `string \| string[]` | No | Filter metrics based on a given tagID, found on /tags endpoint. Can be a single string or an array of strings. |
+| `filters` | `string` | No | Additional filters for metrics. Pass a plain search string (e.g. `chatgpt`), or a JSON object string with a tags filter (e.g. `{"tags":{"ids":["tag_id"],"operator":"any_of"}}`). `operator` is `any_of` or `all_of`. |
+| `limit` | `string \| number` | No | Results per page |
+| `page` | `string \| number` | No | Page number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `pagination` | `object \| null` | No | Pagination metadata for checking if there is next page for example. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  itemsPerPage?: number | null,
+  pageNumber?: number | null,
+  nextPage?: string | null | null,
+  previousPage?: string | null | null,
+  totalItems?: number | null,
+  all?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  isVerified?: boolean | null,
+  isReadOnly?: boolean | null,
+  unitTypes?: string[] | null,
+  metricEvents?: {
+    name?: string | null,
+    type?: string | null | null,
+    metadataKey?: string | null,
+    currencyCodeKey?: string | null,
+    currencyValueKey?: string | null,
+    defaultCurrency?: string | null,
+    criteria?: {
+      type?: string | null,
+      column?: string | null,
+      condition?: string | null,
+      values?: string[] | null,
+      nullVacuousOverride?: boolean | null
+    }[] | null
+  }[] | null,
+  metricComponentMetrics?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  description?: string | null,
+  directionality?: string | null,
+  tags?: string[] | null,
+  isPermanent?: boolean | null,
+  rollupTimeWindow?: string | null,
+  customRollUpStart?: number | null,
+  customRollUpEnd?: number | null,
+  percentile?: number | null,
+  funnelEventList?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  funnelCountDistinct?: string | null,
+  warehouseNative?: {
+    aggregation?: string | null,
+    metricSourceName?: string | null,
+    criteria?: {
+      type?: string | null,
+      column?: string | null,
+      condition?: string | null,
+      values?: string[] | null,
+      nullVacuousOverride?: boolean | null
+    }[] | null,
+    metricSources?: {
+      metricSourceName?: string | null,
+      criteria?: {
+        type?: string | null,
+        column?: string | null,
+        condition?: string | null,
+        values?: string[] | null,
+        nullVacuousOverride?: boolean | null
+      }[] | null,
+      valueColumn?: string | null
+    }[] | null,
+    waitForCohortWindow?: boolean | null,
+    denominatorCriteria?: {
+      type?: string | null,
+      column?: string | null,
+      condition?: string | null,
+      values?: string[] | null,
+      nullVacuousOverride?: boolean | null
+    }[] | null,
+    denominatorAggregation?: string | null,
+    denominatorCustomRollupEnd?: number | null,
+    denominatorCustomRollupStart?: number | null,
+    denominatorMetricSourceName?: string | null,
+    denominatorRollupTimeWindow?: string | null,
+    denominatorValueColumn?: string | null,
+    funnelCalculationWindow?: number | null,
+    funnelCountDistinct?: string | null,
+    funnelEvents?: {
+      criteria?: {
+        type?: string | null,
+        column?: string | null,
+        condition?: string | null,
+        values?: string[] | null,
+        nullVacuousOverride?: boolean | null
+      }[] | null,
+      metricSourceName?: string | null,
+      name?: string | null | null,
+      sessionIdentifierField?: string | null | null
+    }[] | null,
+    funnelStartCriteria?: string | null,
+    metricDimensionColumns?: string[] | null,
+    metricDimensionLimits?: {
+      name?: string | null,
+      limit?: number | null
+    }[] | null,
+    metricBakeDays?: number | null,
+    loadingWindow?: number | null,
+    numeratorAggregation?: string | null,
+    valueColumn?: string | null,
+    valueThreshold?: number | null,
+    allowNullRatioDenominator?: boolean | null,
+    funnelStrictOrdering?: boolean | null,
+    funnelUseExposureAsFirstEvent?: boolean | null,
+    funnelTimestampAllowanceMs?: number | null,
+    funnelTimeToConvert?: boolean | null,
+    winsorizationHigh?: number | null,
+    winsorizationLow?: number | null,
+    winsorizationHighDenominator?: number | null,
+    winsorizationLowDenominator?: number | null,
+    cupedAttributionWindow?: number | null | null,
+    rollupTimeWindow?: string | null,
+    customRollUpStart?: number | null,
+    customRollUpEnd?: number | null,
+    onlyIncludeUsersWithConversionEvent?: boolean | null,
+    denominatorCustomRollupMeasureInMinutes?: boolean | null,
+    customRollupMeasureInMinutes?: boolean | null,
+    percentile?: number | null,
+    useLogTransform?: boolean | null,
+    useSecondaryRetentionEvent?: boolean | null,
+    retentionEnd?: number | null,
+    retentionLength?: number | null,
+    logTransformBase?: number | null | null,
+    cap?: number | null,
+    surrogateMetricMSE?: number | null | null,
+    components?: {
+      operator?: string | null,
+      aggregation?: string | null,
+      metricSourceName?: string | null,
+      name?: string | null | null,
+      criteria?: {
+        type?: string | null,
+        column?: string | null,
+        condition?: string | null,
+        values?: string[] | null,
+        nullVacuousOverride?: boolean | null
+      }[] | null,
+      valueColumn?: string | null
+    }[] | null
+  } | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  localMetric?: {
+    configName?: string | null,
+    section?: string | null,
+    clusterUnitType?: string | null
+  } | null,
+  dryRun?: boolean | null,
+  id?: string | null,
+  isHidden?: boolean | null,
+  lineage?: {
+    events?: string[] | null,
+    metrics?: string[] | null
+  } | null,
+  creatorName?: string | null | null,
+  creatorEmail?: string | null | null,
+  createdTime?: number | null,
+  lastModifierID?: string | null | null,
+  lastModifiedTime?: number | null | null,
+  lastModifierEmail?: string | null | null,
+  lastModifierName?: string | null | null,
+  scheduledReloadHour?: number | null | null,
+  scheduledReloadDays?: number[] | null | null,
+  owner?: {
+    ownerID?: string | null,
+    ownerType?: string | null,
+    ownerName?: string | null,
+    ownerEmail?: string | null
+  } | null,
+  permalink?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIncluded
+
+`metrics.listIncluded`
+
+Read Single Metric Value.
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.metrics.listIncluded({ id: 'checkout_redesign', date: '2024-01-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the metric with format &lt;metric_id&gt;::&lt;type&gt; |
+| `date` | `string` | Yes | Expected valid date in the form of YYYY-MM-DD |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `pagination` | `object \| null` | No | Pagination metadata for checking if there is next page for example. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  itemsPerPage?: number | null,
+  pageNumber?: number | null,
+  nextPage?: string | null | null,
+  previousPage?: string | null | null,
+  totalItems?: number | null,
+  all?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  value?: number | null,
+  unit_type?: string | null,
+  row_count?: number | null,
+  numerator?: number | null,
+  denominator?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## metricSource.create
+
+`metrics.metricSource.create`
+
+Create Metric Source.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.metrics.metricSource.create({
+	name: 'checkout_redesign',
+	sql: 'SELECT user_id, event_name, event_timestamp FROM checkout_events',
+	timestampColumn: 'event_timestamp',
+	idTypeMapping: [{ statsigUnitID: 'userID', column: 'user_id' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the source, serving as its primary identifier. |
+| `description` | `string` | No | An optional description for the source, providing context and details about its purpose and usage. |
+| `tags` | `string[]` | No | Optional array of tags to categorize the source, facilitating easier organization and retrieval. |
+| `sql` | `string` | Yes | The SQL query or statement used to extract data from the source. |
+| `timestampColumn` | `string` | Yes | The name of the column containing timestamp data for the source. |
+| `timestampAsDay` | `boolean` | No | Indicates whether the timestamp should be treated as a day-level granularity. |
+| `idTypeMapping` | `object[]` | Yes | Array defining the mapping between Statsig unit IDs and their respective source columns. |
+| `sourceType` | `table \| query` | No | The type of source, indicating whether it is a database table or a custom query. |
+| `tableName` | `string` | No | The name of the database table if the source type is "table". |
+| `datePartitionColumn` | `string` | No | The name of the date partition column if the source type is "table". Can be undefined. |
+| `customFieldMapping` | `object[]` | No | Optional array defining mappings for custom fields using specific formulas. |
+| `isReadOnly` | `boolean` | No | Specifies if the source can only be edited via the Console API. |
+| `isVerified` | `boolean` | No | Marks the metric source as verified, indicating trustworthiness within the organization. |
+| `disableCURE` | `boolean` | No | Disable CURE for all metrics built from this metric source |
+| `owner` | `object \| null` | No | Schema for owner data including ID, type, name. |
+| `team` | `string \| null` | No | Optional field indicating the team name responsible for the metric source, aiding in accountability and management. |
+| `teamID` | `string \| null` | No | Optional field indicating the team ID responsible for the metric source, aiding in accountability and management. |
+| `dryRun` | `boolean` | No | Skips persisting the source (used to validate that inputs are correct) |
+| `skip_validation` | `boolean` | No | Skips running SQL validation for the source. Requires all_columns and column_types when true. Availability is gated. |
+| `all_columns` | `string[]` | No | Column names to persist when skip_validation is true. Optional otherwise. |
+| `column_types` | `string[]` | No | Column types aligned with all_columns when skip_validation is true. Optional otherwise. |
+
+<AccordionGroup>
+<Accordion title="idTypeMapping full type">
+
+```text
+{
+  statsigUnitID: string,
+  column: string
+}[]
+```
+</Accordion>
+
+<Accordion title="customFieldMapping full type">
+
+```text
+{
+  key: string,
+  formula: string
+}[]
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  ownerID?: string,
+  ownerType?: string,
+  ownerName?: string,
+  ownerEmail?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  tags?: string[] | null,
+  sql?: string | null,
+  timestampColumn?: string | null,
+  timestampAsDay?: boolean | null,
+  idTypeMapping?: {
+    statsigUnitID?: string | null,
+    column?: string | null
+  }[] | null,
+  sourceType?: string | null,
+  tableName?: string | null,
+  datePartitionColumn?: string | null,
+  customFieldMapping?: {
+    key?: string | null,
+    formula?: string | null
+  }[] | null,
+  isReadOnly?: boolean | null,
+  isVerified?: boolean | null,
+  disableCURE?: boolean | null,
+  owner?: {
+    ownerID?: string | null,
+    ownerType?: string | null,
+    ownerName?: string | null,
+    ownerEmail?: string | null
+  } | null | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## metricSource.delete
+
+`metrics.metricSource.delete`
+
+Delete Metric Source.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.statsig.api.metrics.metricSource.delete({ name: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | name |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: string | null
+} | {
+  message?: string | null,
+  data?: {
+    review_id?: string | null,
+    status?: string | null,
+    type?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## metricSource.get
+
+`metrics.metricSource.get`
+
+Read Metric Source (GET /console/v1/metrics/metric_source/&#123;name&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.metrics.metricSource.get({ name: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  tags?: string[] | null,
+  sql?: string | null,
+  timestampColumn?: string | null,
+  timestampAsDay?: boolean | null,
+  idTypeMapping?: {
+    statsigUnitID?: string | null,
+    column?: string | null
+  }[] | null,
+  sourceType?: string | null,
+  tableName?: string | null,
+  datePartitionColumn?: string | null,
+  customFieldMapping?: {
+    key?: string | null,
+    formula?: string | null
+  }[] | null,
+  isReadOnly?: boolean | null,
+  isVerified?: boolean | null,
+  disableCURE?: boolean | null,
+  owner?: {
+    ownerID?: string | null,
+    ownerType?: string | null,
+    ownerName?: string | null,
+    ownerEmail?: string | null
+  } | null | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## metricSource.replace
+
+`metrics.metricSource.replace`
+
+Update Metric Source.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.metrics.metricSource.replace({
+	name: 'checkout_redesign',
+	sql: 'SELECT user_id, event_name, event_timestamp FROM checkout_events',
+	timestampColumn: 'event_timestamp',
+	idTypeMapping: [{ statsigUnitID: 'userID', column: 'user_id' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | name |
+| `description` | `string` | No | An optional updated description for the source, providing additional context or changes. |
+| `tags` | `string[]` | No | Optional array of tags for categorizing the source, allowing for updates to its categorization. |
+| `sql` | `string` | Yes | The SQL query or statement used to extract data from the source. |
+| `timestampColumn` | `string` | Yes | The name of the column containing timestamp data for the source. |
+| `timestampAsDay` | `boolean` | No | Indicates whether the timestamp should be treated as a day-level granularity. |
+| `idTypeMapping` | `object[]` | Yes | Array defining the mapping between Statsig unit IDs and their respective source columns. |
+| `sourceType` | `table \| query` | No | The type of source, indicating whether it is a database table or a custom query. |
+| `tableName` | `string` | No | The name of the database table if the source type is "table". |
+| `datePartitionColumn` | `string` | No | The name of the date partition column if the source type is "table". Can be undefined. |
+| `customFieldMapping` | `object[]` | No | Optional array defining mappings for custom fields using specific formulas. |
+| `isReadOnly` | `boolean` | No | Specifies if the source can only be edited via the Console API. |
+| `isVerified` | `boolean` | No | Marks the metric source as verified, indicating trustworthiness within the organization. |
+| `disableCURE` | `boolean` | No | Disable CURE for all metrics built from this metric source |
+| `owner` | `object \| null` | No | Schema for owner data including ID, type, name. |
+| `team` | `string \| null` | No | Optional field indicating the team name responsible for the metric source, aiding in accountability and management. |
+| `teamID` | `string \| null` | No | Optional field indicating the team ID responsible for the metric source, aiding in accountability and management. |
+| `dryRun` | `boolean` | No | Skips persisting updates to the source (used to validate that inputs are correct) |
+| `skip_validation` | `boolean` | No | Skips running SQL validation for the source. Requires all_columns and column_types when true. Availability is gated. |
+| `all_columns` | `string[]` | No | Column names to persist when skip_validation is true. Optional otherwise. |
+| `column_types` | `string[]` | No | Column types aligned with all_columns when skip_validation is true. Optional otherwise. |
+
+<AccordionGroup>
+<Accordion title="idTypeMapping full type">
+
+```text
+{
+  statsigUnitID: string,
+  column: string
+}[]
+```
+</Accordion>
+
+<Accordion title="customFieldMapping full type">
+
+```text
+{
+  key: string,
+  formula: string
+}[]
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  ownerID?: string,
+  ownerType?: string,
+  ownerName?: string,
+  ownerEmail?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  tags?: string[] | null,
+  sql?: string | null,
+  timestampColumn?: string | null,
+  timestampAsDay?: boolean | null,
+  idTypeMapping?: {
+    statsigUnitID?: string | null,
+    column?: string | null
+  }[] | null,
+  sourceType?: string | null,
+  tableName?: string | null,
+  datePartitionColumn?: string | null,
+  customFieldMapping?: {
+    key?: string | null,
+    formula?: string | null
+  }[] | null,
+  isReadOnly?: boolean | null,
+  isVerified?: boolean | null,
+  disableCURE?: boolean | null,
+  owner?: {
+    ownerID?: string | null,
+    ownerType?: string | null,
+    ownerName?: string | null,
+    ownerEmail?: string | null
+  } | null | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## metricSourceList.list
+
+`metrics.metricSourceList.list`
+
+List metric source (GET /console/v1/metrics/metric_source/list).
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.metrics.metricSourceList.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `string \| number` | No | Results per page |
+| `page` | `string \| number` | No | Page number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `pagination` | `object \| null` | No | Pagination metadata for checking if there is next page for example. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  itemsPerPage?: number | null,
+  pageNumber?: number | null,
+  nextPage?: string | null | null,
+  previousPage?: string | null | null,
+  totalItems?: number | null,
+  all?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  tags?: string[] | null,
+  sql?: string | null,
+  timestampColumn?: string | null,
+  timestampAsDay?: boolean | null,
+  idTypeMapping?: {
+    statsigUnitID?: string | null,
+    column?: string | null
+  }[] | null,
+  sourceType?: string | null,
+  tableName?: string | null,
+  datePartitionColumn?: string | null,
+  customFieldMapping?: {
+    key?: string | null,
+    formula?: string | null
+  }[] | null,
+  isReadOnly?: boolean | null,
+  isVerified?: boolean | null,
+  disableCURE?: boolean | null,
+  owner?: {
+    ownerID?: string | null,
+    ownerType?: string | null,
+    ownerName?: string | null,
+    ownerEmail?: string | null
+  } | null | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## metricSourceMetrics.list
+
+`metrics.metricSourceMetrics.list`
+
+Read Metric Source Metrics.
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.metrics.metricSourceMetrics.list({ name: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `string \| number` | No | Results per page |
+| `page` | `string \| number` | No | Page number |
+| `name` | `string` | Yes | name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `pagination` | `object \| null` | No | Pagination metadata for checking if there is next page for example. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  itemsPerPage?: number | null,
+  pageNumber?: number | null,
+  nextPage?: string | null | null,
+  previousPage?: string | null | null,
+  totalItems?: number | null,
+  all?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  isVerified?: boolean | null,
+  isReadOnly?: boolean | null,
+  unitTypes?: string[] | null,
+  metricEvents?: {
+    name?: string | null,
+    type?: string | null | null,
+    metadataKey?: string | null,
+    currencyCodeKey?: string | null,
+    currencyValueKey?: string | null,
+    defaultCurrency?: string | null,
+    criteria?: {
+      type?: string | null,
+      column?: string | null,
+      condition?: string | null,
+      values?: string[] | null,
+      nullVacuousOverride?: boolean | null
+    }[] | null
+  }[] | null,
+  metricComponentMetrics?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  description?: string | null,
+  directionality?: string | null,
+  tags?: string[] | null,
+  isPermanent?: boolean | null,
+  rollupTimeWindow?: string | null,
+  customRollUpStart?: number | null,
+  customRollUpEnd?: number | null,
+  percentile?: number | null,
+  funnelEventList?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  funnelCountDistinct?: string | null,
+  warehouseNative?: {
+    aggregation?: string | null,
+    metricSourceName?: string | null,
+    criteria?: {
+      type?: string | null,
+      column?: string | null,
+      condition?: string | null,
+      values?: string[] | null,
+      nullVacuousOverride?: boolean | null
+    }[] | null,
+    metricSources?: {
+      metricSourceName?: string | null,
+      criteria?: {
+        type?: string | null,
+        column?: string | null,
+        condition?: string | null,
+        values?: string[] | null,
+        nullVacuousOverride?: boolean | null
+      }[] | null,
+      valueColumn?: string | null
+    }[] | null,
+    waitForCohortWindow?: boolean | null,
+    denominatorCriteria?: {
+      type?: string | null,
+      column?: string | null,
+      condition?: string | null,
+      values?: string[] | null,
+      nullVacuousOverride?: boolean | null
+    }[] | null,
+    denominatorAggregation?: string | null,
+    denominatorCustomRollupEnd?: number | null,
+    denominatorCustomRollupStart?: number | null,
+    denominatorMetricSourceName?: string | null,
+    denominatorRollupTimeWindow?: string | null,
+    denominatorValueColumn?: string | null,
+    funnelCalculationWindow?: number | null,
+    funnelCountDistinct?: string | null,
+    funnelEvents?: {
+      criteria?: {
+        type?: string | null,
+        column?: string | null,
+        condition?: string | null,
+        values?: string[] | null,
+        nullVacuousOverride?: boolean | null
+      }[] | null,
+      metricSourceName?: string | null,
+      name?: string | null | null,
+      sessionIdentifierField?: string | null | null
+    }[] | null,
+    funnelStartCriteria?: string | null,
+    metricDimensionColumns?: string[] | null,
+    metricDimensionLimits?: {
+      name?: string | null,
+      limit?: number | null
+    }[] | null,
+    metricBakeDays?: number | null,
+    loadingWindow?: number | null,
+    numeratorAggregation?: string | null,
+    valueColumn?: string | null,
+    valueThreshold?: number | null,
+    allowNullRatioDenominator?: boolean | null,
+    funnelStrictOrdering?: boolean | null,
+    funnelUseExposureAsFirstEvent?: boolean | null,
+    funnelTimestampAllowanceMs?: number | null,
+    funnelTimeToConvert?: boolean | null,
+    winsorizationHigh?: number | null,
+    winsorizationLow?: number | null,
+    winsorizationHighDenominator?: number | null,
+    winsorizationLowDenominator?: number | null,
+    cupedAttributionWindow?: number | null | null,
+    rollupTimeWindow?: string | null,
+    customRollUpStart?: number | null,
+    customRollUpEnd?: number | null,
+    onlyIncludeUsersWithConversionEvent?: boolean | null,
+    denominatorCustomRollupMeasureInMinutes?: boolean | null,
+    customRollupMeasureInMinutes?: boolean | null,
+    percentile?: number | null,
+    useLogTransform?: boolean | null,
+    useSecondaryRetentionEvent?: boolean | null,
+    retentionEnd?: number | null,
+    retentionLength?: number | null,
+    logTransformBase?: number | null | null,
+    cap?: number | null,
+    surrogateMetricMSE?: number | null | null,
+    components?: {
+      operator?: string | null,
+      aggregation?: string | null,
+      metricSourceName?: string | null,
+      name?: string | null | null,
+      criteria?: {
+        type?: string | null,
+        column?: string | null,
+        condition?: string | null,
+        values?: string[] | null,
+        nullVacuousOverride?: boolean | null
+      }[] | null,
+      valueColumn?: string | null
+    }[] | null
+  } | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  localMetric?: {
+    configName?: string | null,
+    section?: string | null,
+    clusterUnitType?: string | null
+  } | null,
+  dryRun?: boolean | null,
+  id?: string | null,
+  isHidden?: boolean | null,
+  lineage?: {
+    events?: string[] | null,
+    metrics?: string[] | null
+  } | null,
+  creatorName?: string | null | null,
+  creatorEmail?: string | null | null,
+  createdTime?: number | null,
+  lastModifierID?: string | null | null,
+  lastModifiedTime?: number | null | null,
+  lastModifierEmail?: string | null | null,
+  lastModifierName?: string | null | null,
+  scheduledReloadHour?: number | null | null,
+  scheduledReloadDays?: number[] | null | null,
+  owner?: {
+    ownerID?: string | null,
+    ownerType?: string | null,
+    ownerName?: string | null,
+    ownerEmail?: string | null
+  } | null,
+  permalink?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reload.create
+
+`metrics.reload.create`
+
+Reload metric data (POST /console/v1/metrics/&#123;id&#125;/reload).
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.metrics.reload.create({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `incremental` | `boolean` | No | Incremental reload of the metric |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## replace
+
+`metrics.replace`
+
+Update a metric (POST /console/v1/metrics/&#123;id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.metrics.replace({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `name` | `string` | No | The name of the metric, serving as its primary identifier. |
+| `description` | `string` | No | A detailed description of the metric, providing insights into its purpose and application. |
+| `tags` | `string[]` | No | An array of tags associated with the metric, used for categorization and easier retrieval. |
+| `isVerified` | `boolean` | No | Flag to mark the metric as verified, ensuring it is deemed trustworthy within the organization. |
+| `isReadOnly` | `boolean` | No | Specifies if the metric definition can only be edited via the Console API, enhancing control over modifications. |
+| `isPermanent` | `boolean` | No | Determines if the metric is permanent, preventing it from being deleted or modified inadvertently. |
+| `warehouseNative` | `object` | No | Optional configuration for metrics utilizing Warehouse Native features, defining specific behaviors and criteria. |
+| `unitTypes` | `string[]` | No | Array of unit types that the metric can utilize, such as stableID, userID, or other custom identifiers. |
+| `percentile` | `number` | No | Updated percentile value for percentile metrics. |
+| `scheduledReloadHour` | `number \| null` | No | Warehouse Native only - UTC hour at which to run scheduled metric reloads. |
+| `scheduledReloadDays` | `number[] \| null` | No | Warehouse Native only - days on which to run scheduled metric reloads from 0 to 6, 0 meaning Sunday. Null to run reloads on all days. |
+| `team` | `string \| null` | No | Optional field indicating the team name responsible for the metric, aiding in accountability and management. |
+| `teamID` | `string \| null` | No | Optional field indicating the team ID responsible for the metric, aiding in accountability and management. |
+| `directionality` | `increase \| decrease` | No | Indicates the desired change direction for the metric. Use "increase" for positive changes and "decrease" for negative changes. |
+| `dryRun` | `boolean` | No | Skips persisting updates to the metric (used to validate that inputs are correct) |
+| `owner` | `object \| null` | No | Schema for owner data including ID, type, name. |
+
+<AccordionGroup>
+<Accordion title="warehouseNative full type">
+
+```text
+{
+  aggregation?: count | sum | mean | daily_participation | ratio | funnel | count_distinct | percentile | first_value | latest_value | retention | max | min | composite | "",
+  metricSourceName?: string,
+  criteria?: (
+    {
+      type: value | metadata | user | user_custom,
+      column?: string,
+      condition: in | not_in | = |
+    > | < |>= | <= | is_null | non_null | contains | not_contains | sql_filter | starts_with | ends_with | after_exposure | before_exposure | is_true | is_false, values?: string[], nullVacuousOverride?: boolean}
+  )[],
+  metricSources?: {
+    metricSourceName: string,
+    criteria: (
+      {
+        type: value | metadata | user | user_custom,
+        column?: string,
+        condition: in | not_in | = |
+      > | < |>= | <= | is_null | non_null | contains | not_contains | sql_filter | starts_with | ends_with | after_exposure | before_exposure | is_true | is_false, values?: string[], nullVacuousOverride?: boolean}
+    )[],
+    valueColumn?: string
+  }[],
+  waitForCohortWindow?: boolean,
+  denominatorCriteria?: (
+    {
+      type: value | metadata | user | user_custom,
+      column?: string,
+      condition: in | not_in | = |
+    > | < |>= | <= | is_null | non_null | contains | not_contains | sql_filter | starts_with | ends_with | after_exposure | before_exposure | is_true | is_false, values?: string[], nullVacuousOverride?: boolean}
+  )[],
+  denominatorAggregation?: count | sum | mean | daily_participation | ratio | funnel | count_distinct | percentile | first_value | latest_value | retention | max | min | composite | "",
+  denominatorCustomRollupEnd?: number,
+  denominatorCustomRollupStart?: number,
+  denominatorMetricSourceName?: string,
+  denominatorRollupTimeWindow?: string,
+  denominatorValueColumn?: string,
+  funnelCalculationWindow?: number,
+  funnelCountDistinct?: sessions | users,
+  funnelEvents?: {
+    criteria?: (
+      {
+        type: value | metadata | user | user_custom,
+        column?: string,
+        condition: in | not_in | = |
+      > | < |>= | <= | is_null | non_null | contains | not_contains | sql_filter | starts_with | ends_with | after_exposure | before_exposure | is_true | is_false, values?: string[], nullVacuousOverride?: boolean}
+    )[],
+    metricSourceName?: string,
+    name?: string | null,
+    sessionIdentifierField?: string | null
+  }[],
+  funnelStartCriteria?: start_event | exposure,
+  metricDimensionColumns?: string[],
+  metricDimensionLimits?: {
+    name: string,
+    limit: number
+  }[],
+  metricBakeDays?: number,
+  loadingWindow?: number,
+  numeratorAggregation?: count | sum | mean | daily_participation | ratio | funnel | count_distinct | percentile | first_value | latest_value | retention | max | min | composite | "",
+  valueColumn?: string,
+  valueThreshold?: number,
+  allowNullRatioDenominator?: boolean,
+  funnelStrictOrdering?: boolean,
+  funnelUseExposureAsFirstEvent?: boolean,
+  funnelTimestampAllowanceMs?: number,
+  funnelTimeToConvert?: boolean,
+  winsorizationHigh?: number | null,
+  winsorizationLow?: number | null,
+  winsorizationHighDenominator?: number | null,
+  winsorizationLowDenominator?: number | null,
+  cupedAttributionWindow?: number | null,
+  rollupTimeWindow?: string,
+  customRollUpStart?: number,
+  customRollUpEnd?: number,
+  onlyIncludeUsersWithConversionEvent?: boolean,
+  denominatorCustomRollupMeasureInMinutes?: boolean,
+  customRollupMeasureInMinutes?: boolean,
+  percentile?: number,
+  useLogTransform?: boolean,
+  useSecondaryRetentionEvent?: boolean,
+  retentionEnd?: number,
+  retentionLength?: number,
+  logTransformBase?: number | null,
+  cap?: number,
+  surrogateMetricMSE?: number | null,
+  components?: {
+    operator: + | -,
+    aggregation?: count | sum | mean | daily_participation | ratio | funnel | count_distinct | percentile | first_value | latest_value | retention | max | min | composite | "",
+    metricSourceName?: string,
+    name?: string | null,
+    criteria?: (
+      {
+        type: value | metadata | user | user_custom,
+        column?: string,
+        condition: in | not_in | = |
+      > | < |>= | <= | is_null | non_null | contains | not_contains | sql_filter | starts_with | ends_with | after_exposure | before_exposure | is_true | is_false, values?: string[], nullVacuousOverride?: boolean}
+    )[],
+    valueColumn?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  ownerID?: string,
+  ownerType?: string,
+  ownerName?: string,
+  ownerEmail?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  isVerified?: boolean | null,
+  isReadOnly?: boolean | null,
+  unitTypes?: string[] | null,
+  metricEvents?: {
+    name?: string | null,
+    type?: string | null | null,
+    metadataKey?: string | null,
+    currencyCodeKey?: string | null,
+    currencyValueKey?: string | null,
+    defaultCurrency?: string | null,
+    criteria?: {
+      type?: string | null,
+      column?: string | null,
+      condition?: string | null,
+      values?: string[] | null,
+      nullVacuousOverride?: boolean | null
+    }[] | null
+  }[] | null,
+  metricComponentMetrics?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  description?: string | null,
+  directionality?: string | null,
+  tags?: string[] | null,
+  isPermanent?: boolean | null,
+  rollupTimeWindow?: string | null,
+  customRollUpStart?: number | null,
+  customRollUpEnd?: number | null,
+  percentile?: number | null,
+  funnelEventList?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  funnelCountDistinct?: string | null,
+  warehouseNative?: {
+    aggregation?: string | null,
+    metricSourceName?: string | null,
+    criteria?: {
+      type?: string | null,
+      column?: string | null,
+      condition?: string | null,
+      values?: string[] | null,
+      nullVacuousOverride?: boolean | null
+    }[] | null,
+    metricSources?: {
+      metricSourceName?: string | null,
+      criteria?: {
+        type?: string | null,
+        column?: string | null,
+        condition?: string | null,
+        values?: string[] | null,
+        nullVacuousOverride?: boolean | null
+      }[] | null,
+      valueColumn?: string | null
+    }[] | null,
+    waitForCohortWindow?: boolean | null,
+    denominatorCriteria?: {
+      type?: string | null,
+      column?: string | null,
+      condition?: string | null,
+      values?: string[] | null,
+      nullVacuousOverride?: boolean | null
+    }[] | null,
+    denominatorAggregation?: string | null,
+    denominatorCustomRollupEnd?: number | null,
+    denominatorCustomRollupStart?: number | null,
+    denominatorMetricSourceName?: string | null,
+    denominatorRollupTimeWindow?: string | null,
+    denominatorValueColumn?: string | null,
+    funnelCalculationWindow?: number | null,
+    funnelCountDistinct?: string | null,
+    funnelEvents?: {
+      criteria?: {
+        type?: string | null,
+        column?: string | null,
+        condition?: string | null,
+        values?: string[] | null,
+        nullVacuousOverride?: boolean | null
+      }[] | null,
+      metricSourceName?: string | null,
+      name?: string | null | null,
+      sessionIdentifierField?: string | null | null
+    }[] | null,
+    funnelStartCriteria?: string | null,
+    metricDimensionColumns?: string[] | null,
+    metricDimensionLimits?: {
+      name?: string | null,
+      limit?: number | null
+    }[] | null,
+    metricBakeDays?: number | null,
+    loadingWindow?: number | null,
+    numeratorAggregation?: string | null,
+    valueColumn?: string | null,
+    valueThreshold?: number | null,
+    allowNullRatioDenominator?: boolean | null,
+    funnelStrictOrdering?: boolean | null,
+    funnelUseExposureAsFirstEvent?: boolean | null,
+    funnelTimestampAllowanceMs?: number | null,
+    funnelTimeToConvert?: boolean | null,
+    winsorizationHigh?: number | null,
+    winsorizationLow?: number | null,
+    winsorizationHighDenominator?: number | null,
+    winsorizationLowDenominator?: number | null,
+    cupedAttributionWindow?: number | null | null,
+    rollupTimeWindow?: string | null,
+    customRollUpStart?: number | null,
+    customRollUpEnd?: number | null,
+    onlyIncludeUsersWithConversionEvent?: boolean | null,
+    denominatorCustomRollupMeasureInMinutes?: boolean | null,
+    customRollupMeasureInMinutes?: boolean | null,
+    percentile?: number | null,
+    useLogTransform?: boolean | null,
+    useSecondaryRetentionEvent?: boolean | null,
+    retentionEnd?: number | null,
+    retentionLength?: number | null,
+    logTransformBase?: number | null | null,
+    cap?: number | null,
+    surrogateMetricMSE?: number | null | null,
+    components?: {
+      operator?: string | null,
+      aggregation?: string | null,
+      metricSourceName?: string | null,
+      name?: string | null | null,
+      criteria?: {
+        type?: string | null,
+        column?: string | null,
+        condition?: string | null,
+        values?: string[] | null,
+        nullVacuousOverride?: boolean | null
+      }[] | null,
+      valueColumn?: string | null
+    }[] | null
+  } | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  localMetric?: {
+    configName?: string | null,
+    section?: string | null,
+    clusterUnitType?: string | null
+  } | null,
+  dryRun?: boolean | null,
+  id?: string | null,
+  isHidden?: boolean | null,
+  lineage?: {
+    events?: string[] | null,
+    metrics?: string[] | null
+  } | null,
+  creatorName?: string | null | null,
+  creatorEmail?: string | null | null,
+  createdTime?: number | null,
+  lastModifierID?: string | null | null,
+  lastModifiedTime?: number | null | null,
+  lastModifierEmail?: string | null | null,
+  lastModifierName?: string | null | null,
+  scheduledReloadHour?: number | null | null,
+  scheduledReloadDays?: number[] | null | null,
+  owner?: {
+    ownerID?: string | null,
+    ownerType?: string | null,
+    ownerName?: string | null,
+    ownerEmail?: string | null
+  } | null,
+  permalink?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## scheduleArchive
+
+`metrics.scheduleArchive`
+
+Schedule a metric archive.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.metrics.scheduleArchive({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## sql.get
+
+`metrics.sql.get`
+
+Get SQL for a metric.
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.metrics.sql.get({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  idType?: string | null,
+  sql?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unarchive.replace
+
+`metrics.unarchive.replace`
+
+Unarchive a metric (PUT /console/v1/metrics/&#123;id&#125;/unarchive).
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.metrics.unarchive.replace({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## values.list
+
+`metrics.values.list`
+
+List All Metric Values.
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.metrics.values.list({ date: '2024-01-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | Yes | Expected valid date in the form of YYYY-MM-DD |
+| `metricName` | `string` | No | — |
+| `metricType` | `string` | No | — |
+| `limit` | `string \| number` | No | Results per page |
+| `page` | `string \| number` | No | Page number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `pagination` | `object \| null` | No | Pagination metadata for checking if there is next page for example. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  itemsPerPage?: number | null,
+  pageNumber?: number | null,
+  nextPage?: string | null | null,
+  previousPage?: string | null | null,
+  totalItems?: number | null,
+  all?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  value?: number | null,
+  unitType?: string | null,
+  numerator?: number | null,
+  denominator?: number | null,
+  inputRows?: number | null,
+  metricName?: string | null,
+  metricType?: string | null,
+  displayName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

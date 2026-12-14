@@ -1,0 +1,345 @@
+---
+title: "Files.com API: Partner Channels"
+sidebarTitle: "Partner Channels"
+description: "Files.com API reference for Partner Channels: 5 `filescom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Files.com API reference](/plugins/filescom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`partnerChannels.create`
+
+Create Partner Channel.
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.partnerChannels.create({ partner_id: 1, path: 'Project Alpha/Reports' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direction` | `two_way \| to_partner \| from_partner` | No | Channel directions. `two_way` enables both directions, `to_partner` enables outgoing downloads, and `from_partner` enables incoming uploads. |
+| `use_channel_root` | `boolean` | No | Use the Channel folder directly for a one-way exchange. Defaults to false. Cannot be changed after creation. Folder name overrides must be blank when enabled, and the Channel must remain one-way. |
+| `from_partner_folder_name` | `string` | No | Optional Channel-level from-Partner folder name override. |
+| `from_partner_managed_folder_paths` | `string[]` | No | Managed folder paths inside the from-Partner folder. |
+| `from_partner_upload_forms` | `object[]` | No | Form Field Sets for From Partner upload destinations. Each entry has a `path` relative to the From Partner folder and a `form_field_set_id`. Use an empty `path` when the Channel has no managed folders. Providing this replaces all assignments, and an empty array removes them. |
+| `from_partner_route_path` | `string` | No | Optional route path for files uploaded by the Partner. |
+| `to_partner_folder_name` | `string` | No | Optional Channel-level to-Partner folder name override. |
+| `to_partner_managed_folder_paths` | `string[]` | No | Managed folder paths inside the to-Partner folder. |
+| `to_partner_route_path` | `string` | No | Optional route path for files delivered to the Partner. |
+| `partner_id` | `number` | Yes | ID of the Partner this Channel belongs to. |
+| `path` | `string` | Yes | Channel path relative to the Partner root folder. |
+| `workspace_id` | `number` | No | ID of the Workspace associated with this Partner Channel. |
+
+<AccordionGroup>
+<Accordion title="from_partner_upload_forms full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID of the Partner Channel. |
+| `workspace_id` | `number \| null` | No | ID of the Workspace associated with this Partner Channel. |
+| `direction` | `string \| null` | No | Channel directions. `two_way` enables both directions, `to_partner` enables outgoing downloads, and `from_partner` enables incoming uploads. |
+| `use_channel_root` | `boolean \| null` | No | Use the Channel folder directly for a one-way exchange. Defaults to false. Cannot be changed after creation. Folder name overrides must be blank when enabled, and the Channel must remain one-way. |
+| `partner_id` | `number \| null` | No | ID of the Partner this Channel belongs to. |
+| `partner_channel_template_id` | `number \| null` | No | ID of the Partner Channel Template that manages this Channel, if any. |
+| `path` | `string \| null` | No | Channel path relative to the Partner root folder. |
+| `to_partner_folder_name` | `string \| null` | No | Optional Channel-level to-Partner folder name override. |
+| `from_partner_folder_name` | `string \| null` | No | Optional Channel-level from-Partner folder name override. |
+| `from_partner_route_path` | `string \| null` | No | Optional route path for files uploaded by the Partner. |
+| `to_partner_route_path` | `string \| null` | No | Optional route path for files delivered to the Partner. |
+| `to_partner_managed_folder_paths` | `string[] \| null` | No | Managed folder paths inside the to-Partner folder. |
+| `from_partner_managed_folder_paths` | `string[] \| null` | No | Managed folder paths inside the from-Partner folder. |
+| `from_partner_upload_forms` | `object[] \| null` | No | Form Field Sets attached to From Partner upload destinations. |
+| `effective_to_partner_folder_name` | `string \| null` | No | Resolved to-Partner subfolder name. Null when the direction is disabled or uses the Channel folder directly. |
+| `effective_from_partner_folder_name` | `string \| null` | No | Resolved from-Partner subfolder name. Null when the direction is disabled or uses the Channel folder directly. |
+| `channel_path` | `string \| null` | No | Resolved Channel folder path. |
+| `to_partner_folder_path` | `string \| null` | No | Resolved to-Partner folder path. |
+| `from_partner_folder_path` | `string \| null` | No | Resolved from-Partner folder path. |
+
+<AccordionGroup>
+<Accordion title="from_partner_upload_forms full type">
+
+```text
+{
+  path?: string | null,
+  form_field_set_id?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`partnerChannels.delete`
+
+Delete Partner Channel.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.filescom.api.partnerChannels.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Partner Channel ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`partnerChannels.get`
+
+Show Partner Channel.
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.partnerChannels.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Partner Channel ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID of the Partner Channel. |
+| `workspace_id` | `number \| null` | No | ID of the Workspace associated with this Partner Channel. |
+| `direction` | `string \| null` | No | Channel directions. `two_way` enables both directions, `to_partner` enables outgoing downloads, and `from_partner` enables incoming uploads. |
+| `use_channel_root` | `boolean \| null` | No | Use the Channel folder directly for a one-way exchange. Defaults to false. Cannot be changed after creation. Folder name overrides must be blank when enabled, and the Channel must remain one-way. |
+| `partner_id` | `number \| null` | No | ID of the Partner this Channel belongs to. |
+| `partner_channel_template_id` | `number \| null` | No | ID of the Partner Channel Template that manages this Channel, if any. |
+| `path` | `string \| null` | No | Channel path relative to the Partner root folder. |
+| `to_partner_folder_name` | `string \| null` | No | Optional Channel-level to-Partner folder name override. |
+| `from_partner_folder_name` | `string \| null` | No | Optional Channel-level from-Partner folder name override. |
+| `from_partner_route_path` | `string \| null` | No | Optional route path for files uploaded by the Partner. |
+| `to_partner_route_path` | `string \| null` | No | Optional route path for files delivered to the Partner. |
+| `to_partner_managed_folder_paths` | `string[] \| null` | No | Managed folder paths inside the to-Partner folder. |
+| `from_partner_managed_folder_paths` | `string[] \| null` | No | Managed folder paths inside the from-Partner folder. |
+| `from_partner_upload_forms` | `object[] \| null` | No | Form Field Sets attached to From Partner upload destinations. |
+| `effective_to_partner_folder_name` | `string \| null` | No | Resolved to-Partner subfolder name. Null when the direction is disabled or uses the Channel folder directly. |
+| `effective_from_partner_folder_name` | `string \| null` | No | Resolved from-Partner subfolder name. Null when the direction is disabled or uses the Channel folder directly. |
+| `channel_path` | `string \| null` | No | Resolved Channel folder path. |
+| `to_partner_folder_path` | `string \| null` | No | Resolved to-Partner folder path. |
+| `from_partner_folder_path` | `string \| null` | No | Resolved from-Partner folder path. |
+
+<AccordionGroup>
+<Accordion title="from_partner_upload_forms full type">
+
+```text
+{
+  path?: string | null,
+  form_field_set_id?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`partnerChannels.list`
+
+List Partner Channels.
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.partnerChannels.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+| `sort_by` | `object` | No | If set, sort records by the specified field in either `asc` or `desc` direction. Valid fields are `workspace_id`, `path` or `partner_id`. |
+| `filter` | `object` | No | If set, return records where the specified field is equal to the supplied value. Valid fields are `partner_id` and `workspace_id`. Valid field combinations are `[ workspace_id, partner_id ]`. |
+
+<AccordionGroup>
+<Accordion title="sort_by full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  workspace_id?: number | null,
+  direction?: string | null,
+  use_channel_root?: boolean | null,
+  partner_id?: number | null,
+  partner_channel_template_id?: number | null,
+  path?: string | null,
+  to_partner_folder_name?: string | null,
+  from_partner_folder_name?: string | null,
+  from_partner_route_path?: string | null,
+  to_partner_route_path?: string | null,
+  to_partner_managed_folder_paths?: string[] | null,
+  from_partner_managed_folder_paths?: string[] | null,
+  from_partner_upload_forms?: {
+    path?: string | null,
+    form_field_set_id?: number | null
+  }[] | null,
+  effective_to_partner_folder_name?: string | null,
+  effective_from_partner_folder_name?: string | null,
+  channel_path?: string | null,
+  to_partner_folder_path?: string | null,
+  from_partner_folder_path?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`partnerChannels.update`
+
+Update Partner Channel.
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.partnerChannels.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Partner Channel ID. |
+| `direction` | `two_way \| to_partner \| from_partner` | No | Channel directions. `two_way` enables both directions, `to_partner` enables outgoing downloads, and `from_partner` enables incoming uploads. |
+| `use_channel_root` | `boolean` | No | Use the Channel folder directly for a one-way exchange. Defaults to false. Cannot be changed after creation. Folder name overrides must be blank when enabled, and the Channel must remain one-way. |
+| `from_partner_folder_name` | `string` | No | Optional Channel-level from-Partner folder name override. |
+| `from_partner_managed_folder_paths` | `string[]` | No | Managed folder paths inside the from-Partner folder. |
+| `from_partner_upload_forms` | `object[]` | No | Form Field Sets for From Partner upload destinations. Each entry has a `path` relative to the From Partner folder and a `form_field_set_id`. Use an empty `path` when the Channel has no managed folders. Providing this replaces all assignments, and an empty array removes them. |
+| `from_partner_route_path` | `string` | No | Optional route path for files uploaded by the Partner. |
+| `to_partner_folder_name` | `string` | No | Optional Channel-level to-Partner folder name override. |
+| `to_partner_managed_folder_paths` | `string[]` | No | Managed folder paths inside the to-Partner folder. |
+| `to_partner_route_path` | `string` | No | Optional route path for files delivered to the Partner. |
+| `path` | `string` | No | Channel path relative to the Partner root folder. |
+
+<AccordionGroup>
+<Accordion title="from_partner_upload_forms full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID of the Partner Channel. |
+| `workspace_id` | `number \| null` | No | ID of the Workspace associated with this Partner Channel. |
+| `direction` | `string \| null` | No | Channel directions. `two_way` enables both directions, `to_partner` enables outgoing downloads, and `from_partner` enables incoming uploads. |
+| `use_channel_root` | `boolean \| null` | No | Use the Channel folder directly for a one-way exchange. Defaults to false. Cannot be changed after creation. Folder name overrides must be blank when enabled, and the Channel must remain one-way. |
+| `partner_id` | `number \| null` | No | ID of the Partner this Channel belongs to. |
+| `partner_channel_template_id` | `number \| null` | No | ID of the Partner Channel Template that manages this Channel, if any. |
+| `path` | `string \| null` | No | Channel path relative to the Partner root folder. |
+| `to_partner_folder_name` | `string \| null` | No | Optional Channel-level to-Partner folder name override. |
+| `from_partner_folder_name` | `string \| null` | No | Optional Channel-level from-Partner folder name override. |
+| `from_partner_route_path` | `string \| null` | No | Optional route path for files uploaded by the Partner. |
+| `to_partner_route_path` | `string \| null` | No | Optional route path for files delivered to the Partner. |
+| `to_partner_managed_folder_paths` | `string[] \| null` | No | Managed folder paths inside the to-Partner folder. |
+| `from_partner_managed_folder_paths` | `string[] \| null` | No | Managed folder paths inside the from-Partner folder. |
+| `from_partner_upload_forms` | `object[] \| null` | No | Form Field Sets attached to From Partner upload destinations. |
+| `effective_to_partner_folder_name` | `string \| null` | No | Resolved to-Partner subfolder name. Null when the direction is disabled or uses the Channel folder directly. |
+| `effective_from_partner_folder_name` | `string \| null` | No | Resolved from-Partner subfolder name. Null when the direction is disabled or uses the Channel folder directly. |
+| `channel_path` | `string \| null` | No | Resolved Channel folder path. |
+| `to_partner_folder_path` | `string \| null` | No | Resolved to-Partner folder path. |
+| `from_partner_folder_path` | `string \| null` | No | Resolved from-Partner folder path. |
+
+<AccordionGroup>
+<Accordion title="from_partner_upload_forms full type">
+
+```text
+{
+  path?: string | null,
+  form_field_set_id?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

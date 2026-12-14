@@ -1,0 +1,837 @@
+---
+title: "Bland AI API: Calls"
+sidebarTitle: "Calls"
+description: "Bland AI API reference for Calls: 14 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## analyze
+
+`calls.analyze`
+
+Analyzes a call of calls based using questions and goals. Runs a billed AI analysis over the call transcript.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.calls.analyze({
+	call_id: '8dd6f762-6c67-4546-aaad-3e59f5e4a09c',
+	goal: 'Find out whether the customer is satisfied with the product.',
+	questions: [['Who answered the call?', 'human or voicemail'], ['Customer confirmed they were satisfied', 'boolean']],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `string` | Yes | The unique identifier for the call to be analyzed. |
+| `goal` | `string` | Yes | This is the overall purpose of the call. Provides context for the analysis to guide how the questions/transcripts are interpreted. |
+| `questions` | `string[][]` | Yes | An array of questions to be analyzed for the call. Each question should be an array with two elements: the question text and the expected answer type (e.g., "string", "boolean"). Fairly flexible in terms of the expected answer type, and unanswerable questions will default to `null`. Examples: |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| string \| null` | No | Will be `success` if the request was successful. |
+| `message` | `string \| null` | No | Confirms the request was successful, or provides an error message if the request failed. |
+| `answers` | `(string \| boolean)[] \| null` | No | Contains the analyzed answers for the call in an array. |
+| `credits_used` | `number \| null` | No | Token-based price for the analysis request. As a rough estimate, the base cost is `0.003` credits with an additional `0.0015` credits per call in the call. Longer call transcripts and higher numbers of questions can increase the cost, however the cost scales very effectively with calls vs. individual calls. |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+} | string | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`calls.get`
+
+Retrieve detailed information, metadata and transcripts for a call. Returns the call's transcript, recording link, summary, variables and price once the call ends (`completed` true); poll a few seconds apart while it runs.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.calls.get({ call_id: 'crm-interaction-48213' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `encrypted_key` | `string` | No | Use your own Twilio account and only return inbound numbers associated with that account sid (optional). Learn more about BYOT [here](https://docs.bland.ai/tutorials/custom-twilio). |
+| `call_id` | `string` | Yes | The unique identifier of the call for which you want to retrieve detailed information. You can also pass the call's `external_id` here instead. If several calls share the same `external_id`, Bland returns the most recent one. |
+| `fields` | `string` | No | A comma-separated list of response fields to return, such as `fields=status,summary,variables`. You can also repeat the parameter: `fields=status&fields=summary`. Use this when your integration can only accept a small payload, such as an IVR or contact center action node. Bland always includes `call_id`. Field names that don't exist in the response are omitted. A field name containing characters other than letters, numbers, or underscores returns a `400` error. By default, Bland returns all fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transcripts` | `object[] \| null` | No | An array of phrases spoken during the call. Each index includes: - `id` - `created_at` - `text` - `user` (can be `user`, `assistant`, `robot`, or `agent-action`) |
+| `call_id` | `number \| string \| null` | No | The unique identifier for the call. |
+| `call_length` | `number \| null` | No | The length of the call in minutes. |
+| `transferred_to` | `string \| null` | No | Number that the person was transferred to. |
+| `transferred_at` | `string \| null` | No | The timestamp when the call was transferred to another number. |
+| `batch_id` | `string \| null \| null` | No | If the call is part of a batch, it's `batch_id` will be here. |
+| `to` | `string \| null` | No | The phone number that received the call. |
+| `from` | `string \| null` | No | The phone number that made the call. |
+| `request_data` | `object \| null` | No | Details about parameters in the original api request. |
+| `completed` | `boolean \| null` | No | Whether the call has been completed. If it differs from the value of 'queue_status', this will be the most up-to-date status. |
+| `inbound` | `boolean \| null` | No | Whether the call was inbound or outbound. Will be `false` for outbound calls. |
+| `created_at` | `string \| null` | No | The timestamp for when the call request was created. |
+| `started_at` | `string \| null` | No | The time the call was connected. |
+| `end_at` | `string \| null` | No | The time that the call will automatically be ended at if it's still connected (because of `max_duration`). |
+| `queue_status` | `string \| null` | No | The status of the call. During extremely high volume periods, calls may be queued for a short period of time before being dispatched. Progresses through the following stages: - `new`: An API request has been received. - `queued`: Call pararameters have been validated and authentication succeeded. - `allocated`: Extremely brief, the call is being dispatched. - `started`: The phone call is live and in progress. - `complete`: The phone call has ended successfully. The following statuses show the point that was reached before an error: - `pre_queue_error`: An error occurred before the call was queued. Invalid parameters generally cause this. - `queue_error`: Error occurred while the call was queued. Ex. Valid phone number but to an unserviced area. - `call_error`: Error occurred during live call. May be caused by transferring to an invalid phone number or an unforeseen error. - `complete_error`: Error occurred after the call was completed. Ex. A post-call webhook failed. If at any point an error occurs, it will be recorded in the `error_message` field. |
+| `endpoint_url` | `string \| null` | No | The url of the deployment that the call was handled on. Will always be "api.prod.bland.ai" unless the call was handled on a custom Enterprise deployment. |
+| `max_duration` | `number \| null` | No | The maximum length of time the call was allowed to last. If the call would exceed this length, it's ended early. |
+| `error_message` | `string \| null \| null` | No | If an error occurs, this will contain a description of the error. Otherwise, it will be null. |
+| `variables` | `object \| null` | No | Variables created during the call - both system variables as well as generated with `dynamic_data` or Custom Tools. For example, if you used a `dynamic_data` API request to generate a variable called `appointment_time`, you would see it here (both the agent's inputs and the response variables). |
+| `answered_by` | `string \| null` | No | This field contains one of the following values: - `human`: The call was answered by a human. - `voicemail`: The call was answered by an answering machine or voicemail. - `unknown`: There was not enough audio at the start of the call to make a determination. - `no-answer`: The call was not answered. - `null`: Not enabled, or still processing the result. Webhooks may take up to a minute to fire after the call ends while the call audio is processed. - Determinations are based on audio from the first five seconds of the phone call. - `unknown` is most likely a human, especially if there are multiple transcripts. - Optimize calls for accurate results by getting humans to respond in the first five seconds: - Use with `wait_for_greeting` - Use a short greeting in `first_sentence` such as "Hello?" or "Hi, is this \\&#123;\\&#123;name\\&#125;\\&#125;?" |
+| `record` | `boolean \| null` | No | Whether the call audio was recorded. |
+| `recording_url` | `string \| null \| null` | No | The URL of the recording of the call. Only available if `record` was set to `true` in the original API request. |
+| `external_id` | `string \| null \| null` | No | Your own identifier for the call, set with `external_id` when sending the call or from a flagged inbound SIP header. `null` if not set. |
+| `metadata` | `object \| null` | No | Metadata about the call. This can include information about the client, customer, or any other data you want to include. This is identical to the `metadata` that was set in the original API request to send the call. |
+| `summary` | `string \| null` | No | A short summary of the call based off of the transcript that's generated when the call ends. |
+| `price` | `number \| null` | No | The cost of the call in USD. |
+| `local_dialing` | `boolean \| null` | No | Whether Local Dialing was enabled for your account at the time of the call. |
+| `call_ended_by` | `string \| null` | No | Whether the call was ended by Bland's system or the other end of the line. - `ASSISTANT`: The agent ended the call. - `USER`: The user ended the call. |
+| `pathway_id` | `string \| null` | No | The unique identifier for a conversational pathway. |
+| `pathway_logs` | `string \| null \| null` | No | Pathways calls will have extra logs here that have much more detailed information about the chosen nodes and internal reasoning throughout the flow. |
+| `pathway_version` | `number \| null` | No | The version number of the pathway used for this call, if the call used a pathway. Returns `null` if no pathway was used for the call. |
+| `analysis` | `object \| null` | No | The structured data extracted from the call during post-call analysis. |
+| `concatenated_transcript` | `string \| null` | No | A single string containing all of the text from the call. Excludes system messages and auto-generated data. |
+| `status` | `string \| null` | No | The status of the call. This is the most up-to-date status of the call, but is only present for calls that have been successfully created. **Possible status values:** - `completed` - Call was successfully completed, this can be both human or voicemail answered (see [answered_by](https://docs.bland.ai/api-v1/get/calls-id#param-answered-by) for details on who the call was answered by) - `failed` - Call failed to connect or complete (see `error_message` for details) - `busy` - Called number was busy - `no-answer` - Call was not answered - `canceled` - Call was canceled before completion - `unknown` - Status could not be determined **Common failure reasons and troubleshooting:** When `status` is `failed`, check the `error_message` field for specific details: - **"The number you dialed is not found."** - The phone number is invalid or not in service - Verify the phone number format and that it's currently active - **"The number you dialed is temporarily unavailable."** - Network issues or temporary service disruption - Retry the call after a short delay - **"The number you dialed is busy. Please try again later."** - Called party is on another call without call waiting - Try calling at a different time - **"Service Provider Blocked Call due to Spam or Number Reputation. Try a different number."** - Call blocked by carrier due to spam filtering - Use a different `from` number or contact your carrier |
+| `corrected_duration` | `string \| null` | No | The corrected duration of the call in seconds. This is the actual length of the call, not the `max_duration`. |
+| `citations` | `object[] \| null` | No | Citations extracted from the transcript if a citation schema was attached to the call. You can build a citation schema [here](https://app.bland.ai/dashboard/analytics?tab=citations). &gt; Note: Citation schemas are very powerful and accurate, but also are more resource intensive to run. As such, for the time being, they are an enterprise-only feature. |
+| `warm_transfer_call` | `object \| null` | No | Information about warm transfer calls if the call was part of a warm transfer. Contains details about proxy agent calls and transfer state. |
+| `is_proxy_agent_call` | `boolean \| null` | No | Whether this call is a proxy agent call (part of a warm transfer process). Returns `true` if this call was created as part of a warm transfer to connect with an agent, `false` otherwise. |
+| `is_canary` | `boolean \| null` | No | Whether the call ran through a canary deployment. Returns `true` if the call was routed through a canary deployment, `false` for production, and `null` if the deployment could not be determined. Use this to programmatically distinguish canary traffic from production when ingesting call data. |
+| `voice_id` | `string \| null` | No | The unique identifier of the voice used by the agent during the call. |
+| `c_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transcripts full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  text?: string | null,
+  user?: string | null,
+  c_id?: string | null,
+  status?: any | null | null,
+  transcript_id?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="request_data full type">
+
+```text
+{
+  phone_number?: string | null,
+  wait?: boolean | null,
+  language?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="variables full type">
+
+```text
+{
+  now?: string | null,
+  now_utc?: string | null,
+  short_from?: string | null,
+  short_to?: string | null,
+  from?: string | null,
+  to?: string | null,
+  call_id?: string | null,
+  phone_number?: string | null,
+  city?: string | null,
+  country?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  input?: {
+    date?: string | null,
+    rooms?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="analysis full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="citations full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="warm_transfer_call full type">
+
+```text
+{
+  proxy_agent_calls?: {
+    state?: string | null,
+    call_id?: string | null,
+    phone_number?: string | null
+  }[] | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCorrectedTranscript
+
+`calls.getCorrectedTranscript`
+
+Get the corrected transcript from your call's recording.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.calls.getCorrectedTranscript({ call_id: '8dd6f762-6c67-4546-aaad-3e59f5e4a09c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `string` | Yes | The unique identifier for the call to be corrected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| string \| null` | No | Will be `success` if the request was successful. |
+| `message` | `string \| null` | No | Confirms the request was successful, or provides an error message if the request failed. |
+| `corrected` | `object[] \| null` | No | This will contain an array of objects with enhanced speaker information and confidence scores. Each object will be constructed as the following. |
+| `aligned` | `object[] \| null` | No | **⚠️ DEPRECATED**: The `aligned` field is deprecated and will be removed in a future version. Please use the enhanced `corrected` field instead, which now includes `speaker_label` and `confidence` information. Legacy description: This field provides a version of an 'aligned' transcript where the roles are matched to the pieces of text by vectorizing the text, taking the cosine similarity, and adding a predictive layer based off of the `wait_for_greeting` param. This will contain an array of objects. Each object will be constructed as the following. |
+| `original` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+} | string | null
+```
+</Accordion>
+
+<Accordion title="corrected full type">
+
+```text
+{
+  start?: number | null,
+  end?: number | null,
+  text?: string | null,
+  speaker?: number | null,
+  speaker_label?: string | null,
+  confidence?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="aligned full type">
+
+```text
+{
+  start?: number | null,
+  end?: number | null,
+  text?: string | null,
+  speaker?: string | null,
+  similarity?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="original full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  text?: string | null,
+  user?: string | null,
+  c_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRecording
+
+`calls.getRecording`
+
+Retrieve an audio stream for a call recording. Returns the recording as a WAV file.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.calls.getRecording({ call_id: '8dd6f762-6c67-4546-aaad-3e59f5e4a09c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `string` | Yes | The unique identifier of the call for which you want to retrieve its recording. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getTranscriptStreamUrl
+
+`calls.getTranscriptStreamUrl`
+
+Get a short-lived, ready-to-connect WebSocket URL for a call's live post-transfer transcript stream. Returns a short-lived WebSocket URL (a bearer token in the URL) for the live transcript after a transfer to a human.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.calls.getTranscriptStreamUrl({ call_id: '8dd6f762-6c67-4546-aaad-3e59f5e4a09c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `string` | Yes | The call whose post-transfer transcript you want to stream. The call must have been created with `stream_post_transfer_transcript: true`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success. `401` when the call belongs to a different organization, `403` when the feature is not enabled for your organization, `404` with `CALL_NOT_FOUND` when the call does not exist or has no active transcript stream (not created with `stream_post_transfer_transcript`, not yet answered, or already ended). |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url?: string | null,
+  expires_in_seconds?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`calls.list`
+
+Returns a set of metadata for each call dispatched by your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.calls.list({ limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `encrypted_key` | `string` | No | Use your own Twilio account and only return inbound numbers associated with that account sid (optional). Learn more about BYOT [here](https://docs.bland.ai/tutorials/custom-twilio). |
+| `from_number` | `string` | No | Filter calls by the number they were dispatched from. The number that initiated the call - the user's phone number for inbound calls, or the number your AI Agent called from for outbound calls. |
+| `to_number` | `string` | No | Filter calls by the number they were dispatched to. The number that answered the call - the user's phone number for outbound calls, or your AI Agent's number for inbound calls. |
+| `from` | `number` | No | The starting index (inclusive) for the range of calls to retrieve. For example, from=0 starts at the very first call in the result set, while from=100 starts at the 101st call. |
+| `to` | `number` | No | The ending index for the range of calls to retrieve. This tells the API where to stop returning data. For example, from=150 and to=200 returns 50 results, starting from the 101st result and ending just before the 151st. |
+| `limit` | `number` | No | The maximum number of calls to return in the response. |
+| `ascending` | `boolean` | No | Whether to sort the calls in ascending order of their creation time. |
+| `sort_by` | `string` | No | Field to sort the results by. Available options are `created_at` (default) and `updated_at`. |
+| `start_date` | `string` | No | Get calls including and after a specific date. Accepts either a date (`YYYY-MM-DD`) or a full ISO 8601 datetime with timezone offset (e.g. `2026-02-19T00:00:00-05:00`). When using a date-only value, dates are interpreted as UTC unless the `timezone` parameter is provided. |
+| `end_date` | `string` | No | Get calls including and before a specific date. Accepts either a date (`YYYY-MM-DD`) or a full ISO 8601 datetime with timezone offset (e.g. `2026-02-19T23:59:59-05:00`). When using a date-only value, dates are interpreted as UTC unless the `timezone` parameter is provided. |
+| `created_at` | `string` | No | Get calls for a specific date. Can't be used with `end_date` or `start_date`. Format: `YYYY-MM-DD`. Dates are interpreted as UTC unless the `timezone` parameter is provided. |
+| `timezone` | `string` | No | IANA timezone name (e.g. `America/Toronto`, `America/Los_Angeles`, `UTC`). When provided, date-only values in `start_date`, `end_date`, and `created_at` are interpreted in this timezone instead of UTC. This ensures calls are attributed to the correct local calendar day. Has no effect on `start_date`/`end_date` values that include a timezone offset (e.g. ISO 8601 datetimes), since those already encode timezone information. |
+| `update_start_date` | `string` | No | Get calls updated including and after a specific date. Format: YYYY-MM-DD |
+| `update_end_date` | `string` | No | Get calls updated including and before a specific date. Format: YYYY-MM-DD |
+| `completed` | `boolean` | No | Whether to filter calls by complete status. |
+| `batch_id` | `string` | No | Get calls from a specific batch. |
+| `answered_by` | `string` | No | Filter by answered_by type. Example: human |
+| `inbound` | `boolean` | No | Whether to filter based on inbound or not. |
+| `duration_gt` | `number` | No | Duration (Call Length) greater than the value provided. Example: 0.5 (This would be equal to half a minute) |
+| `duration_lt` | `number` | No | Duration (Call Length) less than the value provided. Example: 0.5 (This would be equal to half a minute) |
+| `campaign_id` | `string` | No | Get calls for a specific campaign id. |
+| `external_id` | `string` | No | Get calls with a specific `external_id`. This is the ID you set when [sending the call](https://docs.bland.ai/api-v1/post/calls), or the inbound SIP header you flagged as the external ID in [`POST /v1/sip/attach`](https://docs.bland.ai/api-v1/post/sip-attach). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | The total number of calls that match the query filters. This number may be greater than the number of calls returned in the response. For example: - If you have 10,000 calls, and don't include any filters, the `total_count` will be 10,000. - If you have 10,000 calls and 9,000 of them match the query, the `total_count` will be 9,000 regardless of the number of calls returned in the response. |
+| `count` | `number \| null` | No | The number of calls returned in the response. |
+| `calls` | `any[] \| null` | No | An array of call data objects. See the [Call](https://docs.bland.ai/api-v1/get/calls-id) section for details. Note: Individual call transcripts are not included due to their size. |
+
+
+
+---
+
+## listActive
+
+`calls.listActive`
+
+Retrieve all currently active calls for your organization. Active calls include both queued and in-progress calls that have not yet completed. Needs `org_id` (the `x-bland-org-id` header): your organization id (orgs.listMemberships lists them).
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.calls.listActive({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | No | The unique organization ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of active call objects. Each object represents one ongoing or queued call. |
+| `errors` | `any \| null \| null` | No | Always `null` on success. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  call_id?: string | null,
+  user_id?: string | null,
+  from?: string | null,
+  to?: string | null,
+  objective?: string | null,
+  pathway_id?: string | null,
+  start_time?: string | null,
+  international?: string | null,
+  inbound?: boolean | null,
+  agent_id?: string | null | null,
+  started_at?: string | null | null,
+  status?: string | null,
+  timestamp?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listen
+
+`calls.listen`
+
+Initiate a live listen session for an active call. Starts a live listen session for an active call, returning a WebSocket URL for real-time audio streaming. Returns a WebSocket URL that streams the live audio of an active call to whoever opens it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.calls.listen({ call_id: 'call_123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `string` | Yes | The unique identifier of the call to listen to |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Response status indicator |
+| `data` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | Array of error objects if request failed |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEvents
+
+`calls.listEvents`
+
+Retrieve stream of events that occurred during the call.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.calls.listEvents({ call_id: '8dd6f762-6c67-4546-aaad-3e59f5e4a09c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `string` | Yes | The unique identifier of the call for which you want to retrieve detailed information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `level` | `string \| null` | No | The level of the event - `queue` or `call` |
+| `message` | `string \| null` | No | The message of the event. |
+| `category` | `string \| null` | No | The category of the event - `info`, `performance` or `error`. |
+| `call_id` | `string \| null` | No | The unique identifier for the call. |
+| `timestamp` | `string \| null` | No | When the event occurred. |
+
+
+
+---
+
+## listPathwayEvents
+
+`calls.listPathwayEvents`
+
+Retrieve the pathway event timeline for a call — transcripts, node transitions, webhooks, tools, variable extraction, and every other side effect.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.calls.listPathwayEvents({ call_id: 'd2b58344-7fd1-4787-9bf9-1c23e82fd8ff', v: '2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `string` | Yes | The unique identifier of the call whose pathway events you want to retrieve. |
+| `v` | `string` | Yes | Set to `2` to receive the pathway events format documented here. Omitting it returns the deprecated legacy log format, which is being phased out — always pass `v=2`. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  conversation_id?: string | null,
+  sequence?: number | null,
+  event_type?: string | null,
+  node_id?: string | null | null,
+  operation_id?: number | null | null,
+  payload?: {
+  } | null | null,
+  created_at?: string | null
+} | {
+  conversation_id?: string | null,
+  sequence?: number | null,
+  event_type?: string | null,
+  node_id?: string | null | null,
+  operation_id?: number | null | null,
+  payload?: {
+    pathway_id?: string | null,
+    start_node_id?: string | null,
+    version?: string | null,
+    initial_variables?: {
+      customer_name?: string | null
+    } | null,
+    url?: string | null,
+    method?: string | null,
+    tool_name?: string | null,
+    response_mappings?: {
+      name?: string | null,
+      path?: string | null
+    }[] | null,
+    status?: number | null,
+    body?: {
+      status?: string | null
+    } | null,
+    duration_ms?: number | null
+  } | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## send
+
+`calls.send`
+
+Send an AI phone call with a custom objective and actions. Places a real phone call to `phone_number`, billed per connected minute (Start plan $0.14/min). Run it through exactly one of `agent_id`, `persona_id`, `pathway_id` or `task`; `from` (the caller ID) never selects an agent. The response carries `call_id`; read the outcome with calls.get. One attempt only: Bland answers 429 for calls to one number less than 10 seconds apart, for a blacklisted number and at the plan's daily call cap.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.calls.send({
+	phone_number: '+14155550100',
+	task: 'Confirm tomorrow\'s 3 pm dental appointment for Jordan Lee.',
+	voice: 'maya',
+	max_duration: 5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `encrypted_key` | `string` | No | A special key for using a BYOT (Bring Your Own Twilio) account. Only required for sending calls from your own Twilio account. Learn more about BYOT [here](https://docs.bland.ai/tutorials/custom-twilio). |
+| `phone_number` | `string` | Yes | The phone number to call. Must be a valid phone number in [E.164](https://en.wikipedia.org/wiki/E.164) format. |
+| `voice` | `string` | No | The voice of the AI agent to use. Accepts any form of voice ID, including custom voice clones and voice presets. If you omit it, the call uses the agent's voice, or Karen when the agent has none. Default voices can be referenced directly by their name instead of an id. Usage example: voice: "Karen" For Bland's recommended voices, call [List voices](https://docs.bland.ai/api-v1/get/voices) and pick voices tagged `"Bland Curated"` whose `service` is `BTTS_V3`. |
+| `agent_id` | `string` | No | The agent to call, as a UUID from [List Agents](https://docs.bland.ai/api-v2/get/agents). The agent's published version supplies the prompt, scenarios, nodes and tools that run the conversation. Requires an organization API key. A key that is not an organization key is rejected with `AGENT_ORG_REQUIRED`. Cannot be combined with `pathway_id` or `persona_id`. Sending more than one is rejected with `AGENT_PARAM_CONFLICT`, and a value that is not a UUID with `AGENT_ID_INVALID`. If no agent in your organization has this ID, the request returns `400` with `AGENT_NOT_FOUND`. If the agent's calls are turned off, it returns `403` with `CHANNEL_DISABLED`. |
+| `agent_version` | `string` | No | Which version of the agent runs the call. Omit it and the call runs the version pinned to production. Requires `agent_id`, and must be a string: a bare number is rejected. \| Value \| Runs \| \| --- \| --- \| \| `"production"` \| The version pinned to production. The default. \| \| `"staging"` \| The version pinned to staging. \| \| `"dev"` or `"latest"` \| The newest saved version on the main line (not a branch), published or not. \| \| `"1.2.0"` \| That exact version, by semver. \| \| `"branch:my-branch"` \| The head of an open branch. The name is 1 to 64 characters of letters, digits, underscore, dot or hyphen. \| A string in none of these forms is rejected before the call is placed, with a message naming the accepted forms. A semver or a branch selector runs the call as the dev environment, so `{{env.KEY}}` references resolve against dev's values. The two environment labels run as themselves. The agent's own tools always drive the call, so the call-level `tools` parameter is rejected for agent calls. An environment with no pinned version returns `AGENT_ENV_UNPINNED`. A missing version or branch returns `AGENT_VERSION_NOT_FOUND` or `AGENT_BRANCH_NOT_FOUND`. Only calls that omit `agent_version` are eligible for [experiments](https://docs.bland.ai/api-v2/post/agents-id-experiments). Any explicit selector bypasses assignment, including `"production"`, and is never attributed to a variant. |
+| `language` | `string` | No | Select a supported language of your choice. Optimizes every part of our API for that language - transcription, speech, and other inner workings. The available language options are as follows: - `babel` - Babel (All Languages) - Experimental&lt;sup&gt;1&lt;/sup&gt; - `fluent` - Fluent (Multilingual)&lt;sup&gt;2&lt;/sup&gt; - `en` - English - `babel-en` - English (Babel) - `en-US` - English (US) - `en-GB` - English (UK) - `en-AU` - English (Australia) - `en-NZ` - English (New Zealand) - `en-IN` - English (India) - `es` - Spanish - `babel-es` - Spanish (Babel) - `es-419` - Spanish (Latin America) - `fr` - French - `babel-fr` - French (Babel) - `fr-CA` - French (Canada) - `de` - German - `babel-de` - German (Babel) - `el` - Greek - `hi` - Hindi - `hi-Latn` - Hindi (Latin script) - `hu` - Hungarian - `ja` - Japanese - `ko` - Korean - `ko-KR` - Korean (Korea) - `vi` - Vietnamese - `pt` - Portuguese - `pt-BR` - Portuguese (Brazil) - `pt-PT` - Portuguese (Portugal) - `zh` - Chinese (Mandarin, Simplified) - `zh-CN` - Chinese (Mandarin, Simplified, China) - `zh-Hans` - Chinese (Mandarin, Simplified, Hans) - `zh-TW` - Chinese (Mandarin, Traditional) - `zh-Hant` - Chinese (Mandarin, Traditional, Hant) - `it` - Italian - `nl` - Dutch - `pl` - Polish - `ru` - Russian - `sv` - Swedish - `sv-SE` - Swedish (Sweden) - `da` - Danish - `da-DK` - Danish (Denmark) - `fi` - Finnish - `no` - Norwegian - `id` - Indonesian - `ms` - Malay - `tr` - Turkish - `uk` - Ukrainian - `bg` - Bulgarian - `cs` - Czech - `ro` - Romanian - `sk` - Slovak - `auto` - Auto Detect (English & Spanish) &lt;sup&gt;1&lt;/sup&gt; The Bland Babel Transcription Engine (BETA) is our new proprietary transcription engine! Babel can handle multilingual conversations by identifying and switching languages on the fly. It's now in beta and available under the "babel" language mode. **Note: prompt your agent to respond in the language it is spoken to.** &lt;sup&gt;2&lt;/sup&gt; The `fluent` mode is a multilingual option that auto-detects the spoken language and switches between languages on the fly, powered by a multilingual transcription model. **Note: prompt your agent to respond in the language it is spoken to.** |
+| `wait_for_greeting` | `boolean` | No | By default, the agent starts talking as soon as the call connects. When wait_for_greeting is set to true, the agent will wait for the call recipient to speak first before responding. |
+| `pronunciation_guide` | `any[]` | No | The pronunciation guide is an `array` of `objects` that guides the agent on how to say specific words. Use this to improve clarity for acronyms, names, brand terms, or jargon. - `word`: the word you want to guide the LLM on how to pronounce - `pronunciation`: how the AI should pronounce the word, using syllables or space-separated characters. For example, `"A P I"` ensures each letter is spoken clearly rather than read as a word. - `case_sensitive`: whether or not to consider case. Particularly useful with names. EG: 'Max' the name versus 'max' the word. Defaults to false. `Not required`. - `spaced`: whether to match whole words only. When true, "high" will match "high" but not "hightop". When false, it will match any word that contains "high". Defaults to true. `Not required`. |
+| `temperature` | `number` | No | A value between 0 and 1 that controls the randomness of the LLM. 0 will cause more deterministic outputs while 1 will cause more random. Example Values: "0.9", "0.3", "0.5" Default: 0.7. |
+| `interruptibility` | `number` | No | Controls how readily the AI stops speaking when the caller talks over it. A higher value yields more easily; a lower value holds the turn through more of the caller's speech. - `0`: Block. The AI ignores interruptions and finishes speaking (same as `block_interruptions: true`). - `1`: Difficult. Harder to interrupt. - `2`: Balanced (default). - `3`: Easy. The AI stops quickly when the caller begins speaking. - `4`: Always interrupt. Any caller speech stops the AI, including brief acknowledgments like "uh-huh". |
+| `from` | `string` | No | Specify a phone number to call from that you own or have uploaded from your Twilio account. Country code is required, spaces or parentheses must be excluded. By default, calls are initiated from a separate pool of numbers owned by Bland. If you are using your own twilio numbers, you must specify a matching encrypted_key in the create call request headers. |
+| `dialing_strategy` | `Record<string, any>` | No | Controls how the caller number (`from`) is selected when placing an outbound call. Use this field to influence how the system chooses a number that appears local or relevant to the callee, improving pickup rates. There are two supported strategies: #### 1. `local` Automatically selects a `from` number that matches the callee's area code for **US-based calls**. You must have purchased a local dialing add-on in the [add-ons section](https://app.bland.ai/dashboard/add-ons). Example: #### 2. `custom_pooling` Selects a number from your own pre-configured pool of phone numbers. Designed for organizations that want full control over the caller IDs being used. This is an enterprise only feature, to use this feature contact your Bland representative or reach out to sales. Example: By default, Bland will choose a US-based number from our own pool of numbers. |
+| `timezone` | `string` | No | Set the timezone for the call. Handled automatically for calls in the US. This helps significantly with use cases that rely on appointment setting, scheduling, or behaving differently based on the time of day. Timezone options are here in the TZ identifier column. |
+| `start_time` | `string` | No | The time you want the call to start. If you don't specify a time (or the time is in the past), the call will send immediately. Set your time in the format YYYY-MM-DD HH:MM:SS -HH:MM (ex. 2021-01-01 12:00:00 -05:00). The timezone is optional, and defaults to UTC if not specified. Note: Scheduled calls can be cancelled with the POST /v1/calls/:call_id/stop endpoint. |
+| `transfer_phone_number` | `string` | No | A phone number that the agent can transfer to under specific conditions - such as being asked to speak to a human or supervisor. For best results: - Specify conditions that the agent should transfer to a human under (examples are great!) - In the agent's prompt, refer to the action solely as "transfer" or "transferring". - Alternate phrasing such as "swap" or "switch" can mislead the agent, causing the action to be ignored. |
+| `transfer_list` | `Record<string, any>` | No | Give your agent the ability to transfer calls to a set of phone numbers. Overrides transfer_phone_number if a transfer_list.default is specified. Will default to transfer_list.default, or the chosen phone number. Example usage to route calls to different departments: |
+| `max_duration` | `number` | No | When the call starts, a timer is set for the `max_duration` minutes. At the end of that timer, if the call is still active it will be automatically ended. Example Values: 20, 2 Default: 30. |
+| `background_track` | `string` | No | Select an audio track that you'd like to play in the background during the call. The audio will play continuously when the agent isn't speaking, and is incorporated into it's speech as well. Use this to provide a more natural, seamless, engaging experience for the conversation. We've found this creates a significantly smoother call experience by minimizing the stark differences between total silence and the agent's speech. Options: - null - Default, will play audible but quiet phone static. - office - Office-style soundscape. Includes faint typing, chatter, clicks, and other office sounds. - cafe - Cafe-like soundscape. Includes faint talking, clinking, and other cafe sounds. - restaurant - Similar to cafe, but more subtle. - none - Minimizes background noise |
+| `noise_cancellation` | `boolean` | No | Toggles noise filtering or suppression in the audio stream to filter out background noise. This parameter was previously documented as defaulting to `false`. The server has been applying `true` when the field is omitted, so send it explicitly whenever the behavior matters to you. |
+| `block_interruptions` | `boolean` | No | When set to `true`, the AI will not respond or process interruptions from the user. Default: false. |
+| `record` | `boolean` | No | To record your phone call, set `record` to true. When your call completes, you can access through the `recording_url` field in the call details or your webhook. Default: false. |
+| `ivr_mode` | `boolean` | No | Set to `true` when the number you are calling answers with a phone menu rather than a person. IVR mode changes two things. The agent stops responding on the conversational timing it uses with a human, so it does not talk over a menu's prompts or fill its pauses. And voicemail handling is suppressed: the effective voicemail action becomes `"ignore"` no matter what you passed, because a phone tree has no voicemail to leave a message on. Pair it with [`precall_dtmf_sequence`](#param-precall-dtmf-sequence) to play a fixed sequence of digits before the call starts, or leave the agent to navigate the menu from its own prompt. `amd` is a legacy alias for this parameter. It sets the same switch, and passing `ivr_mode: true` sets `amd` for you. Prefer `ivr_mode`: the name says what it does. |
+| `voicemail` | `Record<string, any>` | No | Configuration for handling voicemails during outbound calls. This object controls how the AI behaves when it encounters a voicemail, including whether to leave a message, send an SMS notification, or detect voicemails more intelligently using AI. It has the following parameters: - `message` (string): The message the AI will leave if a voicemail is detected. This message will be played after the beep, then the call will end. This field is required if `action` is set to `leave_message`. &lt;br /&gt; - `action` (enum): What the AI should do when it detects a voicemail. The default is `"hangup"`. Available options: - `"hangup"`: Immediately end the call without leaving a message. - `"leave_message"`: Play the `message` and then end the call. - `"leave_message_and_sms"`: Play the `message`, end the call, and send the SMS configured in `sms`. Supply both `message` and `sms`: with no `sms` config this falls back to `leave_message`. - `"ignore"`: Continue the call as if no voicemail was detected (used for IVRs or special routing). &lt;br /&gt; - `sms` (object): Optional. Configuration for sending an SMS notification when a voicemail is left. Contains: - `message` (string): Required. The body of the SMS message. Keep concise and clear. - `from` (string): Optional. The phone number to send the SMS from (must be a number you own and have SMS permissions for). The destination is resolved by Bland rather than set on the request. There is no `to` field, and passing one has no effect. &lt;br /&gt; - `sensitive` (boolean): When `true`, uses LLM-based analysis to detect frequent voicemails. The default is `false`. The effective action is derived from the whole request, not from `action` alone. Supplying a `message` implies leaving one, so `"action": "hangup"` sent alongside a `message` leaves the message. And [`ivr_mode`](https://docs.bland.ai/api-v1/post/calls#param-ivr-mode) forces `ignore` regardless of `action`, since a phone menu has no voicemail. See [Voicemail](https://docs.bland.ai/platform/agent-call-recipes#voicemail) for the full precedence. Example: |
+| `stream_post_transfer_transcript` | `boolean` | No | When `true` and the call is transferred to a human, Bland transcribes the conversation after the transfer live and streams it over the [Post-Transfer Transcript Stream](https://docs.bland.ai/api-v1/post/calls-id-transcript-stream) WebSocket while the transferred conversation is happening. Works for both cold and warm transfers. This option controls the live stream only. To receive the post-transfer transcript in the post-call webhook, subscribe with `"post_transfer_transcript"` in `webhook_events`. The two are independent: you can use either one or both. This feature is in limited rollout. If it is not enabled for your organization, the option has no effect. |
+| `post_call_evals` | `Record<string, any>` | No | Attach an [evals workbench](https://docs.bland.ai/agents/evaluations#score-calls-after-they-end) to this call. When the call completes, Bland automatically runs the workbench's eval configuration against the call, no separate eval-run submission needed. Provide at least one of: - `workbench_setup_id` (string): The workbench setup to attach. Bland pins the setup's current published version at call creation, so editing the workbench mid-call does not change what gets evaluated. - `workbench_setup_version_id` (string): An exact published workbench setup version to pin. Attaching evals requires the call to be recorded. If you set `record: false` alongside `post_call_evals`, the request is rejected; otherwise recording is enabled automatically. The post-call webhook acknowledges the attachment with `post_call_evals: { workbench_setup_id, workbench_setup_version_id, status: "pending" }`. Eval scores arrive later on a separate `evals` webhook event once the run completes. Example: |
+| `summary_prompt` | `string` | No | (Optional) Custom instructions for how the call summary should be generated after the call completes. Use this to provide specific guidance or context for the AI when writing the post-call summary. Maximum length: 2000 characters. Example: |
+| `retry` | `Record<string, any>` | No | If the call goes to voicemail, you can set up the call to retry, after a configurable delay. You can also update the voicemail_action, and voicemail_message in the retry object, for the re-tried call. Takes in the following parameters: - `wait` (integer): The delay in seconds before the call is retried. - `voicemail_action` (enum): The action to take when the call goes to voicemail. Options: `hangup`, `leave_message`, `leave_message_and_sms`, `ignore`. - `voicemail_message` (string): The message to leave when the call goes to voicemail. Example: |
+| `request_data` | `Record<string, any>` | No | Custom key-value data you send with the call. The runtime interpolates these as `{{variable}}` inside the agent's prompt, scenarios, nodes and tools. This is separate from the agent's environment variables, which are written as `{{env.KEY}}` and resolve from the environment the call runs as. A referenced environment key with no value fails the call with `AGENT_VARIABLE_UNRESOLVED`. An agent whose greeting reads `Hello, {{name}}` then opens with "Hello, John". |
+| `metadata` | `Record<string, any>` | No | Add any additional information you want to associate with the call. This data is accessible for all calls, regardless of if they are picked up or not. This can be used to track calls or add custom data to the call. Anything that you put here will be returned in the post call webhook under metadata. Example: |
+| `external_id` | `string` | No | Your own identifier for the call, such as a CRM interaction ID or a contact center session ID. Use it to look the call up later without storing Bland's `call_id`. Must be a non-empty string of at most 256 printable characters. The call is returned in [Call details](https://docs.bland.ai/api-v1/get/calls-id), [List calls](https://docs.bland.ai/api-v1/get/calls), and the post-call webhook with this `external_id`. |
+| `webhook` | `string` | No | When the call ends, call information is sent to this webhook URL. If you omit it, the call reports to your organization's default webhook, when one is set. |
+| `webhook_events` | `any[]` | No | Specify which events you want to stream to the webhook, during the call. V1 citation schemas don't run on agent calls, so an agent call sends no `citations` webhook. Use the agent's [Dispositions](https://docs.bland.ai/agents/dispositions) for post-call results. Options: - `queue` - `call` - `latency` - `webhook` - `tool` - `dynamic_data` - `citations` (V1 citation webhooks. Agent calls don't send them.) - `evals` (Eval scores from an attached [evals workbench](https://docs.bland.ai/agents/evaluations#score-calls-after-they-end), sent as a separate webhook when the run completes) - `post_transfer_transcript` (Adds the post-transfer conversation to the post-call webhook when the call is transferred to a human; see [Post-transfer transcript](https://docs.bland.ai/tutorials/post-call-webhooks#post-transfer-transcript). Requires call recording: `record` is enabled automatically when unset, and passing `record: false` alongside this subscription returns a 400. In limited rollout: if not enabled for your organization, the subscription has no effect.) Example payloads: |
+| `dynamic_data` | `Record<string, any>[]` | No | Integrate data from external APIs into your agent's knowledge. Set to `null` or an empty string to clear dynamic data settings. |
+| `keywords` | `string[]` | No | These words will be boosted in the transcription engine - recommended for proper nouns or words that are frequently mis-transcribed. For example, if the word Blandy is frequently transcribed as a homonym like "Reese" you could do this: For stronger keyword boosts, you can place a colon then a boost factor after the word. The default boost factor is 2. |
+| `ignore_button_press` | `boolean` | No | When `true`, the system will ignore DTMF input (Dual-Tone Multi-Frequency), the tones generated when a user presses keys on their phone keypad (e.g., 0-9, \\*, #).\\ This disables any in-call actions triggered by keypad input, such as menu navigation or transfers.\\ Useful when your agent should handle the entire call conversationally, without responding to button presses. |
+| `precall_dtmf_sequence` | `string` | No | A sequence of DTMF digits that will be played before the call starts. Acceptable characters are 0-9, \\*, #, and w, where w is a pause of 0.5 seconds. Only available on calls that leave over Twilio, and rejected with a 400 on any other platform. Example: |
+| `guard_rails` | `any[]` | No | Configure guard rails to monitor the call for compliance violations and trigger actions automatically. Guard rails continuously analyze AI and user responses during the call. Learn more about guard rails in the [Guard Rails documentation](https://docs.bland.ai/tutorials/guard-rails). Each item in the array can be one of three types: - `tcpa:ai_disclosure` - AI must disclose it's an AI - `tcpa:self_introduction` - Must identify who is calling - `tcpa:recording_disclosure` - Must disclose the call is being recorded - `tcpa:opt_out` - This out-of-the-box guard rail is different as it's not time-based and instead monitors the entire conversation to see if the agent continues to engage in the conversation after the user opts out. `config.end_seconds` is not needed for this type. \| Field \| Type \| Description \| \|-------\|------\|-------------\| \| `type` \| string \| One of: `tcpa:ai_disclosure`, `tcpa:self_introduction`, `tcpa:recording_disclosure` \| \| `actions` \| array \| Actions to take if disclosure is NOT made within the time window \| \| `config.end_seconds` \| number \| Time window in seconds (default: 30) \| Custom guard rails with your own prompt. Enterprise customers can create up to 5 custom guard rails. \| Field \| Type \| Description \| \|-------\|------\|-------------\| \| `type` \| string \| `custom` \| \| `prompt` \| string \| Your custom detection prompt \| \| `actions` \| array \| Actions to take when the guard rail triggers \| Each guard rail requires an `actions` array. Available action types: \| Action Type \| Description \| Config \| \|-------------\|-------------\|--------\| \| `end_call` \| Immediately terminate the call \| None \| \| `transfer` \| Transfer to a human agent \| `{ "phone_number": "+15551234567" }` \| \| `move_to_node` \| Jump to a specific node in the agent \| `{ "node_id": "node-uuid" }` \| **Full example with multiple guard rails:** |
+| `pathway_id` | `string` | No | Follows the conversational pathway you created to guide the conversation. You can access your pathway_id by clicking on the 'Copy ID' button on your pathways [here](https://app.bland.ai/home?page=convo-pathways). If you don't have any pathways, click the 'Create Pathway' button to create one! [Video tutorial](https://www.loom.com/share/5ce5a84ec97149efad7cf5eff66a93c5?sid=697dc436-53cf-494c-a3e9-a25031df6496) [Step by step Web Tutorial](https://docs.bland.ai/tutorials/pathways) |
+| `task` | `string` | No | Required when you do not supply `agent_id`, `persona_id`, or `pathway_id`. Do not specify it for agent or pathway dispatch. Provide instructions, relevant information, and examples of the ideal conversation flow. |
+| `pathway_version` | `number \| string` | No | Select a numeric pathway version, `"production"`, or `"staging"`. Omitted, `0`, and `"production"` select production. A missing numeric version can fall back to production, so verify the resolved version when an exact version matters. |
+| `first_sentence` | `string` | No | Makes your agent say a specific phrase or sentence for it's first response. |
+| `persona_id` | `string` | No | The ID of the persona to use for the call. Personas act as pre-configured templates that automatically apply a configuration when you pass a persona_id to an outbound call. Think of them as "call presets" that you can reuse across multiple calls. Check the selected persona's stored configuration and [selector precedence](#selector-combinations-and-precedence) before applying overrides. `persona_id` cannot be combined with `agent_id`. You can access your persona IDs by clicking the "Personas" button at the bottom of the Send Call page, and then "Use and Manage". |
+| `persona_version` | `string` | No | For versioned personas, selects `"production"` or `"draft"`. If `"draft"` is requested but no draft exists, the server uses production when available. Verify that the intended version exists before sending. Default: production. |
+| `tools` | `any[]` | No | Add custom tools and knowledge base items to your call for your agent to call upon. Example: Read more about custom tools [here](https://docs.bland.ai/tutorials/custom-tools#custom-tools) Rejected on agent calls (`agent_id`). The agent's own tools drive the call. |
+| `citation_schema_ids` | `string[]` | No | The citation schema is an incredibly powerful tool for running **_post call analysis_**, including specific variable extractions, conditional logic, and more. You can build a citation schema [here](https://app.bland.ai/dashboard/analytics?tab=citations). After building the citation schema (or schemas), you can copy their UUIDs and reference them in your API request for outgoing calls (and you can also attach them to your inbound phone numbers). Here's an example: &gt; Note: Citation schemas are very powerful and accurate, but also are more resource intensive to run. As such, for the time being, they are an enterprise-only feature. Not applied on agent calls (`agent_id`): the API drops these IDs without an error. |
+| `disposition_ids` | `string[]` | No | Outcome IDs to run after the call ends. Create outcomes with [Create Outcome](https://docs.bland.ai/api-v1/post/dispositions). Results appear in the `dispositions` field of [Call Details](https://docs.bland.ai/api-v1/get/calls-id). See [Outcomes](https://docs.bland.ai/tutorials/outcomes) for details. Not applied on agent calls (`agent_id`): the API drops these IDs without an error. |
+| `dispositions` | `string[]` | No | A list of possible outcome tags (dispositions) you define. After the call ends, the AI reviews the transcript and picks **one** of these tags to describe how the call went. Tag selection is based **only** on the transcript, no metadata or external inputs are used. The chosen tag will appear in the `disposition_tag` field of the call data. If no custom `dispositions` are provided, the AI will automatically select from these built-in tags: - `INTERESTED` - Customer shows clear interest in the offering - `NOT_INTERESTED` - Customer expresses lack of interest - `FOLLOW_UP_REQUIRED` - Customer needs additional follow-up - `CALL_BACK_SCHEDULED` - A callback appointment was scheduled - `TRANSFERRED` - Call was transferred to another agent/department - `OBJECTION_RAISED` - Customer raised concerns or objections - `NEEDS_MORE_INFO` - Customer requires additional information - `NOT_QUALIFIED` - Customer does not meet qualification criteria - `NO_CONTACT_MADE` - Unable to establish meaningful contact - `COMPLETED_ACTION` - Customer completed the desired action - `DO_NOT_CONTACT` - Customer requested no future contact - `AGENT_ENDED_CALL` - Call ended by AI (auto-assigned for calls \\&gt;2 minutes without transcript) - `NO_ANSWER` - Call was not answered (auto-assigned by system) - `BUSY` - Number was busy (auto-assigned by system) - `CANCELED` - Call was canceled (auto-assigned by system) - `FAILED` - Call failed to connect (auto-assigned by system) Example: |
+| `interruption_threshold` | `number` | No | Legacy. Sets a fixed wait, in milliseconds, after the caller stops speaking before the AI responds. We recommend leaving this unset: response timing adapts to each caller automatically (see Agent Speech). Default: 500. |
+| `start_node_id` | `string` | No | With pathway_id, the ID of the pathway node the call starts at instead of the pathway's start node. An unknown ID returns 400. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Can be `success` or `error`. |
+| `message` | `string \| null` | No | A message explaining the status of the call. |
+| `call_id` | `string \| null` | No | A unique identifier for the call (present only if status is `success`). |
+| `batch_id` | `string \| null \| null` | No | The batch ID of the call (present only if status is `success`). |
+| `errors` | `any[] \| null` | No | For validation errors, a detailed list of each field with an error and it's error message. Example: |
+
+
+
+---
+
+## stop
+
+`calls.stop`
+
+"End an active phone call by call_id. This endpoint can also be used to cancel scheduled calls.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.calls.stop({ call_id: '8dd6f762-6c67-4546-aaad-3e59f5e4a09c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `string` | Yes | The unique identifier for the call you want to end. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Can be `success` or `error`. |
+| `message` | `string \| null` | No | If the status is `success`, the message will say "Call ended successfully." Otherwise, if the status is `error`, the message will say "SID not found for the given c\\_id." or "Internal server error." |
+
+
+
+---
+
+## stopAll
+
+`calls.stopAll`
+
+End all active phone calls on your account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.calls.stopAll({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Can be `success` or `error`. |
+| `message` | `string \| null` | No | If the status is `success`, the message will say "Call ended successfully." Otherwise, if the status is `error`, the message will say "SID not found for the given c_id." or "Internal server error." |
+| `num_calls` | `number \| null` | No | The number of active calls that will be cancelled. |
+
+
+
+---
+
+## transfer
+
+`calls.transfer`
+
+Transfer an in-progress call to a different phone number. Transfers a live call to another phone number, which then rings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.calls.transfer({ call_id: '8dd6f762-6c67-4546-aaad-3e59f5e4a09c', transfer_number: '+14155550142' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `string` | Yes | ID of the active call to transfer. Must currently be in progress. |
+| `transfer_number` | `string` | Yes | Destination phone number in [E.164](https://en.wikipedia.org/wiki/E.164) format (for example `+12223334444`). Parsed against the US region by default, so 10-digit US numbers also work. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

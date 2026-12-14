@@ -1,0 +1,221 @@
+---
+title: "Sentry API: Notification Actions"
+sidebarTitle: "Notification Actions"
+description: "Sentry API reference for Notification Actions: 5 `sentry.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sentry API reference](/plugins/sentry/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`notificationActions.create`
+
+Create a Spike Protection Notification Action. Creates a new Notification Action for Spike Protection. Notification Actions notify a set of members when an action has been triggered through a notification service such as Slack or Sentry. For example, organization owners and managers can receive an email when a spike occurs. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.notificationActions.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `trigger_type` | `string` | Yes | Type of the trigger that causes the notification. The only supported trigger right now is: `spike-protection`. |
+| `service_type` | `string` | Yes | Service that is used for sending the notification. - `email` - `slack` - `sentry_notification` - `pagerduty` - `opsgenie` |
+| `integration_id` | `number` | No | ID of the integration used as the notification service. See List Integrations (https://docs.sentry.io/api/integrations/list-an-organizations-available-integrations/) to retrieve a full list of integrations. Required if **service_type** is `slack`, `pagerduty` or `opsgenie`. |
+| `target_identifier` | `string` | No | ID of the notification target, like a Slack channel ID. Required if **service_type** is `slack` or `opsgenie`. |
+| `target_display` | `string` | No | Name of the notification target, like a Slack channel name. Required if **service_type** is `slack` or `opsgenie`. |
+| `projects` | `string[]` | No | List of project IDs or slugs that the Notification Action is created for. |
+| `sentry_app_id` | `number` | No | ID of the custom integration to notify, when the target is a Sentry app. |
+| `target_type` | `string` | No | How the notification target is addressed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | ID of the notification action |
+| `organizationId` | `number \| null` | No | ID of the organization |
+| `integrationId` | `number \| null \| null` | No | ID of the integration that sends the notification. Null when none is used |
+| `sentryAppId` | `number \| null \| null` | No | ID of the Sentry app that receives the notification. Null when none is used |
+| `projects` | `(number \| null)[] \| null` | No | IDs of the projects the action applies to |
+| `serviceType` | `string \| null \| null` | No | Service that sends the notification, such as email, slack or pagerduty |
+| `triggerType` | `string \| null` | No | What triggers the action, such as audit-log or spike-protection |
+| `targetType` | `string \| null \| null` | No | Kind of target: specific, user, team, sentry_app or issue_owners |
+| `targetIdentifier` | `string \| null \| null` | No | ID of the target in the service, such as a Slack channel ID |
+| `targetDisplay` | `string \| null \| null` | No | Name of the target, such as #alerts |
+
+
+
+---
+
+## delete
+
+`notificationActions.delete`
+
+Delete a Spike Protection Notification Action. Deletes a Spike Protection Notification Action. Notification Actions notify a set of members when an action has been triggered through a notification service such as Slack or Sentry. For example, organization owners and managers can receive an email when a spike occurs. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sentry.api.notificationActions.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `action_id` | `number \| string` | Yes | ID of the notification action to retrieve |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## get
+
+`notificationActions.get`
+
+Retrieve a Spike Protection Notification Action. Returns a serialized Spike Protection Notification Action object. Notification Actions notify a set of members when an action has been triggered through a notification service such as Slack or Sentry. For example, organization owners and managers can receive an email when a spike occurs. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.notificationActions.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `action_id` | `number \| string` | Yes | ID of the notification action to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | ID of the notification action |
+| `organizationId` | `number \| null` | No | ID of the organization |
+| `integrationId` | `number \| null \| null` | No | ID of the integration that sends the notification. Null when none is used |
+| `sentryAppId` | `number \| null \| null` | No | ID of the Sentry app that receives the notification. Null when none is used |
+| `projects` | `(number \| null)[] \| null` | No | IDs of the projects the action applies to |
+| `serviceType` | `string \| null \| null` | No | Service that sends the notification, such as email, slack or pagerduty |
+| `triggerType` | `string \| null` | No | What triggers the action, such as audit-log or spike-protection |
+| `targetType` | `string \| null \| null` | No | Kind of target: specific, user, team, sentry_app or issue_owners |
+| `targetIdentifier` | `string \| null \| null` | No | ID of the target in the service, such as a Slack channel ID |
+| `targetDisplay` | `string \| null \| null` | No | Name of the target, such as #alerts |
+
+
+
+---
+
+## list
+
+`notificationActions.list`
+
+List Spike Protection Notifications. Returns all Spike Protection Notification Actions for an organization. Notification Actions notify a set of members when an action has been triggered through a notification service such as Slack or Sentry. For example, organization owners and managers can receive an email when a spike occurs. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.notificationActions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project` | `(number \| string)[] \| number \| string` | No | The IDs or slugs of projects to filter by. Project slugs are unique within each organization. Omit this parameter to include all accessible projects. `-1` is also accepted to include all accessible projects. For example, the following are valid parameters: - `/?project=1234&project=56789` - `/?project=android&project=javascript-react` - `/?project=-1` |
+| `project_id_or_slug` | `string[] \| string` | No | The legacy project slug filter. Prefer `project`, which accepts project IDs or slugs. Use `$all` to include all available projects. For example, the following are valid parameters: - `/?projectSlug=$all` - `/?projectSlug=android&projectSlug=javascript-react` |
+| `triggerType` | `string` | No | Type of the trigger that causes the notification. The only supported value right now is: `spike-protection` |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: number | null,
+    organizationId?: number | null,
+    integrationId?: number | null | null,
+    sentryAppId?: number | null | null,
+    projects?: (number | null)[] | null,
+    serviceType?: string | null | null,
+    triggerType?: string | null,
+    targetType?: string | null | null,
+    targetIdentifier?: string | null | null,
+    targetDisplay?: string | null | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`notificationActions.update`
+
+Update a Spike Protection Notification Action. Updates a Spike Protection Notification Action. Notification Actions notify a set of members when an action has been triggered through a notification service such as Slack or Sentry. For example, organization owners and managers can receive an email when a spike occurs. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.notificationActions.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `action_id` | `number \| string` | Yes | ID of the notification action to retrieve |
+| `trigger_type` | `string` | Yes | Type of the trigger that causes the notification. The only supported trigger right now is: `spike-protection`. |
+| `service_type` | `string` | Yes | Service that is used for sending the notification. - `email` - `slack` - `sentry_notification` - `pagerduty` - `opsgenie` |
+| `integration_id` | `number` | No | ID of the integration used as the notification service. See List Integrations (https://docs.sentry.io/api/integrations/list-an-organizations-available-integrations/) to retrieve a full list of integrations. Required if **service_type** is `slack`, `pagerduty` or `opsgenie`. |
+| `target_identifier` | `string` | No | ID of the notification target, like a Slack channel ID. Required if **service_type** is `slack` or `opsgenie`. |
+| `target_display` | `string` | No | Name of the notification target, like a Slack channel name. Required if **service_type** is `slack` or `opsgenie`. |
+| `projects` | `string[]` | No | List of project IDs or slugs that the Notification Action is created for. |
+| `sentry_app_id` | `number` | No | ID of the custom integration to notify, when the target is a Sentry app. |
+| `target_type` | `string` | No | How the notification target is addressed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | ID of the notification action |
+| `organizationId` | `number \| null` | No | ID of the organization |
+| `integrationId` | `number \| null \| null` | No | ID of the integration that sends the notification. Null when none is used |
+| `sentryAppId` | `number \| null \| null` | No | ID of the Sentry app that receives the notification. Null when none is used |
+| `projects` | `(number \| null)[] \| null` | No | IDs of the projects the action applies to |
+| `serviceType` | `string \| null \| null` | No | Service that sends the notification, such as email, slack or pagerduty |
+| `triggerType` | `string \| null` | No | What triggers the action, such as audit-log or spike-protection |
+| `targetType` | `string \| null \| null` | No | Kind of target: specific, user, team, sentry_app or issue_owners |
+| `targetIdentifier` | `string \| null \| null` | No | ID of the target in the service, such as a Slack channel ID |
+| `targetDisplay` | `string \| null \| null` | No | Name of the target, such as #alerts |
+
+
+
+---
+

@@ -1,0 +1,166 @@
+---
+title: "Hunter.io API: Usage"
+sidebarTitle: "Usage"
+description: "Hunter.io API reference for Usage: 2 `hunterio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hunter.io API reference](/plugins/hunterio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`usage.get`
+
+Get account usage and plan limits
+
+**Risk:** `read`
+
+```ts
+await corsair.hunterio.api.usage.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show_overage_requests` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | No | — |
+| `data` | `object` | Yes | — |
+| `meta` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  reset_date?: string,
+  requests?: {
+    credits?: {
+      used?: number,
+      available?: number,
+      remaining?: number,
+      over_quota?: number
+    },
+    searches?: {
+      used?: number,
+      available?: number,
+      remaining?: number,
+      over_quota?: number
+    },
+    verifications?: {
+      used?: number,
+      available?: number,
+      remaining?: number,
+      over_quota?: number
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number,
+  limit?: number,
+  offset?: number,
+  results?: number,
+  params?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## history
+
+`usage.history`
+
+Get the daily API usage history for this billing period
+
+**Risk:** `read`
+
+```ts
+await corsair.hunterio.api.usage.history({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+| `user_id` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | No | — |
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number,
+  type?: string,
+  product?: string,
+  source?: string,
+  credits?: number,
+  free?: boolean,
+  made_at?: string,
+  made_by?: {
+    id?: number,
+    first_name?: string | null,
+    last_name?: string | null,
+    api_key_name?: string | null
+  },
+  request?: {
+    url?: string,
+    ip?: string | null,
+    user_agent?: string | null,
+    filters?: any,
+    bulk_search_id?: number | null,
+    bulk_finder_id?: number | null
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number,
+  limit?: number,
+  offset?: number,
+  results?: number,
+  params?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

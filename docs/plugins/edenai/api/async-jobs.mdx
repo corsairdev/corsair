@@ -1,0 +1,242 @@
+---
+title: "Eden AI API: Async Jobs"
+sidebarTitle: "Async Jobs"
+description: "Eden AI API reference for Async Jobs: 4 `edenai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Eden AI API reference](/plugins/edenai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`asyncJobs.create`
+
+Create an async job for long-running AI operations. Model format: feature/subfeature/provider[/model] Supported async features: - audio/speech_to_text_async Request body: - model: Model string in format feature/subfeature/provider[/model] - input: Feature-specific input parameters - fallbacks: Optional list of fallback provider strings (max 3) - webhook_receiver: Optional URL to receive job completion notification - user_webhook_parameters: Optional custom parameters for webhook payload Returns 202 Accepted with job info for polling.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.edenai.api.asyncJobs.create({
+	model: 'ocr/ocr_async/amazon',
+	input: { file: 'file-eden-rjmmhk6ay5gvff3o53ozjhr5bm' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trace` | `object \| null` | No | Groups this call with others of your app in one trace, in Monitoring and in the traces exported to your tools, for an app that sends no W3C `traceparent` header. The header wins when both are sent. |
+| `tags` | `any` | No | Up to 10 key/value labels recorded with this call, for filtering and grouping usage. Merged with the `X-EdenAI-Tags` header. |
+| `model` | `string` | Yes | Model in format: feature/subfeature/provider[/model] |
+| `provider_params` | `object \| null` | No | Native parameters in the provider's own request format, forwarded to the provider alongside `input`. On some features each provider accepts only an allowlist of parameters, and any other returns 400. |
+| `input` | `object` | Yes | Feature-specific input fields, nested here rather than at the top level of the body. The fields accepted for the feature/subfeature named in `model` are its `input_schema`, served by GET /v3/info/&#123;feature&#125;/&#123;subfeature&#125;. Examples: - text/ai_detection: &#123;'text': 'content to analyze'&#125; - ocr/ocr: &#123;'file': '&lt;file ID or URL&gt;', 'language': 'en'&#125; - image/generation: &#123;'text': 'prompt', 'resolution': '1024x1024'&#125; - translation/document_translation: &#123;'file': '&lt;file ID or URL&gt;', 'target_language': 'fr'&#125; |
+| `fallbacks` | `string[]` | No | Fallback providers to try if the primary provider fails, in order. Accepted formats: - 'provider' or 'provider/model' (e.g. 'amazon', 'openai/gpt-4') - full model id (e.g 'text/moderation/google', 'image/generation/minimax/image-01') |
+| `session_id` | `string \| null` | No | Lists this call with the other requests of one session in Monitoring: an agent run, a conversation or a pipeline, LLM calls included. Any stable string you choose. Also accepted as the `x-session-id` header; the body field wins if both are sent. |
+| `show_original_response` | `boolean \| null` | No | Include raw provider response in the output |
+| `output_format` | `full \| compact` | No | `compact` trims `output` for LLM and agent callers: base64-encoded media is dropped wherever it appears (the `*_resource_url` download link next to it stays), and so is dense position data such as per-word OCR boxes, table cell boxes and face landmarks; one box per detected item stays. Fields the output schema marks required may therefore be absent. `original_response` is not trimmed. `full` returns the output unchanged. The response echoes the format. Applies to this response only: an async job keeps its full output, so pass `output_format=compact` again when fetching it. |
+| `webhook_receiver` | `string \| null` | No | Webhook URL to receive job completion notification |
+| `user_webhook_parameters` | `object \| null` | No | Custom parameters to include in webhook payload |
+
+<AccordionGroup>
+<Accordion title="trace full type">
+
+```text
+{
+  trace_id?: string | null,
+  parent_span_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="provider_params full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="input full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="user_webhook_parameters full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Request status: success, fail, or processing (async only) |
+| `cost` | `string \| null` | No | Cost in credits for this request |
+| `provider` | `string \| null` | No | Provider name that processed the request |
+| `feature` | `string \| null` | No | Feature category (e.g., text, ocr, image) |
+| `subfeature` | `string \| null` | No | Specific subfeature (e.g., ai_detection, sentiment) |
+| `output_format` | `string \| null` | No | Whether `output`, the normalized output, is whole (`full`) or trimmed for LLM callers (`compact`); echoes the request parameter. Unrelated to `original_response`, the raw provider payload behind `show_original_response`. |
+| `output` | `any \| null` | No | Normalized output from the provider |
+| `error` | `object \| null` | No | Error details from the provider (only present when status is 'fail') |
+| `original_response` | `any \| null` | No | Raw response from the provider (if show_original_response=true) |
+| `public_id` | `string \| null` | No | Job ID for polling status |
+| `model` | `string \| null \| null` | No | Model name if specified in the request |
+| `created_at` | `string \| null` | No | Job creation timestamp |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`asyncJobs.delete`
+
+Delete an async job. Users can only delete their own jobs. A job that is still ``processing`` cannot be deleted (409): it has a charged provider job in flight that must complete — settling or refunding — first; hard-deleting it would orphan that charge. Terminal jobs delete normally.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.edenai.api.asyncJobs.delete({ job_id: 'b2e9e659-1ce2-4421-a9a5-07d946e25446' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`asyncJobs.get`
+
+Get details for a specific async job.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.asyncJobs.get({ job_id: 'b2e9e659-1ce2-4421-a9a5-07d946e25446' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+| `output_format` | `full \| compact` | No | `compact` trims `output` for LLM and agent callers: base64-encoded media is dropped wherever it appears (the `*_resource_url` download link next to it stays), and so is dense position data such as per-word OCR boxes, table cell boxes and face landmarks; one box per detected item stays. Fields the output schema marks required may therefore be absent. `original_response` is not trimmed. `full` returns the output unchanged. The response echoes the format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Request status: success, fail, or processing (async only) |
+| `cost` | `string \| null` | No | Cost in credits for this request |
+| `provider` | `string \| null` | No | Provider name that processed the request |
+| `feature` | `string \| null` | No | Feature category (e.g., text, ocr, image) |
+| `subfeature` | `string \| null` | No | Specific subfeature (e.g., ai_detection, sentiment) |
+| `output_format` | `string \| null` | No | Whether `output`, the normalized output, is whole (`full`) or trimmed for LLM callers (`compact`); echoes the request parameter. Unrelated to `original_response`, the raw provider payload behind `show_original_response`. |
+| `output` | `any \| null` | No | Normalized output from the provider |
+| `error` | `object \| null` | No | Error details from the provider (only present when status is 'fail') |
+| `original_response` | `any \| null` | No | Raw response from the provider (if show_original_response=true) |
+| `public_id` | `string \| null` | No | Job ID for polling status |
+| `model` | `string \| null \| null` | No | Model name if specified in the request |
+| `created_at` | `string \| null` | No | Job creation timestamp |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`asyncJobs.list`
+
+List async jobs for the authenticated user.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.asyncJobs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feature` | `string \| null` | No | Filter by feature |
+| `subfeature` | `string \| null` | No | Filter by subfeature |
+| `status` | `string \| null` | No | Filter by status |
+| `page` | `number` | No | Page number (1-indexed) |
+| `limit` | `number` | No | Maximum number of items per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | List of items |
+| `total` | `number \| null` | No | Total number of items |
+| `page` | `number \| null` | No | Current page number |
+| `limit` | `number \| null` | No | Items per page |
+| `total_pages` | `number \| null` | No | Total number of pages |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  public_id?: string | null,
+  status?: string | null,
+  feature?: string | null,
+  subfeature?: string | null,
+  provider?: string | null,
+  model?: string | null | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

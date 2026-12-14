@@ -5,6 +5,7 @@ import type {
 	RateLimitConfig,
 } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
+import { getManagedAccessToken } from 'corsair/hub';
 import { z } from 'zod';
 import type { ZohoDeskContext } from './index';
 
@@ -22,7 +23,8 @@ export type ZohoDeskRegion =
 	| 'ca'
 	| 'sa'
 	| 'sg'
-	| 'ae';
+	| 'ae'
+	| 'uk';
 
 const REGION_TLD: Record<ZohoDeskRegion, string> = {
 	us: 'com',
@@ -35,6 +37,9 @@ const REGION_TLD: Record<ZohoDeskRegion, string> = {
 	sa: 'sa',
 	sg: 'sg',
 	ae: 'ae',
+	// UK: Zoho Desk's API docs don't list it yet; desk.zoho.uk and
+	// accounts.zoho.uk were checked by their API responses on 2026-12-06.
+	uk: 'uk',
 };
 
 const REGIONS = Object.keys(REGION_TLD).filter(isZohoDeskRegion);
@@ -54,9 +59,10 @@ function zohoHost(service: 'desk' | 'accounts', region: ZohoDeskRegion) {
 
 /**
  * Zoho's token responses name the API host differently per document:
- * `https://api.zoho.eu`, `https://www.zohoapis.in`, and the Desk reference
- * implies `https://desk.zoho.eu`. Only the last serves `/api/v1`, so
- * `api_domain` identifies a data center and is never used as a URL itself.
+ * `https://api.zoho.eu` (also `api.zohocloud.ca` for Canada),
+ * `https://www.zohoapis.in`, and the Desk reference implies
+ * `https://desk.zoho.eu`. Only the last serves `/api/v1`, so `api_domain`
+ * identifies a data center and is never used as a URL itself.
  */
 function apiDomainHosts(region: ZohoDeskRegion): string[] {
 	const tld = REGION_TLD[region];
@@ -65,6 +71,8 @@ function apiDomainHosts(region: ZohoDeskRegion): string[] {
 		`www.zohoapis.${tld}`,
 		`zohoapis.${tld}`,
 		`api.zoho.${tld}`,
+		// Canada's api host is on zohocloud.ca; api.zoho.ca stays accepted too.
+		...(region === 'ca' ? ['api.zohocloud.ca'] : []),
 	];
 }
 
@@ -123,6 +131,29 @@ export function regionFromTokenData(
 		if (region) return region;
 	}
 	return isZohoDeskRegion(data.location) ? data.location : undefined;
+}
+
+/**
+ * The data center for a call: the `apiDomain` option (already folded into
+ * `region` by the factory), else the one named by the `api_domain` stored
+ * with the account (the token's own data center), else the `region` option,
+ * else US. A stored value that is blank or not a Zoho host is ignored; a
+ * read that fails throws.
+ */
+export async function resolveZohoDeskCallRegion(ctx: {
+	options: { region?: ZohoDeskRegion; apiDomain?: string; key?: string };
+	keys?: { get_api_domain?: () => Promise<string | null | undefined> };
+}): Promise<ZohoDeskRegion | undefined> {
+	if (ctx.options.apiDomain !== undefined) return ctx.options.region;
+	// A `key` option is not the account's token, so the data center stored
+	// with the account doesn't apply to it: `region` stays in charge.
+	if (ctx.options.key) return ctx.options.region;
+	// A read that fails throws: falling back would send this call to another
+	// data center than a read that worked elsewhere in the same operation.
+	const stored = await ctx.keys?.get_api_domain?.();
+	const fromStored =
+		typeof stored === 'string' ? regionFromApiDomain(stored) : undefined;
+	return fromStored ?? ctx.options.region;
 }
 
 export function zohoDeskApiBase(region: ZohoDeskRegion = 'us'): string {
@@ -376,16 +407,37 @@ type OAuthAccess = Parameters<typeof getOAuthAccessToken>[0];
  */
 async function forceTokenRefresh(
 	ctx: ZohoDeskContext,
+	dataCenter?: ZohoDeskDataCenter,
 ): Promise<string | undefined> {
 	if (ctx.options.key || !ctx.keys || !ctx.tenantId) return undefined;
+	if (ctx.options.authType === 'managed') {
+		// Corsair's Zoho app holds the client secret, so Hub mints the new token.
+		if (!ctx.hub) return undefined;
+		const result = await getManagedAccessToken(
+			{
+				keys: ctx.keys,
+				hub: ctx.hub,
+				plugin: 'zohodesk',
+				tenantId: ctx.tenantId,
+			},
+			{ forceRefresh: true },
+		);
+		return result.accessToken;
+	}
 	const access: OAuthAccess & { _refreshAuth?: () => Promise<string> } = {
-		keys: ctx.keys,
+		// Safe: managed accounts returned above, so these are an oauth_2 account's
+		// keys, which carry get_integration_credentials; the context type joins
+		// both auth types and so leaves it out.
+		keys: ctx.keys as OAuthAccess['keys'],
 		hub: ctx.hub,
 		tenantId: ctx.tenantId,
 	};
 	await getOAuthAccessToken(access, {
 		plugin: 'zohodesk',
-		tokenUrl: zohoDeskOAuthTokenUrl(ctx.options.region),
+		// Refresh at the accounts host of the data center the request went to.
+		tokenUrl: zohoDeskOAuthTokenUrl(
+			dataCenter ? dataCenter.region : await resolveZohoDeskCallRegion(ctx),
+		),
 		tokenAuthMethod: 'body',
 	});
 	return access._refreshAuth?.();
@@ -412,9 +464,13 @@ export function soleOrganizationId(body: unknown): string | undefined {
 // 3 credits for a lookup on every call.
 const discoveredOrgs = new WeakMap<object, string | null>();
 
+/** A data center the operation already resolved, so its requests all go there. */
+export type ZohoDeskDataCenter = { region: ZohoDeskRegion | undefined };
+
 async function discoverOrgId(
 	ctx: ZohoDeskContext,
 	token: string,
+	dataCenter?: ZohoDeskDataCenter,
 ): Promise<string | undefined> {
 	const cacheKey = ctx.keys ?? ctx.options;
 	const cached = discoveredOrgs.get(cacheKey);
@@ -422,9 +478,11 @@ async function discoverOrgId(
 
 	let body: unknown;
 	try {
-		body = await makeZohoDeskRequest(token, ctx.options.region, {
-			path: '/organizations',
-		});
+		body = await makeZohoDeskRequest(
+			token,
+			dataCenter ? dataCenter.region : await resolveZohoDeskCallRegion(ctx),
+			{ path: '/organizations' },
+		);
 	} catch (error) {
 		if (isExpiredTokenError(error)) throw error;
 		// An org-bound token works without the header, so a failed lookup should
@@ -448,10 +506,11 @@ async function discoverOrgId(
 export async function resolveOrgId(
 	ctx: ZohoDeskContext,
 	token: string,
+	dataCenter?: ZohoDeskDataCenter,
 ): Promise<string | undefined> {
 	if (ctx.options.orgId) return ctx.options.orgId;
 	const stored = await ctx.keys?.get_tenant_external_id();
-	return stored || discoverOrgId(ctx, token);
+	return stored || discoverOrgId(ctx, token, dataCenter);
 }
 
 // unknown: whatever the request rejected with.
@@ -482,11 +541,12 @@ export async function withZohoDeskAuth<T>(
 	ctx: ZohoDeskContext,
 	req: ZohoDeskRequest,
 	send: (token: string, orgId: string | undefined) => Promise<T>,
+	dataCenter?: ZohoDeskDataCenter,
 ): Promise<T> {
 	const attempt = async (token: string) => {
 		if (req.withoutOrg) return send(token, undefined);
 
-		const orgId = await resolveOrgId(ctx, token);
+		const orgId = await resolveOrgId(ctx, token, dataCenter);
 		try {
 			return await send(token, orgId);
 		} catch (error) {
@@ -501,7 +561,7 @@ export async function withZohoDeskAuth<T>(
 		return await attempt(ctx.key);
 	} catch (error) {
 		if (!isExpiredTokenError(error)) throw error;
-		const freshToken = await forceTokenRefresh(ctx);
+		const freshToken = await forceTokenRefresh(ctx, dataCenter);
 		if (!freshToken) throw error;
 		ctx.key = freshToken;
 		return await attempt(freshToken);

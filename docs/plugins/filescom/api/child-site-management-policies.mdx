@@ -1,0 +1,277 @@
+---
+title: "Files.com API: Child Site Management Policies"
+sidebarTitle: "Child Site Management Policies"
+description: "Files.com API reference for Child Site Management Policies: 5 `filescom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Files.com API reference](/plugins/filescom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`childSiteManagementPolicies.create`
+
+Create Child Site Management Policy.
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.childSiteManagementPolicies.create({ policy_type: 'settings' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `object` | No | Policy configuration data. Attributes differ by policy type. For more information, refer to the Value Hash section of the developer documentation. |
+| `skip_child_site_ids` | `number[]` | No | IDs of child sites excluded from this default policy. |
+| `child_site_ids` | `number[]` | No | IDs of child sites explicitly assigned to this non-default policy. |
+| `default_policy` | `boolean` | No | Whether this policy applies to child sites not explicitly assigned to another policy. |
+| `policy_type` | `settings` | Yes | Type of policy. Valid values: `settings`. |
+| `name` | `string` | No | Name for this policy. |
+| `description` | `string` | No | Description for this policy. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Policy ID. |
+| `policy_type` | `string \| null` | No | Type of policy. Valid values: `settings`. |
+| `name` | `string \| null` | No | Name for this policy. |
+| `description` | `string \| null` | No | Description for this policy. |
+| `value` | `object \| null` | No | Policy configuration data. On a Child Site, contains only managed setting names with null values. Settings policies accept site settings plus an optional `folder_behaviors` array for parent-managed root behaviors on child sites. For more information, refer to the Value Hash section of the developer documentation. |
+| `applied_child_site_ids` | `number[] \| null` | No | IDs of child sites that this policy has been applied to. This field is read-only. |
+| `skip_child_site_ids` | `number[] \| null` | No | IDs of child sites excluded from this default policy. |
+| `child_site_ids` | `number[] \| null` | No | IDs of child sites explicitly assigned to this non-default policy. |
+| `default_policy` | `boolean \| null` | No | Whether this policy applies to child sites not explicitly assigned to another policy. |
+| `created_at` | `string \| null` | No | When this policy was created. |
+| `updated_at` | `string \| null` | No | When this policy was last updated. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`childSiteManagementPolicies.delete`
+
+Delete Child Site Management Policy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.filescom.api.childSiteManagementPolicies.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Child Site Management Policy ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`childSiteManagementPolicies.get`
+
+Show Child Site Management Policy.
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.childSiteManagementPolicies.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Child Site Management Policy ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Policy ID. |
+| `policy_type` | `string \| null` | No | Type of policy. Valid values: `settings`. |
+| `name` | `string \| null` | No | Name for this policy. |
+| `description` | `string \| null` | No | Description for this policy. |
+| `value` | `object \| null` | No | Policy configuration data. On a Child Site, contains only managed setting names with null values. Settings policies accept site settings plus an optional `folder_behaviors` array for parent-managed root behaviors on child sites. For more information, refer to the Value Hash section of the developer documentation. |
+| `applied_child_site_ids` | `number[] \| null` | No | IDs of child sites that this policy has been applied to. This field is read-only. |
+| `skip_child_site_ids` | `number[] \| null` | No | IDs of child sites excluded from this default policy. |
+| `child_site_ids` | `number[] \| null` | No | IDs of child sites explicitly assigned to this non-default policy. |
+| `default_policy` | `boolean \| null` | No | Whether this policy applies to child sites not explicitly assigned to another policy. |
+| `created_at` | `string \| null` | No | When this policy was created. |
+| `updated_at` | `string \| null` | No | When this policy was last updated. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`childSiteManagementPolicies.list`
+
+List Child Site Management Policies. On a Child Site, returns only the policy covering that site. Its value contains managed setting names with null values.
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.childSiteManagementPolicies.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  policy_type?: string | null,
+  name?: string | null,
+  description?: string | null,
+  value?: {
+  } | null,
+  applied_child_site_ids?: number[] | null,
+  skip_child_site_ids?: number[] | null,
+  child_site_ids?: number[] | null,
+  default_policy?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`childSiteManagementPolicies.update`
+
+Update Child Site Management Policy.
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.childSiteManagementPolicies.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Child Site Management Policy ID. |
+| `value` | `object` | No | Policy configuration data. Attributes differ by policy type. For more information, refer to the Value Hash section of the developer documentation. |
+| `skip_child_site_ids` | `number[]` | No | IDs of child sites excluded from this default policy. |
+| `child_site_ids` | `number[]` | No | IDs of child sites explicitly assigned to this non-default policy. |
+| `default_policy` | `boolean` | No | Whether this policy applies to child sites not explicitly assigned to another policy. |
+| `policy_type` | `settings` | No | Type of policy. Valid values: `settings`. |
+| `name` | `string` | No | Name for this policy. |
+| `description` | `string` | No | Description for this policy. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Policy ID. |
+| `policy_type` | `string \| null` | No | Type of policy. Valid values: `settings`. |
+| `name` | `string \| null` | No | Name for this policy. |
+| `description` | `string \| null` | No | Description for this policy. |
+| `value` | `object \| null` | No | Policy configuration data. On a Child Site, contains only managed setting names with null values. Settings policies accept site settings plus an optional `folder_behaviors` array for parent-managed root behaviors on child sites. For more information, refer to the Value Hash section of the developer documentation. |
+| `applied_child_site_ids` | `number[] \| null` | No | IDs of child sites that this policy has been applied to. This field is read-only. |
+| `skip_child_site_ids` | `number[] \| null` | No | IDs of child sites excluded from this default policy. |
+| `child_site_ids` | `number[] \| null` | No | IDs of child sites explicitly assigned to this non-default policy. |
+| `default_policy` | `boolean \| null` | No | Whether this policy applies to child sites not explicitly assigned to another policy. |
+| `created_at` | `string \| null` | No | When this policy was created. |
+| `updated_at` | `string \| null` | No | When this policy was last updated. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

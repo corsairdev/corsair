@@ -1,0 +1,321 @@
+---
+title: "Codemagic API: Tester Groups"
+sidebarTitle: "Tester Groups"
+description: "Codemagic API reference for Tester Groups: 8 `codemagic.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Codemagic API reference](/plugins/codemagic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## contacts.delete
+
+`testerGroups.contacts.delete`
+
+Removes a contact from a tester group; builds published to the group stop notifying them.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.codemagic.api.testerGroups.contacts.delete({ tester_group_id: '6590c1d8e2a4b70013f6c9d3', contact_id: '6590c1d8e2a4b70013f6c9e8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tester_group_id` | `string` | Yes | — |
+| `contact_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+## contacts.import
+
+`testerGroups.contacts.import`
+
+Adds tester contacts (emails) to a tester group in bulk. Builds published to the group notify them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.testerGroups.contacts.import({
+	tester_group_id: '6590c1d8e2a4b70013f6c9d3',
+	emails: ['ada@codemagic.io'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tester_group_id` | `string` | Yes | — |
+| `emails` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+## contacts.list
+
+`testerGroups.contacts.list`
+
+Lists a tester group's contacts: email, status, when added and when confirmed; pages with page and page_size.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.testerGroups.contacts.list({ tester_group_id: '6590c1d8e2a4b70013f6c9d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tester_group_id` | `string` | Yes | — |
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `page` | `number` | No | The page number of the results to fetch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  confirmed_at?: string | null | null,
+  status?: string | null,
+  email?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`testerGroups.create`
+
+Creates a tester group for an app, by name. Contacts are added with testerGroups.contacts.import.
+
+**Risk:** `write`
+
+```ts
+await corsair.codemagic.api.testerGroups.create({ app_id: '6172cc7d57278d06d4e915f1', name: 'app-store-connect' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`testerGroups.delete`
+
+Deletes a tester group and its contact list.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.codemagic.api.testerGroups.delete({ tester_group_id: '6590c1d8e2a4b70013f6c9d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tester_group_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`testerGroups.get`
+
+Returns a tester group: id, name and creation time.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.testerGroups.get({ tester_group_id: '6590c1d8e2a4b70013f6c9d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tester_group_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`testerGroups.list`
+
+Lists an app's tester groups (the groups its builds can be published to for testing); pages with page and page_size.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.testerGroups.list({ app_id: '6172cc7d57278d06d4e915f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | — |
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `page` | `number` | No | The page number of the results to fetch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`testerGroups.update`
+
+Renames a tester group; its contacts stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.codemagic.api.testerGroups.update({ tester_group_id: '6590c1d8e2a4b70013f6c9d3', name: 'app-store-connect' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tester_group_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+

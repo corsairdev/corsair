@@ -1,0 +1,660 @@
+---
+title: "Phrase Strings API: Keys"
+sidebarTitle: "Keys"
+description: "Phrase Strings API reference for Keys: 11 `phrase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Phrase Strings API reference](/plugins/phrase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`keys.create`
+
+Creates a translation key in a project: a name, and optionally a description for translators, plural forms, data type, tags, a character limit, a screenshot, custom metadata and a branch. default_translation_content also creates the default locale's translation, and autotranslate then fills the other locales with machine translation (it uses the account's machine translation allowance). Returns the key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.phrase.api.keys.create({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', name: 'checkout-flow' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `branch` | `string` | No | specify the branch to use |
+| `name` | `string` | Yes | Key name |
+| `description` | `string` | No | Key description (usually includes contextual information for translators) |
+| `plural` | `boolean` | No | Indicates whether key supports pluralization |
+| `use_ordinal_rules` | `boolean` | No | Indicates whether key uses ordinal rules for pluralization |
+| `name_plural` | `string` | No | Plural name for the key (used in some file formats, e.g. Gettext) |
+| `data_type` | `string` | No | Type of the key. Can be one of the following: string, number, boolean, array, markdown. |
+| `tags` | `string` | No | List of tags separated by comma to be associated with the key. |
+| `max_characters_allowed` | `number` | No | Max. number of characters translations for this key can have. |
+| `screenshot` | `string \| object \| custom` | No | Screenshot/image for the key. This parameter is deprecated. Please use the Screenshots endpoint instead. |
+| `remove_screenshot` | `boolean` | No | Indicates whether the screenshot will be deleted. This parameter is deprecated. Please use the Screenshots endpoint instead. |
+| `unformatted` | `boolean` | No | Indicates whether the key should be exported as "unformatted". Supported by Android XML and other formats. |
+| `default_translation_content` | `string` | No | Creates a translation in the default locale with the specified content |
+| `autotranslate` | `boolean` | No | Indicates whether the key should be autotranslated to other locales based on the copy provided in `default_translation_content`. |
+| `xml_space_preserve` | `boolean` | No | Indicates whether the key should be exported with "xml:space=preserve". Supported by several XML-based formats. |
+| `original_file` | `string` | No | Original file attribute. Used in some formats, e.g. XLIFF. |
+| `localized_format_string` | `string` | No | NSStringLocalizedFormatKey attribute. Used in .stringsdict format. |
+| `localized_format_key` | `string` | No | NSStringLocalizedFormatKey attribute. Used in .stringsdict format. |
+| `custom_metadata` | `object` | No | Custom metadata property name and value pairs to be associated with key. |
+| `excluded_in_locales` | `string[]` | No | Locales for which translations of this key are excluded from exports. Pass an empty array to clear exclusions. |
+| `format_value_type` | `string` | No | Override of the value type for the key in the export. Most useful for formats like Android XML that distinguish string vs. plural resources. |
+
+<AccordionGroup>
+<Accordion title="screenshot full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="custom_metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `name_hash` | `string \| null` | No | — |
+| `plural` | `boolean \| null` | No | — |
+| `use_ordinal_rules` | `boolean \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `data_type` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `linked_key` | `object \| null` | No | Describes a key's role in a parent–child link relationship. |
+| `name_plural` | `string \| null` | No | — |
+| `comments_count` | `number \| null` | No | — |
+| `max_characters_allowed` | `number \| null` | No | — |
+| `screenshot_url` | `string \| null` | No | — |
+| `unformatted` | `boolean \| null` | No | — |
+| `xml_space_preserve` | `boolean \| null` | No | — |
+| `original_file` | `string \| null` | No | — |
+| `format_value_type` | `string \| null` | No | — |
+| `creator` | `object \| null` | No | — |
+| `custom_metadata` | `Record<string, string> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="linked_key full type">
+
+```text
+{
+  role?: string | null,
+  parent?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  children_count?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`keys.delete`
+
+Deletes a key and every translation of it (optionally on a branch).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.phrase.api.keys.delete({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `id` | `string` | Yes | ID |
+| `branch` | `string` | No | specify the branch to use |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Phrase Strings accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteMany
+
+`keys.deleteMany`
+
+Deletes every key matching the query q, with its translations (optionally on a branch, or with locale_id for the locale whose translation state q filters on). Phrase asks to keep it to about 1,000 keys per call, or the request may time out. The plugin requires q: with an empty one Phrase deletes every key of the project. ids:&lt;key_id&gt;,&lt;key_id&gt; deletes given keys.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.phrase.api.keys.deleteMany({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', q: 'mykey* translated:true' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `branch` | `string` | No | specify the branch to use |
+| `q` | `string` | Yes | Specify a query to do broad search for keys by name (including wildcards). The following qualifiers are also supported in the search term: - `ids:key_id,...` for queries on a comma-separated list of ids - `name:key_name` for text queries on exact key names - spaces, commas, and colons need to be escaped with double backslashes - `tags:tag_name` to filter for keys with certain tags - `translated:{true\|false}` for translation status (also requires `locale_id` to be specified) - `updated_at:{>=\|<=}2013-02-21T00:00:00Z` for date range queries - `unmentioned_in_upload:upload_id,...` to filter keys unmentioned within upload. When multiple upload IDs provided, matches only keys not mentioned in **all** uploads **Caution:** Query parameters with empty values will be treated as though they are not included in the request and will be ignored. Find more examples [here](/en/api/strings/usage-examples). |
+| `locale_id` | `string` | No | Locale used to determine the translation state of a key when filtering for untranslated or translated keys. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records_affected` | `number \| null` | No | — |
+
+
+
+---
+
+## exclude
+
+`keys.exclude`
+
+Exclude a locale on keys matching query. Same constraints as list.
+
+**Risk:** `write`
+
+```ts
+await corsair.phrase.api.keys.exclude({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `branch` | `string` | No | specify the branch to use |
+| `q` | `string` | No | Specify a query to do broad search for keys by name (including wildcards). The following qualifiers are also supported in the search term: - `ids:key_id,...` for queries on a comma-separated list of ids - `name:key_name` for text queries on exact key names - spaces, commas, and colons need to be escaped with double backslashes - `tags:tag_name` to filter for keys with certain tags - `translated:{true\|false}` for translation status (also requires `locale_id` to be specified) - `updated_at:{>=\|<=}2013-02-21T00:00:00Z` for date range queries - `unmentioned_in_upload:upload_id,...` to filter keys unmentioned within upload. When multiple upload IDs provided, matches only keys not mentioned in **all** uploads Find more examples [here](/en/api/strings/usage-examples). |
+| `target_locale_id` | `string` | No | Exclude translations in locale |
+| `tags` | `string` | No | Tag or comma-separated list of tags to add to the matching collection of keys |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records_affected` | `number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`keys.get`
+
+Get details on a single key for a given project.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.keys.get({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `id` | `string` | Yes | ID |
+| `branch` | `string` | No | specify the branch to use |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `name_hash` | `string \| null` | No | — |
+| `plural` | `boolean \| null` | No | — |
+| `use_ordinal_rules` | `boolean \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `data_type` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `linked_key` | `object \| null` | No | Describes a key's role in a parent–child link relationship. |
+| `name_plural` | `string \| null` | No | — |
+| `comments_count` | `number \| null` | No | — |
+| `max_characters_allowed` | `number \| null` | No | — |
+| `screenshot_url` | `string \| null` | No | — |
+| `unformatted` | `boolean \| null` | No | — |
+| `xml_space_preserve` | `boolean \| null` | No | — |
+| `original_file` | `string \| null` | No | — |
+| `format_value_type` | `string \| null` | No | — |
+| `creator` | `object \| null` | No | — |
+| `custom_metadata` | `Record<string, string> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="linked_key full type">
+
+```text
+{
+  role?: string | null,
+  parent?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  children_count?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## include
+
+`keys.include`
+
+Include a locale on keys matching query. Same constraints as list.
+
+**Risk:** `write`
+
+```ts
+await corsair.phrase.api.keys.include({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `branch` | `string` | No | specify the branch to use |
+| `q` | `string` | No | Specify a query to do broad search for keys by name (including wildcards). The following qualifiers are also supported in the search term: * `ids:key_id,...` for queries on a comma-separated list of ids * `name:key_name` for text queries on exact key names - spaces, commas, and colons need to be escaped with double backslashes * `tags:tag_name` to filter for keys with certain tags * `translated:{true\|false}` for translation status (also requires `locale_id` to be specified) * `updated_at:{>=\|<=}2013-02-21T00:00:00Z` for date range queries * `unmentioned_in_upload:upload_id,...` to filter keys unmentioned within upload. When multiple upload IDs provided, matches only keys not mentioned in **all** uploads Find more examples [here](/en/api/strings/usage-examples). |
+| `target_locale_id` | `string` | No | Include translations in locale |
+| `tags` | `string` | No | Tag or comma-separated list of tags to add to the matching collection of keys |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records_affected` | `number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`keys.list`
+
+List all keys for the given project. Alternatively you can POST requests to /search.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.keys.list({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Limit on the number of objects to be returned, between 1 and 100. 25 by default |
+| `branch` | `string` | No | specify the branch to use |
+| `sort` | `string` | No | Sort by field. Can be one of: name, created_at, updated_at. |
+| `order` | `string` | No | Order direction. Can be one of: asc, desc. |
+| `q` | `string` | No | Specify a query to do broad search for keys by name (including wildcards). The following qualifiers are also supported in the search term: - `ids:key_id,...` for queries on a comma-separated list of ids - `name:key_name` for text queries on exact key names - spaces, commas, and colons need to be escaped with double backslashes - `tags:tag_name` to filter for keys with certain tags - `translated:{true\|false}` for translation status (also requires `locale_id` to be specified) - `updated_at:{>=\|<=}2013-02-21T00:00:00Z` for date range queries - `unmentioned_in_upload:upload_id,...` to filter keys unmentioned within upload. When multiple upload IDs provided, matches only keys not mentioned in **all** uploads **Caution:** Query parameters with empty values will be treated as though they are not included in the request and will be ignored. Find more examples [here](/en/api/strings/usage-examples). |
+| `locale_id` | `string` | No | Locale used to determine the translation state of a key when filtering for untranslated or translated keys. |
+| `include_linked_keys` | `boolean` | No | When set to `true`, each key object in the response includes a `linked_key` field describing whether the key is a parent or child in a key-link relationship, and the number of children (for parent keys) or the parent's id and name (for child keys). Keys with no active link return `linked_key: null`. Omit this parameter or set it to `false` to leave the `linked_key` field out of the response entirely. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  name_hash?: string | null,
+  plural?: boolean | null,
+  use_ordinal_rules?: boolean | null,
+  tags?: string[] | null,
+  data_type?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  linked_key?: {
+    role?: string | null,
+    parent?: {
+      id?: string | null,
+      name?: string | null
+    } | null | null,
+    children_count?: number | null | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`keys.search`
+
+Search keys for the given project matching query.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.keys.search({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Limit on the number of objects to be returned, between 1 and 100. 25 by default |
+| `include_linked_keys` | `boolean` | No | When set to `true`, each key object in the response includes a `linked_key` field describing whether the key is a parent or child in a key-link relationship, and the number of children (for parent keys) or the parent's id and name (for child keys). Keys with no active link return `linked_key: null`. Omit this parameter or set it to `false` to leave the `linked_key` field out of the response entirely. |
+| `branch` | `string` | No | specify the branch to use |
+| `sort` | `string` | No | Sort by field. Can be one of: name, created_at, updated_at. |
+| `order` | `string` | No | Order direction. Can be one of: asc, desc. |
+| `q` | `string` | No | Specify a query to do broad search for keys by name (including wildcards). The following qualifiers are also supported in the search term: * `ids:key_id,...` for queries on a comma-separated list of ids * `name:key_name,...` for text queries on a comma-seperated list of exact key names - spaces, commas, and colons need to be escaped with double backslashes * `tags:tag_name,...` to filter for keys with certain comma-seperated list of tags * `uploads:upload_id,...` to filter for keys with certain comma-seperated list of uploads * `job:{true\|false}` to filter for keys mentioned in an active job * `translated:{true\|false}` for translation status (also requires `locale_id` to be specified) * `updated_at:{>=\|<=}2013-02-21T00:00:00Z` for date range queries * `unmentioned_in_upload:upload_id,...` to filter keys unmentioned within upload. When multiple upload IDs provided, matches only keys not mentioned in **all** uploads Find more examples [here](/en/api/strings/usage-examples). Please note: If `tags` are added to filter the search, the search will be limited to a maximum of 65,536 tagged keys. |
+| `locale_id` | `string` | No | Locale used to determine the translation state of a key when filtering for untranslated or translated keys. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  name_hash?: string | null,
+  plural?: boolean | null,
+  use_ordinal_rules?: boolean | null,
+  tags?: string[] | null,
+  data_type?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  linked_key?: {
+    role?: string | null,
+    parent?: {
+      id?: string | null,
+      name?: string | null
+    } | null | null,
+    children_count?: number | null | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## tag
+
+`keys.tag`
+
+Tags all keys matching query. Same constraints as list.
+
+**Risk:** `write`
+
+```ts
+await corsair.phrase.api.keys.tag({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `branch` | `string` | No | specify the branch to use |
+| `q` | `string` | No | Specify a query to do broad search for keys by name (including wildcards). The following qualifiers are also supported in the search term: * `ids:key_id,...` for queries on a comma-separated list of ids * `name:key_name` for text queries on exact key names - spaces, commas, and colons need to be escaped with double backslashes * `tags:tag_name` to filter for keys with certain tags * `translated:{true\|false}` for translation status (also requires `locale_id` to be specified) * `updated_at:{>=\|<=}2013-02-21T00:00:00Z` for date range queries * `unmentioned_in_upload:upload_id,...` to filter keys unmentioned within upload. When multiple upload IDs provided, matches only keys not mentioned in **all** uploads Find more examples [here](/en/api/strings/usage-examples). |
+| `locale_id` | `string` | No | Locale used to determine the translation state of a key when filtering for untranslated or translated keys. |
+| `tags` | `string` | No | Tag or comma-separated list of tags to add to the matching collection of keys |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records_affected` | `number \| null` | No | — |
+
+
+
+---
+
+## untag
+
+`keys.untag`
+
+Removes specified tags from keys matching query.
+
+**Risk:** `write`
+
+```ts
+await corsair.phrase.api.keys.untag({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `branch` | `string` | No | specify the branch to use |
+| `q` | `string` | No | Specify a query to do broad search for keys by name (including wildcards). The following qualifiers are also supported in the search term: * `ids:key_id,...` for queries on a comma-separated list of ids * `name:key_name` for text queries on exact key names - spaces, commas, and colons need to be escaped with double backslashes * `tags:tag_name` to filter for keys with certain tags * `translated:{true\|false}` for translation status (also requires `locale_id` to be specified) * `updated_at:{>=\|<=}2013-02-21T00:00:00Z` for date range queries * `unmentioned_in_upload:upload_id,...` to filter keys unmentioned within upload. When multiple upload IDs provided, matches only keys not mentioned in **all** uploads Find more examples [here](/en/api/strings/usage-examples). |
+| `locale_id` | `string` | No | Locale used to determine the translation state of a key when filtering for untranslated or translated keys. |
+| `tags` | `string` | No | Tag or comma-separated list of tags to remove from the matching collection of keys |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records_affected` | `number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`keys.update`
+
+Updates a key's name, description, plural forms, data type, tags, character limit, screenshot, custom metadata or excluded locales (optionally on a branch). Returns the key.
+
+**Risk:** `write`
+
+```ts
+await corsair.phrase.api.keys.update({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `id` | `string` | Yes | ID |
+| `branch` | `string` | No | specify the branch to use |
+| `name` | `string` | No | Key name |
+| `description` | `string \| null` | No | Key description (usually includes contextual information for translators). Send an empty string or `null` to clear the description; omit the field to leave it unchanged. The Phrase CLI drops `null` values before sending, so use an empty string there. |
+| `plural` | `boolean` | No | Indicates whether key supports pluralization |
+| `use_ordinal_rules` | `boolean` | No | Indicates whether key uses ordinal rules for pluralization |
+| `name_plural` | `string \| null` | No | Plural name for the key (used in some file formats, e.g. Gettext) Send an empty string or `null` to clear the value; omit the field to leave it unchanged. The Phrase CLI drops `null` values before sending, so use an empty string there. |
+| `data_type` | `string` | No | Type of the key. Can be one of the following: string, number, boolean, array, markdown. |
+| `tags` | `string` | No | List of tags separated by comma to be associated with the key. |
+| `max_characters_allowed` | `number` | No | Max. number of characters translations for this key can have. |
+| `screenshot` | `string \| object \| custom` | No | Screenshot/image for the key. This parameter is deprecated. Please use the Screenshots endpoint instead. |
+| `remove_screenshot` | `boolean` | No | Indicates whether the screenshot will be deleted. This parameter is deprecated. Please use the Screenshots endpoint instead. |
+| `unformatted` | `boolean` | No | Indicates whether the key should be exported as "unformatted". Supported by Android XML and other formats. |
+| `xml_space_preserve` | `boolean` | No | Indicates whether the key should be exported with "xml:space=preserve". Supported by several XML-based formats. |
+| `original_file` | `string \| null` | No | Original file attribute. Used in some formats, e.g. XLIFF. Send an empty string or `null` to clear the value; omit the field to leave it unchanged. The Phrase CLI drops `null` values before sending, so use an empty string there. |
+| `localized_format_string` | `string \| null` | No | NSStringLocalizedFormatKey attribute. Used in .stringsdict format. Send an empty string or `null` to clear the value; omit the field to leave it unchanged. The Phrase CLI drops `null` values before sending, so use an empty string there. |
+| `localized_format_key` | `string \| null` | No | NSStringLocalizedFormatKey attribute. Used in .stringsdict format. Send an empty string or `null` to clear the value; omit the field to leave it unchanged. The Phrase CLI drops `null` values before sending, so use an empty string there. |
+| `custom_metadata` | `object \| null` | No | Updates/Creates custom metadata property name and value pairs to be associated with key. If you want to delete a custom metadata property, you can set its value to null. If you want to update a custom metadata property, you can set its value to the new value. |
+| `excluded_in_locales` | `string[]` | No | Locales for which translations of this key are excluded from exports. Pass an empty array to clear exclusions. |
+| `format_value_type` | `string` | No | Override of the value type for the key in the export. Most useful for formats like Android XML that distinguish string vs. plural resources. |
+
+<AccordionGroup>
+<Accordion title="screenshot full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="custom_metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `name_hash` | `string \| null` | No | — |
+| `plural` | `boolean \| null` | No | — |
+| `use_ordinal_rules` | `boolean \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `data_type` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `linked_key` | `object \| null` | No | Describes a key's role in a parent–child link relationship. |
+| `name_plural` | `string \| null` | No | — |
+| `comments_count` | `number \| null` | No | — |
+| `max_characters_allowed` | `number \| null` | No | — |
+| `screenshot_url` | `string \| null` | No | — |
+| `unformatted` | `boolean \| null` | No | — |
+| `xml_space_preserve` | `boolean \| null` | No | — |
+| `original_file` | `string \| null` | No | — |
+| `format_value_type` | `string \| null` | No | — |
+| `creator` | `object \| null` | No | — |
+| `custom_metadata` | `Record<string, string> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="linked_key full type">
+
+```text
+{
+  role?: string | null,
+  parent?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  children_count?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

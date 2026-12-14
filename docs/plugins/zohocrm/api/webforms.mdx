@@ -1,0 +1,1325 @@
+---
+title: "Zoho CRM API: Webforms"
+sidebarTitle: "Webforms"
+description: "Zoho CRM API reference for Webforms: 11 `zohocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho CRM API reference](/plugins/zohocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webforms.create`
+
+Create a new webform in Zoho CRM. To create a new webform in Zoho CRM with full configuration, including module assignment, layout, form fields, button attributes, analytics settings, double opt-in, spam control, visitor tracking, and portal form support. A single webform may be submitted per request.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.webforms.create({
+	module: 'Leads',
+	webforms: [{
+		action_on_submit: 'splash_message',
+		form_fields: [{ type: 'general' }],
+		layout: {},
+		location_url: ['https://example.com/callback'],
+		module: { api_name: 'example', id: '4876876000000333001' },
+		name: 'example',
+		type: 'webform',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | Specify the module API name of the CRM module for which the webform is being created or updated. Refer to the [Get Modules](modules.yaml#$.paths./settings/modules.get) resource for valid values. |
+| `webforms` | `object[]` | Yes | Contains the list of webform configuration objects included in the request body. |
+
+<AccordionGroup>
+<Accordion title="webforms full type">
+
+```text
+{
+  id?: string,
+  owner?: {
+    id?: string
+  },
+  double_optin_details?: {
+    confirm_page_content: string,
+    email_template: {
+      subject: string,
+      from_address: {
+        api_name?: string,
+        name?: string,
+        id?: string,
+        type: string,
+        email?: string
+      },
+      content: string
+    }
+  } | null,
+  analytics_data?: {
+    analytics_enabled?: boolean | null,
+    url_analytics_enabled?: boolean | null
+  },
+  module: {
+    api_name: string,
+    id: string
+  },
+  acknowledge_visitor?: {
+    reply_to_address: {
+      id: string,
+      type: string,
+      email?: string,
+      api_name?: string
+    },
+    template_name: string,
+    auto_response_rule: {
+      name?: string | null,
+      id: string
+    },
+    template_id: string,
+    from_address: {
+      api_name?: string,
+      name?: string,
+      id?: string,
+      type: string,
+      email?: string
+    },
+    email_meta?: {
+      userLookupEmailsObj: {
+      },
+      otherEmailsObj: {
+      },
+      orgEmailsArr: {
+        email_id?: string,
+        isaccessible?: boolean,
+        name?: string,
+        id?: string
+      }[]
+    }
+  } | null,
+  button_attributes?: {
+    color: string,
+    name: string
+  }[] | null,
+  notify_owner?: {
+    name?: string,
+    id?: string,
+    system_mail?: boolean | null
+  } | null,
+  type: webform | portalform,
+  form_attributes?: {
+    color: string,
+    width: number | string,
+    font_attributes: {
+      size: number | string,
+      color: string,
+      family: string
+    },
+    display_form_name?: boolean,
+    align: string
+  },
+  action_on_submit: splash_message | thank_you_message | redirect_url,
+  location_url: string[],
+  tags?: {
+    name: string,
+    id: string
+  }[] | null,
+  double_optin_enabled?: boolean | null,
+  layout: {
+    display_label?: string,
+    name?: string,
+    id?: string
+  },
+  form_fields: {
+    type: general | advanced | portal,
+    help?: {
+    } | null,
+    field?: {
+      api_name: string,
+      field_label?: string,
+      id: string
+    },
+    hidden?: boolean | null,
+    date_format?: string | null,
+    required?: boolean | null,
+    field_name?: string | null,
+    site_key?: string | null,
+    secret_key?: string | null,
+    recaptcha_label?: string | null,
+    theme?: dark | light | null,
+    privacy_value?: string | null,
+    default_value?: string | null,
+    field_info?: {
+      type: string,
+      field_label?: string
+    } | null
+  }[],
+  user_type?: {
+    name?: string | null,
+    active?: boolean | null,
+    id: string
+  },
+  assignment_rule?: {
+    name?: string,
+    id?: string
+  } | null,
+  create_contact?: boolean | null,
+  approval_request?: boolean | null,
+  name: string,
+  action_value?: string | null,
+  spam_control?: {
+    spam_possibility_threshold: number | string
+  },
+  visitor_tracking?: {
+    portal_name: string,
+    tracking_code?: string | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | Represents the status code of the API response. Example: "SUCCESS". |
+| `details` | `object \| null` | No | Represents additional details about the API response, such as the ID of the created or modified resource. |
+| `message` | `string \| null` | No | Represents the response message describing the outcome of the operation. |
+| `status` | `string \| null` | No | Represents the status of the API response. Possible values: success - The operation was successful. Example: "success". |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webforms.delete`
+
+Delete a webform by ID. To delete a specific webform from your Zoho CRM organization, send a DELETE request with the webform ID. The webform is permanently removed and the operation cannot be undone. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.webforms.delete({ id: '4876876000000333001', module: 'Leads' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Specify the unique [Webform ID](webforms.yaml#$.paths./settings/webforms.get). |
+| `module` | `string` | Yes | Specify the module API name of the CRM module for which the webform is being created or updated. Refer to the [Get Modules](modules.yaml#$.paths./settings/modules.get) resource for valid values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | Represents the status code of the API response. Example: "SUCCESS". |
+| `details` | `object \| null` | No | Represents additional details about the API response, such as the ID of the created or modified resource. |
+| `message` | `string \| null` | No | Represents the response message describing the outcome of the operation. |
+| `status` | `string \| null` | No | Represents the status of the API response. Possible values: success - The operation was successful. Example: "success". |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMany
+
+`webforms.deleteMany`
+
+Delete webforms by IDs. To delete multiple webforms from Zoho CRM, specify the IDs of the webforms to be removed. Note: - When multiple Webform IDs are passed, if some deletions succeed and others fail, the API responds with 207 Multi-Status. Check the status key in each response item to see the result of each deletion. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.webforms.deleteMany({ ids: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number` | Yes | Specify the comma-separated list of webform IDs for bulk delete or other bulk operations. Use the [Get Webforms API](webforms.yaml#$.paths./settings/webforms.get) to retrieve the webform IDs. |
+| `trigger_source` | `string` | No | Specify the source that triggered the webform deletion. |
+| `module` | `string` | No | Specify the module API name to filter webforms by the target CRM module. Refer to the [Get Modules](modules.yaml#$.paths./settings/modules.get) resource for valid values. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  webforms?: {
+    code?: string | null,
+    details?: {
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  webforms?: (
+    {
+      code?: string | null,
+      details?: {
+      } | null,
+      message?: string | null,
+      status?: string | null
+    } | {
+      code?: string | null,
+      details?: {
+      } | null,
+      message?: string | null,
+      status?: string | null
+    }
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`webforms.get`
+
+Retrieve a webform by ID. To retrieve a specific webform by its ID, use this endpoint in Zoho CRM. The operation returns the configuration and details of a single webform record identified by the required path parameter.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.webforms.get({ id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Specify the unique [Webform ID](webforms.yaml#$.paths./settings/webforms.get). |
+| `module` | `string` | No | Specify the module API name to filter webforms by the target CRM module. Refer to the [Get Modules](modules.yaml#$.paths./settings/modules.get) resource for valid values. |
+| `include_inner_details` | `string` | No | Specify whether to include inner details such as portal information in the webforms response. Possible values: true - Include inner details. false - Exclude inner details. |
+| `from_time` | `string` | No | Specify the start date and time for the analytics data period in ISO 8601 format. |
+| `to_time` | `string` | No | Specify the end date and time for the analytics data period in ISO 8601 format. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  webforms?: {
+    google_site?: null | null,
+    encrypted_form_id?: string | null,
+    acknowledge_visitor?: {
+      reply_to_address?: {
+        id?: string | null,
+        type?: string | null,
+        email?: string | null,
+        api_name?: string | null
+      } | null,
+      template_name?: string | null,
+      auto_response_rule?: {
+        name?: string | null | null,
+        id?: string | null
+      } | null,
+      template_id?: string | null,
+      from_address?: {
+        api_name?: string | null,
+        name?: string | null,
+        id?: string | null,
+        type?: string | null,
+        email?: string | null
+      } | null,
+      email_meta?: {
+        userLookupEmailsObj?: {
+        } | null,
+        otherEmailsObj?: {
+        } | null,
+        orgEmailsArr?: {
+          email_id?: string | null,
+          isaccessible?: boolean | null,
+          name?: string | null,
+          id?: string | null
+        }[] | null
+      } | null
+    } | null | null,
+    button_attributes?: {
+      color?: string | null,
+      name?: string | null
+    }[] | null | null,
+    type?: string | null,
+    action_on_submit?: string | null,
+    form_fields?: {
+      type?: string | null,
+      help?: {
+      } | null | null,
+      field?: {
+        api_name?: string | null,
+        field_label?: string | null,
+        id?: string | null
+      } | null,
+      hidden?: boolean | null | null,
+      date_format?: string | null | null,
+      required?: boolean | null | null,
+      field_name?: string | null | null,
+      site_key?: string | null | null,
+      secret_key?: string | null | null,
+      recaptcha_label?: string | null | null,
+      theme?: string | null | null,
+      privacy_value?: string | null | null,
+      default_value?: string | null | null,
+      field_info?: {
+        type?: string | null,
+        field_label?: string | null
+      } | null | null
+    }[] | null,
+    encrypted_zgid?: string | null,
+    action_value?: string | null,
+    id?: string | null,
+    owner?: {
+    } | null | null,
+    created_time?: string | null,
+    double_optin_details?: {
+      confirm_page_content?: string | null,
+      email_template?: {
+        subject?: string | null,
+        from_address?: {
+          api_name?: string | null,
+          name?: string | null,
+          id?: string | null,
+          type?: string | null,
+          email?: string | null
+        } | null,
+        content?: string | null
+      } | null
+    } | null | null,
+    analytics_data?: {
+      iframe_url_tracking_code?: string | null,
+      url_analytics_enabled?: boolean | null,
+      analytics_enabled?: boolean | null,
+      analytics_enabled_time?: string | null,
+      tracking_code?: string | null
+    } | null,
+    module?: {
+      api_name?: string | null,
+      id?: string | null
+    } | null,
+    suggestion?: null | null,
+    encrypted_module?: string | null,
+    active?: boolean | null,
+    adword_enabled?: boolean | null,
+    notify_owner?: {
+      name?: string | null,
+      id?: string | null,
+      system_mail?: boolean | null | null
+    } | null | null,
+    created_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    form_attributes?: {
+      color?: string | null,
+      width?: number | null,
+      font_attributes?: {
+        size?: number | null,
+        color?: string | null,
+        family?: string | null
+      } | null,
+      display_form_name?: boolean | null,
+      align?: string | null
+    } | null,
+    location_url?: string[] | null,
+    double_optin_enabled?: boolean | null,
+    tags?: {
+      name?: string | null,
+      id?: string | null
+    }[] | null,
+    layout?: {
+      display_label?: string | null,
+      name?: string | null,
+      id?: string | null
+    } | null,
+    approval_request?: boolean | null,
+    create_contact?: boolean | null,
+    assignment_rule?: {
+      name?: string | null,
+      id?: string | null
+    } | null | null,
+    name?: string | null,
+    visitor_tracking?: null | null,
+    spam_control?: {
+      spam_possibility_threshold?: number | null
+    } | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getAssociated
+
+`webforms.getAssociated`
+
+Get webform associations. To retrieve association details for a specific webform in Zoho CRM, including linked records, orchestration entries, and transition rules tied to the webform.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.webforms.getAssociated({ id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Specify the unique [Webform ID](webforms.yaml#$.paths./settings/webforms.get). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  webform_associations?: {
+    records_associated?: boolean | null,
+    associated?: {
+      name?: string | null,
+      details?: {
+        Transition?: {
+          name?: string | null,
+          id?: string | null
+        } | null
+      } | null,
+      id?: string | null,
+      type?: string | null
+    }[] | null,
+    id?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getDiff
+
+`webforms.getDiff`
+
+Get webform diff. Retrieves the field-level differences between two webforms in the CRM organization. The base_form and variant_form query parameters identify the two forms to compare. The response lists all fields that differ between the two forms, including added, removed, and modified fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.webforms.getDiff({ base_form: 1, variant_form: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `base_form` | `number` | Yes | Specify the ID of the base webform for comparison in an A/B testing diff request. Use the [Get Webforms API](webforms.yaml#$.paths./settings/webforms.get) to retrieve the webform ID. |
+| `variant_form` | `number` | Yes | Specify the ID of the variant webform for comparison in an A/B testing diff request. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  diff?: {
+    modified_fields?: {
+      help?: {
+        text?: string | null,
+        url?: string | null,
+        status?: string | null
+      } | null | null,
+      display_label?: string | null,
+      type?: string | null,
+      field?: {
+        api_name?: string | null,
+        field_label?: string | null,
+        id?: string | null
+      } | null,
+      field_info?: {
+        field_label?: string | null,
+        type?: string | null
+      } | null,
+      required?: boolean | null,
+      hidden?: boolean | null
+    }[] | null | null,
+    added_fields?: {
+      help?: {
+        text?: string | null,
+        url?: string | null,
+        status?: string | null
+      } | null | null,
+      display_label?: string | null,
+      type?: string | null,
+      field?: {
+        api_name?: string | null,
+        field_label?: string | null,
+        id?: string | null
+      } | null,
+      field_info?: {
+        field_label?: string | null,
+        type?: string | null
+      } | null,
+      required?: boolean | null,
+      hidden?: boolean | null
+    }[] | null | null,
+    button_attributes?: {
+      name?: string | null,
+      label?: string | null
+    }[] | null | null,
+    form_attributes?: {
+      color?: string | null,
+      width?: string | null,
+      align?: string | null,
+      font_attributes?: {
+        color?: string | null,
+        size?: string | null,
+        family?: string | null
+      } | null
+    } | null | null,
+    removed_fields?: {
+      help?: {
+        text?: string | null,
+        url?: string | null,
+        status?: string | null
+      } | null | null,
+      display_label?: string | null,
+      type?: string | null,
+      field?: {
+        api_name?: string | null,
+        field_label?: string | null,
+        id?: string | null
+      } | null,
+      field_info?: {
+        field_label?: string | null,
+        type?: string | null
+      } | null,
+      required?: boolean | null,
+      hidden?: boolean | null
+    }[] | null | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getPreview
+
+`webforms.getPreview`
+
+Retrieve webform source code and embed options. To retrieve the HTML source code and embed options for a specific webform configured in your Zoho CRM organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.webforms.getPreview({ id: '4876876000000333001', module: 'Leads' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Specify the unique [Webform ID](webforms.yaml#$.paths./settings/webforms.get). |
+| `module` | `string` | Yes | Specify the module API name of the CRM module for which the webform is being created or updated. Refer to the [Get Modules](modules.yaml#$.paths./settings/modules.get) resource for valid values. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  webforms?: {
+    embed_code?: string | null,
+    code_formats?: string[] | null,
+    module?: {
+      api_name?: string | null,
+      id?: string | null
+    } | null,
+    name?: string | null,
+    active?: boolean | null,
+    id?: string | null,
+    smart_url?: string | null,
+    type?: string | null,
+    source_code?: string | null,
+    iframe_code?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSuggestions
+
+`webforms.getSuggestions`
+
+Get optimization suggestions for a webform. To retrieve AI-powered optimization suggestions for a specific webform in Zoho CRM, including recommended fields, format improvements, and variant configurations based on the webform performance data.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.webforms.getSuggestions({ id: '487687600000033300' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Specify the unique [Webform ID](webforms.yaml#$.paths./settings/webforms.get). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  webform_suggestions?: {
+    suggestion_details?: {
+      reason?: {
+        low_filled_rate_fields?: {
+          api_name?: string | null,
+          field_label?: string | null,
+          id?: string | null
+        }[] | null,
+        conversion_rate?: string | null
+      } | null,
+      suggested_variant_info?: {
+        button_attributes?: {
+          color?: string | null,
+          name?: string | null
+        }[] | null,
+        fields?: {
+          help?: {
+            text?: string | null,
+            url?: null | null
+          } | null | null,
+          hidden?: boolean | null,
+          advanced?: boolean | null,
+          api_name?: string | null,
+          field_label?: string | null,
+          id?: string | null,
+          required?: boolean | null,
+          field_name?: string | null
+        }[] | null,
+        form_attributes?: {
+          color?: string | null,
+          width?: number | null,
+          font_attributes?: {
+            size?: number | null,
+            color?: string | null,
+            family?: string | null
+          } | null,
+          align?: string | null
+        } | null
+      } | null
+    } | null,
+    type?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`webforms.list`
+
+Get webforms. To retrieve all webforms from your Zoho CRM organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.webforms.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | No | Specify the module API name to filter webforms by the target CRM module. Refer to the [Get Modules](modules.yaml#$.paths./settings/modules.get) resource for valid values. |
+| `include_inner_details` | `string` | No | Specify whether to include inner details such as portal information in the webforms response. Possible values: true - Include inner details. false - Exclude inner details. |
+| `feature_name` | `string` | No | Specify the feature name to check whether the required permission is granted for the feature. |
+| `active` | `true \| false` | No | Specify the active status of the webforms to filter. Possible values: true - Return only active webforms. false - Return only inactive webforms. |
+| `layout_id` | `number` | No | Specify the layout ID to filter the webforms list by layout. Refer to the [Get Layouts](layouts.yaml#$.paths./settings/layouts.get) resource for valid values. |
+| `filters` | `object` | No | Specify the filter criteria for the webforms list. The value must be a JSON object with group and group_operator fields. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  "group_operator":"and" | "group":[
+    {
+      "field":{
+        "api_name":"isenabled" | "field_label":"Status" | "data_type":"picklist"
+      } | "comparator":"equal" | "value":"true" | "type":"value"
+    } | {
+      "field":{
+        "api_name":"isenabled" | "value":"false" | {
+          "field":{
+            "api_name":"last_submitted_time" | "field_label":"Last Submission" | "data_type":"datetime"
+          } | "comparator":"between" | "value":[
+            "2025-11-18T19:30:00+00:00" | "2025-11-18T19:30:59+00:00"
+          ] | {
+            "field":{
+              "api_name":"formname" | "field_label":"Form Name" | "data_type":"text"
+            } | "comparator":"ends_with" | "value":"new" | "comparator":"starts_with" | "comparator":"not_contains" | "comparator":"contains" | "comparator":"not_equal" | {
+              "field":{
+                "api_name":"created_time" | "field_label":"Created Time" | "value":[
+                  "2025-10-31T18:30:00+00:00" | "2025-11-26T10:17:25+00:00"
+                ] | "value":[
+                  "2025-11-24T18:30:00+00:00" | "2025-11-25T18:29:59+00:00"
+                ] | "comparator":"not_between" | "2025-11-25T19:31:00+00:00"
+              ] | "value":[
+                "2025-11-25T19:30:00+00:00" | "2025-11-25T19:30:59+00:00"
+              ] | "comparator":"greater_than" | "value":"2025-11-25T19:30:59+00:00" | "comparator":"less_than" | "value":"2025-11-10T19:30:00+00:00" | {
+                "field":{
+                  "api_name":"created_by" | "field_label":"Created By" | "data_type":"userlookup"
+                } | "value":[
+                  "4149211000000605001"
+                ] | "type":"value"
+              }
+            ]
+          }
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  webforms?: {
+    layout?: {
+      display_label?: string | null,
+      name?: string | null,
+      id?: string | null
+    } | null,
+    created_time?: string | null,
+    analytics_data?: {
+      analytics_enabled?: boolean | null,
+      analytics_enabled_time?: string | null
+    } | null,
+    module?: {
+      api_name?: string | null,
+      id?: string | null
+    } | null,
+    suggestion?: null | null,
+    name?: string | null,
+    type?: string | null,
+    active?: boolean | null,
+    id?: string | null,
+    created_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    last_submitted_time?: null | null,
+    user_type?: {
+      name?: string | null | null,
+      active?: boolean | null | null,
+      id?: string | null
+    } | null
+  }[] | null,
+  info?: {
+    per_page?: number | null,
+    count?: number | null,
+    page?: number | null,
+    sort_by?: string | null,
+    sort_order?: string | null,
+    more_records?: boolean | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`webforms.update`
+
+Update a specific webform by ID. To update a specific webform in Zoho CRM by its ID, send a PUT request with a webforms array containing one webform object and the required module query parameter (for example, Leads).
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.webforms.update({
+	id: '4876876000000333001',
+	module: 'Leads',
+	webforms: [{
+		action_on_submit: 'splash_message',
+		form_fields: [{ type: 'general' }],
+		layout: {},
+		location_url: ['https://example.com/callback'],
+		module: { api_name: 'example', id: '4876876000000333001' },
+		name: 'example',
+		type: 'webform',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Specify the unique [Webform ID](webforms.yaml#$.paths./settings/webforms.get). |
+| `module` | `string` | Yes | Specify the module API name of the CRM module for which the webform is being created or updated. Refer to the [Get Modules](modules.yaml#$.paths./settings/modules.get) resource for valid values. |
+| `webforms` | `object[]` | Yes | Contains the list of webform configuration objects included in the request body. |
+
+<AccordionGroup>
+<Accordion title="webforms full type">
+
+```text
+{
+  id?: string,
+  owner?: {
+    id?: string
+  },
+  double_optin_details?: {
+    confirm_page_content: string,
+    email_template: {
+      subject: string,
+      from_address: {
+        api_name?: string,
+        name?: string,
+        id?: string,
+        type: string,
+        email?: string
+      },
+      content: string
+    }
+  } | null,
+  analytics_data?: {
+    analytics_enabled?: boolean | null,
+    url_analytics_enabled?: boolean | null
+  },
+  module: {
+    api_name: string,
+    id: string
+  },
+  acknowledge_visitor?: {
+    reply_to_address: {
+      id: string,
+      type: string,
+      email?: string,
+      api_name?: string
+    },
+    template_name: string,
+    auto_response_rule: {
+      name?: string | null,
+      id: string
+    },
+    template_id: string,
+    from_address: {
+      api_name?: string,
+      name?: string,
+      id?: string,
+      type: string,
+      email?: string
+    },
+    email_meta?: {
+      userLookupEmailsObj: {
+      },
+      otherEmailsObj: {
+      },
+      orgEmailsArr: {
+        email_id?: string,
+        isaccessible?: boolean,
+        name?: string,
+        id?: string
+      }[]
+    }
+  } | null,
+  button_attributes?: {
+    color: string,
+    name: string
+  }[] | null,
+  notify_owner?: {
+    name?: string,
+    id?: string,
+    system_mail?: boolean | null
+  } | null,
+  type: webform | portalform,
+  form_attributes?: {
+    color: string,
+    width: number | string,
+    font_attributes: {
+      size: number | string,
+      color: string,
+      family: string
+    },
+    display_form_name?: boolean,
+    align: string
+  },
+  action_on_submit: splash_message | thank_you_message | redirect_url,
+  location_url: string[],
+  tags?: {
+    name: string,
+    id: string
+  }[] | null,
+  double_optin_enabled?: boolean | null,
+  layout: {
+    display_label?: string,
+    name?: string,
+    id?: string
+  },
+  form_fields: {
+    type: general | advanced | portal,
+    help?: {
+    } | null,
+    field?: {
+      api_name: string,
+      field_label?: string,
+      id: string
+    },
+    hidden?: boolean | null,
+    date_format?: string | null,
+    required?: boolean | null,
+    field_name?: string | null,
+    site_key?: string | null,
+    secret_key?: string | null,
+    recaptcha_label?: string | null,
+    theme?: dark | light | null,
+    privacy_value?: string | null,
+    default_value?: string | null,
+    field_info?: {
+      type: string,
+      field_label?: string
+    } | null
+  }[],
+  user_type?: {
+    name?: string | null,
+    active?: boolean | null,
+    id: string
+  },
+  assignment_rule?: {
+    name?: string,
+    id?: string
+  } | null,
+  create_contact?: boolean | null,
+  approval_request?: boolean | null,
+  name: string,
+  action_value?: string | null,
+  spam_control?: {
+    spam_possibility_threshold: number | string
+  },
+  visitor_tracking?: {
+    portal_name: string,
+    tracking_code?: string | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | Represents the status code of the API response. Example: "SUCCESS". |
+| `details` | `object \| null` | No | Represents additional details about the API response, such as the ID of the created or modified resource. |
+| `message` | `string \| null` | No | Represents the response message describing the outcome of the operation. |
+| `status` | `string \| null` | No | Represents the status of the API response. Possible values: success - The operation was successful. Example: "success". |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`webforms.updateMany`
+
+Update webforms in Zoho CRM. To update the settings of a webform in Zoho CRM, including its name, module, layout, form fields, double opt-in configuration, analytics settings, visitor tracking, spam control, and action on submit.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.webforms.updateMany({
+	module: 'Leads',
+	webforms: [{
+		action_on_submit: 'splash_message',
+		form_fields: [{ type: 'general' }],
+		layout: {},
+		location_url: ['https://example.com/callback'],
+		module: { api_name: 'example', id: '4876876000000333001' },
+		name: 'example',
+		type: 'webform',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | Specify the module API name of the CRM module for which the webform is being created or updated. Refer to the [Get Modules](modules.yaml#$.paths./settings/modules.get) resource for valid values. |
+| `webforms` | `object[]` | Yes | Contains the list of webform configuration objects included in the request body. |
+
+<AccordionGroup>
+<Accordion title="webforms full type">
+
+```text
+{
+  id?: string,
+  owner?: {
+    id?: string
+  },
+  double_optin_details?: {
+    confirm_page_content: string,
+    email_template: {
+      subject: string,
+      from_address: {
+        api_name?: string,
+        name?: string,
+        id?: string,
+        type: string,
+        email?: string
+      },
+      content: string
+    }
+  } | null,
+  analytics_data?: {
+    analytics_enabled?: boolean | null,
+    url_analytics_enabled?: boolean | null
+  },
+  module: {
+    api_name: string,
+    id: string
+  },
+  acknowledge_visitor?: {
+    reply_to_address: {
+      id: string,
+      type: string,
+      email?: string,
+      api_name?: string
+    },
+    template_name: string,
+    auto_response_rule: {
+      name?: string | null,
+      id: string
+    },
+    template_id: string,
+    from_address: {
+      api_name?: string,
+      name?: string,
+      id?: string,
+      type: string,
+      email?: string
+    },
+    email_meta?: {
+      userLookupEmailsObj: {
+      },
+      otherEmailsObj: {
+      },
+      orgEmailsArr: {
+        email_id?: string,
+        isaccessible?: boolean,
+        name?: string,
+        id?: string
+      }[]
+    }
+  } | null,
+  button_attributes?: {
+    color: string,
+    name: string
+  }[] | null,
+  notify_owner?: {
+    name?: string,
+    id?: string,
+    system_mail?: boolean | null
+  } | null,
+  type: webform | portalform,
+  form_attributes?: {
+    color: string,
+    width: number | string,
+    font_attributes: {
+      size: number | string,
+      color: string,
+      family: string
+    },
+    display_form_name?: boolean,
+    align: string
+  },
+  action_on_submit: splash_message | thank_you_message | redirect_url,
+  location_url: string[],
+  tags?: {
+    name: string,
+    id: string
+  }[] | null,
+  double_optin_enabled?: boolean | null,
+  layout: {
+    display_label?: string,
+    name?: string,
+    id?: string
+  },
+  form_fields: {
+    type: general | advanced | portal,
+    help?: {
+    } | null,
+    field?: {
+      api_name: string,
+      field_label?: string,
+      id: string
+    },
+    hidden?: boolean | null,
+    date_format?: string | null,
+    required?: boolean | null,
+    field_name?: string | null,
+    site_key?: string | null,
+    secret_key?: string | null,
+    recaptcha_label?: string | null,
+    theme?: dark | light | null,
+    privacy_value?: string | null,
+    default_value?: string | null,
+    field_info?: {
+      type: string,
+      field_label?: string
+    } | null
+  }[],
+  user_type?: {
+    name?: string | null,
+    active?: boolean | null,
+    id: string
+  },
+  assignment_rule?: {
+    name?: string,
+    id?: string
+  } | null,
+  create_contact?: boolean | null,
+  approval_request?: boolean | null,
+  name: string,
+  action_value?: string | null,
+  spam_control?: {
+    spam_possibility_threshold: number | string
+  },
+  visitor_tracking?: {
+    portal_name: string,
+    tracking_code?: string | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | Represents the status code of the API response. Example: "SUCCESS". |
+| `details` | `object \| null` | No | Represents additional details about the API response, such as the ID of the created or modified resource. |
+| `message` | `string \| null` | No | Represents the response message describing the outcome of the operation. |
+| `status` | `string \| null` | No | Represents the status of the API response. Possible values: success - The operation was successful. Example: "success". |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

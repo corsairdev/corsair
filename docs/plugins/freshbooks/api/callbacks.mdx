@@ -1,0 +1,231 @@
+---
+title: "FreshBooks API: Callbacks"
+sidebarTitle: "Callbacks"
+description: "FreshBooks API reference for Callbacks: 6 `freshbooks.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [FreshBooks API reference](/plugins/freshbooks/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`callbacks.create`
+
+Register a webhook: `callback.event` (invoice.create, or a noun like invoice for all its events) and `callback.uri`. FreshBooks then POSTs a verification code to the URI; send it back with callbacks.verify.
+
+**Risk:** `write`
+
+```ts
+await corsair.freshbooks.api.callbacks.create({
+	callback: { event: 'invoice.create', uri: 'https://example.com/hooks/freshbooks' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `callback` | `object` | Yes | The callback fields (FreshBooks wraps every body in its resource name). |
+
+<AccordionGroup>
+<Accordion title="callback full type">
+
+```text
+{
+  event?: any,
+  uri?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## delete
+
+`callbacks.delete`
+
+Delete a webhook callback. (DELETE /events/account/&#123;accountId&#125;/events/callbacks/&#123;callbackId&#125;)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.freshbooks.api.callbacks.delete({ callbackId: '2001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `callbackId` | `string \| number` | Yes | The callback id. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`callbacks.get`
+
+Read one webhook callback. (GET /events/account/&#123;accountId&#125;/events/callbacks/&#123;callbackId&#125;)
+
+**Risk:** `read`
+
+```ts
+await corsair.freshbooks.api.callbacks.get({ callbackId: '2001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `callbackId` | `string \| number` | Yes | The callback id. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`callbacks.list`
+
+List the webhook callbacks registered on the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.freshbooks.api.callbacks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `page` | `number` | No | Page number. |
+| `per_page` | `number` | No | Results per page (default 15; FreshBooks caps every page at 100). |
+| `search` | `object` | No | Search filters, sent as search[&lt;name&gt;]=&lt;value&gt;: event |
+| `sort` | `string` | No | Sort field, `<field>_asc` or `<field>_desc`. |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+{
+  event?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callbacks` | `any[] \| null` | No | — |
+| `page` | `any \| null` | No | — |
+| `pages` | `any \| null` | No | — |
+| `per_page` | `any \| null` | No | — |
+| `total` | `any \| null` | No | — |
+
+
+
+---
+
+## resendVerification
+
+`callbacks.resendVerification`
+
+Ask FreshBooks to post the verification code to the webhook URI again (also re-enables a webhook it disabled).
+
+**Risk:** `write`
+
+```ts
+await corsair.freshbooks.api.callbacks.resendVerification({ callbackId: '2001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `callbackId` | `string \| number` | Yes | The callback id. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## verify
+
+`callbacks.verify`
+
+Activate a webhook with the verifier FreshBooks posted to its URI (`callback.verifier`). The verifier is also the secret that signs every delivery.
+
+**Risk:** `write`
+
+```ts
+await corsair.freshbooks.api.callbacks.verify({
+	callbackId: '2001',
+	callback: { verifier: 'scADVVi5QuKuj5qTjVkbJNYQe7V7USpGd' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `callbackId` | `string \| number` | Yes | The callback id. |
+| `callback` | `object` | Yes | The callback fields (FreshBooks wraps every body in its resource name). |
+
+<AccordionGroup>
+<Accordion title="callback full type">
+
+```text
+{
+  callback_id?: any,
+  verifier?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+

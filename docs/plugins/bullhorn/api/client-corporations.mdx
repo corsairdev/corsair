@@ -1,0 +1,488 @@
+---
+title: "Bullhorn API: Client Corporations"
+sidebarTitle: "Client Corporations"
+description: "Bullhorn API reference for Client Corporations: 4 `bullhorn.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bullhorn API reference](/plugins/bullhorn/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`clientCorporations.create`
+
+Create a ClientCorporation and return the changed entity ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.bullhorn.api.clientCorporations.create({ name: 'Acme Staffing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `object` | No | ClientCorporation’s main address:address1address2citystatezipcountryID: options:value: 1value: 2Use the following REST call to get the list of countryIDs and labels:/meta/ClientContact?fields=address(countryID) |
+| `annualRevenue` | `number` | No | ClientCorporation’s annual revenue in millions of U.S. dollars. |
+| `billingContact` | `string` | No | Name of the person to whom bills should be sent. |
+| `billingFrequency` | `string` | No | Frequency with which bills should be sent to the ClientCorporation: for example, Weekly, Bi-Weekly, Semi-Monthly, Monthly. |
+| `billingPhone` | `string` | No | Phone number of the billing contact person. |
+| `businessSectorList` | `string` | No | Comma-separated list of BusinessSectors in which the ClientCorporation operates. See field map data for a list of possible values. |
+| `companyDescription` | `string` | No | Text description of the company. |
+| `companyURL` | `string` | No | Company’s website URL. May use http:// but not required. |
+| `competitors` | `string` | No | Company’s major competitors. |
+| `culture` | `string` | No | Text description of the corporate culture. |
+| `dateFounded` | `number` | No | Date on which the ClientCorporation was founded. |
+| `department` | `object` | No | Department in the ClientCorporation that has primary responsibility for this client (for example, a regional office). Default value is primary department of user who adds the ClientCorporation. |
+| `externalID` | `string` | No | External identifier for the record, used for migrations and back-office Integration. |
+| `feeArrangement` | `number` | No | Fee, expressed as a percentage, that this ClientCorporation will pay for each Placement. |
+| `funding` | `string` | No | Current funding status of the ClientCorporation. |
+| `industryList` | `string` | No | Comma-separated list of industries in which the company operates. See field map data for the list used by a particular company. |
+| `invoiceFormat` | `string` | No | Configurable field to be passed to a back-office system to indicate how to group invoices for this company (Per Placement, Per Billing Contact, and so forth.) |
+| `name` | `string` | No | Name of the company. |
+| `notes` | `string` | No | Free text field for entering any comments or notes about the company. |
+| `numEmployees` | `number` | No | Total number of people employed by the company. |
+| `numOffices` | `number` | No | Total number of offices for the ClientCorporation. |
+| `ownerShip` | `string` | No | Status of the ClientCorporation’s current ownership (for example, Public, Private). |
+| `parentClientCorporation` | `object` | No | ClientCorporation that is a parent of this one. |
+| `phone` | `string` | No | Main phone number for the ClientCorporation. |
+| `revenue` | `string` | No | Estimated annual revenue in millions for the company. |
+| `status` | `string` | No | Status of the business relationship with this company; for example, Prospect, Active, and so forth. |
+| `taxRate` | `number` | No | Tax rate for the company expressed in percentage: for example, 28%. Passed to a back-office system if applicable. |
+| `tickerSymbol` | `string` | No | Stock market ticker symbol for the company. |
+| `workWeekStart` | `number` | No | Day of the week on which the work week starts for this company. 1=Sunday, 2=Monday, and so forth. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  address1?: string,
+  address2?: string,
+  city?: string,
+  state?: string,
+  zip?: string,
+  countryID?: number
+}
+```
+</Accordion>
+
+<Accordion title="department full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="parentClientCorporation full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changedEntityId` | `number \| null` | No | — |
+| `changeType` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`clientCorporations.get`
+
+Fetch a ClientCorporation by ID, selecting fields listed in Bullhorn's entity reference.
+
+**Risk:** `read`
+
+```ts
+await corsair.bullhorn.api.clientCorporations.get({
+	id: 7,
+	fields: ['id', 'name'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `fields` | `(id \| address \| annualRevenue \| billingContact \| billingFrequency \| billingPhone \| businessSectorList \| childClientCorporations \| clientCorporationCertifications \| clientContacts \| companyDescription \| companyURL \| competitors \| culture \| dateAdded \| dateFounded \| dateLastModified \| department \| externalID \| feeArrangement \| funding \| industryList \| invoiceFormat \| invoiceGroups \| invoices \| leads \| name \| notes \| numEmployees \| numOffices \| owners \| ownerShip \| parentClientCorporation \| phone \| rateCards \| revenue \| requirements \| status \| taxRate \| tickerSymbol \| workWeekStart)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  address?: {
+    address1?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    countryID?: number | null
+  } | null,
+  annualRevenue?: number | null,
+  billingContact?: string | null,
+  billingFrequency?: string | null,
+  billingPhone?: string | null,
+  businessSectorList?: string | null,
+  childClientCorporations?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  clientCorporationCertifications?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  clientContacts?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  companyDescription?: string | null,
+  companyURL?: string | null,
+  competitors?: string | null,
+  culture?: string | null,
+  dateAdded?: number | null,
+  dateFounded?: number | null,
+  dateLastModified?: number | null,
+  department?: {
+    id?: number | null
+  } | null,
+  externalID?: string | null,
+  feeArrangement?: number | null,
+  funding?: string | null,
+  industryList?: string | null,
+  invoiceFormat?: string | null,
+  invoiceGroups?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  invoices?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  leads?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  name?: string | null,
+  notes?: string | null,
+  numEmployees?: number | null,
+  numOffices?: number | null,
+  owners?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  ownerShip?: string | null,
+  parentClientCorporation?: {
+    id?: number | null
+  } | null,
+  phone?: string | null,
+  rateCards?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  revenue?: string | null,
+  requirements?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  status?: string | null,
+  taxRate?: number | null,
+  tickerSymbol?: string | null,
+  workWeekStart?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`clientCorporations.list`
+
+Find clientCorporations using Bullhorn's Lucene query filter. Use count and start for additional pages.
+
+**Risk:** `read`
+
+```ts
+await corsair.bullhorn.api.clientCorporations.list({
+	query: 'id:[1 TO *]',
+	fields: ['id', 'name'],
+	count: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Bullhorn Lucene query. Confidential field names are refused. |
+| `fields` | `(id \| address \| annualRevenue \| billingContact \| billingFrequency \| billingPhone \| businessSectorList \| childClientCorporations \| clientCorporationCertifications \| clientContacts \| companyDescription \| companyURL \| competitors \| culture \| dateAdded \| dateFounded \| dateLastModified \| department \| externalID \| feeArrangement \| funding \| industryList \| invoiceFormat \| invoiceGroups \| invoices \| leads \| name \| notes \| numEmployees \| numOffices \| owners \| ownerShip \| parentClientCorporation \| phone \| rateCards \| revenue \| requirements \| status \| taxRate \| tickerSymbol \| workWeekStart)[]` | Yes | — |
+| `count` | `number` | No | — |
+| `start` | `number` | No | — |
+| `sort` | `string` | No | — |
+| `meta` | `off \| basic \| full` | No | — |
+| `privateLabelId` | `number` | No | — |
+| `showEditable` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `start` | `number \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  address?: {
+    address1?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    countryID?: number | null
+  } | null,
+  annualRevenue?: number | null,
+  billingContact?: string | null,
+  billingFrequency?: string | null,
+  billingPhone?: string | null,
+  businessSectorList?: string | null,
+  childClientCorporations?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  clientCorporationCertifications?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  clientContacts?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  companyDescription?: string | null,
+  companyURL?: string | null,
+  competitors?: string | null,
+  culture?: string | null,
+  dateAdded?: number | null,
+  dateFounded?: number | null,
+  dateLastModified?: number | null,
+  department?: {
+    id?: number | null
+  } | null,
+  externalID?: string | null,
+  feeArrangement?: number | null,
+  funding?: string | null,
+  industryList?: string | null,
+  invoiceFormat?: string | null,
+  invoiceGroups?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  invoices?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  leads?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  name?: string | null,
+  notes?: string | null,
+  numEmployees?: number | null,
+  numOffices?: number | null,
+  owners?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  ownerShip?: string | null,
+  parentClientCorporation?: {
+    id?: number | null
+  } | null,
+  phone?: string | null,
+  rateCards?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  revenue?: string | null,
+  requirements?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  status?: string | null,
+  taxRate?: number | null,
+  tickerSymbol?: string | null,
+  workWeekStart?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`clientCorporations.update`
+
+Update supplied fields on an existing ClientCorporation.
+
+**Risk:** `write`
+
+```ts
+await corsair.bullhorn.api.clientCorporations.update({ id: 7, name: 'Acme Staffing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `address` | `object` | No | ClientCorporation’s main address:address1address2citystatezipcountryID: options:value: 1value: 2Use the following REST call to get the list of countryIDs and labels:/meta/ClientContact?fields=address(countryID) |
+| `annualRevenue` | `number` | No | ClientCorporation’s annual revenue in millions of U.S. dollars. |
+| `billingContact` | `string` | No | Name of the person to whom bills should be sent. |
+| `billingFrequency` | `string` | No | Frequency with which bills should be sent to the ClientCorporation: for example, Weekly, Bi-Weekly, Semi-Monthly, Monthly. |
+| `billingPhone` | `string` | No | Phone number of the billing contact person. |
+| `businessSectorList` | `string` | No | Comma-separated list of BusinessSectors in which the ClientCorporation operates. See field map data for a list of possible values. |
+| `companyDescription` | `string` | No | Text description of the company. |
+| `companyURL` | `string` | No | Company’s website URL. May use http:// but not required. |
+| `competitors` | `string` | No | Company’s major competitors. |
+| `culture` | `string` | No | Text description of the corporate culture. |
+| `dateFounded` | `number` | No | Date on which the ClientCorporation was founded. |
+| `department` | `object` | No | Department in the ClientCorporation that has primary responsibility for this client (for example, a regional office). Default value is primary department of user who adds the ClientCorporation. |
+| `externalID` | `string` | No | External identifier for the record, used for migrations and back-office Integration. |
+| `feeArrangement` | `number` | No | Fee, expressed as a percentage, that this ClientCorporation will pay for each Placement. |
+| `funding` | `string` | No | Current funding status of the ClientCorporation. |
+| `industryList` | `string` | No | Comma-separated list of industries in which the company operates. See field map data for the list used by a particular company. |
+| `invoiceFormat` | `string` | No | Configurable field to be passed to a back-office system to indicate how to group invoices for this company (Per Placement, Per Billing Contact, and so forth.) |
+| `name` | `string` | No | Name of the company. |
+| `notes` | `string` | No | Free text field for entering any comments or notes about the company. |
+| `numEmployees` | `number` | No | Total number of people employed by the company. |
+| `numOffices` | `number` | No | Total number of offices for the ClientCorporation. |
+| `ownerShip` | `string` | No | Status of the ClientCorporation’s current ownership (for example, Public, Private). |
+| `parentClientCorporation` | `object` | No | ClientCorporation that is a parent of this one. |
+| `phone` | `string` | No | Main phone number for the ClientCorporation. |
+| `revenue` | `string` | No | Estimated annual revenue in millions for the company. |
+| `status` | `string` | No | Status of the business relationship with this company; for example, Prospect, Active, and so forth. |
+| `taxRate` | `number` | No | Tax rate for the company expressed in percentage: for example, 28%. Passed to a back-office system if applicable. |
+| `tickerSymbol` | `string` | No | Stock market ticker symbol for the company. |
+| `workWeekStart` | `number` | No | Day of the week on which the work week starts for this company. 1=Sunday, 2=Monday, and so forth. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  address1?: string,
+  address2?: string,
+  city?: string,
+  state?: string,
+  zip?: string,
+  countryID?: number
+}
+```
+</Accordion>
+
+<Accordion title="department full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="parentClientCorporation full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changedEntityId` | `number \| null` | No | — |
+| `changeType` | `string \| null` | No | — |
+
+
+
+---

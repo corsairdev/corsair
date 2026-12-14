@@ -1,0 +1,48 @@
+---
+title: "WordPress API: Search"
+sidebarTitle: "Search"
+description: "WordPress API reference for Search: 1 `wordpress.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [WordPress API reference](/plugins/wordpress/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## query
+
+`search.query`
+
+Search posts, terms or post formats across types, one page at a time: title, URL, type and subtype of each match
+
+**Risk:** `read`
+
+```ts
+await corsair.wordpress.api.search.query({ search: 'release notes', type: 'post', per_page: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `context` | `view \| embed` | No | Scope under which the request is made; determines fields present in response. |
+| `page` | `number` | No | Current page of the collection. |
+| `per_page` | `number` | No | Maximum number of items to be returned in result set. |
+| `search` | `string` | No | Limit results to those matching a string. |
+| `type` | `post \| term \| post-format` | No | Limit results to items of an object type. |
+| `subtype` | `(post \| page \| category \| post_tag \| any)[]` | No | Limit results to items of one or more object subtypes. |
+| `exclude` | `number[]` | No | Ensure result set excludes specific IDs. |
+| `include` | `number[]` | No | Limit result set to specific IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `unknown[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set when this page came back full (per_page entries), null once a page comes back short. |
+
+
+
+---
+

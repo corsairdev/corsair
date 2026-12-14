@@ -1,0 +1,206 @@
+---
+title: "BambooHR webhooks"
+sidebarTitle: "Webhooks"
+description: "BambooHR incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The BambooHR plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/bamboohr/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `employees`
+  - `created` (`employees.created`)
+  - `deleted` (`employees.deleted`)
+  - `fieldsChanged` (`employees.fieldsChanged`)
+  - `updated` (`employees.updated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Employees
+
+### Created
+
+`employees.created`
+
+BambooHR created an employee record.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timestamp` | `string \| string \| null` | No | — |
+| `data` | `Record<string, any> \| null` | No | — |
+| `type` | `employee.created` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+bamboohr({
+    webhookHooks: {
+        employees: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`employees.deleted`
+
+BambooHR deleted an employee record.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timestamp` | `string \| string \| null` | No | — |
+| `data` | `Record<string, any> \| null` | No | — |
+| `type` | `employee.deleted` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+bamboohr({
+    webhookHooks: {
+        employees: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Fields Changed
+
+`employees.fieldsChanged`
+
+BambooHR delivered a batch of field-based employee changes.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employees` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="employees full type">
+
+```text
+{
+  action: Created | Updated | Deleted,
+  timestamp?: string | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+bamboohr({
+    webhookHooks: {
+        employees: {
+            fieldsChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`employees.updated`
+
+BambooHR updated an employee record.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timestamp` | `string \| string \| null` | No | — |
+| `data` | `Record<string, any> \| null` | No | — |
+| `type` | `employee.updated` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+bamboohr({
+    webhookHooks: {
+        employees: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

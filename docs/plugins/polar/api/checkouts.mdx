@@ -1,0 +1,4416 @@
+---
+title: "Polar API: Checkouts"
+sidebarTitle: "Checkouts"
+description: "Polar API reference for Checkouts: 4 `polar.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Polar API reference](/plugins/polar/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`checkouts.create`
+
+Creates a checkout session for one or more products (or a price): the answer's url is the payment page to send the customer. Prefill customer details, set a discount, amount, success_url, return_url, metadata or embed origin. Body: trial_interval, trial_interval_count, metadata, custom_field_data, discount_id, allow_discount_codes, require_billing_address, amount, seats, min_seats, and more. Scope: checkouts:write. The url is a public payment page: whoever has it can pay at the amount, discount or trial set here.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polar.api.checkouts.create({
+	products: ['d8dd2de1-21b7-4a41-8bc3-ce909c0cfe23'],
+	customer_email: 'customer@example.com',
+	external_customer_id: 'usr_8f14e45f',
+	success_url: 'https://app.example.com/billing/success?checkout_id={CHECKOUT_ID}',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trial_interval` | `day \| week \| month \| year \| null` | No | The interval unit for the trial period. |
+| `trial_interval_count` | `number \| null` | No | The number of interval units for the trial period. |
+| `metadata` | `Record<string, string \| number \| number \| boolean>` | No | Key-value object allowing you to store additional information. The key must be a string with a maximum length of **40 characters**. The value must be either: * A string with a maximum length of **500 characters** * An integer * A floating-point number * A boolean You can store up to **50 key-value pairs**. |
+| `custom_field_data` | `Record<string, string \| number \| boolean \| string \| null>` | No | Key-value object storing custom field values. |
+| `discount_id` | `string \| null` | No | ID of the discount to apply to the checkout. |
+| `allow_discount_codes` | `boolean` | No | Whether to allow the customer to apply discount codes. If you apply a discount through `discount_id`, it'll still be applied, but the customer won't be able to change it. |
+| `require_billing_address` | `boolean` | No | Whether to require the customer to fill their full billing address, instead of just the country. Customers in the US will always be required to fill their full address, regardless of this setting. If you preset the billing address, this setting will be automatically set to `true`. |
+| `amount` | `number \| null` | No | Amount in cents, before discounts and taxes. Only useful for custom prices, it'll be ignored for fixed and free prices. |
+| `seats` | `number \| null` | No | Predefined number of seats (works with seat-based pricing only) |
+| `min_seats` | `number \| null` | No | Minimum number of seats (works with seat-based pricing only) |
+| `max_seats` | `number \| null` | No | Maximum number of seats (works with seat-based pricing only) |
+| `units` | `number \| null` | No | Predefined number of units (works with unit-based pricing only) |
+| `min_units` | `number \| null` | No | Minimum number of units (works with unit-based pricing only) |
+| `max_units` | `number \| null` | No | Maximum number of units (works with unit-based pricing only) |
+| `allow_trial` | `boolean` | No | Whether to enable the trial period for the checkout session. If `false`, the trial period will be disabled, even if the selected product has a trial configured. |
+| `customer_id` | `string \| null` | No | ID of an existing customer in the organization. The customer data will be pre-filled in the checkout form. The resulting order will be linked to this customer. |
+| `is_business_customer` | `boolean` | No | Whether the customer is a business or an individual. If `true`, the customer will be required to fill their full billing address and billing name. |
+| `external_customer_id` | `string \| null` | No | ID of the customer in your system. If a matching customer exists on Polar, the resulting order will be linked to this customer. Otherwise, a new customer will be created with this external ID set. |
+| `customer_name` | `string \| null` | No | The name of the customer. |
+| `customer_email` | `string \| null` | No | Email address of the customer. |
+| `customer_ip_address` | `string \| null` | No | — |
+| `customer_billing_name` | `string \| null` | No | — |
+| `customer_billing_address` | `object \| null` | No | — |
+| `customer_tax_id` | `string \| null` | No | — |
+| `customer_metadata` | `Record<string, string \| number \| number \| boolean>` | No | Key-value object allowing you to store additional information that'll be copied to the created customer. The key must be a string with a maximum length of **40 characters**. The value must be either: * A string with a maximum length of **500 characters** * An integer * A floating-point number * A boolean You can store up to **50 key-value pairs**. |
+| `subscription_id` | `string \| null` | No | ID of a subscription to upgrade. It must be on a free pricing. If checkout is successful, metadata set on this checkout will be copied to the subscription, and existing keys will be overwritten. |
+| `success_url` | `string \| null` | No | URL where the customer will be redirected after a successful payment.You can add the `checkout_id={CHECKOUT_ID}` query parameter to retrieve the checkout session id. |
+| `return_url` | `string \| null` | No | When set, a back button will be shown in the checkout to return to this URL. |
+| `embed_origin` | `string \| null` | No | If you plan to embed the checkout session, set this to the Origin of the embedding page. It'll allow the Polar iframe to communicate with the parent page. |
+| `locale` | `string \| null` | No | Locale of the customer, given as an IETF BCP 47 language tag, e.g. `en`, `en-US` or `en-GB-oxendict`. If `null` or unsupported, the locale will default to `en`. |
+| `currency` | `aed \| all \| amd \| aoa \| ars \| aud \| awg \| azn \| bam \| bbd \| bdt \| bif \| bmd \| bnd \| bob \| brl \| bsd \| bwp \| bzd \| cad \| cdf \| chf \| clp \| cny \| cop \| crc \| cve \| czk \| djf \| dkk \| dop \| dzd \| egp \| etb \| eur \| fjd \| fkp \| gbp \| gel \| gip \| gmd \| gnf \| gtq \| gyd \| hkd \| hnl \| htg \| huf \| idr \| ils \| inr \| isk \| jmd \| jpy \| kes \| kgs \| khr \| kmf \| krw \| kyd \| kzt \| lak \| lkr \| lrd \| lsl \| mad \| mdl \| mga \| mkd \| mnt \| mop \| mur \| mvr \| mwk \| mxn \| myr \| mzn \| nad \| ngn \| nio \| nok \| npr \| nzd \| pab \| pen \| pgk \| php \| pkr \| pln \| pyg \| qar \| ron \| rsd \| rwf \| sar \| sbd \| scr \| sek \| sgd \| shp \| sos \| srd \| szl \| thb \| tjs \| top \| try \| ttd \| twd \| tzs \| uah \| ugx \| usd \| uyu \| uzs \| vnd \| vuv \| wst \| xaf \| xcd \| xcg \| xof \| xpf \| yer \| zar \| zmw \| null` | No | — |
+| `products` | `string[]` | Yes | List of product IDs available to select at that checkout. The first one will be selected by default. |
+| `prices` | `object \| null` | No | Optional mapping of product IDs to a list of ad-hoc prices to create for that product. If not set, catalog prices of the product will be used. |
+
+<AccordionGroup>
+<Accordion title="customer_billing_address full type">
+
+```text
+{
+  line1?: string | null,
+  line2?: string | null,
+  postal_code?: string | null,
+  city?: string | null,
+  state?: string | null,
+  country: AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MF | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RW | SA | SB | SC | SD | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | SS | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW
+} | null
+```
+</Accordion>
+
+<Accordion title="prices full type">
+
+```text
+Record<string, (
+  {
+    amount_type: fixed,
+    price_currency?: aed | all | amd | aoa | ars | aud | awg | azn | bam | bbd | bdt | bif | bmd | bnd | bob | brl | bsd | bwp | bzd | cad | cdf | chf | clp | cny | cop | crc | cve | czk | djf | dkk | dop | dzd | egp | etb | eur | fjd | fkp | gbp | gel | gip | gmd | gnf | gtq | gyd | hkd | hnl | htg | huf | idr | ils | inr | isk | jmd | jpy | kes | kgs | khr | kmf | krw | kyd | kzt | lak | lkr | lrd | lsl | mad | mdl | mga | mkd | mnt | mop | mur | mvr | mwk | mxn | myr | mzn | nad | ngn | nio | nok | npr | nzd | pab | pen | pgk | php | pkr | pln | pyg | qar | ron | rsd | rwf | sar | sbd | scr | sek | sgd | shp | sos | srd | szl | thb | tjs | top | try | ttd | twd | tzs | uah | ugx | usd | uyu | uzs | vnd | vuv | wst | xaf | xcd | xcg | xof | xpf | yer | zar | zmw,
+    tax_behavior?: location | inclusive | exclusive | null,
+    price_amount: number
+  } | {
+    amount_type: custom,
+    price_currency?: aed | all | amd | aoa | ars | aud | awg | azn | bam | bbd | bdt | bif | bmd | bnd | bob | brl | bsd | bwp | bzd | cad | cdf | chf | clp | cny | cop | crc | cve | czk | djf | dkk | dop | dzd | egp | etb | eur | fjd | fkp | gbp | gel | gip | gmd | gnf | gtq | gyd | hkd | hnl | htg | huf | idr | ils | inr | isk | jmd | jpy | kes | kgs | khr | kmf | krw | kyd | kzt | lak | lkr | lrd | lsl | mad | mdl | mga | mkd | mnt | mop | mur | mvr | mwk | mxn | myr | mzn | nad | ngn | nio | nok | npr | nzd | pab | pen | pgk | php | pkr | pln | pyg | qar | ron | rsd | rwf | sar | sbd | scr | sek | sgd | shp | sos | srd | szl | thb | tjs | top | try | ttd | twd | tzs | uah | ugx | usd | uyu | uzs | vnd | vuv | wst | xaf | xcd | xcg | xof | xpf | yer | zar | zmw,
+    tax_behavior?: location | inclusive | exclusive | null,
+    minimum_amount?: number,
+    maximum_amount?: number | null,
+    preset_amount?: number | null
+  } | {
+    amount_type: seat_based,
+    price_currency?: aed | all | amd | aoa | ars | aud | awg | azn | bam | bbd | bdt | bif | bmd | bnd | bob | brl | bsd | bwp | bzd | cad | cdf | chf | clp | cny | cop | crc | cve | czk | djf | dkk | dop | dzd | egp | etb | eur | fjd | fkp | gbp | gel | gip | gmd | gnf | gtq | gyd | hkd | hnl | htg | huf | idr | ils | inr | isk | jmd | jpy | kes | kgs | khr | kmf | krw | kyd | kzt | lak | lkr | lrd | lsl | mad | mdl | mga | mkd | mnt | mop | mur | mvr | mwk | mxn | myr | mzn | nad | ngn | nio | nok | npr | nzd | pab | pen | pgk | php | pkr | pln | pyg | qar | ron | rsd | rwf | sar | sbd | scr | sek | sgd | shp | sos | srd | szl | thb | tjs | top | try | ttd | twd | tzs | uah | ugx | usd | uyu | uzs | vnd | vuv | wst | xaf | xcd | xcg | xof | xpf | yer | zar | zmw,
+    tax_behavior?: location | inclusive | exclusive | null,
+    seat_tiers: {
+      seat_tier_type?: volume | graduated,
+      tiers: {
+        min_seats: number,
+        max_seats?: number | null,
+        price_per_seat: number
+      }[]
+    }
+  } | {
+    amount_type: unit_based,
+    price_currency?: aed | all | amd | aoa | ars | aud | awg | azn | bam | bbd | bdt | bif | bmd | bnd | bob | brl | bsd | bwp | bzd | cad | cdf | chf | clp | cny | cop | crc | cve | czk | djf | dkk | dop | dzd | egp | etb | eur | fjd | fkp | gbp | gel | gip | gmd | gnf | gtq | gyd | hkd | hnl | htg | huf | idr | ils | inr | isk | jmd | jpy | kes | kgs | khr | kmf | krw | kyd | kzt | lak | lkr | lrd | lsl | mad | mdl | mga | mkd | mnt | mop | mur | mvr | mwk | mxn | myr | mzn | nad | ngn | nio | nok | npr | nzd | pab | pen | pgk | php | pkr | pln | pyg | qar | ron | rsd | rwf | sar | sbd | scr | sek | sgd | shp | sos | srd | szl | thb | tjs | top | try | ttd | twd | tzs | uah | ugx | usd | uyu | uzs | vnd | vuv | wst | xaf | xcd | xcg | xof | xpf | yer | zar | zmw,
+    tax_behavior?: location | inclusive | exclusive | null,
+    tiers: {
+      type: volume | graduated,
+      tiers: {
+        bound?: number | null,
+        unit_amount: number | string
+      }[]
+    },
+    minimum_units?: number | null,
+    unit_label?: Record<string, Record<string, string>> | null
+  } | {
+    amount_type: metered_unit,
+    price_currency?: aed | all | amd | aoa | ars | aud | awg | azn | bam | bbd | bdt | bif | bmd | bnd | bob | brl | bsd | bwp | bzd | cad | cdf | chf | clp | cny | cop | crc | cve | czk | djf | dkk | dop | dzd | egp | etb | eur | fjd | fkp | gbp | gel | gip | gmd | gnf | gtq | gyd | hkd | hnl | htg | huf | idr | ils | inr | isk | jmd | jpy | kes | kgs | khr | kmf | krw | kyd | kzt | lak | lkr | lrd | lsl | mad | mdl | mga | mkd | mnt | mop | mur | mvr | mwk | mxn | myr | mzn | nad | ngn | nio | nok | npr | nzd | pab | pen | pgk | php | pkr | pln | pyg | qar | ron | rsd | rwf | sar | sbd | scr | sek | sgd | shp | sos | srd | szl | thb | tjs | top | try | ttd | twd | tzs | uah | ugx | usd | uyu | uzs | vnd | vuv | wst | xaf | xcd | xcg | xof | xpf | yer | zar | zmw,
+    tax_behavior?: location | inclusive | exclusive | null,
+    meter_id: string,
+    unit_amount: number | string,
+    cap_amount?: number | null
+  } | {
+    amount_type: metered_tiers,
+    price_currency?: aed | all | amd | aoa | ars | aud | awg | azn | bam | bbd | bdt | bif | bmd | bnd | bob | brl | bsd | bwp | bzd | cad | cdf | chf | clp | cny | cop | crc | cve | czk | djf | dkk | dop | dzd | egp | etb | eur | fjd | fkp | gbp | gel | gip | gmd | gnf | gtq | gyd | hkd | hnl | htg | huf | idr | ils | inr | isk | jmd | jpy | kes | kgs | khr | kmf | krw | kyd | kzt | lak | lkr | lrd | lsl | mad | mdl | mga | mkd | mnt | mop | mur | mvr | mwk | mxn | myr | mzn | nad | ngn | nio | nok | npr | nzd | pab | pen | pgk | php | pkr | pln | pyg | qar | ron | rsd | rwf | sar | sbd | scr | sek | sgd | shp | sos | srd | szl | thb | tjs | top | try | ttd | twd | tzs | uah | ugx | usd | uyu | uzs | vnd | vuv | wst | xaf | xcd | xcg | xof | xpf | yer | zar | zmw,
+    tax_behavior?: location | inclusive | exclusive | null,
+    meter_id: string,
+    tiers: {
+      type: volume | graduated,
+      tiers: {
+        bound?: number | null,
+        unit_amount: number | string
+      }[]
+    },
+    cap_amount?: number | null
+  }
+)[]> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the object. |
+| `created_at` | `string \| null` | No | Creation timestamp of the object. |
+| `modified_at` | `string \| null \| null` | No | Last modification timestamp of the object. |
+| `custom_field_data` | `Record<string, string \| number \| boolean \| string \| null> \| null` | No | Key-value object storing custom field values. |
+| `payment_processor` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `url` | `string \| null` | No | URL where the customer can access the checkout session. |
+| `expires_at` | `string \| null` | No | Expiration date and time of the checkout session. |
+| `success_url` | `string \| null` | No | URL where the customer will be redirected after a successful payment. |
+| `return_url` | `string \| null \| null` | No | When set, a back button will be shown in the checkout to return to this URL. |
+| `embed_origin` | `string \| null \| null` | No | When checkout is embedded, represents the Origin of the page embedding the checkout. Used as a security measure to send messages only to the embedding page. |
+| `amount` | `number \| null` | No | Amount in cents, before discounts and taxes. |
+| `seats` | `number \| null \| null` | No | Predefined number of seats (works with seat-based pricing only) |
+| `min_seats` | `number \| null \| null` | No | Minimum number of seats (works with seat-based pricing only) |
+| `max_seats` | `number \| null \| null` | No | Maximum number of seats (works with seat-based pricing only) |
+| `units` | `number \| null \| null` | No | Predefined number of units (works with unit-based pricing only) |
+| `min_units` | `number \| null \| null` | No | Minimum number of units (works with unit-based pricing only) |
+| `max_units` | `number \| null \| null` | No | Maximum number of units (works with unit-based pricing only) |
+| `discount_amount` | `number \| null` | No | Discount amount in cents. |
+| `net_amount` | `number \| null` | No | Amount in cents, after discounts but before taxes. |
+| `tax_amount` | `number \| null \| null` | No | Sales tax amount in cents. If `null`, it means there is no enough information yet to calculate it. |
+| `tax_behavior` | `string \| null \| null` | No | Tax behavior of the checkout. `inclusive` means the price includes tax, `exclusive` means tax is added on top. If `null`, tax is not yet calculated. |
+| `total_amount` | `number \| null` | No | Amount in cents, after discounts and taxes. |
+| `currency` | `string \| null` | No | Currency code of the checkout session. |
+| `allow_trial` | `boolean \| null \| null` | No | Whether to enable the trial period for the checkout session. If `false`, the trial period will be disabled, even if the selected product has a trial configured. |
+| `active_trial_interval` | `string \| null \| null` | No | Interval unit of the trial period, if any. This value is either set from the checkout, if `trial_interval` is set, or from the selected product. |
+| `active_trial_interval_count` | `number \| null \| null` | No | Number of interval units of the trial period, if any. This value is either set from the checkout, if `trial_interval_count` is set, or from the selected product. |
+| `trial_end` | `string \| null \| null` | No | End date and time of the trial period, if any. |
+| `organization_id` | `string \| null` | No | ID of the organization owning the checkout session. |
+| `product_id` | `string \| null \| null` | No | ID of the product to checkout. |
+| `product_price_id` | `string \| null \| null` | No | ID of the product price to checkout. |
+| `discount_id` | `string \| null \| null` | No | ID of the discount applied to the checkout. |
+| `allow_discount_codes` | `boolean \| null` | No | Whether to allow the customer to apply discount codes. If you apply a discount through `discount_id`, it'll still be applied, but the customer won't be able to change it. |
+| `require_billing_address` | `boolean \| null` | No | Whether to require the customer to fill their full billing address, instead of just the country. Customers in the US will always be required to fill their full address, regardless of this setting. If you preset the billing address, this setting will be automatically set to `true`. |
+| `is_discount_applicable` | `boolean \| null` | No | Whether the discount is applicable to the checkout. Typically, free and custom prices are not discountable. |
+| `is_free_product_price` | `boolean \| null` | No | Whether the product price is free, regardless of discounts. |
+| `is_payment_required` | `boolean \| null` | No | Whether the checkout requires payment, e.g. in case of free products or discounts that cover the total amount. |
+| `is_payment_setup_required` | `boolean \| null` | No | Whether the checkout requires setting up a payment method, regardless of the amount, e.g. subscriptions that have first free cycles. |
+| `is_payment_form_required` | `boolean \| null` | No | Whether the checkout requires a payment form, whether because of a payment or payment method setup. |
+| `customer_id` | `string \| null \| null` | No | — |
+| `is_business_customer` | `boolean \| null` | No | Whether the customer is a business or an individual. If `true`, the customer will be required to fill their full billing address and billing name. |
+| `customer_name` | `string \| null \| null` | No | Name of the customer. |
+| `customer_email` | `string \| null \| null` | No | Email address of the customer. |
+| `customer_ip_address` | `string \| null \| null` | No | — |
+| `customer_billing_name` | `string \| null \| null` | No | — |
+| `customer_billing_address` | `object \| null` | No | — |
+| `customer_tax_id` | `string \| null \| null` | No | — |
+| `locale` | `string \| null \| null` | No | — |
+| `payment_method_type` | `string \| null \| null` | No | Payment method type selected by the customer in the checkout form, e.g. `card`, `apple_pay` or `upi`. |
+| `payment_processor_metadata` | `Record<string, string> \| null` | No | — |
+| `billing_address_fields` | `object \| null` | No | — |
+| `trial_interval` | `string \| null \| null` | No | The interval unit for the trial period. |
+| `trial_interval_count` | `number \| null \| null` | No | The number of interval units for the trial period. |
+| `metadata` | `Record<string, string \| number \| number \| boolean> \| null` | No | — |
+| `external_customer_id` | `string \| null \| null` | No | ID of the customer in your system. If a matching customer exists on Polar, the resulting order will be linked to this customer. Otherwise, a new customer will be created with this external ID set. |
+| `products` | `object[] \| null` | No | List of products available to select. |
+| `product` | `object \| null` | No | Product selected to checkout. |
+| `product_price` | `object \| null` | No | Price of the selected product. |
+| `prices` | `object \| null` | No | Mapping of product IDs to their list of prices. |
+| `discount` | `object \| null` | No | — |
+| `subscription_id` | `string \| null \| null` | No | — |
+| `attached_custom_fields` | `object[] \| null` | No | — |
+| `customer_metadata` | `Record<string, string \| number \| boolean> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customer_billing_address full type">
+
+```text
+{
+  line1?: string | null | null,
+  line2?: string | null | null,
+  postal_code?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  country?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="billing_address_fields full type">
+
+```text
+{
+  country?: string | null,
+  state?: string | null,
+  city?: string | null,
+  postal_code?: string | null,
+  line1?: string | null,
+  line2?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  trial_interval?: string | null | null,
+  trial_interval_count?: number | null | null,
+  name?: string | null,
+  description?: string | null | null,
+  visibility?: string | null,
+  recurring_interval?: string | null | null,
+  recurring_interval_count?: number | null | null,
+  meter_interval?: string | null | null,
+  meter_interval_count?: number | null | null,
+  is_recurring?: boolean | null,
+  is_archived?: boolean | null,
+  organization_id?: string | null,
+  prices?: (
+    {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      type?: string | null,
+      recurring_interval?: string | null,
+      price_amount?: number | null,
+      legacy?: boolean | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      type?: string | null,
+      recurring_interval?: string | null,
+      minimum_amount?: number | null,
+      maximum_amount?: number | null | null,
+      preset_amount?: number | null | null,
+      legacy?: boolean | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      price_amount?: number | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      minimum_amount?: number | null,
+      maximum_amount?: number | null | null,
+      preset_amount?: number | null | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      seat_tiers?: {
+        seat_tier_type?: string | null,
+        tiers?: {
+          min_seats?: number | null,
+          max_seats?: number | null | null,
+          price_per_seat?: number | null
+        }[] | null,
+        minimum_seats?: number | null,
+        maximum_seats?: number | null | null
+      } | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      tiers?: {
+        type?: string | null,
+        tiers?: {
+          bound?: number | null | null,
+          unit_amount?: string | null
+        }[] | null
+      } | null,
+      minimum_units?: number | null | null,
+      unit_label?: Record<string, Record<string, string>> | null | null,
+      maximum_units?: number | null | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      cap_amount?: number | null | null,
+      meter_id?: string | null,
+      meter?: {
+        id?: string | null,
+        name?: string | null,
+        unit?: string | null,
+        custom_label?: string | null | null,
+        custom_multiplier?: number | null | null
+      } | null,
+      unit_amount?: string | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      cap_amount?: number | null | null,
+      meter_id?: string | null,
+      meter?: {
+        id?: string | null,
+        name?: string | null,
+        unit?: string | null,
+        custom_label?: string | null | null,
+        custom_multiplier?: number | null | null
+      } | null,
+      tiers?: {
+        type?: string | null,
+        tiers?: {
+          bound?: number | null | null,
+          unit_amount?: string | null
+        }[] | null
+      } | null
+    }
+  )[] | null,
+  benefits?: (
+    {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null
+    } | {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null
+    } | {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null
+    } | {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null
+    } | {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null
+    } | {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null
+    } | {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null
+    } | {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null,
+      properties?: {
+        units?: number | null,
+        meter_id?: string | null
+      } | null
+    }
+  )[] | null,
+  medias?: {
+    id?: string | null,
+    organization_id?: string | null,
+    name?: string | null,
+    path?: string | null,
+    mime_type?: string | null,
+    size?: number | null,
+    storage_version?: string | null | null,
+    checksum_etag?: string | null | null,
+    checksum_sha256_base64?: string | null | null,
+    checksum_sha256_hex?: string | null | null,
+    last_modified_at?: string | null | null,
+    version?: string | null | null,
+    service?: string | null,
+    is_uploaded?: boolean | null,
+    created_at?: string | null,
+    size_readable?: string | null,
+    public_url?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="product full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  trial_interval?: string | null | null,
+  trial_interval_count?: number | null | null,
+  name?: string | null,
+  description?: string | null | null,
+  visibility?: string | null,
+  recurring_interval?: string | null | null,
+  recurring_interval_count?: number | null | null,
+  meter_interval?: string | null | null,
+  meter_interval_count?: number | null | null,
+  is_recurring?: boolean | null,
+  is_archived?: boolean | null,
+  organization_id?: string | null,
+  prices?: (
+    {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      type?: string | null,
+      recurring_interval?: string | null,
+      price_amount?: number | null,
+      legacy?: boolean | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      type?: string | null,
+      recurring_interval?: string | null,
+      minimum_amount?: number | null,
+      maximum_amount?: number | null | null,
+      preset_amount?: number | null | null,
+      legacy?: boolean | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      price_amount?: number | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      minimum_amount?: number | null,
+      maximum_amount?: number | null | null,
+      preset_amount?: number | null | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      seat_tiers?: {
+        seat_tier_type?: string | null,
+        tiers?: {
+          min_seats?: number | null,
+          max_seats?: number | null | null,
+          price_per_seat?: number | null
+        }[] | null,
+        minimum_seats?: number | null,
+        maximum_seats?: number | null | null
+      } | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      tiers?: {
+        type?: string | null,
+        tiers?: {
+          bound?: number | null | null,
+          unit_amount?: string | null
+        }[] | null
+      } | null,
+      minimum_units?: number | null | null,
+      unit_label?: Record<string, Record<string, string>> | null | null,
+      maximum_units?: number | null | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      cap_amount?: number | null | null,
+      meter_id?: string | null,
+      meter?: {
+        id?: string | null,
+        name?: string | null,
+        unit?: string | null,
+        custom_label?: string | null | null,
+        custom_multiplier?: number | null | null
+      } | null,
+      unit_amount?: string | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      cap_amount?: number | null | null,
+      meter_id?: string | null,
+      meter?: {
+        id?: string | null,
+        name?: string | null,
+        unit?: string | null,
+        custom_label?: string | null | null,
+        custom_multiplier?: number | null | null
+      } | null,
+      tiers?: {
+        type?: string | null,
+        tiers?: {
+          bound?: number | null | null,
+          unit_amount?: string | null
+        }[] | null
+      } | null
+    }
+  )[] | null,
+  benefits?: (
+    {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null
+    } | {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null
+    } | {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null
+    } | {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null
+    } | {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null
+    } | {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null
+    } | {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null
+    } | {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null,
+      properties?: {
+        units?: number | null,
+        meter_id?: string | null
+      } | null
+    }
+  )[] | null,
+  medias?: {
+    id?: string | null,
+    organization_id?: string | null,
+    name?: string | null,
+    path?: string | null,
+    mime_type?: string | null,
+    size?: number | null,
+    storage_version?: string | null | null,
+    checksum_etag?: string | null | null,
+    checksum_sha256_base64?: string | null | null,
+    checksum_sha256_hex?: string | null | null,
+    last_modified_at?: string | null | null,
+    version?: string | null | null,
+    service?: string | null,
+    is_uploaded?: boolean | null,
+    created_at?: string | null,
+    size_readable?: string | null,
+    public_url?: string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="product_price full type">
+
+```text
+{
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  source?: string | null,
+  amount_type?: string | null,
+  price_currency?: string | null,
+  tax_behavior?: string | null | null,
+  is_archived?: boolean | null,
+  product_id?: string | null,
+  type?: string | null,
+  recurring_interval?: string | null,
+  price_amount?: number | null,
+  legacy?: boolean | null
+} | {
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  source?: string | null,
+  amount_type?: string | null,
+  price_currency?: string | null,
+  tax_behavior?: string | null | null,
+  is_archived?: boolean | null,
+  product_id?: string | null,
+  type?: string | null,
+  recurring_interval?: string | null,
+  minimum_amount?: number | null,
+  maximum_amount?: number | null | null,
+  preset_amount?: number | null | null,
+  legacy?: boolean | null
+} | {
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  source?: string | null,
+  amount_type?: string | null,
+  price_currency?: string | null,
+  tax_behavior?: string | null | null,
+  is_archived?: boolean | null,
+  product_id?: string | null,
+  price_amount?: number | null
+} | {
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  source?: string | null,
+  amount_type?: string | null,
+  price_currency?: string | null,
+  tax_behavior?: string | null | null,
+  is_archived?: boolean | null,
+  product_id?: string | null,
+  minimum_amount?: number | null,
+  maximum_amount?: number | null | null,
+  preset_amount?: number | null | null
+} | {
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  source?: string | null,
+  amount_type?: string | null,
+  price_currency?: string | null,
+  tax_behavior?: string | null | null,
+  is_archived?: boolean | null,
+  product_id?: string | null,
+  seat_tiers?: {
+    seat_tier_type?: string | null,
+    tiers?: {
+      min_seats?: number | null,
+      max_seats?: number | null | null,
+      price_per_seat?: number | null
+    }[] | null,
+    minimum_seats?: number | null,
+    maximum_seats?: number | null | null
+  } | null
+} | {
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  source?: string | null,
+  amount_type?: string | null,
+  price_currency?: string | null,
+  tax_behavior?: string | null | null,
+  is_archived?: boolean | null,
+  product_id?: string | null,
+  tiers?: {
+    type?: string | null,
+    tiers?: {
+      bound?: number | null | null,
+      unit_amount?: string | null
+    }[] | null
+  } | null,
+  minimum_units?: number | null | null,
+  unit_label?: Record<string, Record<string, string>> | null | null,
+  maximum_units?: number | null | null
+} | {
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  source?: string | null,
+  amount_type?: string | null,
+  price_currency?: string | null,
+  tax_behavior?: string | null | null,
+  is_archived?: boolean | null,
+  product_id?: string | null,
+  cap_amount?: number | null | null,
+  meter_id?: string | null,
+  meter?: {
+    id?: string | null,
+    name?: string | null,
+    unit?: string | null,
+    custom_label?: string | null | null,
+    custom_multiplier?: number | null | null
+  } | null,
+  unit_amount?: string | null
+} | {
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  source?: string | null,
+  amount_type?: string | null,
+  price_currency?: string | null,
+  tax_behavior?: string | null | null,
+  is_archived?: boolean | null,
+  product_id?: string | null,
+  cap_amount?: number | null | null,
+  meter_id?: string | null,
+  meter?: {
+    id?: string | null,
+    name?: string | null,
+    unit?: string | null,
+    custom_label?: string | null | null,
+    custom_multiplier?: number | null | null
+  } | null,
+  tiers?: {
+    type?: string | null,
+    tiers?: {
+      bound?: number | null | null,
+      unit_amount?: string | null
+    }[] | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="prices full type">
+
+```text
+Record<string, (
+  {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    source?: string | null,
+    amount_type?: string | null,
+    price_currency?: string | null,
+    tax_behavior?: string | null | null,
+    is_archived?: boolean | null,
+    product_id?: string | null,
+    type?: string | null,
+    recurring_interval?: string | null,
+    price_amount?: number | null,
+    legacy?: boolean | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    source?: string | null,
+    amount_type?: string | null,
+    price_currency?: string | null,
+    tax_behavior?: string | null | null,
+    is_archived?: boolean | null,
+    product_id?: string | null,
+    type?: string | null,
+    recurring_interval?: string | null,
+    minimum_amount?: number | null,
+    maximum_amount?: number | null | null,
+    preset_amount?: number | null | null,
+    legacy?: boolean | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    source?: string | null,
+    amount_type?: string | null,
+    price_currency?: string | null,
+    tax_behavior?: string | null | null,
+    is_archived?: boolean | null,
+    product_id?: string | null,
+    price_amount?: number | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    source?: string | null,
+    amount_type?: string | null,
+    price_currency?: string | null,
+    tax_behavior?: string | null | null,
+    is_archived?: boolean | null,
+    product_id?: string | null,
+    minimum_amount?: number | null,
+    maximum_amount?: number | null | null,
+    preset_amount?: number | null | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    source?: string | null,
+    amount_type?: string | null,
+    price_currency?: string | null,
+    tax_behavior?: string | null | null,
+    is_archived?: boolean | null,
+    product_id?: string | null,
+    seat_tiers?: {
+      seat_tier_type?: string | null,
+      tiers?: {
+        min_seats?: number | null,
+        max_seats?: number | null | null,
+        price_per_seat?: number | null
+      }[] | null,
+      minimum_seats?: number | null,
+      maximum_seats?: number | null | null
+    } | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    source?: string | null,
+    amount_type?: string | null,
+    price_currency?: string | null,
+    tax_behavior?: string | null | null,
+    is_archived?: boolean | null,
+    product_id?: string | null,
+    tiers?: {
+      type?: string | null,
+      tiers?: {
+        bound?: number | null | null,
+        unit_amount?: string | null
+      }[] | null
+    } | null,
+    minimum_units?: number | null | null,
+    unit_label?: Record<string, Record<string, string>> | null | null,
+    maximum_units?: number | null | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    source?: string | null,
+    amount_type?: string | null,
+    price_currency?: string | null,
+    tax_behavior?: string | null | null,
+    is_archived?: boolean | null,
+    product_id?: string | null,
+    cap_amount?: number | null | null,
+    meter_id?: string | null,
+    meter?: {
+      id?: string | null,
+      name?: string | null,
+      unit?: string | null,
+      custom_label?: string | null | null,
+      custom_multiplier?: number | null | null
+    } | null,
+    unit_amount?: string | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    source?: string | null,
+    amount_type?: string | null,
+    price_currency?: string | null,
+    tax_behavior?: string | null | null,
+    is_archived?: boolean | null,
+    product_id?: string | null,
+    cap_amount?: number | null | null,
+    meter_id?: string | null,
+    meter?: {
+      id?: string | null,
+      name?: string | null,
+      unit?: string | null,
+      custom_label?: string | null | null,
+      custom_multiplier?: number | null | null
+    } | null,
+    tiers?: {
+      type?: string | null,
+      tiers?: {
+        bound?: number | null | null,
+        unit_amount?: string | null
+      }[] | null
+    } | null
+  }
+)[]> | null | null
+```
+</Accordion>
+
+<Accordion title="discount full type">
+
+```text
+{
+  duration?: string | null,
+  type?: string | null,
+  amount?: number | null,
+  currency?: string | null,
+  amounts?: Record<string, number> | null,
+  id?: string | null,
+  name?: string | null,
+  code?: string | null | null
+} | {
+  duration?: string | null,
+  duration_in_months?: number | null,
+  type?: string | null,
+  amount?: number | null,
+  currency?: string | null,
+  amounts?: Record<string, number> | null,
+  id?: string | null,
+  name?: string | null,
+  code?: string | null | null
+} | {
+  duration?: string | null,
+  type?: string | null,
+  basis_points?: number | null,
+  id?: string | null,
+  name?: string | null,
+  code?: string | null | null
+} | {
+  duration?: string | null,
+  duration_in_months?: number | null,
+  type?: string | null,
+  basis_points?: number | null,
+  id?: string | null,
+  name?: string | null,
+  code?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="attached_custom_fields full type">
+
+```text
+{
+  custom_field_id?: string | null,
+  custom_field?: {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    type?: string | null,
+    slug?: string | null,
+    name?: string | null,
+    organization_id?: string | null,
+    properties?: {
+      form_label?: string | null,
+      form_help_text?: string | null,
+      form_placeholder?: string | null,
+      textarea?: boolean | null,
+      min_length?: number | null,
+      max_length?: number | null
+    } | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    type?: string | null,
+    slug?: string | null,
+    name?: string | null,
+    organization_id?: string | null,
+    properties?: {
+      form_label?: string | null,
+      form_help_text?: string | null,
+      form_placeholder?: string | null,
+      ge?: number | null,
+      le?: number | null
+    } | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    type?: string | null,
+    slug?: string | null,
+    name?: string | null,
+    organization_id?: string | null,
+    properties?: {
+      form_label?: string | null,
+      form_help_text?: string | null,
+      form_placeholder?: string | null,
+      ge?: number | null,
+      le?: number | null
+    } | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    type?: string | null,
+    slug?: string | null,
+    name?: string | null,
+    organization_id?: string | null,
+    properties?: {
+      form_label?: string | null,
+      form_help_text?: string | null,
+      form_placeholder?: string | null
+    } | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    type?: string | null,
+    slug?: string | null,
+    name?: string | null,
+    organization_id?: string | null,
+    properties?: {
+      form_label?: string | null,
+      form_help_text?: string | null,
+      form_placeholder?: string | null,
+      options?: {
+        value?: string | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null,
+  order?: number | null,
+  required?: boolean | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`checkouts.get`
+
+Get a checkout session by ID. Returns id, created_at, modified_at, custom_field_data, payment_processor, status, url, expires_at, success_url, return_url, embed_origin, amount…. Scope: checkouts:read or checkouts:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.polar.api.checkouts.get({ id: '2c4e6a8b-0d1f-4e3a-b5c7-9d1e3f5a7b24' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The checkout session ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the object. |
+| `created_at` | `string \| null` | No | Creation timestamp of the object. |
+| `modified_at` | `string \| null \| null` | No | Last modification timestamp of the object. |
+| `custom_field_data` | `Record<string, string \| number \| boolean \| string \| null> \| null` | No | Key-value object storing custom field values. |
+| `payment_processor` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `url` | `string \| null` | No | URL where the customer can access the checkout session. |
+| `expires_at` | `string \| null` | No | Expiration date and time of the checkout session. |
+| `success_url` | `string \| null` | No | URL where the customer will be redirected after a successful payment. |
+| `return_url` | `string \| null \| null` | No | When set, a back button will be shown in the checkout to return to this URL. |
+| `embed_origin` | `string \| null \| null` | No | When checkout is embedded, represents the Origin of the page embedding the checkout. Used as a security measure to send messages only to the embedding page. |
+| `amount` | `number \| null` | No | Amount in cents, before discounts and taxes. |
+| `seats` | `number \| null \| null` | No | Predefined number of seats (works with seat-based pricing only) |
+| `min_seats` | `number \| null \| null` | No | Minimum number of seats (works with seat-based pricing only) |
+| `max_seats` | `number \| null \| null` | No | Maximum number of seats (works with seat-based pricing only) |
+| `units` | `number \| null \| null` | No | Predefined number of units (works with unit-based pricing only) |
+| `min_units` | `number \| null \| null` | No | Minimum number of units (works with unit-based pricing only) |
+| `max_units` | `number \| null \| null` | No | Maximum number of units (works with unit-based pricing only) |
+| `discount_amount` | `number \| null` | No | Discount amount in cents. |
+| `net_amount` | `number \| null` | No | Amount in cents, after discounts but before taxes. |
+| `tax_amount` | `number \| null \| null` | No | Sales tax amount in cents. If `null`, it means there is no enough information yet to calculate it. |
+| `tax_behavior` | `string \| null \| null` | No | Tax behavior of the checkout. `inclusive` means the price includes tax, `exclusive` means tax is added on top. If `null`, tax is not yet calculated. |
+| `total_amount` | `number \| null` | No | Amount in cents, after discounts and taxes. |
+| `currency` | `string \| null` | No | Currency code of the checkout session. |
+| `allow_trial` | `boolean \| null \| null` | No | Whether to enable the trial period for the checkout session. If `false`, the trial period will be disabled, even if the selected product has a trial configured. |
+| `active_trial_interval` | `string \| null \| null` | No | Interval unit of the trial period, if any. This value is either set from the checkout, if `trial_interval` is set, or from the selected product. |
+| `active_trial_interval_count` | `number \| null \| null` | No | Number of interval units of the trial period, if any. This value is either set from the checkout, if `trial_interval_count` is set, or from the selected product. |
+| `trial_end` | `string \| null \| null` | No | End date and time of the trial period, if any. |
+| `organization_id` | `string \| null` | No | ID of the organization owning the checkout session. |
+| `product_id` | `string \| null \| null` | No | ID of the product to checkout. |
+| `product_price_id` | `string \| null \| null` | No | ID of the product price to checkout. |
+| `discount_id` | `string \| null \| null` | No | ID of the discount applied to the checkout. |
+| `allow_discount_codes` | `boolean \| null` | No | Whether to allow the customer to apply discount codes. If you apply a discount through `discount_id`, it'll still be applied, but the customer won't be able to change it. |
+| `require_billing_address` | `boolean \| null` | No | Whether to require the customer to fill their full billing address, instead of just the country. Customers in the US will always be required to fill their full address, regardless of this setting. If you preset the billing address, this setting will be automatically set to `true`. |
+| `is_discount_applicable` | `boolean \| null` | No | Whether the discount is applicable to the checkout. Typically, free and custom prices are not discountable. |
+| `is_free_product_price` | `boolean \| null` | No | Whether the product price is free, regardless of discounts. |
+| `is_payment_required` | `boolean \| null` | No | Whether the checkout requires payment, e.g. in case of free products or discounts that cover the total amount. |
+| `is_payment_setup_required` | `boolean \| null` | No | Whether the checkout requires setting up a payment method, regardless of the amount, e.g. subscriptions that have first free cycles. |
+| `is_payment_form_required` | `boolean \| null` | No | Whether the checkout requires a payment form, whether because of a payment or payment method setup. |
+| `customer_id` | `string \| null \| null` | No | — |
+| `is_business_customer` | `boolean \| null` | No | Whether the customer is a business or an individual. If `true`, the customer will be required to fill their full billing address and billing name. |
+| `customer_name` | `string \| null \| null` | No | Name of the customer. |
+| `customer_email` | `string \| null \| null` | No | Email address of the customer. |
+| `customer_ip_address` | `string \| null \| null` | No | — |
+| `customer_billing_name` | `string \| null \| null` | No | — |
+| `customer_billing_address` | `object \| null` | No | — |
+| `customer_tax_id` | `string \| null \| null` | No | — |
+| `locale` | `string \| null \| null` | No | — |
+| `payment_method_type` | `string \| null \| null` | No | Payment method type selected by the customer in the checkout form, e.g. `card`, `apple_pay` or `upi`. |
+| `payment_processor_metadata` | `Record<string, string> \| null` | No | — |
+| `billing_address_fields` | `object \| null` | No | — |
+| `trial_interval` | `string \| null \| null` | No | The interval unit for the trial period. |
+| `trial_interval_count` | `number \| null \| null` | No | The number of interval units for the trial period. |
+| `metadata` | `Record<string, string \| number \| number \| boolean> \| null` | No | — |
+| `external_customer_id` | `string \| null \| null` | No | ID of the customer in your system. If a matching customer exists on Polar, the resulting order will be linked to this customer. Otherwise, a new customer will be created with this external ID set. |
+| `products` | `object[] \| null` | No | List of products available to select. |
+| `product` | `object \| null` | No | Product selected to checkout. |
+| `product_price` | `object \| null` | No | Price of the selected product. |
+| `prices` | `object \| null` | No | Mapping of product IDs to their list of prices. |
+| `discount` | `object \| null` | No | — |
+| `subscription_id` | `string \| null \| null` | No | — |
+| `attached_custom_fields` | `object[] \| null` | No | — |
+| `customer_metadata` | `Record<string, string \| number \| boolean> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customer_billing_address full type">
+
+```text
+{
+  line1?: string | null | null,
+  line2?: string | null | null,
+  postal_code?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  country?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="billing_address_fields full type">
+
+```text
+{
+  country?: string | null,
+  state?: string | null,
+  city?: string | null,
+  postal_code?: string | null,
+  line1?: string | null,
+  line2?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  trial_interval?: string | null | null,
+  trial_interval_count?: number | null | null,
+  name?: string | null,
+  description?: string | null | null,
+  visibility?: string | null,
+  recurring_interval?: string | null | null,
+  recurring_interval_count?: number | null | null,
+  meter_interval?: string | null | null,
+  meter_interval_count?: number | null | null,
+  is_recurring?: boolean | null,
+  is_archived?: boolean | null,
+  organization_id?: string | null,
+  prices?: (
+    {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      type?: string | null,
+      recurring_interval?: string | null,
+      price_amount?: number | null,
+      legacy?: boolean | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      type?: string | null,
+      recurring_interval?: string | null,
+      minimum_amount?: number | null,
+      maximum_amount?: number | null | null,
+      preset_amount?: number | null | null,
+      legacy?: boolean | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      price_amount?: number | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      minimum_amount?: number | null,
+      maximum_amount?: number | null | null,
+      preset_amount?: number | null | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      seat_tiers?: {
+        seat_tier_type?: string | null,
+        tiers?: {
+          min_seats?: number | null,
+          max_seats?: number | null | null,
+          price_per_seat?: number | null
+        }[] | null,
+        minimum_seats?: number | null,
+        maximum_seats?: number | null | null
+      } | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      tiers?: {
+        type?: string | null,
+        tiers?: {
+          bound?: number | null | null,
+          unit_amount?: string | null
+        }[] | null
+      } | null,
+      minimum_units?: number | null | null,
+      unit_label?: Record<string, Record<string, string>> | null | null,
+      maximum_units?: number | null | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      cap_amount?: number | null | null,
+      meter_id?: string | null,
+      meter?: {
+        id?: string | null,
+        name?: string | null,
+        unit?: string | null,
+        custom_label?: string | null | null,
+        custom_multiplier?: number | null | null
+      } | null,
+      unit_amount?: string | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      cap_amount?: number | null | null,
+      meter_id?: string | null,
+      meter?: {
+        id?: string | null,
+        name?: string | null,
+        unit?: string | null,
+        custom_label?: string | null | null,
+        custom_multiplier?: number | null | null
+      } | null,
+      tiers?: {
+        type?: string | null,
+        tiers?: {
+          bound?: number | null | null,
+          unit_amount?: string | null
+        }[] | null
+      } | null
+    }
+  )[] | null,
+  benefits?: (
+    {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null
+    } | {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null
+    } | {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null
+    } | {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null
+    } | {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null
+    } | {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null
+    } | {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null
+    } | {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null,
+      properties?: {
+        units?: number | null,
+        meter_id?: string | null
+      } | null
+    }
+  )[] | null,
+  medias?: {
+    id?: string | null,
+    organization_id?: string | null,
+    name?: string | null,
+    path?: string | null,
+    mime_type?: string | null,
+    size?: number | null,
+    storage_version?: string | null | null,
+    checksum_etag?: string | null | null,
+    checksum_sha256_base64?: string | null | null,
+    checksum_sha256_hex?: string | null | null,
+    last_modified_at?: string | null | null,
+    version?: string | null | null,
+    service?: string | null,
+    is_uploaded?: boolean | null,
+    created_at?: string | null,
+    size_readable?: string | null,
+    public_url?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="product full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  trial_interval?: string | null | null,
+  trial_interval_count?: number | null | null,
+  name?: string | null,
+  description?: string | null | null,
+  visibility?: string | null,
+  recurring_interval?: string | null | null,
+  recurring_interval_count?: number | null | null,
+  meter_interval?: string | null | null,
+  meter_interval_count?: number | null | null,
+  is_recurring?: boolean | null,
+  is_archived?: boolean | null,
+  organization_id?: string | null,
+  prices?: (
+    {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      type?: string | null,
+      recurring_interval?: string | null,
+      price_amount?: number | null,
+      legacy?: boolean | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      type?: string | null,
+      recurring_interval?: string | null,
+      minimum_amount?: number | null,
+      maximum_amount?: number | null | null,
+      preset_amount?: number | null | null,
+      legacy?: boolean | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      price_amount?: number | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      minimum_amount?: number | null,
+      maximum_amount?: number | null | null,
+      preset_amount?: number | null | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      seat_tiers?: {
+        seat_tier_type?: string | null,
+        tiers?: {
+          min_seats?: number | null,
+          max_seats?: number | null | null,
+          price_per_seat?: number | null
+        }[] | null,
+        minimum_seats?: number | null,
+        maximum_seats?: number | null | null
+      } | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      tiers?: {
+        type?: string | null,
+        tiers?: {
+          bound?: number | null | null,
+          unit_amount?: string | null
+        }[] | null
+      } | null,
+      minimum_units?: number | null | null,
+      unit_label?: Record<string, Record<string, string>> | null | null,
+      maximum_units?: number | null | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      cap_amount?: number | null | null,
+      meter_id?: string | null,
+      meter?: {
+        id?: string | null,
+        name?: string | null,
+        unit?: string | null,
+        custom_label?: string | null | null,
+        custom_multiplier?: number | null | null
+      } | null,
+      unit_amount?: string | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      cap_amount?: number | null | null,
+      meter_id?: string | null,
+      meter?: {
+        id?: string | null,
+        name?: string | null,
+        unit?: string | null,
+        custom_label?: string | null | null,
+        custom_multiplier?: number | null | null
+      } | null,
+      tiers?: {
+        type?: string | null,
+        tiers?: {
+          bound?: number | null | null,
+          unit_amount?: string | null
+        }[] | null
+      } | null
+    }
+  )[] | null,
+  benefits?: (
+    {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null
+    } | {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null
+    } | {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null
+    } | {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null
+    } | {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null
+    } | {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null
+    } | {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null
+    } | {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null,
+      properties?: {
+        units?: number | null,
+        meter_id?: string | null
+      } | null
+    }
+  )[] | null,
+  medias?: {
+    id?: string | null,
+    organization_id?: string | null,
+    name?: string | null,
+    path?: string | null,
+    mime_type?: string | null,
+    size?: number | null,
+    storage_version?: string | null | null,
+    checksum_etag?: string | null | null,
+    checksum_sha256_base64?: string | null | null,
+    checksum_sha256_hex?: string | null | null,
+    last_modified_at?: string | null | null,
+    version?: string | null | null,
+    service?: string | null,
+    is_uploaded?: boolean | null,
+    created_at?: string | null,
+    size_readable?: string | null,
+    public_url?: string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="product_price full type">
+
+```text
+{
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  source?: string | null,
+  amount_type?: string | null,
+  price_currency?: string | null,
+  tax_behavior?: string | null | null,
+  is_archived?: boolean | null,
+  product_id?: string | null,
+  type?: string | null,
+  recurring_interval?: string | null,
+  price_amount?: number | null,
+  legacy?: boolean | null
+} | {
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  source?: string | null,
+  amount_type?: string | null,
+  price_currency?: string | null,
+  tax_behavior?: string | null | null,
+  is_archived?: boolean | null,
+  product_id?: string | null,
+  type?: string | null,
+  recurring_interval?: string | null,
+  minimum_amount?: number | null,
+  maximum_amount?: number | null | null,
+  preset_amount?: number | null | null,
+  legacy?: boolean | null
+} | {
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  source?: string | null,
+  amount_type?: string | null,
+  price_currency?: string | null,
+  tax_behavior?: string | null | null,
+  is_archived?: boolean | null,
+  product_id?: string | null,
+  price_amount?: number | null
+} | {
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  source?: string | null,
+  amount_type?: string | null,
+  price_currency?: string | null,
+  tax_behavior?: string | null | null,
+  is_archived?: boolean | null,
+  product_id?: string | null,
+  minimum_amount?: number | null,
+  maximum_amount?: number | null | null,
+  preset_amount?: number | null | null
+} | {
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  source?: string | null,
+  amount_type?: string | null,
+  price_currency?: string | null,
+  tax_behavior?: string | null | null,
+  is_archived?: boolean | null,
+  product_id?: string | null,
+  seat_tiers?: {
+    seat_tier_type?: string | null,
+    tiers?: {
+      min_seats?: number | null,
+      max_seats?: number | null | null,
+      price_per_seat?: number | null
+    }[] | null,
+    minimum_seats?: number | null,
+    maximum_seats?: number | null | null
+  } | null
+} | {
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  source?: string | null,
+  amount_type?: string | null,
+  price_currency?: string | null,
+  tax_behavior?: string | null | null,
+  is_archived?: boolean | null,
+  product_id?: string | null,
+  tiers?: {
+    type?: string | null,
+    tiers?: {
+      bound?: number | null | null,
+      unit_amount?: string | null
+    }[] | null
+  } | null,
+  minimum_units?: number | null | null,
+  unit_label?: Record<string, Record<string, string>> | null | null,
+  maximum_units?: number | null | null
+} | {
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  source?: string | null,
+  amount_type?: string | null,
+  price_currency?: string | null,
+  tax_behavior?: string | null | null,
+  is_archived?: boolean | null,
+  product_id?: string | null,
+  cap_amount?: number | null | null,
+  meter_id?: string | null,
+  meter?: {
+    id?: string | null,
+    name?: string | null,
+    unit?: string | null,
+    custom_label?: string | null | null,
+    custom_multiplier?: number | null | null
+  } | null,
+  unit_amount?: string | null
+} | {
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  source?: string | null,
+  amount_type?: string | null,
+  price_currency?: string | null,
+  tax_behavior?: string | null | null,
+  is_archived?: boolean | null,
+  product_id?: string | null,
+  cap_amount?: number | null | null,
+  meter_id?: string | null,
+  meter?: {
+    id?: string | null,
+    name?: string | null,
+    unit?: string | null,
+    custom_label?: string | null | null,
+    custom_multiplier?: number | null | null
+  } | null,
+  tiers?: {
+    type?: string | null,
+    tiers?: {
+      bound?: number | null | null,
+      unit_amount?: string | null
+    }[] | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="prices full type">
+
+```text
+Record<string, (
+  {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    source?: string | null,
+    amount_type?: string | null,
+    price_currency?: string | null,
+    tax_behavior?: string | null | null,
+    is_archived?: boolean | null,
+    product_id?: string | null,
+    type?: string | null,
+    recurring_interval?: string | null,
+    price_amount?: number | null,
+    legacy?: boolean | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    source?: string | null,
+    amount_type?: string | null,
+    price_currency?: string | null,
+    tax_behavior?: string | null | null,
+    is_archived?: boolean | null,
+    product_id?: string | null,
+    type?: string | null,
+    recurring_interval?: string | null,
+    minimum_amount?: number | null,
+    maximum_amount?: number | null | null,
+    preset_amount?: number | null | null,
+    legacy?: boolean | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    source?: string | null,
+    amount_type?: string | null,
+    price_currency?: string | null,
+    tax_behavior?: string | null | null,
+    is_archived?: boolean | null,
+    product_id?: string | null,
+    price_amount?: number | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    source?: string | null,
+    amount_type?: string | null,
+    price_currency?: string | null,
+    tax_behavior?: string | null | null,
+    is_archived?: boolean | null,
+    product_id?: string | null,
+    minimum_amount?: number | null,
+    maximum_amount?: number | null | null,
+    preset_amount?: number | null | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    source?: string | null,
+    amount_type?: string | null,
+    price_currency?: string | null,
+    tax_behavior?: string | null | null,
+    is_archived?: boolean | null,
+    product_id?: string | null,
+    seat_tiers?: {
+      seat_tier_type?: string | null,
+      tiers?: {
+        min_seats?: number | null,
+        max_seats?: number | null | null,
+        price_per_seat?: number | null
+      }[] | null,
+      minimum_seats?: number | null,
+      maximum_seats?: number | null | null
+    } | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    source?: string | null,
+    amount_type?: string | null,
+    price_currency?: string | null,
+    tax_behavior?: string | null | null,
+    is_archived?: boolean | null,
+    product_id?: string | null,
+    tiers?: {
+      type?: string | null,
+      tiers?: {
+        bound?: number | null | null,
+        unit_amount?: string | null
+      }[] | null
+    } | null,
+    minimum_units?: number | null | null,
+    unit_label?: Record<string, Record<string, string>> | null | null,
+    maximum_units?: number | null | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    source?: string | null,
+    amount_type?: string | null,
+    price_currency?: string | null,
+    tax_behavior?: string | null | null,
+    is_archived?: boolean | null,
+    product_id?: string | null,
+    cap_amount?: number | null | null,
+    meter_id?: string | null,
+    meter?: {
+      id?: string | null,
+      name?: string | null,
+      unit?: string | null,
+      custom_label?: string | null | null,
+      custom_multiplier?: number | null | null
+    } | null,
+    unit_amount?: string | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    source?: string | null,
+    amount_type?: string | null,
+    price_currency?: string | null,
+    tax_behavior?: string | null | null,
+    is_archived?: boolean | null,
+    product_id?: string | null,
+    cap_amount?: number | null | null,
+    meter_id?: string | null,
+    meter?: {
+      id?: string | null,
+      name?: string | null,
+      unit?: string | null,
+      custom_label?: string | null | null,
+      custom_multiplier?: number | null | null
+    } | null,
+    tiers?: {
+      type?: string | null,
+      tiers?: {
+        bound?: number | null | null,
+        unit_amount?: string | null
+      }[] | null
+    } | null
+  }
+)[]> | null | null
+```
+</Accordion>
+
+<Accordion title="discount full type">
+
+```text
+{
+  duration?: string | null,
+  type?: string | null,
+  amount?: number | null,
+  currency?: string | null,
+  amounts?: Record<string, number> | null,
+  id?: string | null,
+  name?: string | null,
+  code?: string | null | null
+} | {
+  duration?: string | null,
+  duration_in_months?: number | null,
+  type?: string | null,
+  amount?: number | null,
+  currency?: string | null,
+  amounts?: Record<string, number> | null,
+  id?: string | null,
+  name?: string | null,
+  code?: string | null | null
+} | {
+  duration?: string | null,
+  type?: string | null,
+  basis_points?: number | null,
+  id?: string | null,
+  name?: string | null,
+  code?: string | null | null
+} | {
+  duration?: string | null,
+  duration_in_months?: number | null,
+  type?: string | null,
+  basis_points?: number | null,
+  id?: string | null,
+  name?: string | null,
+  code?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="attached_custom_fields full type">
+
+```text
+{
+  custom_field_id?: string | null,
+  custom_field?: {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    type?: string | null,
+    slug?: string | null,
+    name?: string | null,
+    organization_id?: string | null,
+    properties?: {
+      form_label?: string | null,
+      form_help_text?: string | null,
+      form_placeholder?: string | null,
+      textarea?: boolean | null,
+      min_length?: number | null,
+      max_length?: number | null
+    } | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    type?: string | null,
+    slug?: string | null,
+    name?: string | null,
+    organization_id?: string | null,
+    properties?: {
+      form_label?: string | null,
+      form_help_text?: string | null,
+      form_placeholder?: string | null,
+      ge?: number | null,
+      le?: number | null
+    } | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    type?: string | null,
+    slug?: string | null,
+    name?: string | null,
+    organization_id?: string | null,
+    properties?: {
+      form_label?: string | null,
+      form_help_text?: string | null,
+      form_placeholder?: string | null,
+      ge?: number | null,
+      le?: number | null
+    } | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    type?: string | null,
+    slug?: string | null,
+    name?: string | null,
+    organization_id?: string | null,
+    properties?: {
+      form_label?: string | null,
+      form_help_text?: string | null,
+      form_placeholder?: string | null
+    } | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    type?: string | null,
+    slug?: string | null,
+    name?: string | null,
+    organization_id?: string | null,
+    properties?: {
+      form_label?: string | null,
+      form_help_text?: string | null,
+      form_placeholder?: string | null,
+      options?: {
+        value?: string | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null,
+  order?: number | null,
+  required?: boolean | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`checkouts.list`
+
+List checkout sessions. Filters: organization_id, product_id, customer_id, external_customer_id, status, query, sorting. Scope: checkouts:read or checkouts:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.polar.api.checkouts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string \| string[] \| null` | No | Filter by organization ID. |
+| `product_id` | `string \| string[] \| null` | No | Filter by product ID. |
+| `customer_id` | `string \| string[] \| null` | No | Filter by customer ID. |
+| `external_customer_id` | `string \| string[] \| null` | No | Filter by customer external ID. |
+| `status` | `open \| expired \| confirmed \| succeeded \| failed \| (open \| expired \| confirmed \| succeeded \| failed)[] \| null` | No | Filter by checkout session status. |
+| `query` | `string \| null` | No | Filter by customer email. |
+| `page` | `number` | No | Page number, defaults to 1. |
+| `limit` | `number` | No | Size of a page, defaults to 10. Maximum is 100. |
+| `sorting` | `(created_at \| -created_at \| expires_at \| -expires_at \| status \| -status)[] \| null` | No | Sorting criterion. Several criteria can be used simultaneously and will be applied in order. Add a minus sign `-` before the criteria name to sort by descending order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  custom_field_data?: Record<string, string | number | boolean | string | null> | null,
+  payment_processor?: string | null,
+  status?: string | null,
+  url?: string | null,
+  expires_at?: string | null,
+  success_url?: string | null,
+  return_url?: string | null | null,
+  embed_origin?: string | null | null,
+  amount?: number | null,
+  seats?: number | null | null,
+  min_seats?: number | null | null,
+  max_seats?: number | null | null,
+  units?: number | null | null,
+  min_units?: number | null | null,
+  max_units?: number | null | null,
+  discount_amount?: number | null,
+  net_amount?: number | null,
+  tax_amount?: number | null | null,
+  tax_behavior?: string | null | null,
+  total_amount?: number | null,
+  currency?: string | null,
+  allow_trial?: boolean | null | null,
+  active_trial_interval?: string | null | null,
+  active_trial_interval_count?: number | null | null,
+  trial_end?: string | null | null,
+  organization_id?: string | null,
+  product_id?: string | null | null,
+  product_price_id?: string | null | null,
+  discount_id?: string | null | null,
+  allow_discount_codes?: boolean | null,
+  require_billing_address?: boolean | null,
+  is_discount_applicable?: boolean | null,
+  is_free_product_price?: boolean | null,
+  is_payment_required?: boolean | null,
+  is_payment_setup_required?: boolean | null,
+  is_payment_form_required?: boolean | null,
+  customer_id?: string | null | null,
+  is_business_customer?: boolean | null,
+  customer_name?: string | null | null,
+  customer_email?: string | null | null,
+  customer_ip_address?: string | null | null,
+  customer_billing_name?: string | null | null,
+  customer_billing_address?: {
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    country?: string | null
+  } | null | null,
+  customer_tax_id?: string | null | null,
+  locale?: string | null | null,
+  payment_method_type?: string | null | null,
+  payment_processor_metadata?: Record<string, string> | null,
+  billing_address_fields?: {
+    country?: string | null,
+    state?: string | null,
+    city?: string | null,
+    postal_code?: string | null,
+    line1?: string | null,
+    line2?: string | null
+  } | null,
+  trial_interval?: string | null | null,
+  trial_interval_count?: number | null | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  external_customer_id?: string | null | null,
+  products?: {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    trial_interval?: string | null | null,
+    trial_interval_count?: number | null | null,
+    name?: string | null,
+    description?: string | null | null,
+    visibility?: string | null,
+    recurring_interval?: string | null | null,
+    recurring_interval_count?: number | null | null,
+    meter_interval?: string | null | null,
+    meter_interval_count?: number | null | null,
+    is_recurring?: boolean | null,
+    is_archived?: boolean | null,
+    organization_id?: string | null,
+    prices?: (
+      {
+        created_at?: string | null,
+        modified_at?: string | null | null,
+        id?: string | null,
+        source?: string | null,
+        amount_type?: string | null,
+        price_currency?: string | null,
+        tax_behavior?: string | null | null,
+        is_archived?: boolean | null,
+        product_id?: string | null,
+        type?: string | null,
+        recurring_interval?: string | null,
+        price_amount?: number | null,
+        legacy?: boolean | null
+      } | {
+        created_at?: string | null,
+        modified_at?: string | null | null,
+        id?: string | null,
+        source?: string | null,
+        amount_type?: string | null,
+        price_currency?: string | null,
+        tax_behavior?: string | null | null,
+        is_archived?: boolean | null,
+        product_id?: string | null,
+        type?: string | null,
+        recurring_interval?: string | null,
+        minimum_amount?: number | null,
+        maximum_amount?: number | null | null,
+        preset_amount?: number | null | null,
+        legacy?: boolean | null
+      } | {
+        created_at?: string | null,
+        modified_at?: string | null | null,
+        id?: string | null,
+        source?: string | null,
+        amount_type?: string | null,
+        price_currency?: string | null,
+        tax_behavior?: string | null | null,
+        is_archived?: boolean | null,
+        product_id?: string | null,
+        price_amount?: number | null
+      } | {
+        created_at?: string | null,
+        modified_at?: string | null | null,
+        id?: string | null,
+        source?: string | null,
+        amount_type?: string | null,
+        price_currency?: string | null,
+        tax_behavior?: string | null | null,
+        is_archived?: boolean | null,
+        product_id?: string | null,
+        minimum_amount?: number | null,
+        maximum_amount?: number | null | null,
+        preset_amount?: number | null | null
+      } | {
+        created_at?: string | null,
+        modified_at?: string | null | null,
+        id?: string | null,
+        source?: string | null,
+        amount_type?: string | null,
+        price_currency?: string | null,
+        tax_behavior?: string | null | null,
+        is_archived?: boolean | null,
+        product_id?: string | null,
+        seat_tiers?: {
+          seat_tier_type?: string | null,
+          tiers?: {
+            min_seats?: number | null,
+            max_seats?: number | null | null,
+            price_per_seat?: number | null
+          }[] | null,
+          minimum_seats?: number | null,
+          maximum_seats?: number | null | null
+        } | null
+      } | {
+        created_at?: string | null,
+        modified_at?: string | null | null,
+        id?: string | null,
+        source?: string | null,
+        amount_type?: string | null,
+        price_currency?: string | null,
+        tax_behavior?: string | null | null,
+        is_archived?: boolean | null,
+        product_id?: string | null,
+        tiers?: {
+          type?: string | null,
+          tiers?: {
+            bound?: number | null | null,
+            unit_amount?: string | null
+          }[] | null
+        } | null,
+        minimum_units?: number | null | null,
+        unit_label?: Record<string, Record<string, string>> | null | null,
+        maximum_units?: number | null | null
+      } | {
+        created_at?: string | null,
+        modified_at?: string | null | null,
+        id?: string | null,
+        source?: string | null,
+        amount_type?: string | null,
+        price_currency?: string | null,
+        tax_behavior?: string | null | null,
+        is_archived?: boolean | null,
+        product_id?: string | null,
+        cap_amount?: number | null | null,
+        meter_id?: string | null,
+        meter?: {
+          id?: string | null,
+          name?: string | null,
+          unit?: string | null,
+          custom_label?: string | null | null,
+          custom_multiplier?: number | null | null
+        } | null,
+        unit_amount?: string | null
+      } | {
+        created_at?: string | null,
+        modified_at?: string | null | null,
+        id?: string | null,
+        source?: string | null,
+        amount_type?: string | null,
+        price_currency?: string | null,
+        tax_behavior?: string | null | null,
+        is_archived?: boolean | null,
+        product_id?: string | null,
+        cap_amount?: number | null | null,
+        meter_id?: string | null,
+        meter?: {
+          id?: string | null,
+          name?: string | null,
+          unit?: string | null,
+          custom_label?: string | null | null,
+          custom_multiplier?: number | null | null
+        } | null,
+        tiers?: {
+          type?: string | null,
+          tiers?: {
+            bound?: number | null | null,
+            unit_amount?: string | null
+          }[] | null
+        } | null
+      }
+    )[] | null,
+    benefits?: (
+      {
+        id?: string | null,
+        created_at?: string | null,
+        modified_at?: string | null | null,
+        type?: string | null,
+        description?: string | null,
+        selectable?: boolean | null,
+        deletable?: boolean | null,
+        is_deleted?: boolean | null,
+        organization_id?: string | null
+      } | {
+        id?: string | null,
+        created_at?: string | null,
+        modified_at?: string | null | null,
+        type?: string | null,
+        description?: string | null,
+        selectable?: boolean | null,
+        deletable?: boolean | null,
+        is_deleted?: boolean | null,
+        organization_id?: string | null
+      } | {
+        id?: string | null,
+        created_at?: string | null,
+        modified_at?: string | null | null,
+        type?: string | null,
+        description?: string | null,
+        selectable?: boolean | null,
+        deletable?: boolean | null,
+        is_deleted?: boolean | null,
+        organization_id?: string | null
+      } | {
+        id?: string | null,
+        created_at?: string | null,
+        modified_at?: string | null | null,
+        type?: string | null,
+        description?: string | null,
+        selectable?: boolean | null,
+        deletable?: boolean | null,
+        is_deleted?: boolean | null,
+        organization_id?: string | null
+      } | {
+        id?: string | null,
+        created_at?: string | null,
+        modified_at?: string | null | null,
+        type?: string | null,
+        description?: string | null,
+        selectable?: boolean | null,
+        deletable?: boolean | null,
+        is_deleted?: boolean | null,
+        organization_id?: string | null
+      } | {
+        id?: string | null,
+        created_at?: string | null,
+        modified_at?: string | null | null,
+        type?: string | null,
+        description?: string | null,
+        selectable?: boolean | null,
+        deletable?: boolean | null,
+        is_deleted?: boolean | null,
+        organization_id?: string | null
+      } | {
+        id?: string | null,
+        created_at?: string | null,
+        modified_at?: string | null | null,
+        type?: string | null,
+        description?: string | null,
+        selectable?: boolean | null,
+        deletable?: boolean | null,
+        is_deleted?: boolean | null,
+        organization_id?: string | null
+      } | {
+        id?: string | null,
+        created_at?: string | null,
+        modified_at?: string | null | null,
+        type?: string | null,
+        description?: string | null,
+        selectable?: boolean | null,
+        deletable?: boolean | null,
+        is_deleted?: boolean | null,
+        organization_id?: string | null,
+        properties?: {
+          units?: number | null,
+          meter_id?: string | null
+        } | null
+      }
+    )[] | null,
+    medias?: {
+      id?: string | null,
+      organization_id?: string | null,
+      name?: string | null,
+      path?: string | null,
+      mime_type?: string | null,
+      size?: number | null,
+      storage_version?: string | null | null,
+      checksum_etag?: string | null | null,
+      checksum_sha256_base64?: string | null | null,
+      checksum_sha256_hex?: string | null | null,
+      last_modified_at?: string | null | null,
+      version?: string | null | null,
+      service?: string | null,
+      is_uploaded?: boolean | null,
+      created_at?: string | null,
+      size_readable?: string | null,
+      public_url?: string | null
+    }[] | null
+  }[] | null,
+  product?: {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    trial_interval?: string | null | null,
+    trial_interval_count?: number | null | null,
+    name?: string | null,
+    description?: string | null | null,
+    visibility?: string | null,
+    recurring_interval?: string | null | null,
+    recurring_interval_count?: number | null | null,
+    meter_interval?: string | null | null,
+    meter_interval_count?: number | null | null,
+    is_recurring?: boolean | null,
+    is_archived?: boolean | null,
+    organization_id?: string | null,
+    prices?: (
+      {
+        created_at?: string | null,
+        modified_at?: string | null | null,
+        id?: string | null,
+        source?: string | null,
+        amount_type?: string | null,
+        price_currency?: string | null,
+        tax_behavior?: string | null | null,
+        is_archived?: boolean | null,
+        product_id?: string | null,
+        type?: string | null,
+        recurring_interval?: string | null,
+        price_amount?: number | null,
+        legacy?: boolean | null
+      } | {
+        created_at?: string | null,
+        modified_at?: string | null | null,
+        id?: string | null,
+        source?: string | null,
+        amount_type?: string | null,
+        price_currency?: string | null,
+        tax_behavior?: string | null | null,
+        is_archived?: boolean | null,
+        product_id?: string | null,
+        type?: string | null,
+        recurring_interval?: string | null,
+        minimum_amount?: number | null,
+        maximum_amount?: number | null | null,
+        preset_amount?: number | null | null,
+        legacy?: boolean | null
+      } | {
+        created_at?: string | null,
+        modified_at?: string | null | null,
+        id?: string | null,
+        source?: string | null,
+        amount_type?: string | null,
+        price_currency?: string | null,
+        tax_behavior?: string | null | null,
+        is_archived?: boolean | null,
+        product_id?: string | null,
+        price_amount?: number | null
+      } | {
+        created_at?: string | null,
+        modified_at?: string | null | null,
+        id?: string | null,
+        source?: string | null,
+        amount_type?: string | null,
+        price_currency?: string | null,
+        tax_behavior?: string | null | null,
+        is_archived?: boolean | null,
+        product_id?: string | null,
+        minimum_amount?: number | null,
+        maximum_amount?: number | null | null,
+        preset_amount?: number | null | null
+      } | {
+        created_at?: string | null,
+        modified_at?: string | null | null,
+        id?: string | null,
+        source?: string | null,
+        amount_type?: string | null,
+        price_currency?: string | null,
+        tax_behavior?: string | null | null,
+        is_archived?: boolean | null,
+        product_id?: string | null,
+        seat_tiers?: {
+          seat_tier_type?: string | null,
+          tiers?: {
+            min_seats?: number | null,
+            max_seats?: number | null | null,
+            price_per_seat?: number | null
+          }[] | null,
+          minimum_seats?: number | null,
+          maximum_seats?: number | null | null
+        } | null
+      } | {
+        created_at?: string | null,
+        modified_at?: string | null | null,
+        id?: string | null,
+        source?: string | null,
+        amount_type?: string | null,
+        price_currency?: string | null,
+        tax_behavior?: string | null | null,
+        is_archived?: boolean | null,
+        product_id?: string | null,
+        tiers?: {
+          type?: string | null,
+          tiers?: {
+            bound?: number | null | null,
+            unit_amount?: string | null
+          }[] | null
+        } | null,
+        minimum_units?: number | null | null,
+        unit_label?: Record<string, Record<string, string>> | null | null,
+        maximum_units?: number | null | null
+      } | {
+        created_at?: string | null,
+        modified_at?: string | null | null,
+        id?: string | null,
+        source?: string | null,
+        amount_type?: string | null,
+        price_currency?: string | null,
+        tax_behavior?: string | null | null,
+        is_archived?: boolean | null,
+        product_id?: string | null,
+        cap_amount?: number | null | null,
+        meter_id?: string | null,
+        meter?: {
+          id?: string | null,
+          name?: string | null,
+          unit?: string | null,
+          custom_label?: string | null | null,
+          custom_multiplier?: number | null | null
+        } | null,
+        unit_amount?: string | null
+      } | {
+        created_at?: string | null,
+        modified_at?: string | null | null,
+        id?: string | null,
+        source?: string | null,
+        amount_type?: string | null,
+        price_currency?: string | null,
+        tax_behavior?: string | null | null,
+        is_archived?: boolean | null,
+        product_id?: string | null,
+        cap_amount?: number | null | null,
+        meter_id?: string | null,
+        meter?: {
+          id?: string | null,
+          name?: string | null,
+          unit?: string | null,
+          custom_label?: string | null | null,
+          custom_multiplier?: number | null | null
+        } | null,
+        tiers?: {
+          type?: string | null,
+          tiers?: {
+            bound?: number | null | null,
+            unit_amount?: string | null
+          }[] | null
+        } | null
+      }
+    )[] | null,
+    benefits?: (
+      {
+        id?: string | null,
+        created_at?: string | null,
+        modified_at?: string | null | null,
+        type?: string | null,
+        description?: string | null,
+        selectable?: boolean | null,
+        deletable?: boolean | null,
+        is_deleted?: boolean | null,
+        organization_id?: string | null
+      } | {
+        id?: string | null,
+        created_at?: string | null,
+        modified_at?: string | null | null,
+        type?: string | null,
+        description?: string | null,
+        selectable?: boolean | null,
+        deletable?: boolean | null,
+        is_deleted?: boolean | null,
+        organization_id?: string | null
+      } | {
+        id?: string | null,
+        created_at?: string | null,
+        modified_at?: string | null | null,
+        type?: string | null,
+        description?: string | null,
+        selectable?: boolean | null,
+        deletable?: boolean | null,
+        is_deleted?: boolean | null,
+        organization_id?: string | null
+      } | {
+        id?: string | null,
+        created_at?: string | null,
+        modified_at?: string | null | null,
+        type?: string | null,
+        description?: string | null,
+        selectable?: boolean | null,
+        deletable?: boolean | null,
+        is_deleted?: boolean | null,
+        organization_id?: string | null
+      } | {
+        id?: string | null,
+        created_at?: string | null,
+        modified_at?: string | null | null,
+        type?: string | null,
+        description?: string | null,
+        selectable?: boolean | null,
+        deletable?: boolean | null,
+        is_deleted?: boolean | null,
+        organization_id?: string | null
+      } | {
+        id?: string | null,
+        created_at?: string | null,
+        modified_at?: string | null | null,
+        type?: string | null,
+        description?: string | null,
+        selectable?: boolean | null,
+        deletable?: boolean | null,
+        is_deleted?: boolean | null,
+        organization_id?: string | null
+      } | {
+        id?: string | null,
+        created_at?: string | null,
+        modified_at?: string | null | null,
+        type?: string | null,
+        description?: string | null,
+        selectable?: boolean | null,
+        deletable?: boolean | null,
+        is_deleted?: boolean | null,
+        organization_id?: string | null
+      } | {
+        id?: string | null,
+        created_at?: string | null,
+        modified_at?: string | null | null,
+        type?: string | null,
+        description?: string | null,
+        selectable?: boolean | null,
+        deletable?: boolean | null,
+        is_deleted?: boolean | null,
+        organization_id?: string | null,
+        properties?: {
+          units?: number | null,
+          meter_id?: string | null
+        } | null
+      }
+    )[] | null,
+    medias?: {
+      id?: string | null,
+      organization_id?: string | null,
+      name?: string | null,
+      path?: string | null,
+      mime_type?: string | null,
+      size?: number | null,
+      storage_version?: string | null | null,
+      checksum_etag?: string | null | null,
+      checksum_sha256_base64?: string | null | null,
+      checksum_sha256_hex?: string | null | null,
+      last_modified_at?: string | null | null,
+      version?: string | null | null,
+      service?: string | null,
+      is_uploaded?: boolean | null,
+      created_at?: string | null,
+      size_readable?: string | null,
+      public_url?: string | null
+    }[] | null
+  } | null | null,
+  product_price?: {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    source?: string | null,
+    amount_type?: string | null,
+    price_currency?: string | null,
+    tax_behavior?: string | null | null,
+    is_archived?: boolean | null,
+    product_id?: string | null,
+    type?: string | null,
+    recurring_interval?: string | null,
+    price_amount?: number | null,
+    legacy?: boolean | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    source?: string | null,
+    amount_type?: string | null,
+    price_currency?: string | null,
+    tax_behavior?: string | null | null,
+    is_archived?: boolean | null,
+    product_id?: string | null,
+    type?: string | null,
+    recurring_interval?: string | null,
+    minimum_amount?: number | null,
+    maximum_amount?: number | null | null,
+    preset_amount?: number | null | null,
+    legacy?: boolean | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    source?: string | null,
+    amount_type?: string | null,
+    price_currency?: string | null,
+    tax_behavior?: string | null | null,
+    is_archived?: boolean | null,
+    product_id?: string | null,
+    price_amount?: number | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    source?: string | null,
+    amount_type?: string | null,
+    price_currency?: string | null,
+    tax_behavior?: string | null | null,
+    is_archived?: boolean | null,
+    product_id?: string | null,
+    minimum_amount?: number | null,
+    maximum_amount?: number | null | null,
+    preset_amount?: number | null | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    source?: string | null,
+    amount_type?: string | null,
+    price_currency?: string | null,
+    tax_behavior?: string | null | null,
+    is_archived?: boolean | null,
+    product_id?: string | null,
+    seat_tiers?: {
+      seat_tier_type?: string | null,
+      tiers?: {
+        min_seats?: number | null,
+        max_seats?: number | null | null,
+        price_per_seat?: number | null
+      }[] | null,
+      minimum_seats?: number | null,
+      maximum_seats?: number | null | null
+    } | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    source?: string | null,
+    amount_type?: string | null,
+    price_currency?: string | null,
+    tax_behavior?: string | null | null,
+    is_archived?: boolean | null,
+    product_id?: string | null,
+    tiers?: {
+      type?: string | null,
+      tiers?: {
+        bound?: number | null | null,
+        unit_amount?: string | null
+      }[] | null
+    } | null,
+    minimum_units?: number | null | null,
+    unit_label?: Record<string, Record<string, string>> | null | null,
+    maximum_units?: number | null | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    source?: string | null,
+    amount_type?: string | null,
+    price_currency?: string | null,
+    tax_behavior?: string | null | null,
+    is_archived?: boolean | null,
+    product_id?: string | null,
+    cap_amount?: number | null | null,
+    meter_id?: string | null,
+    meter?: {
+      id?: string | null,
+      name?: string | null,
+      unit?: string | null,
+      custom_label?: string | null | null,
+      custom_multiplier?: number | null | null
+    } | null,
+    unit_amount?: string | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    source?: string | null,
+    amount_type?: string | null,
+    price_currency?: string | null,
+    tax_behavior?: string | null | null,
+    is_archived?: boolean | null,
+    product_id?: string | null,
+    cap_amount?: number | null | null,
+    meter_id?: string | null,
+    meter?: {
+      id?: string | null,
+      name?: string | null,
+      unit?: string | null,
+      custom_label?: string | null | null,
+      custom_multiplier?: number | null | null
+    } | null,
+    tiers?: {
+      type?: string | null,
+      tiers?: {
+        bound?: number | null | null,
+        unit_amount?: string | null
+      }[] | null
+    } | null
+  } | null | null,
+  prices?: Record<string, (
+    {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      type?: string | null,
+      recurring_interval?: string | null,
+      price_amount?: number | null,
+      legacy?: boolean | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      type?: string | null,
+      recurring_interval?: string | null,
+      minimum_amount?: number | null,
+      maximum_amount?: number | null | null,
+      preset_amount?: number | null | null,
+      legacy?: boolean | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      price_amount?: number | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      minimum_amount?: number | null,
+      maximum_amount?: number | null | null,
+      preset_amount?: number | null | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      seat_tiers?: {
+        seat_tier_type?: string | null,
+        tiers?: {
+          min_seats?: number | null,
+          max_seats?: number | null | null,
+          price_per_seat?: number | null
+        }[] | null,
+        minimum_seats?: number | null,
+        maximum_seats?: number | null | null
+      } | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      tiers?: {
+        type?: string | null,
+        tiers?: {
+          bound?: number | null | null,
+          unit_amount?: string | null
+        }[] | null
+      } | null,
+      minimum_units?: number | null | null,
+      unit_label?: Record<string, Record<string, string>> | null | null,
+      maximum_units?: number | null | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      cap_amount?: number | null | null,
+      meter_id?: string | null,
+      meter?: {
+        id?: string | null,
+        name?: string | null,
+        unit?: string | null,
+        custom_label?: string | null | null,
+        custom_multiplier?: number | null | null
+      } | null,
+      unit_amount?: string | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      cap_amount?: number | null | null,
+      meter_id?: string | null,
+      meter?: {
+        id?: string | null,
+        name?: string | null,
+        unit?: string | null,
+        custom_label?: string | null | null,
+        custom_multiplier?: number | null | null
+      } | null,
+      tiers?: {
+        type?: string | null,
+        tiers?: {
+          bound?: number | null | null,
+          unit_amount?: string | null
+        }[] | null
+      } | null
+    }
+  )[]> | null | null,
+  discount?: {
+    duration?: string | null,
+    type?: string | null,
+    amount?: number | null,
+    currency?: string | null,
+    amounts?: Record<string, number> | null,
+    id?: string | null,
+    name?: string | null,
+    code?: string | null | null
+  } | {
+    duration?: string | null,
+    duration_in_months?: number | null,
+    type?: string | null,
+    amount?: number | null,
+… 111 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total_count?: number | null,
+  max_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`checkouts.update`
+
+Update a checkout session. Body: custom_field_data, product_id, amount, seats, units, is_business_customer, customer_name, customer_email, customer_billing_name, customer_billing_address, and more. Scope: checkouts:write. Can change the amount, discount or trial the checkout's public payment page charges.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polar.api.checkouts.update({ id: '2c4e6a8b-0d1f-4e3a-b5c7-9d1e3f5a7b24', customer_name: 'John Doe', customer_email: 'customer@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The checkout session ID. |
+| `custom_field_data` | `Record<string, string \| number \| boolean \| string \| null>` | No | Key-value object storing custom field values. |
+| `product_id` | `string \| null` | No | ID of the product to checkout. Must be present in the checkout's product list. |
+| `amount` | `number \| null` | No | Amount in cents, before discounts and taxes. Only useful for custom prices, it'll be ignored for fixed and free prices. |
+| `seats` | `number \| null` | No | Number of seats for seat-based pricing. |
+| `units` | `number \| null` | No | Number of units for unit-based pricing. |
+| `is_business_customer` | `boolean \| null` | No | — |
+| `customer_name` | `string \| null` | No | The name of the customer. |
+| `customer_email` | `string \| null` | No | Email address of the customer. |
+| `customer_billing_name` | `string \| null` | No | — |
+| `customer_billing_address` | `object \| null` | No | — |
+| `customer_tax_id` | `string \| null` | No | — |
+| `locale` | `string \| null` | No | Locale of the customer, given as an IETF BCP 47 language tag, e.g. `en`, `en-US` or `en-GB-oxendict`. If `null` or unsupported, the locale will default to `en`. |
+| `trial_interval` | `day \| week \| month \| year \| null` | No | The interval unit for the trial period. |
+| `trial_interval_count` | `number \| null` | No | The number of interval units for the trial period. |
+| `metadata` | `Record<string, string \| number \| number \| boolean>` | No | Key-value object allowing you to store additional information. The key must be a string with a maximum length of **40 characters**. The value must be either: * A string with a maximum length of **500 characters** * An integer * A floating-point number * A boolean You can store up to **50 key-value pairs**. |
+| `currency` | `aed \| all \| amd \| aoa \| ars \| aud \| awg \| azn \| bam \| bbd \| bdt \| bif \| bmd \| bnd \| bob \| brl \| bsd \| bwp \| bzd \| cad \| cdf \| chf \| clp \| cny \| cop \| crc \| cve \| czk \| djf \| dkk \| dop \| dzd \| egp \| etb \| eur \| fjd \| fkp \| gbp \| gel \| gip \| gmd \| gnf \| gtq \| gyd \| hkd \| hnl \| htg \| huf \| idr \| ils \| inr \| isk \| jmd \| jpy \| kes \| kgs \| khr \| kmf \| krw \| kyd \| kzt \| lak \| lkr \| lrd \| lsl \| mad \| mdl \| mga \| mkd \| mnt \| mop \| mur \| mvr \| mwk \| mxn \| myr \| mzn \| nad \| ngn \| nio \| nok \| npr \| nzd \| pab \| pen \| pgk \| php \| pkr \| pln \| pyg \| qar \| ron \| rsd \| rwf \| sar \| sbd \| scr \| sek \| sgd \| shp \| sos \| srd \| szl \| thb \| tjs \| top \| try \| ttd \| twd \| tzs \| uah \| ugx \| usd \| uyu \| uzs \| vnd \| vuv \| wst \| xaf \| xcd \| xcg \| xof \| xpf \| yer \| zar \| zmw \| null` | No | — |
+| `discount_id` | `string \| null` | No | ID of the discount to apply to the checkout. |
+| `allow_discount_codes` | `boolean \| null` | No | Whether to allow the customer to apply discount codes. If you apply a discount through `discount_id`, it'll still be applied, but the customer won't be able to change it. |
+| `require_billing_address` | `boolean \| null` | No | Whether to require the customer to fill their full billing address, instead of just the country. Customers in the US will always be required to fill their full address, regardless of this setting. If you preset the billing address, this setting will be automatically set to `true`. |
+| `allow_trial` | `boolean \| null` | No | Whether to enable the trial period for the checkout session. If `false`, the trial period will be disabled, even if the selected product has a trial configured. |
+| `customer_ip_address` | `string \| null` | No | — |
+| `customer_metadata` | `Record<string, string \| number \| number \| boolean> \| null` | No | Key-value object allowing you to store additional information that'll be copied to the created customer. The key must be a string with a maximum length of **40 characters**. The value must be either: * A string with a maximum length of **500 characters** * An integer * A floating-point number * A boolean You can store up to **50 key-value pairs**. |
+| `success_url` | `string \| null` | No | URL where the customer will be redirected after a successful payment.You can add the `checkout_id={CHECKOUT_ID}` query parameter to retrieve the checkout session id. |
+| `return_url` | `string \| null` | No | When set, a back button will be shown in the checkout to return to this URL. |
+| `embed_origin` | `string \| null` | No | If you plan to embed the checkout session, set this to the Origin of the embedding page. It'll allow the Polar iframe to communicate with the parent page. |
+
+<AccordionGroup>
+<Accordion title="customer_billing_address full type">
+
+```text
+{
+  line1?: string | null,
+  line2?: string | null,
+  postal_code?: string | null,
+  city?: string | null,
+  state?: string | null,
+  country: AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MF | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RW | SA | SB | SC | SD | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | SS | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the object. |
+| `created_at` | `string \| null` | No | Creation timestamp of the object. |
+| `modified_at` | `string \| null \| null` | No | Last modification timestamp of the object. |
+| `custom_field_data` | `Record<string, string \| number \| boolean \| string \| null> \| null` | No | Key-value object storing custom field values. |
+| `payment_processor` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `url` | `string \| null` | No | URL where the customer can access the checkout session. |
+| `expires_at` | `string \| null` | No | Expiration date and time of the checkout session. |
+| `success_url` | `string \| null` | No | URL where the customer will be redirected after a successful payment. |
+| `return_url` | `string \| null \| null` | No | When set, a back button will be shown in the checkout to return to this URL. |
+| `embed_origin` | `string \| null \| null` | No | When checkout is embedded, represents the Origin of the page embedding the checkout. Used as a security measure to send messages only to the embedding page. |
+| `amount` | `number \| null` | No | Amount in cents, before discounts and taxes. |
+| `seats` | `number \| null \| null` | No | Predefined number of seats (works with seat-based pricing only) |
+| `min_seats` | `number \| null \| null` | No | Minimum number of seats (works with seat-based pricing only) |
+| `max_seats` | `number \| null \| null` | No | Maximum number of seats (works with seat-based pricing only) |
+| `units` | `number \| null \| null` | No | Predefined number of units (works with unit-based pricing only) |
+| `min_units` | `number \| null \| null` | No | Minimum number of units (works with unit-based pricing only) |
+| `max_units` | `number \| null \| null` | No | Maximum number of units (works with unit-based pricing only) |
+| `discount_amount` | `number \| null` | No | Discount amount in cents. |
+| `net_amount` | `number \| null` | No | Amount in cents, after discounts but before taxes. |
+| `tax_amount` | `number \| null \| null` | No | Sales tax amount in cents. If `null`, it means there is no enough information yet to calculate it. |
+| `tax_behavior` | `string \| null \| null` | No | Tax behavior of the checkout. `inclusive` means the price includes tax, `exclusive` means tax is added on top. If `null`, tax is not yet calculated. |
+| `total_amount` | `number \| null` | No | Amount in cents, after discounts and taxes. |
+| `currency` | `string \| null` | No | Currency code of the checkout session. |
+| `allow_trial` | `boolean \| null \| null` | No | Whether to enable the trial period for the checkout session. If `false`, the trial period will be disabled, even if the selected product has a trial configured. |
+| `active_trial_interval` | `string \| null \| null` | No | Interval unit of the trial period, if any. This value is either set from the checkout, if `trial_interval` is set, or from the selected product. |
+| `active_trial_interval_count` | `number \| null \| null` | No | Number of interval units of the trial period, if any. This value is either set from the checkout, if `trial_interval_count` is set, or from the selected product. |
+| `trial_end` | `string \| null \| null` | No | End date and time of the trial period, if any. |
+| `organization_id` | `string \| null` | No | ID of the organization owning the checkout session. |
+| `product_id` | `string \| null \| null` | No | ID of the product to checkout. |
+| `product_price_id` | `string \| null \| null` | No | ID of the product price to checkout. |
+| `discount_id` | `string \| null \| null` | No | ID of the discount applied to the checkout. |
+| `allow_discount_codes` | `boolean \| null` | No | Whether to allow the customer to apply discount codes. If you apply a discount through `discount_id`, it'll still be applied, but the customer won't be able to change it. |
+| `require_billing_address` | `boolean \| null` | No | Whether to require the customer to fill their full billing address, instead of just the country. Customers in the US will always be required to fill their full address, regardless of this setting. If you preset the billing address, this setting will be automatically set to `true`. |
+| `is_discount_applicable` | `boolean \| null` | No | Whether the discount is applicable to the checkout. Typically, free and custom prices are not discountable. |
+| `is_free_product_price` | `boolean \| null` | No | Whether the product price is free, regardless of discounts. |
+| `is_payment_required` | `boolean \| null` | No | Whether the checkout requires payment, e.g. in case of free products or discounts that cover the total amount. |
+| `is_payment_setup_required` | `boolean \| null` | No | Whether the checkout requires setting up a payment method, regardless of the amount, e.g. subscriptions that have first free cycles. |
+| `is_payment_form_required` | `boolean \| null` | No | Whether the checkout requires a payment form, whether because of a payment or payment method setup. |
+| `customer_id` | `string \| null \| null` | No | — |
+| `is_business_customer` | `boolean \| null` | No | Whether the customer is a business or an individual. If `true`, the customer will be required to fill their full billing address and billing name. |
+| `customer_name` | `string \| null \| null` | No | Name of the customer. |
+| `customer_email` | `string \| null \| null` | No | Email address of the customer. |
+| `customer_ip_address` | `string \| null \| null` | No | — |
+| `customer_billing_name` | `string \| null \| null` | No | — |
+| `customer_billing_address` | `object \| null` | No | — |
+| `customer_tax_id` | `string \| null \| null` | No | — |
+| `locale` | `string \| null \| null` | No | — |
+| `payment_method_type` | `string \| null \| null` | No | Payment method type selected by the customer in the checkout form, e.g. `card`, `apple_pay` or `upi`. |
+| `payment_processor_metadata` | `Record<string, string> \| null` | No | — |
+| `billing_address_fields` | `object \| null` | No | — |
+| `trial_interval` | `string \| null \| null` | No | The interval unit for the trial period. |
+| `trial_interval_count` | `number \| null \| null` | No | The number of interval units for the trial period. |
+| `metadata` | `Record<string, string \| number \| number \| boolean> \| null` | No | — |
+| `external_customer_id` | `string \| null \| null` | No | ID of the customer in your system. If a matching customer exists on Polar, the resulting order will be linked to this customer. Otherwise, a new customer will be created with this external ID set. |
+| `products` | `object[] \| null` | No | List of products available to select. |
+| `product` | `object \| null` | No | Product selected to checkout. |
+| `product_price` | `object \| null` | No | Price of the selected product. |
+| `prices` | `object \| null` | No | Mapping of product IDs to their list of prices. |
+| `discount` | `object \| null` | No | — |
+| `subscription_id` | `string \| null \| null` | No | — |
+| `attached_custom_fields` | `object[] \| null` | No | — |
+| `customer_metadata` | `Record<string, string \| number \| boolean> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customer_billing_address full type">
+
+```text
+{
+  line1?: string | null | null,
+  line2?: string | null | null,
+  postal_code?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  country?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="billing_address_fields full type">
+
+```text
+{
+  country?: string | null,
+  state?: string | null,
+  city?: string | null,
+  postal_code?: string | null,
+  line1?: string | null,
+  line2?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  trial_interval?: string | null | null,
+  trial_interval_count?: number | null | null,
+  name?: string | null,
+  description?: string | null | null,
+  visibility?: string | null,
+  recurring_interval?: string | null | null,
+  recurring_interval_count?: number | null | null,
+  meter_interval?: string | null | null,
+  meter_interval_count?: number | null | null,
+  is_recurring?: boolean | null,
+  is_archived?: boolean | null,
+  organization_id?: string | null,
+  prices?: (
+    {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      type?: string | null,
+      recurring_interval?: string | null,
+      price_amount?: number | null,
+      legacy?: boolean | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      type?: string | null,
+      recurring_interval?: string | null,
+      minimum_amount?: number | null,
+      maximum_amount?: number | null | null,
+      preset_amount?: number | null | null,
+      legacy?: boolean | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      price_amount?: number | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      minimum_amount?: number | null,
+      maximum_amount?: number | null | null,
+      preset_amount?: number | null | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      seat_tiers?: {
+        seat_tier_type?: string | null,
+        tiers?: {
+          min_seats?: number | null,
+          max_seats?: number | null | null,
+          price_per_seat?: number | null
+        }[] | null,
+        minimum_seats?: number | null,
+        maximum_seats?: number | null | null
+      } | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      tiers?: {
+        type?: string | null,
+        tiers?: {
+          bound?: number | null | null,
+          unit_amount?: string | null
+        }[] | null
+      } | null,
+      minimum_units?: number | null | null,
+      unit_label?: Record<string, Record<string, string>> | null | null,
+      maximum_units?: number | null | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      cap_amount?: number | null | null,
+      meter_id?: string | null,
+      meter?: {
+        id?: string | null,
+        name?: string | null,
+        unit?: string | null,
+        custom_label?: string | null | null,
+        custom_multiplier?: number | null | null
+      } | null,
+      unit_amount?: string | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      cap_amount?: number | null | null,
+      meter_id?: string | null,
+      meter?: {
+        id?: string | null,
+        name?: string | null,
+        unit?: string | null,
+        custom_label?: string | null | null,
+        custom_multiplier?: number | null | null
+      } | null,
+      tiers?: {
+        type?: string | null,
+        tiers?: {
+          bound?: number | null | null,
+          unit_amount?: string | null
+        }[] | null
+      } | null
+    }
+  )[] | null,
+  benefits?: (
+    {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null
+    } | {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null
+    } | {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null
+    } | {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null
+    } | {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null
+    } | {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null
+    } | {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null
+    } | {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null,
+      properties?: {
+        units?: number | null,
+        meter_id?: string | null
+      } | null
+    }
+  )[] | null,
+  medias?: {
+    id?: string | null,
+    organization_id?: string | null,
+    name?: string | null,
+    path?: string | null,
+    mime_type?: string | null,
+    size?: number | null,
+    storage_version?: string | null | null,
+    checksum_etag?: string | null | null,
+    checksum_sha256_base64?: string | null | null,
+    checksum_sha256_hex?: string | null | null,
+    last_modified_at?: string | null | null,
+    version?: string | null | null,
+    service?: string | null,
+    is_uploaded?: boolean | null,
+    created_at?: string | null,
+    size_readable?: string | null,
+    public_url?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="product full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  trial_interval?: string | null | null,
+  trial_interval_count?: number | null | null,
+  name?: string | null,
+  description?: string | null | null,
+  visibility?: string | null,
+  recurring_interval?: string | null | null,
+  recurring_interval_count?: number | null | null,
+  meter_interval?: string | null | null,
+  meter_interval_count?: number | null | null,
+  is_recurring?: boolean | null,
+  is_archived?: boolean | null,
+  organization_id?: string | null,
+  prices?: (
+    {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      type?: string | null,
+      recurring_interval?: string | null,
+      price_amount?: number | null,
+      legacy?: boolean | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      type?: string | null,
+      recurring_interval?: string | null,
+      minimum_amount?: number | null,
+      maximum_amount?: number | null | null,
+      preset_amount?: number | null | null,
+      legacy?: boolean | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      price_amount?: number | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      minimum_amount?: number | null,
+      maximum_amount?: number | null | null,
+      preset_amount?: number | null | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      seat_tiers?: {
+        seat_tier_type?: string | null,
+        tiers?: {
+          min_seats?: number | null,
+          max_seats?: number | null | null,
+          price_per_seat?: number | null
+        }[] | null,
+        minimum_seats?: number | null,
+        maximum_seats?: number | null | null
+      } | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      tiers?: {
+        type?: string | null,
+        tiers?: {
+          bound?: number | null | null,
+          unit_amount?: string | null
+        }[] | null
+      } | null,
+      minimum_units?: number | null | null,
+      unit_label?: Record<string, Record<string, string>> | null | null,
+      maximum_units?: number | null | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      cap_amount?: number | null | null,
+      meter_id?: string | null,
+      meter?: {
+        id?: string | null,
+        name?: string | null,
+        unit?: string | null,
+        custom_label?: string | null | null,
+        custom_multiplier?: number | null | null
+      } | null,
+      unit_amount?: string | null
+    } | {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      source?: string | null,
+      amount_type?: string | null,
+      price_currency?: string | null,
+      tax_behavior?: string | null | null,
+      is_archived?: boolean | null,
+      product_id?: string | null,
+      cap_amount?: number | null | null,
+      meter_id?: string | null,
+      meter?: {
+        id?: string | null,
+        name?: string | null,
+        unit?: string | null,
+        custom_label?: string | null | null,
+        custom_multiplier?: number | null | null
+      } | null,
+      tiers?: {
+        type?: string | null,
+        tiers?: {
+          bound?: number | null | null,
+          unit_amount?: string | null
+        }[] | null
+      } | null
+    }
+  )[] | null,
+  benefits?: (
+    {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null
+    } | {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null
+    } | {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null
+    } | {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null
+    } | {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null
+    } | {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null
+    } | {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null
+    } | {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      type?: string | null,
+      description?: string | null,
+      selectable?: boolean | null,
+      deletable?: boolean | null,
+      is_deleted?: boolean | null,
+      organization_id?: string | null,
+      properties?: {
+        units?: number | null,
+        meter_id?: string | null
+      } | null
+    }
+  )[] | null,
+  medias?: {
+    id?: string | null,
+    organization_id?: string | null,
+    name?: string | null,
+    path?: string | null,
+    mime_type?: string | null,
+    size?: number | null,
+    storage_version?: string | null | null,
+    checksum_etag?: string | null | null,
+    checksum_sha256_base64?: string | null | null,
+    checksum_sha256_hex?: string | null | null,
+    last_modified_at?: string | null | null,
+    version?: string | null | null,
+    service?: string | null,
+    is_uploaded?: boolean | null,
+    created_at?: string | null,
+    size_readable?: string | null,
+    public_url?: string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="product_price full type">
+
+```text
+{
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  source?: string | null,
+  amount_type?: string | null,
+  price_currency?: string | null,
+  tax_behavior?: string | null | null,
+  is_archived?: boolean | null,
+  product_id?: string | null,
+  type?: string | null,
+  recurring_interval?: string | null,
+  price_amount?: number | null,
+  legacy?: boolean | null
+} | {
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  source?: string | null,
+  amount_type?: string | null,
+  price_currency?: string | null,
+  tax_behavior?: string | null | null,
+  is_archived?: boolean | null,
+  product_id?: string | null,
+  type?: string | null,
+  recurring_interval?: string | null,
+  minimum_amount?: number | null,
+  maximum_amount?: number | null | null,
+  preset_amount?: number | null | null,
+  legacy?: boolean | null
+} | {
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  source?: string | null,
+  amount_type?: string | null,
+  price_currency?: string | null,
+  tax_behavior?: string | null | null,
+  is_archived?: boolean | null,
+  product_id?: string | null,
+  price_amount?: number | null
+} | {
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  source?: string | null,
+  amount_type?: string | null,
+  price_currency?: string | null,
+  tax_behavior?: string | null | null,
+  is_archived?: boolean | null,
+  product_id?: string | null,
+  minimum_amount?: number | null,
+  maximum_amount?: number | null | null,
+  preset_amount?: number | null | null
+} | {
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  source?: string | null,
+  amount_type?: string | null,
+  price_currency?: string | null,
+  tax_behavior?: string | null | null,
+  is_archived?: boolean | null,
+  product_id?: string | null,
+  seat_tiers?: {
+    seat_tier_type?: string | null,
+    tiers?: {
+      min_seats?: number | null,
+      max_seats?: number | null | null,
+      price_per_seat?: number | null
+    }[] | null,
+    minimum_seats?: number | null,
+    maximum_seats?: number | null | null
+  } | null
+} | {
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  source?: string | null,
+  amount_type?: string | null,
+  price_currency?: string | null,
+  tax_behavior?: string | null | null,
+  is_archived?: boolean | null,
+  product_id?: string | null,
+  tiers?: {
+    type?: string | null,
+    tiers?: {
+      bound?: number | null | null,
+      unit_amount?: string | null
+    }[] | null
+  } | null,
+  minimum_units?: number | null | null,
+  unit_label?: Record<string, Record<string, string>> | null | null,
+  maximum_units?: number | null | null
+} | {
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  source?: string | null,
+  amount_type?: string | null,
+  price_currency?: string | null,
+  tax_behavior?: string | null | null,
+  is_archived?: boolean | null,
+  product_id?: string | null,
+  cap_amount?: number | null | null,
+  meter_id?: string | null,
+  meter?: {
+    id?: string | null,
+    name?: string | null,
+    unit?: string | null,
+    custom_label?: string | null | null,
+    custom_multiplier?: number | null | null
+  } | null,
+  unit_amount?: string | null
+} | {
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  source?: string | null,
+  amount_type?: string | null,
+  price_currency?: string | null,
+  tax_behavior?: string | null | null,
+  is_archived?: boolean | null,
+  product_id?: string | null,
+  cap_amount?: number | null | null,
+  meter_id?: string | null,
+  meter?: {
+    id?: string | null,
+    name?: string | null,
+    unit?: string | null,
+    custom_label?: string | null | null,
+    custom_multiplier?: number | null | null
+  } | null,
+  tiers?: {
+    type?: string | null,
+    tiers?: {
+      bound?: number | null | null,
+      unit_amount?: string | null
+    }[] | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="prices full type">
+
+```text
+Record<string, (
+  {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    source?: string | null,
+    amount_type?: string | null,
+    price_currency?: string | null,
+    tax_behavior?: string | null | null,
+    is_archived?: boolean | null,
+    product_id?: string | null,
+    type?: string | null,
+    recurring_interval?: string | null,
+    price_amount?: number | null,
+    legacy?: boolean | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    source?: string | null,
+    amount_type?: string | null,
+    price_currency?: string | null,
+    tax_behavior?: string | null | null,
+    is_archived?: boolean | null,
+    product_id?: string | null,
+    type?: string | null,
+    recurring_interval?: string | null,
+    minimum_amount?: number | null,
+    maximum_amount?: number | null | null,
+    preset_amount?: number | null | null,
+    legacy?: boolean | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    source?: string | null,
+    amount_type?: string | null,
+    price_currency?: string | null,
+    tax_behavior?: string | null | null,
+    is_archived?: boolean | null,
+    product_id?: string | null,
+    price_amount?: number | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    source?: string | null,
+    amount_type?: string | null,
+    price_currency?: string | null,
+    tax_behavior?: string | null | null,
+    is_archived?: boolean | null,
+    product_id?: string | null,
+    minimum_amount?: number | null,
+    maximum_amount?: number | null | null,
+    preset_amount?: number | null | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    source?: string | null,
+    amount_type?: string | null,
+    price_currency?: string | null,
+    tax_behavior?: string | null | null,
+    is_archived?: boolean | null,
+    product_id?: string | null,
+    seat_tiers?: {
+      seat_tier_type?: string | null,
+      tiers?: {
+        min_seats?: number | null,
+        max_seats?: number | null | null,
+        price_per_seat?: number | null
+      }[] | null,
+      minimum_seats?: number | null,
+      maximum_seats?: number | null | null
+    } | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    source?: string | null,
+    amount_type?: string | null,
+    price_currency?: string | null,
+    tax_behavior?: string | null | null,
+    is_archived?: boolean | null,
+    product_id?: string | null,
+    tiers?: {
+      type?: string | null,
+      tiers?: {
+        bound?: number | null | null,
+        unit_amount?: string | null
+      }[] | null
+    } | null,
+    minimum_units?: number | null | null,
+    unit_label?: Record<string, Record<string, string>> | null | null,
+    maximum_units?: number | null | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    source?: string | null,
+    amount_type?: string | null,
+    price_currency?: string | null,
+    tax_behavior?: string | null | null,
+    is_archived?: boolean | null,
+    product_id?: string | null,
+    cap_amount?: number | null | null,
+    meter_id?: string | null,
+    meter?: {
+      id?: string | null,
+      name?: string | null,
+      unit?: string | null,
+      custom_label?: string | null | null,
+      custom_multiplier?: number | null | null
+    } | null,
+    unit_amount?: string | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    source?: string | null,
+    amount_type?: string | null,
+    price_currency?: string | null,
+    tax_behavior?: string | null | null,
+    is_archived?: boolean | null,
+    product_id?: string | null,
+    cap_amount?: number | null | null,
+    meter_id?: string | null,
+    meter?: {
+      id?: string | null,
+      name?: string | null,
+      unit?: string | null,
+      custom_label?: string | null | null,
+      custom_multiplier?: number | null | null
+    } | null,
+    tiers?: {
+      type?: string | null,
+      tiers?: {
+        bound?: number | null | null,
+        unit_amount?: string | null
+      }[] | null
+    } | null
+  }
+)[]> | null | null
+```
+</Accordion>
+
+<Accordion title="discount full type">
+
+```text
+{
+  duration?: string | null,
+  type?: string | null,
+  amount?: number | null,
+  currency?: string | null,
+  amounts?: Record<string, number> | null,
+  id?: string | null,
+  name?: string | null,
+  code?: string | null | null
+} | {
+  duration?: string | null,
+  duration_in_months?: number | null,
+  type?: string | null,
+  amount?: number | null,
+  currency?: string | null,
+  amounts?: Record<string, number> | null,
+  id?: string | null,
+  name?: string | null,
+  code?: string | null | null
+} | {
+  duration?: string | null,
+  type?: string | null,
+  basis_points?: number | null,
+  id?: string | null,
+  name?: string | null,
+  code?: string | null | null
+} | {
+  duration?: string | null,
+  duration_in_months?: number | null,
+  type?: string | null,
+  basis_points?: number | null,
+  id?: string | null,
+  name?: string | null,
+  code?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="attached_custom_fields full type">
+
+```text
+{
+  custom_field_id?: string | null,
+  custom_field?: {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    type?: string | null,
+    slug?: string | null,
+    name?: string | null,
+    organization_id?: string | null,
+    properties?: {
+      form_label?: string | null,
+      form_help_text?: string | null,
+      form_placeholder?: string | null,
+      textarea?: boolean | null,
+      min_length?: number | null,
+      max_length?: number | null
+    } | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    type?: string | null,
+    slug?: string | null,
+    name?: string | null,
+    organization_id?: string | null,
+    properties?: {
+      form_label?: string | null,
+      form_help_text?: string | null,
+      form_placeholder?: string | null,
+      ge?: number | null,
+      le?: number | null
+    } | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    type?: string | null,
+    slug?: string | null,
+    name?: string | null,
+    organization_id?: string | null,
+    properties?: {
+      form_label?: string | null,
+      form_help_text?: string | null,
+      form_placeholder?: string | null,
+      ge?: number | null,
+      le?: number | null
+    } | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    type?: string | null,
+    slug?: string | null,
+    name?: string | null,
+    organization_id?: string | null,
+    properties?: {
+      form_label?: string | null,
+      form_help_text?: string | null,
+      form_placeholder?: string | null
+    } | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    type?: string | null,
+    slug?: string | null,
+    name?: string | null,
+    organization_id?: string | null,
+    properties?: {
+      form_label?: string | null,
+      form_help_text?: string | null,
+      form_placeholder?: string | null,
+      options?: {
+        value?: string | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null,
+  order?: number | null,
+  required?: boolean | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

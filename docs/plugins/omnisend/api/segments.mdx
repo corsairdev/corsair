@@ -1,0 +1,343 @@
+---
+title: "Omnisend API: Segments"
+sidebarTitle: "Segments"
+description: "Omnisend API reference for Segments: 6 `omnisend.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Omnisend API reference](/plugins/omnisend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`segments.create`
+
+Create segment. Creates a new segment. (POST /segments)
+
+**Risk:** `write`
+
+```ts
+await corsair.omnisend.api.segments.create({
+	conditionGroups: [{}],
+	name: 'Spring sale',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conditionGroups` | `object[]` | Yes | Condition groups defining the segment rules |
+| `name` | `string` | Yes | Name of the segment |
+
+<AccordionGroup>
+<Accordion title="conditionGroups full type">
+
+```text
+{
+  conditions?: {
+    entity?: string,
+    filters: any[],
+    junction?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archivedAt` | `string \| null \| null` | No | Segment archival timestamp, null if not archived (read-only) |
+| `conditionGroups` | `object[] \| null` | No | Condition groups defining the segment rules |
+| `createdAt` | `string \| null` | No | Segment creation timestamp (read-only) |
+| `isStarred` | `boolean \| null` | No | Whether the segment is marked as a favourite |
+| `name` | `string \| null` | No | Segment name |
+| `segmentID` | `string \| null` | No | Segment unique identifier (read-only) |
+| `status` | `string \| null` | No | Segment processing status (read-only) |
+| `updatedAt` | `string \| null` | No | Segment last update timestamp (read-only) |
+| `url` | `string \| null` | No | Link that opens the segment in the Omnisend app (read-only) |
+
+<AccordionGroup>
+<Accordion title="conditionGroups full type">
+
+```text
+{
+  conditions?: {
+    entity?: string | null,
+    filters?: any[] | null,
+    junction?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`segments.delete`
+
+Delete segment. Permanently deletes a segment by its unique identifier. The segment must not be in a building state to be deleted. If the segment is currently being built, a 409 Conflict error is returned. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.omnisend.api.segments.delete({ segmentID: '6650a1b2c3d4e5f6a7b8c9d1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentID` | `string` | Yes | Segment ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Omnisend accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`segments.get`
+
+Get segment. Returns a segment by its unique identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.omnisend.api.segments.get({ segmentID: '6650a1b2c3d4e5f6a7b8c9d1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentID` | `string` | Yes | Segment ID (24 character hexadecimal) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archivedAt` | `string \| null \| null` | No | Segment archival timestamp, null if not archived (read-only) |
+| `conditionGroups` | `object[] \| null` | No | Condition groups defining the segment rules |
+| `createdAt` | `string \| null` | No | Segment creation timestamp (read-only) |
+| `isStarred` | `boolean \| null` | No | Whether the segment is marked as a favourite |
+| `name` | `string \| null` | No | Segment name |
+| `segmentID` | `string \| null` | No | Segment unique identifier (read-only) |
+| `status` | `string \| null` | No | Segment processing status (read-only) |
+| `updatedAt` | `string \| null` | No | Segment last update timestamp (read-only) |
+| `url` | `string \| null` | No | Link that opens the segment in the Omnisend app (read-only) |
+
+<AccordionGroup>
+<Accordion title="conditionGroups full type">
+
+```text
+{
+  conditions?: {
+    entity?: string | null,
+    filters?: any[] | null,
+    junction?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatistics
+
+`segments.getStatistics`
+
+Get segment statistics. Returns statistics for a segment, including the total number of matching contacts. Returns 409 Conflict (segment-building) while the segment is building; retry once it is ready.
+
+**Risk:** `read`
+
+```ts
+await corsair.omnisend.api.segments.getStatistics({ segmentID: '6650a1b2c3d4e5f6a7b8c9d1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentID` | `string` | Yes | Segment ID (24 character hexadecimal) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactsCount` | `number \| null` | No | Segment contacts count (read-only) |
+
+
+
+---
+
+## list
+
+`segments.list`
+
+List segments. List segments with sorting and cursor-based pagination support.
+
+**Risk:** `read`
+
+```ts
+await corsair.omnisend.api.segments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Page size (1-250) |
+| `after` | `string` | No | Cursor for next page (base64-encoded, obtained from previous response) |
+| `before` | `string` | No | Cursor for previous page (base64-encoded, obtained from previous response) |
+| `sort` | `createdAt \| name` | No | Sort field (only needed on first request) |
+| `direction` | `asc \| desc` | No | Sort direction (only needed on first request) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | Pagination metadata for navigating results |
+| `segments` | `object[] \| null` | No | List of segments on the current page |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    after?: string | null | null,
+    before?: string | null | null
+  } | null,
+  hasMore?: boolean | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="segments full type">
+
+```text
+{
+  archivedAt?: string | null | null,
+  conditionGroups?: {
+    conditions?: {
+      entity?: string | null,
+      filters?: any[] | null,
+      junction?: string | null
+    }[] | null
+  }[] | null,
+  createdAt?: string | null,
+  isStarred?: boolean | null,
+  name?: string | null,
+  segmentID?: string | null,
+  status?: string | null,
+  updatedAt?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`segments.replace`
+
+Update segment. Updates an existing segment by ID. The segment must not be in a building state to be updated. If the segment is currently being built, a 409 Conflict error is returned.
+
+**Risk:** `write`
+
+```ts
+await corsair.omnisend.api.segments.replace({
+	segmentID: '6650a1b2c3d4e5f6a7b8c9d1',
+	conditionGroups: [{}],
+	name: 'Spring sale',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentID` | `string` | Yes | Segment ID |
+| `conditionGroups` | `object[]` | Yes | Condition groups defining the segment rules |
+| `name` | `string` | Yes | Name of the segment |
+
+<AccordionGroup>
+<Accordion title="conditionGroups full type">
+
+```text
+{
+  conditions?: {
+    entity?: string,
+    filters: any[],
+    junction?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archivedAt` | `string \| null \| null` | No | Segment archival timestamp, null if not archived (read-only) |
+| `conditionGroups` | `object[] \| null` | No | Condition groups defining the segment rules |
+| `createdAt` | `string \| null` | No | Segment creation timestamp (read-only) |
+| `isStarred` | `boolean \| null` | No | Whether the segment is marked as a favourite |
+| `name` | `string \| null` | No | Segment name |
+| `segmentID` | `string \| null` | No | Segment unique identifier (read-only) |
+| `status` | `string \| null` | No | Segment processing status (read-only) |
+| `updatedAt` | `string \| null` | No | Segment last update timestamp (read-only) |
+| `url` | `string \| null` | No | Link that opens the segment in the Omnisend app (read-only) |
+
+<AccordionGroup>
+<Accordion title="conditionGroups full type">
+
+```text
+{
+  conditions?: {
+    entity?: string | null,
+    filters?: any[] | null,
+    junction?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

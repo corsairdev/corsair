@@ -1,0 +1,1273 @@
+---
+title: "Letta API: Blocks"
+sidebarTitle: "Blocks"
+description: "Letta API reference for Blocks: 6 `letta.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Letta API reference](/plugins/letta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## agents.list
+
+`blocks.agents.list`
+
+List Agents For Block. Retrieves all agents associated with the specified block. Raises a 404 if the block does not exist.
+
+**Risk:** `read`
+
+```ts
+await corsair.letta.api.blocks.agents.list({ block_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `block_id` | `string` | Yes | The ID of the block in the format 'block-&lt;uuid4&gt;' |
+| `after` | `string` | No | Cursor for pagination (agent ID). Returns results relative to this ID in the specified sort order. Expected format: 'agent-&lt;uuid4&gt;' |
+| `before` | `string` | No | Cursor for pagination (agent ID). Returns results relative to this ID in the specified sort order. Expected format: 'agent-&lt;uuid4&gt;' |
+| `include` | `(agent.blocks \| agent.identities \| agent.managed_group \| agent.pending_approval \| agent.secrets \| agent.sources \| agent.tags \| agent.tools)[]` | No | Specify which relational fields to include in the response. No relationships are included by default. |
+| `include_relationships` | `string[]` | No | Specify which relational fields (e.g., 'tools', 'sources', 'memory') to include in the response. If not provided, all relationships are loaded by default. Using this can optimize performance by reducing unnecessary joins.This is a legacy parameter, and no longer supported after 1.0.0 SDK versions. |
+| `limit` | `number` | No | Maximum number of agents to return |
+| `order` | `asc \| desc` | No | Sort order for agents by creation time. 'asc' for oldest first, 'desc' for newest first |
+| `order_by` | `created_at` | No | Field to sort by |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  agent_type?: string | string | string | string | string | string | string | string | string | null,
+  blocks?: {
+    value?: string | null,
+    id?: string | null,
+    base_template_id?: string | null,
+    created_by_id?: string | null,
+    deployment_id?: string | null,
+    description?: string | null,
+    entity_id?: string | null,
+    hidden?: boolean | null,
+    is_template?: boolean | null,
+    label?: string | null,
+    last_updated_by_id?: string | null,
+    limit?: number | null,
+    metadata?: {
+    } | null,
+    preserve_on_migration?: boolean | null,
+    project_id?: string | null,
+    read_only?: boolean | null,
+    tags?: string[] | null,
+    template_id?: string | null,
+    template_name?: string | null
+  }[] | null,
+  llm_config?: {
+    context_window?: number | null,
+    model?: string | null,
+    model_endpoint_type?: string | null,
+    compatibility_type?: string | null,
+    display_name?: string | null,
+    effort?: string | null,
+    enable_reasoner?: boolean | null,
+    frequency_penalty?: number | null,
+    handle?: string | null,
+    max_reasoning_tokens?: number | null,
+    max_tokens?: number | null,
+    model_endpoint?: string | null,
+    model_wrapper?: string | null,
+    parallel_tool_calls?: boolean | null,
+    provider_category?: string | string | null,
+    provider_name?: string | null,
+    put_inner_thoughts_in_kwargs?: boolean | null,
+    reasoning_effort?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    return_logprobs?: boolean | null,
+    return_token_ids?: boolean | null,
+    strict?: boolean | null,
+    temperature?: number | null,
+    tier?: string | null,
+    tool_call_parser?: string | null,
+    top_logprobs?: number | null,
+    verbosity?: string | null
+  } | null,
+  memory?: {
+    blocks?: {
+      value?: string | null,
+      id?: string | null,
+      base_template_id?: string | null,
+      created_by_id?: string | null,
+      deployment_id?: string | null,
+      description?: string | null,
+      entity_id?: string | null,
+      hidden?: boolean | null,
+      is_template?: boolean | null,
+      label?: string | null,
+      last_updated_by_id?: string | null,
+      limit?: number | null,
+      metadata?: {
+      } | null,
+      preserve_on_migration?: boolean | null,
+      project_id?: string | null,
+      read_only?: boolean | null,
+      tags?: string[] | null,
+      template_id?: string | null,
+      template_name?: string | null
+    }[] | null,
+    agent_type?: string | string | string | string | string | string | string | string | string | string | null,
+    file_blocks?: {
+      file_id?: string | null,
+      is_open?: boolean | null,
+      source_id?: string | null,
+      value?: string | null,
+      id?: string | null,
+      base_template_id?: string | null,
+      created_by_id?: string | null,
+      deployment_id?: string | null,
+      description?: string | null,
+      entity_id?: string | null,
+      hidden?: boolean | null,
+      is_template?: boolean | null,
+      label?: string | null,
+      last_accessed_at?: string | null,
+      last_updated_by_id?: string | null,
+      limit?: number | null,
+      metadata?: {
+      } | null,
+      preserve_on_migration?: boolean | null,
+      project_id?: string | null,
+      read_only?: boolean | null,
+      tags?: string[] | null,
+      template_id?: string | null,
+      template_name?: string | null
+    }[] | null,
+    git_enabled?: boolean | null,
+    prompt_template?: string | null
+  } | null,
+  name?: string | null,
+  sources?: {
+    id?: string | null,
+    embedding_config?: {
+      embedding_dim?: number | null,
+      embedding_endpoint_type?: string | null,
+      embedding_model?: string | null,
+      azure_deployment?: string | null,
+      azure_endpoint?: string | null,
+      azure_version?: string | null,
+      batch_size?: number | null,
+      embedding_chunk_size?: number | null,
+      embedding_endpoint?: string | null,
+      handle?: string | null
+    } | null,
+    name?: string | null,
+    created_at?: string | null,
+    created_by_id?: string | null,
+    description?: string | null,
+    instructions?: string | null,
+    last_updated_by_id?: string | null,
+    metadata?: {
+    } | null,
+    updated_at?: string | null,
+    vector_db_provider?: string | string | string | null
+  }[] | null,
+  system?: string | null,
+  tags?: string[] | null,
+  tools?: {
+    id?: string | null,
+    args_json_schema?: {
+    } | null,
+    created_by_id?: string | null,
+    default_requires_approval?: boolean | null,
+    description?: string | null,
+    enable_parallel_execution?: boolean | null,
+    json_schema?: {
+    } | null,
+    last_updated_by_id?: string | null,
+    metadata_?: {
+    } | null,
+    name?: string | null,
+    npm_requirements?: {
+      name?: string | null,
+      version?: string | null
+    }[] | null,
+    pip_requirements?: {
+      name?: string | null,
+      version?: string | null
+    }[] | null,
+    project_id?: string | null,
+    return_char_limit?: number | null,
+    source_code?: string | null,
+    source_type?: string | null,
+    tags?: string[] | null,
+    tool_type?: string | string | string | string | string | string | string | string | string | string | string | null
+  }[] | null,
+  base_template_id?: string | null,
+  compaction_settings?: {
+    clip_chars?: number | null,
+    mode?: string | null,
+    model?: string | null,
+    model_settings?: {
+      max_output_tokens?: number | null,
+      parallel_tool_calls?: boolean | null,
+      provider_type?: string | null,
+      reasoning?: {
+        reasoning_effort?: string | null
+      } | null,
+      response_format?: {
+        type?: string | null
+      } | {
+        json_schema?: {
+        } | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      } | null,
+      strict?: boolean | null,
+      temperature?: number | null
+    } | {
+      max_output_tokens?: number | null,
+      parallel_tool_calls?: boolean | null,
+      provider_type?: string | null,
+      reasoning?: {
+        reasoning_effort?: string | null
+      } | null,
+      response_format?: {
+        type?: string | null
+      } | {
+        json_schema?: {
+        } | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      } | null,
+      strict?: boolean | null,
+      temperature?: number | null
+    } | {
+      effort?: string | null,
+      max_output_tokens?: number | null,
+      parallel_tool_calls?: boolean | null,
+      provider_type?: string | null,
+      response_format?: {
+        type?: string | null
+      } | {
+        json_schema?: {
+        } | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      } | null,
+      strict?: boolean | null,
+      temperature?: number | null,
+      thinking?: {
+        budget_tokens?: number | null,
+        type?: string | null
+      } | null,
+      verbosity?: string | null
+    } | {
+      max_output_tokens?: number | null,
+      parallel_tool_calls?: boolean | null,
+      provider_type?: string | null,
+      response_schema?: {
+        type?: string | null
+      } | {
+        json_schema?: {
+        } | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      } | null,
+      temperature?: number | null,
+      thinking_config?: {
+        include_thoughts?: boolean | null,
+        thinking_budget?: number | null
+      } | null
+    } | {
+      max_output_tokens?: number | null,
+      parallel_tool_calls?: boolean | null,
+      provider_type?: string | null,
+      response_schema?: {
+        type?: string | null
+      } | {
+        json_schema?: {
+        } | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      } | null,
+      temperature?: number | null,
+      thinking_config?: {
+        include_thoughts?: boolean | null,
+        thinking_budget?: number | null
+      } | null
+    } | {
+      max_output_tokens?: number | null,
+      parallel_tool_calls?: boolean | null,
+      provider_type?: string | null,
+      response_format?: {
+        type?: string | null
+      } | {
+        json_schema?: {
+        } | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      } | null,
+      temperature?: number | null
+    } | {
+      max_output_tokens?: number | null,
+      parallel_tool_calls?: boolean | null,
+      provider_type?: string | null,
+      response_format?: {
+        type?: string | null
+      } | {
+        json_schema?: {
+        } | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      } | null,
+      temperature?: number | null
+    } | {
+      max_output_tokens?: number | null,
+      parallel_tool_calls?: boolean | null,
+      provider_type?: string | null,
+      response_format?: {
+        type?: string | null
+      } | {
+        json_schema?: {
+        } | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      } | null,
+      strict?: boolean | null,
+      temperature?: number | null
+    } | {
+      max_output_tokens?: number | null,
+      parallel_tool_calls?: boolean | null,
+      provider_type?: string | null,
+      response_format?: {
+        type?: string | null
+      } | {
+        json_schema?: {
+        } | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      } | null,
+      temperature?: number | null,
+      thinking?: {
+        clear_thinking?: boolean | null,
+        type?: string | null
+      } | null
+    } | {
+      effort?: string | null,
+      max_output_tokens?: number | null,
+      parallel_tool_calls?: boolean | null,
+      provider_type?: string | null,
+      response_format?: {
+        type?: string | null
+      } | {
+        json_schema?: {
+        } | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      } | null,
+      strict?: boolean | null,
+      temperature?: number | null,
+      thinking?: {
+        budget_tokens?: number | null,
+        type?: string | null
+      } | null,
+      verbosity?: string | null
+    } | {
+      max_output_tokens?: number | null,
+      parallel_tool_calls?: boolean | null,
+      provider_type?: string | null,
+      response_format?: {
+        type?: string | null
+      } | {
+        json_schema?: {
+        } | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      } | null,
+      temperature?: number | null
+    } | {
+      max_output_tokens?: number | null,
+      parallel_tool_calls?: boolean | null,
+      provider_type?: string | null,
+      response_format?: {
+        type?: string | null
+      } | {
+        json_schema?: {
+        } | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      } | null,
+      temperature?: number | null
+    } | {
+      max_output_tokens?: number | null,
+      parallel_tool_calls?: boolean | null,
+      provider_type?: string | null,
+      response_format?: {
+        type?: string | null
+      } | {
+        json_schema?: {
+        } | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      } | null,
+      temperature?: number | null
+    } | {
+      max_output_tokens?: number | null,
+      parallel_tool_calls?: boolean | null,
+      provider_type?: string | null,
+      response_format?: {
+        type?: string | null
+      } | {
+        json_schema?: {
+        } | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      } | null,
+      temperature?: number | null
+    } | {
+      max_output_tokens?: number | null,
+      parallel_tool_calls?: boolean | null,
+      provider_type?: string | null,
+      temperature?: number | null
+    } | {
+      max_output_tokens?: number | null,
+      parallel_tool_calls?: boolean | null,
+      provider_type?: string | null,
+      response_format?: {
+        type?: string | null
+      } | {
+        json_schema?: {
+        } | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      } | null,
+      temperature?: number | null
+    } | {
+      max_output_tokens?: number | null,
+      parallel_tool_calls?: boolean | null,
+      provider_type?: string | null,
+      reasoning?: {
+        reasoning_effort?: string | null
+      } | null,
+      temperature?: number | null
+    } | null,
+    prompt?: string | null,
+    prompt_acknowledgement?: boolean | null,
+    sliding_window_percentage?: number | null
+  } | null,
+  created_at?: string | null,
+  created_by_id?: string | null,
+  deployment_id?: string | null,
+  description?: string | null,
+  embedding?: string | null,
+  embedding_config?: {
+    embedding_dim?: number | null,
+    embedding_endpoint_type?: string | null,
+    embedding_model?: string | null,
+    azure_deployment?: string | null,
+    azure_endpoint?: string | null,
+    azure_version?: string | null,
+    batch_size?: number | null,
+    embedding_chunk_size?: number | null,
+    embedding_endpoint?: string | null,
+    handle?: string | null
+  } | null,
+  enable_sleeptime?: boolean | null,
+  entity_id?: string | null,
+  hidden?: boolean | null,
+  identities?: {
+    id?: string | null,
+    agent_ids?: string[] | null,
+    block_ids?: string[] | null,
+    identifier_key?: string | null,
+    identity_type?: string | null,
+    name?: string | null,
+    project_id?: string | null,
+    properties?: {
+      key?: string | null,
+      type?: string | null,
+      value?: string | number | boolean | {
+      } | null
+    }[] | null
+  }[] | null,
+  identity_ids?: string[] | null,
+  last_run_completion?: string | null,
+  last_run_duration_ms?: number | null,
+  last_stop_reason?: string | string | string | string | string | string | string | string | string | string | string | string | string | null,
+  last_updated_by_id?: string | null,
+  managed_group?: {
+    id?: string | null,
+    agent_ids?: string[] | null,
+    description?: string | null,
+    manager_type?: string | null,
+    base_template_id?: string | null,
+    deployment_id?: string | null,
+    hidden?: boolean | null,
+    last_processed_message_id?: string | null,
+    manager_agent_id?: string | null,
+    max_message_buffer_length?: number | null,
+    max_turns?: number | null,
+    min_message_buffer_length?: number | null,
+    project_id?: string | null,
+    shared_block_ids?: string[] | null,
+    sleeptime_agent_frequency?: number | null,
+    template_id?: string | null,
+    termination_token?: string | null,
+    turns_counter?: number | null
+  } | null,
+  max_files_open?: number | null,
+  message_buffer_autoclear?: boolean | null,
+  message_ids?: string[] | null,
+  metadata?: {
+  } | null,
+  model?: string | null,
+  model_settings?: {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    reasoning?: {
+      reasoning_effort?: string | null
+    } | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    strict?: boolean | null,
+    temperature?: number | null
+  } | {
+  } | {
+    effort?: string | null,
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    strict?: boolean | null,
+    temperature?: number | null,
+    thinking?: {
+      budget_tokens?: number | null,
+      type?: string | null
+    } | null,
+    verbosity?: string | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_schema?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    temperature?: number | null,
+    thinking_config?: {
+      include_thoughts?: boolean | null,
+      thinking_budget?: number | null
+    } | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_schema?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    temperature?: number | null,
+    thinking_config?: {
+      include_thoughts?: boolean | null,
+      thinking_budget?: number | null
+    } | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    temperature?: number | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    temperature?: number | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    strict?: boolean | null,
+    temperature?: number | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    temperature?: number | null,
+    thinking?: {
+      clear_thinking?: boolean | null,
+      type?: string | null
+    } | null
+  } | {
+    effort?: string | null,
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    strict?: boolean | null,
+    temperature?: number | null,
+    thinking?: {
+      budget_tokens?: number | null,
+      type?: string | null
+    } | null,
+    verbosity?: string | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    temperature?: number | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    temperature?: number | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    temperature?: number | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    temperature?: number | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    temperature?: number | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    temperature?: number | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    reasoning?: {
+      reasoning_effort?: string | null
+    } | null,
+    temperature?: number | null
+  } | null,
+  multi_agent_group?: {
+    id?: string | null,
+    agent_ids?: string[] | null,
+    description?: string | null,
+    manager_type?: string | null,
+    base_template_id?: string | null,
+    deployment_id?: string | null,
+    hidden?: boolean | null,
+    last_processed_message_id?: string | null,
+    manager_agent_id?: string | null,
+    max_message_buffer_length?: number | null,
+    max_turns?: number | null,
+    min_message_buffer_length?: number | null,
+    project_id?: string | null,
+    shared_block_ids?: string[] | null,
+    sleeptime_agent_frequency?: number | null,
+    template_id?: string | null,
+    termination_token?: string | null,
+    turns_counter?: number | null
+  } | null,
+  pending_approval?: {
+    id?: string | null,
+    date?: string | null,
+    tool_call?: {
+      arguments?: string | null,
+      name?: string | null,
+      tool_call_id?: string | null
+    } | {
+      arguments?: string | null,
+      name?: string | null,
+      tool_call_id?: string | null
+    } | null,
+    is_err?: boolean | null,
+    message_type?: string | null,
+    name?: string | null,
+    otid?: string | null,
+    run_id?: string | null,
+    sender_id?: string | null,
+    seq_id?: number | null,
+    step_id?: string | null,
+    tool_calls?: {
+      arguments?: string | null,
+      name?: string | null,
+      tool_call_id?: string | null
+    }[] | {
+      arguments?: string | null,
+      name?: string | null,
+      tool_call_id?: string | null
+    } | null
+  } | null,
+  per_file_view_window_char_limit?: number | null,
+  project_id?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  secrets?: {
+    agent_id?: string | null,
+    key?: string | null,
+    value?: string | null,
+    id?: string | null,
+    created_at?: string | null,
+    created_by_id?: string | null,
+    description?: string | null,
+    last_updated_by_id?: string | null,
+    updated_at?: string | null,
+    value_enc?: string | null
+  }[] | null,
+  template_id?: string | null,
+  timezone?: string | null,
+  tool_exec_environment_variables?: {
+    agent_id?: string | null,
+    key?: string | null,
+    value?: string | null,
+    id?: string | null,
+    created_at?: string | null,
+    created_by_id?: string | null,
+    description?: string | null,
+    last_updated_by_id?: string | null,
+    updated_at?: string | null,
+    value_enc?: string | null
+  }[] | null,
+  tool_rules?: (
+    {
+      children?: string[] | null,
+      tool_name?: string | null,
+      child_arg_nodes?: {
+        name?: string | null,
+        args?: {
+        } | null
+      }[] | null,
+      prompt_template?: string | null,
+      type?: string | null
+    } | {
+      tool_name?: string | null,
+      args?: {
+      } | null,
+      prompt_template?: string | null,
+      type?: string | null
+    } | {
+      tool_name?: string | null,
+      prompt_template?: string | null,
+      type?: string | null
+    } | {
+      child_output_mapping?: Record<string, string> | null,
+      tool_name?: string | null,
+      default_child?: string | null,
+      prompt_template?: string | null,
+      require_output_mapping?: boolean | null,
+      type?: string | null
+    } | {
+      tool_name?: string | null,
+      prompt_template?: string | null,
+      type?: string | null
+    } | {
+      tool_name?: string | null,
+      prompt_template?: string | null,
+      type?: string | null
+    } | {
+      max_count_limit?: number | null,
+      tool_name?: string | null,
+      prompt_template?: string | null,
+      type?: string | null
+    } | {
+      children?: string[] | null,
+      tool_name?: string | null,
+      prompt_template?: string | null,
+      type?: string | null
+    } | {
+      tool_name?: string | null,
+      prompt_template?: string | null,
+      type?: string | null
+    }
+  )[] | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`blocks.create`
+
+Create Block. (POST /v1/blocks/)
+
+**Risk:** `write`
+
+```ts
+await corsair.letta.api.blocks.create({ label: 'example', value: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label` | `string` | Yes | Label of the block. |
+| `value` | `string` | Yes | Value of the block. |
+| `base_template_id` | `string` | No | The base template id of the block. |
+| `deployment_id` | `string` | No | The id of the deployment. |
+| `description` | `string` | No | Description of the block. |
+| `entity_id` | `string` | No | The id of the entity within the template. |
+| `hidden` | `boolean` | No | If set to True, the block will be hidden. |
+| `is_template` | `boolean` | No | — |
+| `limit` | `number` | No | Character limit of the block. |
+| `metadata` | `object` | No | Metadata of the block. |
+| `preserve_on_migration` | `boolean` | No | Preserve the block on template migration. |
+| `project_id` | `string` | No | The associated project id. |
+| `read_only` | `boolean` | No | Whether the agent has read-only access to the block. |
+| `tags` | `string[]` | No | The tags to associate with the block. |
+| `template_id` | `string` | No | The id of the template. |
+| `template_name` | `string` | No | Name of the block if it is a template. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The id of the block. |
+| `value` | `string \| null` | No | Value of the block. |
+| `base_template_id` | `string \| null` | No | (Deprecated) The base template id of the block. |
+| `created_by_id` | `string \| null` | No | The id of the user that made this Block. |
+| `deployment_id` | `string \| null` | No | (Deprecated) The id of the deployment. |
+| `description` | `string \| null` | No | Description of the block. |
+| `entity_id` | `string \| null` | No | (Deprecated) The id of the entity within the template. |
+| `hidden` | `boolean \| null` | No | (Deprecated) If set to True, the block will be hidden. |
+| `is_template` | `boolean \| null` | No | Whether the block is a template (e.g. saved human/persona options). |
+| `label` | `string \| null` | No | Label of the block (e.g. 'human', 'persona') in the context window. |
+| `last_updated_by_id` | `string \| null` | No | The id of the user that last updated this Block. |
+| `limit` | `number \| null` | No | Character limit of the block. |
+| `metadata` | `object \| null` | No | Metadata of the block. |
+| `preserve_on_migration` | `boolean \| null` | No | (Deprecated) Preserve the block on template migration. |
+| `project_id` | `string \| null` | No | The associated project id. |
+| `read_only` | `boolean \| null` | No | (Deprecated) Whether the agent has read-only access to the block. |
+| `tags` | `string[] \| null` | No | The tags associated with the block. |
+| `template_id` | `string \| null` | No | (Deprecated) The id of the template. |
+| `template_name` | `string \| null` | No | (Deprecated) The name of the block template (if it is a template). |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`blocks.delete`
+
+Delete Block. Cannot be undone. (DELETE /v1/blocks/&#123;block_id&#125;)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.letta.api.blocks.delete({ block_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `block_id` | `string` | Yes | The ID of the block in the format 'block-&lt;uuid4&gt;' |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`blocks.get`
+
+Retrieve Block. (GET /v1/blocks/&#123;block_id&#125;)
+
+**Risk:** `read`
+
+```ts
+await corsair.letta.api.blocks.get({ block_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `block_id` | `string` | Yes | The ID of the block in the format 'block-&lt;uuid4&gt;' |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The id of the block. |
+| `value` | `string \| null` | No | Value of the block. |
+| `base_template_id` | `string \| null` | No | (Deprecated) The base template id of the block. |
+| `created_by_id` | `string \| null` | No | The id of the user that made this Block. |
+| `deployment_id` | `string \| null` | No | (Deprecated) The id of the deployment. |
+| `description` | `string \| null` | No | Description of the block. |
+| `entity_id` | `string \| null` | No | (Deprecated) The id of the entity within the template. |
+| `hidden` | `boolean \| null` | No | (Deprecated) If set to True, the block will be hidden. |
+| `is_template` | `boolean \| null` | No | Whether the block is a template (e.g. saved human/persona options). |
+| `label` | `string \| null` | No | Label of the block (e.g. 'human', 'persona') in the context window. |
+| `last_updated_by_id` | `string \| null` | No | The id of the user that last updated this Block. |
+| `limit` | `number \| null` | No | Character limit of the block. |
+| `metadata` | `object \| null` | No | Metadata of the block. |
+| `preserve_on_migration` | `boolean \| null` | No | (Deprecated) Preserve the block on template migration. |
+| `project_id` | `string \| null` | No | The associated project id. |
+| `read_only` | `boolean \| null` | No | (Deprecated) Whether the agent has read-only access to the block. |
+| `tags` | `string[] \| null` | No | The tags associated with the block. |
+| `template_id` | `string \| null` | No | (Deprecated) The id of the template. |
+| `template_name` | `string \| null` | No | (Deprecated) The name of the block template (if it is a template). |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`blocks.list`
+
+List Blocks. (GET /v1/blocks/)
+
+**Risk:** `read`
+
+```ts
+await corsair.letta.api.blocks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | Cursor for pagination (block ID). Returns results relative to this ID in the specified sort order. Expected format: 'block-&lt;uuid4&gt;' |
+| `before` | `string` | No | Cursor for pagination (block ID). Returns results relative to this ID in the specified sort order. Expected format: 'block-&lt;uuid4&gt;' |
+| `connected_to_agents_count_eq` | `number[]` | No | Filter blocks by the exact number of connected agents. If provided, returns blocks that have exactly this number of connected agents. |
+| `connected_to_agents_count_gt` | `number` | No | Filter blocks by the number of connected agents. If provided, returns blocks that have more than this number of connected agents. |
+| `connected_to_agents_count_lt` | `number` | No | Filter blocks by the number of connected agents. If provided, returns blocks that have less than this number of connected agents. |
+| `description_search` | `string` | No | Search blocks by description. If provided, returns blocks whose description matches the search query. This is a full-text search on block descriptions. |
+| `identifier_keys` | `string[]` | No | Search agents by identifier keys |
+| `identity_id` | `string` | No | The ID of the identity in the format 'identity-&lt;uuid4&gt;' |
+| `label` | `string` | No | Label to include (alphanumeric, hyphens, underscores, forward slashes) |
+| `label_search` | `string` | No | Search blocks by label. If provided, returns blocks whose label matches the search query. This is a full-text search on block labels. |
+| `limit` | `number` | No | Number of blocks to return |
+| `match_all_tags` | `boolean` | No | If True, only returns blocks that match ALL given tags. Otherwise, return blocks that have ANY of the passed-in tags. |
+| `name` | `string` | No | Name filter (alphanumeric, spaces, hyphens, underscores) |
+| `order` | `asc \| desc` | No | Sort order for blocks by creation time. 'asc' for oldest first, 'desc' for newest first |
+| `order_by` | `created_at` | No | Field to sort by |
+| `project_id` | `string` | No | Search blocks by project id |
+| `tags` | `string[]` | No | List of tags to filter blocks by |
+| `templates_only` | `boolean` | No | Whether to include only templates |
+| `value_search` | `string` | No | Search blocks by value. If provided, returns blocks whose value matches the search query. This is a full-text search on block values. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  value?: string | null,
+  base_template_id?: string | null,
+  created_by_id?: string | null,
+  deployment_id?: string | null,
+  description?: string | null,
+  entity_id?: string | null,
+  hidden?: boolean | null,
+  is_template?: boolean | null,
+  label?: string | null,
+  last_updated_by_id?: string | null,
+  limit?: number | null,
+  metadata?: {
+  } | null,
+  preserve_on_migration?: boolean | null,
+  project_id?: string | null,
+  read_only?: boolean | null,
+  tags?: string[] | null,
+  template_id?: string | null,
+  template_name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`blocks.update`
+
+Update Block. (PATCH /v1/blocks/&#123;block_id&#125;)
+
+**Risk:** `write`
+
+```ts
+await corsair.letta.api.blocks.update({ block_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `block_id` | `string` | Yes | The ID of the block in the format 'block-&lt;uuid4&gt;' |
+| `base_template_id` | `string` | No | The base template id of the block. |
+| `deployment_id` | `string` | No | The id of the deployment. |
+| `description` | `string` | No | Description of the block. |
+| `entity_id` | `string` | No | The id of the entity within the template. |
+| `hidden` | `boolean` | No | If set to True, the block will be hidden. |
+| `is_template` | `boolean` | No | Whether the block is a template (e.g. saved human/persona options). |
+| `label` | `string` | No | Label of the block (e.g. 'human', 'persona') in the context window. |
+| `limit` | `number` | No | Character limit of the block. |
+| `metadata` | `object` | No | Metadata of the block. |
+| `preserve_on_migration` | `boolean` | No | Preserve the block on template migration. |
+| `project_id` | `string` | No | The associated project id. |
+| `read_only` | `boolean` | No | Whether the agent has read-only access to the block. |
+| `tags` | `string[]` | No | The tags to associate with the block. |
+| `template_id` | `string` | No | The id of the template. |
+| `template_name` | `string` | No | Name of the block if it is a template. |
+| `value` | `string` | No | Value of the block. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The id of the block. |
+| `value` | `string \| null` | No | Value of the block. |
+| `base_template_id` | `string \| null` | No | (Deprecated) The base template id of the block. |
+| `created_by_id` | `string \| null` | No | The id of the user that made this Block. |
+| `deployment_id` | `string \| null` | No | (Deprecated) The id of the deployment. |
+| `description` | `string \| null` | No | Description of the block. |
+| `entity_id` | `string \| null` | No | (Deprecated) The id of the entity within the template. |
+| `hidden` | `boolean \| null` | No | (Deprecated) If set to True, the block will be hidden. |
+| `is_template` | `boolean \| null` | No | Whether the block is a template (e.g. saved human/persona options). |
+| `label` | `string \| null` | No | Label of the block (e.g. 'human', 'persona') in the context window. |
+| `last_updated_by_id` | `string \| null` | No | The id of the user that last updated this Block. |
+| `limit` | `number \| null` | No | Character limit of the block. |
+| `metadata` | `object \| null` | No | Metadata of the block. |
+| `preserve_on_migration` | `boolean \| null` | No | (Deprecated) Preserve the block on template migration. |
+| `project_id` | `string \| null` | No | The associated project id. |
+| `read_only` | `boolean \| null` | No | (Deprecated) Whether the agent has read-only access to the block. |
+| `tags` | `string[] \| null` | No | The tags associated with the block. |
+| `template_id` | `string \| null` | No | (Deprecated) The id of the template. |
+| `template_name` | `string \| null` | No | (Deprecated) The name of the block template (if it is a template). |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

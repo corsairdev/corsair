@@ -1,0 +1,287 @@
+---
+title: "Dify API: App"
+sidebarTitle: "App"
+description: "Dify API reference for App: 4 `dify.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dify API reference](/plugins/dify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getInfo
+
+`app.getInfo`
+
+Returns basic information about the app: name, description, tags, mode, and author. Available for Chatflow, Workflow, Agent, Chatbot, Legacy Agent, Text Generator apps.
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.app.getInfo({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `author_name` | `string \| null` | No | Name of the application author. |
+| `description` | `string \| null` | No | Application description. |
+| `mode` | `string \| null` | No | Application mode. `completion` for Text Generator apps, `chat` for Chatbot apps, `agent-chat` for Legacy Agent apps, `advanced-chat` for Chatflow apps, `workflow` for Workflow apps, `agent` for Agent apps. |
+| `name` | `string \| null` | No | Application name. |
+| `tags` | `string[] \| null` | No | Application tags. |
+
+
+
+---
+
+## getMeta
+
+`app.getMeta`
+
+Returns the display icons for the tools this app uses, keyed by tool name. Available for Chatflow, Workflow, Agent, Chatbot, Legacy Agent, Text Generator apps.
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.app.getMeta({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tool_icons` | `object \| null` | No | Tool icons. Keys are tool names. |
+
+<AccordionGroup>
+<Accordion title="tool_icons full type">
+
+```text
+Record<string, string | {
+  background?: string | null,
+  content?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getParameters
+
+`app.getParameters`
+
+Returns the app's front-end configuration: the opening statement and suggested questions, feature toggles, the user input form, and file-upload limits. Use it to render the app's inputs and apply the correct upload limits. Available for Chatflow, Workflow, Agent, Chatbot, Legacy Agent, Text Generator apps.
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.app.getParameters({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `annotation_reply` | `object \| null` | No | Annotation reply feature configuration. |
+| `file_upload` | `object \| null` | No | File upload configuration. |
+| `more_like_this` | `object \| null` | No | More-like-this feature configuration. |
+| `opening_statement` | `string \| null \| null` | No | Opening statement text. |
+| `retriever_resource` | `object \| null` | No | Knowledge retrieval citation resource configuration. |
+| `sensitive_word_avoidance` | `object \| null` | No | Content moderation feature configuration. |
+| `show_thoughts` | `object \| null` | No | Whether the published Agent shows the model's thinking in its chat (**Show thinking** in **Chat Features**). Other app types have no such setting and return `false`. For an Agent, `agent_thought` events carry the thinking either way; use this flag to decide whether your front end shows it. |
+| `speech_to_text` | `object \| null` | No | Speech-to-text feature configuration. |
+| `suggested_questions` | `string[] \| null` | No | List of suggested questions. |
+| `suggested_questions_after_answer` | `object \| null` | No | Configuration for suggested questions after an answer. |
+| `system_parameters` | `object \| null` | No | System-level parameter limits. |
+| `text_to_speech` | `object \| null` | No | Text-to-speech feature configuration. |
+| `user_input_form` | `object[] \| null` | No | User input form configuration. |
+
+<AccordionGroup>
+<Accordion title="annotation_reply full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="file_upload full type">
+
+```text
+{
+  image?: {
+    detail?: string | null,
+    enabled?: boolean | null,
+    number_limits?: number | null,
+    transfer_methods?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="more_like_this full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="retriever_resource full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sensitive_word_avoidance full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="show_thoughts full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="speech_to_text full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="suggested_questions_after_answer full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="system_parameters full type">
+
+```text
+{
+  audio_file_size_limit?: number | null,
+  file_size_limit?: number | null,
+  image_file_size_limit?: number | null,
+  video_file_size_limit?: number | null,
+  workflow_file_upload_limit?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="text_to_speech full type">
+
+```text
+{
+  autoPlay?: string | null,
+  enabled?: boolean | null,
+  language?: string | null,
+  voice?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user_input_form full type">
+
+```text
+(
+  {
+    text-input?: {
+      default?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      variable?: string | null
+    } | null
+  } | {
+    paragraph?: {
+      default?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      variable?: string | null
+    } | null
+  } | {
+    select?: {
+      default?: string | null,
+      label?: string | null,
+      options?: string[] | null,
+      required?: boolean | null,
+      variable?: string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getWebAppSettings
+
+`app.getWebAppSettings`
+
+Returns the branding and display settings for the app's hosted web app, such as its title, icon, theme colors, and default language. Available for Chatflow, Workflow, Agent, Chatbot, Legacy Agent, Text Generator apps.
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.app.getWebAppSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_color_theme` | `string \| null` | No | Chat color theme. |
+| `chat_color_theme_inverted` | `boolean \| null` | No | Whether the chat color theme is inverted. |
+| `copyright` | `string \| null` | No | Copyright text. |
+| `custom_disclaimer` | `string \| null` | No | Custom disclaimer text. |
+| `default_language` | `string \| null` | No | Default language code. |
+| `description` | `string \| null` | No | Web app description. |
+| `icon` | `string \| null` | No | Icon content (emoji or image ID). |
+| `icon_background` | `string \| null` | No | Icon background color. |
+| `icon_type` | `string \| null` | No | Type of icon used. `emoji` for emoji icons, `image` for uploaded image icons. |
+| `icon_url` | `string \| null \| null` | No | URL of the icon image. |
+| `input_placeholder` | `string \| null \| null` | No | Placeholder text shown in the web app message input box. `null` when not configured. |
+| `privacy_policy` | `string \| null` | No | Privacy policy URL. |
+| `show_workflow_steps` | `boolean \| null` | No | Whether to show workflow steps. |
+| `title` | `string \| null` | No | Web app title. |
+| `use_icon_as_answer_icon` | `boolean \| null` | No | Whether to use the app icon as the answer icon. |
+
+
+
+---
+

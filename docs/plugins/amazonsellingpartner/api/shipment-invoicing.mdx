@@ -1,0 +1,242 @@
+---
+title: "Amazon Selling Partner API: Shipment Invoicing"
+sidebarTitle: "Shipment Invoicing"
+description: "Amazon Selling Partner API reference for Shipment Invoicing: 3 `amazonsellingpartner.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getInvoiceStatus
+
+`shipmentInvoicing.getInvoiceStatus`
+
+Returns the invoice status for the shipment you specify. Amazon allows getInvoiceStatus 1.133 calls a second (burst 25).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.shipmentInvoicing.getInvoiceStatus({ shipmentId: '5a6a7b8c-9d0e-4f1a-8b2c-3d4e5f6a7b8c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string` | Yes | The shipment identifier for the shipment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the getInvoiceStatus operation. |
+| `errors` | `object[] \| null` | No | A list of error responses returned when a request is unsuccessful. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  Shipments?: {
+    AmazonShipmentId?: string | null,
+    InvoiceStatus?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getShipmentDetails
+
+`shipmentInvoicing.getShipmentDetails`
+
+Returns the shipment details required to issue an invoice for the specified shipment. Restricted data (shipmentInvoicing API): the answer has buyer personal data, so the app needs Amazon's restricted role; the plugin gets a Restricted Data Token for the call and never returns it. Amazon allows getShipmentDetails 1.133 calls a second (burst 25).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.shipmentInvoicing.getShipmentDetails({ shipmentId: '5a6a7b8c-9d0e-4f1a-8b2c-3d4e5f6a7b8c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string` | Yes | The identifier for the shipment. Get this value from the FBAOutboundShipmentStatus notification. For information about subscribing to notifications, see the Notifications API Use Case Guide. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the getShipmentDetails operation |
+| `errors` | `object[] \| null` | No | A list of error responses returned when a request is unsuccessful. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  WarehouseId?: string | null,
+  AmazonOrderId?: string | null,
+  AmazonShipmentId?: string | null,
+  PurchaseDate?: string | null,
+  ShippingAddress?: {
+    Name?: string | null,
+    AddressLine1?: string | null,
+    AddressLine2?: string | null,
+    AddressLine3?: string | null,
+    City?: string | null,
+    County?: string | null,
+    District?: string | null,
+    StateOrRegion?: string | null,
+    PostalCode?: string | null,
+    CountryCode?: string | null,
+    Phone?: string | null,
+    AddressType?: string | null
+  } | null,
+  PaymentMethodDetails?: string[] | null,
+  Payments?: {
+    PaymentMethod?: string | null,
+    AcquirerId?: string | null,
+    CardBrand?: string | null,
+    PaymentValue?: {
+      CurrencyCode?: string | null,
+      Amount?: string | null
+    } | null,
+    AuthorizationCode?: string | null
+  }[] | null,
+  MarketplaceId?: string | null,
+  SellerId?: string | null,
+  BuyerName?: string | null,
+  BuyerCounty?: string | null,
+  BuyerTaxInfo?: {
+    CompanyLegalName?: string | null,
+    TaxingRegion?: string | null,
+    TaxClassifications?: {
+      Name?: string | null,
+      Value?: string | null
+    }[] | null
+  } | null,
+  MarketplaceTaxInfo?: {
+    CompanyLegalName?: string | null,
+    TaxingRegion?: string | null,
+    TaxClassifications?: {
+      Name?: string | null,
+      Value?: string | null
+    }[] | null
+  } | null,
+  SellerDisplayName?: string | null,
+  ShipmentItems?: {
+    ASIN?: string | null,
+    SellerSKU?: string | null,
+    OrderItemId?: string | null,
+    Title?: string | null,
+    QuantityOrdered?: number | null,
+    ItemPrice?: {
+      CurrencyCode?: string | null,
+      Amount?: string | null
+    } | null,
+    ShippingPrice?: {
+      CurrencyCode?: string | null,
+      Amount?: string | null
+    } | null,
+    GiftWrapPrice?: {
+      CurrencyCode?: string | null,
+      Amount?: string | null
+    } | null,
+    ShippingDiscount?: {
+      CurrencyCode?: string | null,
+      Amount?: string | null
+    } | null,
+    PromotionDiscount?: {
+      CurrencyCode?: string | null,
+      Amount?: string | null
+    } | null,
+    SerialNumbers?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submitInvoice
+
+`shipmentInvoicing.submitInvoice`
+
+Submits a shipment invoice document for a given shipment. Body: InvoiceContent (required), MarketplaceId, ContentMD5Value (required). Submits the invoice Amazon gives the buyer for the FBA shipment. Amazon allows submitInvoice 1.133 calls a second (burst 25).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.shipmentInvoicing.submitInvoice({ shipmentId: '5a6a7b8c-9d0e-4f1a-8b2c-3d4e5f6a7b8c', InvoiceContent: 'SGF2ZSB0byBkZWFsIHdpdGggQmFzZTY0IGZvcm1hdD8=', ContentMD5Value: '9906bd8f227f6a43f1e27db4b9258ad4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string` | Yes | The identifier for the shipment. |
+| `InvoiceContent` | `string` | Yes | Shipment invoice document content. |
+| `MarketplaceId` | `string` | No | An Amazon marketplace identifier. |
+| `ContentMD5Value` | `string` | Yes | MD5 sum for validating the invoice data. For more information about calculating this value, see Working with Content-MD5 Checksums. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | A list of error responses returned when a request is unsuccessful. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

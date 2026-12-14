@@ -1,0 +1,2384 @@
+---
+title: "Bird API: Email Stats"
+sidebarTitle: "Email Stats"
+description: "Bird API reference for Email Stats: 19 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getByBounceCode
+
+`emailStats.getByBounceCode`
+
+Get bounces by SMTP error code.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailStats.getByBounceCode({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `from` | `string` | No | Start date (inclusive) in `YYYY-MM-DD`, interpreted as a calendar day in `timezone` (a UTC day when `timezone` is omitted). Defaults to 30 days before `to` when omitted. |
+| `to` | `string` | No | End date (inclusive) in `YYYY-MM-DD`, interpreted as a calendar day in `timezone` (a UTC day when `timezone` is omitted). Defaults to today in that timezone when omitted. Window may not exceed 365 days. |
+| `timezone` | `string` | No | IANA timezone identifier used to group statistics, for example `Asia/Kathmandu`. The default is UTC. Day and hour boundaries, including the default window when `from` and `to` are omitted, follow this timezone. When this parameter is set, pass `from` and `to` as calendar days or `Z` instants instead of timestamps with explicit UTC offsets. |
+| `category` | `string` | No | Not supported on breakdown endpoints. Supplying it returns `422`. To compare categories, use `GET /v1/email/stats/categories`. The summary, daily, and hourly statistics accept `category` as a filter. |
+| `sort` | `bounced \| bounces.hard \| bounces.soft \| bounces.admin \| bounces.block \| bounces.undetermined` | No | Metric to rank rows by, applied descending. It defaults to `bounced`. Only the bounce counts are sortable here, because this breakdown has no rate fields. |
+| `limit` | `number` | No | Maximum number of bounce-code rows to return, ranked by the `sort` field descending. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | The date range this response was actually computed against. Echoed back so clients can render the period without tracking it themselves and so cached responses can be keyed by what was queried. |
+| `data` | `object[] \| null` | No | Bounce-code breakdown rows, ranked by the `sort` metric (default `bounced`) descending. Empty when no bounces occurred in the period. |
+| `total` | `number \| null` | No | Total number of distinct SMTP error codes with activity in the period, regardless of `limit`. Pass `next_cursor` as `starting_after` to request the next page. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  data_as_of?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  smtp_error_code?: string | null,
+  bounced?: number | null,
+  bounces?: {
+    hard?: number | null,
+    soft?: number | null,
+    admin?: number | null,
+    block?: number | null,
+    undetermined?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByBrand
+
+`emailStats.getByBrand`
+
+Get statistics by Brand.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailStats.getByBrand({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `from` | `string` | No | Inclusive start of the window: a calendar day (`YYYY-MM-DD`) or an RFC 3339 instant (rounded down to a local quarter-hour). Use the same form for `from` and `to`, and use `Z` UTC instants when `timezone` is supplied. Defaults to 30 calendar days before `to` when both are omitted. Must fall within retained reporting history (last 180 days, on or after `2026-09-23T00:00:00Z`). |
+| `to` | `string` | No | Inclusive end of the window: a calendar day (`YYYY-MM-DD`, including the whole local day) or an RFC 3339 instant (rounded down to a local quarter-hour and including that quarter-hour). Must use the same form as `from` and not lie in the future for instant windows. Calendar windows allow up to 365 local days; instant windows allow up to 720 hours. Defaults to today in `timezone` when both are omitted. |
+| `timezone` | `string` | No | IANA timezone identifier used to group statistics, for example `Asia/Kathmandu`. The default is UTC. Day and hour boundaries, including the default window when `from` and `to` are omitted, follow this timezone. When this parameter is set, pass `from` and `to` as calendar days or `Z` instants instead of timestamps with explicit UTC offsets. |
+| `category` | `string` | No | Not supported on breakdown endpoints. Supplying it returns `422`. To compare categories, use `GET /v1/email/stats/categories`, or use `POST /v1/email/stats/query` to combine `brand_id` and `category`. |
+| `sort` | `processed \| delivered \| bounced \| complained \| deferred \| rejected \| oob_bounces \| bounces.hard \| bounces.soft \| bounces.admin \| bounces.block \| bounces.undetermined \| opens \| opens_non_prefetched \| unique_opens \| unique_opens_non_prefetched \| clicks \| unique_clicks \| unsubscribes \| delivery_rate \| bounce_rate \| complaint_rate \| open_rate \| click_rate \| unsubscribe_rate \| bounces.hard_rate \| bounces.soft_rate \| bounces.admin_rate \| bounces.block_rate \| bounces.undetermined_rate` | No | Metric to rank breakdown rows by, applied descending. Shared by the breakdowns whose rows have the full delivery, engagement, and latency block: tags, sending domains, categories, recipient domains, templates, and broadcasts. Any count or rate can be used. A row whose rate is undefined, because its denominator was zero, sorts last. A bounce sub-type is nested under `bounces` in each row, so its sort name reflects that, for example `bounces.hard` and `bounces.hard_rate`. `oob_bounces` is distinct from `bounced`: it counts out-of-band bounces, failure notifications that arrive after delivery was already confirmed. |
+| `limit` | `number` | No | Maximum number of Brand rows to return, ranked by the `sort` field descending. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | The window this Brand breakdown was actually computed against. Bounds are either inclusive calendar days (YYYY-MM-DD in the requested `timezone`, UTC when omitted) or RFC 3339 UTC instants marking the starts of the first and last included 15-minute quarters (aligned to local quarter-hour boundaries when `timezone` is set). |
+| `data` | `object[] \| null` | No | Brand breakdown rows, ranked by the `sort` metric (default `processed`) descending. Includes a row with `brand_id` set to `null` when historical unbranded traffic occurred in the period. |
+| `total` | `number \| null` | No | Total number of distinct Brand groups with activity in the period (including the `null` unbranded group when present), regardless of `limit`. Pass `next_cursor` as `starting_after` to request the next page. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  data_as_of?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  brand_id?: string | null | null,
+  delivery?: {
+    accepted?: number | null,
+    processed?: number | null,
+    delivered?: number | null,
+    bounced?: number | null,
+    bounces?: {
+      hard?: number | null,
+      soft?: number | null,
+      admin?: number | null,
+      block?: number | null,
+      undetermined?: number | null,
+      hard_rate?: number | null | null,
+      soft_rate?: number | null | null,
+      admin_rate?: number | null | null,
+      block_rate?: number | null | null,
+      undetermined_rate?: number | null | null
+    } | null,
+    complained?: number | null,
+    deferred?: number | null,
+    rejected?: number | null,
+    oob_bounces?: number | null,
+    effective_delivered?: number | null,
+    all_bounces?: number | null,
+    oob_rate?: number | null | null,
+    delivery_rate?: number | null | null,
+    bounce_rate?: number | null | null,
+    complaint_rate?: number | null | null
+  } | null,
+  engagement?: {
+    opens?: number | null,
+    opens_non_prefetched?: number | null,
+    unique_opens?: number | null,
+    unique_opens_non_prefetched?: number | null,
+    clicks?: number | null,
+    unique_clicks?: number | null,
+    unsubscribes?: number | null,
+    open_rate?: number | null | null,
+    click_rate?: number | null | null,
+    unsubscribe_rate?: number | null | null
+  } | null,
+  latency?: {
+    processing?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null,
+    delivery?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null,
+    total?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByBroadcast
+
+`emailStats.getByBroadcast`
+
+Get statistics by broadcast.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailStats.getByBroadcast({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `from` | `string` | No | Start date (inclusive) in `YYYY-MM-DD`, interpreted as a calendar day in `timezone` (UTC when omitted). Defaults to 30 days before `to` when omitted. |
+| `to` | `string` | No | End date (inclusive) in `YYYY-MM-DD`, interpreted as a calendar day in `timezone` (UTC when omitted). Defaults to today in that timezone when omitted. Window may not exceed 365 days. |
+| `timezone` | `string` | No | IANA timezone identifier used to group statistics, for example `Asia/Kathmandu`. The default is UTC. Day and hour boundaries, including the default window when `from` and `to` are omitted, follow this timezone. When this parameter is set, pass `from` and `to` as calendar days or `Z` instants instead of timestamps with explicit UTC offsets. |
+| `category` | `string` | No | Not supported on breakdown endpoints. Supplying it returns a `422`. To compare categories, use `GET /v1/email/stats/categories`. The summary, daily, and hourly statistics accept `category` as a filter. |
+| `sort` | `processed \| delivered \| bounced \| complained \| deferred \| rejected \| oob_bounces \| bounces.hard \| bounces.soft \| bounces.admin \| bounces.block \| bounces.undetermined \| opens \| opens_non_prefetched \| unique_opens \| unique_opens_non_prefetched \| clicks \| unique_clicks \| unsubscribes \| delivery_rate \| bounce_rate \| complaint_rate \| open_rate \| click_rate \| unsubscribe_rate \| bounces.hard_rate \| bounces.soft_rate \| bounces.admin_rate \| bounces.block_rate \| bounces.undetermined_rate` | No | Metric to rank breakdown rows by, applied descending. Shared by the breakdowns whose rows have the full delivery, engagement, and latency block: tags, sending domains, categories, recipient domains, templates, and broadcasts. Any count or rate can be used. A row whose rate is undefined, because its denominator was zero, sorts last. A bounce sub-type is nested under `bounces` in each row, so its sort name reflects that, for example `bounces.hard` and `bounces.hard_rate`. `oob_bounces` is distinct from `bounced`: it counts out-of-band bounces, failure notifications that arrive after delivery was already confirmed. |
+| `limit` | `number` | No | Maximum number of broadcast rows to return, ranked by the `sort` field descending. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | The date range this response was actually computed against. Echoed back so clients can render the period without tracking it themselves and so cached responses can be keyed by what was queried. |
+| `data` | `object[] \| null` | No | Broadcast breakdown rows, ranked by the `sort` metric (default `processed`) descending. Empty when no broadcast messages were active in the period. |
+| `total` | `number \| null` | No | Total number of distinct broadcasts with activity in the period, regardless of `limit`. Pass `next_cursor` as `starting_after` to request the next page. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  data_as_of?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  broadcast_id?: string | null,
+  delivery?: {
+    accepted?: number | null,
+    processed?: number | null,
+    delivered?: number | null,
+    bounced?: number | null,
+    bounces?: {
+      hard?: number | null,
+      soft?: number | null,
+      admin?: number | null,
+      block?: number | null,
+      undetermined?: number | null,
+      hard_rate?: number | null | null,
+      soft_rate?: number | null | null,
+      admin_rate?: number | null | null,
+      block_rate?: number | null | null,
+      undetermined_rate?: number | null | null
+    } | null,
+    complained?: number | null,
+    deferred?: number | null,
+    rejected?: number | null,
+    oob_bounces?: number | null,
+    effective_delivered?: number | null,
+    all_bounces?: number | null,
+    oob_rate?: number | null | null,
+    delivery_rate?: number | null | null,
+    bounce_rate?: number | null | null,
+    complaint_rate?: number | null | null
+  } | null,
+  engagement?: {
+    opens?: number | null,
+    opens_non_prefetched?: number | null,
+    unique_opens?: number | null,
+    unique_opens_non_prefetched?: number | null,
+    clicks?: number | null,
+    unique_clicks?: number | null,
+    unsubscribes?: number | null,
+    open_rate?: number | null | null,
+    click_rate?: number | null | null,
+    unsubscribe_rate?: number | null | null
+  } | null,
+  latency?: {
+    processing?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null,
+    delivery?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null,
+    total?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByCategory
+
+`emailStats.getByCategory`
+
+Get statistics by category.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailStats.getByCategory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `from` | `string` | No | Start date (inclusive) in `YYYY-MM-DD`, interpreted as a calendar day in `timezone` (a UTC day when `timezone` is omitted). It defaults to 30 days before `to` when you leave it out. When `include_trend=true` and `trend_grain=hourly`, that default tightens to 29 days before `to` instead, so the defaulted window still fits inside the 720-hour trend cap. |
+| `to` | `string` | No | End date (inclusive) in `YYYY-MM-DD`, interpreted as a calendar day in `timezone` (a UTC day when `timezone` is omitted). Defaults to today in that timezone when omitted. Window may not exceed 365 days. |
+| `timezone` | `string` | No | IANA timezone identifier used to group statistics, for example `Asia/Kathmandu`. The default is UTC. Day and hour boundaries, including the default window when `from` and `to` are omitted, follow this timezone. When this parameter is set, pass `from` and `to` as calendar days or `Z` instants instead of timestamps with explicit UTC offsets. |
+| `sort` | `processed \| delivered \| bounced \| complained \| deferred \| rejected \| oob_bounces \| bounces.hard \| bounces.soft \| bounces.admin \| bounces.block \| bounces.undetermined \| opens \| opens_non_prefetched \| unique_opens \| unique_opens_non_prefetched \| clicks \| unique_clicks \| unsubscribes \| delivery_rate \| bounce_rate \| complaint_rate \| open_rate \| click_rate \| unsubscribe_rate \| bounces.hard_rate \| bounces.soft_rate \| bounces.admin_rate \| bounces.block_rate \| bounces.undetermined_rate` | No | Metric to rank breakdown rows by, applied descending. Shared by the breakdowns whose rows have the full delivery, engagement, and latency block: tags, sending domains, categories, recipient domains, templates, and broadcasts. Any count or rate can be used. A row whose rate is undefined, because its denominator was zero, sorts last. A bounce sub-type is nested under `bounces` in each row, so its sort name reflects that, for example `bounces.hard` and `bounces.hard_rate`. `oob_bounces` is distinct from `bounced`: it counts out-of-band bounces, failure notifications that arrive after delivery was already confirmed. |
+| `limit` | `number` | No | Maximum number of category rows to return, ranked by the `sort` field descending. |
+| `include_trend` | `boolean` | No | When true, each row also gets a `trend` array: a short per-bucket series showing that category's delivery and engagement rates over the window. This only works when `limit` is 50 or fewer and the window is at most 90 days for `trend_grain=daily` or 720 hours for `trend_grain=hourly`. Ask for more and you get a `422`. When you leave `from` out and use `trend_grain=hourly`, the default window tightens to 29 days before `to` (720 hours total), so a request built entirely from defaults always fits inside the cap. |
+| `trend_grain` | `daily \| hourly` | No | Bucket grain for a stats trend series. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | The date range this response was actually computed against. Echoed back so clients can render the period without tracking it themselves and so cached responses can be keyed by what was queried. |
+| `data` | `object[] \| null` | No | Category breakdown rows, ranked by the `sort` metric (default `processed`) descending. Empty when no sends occurred in the period. |
+| `total` | `number \| null` | No | Total number of distinct categories with activity in the period, regardless of `limit`. Pass `next_cursor` as `starting_after` to request the next page. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  data_as_of?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  category?: string | null,
+  delivery?: {
+    accepted?: number | null,
+    processed?: number | null,
+    delivered?: number | null,
+    bounced?: number | null,
+    bounces?: {
+      hard?: number | null,
+      soft?: number | null,
+      admin?: number | null,
+      block?: number | null,
+      undetermined?: number | null,
+      hard_rate?: number | null | null,
+      soft_rate?: number | null | null,
+      admin_rate?: number | null | null,
+      block_rate?: number | null | null,
+      undetermined_rate?: number | null | null
+    } | null,
+    complained?: number | null,
+    deferred?: number | null,
+    rejected?: number | null,
+    oob_bounces?: number | null,
+    effective_delivered?: number | null,
+    all_bounces?: number | null,
+    oob_rate?: number | null | null,
+    delivery_rate?: number | null | null,
+    bounce_rate?: number | null | null,
+    complaint_rate?: number | null | null
+  } | null,
+  engagement?: {
+    opens?: number | null,
+    opens_non_prefetched?: number | null,
+    unique_opens?: number | null,
+    unique_opens_non_prefetched?: number | null,
+    clicks?: number | null,
+    unique_clicks?: number | null,
+    unsubscribes?: number | null,
+    open_rate?: number | null | null,
+    click_rate?: number | null | null,
+    unsubscribe_rate?: number | null | null
+  } | null,
+  latency?: {
+    processing?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null,
+    delivery?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null,
+    total?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null
+  } | null,
+  trend?: {
+    bucket?: string | null,
+    delivered?: number | null,
+    bounced?: number | null,
+    delivery_rate?: number | null | null,
+    bounce_rate?: number | null | null,
+    complaint_rate?: number | null | null,
+    open_rate?: number | null | null,
+    click_rate?: number | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByClient
+
+`emailStats.getByClient`
+
+Get engagement by email client.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailStats.getByClient({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `from` | `string` | No | Start date (inclusive) in `YYYY-MM-DD`, interpreted as a calendar day in `timezone` (a UTC day when `timezone` is omitted). Defaults to 30 days before `to` when omitted. |
+| `to` | `string` | No | End date (inclusive) in `YYYY-MM-DD`, interpreted as a calendar day in `timezone` (a UTC day when `timezone` is omitted). Defaults to today in that timezone when omitted. Window may not exceed 365 days. |
+| `timezone` | `string` | No | IANA timezone identifier used to group statistics, for example `Asia/Kathmandu`. The default is UTC. Day and hour boundaries, including the default window when `from` and `to` are omitted, follow this timezone. When this parameter is set, pass `from` and `to` as calendar days or `Z` instants instead of timestamps with explicit UTC offsets. |
+| `category` | `string` | No | Not supported on breakdown endpoints; supplying it returns `422`. To compare categories use `GET /v1/email/stats/categories`; the summary, daily, and hourly statistics accept `category` as a filter. |
+| `group_by` | `email_client \| os \| device_type` | No | Which reading-environment facet to group rows by. `email_client` (default) groups by mail client; `os` groups by operating system; `device_type` groups by device type. Each row populates the chosen facet and leaves the other two `null`. |
+| `sort` | `opens \| opens_non_prefetched \| unique_opens \| unique_opens_non_prefetched \| clicks \| unique_clicks` | No | Metric to rank rows by, applied descending. Shared by the engagement-only breakdowns (locations, email clients), which report open and click counts but no rates because delivery events provide no per-dimension denominator. |
+| `limit` | `number` | No | Maximum number of client rows to return, ranked by the `sort` field descending. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | The date range this response was actually computed against. Echoed back so clients can render the period without tracking it themselves and so cached responses can be keyed by what was queried. |
+| `data` | `object[] \| null` | No | Client breakdown rows, ranked by the `sort` metric (default `unique_opens`) descending. Empty when no opens or clicks with a detected client occurred in the period. |
+| `total` | `number \| null` | No | Total number of distinct values of the requested `group_by` facet with activity in the period, regardless of `limit`. Pass `next_cursor` as `starting_after` to request the next page. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  data_as_of?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  email_client?: string | null | null,
+  os?: string | null | null,
+  device_type?: string | null | null,
+  engagement?: {
+    opens?: number | null,
+    opens_non_prefetched?: number | null,
+    unique_opens?: number | null,
+    unique_opens_non_prefetched?: number | null,
+    clicks?: number | null,
+    unique_clicks?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByComplaintType
+
+`emailStats.getByComplaintType`
+
+Get complaints by type.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailStats.getByComplaintType({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `from` | `string` | No | Start date (inclusive) in `YYYY-MM-DD`, interpreted as a calendar day in `timezone` (a UTC day when `timezone` is omitted). Defaults to 30 days before `to` when omitted. |
+| `to` | `string` | No | End date (inclusive) in `YYYY-MM-DD`, interpreted as a calendar day in `timezone` (a UTC day when `timezone` is omitted). Defaults to today in that timezone when omitted. Window may not exceed 365 days. |
+| `timezone` | `string` | No | IANA timezone identifier used to group statistics, for example `Asia/Kathmandu`. The default is UTC. Day and hour boundaries, including the default window when `from` and `to` are omitted, follow this timezone. When this parameter is set, pass `from` and `to` as calendar days or `Z` instants instead of timestamps with explicit UTC offsets. |
+| `category` | `string` | No | Not supported on breakdown endpoints. Supplying it returns `422`. To compare categories, use `GET /v1/email/stats/categories`. The summary, daily, and hourly statistics accept `category` as a filter. |
+| `sort` | `complained` | No | Metric to rank rows by, applied descending. It defaults to `complained`, the only sortable metric for this breakdown. |
+| `limit` | `number` | No | Maximum number of complaint-type rows to return, ranked by `complained` descending. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | The date range this response was actually computed against. Echoed back so clients can render the period without tracking it themselves and so cached responses can be keyed by what was queried. |
+| `data` | `object[] \| null` | No | Complaint-type breakdown rows, ranked by `complained` descending. Empty when no complaints occurred in the period. |
+| `total` | `number \| null` | No | Total number of distinct feedback types with activity in the period, regardless of `limit`. Pass `next_cursor` as `starting_after` to request the next page. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  data_as_of?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  feedback_type?: string | null,
+  complained?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByLocation
+
+`emailStats.getByLocation`
+
+Get engagement by location.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailStats.getByLocation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `from` | `string` | No | Start date (inclusive) in `YYYY-MM-DD`, interpreted as a calendar day in `timezone` (a UTC day when `timezone` is omitted). Defaults to 30 days before `to` when omitted. |
+| `to` | `string` | No | End date (inclusive) in `YYYY-MM-DD`, interpreted as a calendar day in `timezone` (a UTC day when `timezone` is omitted). Defaults to today in that timezone when omitted. Window may not exceed 365 days. |
+| `timezone` | `string` | No | IANA timezone identifier used to group statistics, for example `Asia/Kathmandu`. The default is UTC. Day and hour boundaries, including the default window when `from` and `to` are omitted, follow this timezone. When this parameter is set, pass `from` and `to` as calendar days or `Z` instants instead of timestamps with explicit UTC offsets. |
+| `category` | `string` | No | Not supported on breakdown endpoints; supplying it returns `422`. To compare categories use `GET /v1/email/stats/categories`; the summary, daily, and hourly statistics accept `category` as a filter. |
+| `group_by` | `country \| region \| city` | No | Location granularity for each row. `country` (default) groups by country; `region` groups by region within country; `city` groups by city within region. Each row reports the location hierarchy down to the chosen level. |
+| `sort` | `opens \| opens_non_prefetched \| unique_opens \| unique_opens_non_prefetched \| clicks \| unique_clicks` | No | Metric to rank rows by, applied descending. Shared by the engagement-only breakdowns (locations, email clients), which report open and click counts but no rates because delivery events provide no per-dimension denominator. |
+| `limit` | `number` | No | Maximum number of location rows to return, ranked by the `sort` field descending. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | The date range this response was actually computed against. Echoed back so clients can render the period without tracking it themselves and so cached responses can be keyed by what was queried. |
+| `data` | `object[] \| null` | No | Location breakdown rows, ranked by the `sort` metric (default `unique_opens`) descending. Empty when no opens or clicks with a resolved location occurred in the period. |
+| `total` | `number \| null` | No | Total number of distinct locations at the requested `group_by` level with activity in the period, regardless of `limit`. Pass `next_cursor` as `starting_after` to request the next page. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  data_as_of?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  country?: string | null,
+  region?: string | null | null,
+  city?: string | null | null,
+  engagement?: {
+    opens?: number | null,
+    opens_non_prefetched?: number | null,
+    unique_opens?: number | null,
+    unique_opens_non_prefetched?: number | null,
+    clicks?: number | null,
+    unique_clicks?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByMailboxProvider
+
+`emailStats.getByMailboxProvider`
+
+Get statistics by mailbox provider.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailStats.getByMailboxProvider({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `from` | `string` | No | Start date (inclusive) in `YYYY-MM-DD`, interpreted as a calendar day in `timezone` (a UTC day when `timezone` is omitted). It defaults to 30 days before `to` when you leave it out. When `include_trend=true` and `trend_grain=hourly`, that default tightens to 29 days before `to` instead, so the defaulted window still fits inside the 720-hour trend cap. |
+| `to` | `string` | No | End date (inclusive) in `YYYY-MM-DD`, interpreted as a calendar day in `timezone` (a UTC day when `timezone` is omitted). Defaults to today in that timezone when omitted. Window may not exceed 365 days. |
+| `timezone` | `string` | No | IANA timezone identifier used to group statistics, for example `Asia/Kathmandu`. The default is UTC. Day and hour boundaries, including the default window when `from` and `to` are omitted, follow this timezone. When this parameter is set, pass `from` and `to` as calendar days or `Z` instants instead of timestamps with explicit UTC offsets. |
+| `category` | `string` | No | Not supported on breakdown endpoints; supplying it returns `422`. To compare categories use `GET /v1/email/stats/categories`; the summary, daily, and hourly statistics accept `category` as a filter. |
+| `sort` | `delivered \| bounced \| complained \| deferred \| bounces.hard \| bounces.soft \| bounces.admin \| bounces.block \| bounces.undetermined \| opens \| opens_non_prefetched \| unique_opens \| unique_opens_non_prefetched \| clicks \| unique_clicks \| unsubscribes \| delivery_rate \| bounce_rate \| complaint_rate \| open_rate \| click_rate \| unsubscribe_rate \| bounces.hard_rate \| bounces.soft_rate \| bounces.admin_rate \| bounces.block_rate \| bounces.undetermined_rate` | No | Metric to rank rows by, applied descending. Shared by every breakdown whose attribution begins at delivery, so `processed`, `rejected`, and `oob_bounces` are not part of those rows and are not sortable. Any count or rate on the row can be used; rows whose rate is undefined (zero denominator) sort last. Bounce sub-types use their nested location in each row, for example `bounces.hard` and `bounces.hard_rate`. |
+| `limit` | `number` | No | Maximum number of mailbox-provider rows to return, ranked by the `sort` field descending. |
+| `include_trend` | `boolean` | No | When true, each row also gets a `trend` array: a short per-bucket series showing that provider's delivery and engagement rates over the window. This only works when `limit` is 50 or fewer and the window is at most 90 days for `trend_grain=daily` or 720 hours for `trend_grain=hourly`. Ask for more and you get a `422`. When you leave `from` out and use `trend_grain=hourly`, the default window tightens to 29 days before `to` (720 hours total), so a request built entirely from defaults always fits inside the cap. |
+| `trend_grain` | `daily \| hourly` | No | Bucket grain for a stats trend series. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | The date range this response was actually computed against. Echoed back so clients can render the period without tracking it themselves and so cached responses can be keyed by what was queried. |
+| `data` | `object[] \| null` | No | Mailbox-provider breakdown rows, ranked by the `sort` metric (default `delivered`) descending. Empty when no eligible activity occurred in the period. |
+| `total` | `number \| null` | No | Total number of distinct mailbox providers with activity in the period, regardless of `limit`. Pass `next_cursor` as `starting_after` to request the next page. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  data_as_of?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  mailbox_provider?: string | null,
+  delivery?: {
+    delivered?: number | null,
+    bounced?: number | null,
+    complained?: number | null,
+    deferred?: number | null,
+    bounces?: {
+      hard?: number | null,
+      soft?: number | null,
+      admin?: number | null,
+      block?: number | null,
+      undetermined?: number | null,
+      hard_rate?: number | null | null,
+      soft_rate?: number | null | null,
+      admin_rate?: number | null | null,
+      block_rate?: number | null | null,
+      undetermined_rate?: number | null | null
+    } | null,
+    delivery_rate?: number | null | null,
+    bounce_rate?: number | null | null,
+    complaint_rate?: number | null | null
+  } | null,
+  engagement?: {
+    opens?: number | null,
+    opens_non_prefetched?: number | null,
+    unique_opens?: number | null,
+    unique_opens_non_prefetched?: number | null,
+    clicks?: number | null,
+    unique_clicks?: number | null,
+    unsubscribes?: number | null,
+    open_rate?: number | null | null,
+    click_rate?: number | null | null,
+    unsubscribe_rate?: number | null | null
+  } | null,
+  latency?: {
+    delivery?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null,
+    total?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null
+  } | null,
+  trend?: {
+    bucket?: string | null,
+    delivered?: number | null,
+    bounced?: number | null,
+    delivery_rate?: number | null | null,
+    bounce_rate?: number | null | null,
+    complaint_rate?: number | null | null,
+    open_rate?: number | null | null,
+    click_rate?: number | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByMailboxProviderRegion
+
+`emailStats.getByMailboxProviderRegion`
+
+Get statistics by mailbox provider region.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailStats.getByMailboxProviderRegion({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `from` | `string` | No | Start date (inclusive) in `YYYY-MM-DD`, interpreted as a calendar day in `timezone` (a UTC day when `timezone` is omitted). It defaults to 30 days before `to` when you leave it out. When `include_trend=true` and `trend_grain=hourly`, that default tightens to 29 days before `to` instead, so the defaulted window still fits inside the 720-hour trend cap. |
+| `to` | `string` | No | End date (inclusive) in `YYYY-MM-DD`, interpreted as a calendar day in `timezone` (a UTC day when `timezone` is omitted). Defaults to today in that timezone when omitted. Window may not exceed 365 days. |
+| `timezone` | `string` | No | IANA timezone identifier used to group statistics, for example `Asia/Kathmandu`. The default is UTC. Day and hour boundaries, including the default window when `from` and `to` are omitted, follow this timezone. When this parameter is set, pass `from` and `to` as calendar days or `Z` instants instead of timestamps with explicit UTC offsets. |
+| `category` | `string` | No | Not supported on breakdown endpoints. Supplying it returns `422`. To compare categories, use `GET /v1/email/stats/categories`. The summary, daily, and hourly statistics accept `category` as a filter. |
+| `sort` | `delivered \| bounced \| complained \| deferred \| bounces.hard \| bounces.soft \| bounces.admin \| bounces.block \| bounces.undetermined \| opens \| opens_non_prefetched \| unique_opens \| unique_opens_non_prefetched \| clicks \| unique_clicks \| unsubscribes \| delivery_rate \| bounce_rate \| complaint_rate \| open_rate \| click_rate \| unsubscribe_rate \| bounces.hard_rate \| bounces.soft_rate \| bounces.admin_rate \| bounces.block_rate \| bounces.undetermined_rate` | No | Metric to rank rows by, applied descending. Shared by every breakdown whose attribution begins at delivery, so `processed`, `rejected`, and `oob_bounces` are not part of those rows and are not sortable. Any count or rate on the row can be used; rows whose rate is undefined (zero denominator) sort last. Bounce sub-types use their nested location in each row, for example `bounces.hard` and `bounces.hard_rate`. |
+| `limit` | `number` | No | Maximum number of provider-region rows to return, ranked by the `sort` field descending. |
+| `include_trend` | `boolean` | No | When true, each row also gets a `trend` array: a short per-bucket series showing that provider region's delivery and engagement rates over the window. This only works when `limit` is 50 or fewer and the window is at most 90 days for `trend_grain=daily` or 720 hours for `trend_grain=hourly`. Ask for more and you get a `422`. When you leave `from` out and use `trend_grain=hourly`, the default window tightens to 29 days before `to` (720 hours total), so a request built entirely from defaults always fits inside the cap. |
+| `trend_grain` | `daily \| hourly` | No | Bucket grain for a stats trend series. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | The date range this response was actually computed against. Echoed back so clients can render the period without tracking it themselves and so cached responses can be keyed by what was queried. |
+| `data` | `object[] \| null` | No | Provider-region breakdown rows, ranked by the `sort` metric (default `delivered`) descending. Empty when no deliveries occurred in the period. |
+| `total` | `number \| null` | No | Total number of distinct mailbox provider and region pairs with activity in the period, regardless of `limit`. Pass `next_cursor` as `starting_after` to request the next page. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  data_as_of?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  mailbox_provider?: string | null,
+  mailbox_provider_region?: string | null,
+  delivery?: {
+    delivered?: number | null,
+    bounced?: number | null,
+    complained?: number | null,
+    deferred?: number | null,
+    bounces?: {
+      hard?: number | null,
+      soft?: number | null,
+      admin?: number | null,
+      block?: number | null,
+      undetermined?: number | null,
+      hard_rate?: number | null | null,
+      soft_rate?: number | null | null,
+      admin_rate?: number | null | null,
+      block_rate?: number | null | null,
+      undetermined_rate?: number | null | null
+    } | null,
+    delivery_rate?: number | null | null,
+    bounce_rate?: number | null | null,
+    complaint_rate?: number | null | null
+  } | null,
+  engagement?: {
+    opens?: number | null,
+    opens_non_prefetched?: number | null,
+    unique_opens?: number | null,
+    unique_opens_non_prefetched?: number | null,
+    clicks?: number | null,
+    unique_clicks?: number | null,
+    unsubscribes?: number | null,
+    open_rate?: number | null | null,
+    click_rate?: number | null | null,
+    unsubscribe_rate?: number | null | null
+  } | null,
+  latency?: {
+    delivery?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null,
+    total?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null
+  } | null,
+  trend?: {
+    bucket?: string | null,
+    delivered?: number | null,
+    bounced?: number | null,
+    delivery_rate?: number | null | null,
+    bounce_rate?: number | null | null,
+    complaint_rate?: number | null | null,
+    open_rate?: number | null | null,
+    click_rate?: number | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByRecipientDomain
+
+`emailStats.getByRecipientDomain`
+
+Get statistics by recipient domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailStats.getByRecipientDomain({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `from` | `string` | No | Start date (inclusive) in `YYYY-MM-DD`, interpreted as a calendar day in `timezone` (a UTC day when `timezone` is omitted). It defaults to 30 days before `to` when you leave it out. When `include_trend=true` and `trend_grain=hourly`, that default tightens to 29 days before `to` instead, so the defaulted window still fits inside the 720-hour trend cap. |
+| `to` | `string` | No | End date (inclusive) in `YYYY-MM-DD`, interpreted as a calendar day in `timezone` (a UTC day when `timezone` is omitted). Defaults to today in that timezone when omitted. Window may not exceed 365 days. |
+| `timezone` | `string` | No | IANA timezone identifier used to group statistics, for example `Asia/Kathmandu`. The default is UTC. Day and hour boundaries, including the default window when `from` and `to` are omitted, follow this timezone. When this parameter is set, pass `from` and `to` as calendar days or `Z` instants instead of timestamps with explicit UTC offsets. |
+| `category` | `string` | No | Not supported on breakdown endpoints. Supplying it returns `422`. To compare categories, use `GET /v1/email/stats/categories`. The summary, daily, and hourly statistics accept `category` as a filter. |
+| `sort` | `processed \| delivered \| bounced \| complained \| deferred \| rejected \| oob_bounces \| bounces.hard \| bounces.soft \| bounces.admin \| bounces.block \| bounces.undetermined \| opens \| opens_non_prefetched \| unique_opens \| unique_opens_non_prefetched \| clicks \| unique_clicks \| unsubscribes \| delivery_rate \| bounce_rate \| complaint_rate \| open_rate \| click_rate \| unsubscribe_rate \| bounces.hard_rate \| bounces.soft_rate \| bounces.admin_rate \| bounces.block_rate \| bounces.undetermined_rate` | No | Metric to rank breakdown rows by, applied descending. Shared by the breakdowns whose rows have the full delivery, engagement, and latency block: tags, sending domains, categories, recipient domains, templates, and broadcasts. Any count or rate can be used. A row whose rate is undefined, because its denominator was zero, sorts last. A bounce sub-type is nested under `bounces` in each row, so its sort name reflects that, for example `bounces.hard` and `bounces.hard_rate`. `oob_bounces` is distinct from `bounced`: it counts out-of-band bounces, failure notifications that arrive after delivery was already confirmed. |
+| `limit` | `number` | No | Maximum number of recipient-domain rows to return, ranked by the `sort` field descending. |
+| `include_trend` | `boolean` | No | When true, each row also gets a `trend` array: a short per-bucket series showing that recipient domain's delivery and engagement rates over the window. This only works when `limit` is 50 or fewer and the window is at most 90 days for `trend_grain=daily` or 720 hours for `trend_grain=hourly`. Ask for more and you get a `422`. When you leave `from` out and use `trend_grain=hourly`, the default window tightens to 29 days before `to` (720 hours total), so a request built entirely from defaults always fits inside the cap. |
+| `trend_grain` | `daily \| hourly` | No | Bucket grain for a stats trend series. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | The date range this response was actually computed against. Echoed back so clients can render the period without tracking it themselves and so cached responses can be keyed by what was queried. |
+| `data` | `object[] \| null` | No | Recipient-domain breakdown rows, ranked by the `sort` metric (default `processed`) descending. Empty when no eligible activity occurred in the period. |
+| `total` | `number \| null` | No | Total number of distinct recipient domains with activity in the period, regardless of `limit`. Pass `next_cursor` as `starting_after` to request the next page. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  data_as_of?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  recipient_domain?: string | null,
+  delivery?: {
+    accepted?: number | null,
+    processed?: number | null,
+    delivered?: number | null,
+    bounced?: number | null,
+    bounces?: {
+      hard?: number | null,
+      soft?: number | null,
+      admin?: number | null,
+      block?: number | null,
+      undetermined?: number | null,
+      hard_rate?: number | null | null,
+      soft_rate?: number | null | null,
+      admin_rate?: number | null | null,
+      block_rate?: number | null | null,
+      undetermined_rate?: number | null | null
+    } | null,
+    complained?: number | null,
+    deferred?: number | null,
+    rejected?: number | null,
+    oob_bounces?: number | null,
+    effective_delivered?: number | null,
+    all_bounces?: number | null,
+    oob_rate?: number | null | null,
+    delivery_rate?: number | null | null,
+    bounce_rate?: number | null | null,
+    complaint_rate?: number | null | null
+  } | null,
+  engagement?: {
+    opens?: number | null,
+    opens_non_prefetched?: number | null,
+    unique_opens?: number | null,
+    unique_opens_non_prefetched?: number | null,
+    clicks?: number | null,
+    unique_clicks?: number | null,
+    unsubscribes?: number | null,
+    open_rate?: number | null | null,
+    click_rate?: number | null | null,
+    unsubscribe_rate?: number | null | null
+  } | null,
+  latency?: {
+    processing?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null,
+    delivery?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null,
+    total?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null
+  } | null,
+  trend?: {
+    bucket?: string | null,
+    delivered?: number | null,
+    bounced?: number | null,
+    delivery_rate?: number | null | null,
+    bounce_rate?: number | null | null,
+    complaint_rate?: number | null | null,
+    open_rate?: number | null | null,
+    click_rate?: number | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBySendingDomain
+
+`emailStats.getBySendingDomain`
+
+Get statistics by sending domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailStats.getBySendingDomain({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `from` | `string` | No | Start date (inclusive) in `YYYY-MM-DD`, interpreted as a calendar day in `timezone` (a UTC day when `timezone` is omitted). It defaults to 30 days before `to` when you leave it out. When `include_trend=true` and `trend_grain=hourly`, that default tightens to 29 days before `to` instead, so the defaulted window still fits inside the 720-hour trend cap. |
+| `to` | `string` | No | End date (inclusive) in `YYYY-MM-DD`, interpreted as a calendar day in `timezone` (a UTC day when `timezone` is omitted). Defaults to today in that timezone when omitted. Window may not exceed 365 days. |
+| `timezone` | `string` | No | IANA timezone identifier used to group statistics, for example `Asia/Kathmandu`. The default is UTC. Day and hour boundaries, including the default window when `from` and `to` are omitted, follow this timezone. When this parameter is set, pass `from` and `to` as calendar days or `Z` instants instead of timestamps with explicit UTC offsets. |
+| `category` | `string` | No | Not supported on breakdown endpoints. Supplying it returns `422`. To compare categories, use `GET /v1/email/stats/categories`. The summary, daily, and hourly statistics accept `category` as a filter. |
+| `sort` | `processed \| delivered \| bounced \| complained \| deferred \| rejected \| oob_bounces \| bounces.hard \| bounces.soft \| bounces.admin \| bounces.block \| bounces.undetermined \| opens \| opens_non_prefetched \| unique_opens \| unique_opens_non_prefetched \| clicks \| unique_clicks \| unsubscribes \| delivery_rate \| bounce_rate \| complaint_rate \| open_rate \| click_rate \| unsubscribe_rate \| bounces.hard_rate \| bounces.soft_rate \| bounces.admin_rate \| bounces.block_rate \| bounces.undetermined_rate` | No | Metric to rank breakdown rows by, applied descending. Shared by the breakdowns whose rows have the full delivery, engagement, and latency block: tags, sending domains, categories, recipient domains, templates, and broadcasts. Any count or rate can be used. A row whose rate is undefined, because its denominator was zero, sorts last. A bounce sub-type is nested under `bounces` in each row, so its sort name reflects that, for example `bounces.hard` and `bounces.hard_rate`. `oob_bounces` is distinct from `bounced`: it counts out-of-band bounces, failure notifications that arrive after delivery was already confirmed. |
+| `limit` | `number` | No | Maximum number of domain rows to return, ranked by the `sort` field descending. |
+| `include_trend` | `boolean` | No | When true, each row also gets a `trend` array: a short per-bucket series showing that domain's delivery and engagement rates over the window. This only works when `limit` is 50 or fewer and the window is at most 90 days for `trend_grain=daily` or 720 hours for `trend_grain=hourly`. Ask for more and you get a `422`. When you leave `from` out and use `trend_grain=hourly`, the default window tightens to 29 days before `to` (720 hours total), so a request built entirely from defaults always fits inside the cap. |
+| `trend_grain` | `daily \| hourly` | No | Bucket grain for a stats trend series. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | The date range this response was actually computed against. Echoed back so clients can render the period without tracking it themselves and so cached responses can be keyed by what was queried. |
+| `data` | `object[] \| null` | No | Sending-domain breakdown rows, ranked by the `sort` metric (default `processed`) descending. Empty when no eligible activity occurred in the period. |
+| `total` | `number \| null` | No | Total number of distinct sending domains with activity in the period, regardless of `limit`. Pass `next_cursor` as `starting_after` to request the next page. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  data_as_of?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  sending_domain?: string | null,
+  delivery?: {
+    accepted?: number | null,
+    processed?: number | null,
+    delivered?: number | null,
+    bounced?: number | null,
+    bounces?: {
+      hard?: number | null,
+      soft?: number | null,
+      admin?: number | null,
+      block?: number | null,
+      undetermined?: number | null,
+      hard_rate?: number | null | null,
+      soft_rate?: number | null | null,
+      admin_rate?: number | null | null,
+      block_rate?: number | null | null,
+      undetermined_rate?: number | null | null
+    } | null,
+    complained?: number | null,
+    deferred?: number | null,
+    rejected?: number | null,
+    oob_bounces?: number | null,
+    effective_delivered?: number | null,
+    all_bounces?: number | null,
+    oob_rate?: number | null | null,
+    delivery_rate?: number | null | null,
+    bounce_rate?: number | null | null,
+    complaint_rate?: number | null | null
+  } | null,
+  engagement?: {
+    opens?: number | null,
+    opens_non_prefetched?: number | null,
+    unique_opens?: number | null,
+    unique_opens_non_prefetched?: number | null,
+    clicks?: number | null,
+    unique_clicks?: number | null,
+    unsubscribes?: number | null,
+    open_rate?: number | null | null,
+    click_rate?: number | null | null,
+    unsubscribe_rate?: number | null | null
+  } | null,
+  latency?: {
+    processing?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null,
+    delivery?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null,
+    total?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null
+  } | null,
+  trend?: {
+    bucket?: string | null,
+    delivered?: number | null,
+    bounced?: number | null,
+    delivery_rate?: number | null | null,
+    bounce_rate?: number | null | null,
+    complaint_rate?: number | null | null,
+    open_rate?: number | null | null,
+    click_rate?: number | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBySendingIp
+
+`emailStats.getBySendingIp`
+
+Get statistics by sending IP.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailStats.getBySendingIp({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `from` | `string` | No | Start date (inclusive) in `YYYY-MM-DD`, interpreted as a calendar day in `timezone` (a UTC day when `timezone` is omitted). It defaults to 30 days before `to` when you leave it out. When `include_trend=true` and `trend_grain=hourly`, that default tightens to 29 days before `to` instead, so the defaulted window still fits inside the 720-hour trend cap. |
+| `to` | `string` | No | End date (inclusive) in `YYYY-MM-DD`, interpreted as a calendar day in `timezone` (a UTC day when `timezone` is omitted). Defaults to today in that timezone when omitted. Window may not exceed 365 days. |
+| `timezone` | `string` | No | IANA timezone identifier used to group statistics, for example `Asia/Kathmandu`. The default is UTC. Day and hour boundaries, including the default window when `from` and `to` are omitted, follow this timezone. When this parameter is set, pass `from` and `to` as calendar days or `Z` instants instead of timestamps with explicit UTC offsets. |
+| `category` | `string` | No | Not supported on breakdown endpoints. Supplying it returns `422`. To compare categories, use `GET /v1/email/stats/categories`. The summary, daily, and hourly statistics accept `category` as a filter. |
+| `sort` | `delivered \| bounced \| complained \| deferred \| bounces.hard \| bounces.soft \| bounces.admin \| bounces.block \| bounces.undetermined \| delivery_rate \| bounce_rate \| complaint_rate \| bounces.hard_rate \| bounces.soft_rate \| bounces.admin_rate \| bounces.block_rate \| bounces.undetermined_rate` | No | Metric to rank IPs by, applied descending. Sorting by `bounces.block` puts the IPs whose reputation is most likely degraded at the top. A row whose rate is undefined because its denominator is zero sorts last. It defaults to `delivered`. A sending IP has no engagement, so engagement metrics aren't sortable here, and neither are `processed`, `rejected`, or `oob_bounces`. |
+| `limit` | `number` | No | Maximum number of IP rows to return, ranked by the `sort` field descending. |
+| `include_trend` | `boolean` | No | When true, each row also gets a `trend` array: a short per-bucket series showing that IP's delivery rates over the window. A trend point's open and click rates read `0` in a bucket that had deliveries and `null` in one that had none, because a sending IP has no engagement data. This only works when `limit` is 50 or fewer and the window is at most 90 days for `trend_grain=daily` or 720 hours for `trend_grain=hourly`. Ask for more and you get a `422`. When you leave `from` out and use `trend_grain=hourly`, the default window tightens to 29 days before `to` (720 hours total), so a request built entirely from defaults always fits inside the cap. |
+| `trend_grain` | `daily \| hourly` | No | Bucket grain for a stats trend series. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | The date range this response was actually computed against. Echoed back so clients can render the period without tracking it themselves and so cached responses can be keyed by what was queried. |
+| `data` | `object[] \| null` | No | Sending-IP breakdown rows, ranked by the `sort` metric (default `delivered`) descending. Empty when no per-IP-attributable activity (delivery, bounce, deferral, or late bounce) occurred in the period. |
+| `total` | `number \| null` | No | Total number of distinct sending IP addresses with activity in the period, regardless of `limit`. Pass `next_cursor` as `starting_after` to request the next page. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  data_as_of?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  sending_ip?: string | null,
+  ip_pool_id?: string | null | null,
+  delivery?: {
+    delivered?: number | null,
+    bounced?: number | null,
+    complained?: number | null,
+    deferred?: number | null,
+    oob_bounces?: number | null,
+    effective_delivered?: number | null,
+    all_bounces?: number | null,
+    oob_rate?: number | null | null,
+    bounces?: {
+      hard?: number | null,
+      soft?: number | null,
+      admin?: number | null,
+      block?: number | null,
+      undetermined?: number | null,
+      hard_rate?: number | null | null,
+      soft_rate?: number | null | null,
+      admin_rate?: number | null | null,
+      block_rate?: number | null | null,
+      undetermined_rate?: number | null | null
+    } | null,
+    delivery_rate?: number | null | null,
+    bounce_rate?: number | null | null,
+    complaint_rate?: number | null | null
+  } | null,
+  latency?: {
+    delivery?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null,
+    total?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null
+  } | null,
+  trend?: {
+    bucket?: string | null,
+    delivered?: number | null,
+    bounced?: number | null,
+    delivery_rate?: number | null | null,
+    bounce_rate?: number | null | null,
+    complaint_rate?: number | null | null,
+    open_rate?: number | null | null,
+    click_rate?: number | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByTag
+
+`emailStats.getByTag`
+
+Get statistics by tag.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailStats.getByTag({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Restrict the breakdown to this tag name. Names match case-sensitively. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `from` | `string` | No | Start date (inclusive) in `YYYY-MM-DD`, interpreted as a calendar day in `timezone` (a UTC day when `timezone` is omitted). It defaults to 30 days before `to` when you leave it out. When `include_trend=true` and `trend_grain=hourly`, that default tightens to 29 days before `to` instead, so the defaulted window still fits inside the 720-hour trend cap. |
+| `to` | `string` | No | End date (inclusive) in `YYYY-MM-DD`, interpreted as a calendar day in `timezone` (a UTC day when `timezone` is omitted). Defaults to today in that timezone when omitted. Window may not exceed 365 days. |
+| `timezone` | `string` | No | IANA timezone identifier used to group statistics, for example `Asia/Kathmandu`. The default is UTC. Day and hour boundaries, including the default window when `from` and `to` are omitted, follow this timezone. When this parameter is set, pass `from` and `to` as calendar days or `Z` instants instead of timestamps with explicit UTC offsets. |
+| `category` | `string` | No | Not supported on breakdown endpoints. Supplying it returns `422`. To compare categories, use `GET /v1/email/stats/categories`. The summary, daily, and hourly statistics accept `category` as a filter. |
+| `sort` | `processed \| delivered \| bounced \| complained \| deferred \| rejected \| oob_bounces \| bounces.hard \| bounces.soft \| bounces.admin \| bounces.block \| bounces.undetermined \| opens \| opens_non_prefetched \| unique_opens \| unique_opens_non_prefetched \| clicks \| unique_clicks \| unsubscribes \| delivery_rate \| bounce_rate \| complaint_rate \| open_rate \| click_rate \| unsubscribe_rate \| bounces.hard_rate \| bounces.soft_rate \| bounces.admin_rate \| bounces.block_rate \| bounces.undetermined_rate` | No | Metric to rank breakdown rows by, applied descending. Shared by the breakdowns whose rows have the full delivery, engagement, and latency block: tags, sending domains, categories, recipient domains, templates, and broadcasts. Any count or rate can be used. A row whose rate is undefined, because its denominator was zero, sorts last. A bounce sub-type is nested under `bounces` in each row, so its sort name reflects that, for example `bounces.hard` and `bounces.hard_rate`. `oob_bounces` is distinct from `bounced`: it counts out-of-band bounces, failure notifications that arrive after delivery was already confirmed. |
+| `limit` | `number` | No | Maximum number of tag rows to return, ranked by the `sort` field descending. |
+| `include_trend` | `boolean` | No | When true, each row also gets a `trend` array: a short per-bucket series showing that tag's delivery and engagement rates over the window. This only works when `limit` is 50 or fewer and the window is at most 90 days for `trend_grain=daily` or 720 hours for `trend_grain=hourly`. Ask for more and you get a `422`. When you leave `from` out and use `trend_grain=hourly`, the default window tightens to 29 days before `to` (720 hours total), so a request built entirely from defaults always fits inside the cap. |
+| `trend_grain` | `daily \| hourly` | No | Bucket grain for a stats trend series. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | The date range this response was actually computed against. Echoed back so clients can render the period without tracking it themselves and so cached responses can be keyed by what was queried. |
+| `data` | `object[] \| null` | No | Tag breakdown rows, ranked by the `sort` metric (default `processed`) descending. Empty when no tagged sends occurred in the period. |
+| `total` | `number \| null` | No | Total number of distinct tags (name and value pairs) with activity in the period, regardless of `limit`. Pass `next_cursor` as `starting_after` to request the next page. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  data_as_of?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  tag?: string | null,
+  delivery?: {
+    accepted?: number | null,
+    processed?: number | null,
+    delivered?: number | null,
+    bounced?: number | null,
+    bounces?: {
+      hard?: number | null,
+      soft?: number | null,
+      admin?: number | null,
+      block?: number | null,
+      undetermined?: number | null,
+      hard_rate?: number | null | null,
+      soft_rate?: number | null | null,
+      admin_rate?: number | null | null,
+      block_rate?: number | null | null,
+      undetermined_rate?: number | null | null
+    } | null,
+    complained?: number | null,
+    deferred?: number | null,
+    rejected?: number | null,
+    oob_bounces?: number | null,
+    effective_delivered?: number | null,
+    all_bounces?: number | null,
+    oob_rate?: number | null | null,
+    delivery_rate?: number | null | null,
+    bounce_rate?: number | null | null,
+    complaint_rate?: number | null | null
+  } | null,
+  engagement?: {
+    opens?: number | null,
+    opens_non_prefetched?: number | null,
+    unique_opens?: number | null,
+    unique_opens_non_prefetched?: number | null,
+    clicks?: number | null,
+    unique_clicks?: number | null,
+    unsubscribes?: number | null,
+    open_rate?: number | null | null,
+    click_rate?: number | null | null,
+    unsubscribe_rate?: number | null | null
+  } | null,
+  latency?: {
+    processing?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null,
+    delivery?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null,
+    total?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null
+  } | null,
+  trend?: {
+    bucket?: string | null,
+    delivered?: number | null,
+    bounced?: number | null,
+    delivery_rate?: number | null | null,
+    bounce_rate?: number | null | null,
+    complaint_rate?: number | null | null,
+    open_rate?: number | null | null,
+    click_rate?: number | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByTemplate
+
+`emailStats.getByTemplate`
+
+Get statistics by template.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailStats.getByTemplate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `from` | `string` | No | Start date (inclusive) in `YYYY-MM-DD`, interpreted as a calendar day in `timezone` (a UTC day when `timezone` is omitted). Defaults to 30 days before `to` when omitted; with `include_trend=true` and `trend_grain=hourly` the default tightens to 29 days before `to`, keeping the defaulted window within the 720-hour trend cap. |
+| `to` | `string` | No | End date (inclusive) in `YYYY-MM-DD`, interpreted as a calendar day in `timezone` (a UTC day when `timezone` is omitted). Defaults to today in that timezone when omitted. Window may not exceed 365 days. |
+| `timezone` | `string` | No | IANA timezone identifier used to group statistics, for example `Asia/Kathmandu`. The default is UTC. Day and hour boundaries, including the default window when `from` and `to` are omitted, follow this timezone. When this parameter is set, pass `from` and `to` as calendar days or `Z` instants instead of timestamps with explicit UTC offsets. |
+| `category` | `string` | No | Not supported on breakdown endpoints; supplying it returns `422`. To compare categories use `GET /v1/email/stats/categories`; the summary, daily, and hourly statistics accept `category` as a filter. |
+| `sort` | `processed \| delivered \| bounced \| complained \| deferred \| rejected \| oob_bounces \| bounces.hard \| bounces.soft \| bounces.admin \| bounces.block \| bounces.undetermined \| opens \| opens_non_prefetched \| unique_opens \| unique_opens_non_prefetched \| clicks \| unique_clicks \| unsubscribes \| delivery_rate \| bounce_rate \| complaint_rate \| open_rate \| click_rate \| unsubscribe_rate \| bounces.hard_rate \| bounces.soft_rate \| bounces.admin_rate \| bounces.block_rate \| bounces.undetermined_rate` | No | Metric to rank breakdown rows by, applied descending. Shared by the breakdowns whose rows have the full delivery, engagement, and latency block: tags, sending domains, categories, recipient domains, templates, and broadcasts. Any count or rate can be used. A row whose rate is undefined, because its denominator was zero, sorts last. A bounce sub-type is nested under `bounces` in each row, so its sort name reflects that, for example `bounces.hard` and `bounces.hard_rate`. `oob_bounces` is distinct from `bounced`: it counts out-of-band bounces, failure notifications that arrive after delivery was already confirmed. |
+| `limit` | `number` | No | Maximum number of template rows to return, ranked by the `sort` field descending. |
+| `include_trend` | `boolean` | No | When true, each row also has a `trend` array: a short per-bucket series of that template's delivery and engagement rates over the window. Returned only when `limit` is 50 or fewer and the window is at most 90 days (trend_grain=daily) or 720 hours (trend_grain=hourly); a larger request returns `422`. When `from` is omitted and `trend_grain=hourly`, the default start tightens to 29 days before `to`, keeping the window inside 720 hours, so a request built entirely from defaults always fits the cap. |
+| `trend_grain` | `daily \| hourly` | No | Bucket grain for a stats trend series. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | The date range this response was actually computed against. Echoed back so clients can render the period without tracking it themselves and so cached responses can be keyed by what was queried. |
+| `data` | `object[] \| null` | No | Template breakdown rows, ranked by the `sort` metric (default `processed`) descending. Empty when no messages were sent with a template in the period. |
+| `total` | `number \| null` | No | Total number of distinct templates with activity in the period, regardless of `limit`. Pass `next_cursor` as `starting_after` to request the next page. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  data_as_of?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  template_id?: string | null,
+  delivery?: {
+    accepted?: number | null,
+    processed?: number | null,
+    delivered?: number | null,
+    bounced?: number | null,
+    bounces?: {
+      hard?: number | null,
+      soft?: number | null,
+      admin?: number | null,
+      block?: number | null,
+      undetermined?: number | null,
+      hard_rate?: number | null | null,
+      soft_rate?: number | null | null,
+      admin_rate?: number | null | null,
+      block_rate?: number | null | null,
+      undetermined_rate?: number | null | null
+    } | null,
+    complained?: number | null,
+    deferred?: number | null,
+    rejected?: number | null,
+    oob_bounces?: number | null,
+    effective_delivered?: number | null,
+    all_bounces?: number | null,
+    oob_rate?: number | null | null,
+    delivery_rate?: number | null | null,
+    bounce_rate?: number | null | null,
+    complaint_rate?: number | null | null
+  } | null,
+  engagement?: {
+    opens?: number | null,
+    opens_non_prefetched?: number | null,
+    unique_opens?: number | null,
+    unique_opens_non_prefetched?: number | null,
+    clicks?: number | null,
+    unique_clicks?: number | null,
+    unsubscribes?: number | null,
+    open_rate?: number | null | null,
+    click_rate?: number | null | null,
+    unsubscribe_rate?: number | null | null
+  } | null,
+  latency?: {
+    processing?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null,
+    delivery?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null,
+    total?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null
+  } | null,
+  trend?: {
+    bucket?: string | null,
+    delivered?: number | null,
+    bounced?: number | null,
+    delivery_rate?: number | null | null,
+    bounce_rate?: number | null | null,
+    complaint_rate?: number | null | null,
+    open_rate?: number | null | null,
+    click_rate?: number | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDaily
+
+`emailStats.getDaily`
+
+Get daily sending statistics.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailStats.getDaily({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Start date (inclusive), `YYYY-MM-DD`. Interpreted as a calendar day in `timezone` (a UTC day when `timezone` is omitted). Defaults to 30 days before `to` when omitted. |
+| `to` | `string` | No | End date (inclusive), `YYYY-MM-DD`. Interpreted as a calendar day in `timezone` (a UTC day when `timezone` is omitted). Defaults to today in that timezone when omitted. Window may not exceed 365 days. |
+| `timezone` | `string` | No | IANA timezone identifier used to group statistics, for example `Asia/Kathmandu`. The default is UTC. Day and hour boundaries, including the default window when `from` and `to` are omitted, follow this timezone. When this parameter is set, pass `from` and `to` as calendar days or `Z` instants instead of timestamps with explicit UTC offsets. |
+| `category` | `string` | No | Restrict the statistics to a category or a comma-separated union of categories: `transactional` or `marketing`. Mutually exclusive with the other dimension filters; only one may be set per request. |
+| `sending_domain` | `string` | No | Restrict the statistics to a sending domain or a comma-separated union of sending domains (the part of the From address after @). Mutually exclusive with the other dimension filters; only one may be set per request. |
+| `tag` | `string` | No | Restrict the statistics to a tag. Use `name` to match any value of a tag, or `name:value` for a specific pair (for example `campaign:spring_launch`). To combine values of one tag name, separate complete pairs with commas, such as `campaign:spring,campaign:summer`. Different tag names cannot be combined. Mutually exclusive with the other dimension filters; only one may be set per request. |
+| `sending_ip` | `string` | No | Restrict the statistics to a sending IP or a comma-separated union of IPs. Mutually exclusive with the other dimension filters; only one may be set per request. A sending IP is assigned only after a message reaches delivery, so this filter reports delivery-side metrics only. Accepted, processed, rejected, complaint, and engagement counts are `0`, and processing latency is `null`. Complaint, open, and click rates are `0` when deliveries exist and `null` otherwise. |
+| `recipient_domain` | `string` | No | Restrict the statistics to a recipient mailbox domain or a comma-separated union of domains (the part of the recipient address after the `@`, for example `gmail.com`). Mutually exclusive with the other dimension filters; only one may be set per request. |
+| `template` | `string` | No | Restricts the statistics to a template or a comma-separated union of templates, identified by ID (`emt_…`) or name. This parameter is mutually exclusive with other dimension filters. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | The window and bucket grain the response covers, echoed from the request, plus the freshness boundary the data is current to. |
+| `data` | `object[] \| null` | No | One row per bucket (day or hour, per the grain) in the period, in chronological order. Buckets with no activity are included with zero counts. |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  grain?: string | null,
+  data_as_of?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  bucket?: string | null,
+  sends_accepted?: number | null,
+  delivery?: {
+    accepted?: number | null,
+    processed?: number | null,
+    delivered?: number | null,
+    bounced?: number | null,
+    bounces?: {
+      hard?: number | null,
+      soft?: number | null,
+      admin?: number | null,
+      block?: number | null,
+      undetermined?: number | null,
+      hard_rate?: number | null | null,
+      soft_rate?: number | null | null,
+      admin_rate?: number | null | null,
+      block_rate?: number | null | null,
+      undetermined_rate?: number | null | null
+    } | null,
+    complained?: number | null,
+    deferred?: number | null,
+    rejected?: number | null,
+    oob_bounces?: number | null,
+    effective_delivered?: number | null,
+    all_bounces?: number | null,
+    oob_rate?: number | null | null,
+    delivery_rate?: number | null | null,
+    bounce_rate?: number | null | null,
+    complaint_rate?: number | null | null
+  } | null,
+  engagement?: {
+    opens?: number | null,
+    opens_non_prefetched?: number | null,
+    unique_opens?: number | null,
+    unique_opens_non_prefetched?: number | null,
+    clicks?: number | null,
+    unique_clicks?: number | null,
+    unsubscribes?: number | null,
+    open_rate?: number | null | null,
+    click_rate?: number | null | null,
+    unsubscribe_rate?: number | null | null
+  } | null,
+  latency?: {
+    processing?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null,
+    delivery?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null,
+    total?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHealth
+
+`emailStats.getHealth`
+
+Get sending health and deliverability limits.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailStats.getHealth({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Start date (inclusive) in `YYYY-MM-DD`, UTC. Defaults to 7 days before `to` when omitted. |
+| `to` | `string` | No | End date (inclusive) in `YYYY-MM-DD`, UTC. Defaults to today (UTC) when omitted. Window may not exceed 365 days. Day boundaries are always UTC; unlike the statistics reads, this one takes no `timezone`. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | The date range this response was actually computed against. Echoed back so clients can render the period without tracking it themselves and so cached responses can be keyed by what was queried. |
+| `status` | `string \| null` | No | Overall sending-health verdict for the window, taken as the worst status among the bounce-rate, complaint-rate, and delivery-rate signals. The open-rate signal, which can be `strong`, is not part of this roll-up. The overall verdict is one of `healthy`, `watching`, or `throttled`. It is `healthy` when the other three signals are each healthy or better. It is `watching` when at least one is watching, and `throttled` when at least one is throttled. This verdict describes deliverability risk. It never pauses your sending on its own. |
+| `signals` | `object[] \| null` | No | The per-rate signals include `delivery_rate`, `open_rate`, `bounce_rate`, and `complaint_rate`. Read a signal by matching on its `metric`. Each entry carries its current value, a reference deliverability limit (null where no limit applies), and its own verdict. Delivery rate, bounce rate, and complaint rate also carry the thresholds their verdict was classified against; open rate does not, because a high open rate is never a risk. |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  data_as_of?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signals full type">
+
+```text
+{
+  metric?: string | null,
+  value?: number | null | null,
+  limit?: number | null | null,
+  status?: string | null,
+  thresholds?: {
+    direction?: string | null,
+    watching?: number | null,
+    throttled?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHourly
+
+`emailStats.getHourly`
+
+Get hourly sending statistics.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailStats.getHourly({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Start of the window (ISO 8601 instant). Rounded down to the start of its hour (the local hour when `timezone` is set, otherwise the UTC hour), and that hour is included. When `timezone` is set, a numeric UTC offset here (for example `+05:45`) is rejected; use a `Z` (UTC) instant. Defaults to 7 days before `to` when omitted. |
+| `to` | `string` | No | End of the window (ISO 8601 instant). Rounded down to the start of its hour (the local hour when `timezone` is set, otherwise the UTC hour), and that hour is included (both bounds inclusive). When `timezone` is set, a numeric UTC offset here is rejected; use a `Z` (UTC) instant. Defaults to the current hour when omitted. Window may not exceed 30 days (720 hours). |
+| `timezone` | `string` | No | IANA timezone identifier used to group statistics, for example `Asia/Kathmandu`. The default is UTC. Day and hour boundaries, including the default window when `from` and `to` are omitted, follow this timezone. When this parameter is set, pass `from` and `to` as calendar days or `Z` instants instead of timestamps with explicit UTC offsets. |
+| `category` | `string` | No | Restrict the statistics to a category or a comma-separated union of categories: `transactional` or `marketing`. Mutually exclusive with the other dimension filters; only one may be set per request. |
+| `sending_domain` | `string` | No | Restrict the statistics to a sending domain or a comma-separated union of sending domains (the part of the From address after @). Mutually exclusive with the other dimension filters; only one may be set per request. |
+| `tag` | `string` | No | Restrict the statistics to a tag. Use `name` to match any value of a tag, or `name:value` for a specific pair (for example `campaign:spring_launch`). To combine values of one tag name, separate complete pairs with commas, such as `campaign:spring,campaign:summer`. Different tag names cannot be combined. Mutually exclusive with the other dimension filters; only one may be set per request. |
+| `sending_ip` | `string` | No | Restrict the statistics to a sending IP or a comma-separated union of IPs. Mutually exclusive with the other dimension filters; only one may be set per request. A sending IP is assigned only after a message reaches delivery, so this filter reports delivery-side metrics only. Accepted, processed, rejected, complaint, and engagement counts are `0`, and processing latency is `null`. Complaint, open, and click rates are `0` when deliveries exist and `null` otherwise. |
+| `recipient_domain` | `string` | No | Restrict the statistics to a recipient mailbox domain or a comma-separated union of domains (the part of the recipient address after the `@`, for example `gmail.com`). Mutually exclusive with the other dimension filters; only one may be set per request. |
+| `template` | `string` | No | Restricts the statistics to a template or a comma-separated union of templates, identified by ID (`emt_…`) or name. This parameter is mutually exclusive with other dimension filters. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | The window and bucket grain the response covers, echoed from the request, plus the freshness boundary the data is current to. |
+| `data` | `object[] \| null` | No | One row per bucket (day or hour, per the grain) in the period, in chronological order. Buckets with no activity are included with zero counts. |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  grain?: string | null,
+  data_as_of?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  bucket?: string | null,
+  sends_accepted?: number | null,
+  delivery?: {
+    accepted?: number | null,
+    processed?: number | null,
+    delivered?: number | null,
+    bounced?: number | null,
+    bounces?: {
+      hard?: number | null,
+      soft?: number | null,
+      admin?: number | null,
+      block?: number | null,
+      undetermined?: number | null,
+      hard_rate?: number | null | null,
+      soft_rate?: number | null | null,
+      admin_rate?: number | null | null,
+      block_rate?: number | null | null,
+      undetermined_rate?: number | null | null
+    } | null,
+    complained?: number | null,
+    deferred?: number | null,
+    rejected?: number | null,
+    oob_bounces?: number | null,
+    effective_delivered?: number | null,
+    all_bounces?: number | null,
+    oob_rate?: number | null | null,
+    delivery_rate?: number | null | null,
+    bounce_rate?: number | null | null,
+    complaint_rate?: number | null | null
+  } | null,
+  engagement?: {
+    opens?: number | null,
+    opens_non_prefetched?: number | null,
+    unique_opens?: number | null,
+    unique_opens_non_prefetched?: number | null,
+    clicks?: number | null,
+    unique_clicks?: number | null,
+    unsubscribes?: number | null,
+    open_rate?: number | null | null,
+    click_rate?: number | null | null,
+    unsubscribe_rate?: number | null | null
+  } | null,
+  latency?: {
+    processing?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null,
+    delivery?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null,
+    total?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getQuery
+
+`emailStats.getQuery`
+
+Query email delivery and engagement metrics.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.emailStats.getQuery({
+	from: '2026-12-08',
+	to: '2026-12-08',
+	metrics: ['sends_accepted'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `from` | `string` | Yes | Inclusive start, as a calendar date or RFC 3339 instant. Use the same form for from and to. Instants round down to a local quarter-hour; use Z when timezone is supplied. |
+| `to` | `string` | Yes | Inclusive end. Dates include the whole local day; instants round down to a local quarter-hour and include that quarter-hour. Dates allow up to 365 local days; instants allow up to 720 hours, subject to available history. Preserve this original bound when following cursors. |
+| `timezone` | `string` | No | IANA timezone for dates and bucket boundaries. Defaults to UTC. |
+| `metrics` | `(sends_accepted \| accepted \| processed \| delivered \| bounced \| hard_bounced \| soft_bounced \| admin_bounced \| block_bounced \| undetermined_bounced \| complained \| deferred \| rejected \| oob_bounces \| opens \| opens_non_prefetched \| clicks \| unsubscribes \| unique_opens \| unique_opens_non_prefetched \| unique_clicks \| confirmed_unique_opens \| confirmed_unique_opens_non_prefetched \| effective_delivered \| all_bounces \| delivery_rate \| bounce_rate \| complaint_rate \| deferral_rate \| open_rate \| click_rate \| unsubscribe_rate \| oob_rate \| processing_p50_ms \| processing_p95_ms \| processing_p99_ms \| total_p50_ms \| total_p95_ms \| total_p99_ms)[]` | Yes | Distinct metrics to return. Unselected metrics are absent. delivered and unique engagement counts estimate distinct message recipients. opens, opens_non_prefetched, clicks, unsubscribes, and oob_bounces estimate deduplicated events. effective_delivered and all_bounces are derived counts. Counts need not add up across buckets or groups. unique_opens and unique_clicks count message recipients, not distinct people across messages. Use returned period metrics; do not reconstruct totals from buckets or average rates or percentiles. delivered counts message recipients with a delivery event without subtracting later bounces. effective_delivered is max(delivered - oob_bounces, 0). open_rate uses unique_opens_non_prefetched divided by effective_delivered; click_rate uses unique_clicks divided by effective_delivered. bounce_rate uses min(bounced + oob_bounces, delivered + bounced) divided by (delivered + bounced). complaint_rate and unsubscribe_rate use complained and unsubscribes, respectively, divided by effective_delivered. Undefined rates are null. Engagement rates can exceed 1 across event-time windows. An unknown prefetch flag is treated as false. confirmed_unique_opens is the union of message recipients with opens or clicks; confirmed_unique_opens_non_prefetched excludes prefetched opens from that union. Differences between estimated distinct counts cannot establish exact audience overlaps or explain missing opens. Neither confirmation nor prefetch exclusion establishes a count or range of real people who engaged. Latency percentiles describe eligible measured logical events, excluding missing latency values and including zero. A percentile is null when no eligible samples exist. delivered is not the latency sample count. Report percentile values without inferring the unmeasured population or the distribution between them. They do not establish maxima or exact threshold counts; multiplying delivered by percentile fractions or subtracting processing and delivery percentiles cannot determine slow-message counts or a stage's latency. |
+| `group_by` | `brand_id \| sending_domain \| category \| template_id \| tag \| recipient_domain \| mailbox_provider \| mailbox_provider_region \| sending_ip \| ip_pool_id \| broadcast_id \| country \| region \| city \| agent_family \| os_family \| device_family \| smtp_error_code \| feedback_type` | No | Group by one recorded event dimension. Omit for a single ungrouped summary with optional series. Grouping by `tag` requires `filters.tag.name`. Missing values form a null group when the metric supports that dimension. A null value means the event lacks that attribution; it does not explain how the message was created or establish membership in another dimension such as a campaign. Every selected metric must support the grouping dimension and every filter dimension. Unsupported combinations return validation error `E04074`, even when the workspace has no events. - `brand_id`, `sending_domain`, `category`, `template_id`, `tag`: all metrics. A null `brand_id` represents historical or unattributed traffic recorded without a Brand and is distinct from the workspace's default Brand. - `recipient_domain`, `ip_pool_id`, `broadcast_id`: all metrics except `sends_accepted`. - `mailbox_provider`, `mailbox_provider_region`: all metrics except `sends_accepted`, `accepted`, and `rejected`. - `sending_ip`: `delivered`, `bounced`, `hard_bounced`, `soft_bounced`, `admin_bounced`, `block_bounced`, `undetermined_bounced`, `deferred`, `oob_bounces`, `effective_delivered`, `all_bounces`, `delivery_rate`, `bounce_rate`, `deferral_rate`, `oob_rate`, `total_p50_ms`, `total_p95_ms`, and `total_p99_ms`. - `country`, `region`, `city`, `agent_family`, `os_family`, `device_family`: `opens`, `opens_non_prefetched`, `clicks`, `unique_opens`, `unique_opens_non_prefetched`, `unique_clicks`, `confirmed_unique_opens`, and `confirmed_unique_opens_non_prefetched`. - `smtp_error_code`: `bounced`, `hard_bounced`, `soft_bounced`, `admin_bounced`, `block_bounced`, and `undetermined_bounced`. - `feedback_type`: `complained`. |
+| `grain` | `quarter_hour \| hour \| half_day \| day \| week \| month` | No | Time buckets in the requested timezone. Weeks start on Monday; months start on the first day. Half days start at midnight and noon. Edge buckets count events inside the normalized period. |
+| `filters` | `object` | No | Predicates on the context recorded for each event. Dimensions combine with AND. Unsupported metric and dimension combinations return 422, including for an empty workspace. |
+| `sort` | `sends_accepted \| accepted \| processed \| delivered \| bounced \| hard_bounced \| soft_bounced \| admin_bounced \| block_bounced \| undetermined_bounced \| complained \| deferred \| rejected \| oob_bounces \| opens \| opens_non_prefetched \| clicks \| unsubscribes \| unique_opens \| unique_opens_non_prefetched \| unique_clicks \| confirmed_unique_opens \| confirmed_unique_opens_non_prefetched \| effective_delivered \| all_bounces \| delivery_rate \| bounce_rate \| complaint_rate \| deferral_rate \| open_rate \| click_rate \| unsubscribe_rate \| oob_rate \| processing_p50_ms \| processing_p95_ms \| processing_p99_ms \| total_p50_ms \| total_p95_ms \| total_p99_ms` | No | Metric selected for period totals, time buckets, or group ranking. Counts estimate distinct identities; rates are ratios. Latency metrics measure milliseconds from Bird acceptance to processing or delivery. |
+| `order` | `asc \| desc` | No | Sort direction, ascending or descending. |
+| `limit` | `number` | No | Grouped requests only. Maximum groups per page; defaults to 25. Each group retains its complete series. |
+| `starting_after` | `string` | No | Grouped requests only. Opaque next_cursor from the previous response. Mutually exclusive with ending_before. |
+| `ending_before` | `string` | No | Grouped requests only. Opaque prev_cursor for backward navigation, or refresh_cursor to read groups before the anchor in the current sort order. Mutually exclusive with starting_after. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  brand_id?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  sending_domain?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  category?: {
+    include?: (marketing | transactional)[],
+    exclude?: (marketing | transactional)[]
+  },
+  template_id?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  tag?: {
+    name: string,
+    include?: string[],
+    exclude?: string[]
+  },
+  recipient_domain?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  mailbox_provider?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  mailbox_provider_region?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  sending_ip?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  ip_pool_id?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  broadcast_id?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  country?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  region?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  city?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  agent_family?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  os_family?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  device_family?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  smtp_error_code?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  feedback_type?: {
+    include?: string[],
+    exclude?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `period` | `object \| null` | No | Normalized half-open period. The response end is exclusive; replay the original inclusive request bounds when following cursors. |
+| `data_as_of` | `string \| null \| null` | No | Always null for this endpoint. It does not report a refresh boundary, claim completeness, or record request time. |
+| `next_cursor` | `string \| null \| null` | No | Pass as starting_after for the next grouped page. Null when no next page exists or the request is ungrouped. |
+| `prev_cursor` | `string \| null \| null` | No | Pass as ending_before for the previous grouped page. Null when no previous page exists or the request is ungrouped. |
+| `refresh_cursor` | `string \| null \| null` | No | Anchor for the first group. Pass as ending_before to read groups sorting before it. Null for empty or ungrouped results. Ranking can change between reads; refresh by repeating the original query. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  dimensions?: {
+    brand_id?: string | null | null,
+    sending_domain?: string | null | null,
+    category?: string | null | null,
+    template_id?: string | null | null,
+    tag?: string | null | null,
+    recipient_domain?: string | null | null,
+    mailbox_provider?: string | null | null,
+    mailbox_provider_region?: string | null | null,
+    sending_ip?: string | null | null,
+    ip_pool_id?: string | null | null,
+    broadcast_id?: string | null | null,
+    country?: string | null | null,
+    region?: string | null | null,
+    city?: string | null | null,
+    agent_family?: string | null | null,
+    os_family?: string | null | null,
+    device_family?: string | null | null,
+    smtp_error_code?: string | null | null,
+    feedback_type?: string | null | null
+  } | null,
+  metrics?: {
+    sends_accepted?: number | null,
+    accepted?: number | null,
+    processed?: number | null,
+    delivered?: number | null,
+    bounced?: number | null,
+    hard_bounced?: number | null,
+    soft_bounced?: number | null,
+    admin_bounced?: number | null,
+    block_bounced?: number | null,
+    undetermined_bounced?: number | null,
+    complained?: number | null,
+    deferred?: number | null,
+    rejected?: number | null,
+    oob_bounces?: number | null,
+    opens?: number | null,
+    opens_non_prefetched?: number | null,
+    clicks?: number | null,
+    unsubscribes?: number | null,
+    unique_opens?: number | null,
+    unique_opens_non_prefetched?: number | null,
+    unique_clicks?: number | null,
+    confirmed_unique_opens?: number | null,
+    confirmed_unique_opens_non_prefetched?: number | null,
+    effective_delivered?: number | null,
+    all_bounces?: number | null,
+    delivery_rate?: number | null | null,
+    bounce_rate?: number | null | null,
+    complaint_rate?: number | null | null,
+    deferral_rate?: number | null | null,
+    open_rate?: number | null | null,
+    click_rate?: number | null | null,
+    unsubscribe_rate?: number | null | null,
+    oob_rate?: number | null | null,
+    processing_p50_ms?: number | null | null,
+    processing_p95_ms?: number | null | null,
+    processing_p99_ms?: number | null | null,
+    total_p50_ms?: number | null | null,
+    total_p95_ms?: number | null | null,
+    total_p99_ms?: number | null | null
+  } | null,
+  series?: {
+    bucket?: string | null,
+    metrics?: {
+      sends_accepted?: number | null,
+      accepted?: number | null,
+      processed?: number | null,
+      delivered?: number | null,
+      bounced?: number | null,
+      hard_bounced?: number | null,
+      soft_bounced?: number | null,
+      admin_bounced?: number | null,
+      block_bounced?: number | null,
+      undetermined_bounced?: number | null,
+      complained?: number | null,
+      deferred?: number | null,
+      rejected?: number | null,
+      oob_bounces?: number | null,
+      opens?: number | null,
+      opens_non_prefetched?: number | null,
+      clicks?: number | null,
+      unsubscribes?: number | null,
+      unique_opens?: number | null,
+      unique_opens_non_prefetched?: number | null,
+      unique_clicks?: number | null,
+      confirmed_unique_opens?: number | null,
+      confirmed_unique_opens_non_prefetched?: number | null,
+      effective_delivered?: number | null,
+      all_bounces?: number | null,
+      delivery_rate?: number | null | null,
+      bounce_rate?: number | null | null,
+      complaint_rate?: number | null | null,
+      deferral_rate?: number | null | null,
+      open_rate?: number | null | null,
+      click_rate?: number | null | null,
+      unsubscribe_rate?: number | null | null,
+      oob_rate?: number | null | null,
+      processing_p50_ms?: number | null | null,
+      processing_p95_ms?: number | null | null,
+      processing_p99_ms?: number | null | null,
+      total_p50_ms?: number | null | null,
+      total_p95_ms?: number | null | null,
+      total_p99_ms?: number | null | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="period full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  timezone?: string | null,
+  grain?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSummary
+
+`emailStats.getSummary`
+
+Get aggregate email statistics.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailStats.getSummary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Inclusive start of the window: a calendar day (`YYYY-MM-DD`) or an RFC 3339 instant (rounded down to the hour). Interpreted in `timezone` (a calendar day names a local day; an instant is rounded down to the local hour), or in UTC when `timezone` is omitted. A numeric UTC offset (for example `+05:45`) is rejected when `timezone` is set; use a calendar day or a `Z` (UTC) instant. Must use the same form as `to`. Defaults to 30 days before `to` for day windows, or 168 hours (7 days) before `to` for hour windows, when omitted. |
+| `to` | `string` | No | Inclusive end of the window: a calendar day (`YYYY-MM-DD`) or an RFC 3339 instant (rounded down to the hour). Interpreted in `timezone` (a calendar day names a local day; an instant is rounded down to the local hour), or in UTC when `timezone` is omitted. A numeric UTC offset is rejected when `timezone` is set; use a calendar day or a `Z` (UTC) instant. Must use the same form as `from`. Defaults to today for day windows, or the current hour for hour windows, in that timezone, when omitted. Day windows may not exceed 365 days; hour windows may not exceed 720 hours (30 days). |
+| `timezone` | `string` | No | IANA timezone identifier used to group statistics, for example `Asia/Kathmandu`. The default is UTC. Day and hour boundaries, including the default window when `from` and `to` are omitted, follow this timezone. When this parameter is set, pass `from` and `to` as calendar days or `Z` instants instead of timestamps with explicit UTC offsets. |
+| `category` | `string` | No | Restrict the statistics to a category or a comma-separated union of categories: `transactional` or `marketing`. Mutually exclusive with the other dimension filters; only one may be set per request. |
+| `sending_domain` | `string` | No | Restrict the statistics to a sending domain or a comma-separated union of sending domains (the part of the From address after @). Mutually exclusive with the other dimension filters; only one may be set per request. |
+| `tag` | `string` | No | Restrict the statistics to a tag. Use `name` to match any value of a tag, or `name:value` for a specific pair (for example `campaign:spring_launch`). To combine values of one tag name, separate complete pairs with commas, such as `campaign:spring,campaign:summer`. Different tag names cannot be combined. Mutually exclusive with the other dimension filters; only one may be set per request. |
+| `sending_ip` | `string` | No | Restrict the statistics to a sending IP or a comma-separated union of IPs. Mutually exclusive with the other dimension filters; only one may be set per request. A sending IP is assigned only after a message reaches delivery, so this filter reports delivery-side metrics only. Accepted, processed, rejected, complaint, and engagement counts are `0`, and processing latency is `null`. Complaint, open, and click rates are `0` when deliveries exist and `null` otherwise. |
+| `recipient_domain` | `string` | No | Restrict the statistics to a recipient mailbox domain or a comma-separated union of domains (the part of the recipient address after the `@`, for example `gmail.com`). Mutually exclusive with the other dimension filters; only one may be set per request. |
+| `template` | `string` | No | Restricts the statistics to a template or a comma-separated union of templates, identified by ID (`emt_…`) or name. This parameter is mutually exclusive with other dimension filters. |
+| `compare` | `previous_period` | No | Set to `previous_period` to also include the same statistics for the immediately preceding window of equal length, plus the change between the two, so you can show "+X% vs last period" without a second request. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | The window this response was actually computed against. The summary serves two window grains: calendar days (bounds are YYYY-MM-DD) and hours (bounds are RFC 3339 instants). The grain of `from` and `to` mirrors the grain of the request's bounds. Days and hour boundaries follow the requested `timezone` (UTC when omitted). |
+| `sends_accepted` | `number \| null` | No | Distinct email messages accepted, counted at the message level (one per accepted send regardless of recipient count) across the whole requested period. This field counts messages. `delivery.accepted` counts recipients, so the two values are not comparable (a single message to 500 recipients is 1 here and up to 500 there). |
+| `delivery` | `object \| null` | No | — |
+| `engagement` | `object \| null` | No | — |
+| `latency` | `object \| null` | No | — |
+| `comparison` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  data_as_of?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="delivery full type">
+
+```text
+{
+  accepted?: number | null,
+  processed?: number | null,
+  delivered?: number | null,
+  bounced?: number | null,
+  bounces?: {
+    hard?: number | null,
+    soft?: number | null,
+    admin?: number | null,
+    block?: number | null,
+    undetermined?: number | null,
+    hard_rate?: number | null | null,
+    soft_rate?: number | null | null,
+    admin_rate?: number | null | null,
+    block_rate?: number | null | null,
+    undetermined_rate?: number | null | null
+  } | null,
+  complained?: number | null,
+  deferred?: number | null,
+  rejected?: number | null,
+  oob_bounces?: number | null,
+  effective_delivered?: number | null,
+  all_bounces?: number | null,
+  oob_rate?: number | null | null,
+  delivery_rate?: number | null | null,
+  bounce_rate?: number | null | null,
+  complaint_rate?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="engagement full type">
+
+```text
+{
+  opens?: number | null,
+  opens_non_prefetched?: number | null,
+  unique_opens?: number | null,
+  unique_opens_non_prefetched?: number | null,
+  clicks?: number | null,
+  unique_clicks?: number | null,
+  unsubscribes?: number | null,
+  open_rate?: number | null | null,
+  click_rate?: number | null | null,
+  unsubscribe_rate?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="latency full type">
+
+```text
+{
+  processing?: {
+    p50_ms?: number | null | null,
+    p95_ms?: number | null | null,
+    p99_ms?: number | null | null
+  } | null,
+  delivery?: {
+    p50_ms?: number | null | null,
+    p95_ms?: number | null | null,
+    p99_ms?: number | null | null
+  } | null,
+  total?: {
+    p50_ms?: number | null | null,
+    p95_ms?: number | null | null,
+    p99_ms?: number | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="comparison full type">
+
+```text
+{
+  period?: {
+    from?: string | null,
+    to?: string | null,
+    data_as_of?: string | null | null
+  } | null,
+  sends_accepted?: number | null,
+  delivery?: {
+    accepted?: number | null,
+    processed?: number | null,
+    delivered?: number | null,
+    bounced?: number | null,
+    bounces?: {
+      hard?: number | null,
+      soft?: number | null,
+      admin?: number | null,
+      block?: number | null,
+      undetermined?: number | null,
+      hard_rate?: number | null | null,
+      soft_rate?: number | null | null,
+      admin_rate?: number | null | null,
+      block_rate?: number | null | null,
+      undetermined_rate?: number | null | null
+    } | null,
+    complained?: number | null,
+    deferred?: number | null,
+    rejected?: number | null,
+    oob_bounces?: number | null,
+    effective_delivered?: number | null,
+    all_bounces?: number | null,
+    oob_rate?: number | null | null,
+    delivery_rate?: number | null | null,
+    bounce_rate?: number | null | null,
+    complaint_rate?: number | null | null
+  } | null,
+  engagement?: {
+    opens?: number | null,
+    opens_non_prefetched?: number | null,
+    unique_opens?: number | null,
+    unique_opens_non_prefetched?: number | null,
+    clicks?: number | null,
+    unique_clicks?: number | null,
+    unsubscribes?: number | null,
+    open_rate?: number | null | null,
+    click_rate?: number | null | null,
+    unsubscribe_rate?: number | null | null
+  } | null,
+  latency?: {
+    processing?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null,
+    delivery?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null,
+    total?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null
+  } | null,
+  delta?: {
+    sends_accepted_pct_change?: number | null | null,
+    delivered_pct_change?: number | null | null,
+    bounced_pct_change?: number | null | null,
+    complained_pct_change?: number | null | null,
+    opened_pct_change?: number | null | null,
+    delivery_rate_pp?: number | null | null,
+    open_rate_pp?: number | null | null,
+    click_rate_pp?: number | null | null,
+    bounce_rate_pp?: number | null | null,
+    complaint_rate_pp?: number | null | null,
+    unsubscribe_rate_pp?: number | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

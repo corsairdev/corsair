@@ -1,0 +1,168 @@
+---
+title: "Dailybot API: Messages"
+sidebarTitle: "Messages"
+description: "Dailybot API reference for Messages: 1 `dailybot.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Dailybot API reference](/plugins/dailybot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## send
+
+`messages.send`
+
+Sends a message to users, channels, or teams. Attach up to 25 interactive buttons per message — link buttons, signed callback URLs, modals, internal forms, commands, AI prompts, workflows, and auto-replies. The same endpoint powers thread replies (up to 10 replies per parent, one level deep), bot impersonation via `platform_settings` (Slack bot name/avatar/ephemeral) and message editing — re-POSTing with the same `bot_message_id` within 72 hours edits the original. Posts a bot message (with any buttons) to the target people, channels or teams in Slack, Microsoft Teams, Discord or Google Chat; a callback_prompt button runs an AI prompt on the clicker's quota.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dailybot.api.messages.send({
+	target_channels: ['C0123456789'],
+	message: 'Deploy of billing-api 2.4.0 finished.',
+	buttons: [{ label: 'Open dashboard', button_type: 'link', url: 'https://grafana.acme.example/d/billing' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target_users` | `string[]` | No | User UUIDs, emails or external ids. At least one of target_users, target_channels or target_teams. |
+| `target_channels` | `object[]` | No | Channel ids, or &#123;id, channel_type?, thread?&#125; objects. |
+| `target_teams` | `string[]` | No | Team UUIDs; every member receives it. |
+| `skip_users_on_time_off` | `boolean` | No | Skip people on time off. |
+| `message` | `string` | No | Text (or a small HTML-safe subset). Required unless messages is set. |
+| `messages` | `object[]` | No | Platform-specific payloads. Required unless message is set. |
+| `image_url` | `string` | No | HTTPS image URL to attach. |
+| `metadata` | `object` | No | Echoed in callback bodies. |
+| `bot_message_id` | `string` | No | Id from an earlier send: re-sending it within 72 hours edits that message. |
+| `thread_responses` | `object[]` | No | Up to 10 replies posted under the message. |
+| `send_as_user` | `string` | No | Slack, admin only: UUID of the member whose name and avatar the message uses. |
+| `buttons` | `object[]` | No | Up to 25 buttons. |
+| `platform_settings` | `object` | No | Slack-only identity and ephemeral overrides. |
+
+<AccordionGroup>
+<Accordion title="target_channels full type">
+
+```text
+(string | {
+  id: string,
+  channel_type?: string,
+  thread?: string
+})[]
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="thread_responses full type">
+
+```text
+{
+  message: string
+}[]
+```
+</Accordion>
+
+<Accordion title="buttons full type">
+
+```text
+{
+  label: string,
+  label_after_click?: string,
+  button_type: link | interactive,
+  url?: string,
+  value?: string,
+  callback_url?: string,
+  modal_body?: {
+    title: string,
+    submit_label?: string,
+    blocks: {
+      type: text | input | divider,
+      text?: string,
+      name?: string,
+      label?: string,
+      multiline?: boolean,
+      required?: boolean,
+      placeholder?: string,
+      max_length?: number,
+      default?: string
+    }[]
+  },
+  callback_form?: string,
+  callback_command?: string,
+  callback_prompt?: string,
+  callback_workflow?: string,
+  response?: {
+    message: string,
+    buttons?: {
+    }[],
+    replace_original?: boolean,
+    ephemeral?: boolean
+  },
+  callback_auth?: {
+    type: bearer | basic | custom_header,
+    token?: string,
+    username?: string,
+    password?: string,
+    header_name?: string,
+    header_value?: string
+  },
+  destroy_button?: boolean,
+  platform_settings?: {
+  },
+  payload?: {
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="platform_settings full type">
+
+```text
+{
+  bot_username?: string,
+  bot_icon_url?: string,
+  bot_icon_emoji?: string,
+  is_ephemeral?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  bot_message_id?: string | null | null,
+  thread_responses?: string[] | null | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

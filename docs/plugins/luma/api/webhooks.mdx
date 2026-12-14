@@ -1,0 +1,294 @@
+---
+title: "Luma API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Luma API reference for Webhooks: 5 `luma.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Luma API reference](/plugins/luma/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Create a new webhook endpoint to receive event notifications.
+
+**Risk:** `write`
+
+```ts
+await corsair.luma.api.webhooks.create({
+	body: {
+		url: 'https://example.com/event',
+		event_types: ['*'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  url: string,
+  event_types: (* | calendar.event.added | calendar.event.submitted | calendar.person.subscribed | calendar.person.unsubscribed | event.canceled | event.created | event.updated | guest.registered | guest.refunded | guest.updated | ticket.registered)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  event_types?: string[] | null,
+  status?: string | null,
+  created_at?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a webhook endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.luma.api.webhooks.delete({
+	body: { id: 'evt-example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get details about a specific webhook endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.luma.api.webhooks.get({ id: 'evt-example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | No | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  event_types?: string[] | null,
+  status?: string | null,
+  created_at?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List all webhook endpoints for the calendar.
+
+**Risk:** `read`
+
+```ts
+await corsair.luma.api.webhooks.list({ pagination_cursor: 'cursor-2', pagination_limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | No | — |
+| `pagination_cursor` | `string` | No | — |
+| `pagination_limit` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  entries?: {
+    id?: string | null,
+    url?: string | null,
+    event_types?: string[] | null,
+    status?: string | null,
+    created_at?: string | null
+  }[] | null,
+  has_more?: boolean | null,
+  next_cursor?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Update a webhook endpoint's event types or status (active/paused).
+
+**Risk:** `write`
+
+```ts
+await corsair.luma.api.webhooks.update({
+	body: { id: 'evt-example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: string,
+  event_types?: (* | calendar.event.added | calendar.event.submitted | calendar.person.subscribed | calendar.person.unsubscribed | event.canceled | event.created | event.updated | guest.registered | guest.refunded | guest.updated | ticket.registered)[],
+  status?: active | paused
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  event_types?: string[] | null,
+  status?: string | null,
+  created_at?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,461 @@
+---
+title: "Codemagic API: Code Push"
+sidebarTitle: "Code Push"
+description: "Codemagic API reference for Code Push: 9 `codemagic.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Codemagic API reference](/plugins/codemagic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## accessKeys.create
+
+`codePush.accessKeys.create`
+
+Creates a CodePush access key for a team. The answer holds its token once (a secret that can publish updates), so this is rated destructive.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.codePush.accessKeys.create({ team_id: '5f8a1c2e9b4d3a0012c7e5f1', name: 'app-store-connect' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `ttl_days` | `number` | No | Days until the key expires. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_by?: string | null,
+  created_at?: string | null,
+  expires_at?: string | null,
+  token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## accessKeys.delete
+
+`codePush.accessKeys.delete`
+
+Deletes a CodePush access key; tools that publish updates with it stop working.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.codemagic.api.codePush.accessKeys.delete({ key_id: 'd8e3b2a4-6c9f-4e5d-b0a1-3c4f5e6d7a8b', team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key_id` | `string` | Yes | — |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+## accessKeys.list
+
+`codePush.accessKeys.list`
+
+Lists a team's CodePush access keys: name, creator, creation and expiry. Tokens are not returned; pages with page and page_size (up to 100).
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.codePush.accessKeys.list({ team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `page` | `number` | No | The page number of the results to fetch. |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_by?: string | null,
+  created_at?: string | null,
+  expires_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deploymentKeys.list
+
+`codePush.deploymentKeys.list`
+
+Lists a CodePush project's deployment keys. An app built with a key pulls that deployment's updates, so the keys are secrets and this read is rated destructive; pages with page and page_size (up to 100).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.codePush.deploymentKeys.list({ project_id: 'b6c1f0e2-4a7d-4c3b-9e8f-1a2d3c4b5e6f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `page` | `number` | No | The page number of the results to fetch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  key?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deployments.getUsage
+
+`codePush.deployments.getUsage`
+
+Returns a CodePush deployment's usage over time for one metric: download_count, deployment_succeeded_count or deployment_failed_count. period_from and period_to (ISO 8601) set the window.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.codePush.deployments.getUsage({
+	deployment_id: 'c7d2a1f3-5b8e-4d4c-af90-2b3e4d5c6f7a',
+	metric: 'download_count',
+	period_from: '2026-11-01T00:00:00Z',
+	period_to: '2026-12-01T00:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployment_id` | `string` | Yes | — |
+| `metric` | `download_count \| deployment_succeeded_count \| deployment_failed_count` | Yes | The name of the usage metric to retrieve. |
+| `period_from` | `string \| null` | Yes | Datetime in ISO format; the default is set to the first day of the current month. |
+| `period_to` | `string \| null` | Yes | Datetime in ISO format; default is set to now. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  series?: {
+    name?: string | null,
+    metric?: string | null,
+    values?: {
+      timestamp?: string | null,
+      value?: number | null
+    }[] | null
+  }[] | null,
+  meta?: {
+    period_from?: string | null,
+    period_to?: string | null,
+    interval?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAccount
+
+`codePush.getAccount`
+
+Returns whether CodePush (over-the-air updates for React Native apps) is set up for you, and the team it runs under.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.codePush.getAccount({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null,
+  team_id?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUsage
+
+`codePush.getUsage`
+
+Returns a team's CodePush usage over time with a summary. period_from and period_to (ISO 8601) set the window.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.codePush.getUsage({ period_from: '2026-11-01T00:00:00Z', period_to: '2026-12-01T00:00:00Z', team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period_from` | `string \| null` | Yes | Datetime in ISO format; the default is set to the first day of the current month. |
+| `period_to` | `string \| null` | Yes | Datetime in ISO format; default is set to now. |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  series?: {
+    name?: string | null,
+    metric?: string | null,
+    values?: {
+      timestamp?: string | null,
+      value?: number | null
+    }[] | null
+  }[] | null,
+  summary?: {
+    metric?: string | null,
+    value?: number | null
+  }[] | null,
+  meta?: {
+    period_from?: string | null,
+    period_to?: string | null,
+    interval?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## projects.list
+
+`codePush.projects.list`
+
+Lists a team's CodePush projects with their deployment channels and last update; pages with page and page_size.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.codePush.projects.list({ team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `page` | `number` | No | The page number of the results to fetch. |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  deployment_channels?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  last_update?: {
+    deployment_channel?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    version?: string | null,
+    application_version?: string | null,
+    released_at?: string | null,
+    status?: string | null,
+    summary?: {
+      metric?: string | null,
+      value?: number | null
+    }[] | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## releases.list
+
+`codePush.releases.list`
+
+Lists the releases of a CodePush deployment, newest first: version, app version, release time, status and summary; pages with page and page_size.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.codePush.releases.list({ deployment_id: 'c7d2a1f3-5b8e-4d4c-af90-2b3e4d5c6f7a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployment_id` | `string` | Yes | — |
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `page` | `number` | No | The page number of the results to fetch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  version?: string | null | null,
+  application_version?: string | null | null,
+  released_at?: string | null | null,
+  status?: string | null,
+  summary?: {
+    metric?: string | null,
+    value?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

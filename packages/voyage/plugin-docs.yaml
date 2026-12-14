@@ -1,0 +1,22 @@
+displayName: Voyage
+description: Embed text and rerank documents with Voyage, billed per call.
+domain: voyageai.com
+recommendedAuth: api_key
+overviewNote: |
+  Create a key at https://dash.voyageai.com and pass it as `key`. It is sent as `Authorization: Bearer`.
+
+  With `authType: 'managed_pricing'`, calls run on Corsair's Voyage key and are billed in Corsair credits. Do not pass `key` with managed pricing.
+
+  `embed.create` posts to `https://api.voyageai.com/v1/embeddings`. `rerank.create` posts to `https://api.voyageai.com/v1/rerank` and returns the ranked documents' indexes and scores: every document, or the best `top_k` when it is set. Both report the tokens Voyage counted as `tokens`.
+
+  With managed pricing and a database configured, Corsair tries to save each successful call's arguments and result in `managed_result`. The arguments can include embedding inputs, rerank queries and documents. If the serialized result exceeds 256 KiB, the record keeps the arguments and sets `truncated: true` in place of the result. If the write fails, Corsair logs a warning and returns the call's result. What Voyage itself keeps, including whether it may use inputs for training, follows the data settings of the account that owns the key.
+examples:
+  read:
+    path: embed.create
+    title: Embed a sentence
+    args: {"model": "voyage-4", "input": "hello", "input_type": "document"}
+apiExamples:
+  embed.create:
+    args: {"model": "voyage-4", "input": "hello", "input_type": "document"}
+  rerank.create:
+    args: {"model": "rerank-2.5", "query": "capital of france", "documents": ["Paris is the capital of France.", "Lyon is a city in France."]}

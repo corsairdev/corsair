@@ -1,0 +1,251 @@
+---
+title: "Shippo API: Parcels"
+sidebarTitle: "Parcels"
+description: "Shippo API reference for Parcels: 3 `shippo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Shippo API reference](/plugins/shippo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`parcels.create`
+
+Create a reusable parcel with its dimensions and weight, both as decimal strings
+
+**Risk:** `write`
+
+```ts
+await corsair.shippo.api.parcels.create({ length: '5', width: '5', height: '5', distance_unit: 'in', weight: '12', mass_unit: 'lb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `length` | `string` | Yes | Dimension as a decimal string, e.g. `5.5`. |
+| `width` | `string` | Yes | Dimension as a decimal string, e.g. `5.5`. |
+| `height` | `string` | Yes | Dimension as a decimal string, e.g. `5.5`. |
+| `distance_unit` | `cm \| in \| ft \| m \| mm \| yd` | Yes | Unit of length, width and height. |
+| `weight` | `string` | Yes | Weight as a decimal string, e.g. `1` or `0.5`. Up to four decimals. |
+| `mass_unit` | `g \| kg \| lb \| oz` | Yes | Unit of the weight. |
+| `metadata` | `string` | No | — |
+| `extra` | `object` | No | — |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+Weight and dimensions are decimal strings, not numbers. Up to four decimal places.
+
+<AccordionGroup>
+<Accordion title="extra full type">
+
+```text
+{
+  insurance?: {
+    amount?: string,
+    content?: string,
+    currency?: string,
+    provider?: FEDEX | UPS | ONTRAC
+  },
+  reference_1?: string,
+  reference_2?: string,
+  COD?: {
+    amount?: string,
+    currency?: string,
+    payment_method?: SECURED_FUNDS | CASH | ANY
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_id` | `string \| null` | No | — |
+| `object_owner` | `string \| null` | No | — |
+| `object_created` | `string \| null` | No | — |
+| `object_updated` | `string \| null` | No | — |
+| `object_state` | `string \| null` | No | `VALID` once every required value has been accepted. |
+| `length` | `string \| null` | No | — |
+| `width` | `string \| null` | No | — |
+| `height` | `string \| null` | No | — |
+| `distance_unit` | `string \| null` | No | — |
+| `weight` | `string \| null` | No | — |
+| `mass_unit` | `string \| null` | No | — |
+| `template` | `string \| null` | No | Carrier template token this parcel was created from, e.g. `USPS_FlatRateGiftBox`. |
+| `extra` | `object \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+| `test` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="extra full type">
+
+```text
+{
+  insurance?: {
+    amount?: string | null,
+    content?: string | null,
+    currency?: string | null,
+    provider?: string | null
+  } | null,
+  reference_1?: string | null,
+  reference_2?: string | null,
+  COD?: {
+    amount?: string | null,
+    currency?: string | null,
+    payment_method?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`parcels.get`
+
+Read one saved parcel by `object_id`
+
+**Risk:** `read`
+
+```ts
+await corsair.shippo.api.parcels.get({ parcel_id: 'adcfdddf8ec64b84ad22772bce3ea37a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parcel_id` | `string` | Yes | The parcel `object_id`. |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_id` | `string \| null` | No | — |
+| `object_owner` | `string \| null` | No | — |
+| `object_created` | `string \| null` | No | — |
+| `object_updated` | `string \| null` | No | — |
+| `object_state` | `string \| null` | No | `VALID` once every required value has been accepted. |
+| `length` | `string \| null` | No | — |
+| `width` | `string \| null` | No | — |
+| `height` | `string \| null` | No | — |
+| `distance_unit` | `string \| null` | No | — |
+| `weight` | `string \| null` | No | — |
+| `mass_unit` | `string \| null` | No | — |
+| `template` | `string \| null` | No | Carrier template token this parcel was created from, e.g. `USPS_FlatRateGiftBox`. |
+| `extra` | `object \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+| `test` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="extra full type">
+
+```text
+{
+  insurance?: {
+    amount?: string | null,
+    content?: string | null,
+    currency?: string | null,
+    provider?: string | null
+  } | null,
+  reference_1?: string | null,
+  reference_2?: string | null,
+  COD?: {
+    amount?: string | null,
+    currency?: string | null,
+    payment_method?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`parcels.list`
+
+List the account’s saved parcels
+
+**Risk:** `read`
+
+```ts
+await corsair.shippo.api.parcels.list({ results: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, starting at 1. Defaults to 1. |
+| `results` | `number` | No | Results per page. Defaults to 25, except addresses which default to 5. Maximum 100. |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string \| null` | No | URL of the next page, or null. |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  object_id?: string | null,
+  object_owner?: string | null,
+  object_created?: string | null,
+  object_updated?: string | null,
+  object_state?: string | null,
+  length?: string | null,
+  width?: string | null,
+  height?: string | null,
+  distance_unit?: string | null,
+  weight?: string | null,
+  mass_unit?: string | null,
+  template?: string | null,
+  extra?: {
+    insurance?: {
+      amount?: string | null,
+      content?: string | null,
+      currency?: string | null,
+      provider?: string | null
+    } | null,
+    reference_1?: string | null,
+    reference_2?: string | null,
+    COD?: {
+      amount?: string | null,
+      currency?: string | null,
+      payment_method?: string | null
+    } | null
+  } | null,
+  metadata?: string | null,
+  test?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,454 @@
+---
+title: "TikTok Ads API: Discovery"
+sidebarTitle: "Discovery"
+description: "TikTok Ads API reference for Discovery: 7 `tiktokads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [TikTok Ads API reference](/plugins/tiktokads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## detail
+
+`discovery.detail`
+
+Use this endpoint to get detailed information about a popular hashtag, such as audience insights and hashtag status. If the returned `hashtag_status` is `ONLINE`, you can use the /adgroup/create/ endpoint and pass the returned `hashtag_id` to the `action_category_ids` field. This will set the hashtag as a targeting action category for the ad group. Permission scope: Creative Management &gt; Discovery.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.discovery.detail({
+	advertiser_id: '7012345678901234567',
+	discovery_type: 'HASHTAG',
+	hashtag_id: '7012345678901230000',
+	country_code: 'US',
+	date_range: '7DAY',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. Pass one of the advertiser IDs returned via `advertiser_ids` from /oauth2/access_token/. |
+| `discovery_type` | `string` | Yes | The type of discovery item. Currently, we only support `HASHTAG`. |
+| `hashtag_id` | `string` | Yes | Hashtag ID. Pass in a hashtag ID that is returned via the /discovery/trending_list/ endpoint. If the hashtag you provide isn't included in the list returned by the `/discovery/trending_list/` endpoint, you will receive an empty list in response. Example: `4268426520694`. |
+| `country_code` | `string` | Yes | Location code. Specify the same `country_code` as the one you input in the `/discovery/trending_list/` endpoint. If the `country_code` you provide is not associated with the hashtag, we will return an error. See Location code for the supported values. Example: `DE`. |
+| `date_range` | `string` | Yes | The timeframe in which the items have been popular. Specify the same `date_range` as the one you input in the `/discovery/trending_list/` endpoint. If the `date_range` you provide is not associated with the hashtag, we will return an error. Enum values: - `1DAY`: last 1 day. - `7DAY`: last 7 days. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  hashtag_id?: any | null,
+  hashtag_name?: any | null,
+  views?: any | null,
+  views_global_lifetime?: any | null,
+  posts?: any | null,
+  posts_global_lifetime?: any | null,
+  top_country_list?: any[] | null | null,
+  hashtag_status?: any | null,
+  trending_history?: (
+    {
+      date?: any | null,
+      rank_position_daily?: any | null,
+      views_daily?: any | null
+    } | null
+  )[] | null | null,
+  audience_insights?: {
+    audience_ages?: (
+      {
+        age?: any | null,
+        percentage?: any | null
+      } | null
+    )[] | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCmlTrendingList
+
+`discovery.getCmlTrendingList`
+
+Use this endpoint to retrieve a list of up to 100 popular tracks that are pre-cleared for use in organic content and ad creation from the Commercial Music Library. Permission scope: Creative Management &gt; Discovery.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.discovery.getCmlTrendingList({
+	business_id: '7012345678901230000',
+	genre: 'FOLK',
+	country_code: 'US',
+	date_range: '7DAY',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | Application specific unique identifier for the TikTok account. Pass the value of the `open_id` field returned in the response of /tt_user/oauth2/token/ to this field. |
+| `genre` | `string` | No | The specific genre to filter the results by. Default value: `ALL`. For enum values, see List of values for `genre` . |
+| `country_code` | `string` | No | The code of the location to filter the results by. Default value: `US`. See Location code for the supported values. |
+| `date_range` | `string` | No | The timeframe in which the tracks have been popular. Enum values: - `1DAY`: last one day. - `7DAY`: last seven days. - `30DAY`: last 30 days. - `90DAY`: last 90 days. Default value: `7DAY`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      commercial_music_id?: any | null,
+      commercial_music_name?: any | null,
+      duration?: any | null,
+      thumbnail_url?: any | null,
+      artist?: any | null,
+      preview_url?: any | null,
+      genres?: any[] | null | null,
+      rank_position?: any | null,
+      trending_history?: (
+        {
+          date?: any | null,
+          rank_position_daily?: any | null
+        } | null
+      )[] | null | null,
+      full_duration_song_clip?: {
+        preview_url?: any | null,
+        duration?: any | null,
+        song_clip_id?: any | null
+      } | null | null,
+      trending_song_clip?: {
+        preview_url?: any | null,
+        duration?: any | null,
+        song_clip_id?: any | null
+      } | null | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCmlVideoList
+
+`discovery.getCmlVideoList`
+
+Use this endpoint to retrieve the top trending videos that use a popular track in a selected region. Permission scope: Creative Management &gt; Discovery.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.discovery.getCmlVideoList({ business_id: '7012345678901230000', commercial_music_id: '7012345678901230000', country_code: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | Application specific unique identifier for the TikTok account. Pass the value of the `open_id` field returned in the response of /tt_user/oauth2/token/ to this field. |
+| `commercial_music_id` | `string` | Yes | The ID of the track. |
+| `country_code` | `string` | No | The code of the location to filter the results by. Default value: `US`. See Location code for the supported values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  commercial_music_id?: any | null,
+  commercial_music_name?: any | null,
+  top_video_list?: (
+    {
+      video_id?: any | null,
+      embed_url?: any | null,
+      share_url?: any | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTrendingList
+
+`discovery.getTrendingList`
+
+Use this endpoint to get a list of the top 200 popular hashtags on TikTok. Permission scope: Creative Management &gt; Discovery.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.discovery.getTrendingList({
+	advertiser_id: '7012345678901234567',
+	discovery_type: 'HASHTAG',
+	category_name: 'ALL',
+	country_code: 'US',
+	date_range: '7DAY',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. Pass one of the advertiser IDs returned via `advertiser_ids` from /oauth2/access_token/. |
+| `discovery_type` | `string` | Yes | The type of discovery item. Currently, we only support `HASHTAG`. |
+| `country_code` | `string` | No | Location code. Default value: `US`. See Location code for the supported values. |
+| `category_name` | `string` | No | The name of the hashtag industry category. To learn about the enum values, see Hashtag industry category names . You can pass either a level-1 category name or a level-2 category name. Default value: `ALL`. Example: `FOOD_AND_BEVERAGE`. |
+| `date_range` | `string` | No | The timeframe in which the items have been popular. Enum values: - `1DAY`: last 1 day. - `7DAY`: last 7 days. - `30DAY`: last 30 days. - `120DAY`: last 120 days. Default value: `7DAY`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  filter_info?: {
+    date_range?: any | null,
+    country_code?: any | null,
+    category_name?: any | null
+  } | null | null,
+  list?: (
+    {
+      hashtag_id?: any | null,
+      hashtag_name?: any | null,
+      rank_position?: any | null,
+      rank_change?: any | null,
+      views?: any | null,
+      views_global_lifetime?: any | null,
+      posts?: any | null,
+      posts_global_lifetime?: any | null,
+      top_country_list?: any[] | null | null,
+      trending_history?: (
+        {
+          date?: any | null,
+          rank_position_daily?: any | null,
+          views_daily?: any | null
+        } | null
+      )[] | null | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTrendingSearchKeyword
+
+`discovery.getTrendingSearchKeyword`
+
+Use this endpoint to retrieve a list of 20 recommended search keywords for a search query or to get recommended search keywords personalized for your TikTok account. Permission scope: Creative Management &gt; Discovery.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.discovery.getTrendingSearchKeyword({ business_id: '7012345678901230000', query: 'hiking boots' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | Application specific unique identifier for the TikTok account. Pass the value of the `open_id` field returned in the response of /tt_user/oauth2/token/ to this field. |
+| `query` | `string` | Yes | A search query. You can specify products, services, or brands as the search query. Length limit: 255 characters. |
+| `is_personalized` | `boolean` | No | Whether to return personalized search keywords for the TikTok account. Supported values: - `true`: To return trending search keywords that are personalized for the TikTok account. - `false`: To return trending search keywords that are not personalized for the TikTok account. Default value: `false`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  search_keywords?: any[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVideoList
+
+`discovery.getVideoList`
+
+Use this endpoint to retrieve the top 20 trending videos that use a popular hashtag in the selected top country of the hashtag and timeframe. These videos are ranked by a score that combines views, comments, likes, and shares. Permission scope: Creative Management &gt; Discovery.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.discovery.getVideoList({
+	advertiser_id: '7012345678901234567',
+	discovery_type: 'HASHTAG',
+	hashtag_ids: ['7012345678901230000', '7012345678901230000'],
+	country_code: 'GB',
+	date_range: '7DAY',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. Pass one of the advertiser IDs returned via `advertiser_ids` from /oauth2/access_token/. |
+| `discovery_type` | `string` | Yes | The type of discovery item. Enum values: - `HASHTAG`: hashtag-related videos. |
+| `hashtag_ids` | `string[]` | Yes | A list of hashtag IDs. Max size: 10. Pass one or more popular hashtag IDs obtained via `hashtag_id` from /discovery/trending_list/. Example: `["4268426520694"]`. |
+| `country_code` | `string` | No | Location code. Default value: `US`. Pass one of the location codes returned via `top_country_list` from `/discovery/trending_list/`. |
+| `date_range` | `string` | No | The timeframe in which the videos have been popular. Enum values: - `1DAY`: last 1 day. - `7DAY`: last 7 days. - `30DAY`: last 30 days. - `120DAY`: last 120 days. Default value: `7DAY`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      hashtag_id?: any | null,
+      hashtag_name?: any | null,
+      top_video_list?: (
+        {
+          video_id?: any | null,
+          embed_url?: any | null,
+          share_url?: any | null
+        } | null
+      )[] | null | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchTrending
+
+`discovery.searchTrending`
+
+Use this endpoint to retrieve the top 20 search keywords trending on TikTok or search keywords personalized for your TikTok account. Permission scope: Creative Management &gt; Discovery.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.discovery.searchTrending({ business_id: '7012345678901230000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | Application specific unique identifier for the TikTok account. Pass the value of the `open_id` field returned in the response of /tt_user/oauth2/token/ to this field. |
+| `is_personalized` | `boolean` | No | Whether to return personalized search keywords for the TikTok account. Supported values: - `true`: To return trending search keywords that are personalized for the TikTok account. - `false`: To return trending search keywords that are not personalized for the TikTok account. Default value: `false`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  search_keywords?: any[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,117 @@
+---
+title: "Outreach webhooks"
+sidebarTitle: "Webhooks"
+description: "Outreach incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Outreach plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/outreach/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `account`
+  - [`created`](/plugins/outreach/webhooks/account#created) (`account.created`)
+  - [`destroyed`](/plugins/outreach/webhooks/account#destroyed) (`account.destroyed`)
+  - [`updated`](/plugins/outreach/webhooks/account#updated) (`account.updated`)
+- `call`
+  - [`created`](/plugins/outreach/webhooks/call#created) (`call.created`)
+  - [`destroyed`](/plugins/outreach/webhooks/call#destroyed) (`call.destroyed`)
+  - [`updated`](/plugins/outreach/webhooks/call#updated) (`call.updated`)
+- `emailAddress`
+  - [`created`](/plugins/outreach/webhooks/email-address#created) (`emailAddress.created`)
+  - [`destroyed`](/plugins/outreach/webhooks/email-address#destroyed) (`emailAddress.destroyed`)
+  - [`updated`](/plugins/outreach/webhooks/email-address#updated) (`emailAddress.updated`)
+- `import`
+  - [`created`](/plugins/outreach/webhooks/import#created) (`import.created`)
+  - [`finished`](/plugins/outreach/webhooks/import#finished) (`import.finished`)
+- `kaiaRecording`
+  - [`created`](/plugins/outreach/webhooks/kaia-recording#created) (`kaiaRecording.created`)
+- `mailing`
+  - [`bounced`](/plugins/outreach/webhooks/mailing#bounced) (`mailing.bounced`)
+  - [`created`](/plugins/outreach/webhooks/mailing#created) (`mailing.created`)
+  - [`delivered`](/plugins/outreach/webhooks/mailing#delivered) (`mailing.delivered`)
+  - [`destroyed`](/plugins/outreach/webhooks/mailing#destroyed) (`mailing.destroyed`)
+  - [`opened`](/plugins/outreach/webhooks/mailing#opened) (`mailing.opened`)
+  - [`replied`](/plugins/outreach/webhooks/mailing#replied) (`mailing.replied`)
+  - [`updated`](/plugins/outreach/webhooks/mailing#updated) (`mailing.updated`)
+- `opportunity`
+  - [`created`](/plugins/outreach/webhooks/opportunity#created) (`opportunity.created`)
+  - [`destroyed`](/plugins/outreach/webhooks/opportunity#destroyed) (`opportunity.destroyed`)
+  - [`updated`](/plugins/outreach/webhooks/opportunity#updated) (`opportunity.updated`)
+- `opportunityProspectRole`
+  - [`created`](/plugins/outreach/webhooks/opportunity-prospect-role#created) (`opportunityProspectRole.created`)
+  - [`destroyed`](/plugins/outreach/webhooks/opportunity-prospect-role#destroyed) (`opportunityProspectRole.destroyed`)
+  - [`updated`](/plugins/outreach/webhooks/opportunity-prospect-role#updated) (`opportunityProspectRole.updated`)
+- `prospect`
+  - [`created`](/plugins/outreach/webhooks/prospect#created) (`prospect.created`)
+  - [`destroyed`](/plugins/outreach/webhooks/prospect#destroyed) (`prospect.destroyed`)
+  - [`updated`](/plugins/outreach/webhooks/prospect#updated) (`prospect.updated`)
+- `sequence`
+  - [`created`](/plugins/outreach/webhooks/sequence#created) (`sequence.created`)
+  - [`destroyed`](/plugins/outreach/webhooks/sequence#destroyed) (`sequence.destroyed`)
+  - [`updated`](/plugins/outreach/webhooks/sequence#updated) (`sequence.updated`)
+- `sequenceState`
+  - [`advanced`](/plugins/outreach/webhooks/sequence-state#advanced) (`sequenceState.advanced`)
+  - [`created`](/plugins/outreach/webhooks/sequence-state#created) (`sequenceState.created`)
+  - [`destroyed`](/plugins/outreach/webhooks/sequence-state#destroyed) (`sequenceState.destroyed`)
+  - [`finished`](/plugins/outreach/webhooks/sequence-state#finished) (`sequenceState.finished`)
+  - [`updated`](/plugins/outreach/webhooks/sequence-state#updated) (`sequenceState.updated`)
+- `task`
+  - [`completed`](/plugins/outreach/webhooks/task#completed) (`task.completed`)
+  - [`created`](/plugins/outreach/webhooks/task#created) (`task.created`)
+  - [`destroyed`](/plugins/outreach/webhooks/task#destroyed) (`task.destroyed`)
+  - [`updated`](/plugins/outreach/webhooks/task#updated) (`task.updated`)
+- `user`
+  - [`created`](/plugins/outreach/webhooks/user#created) (`user.created`)
+  - [`updated`](/plugins/outreach/webhooks/user#updated) (`user.updated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+Outreach has 42 webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.
+
+| Group | Events | Reference |
+|-------|-------:|-----------|
+| Account | 3 | [Account](/plugins/outreach/webhooks/account) |
+| Call | 3 | [Call](/plugins/outreach/webhooks/call) |
+| Email Address | 3 | [Email Address](/plugins/outreach/webhooks/email-address) |
+| Import | 2 | [Import](/plugins/outreach/webhooks/import) |
+| Kaia Recording | 1 | [Kaia Recording](/plugins/outreach/webhooks/kaia-recording) |
+| Mailing | 7 | [Mailing](/plugins/outreach/webhooks/mailing) |
+| Opportunity | 3 | [Opportunity](/plugins/outreach/webhooks/opportunity) |
+| Opportunity Prospect Role | 3 | [Opportunity Prospect Role](/plugins/outreach/webhooks/opportunity-prospect-role) |
+| Prospect | 3 | [Prospect](/plugins/outreach/webhooks/prospect) |
+| Sequence | 3 | [Sequence](/plugins/outreach/webhooks/sequence) |
+| Sequence State | 5 | [Sequence State](/plugins/outreach/webhooks/sequence-state) |
+| Task | 4 | [Task](/plugins/outreach/webhooks/task) |
+| User | 2 | [User](/plugins/outreach/webhooks/user) |

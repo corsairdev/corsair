@@ -1,0 +1,470 @@
+---
+title: "Voiceflow API: Transcripts"
+sidebarTitle: "Transcripts"
+description: "Voiceflow API reference for Transcripts: 5 `voiceflow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Voiceflow API reference](/plugins/voiceflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`transcripts.get`
+
+Get a transcript by ID, in the chosen view.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.transcripts.get({ transcriptID: '6745c1a9e3b0f2a1d4c8e911', projectID: '6745c1a9e3b0f2a1d4c8e901' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transcriptID` | `string` | Yes | — |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `format` | `summary \| formatted \| logs` | No | `summary` (default): the turns, the tool calls and a turn count. `formatted`: every turn with the debug traces and the first system prompt of each agent. `logs`: the raw log entries, which can be very large. |
+| `filterConversation` | `boolean` | No | Only with `format: "logs"`. When enabled, only `text`, `speak` and `live-agent-handoff` traces are returned. |
+| `customTraceTypes` | `string \| string[]` | No | Only with `format: "logs"`. Additional trace types to return when `filterConversation` is enabled. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  format?: string | null,
+  transcript?: {
+    id?: string | null,
+    sessionID?: string | null,
+    createdAt?: string | null,
+    endedAt?: string | null | null,
+    durationSeconds?: number | null | null,
+    environmentAlias?: string | null | null,
+    version?: string | null | null,
+    properties?: {
+      id?: string | null,
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    evaluations?: {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      value?: boolean | number | string | null
+    }[] | null,
+    creatorURL?: string | null
+  } | null,
+  turns?: Record<string, any>[] | null,
+  toolCalls?: Record<string, any>[] | null,
+  turnCount?: number | null
+} | {
+  format?: string | null,
+  transcript?: {
+    id?: string | null,
+    sessionID?: string | null,
+    createdAt?: string | null,
+    endedAt?: string | null | null,
+    durationSeconds?: number | null | null,
+    environmentAlias?: string | null | null,
+    version?: string | null | null,
+    properties?: {
+      id?: string | null,
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    evaluations?: {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      value?: boolean | number | string | null
+    }[] | null,
+    creatorURL?: string | null
+  } | null,
+  turns?: Record<string, any>[] | null
+} | {
+  format?: string | null,
+  transcript?: {
+    id?: string | null,
+    sessionID?: string | null,
+    createdAt?: string | null,
+    endedAt?: string | null | null,
+    durationSeconds?: number | null | null,
+    environmentAlias?: string | null | null,
+    version?: string | null | null,
+    properties?: {
+      id?: string | null,
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    evaluations?: {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      value?: boolean | number | string | null
+    }[] | null,
+    creatorURL?: string | null
+  } | null,
+  logs?: {
+    type?: string | null,
+    data?: string | number | boolean | any[] | Record<string, any> | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## grep
+
+`transcripts.grep`
+
+Find a pattern in the dialogue of many transcripts.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.transcripts.grep({ projectID: '6745c1a9e3b0f2a1d4c8e901', pattern: 'shipping' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `pattern` | `string` | Yes | Regex (case-insensitive) or plain text to find in the dialogue. A pattern may hold one open quantifier (*, +, ?, &#123;n,&#125; or &#123;n,m&#125;), no backreference and no alternation inside a group. Use exact counts such as \\d&#123;3&#125;, or put the alternation at the top level: refund\|return. Any other pattern runs as plain text, and the result says so. |
+| `transcriptIDs` | `string[]` | No | Transcripts to scan. Leave it out to scan the newest transcripts in the date range. |
+| `startDate` | `string \| string` | No | Lower bound when no transcriptIDs are given: a day or a timestamp. |
+| `endDate` | `string \| string` | No | Upper bound when no transcriptIDs are given: a day or a timestamp. |
+| `environmentAlias` | `string` | No | Only transcripts from this environment, when no transcriptIDs are given. |
+| `limit` | `number` | No | How many transcripts to scan at most, 1 to 60. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pattern` | `string \| null` | No | — |
+| `scanned` | `number \| null` | No | Transcripts scanned. |
+| `matched` | `number \| null` | No | Transcripts with at least one match. |
+| `capped` | `boolean \| null` | No | More transcripts were in the range, or more unique transcriptIDs were given, than were scanned; `note` says what to do. |
+| `errored` | `number \| null` | No | Transcripts whose log could not be read. |
+| `skipped` | `number \| null` | No | Given transcriptIDs that do not belong to this project. |
+| `note` | `string \| null` | No | — |
+| `literalText` | `boolean \| null` | No | The pattern ran as plain text; `note` says why. |
+| `hits` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="hits full type">
+
+```text
+{
+  transcriptID?: string | null,
+  matches?: number | null,
+  snippets?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFiles
+
+`transcripts.listFiles`
+
+Returns the files attached to one transcript that Voiceflow stores, each with a presigned download URL; files referenced only by an external URL are left out. The call is unpaginated: it takes no paging parameters, so one request yields the whole set.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.transcripts.listFiles({ transcriptID: '6745c1a9e3b0f2a1d4c8e911', projectID: '6745c1a9e3b0f2a1d4c8e901' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transcriptID` | `string` | Yes | The ID of the transcript to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `files` | `object[] \| null` | No | The files attached to the transcript that are stored on Voiceflow. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  id?: string | null,
+  filename?: string | null,
+  mimeType?: string | null,
+  size?: number | null,
+  url?: string | null,
+  expiresAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## queryLogs
+
+`transcripts.queryLogs`
+
+Searches one recorded conversation's log by entry kind, level, debug kind, turn or text, and returns the matches a page at a time. Use it to find errors or tool calls without reading the whole transcript.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.transcripts.queryLogs({
+	transcriptID: '6745c1a9e3b0f2a1d4c8e911',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	levels: ['error', 'warn'],
+	limit: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transcriptID` | `string` | Yes | The ID of the transcript to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `kinds` | `(user \| agent \| debug \| check \| system)[]` | No | Keep only entries of these kinds. Omit to keep every kind. |
+| `levels` | `(fatal \| error \| warn \| info \| debug)[]` | No | Keep only entries at these levels, for example ["fatal", "error", "warn"] for what went wrong. |
+| `debugKinds` | `(llm \| tokens \| tool \| agent \| kb \| variables \| node \| other)[]` | No | Keep only debug entries of these kinds. Setting it leaves out every entry that is not a debug log. |
+| `turns` | `number[]` | No | Keep only entries of these turns. Turn 0 holds anything logged before the first input. |
+| `search` | `string` | No | Keep only entries whose message or recorded data contains this text, ignoring case. It is plain text, not a regular expression. Separate alternatives with \|, as in "timeout\|denied", to keep entries that contain any of them. |
+| `detail` | `summary \| full` | No | summary: each entry with a one-line message and its small recorded values. full: also the entry as recorded, with strings cut at 4,000 characters and lists at 50 items. |
+| `limit` | `number` | No | The most entries to return in one page. |
+| `offset` | `number` | No | How many matching entries to skip, for paging. |
+| `order` | `asc \| desc` | No | asc: oldest first. desc: newest first. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | Entries in the whole log. |
+| `turnCount` | `number \| null` | No | The last turn the log reaches. |
+| `counts` | `object \| null` | No | How many entries of each kind, level and debug kind the whole log holds, before any filter. |
+| `tokens` | `object[] \| null` | No | Token use per model over the whole log, largest first. |
+| `matches` | `number \| null` | No | Entries that pass every filter. |
+| `entries` | `object[] \| null` | No | This page of the matching entries. |
+| `hasMore` | `boolean \| null` | No | — |
+| `nextOffset` | `number \| null \| null` | No | The offset of the next page, or null when this page reaches the last match. |
+| `truncated` | `boolean \| null` | No | True when the page stopped before limit to stay under about 30,000 tokens. Continue from nextOffset. |
+
+<AccordionGroup>
+<Accordion title="counts full type">
+
+```text
+{
+  byKind?: {
+    user?: number | null,
+    agent?: number | null,
+    debug?: number | null,
+    check?: number | null,
+    system?: number | null
+  } | null,
+  byLevel?: {
+    fatal?: number | null,
+    error?: number | null,
+    warn?: number | null,
+    info?: number | null,
+    debug?: number | null
+  } | null,
+  byDebugKind?: {
+    llm?: number | null,
+    tokens?: number | null,
+    tool?: number | null,
+    agent?: number | null,
+    kb?: number | null,
+    variables?: number | null,
+    node?: number | null,
+    other?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tokens full type">
+
+```text
+{
+  model?: string | null,
+  calls?: number | null,
+  inputTokens?: number | null,
+  outputTokens?: number | null,
+  totalTokens?: number | null,
+  credits?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="entries full type">
+
+```text
+{
+  index?: number | null,
+  turn?: number | null,
+  time?: string | null,
+  kind?: string | null,
+  type?: string | null,
+  level?: string | null,
+  debugKinds?: string[] | null,
+  source?: string | null,
+  ref?: {
+    type?: string | null,
+    id?: string | null,
+    name?: string | null
+  } | null,
+  message?: string | null,
+  fields?: Record<string, string | number | boolean | string | null> | null,
+  raw?: Record<string, any> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`transcripts.search`
+
+Search transcripts by project ID, one compact row per transcript.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.transcripts.search({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	take: 20,
+	skip: 0,
+	startDate: '2026-11-01',
+	endDate: '2026-11-30',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `take` | `number` | No | Page size, 1 to 50. There is no `limit`. Page with `skip` while `hasMore` is true. |
+| `skip` | `number` | No | The number of results to skip, used for pagination. |
+| `startDate` | `string \| string` | No | Only transcripts created at or after this day (`2026-06-01`, from 00:00 UTC) or ISO 8601 timestamp. |
+| `endDate` | `string \| string` | No | Only transcripts created at or before this day (`2026-06-30`, to 23:59:59.999 UTC) or ISO 8601 timestamp. |
+| `version` | `draft \| published` | No | When provided, only transcripts from the draft or published version of the environment are returned. `published` covers the current release and every past release. Applies within a single environment; the main environment is used when `environmentAlias` is omitted. |
+| `filters` | `object[]` | No | — |
+| `sessionID` | `string` | No | When provided, only transcripts from this conversation session are returned. |
+| `environmentAlias` | `string` | No | When provided, only transcripts from the environment with this alias are returned. |
+| `releaseName` | `string` | No | When provided, only transcripts from the release with this exact name (e.g. `V1.02`) are returned, as listed in the `releases` of the environment. When several releases share the name, transcripts from all of them are returned. Applies within a single environment; the main environment is used when `environmentAlias` is omitted. Cannot be combined with `version: "draft"`. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+(
+  {
+    id: string,
+    op: gt | gte | lt | lte,
+    value: number
+  } | {
+    id: string,
+    op: eq | neq,
+    value: string | number | boolean
+  } | {
+    id: string,
+    op: between,
+    value: (number | number)[]
+  } | {
+    id: string,
+    op: in | nin,
+    value: (string | number)[]
+  } | {
+    id: string,
+    op: contains,
+    value: string
+  } | {
+    id: string,
+    op: exists | not_exists
+  } | {
+    id: string,
+    op: json_contains,
+    value: Record<string, any>[]
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transcripts` | `object[] \| null` | No | — |
+| `returned` | `number \| null` | No | — |
+| `hasMore` | `boolean \| null` | No | True when the page is full, so more transcripts may match. Page with `skip`. |
+
+<AccordionGroup>
+<Accordion title="transcripts full type">
+
+```text
+{
+  id?: string | null,
+  sessionID?: string | null,
+  createdAt?: string | null,
+  endedAt?: string | null | null,
+  durationSeconds?: number | null | null,
+  environmentAlias?: string | null | null,
+  version?: string | null | null,
+  properties?: {
+    id?: string | null,
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  evaluations?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    value?: boolean | number | string | null
+  }[] | null,
+  creatorURL?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

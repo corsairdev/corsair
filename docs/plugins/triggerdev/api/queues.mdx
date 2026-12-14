@@ -1,0 +1,296 @@
+---
+title: "Trigger.dev API: Queues"
+sidebarTitle: "Queues"
+description: "Trigger.dev API reference for Queues: 5 `triggerdev.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Trigger.dev API reference](/plugins/triggerdev/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`queues.get`
+
+Retrieve a queue in Trigger.dev.
+
+**Risk:** `read`
+
+```ts
+await corsair.triggerdev.api.queues.get({ queueParam: 'default', type: 'custom' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queueParam` | `string` | Yes | The queue ID (e.g., `queue_1234`), or the name of the queue when using the `type` query parameter. |
+| `type` | `id \| task \| custom` | No | How to interpret the `queueParam` path parameter: - `id`: Treat as a queue ID (default) - `task`: Treat as a task ID to get the task's default queue - `custom`: Treat as a custom queue name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The queue ID, e.g., `queue_1234` |
+| `name` | `string \| null` | No | The queue name. For task queues, this is the task ID. For custom queues, this is the name you specified. |
+| `type` | `string \| null` | No | The type of queue: - `task`: Created automatically for each task - `custom`: Created explicitly in your code using `queue()` |
+| `version` | `string \| null` | No | Discriminates the shape: - `V1`: the queue carries its own `concurrencyLimit` (applied per key when runs pass a `concurrencyKey`, to the whole queue when they don't) and its `concurrency` override state - `V2`: the queue is only the line runs wait in; concurrency is declared with the task `concurrency` option and managed through the concurrency-limits endpoints. `concurrencyLimit` is always null and `concurrency` is absent. |
+| `running` | `number \| null` | No | The number of runs currently executing |
+| `queued` | `number \| null` | No | The number of runs currently queued |
+| `paused` | `boolean \| null` | No | Whether the queue is paused. When paused, no new runs will start. |
+| `concurrencyLimit` | `number \| null \| null` | No | The queue's own concurrency limit. Meaningful on V1 queues; always null on V2 queues. |
+| `concurrency` | `object \| null` | No | Detailed concurrency information. V1 queues only. |
+
+<AccordionGroup>
+<Accordion title="concurrency full type">
+
+```text
+{
+  current?: number | null | null,
+  base?: number | null | null,
+  override?: number | null | null,
+  overriddenAt?: string | null | null,
+  overriddenBy?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`queues.list`
+
+List all queues in Trigger.dev.
+
+**Risk:** `read`
+
+```ts
+await corsair.triggerdev.api.queues.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number of the queue listing (1-based) |
+| `perPage` | `number` | No | Number of queues per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of queue objects |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  version?: string | null,
+  running?: number | null,
+  queued?: number | null,
+  paused?: boolean | null,
+  concurrencyLimit?: number | null | null,
+  concurrency?: {
+    current?: number | null | null,
+    base?: number | null | null,
+    override?: number | null | null,
+    overriddenAt?: string | null | null,
+    overriddenBy?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  currentPage?: number | null,
+  totalPages?: number | null,
+  count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## overrideConcurrency
+
+`queues.overrideConcurrency`
+
+Override queue concurrency limit.
+
+**Risk:** `write`
+
+```ts
+await corsair.triggerdev.api.queues.overrideConcurrency({ queueParam: 'default', type: 'custom', concurrencyLimit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queueParam` | `string` | Yes | The queue ID (e.g., `queue_1234`), or the name of the queue when using the `type` body parameter. |
+| `type` | `id \| task \| custom` | No | How to interpret the `queueParam` path parameter: - `id`: Treat as a queue ID (default) - `task`: Treat as a task ID to get the task's default queue - `custom`: Treat as a custom queue name |
+| `concurrencyLimit` | `number` | Yes | The new concurrency limit to set for the queue. It may not exceed your environment's maximum concurrency limit: a higher value is rejected with a 400, not capped to the maximum. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The queue ID, e.g., `queue_1234` |
+| `name` | `string \| null` | No | The queue name. For task queues, this is the task ID. For custom queues, this is the name you specified. |
+| `type` | `string \| null` | No | The type of queue: - `task`: Created automatically for each task - `custom`: Created explicitly in your code using `queue()` |
+| `version` | `string \| null` | No | Discriminates the shape: - `V1`: the queue carries its own `concurrencyLimit` (applied per key when runs pass a `concurrencyKey`, to the whole queue when they don't) and its `concurrency` override state - `V2`: the queue is only the line runs wait in; concurrency is declared with the task `concurrency` option and managed through the concurrency-limits endpoints. `concurrencyLimit` is always null and `concurrency` is absent. |
+| `running` | `number \| null` | No | The number of runs currently executing |
+| `queued` | `number \| null` | No | The number of runs currently queued |
+| `paused` | `boolean \| null` | No | Whether the queue is paused. When paused, no new runs will start. |
+| `concurrencyLimit` | `number \| null \| null` | No | The queue's own concurrency limit. Meaningful on V1 queues; always null on V2 queues. |
+| `concurrency` | `object \| null` | No | Detailed concurrency information. V1 queues only. |
+
+<AccordionGroup>
+<Accordion title="concurrency full type">
+
+```text
+{
+  current?: number | null | null,
+  base?: number | null | null,
+  override?: number | null | null,
+  overriddenAt?: string | null | null,
+  overriddenBy?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pause
+
+`queues.pause`
+
+Pause or resume a queue.
+
+**Risk:** `write`
+
+```ts
+await corsair.triggerdev.api.queues.pause({ queueParam: 'default', type: 'custom', action: 'pause' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queueParam` | `string` | Yes | The queue ID (e.g., `queue_1234`), or the name of the queue when using the `type` body parameter. |
+| `type` | `id \| task \| custom` | No | How to interpret the `queueParam` path parameter: - `id`: Treat as a queue ID (default) - `task`: Treat as a task ID to get the task's default queue - `custom`: Treat as a custom queue name |
+| `action` | `pause \| resume` | Yes | Whether to pause or resume the queue |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The queue ID, e.g., `queue_1234` |
+| `name` | `string \| null` | No | The queue name. For task queues, this is the task ID. For custom queues, this is the name you specified. |
+| `type` | `string \| null` | No | The type of queue: - `task`: Created automatically for each task - `custom`: Created explicitly in your code using `queue()` |
+| `version` | `string \| null` | No | Discriminates the shape: - `V1`: the queue carries its own `concurrencyLimit` (applied per key when runs pass a `concurrencyKey`, to the whole queue when they don't) and its `concurrency` override state - `V2`: the queue is only the line runs wait in; concurrency is declared with the task `concurrency` option and managed through the concurrency-limits endpoints. `concurrencyLimit` is always null and `concurrency` is absent. |
+| `running` | `number \| null` | No | The number of runs currently executing |
+| `queued` | `number \| null` | No | The number of runs currently queued |
+| `paused` | `boolean \| null` | No | Whether the queue is paused. When paused, no new runs will start. |
+| `concurrencyLimit` | `number \| null \| null` | No | The queue's own concurrency limit. Meaningful on V1 queues; always null on V2 queues. |
+| `concurrency` | `object \| null` | No | Detailed concurrency information. V1 queues only. |
+
+<AccordionGroup>
+<Accordion title="concurrency full type">
+
+```text
+{
+  current?: number | null | null,
+  base?: number | null | null,
+  override?: number | null | null,
+  overriddenAt?: string | null | null,
+  overriddenBy?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resetConcurrency
+
+`queues.resetConcurrency`
+
+Reset queue concurrency limit.
+
+**Risk:** `write`
+
+```ts
+await corsair.triggerdev.api.queues.resetConcurrency({ queueParam: 'default', type: 'custom' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queueParam` | `string` | Yes | The queue ID (e.g., `queue_1234`), or the name of the queue when using the `type` body parameter. |
+| `type` | `id \| task \| custom` | No | How to interpret the `queueParam` path parameter: - `id`: Treat as a queue ID (default) - `task`: Treat as a task ID to get the task's default queue - `custom`: Treat as a custom queue name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The queue ID, e.g., `queue_1234` |
+| `name` | `string \| null` | No | The queue name. For task queues, this is the task ID. For custom queues, this is the name you specified. |
+| `type` | `string \| null` | No | The type of queue: - `task`: Created automatically for each task - `custom`: Created explicitly in your code using `queue()` |
+| `version` | `string \| null` | No | Discriminates the shape: - `V1`: the queue carries its own `concurrencyLimit` (applied per key when runs pass a `concurrencyKey`, to the whole queue when they don't) and its `concurrency` override state - `V2`: the queue is only the line runs wait in; concurrency is declared with the task `concurrency` option and managed through the concurrency-limits endpoints. `concurrencyLimit` is always null and `concurrency` is absent. |
+| `running` | `number \| null` | No | The number of runs currently executing |
+| `queued` | `number \| null` | No | The number of runs currently queued |
+| `paused` | `boolean \| null` | No | Whether the queue is paused. When paused, no new runs will start. |
+| `concurrencyLimit` | `number \| null \| null` | No | The queue's own concurrency limit. Meaningful on V1 queues; always null on V2 queues. |
+| `concurrency` | `object \| null` | No | Detailed concurrency information. V1 queues only. |
+
+<AccordionGroup>
+<Accordion title="concurrency full type">
+
+```text
+{
+  current?: number | null | null,
+  base?: number | null | null,
+  override?: number | null | null,
+  overriddenAt?: string | null | null,
+  overriddenBy?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

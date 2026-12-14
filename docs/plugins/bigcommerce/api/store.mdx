@@ -1,0 +1,759 @@
+---
+title: "BigCommerce API: Store"
+sidebarTitle: "Store"
+description: "BigCommerce API reference for Store: 10 `bigcommerce.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BigCommerce API reference](/plugins/bigcommerce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createMetafields
+
+`store.createMetafields`
+
+Create Multiple Metafields. BigCommerce POST /v3/store/metafields.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.store.createMetafields({
+	body: [{
+		permission_set: 'app_only',
+		namespace: 'catalog_specs',
+		key: 'material',
+		value: 'organic cotton',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  permission_set: app_only | read | write | read_and_sf_access | write_and_sf_access,
+  namespace: string,
+  key: string,
+  value: string,
+  description?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `errors` | `any[] \| null` | No | Empty for 200 responses. |
+| `meta` | `object \| null` | No | Additional data about the response. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  permission_set?: string | null,
+  namespace?: string | null,
+  key?: string | null,
+  value?: string | null,
+  description?: string | null,
+  resource_type?: string | null,
+  resource_id?: string | null,
+  id?: string | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  owner_client_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | null,
+  success?: number | null,
+  failed?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteManyMetafields
+
+`store.deleteManyMetafields`
+
+Delete Multiple Metafields. BigCommerce DELETE /v3/store/metafields.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.store.deleteManyMetafields({
+	body: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `number[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `number[] \| null` | No | — |
+| `errors` | `any[] \| null` | No | Empty for 200 responses. |
+| `meta` | `object \| null` | No | Additional data about the response. |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | null,
+  success?: number | null,
+  failed?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMetafield
+
+`store.deleteMetafield`
+
+Delete Metafield. BigCommerce DELETE /v3/store/metafields/&#123;metafieldId&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.store.deleteMetafield({ metafieldId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metafieldId` | `number` | Yes | The ID of the `Metafield`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BigCommerce accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`store.get`
+
+Get Store Information. BigCommerce GET /v2/store.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.store.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The store hash, a unique store identifier. |
+| `account_uuid` | `string \| null` | No | The UUID of the account to which the store belongs. |
+| `domain` | `string \| null` | No | Primary domain name. |
+| `secure_url` | `string \| null` | No | Store’s current HTTPS URL. |
+| `control_panel_base_url` | `string \| null` | No | The secure hostname of the control panel. |
+| `status` | `string \| null` | No | The status of the store. |
+| `name` | `string \| null` | No | Store’s name. |
+| `first_name` | `string \| null` | No | Primary contact’s first name (as defined during the store sign-up process). |
+| `last_name` | `string \| null` | No | Primary contact’s last name (as defined during the store sign-up process). |
+| `address` | `string \| null` | No | Display address. |
+| `country` | `string \| null` | No | Country where the store is located (as defined during the store sign-up process). |
+| `country_code` | `string \| null` | No | Two-letter ISO 3166-1 country code |
+| `infrastructure_region` | `string \| null` | No | The infrastructure region where the store is located. Use this to determine where to place supporting infrastructure for minimum latency to the store. Compare against GCP regions on https://cloud.google.com/compute/docs/regions-zones |
+| `phone` | `string \| null` | No | Display phone number. |
+| `admin_email` | `string \| null` | No | Email address of the store administrator/owner. |
+| `order_email` | `string \| null` | No | Email address for orders and fulfillment. |
+| `favicon_url` | `string \| null` | No | The URL of the favicon image associated with the website. This should be a valid URL pointing to an `.ico` or other supported icon format file. |
+| `timezone` | `object \| null` | No | — |
+| `language` | `string \| null` | No | Default language code. |
+| `currency` | `string \| null` | No | Default currency code. |
+| `currency_symbol` | `string \| null` | No | Default symbol for values in the currency. |
+| `decimal_separator` | `string \| null` | No | Default decimal separator for values in the currency. |
+| `thousands_separator` | `string \| null` | No | Default thousands separator for values in the currency. |
+| `decimal_places` | `number \| null` | No | Default decimal places for values in the currency. |
+| `currency_symbol_location` | `string \| null` | No | Default position of the currency symbol (left or right). |
+| `weight_units` | `string \| null` | No | Default weight units (metric or imperial). |
+| `dimension_units` | `string \| null` | No | Default dimension units (metric or imperial). |
+| `dimension_decimal_places` | `number \| null` | No | The number of decimal places. |
+| `dimension_decimal_token` | `string \| null` | No | The symbol that separates the whole numbers from the decimal points. |
+| `dimension_thousands_token` | `string \| null` | No | The symbol used to denote thousands. |
+| `plan_name` | `string \| null` | No | Name of the BigCommerce plan to which this store is subscribed. |
+| `plan_level` | `string \| null` | No | Level of the BigCommerce plan to which this store is subscribed. |
+| `plan_is_trial` | `boolean \| null` | No | Whether the payment plan associated with the store is still in the trial phase. |
+| `industry` | `string \| null` | No | Industry, or vertical category, in which the business operates. (As selected from drop-down list during the store sign-up process.) |
+| `logo` | `object \| any[] \| null` | No | Either an object describing the logo image, or an empty array. |
+| `is_price_entered_with_tax` | `boolean \| null` | No | A Boolean value that indicates whether or not prices are entered with tax. |
+| `store_id` | `number \| null` | No | The numeric ID of the store. This is a different unique ID than the store hash. |
+| `default_channel_id` | `number \| null` | No | The ID of the default channel. The ID of the first hosted storefront created on the store is `1`. |
+| `default_site_id` | `number \| null` | No | The BigCommerce ID of the website associated with the default storefront. |
+| `active_comparison_modules` | `any[] \| null` | No | — |
+| `features` | `object \| null` | No | Describes some aspects of the storeʼs tech stack and configuration settings that affect the features available for the store to use. |
+
+<AccordionGroup>
+<Accordion title="timezone full type">
+
+```text
+{
+  name?: string | null,
+  raw_offset?: number | null,
+  dst_offset?: number | null,
+  dst_correction?: boolean | null,
+  date_format?: {
+    display?: string | null,
+    export?: string | null,
+    extended_display?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="logo full type">
+
+```text
+{
+  url?: string | null
+} | any[] | null
+```
+</Accordion>
+
+<Accordion title="features full type">
+
+```text
+{
+  stencil_enabled?: boolean | null,
+  sitewidehttps_enabled?: boolean | null,
+  facebook_catalog_id?: string | null,
+  checkout_type?: string | null,
+  wishlists_enabled?: boolean | null,
+  graphql_storefront_api_enabled?: boolean | null,
+  shopper_consent_tracking_enabled?: boolean | null,
+  multi_storefront_enabled?: boolean | null,
+  storefront_limits?: {
+    active?: number | null,
+    total_including_inactive?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMetafield
+
+`store.getMetafield`
+
+Get Store Metafield. BigCommerce GET /v3/store/metafields/&#123;metafieldId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.store.getMetafield({ metafieldId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metafieldId` | `number` | Yes | The ID of the `Metafield`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Allows app partners to write custom data to various resources in the API. |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  permission_set?: string | null,
+  namespace?: string | null,
+  key?: string | null,
+  value?: string | null,
+  description?: string | null,
+  resource_type?: string | null,
+  resource_id?: string | null,
+  id?: string | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  owner_client_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMetafields
+
+`store.listMetafields`
+
+List Store Metafields. BigCommerce GET /v3/store/metafields.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.store.listMetafields({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Specifies the page number in a limited (paginated) list of products. |
+| `limit` | `number` | No | Controls the number of items per page in a limited (paginated) list of products. |
+| `key` | `string` | No | Filter based on a metafieldʼs key. |
+| `key:in` | `string[]` | No | Filter based on comma-separated metafieldʼs keys. Could be used with vanilla `key` query parameter. |
+| `namespace` | `string` | No | Filter based on a metafieldʼs namespaces. |
+| `namespace:in` | `string[]` | No | Filter based on comma-separated metafieldʼs namespaces. Could be used with vanilla `namespace` query parameter |
+| `include_fields` | `(resource_id \| key \| value \| namespace \| permission_set \| resource_type \| description \| owner_client_id \| date_created \| date modified)[]` | No | Fields to include, in a comma-separated list. The ID and the specified fields will be returned. |
+| `date_modified:min` | `string` | No | 'Query parameter that lets you filter by the minimum date modified, for example, `2024-05-14T09:34:00`, `2024-05-14T09:34:00` or `2024-05-14`. Returns metafields modified after this date.' |
+| `date_modified:max` | `string` | No | 'Query parameter that lets you filter by the maximum date modified, for example, `2024-05-14T09:34:00`, `2024-05-14T09:34:00` or `2024-05-14`. Returns metafields modified before this date.' |
+| `date_created:min` | `string` | No | 'Query parameter that lets you filter by the minimum date created, for example, `2024-05-14T09:34:00`, `2024-05-14T09:34:00` or `2024-05-14`. Returns metafields created after this date.' |
+| `date_created:max` | `string` | No | 'Query parameter that lets you filter by the maximum date created, for example, `2024-05-14T09:34:00`, `2024-05-14T09:34:00` or `2024-05-14`. Returns metafields created before this date.' |
+| `direction` | `asc \| desc` | No | Sort direction. Acceptable values are: `asc`, `desc`. |
+| `before` | `string` | No | A cursor indicating where to start retrieving the previous page of results. Use this parameter to paginate backward. Not required for the initial request. For subsequent requests, use the end_cursor value returned in meta.cursor_pagination from the previous response. Works with limit, direction, and other supported query parameters. When specified, offset-based pagination (page) is ignored. Cannot be used in combination with the after parameter. |
+| `after` | `string` | No | A cursor indicating where to start retrieving the next page of results. Use this parameter to paginate forward. Not required for the initial request. For subsequent requests, use the start_cursor value returned in meta.cursor_pagination from the previous response. Works with limit, direction, and other supported query parameters. When specified, offset-based pagination (page) is ignored. Cannot be used in combination with the before parameter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Data about the response, including pagination and collection totals. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  permission_set?: string | null,
+  namespace?: string | null,
+  key?: string | null,
+  value?: string | null,
+  description?: string | null,
+  resource_type?: string | null,
+  resource_id?: string | null,
+  id?: string | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  owner_client_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | null,
+    count?: number | null,
+    per_page?: number | null,
+    current_page?: number | null,
+    total_pages?: number | null,
+    links?: {
+      previous?: string | null,
+      current?: string | null,
+      next?: string | null
+    } | null
+  } | null,
+  cursor_pagination?: {
+    count?: number | null,
+    per_page?: number | null,
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    links?: {
+      previous?: string | null,
+      current?: string | null,
+      next?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStaffActionLogs
+
+`store.listStaffActionLogs`
+
+List Staff Action Logs. BigCommerce GET /v3/store/stafflogs.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.store.listStaffActionLogs({ 'timestamp:min': 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timestamp:min` | `number` | Yes | Start of the time window, as a Unix timestamp in seconds. Required. |
+| `timestamp:max` | `number` | No | End of the time window, as a Unix timestamp in seconds. Defaults to the current time. Must not precede `timestamp:min`, and the window between the two must not exceed 90 days (7,776,000 seconds). |
+| `service_name` | `string` | No | Filter results by the name of the service that recorded the action. |
+| `summary` | `string` | No | Filter results by the action summary. |
+| `ipaddress` | `string` | No | Filter results by the IP address from which the action was performed. |
+| `userid` | `number` | No | Filter results by the ID of the staff user who performed the action. |
+| `limit` | `number` | No | Query parameter that lets you return the number of results displayed per page. |
+| `page` | `number` | No | Query parameter that lets you specify the starting page in which results are returned. |
+| `sort` | `id \| userid \| ipaddress \| timestamp \| summary \| service_name` | No | The log key by which to sort results. This parameter is case-sensitive. |
+| `direction` | `asc \| desc` | No | The direction in which to sort results. This parameter is case-sensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | BigCommerce meta payload for collection-type responses. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  userid?: number | null,
+  staff_username?: string | null,
+  service_name?: string | null,
+  ipaddress?: string | null,
+  timestamp?: number | null,
+  summary?: string | null,
+  data?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | null,
+    count?: number | null,
+    per_page?: number | null,
+    current_page?: number | null,
+    total_pages?: number | null,
+    links?: {
+      previous?: string | null,
+      current?: string | null,
+      next?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSystemLogs
+
+`store.listSystemLogs`
+
+List System Logs. BigCommerce GET /v3/store/systemlogs.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.store.listSystemLogs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Query parameter that lets you return the number of results displayed per page. |
+| `page` | `number` | No | Query parameter that lets you specify the starting page in which results are returned. |
+| `type` | `general \| payment \| shipping \| tax \| notification \| emailintegration \| ordersettings \| design` | No | Query parameter that lets you filter the results by log type. |
+| `type:not` | `string` | No | Query parameter that lets you exclude a log type from the results. |
+| `module` | `export+only \| email+message \| theme+download \| order+status \| optimized+checkout` | No | Query parameter that lets you filter the results by module. |
+| `module:not` | `string` | No | Query parameter that lets you exclude a log module from the results. |
+| `severity` | `1 \| 2 \| 3 \| 4` | No | Query parameter that lets you filter results by severity level, as an integer. The following values are possible: Success = 1, Notice = 2, Warning = 3, Error = 4 |
+| `severity:min` | `number` | No | Query parameter that lets you filter by minimum severity, as an integer. |
+| `severity:max` | `number` | No | Query parameter that lets you filter by maximum severity, as an integer. |
+| `id:in` | `number[]` | No | A comma-separated list of log IDs by which to filter. For example, `?id:in=3,4,6`. |
+| `sort` | `date_created \| type` | No | The log key by which to sort results. If left blank, results will be reported in order of creation. This parameter is case-sensitive. |
+| `direction` | `asc \| desc` | No | The direction in which to sort results. Defaults to ascending (`asc`). This parameter is case-sensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | BigCommerce meta payload for collection-type responses. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  module?: string | null,
+  severity?: string | null,
+  summary?: string | null,
+  message?: string | null,
+  date_created?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | null,
+    count?: number | null,
+    per_page?: number | null,
+    current_page?: number | null,
+    total_pages?: number | null,
+    links?: {
+      previous?: string | null,
+      current?: string | null,
+      next?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMetafield
+
+`store.updateMetafield`
+
+Update Store Metafield. BigCommerce PUT /v3/store/metafields/&#123;metafieldId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.store.updateMetafield({
+	metafieldId: 1,
+	permission_set: 'app_only',
+	namespace: 'catalog_specs',
+	key: 'material',
+	value: 'organic cotton',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metafieldId` | `number` | Yes | The ID of the `Metafield`. |
+| `permission_set` | `app_only \| read \| write \| read_and_sf_access \| write_and_sf_access` | Yes | Determines the visibility and writeability of the field by other API consumers. \| Value \| Description \| \| :--- \| :--- \| \| `app_only` \| Private to the app that owns the field. \| \| `read` \| Visible to other API consumers. \| \| `write` \| Open for reading and writing by other API consumers. \| \| `read_and_sf_access` \| Visible to other API consumers, including on the storefront. \| \| `write_and_sf_access` \| Open for reading and writing by other API consumers, including on the storefront. \| |
+| `namespace` | `string` | Yes | Namespace for the metafield, for organizational purposes. |
+| `key` | `string` | Yes | The name of the field, for example: `location_id`, `color`. |
+| `value` | `string` | Yes | The value of the field, for example: `1`, `blue`. |
+| `description` | `string` | No | Description for the metafields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Allows app partners to write custom data to various resources in the API. |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  permission_set?: string | null,
+  namespace?: string | null,
+  key?: string | null,
+  value?: string | null,
+  description?: string | null,
+  resource_type?: string | null,
+  resource_id?: string | null,
+  id?: string | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  owner_client_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMetafields
+
+`store.updateMetafields`
+
+Update Multiple Metafields. BigCommerce PUT /v3/store/metafields.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.store.updateMetafields({
+	body: [{
+		permission_set: 'app_only',
+		namespace: 'catalog_specs',
+		key: 'material',
+		value: 'organic cotton',
+		id: 1,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  permission_set: app_only | read | write | read_and_sf_access | write_and_sf_access,
+  namespace: string,
+  key: string,
+  value: string,
+  description?: string,
+  id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `errors` | `any[] \| null` | No | Empty for 200 responses. |
+| `meta` | `object \| null` | No | Additional data about the response. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  permission_set?: string | null,
+  namespace?: string | null,
+  key?: string | null,
+  value?: string | null,
+  description?: string | null,
+  resource_type?: string | null,
+  resource_id?: string | null,
+  id?: string | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  owner_client_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | null,
+  success?: number | null,
+  failed?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

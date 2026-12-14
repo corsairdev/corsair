@@ -1,0 +1,318 @@
+---
+title: "Holded API: Projects"
+sidebarTitle: "Projects"
+description: "Holded API reference for Projects: 6 `holded.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Holded API reference](/plugins/holded/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projects.create`
+
+Required permission: `projects:projects.write` Creates a new project. The response returns the new project `id`.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.projects.create({ name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Project name |
+| `description` | `string \| null` | No | Project description |
+| `due_date` | `string \| null` | No | Due date in ISO 8601 |
+| `contact_id` | `string \| null` | No | Contact ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`projects.delete`
+
+Required permission: `projects:projects.write` Deletes an existing project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.projects.delete({ projectId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`projects.get`
+
+Required permission: `projects:projects.read` Returns a single project by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.projects.get({ projectId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  type?: string | null,
+  icon?: string | null,
+  color?: string | null,
+  key?: string | null,
+  scope?: string | null,
+  users?: Record<string, {
+    name?: string | null,
+    role?: string | null
+  }> | null,
+  contact_id?: string | null | null,
+  contact_name?: string | null,
+  start_date?: string | null | null,
+  due_date?: string | null | null,
+  tags?: string[] | null,
+  archived?: boolean | null,
+  status?: number | null,
+  number_of_tasks?: number | null,
+  completed_tasks?: number | null,
+  billable?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getProjectSummary
+
+`projects.getProjectSummary`
+
+Required permission: `projects:projects.read` Returns the summary of a project by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.projects.getProjectSummary({ projectId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`projects.list`
+
+Required permission: `projects:projects.read` Returns a paginated list of projects. Supports filtering by status to retrieve active (in-progress), completed, cancelled, waiting, or budgeted projects. Use `status=active` or `status=in_progress` to list only active projects. Results are paginated with `limit` and `cursor` parameters. Default page size is 50, configurable up to 200.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.projects.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Pagination cursor returned by the previous response. Omit to start from the first page. |
+| `limit` | `number` | No | Maximum number of items to return |
+| `status` | `active \| in_progress \| completed \| cancelled \| waiting \| budgeted` | No | Filter projects by status. Use "active" or "in_progress" to retrieve only active/in-progress projects. |
+| `text` | `string` | No | Search on the project name, case and accents aside: every word (up to eight) must appear. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    type?: string | null,
+    icon?: string | null,
+    color?: string | null,
+    key?: string | null,
+    scope?: string | null,
+    users?: Record<string, {
+      name?: string | null,
+      role?: string | null
+    }> | null,
+    contact_id?: string | null | null,
+    contact_name?: string | null,
+    start_date?: string | null | null,
+    due_date?: string | null | null,
+    tags?: string[] | null,
+    archived?: boolean | null,
+    status?: number | null,
+    number_of_tasks?: number | null,
+    completed_tasks?: number | null,
+    billable?: boolean | null
+  }[] | null,
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`projects.update`
+
+Required permission: `projects:projects.write` Updates an existing project.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.projects.update({ projectId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID |
+| `name` | `string` | No | Project name |
+| `description` | `string \| null` | No | Project description |
+| `due_date` | `string \| null` | No | Due date in ISO 8601 |
+| `contact_id` | `string \| null` | No | Contact ID |
+| `status` | `number \| null` | No | Project status (0–4) |
+| `start_date` | `string \| null` | No | Start date in ISO 8601 format (YYYY-MM-DD) |
+| `billable` | `boolean \| null` | No | Whether the project is billable |
+| `tags` | `string[] \| null` | No | List of tags |
+| `allow_notifications` | `boolean \| null` | No | Whether notifications are enabled |
+| `lists` | `object[] \| null` | No | Project lists |
+
+<AccordionGroup>
+<Accordion title="lists full type">
+
+```text
+{
+  id: string,
+  key: string,
+  name: string,
+  desc: string,
+  statuses?: string[] | null,
+  completed?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

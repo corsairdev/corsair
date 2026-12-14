@@ -1,0 +1,297 @@
+---
+title: "Chili Piper API: Enrichment"
+sidebarTitle: "Enrichment"
+description: "Chili Piper API reference for Enrichment: 5 `chilipiper.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chili Piper API reference](/plugins/chilipiper/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createWaterfall
+
+`enrichment.createWaterfall`
+
+[operation: enrichment-waterfall-create] MUTATING Create a custom enrichment waterfall: an ordered list of provider fields. Creates a custom enrichment waterfall in a workspace. The engine tries the fields in order until one returns a value. Attach the waterfall to a router with the enrichment step of concierge-router-update or distro-router-update. - workspaceId (req): the workspace. - name (req): waterfall name. - fields (req, non-empty): provider-qualified fields from enrichment-field-list, in evaluation order. - tiedToDataField (opt): data field the waterfall populates (from data-field-list). → &#123;id, name, isCustom, isTemplate, fields: ["LeadIQ.Person.FullName", ...], tiedToDataField?, exclusivelyFor?, metadata: &#123;revision, ...&#125;&#125; see: enrichment-field-list, enrichment-waterfall-list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.enrichment.createWaterfall({
+	workspaceId: '123e4567-e89b-12d3-a456-426614174000',
+	name: 'Inbound routing',
+	fields: ['Inbound'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace that owns the enrichment waterfalls. |
+| `name` | `string` | Yes | Human-readable waterfall name. |
+| `fields` | `string[]` | Yes | Provider-qualified enrichment fields (from enrichment-field-list) in evaluation order; the engine tries each in turn until one resolves. |
+| `tiedToDataField` | `string` | No | The CRM data field this waterfall populates, if any (from data-field-list). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  isCustom?: boolean | null,
+  isTemplate?: boolean | null,
+  fields?: string[] | null,
+  tiedToDataField?: string | null,
+  exclusivelyFor?: string | null,
+  metadata?: {
+    createdAt?: string | null,
+    createdBy?: string | null,
+    updatedAt?: string | null,
+    updatedBy?: string | null,
+    revision?: number | null
+  } | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteWaterfall
+
+`enrichment.deleteWaterfall`
+
+[operation: enrichment-waterfall-delete] MUTATING — DESTRUCTIVE, IDEMPOTENT Delete an enrichment waterfall. Deletes an enrichment waterfall. - workspaceId (req): the workspace. - waterfallId (req): id from enrichment-waterfall-list. - revision (opt): expected metadata.revision (optimistic concurrency); omit to use the latest. → &#123;id, name, isCustom, isTemplate, fields: ["LeadIQ.Person.FullName", ...], tiedToDataField?, exclusivelyFor?, metadata: &#123;revision, ...&#125;&#125; ⚠ Irreversible. First check that no router enrichment step references the waterfall (concierge-router-get, distro-router-get). see: enrichment-waterfall-list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.enrichment.deleteWaterfall({ waterfallId: '123e4567-e89b-12d3-a456-426614174000', workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `waterfallId` | `string` | Yes | Waterfall id from enrichment-waterfall-list. |
+| `workspaceId` | `string` | Yes | The workspace that owns the enrichment waterfalls. |
+| `revision` | `number` | No | Expected current revision (optimistic concurrency); omit to use the latest. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  isCustom?: boolean | null,
+  isTemplate?: boolean | null,
+  fields?: string[] | null,
+  tiedToDataField?: string | null,
+  exclusivelyFor?: string | null,
+  metadata?: {
+    createdAt?: string | null,
+    createdBy?: string | null,
+    updatedAt?: string | null,
+    updatedBy?: string | null,
+    revision?: number | null
+  } | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listField
+
+`enrichment.listField`
+
+[operation: enrichment-field-list] READ-ONLY List the provider enrichment fields a workspace can use in waterfalls. Lists every enrichment field available to a workspace, per provider (LeadIq, Apollo, ZoomInfo, Lusha, Clay, ...) and record (Person, Company, or a Clay table). Use the `field` value in enrichment-waterfall-create/update. - workspaceId (req): the workspace. → &#123;fields: [&#123;field: "LeadIQ.Person.FullName", provider, record, recordLabel?, label?, fieldType, suggestedDataField?&#125;]&#125; Note: Clay fields appear only for Clay tables connected to the workspace. see: enrichment-waterfall-create.
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.enrichment.listField({ workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace that owns the enrichment waterfalls. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  fields?: {
+    field?: string | null,
+    provider?: string | null,
+    record?: string | null,
+    recordLabel?: string | null,
+    label?: string | null,
+    fieldType?: string | null,
+    suggestedDataField?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listWaterfall
+
+`enrichment.listWaterfall`
+
+[operation: enrichment-waterfall-list] READ-ONLY List a workspace's enrichment waterfalls and their ordered provider fields. Lists a workspace's enrichment waterfalls (read-only). A waterfall is an ordered set of provider-qualified enrichment fields (e.g. LeadIQ.Person.FullName, Apollo.Company.Industry) that the enrichment engine tries in order until one returns a value; a waterfall may be tied to the data field it populates. isCustom is false for a built-in waterfall and true for one the tenant created. isTemplate is true when the waterfall is not exclusive to one usage (exclusivelyFor is empty); isTemplate does not mean built-in. Paging defaults to page 0 / pageSize 200. → &#123;results: [&#123;id, name, isCustom, isTemplate, fields: ["LeadIQ.Person.FullName", ...], tiedToDataField?, exclusivelyFor?, metadata&#125;], total, page, pageSize&#125; see: enrichment-waterfall-create, data-field-list (the data fields these waterfalls can populate).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.enrichment.listWaterfall({ workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | Workspace whose enrichment waterfalls to list. |
+| `page` | `number` | No | Page number. First page has index 0. |
+| `pageSize` | `number` | No | Number of items per page. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  results?: {
+    id?: string | null,
+    name?: string | null,
+    isCustom?: boolean | null,
+    isTemplate?: boolean | null,
+    fields?: string[] | null,
+    tiedToDataField?: string | null,
+    exclusivelyFor?: string | null,
+    metadata?: {
+      createdAt?: string | null,
+      createdBy?: string | null,
+      updatedAt?: string | null,
+      updatedBy?: string | null,
+      revision?: number | null
+    } | null
+  }[] | null,
+  total?: number | null,
+  page?: number | null,
+  pageSize?: number | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateWaterfall
+
+`enrichment.updateWaterfall`
+
+[operation: enrichment-waterfall-update] MUTATING — DESTRUCTIVE, IDEMPOTENT Replace an enrichment waterfall's name, fields and tied data field. Replaces the name, fields and tied data field of an enrichment waterfall. Routers that use the waterfall pick up the change at once. Updating a built-in waterfall (isCustom false) changes it for this workspace only; other workspaces keep the built-in version. Keep its name: the app shows built-in names as read-only. metadata.revision above 0 shows that the workspace changed the built-in waterfall. To start from a built-in waterfall without changing it, create a custom one with enrichment-waterfall-create. - workspaceId (req): the workspace. - waterfallId (req): id from enrichment-waterfall-list. - revision (opt): expected metadata.revision (optimistic concurrency); omit to use the latest. - name (req), fields (req, non-empty), tiedToDataField (opt): as in enrichment-waterfall-create. Omitting tiedToDataField unties the waterfall. → &#123;id, name, isCustom, isTemplate, fields: ["LeadIQ.Person.FullName", ...], tiedToDataField?, exclusivelyFor?, metadata: &#123;revision, ...&#125;&#125; see: enrichment-waterfall-list, enrichment-field-list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.enrichment.updateWaterfall({
+	waterfallId: '123e4567-e89b-12d3-a456-426614174000',
+	workspaceId: '123e4567-e89b-12d3-a456-426614174000',
+	name: 'Inbound routing',
+	fields: ['Inbound'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `waterfallId` | `string` | Yes | Waterfall id from enrichment-waterfall-list. |
+| `workspaceId` | `string` | Yes | The workspace that owns the enrichment waterfalls. |
+| `revision` | `number` | No | Expected current revision (optimistic concurrency); omit to use the latest. |
+| `name` | `string` | Yes | Human-readable waterfall name. |
+| `fields` | `string[]` | Yes | Provider-qualified enrichment fields (from enrichment-field-list) in evaluation order; replaces the current list. |
+| `tiedToDataField` | `string` | No | The CRM data field this waterfall populates; omit to untie it from any data field. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  isCustom?: boolean | null,
+  isTemplate?: boolean | null,
+  fields?: string[] | null,
+  tiedToDataField?: string | null,
+  exclusivelyFor?: string | null,
+  metadata?: {
+    createdAt?: string | null,
+    createdBy?: string | null,
+    updatedAt?: string | null,
+    updatedBy?: string | null,
+    revision?: number | null
+  } | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

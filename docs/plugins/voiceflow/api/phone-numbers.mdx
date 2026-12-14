@@ -1,0 +1,333 @@
+---
+title: "Voiceflow API: Phone Numbers"
+sidebarTitle: "Phone Numbers"
+description: "Voiceflow API reference for Phone Numbers: 7 `voiceflow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Voiceflow API reference](/plugins/voiceflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assign
+
+`phoneNumbers.assign`
+
+Points the voice side or the SMS side of a phone number at a project, optionally pinning an environment and a version. Only the side named by `target` changes, so moving a number that uses both sides takes one call per side.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.phoneNumbers.assign({
+	phoneNumberID: '6745c1a9e3b0f2a1d4c8e90a',
+	workspaceID: 'Bq9xZ2rL7k',
+	target: 'sms',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumberID` | `string` | Yes | The ID of the phone number to operate on. |
+| `workspaceID` | `string` | Yes | The ID of the workspace the number belongs to. |
+| `target` | `sms \| voice` | Yes | Which side of the number to point at the project: `voice` for incoming calls, `sms` for incoming SMS. The other side is left as it was. |
+| `version` | `draft \| published` | No | Which version of the environment answers: `published`, the one serving live traffic, or `draft`, the working copy. Requires `environmentAlias`. Defaults to `published`. |
+| `projectID` | `string` | Yes | The ID of the project the number should reach. |
+| `environmentAlias` | `string` | No | The alias of the environment that should answer (e.g. `main`). Omit it to assign the number to the project without pinning an environment, which also clears a pin a previous assign set. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the update. |
+
+
+
+---
+
+## create
+
+`phoneNumbers.create`
+
+Adds a phone number to a workspace, either by buying one through Voiceflow or by connecting a number you already own with its provider credentials. A new number is assigned to nothing and answers nothing until you assign it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.phoneNumbers.create({ workspaceID: 'Bq9xZ2rL7k', provider: 'voiceflow-telnyx' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | The display name of the number within the workspace. Callers never see it. Defaults to empty. |
+| `workspaceID` | `string` | Yes | The ID of the workspace to add the number to. |
+| `provider` | `voiceflow-telnyx \| twilio \| vonage \| telnyx` | Yes | Buy a number through Voiceflow. The carrier picks the digits, so no `value` is sent. |
+| `areaCode` | `number` | No | The area code to buy in (e.g. `415`). The carrier picks the rest of the digits. |
+| `country` | `CA \| US` | No | The country to buy in. |
+| `value` | `string` | No | The number you already hold, in E.164: a leading `+`, country code, then digits (e.g. `+14155552671`). |
+| `twilioAccountSID` | `string` | No | The Account SID of the Twilio account holding the number. 34 characters. |
+| `twilioAuthToken` | `string` | No | The Twilio auth token. 32 characters. Write-only — it is never returned. |
+| `vonageAPIKey` | `string` | No | The API key of the Vonage account holding the number. 8 characters. |
+| `vonageAPISecret` | `string` | No | The Vonage API secret. Write-only — it is never returned. |
+| `vonageSignatureSecret` | `string` | No | The Vonage signature secret, used to verify inbound webhooks. Write-only — it is never returned. |
+| `telnyxAPIKey` | `string` | No | The API key of the Telnyx account holding the number. Write-only — it is never returned. |
+| `telnyxPublicKey` | `string` | No | The Telnyx public key, used to verify inbound webhooks. Base64 Ed25519, 32 bytes decoded. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumber` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="phoneNumber full type">
+
+```text
+{
+  id?: string | null,
+  sms?: {
+    version?: string | null | null,
+    projectID?: string | null,
+    environmentAlias?: string | null | null
+  } | null | null,
+  name?: string | null,
+  value?: string | null,
+  voice?: {
+    version?: string | null | null,
+    projectID?: string | null,
+    environmentAlias?: string | null | null
+  } | null | null,
+  provider?: string | null,
+  workspaceID?: string | null,
+  providerResourceID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`phoneNumbers.delete`
+
+Removes a phone number from the workspace, so it stops answering calls and messages; unassign it instead to keep the number. The response carries only a confirmation message, so refetch the phone numbers to see what is left.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.phoneNumbers.delete({ phoneNumberID: '6745c1a9e3b0f2a1d4c8e90a', workspaceID: 'Bq9xZ2rL7k' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumberID` | `string` | Yes | The ID of the phone number to operate on. |
+| `workspaceID` | `string` | Yes | The ID of the workspace the number belongs to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the deletion. |
+
+
+
+---
+
+## get
+
+`phoneNumbers.get`
+
+Returns one phone number with its provider and the targets each side answers as. The `phoneNumberID` is the ID Voiceflow gives the number, not the number itself.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.phoneNumbers.get({ phoneNumberID: '6745c1a9e3b0f2a1d4c8e90a', workspaceID: 'Bq9xZ2rL7k' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumberID` | `string` | Yes | The ID of the phone number to operate on. |
+| `workspaceID` | `string` | Yes | The ID of the workspace the number belongs to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumber` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="phoneNumber full type">
+
+```text
+{
+  id?: string | null,
+  sms?: {
+    version?: string | null | null,
+    projectID?: string | null,
+    environmentAlias?: string | null | null
+  } | null | null,
+  name?: string | null,
+  value?: string | null,
+  voice?: {
+    version?: string | null | null,
+    projectID?: string | null,
+    environmentAlias?: string | null | null
+  } | null | null,
+  provider?: string | null,
+  workspaceID?: string | null,
+  providerResourceID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`phoneNumbers.list`
+
+Returns every phone number of one workspace in one response, or only those assigned to one project, each with the `voice` and `sms` targets it answers as. Pass `workspaceID`: in a live run the call failed without it (500), and the `projectID` filter answered 401.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.phoneNumbers.list({ workspaceID: 'Bq9xZ2rL7k' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | No | List only the numbers assigned to this project, for either target. Mutually exclusive with `workspaceID`. |
+| `workspaceID` | `string` | No | List every number the workspace holds, assigned or not. Mutually exclusive with `projectID`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumbers` | `object[] \| null` | No | The matching phone numbers, each with the project, environment and version its `voice` and `sms` sides reach. |
+
+<AccordionGroup>
+<Accordion title="phoneNumbers full type">
+
+```text
+{
+  id?: string | null,
+  sms?: {
+    version?: string | null | null,
+    projectID?: string | null,
+    environmentAlias?: string | null | null
+  } | null | null,
+  name?: string | null,
+  value?: string | null,
+  voice?: {
+    version?: string | null | null,
+    projectID?: string | null,
+    environmentAlias?: string | null | null
+  } | null | null,
+  provider?: string | null,
+  workspaceID?: string | null,
+  providerResourceID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unassign
+
+`phoneNumbers.unassign`
+
+Clears the assignment of a phone number so it stops reaching an agent, while the number stays on the workspace. Naming a `target` clears that side, and leaving it out clears both.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.phoneNumbers.unassign({ phoneNumberID: '6745c1a9e3b0f2a1d4c8e90a', workspaceID: 'Bq9xZ2rL7k', target: 'sms' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumberID` | `string` | Yes | The ID of the phone number to operate on. |
+| `workspaceID` | `string` | Yes | The ID of the workspace the number belongs to. |
+| `target` | `sms \| voice` | No | Which side of the number to clear: `voice` or `sms`. Omit it to clear both. Clearing a side that is not assigned is refused. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the update. |
+
+
+
+---
+
+## update
+
+`phoneNumbers.update`
+
+Renames a phone number. The name is a label shown in the workspace; it does not change the number, its provider, or where it routes.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.phoneNumbers.update({ phoneNumberID: '6745c1a9e3b0f2a1d4c8e90a', workspaceID: 'Bq9xZ2rL7k', name: 'Support line' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumberID` | `string` | Yes | The ID of the phone number to operate on. |
+| `workspaceID` | `string` | Yes | The ID of the workspace the number belongs to. |
+| `name` | `string` | Yes | The display name of the number within the workspace. Callers never see it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the update. |
+
+
+
+---
+

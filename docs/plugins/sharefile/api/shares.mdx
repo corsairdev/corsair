@@ -1,0 +1,647 @@
+---
+title: "ShareFile API: Shares"
+sidebarTitle: "Shares"
+description: "ShareFile API reference for Shares: 9 `sharefile.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ShareFile API reference](/plugins/sharefile/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`shares.create`
+
+Creates a new Send or Request Share. Expiration date: - if not specified the default is 30 days - "9999-12-31" disables share expiration. This operation can change access to shared content or notify the affected recipients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sharefile.api.shares.create({
+	ShareType: 'Send',
+	Title: 'Sample Send Share',
+	Items: [{ Id: 'itemid01' }, { Id: 'itemid02' }],
+	Recipients: [{
+		User: { Id: 'userid' },
+	}, {
+		User: { Email: 'user@example.com' },
+	}],
+	ExpirationDate: '2013-07-23',
+	RequireLogin: false,
+	RequireUserInfo: false,
+	UsesStreamIDs: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notify` | `boolean` | No | — |
+| `ShareType` | `string` | Yes | — |
+| `Title` | `string` | Yes | — |
+| `Items` | `object[]` | No | — |
+| `Recipients` | `object[]` | No | — |
+| `ExpirationDate` | `string` | No | — |
+| `RequireLogin` | `boolean` | No | — |
+| `RequireUserInfo` | `boolean` | No | — |
+| `UsesStreamIDs` | `boolean` | No | — |
+| `Parent` | `object` | No | Destination folder for a Request share. |
+
+<AccordionGroup>
+<Accordion title="Items full type">
+
+```text
+{
+  Id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="Recipients full type">
+
+```text
+{
+  User?: {
+    Id?: string,
+    Email?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="Parent full type">
+
+```text
+{
+  Id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `object[] \| null` | No | — |
+| `odata.nextLink` | `string \| null \| null` | No | — |
+| `odata.count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  Id?: string | null,
+  AliasID?: string | null,
+  Title?: string | null,
+  HasSentMessage?: boolean | null,
+  SentMessageTitle?: string | null,
+  RequireLogin?: boolean | null,
+  RequireUserInfo?: boolean | null,
+  CreationDate?: string | null,
+  ExpirationDate?: string | null,
+  MaxDownloads?: number | null,
+  TotalDownloads?: number | null,
+  IsViewOnly?: boolean | null,
+  TrackUntilDate?: string | null,
+  SendFrequency?: number | null,
+  SendInterval?: number | null,
+  LastDateSent?: string | null,
+  IsConsumed?: boolean | null,
+  IsRead?: boolean | null,
+  IsArchived?: boolean | null,
+  SendTool?: string | null,
+  SendMethod?: string | null,
+  UsesStreamIDs?: boolean | null,
+  Uri?: string | null,
+  HasRemoteChildren?: boolean | null,
+  IrmProtected?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`shares.delete`
+
+Removes an existing Share This operation can change access to shared content or notify the affected recipients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sharefile.api.shares.delete({ id: 's00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ShareFile id identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sharefile accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`shares.get`
+
+Retrieve a single Share entity. Public share access will now require authentication for programmatic access for better security. If the Share is expired the endpoint will respond with 404 Not Found, unless `includeExpired` is set to true. The creator of the Share will fetch an expired Share, regardless of the `includeExpired` value.
+
+**Risk:** `read`
+
+```ts
+await corsair.sharefile.api.shares.get({ id: 's00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ShareFile id identifier. |
+| `includeExpired` | `boolean` | No | — |
+| `$top` | `number` | No | — |
+| `$skip` | `number` | No | — |
+| `$select` | `string` | No | — |
+| `$expand` | `string` | No | — |
+| `$filter` | `string` | No | — |
+| `$orderby` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string \| null` | No | — |
+| `AliasID` | `string \| null` | No | — |
+| `Title` | `string \| null` | No | — |
+| `HasSentMessage` | `boolean \| null` | No | — |
+| `SentMessageTitle` | `string \| null` | No | — |
+| `RequireLogin` | `boolean \| null` | No | — |
+| `RequireUserInfo` | `boolean \| null` | No | — |
+| `CreationDate` | `string \| null` | No | — |
+| `ExpirationDate` | `string \| null` | No | — |
+| `MaxDownloads` | `number \| null` | No | — |
+| `TotalDownloads` | `number \| null` | No | — |
+| `IsViewOnly` | `boolean \| null` | No | — |
+| `TrackUntilDate` | `string \| null` | No | — |
+| `SendFrequency` | `number \| null` | No | — |
+| `SendInterval` | `number \| null` | No | — |
+| `LastDateSent` | `string \| null` | No | — |
+| `IsConsumed` | `boolean \| null` | No | — |
+| `IsRead` | `boolean \| null` | No | — |
+| `IsArchived` | `boolean \| null` | No | — |
+| `SendTool` | `string \| null` | No | — |
+| `SendMethod` | `string \| null` | No | — |
+| `UsesStreamIDs` | `boolean \| null` | No | — |
+| `Uri` | `string \| null` | No | — |
+| `HasRemoteChildren` | `boolean \| null` | No | — |
+| `IrmProtected` | `boolean \| null` | No | — |
+
+
+
+---
+
+## getInbox
+
+`shares.getInbox`
+
+Retrieve all outstanding Shares in the inbox.
+
+**Risk:** `read`
+
+```ts
+await corsair.sharefile.api.shares.getInbox({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `$top` | `number` | No | — |
+| `$skip` | `number` | No | — |
+| `$select` | `string` | No | — |
+| `$expand` | `string` | No | — |
+| `$filter` | `string` | No | — |
+| `$orderby` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `object[] \| null` | No | — |
+| `odata.nextLink` | `string \| null \| null` | No | — |
+| `odata.count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  Id?: string | null,
+  AliasID?: string | null,
+  Title?: string | null,
+  HasSentMessage?: boolean | null,
+  SentMessageTitle?: string | null,
+  RequireLogin?: boolean | null,
+  RequireUserInfo?: boolean | null,
+  CreationDate?: string | null,
+  ExpirationDate?: string | null,
+  MaxDownloads?: number | null,
+  TotalDownloads?: number | null,
+  IsViewOnly?: boolean | null,
+  TrackUntilDate?: string | null,
+  SendFrequency?: number | null,
+  SendInterval?: number | null,
+  LastDateSent?: string | null,
+  IsConsumed?: boolean | null,
+  IsRead?: boolean | null,
+  IsArchived?: boolean | null,
+  SendTool?: string | null,
+  SendMethod?: string | null,
+  UsesStreamIDs?: boolean | null,
+  Uri?: string | null,
+  HasRemoteChildren?: boolean | null,
+  IrmProtected?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`shares.list`
+
+Retrieve all outstanding Shares of the authenticated user.
+
+**Risk:** `read`
+
+```ts
+await corsair.sharefile.api.shares.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `$top` | `number` | No | — |
+| `$skip` | `number` | No | — |
+| `$select` | `string` | No | — |
+| `$expand` | `string` | No | — |
+| `$filter` | `string` | No | — |
+| `$orderby` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `object[] \| null` | No | — |
+| `odata.nextLink` | `string \| null \| null` | No | — |
+| `odata.count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  Id?: string | null,
+  AliasID?: string | null,
+  Title?: string | null,
+  HasSentMessage?: boolean | null,
+  SentMessageTitle?: string | null,
+  RequireLogin?: boolean | null,
+  RequireUserInfo?: boolean | null,
+  CreationDate?: string | null,
+  ExpirationDate?: string | null,
+  MaxDownloads?: number | null,
+  TotalDownloads?: number | null,
+  IsViewOnly?: boolean | null,
+  TrackUntilDate?: string | null,
+  SendFrequency?: number | null,
+  SendInterval?: number | null,
+  LastDateSent?: string | null,
+  IsConsumed?: boolean | null,
+  IsRead?: boolean | null,
+  IsArchived?: boolean | null,
+  SendTool?: string | null,
+  SendMethod?: string | null,
+  UsesStreamIDs?: boolean | null,
+  Uri?: string | null,
+  HasRemoteChildren?: boolean | null,
+  IrmProtected?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## request
+
+`shares.request`
+
+Sends an Email to the specified list of addresses, containing a link to upload to the specified folder. The default number of expiration days is 30. Setting it to -1 disables share expiration. Note that the Emails parameter expectd an array of strings, rather than nested JSON objects. This operation can change access to shared content or notify the affected recipients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sharefile.api.shares.request({
+	FolderId: 'folderId',
+	Emails: ['email@sharefile.com', 'email2@sharefile.com'],
+	Subject: 'Email Subject',
+	Body: 'Email Message',
+	CcSender: false,
+	NotifyOnUpload: true,
+	RequireLogin: false,
+	ExpirationDays: -1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FolderId` | `string` | Yes | — |
+| `Emails` | `string[]` | Yes | — |
+| `Subject` | `string` | Yes | — |
+| `Body` | `string` | No | — |
+| `CcSender` | `boolean` | No | — |
+| `NotifyOnUpload` | `boolean` | No | — |
+| `RequireLogin` | `boolean` | No | — |
+| `ExpirationDays` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string \| null` | No | — |
+| `AliasID` | `string \| null` | No | — |
+| `Title` | `string \| null` | No | — |
+| `HasSentMessage` | `boolean \| null` | No | — |
+| `SentMessageTitle` | `string \| null` | No | — |
+| `RequireLogin` | `boolean \| null` | No | — |
+| `RequireUserInfo` | `boolean \| null` | No | — |
+| `CreationDate` | `string \| null` | No | — |
+| `ExpirationDate` | `string \| null` | No | — |
+| `MaxDownloads` | `number \| null` | No | — |
+| `TotalDownloads` | `number \| null` | No | — |
+| `IsViewOnly` | `boolean \| null` | No | — |
+| `TrackUntilDate` | `string \| null` | No | — |
+| `SendFrequency` | `number \| null` | No | — |
+| `SendInterval` | `number \| null` | No | — |
+| `LastDateSent` | `string \| null` | No | — |
+| `IsConsumed` | `boolean \| null` | No | — |
+| `IsRead` | `boolean \| null` | No | — |
+| `IsArchived` | `boolean \| null` | No | — |
+| `SendTool` | `string \| null` | No | — |
+| `SendMethod` | `string \| null` | No | — |
+| `UsesStreamIDs` | `boolean \| null` | No | — |
+| `Uri` | `string \| null` | No | — |
+| `HasRemoteChildren` | `boolean \| null` | No | — |
+| `IrmProtected` | `boolean \| null` | No | — |
+
+
+
+---
+
+## resend
+
+`shares.resend`
+
+Resends an Email to the specified list of addresses, containing a link to a Send or Request Share This operation can change access to shared content or notify the affected recipients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sharefile.api.shares.resend({
+	Recipients: ['email@sharefile.com', 'groupId'],
+	Subject: 'Email Subject',
+	Body: 'Email Message',
+	CcSender: false,
+	NotifyOnUse: true,
+	ShareId: 'shareId',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Recipients` | `string[]` | Yes | — |
+| `Subject` | `string` | No | — |
+| `Body` | `string` | No | — |
+| `CcSender` | `boolean` | No | — |
+| `NotifyOnUse` | `boolean` | No | — |
+| `ShareId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string \| null` | No | — |
+| `AliasID` | `string \| null` | No | — |
+| `Title` | `string \| null` | No | — |
+| `HasSentMessage` | `boolean \| null` | No | — |
+| `SentMessageTitle` | `string \| null` | No | — |
+| `RequireLogin` | `boolean \| null` | No | — |
+| `RequireUserInfo` | `boolean \| null` | No | — |
+| `CreationDate` | `string \| null` | No | — |
+| `ExpirationDate` | `string \| null` | No | — |
+| `MaxDownloads` | `number \| null` | No | — |
+| `TotalDownloads` | `number \| null` | No | — |
+| `IsViewOnly` | `boolean \| null` | No | — |
+| `TrackUntilDate` | `string \| null` | No | — |
+| `SendFrequency` | `number \| null` | No | — |
+| `SendInterval` | `number \| null` | No | — |
+| `LastDateSent` | `string \| null` | No | — |
+| `IsConsumed` | `boolean \| null` | No | — |
+| `IsRead` | `boolean \| null` | No | — |
+| `IsArchived` | `boolean \| null` | No | — |
+| `SendTool` | `string \| null` | No | — |
+| `SendMethod` | `string \| null` | No | — |
+| `UsesStreamIDs` | `boolean \| null` | No | — |
+| `Uri` | `string \| null` | No | — |
+| `HasRemoteChildren` | `boolean \| null` | No | — |
+| `IrmProtected` | `boolean \| null` | No | — |
+
+
+
+---
+
+## send
+
+`shares.send`
+
+Sends an Email to the specified list of addresses, containing a link to the specified Items. The default number of expiration days is 30. Setting it to -1 disables share expiration. Note that the Emails and Items parameters expect an array of strings, rather than nested JSON objects. This operation can change access to shared content or notify the affected recipients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sharefile.api.shares.send({
+	Items: ['itemId1', 'itemId2'],
+	Emails: ['email@sharefile.com', 'email2@sharefile.com'],
+	Subject: 'Email Subject',
+	Body: 'Email Message',
+	CcSender: false,
+	NotifyOnDownload: true,
+	RequireLogin: false,
+	ExpirationDays: -1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Items` | `string[]` | Yes | — |
+| `Emails` | `string[]` | Yes | — |
+| `Subject` | `string` | Yes | — |
+| `Body` | `string` | No | — |
+| `CcSender` | `boolean` | No | — |
+| `NotifyOnDownload` | `boolean` | No | — |
+| `RequireLogin` | `boolean` | No | — |
+| `ExpirationDays` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string \| null` | No | — |
+| `AliasID` | `string \| null` | No | — |
+| `Title` | `string \| null` | No | — |
+| `HasSentMessage` | `boolean \| null` | No | — |
+| `SentMessageTitle` | `string \| null` | No | — |
+| `RequireLogin` | `boolean \| null` | No | — |
+| `RequireUserInfo` | `boolean \| null` | No | — |
+| `CreationDate` | `string \| null` | No | — |
+| `ExpirationDate` | `string \| null` | No | — |
+| `MaxDownloads` | `number \| null` | No | — |
+| `TotalDownloads` | `number \| null` | No | — |
+| `IsViewOnly` | `boolean \| null` | No | — |
+| `TrackUntilDate` | `string \| null` | No | — |
+| `SendFrequency` | `number \| null` | No | — |
+| `SendInterval` | `number \| null` | No | — |
+| `LastDateSent` | `string \| null` | No | — |
+| `IsConsumed` | `boolean \| null` | No | — |
+| `IsRead` | `boolean \| null` | No | — |
+| `IsArchived` | `boolean \| null` | No | — |
+| `SendTool` | `string \| null` | No | — |
+| `SendMethod` | `string \| null` | No | — |
+| `UsesStreamIDs` | `boolean \| null` | No | — |
+| `Uri` | `string \| null` | No | — |
+| `HasRemoteChildren` | `boolean \| null` | No | — |
+| `IrmProtected` | `boolean \| null` | No | — |
+
+
+
+---
+
+## update
+
+`shares.update`
+
+Modifies an existing Share. If Items are specified they are added to the share by default. If appendItemsFeed is set to false, the specified Items will replace any existing ones instead. This operation can change access to shared content or notify the affected recipients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sharefile.api.shares.update({
+	id: 's00000000-0000-0000-0000-000000000000',
+	Title: 'New Title',
+	ExpirationDate: '2013-07-23',
+	RequireLogin: false,
+	Items: [{ Id: 'itemid01' }, { Id: 'itemid02' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ShareFile id identifier. |
+| `appendItemsFeed` | `boolean` | No | — |
+| `Title` | `string` | No | — |
+| `ExpirationDate` | `string` | No | — |
+| `RequireLogin` | `boolean` | No | — |
+| `Items` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="Items full type">
+
+```text
+{
+  Id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string \| null` | No | — |
+| `AliasID` | `string \| null` | No | — |
+| `Title` | `string \| null` | No | — |
+| `HasSentMessage` | `boolean \| null` | No | — |
+| `SentMessageTitle` | `string \| null` | No | — |
+| `RequireLogin` | `boolean \| null` | No | — |
+| `RequireUserInfo` | `boolean \| null` | No | — |
+| `CreationDate` | `string \| null` | No | — |
+| `ExpirationDate` | `string \| null` | No | — |
+| `MaxDownloads` | `number \| null` | No | — |
+| `TotalDownloads` | `number \| null` | No | — |
+| `IsViewOnly` | `boolean \| null` | No | — |
+| `TrackUntilDate` | `string \| null` | No | — |
+| `SendFrequency` | `number \| null` | No | — |
+| `SendInterval` | `number \| null` | No | — |
+| `LastDateSent` | `string \| null` | No | — |
+| `IsConsumed` | `boolean \| null` | No | — |
+| `IsRead` | `boolean \| null` | No | — |
+| `IsArchived` | `boolean \| null` | No | — |
+| `SendTool` | `string \| null` | No | — |
+| `SendMethod` | `string \| null` | No | — |
+| `UsesStreamIDs` | `boolean \| null` | No | — |
+| `Uri` | `string \| null` | No | — |
+| `HasRemoteChildren` | `boolean \| null` | No | — |
+| `IrmProtected` | `boolean \| null` | No | — |
+
+
+
+---

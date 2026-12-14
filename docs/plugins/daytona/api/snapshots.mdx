@@ -1,0 +1,407 @@
+---
+title: "Daytona API: Snapshots"
+sidebarTitle: "Snapshots"
+description: "Daytona API reference for Snapshots: 7 `daytona.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Daytona API reference](/plugins/daytona/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`snapshots.activate`
+
+Activate a snapshot
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.snapshots.activate({ id: '7a1c3e5f-2b4d-4e6a-8c0b-9d1f3a5c7e9b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `id` | `string` | Yes | Snapshot ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `organizationId` | `string \| null` | No | — |
+| `general` | `boolean \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `imageName` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `size` | `number \| null \| null` | No | — |
+| `entrypoint` | `string[] \| null \| null` | No | — |
+| `cpu` | `number \| null` | No | — |
+| `gpu` | `number \| null` | No | — |
+| `gpuType` | `string \| null` | No | The GPU type assigned to the snapshot |
+| `mem` | `number \| null` | No | — |
+| `disk` | `number \| null` | No | — |
+| `errorReason` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `lastUsedAt` | `string \| null \| null` | No | — |
+| `buildInfo` | `object \| null` | No | Build information for the snapshot |
+| `regionIds` | `string[] \| null` | No | IDs of regions where the snapshot is available |
+| `initialRunnerId` | `string \| null` | No | The initial runner ID of the snapshot |
+| `ref` | `string \| null` | No | The snapshot reference |
+| `sourceSandboxId` | `string \| null \| null` | No | The ID of the sandbox the snapshot was created from |
+| `sandboxClass` | `string \| null` | No | The sandbox class of the snapshot |
+
+<AccordionGroup>
+<Accordion title="buildInfo full type">
+
+```text
+{
+  dockerfileContent?: string | null,
+  contextHashes?: string[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  snapshotRef?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`snapshots.create`
+
+Create a new snapshot
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daytona.api.snapshots.create({ name: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `name` | `string` | Yes | The name of the snapshot |
+| `imageName` | `string` | No | The image name of the snapshot |
+| `entrypoint` | `string[]` | No | The entrypoint command for the snapshot |
+| `cpu` | `number` | No | CPU cores allocated to the resulting sandbox |
+| `gpu` | `number` | No | GPU units allocated to the resulting sandbox |
+| `gpuType` | `(H100 \| H200 \| B200 \| B300 \| L40S \| RTX-PRO-6000 \| RTX-4090 \| RTX-5090 \| MI355X)[]` | No | Preferred GPU type for the resulting sandbox. |
+| `memory` | `number` | No | Memory allocated to the resulting sandbox in GB |
+| `disk` | `number` | No | Disk space allocated to the sandbox in GB |
+| `buildInfo` | `object` | No | Build information for the snapshot |
+| `regionId` | `string` | No | ID of the region where the snapshot will be available. Defaults to organization default region if not specified. |
+| `sandboxClass` | `linux-vm \| container \| windows` | No | Target sandbox class. Determines which runners can host sandboxes created from this snapshot. |
+
+<AccordionGroup>
+<Accordion title="buildInfo full type">
+
+```text
+{
+  dockerfileContent: string,
+  contextHashes?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `organizationId` | `string \| null` | No | — |
+| `general` | `boolean \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `imageName` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `size` | `number \| null \| null` | No | — |
+| `entrypoint` | `string[] \| null \| null` | No | — |
+| `cpu` | `number \| null` | No | — |
+| `gpu` | `number \| null` | No | — |
+| `gpuType` | `string \| null` | No | The GPU type assigned to the snapshot |
+| `mem` | `number \| null` | No | — |
+| `disk` | `number \| null` | No | — |
+| `errorReason` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `lastUsedAt` | `string \| null \| null` | No | — |
+| `buildInfo` | `object \| null` | No | Build information for the snapshot |
+| `regionIds` | `string[] \| null` | No | IDs of regions where the snapshot is available |
+| `initialRunnerId` | `string \| null` | No | The initial runner ID of the snapshot |
+| `ref` | `string \| null` | No | The snapshot reference |
+| `sourceSandboxId` | `string \| null \| null` | No | The ID of the sandbox the snapshot was created from |
+| `sandboxClass` | `string \| null` | No | The sandbox class of the snapshot |
+
+<AccordionGroup>
+<Accordion title="buildInfo full type">
+
+```text
+{
+  dockerfileContent?: string | null,
+  contextHashes?: string[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  snapshotRef?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deactivate
+
+`snapshots.deactivate`
+
+Deactivate a snapshot
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.daytona.api.snapshots.deactivate({ id: '7a1c3e5f-2b4d-4e6a-8c0b-9d1f3a5c7e9b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `id` | `string` | Yes | Snapshot ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Daytona accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`snapshots.get`
+
+Get snapshot by ID or name
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.snapshots.get({ id: '7a1c3e5f-2b4d-4e6a-8c0b-9d1f3a5c7e9b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `id` | `string` | Yes | Snapshot ID or name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `organizationId` | `string \| null` | No | — |
+| `general` | `boolean \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `imageName` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `size` | `number \| null \| null` | No | — |
+| `entrypoint` | `string[] \| null \| null` | No | — |
+| `cpu` | `number \| null` | No | — |
+| `gpu` | `number \| null` | No | — |
+| `gpuType` | `string \| null` | No | The GPU type assigned to the snapshot |
+| `mem` | `number \| null` | No | — |
+| `disk` | `number \| null` | No | — |
+| `errorReason` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `lastUsedAt` | `string \| null \| null` | No | — |
+| `buildInfo` | `object \| null` | No | Build information for the snapshot |
+| `regionIds` | `string[] \| null` | No | IDs of regions where the snapshot is available |
+| `initialRunnerId` | `string \| null` | No | The initial runner ID of the snapshot |
+| `ref` | `string \| null` | No | The snapshot reference |
+| `sourceSandboxId` | `string \| null \| null` | No | The ID of the sandbox the snapshot was created from |
+| `sandboxClass` | `string \| null` | No | The sandbox class of the snapshot |
+
+<AccordionGroup>
+<Accordion title="buildInfo full type">
+
+```text
+{
+  dockerfileContent?: string | null,
+  contextHashes?: string[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  snapshotRef?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAll
+
+`snapshots.getAll`
+
+List all snapshots
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.snapshots.getAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `page` | `number` | No | Page number of the results |
+| `limit` | `number` | No | Number of results per page |
+| `name` | `string` | No | Filter by partial name match |
+| `sourceSandboxId` | `string` | No | Filter by the ID of the sandbox the snapshot was created from |
+| `sort` | `name \| state \| lastUsedAt \| createdAt` | No | Field to sort by |
+| `order` | `asc \| desc` | No | Direction to sort by |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `page` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  organizationId?: string | null,
+  general?: boolean | null,
+  name?: string | null,
+  imageName?: string | null,
+  state?: string | null,
+  size?: number | null | null,
+  entrypoint?: string[] | null | null,
+  cpu?: number | null,
+  gpu?: number | null,
+  gpuType?: string | null,
+  mem?: number | null,
+  disk?: number | null,
+  errorReason?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  lastUsedAt?: string | null | null,
+  buildInfo?: {
+    dockerfileContent?: string | null,
+    contextHashes?: string[] | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    snapshotRef?: string | null
+  } | null,
+  regionIds?: string[] | null,
+  initialRunnerId?: string | null,
+  ref?: string | null,
+  sourceSandboxId?: string | null | null,
+  sandboxClass?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBuildLogsUrl
+
+`snapshots.getBuildLogsUrl`
+
+Get snapshot build logs URL
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.snapshots.getBuildLogsUrl({ id: '7a1c3e5f-2b4d-4e6a-8c0b-9d1f3a5c7e9b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `id` | `string` | Yes | Snapshot ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | URL response |
+
+
+
+---
+
+## remove
+
+`snapshots.remove`
+
+Delete snapshot
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.daytona.api.snapshots.remove({ id: '7a1c3e5f-2b4d-4e6a-8c0b-9d1f3a5c7e9b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `id` | `string` | Yes | Snapshot ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Daytona accepted the call; it answered with no body. |
+
+
+
+---
+

@@ -1,0 +1,501 @@
+---
+title: "Microsoft Fabric API: External Data Shares"
+sidebarTitle: "External Data Shares"
+description: "Microsoft Fabric API reference for External Data Shares: 5 `microsoftfabric.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`externalDataShares.create`
+
+Creates an external data share for a given path or list of paths in the specified item.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.externalDataShares.create({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	itemId: '5b218778-e7a5-4d73-8187-f10824047715',
+	paths: ['Files/Sales/Contoso_Sales_2023'],
+	recipient: { type: 'User', userPrincipalName: 'lisa@fabrikam.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `itemId` | `string` | Yes | The item ID. |
+| `paths` | `string[]` | Yes | The path or list of paths that are to be externally shared. You can share up to 100 paths in each share. A valid path to an external data share must start with "Files/" or "Tables/". You can't share the root folder itself (Files or Tables).<br /><br />For example, these paths are valid:<br /><br />* "Files/MyFolder1"<br /><br />* "Tables/MySchema"<br /><br />* "Tables/MyTable1" |
+| `recipient` | `object` | Yes | The recipient of an external data share. Use 'ExternalDataShareUserRecipient' to share with a user by email, or 'ExternalDataShareSPRecipient' to share with a service principal by object ID. If 'type' is not specified, it defaults to 'User'. |
+
+<AccordionGroup>
+<Accordion title="recipient full type">
+
+```text
+{
+  type: ((ServicePrincipal | User)& ServicePrincipal)& ServicePrincipal,
+  principalId: string,
+  tenantId: string
+} | {
+  type: ((ServicePrincipal | User)& User)& User,
+  userPrincipalName: string,
+  tenantId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  paths?: string[] | null,
+  creatorPrincipal?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  recipient?: {
+    type?: (string & string)& string | null,
+    principalId?: string | null,
+    tenantId?: string | null
+  } | {
+    type?: (string & string)& string | null,
+    userPrincipalName?: string | null,
+    tenantId?: string | null
+  } | null,
+  status?: string | null,
+  expirationTimeUtc?: string | null,
+  workspaceId?: string | null,
+  itemId?: string | null,
+  invitationUrl?: string | null,
+  acceptedByTenantId?: string | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`externalDataShares.delete`
+
+Deletes the specified external data share.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.externalDataShares.delete({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', itemId: '5b218778-e7a5-4d73-8187-f10824047715', externalDataShareId: 'dccc162f-7a41-4720-83c3-5c7e81187959' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `itemId` | `string` | Yes | The item ID. |
+| `externalDataShareId` | `string` | Yes | The external data share ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`externalDataShares.get`
+
+Returns the details of the specified external data share.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.externalDataShares.get({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', itemId: '5b218778-e7a5-4d73-8187-f10824047715', externalDataShareId: 'dccc162f-7a41-4720-83c3-5c7e81187959' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `itemId` | `string` | Yes | The item ID. |
+| `externalDataShareId` | `string` | Yes | The external data share ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  paths?: string[] | null,
+  creatorPrincipal?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  recipient?: {
+    type?: (string & string)& string | null,
+    principalId?: string | null,
+    tenantId?: string | null
+  } | {
+    type?: (string & string)& string | null,
+    userPrincipalName?: string | null,
+    tenantId?: string | null
+  } | null,
+  status?: string | null,
+  expirationTimeUtc?: string | null,
+  workspaceId?: string | null,
+  itemId?: string | null,
+  invitationUrl?: string | null,
+  acceptedByTenantId?: string | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`externalDataShares.list`
+
+Returns a list of the external data shares that exist for the specified item.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.externalDataShares.list({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', itemId: '5b218778-e7a5-4d73-8187-f10824047715' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `itemId` | `string` | Yes | The item ID. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    id?: string | null,
+    paths?: string[] | null,
+    creatorPrincipal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          userDetails?: {
+            userPrincipalName?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalDetails?: {
+            aadAppId?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          groupDetails?: {
+            groupType?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalProfileDetails?: {
+            parentPrincipal?: (recursive) | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null
+        } | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null,
+    recipient?: {
+      type?: (string & string)& string | null,
+      principalId?: string | null,
+      tenantId?: string | null
+    } | {
+      type?: (string & string)& string | null,
+      userPrincipalName?: string | null,
+      tenantId?: string | null
+    } | null,
+    status?: string | null,
+    expirationTimeUtc?: string | null,
+    workspaceId?: string | null,
+    itemId?: string | null,
+    invitationUrl?: string | null,
+    acceptedByTenantId?: string | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## revoke
+
+`externalDataShares.revoke`
+
+Revokes the specified external data share. This action cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftfabric.api.externalDataShares.revoke({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', itemId: '5b218778-e7a5-4d73-8187-f10824047715', externalDataShareId: 'dccc162f-7a41-4720-83c3-5c7e81187959' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `itemId` | `string` | Yes | The item ID. |
+| `externalDataShareId` | `string` | Yes | The external data share ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

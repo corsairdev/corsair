@@ -1,0 +1,900 @@
+---
+title: "Fireworks AI API: Reinforcement Jobs"
+sidebarTitle: "Reinforcement Jobs"
+description: "Fireworks AI API reference for Reinforcement Jobs: 5 `fireworks.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fireworks AI API reference](/plugins/fireworks/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`reinforcementJobs.create`
+
+Create Reinforcement Fine-tuning Step.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireworks.api.reinforcementJobs.create({ account_id: 'fireworks' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rlorTrainerJobId` | `string` | No | ID of the RLOR trainer job, a random UUID will be generated if not specified. |
+| `trainingShape` | `string` | No | Optional validated training-shape selector for service-mode launches. Accepted formats: - accounts/&#123;account&#125;/trainingShapes/&#123;shape&#125; - accounts/&#123;account&#125;/trainingShapes/&#123;shape&#125;/versions/&#123;version&#125; - accounts/&#123;account&#125;/trainingShapes/&#123;shape&#125;/versions/latest When a shape (without /versions/*) is provided, the latest validated version is used. |
+| `account_id` | `string` | Yes | The Account Id |
+| `displayName` | `string` | No | — |
+| `dataset` | `string` | No | The name of the dataset used for training. |
+| `evaluationDataset` | `string` | No | The name of a separate dataset to use for evaluation. |
+| `evalAutoCarveout` | `boolean` | No | Whether to auto-carve the dataset for eval. |
+| `trainingConfig` | `object` | No | — |
+| `rewardWeights` | `string[]` | No | A list of reward metrics to use for training in format of "&lt;reward_name&gt;=&lt;weight&gt;". |
+| `wandbConfig` | `object` | No | WandbConfig is the configuration for the Weights & Biases (wandb) logging which will be used by a training job. |
+| `awsS3Config` | `object` | No | AwsS3Config is the configuration for AWS S3 dataset access which will be used by a training job. |
+| `azureBlobStorageConfig` | `object` | No | AzureBlobStorageConfig is the configuration for Azure Blob Storage dataset access which will be used by a training job. |
+| `keepAlive` | `boolean` | No | — |
+| `rolloutDeploymentName` | `string` | No | Rollout deployment name associated with this RLOR trainer job. This is optional. If not set, trainer will not trigger weight sync to rollout engine. |
+| `lossConfig` | `object` | No | Loss method + hyperparameters for reinforcement-learning-style fine-tuning (e.g. RFT / RL trainers). For preference jobs (DPO API), the default loss method is GRPO when METHOD_UNSPECIFIED. |
+| `nodeCount` | `number` | No | The number of nodes to use for the fine-tuning job. If not specified, the default is 1. |
+| `serviceMode` | `boolean` | No | — |
+| `hotLoadDeploymentId` | `string` | No | The deployment ID used for hot loading. When set, checkpoints are saved to this deployment's hot load bucket, enabling weight swaps on inference. Only valid for service-mode or keep-alive jobs. |
+| `purpose` | `PURPOSE_UNSPECIFIED \| PURPOSE_PILOT` | No | Scheduling purpose for training jobs and deployments. |
+| `forwardOnly` | `boolean` | No | When true, run the trainer in forward-only mode (no backward/optimizer). Used for reference models in GRPO that only need forward passes. |
+| `managedBy` | `string` | No | For managed service use only. Users do not need to set this field. |
+| `trainerReplicaCount` | `number` | No | Data-parallel replica count for service-mode trainers. When unset or 0, defaults to 1. Values greater than 1 launch replicated HSDP training. |
+| `useReservation` | `boolean` | No | Whether to require the account's reservation capacity. Shared trainer capacity is not used. |
+| `inactivityTimeout` | `string` | No | Trainer inactivity timeout. The trainer reports tracked activity, including trainer API operations and active-session heartbeats. If no tracked activity is observed for this duration, the trainer is automatically stopped. When unset or 0, defaults to 60 minutes. Values above 3 hours are rejected. |
+| `disableInactivityCleanup` | `boolean` | No | Disable trainer inactivity cleanup. Only supported for trainers created under the fireworks account. Existing trainers may still return this value. |
+| `reservationTarget` | `string` | No | If specified, this job will consume from the specified reservation. If not specified, the job consumes non-targeted reservations or uses the on-demand pool. |
+
+<AccordionGroup>
+<Accordion title="trainingConfig full type">
+
+```text
+{
+  outputModel?: string,
+  baseModel?: string,
+  warmStartFrom?: string,
+  jinjaTemplate?: string,
+  learningRate?: number,
+  maxContextLength?: number,
+  loraRank?: number,
+  epochs?: number,
+  batchSize?: number,
+  gradientAccumulationSteps?: number,
+  learningRateWarmupSteps?: number,
+  batchSizeSamples?: number,
+  optimizerWeightDecay?: number,
+  trainerShardingScheme?: {
+    tensorParallelism?: number,
+    pipelineParallelism?: number,
+    contextParallelism?: number,
+    expertParallelism?: number,
+    sequenceParallelism?: boolean
+  },
+  loraAlpha?: number,
+  loraDropout?: number,
+  loraTargetModules?: string[],
+  lrScheduler?: {
+    constant?: {
+    },
+    linear?: {
+      minLrRatio?: number,
+      decayRatio?: number
+    },
+    cosine?: {
+      minLrRatio?: number,
+      decayRatio?: number
+    }
+  },
+  samplerCheckpointSaveIntervalSteps?: number,
+  projectionHeadDim?: number,
+  optimizer?: string
+}
+```
+</Accordion>
+
+<Accordion title="wandbConfig full type">
+
+```text
+{
+  enabled?: boolean,
+  apiKey?: string,
+  project?: string,
+  entity?: string,
+  runId?: string
+}
+```
+</Accordion>
+
+<Accordion title="awsS3Config full type">
+
+```text
+{
+  credentialsSecret?: string,
+  iamRoleArn?: string
+}
+```
+</Accordion>
+
+<Accordion title="azureBlobStorageConfig full type">
+
+```text
+{
+  credentialsSecret?: string,
+  managedIdentityClientId?: string,
+  tenantId?: string
+}
+```
+</Accordion>
+
+<Accordion title="lossConfig full type">
+
+```text
+{
+  method?: METHOD_UNSPECIFIED | GRPO | DAPO | DPO | ORPO | GSPO_TOKEN,
+  klBeta?: number,
+  dpo?: {
+    beta?: number,
+    refCacheConcurrency?: number,
+    refCacheBatchSize?: number
+  },
+  orpo?: {
+    lambda?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `displayName` | `string \| null` | No | — |
+| `createTime` | `string \| null` | No | — |
+| `completedTime` | `string \| null` | No | — |
+| `dataset` | `string \| null` | No | The name of the dataset used for training. |
+| `evaluationDataset` | `string \| null` | No | The name of a separate dataset to use for evaluation. |
+| `evalAutoCarveout` | `boolean \| null` | No | Whether to auto-carve the dataset for eval. |
+| `state` | `string \| null` | No | JobState represents the state an asynchronous job can be in. - JOB_STATE_PAUSED: Job is paused, typically due to account suspension or manual intervention. - JOB_STATE_DELETED: Job has been deleted. - JOB_STATE_ARCHIVED: User-facing state for jobs whose row is retained post-delete (e.g. RLOR trainers within the checkpoint retention window). The internal row is still in JOB_STATE_DELETED; the gateway translates it to ARCHIVED on public responses. |
+| `status` | `object \| null` | No | — |
+| `createdBy` | `string \| null` | No | The email address of the user who initiated this fine-tuning job. |
+| `trainingConfig` | `object \| null` | No | — |
+| `rewardWeights` | `string[] \| null` | No | A list of reward metrics to use for training in format of "&lt;reward_name&gt;=&lt;weight&gt;". |
+| `wandbConfig` | `object \| null` | No | WandbConfig is the configuration for the Weights & Biases (wandb) logging which will be used by a training job. |
+| `awsS3Config` | `object \| null` | No | AwsS3Config is the configuration for AWS S3 dataset access which will be used by a training job. |
+| `azureBlobStorageConfig` | `object \| null` | No | AzureBlobStorageConfig is the configuration for Azure Blob Storage dataset access which will be used by a training job. |
+| `jobProgress` | `object \| null` | No | Progress of a job, e.g. RLOR, EVJ, BIJ etc. |
+| `keepAlive` | `boolean \| null` | No | — |
+| `rolloutDeploymentName` | `string \| null` | No | Rollout deployment name associated with this RLOR trainer job. This is optional. If not set, trainer will not trigger weight sync to rollout engine. |
+| `lossConfig` | `object \| null` | No | Loss method + hyperparameters for reinforcement-learning-style fine-tuning (e.g. RFT / RL trainers). For preference jobs (DPO API), the default loss method is GRPO when METHOD_UNSPECIFIED. |
+| `nodeCount` | `number \| null` | No | The number of nodes to use for the fine-tuning job. If not specified, the default is 1. |
+| `acceleratorSeconds` | `Record<string, string> \| null` | No | Accelerator seconds used by the job, keyed by accelerator type (e.g., "NVIDIA_H100_80GB"). Updated periodically. |
+| `serviceMode` | `boolean \| null` | No | — |
+| `hotLoadDeploymentId` | `string \| null` | No | The deployment ID used for hot loading. When set, checkpoints are saved to this deployment's hot load bucket, enabling weight swaps on inference. Only valid for service-mode or keep-alive jobs. |
+| `purpose` | `string \| null` | No | Scheduling purpose for training jobs and deployments. |
+| `forwardOnly` | `boolean \| null` | No | When true, run the trainer in forward-only mode (no backward/optimizer). Used for reference models in GRPO that only need forward passes. |
+| `managedBy` | `string \| null` | No | For managed service use only. Users do not need to set this field. |
+| `trainerReplicaCount` | `number \| null` | No | Data-parallel replica count for service-mode trainers. When unset or 0, defaults to 1. Values greater than 1 launch replicated HSDP training. |
+| `useReservation` | `boolean \| null` | No | Whether to require the account's reservation capacity. Shared trainer capacity is not used. |
+| `inactivityTimeout` | `string \| null` | No | Trainer inactivity timeout. The trainer reports tracked activity, including trainer API operations and active-session heartbeats. If no tracked activity is observed for this duration, the trainer is automatically stopped. When unset or 0, defaults to 60 minutes. Values above 3 hours are rejected. |
+| `disableInactivityCleanup` | `boolean \| null` | No | Disable trainer inactivity cleanup. Only supported for trainers created under the fireworks account. Existing trainers may still return this value. |
+| `encryptionState` | `string \| null` | No | EncryptionState records how a resource's customer-data artifacts are stored. Readers use the recorded state rather than the account's current key configuration, so legacy and encrypted resources can coexist. A plaintext resource may move to an encrypted state only after its ciphertext is complete. - ENCRYPTION_STATE_UNSPECIFIED: Unstamped legacy rows. Treated as PLAINTEXT until explicitly backfilled. - ENCRYPTION_STATE_PLAINTEXT: Customer-data artifacts are stored as plaintext. - ENCRYPTION_STATE_CMEK: Artifacts are client-side encrypted with a DEK wrapped by the customer's key. - ENCRYPTION_STATE_FIREWORKS_MANAGED: Artifacts are client-side encrypted with a DEK wrapped by a Fireworks key. |
+| `trainingShapeVersion` | `string \| null` | No | The resolved training shape version selected at creation time. Empty for legacy and non-service-mode jobs that did not resolve a training shape. |
+| `reservationTarget` | `string \| null` | No | If specified, this job will consume from the specified reservation. If not specified, the job consumes non-targeted reservations or uses the on-demand pool. |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trainingConfig full type">
+
+```text
+{
+  outputModel?: string | null,
+  baseModel?: string | null,
+  warmStartFrom?: string | null,
+  jinjaTemplate?: string | null,
+  learningRate?: number | null,
+  maxContextLength?: number | null,
+  loraRank?: number | null,
+  epochs?: number | null,
+  batchSize?: number | null,
+  gradientAccumulationSteps?: number | null,
+  learningRateWarmupSteps?: number | null,
+  batchSizeSamples?: number | null,
+  optimizerWeightDecay?: number | null,
+  trainerShardingScheme?: {
+    tensorParallelism?: number | null,
+    pipelineParallelism?: number | null,
+    contextParallelism?: number | null,
+    expertParallelism?: number | null,
+    sequenceParallelism?: boolean | null
+  } | null,
+  loraAlpha?: number | null,
+  loraDropout?: number | null,
+  loraTargetModules?: string[] | null,
+  lrScheduler?: {
+    constant?: {
+    } | null,
+    linear?: {
+      minLrRatio?: number | null,
+      decayRatio?: number | null
+    } | null,
+    cosine?: {
+      minLrRatio?: number | null,
+      decayRatio?: number | null
+    } | null
+  } | null,
+  samplerCheckpointSaveIntervalSteps?: number | null,
+  projectionHeadDim?: number | null,
+  optimizer?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="wandbConfig full type">
+
+```text
+{
+  enabled?: boolean | null,
+  apiKey?: string | null,
+  project?: string | null,
+  entity?: string | null,
+  runId?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="awsS3Config full type">
+
+```text
+{
+  credentialsSecret?: string | null,
+  iamRoleArn?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="azureBlobStorageConfig full type">
+
+```text
+{
+  credentialsSecret?: string | null,
+  managedIdentityClientId?: string | null,
+  tenantId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jobProgress full type">
+
+```text
+{
+  percent?: number | null,
+  epoch?: number | null,
+  totalInputRequests?: number | null,
+  totalProcessedRequests?: number | null,
+  successfullyProcessedRequests?: number | null,
+  failedRequests?: number | null,
+  outputRows?: number | null,
+  inputTokens?: number | null,
+  outputTokens?: number | null,
+  cachedInputTokenCount?: number | null,
+  lengthCappedRequests?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lossConfig full type">
+
+```text
+{
+  method?: string | null,
+  klBeta?: number | null,
+  dpo?: {
+    beta?: number | null,
+    refCacheConcurrency?: number | null,
+    refCacheBatchSize?: number | null
+  } | null,
+  orpo?: {
+    lambda?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`reinforcementJobs.delete`
+
+Delete Reinforcement Fine-tuning Step.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireworks.api.reinforcementJobs.delete({ account_id: 'fireworks', rlor_trainer_job_id: 'support-rft' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | The Account Id |
+| `rlor_trainer_job_id` | `string` | Yes | The Rlor Trainer Job Id |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`reinforcementJobs.get`
+
+Get Reinforcement Fine-tuning Step.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireworks.api.reinforcementJobs.get({ account_id: 'fireworks', rlor_trainer_job_id: 'support-rft' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `readMask` | `string` | No | The fields to be returned in the response. If empty or "*", all fields will be returned. |
+| `account_id` | `string` | Yes | The Account Id |
+| `rlor_trainer_job_id` | `string` | Yes | The Rlor Trainer Job Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `displayName` | `string \| null` | No | — |
+| `createTime` | `string \| null` | No | — |
+| `completedTime` | `string \| null` | No | — |
+| `dataset` | `string \| null` | No | The name of the dataset used for training. |
+| `evaluationDataset` | `string \| null` | No | The name of a separate dataset to use for evaluation. |
+| `evalAutoCarveout` | `boolean \| null` | No | Whether to auto-carve the dataset for eval. |
+| `state` | `string \| null` | No | JobState represents the state an asynchronous job can be in. - JOB_STATE_PAUSED: Job is paused, typically due to account suspension or manual intervention. - JOB_STATE_DELETED: Job has been deleted. - JOB_STATE_ARCHIVED: User-facing state for jobs whose row is retained post-delete (e.g. RLOR trainers within the checkpoint retention window). The internal row is still in JOB_STATE_DELETED; the gateway translates it to ARCHIVED on public responses. |
+| `status` | `object \| null` | No | — |
+| `createdBy` | `string \| null` | No | The email address of the user who initiated this fine-tuning job. |
+| `trainingConfig` | `object \| null` | No | — |
+| `rewardWeights` | `string[] \| null` | No | A list of reward metrics to use for training in format of "&lt;reward_name&gt;=&lt;weight&gt;". |
+| `wandbConfig` | `object \| null` | No | WandbConfig is the configuration for the Weights & Biases (wandb) logging which will be used by a training job. |
+| `awsS3Config` | `object \| null` | No | AwsS3Config is the configuration for AWS S3 dataset access which will be used by a training job. |
+| `azureBlobStorageConfig` | `object \| null` | No | AzureBlobStorageConfig is the configuration for Azure Blob Storage dataset access which will be used by a training job. |
+| `jobProgress` | `object \| null` | No | Progress of a job, e.g. RLOR, EVJ, BIJ etc. |
+| `keepAlive` | `boolean \| null` | No | — |
+| `rolloutDeploymentName` | `string \| null` | No | Rollout deployment name associated with this RLOR trainer job. This is optional. If not set, trainer will not trigger weight sync to rollout engine. |
+| `lossConfig` | `object \| null` | No | Loss method + hyperparameters for reinforcement-learning-style fine-tuning (e.g. RFT / RL trainers). For preference jobs (DPO API), the default loss method is GRPO when METHOD_UNSPECIFIED. |
+| `nodeCount` | `number \| null` | No | The number of nodes to use for the fine-tuning job. If not specified, the default is 1. |
+| `acceleratorSeconds` | `Record<string, string> \| null` | No | Accelerator seconds used by the job, keyed by accelerator type (e.g., "NVIDIA_H100_80GB"). Updated periodically. |
+| `serviceMode` | `boolean \| null` | No | — |
+| `hotLoadDeploymentId` | `string \| null` | No | The deployment ID used for hot loading. When set, checkpoints are saved to this deployment's hot load bucket, enabling weight swaps on inference. Only valid for service-mode or keep-alive jobs. |
+| `purpose` | `string \| null` | No | Scheduling purpose for training jobs and deployments. |
+| `forwardOnly` | `boolean \| null` | No | When true, run the trainer in forward-only mode (no backward/optimizer). Used for reference models in GRPO that only need forward passes. |
+| `managedBy` | `string \| null` | No | For managed service use only. Users do not need to set this field. |
+| `trainerReplicaCount` | `number \| null` | No | Data-parallel replica count for service-mode trainers. When unset or 0, defaults to 1. Values greater than 1 launch replicated HSDP training. |
+| `useReservation` | `boolean \| null` | No | Whether to require the account's reservation capacity. Shared trainer capacity is not used. |
+| `inactivityTimeout` | `string \| null` | No | Trainer inactivity timeout. The trainer reports tracked activity, including trainer API operations and active-session heartbeats. If no tracked activity is observed for this duration, the trainer is automatically stopped. When unset or 0, defaults to 60 minutes. Values above 3 hours are rejected. |
+| `disableInactivityCleanup` | `boolean \| null` | No | Disable trainer inactivity cleanup. Only supported for trainers created under the fireworks account. Existing trainers may still return this value. |
+| `encryptionState` | `string \| null` | No | EncryptionState records how a resource's customer-data artifacts are stored. Readers use the recorded state rather than the account's current key configuration, so legacy and encrypted resources can coexist. A plaintext resource may move to an encrypted state only after its ciphertext is complete. - ENCRYPTION_STATE_UNSPECIFIED: Unstamped legacy rows. Treated as PLAINTEXT until explicitly backfilled. - ENCRYPTION_STATE_PLAINTEXT: Customer-data artifacts are stored as plaintext. - ENCRYPTION_STATE_CMEK: Artifacts are client-side encrypted with a DEK wrapped by the customer's key. - ENCRYPTION_STATE_FIREWORKS_MANAGED: Artifacts are client-side encrypted with a DEK wrapped by a Fireworks key. |
+| `trainingShapeVersion` | `string \| null` | No | The resolved training shape version selected at creation time. Empty for legacy and non-service-mode jobs that did not resolve a training shape. |
+| `reservationTarget` | `string \| null` | No | If specified, this job will consume from the specified reservation. If not specified, the job consumes non-targeted reservations or uses the on-demand pool. |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trainingConfig full type">
+
+```text
+{
+  outputModel?: string | null,
+  baseModel?: string | null,
+  warmStartFrom?: string | null,
+  jinjaTemplate?: string | null,
+  learningRate?: number | null,
+  maxContextLength?: number | null,
+  loraRank?: number | null,
+  epochs?: number | null,
+  batchSize?: number | null,
+  gradientAccumulationSteps?: number | null,
+  learningRateWarmupSteps?: number | null,
+  batchSizeSamples?: number | null,
+  optimizerWeightDecay?: number | null,
+  trainerShardingScheme?: {
+    tensorParallelism?: number | null,
+    pipelineParallelism?: number | null,
+    contextParallelism?: number | null,
+    expertParallelism?: number | null,
+    sequenceParallelism?: boolean | null
+  } | null,
+  loraAlpha?: number | null,
+  loraDropout?: number | null,
+  loraTargetModules?: string[] | null,
+  lrScheduler?: {
+    constant?: {
+    } | null,
+    linear?: {
+      minLrRatio?: number | null,
+      decayRatio?: number | null
+    } | null,
+    cosine?: {
+      minLrRatio?: number | null,
+      decayRatio?: number | null
+    } | null
+  } | null,
+  samplerCheckpointSaveIntervalSteps?: number | null,
+  projectionHeadDim?: number | null,
+  optimizer?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="wandbConfig full type">
+
+```text
+{
+  enabled?: boolean | null,
+  apiKey?: string | null,
+  project?: string | null,
+  entity?: string | null,
+  runId?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="awsS3Config full type">
+
+```text
+{
+  credentialsSecret?: string | null,
+  iamRoleArn?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="azureBlobStorageConfig full type">
+
+```text
+{
+  credentialsSecret?: string | null,
+  managedIdentityClientId?: string | null,
+  tenantId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jobProgress full type">
+
+```text
+{
+  percent?: number | null,
+  epoch?: number | null,
+  totalInputRequests?: number | null,
+  totalProcessedRequests?: number | null,
+  successfullyProcessedRequests?: number | null,
+  failedRequests?: number | null,
+  outputRows?: number | null,
+  inputTokens?: number | null,
+  outputTokens?: number | null,
+  cachedInputTokenCount?: number | null,
+  lengthCappedRequests?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lossConfig full type">
+
+```text
+{
+  method?: string | null,
+  klBeta?: number | null,
+  dpo?: {
+    beta?: number | null,
+    refCacheConcurrency?: number | null,
+    refCacheBatchSize?: number | null
+  } | null,
+  orpo?: {
+    lambda?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`reinforcementJobs.list`
+
+List Reinforcement Fine-tuning Steps.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireworks.api.reinforcementJobs.list({ account_id: 'fireworks' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | The maximum number of fine-tuning jobs to return. The maximum page_size is 200, values above 200 will be coerced to 200. If unspecified, the default is 50. |
+| `pageToken` | `string` | No | A page token, received from a previous ListRlorTuningJobs call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to ListRlorTuningJobs must match the call that provided the page token. |
+| `filter` | `string` | No | Filter criteria for the returned jobs. See https://google.aip.dev/160 for the filter syntax specification. |
+| `orderBy` | `string` | No | A comma-separated list of fields to order by. e.g. "foo,bar" The default sort order is ascending. To specify a descending order for a field, append a " desc" suffix. e.g. "foo desc,bar" Subfields are specified with a "." character. e.g. "foo.bar" If not specified, the default order is by "name". |
+| `readMask` | `string` | No | The fields to be returned in the response. If empty or "*", all fields will be returned. |
+| `includeArchived` | `boolean` | No | If true, include archived (post-delete retention) jobs in the response. Archived jobs are inert (no resources running, no further billing) but their checkpoints remain promotable until the retention window expires. Default false matches the customer-facing list semantics — archived jobs are hidden unless explicitly requested. |
+| `account_id` | `string` | Yes | The Account Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rlorTrainerJobs` | `object[] \| null` | No | — |
+| `nextPageToken` | `string \| null` | No | A token, which can be sent as `page_token` to retrieve the next page. If this field is omitted, there are no subsequent pages. |
+| `totalSize` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rlorTrainerJobs full type">
+
+```text
+{
+  name?: string | null,
+  displayName?: string | null,
+  createTime?: string | null,
+  completedTime?: string | null,
+  dataset?: string | null,
+  evaluationDataset?: string | null,
+  evalAutoCarveout?: boolean | null,
+  state?: string | null,
+  status?: {
+    code?: string | null,
+    message?: string | null
+  } | null,
+  createdBy?: string | null,
+  trainingConfig?: {
+    outputModel?: string | null,
+    baseModel?: string | null,
+    warmStartFrom?: string | null,
+    jinjaTemplate?: string | null,
+    learningRate?: number | null,
+    maxContextLength?: number | null,
+    loraRank?: number | null,
+    epochs?: number | null,
+    batchSize?: number | null,
+    gradientAccumulationSteps?: number | null,
+    learningRateWarmupSteps?: number | null,
+    batchSizeSamples?: number | null,
+    optimizerWeightDecay?: number | null,
+    trainerShardingScheme?: {
+      tensorParallelism?: number | null,
+      pipelineParallelism?: number | null,
+      contextParallelism?: number | null,
+      expertParallelism?: number | null,
+      sequenceParallelism?: boolean | null
+    } | null,
+    loraAlpha?: number | null,
+    loraDropout?: number | null,
+    loraTargetModules?: string[] | null,
+    lrScheduler?: {
+      constant?: {
+      } | null,
+      linear?: {
+        minLrRatio?: number | null,
+        decayRatio?: number | null
+      } | null,
+      cosine?: {
+        minLrRatio?: number | null,
+        decayRatio?: number | null
+      } | null
+    } | null,
+    samplerCheckpointSaveIntervalSteps?: number | null,
+    projectionHeadDim?: number | null,
+    optimizer?: string | null
+  } | null,
+  rewardWeights?: string[] | null,
+  wandbConfig?: {
+    enabled?: boolean | null,
+    apiKey?: string | null,
+    project?: string | null,
+    entity?: string | null,
+    runId?: string | null,
+    url?: string | null
+  } | null,
+  awsS3Config?: {
+    credentialsSecret?: string | null,
+    iamRoleArn?: string | null
+  } | null,
+  azureBlobStorageConfig?: {
+    credentialsSecret?: string | null,
+    managedIdentityClientId?: string | null,
+    tenantId?: string | null
+  } | null,
+  jobProgress?: {
+    percent?: number | null,
+    epoch?: number | null,
+    totalInputRequests?: number | null,
+    totalProcessedRequests?: number | null,
+    successfullyProcessedRequests?: number | null,
+    failedRequests?: number | null,
+    outputRows?: number | null,
+    inputTokens?: number | null,
+    outputTokens?: number | null,
+    cachedInputTokenCount?: number | null,
+    lengthCappedRequests?: number | null
+  } | null,
+  keepAlive?: boolean | null,
+  rolloutDeploymentName?: string | null,
+  lossConfig?: {
+    method?: string | null,
+    klBeta?: number | null,
+    dpo?: {
+      beta?: number | null,
+      refCacheConcurrency?: number | null,
+      refCacheBatchSize?: number | null
+    } | null,
+    orpo?: {
+      lambda?: number | null
+    } | null
+  } | null,
+  nodeCount?: number | null,
+  acceleratorSeconds?: Record<string, string> | null,
+  serviceMode?: boolean | null,
+  hotLoadDeploymentId?: string | null,
+  purpose?: string | null,
+  forwardOnly?: boolean | null,
+  managedBy?: string | null,
+  trainerReplicaCount?: number | null,
+  useReservation?: boolean | null,
+  inactivityTimeout?: string | null,
+  disableInactivityCleanup?: boolean | null,
+  encryptionState?: string | null,
+  trainingShapeVersion?: string | null,
+  reservationTarget?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resume
+
+`reinforcementJobs.resume`
+
+Resume Rlor Trainer Job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireworks.api.reinforcementJobs.resume({ account_id: 'fireworks', rlor_trainer_job_id: 'support-rft' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | The Account Id |
+| `rlor_trainer_job_id` | `string` | Yes | The Rlor Trainer Job Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `displayName` | `string \| null` | No | — |
+| `createTime` | `string \| null` | No | — |
+| `completedTime` | `string \| null` | No | — |
+| `dataset` | `string \| null` | No | The name of the dataset used for training. |
+| `evaluationDataset` | `string \| null` | No | The name of a separate dataset to use for evaluation. |
+| `evalAutoCarveout` | `boolean \| null` | No | Whether to auto-carve the dataset for eval. |
+| `state` | `string \| null` | No | JobState represents the state an asynchronous job can be in. - JOB_STATE_PAUSED: Job is paused, typically due to account suspension or manual intervention. - JOB_STATE_DELETED: Job has been deleted. - JOB_STATE_ARCHIVED: User-facing state for jobs whose row is retained post-delete (e.g. RLOR trainers within the checkpoint retention window). The internal row is still in JOB_STATE_DELETED; the gateway translates it to ARCHIVED on public responses. |
+| `status` | `object \| null` | No | — |
+| `createdBy` | `string \| null` | No | The email address of the user who initiated this fine-tuning job. |
+| `trainingConfig` | `object \| null` | No | — |
+| `rewardWeights` | `string[] \| null` | No | A list of reward metrics to use for training in format of "&lt;reward_name&gt;=&lt;weight&gt;". |
+| `wandbConfig` | `object \| null` | No | WandbConfig is the configuration for the Weights & Biases (wandb) logging which will be used by a training job. |
+| `awsS3Config` | `object \| null` | No | AwsS3Config is the configuration for AWS S3 dataset access which will be used by a training job. |
+| `azureBlobStorageConfig` | `object \| null` | No | AzureBlobStorageConfig is the configuration for Azure Blob Storage dataset access which will be used by a training job. |
+| `jobProgress` | `object \| null` | No | Progress of a job, e.g. RLOR, EVJ, BIJ etc. |
+| `keepAlive` | `boolean \| null` | No | — |
+| `rolloutDeploymentName` | `string \| null` | No | Rollout deployment name associated with this RLOR trainer job. This is optional. If not set, trainer will not trigger weight sync to rollout engine. |
+| `lossConfig` | `object \| null` | No | Loss method + hyperparameters for reinforcement-learning-style fine-tuning (e.g. RFT / RL trainers). For preference jobs (DPO API), the default loss method is GRPO when METHOD_UNSPECIFIED. |
+| `nodeCount` | `number \| null` | No | The number of nodes to use for the fine-tuning job. If not specified, the default is 1. |
+| `acceleratorSeconds` | `Record<string, string> \| null` | No | Accelerator seconds used by the job, keyed by accelerator type (e.g., "NVIDIA_H100_80GB"). Updated periodically. |
+| `serviceMode` | `boolean \| null` | No | — |
+| `hotLoadDeploymentId` | `string \| null` | No | The deployment ID used for hot loading. When set, checkpoints are saved to this deployment's hot load bucket, enabling weight swaps on inference. Only valid for service-mode or keep-alive jobs. |
+| `purpose` | `string \| null` | No | Scheduling purpose for training jobs and deployments. |
+| `forwardOnly` | `boolean \| null` | No | When true, run the trainer in forward-only mode (no backward/optimizer). Used for reference models in GRPO that only need forward passes. |
+| `managedBy` | `string \| null` | No | For managed service use only. Users do not need to set this field. |
+| `trainerReplicaCount` | `number \| null` | No | Data-parallel replica count for service-mode trainers. When unset or 0, defaults to 1. Values greater than 1 launch replicated HSDP training. |
+| `useReservation` | `boolean \| null` | No | Whether to require the account's reservation capacity. Shared trainer capacity is not used. |
+| `inactivityTimeout` | `string \| null` | No | Trainer inactivity timeout. The trainer reports tracked activity, including trainer API operations and active-session heartbeats. If no tracked activity is observed for this duration, the trainer is automatically stopped. When unset or 0, defaults to 60 minutes. Values above 3 hours are rejected. |
+| `disableInactivityCleanup` | `boolean \| null` | No | Disable trainer inactivity cleanup. Only supported for trainers created under the fireworks account. Existing trainers may still return this value. |
+| `encryptionState` | `string \| null` | No | EncryptionState records how a resource's customer-data artifacts are stored. Readers use the recorded state rather than the account's current key configuration, so legacy and encrypted resources can coexist. A plaintext resource may move to an encrypted state only after its ciphertext is complete. - ENCRYPTION_STATE_UNSPECIFIED: Unstamped legacy rows. Treated as PLAINTEXT until explicitly backfilled. - ENCRYPTION_STATE_PLAINTEXT: Customer-data artifacts are stored as plaintext. - ENCRYPTION_STATE_CMEK: Artifacts are client-side encrypted with a DEK wrapped by the customer's key. - ENCRYPTION_STATE_FIREWORKS_MANAGED: Artifacts are client-side encrypted with a DEK wrapped by a Fireworks key. |
+| `trainingShapeVersion` | `string \| null` | No | The resolved training shape version selected at creation time. Empty for legacy and non-service-mode jobs that did not resolve a training shape. |
+| `reservationTarget` | `string \| null` | No | If specified, this job will consume from the specified reservation. If not specified, the job consumes non-targeted reservations or uses the on-demand pool. |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trainingConfig full type">
+
+```text
+{
+  outputModel?: string | null,
+  baseModel?: string | null,
+  warmStartFrom?: string | null,
+  jinjaTemplate?: string | null,
+  learningRate?: number | null,
+  maxContextLength?: number | null,
+  loraRank?: number | null,
+  epochs?: number | null,
+  batchSize?: number | null,
+  gradientAccumulationSteps?: number | null,
+  learningRateWarmupSteps?: number | null,
+  batchSizeSamples?: number | null,
+  optimizerWeightDecay?: number | null,
+  trainerShardingScheme?: {
+    tensorParallelism?: number | null,
+    pipelineParallelism?: number | null,
+    contextParallelism?: number | null,
+    expertParallelism?: number | null,
+    sequenceParallelism?: boolean | null
+  } | null,
+  loraAlpha?: number | null,
+  loraDropout?: number | null,
+  loraTargetModules?: string[] | null,
+  lrScheduler?: {
+    constant?: {
+    } | null,
+    linear?: {
+      minLrRatio?: number | null,
+      decayRatio?: number | null
+    } | null,
+    cosine?: {
+      minLrRatio?: number | null,
+      decayRatio?: number | null
+    } | null
+  } | null,
+  samplerCheckpointSaveIntervalSteps?: number | null,
+  projectionHeadDim?: number | null,
+  optimizer?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="wandbConfig full type">
+
+```text
+{
+  enabled?: boolean | null,
+  apiKey?: string | null,
+  project?: string | null,
+  entity?: string | null,
+  runId?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="awsS3Config full type">
+
+```text
+{
+  credentialsSecret?: string | null,
+  iamRoleArn?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="azureBlobStorageConfig full type">
+
+```text
+{
+  credentialsSecret?: string | null,
+  managedIdentityClientId?: string | null,
+  tenantId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jobProgress full type">
+
+```text
+{
+  percent?: number | null,
+  epoch?: number | null,
+  totalInputRequests?: number | null,
+  totalProcessedRequests?: number | null,
+  successfullyProcessedRequests?: number | null,
+  failedRequests?: number | null,
+  outputRows?: number | null,
+  inputTokens?: number | null,
+  outputTokens?: number | null,
+  cachedInputTokenCount?: number | null,
+  lengthCappedRequests?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lossConfig full type">
+
+```text
+{
+  method?: string | null,
+  klBeta?: number | null,
+  dpo?: {
+    beta?: number | null,
+    refCacheConcurrency?: number | null,
+    refCacheBatchSize?: number | null
+  } | null,
+  orpo?: {
+    lambda?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

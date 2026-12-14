@@ -1,0 +1,473 @@
+---
+title: "Pinterest API: Customer Lists"
+sidebarTitle: "Customer Lists"
+description: "Pinterest API reference for Customer Lists: 7 `pinterest.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pinterest API reference](/plugins/pinterest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customerLists.create`
+
+Create a customer list from your records (hashed or plain-text email addresses, or hashed MAIDs or IDFAs). A customer list is one of the four types of Pinterest audiences: for more information, see Audience targeting or the Audiences section of the ads management guide. Please review our requirements for what type of information is allowed when uploading a customer list.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.customerLists.create({ ad_account_id: '549755885175', name: 'Summer collection' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | — |
+| `is_nca` | `boolean` | No | Whether the list was uploaded for new customer acquisition (expanded matching). Immutable after creation. |
+| `list_type` | `EMAIL \| IDFA \| MAID \| LR_ID \| DLX_ID \| HASHED_PINNER_ID` | No | Type of customer list (e.g., EMAIL, IDFA, MAID). |
+| `name` | `string` | Yes | Customer list name. |
+| `records` | `string` | No | Records list. Can be any combination of emails, MAIDs, or IDFAs. Emails must be lowercase and can be plain text or hashed using SHA1, SHA256, or MD5. MAIDs and IDFAs must be hashed with SHA1, SHA256, or MD5. Provide exactly one of `records` or `records_v2`. |
+| `records_v2` | `object[]` | No | [**Restricted**](/docs/getting-started/using-beta-and-restricted-features/) Multi-field record format. Array of objects with optional `email`, `maid`, `ip_address`, `user_agent`, `external_id`, `hashed_pinner_id`, `hashed_phone_number`, and `liveramp_envelope` per row. Provide exactly one of `records` or `records_v2`. This parameter is supported only if `is_nca` is set to `true`. |
+
+<AccordionGroup>
+<Accordion title="records_v2 full type">
+
+```text
+{
+  email?: string,
+  external_id?: string,
+  hashed_phone_number?: string,
+  hashed_pinner_id?: string,
+  ip_address?: string,
+  liveramp_envelope?: string,
+  maid?: string,
+  user_agent?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string \| null` | No | Associated ad account ID. |
+| `created_time` | `number \| null` | No | Creation time. Unix timestamp in seconds. |
+| `exceptions` | `object \| null` | No | Customer list errors. |
+| `id` | `string \| null` | No | Customer list ID. |
+| `is_nca` | `boolean \| null` | No | Whether the list was uploaded for new customer acquisition (expanded matching). Immutable after creation. |
+| `name` | `string \| null` | No | Customer list name. |
+| `num_batches` | `number \| null` | No | Total number of list updates. List creation counts as one batch. Each [Append](/docs/redoc/#operation/ads_v3_customer_list_add_handler_PUT) or [Remove API](/docs/redoc/#operation/ads_v3_customer_list_remove_handler_PUT) call counts as another. List creation via the **Ads Manager** UI could result in more than one batch since the UI breaks up large lists. |
+| `num_removed_user_records` | `number \| null` | No | Number of removed user records. In a [Remove API](/docs/redoc/#operation/ads_v3_customer_list_remove_handler_PUT) call, this counter increases even if the user is not found in the list. |
+| `num_uploaded_user_records` | `number \| null` | No | Number of uploaded user records. In an [Append API](/docs/redoc/#operation/ads_v3_customer_list_add_handler_PUT) call, this counter increases even if the uploaded user is already in the list. |
+| `status` | `string \| null` | No | Customer list status. `TOO_SMALL` means the list has fewer than 100 Pinterest users. |
+| `type` | `string \| null` | No | Always `customerlist`. |
+| `updated_time` | `number \| null` | No | Last update time. Unix timestamp in seconds. |
+
+<AccordionGroup>
+<Accordion title="exceptions full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createUpload
+
+`customerLists.createUpload`
+
+Create a customer list upload request for multipart S3 upload. Note: Each part must be at least 5mb; however the last part can be any size greater than 0. Clients with smaller files can request a single part count. This minimal part size restriction is defined by the AWS S3 API. Please review the update customer list endpoint documentation for additional information.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.customerLists.createUpload({
+	ad_account_id: '549755885175',
+	customer_list_id: '5497558859876',
+	operation: 'ADD',
+	total_parts: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | — |
+| `customer_list_id` | `string` | Yes | Customer list ID. |
+| `operation` | `ADD \| REMOVE` | Yes | User list operation type (add or remove) |
+| `total_parts` | `number` | Yes | Number of parts to upload the file in. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_list_upload` | `object \| null` | No | The Customer List Upload created. |
+| `s3_multipart_upload_data` | `object \| null` | No | Pre-signed upload URLs corresponding to each part of the upload. |
+
+<AccordionGroup>
+<Accordion title="customer_list_upload full type">
+
+```text
+{
+  ad_account_id?: string | null,
+  creation_time?: number | null,
+  customer_list_id?: string | null,
+  error_counts?: {
+    count?: number | null,
+    error_code?: number | null,
+    message?: string | null
+  }[] | null | null,
+  id?: string | null,
+  operation?: string | null,
+  record_counts?: {
+    invalid?: number | null,
+    processed?: number | null,
+    valid?: number | null
+  } | null,
+  state?: string | null,
+  updated_time?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="s3_multipart_upload_data full type">
+
+```text
+{
+  file_parts?: {
+    part_number?: number | null,
+    presigned_url?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`customerLists.get`
+
+Gets a specific customer list given the customer list ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.customerLists.get({ ad_account_id: '549755885175', customer_list_id: '5497558859876' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | — |
+| `customer_list_id` | `string` | Yes | Customer list ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string \| null` | No | Associated ad account ID. |
+| `created_time` | `number \| null` | No | Creation time. Unix timestamp in seconds. |
+| `exceptions` | `object \| null` | No | Customer list errors. |
+| `id` | `string \| null` | No | Customer list ID. |
+| `is_nca` | `boolean \| null` | No | Whether the list was uploaded for new customer acquisition (expanded matching). Immutable after creation. |
+| `name` | `string \| null` | No | Customer list name. |
+| `num_batches` | `number \| null` | No | Total number of list updates. List creation counts as one batch. Each [Append](/docs/redoc/#operation/ads_v3_customer_list_add_handler_PUT) or [Remove API](/docs/redoc/#operation/ads_v3_customer_list_remove_handler_PUT) call counts as another. List creation via the **Ads Manager** UI could result in more than one batch since the UI breaks up large lists. |
+| `num_removed_user_records` | `number \| null` | No | Number of removed user records. In a [Remove API](/docs/redoc/#operation/ads_v3_customer_list_remove_handler_PUT) call, this counter increases even if the user is not found in the list. |
+| `num_uploaded_user_records` | `number \| null` | No | Number of uploaded user records. In an [Append API](/docs/redoc/#operation/ads_v3_customer_list_add_handler_PUT) call, this counter increases even if the uploaded user is already in the list. |
+| `status` | `string \| null` | No | Customer list status. `TOO_SMALL` means the list has fewer than 100 Pinterest users. |
+| `type` | `string \| null` | No | Always `customerlist`. |
+| `updated_time` | `number \| null` | No | Last update time. Unix timestamp in seconds. |
+
+<AccordionGroup>
+<Accordion title="exceptions full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUpload
+
+`customerLists.getUpload`
+
+Get the metadata for a given upload by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.customerLists.getUpload({ ad_account_id: '549755885175', customer_list_id: '5497558859876', customer_list_upload_id: '5497558860001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | — |
+| `customer_list_id` | `string` | Yes | Customer list ID. |
+| `customer_list_upload_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string \| null` | No | Advertiser ID. |
+| `creation_time` | `number \| null` | No | Customer List Upload creation_time. Epoch (seconds). |
+| `customer_list_id` | `string \| null` | No | ID of the customer list associated with this upload. |
+| `error_counts` | `object[] \| null` | No | Error counts by error code |
+| `id` | `string \| null` | No | Customer List Upload ID. |
+| `operation` | `string \| null` | No | User list operation type (add or remove) |
+| `record_counts` | `object \| null` | No | Record processing counts |
+| `state` | `string \| null` | No | Workload processing state |
+| `updated_time` | `number \| null` | No | Customer List Upload updated_time. Epoch (seconds). |
+
+<AccordionGroup>
+<Accordion title="error_counts full type">
+
+```text
+{
+  count?: number | null,
+  error_code?: number | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="record_counts full type">
+
+```text
+{
+  invalid?: number | null,
+  processed?: number | null,
+  valid?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customerLists.list`
+
+Get a set of customer lists including id and name based on the filters provided. (Customer lists are a type of audience.) For more information, see Audience targeting or the Audiences section of the ads management guide.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.customerLists.list({ ad_account_id: '549755885175' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | — |
+| `bookmark` | `string` | No | Cursor used to fetch the next page of items |
+| `page_size` | `number` | No | Maximum number of items to include in a single page. See documentation on [Pagination](/docs/reference/pagination/) for more information. |
+| `order` | `ASCENDING \| DESCENDING` | No | — |
+| `exclude_nca` | `boolean` | No | When true, excludes customer lists uploaded for new customer acquisition (expanded matching) from the result. Defaults to false (include all). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  ad_account_id?: string | null,
+  created_time?: number | null,
+  exceptions?: {
+  } | null,
+  id?: string | null,
+  is_nca?: boolean | null,
+  name?: string | null,
+  num_batches?: number | null,
+  num_removed_user_records?: number | null,
+  num_uploaded_user_records?: number | null,
+  status?: string | null,
+  type?: string | null,
+  updated_time?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runUpload
+
+`customerLists.runUpload`
+
+Starts processing a customer list upload (adding or removing records) and returns its state with record and error counts. The call takes no body.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.customerLists.runUpload({ ad_account_id: '549755885175', customer_list_id: '5497558859876', customer_list_upload_id: '5497558860001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | — |
+| `customer_list_id` | `string` | Yes | Customer list ID. |
+| `customer_list_upload_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string \| null` | No | Advertiser ID. |
+| `creation_time` | `number \| null` | No | Customer List Upload creation_time. Epoch (seconds). |
+| `customer_list_id` | `string \| null` | No | ID of the customer list associated with this upload. |
+| `error_counts` | `object[] \| null` | No | Error counts by error code |
+| `id` | `string \| null` | No | Customer List Upload ID. |
+| `operation` | `string \| null` | No | User list operation type (add or remove) |
+| `record_counts` | `object \| null` | No | Record processing counts |
+| `state` | `string \| null` | No | Workload processing state |
+| `updated_time` | `number \| null` | No | Customer List Upload updated_time. Epoch (seconds). |
+
+<AccordionGroup>
+<Accordion title="error_counts full type">
+
+```text
+{
+  count?: number | null,
+  error_code?: number | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="record_counts full type">
+
+```text
+{
+  invalid?: number | null,
+  processed?: number | null,
+  valid?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customerLists.update`
+
+Append or remove records to/from an existing customer list. (A customer list is one of the four types of Pinterest audiences.) When you add records to an existing customer list, the system scans the additions for existing Pinterest accounts; those are the records that will be added to your "CUSTOMER_LIST" audience. Your original list of records to add will be deleted when the matching process is complete.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.customerLists.update({ ad_account_id: '549755885175', customer_list_id: '5497558859876', operation_type: 'ADD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | — |
+| `customer_list_id` | `string` | Yes | Customer list ID. |
+| `operation_type` | `ADD \| REMOVE` | Yes | Customer list update operation type (add or remove). Only valid in update request body. |
+| `records` | `string` | No | Records list. Can be any combination of emails, MAIDs, or IDFAs. Emails must be lowercase and can be plain text or hashed using SHA1, SHA256, or MD5. MAIDs and IDFAs must be hashed with SHA1, SHA256, or MD5. Provide exactly one of `records` or `records_v2`. |
+| `records_v2` | `object[]` | No | [**Restricted**](/docs/getting-started/using-beta-and-restricted-features/) Multi-field record format. Array of objects with optional `email`, `maid`, `ip_address`, `user_agent`, `external_id`, `hashed_pinner_id`, `hashed_phone_number`, and `liveramp_envelope` per row. Provide exactly one of `records` or `records_v2`. This parameter is supported only if `is_nca` is set to `true`. |
+
+<AccordionGroup>
+<Accordion title="records_v2 full type">
+
+```text
+{
+  email?: string,
+  external_id?: string,
+  hashed_phone_number?: string,
+  hashed_pinner_id?: string,
+  ip_address?: string,
+  liveramp_envelope?: string,
+  maid?: string,
+  user_agent?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string \| null` | No | Associated ad account ID. |
+| `created_time` | `number \| null` | No | Creation time. Unix timestamp in seconds. |
+| `exceptions` | `object \| null` | No | Customer list errors. |
+| `id` | `string \| null` | No | Customer list ID. |
+| `is_nca` | `boolean \| null` | No | Whether the list was uploaded for new customer acquisition (expanded matching). Immutable after creation. |
+| `name` | `string \| null` | No | Customer list name. |
+| `num_batches` | `number \| null` | No | Total number of list updates. List creation counts as one batch. Each [Append](/docs/redoc/#operation/ads_v3_customer_list_add_handler_PUT) or [Remove API](/docs/redoc/#operation/ads_v3_customer_list_remove_handler_PUT) call counts as another. List creation via the **Ads Manager** UI could result in more than one batch since the UI breaks up large lists. |
+| `num_removed_user_records` | `number \| null` | No | Number of removed user records. In a [Remove API](/docs/redoc/#operation/ads_v3_customer_list_remove_handler_PUT) call, this counter increases even if the user is not found in the list. |
+| `num_uploaded_user_records` | `number \| null` | No | Number of uploaded user records. In an [Append API](/docs/redoc/#operation/ads_v3_customer_list_add_handler_PUT) call, this counter increases even if the uploaded user is already in the list. |
+| `status` | `string \| null` | No | Customer list status. `TOO_SMALL` means the list has fewer than 100 Pinterest users. |
+| `type` | `string \| null` | No | Always `customerlist`. |
+| `updated_time` | `number \| null` | No | Last update time. Unix timestamp in seconds. |
+
+<AccordionGroup>
+<Accordion title="exceptions full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

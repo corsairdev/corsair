@@ -1,0 +1,840 @@
+---
+title: "Frame.io API: Files"
+sidebarTitle: "Files"
+description: "Frame.io API reference for Files: 11 `frameio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Frame.io API reference](/plugins/frameio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkCopy
+
+`files.bulkCopy`
+
+Copy a set of files to a single destination folder. Between 1 and 100 file IDs may be provided. Rate Limits: 60 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `write`
+
+```ts
+await corsair.frameio.api.files.bulkCopy({
+	data: {
+		file_ids: ['9fc61836-68bd-46a8-915d-6045d5051210', '88d1cafa-5e4c-42c0-882e-aad55ebb5e6e'],
+		parent_id: 'efbdf5a0-37cf-470f-a0c2-337bb0e81e75',
+	},
+	account_id: 'cdec4fe2-59aa-4760-97db-3f891b60007a',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `copy_metadata` | `boolean` | No | Whether to copy metadata values along with the files |
+| `copy_comments` | `none \| internal \| public \| all` | No | Which comments to copy along with the files |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  file_ids: string[],
+  parent_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  file?: {
+    id?: string & string | null,
+    name?: string & string | null,
+    adobe_id?: string | null | null,
+    created_at?: string | null,
+    parent_id?: string | null | null,
+    project_id?: string | null,
+    type?: string | null,
+    updated_at?: string | null,
+    view_url?: string | null,
+    adobe_version_id?: string | null | null,
+    file_size?: number | null,
+    media_type?: string | null | null,
+    status?: string | null
+  } | null,
+  source_file_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bulkMove
+
+`files.bulkMove`
+
+Move a set of files to a single destination folder. Between 1 and 100 file IDs may be provided. Rate Limits: 60 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `write`
+
+```ts
+await corsair.frameio.api.files.bulkMove({
+	data: {
+		file_ids: ['9fc61836-68bd-46a8-915d-6045d5051210', '88d1cafa-5e4c-42c0-882e-aad55ebb5e6e'],
+		parent_id: 'efbdf5a0-37cf-470f-a0c2-337bb0e81e75',
+	},
+	account_id: '666758b3-5c3f-4a56-8f35-117eddca5dcb',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  file_ids: string[],
+  parent_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string & string | null,
+  name?: string & string | null,
+  adobe_id?: string | null | null,
+  created_at?: string | null,
+  parent_id?: string | null | null,
+  project_id?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  view_url?: string | null,
+  adobe_version_id?: string | null | null,
+  file_size?: number | null,
+  media_type?: string | null | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## copy
+
+`files.copy`
+
+Copy file. Rate Limits: 100 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `write`
+
+```ts
+await corsair.frameio.api.files.copy({
+	data: { parent_id: '2e426fe0-f965-4594-8b2b-b4dff1dc00ec' },
+	account_id: 'e0ffcaff-b941-4bb3-8d7d-35de9c3fdc14',
+	file_id: '1cc6bc60-46f7-4a3f-a646-5941300dc8ee',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `file_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `copy_metadata` | `boolean` | No | Whether to copy metadata values along with the file |
+| `copy_comments` | `none \| internal \| public \| all` | No | Which comments to copy along with the file |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  parent_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string & string | null,
+  name?: string & string | null,
+  adobe_id?: string | null | null,
+  created_at?: string | null,
+  parent_id?: string | null | null,
+  project_id?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  view_url?: string | null,
+  adobe_version_id?: string | null | null,
+  file_size?: number | null,
+  media_type?: string | null | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createRemoteUpload
+
+`files.createRemoteUpload`
+
+Create new file under parent folder through remote upload. Rate Limits: 5 calls per 1 second(s) per account_user This asynchronously imports media into the workspace and uses the account’s storage allowance.
+
+**Risk:** `write`
+
+```ts
+await corsair.frameio.api.files.createRemoteUpload({
+	data: { name: 'asset.png', source_url: 'https://upload.wikimedia.org/wikipedia/commons/e/e1/White_Pixel_1x1.png' },
+	account_id: '340d4263-392a-4203-9300-85ea9e9f1088',
+	folder_id: '3d13e79c-b31b-4df4-a381-30a6dea6dd8d',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `folder_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name: string,
+  source_url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `links` | `object \| null` | No | Link to asset operation status |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string & string | null,
+  name?: string & string | null,
+  adobe_id?: string | null | null,
+  created_at?: string | null,
+  parent_id?: string | null | null,
+  project_id?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  view_url?: string | null,
+  adobe_version_id?: string | null | null,
+  file_size?: number | null,
+  media_type?: string | null | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`files.delete`
+
+Delete file by ID. Rate Limits: 100 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frameio.api.files.delete({ account_id: '7a9c2e97-fc20-485b-9d81-18a7e1361bd0', file_id: 'fdbfc3ef-cd7d-4cab-8579-339383b378a4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `file_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Frameio accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`files.get`
+
+Show file details. Use the `include` query parameter to selectively include additional properties in the response. Note: if you include `media_links.original` and the user does not have permission to download the file then this endpoint will respond with a `403 Forbidden` error. If the content is inaccessible because watermarking is required for this user and isn't supported by the requested media_links, then the request will succeed but the unsupported media links will be set to null. Similarly, if a requested transcode link does not exist for a particular file (e.g. including `media_links.video_h264_180` on a static image file) or transoding process hasn't completed (i.e. the file's `status` is "uploaded" rather than "transcoded"), then the link will also be set to null in the response payload. In short, the client must handle null media links gracefully. Rate Limits: 10 calls per 1 second(s) per account_user.
+
+**Risk:** `read`
+
+```ts
+await corsair.frameio.api.files.get({ account_id: '12ed0331-87c1-4fc8-aa65-a65f018418bf', file_id: '2f9dbd39-a2b5-4c7b-bec5-f2fd52917262' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `file_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `include` | `parent \| media_links.original \| media_links.thumbnail \| media_links.thumbnail_high_quality \| media_links.video_h264_180 \| media_links.high_quality \| media_links.efficient \| media_links.scrub_sheet \| media_links.hls_manifest \| creator \| project \| metadata` | No | Supported include query parameter values for showing a single file |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  adobe_version_id?: string | null | null,
+  file_size?: number | null,
+  id?: string & string | null,
+  media_links?: {
+    efficient?: any | null,
+    high_quality?: any | null,
+    hls_manifest?: any | null,
+    original?: any | null,
+    scrub_sheet?: any | null,
+    thumbnail?: any | null,
+    thumbnail_high_quality?: any | null,
+    video_h264_180?: any | null
+  } | null,
+  media_type?: string | null | null,
+  name?: string & string | null,
+  parent?: {
+    adobe_id?: string | null | null,
+    created_at?: string | null,
+    id?: string | null,
+    name?: string | null,
+    parent_id?: string | null | null,
+    project_id?: string | null,
+    type?: string | null,
+    updated_at?: string | null,
+    view_url?: string | null,
+    cover_file_id?: string | null | null,
+    restricted?: boolean | null
+  } | {
+    head_version?: any | null,
+    id?: string & string | null,
+    name?: string & string | null,
+    parent_id?: (string | null)& (string | null) | null,
+    adobe_id?: string | null | null,
+    created_at?: string | null,
+    project_id?: string | null,
+    type?: string | null,
+    updated_at?: string | null,
+    view_url?: string | null
+  } | null | null,
+  status?: string | null,
+  adobe_id?: string | null | null,
+  created_at?: string | null,
+  creator?: {
+    active?: boolean | null | null,
+    adobe_user_id?: string | null | null,
+    avatar_url?: string | null | null,
+    email?: string | null,
+    id?: string | null | null,
+    name?: string | null | null
+  } | null,
+  metadata?: (any | any | any | any | any | any | any | any | any)[] | null,
+  parent_id?: string | null | null,
+  project?: {
+    adobe_id?: string | null | null,
+    created_at?: string | null,
+    id?: string | null,
+    image?: string | null | null,
+    name?: string | null,
+    restricted?: boolean | null,
+    root_folder_id?: string | null,
+    status?: string | null,
+    storage?: number | null,
+    updated_at?: string | null,
+    view_url?: string | null,
+    workspace_id?: string | null,
+    description?: string | null | null,
+    owner?: any | null
+  } | null,
+  project_id?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  view_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUploadStatus
+
+`files.getUploadStatus`
+
+Show file upload status details. Rate Limits: 5 calls per 1 second(s) per account_user.
+
+**Risk:** `read`
+
+```ts
+await corsair.frameio.api.files.getUploadStatus({ account_id: '9292564a-9e9b-480e-a6a3-b57072dd9989', file_id: 'a4af4c7a-136b-4092-9f86-5d1c6e814250' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `file_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  filetype?: string | null,
+  id?: string | null,
+  upload_complete?: boolean | null,
+  upload_completed_at?: string | null | null,
+  upload_failed?: boolean | null,
+  uploaded_at?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importFromCloud
+
+`files.importFromCloud`
+
+Import a file from a storage location configured on the account. Rate Limits: 5 calls per 1 second(s) per account_user This asynchronously imports media into the workspace and uses the account’s storage allowance.
+
+**Risk:** `write`
+
+```ts
+await corsair.frameio.api.files.importFromCloud({
+	data: { key: 'uploads/08091b0f-a541-42f5-a059-5e8c4afecc12/original.png', name: 'asset.png', storage_location: '123e4567-e89b-12d3-a456-426614174000' },
+	account_id: 'a55cf9d3-36e6-4d8b-85d4-367741d8d675',
+	folder_id: 'b9d7d5f4-5466-4ff4-a626-ae81783f3ddb',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `folder_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key: string,
+  name: string,
+  storage_location: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string & string | null,
+  name?: string & string | null,
+  adobe_id?: string | null | null,
+  created_at?: string | null,
+  parent_id?: string | null | null,
+  project_id?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  view_url?: string | null,
+  adobe_version_id?: string | null | null,
+  file_size?: number | null,
+  media_type?: string | null | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`files.list`
+
+List files in a given folder. Rate Limits: 5 calls per 1 second(s) per account_user.
+
+**Risk:** `read`
+
+```ts
+await corsair.frameio.api.files.list({ account_id: 'cee0d709-556c-4bb6-860c-415b22698da1', folder_id: 'a5630b85-e4f0-4359-a0be-d048fc5df51f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `folder_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `include` | `media_links.original \| media_links.thumbnail \| media_links.thumbnail_high_quality \| media_links.video_h264_180 \| media_links.high_quality \| media_links.efficient \| media_links.scrub_sheet \| media_links.hls_manifest \| creator \| project \| metadata` | No | Supported include query parameter values for endpoints that return files with media links |
+| `sort` | `name_asc \| created_at_asc \| updated_at_asc \| file_size_asc \| name_desc \| created_at_desc \| updated_at_desc \| file_size_desc` | No | Sort files by query params |
+| `after` | `string \| null` | No | Opaque Cursor query param for requests returning paginated results. &lt;br/&gt; NOTE: this value is auto-generated and included as part of links from a previous response. It is not intended to be human readable. |
+| `page_size` | `number` | No | Page size query param for asset list requests |
+| `include_total_count` | `boolean` | No | Page query param to include the count of all entities |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Assets |
+| `links` | `object \| null` | No | Links to paginated data |
+| `total_count` | `number \| null \| null` | No | Total count |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    adobe_version_id?: string | null | null,
+    file_size?: number | null,
+    id?: string & string | null,
+    media_links?: any | null,
+    media_type?: string | null | null,
+    name?: string & string | null,
+    parent?: any | any | null | null,
+    status?: string | null,
+    adobe_id?: string | null | null,
+    created_at?: string | null,
+    creator?: any | null,
+    metadata?: any[] | null,
+    parent_id?: string | null | null,
+    project?: any | null,
+    project_id?: string | null,
+    type?: string | null,
+    updated_at?: string | null,
+    view_url?: string | null
+  } | {
+    cover_file_id?: string | null | null,
+    id?: string & string | null,
+    name?: string & string | null,
+    parent_id?: (string | null)& (string | null) | null,
+    restricted?: boolean | null,
+    adobe_id?: string | null | null,
+    created_at?: string | null,
+    creator?: any | null,
+    metadata?: any[] | null,
+    project?: any | null,
+    project_id?: string | null,
+    type?: string | null,
+    updated_at?: string | null,
+    view_url?: string | null
+  } | {
+    head_version?: {
+      adobe_version_id?: string | null | null,
+      file_size?: number | null,
+      id?: string & string | null,
+      media_links?: any | null,
+      media_type?: string | null | null,
+      name?: string & string | null,
+      parent?: any | any | null | null,
+      status?: string | null,
+      adobe_id?: string | null | null,
+      created_at?: string | null,
+      creator?: any | null,
+      metadata?: any[] | null,
+      parent_id?: string | null | null,
+      project?: any | null,
+      project_id?: string | null,
+      type?: string | null,
+      updated_at?: string | null,
+      view_url?: string | null
+    } | null | null,
+    id?: string & string | null,
+    name?: string & string | null,
+    parent_id?: (string | null)& (string | null) | null,
+    adobe_id?: string | null | null,
+    created_at?: string | null,
+    creator?: any | null,
+    metadata?: any[] | null,
+    project?: any | null,
+    project_id?: string | null,
+    type?: string | null,
+    updated_at?: string | null,
+    view_url?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`files.move`
+
+Move file to a folder or version_stack. Rate Limits: 100 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `write`
+
+```ts
+await corsair.frameio.api.files.move({
+	data: { parent_id: '2e426fe0-f965-4594-8b2b-b4dff1dc00ec' },
+	account_id: '045c6750-6e07-49cd-8d81-3335dca1592e',
+	file_id: '80f14525-cc4e-48a5-9888-a860ad55453e',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `file_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  parent_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string & string | null,
+  name?: string & string | null,
+  adobe_id?: string | null | null,
+  created_at?: string | null,
+  parent_id?: string | null | null,
+  project_id?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  view_url?: string | null,
+  adobe_version_id?: string | null | null,
+  file_size?: number | null,
+  media_type?: string | null | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`files.update`
+
+Update file details. Rate Limits: 100 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `write`
+
+```ts
+await corsair.frameio.api.files.update({
+	data: { name: 'asset.png' },
+	account_id: 'fa7cae7d-c4ba-40cd-b2cc-1762bc41dd64',
+	file_id: '0ec747cd-dab9-427d-b473-7f0567e2af85',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `file_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string & string | null,
+  name?: string & string | null,
+  adobe_id?: string | null | null,
+  created_at?: string | null,
+  parent_id?: string | null | null,
+  project_id?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  view_url?: string | null,
+  adobe_version_id?: string | null | null,
+  file_size?: number | null,
+  media_type?: string | null | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

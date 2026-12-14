@@ -1,0 +1,158 @@
+---
+title: "Sentry API: Users"
+sidebarTitle: "Users"
+description: "Sentry API reference for Users: 1 `sentry.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Sentry API reference](/plugins/sentry/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`users.get`
+
+Retrieve a User's Details. Return the authenticated user's account details, including email addresses, two-factor authenticators, SSO identities and preferences. Use `me` as the `user_id`. Any personal auth token or OAuth application token can call this endpoint for its own user, and no scope is required.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.users.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The ID of the user, or `me` for the authenticated user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identities` | `object[] \| null` | No | SSO identities of the user. Only included for the requesting user, unless the request has active superuser or staff access |
+| `avatar` | `object \| null` | No | User avatar |
+| `authenticators` | `object[] \| null` | No | Two-factor authenticators of the user, without backup methods such as recovery codes |
+| `canReset2fa` | `boolean \| null` | No | Whether the organization can reset the user's two-factor authentication. True only if the user is a member of exactly one active organization |
+| `id` | `string \| null` | No | User ID |
+| `name` | `string \| null` | No | Display name: the user's name, or their email or username if no name is set |
+| `username` | `string \| null` | No | Username |
+| `email` | `string \| null` | No | Primary email address |
+| `avatarUrl` | `string \| null` | No | Gravatar URL for the primary email address |
+| `isActive` | `boolean \| null` | No | Whether the account is active |
+| `isSuspended` | `boolean \| null` | No | Whether the account is suspended. Suspended users can't sign in |
+| `hasPasswordAuth` | `boolean \| null` | No | Whether the user has a password set |
+| `isManaged` | `boolean \| null` | No | Whether the account is managed, which stops the user from changing their username, password and similar details |
+| `dateJoined` | `string \| null` | No | When the account was created |
+| `lastLogin` | `string \| null \| null` | No | When the user last signed in, or null |
+| `has2fa` | `boolean \| null` | No | Whether the user has two-factor authentication enabled |
+| `lastActive` | `string \| null \| null` | No | When the user was last active, or null |
+| `isSuperuser` | `boolean \| null` | No | Whether the user is a superuser |
+| `isStaff` | `boolean \| null` | No | Whether the user has staff status |
+| `experiments` | `object \| null` | No | Deprecated. Always an empty object |
+| `emails` | `object[] \| null` | No | Email addresses of the user. Only included for the requesting user or superusers; empty otherwise |
+| `permissions` | `(string \| null)[] \| null` | No | Sentry staff permissions granted to the user, such as users.admin. Empty for most users |
+| `options` | `object \| null` | No | The user's preferences. Only included for the requesting user |
+| `flags` | `object \| null` | No | Account flags. Only included for the requesting user |
+
+<AccordionGroup>
+<Accordion title="identities full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: string | null,
+    organization?: {
+      slug?: string | null,
+      name?: string | null
+    } | null,
+    provider?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    dateVerified?: string | null,
+    dateSynced?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="avatar full type">
+
+```text
+{
+  avatarType?: letter_avatar | upload | gravatar | string | null,
+  avatarUuid?: string | null | null,
+  avatarUrl?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="authenticators full type">
+
+```text
+(
+  {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    dateCreated?: string | null,
+    dateUsed?: string | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="experiments full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="emails full type">
+
+```text
+(
+  {
+    id?: string | null,
+    email?: string | null,
+    is_verified?: boolean | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  theme?: string | null,
+  language?: string | null,
+  stacktraceOrder?: -1 | 1 | 2 | null,
+  defaultIssueEvent?: string | null,
+  timezone?: string | null,
+  clock24Hours?: boolean | null,
+  prefersIssueDetailsStreamlinedUI?: boolean | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="flags full type">
+
+```text
+{
+  newsletter_consent_prompt?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

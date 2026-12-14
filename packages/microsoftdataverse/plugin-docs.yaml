@@ -1,0 +1,108 @@
+# Display copy for the generated docs and the catalog, plus one call example
+# per operation. Values follow the requests in Microsoft's Dataverse Web API
+# documentation (learn.microsoft.com/power-apps/developer/data-platform/webapi).
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Microsoft Dataverse
+domain: dynamics.microsoft.com
+category: crm
+description: "Query, create, update and delete rows in any Dataverse table (Dynamics 365 Sales, Customer Service, Field Service and Power Apps data), run FetchXML, Dataverse search, functions and actions, work with file columns and read table metadata (35 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  Dataverse is the database behind Dynamics 365 and Power Apps. Every account names its environment: store its **environment URL** (`https://<org>.crm<region>.dynamics.com`, from the Power Platform admin center: Environments > your environment > Environment URL) as `environment_url`. Each tenant calls its own environment; the plugin's `environmentUrl` option is the default tenant's. Environments in Microsoft's commercial cloud and GCC (`crm9`) are supported; GCC High, DoD and China sign in at other Microsoft hosts and are not, and neither is Dynamics 365 on-premises.
+
+  Sign-in is through Microsoft Entra ID, in one of two ways:
+
+  - **Server-to-server** (`api_key`, the default): register an app in Microsoft Entra ID, create a client secret, and add the app as an **application user** in the environment (Power Platform admin center > Users > App users) with a security role. Store the secret as `api_key`, the app's `client_id`, and your Entra tenant id as `directory_id`. The plugin requests a token with the client credentials grant (scope `<environment-url>/.default`) and keeps it until five minutes before it expires (about an hour). The calls run as that application user.
+  - **Delegated** (`oauth_2`): an app registration with the **Dynamics CRM > user_impersonation** permission ("Access Common Data Service as organization users") and a redirect URI. The sign-in link asks for that permission on the Global Discovery Service (the link is the same for every environment); before the first call the plugin trades the refresh token for a token for the account's own environment (`<environment-url>/user_impersonation`), and every refresh after that asks for the same. The calls run as the signed-in user, with their security roles.
+
+  The record operations take any table by its **entity set name**, the plural name in Web API URLs (`accounts`, `contacts`, `incidents`, `contoso_projects`): tables.list returns each table's `EntitySetName`, columns.list its columns, relationships.list its navigation properties and columns.listOptions the numbers behind choice columns. Lookups come back as `_<column>_value`; set them with `"<navigation property>@odata.bind": "/<entity set>(<id>)"`. Rows can be addressed by `id` or by an `alternateKey` the table defines.
+
+  records.list returns 100 rows a page unless you set `maxPageSize` or `top` (Dataverse's own default is 5,000 rows); pass `@odata.nextLink` back as `nextLink` for the next page. records.listChanges reads what changed since the last call on tables with change tracking on.
+
+  Approval: deletes (rows, elastic-table rows in bulk, files), file uploads (they replace the file in the column) and actions.run (actions can send email, share rows, start workflows and change many rows at once) need approval. Creates, updates, upserts and links are writes, but they refuse to set a person's opt-out column (`donotemail`, `donotbulkemail`, `donotphone`, `donotpostalmail`, `donotfax`, `donotsendmm`, `msdyn_gdproptout`) to false: undoing an opt-out goes through records.updateConsent, which needs approval. The row writes refuse the tables that hold users, security roles, teams and business units, field security, workflows and flows, webhooks and plug-in steps (`serviceendpoints`, `sdkmessageprocessingsteps`), connection references, environment variables, custom APIs, solutions, the organization, and its mail server profiles and mailboxes (`emailserverprofiles`, `mailboxes`): changing them grants or removes access, repoints mail or sends the environment's events elsewhere, so they stay with the environment's administrators. Updates and upserts don't reassign rows (`ownerid`, `owninguser`, `owningteam`): that changes who can see the row and its related rows; a create can set the first owner. functions.run runs built-in functions that read: it refuses the ones that return a key or an access link (RetrieveDataEncryptionKey, GetFileSasUrl, RetrieveSharedLinks, GetComponentManagedIdentityFIC), the ones that change data (ResetInheritedAccess, CalculateRollupField, IncrementKnowledgeArticleViewCount) and custom APIs.
+
+  Stored credentials never come back: plug-in secure configuration (`secureconfig`, also through `$expand`), credential and mail server passwords, certificates and function results such as an encryption key are returned as `[REDACTED]`. A request URL past Dataverse's 32,768 characters (a very long filter or FetchXML once percent-encoded) is refused before it is sent. Schema changes (creating tables, columns, relationships or choices) are not part of the plugin.
+
+  Rate limits are per user (or application user) per web server: 6,000 requests and 20 minutes of combined execution time in a five-minute sliding window, and 52 requests at once. Above them Dataverse answers 429 with `Retry-After` in seconds; the plugin waits and tries again up to three times while the waits add up to a minute or less, and otherwise returns the 429 with its `retryAfter` at once. A 5xx is retried twice for reads only. Errors keep Dataverse's hex code and message (`0x80040217 account With Id = … Does Not Exist`); values you sent that can be customer data (column values, filter literals, key values, search text) are replaced with `[REDACTED]`, while table and column names stay.
+
+  Webhooks: register a webhook in the environment with the Plug-in Registration tool (Register New WebHook), with the Corsair webhook URL as the endpoint and **WebhookKey** authentication (the key you choose is sent as `?code=<key>`), then register steps for the messages and tables you want (Create, Update, Delete of contact...). Store the same key as the account's `webhook_signature`; it is compared whole. The plugin refuses a delivery whose `code` doesn't match it, and routes each delivery by the body's `OrganizationId` to the account whose `organization_id` matches; the plugin stores it with WhoAmI on the account's first call (that call waits up to 5 s for it; a token passed in the `key` option learns it too), so webhooks route once the account has made one call. Works with `processWebhook` (self-hosted); delivery through Corsair Hub needs Hub support for Dataverse.
+examples:
+  read:
+    path: records.list
+    title: List active accounts by name
+    args: {"entitySet": "accounts", "select": ["name", "revenue", "statecode"], "filter": "statecode eq 0", "orderby": ["name asc"], "maxPageSize": 50}
+  write:
+    path: records.create
+    title: Create an account
+    args: {"entitySet": "accounts", "record": {"name": "Sample Account", "creditonhold": false, "description": "This is the description of the sample account", "revenue": 5000000, "accountcategorycode": 1}}
+apiExamples:
+  actions.run:
+    args: {"name": "SendEmail", "entitySet": "emails", "id": "2a6e7b1c-4d3f-ef11-a316-000d3a5c2f91", "parameters": {"IssueSend": true}}
+  columns.list:
+    args: {"table": "account", "filter": "IsCustomAttribute eq true"}
+  columns.listOptions:
+    args: {"table": "account", "column": "industrycode", "kind": "choice"}
+  files.delete:
+    args: {"entitySet": "accounts", "id": "8f4c3f92-312b-ee11-bdf4-000d3a993550", "column": "sample_filecolumn"}
+  files.download:
+    args: {"entitySet": "accounts", "id": "8f4c3f92-312b-ee11-bdf4-000d3a993550", "column": "sample_filecolumn"}
+  files.upload:
+    args: {"entitySet": "accounts", "id": "8f4c3f92-312b-ee11-bdf4-000d3a993550", "column": "sample_filecolumn", "fileName": "4094kb.txt", "file": {"base64": "U2FtcGxlIGZpbGUgY29udGVudA==", "filename": "4094kb.txt"}}
+  functions.run:
+    args: {"name": "RetrieveUserPrivileges", "entitySet": "systemusers", "id": "4026be43-6b69-e111-8f65-78e7d1620f5e"}
+  optionSets.get:
+    args: {"name": "budgetstatus"}
+  optionSets.list:
+    args: {}
+  organization.get:
+    args: {}
+  organization.getVersion:
+    args: {}
+  records.associate:
+    args: {"entitySet": "accounts", "id": "00000000-0000-0000-0000-000000000001", "navigationProperty": "contact_customer_accounts", "relatedEntitySet": "contacts", "relatedId": "00000000-0000-0000-0000-000000000002"}
+  records.create:
+    args: {"entitySet": "accounts", "record": {"name": "Sample Account", "creditonhold": false, "description": "This is the description of the sample account", "revenue": 5000000, "accountcategorycode": 1}, "select": ["name", "revenue"]}
+  records.createMany:
+    args: {"entitySet": "sample_examples", "table": "sample_example", "records": [{"sample_name": "sample record 0000001"}, {"sample_name": "sample record 0000002"}, {"sample_name": "sample record 0000003"}]}
+  records.delete:
+    args: {"entitySet": "accounts", "id": "00000000-0000-0000-0000-000000000001"}
+  records.deleteMany:
+    args: {"entitySet": "contoso_sensordatas", "table": "contoso_sensordata", "records": [{"contoso_sensordataid": "3f56361a-b210-4a74-8708-3c664038fa41", "partitionid": "deviceid-001"}, {"contoso_sensordataid": "e682715b-1bba-415e-b2bc-de9327308423", "partitionid": "deviceid-002"}]}
+  records.disassociate:
+    args: {"entitySet": "accounts", "id": "00000000-0000-0000-0000-000000000001", "navigationProperty": "contact_customer_accounts", "relatedId": "00000000-0000-0000-0000-000000000002"}
+  records.get:
+    args: {"entitySet": "accounts", "id": "00000000-0000-0000-0000-000000000001", "select": ["name", "revenue"], "expand": "primarycontactid($select=contactid,fullname)"}
+  records.list:
+    args: {"entitySet": "accounts", "select": ["name", "revenue", "statecode"], "filter": "statecode eq 0", "orderby": ["name asc"], "maxPageSize": 50}
+  records.listChanges:
+    args: {"entitySet": "accounts", "select": ["name", "accountnumber", "telephone1"]}
+  records.listRelated:
+    args: {"entitySet": "accounts", "id": "00000000-0000-0000-0000-000000000001", "navigationProperty": "Account_Tasks", "select": ["subject", "scheduledend"]}
+  records.queryFetchXml:
+    args: {"entitySet": "accounts", "fetchXml": "<fetch top=\"3\"><entity name=\"account\"><attribute name=\"name\" /><filter><condition attribute=\"statecode\" operator=\"eq\" value=\"0\" /></filter></entity></fetch>"}
+  records.update:
+    args: {"entitySet": "accounts", "id": "00000000-0000-0000-0000-000000000001", "record": {"name": "Updated Sample Account", "creditonhold": true, "revenue": 6000000}}
+  records.updateConsent:
+    args: {"entitySet": "contacts", "id": "6d81597f-0f9f-e711-8122-000d3aa2331c", "consent": {"donotemail": false, "donotbulkemail": true}}
+  records.updateMany:
+    args: {"entitySet": "sample_examples", "table": "sample_example", "records": [{"sample_exampleid": "8f4c3f92-312b-ee11-bdf4-000d3a993550", "sample_name": "sample record 0000001 updated"}, {"sample_exampleid": "904c3f92-312b-ee11-bdf4-000d3a993550", "sample_name": "sample record 0000002 updated"}]}
+  records.upsert:
+    args: {"entitySet": "sample_examples", "alternateKey": {"sample_keyattribute": "0000001"}, "record": {"sample_name": "sample record 0000001"}}
+  records.upsertMany:
+    args: {"entitySet": "sample_examples", "table": "sample_example", "records": [{"sample_name": "sample record 0000001", "@odata.id": "sample_examples(sample_keyattribute='0000001')"}, {"sample_name": "sample record 0000002", "@odata.id": "sample_examples(sample_keyattribute='0000002')"}]}
+  relationships.list:
+    args: {"table": "account", "kind": "oneToMany"}
+  search.autocomplete:
+    args: {"search": "Con", "fuzzy": true}
+  search.query:
+    args: {"search": "Contoso", "entities": [{"name": "account", "selectColumns": ["name", "createdon"], "searchColumns": ["name"], "filter": "statecode eq 0"}, {"name": "contact", "selectColumns": ["fullname", "createdon"], "searchColumns": ["fullname"], "filter": "statecode eq 0"}], "orderby": ["createdon desc"], "filter": "createdon gt 2022-08-15", "top": 7, "count": true}
+  search.suggest:
+    args: {"search": "Cont", "top": 3}
+  tables.countRows:
+    args: {"tables": ["account", "contact"]}
+  tables.get:
+    args: {"table": "account", "includeKeys": true}
+  tables.list:
+    args: {"filter": "IsCustomEntity eq true"}
+  users.getCurrent:
+    args: {}

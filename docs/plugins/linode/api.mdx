@@ -1,0 +1,1232 @@
+---
+title: "Akamai Cloud Computing (Linode) API reference"
+sidebarTitle: "API"
+description: "API reference for Akamai Cloud Computing (Linode): every `linode.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Disks
+
+### get
+
+`disks.get`
+
+Read the capacity, filesystem and state of one instance disk.
+
+**Risk:** `read`
+
+```ts
+await corsair.linode.api.disks.get({ linodeId: 123, diskId: 25674 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linodeId` | `number` | Yes | ID of the Linode to look up. |
+| `diskId` | `number` | Yes | ID of the Disk to look up. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: number | null,
+  size?: number | null,
+  label?: string | null,
+  status?: string | null,
+  filesystem?: string | null,
+  created?: string | null,
+  updated?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`disks.list`
+
+List an instance’s disks, including filesystem, status and capacity.
+
+**Risk:** `read`
+
+```ts
+await corsair.linode.api.disks.list({ linodeId: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linodeId` | `number` | Yes | ID of the Linode to look up. |
+| `page` | `number` | No | The page of a collection to return. |
+| `page_size` | `number` | No | The number of items to return per page. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  page?: number | null,
+  pages?: number | null,
+  results?: number | null,
+  data?: {
+    id?: number | null,
+    size?: number | null,
+    label?: string | null,
+    status?: string | null,
+    filesystem?: string | null,
+    created?: string | null,
+    updated?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Events
+
+### get
+
+`events.get`
+
+Read one account event by ID and check its current state.
+
+**Risk:** `read`
+
+```ts
+await corsair.linode.api.events.get({ eventId: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `number` | Yes | The ID of the Event. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  action?: string | null,
+  created?: string | null,
+  status?: string | null,
+  time_remaining?: string | null,
+  id?: number | null,
+  percent_complete?: number | null,
+  entity?: {
+    id?: number | string | null,
+    type?: string | null,
+    label?: string | null
+  } | null,
+  secondary_entity?: {
+    id?: string | null,
+    type?: string | null,
+    label?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`events.list`
+
+List account event states and their resource identifiers. Page and page_size select additional records.
+
+**Risk:** `read`
+
+```ts
+await corsair.linode.api.events.list({ page: 1, page_size: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page of a collection to return. |
+| `page_size` | `number` | No | The number of items to return per page. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  page?: number | null,
+  pages?: number | null,
+  results?: number | null,
+  data?: {
+    action?: string | null,
+    created?: string | null,
+    status?: string | null,
+    time_remaining?: string | null,
+    id?: number | null,
+    percent_complete?: number | null,
+    entity?: {
+      id?: number | string | null,
+      type?: string | null,
+      label?: string | null
+    } | null,
+    secondary_entity?: {
+      id?: string | null,
+      type?: string | null,
+      label?: string | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Images
+
+### get
+
+`images.get`
+
+Read one image’s metadata, status and size using its namespaced ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.linode.api.images.get({ imageId: 'linode/debian11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `imageId` | `string` | Yes | The unique identifier assigned to the image after creation. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null,
+  label?: string | null,
+  description?: string | null,
+  type?: string | null,
+  vendor?: string | null,
+  status?: string | null,
+  created?: string | null,
+  updated?: string | null,
+  eol?: string | null,
+  expiry?: string | null,
+  size?: number | null,
+  total_size?: number | null,
+  is_public?: boolean | null,
+  is_shared?: boolean | none | null,
+  deprecated?: boolean | null,
+  tags?: string[] | null,
+  capabilities?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`images.list`
+
+List images available to this account. The result is paginated.
+
+**Risk:** `read`
+
+```ts
+await corsair.linode.api.images.list({ page: 1, page_size: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page of a collection to return. |
+| `page_size` | `number` | No | The number of items to return per page. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  page?: number | null,
+  pages?: number | null,
+  results?: number | null,
+  data?: {
+    id?: string | null,
+    label?: string | null,
+    description?: string | null,
+    type?: string | null,
+    vendor?: string | null,
+    status?: string | null,
+    created?: string | null,
+    updated?: string | null,
+    eol?: string | null,
+    expiry?: string | null,
+    size?: number | null,
+    total_size?: number | null,
+    is_public?: boolean | null,
+    is_shared?: boolean | none | null,
+    deprecated?: boolean | null,
+    tags?: string[] | null,
+    capabilities?: string[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Instances
+
+### delete
+
+`instances.delete`
+
+Permanently delete a compute instance and its attached disks and configurations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.linode.api.instances.delete({ linodeId: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linodeId` | `number` | Yes | ID of the Linode to look up. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`instances.get`
+
+Get one compute instance and its status, region, plan and resource specifications.
+
+**Risk:** `read`
+
+```ts
+await corsair.linode.api.instances.get({ linodeId: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linodeId` | `number` | Yes | ID of the Linode to look up. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  label?: string | null,
+  status?: string | null,
+  type?: string | null,
+  region?: string | null,
+  image?: string | null,
+  created?: string | null,
+  updated?: string | null,
+  hypervisor?: string | null,
+  interface_generation?: string | null,
+  site_type?: string | null,
+  disk_encryption?: string | null,
+  id?: number | null,
+  lke_cluster_id?: number | null,
+  tags?: string[] | null,
+  specs?: {
+    disk?: number | null,
+    memory?: number | null,
+    vcpus?: number | null,
+    transfer?: number | null
+  } | null,
+  has_user_data?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`instances.list`
+
+List compute instances in the account with plan, state and region. Fetch additional rows with page and page_size.
+
+**Risk:** `read`
+
+```ts
+await corsair.linode.api.instances.list({ page: 1, page_size: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page of a collection to return. |
+| `page_size` | `number` | No | The number of items to return per page. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  page?: number | null,
+  pages?: number | null,
+  results?: number | null,
+  data?: {
+    label?: string | null,
+    status?: string | null,
+    type?: string | null,
+    region?: string | null,
+    image?: string | null,
+    created?: string | null,
+    updated?: string | null,
+    hypervisor?: string | null,
+    interface_generation?: string | null,
+    site_type?: string | null,
+    disk_encryption?: string | null,
+    id?: number | null,
+    lke_cluster_id?: number | null,
+    tags?: string[] | null,
+    specs?: {
+      disk?: number | null,
+      memory?: number | null,
+      vcpus?: number | null,
+      transfer?: number | null
+    } | null,
+    has_user_data?: boolean | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listVolumes
+
+`instances.listVolumes`
+
+List Block Storage volumes attached to one instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.linode.api.instances.listVolumes({ linodeId: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linodeId` | `number` | Yes | ID of the Linode to look up. |
+| `page` | `number` | No | The page of a collection to return. |
+| `page_size` | `number` | No | The number of items to return per page. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  page?: number | null,
+  pages?: number | null,
+  results?: number | null,
+  data?: {
+    label?: string | null,
+    status?: string | null,
+    region?: string | null,
+    created?: string | null,
+    updated?: string | null,
+    encryption?: string | null,
+    id?: number | null,
+    size?: number | null,
+    linode_id?: number | null,
+    tags?: string[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### rename
+
+`instances.rename`
+
+Change the display label of one compute instance.
+
+**Risk:** `write`
+
+```ts
+await corsair.linode.api.instances.rename({ linodeId: 123, label: 'linode123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linodeId` | `number` | Yes | ID of the Linode to look up. |
+| `label` | `string` | Yes | __Filterable__ Provides a name for the Linode. If not provided, the API generates one for it. A Linode label has some constraints: Provides a name for the Linode. If not provided, the API generates one for it. A Linode label has some constraints: - It needs to begin and end with an alphanumeric character. - It can only consist of alphanumeric characters, hyphens (`-`), underscores (`_`), or periods (`.`). - It can't contain two consecutive hyphens (`--`), underscores (`__`) or periods (`..`). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  label?: string | null,
+  status?: string | null,
+  type?: string | null,
+  region?: string | null,
+  image?: string | null,
+  created?: string | null,
+  updated?: string | null,
+  hypervisor?: string | null,
+  interface_generation?: string | null,
+  site_type?: string | null,
+  disk_encryption?: string | null,
+  id?: number | null,
+  lke_cluster_id?: number | null,
+  tags?: string[] | null,
+  specs?: {
+    disk?: number | null,
+    memory?: number | null,
+    vcpus?: number | null,
+    transfer?: number | null
+  } | null,
+  has_user_data?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Plans
+
+### get
+
+`plans.get`
+
+Get a compute plan specification and its current prices.
+
+**Risk:** `read`
+
+```ts
+await corsair.linode.api.plans.get({ typeId: 'g6-standard-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `typeId` | `string` | Yes | The unique `id` for the Linode type to look up. Run the [List types](https://techdocs.akamai.com/linode-api/reference/get-linode-types) operation to see each Linode type `class` available on your account, and store its associated `id`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null,
+  label?: string | null,
+  class?: string | null,
+  disk?: number | null,
+  memory?: number | null,
+  transfer?: number | null,
+  vcpus?: number | null,
+  network_out?: number | null,
+  price?: {
+    hourly?: number | null,
+    monthly?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`plans.list`
+
+List plan specifications and current pricing. Use page and page_size for pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.linode.api.plans.list({ page: 1, page_size: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page of a collection to return. |
+| `page_size` | `number` | No | The number of items to return per page. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  page?: number | null,
+  pages?: number | null,
+  results?: number | null,
+  data?: {
+    id?: string | null,
+    label?: string | null,
+    class?: string | null,
+    disk?: number | null,
+    memory?: number | null,
+    transfer?: number | null,
+    vcpus?: number | null,
+    network_out?: number | null,
+    price?: {
+      hourly?: number | null,
+      monthly?: number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Regions
+
+### get
+
+`regions.get`
+
+Get one compute region and its supported cloud services.
+
+**Risk:** `read`
+
+```ts
+await corsair.linode.api.regions.get({ regionId: 'us-east' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `regionId` | `string` | Yes | The abbreviated value ("slug") for the applicable data center. Run the [List regions](https://techdocs.akamai.com/linode-api/reference/get-regions) operation to view the slug for each data center. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null,
+  label?: string | null,
+  country?: string | null,
+  status?: string | null,
+  site_type?: string | null,
+  capabilities?: string[] | null,
+  resolvers?: {
+    ipv4?: string | null,
+    ipv6?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`regions.list`
+
+List compute regions and their available service capabilities.
+
+**Risk:** `read`
+
+```ts
+await corsair.linode.api.regions.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  page?: number | null,
+  pages?: number | null,
+  results?: number | null,
+  data?: {
+    id?: string | null,
+    label?: string | null,
+    country?: string | null,
+    status?: string | null,
+    site_type?: string | null,
+    capabilities?: string[] | null,
+    resolvers?: {
+      ipv4?: string | null,
+      ipv6?: string | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Tags
+
+### delete
+
+`tags.delete`
+
+Remove a tag from the account and all resources that use it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.linode.api.tags.delete({ tagLabel: 'example tag' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagLabel` | `string` | Yes | The `label` of the tag to access. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`tags.list`
+
+List tag labels associated with resources in the current account.
+
+**Risk:** `read`
+
+```ts
+await corsair.linode.api.tags.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page of a collection to return. |
+| `page_size` | `number` | No | The number of items to return per page. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  page?: number | null,
+  pages?: number | null,
+  results?: number | null,
+  data?: {
+    label?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Volumes
+
+### attach
+
+`volumes.attach`
+
+Attach a volume to a Linode. Choose a boot configuration or use the device’s last configuration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.linode.api.volumes.attach({ volumeId: 12345, linode_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volumeId` | `number` | Yes | The unique identifier for the target volume. Run the [List volumes](https://techdocs.akamai.com/linode-api/reference/get-volumes) operation and store the `id` for the target volume as your `volumeId`. |
+| `config_id` | `number` | No | The unique identifier assigned to the Linode configuration where you want to include this volume. Run the [List configuration profiles](https://techdocs.akamai.com/linode-api/reference/get-linode-configs) operation and store the `id` for the target configuration. &gt; 📘 &gt; &gt; - The configuration needs to belong to the Linode referenced by `linode_id`. &gt; &gt; - If you don't include this value, the API uses the last booted configuration. |
+| `linode_id` | `number` | Yes | The unique identifier assigned to the Linode where you want to attach the volume. Run the [List Linodes](https://techdocs.akamai.com/linode-api/reference/get-linode-instances) operation and store the `id` for the target Linode. |
+| `persist_across_boots` | `boolean` | No | If set to `false`, the volume won't be attached to the Linode configuration. In this case, more than eight volumes may be attached to a Linode if a Linode has 16GB of RAM or more. The number of volumes you can attach is equal to the number of GB of RAM that the Linode has, up to a maximum of 64. If you set this to `false`, you can't include a `config_id` and only the `linode_id` should be passed. &gt; 📘 &gt; &gt; To use this object, the target `linode_id` needs to have a status of `running`. Run the [List Linodes](https://techdocs.akamai.com/linode-api/reference/get-linode-instances) operation to check the `status` of each Linode. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  label?: string | null,
+  status?: string | null,
+  region?: string | null,
+  created?: string | null,
+  updated?: string | null,
+  encryption?: string | null,
+  id?: number | null,
+  size?: number | null,
+  linode_id?: number | null,
+  tags?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`volumes.delete`
+
+Permanently delete an existing Block Storage volume and its contents.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.linode.api.volumes.delete({ volumeId: 12345 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volumeId` | `number` | Yes | The unique identifier for the target volume. Run the [List volumes](https://techdocs.akamai.com/linode-api/reference/get-volumes) operation and store the `id` for the target volume as your `volumeId`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### detach
+
+`volumes.detach`
+
+Detach a volume from its Linode. Applications using the volume can lose access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.linode.api.volumes.detach({ volumeId: 12345 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volumeId` | `number` | Yes | The unique identifier for the target volume. Run the [List volumes](https://techdocs.akamai.com/linode-api/reference/get-volumes) operation and store the `id` for the target volume as your `volumeId`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`volumes.get`
+
+Read a volume’s size, region, label, attachment and status.
+
+**Risk:** `read`
+
+```ts
+await corsair.linode.api.volumes.get({ volumeId: 12345 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volumeId` | `number` | Yes | The unique identifier for the target volume. Run the [List volumes](https://techdocs.akamai.com/linode-api/reference/get-volumes) operation and store the `id` for the target volume as your `volumeId`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  label?: string | null,
+  status?: string | null,
+  region?: string | null,
+  created?: string | null,
+  updated?: string | null,
+  encryption?: string | null,
+  id?: number | null,
+  size?: number | null,
+  linode_id?: number | null,
+  tags?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`volumes.list`
+
+List Block Storage volumes with page and page_size pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.linode.api.volumes.list({ page: 1, page_size: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page of a collection to return. |
+| `page_size` | `number` | No | The number of items to return per page. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  page?: number | null,
+  pages?: number | null,
+  results?: number | null,
+  data?: {
+    label?: string | null,
+    status?: string | null,
+    region?: string | null,
+    created?: string | null,
+    updated?: string | null,
+    encryption?: string | null,
+    id?: number | null,
+    size?: number | null,
+    linode_id?: number | null,
+    tags?: string[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### rename
+
+`volumes.rename`
+
+Change the display label for an existing Block Storage volume.
+
+**Risk:** `write`
+
+```ts
+await corsair.linode.api.volumes.rename({ volumeId: 12345, label: 'my-volume' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volumeId` | `number` | Yes | The unique identifier for the target volume. Run the [List volumes](https://techdocs.akamai.com/linode-api/reference/get-volumes) operation and store the `id` for the target volume as your `volumeId`. |
+| `label` | `string` | Yes | The name of the volume. A `label` can be up to 32 characters long and contain alphanumeric characters, dashes, and underscores. This value is also used in the volume's `filesystem_path`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  label?: string | null,
+  status?: string | null,
+  region?: string | null,
+  created?: string | null,
+  updated?: string | null,
+  encryption?: string | null,
+  id?: number | null,
+  size?: number | null,
+  linode_id?: number | null,
+  tags?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### resize
+
+`volumes.resize`
+
+Grow a volume to the requested size in GiB. A larger volume changes storage charges.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.linode.api.volumes.resize({ volumeId: 12345, size: 30 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volumeId` | `number` | Yes | The unique identifier for the target volume. Run the [List volumes](https://techdocs.akamai.com/linode-api/reference/get-volumes) operation and store the `id` for the target volume as your `volumeId`. |
+| `size` | `number` | Yes | __Filterable__ The volume's size, in gigabytes. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

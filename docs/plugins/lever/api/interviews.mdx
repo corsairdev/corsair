@@ -1,0 +1,465 @@
+---
+title: "Lever API: Interviews"
+sidebarTitle: "Interviews"
+description: "Lever API reference for Interviews: 5 `lever.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lever API reference](/plugins/lever/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`interviews.create`
+
+Schedule an interview for a pipeline opportunity
+
+**Risk:** `write`
+
+```ts
+await corsair.lever.api.interviews.create({
+	opportunityId: '250d8f03-738a-4bba-a671-8a3d73477145',
+	perform_as: '8d49b010-cc6a-4f40-ace5-e86061c677ed',
+	panel: 'fdb313e8-13c5-47de-9e51-6a21a4d76ff6',
+	interviewers: [{ id: '412f5bf5-1509-4916-ba5b-8b16a5c3ce6d' }],
+	date: 1700000000000,
+	duration: 60,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `opportunityId` | `string` | Yes | — |
+| `panel` | `string` | Yes | — |
+| `subject` | `string` | No | — |
+| `note` | `string` | No | — |
+| `interviewers` | `object[]` | Yes | — |
+| `date` | `number` | Yes | — |
+| `duration` | `number` | Yes | — |
+| `location` | `string` | No | — |
+| `feedbackTemplate` | `string` | No | — |
+| `feedbackReminder` | `once \| daily \| frequently \| none` | No | — |
+| `conferenceData` | `object \| null` | No | — |
+| `perform_as` | `string` | Yes | Lever user ID to perform this action as (sent as the perform_as query parameter) |
+
+<AccordionGroup>
+<Accordion title="interviewers full type">
+
+```text
+{
+  id: string,
+  feedbackTemplate?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="conferenceData full type">
+
+```text
+{
+  conferenceUrl: string,
+  conferenceSolution?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data: {
+    id: string,
+    panel?: string | {
+    } | null,
+    subject?: string | null,
+    note?: string | null,
+    interviewers?: {
+    }[] | null,
+    timezone?: string | null,
+    createdAt?: number | string | null,
+    date?: number | string | null,
+    duration?: number | null,
+    location?: string | null,
+    feedbackTemplate?: string | {
+    } | null,
+    feedbackForms?: (string | {
+    })[] | null,
+    feedbackReminder?: string | null,
+    user?: string | {
+    } | null,
+    stage?: string | {
+    } | null,
+    canceledAt?: number | string | null,
+    postings?: (string | {
+    })[] | null,
+    gcalEventUrl?: string | null,
+    conferences?: {
+    }[] | null
+  }[],
+  hasNext?: boolean,
+  next?: string
+} | {
+  id: string,
+  panel?: string | {
+  } | null,
+  subject?: string | null,
+  note?: string | null,
+  interviewers?: {
+  }[] | null,
+  timezone?: string | null,
+  createdAt?: number | string | null,
+  date?: number | string | null,
+  duration?: number | null,
+  location?: string | null,
+  feedbackTemplate?: string | {
+  } | null,
+  feedbackForms?: (string | {
+  })[] | null,
+  feedbackReminder?: string | null,
+  user?: string | {
+  } | null,
+  stage?: string | {
+  } | null,
+  canceledAt?: number | string | null,
+  postings?: (string | {
+  })[] | null,
+  gcalEventUrl?: string | null,
+  conferences?: {
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`interviews.delete`
+
+Delete a scheduled interview
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lever.api.interviews.delete({ opportunityId: '250d8f03-738a-4bba-a671-8a3d73477145', interviewId: '6ff55c8e-fe04-4eb4-835a-630b1c0da421', perform_as: '8d49b010-cc6a-4f40-ace5-e86061c677ed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `opportunityId` | `string` | Yes | — |
+| `interviewId` | `string` | Yes | — |
+| `perform_as` | `string` | Yes | Lever user ID to perform this action as (sent as the perform_as query parameter) |
+
+
+
+**Output:** `object \| undefined`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | undefined
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`interviews.list`
+
+List interviews scheduled for a pipeline opportunity
+
+**Risk:** `read`
+
+```ts
+await corsair.lever.api.interviews.list({ opportunityId: '250d8f03-738a-4bba-a671-8a3d73477145' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `opportunityId` | `string` | Yes | — |
+| `expand` | `string \| string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `hasNext` | `boolean` | No | — |
+| `next` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  panel?: string | {
+  } | null,
+  subject?: string | null,
+  note?: string | null,
+  interviewers?: {
+  }[] | null,
+  timezone?: string | null,
+  createdAt?: number | string | null,
+  date?: number | string | null,
+  duration?: number | null,
+  location?: string | null,
+  feedbackTemplate?: string | {
+  } | null,
+  feedbackForms?: (string | {
+  })[] | null,
+  feedbackReminder?: string | null,
+  user?: string | {
+  } | null,
+  stage?: string | {
+  } | null,
+  canceledAt?: number | string | null,
+  postings?: (string | {
+  })[] | null,
+  gcalEventUrl?: string | null,
+  conferences?: {
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieve
+
+`interviews.retrieve`
+
+Retrieve a single interview by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.lever.api.interviews.retrieve({ opportunityId: '250d8f03-738a-4bba-a671-8a3d73477145', interviewId: '6ff55c8e-fe04-4eb4-835a-630b1c0da421' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `opportunityId` | `string` | Yes | — |
+| `interviewId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  panel?: string | {
+  } | null,
+  subject?: string | null,
+  note?: string | null,
+  interviewers?: {
+  }[] | null,
+  timezone?: string | null,
+  createdAt?: number | string | null,
+  date?: number | string | null,
+  duration?: number | null,
+  location?: string | null,
+  feedbackTemplate?: string | {
+  } | null,
+  feedbackForms?: (string | {
+  })[] | null,
+  feedbackReminder?: string | null,
+  user?: string | {
+  } | null,
+  stage?: string | {
+  } | null,
+  canceledAt?: number | string | null,
+  postings?: (string | {
+  })[] | null,
+  gcalEventUrl?: string | null,
+  conferences?: {
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`interviews.update`
+
+Update a scheduled interview
+
+**Risk:** `write`
+
+```ts
+await corsair.lever.api.interviews.update({
+	opportunityId: '250d8f03-738a-4bba-a671-8a3d73477145',
+	interviewId: '6ff55c8e-fe04-4eb4-835a-630b1c0da421',
+	perform_as: '8d49b010-cc6a-4f40-ace5-e86061c677ed',
+	panel: 'fdb313e8-13c5-47de-9e51-6a21a4d76ff6',
+	interviewers: [{ id: '412f5bf5-1509-4916-ba5b-8b16a5c3ce6d' }],
+	date: 1700100000000,
+	duration: 60,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `opportunityId` | `string` | Yes | — |
+| `interviewId` | `string` | Yes | — |
+| `panel` | `string` | Yes | — |
+| `subject` | `string` | No | — |
+| `note` | `string` | No | — |
+| `interviewers` | `object[]` | Yes | — |
+| `date` | `number` | Yes | — |
+| `duration` | `number` | Yes | — |
+| `location` | `string` | No | — |
+| `feedbackTemplate` | `string` | No | — |
+| `feedbackReminder` | `once \| daily \| frequently \| none` | No | — |
+| `conferenceData` | `object \| null` | No | — |
+| `perform_as` | `string` | Yes | Lever user ID to perform this action as (sent as the perform_as query parameter) |
+
+<AccordionGroup>
+<Accordion title="interviewers full type">
+
+```text
+{
+  id: string,
+  feedbackTemplate?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="conferenceData full type">
+
+```text
+{
+  conferenceUrl: string,
+  conferenceSolution?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data: {
+    id: string,
+    panel?: string | {
+    } | null,
+    subject?: string | null,
+    note?: string | null,
+    interviewers?: {
+    }[] | null,
+    timezone?: string | null,
+    createdAt?: number | string | null,
+    date?: number | string | null,
+    duration?: number | null,
+    location?: string | null,
+    feedbackTemplate?: string | {
+    } | null,
+    feedbackForms?: (string | {
+    })[] | null,
+    feedbackReminder?: string | null,
+    user?: string | {
+    } | null,
+    stage?: string | {
+    } | null,
+    canceledAt?: number | string | null,
+    postings?: (string | {
+    })[] | null,
+    gcalEventUrl?: string | null,
+    conferences?: {
+    }[] | null
+  }[],
+  hasNext?: boolean,
+  next?: string
+} | {
+  id: string,
+  panel?: string | {
+  } | null,
+  subject?: string | null,
+  note?: string | null,
+  interviewers?: {
+  }[] | null,
+  timezone?: string | null,
+  createdAt?: number | string | null,
+  date?: number | string | null,
+  duration?: number | null,
+  location?: string | null,
+  feedbackTemplate?: string | {
+  } | null,
+  feedbackForms?: (string | {
+  })[] | null,
+  feedbackReminder?: string | null,
+  user?: string | {
+  } | null,
+  stage?: string | {
+  } | null,
+  canceledAt?: number | string | null,
+  postings?: (string | {
+  })[] | null,
+  gcalEventUrl?: string | null,
+  conferences?: {
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

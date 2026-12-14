@@ -1,0 +1,946 @@
+---
+title: "Zoho Billing API: Customers"
+sidebarTitle: "Customers"
+description: "Zoho Billing API reference for Customers: 9 `zohobilling.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Billing API reference](/plugins/zohobilling/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customers.create`
+
+Create a customer in Zoho Billing.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.customers.create({ organization_id: '10234695', display_name: 'Zylker', email: 'billing@example.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `display_name` | `string` | Yes | Name of the customer which will be displayed in the interface and invoices. |
+| `salutation` | `string` | No | Salutation of the customer. |
+| `first_name` | `string` | No | First name of the customer. |
+| `last_name` | `string` | No | Last name of the customer. |
+| `email` | `string` | Yes | Email address of the customer. |
+| `tags` | `object[]` | No | List of tags associated with the customer. A tag is a label that you can associate with customers to easily identify and categorize them. For example, you can create tags such as &lt;code&gt;High Value&lt;/code&gt;, &lt;code&gt;Newsletter Subscriber&lt;/code&gt;, &lt;code&gt;Trial&lt;/code&gt; etc and associate them with customers based on their characteristics. You can also use these tags to filter customers while listing them. |
+| `company_name` | `string` | No | Registered name of the company the customer represents. |
+| `phone` | `string` | No | Customer's landline or fixed-line number. |
+| `mobile` | `string` | No | Customer's mobile phone number. |
+| `department` | `string` | No | Customer's department. |
+| `designation` | `string` | No | Customer's designation. |
+| `website` | `string` | No | Customer's website if any. |
+| `billing_address` | `object` | No | Customer's billing address object. It contains &lt;code&gt;attention&lt;/code&gt;,&lt;code&gt;street&lt;/code&gt;, &lt;code&gt;city&lt;/code&gt;, &lt;code&gt;state&lt;/code&gt;,&lt;code&gt;zip&lt;/code&gt;,&lt;code&gt;country&lt;/code&gt;, &lt;code&gt;state_code&lt;/code&gt; and &lt;code&gt;fax&lt;/code&gt;. |
+| `shipping_address` | `object` | No | Customer's shipping address object. It contains &lt;code&gt;attention&lt;/code&gt;,&lt;code&gt;street&lt;/code&gt;, &lt;code&gt;city&lt;/code&gt;, &lt;code&gt;state&lt;/code&gt;,&lt;code&gt;zip&lt;/code&gt;,&lt;code&gt;country&lt;/code&gt;, &lt;code&gt;state_code&lt;/code&gt; and &lt;code&gt;fax&lt;/code&gt;. |
+| `payment_terms` | `number` | No | Net payment term for the customer. |
+| `payment_terms_label` | `string` | No | Text field of payment terms. |
+| `currency_code` | `string` | No | Currency code of the currency in which the customer wants to pay. If currency_code is not specified here, the currency chosen in your Zoho Billing organization will be used for billing. |
+| `ach_supported` | `boolean` | No | Set to true if ACH payment is supported for the customer. |
+| `twitter` | `string` | No | Twitter profile of the customer. |
+| `facebook` | `string` | No | Facebook profile of the customer. |
+| `skype` | `string` | No | Skype ID of the customer |
+| `notes` | `string` | No | A short note about the customer. |
+| `is_portal_enabled` | `boolean` | No | Is Client portal enabled for the customer. |
+| `gst_no` | `string` | No | GSTIN Number for the customer. |
+| `gst_treatment` | `string` | No | GST Treatment for the customer.&lt;br&gt;Allowed values for &lt;strong&gt;&lt;code&gt;gst_treatment&lt;/code&gt;&lt;/strong&gt; : &lt;br&gt;&lt;code&gt;business_gst&lt;/code&gt;, &lt;code&gt;business_none&lt;/code&gt;, &lt;code&gt;consumer&lt;/code&gt;, &lt;code&gt;overseas&lt;/code&gt;&lt;br&gt; &lt;code&gt;business_gst&lt;/code&gt; - For a GST Registered business owner. &lt;br&gt;&lt;code&gt;business_none&lt;/code&gt; - For a GST unregistered business owner. &lt;br&gt;&lt;code&gt;consumer&lt;/code&gt; - For a consumer. &lt;br&gt;&lt;code&gt;overseas&lt;/code&gt; - Customer for whom you export your goods/services. |
+| `place_of_contact` | `string` | No | Customer's place of contact. |
+| `vat_treatment` | `string` | No | VAT treatment of the contact.Allowed Values: &lt;br/&gt;&lt;code&gt;uk&lt;/code&gt; (A business that is located in the UK.),&lt;br/&gt;&lt;code&gt;eu_vat_registered&lt;/code&gt; (A business that is reg for VAT and trade goods between Northern Ireland and EU. This node is available only for organizations enabled for NI protocal in VAT Settings.) and&lt;br/&gt;&lt;code&gt;overseas&lt;/code&gt; (A business that is located outside UK. Pre Brexit, this was split as &lt;code&gt;eu_vat_registered&lt;/code&gt;, &lt;code&gt;eu_vat_not_registered&lt;/code&gt; and &lt;code&gt;non_eu&lt;/code&gt; ). |
+| `tax_reg_no` | `string` | No | 12 digit Tax Registration number of a contact with Tax treatment as &lt;/br&gt; &lt;code&gt;home_country_mexico&lt;/code&gt;, &lt;code&gt;border_region_mexico&lt;/code&gt;, &lt;code&gt;non_mexico&lt;/code&gt;.&lt;/br&gt; Consumers generic RFC: &lt;code&gt;XAXX010101000&lt;/code&gt;, Overseas generic RFC: &lt;code&gt;XEXX010101000&lt;/code&gt; |
+| `tds_tax_id` | `string` | No | ID of the TDS tax. |
+| `tax_treatment` | `string` | No | VAT treatment of the contact.Allowed Values:&lt;/br&gt; &lt;code&gt;home_country_mexico&lt;/code&gt; (A business that is located within MX)&lt;/br&gt;&lt;code&gt;border_region_mexico&lt;/code&gt; (A business that is located in the northern and southern border regions in MX)&lt;/br&gt;&lt;code&gt;non_mexico&lt;/code&gt; (A business that is located outside MX). |
+| `tax_regime` | `string` | No | Tax Regime of the contact.Allowed Values: &lt;code&gt;general_legal_person&lt;/code&gt;, &lt;code&gt;legal_entities_non_profit&lt;/code&gt;, &lt;code&gt;resident_abroad&lt;/code&gt;, &lt;code&gt;production_cooperative_societies&lt;/code&gt;, &lt;code&gt;agricultural_livestock&lt;/code&gt;, &lt;code&gt;optional_group_of_companies&lt;/code&gt;, &lt;code&gt;coordinated&lt;/code&gt;, &lt;code&gt;simplified_trust&lt;/code&gt;, &lt;code&gt;wages_salaries_income&lt;/code&gt;, &lt;code&gt;lease&lt;/code&gt;, &lt;code&gt;property_disposal_acquisition&lt;/code&gt;, &lt;code&gt;other_income&lt;/code&gt;, &lt;code&gt;resident_abroad&lt;/code&gt;, &lt;code&gt;divident_income&lt;/code&gt;, &lt;code&gt;individual_business_professional&lt;/code&gt;, &lt;code&gt;interest_income&lt;/code&gt;, &lt;code&gt;income_obtaining_price&lt;/code&gt;, &lt;code&gt;no_tax_obligation&lt;/code&gt;, &lt;code&gt;tax_incorporation&lt;/code&gt;, &lt;code&gt;income_through_technology_platform&lt;/code&gt;, &lt;code&gt;simplified_trust&lt;/code&gt;. |
+| `is_tds_registered` | `boolean` | No | Boolean to check if tax is registered. |
+| `vat_reg_no` | `string` | No | VAT Registration number of a contact with length should be between 2 and 12 characters. |
+| `is_taxable` | `string` | No | Set to true if customer's transactions must be tax inclusive. |
+| `tax_id` | `string` | No | Unique ID of the tax or tax group that can be collected from the contact. Tax can be given only if &lt;code&gt;is_taxable&lt;/code&gt; is &lt;code&gt;true&lt;/code&gt;. |
+| `tax_authority_id` | `string` | No | Unique ID of the tax authority. Tax authority depends on the location of the customer. For example, if the customer is located in NY, then the tax authority is NY tax authority. |
+| `tax_authority_name` | `string` | No | Unique name of the tax authority. Either tax_authority_id or tax_authority_name can be given. |
+| `tax_exemption_id` | `string` | No | Unique ID of the tax exemption. |
+| `tax_exemption_code` | `string` | No | Unique code of the tax exemption. |
+| `default_templates` | `object` | No | Default templates associated with the customer. |
+| `custom_fields` | `object[]` | No | Additional fields for customers. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  tag_id?: string,
+  tag_option_id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="billing_address full type">
+
+```text
+{
+  attention?: string,
+  street?: string,
+  city?: string,
+  state?: string,
+  zip?: string,
+  country?: string,
+  state_code?: string,
+  fax?: string
+}
+```
+</Accordion>
+
+<Accordion title="shipping_address full type">
+
+```text
+{
+  attention?: string,
+  street?: string,
+  city?: string,
+  state?: string,
+  zip?: string,
+  country?: string,
+  state_code?: string,
+  fax?: string
+}
+```
+</Accordion>
+
+<Accordion title="default_templates full type">
+
+```text
+{
+  invoice_template_id?: string,
+  creditnote_template_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  label?: string,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `customer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  customer_id?: string | null,
+  display_name?: string | null,
+  salutation?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  tags?: {
+    tag_option_id?: string | null,
+    is_tag_mandatory?: string | null,
+    tag_name?: string | null,
+    tag_id?: string | null,
+    tag_option_name?: string | null
+  }[] | null,
+  company_name?: string | null,
+  phone?: string | null,
+  mobile?: string | null,
+  website?: string | null,
+  is_portal_enabled?: boolean | null,
+  department?: string | null,
+  designation?: string | null,
+  billing_address?: {
+    attention?: string | null,
+    street?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null,
+    state_code?: string | null,
+    fax?: string | null
+  } | null,
+  shipping_address?: {
+    attention?: string | null,
+    street?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null,
+    state_code?: string | null,
+    fax?: string | null
+  } | null,
+  currency_code?: string | null,
+  currency_id?: string | null,
+  ach_supported?: boolean | null,
+  twitter?: string | null,
+  facebook?: string | null,
+  skype?: string | null,
+  notes?: string | null,
+  gst_no?: string | null,
+  gst_treatment?: string | null,
+  tax_reg_no?: string | null,
+  tds_tax_id?: string | null,
+  tax_treatment?: string | null,
+  tax_regime?: string | null,
+  is_tds_registered?: boolean | null,
+  place_of_contact?: string | null,
+  price_precision?: number | null,
+  unused_credits?: number | null,
+  outstanding?: number | null,
+  status?: string | null,
+  custom_fields?: {
+    index?: number | null,
+    value?: string | null,
+    data_type?: string | null,
+    label?: string | null
+  }[] | null,
+  zcrm_account_id?: string | null,
+  zcrm_contact_id?: string | null,
+  updated_time?: string | null,
+  created_time?: string | null,
+  source?: string | null,
+  payment_terms?: number | null,
+  payment_terms_label?: string | null,
+  is_linked_with_zohocrm?: boolean | null,
+  primary_contactperson_id?: string | null,
+  can_add_card?: boolean | null,
+  can_add_bank_account?: boolean | null,
+  default_templates?: {
+    invoice_template_id?: string | null,
+    creditnote_template_id?: string | null
+  } | null,
+  documents?: {
+    can_show_in_portal?: any | null,
+    file_name?: any | null,
+    file_type?: any | null,
+    file_size?: any | null,
+    file_size_formatted?: any | null,
+    document_id?: any | null,
+    attachment_order?: any | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`customers.delete`
+
+Delete a customer in Zoho Billing.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohobilling.api.customers.delete({ customer_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | Yes | The ID of the customer. This must be a valid customer ID from your organization; obtain it using the Customers API (GET /customers) or the Create Customer response. Note: This value is a set of numeric characters. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`customers.get`
+
+Retrieve a customer.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.customers.get({ customer_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | Yes | The ID of the customer. This must be a valid customer ID from your organization; obtain it using the Customers API (GET /customers) or the Create Customer response. Note: This value is a set of numeric characters. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `customer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  customer_id?: string | null,
+  display_name?: string | null,
+  salutation?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  tags?: {
+    tag_option_id?: string | null,
+    is_tag_mandatory?: string | null,
+    tag_name?: string | null,
+    tag_id?: string | null,
+    tag_option_name?: string | null
+  }[] | null,
+  company_name?: string | null,
+  phone?: string | null,
+  mobile?: string | null,
+  website?: string | null,
+  designation?: string | null,
+  department?: string | null,
+  is_portal_enabled?: boolean | null,
+  billing_address?: {
+    attention?: string | null,
+    street?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null,
+    state_code?: string | null,
+    fax?: string | null
+  } | null,
+  shipping_address?: {
+    attention?: string | null,
+    street?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null,
+    state_code?: string | null,
+    fax?: string | null
+  } | null,
+  currency_code?: string | null,
+  currency_id?: string | null,
+  ach_supported?: boolean | null,
+  gst_no?: string | null,
+  gst_treatment?: string | null,
+  tax_reg_no?: string | null,
+  tds_tax_id?: string | null,
+  tax_treatment?: string | null,
+  tax_regime?: string | null,
+  is_tds_registered?: boolean | null,
+  place_of_contact?: string | null,
+  price_precision?: number | null,
+  unused_credits?: number | null,
+  outstanding?: number | null,
+  notes?: string | null,
+  status?: string | null,
+  custom_fields?: {
+    index?: number | null,
+    value?: string | null,
+    data_type?: string | null,
+    label?: string | null
+  }[] | null,
+  zcrm_account_id?: string | null,
+  zcrm_contact_id?: string | null,
+  updated_time?: string | null,
+  created_time?: string | null,
+  source?: string | null,
+  payment_terms_label?: string | null,
+  is_linked_with_zohocrm?: boolean | null,
+  primary_contactperson_id?: string | null,
+  can_add_card?: boolean | null,
+  can_add_bank_account?: boolean | null,
+  default_templates?: {
+    invoice_template_id?: string | null,
+    creditnote_template_id?: string | null
+  } | null,
+  documents?: {
+    can_show_in_portal?: any | null,
+    file_name?: any | null,
+    file_type?: any | null,
+    file_size?: any | null,
+    file_size_formatted?: any | null,
+    document_id?: any | null,
+    attachment_order?: any | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByReference
+
+`customers.getByReference`
+
+Retrieve a customer Using CRM Reference.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.customers.getByReference({ reference_id: '3888833000000114027', reference_id_type: 'zcrm_account_id', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reference_id` | `string` | Yes | Unique identifier of the customer reference. The reference can be a CRM Contact ID (for contacts-only sync) or a CRM Account ID (for accounts-only or accounts-with-contacts sync). |
+| `organization_id` | `string` | Yes | — |
+| `reference_id_type` | `zcrm_account_id \| zcrm_contact_id` | Yes | Possible values are &lt;code&gt; zcrm_account_id &lt;/code&gt; and &lt;code&gt;zcrm_contact_id&lt;/code&gt;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `customer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  customer_id?: string | null,
+  display_name?: string | null,
+  salutation?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  company_name?: string | null,
+  phone?: string | null,
+  mobile?: string | null,
+  website?: string | null,
+  designation?: string | null,
+  department?: string | null,
+  is_portal_enabled?: boolean | null,
+  billing_address?: {
+    attention?: string | null,
+    street?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null,
+    state_code?: string | null,
+    fax?: string | null
+  } | null,
+  shipping_address?: {
+    attention?: string | null,
+    street?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null,
+    state_code?: string | null,
+    fax?: string | null
+  } | null,
+  currency_code?: string | null,
+  currency_id?: string | null,
+  ach_supported?: boolean | null,
+  gst_no?: string | null,
+  gst_treatment?: string | null,
+  tax_reg_no?: string | null,
+  tds_tax_id?: string | null,
+  tax_treatment?: string | null,
+  tax_regime?: string | null,
+  is_tds_registered?: boolean | null,
+  place_of_contact?: string | null,
+  price_precision?: number | null,
+  unused_credits?: number | null,
+  outstanding?: number | null,
+  notes?: string | null,
+  status?: string | null,
+  custom_fields?: {
+    index?: number | null,
+    value?: string | null,
+    data_type?: string | null,
+    label?: string | null
+  }[] | null,
+  zcrm_account_id?: string | null,
+  zcrm_contact_id?: string | null,
+  updated_time?: string | null,
+  created_time?: string | null,
+  source?: string | null,
+  payment_terms_label?: string | null,
+  is_linked_with_zohocrm?: boolean | null,
+  primary_contactperson_id?: string | null,
+  can_add_card?: boolean | null,
+  can_add_bank_account?: boolean | null,
+  default_templates?: {
+    invoice_template_id?: string | null,
+    creditnote_template_id?: string | null
+  } | null,
+  documents?: {
+    can_show_in_portal?: any | null,
+    file_name?: any | null,
+    file_type?: any | null,
+    file_size?: any | null,
+    file_size_formatted?: any | null,
+    document_id?: any | null,
+    attachment_order?: any | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customers.list`
+
+List all customers in Zoho Billing.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.customers.list({ organization_id: '10234695', page: 1, per_page: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `filter_by` | `string` | No | Filter customers by status. Allowed values: &lt;code&gt;Status.All&lt;/code&gt;,&lt;code&gt;Status.Active&lt;/code&gt;,&lt;code&gt;Status.Inactive&lt;/code&gt;,&lt;code&gt;Status.Gapps&lt;/code&gt;, &lt;code&gt;Status.Crm&lt;/code&gt;, &lt;code&gt;Status.NonSubscribers&lt;/code&gt;, &lt;code&gt;Status.PortalEnabled&lt;/code&gt;, &lt;code&gt;Status.PortalDisabled&lt;/code&gt;. |
+| `display_name` | `string` | No | Search customers by display name. Max-length [100] Variants: &lt;code&gt;display_name_startswith&lt;/code&gt;, &lt;code&gt;display_name_contains&lt;/code&gt;, &lt;code&gt;display_name_in&lt;/code&gt; and &lt;code&gt;display_name_not_in&lt;/code&gt;. |
+| `company_name` | `string` | No | Search customers by company name. Max-length [100] Variants: &lt;code&gt;company_name_startswith&lt;/code&gt;, &lt;code&gt;company_name_contains&lt;/code&gt;, &lt;code&gt;company_name_in&lt;/code&gt; and &lt;code&gt;company_name_not_in&lt;/code&gt;. |
+| `first_name` | `string` | No | Search customers by first name of the primary contact person. Max-length [100] Variants: &lt;code&gt;first_name_startswith&lt;/code&gt;, &lt;code&gt;first_name_contains&lt;/code&gt;, &lt;code&gt;first_name_in&lt;/code&gt; and &lt;code&gt;first_name_not_in&lt;/code&gt;. |
+| `last_name` | `string` | No | Search customers by last name of the primary contact person. Max-length [100] Variants: &lt;code&gt;last_name_startswith&lt;/code&gt;, &lt;code&gt;last_name_contains&lt;/code&gt;, &lt;code&gt;last_name_in&lt;/code&gt; and &lt;code&gt;last_name_not_in&lt;/code&gt;. |
+| `address` | `string` | No | Search customers by any of the address fields. Max-length [100] Variants: &lt;code&gt;address_startswith&lt;/code&gt; and &lt;code&gt;address_contains&lt;/code&gt;. |
+| `email` | `string` | No | Search customers by email of the primary contact person. Max-length [100] Variants: &lt;code&gt;email_startswith&lt;/code&gt; and &lt;code&gt;email_contains&lt;/code&gt;. |
+| `phone` | `string` | No | Search customers by phone number of the primary contact person. Max-length [100] Variants: &lt;code&gt;phone_startswith&lt;/code&gt; and &lt;code&gt;phone_contains&lt;/code&gt;. |
+| `sort_column` | `string` | No | Sort customers. Allowed Values: &lt;code&gt;customer_id&lt;/code&gt;, &lt;code&gt;company_name&lt;/code&gt;, &lt;code&gt;email&lt;/code&gt;, &lt;code&gt;created_time&lt;/code&gt;, &lt;code&gt;first_name&lt;/code&gt;, &lt;code&gt;display_name&lt;/code&gt;, &lt;code&gt;customer_name&lt;/code&gt; and &lt;code&gt;updated_time&lt;/code&gt;. |
+| `page` | `number` | No | Page number to be fetched. Default value is 1. |
+| `per_page` | `number` | No | Number of records to be fetched per page. Default value is 200. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `customers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customers full type">
+
+```text
+{
+  customer_id?: string | null,
+  display_name?: string | null,
+  salutation?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  tags?: {
+    tag_id?: string | null,
+    tag_option_id?: string | null
+  }[] | null,
+  company_name?: string | null,
+  phone?: string | null,
+  mobile?: string | null,
+  website?: string | null,
+  department?: string | null,
+  designation?: string | null,
+  currency_code?: string | null,
+  unused_credits?: number | null,
+  outstanding?: number | null,
+  is_gapps_customer?: boolean | null,
+  updated_time?: string | null,
+  created_time?: string | null,
+  has_attachment?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTransactions
+
+`customers.listTransactions`
+
+List of transactions.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.customers.listTransactions({ organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `filter_by` | `TransactionType.All \| TransactionType.INVOICE \| TransactionType.PAYMENT \| TransactionType.CREDIT \| TransactionType.REFUND` | No | Filter transactions by type. |
+| `customer_id` | `string` | No | To list Transactions of a particular customer use the parameter &lt;code&gt;customer_id&lt;/code&gt;. |
+| `page` | `number` | No | Page number to be fetched. Default value is 1. |
+| `per_page` | `number` | No | Number of records to be fetched per page. Default value is 200. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `transactions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transactions full type">
+
+```text
+{
+  transaction_id?: string | null,
+  reference_id?: string | null,
+  date?: string | null,
+  type?: string | null,
+  status?: string | null,
+  amount?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markAsActive
+
+`customers.markAsActive`
+
+Mark as active in Zoho Billing.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.customers.markAsActive({ customer_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | Yes | The ID of the customer. This must be a valid customer ID from your organization; obtain it using the Customers API (GET /customers) or the Create Customer response. Note: This value is a set of numeric characters. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## markAsInactive
+
+`customers.markAsInactive`
+
+Mark as inactive in Zoho Billing.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.customers.markAsInactive({ customer_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | Yes | The ID of the customer. This must be a valid customer ID from your organization; obtain it using the Customers API (GET /customers) or the Create Customer response. Note: This value is a set of numeric characters. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`customers.update`
+
+Update a customer in Zoho Billing.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.customers.update({
+	customer_id: '460000000026049',
+	display_name: 'Zylker',
+	email: 'billing@example.test',
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | Yes | The ID of the customer. This must be a valid customer ID from your organization; obtain it using the Customers API (GET /customers) or the Create Customer response. Note: This value is a set of numeric characters. |
+| `organization_id` | `string` | Yes | — |
+| `display_name` | `string` | Yes | Name of the customer which will be displayed in the interface and invoices. |
+| `salutation` | `string` | No | Salutation of the customer. |
+| `first_name` | `string` | No | First name of the customer. |
+| `last_name` | `string` | No | Last name of the customer. |
+| `email` | `string` | Yes | Email address of the customer. |
+| `tags` | `object[]` | No | List of tags associated with the customer. A tag is a label that you can associate with customers to easily identify and categorize them. For example, you can create tags such as &lt;code&gt;High Value&lt;/code&gt;, &lt;code&gt;Newsletter Subscriber&lt;/code&gt;, &lt;code&gt;Trial&lt;/code&gt; etc and associate them with customers based on their characteristics. You can also use these tags to filter customers while listing them. |
+| `company_name` | `string` | No | Registered name of the company the customer represents. |
+| `phone` | `string` | No | Customer's landline or fixed-line number. |
+| `mobile` | `string` | No | Customer's mobile phone number. |
+| `billing_address` | `object` | No | Customer's billing address object. It contains &lt;code&gt;attention&lt;/code&gt;,&lt;code&gt;street&lt;/code&gt;, &lt;code&gt;city&lt;/code&gt;, &lt;code&gt;state&lt;/code&gt;,&lt;code&gt;zip&lt;/code&gt;,&lt;code&gt;country&lt;/code&gt;, &lt;code&gt;state_code&lt;/code&gt; and &lt;code&gt;fax&lt;/code&gt;. |
+| `shipping_address` | `object` | No | Customer's shipping address object. It contains &lt;code&gt;attention&lt;/code&gt;,&lt;code&gt;street&lt;/code&gt;, &lt;code&gt;city&lt;/code&gt;, &lt;code&gt;state&lt;/code&gt;,&lt;code&gt;zip&lt;/code&gt;,&lt;code&gt;country&lt;/code&gt;, &lt;code&gt;state_code&lt;/code&gt; and &lt;code&gt;fax&lt;/code&gt;. |
+| `fax` | `string` | No | Fax number for the customer's billing address. |
+| `currency_code` | `string` | No | Currency code of the currency in which the customer wants to pay. If currency_code is not specified here, the currency chosen in your Zoho Billing organization will be used for billing. |
+| `twitter` | `string` | No | Twitter profile of the customer. |
+| `facebook` | `string` | No | Facebook profile of the customer. |
+| `skype` | `string` | No | Skype ID of the customer |
+| `is_portal_enabled` | `boolean` | No | Is Client portal enabled for the customer. |
+| `gst_no` | `string` | No | GSTIN Number for the customer. |
+| `gst_treatment` | `string` | No | GST Treatment for the customer.&lt;br&gt;Allowed values for &lt;strong&gt;&lt;code&gt;gst_treatment&lt;/code&gt;&lt;/strong&gt; : &lt;br&gt;&lt;code&gt;business_gst&lt;/code&gt;, &lt;code&gt;business_none&lt;/code&gt;, &lt;code&gt;consumer&lt;/code&gt;, &lt;code&gt;overseas&lt;/code&gt;&lt;br&gt; &lt;code&gt;business_gst&lt;/code&gt; - For a GST Registered business owner. &lt;br&gt;&lt;code&gt;business_none&lt;/code&gt; - For a GST unregistered business owner. &lt;br&gt;&lt;code&gt;consumer&lt;/code&gt; - For a consumer. &lt;br&gt;&lt;code&gt;overseas&lt;/code&gt; - Customer for whom you export your goods/services. |
+| `place_of_contact` | `string` | No | Customer's place of contact. |
+| `vat_treatment` | `string` | No | VAT treatment of the contact.Allowed Values: &lt;br/&gt;&lt;code&gt;uk&lt;/code&gt; (A business that is located in the UK.),&lt;br/&gt;&lt;code&gt;eu_vat_registered&lt;/code&gt; (A business that is reg for VAT and trade goods between Northern Ireland and EU. This node is available only for organizations enabled for NI protocal in VAT Settings.) and&lt;br/&gt;&lt;code&gt;overseas&lt;/code&gt; (A business that is located outside UK. Pre Brexit, this was split as &lt;code&gt;eu_vat_registered&lt;/code&gt;, &lt;code&gt;eu_vat_not_registered&lt;/code&gt; and &lt;code&gt;non_eu&lt;/code&gt; ). |
+| `vat_reg_no` | `string` | No | VAT Registration number of a contact with length should be between 2 and 12 characters. |
+| `is_taxable` | `string` | No | Set to true if customer's transactions must be tax inclusive. |
+| `tax_id` | `string` | No | Unique ID of the tax or tax group that can be collected from the contact. Tax can be given only if &lt;code&gt;is_taxable&lt;/code&gt; is &lt;code&gt;true&lt;/code&gt;. |
+| `tax_authority_id` | `string` | No | Unique ID of the tax authority. Tax authority depends on the location of the customer. For example, if the customer is located in NY, then the tax authority is NY tax authority. |
+| `tax_authority_name` | `string` | No | Unique name of the tax authority. Either tax_authority_id or tax_authority_name can be given. |
+| `tax_exemption_id` | `string` | No | Unique ID of the tax exemption. |
+| `tax_exemption_code` | `string` | No | Unique code of the tax exemption. |
+| `default_templates` | `object` | No | Default templates associated with the customer. |
+| `tax_reg_no` | `string` | No | 12 digit Tax Registration number of a contact with Tax treatment as &lt;/br&gt; &lt;code&gt;home_country_mexico&lt;/code&gt;, &lt;code&gt;border_region_mexico&lt;/code&gt;, &lt;code&gt;non_mexico&lt;/code&gt;.&lt;/br&gt; Consumers generic RFC: &lt;code&gt;XAXX010101000&lt;/code&gt;, Overseas generic RFC: &lt;code&gt;XEXX010101000&lt;/code&gt; |
+| `tds_tax_id` | `string` | No | ID of the TDS tax. |
+| `tax_treatment` | `string` | No | VAT treatment of the contact.Allowed Values:&lt;/br&gt; &lt;code&gt;home_country_mexico&lt;/code&gt; (A business that is located within MX)&lt;/br&gt;&lt;code&gt;border_region_mexico&lt;/code&gt; (A business that is located in the northern and southern border regions in MX)&lt;/br&gt;&lt;code&gt;non_mexico&lt;/code&gt; (A business that is located outside MX). |
+| `tax_regime` | `string` | No | Tax Regime of the contact.Allowed Values: &lt;code&gt;general_legal_person&lt;/code&gt;, &lt;code&gt;legal_entities_non_profit&lt;/code&gt;, &lt;code&gt;resident_abroad&lt;/code&gt;, &lt;code&gt;production_cooperative_societies&lt;/code&gt;, &lt;code&gt;agricultural_livestock&lt;/code&gt;, &lt;code&gt;optional_group_of_companies&lt;/code&gt;, &lt;code&gt;coordinated&lt;/code&gt;, &lt;code&gt;simplified_trust&lt;/code&gt;, &lt;code&gt;wages_salaries_income&lt;/code&gt;, &lt;code&gt;lease&lt;/code&gt;, &lt;code&gt;property_disposal_acquisition&lt;/code&gt;, &lt;code&gt;other_income&lt;/code&gt;, &lt;code&gt;resident_abroad&lt;/code&gt;, &lt;code&gt;divident_income&lt;/code&gt;, &lt;code&gt;individual_business_professional&lt;/code&gt;, &lt;code&gt;interest_income&lt;/code&gt;, &lt;code&gt;income_obtaining_price&lt;/code&gt;, &lt;code&gt;no_tax_obligation&lt;/code&gt;, &lt;code&gt;tax_incorporation&lt;/code&gt;, &lt;code&gt;income_through_technology_platform&lt;/code&gt;, &lt;code&gt;simplified_trust&lt;/code&gt;. |
+| `is_tds_registered` | `boolean` | No | Boolean to check if tax is registered. |
+| `custom_fields` | `object[]` | No | Additional fields for customers. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  tag_id?: string,
+  tag_option_id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="billing_address full type">
+
+```text
+{
+  attention?: string,
+  street?: string,
+  city?: string,
+  state?: string,
+  zip?: string,
+  country?: string,
+  state_code?: string,
+  fax?: string
+}
+```
+</Accordion>
+
+<Accordion title="shipping_address full type">
+
+```text
+{
+  attention?: string,
+  street?: string,
+  city?: string,
+  state?: string,
+  zip?: string,
+  country?: string,
+  state_code?: string,
+  fax?: string
+}
+```
+</Accordion>
+
+<Accordion title="default_templates full type">
+
+```text
+{
+  invoice_template_id?: string,
+  creditnote_template_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  index?: number,
+  value?: string,
+  label?: string,
+  data_type?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `customer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  customer_id?: string | null,
+  display_name?: string | null,
+  salutation?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  tags?: {
+    tag_option_id?: string | null,
+    is_tag_mandatory?: string | null,
+    tag_name?: string | null,
+    tag_id?: string | null,
+    tag_option_name?: string | null
+  }[] | null,
+  company_name?: string | null,
+  phone?: string | null,
+  mobile?: string | null,
+  website?: string | null,
+  department?: string | null,
+  designation?: string | null,
+  is_portal_enabled?: boolean | null,
+  billing_address?: {
+    attention?: string | null,
+    street?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null,
+    state_code?: string | null,
+    fax?: string | null
+  } | null,
+  shipping_address?: {
+    attention?: string | null,
+    street?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null,
+    state_code?: string | null,
+    fax?: string | null
+  } | null,
+  currency_code?: string | null,
+  currency_id?: string | null,
+  ach_supported?: boolean | null,
+  price_precision?: number | null,
+  unused_credits?: number | null,
+  outstanding?: number | null,
+  notes?: string | null,
+  status?: string | null,
+  custom_fields?: {
+    index?: number | null,
+    value?: string | null,
+    label?: string | null,
+    data_type?: string | null
+  }[] | null,
+  zcrm_account_id?: string | null,
+  zcrm_contact_id?: string | null,
+  updated_time?: string | null,
+  created_time?: string | null,
+  source?: string | null,
+  payment_terms_label?: string | null,
+  is_linked_with_zohocrm?: boolean | null,
+  primary_contactperson_id?: string | null,
+  can_add_card?: boolean | null,
+  can_add_bank_account?: boolean | null,
+  default_templates?: {
+    invoice_template_id?: string | null,
+    creditnote_template_id?: string | null
+  }[] | null,
+  documents?: {
+    can_show_in_portal?: any | null,
+    file_name?: any | null,
+    file_type?: any | null,
+    file_size?: any | null,
+    file_size_formatted?: any | null,
+    document_id?: any | null,
+    attachment_order?: any | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

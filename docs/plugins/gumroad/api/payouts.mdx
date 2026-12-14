@@ -1,0 +1,183 @@
+---
+title: "Gumroad API: Payouts"
+sidebarTitle: "Payouts"
+description: "Gumroad API reference for Payouts: 3 `gumroad.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gumroad API reference](/plugins/gumroad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`payouts.get`
+
+Read one payout with its sale ids and optional per-transaction breakdown lines
+
+**Risk:** `read`
+
+```ts
+await corsair.gumroad.api.payouts.get({ id: 'A-m3CDDC5dlrSdKZp0RFhA==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Payout id |
+| `include_sales` | `true \| false` | No | "false" to exclude sales, refunded_sales and disputed_sales. Defaults to "true". |
+| `include_transactions` | `true \| false` | No | "true" to include the payout CSV transaction lines. Defaults to "false". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `payout` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payout full type">
+
+```text
+{
+  id?: string | null,
+  amount?: string | null,
+  currency?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  processed_at?: string | null,
+  payment_processor?: string | null,
+  bank_account_visual?: string | null,
+  paypal_email?: string | null,
+  sales?: string[] | null,
+  refunded_sales?: string[] | null,
+  disputed_sales?: string[] | null,
+  transactions?: {
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`payouts.list`
+
+List payouts with amount, currency, status and bank destination, filterable by date range
+
+**Risk:** `read`
+
+```ts
+await corsair.gumroad.api.payouts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+| `page_key` | `string` | No | Cursor from next_page_key of the previous response |
+| `include_upcoming` | `true \| false` | No | "false" to exclude the upcoming payout. Defaults to "true". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `payouts` | `object[]` | Yes | — |
+| `next_page_url` | `string \| null` | No | — |
+| `next_page_key` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payouts full type">
+
+```text
+{
+  id?: string | null,
+  amount?: string | null,
+  currency?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  processed_at?: string | null,
+  payment_processor?: string | null,
+  bank_account_visual?: string | null,
+  paypal_email?: string | null,
+  sales?: string[] | null,
+  refunded_sales?: string[] | null,
+  disputed_sales?: string[] | null,
+  transactions?: {
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upcoming
+
+`payouts.upcoming`
+
+Read the up to two upcoming payouts with their transaction lines
+
+**Risk:** `read`
+
+```ts
+await corsair.gumroad.api.payouts.upcoming({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_sales` | `true \| false` | No | Defaults to "true". |
+| `include_transactions` | `true \| false` | No | Defaults to "false". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `payouts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payouts full type">
+
+```text
+{
+  id?: string | null,
+  amount?: string | null,
+  currency?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  processed_at?: string | null,
+  payment_processor?: string | null,
+  bank_account_visual?: string | null,
+  paypal_email?: string | null,
+  sales?: string[] | null,
+  refunded_sales?: string[] | null,
+  disputed_sales?: string[] | null,
+  transactions?: {
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

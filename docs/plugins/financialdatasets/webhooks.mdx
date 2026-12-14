@@ -1,0 +1,145 @@
+---
+title: "Financial Datasets webhooks"
+sidebarTitle: "Webhooks"
+description: "Financial Datasets incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Financial Datasets plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/financialdatasets/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `balanceSheets`
+  - [`created`](/plugins/financialdatasets/webhooks/balance-sheets#created) (`balanceSheets.created`)
+- `balanceSheetSegments`
+  - [`created`](/plugins/financialdatasets/webhooks/balance-sheet-segments#created) (`balanceSheetSegments.created`)
+- `cashFlowStatements`
+  - [`created`](/plugins/financialdatasets/webhooks/cash-flow-statements#created) (`cashFlowStatements.created`)
+- `cashFlowStatementSegments`
+  - [`created`](/plugins/financialdatasets/webhooks/cash-flow-statement-segments#created) (`cashFlowStatementSegments.created`)
+- `customerConcentrations`
+  - [`created`](/plugins/financialdatasets/webhooks/customer-concentrations#created) (`customerConcentrations.created`)
+- `debtSchedules`
+  - [`created`](/plugins/financialdatasets/webhooks/debt-schedules#created) (`debtSchedules.created`)
+- `deferredRevenue`
+  - [`created`](/plugins/financialdatasets/webhooks/deferred-revenue#created) (`deferredRevenue.created`)
+- `earnings`
+  - [`created`](/plugins/financialdatasets/webhooks/earnings#created) (`earnings.created`)
+- `equityInvestments`
+  - [`created`](/plugins/financialdatasets/webhooks/equity-investments#created) (`equityInvestments.created`)
+- `filingItems`
+  - [`metadataCreated`](/plugins/financialdatasets/webhooks/filing-items#metadata-created) (`filingItems.metadataCreated`)
+- `financialMetrics`
+  - [`created`](/plugins/financialdatasets/webhooks/financial-metrics#created) (`financialMetrics.created`)
+- `forwardGuidance`
+  - [`created`](/plugins/financialdatasets/webhooks/forward-guidance#created) (`forwardGuidance.created`)
+- `gdp`
+  - [`created`](/plugins/financialdatasets/webhooks/gdp#created) (`gdp.created`)
+- `incomeStatements`
+  - [`created`](/plugins/financialdatasets/webhooks/income-statements#created) (`incomeStatements.created`)
+- `incomeStatementSegments`
+  - [`created`](/plugins/financialdatasets/webhooks/income-statement-segments#created) (`incomeStatementSegments.created`)
+- `incomeTaxes`
+  - [`created`](/plugins/financialdatasets/webhooks/income-taxes#created) (`incomeTaxes.created`)
+- `inflation`
+  - [`created`](/plugins/financialdatasets/webhooks/inflation#created) (`inflation.created`)
+- `insiderOwnership`
+  - [`created`](/plugins/financialdatasets/webhooks/insider-ownership#created) (`insiderOwnership.created`)
+- `insiderSaleNotices`
+  - [`created`](/plugins/financialdatasets/webhooks/insider-sale-notices#created) (`insiderSaleNotices.created`)
+- `insiderTrades`
+  - [`created`](/plugins/financialdatasets/webhooks/insider-trades#created) (`insiderTrades.created`)
+- `interestRates`
+  - [`created`](/plugins/financialdatasets/webhooks/interest-rates#created) (`interestRates.created`)
+- `inventory`
+  - [`created`](/plugins/financialdatasets/webhooks/inventory#created) (`inventory.created`)
+- `investmentSecurities`
+  - [`created`](/plugins/financialdatasets/webhooks/investment-securities#created) (`investmentSecurities.created`)
+- `labor`
+  - [`created`](/plugins/financialdatasets/webhooks/labor#created) (`labor.created`)
+- `leases`
+  - [`created`](/plugins/financialdatasets/webhooks/leases#created) (`leases.created`)
+- `mergersAndAcquisitions`
+  - [`created`](/plugins/financialdatasets/webhooks/mergers-and-acquisitions#created) (`mergersAndAcquisitions.created`)
+- `nonGaapMetrics`
+  - [`created`](/plugins/financialdatasets/webhooks/non-gaap-metrics#created) (`nonGaapMetrics.created`)
+- `operatingKpis`
+  - [`created`](/plugins/financialdatasets/webhooks/operating-kpis#created) (`operatingKpis.created`)
+- `segmentCosts`
+  - [`created`](/plugins/financialdatasets/webhooks/segment-costs#created) (`segmentCosts.created`)
+- `shareRepurchases`
+  - [`created`](/plugins/financialdatasets/webhooks/share-repurchases#created) (`shareRepurchases.created`)
+- `stockBasedCompensation`
+  - [`created`](/plugins/financialdatasets/webhooks/stock-based-compensation#created) (`stockBasedCompensation.created`)
+- `yieldCurve`
+  - [`created`](/plugins/financialdatasets/webhooks/yield-curve#created) (`yieldCurve.created`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+Financial Datasets has 32 webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.
+
+| Group | Events | Reference |
+|-------|-------:|-----------|
+| Balance Sheets | 1 | [Balance Sheets](/plugins/financialdatasets/webhooks/balance-sheets) |
+| Balance Sheet Segments | 1 | [Balance Sheet Segments](/plugins/financialdatasets/webhooks/balance-sheet-segments) |
+| Cash Flow Statements | 1 | [Cash Flow Statements](/plugins/financialdatasets/webhooks/cash-flow-statements) |
+| Cash Flow Statement Segments | 1 | [Cash Flow Statement Segments](/plugins/financialdatasets/webhooks/cash-flow-statement-segments) |
+| Customer Concentrations | 1 | [Customer Concentrations](/plugins/financialdatasets/webhooks/customer-concentrations) |
+| Debt Schedules | 1 | [Debt Schedules](/plugins/financialdatasets/webhooks/debt-schedules) |
+| Deferred Revenue | 1 | [Deferred Revenue](/plugins/financialdatasets/webhooks/deferred-revenue) |
+| Earnings | 1 | [Earnings](/plugins/financialdatasets/webhooks/earnings) |
+| Equity Investments | 1 | [Equity Investments](/plugins/financialdatasets/webhooks/equity-investments) |
+| Filing Items | 1 | [Filing Items](/plugins/financialdatasets/webhooks/filing-items) |
+| Financial Metrics | 1 | [Financial Metrics](/plugins/financialdatasets/webhooks/financial-metrics) |
+| Forward Guidance | 1 | [Forward Guidance](/plugins/financialdatasets/webhooks/forward-guidance) |
+| Gdp | 1 | [Gdp](/plugins/financialdatasets/webhooks/gdp) |
+| Income Statements | 1 | [Income Statements](/plugins/financialdatasets/webhooks/income-statements) |
+| Income Statement Segments | 1 | [Income Statement Segments](/plugins/financialdatasets/webhooks/income-statement-segments) |
+| Income Taxes | 1 | [Income Taxes](/plugins/financialdatasets/webhooks/income-taxes) |
+| Inflation | 1 | [Inflation](/plugins/financialdatasets/webhooks/inflation) |
+| Insider Ownership | 1 | [Insider Ownership](/plugins/financialdatasets/webhooks/insider-ownership) |
+| Insider Sale Notices | 1 | [Insider Sale Notices](/plugins/financialdatasets/webhooks/insider-sale-notices) |
+| Insider Trades | 1 | [Insider Trades](/plugins/financialdatasets/webhooks/insider-trades) |
+| Interest Rates | 1 | [Interest Rates](/plugins/financialdatasets/webhooks/interest-rates) |
+| Inventory | 1 | [Inventory](/plugins/financialdatasets/webhooks/inventory) |
+| Investment Securities | 1 | [Investment Securities](/plugins/financialdatasets/webhooks/investment-securities) |
+| Labor | 1 | [Labor](/plugins/financialdatasets/webhooks/labor) |
+| Leases | 1 | [Leases](/plugins/financialdatasets/webhooks/leases) |
+| Mergers And Acquisitions | 1 | [Mergers And Acquisitions](/plugins/financialdatasets/webhooks/mergers-and-acquisitions) |
+| Non Gaap Metrics | 1 | [Non Gaap Metrics](/plugins/financialdatasets/webhooks/non-gaap-metrics) |
+| Operating Kpis | 1 | [Operating Kpis](/plugins/financialdatasets/webhooks/operating-kpis) |
+| Segment Costs | 1 | [Segment Costs](/plugins/financialdatasets/webhooks/segment-costs) |
+| Share Repurchases | 1 | [Share Repurchases](/plugins/financialdatasets/webhooks/share-repurchases) |
+| Stock Based Compensation | 1 | [Stock Based Compensation](/plugins/financialdatasets/webhooks/stock-based-compensation) |
+| Yield Curve | 1 | [Yield Curve](/plugins/financialdatasets/webhooks/yield-curve) |

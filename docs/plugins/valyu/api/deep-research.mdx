@@ -1,0 +1,1465 @@
+---
+title: "Valyu API: Deep Research"
+sidebarTitle: "Deep Research"
+description: "Valyu API reference for Deep Research: 15 `valyu.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Valyu API reference](/plugins/valyu/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addInstruction
+
+`deepResearch.addInstruction`
+
+Send a follow-up instruction to a running DeepResearch task. The instruction can only be added before the writing phase begins. Use this to steer the research in a specific direction based on intermediate findings. Marked destructive: it changes what a paid research task does.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.valyu.api.deepResearch.addInstruction({ id: 'f1d6c8e2-3a4b-4c5d-8e9f-0a1b2c3d4e5f', instruction: 'Focus on trials that report cardiovascular outcomes.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | DeepResearch task ID. |
+| `instruction` | `string` | Yes | Follow-up instruction for the research agent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the operation succeeded. |
+| `message` | `string \| null` | No | Human-readable status message. |
+| `deepresearch_id` | `string \| null` | No | ID of the affected task. |
+
+
+
+---
+
+## cancel
+
+`deepResearch.cancel`
+
+Cancel a DeepResearch task that is `running`, `queued`, `awaiting_input` or `paused`. Completed, failed or already cancelled tasks cannot be cancelled. Billing: cancelling a `running` or `awaiting_input` task charges the full mode price. Cancelling a `queued` or `paused` task is free. Marked destructive: it stops the task for good, and cancelling a `running` or `awaiting_input` task still charges the full mode price.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.valyu.api.deepResearch.cancel({ id: 'f1d6c8e2-3a4b-4c5d-8e9f-0a1b2c3d4e5f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | DeepResearch task ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the operation succeeded. |
+| `message` | `string \| null` | No | Human-readable status message. |
+| `deepresearch_id` | `string \| null` | No | ID of the affected task. |
+
+
+
+---
+
+## create
+
+`deepResearch.create`
+
+Start an asynchronous investigation that retrieves information and produces a cited report, with optional generated files. Provide the research question, source controls and output requirements. Save the returned task ID and poll deepResearch.get, or set `webhook_url` for a completion webhook. Execution time depends on the mode and task; handle queued, running and terminal states rather than relying on a fixed duration. Billing. When the task is created, its mode's base price is held against your balance. The hold is released when the task is charged, or when it ends without a charge. If your balance, minus amounts held for your other queued and running tasks, is below the price, or the charge would exceed your monthly usage limit, the request returns 402 and no task is created. If billing can't be checked, it returns 503 with no task created; retry with backoff. Completed tasks are charged the mode price plus tool add-ons. Failed tasks are free. Cancelling a `running` or `awaiting_input` task charges the full mode price; cancelling a `queued` or `paused` task is free. The `webhook_secret` Valyu returns for `webhook_url` is left out of the result.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.valyu.api.deepResearch.create({ query: 'What did the FDA approve for obesity treatment in 2025?', mode: 'instant' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | The research query or question. Use `query` (preferred) or `input` (deprecated). Maximum 25,000 characters. Mutually exclusive with `workflow_id`. |
+| `input` | `string` | No | **Deprecated.** Use `query` instead. |
+| `workflow_id` | `string` | No | **Beta.** Slug of a workflow to run instead of a freeform query. When set, the task is resolved from the workflow's prompt template using `workflow_params`. Mutually exclusive with freeform fields (`query`, `input`, `research_strategy`, `report_format`); supplying both returns `400 workflow_and_freeform_mutually_exclusive`. See the workflows operations. |
+| `workflow_params` | `Record<string, string \| number \| boolean>` | No | **Beta.** Values for the workflow's template variables, keyed by variable `key`. Required when `workflow_id` is set. Values must satisfy the workflow's declared variable types and validation rules. |
+| `workflow_version` | `number` | No | **Beta.** Pin the run to a specific immutable version of the workflow. Defaults to the workflow's current version when omitted. Only valid with `workflow_id`. |
+| `mode` | `instant \| fast \| standard \| heavy \| max` | No | Research mode controlling depth and cost. Prices are credits per task; tool add-ons are extra. See [pricing](https://docs.valyu.ai/pricing). \| Mode \| Credits \| Best For \| Max Steps \| \| --- \| --- \| --- \| --- \| \| `instant` \| 8 \| Short, cited answers in under 30 seconds \| 1 \| \| `fast` \| 25 \| Quick queries, batch processing \| 12 \| \| `standard` \| 100 \| Balanced research \| 25 \| \| `heavy` \| 500 \| Complex topics requiring deep analysis \| 45 \| \| `max` \| 2,500 \| Larger research budget for complex tasks \| 75 \| |
+| `model` | `fast \| standard \| heavy \| max` | No | **Deprecated.** Use `mode` instead. |
+| `strategy` | `string` | No | **Deprecated.** Use `research_strategy` instead. Natural language strategy to guide the research agent's approach. |
+| `research_strategy` | `string` | No | Natural language strategy to guide the research phase. Controls how the agent searches, what sources to prioritize, and research methodology. Combined length of `research_strategy` and `report_format` must not exceed 15,000 characters. |
+| `report_format` | `string` | No | Natural language instructions for the output format. Has highest priority and overrides default formatting. Controls structure, style, length, and presentation of the final report. Combined length of `research_strategy` and `report_format` must not exceed 15,000 characters. |
+| `search` | `object` | No | Search configuration for DeepResearch tasks. |
+| `urls` | `string[]` | No | URLs to include in the research context. Max 50. The first 10 are free. Each extra URL costs 8 credits. Scanned pages (OCR) in URL files cost 2.4 credits per page, for tasks created from 2026-11-13. |
+| `files` | `object[]` | No | Files to analyze as part of the research. Max 10. Scanned pages (OCR) cost 2.4 credits per page, for tasks created from 2026-11-13. |
+| `output_formats` | `object[]` | No | Desired output formats. Defaults to `["markdown"]`. - `"markdown"` - Markdown report (default) - `"pdf"` - PDF document (can combine with `"markdown"`) - `"toon"` - Token-efficient structured output; requires a JSON Schema object to also be supplied - JSON Schema object - Structured JSON output A JSON Schema object cannot be combined with `"markdown"` or `"pdf"`. `"toon"` requires a JSON Schema object. |
+| `metadata` | `Record<string, string \| number \| boolean>` | No | Arbitrary key-value metadata to attach to the task. |
+| `mcp_servers` | `object[]` | No | MCP servers to provide additional tools during research. Max 5. |
+| `code_execution` | `boolean` | No | Deprecated: use tools.code_execution instead. Enable code execution capability. |
+| `tools` | `object` | No | Controls which optional tools the research agent can use. Each tool accepts an object with `enabled` (boolean, default true) and optional `max_calls` (integer, capped at system default). |
+| `previous_reports` | `string[]` | No | DeepResearch task IDs to use as context for this task. Max 3. |
+| `webhook_url` | `string` | No | HTTPS URL to receive a webhook POST when the task completes. Signed with HMAC-SHA256. |
+| `alert_email` | `string \| object` | No | Email notification on completion. Pass a string (email address) or an object with email and optional custom_url. The custom_url must contain &#123;id&#125; which gets replaced with the task ID. Email must belong to your organization. |
+| `brand_collection_id` | `string` | No | Brand kit to apply to the PDF report and the deliverables. Send a kit ID from the Valyu platform, or `"none"` for no branding. If you don't send it, the organisation's default kit applies to the report and any deliverables, if the default kit is ready. Brand kits need the Comfortably Pro, Serious Business or Enterprise plan. See [Brand kits](https://docs.valyu.ai/guides/deepresearch-brand-kits). |
+| `cover_art` | `object` | No | Cover art for this one report. It replaces the brand kit's cover art on the PDF report cover, the PDF deliverable and the title slide of a PPTX deck, and works without a kit. Send exactly one of `data` or `url`. The picture must be a PNG or JPEG, at most 2 MB after base64 decoding, and at least 800 px on the short side. Cropping it to the A4 page must keep at least 25% of it. For a large picture, send `url`. A malformed field returns `400`. A picture that cannot be used, including a private or unreachable `url`, never fails the task: the kit's cover art or the standard cover applies, and `warnings` carries `cover_art_not_used`. See [Brand kits](https://docs.valyu.ai/guides/deepresearch-brand-kits). |
+| `deliverables` | `object[]` | No | Deliverable files to generate from the research (e.g. Excel reports, presentations). Max 10. |
+| `hitl` | `object` | No | Human-in-the-loop configuration. Enable checkpoints that pause execution at key decision points. Not available for batch requests. |
+| `share_with` | `string[]` | No | People or company domains who can open the report. Each entry is an email address (`name@company.com`) or a whole company domain (`@company.com`). The report stays private: only these people and members of your organization can open it. Viewers open the share link and sign in to Valyu with that email address, which must be verified. A domain covers anyone with a verified email at exactly that domain, not its subdomains. Public email providers such as gmail.com and outlook.com can't be shared as a domain; add those people individually. An invalid entry returns `400` and no task is created. Max 100. See [Share a report](https://docs.valyu.ai/guides/deepresearch-sharing). |
+| `share_notify` | `boolean` | No | Email each person in `share_with` a link to the report. Domains are never emailed. |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+{
+  search_type?: all | web | proprietary,
+  included_sources?: string[],
+  excluded_sources?: string[],
+  source_biases?: Record<string, number>,
+  country_code?: ALL | AR | AU | AT | BE | BR | CA | CL | DK | FI | FR | DE | HK | IN | ID | IT | JP | KR | MY | MX | NL | NZ | NO | CN | PL | PT | PH | RU | SA | ZA | ES | SE | CH | TW | TR | GB | US,
+  start_date?: string,
+  end_date?: string,
+  historical_cache?: boolean,
+  historical_cache_strict?: off | prefer | only,
+  reference_date?: string
+}
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  data: string,
+  filename: string,
+  mediaType: string,
+  context?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="output_formats full type">
+
+```text
+(markdown | pdf | toon | {
+})[]
+```
+</Accordion>
+
+<Accordion title="mcp_servers full type">
+
+```text
+{
+  url: string,
+  name?: string,
+  tool_prefix?: string,
+  auth?: {
+    type?: bearer | header | none,
+    token?: string,
+    headers?: Record<string, string>
+  },
+  allowed_tools?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+  x_search?: boolean,
+  code_execution?: boolean | {
+    enabled?: boolean,
+    max_calls?: number
+  },
+  screenshots?: boolean | {
+    enabled?: boolean,
+    max_calls?: number
+  },
+  browser_use?: boolean | {
+    enabled?: boolean,
+    max_calls?: number
+  },
+  charts?: boolean | {
+    enabled?: boolean,
+    max_calls?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="alert_email full type">
+
+```text
+string | {
+  email: string,
+  custom_url?: string
+}
+```
+</Accordion>
+
+<Accordion title="cover_art full type">
+
+```text
+{
+  kind?: image | pattern,
+  data?: string,
+  url?: string,
+  filename?: string,
+  mediaType?: string
+}
+```
+</Accordion>
+
+<Accordion title="deliverables full type">
+
+```text
+(string | {
+  type: csv | xlsx | pptx | docx | pdf | json | html,
+  description: string,
+  columns?: string[],
+  schema?: {
+  }
+})[]
+```
+</Accordion>
+
+<Accordion title="hitl full type">
+
+```text
+{
+  planning_questions?: boolean,
+  plan_review?: boolean,
+  source_review?: boolean,
+  outline_review?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deepresearch_id` | `string \| null` | No | Unique identifier for the research task. |
+| `status` | `string \| null` | No | Initial task status. `"running"` if started immediately, `"queued"` if waiting for capacity. |
+| `mode` | `string \| null` | No | Research mode used for this task. |
+| `created_at` | `string \| null` | No | ISO 8601 timestamp of task creation. |
+| `metadata` | `object \| null` | No | Metadata attached to the task. |
+| `public` | `boolean \| null` | No | Whether the task is publicly accessible. |
+| `message` | `string \| null` | No | Status message. Present when task is queued. |
+| `warnings` | `object[] \| null` | No | Problems with the request, for example named datasets outside your plan, a tool the mode doesn't have, a `cover_art` that cannot be used, or `share_with_not_applied` when sharing could not be applied after the task was created. The task still runs. Each entry is an object with `type`, `message` and an optional `detail`, not a string. New warning types may be added at any time. See [Warnings](https://docs.valyu.ai/api-reference/warnings). |
+| `sharing` | `object \| null` | No | Who the report is shared with. Present when `share_with` was applied. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  type?: string | null,
+  message?: string | null,
+  detail?: {
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sharing full type">
+
+```text
+{
+  share_url?: string | null,
+  shared_with?: {
+    email?: string | null,
+    domain?: string | null,
+    added_at?: string | null,
+    notified_at?: string | null,
+    last_viewed_at?: string | null
+  }[] | null,
+  notified?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`deepResearch.delete`
+
+Permanently delete a DeepResearch task and its associated data (output, sources, PDF, images). Running or queued tasks must be cancelled first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.valyu.api.deepResearch.delete({ id: 'f1d6c8e2-3a4b-4c5d-8e9f-0a1b2c3d4e5f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | DeepResearch task ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the operation succeeded. |
+| `message` | `string \| null` | No | Human-readable status message. |
+| `deepresearch_id` | `string \| null` | No | ID of the affected task. |
+
+
+
+---
+
+## edits.create
+
+`deepResearch.edits.create`
+
+Submit a small, targeted natural-language edit to a completed DeepResearch markdown report or one of its generated deliverable files. Edits apply exact replacements so untouched text stays byte-for-byte identical, and new citations only point to sources the task already gathered. Set `wait_seconds` (0 to 20) to wait inline: the result is the edit record, and while its `status` is `running` you poll deepResearch.edits.get with its `edit_id` until `status` is `applied`, `declined` or `failed`. Send `idempotency_key` (Valyu's `Idempotency-Key` header) so retries return the same edit. Only the task owner can submit edits. The task must be completed and must be a markdown report (not a structured JSON-schema output). Only one edit or restore runs at a time per task. Marked destructive: an edit runs a model on the report and changes its current version (deepResearch.versions.restore brings an earlier one back).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.valyu.api.deepResearch.edits.create({ id: 'f1d6c8e2-3a4b-4c5d-8e9f-0a1b2c3d4e5f', instruction: 'Shorten the executive summary to three sentences.', wait_seconds: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | DeepResearch task ID. |
+| `idempotency_key` | `string` | No | Optional idempotency key. Replaying the request with the same key returns the same edit instead of starting a duplicate. |
+| `instruction` | `string` | Yes | Plain-English description of the change to make. |
+| `target` | `object` | No | What to edit: the written report (`{"kind": "report"}`, default) or a specific deliverable file (`{"kind": "deliverable", "deliverable_id": "f_01"}`). |
+| `focus` | `object` | No | Optional pointer to a passage or section in the report. |
+| `base_version` | `number` | No | Version number you are editing. If the task head has moved on, the operation returns `409` `edit.revision_conflict`. |
+| `citations` | `stable \| compact` | No | `stable` (default) keeps existing citation numbers, appends new citations after the highest used, and retires dropped ones. `compact` renumbers citations by first use. |
+| `wait_seconds` | `number` | No | Seconds to wait inline for the edit to finish (0 to 20). Returns `200` with the full edit record if finished in time, otherwise `202`. |
+
+<AccordionGroup>
+<Accordion title="target full type">
+
+```text
+{
+  kind: report
+} | {
+  kind: deliverable,
+  deliverable_id: string
+}
+```
+</Accordion>
+
+<Accordion title="focus full type">
+
+```text
+{
+  start_char?: number,
+  end_char?: number,
+  text?: string,
+  prefix?: string,
+  suffix?: string,
+  section?: string,
+  scope?: prefer | strict
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  edit_id?: string | null,
+  deepresearch_id?: string | null,
+  status?: string | null,
+  target?: {
+    kind?: string | null
+  } | {
+    kind?: string | null,
+    deliverable_id?: string | null
+  } | null,
+  base_version?: number | null,
+  version?: number | null | null,
+  focus?: {
+    start_char?: number | null,
+    end_char?: number | null,
+    text?: string | null,
+    prefix?: string | null,
+    suffix?: string | null,
+    section?: string | null,
+    scope?: string | null
+  } | null | null,
+  created_at?: string | null,
+  retry_after_seconds?: number | null | null,
+  summary?: string | null | null,
+  changes?: {
+    line?: number | null,
+    removed?: string[] | null,
+    added?: string[] | null
+  }[] | null,
+  unapplied?: (string | {
+  })[] | null,
+  stats?: {
+  } | null | null,
+  warnings?: {
+    type?: string | null,
+    message?: string | null,
+    detail?: {
+    } | null | null
+  }[] | null,
+  decline?: {
+    code?: string | null,
+    message?: string | null,
+    suggestion?: string | null | null
+  } | null | null,
+  error?: {
+    code?: string | null,
+    message?: string | null,
+    retryable?: boolean | null
+  } | null | null,
+  pdf_url?: string | null | null
+} | {
+  edit_id?: string | null,
+  deepresearch_id?: string | null,
+  status?: string | null,
+  target?: {
+    kind?: string | null
+  } | {
+    kind?: string | null,
+    deliverable_id?: string | null
+  } | null,
+  base_version?: number | null,
+  focus?: {
+    start_char?: number | null,
+    end_char?: number | null,
+    text?: string | null,
+    prefix?: string | null,
+    suffix?: string | null,
+    section?: string | null,
+    scope?: string | null
+  } | null | null,
+  created_at?: string | null,
+  retry_after_seconds?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## edits.get
+
+`deepResearch.edits.get`
+
+Retrieve the status and full record of a single DeepResearch edit. Poll this operation while deepResearch.edits.create's result has `status` `running`, until `status` is `applied`, `declined`, or `failed`. Only the task owner can read edit records.
+
+**Risk:** `read`
+
+```ts
+await corsair.valyu.api.deepResearch.edits.get({ id: 'f1d6c8e2-3a4b-4c5d-8e9f-0a1b2c3d4e5f', edit_id: 'ed_01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | DeepResearch task ID. |
+| `edit_id` | `string` | Yes | Edit ID returned by deepResearch.edits.create. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edit_id` | `string \| null` | No | Unique identifier for this edit. |
+| `deepresearch_id` | `string \| null` | No | DeepResearch task ID. |
+| `status` | `string \| null` | No | Lifecycle status of the edit. |
+| `target` | `object \| null` | No | What to edit: the written report (`{"kind": "report"}`, default) or a specific deliverable file (`{"kind": "deliverable", "deliverable_id": "f_01"}`). |
+| `base_version` | `number \| null` | No | Version number the edit was applied against. |
+| `version` | `number \| null \| null` | No | New version number created when `status` is `applied`. |
+| `focus` | `object \| null` | No | Focus supplied in the edit request, if any. |
+| `created_at` | `string \| null` | No | ISO 8601 timestamp when the edit was created. |
+| `retry_after_seconds` | `number \| null \| null` | No | Suggested polling delay in seconds while `status` is `running`. |
+| `summary` | `string \| null \| null` | No | Short summary of the result. |
+| `changes` | `object[] \| null` | No | The changed blocks of lines, in order, at most 50. Each block gives the 1-based line in the base version's output (the version the edit started from) where it begins, and the whole lines removed and added, at most 40 of each. `stats` counts the full edit even when this list is cut short. |
+| `unapplied` | `object[] \| null` | No | Parts of the instruction that could not be applied. |
+| `stats` | `object \| null` | No | Metrics for the edit (such as replacement count and characters changed). |
+| `warnings` | `object[] \| null` | No | Warnings produced by the edit, such as `deliverables_stale` when a report edit runs on a task with deliverable files. |
+| `decline` | `object \| null` | No | Present when `status` is `declined`. |
+| `error` | `object \| null` | No | Present when `status` is `failed`. |
+| `pdf_url` | `string \| null \| null` | No | URL to the re-rendered PDF for the new version when the task has a PDF. |
+
+<AccordionGroup>
+<Accordion title="target full type">
+
+```text
+{
+  kind?: string | null
+} | {
+  kind?: string | null,
+  deliverable_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="focus full type">
+
+```text
+{
+  start_char?: number | null,
+  end_char?: number | null,
+  text?: string | null,
+  prefix?: string | null,
+  suffix?: string | null,
+  section?: string | null,
+  scope?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="changes full type">
+
+```text
+{
+  line?: number | null,
+  removed?: string[] | null,
+  added?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="unapplied full type">
+
+```text
+(string | {
+})[] | null
+```
+</Accordion>
+
+<Accordion title="stats full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  type?: string | null,
+  message?: string | null,
+  detail?: {
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="decline full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  suggestion?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  retryable?: boolean | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## edits.list
+
+`deepResearch.edits.list`
+
+List edit records submitted for a DeepResearch task. Only the task owner can list edits.
+
+**Risk:** `read`
+
+```ts
+await corsair.valyu.api.deepResearch.edits.list({ id: 'f1d6c8e2-3a4b-4c5d-8e9f-0a1b2c3d4e5f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | DeepResearch task ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deepresearch_id` | `string \| null` | No | DeepResearch task ID. |
+| `edits` | `object[] \| null` | No | Edit records for the task. |
+
+<AccordionGroup>
+<Accordion title="edits full type">
+
+```text
+{
+  edit_id?: string | null,
+  deepresearch_id?: string | null,
+  status?: string | null,
+  target?: {
+    kind?: string | null
+  } | {
+    kind?: string | null,
+    deliverable_id?: string | null
+  } | null,
+  base_version?: number | null,
+  version?: number | null | null,
+  focus?: {
+    start_char?: number | null,
+    end_char?: number | null,
+    text?: string | null,
+    prefix?: string | null,
+    suffix?: string | null,
+    section?: string | null,
+    scope?: string | null
+  } | null | null,
+  created_at?: string | null,
+  retry_after_seconds?: number | null | null,
+  summary?: string | null | null,
+  changes?: {
+    line?: number | null,
+    removed?: string[] | null,
+    added?: string[] | null
+  }[] | null,
+  unapplied?: (string | {
+  })[] | null,
+  stats?: {
+  } | null | null,
+  warnings?: {
+    type?: string | null,
+    message?: string | null,
+    detail?: {
+    } | null | null
+  }[] | null,
+  decline?: {
+    code?: string | null,
+    message?: string | null,
+    suggestion?: string | null | null
+  } | null | null,
+  error?: {
+    code?: string | null,
+    message?: string | null,
+    retryable?: boolean | null
+  } | null | null,
+  pdf_url?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`deepResearch.get`
+
+Retrieve the current status, progress, and results of a DeepResearch task. Poll this operation to track research progress and retrieve the final output. Each deliverable's token-signed download `url` is left out of the result (it opens the file without a key); download deliverables from the Valyu platform.
+
+**Risk:** `read`
+
+```ts
+await corsair.valyu.api.deepResearch.get({ id: 'f1d6c8e2-3a4b-4c5d-8e9f-0a1b2c3d4e5f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | DeepResearch task ID. |
+| `version` | `number` | No | Optional version number to retrieve. Returns that version's `output`, `sources`, `pdf_url`, and `deliverables`, plus `is_latest`. Only the task owner can read a non-head version. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deepresearch_id` | `string \| null` | No | Unique identifier for the research task. |
+| `title` | `string \| null \| null` | No | Short title for the task, when available. |
+| `status` | `string \| null` | No | Current task status. - `queued` - Waiting for capacity - `running` - Research in progress - `awaiting_input` - HITL checkpoint active, waiting for user response - `paused` - HITL checkpoint timed out, state saved, respond anytime to resume (your balance must cover the task when it resumes) - `completed` - Research finished successfully - `failed` - Research failed - `cancelled` - Task was cancelled |
+| `query` | `string \| null` | No | The original research query. |
+| `mode` | `string \| null` | No | Research mode used for this task. Deprecated for reading the true mode: it keeps only the older values. Use `research_mode`. |
+| `output_formats` | `object[] \| null` | No | Output formats requested for this task. Deprecated for reading the true formats: it keeps only the older values. Use `research_output_formats`. |
+| `research_mode` | `string \| null` | No | The research mode, present only when it is not one of the older values (for example `instant`). The response then leaves out `mode`. Read this field, and use `mode` when it is not present. |
+| `research_output_formats` | `object[] \| null` | No | The output formats, present only when a format is not one of the older values (for example `structured_report`). The response then leaves out `output_formats`. Read this field, and use `output_formats` when it is not present. |
+| `created_at` | `string \| null` | No | ISO 8601 timestamp of task creation. |
+| `public` | `boolean \| null` | No | Whether the task results are publicly accessible. |
+| `metadata` | `object \| null` | No | Metadata you attached when creating the task (or the batch task). |
+| `batch_id` | `string \| null` | No | Batch ID if this task belongs to a batch. |
+| `batch_task_id` | `string \| null` | No | User-provided task ID within a batch. |
+| `progress` | `object \| null` | No | Research progress. Present when `status` is `"running"`. |
+| `output_type` | `string \| null` | No | Format of the output. Present when `status` is `"completed"`. |
+| `output` | `string \| object \| null` | No | Research output. Markdown string or JSON object depending on `output_type`. Present when `status` is `"completed"` (may be partial on `"failed"` or `"cancelled"`). |
+| `total_word_count` | `number \| null` | No | Word count of the report, when available. |
+| `sources` | `object[] \| null` | No | Sources used during research. Present when `status` is `"completed"`, `"failed"`, or `"cancelled"`. |
+| `cost` | `number \| null` | No | Total cost billed for this task (base mode price + any tool surcharges). Failed tasks are not billed, even if this field is non-zero. |
+| `cost_breakdown` | `object \| null` | No | Itemized cost breakdown. Only present when the task has completed. |
+| `cost_detail` | `object \| null` | No | Line-by-line cost of the task. Use this field as the source of cost detail. Only present when the task has completed. |
+| `cost_credits` | `number \| null` | No | Total cost of the task in credits. |
+| `cost_breakdown_credits` | `Record<string, number> \| null` | No | The same keys as `cost_breakdown`, with each value in credits. |
+| `tools` | `object \| null` | No | Resolved tools configuration for this task. |
+| `completed_at` | `string \| null` | No | ISO 8601 timestamp of task completion. Present when `status` is `"completed"`. |
+| `pdf_url` | `string \| null` | No | URL to the generated PDF report. Present when `"pdf"` was in `output_formats`. |
+| `images` | `object[] \| null` | No | Images generated during research (charts, AI-generated, screenshots). Present when `status` is `"completed"`. |
+| `pending_deliverables` | `object[] \| null` | No | Deliverables that you requested and the task has not produced yet. `deliverables` lists only completed and failed files. |
+| `deliverables` | `object[] \| null` | No | Generated deliverable files (CSV, Excel, PowerPoint, Word, PDF). Lists only completed and failed files. Present when deliverables were requested. |
+| `messages` | `object[] \| null` | No | Conversation trace of the research agent. Present when `status` is `"running"` or `"completed"`. |
+| `error` | `string \| null` | No | Error message. Present when `status` is `"failed"`. Do not use it as your only error signal. Branch on `error_code`. |
+| `error_code` | `string \| null` | No | Stable code for the failure. Present when `status` is `"failed"`, next to `error`. |
+| `warnings` | `object[] \| null` | No | Problems with the request, and brand kit or cover art files that could not be used. Always present, `[]` when there are none. Each entry is an object with `type`, `message` and an optional `detail`, not a string. New warning types may be added at any time. Older tasks may hold plain strings; treat a string as the message. See [Warnings](https://docs.valyu.ai/api-reference/warnings). |
+| `hitl_config` | `object \| null` | No | HITL configuration. Present when HITL was enabled on task creation. |
+| `interaction` | `object \| null` | No | Current HITL checkpoint. Present when status is `awaiting_input` or `paused`. |
+| `hitl_history` | `object[] \| null` | No | History of completed HITL checkpoints. Present after any checkpoint completes. |
+| `editable` | `boolean \| null` | No | Whether this completed task supports report editing (completed markdown reports). |
+| `version` | `number \| null` | No | Current head version number, or the requested version when `?version=N` is passed. |
+| `version_count` | `number \| null` | No | Total number of versions created for this task. |
+| `revised_at` | `string \| null \| null` | No | ISO 8601 timestamp of the latest applied edit or restore, when revised. |
+| `active_edit` | `object \| null` | No | The edit currently running on this task, if any. |
+| `is_latest` | `boolean \| null` | No | Whether the returned snapshot is the current head version. Returned when reading a version via `?version=N`. |
+
+<AccordionGroup>
+<Accordion title="output_formats full type">
+
+```text
+(string | {
+})[] | null
+```
+</Accordion>
+
+<Accordion title="research_output_formats full type">
+
+```text
+(string | {
+})[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="progress full type">
+
+```text
+{
+  current_step?: number | null,
+  total_steps?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="output full type">
+
+```text
+string | {
+} | null
+```
+</Accordion>
+
+<Accordion title="sources full type">
+
+```text
+{
+  title?: string | null,
+  url?: string | null,
+  snippet?: string | null,
+  description?: string | null,
+  source?: string | null,
+  price?: number | null,
+  doi?: string | null,
+  word_count?: number | null,
+  fragment?: string | null,
+  locations?: {
+    excerpt?: string | null,
+    page?: number | null,
+    piece?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cost_breakdown full type">
+
+```text
+{
+  task?: number | null,
+  screenshots?: number | null,
+  code_execution?: number | null,
+  browse?: number | null,
+  deliverables?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cost_detail full type">
+
+```text
+{
+  base_usd?: number | null,
+  tools?: {
+    item?: string | null,
+    label?: string | null,
+    pricing?: string | null,
+    unit?: string | null,
+    units?: number | null,
+    free_units?: number | null,
+    billed_units?: number | null,
+    unit_price_usd?: number | null,
+    usd?: number | null,
+    credits?: number | null
+  }[] | null,
+  datasets?: {
+  }[] | null,
+  total_usd?: number | null,
+  base_credits?: number | null,
+  total_credits?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+  code_execution?: {
+    enabled?: boolean | null,
+    max_calls?: number | null
+  } | null,
+  screenshots?: {
+    enabled?: boolean | null,
+    max_calls?: number | null
+  } | null,
+  browser_use?: {
+    enabled?: boolean | null,
+    max_calls?: number | null
+  } | null,
+  charts?: {
+    enabled?: boolean | null,
+    max_calls?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="images full type">
+
+```text
+{
+  image_id?: string | null,
+  image_type?: string | null,
+  title?: string | null,
+  description?: string | null,
+  image_url?: string | null,
+  created_at?: number | null,
+  source_url?: string | null,
+  captured_at?: number | null,
+  chart_kind?: string | null,
+  chart_type?: string | null,
+  x_axis_label?: string | null,
+  y_axis_label?: string | null,
+  data_series?: {
+    name?: string | null,
+    data?: {
+      x?: string | number | null,
+      y?: number | null,
+      y2?: number | null,
+      z?: number | null,
+      values?: number[] | null
+    }[] | null,
+    line_style?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pending_deliverables full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="deliverables full type">
+
+```text
+{
+  id?: string | null,
+  request?: string | null,
+  type?: string | null,
+  status?: string | null,
+  title?: string | null,
+  description?: string | null,
+  s3_key?: string | null,
+  row_count?: number | null,
+  column_count?: number | null,
+  error?: string | null,
+  created_at?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  role?: string | null,
+  content?: string | {
+    type?: string | null,
+    text?: string | null,
+    toolCallId?: string | null,
+    toolName?: string | null,
+    input?: any | null,
+    output?: any | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+(
+  {
+    type?: string | null,
+    message?: string | null,
+    detail?: {
+    } | null | null
+  } | string
+)[] | null
+```
+</Accordion>
+
+<Accordion title="hitl_config full type">
+
+```text
+{
+  planning_questions?: boolean | null,
+  plan_review?: boolean | null,
+  source_review?: boolean | null,
+  outline_review?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="interaction full type">
+
+```text
+{
+  interaction_id?: string | null,
+  type?: string | null,
+  data?: {
+    questions?: {
+      question?: string | null,
+      context?: string | null
+    }[] | null
+  } | {
+    plan?: string | null,
+    estimated_steps?: number | null,
+    research_areas?: string[] | null
+  } | {
+    domains?: {
+      domain?: string | null,
+      source_count?: number | null,
+      avg_relevance_score?: number | null,
+      sources?: {
+        source_id?: number | null,
+        title?: string | null,
+        url?: string | null,
+        relevance_score?: number | null
+      }[] | null,
+      ai_recommendation?: string | null
+    }[] | null,
+    total_sources?: number | null
+  } | {
+    outline?: string | null,
+    sections?: {
+      title?: string | null,
+      description?: string | null,
+      estimated_length?: string | null,
+      weight?: number | null,
+      depth?: string | null,
+      nodes?: number | null
+    }[] | null,
+    write_plan?: {
+      sections?: {
+        title?: string | null,
+        nodes?: string[] | null,
+        weight?: number | null,
+        depth?: string | null,
+        description?: string | null,
+        estimated_length?: string | null,
+        must_cite?: string[] | null
+      }[] | null,
+      exclude?: {
+        id?: string | null,
+        reason?: string | null
+      }[] | null,
+      open_questions?: string[] | null
+    } | null
+  } | null,
+  created_at?: number | null,
+  timeout_ms?: number | null,
+  expected_response?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="hitl_history full type">
+
+```text
+{
+  interaction_id?: string | null,
+  type?: string | null,
+  created_at?: number | null,
+  responded_at?: number | null,
+  auto_continued?: boolean | null,
+  response?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="active_edit full type">
+
+```text
+{
+  edit_id?: string | null,
+  deepresearch_id?: string | null,
+  status?: string | null,
+  target?: {
+    kind?: string | null
+  } | {
+    kind?: string | null,
+    deliverable_id?: string | null
+  } | null,
+  base_version?: number | null,
+  focus?: {
+    start_char?: number | null,
+    end_char?: number | null,
+    text?: string | null,
+    prefix?: string | null,
+    suffix?: string | null,
+    section?: string | null,
+    scope?: string | null
+  } | null | null,
+  created_at?: string | null,
+  retry_after_seconds?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSharing
+
+`deepResearch.getSharing`
+
+List the people and company domains a DeepResearch report is shared with, with the share link and whether the report is public. Only the API key that created the task can call this operation.
+
+**Risk:** `read`
+
+```ts
+await corsair.valyu.api.deepResearch.getSharing({ id: 'f1d6c8e2-3a4b-4c5d-8e9f-0a1b2c3d4e5f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | DeepResearch task ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deepresearch_id` | `string \| null` | No | ID of the task. |
+| `public` | `boolean \| null` | No | Whether anyone with the link can open the report. Set with deepResearch.setPublic. Independent of `shared_with`. |
+| `share_url` | `string \| null` | No | Link to the report. |
+| `shared_with` | `object[] \| null` | No | People and domains the report is shared with. |
+
+<AccordionGroup>
+<Accordion title="shared_with full type">
+
+```text
+{
+  email?: string | null,
+  domain?: string | null,
+  added_at?: string | null,
+  notified_at?: string | null,
+  last_viewed_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`deepResearch.list`
+
+Retrieve a list of all DeepResearch tasks for the authenticated API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.valyu.api.deepResearch.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of tasks to return. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  deepresearch_id?: string | null,
+  query?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  public?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## respond
+
+`deepResearch.respond`
+
+Respond to a human-in-the-loop checkpoint. The task must be in `awaiting_input` or `paused` status. Pass the `interaction_id` from the task's `interaction` field along with the response data matching the checkpoint type. A `paused` task needs enough balance to cover its mode price when it resumes. If the balance no longer covers it, the task ends as `failed` and is not charged. Marked destructive: an answer lets a paused task resume, which charges its mode price.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.valyu.api.deepResearch.respond({
+	id: 'f1d6c8e2-3a4b-4c5d-8e9f-0a1b2c3d4e5f',
+	interaction_id: 'int_01',
+	response: { approved: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | DeepResearch task ID. |
+| `interaction_id` | `string` | Yes | The interaction_id from the task's interaction field. |
+| `response` | `object` | Yes | Response data - shape depends on the checkpoint type (`interaction.type`). |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```text
+{
+  answers: {
+    question: string,
+    answer: string
+  }[]
+} | {
+  approved: boolean,
+  modifications?: string
+} | {
+  included_domains: string[],
+  excluded_domains: string[]
+} | {
+  approved?: boolean,
+  modifications?: string,
+  write_plan?: {
+    sections: {
+      title: string,
+      nodes: string[],
+      weight: number,
+      depth: brief | standard | deep,
+      description?: string,
+      estimated_length?: short | medium | long,
+      must_cite?: string[]
+    }[],
+    exclude: {
+      id: string,
+      reason: string
+    }[],
+    open_questions: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | `running` if container was still alive, `queued` if task was re-enqueued from paused state. |
+| `deepresearch_id` | `string \| null` | No | — |
+
+
+
+---
+
+## setPublic
+
+`deepResearch.setPublic`
+
+Toggle the public visibility of a DeepResearch task. When set to `true`, the task results become accessible via a public share link without authentication. Only the task owner can modify the public flag.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.valyu.api.deepResearch.setPublic({ id: 'f1d6c8e2-3a4b-4c5d-8e9f-0a1b2c3d4e5f', public: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | DeepResearch task ID. |
+| `public` | `boolean` | Yes | Set to `true` to make the task publicly accessible, or `false` to make it private. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the operation succeeded. |
+| `message` | `string \| null` | No | Human-readable status message. |
+| `deepresearch_id` | `string \| null` | No | ID of the affected task. |
+| `public` | `boolean \| null` | No | The updated public visibility status. |
+
+
+
+---
+
+## share
+
+`deepResearch.share`
+
+Add or remove people and company domains who can open a DeepResearch report. A private report (the default) stays private: only the people and domains it is shared with, and members of your organization, can open it after signing in to Valyu with a verified email address. Additions and removals apply together or not at all. Each person you add is emailed a link unless `notify` is `false`; domains are never emailed. A report can be shared with up to 100 people and domains. Only the API key that created the task can call this operation. Sharing is independent of the `public` flag set with deepResearch.setPublic. A public report stays readable by anyone with its link, so set `public: false` first to limit access to the share list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.valyu.api.deepResearch.share({
+	id: 'f1d6c8e2-3a4b-4c5d-8e9f-0a1b2c3d4e5f',
+	add: ['@example.com'],
+	notify: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | DeepResearch task ID. |
+| `add` | `string[]` | No | Email addresses (`name@company.com`) or company domains (`@company.com`) to share the report with. Public email providers can't be added as a domain. |
+| `remove` | `string[]` | No | Email addresses or company domains to stop sharing the report with, in the same format as `add`. |
+| `notify` | `boolean` | No | Email each person in `add` a link to the report. Domains are never emailed. |
+| `shared_by` | `string` | No | How the email names the sender. Defaults to your organization's name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deepresearch_id` | `string \| null` | No | ID of the task. |
+| `public` | `boolean \| null` | No | Whether anyone with the link can open the report. Set with deepResearch.setPublic. Independent of `shared_with`. |
+| `share_url` | `string \| null` | No | Link to the report. |
+| `shared_with` | `object[] \| null` | No | People and domains the report is shared with. |
+| `notified` | `string[] \| null` | No | Email addresses that were sent a link in this request. |
+
+<AccordionGroup>
+<Accordion title="shared_with full type">
+
+```text
+{
+  email?: string | null,
+  domain?: string | null,
+  added_at?: string | null,
+  notified_at?: string | null,
+  last_viewed_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versions.list
+
+`deepResearch.versions.list`
+
+List all versions of a DeepResearch task (`original`, `edit`, and `restore`) along with the current `head` version number. Read a specific version's full output, sources, PDF, and files with deepResearch.get and `version` N. Only the task owner can list versions.
+
+**Risk:** `read`
+
+```ts
+await corsair.valyu.api.deepResearch.versions.list({ id: 'f1d6c8e2-3a4b-4c5d-8e9f-0a1b2c3d4e5f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | DeepResearch task ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deepresearch_id` | `string \| null` | No | DeepResearch task ID. |
+| `head` | `number \| null` | No | Current head version number. |
+| `versions` | `object[] \| null` | No | All versions of the task. |
+
+<AccordionGroup>
+<Accordion title="versions full type">
+
+```text
+{
+  version?: number | null,
+  kind?: string | null,
+  target?: {
+    kind?: string | null
+  } | {
+    kind?: string | null,
+    deliverable_id?: string | null
+  } | null | null,
+  created_at?: string | null,
+  edit_id?: string | null | null,
+  instruction?: string | null | null,
+  summary?: string | null | null,
+  stats?: {
+  } | null | null,
+  is_head?: boolean | null,
+  pdf_url?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versions.restore
+
+`deepResearch.versions.restore`
+
+Synchronously restore a completed DeepResearch task to a previous version `n` with no model call. Creates a new head version equal to version `n`; version history is never deleted. Only the task owner can restore versions, and only one edit or restore can run at a time per task.
+
+**Risk:** `write`
+
+```ts
+await corsair.valyu.api.deepResearch.versions.restore({ id: 'f1d6c8e2-3a4b-4c5d-8e9f-0a1b2c3d4e5f', n: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | DeepResearch task ID. |
+| `n` | `number` | Yes | Version number to restore. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `number \| null` | No | The newly created head version number. |
+| `restored_from` | `number \| null` | No | The historical version number that was restored. |
+
+
+
+---
+

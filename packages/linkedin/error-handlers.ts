@@ -31,7 +31,10 @@ export const errorHandlers = {
 			} else if (error instanceof ApiError && error.retryAfter !== undefined) {
 				retryAfterMs = error.retryAfter;
 			}
-			return { maxRetries: 5, headersRetryAfterMs: retryAfterMs };
+			// Core's request() has already retried this 429 three times, honoring
+			// Retry-After, before it reaches this handler; retrying again here
+			// would multiply the attempts against LinkedIn's daily app limits.
+			return { maxRetries: 0, headersRetryAfterMs: retryAfterMs };
 		},
 	},
 	AUTH_ERROR: {

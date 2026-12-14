@@ -1,0 +1,223 @@
+---
+title: "Kernel API: Deployments"
+sidebarTitle: "Deployments"
+description: "Kernel API reference for Deployments: 4 `kernel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Kernel API reference](/plugins/kernel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`deployments.create`
+
+Deploy a Kernel app from a zip (URL or base64) with its entrypoint, or from a source repository.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.deployments.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entrypoint_rel_path` | `string` | No | Relative path to the entrypoint of the application |
+| `env_vars` | `Record<string, string>` | No | Map of environment variables to set for the deployed application. Each key-value pair represents an environment variable. |
+| `file` | `string \| object \| custom` | No | ZIP file containing the application source directory |
+| `force` | `boolean` | No | Allow overwriting an existing app version |
+| `region` | `aws.us-east-1a` | No | Region for deployment. Currently we only support "aws.us-east-1a" |
+| `source` | `object` | No | — |
+| `version` | `string` | No | Version of the application. Can be any string. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  auth?: {
+    method: github_token,
+    token: string
+  },
+  entrypoint: string,
+  path?: string,
+  ref: string,
+  type: github,
+  url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | Timestamp when the deployment was created |
+| `entrypoint_rel_path` | `string \| null` | No | Relative path to the application entrypoint |
+| `env_vars` | `Record<string, string> \| null` | No | Environment variables configured for this deployment. Values are redacted for API key, OAuth, and managed-auth callers, which receive every key with an empty string value. Only dashboard sessions receive the actual values. |
+| `id` | `string \| null` | No | Unique identifier for the deployment |
+| `region` | `string \| null` | No | Deployment region code |
+| `source_checksum` | `string \| null` | No | Hex-encoded SHA-256 checksum of the source archive. For file uploads, this hashes the uploaded archive; for GitHub-sourced deployments, this hashes the GitHub archive downloaded by the API. Omitted for deployments created before this field was recorded. |
+| `source_path` | `string \| null` | No | For GitHub-sourced deployments, the subpath within the repository that was used as the deploy root. Omitted when the repo root was used or for file uploads. |
+| `source_ref` | `string \| null` | No | For GitHub-sourced deployments, the git ref as requested at deploy time (branch, tag, or commit SHA — not resolved to a commit). Omitted for file uploads. |
+| `source_type` | `string \| null` | No | Origin of the deployed source code. This is read-only response provenance; `file` indicates an uploaded archive and `github` indicates a repository fetched by the API. |
+| `source_url` | `string \| null` | No | For GitHub-sourced deployments, the repository URL that was fetched. Omitted for file uploads. |
+| `status` | `string \| null` | No | Current status of the deployment |
+| `status_reason` | `string \| null` | No | Status reason |
+| `updated_at` | `string \| null \| null` | No | Timestamp when the deployment was last updated |
+
+
+
+---
+
+## delete
+
+`deployments.delete`
+
+Delete an app deployment. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kernel.api.deployments.delete({ id: 'deployment_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Deployment ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kernel accepted the call; it answers with no body. |
+
+
+
+---
+
+## get
+
+`deployments.get`
+
+Get a deployment and its status. Poll this instead of the event stream.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.deployments.get({ id: 'deployment_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Deployment ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | Timestamp when the deployment was created |
+| `entrypoint_rel_path` | `string \| null` | No | Relative path to the application entrypoint |
+| `env_vars` | `Record<string, string> \| null` | No | Environment variables configured for this deployment. Values are redacted for API key, OAuth, and managed-auth callers, which receive every key with an empty string value. Only dashboard sessions receive the actual values. |
+| `id` | `string \| null` | No | Unique identifier for the deployment |
+| `region` | `string \| null` | No | Deployment region code |
+| `source_checksum` | `string \| null` | No | Hex-encoded SHA-256 checksum of the source archive. For file uploads, this hashes the uploaded archive; for GitHub-sourced deployments, this hashes the GitHub archive downloaded by the API. Omitted for deployments created before this field was recorded. |
+| `source_path` | `string \| null` | No | For GitHub-sourced deployments, the subpath within the repository that was used as the deploy root. Omitted when the repo root was used or for file uploads. |
+| `source_ref` | `string \| null` | No | For GitHub-sourced deployments, the git ref as requested at deploy time (branch, tag, or commit SHA — not resolved to a commit). Omitted for file uploads. |
+| `source_type` | `string \| null` | No | Origin of the deployed source code. This is read-only response provenance; `file` indicates an uploaded archive and `github` indicates a repository fetched by the API. |
+| `source_url` | `string \| null` | No | For GitHub-sourced deployments, the repository URL that was fetched. Omitted for file uploads. |
+| `status` | `string \| null` | No | Current status of the deployment |
+| `status_reason` | `string \| null` | No | Status reason |
+| `updated_at` | `string \| null \| null` | No | Timestamp when the deployment was last updated |
+
+
+
+---
+
+## list
+
+`deployments.list`
+
+List app deployments.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.deployments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_name` | `string` | No | Filter results by application name. |
+| `app_version` | `string` | No | Filter results by application version. Requires app_name to be set. |
+| `limit` | `number` | No | Limit the number of deployments to return. |
+| `offset` | `number` | No | Offset the number of deployments to return. |
+| `query` | `string` | No | Search deployments by ID or app name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `has_more` | `boolean` | Yes | True when more results follow; pass next_offset as offset to read them. |
+| `next_offset` | `number \| null` | Yes | Value for `offset` that reads the next page, or null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created_at?: string | null,
+  entrypoint_rel_path?: string | null,
+  env_vars?: Record<string, string> | null,
+  id?: string | null,
+  region?: string | null,
+  source_checksum?: string | null,
+  source_path?: string | null,
+  source_ref?: string | null,
+  source_type?: string | null,
+  source_url?: string | null,
+  status?: string | null,
+  status_reason?: string | null,
+  updated_at?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

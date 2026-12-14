@@ -1,0 +1,396 @@
+---
+title: "Pylon API: Milestones"
+sidebarTitle: "Milestones"
+description: "Pylon API reference for Milestones: 5 `pylon.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pylon API reference](/plugins/pylon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`milestones.create`
+
+Create a milestone. Creates a new milestone within a project. Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.pylon.api.milestones.create({ name: 'Onboarding complete', project_id: 'b2d4f6a8-0c1e-4a3b-9d5f-7b9d1f3b5d7f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | No | Account ID for this project |
+| `due_date` | `string` | No | Due date for this milestone, in RFC 3339 format |
+| `due_date_is_date_only` | `boolean` | No | Interpret due_date as a calendar date in UTC, without timezone conversion. Must be supplied with a nonempty due_date when true. |
+| `name` | `string` | Yes | Name for this milestone |
+| `project_id` | `string` | Yes | Project ID for this milestone |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account?: {
+    external_ids?: {
+      external_id?: string | null,
+      label?: string | null
+    }[] | null | null,
+    id?: string | null
+  } | null,
+  created_at?: string | null,
+  due_date?: string | null,
+  due_date_is_date_only?: boolean | null,
+  id?: string | null,
+  name?: string | null,
+  project?: {
+    id?: string | null
+  } | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`milestones.delete`
+
+Delete a milestone. Permanently deletes a milestone by ID. Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pylon.api.milestones.delete({ id: '6b8d0f2b-4c5e-4a9c-9e1a-3c5f7b9d1e3a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the milestone to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+
+
+---
+
+## get
+
+`milestones.get`
+
+Get a milestone by its ID. Returns a single milestone by ID. Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.milestones.get({ id: '6b8d0f2b-4c5e-4a9c-9e1a-3c5f7b9d1e3a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the milestone to fetch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account?: {
+    external_ids?: {
+      external_id?: string | null,
+      label?: string | null
+    }[] | null | null,
+    id?: string | null
+  } | null,
+  created_at?: string | null,
+  due_date?: string | null,
+  due_date_is_date_only?: boolean | null,
+  id?: string | null,
+  name?: string | null,
+  project?: {
+    id?: string | null
+  } | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`milestones.search`
+
+Search milestones with a `filter` (its description lists the fields and operators), paged with `limit` and `cursor`. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.milestones.search({
+	filter: { field: 'project_id', operator: 'equals', value: 'b2d4f6a8-0c1e-4a3b-9d5f-7b9d1f3b5d7f' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The cursor to use for pagination. |
+| `filter` | `object` | No | The filter to apply. Fields and their operators: `project_id`: `equals`, `in`, `not_in`; `account_id`: `equals`, `in`, `not_in`, `is_set`, `is_unset`; `due_date`: `time_is_after`, `time_is_before`, `time_range`, `is_set`, `is_unset`; `created_at`: `time_is_after`, `time_is_before`, `time_range`; `updated_at`: `time_is_after`, `time_is_before`, `time_range`; `started_at`: `time_is_after`, `time_is_before`, `time_range`, `is_set`; `completed_at`: `time_is_after`, `time_is_before`, `time_range`, `is_set`. Timestamp values use RFC 3339 format, such as `2026-10-01T00:00:00Z`. Project availability: Milestones belonging to an unlaunched project are not returned. |
+| `limit` | `number` | No | The number of milestones to fetch. Defaults to 100. Must be between 1 and 1000. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  field?: string,
+  operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+  related_object?: {
+    custom_field?: string,
+    filter: {
+      field?: string,
+      operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+      related_object?: {
+        custom_field?: string,
+        filter: {
+          field?: string,
+          operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+          related_object?: (recursive),
+          subfilters?: {
+            field?: string,
+            operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+            related_object?: (recursive),
+            subfilters?: (recursive)[],
+            value?: string,
+            values?: string[]
+          }[],
+          value?: string,
+          values?: string[]
+        },
+        relationship?: string
+      },
+      subfilters?: {
+        field?: string,
+        operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+        related_object?: {
+          custom_field?: string,
+          filter: {
+            field?: string,
+            operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+            related_object?: (recursive),
+            subfilters?: (recursive)[],
+            value?: string,
+            values?: string[]
+          },
+          relationship?: string
+        },
+        subfilters?: (recursive)[],
+        value?: string,
+        values?: string[]
+      }[],
+      value?: string,
+      values?: string[]
+    },
+    relationship?: string
+  },
+  subfilters?: {
+    field?: string,
+    operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+    related_object?: {
+      custom_field?: string,
+      filter: {
+        field?: string,
+        operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+        related_object?: (recursive),
+        subfilters?: {
+          field?: string,
+          operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+          related_object?: (recursive),
+          subfilters?: (recursive)[],
+          value?: string,
+          values?: string[]
+        }[],
+        value?: string,
+        values?: string[]
+      },
+      relationship?: string
+    },
+    subfilters?: {
+      field?: string,
+      operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+      related_object?: {
+        custom_field?: string,
+        filter: {
+          field?: string,
+          operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+          related_object?: (recursive),
+          subfilters?: (recursive)[],
+          value?: string,
+          values?: string[]
+        },
+        relationship?: string
+      },
+      subfilters?: (recursive)[],
+      value?: string,
+      values?: string[]
+    }[],
+    value?: string,
+    values?: string[]
+  }[],
+  value?: string,
+  values?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination information for list responses. Absent when there are no more results. |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account?: {
+    external_ids?: {
+      external_id?: string | null,
+      label?: string | null
+    }[] | null | null,
+    id?: string | null
+  } | null,
+  created_at?: string | null,
+  due_date?: string | null,
+  due_date_is_date_only?: boolean | null,
+  id?: string | null,
+  name?: string | null,
+  project?: {
+    id?: string | null
+  } | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  has_next_page?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`milestones.update`
+
+Update a milestone. Updates an existing milestone. Only provided fields are modified. Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.pylon.api.milestones.update({ id: '6b8d0f2b-4c5e-4a9c-9e1a-3c5f7b9d1e3a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the milestone to update. |
+| `due_date` | `string` | No | Due date for this milestone, in RFC 3339 format. Set to an empty string to clear it. |
+| `due_date_is_date_only` | `boolean` | No | Interpret due_date as a calendar date in UTC, without timezone conversion. Must be supplied with a nonempty due_date when true. |
+| `name` | `string` | No | Name for this milestone |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account?: {
+    external_ids?: {
+      external_id?: string | null,
+      label?: string | null
+    }[] | null | null,
+    id?: string | null
+  } | null,
+  created_at?: string | null,
+  due_date?: string | null,
+  due_date_is_date_only?: boolean | null,
+  id?: string | null,
+  name?: string | null,
+  project?: {
+    id?: string | null
+  } | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

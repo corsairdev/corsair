@@ -1,0 +1,287 @@
+---
+title: "Mezmo API: Screens"
+sidebarTitle: "Screens"
+description: "Mezmo API reference for Screens: 4 `mezmo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mezmo API reference](/plugins/mezmo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`screens.create`
+
+Creates a new screen Requires the screen:write permission.
+
+**Risk:** `write`
+
+```ts
+await corsair.mezmo.api.screens.create({
+	body: {
+		title: 'xxx',
+		ratio: '3:2',
+		rotate90Degrees: false,
+		background: 'dark',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+The screen ID and account fields are read-only and are rejected from requests. The OpenAPI schema leaves each position coordinate item unconstrained, so the response/input preserves them as JSON values rather than guessing a scalar type.
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title: string,
+  ratio: 3:2 | 4:3 | 5:4 | 16:9 | 16:10 | 21:9,
+  rotate90Degrees: boolean,
+  background: dark | light,
+  categories?: string[],
+  widgets?: {
+    id: string,
+    type: count | gauge | table | time-shifted-graph,
+    operation: count | min | max | avg | cum | diff | percentile-75 | percentile-85 | percentile-95 | percentile-99,
+    duration: hourly-compare | daily-compare | weekly-compare | iso-weekly-compare | hourly | daily | weekly | iso-weekly | 1m | 30m | 1h | 2h | 4h | 8h | 12h | 1d | 2d | 4d | 1w | 2w,
+    field: string,
+    match?: string,
+    filter?: string,
+    label?: string,
+    position: {
+      start: JsonValue[],
+      end: JsonValue[]
+    },
+    sort?: asc | desc,
+    rows?: JsonValue,
+    leftLabel?: JsonValue,
+    rightLabel?: JsonValue,
+    showBarChart?: JsonValue,
+    groupBy?: JsonValue,
+    min?: JsonValue,
+    max?: JsonValue,
+    units?: JsonValue,
+    format?: number-integer | number-tenths | number-ten-thousandths | number-unformatted | currency-prefix | currency-postfix | bytes-si | percent-integer | percent-thousandths | time-HH:mm:ss
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `account` | `string` | No | — |
+| `title` | `string` | Yes | — |
+| `ratio` | `3:2 \| 4:3 \| 5:4 \| 16:9 \| 16:10 \| 21:9` | Yes | — |
+| `rotate90Degrees` | `boolean` | Yes | — |
+| `background` | `dark \| light` | Yes | — |
+| `categories` | `string[]` | No | — |
+| `widgets` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="widgets full type">
+
+```text
+{
+  id: string,
+  type: count | gauge | table | time-shifted-graph,
+  operation: count | min | max | avg | cum | diff | percentile-75 | percentile-85 | percentile-95 | percentile-99,
+  duration: hourly-compare | daily-compare | weekly-compare | iso-weekly-compare | hourly | daily | weekly | iso-weekly | 1m | 30m | 1h | 2h | 4h | 8h | 12h | 1d | 2d | 4d | 1w | 2w,
+  field: string,
+  match?: string,
+  filter?: string,
+  label?: string,
+  position: {
+    start: JsonValue[],
+    end: JsonValue[]
+  },
+  sort?: asc | desc,
+  rows?: JsonValue,
+  leftLabel?: JsonValue,
+  rightLabel?: JsonValue,
+  showBarChart?: JsonValue,
+  groupBy?: JsonValue,
+  min?: JsonValue,
+  max?: JsonValue,
+  units?: JsonValue,
+  format?: number-integer | number-tenths | number-ten-thousandths | number-unformatted | currency-prefix | currency-postfix | bytes-si | percent-integer | percent-thousandths | time-HH:mm:ss
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`screens.delete`
+
+Delete a screen Requires the screen:manage permission.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mezmo.api.screens.delete({
+	path: { id: 'xxx' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `boolean` | No | — |
+
+
+
+---
+
+## get
+
+`screens.get`
+
+Retrieve a screen Requires the screen:read permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.mezmo.api.screens.get({
+	path: { id: 'xxx' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+The OpenAPI schema leaves each position coordinate item unconstrained, so the response preserves them as JSON values rather than guessing a scalar type.
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `account` | `string` | No | — |
+| `title` | `string` | Yes | — |
+| `ratio` | `3:2 \| 4:3 \| 5:4 \| 16:9 \| 16:10 \| 21:9` | Yes | — |
+| `rotate90Degrees` | `boolean` | Yes | — |
+| `background` | `dark \| light` | Yes | — |
+| `categories` | `string[]` | No | — |
+| `widgets` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="widgets full type">
+
+```text
+{
+  id: string,
+  type: count | gauge | table | time-shifted-graph,
+  operation: count | min | max | avg | cum | diff | percentile-75 | percentile-85 | percentile-95 | percentile-99,
+  duration: hourly-compare | daily-compare | weekly-compare | iso-weekly-compare | hourly | daily | weekly | iso-weekly | 1m | 30m | 1h | 2h | 4h | 8h | 12h | 1d | 2d | 4d | 1w | 2w,
+  field: string,
+  match?: string,
+  filter?: string,
+  label?: string,
+  position: {
+    start: JsonValue[],
+    end: JsonValue[]
+  },
+  sort?: asc | desc,
+  rows?: JsonValue,
+  leftLabel?: JsonValue,
+  rightLabel?: JsonValue,
+  showBarChart?: JsonValue,
+  groupBy?: JsonValue,
+  min?: JsonValue,
+  max?: JsonValue,
+  units?: JsonValue,
+  format?: number-integer | number-tenths | number-ten-thousandths | number-unformatted | currency-prefix | currency-postfix | bytes-si | percent-integer | percent-thousandths | time-HH:mm:ss
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`screens.list`
+
+List all screens Requires the screen:read permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.mezmo.api.screens.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string,
+  account?: string,
+  title?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,289 @@
+---
+title: "Pylon API: Tags"
+sidebarTitle: "Tags"
+description: "Pylon API reference for Tags: 6 `pylon.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pylon API reference](/plugins/pylon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tags.create`
+
+Create a new tag. Creates a new tag with the specified value and object type. Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.pylon.api.tags.create({ value: 'billing', object_type: 'issue' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hex_color` | `string` | No | The hex code of the tag's color. |
+| `object_type` | `account \| article \| issue` | Yes | The object type of the associated object. Can be "account", "article", or "issue". |
+| `value` | `string` | Yes | The tag value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  hex_color?: string | null | null,
+  id?: string | null,
+  object_type?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tags.delete`
+
+Delete an existing tag. Permanently deletes a tag by ID. Pylon allows 30 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pylon.api.tags.delete({ id: '8d0f2b4d-6e7a-4c1e-9a3c-5e7b9d1f3a5c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the tag to update. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+
+
+---
+
+## get
+
+`tags.get`
+
+Get a tag by its ID. Returns a single tag by ID. Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.tags.get({ id: '8d0f2b4d-6e7a-4c1e-9a3c-5e7b9d1f3a5c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the tag. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  hex_color?: string | null | null,
+  id?: string | null,
+  object_type?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tags.list`
+
+Get all tags. Returns all tags for the organization. Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.tags.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The data payload of the response. |
+| `pagination` | `object \| null` | No | Pagination information for list responses. Absent when there are no more results. |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  hex_color?: string | null | null,
+  id?: string | null,
+  object_type?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  has_next_page?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`tags.search`
+
+Search for tags. Returns tags the caller can read, newest first, optionally narrowed to one object type and to values containing search_text. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.tags.search({ object_type: 'issue', search_text: 'billing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The cursor to use for pagination. |
+| `limit` | `number` | No | The number of tags to fetch. Defaults to 100. Must be greater than 0 and less than 1000. |
+| `object_type` | `account \| article \| issue` | No | Only return tags of this object type. Omit to search every type the caller can read. |
+| `search_text` | `string` | No | Only return tags whose value contains this text. Spaces, hyphens, and underscores match each other. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The data payload of the response. |
+| `pagination` | `object \| null` | No | Pagination information for list responses. Absent when there are no more results. |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  hex_color?: string | null | null,
+  id?: string | null,
+  object_type?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  has_next_page?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tags.update`
+
+Update an existing tag. Updates an existing tag. Only provided fields are modified. Pylon allows 30 requests per minute to this route for the whole organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.pylon.api.tags.update({ id: '8d0f2b4d-6e7a-4c1e-9a3c-5e7b9d1f3a5c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the tag to update. |
+| `hex_color` | `string` | No | The hex code of the tag's color. |
+| `value` | `string` | No | The name of the tag. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  hex_color?: string | null | null,
+  id?: string | null,
+  object_type?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

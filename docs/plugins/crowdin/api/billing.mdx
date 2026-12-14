@@ -1,0 +1,375 @@
+---
+title: "Crowdin API: Billing"
+sidebarTitle: "Billing"
+description: "Crowdin API reference for Billing: 6 `crowdin.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Crowdin API reference](/plugins/crowdin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cdnUsage.get
+
+`billing.cdnUsage.get`
+
+Get CDN Usage (GET /billing/cdn/usage).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.billing.cdnUsage.get({ dateFrom: '2026-09-01T00:00:00+00:00', dateTo: '2026-09-30T23:59:59+00:00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dateFrom` | `string` | Yes | Start of the period, inclusive, in ISO 8601 format |
+| `dateTo` | `string` | Yes | End of the period, inclusive, in ISO 8601 format. Not earlier than `dateFrom` and at most 366 days after it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  dateFrom?: string | null,
+  dateTo?: string | null,
+  groupBy?: string | null,
+  unbilled?: {
+    dateFrom?: string | null,
+    dateTo?: string | null,
+    requests?: number | null,
+    transferredGigabytes?: number | null,
+    requestsPrice?: number | null,
+    transferredGigabytesPrice?: number | null,
+    price?: number | null
+  } | null,
+  periods?: {
+    date?: string | null,
+    requests?: number | null,
+    transferredGigabytes?: number | null,
+    price?: number | null
+  }[] | null,
+  projects?: {
+    projectId?: number | null,
+    requests?: number | null,
+    transferredGigabytes?: number | null,
+    price?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## creditsUsage.get
+
+`billing.creditsUsage.get`
+
+Get Crowdin Credits Usage.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.billing.creditsUsage.get({ dateFrom: '2026-09-01T00:00:00+00:00', dateTo: '2026-09-30T23:59:59+00:00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dateFrom` | `string` | Yes | Start of the period, inclusive, in ISO 8601 format |
+| `dateTo` | `string` | Yes | End of the period, inclusive, in ISO 8601 format. Not earlier than `dateFrom` and at most 366 days after it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  dateFrom?: string | null,
+  dateTo?: string | null,
+  groupBy?: string | null,
+  total?: number | null,
+  providers?: {
+    service?: string | null,
+    provider?: string | null,
+    providerName?: string | null,
+    amount?: number | null
+  }[] | null,
+  periods?: {
+    date?: string | null,
+    amount?: number | null,
+    providers?: {
+      service?: string | null,
+      provider?: string | null,
+      providerName?: string | null,
+      amount?: number | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## payments.list
+
+`billing.payments.list`
+
+List Billing Payments.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.billing.payments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    orderNumber?: string | null | null,
+    amount?: number | null | null,
+    amountWithTaxes?: number | null | null,
+    currency?: string | null | null,
+    invoiceUrl?: string | null | null,
+    createdAt?: string | null,
+    expiresAt?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## settings.get
+
+`billing.settings.get`
+
+Get Billing Settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.billing.settings.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ownerEmail?: string | null,
+  emails?: string[] | null,
+  balanceThreshold?: number | null | null,
+  dailyCdnSpendingThreshold?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## settings.update
+
+`billing.settings.update`
+
+Edit Billing Settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.billing.settings.update({
+	body: [{ op: 'replace', path: '/emails' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | A JSON Patch document as defined by [RFC 6902](https://tools.ietf.org/html/rfc6902#section-3) |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: replace,
+  path: /emails | /balanceThreshold | /dailyCdnSpendingThreshold
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ownerEmail?: string | null,
+  emails?: string[] | null,
+  balanceThreshold?: number | null | null,
+  dailyCdnSpendingThreshold?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscription.get
+
+`billing.subscription.get`
+
+Get Billing Subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.billing.subscription.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  planKey?: string | null,
+  planName?: string | null,
+  status?: string | null,
+  currency?: string | null,
+  hasPaymentProblem?: boolean | null,
+  expiresAt?: string | null | null,
+  nextChargeAt?: string | null | null,
+  paymentMethod?: string | null | null,
+  billingCycle?: string | null,
+  creditBalance?: number | null,
+  quotas?: {
+    words?: {
+      limit?: number | null | null,
+      used?: number | null
+    } | null,
+    strings?: {
+      limit?: number | null | null,
+      used?: number | null
+    } | null,
+    managers?: {
+      limit?: number | null | null,
+      used?: number | null,
+      pending?: number | null
+    } | null,
+    developers?: {
+      limit?: number | null | null,
+      used?: number | null
+    } | null,
+    languageCoordinators?: {
+      limit?: number | null | null,
+      used?: number | null
+    } | null,
+    privateProjects?: {
+      limit?: number | null | null,
+      used?: number | null
+    } | null,
+    projects?: {
+      limit?: number | null | null,
+      used?: number | null
+    } | null,
+    versions?: {
+      limit?: number | null | null,
+      used?: number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

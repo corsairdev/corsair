@@ -1,0 +1,483 @@
+---
+title: "Chargebee API: Alerts"
+sidebarTitle: "Alerts"
+description: "Chargebee API reference for Alerts: 6 `chargebee.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`alerts.create`
+
+Create an alert. Creates a new alert configuration. Depending on type, the alert can monitor usage, spend, or credit balance, and it can be global or subscription-scoped depending on whether subscription_id is provided. Note: Creating an alert defines the threshold rule only.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.alerts.create({ name: 'example', type: 'usage_exceeded' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `type` | `usage_exceeded \| spend_exceeded \| credit_balance_dropped` | Yes | The type of alert to create. Determines what the alert measures, which input it requires, and how the `threshold` is interpreted. * credit_balance_dropped - The alert fires when the [credit balance](/docs/api/ledger_account_balances) for the configured credit unit drops to or below the configured threshold. The `threshold` mode is always `absolute`. * usage_exceeded - The alert fires when usage of the [metered feature](/docs/api/usages) (identified by `metered_feature_id`) reaches or exceeds the configured threshold. Supports both `percentage` and `absolute` threshold modes. * spend_exceeded - The alert fires when the total usage-based spend accumulated from metered addons reaches or exceeds the configured threshold. Only spend from usage beyond the included entitlement is counted. See [usage charges](/docs/api/usage_charges) for how overage spend is computed. The `threshold` mode is always `absolute`. |
+| `name` | `string` | Yes | A human-readable name for the alert. Maximum 50 characters. |
+| `description` | `string` | No | An optional description providing additional context about the alert. Maximum 65,000 characters. |
+| `metered_feature_id` | `string` | No | Identifier of the [metered feature](/docs/api/usages) that the alert should monitor. Required when `type` is `usage_exceeded`; do not set it for other alert types. |
+| `currency_code` | `string` | No | The ISO [currency code](/docs/api/currencies/currency-object#currency_code) in which the metered-addon overage spend is measured. Required when `type` is `spend_exceeded`; do not set it for other alert types. |
+| `unit_id` | `string` | No | Identifier of the credit unit that the alert should monitor. Required when `type` is `credit_balance_dropped`; do not set it for other alert types. |
+| `subscription_id` | `string` | No | The identifier of the [subscription](/docs/api/subscriptions) to scope this alert to. If omitted, the alert is created as a global alert. If provided, `filter_conditions` must not be set. |
+| `meta` | `string` | No | An optional string field for storing custom metadata with the alert (for example, JSON serialized by your integration). Maximum 65,000 characters. |
+| `threshold` | `object` | No | The threshold configuration that defines when this alert fires. |
+| `filter_conditions` | `object` | No | An array of conditions that restrict which subscriptions a global alert applies to. Multiple conditions are evaluated with OR logic. Cannot be set when `subscription_id` is provided. |
+
+<AccordionGroup>
+<Accordion title="threshold full type">
+
+```text
+{
+  mode?: absolute | percentage,
+  value: number
+}
+```
+</Accordion>
+
+<Accordion title="filter_conditions full type">
+
+```text
+{
+  field?: plan_price_id[],
+  operator?: (equals | not_equals)[],
+  value?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert` | `object \| null` | No | An alert defines a threshold rule for usage, spend, or credit balance. When the configured threshold is crossed, Chargebee triggers a webhook notification so that you can take action such as notifying the customer, upgrading the plan, or pausing further consumption. Common examples of alerts include: * Notifying a customer when they have consumed 90% of their monthly API call quota. * Alerting your operations team when a customer's spend exceeds a monthly limit. * Warning a customer when their prepaid credit balance drops to or below a replenishment threshold. The alert resource represents configuration only. To check the current runtime state of an alert for a subscription (whether it is `within_limit` or `in_alarm`), use the [Alert Status](/docs/api/alert_statuses) endpoints. #### Global vs. subscription-scoped alerts Alerts can be created at two levels: * **Global alerts** apply across all relevant subscriptions. To restrict a global alert to specific plans, use `filter_conditions` with the `plan_price_id` field. When multiple filter conditions are provided, they are evaluated with OR semantics: the alert applies if any condition matches. * **Subscription-scoped alerts** apply to a single subscription only. Set `subscription_id` when creating the alert. Subscription-scoped alerts cannot have `filter_conditions`. **Important** A global alert and a subscription-scoped alert are mutually exclusive in their parameters: if `subscription_id` is set, `filter_conditions` must not be provided, and vice versa. #### Alert types The `type` attribute determines what an alert measures, which input it requires, and how the threshold is interpreted. usage_exceeded Monitors consumption of a [metered feature](/docs/api/usages) for a subscription. * **Required input:** `metered_feature_id`. * **Fires when:** measured usage reaches or exceeds the configured threshold. * **Threshold modes:** `percentage` (of the plan or feature quota) or `absolute` (a usage quantity). * **Example:** notify a customer when they reach 90% of their monthly API-call quota. Usage alerts are evaluated as [usage data](/docs/api/usage_events) is processed for the subscription. spend_exceeded Monitors the total usage-based spend accumulated from metered addons on a subscription. This is the same overage concept surfaced by [usage charges](/docs/api/usage_charges): the monetary overage spend corresponds to the [amount](/docs/api/usage_charges/usage-charge-object#amount) field on the usage charge object (in major units of the currency). * **Required input:** `currency_code` --- the ISO [currency code](/docs/api/currencies/currency-object#currency_code) in which overage spend is tracked. * **Fires when:** accumulated overage spend reaches or exceeds the configured threshold. * **Threshold mode:** always `absolute` (an amount in `currency_code`). * **Example:** alert the customer when their spending exceeds a 500 USD limit during the current usage cycle. Spend alerts are evaluated as usage and overage charge data is processed for the subscription. credit_balance_dropped Monitors the prepaid credit balance of a subscription for a specific credit unit. See [ledger account balances](/docs/api/ledger_account_balances) for how credit balances are tracked. * **Required input:** `unit_id` --- the [credit unit](/docs/api/ledger_account_balances/ledger-account-balance-object#unit_id) the alert applies to (for example, `ai_credits`). * **Fires when:** the credit balance drops to or below the configured threshold. This is the opposite direction to the `usage_exceeded` and `spend_exceeded` types, which fire when a value rises. * **Threshold mode:** always `absolute` (a credit-balance floor). `percentage` mode is not supported. * **Example:** warn a customer when their remaining AI credits drop to or below 10. Credit-balance alerts are evaluated as [ledger operations](/docs/api/ledger_operations) update the balance. #### Threshold modes The `threshold` object defines when the alert should fire. It has two fields: * `mode`: Either `percentage` or `absolute`. * `percentage`: The alert fires when the measured value reaches the specified percentage threshold. The `value` must be between 0 and 100 (inclusive). Supported only for `usage_exceeded` alerts. * `absolute`: The alert fires when the measured value reaches an absolute quantity. The `value` must be \\&gt;= 0. * `value`: The numeric threshold at which the alert triggers. The supported modes depend on the alert `type`: * `usage_exceeded`: `percentage` or `absolute`. * `spend_exceeded`: `absolute` only. * `credit_balance_dropped`: `absolute` only. **See also** * [Alert Statuses](/docs/api/alert_statuses) --- runtime state of alerts per subscription. * [Usage Events](/docs/api/usage_events) --- usage ingestion for `usage_exceeded` alerts. * [Ledger account balances](/docs/api/ledger_account_balances) --- credit balances for `credit_balance_dropped` alerts. |
+
+<AccordionGroup>
+<Accordion title="alert full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  name?: string | null,
+  description?: string | null,
+  metered_feature_id?: string | null,
+  currency_code?: string | null,
+  unit_id?: string | null,
+  subscription_id?: string | null,
+  status?: string | null,
+  meta?: string | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  threshold?: {
+    mode?: string | null,
+    value?: number | null
+  } | null,
+  filter_conditions?: {
+    field?: string | null,
+    operator?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`alerts.delete`
+
+Delete an alert. Deletes an alert configuration. Only subscription-scoped alerts can be deleted using this endpoint. Important This operation cannot delete global alerts. To stop a global alert from firing, update the alert and set status to disabled instead.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chargebee.api.alerts.delete({ alertId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `alertId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert` | `object \| null` | No | An alert defines a threshold rule for usage, spend, or credit balance. When the configured threshold is crossed, Chargebee triggers a webhook notification so that you can take action such as notifying the customer, upgrading the plan, or pausing further consumption. Common examples of alerts include: * Notifying a customer when they have consumed 90% of their monthly API call quota. * Alerting your operations team when a customer's spend exceeds a monthly limit. * Warning a customer when their prepaid credit balance drops to or below a replenishment threshold. The alert resource represents configuration only. To check the current runtime state of an alert for a subscription (whether it is `within_limit` or `in_alarm`), use the [Alert Status](/docs/api/alert_statuses) endpoints. #### Global vs. subscription-scoped alerts Alerts can be created at two levels: * **Global alerts** apply across all relevant subscriptions. To restrict a global alert to specific plans, use `filter_conditions` with the `plan_price_id` field. When multiple filter conditions are provided, they are evaluated with OR semantics: the alert applies if any condition matches. * **Subscription-scoped alerts** apply to a single subscription only. Set `subscription_id` when creating the alert. Subscription-scoped alerts cannot have `filter_conditions`. **Important** A global alert and a subscription-scoped alert are mutually exclusive in their parameters: if `subscription_id` is set, `filter_conditions` must not be provided, and vice versa. #### Alert types The `type` attribute determines what an alert measures, which input it requires, and how the threshold is interpreted. usage_exceeded Monitors consumption of a [metered feature](/docs/api/usages) for a subscription. * **Required input:** `metered_feature_id`. * **Fires when:** measured usage reaches or exceeds the configured threshold. * **Threshold modes:** `percentage` (of the plan or feature quota) or `absolute` (a usage quantity). * **Example:** notify a customer when they reach 90% of their monthly API-call quota. Usage alerts are evaluated as [usage data](/docs/api/usage_events) is processed for the subscription. spend_exceeded Monitors the total usage-based spend accumulated from metered addons on a subscription. This is the same overage concept surfaced by [usage charges](/docs/api/usage_charges): the monetary overage spend corresponds to the [amount](/docs/api/usage_charges/usage-charge-object#amount) field on the usage charge object (in major units of the currency). * **Required input:** `currency_code` --- the ISO [currency code](/docs/api/currencies/currency-object#currency_code) in which overage spend is tracked. * **Fires when:** accumulated overage spend reaches or exceeds the configured threshold. * **Threshold mode:** always `absolute` (an amount in `currency_code`). * **Example:** alert the customer when their spending exceeds a 500 USD limit during the current usage cycle. Spend alerts are evaluated as usage and overage charge data is processed for the subscription. credit_balance_dropped Monitors the prepaid credit balance of a subscription for a specific credit unit. See [ledger account balances](/docs/api/ledger_account_balances) for how credit balances are tracked. * **Required input:** `unit_id` --- the [credit unit](/docs/api/ledger_account_balances/ledger-account-balance-object#unit_id) the alert applies to (for example, `ai_credits`). * **Fires when:** the credit balance drops to or below the configured threshold. This is the opposite direction to the `usage_exceeded` and `spend_exceeded` types, which fire when a value rises. * **Threshold mode:** always `absolute` (a credit-balance floor). `percentage` mode is not supported. * **Example:** warn a customer when their remaining AI credits drop to or below 10. Credit-balance alerts are evaluated as [ledger operations](/docs/api/ledger_operations) update the balance. #### Threshold modes The `threshold` object defines when the alert should fire. It has two fields: * `mode`: Either `percentage` or `absolute`. * `percentage`: The alert fires when the measured value reaches the specified percentage threshold. The `value` must be between 0 and 100 (inclusive). Supported only for `usage_exceeded` alerts. * `absolute`: The alert fires when the measured value reaches an absolute quantity. The `value` must be \\&gt;= 0. * `value`: The numeric threshold at which the alert triggers. The supported modes depend on the alert `type`: * `usage_exceeded`: `percentage` or `absolute`. * `spend_exceeded`: `absolute` only. * `credit_balance_dropped`: `absolute` only. **See also** * [Alert Statuses](/docs/api/alert_statuses) --- runtime state of alerts per subscription. * [Usage Events](/docs/api/usage_events) --- usage ingestion for `usage_exceeded` alerts. * [Ledger account balances](/docs/api/ledger_account_balances) --- credit balances for `credit_balance_dropped` alerts. |
+
+<AccordionGroup>
+<Accordion title="alert full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  name?: string | null,
+  description?: string | null,
+  metered_feature_id?: string | null,
+  currency_code?: string | null,
+  unit_id?: string | null,
+  subscription_id?: string | null,
+  status?: string | null,
+  meta?: string | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  threshold?: {
+    mode?: string | null,
+    value?: number | null
+  } | null,
+  filter_conditions?: {
+    field?: string | null,
+    operator?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`alerts.get`
+
+Retrieve an alert. Retrieves a single alert configuration by alert_id. This returns the rule definition only and does not include runtime evaluation state. Note: To check whether a subscription is currently within_limit or in_alarm for this alert, use List alert statuses for an alert.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.alerts.get({ alertId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `alertId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert` | `object \| null` | No | An alert defines a threshold rule for usage, spend, or credit balance. When the configured threshold is crossed, Chargebee triggers a webhook notification so that you can take action such as notifying the customer, upgrading the plan, or pausing further consumption. Common examples of alerts include: * Notifying a customer when they have consumed 90% of their monthly API call quota. * Alerting your operations team when a customer's spend exceeds a monthly limit. * Warning a customer when their prepaid credit balance drops to or below a replenishment threshold. The alert resource represents configuration only. To check the current runtime state of an alert for a subscription (whether it is `within_limit` or `in_alarm`), use the [Alert Status](/docs/api/alert_statuses) endpoints. #### Global vs. subscription-scoped alerts Alerts can be created at two levels: * **Global alerts** apply across all relevant subscriptions. To restrict a global alert to specific plans, use `filter_conditions` with the `plan_price_id` field. When multiple filter conditions are provided, they are evaluated with OR semantics: the alert applies if any condition matches. * **Subscription-scoped alerts** apply to a single subscription only. Set `subscription_id` when creating the alert. Subscription-scoped alerts cannot have `filter_conditions`. **Important** A global alert and a subscription-scoped alert are mutually exclusive in their parameters: if `subscription_id` is set, `filter_conditions` must not be provided, and vice versa. #### Alert types The `type` attribute determines what an alert measures, which input it requires, and how the threshold is interpreted. usage_exceeded Monitors consumption of a [metered feature](/docs/api/usages) for a subscription. * **Required input:** `metered_feature_id`. * **Fires when:** measured usage reaches or exceeds the configured threshold. * **Threshold modes:** `percentage` (of the plan or feature quota) or `absolute` (a usage quantity). * **Example:** notify a customer when they reach 90% of their monthly API-call quota. Usage alerts are evaluated as [usage data](/docs/api/usage_events) is processed for the subscription. spend_exceeded Monitors the total usage-based spend accumulated from metered addons on a subscription. This is the same overage concept surfaced by [usage charges](/docs/api/usage_charges): the monetary overage spend corresponds to the [amount](/docs/api/usage_charges/usage-charge-object#amount) field on the usage charge object (in major units of the currency). * **Required input:** `currency_code` --- the ISO [currency code](/docs/api/currencies/currency-object#currency_code) in which overage spend is tracked. * **Fires when:** accumulated overage spend reaches or exceeds the configured threshold. * **Threshold mode:** always `absolute` (an amount in `currency_code`). * **Example:** alert the customer when their spending exceeds a 500 USD limit during the current usage cycle. Spend alerts are evaluated as usage and overage charge data is processed for the subscription. credit_balance_dropped Monitors the prepaid credit balance of a subscription for a specific credit unit. See [ledger account balances](/docs/api/ledger_account_balances) for how credit balances are tracked. * **Required input:** `unit_id` --- the [credit unit](/docs/api/ledger_account_balances/ledger-account-balance-object#unit_id) the alert applies to (for example, `ai_credits`). * **Fires when:** the credit balance drops to or below the configured threshold. This is the opposite direction to the `usage_exceeded` and `spend_exceeded` types, which fire when a value rises. * **Threshold mode:** always `absolute` (a credit-balance floor). `percentage` mode is not supported. * **Example:** warn a customer when their remaining AI credits drop to or below 10. Credit-balance alerts are evaluated as [ledger operations](/docs/api/ledger_operations) update the balance. #### Threshold modes The `threshold` object defines when the alert should fire. It has two fields: * `mode`: Either `percentage` or `absolute`. * `percentage`: The alert fires when the measured value reaches the specified percentage threshold. The `value` must be between 0 and 100 (inclusive). Supported only for `usage_exceeded` alerts. * `absolute`: The alert fires when the measured value reaches an absolute quantity. The `value` must be \\&gt;= 0. * `value`: The numeric threshold at which the alert triggers. The supported modes depend on the alert `type`: * `usage_exceeded`: `percentage` or `absolute`. * `spend_exceeded`: `absolute` only. * `credit_balance_dropped`: `absolute` only. **See also** * [Alert Statuses](/docs/api/alert_statuses) --- runtime state of alerts per subscription. * [Usage Events](/docs/api/usage_events) --- usage ingestion for `usage_exceeded` alerts. * [Ledger account balances](/docs/api/ledger_account_balances) --- credit balances for `credit_balance_dropped` alerts. |
+
+<AccordionGroup>
+<Accordion title="alert full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  name?: string | null,
+  description?: string | null,
+  metered_feature_id?: string | null,
+  currency_code?: string | null,
+  unit_id?: string | null,
+  subscription_id?: string | null,
+  status?: string | null,
+  meta?: string | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  threshold?: {
+    mode?: string | null,
+    value?: number | null
+  } | null,
+  filter_conditions?: {
+    field?: string | null,
+    operator?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`alerts.list`
+
+List alerts. Returns a list of alert configurations meeting all the conditions specified in the filter parameters below. Results include both global and subscription-scoped alerts.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.alerts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `limit` | `number` | No | optional, integer Maximum number of results to return. **Example →** *limit = 10* |
+| `offset` | `string` | No | optional, string Pagination cursor returned by a previous list call. Use the `next_offset` value from the previous response. **Example →** *offset = "MjAyNC0xMi0yMFQxMjozMjo1MSswMDowMHw5OTk5OTk5OTk="* |
+| `id` | `object` | No | optional, string filter Filter alerts by [id](/docs/api/alerts/alert-object#id). **Example →** *id\\[in\\] = "alert___dev__3Nl7purV3LwbKYH"* |
+| `type` | `object` | No | optional, enumerated string filter Filter by [type](/docs/api/alerts/alert-object#type). Supported values are `usage_exceeded`, `spend_exceeded`, and `credit_balance_dropped`. **Example →** *type\\[is\\] = "credit_balance_dropped"* |
+| `subscription_id` | `object` | No | optional, string filter Filter by [subscription_id](/docs/api/alerts/alert-object#subscription_id) to find alerts scoped to a specific subscription. **Example →** *subscription_id\\[is\\] = "sub_KyV2S7Qm8tL7p"* |
+| `status` | `object` | No | optional, enumerated string filter Filter by [status](/docs/api/alerts/alert-object#status). **Example →** *status\\[is\\] = "enabled"* |
+
+<AccordionGroup>
+<Accordion title="id full type">
+
+```text
+{
+  in?: string
+}
+```
+</Accordion>
+
+<Accordion title="type full type">
+
+```text
+{
+  is?: usage_exceeded | spend_exceeded | credit_balance_dropped
+}
+```
+</Accordion>
+
+<Accordion title="subscription_id full type">
+
+```text
+{
+  is?: string
+}
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  is?: enabled | disabled
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | — |
+| `next_offset` | `string \| null` | No | Returned only if more results are available. Pass this value as `offset` in the next request to fetch the next page. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  alert?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    description?: string | null,
+    metered_feature_id?: string | null,
+    currency_code?: string | null,
+    unit_id?: string | null,
+    subscription_id?: string | null,
+    status?: string | null,
+    meta?: string | null,
+    created_at?: number | null,
+    updated_at?: number | null,
+    threshold?: {
+      mode?: string | null,
+      value?: number | null
+    } | null,
+    filter_conditions?: {
+      field?: string | null,
+      operator?: string | null,
+      value?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStatuses
+
+`alerts.listStatuses`
+
+List alert statuses for an alert. Returns the runtime state of a specific alert across all impacted subscriptions. Each entry indicates whether a subscription is within_limit or in_alarm for the given alert.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.alerts.listStatuses({ alertId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `alertId` | `string` | Yes | — |
+| `limit` | `number` | No | optional, integer Maximum number of results to return. **Example →** *limit = 25* |
+| `offset` | `string` | No | optional, string Pagination cursor returned by a previous list call. Use the `next_offset` value from the previous response. |
+| `alarm_status` | `object` | No | optional, enumerated string filter Filter by [alarm_status](/docs/api/alert_statuses/alert-status-object#alarm_status) to find subscriptions in a specific runtime state. **Example →** *alarm_status\\[is\\] = "in_alarm"* |
+
+<AccordionGroup>
+<Accordion title="alarm_status full type">
+
+```text
+{
+  is?: within_limit | in_alarm
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | — |
+| `next_offset` | `string \| null` | No | Returned only if more results are available. Pass this value as `offset` in the next request to fetch the next page. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  alert_status?: {
+    alert_id?: string | null,
+    subscription_id?: string | null,
+    alarm_status?: string | null,
+    alarm_triggered_at?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`alerts.update`
+
+Update an alert. Updates an existing alert configuration. Use this to change the threshold values or toggle the status between enabled and disabled. ### Impacts Alert status on threshold change When the threshold is updated for an alert, the alarm_status for all impacted subscriptions is reset to within_limit.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.alerts.update({ alertId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `alertId` | `string` | Yes | — |
+| `status` | `enabled \| disabled` | No | Set to `enabled` to activate the alert or `disabled` to deactivate it. * enabled - The alert is active and will trigger when the threshold is breached. * disabled - The alert is inactive and will not trigger. |
+| `threshold` | `object` | No | The threshold configuration that defines when this alert fires. Only the fields provided are updated. |
+
+<AccordionGroup>
+<Accordion title="threshold full type">
+
+```text
+{
+  mode?: absolute | percentage,
+  value?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert` | `object \| null` | No | An alert defines a threshold rule for usage, spend, or credit balance. When the configured threshold is crossed, Chargebee triggers a webhook notification so that you can take action such as notifying the customer, upgrading the plan, or pausing further consumption. Common examples of alerts include: * Notifying a customer when they have consumed 90% of their monthly API call quota. * Alerting your operations team when a customer's spend exceeds a monthly limit. * Warning a customer when their prepaid credit balance drops to or below a replenishment threshold. The alert resource represents configuration only. To check the current runtime state of an alert for a subscription (whether it is `within_limit` or `in_alarm`), use the [Alert Status](/docs/api/alert_statuses) endpoints. #### Global vs. subscription-scoped alerts Alerts can be created at two levels: * **Global alerts** apply across all relevant subscriptions. To restrict a global alert to specific plans, use `filter_conditions` with the `plan_price_id` field. When multiple filter conditions are provided, they are evaluated with OR semantics: the alert applies if any condition matches. * **Subscription-scoped alerts** apply to a single subscription only. Set `subscription_id` when creating the alert. Subscription-scoped alerts cannot have `filter_conditions`. **Important** A global alert and a subscription-scoped alert are mutually exclusive in their parameters: if `subscription_id` is set, `filter_conditions` must not be provided, and vice versa. #### Alert types The `type` attribute determines what an alert measures, which input it requires, and how the threshold is interpreted. usage_exceeded Monitors consumption of a [metered feature](/docs/api/usages) for a subscription. * **Required input:** `metered_feature_id`. * **Fires when:** measured usage reaches or exceeds the configured threshold. * **Threshold modes:** `percentage` (of the plan or feature quota) or `absolute` (a usage quantity). * **Example:** notify a customer when they reach 90% of their monthly API-call quota. Usage alerts are evaluated as [usage data](/docs/api/usage_events) is processed for the subscription. spend_exceeded Monitors the total usage-based spend accumulated from metered addons on a subscription. This is the same overage concept surfaced by [usage charges](/docs/api/usage_charges): the monetary overage spend corresponds to the [amount](/docs/api/usage_charges/usage-charge-object#amount) field on the usage charge object (in major units of the currency). * **Required input:** `currency_code` --- the ISO [currency code](/docs/api/currencies/currency-object#currency_code) in which overage spend is tracked. * **Fires when:** accumulated overage spend reaches or exceeds the configured threshold. * **Threshold mode:** always `absolute` (an amount in `currency_code`). * **Example:** alert the customer when their spending exceeds a 500 USD limit during the current usage cycle. Spend alerts are evaluated as usage and overage charge data is processed for the subscription. credit_balance_dropped Monitors the prepaid credit balance of a subscription for a specific credit unit. See [ledger account balances](/docs/api/ledger_account_balances) for how credit balances are tracked. * **Required input:** `unit_id` --- the [credit unit](/docs/api/ledger_account_balances/ledger-account-balance-object#unit_id) the alert applies to (for example, `ai_credits`). * **Fires when:** the credit balance drops to or below the configured threshold. This is the opposite direction to the `usage_exceeded` and `spend_exceeded` types, which fire when a value rises. * **Threshold mode:** always `absolute` (a credit-balance floor). `percentage` mode is not supported. * **Example:** warn a customer when their remaining AI credits drop to or below 10. Credit-balance alerts are evaluated as [ledger operations](/docs/api/ledger_operations) update the balance. #### Threshold modes The `threshold` object defines when the alert should fire. It has two fields: * `mode`: Either `percentage` or `absolute`. * `percentage`: The alert fires when the measured value reaches the specified percentage threshold. The `value` must be between 0 and 100 (inclusive). Supported only for `usage_exceeded` alerts. * `absolute`: The alert fires when the measured value reaches an absolute quantity. The `value` must be \\&gt;= 0. * `value`: The numeric threshold at which the alert triggers. The supported modes depend on the alert `type`: * `usage_exceeded`: `percentage` or `absolute`. * `spend_exceeded`: `absolute` only. * `credit_balance_dropped`: `absolute` only. **See also** * [Alert Statuses](/docs/api/alert_statuses) --- runtime state of alerts per subscription. * [Usage Events](/docs/api/usage_events) --- usage ingestion for `usage_exceeded` alerts. * [Ledger account balances](/docs/api/ledger_account_balances) --- credit balances for `credit_balance_dropped` alerts. |
+
+<AccordionGroup>
+<Accordion title="alert full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  name?: string | null,
+  description?: string | null,
+  metered_feature_id?: string | null,
+  currency_code?: string | null,
+  unit_id?: string | null,
+  subscription_id?: string | null,
+  status?: string | null,
+  meta?: string | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  threshold?: {
+    mode?: string | null,
+    value?: number | null
+  } | null,
+  filter_conditions?: {
+    field?: string | null,
+    operator?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

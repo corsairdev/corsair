@@ -1,0 +1,245 @@
+---
+title: "Eden AI API: Groups"
+sidebarTitle: "Groups"
+description: "Eden AI API reference for Groups: 4 `edenai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Eden AI API reference](/plugins/edenai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`groups.get`
+
+Returns one group of the organization by its identity-provider id, with the emails of its active members. A group that belongs to another organization returns 404. Requires the `manage:read` scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.groups.get({ external_group_id: '00g8k2l1xqPz3Wd5h7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_group_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_group_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `members` | `string[] \| null` | No | — |
+| `mapped_role` | `object \| null` | No | — |
+| `mapped_team` | `object \| null` | No | — |
+| `priority` | `number \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="mapped_role full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  priority?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="mapped_team full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`groups.list`
+
+Lists the organization's groups synced from its identity provider (via directory sync), ordered by name, with the emails of their active members. Groups are managed in the identity provider and are read-only here. Requires the `manage:read` scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.groups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of results to return per page. |
+| `offset` | `number` | No | The initial index from which to return the results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `limit` | `number \| null` | No | Page size applied to this response (max 100). |
+| `offset` | `number \| null` | No | Index of the first item in this page. |
+| `total_count` | `number \| null` | No | Total number of items across all pages. |
+| `next` | `string \| null \| null` | No | Absolute URL of the next page, or null on the last page. |
+| `previous` | `string \| null \| null` | No | Absolute URL of the previous page, or null on the first page. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  external_group_id?: string | null,
+  name?: string | null,
+  members?: string[] | null,
+  mapped_role?: {
+    id?: number | null,
+    name?: string | null,
+    priority?: number | null
+  } | null | null,
+  mapped_team?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  priority?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeRole
+
+`groups.removeRole`
+
+Removes a directory group's role mapping; a team it is mapped to stays. Its members fall back to the role of their next mapped group, or to the default member role. A fallback to a role granting organization or billing administration is refused (403) and nothing changes. Returns the group; `members` is left out for a key without the `manage:read` scope. Requires the `manage:write` scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.edenai.api.groups.removeRole({ external_group_id: '00g8k2l1xqPz3Wd5h7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_group_id` | `string` | Yes | The group's id in your identity provider. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_group_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `members` | `string[] \| null` | No | — |
+| `mapped_role` | `object \| null` | No | — |
+| `mapped_team` | `object \| null` | No | — |
+| `priority` | `number \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="mapped_role full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  priority?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="mapped_team full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setRole
+
+`groups.setRole`
+
+Gives every member of a directory group a role, now and as the identity provider adds members. A member of several mapped groups gets the role of the group with the highest `priority`; left out, the priority is kept (0 for a new mapping), and it cannot be changed here on a group mapped to a team (403). A management key can only map roles limited to member management: roles granting organization or billing administration are refused (403), and so is a change that would let a member fall back to such a role through another mapped group. Returns the group; `members` is left out for a key without the `manage:read` scope. Requires the `manage:write` scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.edenai.api.groups.setRole({ external_group_id: '00g8k2l1xqPz3Wd5h7', role_id: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_group_id` | `string` | Yes | The group's id in your identity provider. |
+| `role_id` | `number` | Yes | — |
+| `priority` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_group_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `members` | `string[] \| null` | No | — |
+| `mapped_role` | `object \| null` | No | — |
+| `mapped_team` | `object \| null` | No | — |
+| `priority` | `number \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="mapped_role full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  priority?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="mapped_team full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

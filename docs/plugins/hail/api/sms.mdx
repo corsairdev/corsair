@@ -1,0 +1,189 @@
+---
+title: "Hail API: Sms"
+sidebarTitle: "Sms"
+description: "Hail API reference for Sms: 3 `hail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hail API reference](/plugins/hail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`sms.get`
+
+Fetch one SMS by id, including its current status. Org-scoped: returns 404 for an SMS belonging to a different organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.hail.api.sms.get({ sms_id: '31559560-5f99-404d-86c3-e66399e5d83f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sms_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  organization_id?: string | null,
+  from_e164?: string | null,
+  to_e164?: string | null,
+  direction?: string | null,
+  agent_id?: string | null | null,
+  status?: string | null,
+  body?: string | null,
+  provider_message_sid?: string | null | null,
+  segment_count?: number | null,
+  error_code?: string | null | null,
+  requested_at?: string | null,
+  sent_at?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`sms.list`
+
+List SMS messages for the caller's organization, newest first. Cursor-paginated: pass the returned next_cursor to fetch the next page; a null next_cursor means there are no more results. Filter by status or destination number (to) to narrow the list.
+
+**Risk:** `read`
+
+```ts
+await corsair.hail.api.sms.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+| `status` | `queued \| sent \| delivered \| failed \| undelivered \| received \| null` | No | — |
+| `to` | `string \| null` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  items?: {
+    id?: string | null,
+    organization_id?: string | null,
+    from_e164?: string | null,
+    to_e164?: string | null,
+    direction?: string | null,
+    agent_id?: string | null | null,
+    status?: string | null,
+    body?: string | null,
+    provider_message_sid?: string | null | null,
+    segment_count?: number | null,
+    error_code?: string | null | null,
+    requested_at?: string | null,
+    sent_at?: string | null | null
+  }[] | null,
+  next_cursor?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## send
+
+`sms.send`
+
+Send a text with the specified consent, recipient and message. Hail bills per SMS segment and returns the send status. Hail reports carrier delivery separately through webhook events and sms.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hail.api.sms.send({ recipient_consent: true, to: '+14155550100', body: 'Your appointment is confirmed.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string \| null` | No | — |
+| `recipient_consent` | `boolean` | Yes | Attestation that you have obtained the lawful consent required to contact this recipient. Hail does not verify consent itself — you are responsible for a lawful basis under TCPA/ePrivacy/PECR/CAN-SPAM/GDPR as applicable. Rejected (422) if not true. |
+| `consent_source` | `string \| null` | No | Where/how consent was obtained (e.g. 'signup form', 'prior customer relationship'). Required (non-empty) when message_type is 'marketing'. |
+| `consent_obtained_at` | `string \| null` | No | When consent was obtained, if known. |
+| `message_type` | `marketing \| informational` | No | 'marketing' additionally requires a non-empty consent_source. Use 'informational' for transactional/service communications. Hail refuses a text that reads like a sales or promotional message with 403 when it is marked 'informational', or when its content shows the recipient did not agree to hear from you. |
+| `to` | `string` | Yes | Recipient phone number, E.164 format (e.g. +14155551234). |
+| `from` | `string \| null` | No | Sender phone number, E.164 format. Must be an active number owned by the organization with the SMS capability. Omitted: destinations where the sender-ID carrier delivers a dynamic alphanumeric sender ID unchanged (about 110 countries: most of Europe, Africa, the Middle East, Asia-Pacific and the Caribbean; one table per carrier in core/hailhq/core/sender_id_corridors.py) use the organization's sender ID, or the platform default 'HAIL' when none is set; Australia (+61) may always use 'HAIL', depending on the carrier. Every other destination, including the US and Canada, uses the organization's oldest active SMS-capable number; if none exists the request fails with 422. SMS never uses the shared pool. Trial texts (only to the workspace's verified trial phone): with no from, Hail uses one when the workspace's own number cannot text that US phone; set from to the trial number to use one directly. |
+| `body` | `string` | Yes | Message text. Long bodies are split into multiple carrier segments. |
+| `metadata` | `object` | No | Free-form JSON object attached to the message and echoed back on reads. Not interpreted by Hail. The key 'sms_trial' is reserved and rejected. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  organization_id?: string | null,
+  from_e164?: string | null,
+  to_e164?: string | null,
+  direction?: string | null,
+  agent_id?: string | null | null,
+  status?: string | null,
+  body?: string | null,
+  provider_message_sid?: string | null | null,
+  segment_count?: number | null,
+  error_code?: string | null | null,
+  requested_at?: string | null,
+  sent_at?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

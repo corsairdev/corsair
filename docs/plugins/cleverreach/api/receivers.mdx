@@ -1,0 +1,2162 @@
+---
+title: "CleverReach API: Receivers"
+sidebarTitle: "Receivers"
+description: "CleverReach API reference for Receivers: 45 `cleverreach.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CleverReach API reference](/plugins/cleverreach/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`receivers.activate`
+
+Activates a receiver in a group at once, so its mailings reach them, without a double opt-in confirmation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cleverreach.api.receivers.activate({ group_id: '1939', id: 'bruce@gotham.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID or Email of the receiver |
+| `group_id` | `string` | Yes | Group ID |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## addEvent
+
+`receivers.addEvent`
+
+Adds a custom event to a receiver's history: `value` is the text, with an optional `type`, `type_id`, `mailing_id` and `group_id`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.receivers.addEvent({ pool_id: '42', value: 'organic cotton' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pool_id` | `string` | Yes | ID of the receiver |
+| `value` | `string` | Yes | Log Data / Text |
+| `group_id` | `string` | No | ID of the group |
+| `type` | `string` | No | type of log (default: log) |
+| `type_id` | `string` | No | typeID (internal usage only) |
+| `mailing_id` | `string` | No | MailingID (mostly internal usage) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups_id` | `any \| null` | No | — |
+| `mailing_id` | `any \| null` | No | — |
+| `stamp` | `any \| null` | No | — |
+| `type` | `any \| null` | No | — |
+| `type_id` | `any \| null` | No | — |
+| `value` | `any \| null` | No | — |
+
+
+
+---
+
+## addEventInGroup
+
+`receivers.addEventInGroup`
+
+Adds a custom event to a receiver's history in one group: `value` is the text, with an optional `type`, `type_id` and `mailing_id`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.receivers.addEventInGroup({ group_id: '1939', pool_id: '42', value: 'organic cotton' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | ID of the group |
+| `pool_id` | `string` | Yes | ID or email of the receiver |
+| `value` | `string` | Yes | Log Data / Text |
+| `type` | `string` | No | typeID (internal usage only) |
+| `type_id` | `string` | No | MailingID (mostly internal usage) |
+| `mailing_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups_id` | `any \| null` | No | — |
+| `mailing_id` | `any \| null` | No | — |
+| `stamp` | `any \| null` | No | — |
+| `type` | `any \| null` | No | — |
+| `type_id` | `any \| null` | No | — |
+| `value` | `any \| null` | No | — |
+
+
+
+---
+
+## addOrder
+
+`receivers.addOrder`
+
+Adds an order item to a receiver: `order_id` and `product` are required, with optional product ID, price, quantity, currency (default EUR), time, source and the mailing that led to it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.receivers.addOrder({
+	pool_id: 'bruce@gotham.com',
+	order_id: '19891990',
+	product: 'Batman: The Video Game',
+	product_id: 'jnr-1989-1990',
+	price: 1.99,
+	quantity: 2,
+	source: 'fanshop-gotham',
+	currency: 'USD',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pool_id` | `string` | Yes | ID or email of receiver |
+| `order_id` | `string` | Yes | order ID |
+| `product` | `string` | Yes | Product Name |
+| `group_id` | `string` | No | Group ID (optional) |
+| `product_id` | `string` | No | your productID (default:null) |
+| `stamp` | `number` | No | date of order (default:current time) |
+| `price` | `number` | No | product price (single) (default:0) |
+| `quantity` | `number` | No | quantity bought (default:1) |
+| `mailing_id` | `string` | No | mailingID, if bought through mailing (conversion tracking) (default:null) |
+| `source` | `string` | No | shopname or sourcename |
+| `currency` | `string` | No | currency used (default:EUR) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency` | `any \| null` | No | — |
+| `group_id` | `any \| null` | No | — |
+| `id` | `any \| null` | No | — |
+| `mailing_id` | `any \| null` | No | — |
+| `order_id` | `any \| null` | No | — |
+| `price` | `any \| null` | No | — |
+| `product` | `any \| null` | No | — |
+| `product_id` | `any \| null` | No | — |
+| `quantity` | `any \| null` | No | — |
+| `source` | `any \| null` | No | — |
+| `stamp` | `any \| null` | No | — |
+
+
+
+---
+
+## addOrderInGroup
+
+`receivers.addOrderInGroup`
+
+Adds an order item to a receiver in one group: `order_id` and `product` are required, with the same optional fields as receivers.addOrder.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.receivers.addOrderInGroup({
+	group_id: '1939',
+	pool_id: 'bruce@gotham.com',
+	order_id: '19891990',
+	product: 'Batman: The Video Game',
+	product_id: 'jnr-1989-1990',
+	price: 1.99,
+	quantity: 2,
+	source: 'fanshop-gotham',
+	currency: 'USD',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group ID |
+| `pool_id` | `string` | Yes | ID or email of receiver |
+| `order_id` | `string` | Yes | order ID |
+| `product` | `string` | Yes | Product Name |
+| `product_id` | `string` | No | your productID (default:null) |
+| `stamp` | `number` | No | date of order (default:current time) |
+| `price` | `number` | No | product price (single) (default:0) |
+| `quantity` | `number` | No | quantity bought (default:1) |
+| `mailing_id` | `string` | No | mailingID, if bought through mailing (conversion tracking) (default:null) |
+| `source` | `string` | No | shopname or sourcename |
+| `currency` | `string` | No | currency used (default:EUR) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency` | `any \| null` | No | — |
+| `group_id` | `any \| null` | No | — |
+| `id` | `any \| null` | No | — |
+| `mailing_id` | `any \| null` | No | — |
+| `order_id` | `any \| null` | No | — |
+| `price` | `any \| null` | No | — |
+| `product` | `any \| null` | No | — |
+| `product_id` | `any \| null` | No | — |
+| `quantity` | `any \| null` | No | — |
+| `source` | `any \| null` | No | — |
+| `stamp` | `any \| null` | No | — |
+
+
+
+---
+
+## addTags
+
+`receivers.addTags`
+
+Adds tags to a receiver (by ID or email). Tags use letters, digits, "_" and "-" (others become "_"); "origin.tag" gives a tag an origin (up to 50 characters). Returns the tags added.
+
+**Risk:** `write`
+
+```ts
+await corsair.cleverreach.api.receivers.addTags({
+	id: 'bruce@gotham.com',
+	tags: ['batman.Good'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID or email of the receiver |
+| `tags` | `string[]` | Yes | tags to be added |
+| `group_id` | `string` | No | (optional) ID of the group |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+## addTagsInGroup
+
+`receivers.addTagsInGroup`
+
+Adds tags to a receiver in a given group, with the same tag rules as receivers.addTags. Returns the tags added.
+
+**Risk:** `write`
+
+```ts
+await corsair.cleverreach.api.receivers.addTagsInGroup({
+	group_id: '1939',
+	id: 'bruce@gotham.com',
+	tags: ['batman.Good'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID or email of the receiver |
+| `group_id` | `string` | Yes | (optional) ID of the group |
+| `tags` | `string[]` | Yes | tags to be added |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+## changeEmail
+
+`receivers.changeEmail`
+
+Changes a receiver's email address in every group it's in; `overwrite` replaces a receiver that already has the new address. The old address isn't kept.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.receivers.changeEmail({ id: 'bruce@gotham.com', email: 'bruce.wayne@gotham.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID or email of the receiver to be modified |
+| `email` | `string` | Yes | the new email |
+| `overwrite` | `boolean` | No | if receiver with email exists, overwrite |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `any \| null` | No | — |
+| `id` | `any \| null` | No | — |
+
+
+
+---
+
+## clone
+
+`receivers.clone`
+
+Copies a receiver with its data to another group under a new `email`; `overwrite` replaces a receiver that already has that email there. The copy is active at once, even when the source receiver is inactive. On 12-08 CleverReach answered 400 `Bad Request` to 3 of 5 clones and made the copy each time, so look the new email up (receivers.get) before retrying; a retry answers 409 `Conflict: email already exists`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.receivers.clone({ id: 'bruce@gotham.com', email: 'batman@gotham.com', target_group_id: '1940' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID or email of the receiver to be cloned |
+| `email` | `string` | Yes | the new email |
+| `target_group_id` | `string` | Yes | ID of group the cloned receiver will be assigned to |
+| `overwrite` | `boolean` | No | if receiver with email exists, overwrite |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activated` | `any \| null` | No | — |
+| `active` | `any \| null` | No | — |
+| `attributes` | `any \| null` | No | — |
+| `bounced` | `any \| null` | No | — |
+| `click_rate` | `any \| null` | No | — |
+| `conversion_rate` | `any \| null` | No | — |
+| `deactivated` | `any \| null` | No | — |
+| `email` | `any \| null` | No | — |
+| `global_attributes` | `any \| null` | No | — |
+| `group_id` | `any \| null` | No | — |
+| `id` | `any \| null` | No | — |
+| `imported` | `any \| null` | No | — |
+| `last_client` | `any \| null` | No | — |
+| `last_ip` | `any \| null` | No | — |
+| `last_location` | `any \| null` | No | — |
+| `open_rate` | `any \| null` | No | — |
+| `points` | `any \| null` | No | — |
+| `registered` | `any \| null` | No | — |
+| `source` | `any \| null` | No | — |
+| `stars` | `any \| null` | No | — |
+
+
+
+---
+
+## create
+
+`receivers.create`
+
+Adds one receiver to a group. Sent without `registered`, `activated` and `deactivated`, the new receiver is active at once and can receive mailings. For one who must confirm a double opt-in first, send `registered` (the current Unix time) with `activated: 0`: the receiver stays inactive until it confirms the double opt-in mail, which a CleverReach flow or form sends (this call sends none). `check_blacklist` refuses blacklisted addresses.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.receivers.create({
+	group_id: '1939',
+	email: 'bruce@gotham.com',
+	registered: 1118354400,
+	source: 'Batcave Computer',
+	global_attributes: { firstname: 'Bruce', lastname: 'Wayne' },
+	tags: ['hero'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group ID |
+| `check_blacklist` | `boolean` | No | Check blacklist before insert |
+| `email` | `string` | Yes | The receiver's email address. |
+| `registered` | `number` | No | Unix time the receiver registered; send the current time for a new receiver. |
+| `activated` | `number` | No | This call sends no confirmation email. Unix time the receiver was activated. A new receiver without `registered`, `activated` and `deactivated` is active at once; for a double opt-in, send `registered` (now) with `activated: 0` and let a CleverReach flow or form send the mail. |
+| `deactivated` | `number` | No | Anything but 0 makes the receiver inactive; 0 can reactivate one. Leave it out unless you mean to change the status. |
+| `source` | `string` | No | Where the receiver came from (shown in CleverReach). |
+| `attributes` | `Record<string, string>` | No | Group (local) attribute values by attribute name. |
+| `global_attributes` | `Record<string, string>` | No | Global attribute values by attribute name (for example firstname, lastname). |
+| `tags` | `string[]` | No | Tags to set on the receiver. |
+| `orders` | `object[]` | No | Orders to add to the receiver. |
+
+<AccordionGroup>
+<Accordion title="orders full type">
+
+```text
+{
+  order_id: string,
+  product_id?: string,
+  product: string,
+  price?: number,
+  currency?: string,
+  quantity?: number,
+  stamp?: number,
+  mailing_id?: string,
+  source?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activated` | `any \| null` | No | — |
+| `active` | `any \| null` | No | — |
+| `attributes` | `any \| null` | No | — |
+| `bounced` | `any \| null` | No | — |
+| `click_rate` | `any \| null` | No | — |
+| `conversion_rate` | `any \| null` | No | — |
+| `deactivated` | `any \| null` | No | — |
+| `email` | `any \| null` | No | — |
+| `global_attributes` | `any \| null` | No | — |
+| `group_id` | `any \| null` | No | — |
+| `id` | `any \| null` | No | — |
+| `imported` | `any \| null` | No | — |
+| `last_client` | `any \| null` | No | — |
+| `last_ip` | `any \| null` | No | — |
+| `last_location` | `any \| null` | No | — |
+| `open_rate` | `any \| null` | No | — |
+| `points` | `any \| null` | No | — |
+| `registered` | `any \| null` | No | — |
+| `source` | `any \| null` | No | — |
+| `stars` | `any \| null` | No | — |
+| `tags` | `any \| null` | No | — |
+
+
+
+---
+
+## deactivate
+
+`receivers.deactivate`
+
+Deactivates a receiver in a group, so its mailings no longer reach them. receivers.activate reverses it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cleverreach.api.receivers.deactivate({ group_id: '1939', pool_id: 'bruce@gotham.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group ID |
+| `pool_id` | `string` | Yes | ID or email of the receiver |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## delete
+
+`receivers.delete`
+
+Deletes a receiver by ID or email. It can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.receivers.delete({ pool_id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pool_id` | `string` | Yes | ID or email of the receiver |
+| `group_id` | `string` | No | Group ID |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## deleteFromGroup
+
+`receivers.deleteFromGroup`
+
+Deletes a receiver from one group; `pool_id` is the receiver's ID or email. It can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.receivers.deleteFromGroup({ pool_id: '42', group_id: '1939' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pool_id` | `string` | Yes | ID or email of the receiver |
+| `group_id` | `string` | Yes | Group ID |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## deleteMany
+
+`receivers.deleteMany`
+
+Deletes several receivers by ID or email (`receivers`), from every group or only the one in `group_id`. It can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.receivers.deleteMany({
+	receivers: ['381940', 'dick.grayson@wayne.com', 'robin@gotham.com', '3571983'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `receivers` | `string[]` | Yes | Receiver IDs or emails |
+| `group_id` | `string` | No | Group ID (default 0) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: any | null,
+  success?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteManyFromGroup
+
+`receivers.deleteManyFromGroup`
+
+Deletes several receivers from one group by ID or email (`receivers`). It can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.receivers.deleteManyFromGroup({
+	group_id: '1939',
+	receivers: ['381940', 'robin@gotham.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group ID |
+| `receivers` | `string[]` | Yes | Receiver IDs or emails |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: any | null,
+  success?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteOrder
+
+`receivers.deleteOrder`
+
+Deletes an order item from a receiver. It can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.receivers.deleteOrder({ pool_id: 'bruce@gotham.com', id: '19891990' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pool_id` | `string` | Yes | ID or email of receiver |
+| `id` | `string` | Yes | ID of the order |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `any \| null` | No | — |
+| `success` | `any \| null` | No | — |
+
+
+
+---
+
+## deleteOrderInGroup
+
+`receivers.deleteOrderInGroup`
+
+Deletes an order item from a receiver in one group. It can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.receivers.deleteOrderInGroup({ group_id: '1939', pool_id: 'bruce@gotham.com', id: '19891990' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group ID |
+| `pool_id` | `string` | Yes | ID or email of receiver |
+| `id` | `string` | Yes | ID of the order |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `any \| null` | No | — |
+| `success` | `any \| null` | No | — |
+
+
+
+---
+
+## get
+
+`receivers.get`
+
+Returns a receiver by ID or email. Pass `group_id` for its group-specific data (local attributes, activation); without it those fields are empty.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.receivers.get({ id: 'bruce@gotham.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID or email of the receiver |
+| `group_id` | `string` | No | ID of group for group specific information |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activated` | `any \| null` | No | — |
+| `active` | `any \| null` | No | — |
+| `attributes` | `any \| null` | No | — |
+| `bounced` | `any \| null` | No | — |
+| `click_rate` | `any \| null` | No | — |
+| `conversion_rate` | `any \| null` | No | — |
+| `deactivated` | `any \| null` | No | — |
+| `email` | `any \| null` | No | — |
+| `events` | `any \| null` | No | — |
+| `global_attributes` | `any \| null` | No | — |
+| `group_id` | `any \| null` | No | — |
+| `groups` | `object[] \| null` | No | — |
+| `id` | `any \| null` | No | — |
+| `imported` | `any \| null` | No | — |
+| `last_client` | `any \| null` | No | — |
+| `last_ip` | `any \| null` | No | — |
+| `last_location` | `any \| null` | No | — |
+| `open_rate` | `any \| null` | No | — |
+| `orders` | `any \| null` | No | — |
+| `points` | `any \| null` | No | — |
+| `registered` | `any \| null` | No | — |
+| `source` | `any \| null` | No | — |
+| `stars` | `any \| null` | No | — |
+| `tags` | `any[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  active?: any | null,
+  bounced?: any | null,
+  groups_id?: any | null,
+  last_changed?: any | null,
+  name?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAttributes
+
+`receivers.getAttributes`
+
+Returns a receiver's attribute values by attribute name; `id` is the receiver's ID or email.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.receivers.getAttributes({ id: 'bruce@gotham.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID or email of receiver |
+| `group_id` | `string` | No | Group ID (optional) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: any | null,
+  name?: any | null,
+  value?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getInGroup
+
+`receivers.getInGroup`
+
+Returns one receiver of a group with its group attributes; `pool_id` is the receiver's ID or email.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.receivers.getInGroup({ group_id: '1939', pool_id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | ID of the group |
+| `pool_id` | `string` | Yes | ID or email of the receiver |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activated` | `any \| null` | No | — |
+| `active` | `any \| null` | No | — |
+| `attributes` | `any \| null` | No | — |
+| `bounced` | `any \| null` | No | — |
+| `click_rate` | `any \| null` | No | — |
+| `conversion_rate` | `any \| null` | No | — |
+| `deactivated` | `any \| null` | No | — |
+| `email` | `any \| null` | No | — |
+| `events` | `object[] \| null` | No | — |
+| `global_attributes` | `any \| null` | No | — |
+| `group_id` | `any \| null` | No | — |
+| `groups` | `object[] \| null` | No | — |
+| `id` | `any \| null` | No | — |
+| `imported` | `any \| null` | No | — |
+| `last_client` | `any \| null` | No | — |
+| `last_ip` | `any \| null` | No | — |
+| `last_location` | `any \| null` | No | — |
+| `open_rate` | `any \| null` | No | — |
+| `orders` | `any \| null` | No | — |
+| `points` | `any \| null` | No | — |
+| `registered` | `any \| null` | No | — |
+| `source` | `any \| null` | No | — |
+| `stars` | `any \| null` | No | — |
+| `tags` | `any[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  groups_id?: any | null,
+  mailing_id?: any | null,
+  stamp?: any | null,
+  type?: any | null,
+  type_id?: any | null,
+  value?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="groups full type">
+
+```text
+{
+  active?: any | null,
+  bounced?: any | null,
+  groups_id?: any | null,
+  last_changed?: any | null,
+  name?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTags
+
+`receivers.getTags`
+
+Lists the tags set on a receiver (by ID or email).
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.receivers.getTags({ id: 'bruce@gotham.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID or email of the receiver |
+| `origin` | `string` | No | (optional) filter by tag origin. use '*' for any origin. |
+| `timestamp` | `string` | No | (optional) tag with timestamp |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+## insertMany
+
+`receivers.insertMany`
+
+Adds several receivers to a group in one call and returns each one's ID and status. New receivers without `registered`, `activated` and `deactivated` are active at once; send `registered` with `activated: 0` for one who must confirm a double opt-in first.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.receivers.insertMany({
+	group_id: '1939',
+	receivers: [{
+		email: 'robin@gotham.com',
+		global_attributes: { firstname: 'Dick', lastname: 'Grayson' },
+		tags: ['hero'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group ID |
+| `receivers` | `object[]` | Yes | The receivers, one object each. |
+
+<AccordionGroup>
+<Accordion title="receivers full type">
+
+```text
+{
+  email: string,
+  registered?: number,
+  activated?: number,
+  deactivated?: number,
+  source?: string,
+  attributes?: Record<string, string>,
+  global_attributes?: Record<string, string>,
+  tags?: string[],
+  orders?: {
+    order_id: string,
+    product_id?: string,
+    product: string,
+    price?: number,
+    currency?: string,
+    quantity?: number,
+    stamp?: number,
+    mailing_id?: string,
+    source?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: any | null,
+  log?: any | null,
+  status?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`receivers.list`
+
+Lists a group's receivers. `type` picks all, active, inactive or bounced ones; `detail` adds events (1), orders (2) or tags (4), combined bitwise; pages with `pagesize` (up to 5,000) and zero-based `page`, or `last_id` for keyset paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.receivers.list({ group_id: '1939' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group ID |
+| `pagesize` | `number` | No | Pagesize (max 5000) |
+| `page` | `number` | No | Page (zero-based) |
+| `type` | `all \| active \| inactive \| bounce \| softbounce \| hardbounce` | No | Type |
+| `detail` | `number` | No | Detail depth (bitwise combinable) (0: none, 1: events, 2: orders, 4: tags) |
+| `email_list` | `string` | No | list of receiver emails to filter for. Comma separated like: "foo@bar.com,bar@foo.com,..." |
+| `id_list` | `string` | No | list of Receiver ID's to filter for. comma separated like: "123,633,5342" |
+| `order_by` | `string` | No | field to order by, append 'asc' or 'desc' with a space |
+| `last_id` | `number` | No | keyset paging: only receivers with an ID higher than this one, ordered by ID; page is ignored (default: 0 = off) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  activated?: any | null,
+  active?: any | null,
+  attributes?: any | null,
+  bounced?: any | null,
+  click_rate?: any | null,
+  conversion_rate?: any | null,
+  deactivated?: any | null,
+  email?: any | null,
+  events?: any | null,
+  global_attributes?: any | null,
+  group_id?: any | null,
+  id?: any | null,
+  imported?: any | null,
+  last_client?: any | null,
+  last_ip?: any | null,
+  last_location?: any | null,
+  open_rate?: any | null,
+  orders?: any | null,
+  points?: any | null,
+  registered?: any | null,
+  source?: any | null,
+  stars?: any | null,
+  tags?: any[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listBounced
+
+`receivers.listBounced`
+
+Lists receivers whose mail bounced, across groups. On 12-08 a new account with no bounces got 500 `Internal Server Error` here once and an empty list on later calls.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.receivers.listBounced({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | how many receivers to get |
+| `page` | `number` | No | which page to get |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## listByPost
+
+`receivers.listByPost`
+
+Lists a group's receivers like receivers.list but takes the filters as JSON, for long `email_list` or `id_list` filters that don't fit a URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.receivers.listByPost({ group_id: '1939' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group ID |
+| `pagesize` | `number` | No | Pagesize (max 5000) |
+| `page` | `number` | No | Page (zero-based) |
+| `type` | `all \| active \| inactive \| bounce \| softbounce \| hardbounce` | No | Type |
+| `detail` | `number` | No | Detail depth (bitwise combinable) (0: none, 1: events, 2: orders, 4: tags) |
+| `email_list` | `string` | No | list of receiver emails to filter for. Comma separated like: "foo@bar.com,bar@foo.com,..." |
+| `id_list` | `string` | No | list of Receiver ID's to filter for. comma separated like: "123,633,5342" |
+| `order_by` | `string` | No | field to order by, append 'asc' or 'desc' with a space |
+| `last_id` | `number` | No | keyset paging: only receivers with an ID higher than this one, ordered by ID; page is ignored (default: 0 = off) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  activated?: any | null,
+  active?: any | null,
+  attributes?: any | null,
+  bounced?: any | null,
+  click_rate?: any | null,
+  conversion_rate?: any | null,
+  deactivated?: any | null,
+  email?: any | null,
+  global_attributes?: any | null,
+  group_id?: any | null,
+  id?: any | null,
+  imported?: any | null,
+  last_client?: any | null,
+  last_ip?: any | null,
+  last_location?: any | null,
+  open_rate?: any | null,
+  points?: any | null,
+  registered?: any | null,
+  source?: any | null,
+  stars?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEvents
+
+`receivers.listEvents`
+
+Lists a receiver's events (log entries such as custom events you added), each with its time, type, value and mailing.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.receivers.listEvents({ pool_id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pool_id` | `string` | Yes | ID or email of receiver |
+| `group_id` | `string` | No | Group ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  groups_id?: any | null,
+  mailing_id?: any | null,
+  stamp?: any | null,
+  type?: any | null,
+  type_id?: any | null,
+  value?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEventsInGroup
+
+`receivers.listEventsInGroup`
+
+Lists a receiver's events in one group.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.receivers.listEventsInGroup({ group_id: '1939', pool_id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group ID |
+| `pool_id` | `string` | Yes | ID or email of receiver |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  groups_id?: any | null,
+  mailing_id?: any | null,
+  stamp?: any | null,
+  type?: any | null,
+  type_id?: any | null,
+  value?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listGroups
+
+`receivers.listGroups`
+
+Lists the groups a receiver (by ID or email) belongs to.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.receivers.listGroups({ id: 'bruce@gotham.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID or email of the receiver |
+| `state` | `all \| active \| inactive` | No | state of the receiver within the group |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+## listOrders
+
+`receivers.listOrders`
+
+Lists a receiver's orders (purchases tracked for e-commerce reports and segments). Pass `group_id`: on 12-08 it answered an empty list without it for a receiver with orders in a group.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.receivers.listOrders({ id: 'bruce@gotham.com', group_id: '1939' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID or email of receiver |
+| `group_id` | `string` | No | ID of group - leave blank for global orders |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## listOrdersInGroup
+
+`receivers.listOrdersInGroup`
+
+Lists a receiver's orders in one group.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.receivers.listOrdersInGroup({ group_id: '1939', pool_id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | ID of group |
+| `pool_id` | `string` | Yes | ID or email of receiver |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  currency?: any | null,
+  group_id?: any | null,
+  id?: any | null,
+  mailing_id?: any | null,
+  order_id?: any | null,
+  price?: any | null,
+  product?: any | null,
+  product_id?: any | null,
+  quantity?: any | null,
+  source?: any | null,
+  stamp?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listUsedTags
+
+`receivers.listUsedTags`
+
+Lists every tag set on any receiver of the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.receivers.listUsedTags({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `origin` | `string` | No | (optional) filter by tag origin |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+## removeFromGroups
+
+`receivers.removeFromGroups`
+
+Removes one receiver (by ID or email) from each group in `group_ids`. It can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.receivers.removeFromGroups({
+	pool_id: '42',
+	group_ids: ['1939'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pool_id` | `string` | Yes | Receiver ID or email |
+| `group_ids` | `string[]` | Yes | Group IDs |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: any | null,
+  success?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeTags
+
+`receivers.removeTags`
+
+Removes one tag or a comma-separated list of tags from a receiver (by ID or email).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.receivers.removeTags({ id: 'bruce@gotham.com', tags: 'batman.Good,robin' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID or email of the receiver |
+| `tags` | `string` | Yes | tag or comma separated tags to be removed |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## removeTagsByOrigin
+
+`receivers.removeTagsByOrigin`
+
+Removes every tag with the given origin from every receiver of the account. It can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.receivers.removeTagsByOrigin({ origin: 'batman' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `origin` | `string` | Yes | origin to be removed |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## search
+
+`receivers.search`
+
+Searches receivers across `groups` by `rules` (as in filters.create) without saving a filter; `activeonly`, `detail`, `orderby`, `pagesize` and zero-based `page` shape the result.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.receivers.search({
+	groups: ['1939'],
+	operator: 'AND',
+	rules: [{ field: 'email', logic: 'contains', condition: '@gotham.com' }],
+	pagesize: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rules` | `object[]` | Yes | Array of rules |
+| `groups` | `string[]` | No | Array of groups - leave empty for all available groups |
+| `operator` | `string` | No | Default operator to combine rules (default: AND) |
+| `orderby` | `string` | No | Order by given Field f.e. "registered DESC". only 1 possible |
+| `detail` | `number` | No | Detail depth (bitwise combinable) (0: none, 1: events, 2: orders, 4: tags) |
+| `pagesize` | `number` | No | Pagesize (default: 50) |
+| `page` | `number` | No | Page (default: 0) |
+| `activeonly` | `boolean` | No | ActiveOnly (default: false) if true, it will only return active subscribers |
+| `last_poolid` | `string` | No | returns only receivers where the ID is higher then this one. (default: "") |
+| `inactive_events` | `boolean` | No | — |
+| `super_tags` | `string` | No | — |
+| `fast_mode` | `string` | No | — |
+| `debug` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  field: string,
+  logic: string,
+  condition?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  activated?: any | null,
+  active?: any | null,
+  attributes?: any | null,
+  bounced?: any | null,
+  click_rate?: any | null,
+  conversion_rate?: any | null,
+  deactivated?: any | null,
+  email?: any | null,
+  global_attributes?: any | null,
+  group_id?: any | null,
+  id?: any | null,
+  imported?: any | null,
+  last_client?: any | null,
+  last_ip?: any | null,
+  last_location?: any | null,
+  open_rate?: any | null,
+  points?: any | null,
+  registered?: any | null,
+  source?: any | null,
+  stars?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setAttribute
+
+`receivers.setAttribute`
+
+Sets one attribute's value on a receiver; `id` is the attribute ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.cleverreach.api.receivers.setAttribute({ pool_id: 'bruce@gotham.com', id: '4281', value: 'Bruce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pool_id` | `string` | Yes | ID or Email address |
+| `id` | `string` | Yes | Attribute ID |
+| `value` | `string` | Yes | Value |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `any \| null` | No | — |
+| `name` | `any \| null` | No | — |
+| `value` | `any \| null` | No | — |
+
+
+
+---
+
+## setAttributeInGroup
+
+`receivers.setAttributeInGroup`
+
+Sets one attribute's value on a receiver in a given group; `id` is the attribute ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.cleverreach.api.receivers.setAttributeInGroup({
+	group_id: '1939',
+	pool_id: 'bruce@gotham.com',
+	id: '4282',
+	value: 'Gotham',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group ID |
+| `pool_id` | `string` | Yes | ID or Email address |
+| `id` | `string` | Yes | Attribute ID |
+| `value` | `string` | Yes | Value |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `any \| null` | No | — |
+| `name` | `any \| null` | No | — |
+| `value` | `any \| null` | No | — |
+
+
+
+---
+
+## update
+
+`receivers.update`
+
+Changes a receiver in a group: attributes, global attributes, tags, source or activation dates. The email can't change here (receivers.changeEmail). `deactivated` other than 0 deactivates, 0 can reactivate.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.receivers.update({
+	group_id: '1939',
+	id: 'bruce@gotham.com',
+	global_attributes: { lastname: 'Wayne' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | ID of the group |
+| `id` | `string` | Yes | ID or email of receiver |
+| `email` | `string` | No | The receiver's email address. |
+| `registered` | `number` | No | Unix time the receiver registered; send the current time for a new receiver. |
+| `activated` | `number` | No | This call sends no confirmation email. Unix time the receiver was activated. Leave it out to keep an existing receiver's status; receivers.activate and receivers.deactivate change it. |
+| `deactivated` | `number` | No | Anything but 0 makes the receiver inactive; 0 can reactivate one. Leave it out unless you mean to change the status. |
+| `source` | `string` | No | Where the receiver came from (shown in CleverReach). |
+| `attributes` | `Record<string, string>` | No | Group (local) attribute values by attribute name. |
+| `global_attributes` | `Record<string, string>` | No | Global attribute values by attribute name (for example firstname, lastname). |
+| `tags` | `string[]` | No | Tags to set on the receiver. |
+| `orders` | `object[]` | No | Orders to add to the receiver. |
+
+<AccordionGroup>
+<Accordion title="orders full type">
+
+```text
+{
+  order_id: string,
+  product_id?: string,
+  product: string,
+  price?: number,
+  currency?: string,
+  quantity?: number,
+  stamp?: number,
+  mailing_id?: string,
+  source?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activated` | `any \| null` | No | — |
+| `active` | `any \| null` | No | — |
+| `attributes` | `any \| null` | No | — |
+| `bounced` | `any \| null` | No | — |
+| `click_rate` | `any \| null` | No | — |
+| `conversion_rate` | `any \| null` | No | — |
+| `deactivated` | `any \| null` | No | — |
+| `email` | `any \| null` | No | — |
+| `global_attributes` | `any \| null` | No | — |
+| `group_id` | `any \| null` | No | — |
+| `id` | `any \| null` | No | — |
+| `imported` | `any \| null` | No | — |
+| `last_client` | `any \| null` | No | — |
+| `last_ip` | `any \| null` | No | — |
+| `last_location` | `any \| null` | No | — |
+| `open_rate` | `any \| null` | No | — |
+| `points` | `any \| null` | No | — |
+| `registered` | `any \| null` | No | — |
+| `source` | `any \| null` | No | — |
+| `stars` | `any \| null` | No | — |
+| `tags` | `any[] \| null` | No | — |
+
+
+
+---
+
+## updateMany
+
+`receivers.updateMany`
+
+Updates the receivers whose email is already in the group and returns each one's ID and status. `deactivated` other than 0 deactivates and 0 can reactivate.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.receivers.updateMany({
+	group_id: '1939',
+	receivers: [{
+		email: 'robin@gotham.com',
+		global_attributes: { lastname: 'Grayson' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group ID |
+| `receivers` | `object[]` | Yes | The receivers, one object each. |
+
+<AccordionGroup>
+<Accordion title="receivers full type">
+
+```text
+{
+  email: string,
+  registered?: number,
+  activated?: number,
+  deactivated?: number,
+  source?: string,
+  attributes?: Record<string, string>,
+  global_attributes?: Record<string, string>,
+  tags?: string[],
+  orders?: {
+    order_id: string,
+    product_id?: string,
+    product: string,
+    price?: number,
+    currency?: string,
+    quantity?: number,
+    stamp?: number,
+    mailing_id?: string,
+    source?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: any | null,
+  log?: any | null,
+  status?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateManyPlus
+
+`receivers.updateManyPlus`
+
+Like receivers.updateMany, but a numeric attribute value with a leading "+" or "-" adds to or subtracts from the stored one, and a tag with a leading "-" is removed.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.receivers.updateManyPlus({
+	group_id: '1939',
+	receivers: [{
+		email: 'robin@gotham.com',
+		attributes: { rescues: '+1' },
+		tags: ['-villain'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group ID |
+| `receivers` | `object[]` | Yes | The receivers, one object each. |
+
+<AccordionGroup>
+<Accordion title="receivers full type">
+
+```text
+{
+  email: string,
+  registered?: number,
+  activated?: number,
+  deactivated?: number,
+  source?: string,
+  attributes?: Record<string, string>,
+  global_attributes?: Record<string, string>,
+  tags?: string[],
+  orders?: {
+    order_id: string,
+    product_id?: string,
+    product: string,
+    price?: number,
+    currency?: string,
+    quantity?: number,
+    stamp?: number,
+    mailing_id?: string,
+    source?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  activated?: any | null,
+  active?: any | null,
+  attributes?: any | null,
+  bounced?: any | null,
+  click_rate?: any | null,
+  conversion_rate?: any | null,
+  deactivated?: any | null,
+  email?: any | null,
+  global_attributes?: any | null,
+  group_id?: any | null,
+  id?: any | null,
+  imported?: any | null,
+  last_client?: any | null,
+  last_ip?: any | null,
+  last_location?: any | null,
+  open_rate?: any | null,
+  points?: any | null,
+  registered?: any | null,
+  source?: any | null,
+  stars?: any | null,
+  tags?: any[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateOrder
+
+`receivers.updateOrder`
+
+Changes an order item of a receiver: product, product ID, price, quantity, currency, time, source or mailing.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.receivers.updateOrder({
+	pool_id: 'bruce@gotham.com',
+	id: '19891990',
+	product: 'Batman: The Video Game',
+	quantity: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pool_id` | `string` | Yes | ID or email of receiver |
+| `id` | `string` | Yes | ID of the order |
+| `product` | `string` | Yes | Product Name |
+| `product_id` | `string` | No | your productID (default:null) |
+| `group_id` | `string` | No | Group ID |
+| `stamp` | `number` | No | date of order (default:current time) |
+| `price` | `number` | No | product price (single) (default:0) |
+| `quantity` | `number` | No | quantity bought (default:1) |
+| `mailing_id` | `string` | No | mailingID, if bought through mailing (conversion tracking) (default:null) |
+| `source` | `string` | No | shopname or sourcename |
+| `currency` | `string` | No | currency used (default:EUR) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency` | `any \| null` | No | — |
+| `group_id` | `any \| null` | No | — |
+| `id` | `any \| null` | No | — |
+| `mailing_id` | `any \| null` | No | — |
+| `order_id` | `any \| null` | No | — |
+| `price` | `any \| null` | No | — |
+| `product` | `any \| null` | No | — |
+| `product_id` | `any \| null` | No | — |
+| `quantity` | `any \| null` | No | — |
+| `source` | `any \| null` | No | — |
+| `stamp` | `any \| null` | No | — |
+
+
+
+---
+
+## updateOrderInGroup
+
+`receivers.updateOrderInGroup`
+
+Changes an order item of a receiver in one group.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.receivers.updateOrderInGroup({
+	group_id: '1939',
+	pool_id: 'bruce@gotham.com',
+	id: '19891990',
+	product: 'Batman: The Video Game',
+	quantity: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group ID |
+| `pool_id` | `string` | Yes | ID or email of receiver |
+| `id` | `string` | Yes | ID of the order |
+| `product` | `string` | Yes | Product Name |
+| `product_id` | `string` | No | your productID (default:null) |
+| `stamp` | `number` | No | date of order (default:current time) |
+| `price` | `number` | No | product price (single) (default:0) |
+| `quantity` | `number` | No | quantity bought (default:1) |
+| `mailing_id` | `string` | No | mailingID, if bought through mailing (conversion tracking) (default:null) |
+| `source` | `string` | No | shopname or sourcename |
+| `currency` | `string` | No | currency used (default:EUR) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency` | `any \| null` | No | — |
+| `group_id` | `any \| null` | No | — |
+| `id` | `any \| null` | No | — |
+| `mailing_id` | `any \| null` | No | — |
+| `order_id` | `any \| null` | No | — |
+| `price` | `any \| null` | No | — |
+| `product` | `any \| null` | No | — |
+| `product_id` | `any \| null` | No | — |
+| `quantity` | `any \| null` | No | — |
+| `source` | `any \| null` | No | — |
+| `stamp` | `any \| null` | No | — |
+
+
+
+---
+
+## upsertMany
+
+`receivers.upsertMany`
+
+Updates the receivers whose email is in the group and adds the rest; returns each one's ID and status. New receivers without `registered`, `activated` and `deactivated` are active at once (send `registered` with `activated: 0` for one who must confirm a double opt-in first); `deactivated` other than 0 deactivates and 0 can reactivate.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.receivers.upsertMany({
+	group_id: '1939',
+	receivers: [{
+		email: 'bruce@gotham.com',
+		registered: 1118354400,
+		source: 'Batcave Computer',
+		global_attributes: { firstname: 'Bruce', lastname: 'Wayne' },
+		tags: ['hero'],
+	}, {
+		email: 'robin@gotham.com',
+		global_attributes: { firstname: 'Dick', lastname: 'Grayson' },
+		tags: ['hero'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group ID |
+| `receivers` | `object[]` | Yes | The receivers, one object each. |
+
+<AccordionGroup>
+<Accordion title="receivers full type">
+
+```text
+{
+  email: string,
+  registered?: number,
+  activated?: number,
+  deactivated?: number,
+  source?: string,
+  attributes?: Record<string, string>,
+  global_attributes?: Record<string, string>,
+  tags?: string[],
+  orders?: {
+    order_id: string,
+    product_id?: string,
+    product: string,
+    price?: number,
+    currency?: string,
+    quantity?: number,
+    stamp?: number,
+    mailing_id?: string,
+    source?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: any | null,
+  log?: any | null,
+  status?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## upsertManyPlus
+
+`receivers.upsertManyPlus`
+
+Like receivers.upsertMany, but a numeric attribute value with a leading "+" or "-" adds to or subtracts from the stored one, and a tag with a leading "-" is removed ("-origin.*" removes a tag origin).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.receivers.upsertManyPlus({
+	group_id: '1939',
+	receivers: [{
+		email: 'robin@gotham.com',
+		attributes: { rescues: '+1' },
+		tags: ['hero'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group ID |
+| `receivers` | `object[]` | Yes | The receivers, one object each. |
+
+<AccordionGroup>
+<Accordion title="receivers full type">
+
+```text
+{
+  email: string,
+  registered?: number,
+  activated?: number,
+  deactivated?: number,
+  source?: string,
+  attributes?: Record<string, string>,
+  global_attributes?: Record<string, string>,
+  tags?: string[],
+  orders?: {
+    order_id: string,
+    product_id?: string,
+    product: string,
+    price?: number,
+    currency?: string,
+    quantity?: number,
+    stamp?: number,
+    mailing_id?: string,
+    source?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  activated?: any | null,
+  active?: any | null,
+  attributes?: any | null,
+  bounced?: any | null,
+  click_rate?: any | null,
+  conversion_rate?: any | null,
+  deactivated?: any | null,
+  email?: any | null,
+  global_attributes?: any | null,
+  group_id?: any | null,
+  id?: any | null,
+  imported?: any | null,
+  last_client?: any | null,
+  last_ip?: any | null,
+  last_location?: any | null,
+  open_rate?: any | null,
+  points?: any | null,
+  registered?: any | null,
+  source?: any | null,
+  stars?: any | null,
+  tags?: any[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## validateEmails
+
+`receivers.validateEmails`
+
+Returns the emails from `emails` that are not blacklisted; with a `group_id`, also only those active in that group. `invert` returns the others.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.receivers.validateEmails({
+	emails: ['bruce@gotham.com', 'robin@gotham.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `string[]` | Yes | list of emails - max 1000 entries |
+| `group_id` | `string` | No | GroupID - leave empty for global results |
+| `invert` | `boolean` | No | inverts result and returns only invalid adresses |
+
+
+
+**Output:** `any[]`
+
+
+---
+

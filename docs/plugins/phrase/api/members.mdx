@@ -1,0 +1,449 @@
+---
+title: "Phrase Strings API: Members"
+sidebarTitle: "Members"
+description: "Phrase Strings API reference for Members: 6 `phrase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Phrase Strings API reference](/plugins/phrase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`members.delete`
+
+Remove a user from the account. The user will be removed from the account but not deleted from Phrase. Access token scope must include `team.manage`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.phrase.api.members.delete({ account_id: 'abcd1234', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `id` | `string` | Yes | ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Phrase Strings accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`members.get`
+
+Get details on a single user in the account. Access token scope must include `team.manage`.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.members.get({ account_id: 'abcd1234', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `id` | `string` | Yes | ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `last_activity_at` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `projects` | `object[] \| null` | No | — |
+| `permissions` | `object \| null` | No | — |
+| `default_locale_codes` | `string[] \| null` | No | — |
+| `teams` | `object[] \| null` | No | — |
+| `spaces` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="projects full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  project_role?: string | null,
+  main_format?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  locales?: {
+    id?: string | null,
+    name?: string | null,
+    code?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="teams full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="spaces full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  projects_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`members.list`
+
+Get all users active in the account. It also lists resources like projects and locales the member has access to. In case nothing is shown the default access from the role is used. Access token scope must include `team.manage`.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.members.list({ account_id: 'abcd1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Limit on the number of objects to be returned, between 1 and 100. 25 by default |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  username?: string | null,
+  created_at?: string | null,
+  last_activity_at?: string | null,
+  role?: string | null,
+  projects?: {
+    id?: string | null,
+    name?: string | null,
+    project_role?: string | null,
+    main_format?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    locales?: {
+      id?: string | null,
+      name?: string | null,
+      code?: string | null
+    }[] | null
+  }[] | null,
+  permissions?: {
+  } | null,
+  default_locale_codes?: string[] | null,
+  teams?: {
+    id?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  spaces?: {
+    id?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    projects_count?: number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForProject
+
+`members.listForProject`
+
+Get all members active in the project. Access token scope must include `read`.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.members.listForProject({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `q` | `string` | No | Specify a query to search for members by name or email (including wildcards). |
+| `job_id` | `string` | No | Filter members to those assigned to the job identified by this id. |
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Limit on the number of objects to be returned, between 1 and 100. 25 by default |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  position?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`members.update`
+
+Update user permissions in the account. Developers and translators need `project_ids` and `locale_ids` assigned to access them. To grant account-wide language access instead of access scoped to specific projects, use `default_locale_codes`. Access token scope must include `team.manage`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.phrase.api.members.update({ account_id: 'abcd1234', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `id` | `string` | Yes | ID |
+| `strategy` | `string` | No | Update strategy, can be any of set, add, remove. If provided, it will set, add or remove given spaces, projects and locale ids from users access list. |
+| `role` | `string` | No | Member role, can be any of of Admin, ProjectManager, Developer, Designer, Translator |
+| `project_ids` | `string` | No | List of project ids the user has access to. |
+| `locale_ids` | `string` | No | List of locale ids the user has access to. This is project-scoped and must be paired with `project_ids` (and `strategy`) to take effect; it does not grant account-wide language access. |
+| `default_locale_codes` | `string[]` | No | List of default locales for the user, applied across all of the user's projects. This is the account-level field corresponding to "Language access" in the translator profile UI. |
+| `space_ids` | `string[]` | No | List of spaces the user is assigned to. |
+| `permissions` | `Record<string, string>` | No | Additional permissions depending on member role. Available permissions are `create_upload` and `review_translations` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `last_activity_at` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `projects` | `object[] \| null` | No | — |
+| `permissions` | `object \| null` | No | — |
+| `default_locale_codes` | `string[] \| null` | No | — |
+| `teams` | `object[] \| null` | No | — |
+| `spaces` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="projects full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  project_role?: string | null,
+  main_format?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  locales?: {
+    id?: string | null,
+    name?: string | null,
+    code?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="teams full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="spaces full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  projects_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateProjectSettings
+
+`members.updateProjectSettings`
+
+Update user settings in the project. Access token scope must include `team.manage`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.phrase.api.members.updateProjectSettings({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `id` | `string` | Yes | ID |
+| `project_role` | `string` | No | Member role, can be any of of Manager, Developer, Translator |
+| `locale_ids` | `string[]` | No | List of locale ids the user has access to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `projects` | `object[] \| null` | No | — |
+| `permissions` | `object \| null` | No | — |
+| `locale_ids` | `string[] \| null` | No | — |
+| `default_locale_codes` | `string[] \| null` | No | — |
+| `spaces` | `object[] \| null` | No | — |
+| `project_roles` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="projects full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  project_role?: string | null,
+  main_format?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  locales?: {
+    id?: string | null,
+    name?: string | null,
+    code?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="spaces full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  projects_count?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="project_roles full type">
+
+```text
+{
+  project_id?: string | null,
+  role?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

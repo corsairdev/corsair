@@ -1,0 +1,346 @@
+---
+title: "Lob API: Checks"
+sidebarTitle: "Checks"
+description: "Lob API reference for Checks: 4 `lob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lob API reference](/plugins/lob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`checks.cancel`
+
+Cancel a check before it goes to production. A cancelled check cannot be restored
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lob.api.checks.cancel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The check's ID, prefixed with chk_. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`checks.get`
+
+Read one check by its chk_ ID, including status, tracking events and the PDF preview URL
+
+**Risk:** `read`
+
+```ts
+await corsair.lob.api.checks.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The check's ID, prefixed with chk_. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `to` | `any` | No | — |
+| `from` | `any` | No | — |
+| `carrier` | `string \| null` | No | — |
+| `thumbnails` | `any` | No | — |
+| `expected_delivery_date` | `string \| null` | No | — |
+| `url` | `string \| null` | No | Signed PDF preview; expires after 30 days. |
+| `tracking_events` | `any` | No | — |
+| `campaign_id` | `string \| null` | No | — |
+| `use_type` | `string \| null` | No | — |
+| `fsc` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `failure_reason` | `any` | No | — |
+| `mail_type` | `string \| null` | No | — |
+| `merge_variables` | `any` | No | — |
+| `send_date` | `string \| null` | No | — |
+| `size` | `string \| null` | No | — |
+| `amount` | `number \| null` | No | — |
+| `memo` | `string \| null` | No | — |
+| `check_number` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `bank_account` | `any` | No | — |
+| `check_bottom_template_id` | `string \| null` | No | — |
+| `attachment_template_id` | `string \| null` | No | — |
+| `check_bottom_template_version_id` | `string \| null` | No | — |
+| `attachment_template_version_id` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`checks.list`
+
+Page through checks with cursors and filters (status, send date, metadata)
+
+**Risk:** `read`
+
+```ts
+await corsair.lob.api.checks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Rows per page, 1-100. Defaults to 10. |
+| `before` | `string` | No | Cursor from previous_url: rows before this one. |
+| `after` | `string` | No | Cursor from next_url: rows after this one. |
+| `include` | `total_count[]` | No | Pass ['total_count'] to have total_count filled in. |
+| `date_created` | `object` | No | ISO 8601 bounds on the creation time. |
+| `metadata` | `Record<string, string>` | No | Only rows whose metadata carries every given key and value. |
+| `status` | `processed \| rendered \| failed` | No | Render status. |
+| `scheduled` | `boolean` | No | True for pieces with a future send_date only. |
+| `send_date` | `object` | No | ISO 8601 bounds on send_date. |
+| `mail_type` | `usps_first_class \| usps_standard` | No | — |
+| `sort_by` | `object` | No | Sort by date_created or send_date, not both. |
+
+<AccordionGroup>
+<Accordion title="date_created full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+
+<Accordion title="send_date full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+
+<Accordion title="sort_by full type">
+
+```text
+{
+  date_created: asc | desc
+} | {
+  send_date: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `next_url` | `string \| null` | No | Pre-built URL for the next page; null on the last page. |
+| `previous_url` | `string \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `total_count` | `number \| null` | No | Present when the request passed include: ['total_count']. |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  description?: string | null,
+  metadata?: Record<string, string> | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  deleted?: boolean | null,
+  object?: string | null,
+  to?: any,
+  from?: any,
+  carrier?: string | null,
+  thumbnails?: any,
+  expected_delivery_date?: string | null,
+  url?: string | null,
+  tracking_events?: any,
+  campaign_id?: string | null,
+  use_type?: string | null,
+  fsc?: boolean | null,
+  status?: string | null,
+  failure_reason?: any,
+  mail_type?: string | null,
+  merge_variables?: any,
+  send_date?: string | null,
+  size?: string | null,
+  amount?: number | null,
+  memo?: string | null,
+  check_number?: number | null,
+  message?: string | null,
+  bank_account?: any,
+  check_bottom_template_id?: string | null,
+  attachment_template_id?: string | null,
+  check_bottom_template_version_id?: string | null,
+  attachment_template_version_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`checks.send`
+
+Print and mail a real check drawn on a verified bank account. Moves money and is billed per piece; pass an idempotency_key so a replay returns the original check
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lob.api.checks.send({ to: 'adr_210a8d4b0b76d77b', from: 'adr_fa64eaa6b3f335', bank_account: 'bank_8cad8df5354d33f', amount: 22.5, memo: 'rent', message: 'Thank you', use_type: 'operational', idempotency_key: 'rent-2026-12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `to` | `string \| object` | Yes | Recipient: an address ID (adr_...) or an inline address. |
+| `from` | `string \| object` | Yes | Return address: an address ID (adr_...) or an inline address. |
+| `use_type` | `marketing \| operational \| null` | Yes | The send's purpose for Lob's mail-use tracking: 'marketing' or 'operational'. null is accepted only when the Lob account has a default use_type set in its settings. |
+| `mail_type` | `usps_first_class` | No | Checks mail only 'usps_first_class'. |
+| `merge_variables` | `Record<string, any> \| null` | No | Per-mailpiece template variables, keyed by merge variable name. |
+| `send_date` | `string` | No | ISO 8601 date (2026-01-01) or datetime; Lob schedules production after it, up to 180 days out. |
+| `description` | `string` | No | — |
+| `metadata` | `Record<string, string>` | No | — |
+| `billing_group_id` | `string` | No | bg_ ID of the billing group to charge. |
+| `print_speed` | `core` | No | Production speed. Only 'core' is offered. |
+| `idempotency_key` | `string` | No | Deduplication key, at most 256 characters. Lob replays within 24 hours return the original mailpiece instead of creating a duplicate. |
+| `bank_account` | `string` | Yes | bank_ ID of a verified bank account to draw on. |
+| `amount` | `number` | Yes | Check amount in dollars, up to 999999.99. |
+| `memo` | `string` | No | — |
+| `check_number` | `number` | No | — |
+| `message` | `string` | No | Text printed on the check bottom. Use this or check_bottom. |
+| `logo` | `string` | No | https URL of a square PNG or JPG logo. |
+| `check_bottom` | `string \| string \| string` | No | Artwork for the check bottom. Use this or message. |
+| `attachment` | `string \| string \| string` | No | Artwork for a page attached after the check. |
+| `service_request_number` | `string \| null` | No | SR# of an approved USPS promotion to apply. Top-level only: Lob ignores it inside merge_variables. |
+
+Draws on a verified bank account (bankAccounts.create, then bankAccounts.verify). Provide `message` or `check_bottom`, not both. Test keys never move money.
+
+<AccordionGroup>
+<Accordion title="to full type">
+
+```text
+string | {
+  name?: string,
+  company?: string,
+  phone?: string,
+  email?: string,
+  address_line1: string,
+  address_line2?: string,
+  address_city?: string,
+  address_state?: string,
+  address_zip?: string,
+  address_country?: string
+}
+```
+</Accordion>
+
+<Accordion title="from full type">
+
+```text
+string | {
+  name?: string,
+  company?: string,
+  phone?: string,
+  email?: string,
+  address_line1: string,
+  address_line2?: string,
+  address_city?: string,
+  address_state?: string,
+  address_zip?: string,
+  address_country?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `to` | `any` | No | — |
+| `from` | `any` | No | — |
+| `carrier` | `string \| null` | No | — |
+| `thumbnails` | `any` | No | — |
+| `expected_delivery_date` | `string \| null` | No | — |
+| `url` | `string \| null` | No | Signed PDF preview; expires after 30 days. |
+| `tracking_events` | `any` | No | — |
+| `campaign_id` | `string \| null` | No | — |
+| `use_type` | `string \| null` | No | — |
+| `fsc` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `failure_reason` | `any` | No | — |
+| `mail_type` | `string \| null` | No | — |
+| `merge_variables` | `any` | No | — |
+| `send_date` | `string \| null` | No | — |
+| `size` | `string \| null` | No | — |
+| `amount` | `number \| null` | No | — |
+| `memo` | `string \| null` | No | — |
+| `check_number` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `bank_account` | `any` | No | — |
+| `check_bottom_template_id` | `string \| null` | No | — |
+| `attachment_template_id` | `string \| null` | No | — |
+| `check_bottom_template_version_id` | `string \| null` | No | — |
+| `attachment_template_version_id` | `string \| null` | No | — |
+
+
+
+---
+

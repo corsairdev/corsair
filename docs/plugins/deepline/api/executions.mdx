@@ -1,0 +1,60 @@
+---
+title: "Deepline API: Executions"
+sidebarTitle: "Executions"
+description: "Deepline API reference for Executions: 1 `deepline.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Deepline API reference](/plugins/deepline/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getByKey
+
+`executions.getByKey`
+
+Recover a tool execution by its idempotency key
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.executions.getByKey({ key: 'company-lookup-001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | The key returned by the related Deepline API call. |
+
+Reads an existing execution without launching another. Inspect responseStatus and executionRecovery.state before interpreting response as a success.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `toolId` | `string` | Yes | — |
+| `requestId` | `string \| null` | No | — |
+| `executionRecovery` | `object` | Yes | — |
+| `response` | `Record<string, any> \| null` | No | — |
+| `responseStatus` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="executionRecovery full type">
+
+```text
+{
+  idempotencyKey: string,
+  state: string,
+  replayed: boolean,
+  expiresAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

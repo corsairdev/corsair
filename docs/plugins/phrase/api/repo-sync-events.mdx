@@ -1,0 +1,110 @@
+---
+title: "Phrase Strings API: Repo Sync Events"
+sidebarTitle: "Repo Sync Events"
+description: "Phrase Strings API reference for Repo Sync Events: 2 `phrase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Phrase Strings API reference](/plugins/phrase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`repoSyncEvents.get`
+
+Shows a single Repo Sync event.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.repoSyncEvents.get({ account_id: 'abcd1234', repo_sync_id: '9d1f3b5d7f9b1d3f5b7d9f1b3d5f7b9d', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `repo_sync_id` | `string` | Yes | Repo Sync ID |
+| `id` | `string` | Yes | ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `automatic` | `boolean \| null` | No | When `true`, the sync was triggered automatically (for example by a Zero Touch Localization rule or an automation). When `false`, it was triggered manually. |
+| `pull_request_url` | `string \| null` | No | URL of the pull request created on export |
+| `auto_import` | `boolean \| null` | No | **Deprecated.** Use `automatic` instead. Only present on import events. Indicates whether the import was triggered automatically. |
+| `errors` | `string[] \| null` | No | List of error messages, in case of failure |
+| `uploads` | `object[] \| null` | No | The uploads associated with this import event, or `null` if no upload batch has been created yet. Each entry identifies a single file upload by its public code (`id`) and its current public state (`state`). Present on show responses only; absent from list responses. Possible `state` values: `initialized`, `waiting_for_preview`, `processing`, `success`, `error`. |
+
+<AccordionGroup>
+<Accordion title="uploads full type">
+
+```text
+{
+  id?: string | null,
+  state?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`repoSyncEvents.list`
+
+Get the history of a single Repo Sync. The history includes all imports and exports performed by the Repo Sync.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.repoSyncEvents.list({ account_id: 'abcd1234', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `id` | `string` | Yes | ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  created_at?: string | null,
+  status?: string | null,
+  automatic?: boolean | null,
+  pull_request_url?: string | null,
+  auto_import?: boolean | null,
+  errors?: string[] | null,
+  uploads?: {
+    id?: string | null,
+    state?: string | null
+  }[] | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,282 @@
+---
+title: "Constant Contact API: Segments"
+sidebarTitle: "Segments"
+description: "Constant Contact API reference for Segments: 6 `constantcontact.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Constant Contact API reference](/plugins/constantcontact/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`segments.create`
+
+POST (create) a Segment.
+
+**Risk:** `write`
+
+```ts
+await corsair.constantcontact.api.segments.create({ name: 'Facebook', segment_criteria: '{"version":"1.0.0","criteria":{"type":"and","group":[{"source":"tracking","field":"not_opened","op":"contains-any","const_value":"last-n-campaigns","param":"5"}]}}' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The segment's unique descriptive name. |
+| `segment_criteria` | `string` | Yes | The &lt;code&gt;segment_criteria&lt;/code&gt; specifies the contact data that Constant Contact uses to evaluate and identify contacts that meet your criteria. The &lt;code&gt;segment_criteria&lt;/code&gt; must be formatted as single-string escaped JSON. The top-level &lt;code&gt;group&lt;/code&gt; &lt;code&gt;type&lt;/code&gt; must be &lt;code&gt;add&lt;/code&gt;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The segment's unique descriptive name. |
+| `segment_criteria` | `string \| null` | No | The segment's contact selection criteria formatted as single-string escaped JSON. |
+| `criteria` | `object \| null` | No | The evaluated segment criteria. |
+| `segment_id` | `number \| null` | No | The system generated number that uniquely identifies the segment. |
+| `created_at` | `string \| null` | No | The system generated date and time (ISO-8601) that the segment was created. |
+| `edited_at` | `string \| null` | No | The system generated date and time (ISO-8601) that the segment's &lt;code&gt;name&lt;/code&gt; or &lt;code&gt; segment_criteria&lt;/code&gt; was last updated. |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`segments.delete`
+
+Use this method to delete a segment from your account.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.constantcontact.api.segments.delete({ segment_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segment_id` | `number` | Yes | The system generated ID that uniquely identifies the segment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ConstantContact accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`segments.get`
+
+GET a Segment's Details.
+
+**Risk:** `read`
+
+```ts
+await corsair.constantcontact.api.segments.get({ segment_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segment_id` | `number` | Yes | The system-generated unique ID that identifies a segment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The segment's unique descriptive name. |
+| `segment_criteria` | `string \| null` | No | The segment's contact selection criteria formatted as single-string escaped JSON. |
+| `criteria` | `object \| null` | No | The evaluated segment criteria. |
+| `segment_id` | `number \| null` | No | The system generated number that uniquely identifies the segment. |
+| `created_at` | `string \| null` | No | The system generated date and time (ISO-8601) that the segment was created. |
+| `edited_at` | `string \| null` | No | The system generated date and time (ISO-8601) that the segment's &lt;code&gt;name&lt;/code&gt; or &lt;code&gt; segment_criteria&lt;/code&gt; was last updated. |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`segments.list`
+
+Use this method to get a list of all segments associated with the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.constantcontact.api.segments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `string` | No | The number of segments to return on a page. |
+| `sort_by` | `string` | No | Specify the segment sort order to use. Sort by name (`sort_by=name`) in ascending order, or sort by date (`sort_by=date`) in descending order with the most recently updated segments listed first. |
+| `cursor` | `string` | No | Opaque cursor from the response's next link. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segments` | `object[] \| null` | No | Lists all segments for the account. |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="segments full type">
+
+```text
+{
+  name?: string | null,
+  segment_id?: number | null,
+  created_at?: string | null,
+  edited_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  next?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rename
+
+`segments.rename`
+
+PATCH (rename) a Segment.
+
+**Risk:** `write`
+
+```ts
+await corsair.constantcontact.api.segments.rename({ segment_id: 1, name: 'Facebook' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segment_id` | `number` | Yes | The system generated ID that uniquely identifies the segment that you want to modify. |
+| `name` | `string` | Yes | The segment's unique descriptive name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The segment's unique descriptive name. |
+| `segment_criteria` | `string \| null` | No | The segment's contact selection criteria formatted as single-string escaped JSON. |
+| `criteria` | `object \| null` | No | The evaluated segment criteria. |
+| `segment_id` | `number \| null` | No | The system generated number that uniquely identifies the segment. |
+| `created_at` | `string \| null` | No | The system generated date and time (ISO-8601) that the segment was created. |
+| `edited_at` | `string \| null` | No | The system generated date and time (ISO-8601) that the segment's &lt;code&gt;name&lt;/code&gt; or &lt;code&gt; segment_criteria&lt;/code&gt; was last updated. |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`segments.update`
+
+PUT (update) a Segment.
+
+**Risk:** `write`
+
+```ts
+await corsair.constantcontact.api.segments.update({ segment_id: 1, name: 'Facebook', segment_criteria: '{"version":"1.0.0","criteria":{"type":"and","group":[{"source":"tracking","field":"not_opened","op":"contains-any","const_value":"last-n-campaigns","param":"5"}]}}' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segment_id` | `number` | Yes | The system generated ID that uniquely identifies the segment that you want to modify. |
+| `name` | `string` | Yes | The segment's unique descriptive name. |
+| `segment_criteria` | `string` | Yes | The &lt;code&gt;segment_criteria&lt;/code&gt; specifies the contact data that Constant Contact uses to evaluate and identify contacts that meet your criteria. The &lt;code&gt;segment_criteria&lt;/code&gt; must be formatted as single-string escaped JSON. The top-level &lt;code&gt;group&lt;/code&gt; &lt;code&gt;type&lt;/code&gt; must be &lt;code&gt;add&lt;/code&gt;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The segment's unique descriptive name. |
+| `segment_criteria` | `string \| null` | No | The segment's contact selection criteria formatted as single-string escaped JSON. |
+| `criteria` | `object \| null` | No | The evaluated segment criteria. |
+| `segment_id` | `number \| null` | No | The system generated number that uniquely identifies the segment. |
+| `created_at` | `string \| null` | No | The system generated date and time (ISO-8601) that the segment was created. |
+| `edited_at` | `string \| null` | No | The system generated date and time (ISO-8601) that the segment's &lt;code&gt;name&lt;/code&gt; or &lt;code&gt; segment_criteria&lt;/code&gt; was last updated. |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

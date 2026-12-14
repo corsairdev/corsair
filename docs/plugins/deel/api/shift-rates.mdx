@@ -1,0 +1,277 @@
+---
+title: "Deel API: Shift Rates"
+sidebarTitle: "Shift Rates"
+description: "Deel API reference for Shift Rates: 5 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`shiftRates.create`
+
+Create a new shift rate with the specified attributes such as name, type, value, and a unique external identifier. Deel scope: time-tracking:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.shiftRates.create({
+	data: { name: 'Night shift premium', external_id: 'RATE-NIGHT-01' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name: string,
+  type?: MULTIPLIER_PERCENTAGE | PER_HOUR_FLAT_RATE | PER_UNIT_FLAT_RATE,
+  value?: number,
+  external_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  value?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  external_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`shiftRates.delete`
+
+Deletes a shift rate identified by its external_id, which is the custom identifier assigned at creation time. Deletion is blocked if the shift rate is currently associated with any active shift. Deel scope: time-tracking:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deel.api.shiftRates.delete({ external_id: 'EXT-ENG-001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_id` | `string` | Yes | external ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`shiftRates.get`
+
+Retrieves a shift rate by its external ID. Use it to review the details of a rate before creating shifts that use it; to find the ID, use `shiftRates.list`. Deel scope: time-tracking:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.shiftRates.get({ external_id: 'EXT-ENG-001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_id` | `string` | Yes | The unique external identifier of the shift rate to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  value?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  external_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`shiftRates.list`
+
+Lists the shift rates of your organization. Use it to find the external ID of a rate, which you need to retrieve or update the rate and to reference it on a shift. Deel scope: time-tracking:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.shiftRates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Limit the number of results |
+| `offset` | `number` | No | Offset for pagination |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  value?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  external_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  offset?: number | null,
+  total_rows?: number | null,
+  items_per_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`shiftRates.update`
+
+Changes the details of an existing shift rate. Use it to adjust a rate before attaching it to any shift, since a rate cannot be updated while any non-deleted shift uses it. Deel scope: time-tracking:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.shiftRates.update({
+	external_id: 'EXT-ENG-001',
+	data: { type: 'MULTIPLIER_PERCENTAGE', value: 30 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_id` | `string` | Yes | Unique identifier of the shift rate to be updated. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string,
+  type?: MULTIPLIER_PERCENTAGE | PER_HOUR_FLAT_RATE | PER_UNIT_FLAT_RATE,
+  value?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  value?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  external_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

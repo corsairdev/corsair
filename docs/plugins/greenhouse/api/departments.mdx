@@ -1,0 +1,290 @@
+---
+title: "Greenhouse API: Departments"
+sidebarTitle: "Departments"
+description: "Greenhouse API reference for Departments: 6 `greenhouse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`departments.create`
+
+Creates a department and returns it. Requires harvest:departments:create.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.departments.create({ name: 'Engineering' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Display name of the department. Required. |
+| `parent_id` | `number` | No | Id of an existing department to nest the new department under. Omit to create a top-level department. Use `parent_id` when you already have the Greenhouse id; use `external_parent_id` to reference the parent by its external id instead. From `GET /v3/departments`. |
+| `external_id` | `string` | No | Partner-supplied identifier for the new department, typically the matching id from an HRIS or other external system. Use this to keep Greenhouse departments mapped to your source of truth without maintaining a separate id table. |
+| `external_parent_id` | `string` | No | `external_id` of an existing department to nest the new department under. Send either this or `parent_id`, not both. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `name` | `string \| null` | No | Display name of the department (e.g. `Engineering`, `Marketing`). |
+| `parent_id` | `number \| null \| null` | No | Id of the parent department in the organization's department tree. `null` for top-level departments. References another `/v3/departments` row. |
+| `external_id` | `string \| null \| null` | No | Partner-supplied identifier for the department, typically the matching id from an HRIS or other external system. Free-form string and `null` when no external id has been set. |
+| `external_parent_id` | `string \| null \| null` | No | `external_id` of the parent department, for partners that key the department hierarchy by external id rather than Greenhouse id. Mirrors the `external_parent_id` accepted on create and update. `null` for top-level departments and when the parent has no external id set. |
+
+
+
+---
+
+## delete
+
+`departments.delete`
+
+Delete a department. Child departments move up to the deleted department's parent. Pass `replacement_department_id` or `external_replacement_department_id` to move the department's jobs and users onto another department, as the Greenhouse UI does; without one, they are left without this department. The replacement can be any other department in the organization, including a child of the deleted one. Deleting sends the `Department deleted` webhook and is recorded in the change log. When the department or its replacement has more than 1,000 jobs, the deletion is queued and the endpoint returns 202. The requesting user must be a Site Admin. Requires harvest:departments:destroy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.greenhouse.api.departments.delete({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `replacement_department_id` | `number` | No | Id of the department to move this department's jobs and users onto. Omit to leave them without this department. |
+| `external_replacement_department_id` | `string` | No | `external_id` of the department to move this department's jobs and users onto. Use instead of `replacement_department_id`; sending both returns 422. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteMany
+
+`departments.deleteMany`
+
+Queues one deletion per department id and returns before any department is deleted. Each row succeeds or fails on its own; read the outcome from `GET /v3/bulk_requests/{bulk_action_uuid}`. Bulk delete does not support a replacement department; it only deletes, removing each department from its jobs and users. To move jobs and users onto another department instead, use `DELETE /v3/departments/{id}` with `replacement_department_id`. Child departments move up to the deleted department's parent. The user must be a Site Admin. Requires harvest:departments:destroy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.greenhouse.api.departments.deleteMany({
+	data: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callback_url` | `string` | No | Optional HTTPS URL Greenhouse will POST to when every row in `data` has finished. Omit to poll `GET /v3/bulk_requests/{bulk_action_uuid}` instead. |
+| `data` | `number[]` | Yes | Array of integer ids identifying the records to delete. Each id is dispatched to the matching non-bulk DELETE endpoint in its own Sidekiq job. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bulk_action_uuid` | `string \| null` | No | UUID assigned to the new bulk request. Use this with `GET /v3/bulk_requests/{bulk_action_uuid}` to monitor progress and retrieve per-row results. |
+| `status` | `string \| null` | No | Initial lifecycle state of the new bulk request, typically `building` immediately after creation. See the bulk request response schema for the full set of values. |
+| `status_url` | `string \| null` | No | Relative path that returns the current status of the bulk request. Append this to your Harvest base URL to fetch the latest state. |
+
+
+
+---
+
+## list
+
+`departments.list`
+
+Lists departments, with `parent_id` and `external_parent_id` for walking the department tree. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:departments:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.departments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `fields` | `(created_at \| external_id \| external_parent_id \| id \| name \| parent_id \| updated_at)[]` | No | Comma separated list of fields to return |
+| `parent_id` | `number` | No | Return only departments whose immediate parent is this department id. Omit to list every department regardless of position in the tree. |
+| `external_id` | `string` | No | Return only the department whose `external_id` matches this value exactly. Useful for reconciling departments against an HRIS or other external system without an extra name lookup. |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  name?: string | null,
+  parent_id?: number | null | null,
+  external_id?: string | null | null,
+  external_parent_id?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`departments.update`
+
+Updates a department and returns it. Changing the parent queues a sync of users and jobs for permission rules that filter by office or department. Requires harvest:departments:update.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.departments.update({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | No | New display name for the department. Omit to keep the current name. |
+| `parent_id` | `number \| null` | No | Id of an existing department to set as the new parent. Set to `null` to remove the parent. Use `parent_id` when you already have the Greenhouse id; use `external_parent_id` to reference the parent by its external id instead. From `GET /v3/departments`. |
+| `external_id` | `string \| null` | No | Partner-supplied identifier for the department, typically the matching id from an HRIS or other external system. Set to `null` to clear the existing `external_id`. |
+| `external_parent_id` | `string \| null` | No | `external_id` of an existing department to set as the new parent. Send `null` to remove the parent. Send either this or `parent_id`, not both. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `name` | `string \| null` | No | Display name of the department (e.g. `Engineering`, `Marketing`). |
+| `parent_id` | `number \| null \| null` | No | Id of the parent department in the organization's department tree. `null` for top-level departments. References another `/v3/departments` row. |
+| `external_id` | `string \| null \| null` | No | Partner-supplied identifier for the department, typically the matching id from an HRIS or other external system. Free-form string and `null` when no external id has been set. |
+| `external_parent_id` | `string \| null \| null` | No | `external_id` of the parent department, for partners that key the department hierarchy by external id rather than Greenhouse id. Mirrors the `external_parent_id` accepted on create and update. `null` for top-level departments and when the parent has no external id set. |
+
+
+
+---
+
+## updateMany
+
+`departments.updateMany`
+
+Queues updates to many departments and returns a `bulk_action_uuid` before any update runs. Each row succeeds or fails on its own. Read the outcome from `GET /v3/bulk_requests/{bulk_action_uuid}`. Requires harvest:departments:update.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.departments.updateMany({
+	data: [{ id: 42 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callback_url` | `string` | No | Optional HTTPS URL Greenhouse will POST to when every row in `data` has finished. Omit to poll `GET /v3/bulk_requests/{bulk_action_uuid}` instead. |
+| `data` | `object[]` | Yes | Array of single-resource update payloads to process. Each item must include the integer `id` of the record to update and otherwise match the schema of the matching non-bulk PATCH endpoint; rows are validated and executed independently. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string,
+  parent_id?: number | null,
+  external_id?: string | null,
+  external_parent_id?: string | null,
+  id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bulk_action_uuid` | `string \| null` | No | UUID assigned to the new bulk request. Use this with `GET /v3/bulk_requests/{bulk_action_uuid}` to monitor progress and retrieve per-row results. |
+| `status` | `string \| null` | No | Initial lifecycle state of the new bulk request, typically `building` immediately after creation. See the bulk request response schema for the full set of values. |
+| `status_url` | `string \| null` | No | Relative path that returns the current status of the bulk request. Append this to your Harvest base URL to fetch the latest state. |
+
+
+
+---
+

@@ -1,0 +1,111 @@
+---
+title: "Deel API: Ats Attachments"
+sidebarTitle: "Ats Attachments"
+description: "Deel API reference for Ats Attachments: 2 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`atsAttachments.download`
+
+Finds the file among the attachments of the candidate, offer or job activity and returns it (a CV, an offer letter). Deel answers with download links that expire; the plugin downloads the file and returns it, never the link. Deel scopes: ats:read, worker:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.atsAttachments.download({
+	attachable_type_slug: 'CANDIDATE',
+	attachable_id: 'c7a5bf97-dc21-54e9-86cb-1ba791289007',
+	attachment_type_slug: 'CV',
+	attachment_id: '124f869d-0246-54fd-afe9-4009c8647cad',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachable_type_slug` | `CANDIDATE \| CAREER_PAGE_SETTING \| JOB_POSTING \| NOTE \| OFFER \| SENT_CANDIDATE_EMAIL \| EMAIL_MESSAGE \| TEMPORARY \| EMAIL_TEMPLATE \| JOB_ACTIVITY` | Yes | — |
+| `attachable_id` | `string` | Yes | Unique identifier for the attachable entity |
+| `attachment_type_slug` | `CV \| LOGO \| OFFER_LETTER \| OTHER` | Yes | — |
+| `attachment_id` | `string` | Yes | The `id` of the file, from atsAttachments.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## list
+
+`atsAttachments.list`
+
+Lists the files attached to an ATS candidate, offer or job activity. Use it to read back or download documents uploaded earlier; download links expire, so list the files again when one is needed later. The files' `url` (a signed link that expires within minutes) is left out of the answer; atsAttachments.download returns the file itself. Deel scopes: ats:read, worker:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.atsAttachments.list({ attachable_type_slug: 'CANDIDATE', attachable_id: 'c7a5bf97-dc21-54e9-86cb-1ba791289007', attachment_type_slug: 'CV' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachable_type_slug` | `CANDIDATE \| CAREER_PAGE_SETTING \| JOB_POSTING \| NOTE \| OFFER \| SENT_CANDIDATE_EMAIL \| EMAIL_MESSAGE \| TEMPORARY \| EMAIL_TEMPLATE \| JOB_ACTIVITY` | Yes | — |
+| `attachable_id` | `string` | Yes | Unique identifier for the attachable entity |
+| `attachment_type_slug` | `CV \| LOGO \| OFFER_LETTER \| OTHER` | Yes | — |
+| `cursor` | `string` | No | The cursor for pagination |
+| `limit` | `number` | No | Maximum number of records returned in one response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of attachment objects |
+| `has_more` | `boolean \| null` | No | Indicates if there are more results available |
+| `next_cursor` | `string \| null \| null` | No | Cursor for pagination to fetch next page |
+| `total_count` | `number \| null` | No | Total count of attachments |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  file_name?: string | null,
+  ai_summary?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  attachable_id?: string | null,
+  file_content_type?: string | null,
+  attachable_type_slug?: string | null,
+  attachment_type_slug?: string | null,
+  created_by_hris_organization_user_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

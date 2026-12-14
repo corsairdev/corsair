@@ -1,0 +1,730 @@
+---
+title: "Hubstaff API: Members"
+sidebarTitle: "Members"
+description: "Hubstaff API reference for Members: 7 `hubstaff.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hubstaff API reference](/plugins/hubstaff/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`members.create`
+
+Creates a new user and adds them to the organization as a member. Returns the created member. Available roles: - organization_manager - Organization manager - project_manager - Project manager - project_user - Project user - project_viewer - Project viewer Available pay periods: - none - Disables automatic payments - weekly - Pay users weekly - twice_per_month - Pay users twice a month - biweekly - Pay users bi-weekly - monthly - Pay users monthly.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hubstaff.api.members.create({
+	organization_id: 13,
+	user: { email: 'jane.doe@example.com', password: 'REG' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `user` | `object` | Yes | User data |
+| `role` | `organization_manager \| project_manager \| project_user \| project_viewer` | No | The role to add the user as |
+| `pay_rate` | `number` | No | A pay rate to set for the user |
+| `view_only` | `boolean` | No | Create the member as view-only |
+| `pay_period` | `none \| weekly \| twice_per_month \| biweekly \| monthly` | No | Member pay period; values are the API symbols mapped in UserOrganization::PayPeriods (see list above). When timesheet_approval is true, required only if the organization has no default pay period; otherwise optional (omit to use the organization default where applicable). |
+| `period_week_day` | `number` | No | When pay_period is set: day of the week when the pay period starts (0 Monday through 6 Sunday). Required for weekly or biweekly pay periods when the organization uses custom pay period dates. |
+| `period_start_day` | `number` | No | When pay_period is set: day of the month when the pay period starts. Required for monthly or twice_per_month pay periods when the organization uses custom pay period dates. |
+| `period_second_start_day` | `number` | No | When pay_period is set: day of the month when the second period starts for twice_per_month (31 = last day of the month). Required for that pay period when the organization uses custom pay period dates. |
+| `period_anchor_date` | `string` | No | When pay_period is set: anchor date for biweekly periods when the organization uses custom pay period dates. |
+| `timesheet_approval` | `boolean` | No | Tri-state: true requires timesheet approval for the member, false disables it, and omitting the parameter inherits the organization default for new members. |
+| `project_ids` | `number[]` | No | List of project IDs to add the user |
+| `team_ids` | `number[]` | No | List of team IDs to add the user |
+| `metadata` | `object[]` | No | Member metadata. See the update_members endpoint for further details |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  name?: string,
+  first_name?: string,
+  last_name?: string,
+  email: string,
+  password: string,
+  require_password_change?: boolean,
+  allow_receiving_emails?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  organization_member?: {
+    user_id?: number | null,
+    pay_rate?: string | null,
+    bill_rate?: string | null,
+    currency?: string | null,
+    membership_role?: string | null,
+    membership_status?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    removed_at?: string | null,
+    last_client_activity?: string | null,
+    user?: {
+      id?: number | null,
+      name?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      email?: string | null,
+      time_zone?: string | null,
+      ip_address?: string | null,
+      status?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null,
+    project_members?: {
+      pay_rate?: string | null,
+      bill_rate?: string | null,
+      currency?: string | null,
+      membership_role?: string | null,
+      membership_status?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      removed_at?: string | null,
+      last_client_activity?: string | null,
+      team_id?: number | null,
+      profile?: {
+        job_title?: string | null,
+        job_type?: string | null,
+        location?: string | null,
+        employee_id?: string | null,
+        tax_info?: string | null,
+        birthday?: string | null,
+        started_on?: string | null,
+        custom_fields?: {
+        } | null,
+        work_phone?: string | null,
+        personal_phone?: string | null,
+        personal_email?: string | null,
+        department?: string | null,
+        tax_type?: string | null,
+        occupied_seat?: boolean | null,
+        os_username?: string | null,
+        employment_type?: string | null,
+        work_mode?: string | null,
+        in_office_percent?: number | null,
+        remote_percent?: number | null,
+        employed_through?: string | null,
+        eor_name?: string | null,
+        account_code?: string | null,
+        employment_comments?: string | null,
+        contractual_end_date?: string | null,
+        termination_reason?: string | null,
+        home_address?: string | null,
+        home_address_country?: string | null,
+        home_address_state?: string | null,
+        work_address?: string | null,
+        work_address_country?: string | null,
+        work_address_state?: string | null
+      } | null,
+      project_id?: number | null,
+      project_type?: string | null,
+      project_status?: string | null
+    }[] | null,
+    pay_period?: string | null,
+    fixed_pay_rate?: string | null,
+    period_week_day?: number | null,
+    period_start_day?: number | null,
+    period_second_start_day?: number | null,
+    period_anchor_date?: string | null,
+    trackable?: string | null,
+    effective_role?: string | null,
+    profile?: {
+      job_title?: string | null,
+      job_type?: string | null,
+      location?: string | null,
+      employee_id?: string | null,
+      tax_info?: string | null,
+      birthday?: string | null,
+      started_on?: string | null,
+      custom_fields?: {
+      } | null,
+      work_phone?: string | null,
+      personal_phone?: string | null,
+      personal_email?: string | null,
+      department?: string | null,
+      tax_type?: string | null,
+      occupied_seat?: boolean | null,
+      os_username?: string | null,
+      employment_type?: string | null,
+      work_mode?: string | null,
+      in_office_percent?: number | null,
+      remote_percent?: number | null,
+      employed_through?: string | null,
+      eor_name?: string | null,
+      account_code?: string | null,
+      employment_comments?: string | null,
+      contractual_end_date?: string | null,
+      termination_reason?: string | null,
+      home_address?: string | null,
+      home_address_country?: string | null,
+      home_address_state?: string | null,
+      work_address?: string | null,
+      work_address_country?: string | null,
+      work_address_state?: string | null
+    } | null,
+    limits?: {
+      limits_by_shifts?: boolean | null,
+      weekly_limit?: number | null,
+      daily_limit?: number | null,
+      dow_limit?: string[] | null,
+      expected_per_week?: number | null,
+      dow_expected?: string[] | null
+    } | null,
+    type?: string | null,
+    metadata?: {
+    } | null,
+    view_only?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`members.list`
+
+Returns a collection of members for the given organization. Results can be filtered by search, user IDs, membership role, and date range. *trackable* - Whether the user can track time. This is one of 3 values - *false* -- meaning tracking has been explicitly disabled for this user regardless of their role - *true* -- meaning they are allowed to track time - *viewer* -- meaning they are allowed to track time, however as they are only a project viewer (or no memberships) they implicitly can not track on any project *membership_role* - The basic role in this organization - *owner* - An owner of the organization. This member can do anything within the organization. - *manager* - An manager of the organization. This member can do anything within the organization except things to do with money. (payroll, invoicing, account billing) - *user* - (By project). A member of the organization where permissions are defined by their project memberships *effective_role* - represents an effective role that combines a member's organization role and their project roles - *organization_owner* - The member is an organization owner - *organization_manager* - The member is an organization manager - *project_manager* - The member is an organization user and a manager on all projects and teams - *project_user* - The member is an organization user and a user on all projects and teams - *project_viewer* - The member is an organization user and a viewer on all projects and teams - *by_project* - The member is an organization user and has mixed roles on their projects and team memberships (advanced in the web UI) - *unassigned* - The member has no assigned role and no project memberships (No role in the web UI) *profile* - The profile information for the user. Only organization owners and managers may see this information. - *custom_fields* - The custom fields, defined for organization, in format of "key": "value". The meaning of keys is defined in organization.member_profile_fields. **Filtering by dates:** You can filter members by when they were added to the organization using the `created_at` parameter: - Use `created_at[start]` to get members added on or after a specific date - Use `created_at[stop]` to get members added before a specific date - Use both to get members added within a date range You can also filter by when membership was last updated using the `updated_at` parameter: - Use `updated_at[start]` to get members updated on or after a specific date - Use `updated_at[stop]` to get members updated before a specific date - Use both to get members updated within a date range . Send pagination.next_page_start_id as page_start_id for the following page.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.members.list({ organization_id: 13 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `page_start_id` | `number` | No | The page start ID. |
+| `page_limit` | `number` | No | The default page size |
+| `search[email]` | `string` | No | An email to search for members |
+| `search[name]` | `string` | No | A name to search for members |
+| `include_removed` | `boolean` | No | Include members that were removed from the organization |
+| `include_profile` | `boolean` | No | Include member profile information |
+| `include_projects` | `boolean` | No | Include project memberships for this member |
+| `project_statuses` | `(active \| archived \| deleted)[]` | No | Filter projects by status when include_projects=true |
+| `include_limits` | `boolean` | No | Include member limits information |
+| `membership_roles` | `(owner \| manager \| user \| unassigned)[]` | No | Search by membership role |
+| `invite_link_id` | `number` | No | Filter members who joined via the given invite link |
+| `created_at[start]` | `string` | No | Start date for created_at filter (inclusive) |
+| `created_at[stop]` | `string` | No | End date for created_at filter (exclusive) |
+| `updated_at[start]` | `string` | No | Start date for updated_at filter (inclusive) |
+| `updated_at[stop]` | `string` | No | End date for updated_at filter (exclusive) |
+| `user_ids` | `number[]` | No | List of user IDs |
+| `include` | `(users \| projects)[]` | No | Specify related data to side load. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  members?: {
+    user_id?: number | null,
+    pay_rate?: string | null,
+    bill_rate?: string | null,
+    currency?: string | null,
+    membership_role?: string | null,
+    membership_status?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    removed_at?: string | null,
+    last_client_activity?: string | null,
+    user?: {
+      id?: number | null,
+      name?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      email?: string | null,
+      time_zone?: string | null,
+      ip_address?: string | null,
+      status?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null,
+    project_members?: {
+      pay_rate?: string | null,
+      bill_rate?: string | null,
+      currency?: string | null,
+      membership_role?: string | null,
+      membership_status?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      removed_at?: string | null,
+      last_client_activity?: string | null,
+      team_id?: number | null,
+      profile?: {
+        job_title?: string | null,
+        job_type?: string | null,
+        location?: string | null,
+        employee_id?: string | null,
+        tax_info?: string | null,
+        birthday?: string | null,
+        started_on?: string | null,
+        custom_fields?: {
+        } | null,
+        work_phone?: string | null,
+        personal_phone?: string | null,
+        personal_email?: string | null,
+        department?: string | null,
+        tax_type?: string | null,
+        occupied_seat?: boolean | null,
+        os_username?: string | null,
+        employment_type?: string | null,
+        work_mode?: string | null,
+        in_office_percent?: number | null,
+        remote_percent?: number | null,
+        employed_through?: string | null,
+        eor_name?: string | null,
+        account_code?: string | null,
+        employment_comments?: string | null,
+        contractual_end_date?: string | null,
+        termination_reason?: string | null,
+        home_address?: string | null,
+        home_address_country?: string | null,
+        home_address_state?: string | null,
+        work_address?: string | null,
+        work_address_country?: string | null,
+        work_address_state?: string | null
+      } | null,
+      project_id?: number | null,
+      project_type?: string | null,
+      project_status?: string | null
+    }[] | null,
+    pay_period?: string | null,
+    fixed_pay_rate?: string | null,
+    period_week_day?: number | null,
+    period_start_day?: number | null,
+    period_second_start_day?: number | null,
+    period_anchor_date?: string | null,
+    trackable?: string | null,
+    effective_role?: string | null,
+    profile?: {
+      job_title?: string | null,
+      job_type?: string | null,
+      location?: string | null,
+      employee_id?: string | null,
+      tax_info?: string | null,
+      birthday?: string | null,
+      started_on?: string | null,
+      custom_fields?: {
+      } | null,
+      work_phone?: string | null,
+      personal_phone?: string | null,
+      personal_email?: string | null,
+      department?: string | null,
+      tax_type?: string | null,
+      occupied_seat?: boolean | null,
+      os_username?: string | null,
+      employment_type?: string | null,
+      work_mode?: string | null,
+      in_office_percent?: number | null,
+      remote_percent?: number | null,
+      employed_through?: string | null,
+      eor_name?: string | null,
+      account_code?: string | null,
+      employment_comments?: string | null,
+      contractual_end_date?: string | null,
+      termination_reason?: string | null,
+      home_address?: string | null,
+      home_address_country?: string | null,
+      home_address_state?: string | null,
+      work_address?: string | null,
+      work_address_country?: string | null,
+      work_address_state?: string | null
+    } | null,
+    limits?: {
+      limits_by_shifts?: boolean | null,
+      weekly_limit?: number | null,
+      daily_limit?: number | null,
+      dow_limit?: string[] | null,
+      expected_per_week?: number | null,
+      dow_expected?: string[] | null
+    } | null,
+    type?: string | null,
+    metadata?: {
+    } | null,
+    view_only?: boolean | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForProject
+
+`members.listForProject`
+
+Returns a collection of members for the given project. Results can be filtered by search, user IDs, membership role, and date range. *membership_role* - The permission role the member has in this project - *manager* - An manager can track time, see data for any member within the project, can change settings, and manage membership within the project - *user* - A user can track time against the project and see only their own data within the project - *viewer* - A viewer can access reports based on data for any member within the project but can not change anything **Note**: A member must have membership within a project in order to track on that project, even if they are an organization owner or manager **Filtering by dates:** You can filter members by when they were added to the project using the `created_at` parameter: - Use `created_at[start]` to get members added on or after a specific date - Use `created_at[stop]` to get members added before a specific date - Use both to get members added within a date range You can also filter by when membership was last updated using the `updated_at` parameter: - Use `updated_at[start]` to get members updated on or after a specific date - Use `updated_at[stop]` to get members updated before a specific date - Use both to get members updated within a date range . Send pagination.next_page_start_id as page_start_id for the following page.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.members.listForProject({ project_id: 841201 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number` | Yes | — |
+| `page_start_id` | `number` | No | The page start ID. |
+| `page_limit` | `number` | No | The default page size |
+| `search[email]` | `string` | No | An email to search for members |
+| `search[name]` | `string` | No | A name to search for members |
+| `include_removed` | `boolean` | No | Include members that were removed from the project |
+| `include_profile` | `boolean` | No | Include member profile information |
+| `direct_only` | `boolean` | No | If true, only include members assigned directly to the project and not as member of a team working on the project |
+| `membership_roles` | `(manager \| user \| viewer)[]` | No | Search by membership role |
+| `created_at[start]` | `string` | No | Start date for created_at filter (inclusive) |
+| `created_at[stop]` | `string` | No | End date for created_at filter (exclusive) |
+| `updated_at[start]` | `string` | No | Start date for updated_at filter (inclusive) |
+| `updated_at[stop]` | `string` | No | End date for updated_at filter (exclusive) |
+| `user_ids` | `number[]` | No | List of user IDs |
+| `include` | `users[]` | No | Specify related data to side load. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  members?: {
+    user_id?: number | null,
+    pay_rate?: string | null,
+    bill_rate?: string | null,
+    currency?: string | null,
+    membership_role?: string | null,
+    membership_status?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    removed_at?: string | null,
+    last_client_activity?: string | null,
+    team_id?: number | null,
+    profile?: {
+      job_title?: string | null,
+      job_type?: string | null,
+      location?: string | null,
+      employee_id?: string | null,
+      tax_info?: string | null,
+      birthday?: string | null,
+      started_on?: string | null,
+      custom_fields?: {
+      } | null,
+      work_phone?: string | null,
+      personal_phone?: string | null,
+      personal_email?: string | null,
+      department?: string | null,
+      tax_type?: string | null,
+      occupied_seat?: boolean | null,
+      os_username?: string | null,
+      employment_type?: string | null,
+      work_mode?: string | null,
+      in_office_percent?: number | null,
+      remote_percent?: number | null,
+      employed_through?: string | null,
+      eor_name?: string | null,
+      account_code?: string | null,
+      employment_comments?: string | null,
+      contractual_end_date?: string | null,
+      termination_reason?: string | null,
+      home_address?: string | null,
+      home_address_country?: string | null,
+      home_address_state?: string | null,
+      work_address?: string | null,
+      work_address_country?: string | null,
+      work_address_state?: string | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForTeam
+
+`members.listForTeam`
+
+Returns a collection of members for the given team. Membership roles: - manager - Can track time, view all data, change settings, and manage membership - user - Can track time and view only their own data - viewer - Can view reports but cannot make changes . Send pagination.next_page_start_id as page_start_id for the following page.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.members.listForTeam({ team_id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `number` | Yes | Team ID |
+| `page_start_id` | `number` | No | The page start ID. |
+| `page_limit` | `number` | No | The default page size |
+| `include` | `users[]` | No | Specify related data to side load. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  team_members?: {
+    user_id?: number | null,
+    role?: string | null,
+    lead?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateMembers
+
+`members.updateMembers`
+
+Updates organization members. Returns &#123;success: true&#125; on success. Only pass in the members you want to change. Available roles: - user - Member role determined by project membership - manager - Organization manager - owner - Organization owner - remove - Removes user from organization (and all projects/teams) Limits: Specify full limits config. Missing limits will be removed. Empty "limits" removes all limits. Projects: Specify project memberships to change. Available project roles: viewer, user, manager, remove. Metadata: Only specify keys to change. Non-existent keys are created. Use null to remove a key. Key requirements: - 2-30 characters - Lowercase letters, numbers, and underscores only Value requirements: - Valid UTF-8 string - Maximum 200 characters Batch size: Up to 150 members per request. Larger requests are rejected with HTTP 400 and code "too_many_members".
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hubstaff.api.members.updateMembers({
+	organization_id: 13,
+	members: [{ user_id: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | Organization ID |
+| `members` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  user_id: number,
+  role?: user | manager | owner | remove,
+  trackable?: boolean,
+  view_only?: boolean,
+  first_name?: string,
+  last_name?: string,
+  payment?: {
+    rate_type?: hourly | fixed_amount,
+    pay_rate?: number,
+    pay_period?: none | weekly | twice_per_month | biweekly | monthly,
+    timesheet_approval?: boolean,
+    period_week_day?: number,
+    period_start_day?: number,
+    period_second_start_day?: number,
+    period_anchor_date?: string
+  },
+  limits?: {
+    limits_by_shifts?: boolean,
+    daily_limit?: number,
+    weekly_limit?: number,
+    expected_per_week?: number,
+    current_daily_limit?: number,
+    current_weekly_limit?: number,
+    dow_limit?: (sun | mon | tue | wed | thu | fri | sat)[],
+    dow_expected?: (sun | mon | tue | wed | thu | fri | sat)[]
+  },
+  metadata?: {
+    key: string,
+    value: string
+  }[],
+  projects?: {
+    project_id: number,
+    role: viewer | user | manager | remove
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## updateMembersForProject
+
+`members.updateMembersForProject`
+
+Updates project members. Returns &#123;success: true&#125; on success. Only pass in the members you want to change. Available roles: - viewer - View-only access - user - Standard member access - manager - Project manager access - remove - Removes user from project You can also specify pay_rate and bill_rate for each member. To remove a rate, pass null.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hubstaff.api.members.updateMembersForProject({
+	project_id: 841201,
+	members: [{ user_id: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number` | Yes | Project ID |
+| `members` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  user_id: number,
+  role?: viewer | user | manager | remove,
+  pay_rate?: number,
+  bill_rate?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## updateMembersForTeam
+
+`members.updateMembersForTeam`
+
+Updates team members. Returns &#123;success: true&#125; on success. Only pass in the members you want to change. Available roles: - viewer - View-only access - user - Standard member access - manager - Team manager access - remove - Removes user from team Note: A team lead must have the manager role. Only organization owners or managers can adjust the lead option. Batch size: Up to 150 members per request. Larger requests are rejected with HTTP 400 and code "too_many_members".
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hubstaff.api.members.updateMembersForTeam({
+	team_id: 12,
+	members: [{ user_id: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `number` | Yes | Team ID |
+| `members` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  user_id: number,
+  role?: viewer | user | manager | remove,
+  lead?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+

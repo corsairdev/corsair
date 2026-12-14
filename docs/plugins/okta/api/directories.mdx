@@ -1,0 +1,141 @@
+---
+title: "Okta API: Directories"
+sidebarTitle: "Directories"
+description: "Okta API reference for Directories: 3 `okta.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Okta API reference](/plugins/okta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## groupsModify.update
+
+`directories.groupsModify.update`
+
+Update an external directory group membership.
+
+**Risk:** `write`
+
+```ts
+await corsair.okta.api.directories.groupsModify.update({
+	appInstanceId: '00a1xucgTZFrziXg10g4',
+	id: '0oa72lrepvp4WqEET1d9',
+	parameters: {
+		action: 'ADD',
+		attribute: 'member',
+		values: ['https://example.com'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appInstanceId` | `string` | Yes | ID of the Active Directory or LDAP app instance in Okta |
+| `id` | `string` | Yes | ID of the Active Directory or LDAP group to update |
+| `parameters` | `object` | Yes | Attributes used for processing Active Directory or LDAP group membership update |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  action: ADD | REMOVE,
+  attribute: string,
+  values: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Okta accepted the call; it answered with no body. |
+
+
+
+---
+
+## groupsQuery.get
+
+`directories.groupsQuery.get`
+
+Retrieve the results of an AD group query.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.directories.groupsQuery.get({ appInstanceId: '00a1xucgTZFrziXg10g4', groupId: '00g1xucgTZFrziXg10g4', resultId: 'rdj4edr7pSDGv8QF10g4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appInstanceId` | `string` | Yes | ID of the AD instance in Okta |
+| `groupId` | `string` | Yes | ID of the Okta group |
+| `resultId` | `string` | Yes | The unique identifier returned by the initial POST request (`POST /api/v1/directories/{appInstanceId}/groups/{groupId}/query`) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  profile?: {
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## groupsQuery.submit
+
+`directories.groupsQuery.submit`
+
+Submit a query for AD Group.
+
+**Risk:** `write`
+
+```ts
+await corsair.okta.api.directories.groupsQuery.submit({
+	appInstanceId: '00a1xucgTZFrziXg10g4',
+	groupId: '00g1xucgTZFrziXg10g4',
+	attributes: ['member'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appInstanceId` | `string` | Yes | ID of the AD instance in Okta |
+| `groupId` | `string` | Yes | ID of the Okta group |
+| `attributes` | `string[]` | Yes | An array of LDAP group attribute names to retrieve. Restricted attributes: member, memberOf, * |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resultId` | `string \| null` | No | Identifier used to poll for the query result |
+
+
+
+---
+

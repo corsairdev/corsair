@@ -1,0 +1,509 @@
+---
+title: "AgentPhone API: Conversations"
+sidebarTitle: "Conversations"
+description: "AgentPhone API reference for Conversations: 7 `agentphone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [AgentPhone API reference](/plugins/agentphone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`conversations.get`
+
+Get a conversation with its recent messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentphone.api.conversations.get({ conversationId: '123e4567-e89b-42d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+| `message_limit` | `number` | No | — |
+| `subAccountId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `agentId` | `string \| null \| null` | No | — |
+| `phoneNumberId` | `string \| null` | No | — |
+| `phoneNumber` | `string \| null` | No | — |
+| `participant` | `string \| null` | No | — |
+| `channel` | `string \| null` | No | — |
+| `isGroup` | `boolean \| null` | No | — |
+| `groupId` | `string \| null \| null` | No | — |
+| `groupName` | `string \| null \| null` | No | — |
+| `groupIconUrl` | `string \| null \| null` | No | — |
+| `participants` | `object[] \| null` | No | — |
+| `lastMessageAt` | `string \| null` | No | — |
+| `messageCount` | `number \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+| `capabilities` | `object \| null` | No | What the caller can do in this conversation, derived from its number's provider and compliance state. Drives the dashboard composer/reaction UI. |
+
+<AccordionGroup>
+<Accordion title="participants full type">
+
+```text
+{
+  identifier?: string | null,
+  name?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  id?: string | null,
+  body?: string | null,
+  fromNumber?: string | null,
+  toNumber?: string | null,
+  direction?: string | null,
+  senderIdentifier?: string | null | null,
+  channel?: string | null | null,
+  status?: string | null | null,
+  failureReason?: string | null | null,
+  errorCode?: string | null | null,
+  deliveredAt?: string | null | null,
+  deliveredChannel?: string | null | null,
+  readAt?: string | null | null,
+  mediaUrl?: string | null | null,
+  mediaUrls?: string[] | null,
+  receivedAt?: string | null,
+  content?: {
+  } | null | null,
+  reactions?: {
+    id?: string | null,
+    reactionType?: string | null,
+    fromNumber?: string | null,
+    direction?: string | null,
+    createdAt?: string | null
+  }[] | null,
+  replyTo?: {
+    messageId?: string | null,
+    message?: string | null,
+    mediaUrls?: string[] | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="capabilities full type">
+
+```text
+{
+  canSendMessages?: boolean | null,
+  sendDisabledReason?: string | null | null,
+  sendChannel?: string | null | null,
+  availableChannels?: string[] | null,
+  mediaChannels?: string[] | null,
+  whatsappWindowExpiresAt?: string | null | null,
+  media?: boolean | null,
+  reactions?: boolean | null,
+  emojiReactions?: boolean | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`conversations.list`
+
+List all conversations for this account.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentphone.api.conversations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `subAccountId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `hasMore` | `boolean \| null` | No | — |
+| `total` | `number \| null` | No | Total conversations for this account; may be up to a few minutes old (cached per account, default five minutes). Use hasMore for pagination. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  agentId?: string | null | null,
+  phoneNumberId?: string | null,
+  phoneNumber?: string | null,
+  participant?: string | null,
+  channel?: string | null,
+  isGroup?: boolean | null,
+  groupId?: string | null | null,
+  groupName?: string | null | null,
+  groupIconUrl?: string | null | null,
+  participants?: {
+    identifier?: string | null,
+    name?: string | null | null
+  }[] | null | null,
+  lastMessageAt?: string | null,
+  lastMessagePreview?: string | null,
+  messageCount?: number | null,
+  metadata?: {
+  } | null | null,
+  createdAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMessages
+
+`conversations.listMessages`
+
+Get paginated messages for a conversation.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentphone.api.conversations.listMessages({ conversationId: '123e4567-e89b-42d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `before` | `string \| null` | No | — |
+| `after` | `string \| null` | No | — |
+| `cursor` | `string \| null` | No | Opaque cursor from a previous response's nextCursor. Takes precedence over before/after. |
+| `subAccountId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `hasMore` | `boolean \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  body?: string | null,
+  fromNumber?: string | null,
+  toNumber?: string | null,
+  direction?: string | null,
+  senderIdentifier?: string | null | null,
+  channel?: string | null | null,
+  status?: string | null | null,
+  failureReason?: string | null | null,
+  errorCode?: string | null | null,
+  deliveredAt?: string | null | null,
+  deliveredChannel?: string | null | null,
+  readAt?: string | null | null,
+  mediaUrl?: string | null | null,
+  mediaUrls?: string[] | null,
+  receivedAt?: string | null,
+  content?: {
+  } | null | null,
+  reactions?: {
+    id?: string | null,
+    reactionType?: string | null,
+    fromNumber?: string | null,
+    direction?: string | null,
+    createdAt?: string | null
+  }[] | null,
+  replyTo?: {
+    messageId?: string | null,
+    message?: string | null,
+    mediaUrls?: string[] | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeBackground
+
+`conversations.removeBackground`
+
+Clear the custom wallpaper for the chat (iMessage only).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agentphone.api.conversations.removeBackground({ conversationId: '123e4567-e89b-42d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+| `subAccountId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | AgentPhone accepted the call; it answered with no body. |
+
+
+
+---
+
+## sendTypingIndicator
+
+`conversations.sendTypingIndicator`
+
+Show a typing indicator in the conversation (iMessage only).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agentphone.api.conversations.sendTypingIndicator({ conversationId: '123e4567-e89b-42d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+| `subAccountId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string \| null` | No | — |
+| `channel` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## setBackground
+
+`conversations.setBackground`
+
+Set a custom wallpaper for the chat (iMessage only).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agentphone.api.conversations.setBackground({ conversationId: '123e4567-e89b-42d3-a456-426614174000', image_url: 'https://example.com/callback' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+| `subAccountId` | `string` | No | — |
+| `image_url` | `string` | Yes | HTTPS URL of the background image. JPEG/PNG/GIF/WebP/HEIC, max 10MB. Recipients on iOS &lt; 18 see the default background; no error is raised. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string \| null` | No | — |
+| `channel` | `string \| null` | No | — |
+| `hasBackground` | `boolean \| null` | No | — |
+| `backgroundId` | `string \| null \| null` | No | — |
+| `backgroundVersion` | `number \| null \| null` | No | — |
+| `changed` | `boolean \| null` | No | — |
+
+
+
+---
+
+## update
+
+`conversations.update`
+
+Update a conversation.
+
+**Risk:** `write`
+
+```ts
+await corsair.agentphone.api.conversations.update({ conversationId: '123e4567-e89b-42d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+| `subAccountId` | `string` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `group_name` | `string \| null` | No | New display name for a group conversation. iMessage groups only; also renames the underlying iMessage thread. Ignored (omit) for 1:1 chats. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `agentId` | `string \| null \| null` | No | — |
+| `phoneNumberId` | `string \| null` | No | — |
+| `phoneNumber` | `string \| null` | No | — |
+| `participant` | `string \| null` | No | — |
+| `channel` | `string \| null` | No | — |
+| `isGroup` | `boolean \| null` | No | — |
+| `groupId` | `string \| null \| null` | No | — |
+| `groupName` | `string \| null \| null` | No | — |
+| `groupIconUrl` | `string \| null \| null` | No | — |
+| `participants` | `object[] \| null` | No | — |
+| `lastMessageAt` | `string \| null` | No | — |
+| `messageCount` | `number \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+| `capabilities` | `object \| null` | No | What the caller can do in this conversation, derived from its number's provider and compliance state. Drives the dashboard composer/reaction UI. |
+
+<AccordionGroup>
+<Accordion title="participants full type">
+
+```text
+{
+  identifier?: string | null,
+  name?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  id?: string | null,
+  body?: string | null,
+  fromNumber?: string | null,
+  toNumber?: string | null,
+  direction?: string | null,
+  senderIdentifier?: string | null | null,
+  channel?: string | null | null,
+  status?: string | null | null,
+  failureReason?: string | null | null,
+  errorCode?: string | null | null,
+  deliveredAt?: string | null | null,
+  deliveredChannel?: string | null | null,
+  readAt?: string | null | null,
+  mediaUrl?: string | null | null,
+  mediaUrls?: string[] | null,
+  receivedAt?: string | null,
+  content?: {
+  } | null | null,
+  reactions?: {
+    id?: string | null,
+    reactionType?: string | null,
+    fromNumber?: string | null,
+    direction?: string | null,
+    createdAt?: string | null
+  }[] | null,
+  replyTo?: {
+    messageId?: string | null,
+    message?: string | null,
+    mediaUrls?: string[] | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="capabilities full type">
+
+```text
+{
+  canSendMessages?: boolean | null,
+  sendDisabledReason?: string | null | null,
+  sendChannel?: string | null | null,
+  availableChannels?: string[] | null,
+  mediaChannels?: string[] | null,
+  whatsappWindowExpiresAt?: string | null | null,
+  media?: boolean | null,
+  reactions?: boolean | null,
+  emojiReactions?: boolean | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

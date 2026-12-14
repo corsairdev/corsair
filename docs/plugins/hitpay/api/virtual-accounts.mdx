@@ -1,0 +1,223 @@
+---
+title: "HitPay API: Virtual Accounts"
+sidebarTitle: "Virtual Accounts"
+description: "HitPay API reference for Virtual Accounts: 3 `hitpay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HitPay API reference](/plugins/hitpay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`virtualAccounts.create`
+
+Create a virtual account for the business in the bank country given by `bank_country`. HitPay picks the bank that serves that location. The locations a business can request depend on the business's own country: | Business country | `bank_country` | Currencies received | |---|---|---| | `sg` | `sg` | SGD, USD, EUR, GBP, CAD, CHF, CNH, CNY, HKD, NOK, NZD, SEK | | `sg` | `ph` | PHP | | `sg` | `gb` | GBP, EUR | | `sg` | `dk` | EUR | | `sg` | `lu` | EUR | | `ph` | `ph` | PHP | | `au` | `au` | AUD | The payment provider serving the location must have completed onboarding for the business, or the request returns 400. For `sg` and `ph` the business enables it under Settings &gt; Payment Methods. HitPay sets up the provider for `gb`, `dk`, `lu` and `au`. A business can hold one virtual account per location. If one already exists, the request returns 409 Conflict. The business must have payments enabled. Migration note: `bank_country` is required. A request without it used to create the default virtual account for the business's country. It now returns 422. To keep the old behaviour, send the business's own country, for example `{"bank_country": "sg"}` for a Singapore business.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hitpay.api.virtualAccounts.create({ bank_country: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bank_country` | `string` | Yes | Two-letter lowercase ISO 3166-1 code of the country the account is held in. See the table above. |
+| `payment_provider_method` | `string` | No | Optional. Pins the location to one payment method, e.g. `dbs_va`. Rejected with 400 if that method does not serve `bank_country`. |
+| `currency` | `string` | No | Optional. The currency to receive, e.g. `sgd`. Only needed when more than one provider serves `bank_country` for the business. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  reference?: string | null,
+  status?: string | null | null,
+  country?: string | null,
+  supported_currencies?: string[] | null | null,
+  holder_name?: string | null,
+  account_number?: string | null,
+  bank_name?: string | null | null,
+  bank_swift_code?: string | null | null,
+  bank_country?: string | null,
+  bank_attributes?: {
+    type?: string | null,
+    account_number?: string | null,
+    bank_name?: string | null,
+    bank_address?: string | null,
+    swift_code?: string | null,
+    iban?: string | null,
+    sort_code?: string | null,
+    bsb?: string | null,
+    bic?: string | null,
+    transfer_types?: string[] | null
+  } | null | null,
+  transfer_types?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`virtualAccounts.get`
+
+Retrieve detailed information about a specific virtual account.
+
+**Risk:** `read`
+
+```ts
+await corsair.hitpay.api.virtualAccounts.get({ virtual_account_id: '9a12fab4-d112-48af-9d6b-050d650b0a25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtual_account_id` | `string` | Yes | The virtual account ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  reference?: string | null,
+  status?: string | null | null,
+  country?: string | null,
+  supported_currencies?: string[] | null | null,
+  holder_name?: string | null,
+  account_number?: string | null,
+  bank_name?: string | null | null,
+  bank_swift_code?: string | null | null,
+  bank_country?: string | null,
+  bank_attributes?: {
+    type?: string | null,
+    account_number?: string | null,
+    bank_name?: string | null,
+    bank_address?: string | null,
+    swift_code?: string | null,
+    iban?: string | null,
+    sort_code?: string | null,
+    bsb?: string | null,
+    bic?: string | null,
+    transfer_types?: string[] | null
+  } | null | null,
+  transfer_types?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`virtualAccounts.list`
+
+Retrieve the list of virtual accounts for a business. Results are paginated using cursor-based pagination and ordered by creation date (newest first).
+
+**Risk:** `read`
+
+```ts
+await corsair.hitpay.api.virtualAccounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null` | No | Cursor for pagination |
+| `per_page` | `5 \| 10 \| 20 \| 25 \| 50 \| 100` | No | Number of results per page |
+| `bank_country` | `string` | No | Only return virtual accounts held in this bank country (two-letter lowercase ISO 3166-1 code, e.g. `sg`) |
+| `status` | `open \| closed` | No | Only return open or closed virtual accounts. A closed account is one that has been closed; this is separate from the `status` field in the response, which is the provisioning status. Omit to return both. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    reference?: string | null,
+    status?: string | null | null,
+    country?: string | null,
+    supported_currencies?: string[] | null | null,
+    holder_name?: string | null,
+    account_number?: string | null,
+    bank_name?: string | null | null,
+    bank_swift_code?: string | null | null,
+    bank_country?: string | null,
+    bank_attributes?: {
+      type?: string | null,
+      account_number?: string | null,
+      bank_name?: string | null,
+      bank_address?: string | null,
+      swift_code?: string | null,
+      iban?: string | null,
+      sort_code?: string | null,
+      bsb?: string | null,
+      bic?: string | null,
+      transfer_types?: string[] | null
+    } | null | null,
+    transfer_types?: string[] | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  links?: {
+    first?: string | null | null,
+    last?: string | null | null,
+    prev?: string | null | null,
+    next?: string | null | null
+  } | null,
+  meta?: {
+    path?: string | null,
+    per_page?: number | null,
+    next_cursor?: string | null | null,
+    prev_cursor?: string | null | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

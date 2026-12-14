@@ -1,0 +1,709 @@
+---
+title: "Process Street API reference"
+sidebarTitle: "API"
+description: "API reference for Process Street: every `processstreet.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Comments
+
+### list
+
+`comments.list`
+
+List comments for a run or a task in that run.
+
+**Risk:** `read`
+
+```ts
+await corsair.processstreet.api.comments.list({ workflowRunId: 'bbbbbbbbbbbbbbbbbbbbbb', taskId: 'cccccccccccccccccccccc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowRunId` | `string` | Yes | — |
+| `_` | `string` | No | — |
+| `taskId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  taskId: string,
+  workflowRunId: string,
+  text: string,
+  createdDate?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  name: string,
+  href: string,
+  rel?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Folders
+
+### list
+
+`folders.list`
+
+Locate folders by name and parent.
+
+**Risk:** `read`
+
+```ts
+await corsair.processstreet.api.folders.list({ name: 'Reports' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `parentFolderId` | `string` | No | — |
+| `folderType` | `Standard \| OrganizationHome \| PrivateHome` | No | — |
+| `_` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  folderType: string,
+  status?: string | null,
+  parentFolderId?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  name: string,
+  href: string,
+  rel?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Runs
+
+### get
+
+`runs.get`
+
+Get a workflow run and due date.
+
+**Risk:** `read`
+
+```ts
+await corsair.processstreet.api.runs.get({ workflowRunId: 'bbbbbbbbbbbbbbbbbbbbbb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowRunId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `workflowId` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `shared` | `boolean \| null` | No | — |
+| `dueDate` | `string \| null` | No | — |
+| `migrationStatus` | `string \| null` | No | — |
+| `audit` | `object \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="audit full type">
+
+```text
+{
+  createdDate: string,
+  updatedDate: string
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  name: string,
+  href: string,
+  rel?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`runs.list`
+
+List runs by workflow, status and update window.
+
+**Risk:** `read`
+
+```ts
+await corsair.processstreet.api.runs.list({ workflowId: 'aaaaaaaaaaaaaaaaaaaaaa', status: 'Active', _: 'page+2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | No | — |
+| `status` | `string` | No | — |
+| `_` | `string` | No | — |
+| `updatedDateFrom` | `string` | No | — |
+| `updatedDateTo` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  workflowId: string,
+  status: string,
+  name?: string | null,
+  shared?: boolean | null,
+  dueDate?: string | null,
+  migrationStatus?: string | null,
+  audit?: {
+    createdDate: string,
+    updatedDate: string
+  } | null,
+  links?: {
+    name: string,
+    href: string,
+    rel?: string | null,
+    type?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  name: string,
+  href: string,
+  rel?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listApprovals
+
+`runs.listApprovals`
+
+Review the approval state of tasks in a run.
+
+**Risk:** `read`
+
+```ts
+await corsair.processstreet.api.runs.listApprovals({ workflowRunId: 'bbbbbbbbbbbbbbbbbbbbbb', _: 'next' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowRunId` | `string` | Yes | — |
+| `_` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approvals` | `object[]` | Yes | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="approvals full type">
+
+```text
+{
+  id: string,
+  workflowRunId: string,
+  approvalTaskId: string,
+  subjectTaskId: string,
+  status: string,
+  comment?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  name: string,
+  href: string,
+  rel?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listAssignees
+
+`runs.listAssignees`
+
+List assigned users for a workflow run.
+
+**Risk:** `read`
+
+```ts
+await corsair.processstreet.api.runs.listAssignees({ workflowRunId: 'bbbbbbbbbbbbbbbbbbbbbb', _: 'next' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowRunId` | `string` | Yes | — |
+| `_` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignees` | `object[]` | Yes | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assignees full type">
+
+```text
+{
+  id: string,
+  username?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  name: string,
+  href: string,
+  rel?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Tasks
+
+### get
+
+`tasks.get`
+
+Get progress and completion details for one task.
+
+**Risk:** `read`
+
+```ts
+await corsair.processstreet.api.tasks.get({ workflowRunId: 'bbbbbbbbbbbbbbbbbbbbbb', taskId: 'cccccccccccccccccccccc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowRunId` | `string` | Yes | — |
+| `taskId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `workflowRunId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `updatedDate` | `string \| null` | No | — |
+| `completedDate` | `string \| null` | No | — |
+| `dueDate` | `string \| null` | No | — |
+| `hidden` | `boolean \| null` | No | — |
+| `stopped` | `boolean \| null` | No | — |
+| `taskType` | `string \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  name: string,
+  href: string,
+  rel?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`tasks.list`
+
+List tasks in workflow run order.
+
+**Risk:** `read`
+
+```ts
+await corsair.processstreet.api.tasks.list({ workflowRunId: 'bbbbbbbbbbbbbbbbbbbbbb', _: 'next' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowRunId` | `string` | Yes | — |
+| `_` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasks` | `object[]` | Yes | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  id: string,
+  workflowRunId: string,
+  name: string,
+  status: string,
+  updatedDate?: string | null,
+  completedDate?: string | null,
+  dueDate?: string | null,
+  hidden?: boolean | null,
+  stopped?: boolean | null,
+  taskType?: string | null,
+  links?: {
+    name: string,
+    href: string,
+    rel?: string | null,
+    type?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  name: string,
+  href: string,
+  rel?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Workflows
+
+### get
+
+`workflows.get`
+
+Get a workflow by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.processstreet.api.workflows.get({ workflowId: 'aaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  folderId: string,
+  status: string,
+  description?: string | null,
+  referenceId?: string | null,
+  links?: {
+    name: string,
+    href: string,
+    rel?: string | null,
+    type?: string | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  name: string,
+  href: string,
+  rel?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`workflows.list`
+
+List active workflows by name or folder.
+
+**Risk:** `read`
+
+```ts
+await corsair.processstreet.api.workflows.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `folderId` | `string` | No | — |
+| `_` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflows` | `object[]` | Yes | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workflows full type">
+
+```text
+{
+  id: string,
+  name: string,
+  folderId: string,
+  status: string,
+  description?: string | null,
+  referenceId?: string | null,
+  links?: {
+    name: string,
+    href: string,
+    rel?: string | null,
+    type?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  name: string,
+  href: string,
+  rel?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listTasks
+
+`workflows.listTasks`
+
+List task templates in a workflow.
+
+**Risk:** `read`
+
+```ts
+await corsair.processstreet.api.workflows.listTasks({ workflowId: 'aaaaaaaaaaaaaaaaaaaaaa', _: 'page+/=' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | — |
+| `_` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasks` | `object[]` | Yes | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  id: string,
+  workflowId: string,
+  name?: string | null,
+  stopTask?: boolean | null,
+  hiddenByDefault?: boolean | null,
+  taskType?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  name: string,
+  href: string,
+  rel?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

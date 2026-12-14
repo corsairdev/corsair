@@ -1,0 +1,121 @@
+---
+title: "Looker API: Data Actions"
+sidebarTitle: "Data Actions"
+description: "Looker API reference for Data Actions: 2 `looker.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Looker API reference](/plugins/looker/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`dataActions.create`
+
+Send a Data Action (POST /data_actions).
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.dataActions.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `Record<string, any> \| null` | No | The JSON describing the data action. This JSON should be considered opaque and should be passed through unmodified from the query result it came from. |
+| `form_values` | `Record<string, string> \| null` | No | User input for any form values the data action might use. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| null \| null` | No | ID of the webhook event that sent this data action. In some error conditions, this may be null. |
+| `success` | `boolean \| null` | No | Whether the data action was successful. |
+| `refresh_query` | `boolean \| null` | No | When true, indicates that the client should refresh (rerun) the source query because the data may have been changed by the action. |
+| `validation_errors` | `object \| null` | No | — |
+| `message` | `string \| null \| null` | No | Optional message returned by the data action server describing the state of the action that took place. This can be used to implement custom failure messages. If a failure is related to a particular form field, the server should send back a validation error instead. The Looker web UI does not currently display any message if the action indicates 'success', but may do so in the future. |
+
+<AccordionGroup>
+<Accordion title="validation_errors full type">
+
+```text
+{
+  message?: string | null | null,
+  errors?: {
+    field?: string | null | null,
+    code?: string | null | null,
+    message?: string | null | null,
+    documentation_url?: string | null | null
+  }[] | null | null,
+  documentation_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## form.create
+
+`dataActions.form.create`
+
+Fetch Remote Data Action Form.
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.dataActions.form.create({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `object \| null` | No | — |
+| `fields` | `object[] \| null` | No | Array of form fields. |
+
+<AccordionGroup>
+<Accordion title="state full type">
+
+```text
+{
+  data?: string | null | null,
+  refresh_time?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  name?: string | null | null,
+  label?: string | null | null,
+  description?: string | null | null,
+  type?: string | null | null,
+  default?: string | null | null,
+  oauth_url?: string | null | null,
+  interactive?: boolean | null,
+  required?: boolean | null,
+  options?: {
+    name?: string | null | null,
+    label?: string | null | null
+  }[] | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

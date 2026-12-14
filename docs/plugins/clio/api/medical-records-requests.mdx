@@ -1,0 +1,703 @@
+---
+title: "Clio API: Medical Records Requests"
+sidebarTitle: "Medical Records Requests"
+description: "Clio API reference for Medical Records Requests: 5 `clio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clio API reference](/plugins/clio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`medicalRecordsRequests.create`
+
+Creating a Medical Records Detail, Medical Records and Medical Bills. This endpoint allows a creation of a Medical Records Detail, multiple Medical Records and Medical Bills. Medical Liens can also be created as a property under Medical Bills. Reference the payload to see how the records are being passed in. Clio returns only `id` and `etag` unless `fields` names more: id, etag, bills_follow_up_date, bills_request_date, bills_status, description, in_treatment, records_follow_up_date, records_request_date, records_status, treatment_end_date, treatment_start_date, created_at, updated_at, matter, medical_provider, medical_bills, medical_records. Needs approval: it changes billing, rates, bank, payment or trust-account records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.medicalRecordsRequests.create({
+	data: {
+		bills_status: 'not_yet_requested',
+		in_treatment: true,
+		matter_id: 77972,
+		medical_provider_id: 632859,
+		records_status: 'not_yet_requested',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  bills_follow_up_date?: string,
+  bills_request_date?: string,
+  bills_status: not_yet_requested | requested | received | incomplete | certified,
+  description?: string,
+  in_treatment: boolean,
+  matter_id: number,
+  medical_bills?: {
+    adjustment: number,
+    amount: number,
+    balance: number,
+    bill_date?: string,
+    bill_received_date?: string,
+    document_id?: number,
+    name: string,
+    mark_balance_type_as: lien | outstanding_balance | neither,
+    payers?: {
+      amount: number,
+      holder_id: number,
+      mark_as_lien: boolean
+    }[]
+  }[],
+  medical_provider_id: number,
+  medical_records?: {
+    document_id: number,
+    end_date?: string,
+    start_date?: string
+  }[],
+  records_follow_up_date?: string,
+  records_request_date?: string,
+  records_status: not_yet_requested | requested | received | incomplete | certified,
+  treatment_end_date?: string,
+  treatment_start_date?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  bills_follow_up_date?: string | number | null,
+  bills_request_date?: string | number | null,
+  bills_status?: string | null,
+  description?: string | number | null,
+  in_treatment?: boolean | null,
+  records_follow_up_date?: string | number | null,
+  records_request_date?: string | number | null,
+  records_status?: string | null,
+  treatment_end_date?: string | number | null,
+  treatment_start_date?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  matter?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    number?: number | string | null,
+    display_number?: string | number | null,
+    custom_number?: string | number | null,
+    currency?: {
+    } | null,
+    description?: string | number | null,
+    status?: string | null,
+    location?: string | number | null,
+    client_reference?: string | number | null,
+    client_id?: number | string | null,
+    billable?: boolean | null,
+    require_utbms_codes?: boolean | null,
+    maildrop_address?: string | number | null,
+    billing_method?: string | null,
+    open_date?: string | number | null,
+    close_date?: string | number | null,
+    pending_date?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    shared?: boolean | null,
+    has_tasks?: boolean | null,
+    last_activity_date?: string | number | null,
+    matter_stage_updated_at?: string | number | null
+  } | null,
+  medical_provider?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    first_name?: string | number | null,
+    middle_name?: string | number | null,
+    last_name?: string | number | null,
+    date_of_birth?: string | number | null,
+    type?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    prefix?: string | number | null,
+    title?: string | number | null,
+    initials?: string | number | null,
+    clio_connect_email?: string | number | null,
+    locked_clio_connect_email?: boolean | null,
+    client_connect_user_id?: number | string | null,
+    primary_email_address?: string | number | null,
+    secondary_email_address?: string | number | null,
+    primary_phone_number?: string | number | null,
+    secondary_phone_number?: string | number | null,
+    ledes_client_id?: string | number | null,
+    has_clio_for_clients_permission?: boolean | null,
+    is_client?: boolean | null,
+    is_clio_for_client_user?: boolean | null,
+    is_co_counsel?: boolean | null,
+    is_bill_recipient?: boolean | null,
+    sales_tax_number?: string | number | null,
+    currency?: {
+    } | null,
+    require_utbms_codes?: boolean | null
+  } | null,
+  medical_bills?: {
+    id?: number | string | null,
+    adjustment?: number | string | null,
+    amount?: number | string | null,
+    bill_date?: string | number | null,
+    bill_received_date?: string | number | null,
+    damage_type?: string | number | null,
+    document_id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  medical_records?: {
+    id?: number | string | null,
+    document_id?: number | string | null,
+    etag?: string | number | null,
+    end_date?: string | number | null,
+    start_date?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`medicalRecordsRequests.delete`
+
+Destroying a Medical Records Detail. When a Medical Records Detail is destroyed, the child records, such as Medical Records, Medical Bills and Liens will also be destroyed in the same transaction.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.medicalRecordsRequests.delete({ id: 646402 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier for the Medical Records Detail. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clio accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`medicalRecordsRequests.get`
+
+Return the data for a single Medical Records Detail. Clio returns only `id` and `etag` unless `fields` names more: id, etag, bills_follow_up_date, bills_request_date, bills_status, description, in_treatment, records_follow_up_date, records_request_date, records_status, treatment_end_date, treatment_start_date, created_at, updated_at, matter, medical_provider, medical_bills, medical_records.
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.medicalRecordsRequests.get({ id: 646402, fields: 'id,bills_follow_up_date,bills_request_date,bills_status' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `id` | `number` | Yes | The unique identifier for the Medical Records Detail. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  bills_follow_up_date?: string | number | null,
+  bills_request_date?: string | number | null,
+  bills_status?: string | null,
+  description?: string | number | null,
+  in_treatment?: boolean | null,
+  records_follow_up_date?: string | number | null,
+  records_request_date?: string | number | null,
+  records_status?: string | null,
+  treatment_end_date?: string | number | null,
+  treatment_start_date?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  matter?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    number?: number | string | null,
+    display_number?: string | number | null,
+    custom_number?: string | number | null,
+    currency?: {
+    } | null,
+    description?: string | number | null,
+    status?: string | null,
+    location?: string | number | null,
+    client_reference?: string | number | null,
+    client_id?: number | string | null,
+    billable?: boolean | null,
+    require_utbms_codes?: boolean | null,
+    maildrop_address?: string | number | null,
+    billing_method?: string | null,
+    open_date?: string | number | null,
+    close_date?: string | number | null,
+    pending_date?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    shared?: boolean | null,
+    has_tasks?: boolean | null,
+    last_activity_date?: string | number | null,
+    matter_stage_updated_at?: string | number | null
+  } | null,
+  medical_provider?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    first_name?: string | number | null,
+    middle_name?: string | number | null,
+    last_name?: string | number | null,
+    date_of_birth?: string | number | null,
+    type?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    prefix?: string | number | null,
+    title?: string | number | null,
+    initials?: string | number | null,
+    clio_connect_email?: string | number | null,
+    locked_clio_connect_email?: boolean | null,
+    client_connect_user_id?: number | string | null,
+    primary_email_address?: string | number | null,
+    secondary_email_address?: string | number | null,
+    primary_phone_number?: string | number | null,
+    secondary_phone_number?: string | number | null,
+    ledes_client_id?: string | number | null,
+    has_clio_for_clients_permission?: boolean | null,
+    is_client?: boolean | null,
+    is_clio_for_client_user?: boolean | null,
+    is_co_counsel?: boolean | null,
+    is_bill_recipient?: boolean | null,
+    sales_tax_number?: string | number | null,
+    currency?: {
+    } | null,
+    require_utbms_codes?: boolean | null
+  } | null,
+  medical_bills?: {
+    id?: number | string | null,
+    adjustment?: number | string | null,
+    amount?: number | string | null,
+    bill_date?: string | number | null,
+    bill_received_date?: string | number | null,
+    damage_type?: string | number | null,
+    document_id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  medical_records?: {
+    id?: number | string | null,
+    document_id?: number | string | null,
+    etag?: string | number | null,
+    end_date?: string | number | null,
+    start_date?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`medicalRecordsRequests.list`
+
+Return the data for all Medical Records Details. Clio returns only `id` and `etag` unless `fields` names more: id, etag, bills_follow_up_date, bills_request_date, bills_status, description, in_treatment, records_follow_up_date, records_request_date, records_status, treatment_end_date, treatment_start_date, created_at, updated_at, matter, medical_provider, medical_bills, medical_records.
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.medicalRecordsRequests.list({ fields: 'id,bills_follow_up_date,bills_request_date,bills_status' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bills_status` | `(not_yet_requested \| requested \| received \| incomplete \| certified)[]` | No | Filter Medical Records Detail records to those whose medical bills request has one of the given statuses. Give one or more statuses. The keyword `null` is not valid for this field. |
+| `created_since` | `string` | No | Filter MedicalRecordsRequest records to those having the `created_at` field after a specific time. (Expects an ISO-8601 timestamp). |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `ids` | `number[]` | No | Filter MedicalRecordsRequest records to those having the specified unique identifiers. |
+| `in_treatment` | `boolean` | No | Filter Medical Records Detail records by treatment status: `true` for in treatment, `false` for treatment complete. Records with no treatment status match neither value. The keyword `null` is not valid for this field. |
+| `limit` | `number` | No | A limit on the number of Medical Records Detail records to be returned. Limit can range between 1 and 200. Default: `200`. |
+| `page_token` | `string` | No | A token specifying which page to return. |
+| `records_status` | `(not_yet_requested \| requested \| received \| incomplete \| certified)[]` | No | Filter Medical Records Detail records to those whose medical records request has one of the given statuses. Give one or more statuses. The keyword `null` is not valid for this field. |
+| `treatment_end_date` | `string` | No | Filters Medical Records data by treatment end date. |
+| `treatment_start_date` | `string` | No | Filters Medical Records data by treatment start date. |
+| `updated_since` | `string` | No | Filter MedicalRecordsRequest records to those having the `updated_at` field after a specific time. (Expects an ISO-8601 timestamp). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | MedicalRecordsRequest List Response |
+| `meta` | `object \| null` | No | Paging: follow `paging.next` (or pass its `page_token`) for the next page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  bills_follow_up_date?: string | number | null,
+  bills_request_date?: string | number | null,
+  bills_status?: string | null,
+  description?: string | number | null,
+  in_treatment?: boolean | null,
+  records_follow_up_date?: string | number | null,
+  records_request_date?: string | number | null,
+  records_status?: string | null,
+  treatment_end_date?: string | number | null,
+  treatment_start_date?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  matter?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    number?: number | string | null,
+    display_number?: string | number | null,
+    custom_number?: string | number | null,
+    currency?: {
+    } | null,
+    description?: string | number | null,
+    status?: string | null,
+    location?: string | number | null,
+    client_reference?: string | number | null,
+    client_id?: number | string | null,
+    billable?: boolean | null,
+    require_utbms_codes?: boolean | null,
+    maildrop_address?: string | number | null,
+    billing_method?: string | null,
+    open_date?: string | number | null,
+    close_date?: string | number | null,
+    pending_date?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    shared?: boolean | null,
+    has_tasks?: boolean | null,
+    last_activity_date?: string | number | null,
+    matter_stage_updated_at?: string | number | null
+  } | null,
+  medical_provider?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    first_name?: string | number | null,
+    middle_name?: string | number | null,
+    last_name?: string | number | null,
+    date_of_birth?: string | number | null,
+    type?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    prefix?: string | number | null,
+    title?: string | number | null,
+    initials?: string | number | null,
+    clio_connect_email?: string | number | null,
+    locked_clio_connect_email?: boolean | null,
+    client_connect_user_id?: number | string | null,
+    primary_email_address?: string | number | null,
+    secondary_email_address?: string | number | null,
+    primary_phone_number?: string | number | null,
+    secondary_phone_number?: string | number | null,
+    ledes_client_id?: string | number | null,
+    has_clio_for_clients_permission?: boolean | null,
+    is_client?: boolean | null,
+    is_clio_for_client_user?: boolean | null,
+    is_co_counsel?: boolean | null,
+    is_bill_recipient?: boolean | null,
+    sales_tax_number?: string | number | null,
+    currency?: {
+    } | null,
+    require_utbms_codes?: boolean | null
+  } | null,
+  medical_bills?: {
+    id?: number | string | null,
+    adjustment?: number | string | null,
+    amount?: number | string | null,
+    bill_date?: string | number | null,
+    bill_received_date?: string | number | null,
+    damage_type?: string | number | null,
+    document_id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  medical_records?: {
+    id?: number | string | null,
+    document_id?: number | string | null,
+    etag?: string | number | null,
+    end_date?: string | number | null,
+    start_date?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  paging?: {
+    previous?: string | number | null,
+    next?: string | number | null
+  } | null,
+  records?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`medicalRecordsRequests.update`
+
+Updating a Medical Records Detail. If there are records being passed into the Medical Records or Medical Bills parameter they will be treated as new records and new Medical Records / Medical Bills will be created. Clio returns only `id` and `etag` unless `fields` names more: id, etag, bills_follow_up_date, bills_request_date, bills_status, description, in_treatment, records_follow_up_date, records_request_date, records_status, treatment_end_date, treatment_start_date, created_at, updated_at, matter, medical_provider, medical_bills, medical_records.
+
+**Risk:** `write`
+
+```ts
+await corsair.clio.api.medicalRecordsRequests.update({
+	id: 646402,
+	data: { bills_follow_up_date: '2026-04-09T10:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `if_match` | `string` | No | The server will update the requested resource and send back a 200 status, but only if value in the header matches the existing resource's [ETag](#section/ETags). |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `id` | `number` | Yes | The unique identifier for the Medical Records Detail. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  bills_follow_up_date?: string,
+  bills_request_date?: string,
+  bills_status?: not_yet_requested | requested | received | incomplete | certified,
+  description?: string,
+  in_treatment?: boolean,
+  medical_bills?: {
+    adjustment?: number,
+    amount?: number,
+    balance?: number,
+    bill_date?: string,
+    bill_received_date?: string,
+    document_id?: number,
+    name?: string,
+    mark_balance_type_as?: lien | outstanding_balance | neither,
+    payers?: {
+      amount?: number,
+      holder_id?: number,
+      mark_as_lien?: boolean
+    }[]
+  }[],
+  medical_provider_id?: number,
+  medical_records?: {
+    document_id?: number,
+    end_date?: string,
+    start_date?: string
+  }[],
+  records_follow_up_date?: string,
+  records_request_date?: string,
+  records_status?: not_yet_requested | requested | received | incomplete | certified,
+  treatment_end_date?: string,
+  treatment_start_date?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  bills_follow_up_date?: string | number | null,
+  bills_request_date?: string | number | null,
+  bills_status?: string | null,
+  description?: string | number | null,
+  in_treatment?: boolean | null,
+  records_follow_up_date?: string | number | null,
+  records_request_date?: string | number | null,
+  records_status?: string | null,
+  treatment_end_date?: string | number | null,
+  treatment_start_date?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  matter?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    number?: number | string | null,
+    display_number?: string | number | null,
+    custom_number?: string | number | null,
+    currency?: {
+    } | null,
+    description?: string | number | null,
+    status?: string | null,
+    location?: string | number | null,
+    client_reference?: string | number | null,
+    client_id?: number | string | null,
+    billable?: boolean | null,
+    require_utbms_codes?: boolean | null,
+    maildrop_address?: string | number | null,
+    billing_method?: string | null,
+    open_date?: string | number | null,
+    close_date?: string | number | null,
+    pending_date?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    shared?: boolean | null,
+    has_tasks?: boolean | null,
+    last_activity_date?: string | number | null,
+    matter_stage_updated_at?: string | number | null
+  } | null,
+  medical_provider?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    first_name?: string | number | null,
+    middle_name?: string | number | null,
+    last_name?: string | number | null,
+    date_of_birth?: string | number | null,
+    type?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    prefix?: string | number | null,
+    title?: string | number | null,
+    initials?: string | number | null,
+    clio_connect_email?: string | number | null,
+    locked_clio_connect_email?: boolean | null,
+    client_connect_user_id?: number | string | null,
+    primary_email_address?: string | number | null,
+    secondary_email_address?: string | number | null,
+    primary_phone_number?: string | number | null,
+    secondary_phone_number?: string | number | null,
+    ledes_client_id?: string | number | null,
+    has_clio_for_clients_permission?: boolean | null,
+    is_client?: boolean | null,
+    is_clio_for_client_user?: boolean | null,
+    is_co_counsel?: boolean | null,
+    is_bill_recipient?: boolean | null,
+    sales_tax_number?: string | number | null,
+    currency?: {
+    } | null,
+    require_utbms_codes?: boolean | null
+  } | null,
+  medical_bills?: {
+    id?: number | string | null,
+    adjustment?: number | string | null,
+    amount?: number | string | null,
+    bill_date?: string | number | null,
+    bill_received_date?: string | number | null,
+    damage_type?: string | number | null,
+    document_id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  medical_records?: {
+    id?: number | string | null,
+    document_id?: number | string | null,
+    etag?: string | number | null,
+    end_date?: string | number | null,
+    start_date?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

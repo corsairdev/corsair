@@ -1,0 +1,88 @@
+---
+title: "dbt Cloud API: Migration"
+sidebarTitle: "Migration"
+description: "dbt Cloud API reference for Migration: 1 `dbtcloud.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [dbt Cloud API reference](/plugins/dbtcloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getEligibility
+
+`migration.getEligibility`
+
+Return ordered eligibility results for 1-100 projects. Unavailable projects have no status.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.migration.getEligibility({
+	account_id: 43786,
+	project_ids: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `project_ids` | `number[]` | Yes | Comma-separated distinct project IDs. One result per ID, in request order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `error_code` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  project_id?: number | null,
+  eligible?: boolean | null,
+  blocked_reason?: string | null | null,
+  status?: {
+    account_id?: number | null,
+    project_id?: number | null,
+    is_legacy?: boolean | null,
+    oldest_legacy_version?: string | null | null,
+    legacy_job_count?: number | null,
+    target_dbt_version?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

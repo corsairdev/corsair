@@ -1,0 +1,204 @@
+---
+title: "Stripe API: Invoice Payments"
+sidebarTitle: "Invoice Payments"
+description: "Stripe API reference for Invoice Payments: 2 `stripe.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Stripe API reference](/plugins/stripe/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`invoicePayments.get`
+
+Retrieve an InvoicePayment. Retrieves the invoice payment with the given ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.invoicePayments.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `invoice_payment` | `string` | Yes | Unique identifier for the object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount_paid` | `number \| null \| null` | No | Amount that was actually paid for this invoice, in cents (or local equivalent). This field is null until the payment is `paid`. This amount can be less than the `amount_requested` if the PaymentIntent’s `amount_received` is not sufficient to pay all of the invoices that it is attached to. |
+| `amount_requested` | `number \| null` | No | Amount intended to be paid toward this invoice, in cents (or local equivalent) |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `invoice` | `string \| object \| null` | No | The invoice that was paid. |
+| `is_default` | `boolean \| null` | No | Stripe automatically creates a default InvoicePayment when the invoice is finalized, and keeps it synchronized with the invoice’s `amount_remaining`. The PaymentIntent associated with the default payment can’t be edited or canceled directly. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `object` | `invoice_payment \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `payment` | `object \| null` | No | — |
+| `status` | `string \| null` | No | The status of the payment, one of `open`, `paid`, or `canceled`. |
+| `status_transitions` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment full type">
+
+```text
+{
+  charge?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  payment_intent?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  payment_record?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  type?: charge | payment_intent | payment_record | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status_transitions full type">
+
+```text
+{
+  canceled_at?: number | null | null,
+  paid_at?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`invoicePayments.list`
+
+List all payments for an invoice. When retrieving an invoice, there is an includable payments property containing the first handful of those items. There is also a URL where you can retrieve the full (paginated) list of payments.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.invoicePayments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `object \| number` | No | Only return invoice payments that were created during the given date interval. |
+| `ending_before` | `string` | No | A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `invoice` | `string` | No | The identifier of the invoice whose payments to return. |
+| `limit` | `number` | No | A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10. |
+| `payment` | `object` | No | The payment details of the invoice payments to return. |
+| `starting_after` | `string` | No | A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with `obj_foo`, your subsequent call can include `starting_after=obj_foo` in order to fetch the next page of the list. |
+| `status` | `canceled \| open \| paid` | No | The status of the invoice payments to return. |
+
+<AccordionGroup>
+<Accordion title="created full type">
+
+```text
+{
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number
+} | number
+```
+</Accordion>
+
+<Accordion title="payment full type">
+
+```text
+{
+  payment_intent?: string,
+  payment_record?: string,
+  type: payment_intent | payment_record
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Details about each object. |
+| `has_more` | `boolean \| null` | No | True if this list has another page of items after this one that can be fetched. |
+| `object` | `list \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. Always has the value `list`. |
+| `url` | `string \| null` | No | The URL where this list can be accessed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    amount_paid?: number | null | null,
+    amount_requested?: number | null,
+    created?: number | null,
+    currency?: string | null,
+    id?: string | null,
+    invoice?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    is_default?: boolean | null,
+    livemode?: boolean | null,
+    object?: invoice_payment | string | null,
+    payment?: {
+      charge?: string | {
+        id?: string | null,
+        object?: string | null
+      } | null,
+      payment_intent?: string | {
+        id?: string | null,
+        object?: string | null
+      } | null,
+      payment_record?: string | {
+        id?: string | null,
+        object?: string | null
+      } | null,
+      type?: charge | payment_intent | payment_record | string | null
+    } | null,
+    status?: string | null,
+    status_transitions?: {
+      canceled_at?: number | null | null,
+      paid_at?: number | null | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

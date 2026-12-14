@@ -1,0 +1,307 @@
+---
+title: "Autobound API: Account"
+sidebarTitle: "Account"
+description: "Autobound API reference for Account: 4 `autobound.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Autobound API reference](/plugins/autobound/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`account.get`
+
+Returns your account details including name, rate limit, and current credit balance. For the full per-endpoint cost table, see `GET /v1/credits`. A plan workspace (for example an AppSumo tier) also gets `plan` (`name`, `tier`), and `rate_limit` is the plan's limit. The monthly plan credits and their split are on `GET /v1/credits`. Credit cost: free.
+
+**Risk:** `read`
+
+```ts
+await corsair.autobound.api.account.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | Optional trace ID returned in the response X-Request-ID header. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  customer_id?: string | null,
+  customer_name?: string | null,
+  rate_limit?: number | null,
+  credits?: {
+    balance?: number | null | null,
+    used?: number | null | null,
+    granted?: number | null | null,
+    since?: string | null | null,
+    exempt?: boolean | null
+  } | null,
+  plan?: {
+    name?: string | null,
+    tier?: number | null | null
+  } | null,
+  responseHeaders?: {
+    requestId?: string | null,
+    creditsRemaining?: number | null,
+    creditsActionCost?: number | null,
+    creditsCharged?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getRateLimit
+
+`account.getRateLimit`
+
+How many requests your account has made in the current rate-limit window (one minute), and the limit. The count is the one the rate limiter uses, shared by all keys of the account (all members of a plan workspace). This call is not counted against your rate limit, and it works when you are over the limit (`remaining` is then `0`). It returns `503` when the count cannot be read. Treat that as "not known". Credit cost: free.
+
+**Risk:** `read`
+
+```ts
+await corsair.autobound.api.account.getRateLimit({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | Optional trace ID returned in the response X-Request-ID header. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  limit?: number | null,
+  used?: number | null,
+  remaining?: number | null,
+  window_seconds?: number | null,
+  resets_at?: string | null,
+  responseHeaders?: {
+    requestId?: string | null,
+    creditsRemaining?: number | null,
+    creditsActionCost?: number | null,
+    creditsCharged?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getStats
+
+`account.getStats`
+
+Aggregate signal counts by type, total corpus size, and last-ingested-at timestamp. Credit cost: free.
+
+**Risk:** `read`
+
+```ts
+await corsair.autobound.api.account.getStats({ since: '2026-10-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `since` | `string` | No | Count only signals detected on or after this date (ISO 8601, such as `2026-10-01`). |
+| `association` | `company \| contact` | No | Count only company signal types (`company`) or only contact signal types (`contact`). Leave it out to count both. |
+| `requestId` | `string` | No | Optional trace ID returned in the response X-Request-ID header. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  total_signals?: number | null,
+  total_types?: number | null,
+  signal_types?: {
+    type?: string | null,
+    count?: number | null
+  }[] | null,
+  last_detected_at?: string | null,
+  responseHeaders?: {
+    requestId?: string | null,
+    creditsRemaining?: number | null,
+    creditsActionCost?: number | null,
+    creditsCharged?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFilters
+
+`account.listFilters`
+
+Returns every closed-list entity filter in one place: the accepted values, the match semantics, and which endpoints accept it (`applies_to`). This is the endpoint the `invalid_filter_value` 400 bodies point at (`valid_values_endpoint: "/v1/filters"`). - `industries` — case-insensitive substring match ("Software" matches "Software Development"); a value matching zero labels returns 400 with did-you-mean suggestions. Search endpoints take `industries` (array); buyer-intent endpoints take singular `industry`. - `seniority` / `department` — exact after normalization (common synonyms like "C-Suite" → `Cxo`, "VP" → `Vp` are accepted). - `country` — ISO 3166-1 alpha-2 codes; full country names are accepted and normalized. Buyer-intent contact endpoints only. - `search_country` — the company HQ country codes for the `country` / `company_country` params of companies and contacts search (ISO 3166-1 alpha-2 plus XK). Present only for workspaces where the search country filter is on (rolling out by workspace). - `ticker` — the stock ticker lookup of companies enrich and search (`ticker` + optional `exchange`; `exchanges` lists the accepted exchange codes and MICs). Present only for workspaces where the ticker lookup is on (rolling out by workspace). - `revenue_buckets` / `size_buckets` / `company_size_buckets` — ordered bucket labels (the two size vocabularies differ between the contact- and company-intent datasets). - `signal_subtypes` and `topic_ids` are large open catalogs — the response points at their dedicated discovery endpoints. `GET /v1/buyer-intent/filters` remains as the buyer-intent-shaped alias (it additionally carries the intent topic category tree). Never returns 5xx for a cold vocabulary: an industries list that has not loaded yet is served as an empty array, and an unloaded country catalog omits its `values` with a "still loading" note. Credit cost: free.
+
+**Risk:** `read`
+
+```ts
+await corsair.autobound.api.account.listFilters({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | Optional trace ID returned in the response X-Request-ID header. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  filters?: {
+    industries?: {
+      values?: string[] | null,
+      match?: string | null,
+      applies_to?: string[] | null,
+      params?: string[] | null,
+      ordered?: boolean | null,
+      note?: string | null
+    } | null,
+    seniority?: {
+      values?: string[] | null,
+      match?: string | null,
+      applies_to?: string[] | null,
+      params?: string[] | null,
+      ordered?: boolean | null,
+      note?: string | null
+    } | null,
+    department?: {
+      values?: string[] | null,
+      match?: string | null,
+      applies_to?: string[] | null,
+      params?: string[] | null,
+      ordered?: boolean | null,
+      note?: string | null
+    } | null,
+    country?: {
+      values?: string[] | null,
+      match?: string | null,
+      applies_to?: string[] | null,
+      params?: string[] | null,
+      ordered?: boolean | null,
+      note?: string | null
+    } | null,
+    search_country?: {
+      values?: string[] | null,
+      match?: string | null,
+      applies_to?: string[] | null,
+      params?: string[] | null,
+      ordered?: boolean | null,
+      note?: string | null
+    } | null,
+    ticker?: {
+      exchanges?: string[] | null,
+      exchange_options?: {
+        value?: string | null,
+        label?: string | null,
+        suffix?: string | null,
+        mic?: string | null | null
+      }[] | null,
+      match?: string | null,
+      params?: string[] | null,
+      applies_to?: string[] | null,
+      note?: string | null
+    } | null,
+    employee_count?: {
+      values?: string[] | null,
+      match?: string | null,
+      applies_to?: string[] | null,
+      params?: string[] | null,
+      ordered?: boolean | null,
+      note?: string | null
+    } | null,
+    revenue_buckets?: {
+      values?: string[] | null,
+      match?: string | null,
+      applies_to?: string[] | null,
+      params?: string[] | null,
+      ordered?: boolean | null,
+      note?: string | null
+    } | null,
+    size_buckets?: {
+      values?: string[] | null,
+      match?: string | null,
+      applies_to?: string[] | null,
+      params?: string[] | null,
+      ordered?: boolean | null,
+      note?: string | null
+    } | null,
+    company_size_buckets?: {
+      values?: string[] | null,
+      match?: string | null,
+      applies_to?: string[] | null,
+      params?: string[] | null,
+      ordered?: boolean | null,
+      note?: string | null
+    } | null,
+    signal_subtypes?: {
+      see?: string | null
+    } | null,
+    topic_ids?: {
+      see?: string | null
+    } | null
+  } | null,
+  vocab_refreshed_at?: string | null | null,
+  responseHeaders?: {
+    requestId?: string | null,
+    creditsRemaining?: number | null,
+    creditsActionCost?: number | null,
+    creditsCharged?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,74 @@
+---
+title: "Pendo API: Surveys"
+sidebarTitle: "Surveys"
+description: "Pendo API reference for Surveys: 1 `pendo.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Pendo API reference](/plugins/pendo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listResponses
+
+`surveys.listResponses`
+
+Returns the individual responses for a Sentiment survey by surveyId over a date range, along with a survey-level summary. The surveyId can be retrieved from the URL in the Pendo UI.
+
+**Risk:** `read`
+
+```ts
+await corsair.pendo.api.surveys.listResponses({ surveyId: 'mock-surveyId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+| `startDate` | `string` | No | First day of the survey response window in the subscription time zone. |
+| `endDate` | `string` | No | Last day of the survey response window in the subscription time zone. |
+| `accountId` | `string` | No | Return responses from one account. |
+| `visitorId` | `string` | No | Return responses from one visitor. |
+| `segmentId` | `string` | No | Return responses from one segment. |
+| `sentiment` | `positive \| neutral \| negative` | No | Return responses of the selected sentiment. |
+| `includeAnonymous` | `boolean` | No | Include anonymous responses when enabled for the subscription. |
+| `excludeResponses` | `boolean` | No | Return only the survey summary. |
+| `limit` | `number` | No | Maximum responses per page. |
+| `afterKey` | `string` | No | Opaque cursor from the previous response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  survey?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    scalePoints?: number | null,
+    overallScore?: number | null,
+    responseCount?: number | null,
+    sentimentCounts?: {
+      positive?: number | null,
+      neutral?: number | null,
+      negative?: number | null
+    } | null
+  } | null,
+  responses?: any[] | null,
+  hasMore?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

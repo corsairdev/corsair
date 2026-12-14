@@ -1,0 +1,384 @@
+---
+title: "Personio API: Persons"
+sidebarTitle: "Persons"
+description: "Personio API reference for Persons: 5 `personio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Personio API reference](/plugins/personio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`persons.create`
+
+- This endpoint enables the creation of a Person resource and an associated Employment resource. - The endpoint requires the personio:persons:write scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.personio.api.persons.create({ first_name: 'Taylor', last_name: 'Jordan' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | Email of the employee. The email must be unique : 2+ employees cannot have the same email. |
+| `first_name` | `string` | Yes | First name of the employee. |
+| `preferred_name` | `string` | No | The preferred name of the employee, if relevant. |
+| `last_name` | `string` | Yes | Last name of the employee. |
+| `gender` | `MALE \| FEMALE \| DIVERSE \| UNKNOWN \| UNDEFINED \| null` | No | Gender of the employee. |
+| `language_code` | `en \| de \| es \| fr \| nl \| it \| sv \| fi` | No | Main language of the employee. |
+| `custom_attributes` | `object[]` | No | List of custom attributes for the employee. |
+| `employments` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_attributes full type">
+
+```text
+{
+  id?: string,
+  value?: string | string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="employments full type">
+
+```text
+{
+  supervisor?: {
+    id: string
+  } | null,
+  office?: {
+    id: string
+  } | null,
+  org_units?: {
+    type: string,
+    id: string
+  }[] | null,
+  subcompany?: {
+    id: string
+  } | null,
+  legal_entity?: {
+    id: string
+  } | null,
+  job?: {
+    id: string
+  } | null,
+  position?: {
+    title: string
+  } | null,
+  status?: ACTIVE | INACTIVE | ONBOARDING | LEAVE,
+  employment_start_date?: string,
+  type?: INTERNAL | EXTERNAL,
+  contract_end_date?: string | null,
+  probation_end_date?: string | null,
+  probation_period_length?: number | null,
+  weekly_working_hours?: number | null,
+  full_time_weekly_working_hours?: number | null,
+  cost_centers?: {
+    id: string,
+    weight: number
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The id of the created Person. |
+| `employments` | `object[] \| null` | No | A list of ids of created Employments. |
+| `_meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="employments full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+{
+  links?: {
+    self?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`persons.delete`
+
+- This endpoint enables the deletion of a Person resource. - The endpoint requires the personio:persons:write scope.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.personio.api.persons.delete({ person_id: 'id1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `person_id` | `string` | Yes | The ID of the target Person. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Personio accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`persons.get`
+
+This endpoint returns a specific person identified by the ID parameter. The endpoint requires the personio:persons:read scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.personio.api.persons.get({ id: 'id1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the person. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for the `Person` |
+| `email` | `string \| null` | No | The email address this Person is connected with. The email is unique per Person, and the same Person can hold different Employments sharing the same email. |
+| `created_at` | `string \| null` | No | The timestamp of when the person was created in UTC |
+| `updated_at` | `string \| null` | No | The timestamp of when the person was updated in UTC |
+| `first_name` | `string \| null` | No | The first name of the person |
+| `last_name` | `string \| null` | No | The last name of the person |
+| `preferred_name` | `string \| null` | No | The preferred name of the person |
+| `gender` | `string \| null` | No | The gender of the person |
+| `profile_picture` | `object \| null` | No | The person's profile picture |
+| `status` | `string \| null` | No | The status of the person that is derived from the status of the latest person's employment. The person status will be set to ACTIVE if the current employment has ACTIVE, LEAVE or ONBOARDING status, otherwise the person status will be set to INACTIVE. Please use employment status to get more fine grained value for status. |
+| `custom_attributes` | `object[] \| null` | No | — |
+| `employments` | `object[] \| null` | No | — |
+| `_meta` | `object \| null` | No | This object represents the metadata information for an object. It's a set of arbitrary key/value attributes such as `links`. |
+
+<AccordionGroup>
+<Accordion title="profile_picture full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_attributes full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  global_id?: string | null,
+  label?: string | null,
+  value?: string | string[] | {
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="employments full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+{
+  links?: Record<string, {
+    href?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`persons.list`
+
+- This endpoint returns a list of persons. - The endpoint supports pagination and filtering based on various parameters such as id, first_name, last_name, created_at, and updated_at. - Filters are combined using the logical "AND" operator, which requires that all conditions be true for the output to be included. - The endpoint requires the personio:persons:read scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.personio.api.persons.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The amount of resources to be returned per one request. It can range between 1 and 50, and the default is 10. |
+| `cursor` | `string` | No | The pagination cursor to navigate over to the next list of resources. If you pass a specific limit to your request, or you rely on the default value of the number of resources to be returned, then your subsequent call has to include the cursor in order to retrieve the next list of resources. If cursor is missing, the first page is returned. |
+| `id` | `string` | No | Filter results matching one or more provided person ids. |
+| `email` | `string` | No | Filter persons matching one or more provided email addresses |
+| `first_name` | `string` | No | Filter persons matching the provided `first_name`. |
+| `last_name` | `string` | No | Filter persons matching the provided `last_name`. |
+| `preferred_name` | `string` | No | Filter persons matching provided `preferred_name`. |
+| `created_at` | `string` | No | Filter persons by creation date. |
+| `created_at.gt` | `string` | No | Filter persons created after the provided date. |
+| `created_at.lt` | `string` | No | Filter persons created before the provided date. |
+| `updated_at` | `string` | No | Filter persons by updated date. |
+| `updated_at.gt` | `string` | No | Filter persons updated after the provided date. |
+| `updated_at.lt` | `string` | No | Filter persons updated before the provided date. |
+| `status` | `ACTIVE \| INACTIVE` | No | Filter persons by status. ACTIVE includes persons whose latest employment status is active, leave, or onboarding. INACTIVE includes persons whose latest employment status is inactive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_data` | `object[] \| null` | No | — |
+| `_meta` | `object \| null` | No | This object represents the metadata information for an object. It's a set of arbitrary key/value attributes such as `links`. |
+
+<AccordionGroup>
+<Accordion title="_data full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  preferred_name?: string | null,
+  gender?: string | null,
+  profile_picture?: {
+    url?: string | null
+  } | null,
+  status?: string | null,
+  custom_attributes?: {
+    id?: string | null,
+    type?: string | null,
+    global_id?: string | null,
+    label?: string | null,
+    value?: string | string[] | {
+    }[] | null
+  }[] | null,
+  employments?: {
+    id?: string | null
+  }[] | null,
+  _meta?: {
+    links?: Record<string, {
+      href?: string | null
+    }> | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+{
+  links?: Record<string, {
+    href?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`persons.update`
+
+- This endpoint enables the update of a Person resource. - The endpoint requires the personio:persons:write scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.personio.api.persons.update({ person_id: 'id1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `person_id` | `string` | Yes | The ID of the target Person. |
+| `email` | `string` | No | Email of the employee. The email must be unique : 2+ employees cannot have the same email. |
+| `first_name` | `string` | No | First name of the employee. |
+| `preferred_name` | `string` | No | The preferred name of the employee, if relevant. |
+| `last_name` | `string` | No | Last name of the employee. |
+| `gender` | `MALE \| FEMALE \| DIVERSE \| UNKNOWN \| UNDEFINED \| null` | No | Gender of the employee. |
+| `language_code` | `en \| de \| es \| fr \| nl \| it \| sv \| fi` | No | Main language of the employee. |
+| `custom_attributes` | `object[]` | No | List of custom attributes for the employee. |
+
+<AccordionGroup>
+<Accordion title="custom_attributes full type">
+
+```text
+{
+  id?: string,
+  value?: string | string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Personio accepted the call; it answered with no body. |
+
+
+
+---
+

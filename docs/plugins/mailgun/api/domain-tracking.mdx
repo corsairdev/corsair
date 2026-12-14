@@ -1,0 +1,292 @@
+---
+title: "Mailgun API: Domain Tracking"
+sidebarTitle: "Domain Tracking"
+description: "Mailgun API reference for Domain Tracking: 7 `mailgun.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mailgun API reference](/plugins/mailgun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## status.list
+
+`domainTracking.status.list`
+
+Tracking Certificate: Get certificate and status.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.domainTracking.status.list({ domain: 'mg.northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | The tracking domain of the TLS certificate, formatted as `web_prefix.domain_name` (`web_prefix` is configured in your domains settings) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of certificate. Either 'expired' 'processing' 'active' or 'error' |
+| `error` | `string \| null \| null` | No | An error message if an error occurred. Null if there is no error. |
+| `certificate` | `string \| null` | No | The x509 certificate in PEM format. Present only if the certificate status is 'active' 'error' or 'expired' |
+
+
+
+---
+
+## tracking.list
+
+`domainTracking.tracking.list`
+
+Get tracking settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.domainTracking.tracking.list({ name: 'hard bounce rate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the domain to fetch tracking details for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tracking` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tracking full type">
+
+```text
+{
+  open?: {
+    active?: boolean | null,
+    place_at_the_top?: boolean | null
+  } | null,
+  click?: {
+    active?: boolean | null
+  } | null,
+  unsubscribe?: {
+    active?: boolean | null,
+    html_footer?: string | null,
+    text_footer?: string | null
+  } | null,
+  web_scheme?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trackingClick.update
+
+`domainTracking.trackingClick.update`
+
+Update click tracking settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.domainTracking.trackingClick.update({ name: 'hard bounce rate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the domain you want to update |
+| `active` | `string` | No | Set param to `htmlonly`, `true`, or `false`. Omit this param to make no change to the active status. Click tracking is consider as active if it's in the 'htmlonly' or 'true' state |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A message indicating success |
+| `click` | `object \| null` | No | Click settings |
+
+<AccordionGroup>
+<Accordion title="click full type">
+
+```text
+{
+  active?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trackingOpen.update
+
+`domainTracking.trackingOpen.update`
+
+Update open tracking settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.domainTracking.trackingOpen.update({ name: 'hard bounce rate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the domain you want to update |
+| `active` | `boolean` | No | Set this param to true or false to toggle open tracking active status. Omit this param to keep current settings. |
+| `place_at_the_top` | `boolean` | No | Setting this param to true will place the open tracking pixel at the top of the HTML body when inserted into the email mime. Omit this param to keep current setting. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A message indicating success |
+| `open` | `object \| null` | No | Open settings |
+
+<AccordionGroup>
+<Accordion title="open full type">
+
+```text
+{
+  active?: boolean | null,
+  place_at_the_top?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trackingUnsubscribe.update
+
+`domainTracking.trackingUnsubscribe.update`
+
+Update unsubscribe tracking settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.domainTracking.trackingUnsubscribe.update({ name: 'hard bounce rate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the domain you want to update |
+| `active` | `boolean` | No | This param will toggle the active status of unsubscribe tracking on the domain. |
+| `html_footer` | `string` | No | Updates the html footer for the unsubscribe link inserted into the email html part of the mime. |
+| `text_footer` | `string` | No | Updates the text footer for the unsubscribe link inserted into the email plain part of the mime. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A message indicating success |
+| `unsubscribe` | `object \| null` | No | Unsubscribe settings |
+
+<AccordionGroup>
+<Accordion title="unsubscribe full type">
+
+```text
+{
+  active?: boolean | null,
+  html_footer?: string | null,
+  text_footer?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## x509.create
+
+`domainTracking.x509.create`
+
+Tracking Certificate: Generate.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.domainTracking.x509.create({ domain: 'mg.northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | The tracking domain of the TLS certificate, formatted as webPrefix.domainName from domains settings |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A message indicating the status of the request. |
+| `location` | `string \| null` | No | The URL path to check the status of the certificate. |
+
+
+
+---
+
+## x509.update
+
+`domainTracking.x509.update`
+
+Tracking Certificate: Regenerate expired certificate.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.domainTracking.x509.update({ domain: 'mg.northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | The tracking domain of the TLS certificate, formatted as webPrefix.domainName from domains settings |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A message indicating the status of the request. |
+| `location` | `string \| null` | No | The URL path to check the status of the certificate. |
+
+
+
+---
+

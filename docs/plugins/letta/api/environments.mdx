@@ -1,0 +1,256 @@
+---
+title: "Letta API: Environments"
+sidebarTitle: "Environments"
+description: "Letta API reference for Environments: 3 `letta.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Letta API reference](/plugins/letta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`environments.get`
+
+Get Environment Connection. Get a specific environment connection by deviceId.
+
+**Risk:** `read`
+
+```ts
+await corsair.letta.api.environments.get({ deviceId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `connectedAt` | `number \| null` | No | — |
+| `connectionId` | `string \| null` | No | — |
+| `connectionName` | `string \| null` | No | — |
+| `deviceId` | `string \| null` | No | — |
+| `firstSeenAt` | `number \| null` | No | — |
+| `lastHeartbeat` | `number \| null` | No | — |
+| `lastSeenAt` | `number \| null` | No | — |
+| `organizationId` | `string \| null` | No | — |
+| `podId` | `string \| null` | No | — |
+| `apiKeyOwner` | `string \| null` | No | — |
+| `currentMode` | `string \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `userId` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  gitBranch?: string | null,
+  lettaCodeVersion?: string | null,
+  nodeVersion?: string | null,
+  os?: string | null,
+  self_update?: {
+    supported?: boolean | null,
+    writable?: boolean | null,
+    install_path?: string | null,
+    manual_command?: string | null,
+    reason?: string | null
+  } | null,
+  supported_commands?: string[] | null,
+  workingDirectory?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`environments.list`
+
+List Environment Connections. List all active environment connections for the organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.letta.api.environments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | — |
+| `limit` | `string` | No | — |
+| `onlineOnly` | `string` | No | — |
+| `source` | `local \| remote` | No | — |
+| `userId` | `string` | No | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  connections?: {
+    id?: string | null,
+    connectedAt?: number | null,
+    connectionId?: string | null,
+    connectionName?: string | null,
+    deviceId?: string | null,
+    firstSeenAt?: number | null,
+    lastHeartbeat?: number | null,
+    lastSeenAt?: number | null,
+    organizationId?: string | null,
+    podId?: string | null,
+    apiKeyOwner?: string | null,
+    currentMode?: string | null,
+    metadata?: {
+      gitBranch?: string | null,
+      lettaCodeVersion?: string | null,
+      nodeVersion?: string | null,
+      os?: string | null,
+      self_update?: {
+        supported?: boolean | null,
+        writable?: boolean | null,
+        install_path?: string | null,
+        manual_command?: string | null,
+        reason?: string | null
+      } | null,
+      supported_commands?: string[] | null,
+      workingDirectory?: string | null
+    } | null,
+    userId?: string | null
+  }[] | null,
+  hasNextPage?: boolean | null
+}[] | {
+  connections?: {
+    id?: string | null,
+    connectedAt?: number | null,
+    connectionId?: string | null,
+    connectionName?: string | null,
+    deviceId?: string | null,
+    firstSeenAt?: number | null,
+    lastHeartbeat?: number | null,
+    lastSeenAt?: number | null,
+    organizationId?: string | null,
+    podId?: string | null,
+    apiKeyOwner?: string | null,
+    currentMode?: string | null,
+    metadata?: {
+      gitBranch?: string | null,
+      lettaCodeVersion?: string | null,
+      nodeVersion?: string | null,
+      os?: string | null,
+      self_update?: {
+        supported?: boolean | null,
+        writable?: boolean | null,
+        install_path?: string | null,
+        manual_command?: string | null,
+        reason?: string | null
+      } | null,
+      supported_commands?: string[] | null,
+      workingDirectory?: string | null
+    } | null,
+    userId?: string | null
+  }[] | null,
+  hasNextPage?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sendMessage
+
+`environments.sendMessage`
+
+Send Message to Environment. Send a message to a specific environment connection.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.letta.api.environments.sendMessage({
+	connectionId: 'example',
+	messages: [{ client_message_id: 'example', content: 'example', role: 'user' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `messages` | `object[]` | Yes | — |
+| `agentId` | `string` | No | — |
+| `conversationId` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+(
+  {
+    client_message_id: string,
+    content: string | {
+      text: string,
+      type: text
+    }[],
+    role: user,
+    otid?: string
+  } | {
+    approvals: (
+      {
+        status: success | error,
+        tool_call_id: string,
+        tool_return: string | {
+          text: string,
+          type: text
+        }[],
+        stderr?: string[],
+        stdout?: string[],
+        type?: tool
+      } | {
+        approve: boolean,
+        tool_call_id: string,
+        reason?: string,
+        type?: approval,
+        updated_input?: {
+        }
+      }
+    )[],
+    type: approval
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+

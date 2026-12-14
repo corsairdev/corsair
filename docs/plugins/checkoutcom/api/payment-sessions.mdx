@@ -1,0 +1,1275 @@
+---
+title: "Checkout.com API: Payment Sessions"
+sidebarTitle: "Payment Sessions"
+description: "Checkout.com API reference for Payment Sessions: 3 `checkoutcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Checkout.com API reference](/plugins/checkoutcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`paymentSessions.create`
+
+Creates a payment session. The values you provide in the request will be used to determine the payment methods available to Flow. Some payment methods may require you to provide specific values for certain fields. Refer to our documentation for more information. You must supply the unmodified response body when you initialize Flow.
+
+**Risk:** `write`
+
+```ts
+await corsair.checkoutcom.api.paymentSessions.create({
+	amount: 6540,
+	currency: 'USD',
+	reference: 'ORD-5023-4E89',
+	billing: {
+		address: { country: 'GB' },
+	},
+	processing_channel_id: 'pc_ovo75iz4hdyudnx6tu74mum3fq',
+	success_url: 'https://example.com/payments/success',
+	failure_url: 'https://example.com/payments/failure',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number` | Yes | The payment amount. Provide a value of `0` to perform a card verification. The amount must be provided in the minor currency unit. |
+| `currency` | `string` | Yes | The three-letter ISO currency code. |
+| `payment_type` | `Regular \| Recurring \| MOTO \| Installment \| Unscheduled` | No | Must be specified for card-not-present (CNP) payments. For example, a recurring mail order / telephone order (MOTO) payment. |
+| `authorization_type` | `Final \| Estimated` | No | The authorization type. |
+| `billing` | `object` | Yes | — |
+| `billing_descriptor` | `object` | No | — |
+| `reference` | `string` | No | A reference you can use to identify the payment. For example, an order number. For Amex payments, this must be at most 30 characters. For Benefit payments, the reference must be a unique alphanumeric value. For iDEAL payments, the reference is required and must be an alphanumeric value with a 35-character limit. |
+| `description` | `string` | No | A description for the payment. |
+| `customer` | `object` | No | — |
+| `shipping` | `object` | No | — |
+| `recipient` | `object` | No | — |
+| `processing` | `object` | No | — |
+| `instruction` | `object` | No | Details about the payment instruction. |
+| `processing_channel_id` | `string` | No | The processing channel to use for the payment. |
+| `items` | `object[]` | No | The line items in the order. |
+| `amount_allocations` | `object[]` | No | The sub-entities that the payment is being processed on behalf of. |
+| `risk` | `object` | No | Configures the risk assessment performed during payment processing. |
+| `display_name` | `string` | No | The merchant's display name. |
+| `success_url` | `string` | Yes | Overrides the default success redirect URL configured on your account, for payment methods that require a redirect. |
+| `failure_url` | `string` | Yes | Overrides the default failure redirect URL configured on your account, for payment methods that require a redirect. |
+| `metadata` | `object` | No | — |
+| `locale` | `ar \| da-DK \| de-DE \| el \| en-GB \| es-ES \| fi-FI \| fil-PH \| fr-FR \| hi-IN \| id-ID \| it-IT \| ja-JP \| ko-KR \| ms-MY \| nb-NO \| nl-NL \| pt-PT \| sv-SE \| th-TH \| vi-VN \| zh-CN \| zh-HK \| zh-TW` | No | Creates a translated version of the page in the specified language. |
+| `3ds` | `object` | No | — |
+| `sender` | `object` | No | The sender of the payment. |
+| `capture` | `boolean` | No | Specifies whether to capture the payment, if applicable. |
+| `capture_on` | `string` | No | A timestamp specifying when to capture the payment, as an ISO 8601 code. If a value is provided, `capture` is automatically set to `true`. |
+| `payment_plan` | `object` | No | — |
+| `expires_on` | `string` | No | A timestamp specifying when the `PaymentSession` should expire, as an ISO 8601 code. If no value is provided, expiry is set to 24 hours after the `PaymentSession` is created. You cannot set the session expiry to more than 60 days after the `PaymentSession` is created. |
+| `enabled_payment_methods` | `(alipay_cn \| alipay_hk \| alma \| applepay \| bancontact \| benefit \| bizum \| blik \| card \| dana \| eps \| gcash \| googlepay \| ideal \| kakaopay \| klarna \| knet \| mbway \| mobilepay \| multibanco \| octopus \| p24 \| paynow \| paypal \| plaid \| qpay \| sepa \| stcpay \| stored_card \| swish \| tabby \| tamara \| tng \| truemoney \| twint \| vipps \| wechatpay)[]` | No | Specifies which payment method options to present to the customer. The values in this field override any equivalent values in `disabled_payment_methods`. |
+| `disabled_payment_methods` | `(alipay_cn \| alipay_hk \| alma \| applepay \| bancontact \| benefit \| bizum \| blik \| card \| dana \| eps \| gcash \| googlepay \| ideal \| kakaopay \| klarna \| knet \| mbway \| mobilepay \| multibanco \| octopus \| p24 \| paynow \| paypal \| plaid \| qpay \| sepa \| stcpay \| stored_card \| swish \| tabby \| tamara \| tng \| truemoney \| twint \| vipps \| wechatpay)[]` | No | Specifies which payment method options to not present to the customer. If you specify the same payment method in this field and in `enabled_payment_methods`, the `disabled_payment_methods` value will be overridden. Any payment method options not explicitly specified in this field will be presented to the customer by default. |
+| `payment_method_configuration` | `object` | No | — |
+| `customer_retry` | `object` | No | Configuration for asynchronous retries. |
+| `ip_address` | `string` | No | The Customers IP address. Only IPv4 and IPv6 addresses are accepted. |
+
+<AccordionGroup>
+<Accordion title="billing full type">
+
+```text
+{
+  address: {
+    address_line1?: string,
+    address_line2?: string,
+    city?: string,
+    state?: string,
+    zip?: string,
+    country?: string
+  },
+  phone?: {
+    country_code?: string,
+    number?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="billing_descriptor full type">
+
+```text
+{
+  name: string,
+  city: string,
+  reference?: string
+}
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  email?: string,
+  name?: string,
+  id?: string,
+  phone?: {
+    country_code?: string,
+    number?: string
+  },
+  tax_number?: string,
+  summary?: {
+    registration_date?: string,
+    first_transaction_date?: string,
+    last_payment_date?: string,
+    total_order_count?: number,
+    last_payment_amount?: number,
+    is_premium_customer?: boolean,
+    is_returning_customer?: boolean,
+    lifetime_value?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="shipping full type">
+
+```text
+{
+  address?: {
+    address_line1?: string,
+    address_line2?: string,
+    city?: string,
+    state?: string,
+    zip?: string,
+    country?: string
+  },
+  phone?: {
+    country_code?: string,
+    number?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="recipient full type">
+
+```text
+{
+  dob?: string,
+  account_number?: string,
+  address?: {
+    address_line1?: string,
+    address_line2?: string,
+    city?: string,
+    state?: string,
+    zip?: string,
+    country?: string
+  },
+  first_name?: string,
+  last_name?: string
+}
+```
+</Accordion>
+
+<Accordion title="processing full type">
+
+```text
+{
+  aft?: boolean,
+  discount_amount?: number,
+  shipping_amount?: number,
+  tax_amount?: number,
+  invoice_id?: string,
+  brand_name?: string,
+  locale?: string,
+  partner_customer_risk_data?: {
+    key?: string,
+    value?: string
+  },
+  custom_payment_method_ids?: string[],
+  airline_data?: {
+    ticket?: {
+      number?: string,
+      issue_date?: string,
+      issuing_carrier_code?: string,
+      travel_package_indicator?: string,
+      travel_agency_name?: string,
+      travel_agency_code?: string
+    },
+    passenger?: {
+      first_name?: string,
+      last_name?: string,
+      date_of_birth?: string,
+      address?: {
+        country?: string
+      }
+    }[] | {
+      first_name?: string,
+      last_name?: string,
+      date_of_birth?: string,
+      address?: {
+        country?: string
+      }
+    },
+    flight_leg_details?: {
+      flight_number?: string,
+      carrier_code?: string,
+      class_of_travelling?: string,
+      departure_airport?: string,
+      departure_date?: string,
+      departure_time?: string,
+      arrival_airport?: string,
+      stop_over_code?: string,
+      fare_basis_code?: string
+    }[]
+  }[],
+  accommodation_data?: {
+    name?: string,
+    booking_reference?: string,
+    check_in_date?: string,
+    check_out_date?: string,
+    address?: {
+      address_line1?: string,
+      zip?: string
+    },
+    state?: string,
+    country?: string,
+    city?: string,
+    number_of_rooms?: number,
+    guests?: {
+      first_name?: string,
+      last_name?: string,
+      date_of_birth?: string
+    }[],
+    room?: {
+      rate?: string,
+      number_of_nights_at_room_rate?: string
+    }[]
+  }[],
+  order_id?: string,
+  surcharge_amount?: number,
+  duty_amount?: number,
+  shipping_tax_amount?: number,
+  affiliate_id?: string,
+  affiliate_url?: string,
+  purchase_country?: string,
+  merchant_initiated_reason?: Delayed_charge | Resubmission | No_show | Reauthorization,
+  campaign_id?: number,
+  original_order_amount?: number,
+  receipt_id?: string,
+  merchant_callback_url?: string,
+  line_of_business?: string,
+  pan_preference?: fpan | dpan,
+  provision_network_token?: boolean,
+  reconciliation_id?: string,
+  aggregator?: {
+    sub_merchant_id?: string,
+    aggregator_id_visa?: string,
+    aggregator_id_mc?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="instruction full type">
+
+```text
+{
+  purpose?: donations | education | emergency_need | expatriation | family_support | financial_services | gifts | income | insurance | investment | it_services | leisure | loan_payment | medical_treatment | other | pension | royalties | savings | travel_and_tourism
+}
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  reference?: string,
+  commodity_code?: string,
+  unit_of_measure?: string,
+  total_amount?: number,
+  tax_amount?: number,
+  discount_amount?: number,
+  url?: string,
+  image_url?: string,
+  name: string,
+  quantity: number,
+  unit_price: number
+}[]
+```
+</Accordion>
+
+<Accordion title="amount_allocations full type">
+
+```text
+{
+  id: string,
+  amount: number,
+  reference?: string,
+  commission?: {
+    amount?: number,
+    percentage?: number
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="risk full type">
+
+```text
+{
+  enabled: boolean
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="3ds full type">
+
+```text
+{
+  enabled: false,
+  challenge_indicator?: no_preference | no_challenge_requested | challenge_requested | challenge_requested_mandate,
+  allow_upgrade?: boolean,
+  exemption?: low_value | trusted_listing | trusted_listing_prompt | transaction_risk_assessment | 3ds_outage | sca_delegation | out_of_sca_scope | low_risk_program | recurring_operation | data_share | other
+} | {
+  enabled: true,
+  challenge_indicator?: no_preference | no_challenge_requested | challenge_requested | challenge_requested_mandate,
+  attempt_n3d?: boolean,
+  exemption?: low_value | trusted_listing | trusted_listing_prompt | transaction_risk_assessment | data_share,
+  account_info?: {
+    purchase_count?: number,
+    account_age?: no_account | created_during_transaction | less_than_thirty_days | thirty_to_sixty_days | more_than_sixty_days,
+    add_card_attempts?: number,
+    shipping_address_age?: this_transaction | less_than_thirty_days | thirty_to_sixty_days | more_than_sixty_days,
+    account_name_matches_shipping_name?: boolean,
+    suspicious_account_activity?: boolean,
+    transactions_today?: number,
+    authentication_method?: no_authentication | own_credentials | federated_id | issuer_credentials | third_party_authentication | fido,
+    cardholder_account_age_indicator?: no_account | this_transaction | less_than_thirty_days | thirty_to_sixty_days | more_than_sixty_days,
+    account_change?: string,
+    account_change_indicator?: this_transaction | less_than_thirty_days | thirty_to_sixty_days | more_than_sixty_days,
+    account_date?: string,
+    account_password_change?: string,
+    account_password_change_indicator?: no_change | this_transaction | less_than_thirty_days | thirty_to_sixty_days | more_than_sixty_days,
+    transactions_per_year?: number,
+    payment_account_age?: string,
+    shipping_address_usage?: string,
+    account_type?: not_applicable | credit | debit,
+    account_id?: string
+  }
+} | {
+  enabled: true,
+  eci: string,
+  cryptogram: string,
+  xid: string,
+  version: string,
+  exemption?: low_value | secure_corporate_payment | trusted_listing | transaction_risk_assessment | 3ds_outage | sca_delegation | out_of_sca_scope | other | low_risk_program | recurring_operation
+}
+```
+</Accordion>
+
+<Accordion title="sender full type">
+
+```text
+{
+  type: individual & individual,
+  reference?: string,
+  first_name: string,
+  last_name: string,
+  dob?: string,
+  date_of_birth?: string,
+  address?: {
+    address_line1?: string,
+    address_line2?: string,
+    city?: string,
+    state?: string,
+    zip?: string,
+    country?: string
+  },
+  identification?: {
+    type?: passport | driving_licence | national_id,
+    number?: string,
+    issuing_country?: string
+  }
+} | {
+  type: corporate & corporate,
+  reference?: string,
+  company_name: string,
+  address?: {
+    address_line1?: string,
+    address_line2?: string,
+    city?: string,
+    state?: string,
+    zip?: string,
+    country?: string
+  }
+} | {
+  type: instrument & instrument,
+  reference?: string
+}
+```
+</Accordion>
+
+<Accordion title="payment_plan full type">
+
+```text
+{
+  amount_variability?: Fixed | Variable,
+  days_between_payments?: number,
+  total_number_of_payments?: number,
+  current_payment_number?: number,
+  expiry?: string,
+  name?: string,
+  start_date?: string,
+  amount?: number
+}
+```
+</Accordion>
+
+<Accordion title="payment_method_configuration full type">
+
+```text
+{
+  applepay?: {
+    store_payment_details?: disabled | enabled,
+    account_holder?: {
+    },
+    total_type?: pending | final
+  },
+  card?: {
+    store_payment_details?: disabled | enabled | collect_consent,
+    account_holder?: {
+    }
+  },
+  googlepay?: {
+    store_payment_details?: disabled | enabled,
+    account_holder?: {
+    },
+    total_price_status?: estimated | final
+  },
+  stored_card?: {
+    customer_id?: string,
+    instrument_ids?: string[],
+    default_instrument_id?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="customer_retry full type">
+
+```text
+{
+  max_attempts: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The Payment Sessions unique identifier |
+| `payment_session_token` | `string \| null` | No | A unique token representing the payment session, which you must provide when you initialize [Flow](https://www.checkout.com/docs/payments/accept-payments/accept-a-payment-on-your-website/get-started-with-flow#Step_2:_Initialize_and_mount_Flow_). Do not log or store this value. |
+| `payment_session_secret` | `string \| null` | No | The secret used by Flow to authenticate payment session requests. Do not log or store this value. |
+| `_links` | `object \| null` | No | The links related to the Payment Session. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createWithPayment
+
+`paymentSessions.createWithPayment`
+
+Create a payment session and submit a payment attempt for it. The values you provide in the request will be used to determine the payment methods available to Flow. Some payment methods may require you to provide specific values for certain fields. Refer to our documentation for more information. This request works with the advanced Flow integration, where you do not need to create a payment session for initializing Flow. You must send the unmodified response body as the response of the handleSubmit callback. Creates a Flow payment session and takes the payment in one call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkoutcom.api.paymentSessions.createWithPayment({
+	session_data: '^h1rx^NrFG_vb_cMPu1G5xg',
+	amount: 6540,
+	currency: 'USD',
+	reference: 'ORD-5023-4E89',
+	billing: {
+		address: { country: 'GB' },
+	},
+	processing_channel_id: 'pc_ovo75iz4hdyudnx6tu74mum3fq',
+	success_url: 'https://example.com/payments/success',
+	failure_url: 'https://example.com/payments/failure',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_data` | `string` | Yes | A unique token representing the additional customer data captured by Flow, as received from the handleSubmit callback. Do not log or store this value. |
+| `amount` | `number` | Yes | The payment amount. Provide a value of `0` to perform a card verification. The amount must be provided in the minor currency unit. |
+| `currency` | `string` | Yes | The three-letter ISO currency code. |
+| `payment_type` | `Regular \| Recurring \| MOTO \| Installment \| Unscheduled` | No | Must be specified for card-not-present (CNP) payments. For example, a recurring mail order / telephone order (MOTO) payment. |
+| `authorization_type` | `Final \| Estimated` | No | The authorization type. |
+| `billing` | `object` | Yes | — |
+| `billing_descriptor` | `object` | No | — |
+| `reference` | `string` | No | A reference you can use to identify the payment. For example, an order number. For Amex payments, this must be at most 30 characters. For Benefit payments, the reference must be a unique alphanumeric value. For iDEAL payments, the reference is required and must be an alphanumeric value with a 35-character limit. |
+| `description` | `string` | No | A description for the payment. |
+| `customer` | `object` | No | — |
+| `shipping` | `object` | No | — |
+| `recipient` | `object` | No | — |
+| `processing` | `object` | No | — |
+| `instruction` | `object` | No | Details about the payment instruction. |
+| `processing_channel_id` | `string` | No | The processing channel to use for the payment. |
+| `items` | `object[]` | No | The line items in the order. |
+| `amount_allocations` | `object[]` | No | The sub-entities that the payment is being processed on behalf of. |
+| `risk` | `object` | No | Configures the risk assessment performed during payment processing. |
+| `display_name` | `string` | No | The merchant's display name. |
+| `success_url` | `string` | Yes | Overrides the default success redirect URL configured on your account, for payment methods that require a redirect. |
+| `failure_url` | `string` | Yes | Overrides the default failure redirect URL configured on your account, for payment methods that require a redirect. |
+| `metadata` | `object` | No | — |
+| `locale` | `ar \| da-DK \| de-DE \| el \| en-GB \| es-ES \| fi-FI \| fil-PH \| fr-FR \| hi-IN \| id-ID \| it-IT \| ja-JP \| ko-KR \| ms-MY \| nb-NO \| nl-NL \| pt-PT \| sv-SE \| th-TH \| vi-VN \| zh-CN \| zh-HK \| zh-TW` | No | Creates a translated version of the page in the specified language. |
+| `3ds` | `object` | No | — |
+| `sender` | `object` | No | The sender of the payment. |
+| `capture` | `boolean` | No | Specifies whether to capture the payment, if applicable. |
+| `capture_on` | `string` | No | A timestamp specifying when to capture the payment, as an ISO 8601 code. If a value is provided, `capture` is automatically set to `true`. |
+| `payment_plan` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="billing full type">
+
+```text
+{
+  address: {
+    address_line1?: string,
+    address_line2?: string,
+    city?: string,
+    state?: string,
+    zip?: string,
+    country?: string
+  },
+  phone?: {
+    country_code?: string,
+    number?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="billing_descriptor full type">
+
+```text
+{
+  name: string,
+  city: string,
+  reference?: string
+}
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  email?: string,
+  name?: string,
+  id?: string,
+  phone?: {
+    country_code?: string,
+    number?: string
+  },
+  tax_number?: string,
+  summary?: {
+    registration_date?: string,
+    first_transaction_date?: string,
+    last_payment_date?: string,
+    total_order_count?: number,
+    last_payment_amount?: number,
+    is_premium_customer?: boolean,
+    is_returning_customer?: boolean,
+    lifetime_value?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="shipping full type">
+
+```text
+{
+  address?: {
+    address_line1?: string,
+    address_line2?: string,
+    city?: string,
+    state?: string,
+    zip?: string,
+    country?: string
+  },
+  phone?: {
+    country_code?: string,
+    number?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="recipient full type">
+
+```text
+{
+  dob?: string,
+  account_number?: string,
+  address?: {
+    address_line1?: string,
+    address_line2?: string,
+    city?: string,
+    state?: string,
+    zip?: string,
+    country?: string
+  },
+  first_name?: string,
+  last_name?: string
+}
+```
+</Accordion>
+
+<Accordion title="processing full type">
+
+```text
+{
+  aft?: boolean,
+  discount_amount?: number,
+  shipping_amount?: number,
+  tax_amount?: number,
+  invoice_id?: string,
+  brand_name?: string,
+  locale?: string,
+  partner_customer_risk_data?: {
+    key?: string,
+    value?: string
+  },
+  custom_payment_method_ids?: string[],
+  airline_data?: {
+    ticket?: {
+      number?: string,
+      issue_date?: string,
+      issuing_carrier_code?: string,
+      travel_package_indicator?: string,
+      travel_agency_name?: string,
+      travel_agency_code?: string
+    },
+    passenger?: {
+      first_name?: string,
+      last_name?: string,
+      date_of_birth?: string,
+      address?: {
+        country?: string
+      }
+    }[] | {
+      first_name?: string,
+      last_name?: string,
+      date_of_birth?: string,
+      address?: {
+        country?: string
+      }
+    },
+    flight_leg_details?: {
+      flight_number?: string,
+      carrier_code?: string,
+      class_of_travelling?: string,
+      departure_airport?: string,
+      departure_date?: string,
+      departure_time?: string,
+      arrival_airport?: string,
+      stop_over_code?: string,
+      fare_basis_code?: string
+    }[]
+  }[],
+  accommodation_data?: {
+    name?: string,
+    booking_reference?: string,
+    check_in_date?: string,
+    check_out_date?: string,
+    address?: {
+      address_line1?: string,
+      zip?: string
+    },
+    state?: string,
+    country?: string,
+    city?: string,
+    number_of_rooms?: number,
+    guests?: {
+      first_name?: string,
+      last_name?: string,
+      date_of_birth?: string
+    }[],
+    room?: {
+      rate?: string,
+      number_of_nights_at_room_rate?: string
+    }[]
+  }[],
+  order_id?: string,
+  surcharge_amount?: number,
+  duty_amount?: number,
+  shipping_tax_amount?: number,
+  affiliate_id?: string,
+  affiliate_url?: string,
+  purchase_country?: string,
+  merchant_initiated_reason?: Delayed_charge | Resubmission | No_show | Reauthorization,
+  campaign_id?: number,
+  original_order_amount?: number,
+  receipt_id?: string,
+  merchant_callback_url?: string,
+  line_of_business?: string,
+  pan_preference?: fpan | dpan,
+  provision_network_token?: boolean,
+  reconciliation_id?: string,
+  aggregator?: {
+    sub_merchant_id?: string,
+    aggregator_id_visa?: string,
+    aggregator_id_mc?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="instruction full type">
+
+```text
+{
+  purpose?: donations | education | emergency_need | expatriation | family_support | financial_services | gifts | income | insurance | investment | it_services | leisure | loan_payment | medical_treatment | other | pension | royalties | savings | travel_and_tourism
+}
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  reference?: string,
+  commodity_code?: string,
+  unit_of_measure?: string,
+  total_amount?: number,
+  tax_amount?: number,
+  discount_amount?: number,
+  url?: string,
+  image_url?: string,
+  name: string,
+  quantity: number,
+  unit_price: number
+}[]
+```
+</Accordion>
+
+<Accordion title="amount_allocations full type">
+
+```text
+{
+  id: string,
+  amount: number,
+  reference?: string,
+  commission?: {
+    amount?: number,
+    percentage?: number
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="risk full type">
+
+```text
+{
+  enabled: boolean
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="3ds full type">
+
+```text
+{
+  enabled: false,
+  challenge_indicator?: no_preference | no_challenge_requested | challenge_requested | challenge_requested_mandate,
+  allow_upgrade?: boolean,
+  exemption?: low_value | trusted_listing | trusted_listing_prompt | transaction_risk_assessment | 3ds_outage | sca_delegation | out_of_sca_scope | low_risk_program | recurring_operation | data_share | other
+} | {
+  enabled: true,
+  challenge_indicator?: no_preference | no_challenge_requested | challenge_requested | challenge_requested_mandate,
+  attempt_n3d?: boolean,
+  exemption?: low_value | trusted_listing | trusted_listing_prompt | transaction_risk_assessment | data_share,
+  account_info?: {
+    purchase_count?: number,
+    account_age?: no_account | created_during_transaction | less_than_thirty_days | thirty_to_sixty_days | more_than_sixty_days,
+    add_card_attempts?: number,
+    shipping_address_age?: this_transaction | less_than_thirty_days | thirty_to_sixty_days | more_than_sixty_days,
+    account_name_matches_shipping_name?: boolean,
+    suspicious_account_activity?: boolean,
+    transactions_today?: number,
+    authentication_method?: no_authentication | own_credentials | federated_id | issuer_credentials | third_party_authentication | fido,
+    cardholder_account_age_indicator?: no_account | this_transaction | less_than_thirty_days | thirty_to_sixty_days | more_than_sixty_days,
+    account_change?: string,
+    account_change_indicator?: this_transaction | less_than_thirty_days | thirty_to_sixty_days | more_than_sixty_days,
+    account_date?: string,
+    account_password_change?: string,
+    account_password_change_indicator?: no_change | this_transaction | less_than_thirty_days | thirty_to_sixty_days | more_than_sixty_days,
+    transactions_per_year?: number,
+    payment_account_age?: string,
+    shipping_address_usage?: string,
+    account_type?: not_applicable | credit | debit,
+    account_id?: string
+  }
+} | {
+  enabled: true,
+  eci: string,
+  cryptogram: string,
+  xid: string,
+  version: string,
+  exemption?: low_value | secure_corporate_payment | trusted_listing | transaction_risk_assessment | 3ds_outage | sca_delegation | out_of_sca_scope | other | low_risk_program | recurring_operation
+}
+```
+</Accordion>
+
+<Accordion title="sender full type">
+
+```text
+{
+  type: individual & individual,
+  reference?: string,
+  first_name: string,
+  last_name: string,
+  dob?: string,
+  date_of_birth?: string,
+  address?: {
+    address_line1?: string,
+    address_line2?: string,
+    city?: string,
+    state?: string,
+    zip?: string,
+    country?: string
+  },
+  identification?: {
+    type?: passport | driving_licence | national_id,
+    number?: string,
+    issuing_country?: string
+  }
+} | {
+  type: corporate & corporate,
+  reference?: string,
+  company_name: string,
+  address?: {
+    address_line1?: string,
+    address_line2?: string,
+    city?: string,
+    state?: string,
+    zip?: string,
+    country?: string
+  }
+} | {
+  type: instrument & instrument,
+  reference?: string
+}
+```
+</Accordion>
+
+<Accordion title="payment_plan full type">
+
+```text
+{
+  amount_variability?: Fixed | Variable,
+  days_between_payments?: number,
+  total_number_of_payments?: number,
+  current_payment_number?: number,
+  expiry?: string,
+  name?: string,
+  start_date?: string,
+  amount?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  type?: string | null,
+  payment_session_id?: string | null,
+  payment_session_secret?: string | null
+} | {
+  id?: string | null,
+  status?: string | null,
+  type?: string | null,
+  decline_reason?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## submit
+
+`paymentSessions.submit`
+
+Submit a payment attempt for a payment session. This request works with the Flow handleSubmit callback, where you can perform a customized payment submission. You must send the unmodified response body as the response of the `handleSubmit` callback. Submits a Flow payment session with the card or wallet data the customer entered; it takes the payment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkoutcom.api.paymentSessions.submit({ id: 'ps_2Un6Xb0VH5n7hRkjFi4Pp4JdP8Y', session_data: '^h1rx^NrFG_vb_cMPu1G5xg', amount: 6540 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Payment Sessions unique identifier |
+| `session_data` | `string` | Yes | A unique token representing the additional customer data captured by Flow, as received from the handleSubmit callback. Do not log or store this value. |
+| `amount` | `number` | No | The payment amount. Provide a value of `0` to perform a card verification. The amount must be provided in the minor currency unit. |
+| `currency` | `string` | No | The three-letter ISO currency code. |
+| `billing` | `object` | No | — |
+| `success_url` | `string` | No | Overrides the default success redirect URL configured on your account, for payment methods that require a redirect. |
+| `failure_url` | `string` | No | Overrides the default failure redirect URL configured on your account, for payment methods that require a redirect. |
+| `payment_type` | `Regular \| Recurring \| MOTO \| Installment \| Unscheduled` | No | Must be specified for card-not-present (CNP) payments. For example, a recurring mail order / telephone order (MOTO) payment. |
+| `billing_descriptor` | `object` | No | — |
+| `reference` | `string` | No | A reference you can use to identify the payment. For example, an order number. For Amex payments, this must be at most 30 characters. For Benefit payments, the reference must be a unique alphanumeric value. For iDEAL payments, the reference is required and must be an alphanumeric value with a 35-character limit. |
+| `customer` | `object` | No | The customer's details. |
+| `shipping` | `object` | No | — |
+| `items` | `object[]` | No | The line items in the order. |
+| `amount_allocations` | `object[]` | No | The sub-entities that the payment is being processed on behalf of. |
+| `3ds` | `object` | No | — |
+| `ip_address` | `string` | No | The Customer's IP address. Only IPv4 and IPv6 addresses are accepted. |
+| `payment_method_configuration` | `object` | No | — |
+| `recipient` | `object` | No | — |
+| `instruction` | `object` | No | Details about the payment instruction. |
+| `processing_channel_id` | `string` | No | The processing channel to use for the payment. |
+| `metadata` | `object` | No | — |
+| `sender` | `object` | No | The sender of the payment. |
+| `capture` | `boolean` | No | Specifies whether to capture the payment, if applicable. |
+| `capture_on` | `string` | No | A timestamp specifying when to capture the payment, as an ISO 8601 code. If a value is provided, `capture` is automatically set to `true`. |
+| `processing` | `object` | No | Use the processing object to influence or override the data sent during card processing |
+
+<AccordionGroup>
+<Accordion title="billing full type">
+
+```text
+{
+  address: {
+    address_line1?: string,
+    address_line2?: string,
+    city?: string,
+    state?: string,
+    zip?: string,
+    country?: string
+  },
+  phone?: {
+    country_code?: string,
+    number?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="billing_descriptor full type">
+
+```text
+{
+  name: string,
+  city: string,
+  reference?: string
+}
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  email?: string,
+  name?: string,
+  id?: string,
+  phone?: {
+    country_code?: string,
+    number?: string
+  },
+  tax_number?: string,
+  summary?: {
+    registration_date?: string,
+    first_transaction_date?: string,
+    last_payment_date?: string,
+    total_order_count?: number,
+    last_payment_amount?: number,
+    is_premium_customer?: boolean,
+    is_returning_customer?: boolean,
+    lifetime_value?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="shipping full type">
+
+```text
+{
+  address?: {
+    address_line1?: string,
+    address_line2?: string,
+    city?: string,
+    state?: string,
+    zip?: string,
+    country?: string
+  },
+  phone?: {
+    country_code?: string,
+    number?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  reference?: string,
+  commodity_code?: string,
+  unit_of_measure?: string,
+  total_amount?: number,
+  tax_amount?: number,
+  discount_amount?: number,
+  url?: string,
+  image_url?: string,
+  name: string,
+  quantity: number,
+  unit_price: number
+}[]
+```
+</Accordion>
+
+<Accordion title="amount_allocations full type">
+
+```text
+{
+  id: string,
+  amount: number,
+  reference?: string,
+  commission?: {
+    amount?: number,
+    percentage?: number
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="3ds full type">
+
+```text
+{
+  enabled: false,
+  challenge_indicator?: no_preference | no_challenge_requested | challenge_requested | challenge_requested_mandate,
+  allow_upgrade?: boolean,
+  exemption?: low_value | trusted_listing | trusted_listing_prompt | transaction_risk_assessment | 3ds_outage | sca_delegation | out_of_sca_scope | low_risk_program | recurring_operation | data_share | other
+} | {
+  enabled: true,
+  challenge_indicator?: no_preference | no_challenge_requested | challenge_requested | challenge_requested_mandate,
+  attempt_n3d?: boolean,
+  exemption?: low_value | trusted_listing | trusted_listing_prompt | transaction_risk_assessment | data_share,
+  account_info?: {
+    purchase_count?: number,
+    account_age?: no_account | created_during_transaction | less_than_thirty_days | thirty_to_sixty_days | more_than_sixty_days,
+    add_card_attempts?: number,
+    shipping_address_age?: this_transaction | less_than_thirty_days | thirty_to_sixty_days | more_than_sixty_days,
+    account_name_matches_shipping_name?: boolean,
+    suspicious_account_activity?: boolean,
+    transactions_today?: number,
+    authentication_method?: no_authentication | own_credentials | federated_id | issuer_credentials | third_party_authentication | fido,
+    cardholder_account_age_indicator?: no_account | this_transaction | less_than_thirty_days | thirty_to_sixty_days | more_than_sixty_days,
+    account_change?: string,
+    account_change_indicator?: this_transaction | less_than_thirty_days | thirty_to_sixty_days | more_than_sixty_days,
+    account_date?: string,
+    account_password_change?: string,
+    account_password_change_indicator?: no_change | this_transaction | less_than_thirty_days | thirty_to_sixty_days | more_than_sixty_days,
+    transactions_per_year?: number,
+    payment_account_age?: string,
+    shipping_address_usage?: string,
+    account_type?: not_applicable | credit | debit,
+    account_id?: string
+  }
+} | {
+  enabled: true,
+  eci: string,
+  cryptogram: string,
+  xid: string,
+  version: string,
+  exemption?: low_value | secure_corporate_payment | trusted_listing | transaction_risk_assessment | 3ds_outage | sca_delegation | out_of_sca_scope | other | low_risk_program | recurring_operation
+}
+```
+</Accordion>
+
+<Accordion title="payment_method_configuration full type">
+
+```text
+{
+  applepay?: {
+    store_payment_details?: disabled | enabled
+  },
+  card?: {
+    store_payment_details?: disabled | enabled | collect_consent
+  },
+  googlepay?: {
+    store_payment_details?: disabled | enabled
+  }
+}
+```
+</Accordion>
+
+<Accordion title="recipient full type">
+
+```text
+{
+  dob?: string,
+  account_number?: string,
+  address?: {
+    address_line1?: string,
+    address_line2?: string,
+    city?: string,
+    state?: string,
+    zip?: string,
+    country?: string
+  },
+  first_name?: string,
+  last_name?: string
+}
+```
+</Accordion>
+
+<Accordion title="instruction full type">
+
+```text
+{
+  purpose?: donations | education | emergency_need | expatriation | family_support | financial_services | gifts | income | insurance | investment | it_services | leisure | loan_payment | medical_treatment | other | pension | royalties | savings | travel_and_tourism
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="sender full type">
+
+```text
+{
+  type: individual & individual,
+  reference?: string,
+  first_name: string,
+  last_name: string,
+  dob?: string,
+  date_of_birth?: string,
+  address?: {
+    address_line1?: string,
+    address_line2?: string,
+    city?: string,
+    state?: string,
+    zip?: string,
+    country?: string
+  },
+  identification?: {
+    type?: passport | driving_licence | national_id,
+    number?: string,
+    issuing_country?: string
+  }
+} | {
+  type: corporate & corporate,
+  reference?: string,
+  company_name: string,
+  address?: {
+    address_line1?: string,
+    address_line2?: string,
+    city?: string,
+    state?: string,
+    zip?: string,
+    country?: string
+  }
+} | {
+  type: instrument & instrument,
+  reference?: string
+}
+```
+</Accordion>
+
+<Accordion title="processing full type">
+
+```text
+{
+  pan_preference?: fpan | dpan,
+  provision_network_token?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  type?: string | null
+} | {
+  id?: string | null,
+  status?: string | null,
+  type?: string | null,
+  decline_reason?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

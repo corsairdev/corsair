@@ -1,0 +1,221 @@
+---
+title: "InstaBox API: Operations"
+sidebarTitle: "Operations"
+description: "InstaBox API reference for Operations: 1 `instabox.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [InstaBox API reference](/plugins/instabox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`operations.get`
+
+Get an operation (the progress of a sandbox change)
+
+**Risk:** `read`
+
+```ts
+await corsair.instabox.api.operations.get({ id: 'm_k3m7q2abx5wr4hj6zpcnfa2etd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Operation ID (`op_…`). |
+| `wait` | `string` | No | Long-poll for up to this long: a duration such as `25s` or `500ms`, or whole seconds (`25`). Capped at 30s; absent or `0` answers at once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `forkInherited` | `boolean \| null` | No | On the answer to `POST /v1/machines/{id}/fork`: the control host that took it keeps the source's delete deadline, idle auto-suspend, max run and metadata, and takes `autoSuspendAfterSeconds` and `maxRunMinutes`. Absent: a host from before that (during a rolling control deploy), which gave the fork its defaults with only the request's `metadata` and `deleteAfterSeconds`; set the idle auto-suspend and max run with `PATCH /v1/machines/{id}`. |
+| `id` | `string \| null` | No | — |
+| `machine` | `object \| null` | No | The sandbox as it is when `GET /v1/operations/{id}` is read. Included when the operation `succeeded`, the sandbox still exists, and the caller may read sandboxes (`machines:read` for API keys). Later operations can change it; it is not a record of the state at completion. Absent otherwise, and from older servers. |
+| `machineId` | `string \| null` | No | — |
+| `phase` | `string \| null` | No | Free text progress, e.g. scheduling, booting, waiting_ready, snapshotting. |
+| `scheduledAt` | `string \| null` | No | The stop or delete of a macOS sandbox inside its Mac lease's minimum is not done now but at this time (the sandbox's `archiveAt` or `deleteAt`); the operation is `succeeded`. |
+| `state` | `string \| null` | No | `succeeded` and `failed` are terminal. |
+| `trigger` | `string \| null` | No | Set when instabox started the operation itself: `idle` (paused when idle), `max_run` (maximum continuous runtime), `memory_pressure` (paused, its processes kept, because the host it ran on was running out of memory; the next use wakes it, as after `idle`), `request` (wake on use), `wake` (POST /v1/machines/&#123;id&#125;/wake), `timeout`, `archive`, `delete_at` (the sandbox's `deleteAt` passed), `drain` (maintenance by an admin), `user_delete` (an admin deleted the owner), `user_disable` (an admin disabled the owner), `admin` (an admin stopped or paused the sandbox), `admin_delete` (an admin deleted the sandbox), `credit` (its free-tier org used up the month's included usage), `spend_cap`, `downgrade`, `subscription_ended`, `payment_method` (its free workspace has no card on file), `members` (its free workspace has more members than the free plan allows), `early_allowance_ended` (paused because the account's early free-sandbox allowance ended and it has more free sandboxes than the free plan runs), `abuse_pool` (paused because the sandbox tried to connect to a blocked destination on the egress blocklist, such as a crypto-mining pool; a DNS lookup of a listed domain never suspends) or `abuse_cpu` (paused by the CPU abuse detector: a restricted account's sandbox ran flat out for an hour with no memory use, no public port, nobody using it and a connection to a mining port) or `abuse_scan` (paused by the flow detector: a restricted account's sandbox swept one port across many hosts, scanned many ports of one host or brute-forced a login port). Absent: a client request. |
+| `twin` | `object \| null` | No | On the answer to a half-size macOS create that opened a Mac: the second sandbox the create made on it (a Mac runs two sandboxes of half its size). |
+| `type` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  at?: string | null,
+  code?: string | null,
+  docs?: string | null,
+  docs_url?: string | null,
+  hint?: string | null,
+  message?: string | null,
+  operationId?: string | null | null,
+  reason?: string | null,
+  requestId?: string | null,
+  requiredScopes?: string[] | null,
+  retryAfterSeconds?: number | null,
+  retryable?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="machine full type">
+
+```text
+{
+  abuseLock?: {
+    appeal?: string | null,
+    at?: string | null,
+    coreShare?: number | null,
+    count?: number | null,
+    dst?: string | null,
+    explanation?: string | null,
+    kind?: string | null,
+    pool?: string | null,
+    port?: number | null,
+    process?: string | null,
+    what?: string | null
+  } | null,
+  archiveAt?: string | null | null,
+  autoSuspendAfterSeconds?: number | null | null,
+  autoSuspendedAt?: string | null,
+  cooldownReason?: string | null,
+  cooldownUntil?: string | null | null,
+  createdAt?: string | null,
+  createdByApp?: {
+    id?: string | null,
+    logo?: string | null,
+    name?: string | null,
+    publisher?: string | null,
+    verified?: boolean | null
+  } | null,
+  deleteAt?: string | null | null,
+  desiredState?: string | null,
+  earlyAllowanceEnded?: boolean | null,
+  envNames?: string[] | null,
+  free?: boolean | null,
+  guestUser?: string | null,
+  id?: string | null,
+  image?: {
+    id?: string | null
+  } | null,
+  lastError?: {
+    at?: string | null,
+    code?: string | null,
+    docs?: string | null,
+    docs_url?: string | null,
+    hint?: string | null,
+    message?: string | null,
+    operationId?: string | null | null,
+    reason?: string | null,
+    requestId?: string | null,
+    requiredScopes?: string[] | null,
+    retryAfterSeconds?: number | null,
+    retryable?: boolean | null
+  } | null,
+  lastOom?: {
+    anonRssBytes?: number | null,
+    at?: string | null,
+    cgroup?: boolean | null,
+    pid?: number | null,
+    process?: string | null,
+    rssBytes?: number | null,
+    uid?: number | null
+  } | null,
+  lease?: {
+    chargeUntil?: string | null,
+    hourUSD?: number | null,
+    id?: number | null,
+    startedAt?: string | null
+  } | null,
+  maxRunMinutes?: number | null,
+  metadata?: Record<string, string> | null,
+  name?: string | null,
+  networkPolicy?: {
+    allowCidrs?: string[] | null,
+    allowDomains?: string[] | null,
+    outbound?: string | null
+  } | null,
+  oomKills?: number | null,
+  operationId?: string | null | null,
+  orgId?: string | null,
+  queue?: {
+    autoLease?: boolean | null,
+    cancelling?: boolean | null,
+    enqueuedAt?: string | null,
+    expiresAt?: string | null,
+    gpuType?: string | null,
+    gpus?: number | null,
+    id?: string | null,
+    kind?: string | null,
+    offerExpiresAt?: string | null,
+    pool?: string | null,
+    position?: number | null,
+    state?: string | null
+  } | null,
+  readyAt?: string | null,
+  revision?: number | null,
+  runStartedAt?: string | null | null,
+  runtime?: {
+    hostLastSeenAt?: string | null,
+    hostUnreachable?: boolean | null,
+    processesPreserved?: boolean | null,
+    ready?: boolean | null
+  } | null,
+  snapshot?: {
+    id?: string | null
+  } | null,
+  spec?: {
+    gpuType?: string | null,
+    gpus?: number | null,
+    memMiB?: number | null,
+    persistentDiskGiB?: number | null,
+    rootDiskGiB?: number | null,
+    vcpus?: number | null
+  } | null,
+  state?: string | null,
+  storage?: {
+    mountPath?: string | null,
+    persistent?: boolean | null,
+    sizeGiB?: number | null,
+    snapshotSeq?: number | null,
+    synced?: boolean | null
+  } | null,
+  suspendable?: boolean | null,
+  template?: {
+    digest?: string | null,
+    id?: string | null,
+    kernel?: string | null,
+    version?: string | null
+  } | null,
+  updatedAt?: string | null,
+  vault?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="twin full type">
+
+```text
+{
+  machineId?: string | null,
+  name?: string | null,
+  operationId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

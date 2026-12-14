@@ -1,0 +1,389 @@
+---
+title: "QuickBooks Time API: Reports"
+sidebarTitle: "Reports"
+description: "QuickBooks Time API reference for Reports: 6 `tsheets.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [QuickBooks Time API reference](/plugins/tsheets/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## currentTotals
+
+`reports.currentTotals`
+
+Retrieves a snapshot report for the current totals (shift and day) along with additional information provided for those who are currently on the clock.
+
+**Risk:** `read`
+
+```ts
+await corsair.tsheets.api.reports.currentTotals({
+	data: { on_the_clock: 'both' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_ids?: string,
+  group_ids?: string,
+  on_the_clock?: yes | no | both,
+  page?: number,
+  limit?: number,
+  order_by?: string,
+  order_desc?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: Record<string, any> | null,
+  more?: boolean | null,
+  supplemental_data?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## payroll
+
+`reports.payroll`
+
+Retrieves a payroll report associated with a timeframe, with filters to narrow down the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.tsheets.api.reports.payroll({
+	data: { start_date: '2018-03-02', end_date: '2018-03-15', advanced_overtime: 'no' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  start_date: string,
+  end_date: string,
+  user_ids?: string,
+  group_ids?: string,
+  include_zero_time?: yes | no,
+  advanced_overtime?: yes | no
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: Record<string, any> | null,
+  more?: boolean | null,
+  supplemental_data?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## payrollByJobcode
+
+`reports.payrollByJobcode`
+
+Retrieves a payroll report, broken down by jobcode, with filters to narrow down the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.tsheets.api.reports.payrollByJobcode({
+	data: {
+		user_ids: '15790,76108,76124',
+		start_date: '2018-03-12',
+		end_date: '2018-03-18',
+		advanced_overtime: 'no',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  start_date: string,
+  end_date: string,
+  user_ids?: string,
+  group_ids?: string,
+  advanced_overtime?: yes | no
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: Record<string, any> | null,
+  more?: boolean | null,
+  supplemental_data?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## project
+
+`reports.project`
+
+Retrieves a project report, with filters to narrow down the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.tsheets.api.reports.project({
+	data: {
+		start_date: '2018-03-02',
+		end_date: '2018-03-15',
+		customfielditems: {
+			44: ['jeidh', 'Customer2'],
+		},
+		jobcode_ids: ['4647114', '128934', '120981'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  start_date: string,
+  end_date: string,
+  user_ids?: string,
+  group_ids?: string,
+  jobcode_ids?: string | string[],
+  jobcode_type?: string,
+  customfielditems?: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: Record<string, any> | null,
+  more?: boolean | null,
+  supplemental_data?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## projectEstimate
+
+`reports.projectEstimate`
+
+Retrieves a project estimate report, with filters to narrow down the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.tsheets.api.reports.projectEstimate({
+	data: {
+		project_ids: [1],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  project_ids?: number[],
+  parent_jobcode_id?: number,
+  jobcode_ids?: number[],
+  statuses?: string[],
+  page?: number,
+  limit?: number,
+  active?: yes | no | both,
+  supplemental_data?: yes | no,
+  results_as_array?: yes | no,
+  sort_by?: string,
+  search?: Record<string, any>,
+  has_time_tracked?: yes | no,
+  time_tracked_start_date?: string,
+  time_tracked_end_date?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: Record<string, any> | Record<string, any>[] | null,
+  more?: boolean | null,
+  supplemental_data?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## projectEstimateDetail
+
+`reports.projectEstimateDetail`
+
+Retrieves a project estimate detail report, with filters to narrow down the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.tsheets.api.reports.projectEstimateDetail({
+	data: { project_id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  project_id: number,
+  supplemental_data?: yes | no,
+  results_as_array?: yes | no
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: Record<string, any> | Record<string, any>[] | null,
+  more?: boolean | null,
+  supplemental_data?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

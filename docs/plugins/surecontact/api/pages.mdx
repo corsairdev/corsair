@@ -1,0 +1,390 @@
+---
+title: "SureContact API: Pages"
+sidebarTitle: "Pages"
+description: "SureContact API reference for Pages: 5 `surecontact.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SureContact API reference](/plugins/surecontact/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`pages.create`
+
+Create a new landing page as a draft. Optionally initialise it from an existing template. &gt; Tip — building `design_json` programmatically? &gt; Use the SureContact Claude Skills (https://surecontact.com/skills/) to generate a complete, &gt; valid `design_json` payload from a plain-text description. The skill produces ready-to-use &gt; JSON that you can pass directly to this endpoint without touching the visual builder.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surecontact.api.pages.create({ name: 'Summer Sale' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the landing page. Max 255 characters. |
+| `description` | `string \| null` | No | A short description of the page. Max 1000 characters. |
+| `design_json` | `object \| null` | No | The page builder design JSON. Use the [SureContact Skills](https://surecontact.com/skills/) to generate this automatically. |
+| `template_uuid` | `string \| null` | No | UUID of a page template to initialise from. |
+
+<AccordionGroup>
+<Accordion title="design_json full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null,
+  data?: {
+    uuid?: string | null,
+    name?: string | null,
+    slug?: string | null | null,
+    description?: string | null,
+    design_json?: {
+    } | null,
+    status?: {
+      value?: string | null,
+      label?: string | null,
+      color?: string | null,
+      icon?: string | null
+    } | null,
+    is_password_protected?: boolean | null,
+    seo?: {
+      title?: string | null | null,
+      description?: string | null | null,
+      og_image?: string | null | null,
+      og_title?: string | null | null,
+      og_description?: string | null | null,
+      canonical_url?: string | null | null,
+      no_index?: boolean | null
+    } | null,
+    tracking?: {
+      gtm_id?: string | null | null,
+      pixel_id?: string | null | null
+    } | null,
+    thumbnail?: string | null | null,
+    custom_domain?: string | null | null,
+    published_at?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    urls?: {
+      public?: string | null | null
+    } | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`pages.delete`
+
+Soft-delete a landing page. The page is removed from the workspace and its public URL is unpublished. This operation removes the selected record or association.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surecontact.api.pages.delete({ page_uuid: '27c90e68-9fc1-40ff-8a1e-096d609fbeb8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_uuid` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null,
+  data?: string | null | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`pages.get`
+
+Retrieve a single landing page including its full design JSON.
+
+**Risk:** `read`
+
+```ts
+await corsair.surecontact.api.pages.get({ page_uuid: '27c90e68-9fc1-40ff-8a1e-096d609fbeb8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_uuid` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null,
+  data?: {
+    uuid?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    description?: string | null,
+    design_json?: {
+    } | null,
+    status?: {
+      value?: string | null,
+      label?: string | null,
+      color?: string | null,
+      icon?: string | null
+    } | null,
+    is_password_protected?: boolean | null,
+    seo?: {
+      title?: string | null,
+      description?: string | null | null,
+      og_image?: string | null | null,
+      og_title?: string | null | null,
+      og_description?: string | null | null,
+      canonical_url?: string | null | null,
+      no_index?: boolean | null
+    } | null,
+    tracking?: {
+      gtm_id?: string | null | null,
+      pixel_id?: string | null | null
+    } | null,
+    thumbnail?: string | null | null,
+    custom_domain?: string | null | null,
+    published_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    urls?: {
+      public?: string | null
+    } | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`pages.list`
+
+Get all landing pages for the current workspace with optional filtering and sorting.
+
+**Risk:** `read`
+
+```ts
+await corsair.surecontact.api.pages.list({
+	status: 'published',
+	sort_by: 'created_at',
+	sort_order: 'desc',
+	per_page: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Search pages by name. |
+| `status` | `string` | No | Filter by status: draft, published, scheduled, archived. |
+| `sort_by` | `string` | No | Sort field. Allowed: name, created_at, updated_at, status. |
+| `sort_order` | `string` | No | Sort direction: asc or desc. Default: desc. |
+| `per_page` | `number` | No | Number of items per page (1–100). Default: 15. |
+| `page` | `number` | No | Page number. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null,
+  data?: {
+    uuid?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    description?: string | null,
+    status?: {
+      value?: string | null,
+      label?: string | null,
+      color?: string | null,
+      icon?: string | null
+    } | null,
+    is_password_protected?: boolean | null,
+    thumbnail?: string | null,
+    custom_domain?: string | null | null,
+    published_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    urls?: {
+      public?: string | null
+    } | null
+  }[] | null,
+  meta?: {
+    current_page?: number | null,
+    per_page?: number | null,
+    total?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`pages.update`
+
+Update an existing landing page. All fields are optional — only supplied fields are updated. &gt; Tip — building `design_json` programmatically? &gt; Use the SureContact Claude Skills (https://surecontact.com/skills/) to generate a complete, &gt; valid `design_json` payload from a plain-text description. The skill produces ready-to-use &gt; JSON that you can pass directly to this endpoint without touching the visual builder.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surecontact.api.pages.update({ page_uuid: '27c90e68-9fc1-40ff-8a1e-096d609fbeb8', name: 'Summer Sale 2026', description: 'Updated summer promo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_uuid` | `string` | Yes | — |
+| `name` | `string` | No | The name of the page. Max 255 characters. |
+| `description` | `string \| null` | No | A short description of the page. Max 1000 characters. |
+| `design_json` | `object \| null` | No | The page builder design JSON. Use the [SureContact Skills](https://surecontact.com/skills/) to generate this automatically. |
+| `seo_title` | `string \| null` | No | SEO title. Max 70 characters. |
+| `seo_description` | `string \| null` | No | SEO meta description. Max 170 characters. |
+| `og_image` | `string \| null` | No | URL for the Open Graph image. |
+| `og_title` | `string \| null` | No | Open Graph title. Max 70 characters. |
+| `og_description` | `string \| null` | No | Open Graph description. Max 200 characters. |
+| `canonical_url` | `string \| null` | No | Canonical URL. |
+| `no_index` | `boolean` | No | Exclude page from search engine indexing. |
+| `gtm_id` | `string \| null` | No | Google Tag Manager container ID (format: GTM-XXXXXXX). |
+| `pixel_id` | `string \| null` | No | Meta Pixel ID (up to 32 digits). |
+| `thumbnail` | `string \| null` | No | URL for the page thumbnail image. |
+
+<AccordionGroup>
+<Accordion title="design_json full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null,
+  data?: {
+    uuid?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    description?: string | null,
+    design_json?: {
+    } | null,
+    status?: {
+      value?: string | null,
+      label?: string | null,
+      color?: string | null,
+      icon?: string | null
+    } | null,
+    is_password_protected?: boolean | null,
+    seo?: {
+      title?: string | null,
+      description?: string | null,
+      og_image?: string | null | null,
+      og_title?: string | null | null,
+      og_description?: string | null | null,
+      canonical_url?: string | null | null,
+      no_index?: boolean | null
+    } | null,
+    tracking?: {
+      gtm_id?: string | null | null,
+      pixel_id?: string | null | null
+    } | null,
+    thumbnail?: string | null | null,
+    custom_domain?: string | null | null,
+    published_at?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    urls?: {
+      public?: string | null | null
+    } | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

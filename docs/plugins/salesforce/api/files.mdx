@@ -1,0 +1,164 @@
+---
+title: "Salesforce API: Files"
+sidebarTitle: "Files"
+description: "Salesforce API reference for Files: 5 `salesforce.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Salesforce API reference](/plugins/salesforce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteFile
+
+`files.deleteFile`
+
+Delete file permanently
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.salesforce.api.files.deleteFile({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## getFileContent
+
+`files.getFileContent`
+
+Get a file's content, named by its title. On Corsair up to about 700 KB comes back inline as content and a larger file comes back as fileId, a Files id; without a host that keeps files the content comes back inline as base64 up to 100 MB, or contentOmitted beyond it.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesforce.api.files.getFileContent({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+| `content` | `string` | No | The file, base64-encoded. Missing when contentOmitted is set, or when a host kept a file too large to return inline (fileId). |
+
+
+
+---
+
+## getFileInformation
+
+`files.getFileInformation`
+
+Get file metadata information
+
+**Risk:** `read`
+
+```ts
+await corsair.salesforce.api.files.getFileInformation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileId` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## getFileShares
+
+`files.getFileShares`
+
+Get file shares information
+
+**Risk:** `read`
+
+```ts
+await corsair.salesforce.api.files.getFileShares({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shares` | `Record<string, any>[]` | Yes | — |
+
+
+
+---
+
+## uploadFile
+
+`files.uploadFile`
+
+Upload a file to Salesforce Files
+
+**Risk:** `write`
+
+```ts
+await corsair.salesforce.api.files.uploadFile({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `versionData` | `string` | Yes | — |
+| `pathOnClient` | `string` | No | — |
+| `firstPublishLocationId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `success` | `boolean` | No | — |
+
+
+
+---
+

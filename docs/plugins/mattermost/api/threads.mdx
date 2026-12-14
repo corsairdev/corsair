@@ -1,0 +1,401 @@
+---
+title: "Mattermost API: Threads"
+sidebarTitle: "Threads"
+description: "Mattermost API reference for Threads: 7 `mattermost.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mattermost API reference](/plugins/mattermost/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getUserThread
+
+`threads.getUserThread`
+
+Get a thread __Minimum server version__: 5.29.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.threads.getUserThread({ user_id: 'hawos4dqtby53pd64o4a4cmeoo', team_id: 'hawos4dqtby53pd64o4a4cmeoo', thread_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The ID of the user. This can also be "me" which will point to the current user. |
+| `team_id` | `string` | Yes | The ID of the team in which the thread is. |
+| `thread_id` | `string` | Yes | The ID of the thread to follow |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## listUserThreads
+
+`threads.listUserThreads`
+
+Get all threads that user is following __Minimum server version__: 5.29.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.threads.listUserThreads({ user_id: 'hawos4dqtby53pd64o4a4cmeoo', team_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The ID of the user. This can also be "me" which will point to the current user. |
+| `team_id` | `string` | Yes | The ID of the team in which the thread is. |
+| `since` | `number` | No | Since filters the threads based on their LastUpdateAt timestamp. |
+| `deleted` | `boolean` | No | Deleted will specify that even deleted threads should be returned (For mobile sync). |
+| `extended` | `boolean` | No | Extended will enrich the response with participant details. |
+| `page` | `number` | No | Page specifies which part of the results to return, by per_page. |
+| `per_page` | `number` | No | — |
+| `totalsOnly` | `boolean` | No | Setting this to true will only return the total counts. |
+| `threadsOnly` | `boolean` | No | Setting this to true will only return threads. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  total?: number | null,
+  threads?: {
+    id?: string | null,
+    reply_count?: number | null,
+    last_reply_at?: number | null,
+    last_viewed_at?: number | null,
+    participants?: {
+      id?: string | null,
+      create_at?: number | null,
+      update_at?: number | null,
+      delete_at?: number | null,
+      username?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      nickname?: string | null,
+      email?: string | null,
+      email_verified?: boolean | null,
+      auth_service?: string | null,
+      roles?: string | null,
+      locale?: string | null,
+      notify_props?: {
+        email?: string | null,
+        push?: string | null,
+        desktop?: string | null,
+        desktop_sound?: string | null,
+        mention_keys?: string | null,
+        channel?: string | null,
+        first_name?: string | null,
+        auto_responder_message?: string | null,
+        push_threads?: string | null,
+        comments?: string | null,
+        desktop_threads?: string | null,
+        email_threads?: string | null
+      } | null,
+      props?: {
+      } | null,
+      last_password_update?: number | null,
+      last_picture_update?: number | null,
+      failed_attempts?: number | null,
+      mfa_active?: boolean | null,
+      timezone?: {
+        useAutomaticTimezone?: string | null,
+        manualTimezone?: string | null,
+        automaticTimezone?: string | null
+      } | null,
+      terms_of_service_id?: string | null,
+      terms_of_service_create_at?: number | null
+    }[] | null,
+    post?: {
+      id?: string | null,
+      create_at?: number | null,
+      update_at?: number | null,
+      delete_at?: number | null,
+      edit_at?: number | null,
+      user_id?: string | null,
+      channel_id?: string | null,
+      root_id?: string | null,
+      original_id?: string | null,
+      message?: string | null,
+      type?: string | null,
+      props?: {
+      } | null,
+      hashtag?: string | null,
+      file_ids?: string[] | null,
+      pending_post_id?: string | null,
+      metadata?: {
+        embeds?: {
+          type?: string | null,
+          url?: string | null,
+          data?: {
+          } | null
+        }[] | null,
+        emojis?: {
+          id?: string | null,
+          creator_id?: string | null,
+          name?: string | null,
+          create_at?: number | null,
+          update_at?: number | null,
+          delete_at?: number | null
+        }[] | null,
+        files?: {
+          id?: string | null,
+          user_id?: string | null,
+          post_id?: string | null,
+          create_at?: number | null,
+          update_at?: number | null,
+          delete_at?: number | null,
+          name?: string | null,
+          extension?: string | null,
+          size?: number | null,
+          mime_type?: string | null,
+          width?: number | null,
+          height?: number | null,
+          has_preview_image?: boolean | null
+        }[] | null,
+        images?: {
+        } | null,
+        reactions?: {
+          user_id?: string | null,
+          post_id?: string | null,
+          emoji_name?: string | null,
+          create_at?: number | null
+        }[] | null,
+        priority?: {
+          priority?: string | null,
+          requested_ack?: boolean | null,
+          persistent_notifications?: boolean | null
+        } | null,
+        acknowledgements?: {
+          user_id?: string | null,
+          post_id?: string | null,
+          acknowledged_at?: number | null
+        }[] | null,
+        property_values?: {
+          id?: string | null,
+          target_id?: string | null,
+          target_type?: string | null,
+          group_id?: string | null,
+          field_id?: string | null,
+          value?: any | null,
+          create_at?: number | null,
+          update_at?: number | null,
+          delete_at?: number | null,
+          created_by?: string | null,
+          updated_by?: string | null
+        }[] | null,
+        property_values_unavailable?: boolean | null
+      } | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setThreadUnreadByPostId
+
+`threads.setThreadUnreadByPostId`
+
+Mark a thread that user is following as unread __Minimum server version__: 6.7.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.threads.setThreadUnreadByPostId({
+	user_id: 'hawos4dqtby53pd64o4a4cmeoo',
+	team_id: 'hawos4dqtby53pd64o4a4cmeoo',
+	thread_id: 'hawos4dqtby53pd64o4a4cmeoo',
+	post_id: 'hawos4dqtby53pd64o4a4cmeoo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The ID of the user. This can also be "me" which will point to the current user. |
+| `team_id` | `string` | Yes | The ID of the team in which the thread is. |
+| `thread_id` | `string` | Yes | The ID of the thread to update |
+| `post_id` | `string` | Yes | The ID of a post belonging to the thread to mark as unread. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## startFollowingThread
+
+`threads.startFollowingThread`
+
+Start following a thread __Minimum server version__: 5.29.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.threads.startFollowingThread({ user_id: 'hawos4dqtby53pd64o4a4cmeoo', team_id: 'hawos4dqtby53pd64o4a4cmeoo', thread_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The ID of the user. This can also be "me" which will point to the current user. |
+| `team_id` | `string` | Yes | The ID of the team in which the thread is. |
+| `thread_id` | `string` | Yes | The ID of the thread to follow |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## stopFollowingThread
+
+`threads.stopFollowingThread`
+
+Stop following a thread __Minimum server version__: 5.29.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mattermost.api.threads.stopFollowingThread({ user_id: 'hawos4dqtby53pd64o4a4cmeoo', team_id: 'hawos4dqtby53pd64o4a4cmeoo', thread_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The ID of the user. This can also be "me" which will point to the current user. |
+| `team_id` | `string` | Yes | The ID of the team in which the thread is. |
+| `thread_id` | `string` | Yes | The ID of the thread to update |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## updateReadForUser
+
+`threads.updateReadForUser`
+
+Mark all threads that user is following as read __Minimum server version__: 5.29.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.threads.updateReadForUser({ user_id: 'hawos4dqtby53pd64o4a4cmeoo', team_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The ID of the user. This can also be "me" which will point to the current user. |
+| `team_id` | `string` | Yes | The ID of the team in which the thread is. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## updateThreadReadForUser
+
+`threads.updateThreadReadForUser`
+
+Mark a thread that user is following as read __Minimum server version__: 5.29.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.threads.updateThreadReadForUser({
+	user_id: 'hawos4dqtby53pd64o4a4cmeoo',
+	team_id: 'hawos4dqtby53pd64o4a4cmeoo',
+	thread_id: 'hawos4dqtby53pd64o4a4cmeoo',
+	timestamp: 'volunteer',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The ID of the user. This can also be "me" which will point to the current user. |
+| `team_id` | `string` | Yes | The ID of the team in which the thread is. |
+| `thread_id` | `string` | Yes | The ID of the thread to update |
+| `timestamp` | `string` | Yes | The timestamp to which the thread's "last read" state will be reset. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---

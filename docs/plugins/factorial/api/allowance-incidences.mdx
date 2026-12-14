@@ -1,0 +1,290 @@
+---
+title: "Factorial API: Allowance Incidences"
+sidebarTitle: "Allowance Incidences"
+description: "Factorial API reference for Allowance Incidences: 5 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`allowanceIncidences.create`
+
+Creates an allowance incidence, also known as an Allowance Adjustment in the Employee Time off Page. They are hours or days added or subtracted from the time off allowance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.allowanceIncidences.create({
+	employee_id: '6',
+	timeoff_allowance_id: '1',
+	days_in_cents: 100,
+	description: 'Working on a bank holiday a different day',
+	effective_on: '2024-01-05',
+	target_balance: 'accrued',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id` | `string` | Yes | Employee Id |
+| `timeoff_allowance_id` | `string` | Yes | Allowance Id |
+| `days_in_cents` | `number` | Yes | How many units multiplied by 100 do you want to add/substract. Can be positive or negative |
+| `description` | `string` | No | A free text field to add a description to the incidence |
+| `effective_on` | `string` | Yes | When does the incidence take effect. This is related to the allowance cycle. |
+| `target_balance` | `available \| accrued` | Yes | Which counter does the incidence affect. Can be "accrued" or "available" |
+| `_skip_notifications` | `boolean` | No | When set to true, it prevents notifications being sent to employee when this incidence is created |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  employee_id?: string | null,
+  description?: string | null,
+  days_in_cents?: number | null,
+  timeoff_allowance_id?: string | null,
+  effective_on?: string | null,
+  target_balance?: string | null,
+  created_at?: number | null,
+  updated_at?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`allowanceIncidences.delete`
+
+Deletes an allowance incidence.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.factorial.api.allowanceIncidences.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  employee_id?: string | null,
+  description?: string | null,
+  days_in_cents?: number | null,
+  timeoff_allowance_id?: string | null,
+  effective_on?: string | null,
+  target_balance?: string | null,
+  created_at?: number | null,
+  updated_at?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`allowanceIncidences.get`
+
+Reads a single Allowance incidence.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.allowanceIncidences.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  employee_id?: string | null,
+  description?: string | null,
+  days_in_cents?: number | null,
+  timeoff_allowance_id?: string | null,
+  effective_on?: string | null,
+  target_balance?: string | null,
+  created_at?: number | null,
+  updated_at?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`allowanceIncidences.list`
+
+Reads all Allowance incidences. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.allowanceIncidences.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | — |
+| `employee_ids` | `string[]` | No | — |
+| `timeoff_allowance_ids` | `string[]` | No | — |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    employee_id?: string | null,
+    description?: string | null,
+    days_in_cents?: number | null,
+    timeoff_allowance_id?: string | null,
+    effective_on?: string | null,
+    target_balance?: string | null,
+    created_at?: number | null,
+    updated_at?: number | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`allowanceIncidences.update`
+
+Updates an allowance incidence.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.allowanceIncidences.update({
+	id: '1',
+	days_in_cents: 100,
+	timeoff_allowance_id: '1',
+	description: 'Working on a bank holiday a different day',
+	effective_on: '2024-01-05',
+	target_balance: 'accrued',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `days_in_cents` | `number` | No | How many units multiplied by 100 do you want to add/substract. Can be positive or negative |
+| `timeoff_allowance_id` | `string` | No | Allowance Id |
+| `description` | `string` | No | A free text field to add a description to the incidence |
+| `effective_on` | `string` | No | When does the incidence take effect. This is related to the allowance cycle. |
+| `target_balance` | `available \| accrued` | No | Which counter does the incidence affect. Can be "accrued" or "available" |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  employee_id?: string | null,
+  description?: string | null,
+  days_in_cents?: number | null,
+  timeoff_allowance_id?: string | null,
+  effective_on?: string | null,
+  target_balance?: string | null,
+  created_at?: number | null,
+  updated_at?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

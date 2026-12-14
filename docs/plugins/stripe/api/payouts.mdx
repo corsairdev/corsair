@@ -1,0 +1,862 @@
+---
+title: "Stripe API: Payouts"
+sidebarTitle: "Payouts"
+description: "Stripe API reference for Payouts: 6 `stripe.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Stripe API reference](/plugins/stripe/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`payouts.cancel`
+
+Cancel a payout. You can cancel a previously created payout if its status is pending. Stripe refunds the funds to your available balance. You can’t cancel automatic Stripe payouts.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.stripe.api.payouts.cancel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payout` | `string` | Yes | Unique identifier for the object. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number \| null` | No | The amount (in cents (or local equivalent)) that transfers to your bank account or debit card. |
+| `application_fee` | `string \| object \| null` | No | The application fee (if any) for the payout. [See the Connect documentation](https://docs.stripe.com/connect/instant-payouts#monetization-and-fees) for details. |
+| `application_fee_amount` | `number \| null \| null` | No | The amount of the application fee (if any) requested for the payout. [See the Connect documentation](https://docs.stripe.com/connect/instant-payouts#monetization-and-fees) for details. |
+| `arrival_date` | `number \| null` | No | Date that you can expect the payout to arrive in the bank. This factors in delays to account for weekends or bank holidays. |
+| `automatic` | `boolean \| null` | No | Returns `true` if the payout is created by an [automated payout schedule](https://docs.stripe.com/payouts#payout-schedule) and `false` if it's [requested manually](https://stripe.com/docs/payouts#manual-payouts). |
+| `balance_transaction` | `string \| object \| null` | No | ID of the balance transaction that describes the impact of this payout on your account balance. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `description` | `string \| null \| null` | No | An arbitrary string attached to the object. Often useful for displaying to users. |
+| `destination` | `string \| object \| null` | No | ID of the bank account or card the payout is sent to. |
+| `failure_balance_transaction` | `string \| object \| null` | No | If the payout fails or cancels, this is the ID of the balance transaction that reverses the initial balance transaction and returns the funds from the failed payout back in your balance. |
+| `failure_code` | `string \| null \| null` | No | Error code that provides a reason for a payout failure, if available. |
+| `failure_message` | `string \| null \| null` | No | Message that provides the reason for a payout failure, if available. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `method` | `string \| null` | No | The method used to send this payout, which can be `standard` or `instant`. `instant` is supported for payouts to debit cards and bank accounts in certain countries. Learn more about [bank support for Instant Payouts](https://stripe.com/docs/payouts/instant-payouts-banks). |
+| `object` | `payout \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `original_payout` | `string \| object \| null` | No | If the payout reverses another, this is the ID of the original payout. |
+| `payout_method` | `string \| null \| null` | No | ID of the v2 FinancialAccount the funds are sent to. |
+| `reconciliation_status` | `completed \| in_progress \| not_applicable \| string \| null` | No | If `completed`, you can use the [Balance Transactions API](https://docs.stripe.com/api/balance_transactions/list#balance_transaction_list-payout) to list all balance transactions that are paid out in this payout. |
+| `reversed_by` | `string \| object \| null` | No | If the payout reverses, this is the ID of the payout that reverses this payout. |
+| `source_type` | `string \| null` | No | The source balance this payout came from, which can be one of the following: `card`, `fpx`, or `bank_account`. |
+| `statement_descriptor` | `string \| null \| null` | No | Extra information about a payout that displays on the user's bank statement. |
+| `status` | `string \| null` | No | Current status of the payout: `paid`, `pending`, `in_transit`, `canceled` or `failed`. A payout is `pending` until it's submitted to the bank, when it becomes `in_transit`. The status changes to `paid` if the transaction succeeds, or to `failed` or `canceled` (within 5 business days). Some payouts that fail might initially show as `paid`, then change to `failed`. |
+| `trace_id` | `object \| null` | No | A value that generates from the beneficiary's bank that allows users to track payouts with their bank. Banks might call this a "reference number" or something similar. |
+| `type` | `bank_account \| card \| string \| null` | No | Can be `bank_account` or `card`. |
+
+<AccordionGroup>
+<Accordion title="application_fee full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="balance_transaction full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="destination full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="failure_balance_transaction full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="original_payout full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="reversed_by full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="trace_id full type">
+
+```text
+{
+  status?: string | null,
+  value?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`payouts.create`
+
+Create a payout. To send funds to your own bank account, create a new payout object. Your Stripe balance must cover the payout amount. If it doesn’t, you receive an “Insufficient Funds” error.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.stripe.api.payouts.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number` | Yes | A positive integer in cents representing how much to pay out. |
+| `currency` | `string` | Yes | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `description` | `string` | No | An arbitrary string attached to the object. Often useful for displaying to users. |
+| `destination` | `string` | No | The ID of a bank account or a card to send the payout to. If you don't provide a destination, we use the default external account for the specified currency. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `metadata` | `object` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. Individual keys can be unset by posting an empty value to them. All keys can be unset by posting an empty value to `metadata`. |
+| `method` | `instant \| standard` | No | The method used to send this payout, which is `standard` or `instant`. We support `instant` for payouts to debit cards and bank accounts in certain countries. Learn more about [bank support for Instant Payouts](https://stripe.com/docs/payouts/instant-payouts-banks). |
+| `payout_method` | `string` | No | The ID of a v2 FinancialAccount to send funds to. |
+| `source_type` | `bank_account \| card \| fpx` | No | The balance type of your Stripe balance to draw this payout from. Balances for different payment sources are kept separately. You can find the amounts with the Balances API. One of `bank_account`, `card`, or `fpx`. |
+| `statement_descriptor` | `string` | No | A string that displays on the recipient's bank or card statement (up to 22 characters). A `statement_descriptor` that's longer than 22 characters return an error. Most banks truncate this information and display it inconsistently. Some banks might not display it at all. For US ACH payouts, this maps to the ACH Company Entry Description field, which the NACHA standard limits to 10 characters. Stripe truncates descriptors longer than 10 characters for US ACH payouts. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number \| null` | No | The amount (in cents (or local equivalent)) that transfers to your bank account or debit card. |
+| `application_fee` | `string \| object \| null` | No | The application fee (if any) for the payout. [See the Connect documentation](https://docs.stripe.com/connect/instant-payouts#monetization-and-fees) for details. |
+| `application_fee_amount` | `number \| null \| null` | No | The amount of the application fee (if any) requested for the payout. [See the Connect documentation](https://docs.stripe.com/connect/instant-payouts#monetization-and-fees) for details. |
+| `arrival_date` | `number \| null` | No | Date that you can expect the payout to arrive in the bank. This factors in delays to account for weekends or bank holidays. |
+| `automatic` | `boolean \| null` | No | Returns `true` if the payout is created by an [automated payout schedule](https://docs.stripe.com/payouts#payout-schedule) and `false` if it's [requested manually](https://stripe.com/docs/payouts#manual-payouts). |
+| `balance_transaction` | `string \| object \| null` | No | ID of the balance transaction that describes the impact of this payout on your account balance. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `description` | `string \| null \| null` | No | An arbitrary string attached to the object. Often useful for displaying to users. |
+| `destination` | `string \| object \| null` | No | ID of the bank account or card the payout is sent to. |
+| `failure_balance_transaction` | `string \| object \| null` | No | If the payout fails or cancels, this is the ID of the balance transaction that reverses the initial balance transaction and returns the funds from the failed payout back in your balance. |
+| `failure_code` | `string \| null \| null` | No | Error code that provides a reason for a payout failure, if available. |
+| `failure_message` | `string \| null \| null` | No | Message that provides the reason for a payout failure, if available. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `method` | `string \| null` | No | The method used to send this payout, which can be `standard` or `instant`. `instant` is supported for payouts to debit cards and bank accounts in certain countries. Learn more about [bank support for Instant Payouts](https://stripe.com/docs/payouts/instant-payouts-banks). |
+| `object` | `payout \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `original_payout` | `string \| object \| null` | No | If the payout reverses another, this is the ID of the original payout. |
+| `payout_method` | `string \| null \| null` | No | ID of the v2 FinancialAccount the funds are sent to. |
+| `reconciliation_status` | `completed \| in_progress \| not_applicable \| string \| null` | No | If `completed`, you can use the [Balance Transactions API](https://docs.stripe.com/api/balance_transactions/list#balance_transaction_list-payout) to list all balance transactions that are paid out in this payout. |
+| `reversed_by` | `string \| object \| null` | No | If the payout reverses, this is the ID of the payout that reverses this payout. |
+| `source_type` | `string \| null` | No | The source balance this payout came from, which can be one of the following: `card`, `fpx`, or `bank_account`. |
+| `statement_descriptor` | `string \| null \| null` | No | Extra information about a payout that displays on the user's bank statement. |
+| `status` | `string \| null` | No | Current status of the payout: `paid`, `pending`, `in_transit`, `canceled` or `failed`. A payout is `pending` until it's submitted to the bank, when it becomes `in_transit`. The status changes to `paid` if the transaction succeeds, or to `failed` or `canceled` (within 5 business days). Some payouts that fail might initially show as `paid`, then change to `failed`. |
+| `trace_id` | `object \| null` | No | A value that generates from the beneficiary's bank that allows users to track payouts with their bank. Banks might call this a "reference number" or something similar. |
+| `type` | `bank_account \| card \| string \| null` | No | Can be `bank_account` or `card`. |
+
+<AccordionGroup>
+<Accordion title="application_fee full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="balance_transaction full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="destination full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="failure_balance_transaction full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="original_payout full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="reversed_by full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="trace_id full type">
+
+```text
+{
+  status?: string | null,
+  value?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`payouts.get`
+
+Retrieve a payout. Retrieves the details of an existing payout. Supply the unique payout ID from either a payout creation request or the payout list. Stripe returns the corresponding payout information.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.payouts.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `payout` | `string` | Yes | Unique identifier for the object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number \| null` | No | The amount (in cents (or local equivalent)) that transfers to your bank account or debit card. |
+| `application_fee` | `string \| object \| null` | No | The application fee (if any) for the payout. [See the Connect documentation](https://docs.stripe.com/connect/instant-payouts#monetization-and-fees) for details. |
+| `application_fee_amount` | `number \| null \| null` | No | The amount of the application fee (if any) requested for the payout. [See the Connect documentation](https://docs.stripe.com/connect/instant-payouts#monetization-and-fees) for details. |
+| `arrival_date` | `number \| null` | No | Date that you can expect the payout to arrive in the bank. This factors in delays to account for weekends or bank holidays. |
+| `automatic` | `boolean \| null` | No | Returns `true` if the payout is created by an [automated payout schedule](https://docs.stripe.com/payouts#payout-schedule) and `false` if it's [requested manually](https://stripe.com/docs/payouts#manual-payouts). |
+| `balance_transaction` | `string \| object \| null` | No | ID of the balance transaction that describes the impact of this payout on your account balance. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `description` | `string \| null \| null` | No | An arbitrary string attached to the object. Often useful for displaying to users. |
+| `destination` | `string \| object \| null` | No | ID of the bank account or card the payout is sent to. |
+| `failure_balance_transaction` | `string \| object \| null` | No | If the payout fails or cancels, this is the ID of the balance transaction that reverses the initial balance transaction and returns the funds from the failed payout back in your balance. |
+| `failure_code` | `string \| null \| null` | No | Error code that provides a reason for a payout failure, if available. |
+| `failure_message` | `string \| null \| null` | No | Message that provides the reason for a payout failure, if available. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `method` | `string \| null` | No | The method used to send this payout, which can be `standard` or `instant`. `instant` is supported for payouts to debit cards and bank accounts in certain countries. Learn more about [bank support for Instant Payouts](https://stripe.com/docs/payouts/instant-payouts-banks). |
+| `object` | `payout \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `original_payout` | `string \| object \| null` | No | If the payout reverses another, this is the ID of the original payout. |
+| `payout_method` | `string \| null \| null` | No | ID of the v2 FinancialAccount the funds are sent to. |
+| `reconciliation_status` | `completed \| in_progress \| not_applicable \| string \| null` | No | If `completed`, you can use the [Balance Transactions API](https://docs.stripe.com/api/balance_transactions/list#balance_transaction_list-payout) to list all balance transactions that are paid out in this payout. |
+| `reversed_by` | `string \| object \| null` | No | If the payout reverses, this is the ID of the payout that reverses this payout. |
+| `source_type` | `string \| null` | No | The source balance this payout came from, which can be one of the following: `card`, `fpx`, or `bank_account`. |
+| `statement_descriptor` | `string \| null \| null` | No | Extra information about a payout that displays on the user's bank statement. |
+| `status` | `string \| null` | No | Current status of the payout: `paid`, `pending`, `in_transit`, `canceled` or `failed`. A payout is `pending` until it's submitted to the bank, when it becomes `in_transit`. The status changes to `paid` if the transaction succeeds, or to `failed` or `canceled` (within 5 business days). Some payouts that fail might initially show as `paid`, then change to `failed`. |
+| `trace_id` | `object \| null` | No | A value that generates from the beneficiary's bank that allows users to track payouts with their bank. Banks might call this a "reference number" or something similar. |
+| `type` | `bank_account \| card \| string \| null` | No | Can be `bank_account` or `card`. |
+
+<AccordionGroup>
+<Accordion title="application_fee full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="balance_transaction full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="destination full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="failure_balance_transaction full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="original_payout full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="reversed_by full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="trace_id full type">
+
+```text
+{
+  status?: string | null,
+  value?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`payouts.list`
+
+List all payouts. Returns a list of existing payouts sent to third-party bank accounts or payouts that Stripe sent to you. The payouts return in sorted order, with the most recently created payouts appearing first.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.payouts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `arrival_date` | `object \| number` | No | Only return payouts that are expected to arrive during the given date interval. |
+| `created` | `object \| number` | No | Only return payouts that were created during the given date interval. |
+| `destination` | `string` | No | The ID of an external account - only return payouts sent to this external account. |
+| `ending_before` | `string` | No | A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `limit` | `number` | No | A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10. |
+| `starting_after` | `string` | No | A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with `obj_foo`, your subsequent call can include `starting_after=obj_foo` in order to fetch the next page of the list. |
+| `status` | `string` | No | Only return payouts that have the given status: `pending`, `paid`, `failed`, or `canceled`. |
+
+<AccordionGroup>
+<Accordion title="arrival_date full type">
+
+```text
+{
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number
+} | number
+```
+</Accordion>
+
+<Accordion title="created full type">
+
+```text
+{
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number
+} | number
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | True if this list has another page of items after this one that can be fetched. |
+| `object` | `list \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. Always has the value `list`. |
+| `url` | `string \| null` | No | The URL where this list can be accessed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    amount?: number | null,
+    application_fee?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    application_fee_amount?: number | null | null,
+    arrival_date?: number | null,
+    automatic?: boolean | null,
+    balance_transaction?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    created?: number | null,
+    currency?: string | null,
+    description?: string | null | null,
+    destination?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    failure_balance_transaction?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    failure_code?: string | null | null,
+    failure_message?: string | null | null,
+    id?: string | null,
+    livemode?: boolean | null,
+    metadata?: {
+    } | null | null,
+    method?: string | null,
+    object?: payout | string | null,
+    original_payout?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    payout_method?: string | null | null,
+    reconciliation_status?: completed | in_progress | not_applicable | string | null,
+    reversed_by?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    source_type?: string | null,
+    statement_descriptor?: string | null | null,
+    status?: string | null,
+    trace_id?: {
+      status?: string | null,
+      value?: string | null | null
+    } | null | null,
+    type?: bank_account | card | string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reverse
+
+`payouts.reverse`
+
+Reverse a payout. Reverses a payout by debiting the destination bank account. At this time, you can only reverse payouts for connected accounts to US and Canadian bank accounts. If the payout is manual and in the pending status, use /v1/payouts/:id/cancel instead.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.stripe.api.payouts.reverse({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payout` | `string` | Yes | Unique identifier for the object. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `metadata` | `object` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. Individual keys can be unset by posting an empty value to them. All keys can be unset by posting an empty value to `metadata`. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number \| null` | No | The amount (in cents (or local equivalent)) that transfers to your bank account or debit card. |
+| `application_fee` | `string \| object \| null` | No | The application fee (if any) for the payout. [See the Connect documentation](https://docs.stripe.com/connect/instant-payouts#monetization-and-fees) for details. |
+| `application_fee_amount` | `number \| null \| null` | No | The amount of the application fee (if any) requested for the payout. [See the Connect documentation](https://docs.stripe.com/connect/instant-payouts#monetization-and-fees) for details. |
+| `arrival_date` | `number \| null` | No | Date that you can expect the payout to arrive in the bank. This factors in delays to account for weekends or bank holidays. |
+| `automatic` | `boolean \| null` | No | Returns `true` if the payout is created by an [automated payout schedule](https://docs.stripe.com/payouts#payout-schedule) and `false` if it's [requested manually](https://stripe.com/docs/payouts#manual-payouts). |
+| `balance_transaction` | `string \| object \| null` | No | ID of the balance transaction that describes the impact of this payout on your account balance. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `description` | `string \| null \| null` | No | An arbitrary string attached to the object. Often useful for displaying to users. |
+| `destination` | `string \| object \| null` | No | ID of the bank account or card the payout is sent to. |
+| `failure_balance_transaction` | `string \| object \| null` | No | If the payout fails or cancels, this is the ID of the balance transaction that reverses the initial balance transaction and returns the funds from the failed payout back in your balance. |
+| `failure_code` | `string \| null \| null` | No | Error code that provides a reason for a payout failure, if available. |
+| `failure_message` | `string \| null \| null` | No | Message that provides the reason for a payout failure, if available. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `method` | `string \| null` | No | The method used to send this payout, which can be `standard` or `instant`. `instant` is supported for payouts to debit cards and bank accounts in certain countries. Learn more about [bank support for Instant Payouts](https://stripe.com/docs/payouts/instant-payouts-banks). |
+| `object` | `payout \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `original_payout` | `string \| object \| null` | No | If the payout reverses another, this is the ID of the original payout. |
+| `payout_method` | `string \| null \| null` | No | ID of the v2 FinancialAccount the funds are sent to. |
+| `reconciliation_status` | `completed \| in_progress \| not_applicable \| string \| null` | No | If `completed`, you can use the [Balance Transactions API](https://docs.stripe.com/api/balance_transactions/list#balance_transaction_list-payout) to list all balance transactions that are paid out in this payout. |
+| `reversed_by` | `string \| object \| null` | No | If the payout reverses, this is the ID of the payout that reverses this payout. |
+| `source_type` | `string \| null` | No | The source balance this payout came from, which can be one of the following: `card`, `fpx`, or `bank_account`. |
+| `statement_descriptor` | `string \| null \| null` | No | Extra information about a payout that displays on the user's bank statement. |
+| `status` | `string \| null` | No | Current status of the payout: `paid`, `pending`, `in_transit`, `canceled` or `failed`. A payout is `pending` until it's submitted to the bank, when it becomes `in_transit`. The status changes to `paid` if the transaction succeeds, or to `failed` or `canceled` (within 5 business days). Some payouts that fail might initially show as `paid`, then change to `failed`. |
+| `trace_id` | `object \| null` | No | A value that generates from the beneficiary's bank that allows users to track payouts with their bank. Banks might call this a "reference number" or something similar. |
+| `type` | `bank_account \| card \| string \| null` | No | Can be `bank_account` or `card`. |
+
+<AccordionGroup>
+<Accordion title="application_fee full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="balance_transaction full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="destination full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="failure_balance_transaction full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="original_payout full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="reversed_by full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="trace_id full type">
+
+```text
+{
+  status?: string | null,
+  value?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`payouts.update`
+
+Update a payout. Updates the specified payout by setting the values of the parameters you pass. We don’t change parameters that you don’t provide. This request only accepts the metadata as arguments.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.payouts.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payout` | `string` | Yes | Unique identifier for the object. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `metadata` | `object \| ""` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. Individual keys can be unset by posting an empty value to them. All keys can be unset by posting an empty value to `metadata`. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | ""
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number \| null` | No | The amount (in cents (or local equivalent)) that transfers to your bank account or debit card. |
+| `application_fee` | `string \| object \| null` | No | The application fee (if any) for the payout. [See the Connect documentation](https://docs.stripe.com/connect/instant-payouts#monetization-and-fees) for details. |
+| `application_fee_amount` | `number \| null \| null` | No | The amount of the application fee (if any) requested for the payout. [See the Connect documentation](https://docs.stripe.com/connect/instant-payouts#monetization-and-fees) for details. |
+| `arrival_date` | `number \| null` | No | Date that you can expect the payout to arrive in the bank. This factors in delays to account for weekends or bank holidays. |
+| `automatic` | `boolean \| null` | No | Returns `true` if the payout is created by an [automated payout schedule](https://docs.stripe.com/payouts#payout-schedule) and `false` if it's [requested manually](https://stripe.com/docs/payouts#manual-payouts). |
+| `balance_transaction` | `string \| object \| null` | No | ID of the balance transaction that describes the impact of this payout on your account balance. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `description` | `string \| null \| null` | No | An arbitrary string attached to the object. Often useful for displaying to users. |
+| `destination` | `string \| object \| null` | No | ID of the bank account or card the payout is sent to. |
+| `failure_balance_transaction` | `string \| object \| null` | No | If the payout fails or cancels, this is the ID of the balance transaction that reverses the initial balance transaction and returns the funds from the failed payout back in your balance. |
+| `failure_code` | `string \| null \| null` | No | Error code that provides a reason for a payout failure, if available. |
+| `failure_message` | `string \| null \| null` | No | Message that provides the reason for a payout failure, if available. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `method` | `string \| null` | No | The method used to send this payout, which can be `standard` or `instant`. `instant` is supported for payouts to debit cards and bank accounts in certain countries. Learn more about [bank support for Instant Payouts](https://stripe.com/docs/payouts/instant-payouts-banks). |
+| `object` | `payout \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `original_payout` | `string \| object \| null` | No | If the payout reverses another, this is the ID of the original payout. |
+| `payout_method` | `string \| null \| null` | No | ID of the v2 FinancialAccount the funds are sent to. |
+| `reconciliation_status` | `completed \| in_progress \| not_applicable \| string \| null` | No | If `completed`, you can use the [Balance Transactions API](https://docs.stripe.com/api/balance_transactions/list#balance_transaction_list-payout) to list all balance transactions that are paid out in this payout. |
+| `reversed_by` | `string \| object \| null` | No | If the payout reverses, this is the ID of the payout that reverses this payout. |
+| `source_type` | `string \| null` | No | The source balance this payout came from, which can be one of the following: `card`, `fpx`, or `bank_account`. |
+| `statement_descriptor` | `string \| null \| null` | No | Extra information about a payout that displays on the user's bank statement. |
+| `status` | `string \| null` | No | Current status of the payout: `paid`, `pending`, `in_transit`, `canceled` or `failed`. A payout is `pending` until it's submitted to the bank, when it becomes `in_transit`. The status changes to `paid` if the transaction succeeds, or to `failed` or `canceled` (within 5 business days). Some payouts that fail might initially show as `paid`, then change to `failed`. |
+| `trace_id` | `object \| null` | No | A value that generates from the beneficiary's bank that allows users to track payouts with their bank. Banks might call this a "reference number" or something similar. |
+| `type` | `bank_account \| card \| string \| null` | No | Can be `bank_account` or `card`. |
+
+<AccordionGroup>
+<Accordion title="application_fee full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="balance_transaction full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="destination full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="failure_balance_transaction full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="original_payout full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="reversed_by full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="trace_id full type">
+
+```text
+{
+  status?: string | null,
+  value?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

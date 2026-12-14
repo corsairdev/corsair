@@ -1,0 +1,102 @@
+---
+title: "Egnyte API: Upload Requests"
+sidebarTitle: "Upload Requests"
+description: "Egnyte API reference for Upload Requests: 2 `egnyte.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Egnyte API reference](/plugins/egnyte/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`uploadRequests.create`
+
+Create Upload Request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.egnyte.api.uploadRequests.create({
+	name: 'Quarterly planning',
+	dueDate: '2023-02-22',
+	folderId: '6e4465e9-2713-4b16-a787-3560b50f2236',
+	templateId: '74403afb-1f9b-43f4-b219-a5acd29c41e0',
+	assignees: [{ userId: 1 }],
+	assigneeInstructions: 'Provide the following documents to help us create your account',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the upload request. |
+| `dueDate` | `string` | Yes | Due date and time in ISO 8601 format. |
+| `folderId` | `string` | Yes | ID of the folder where uploaded files will be stored. |
+| `templateId` | `string` | Yes | Template ID obtained from the List Templates endpoint. |
+| `assignees` | `object[]` | Yes | Array of assignee objects. Each object must contain either `userId` (integer) for an internal user or `externalEmail` (string) for an external user — not both. |
+| `assigneeInstructions` | `string` | Yes | Instructions displayed to assignees. Use the default instructions from the template or provide custom text. |
+
+<AccordionGroup>
+<Accordion title="assignees full type">
+
+```text
+(
+  {
+    userId: number
+  } | {
+    externalEmail: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the newly created upload request. |
+
+
+
+---
+
+## templates.list
+
+`uploadRequests.templates.list`
+
+List Templates (GET /pubapi/v1/upload-requests/templates).
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.uploadRequests.templates.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  templateId?: string | null,
+  version?: string | null,
+  name?: string | null,
+  status?: string | null,
+  assigneeInstructions?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

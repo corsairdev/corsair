@@ -1,0 +1,1127 @@
+---
+title: "Gift Up! API: Orders"
+sidebarTitle: "Orders"
+description: "Gift Up! API reference for Orders: 6 `giftup.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gift Up! API reference](/plugins/giftup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addNote
+
+`orders.addNote`
+
+Add an internal note to an order
+
+**Risk:** `write`
+
+```ts
+await corsair.giftup.api.orders.addNote({ id: '3fa85f64-5717-4562-b3fc-2c963f66afa6', content: 'Follow-up order note' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `content` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, any> \| "" \| null \| undefined`
+
+
+---
+
+## create
+
+`orders.create`
+
+Create an order and issue its gift cards. Live mode charges the Gift Up fee; recipientDetails makes Gift Up email the gift card unless disableAllEmails is true
+
+**Risk:** `destructive`
+
+```ts
+await corsair.giftup.api.orders.create({ disableAllEmails: true, purchaserEmail: 'customer@example.com', purchaserName: 'Jane Smith', revenue: 50, itemDetails: [{ quantity: 1, name: 'Gift Card', price: 50, value: 50 }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderDate` | `string` | No | — |
+| `disableAllEmails` | `boolean` | No | — |
+| `purchaserEmail` | `string` | Yes | — |
+| `purchaserName` | `string` | Yes | — |
+| `tip` | `number` | No | — |
+| `serviceFee` | `number` | No | — |
+| `discount` | `number` | No | — |
+| `referrer` | `string` | No | — |
+| `revenue` | `number` | No | — |
+| `itemDetails` | `object[]` | Yes | — |
+| `recipientDetails` | `object` | No | — |
+| `customFields` | `object[]` | No | — |
+| `salesTaxes` | `object[]` | No | — |
+| `metadata` | `Record<string, any>` | No | — |
+
+<AccordionGroup>
+<Accordion title="itemDetails full type">
+
+```text
+{
+  quantity: number,
+  id?: string,
+  name?: string,
+  description?: string,
+  code?: string,
+  backingType?: Currency | Units,
+  price?: number,
+  value?: number,
+  units?: number | null,
+  equivalentValuePerUnit?: number | null,
+  overrideExpiry?: boolean,
+  expiresOn?: string | null,
+  expiresInMonths?: number | null,
+  expiresInDays?: number | null,
+  overrideValidFrom?: boolean,
+  validFrom?: string | null,
+  validFromInDays?: number | null,
+  sku?: string,
+  terms?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="recipientDetails full type">
+
+```text
+{
+  recipientName?: string,
+  recipientEmail?: string,
+  message?: string,
+  scheduledFor?: string,
+  fulfilmentMethod?: Email | Post | None,
+  shippingAddress?: {
+    address1?: string,
+    address2?: string,
+    city?: string,
+    state?: string,
+    postalCode?: string,
+    countryCode?: string
+  },
+  shippingOption?: {
+    id?: string,
+    name?: string,
+    price?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  label: string,
+  value: string | number | boolean,
+  showOnGiftCard?: boolean,
+  showOnRedeemApp?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="salesTaxes full type">
+
+```text
+{
+  label: string,
+  amount: number,
+  type: inclusive | exclusive
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `orderNumber` | `string \| null` | No | — |
+| `createdOn` | `string \| null` | No | — |
+| `selectedRecipient` | `string \| null` | No | — |
+| `purchaserEmail` | `string \| null` | No | — |
+| `purchaserName` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `revenue` | `number \| null` | No | — |
+| `tip` | `number \| null` | No | — |
+| `serviceFee` | `number \| null` | No | — |
+| `discount` | `number \| null` | No | — |
+| `shippingFee` | `number \| null` | No | — |
+| `referrer` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `promotions` | `object[] \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+| `salesTaxes` | `object[] \| null` | No | — |
+| `notes` | `object[] \| null` | No | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+| `downloadLinks` | `object \| null` | No | — |
+| `payment` | `object \| null` | No | — |
+| `fulfilments` | `object[] \| null` | No | — |
+| `giftCards` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="promotions full type">
+
+```text
+{
+  promotionId?: string | null,
+  name?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  label: string,
+  value?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="salesTaxes full type">
+
+```text
+{
+  label?: string | null,
+  amount?: number | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="notes full type">
+
+```text
+{
+  id?: string | null,
+  content?: string | null,
+  createdOn?: string | null,
+  username?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="downloadLinks full type">
+
+```text
+{
+  single?: {
+    imageUrl?: string | null,
+    pdfUrl?: string | null
+  } | null,
+  zip?: {
+    imageUrl?: string | null,
+    pdfUrl?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment full type">
+
+```text
+{
+  provider?: string | null,
+  transactionId?: string | null,
+  accountId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fulfilments full type">
+
+```text
+{
+  id?: string | null,
+  emailAddress?: string | null,
+  scheduledFor?: string | null,
+  success?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="giftCards full type">
+
+```text
+{
+  canBeRedeemed?: boolean | null,
+  hasExpired?: boolean | null,
+  notYetValid?: boolean | null,
+  isVoided?: boolean | null,
+  code: string,
+  title?: string | null,
+  subTitle?: string | null,
+  message?: string | null,
+  fulfilledOn?: string | null,
+  recipientName?: string | null,
+  recipientEmail?: string | null,
+  backingType?: string | null,
+  remainingValue?: number | null,
+  remainingUnits?: number | null,
+  initialValue?: number | null,
+  initialUnits?: number | null,
+  equivalentValuePerUnit?: number | null,
+  terms?: string | null,
+  sku?: string | null,
+  expiresOn?: string | null,
+  validFrom?: string | null,
+  voidedOn?: string | null,
+  fulfilledBy?: string | null,
+  order?: {
+    id: string,
+    orderNumber?: string | null,
+    createdOn?: string | null,
+    selectedRecipient?: string | null,
+    purchaserEmail?: string | null,
+    purchaserName?: string | null,
+    currency?: string | null,
+    revenue?: number | null,
+    tip?: number | null,
+    serviceFee?: number | null,
+    discount?: number | null,
+    shippingFee?: number | null,
+    referrer?: string | null,
+    source?: string | null,
+    promotions?: {
+      promotionId?: string | null,
+      name?: string | null,
+      code?: string | null
+    }[] | null,
+    customFields?: {
+      label: string,
+      value?: string | number | boolean | null
+    }[] | null,
+    salesTaxes?: {
+      label?: string | null,
+      amount?: number | null,
+      type?: string | null
+    }[] | null,
+    notes?: {
+      id?: string | null,
+      content?: string | null,
+      createdOn?: string | null,
+      username?: string | null
+    }[] | null,
+    metadata?: Record<string, any> | null,
+    downloadLinks?: {
+      single?: {
+        imageUrl?: string | null,
+        pdfUrl?: string | null
+      } | null,
+      zip?: {
+        imageUrl?: string | null,
+        pdfUrl?: string | null
+      } | null
+    } | null,
+    payment?: {
+      provider?: string | null,
+      transactionId?: string | null,
+      accountId?: string | null
+    } | null
+  } | null,
+  postalFulfilment?: {
+    address?: {
+      countryCode?: string | null,
+      address1?: string | null,
+      address2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      postalCode?: string | null,
+      name?: string | null
+    } | null,
+    shippingOptionName?: string | null
+  } | null,
+  emailFulfilment?: {
+    emailAddress?: string | null,
+    scheduledFor?: string | null
+  } | null,
+  downloadLinks?: {
+    artworkUrl?: string | null,
+    imageUrl?: string | null,
+    pdfUrl?: string | null,
+    appleWalletUrl?: string | null,
+    googleWalletUrl?: string | null
+  } | null,
+  ledger?: {
+    id: string,
+    eventType?: string | null,
+    eventOccuredOn?: string | null,
+    eventOccuredAtLocationId?: string | null,
+    units?: number | null,
+    value?: number | null,
+    whoEmail?: string | null,
+    whoName?: string | null,
+    reason?: string | null,
+    metadata?: Record<string, any> | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`orders.get`
+
+Retrieve details of a specific order by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.giftup.api.orders.get({ id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `orderNumber` | `string \| null` | No | — |
+| `createdOn` | `string \| null` | No | — |
+| `selectedRecipient` | `string \| null` | No | — |
+| `purchaserEmail` | `string \| null` | No | — |
+| `purchaserName` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `revenue` | `number \| null` | No | — |
+| `tip` | `number \| null` | No | — |
+| `serviceFee` | `number \| null` | No | — |
+| `discount` | `number \| null` | No | — |
+| `shippingFee` | `number \| null` | No | — |
+| `referrer` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `promotions` | `object[] \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+| `salesTaxes` | `object[] \| null` | No | — |
+| `notes` | `object[] \| null` | No | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+| `downloadLinks` | `object \| null` | No | — |
+| `payment` | `object \| null` | No | — |
+| `fulfilments` | `object[] \| null` | No | — |
+| `giftCards` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="promotions full type">
+
+```text
+{
+  promotionId?: string | null,
+  name?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  label: string,
+  value?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="salesTaxes full type">
+
+```text
+{
+  label?: string | null,
+  amount?: number | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="notes full type">
+
+```text
+{
+  id?: string | null,
+  content?: string | null,
+  createdOn?: string | null,
+  username?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="downloadLinks full type">
+
+```text
+{
+  single?: {
+    imageUrl?: string | null,
+    pdfUrl?: string | null
+  } | null,
+  zip?: {
+    imageUrl?: string | null,
+    pdfUrl?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment full type">
+
+```text
+{
+  provider?: string | null,
+  transactionId?: string | null,
+  accountId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fulfilments full type">
+
+```text
+{
+  id?: string | null,
+  emailAddress?: string | null,
+  scheduledFor?: string | null,
+  success?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="giftCards full type">
+
+```text
+{
+  canBeRedeemed?: boolean | null,
+  hasExpired?: boolean | null,
+  notYetValid?: boolean | null,
+  isVoided?: boolean | null,
+  code: string,
+  title?: string | null,
+  subTitle?: string | null,
+  message?: string | null,
+  fulfilledOn?: string | null,
+  recipientName?: string | null,
+  recipientEmail?: string | null,
+  backingType?: string | null,
+  remainingValue?: number | null,
+  remainingUnits?: number | null,
+  initialValue?: number | null,
+  initialUnits?: number | null,
+  equivalentValuePerUnit?: number | null,
+  terms?: string | null,
+  sku?: string | null,
+  expiresOn?: string | null,
+  validFrom?: string | null,
+  voidedOn?: string | null,
+  fulfilledBy?: string | null,
+  order?: {
+    id: string,
+    orderNumber?: string | null,
+    createdOn?: string | null,
+    selectedRecipient?: string | null,
+    purchaserEmail?: string | null,
+    purchaserName?: string | null,
+    currency?: string | null,
+    revenue?: number | null,
+    tip?: number | null,
+    serviceFee?: number | null,
+    discount?: number | null,
+    shippingFee?: number | null,
+    referrer?: string | null,
+    source?: string | null,
+    promotions?: {
+      promotionId?: string | null,
+      name?: string | null,
+      code?: string | null
+    }[] | null,
+    customFields?: {
+      label: string,
+      value?: string | number | boolean | null
+    }[] | null,
+    salesTaxes?: {
+      label?: string | null,
+      amount?: number | null,
+      type?: string | null
+    }[] | null,
+    notes?: {
+      id?: string | null,
+      content?: string | null,
+      createdOn?: string | null,
+      username?: string | null
+    }[] | null,
+    metadata?: Record<string, any> | null,
+    downloadLinks?: {
+      single?: {
+        imageUrl?: string | null,
+        pdfUrl?: string | null
+      } | null,
+      zip?: {
+        imageUrl?: string | null,
+        pdfUrl?: string | null
+      } | null
+    } | null,
+    payment?: {
+      provider?: string | null,
+      transactionId?: string | null,
+      accountId?: string | null
+    } | null
+  } | null,
+  postalFulfilment?: {
+    address?: {
+      countryCode?: string | null,
+      address1?: string | null,
+      address2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      postalCode?: string | null,
+      name?: string | null
+    } | null,
+    shippingOptionName?: string | null
+  } | null,
+  emailFulfilment?: {
+    emailAddress?: string | null,
+    scheduledFor?: string | null
+  } | null,
+  downloadLinks?: {
+    artworkUrl?: string | null,
+    imageUrl?: string | null,
+    pdfUrl?: string | null,
+    appleWalletUrl?: string | null,
+    googleWalletUrl?: string | null
+  } | null,
+  ledger?: {
+    id: string,
+    eventType?: string | null,
+    eventOccuredOn?: string | null,
+    eventOccuredAtLocationId?: string | null,
+    units?: number | null,
+    value?: number | null,
+    whoEmail?: string | null,
+    whoName?: string | null,
+    reason?: string | null,
+    metadata?: Record<string, any> | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`orders.list`
+
+List orders filtered by creation date, purchaser email or source; returns orders with total and hasMore
+
+**Risk:** `read`
+
+```ts
+await corsair.giftup.api.orders.list({ limit: 10, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdOnOrAfter` | `string` | No | — |
+| `purchaserEmail` | `string` | No | — |
+| `source` | `API \| Checkout \| Dashboard \| Import \| Square \| Vend \| External` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orders` | `object[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+| `hasMore` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="orders full type">
+
+```text
+{
+  id: string,
+  orderNumber?: string | null,
+  createdOn?: string | null,
+  selectedRecipient?: string | null,
+  purchaserEmail?: string | null,
+  purchaserName?: string | null,
+  currency?: string | null,
+  revenue?: number | null,
+  tip?: number | null,
+  serviceFee?: number | null,
+  discount?: number | null,
+  shippingFee?: number | null,
+  referrer?: string | null,
+  source?: string | null,
+  promotions?: {
+    promotionId?: string | null,
+    name?: string | null,
+    code?: string | null
+  }[] | null,
+  customFields?: {
+    label: string,
+    value?: string | number | boolean | null
+  }[] | null,
+  salesTaxes?: {
+    label?: string | null,
+    amount?: number | null,
+    type?: string | null
+  }[] | null,
+  notes?: {
+    id?: string | null,
+    content?: string | null,
+    createdOn?: string | null,
+    username?: string | null
+  }[] | null,
+  metadata?: Record<string, any> | null,
+  downloadLinks?: {
+    single?: {
+      imageUrl?: string | null,
+      pdfUrl?: string | null
+    } | null,
+    zip?: {
+      imageUrl?: string | null,
+      pdfUrl?: string | null
+    } | null
+  } | null,
+  payment?: {
+    provider?: string | null,
+    transactionId?: string | null,
+    accountId?: string | null
+  } | null,
+  fulfilments?: {
+    id?: string | null,
+    emailAddress?: string | null,
+    scheduledFor?: string | null,
+    success?: boolean | null
+  }[] | null,
+  giftCards?: {
+    canBeRedeemed?: boolean | null,
+    hasExpired?: boolean | null,
+    notYetValid?: boolean | null,
+    isVoided?: boolean | null,
+    code: string,
+    title?: string | null,
+    subTitle?: string | null,
+    message?: string | null,
+    fulfilledOn?: string | null,
+    recipientName?: string | null,
+    recipientEmail?: string | null,
+    backingType?: string | null,
+    remainingValue?: number | null,
+    remainingUnits?: number | null,
+    initialValue?: number | null,
+    initialUnits?: number | null,
+    equivalentValuePerUnit?: number | null,
+    terms?: string | null,
+    sku?: string | null,
+    expiresOn?: string | null,
+    validFrom?: string | null,
+    voidedOn?: string | null,
+    fulfilledBy?: string | null,
+    order?: {
+      id: string,
+      orderNumber?: string | null,
+      createdOn?: string | null,
+      selectedRecipient?: string | null,
+      purchaserEmail?: string | null,
+      purchaserName?: string | null,
+      currency?: string | null,
+      revenue?: number | null,
+      tip?: number | null,
+      serviceFee?: number | null,
+      discount?: number | null,
+      shippingFee?: number | null,
+      referrer?: string | null,
+      source?: string | null,
+      promotions?: {
+        promotionId?: string | null,
+        name?: string | null,
+        code?: string | null
+      }[] | null,
+      customFields?: {
+        label: string,
+        value?: string | number | boolean | null
+      }[] | null,
+      salesTaxes?: {
+        label?: string | null,
+        amount?: number | null,
+        type?: string | null
+      }[] | null,
+      notes?: {
+        id?: string | null,
+        content?: string | null,
+        createdOn?: string | null,
+        username?: string | null
+      }[] | null,
+      metadata?: Record<string, any> | null,
+      downloadLinks?: {
+        single?: {
+          imageUrl?: string | null,
+          pdfUrl?: string | null
+        } | null,
+        zip?: {
+          imageUrl?: string | null,
+          pdfUrl?: string | null
+        } | null
+      } | null,
+      payment?: {
+        provider?: string | null,
+        transactionId?: string | null,
+        accountId?: string | null
+      } | null
+    } | null,
+    postalFulfilment?: {
+      address?: {
+        countryCode?: string | null,
+        address1?: string | null,
+        address2?: string | null,
+        city?: string | null,
+        state?: string | null,
+        postalCode?: string | null,
+        name?: string | null
+      } | null,
+      shippingOptionName?: string | null
+    } | null,
+    emailFulfilment?: {
+      emailAddress?: string | null,
+      scheduledFor?: string | null
+    } | null,
+    downloadLinks?: {
+      artworkUrl?: string | null,
+      imageUrl?: string | null,
+      pdfUrl?: string | null,
+      appleWalletUrl?: string | null,
+      googleWalletUrl?: string | null
+    } | null,
+    ledger?: {
+      id: string,
+      eventType?: string | null,
+      eventOccuredOn?: string | null,
+      eventOccuredAtLocationId?: string | null,
+      units?: number | null,
+      value?: number | null,
+      whoEmail?: string | null,
+      whoName?: string | null,
+      reason?: string | null,
+      metadata?: Record<string, any> | null
+    }[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markAsPosted
+
+`orders.markAsPosted`
+
+Mark a postal order as posted and update gift card codes
+
+**Risk:** `write`
+
+```ts
+await corsair.giftup.api.orders.markAsPosted({ id: '3fa85f64-5717-4562-b3fc-2c963f66afa6', codes: [{ oldCode: 'OLD123', newCode: 'NEW123' }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `codes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="codes full type">
+
+```text
+{
+  oldCode: string,
+  newCode: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, any> \| "" \| null \| undefined`
+
+
+---
+
+## update
+
+`orders.update`
+
+Update order properties using JSON Patch
+
+**Risk:** `write`
+
+```ts
+await corsair.giftup.api.orders.update({ id: '3fa85f64-5717-4562-b3fc-2c963f66afa6', patch: [{ op: 'replace', path: '/purchasername', value: 'Jane Smith' }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `patch` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="patch full type">
+
+```text
+(
+  {
+    op: add,
+    path: string,
+    value: any
+  } | {
+    op: remove,
+    path: string
+  } | {
+    op: replace,
+    path: string,
+    value: any
+  } | {
+    op: move,
+    path: string,
+    from: string
+  } | {
+    op: copy,
+    path: string,
+    from: string
+  } | {
+    op: test,
+    path: string,
+    value: any
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, any> \| "" \| null \| undefined`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  orderNumber?: string | null,
+  createdOn?: string | null,
+  selectedRecipient?: string | null,
+  purchaserEmail?: string | null,
+  purchaserName?: string | null,
+  currency?: string | null,
+  revenue?: number | null,
+  tip?: number | null,
+  serviceFee?: number | null,
+  discount?: number | null,
+  shippingFee?: number | null,
+  referrer?: string | null,
+  source?: string | null,
+  promotions?: {
+    promotionId?: string | null,
+    name?: string | null,
+    code?: string | null
+  }[] | null,
+  customFields?: {
+    label: string,
+    value?: string | number | boolean | null
+  }[] | null,
+  salesTaxes?: {
+    label?: string | null,
+    amount?: number | null,
+    type?: string | null
+  }[] | null,
+  notes?: {
+    id?: string | null,
+    content?: string | null,
+    createdOn?: string | null,
+    username?: string | null
+  }[] | null,
+  metadata?: Record<string, any> | null,
+  downloadLinks?: {
+    single?: {
+      imageUrl?: string | null,
+      pdfUrl?: string | null
+    } | null,
+    zip?: {
+      imageUrl?: string | null,
+      pdfUrl?: string | null
+    } | null
+  } | null,
+  payment?: {
+    provider?: string | null,
+    transactionId?: string | null,
+    accountId?: string | null
+  } | null,
+  fulfilments?: {
+    id?: string | null,
+    emailAddress?: string | null,
+    scheduledFor?: string | null,
+    success?: boolean | null
+  }[] | null,
+  giftCards?: {
+    canBeRedeemed?: boolean | null,
+    hasExpired?: boolean | null,
+    notYetValid?: boolean | null,
+    isVoided?: boolean | null,
+    code: string,
+    title?: string | null,
+    subTitle?: string | null,
+    message?: string | null,
+    fulfilledOn?: string | null,
+    recipientName?: string | null,
+    recipientEmail?: string | null,
+    backingType?: string | null,
+    remainingValue?: number | null,
+    remainingUnits?: number | null,
+    initialValue?: number | null,
+    initialUnits?: number | null,
+    equivalentValuePerUnit?: number | null,
+    terms?: string | null,
+    sku?: string | null,
+    expiresOn?: string | null,
+    validFrom?: string | null,
+    voidedOn?: string | null,
+    fulfilledBy?: string | null,
+    order?: {
+      id: string,
+      orderNumber?: string | null,
+      createdOn?: string | null,
+      selectedRecipient?: string | null,
+      purchaserEmail?: string | null,
+      purchaserName?: string | null,
+      currency?: string | null,
+      revenue?: number | null,
+      tip?: number | null,
+      serviceFee?: number | null,
+      discount?: number | null,
+      shippingFee?: number | null,
+      referrer?: string | null,
+      source?: string | null,
+      promotions?: {
+        promotionId?: string | null,
+        name?: string | null,
+        code?: string | null
+      }[] | null,
+      customFields?: {
+        label: string,
+        value?: string | number | boolean | null
+      }[] | null,
+      salesTaxes?: {
+        label?: string | null,
+        amount?: number | null,
+        type?: string | null
+      }[] | null,
+      notes?: {
+        id?: string | null,
+        content?: string | null,
+        createdOn?: string | null,
+        username?: string | null
+      }[] | null,
+      metadata?: Record<string, any> | null,
+      downloadLinks?: {
+        single?: {
+          imageUrl?: string | null,
+          pdfUrl?: string | null
+        } | null,
+        zip?: {
+          imageUrl?: string | null,
+          pdfUrl?: string | null
+        } | null
+      } | null,
+      payment?: {
+        provider?: string | null,
+        transactionId?: string | null,
+        accountId?: string | null
+      } | null
+    } | null,
+    postalFulfilment?: {
+      address?: {
+        countryCode?: string | null,
+        address1?: string | null,
+        address2?: string | null,
+        city?: string | null,
+        state?: string | null,
+        postalCode?: string | null,
+        name?: string | null
+      } | null,
+      shippingOptionName?: string | null
+    } | null,
+    emailFulfilment?: {
+      emailAddress?: string | null,
+      scheduledFor?: string | null
+    } | null,
+    downloadLinks?: {
+      artworkUrl?: string | null,
+      imageUrl?: string | null,
+      pdfUrl?: string | null,
+      appleWalletUrl?: string | null,
+      googleWalletUrl?: string | null
+    } | null,
+    ledger?: {
+      id: string,
+      eventType?: string | null,
+      eventOccuredOn?: string | null,
+      eventOccuredAtLocationId?: string | null,
+      units?: number | null,
+      value?: number | null,
+      whoEmail?: string | null,
+      whoName?: string | null,
+      reason?: string | null,
+      metadata?: Record<string, any> | null
+    }[] | null
+  }[] | null
+} | Record<string, any> | "" | null | undefined
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

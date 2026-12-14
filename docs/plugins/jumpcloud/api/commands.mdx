@@ -1,0 +1,243 @@
+---
+title: "JumpCloud API: Commands"
+sidebarTitle: "Commands"
+description: "JumpCloud API reference for Commands: 4 `jumpcloud.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [JumpCloud API reference](/plugins/jumpcloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`commands.create`
+
+Create a JumpCloud command
+
+**Risk:** `write`
+
+```ts
+await corsair.jumpcloud.api.commands.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  command: string,
+  commandType: string,
+  user?: string,
+  sudo?: boolean,
+  shell?: string,
+  launchType?: string,
+  timeout?: string | number,
+  schedule?: string,
+  trigger?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `command` | `string` | Yes | The command to execute on the server. |
+| `commandRunners` | `string[] \| null` | No | An array of IDs of the Command Runner Users that can execute this command. |
+| `commandTarget` | `enterprise \| organization \| string \| null` | No | EP create target when enterprise command sharing is enabled. `enterprise`<br />creates a default-shared Enterprise command (grants all current child orgs).<br />`organization` creates a local command in `targetOrganizationId` (or the<br />pinned org). Ignored when sharing is disabled.<br /> |
+| `targetOrganizationId` | `string \| null` | No | Child organization ID for a local command when `commandTarget` is<br />`organization` in Enterprise / View All context. Ignored for Enterprise<br />create and when sharing is disabled.<br /> |
+| `commandType` | `string` | Yes | The Command OS |
+| `files` | `string[] \| null` | No | An array of file IDs to include with the command. |
+| `launchType` | `string \| null` | No | How the command will execute. |
+| `listensTo` | `string \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `organization` | `string \| null` | No | The ID of the organization. |
+| `schedule` | `string \| null` | No | A crontab that consists of: [ (seconds) (minutes) (hours) (days of month) (months) (weekdays) ] or [ immediate ]. If you send this as an empty string, it will run immediately.<br /> |
+| `scheduleRepeatType` | `string \| null` | No | When the command will repeat. |
+| `sudo` | `boolean \| null` | No | — |
+| `systems` | `string[] \| null` | No | Not used. Use /api/v2/commands/&#123;id&#125;/associations to bind commands to systems. |
+| `template` | `string \| null` | No | The template this command was created from |
+| `timeout` | `string \| null` | No | The time in seconds to allow the command to run for. The maximum value is 86400 seconds (1 day). |
+| `trigger` | `string \| null` | No | The name of the command trigger. |
+| `user` | `string \| null` | No | The ID of the system user to run the command as. This field is required when creating a command with a commandType of "mac" or "linux". |
+| `shell` | `string \| null` | No | The shell used to run the command. |
+| `timeToLiveSeconds` | `number \| null` | No | Time in seconds a command can wait in the queue to be run before timing out |
+| `scheduleYear` | `number \| null` | No | The year that a scheduled command will launch in. |
+| `filesS3` | `any[] \| null` | No | An array of file stored in S3 to include with the command. |
+| `description` | `string \| null` | No | Description of the command. |
+| `aiGenerated` | `boolean \| null` | No | Whether this command was generated with AI assistance. |
+| `templatingRequired` | `boolean \| null` | No | Whether this command requires templating before execution. |
+| `managedBy` | `enterprise \| organization \| string \| null` | No | Command owner type (`enterprise` or `organization`). |
+
+
+
+---
+
+## get
+
+`commands.get`
+
+Get a JumpCloud command by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpcloud.api.commands.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id (path) |
+| `fields` | `string` | No | Use a space seperated string of field parameters to include the data in the response. If omitted, the default list of fields will be returned.<br /> |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `command` | `string \| null` | No | The command to execute on the server. |
+| `commandRunners` | `string[] \| null` | No | An array of IDs of the Command Runner Users that can execute this command. |
+| `commandTarget` | `enterprise \| organization \| string \| null` | No | EP create target when enterprise command sharing is enabled. `enterprise`<br />creates a default-shared Enterprise command (grants all current child orgs).<br />`organization` creates a local command in `targetOrganizationId` (or the<br />pinned org). Ignored when sharing is disabled.<br /> |
+| `targetOrganizationId` | `string \| null` | No | Child organization ID for a local command when `commandTarget` is<br />`organization` in Enterprise / View All context. Ignored for Enterprise<br />create and when sharing is disabled.<br /> |
+| `commandType` | `string \| null` | No | The Command OS |
+| `files` | `string[] \| null` | No | An array of file IDs to include with the command. |
+| `launchType` | `string \| null` | No | How the command will execute. |
+| `listensTo` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `organization` | `string \| null` | No | The ID of the organization. |
+| `schedule` | `string \| null` | No | A crontab that consists of: [ (seconds) (minutes) (hours) (days of month) (months) (weekdays) ] or [ immediate ]. If you send this as an empty string, it will run immediately.<br /> |
+| `scheduleRepeatType` | `string \| null` | No | When the command will repeat. |
+| `sudo` | `boolean \| null` | No | — |
+| `systems` | `string[] \| null` | No | Not used. Use /api/v2/commands/&#123;id&#125;/associations to bind commands to systems. |
+| `template` | `string \| null` | No | The template this command was created from |
+| `timeout` | `string \| null` | No | The time in seconds to allow the command to run for. The maximum value is 86400 seconds (1 day). |
+| `trigger` | `string \| null` | No | The name of the command trigger. |
+| `user` | `string \| null` | No | The ID of the system user to run the command as. This field is required when creating a command with a commandType of "mac" or "linux". |
+| `shell` | `string \| null` | No | The shell used to run the command. |
+| `timeToLiveSeconds` | `number \| null` | No | Time in seconds a command can wait in the queue to be run before timing out |
+| `scheduleYear` | `number \| null` | No | The year that a scheduled command will launch in. |
+| `filesS3` | `any[] \| null` | No | An array of file stored in S3 to include with the command. |
+| `description` | `string \| null` | No | Description of the command. |
+| `aiGenerated` | `boolean \| null` | No | Whether this command was generated with AI assistance. |
+| `templatingRequired` | `boolean \| null` | No | Whether this command requires templating before execution. |
+| `managedBy` | `enterprise \| organization \| string \| null` | No | Command owner type (`enterprise` or `organization`). |
+
+
+
+---
+
+## list
+
+`commands.list`
+
+List JumpCloud commands with pagination
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpcloud.api.commands.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | Use a space seperated string of field parameters to include the data in the response. If omitted, the default list of fields will be returned.<br /> |
+| `filter` | `string` | No | A filter to apply to the query. See the supported operators below. For more complex searches,<br />see the related `/search/<domain>` endpoints,<br />e.g. `/search/systems`.<br /><br />**Filter structure**: The filter syntax follows a consistent pattern of `<field>:<operator>:<value>` (e.g. `department:$eq:Finance`)<br /><br />* |
+| `limit` | `number` | No | The number of records to return at once. Limited to 100. |
+| `skip` | `number` | No | The offset into the records to return. |
+| `sort` | `string` | No | Use space separated sort parameters to sort the collection.<br />Default sort is ascending. Prefix with `-` to sort descending.<br /> |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `totalCount` | `number \| null` | No | The total number of commands |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  _id?: string | null,
+  command?: string | null,
+  commandType?: string | null,
+  launchType?: string | null,
+  listensTo?: string | null,
+  name?: string | null,
+  organization?: string | null,
+  schedule?: string | null,
+  scheduleRepeatType?: string | null,
+  trigger?: string | null,
+  description?: string | null,
+  aiGenerated?: boolean | null,
+  templatingRequired?: boolean | null,
+  managedBy?: enterprise | organization | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## run
+
+`commands.run`
+
+Run a command against target systems
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jumpcloud.api.commands.run({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  _id?: string,
+  systemIds?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queueIds` | `string[] \| null` | No | — |
+| `workflowInstanceId` | `string \| null` | No | — |
+
+
+
+---
+

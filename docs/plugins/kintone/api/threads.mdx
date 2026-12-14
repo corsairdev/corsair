@@ -1,0 +1,126 @@
+---
+title: "Kintone API: Threads"
+sidebarTitle: "Threads"
+description: "Kintone API reference for Threads: 3 `kintone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Kintone API reference](/plugins/kintone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addComment
+
+`threads.addComment`
+
+Adds a comment to a Thread of a Space. Space members see the comment; mentions notify the people named. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kintone.api.threads.addComment({
+	comment: { text: 'Contract sent for signature.' },
+	thread: 7,
+	space: 4,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+| `comment` | `object` | Yes | An object including comment details. |
+| `thread` | `number` | Yes | The Thread ID. |
+| `space` | `number` | Yes | The Space ID. |
+
+<AccordionGroup>
+<Accordion title="comment full type">
+
+```text
+{
+  mentions?: {
+    code: string,
+    type: USER | ORGANIZATION | GROUP
+  }[],
+  files?: {
+    width?: string,
+    fileKey: string
+  }[],
+  text?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`threads.create`
+
+Adds a Thread in a Space. Space members see the new thread. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kintone.api.threads.create({ name: 'example', space: 4 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+| `name` | `string` | Yes | The new name of the Thread. Must be between 1 - 128 characters. |
+| `space` | `number` | Yes | The Space ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`threads.update`
+
+Updates a Thread of a Space. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `write`
+
+```ts
+await corsair.kintone.api.threads.update({ id: 105 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+| `name` | `string` | No | The new name of the Thread. Must be between 1 - 128 characters. The name will not be updated if this parameter is ignored. The Thread name of single threaded Spaces cannot be updated. |
+| `id` | `number` | Yes | The Thread ID. The Thread ID can be found in the URL of the Thread. A Space with the URL of `https://{subdomain}.kintone.com/k/#/space/111/thread/222` has a Space ID of 111 and a Thread ID of 222. |
+| `body` | `string` | No | The contents of the Thread body. Write the contents as an HTML string, within 65535 characters. If the [Frontend Framework Revamp](https://kintone.dev/en/id/bbfaa03dedc276890f5db503/#frontend-revamp) is enabled on the Space and Thread pages, the maximum limit is 100,000 characters. The Thread body will not be updated if this parameter is ignored. HTML tags that cannot be used will be automatically removed. HTML can be used to attach Apps, files and Emoji. The usage of the @ mark to mention a user will not notify that user. |
+
+
+
+**Output:** _empty object_
+
+
+---
+

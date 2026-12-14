@@ -1,0 +1,271 @@
+---
+title: "Twitch API: Channels"
+sidebarTitle: "Channels"
+description: "Twitch API reference for Channels: 5 `twitch.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Twitch API reference](/plugins/twitch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getFollowed
+
+`channels.getFollowed`
+
+Get Followed Channels through Twitch Helix. See Twitch's authorization rules for user:read:follows.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.channels.getFollowed({ user_id: '1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | — |
+| `broadcaster_id` | `string` | No | — |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `total` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  broadcaster_id?: string | null,
+  broadcaster_login?: string | null,
+  broadcaster_name?: string | null,
+  followed_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`channels.list`
+
+Get Channel Information through Twitch Helix.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.channels.list({
+	broadcaster_id: ['1000'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  broadcaster_id?: string | null,
+  broadcaster_login?: string | null,
+  broadcaster_name?: string | null,
+  broadcaster_language?: string | null,
+  game_name?: string | null,
+  game_id?: string | null,
+  title?: string | null,
+  delay?: number | null,
+  tags?: string[] | null,
+  content_classification_labels?: string[] | null,
+  is_branded_content?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEditors
+
+`channels.listEditors`
+
+Get Channel Editors through Twitch Helix. See Twitch's authorization rules for channel:read:editors.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.channels.listEditors({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: string | null,
+  user_name?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFollowers
+
+`channels.listFollowers`
+
+Get Channel Followers through Twitch Helix. See Twitch's authorization rules for moderator:read:followers.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.channels.listFollowers({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | No | — |
+| `broadcaster_id` | `string` | Yes | — |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `total` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  followed_at?: string | null,
+  user_id?: string | null,
+  user_login?: string | null,
+  user_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`channels.update`
+
+Modify Channel Information through Twitch Helix. See Twitch's authorization rules for channel:manage:broadcast, user:edit:broadcast.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.channels.update({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `game_id` | `string` | No | — |
+| `broadcaster_language` | `string` | No | — |
+| `title` | `string` | No | — |
+| `delay` | `number` | No | — |
+| `tags` | `string[]` | No | — |
+| `content_classification_labels` | `object[]` | No | — |
+| `is_branded_content` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="content_classification_labels full type">
+
+```text
+{
+  id: DebatedSocialIssuesAndPolitics | DrugsIntoxication | SexualThemes | ViolentGraphic | Gambling | ProfanityVulgarity,
+  is_enabled: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+

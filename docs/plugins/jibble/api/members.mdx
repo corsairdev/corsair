@@ -1,0 +1,315 @@
+---
+title: "Jibble API: Members"
+sidebarTitle: "Members"
+description: "Jibble API reference for Members: 7 `jibble.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Jibble API reference](/plugins/jibble/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`members.archive`
+
+&lt;p&gt;Archives the specified member, deactivating their access without permanently deleting their data.&lt;/p&gt;.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jibble.api.members.archive({ status: 'Removed', personId: '48544c96-9c8e-4c3d-a0be-8bbbe9411c05' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personId` | `string` | Yes | — |
+| `status` | `Removed` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## create
+
+`members.create`
+
+&lt;p&gt;Creates a new member and optionally sends an invitation email.&lt;/p&gt; &lt;p&gt;The &lt;code&gt;IPersonSetting/SendInviteEmail&lt;/code&gt; parameter is optional. If set to &lt;code&gt;true&lt;/code&gt;, an email invitation will be sent to the specified address.&lt;/p&gt;.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jibble.api.members.create({
+	id: '4570c281-1b77-496a-acbb-984c81679d49',
+	email: 'member@example.com',
+	fullName: 'John Doe',
+	'IPersonSetting/SendInviteEmail': true,
+	code: 'EXT-ID-1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+| `fullName` | `string` | Yes | — |
+| `IPersonSetting/SendInviteEmail` | `boolean` | No | — |
+| `code` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`members.delete`
+
+&lt;p&gt;Permanently deletes the specified member.&lt;br /&gt;&lt;strong&gt;Note:&lt;/strong&gt; This action is irreversible.&lt;/p&gt;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.jibble.api.members.delete({ personId: '28f669ac-67e4-445a-b5cb-da0b0445f717' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## list
+
+`members.list`
+
+&lt;p&gt;Retrieves people associated with the organization.&lt;/p&gt; &lt;p&gt;OData query parameters (e.g., &lt;code&gt;$filter&lt;/code&gt;, &lt;code&gt;$expand&lt;/code&gt;) are available to enable more precise data retrieval.&lt;/p&gt; &lt;p&gt;Refer to the request examples for implementation details.&lt;/p&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.jibble.api.members.list({ count: true, top: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `select` | `string` | No | — |
+| `expand` | `string` | No | — |
+| `filter` | `string` | No | — |
+| `count` | `boolean` | No | — |
+| `skip` | `number` | No | — |
+| `top` | `number` | No | — |
+| `orderby` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  value?: {
+  }[] | null,
+  @odata.count?: number | null,
+  @odata.nextLink?: string | null,
+  @odata.context?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`members.update`
+
+&lt;p&gt;Edits an existing member’s data.&lt;/p&gt;.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jibble.api.members.update({
+	fullName: 'Ramiro Boehm',
+	preferredName: 'Carolyne',
+	email: 'member1@example.com',
+	phoneNumber: '+9990000001',
+	countryCode: 'US',
+	groupId: 'fd8a7838-d447-46cf-887e-59507847b051',
+	scheduleId: '85647710-2354-42e5-83ec-95b0fb00b02d',
+	locations: [{ locationId: '076a93c1-b6de-4e91-b475-f4c680a158af' }, { locationId: '161f1c49-34d9-4b12-a93b-fe59b4c4a9d8' }],
+	personId: 'fa5bd76c-5543-42f0-b62f-d0a397843c47',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personId` | `string` | Yes | — |
+| `fullName` | `string` | No | — |
+| `preferredName` | `string` | No | — |
+| `email` | `string` | No | — |
+| `phoneNumber` | `string` | No | — |
+| `countryCode` | `string` | No | — |
+| `groupId` | `string` | No | — |
+| `scheduleId` | `string` | No | — |
+| `locations` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="locations full type">
+
+```text
+{
+  locationId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## updatePosition
+
+`members.updatePosition`
+
+&lt;p&gt;Assigns &lt;code&gt;Position&lt;/code&gt; to a &lt;code&gt;Member&lt;/code&gt;.&lt;/p&gt; &lt;p&gt;URL contains &lt;code&gt;memberId&lt;/code&gt;, while body - &lt;code&gt;positionId&lt;/code&gt;.&lt;/p&gt;.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jibble.api.members.updatePosition({ positionId: 'bc07dc62-3304-4b52-b56c-d72969edd778', personId: 'ac0e0b98-eafd-4278-8bae-8a0b8298bf9c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personId` | `string` | Yes | — |
+| `positionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## updateRole
+
+`members.updateRole`
+
+Change Members Role.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jibble.api.members.updateRole({
+	userRoles: [{ userId: '4055ee3d-b2a1-45b2-add4-0363a71edee6', roleId: '4055ee3d-b2a1-45b2-add4-0363a71edee6' }],
+	personId: '4055ee3d-b2a1-45b2-add4-0363a71edee6',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personId` | `string` | Yes | — |
+| `userRoles` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="userRoles full type">
+
+```text
+{
+  userId?: string,
+  roleId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---

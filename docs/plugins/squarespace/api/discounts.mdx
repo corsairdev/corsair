@@ -1,0 +1,737 @@
+---
+title: "Squarespace API: Discounts"
+sidebarTitle: "Discounts"
+description: "Squarespace API reference for Discounts: 5 `squarespace.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Squarespace API reference](/plugins/squarespace/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`discounts.create`
+
+Create discount. Squarespace POST /v1/commerce/discounts.
+
+**Risk:** `write`
+
+```ts
+await corsair.squarespace.api.discounts.create({
+	criteria: { type: 'northwind-type' },
+	name: 'Spring collection',
+	template: {
+		discountAmount: {},
+		type: 'northwind-type',
+	},
+	trigger: { type: 'northwind-type' },
+	validFrom: 'northwind-validfrom',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `criteria` | `object` | Yes | — |
+| `isLimitedUses` | `boolean` | No | If true, the discount can only be used `maxUsesAllowed` times site-wide. |
+| `isOncePerCustomer` | `boolean` | No | If true, a given customer can only use this discount once. |
+| `maxUsesAllowed` | `number` | No | Maximum site-wide redemptions. Required when isLimitedUses=true; null otherwise. |
+| `name` | `string` | Yes | Display name for the discount. |
+| `paymentPlanOptions` | `object` | No | Payment-plan applicability settings for this discount. When omitted from a create or update request, defaults to NONE. |
+| `subscriptionOptions` | `object` | No | Subscription applicability settings for this discount. When omitted from a create or update request, defaults to EXCLUDED. |
+| `template` | `object` | Yes | — |
+| `trigger` | `object` | Yes | — |
+| `validFrom` | `string` | Yes | When the discount becomes active. |
+| `validTo` | `string` | No | When the discount expires. Null = no expiry. |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+  type: string
+} | {
+  type: string,
+  criteriaAppliesTo?: PRODUCT,
+  criteriaProductIds?: string[],
+  eligibleForDiscountQuantity: number,
+  requiredFullPriceQuantity: number,
+  rewardAppliesTo?: PRODUCT,
+  rewardProductIds?: string[]
+} | {
+  type: string,
+  minimumCartTotal: {
+    currency?: string,
+    value?: number
+  }
+} | {
+  type: string,
+  productId?: string,
+  productName?: string
+}
+```
+</Accordion>
+
+<Accordion title="paymentPlanOptions full type">
+
+```text
+{
+  type: NONE | ALL_PAYMENTS
+}
+```
+</Accordion>
+
+<Accordion title="subscriptionOptions full type">
+
+```text
+{
+  type: EXCLUDED | ALL_PAYMENTS | LIMITED_PAYMENTS
+}
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  type: string,
+  discountAmount: {
+    currency?: string,
+    value?: number
+  },
+  maxApplicationsPerCart?: number
+} | {
+  type: string,
+  discountPercentage: number,
+  maxApplicationsPerCart?: number
+} | {
+  type: string,
+  discountAmount: {
+    currency?: string,
+    value?: number
+  }
+} | {
+  type: string,
+  appliesToFulfillmentOptionType?: SHIPPING | PICKUP | LOCAL_DELIVERY,
+  selectedShippingOption?: {
+    isAllServicesSelected?: boolean,
+    selectedService?: FEDEX_GROUND | FEDEX_GROUND_HOME_DELIVERY | FEDEX_PRIORITY_OVERNIGHT | FEDEX_STANDARD_OVERNIGHT | FEDEX_2_DAY | FEDEX_2_DAY_AM | FEDEX_EXPRESS_SAVER | FEDEX_FIRST_OVERNIGHT | FEDEX_SAME_DAY | FEDEX_SAME_DAY_CITY | UPS_GROUND | UPS_NEXT_DAY_AIR | UPS_NEXT_DAY_AIR_SAVER | UPS_NEXT_DAY_AIR_EARLY_AM | UPS_TWO_DAY_AIR | UPS_TWO_DAY_AIR_AM | UPS_THREE_DAY_SELECT | USPS_PRIORITY | USPS_EXPRESS | USPS_STANDARD,
+    shippingOptionId: string,
+    shippingOptionName: string
+  }
+} | {
+  type: string,
+  percentage: number
+}
+```
+</Accordion>
+
+<Accordion title="trigger full type">
+
+```text
+{
+  type: string
+} | {
+  type: string,
+  promoCode: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount` | `object \| null` | No | Discount configured for a Commerce store. |
+
+<AccordionGroup>
+<Accordion title="discount full type">
+
+```text
+{
+  criteria?: {
+    type?: string | null
+  } | {
+    type?: string | null,
+    criteriaAppliesTo?: string | null,
+    criteriaProductIds?: string[] | null,
+    eligibleForDiscountQuantity?: number | null,
+    requiredFullPriceQuantity?: number | null,
+    rewardAppliesTo?: string | null,
+    rewardProductIds?: string[] | null
+  } | {
+    type?: string | null,
+    minimumCartTotal?: {
+      currency?: string | null,
+      value?: number | null
+    } | null
+  } | {
+    type?: string | null,
+    productId?: string | null,
+    productName?: string | null
+  } | null,
+  id?: string | null,
+  isLimitedUses?: boolean | null,
+  isOncePerCustomer?: boolean | null,
+  lastRedeemedAt?: string | null,
+  maxUsesAllowed?: number | null,
+  name?: string | null,
+  numberOfUses?: number | null,
+  paymentPlanOptions?: {
+    type?: string | null
+  } | null,
+  status?: string | null,
+  subscriptionOptions?: {
+    type?: string | null
+  } | null,
+  template?: {
+    type?: string | null,
+    discountAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    maxApplicationsPerCart?: number | null
+  } | {
+    type?: string | null,
+    discountPercentage?: number | null,
+    maxApplicationsPerCart?: number | null
+  } | {
+    type?: string | null,
+    discountAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null
+  } | {
+    type?: string | null,
+    appliesToFulfillmentOptionType?: string | null,
+    selectedShippingOption?: {
+      isAllServicesSelected?: boolean | null,
+      selectedService?: string | null,
+      shippingOptionId?: string | null,
+      shippingOptionName?: string | null
+    } | null
+  } | {
+    type?: string | null,
+    percentage?: number | null
+  } | null,
+  trigger?: {
+    type?: string | null
+  } | {
+    type?: string | null,
+    promoCode?: string | null
+  } | null,
+  validFrom?: string | null,
+  validTo?: string | null,
+  websiteId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`discounts.delete`
+
+Delete discount. Squarespace DELETE /v1/commerce/discounts/&#123;discountId&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.squarespace.api.discounts.delete({ discountId: 'a7049d48-1f5b-5cbb-933c-331d5ca36ca4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discountId` | `string` | Yes | The discount's ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Squarespace accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`discounts.get`
+
+Get discount. Squarespace GET /v1/commerce/discounts/&#123;discountId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.squarespace.api.discounts.get({ discountId: 'a7049d48-1f5b-5cbb-933c-331d5ca36ca4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discountId` | `string` | Yes | The discount's ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount` | `object \| null` | No | Discount configured for a Commerce store. |
+
+<AccordionGroup>
+<Accordion title="discount full type">
+
+```text
+{
+  criteria?: {
+    type?: string | null
+  } | {
+    type?: string | null,
+    criteriaAppliesTo?: string | null,
+    criteriaProductIds?: string[] | null,
+    eligibleForDiscountQuantity?: number | null,
+    requiredFullPriceQuantity?: number | null,
+    rewardAppliesTo?: string | null,
+    rewardProductIds?: string[] | null
+  } | {
+    type?: string | null,
+    minimumCartTotal?: {
+      currency?: string | null,
+      value?: number | null
+    } | null
+  } | {
+    type?: string | null,
+    productId?: string | null,
+    productName?: string | null
+  } | null,
+  id?: string | null,
+  isLimitedUses?: boolean | null,
+  isOncePerCustomer?: boolean | null,
+  lastRedeemedAt?: string | null,
+  maxUsesAllowed?: number | null,
+  name?: string | null,
+  numberOfUses?: number | null,
+  paymentPlanOptions?: {
+    type?: string | null
+  } | null,
+  status?: string | null,
+  subscriptionOptions?: {
+    type?: string | null
+  } | null,
+  template?: {
+    type?: string | null,
+    discountAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    maxApplicationsPerCart?: number | null
+  } | {
+    type?: string | null,
+    discountPercentage?: number | null,
+    maxApplicationsPerCart?: number | null
+  } | {
+    type?: string | null,
+    discountAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null
+  } | {
+    type?: string | null,
+    appliesToFulfillmentOptionType?: string | null,
+    selectedShippingOption?: {
+      isAllServicesSelected?: boolean | null,
+      selectedService?: string | null,
+      shippingOptionId?: string | null,
+      shippingOptionName?: string | null
+    } | null
+  } | {
+    type?: string | null,
+    percentage?: number | null
+  } | null,
+  trigger?: {
+    type?: string | null
+  } | {
+    type?: string | null,
+    promoCode?: string | null
+  } | null,
+  validFrom?: string | null,
+  validTo?: string | null,
+  websiteId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`discounts.list`
+
+List discounts. Squarespace GET /v1/commerce/discounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.squarespace.api.discounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sortBy` | `CREATED_ON \| PROMO_CODE \| USES_COUNT` | No | Sort field for the result set. |
+| `sortDirection` | `ASCENDING \| DESCENDING` | No | Sort direction. |
+| `search` | `string` | No | Free-text search across a discount's name and promo code. |
+| `status` | `ALL \| ACTIVE \| EXPIRED \| SCHEDULED` | No | Filter by discount lifecycle status. |
+| `criteria` | `(ANY_ORDER \| CART_TOTAL \| PRODUCT \| BUY_X_GET_Y)[]` | No | Filter by one or more criteria types (comma-separated). When omitted, defaults to all allowable values. |
+| `template` | `(FIXED_AMOUNT \| PERCENTAGE \| BUY_X_GET_Y_FIXED_AMOUNT \| BUY_X_GET_Y_PERCENTAGE \| FREE_SHIPPING)[]` | No | Filter by one or more template types (comma-separated). When omitted, defaults to all allowable values. |
+| `trigger` | `AUTO \| CODE` | No | Filter by one or more trigger types (comma-separated): AUTO (auto-applied) or CODE (promo code). When omitted, or when all allowable values are supplied, defaults to all allowable values. |
+| `limitedUseOnly` | `boolean` | No | When true, only discounts with limited-use semantics (per product rules) are returned. |
+| `offset` | `number` | No | Zero-based offset into the result set. Must be non-negative. Default 0. |
+| `limit` | `number` | No | Page size (1–1000; default 50). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discounts` | `object[] \| null` | No | Discounts for this page. |
+| `hasNextPage` | `boolean \| null` | No | True when more results exist after the current window. |
+| `hasPreviousPage` | `boolean \| null` | No | True when a page of results exists before the current window. |
+
+<AccordionGroup>
+<Accordion title="discounts full type">
+
+```text
+{
+  criteria?: {
+    type?: string | null
+  } | {
+    type?: string | null,
+    criteriaAppliesTo?: string | null,
+    criteriaProductIds?: string[] | null,
+    eligibleForDiscountQuantity?: number | null,
+    requiredFullPriceQuantity?: number | null,
+    rewardAppliesTo?: string | null,
+    rewardProductIds?: string[] | null
+  } | {
+    type?: string | null,
+    minimumCartTotal?: {
+      currency?: string | null,
+      value?: number | null
+    } | null
+  } | {
+    type?: string | null,
+    productId?: string | null,
+    productName?: string | null
+  } | null,
+  id?: string | null,
+  isLimitedUses?: boolean | null,
+  isOncePerCustomer?: boolean | null,
+  lastRedeemedAt?: string | null,
+  maxUsesAllowed?: number | null,
+  name?: string | null,
+  numberOfUses?: number | null,
+  paymentPlanOptions?: {
+    type?: string | null
+  } | null,
+  status?: string | null,
+  subscriptionOptions?: {
+    type?: string | null
+  } | null,
+  template?: {
+    type?: string | null,
+    discountAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    maxApplicationsPerCart?: number | null
+  } | {
+    type?: string | null,
+    discountPercentage?: number | null,
+    maxApplicationsPerCart?: number | null
+  } | {
+    type?: string | null,
+    discountAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null
+  } | {
+    type?: string | null,
+    appliesToFulfillmentOptionType?: string | null,
+    selectedShippingOption?: {
+      isAllServicesSelected?: boolean | null,
+      selectedService?: string | null,
+      shippingOptionId?: string | null,
+      shippingOptionName?: string | null
+    } | null
+  } | {
+    type?: string | null,
+    percentage?: number | null
+  } | null,
+  trigger?: {
+    type?: string | null
+  } | {
+    type?: string | null,
+    promoCode?: string | null
+  } | null,
+  validFrom?: string | null,
+  validTo?: string | null,
+  websiteId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`discounts.update`
+
+Update discount. Squarespace PUT /v1/commerce/discounts/&#123;discountId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.squarespace.api.discounts.update({
+	discountId: 'a7049d48-1f5b-5cbb-933c-331d5ca36ca4',
+	criteria: { type: 'northwind-type' },
+	name: 'Spring collection',
+	template: {
+		discountAmount: {},
+		type: 'northwind-type',
+	},
+	trigger: { type: 'northwind-type' },
+	validFrom: 'northwind-validfrom',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discountId` | `string` | Yes | The discount's unique identifier. |
+| `criteria` | `object` | Yes | — |
+| `isLimitedUses` | `boolean` | No | If true, the discount can only be used `maxUsesAllowed` times site-wide. |
+| `isOncePerCustomer` | `boolean` | No | If true, a given customer can only use this discount once. |
+| `maxUsesAllowed` | `number` | No | Maximum site-wide redemptions. Required when isLimitedUses=true; null otherwise. |
+| `name` | `string` | Yes | Display name for the discount. |
+| `paymentPlanOptions` | `object` | No | Payment-plan applicability settings for this discount. When omitted from a create or update request, defaults to NONE. |
+| `subscriptionOptions` | `object` | No | Subscription applicability settings for this discount. When omitted from a create or update request, defaults to EXCLUDED. |
+| `template` | `object` | Yes | — |
+| `trigger` | `object` | Yes | — |
+| `validFrom` | `string` | Yes | When the discount becomes active. |
+| `validTo` | `string` | No | When the discount expires. Null = no expiry. |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+  type: string
+} | {
+  type: string,
+  criteriaAppliesTo?: PRODUCT,
+  criteriaProductIds?: string[],
+  eligibleForDiscountQuantity: number,
+  requiredFullPriceQuantity: number,
+  rewardAppliesTo?: PRODUCT,
+  rewardProductIds?: string[]
+} | {
+  type: string,
+  minimumCartTotal: {
+    currency?: string,
+    value?: number
+  }
+} | {
+  type: string,
+  productId?: string,
+  productName?: string
+}
+```
+</Accordion>
+
+<Accordion title="paymentPlanOptions full type">
+
+```text
+{
+  type: NONE | ALL_PAYMENTS
+}
+```
+</Accordion>
+
+<Accordion title="subscriptionOptions full type">
+
+```text
+{
+  type: EXCLUDED | ALL_PAYMENTS | LIMITED_PAYMENTS
+}
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  type: string,
+  discountAmount: {
+    currency?: string,
+    value?: number
+  },
+  maxApplicationsPerCart?: number
+} | {
+  type: string,
+  discountPercentage: number,
+  maxApplicationsPerCart?: number
+} | {
+  type: string,
+  discountAmount: {
+    currency?: string,
+    value?: number
+  }
+} | {
+  type: string,
+  appliesToFulfillmentOptionType?: SHIPPING | PICKUP | LOCAL_DELIVERY,
+  selectedShippingOption?: {
+    isAllServicesSelected?: boolean,
+    selectedService?: FEDEX_GROUND | FEDEX_GROUND_HOME_DELIVERY | FEDEX_PRIORITY_OVERNIGHT | FEDEX_STANDARD_OVERNIGHT | FEDEX_2_DAY | FEDEX_2_DAY_AM | FEDEX_EXPRESS_SAVER | FEDEX_FIRST_OVERNIGHT | FEDEX_SAME_DAY | FEDEX_SAME_DAY_CITY | UPS_GROUND | UPS_NEXT_DAY_AIR | UPS_NEXT_DAY_AIR_SAVER | UPS_NEXT_DAY_AIR_EARLY_AM | UPS_TWO_DAY_AIR | UPS_TWO_DAY_AIR_AM | UPS_THREE_DAY_SELECT | USPS_PRIORITY | USPS_EXPRESS | USPS_STANDARD,
+    shippingOptionId: string,
+    shippingOptionName: string
+  }
+} | {
+  type: string,
+  percentage: number
+}
+```
+</Accordion>
+
+<Accordion title="trigger full type">
+
+```text
+{
+  type: string
+} | {
+  type: string,
+  promoCode: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount` | `object \| null` | No | Discount configured for a Commerce store. |
+
+<AccordionGroup>
+<Accordion title="discount full type">
+
+```text
+{
+  criteria?: {
+    type?: string | null
+  } | {
+    type?: string | null,
+    criteriaAppliesTo?: string | null,
+    criteriaProductIds?: string[] | null,
+    eligibleForDiscountQuantity?: number | null,
+    requiredFullPriceQuantity?: number | null,
+    rewardAppliesTo?: string | null,
+    rewardProductIds?: string[] | null
+  } | {
+    type?: string | null,
+    minimumCartTotal?: {
+      currency?: string | null,
+      value?: number | null
+    } | null
+  } | {
+    type?: string | null,
+    productId?: string | null,
+    productName?: string | null
+  } | null,
+  id?: string | null,
+  isLimitedUses?: boolean | null,
+  isOncePerCustomer?: boolean | null,
+  lastRedeemedAt?: string | null,
+  maxUsesAllowed?: number | null,
+  name?: string | null,
+  numberOfUses?: number | null,
+  paymentPlanOptions?: {
+    type?: string | null
+  } | null,
+  status?: string | null,
+  subscriptionOptions?: {
+    type?: string | null
+  } | null,
+  template?: {
+    type?: string | null,
+    discountAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    maxApplicationsPerCart?: number | null
+  } | {
+    type?: string | null,
+    discountPercentage?: number | null,
+    maxApplicationsPerCart?: number | null
+  } | {
+    type?: string | null,
+    discountAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null
+  } | {
+    type?: string | null,
+    appliesToFulfillmentOptionType?: string | null,
+    selectedShippingOption?: {
+      isAllServicesSelected?: boolean | null,
+      selectedService?: string | null,
+      shippingOptionId?: string | null,
+      shippingOptionName?: string | null
+    } | null
+  } | {
+    type?: string | null,
+    percentage?: number | null
+  } | null,
+  trigger?: {
+    type?: string | null
+  } | {
+    type?: string | null,
+    promoCode?: string | null
+  } | null,
+  validFrom?: string | null,
+  validTo?: string | null,
+  websiteId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

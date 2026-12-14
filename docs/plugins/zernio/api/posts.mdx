@@ -1,0 +1,3503 @@
+---
+title: "Zernio API: Posts"
+sidebarTitle: "Posts"
+description: "Zernio API reference for Posts: 17 `zernio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zernio API reference](/plugins/zernio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkUpload
+
+`posts.bulkUpload`
+
+Create posts from a CSV file. Set dryRun to validate the rows without saving them.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zernio.api.posts.bulkUpload({
+	dryRun: true,
+	file: { base64: 'cG9zdF9jb250ZW50LHBsYXRmb3Jtcyxwcm9maWxlcyxpc19kcmFmdApQcm9kdWN0IHVwZGF0ZSxsaW5rZWRpbixNeVByb2ZpbGUsdHJ1ZQo=', contentType: 'text/csv', filename: 'drafts.csv' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dryRun` | `boolean` | No | — |
+| `file` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | Number of data rows processed from the CSV |
+| `valid` | `number \| null` | No | Count of rows that succeeded (results[].ok === true) |
+| `invalid` | `number \| null` | No | Count of rows that failed (total - valid) |
+| `results` | `object[] \| null` | No | One entry per CSV data row, in row order. |
+| `warnings` | `string[] \| null` | No | Top-level advisory warnings, e.g. `rows_exceed_advisory_limit:500`, `unknown_columns:<a,b,c>` (comma-separated unrecognized CSV column names), or `not_added_to_caption:<columns>` (the `hashtags` and/or `mentions` column is filled: stored on the post, not added to the caption). Empty when none. |
+| `rateLimitedAccounts` | `object[] \| null` | No | Present only when one or more rows targeted an account currently in cooldown. Lets callers map `rate_limited:*` row errors back to structured metadata without parsing the error strings. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  rowIndex?: number | null,
+  ok?: boolean | null,
+  createdPostId?: string | null,
+  errors?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rateLimitedAccounts full type">
+
+```text
+{
+  accountId?: string | null,
+  platform?: string | null,
+  username?: string | null,
+  rateLimitedUntil?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`posts.create`
+
+Save a draft, schedule a post or publish immediately. Reuse the same idempotency key when retrying a request.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zernio.api.posts.create({
+	content: 'Product update',
+	isDraft: true,
+	platforms: [],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Optional client-generated key (a UUID per logical post) that makes retries safe. Reuse it on every retry of the same post, especially after a 5xx or a timeout. - A retry with the same key within 24 hours returns the original post (HTTP 200), whatever its body. - While the original is still processing, it returns 409 `idempotency_conflict` with `Retry-After`. - Longer than 255 characters returns 400. Takes precedence over `x-request-id`. See the operation description for the full contract. |
+| `requestId` | `string` | No | Optional client-generated request identifier. SDKs set it automatically. A request with the same value as an earlier one within 24 hours that also matches its content fingerprint (same account, content and media URLs) returns the original post (HTTP 200) instead of a duplicate-content 409. It does not protect a retry whose body differs; use `Idempotency-Key` for that. See the operation description for the full idempotency contract. |
+| `title` | `string` | No | Stored on the post for reference/display only. This field is NOT used as the video title when publishing. To set a YouTube video title, use platformSpecificData.title on the youtube platform target (falls back to the first line of content when omitted). |
+| `content` | `string` | No | Post caption/text. Optional when media is attached, all platforms have customContent, every platform entry is an X Article (platformSpecificData.article), or every platform entry is a LinkedIn text-free reshare (platformSpecificData.reshareUrl with no text). Required for other text-only posts. |
+| `mediaItems` | `object[]` | No | Media attached to every platform in the request (a platform entry can override it with `customMedia`). - Each entry needs a publicly reachable HTTPS `url`. - `type` (image, video, gif, document) is inferred from the URL extension when omitted; a `type` that contradicts the extension is rejected with 400. - Upload files with `POST /v1/media/presign` first. - Per-platform size, duration and format limits are listed on each platform schema. |
+| `platforms` | `object[]` | No | Target platforms and accounts for this post. Required for non-draft posts (returns 400 if empty). Drafts can omit platforms. |
+| `scheduledFor` | `string` | No | When to publish. Required unless `publishNow` is true, `queuedFromProfile` is set, or the post is a draft. Ignored when `publishNow` is true. An ISO 8601 value: - With a `Z` or offset (`2026-01-15T10:00:00Z`, `2026-01-15T11:00:00+01:00`): taken as-is. - Without one (`2026-01-15T10:00:00` or `2026-01-15 10:00`): read as local time in `timezone`. A value already in the past is published synchronously in the same request. |
+| `publishNow` | `boolean` | No | Publish to every platform synchronously in this request instead of scheduling; the response then carries each platform result and `platformPostUrl`, with HTTP 207 when some platforms failed. Takes precedence over `scheduledFor`; ignored when `isDraft` is true. |
+| `isDraft` | `boolean` | No | When true, saves the post as a draft. When none of scheduledFor, publishNow, or queuedFromProfile are provided, the post defaults to draft automatically. |
+| `requiresApproval` | `boolean` | No | When true, saves the post as pending_approval instead of scheduled. Needs scheduledFor, at the root or on every platform; cannot be combined with isDraft, publishNow, queuedFromProfile or queueId. The post publishes only after POST /v1/posts/&#123;postId&#125;/review approves it; approving after the scheduled time publishes within a couple of minutes. |
+| `dryRun` | `boolean` | No | TikTok only. Preview whether each `tiktok` entry in `platforms` could publish right now under the TikTok Direct Post daily limits, without creating, scheduling or publishing anything. No post is persisted and no upload slot is claimed, so it can be repeated freely. The request still goes through auth, the payment gate, body validation and the same account access checks as a real create (it can return 400 or 403). Returns HTTP 200 with `{ dryRun: true, canPublish, tiktok: [...] }` instead of 201. Only `tiktok` entries are evaluated; other platforms are ignored. A body with no `tiktok` entry is rejected with 400 `invalid_field_value` on `platforms`. Always `canPublish: true` (not subject to the limit): - Entries with `platformSpecificData.tiktokSettings.draft: true` (Creator Inbox upload). - Accounts connected through the TikTok for Business app. On those, a dry run confirms the request is well-formed rather than gating it. |
+| `timezone` | `string` | No | IANA timezone (`Europe/Madrid`, `America/New_York`) used to interpret a `scheduledFor` (root or per-platform) that carries no `Z` or offset. Stored on the post. No effect on values that already carry one. **When omitted:** the post takes its profile's `timezone` (the queue's profile for a queued post, else the profile its accounts share). UTC when there is none, or the accounts sit on profiles with different timezones. An unknown name returns 400 when `scheduledFor` is set. |
+| `tags` | `string[]` | No | Tags/keywords. YouTube constraints: each tag max 100 chars, combined max 500 chars, duplicates auto-removed. |
+| `hashtags` | `string[]` | No | Stored for reference only. Hashtags are NOT automatically appended to the caption when publishing. Include hashtags directly in the content field (platforms like Instagram only support hashtags as caption text). For YouTube keywords, use the tags field instead. |
+| `mentions` | `string[]` | No | Stored for reference only. Publishing does not create mentions from this field. |
+| `crosspostingEnabled` | `boolean` | No | Stored on the post and echoed back on reads. Publishing does not branch on it: every entry in `platforms` is published regardless, so treat it as a label for your own tooling. |
+| `metadata` | `object` | No | Free-form key/value pairs of your own, stored on the post and returned on reads and in webhook payloads. Zernio also writes the bookkeeping keys `usageCounted`, `usageRefunded` and `hidden` into this object; do not set them, and they are stripped from webhook payloads. To look posts up by one of your ids, use `externalId` instead: metadata cannot be filtered. |
+| `externalId` | `string \| null` | No | Your own identifier for this post (a CMS id, a job id, a campaign item). Returned on every read and filterable with `GET /v1/posts?externalId=`. Leading and trailing spaces are trimmed. Not unique: several posts can share one value (for example the same article posted twice), and the filter returns all of them. To avoid creating a post twice on retries, send an `Idempotency-Key` header instead. |
+| `tiktokSettings` | `object` | No | Photo carousels up to 35 images. Video titles up to 2200 chars, photo titles truncated to 90 chars. privacyLevel must match creator_info options. Both camelCase and snake_case accepted. Creator Inbox (draft mode): Set draft: true to send content to the TikTok Creator Inbox instead of publishing immediately. The creator receives an inbox notification and completes the post using TikTok's editing flow. This maps to TikTok's post_mode: "MEDIA_UPLOAD" internally. Important: The field publish_type is NOT supported. Use draft: true for Creator Inbox flow. Photo drafts use the /v2/post/publish/content/init/ endpoint with post_mode: "MEDIA_UPLOAD". Video drafts use the dedicated /v2/post/publish/inbox/video/init/ endpoint. When draft: true, the video.upload scope is required. When draft is false or omitted (direct post), the video.publish scope is required. For Creator Inbox, TikTok app version must be 31.8 or higher. |
+| `facebookSettings` | `object` | No | Facebook options that must be nested under platformSpecificData.facebookSettings, or sent at the request root as facebookSettings. The remaining Facebook options sit directly on platformSpecificData, see FacebookPlatformData. |
+| `recycling` | `object` | No | Automatic post recycling (reposting at regular intervals). After the post is published, the system creates new scheduled copies at the specified interval until expiration conditions are met. - Weekly or monthly intervals. - Maximum 10 active recycling posts per account. - YouTube and TikTok are excluded. - Content variations are recommended for X and Pinterest to avoid duplicate flags. |
+| `queuedFromProfile` | `string` | No | Profile ID to schedule via queue. When provided without scheduledFor, the post is auto-assigned to the next available slot. Do not call /v1/queue/next-slot and use that time in scheduledFor, as that bypasses queue locking. |
+| `queueId` | `string` | No | Specific queue ID to use when scheduling via queue. Only used when queuedFromProfile is also provided. If omitted, uses the profile's default queue. |
+| `profileId` | `string` | No | Files a draft with no platforms under this profile so it lists under ?profileId= and profile-scoped API keys. Ignored when platforms are set. When promoting the draft via PUT, send platforms, isDraft false and scheduledFor again. |
+
+<AccordionGroup>
+<Accordion title="mediaItems full type">
+
+```text
+{
+  type?: image | video | gif | document,
+  url?: string,
+  fileId?: string,
+  accountId?: string,
+  title?: string,
+  altText?: string,
+  filename?: string,
+  size?: number,
+  mimeType?: string,
+  thumbnail?: string,
+  instagramThumbnail?: string,
+  subtitles?: {
+    url: string,
+    language: string
+  }[],
+  tiktokProcessed?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="platforms full type">
+
+```text
+{
+  platform: string,
+  accountId: string,
+  customContent?: string,
+  customMedia?: {
+    type?: image | video | gif | document,
+    url?: string,
+    fileId?: string,
+    accountId?: string,
+    title?: string,
+    altText?: string,
+    filename?: string,
+    size?: number,
+    mimeType?: string,
+    thumbnail?: string,
+    instagramThumbnail?: string,
+    subtitles?: {
+      url: string,
+      language: string
+    }[],
+    tiktokProcessed?: boolean
+  }[],
+  scheduledFor?: string,
+  platformSpecificData?: {
+    article?: {
+      title: string,
+      content_state: {
+        blocks: {
+          type: unstyled | header-one | header-two | header-three | unordered-list-item | ordered-list-item | blockquote | atomic,
+          text: string,
+          key?: string,
+          data?: {
+            cashtags?: {
+              from_index: number,
+              to_index: number,
+              text: string
+            }[],
+            hashtags?: {
+              from_index: number,
+              to_index: number,
+              text: string
+            }[],
+            mentions?: {
+              from_index: number,
+              to_index: number,
+              text: string
+            }[],
+            urls?: {
+              from_index: number,
+              to_index: number,
+              text: string
+            }[]
+          },
+          inline_style_ranges?: {
+            offset: number,
+            length: number,
+            style: bold | italic | strikethrough
+          }[],
+          entity_ranges?: {
+            key: number,
+            offset: number,
+            length: number
+          }[]
+        }[],
+        entities: (
+          {
+            key: string,
+            value: {
+              type: post,
+              mutability: immutable | mutable | segmented,
+              data: {
+                post_id: string
+              }
+            }
+          } | {
+            key: string,
+            value: {
+              type: link,
+              mutability: immutable | mutable | segmented,
+              data: {
+                url: string
+              }
+            }
+          } | {
+            key: string,
+            value: {
+              type: image,
+              mutability: immutable | mutable | segmented,
+              data: {
+                url: string,
+                caption?: string,
+                altText?: string
+              }
+            }
+          } | {
+            key: string,
+            value: {
+              type: emoji,
+              mutability: immutable | mutable | segmented,
+              data: {
+                entity_key: string
+              }
+            }
+          } | {
+            key: string,
+            value: {
+              type: markdown,
+              mutability: immutable | mutable | segmented,
+              data: {
+                markdown: string
+              }
+            }
+          } | {
+            key: string,
+            value: {
+              type: divider | latex,
+              mutability: immutable | mutable | segmented,
+              data: {
+              }
+            }
+          }
+        )[]
+      },
+      mode?: publish | draft,
+      cover?: {
+        url: string,
+        altText?: string
+      }
+    },
+    replyToTweetId?: string,
+    quoteTweetId?: string,
+    replySettings?: following | mentionedUsers | subscribers | verified,
+    threadItems?: {
+      content?: string,
+      mediaItems?: {
+        type?: image | video | gif | document,
+        url?: string,
+        fileId?: string,
+        accountId?: string,
+        title?: string,
+        altText?: string,
+        filename?: string,
+        size?: number,
+        mimeType?: string,
+        thumbnail?: string,
+        instagramThumbnail?: string,
+        subtitles?: {
+          url: string,
+          language: string
+        }[],
+        tiktokProcessed?: boolean
+      }[]
+    }[],
+    poll?: {
+      options: string[],
+      duration_minutes: number
+    },
+    longVideo?: boolean,
+    geoRestriction?: {
+      countries: string[]
+    },
+    paidPartnership?: boolean,
+    madeWithAi?: boolean,
+    sensitiveMedia?: {
+      adultContent?: boolean,
+      graphicViolence?: boolean,
+      other?: boolean
+    },
+    mediaTaggedUsers?: string[]
+  } | {
+    topic_tag?: string,
+    firstComment?: string,
+    isAiGenerated?: boolean,
+    threadItems?: {
+      content?: string,
+      mediaItems?: {
+        type?: image | video | gif | document,
+        url?: string,
+        fileId?: string,
+        accountId?: string,
+        title?: string,
+        altText?: string,
+        filename?: string,
+        size?: number,
+        mimeType?: string,
+        thumbnail?: string,
+        instagramThumbnail?: string,
+        subtitles?: {
+          url: string,
+          language: string
+        }[],
+        tiktokProcessed?: boolean
+      }[]
+    }[]
+  } | {
+    contentType?: story | reel,
+    title?: string,
+    firstComment?: string,
+    isAiGenerated?: boolean,
+    pageId?: string,
+    albumId?: string,
+    geoRestriction?: {
+      countries: string[]
+    },
+    collaborators?: string[],
+    facebookSettings?: {
+      draft?: boolean,
+      carouselCards?: {
+        link: string,
+        name?: string,
+        description?: string
+      }[],
+      carouselLink?: string,
+      textFormatPresetId?: string
+    }
+  } | {
+    contentType?: story,
+    shareToFeed?: boolean,
+    collaborators?: string[],
+    firstComment?: string,
+    trialParams?: {
+      graduationStrategy?: MANUAL | SS_PERFORMANCE
+    },
+    userTags?: {
+      username: string,
+      x?: number,
+      y?: number,
+      mediaIndex?: number
+    }[],
+    audioName?: string,
+    audioConfiguration?: {
+      audioId: string,
+      audioVolume?: number,
+      videoVolume?: number
+    },
+    muteAudio?: boolean,
+    thumbOffset?: number,
+    instagramThumbnail?: string,
+    reelCover?: string,
+    isAiGenerated?: boolean,
+    isPaidPartnership?: boolean,
+    brandedContentSponsors?: string[],
+    commentsEnabled?: boolean,
+    locationId?: string
+  } | {
+    documentTitle?: string,
+    organizationUrn?: string,
+    firstComment?: string,
+    disableLinkPreview?: boolean,
+    audience?: {
+      countries?: string[],
+      geoLocations?: string[],
+      interfaceLocales?: {
+        language: string,
+        country: string
+      }[],
+      industries?: string[],
+      jobFunctions?: string[],
+      seniorities?: string[],
+      staffCountRanges?: (SIZE_1 | SIZE_2_TO_10 | SIZE_11_TO_50 | SIZE_51_TO_200 | SIZE_201_TO_500 | SIZE_501_TO_1000 | SIZE_1001_TO_5000 | SIZE_5001_TO_10000 | SIZE_10001_OR_MORE)[],
+      degrees?: string[],
+      fieldsOfStudy?: string[],
+      organizations?: string[]
+    },
+    reshareUrl?: string,
+    geoRestriction?: {
+      countries: string[]
+    },
+    poll?: {
+      question: string,
+      options: string[],
+      duration?: ONE_DAY | THREE_DAYS | SEVEN_DAYS | FOURTEEN_DAYS
+    }
+  } | {
+    title?: string,
+    boardId?: string,
+    boardSectionId?: string,
+    link?: string,
+    coverImageUrl?: string,
+    coverImageKeyFrameTime?: number,
+    isAiGenerated?: boolean
+  } | {
+    title?: string,
+    visibility?: public | private | unlisted,
+    madeForKids?: boolean,
+    firstComment?: string,
+    containsSyntheticMedia?: boolean,
+    notifySubscribers?: boolean,
+    categoryId?: string,
+    playlistId?: string,
+    defaultLanguage?: string,
+    defaultAudioLanguage?: string
+  } | {
+    locationId?: string,
+    languageCode?: string,
+    topicType?: STANDARD | EVENT | OFFER,
+    callToAction?: {
+      type: LEARN_MORE | BOOK | ORDER | SHOP | SIGN_UP | CALL,
+      url: string
+    },
+    event?: {
+      title: string,
+      schedule: {
+        startDate: {
+          year: number,
+          month: number,
+          day: number
+        },
+        startTime?: {
+          hours?: number,
+          minutes?: number
+        },
+        endDate: {
+          year: number,
+          month: number,
+          day: number
+        },
+        endTime?: {
+          hours?: number,
+          minutes?: number
+        }
+      }
+    },
+    offer?: {
+      redeemOnlineUrl?: string,
+      termsConditions?: string,
+      couponCode?: string
+    }
+  } | {
+    draft?: boolean,
+    privacyLevel?: string,
+    allowComment?: boolean,
+    allowDuet?: boolean,
+    allowStitch?: boolean,
+    commercialContentType?: none | brand_organic | brand_content,
+    brandPartnerPromote?: boolean,
+    isBrandOrganicPost?: boolean,
+    contentPreviewConfirmed?: boolean,
+    expressConsentGiven?: boolean,
+    mediaType?: video | photo,
+    videoCoverTimestampMs?: number,
+    videoCoverImageUrl?: string,
+    photoCoverIndex?: number,
+    autoAddMusic?: boolean,
+    musicSoundInfo?: {
+      musicSoundId: string,
+      musicSoundVolume?: number,
+      musicSoundStart?: number,
+      musicSoundEnd?: number
+    },
+    videoOriginalSoundVolume?: number,
+    videoMadeWithAi?: boolean,
+    locationId?: string,
+    locationName?: string,
+    isAdsOnly?: boolean,
+    description?: string
+  } | {
+    parseMode?: HTML | Markdown | MarkdownV2,
+    disableWebPagePreview?: boolean,
+    disableNotification?: boolean,
+    protectContent?: boolean,
+    messageThreadId?: number
+  } | {
+    contentType?: story | saved_story | spotlight
+  } | {
+    subreddit?: string,
+    title?: string,
+    url?: string,
+    forceSelf?: boolean,
+    flairId?: string,
+    flairText?: string,
+    nsfw?: boolean,
+    spoiler?: boolean,
+    sendreplies?: boolean,
+    nativeVideo?: boolean,
+    videogif?: boolean,
+    videoPosterUrl?: string
+  } | {
+    langs?: string[],
+    threadItems?: {
+      content?: string,
+      mediaItems?: {
+        type?: image | video | gif | document,
+        url?: string,
+        fileId?: string,
+        accountId?: string,
+        title?: string,
+        altText?: string,
+        filename?: string,
+        size?: number,
+        mimeType?: string,
+        thumbnail?: string,
+        instagramThumbnail?: string,
+        subtitles?: {
+          url: string,
+          language: string
+        }[],
+        tiktokProcessed?: boolean
+      }[]
+    }[]
+  } | {
+    channelId: string,
+    embeds?: {
+      title?: string,
+      description?: string,
+      url?: string,
+      color?: number,
+      image?: {
+        url?: string
+      },
+      thumbnail?: {
+        url?: string
+      },
+      footer?: {
+        text?: string,
+        icon_url?: string
+      },
+      author?: {
+        name?: string,
+        url?: string,
+        icon_url?: string
+      },
+      fields?: {
+        name: string,
+        value: string,
+        inline?: boolean
+      }[]
+    }[],
+    poll?: {
+      question?: {
+        text: string
+      },
+      answers?: {
+        poll_media?: {
+          text?: string
+        }
+      }[],
+      duration?: number,
+      allow_multiselect?: boolean
+    },
+    crosspost?: boolean,
+    forumThreadName?: string,
+    forumAppliedTags?: string[],
+    threadFromMessage?: {
+      name?: string,
+      autoArchiveDuration?: 60 | 1440 | 4320 | 10080,
+      rateLimitPerUser?: number
+    },
+    tts?: boolean,
+    webhookUsername?: string,
+    webhookAvatarUrl?: string
+  } | {
+    threadTs?: string,
+    unfurlLinks?: boolean,
+    unfurlMedia?: boolean,
+    username?: string,
+    iconUrl?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="tiktokSettings full type">
+
+```text
+{
+  draft?: boolean,
+  privacyLevel?: string,
+  allowComment?: boolean,
+  allowDuet?: boolean,
+  allowStitch?: boolean,
+  commercialContentType?: none | brand_organic | brand_content,
+  brandPartnerPromote?: boolean,
+  isBrandOrganicPost?: boolean,
+  contentPreviewConfirmed?: boolean,
+  expressConsentGiven?: boolean,
+  mediaType?: video | photo,
+  videoCoverTimestampMs?: number,
+  videoCoverImageUrl?: string,
+  photoCoverIndex?: number,
+  autoAddMusic?: boolean,
+  musicSoundInfo?: {
+    musicSoundId: string,
+    musicSoundVolume?: number,
+    musicSoundStart?: number,
+    musicSoundEnd?: number
+  },
+  videoOriginalSoundVolume?: number,
+  videoMadeWithAi?: boolean,
+  locationId?: string,
+  locationName?: string,
+  isAdsOnly?: boolean,
+  description?: string
+}
+```
+</Accordion>
+
+<Accordion title="facebookSettings full type">
+
+```text
+{
+  draft?: boolean,
+  carouselCards?: {
+    link: string,
+    name?: string,
+    description?: string
+  }[],
+  carouselLink?: string,
+  textFormatPresetId?: string
+}
+```
+</Accordion>
+
+<Accordion title="recycling full type">
+
+```text
+{
+  enabled?: boolean,
+  gap?: number,
+  gapFreq?: week | month,
+  startDate?: string,
+  expireCount?: number | null,
+  expireDate?: string | null,
+  contentVariations?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  dryRun?: boolean | null,
+  canPublish?: boolean | null,
+  tiktok?: {
+    accountId?: string | null,
+    canPublish?: boolean | null,
+    alreadyPostedToday?: boolean | null,
+    reason?: string | null
+  }[] | null
+} | {
+  message?: string | null,
+  post?: {
+    _id?: string | null,
+    userId?: string | {
+      _id?: string | null,
+      email?: string | null,
+      name?: string | null,
+      role?: string | null,
+      disabledResourceGroups?: string[] | null,
+      createdAt?: string | null
+    } | null,
+    title?: string | null | null,
+    content?: string | null | null,
+    contentNotRetained?: boolean | null,
+    mediaItems?: {
+      type?: string | null,
+      url?: string | null,
+      fileId?: string | null,
+      accountId?: string | null,
+      title?: string | null,
+      altText?: string | null,
+      filename?: string | null,
+      size?: number | null,
+      mimeType?: string | null,
+      thumbnail?: string | null,
+      instagramThumbnail?: string | null,
+      subtitles?: {
+        url?: string | null,
+        language?: string | null
+      }[] | null,
+      tiktokProcessed?: boolean | null
+    }[] | null,
+    platforms?: {
+      platform?: string | null,
+      accountId?: string | {
+        _id?: string | null,
+        platform?: string | null,
+        profileId?: string | {
+          _id?: string | null,
+          userId?: string | null,
+          name?: string | null,
+          description?: string | null,
+          color?: string | null,
+          timezone?: string | null | null,
+          externalId?: string | null | null,
+          contentRetention?: string | null,
+          effectiveContentRetention?: string | null,
+          maxOutboundCallsPerHour?: number | null | null,
+          maxDailyCallSpendUsd?: number | null | null,
+          maxForwardedMinutesPerDay?: number | null | null,
+          isDefault?: boolean | null,
+          isOverLimit?: boolean | null,
+          accountCount?: number | null,
+          createdAt?: string | null
+        } | null,
+        username?: string | null,
+        displayName?: string | null,
+        capabilities?: {
+          sync?: {
+            mode?: string | null,
+            typicalDelaySeconds?: number | null
+          } | null,
+          sentItems?: {
+            mode?: string | null,
+            typicalDelaySeconds?: number | null
+          } | null,
+          drafts?: {
+            supported?: boolean | null,
+            clientEditsVisible?: boolean | null,
+            versioned?: boolean | null
+          } | null,
+          forward?: {
+            native?: boolean | null,
+            asAttachment?: boolean | null
+          } | null,
+          sendAs?: {
+            list?: string | null,
+            sharedMailboxes?: boolean | null
+          } | null,
+          signatures?: {
+            provider?: string | null,
+            zernio?: boolean | null
+          } | null,
+          labels?: {
+            model?: string | null
+          } | null,
+          bounces?: {
+            detection?: boolean | null
+          } | null,
+          scheduledSend?: {
+            holdAsDraft?: boolean | null
+          } | null,
+          tracking?: boolean | null
+        } | null,
+        platformUserId?: string | null,
+        scopeAreas?: string[] | null | null,
+        oauthAppId?: string | null | null,
+        tiktokAccountType?: string | null,
+        profilePicture?: string | null | null,
+        profileUrl?: string | null,
+        isActive?: boolean | null,
+        needsReconnection?: boolean | null,
+        followersCount?: number | null,
+        followersLastUpdated?: string | null,
+        parentAccountId?: string | null | null,
+        enabled?: boolean | null,
+        metaAdsSyncEnabled?: boolean | null,
+        managedByZernio?: boolean | null,
+        rateLimitedUntil?: string | null | null,
+        metadata?: {
+        } | null
+      } | null,
+      customContent?: string | null | null,
+      customMedia?: {
+        type?: string | null,
+        url?: string | null,
+        fileId?: string | null,
+        accountId?: string | null,
+        title?: string | null,
+        altText?: string | null,
+        filename?: string | null,
+        size?: number | null,
+        mimeType?: string | null,
+        thumbnail?: string | null,
+        instagramThumbnail?: string | null,
+        subtitles?: {
+          url?: string | null,
+          language?: string | null
+        }[] | null,
+        tiktokProcessed?: boolean | null
+      }[] | null,
+      scheduledFor?: string | null,
+      platformSpecificData?: {
+      } | null,
+      status?: string | null,
+      platformPostId?: string | null,
+      platformPostUrl?: string | null | null,
+      publishedAt?: string | null,
+      removedFromPlatformAt?: string | null | null,
+      isTrialReel?: boolean | null,
+      trialGraduationStrategy?: string | null,
+      publishAttempts?: number | null,
+      publishRetries?: number | null,
+      errorMessage?: string | null,
+      errorCategory?: string | null,
+      errorSource?: string | null,
+      platformError?: {
+        code?: number | null,
+        subcode?: number | null,
+        message?: string | null
+      } | null
+    }[] | null,
+    scheduledFor?: string | null,
+    timezone?: string | null,
+    status?: string | null,
+    tags?: string[] | null,
+    hashtags?: string[] | null,
+    mentions?: string[] | null,
+    visibility?: string | null,
+    metadata?: {
+    } | null,
+    externalId?: string | null,
+    recycling?: {
+      enabled?: boolean | null,
+      gap?: number | null,
+      gapFreq?: string | null,
+      startDate?: string | null,
+      expireCount?: number | null,
+      expireDate?: string | null,
+      contentVariations?: string[] | null,
+      contentVariationIndex?: number | null,
+      recycleCount?: number | null,
+      nextRecycleAt?: string | null,
+      lastRecycledAt?: string | null
+    } | null,
+    recycledFromPostId?: string | null,
+    queuedFromProfile?: string | null,
+    queueId?: string | null,
+    profileId?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null,
+  warnings?: string[] | null
+} | {
+  message?: string | null,
+  post?: {
+    _id?: string | null,
+    userId?: string | {
+      _id?: string | null,
+      email?: string | null,
+      name?: string | null,
+      role?: string | null,
+      disabledResourceGroups?: string[] | null,
+      createdAt?: string | null
+    } | null,
+    title?: string | null | null,
+    content?: string | null | null,
+    contentNotRetained?: boolean | null,
+    mediaItems?: {
+      type?: string | null,
+      url?: string | null,
+      fileId?: string | null,
+      accountId?: string | null,
+      title?: string | null,
+      altText?: string | null,
+      filename?: string | null,
+      size?: number | null,
+      mimeType?: string | null,
+      thumbnail?: string | null,
+      instagramThumbnail?: string | null,
+      subtitles?: {
+        url?: string | null,
+        language?: string | null
+      }[] | null,
+      tiktokProcessed?: boolean | null
+    }[] | null,
+    platforms?: {
+      platform?: string | null,
+      accountId?: string | {
+        _id?: string | null,
+        platform?: string | null,
+        profileId?: string | {
+          _id?: string | null,
+          userId?: string | null,
+          name?: string | null,
+          description?: string | null,
+          color?: string | null,
+          timezone?: string | null | null,
+          externalId?: string | null | null,
+          contentRetention?: string | null,
+          effectiveContentRetention?: string | null,
+          maxOutboundCallsPerHour?: number | null | null,
+          maxDailyCallSpendUsd?: number | null | null,
+          maxForwardedMinutesPerDay?: number | null | null,
+          isDefault?: boolean | null,
+          isOverLimit?: boolean | null,
+          accountCount?: number | null,
+          createdAt?: string | null
+        } | null,
+        username?: string | null,
+        displayName?: string | null,
+        capabilities?: {
+          sync?: {
+            mode?: string | null,
+            typicalDelaySeconds?: number | null
+          } | null,
+          sentItems?: {
+            mode?: string | null,
+            typicalDelaySeconds?: number | null
+          } | null,
+          drafts?: {
+            supported?: boolean | null,
+            clientEditsVisible?: boolean | null,
+            versioned?: boolean | null
+          } | null,
+          forward?: {
+            native?: boolean | null,
+            asAttachment?: boolean | null
+          } | null,
+          sendAs?: {
+            list?: string | null,
+            sharedMailboxes?: boolean | null
+          } | null,
+          signatures?: {
+            provider?: string | null,
+            zernio?: boolean | null
+          } | null,
+          labels?: {
+            model?: string | null
+          } | null,
+          bounces?: {
+            detection?: boolean | null
+          } | null,
+          scheduledSend?: {
+            holdAsDraft?: boolean | null
+          } | null,
+          tracking?: boolean | null
+        } | null,
+        platformUserId?: string | null,
+        scopeAreas?: string[] | null | null,
+        oauthAppId?: string | null | null,
+        tiktokAccountType?: string | null,
+        profilePicture?: string | null | null,
+        profileUrl?: string | null,
+        isActive?: boolean | null,
+        needsReconnection?: boolean | null,
+        followersCount?: number | null,
+        followersLastUpdated?: string | null,
+        parentAccountId?: string | null | null,
+        enabled?: boolean | null,
+        metaAdsSyncEnabled?: boolean | null,
+        managedByZernio?: boolean | null,
+        rateLimitedUntil?: string | null | null,
+        metadata?: {
+        } | null
+      } | null,
+      customContent?: string | null | null,
+      customMedia?: {
+        type?: string | null,
+        url?: string | null,
+        fileId?: string | null,
+        accountId?: string | null,
+        title?: string | null,
+        altText?: string | null,
+        filename?: string | null,
+        size?: number | null,
+        mimeType?: string | null,
+        thumbnail?: string | null,
+        instagramThumbnail?: string | null,
+        subtitles?: {
+          url?: string | null,
+          language?: string | null
+        }[] | null,
+        tiktokProcessed?: boolean | null
+      }[] | null,
+      scheduledFor?: string | null,
+      platformSpecificData?: {
+      } | null,
+      status?: string | null,
+      platformPostId?: string | null,
+      platformPostUrl?: string | null | null,
+      publishedAt?: string | null,
+      removedFromPlatformAt?: string | null | null,
+      isTrialReel?: boolean | null,
+      trialGraduationStrategy?: string | null,
+      publishAttempts?: number | null,
+      publishRetries?: number | null,
+      errorMessage?: string | null,
+      errorCategory?: string | null,
+      errorSource?: string | null,
+      platformError?: {
+        code?: number | null,
+        subcode?: number | null,
+        message?: string | null
+      } | null
+    }[] | null,
+    scheduledFor?: string | null,
+    timezone?: string | null,
+    status?: string | null,
+    tags?: string[] | null,
+    hashtags?: string[] | null,
+    mentions?: string[] | null,
+    visibility?: string | null,
+    metadata?: {
+    } | null,
+    externalId?: string | null,
+    recycling?: {
+      enabled?: boolean | null,
+      gap?: number | null,
+      gapFreq?: string | null,
+      startDate?: string | null,
+      expireCount?: number | null,
+      expireDate?: string | null,
+      contentVariations?: string[] | null,
+      contentVariationIndex?: number | null,
+      recycleCount?: number | null,
+      nextRecycleAt?: string | null,
+      lastRecycledAt?: string | null
+    } | null,
+    recycledFromPostId?: string | null,
+    queuedFromProfile?: string | null,
+    queueId?: string | null,
+    profileId?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null,
+  warnings?: string[] | null
+} | {
+  post?: {
+    _id?: string | null,
+    userId?: string | {
+      _id?: string | null,
+      email?: string | null,
+      name?: string | null,
+      role?: string | null,
+      disabledResourceGroups?: string[] | null,
+      createdAt?: string | null
+    } | null,
+    title?: string | null | null,
+    content?: string | null | null,
+    contentNotRetained?: boolean | null,
+    mediaItems?: {
+      type?: string | null,
+      url?: string | null,
+      fileId?: string | null,
+      accountId?: string | null,
+      title?: string | null,
+      altText?: string | null,
+      filename?: string | null,
+      size?: number | null,
+      mimeType?: string | null,
+      thumbnail?: string | null,
+      instagramThumbnail?: string | null,
+      subtitles?: {
+        url?: string | null,
+        language?: string | null
+      }[] | null,
+      tiktokProcessed?: boolean | null
+    }[] | null,
+    platforms?: {
+      platform?: string | null,
+      accountId?: string | {
+        _id?: string | null,
+        platform?: string | null,
+        profileId?: string | {
+          _id?: string | null,
+          userId?: string | null,
+          name?: string | null,
+          description?: string | null,
+          color?: string | null,
+          timezone?: string | null | null,
+          externalId?: string | null | null,
+          contentRetention?: string | null,
+          effectiveContentRetention?: string | null,
+          maxOutboundCallsPerHour?: number | null | null,
+          maxDailyCallSpendUsd?: number | null | null,
+          maxForwardedMinutesPerDay?: number | null | null,
+          isDefault?: boolean | null,
+          isOverLimit?: boolean | null,
+          accountCount?: number | null,
+          createdAt?: string | null
+        } | null,
+        username?: string | null,
+        displayName?: string | null,
+        capabilities?: {
+          sync?: {
+            mode?: string | null,
+            typicalDelaySeconds?: number | null
+          } | null,
+          sentItems?: {
+            mode?: string | null,
+            typicalDelaySeconds?: number | null
+          } | null,
+          drafts?: {
+            supported?: boolean | null,
+            clientEditsVisible?: boolean | null,
+            versioned?: boolean | null
+          } | null,
+          forward?: {
+            native?: boolean | null,
+            asAttachment?: boolean | null
+          } | null,
+          sendAs?: {
+            list?: string | null,
+            sharedMailboxes?: boolean | null
+          } | null,
+          signatures?: {
+            provider?: string | null,
+            zernio?: boolean | null
+          } | null,
+          labels?: {
+            model?: string | null
+          } | null,
+          bounces?: {
+            detection?: boolean | null
+          } | null,
+          scheduledSend?: {
+            holdAsDraft?: boolean | null
+          } | null,
+          tracking?: boolean | null
+        } | null,
+        platformUserId?: string | null,
+        scopeAreas?: string[] | null | null,
+        oauthAppId?: string | null | null,
+        tiktokAccountType?: string | null,
+        profilePicture?: string | null | null,
+        profileUrl?: string | null,
+        isActive?: boolean | null,
+        needsReconnection?: boolean | null,
+        followersCount?: number | null,
+        followersLastUpdated?: string | null,
+        parentAccountId?: string | null | null,
+        enabled?: boolean | null,
+        metaAdsSyncEnabled?: boolean | null,
+        managedByZernio?: boolean | null,
+        rateLimitedUntil?: string | null | null,
+        metadata?: {
+        } | null
+      } | null,
+      customContent?: string | null | null,
+      customMedia?: {
+        type?: string | null,
+        url?: string | null,
+        fileId?: string | null,
+        accountId?: string | null,
+        title?: string | null,
+        altText?: string | null,
+        filename?: string | null,
+        size?: number | null,
+        mimeType?: string | null,
+        thumbnail?: string | null,
+        instagramThumbnail?: string | null,
+        subtitles?: {
+          url?: string | null,
+          language?: string | null
+        }[] | null,
+        tiktokProcessed?: boolean | null
+      }[] | null,
+      scheduledFor?: string | null,
+      platformSpecificData?: {
+      } | null,
+      status?: string | null,
+      platformPostId?: string | null,
+      platformPostUrl?: string | null | null,
+      publishedAt?: string | null,
+      removedFromPlatformAt?: string | null | null,
+      isTrialReel?: boolean | null,
+      trialGraduationStrategy?: string | null,
+      publishAttempts?: number | null,
+      publishRetries?: number | null,
+      errorMessage?: string | null,
+      errorCategory?: string | null,
+      errorSource?: string | null,
+      platformError?: {
+        code?: number | null,
+        subcode?: number | null,
+        message?: string | null
+      } | null
+    }[] | null,
+    scheduledFor?: string | null,
+    timezone?: string | null,
+    status?: string | null,
+    tags?: string[] | null,
+    hashtags?: string[] | null,
+    mentions?: string[] | null,
+    visibility?: string | null,
+    metadata?: {
+    } | null,
+    externalId?: string | null,
+    recycling?: {
+      enabled?: boolean | null,
+      gap?: number | null,
+      gapFreq?: string | null,
+      startDate?: string | null,
+      expireCount?: number | null,
+      expireDate?: string | null,
+      contentVariations?: string[] | null,
+      contentVariationIndex?: number | null,
+      recycleCount?: number | null,
+      nextRecycleAt?: string | null,
+      lastRecycledAt?: string | null
+    } | null,
+    recycledFromPostId?: string | null,
+    queuedFromProfile?: string | null,
+    queueId?: string | null,
+    profileId?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null,
+  message?: string | null,
+  error?: string | null,
+  platformResults?: {
+    platform?: string | null,
+    status?: string | null,
+    error?: string | null | null
+  }[] | null,
+  warnings?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`posts.delete`
+
+Delete a post from Zernio.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zernio.api.posts.delete({ postId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## editPublished
+
+`posts.editPublished`
+
+Edit the text of an already-published post.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zernio.api.posts.editPublished({ postId: '507f1f77bcf86cd799439011', platform: 'twitter', content: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postId` | `string` | Yes | — |
+| `platform` | `twitter \| discord \| facebook \| reddit \| linkedin \| telegram \| pinterest \| googlebusiness \| youtube \| slack` | Yes | The platform to edit the post on. |
+| `content` | `string` | Yes | The new post text content |
+| `accountId` | `string` | No | Which account's copy of the post to edit when the post was published to several accounts on the same platform. Required in that case. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `id` | `string \| null` | No | The platform post ID after the edit. X assigns a new ID; every other platform returns the original ID unchanged. |
+| `url` | `string \| null` | No | URL of the edited post |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`posts.get`
+
+Fetch a single post by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.zernio.api.posts.get({ postId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="post full type">
+
+```text
+{
+  _id?: string | null,
+  userId?: string | {
+    _id?: string | null,
+    email?: string | null,
+    name?: string | null,
+    role?: string | null,
+    disabledResourceGroups?: string[] | null,
+    createdAt?: string | null
+  } | null,
+  title?: string | null | null,
+  content?: string | null | null,
+  contentNotRetained?: boolean | null,
+  mediaItems?: {
+    type?: string | null,
+    url?: string | null,
+    fileId?: string | null,
+    accountId?: string | null,
+    title?: string | null,
+    altText?: string | null,
+    filename?: string | null,
+    size?: number | null,
+    mimeType?: string | null,
+    thumbnail?: string | null,
+    instagramThumbnail?: string | null,
+    subtitles?: {
+      url?: string | null,
+      language?: string | null
+    }[] | null,
+    tiktokProcessed?: boolean | null
+  }[] | null,
+  platforms?: {
+    platform?: string | null,
+    accountId?: string | {
+      _id?: string | null,
+      platform?: string | null,
+      profileId?: string | {
+        _id?: string | null,
+        userId?: string | null,
+        name?: string | null,
+        description?: string | null,
+        color?: string | null,
+        timezone?: string | null | null,
+        externalId?: string | null | null,
+        contentRetention?: string | null,
+        effectiveContentRetention?: string | null,
+        maxOutboundCallsPerHour?: number | null | null,
+        maxDailyCallSpendUsd?: number | null | null,
+        maxForwardedMinutesPerDay?: number | null | null,
+        isDefault?: boolean | null,
+        isOverLimit?: boolean | null,
+        accountCount?: number | null,
+        createdAt?: string | null
+      } | null,
+      username?: string | null,
+      displayName?: string | null,
+      capabilities?: {
+        sync?: {
+          mode?: string | null,
+          typicalDelaySeconds?: number | null
+        } | null,
+        sentItems?: {
+          mode?: string | null,
+          typicalDelaySeconds?: number | null
+        } | null,
+        drafts?: {
+          supported?: boolean | null,
+          clientEditsVisible?: boolean | null,
+          versioned?: boolean | null
+        } | null,
+        forward?: {
+          native?: boolean | null,
+          asAttachment?: boolean | null
+        } | null,
+        sendAs?: {
+          list?: string | null,
+          sharedMailboxes?: boolean | null
+        } | null,
+        signatures?: {
+          provider?: string | null,
+          zernio?: boolean | null
+        } | null,
+        labels?: {
+          model?: string | null
+        } | null,
+        bounces?: {
+          detection?: boolean | null
+        } | null,
+        scheduledSend?: {
+          holdAsDraft?: boolean | null
+        } | null,
+        tracking?: boolean | null
+      } | null,
+      platformUserId?: string | null,
+      scopeAreas?: string[] | null | null,
+      oauthAppId?: string | null | null,
+      tiktokAccountType?: string | null,
+      profilePicture?: string | null | null,
+      profileUrl?: string | null,
+      isActive?: boolean | null,
+      needsReconnection?: boolean | null,
+      followersCount?: number | null,
+      followersLastUpdated?: string | null,
+      parentAccountId?: string | null | null,
+      enabled?: boolean | null,
+      metaAdsSyncEnabled?: boolean | null,
+      managedByZernio?: boolean | null,
+      rateLimitedUntil?: string | null | null,
+      metadata?: {
+      } | null
+    } | null,
+    customContent?: string | null | null,
+    customMedia?: {
+      type?: string | null,
+      url?: string | null,
+      fileId?: string | null,
+      accountId?: string | null,
+      title?: string | null,
+      altText?: string | null,
+      filename?: string | null,
+      size?: number | null,
+      mimeType?: string | null,
+      thumbnail?: string | null,
+      instagramThumbnail?: string | null,
+      subtitles?: {
+        url?: string | null,
+        language?: string | null
+      }[] | null,
+      tiktokProcessed?: boolean | null
+    }[] | null,
+    scheduledFor?: string | null,
+    platformSpecificData?: {
+    } | null,
+    status?: string | null,
+    platformPostId?: string | null,
+    platformPostUrl?: string | null | null,
+    publishedAt?: string | null,
+    removedFromPlatformAt?: string | null | null,
+    isTrialReel?: boolean | null,
+    trialGraduationStrategy?: string | null,
+    publishAttempts?: number | null,
+    publishRetries?: number | null,
+    errorMessage?: string | null,
+    errorCategory?: string | null,
+    errorSource?: string | null,
+    platformError?: {
+      code?: number | null,
+      subcode?: number | null,
+      message?: string | null
+    } | null
+  }[] | null,
+  scheduledFor?: string | null,
+  timezone?: string | null,
+  status?: string | null,
+  tags?: string[] | null,
+  hashtags?: string[] | null,
+  mentions?: string[] | null,
+  visibility?: string | null,
+  metadata?: {
+  } | null,
+  externalId?: string | null,
+  recycling?: {
+    enabled?: boolean | null,
+    gap?: number | null,
+    gapFreq?: string | null,
+    startDate?: string | null,
+    expireCount?: number | null,
+    expireDate?: string | null,
+    contentVariations?: string[] | null,
+    contentVariationIndex?: number | null,
+    recycleCount?: number | null,
+    nextRecycleAt?: string | null,
+    lastRecycledAt?: string | null
+  } | null,
+  recycledFromPostId?: string | null,
+  queuedFromProfile?: string | null,
+  queueId?: string | null,
+  profileId?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAuthenticity
+
+`posts.getAuthenticity`
+
+Returns Zernio's authenticity score for a post: an integer from 0 to 100 where higher means the view pattern looks more like organic viewing.
+
+**Risk:** `read`
+
+```ts
+await corsair.zernio.api.posts.getAuthenticity({ postId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postId` | `string` | Yes | An external post id, a platform post id or a Zernio post id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postId` | `string \| null` | No | The external post the score belongs to |
+| `score` | `number \| null` | No | Higher means the view pattern looks more organic |
+| `confidence` | `number \| null` | No | How much data the score rests on |
+| `reasons` | `object[] \| null` | No | Each factor that lowered the score, with its weight in points |
+| `version` | `string \| null` | No | Scoring model version |
+| `computedAt` | `string \| null` | No | — |
+| `sampleCount` | `number \| null` | No | Number of samples the score was computed from |
+
+<AccordionGroup>
+<Accordion title="reasons full type">
+
+```text
+{
+  code?: string | null,
+  weight?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`posts.list`
+
+Returns a paginated list of posts.
+
+**Risk:** `read`
+
+```ts
+await corsair.zernio.api.posts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number (1-based) |
+| `limit` | `number` | No | Page size. Values above the maximum return 400 rather than being clamped. |
+| `offset` | `number` | No | Row offset. Takes precedence over page when both are sent; the response pagination.page is derived from it. |
+| `cursor` | `string` | No | Opaque cursor from a previous response's `pagination.nextCursor`. Returns the next page in the same `sortBy` order and takes precedence over `page` and `offset`. Each cursor page costs the same however deep it is, unlike `page`/`offset`, which get slower the further you go. Prefer it to walk a long history. - Send the same filters and `sortBy` as the request that issued it. A cursor from another `sortBy` returns 400. - Not available with `sortBy=status` or `sortBy=platform`, or with `source=external`. |
+| `fields` | `string` | No | Comma-separated list of post fields to return. Each post then carries `_id` plus only these fields, which makes large pages much cheaper: leave out `platforms`, `content`, `mediaItems` or `metadata` when you do not need them. Accepted: `userId`, `title`, `content`, `mediaItems`, `platforms`, `scheduledFor`, `timezone`, `status`, `tags`, `hashtags`, `mentions`, `visibility`, `metadata`, `externalId`, `recycling`, `recycledFromPostId`, `queuedFromProfile`, `queueId`, `createdAt`, `updatedAt`. An unknown field returns 400 naming it. `fields=_id` returns ids only. Omit it (or send it empty) for the full post. Not available with `source=external`. |
+| `view` | `full \| summary` | No | `full` returns the whole post. `summary` returns only what an agent needs to read a page of posts: - Post: `_id`, `title`, `content`, `externalId`, `status`, `scheduledFor`, `timezone`, `tags`, `createdAt`, `updatedAt`, and `contentNotRetained` when set. - Each platform: `platform`, `status`, `accountId` (the id), `username`, `scheduledFor`, `publishedAt`, `platformPostId`, `platformPostUrl`, `errorMessage`, `errorCategory`. - Left out: the author (`userId`), `mediaItems`, `metadata`, `recycling`, and each platform's custom content, custom media and `platformSpecificData`. Null values are left out too. Works with both sources. Send either `fields` or `view=summary`: both together return 400. |
+| `updatedSince` | `string` | No | Return posts updated since this ISO 8601 timestamp. Start with the previous sync start time, use sortBy=created-asc and follow pagination.nextCursor. A post created behind the cursor and edited during this walk appears on the next sync. Deleted posts are omitted. Use with Zernio-authored posts. |
+| `externalId` | `string` | No | Only posts whose `externalId` equals this value exactly (case-sensitive). Returns every matching post, since `externalId` is not unique. Combines with the other filters. Not available with `source=external`. Values stored in `metadata` cannot be filtered: set `externalId` on create or update to look a post up by your own id. |
+| `source` | `zernio \| external` | No | Which collection to read. `zernio` (default) returns posts authored through Zernio. `external` returns posts synced from the platform (existing/historical posts that were published outside Zernio). Combine with `accountId` and paginate via `page`/`limit` to walk the full synced history (we keep up to the last ~12 months per account). |
+| `status` | `draft \| pending_approval \| scheduled \| publishing \| published \| partial \| failed \| cancelled` | No | — |
+| `platform` | `string` | No | Filter posts to those with at least one destination on one of these platforms. Send one platform or a comma-separated list. Unknown platform names are ignored; when none is known the list is empty. |
+| `profileId` | `string` | No | Filter posts to a specific profile (24-char hex ObjectId), including drafts filed under it without platforms. Omit it, or send `all` or an empty value, to list posts across every profile. |
+| `createdBy` | `string` | No | Filter posts to those created by a specific team user (24-char hex ObjectId). |
+| `fromDate` | `string` | No | Zero-padded YYYY-MM-DD, or a full ISO 8601 datetime. An empty value means no date filter; any other malformed value returns 400. The same name the other date-window filters use (ads, analytics). |
+| `toDate` | `string` | No | Zero-padded YYYY-MM-DD, or a full ISO 8601 datetime. An empty value means no date filter; any other malformed value returns 400. The same name the other date-window filters use (ads, analytics). |
+| `dateFrom` | `string` | No | Alias of fromDate, kept for existing callers |
+| `dateTo` | `string` | No | Alias of toDate, kept for existing callers |
+| `includeHidden` | `boolean` | No | — |
+| `search` | `string` | No | Search posts by text content. Not available with `source=external` (400). |
+| `tags` | `string` | No | Comma-separated tags (at most 20). Returns only posts carrying every listed tag, matched exactly and case-sensitively against the tags set when the post was created. An empty value means no tag filter. `tag` is accepted as an alias. |
+| `sortBy` | `scheduled-desc \| scheduled-asc \| created-desc \| created-asc \| status \| platform` | No | Sort order for results. |
+| `accountId` | `string` | No | Filter posts to those published via a specific account (24-char hex ObjectId). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `posts` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="posts full type">
+
+```text
+{
+  _id?: string | null,
+  userId?: string | {
+    _id?: string | null,
+    email?: string | null,
+    name?: string | null,
+    role?: string | null,
+    disabledResourceGroups?: string[] | null,
+    createdAt?: string | null
+  } | null,
+  title?: string | null | null,
+  content?: (string | null)& string | null,
+  contentNotRetained?: boolean | null,
+  mediaItems?: {
+    type?: string | null,
+    url?: string | null,
+    fileId?: string | null,
+    accountId?: string | null,
+    title?: string | null,
+    altText?: string | null,
+    filename?: string | null,
+    size?: number | null,
+    mimeType?: string | null,
+    thumbnail?: string | null,
+    instagramThumbnail?: string | null,
+    subtitles?: {
+      url?: string | null,
+      language?: string | null
+    }[] | null,
+    tiktokProcessed?: boolean | null
+  }[]& {
+  }[] | null,
+  platforms?: {
+    platform?: string | null,
+    accountId?: string | {
+      _id?: string | null,
+      platform?: string | null,
+      profileId?: string | {
+        _id?: string | null,
+        userId?: string | null,
+        name?: string | null,
+        description?: string | null,
+        color?: string | null,
+        timezone?: string | null | null,
+        externalId?: string | null | null,
+        contentRetention?: string | null,
+        effectiveContentRetention?: string | null,
+        maxOutboundCallsPerHour?: number | null | null,
+        maxDailyCallSpendUsd?: number | null | null,
+        maxForwardedMinutesPerDay?: number | null | null,
+        isDefault?: boolean | null,
+        isOverLimit?: boolean | null,
+        accountCount?: number | null,
+        createdAt?: string | null
+      } | null,
+      username?: string | null,
+      displayName?: string | null,
+      capabilities?: {
+        sync?: {
+          mode?: string | null,
+          typicalDelaySeconds?: number | null
+        } | null,
+        sentItems?: {
+          mode?: string | null,
+          typicalDelaySeconds?: number | null
+        } | null,
+        drafts?: {
+          supported?: boolean | null,
+          clientEditsVisible?: boolean | null,
+          versioned?: boolean | null
+        } | null,
+        forward?: {
+          native?: boolean | null,
+          asAttachment?: boolean | null
+        } | null,
+        sendAs?: {
+          list?: string | null,
+          sharedMailboxes?: boolean | null
+        } | null,
+        signatures?: {
+          provider?: string | null,
+          zernio?: boolean | null
+        } | null,
+        labels?: {
+          model?: string | null
+        } | null,
+        bounces?: {
+          detection?: boolean | null
+        } | null,
+        scheduledSend?: {
+          holdAsDraft?: boolean | null
+        } | null,
+        tracking?: boolean | null
+      } | null,
+      platformUserId?: string | null,
+      scopeAreas?: string[] | null | null,
+      oauthAppId?: string | null | null,
+      tiktokAccountType?: string | null,
+      profilePicture?: string | null | null,
+      profileUrl?: string | null,
+      isActive?: boolean | null,
+      needsReconnection?: boolean | null,
+      followersCount?: number | null,
+      followersLastUpdated?: string | null,
+      parentAccountId?: string | null | null,
+      enabled?: boolean | null,
+      metaAdsSyncEnabled?: boolean | null,
+      managedByZernio?: boolean | null,
+      rateLimitedUntil?: string | null | null,
+      metadata?: {
+      } | null
+    } | null,
+    customContent?: string | null | null,
+    customMedia?: {
+      type?: string | null,
+      url?: string | null,
+      fileId?: string | null,
+      accountId?: string | null,
+      title?: string | null,
+      altText?: string | null,
+      filename?: string | null,
+      size?: number | null,
+      mimeType?: string | null,
+      thumbnail?: string | null,
+      instagramThumbnail?: string | null,
+      subtitles?: {
+        url?: string | null,
+        language?: string | null
+      }[] | null,
+      tiktokProcessed?: boolean | null
+    }[] | null,
+    scheduledFor?: string | null,
+    platformSpecificData?: {
+    } | null,
+    status?: string | null,
+    platformPostId?: string | null,
+    platformPostUrl?: string | null | null,
+    publishedAt?: string | null,
+    removedFromPlatformAt?: string | null | null,
+    isTrialReel?: boolean | null,
+    trialGraduationStrategy?: string | null,
+    publishAttempts?: number | null,
+    publishRetries?: number | null,
+    errorMessage?: string | null,
+    errorCategory?: string | null,
+    errorSource?: string | null,
+    platformError?: {
+      code?: number | null,
+      subcode?: number | null,
+      message?: string | null
+    } | null
+  }[] | null,
+  scheduledFor?: string | null,
+  timezone?: string | null,
+  status?: string | null,
+  tags?: string[] | null,
+  hashtags?: string[] | null,
+  mentions?: string[] | null,
+  visibility?: string | null,
+  metadata?: {
+  } | null,
+  externalId?: string | null,
+  recycling?: {
+    enabled?: boolean | null,
+    gap?: number | null,
+    gapFreq?: string | null,
+    startDate?: string | null,
+    expireCount?: number | null,
+    expireDate?: string | null,
+    contentVariations?: string[] | null,
+    contentVariationIndex?: number | null,
+    recycleCount?: number | null,
+    nextRecycleAt?: string | null,
+    lastRecycledAt?: string | null
+  } | null,
+  recycledFromPostId?: string | null,
+  queuedFromProfile?: string | null,
+  queueId?: string | null,
+  profileId?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  platform?: string | null,
+  platformPostId?: string | null,
+  platformPostUrl?: string | null,
+  publishedAt?: string | null,
+  mediaType?: string | null,
+  thumbnailUrl?: string | null,
+  mediaProductType?: string | null,
+  isAiGenerated?: boolean | null,
+  isSharedToFeed?: boolean | null,
+  mediaAudioType?: string | null,
+  upcomingStartAt?: string | null,
+  isOwner?: boolean | null | null,
+  analytics?: {
+    likes?: number | null,
+    comments?: number | null,
+    shares?: number | null,
+    saves?: number | null,
+    sends?: number | null,
+    clicks?: number | null,
+    views?: number | null,
+    reach?: number | null,
+    impressions?: number | null,
+    engagementRate?: number | null,
+    lastUpdated?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  page?: number | null,
+  limit?: number | null,
+  total?: number | null,
+  pages?: number | null,
+  nextCursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listExternal
+
+`posts.listExternal`
+
+Lists the posts Zernio synced from one connected account, newest first, with each post's platform ids.
+
+**Risk:** `read`
+
+```ts
+await corsair.zernio.api.posts.listExternal({ accountId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | The connected account to list. |
+| `limit` | `number` | No | Page size. Values above 200 are treated as 200. |
+| `page` | `number` | No | 1-based page number. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `posts` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="posts full type">
+
+```text
+{
+  platform?: string | null,
+  platformPostId?: string | null,
+  platformPostUrl?: string | null,
+  content?: string | null,
+  publishedAt?: string | null,
+  mediaType?: string | null,
+  thumbnailUrl?: string | null,
+  mediaItems?: {
+  }[] | null,
+  mediaProductType?: string | null,
+  isAiGenerated?: boolean | null,
+  isSharedToFeed?: boolean | null,
+  mediaAudioType?: string | null,
+  upcomingStartAt?: string | null,
+  isOwner?: boolean | null | null,
+  analytics?: {
+    likes?: number | null,
+    comments?: number | null,
+    shares?: number | null,
+    saves?: number | null,
+    sends?: number | null,
+    clicks?: number | null,
+    views?: number | null,
+    reach?: number | null,
+    impressions?: number | null,
+    engagementRate?: number | null,
+    lastUpdated?: string | null
+  } | null | null,
+  _id?: string | null,
+  contentNotRetained?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  page?: number | null,
+  limit?: number | null,
+  total?: number | null,
+  pages?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pin
+
+`posts.pin`
+
+Pins a published Facebook Page post to the top of its Page.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zernio.api.posts.pin({ postId: '507f1f77bcf86cd799439011', platform: 'facebook' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postId` | `string` | Yes | — |
+| `platform` | `facebook` | Yes | Must be `facebook`. Any other value answers 400 `platform_not_supported`. |
+| `accountId` | `string` | No | Which Facebook account's copy to change when the post was published to several Facebook accounts. Required in that case. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `pinned` | `boolean \| null` | No | Whether the post is now pinned to the top of the Page. |
+| `platformPostId` | `string \| null` | No | The Facebook post ID that was changed. |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## retry
+
+`posts.retry`
+
+Retry failed post. Retry failed post.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zernio.api.posts.retry({ postId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postId` | `string` | Yes | — |
+| `platforms` | `object[]` | No | Retry only these platforms. Platforms not listed are left as they are, so a platform that already published is never posted twice. Each entry matches the post platforms with that `platform` and, when given, that `accountId`. |
+
+<AccordionGroup>
+<Accordion title="platforms full type">
+
+```text
+{
+  platform: string,
+  accountId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: string | null,
+  error?: string | null,
+  platformResults?: {
+    platform?: string | null,
+    accountId?: string | null,
+    retried?: boolean | null,
+    status?: string | null,
+    error?: string | null | null,
+    errorCategory?: string | null | null,
+    errorSource?: string | null | null,
+    platformErrorCode?: number | null | null
+  }[] | null,
+  post?: {
+    _id?: string | null,
+    userId?: string | {
+      _id?: string | null,
+      email?: string | null,
+      name?: string | null,
+      role?: string | null,
+      disabledResourceGroups?: string[] | null,
+      createdAt?: string | null
+    } | null,
+    title?: string | null | null,
+    content?: string | null | null,
+    contentNotRetained?: boolean | null,
+    mediaItems?: {
+      type?: string | null,
+      url?: string | null,
+      fileId?: string | null,
+      accountId?: string | null,
+      title?: string | null,
+      altText?: string | null,
+      filename?: string | null,
+      size?: number | null,
+      mimeType?: string | null,
+      thumbnail?: string | null,
+      instagramThumbnail?: string | null,
+      subtitles?: {
+        url?: string | null,
+        language?: string | null
+      }[] | null,
+      tiktokProcessed?: boolean | null
+    }[] | null,
+    platforms?: {
+      platform?: string | null,
+      accountId?: string | {
+        _id?: string | null,
+        platform?: string | null,
+        profileId?: string | {
+          _id?: string | null,
+          userId?: string | null,
+          name?: string | null,
+          description?: string | null,
+          color?: string | null,
+          timezone?: string | null | null,
+          externalId?: string | null | null,
+          contentRetention?: string | null,
+          effectiveContentRetention?: string | null,
+          maxOutboundCallsPerHour?: number | null | null,
+          maxDailyCallSpendUsd?: number | null | null,
+          maxForwardedMinutesPerDay?: number | null | null,
+          isDefault?: boolean | null,
+          isOverLimit?: boolean | null,
+          accountCount?: number | null,
+          createdAt?: string | null
+        } | null,
+        username?: string | null,
+        displayName?: string | null,
+        capabilities?: {
+          sync?: {
+            mode?: string | null,
+            typicalDelaySeconds?: number | null
+          } | null,
+          sentItems?: {
+            mode?: string | null,
+            typicalDelaySeconds?: number | null
+          } | null,
+          drafts?: {
+            supported?: boolean | null,
+            clientEditsVisible?: boolean | null,
+            versioned?: boolean | null
+          } | null,
+          forward?: {
+            native?: boolean | null,
+            asAttachment?: boolean | null
+          } | null,
+          sendAs?: {
+            list?: string | null,
+            sharedMailboxes?: boolean | null
+          } | null,
+          signatures?: {
+            provider?: string | null,
+            zernio?: boolean | null
+          } | null,
+          labels?: {
+            model?: string | null
+          } | null,
+          bounces?: {
+            detection?: boolean | null
+          } | null,
+          scheduledSend?: {
+            holdAsDraft?: boolean | null
+          } | null,
+          tracking?: boolean | null
+        } | null,
+        platformUserId?: string | null,
+        scopeAreas?: string[] | null | null,
+        oauthAppId?: string | null | null,
+        tiktokAccountType?: string | null,
+        profilePicture?: string | null | null,
+        profileUrl?: string | null,
+        isActive?: boolean | null,
+        needsReconnection?: boolean | null,
+        followersCount?: number | null,
+        followersLastUpdated?: string | null,
+        parentAccountId?: string | null | null,
+        enabled?: boolean | null,
+        metaAdsSyncEnabled?: boolean | null,
+        managedByZernio?: boolean | null,
+        rateLimitedUntil?: string | null | null,
+        metadata?: {
+        } | null
+      } | null,
+      customContent?: string | null | null,
+      customMedia?: {
+        type?: string | null,
+        url?: string | null,
+        fileId?: string | null,
+        accountId?: string | null,
+        title?: string | null,
+        altText?: string | null,
+        filename?: string | null,
+        size?: number | null,
+        mimeType?: string | null,
+        thumbnail?: string | null,
+        instagramThumbnail?: string | null,
+        subtitles?: {
+          url?: string | null,
+          language?: string | null
+        }[] | null,
+        tiktokProcessed?: boolean | null
+      }[] | null,
+      scheduledFor?: string | null,
+      platformSpecificData?: {
+      } | null,
+      status?: string | null,
+      platformPostId?: string | null,
+      platformPostUrl?: string | null | null,
+      publishedAt?: string | null,
+      removedFromPlatformAt?: string | null | null,
+      isTrialReel?: boolean | null,
+      trialGraduationStrategy?: string | null,
+      publishAttempts?: number | null,
+      publishRetries?: number | null,
+      errorMessage?: string | null,
+      errorCategory?: string | null,
+      errorSource?: string | null,
+      platformError?: {
+        code?: number | null,
+        subcode?: number | null,
+        message?: string | null
+      } | null
+    }[] | null,
+    scheduledFor?: string | null,
+    timezone?: string | null,
+    status?: string | null,
+    tags?: string[] | null,
+    hashtags?: string[] | null,
+    mentions?: string[] | null,
+    visibility?: string | null,
+    metadata?: {
+    } | null,
+    externalId?: string | null,
+    recycling?: {
+      enabled?: boolean | null,
+      gap?: number | null,
+      gapFreq?: string | null,
+      startDate?: string | null,
+      expireCount?: number | null,
+      expireDate?: string | null,
+      contentVariations?: string[] | null,
+      contentVariationIndex?: number | null,
+      recycleCount?: number | null,
+      nextRecycleAt?: string | null,
+      lastRecycledAt?: string | null
+    } | null,
+    recycledFromPostId?: string | null,
+    queuedFromProfile?: string | null,
+    queueId?: string | null,
+    profileId?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null
+} | {
+  post?: {
+    _id?: string | null,
+    userId?: string | {
+      _id?: string | null,
+      email?: string | null,
+      name?: string | null,
+      role?: string | null,
+      disabledResourceGroups?: string[] | null,
+      createdAt?: string | null
+    } | null,
+    title?: string | null | null,
+    content?: string | null | null,
+    contentNotRetained?: boolean | null,
+    mediaItems?: {
+      type?: string | null,
+      url?: string | null,
+      fileId?: string | null,
+      accountId?: string | null,
+      title?: string | null,
+      altText?: string | null,
+      filename?: string | null,
+      size?: number | null,
+      mimeType?: string | null,
+      thumbnail?: string | null,
+      instagramThumbnail?: string | null,
+      subtitles?: {
+        url?: string | null,
+        language?: string | null
+      }[] | null,
+      tiktokProcessed?: boolean | null
+    }[] | null,
+    platforms?: {
+      platform?: string | null,
+      accountId?: string | {
+        _id?: string | null,
+        platform?: string | null,
+        profileId?: string | {
+          _id?: string | null,
+          userId?: string | null,
+          name?: string | null,
+          description?: string | null,
+          color?: string | null,
+          timezone?: string | null | null,
+          externalId?: string | null | null,
+          contentRetention?: string | null,
+          effectiveContentRetention?: string | null,
+          maxOutboundCallsPerHour?: number | null | null,
+          maxDailyCallSpendUsd?: number | null | null,
+          maxForwardedMinutesPerDay?: number | null | null,
+          isDefault?: boolean | null,
+          isOverLimit?: boolean | null,
+          accountCount?: number | null,
+          createdAt?: string | null
+        } | null,
+        username?: string | null,
+        displayName?: string | null,
+        capabilities?: {
+          sync?: {
+            mode?: string | null,
+            typicalDelaySeconds?: number | null
+          } | null,
+          sentItems?: {
+            mode?: string | null,
+            typicalDelaySeconds?: number | null
+          } | null,
+          drafts?: {
+            supported?: boolean | null,
+            clientEditsVisible?: boolean | null,
+            versioned?: boolean | null
+          } | null,
+          forward?: {
+            native?: boolean | null,
+            asAttachment?: boolean | null
+          } | null,
+          sendAs?: {
+            list?: string | null,
+            sharedMailboxes?: boolean | null
+          } | null,
+          signatures?: {
+            provider?: string | null,
+            zernio?: boolean | null
+          } | null,
+          labels?: {
+            model?: string | null
+          } | null,
+          bounces?: {
+            detection?: boolean | null
+          } | null,
+          scheduledSend?: {
+            holdAsDraft?: boolean | null
+          } | null,
+          tracking?: boolean | null
+        } | null,
+        platformUserId?: string | null,
+        scopeAreas?: string[] | null | null,
+        oauthAppId?: string | null | null,
+        tiktokAccountType?: string | null,
+        profilePicture?: string | null | null,
+        profileUrl?: string | null,
+        isActive?: boolean | null,
+        needsReconnection?: boolean | null,
+        followersCount?: number | null,
+        followersLastUpdated?: string | null,
+        parentAccountId?: string | null | null,
+        enabled?: boolean | null,
+        metaAdsSyncEnabled?: boolean | null,
+        managedByZernio?: boolean | null,
+        rateLimitedUntil?: string | null | null,
+        metadata?: {
+        } | null
+      } | null,
+      customContent?: string | null | null,
+      customMedia?: {
+        type?: string | null,
+        url?: string | null,
+        fileId?: string | null,
+        accountId?: string | null,
+        title?: string | null,
+        altText?: string | null,
+        filename?: string | null,
+        size?: number | null,
+        mimeType?: string | null,
+        thumbnail?: string | null,
+        instagramThumbnail?: string | null,
+        subtitles?: {
+          url?: string | null,
+          language?: string | null
+        }[] | null,
+        tiktokProcessed?: boolean | null
+      }[] | null,
+      scheduledFor?: string | null,
+      platformSpecificData?: {
+      } | null,
+      status?: string | null,
+      platformPostId?: string | null,
+      platformPostUrl?: string | null | null,
+      publishedAt?: string | null,
+      removedFromPlatformAt?: string | null | null,
+      isTrialReel?: boolean | null,
+      trialGraduationStrategy?: string | null,
+      publishAttempts?: number | null,
+      publishRetries?: number | null,
+      errorMessage?: string | null,
+      errorCategory?: string | null,
+      errorSource?: string | null,
+      platformError?: {
+        code?: number | null,
+        subcode?: number | null,
+        message?: string | null
+      } | null
+    }[] | null,
+    scheduledFor?: string | null,
+    timezone?: string | null,
+    status?: string | null,
+    tags?: string[] | null,
+    hashtags?: string[] | null,
+    mentions?: string[] | null,
+    visibility?: string | null,
+    metadata?: {
+    } | null,
+    externalId?: string | null,
+    recycling?: {
+      enabled?: boolean | null,
+      gap?: number | null,
+      gapFreq?: string | null,
+      startDate?: string | null,
+      expireCount?: number | null,
+      expireDate?: string | null,
+      contentVariations?: string[] | null,
+      contentVariationIndex?: number | null,
+      recycleCount?: number | null,
+      nextRecycleAt?: string | null,
+      lastRecycledAt?: string | null
+    } | null,
+    recycledFromPostId?: string | null,
+    queuedFromProfile?: string | null,
+    queueId?: string | null,
+    profileId?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null,
+  message?: string | null,
+  error?: string | null,
+  platformResults?: {
+    platform?: string | null,
+    status?: string | null,
+    error?: string | null | null
+  }[] | null,
+  warnings?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## review
+
+`posts.review`
+
+Approves or rejects a post saved with `requiresApproval: true` (status `pending_approval`).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zernio.api.posts.review({ postId: '507f1f77bcf86cd799439011', decision: 'approve' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postId` | `string` | Yes | — |
+| `decision` | `approve \| reject` | Yes | approve schedules the post; reject returns it to draft. |
+| `comment` | `string` | No | Optional note for the post author, for example what to change. Stored as metadata.review.comment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="post full type">
+
+```text
+{
+  _id?: string | null,
+  userId?: string | {
+    _id?: string | null,
+    email?: string | null,
+    name?: string | null,
+    role?: string | null,
+    disabledResourceGroups?: string[] | null,
+    createdAt?: string | null
+  } | null,
+  title?: string | null | null,
+  content?: string | null | null,
+  contentNotRetained?: boolean | null,
+  mediaItems?: {
+    type?: string | null,
+    url?: string | null,
+    fileId?: string | null,
+    accountId?: string | null,
+    title?: string | null,
+    altText?: string | null,
+    filename?: string | null,
+    size?: number | null,
+    mimeType?: string | null,
+    thumbnail?: string | null,
+    instagramThumbnail?: string | null,
+    subtitles?: {
+      url?: string | null,
+      language?: string | null
+    }[] | null,
+    tiktokProcessed?: boolean | null
+  }[] | null,
+  platforms?: {
+    platform?: string | null,
+    accountId?: string | {
+      _id?: string | null,
+      platform?: string | null,
+      profileId?: string | {
+        _id?: string | null,
+        userId?: string | null,
+        name?: string | null,
+        description?: string | null,
+        color?: string | null,
+        timezone?: string | null | null,
+        externalId?: string | null | null,
+        contentRetention?: string | null,
+        effectiveContentRetention?: string | null,
+        maxOutboundCallsPerHour?: number | null | null,
+        maxDailyCallSpendUsd?: number | null | null,
+        maxForwardedMinutesPerDay?: number | null | null,
+        isDefault?: boolean | null,
+        isOverLimit?: boolean | null,
+        accountCount?: number | null,
+        createdAt?: string | null
+      } | null,
+      username?: string | null,
+      displayName?: string | null,
+      capabilities?: {
+        sync?: {
+          mode?: string | null,
+          typicalDelaySeconds?: number | null
+        } | null,
+        sentItems?: {
+          mode?: string | null,
+          typicalDelaySeconds?: number | null
+        } | null,
+        drafts?: {
+          supported?: boolean | null,
+          clientEditsVisible?: boolean | null,
+          versioned?: boolean | null
+        } | null,
+        forward?: {
+          native?: boolean | null,
+          asAttachment?: boolean | null
+        } | null,
+        sendAs?: {
+          list?: string | null,
+          sharedMailboxes?: boolean | null
+        } | null,
+        signatures?: {
+          provider?: string | null,
+          zernio?: boolean | null
+        } | null,
+        labels?: {
+          model?: string | null
+        } | null,
+        bounces?: {
+          detection?: boolean | null
+        } | null,
+        scheduledSend?: {
+          holdAsDraft?: boolean | null
+        } | null,
+        tracking?: boolean | null
+      } | null,
+      platformUserId?: string | null,
+      scopeAreas?: string[] | null | null,
+      oauthAppId?: string | null | null,
+      tiktokAccountType?: string | null,
+      profilePicture?: string | null | null,
+      profileUrl?: string | null,
+      isActive?: boolean | null,
+      needsReconnection?: boolean | null,
+      followersCount?: number | null,
+      followersLastUpdated?: string | null,
+      parentAccountId?: string | null | null,
+      enabled?: boolean | null,
+      metaAdsSyncEnabled?: boolean | null,
+      managedByZernio?: boolean | null,
+      rateLimitedUntil?: string | null | null,
+      metadata?: {
+      } | null
+    } | null,
+    customContent?: string | null | null,
+    customMedia?: {
+      type?: string | null,
+      url?: string | null,
+      fileId?: string | null,
+      accountId?: string | null,
+      title?: string | null,
+      altText?: string | null,
+      filename?: string | null,
+      size?: number | null,
+      mimeType?: string | null,
+      thumbnail?: string | null,
+      instagramThumbnail?: string | null,
+      subtitles?: {
+        url?: string | null,
+        language?: string | null
+      }[] | null,
+      tiktokProcessed?: boolean | null
+    }[] | null,
+    scheduledFor?: string | null,
+    platformSpecificData?: {
+    } | null,
+    status?: string | null,
+    platformPostId?: string | null,
+    platformPostUrl?: string | null | null,
+    publishedAt?: string | null,
+    removedFromPlatformAt?: string | null | null,
+    isTrialReel?: boolean | null,
+    trialGraduationStrategy?: string | null,
+    publishAttempts?: number | null,
+    publishRetries?: number | null,
+    errorMessage?: string | null,
+    errorCategory?: string | null,
+    errorSource?: string | null,
+    platformError?: {
+      code?: number | null,
+      subcode?: number | null,
+      message?: string | null
+    } | null
+  }[] | null,
+  scheduledFor?: string | null,
+  timezone?: string | null,
+  status?: string | null,
+  tags?: string[] | null,
+  hashtags?: string[] | null,
+  mentions?: string[] | null,
+  visibility?: string | null,
+  metadata?: {
+  } | null,
+  externalId?: string | null,
+  recycling?: {
+    enabled?: boolean | null,
+    gap?: number | null,
+    gapFreq?: string | null,
+    startDate?: string | null,
+    expireCount?: number | null,
+    expireDate?: string | null,
+    contentVariations?: string[] | null,
+    contentVariationIndex?: number | null,
+    recycleCount?: number | null,
+    nextRecycleAt?: string | null,
+    lastRecycledAt?: string | null
+  } | null,
+  recycledFromPostId?: string | null,
+  queuedFromProfile?: string | null,
+  queueId?: string | null,
+  profileId?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setCommentsEnabled
+
+`posts.setCommentsEnabled`
+
+Turns comments on or off on a published Instagram post, Reel or carousel, after publishing.
+
+**Risk:** `write`
+
+```ts
+await corsair.zernio.api.posts.setCommentsEnabled({ postId: '507f1f77bcf86cd799439011', platform: 'instagram', enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postId` | `string` | Yes | — |
+| `platform` | `string` | Yes | Must be `instagram`. Any other value answers 400 `platform_not_supported`. |
+| `accountId` | `string` | No | Which Instagram account's copy to change when the post was published to several Instagram accounts. Required in that case. |
+| `enabled` | `boolean` | Yes | true turns comments on, false turns them off. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `commentsEnabled` | `boolean \| null` | No | Whether comments are now on for the post. |
+| `platformPostId` | `string \| null` | No | The Instagram media ID that was changed. |
+| `accountId` | `string \| null` | No | The Zernio account whose post was changed. |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## syncExternal
+
+`posts.syncExternal`
+
+Fetch an account's latest external posts (published directly on the platform, not through Zernio) on demand.
+
+**Risk:** `write`
+
+```ts
+await corsair.zernio.api.posts.syncExternal({ accountId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | SocialAccount ID whose posts to sync. Must be connected to Zernio. |
+| `url` | `string` | No | The post URL to locate. Optional. Provide `url` or `postId` to return a specific post; omit both to refresh and return the account's recent posts. |
+| `postId` | `string` | No | The platform post/media/video id to locate, as an alternative to `url`. Optional. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `synced` | `object \| null` | No | — |
+| `found` | `boolean \| null` | No | Present only when a locator (`url`/`postId`) was provided: whether the post was found. |
+| `post` | `object \| null` | No | The matched external post, or null when not found. Present only when a locator was provided. |
+| `posts` | `object[] \| null` | No | The account's recent external posts. Present only when no locator was provided. |
+
+<AccordionGroup>
+<Accordion title="synced full type">
+
+```text
+{
+  postsFound?: number | null,
+  postsSynced?: number | null,
+  skipped?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="post full type">
+
+```text
+{
+  platform?: string | null,
+  platformPostId?: string | null,
+  platformPostUrl?: string | null,
+  content?: string | null,
+  publishedAt?: string | null,
+  mediaType?: string | null,
+  thumbnailUrl?: string | null,
+  mediaItems?: {
+  }[] | null,
+  mediaProductType?: string | null,
+  isAiGenerated?: boolean | null,
+  isSharedToFeed?: boolean | null,
+  mediaAudioType?: string | null,
+  upcomingStartAt?: string | null,
+  isOwner?: boolean | null | null,
+  analytics?: {
+    likes?: number | null,
+    comments?: number | null,
+    shares?: number | null,
+    saves?: number | null,
+    sends?: number | null,
+    clicks?: number | null,
+    views?: number | null,
+    reach?: number | null,
+    impressions?: number | null,
+    engagementRate?: number | null,
+    lastUpdated?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="posts full type">
+
+```text
+{
+  platform?: string | null,
+  platformPostId?: string | null,
+  platformPostUrl?: string | null,
+  content?: string | null,
+  publishedAt?: string | null,
+  mediaType?: string | null,
+  thumbnailUrl?: string | null,
+  mediaItems?: {
+  }[] | null,
+  mediaProductType?: string | null,
+  isAiGenerated?: boolean | null,
+  isSharedToFeed?: boolean | null,
+  mediaAudioType?: string | null,
+  upcomingStartAt?: string | null,
+  isOwner?: boolean | null | null,
+  analytics?: {
+    likes?: number | null,
+    comments?: number | null,
+    shares?: number | null,
+    saves?: number | null,
+    sends?: number | null,
+    clicks?: number | null,
+    views?: number | null,
+    reach?: number | null,
+    impressions?: number | null,
+    engagementRate?: number | null,
+    lastUpdated?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unpin
+
+`posts.unpin`
+
+Unpins a published Facebook Page post from the top of its Page.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zernio.api.posts.unpin({ postId: '507f1f77bcf86cd799439011', platform: 'facebook' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postId` | `string` | Yes | — |
+| `platform` | `facebook` | Yes | Must be `facebook`. Any other value answers 400 `platform_not_supported`. |
+| `accountId` | `string` | No | Which Facebook account's copy to change when the post was published to several Facebook accounts. Required in that case. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `pinned` | `boolean \| null` | No | Whether the post is now pinned to the top of the Page. |
+| `platformPostId` | `string \| null` | No | The Facebook post ID that was changed. |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## unpublish
+
+`posts.unpublish`
+
+Deletes a published post from the specified platform.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zernio.api.posts.unpublish({ postId: '507f1f77bcf86cd799439011', platform: 'threads' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postId` | `string` | Yes | — |
+| `platform` | `threads \| facebook \| twitter \| linkedin \| youtube \| pinterest \| reddit \| bluesky \| googlebusiness \| telegram` | Yes | The platform to delete the post from |
+| `accountId` | `string` | No | Which account's copy to delete when the post was published to several accounts on this platform. Required in that case. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`posts.update`
+
+Update an existing post.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zernio.api.posts.update({ postId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postId` | `string` | Yes | — |
+| `title` | `string` | No | Stored on the post for reference/display only. This field is NOT used as the video title when publishing. To set a YouTube video title, use platformSpecificData.title on the youtube platform target (falls back to the first line of content when omitted). |
+| `content` | `string` | No | — |
+| `mediaItems` | `object[]` | No | — |
+| `platforms` | `object[]` | No | Target platforms and accounts for this post. Each item must include platform and accountId. |
+| `scheduledFor` | `string` | No | — |
+| `publishNow` | `boolean` | No | — |
+| `isDraft` | `boolean` | No | When omitted, the post keeps its current draft status. Send `false` to promote a draft to scheduled (combined with `scheduledFor`, `publishNow`, or a queue). |
+| `requiresApproval` | `boolean` | No | Send true on a draft to submit it for approval: it becomes pending_approval and publishes only after POST /v1/posts/&#123;postId&#125;/review approves it, and fires the post.pending_approval webhook. Cannot be combined with isDraft, publishNow, queuedFromProfile or queueId. Returns 409 when the post is not a draft. |
+| `timezone` | `string` | No | — |
+| `visibility` | `public \| private \| unlisted` | No | — |
+| `tags` | `string[]` | No | — |
+| `hashtags` | `string[]` | No | Stored for reference only. Hashtags are NOT automatically appended to the caption when publishing. Include hashtags directly in the content field (platforms like Instagram only support hashtags as caption text). For YouTube keywords, use the tags field instead. |
+| `mentions` | `string[]` | No | — |
+| `crosspostingEnabled` | `boolean` | No | — |
+| `metadata` | `object` | No | — |
+| `externalId` | `string \| null` | No | Your own identifier for this post (see `externalId` on create). Send `null` to clear it. Also accepted on published posts. |
+| `queuedFromProfile` | `string` | No | Profile ID to schedule via queue. |
+| `queueId` | `string` | No | Specific queue ID to use when scheduling via queue. |
+| `tiktokSettings` | `object` | No | Photo carousels up to 35 images. Video titles up to 2200 chars, photo titles truncated to 90 chars. privacyLevel must match creator_info options. Both camelCase and snake_case accepted. Creator Inbox (draft mode): Set draft: true to send content to the TikTok Creator Inbox instead of publishing immediately. The creator receives an inbox notification and completes the post using TikTok's editing flow. This maps to TikTok's post_mode: "MEDIA_UPLOAD" internally. Important: The field publish_type is NOT supported. Use draft: true for Creator Inbox flow. Photo drafts use the /v2/post/publish/content/init/ endpoint with post_mode: "MEDIA_UPLOAD". Video drafts use the dedicated /v2/post/publish/inbox/video/init/ endpoint. When draft: true, the video.upload scope is required. When draft is false or omitted (direct post), the video.publish scope is required. For Creator Inbox, TikTok app version must be 31.8 or higher. |
+| `facebookSettings` | `object` | No | Facebook options that must be nested under platformSpecificData.facebookSettings, or sent at the request root as facebookSettings. The remaining Facebook options sit directly on platformSpecificData, see FacebookPlatformData. |
+| `recycling` | `object` | No | Automatic post recycling (reposting at regular intervals). After the post is published, the system creates new scheduled copies at the specified interval until expiration conditions are met. - Weekly or monthly intervals. - Maximum 10 active recycling posts per account. - YouTube and TikTok are excluded. - Content variations are recommended for X and Pinterest to avoid duplicate flags. |
+
+<AccordionGroup>
+<Accordion title="mediaItems full type">
+
+```text
+{
+  type?: image | video | gif | document,
+  url?: string,
+  fileId?: string,
+  accountId?: string,
+  title?: string,
+  altText?: string,
+  filename?: string,
+  size?: number,
+  mimeType?: string,
+  thumbnail?: string,
+  instagramThumbnail?: string,
+  subtitles?: {
+    url: string,
+    language: string
+  }[],
+  tiktokProcessed?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="platforms full type">
+
+```text
+{
+  platform: string,
+  accountId: string,
+  customContent?: string,
+  customMedia?: {
+    type?: image | video | gif | document,
+    url?: string,
+    fileId?: string,
+    accountId?: string,
+    title?: string,
+    altText?: string,
+    filename?: string,
+    size?: number,
+    mimeType?: string,
+    thumbnail?: string,
+    instagramThumbnail?: string,
+    subtitles?: {
+      url: string,
+      language: string
+    }[],
+    tiktokProcessed?: boolean
+  }[],
+  scheduledFor?: string,
+  platformSpecificData?: {
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="tiktokSettings full type">
+
+```text
+{
+  draft?: boolean,
+  privacyLevel?: string,
+  allowComment?: boolean,
+  allowDuet?: boolean,
+  allowStitch?: boolean,
+  commercialContentType?: none | brand_organic | brand_content,
+  brandPartnerPromote?: boolean,
+  isBrandOrganicPost?: boolean,
+  contentPreviewConfirmed?: boolean,
+  expressConsentGiven?: boolean,
+  mediaType?: video | photo,
+  videoCoverTimestampMs?: number,
+  videoCoverImageUrl?: string,
+  photoCoverIndex?: number,
+  autoAddMusic?: boolean,
+  musicSoundInfo?: {
+    musicSoundId: string,
+    musicSoundVolume?: number,
+    musicSoundStart?: number,
+    musicSoundEnd?: number
+  },
+  videoOriginalSoundVolume?: number,
+  videoMadeWithAi?: boolean,
+  locationId?: string,
+  locationName?: string,
+  isAdsOnly?: boolean,
+  description?: string
+}
+```
+</Accordion>
+
+<Accordion title="facebookSettings full type">
+
+```text
+{
+  draft?: boolean,
+  carouselCards?: {
+    link: string,
+    name?: string,
+    description?: string
+  }[],
+  carouselLink?: string,
+  textFormatPresetId?: string
+}
+```
+</Accordion>
+
+<Accordion title="recycling full type">
+
+```text
+{
+  enabled?: boolean,
+  gap?: number,
+  gapFreq?: week | month,
+  startDate?: string,
+  expireCount?: number | null,
+  expireDate?: string | null,
+  contentVariations?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: string | null,
+  post?: {
+    _id?: string | null,
+    userId?: string | {
+      _id?: string | null,
+      email?: string | null,
+      name?: string | null,
+      role?: string | null,
+      disabledResourceGroups?: string[] | null,
+      createdAt?: string | null
+    } | null,
+    title?: string | null | null,
+    content?: string | null | null,
+    contentNotRetained?: boolean | null,
+    mediaItems?: {
+      type?: string | null,
+      url?: string | null,
+      fileId?: string | null,
+      accountId?: string | null,
+      title?: string | null,
+      altText?: string | null,
+      filename?: string | null,
+      size?: number | null,
+      mimeType?: string | null,
+      thumbnail?: string | null,
+      instagramThumbnail?: string | null,
+      subtitles?: {
+        url?: string | null,
+        language?: string | null
+      }[] | null,
+      tiktokProcessed?: boolean | null
+    }[] | null,
+    platforms?: {
+      platform?: string | null,
+      accountId?: string | {
+        _id?: string | null,
+        platform?: string | null,
+        profileId?: string | {
+          _id?: string | null,
+          userId?: string | null,
+          name?: string | null,
+          description?: string | null,
+          color?: string | null,
+          timezone?: string | null | null,
+          externalId?: string | null | null,
+          contentRetention?: string | null,
+          effectiveContentRetention?: string | null,
+          maxOutboundCallsPerHour?: number | null | null,
+          maxDailyCallSpendUsd?: number | null | null,
+          maxForwardedMinutesPerDay?: number | null | null,
+          isDefault?: boolean | null,
+          isOverLimit?: boolean | null,
+          accountCount?: number | null,
+          createdAt?: string | null
+        } | null,
+        username?: string | null,
+        displayName?: string | null,
+        capabilities?: {
+          sync?: {
+            mode?: string | null,
+            typicalDelaySeconds?: number | null
+          } | null,
+          sentItems?: {
+            mode?: string | null,
+            typicalDelaySeconds?: number | null
+          } | null,
+          drafts?: {
+            supported?: boolean | null,
+            clientEditsVisible?: boolean | null,
+            versioned?: boolean | null
+          } | null,
+          forward?: {
+            native?: boolean | null,
+            asAttachment?: boolean | null
+          } | null,
+          sendAs?: {
+            list?: string | null,
+            sharedMailboxes?: boolean | null
+          } | null,
+          signatures?: {
+            provider?: string | null,
+            zernio?: boolean | null
+          } | null,
+          labels?: {
+            model?: string | null
+          } | null,
+          bounces?: {
+            detection?: boolean | null
+          } | null,
+          scheduledSend?: {
+            holdAsDraft?: boolean | null
+          } | null,
+          tracking?: boolean | null
+        } | null,
+        platformUserId?: string | null,
+        scopeAreas?: string[] | null | null,
+        oauthAppId?: string | null | null,
+        tiktokAccountType?: string | null,
+        profilePicture?: string | null | null,
+        profileUrl?: string | null,
+        isActive?: boolean | null,
+        needsReconnection?: boolean | null,
+        followersCount?: number | null,
+        followersLastUpdated?: string | null,
+        parentAccountId?: string | null | null,
+        enabled?: boolean | null,
+        metaAdsSyncEnabled?: boolean | null,
+        managedByZernio?: boolean | null,
+        rateLimitedUntil?: string | null | null,
+        metadata?: {
+        } | null
+      } | null,
+      customContent?: string | null | null,
+      customMedia?: {
+        type?: string | null,
+        url?: string | null,
+        fileId?: string | null,
+        accountId?: string | null,
+        title?: string | null,
+        altText?: string | null,
+        filename?: string | null,
+        size?: number | null,
+        mimeType?: string | null,
+        thumbnail?: string | null,
+        instagramThumbnail?: string | null,
+        subtitles?: {
+          url?: string | null,
+          language?: string | null
+        }[] | null,
+        tiktokProcessed?: boolean | null
+      }[] | null,
+      scheduledFor?: string | null,
+      platformSpecificData?: {
+      } | null,
+      status?: string | null,
+      platformPostId?: string | null,
+      platformPostUrl?: string | null | null,
+      publishedAt?: string | null,
+      removedFromPlatformAt?: string | null | null,
+      isTrialReel?: boolean | null,
+      trialGraduationStrategy?: string | null,
+      publishAttempts?: number | null,
+      publishRetries?: number | null,
+      errorMessage?: string | null,
+      errorCategory?: string | null,
+      errorSource?: string | null,
+      platformError?: {
+        code?: number | null,
+        subcode?: number | null,
+        message?: string | null
+      } | null
+    }[] | null,
+    scheduledFor?: string | null,
+    timezone?: string | null,
+    status?: string | null,
+    tags?: string[] | null,
+    hashtags?: string[] | null,
+    mentions?: string[] | null,
+    visibility?: string | null,
+    metadata?: {
+    } | null,
+    externalId?: string | null,
+    recycling?: {
+      enabled?: boolean | null,
+      gap?: number | null,
+      gapFreq?: string | null,
+      startDate?: string | null,
+      expireCount?: number | null,
+      expireDate?: string | null,
+      contentVariations?: string[] | null,
+      contentVariationIndex?: number | null,
+      recycleCount?: number | null,
+      nextRecycleAt?: string | null,
+      lastRecycledAt?: string | null
+    } | null,
+    recycledFromPostId?: string | null,
+    queuedFromProfile?: string | null,
+    queueId?: string | null,
+    profileId?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null,
+  warnings?: string[] | null
+} | {
+  post?: {
+    _id?: string | null,
+    userId?: string | {
+      _id?: string | null,
+      email?: string | null,
+      name?: string | null,
+      role?: string | null,
+      disabledResourceGroups?: string[] | null,
+      createdAt?: string | null
+    } | null,
+    title?: string | null | null,
+    content?: string | null | null,
+    contentNotRetained?: boolean | null,
+    mediaItems?: {
+      type?: string | null,
+      url?: string | null,
+      fileId?: string | null,
+      accountId?: string | null,
+      title?: string | null,
+      altText?: string | null,
+      filename?: string | null,
+      size?: number | null,
+      mimeType?: string | null,
+      thumbnail?: string | null,
+      instagramThumbnail?: string | null,
+      subtitles?: {
+        url?: string | null,
+        language?: string | null
+      }[] | null,
+      tiktokProcessed?: boolean | null
+    }[] | null,
+    platforms?: {
+      platform?: string | null,
+      accountId?: string | {
+        _id?: string | null,
+        platform?: string | null,
+        profileId?: string | {
+          _id?: string | null,
+          userId?: string | null,
+          name?: string | null,
+          description?: string | null,
+          color?: string | null,
+          timezone?: string | null | null,
+          externalId?: string | null | null,
+          contentRetention?: string | null,
+          effectiveContentRetention?: string | null,
+          maxOutboundCallsPerHour?: number | null | null,
+          maxDailyCallSpendUsd?: number | null | null,
+          maxForwardedMinutesPerDay?: number | null | null,
+          isDefault?: boolean | null,
+          isOverLimit?: boolean | null,
+          accountCount?: number | null,
+          createdAt?: string | null
+        } | null,
+        username?: string | null,
+        displayName?: string | null,
+        capabilities?: {
+          sync?: {
+            mode?: string | null,
+            typicalDelaySeconds?: number | null
+          } | null,
+          sentItems?: {
+            mode?: string | null,
+            typicalDelaySeconds?: number | null
+          } | null,
+          drafts?: {
+            supported?: boolean | null,
+            clientEditsVisible?: boolean | null,
+            versioned?: boolean | null
+          } | null,
+          forward?: {
+            native?: boolean | null,
+            asAttachment?: boolean | null
+          } | null,
+          sendAs?: {
+            list?: string | null,
+            sharedMailboxes?: boolean | null
+          } | null,
+          signatures?: {
+            provider?: string | null,
+            zernio?: boolean | null
+          } | null,
+          labels?: {
+            model?: string | null
+          } | null,
+          bounces?: {
+            detection?: boolean | null
+          } | null,
+          scheduledSend?: {
+            holdAsDraft?: boolean | null
+          } | null,
+          tracking?: boolean | null
+        } | null,
+        platformUserId?: string | null,
+        scopeAreas?: string[] | null | null,
+        oauthAppId?: string | null | null,
+        tiktokAccountType?: string | null,
+        profilePicture?: string | null | null,
+        profileUrl?: string | null,
+        isActive?: boolean | null,
+        needsReconnection?: boolean | null,
+        followersCount?: number | null,
+        followersLastUpdated?: string | null,
+        parentAccountId?: string | null | null,
+        enabled?: boolean | null,
+        metaAdsSyncEnabled?: boolean | null,
+        managedByZernio?: boolean | null,
+        rateLimitedUntil?: string | null | null,
+        metadata?: {
+        } | null
+      } | null,
+      customContent?: string | null | null,
+      customMedia?: {
+        type?: string | null,
+        url?: string | null,
+        fileId?: string | null,
+        accountId?: string | null,
+        title?: string | null,
+        altText?: string | null,
+        filename?: string | null,
+        size?: number | null,
+        mimeType?: string | null,
+        thumbnail?: string | null,
+        instagramThumbnail?: string | null,
+        subtitles?: {
+          url?: string | null,
+          language?: string | null
+        }[] | null,
+        tiktokProcessed?: boolean | null
+      }[] | null,
+      scheduledFor?: string | null,
+      platformSpecificData?: {
+      } | null,
+      status?: string | null,
+      platformPostId?: string | null,
+      platformPostUrl?: string | null | null,
+      publishedAt?: string | null,
+      removedFromPlatformAt?: string | null | null,
+      isTrialReel?: boolean | null,
+      trialGraduationStrategy?: string | null,
+      publishAttempts?: number | null,
+      publishRetries?: number | null,
+      errorMessage?: string | null,
+      errorCategory?: string | null,
+      errorSource?: string | null,
+      platformError?: {
+        code?: number | null,
+        subcode?: number | null,
+        message?: string | null
+      } | null
+    }[] | null,
+    scheduledFor?: string | null,
+    timezone?: string | null,
+    status?: string | null,
+    tags?: string[] | null,
+    hashtags?: string[] | null,
+    mentions?: string[] | null,
+    visibility?: string | null,
+    metadata?: {
+    } | null,
+    externalId?: string | null,
+    recycling?: {
+      enabled?: boolean | null,
+      gap?: number | null,
+      gapFreq?: string | null,
+      startDate?: string | null,
+      expireCount?: number | null,
+      expireDate?: string | null,
+      contentVariations?: string[] | null,
+      contentVariationIndex?: number | null,
+      recycleCount?: number | null,
+      nextRecycleAt?: string | null,
+      lastRecycledAt?: string | null
+    } | null,
+    recycledFromPostId?: string | null,
+    queuedFromProfile?: string | null,
+    queueId?: string | null,
+    profileId?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null,
+  message?: string | null,
+  error?: string | null,
+  platformResults?: {
+    platform?: string | null,
+    status?: string | null,
+    error?: string | null | null
+  }[] | null,
+  warnings?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateMetadata
+
+`posts.updateMetadata`
+
+Updates metadata of a published video on the specified platform without re-uploading.
+
+**Risk:** `write`
+
+```ts
+await corsair.zernio.api.posts.updateMetadata({ postId: '507f1f77bcf86cd799439011', platform: 'youtube' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postId` | `string` | Yes | Zernio post ID, or "_" when using direct video ID mode |
+| `platform` | `youtube \| facebook` | Yes | The platform to update metadata on. Facebook accepts only thumbnailUrl. |
+| `videoId` | `string` | No | YouTube video ID (required for direct mode, ignored for post-based mode). Not supported for Facebook. |
+| `accountId` | `string` | No | Zernio account ID. Required for direct mode. In post-based mode, picks which account's copy to update when the post was published to several accounts on this platform (required in that case). |
+| `title` | `string` | No | New video title (max 100 characters for YouTube) |
+| `description` | `string` | No | New video description |
+| `tags` | `string[]` | No | Array of keyword tags (max 500 characters combined for YouTube) |
+| `categoryId` | `string` | No | YouTube video category ID |
+| `privacyStatus` | `public \| private \| unlisted` | No | Video privacy setting |
+| `thumbnailUrl` | `string` | No | Public URL of a custom thumbnail image. - YouTube: JPEG, PNG, or GIF, max 50 MB, recommended 1280x720. Works on any video you own, including videos not published through Zernio. The channel must be verified (phone verification) to set custom thumbnails. - Facebook: JPEG or PNG, max 5 MB, served directly (no redirects). Replaces the cover of a feed video or Reel published through Zernio. Stories are not supported. **Errors:** - 400 with the reason, no field updated: the platform refuses the thumbnail (e.g. YouTube channel without the custom-thumbnail permission, video not owned by the connected account), the Facebook post is not a feed video or Reel, or the image URL cannot be fetched or has an unsupported format or size. - 429: YouTube thumbnail rate limit (uploadRateLimitExceeded). Retry later, not immediately, because retries keep the channel over its limit. - 404 (Facebook): Facebook cannot find the video. Right after publishing this can be Meta's processing lag, so retry shortly; otherwise the video was deleted or the Page no longer grants access. - 503 (Facebook): Facebook is still processing the video, so the cover cannot be set yet. Retry in a few minutes. - 500: any other temporary platform or network failure; can be retried. |
+| `madeForKids` | `boolean` | No | COPPA compliance flag. Set true for child-directed content (restricts comments, notifications, ad targeting). |
+| `containsSyntheticMedia` | `boolean` | No | AI-generated content disclosure. Set true if the video contains synthetic content that could be mistaken for real. YouTube may add a label. |
+| `playlistId` | `string` | No | YouTube playlist ID to add the video to (e.g. 'PLxxxxxxxxxxxxx'). Use GET /v1/accounts/&#123;id&#125;/youtube-playlists to list available playlists. Only playlists owned by the channel are supported. |
+| `defaultLanguage` | `string` | No | Language of the title and description (BCP-47, e.g. ko). |
+| `defaultAudioLanguage` | `string` | No | Spoken language of the video (BCP-47, e.g. ko). When a video has no audio language, YouTube may set en-US once its metadata is updated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `videoId` | `string \| null` | No | Only present in direct video ID mode |
+| `updatedFields` | `string[] \| null` | No | — |
+
+
+
+---
+

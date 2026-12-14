@@ -1,0 +1,469 @@
+---
+title: "Deputy API: Locations"
+sidebarTitle: "Locations"
+description: "Deputy API reference for Locations: 7 `deputy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deputy API reference](/plugins/deputy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## fetchSettings
+
+`locations.fetchSettings`
+
+Retrieve list of location setting.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.locations.fetchSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | No | — |
+| `keys` | `string[]` | No | — |
+| `shiftIds` | `number[]` | No | Optional shift IDs for context-based filtering. When provided, can be used to apply permission bypass logic for cross-location shifts or open shift invitations. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+Record<string, {
+  settings?: {
+    id?: number | null,
+    key?: string | null,
+    title?: string | null,
+    value?: string | null,
+    category?: number | null,
+    type?: number | null,
+    sortOrder?: number | null,
+    displayFunc?: string | null,
+    flags?: number | null,
+    helpText?: string | null,
+    helpTextUser?: string | null,
+    modifiedAt?: string | null
+  }[] | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fetchSettingValues
+
+`locations.fetchSettingValues`
+
+Retrieve list of location setting lite version.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.locations.fetchSettingValues({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | No | — |
+| `keys` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+Record<string, {
+  settings?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`locations.get`
+
+Retrieve location profile by given Id.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.locations.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  code?: string | null,
+  isActive?: boolean | null,
+  parentId?: number | null,
+  name?: string | null,
+  isWorkplace?: boolean | null,
+  isPayCenter?: boolean | null,
+  payrollExportCode?: string | null,
+  addressId?: number | null,
+  contactId?: number | null,
+  createdById?: number | null,
+  createdAt?: string | null,
+  modifiedAt?: string | null,
+  businessNumber?: string | null,
+  address?: {
+    id?: number | null,
+    street?: string | null,
+    state?: string | null,
+    postcode?: string | null,
+    country?: string | null,
+    verifiedAt?: string | null,
+    note?: string | null,
+    print?: string | null
+  } | null,
+  geo?: {
+    latitude?: number | null,
+    longitude?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`locations.list`
+
+Retrieve list of location profile with filtering capabilities. Supports searching by name, code, active status, parent location, and other fields using the filters parameter.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.locations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `string[]` | No | Filter locations by field values. Format: filters[]=&#123;fieldName&#125;:&#123;value&#125; Multiple filters can be combined. Use the 'op' parameter to specify AND (default) or OR operation. AND filter example (default): ``` GET /api/management/v2/locations?filters[]=isActive:1&filters[]=isWorkplace:1 ``` Returns active workplace locations (both conditions must match) OR filter example: ``` GET /api/management/v2/locations?filters[]=parentId:10&filters[]=parentId:20&op=OR ``` Returns locations with parent ID 10 OR 20 (either condition matches) Available filterable fields: - id: Location ID - name: Location name - code: Location code - isActive: Active status (boolean: use 1 for true, 0 for false) - parentId: Parent location ID - isWorkplace: Is workplace (boolean: use 1 for true, 0 for false) - isPayCenter: Is pay center (boolean: use 1 for true, 0 for false) |
+| `op` | `string` | No | Controls how multiple filters are combined. Default is AND (all filters must match). Valid values: "AND", "OR" - AND: All filter conditions must match (default behavior) - OR: Any filter condition can match. Example with AND (default): ``` GET /api/management/v2/locations?filters[]=isActive:1&filters[]=isWorkplace:1 ``` Example with OR: ``` GET /api/management/v2/locations?filters[]=parentId:10&filters[]=parentId:20&op=OR ``` |
+| `cursor` | `string` | No | Pagination cursor from a previous response. Base64 encoded value that points to the position in the result set for the next page. Use this value in subsequent requests to fetch the next page of results. |
+| `limit` | `number` | No | Maximum number of location profiles to return in a single response. Used for pagination. |
+| `excludeSoft` | `number` | No | Excludes soft deleted locations by default. Set to 0 to include soft deleted locations. |
+| `orderBy` | `string` | No | Field name to sort results by. The field name can be mapped through a column mapper if needed. |
+| `shiftIds` | `number[]` | No | Optional shift IDs for permission bypass. When provided, checks if the requesting employee has open shift invitations or cross-location shift assignments, and bypasses normal location permission checks accordingly. Supports multiple shift IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null` | No | Cursor to fetch the next page of results. Base64 encoded value. Present only if more results are available. Empty string if this is the last page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  code?: string | null,
+  isActive?: boolean | null,
+  parentId?: number | null,
+  name?: string | null,
+  isWorkplace?: boolean | null,
+  isPayCenter?: boolean | null,
+  payrollExportCode?: string | null,
+  addressId?: number | null,
+  contactId?: number | null,
+  createdById?: number | null,
+  createdAt?: string | null,
+  modifiedAt?: string | null,
+  businessNumber?: string | null,
+  address?: {
+    id?: number | null,
+    street?: string | null,
+    state?: string | null,
+    postcode?: string | null,
+    country?: string | null,
+    verifiedAt?: string | null,
+    note?: string | null,
+    print?: string | null
+  } | null,
+  geo?: {
+    latitude?: number | null,
+    longitude?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unarchive
+
+`locations.unarchive`
+
+Unarchive location by given Id.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.locations.unarchive({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Location Id to unarchive |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  code?: string | null,
+  isActive?: boolean | null,
+  parentId?: number | null,
+  name?: string | null,
+  isWorkplace?: boolean | null,
+  isPayCenter?: boolean | null,
+  payrollExportCode?: string | null,
+  addressId?: number | null,
+  contactId?: number | null,
+  createdById?: number | null,
+  createdAt?: string | null,
+  modifiedAt?: string | null,
+  businessNumber?: string | null,
+  address?: {
+    id?: number | null,
+    street?: string | null,
+    state?: string | null,
+    postcode?: string | null,
+    country?: string | null,
+    verifiedAt?: string | null,
+    note?: string | null,
+    print?: string | null
+  } | null,
+  geo?: {
+    latitude?: number | null,
+    longitude?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAddress
+
+`locations.updateAddress`
+
+Update Address of location profile by given Id.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.locations.updateAddress({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `address` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  id?: number,
+  street?: string,
+  state?: string,
+  postcode?: string,
+  country?: string,
+  verifiedAt?: string,
+  note?: string,
+  print?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  address?: {
+    id?: number | null,
+    street?: string | null,
+    state?: string | null,
+    postcode?: string | null,
+    country?: string | null,
+    verifiedAt?: string | null,
+    note?: string | null,
+    print?: string | null
+  } | null,
+  stateId?: string | null,
+  countryId?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateBusinessNumber
+
+`locations.updateBusinessNumber`
+
+Update Business Number of location profile by given Id.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.locations.updateBusinessNumber({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `businessNumber` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  code?: string | null,
+  isActive?: boolean | null,
+  parentId?: number | null,
+  name?: string | null,
+  isWorkplace?: boolean | null,
+  isPayCenter?: boolean | null,
+  payrollExportCode?: string | null,
+  addressId?: number | null,
+  contactId?: number | null,
+  createdById?: number | null,
+  createdAt?: string | null,
+  modifiedAt?: string | null,
+  businessNumber?: string | null,
+  address?: {
+    id?: number | null,
+    street?: string | null,
+    state?: string | null,
+    postcode?: string | null,
+    country?: string | null,
+    verifiedAt?: string | null,
+    note?: string | null,
+    print?: string | null
+  } | null,
+  geo?: {
+    latitude?: number | null,
+    longitude?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

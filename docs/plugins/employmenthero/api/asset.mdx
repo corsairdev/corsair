@@ -1,0 +1,654 @@
+---
+title: "Employment Hero API: Asset"
+sidebarTitle: "Asset"
+description: "Employment Hero API reference for Asset: 11 `employmenthero.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Employment Hero API reference](/plugins/employmenthero/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assign
+
+`asset.assign`
+
+Assign.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.asset.assign({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	asset_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	member_id: 'b2c3d4e5-f6a7-8901-bcde-f12345678901',
+	assign_date: '2025-03-01',
+	notify_assignment: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `asset_id` | `string` | Yes | The ID of the asset to assign. |
+| `member_id` | `string` | Yes | UUID of the employee to assign the asset to. |
+| `assign_date` | `string` | No | Date the asset is assigned, in ISO 8601 format (YYYY-MM-DD). Defaults to today. |
+| `notify_assignment` | `boolean` | No | Whether to send an assignment notification email to the assignee. Defaults to `false`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## bulkAssign
+
+`asset.bulkAssign`
+
+Bulk Assign.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.asset.bulkAssign({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	assignments: [{
+		asset_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+		member_id: 'b2c3d4e5-f6a7-8901-bcde-f12345678901',
+		assign_date: '2025-09-10',
+		notify_assignment: false,
+	}, {
+		asset_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+		member_id: 'b2c3d4e5-f6a7-8901-bcde-f12345678901',
+		assign_date: '2025-09-10',
+		notify_assignment: false,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `assignments` | `object[]` | Yes | List of asset assignments to process. Maximum 30 items per request. |
+
+<AccordionGroup>
+<Accordion title="assignments full type">
+
+```text
+{
+  asset_id: string,
+  member_id: string,
+  assign_date?: string,
+  notify_assignment?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    items?: {
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`asset.create`
+
+Assets.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.asset.create({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	name: 'MacBook Pro 16"',
+	asset_code: 'AST-0042',
+	purchase_date: '2024-11-15',
+	purchase_amount: 3499,
+	currency: 'AUD',
+	additional_details: 'Engineering team laptop.',
+	asset_category_names: ['Laptop'],
+	file_ids: [],
+	assignment: { member_id: 'b2c3d4e5-f6a7-8901-bcde-f12345678901', assign_date: '2024-11-15', notify_assignment: false },
+	custom_fields: [{ custom_field_id: 'ba967883-a3db-44a0-b807-bfac746599f7', value: 'C02XL0VLJGH5' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `name` | `string` | Yes | Display name of the asset. |
+| `asset_code` | `string` | Yes | Unique code for the asset within the organisation (case-insensitive). |
+| `purchase_date` | `string` | No | Date of purchase in ISO 8601 format (YYYY-MM-DD). |
+| `purchase_amount` | `number` | No | Purchase price of the asset. Must be greater than or equal to 0. |
+| `currency` | `string` | No | ISO 4217 currency code for the purchase amount (e.g. AUD, USD). |
+| `additional_details` | `string` | No | Free-text notes or additional details about the asset. |
+| `asset_category_names` | `string[]` | No | Category names to assign to the asset. |
+| `file_ids` | `string[]` | No | IDs of previously uploaded files to attach to the asset. |
+| `assignment` | `object` | No | Optional assignment to immediately assign the asset to a member on creation. |
+| `custom_fields` | `object[]` | No | Custom field values to set on the asset. |
+
+<AccordionGroup>
+<Accordion title="assignment full type">
+
+```text
+{
+  member_id: string,
+  assign_date?: string,
+  notify_assignment?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_id: string,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`asset.delete`
+
+Delete asset.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.employmenthero.api.asset.delete({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', asset_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `asset_id` | `string` | Yes | The ID of the asset to delete. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## dispose
+
+`asset.dispose`
+
+Dispose.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.asset.dispose({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	asset_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	disposal_date: '2025-08-15',
+	disposal_reason: 'Damaged',
+	disposal_additional_details: 'Screen cracked beyond repair.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `asset_id` | `string` | Yes | The ID of the asset to dispose. |
+| `disposal_date` | `string` | Yes | Date of disposal in ISO 8601 format (YYYY-MM-DD). Must be on or after the asset's purchase date. |
+| `disposal_reason` | `Damaged \| Lost \| Obsolete \| Sold \| Other` | Yes | Reason for disposal. |
+| `disposal_additional_details` | `string` | No | Optional free-text notes about the disposal. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`asset.get`
+
+Get asset.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.asset.get({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', asset_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `asset_id` | `string` | Yes | The ID of the asset to retrieve. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getAssignmentHistory
+
+`asset.getAssignmentHistory`
+
+Assignment History. Use page_index and item_per_page to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.asset.getAssignmentHistory({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', asset_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `asset_id` | `string` | Yes | The ID of the asset. |
+| `page_index` | `any` | No | — |
+| `item_per_page` | `any` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    items?: {
+      member_name?: string | null,
+      assigned_date?: string | null,
+      returned_date?: string | null | null,
+      is_current?: boolean | null
+    }[] | null,
+    page_index?: any | null,
+    item_per_page?: any | null,
+    total_items?: any | null,
+    total_pages?: any | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`asset.list`
+
+Assets. Use page_index and item_per_page to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.asset.list({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `page_index` | `number` | No | Current page index |
+| `item_per_page` | `number` | No | Number of items per page |
+| `status` | `available \| in_use \| unavailable` | No | Filter assets by status. One of: available, in_use, unavailable. |
+| `member_id` | `string` | No | Filter to assets currently assigned to this employee UUID. |
+| `asset_category_name` | `string` | No | Filter assets by category name. |
+| `search` | `string` | No | Search assets by name or asset code. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    items?: {
+      id?: string | null,
+      name?: string | null,
+      asset_code?: string | null,
+      status?: string | null,
+      current_assignment?: {
+        member_id?: string | null,
+        member_name?: string | null,
+        assigned_date?: string | null
+      } | null | null,
+      file_urls?: string[] | null,
+      purchase_date?: string | null | null,
+      purchase_amount?: number | null | null,
+      currency?: string | null | null,
+      additional_details?: string | null | null,
+      last_returned_date?: string | null | null,
+      disposal_date?: string | null | null,
+      disposal_reason?: string | null | null,
+      disposal_additional_details?: string | null | null,
+      categories?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null,
+      custom_fields?: {
+        id?: string | null,
+        name?: string | null,
+        field_type?: string | null,
+        value?: string | null | null
+      }[] | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    }[] | null,
+    page_index?: any | null,
+    item_per_page?: any | null,
+    total_items?: number | null,
+    total_pages?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## reassign
+
+`asset.reassign`
+
+Reassign.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.asset.reassign({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	asset_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	member_id: 'b2c3d4e5-f6a7-8901-bcde-f12345678901',
+	returned_at: '2025-03-01',
+	assign_date: '2025-03-01',
+	notify_assignment: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `asset_id` | `string` | Yes | The ID of the asset to reassign. |
+| `member_id` | `string` | Yes | UUID of the employee to assign the asset to. |
+| `returned_at` | `string` | No | Date the asset is returned from the current assignee, in ISO 8601 format (YYYY-MM-DD). Defaults to today. |
+| `assign_date` | `string` | No | Date the asset is assigned to the new employee, in ISO 8601 format (YYYY-MM-DD). Must be on or after `returned_at`. Defaults to today. |
+| `notify_assignment` | `boolean` | No | Whether to send an assignment notification email to the new assignee. Defaults to `false`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## return
+
+`asset.return`
+
+Return.
+
+**Risk:** `write`
+
+```ts
+await corsair.employmenthero.api.asset.return({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', asset_id: 'ba967883-a3db-44a0-b807-bfac746599f7', returned_at: '2025-09-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `asset_id` | `string` | Yes | The ID of the asset to return. |
+| `returned_at` | `string` | No | Date the asset is returned, in ISO 8601 format (YYYY-MM-DD). Must be on or after the current assignment date. Defaults to today. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`asset.update`
+
+Update asset.
+
+**Risk:** `write`
+
+```ts
+await corsair.employmenthero.api.asset.update({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	asset_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	name: 'MacBook Pro 16"',
+	asset_code: 'AST-0042',
+	purchase_amount: 3499,
+	currency: 'AUD',
+	custom_fields: [{ custom_field_id: 'ba967883-a3db-44a0-b807-bfac746599f7', value: 'C02XL0VLJGH5' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `asset_id` | `string` | Yes | The ID of the asset to update. |
+| `name` | `string` | No | Display name of the asset. |
+| `asset_code` | `string` | No | Unique code for the asset within the organisation (case-insensitive). |
+| `purchase_date` | `string` | No | Date of purchase in ISO 8601 format (YYYY-MM-DD). |
+| `purchase_amount` | `number` | No | Purchase price of the asset. Must be greater than or equal to 0. |
+| `currency` | `string` | No | ISO 4217 currency code for the purchase amount (e.g. AUD, USD). |
+| `additional_details` | `string` | No | Free-text notes or additional details about the asset. |
+| `asset_category_names` | `string[]` | No | Category names to assign to the asset. Replaces the existing set of categories. |
+| `file_ids` | `string[]` | No | IDs of previously uploaded files to attach to the asset. |
+| `custom_fields` | `object[]` | No | Custom field values to update. Only the fields provided are updated; others remain unchanged. Pass `value: null` to clear a specific field. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_id: string,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

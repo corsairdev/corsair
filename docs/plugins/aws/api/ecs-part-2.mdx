@@ -1,0 +1,2922 @@
+---
+title: "AWS API: Ecs, part 2 of 2"
+sidebarTitle: "Ecs (2/2)"
+description: "AWS API reference for Ecs, part 2 of 2: 20 `aws.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `ecs.startTask` to `ecs.updateTaskSet`. Part of the [AWS API reference](/plugins/aws/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## startTask
+
+`ecs.startTask`
+
+Starts a new task from the specified task definition on the specified container instance or instances. On March 21, 2024, a change was made to resolve the task definition revision before authorization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ecs.startTask({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster` | `string` | No | The short name or full Amazon Resource Name (ARN) of the cluster where to start your task. |
+| `containerInstances` | `string[]` | Yes | The container instance IDs or full ARN entries for the container instances where you would like to place your task. |
+| `enableECSManagedTags` | `boolean` | No | Specifies whether to use Amazon ECS managed tags for the task. |
+| `enableExecuteCommand` | `boolean` | No | Whether or not the execute command functionality is turned on for the task. |
+| `group` | `string` | No | The name of the task group to associate with the task. The default value is the family name of the task definition (for example, family:my-family-name… |
+| `networkConfiguration` | `object` | No | The VPC subnet and security group configuration for tasks that receive their own elastic network interface by using the awsvpc networking mode. |
+| `overrides` | `object` | No | A list of container overrides in JSON format that specify the name of a container in the specified task definition and the overrides it receives. |
+| `propagateTags` | `string` | No | Specifies whether to propagate the tags from the task definition or the service to the task. If no value is specified, the tags aren't propagated. One of: TASK_DEFINITION, SERVICE, NONE. |
+| `referenceId` | `string` | No | This parameter is only used by Amazon ECS. It is not intended for use by customers. |
+| `startedBy` | `string` | No | An optional tag specified when a task is started. For example, if you automatically trigger a task to run a batch process job, you could apply a uniqu… |
+| `tags` | `object[]` | No | The metadata that you apply to the task to help you categorize and organize them. |
+| `taskDefinition` | `string` | Yes | The family and revision (family:revision) or full ARN of the task definition to start. |
+| `volumeConfigurations` | `object[]` | No | The details of the volume that was configuredAtLaunch. You can configure the size, volumeType, IOPS, throughput, snapshot and encryption in TaskManage… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="networkConfiguration full type">
+
+```text
+{
+  awsvpcConfiguration?: {
+    subnets: string[],
+    securityGroups?: string[],
+    assignPublicIp?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="overrides full type">
+
+```text
+{
+  containerOverrides?: {
+    name?: string,
+    command?: string[],
+    environment?: {
+      name?: string,
+      value?: string
+    }[],
+    environmentFiles?: {
+      value: string,
+      type: string
+    }[],
+    cpu?: number,
+    memory?: number,
+    memoryReservation?: number,
+    resourceRequirements?: {
+      value?: string,
+      type: string,
+      sharingStrategy?: {
+        nvidiaMps?: {
+          memory: number,
+          maxComputePercent?: number
+        }
+      }
+    }[]
+  }[],
+  cpu?: string,
+  inferenceAcceleratorOverrides?: {
+    deviceName?: string,
+    deviceType?: string
+  }[],
+  executionRoleArn?: string,
+  memory?: string,
+  taskRoleArn?: string,
+  ephemeralStorage?: {
+    sizeInGiB?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  key?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="volumeConfigurations full type">
+
+```text
+{
+  name: string,
+  managedEBSVolume?: {
+    encrypted?: boolean,
+    kmsKeyId?: string,
+    volumeType?: string,
+    sizeInGiB?: number,
+    snapshotId?: string,
+    volumeInitializationRate?: number,
+    iops?: number,
+    throughput?: number,
+    tagSpecifications?: {
+      resourceType: string,
+      tags?: {
+        key?: string,
+        value?: string
+      }[],
+      propagateTags?: string
+    }[],
+    roleArn: string,
+    terminationPolicy?: {
+      deleteOnTermination: boolean
+    },
+    filesystemType?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasks` | `object[] \| null` | No | A full description of the tasks that were started. Each task that was successfully placed on your container instances is described. |
+| `failures` | `object[] \| null` | No | Any failures associated with the call. |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+(
+  {
+    attachments?: (
+      {
+        id?: string | null,
+        type?: string | null,
+        status?: string | null,
+        details?: (
+          {
+            name?: string | null,
+            value?: string | null
+          } | null
+        )[] | null
+      } | null
+    )[] | null,
+    attributes?: (
+      {
+        name?: string | null,
+        value?: string | null,
+        targetType?: string | null,
+        targetId?: string | null
+      } | null
+    )[] | null,
+    availabilityZone?: string | null,
+    capacityProviderName?: string | null,
+    clusterArn?: string | null,
+    connectivity?: string | null,
+    connectivityAt?: string | null,
+    containerInstanceArn?: string | null,
+    containers?: (
+      {
+        containerArn?: string | null,
+        taskArn?: string | null,
+        name?: string | null,
+        image?: string | null,
+        imageDigest?: string | null,
+        runtimeId?: string | null,
+        lastStatus?: string | null,
+        exitCode?: number | null,
+        reason?: string | null,
+        networkBindings?: (
+          {
+            bindIP?: string | null,
+            containerPort?: number | null,
+            hostPort?: number | null,
+            protocol?: string | null,
+            containerPortRange?: string | null,
+            hostPortRange?: string | null
+          } | null
+        )[] | null,
+        networkInterfaces?: (
+          {
+            attachmentId?: string | null,
+            privateIpv4Address?: string | null,
+            ipv6Address?: string | null
+          } | null
+        )[] | null,
+        healthStatus?: string | null,
+        managedAgents?: (
+          {
+            lastStartedAt?: string | null,
+            name?: string | null,
+            reason?: string | null,
+            lastStatus?: string | null
+          } | null
+        )[] | null,
+        cpu?: string | null,
+        memory?: string | null,
+        memoryReservation?: string | null,
+        gpuIds?: (string | null)[] | null,
+        neuronDeviceIds?: (string | null)[] | null,
+        gpuSharingStrategy?: {
+          nvidiaMps?: {
+            memory?: number | null,
+            maxComputePercent?: number | null
+          } | null
+        } | null
+      } | null
+    )[] | null,
+    cpu?: string | null,
+    createdAt?: string | null,
+    desiredStatus?: string | null,
+    enableExecuteCommand?: boolean | null,
+    executionStoppedAt?: string | null,
+    group?: string | null,
+    healthStatus?: string | null,
+    inferenceAccelerators?: (
+      {
+        deviceName?: string | null,
+        deviceType?: string | null
+      } | null
+    )[] | null,
+    lastStatus?: string | null,
+    launchType?: string | null,
+    memory?: string | null,
+    overrides?: {
+      containerOverrides?: (
+        {
+          name?: string | null,
+          command?: (string | null)[] | null,
+          environment?: (
+            {
+              name?: string | null,
+              value?: string | null
+            } | null
+          )[] | null,
+          environmentFiles?: (
+            {
+              value?: string | null,
+              type?: string | null
+            } | null
+          )[] | null,
+          cpu?: number | null,
+          memory?: number | null,
+          memoryReservation?: number | null,
+          resourceRequirements?: (
+            {
+              value?: string | null,
+              type?: string | null,
+              sharingStrategy?: {
+                nvidiaMps?: {
+                  memory?: number | null,
+                  maxComputePercent?: number | null
+                } | null
+              } | null
+            } | null
+          )[] | null
+        } | null
+      )[] | null,
+      cpu?: string | null,
+      inferenceAcceleratorOverrides?: (
+        {
+          deviceName?: string | null,
+          deviceType?: string | null
+        } | null
+      )[] | null,
+      executionRoleArn?: string | null,
+      memory?: string | null,
+      taskRoleArn?: string | null,
+      ephemeralStorage?: {
+        sizeInGiB?: number | null
+      } | null
+    } | null,
+    platformVersion?: string | null,
+    platformFamily?: string | null,
+    pullStartedAt?: string | null,
+    pullStoppedAt?: string | null,
+    startedAt?: string | null,
+    startedBy?: string | null,
+    stopCode?: string | null,
+    stoppedAt?: string | null,
+    stoppedReason?: string | null,
+    stoppingAt?: string | null,
+    tags?: (
+      {
+        key?: string | null,
+        value?: string | null
+      } | null
+    )[] | null,
+    taskArn?: string | null,
+    taskDefinitionArn?: string | null,
+    version?: number | null,
+    ephemeralStorage?: {
+      sizeInGiB?: number | null
+    } | null,
+    fargateEphemeralStorage?: {
+      sizeInGiB?: number | null,
+      kmsKeyId?: string | null
+    } | null,
+    trustedExecutionSummary?: {
+      isolationMode?: string | null,
+      attestationPolicyStatus?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="failures full type">
+
+```text
+(
+  {
+    arn?: string | null,
+    reason?: string | null,
+    detail?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stopServiceDeployment
+
+`ecs.stopServiceDeployment`
+
+Stops an ongoing service deployment. The following stop types are avaiable: ROLLBACK - This option rolls back the service deployment to the previous service revision. You can use this option even if you didn't configure the service deployment for the rollback option.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ecs.stopServiceDeployment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serviceDeploymentArn` | `string` | Yes | The ARN of the service deployment that you want to stop. |
+| `stopType` | `string` | No | How you want Amazon ECS to stop the service. The valid values are ROLLBACK. One of: ABORT, ROLLBACK. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serviceDeploymentArn` | `string \| null` | No | The ARN of the stopped service deployment. |
+
+
+
+---
+
+## stopTask
+
+`ecs.stopTask`
+
+Stops a running task. Any tags associated with the task will be deleted. When you call StopTask on a task, the equivalent of docker stop is issued to the containers running in the task.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ecs.stopTask({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster` | `string` | No | The short name or full Amazon Resource Name (ARN) of the cluster that hosts the task to stop. |
+| `task` | `string` | Yes | Thefull Amazon Resource Name (ARN) of the task. |
+| `reason` | `string` | No | An optional message specified when a task is stopped. For example, if you're using a custom scheduler, you can use this parameter to specify the reaso… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `object \| null` | No | The task that was stopped. |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  attachments?: (
+    {
+      id?: string | null,
+      type?: string | null,
+      status?: string | null,
+      details?: (
+        {
+          name?: string | null,
+          value?: string | null
+        } | null
+      )[] | null
+    } | null
+  )[] | null,
+  attributes?: (
+    {
+      name?: string | null,
+      value?: string | null,
+      targetType?: string | null,
+      targetId?: string | null
+    } | null
+  )[] | null,
+  availabilityZone?: string | null,
+  capacityProviderName?: string | null,
+  clusterArn?: string | null,
+  connectivity?: string | null,
+  connectivityAt?: string | null,
+  containerInstanceArn?: string | null,
+  containers?: (
+    {
+      containerArn?: string | null,
+      taskArn?: string | null,
+      name?: string | null,
+      image?: string | null,
+      imageDigest?: string | null,
+      runtimeId?: string | null,
+      lastStatus?: string | null,
+      exitCode?: number | null,
+      reason?: string | null,
+      networkBindings?: (
+        {
+          bindIP?: string | null,
+          containerPort?: number | null,
+          hostPort?: number | null,
+          protocol?: string | null,
+          containerPortRange?: string | null,
+          hostPortRange?: string | null
+        } | null
+      )[] | null,
+      networkInterfaces?: (
+        {
+          attachmentId?: string | null,
+          privateIpv4Address?: string | null,
+          ipv6Address?: string | null
+        } | null
+      )[] | null,
+      healthStatus?: string | null,
+      managedAgents?: (
+        {
+          lastStartedAt?: string | null,
+          name?: string | null,
+          reason?: string | null,
+          lastStatus?: string | null
+        } | null
+      )[] | null,
+      cpu?: string | null,
+      memory?: string | null,
+      memoryReservation?: string | null,
+      gpuIds?: (string | null)[] | null,
+      neuronDeviceIds?: (string | null)[] | null,
+      gpuSharingStrategy?: {
+        nvidiaMps?: {
+          memory?: number | null,
+          maxComputePercent?: number | null
+        } | null
+      } | null
+    } | null
+  )[] | null,
+  cpu?: string | null,
+  createdAt?: string | null,
+  desiredStatus?: string | null,
+  enableExecuteCommand?: boolean | null,
+  executionStoppedAt?: string | null,
+  group?: string | null,
+  healthStatus?: string | null,
+  inferenceAccelerators?: (
+    {
+      deviceName?: string | null,
+      deviceType?: string | null
+    } | null
+  )[] | null,
+  lastStatus?: string | null,
+  launchType?: string | null,
+  memory?: string | null,
+  overrides?: {
+    containerOverrides?: (
+      {
+        name?: string | null,
+        command?: (string | null)[] | null,
+        environment?: (
+          {
+            name?: string | null,
+            value?: string | null
+          } | null
+        )[] | null,
+        environmentFiles?: (
+          {
+            value?: string | null,
+            type?: string | null
+          } | null
+        )[] | null,
+        cpu?: number | null,
+        memory?: number | null,
+        memoryReservation?: number | null,
+        resourceRequirements?: (
+          {
+            value?: string | null,
+            type?: string | null,
+            sharingStrategy?: {
+              nvidiaMps?: {
+                memory?: number | null,
+                maxComputePercent?: number | null
+              } | null
+            } | null
+          } | null
+        )[] | null
+      } | null
+    )[] | null,
+    cpu?: string | null,
+    inferenceAcceleratorOverrides?: (
+      {
+        deviceName?: string | null,
+        deviceType?: string | null
+      } | null
+    )[] | null,
+    executionRoleArn?: string | null,
+    memory?: string | null,
+    taskRoleArn?: string | null,
+    ephemeralStorage?: {
+      sizeInGiB?: number | null
+    } | null
+  } | null,
+  platformVersion?: string | null,
+  platformFamily?: string | null,
+  pullStartedAt?: string | null,
+  pullStoppedAt?: string | null,
+  startedAt?: string | null,
+  startedBy?: string | null,
+  stopCode?: string | null,
+  stoppedAt?: string | null,
+  stoppedReason?: string | null,
+  stoppingAt?: string | null,
+  tags?: (
+    {
+      key?: string | null,
+      value?: string | null
+    } | null
+  )[] | null,
+  taskArn?: string | null,
+  taskDefinitionArn?: string | null,
+  version?: number | null,
+  ephemeralStorage?: {
+    sizeInGiB?: number | null
+  } | null,
+  fargateEphemeralStorage?: {
+    sizeInGiB?: number | null,
+    kmsKeyId?: string | null
+  } | null,
+  trustedExecutionSummary?: {
+    isolationMode?: string | null,
+    attestationPolicyStatus?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submitAttachmentStateChanges
+
+`ecs.submitAttachmentStateChanges`
+
+This action is only used by the Amazon ECS agent, and it is not intended for use outside of the agent. Sent to acknowledge that an attachment changed states.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ecs.submitAttachmentStateChanges({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster` | `string` | No | The short name or full ARN of the cluster that hosts the container instance the attachment belongs to. |
+| `attachments` | `object[]` | Yes | Any attachments associated with the state change request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  attachmentArn: string,
+  status: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledgment` | `string \| null` | No | Acknowledgement of the state change. |
+
+
+
+---
+
+## submitContainerStateChange
+
+`ecs.submitContainerStateChange`
+
+This action is only used by the Amazon ECS agent, and it is not intended for use outside of the agent. Sent to acknowledge that a container changed states.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ecs.submitContainerStateChange({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster` | `string` | No | The short name or full ARN of the cluster that hosts the container. |
+| `task` | `string` | No | The task ID or full Amazon Resource Name (ARN) of the task that hosts the container. |
+| `containerName` | `string` | No | The name of the container. |
+| `runtimeId` | `string` | No | The ID of the Docker container. |
+| `status` | `string` | No | The status of the state change request. |
+| `exitCode` | `number` | No | The exit code that's returned for the state change request. |
+| `reason` | `string` | No | The reason for the state change request. |
+| `networkBindings` | `object[]` | No | The network bindings of the container. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="networkBindings full type">
+
+```text
+{
+  bindIP?: string,
+  containerPort?: number,
+  hostPort?: number,
+  protocol?: string,
+  containerPortRange?: string,
+  hostPortRange?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledgment` | `string \| null` | No | Acknowledgement of the state change. |
+
+
+
+---
+
+## submitTaskStateChange
+
+`ecs.submitTaskStateChange`
+
+This action is only used by the Amazon ECS agent, and it is not intended for use outside of the agent. Sent to acknowledge that a task changed states.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ecs.submitTaskStateChange({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster` | `string` | No | The short name or full Amazon Resource Name (ARN) of the cluster that hosts the task. |
+| `task` | `string` | No | The task ID or full ARN of the task in the state change request. |
+| `status` | `string` | No | The status of the state change request. |
+| `reason` | `string` | No | The reason for the state change request. |
+| `containers` | `object[]` | No | Any containers that's associated with the state change request. |
+| `attachments` | `object[]` | No | Any attachments associated with the state change request. |
+| `managedAgents` | `object[]` | No | The details for the managed agent that's associated with the task. |
+| `pullStartedAt` | `string \| number \| Date` | No | The Unix timestamp for the time when the container image pull started. An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `pullStoppedAt` | `string \| number \| Date` | No | The Unix timestamp for the time when the container image pull completed. An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `executionStoppedAt` | `string \| number \| Date` | No | The Unix timestamp for the time when the task execution stopped. An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="containers full type">
+
+```text
+{
+  containerName?: string,
+  imageDigest?: string,
+  runtimeId?: string,
+  exitCode?: number,
+  networkBindings?: {
+    bindIP?: string,
+    containerPort?: number,
+    hostPort?: number,
+    protocol?: string,
+    containerPortRange?: string,
+    hostPortRange?: string
+  }[],
+  reason?: string,
+  status?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  attachmentArn: string,
+  status: string
+}[]
+```
+</Accordion>
+
+<Accordion title="managedAgents full type">
+
+```text
+{
+  containerName: string,
+  managedAgentName: string,
+  status: string,
+  reason?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledgment` | `string \| null` | No | Acknowledgement of the state change. |
+
+
+
+---
+
+## tagResource
+
+`ecs.tagResource`
+
+Associates the specified tags to a resource with the specified resourceArn. If existing tags on a resource aren't specified in the request parameters, they aren't changed. When a resource is deleted, the tags that are associated with that resource are deleted as well.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ecs.tagResource({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceArn` | `string` | Yes | The Amazon Resource Name (ARN) of the resource to add tags to. |
+| `tags` | `object[]` | Yes | The tags to add to the resource. A tag is an array of key-value pairs. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  key?: string,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## untagResource
+
+`ecs.untagResource`
+
+Deletes specified tags from a resource.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ecs.untagResource({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceArn` | `string` | Yes | The Amazon Resource Name (ARN) of the resource to delete tags from. |
+| `tagKeys` | `string[]` | Yes | The keys of the tags to be removed. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateCapacityProvider
+
+`ecs.updateCapacityProvider`
+
+Modifies the parameters for a capacity provider. These changes only apply to new Amazon ECS Managed Instances, or EC2 instances, not existing ones.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ecs.updateCapacityProvider({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the capacity provider to update. |
+| `cluster` | `string` | No | The name of the cluster that contains the capacity provider to update. |
+| `autoScalingGroupProvider` | `object` | No | An object that represent the parameters to update for the Auto Scaling group capacity provider. |
+| `managedInstancesProvider` | `object` | No | The updated configuration for the Amazon ECS Managed Instances provider. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="autoScalingGroupProvider full type">
+
+```text
+{
+  managedScaling?: {
+    status?: string,
+    targetCapacity?: number,
+    minimumScalingStepSize?: number,
+    maximumScalingStepSize?: number,
+    instanceWarmupPeriod?: number
+  },
+  managedTerminationProtection?: string,
+  managedDraining?: string
+}
+```
+</Accordion>
+
+<Accordion title="managedInstancesProvider full type">
+
+```text
+{
+  infrastructureRoleArn: string,
+  instanceLaunchTemplate: {
+    ec2InstanceProfileArn?: string,
+    networkConfiguration?: {
+      subnets?: string[],
+      securityGroups?: string[]
+    },
+    storageConfiguration?: {
+      storageSizeGiB?: number
+    },
+    instanceMetadataTagsPropagation?: boolean,
+    localStorageConfiguration?: {
+      useLocalStorage?: boolean
+    },
+    monitoring?: string,
+    instanceRequirements?: {
+      vCpuCount: {
+        min: number,
+        max?: number
+      },
+      memoryMiB: {
+        min: number,
+        max?: number
+      },
+      cpuManufacturers?: string[],
+      memoryGiBPerVCpu?: {
+        min?: number,
+        max?: number
+      },
+      excludedInstanceTypes?: string[],
+      instanceGenerations?: string[],
+      spotMaxPricePercentageOverLowestPrice?: number,
+      onDemandMaxPricePercentageOverLowestPrice?: number,
+      bareMetal?: string,
+      burstablePerformance?: string,
+      requireHibernateSupport?: boolean,
+      networkInterfaceCount?: {
+        min?: number,
+        max?: number
+      },
+      localStorage?: string,
+      localStorageTypes?: string[],
+      totalLocalStorageGB?: {
+        min?: number,
+        max?: number
+      },
+      baselineEbsBandwidthMbps?: {
+        min?: number,
+        max?: number
+      },
+      acceleratorTypes?: string[],
+      acceleratorCount?: {
+        min?: number,
+        max?: number
+      },
+      acceleratorManufacturers?: string[],
+      acceleratorNames?: string[],
+      acceleratorTotalMemoryMiB?: {
+        min?: number,
+        max?: number
+      },
+      networkBandwidthGbps?: {
+        min?: number,
+        max?: number
+      },
+      allowedInstanceTypes?: string[],
+      maxSpotPriceAsPercentageOfOptimalOnDemandPrice?: number
+    },
+    capacityReservations?: {
+      reservationGroupArn?: string,
+      reservationPreference?: string
+    }
+  },
+  propagateTags?: string,
+  infrastructureOptimization?: {
+    scaleInAfter?: number
+  },
+  autoRepairConfiguration?: {
+    actionsStatus?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `capacityProvider` | `object \| null` | No | Details about the capacity provider. |
+
+<AccordionGroup>
+<Accordion title="capacityProvider full type">
+
+```text
+{
+  capacityProviderArn?: string | null,
+  name?: string | null,
+  cluster?: string | null,
+  status?: string | null,
+  autoScalingGroupProvider?: {
+    autoScalingGroupArn?: string | null,
+    managedScaling?: {
+      status?: string | null,
+      targetCapacity?: number | null,
+      minimumScalingStepSize?: number | null,
+      maximumScalingStepSize?: number | null,
+      instanceWarmupPeriod?: number | null
+    } | null,
+    managedTerminationProtection?: string | null,
+    managedDraining?: string | null
+  } | null,
+  managedInstancesProvider?: {
+    infrastructureRoleArn?: string | null,
+    instanceLaunchTemplate?: {
+      ec2InstanceProfileArn?: string | null,
+      networkConfiguration?: {
+        subnets?: (string | null)[] | null,
+        securityGroups?: (string | null)[] | null
+      } | null,
+      storageConfiguration?: {
+        storageSizeGiB?: number | null
+      } | null,
+      localStorageConfiguration?: {
+        useLocalStorage?: boolean | null
+      } | null,
+      monitoring?: string | null,
+      capacityOptionType?: string | null,
+      instanceMetadataTagsPropagation?: boolean | null,
+      instanceRequirements?: {
+        vCpuCount?: {
+          min?: number | null,
+          max?: number | null
+        } | null,
+        memoryMiB?: {
+          min?: number | null,
+          max?: number | null
+        } | null,
+        cpuManufacturers?: (string | null)[] | null,
+        memoryGiBPerVCpu?: {
+          min?: number | null,
+          max?: number | null
+        } | null,
+        excludedInstanceTypes?: (string | null)[] | null,
+        instanceGenerations?: (string | null)[] | null,
+        spotMaxPricePercentageOverLowestPrice?: number | null,
+        onDemandMaxPricePercentageOverLowestPrice?: number | null,
+        bareMetal?: string | null,
+        burstablePerformance?: string | null,
+        requireHibernateSupport?: boolean | null,
+        networkInterfaceCount?: {
+          min?: number | null,
+          max?: number | null
+        } | null,
+        localStorage?: string | null,
+        localStorageTypes?: (string | null)[] | null,
+        totalLocalStorageGB?: {
+          min?: number | null,
+          max?: number | null
+        } | null,
+        baselineEbsBandwidthMbps?: {
+          min?: number | null,
+          max?: number | null
+        } | null,
+        acceleratorTypes?: (string | null)[] | null,
+        acceleratorCount?: {
+          min?: number | null,
+          max?: number | null
+        } | null,
+        acceleratorManufacturers?: (string | null)[] | null,
+        acceleratorNames?: (string | null)[] | null,
+        acceleratorTotalMemoryMiB?: {
+          min?: number | null,
+          max?: number | null
+        } | null,
+        networkBandwidthGbps?: {
+          min?: number | null,
+          max?: number | null
+        } | null,
+        allowedInstanceTypes?: (string | null)[] | null,
+        maxSpotPriceAsPercentageOfOptimalOnDemandPrice?: number | null
+      } | null,
+      fipsEnabled?: boolean | null,
+      capacityReservations?: {
+        reservationGroupArn?: string | null,
+        reservationPreference?: string | null
+      } | null,
+      nitroEnclavesEnabled?: boolean | null
+    } | null,
+    propagateTags?: string | null,
+    infrastructureOptimization?: {
+      scaleInAfter?: number | null
+    } | null,
+    autoRepairConfiguration?: {
+      actionsStatus?: string | null
+    } | null
+  } | null,
+  updateStatus?: string | null,
+  updateStatusReason?: string | null,
+  tags?: (
+    {
+      key?: string | null,
+      value?: string | null
+    } | null
+  )[] | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCluster
+
+`ecs.updateCluster`
+
+Updates the cluster.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ecs.updateCluster({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster` | `string` | Yes | The name of the cluster to modify the settings for. |
+| `settings` | `object[]` | No | The cluster settings for your cluster. |
+| `configuration` | `object` | No | The execute command configuration for the cluster. |
+| `serviceConnectDefaults` | `object` | No | Use this parameter to set a default Service Connect namespace. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  name?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="configuration full type">
+
+```text
+{
+  executeCommandConfiguration?: {
+    kmsKeyId?: string,
+    logging?: string,
+    logConfiguration?: {
+      cloudWatchLogGroupName?: string,
+      cloudWatchEncryptionEnabled?: boolean,
+      s3BucketName?: string,
+      s3EncryptionEnabled?: boolean,
+      s3KeyPrefix?: string
+    }
+  },
+  managedStorageConfiguration?: {
+    kmsKeyId?: string,
+    fargateEphemeralStorageKmsKeyId?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="serviceConnectDefaults full type">
+
+```text
+{
+  namespace: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster` | `object \| null` | No | Details about the cluster. |
+
+<AccordionGroup>
+<Accordion title="cluster full type">
+
+```text
+{
+  clusterArn?: string | null,
+  clusterName?: string | null,
+  configuration?: {
+    executeCommandConfiguration?: {
+      kmsKeyId?: string | null,
+      logging?: string | null,
+      logConfiguration?: {
+        cloudWatchLogGroupName?: string | null,
+        cloudWatchEncryptionEnabled?: boolean | null,
+        s3BucketName?: string | null,
+        s3EncryptionEnabled?: boolean | null,
+        s3KeyPrefix?: string | null
+      } | null
+    } | null,
+    managedStorageConfiguration?: {
+      kmsKeyId?: string | null,
+      fargateEphemeralStorageKmsKeyId?: string | null
+    } | null
+  } | null,
+  status?: string | null,
+  registeredContainerInstancesCount?: number | null,
+  runningTasksCount?: number | null,
+  pendingTasksCount?: number | null,
+  activeServicesCount?: number | null,
+  statistics?: (
+    {
+      name?: string | null,
+      value?: string | null
+    } | null
+  )[] | null,
+  tags?: (
+    {
+      key?: string | null,
+      value?: string | null
+    } | null
+  )[] | null,
+  settings?: (
+    {
+      name?: string | null,
+      value?: string | null
+    } | null
+  )[] | null,
+  capacityProviders?: (string | null)[] | null,
+  defaultCapacityProviderStrategy?: (
+    {
+      capacityProvider?: string | null,
+      weight?: number | null,
+      base?: number | null
+    } | null
+  )[] | null,
+  attachments?: (
+    {
+      id?: string | null,
+      type?: string | null,
+      status?: string | null,
+      details?: (
+        {
+          name?: string | null,
+          value?: string | null
+        } | null
+      )[] | null
+    } | null
+  )[] | null,
+  attachmentsStatus?: string | null,
+  serviceConnectDefaults?: {
+    namespace?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateClusterSettings
+
+`ecs.updateClusterSettings`
+
+Modifies the settings to use for a cluster.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ecs.updateClusterSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster` | `string` | Yes | The name of the cluster to modify the settings for. |
+| `settings` | `object[]` | Yes | The setting to use by default for a cluster. This parameter is used to turn on CloudWatch Container Insights for a cluster. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  name?: string,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster` | `object \| null` | No | Details about the cluster |
+
+<AccordionGroup>
+<Accordion title="cluster full type">
+
+```text
+{
+  clusterArn?: string | null,
+  clusterName?: string | null,
+  configuration?: {
+    executeCommandConfiguration?: {
+      kmsKeyId?: string | null,
+      logging?: string | null,
+      logConfiguration?: {
+        cloudWatchLogGroupName?: string | null,
+        cloudWatchEncryptionEnabled?: boolean | null,
+        s3BucketName?: string | null,
+        s3EncryptionEnabled?: boolean | null,
+        s3KeyPrefix?: string | null
+      } | null
+    } | null,
+    managedStorageConfiguration?: {
+      kmsKeyId?: string | null,
+      fargateEphemeralStorageKmsKeyId?: string | null
+    } | null
+  } | null,
+  status?: string | null,
+  registeredContainerInstancesCount?: number | null,
+  runningTasksCount?: number | null,
+  pendingTasksCount?: number | null,
+  activeServicesCount?: number | null,
+  statistics?: (
+    {
+      name?: string | null,
+      value?: string | null
+    } | null
+  )[] | null,
+  tags?: (
+    {
+      key?: string | null,
+      value?: string | null
+    } | null
+  )[] | null,
+  settings?: (
+    {
+      name?: string | null,
+      value?: string | null
+    } | null
+  )[] | null,
+  capacityProviders?: (string | null)[] | null,
+  defaultCapacityProviderStrategy?: (
+    {
+      capacityProvider?: string | null,
+      weight?: number | null,
+      base?: number | null
+    } | null
+  )[] | null,
+  attachments?: (
+    {
+      id?: string | null,
+      type?: string | null,
+      status?: string | null,
+      details?: (
+        {
+          name?: string | null,
+          value?: string | null
+        } | null
+      )[] | null
+    } | null
+  )[] | null,
+  attachmentsStatus?: string | null,
+  serviceConnectDefaults?: {
+    namespace?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateContainerAgent
+
+`ecs.updateContainerAgent`
+
+Updates the Amazon ECS container agent on a specified container instance. Updating the Amazon ECS container agent doesn't interrupt running tasks or services on the container instance.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ecs.updateContainerAgent({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster` | `string` | No | The short name or full Amazon Resource Name (ARN) of the cluster that your container instance is running on. |
+| `containerInstance` | `string` | Yes | The container instance ID or full ARN entries for the container instance where you would like to update the Amazon ECS container agent. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `containerInstance` | `object \| null` | No | The container instance that the container agent was updated for. |
+
+<AccordionGroup>
+<Accordion title="containerInstance full type">
+
+```text
+{
+  containerInstanceArn?: string | null,
+  ec2InstanceId?: string | null,
+  capacityProviderName?: string | null,
+  version?: number | null,
+  versionInfo?: {
+    agentVersion?: string | null,
+    agentHash?: string | null,
+    dockerVersion?: string | null
+  } | null,
+  remainingResources?: (
+    {
+      name?: string | null,
+      type?: string | null,
+      doubleValue?: number | null,
+      longValue?: number | null,
+      integerValue?: number | null,
+      stringSetValue?: (string | null)[] | null
+    } | null
+  )[] | null,
+  registeredResources?: (
+    {
+      name?: string | null,
+      type?: string | null,
+      doubleValue?: number | null,
+      longValue?: number | null,
+      integerValue?: number | null,
+      stringSetValue?: (string | null)[] | null
+    } | null
+  )[] | null,
+  status?: string | null,
+  statusReason?: string | null,
+  agentConnected?: boolean | null,
+  runningTasksCount?: number | null,
+  pendingTasksCount?: number | null,
+  agentUpdateStatus?: string | null,
+  attributes?: (
+    {
+      name?: string | null,
+      value?: string | null,
+      targetType?: string | null,
+      targetId?: string | null
+    } | null
+  )[] | null,
+  registeredAt?: string | null,
+  attachments?: (
+    {
+      id?: string | null,
+      type?: string | null,
+      status?: string | null,
+      details?: (
+        {
+          name?: string | null,
+          value?: string | null
+        } | null
+      )[] | null
+    } | null
+  )[] | null,
+  tags?: (
+    {
+      key?: string | null,
+      value?: string | null
+    } | null
+  )[] | null,
+  healthStatus?: {
+    overallStatus?: string | null,
+    details?: (
+      {
+        type?: string | null,
+        status?: string | null,
+        statusReason?: string | null,
+        lastUpdated?: string | null,
+        lastStatusChange?: string | null
+      } | null
+    )[] | null
+  } | null,
+  gpuDevices?: (
+    {
+      gpuId?: string | null,
+      sharingMode?: string | null,
+      totalMemoryInMiB?: number | null,
+      remainingMemoryInMiB?: number | null,
+      containerCount?: number | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateContainerInstancesState
+
+`ecs.updateContainerInstancesState`
+
+Modifies the status of an Amazon ECS container instance. Once a container instance has reached an ACTIVE state, you can change the status of a container instance to DRAINING to manually remove an instance from a cluster, for example to perform system updates, update the Docker daemon, or scale down…
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ecs.updateContainerInstancesState({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster` | `string` | No | The short name or full Amazon Resource Name (ARN) of the cluster that hosts the container instance to update. |
+| `containerInstances` | `string[]` | Yes | A list of up to 10 container instance IDs or full ARN entries. |
+| `status` | `string` | Yes | The container instance state to update the container instance with. The only valid values for this action are ACTIVE and DRAINING. One of: ACTIVE, DRAINING, REGISTERING, DEREGISTERING, REGISTRATION_FAILED. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `containerInstances` | `object[] \| null` | No | The list of container instances. |
+| `failures` | `object[] \| null` | No | Any failures associated with the call. |
+
+<AccordionGroup>
+<Accordion title="containerInstances full type">
+
+```text
+(
+  {
+    containerInstanceArn?: string | null,
+    ec2InstanceId?: string | null,
+    capacityProviderName?: string | null,
+    version?: number | null,
+    versionInfo?: {
+      agentVersion?: string | null,
+      agentHash?: string | null,
+      dockerVersion?: string | null
+    } | null,
+    remainingResources?: (
+      {
+        name?: string | null,
+        type?: string | null,
+        doubleValue?: number | null,
+        longValue?: number | null,
+        integerValue?: number | null,
+        stringSetValue?: (string | null)[] | null
+      } | null
+    )[] | null,
+    registeredResources?: (
+      {
+        name?: string | null,
+        type?: string | null,
+        doubleValue?: number | null,
+        longValue?: number | null,
+        integerValue?: number | null,
+        stringSetValue?: (string | null)[] | null
+      } | null
+    )[] | null,
+    status?: string | null,
+    statusReason?: string | null,
+    agentConnected?: boolean | null,
+    runningTasksCount?: number | null,
+    pendingTasksCount?: number | null,
+    agentUpdateStatus?: string | null,
+    attributes?: (
+      {
+        name?: string | null,
+        value?: string | null,
+        targetType?: string | null,
+        targetId?: string | null
+      } | null
+    )[] | null,
+    registeredAt?: string | null,
+    attachments?: (
+      {
+        id?: string | null,
+        type?: string | null,
+        status?: string | null,
+        details?: (
+          {
+            name?: string | null,
+            value?: string | null
+          } | null
+        )[] | null
+      } | null
+    )[] | null,
+    tags?: (
+      {
+        key?: string | null,
+        value?: string | null
+      } | null
+    )[] | null,
+    healthStatus?: {
+      overallStatus?: string | null,
+      details?: (
+        {
+          type?: string | null,
+          status?: string | null,
+          statusReason?: string | null,
+          lastUpdated?: string | null,
+          lastStatusChange?: string | null
+        } | null
+      )[] | null
+    } | null,
+    gpuDevices?: (
+      {
+        gpuId?: string | null,
+        sharingMode?: string | null,
+        totalMemoryInMiB?: number | null,
+        remainingMemoryInMiB?: number | null,
+        containerCount?: number | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="failures full type">
+
+```text
+(
+  {
+    arn?: string | null,
+    reason?: string | null,
+    detail?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDaemon
+
+`ecs.updateDaemon`
+
+Updates the specified daemon. When you update a daemon, a new deployment is triggered that progressively rolls out the changes to the container instances associated with the daemon's capacity providers.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ecs.updateDaemon({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `daemonArn` | `string` | Yes | The Amazon Resource Name (ARN) of the daemon to update. |
+| `daemonTaskDefinitionArn` | `string` | Yes | The Amazon Resource Name (ARN) of the daemon task definition to use for the updated daemon. |
+| `capacityProviderArns` | `string[]` | Yes | The Amazon Resource Names (ARNs) of the capacity providers to associate with the daemon. |
+| `deploymentConfiguration` | `object` | No | Optional deployment parameters that control how the daemon rolls out updates, including the drain percentage, alarm-based rollback, and bake time. |
+| `propagateTags` | `string` | No | Specifies whether to propagate the tags from the daemon to the daemon tasks. If you don't specify a value, the tags aren't propagated. One of: DAEMON, NONE. |
+| `enableECSManagedTags` | `boolean` | No | Specifies whether to turn on Amazon ECS managed tags for the tasks in the daemon. |
+| `enableExecuteCommand` | `boolean` | No | If true, the execute command functionality is turned on for all tasks in the daemon. If false, the execute command functionality is turned off. |
+| `critical` | `boolean` | No | If the critical parameter of a daemon is true, and the daemon task fails, stops, or becomes unhealthy, Amazon ECS drains the container instance and st… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="deploymentConfiguration full type">
+
+```text
+{
+  drainPercent?: number,
+  alarms?: {
+    alarmNames?: string[],
+    enable?: boolean
+  },
+  bakeTimeInMinutes?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `daemonArn` | `string \| null` | No | The Amazon Resource Name (ARN) of the daemon. |
+| `status` | `string \| null` | No | The status of the daemon. One of: ACTIVE, DELETE_IN_PROGRESS. |
+| `createdAt` | `string \| null` | No | The Unix timestamp for the time when the daemon was created. ISO 8601 date-time. |
+| `updatedAt` | `string \| null` | No | The Unix timestamp for the time when the daemon was last updated. ISO 8601 date-time. |
+| `deploymentArn` | `string \| null` | No | The Amazon Resource Name (ARN) of the daemon deployment that was triggered by the update. |
+
+
+
+---
+
+## updateExpressGatewayService
+
+`ecs.updateExpressGatewayService`
+
+Updates an existing Express service configuration. Modifies container settings, resource allocation, auto-scaling configuration, and other service parameters without recreating the service.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ecs.updateExpressGatewayService({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serviceArn` | `string` | Yes | The Amazon Resource Name (ARN) of the Express service to update. |
+| `executionRoleArn` | `string` | No | The Amazon Resource Name (ARN) of the task execution role for the Express service. |
+| `healthCheckPath` | `string` | No | The path on the container for Application Load Balancer health checks. |
+| `primaryContainer` | `object` | No | The primary container configuration for the Express service. |
+| `taskRoleArn` | `string` | No | The Amazon Resource Name (ARN) of the IAM role for containers in this task. |
+| `networkConfiguration` | `object` | No | The network configuration for the Express service tasks. By default, the network configuration for an Express service uses the default VPC. |
+| `cpu` | `string` | No | The number of CPU units used by the task. |
+| `memory` | `string` | No | The amount of memory (in MiB) used by the task. |
+| `cpuArchitecture` | `string` | No | The CPU architecture that the task runs on. If you don't specify a value, the service keeps its current architecture. One of: X86_64, ARM64. |
+| `scalingTarget` | `object` | No | The auto-scaling configuration for the Express service. |
+| `taskDefinitionArn` | `string` | No | The Amazon Resource Name (ARN) of a task definition to use to update the Express Gateway service. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="primaryContainer full type">
+
+```text
+{
+  image: string,
+  containerPort?: number,
+  awsLogsConfiguration?: {
+    logGroup: string,
+    logStreamPrefix: string
+  },
+  repositoryCredentials?: {
+    credentialsParameter?: string
+  },
+  command?: string[],
+  environment?: {
+    name?: string,
+    value?: string
+  }[],
+  secrets?: {
+    name: string,
+    valueFrom: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="networkConfiguration full type">
+
+```text
+{
+  securityGroups?: string[],
+  subnets?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="scalingTarget full type">
+
+```text
+{
+  minTaskCount?: number,
+  maxTaskCount?: number,
+  autoScalingMetric?: string,
+  autoScalingTargetValue?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service` | `object \| null` | No | The full description of your express gateway service following the update call. |
+
+<AccordionGroup>
+<Accordion title="service full type">
+
+```text
+{
+  serviceArn?: string | null,
+  cluster?: string | null,
+  serviceName?: string | null,
+  status?: {
+    statusCode?: string | null,
+    statusReason?: string | null
+  } | null,
+  targetConfiguration?: {
+    serviceRevisionArn?: string | null,
+    executionRoleArn?: string | null,
+    taskRoleArn?: string | null,
+    taskDefinitionArn?: string | null,
+    cpu?: string | null,
+    memory?: string | null,
+    cpuArchitecture?: string | null,
+    networkConfiguration?: {
+      securityGroups?: (string | null)[] | null,
+      subnets?: (string | null)[] | null
+    } | null,
+    healthCheckPath?: string | null,
+    primaryContainer?: {
+      image?: string | null,
+      containerPort?: number | null,
+      awsLogsConfiguration?: {
+        logGroup?: string | null,
+        logStreamPrefix?: string | null
+      } | null,
+      repositoryCredentials?: {
+        credentialsParameter?: string | null
+      } | null,
+      command?: (string | null)[] | null,
+      environment?: (
+        {
+          name?: string | null,
+          value?: string | null
+        } | null
+      )[] | null,
+      secrets?: (
+        {
+          name?: string | null,
+          valueFrom?: string | null
+        } | null
+      )[] | null
+    } | null,
+    scalingTarget?: {
+      minTaskCount?: number | null,
+      maxTaskCount?: number | null,
+      autoScalingMetric?: string | null,
+      autoScalingTargetValue?: number | null
+    } | null,
+    ingressPaths?: (
+      {
+        accessType?: string | null,
+        endpoint?: string | null
+      } | null
+    )[] | null,
+    createdAt?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateGateway
+
+`ecs.updateGateway`
+
+Modifies the configuration of a gateway. You can change only the properties that can be applied without interrupting traffic, and the configuration variant that you provide must match the gateway's type.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ecs.updateGateway({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gateway` | `string` | Yes | The name or Amazon Resource Name (ARN) of the gateway to update. |
+| `infrastructureRoleArn` | `string` | No | The Amazon Resource Name (ARN) of the IAM role that the gateway assumes to manage infrastructure on your behalf. |
+| `deletionProtection` | `boolean` | No | Specifies whether to enable deletion protection for the gateway. When enabled, the gateway can't be deleted. |
+| `configuration` | `object` | No | The updated type-specific configuration for the gateway. The configuration variant must match the gateway's existing type, and only mutable fields can… Exactly one of: hostSharedAlb. |
+| `propagateTags` | `string` | No | Specifies whether to propagate the tags from the gateway to the infrastructure that the gateway manages. One of: NONE, GATEWAY. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  hostSharedAlb?: {
+    networkConfiguration?: {
+      inboundSecurityGroup?: string
+    },
+    maxAlbCount?: number,
+    webACLArn?: string,
+    accessLogs?: {
+      destination?: {
+        s3?: {
+          bucket: string,
+          prefix?: string
+        }
+      }
+    },
+    httpDesync?: string,
+    testTrafficRules?: {
+      header?: {
+        name: string,
+        values: string[]
+      }
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gatewayArn` | `string \| null` | No | The Amazon Resource Name (ARN) of the gateway. |
+| `name` | `string \| null` | No | The name of the gateway. |
+| `status` | `string \| null` | No | The status of the gateway. After a successful update request, the status is UPDATE_IN_PROGRESS. One of: ACTIVE, UPDATE_IN_PROGRESS, UPDATE_COMPLETE, UPDATE_FAILED, DELETED. |
+
+
+
+---
+
+## updateService
+
+`ecs.updateService`
+
+Modifies the parameters of a service. On March 21, 2024, a change was made to resolve the task definition revision before authorization. When a task definition revision is not specified, authorization will occur using the latest revision of a task definition.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ecs.updateService({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster` | `string` | No | The short name or full Amazon Resource Name (ARN) of the cluster that your service runs on. |
+| `service` | `string` | Yes | The name of the service to update. |
+| `desiredCount` | `number` | No | The number of instantiations of the task to place and keep running in your service. This parameter doesn't trigger a new service deployment. |
+| `taskDefinition` | `string` | No | The family and revision (family:revision) or full ARN of the task definition to run in your service. |
+| `capacityProviderStrategy` | `object[]` | No | The details of a capacity provider strategy. You can set a capacity provider when you create a cluster, run a task, or update a service. |
+| `deploymentConfiguration` | `object` | No | Optional deployment parameters that control how many tasks run during the deployment and the ordering of stopping and starting tasks. |
+| `availabilityZoneRebalancing` | `string` | No | Indicates whether to use Availability Zone rebalancing for the service. One of: ENABLED, DISABLED. |
+| `networkConfiguration` | `object` | No | An object representing the network configuration for the service. This parameter triggers a new service deployment. |
+| `placementConstraints` | `object[]` | No | An array of task placement constraint objects to update the service to use. |
+| `placementStrategy` | `object[]` | No | The task placement strategy objects to update the service to use. |
+| `platformVersion` | `string` | No | The platform version that your tasks in the service run on. A platform version is only specified for tasks using the Fargate launch type. |
+| `forceNewDeployment` | `boolean` | No | Determines whether to force a new deployment of the service. By default, deployments aren't forced. |
+| `healthCheckGracePeriodSeconds` | `number` | No | The period of time, in seconds, that the Amazon ECS service scheduler ignores unhealthy Elastic Load Balancing, VPC Lattice, and container health chec… |
+| `deploymentController` | `object` | No | — |
+| `enableExecuteCommand` | `boolean` | No | If true, this enables execute command functionality on all task containers. |
+| `enableECSManagedTags` | `boolean` | No | Determines whether to turn on Amazon ECS managed tags for the tasks in the service. |
+| `loadBalancers` | `object[]` | No | You must have a service-linked role when you update this property A list of Elastic Load Balancing load balancer objects. |
+| `propagateTags` | `string` | No | Determines whether to propagate the tags from the task definition or the service to the task. If no value is specified, the tags aren't propagated. One of: TASK_DEFINITION, SERVICE, NONE. |
+| `serviceRegistries` | `object[]` | No | You must have a service-linked role when you update this property. For more information about the role see the CreateService request parameter role . |
+| `serviceConnectConfiguration` | `object` | No | The configuration for this service to discover and connect to services, and be discovered by, and connected from, other services within a namespace. |
+| `volumeConfigurations` | `object[]` | No | The details of the volume that was configuredAtLaunch. You can configure the size, volumeType, IOPS, throughput, snapshot and encryption in ServiceMan… |
+| `vpcLatticeConfigurations` | `object[]` | No | An object representing the VPC Lattice configuration for the service being updated. This parameter triggers a new service deployment. |
+| `gatewayConnectors` | `object[]` | No | The updated set of gateway connectors that connect the service to a gateway ingress path. A service supports no more than one gateway connector. |
+| `monitoring` | `object` | No | The optional monitoring configuration for the service, which defines the resolution for the service-level CPUUtilization and MemoryUtilization Amazon… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="capacityProviderStrategy full type">
+
+```text
+{
+  capacityProvider: string,
+  weight?: number,
+  base?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="deploymentConfiguration full type">
+
+```text
+{
+  deploymentCircuitBreaker?: {
+    enable?: boolean,
+    rollback?: boolean,
+    resetOnHealthyTask?: boolean,
+    thresholdConfiguration?: {
+      type: string,
+      value?: number
+    }
+  },
+  maximumPercent?: number,
+  minimumHealthyPercent?: number,
+  alarms?: {
+    alarmNames: string[],
+    rollback?: boolean,
+    enable?: boolean
+  },
+  strategy?: string,
+  bakeTimeInMinutes?: number,
+  lifecycleHooks?: {
+    targetType?: string,
+    hookTargetArn?: string,
+    roleArn?: string,
+    lifecycleStages?: string[],
+    hookDetails?: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>,
+    timeoutConfiguration?: {
+      timeoutInMinutes?: number,
+      action?: string
+    }
+  }[],
+  linearConfiguration?: {
+    stepPercent?: number,
+    stepBakeTimeInMinutes?: number
+  },
+  canaryConfiguration?: {
+    canaryPercent?: number,
+    canaryBakeTimeInMinutes?: number
+  },
+  earlySuccessCriteria?: {
+    enable?: boolean,
+    healthyPercent?: number,
+    sourceServiceRevisionCleanup?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="networkConfiguration full type">
+
+```text
+{
+  awsvpcConfiguration?: {
+    subnets: string[],
+    securityGroups?: string[],
+    assignPublicIp?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="placementConstraints full type">
+
+```text
+{
+  type?: string,
+  expression?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="placementStrategy full type">
+
+```text
+{
+  type?: string,
+  field?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="deploymentController full type">
+
+```text
+{
+  type: string
+}
+```
+</Accordion>
+
+<Accordion title="loadBalancers full type">
+
+```text
+{
+  targetGroupArn?: string,
+  loadBalancerName?: string,
+  containerName?: string,
+  containerPort?: number,
+  advancedConfiguration?: {
+    alternateTargetGroupArn?: string,
+    productionListenerRule?: string,
+    testListenerRule?: string,
+    roleArn?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="serviceRegistries full type">
+
+```text
+{
+  registryArn?: string,
+  port?: number,
+  containerName?: string,
+  containerPort?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="serviceConnectConfiguration full type">
+
+```text
+{
+  enabled?: boolean,
+  namespace?: string,
+  services?: {
+    portName: string,
+    discoveryName?: string,
+    clientAliases?: {
+      port: number,
+      dnsName?: string,
+      testTrafficRules?: {
+        header: {
+          name: string,
+          value?: {
+            exact: string
+          }
+        }
+      }
+    }[],
+    ingressPortOverride?: number,
+    timeout?: {
+      idleTimeoutSeconds?: number,
+      perRequestTimeoutSeconds?: number
+    },
+    tls?: {
+      issuerCertificateAuthority: {
+        awsPcaAuthorityArn?: string
+      },
+      kmsKey?: string,
+      roleArn?: string
+    }
+  }[],
+  logConfiguration?: {
+    logDriver: string,
+    options?: Record<string, string>,
+    secretOptions?: {
+      name: string,
+      valueFrom: string
+    }[]
+  },
+  accessLogConfiguration?: {
+    format: string,
+    includeQueryParameters?: string
+  },
+  containerConfigurations?: {
+    logLevel?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="volumeConfigurations full type">
+
+```text
+{
+  name: string,
+  managedEBSVolume?: {
+    encrypted?: boolean,
+    kmsKeyId?: string,
+    volumeType?: string,
+    sizeInGiB?: number,
+    snapshotId?: string,
+    volumeInitializationRate?: number,
+    iops?: number,
+    throughput?: number,
+    tagSpecifications?: {
+      resourceType: string,
+      tags?: {
+        key?: string,
+        value?: string
+      }[],
+      propagateTags?: string
+    }[],
+    roleArn: string,
+    filesystemType?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="vpcLatticeConfigurations full type">
+
+```text
+{
+  roleArn: string,
+  targetGroupArn: string,
+  portName: string,
+  advancedConfiguration?: {
+    alternateTargetGroupArn?: string,
+    productionListenerRule?: string,
+    testListenerRule?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="gatewayConnectors full type">
+
+```text
+{
+  portName: string,
+  healthCheck?: {
+    healthCheckProtocol?: string,
+    healthCheckPort?: number,
+    healthCheckPath?: string,
+    healthCheckTimeoutSeconds?: number,
+    healthCheckIntervalSeconds?: number,
+    healthyThresholdCount?: number,
+    unhealthyThresholdCount?: number,
+    matcher?: {
+      httpCode?: string,
+      grpcCode?: string
+    }
+  },
+  filters?: {
+    accessTypes?: string[]
+  },
+  deregistrationDelay?: {
+    timeoutSeconds?: number
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="monitoring full type">
+
+```text
+{
+  metricConfigurations?: {
+    metricNames: string[],
+    resolutionSeconds: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service` | `object \| null` | No | The full description of your service following the update call. |
+
+<AccordionGroup>
+<Accordion title="service full type">
+
+```text
+{
+  serviceArn?: string | null,
+  serviceName?: string | null,
+  clusterArn?: string | null,
+  loadBalancers?: (
+    {
+      targetGroupArn?: string | null,
+      loadBalancerName?: string | null,
+      containerName?: string | null,
+      containerPort?: number | null,
+      advancedConfiguration?: {
+        alternateTargetGroupArn?: string | null,
+        productionListenerRule?: string | null,
+        testListenerRule?: string | null,
+        roleArn?: string | null
+      } | null
+    } | null
+  )[] | null,
+  serviceRegistries?: (
+    {
+      registryArn?: string | null,
+      port?: number | null,
+      containerName?: string | null,
+      containerPort?: number | null
+    } | null
+  )[] | null,
+  status?: string | null,
+  desiredCount?: number | null,
+  runningCount?: number | null,
+  pendingCount?: number | null,
+  launchType?: string | null,
+  capacityProviderStrategy?: (
+    {
+      capacityProvider?: string | null,
+      weight?: number | null,
+      base?: number | null
+    } | null
+  )[] | null,
+  platformVersion?: string | null,
+  platformFamily?: string | null,
+  taskDefinition?: string | null,
+  deploymentConfiguration?: {
+    deploymentCircuitBreaker?: {
+      enable?: boolean | null,
+      rollback?: boolean | null,
+      resetOnHealthyTask?: boolean | null,
+      thresholdConfiguration?: {
+        type?: string | null,
+        value?: number | null
+      } | null
+    } | null,
+    maximumPercent?: number | null,
+    minimumHealthyPercent?: number | null,
+    alarms?: {
+      alarmNames?: (string | null)[] | null,
+      rollback?: boolean | null,
+      enable?: boolean | null
+    } | null,
+    strategy?: string | null,
+    bakeTimeInMinutes?: number | null,
+    lifecycleHooks?: (
+      {
+        targetType?: string | null,
+        hookTargetArn?: string | null,
+        roleArn?: string | null,
+        lifecycleStages?: (string | null)[] | null,
+        hookDetails?: any | null,
+        timeoutConfiguration?: {
+          timeoutInMinutes?: number | null,
+          action?: string | null
+        } | null
+      } | null
+    )[] | null,
+    linearConfiguration?: {
+      stepPercent?: number | null,
+      stepBakeTimeInMinutes?: number | null
+    } | null,
+    canaryConfiguration?: {
+      canaryPercent?: number | null,
+      canaryBakeTimeInMinutes?: number | null
+    } | null,
+    earlySuccessCriteria?: {
+      enable?: boolean | null,
+      healthyPercent?: number | null,
+      sourceServiceRevisionCleanup?: string | null
+    } | null
+  } | null,
+  taskSets?: (
+    {
+      id?: string | null,
+      taskSetArn?: string | null,
+      serviceArn?: string | null,
+      clusterArn?: string | null,
+      startedBy?: string | null,
+      externalId?: string | null,
+      status?: string | null,
+      taskDefinition?: string | null,
+      computedDesiredCount?: number | null,
+      pendingCount?: number | null,
+      runningCount?: number | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      launchType?: string | null,
+      capacityProviderStrategy?: (
+        {
+          capacityProvider?: string | null,
+          weight?: number | null,
+          base?: number | null
+        } | null
+      )[] | null,
+      platformVersion?: string | null,
+      platformFamily?: string | null,
+      networkConfiguration?: {
+        awsvpcConfiguration?: {
+          subnets?: (string | null)[] | null,
+          securityGroups?: (string | null)[] | null,
+          assignPublicIp?: string | null
+        } | null
+      } | null,
+      loadBalancers?: (
+        {
+          targetGroupArn?: string | null,
+          loadBalancerName?: string | null,
+          containerName?: string | null,
+          containerPort?: number | null,
+          advancedConfiguration?: {
+            alternateTargetGroupArn?: string | null,
+            productionListenerRule?: string | null,
+            testListenerRule?: string | null,
+            roleArn?: string | null
+          } | null
+        } | null
+      )[] | null,
+      serviceRegistries?: (
+        {
+          registryArn?: string | null,
+          port?: number | null,
+          containerName?: string | null,
+          containerPort?: number | null
+        } | null
+      )[] | null,
+      scale?: {
+        value?: number | null,
+        unit?: string | null
+      } | null,
+      stabilityStatus?: string | null,
+      stabilityStatusAt?: string | null,
+      tags?: (
+        {
+          key?: string | null,
+          value?: string | null
+        } | null
+      )[] | null,
+      fargateEphemeralStorage?: {
+        kmsKeyId?: string | null
+      } | null
+    } | null
+  )[] | null,
+  deployments?: (
+    {
+      id?: string | null,
+      status?: string | null,
+      taskDefinition?: string | null,
+      desiredCount?: number | null,
+      pendingCount?: number | null,
+      runningCount?: number | null,
+      failedTasks?: number | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      capacityProviderStrategy?: (
+        {
+          capacityProvider?: string | null,
+          weight?: number | null,
+          base?: number | null
+        } | null
+      )[] | null,
+      launchType?: string | null,
+      platformVersion?: string | null,
+      platformFamily?: string | null,
+      networkConfiguration?: {
+        awsvpcConfiguration?: {
+          subnets?: (string | null)[] | null,
+          securityGroups?: (string | null)[] | null,
+          assignPublicIp?: string | null
+        } | null
+      } | null,
+      rolloutState?: string | null,
+      rolloutStateReason?: string | null,
+      serviceConnectConfiguration?: {
+        enabled?: boolean | null,
+        namespace?: string | null,
+        services?: (
+          {
+            portName?: string | null,
+            discoveryName?: string | null,
+            clientAliases?: (
+              {
+                port?: number | null,
+                dnsName?: string | null,
+                testTrafficRules?: {
+                  header?: {
+                    name?: string | null,
+                    value?: {
+                      exact?: string | null
+                    } | null
+                  } | null
+                } | null
+              } | null
+            )[] | null,
+            ingressPortOverride?: number | null,
+            timeout?: {
+              idleTimeoutSeconds?: number | null,
+              perRequestTimeoutSeconds?: number | null
+            } | null,
+            tls?: {
+              issuerCertificateAuthority?: {
+                awsPcaAuthorityArn?: string | null
+              } | null,
+              kmsKey?: string | null,
+              roleArn?: string | null
+            } | null
+          } | null
+        )[] | null,
+        logConfiguration?: {
+          logDriver?: string | null,
+          options?: Record<string, string | null> | null,
+          secretOptions?: (
+            {
+              name?: string | null,
+              valueFrom?: string | null
+            } | null
+          )[] | null
+        } | null,
+        accessLogConfiguration?: {
+          format?: string | null,
+          includeQueryParameters?: string | null
+        } | null,
+        containerConfigurations?: (
+          {
+            logLevel?: string | null
+          } | null
+        )[] | null
+      } | null,
+      serviceConnectResources?: (
+        {
+          discoveryName?: string | null,
+          discoveryArn?: string | null
+        } | null
+      )[] | null,
+      volumeConfigurations?: (
+        {
+          name?: string | null,
+          managedEBSVolume?: {
+            encrypted?: boolean | null,
+            kmsKeyId?: string | null,
+            volumeType?: string | null,
+            sizeInGiB?: number | null,
+            snapshotId?: string | null,
+            volumeInitializationRate?: number | null,
+            iops?: number | null,
+            throughput?: number | null,
+            tagSpecifications?: (
+              {
+                resourceType?: string | null,
+                tags?: (
+                  {
+                    key?: string | null,
+                    value?: string | null
+                  } | null
+                )[] | null,
+                propagateTags?: string | null
+              } | null
+            )[] | null,
+            roleArn?: string | null,
+            filesystemType?: string | null
+          } | null
+        } | null
+      )[] | null,
+      fargateEphemeralStorage?: {
+        kmsKeyId?: string | null
+      } | null,
+      vpcLatticeConfigurations?: (
+        {
+          roleArn?: string | null,
+          targetGroupArn?: string | null,
+          portName?: string | null,
+          advancedConfiguration?: {
+            alternateTargetGroupArn?: string | null,
+            productionListenerRule?: string | null,
+            testListenerRule?: string | null
+          } | null
+        } | null
+      )[] | null
+    } | null
+  )[] | null,
+  roleArn?: string | null,
+  events?: (
+    {
+      id?: string | null,
+      createdAt?: string | null,
+      message?: string | null
+    } | null
+  )[] | null,
+  createdAt?: string | null,
+  currentServiceDeployment?: string | null,
+  currentServiceRevisions?: (
+    {
+      arn?: string | null,
+      requestedTaskCount?: number | null,
+      runningTaskCount?: number | null,
+      pendingTaskCount?: number | null
+    } | null
+  )[] | null,
+  placementConstraints?: (
+    {
+      type?: string | null,
+      expression?: string | null
+    } | null
+  )[] | null,
+  placementStrategy?: (
+    {
+      type?: string | null,
+      field?: string | null
+    } | null
+  )[] | null,
+  networkConfiguration?: {
+    awsvpcConfiguration?: {
+      subnets?: (string | null)[] | null,
+      securityGroups?: (string | null)[] | null,
+      assignPublicIp?: string | null
+    } | null
+  } | null,
+  healthCheckGracePeriodSeconds?: number | null,
+  schedulingStrategy?: string | null,
+  deploymentController?: {
+    type?: string | null
+  } | null,
+  tags?: (
+    {
+      key?: string | null,
+      value?: string | null
+    } | null
+  )[] | null,
+  createdBy?: string | null,
+  enableECSManagedTags?: boolean | null,
+  propagateTags?: string | null,
+  enableExecuteCommand?: boolean | null,
+  availabilityZoneRebalancing?: string | null,
+  resourceManagementType?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateServicePrimaryTaskSet
+
+`ecs.updateServicePrimaryTaskSet`
+
+Modifies which task set in a service is the primary task set. Any parameters that are updated on the primary task set in a service will transition to the service. This is used when a service uses the EXTERNAL deployment controller type.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ecs.updateServicePrimaryTaskSet({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster` | `string` | Yes | The short name or full Amazon Resource Name (ARN) of the cluster that hosts the service that the task set exists in. |
+| `service` | `string` | Yes | The short name or full Amazon Resource Name (ARN) of the service that the task set exists in. |
+| `primaryTaskSet` | `string` | Yes | The short name or full Amazon Resource Name (ARN) of the task set to set as the primary task set in the deployment. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskSet` | `object \| null` | No | The details about the task set. |
+
+<AccordionGroup>
+<Accordion title="taskSet full type">
+
+```text
+{
+  id?: string | null,
+  taskSetArn?: string | null,
+  serviceArn?: string | null,
+  clusterArn?: string | null,
+  startedBy?: string | null,
+  externalId?: string | null,
+  status?: string | null,
+  taskDefinition?: string | null,
+  computedDesiredCount?: number | null,
+  pendingCount?: number | null,
+  runningCount?: number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  launchType?: string | null,
+  capacityProviderStrategy?: (
+    {
+      capacityProvider?: string | null,
+      weight?: number | null,
+      base?: number | null
+    } | null
+  )[] | null,
+  platformVersion?: string | null,
+  platformFamily?: string | null,
+  networkConfiguration?: {
+    awsvpcConfiguration?: {
+      subnets?: (string | null)[] | null,
+      securityGroups?: (string | null)[] | null,
+      assignPublicIp?: string | null
+    } | null
+  } | null,
+  loadBalancers?: (
+    {
+      targetGroupArn?: string | null,
+      loadBalancerName?: string | null,
+      containerName?: string | null,
+      containerPort?: number | null,
+      advancedConfiguration?: {
+        alternateTargetGroupArn?: string | null,
+        productionListenerRule?: string | null,
+        testListenerRule?: string | null,
+        roleArn?: string | null
+      } | null
+    } | null
+  )[] | null,
+  serviceRegistries?: (
+    {
+      registryArn?: string | null,
+      port?: number | null,
+      containerName?: string | null,
+      containerPort?: number | null
+    } | null
+  )[] | null,
+  scale?: {
+    value?: number | null,
+    unit?: string | null
+  } | null,
+  stabilityStatus?: string | null,
+  stabilityStatusAt?: string | null,
+  tags?: (
+    {
+      key?: string | null,
+      value?: string | null
+    } | null
+  )[] | null,
+  fargateEphemeralStorage?: {
+    kmsKeyId?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateTaskProtection
+
+`ecs.updateTaskProtection`
+
+Updates the protection status of a task. You can set protectionEnabled to true to protect your task from termination during scale-in events from Service Autoscaling or deployments.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ecs.updateTaskProtection({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster` | `string` | Yes | The short name or full Amazon Resource Name (ARN) of the cluster that hosts the service that the task sets exist in. |
+| `tasks` | `string[]` | Yes | A list of up to 10 task IDs or full ARN entries. |
+| `protectionEnabled` | `boolean` | No | Specify true to mark a task for protection and false to unset protection, making it eligible for termination. |
+| `expiresInMinutes` | `number` | No | If you set protectionEnabled to true, you can specify the duration for task protection in minutes. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `protectedTasks` | `object[] \| null` | No | A list of tasks with the following information. taskArn: The task ARN. protectionEnabled: The protection status of the task. |
+| `failures` | `object[] \| null` | No | Any failures associated with the call. |
+
+<AccordionGroup>
+<Accordion title="protectedTasks full type">
+
+```text
+(
+  {
+    taskArn?: string | null,
+    protectionEnabled?: boolean | null,
+    expirationDate?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="failures full type">
+
+```text
+(
+  {
+    arn?: string | null,
+    reason?: string | null,
+    detail?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateTaskSet
+
+`ecs.updateTaskSet`
+
+Modifies a task set. This is used when a service uses the EXTERNAL deployment controller type. For more information, see Amazon ECS Deployment Types in the Amazon Elastic Container Service Developer Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ecs.updateTaskSet({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster` | `string` | Yes | The short name or full Amazon Resource Name (ARN) of the cluster that hosts the service that the task set is found in. |
+| `service` | `string` | Yes | The short name or full Amazon Resource Name (ARN) of the service that the task set is found in. |
+| `taskSet` | `string` | Yes | The short name or full Amazon Resource Name (ARN) of the task set to update. |
+| `scale` | `object` | Yes | A floating-point percentage of the desired number of tasks to place and keep running in the task set. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="scale full type">
+
+```text
+{
+  value?: number,
+  unit?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskSet` | `object \| null` | No | Details about the task set. |
+
+<AccordionGroup>
+<Accordion title="taskSet full type">
+
+```text
+{
+  id?: string | null,
+  taskSetArn?: string | null,
+  serviceArn?: string | null,
+  clusterArn?: string | null,
+  startedBy?: string | null,
+  externalId?: string | null,
+  status?: string | null,
+  taskDefinition?: string | null,
+  computedDesiredCount?: number | null,
+  pendingCount?: number | null,
+  runningCount?: number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  launchType?: string | null,
+  capacityProviderStrategy?: (
+    {
+      capacityProvider?: string | null,
+      weight?: number | null,
+      base?: number | null
+    } | null
+  )[] | null,
+  platformVersion?: string | null,
+  platformFamily?: string | null,
+  networkConfiguration?: {
+    awsvpcConfiguration?: {
+      subnets?: (string | null)[] | null,
+      securityGroups?: (string | null)[] | null,
+      assignPublicIp?: string | null
+    } | null
+  } | null,
+  loadBalancers?: (
+    {
+      targetGroupArn?: string | null,
+      loadBalancerName?: string | null,
+      containerName?: string | null,
+      containerPort?: number | null,
+      advancedConfiguration?: {
+        alternateTargetGroupArn?: string | null,
+        productionListenerRule?: string | null,
+        testListenerRule?: string | null,
+        roleArn?: string | null
+      } | null
+    } | null
+  )[] | null,
+  serviceRegistries?: (
+    {
+      registryArn?: string | null,
+      port?: number | null,
+      containerName?: string | null,
+      containerPort?: number | null
+    } | null
+  )[] | null,
+  scale?: {
+    value?: number | null,
+    unit?: string | null
+  } | null,
+  stabilityStatus?: string | null,
+  stabilityStatusAt?: string | null,
+  tags?: (
+    {
+      key?: string | null,
+      value?: string | null
+    } | null
+  )[] | null,
+  fargateEphemeralStorage?: {
+    kmsKeyId?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1142 @@
+---
+title: "HiBob API: People"
+sidebarTitle: "People"
+description: "HiBob API reference for People: 5 `hibob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`people.create`
+
+&lt;br&gt;This endpoint allows you to create a new employee in the system. &lt;br&gt; The request body must include the minimum required fields: `email`, `firstName`, `surname`, and the `work` object with `site` and `startDate`.&lt;br&gt; While not all fields are mandatory, we recommend populating as many fields as possible to ensure complete employee records from the start. &lt;br&gt; Specifically, it's recommended to include `work.department` and `work.title`. &lt;br&gt;You can include **any additional fields** from the [Fields Metadata API](https://apidocs.hibob.com/reference/get_company-people-fields) to enrich the employee's profile during creation.
+
+**Risk:** `write`
+
+```ts
+await corsair.hibob.api.people.create({
+	email: 'ada@example.com',
+	firstName: 'Taylor',
+	surname: 'Jordan',
+	work: { site: 'New York', startDate: '2025-01-06' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firstName` | `string` | Yes | Employee's first name. Max length: 50, can only contain letters and `´`̀_-;,̩.\\/'’"()` |
+| `surname` | `string` | Yes | Employee's surname. Max length: 50, can only contain letters and `´`̀_-;,̩.\\/'’"()` |
+| `email` | `string` | Yes | Employee's email address. Must be a valid email address, unique within the company |
+| `work` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="work full type">
+
+```text
+{
+  site: string,
+  startDate: string,
+  department?: string,
+  title?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fullName` | `string \| null` | No | The full name of the Employee (first name + surname). |
+| `/work/indirectReports` | `string[] \| null` | No | The internal IDs of the people the Employee reports to indirectly. |
+| `/about/avatar` | `object \| null` | No | The avatar URL of the employee. |
+| `/work/reportsTo/email` | `object \| null` | No | The email of the person the employee reports to. |
+| `displayName` | `string \| null` | No | Employee's display name. This defaults to first name & last name but can be customized. |
+| `/root/firstName` | `object \| null` | No | The first name of the employee. |
+| `/work/employeeIdInCompany` | `object \| null` | No | The internal ID of the employee. |
+| `/work/tenureDurationYears` | `object \| null` | No | The tenure duration in exact years of the employee. |
+| `/about/foodPreferences` | `object \| null` | No | The food preferences of the employee. |
+| `/work/site` | `object \| null` | No | The site name of the employee. |
+| `/work/tenureYears` | `object \| null` | No | The tenure duration in years of the employee (rounded value). |
+| `creationDateTime` | `string \| null` | No | The full timestamp of creation of the Employee. |
+| `hobbies` | `object \| null` | No | — |
+| `/root/email` | `object \| null` | No | The employee's email. |
+| `/work/title` | `object \| null` | No | The employee's title. |
+| `employee` | `object \| null` | No | — |
+| `work` | `object \| null` | No | — |
+| `avatarUrl` | `string \| null` | No | The URL of the source of the avatar image. |
+| `secondName` | `string \| null` | No | Employee's surname. |
+| `about` | `object \| null` | No | — |
+| `/root/fullName` | `object \| null` | No | The employee's full name. |
+| `companyId` | `number \| null` | No | The ID of the employee's company. |
+| `/root/coverImageUrl` | `object \| null` | No | The employee's cover image. |
+| `/work/secondLevelManager` | `object \| null` | No | The ID of the second level manager of the employee. |
+| `/work/directReports` | `object \| null` | No | The number of people the employee reports to directly. |
+| `/work/yearsOfService` | `object \| null` | No | The number of years the employee has been in service. |
+| `/work/daysOfPreviousService` | `object \| null` | No | The number of years the employee has been in service previously. |
+| `/about/about` | `object \| null` | No | Employee's about sentence. |
+| `/root/avatarUrl` | `object \| null` | No | The url for the avatar file of the employee. |
+| `/work/shortStartDate` | `object \| null` | No | The start date of the employee in a short format (without the year). |
+| `/work/activeEffectiveDate` | `object \| null` | No | The date the employee bacame active. |
+| `/root/id` | `object \| null` | No | The ID of the employee. |
+| `email` | `string \| null` | No | Employee's email address. |
+| `/work/manager` | `object \| null` | No | The ID of the employee's manager. |
+| `surname` | `string \| null` | No | Employee's surname. |
+| `/work/reportsTo` | `object \| null` | No | The details of the person the employee reports to. |
+| `/root/companyId` | `object \| null` | No | The ID of the employee's company. |
+| `/root/displayName` | `object \| null` | No | The display name of the employee. |
+| `/work/department` | `object \| null` | No | The department of the employee. |
+| `/work/isManager` | `object \| null` | No | The department of the employee. |
+| `/work/originalStartDate` | `object \| null` | No | The original date the employee started work. |
+| `coverImageUrl` | `string \| null` | No | The URL of the cover image. |
+| `/work/reportsToIdInCompany` | `object \| null` | No | The ID of the person this employee reports to. |
+| `/work/tenureDuration` | `object \| null` | No | The tenture duration of the employee. |
+| `/about/superpowers` | `object \| null` | No | The super powers of the employee. |
+| `id` | `string \| null` | No | A unique identifier representing a specific employee. |
+| `firstName` | `string \| null` | No | Employee's first name. |
+| `/work/siteId` | `object \| null` | No | The site ID of the employee's site. |
+| `/work/durationOfEmployment` | `object \| null` | No | The duration of the employee's employment. |
+
+<AccordionGroup>
+<Accordion title="/about/avatar full type">
+
+```text
+{
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/work/reportsTo/email full type">
+
+```text
+{
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/root/firstName full type">
+
+```text
+{
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/work/employeeIdInCompany full type">
+
+```text
+{
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/work/tenureDurationYears full type">
+
+```text
+{
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/about/foodPreferences full type">
+
+```text
+{
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/work/site full type">
+
+```text
+{
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/work/tenureYears full type">
+
+```text
+{
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="hobbies full type">
+
+```text
+{
+  value?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/root/email full type">
+
+```text
+{
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/work/title full type">
+
+```text
+{
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="employee full type">
+
+```text
+{
+  payrollManager?: string | null,
+  hrbp?: string | null,
+  itAdmin?: string | null,
+  buddy?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="work full type">
+
+```text
+{
+  shortStartDate?: string | null,
+  startDate?: string | null,
+  manager?: string | null,
+  tenureDuration?: {
+    periodISO?: string | null,
+    sortFactor?: number | null,
+    humanize?: string | null
+  } | null,
+  custom?: string[] | null,
+  durationOfEmployment?: {
+    periodISO?: string | null,
+    sortFactor?: number | null,
+    humanize?: string | null
+  } | null,
+  reportsToIdInCompany?: number | null,
+  employeeIdInCompany?: number | null,
+  reportsTo?: {
+    displayName?: string | null,
+    email?: string | null,
+    surname?: string | null,
+    firstName?: string | null,
+    id?: string | null
+  } | null,
+  workMobile?: string | null,
+  workPhone?: string | null,
+  indirectReports?: number | null,
+  siteID?: number | null,
+  tenureDurationYears?: number | null,
+  department?: string | null,
+  tenureYears?: number | null,
+  isManager?: string | null,
+  title?: string | null,
+  site?: string | null,
+  originalStartDate?: string | null,
+  activeEffectiveDate?: string | null,
+  directReports?: number | null,
+  secondLevelManager?: string | null,
+  daysOfPreviousService?: number | null,
+  yearsOfService?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="about full type">
+
+```text
+{
+  foodPreferences?: string[] | null,
+  socialData?: {
+    linkedin?: string | null,
+    twitter?: string | null,
+    facebook?: string | null
+  } | null,
+  superpowers?: string[] | null,
+  hobbies?: string[] | null,
+  about?: string | null,
+  avatar?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/root/fullName full type">
+
+```text
+{
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/root/coverImageUrl full type">
+
+```text
+{
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/work/secondLevelManager full type">
+
+```text
+{
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/work/directReports full type">
+
+```text
+{
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/work/yearsOfService full type">
+
+```text
+{
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/work/daysOfPreviousService full type">
+
+```text
+{
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/about/about full type">
+
+```text
+{
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/root/avatarUrl full type">
+
+```text
+{
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/work/shortStartDate full type">
+
+```text
+{
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/work/activeEffectiveDate full type">
+
+```text
+{
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/root/id full type">
+
+```text
+{
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/work/manager full type">
+
+```text
+{
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/work/reportsTo full type">
+
+```text
+{
+  value?: {
+    displayName?: string | null,
+    email?: string | null,
+    surname?: string | null,
+    firstName?: string | null,
+    id?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/root/companyId full type">
+
+```text
+{
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/root/displayName full type">
+
+```text
+{
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/work/department full type">
+
+```text
+{
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/work/isManager full type">
+
+```text
+{
+  value?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/work/originalStartDate full type">
+
+```text
+{
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/work/reportsToIdInCompany full type">
+
+```text
+{
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/work/tenureDuration full type">
+
+```text
+{
+  value?: {
+    periodISO?: string | null,
+    sortFactor?: number | null,
+    humanize?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/about/superpowers full type">
+
+```text
+{
+  value?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/work/siteId full type">
+
+```text
+{
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="/work/durationOfEmployment full type">
+
+```text
+{
+  value?: {
+    periodISO?: string | null,
+    sortFactor?: number | null,
+    humanize?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`people.get`
+
+Single-employee read endpoint (not bulk search): returns field data for &lt;b&gt;one&lt;/b&gt; employee identified by backend ID or email in the path in a single response. &lt;b&gt;No pagination.&lt;/b&gt; For many employees in one call, use &lt;a href="https://apidocs.hibob.com/reference/post_people-search" target="_blank"&gt;Search for employees&lt;/a&gt;. See &lt;a href="https://apidocs.hibob.com/docs/people-read-api-contract#pagination-and-result-scope" target="_blank"&gt;Pagination and result scope&lt;/a&gt;. This endpoint uses POST (not GET) because the request body selects fields. &lt;p&gt;&lt;b&gt;Before using this endpoint&lt;/b&gt; — see the &lt;a href="https://apidocs.hibob.com/docs/people-read-api-contract" target="_blank"&gt;People read API contract&lt;/a&gt; and &lt;a href="https://apidocs.hibob.com/reference/people" target="_blank"&gt;People API&lt;/a&gt; (rate limits, permissions table, troubleshooting):&lt;/p&gt; &lt;ul&gt; &lt;li&gt;&lt;b&gt;Field IDs (requests)&lt;/b&gt;: use dot notation from &lt;a href="https://apidocs.hibob.com/reference/get_company-people-fields" target="_blank"&gt;Fiel
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.people.get({ identifier: '1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | The backend-id of the Employee. Retrieve this ID from the database. &lt;br&gt; For testing purposes, you can pull it from the URL in Bob when viewing the employee. For example, if the URL in Bob is "https://app.hibob.com/employee-profile/3332883884017713238" you should copy the "3332883884017713238".&lt;br&gt; Alternaticely you can provide the employee's email address. |
+| `fields` | `string[]` | No | An optional list of field IDs to return. Use dot notation as returned by &lt;a href="https://apidocs.hibob.com/reference/get_company-people-fields" target="_blank"&gt;Fields metadata&lt;/a&gt; (e.g. &lt;code&gt;root.id&lt;/code&gt;, &lt;code&gt;work.department&lt;/code&gt;). This is the canonical field ID. When not specified, a default set of fields and categories are returned including: &lt;li&gt;Basic employee fields like: name, id, avatar URL, creation date, etc.&lt;/li&gt; &lt;li&gt;Basic categories:&lt;/li&gt; &lt;ul&gt; &lt;li&gt;About&lt;/li&gt; &lt;/li&gt;Employment&lt;/li&gt; &lt;li&gt;Work&lt;/li&gt; &lt;/ul&gt; &lt;br /&gt;Fields without service-user permission or with unknown IDs are silently omitted (200 OK). Response keys use slash notation (e.g. &lt;code&gt;/root/id&lt;/code&gt;). See &lt;a href="https://apidocs.hibob.com/docs/people-read-api-contract" target="_blank"&gt;People read API contract&lt;/a&gt;. &lt;br /&gt;The complete fields schema is described in the 200 response status section. |
+| `humanReadable` | `string` | No | A flag that determines the data format to be returned in the response payload. Use this flag to convert "machine format" numeric IDs, such as "1644513820829" to the "human readable" values. &lt;br /&gt;&lt;br /&gt;Flag values:&lt;br /&gt; &lt;br&gt; &lt;b&gt;If not sent:&lt;/b&gt; will return only machine-format values. If you pass an invalid value it will be ignored and consdiered empty.&lt;br&gt; &lt;br&gt; Possible values: &lt;br&gt; &lt;br&gt; &lt;b&gt;APPEND&lt;/b&gt; - include the additional "humanReadable" JSON node in the response. &lt;br&gt; &lt;br&gt; &lt;b&gt;REPLACE&lt;/b&gt; - supply only humanReadable values in the JSON response instead of machine-readable values. &lt;br&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employees` | `object[] \| null` | No | All employees matching the search request and service user scope for this call. |
+
+<AccordionGroup>
+<Accordion title="employees full type">
+
+```text
+(
+  {
+    fullName?: string | null,
+    displayName?: string | null,
+    creationDateTime?: string | null,
+    work?: {
+      shortStartDate?: string | null,
+      startDate?: string | null,
+      manager?: string | null,
+      tenureDuration?: string | null,
+      durationOfEmployment?: string | null,
+      reportsToIdInCompany?: string | null,
+      employeeIdInCompany?: string | null,
+      reportsTo?: string | null,
+      tenureDurationYears?: string | null,
+      department?: string | null,
+      siteID?: string | null,
+      tenureYears?: string | null,
+      isManager?: string | null,
+      title?: string | null,
+      site?: string | null,
+      originalStartDate?: string | null,
+      activeEffectiveDate?: string | null,
+      secondLevelManager?: string | null,
+      daysOfPreviousService?: string | null,
+      yearsOfService?: string | null
+    } | null,
+    avatarUrl?: string | null,
+    secondName?: string | null,
+    about?: {
+      foodPreferences?: string | null,
+      superpowers?: string | null,
+      hobbies?: string | null,
+      about?: string | null,
+      avatar?: string | null
+    } | null,
+    companyId?: string | null,
+    email?: string | null,
+    surname?: string | null,
+    coverImageUrl?: string | null,
+    id?: string | null,
+    firstName?: string | null
+  } | {
+    fullName?: string | null,
+    /work/indirectReports?: string[] | null,
+    /about/avatar?: {
+      value?: string | null
+    } | null,
+    /work/reportsTo/email?: {
+      value?: string | null
+    } | null,
+    displayName?: string | null,
+    /root/firstName?: {
+      value?: string | null
+    } | null,
+    /work/employeeIdInCompany?: {
+      value?: number | null
+    } | null,
+    /work/tenureDurationYears?: {
+      value?: number | null
+    } | null,
+    /about/foodPreferences?: {
+      value?: string | null
+    } | null,
+    /work/site?: {
+      value?: string | null
+    } | null,
+    /work/tenureYears?: {
+      value?: string | null
+    } | null,
+    creationDateTime?: string | null,
+    hobbies?: {
+      value?: string[] | null
+    } | null,
+    /root/email?: {
+      value?: string | null
+    } | null,
+    /work/title?: {
+      value?: string | null
+    } | null,
+    employee?: {
+      payrollManager?: string | null,
+      hrbp?: string | null,
+      itAdmin?: string | null,
+      buddy?: string | null
+    } | null,
+    work?: {
+      shortStartDate?: string | null,
+      startDate?: string | null,
+      manager?: string | null,
+      tenureDuration?: {
+        periodISO?: string | null,
+        sortFactor?: number | null,
+        humanize?: string | null
+      } | null,
+      custom?: string[] | null,
+      durationOfEmployment?: {
+        periodISO?: string | null,
+        sortFactor?: number | null,
+        humanize?: string | null
+      } | null,
+      reportsToIdInCompany?: number | null,
+      employeeIdInCompany?: number | null,
+      reportsTo?: {
+        displayName?: string | null,
+        email?: string | null,
+        surname?: string | null,
+        firstName?: string | null,
+        id?: string | null
+      } | null,
+      workMobile?: string | null,
+      workPhone?: string | null,
+      indirectReports?: number | null,
+      siteID?: number | null,
+      tenureDurationYears?: number | null,
+      department?: string | null,
+      tenureYears?: number | null,
+      isManager?: string | null,
+      title?: string | null,
+      site?: string | null,
+      originalStartDate?: string | null,
+      activeEffectiveDate?: string | null,
+      directReports?: number | null,
+      secondLevelManager?: string | null,
+      daysOfPreviousService?: number | null,
+      yearsOfService?: number | null
+    } | null,
+    avatarUrl?: string | null,
+    secondName?: string | null,
+    about?: {
+      foodPreferences?: string[] | null,
+      socialData?: {
+        linkedin?: string | null,
+        twitter?: string | null,
+        facebook?: string | null
+      } | null,
+      superpowers?: string[] | null,
+      hobbies?: string[] | null,
+      about?: string | null,
+      avatar?: string | null
+    } | null,
+    /root/fullName?: {
+      value?: string | null
+    } | null,
+    companyId?: number | null,
+    /root/coverImageUrl?: {
+      value?: string | null
+    } | null,
+    /work/secondLevelManager?: {
+      value?: string | null
+    } | null,
+    /work/directReports?: {
+      value?: number | null
+    } | null,
+    /work/yearsOfService?: {
+      value?: number | null
+    } | null,
+    /work/daysOfPreviousService?: {
+      value?: number | null
+    } | null,
+    /about/about?: {
+      value?: string | null
+    } | null,
+    /root/avatarUrl?: {
+      value?: string | null
+    } | null,
+    /work/shortStartDate?: {
+      value?: string | null
+    } | null,
+    /work/activeEffectiveDate?: {
+      value?: string | null
+    } | null,
+    /root/id?: {
+      value?: string | null
+    } | null,
+    email?: string | null,
+    /work/manager?: {
+      value?: string | null
+    } | null,
+    surname?: string | null,
+    /work/reportsTo?: {
+      value?: {
+        displayName?: string | null,
+        email?: string | null,
+        surname?: string | null,
+        firstName?: string | null,
+        id?: string | null
+      } | null
+    } | null,
+    /root/companyId?: {
+      value?: number | null
+    } | null,
+    /root/displayName?: {
+      value?: string | null
+    } | null,
+    /work/department?: {
+      value?: string | null
+    } | null,
+    /work/isManager?: {
+      value?: boolean | null
+    } | null,
+    /work/originalStartDate?: {
+      value?: string | null
+    } | null,
+    coverImageUrl?: string | null,
+    /work/reportsToIdInCompany?: {
+      value?: number | null
+    } | null,
+    /work/tenureDuration?: {
+      value?: {
+        periodISO?: string | null,
+        sortFactor?: number | null,
+        humanize?: string | null
+      } | null
+    } | null,
+    /about/superpowers?: {
+      value?: string[] | null
+    } | null,
+    id?: string | null,
+    firstName?: string | null,
+    /work/siteId?: {
+      value?: number | null
+    } | null,
+    /work/durationOfEmployment?: {
+      value?: {
+        periodISO?: string | null,
+        sortFactor?: number | null,
+        humanize?: string | null
+      } | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`people.search`
+
+Search employee fields for many employees in one call. &lt;p&gt;See &lt;b&gt;Critical behaviors&lt;/b&gt; below on this page for field IDs, filters, &lt;code&gt;showInactive&lt;/code&gt;, permissions, no pagination, large-company batching, and integration limits. Full contract: &lt;a href="https://apidocs.hibob.com/docs/people-read-api-contract" target="_blank"&gt;People read API contract&lt;/a&gt;.&lt;/p&gt; &lt;p&gt;&lt;b&gt;Testing notes&lt;/b&gt;:&lt;/p&gt; &lt;ol&gt; &lt;li&gt;Use &lt;b&gt;Try It!&lt;/b&gt; and &lt;b&gt;Examples &gt; Request Example&lt;/b&gt; (default: active employees only; other examples cover terminated employees and batched reads by ID).&lt;/li&gt; &lt;li&gt;Explore the response payload using the &lt;b&gt;Example&lt;/b&gt; in the Response panel.&lt;/li&gt; &lt;/ol&gt;
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.people.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string[]` | No | Optional field IDs to return (max 400). Dot notation from &lt;a href="https://apidocs.hibob.com/reference/get_company-people-fields" target="_blank"&gt;Fields metadata&lt;/a&gt; (e.g. &lt;code&gt;root.id&lt;/code&gt;). Omit for the default field set. See &lt;b&gt;Critical behaviors&lt;/b&gt; below on this page. |
+| `filters` | `object[]` | No | Optional. One filter on &lt;code&gt;root.id&lt;/code&gt; or &lt;code&gt;root.email&lt;/code&gt; with operator &lt;code&gt;equals&lt;/code&gt;. Omit when not filtering. See &lt;b&gt;Critical behaviors&lt;/b&gt; below on this page. |
+| `showInactive` | `boolean` | No | Include inactive (typically terminated/former) employees. Default &lt;code&gt;false&lt;/code&gt; (active only). See &lt;b&gt;Critical behaviors&lt;/b&gt; below on this page. |
+| `humanReadable` | `string` | No | A flag that determines the data format to be returned in the response payload. Use this flag to convert "machine format" numeric IDs, such as "1644513820829" to the "human readable" values. &lt;br /&gt;&lt;br /&gt;Flag values:&lt;br /&gt; &lt;br&gt; &lt;b&gt;If not sent:&lt;/b&gt; will return only machine-format values. If you pass an invalid value it will be ignored and consdiered empty.&lt;br&gt; &lt;br&gt; Possible values: &lt;br&gt; &lt;br&gt; &lt;b&gt;APPEND&lt;/b&gt; - include the additional "humanReadable" JSON node in the response. &lt;br&gt; &lt;br&gt; &lt;b&gt;REPLACE&lt;/b&gt; - supply only humanReadable values in the JSON response instead of machine-readable values. &lt;br&gt; |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  fieldPath?: root.id | root.email,
+  operator?: string,
+  values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employees` | `object[] \| null` | No | All employees matching the search request and service user scope for this call. |
+
+<AccordionGroup>
+<Accordion title="employees full type">
+
+```text
+(
+  {
+    fullName?: string | null,
+    displayName?: string | null,
+    creationDateTime?: string | null,
+    work?: {
+      shortStartDate?: string | null,
+      startDate?: string | null,
+      manager?: string | null,
+      tenureDuration?: string | null,
+      durationOfEmployment?: string | null,
+      reportsToIdInCompany?: string | null,
+      employeeIdInCompany?: string | null,
+      reportsTo?: string | null,
+      tenureDurationYears?: string | null,
+      department?: string | null,
+      siteID?: string | null,
+      tenureYears?: string | null,
+      isManager?: string | null,
+      title?: string | null,
+      site?: string | null,
+      originalStartDate?: string | null,
+      activeEffectiveDate?: string | null,
+      secondLevelManager?: string | null,
+      daysOfPreviousService?: string | null,
+      yearsOfService?: string | null
+    } | null,
+    avatarUrl?: string | null,
+    secondName?: string | null,
+    about?: {
+      foodPreferences?: string | null,
+      superpowers?: string | null,
+      hobbies?: string | null,
+      about?: string | null,
+      avatar?: string | null
+    } | null,
+    companyId?: string | null,
+    email?: string | null,
+    surname?: string | null,
+    coverImageUrl?: string | null,
+    id?: string | null,
+    firstName?: string | null
+  } | {
+    fullName?: string | null,
+    /work/indirectReports?: string[] | null,
+    /about/avatar?: {
+      value?: string | null
+    } | null,
+    /work/reportsTo/email?: {
+      value?: string | null
+    } | null,
+    displayName?: string | null,
+    /root/firstName?: {
+      value?: string | null
+    } | null,
+    /work/employeeIdInCompany?: {
+      value?: number | null
+    } | null,
+    /work/tenureDurationYears?: {
+      value?: number | null
+    } | null,
+    /about/foodPreferences?: {
+      value?: string | null
+    } | null,
+    /work/site?: {
+      value?: string | null
+    } | null,
+    /work/tenureYears?: {
+      value?: string | null
+    } | null,
+    creationDateTime?: string | null,
+    hobbies?: {
+      value?: string[] | null
+    } | null,
+    /root/email?: {
+      value?: string | null
+    } | null,
+    /work/title?: {
+      value?: string | null
+    } | null,
+    employee?: {
+      payrollManager?: string | null,
+      hrbp?: string | null,
+      itAdmin?: string | null,
+      buddy?: string | null
+    } | null,
+    work?: {
+      shortStartDate?: string | null,
+      startDate?: string | null,
+      manager?: string | null,
+      tenureDuration?: {
+        periodISO?: string | null,
+        sortFactor?: number | null,
+        humanize?: string | null
+      } | null,
+      custom?: string[] | null,
+      durationOfEmployment?: {
+        periodISO?: string | null,
+        sortFactor?: number | null,
+        humanize?: string | null
+      } | null,
+      reportsToIdInCompany?: number | null,
+      employeeIdInCompany?: number | null,
+      reportsTo?: {
+        displayName?: string | null,
+        email?: string | null,
+        surname?: string | null,
+        firstName?: string | null,
+        id?: string | null
+      } | null,
+      workMobile?: string | null,
+      workPhone?: string | null,
+      indirectReports?: number | null,
+      siteID?: number | null,
+      tenureDurationYears?: number | null,
+      department?: string | null,
+      tenureYears?: number | null,
+      isManager?: string | null,
+      title?: string | null,
+      site?: string | null,
+      originalStartDate?: string | null,
+      activeEffectiveDate?: string | null,
+      directReports?: number | null,
+      secondLevelManager?: string | null,
+      daysOfPreviousService?: number | null,
+      yearsOfService?: number | null
+    } | null,
+    avatarUrl?: string | null,
+    secondName?: string | null,
+    about?: {
+      foodPreferences?: string[] | null,
+      socialData?: {
+        linkedin?: string | null,
+        twitter?: string | null,
+        facebook?: string | null
+      } | null,
+      superpowers?: string[] | null,
+      hobbies?: string[] | null,
+      about?: string | null,
+      avatar?: string | null
+    } | null,
+    /root/fullName?: {
+      value?: string | null
+    } | null,
+    companyId?: number | null,
+    /root/coverImageUrl?: {
+      value?: string | null
+    } | null,
+    /work/secondLevelManager?: {
+      value?: string | null
+    } | null,
+    /work/directReports?: {
+      value?: number | null
+    } | null,
+    /work/yearsOfService?: {
+      value?: number | null
+    } | null,
+    /work/daysOfPreviousService?: {
+      value?: number | null
+    } | null,
+    /about/about?: {
+      value?: string | null
+    } | null,
+    /root/avatarUrl?: {
+      value?: string | null
+    } | null,
+    /work/shortStartDate?: {
+      value?: string | null
+    } | null,
+    /work/activeEffectiveDate?: {
+      value?: string | null
+    } | null,
+    /root/id?: {
+      value?: string | null
+    } | null,
+    email?: string | null,
+    /work/manager?: {
+      value?: string | null
+    } | null,
+    surname?: string | null,
+    /work/reportsTo?: {
+      value?: {
+        displayName?: string | null,
+        email?: string | null,
+        surname?: string | null,
+        firstName?: string | null,
+        id?: string | null
+      } | null
+    } | null,
+    /root/companyId?: {
+      value?: number | null
+    } | null,
+    /root/displayName?: {
+      value?: string | null
+    } | null,
+    /work/department?: {
+      value?: string | null
+    } | null,
+    /work/isManager?: {
+      value?: boolean | null
+    } | null,
+    /work/originalStartDate?: {
+      value?: string | null
+    } | null,
+    coverImageUrl?: string | null,
+    /work/reportsToIdInCompany?: {
+      value?: number | null
+    } | null,
+    /work/tenureDuration?: {
+      value?: {
+        periodISO?: string | null,
+        sortFactor?: number | null,
+        humanize?: string | null
+      } | null
+    } | null,
+    /about/superpowers?: {
+      value?: string[] | null
+    } | null,
+    id?: string | null,
+    firstName?: string | null,
+    /work/siteId?: {
+      value?: number | null
+    } | null,
+    /work/durationOfEmployment?: {
+      value?: {
+        periodISO?: string | null,
+        sortFactor?: number | null,
+        humanize?: string | null
+      } | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`people.update`
+
+This endpoint allows you to update specific fields in an employee's record in Bob. &lt;br /&gt;&lt;br /&gt;**Important**: Although this is a PUT method, it behaves like a PATCH request—you only need to send the fields you want to update, and any other fields will remain unchanged. &lt;br /&gt; &lt;br /&gt; **Before using this endpoint**, read the instructions on how to update employee data. You can find them here: &lt;a href="https://apidocs.hibob.com/docs/update-employee-data"&gt;Update Employee data&lt;/a&gt;. &lt;br /&gt;&lt;br /&gt;**Notes**: &lt;ol&gt; &lt;li&gt;Only employee **fields** are supported; table updates are not allowed via this endpoint.&lt;/li&gt; &lt;li&gt;**Position** fields cannot be updated using this endpoint.&lt;/li&gt; &lt;li&gt;Recently updated employee data may take a few seconds to become available when fetching data. If you read immediately after an update, the response may still show the previous value or &lt;code&gt;null&lt;/code&gt;. Wait up to &lt;b&gt;20 seconds&lt;/b&gt; before a follow-up read. See &lt;a href="https://apidocs.hibob.com/docs/people-read-api-co
+
+**Risk:** `write`
+
+```ts
+await corsair.hibob.api.people.update({
+	identifier: '1001',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | The backend-if of the Employee. Retrieve this ID from the database.&lt;br&gt; For testing purposes, you can pull it from the URL in Bob when viewing the employee. For example, if the URL in Bob is "https://app.hibob.com/employee-profile/3332883884017713238" you should copy the "3332883884017713238". |
+| `body` | `object` | Yes | Specify the field IDs you want to update, and their values. &lt;br /&gt; Ensure to specify the field ID in the correct format - you can copy the correct format from the result of the People Search endpoint. Please read the instructions here: &lt;a href="https://apidocs.hibob.com/docs/update-employee-data"&gt;Update Employee data&lt;/a&gt;. &lt;br&gt;&lt;br&gt; **Important note**: We recommend testing this endpoint using an external tool, such as Postman, rather than the 'Try It!' feature in the documentation. This is because the parameters need to be constructed in a specific format. The easiest way to do this is by copying the parameter structure from the 'Search' endpoint's response. &lt;br&gt;&lt;br&gt; For example:&lt;br&gt; &#123;&lt;br&gt; "home": &#123;&lt;br&gt; "mobilePhone": "63635356"&lt;br&gt; &#125;,&lt;br&gt;&lt;br&gt; "firstName": "Jacky"&lt;br&gt; &#125; |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateEmail
+
+`people.updateEmail`
+
+Change an employee's email address. If you cannot change the self email an invitation will be sent to the new address to verify the email if the employee is invited/active.&lt;br /&gt;
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hibob.api.people.updateEmail({ id: '1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | employee id |
+| `email` | `string` | No | new email |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+

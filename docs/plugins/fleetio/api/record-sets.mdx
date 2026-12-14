@@ -1,0 +1,66 @@
+---
+title: "Fleetio API: Record Sets"
+sidebarTitle: "Record Sets"
+description: "Fleetio API reference for Record Sets: 1 `fleetio.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Fleetio API reference](/plugins/fleetio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`recordSets.list`
+
+Returns every Record Set of the given type in your account. The response is not paginated. Use the returned `id` as a `*_record_set_id` in `account_membership_attributes` when you create or update a Contact. IDs are more stable than names when your Account has localization enabled, because `*_record_set_name` is matched in the language of the User who owns the API key. :::info Only account admins can list Record Sets. Other Users receive a `403`. :::.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.recordSets.list({ record_set_type: 'vehicles' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record_set_type` | `vehicles \| contacts \| equipment \| parts \| inspection_forms` | Yes | The type of Record Set to list. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  name?: string | null,
+  description?: string | null | null,
+  default?: boolean | null,
+  type?: string | null,
+  standard?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  read_permissions?: string[] | null | null,
+  update_permissions?: string[] | null | null,
+  read_vehicles_access?: string | null,
+  update_vehicles_access?: string | null,
+  read_contacts_access?: string | null,
+  update_contacts_access?: string | null,
+  read_equipments_access?: string | null,
+  update_equipments_access?: string | null,
+  inspection_forms_access?: string[] | null,
+  parts_access?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

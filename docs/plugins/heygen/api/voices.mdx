@@ -1,0 +1,608 @@
+---
+title: "HeyGen API: Voices"
+sidebarTitle: "Voices"
+description: "HeyGen API reference for Voices: 13 `heygen.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HeyGen API reference](/plugins/heygen/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clone
+
+`voices.clone`
+
+Clone a custom voice from a reference audio sample
+
+**Risk:** `write`
+
+```ts
+await corsair.heygen.api.voices.clone({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audio` | `object` | Yes | — |
+| `voice_name` | `string` | Yes | — |
+| `language` | `string \| null` | No | — |
+| `remove_background_noise` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="audio full type">
+
+```text
+{
+  type: url,
+  url: string
+} | {
+  type: asset_id,
+  asset_id: string
+} | {
+  type: base64,
+  media_type: string,
+  data: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  voice_clone_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteV3
+
+`voices.deleteV3`
+
+Permanently delete a voice via the v3 API
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.heygen.api.voices.deleteV3({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voice_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  voice_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## design
+
+`voices.design`
+
+Generate up to 3 candidate synthetic voices from a text description
+
+**Risk:** `write`
+
+```ts
+await corsair.heygen.api.voices.design({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `string` | Yes | — |
+| `gender` | `string \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `seed` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  voices: {
+    voice_id: string,
+    name?: string | null,
+    language?: string | null,
+    gender?: string | null,
+    preview_audio_url?: string | null,
+    support_pause?: boolean,
+    support_locale?: boolean,
+    type?: public | private
+  }[],
+  seed: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generatePreview
+
+`voices.generatePreview`
+
+Generate a short audio preview clip (Enterprise Beta)
+
+**Risk:** `write`
+
+```ts
+await corsair.heygen.api.voices.generatePreview({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voice_id` | `string` | Yes | — |
+| `text` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `any \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  audio_url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateSpeech
+
+`voices.generateSpeech`
+
+Generate a speech audio file from text input using the Starfish TTS model
+
+**Risk:** `write`
+
+```ts
+await corsair.heygen.api.voices.generateSpeech({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | — |
+| `voice_id` | `string` | Yes | — |
+| `speed` | `number` | No | — |
+| `pitch` | `number` | No | — |
+| `locale` | `string` | No | — |
+| `input_type` | `text \| ssml` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `any \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  audio_url?: string,
+  duration?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateSpeechV3
+
+`voices.generateSpeechV3`
+
+Generate a speech audio file from text via the v3 Starfish TTS engine
+
+**Risk:** `write`
+
+```ts
+await corsair.heygen.api.voices.generateSpeechV3({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | — |
+| `voice_id` | `string` | Yes | — |
+| `input_type` | `text \| ssml` | No | — |
+| `speed` | `number` | No | — |
+| `language` | `string \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  audio_url: string,
+  duration: number,
+  request_id?: string | null,
+  word_timestamps?: {
+    word: string,
+    start: number,
+    end: number
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getV3
+
+`voices.getV3`
+
+Retrieve the status and details of a voice via the v3 API
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.voices.getV3({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voice_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  voice_id: string,
+  name?: string | null,
+  language?: string | null,
+  gender?: string | null,
+  preview_audio_url?: string | null,
+  status?: processing | complete | failed | null,
+  failure_message?: string | null,
+  support_pause?: boolean,
+  support_interactive_avatar?: boolean,
+  created_at?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBrandVoices
+
+`voices.listBrandVoices`
+
+Retrieve brand glossaries maintaining consistent terminology/pronunciation
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.voices.listBrandVoices({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `any \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  brand_voices: Record<string, any>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLocales
+
+`voices.listLocales`
+
+Retrieve available locales/dialects for multilingual voices
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.voices.listLocales({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `any \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  locales: Record<string, any>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTts
+
+`voices.listTts`
+
+Retrieve public and custom voices compatible with the Starfish model
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.voices.listTts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `language` | `string` | No | — |
+| `gender` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `any \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  voices: Record<string, any>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listV1
+
+`voices.listV1`
+
+Retrieve a metadata list of all available studio voices
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.voices.listV1({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `any \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  voices: Record<string, any>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listV2
+
+`voices.listV2`
+
+Retrieve a comprehensive list of available voice models and characteristics
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.voices.listV2({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `any \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  voices: Record<string, any>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listV3
+
+`voices.listV3`
+
+Retrieve a cursor-paginated list of voices via the v3 API
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.voices.listV3({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `public \| private` | No | — |
+| `engine` | `string` | No | — |
+| `language` | `string` | No | — |
+| `gender` | `male \| female` | No | — |
+| `limit` | `number` | No | — |
+| `token` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+| `next_token` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  voice_id: string,
+  name?: string | null,
+  language?: string | null,
+  gender?: string | null,
+  preview_audio_url?: string | null,
+  support_pause?: boolean,
+  support_locale?: boolean,
+  type?: public | private
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

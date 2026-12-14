@@ -1,0 +1,174 @@
+---
+title: "Smartlead API: Lead Categories"
+sidebarTitle: "Lead Categories"
+description: "Smartlead API reference for Lead Categories: 4 `smartlead.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Smartlead API reference](/plugins/smartlead/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`leadCategories.create`
+
+Create a custom lead category for your account.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.leadCategories.create({ name: 'Spring outreach' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Category name (max 255 characters, surrounding spaces are trimmed). Must not match an existing global or custom category name (case-insensitive). |
+| `sentiment_type` | `positive \| negative \| null` | No | Sentiment of the category. Values: `positive`, `negative`, or `null` (neutral). Defaults to `null`. |
+| `colour_code` | `string \| null` | No | Hex colour used for the category in the app, e.g. `#4CAF50`. Defaults to `#f9f1e9`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  user_id?: number | null,
+  sentiment_type?: string | null,
+  colour_code?: string | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`leadCategories.delete`
+
+Delete a custom lead category that is not assigned to any lead.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smartlead.api.leadCategories.delete({ category_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category_id` | `number` | Yes | The ID of the custom category to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`leadCategories.list`
+
+Retrieve all available lead categories including global and user-specific categories.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.leadCategories.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  sentiment_type?: any | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`leadCategories.update`
+
+Update the name, sentiment, or colour of a custom lead category.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.leadCategories.update({ category_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category_id` | `number` | Yes | The ID of the custom category to update |
+| `name` | `string` | No | New category name (max 255 characters, surrounding spaces are trimmed). Must not match another global or custom category name (case-insensitive). |
+| `sentiment_type` | `positive \| negative \| null` | No | Values: `positive`, `negative`, or `null` (neutral) |
+| `colour_code` | `string \| null` | No | Hex colour, e.g. `#FFC107` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  user_id?: number | null,
+  sentiment_type?: any | null,
+  colour_code?: string | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

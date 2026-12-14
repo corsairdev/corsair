@@ -1,0 +1,1132 @@
+---
+title: "Plaid API: Asset Report"
+sidebarTitle: "Asset Report"
+description: "Plaid API reference for Asset Report: 8 `plaid.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Plaid API reference](/plugins/plaid/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## auditCopy.create
+
+`assetReport.auditCopy.create`
+
+Create Asset Report Audit Copy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.assetReport.auditCopy.create({ asset_report_token: 'assets-sandbox-6f12f5bb-22dd-4855-b918-f47ec439198a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_report_token` | `string` | Yes | A token that can be provided to endpoints such as `/asset_report/get` or `/asset_report/pdf/get` to fetch or update an Asset Report. |
+| `auditor_id` | `string` | No | The `auditor_id` of the third party with whom you would like to share the Asset Report. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audit_copy_token` | `string \| null` | No | A token that can be shared with a third party auditor to allow them to obtain access to the Asset Report. This token should be stored securely. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## auditCopy.remove
+
+`assetReport.auditCopy.remove`
+
+Remove Asset Report Audit Copy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.assetReport.auditCopy.remove({ audit_copy_token: 'a-sandbox-3tau2cwvybdvrhucaaai27ulu4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audit_copy_token` | `string` | Yes | The `audit_copy_token` granting access to the Audit Copy you would like to revoke. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `removed` | `boolean \| null` | No | `true` if the Audit Copy was successfully removed. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## create
+
+`assetReport.create`
+
+Create an Asset Report.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.assetReport.create({ days_requested: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_tokens` | `string[]` | No | An array of access tokens corresponding to the Items that will be included in the report. The `assets` product must have been initialized for the Items during Link; the Assets product cannot be added after initialization. |
+| `days_requested` | `number` | Yes | The maximum integer number of days of history to include in the Asset Report. If using Fannie Mae Day 1 Certainty, `days_requested` must be at least 61 for new originations or at least 31 for refinancings. An Asset Report requested with "Additional History" (that is, with more than 61 days of transaction history) will incur an Additional History fee. |
+| `options` | `object` | No | An optional object to filter `/asset_report/create` results. If provided, must be non-`null`. The optional `user` object is required for the report to be eligible for Fannie Mae's Day 1 Certainty program. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  client_report_id?: string | null,
+  webhook?: string | null,
+  include_fast_report?: boolean | null,
+  products?: string[],
+  add_ons?: (investments | fast_assets)[],
+  user?: {
+    client_user_id?: string | null,
+    first_name?: string | null,
+    middle_name?: string | null,
+    last_name?: string | null,
+    ssn?: string | null,
+    phone_number?: string | null,
+    email?: string | null
+  },
+  require_all_items?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_report_token` | `string \| null` | No | A token that can be provided to endpoints such as `/asset_report/get` or `/asset_report/pdf/get` to fetch or update an Asset Report. |
+| `asset_report_id` | `string \| null` | No | A unique ID identifying an Asset Report. Like all Plaid identifiers, this ID is case sensitive. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## filter
+
+`assetReport.filter`
+
+Filter Asset Report (POST /asset_report/filter).
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.assetReport.filter({
+	asset_report_token: 'assets-sandbox-6f12f5bb-22dd-4855-b918-f47ec439198a',
+	account_ids_to_exclude: ['zvyDgbeeDluZ43AJP6m5fAxDlgoZXDuoy5gjN'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_report_token` | `string` | Yes | A token that can be provided to endpoints such as `/asset_report/get` or `/asset_report/pdf/get` to fetch or update an Asset Report. |
+| `account_ids_to_exclude` | `string[]` | Yes | The accounts to exclude from the Asset Report, identified by `account_id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_report_token` | `string \| null` | No | A token that can be provided to endpoints such as `/asset_report/get` or `/asset_report/pdf/get` to fetch or update an Asset Report. |
+| `asset_report_id` | `string \| null` | No | A unique ID identifying an Asset Report. Like all Plaid identifiers, this ID is case sensitive. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## get
+
+`assetReport.get`
+
+Retrieve an Asset Report.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.assetReport.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_report_token` | `string` | No | A token that can be provided to endpoints such as `/asset_report/get` or `/asset_report/pdf/get` to fetch or update an Asset Report. |
+| `user_token` | `string` | No | The user token associated with the User for which to create an asset report for. The latest asset report associated with the User will be returned |
+| `include_insights` | `boolean` | No | If `true`, retrieves the Asset Report with Insights. |
+| `fast_report` | `boolean` | No | If `true`, retrieves the Fast Asset Report. If `false`, retrieves the Full Asset Report. To set this field to `true`, you must call `/asset_report/create` with `options.add_ons` set to `["fast_assets"]`. |
+| `options` | `object` | No | An optional object to filter or add data to `/asset_report/get` results. If provided, must be non-`null`. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  days_to_include?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report` | `object \| null` | No | An object representing an Asset Report |
+| `warnings` | `object[] \| null` | No | If the Asset Report generation was successful but identity information cannot be returned, this array will contain information about the errors causing identity information to be missing |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="report full type">
+
+```text
+{
+  asset_report_id?: string | null,
+  insights?: {
+    risk?: {
+      bank_penalties?: {
+        amount?: number | null | null,
+        iso_currency_code?: string | null | null,
+        unofficial_currency_code?: string | null | null,
+        monthly_average?: {
+          amount?: number | null | null,
+          iso_currency_code?: string | null | null,
+          unofficial_currency_code?: string | null | null
+        } | null | null,
+        category_details?: (
+          {
+            id?: string | null,
+            transactions_count?: number | null | null,
+            amount?: number | null | null,
+            iso_currency_code?: string | null | null,
+            unofficial_currency_code?: string | null | null,
+            monthly_average?: {
+              amount?: number | null | null,
+              iso_currency_code?: string | null | null,
+              unofficial_currency_code?: string | null | null
+            } | null | null
+          } | null
+        )[] | null,
+        transactions_count?: number | null | null,
+        monthly_summaries?: (
+          {
+            start_date?: string | null | null,
+            end_date?: string | null | null,
+            total_amount?: {
+              amount?: number | null | null,
+              iso_currency_code?: string | null | null,
+              unofficial_currency_code?: string | null | null
+            } | null | null
+          } | null
+        )[] | null,
+        days_since_last_occurrence?: number | null | null,
+        percentage_of_income?: number | null | null
+      } | null | null,
+      gambling?: {
+        amount?: number | null | null,
+        iso_currency_code?: string | null | null,
+        unofficial_currency_code?: string | null | null,
+        monthly_average?: {
+          amount?: number | null | null,
+          iso_currency_code?: string | null | null,
+          unofficial_currency_code?: string | null | null
+        } | null | null,
+        top_merchants?: string[] | null,
+        transactions_count?: number | null | null,
+        monthly_summaries?: (
+          {
+            start_date?: string | null | null,
+            end_date?: string | null | null,
+            total_amount?: {
+              amount?: number | null | null,
+              iso_currency_code?: string | null | null,
+              unofficial_currency_code?: string | null | null
+            } | null | null
+          } | null
+        )[] | null,
+        days_since_last_occurrence?: number | null | null,
+        percentage_of_income?: number | null | null
+      } | null | null,
+      loan_disbursements?: {
+        amount?: number | null | null,
+        iso_currency_code?: string | null | null,
+        unofficial_currency_code?: string | null | null,
+        category_details?: (
+          {
+            id?: string | null,
+            transactions_count?: number | null | null,
+            amount?: number | null | null,
+            iso_currency_code?: string | null | null,
+            unofficial_currency_code?: string | null | null,
+            monthly_average?: {
+              amount?: number | null | null,
+              iso_currency_code?: string | null | null,
+              unofficial_currency_code?: string | null | null
+            } | null | null
+          } | null
+        )[] | null,
+        monthly_average?: {
+          amount?: number | null | null,
+          iso_currency_code?: string | null | null,
+          unofficial_currency_code?: string | null | null
+        } | null | null,
+        top_providers?: string[] | null,
+        transactions_count?: number | null | null,
+        monthly_summaries?: (
+          {
+            start_date?: string | null | null,
+            end_date?: string | null | null,
+            total_amount?: {
+              amount?: number | null | null,
+              iso_currency_code?: string | null | null,
+              unofficial_currency_code?: string | null | null
+            } | null | null
+          } | null
+        )[] | null,
+        days_since_last_occurrence?: number | null | null,
+        percentage_of_income?: number | null | null
+      } | null | null,
+      loan_payments?: {
+        amount?: number | null | null,
+        iso_currency_code?: string | null | null,
+        unofficial_currency_code?: string | null | null,
+        monthly_average?: {
+          amount?: number | null | null,
+          iso_currency_code?: string | null | null,
+          unofficial_currency_code?: string | null | null
+        } | null | null,
+        category_details?: (
+          {
+            id?: string | null,
+            transactions_count?: number | null | null,
+            amount?: number | null | null,
+            iso_currency_code?: string | null | null,
+            unofficial_currency_code?: string | null | null,
+            monthly_average?: {
+              amount?: number | null | null,
+              iso_currency_code?: string | null | null,
+              unofficial_currency_code?: string | null | null
+            } | null | null
+          } | null
+        )[] | null,
+        top_providers?: string[] | null,
+        transactions_count?: number | null | null,
+        monthly_summaries?: (
+          {
+            start_date?: string | null | null,
+            end_date?: string | null | null,
+            total_amount?: {
+              amount?: number | null | null,
+              iso_currency_code?: string | null | null,
+              unofficial_currency_code?: string | null | null
+            } | null | null
+          } | null
+        )[] | null,
+        days_since_last_occurrence?: number | null | null,
+        percentage_of_income?: number | null | null
+      } | null | null,
+      negative_balance?: {
+        days_since_last_occurrence?: number | null | null,
+        days_with_negative_balance?: number | null | null,
+        minimum_balance?: {
+          amount?: number | null | null,
+          iso_currency_code?: string | null | null,
+          unofficial_currency_code?: string | null | null
+        } | null | null,
+        occurrences?: (
+          {
+            start_date?: string | null | null,
+            end_date?: string | null | null,
+            minimum_balance?: {
+              amount?: number | null | null,
+              iso_currency_code?: string | null | null,
+              unofficial_currency_code?: string | null | null
+            } | null | null
+          } | null
+        )[] | null
+      } | null | null
+    } | null | null,
+    affordability?: {
+      expenditure?: {
+        cash_flow?: {
+          amount?: number | null | null,
+          iso_currency_code?: string | null | null,
+          unofficial_currency_code?: string | null | null,
+          monthly_average?: {
+            amount?: number | null | null,
+            iso_currency_code?: string | null | null,
+            unofficial_currency_code?: string | null | null
+          } | null | null
+        } | null,
+        total_expenditure?: {
+          amount?: number | null | null,
+          iso_currency_code?: string | null | null,
+          unofficial_currency_code?: string | null | null,
+          monthly_average?: {
+            amount?: number | null | null,
+            iso_currency_code?: string | null | null,
+            unofficial_currency_code?: string | null | null
+          } | null | null,
+          transactions_count?: number | null | null,
+          percentage_of_income?: number | null | null,
+          top_categories?: (
+            {
+              id?: string | null,
+              transactions_count?: number | null | null,
+              amount?: number | null | null,
+              iso_currency_code?: string | null | null,
+              unofficial_currency_code?: string | null | null,
+              monthly_average?: {
+                amount?: number | null | null,
+                iso_currency_code?: string | null | null,
+                unofficial_currency_code?: string | null | null
+              } | null | null
+            } | null
+          )[] | null,
+          monthly_summaries?: (
+            {
+              start_date?: string | null | null,
+              end_date?: string | null | null,
+              total_amount?: {
+                amount?: number | null | null,
+                iso_currency_code?: string | null | null,
+                unofficial_currency_code?: string | null | null
+              } | null | null
+            } | null
+          )[] | null
+        } | null | null,
+        essential_expenditure?: {
+          amount?: number | null | null,
+          iso_currency_code?: string | null | null,
+          unofficial_currency_code?: string | null | null,
+          monthly_average?: {
+            amount?: number | null | null,
+            iso_currency_code?: string | null | null,
+            unofficial_currency_code?: string | null | null
+          } | null | null,
+          transactions_count?: number | null | null,
+          percentage_of_income?: number | null | null,
+          top_categories?: (
+            {
+              id?: string | null,
+              transactions_count?: number | null | null,
+              amount?: number | null | null,
+              iso_currency_code?: string | null | null,
+              unofficial_currency_code?: string | null | null,
+              monthly_average?: {
+                amount?: number | null | null,
+                iso_currency_code?: string | null | null,
+                unofficial_currency_code?: string | null | null
+              } | null | null
+            } | null
+          )[] | null,
+          monthly_summaries?: (
+            {
+              start_date?: string | null | null,
+              end_date?: string | null | null,
+              total_amount?: {
+                amount?: number | null | null,
+                iso_currency_code?: string | null | null,
+                unofficial_currency_code?: string | null | null
+              } | null | null
+            } | null
+          )[] | null
+        } | null | null,
+        non_essential_expenditure?: {
+          amount?: number | null | null,
+          iso_currency_code?: string | null | null,
+          unofficial_currency_code?: string | null | null,
+          monthly_average?: {
+            amount?: number | null | null,
+            iso_currency_code?: string | null | null,
+            unofficial_currency_code?: string | null | null
+          } | null | null,
+          transactions_count?: number | null | null,
+          percentage_of_income?: number | null | null,
+          top_categories?: (
+            {
+              id?: string | null,
+              transactions_count?: number | null | null,
+              amount?: number | null | null,
+              iso_currency_code?: string | null | null,
+              unofficial_currency_code?: string | null | null,
+              monthly_average?: {
+                amount?: number | null | null,
+                iso_currency_code?: string | null | null,
+                unofficial_currency_code?: string | null | null
+              } | null | null
+            } | null
+          )[] | null,
+          monthly_summaries?: (
+            {
+              start_date?: string | null | null,
+              end_date?: string | null | null,
+              total_amount?: {
+                amount?: number | null | null,
+                iso_currency_code?: string | null | null,
+                unofficial_currency_code?: string | null | null
+              } | null | null
+            } | null
+          )[] | null
+        } | null | null,
+        other_expenditure?: {
+          amount?: number | null | null,
+          iso_currency_code?: string | null | null,
+          unofficial_currency_code?: string | null | null,
+          monthly_average?: {
+            amount?: number | null | null,
+            iso_currency_code?: string | null | null,
+            unofficial_currency_code?: string | null | null
+          } | null | null,
+          transactions_count?: number | null | null,
+          percentage_of_income?: number | null | null,
+          top_categories?: (
+            {
+              id?: string | null,
+              transactions_count?: number | null | null,
+              amount?: number | null | null,
+              iso_currency_code?: string | null | null,
+              unofficial_currency_code?: string | null | null,
+              monthly_average?: {
+                amount?: number | null | null,
+                iso_currency_code?: string | null | null,
+                unofficial_currency_code?: string | null | null
+              } | null | null
+            } | null
+          )[] | null,
+          monthly_summaries?: (
+            {
+              start_date?: string | null | null,
+              end_date?: string | null | null,
+              total_amount?: {
+                amount?: number | null | null,
+                iso_currency_code?: string | null | null,
+                unofficial_currency_code?: string | null | null
+              } | null | null
+            } | null
+          )[] | null
+        } | null | null,
+        transfers_out?: {
+          amount?: number | null | null,
+          iso_currency_code?: string | null | null,
+          unofficial_currency_code?: string | null | null,
+          monthly_average?: {
+            amount?: number | null | null,
+            iso_currency_code?: string | null | null,
+            unofficial_currency_code?: string | null | null
+          } | null | null,
+          transactions_count?: number | null | null,
+          percentage_of_income?: number | null | null,
+          top_categories?: (
+            {
+              id?: string | null,
+              transactions_count?: number | null | null,
+              amount?: number | null | null,
+              iso_currency_code?: string | null | null,
+              unofficial_currency_code?: string | null | null,
+              monthly_average?: {
+                amount?: number | null | null,
+                iso_currency_code?: string | null | null,
+                unofficial_currency_code?: string | null | null
+              } | null | null
+            } | null
+          )[] | null,
+          monthly_summaries?: (
+            {
+              start_date?: string | null | null,
+              end_date?: string | null | null,
+              total_amount?: {
+                amount?: number | null | null,
+                iso_currency_code?: string | null | null,
+                unofficial_currency_code?: string | null | null
+              } | null | null
+            } | null
+          )[] | null
+        } | null | null,
+        outlier_transactions?: {
+          transactions_count?: number | null | null,
+          total_amount?: {
+            amount?: number | null | null,
+            iso_currency_code?: string | null | null,
+            unofficial_currency_code?: string | null | null
+          } | null | null,
+          top_categories?: (
+            {
+              id?: string | null,
+              transactions_count?: number | null | null,
+              amount?: number | null | null,
+              iso_currency_code?: string | null | null,
+              unofficial_currency_code?: string | null | null,
+              monthly_average?: {
+                amount?: number | null | null,
+                iso_currency_code?: string | null | null,
+                unofficial_currency_code?: string | null | null
+              } | null | null
+            } | null
+          )[] | null
+        } | null | null
+      } | null | null,
+      income?: {
+        total_income?: {
+          amount?: number | null | null,
+          iso_currency_code?: string | null | null,
+          unofficial_currency_code?: string | null | null,
+          monthly_average?: {
+            amount?: number | null | null,
+            iso_currency_code?: string | null | null,
+            unofficial_currency_code?: string | null | null
+          } | null | null
+        } | null,
+        income_excluding_transfers?: {
+          amount?: number | null | null,
+          iso_currency_code?: string | null | null,
+          unofficial_currency_code?: string | null | null,
+          monthly_average?: {
+            amount?: number | null | null,
+            iso_currency_code?: string | null | null,
+            unofficial_currency_code?: string | null | null
+          } | null | null
+        } | null,
+        transfers_in?: {
+          amount?: number | null | null,
+          iso_currency_code?: string | null | null,
+          unofficial_currency_code?: string | null | null,
+          monthly_average?: {
+            amount?: number | null | null,
+            iso_currency_code?: string | null | null,
+            unofficial_currency_code?: string | null | null
+          } | null | null
+        } | null
+      } | null | null
+    } | null | null
+  } | null,
+  client_report_id?: string | null | null,
+  date_generated?: string | null,
+  days_requested?: number | null,
+  user?: {
+    client_user_id?: string | null | null,
+    first_name?: string | null | null,
+    middle_name?: string | null | null,
+    last_name?: string | null | null,
+    ssn?: string | null | null,
+    phone_number?: string | null | null,
+    email?: string | null | null
+  } | null,
+  items?: {
+    item_id?: string | null,
+    institution_name?: string | null,
+    institution_id?: string | null,
+    date_last_updated?: string | null,
+    accounts?: {
+      account_id?: string | null,
+      balances?: {
+        available?: number | null | null,
+        current?: number | null | null,
+        limit?: number | null | null,
+        margin_loan_amount?: number | null | null,
+        iso_currency_code?: string | null | null,
+        unofficial_currency_code?: string | null | null,
+        last_updated_datetime?: string | null | null
+      } | null,
+      mask?: string | null | null,
+      name?: string | null,
+      official_name?: string | null | null,
+      type?: string | null,
+      subtype?: string | null | null,
+      verification_status?: string | null,
+      persistent_account_id?: string | null,
+      days_available?: number | null,
+      transactions?: {
+        account_id?: string | null,
+        amount?: number | null,
+        iso_currency_code?: string | null | null,
+        unofficial_currency_code?: string | null | null,
+        original_description?: string | null | null,
+        category?: string[] | null | null,
+        category_id?: string | null | null,
+        credit_category?: {
+          primary?: string | null | null,
+          detailed?: string | null | null
+        } | null | null,
+        check_number?: string | null | null,
+        date?: string | null,
+        date_transacted?: string | null | null,
+        location?: {
+          address?: string | null | null,
+          city?: string | null | null,
+          region?: string | null | null,
+          postal_code?: string | null | null,
+          country?: string | null | null,
+          lat?: number | null | null,
+          lon?: number | null | null,
+          store_number?: string | null | null
+        } | null | null,
+        name?: string | null | null,
+        merchant_name?: string | null | null,
+        payment_meta?: {
+          reference_number?: string | null | null,
+          ppd_id?: string | null | null,
+          payee?: string | null | null,
+          by_order_of?: string | null | null,
+          payer?: string | null | null,
+          payment_method?: string | null | null,
+          payment_processor?: string | null | null,
+          reason?: string | null | null
+        } | null | null,
+        pending?: boolean | null,
+        pending_transaction_id?: string | null | null,
+        account_owner?: string | null | null,
+        transaction_id?: string | null,
+        transaction_type?: string | null | null,
+        income_source_id?: string | null
+      }[] | null,
+      investments?: {
+        holdings?: {
+          account_id?: string | null,
+          security_id?: string | null,
+          ticker_symbol?: string | null | null,
+          name?: string | null | null,
+          institution_price?: number | null | null,
+          institution_price_as_of?: string | null | null,
+          institution_value?: number | null | null,
+          quantity?: number | null | null,
+          vested_quantity?: number | null | null,
+          vested_value?: number | null | null,
+          iso_currency_code?: string | null | null,
+          unofficial_currency_code?: string | null | null,
+          tax_lots?: {
+            institution_lot_id?: string | null | null,
+            original_purchase_datetime?: string | null | null,
+            quantity?: number | null | null,
+            purchase_price?: number | null | null,
+            cost_basis?: number | null | null,
+            current_value?: number | null | null,
+            position_type?: string | null | null
+          }[] | null
+        }[] | null,
+        securities?: {
+          security_id?: string | null,
+          name?: string | null | null,
+          ticker_symbol?: string | null | null,
+          type?: string | null | null
+        }[] | null,
+        transactions?: {
+          investment_transaction_id?: string | null,
+          account_id?: string | null,
+          security_id?: string | null | null,
+          date?: string | null,
+          name?: string | null | null,
+          quantity?: number | null | null,
+          amount?: number | null | null,
+          price?: number | null | null,
+          fees?: number | null | null,
+          type?: string | null | null,
+          subtype?: string | null | null,
+          iso_currency_code?: string | null | null,
+          unofficial_currency_code?: string | null | null
+        }[] | null
+      } | null | null,
+      owners?: {
+        names?: string[] | null,
+        phone_numbers?: {
+          data?: string | null,
+          primary?: boolean | null,
+          type?: string | null
+        }[] | null,
+        emails?: {
+          data?: string | null,
+          primary?: boolean | null,
+          type?: string | null
+        }[] | null,
+        addresses?: {
+          data?: {
+            city?: string | null | null,
+            region?: string | null | null,
+            street?: string | null | null,
+            postal_code?: string | null | null,
+            country?: string | null | null
+          } | null,
+          primary?: boolean | null
+        }[] | null
+      }[] | null,
+      ownership_type?: string | null | null,
+      historical_balances?: {
+        date?: string | null,
+        current?: number | null,
+        iso_currency_code?: string | null | null,
+        unofficial_currency_code?: string | null | null
+      }[] | null,
+      account_insights?: {
+        risk?: {
+          bank_penalties?: {
+            amount?: number | null | null,
+            iso_currency_code?: string | null | null,
+            unofficial_currency_code?: string | null | null,
+            monthly_average?: {
+              amount?: number | null | null,
+              iso_currency_code?: string | null | null,
+              unofficial_currency_code?: string | null | null
+            } | null | null,
+            category_details?: (
+              {
+                id?: string | null,
+                transactions_count?: number | null | null,
+                amount?: number | null | null,
+                iso_currency_code?: string | null | null,
+                unofficial_currency_code?: string | null | null,
+                monthly_average?: {
+                  amount?: number | null | null,
+                  iso_currency_code?: string | null | null,
+                  unofficial_currency_code?: string | null | null
+                } | null | null
+              } | null
+            )[] | null,
+            transactions_count?: number | null | null,
+            monthly_summaries?: (
+              {
+                start_date?: string | null | null,
+                end_date?: string | null | null,
+                total_amount?: {
+                  amount?: number | null | null,
+                  iso_currency_code?: string | null | null,
+                  unofficial_currency_code?: string | null | null
+                } | null | null
+              } | null
+            )[] | null,
+            days_since_last_occurrence?: number | null | null,
+            percentage_of_income?: number | null | null
+          } | null | null,
+          gambling?: {
+            amount?: number | null | null,
+            iso_currency_code?: string | null | null,
+            unofficial_currency_code?: string | null | null,
+            monthly_average?: {
+              amount?: number | null | null,
+              iso_currency_code?: string | null | null,
+              unofficial_currency_code?: string | null | null
+            } | null | null,
+            top_merchants?: string[] | null,
+            transactions_count?: number | null | null,
+            monthly_summaries?: (
+              {
+                start_date?: string | null | null,
+                end_date?: string | null | null,
+                total_amount?: {
+                  amount?: number | null | null,
+                  iso_currency_code?: string | null | null,
+                  unofficial_currency_code?: string | null | null
+                } | null | null
+              } | null
+            )[] | null,
+            days_since_last_occurrence?: number | null | null,
+            percentage_of_income?: number | null | null
+          } | null | null,
+          loan_disbursements?: {
+            amount?: number | null | null,
+            iso_currency_code?: string | null | null,
+            unofficial_currency_code?: string | null | null,
+            category_details?: (
+              {
+                id?: string | null,
+                transactions_count?: number | null | null,
+                amount?: number | null | null,
+                iso_currency_code?: string | null | null,
+                unofficial_currency_code?: string | null | null,
+                monthly_average?: {
+                  amount?: number | null | null,
+                  iso_currency_code?: string | null | null,
+                  unofficial_currency_code?: string | null | null
+                } | null | null
+              } | null
+            )[] | null,
+            monthly_average?: {
+              amount?: number | null | null,
+              iso_currency_code?: string | null | null,
+              unofficial_currency_code?: string | null | null
+            } | null | null,
+            top_providers?: string[] | null,
+            transactions_count?: number | null | null,
+            monthly_summaries?: (
+              {
+                start_date?: string | null | null,
+                end_date?: string | null | null,
+                total_amount?: {
+                  amount?: number | null | null,
+                  iso_currency_code?: string | null | null,
+                  unofficial_currency_code?: string | null | null
+                } | null | null
+              } | null
+            )[] | null,
+            days_since_last_occurrence?: number | null | null,
+            percentage_of_income?: number | null | null
+          } | null | null,
+          loan_payments?: {
+            amount?: number | null | null,
+            iso_currency_code?: string | null | null,
+            unofficial_currency_code?: string | null | null,
+            monthly_average?: {
+              amount?: number | null | null,
+              iso_currency_code?: string | null | null,
+              unofficial_currency_code?: string | null | null
+            } | null | null,
+            category_details?: (
+              {
+                id?: string | null,
+                transactions_count?: number | null | null,
+                amount?: number | null | null,
+                iso_currency_code?: string | null | null,
+                unofficial_currency_code?: string | null | null,
+                monthly_average?: {
+                  amount?: number | null | null,
+                  iso_currency_code?: string | null | null,
+                  unofficial_currency_code?: string | null | null
+                } | null | null
+              } | null
+            )[] | null,
+            top_providers?: string[] | null,
+            transactions_count?: number | null | null,
+            monthly_summaries?: (
+              {
+                start_date?: string | null | null,
+                end_date?: string | null | null,
+                total_amount?: {
+                  amount?: number | null | null,
+                  iso_currency_code?: string | null | null,
+                  unofficial_currency_code?: string | null | null
+                } | null | null
+              } | null
+            )[] | null,
+            days_since_last_occurrence?: number | null | null,
+            percentage_of_income?: number | null | null
+          } | null | null,
+          negative_balance?: {
+            days_since_last_occurrence?: number | null | null,
+            days_with_negative_balance?: number | null | null,
+            minimum_balance?: {
+              amount?: number | null | null,
+              iso_currency_code?: string | null | null,
+              unofficial_currency_code?: string | null | null
+            } | null | null,
+            occurrences?: (
+              {
+                start_date?: string | null | null,
+                end_date?: string | null | null,
+                minimum_balance?: {
+                  amount?: number | null | null,
+                  iso_currency_code?: string | null | null,
+                  unofficial_currency_code?: string | null | null
+                } | null | null
+              } | null
+            )[] | null
+          } | null | null
+        } | null | null,
+        affordability?: {
+          expenditure?: {
+            cash_flow?: {
+              amount?: number | null | null,
+              iso_currency_code?: string | null | null,
+              unofficial_currency_code?: string | null | null,
+              monthly_average?: {
+                amount?: number | null | null,
+                iso_currency_code?: string | null | null,
+… 248 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  warning_type?: string | null,
+  warning_code?: string | null,
+  cause?: {
+    error_type?: string | null,
+    error_code?: string | null,
+    error_code_reason?: string | null | null,
+    error_message?: string | null,
+    display_message?: string | null | null,
+    request_id?: string | null,
+    causes?: any[] | null,
+    status?: number | null | null,
+    documentation_url?: string | null,
+    suggested_action?: string | null | null,
+    required_account_subtypes?: string[] | null,
+    provided_account_subtypes?: string[] | null,
+    item_id?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pdf.get
+
+`assetReport.pdf.get`
+
+Retrieve a PDF Asset Report.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.assetReport.pdf.get({ asset_report_token: 'assets-sandbox-6f12f5bb-22dd-4855-b918-f47ec439198a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_report_token` | `string` | Yes | A token that can be provided to endpoints such as `/asset_report/get` or `/asset_report/pdf/get` to fetch or update an Asset Report. |
+| `options` | `object` | No | An optional object to filter or add data to `/asset_report/get` results. If provided, must be non-`null`. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  days_to_include?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## refresh
+
+`assetReport.refresh`
+
+Refresh an Asset Report.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.assetReport.refresh({ asset_report_token: 'assets-sandbox-6f12f5bb-22dd-4855-b918-f47ec439198a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_report_token` | `string` | Yes | The `asset_report_token` returned by the original call to `/asset_report/create` |
+| `days_requested` | `number \| null` | No | The maximum number of days of history to include in the Asset Report. Must be an integer. If not specified, the value from the original call to `/asset_report/create` will be used. |
+| `options` | `object` | No | An optional object to filter `/asset_report/refresh` results. If provided, cannot be `null`. If not specified, the `options` from the original call to `/asset_report/create` will be used. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  client_report_id?: string | null,
+  webhook?: string | null,
+  user?: {
+    client_user_id?: string | null,
+    first_name?: string | null,
+    middle_name?: string | null,
+    last_name?: string | null,
+    ssn?: string | null,
+    phone_number?: string | null,
+    email?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_report_id` | `string \| null` | No | A unique ID identifying an Asset Report. Like all Plaid identifiers, this ID is case sensitive. |
+| `asset_report_token` | `string \| null` | No | A token that can be provided to endpoints such as `/asset_report/get` or `/asset_report/pdf/get` to fetch or update an Asset Report. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## remove
+
+`assetReport.remove`
+
+Delete an Asset Report.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.assetReport.remove({ asset_report_token: 'assets-sandbox-6f12f5bb-22dd-4855-b918-f47ec439198a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_report_token` | `string` | Yes | A token that can be provided to endpoints such as `/asset_report/get` or `/asset_report/pdf/get` to fetch or update an Asset Report. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `removed` | `boolean \| null` | No | `true` if the Asset Report was successfully removed. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+

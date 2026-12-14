@@ -1,0 +1,419 @@
+---
+title: "Fleetio API: Faults"
+sidebarTitle: "Faults"
+description: "Fleetio API reference for Faults: 5 `fleetio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fleetio API reference](/plugins/fleetio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`faults.create`
+
+Create a new Fault Record. If you need to create many Faults at once, use the Bulk API to avoid Rate Limiting errors.
+
+**Risk:** `write`
+
+```ts
+await corsair.fleetio.api.faults.create({ code: 'example', vehicle_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vehicle_id` | `number` | Yes | — |
+| `code` | `string` | Yes | The diagnostic trouble code. Must correspond with an existing [Fault Rule](/docs/api/fault-rules). |
+| `count` | `number` | No | The number of times this Fault has occurred. |
+| `description` | `string` | No | A short description about the problem. |
+| `external_id` | `string` | No | An external identifier for the Fault, if applicable. |
+| `last_occurred_at` | `string` | No | The date and time when the Fault last occurred. We recommend using [ISO-8601](/docs/overview/date-formatting) formatted dates to avoid ambiguity. |
+| `name` | `string` | No | The name or label for the Fault. |
+| `status` | `open \| resolved \| ignored` | No | The status of the Fault. |
+| `source` | `string` | No | The source or origin of the Fault. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  account_id?: number | null,
+  vehicle_id?: number | null | null,
+  code?: string | null,
+  count?: number | null | null,
+  description?: string | null | null,
+  external_id?: string | null | null,
+  last_occurred_at?: string | null | null,
+  name?: string | null | null,
+  status?: string | null,
+  source?: string | null | null,
+  vehicle_archived_at?: string | null | null,
+  fault_rule_id?: number | null | null,
+  is_sample?: boolean | null,
+  idempotency_key?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`faults.delete`
+
+Delete a Fault Record.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.fleetio.api.faults.delete({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`faults.get`
+
+Retrieve the details of a Fault Record.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.faults.get({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  account_id?: number | null,
+  vehicle_id?: number | null | null,
+  code?: string | null,
+  count?: number | null | null,
+  description?: string | null | null,
+  external_id?: string | null | null,
+  last_occurred_at?: string | null | null,
+  name?: string | null | null,
+  status?: string | null,
+  source?: string | null | null,
+  vehicle_archived_at?: string | null | null,
+  fault_rule_id?: number | null | null,
+  is_sample?: boolean | null,
+  idempotency_key?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`faults.list`
+
+Returns a list of the Faults recorded for all vehicles in your account. Pass next_cursor as start_cursor to continue paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.faults.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_cursor` | `string` | No | The start cursor for Keyset pagination. |
+| `per_page` | `number` | No | The number of records per page to return. |
+| `filter` | `object` | No | The fields, operations, and values to filter the records by. |
+| `sort` | `object` | No | The fields and direction to sort the results by. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  name?: {
+    like: string
+  } | {
+    eq: string
+  },
+  external_id?: {
+    eq: string
+  },
+  fault_rule_id?: {
+    eq: string
+  },
+  vehicle_id?: {
+    eq: string
+  },
+  status_id?: {
+    include: string | string[]
+  },
+  code?: {
+    eq: string
+  },
+  last_occurred_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  created_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  updated_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  id?: asc | desc,
+  last_occurred_at?: asc | desc,
+  created_at?: asc | desc,
+  updated_at?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  start_cursor?: string | null | null,
+  next_cursor?: string | null | null,
+  per_page?: number | null,
+  estimated_remaining_count?: number | null,
+  filtered_by?: (
+    {
+      name?: {
+        like?: string | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      external_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      fault_rule_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      vehicle_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      status?: {
+        include?: string | string[] | null
+      } | null
+    } | {
+      code?: {
+        eq?: string | null
+      } | null
+    } | {
+      last_occurred_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      created_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      updated_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    }
+  )[] | null,
+  sorted_by?: (
+    {
+      updated_at?: string | null
+    } | {
+      last_occurred_at?: string | null
+    } | {
+      created_at?: string | null
+    } | {
+      id?: string | null
+    }
+  )[] | null,
+  records?: {
+    id?: number | null,
+    account_id?: number | null,
+    vehicle_id?: number | null | null,
+    code?: string | null,
+    count?: number | null | null,
+    description?: string | null | null,
+    external_id?: string | null | null,
+    last_occurred_at?: string | null | null,
+    name?: string | null | null,
+    status?: string | null,
+    source?: string | null | null,
+    vehicle_archived_at?: string | null | null,
+    fault_rule_id?: number | null | null,
+    is_sample?: boolean | null,
+    idempotency_key?: string | null | null,
+    vehicle?: {
+      id?: number | null,
+      name?: string | null,
+      color?: string | null | null,
+      license_plate?: string | null | null,
+      vin?: string | null | null,
+      year?: string | null | null,
+      make?: string | null | null,
+      model?: string | null | null,
+      trim?: string | null | null,
+      registration_expiration_month?: number | null | null,
+      registration_state?: string | null | null,
+      default_image_url_small?: string | null | null,
+      primary_asset_value?: string | null | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`faults.update`
+
+Update a Fault Record.
+
+**Risk:** `write`
+
+```ts
+await corsair.fleetio.api.faults.update({ id: '42', vehicle_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+| `vehicle_id` | `number` | No | — |
+| `code` | `string` | No | The diagnostic trouble code. Must correspond with an existing [Fault Rule](/docs/api/fault-rules). |
+| `count` | `number` | No | The number of times this Fault has occurred. |
+| `description` | `string` | No | A short description about the problem. |
+| `external_id` | `string` | No | An external identifier for the Fault, if applicable. |
+| `last_occurred_at` | `string` | No | The date and time when the Fault last occurred. We recommend using [ISO-8601](/docs/overview/date-formatting) formatted dates to avoid ambiguity. |
+| `name` | `string` | No | The name or label for the Fault. |
+| `status` | `open \| resolved \| ignored` | No | The status of the Fault. |
+| `source` | `string` | No | The source or origin of the Fault. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---

@@ -1,0 +1,297 @@
+---
+title: "Adyen API: Stored Payment Methods"
+sidebarTitle: "Stored Payment Methods"
+description: "Adyen API reference for Stored Payment Methods: 3 `adyen.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Adyen API reference](/plugins/adyen/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`storedPaymentMethods.create`
+
+Create a token to store payment details.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adyen.api.storedPaymentMethods.create({
+	merchantAccount: 'YOUR_MERCHANT_ACCOUNT',
+	paymentMethod: {},
+	recurringProcessingModel: 'CardOnFile',
+	shopperReference: 'shopper-reference-LZfdWZ',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | A unique identifier for the message with a maximum of 64 characters (we recommend a UUID). |
+| `merchantAccount` | `string` | Yes | The merchant account identifier, with which you want to process the transaction. |
+| `opi` | `object` | No | — |
+| `paymentMethod` | `object` | Yes | — |
+| `recurringProcessingModel` | `CardOnFile \| Subscription \| UnscheduledCardOnFile` | Yes | Defines a recurring payment type. Required when creating a token to store payment details. Allowed values: * `Subscription` – A transaction for a fixed or variable amount, which follows a fixed schedule. * `CardOnFile` – With a card-on-file (CoF) transaction, card details are stored to enable one-click or omnichannel journeys, or simply to streamline the checkout process. Any subscription not following a fixed schedule is also considered a card-on-file transaction. * `UnscheduledCardOnFile` – An unscheduled card-on-file (UCoF) transaction is a transaction that occurs on a non-fixed schedule and/or have variable amounts. For example, automatic top-ups when a cardholder's balance drops below a certain amount. |
+| `shopperEmail` | `string` | No | The shopper's email address. We recommend that you provide this data, as it is used in velocity fraud checks. |
+| `shopperIP` | `string` | No | The IP address of a shopper. |
+| `shopperReference` | `string` | Yes | A unique identifier for the shopper (for example, user ID or account ID). |
+
+<AccordionGroup>
+<Accordion title="opi full type">
+
+```text
+{
+  includeIssuerId?: boolean,
+  includeTransToken?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="paymentMethod full type">
+
+```text
+{
+  brand?: string,
+  cvc?: string,
+  encryptedCard?: string,
+  encryptedCardNumber?: string,
+  encryptedExpiryMonth?: string,
+  encryptedExpiryYear?: string,
+  encryptedSecurityCode?: string,
+  expiryMonth?: string,
+  expiryYear?: string,
+  holderName?: string,
+  number?: string,
+  type?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alias` | `string \| null` | No | The alias of the credit card number. Applies only to recurring contracts storing credit card details |
+| `aliasType` | `string \| null` | No | The alias type of the credit card number. Applies only to recurring contracts storing credit card details. |
+| `billingAddress` | `object \| null` | No | — |
+| `brand` | `string \| null` | No | The brand of the card. |
+| `cardBin` | `string \| null` | No | The bank identification number (BIN) of the card. |
+| `createdAt` | `string \| null` | No | The date when the recurring details were created. |
+| `expiryMonth` | `string \| null` | No | The month the card expires. |
+| `expiryYear` | `string \| null` | No | The last two digits of the year the card expires. For example, **22** for the year 2022. |
+| `externalResponseCode` | `string \| null` | No | The response code returned by an external system (for example after a provisioning operation). |
+| `externalTokenReference` | `string \| null` | No | The token reference of a linked token in an external system (for example a network token reference). |
+| `firstPspReference` | `string \| null` | No | The PSP reference of the first payment that created this recurring detail. |
+| `holderName` | `string \| null` | No | The unique payment method code. |
+| `iban` | `string \| null` | No | The IBAN of the bank account. |
+| `id` | `string \| null` | No | A unique identifier of this stored payment method. |
+| `issuerName` | `string \| null` | No | The name of the issuer of token or card. |
+| `lastFour` | `string \| null` | No | The last four digits of the PAN. |
+| `mandate` | `object \| null` | No | — |
+| `name` | `string \| null` | No | The display name of the stored payment method. |
+| `networkTxReference` | `string \| null` | No | Returned in the response if you are not tokenizing with Adyen and are using the Merchant-initiated transactions (MIT) framework from Mastercard or Visa. This contains either the Mastercard Trace ID or the Visa Transaction ID. |
+| `opi` | `object \| null` | No | — |
+| `ownerName` | `string \| null` | No | The name of the bank account holder. |
+| `shopperEmail` | `string \| null` | No | The shopper’s email address. |
+| `shopperReference` | `string \| null` | No | Your reference to uniquely identify this shopper, for example user ID or account ID. The value is case-sensitive and must be at least three characters. &gt; Your reference must not include personally identifiable information (PII) such as name or email address. |
+| `supportedRecurringProcessingModels` | `string[] \| null` | No | Defines a recurring payment type. Allowed values: * `Subscription` – A transaction for a fixed or variable amount, which follows a fixed schedule. * `CardOnFile` – With a card-on-file (CoF) transaction, card details are stored to enable one-click or omnichannel journeys, or simply to streamline the checkout process. Any subscription not following a fixed schedule is also considered a card-on-file transaction. * `UnscheduledCardOnFile` – An unscheduled card-on-file (UCoF) transaction is a transaction that occurs on a non-fixed schedule and/or have variable amounts. For example, automatic top-ups when a cardholder's balance drops below a certain amount. |
+| `type` | `string \| null` | No | The type of payment method. |
+
+<AccordionGroup>
+<Accordion title="billingAddress full type">
+
+```text
+{
+  city?: string | null,
+  country?: string | null,
+  houseNumberOrName?: string | null,
+  postalCode?: string | null,
+  stateOrProvince?: string | null,
+  street?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mandate full type">
+
+```text
+{
+  accountIdType?: string | null,
+  amount?: string | null,
+  amountRule?: string | null,
+  billingAttemptsRule?: string | null,
+  billingDay?: string | null,
+  count?: string | null,
+  currency?: string | null,
+  endsAt?: string | null,
+  frequency?: string | null,
+  mandateId?: string | null,
+  maskedAccountId?: string | null,
+  minAmount?: string | null,
+  previousMandateId?: string | null,
+  providerId?: string | null,
+  purposeCode?: string | null,
+  recurringAmount?: string | null,
+  recurringStatement?: string | null,
+  remarks?: string | null,
+  retryPolicy?: string | null,
+  startsAt?: string | null,
+  status?: string | null,
+  txVariant?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="opi full type">
+
+```text
+{
+  issuerId?: string | null,
+  transToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`storedPaymentMethods.delete`
+
+Delete a token for stored payment details.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.adyen.api.storedPaymentMethods.delete({ storedPaymentMethodId: 'M5N7TQ4TG5PFWR50', shopperReference: 'shopper-reference-LZfdWZ', merchantAccount: 'YOUR_MERCHANT_ACCOUNT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storedPaymentMethodId` | `string` | Yes | The unique identifier of the token. |
+| `shopperReference` | `string` | Yes | Your reference to uniquely identify this shopper, for example user ID or account ID. Minimum length: 3 characters. &gt; Your reference must not include personally identifiable information (PII), for example name or email address. |
+| `merchantAccount` | `string` | Yes | Your merchant account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Adyen accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`storedPaymentMethods.list`
+
+Get tokens for stored payment details.
+
+**Risk:** `read`
+
+```ts
+await corsair.adyen.api.storedPaymentMethods.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shopperReference` | `string` | No | Your reference to uniquely identify this shopper, for example user ID or account ID. Minimum length: 3 characters. &gt; Your reference must not include personally identifiable information (PII), for example name or email address. |
+| `merchantAccount` | `string` | No | Your merchant account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchantAccount` | `string \| null` | No | Your merchant account. |
+| `shopperReference` | `string \| null` | No | Your reference to uniquely identify this shopper, for example user ID or account ID. Minimum length: 3 characters. &gt; Your reference must not include personally identifiable information (PII), for example name or email address. |
+| `storedPaymentMethods` | `object[] \| null` | No | List of all stored payment methods. |
+
+<AccordionGroup>
+<Accordion title="storedPaymentMethods full type">
+
+```text
+{
+  alias?: string | null,
+  aliasType?: string | null,
+  billingAddress?: {
+    city?: string | null,
+    country?: string | null,
+    houseNumberOrName?: string | null,
+    postalCode?: string | null,
+    stateOrProvince?: string | null,
+    street?: string | null
+  } | null,
+  brand?: string | null,
+  cardBin?: string | null,
+  createdAt?: string | null,
+  expiryMonth?: string | null,
+  expiryYear?: string | null,
+  externalResponseCode?: string | null,
+  externalTokenReference?: string | null,
+  firstPspReference?: string | null,
+  holderName?: string | null,
+  iban?: string | null,
+  id?: string | null,
+  issuerName?: string | null,
+  lastFour?: string | null,
+  mandate?: {
+    accountIdType?: string | null,
+    amount?: string | null,
+    amountRule?: string | null,
+    billingAttemptsRule?: string | null,
+    billingDay?: string | null,
+    count?: string | null,
+    currency?: string | null,
+    endsAt?: string | null,
+    frequency?: string | null,
+    mandateId?: string | null,
+    maskedAccountId?: string | null,
+    minAmount?: string | null,
+    previousMandateId?: string | null,
+    providerId?: string | null,
+    purposeCode?: string | null,
+    recurringAmount?: string | null,
+    recurringStatement?: string | null,
+    remarks?: string | null,
+    retryPolicy?: string | null,
+    startsAt?: string | null,
+    status?: string | null,
+    txVariant?: string | null
+  } | null,
+  name?: string | null,
+  networkTxReference?: string | null,
+  opi?: {
+    issuerId?: string | null,
+    transToken?: string | null
+  } | null,
+  ownerName?: string | null,
+  shopperEmail?: string | null,
+  shopperReference?: string | null,
+  supportedRecurringProcessingModels?: string[] | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

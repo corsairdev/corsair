@@ -1,0 +1,53 @@
+---
+title: "Linear API: Rate Limit Status"
+sidebarTitle: "Rate Limit Status"
+description: "Linear API reference for Rate Limit Status: 1 `linear.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Linear API reference](/plugins/linear/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`rateLimitStatus.get`
+
+Returns the quota state recorded for this GraphQL request, including both request count and query complexity. This query also consumes quota. Use remainingAmount with period and allowedAmount to pace requests: quota refills gradually, and reset is not a single instant when an exhausted fixed window is cleared.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.rateLimitStatus.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string \| null` | No | Identifier of the credential or caller whose quota is used. Null when no limit identifier was assigned. |
+| `kind` | `string \| null` | No | How the rate limit was selected: OAuth app, API key, Access key, JWT, Custom, or Default. |
+| `limits` | `object[] \| null` | No | The current state of each rate limit type, including remaining quota and reset timing. |
+
+<AccordionGroup>
+<Accordion title="limits full type">
+
+```text
+{
+  allowedAmount?: number | null,
+  period?: number | null,
+  remainingAmount?: number | null,
+  requestedAmount?: number | null,
+  reset?: number | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

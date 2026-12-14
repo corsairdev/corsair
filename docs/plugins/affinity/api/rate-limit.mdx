@@ -1,0 +1,62 @@
+---
+title: "Affinity API: Rate Limit"
+sidebarTitle: "Rate Limit"
+description: "Affinity API reference for Rate Limit: 1 `affinity.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Affinity API reference](/plugins/affinity/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`rateLimit.get`
+
+(Beta) Returns the current rate limit usage for the authenticated caller. `orgPerMonth` is included only for callers that have a monthly quota; it is absent for callers that don't have one.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.rateLimit.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callerPerMinute` | `object \| null` | No | A rate limit window with current usage and reset time. Each window tracks requests made within a specific time period (e.g., per minute or per month). The four fields are always present together and represent the same metrics tracked in x-ratelimit-* response headers. |
+| `orgPerMonth` | `object \| null` | No | A rate limit window with current usage and reset time. Each window tracks requests made within a specific time period (e.g., per minute or per month). The four fields are always present together and represent the same metrics tracked in x-ratelimit-* response headers. |
+
+<AccordionGroup>
+<Accordion title="callerPerMinute full type">
+
+```text
+{
+  limit?: number | null,
+  remaining?: number | null,
+  reset?: number | null,
+  used?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="orgPerMonth full type">
+
+```text
+{
+  limit?: number | null,
+  remaining?: number | null,
+  reset?: number | null,
+  used?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

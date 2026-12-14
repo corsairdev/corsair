@@ -1,0 +1,214 @@
+---
+title: "Egnyte API: Links"
+sidebarTitle: "Links"
+description: "Egnyte API reference for Links: 4 `egnyte.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Egnyte API reference](/plugins/egnyte/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`links.create`
+
+Create a link (POST /pubapi/v1/links).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.egnyte.api.links.create({ path: 'Shared/Documents', type: 'file' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Absolute path to the target file or folder. |
+| `type` | `file \| folder \| upload` | Yes | Type of link: `file`, `folder`, or `upload`. |
+| `accessibility` | `anyone \| password \| domain \| recipients` | No | Who can access the link. |
+| `useDefaultSettings` | `boolean` | No | If true, uses domain-level defaults for accessibility. |
+| `send_email` | `boolean` | No | If true, Egnyte sends the link via email to recipients. |
+| `recipients` | `string[]` | No | Array of email addresses (required if send_email is true). |
+| `message` | `string` | No | Personal message for link email. |
+| `copy_me` | `boolean` | No | If true, sends a copy of the link email to the creator. |
+| `notify` | `boolean` | No | Whether to send notifications to the creator when the link is accessed. |
+| `link_to_current` | `boolean` | No | If true, link always refers to the current version of the file. |
+| `expiry_date` | `string` | No | Link expiration date in YYYY-MM-DD format. |
+| `expiry_clicks` | `number` | No | Number of clicks before link expires (1-10). |
+| `add_file_name` | `boolean` | No | If true, appends the filename to the link URL. |
+| `password` | `string` | No | Password for password-protected links. |
+| `protection` | `string` | No | Set to PREVIEW for preview-only link, or NONE for standard. |
+| `folder_per_recipient` | `boolean` | No | If true, each recipient's uploads are placed in a separate folder. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | — |
+| `path` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `accessibility` | `string \| null` | No | — |
+| `notify` | `boolean \| null` | No | — |
+| `link_to_current` | `boolean \| null` | No | — |
+| `creation_date` | `string \| null` | No | — |
+| `created_by` | `string \| null` | No | — |
+| `expiry_date` | `string \| null` | No | — |
+| `expiry_clicks` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  recipients?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`links.delete`
+
+Delete a link (DELETE /pubapi/v1/links/&#123;linkId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.egnyte.api.links.delete({ linkId: 'owTMm8H8Sg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkId` | `string` | Yes | The unique identifier of the link. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`links.get`
+
+Get link details (GET /pubapi/v1/links/&#123;linkId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.links.get({ linkId: 'owTMm8H8Sg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkId` | `string` | Yes | The unique identifier of the link. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique link identifier |
+| `url` | `string \| null` | No | Full URL of the link |
+| `path` | `string \| null` | No | Absolute path of the target file or folder |
+| `type` | `string \| null` | No | Link type |
+| `accessibility` | `string \| null` | No | Access level |
+| `protection` | `string \| null` | No | PREVIEW for preview-only links, otherwise NONE |
+| `recipients` | `string[] \| null` | No | — |
+| `notify` | `boolean \| null` | No | — |
+| `link_to_current` | `boolean \| null` | No | — |
+| `creation_date` | `string \| null` | No | ISO-8601 timestamp of link creation |
+| `created_by` | `string \| null` | No | Username of the link creator |
+| `resource_id` | `string \| null` | No | Group ID (file links) or folder ID (folder/upload links) |
+| `expiry_clicks` | `number \| null` | No | Number of clicks remaining before expiration |
+| `expiry_date` | `string \| null` | No | ISO-8601 timestamp of expiration |
+| `last_accessed` | `string \| null` | No | ISO-8601 timestamp of last access |
+
+
+
+---
+
+## list
+
+`links.list`
+
+List links (v2) (GET /pubapi/v2/links).
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.links.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | No | — |
+| `username` | `string` | No | — |
+| `created_before` | `string` | No | — |
+| `created_after` | `string` | No | — |
+| `type` | `file \| folder` | No | — |
+| `accessibility` | `anyone \| password \| domain \| recipients` | No | — |
+| `offset` | `number` | No | — |
+| `count` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | Array of link objects with full details |
+| `count` | `number \| null` | No | Number of links returned |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  path?: string | null,
+  type?: string | null,
+  accessibility?: string | null,
+  protection?: string | null,
+  recipients?: string[] | null,
+  notify?: boolean | null,
+  link_to_current?: boolean | null,
+  creation_date?: string | null,
+  created_by?: string | null,
+  resource_id?: string | null,
+  expiry_clicks?: number | null,
+  expiry_date?: string | null,
+  last_accessed?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

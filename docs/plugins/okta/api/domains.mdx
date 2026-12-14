@@ -1,0 +1,595 @@
+---
+title: "Okta API: Domains"
+sidebarTitle: "Domains"
+description: "Okta API reference for Domains: 7 `okta.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Okta API reference](/plugins/okta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## certificate.upsert
+
+`domains.certificate.upsert`
+
+Upsert the custom domain's certificate.
+
+**Risk:** `write`
+
+```ts
+await corsair.okta.api.domains.certificate.upsert({
+	domainId: 'OmWNeywfTzElSLOBMZsL',
+	certificate: '<PEM-encoded certificate>',
+	certificateChain: '<PEM-encoded certificate chain>',
+	privateKey: '<PEM-encoded private key for your domain>',
+	type: 'PEM',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domainId` | `string` | Yes | `id` of the Domain |
+| `certificate` | `string` | Yes | Certificate content |
+| `certificateChain` | `string` | Yes | Certificate chain |
+| `privateKey` | `string` | Yes | Certificate private key |
+| `type` | `PEM` | Yes | Certificate type |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Okta accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`domains.create`
+
+Create a custom domain.
+
+**Risk:** `write`
+
+```ts
+await corsair.okta.api.domains.create({ certificateSourceType: 'MANUAL', domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `certificateSourceType` | `MANUAL \| OKTA_MANAGED` | Yes | Certificate source type that indicates whether the certificate is provided by the user or Okta. |
+| `domain` | `string` | Yes | Custom domain name &gt; **Note:** You can't use the reserved `drapp.{yourOrgSubDomain}.okta.com` domain. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string \| null` | No | The ID number of the brand |
+| `certificateSourceType` | `string \| null` | No | Certificate source type that indicates whether the certificate is provided by the user or Okta. |
+| `dnsRecords` | `object[] \| null` | No | — |
+| `domain` | `string \| null` | No | Custom domain name |
+| `id` | `string \| null` | No | Unique ID of the domain |
+| `publicCertificate` | `object \| null` | No | Certificate metadata for the domain |
+| `validationStatus` | `string \| null` | No | Status of the domain |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dnsRecords full type">
+
+```text
+{
+  expiration?: string | null,
+  fqdn?: string | null,
+  recordType?: string | null,
+  values?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="publicCertificate full type">
+
+```text
+{
+  expiration?: string | null,
+  fingerprint?: string | null,
+  subject?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  brand?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  certificate?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  verify?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`domains.delete`
+
+Delete a custom domain.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.okta.api.domains.delete({ domainId: 'OmWNeywfTzElSLOBMZsL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domainId` | `string` | Yes | `id` of the Domain |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Okta accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`domains.get`
+
+Retrieve a custom domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.domains.get({ domainId: 'OmWNeywfTzElSLOBMZsL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domainId` | `string` | Yes | `id` of the Domain |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string \| null` | No | The ID number of the brand |
+| `certificateSourceType` | `string \| null` | No | Certificate source type that indicates whether the certificate is provided by the user or Okta. |
+| `dnsRecords` | `object[] \| null` | No | — |
+| `domain` | `string \| null` | No | Custom domain name |
+| `id` | `string \| null` | No | Unique ID of the domain |
+| `publicCertificate` | `object \| null` | No | Certificate metadata for the domain |
+| `validationStatus` | `string \| null` | No | Status of the domain |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dnsRecords full type">
+
+```text
+{
+  expiration?: string | null,
+  fqdn?: string | null,
+  recordType?: string | null,
+  values?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="publicCertificate full type">
+
+```text
+{
+  expiration?: string | null,
+  fingerprint?: string | null,
+  subject?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  brand?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  certificate?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  verify?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`domains.list`
+
+List all custom domains.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.domains.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domains` | `object[] \| null` | No | Each element of the array defines an individual domain |
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+{
+  brandId?: string | null,
+  certificateSourceType?: string | null,
+  dnsRecords?: {
+    expiration?: string | null,
+    fqdn?: string | null,
+    recordType?: string | null,
+    values?: string[] | null
+  }[] | null,
+  domain?: string | null,
+  id?: string | null,
+  publicCertificate?: {
+    expiration?: string | null,
+    fingerprint?: string | null,
+    subject?: string | null
+  } | null,
+  validationStatus?: string | null,
+  _links?: {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    brand?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    certificate?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    verify?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`domains.replace`
+
+Replace a custom domain's brand.
+
+**Risk:** `write`
+
+```ts
+await corsair.okta.api.domains.replace({ domainId: 'OmWNeywfTzElSLOBMZsL', brandId: 'bnd100iSrkcN6aR680g1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domainId` | `string` | Yes | `id` of the Domain |
+| `brandId` | `string` | Yes | The `id` of the brand used to replace the existing brand. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string \| null` | No | The ID number of the brand |
+| `certificateSourceType` | `string \| null` | No | Certificate source type that indicates whether the certificate is provided by the user or Okta. |
+| `dnsRecords` | `object[] \| null` | No | — |
+| `domain` | `string \| null` | No | Custom domain name |
+| `id` | `string \| null` | No | Unique ID of the domain |
+| `publicCertificate` | `object \| null` | No | Certificate metadata for the domain |
+| `validationStatus` | `string \| null` | No | Status of the domain |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dnsRecords full type">
+
+```text
+{
+  expiration?: string | null,
+  fqdn?: string | null,
+  recordType?: string | null,
+  values?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="publicCertificate full type">
+
+```text
+{
+  expiration?: string | null,
+  fingerprint?: string | null,
+  subject?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  brand?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  certificate?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  verify?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verify
+
+`domains.verify`
+
+Verify a custom domain.
+
+**Risk:** `write`
+
+```ts
+await corsair.okta.api.domains.verify({ domainId: 'OmWNeywfTzElSLOBMZsL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domainId` | `string` | Yes | `id` of the Domain |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string \| null` | No | The ID number of the brand |
+| `certificateSourceType` | `string \| null` | No | Certificate source type that indicates whether the certificate is provided by the user or Okta. |
+| `dnsRecords` | `object[] \| null` | No | — |
+| `domain` | `string \| null` | No | Custom domain name |
+| `id` | `string \| null` | No | Unique ID of the domain |
+| `publicCertificate` | `object \| null` | No | Certificate metadata for the domain |
+| `validationStatus` | `string \| null` | No | Status of the domain |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dnsRecords full type">
+
+```text
+{
+  expiration?: string | null,
+  fqdn?: string | null,
+  recordType?: string | null,
+  values?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="publicCertificate full type">
+
+```text
+{
+  expiration?: string | null,
+  fingerprint?: string | null,
+  subject?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  brand?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  certificate?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  verify?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

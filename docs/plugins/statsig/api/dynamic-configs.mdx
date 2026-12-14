@@ -1,0 +1,3874 @@
+---
+title: "Statsig API: Dynamic Configs"
+sidebarTitle: "Dynamic Configs"
+description: "Statsig API reference for Dynamic Configs: 24 `statsig.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Statsig API reference](/plugins/statsig/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`dynamicConfigs.archive`
+
+Archive Dynamic Config.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.dynamicConfigs.archive({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `forceArchive` | `boolean` | No | — |
+| `archiveReason` | `string` | No | The reason for archiving the gate |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  idType?: string | null,
+  description?: string | null,
+  lastModifierID?: string | null | null,
+  lastModifiedTime?: number | null | null,
+  lastModifierEmail?: string | null | null,
+  lastModifierName?: string | null | null,
+  creatorID?: string | null | null,
+  createdTime?: number | null,
+  creatorName?: string | null | null,
+  creatorEmail?: string | null | null,
+  tags?: string[] | null,
+  targetApps?: string | string[] | null,
+  holdoutIDs?: string[] | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  version?: number | null,
+  isEnabled?: boolean | null,
+  rules?: {
+    name?: string | null,
+    passPercentage?: number | null,
+    conditions?: {
+      targetValue?: string[] | number[] | string | number | null | null,
+      operator?: string | null,
+      field?: string | null | null,
+      customID?: string | null | null,
+      type?: string | null
+    }[] | null,
+    environments?: string[] | null | null,
+    id?: string | null,
+    baseID?: string | null,
+    returnValue?: Record<string, any> | null,
+    completedAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    pendingAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    safeguard?: {
+      alertAction?: string | null,
+      guardrailAlerts?: string[] | null,
+      toplineAlerts?: string[] | null | null,
+      toplineEvaluationPeriodInMs?: number | null | number | null,
+      manualEvaluationRenewalTimeInMs?: number | null | null
+    } | null | null,
+    returnValueJson5?: string | null,
+    variants?: {
+      id?: string | null,
+      name?: string | null,
+      passPercentage?: number | null,
+      returnValue?: Record<string, any> | null,
+      returnValueJson5?: string | null
+    }[] | null
+  }[] | null,
+  defaultValue?: Record<string, any> | null,
+  defaultValueJson5?: string | null,
+  owner?: {
+    ownerID?: string | null,
+    ownerType?: string | null,
+    ownerName?: string | null,
+    ownerEmail?: string | null
+  } | null | null,
+  schema?: string | null | null,
+  schemaJson5?: string | null | null,
+  releasePipelineID?: string | null | null,
+  isTemplate?: boolean | null,
+  status?: string | null,
+  checksPerHour?: number | null | null,
+  permalink?: string | null,
+  type?: string | null,
+  typeReason?: string | null,
+  isPermanent?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`dynamicConfigs.create`
+
+Create Dynamic Config.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.dynamicConfigs.create({ name: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The dynamic config display name |
+| `isEnabled` | `boolean` | No | Is the dynamic config enabled |
+| `description` | `string` | No | — |
+| `rules` | `object[]` | No | An array of Rule objects |
+| `defaultValue` | `Record<string, any>` | No | The fallback JSON object when no rules are triggered |
+| `defaultValueJson5` | `string` | No | Can include comments. If provided with defaultValue, must parse to the same JSON |
+| `idType` | `string` | No | The type of ID which the dynamic config is based on. |
+| `tags` | `string[]` | No | The list of tag names attached to the dynamic config |
+| `creatorID` | `string \| null` | No | — |
+| `owner` | `object \| null` | No | Schema for owner data including ID, type, name. |
+| `creatorEmail` | `string \| null` | No | — |
+| `schema` | `string \| null` | No | A schema using JSON Schema Draft 2020-12 to enforce return values of this dynamic config's rules. |
+| `schemaJson5` | `string \| null` | No | `schema` except with Json5 comments. Optional and should parse to same json as `schema`. |
+| `targetApps` | `string \| string[]` | No | — |
+| `team` | `string \| null` | No | The team name associated with the dynamic config, Enterprise only. |
+| `teamID` | `string \| null` | No | The team ID associated with the dynamic config, Enterprise only. |
+| `releasePipelineID` | `string \| null` | No | The release pipeline ID associated with the dynamic config |
+| `id` | `string` | No | The dynamic config name ID |
+| `isTemplate` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  name: string,
+  passPercentage?: number,
+  conditions: {
+    targetValue?: string[] | number[] | string | number | null,
+    operator?: any | none | any_case_sensitive | none_case_sensitive | str_contains_any | str_contains_none | gt | lt | lte | gte | version_gt | version_lt | version_gte | version_lte | version_eq | after | before | on | is_null | is_not_null | str_matches | encoded_any | array_contains_any | array_contains_none | array_contains_all | not_array_contains_all,
+    field?: string | null,
+    customID?: string | null,
+    type: app_version | browser_name | browser_version | country | custom_field | email | environment_tier | fails_gate | fails_segment | ip_address | locale | os_name | os_version | passes_gate | passes_segment | public | time | unit_id | user_id | user_agent | url | javascript | device_model | target_app | experiment_group
+  }[],
+  environments?: string[] | null,
+  id?: string,
+  baseID?: string,
+  returnValue?: Record<string, any>,
+  returnValueJson5?: string,
+  variants?: {
+    id?: string,
+    name: string,
+    passPercentage: number,
+    returnValue?: Record<string, any>,
+    returnValueJson5?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  ownerID?: string,
+  ownerType?: string,
+  ownerName?: string,
+  ownerEmail?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  idType?: string | null,
+  description?: string | null,
+  lastModifierID?: string | null | null,
+  lastModifiedTime?: number | null | null,
+  lastModifierEmail?: string | null | null,
+  lastModifierName?: string | null | null,
+  creatorID?: string | null | null,
+  createdTime?: number | null,
+  creatorName?: string | null | null,
+  creatorEmail?: string | null | null,
+  tags?: string[] | null,
+  targetApps?: string | string[] | null,
+  holdoutIDs?: string[] | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  version?: number | null,
+  isEnabled?: boolean | null,
+  rules?: {
+    name?: string | null,
+    passPercentage?: number | null,
+    conditions?: {
+      targetValue?: string[] | number[] | string | number | null | null,
+      operator?: string | null,
+      field?: string | null | null,
+      customID?: string | null | null,
+      type?: string | null
+    }[] | null,
+    environments?: string[] | null | null,
+    id?: string | null,
+    baseID?: string | null,
+    returnValue?: Record<string, any> | null,
+    completedAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    pendingAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    safeguard?: {
+      alertAction?: string | null,
+      guardrailAlerts?: string[] | null,
+      toplineAlerts?: string[] | null | null,
+      toplineEvaluationPeriodInMs?: number | null | number | null,
+      manualEvaluationRenewalTimeInMs?: number | null | null
+    } | null | null,
+    returnValueJson5?: string | null,
+    variants?: {
+      id?: string | null,
+      name?: string | null,
+      passPercentage?: number | null,
+      returnValue?: Record<string, any> | null,
+      returnValueJson5?: string | null
+    }[] | null
+  }[] | null,
+  defaultValue?: Record<string, any> | null,
+  defaultValueJson5?: string | null,
+  owner?: {
+    ownerID?: string | null,
+    ownerType?: string | null,
+    ownerName?: string | null,
+    ownerEmail?: string | null
+  } | null | null,
+  schema?: string | null | null,
+  schemaJson5?: string | null | null,
+  releasePipelineID?: string | null | null,
+  isTemplate?: boolean | null,
+  status?: string | null,
+  checksPerHour?: number | null | null,
+  permalink?: string | null,
+  type?: string | null,
+  typeReason?: string | null,
+  isPermanent?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`dynamicConfigs.delete`
+
+Delete Dynamic Config.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.statsig.api.dynamicConfigs.delete({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: string | null
+} | {
+  message?: string | null,
+  data?: {
+    review_id?: string | null,
+    status?: string | null,
+    type?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## disable
+
+`dynamicConfigs.disable`
+
+Disable Dynamic Config.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.dynamicConfigs.disable({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  idType?: string | null,
+  description?: string | null,
+  lastModifierID?: string | null | null,
+  lastModifiedTime?: number | null | null,
+  lastModifierEmail?: string | null | null,
+  lastModifierName?: string | null | null,
+  creatorID?: string | null | null,
+  createdTime?: number | null,
+  creatorName?: string | null | null,
+  creatorEmail?: string | null | null,
+  tags?: string[] | null,
+  targetApps?: string | string[] | null,
+  holdoutIDs?: string[] | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  version?: number | null,
+  isEnabled?: boolean | null,
+  rules?: {
+    name?: string | null,
+    passPercentage?: number | null,
+    conditions?: {
+      targetValue?: string[] | number[] | string | number | null | null,
+      operator?: string | null,
+      field?: string | null | null,
+      customID?: string | null | null,
+      type?: string | null
+    }[] | null,
+    environments?: string[] | null | null,
+    id?: string | null,
+    baseID?: string | null,
+    returnValue?: Record<string, any> | null,
+    completedAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    pendingAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    safeguard?: {
+      alertAction?: string | null,
+      guardrailAlerts?: string[] | null,
+      toplineAlerts?: string[] | null | null,
+      toplineEvaluationPeriodInMs?: number | null | number | null,
+      manualEvaluationRenewalTimeInMs?: number | null | null
+    } | null | null,
+    returnValueJson5?: string | null,
+    variants?: {
+      id?: string | null,
+      name?: string | null,
+      passPercentage?: number | null,
+      returnValue?: Record<string, any> | null,
+      returnValueJson5?: string | null
+    }[] | null
+  }[] | null,
+  defaultValue?: Record<string, any> | null,
+  defaultValueJson5?: string | null,
+  owner?: {
+    ownerID?: string | null,
+    ownerType?: string | null,
+    ownerName?: string | null,
+    ownerEmail?: string | null
+  } | null | null,
+  schema?: string | null | null,
+  schemaJson5?: string | null | null,
+  releasePipelineID?: string | null | null,
+  isTemplate?: boolean | null,
+  status?: string | null,
+  checksPerHour?: number | null | null,
+  permalink?: string | null,
+  type?: string | null,
+  typeReason?: string | null,
+  isPermanent?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## eligibleReviewers.get
+
+`dynamicConfigs.eligibleReviewers.get`
+
+Get Eligible Reviewers.
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.dynamicConfigs.eligibleReviewers.get({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  everyone_eligible?: boolean | null,
+  users?: {
+    id?: string | null,
+    email?: string | null,
+    name?: string | null
+  }[] | null,
+  groups?: {
+    id?: string | null,
+    name?: string | null,
+    user_ids?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enable
+
+`dynamicConfigs.enable`
+
+Enable Dynamic Config.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.dynamicConfigs.enable({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  idType?: string | null,
+  description?: string | null,
+  lastModifierID?: string | null | null,
+  lastModifiedTime?: number | null | null,
+  lastModifierEmail?: string | null | null,
+  lastModifierName?: string | null | null,
+  creatorID?: string | null | null,
+  createdTime?: number | null,
+  creatorName?: string | null | null,
+  creatorEmail?: string | null | null,
+  tags?: string[] | null,
+  targetApps?: string | string[] | null,
+  holdoutIDs?: string[] | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  version?: number | null,
+  isEnabled?: boolean | null,
+  rules?: {
+    name?: string | null,
+    passPercentage?: number | null,
+    conditions?: {
+      targetValue?: string[] | number[] | string | number | null | null,
+      operator?: string | null,
+      field?: string | null | null,
+      customID?: string | null | null,
+      type?: string | null
+    }[] | null,
+    environments?: string[] | null | null,
+    id?: string | null,
+    baseID?: string | null,
+    returnValue?: Record<string, any> | null,
+    completedAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    pendingAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    safeguard?: {
+      alertAction?: string | null,
+      guardrailAlerts?: string[] | null,
+      toplineAlerts?: string[] | null | null,
+      toplineEvaluationPeriodInMs?: number | null | number | null,
+      manualEvaluationRenewalTimeInMs?: number | null | null
+    } | null | null,
+    returnValueJson5?: string | null,
+    variants?: {
+      id?: string | null,
+      name?: string | null,
+      passPercentage?: number | null,
+      returnValue?: Record<string, any> | null,
+      returnValueJson5?: string | null
+    }[] | null
+  }[] | null,
+  defaultValue?: Record<string, any> | null,
+  defaultValueJson5?: string | null,
+  owner?: {
+    ownerID?: string | null,
+    ownerType?: string | null,
+    ownerName?: string | null,
+    ownerEmail?: string | null
+  } | null | null,
+  schema?: string | null | null,
+  schemaJson5?: string | null | null,
+  releasePipelineID?: string | null | null,
+  isTemplate?: boolean | null,
+  status?: string | null,
+  checksPerHour?: number | null | null,
+  permalink?: string | null,
+  type?: string | null,
+  typeReason?: string | null,
+  isPermanent?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`dynamicConfigs.get`
+
+Get Dynamic Config (GET /console/v1/dynamic_configs/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.dynamicConfigs.get({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  idType?: string | null,
+  description?: string | null,
+  lastModifierID?: string | null | null,
+  lastModifiedTime?: number | null | null,
+  lastModifierEmail?: string | null | null,
+  lastModifierName?: string | null | null,
+  creatorID?: string | null | null,
+  createdTime?: number | null,
+  creatorName?: string | null | null,
+  creatorEmail?: string | null | null,
+  tags?: string[] | null,
+  targetApps?: string | string[] | null,
+  holdoutIDs?: string[] | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  version?: number | null,
+  isEnabled?: boolean | null,
+  rules?: {
+    name?: string | null,
+    passPercentage?: number | null,
+    conditions?: {
+      targetValue?: string[] | number[] | string | number | null | null,
+      operator?: string | null,
+      field?: string | null | null,
+      customID?: string | null | null,
+      type?: string | null
+    }[] | null,
+    environments?: string[] | null | null,
+    id?: string | null,
+    baseID?: string | null,
+    returnValue?: Record<string, any> | null,
+    completedAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    pendingAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    safeguard?: {
+      alertAction?: string | null,
+      guardrailAlerts?: string[] | null,
+      toplineAlerts?: string[] | null | null,
+      toplineEvaluationPeriodInMs?: number | null | number | null,
+      manualEvaluationRenewalTimeInMs?: number | null | null
+    } | null | null,
+    returnValueJson5?: string | null,
+    variants?: {
+      id?: string | null,
+      name?: string | null,
+      passPercentage?: number | null,
+      returnValue?: Record<string, any> | null,
+      returnValueJson5?: string | null
+    }[] | null
+  }[] | null,
+  defaultValue?: Record<string, any> | null,
+  defaultValueJson5?: string | null,
+  owner?: {
+    ownerID?: string | null,
+    ownerType?: string | null,
+    ownerName?: string | null,
+    ownerEmail?: string | null
+  } | null | null,
+  schema?: string | null | null,
+  schemaJson5?: string | null | null,
+  releasePipelineID?: string | null | null,
+  isTemplate?: boolean | null,
+  status?: string | null,
+  checksPerHour?: number | null | null,
+  permalink?: string | null,
+  type?: string | null,
+  typeReason?: string | null,
+  isPermanent?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`dynamicConfigs.list`
+
+List Dynamic Configs.
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.dynamicConfigs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `releasePipelineID` | `string \| null` | No | The release pipeline ID associated with the dynamic config |
+| `teamID` | `string` | No | Filter by team ID |
+| `targetAppID` | `string` | No | Filter by target app ID |
+| `type` | `TEMPORARY \| PERMANENT \| STALE` | No | Filter by lifecycle type (TEMPORARY, PERMANENT, or STALE). Results depend on the nightly stale detection batch job having run. |
+| `typeReason` | `NONE \| STALE_PROBABLY_DEAD_CHECK \| STALE_NO_RULES \| STALE_PROBABLY_FORGOTTEN \| STALE_PROBABLY_LAUNCHED \| STALE_PROBABLY_UNLAUNCHED` | No | Filter by stale classification reason. Results depend on the nightly stale detection batch job having run. |
+| `creatorName` | `string \| null` | No | Name of the creator. |
+| `creatorID` | `string \| null` | No | ID of the user who created the entity. |
+| `tags` | `string \| string[]` | No | Filter by tags |
+| `limit` | `string \| number` | No | Results per page |
+| `page` | `string \| number` | No | Page number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `pagination` | `object \| null` | No | Pagination metadata for checking if there is next page for example. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  itemsPerPage?: number | null,
+  pageNumber?: number | null,
+  nextPage?: string | null | null,
+  previousPage?: string | null | null,
+  totalItems?: number | null,
+  all?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  idType?: string | null,
+  description?: string | null,
+  lastModifierID?: string | null | null,
+  lastModifiedTime?: number | null | null,
+  lastModifierEmail?: string | null | null,
+  lastModifierName?: string | null | null,
+  creatorID?: string | null | null,
+  createdTime?: number | null,
+  creatorName?: string | null | null,
+  creatorEmail?: string | null | null,
+  tags?: string[] | null,
+  targetApps?: string | string[] | null,
+  holdoutIDs?: string[] | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  version?: number | null,
+  isEnabled?: boolean | null,
+  rules?: {
+    name?: string | null,
+    passPercentage?: number | null,
+    conditions?: {
+      targetValue?: string[] | number[] | string | number | null | null,
+      operator?: string | null,
+      field?: string | null | null,
+      customID?: string | null | null,
+      type?: string | null
+    }[] | null,
+    environments?: string[] | null | null,
+    id?: string | null,
+    baseID?: string | null,
+    returnValue?: Record<string, any> | null,
+    completedAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    pendingAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    safeguard?: {
+      alertAction?: string | null,
+      guardrailAlerts?: string[] | null,
+      toplineAlerts?: string[] | null | null,
+      toplineEvaluationPeriodInMs?: number | null | number | null,
+      manualEvaluationRenewalTimeInMs?: number | null | null
+    } | null | null,
+    returnValueJson5?: string | null,
+    variants?: {
+      id?: string | null,
+      name?: string | null,
+      passPercentage?: number | null,
+      returnValue?: Record<string, any> | null,
+      returnValueJson5?: string | null
+    }[] | null
+  }[] | null,
+  defaultValue?: Record<string, any> | null,
+  defaultValueJson5?: string | null,
+  owner?: {
+    ownerID?: string | null,
+    ownerType?: string | null,
+    ownerName?: string | null,
+    ownerEmail?: string | null
+  } | null | null,
+  schema?: string | null | null,
+  schemaJson5?: string | null | null,
+  releasePipelineID?: string | null | null,
+  isTemplate?: boolean | null,
+  status?: string | null,
+  checksPerHour?: number | null | null,
+  permalink?: string | null,
+  type?: string | null,
+  typeReason?: string | null,
+  isPermanent?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`dynamicConfigs.replace`
+
+Fully Update Dynamic Config.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.dynamicConfigs.replace({
+	id: 'checkout_redesign',
+	isEnabled: true,
+	description: 'Controls the checkout redesign.',
+	rules: [{
+		name: 'checkout_redesign',
+		conditions: [{ type: 'app_version' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `dryRun` | `boolean` | No | Skips persisting updates to the entity (used to validate that inputs are correct) |
+| `name` | `string` | No | Optional name for the configuration. |
+| `isEnabled` | `boolean` | Yes | Is the dynamic config enabled |
+| `description` | `string` | Yes | A brief summary of what the dynamic config is being used for |
+| `rules` | `object[]` | Yes | An array of Rule objects |
+| `defaultValue` | `Record<string, any>` | No | The fallback JSON object when no rules are triggered |
+| `defaultValueJson5` | `string` | No | Can include comments. If provided with defaultValue, must parse to the same JSON |
+| `idType` | `string` | No | The type of ID which the dynamic config is based on. |
+| `tags` | `string[]` | No | The list of tag names attached to the dynamic config |
+| `creatorID` | `string \| null` | No | — |
+| `owner` | `object \| null` | No | Schema for owner data including ID, type, name. |
+| `creatorEmail` | `string \| null` | No | — |
+| `schema` | `string \| null` | No | A schema using JSON Schema Draft 2020-12 to enforce return values of this dynamic config's rules. |
+| `schemaJson5` | `string \| null` | No | `schema` except with Json5 comments. Optional and should parse to same json as `schema`. |
+| `targetApps` | `string \| string[]` | No | — |
+| `team` | `string \| null` | No | The team name associated with the dynamic config, Enterprise only. |
+| `teamID` | `string \| null` | No | The team ID associated with the dynamic config, Enterprise only. |
+| `releasePipelineID` | `string \| null` | No | The release pipeline ID associated with the dynamic config |
+| `type` | `PERMANENT \| TEMPORARY` | No | Set to PERMANENT to mark this config as long-lived, or TEMPORARY to unmark it. Only honored on the update endpoints; this field is ignored when creating a config. |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  name: string,
+  passPercentage?: number,
+  conditions: {
+    targetValue?: string[] | number[] | string | number | null,
+    operator?: any | none | any_case_sensitive | none_case_sensitive | str_contains_any | str_contains_none | gt | lt | lte | gte | version_gt | version_lt | version_gte | version_lte | version_eq | after | before | on | is_null | is_not_null | str_matches | encoded_any | array_contains_any | array_contains_none | array_contains_all | not_array_contains_all,
+    field?: string | null,
+    customID?: string | null,
+    type: app_version | browser_name | browser_version | country | custom_field | email | environment_tier | fails_gate | fails_segment | ip_address | locale | os_name | os_version | passes_gate | passes_segment | public | time | unit_id | user_id | user_agent | url | javascript | device_model | target_app | experiment_group
+  }[],
+  environments?: string[] | null,
+  id?: string,
+  baseID?: string,
+  returnValue?: Record<string, any>,
+  returnValueJson5?: string,
+  variants?: {
+    id?: string,
+    name: string,
+    passPercentage: number,
+    returnValue?: Record<string, any>,
+    returnValueJson5?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  ownerID?: string,
+  ownerType?: string,
+  ownerName?: string,
+  ownerEmail?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  idType?: string | null,
+  description?: string | null,
+  lastModifierID?: string | null | null,
+  lastModifiedTime?: number | null | null,
+  lastModifierEmail?: string | null | null,
+  lastModifierName?: string | null | null,
+  creatorID?: string | null | null,
+  createdTime?: number | null,
+  creatorName?: string | null | null,
+  creatorEmail?: string | null | null,
+  tags?: string[] | null,
+  targetApps?: string | string[] | null,
+  holdoutIDs?: string[] | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  version?: number | null,
+  isEnabled?: boolean | null,
+  rules?: {
+    name?: string | null,
+    passPercentage?: number | null,
+    conditions?: {
+      targetValue?: string[] | number[] | string | number | null | null,
+      operator?: string | null,
+      field?: string | null | null,
+      customID?: string | null | null,
+      type?: string | null
+    }[] | null,
+    environments?: string[] | null | null,
+    id?: string | null,
+    baseID?: string | null,
+    returnValue?: Record<string, any> | null,
+    completedAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    pendingAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    safeguard?: {
+      alertAction?: string | null,
+      guardrailAlerts?: string[] | null,
+      toplineAlerts?: string[] | null | null,
+      toplineEvaluationPeriodInMs?: number | null | number | null,
+      manualEvaluationRenewalTimeInMs?: number | null | null
+    } | null | null,
+    returnValueJson5?: string | null,
+    variants?: {
+      id?: string | null,
+      name?: string | null,
+      passPercentage?: number | null,
+      returnValue?: Record<string, any> | null,
+      returnValueJson5?: string | null
+    }[] | null
+  }[] | null,
+  defaultValue?: Record<string, any> | null,
+  defaultValueJson5?: string | null,
+  owner?: {
+    ownerID?: string | null,
+    ownerType?: string | null,
+    ownerName?: string | null,
+    ownerEmail?: string | null
+  } | null | null,
+  schema?: string | null | null,
+  schemaJson5?: string | null | null,
+  releasePipelineID?: string | null | null,
+  isTemplate?: boolean | null,
+  status?: string | null,
+  checksPerHour?: number | null | null,
+  permalink?: string | null,
+  type?: string | null,
+  typeReason?: string | null,
+  isPermanent?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reviews.create
+
+`dynamicConfigs.reviews.create`
+
+Create Dynamic Config Review.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.dynamicConfigs.reviews.create({
+	id: 'checkout_redesign',
+	description: 'Controls the checkout redesign.',
+	change: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `description` | `string` | Yes | Human-readable description of the proposed change. |
+| `reviewer_ids` | `string[]` | No | User IDs to request review from. |
+| `reviewer_group_ids` | `string[]` | No | Reviewer group IDs to request review from. |
+| `change` | `object` | Yes | The proposed change. Provide exactly one change slot: the content bundle (`rules` and/or `default_value`), one verb/metadata field, or `restore`. |
+
+<AccordionGroup>
+<Accordion title="change full type">
+
+```text
+{
+  rules?: {
+    name: string,
+    passPercentage?: number,
+    conditions: {
+      targetValue?: string[] | number[] | string | number | null,
+      operator?: any | none | any_case_sensitive | none_case_sensitive | str_contains_any | str_contains_none | gt | lt | lte | gte | version_gt | version_lt | version_gte | version_lte | version_eq | after | before | on | is_null | is_not_null | str_matches | encoded_any | array_contains_any | array_contains_none | array_contains_all | not_array_contains_all,
+      field?: string | null,
+      customID?: string | null,
+      type: app_version | browser_name | browser_version | country | custom_field | email | environment_tier | fails_gate | fails_segment | ip_address | locale | os_name | os_version | passes_gate | passes_segment | public | time | unit_id | user_id | user_agent | url | javascript | device_model | target_app | experiment_group
+    }[],
+    environments?: string[] | null,
+    id?: string,
+    baseID?: string,
+    returnValue?: Record<string, any>,
+    returnValueJson5?: string,
+    variants?: {
+      id?: string,
+      name: string,
+      passPercentage: number,
+      returnValue?: Record<string, any>,
+      returnValueJson5?: string
+    }[]
+  }[],
+  default_value?: Record<string, any>,
+  is_enabled?: boolean,
+  is_archived?: boolean,
+  delete?: true,
+  resalt?: true,
+  disable_reviews_locally?: true,
+  restore?: {
+    snapshot_id: string
+  },
+  release_pipeline_id?: string | null,
+  id_type?: string,
+  allow_self_approval?: boolean,
+  target_app_ids?: string[],
+  allowed_reviewers?: {
+    user_ids?: string[],
+    group_ids?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  review_id?: string | null,
+  status?: string | null,
+  type?: string | null,
+  author?: {
+    id?: string | null,
+    email?: string | null | null
+  } | null,
+  reviewers?: {
+    id?: string | null,
+    kind?: string | null
+  }[] | null,
+  description?: string | null,
+  created_at?: string | null,
+  content?: {
+    type?: string | null,
+    current?: {
+      rules?: {
+        name?: string | null,
+        passPercentage?: number | null,
+        conditions?: {
+          targetValue?: string[] | number[] | string | number | null | null,
+          operator?: string | null,
+          field?: string | null | null,
+          customID?: string | null | null,
+          type?: string | null
+        }[] | null,
+        environments?: string[] | null | null,
+        id?: string | null,
+        baseID?: string | null,
+        returnValue?: Record<string, any> | null,
+        completedAutomatedRollouts?: {
+          time?: number | null,
+          passPercent?: number | null,
+          phaseDurationMs?: number | null
+        }[] | null,
+        pendingAutomatedRollouts?: {
+          time?: number | null,
+          passPercent?: number | null,
+          phaseDurationMs?: number | null
+        }[] | null,
+        safeguard?: {
+          alertAction?: string | null,
+          guardrailAlerts?: string[] | null,
+          toplineAlerts?: string[] | null | null,
+          toplineEvaluationPeriodInMs?: number | null | number | null,
+          manualEvaluationRenewalTimeInMs?: number | null | null
+        } | null | null,
+        returnValueJson5?: string | null,
+        variants?: {
+          id?: string | null,
+          name?: string | null,
+          passPercentage?: number | null,
+          returnValue?: Record<string, any> | null,
+          returnValueJson5?: string | null
+        }[] | null
+      }[] | null,
+      is_enabled?: boolean | null,
+      default_value?: any | null,
+      is_launched?: boolean | null,
+      launched_payload?: any | null,
+      default_value_gradual_rollout?: {
+        id?: string | null,
+        target_value?: any | null,
+        percentage_pass?: number | null,
+        salt?: string | null,
+        rollouts?: {
+          time?: number | null,
+          pass_percent?: number | null,
+          is_complete?: boolean | null
+        }[] | null | null
+      } | null | null,
+      salt?: string | null,
+      description?: string | null,
+      show_dev_rules?: boolean | null,
+      show_staging_rules?: boolean | null,
+      subscribers?: {
+        type?: string | null,
+        id?: string | null
+      }[] | null,
+      analytics_enabled?: boolean | null,
+      scheduled_reload?: {
+        hour?: number | null | null,
+        days?: number[] | null | null,
+        reload_type?: string | null,
+        turbo_mode?: boolean | null | null
+      } | null,
+      is_archived?: boolean | null,
+      id_type?: string | null,
+      secondary_id_type?: string | null | null,
+      identity_resolution_source_id?: string | null | null,
+      target_app_ids?: string[] | null,
+      owners?: {
+        owner_id?: string | null,
+        owner_type?: string | null
+      }[] | null,
+      team_id?: string | null | null,
+      allow_self_approval?: boolean | null,
+      release_pipeline_id?: string | null | null,
+      allowed_reviewers?: {
+        user_ids?: string[] | null,
+        group_ids?: string[] | null
+      } | null,
+      schema?: string | null | null,
+      monitoring_metrics?: {
+        name?: string | null,
+        type?: string | null
+      }[] | null,
+      monitoring_metric_tags?: {
+        id?: string | null
+      }[] | null,
+      real_time_metrics?: {
+        name?: string | null,
+        type?: string | null
+      }[] | null,
+      overrides?: {
+        id_overrides?: {
+          ids?: string[] | null,
+          groupID?: string | null,
+          environment?: string | null | null,
+          unitID?: string | null | null
+        }[] | null,
+        custom_id_overrides?: {
+          ids?: string[] | null,
+          groupID?: string | null,
+          environment?: string | null | null,
+          unitID?: string | null | null
+        }[] | null
+      } | null
+    } | null,
+    proposed?: {
+      rules?: {
+        name?: string | null,
+        passPercentage?: number | null,
+        conditions?: {
+          targetValue?: string[] | number[] | string | number | null | null,
+          operator?: string | null,
+          field?: string | null | null,
+          customID?: string | null | null,
+          type?: string | null
+        }[] | null,
+        environments?: string[] | null | null,
+        id?: string | null,
+        baseID?: string | null,
+        returnValue?: Record<string, any> | null,
+        completedAutomatedRollouts?: {
+          time?: number | null,
+          passPercent?: number | null,
+          phaseDurationMs?: number | null
+        }[] | null,
+        pendingAutomatedRollouts?: {
+          time?: number | null,
+          passPercent?: number | null,
+          phaseDurationMs?: number | null
+        }[] | null,
+        safeguard?: {
+          alertAction?: string | null,
+          guardrailAlerts?: string[] | null,
+          toplineAlerts?: string[] | null | null,
+          toplineEvaluationPeriodInMs?: number | null | number | null,
+          manualEvaluationRenewalTimeInMs?: number | null | null
+        } | null | null,
+        returnValueJson5?: string | null,
+        variants?: {
+          id?: string | null,
+          name?: string | null,
+          passPercentage?: number | null,
+          returnValue?: Record<string, any> | null,
+          returnValueJson5?: string | null
+        }[] | null
+      }[] | null,
+      is_enabled?: boolean | null,
+      default_value?: any | null,
+      is_launched?: boolean | null,
+      launched_payload?: any | null,
+      default_value_gradual_rollout?: {
+        id?: string | null,
+        target_value?: any | null,
+        percentage_pass?: number | null,
+        salt?: string | null,
+        rollouts?: {
+          time?: number | null,
+          pass_percent?: number | null,
+          is_complete?: boolean | null
+        }[] | null | null
+      } | null | null,
+      salt?: string | null,
+      description?: string | null,
+      show_dev_rules?: boolean | null,
+      show_staging_rules?: boolean | null,
+      subscribers?: {
+        type?: string | null,
+        id?: string | null
+      }[] | null,
+      analytics_enabled?: boolean | null,
+      scheduled_reload?: {
+        hour?: number | null | null,
+        days?: number[] | null | null,
+        reload_type?: string | null,
+        turbo_mode?: boolean | null | null
+      } | null,
+      is_archived?: boolean | null,
+      id_type?: string | null,
+      secondary_id_type?: string | null | null,
+      identity_resolution_source_id?: string | null | null,
+      target_app_ids?: string[] | null,
+      owners?: {
+        owner_id?: string | null,
+        owner_type?: string | null
+      }[] | null,
+      team_id?: string | null | null,
+      allow_self_approval?: boolean | null,
+      release_pipeline_id?: string | null | null,
+      allowed_reviewers?: {
+        user_ids?: string[] | null,
+        group_ids?: string[] | null
+      } | null,
+      schema?: string | null | null,
+      monitoring_metrics?: {
+        name?: string | null,
+        type?: string | null
+      }[] | null,
+      monitoring_metric_tags?: {
+        id?: string | null
+      }[] | null,
+      real_time_metrics?: {
+        name?: string | null,
+        type?: string | null
+      }[] | null,
+      overrides?: {
+        id_overrides?: {
+          ids?: string[] | null,
+          groupID?: string | null,
+          environment?: string | null | null,
+          unitID?: string | null | null
+        }[] | null,
+        custom_id_overrides?: {
+          ids?: string[] | null,
+          groupID?: string | null,
+          environment?: string | null | null,
+          unitID?: string | null | null
+        }[] | null
+      } | null
+    } | null,
+    unavailable_reason?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reviews.delete
+
+`dynamicConfigs.reviews.delete`
+
+Cancel Dynamic Config Review.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.statsig.api.dynamicConfigs.reviews.delete({ id: 'checkout_redesign', reviewID: 'review_01HXYZ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `reviewID` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## reviews.get
+
+`dynamicConfigs.reviews.get`
+
+Get Dynamic Config Review.
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.dynamicConfigs.reviews.get({ id: 'checkout_redesign', reviewID: 'review_01HXYZ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `reviewID` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  review_id?: string | null,
+  status?: string | null,
+  type?: string | null,
+  author?: {
+    id?: string | null,
+    email?: string | null | null
+  } | null,
+  reviewers?: {
+    id?: string | null,
+    kind?: string | null
+  }[] | null,
+  description?: string | null,
+  created_at?: string | null,
+  content?: {
+    type?: string | null,
+    current?: {
+      rules?: {
+        name?: string | null,
+        passPercentage?: number | null,
+        conditions?: {
+          targetValue?: string[] | number[] | string | number | null | null,
+          operator?: string | null,
+          field?: string | null | null,
+          customID?: string | null | null,
+          type?: string | null
+        }[] | null,
+        environments?: string[] | null | null,
+        id?: string | null,
+        baseID?: string | null,
+        returnValue?: Record<string, any> | null,
+        completedAutomatedRollouts?: {
+          time?: number | null,
+          passPercent?: number | null,
+          phaseDurationMs?: number | null
+        }[] | null,
+        pendingAutomatedRollouts?: {
+          time?: number | null,
+          passPercent?: number | null,
+          phaseDurationMs?: number | null
+        }[] | null,
+        safeguard?: {
+          alertAction?: string | null,
+          guardrailAlerts?: string[] | null,
+          toplineAlerts?: string[] | null | null,
+          toplineEvaluationPeriodInMs?: number | null | number | null,
+          manualEvaluationRenewalTimeInMs?: number | null | null
+        } | null | null,
+        returnValueJson5?: string | null,
+        variants?: {
+          id?: string | null,
+          name?: string | null,
+          passPercentage?: number | null,
+          returnValue?: Record<string, any> | null,
+          returnValueJson5?: string | null
+        }[] | null
+      }[] | null,
+      is_enabled?: boolean | null,
+      default_value?: any | null,
+      is_launched?: boolean | null,
+      launched_payload?: any | null,
+      default_value_gradual_rollout?: {
+        id?: string | null,
+        target_value?: any | null,
+        percentage_pass?: number | null,
+        salt?: string | null,
+        rollouts?: {
+          time?: number | null,
+          pass_percent?: number | null,
+          is_complete?: boolean | null
+        }[] | null | null
+      } | null | null,
+      salt?: string | null,
+      description?: string | null,
+      show_dev_rules?: boolean | null,
+      show_staging_rules?: boolean | null,
+      subscribers?: {
+        type?: string | null,
+        id?: string | null
+      }[] | null,
+      analytics_enabled?: boolean | null,
+      scheduled_reload?: {
+        hour?: number | null | null,
+        days?: number[] | null | null,
+        reload_type?: string | null,
+        turbo_mode?: boolean | null | null
+      } | null,
+      is_archived?: boolean | null,
+      id_type?: string | null,
+      secondary_id_type?: string | null | null,
+      identity_resolution_source_id?: string | null | null,
+      target_app_ids?: string[] | null,
+      owners?: {
+        owner_id?: string | null,
+        owner_type?: string | null
+      }[] | null,
+      team_id?: string | null | null,
+      allow_self_approval?: boolean | null,
+      release_pipeline_id?: string | null | null,
+      allowed_reviewers?: {
+        user_ids?: string[] | null,
+        group_ids?: string[] | null
+      } | null,
+      schema?: string | null | null,
+      monitoring_metrics?: {
+        name?: string | null,
+        type?: string | null
+      }[] | null,
+      monitoring_metric_tags?: {
+        id?: string | null
+      }[] | null,
+      real_time_metrics?: {
+        name?: string | null,
+        type?: string | null
+      }[] | null,
+      overrides?: {
+        id_overrides?: {
+          ids?: string[] | null,
+          groupID?: string | null,
+          environment?: string | null | null,
+          unitID?: string | null | null
+        }[] | null,
+        custom_id_overrides?: {
+          ids?: string[] | null,
+          groupID?: string | null,
+          environment?: string | null | null,
+          unitID?: string | null | null
+        }[] | null
+      } | null
+    } | null,
+    proposed?: {
+      rules?: {
+        name?: string | null,
+        passPercentage?: number | null,
+        conditions?: {
+          targetValue?: string[] | number[] | string | number | null | null,
+          operator?: string | null,
+          field?: string | null | null,
+          customID?: string | null | null,
+          type?: string | null
+        }[] | null,
+        environments?: string[] | null | null,
+        id?: string | null,
+        baseID?: string | null,
+        returnValue?: Record<string, any> | null,
+        completedAutomatedRollouts?: {
+          time?: number | null,
+          passPercent?: number | null,
+          phaseDurationMs?: number | null
+        }[] | null,
+        pendingAutomatedRollouts?: {
+          time?: number | null,
+          passPercent?: number | null,
+          phaseDurationMs?: number | null
+        }[] | null,
+        safeguard?: {
+          alertAction?: string | null,
+          guardrailAlerts?: string[] | null,
+          toplineAlerts?: string[] | null | null,
+          toplineEvaluationPeriodInMs?: number | null | number | null,
+          manualEvaluationRenewalTimeInMs?: number | null | null
+        } | null | null,
+        returnValueJson5?: string | null,
+        variants?: {
+          id?: string | null,
+          name?: string | null,
+          passPercentage?: number | null,
+          returnValue?: Record<string, any> | null,
+          returnValueJson5?: string | null
+        }[] | null
+      }[] | null,
+      is_enabled?: boolean | null,
+      default_value?: any | null,
+      is_launched?: boolean | null,
+      launched_payload?: any | null,
+      default_value_gradual_rollout?: {
+        id?: string | null,
+        target_value?: any | null,
+        percentage_pass?: number | null,
+        salt?: string | null,
+        rollouts?: {
+          time?: number | null,
+          pass_percent?: number | null,
+          is_complete?: boolean | null
+        }[] | null | null
+      } | null | null,
+      salt?: string | null,
+      description?: string | null,
+      show_dev_rules?: boolean | null,
+      show_staging_rules?: boolean | null,
+      subscribers?: {
+        type?: string | null,
+        id?: string | null
+      }[] | null,
+      analytics_enabled?: boolean | null,
+      scheduled_reload?: {
+        hour?: number | null | null,
+        days?: number[] | null | null,
+        reload_type?: string | null,
+        turbo_mode?: boolean | null | null
+      } | null,
+      is_archived?: boolean | null,
+      id_type?: string | null,
+      secondary_id_type?: string | null | null,
+      identity_resolution_source_id?: string | null | null,
+      target_app_ids?: string[] | null,
+      owners?: {
+        owner_id?: string | null,
+        owner_type?: string | null
+      }[] | null,
+      team_id?: string | null | null,
+      allow_self_approval?: boolean | null,
+      release_pipeline_id?: string | null | null,
+      allowed_reviewers?: {
+        user_ids?: string[] | null,
+        group_ids?: string[] | null
+      } | null,
+      schema?: string | null | null,
+      monitoring_metrics?: {
+        name?: string | null,
+        type?: string | null
+      }[] | null,
+      monitoring_metric_tags?: {
+        id?: string | null
+      }[] | null,
+      real_time_metrics?: {
+        name?: string | null,
+        type?: string | null
+      }[] | null,
+      overrides?: {
+        id_overrides?: {
+          ids?: string[] | null,
+          groupID?: string | null,
+          environment?: string | null | null,
+          unitID?: string | null | null
+        }[] | null,
+        custom_id_overrides?: {
+          ids?: string[] | null,
+          groupID?: string | null,
+          environment?: string | null | null,
+          unitID?: string | null | null
+        }[] | null
+      } | null
+    } | null,
+    unavailable_reason?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reviews.list
+
+`dynamicConfigs.reviews.list`
+
+List Dynamic Config Reviews.
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.dynamicConfigs.reviews.list({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `limit` | `string \| number` | No | Results per page |
+| `page` | `string \| number` | No | Page number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `pagination` | `object \| null` | No | Pagination metadata for checking if there is next page for example. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  itemsPerPage?: number | null,
+  pageNumber?: number | null,
+  nextPage?: string | null | null,
+  previousPage?: string | null | null,
+  totalItems?: number | null,
+  all?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  review_id?: string | null,
+  status?: string | null,
+  type?: string | null,
+  author?: {
+    id?: string | null,
+    email?: string | null | null
+  } | null,
+  reviewers?: {
+    id?: string | null,
+    kind?: string | null
+  }[] | null,
+  description?: string | null,
+  created_at?: string | null,
+  content?: {
+    type?: string | null,
+    current?: {
+      rules?: {
+        name?: string | null,
+        passPercentage?: number | null,
+        conditions?: {
+          targetValue?: string[] | number[] | string | number | null | null,
+          operator?: string | null,
+          field?: string | null | null,
+          customID?: string | null | null,
+          type?: string | null
+        }[] | null,
+        environments?: string[] | null | null,
+        id?: string | null,
+        baseID?: string | null,
+        returnValue?: Record<string, any> | null,
+        completedAutomatedRollouts?: {
+          time?: number | null,
+          passPercent?: number | null,
+          phaseDurationMs?: number | null
+        }[] | null,
+        pendingAutomatedRollouts?: {
+          time?: number | null,
+          passPercent?: number | null,
+          phaseDurationMs?: number | null
+        }[] | null,
+        safeguard?: {
+          alertAction?: string | null,
+          guardrailAlerts?: string[] | null,
+          toplineAlerts?: string[] | null | null,
+          toplineEvaluationPeriodInMs?: number | null | number | null,
+          manualEvaluationRenewalTimeInMs?: number | null | null
+        } | null | null,
+        returnValueJson5?: string | null,
+        variants?: {
+          id?: string | null,
+          name?: string | null,
+          passPercentage?: number | null,
+          returnValue?: Record<string, any> | null,
+          returnValueJson5?: string | null
+        }[] | null
+      }[] | null,
+      is_enabled?: boolean | null,
+      default_value?: any | null,
+      is_launched?: boolean | null,
+      launched_payload?: any | null,
+      default_value_gradual_rollout?: {
+        id?: string | null,
+        target_value?: any | null,
+        percentage_pass?: number | null,
+        salt?: string | null,
+        rollouts?: {
+          time?: number | null,
+          pass_percent?: number | null,
+          is_complete?: boolean | null
+        }[] | null | null
+      } | null | null,
+      salt?: string | null,
+      description?: string | null,
+      show_dev_rules?: boolean | null,
+      show_staging_rules?: boolean | null,
+      subscribers?: {
+        type?: string | null,
+        id?: string | null
+      }[] | null,
+      analytics_enabled?: boolean | null,
+      scheduled_reload?: {
+        hour?: number | null | null,
+        days?: number[] | null | null,
+        reload_type?: string | null,
+        turbo_mode?: boolean | null | null
+      } | null,
+      is_archived?: boolean | null,
+      id_type?: string | null,
+      secondary_id_type?: string | null | null,
+      identity_resolution_source_id?: string | null | null,
+      target_app_ids?: string[] | null,
+      owners?: {
+        owner_id?: string | null,
+        owner_type?: string | null
+      }[] | null,
+      team_id?: string | null | null,
+      allow_self_approval?: boolean | null,
+      release_pipeline_id?: string | null | null,
+      allowed_reviewers?: {
+        user_ids?: string[] | null,
+        group_ids?: string[] | null
+      } | null,
+      schema?: string | null | null,
+      monitoring_metrics?: {
+        name?: string | null,
+        type?: string | null
+      }[] | null,
+      monitoring_metric_tags?: {
+        id?: string | null
+      }[] | null,
+      real_time_metrics?: {
+        name?: string | null,
+        type?: string | null
+      }[] | null,
+      overrides?: {
+        id_overrides?: {
+          ids?: string[] | null,
+          groupID?: string | null,
+          environment?: string | null | null,
+          unitID?: string | null | null
+        }[] | null,
+        custom_id_overrides?: {
+          ids?: string[] | null,
+          groupID?: string | null,
+          environment?: string | null | null,
+          unitID?: string | null | null
+        }[] | null
+      } | null
+    } | null,
+    proposed?: {
+      rules?: {
+        name?: string | null,
+        passPercentage?: number | null,
+        conditions?: {
+          targetValue?: string[] | number[] | string | number | null | null,
+          operator?: string | null,
+          field?: string | null | null,
+          customID?: string | null | null,
+          type?: string | null
+        }[] | null,
+        environments?: string[] | null | null,
+        id?: string | null,
+        baseID?: string | null,
+        returnValue?: Record<string, any> | null,
+        completedAutomatedRollouts?: {
+          time?: number | null,
+          passPercent?: number | null,
+          phaseDurationMs?: number | null
+        }[] | null,
+        pendingAutomatedRollouts?: {
+          time?: number | null,
+          passPercent?: number | null,
+          phaseDurationMs?: number | null
+        }[] | null,
+        safeguard?: {
+          alertAction?: string | null,
+          guardrailAlerts?: string[] | null,
+          toplineAlerts?: string[] | null | null,
+          toplineEvaluationPeriodInMs?: number | null | number | null,
+          manualEvaluationRenewalTimeInMs?: number | null | null
+        } | null | null,
+        returnValueJson5?: string | null,
+        variants?: {
+          id?: string | null,
+          name?: string | null,
+          passPercentage?: number | null,
+          returnValue?: Record<string, any> | null,
+          returnValueJson5?: string | null
+        }[] | null
+      }[] | null,
+      is_enabled?: boolean | null,
+      default_value?: any | null,
+      is_launched?: boolean | null,
+      launched_payload?: any | null,
+      default_value_gradual_rollout?: {
+        id?: string | null,
+        target_value?: any | null,
+        percentage_pass?: number | null,
+        salt?: string | null,
+        rollouts?: {
+          time?: number | null,
+          pass_percent?: number | null,
+          is_complete?: boolean | null
+        }[] | null | null
+      } | null | null,
+      salt?: string | null,
+      description?: string | null,
+      show_dev_rules?: boolean | null,
+      show_staging_rules?: boolean | null,
+      subscribers?: {
+        type?: string | null,
+        id?: string | null
+      }[] | null,
+      analytics_enabled?: boolean | null,
+      scheduled_reload?: {
+        hour?: number | null | null,
+        days?: number[] | null | null,
+        reload_type?: string | null,
+        turbo_mode?: boolean | null | null
+      } | null,
+      is_archived?: boolean | null,
+      id_type?: string | null,
+      secondary_id_type?: string | null | null,
+      identity_resolution_source_id?: string | null | null,
+      target_app_ids?: string[] | null,
+      owners?: {
+        owner_id?: string | null,
+        owner_type?: string | null
+      }[] | null,
+      team_id?: string | null | null,
+      allow_self_approval?: boolean | null,
+      release_pipeline_id?: string | null | null,
+      allowed_reviewers?: {
+        user_ids?: string[] | null,
+        group_ids?: string[] | null
+      } | null,
+      schema?: string | null | null,
+      monitoring_metrics?: {
+        name?: string | null,
+        type?: string | null
+      }[] | null,
+      monitoring_metric_tags?: {
+        id?: string | null
+      }[] | null,
+      real_time_metrics?: {
+        name?: string | null,
+        type?: string | null
+      }[] | null,
+      overrides?: {
+        id_overrides?: {
+          ids?: string[] | null,
+          groupID?: string | null,
+          environment?: string | null | null,
+          unitID?: string | null | null
+        }[] | null,
+        custom_id_overrides?: {
+          ids?: string[] | null,
+          groupID?: string | null,
+          environment?: string | null | null,
+          unitID?: string | null | null
+        }[] | null
+      } | null
+    } | null,
+    unavailable_reason?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reviews.replace
+
+`dynamicConfigs.reviews.replace`
+
+Edit Dynamic Config Review.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.dynamicConfigs.reviews.replace({ id: 'checkout_redesign', reviewID: 'review_01HXYZ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `reviewID` | `string` | Yes | — |
+| `description` | `string` | No | Updated human-readable description of the proposed change. |
+| `reviewer_ids` | `string[]` | No | Replacement set of user IDs to request review from. Replaces the existing set. |
+| `reviewer_group_ids` | `string[]` | No | Replacement set of reviewer group IDs to request review from. Replaces the existing set. |
+| `change` | `object` | No | The proposed change. Provide exactly one change slot: the content bundle (`rules` and/or `default_value`), one verb/metadata field, or `restore`. |
+
+<AccordionGroup>
+<Accordion title="change full type">
+
+```text
+{
+  rules?: {
+    name: string,
+    passPercentage?: number,
+    conditions: {
+      targetValue?: string[] | number[] | string | number | null,
+      operator?: any | none | any_case_sensitive | none_case_sensitive | str_contains_any | str_contains_none | gt | lt | lte | gte | version_gt | version_lt | version_gte | version_lte | version_eq | after | before | on | is_null | is_not_null | str_matches | encoded_any | array_contains_any | array_contains_none | array_contains_all | not_array_contains_all,
+      field?: string | null,
+      customID?: string | null,
+      type: app_version | browser_name | browser_version | country | custom_field | email | environment_tier | fails_gate | fails_segment | ip_address | locale | os_name | os_version | passes_gate | passes_segment | public | time | unit_id | user_id | user_agent | url | javascript | device_model | target_app | experiment_group
+    }[],
+    environments?: string[] | null,
+    id?: string,
+    baseID?: string,
+    returnValue?: Record<string, any>,
+    returnValueJson5?: string,
+    variants?: {
+      id?: string,
+      name: string,
+      passPercentage: number,
+      returnValue?: Record<string, any>,
+      returnValueJson5?: string
+    }[]
+  }[],
+  default_value?: Record<string, any>,
+  is_enabled?: boolean,
+  is_archived?: boolean,
+  delete?: true,
+  resalt?: true,
+  disable_reviews_locally?: true,
+  restore?: {
+    snapshot_id: string
+  },
+  release_pipeline_id?: string | null,
+  id_type?: string,
+  allow_self_approval?: boolean,
+  target_app_ids?: string[],
+  allowed_reviewers?: {
+    user_ids?: string[],
+    group_ids?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  review_id?: string | null,
+  status?: string | null,
+  type?: string | null,
+  author?: {
+    id?: string | null,
+    email?: string | null | null
+  } | null,
+  reviewers?: {
+    id?: string | null,
+    kind?: string | null
+  }[] | null,
+  description?: string | null,
+  created_at?: string | null,
+  content?: {
+    type?: string | null,
+    current?: {
+      rules?: {
+        name?: string | null,
+        passPercentage?: number | null,
+        conditions?: {
+          targetValue?: string[] | number[] | string | number | null | null,
+          operator?: string | null,
+          field?: string | null | null,
+          customID?: string | null | null,
+          type?: string | null
+        }[] | null,
+        environments?: string[] | null | null,
+        id?: string | null,
+        baseID?: string | null,
+        returnValue?: Record<string, any> | null,
+        completedAutomatedRollouts?: {
+          time?: number | null,
+          passPercent?: number | null,
+          phaseDurationMs?: number | null
+        }[] | null,
+        pendingAutomatedRollouts?: {
+          time?: number | null,
+          passPercent?: number | null,
+          phaseDurationMs?: number | null
+        }[] | null,
+        safeguard?: {
+          alertAction?: string | null,
+          guardrailAlerts?: string[] | null,
+          toplineAlerts?: string[] | null | null,
+          toplineEvaluationPeriodInMs?: number | null | number | null,
+          manualEvaluationRenewalTimeInMs?: number | null | null
+        } | null | null,
+        returnValueJson5?: string | null,
+        variants?: {
+          id?: string | null,
+          name?: string | null,
+          passPercentage?: number | null,
+          returnValue?: Record<string, any> | null,
+          returnValueJson5?: string | null
+        }[] | null
+      }[] | null,
+      is_enabled?: boolean | null,
+      default_value?: any | null,
+      is_launched?: boolean | null,
+      launched_payload?: any | null,
+      default_value_gradual_rollout?: {
+        id?: string | null,
+        target_value?: any | null,
+        percentage_pass?: number | null,
+        salt?: string | null,
+        rollouts?: {
+          time?: number | null,
+          pass_percent?: number | null,
+          is_complete?: boolean | null
+        }[] | null | null
+      } | null | null,
+      salt?: string | null,
+      description?: string | null,
+      show_dev_rules?: boolean | null,
+      show_staging_rules?: boolean | null,
+      subscribers?: {
+        type?: string | null,
+        id?: string | null
+      }[] | null,
+      analytics_enabled?: boolean | null,
+      scheduled_reload?: {
+        hour?: number | null | null,
+        days?: number[] | null | null,
+        reload_type?: string | null,
+        turbo_mode?: boolean | null | null
+      } | null,
+      is_archived?: boolean | null,
+      id_type?: string | null,
+      secondary_id_type?: string | null | null,
+      identity_resolution_source_id?: string | null | null,
+      target_app_ids?: string[] | null,
+      owners?: {
+        owner_id?: string | null,
+        owner_type?: string | null
+      }[] | null,
+      team_id?: string | null | null,
+      allow_self_approval?: boolean | null,
+      release_pipeline_id?: string | null | null,
+      allowed_reviewers?: {
+        user_ids?: string[] | null,
+        group_ids?: string[] | null
+      } | null,
+      schema?: string | null | null,
+      monitoring_metrics?: {
+        name?: string | null,
+        type?: string | null
+      }[] | null,
+      monitoring_metric_tags?: {
+        id?: string | null
+      }[] | null,
+      real_time_metrics?: {
+        name?: string | null,
+        type?: string | null
+      }[] | null,
+      overrides?: {
+        id_overrides?: {
+          ids?: string[] | null,
+          groupID?: string | null,
+          environment?: string | null | null,
+          unitID?: string | null | null
+        }[] | null,
+        custom_id_overrides?: {
+          ids?: string[] | null,
+          groupID?: string | null,
+          environment?: string | null | null,
+          unitID?: string | null | null
+        }[] | null
+      } | null
+    } | null,
+    proposed?: {
+      rules?: {
+        name?: string | null,
+        passPercentage?: number | null,
+        conditions?: {
+          targetValue?: string[] | number[] | string | number | null | null,
+          operator?: string | null,
+          field?: string | null | null,
+          customID?: string | null | null,
+          type?: string | null
+        }[] | null,
+        environments?: string[] | null | null,
+        id?: string | null,
+        baseID?: string | null,
+        returnValue?: Record<string, any> | null,
+        completedAutomatedRollouts?: {
+          time?: number | null,
+          passPercent?: number | null,
+          phaseDurationMs?: number | null
+        }[] | null,
+        pendingAutomatedRollouts?: {
+          time?: number | null,
+          passPercent?: number | null,
+          phaseDurationMs?: number | null
+        }[] | null,
+        safeguard?: {
+          alertAction?: string | null,
+          guardrailAlerts?: string[] | null,
+          toplineAlerts?: string[] | null | null,
+          toplineEvaluationPeriodInMs?: number | null | number | null,
+          manualEvaluationRenewalTimeInMs?: number | null | null
+        } | null | null,
+        returnValueJson5?: string | null,
+        variants?: {
+          id?: string | null,
+          name?: string | null,
+          passPercentage?: number | null,
+          returnValue?: Record<string, any> | null,
+          returnValueJson5?: string | null
+        }[] | null
+      }[] | null,
+      is_enabled?: boolean | null,
+      default_value?: any | null,
+      is_launched?: boolean | null,
+      launched_payload?: any | null,
+      default_value_gradual_rollout?: {
+        id?: string | null,
+        target_value?: any | null,
+        percentage_pass?: number | null,
+        salt?: string | null,
+        rollouts?: {
+          time?: number | null,
+          pass_percent?: number | null,
+          is_complete?: boolean | null
+        }[] | null | null
+      } | null | null,
+      salt?: string | null,
+      description?: string | null,
+      show_dev_rules?: boolean | null,
+      show_staging_rules?: boolean | null,
+      subscribers?: {
+        type?: string | null,
+        id?: string | null
+      }[] | null,
+      analytics_enabled?: boolean | null,
+      scheduled_reload?: {
+        hour?: number | null | null,
+        days?: number[] | null | null,
+        reload_type?: string | null,
+        turbo_mode?: boolean | null | null
+      } | null,
+      is_archived?: boolean | null,
+      id_type?: string | null,
+      secondary_id_type?: string | null | null,
+      identity_resolution_source_id?: string | null | null,
+      target_app_ids?: string[] | null,
+      owners?: {
+        owner_id?: string | null,
+        owner_type?: string | null
+      }[] | null,
+      team_id?: string | null | null,
+      allow_self_approval?: boolean | null,
+      release_pipeline_id?: string | null | null,
+      allowed_reviewers?: {
+        user_ids?: string[] | null,
+        group_ids?: string[] | null
+      } | null,
+      schema?: string | null | null,
+      monitoring_metrics?: {
+        name?: string | null,
+        type?: string | null
+      }[] | null,
+      monitoring_metric_tags?: {
+        id?: string | null
+      }[] | null,
+      real_time_metrics?: {
+        name?: string | null,
+        type?: string | null
+      }[] | null,
+      overrides?: {
+        id_overrides?: {
+          ids?: string[] | null,
+          groupID?: string | null,
+          environment?: string | null | null,
+          unitID?: string | null | null
+        }[] | null,
+        custom_id_overrides?: {
+          ids?: string[] | null,
+          groupID?: string | null,
+          environment?: string | null | null,
+          unitID?: string | null | null
+        }[] | null
+      } | null
+    } | null,
+    unavailable_reason?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reviewsApprove.replace
+
+`dynamicConfigs.reviewsApprove.replace`
+
+Approve Dynamic Config Review.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.dynamicConfigs.reviewsApprove.replace({ id: 'checkout_redesign', reviewID: 'review_01HXYZ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `reviewID` | `string` | Yes | — |
+| `reason` | `string` | No | Optional comment recorded with the approval. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  review_id?: string | null,
+  status?: string | null,
+  type?: string | null,
+  author?: {
+    id?: string | null,
+    email?: string | null | null
+  } | null,
+  reviewers?: {
+    id?: string | null,
+    kind?: string | null
+  }[] | null,
+  description?: string | null,
+  created_at?: string | null,
+  content?: {
+    type?: string | null,
+    current?: {
+      rules?: {
+        name?: string | null,
+        passPercentage?: number | null,
+        conditions?: {
+          targetValue?: string[] | number[] | string | number | null | null,
+          operator?: string | null,
+          field?: string | null | null,
+          customID?: string | null | null,
+          type?: string | null
+        }[] | null,
+        environments?: string[] | null | null,
+        id?: string | null,
+        baseID?: string | null,
+        returnValue?: Record<string, any> | null,
+        completedAutomatedRollouts?: {
+          time?: number | null,
+          passPercent?: number | null,
+          phaseDurationMs?: number | null
+        }[] | null,
+        pendingAutomatedRollouts?: {
+          time?: number | null,
+          passPercent?: number | null,
+          phaseDurationMs?: number | null
+        }[] | null,
+        safeguard?: {
+          alertAction?: string | null,
+          guardrailAlerts?: string[] | null,
+          toplineAlerts?: string[] | null | null,
+          toplineEvaluationPeriodInMs?: number | null | number | null,
+          manualEvaluationRenewalTimeInMs?: number | null | null
+        } | null | null,
+        returnValueJson5?: string | null,
+        variants?: {
+          id?: string | null,
+          name?: string | null,
+          passPercentage?: number | null,
+          returnValue?: Record<string, any> | null,
+          returnValueJson5?: string | null
+        }[] | null
+      }[] | null,
+      is_enabled?: boolean | null,
+      default_value?: any | null,
+      is_launched?: boolean | null,
+      launched_payload?: any | null,
+      default_value_gradual_rollout?: {
+        id?: string | null,
+        target_value?: any | null,
+        percentage_pass?: number | null,
+        salt?: string | null,
+        rollouts?: {
+          time?: number | null,
+          pass_percent?: number | null,
+          is_complete?: boolean | null
+        }[] | null | null
+      } | null | null,
+      salt?: string | null,
+      description?: string | null,
+      show_dev_rules?: boolean | null,
+      show_staging_rules?: boolean | null,
+      subscribers?: {
+        type?: string | null,
+        id?: string | null
+      }[] | null,
+      analytics_enabled?: boolean | null,
+      scheduled_reload?: {
+        hour?: number | null | null,
+        days?: number[] | null | null,
+        reload_type?: string | null,
+        turbo_mode?: boolean | null | null
+      } | null,
+      is_archived?: boolean | null,
+      id_type?: string | null,
+      secondary_id_type?: string | null | null,
+      identity_resolution_source_id?: string | null | null,
+      target_app_ids?: string[] | null,
+      owners?: {
+        owner_id?: string | null,
+        owner_type?: string | null
+      }[] | null,
+      team_id?: string | null | null,
+      allow_self_approval?: boolean | null,
+      release_pipeline_id?: string | null | null,
+      allowed_reviewers?: {
+        user_ids?: string[] | null,
+        group_ids?: string[] | null
+      } | null,
+      schema?: string | null | null,
+      monitoring_metrics?: {
+        name?: string | null,
+        type?: string | null
+      }[] | null,
+      monitoring_metric_tags?: {
+        id?: string | null
+      }[] | null,
+      real_time_metrics?: {
+        name?: string | null,
+        type?: string | null
+      }[] | null,
+      overrides?: {
+        id_overrides?: {
+          ids?: string[] | null,
+          groupID?: string | null,
+          environment?: string | null | null,
+          unitID?: string | null | null
+        }[] | null,
+        custom_id_overrides?: {
+          ids?: string[] | null,
+          groupID?: string | null,
+          environment?: string | null | null,
+          unitID?: string | null | null
+        }[] | null
+      } | null
+    } | null,
+    proposed?: {
+      rules?: {
+        name?: string | null,
+        passPercentage?: number | null,
+        conditions?: {
+          targetValue?: string[] | number[] | string | number | null | null,
+          operator?: string | null,
+          field?: string | null | null,
+          customID?: string | null | null,
+          type?: string | null
+        }[] | null,
+        environments?: string[] | null | null,
+        id?: string | null,
+        baseID?: string | null,
+        returnValue?: Record<string, any> | null,
+        completedAutomatedRollouts?: {
+          time?: number | null,
+          passPercent?: number | null,
+          phaseDurationMs?: number | null
+        }[] | null,
+        pendingAutomatedRollouts?: {
+          time?: number | null,
+          passPercent?: number | null,
+          phaseDurationMs?: number | null
+        }[] | null,
+        safeguard?: {
+          alertAction?: string | null,
+          guardrailAlerts?: string[] | null,
+          toplineAlerts?: string[] | null | null,
+          toplineEvaluationPeriodInMs?: number | null | number | null,
+          manualEvaluationRenewalTimeInMs?: number | null | null
+        } | null | null,
+        returnValueJson5?: string | null,
+        variants?: {
+          id?: string | null,
+          name?: string | null,
+          passPercentage?: number | null,
+          returnValue?: Record<string, any> | null,
+          returnValueJson5?: string | null
+        }[] | null
+      }[] | null,
+      is_enabled?: boolean | null,
+      default_value?: any | null,
+      is_launched?: boolean | null,
+      launched_payload?: any | null,
+      default_value_gradual_rollout?: {
+        id?: string | null,
+        target_value?: any | null,
+        percentage_pass?: number | null,
+        salt?: string | null,
+        rollouts?: {
+          time?: number | null,
+          pass_percent?: number | null,
+          is_complete?: boolean | null
+        }[] | null | null
+      } | null | null,
+      salt?: string | null,
+      description?: string | null,
+      show_dev_rules?: boolean | null,
+      show_staging_rules?: boolean | null,
+      subscribers?: {
+        type?: string | null,
+        id?: string | null
+      }[] | null,
+      analytics_enabled?: boolean | null,
+      scheduled_reload?: {
+        hour?: number | null | null,
+        days?: number[] | null | null,
+        reload_type?: string | null,
+        turbo_mode?: boolean | null | null
+      } | null,
+      is_archived?: boolean | null,
+      id_type?: string | null,
+      secondary_id_type?: string | null | null,
+      identity_resolution_source_id?: string | null | null,
+      target_app_ids?: string[] | null,
+      owners?: {
+        owner_id?: string | null,
+        owner_type?: string | null
+      }[] | null,
+      team_id?: string | null | null,
+      allow_self_approval?: boolean | null,
+      release_pipeline_id?: string | null | null,
+      allowed_reviewers?: {
+        user_ids?: string[] | null,
+        group_ids?: string[] | null
+      } | null,
+      schema?: string | null | null,
+      monitoring_metrics?: {
+        name?: string | null,
+        type?: string | null
+      }[] | null,
+      monitoring_metric_tags?: {
+        id?: string | null
+      }[] | null,
+      real_time_metrics?: {
+        name?: string | null,
+        type?: string | null
+      }[] | null,
+      overrides?: {
+        id_overrides?: {
+          ids?: string[] | null,
+          groupID?: string | null,
+          environment?: string | null | null,
+          unitID?: string | null | null
+        }[] | null,
+        custom_id_overrides?: {
+          ids?: string[] | null,
+          groupID?: string | null,
+          environment?: string | null | null,
+          unitID?: string | null | null
+        }[] | null
+      } | null
+    } | null,
+    unavailable_reason?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reviewsCommit.replace
+
+`dynamicConfigs.reviewsCommit.replace`
+
+Commit Dynamic Config Review.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.statsig.api.dynamicConfigs.reviewsCommit.replace({ id: 'checkout_redesign', reviewID: 'review_01HXYZ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `reviewID` | `string` | Yes | — |
+| `bypass_webhook` | `boolean` | No | Skip the configured pre-commit webhook and apply the reviewed change immediately. Personal keys require the `bypass_precommit_webhook` permission. An omitted value bypasses automatically for ownerless `omni_read_write` Console API keys; set to `false` to run the configured webhook workflow. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Current review status after the commit attempt. A non-final webhook status means the reviewed change was not applied. |
+
+
+
+---
+
+## reviewsReject.replace
+
+`dynamicConfigs.reviewsReject.replace`
+
+Reject Dynamic Config Review.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.dynamicConfigs.reviewsReject.replace({ id: 'checkout_redesign', reviewID: 'review_01HXYZ', reason: 'Roll out the validated checkout change.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `reviewID` | `string` | Yes | — |
+| `reason` | `string` | Yes | Required reason for rejecting the review. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  review_id?: string | null,
+  status?: string | null,
+  type?: string | null,
+  author?: {
+    id?: string | null,
+    email?: string | null | null
+  } | null,
+  reviewers?: {
+    id?: string | null,
+    kind?: string | null
+  }[] | null,
+  description?: string | null,
+  created_at?: string | null,
+  content?: {
+    type?: string | null,
+    current?: {
+      rules?: {
+        name?: string | null,
+        passPercentage?: number | null,
+        conditions?: {
+          targetValue?: string[] | number[] | string | number | null | null,
+          operator?: string | null,
+          field?: string | null | null,
+          customID?: string | null | null,
+          type?: string | null
+        }[] | null,
+        environments?: string[] | null | null,
+        id?: string | null,
+        baseID?: string | null,
+        returnValue?: Record<string, any> | null,
+        completedAutomatedRollouts?: {
+          time?: number | null,
+          passPercent?: number | null,
+          phaseDurationMs?: number | null
+        }[] | null,
+        pendingAutomatedRollouts?: {
+          time?: number | null,
+          passPercent?: number | null,
+          phaseDurationMs?: number | null
+        }[] | null,
+        safeguard?: {
+          alertAction?: string | null,
+          guardrailAlerts?: string[] | null,
+          toplineAlerts?: string[] | null | null,
+          toplineEvaluationPeriodInMs?: number | null | number | null,
+          manualEvaluationRenewalTimeInMs?: number | null | null
+        } | null | null,
+        returnValueJson5?: string | null,
+        variants?: {
+          id?: string | null,
+          name?: string | null,
+          passPercentage?: number | null,
+          returnValue?: Record<string, any> | null,
+          returnValueJson5?: string | null
+        }[] | null
+      }[] | null,
+      is_enabled?: boolean | null,
+      default_value?: any | null,
+      is_launched?: boolean | null,
+      launched_payload?: any | null,
+      default_value_gradual_rollout?: {
+        id?: string | null,
+        target_value?: any | null,
+        percentage_pass?: number | null,
+        salt?: string | null,
+        rollouts?: {
+          time?: number | null,
+          pass_percent?: number | null,
+          is_complete?: boolean | null
+        }[] | null | null
+      } | null | null,
+      salt?: string | null,
+      description?: string | null,
+      show_dev_rules?: boolean | null,
+      show_staging_rules?: boolean | null,
+      subscribers?: {
+        type?: string | null,
+        id?: string | null
+      }[] | null,
+      analytics_enabled?: boolean | null,
+      scheduled_reload?: {
+        hour?: number | null | null,
+        days?: number[] | null | null,
+        reload_type?: string | null,
+        turbo_mode?: boolean | null | null
+      } | null,
+      is_archived?: boolean | null,
+      id_type?: string | null,
+      secondary_id_type?: string | null | null,
+      identity_resolution_source_id?: string | null | null,
+      target_app_ids?: string[] | null,
+      owners?: {
+        owner_id?: string | null,
+        owner_type?: string | null
+      }[] | null,
+      team_id?: string | null | null,
+      allow_self_approval?: boolean | null,
+      release_pipeline_id?: string | null | null,
+      allowed_reviewers?: {
+        user_ids?: string[] | null,
+        group_ids?: string[] | null
+      } | null,
+      schema?: string | null | null,
+      monitoring_metrics?: {
+        name?: string | null,
+        type?: string | null
+      }[] | null,
+      monitoring_metric_tags?: {
+        id?: string | null
+      }[] | null,
+      real_time_metrics?: {
+        name?: string | null,
+        type?: string | null
+      }[] | null,
+      overrides?: {
+        id_overrides?: {
+          ids?: string[] | null,
+          groupID?: string | null,
+          environment?: string | null | null,
+          unitID?: string | null | null
+        }[] | null,
+        custom_id_overrides?: {
+          ids?: string[] | null,
+          groupID?: string | null,
+          environment?: string | null | null,
+          unitID?: string | null | null
+        }[] | null
+      } | null
+    } | null,
+    proposed?: {
+      rules?: {
+        name?: string | null,
+        passPercentage?: number | null,
+        conditions?: {
+          targetValue?: string[] | number[] | string | number | null | null,
+          operator?: string | null,
+          field?: string | null | null,
+          customID?: string | null | null,
+          type?: string | null
+        }[] | null,
+        environments?: string[] | null | null,
+        id?: string | null,
+        baseID?: string | null,
+        returnValue?: Record<string, any> | null,
+        completedAutomatedRollouts?: {
+          time?: number | null,
+          passPercent?: number | null,
+          phaseDurationMs?: number | null
+        }[] | null,
+        pendingAutomatedRollouts?: {
+          time?: number | null,
+          passPercent?: number | null,
+          phaseDurationMs?: number | null
+        }[] | null,
+        safeguard?: {
+          alertAction?: string | null,
+          guardrailAlerts?: string[] | null,
+          toplineAlerts?: string[] | null | null,
+          toplineEvaluationPeriodInMs?: number | null | number | null,
+          manualEvaluationRenewalTimeInMs?: number | null | null
+        } | null | null,
+        returnValueJson5?: string | null,
+        variants?: {
+          id?: string | null,
+          name?: string | null,
+          passPercentage?: number | null,
+          returnValue?: Record<string, any> | null,
+          returnValueJson5?: string | null
+        }[] | null
+      }[] | null,
+      is_enabled?: boolean | null,
+      default_value?: any | null,
+      is_launched?: boolean | null,
+      launched_payload?: any | null,
+      default_value_gradual_rollout?: {
+        id?: string | null,
+        target_value?: any | null,
+        percentage_pass?: number | null,
+        salt?: string | null,
+        rollouts?: {
+          time?: number | null,
+          pass_percent?: number | null,
+          is_complete?: boolean | null
+        }[] | null | null
+      } | null | null,
+      salt?: string | null,
+      description?: string | null,
+      show_dev_rules?: boolean | null,
+      show_staging_rules?: boolean | null,
+      subscribers?: {
+        type?: string | null,
+        id?: string | null
+      }[] | null,
+      analytics_enabled?: boolean | null,
+      scheduled_reload?: {
+        hour?: number | null | null,
+        days?: number[] | null | null,
+        reload_type?: string | null,
+        turbo_mode?: boolean | null | null
+      } | null,
+      is_archived?: boolean | null,
+      id_type?: string | null,
+      secondary_id_type?: string | null | null,
+      identity_resolution_source_id?: string | null | null,
+      target_app_ids?: string[] | null,
+      owners?: {
+        owner_id?: string | null,
+        owner_type?: string | null
+      }[] | null,
+      team_id?: string | null | null,
+      allow_self_approval?: boolean | null,
+      release_pipeline_id?: string | null | null,
+      allowed_reviewers?: {
+        user_ids?: string[] | null,
+        group_ids?: string[] | null
+      } | null,
+      schema?: string | null | null,
+      monitoring_metrics?: {
+        name?: string | null,
+        type?: string | null
+      }[] | null,
+      monitoring_metric_tags?: {
+        id?: string | null
+      }[] | null,
+      real_time_metrics?: {
+        name?: string | null,
+        type?: string | null
+      }[] | null,
+      overrides?: {
+        id_overrides?: {
+          ids?: string[] | null,
+          groupID?: string | null,
+          environment?: string | null | null,
+          unitID?: string | null | null
+        }[] | null,
+        custom_id_overrides?: {
+          ids?: string[] | null,
+          groupID?: string | null,
+          environment?: string | null | null,
+          unitID?: string | null | null
+        }[] | null
+      } | null
+    } | null,
+    unavailable_reason?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rule.delete
+
+`dynamicConfigs.rule.delete`
+
+Delete Dynamic Config Rule.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.statsig.api.dynamicConfigs.rule.delete({ id: 'checkout_redesign', ruleId: 'rule_01HXYZ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Dynamic Config ID |
+| `ruleId` | `string` | Yes | Rule ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  idType?: string | null,
+  description?: string | null,
+  lastModifierID?: string | null | null,
+  lastModifiedTime?: number | null | null,
+  lastModifierEmail?: string | null | null,
+  lastModifierName?: string | null | null,
+  creatorID?: string | null | null,
+  createdTime?: number | null,
+  creatorName?: string | null | null,
+  creatorEmail?: string | null | null,
+  tags?: string[] | null,
+  targetApps?: string | string[] | null,
+  holdoutIDs?: string[] | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  version?: number | null,
+  isEnabled?: boolean | null,
+  rules?: {
+    name?: string | null,
+    passPercentage?: number | null,
+    conditions?: {
+      targetValue?: string[] | number[] | string | number | null | null,
+      operator?: string | null,
+      field?: string | null | null,
+      customID?: string | null | null,
+      type?: string | null
+    }[] | null,
+    environments?: string[] | null | null,
+    id?: string | null,
+    baseID?: string | null,
+    returnValue?: Record<string, any> | null,
+    completedAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    pendingAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    safeguard?: {
+      alertAction?: string | null,
+      guardrailAlerts?: string[] | null,
+      toplineAlerts?: string[] | null | null,
+      toplineEvaluationPeriodInMs?: number | null | number | null,
+      manualEvaluationRenewalTimeInMs?: number | null | null
+    } | null | null,
+    returnValueJson5?: string | null,
+    variants?: {
+      id?: string | null,
+      name?: string | null,
+      passPercentage?: number | null,
+      returnValue?: Record<string, any> | null,
+      returnValueJson5?: string | null
+    }[] | null
+  }[] | null,
+  defaultValue?: Record<string, any> | null,
+  defaultValueJson5?: string | null,
+  owner?: {
+    ownerID?: string | null,
+    ownerType?: string | null,
+    ownerName?: string | null,
+    ownerEmail?: string | null
+  } | null | null,
+  schema?: string | null | null,
+  schemaJson5?: string | null | null,
+  releasePipelineID?: string | null | null,
+  isTemplate?: boolean | null,
+  status?: string | null,
+  checksPerHour?: number | null | null,
+  permalink?: string | null,
+  type?: string | null,
+  typeReason?: string | null,
+  isPermanent?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rule.get
+
+`dynamicConfigs.rule.get`
+
+Get Specific Dynamic Config Rule.
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.dynamicConfigs.rule.get({ id: 'checkout_redesign', ruleId: 'rule_01HXYZ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Dynamic Config ID |
+| `ruleId` | `string` | Yes | Rule ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  passPercentage?: number | null,
+  conditions?: {
+    targetValue?: string[] | number[] | string | number | null | null,
+    operator?: string | null,
+    field?: string | null | null,
+    customID?: string | null | null,
+    type?: string | null
+  }[] | null,
+  environments?: string[] | null | null,
+  id?: string | null,
+  baseID?: string | null,
+  returnValue?: Record<string, any> | null,
+  completedAutomatedRollouts?: {
+    time?: number | null,
+    passPercent?: number | null,
+    phaseDurationMs?: number | null
+  }[] | null,
+  pendingAutomatedRollouts?: {
+    time?: number | null,
+    passPercent?: number | null,
+    phaseDurationMs?: number | null
+  }[] | null,
+  safeguard?: {
+    alertAction?: string | null,
+    guardrailAlerts?: string[] | null,
+    toplineAlerts?: string[] | null | null,
+    toplineEvaluationPeriodInMs?: number | null | number | null,
+    manualEvaluationRenewalTimeInMs?: number | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rule.update
+
+`dynamicConfigs.rule.update`
+
+Update Dynamic Config Rule By Id.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.dynamicConfigs.rule.update({ id: 'checkout_redesign', ruleId: 'rule_01HXYZ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Dynamic Config ID |
+| `ruleId` | `string` | Yes | Rule ID |
+| `dryRun` | `boolean` | No | Skips persisting updates to the entity (used to validate that inputs are correct) |
+| `name` | `string` | No | The name of this rule. |
+| `passPercentage` | `number` | No | Of the users that meet the conditions of this rule, what percent should return true. |
+| `conditions` | `object[]` | No | An array of Condition objects. |
+| `environments` | `string[] \| null` | No | — |
+| `baseID` | `string` | No | The base ID of this rule, i.e. without any added metadata. Will remain the exact same throughout |
+| `returnValue` | `Record<string, any>` | No | — |
+| `returnValueJson5` | `string` | No | — |
+| `variants` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  targetValue?: string[] | number[] | string | number | null,
+  operator?: any | none | any_case_sensitive | none_case_sensitive | str_contains_any | str_contains_none | gt | lt | lte | gte | version_gt | version_lt | version_gte | version_lte | version_eq | after | before | on | is_null | is_not_null | str_matches | encoded_any | array_contains_any | array_contains_none | array_contains_all | not_array_contains_all,
+  field?: string | null,
+  customID?: string | null,
+  type: app_version | browser_name | browser_version | country | custom_field | email | environment_tier | fails_gate | fails_segment | ip_address | locale | os_name | os_version | passes_gate | passes_segment | public | time | unit_id | user_id | user_agent | url | javascript | device_model | target_app | experiment_group
+}[]
+```
+</Accordion>
+
+<Accordion title="variants full type">
+
+```text
+{
+  id?: string,
+  name: string,
+  passPercentage: number,
+  returnValue?: Record<string, any>,
+  returnValueJson5?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  idType?: string | null,
+  description?: string | null,
+  lastModifierID?: string | null | null,
+  lastModifiedTime?: number | null | null,
+  lastModifierEmail?: string | null | null,
+  lastModifierName?: string | null | null,
+  creatorID?: string | null | null,
+  createdTime?: number | null,
+  creatorName?: string | null | null,
+  creatorEmail?: string | null | null,
+  tags?: string[] | null,
+  targetApps?: string | string[] | null,
+  holdoutIDs?: string[] | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  version?: number | null,
+  isEnabled?: boolean | null,
+  rules?: {
+    name?: string | null,
+    passPercentage?: number | null,
+    conditions?: {
+      targetValue?: string[] | number[] | string | number | null | null,
+      operator?: string | null,
+      field?: string | null | null,
+      customID?: string | null | null,
+      type?: string | null
+    }[] | null,
+    environments?: string[] | null | null,
+    id?: string | null,
+    baseID?: string | null,
+    returnValue?: Record<string, any> | null,
+    completedAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    pendingAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    safeguard?: {
+      alertAction?: string | null,
+      guardrailAlerts?: string[] | null,
+      toplineAlerts?: string[] | null | null,
+      toplineEvaluationPeriodInMs?: number | null | number | null,
+      manualEvaluationRenewalTimeInMs?: number | null | null
+    } | null | null,
+    returnValueJson5?: string | null,
+    variants?: {
+      id?: string | null,
+      name?: string | null,
+      passPercentage?: number | null,
+      returnValue?: Record<string, any> | null,
+      returnValueJson5?: string | null
+    }[] | null
+  }[] | null,
+  defaultValue?: Record<string, any> | null,
+  defaultValueJson5?: string | null,
+  owner?: {
+    ownerID?: string | null,
+    ownerType?: string | null,
+    ownerName?: string | null,
+    ownerEmail?: string | null
+  } | null | null,
+  schema?: string | null | null,
+  schemaJson5?: string | null | null,
+  releasePipelineID?: string | null | null,
+  isTemplate?: boolean | null,
+  status?: string | null,
+  checksPerHour?: number | null | null,
+  permalink?: string | null,
+  type?: string | null,
+  typeReason?: string | null,
+  isPermanent?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rules.get
+
+`dynamicConfigs.rules.get`
+
+Get Dynamic Config Rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.dynamicConfigs.rules.get({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `pagination` | `object \| null` | No | Pagination metadata for checking if there is next page for example. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  itemsPerPage?: number | null,
+  pageNumber?: number | null,
+  nextPage?: string | null | null,
+  previousPage?: string | null | null,
+  totalItems?: number | null,
+  all?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  rules?: {
+    name?: string | null,
+    passPercentage?: number | null,
+    conditions?: {
+      targetValue?: string[] | number[] | string | number | null | null,
+      operator?: string | null,
+      field?: string | null | null,
+      customID?: string | null | null,
+      type?: string | null
+    }[] | null,
+    environments?: string[] | null | null,
+    id?: string | null,
+    baseID?: string | null,
+    returnValue?: Record<string, any> | null,
+    completedAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    pendingAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    safeguard?: {
+      alertAction?: string | null,
+      guardrailAlerts?: string[] | null,
+      toplineAlerts?: string[] | null | null,
+      toplineEvaluationPeriodInMs?: number | null | number | null,
+      manualEvaluationRenewalTimeInMs?: number | null | null
+    } | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unarchive.replace
+
+`dynamicConfigs.unarchive.replace`
+
+Unarchive Dynamic Config.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.dynamicConfigs.unarchive.replace({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `unarchiveReason` | `string` | No | The reason for unarchiving the gate |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  idType?: string | null,
+  description?: string | null,
+  lastModifierID?: string | null | null,
+  lastModifiedTime?: number | null | null,
+  lastModifierEmail?: string | null | null,
+  lastModifierName?: string | null | null,
+  creatorID?: string | null | null,
+  createdTime?: number | null,
+  creatorName?: string | null | null,
+  creatorEmail?: string | null | null,
+  tags?: string[] | null,
+  targetApps?: string | string[] | null,
+  holdoutIDs?: string[] | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  version?: number | null,
+  isEnabled?: boolean | null,
+  rules?: {
+    name?: string | null,
+    passPercentage?: number | null,
+    conditions?: {
+      targetValue?: string[] | number[] | string | number | null | null,
+      operator?: string | null,
+      field?: string | null | null,
+      customID?: string | null | null,
+      type?: string | null
+    }[] | null,
+    environments?: string[] | null | null,
+    id?: string | null,
+    baseID?: string | null,
+    returnValue?: Record<string, any> | null,
+    completedAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    pendingAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    safeguard?: {
+      alertAction?: string | null,
+      guardrailAlerts?: string[] | null,
+      toplineAlerts?: string[] | null | null,
+      toplineEvaluationPeriodInMs?: number | null | number | null,
+      manualEvaluationRenewalTimeInMs?: number | null | null
+    } | null | null,
+    returnValueJson5?: string | null,
+    variants?: {
+      id?: string | null,
+      name?: string | null,
+      passPercentage?: number | null,
+      returnValue?: Record<string, any> | null,
+      returnValueJson5?: string | null
+    }[] | null
+  }[] | null,
+  defaultValue?: Record<string, any> | null,
+  defaultValueJson5?: string | null,
+  owner?: {
+    ownerID?: string | null,
+    ownerType?: string | null,
+    ownerName?: string | null,
+    ownerEmail?: string | null
+  } | null | null,
+  schema?: string | null | null,
+  schemaJson5?: string | null | null,
+  releasePipelineID?: string | null | null,
+  isTemplate?: boolean | null,
+  status?: string | null,
+  checksPerHour?: number | null | null,
+  permalink?: string | null,
+  type?: string | null,
+  typeReason?: string | null,
+  isPermanent?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`dynamicConfigs.update`
+
+Partially Update Dynamic Config.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.dynamicConfigs.update({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `dryRun` | `boolean` | No | Skips persisting updates to the entity (used to validate that inputs are correct) |
+| `name` | `string` | No | Optional name for the configuration. |
+| `isEnabled` | `boolean` | No | Is the dynamic config enabled |
+| `description` | `string` | No | A brief summary of what the dynamic config is being used for |
+| `rules` | `object[]` | No | An array of Rule objects |
+| `defaultValue` | `Record<string, any>` | No | The fallback JSON object when no rules are triggered |
+| `defaultValueJson5` | `string` | No | Can include comments. If provided with defaultValue, must parse to the same JSON |
+| `idType` | `string` | No | The type of ID which the dynamic config is based on. |
+| `tags` | `string[]` | No | The list of tag names attached to the dynamic config |
+| `creatorID` | `string \| null` | No | — |
+| `owner` | `object \| null` | No | Schema for owner data including ID, type, name. |
+| `creatorEmail` | `string \| null` | No | — |
+| `schema` | `string \| null` | No | A schema using JSON Schema Draft 2020-12 to enforce return values of this dynamic config's rules. |
+| `schemaJson5` | `string \| null` | No | `schema` except with Json5 comments. Optional and should parse to same json as `schema`. |
+| `targetApps` | `string \| string[]` | No | — |
+| `team` | `string \| null` | No | The team name associated with the dynamic config, Enterprise only. |
+| `teamID` | `string \| null` | No | The team ID associated with the dynamic config, Enterprise only. |
+| `releasePipelineID` | `string \| null` | No | The release pipeline ID associated with the dynamic config |
+| `type` | `PERMANENT \| TEMPORARY` | No | Set to PERMANENT to mark this config as long-lived, or TEMPORARY to unmark it. Only honored on the update endpoints; this field is ignored when creating a config. |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  name: string,
+  passPercentage?: number,
+  conditions: {
+    targetValue?: string[] | number[] | string | number | null,
+    operator?: any | none | any_case_sensitive | none_case_sensitive | str_contains_any | str_contains_none | gt | lt | lte | gte | version_gt | version_lt | version_gte | version_lte | version_eq | after | before | on | is_null | is_not_null | str_matches | encoded_any | array_contains_any | array_contains_none | array_contains_all | not_array_contains_all,
+    field?: string | null,
+    customID?: string | null,
+    type: app_version | browser_name | browser_version | country | custom_field | email | environment_tier | fails_gate | fails_segment | ip_address | locale | os_name | os_version | passes_gate | passes_segment | public | time | unit_id | user_id | user_agent | url | javascript | device_model | target_app | experiment_group
+  }[],
+  environments?: string[] | null,
+  id?: string,
+  baseID?: string,
+  returnValue?: Record<string, any>,
+  returnValueJson5?: string,
+  variants?: {
+    id?: string,
+    name: string,
+    passPercentage: number,
+    returnValue?: Record<string, any>,
+    returnValueJson5?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  ownerID?: string,
+  ownerType?: string,
+  ownerName?: string,
+  ownerEmail?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  idType?: string | null,
+  description?: string | null,
+  lastModifierID?: string | null | null,
+  lastModifiedTime?: number | null | null,
+  lastModifierEmail?: string | null | null,
+  lastModifierName?: string | null | null,
+  creatorID?: string | null | null,
+  createdTime?: number | null,
+  creatorName?: string | null | null,
+  creatorEmail?: string | null | null,
+  tags?: string[] | null,
+  targetApps?: string | string[] | null,
+  holdoutIDs?: string[] | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  version?: number | null,
+  isEnabled?: boolean | null,
+  rules?: {
+    name?: string | null,
+    passPercentage?: number | null,
+    conditions?: {
+      targetValue?: string[] | number[] | string | number | null | null,
+      operator?: string | null,
+      field?: string | null | null,
+      customID?: string | null | null,
+      type?: string | null
+    }[] | null,
+    environments?: string[] | null | null,
+    id?: string | null,
+    baseID?: string | null,
+    returnValue?: Record<string, any> | null,
+    completedAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    pendingAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    safeguard?: {
+      alertAction?: string | null,
+      guardrailAlerts?: string[] | null,
+      toplineAlerts?: string[] | null | null,
+      toplineEvaluationPeriodInMs?: number | null | number | null,
+      manualEvaluationRenewalTimeInMs?: number | null | null
+    } | null | null,
+    returnValueJson5?: string | null,
+    variants?: {
+      id?: string | null,
+      name?: string | null,
+      passPercentage?: number | null,
+      returnValue?: Record<string, any> | null,
+      returnValueJson5?: string | null
+    }[] | null
+  }[] | null,
+  defaultValue?: Record<string, any> | null,
+  defaultValueJson5?: string | null,
+  owner?: {
+    ownerID?: string | null,
+    ownerType?: string | null,
+    ownerName?: string | null,
+    ownerEmail?: string | null
+  } | null | null,
+  schema?: string | null | null,
+  schemaJson5?: string | null | null,
+  releasePipelineID?: string | null | null,
+  isTemplate?: boolean | null,
+  status?: string | null,
+  checksPerHour?: number | null | null,
+  permalink?: string | null,
+  type?: string | null,
+  typeReason?: string | null,
+  isPermanent?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versions.list
+
+`dynamicConfigs.versions.list`
+
+List Dynamic Config Versions.
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.dynamicConfigs.versions.list({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `limit` | `string \| number` | No | Results per page |
+| `page` | `string \| number` | No | Page number |
+| `startDate` | `string` | No | Only return versions last modified on or after this date. Expected valid date in the form of YYYY-MM-DD |
+| `endDate` | `string` | No | Only return versions last modified on or before this date, inclusive. Expected valid date in the form of YYYY-MM-DD |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `pagination` | `object \| null` | No | Pagination metadata for checking if there is next page for example. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  itemsPerPage?: number | null,
+  pageNumber?: number | null,
+  nextPage?: string | null | null,
+  previousPage?: string | null | null,
+  totalItems?: number | null,
+  all?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  idType?: string | null,
+  description?: string | null,
+  lastModifierID?: string | null | null,
+  lastModifiedTime?: number | null | null,
+  lastModifierEmail?: string | null | null,
+  lastModifierName?: string | null | null,
+  creatorID?: string | null | null,
+  createdTime?: number | null,
+  creatorName?: string | null | null,
+  creatorEmail?: string | null | null,
+  tags?: string[] | null,
+  targetApps?: string | string[] | null,
+  holdoutIDs?: string[] | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  version?: number | null,
+  isEnabled?: boolean | null,
+  rules?: {
+    name?: string | null,
+    passPercentage?: number | null,
+    conditions?: {
+      targetValue?: string[] | number[] | string | number | null | null,
+      operator?: string | null,
+      field?: string | null | null,
+      customID?: string | null | null,
+      type?: string | null
+    }[] | null,
+    environments?: string[] | null | null,
+    id?: string | null,
+    baseID?: string | null,
+    returnValue?: Record<string, any> | null,
+    completedAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    pendingAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    safeguard?: {
+      alertAction?: string | null,
+      guardrailAlerts?: string[] | null,
+      toplineAlerts?: string[] | null | null,
+      toplineEvaluationPeriodInMs?: number | null | number | null,
+      manualEvaluationRenewalTimeInMs?: number | null | null
+    } | null | null,
+    returnValueJson5?: string | null,
+    variants?: {
+      id?: string | null,
+      name?: string | null,
+      passPercentage?: number | null,
+      returnValue?: Record<string, any> | null,
+      returnValueJson5?: string | null
+    }[] | null
+  }[] | null,
+  defaultValue?: Record<string, any> | null,
+  defaultValueJson5?: string | null,
+  owner?: {
+    ownerID?: string | null,
+    ownerType?: string | null,
+    ownerName?: string | null,
+    ownerEmail?: string | null
+  } | null | null,
+  schema?: string | null | null,
+  schemaJson5?: string | null | null,
+  releasePipelineID?: string | null | null,
+  isTemplate?: boolean | null,
+  status?: string | null,
+  checksPerHour?: number | null | null,
+  permalink?: string | null,
+  type?: string | null,
+  typeReason?: string | null,
+  isPermanent?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,506 @@
+---
+title: "Productlane API: Companies"
+sidebarTitle: "Companies"
+description: "Productlane API reference for Companies: 7 `productlane.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Productlane API reference](/plugins/productlane/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createCompany
+
+`companies.createCompany`
+
+Create a company. Linear customer is provisioned asynchronously once a domain is set. Requires the companies:write scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.companies.createCompany({ name: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `logo_url` | `string \| null` | No | — |
+| `domains` | `string[]` | No | — |
+| `size` | `number` | No | — |
+| `revenue` | `number` | No | — |
+| `external_ids` | `string[]` | No | — |
+| `status_id` | `string \| null` | No | — |
+| `tier_id` | `string \| null` | No | — |
+| `owner_id` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `logo_url` | `string \| null` | Yes | — |
+| `domains` | `string[]` | Yes | — |
+| `size` | `number \| null` | Yes | — |
+| `revenue` | `number \| null` | Yes | — |
+| `status_id` | `string \| null` | Yes | — |
+| `status_name` | `string \| null` | Yes | — |
+| `tier_id` | `string \| null` | Yes | — |
+| `tier_name` | `string \| null` | Yes | — |
+| `owner` | `object \| null` | Yes | — |
+| `external_ids` | `string[]` | Yes | — |
+| `integration_ids` | `object` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id: string,
+  name: string | null,
+  avatar_url: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="integration_ids full type">
+
+```text
+{
+  intercom?: string,
+  front?: string,
+  zendesk?: string,
+  hubspot?: string,
+  plain?: string,
+  productboard?: string,
+  slack_channel?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteCompany
+
+`companies.deleteCompany`
+
+Soft-delete a company. Linear customer is deleted asynchronously and threads that lost the company link are reindexed. Requires the companies:write scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productlane.api.companies.deleteCompany({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## getCompany
+
+`companies.getCompany`
+
+Fetch a company by id. Requires the companies:read scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.companies.getCompany({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `logo_url` | `string \| null` | Yes | — |
+| `domains` | `string[]` | Yes | — |
+| `size` | `number \| null` | Yes | — |
+| `revenue` | `number \| null` | Yes | — |
+| `status_id` | `string \| null` | Yes | — |
+| `status_name` | `string \| null` | Yes | — |
+| `tier_id` | `string \| null` | Yes | — |
+| `tier_name` | `string \| null` | Yes | — |
+| `owner` | `object \| null` | Yes | — |
+| `external_ids` | `string[]` | Yes | — |
+| `integration_ids` | `object` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id: string,
+  name: string | null,
+  avatar_url: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="integration_ids full type">
+
+```text
+{
+  intercom?: string,
+  front?: string,
+  zendesk?: string,
+  hubspot?: string,
+  plain?: string,
+  productboard?: string,
+  slack_channel?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLinearCustomerOptions
+
+`companies.getLinearCustomerOptions`
+
+Returns the Linear customer statuses, tiers, and team members eligible to be a company owner. Sub-fields are `null` when Linear isn't connected or no team can be resolved. Requires the companies:read scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.companies.getLinearCustomerOptions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statuses` | `object \| null` | Yes | — |
+| `tiers` | `object \| null` | Yes | — |
+| `owners` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="statuses full type">
+
+```text
+{
+  id: string,
+  name: string,
+  color: string
+} | null
+```
+</Accordion>
+
+<Accordion title="tiers full type">
+
+```text
+{
+  id: string,
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="owners full type">
+
+```text
+{
+  id: string,
+  name: string,
+  display_name: string,
+  email: string,
+  avatar_url: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCompanies
+
+`companies.listCompanies`
+
+List companies in the workspace. Cursor-paginated. Requires the companies:read scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.companies.listCompanies({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `external_id` | `string` | No | — |
+| `domain` | `string` | No | — |
+| `name_contains` | `string` | No | — |
+| `status_id` | `string` | No | — |
+| `tier_id` | `string` | No | — |
+| `size_gte` | `number` | No | — |
+| `size_lte` | `number` | No | — |
+| `revenue_gte` | `number` | No | — |
+| `revenue_lte` | `number` | No | — |
+| `created_after` | `string` | No | — |
+| `created_before` | `string` | No | — |
+| `updated_after` | `string` | No | — |
+| `updated_before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `page` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  logo_url: string | null,
+  domains: string[],
+  size: number | null,
+  revenue: number | null,
+  status_id: string | null,
+  status_name: string | null,
+  tier_id: string | null,
+  tier_name: string | null,
+  owner: {
+    id: string,
+    name: string | null,
+    avatar_url: string | null
+  } | null,
+  external_ids: string[],
+  integration_ids: {
+    intercom?: string,
+    front?: string,
+    zendesk?: string,
+    hubspot?: string,
+    plain?: string,
+    productboard?: string,
+    slack_channel?: string
+  },
+  created_at: string,
+  updated_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  cursor: string | null,
+  has_more: boolean,
+  limit: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## mergeACompanyIntoAnother
+
+`companies.mergeACompanyIntoAnother`
+
+Merge source_id into the path company. Moves the source's threads, contacts, and upvotes to the survivor, fills the survivor's empty properties, then deletes the source. Merges the linked Linear customers when both exist. Requires the companies:write scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.companies.mergeACompanyIntoAnother({ id: 'sample-id', source_id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `source_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company` | `object` | Yes | — |
+| `moved_threads` | `number` | Yes | — |
+| `moved_contacts` | `number` | Yes | — |
+| `merged_linear_customer` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="company full type">
+
+```text
+{
+  id: string,
+  name: string,
+  logo_url: string | null,
+  domains: string[],
+  size: number | null,
+  revenue: number | null,
+  status_id: string | null,
+  status_name: string | null,
+  tier_id: string | null,
+  tier_name: string | null,
+  owner: {
+    id: string,
+    name: string | null,
+    avatar_url: string | null
+  } | null,
+  external_ids: string[],
+  integration_ids: {
+    intercom?: string,
+    front?: string,
+    zendesk?: string,
+    hubspot?: string,
+    plain?: string,
+    productboard?: string,
+    slack_channel?: string
+  },
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCompany
+
+`companies.updateCompany`
+
+Update a company. Linear identity fields are synced asynchronously. Requires the companies:write scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.companies.updateCompany({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `logo_url` | `string \| null` | No | — |
+| `domains` | `string[]` | No | — |
+| `size` | `number \| null` | No | — |
+| `revenue` | `number \| null` | No | — |
+| `external_ids` | `string[]` | No | — |
+| `status_id` | `string \| null` | No | — |
+| `tier_id` | `string \| null` | No | — |
+| `owner_id` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `logo_url` | `string \| null` | Yes | — |
+| `domains` | `string[]` | Yes | — |
+| `size` | `number \| null` | Yes | — |
+| `revenue` | `number \| null` | Yes | — |
+| `status_id` | `string \| null` | Yes | — |
+| `status_name` | `string \| null` | Yes | — |
+| `tier_id` | `string \| null` | Yes | — |
+| `tier_name` | `string \| null` | Yes | — |
+| `owner` | `object \| null` | Yes | — |
+| `external_ids` | `string[]` | Yes | — |
+| `integration_ids` | `object` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id: string,
+  name: string | null,
+  avatar_url: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="integration_ids full type">
+
+```text
+{
+  intercom?: string,
+  front?: string,
+  zendesk?: string,
+  hubspot?: string,
+  plain?: string,
+  productboard?: string,
+  slack_channel?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,627 @@
+---
+title: "Amazon Selling Partner API: Listings Items"
+sidebarTitle: "Listings Items"
+description: "Amazon Selling Partner API reference for Listings Items: 5 `amazonsellingpartner.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteListingsItem
+
+`listingsItems.deleteListingsItem`
+
+Deletes a listings item for a selling partner. Query: marketplaceIds (required), issueLocale. Removes the listing from sale on Amazon. Amazon allows deleteListingsItem 5 calls a second (burst 5).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.listingsItems.deleteListingsItem({
+	sellerId: 'A2EUQ1WTGCTBG2',
+	sku: 'NW-TENT-2P-GRN',
+	marketplaceIds: ['ATVPDKIKX0DER'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sellerId` | `string` | Yes | A selling partner identifier, such as a merchant account or vendor code. |
+| `sku` | `string` | Yes | A selling partner-provided identifier for an Amazon listing. |
+| `marketplaceIds` | `string[]` | Yes | A comma-delimited list of Amazon store identifiers for the request. |
+| `issueLocale` | `string` | No | A locale for localization of issues. When not provided, the default language code of the first Amazon store is used. Examples: `en_US`, `fr_CA`, `fr_FR`. Localized messages default to `en_US` when localization is not available for the specified locale. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string \| null` | No | A selling partner-provided identifier for an Amazon listing. |
+| `status` | `string \| null` | No | The status of the listings item submission. |
+| `submissionId` | `string \| null` | No | The unique identifier of the listings item submission. |
+| `issues` | `object[] \| null` | No | Listings item issues related to the listings item submission. |
+| `identifiers` | `object[] \| null` | No | Identity attributes associated with the item in the Amazon catalog, such as the ASIN. |
+
+<AccordionGroup>
+<Accordion title="issues full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  severity?: string | null,
+  attributeNames?: string[] | null,
+  categories?: string[] | null,
+  enforcements?: {
+    actions?: {
+      action?: string | null
+    }[] | null,
+    exemption?: {
+      status?: string | null,
+      expiryDate?: string | null
+    } | null
+  } | null,
+  marketplaceIds?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="identifiers full type">
+
+```text
+{
+  marketplaceId?: string | null,
+  asin?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getListingsItem
+
+`listingsItems.getListingsItem`
+
+Returns details about a listings item for a selling partner. Query: marketplaceIds (required), issueLocale, includedData. Amazon allows getListingsItem 5 calls a second (burst 10).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.listingsItems.getListingsItem({
+	sellerId: 'A2EUQ1WTGCTBG2',
+	sku: 'NW-TENT-2P-GRN',
+	marketplaceIds: ['ATVPDKIKX0DER'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sellerId` | `string` | Yes | A selling partner identifier, such as a merchant account or vendor code. |
+| `sku` | `string` | Yes | A selling partner-provided identifier for an Amazon listing. |
+| `marketplaceIds` | `string[]` | Yes | A comma-delimited list of Amazon store identifiers for the request. |
+| `issueLocale` | `string` | No | A locale for localization of issues. When not provided, the default language code of the first Amazon store is used. Examples: `en_US`, `fr_CA`, `fr_FR`. Localized messages default to `en_US` when localization is not available for the specified locale. |
+| `includedData` | `(summaries \| attributes \| issues \| offers \| fulfillmentAvailability \| procurement \| relationships \| productTypes)[]` | No | A comma-delimited list of data sets to include in the response. Default: `summaries`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string \| null` | No | A selling partner-provided identifier for an Amazon listing. |
+| `summaries` | `object[] \| null` | No | Summary details for a listings item. |
+| `attributes` | `object \| null` | No | JSON object containing structured listings item attribute data keyed by attribute name. |
+| `issues` | `object[] \| null` | No | Issues associated with the listings item. |
+| `offers` | `object[] \| null` | No | The listings item's offer details. |
+| `fulfillmentAvailability` | `object[] \| null` | No | The listings item's fulfillment availability. |
+| `procurement` | `object[] \| null` | No | The listings item's vendor procurement information. |
+| `relationships` | `object[] \| null` | No | Relationships for a listing item, by Amazon store (for example, variations). |
+| `productTypes` | `object[] \| null` | No | Product types for a listing item, by Amazon store. |
+
+<AccordionGroup>
+<Accordion title="summaries full type">
+
+```text
+{
+  marketplaceId?: string | null,
+  asin?: string | null,
+  productType?: string | null,
+  conditionType?: string | null,
+  status?: string[] | null,
+  fnSku?: string | null,
+  itemName?: string | null,
+  createdDate?: string | null,
+  lastUpdatedDate?: string | null,
+  mainImage?: {
+    link?: string | null,
+    height?: number | null,
+    width?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="issues full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  severity?: string | null,
+  attributeNames?: string[] | null,
+  categories?: string[] | null,
+  enforcements?: {
+    actions?: {
+      action?: string | null
+    }[] | null,
+    exemption?: {
+      status?: string | null,
+      expiryDate?: string | null
+    } | null
+  } | null,
+  marketplaceIds?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="offers full type">
+
+```text
+{
+  marketplaceId?: string | null,
+  offerType?: string | null,
+  price?: {
+    currencyCode?: string | null,
+    amount?: string | null
+  } | null,
+  points?: {
+    pointsNumber?: number | null
+  } | null,
+  audience?: {
+    value?: string | null,
+    displayName?: string | null
+  } | null,
+  replenishmentDiscount?: {
+    discountPercentage?: number | null
+  } | null,
+  quantityDiscountPlan?: {
+    discountType?: string | null,
+    levels?: {
+      lowerBound?: number | null,
+      value?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fulfillmentAvailability full type">
+
+```text
+{
+  fulfillmentChannelCode?: string | null,
+  quantity?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="procurement full type">
+
+```text
+{
+  costPrice?: {
+    currencyCode?: string | null,
+    amount?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="relationships full type">
+
+```text
+{
+  marketplaceId?: string | null,
+  relationships?: {
+    childSkus?: string[] | null,
+    parentSkus?: string[] | null,
+    variationTheme?: {
+      attributes?: string[] | null,
+      theme?: string | null
+    } | null,
+    type?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="productTypes full type">
+
+```text
+{
+  marketplaceId?: string | null,
+  productType?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## patchListingsItem
+
+`listingsItems.patchListingsItem`
+
+Partially update (patch) a listings item for a selling partner. Only top-level listings item attributes can be patched. Patching nested attributes is not supported. Query: marketplaceIds (required), includedData, mode, issueLocale. Body: productType (required), patches (required). Changes a live listing (price, quantity, content) for buyers. Amazon allows patchListingsItem 5 calls a second (burst 5).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.listingsItems.patchListingsItem({
+	sellerId: 'A2EUQ1WTGCTBG2',
+	sku: 'NW-TENT-2P-GRN',
+	marketplaceIds: ['ATVPDKIKX0DER'],
+	productType: 'TENT',
+	patches: [{ op: 'add', path: '/attributes/purchasable_offer' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sellerId` | `string` | Yes | A selling partner identifier, such as a merchant account or vendor code. |
+| `sku` | `string` | Yes | A selling partner-provided identifier for an Amazon listing. |
+| `marketplaceIds` | `string[]` | Yes | A comma-delimited list of Amazon store identifiers for the request. |
+| `includedData` | `(identifiers \| issues)[]` | No | A comma-delimited list of data sets to include in the response. Default: `issues`. |
+| `mode` | `VALIDATION_PREVIEW` | No | Describes the mode of operation for the request. |
+| `issueLocale` | `string` | No | A locale for localization of issues. When not provided, the default language code of the first Amazon store is used. Examples: `en_US`, `fr_CA`, `fr_FR`. Localized messages default to `en_US` when localization is not available for the specified locale. |
+| `productType` | `string` | Yes | The Amazon product type of the listings item. |
+| `patches` | `object[]` | Yes | One or more JSON Patch operations to perform on the listings item. |
+
+<AccordionGroup>
+<Accordion title="patches full type">
+
+```text
+{
+  op: add | replace | merge | delete,
+  path: string,
+  value?: {
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string \| null` | No | A selling partner-provided identifier for an Amazon listing. |
+| `status` | `string \| null` | No | The status of the listings item submission. |
+| `submissionId` | `string \| null` | No | The unique identifier of the listings item submission. |
+| `issues` | `object[] \| null` | No | Listings item issues related to the listings item submission. |
+| `identifiers` | `object[] \| null` | No | Identity attributes associated with the item in the Amazon catalog, such as the ASIN. |
+
+<AccordionGroup>
+<Accordion title="issues full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  severity?: string | null,
+  attributeNames?: string[] | null,
+  categories?: string[] | null,
+  enforcements?: {
+    actions?: {
+      action?: string | null
+    }[] | null,
+    exemption?: {
+      status?: string | null,
+      expiryDate?: string | null
+    } | null
+  } | null,
+  marketplaceIds?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="identifiers full type">
+
+```text
+{
+  marketplaceId?: string | null,
+  asin?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## putListingsItem
+
+`listingsItems.putListingsItem`
+
+Creates a new or fully updates an existing listings item for a selling partner. Query: marketplaceIds (required), includedData, mode, issueLocale. Body: productType (required), requirements, attributes (required). Creates or replaces the listing: its price, quantity and content go live on Amazon for buyers. Amazon allows putListingsItem 5 calls a second (burst 10).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.listingsItems.putListingsItem({
+	sellerId: 'A2EUQ1WTGCTBG2',
+	sku: 'NW-TENT-2P-GRN',
+	marketplaceIds: ['ATVPDKIKX0DER'],
+	productType: 'TENT',
+	attributes: {
+		condition_type: [{ value: 'new_new', marketplace_id: 'ATVPDKIKX0DER' }],
+		item_name: [{ value: 'Northwind 2-Person Backpacking Tent, Green', language_tag: 'en_US', marketplace_id: 'ATVPDKIKX0DER' }],
+		purchasable_offer: [{
+			currency: 'USD',
+			marketplace_id: 'ATVPDKIKX0DER',
+			our_price: [{
+				schedule: [{ value_with_tax: 189 }],
+			}],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sellerId` | `string` | Yes | A selling partner identifier, such as a merchant account or vendor code. |
+| `sku` | `string` | Yes | A selling partner-provided identifier for an Amazon listing. |
+| `marketplaceIds` | `string[]` | Yes | A comma-delimited list of Amazon store identifiers for the request. |
+| `includedData` | `(identifiers \| issues)[]` | No | A comma-delimited list of data sets to include in the response. Default: `issues`. |
+| `mode` | `VALIDATION_PREVIEW` | No | Describes the mode of operation for the request. |
+| `issueLocale` | `string` | No | A locale for localization of issues. When not provided, the default language code of the first Amazon store is used. Examples: `en_US`, `fr_CA`, `fr_FR`. Localized messages default to `en_US` when localization is not available for the specified locale. |
+| `productType` | `string` | Yes | The listings item's Amazon product type. |
+| `requirements` | `LISTING \| LISTING_PRODUCT_ONLY \| LISTING_OFFER_ONLY` | No | The name of the requirements set for the provided data. |
+| `attributes` | `object` | Yes | JSON object containing structured listings item attribute data keyed by attribute name. |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string \| null` | No | A selling partner-provided identifier for an Amazon listing. |
+| `status` | `string \| null` | No | The status of the listings item submission. |
+| `submissionId` | `string \| null` | No | The unique identifier of the listings item submission. |
+| `issues` | `object[] \| null` | No | Listings item issues related to the listings item submission. |
+| `identifiers` | `object[] \| null` | No | Identity attributes associated with the item in the Amazon catalog, such as the ASIN. |
+
+<AccordionGroup>
+<Accordion title="issues full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  severity?: string | null,
+  attributeNames?: string[] | null,
+  categories?: string[] | null,
+  enforcements?: {
+    actions?: {
+      action?: string | null
+    }[] | null,
+    exemption?: {
+      status?: string | null,
+      expiryDate?: string | null
+    } | null
+  } | null,
+  marketplaceIds?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="identifiers full type">
+
+```text
+{
+  marketplaceId?: string | null,
+  asin?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchListingsItems
+
+`listingsItems.searchListingsItems`
+
+Search for and return a list of selling partner listings items and their respective details. Query: marketplaceIds (required), issueLocale, includedData, identifiers, identifiersType, variationParentSku, packageHierarchySku, createdAfter, createdBefore, lastUpdatedAfter, and more. Amazon allows searchListingsItems 5 calls a second (burst 5).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.listingsItems.searchListingsItems({
+	sellerId: 'A2EUQ1WTGCTBG2',
+	marketplaceIds: ['ATVPDKIKX0DER'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sellerId` | `string` | Yes | A selling partner identifier, such as a merchant account or vendor code. |
+| `marketplaceIds` | `string[]` | Yes | A comma-delimited list of Amazon store identifiers for the request. |
+| `issueLocale` | `string` | No | A locale for localization of issues. When not provided, the default language code of the first Amazon store is used. Examples: "en_US", "fr_CA", "fr_FR". When a localization is not available in the specified locale, localized messages default to "en_US". |
+| `includedData` | `(summaries \| attributes \| issues \| offers \| fulfillmentAvailability \| procurement \| relationships \| productTypes)[]` | No | A comma-delimited list of data sets to include in the response. Default: `summaries`. |
+| `identifiers` | `string[]` | No | A comma-delimited list of product identifiers that you can use to search for listings items. Note: 1. This is required when you specify `identifiersType`. 2. You cannot use 'identifiers' if you specify `variationParentSku` or `packageHierarchySku`. |
+| `identifiersType` | `ASIN \| EAN \| FNSKU \| GTIN \| ISBN \| JAN \| MINSAN \| SKU \| UPC` | No | A type of product identifiers that you can use to search for listings items. Note: This is required when `identifiers` is provided. |
+| `variationParentSku` | `string` | No | Filters results to include listing items that are variation children of the specified SKU. Note: You cannot use `variationParentSku` if you include `identifiers` or `packageHierarchySku` in your request. |
+| `packageHierarchySku` | `string` | No | Filter results to include listing items that contain or are contained by the specified SKU. Note: You cannot use `packageHierarchySku` if you include `identifiers` or `variationParentSku` in your request. |
+| `createdAfter` | `string` | No | A date-time that is used to filter listing items. The response includes listings items that were created at or after this time. Values are in ISO 8601 date-time format. |
+| `createdBefore` | `string` | No | A date-time that is used to filter listing items. The response includes listings items that were created at or before this time. Values are in ISO 8601 date-time format. |
+| `lastUpdatedAfter` | `string` | No | A date-time that is used to filter listing items. The response includes listings items that were last updated at or after this time. Values are in ISO 8601 date-time format. |
+| `lastUpdatedBefore` | `string` | No | A date-time that is used to filter listing items. The response includes listings items that were last updated at or before this time. Values are in ISO 8601 date-time format. |
+| `withIssueSeverity` | `(WARNING \| ERROR)[]` | No | Filter results to include only listing items that have issues that match one or more of the specified severity levels. |
+| `withStatus` | `(BUYABLE \| DISCOVERABLE)[]` | No | Filter results to include only listing items that have the specified status. |
+| `withoutStatus` | `(BUYABLE \| DISCOVERABLE)[]` | No | Filter results to include only listing items that don't contain the specified statuses. |
+| `sortBy` | `sku \| createdDate \| lastUpdatedDate` | No | An attribute by which to sort the returned listing items. |
+| `sortOrder` | `ASC \| DESC` | No | The order in which to sort the result items. |
+| `pageSize` | `number` | No | The number of results that you want to include on each page. |
+| `pageToken` | `string` | No | A token that you can use to fetch a specific page when there are multiple pages of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `numberOfResults` | `number \| null` | No | The total number of selling partner listings items found for the search criteria (the response returns only results up to the page count limit per request regardless of the number found). Note: The maximum number of items (SKUs) that can be returned and paged through is 1000. |
+| `pagination` | `object \| null` | No | If available, the `nextToken` and/or `previousToken` values required to return paginated results. |
+| `items` | `object[] \| null` | No | A list of listings items. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  nextToken?: string | null,
+  previousToken?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  sku?: string | null,
+  summaries?: {
+    marketplaceId?: string | null,
+    asin?: string | null,
+    productType?: string | null,
+    conditionType?: string | null,
+    status?: string[] | null,
+    fnSku?: string | null,
+    itemName?: string | null,
+    createdDate?: string | null,
+    lastUpdatedDate?: string | null,
+    mainImage?: {
+      link?: string | null,
+      height?: number | null,
+      width?: number | null
+    } | null
+  }[] | null,
+  attributes?: {
+  } | null,
+  issues?: {
+    code?: string | null,
+    message?: string | null,
+    severity?: string | null,
+    attributeNames?: string[] | null,
+    categories?: string[] | null,
+    enforcements?: {
+      actions?: {
+        action?: string | null
+      }[] | null,
+      exemption?: {
+        status?: string | null,
+        expiryDate?: string | null
+      } | null
+    } | null,
+    marketplaceIds?: string[] | null
+  }[] | null,
+  offers?: {
+    marketplaceId?: string | null,
+    offerType?: string | null,
+    price?: {
+      currencyCode?: string | null,
+      amount?: string | null
+    } | null,
+    points?: {
+      pointsNumber?: number | null
+    } | null,
+    audience?: {
+      value?: string | null,
+      displayName?: string | null
+    } | null,
+    replenishmentDiscount?: {
+      discountPercentage?: number | null
+    } | null,
+    quantityDiscountPlan?: {
+      discountType?: string | null,
+      levels?: {
+        lowerBound?: number | null,
+        value?: string | null
+      }[] | null
+    } | null
+  }[] | null,
+  fulfillmentAvailability?: {
+    fulfillmentChannelCode?: string | null,
+    quantity?: number | null
+  }[] | null,
+  procurement?: {
+    costPrice?: {
+      currencyCode?: string | null,
+      amount?: string | null
+    } | null
+  }[] | null,
+  relationships?: {
+    marketplaceId?: string | null,
+    relationships?: {
+      childSkus?: string[] | null,
+      parentSkus?: string[] | null,
+      variationTheme?: {
+        attributes?: string[] | null,
+        theme?: string | null
+      } | null,
+      type?: string | null
+    }[] | null
+  }[] | null,
+  productTypes?: {
+    marketplaceId?: string | null,
+    productType?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

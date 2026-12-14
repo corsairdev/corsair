@@ -1,0 +1,121 @@
+---
+title: "Pinterest API: Report Templates"
+sidebarTitle: "Report Templates"
+description: "Pinterest API reference for Report Templates: 2 `pinterest.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pinterest API reference](/plugins/pinterest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createReport
+
+`reportTemplates.createReport`
+
+This takes a template ID and an optional custom timeframe and constructs an asynchronous report based on the template. It returns a token that you can use to download the report when it is ready.
+
+**Risk:** `write`
+
+```ts
+await corsair.pinterest.api.reportTemplates.createReport({ ad_account_id: '549755885175', template_id: 'spring_collection' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | — |
+| `template_id` | `string` | Yes | Unique identifier of a template. |
+| `start_date` | `string` | No | Metric report start date (UTC). Format: YYYY-MM-DD. Cannot be more than 2.5 years back from today. |
+| `end_date` | `string` | No | Metric report end date (UTC). Format: YYYY-MM-DD. Cannot be more than 2.5 years past start date. |
+| `granularity` | `TOTAL \| DAY \| HOUR \| WEEK \| MONTH` | No | Specifies the time interval at which analytics data is broken down. Determines how metrics are grouped within the requested date range. **Note:** The `HOUR` enum no longer provides data for conversion metrics, but it still returns data for non-conversion metrics. All other enums are unchanged. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `report_status` | `string \| null` | No | Possible status for a bulk reporting job |
+| `template_id` | `string \| null` | No | Unique identifier of a template. |
+| `token` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`reportTemplates.list`
+
+Gets all Templates associated with an ad account ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.reportTemplates.list({ ad_account_id: '549755885175' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string` | No | Cursor used to fetch the next page of items |
+| `page_size` | `number` | No | Maximum number of items to include in a single page. See documentation on [Pagination](/docs/reference/pagination/) for more information. |
+| `order` | `ASCENDING \| DESCENDING` | No | — |
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  ad_account_id?: string | null,
+  ad_account_ids?: string[] | null,
+  ade_columns?: string[] | null,
+  attribution_type?: any | null,
+  click_window_days?: number | null,
+  columns?: string[] | null,
+  conversion_report_time_type?: string | null,
+  creation_source?: string | null,
+  custom_column_ids?: string[] | null | null,
+  display_metadata?: string | null,
+  engagement_window_days?: number | null,
+  filters_json?: string | null | null,
+  granularity?: string | null,
+  id?: string | null,
+  ingestion_sources?: string[] | null | null,
+  is_default?: boolean | null,
+  is_deleted?: boolean | null | null,
+  is_owned_by_user?: boolean | null,
+  is_scheduled?: boolean | null,
+  name?: string | null | null,
+  report_end_relative_days_in_past?: number | null,
+  report_format?: string | null,
+  report_level?: string | null,
+  report_start_relative_days_in_past?: number | null,
+  reporting_time_zone?: string | null,
+  sort_by?: any | null,
+  type?: string | null,
+  updated_time?: number | null,
+  user_id?: string | null,
+  view_window_days?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,130 @@
+---
+title: "Statsig API: Overrides"
+sidebarTitle: "Overrides"
+description: "Statsig API reference for Overrides: 1 `statsig.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Statsig API reference](/plugins/statsig/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`overrides.list`
+
+Audit Overrides (GET /console/v1/overrides).
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.overrides.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | No | Unit ID to audit. When provided, the response only includes entities that override this ID, narrowed to the matching ID. When omitted, every override across all entities is returned. |
+| `idType` | `string` | No | The unit ID type that `userId` refers to (e.g. 'userID', 'stableID', or a custom unit ID type). Accepts snake_case or camelCase. Defaults to 'userID'. Ignored when `userId` is omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | Overrides grouped by entity type. Each section only lists entities that have (matching) overrides. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  gates?: {
+    id?: string | null,
+    name?: string | null,
+    passingUserIDs?: string[] | null,
+    failingUserIDs?: string[] | null,
+    passingCustomIDs?: string[] | null,
+    failingCustomIDs?: string[] | null,
+    environmentOverrides?: {
+      environment?: string | null | null,
+      unitID?: string | null | null,
+      passingIDs?: string[] | null,
+      failingIDs?: string[] | null
+    }[] | null
+  }[] | null,
+  holdouts?: {
+    id?: string | null,
+    name?: string | null,
+    passingUserIDs?: string[] | null,
+    failingUserIDs?: string[] | null,
+    passingCustomIDs?: string[] | null,
+    failingCustomIDs?: string[] | null,
+    environmentOverrides?: {
+      environment?: string | null | null,
+      unitID?: string | null | null,
+      passingIDs?: string[] | null,
+      failingIDs?: string[] | null
+    }[] | null
+  }[] | null,
+  experiments?: {
+    id?: string | null,
+    name?: string | null,
+    overrides?: {
+      type?: string | null,
+      id?: string | null,
+      groupID?: string | null,
+      environment?: string | null | null
+    }[] | null,
+    userIDOverrides?: {
+      groupID?: string | null,
+      ids?: string[] | null,
+      environment?: string | null | null,
+      unitType?: string | null | null
+    }[] | null
+  }[] | null,
+  autotunes?: {
+    id?: string | null,
+    name?: string | null,
+    overrides?: {
+      type?: string | null,
+      id?: string | null,
+      groupID?: string | null,
+      environment?: string | null | null
+    }[] | null,
+    userIDOverrides?: {
+      groupID?: string | null,
+      ids?: string[] | null,
+      environment?: string | null | null,
+      unitType?: string | null | null
+    }[] | null
+  }[] | null,
+  layers?: {
+    id?: string | null,
+    name?: string | null,
+    conditionalOverrides?: {
+      type?: string | null,
+      name?: string | null,
+      experimentName?: string | null,
+      groupName?: string | null,
+      environment?: string | null | null
+    }[] | null,
+    idOverrides?: {
+      groupName?: string | null,
+      ids?: string[] | null,
+      idType?: string | null | null,
+      environment?: string | null | null,
+      experimentName?: string | null | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

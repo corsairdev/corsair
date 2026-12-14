@@ -1,0 +1,687 @@
+---
+title: "HeyGen API: Videos"
+sidebarTitle: "Videos"
+description: "HeyGen API reference for Videos: 14 `heygen.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HeyGen API reference](/plugins/heygen/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createWebm
+
+`videos.createWebm`
+
+Create a WebM format video with transparent background featuring studio avatars
+
+**Risk:** `write`
+
+```ts
+await corsair.heygen.api.videos.createWebm({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `avatar_id` | `string` | Yes | — |
+| `avatar_style` | `string` | No | — |
+| `input_text` | `string` | No | — |
+| `input_audio` | `string` | No | — |
+| `voice_id` | `string` | No | — |
+| `background_color` | `string` | No | — |
+| `title` | `string` | No | — |
+| `callback_id` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `any \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  video_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`videos.delete`
+
+Delete a generated or translated video by ID
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.heygen.api.videos.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `video_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `any \| null` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+---
+
+## deleteV3
+
+`videos.deleteV3`
+
+Permanently delete a video and its associated files via the v3 API
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.heygen.api.videos.deleteV3({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `video_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  deleted?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generate
+
+`videos.generate`
+
+Generate a customized avatar video with voices and character configs
+
+**Risk:** `write`
+
+```ts
+await corsair.heygen.api.videos.generate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `avatar \| image \| cinematic_avatar` | Yes | — |
+| `title` | `string` | No | — |
+| `resolution` | `string` | No | — |
+| `aspect_ratio` | `string \| null` | No | — |
+| `callback_url` | `string` | No | — |
+| `callback_id` | `string \| null` | No | — |
+| `folder_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  video_id: string,
+  status?: string,
+  output_format?: mp4 | webm
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSharableUrl
+
+`videos.getSharableUrl`
+
+Generate a public, shareable URL for a video without authentication requirements
+
+**Risk:** `write`
+
+```ts
+await corsair.heygen.api.videos.getSharableUrl({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `video_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `any \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  share_url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatus
+
+`videos.getStatus`
+
+Retrieve asynchronous video processing status and time-limited download URLs
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.videos.getStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `video_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  status: pending | processing | completed | failed,
+  created_at?: number | null,
+  completed_at?: number | null,
+  video_url?: string | null,
+  thumbnail_url?: string | null,
+  gif_url?: string | null,
+  captioned_video_url?: string | null,
+  subtitle_url?: string | null,
+  duration?: number | null,
+  folder_id?: string | null,
+  output_language?: string | null,
+  failure_code?: string | null,
+  failure_message?: string | null,
+  video_page_url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`videos.list`
+
+Retrieve a paginated list of videos associated with the account
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.videos.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `token` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `any \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  videos: Record<string, any>[],
+  token?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listV3
+
+`videos.listV3`
+
+Retrieve a cursor-paginated list of videos via the v3 API
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.videos.listV3({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `token` | `string` | No | — |
+| `folder_id` | `string` | No | — |
+| `title` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+| `next_token` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  status: pending | processing | completed | failed
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## personalizedAddContact
+
+`videos.personalizedAddContact`
+
+Add recipient contacts (name/email) to a personalized video project
+
+**Risk:** `write`
+
+```ts
+await corsair.heygen.api.videos.personalizedAddContact({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `variables_list` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="variables_list full type">
+
+```text
+{
+  email?: string,
+  first_name?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `any \| null` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+---
+
+## personalizedProjectDetail
+
+`videos.personalizedProjectDetail`
+
+Retrieve details, status, and metadata for a personalized video project
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.videos.personalizedProjectDetail({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `any \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  project_id?: string,
+  status?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## templateGenerate
+
+`videos.templateGenerate`
+
+Generate a customized video from a pre-existing template using variable definitions
+
+**Risk:** `write`
+
+```ts
+await corsair.heygen.api.videos.templateGenerate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | — |
+| `title` | `string` | No | — |
+| `caption` | `boolean` | No | — |
+| `test` | `boolean` | No | — |
+| `dimension` | `object` | No | — |
+| `folder_id` | `string` | No | — |
+| `variables` | `Record<string, any>` | No | — |
+
+<AccordionGroup>
+<Accordion title="dimension full type">
+
+```text
+{
+  width: number,
+  height: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `any \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  video_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## translate
+
+`videos.translate`
+
+Translate video content or audio tracks across 77+ languages
+
+**Risk:** `write`
+
+```ts
+await corsair.heygen.api.videos.translate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `video` | `object` | Yes | — |
+| `output_languages` | `string[]` | Yes | — |
+| `title` | `string` | No | — |
+| `audio` | `object \| null` | No | — |
+| `input_language` | `string \| null` | No | — |
+| `translate_audio_only` | `boolean` | No | — |
+| `speaker_num` | `number \| null` | No | — |
+| `mode` | `speed \| precision` | No | — |
+| `callback_url` | `string \| null` | No | — |
+| `callback_id` | `string \| null` | No | — |
+| `enable_caption` | `boolean` | No | — |
+| `folder_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="video full type">
+
+```text
+{
+  type: url,
+  url: string
+} | {
+  type: asset_id,
+  asset_id: string
+}
+```
+</Accordion>
+
+<Accordion title="audio full type">
+
+```text
+{
+  type: url,
+  url: string
+} | {
+  type: asset_id,
+  asset_id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  video_translation_ids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## translateStatus
+
+`videos.translateStatus`
+
+Retrieve current progress/status of a video translation job
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.videos.translateStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `video_translate_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  status: pending | running | completed | failed,
+  title?: string | null,
+  output_language?: string | null,
+  input_language?: string | null,
+  duration?: number | null,
+  translate_audio_only?: boolean | null,
+  video_url?: string | null,
+  audio_url?: string | null,
+  srt_caption_url?: string | null,
+  vtt_caption_url?: string | null,
+  callback_id?: string | null,
+  created_at?: number | null,
+  failure_message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## translateTargetLanguages
+
+`videos.translateTargetLanguages`
+
+Retrieve the list of all supported target languages for video translation
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.videos.translateTargetLanguages({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  languages: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

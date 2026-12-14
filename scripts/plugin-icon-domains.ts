@@ -50,6 +50,7 @@ const PLUGIN_DOMAIN_OVERRIDES: Record<string, string> = {
 	replyio: 'reply.io',
 	tpscheck: 'tpscheck.uk',
 	kibana: 'elastic.co',
+	kittai: 'trykitt.ai',
 	customgpt: 'customgpt.ai',
 	datarobot: 'datarobot.com',
 	deepseek: 'deepseek.com',

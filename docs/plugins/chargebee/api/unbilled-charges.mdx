@@ -1,0 +1,1426 @@
+---
+title: "Chargebee API: Unbilled Charges"
+sidebarTitle: "Unbilled Charges"
+description: "Chargebee API reference for Unbilled Charges: 6 `chargebee.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`unbilledCharges.create`
+
+Create unbilled charges for a subscription. using this API. Product Catalog 1.0 sites only.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chargebee.api.unbilledCharges.create({ subscription_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `subscription_id` | `string` | Yes | Identifier of the subscription for which this unbilled charges needs to be created. |
+| `currency_code` | `string` | No | The currency code (ISO 4217 format) of the unbilled_charge. |
+| `addons` | `object` | No | Parameters for addons |
+| `charges` | `object` | No | Parameters for charges |
+| `tax_providers_fields` | `object` | No | Parameters for tax_providers_fields |
+
+<AccordionGroup>
+<Accordion title="addons full type">
+
+```text
+{
+  id?: string[],
+  quantity?: number[],
+  unit_price?: number[],
+  quantity_in_decimal?: string[],
+  unit_price_in_decimal?: string[],
+  date_from?: number[],
+  date_to?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="charges full type">
+
+```text
+{
+  amount?: number[],
+  amount_in_decimal?: string[],
+  description?: string[],
+  taxable?: boolean[],
+  tax_profile_id?: string[],
+  avalara_tax_code?: string[],
+  hsn_code?: string[],
+  taxjar_product_code?: string[],
+  avalara_sale_type?: (wholesale | retail | consumed | vendor_use)[],
+  avalara_transaction_type?: number[],
+  avalara_service_type?: number[],
+  date_from?: number[],
+  date_to?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="tax_providers_fields full type">
+
+```text
+{
+  provider_name?: string[],
+  field_id?: string[],
+  field_value?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unbilled_charges` | `object[] \| null` | No | Resource object representing unbilled_charge |
+
+<AccordionGroup>
+<Accordion title="unbilled_charges full type">
+
+```text
+{
+  id?: string | null,
+  customer_id?: string | null,
+  subscription_id?: string | null,
+  date_from?: number | null,
+  date_to?: number | null,
+  unit_amount?: number | null,
+  pricing_model?: string | null,
+  quantity?: number | null,
+  amount?: number | null,
+  currency_code?: string | null,
+  discount_amount?: number | null,
+  description?: string | null,
+  entity_type?: string | null,
+  entity_id?: string | null,
+  is_voided?: boolean | null,
+  voided_at?: number | null,
+  unit_amount_in_decimal?: string | null,
+  quantity_in_decimal?: string | null,
+  amount_in_decimal?: string | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  is_advance_charge?: boolean | null,
+  business_entity_id?: string | null,
+  deleted?: boolean | null,
+  tiers?: {
+    starting_unit?: number | null,
+    ending_unit?: number | null,
+    quantity_used?: number | null,
+    unit_amount?: number | null,
+    starting_unit_in_decimal?: string | null,
+    ending_unit_in_decimal?: string | null,
+    quantity_used_in_decimal?: string | null,
+    unit_amount_in_decimal?: string | null,
+    pricing_type?: string | null,
+    package_size?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createForItems
+
+`unbilledCharges.createForItems`
+
+Create unbilled charges for item subscription. This endpoint creates unbilled charges for a subscription.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chargebee.api.unbilledCharges.createForItems({ subscription_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `subscription_id` | `string` | Yes | Identifier of the subscription for which this unbilled charges needs to be created. |
+| `currency_code` | `string` | No | The currency code (ISO 4217 format) of the unbilled_charge. |
+| `item_prices` | `object` | No | Parameters for item_prices |
+| `item_tiers` | `object` | No | Parameters for item_tiers |
+| `charges` | `object` | No | Parameters for charges |
+| `tax_providers_fields` | `object` | No | Parameters for tax_providers_fields |
+
+<AccordionGroup>
+<Accordion title="item_prices full type">
+
+```text
+{
+  item_price_id?: string[],
+  quantity?: number[],
+  quantity_in_decimal?: string[],
+  unit_price?: number[],
+  unit_price_in_decimal?: string[],
+  date_from?: number[],
+  date_to?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="item_tiers full type">
+
+```text
+{
+  item_price_id?: string[],
+  starting_unit?: number[],
+  ending_unit?: number[],
+  price?: number[],
+  starting_unit_in_decimal?: string[],
+  ending_unit_in_decimal?: string[],
+  price_in_decimal?: string[],
+  pricing_type?: (per_unit | flat_fee | package)[],
+  package_size?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="charges full type">
+
+```text
+{
+  amount?: number[],
+  amount_in_decimal?: string[],
+  description?: string[],
+  taxable?: boolean[],
+  tax_profile_id?: string[],
+  avalara_tax_code?: string[],
+  hsn_code?: string[],
+  taxjar_product_code?: string[],
+  avalara_sale_type?: (wholesale | retail | consumed | vendor_use)[],
+  avalara_transaction_type?: number[],
+  avalara_service_type?: number[],
+  date_from?: number[],
+  date_to?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="tax_providers_fields full type">
+
+```text
+{
+  provider_name?: string[],
+  field_id?: string[],
+  field_value?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unbilled_charges` | `object[] \| null` | No | Resource object representing unbilled_charge |
+
+<AccordionGroup>
+<Accordion title="unbilled_charges full type">
+
+```text
+{
+  id?: string | null,
+  customer_id?: string | null,
+  subscription_id?: string | null,
+  date_from?: number | null,
+  date_to?: number | null,
+  unit_amount?: number | null,
+  pricing_model?: string | null,
+  quantity?: number | null,
+  amount?: number | null,
+  currency_code?: string | null,
+  discount_amount?: number | null,
+  description?: string | null,
+  entity_type?: string | null,
+  entity_id?: string | null,
+  is_voided?: boolean | null,
+  voided_at?: number | null,
+  unit_amount_in_decimal?: string | null,
+  quantity_in_decimal?: string | null,
+  amount_in_decimal?: string | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  is_advance_charge?: boolean | null,
+  business_entity_id?: string | null,
+  deleted?: boolean | null,
+  tiers?: {
+    starting_unit?: number | null,
+    ending_unit?: number | null,
+    quantity_used?: number | null,
+    unit_amount?: number | null,
+    starting_unit_in_decimal?: string | null,
+    ending_unit_in_decimal?: string | null,
+    quantity_used_in_decimal?: string | null,
+    unit_amount_in_decimal?: string | null,
+    pricing_type?: string | null,
+    package_size?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`unbilledCharges.delete`
+
+Delete an unbilled charge. Use this API to delete an unbilled charge by specifying the id of the charge.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chargebee.api.unbilledCharges.delete({ unbilledChargeId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `unbilledChargeId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unbilled_charge` | `object \| null` | No | Unbilled charge represents the charges that are held by passing `invoice_immediately` in various operations such as update subscription, add charge, create subscription, etc. [Learn more.](https://www.chargebee.com/docs/unbilled-charges.html) If any invoice is to be created for a subscription all the unbilled charges associated with the subscription will be included in that invoice. If any invoice is to be created for a customer, all the unbilled charges associated with its subscriptions will be included in that invoice. Any automatic invoice creation like renewal, activation, etc., will include the unbilled charges. Subscriptions are invoiced at the start of every term based on the recurring items and charged immediately against the customer's credit card if 'auto_collection' is turned 'on', otherwise the resulting invoice will be created as 'Payment Due'. If consolidated invoicing is enabled, the charges during the subscription renewals/activations will be held and consolidated at the last renewal/activation that takes place on that particular day. |
+
+<AccordionGroup>
+<Accordion title="unbilled_charge full type">
+
+```text
+{
+  id?: string | null,
+  customer_id?: string | null,
+  subscription_id?: string | null,
+  date_from?: number | null,
+  date_to?: number | null,
+  unit_amount?: number | null,
+  pricing_model?: string | null,
+  quantity?: number | null,
+  amount?: number | null,
+  currency_code?: string | null,
+  discount_amount?: number | null,
+  description?: string | null,
+  entity_type?: string | null,
+  entity_id?: string | null,
+  is_voided?: boolean | null,
+  voided_at?: number | null,
+  unit_amount_in_decimal?: string | null,
+  quantity_in_decimal?: string | null,
+  amount_in_decimal?: string | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  is_advance_charge?: boolean | null,
+  business_entity_id?: string | null,
+  deleted?: boolean | null,
+  tiers?: {
+    starting_unit?: number | null,
+    ending_unit?: number | null,
+    quantity_used?: number | null,
+    unit_amount?: number | null,
+    starting_unit_in_decimal?: string | null,
+    ending_unit_in_decimal?: string | null,
+    quantity_used_in_decimal?: string | null,
+    unit_amount_in_decimal?: string | null,
+    pricing_type?: string | null,
+    package_size?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invoiceNowEstimate
+
+`unbilledCharges.invoiceNowEstimate`
+
+Create an estimate for unbilled charges. This is similar to the "Create an invoice for unbilled charges" API but no invoice will be created, only an estimate for this operation is created. In the estimate response, * estimate.invoice_estimates is an array of estimate.invoice_estimate.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.unbilledCharges.invoiceNowEstimate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `subscription_id` | `string` | No | Identifier of the subscription for which this estimate needs to be created. Should be given if 'customer_id' is not specified. |
+| `customer_id` | `string` | No | Identifier of the customer for whom this estimate is created. Is given if 'subscription_id' is not specified. Applicable only if the 'Consolidated Invoicing' is enabled. If 'Consolidated Invoicing' is not enabled, an invoice will be generated for every subscription. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimate` | `object \| null` | No | During the process of signing up customers to subscriptions, use the Estimates API to evaluate the details of the purchase before actually signing them up. The details returned by the API include the invoice amounts, next billing date and unbilled charges. For example, consider that you are creating a new subscription or update an existing one. Use the Estimates API before that to deduce the details such as the amount the customer would be charged, the state the subscription would be in after creation or updation, and so on. If you have configured the [Avalara integration](https://www.chargebee.com/docs/2.0/avalara.html), Chargebee retrieves the tax amount from Avalara for the invoice. This counts against your Avalara API limits. |
+
+<AccordionGroup>
+<Accordion title="estimate full type">
+
+```text
+{
+  created_at?: number | null,
+  subscription_estimate?: {
+    id?: string | null,
+    currency_code?: string | null,
+    status?: string | null,
+    trial_end_action?: string | null,
+    next_billing_at?: number | null,
+    pause_date?: number | null,
+    resume_date?: number | null,
+    shipping_address?: {
+      first_name?: string | null,
+      last_name?: string | null,
+      email?: string | null,
+      company?: string | null,
+      phone?: string | null,
+      line1?: string | null,
+      line2?: string | null,
+      line3?: string | null,
+      city?: string | null,
+      state_code?: string | null,
+      state?: string | null,
+      country?: string | null,
+      zip?: string | null,
+      validation_status?: string | null
+    } | null,
+    contract_term?: {
+      id?: string | null,
+      status?: string | null,
+      contract_start?: number | null,
+      contract_end?: number | null,
+      billing_cycle?: number | null,
+      action_at_term_end?: string | null,
+      total_contract_value?: number | null,
+      total_contract_value_before_tax?: number | null,
+      cancellation_cutoff_period?: number | null,
+      created_at?: number | null,
+      subscription_id?: string | null,
+      remaining_billing_cycles?: number | null
+    } | null
+  } | null,
+  subscription_estimates?: {
+    id?: string | null,
+    currency_code?: string | null,
+    status?: string | null,
+    trial_end_action?: string | null,
+    next_billing_at?: number | null,
+    pause_date?: number | null,
+    resume_date?: number | null,
+    shipping_address?: {
+      first_name?: string | null,
+      last_name?: string | null,
+      email?: string | null,
+      company?: string | null,
+      phone?: string | null,
+      line1?: string | null,
+      line2?: string | null,
+      line3?: string | null,
+      city?: string | null,
+      state_code?: string | null,
+      state?: string | null,
+      country?: string | null,
+      zip?: string | null,
+      validation_status?: string | null
+    } | null,
+    contract_term?: {
+      id?: string | null,
+      status?: string | null,
+      contract_start?: number | null,
+      contract_end?: number | null,
+      billing_cycle?: number | null,
+      action_at_term_end?: string | null,
+      total_contract_value?: number | null,
+      total_contract_value_before_tax?: number | null,
+      cancellation_cutoff_period?: number | null,
+      created_at?: number | null,
+      subscription_id?: string | null,
+      remaining_billing_cycles?: number | null
+    } | null
+  }[] | null,
+  invoice_estimate?: {
+    recurring?: boolean | null,
+    price_type?: string | null,
+    currency_code?: string | null,
+    sub_total?: number | null,
+    total?: number | null,
+    credits_applied?: number | null,
+    amount_paid?: number | null,
+    amount_due?: number | null,
+    line_items?: {
+      id?: string | null,
+      subscription_id?: string | null,
+      date_from?: number | null,
+      date_to?: number | null,
+      unit_amount?: number | null,
+      quantity?: number | null,
+      amount?: number | null,
+      pricing_model?: string | null,
+      is_taxed?: boolean | null,
+      tax_amount?: number | null,
+      tax_rate?: number | null,
+      unit_amount_in_decimal?: string | null,
+      quantity_in_decimal?: string | null,
+      amount_in_decimal?: string | null,
+      discount_amount?: number | null,
+      item_level_discount_amount?: number | null,
+      metered?: boolean | null,
+      is_percentage_pricing?: boolean | null,
+      reference_line_item_id?: string | null,
+      description?: string | null,
+      entity_description?: string | null,
+      entity_type?: string | null,
+      tax_exempt_reason?: string | null,
+      entity_id?: string | null,
+      customer_id?: string | null,
+      proration_mode?: string | null
+    }[] | null,
+    line_item_tiers?: {
+      line_item_id?: string | null,
+      starting_unit?: number | null,
+      ending_unit?: number | null,
+      quantity_used?: number | null,
+      unit_amount?: number | null,
+      starting_unit_in_decimal?: string | null,
+      ending_unit_in_decimal?: string | null,
+      quantity_used_in_decimal?: string | null,
+      unit_amount_in_decimal?: string | null,
+      pricing_type?: string | null,
+      package_size?: number | null
+    }[] | null,
+    line_item_discounts?: {
+      line_item_id?: string | null,
+      discount_type?: string | null,
+      coupon_id?: string | null,
+      entity_id?: string | null,
+      discount_amount?: number | null
+    }[] | null,
+    line_item_taxes?: {
+      line_item_id?: string | null,
+      tax_name?: string | null,
+      tax_rate?: number | null,
+      date_to?: number | null,
+      date_from?: number | null,
+      prorated_taxable_amount?: number | null,
+      is_partial_tax_applied?: boolean | null,
+      is_non_compliance_tax?: boolean | null,
+      taxable_amount?: number | null,
+      tax_amount?: number | null,
+      tax_juris_type?: string | null,
+      tax_juris_name?: string | null,
+      tax_juris_code?: string | null,
+      tax_amount_in_local_currency?: number | null,
+      local_currency_code?: string | null
+    }[] | null,
+    line_item_credits?: {
+      cn_id?: string | null,
+      applied_amount?: number | null,
+      line_item_id?: string | null
+    }[] | null,
+    line_item_addresses?: {
+      line_item_id?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      email?: string | null,
+      company?: string | null,
+      phone?: string | null,
+      line1?: string | null,
+      line2?: string | null,
+      line3?: string | null,
+      city?: string | null,
+      state_code?: string | null,
+      state?: string | null,
+      country?: string | null,
+      zip?: string | null,
+      validation_status?: string | null
+    }[] | null,
+    discounts?: {
+      amount?: number | null,
+      description?: string | null,
+      line_item_id?: string | null,
+      entity_type?: string | null,
+      discount_type?: string | null,
+      entity_id?: string | null,
+      coupon_set_code?: string | null
+    }[] | null,
+    taxes?: {
+      name?: string | null,
+      amount?: number | null,
+      description?: string | null
+    }[] | null,
+    round_off_amount?: number | null,
+    customer_id?: string | null
+  } | null,
+  invoice_estimates?: {
+    recurring?: boolean | null,
+    price_type?: string | null,
+    currency_code?: string | null,
+    sub_total?: number | null,
+    total?: number | null,
+    credits_applied?: number | null,
+    amount_paid?: number | null,
+    amount_due?: number | null,
+    line_items?: {
+      id?: string | null,
+      subscription_id?: string | null,
+      date_from?: number | null,
+      date_to?: number | null,
+      unit_amount?: number | null,
+      quantity?: number | null,
+      amount?: number | null,
+      pricing_model?: string | null,
+      is_taxed?: boolean | null,
+      tax_amount?: number | null,
+      tax_rate?: number | null,
+      unit_amount_in_decimal?: string | null,
+      quantity_in_decimal?: string | null,
+      amount_in_decimal?: string | null,
+      discount_amount?: number | null,
+      item_level_discount_amount?: number | null,
+      metered?: boolean | null,
+      is_percentage_pricing?: boolean | null,
+      reference_line_item_id?: string | null,
+      description?: string | null,
+      entity_description?: string | null,
+      entity_type?: string | null,
+      tax_exempt_reason?: string | null,
+      entity_id?: string | null,
+      customer_id?: string | null,
+      proration_mode?: string | null
+    }[] | null,
+    line_item_tiers?: {
+      line_item_id?: string | null,
+      starting_unit?: number | null,
+      ending_unit?: number | null,
+      quantity_used?: number | null,
+      unit_amount?: number | null,
+      starting_unit_in_decimal?: string | null,
+      ending_unit_in_decimal?: string | null,
+      quantity_used_in_decimal?: string | null,
+      unit_amount_in_decimal?: string | null,
+      pricing_type?: string | null,
+      package_size?: number | null
+    }[] | null,
+    line_item_discounts?: {
+      line_item_id?: string | null,
+      discount_type?: string | null,
+      coupon_id?: string | null,
+      entity_id?: string | null,
+      discount_amount?: number | null
+    }[] | null,
+    line_item_taxes?: {
+      line_item_id?: string | null,
+      tax_name?: string | null,
+      tax_rate?: number | null,
+      date_to?: number | null,
+      date_from?: number | null,
+      prorated_taxable_amount?: number | null,
+      is_partial_tax_applied?: boolean | null,
+      is_non_compliance_tax?: boolean | null,
+      taxable_amount?: number | null,
+      tax_amount?: number | null,
+      tax_juris_type?: string | null,
+      tax_juris_name?: string | null,
+      tax_juris_code?: string | null,
+      tax_amount_in_local_currency?: number | null,
+      local_currency_code?: string | null
+    }[] | null,
+    line_item_credits?: {
+      cn_id?: string | null,
+      applied_amount?: number | null,
+      line_item_id?: string | null
+    }[] | null,
+    line_item_addresses?: {
+      line_item_id?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      email?: string | null,
+      company?: string | null,
+      phone?: string | null,
+      line1?: string | null,
+      line2?: string | null,
+      line3?: string | null,
+      city?: string | null,
+      state_code?: string | null,
+      state?: string | null,
+      country?: string | null,
+      zip?: string | null,
+      validation_status?: string | null
+    }[] | null,
+    discounts?: {
+      amount?: number | null,
+      description?: string | null,
+      line_item_id?: string | null,
+      entity_type?: string | null,
+      discount_type?: string | null,
+      entity_id?: string | null,
+      coupon_set_code?: string | null
+    }[] | null,
+    taxes?: {
+      name?: string | null,
+      amount?: number | null,
+      description?: string | null
+    }[] | null,
+    round_off_amount?: number | null,
+    customer_id?: string | null
+  }[] | null,
+  payment_schedule_estimates?: {
+    id?: string | null,
+    scheme_id?: string | null,
+    entity_type?: string | null,
+    entity_id?: string | null,
+    amount?: number | null,
+    currency_code?: string | null,
+    schedule_entries?: {
+      id?: string | null,
+      date?: number | null,
+      amount?: number | null,
+      scheduled_amount?: number | null,
+      status?: string | null
+    }[] | null
+  }[] | null,
+  next_invoice_estimate?: {
+    recurring?: boolean | null,
+    price_type?: string | null,
+    currency_code?: string | null,
+    sub_total?: number | null,
+    total?: number | null,
+    credits_applied?: number | null,
+    amount_paid?: number | null,
+    amount_due?: number | null,
+    line_items?: {
+      id?: string | null,
+      subscription_id?: string | null,
+      date_from?: number | null,
+      date_to?: number | null,
+      unit_amount?: number | null,
+      quantity?: number | null,
+      amount?: number | null,
+      pricing_model?: string | null,
+      is_taxed?: boolean | null,
+      tax_amount?: number | null,
+      tax_rate?: number | null,
+      unit_amount_in_decimal?: string | null,
+      quantity_in_decimal?: string | null,
+      amount_in_decimal?: string | null,
+      discount_amount?: number | null,
+      item_level_discount_amount?: number | null,
+      metered?: boolean | null,
+      is_percentage_pricing?: boolean | null,
+      reference_line_item_id?: string | null,
+      description?: string | null,
+      entity_description?: string | null,
+      entity_type?: string | null,
+      tax_exempt_reason?: string | null,
+      entity_id?: string | null,
+      customer_id?: string | null,
+      proration_mode?: string | null
+    }[] | null,
+    line_item_tiers?: {
+      line_item_id?: string | null,
+      starting_unit?: number | null,
+      ending_unit?: number | null,
+      quantity_used?: number | null,
+      unit_amount?: number | null,
+      starting_unit_in_decimal?: string | null,
+      ending_unit_in_decimal?: string | null,
+      quantity_used_in_decimal?: string | null,
+      unit_amount_in_decimal?: string | null,
+      pricing_type?: string | null,
+      package_size?: number | null
+    }[] | null,
+    line_item_discounts?: {
+      line_item_id?: string | null,
+      discount_type?: string | null,
+      coupon_id?: string | null,
+      entity_id?: string | null,
+      discount_amount?: number | null
+    }[] | null,
+    line_item_taxes?: {
+      line_item_id?: string | null,
+      tax_name?: string | null,
+      tax_rate?: number | null,
+      date_to?: number | null,
+      date_from?: number | null,
+      prorated_taxable_amount?: number | null,
+      is_partial_tax_applied?: boolean | null,
+      is_non_compliance_tax?: boolean | null,
+      taxable_amount?: number | null,
+      tax_amount?: number | null,
+      tax_juris_type?: string | null,
+      tax_juris_name?: string | null,
+      tax_juris_code?: string | null,
+      tax_amount_in_local_currency?: number | null,
+      local_currency_code?: string | null
+    }[] | null,
+    line_item_credits?: {
+      cn_id?: string | null,
+      applied_amount?: number | null,
+      line_item_id?: string | null
+    }[] | null,
+    line_item_addresses?: {
+      line_item_id?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      email?: string | null,
+      company?: string | null,
+      phone?: string | null,
+      line1?: string | null,
+      line2?: string | null,
+      line3?: string | null,
+      city?: string | null,
+      state_code?: string | null,
+      state?: string | null,
+      country?: string | null,
+      zip?: string | null,
+      validation_status?: string | null
+    }[] | null,
+    discounts?: {
+      amount?: number | null,
+      description?: string | null,
+      line_item_id?: string | null,
+      entity_type?: string | null,
+      discount_type?: string | null,
+      entity_id?: string | null,
+      coupon_set_code?: string | null
+    }[] | null,
+    taxes?: {
+      name?: string | null,
+      amount?: number | null,
+      description?: string | null
+    }[] | null,
+    round_off_amount?: number | null,
+    customer_id?: string | null
+  } | null,
+  credit_note_estimates?: {
+    reference_invoice_id?: string | null,
+    type?: string | null,
+    price_type?: string | null,
+    currency_code?: string | null,
+    sub_total?: number | null,
+    total?: number | null,
+    amount_allocated?: number | null,
+    amount_available?: number | null,
+    line_items?: {
+      id?: string | null,
+      subscription_id?: string | null,
+      date_from?: number | null,
+      date_to?: number | null,
+      unit_amount?: number | null,
+      quantity?: number | null,
+      amount?: number | null,
+      pricing_model?: string | null,
+      is_taxed?: boolean | null,
+      tax_amount?: number | null,
+      tax_rate?: number | null,
+      unit_amount_in_decimal?: string | null,
+      quantity_in_decimal?: string | null,
+      amount_in_decimal?: string | null,
+      discount_amount?: number | null,
+      item_level_discount_amount?: number | null,
+      metered?: boolean | null,
+      is_percentage_pricing?: boolean | null,
+      reference_line_item_id?: string | null,
+      description?: string | null,
+      entity_description?: string | null,
+      entity_type?: string | null,
+      tax_exempt_reason?: string | null,
+      entity_id?: string | null,
+      customer_id?: string | null,
+      proration_mode?: string | null
+    }[] | null,
+    line_item_tiers?: {
+      line_item_id?: string | null,
+      starting_unit?: number | null,
+      ending_unit?: number | null,
+      quantity_used?: number | null,
+      unit_amount?: number | null,
+      starting_unit_in_decimal?: string | null,
+      ending_unit_in_decimal?: string | null,
+      quantity_used_in_decimal?: string | null,
+      unit_amount_in_decimal?: string | null,
+      pricing_type?: string | null,
+      package_size?: number | null
+    }[] | null,
+    line_item_discounts?: {
+      line_item_id?: string | null,
+      discount_type?: string | null,
+      coupon_id?: string | null,
+      entity_id?: string | null,
+      discount_amount?: number | null
+    }[] | null,
+    line_item_taxes?: {
+      line_item_id?: string | null,
+      tax_name?: string | null,
+      tax_rate?: number | null,
+      date_to?: number | null,
+      date_from?: number | null,
+      prorated_taxable_amount?: number | null,
+      is_partial_tax_applied?: boolean | null,
+      is_non_compliance_tax?: boolean | null,
+      taxable_amount?: number | null,
+      tax_amount?: number | null,
+      tax_juris_type?: string | null,
+      tax_juris_name?: string | null,
+      tax_juris_code?: string | null,
+      tax_amount_in_local_currency?: number | null,
+      local_currency_code?: string | null
+    }[] | null,
+    discounts?: {
+      amount?: number | null,
+      description?: string | null,
+      line_item_id?: string | null,
+      entity_type?: string | null,
+      discount_type?: string | null,
+      entity_id?: string | null,
+      coupon_set_code?: string | null
+    }[] | null,
+    taxes?: {
+      name?: string | null,
+      amount?: number | null,
+      description?: string | null
+    }[] | null,
+    round_off_amount?: number | null,
+    customer_id?: string | null
+  }[] | null,
+  unbilled_charge_estimates?: {
+    id?: string | null,
+    customer_id?: string | null,
+    subscription_id?: string | null,
+    date_from?: number | null,
+    date_to?: number | null,
+    unit_amount?: number | null,
+    pricing_model?: string | null,
+    quantity?: number | null,
+    amount?: number | null,
+    currency_code?: string | null,
+    discount_amount?: number | null,
+    description?: string | null,
+    entity_type?: string | null,
+    entity_id?: string | null,
+    is_voided?: boolean | null,
+    voided_at?: number | null,
+    unit_amount_in_decimal?: string | null,
+    quantity_in_decimal?: string | null,
+    amount_in_decimal?: string | null,
+    created_at?: number | null,
+    updated_at?: number | null,
+    tiers?: {
+      line_item_id?: string | null,
+      starting_unit?: number | null,
+      ending_unit?: number | null,
+      quantity_used?: number | null,
+      unit_amount?: number | null,
+      starting_unit_in_decimal?: string | null,
+      ending_unit_in_decimal?: string | null,
+      quantity_used_in_decimal?: string | null,
+      unit_amount_in_decimal?: string | null,
+      pricing_type?: string | null,
+      package_size?: number | null
+    }[] | null,
+    is_advance_charge?: boolean | null,
+    business_entity_id?: string | null,
+    deleted?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invoiceUnbilledCharges
+
+`unbilledCharges.invoiceUnbilledCharges`
+
+Create an invoice for unbilled charges. Use this API to bill the unbilled charges. Available Credits and Excess Payments will automatically be applied while creating the invoice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chargebee.api.unbilledCharges.invoiceUnbilledCharges({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `subscription_id` | `string` | No | Identifier of the subscription for which this invoice needs to be created. Should be specified if 'customer_id' is not specified. |
+| `customer_id` | `string` | No | Identifier of the customer for whom this invoice needs to be created. Should be specified if 'subscription_id' is not specified. Applicable only if the consolidated invoicing is enabled. . |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoices` | `object[] \| null` | No | Resource object representing invoice |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```text
+{
+  id?: string | null,
+  customer_id?: string | null,
+  payment_owner?: string | null,
+  subscription_id?: string | null,
+  recurring?: boolean | null,
+  status?: string | null,
+  date?: number | null,
+  due_date?: number | null,
+  net_term_days?: number | null,
+  po_number?: string | null,
+  vat_number?: string | null,
+  price_type?: string | null,
+  exchange_rate?: number | null,
+  local_currency_exchange_rate?: number | null,
+  currency_code?: string | null,
+  local_currency_code?: string | null,
+  tax?: number | null,
+  sub_total?: number | null,
+  sub_total_in_local_currency?: number | null,
+  total?: number | null,
+  total_in_local_currency?: number | null,
+  amount_due?: number | null,
+  amount_adjusted?: number | null,
+  amount_paid?: number | null,
+  paid_at?: number | null,
+  write_off_amount?: number | null,
+  credits_applied?: number | null,
+  dunning_status?: string | null,
+  next_retry_at?: number | null,
+  voided_at?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  line_items_next_offset?: string | null,
+  first_invoice?: boolean | null,
+  new_sales_amount?: number | null,
+  has_advance_charges?: boolean | null,
+  offline_payment_method?: string | null,
+  term_finalized?: boolean | null,
+  is_gifted?: boolean | null,
+  generated_at?: number | null,
+  expected_payment_date?: number | null,
+  amount_to_collect?: number | null,
+  round_off_amount?: number | null,
+  retry_segment_id?: string | null,
+  void_reason_code?: string | null,
+  deleted?: boolean | null,
+  tax_category?: string | null,
+  vat_number_prefix?: string | null,
+  channel?: string | null,
+  business_entity_id?: string | null,
+  brand_id?: string | null,
+  exchange_rates?: {
+    currency_code?: string | null,
+    rate?: number | null
+  }[] | null,
+  line_items?: {
+    id?: string | null,
+    subscription_id?: string | null,
+    date_from?: number | null,
+    date_to?: number | null,
+    unit_amount?: number | null,
+    quantity?: number | null,
+    amount?: number | null,
+    pricing_model?: string | null,
+    is_taxed?: boolean | null,
+    tax_amount?: number | null,
+    tax_rate?: number | null,
+    unit_amount_in_decimal?: string | null,
+    quantity_in_decimal?: string | null,
+    amount_in_decimal?: string | null,
+    discount_amount?: number | null,
+    item_level_discount_amount?: number | null,
+    metered?: boolean | null,
+    is_percentage_pricing?: boolean | null,
+    reference_line_item_id?: string | null,
+    description?: string | null,
+    entity_description?: string | null,
+    entity_type?: string | null,
+    tax_exempt_reason?: string | null,
+    entity_id?: string | null,
+    customer_id?: string | null,
+    proration_mode?: string | null
+  }[] | null,
+  line_item_tiers?: {
+    line_item_id?: string | null,
+    starting_unit?: number | null,
+    ending_unit?: number | null,
+    quantity_used?: number | null,
+    unit_amount?: number | null,
+    starting_unit_in_decimal?: string | null,
+    ending_unit_in_decimal?: string | null,
+    quantity_used_in_decimal?: string | null,
+    unit_amount_in_decimal?: string | null,
+    pricing_type?: string | null,
+    package_size?: number | null
+  }[] | null,
+  line_item_discounts?: {
+    line_item_id?: string | null,
+    discount_type?: string | null,
+    coupon_id?: string | null,
+    entity_id?: string | null,
+    discount_amount?: number | null
+  }[] | null,
+  line_item_taxes?: {
+    line_item_id?: string | null,
+    tax_name?: string | null,
+    tax_rate?: number | null,
+    date_to?: number | null,
+    date_from?: number | null,
+    prorated_taxable_amount?: number | null,
+    is_partial_tax_applied?: boolean | null,
+    is_non_compliance_tax?: boolean | null,
+    taxable_amount?: number | null,
+    tax_amount?: number | null,
+    tax_juris_type?: string | null,
+    tax_juris_name?: string | null,
+    tax_juris_code?: string | null,
+    tax_amount_in_local_currency?: number | null,
+    local_currency_code?: string | null
+  }[] | null,
+  line_item_credits?: {
+    cn_id?: string | null,
+    applied_amount?: number | null,
+    line_item_id?: string | null
+  }[] | null,
+  line_item_addresses?: {
+    line_item_id?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company?: string | null,
+    phone?: string | null,
+    line1?: string | null,
+    line2?: string | null,
+    line3?: string | null,
+    city?: string | null,
+    state_code?: string | null,
+    state?: string | null,
+    country?: string | null,
+    zip?: string | null,
+    validation_status?: string | null
+  }[] | null,
+  discounts?: {
+    amount?: number | null,
+    description?: string | null,
+    line_item_id?: string | null,
+    entity_type?: string | null,
+    discount_type?: string | null,
+    entity_id?: string | null,
+    coupon_set_code?: string | null
+  }[] | null,
+  taxes?: {
+    name?: string | null,
+    amount?: number | null,
+    description?: string | null
+  }[] | null,
+  tax_origin?: {
+    country?: string | null,
+    registration_number?: string | null
+  } | null,
+  linked_taxes_withheld?: {
+    id?: string | null,
+    amount?: number | null,
+    description?: string | null,
+    date?: number | null,
+    reference_number?: string | null
+  }[] | null,
+  linked_payments?: {
+    txn_id?: string | null,
+    applied_amount?: number | null,
+    applied_at?: number | null,
+    txn_status?: string | null,
+    txn_date?: number | null,
+    txn_amount?: number | null
+  }[] | null,
+  reference_transactions?: {
+    applied_amount?: number | null,
+    applied_at?: number | null,
+    txn_id?: string | null,
+    txn_status?: string | null,
+    txn_date?: number | null,
+    txn_amount?: number | null,
+    txn_type?: string | null,
+    amount_capturable?: number | null,
+    authorization_reason?: string | null
+  }[] | null,
+  dunning_attempts?: {
+    attempt?: number | null,
+    transaction_id?: string | null,
+    dunning_type?: string | null,
+    created_at?: number | null,
+    txn_status?: string | null,
+    txn_amount?: number | null,
+    retry_engine?: string | null
+  }[] | null,
+  applied_credits?: {
+    cn_id?: string | null,
+    applied_amount?: number | null,
+    applied_at?: number | null,
+    cn_reason_code?: string | null,
+    cn_create_reason_code?: string | null,
+    cn_date?: number | null,
+    cn_status?: string | null,
+    tax_application?: string | null
+  }[] | null,
+  adjustment_credit_notes?: {
+    cn_id?: string | null,
+    cn_reason_code?: string | null,
+    cn_create_reason_code?: string | null,
+    cn_date?: number | null,
+    cn_total?: number | null,
+    cn_status?: string | null
+  }[] | null,
+  issued_credit_notes?: {
+    cn_id?: string | null,
+    cn_reason_code?: string | null,
+    cn_create_reason_code?: string | null,
+    cn_date?: number | null,
+    cn_total?: number | null,
+    cn_status?: string | null
+  }[] | null,
+  linked_orders?: {
+    id?: string | null,
+    document_number?: string | null,
+    status?: string | null,
+    order_type?: string | null,
+    reference_id?: string | null,
+    fulfillment_status?: string | null,
+    batch_id?: string | null,
+    created_at?: number | null
+  }[] | null,
+  notes?: {
+    note?: string | null,
+    entity_id?: string | null,
+    entity_type?: string | null
+  }[] | null,
+  shipping_address?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company?: string | null,
+    phone?: string | null,
+    line1?: string | null,
+    line2?: string | null,
+    line3?: string | null,
+    city?: string | null,
+    state_code?: string | null,
+    state?: string | null,
+    country?: string | null,
+    zip?: string | null,
+    validation_status?: string | null
+  } | null,
+  billing_address?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company?: string | null,
+    phone?: string | null,
+    line1?: string | null,
+    line2?: string | null,
+    line3?: string | null,
+    city?: string | null,
+    state_code?: string | null,
+    state?: string | null,
+    country?: string | null,
+    zip?: string | null,
+    validation_status?: string | null
+  } | null,
+  statement_descriptor?: {
+    id?: string | null,
+    descriptor?: string | null
+  } | null,
+  einvoice?: {
+    id?: string | null,
+    reference_id?: string | null,
+    reference_number?: string | null,
+    status?: string | null,
+    message?: string | null,
+    provider_references?: any[] | null
+  } | null,
+  site_details_at_creation?: {
+    timezone?: string | null,
+    organization_address?: {
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`unbilledCharges.list`
+
+List unbilled charges. This endpoint lists all the unbilled charges.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.unbilledCharges.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `limit` | `number` | No | The number of resources to be returned. |
+| `offset` | `string` | No | Determines your position in the list for pagination. To ensure that the next page is retrieved correctly, always set `offset` to the value of `next_offset` obtained in the previous iteration of the API call. |
+| `include_deleted` | `boolean` | No | If set to true, includes the deleted resources in the response. For the deleted resources in the response, the '**deleted** ' attribute will be '**true** '. |
+| `is_voided` | `boolean` | No | Will be true if the charge has been voided. Usually the unbilled charge will be voided and revised to different charges(s) during proration. |
+| `subscription_id` | `object` | No | optional, string filter A unique identifier for the subscription this charge belongs to. **Supported operators :** is, is_not, starts_with, is_present, in, not_in **Example →** *subscription_id\\[is\\] = "5hjdk8nOpd0b12"* |
+| `customer_id` | `object` | No | optional, string filter A unique identifier for the customer being charged. **Supported operators :** is, is_not, starts_with, is_present, in, not_in **Example →** *customer_id\\[is\\] = "5hjdk8nOpd0b12"* |
+
+<AccordionGroup>
+<Accordion title="subscription_id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  is_present?: true | false,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="customer_id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  is_present?: true | false,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | — |
+| `next_offset` | `string \| null` | No | This attribute is returned only if more resources are present. To fetch the next set of resources use this value for the input parameter `offset`. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  unbilled_charge?: {
+    id?: string | null,
+    customer_id?: string | null,
+    subscription_id?: string | null,
+    date_from?: number | null,
+    date_to?: number | null,
+    unit_amount?: number | null,
+    pricing_model?: string | null,
+    quantity?: number | null,
+    amount?: number | null,
+    currency_code?: string | null,
+    discount_amount?: number | null,
+    description?: string | null,
+    entity_type?: string | null,
+    entity_id?: string | null,
+    is_voided?: boolean | null,
+    voided_at?: number | null,
+    unit_amount_in_decimal?: string | null,
+    quantity_in_decimal?: string | null,
+    amount_in_decimal?: string | null,
+    created_at?: number | null,
+    updated_at?: number | null,
+    is_advance_charge?: boolean | null,
+    business_entity_id?: string | null,
+    deleted?: boolean | null,
+    tiers?: {
+      starting_unit?: number | null,
+      ending_unit?: number | null,
+      quantity_used?: number | null,
+      unit_amount?: number | null,
+      starting_unit_in_decimal?: string | null,
+      ending_unit_in_decimal?: string | null,
+      quantity_used_in_decimal?: string | null,
+      unit_amount_in_decimal?: string | null,
+      pricing_type?: string | null,
+      package_size?: number | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

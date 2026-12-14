@@ -1,0 +1,373 @@
+---
+title: "FreshBooks API: Payments"
+sidebarTitle: "Payments"
+description: "FreshBooks API reference for Payments: 5 `freshbooks.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [FreshBooks API reference](/plugins/freshbooks/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`payments.create`
+
+Create a payment record. Fields go in `payment`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freshbooks.api.payments.create({
+	payment: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `include` | `(client \| invoice \| credit_note \| order \| gateway)[]` | No | Extra data to include: client (include client info in payment); invoice (include related invoice info in payment); credit_note (include credit note info in payment); order (include gateway order in payment); gateway (include gateway info in payment) |
+| `payment` | `object` | Yes | The payment fields (FreshBooks wraps every body in its resource name). |
+
+<AccordionGroup>
+<Accordion title="payment full type">
+
+```text
+{
+  invoiceid?: any,
+  amount?: {
+    amount?: any
+  },
+  date?: any,
+  type?: any,
+  note?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payment full type">
+
+```text
+{
+  accounting_systemid?: any | null,
+  amount?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  clientid?: any | null,
+  creditid?: any | null,
+  date?: any | null,
+  from_credit?: any | null,
+  gateway?: any | null,
+  id?: any | null,
+  invoiceid?: any | null,
+  logid?: any | null,
+  note?: any | null,
+  orderid?: any | null,
+  overpaymentid?: any | null,
+  transactionid?: any | null,
+  type?: any | null,
+  updated?: any | null,
+  vis_state?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`payments.delete`
+
+Delete a payment record (sets vis_state to 1). FreshBooks keeps it: an update with vis_state 0 restores it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freshbooks.api.payments.delete({ paymentId: '55667' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `paymentId` | `string \| number` | Yes | The payment id. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  payment?: {
+    accounting_systemid?: any | null,
+    amount?: {
+      amount?: any | null,
+      code?: any | null
+    } | null,
+    clientid?: any | null,
+    creditid?: any | null,
+    date?: any | null,
+    from_credit?: any | null,
+    gateway?: any | null,
+    id?: any | null,
+    invoiceid?: any | null,
+    logid?: any | null,
+    note?: any | null,
+    orderid?: any | null,
+    overpaymentid?: any | null,
+    transactionid?: any | null,
+    type?: any | null,
+    updated?: any | null,
+    vis_state?: any | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`payments.get`
+
+Read one payment record. (GET /accounting/account/&#123;accountId&#125;/payments/payments/&#123;paymentId&#125;)
+
+**Risk:** `read`
+
+```ts
+await corsair.freshbooks.api.payments.get({ paymentId: '55667' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `paymentId` | `string \| number` | Yes | The payment id. |
+| `include` | `(client \| invoice \| credit_note \| order \| gateway)[]` | No | Extra data to include: client (include client info in payment); invoice (include related invoice info in payment); credit_note (include credit note info in payment); order (include gateway order in payment); gateway (include gateway info in payment) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payment full type">
+
+```text
+{
+  accounting_systemid?: any | null,
+  amount?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  clientid?: any | null,
+  creditid?: any | null,
+  date?: any | null,
+  from_credit?: any | null,
+  gateway?: any | null,
+  id?: any | null,
+  invoiceid?: any | null,
+  logid?: any | null,
+  note?: any | null,
+  orderid?: any | null,
+  overpaymentid?: any | null,
+  transactionid?: any | null,
+  type?: any | null,
+  updated?: any | null,
+  vis_state?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`payments.list`
+
+List payments recorded against invoices, newest first, with search filters, includes and paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.freshbooks.api.payments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `page` | `number` | No | Page number. |
+| `per_page` | `number` | No | Results per page (default 15; FreshBooks caps every page at 100). |
+| `search` | `object` | No | Search filters, sent as search[&lt;name&gt;]=&lt;value&gt;. |
+| `include` | `(client \| invoice \| credit_note \| order \| gateway)[]` | No | Extra data to include: client (include client info in payment); invoice (include related invoice info in payment); credit_note (include credit note info in payment); order (include gateway order in payment); gateway (include gateway info in payment) |
+| `sort` | `string` | No | Sort field, `<field>_asc` or `<field>_desc`. |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `any \| null` | No | — |
+| `pages` | `any \| null` | No | — |
+| `payments` | `object[] \| null` | No | — |
+| `per_page` | `any \| null` | No | — |
+| `total` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payments full type">
+
+```text
+{
+  accounting_systemid?: any | null,
+  amount?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  clientid?: any | null,
+  creditid?: any | null,
+  date?: any | null,
+  from_credit?: any | null,
+  gateway?: any | null,
+  id?: any | null,
+  invoiceid?: any | null,
+  logid?: any | null,
+  note?: any | null,
+  orderid?: any | null,
+  overpaymentid?: any | null,
+  transactionid?: any | null,
+  type?: any | null,
+  updated?: any | null,
+  vis_state?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`payments.update`
+
+Change fields of a payment record. FreshBooks updates one phase of fields per call: send vis_state on its own.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freshbooks.api.payments.update({
+	paymentId: '55667',
+	payment: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `paymentId` | `string \| number` | Yes | The payment id. |
+| `include` | `(client \| invoice \| credit_note \| order \| gateway)[]` | No | Extra data to include: client (include client info in payment); invoice (include related invoice info in payment); credit_note (include credit note info in payment); order (include gateway order in payment); gateway (include gateway info in payment) |
+| `payment` | `object` | Yes | The payment fields (FreshBooks wraps every body in its resource name). |
+
+<AccordionGroup>
+<Accordion title="payment full type">
+
+```text
+{
+  amount?: {
+    amount?: any,
+    code?: any
+  },
+  note?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payment full type">
+
+```text
+{
+  accounting_systemid?: any | null,
+  amount?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  clientid?: any | null,
+  creditid?: any | null,
+  date?: any | null,
+  from_credit?: any | null,
+  gateway?: any | null,
+  id?: any | null,
+  invoiceid?: any | null,
+  logid?: any | null,
+  note?: any | null,
+  orderid?: any | null,
+  overpaymentid?: any | null,
+  transactionid?: any | null,
+  type?: any | null,
+  updated?: any | null,
+  vis_state?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

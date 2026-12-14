@@ -1,0 +1,212 @@
+---
+title: "Olostep API: Schedules"
+sidebarTitle: "Schedules"
+description: "Olostep API reference for Schedules: 4 `olostep.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Olostep API reference](/plugins/olostep/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`schedules.create`
+
+Create Schedule on the connected Olostep account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.olostep.api.schedules.create({
+	method: 'POST',
+	endpoint: 'v1/scrapes',
+	text: 'every day at 9am',
+	payload: { url_to_scrape: 'https://en.wikipedia.org/wiki/Web_scraping' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `method` | `GET \| POST` | Yes | HTTP method for the scheduled API call. Must be either GET or POST. |
+| `endpoint` | `string` | Yes | The endpoint URL to call when the schedule executes. For POST requests with Olostep endpoints, you can use short form (e.g., 'v1/scrapes', 'v1/batches', 'v1/crawls', 'v1/maps', 'v1/answers') which will be automatically prefixed with 'https://api.olostep.com/'. For other endpoints, provide the full URL. |
+| `payload` | `object` | No | The payload to send with the API call. Can contain any JSON structure you need. For GET requests, this is typically empty. For POST requests, this should contain the data you want to send to the endpoint. |
+| `cron_expression` | `string` | No | Cron expression in 6 fields format (minute hour day month day-of-week year) for recurring schedules. Required for recurring schedules. Mutually exclusive with execute_at and text. |
+| `execute_at` | `string` | No | ISO 8601 datetime string for one-time schedule execution. Must be a valid future datetime. Required for one-time schedules. Mutually exclusive with cron_expression. |
+| `expression_timezone` | `string` | No | IANA timezone identifier (e.g., 'UTC', 'America/New_York', 'Europe/London') for the schedule. Required for recurring schedules, optional for one-time schedules. When using natural language text, this defaults to 'UTC'. |
+| `text` | `string` | No | Natural language text to automatically generate a cron expression. The system will convert your text into a valid cron expression. Examples: 'every 3 minutes', 'every day at 10am', 'every Monday at 9am'. Mutually exclusive with cron_expression and execute_at. When used, expression_timezone defaults to 'UTC'. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique schedule identifier |
+| `type` | `string \| null` | No | Type of schedule: 'recurring' for cron-based schedules, 'onetime' for single execution schedules |
+| `method` | `string \| null` | No | HTTP method for the scheduled call |
+| `endpoint` | `string \| null` | No | The endpoint URL that will be called |
+| `cron_expression` | `string \| null` | No | Cron expression (only present for recurring schedules) |
+| `execute_at` | `string \| null` | No | Execution datetime (only present for one-time schedules) |
+| `expression_timezone` | `string \| null` | No | Timezone for the schedule |
+| `created` | `string \| null` | No | ISO 8601 datetime when the schedule was created |
+
+
+
+---
+
+## delete
+
+`schedules.delete`
+
+Delete Schedule on the connected Olostep account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.olostep.api.schedules.delete({ schedule_id: 'schedule_a1b2c3d4e5f6g7h8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedule_id` | `string` | Yes | Unique identifier for the schedule to be deleted. Must start with 'schedule_'. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Success message |
+| `schedule_id` | `string \| null` | No | The ID of the deleted schedule |
+
+
+
+---
+
+## get
+
+`schedules.get`
+
+Get Schedule on the connected Olostep account.
+
+**Risk:** `read`
+
+```ts
+await corsair.olostep.api.schedules.get({ schedule_id: 'schedule_a1b2c3d4e5f6g7h8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedule_id` | `string` | Yes | Unique identifier for the schedule. Must start with 'schedule_'. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedule` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  team_id?: string | null,
+  schedule_id?: string | null,
+  type?: string | null,
+  method?: string | null,
+  endpoint?: string | null,
+  payload?: {
+  } | null,
+  cron_expression?: string | null,
+  execute_at?: string | null,
+  expression_timezone?: string | null,
+  text?: string | null,
+  schedule_name?: string | null,
+  schedule_group?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`schedules.list`
+
+List Schedules on the connected Olostep account.
+
+**Risk:** `read`
+
+```ts
+await corsair.olostep.api.schedules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_deleted` | `true \| false` | No | Set to 'true' to include deleted schedules in the response. By default, deleted schedules are filtered out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedules` | `object[] \| null` | No | Array of schedule objects |
+| `count` | `number \| null` | No | Total number of schedules |
+
+<AccordionGroup>
+<Accordion title="schedules full type">
+
+```text
+{
+  team_id?: string | null,
+  schedule_id?: string | null,
+  type?: string | null,
+  endpoint?: string | null,
+  payload?: {
+  } | null,
+  cron_expression?: string | null,
+  execute_at?: string | null,
+  expression_timezone?: string | null,
+  text?: string | null,
+  schedule_name?: string | null,
+  schedule_group?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  state?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

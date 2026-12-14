@@ -1,0 +1,149 @@
+---
+title: "eTermin API: Working Time Dates"
+sidebarTitle: "Working Time Dates"
+description: "eTermin API reference for Working Time Dates: 4 `etermin.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [eTermin API reference](/plugins/etermin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workingTimeDates.create`
+
+Creates a new working slot for a specific day
+
+**Risk:** `write`
+
+```ts
+await corsair.etermin.api.workingTimeDates.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | Yes | Start date/time of working time e.g. 2019-07-14 09:00 |
+| `end` | `string` | Yes | End date/time of working time e.g. 2019-07-14 18:00 |
+| `calendarid` | `number` | Yes | ID of the calendar |
+| `reason` | `string` | No | Reason of the specific working time (this is only visible internally) |
+| `slottype` | `number` | No | 0 if time slots should be valid for internal and external (online booked) appointments. 1 if timeslots are only valid for interal (manually entered) appointments |
+| `nrapps` | `number` | No | Amount of appointments that are bookable in this working slot. (-1 = unlimited) |
+| `overwriteday` | `boolean` | No | true, if the workingtime for this day should be disabled |
+| `serviceids` | `string` | No | List of services that work with this working slot |
+| `allserviceidsrequired` | `number` | No | Defines how the validity of the services are checked. Exclusive means that only the services provided with the parameter validwithserviceid are allowed. If not exclusive, every service the calendar is activated for can be used. &lt;br&gt; 0 = one service needs to be selected &lt;br&gt; 1 = all services need to be selected exclusively &lt;br&gt; 2 = all services need to be selected &lt;br&gt; 3 = one service needs to be selected exclusively) |
+| `locationid` | `number` | No | ID of the location for this working slot if locations are used in working times |
+| `oneoff` | `boolean` | No | true, if this timeslot needs a specific link (requires exactly one service for the validwithserviceid parameter) |
+| `oneoffcode` | `string` | No | Specific code that is used for the oneoff-link if oneoff is true |
+| `waitinglist` | `boolean` | No | true, if this timeslot should be filled with appointments from the waitinglist |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## delete
+
+`workingTimeDates.delete`
+
+Delete a working slot for a specific date. Only one of the following parameters are needed
+
+**Risk:** `destructive`
+
+```ts
+await corsair.etermin.api.workingTimeDates.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarid` | `number` | No | ID of the calendar, every working slot for specific days will be deleted |
+| `id` | `number` | No | ID of the working time that needs to be deleted |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`workingTimeDates.list`
+
+Get working time slots for specific dates
+
+**Risk:** `read`
+
+```ts
+await corsair.etermin.api.workingTimeDates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarid` | `number` | Yes | CalendarID of the calendar you need the working times for |
+| `join` | `number` | No | Set to 1 for the same information but with names instead of numbers |
+| `start` | `string` | No | Start date from when the workingtimes should be shown. Format needs to be yyyy-mm-dd |
+| `end` | `string` | No | End date until the workingtimes should be shown. Needs the start parameter. Format needs to be yyyy-mm-dd |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`workingTimeDates.update`
+
+Update an existing working slot for a specific date
+
+**Risk:** `write`
+
+```ts
+await corsair.etermin.api.workingTimeDates.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of the working time that needs to be changed |
+| `start` | `string` | Yes | Start date/time of working time e.g. 2019-07-14 09:00 |
+| `end` | `string` | Yes | End date/time of working time e.g. 2019-07-14 18:00 |
+| `calendarid` | `number` | Yes | ID of the calendar |
+| `reason` | `string` | No | Reason of the specific working time (this is only visible internally) |
+| `slottype` | `number` | No | 0 if time slots should be valid for internal and external (online booked) appointments. 1 if timeslots are only valid for interal (manually entered) appointments |
+| `nrapps` | `number` | No | Amount of appointments that are bookable in this working slot. (-1 = unlimited) |
+| `overwriteday` | `boolean` | No | true, if the workingtime for this day should be disabled |
+| `serviceids` | `string` | No | List of services that work with this working slot |
+| `allserviceidsrequired` | `number` | No | Defines how the validity of the services are checked. Exclusive means that only the services provided with the parameter validwithserviceid are allowed. If not exclusive, every service the calendar is activated for can be used. &lt;br&gt; 0 = one service needs to be selected &lt;br&gt; 1 = all services need to be selected exclusively &lt;br&gt; 2 = all services need to be selected &lt;br&gt; 3 = one service needs to be selected exclusively) |
+| `locationid` | `number` | No | ID of the location for this working slot if locations are used in working times |
+| `oneoff` | `boolean` | No | true, if this timeslot needs a specific link (requires exactly one service for the validwithserviceid parameter) |
+| `oneoffcode` | `string` | No | Specific code that is used for the oneoff-link if oneoff is true |
+| `waitinglist` | `boolean` | No | true, if this timeslot should be filled with appointments from the waitinglist |
+
+
+
+**Output:** _empty object_
+
+
+---
+

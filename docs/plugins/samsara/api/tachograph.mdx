@@ -1,0 +1,349 @@
+---
+title: "Samsara API: Tachograph"
+sidebarTitle: "Tachograph"
+description: "Samsara API reference for Tachograph: 5 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createFileUpload
+
+`tachograph.createFileUpload`
+
+Create a tachograph file upload. Reserve a tachograph file upload and return a presigned URL. Upload the file bytes directly to the URL with the returned headers. The driver or device the file belongs to is resolved from the file contents after upload. Uploading the file Once you have the `uploadUrl` and `requiredHeaders` from the response, PUT the raw file bytes directly to the URL — do not send the request through the Samsara API servers: bash curl -X PUT " " \ -H "Content-Type: " \ -H "Content-MD5: " \ -H "Content-Length: " \ --data-binary @/path/to/file.ddd Every header listed in `requiredHeaders` must be sent verbatim — they are part of the URL signature, and the upload is rejected with a `403` if any header is missing or has a different value. Samsara marks this endpoint beta. Needs approval: its answer carries a presigned link Samsara documents as temporary (anyone holding it can open or upload the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.tachograph.createFileUpload({
+	contentMd5: 'rL0Y20zC+Fzt72VPzMSk2A==',
+	contentType: 'application/octet-stream',
+	fileSizeBytes: 8192,
+	fileType: 'driverCard',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentMd5` | `string` | Yes | Base64-encoded MD5 digest of the file bytes (base64(md5(bytes))). Used as the Content-MD5 integrity check enforced by object storage on upload. |
+| `contentType` | `application/octet-stream` | Yes | The MIME content type of the file. The upload is sent to object storage as raw bytes. Valid values: `application/octet-stream` |
+| `fileSizeBytes` | `number` | Yes | The size of the file in bytes. Enforced as the Content-Length on upload. Maximum 10 MB (10485760 bytes). |
+| `fileType` | `driverCard \| vehicleUnit` | Yes | The kind of tachograph file being uploaded. The driver or device the file belongs to is resolved from the file contents, not from this field. Valid values: `driverCard`, `vehicleUnit` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A reserved tachograph file upload with a presigned URL to upload the file bytes to. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  expiresAtTime?: string | number | null,
+  requiredHeaders?: {
+    name?: string | number | null,
+    value?: string | number | null
+  }[] | null,
+  uploadUrl?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDriverActivity
+
+`tachograph.getDriverActivity`
+
+Get driver tachograph activity. Returns all known tachograph activity for all specified drivers in the time range. Token scope: Read Tachograph (EU) (Compliance).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.tachograph.getDriverActivity({ startTime: 'Tachograph eu only startTime', endTime: 'Tachograph eu only endTime' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `startTime` | `string` | Yes | A start time in RFC 3339 format. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `endTime` | `string` | Yes | An end time in RFC 3339 format. It can't be more than 30 days past startTime. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `driverIds` | `string[]` | No | A filter on the data based on this comma-separated list of driver IDs. Example: `driverIds=1234,5678` |
+| `parentTagIds` | `string[]` | No | A filter on the data based on this comma-separated list of parent tag IDs, for use by orgs with tag hierarchies. Specifying a parent tag will implicitly include all descendent tags of the parent tag. Example: `parentTagIds=345,678` |
+| `tagIds` | `string[]` | No | A filter on the data based on this comma-separated list of tag IDs. Example: `tagIds=1234,5678` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  activity?: {
+    endTime?: string | number | null,
+    isManualEntry?: boolean | null,
+    startTime?: string | number | null,
+    state?: string | null
+  }[] | null,
+  driver?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDriverFiles
+
+`tachograph.listDriverFiles`
+
+Get tachograph driver files. Returns all known tachograph files for all specified drivers in the time range. Rate limit: 50 requests/sec. Token scope: Read Tachograph (EU) (Compliance).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.tachograph.listDriverFiles({ startTime: 'Tachograph eu only startTime', endTime: 'Tachograph eu only endTime' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `startTime` | `string` | Yes | A start time in RFC 3339 format. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `endTime` | `string` | Yes | An end time in RFC 3339 format. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `driverIds` | `string[]` | No | A filter on the data based on this comma-separated list of driver IDs. Example: `driverIds=1234,5678` |
+| `parentTagIds` | `string[]` | No | A filter on the data based on this comma-separated list of parent tag IDs, for use by orgs with tag hierarchies. Specifying a parent tag will implicitly include all descendent tags of the parent tag. Example: `parentTagIds=345,678` |
+| `tagIds` | `string[]` | No | A filter on the data based on this comma-separated list of tag IDs. Example: `tagIds=1234,5678` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  driver?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  files?: {
+    cardNumber?: string | number | null,
+    createdAtTime?: string | number | null,
+    id?: string | number | null,
+    url?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLiveData
+
+`tachograph.listLiveData`
+
+List tachograph live data. Returns the latest live tachograph data for drivers, including working state and driving rest times, sourced from real-time telemetry. Rate limit: 5 requests/sec. Token scope: Read Tachograph (EU) (Compliance). Samsara marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.tachograph.listLiveData({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `driverIds` | `string` | No | A filter on the data based on this comma-separated list of Driver ID values. |
+| `vehicleIds` | `string` | No | A filter on the data based on this comma-separated list of Vehicle ID values. |
+| `startTime` | `string` | No | A start time in RFC 3339 format. Millisecond precision and timezones are supported. Defaults to 1 hour before now if not provided. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `limit` | `number` | No | The limit for how many objects will be in the response. Default and max for this value is 200 objects. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of TachographLiveDataRecords |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cumulatedDrivingTimePreviousAndCurrentWeekMinute?: number | string | null,
+  cumulativeBreakTimeMinute?: number | string | null,
+  currentDailyDrivingTimeMinute?: number | string | null,
+  currentDurationOfSelectedActivityMinute?: number | string | null,
+  currentWeeklyDrivingTimeMinute?: number | string | null,
+  driverId?: string | number | null,
+  durationOfNextBreakRestMinute?: number | string | null,
+  durationOfNextDrivingPeriodMinute?: number | string | null,
+  endOfLastDailyRestPeriod?: string | number | null,
+  endOfLastWeeklyRestPeriod?: string | number | null,
+  happenedAtTime?: string | number | null,
+  maximumDailyDrivingTimeMinute?: number | string | null,
+  minimumDailyRestMinute?: number | string | null,
+  minimumWeeklyRestMinute?: number | string | null,
+  numberOfTimes9hDailyDrivingTimesExceeded?: number | string | null,
+  numberOfUsedReducedDailyRestPeriods?: number | string | null,
+  openCompensationInSecondWeekBeforeLastMinute?: number | string | null,
+  openCompensationInTheLastWeekMinute?: number | string | null,
+  openCompensationInWeekBeforeLastMinute?: number | string | null,
+  remaining2WeeksDrivingTimeMinute?: number | string | null,
+  remainingCurrentDrivingTimeMinute?: number | string | null,
+  remainingDrivingTimeOfCurrentWeekMinute?: number | string | null,
+  remainingDrivingTimeOnCurrentShiftMinute?: number | string | null,
+  remainingTimeOfCurrentBreakRestMinute?: number | string | null,
+  remainingTimeUntilNextBreakOrRestMinute?: number | string | null,
+  tachographCardNumber?: string | number | null,
+  timeLeftUntilNewDailyRestPeriodMinute?: number | string | null,
+  timeLeftUntilNewWeeklyRestPeriodMinute?: number | string | null,
+  timeLeftUntilNextDrivingPeriodMinute?: number | string | null,
+  vehicleId?: string | number | null,
+  workingState?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVehicleFiles
+
+`tachograph.listVehicleFiles`
+
+Get tachograph vehicle files. Returns all known tachograph files for all specified vehicles in the time range. Rate limit: 150 requests/sec. Token scope: Read Tachograph (EU) (Compliance).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.tachograph.listVehicleFiles({ startTime: 'Tachograph eu only startTime', endTime: 'Tachograph eu only endTime' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `startTime` | `string` | Yes | A start time in RFC 3339 format. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `endTime` | `string` | Yes | An end time in RFC 3339 format. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `vehicleIds` | `string[]` | No | A filter on the data based on this comma-separated list of vehicle IDs. Example: `vehicleIds=1234,5678` |
+| `parentTagIds` | `string[]` | No | A filter on the data based on this comma-separated list of parent tag IDs, for use by orgs with tag hierarchies. Specifying a parent tag will implicitly include all descendent tags of the parent tag. Example: `parentTagIds=345,678` |
+| `tagIds` | `string[]` | No | A filter on the data based on this comma-separated list of tag IDs. Example: `tagIds=1234,5678` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  files?: {
+    createdAtTime?: string | number | null,
+    id?: string | number | null,
+    url?: string | number | null,
+    vehicleIdentificationNumber?: string | number | null
+  }[] | null,
+  vehicle?: {
+    ExternalIds?: Record<string, string | number> | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

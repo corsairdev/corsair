@@ -1,0 +1,311 @@
+---
+title: "Finmo API: Payment Plans"
+sidebarTitle: "Payment Plans"
+description: "Finmo API reference for Payment Plans: 4 `finmo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Finmo API reference](/plugins/finmo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`paymentPlans.create`
+
+Payment Plan is a method for creating recurring payment schedules that can be used to collect funds from customers on a regular basis. Payment plans allow merchants to: * Set up recurring payments: Create automated payment schedules with specified frequencies (weekly, monthly, quarterly, yearly) * Flexible amount structures: Define either fixed amounts per cycle or custom schedules with varying amounts * Auto-debit capabilities: Enable automatic debiting from customer accounts when supported * Multi-cycle support: Set up plans that ru.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.finmo.api.paymentPlans.create({
+	amount_per_cycle: 899,
+	country: 'SG',
+	currency: 'SGD',
+	frequency: 'MONTHLY',
+	payment_plan_name: 'Small Fresh Shoes',
+	is_auto_debit: false,
+	is_fixed_amount: true,
+	number_of_cycles: 464,
+	description: 'Voluptates id aliquid libero recusandae dignissimos et consequatur est. In consectetur animi accusamus voluptatem quidem aut quod et. Dignissimos fugit deserunt dolorum illum iste. Quia esse praesentium voluptates sed et est et. Saepe veniam corporis nam deleniti aspernatur esse omnis ut possimus.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_plan_name` | `string` | Yes | Name of the payment plan. Must be between 3-250 characters |
+| `frequency` | `WEEKLY \| MONTHLY \| YEARLY \| QUARTERLY` | Yes | Frequency of the payment plan |
+| `currency` | `string` | Yes | Currency code for the payment plan. Must be a valid ISO 4217 currency code |
+| `country` | `string` | Yes | Country code for the payment plan. Must be a valid ISO country code |
+| `amount_per_cycle` | `number` | No | Amount per cycle for fixed amount plans. Required if plan_schedule is not provided |
+| `is_auto_debit` | `boolean` | No | Whether the payment plan supports auto-debit functionality |
+| `is_fixed_amount` | `boolean` | No | Whether the payment plan uses fixed amounts per cycle |
+| `initial_activation_delay` | `number` | No | Initial delay in minutes before the first payment is processed |
+| `plan_schedule` | `object[]` | No | Custom schedule for variable amount plans. Required if amount_per_cycle is not provided |
+| `number_of_cycles` | `number` | No | Number of cycles for the payment plan. Required if plan_schedule is not provided |
+| `description` | `string` | No | Description of the payment plan |
+
+<AccordionGroup>
+<Accordion title="plan_schedule full type">
+
+```text
+{
+  amount: number,
+  time_period: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | Unique identifier for the API request |
+| `request_time` | `string \| null` | No | Timestamp when the request was processed |
+| `status_code` | `number \| null` | No | HTTP status code |
+| `status_text` | `string \| null` | No | HTTP status text |
+| `success` | `boolean \| null` | No | Whether the request was successful |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  payment_plan_id?: string | null,
+  payment_plan_name?: string | null,
+  currency?: string | null,
+  country?: string | null,
+  frequency?: string | null,
+  total_amount?: number | null | null,
+  is_auto_debit?: boolean | null | null,
+  initial_activation_delay?: number | null | null,
+  initial_activation_delay_text?: string | null | null,
+  number_of_cycles?: number | null | null,
+  amount_per_cycle?: number | null | null,
+  plan_schedule?: {
+    amount?: number | null,
+    time_period?: number | null
+  }[] | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  is_active?: boolean | null | null,
+  description?: string | null,
+  is_fixed_amount?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`paymentPlans.delete`
+
+Soft-delete a payment plan using payment plan reference id (```payment_plan_*```). When a payment plan is deleted, it is marked as deleted (```is_deleted: true```) and deactivated (```is_active: false```); however, the data remains in the database for audit and compliance purposes. This ensures that all transactional activities can still be accessed if required.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.finmo.api.paymentPlans.delete({ payment_plan_id: 'payment_plan_6dc1ffc096374a9280322fdda801e65b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_plan_id` | `string` | Yes | Payment Plan Reference (payment_plan_*) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  payment_plan_id?: string | null,
+  payment_plan_name?: string | null,
+  currency?: string | null,
+  country?: string | null,
+  frequency?: string | null,
+  total_amount?: number | null | null,
+  is_auto_debit?: boolean | null | null,
+  initial_activation_delay?: number | null | null,
+  initial_activation_delay_text?: string | null | null,
+  number_of_cycles?: number | null | null,
+  amount_per_cycle?: number | null | null,
+  plan_schedule?: {
+    amount?: number | null,
+    time_period?: number | null
+  }[] | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  is_active?: boolean | null,
+  is_deleted?: boolean | null,
+  deleted_at?: string | null,
+  org_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`paymentPlans.get`
+
+Retrieve details of a specific Payment Plan using the reference ID (payment_plan_*).
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.paymentPlans.get({ payment_plan_id: 'payment_plan_6dc1ffc096374a9280322fdda801e65b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_plan_id` | `string` | Yes | Payment Plan reference (payment_plan_*) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  payment_plan_id?: string | null,
+  payment_plan_name?: string | null,
+  currency?: string | null,
+  country?: string | null,
+  frequency?: string | null,
+  total_amount?: number | null | null,
+  is_auto_debit?: boolean | null | null,
+  initial_activation_delay?: number | null | null,
+  initial_activation_delay_text?: string | null | null,
+  number_of_cycles?: number | null | null,
+  amount_per_cycle?: number | null | null,
+  plan_schedule?: {
+    amount?: number | null,
+    time_period?: number | null
+  }[] | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  is_active?: boolean | null | null,
+  description?: string | null,
+  is_fixed_amount?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`paymentPlans.list`
+
+Retrieve a list of all Payment Plans. Use query parameters to filter the list. This API comes with Pagination support, you can customize `limit` and `page` query parameters as per the requirements. Use page and limit to paginate the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.paymentPlans.list({ page: 1, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `frequency` | `DAILY \| WEEKLY \| MONTHLY \| YEARLY \| QUARTERLY` | No | Filter by frequency. Accepts single or multiple values |
+| `country` | `string` | No | ISO country code |
+| `payment_plan_id` | `string` | No | Filter by payment plan id |
+| `payment_plan_name` | `string` | No | Filter by payment plan name (partial match) |
+| `currency` | `string` | No | ISO 4217 currency code |
+| `is_auto_debit` | `boolean` | No | Whether the plan supports auto-debit |
+| `start_time` | `number` | No | EPOCH timestamp |
+| `end_time` | `number` | No | EPOCH timestamp |
+| `limit` | `number` | No | Max number of payment plans per page. Default is 10 per page |
+| `page` | `number` | No | The page number to return. If unspecified, the first page is returned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  payment_plan_id?: string | null,
+  payment_plan_name?: string | null,
+  currency?: string | null,
+  country?: string | null,
+  frequency?: string | null,
+  total_amount?: number | null | null,
+  is_auto_debit?: boolean | null | null,
+  initial_activation_delay?: number | null | null,
+  initial_activation_delay_text?: string | null | null,
+  number_of_cycles?: number | null | null,
+  amount_per_cycle?: number | null | null,
+  plan_schedule?: {
+    amount?: number | null,
+    time_period?: number | null
+  }[] | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  is_active?: boolean | null | null,
+  description?: string | null,
+  is_fixed_amount?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

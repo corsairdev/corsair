@@ -1,0 +1,429 @@
+---
+title: "SureContact API: Purchases"
+sidebarTitle: "Purchases"
+description: "SureContact API reference for Purchases: 7 `surecontact.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SureContact API reference](/plugins/surecontact/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`purchases.cancel`
+
+Mark a purchase as cancelled. This updates the status to 'cancelled' and records the cancellation timestamp.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surecontact.api.purchases.cancel({ purchase_uuid: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchase_uuid` | `string` | Yes | The UUID of the purchase to cancel. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null,
+  data?: {
+    purchase_uuid?: string | null,
+    order_id?: string | null,
+    status?: string | null,
+    cancelled_at?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`purchases.create`
+
+Track a new purchase for a contact. The contact can be identified by UUID or email. If using email and the contact doesn't exist, a new contact will be created automatically.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surecontact.api.purchases.create({ order_id: 'ORD-12345', total_amount: 99.99 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_email` | `string \| null` | No | Email of the contact (required if contact_uuid not provided). |
+| `contact_uuid` | `string \| null` | No | UUID of the contact (required if contact_email not provided). |
+| `order_id` | `string` | Yes | Unique order identifier from your system. |
+| `purchase_id` | `string \| null` | No | Optional secondary purchase identifier. |
+| `transaction_id` | `string \| null` | No | Payment transaction ID. |
+| `status` | `string \| null` | No | Purchase status (completed, cancelled, refunded, pending). Default: completed. |
+| `total_amount` | `number` | Yes | Total order amount. |
+| `currency` | `string \| null` | No | Currency code (3 characters). Default: USD. |
+| `products` | `(string \| null)[]` | No | List of products in the purchase. |
+| `coupon_code` | `string \| null` | No | Applied coupon code. |
+| `coupon_amount` | `number \| null` | No | Coupon discount amount. |
+| `discount` | `number \| null` | No | Total discount amount. |
+| `shipping_amount` | `number \| null` | No | Shipping cost. |
+| `tax_amount` | `number \| null` | No | Tax amount. |
+| `subtotal` | `number \| null` | No | Subtotal before tax/shipping. |
+| `payment_method` | `string \| null` | No | Payment method used. |
+| `shipping_method` | `string \| null` | No | Shipping method. |
+| `customer_note` | `string \| null` | No | Customer notes for the order. |
+| `billing_address` | `object \| null` | No | Billing address details. |
+| `shipping_address` | `object \| null` | No | Shipping address details. |
+| `purchased_at` | `string \| null` | No | Purchase date (ISO 8601). |
+| `metadata` | `object \| null` | No | Additional custom metadata. |
+
+<AccordionGroup>
+<Accordion title="billing_address full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="shipping_address full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null,
+  data?: {
+    purchase_uuid?: string | null,
+    contact_uuid?: string | null,
+    contact_email?: string | null,
+    order_id?: string | null,
+    amount?: string | null,
+    status?: string | null,
+    purchased_at?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`purchases.get`
+
+Retrieve a specific purchase by UUID.
+
+**Risk:** `read`
+
+```ts
+await corsair.surecontact.api.purchases.get({ purchase_uuid: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchase_uuid` | `string` | Yes | The UUID of the purchase. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  data?: {
+    uuid?: string | null,
+    source?: string | null,
+    source_order_id?: string | null,
+    status?: string | null,
+    total_amount?: number | null,
+    currency?: string | null,
+    products?: {
+      name?: string | null,
+      quantity?: number | null,
+      price?: number | null
+    }[] | null,
+    metadata?: {
+      payment_method?: string | null,
+      shipping_amount?: number | null
+    } | null,
+    purchased_at?: string | null,
+    contact?: {
+      uuid?: string | null,
+      email?: string | null
+    } | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getContactStats
+
+`purchases.getContactStats`
+
+Retrieve purchase statistics for a specific contact including total purchases, total spent, average order value, and purchase date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.surecontact.api.purchases.getContactStats({ contact_uuid: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_uuid` | `string` | Yes | The UUID of the contact. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  data?: {
+    total_purchases?: number | null,
+    total_spent?: number | null,
+    average_order_value?: number | null,
+    last_purchase_date?: string | null,
+    first_purchase_date?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`purchases.list`
+
+Get paginated list of purchases for the workspace. Purchases are returned in reverse chronological order (newest first).
+
+**Risk:** `read`
+
+```ts
+await corsair.surecontact.api.purchases.list({ per_page: 20, page: 1, status: 'completed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | Number of items per page (1-100). Default: 20. |
+| `page` | `number` | No | Page number. |
+| `status` | `string` | No | Filter by purchase status. |
+| `source` | `string` | No | Filter by purchase source. |
+| `contact_uuid` | `string` | No | Filter by contact UUID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  data?: {
+    uuid?: string | null,
+    source?: string | null,
+    source_order_id?: string | null,
+    status?: string | null,
+    total_amount?: number | null,
+    currency?: string | null,
+    products?: {
+      name?: string | null,
+      quantity?: number | null,
+      price?: number | null
+    }[] | null,
+    purchased_at?: string | null,
+    contact?: {
+      uuid?: string | null,
+      email?: string | null,
+      first_name?: string | null,
+      last_name?: string | null
+    } | null
+  }[] | null,
+  meta?: {
+    current_page?: number | null,
+    last_page?: number | null,
+    per_page?: number | null,
+    total?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForContact
+
+`purchases.listForContact`
+
+Retrieve purchase history for a specific contact, ordered by most recent first.
+
+**Risk:** `read`
+
+```ts
+await corsair.surecontact.api.purchases.listForContact({ contact_uuid: '550e8400-e29b-41d4-a716-446655440000', per_page: 20, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_uuid` | `string` | Yes | The UUID of the contact. |
+| `per_page` | `number` | No | Number of purchases per page (1-100). Default: 20. |
+| `page` | `number` | No | Page number. Default: 1. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  data?: {
+    uuid?: string | null,
+    source?: string | null,
+    source_order_id?: string | null,
+    status?: string | null,
+    total_amount?: number | null,
+    currency?: string | null,
+    purchased_at?: string | null
+  }[] | null,
+  meta?: {
+    current_page?: number | null,
+    last_page?: number | null,
+    per_page?: number | null,
+    total?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## refund
+
+`purchases.refund`
+
+Mark a purchase as refunded. This updates the status to 'refunded' and records the refund timestamp.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surecontact.api.purchases.refund({ purchase_uuid: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchase_uuid` | `string` | Yes | The UUID of the purchase to refund. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null,
+  data?: {
+    purchase_uuid?: string | null,
+    order_id?: string | null,
+    status?: string | null,
+    cancelled_at?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

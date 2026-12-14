@@ -1,0 +1,699 @@
+---
+title: "Boat API: Environments"
+sidebarTitle: "Environments"
+description: "Boat API reference for Environments: 11 `boat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Boat API reference](/plugins/boat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addRepo
+
+`environments.addRepo`
+
+Add a repository to an environment. Adds a repository (or updates its base branch) by database id from the repository list. Mints a new immutable version.
+
+**Risk:** `write`
+
+```ts
+await corsair.boat.api.environments.addRepo({ environmentId: '1b6d1225-6394-45a2-ba97-dcb55758b552', repositoryId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+| `org` | `string` | No | Billing wallet for this request: an organization you belong to, by id (`team_…`) or by name as `GET /orgs` lists it (case-insensitive), or `personal`. Omitted, the account's active wallet applies (`PATCH /orgs/active`; personal until set). Two organizations sharing the name answer `409 ambiguous_org` and need the id. Sandboxes and snapshots stay creator-private. On `/environments` routes, only this query parameter selects the organization's shared environments; the `X-Boat-Org` header and the active wallet do not apply there. Members read them, owners and admins change them. |
+| `repositoryId` | `string` | Yes | The repository `databaseId` from `GET /repos`. |
+| `baseBranch` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `versionId` | `string \| null` | No | Id of the newly minted environment version. This is a version id, not the environment's own id: the environment id you passed in the path is unchanged. |
+| `versionNumber` | `number \| null` | No | — |
+
+
+
+---
+
+## create
+
+`environments.create`
+
+Create a sandbox environment. Create a new named environment. It starts on version 1 with all fine-grained flags on and safeForThirdParties off.
+
+**Risk:** `write`
+
+```ts
+await corsair.boat.api.environments.create({ name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | No | Billing wallet for this request: an organization you belong to, by id (`team_…`) or by name as `GET /orgs` lists it (case-insensitive), or `personal`. Omitted, the account's active wallet applies (`PATCH /orgs/active`; personal until set). Two organizations sharing the name answer `409 ambiguous_org` and need the id. Sandboxes and snapshots stay creator-private. On `/environments` routes, only this query parameter selects the organization's shared environments; the `X-Boat-Org` header and the active wallet do not apply there. Members read them, owners and admins change them. |
+| `name` | `string` | Yes | Unique environment name. Letters, numbers, dot, dash, underscore; max 64 chars. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `environments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="environments full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  isDefault?: boolean | null,
+  latestVersionId?: string | null | null,
+  latestVersionNumber?: number | null,
+  safetyAnsweredAt?: string | null | null,
+  safeForThirdParties?: boolean | null,
+  passGithub?: boolean | null,
+  passSecrets?: boolean | null,
+  passSandboxCredentials?: boolean | null,
+  passAgentsCredentials?: boolean | null,
+  credentialProfileId?: string | null | null,
+  proxyAiCredentials?: boolean | null,
+  access?: {
+    restricted?: boolean | null,
+    members?: string[] | null
+  } | null,
+  network?: {
+    mode?: string | null,
+    allow?: string[] | null,
+    inbound?: string | null,
+    inboundAllow?: string[] | null
+  } | null | null,
+  envContents?: string | null,
+  secretFiles?: {
+    path?: string | null,
+    contents?: string | null
+  }[] | null,
+  selectedRepositories?: {
+    id?: number | null,
+    databaseId?: string | null,
+    name?: string | null,
+    fullName?: string | null,
+    description?: string | null | null,
+    url?: string | null,
+    private?: boolean | null,
+    permissions?: string | null,
+    pushedAt?: string | null | null,
+    lastUserCommitAt?: string | null | null,
+    baseBranch?: string | null,
+    setupRoutineId?: string | null | null,
+    setupScript?: string | null,
+    setupBlocking?: boolean | null
+  }[] | null,
+  versions?: {
+    id?: string | null,
+    versionNumber?: number | null,
+    sandboxCount?: number | null,
+    createdAt?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`environments.delete`
+
+Delete a sandbox environment. Soft-deletes an environment. The default environment cannot be deleted, and at least one environment is always kept. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.boat.api.environments.delete({ environmentId: '1b6d1225-6394-45a2-ba97-dcb55758b552' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | Environment id returned by `GET /environments`. |
+| `org` | `string` | No | Billing wallet for this request: an organization you belong to, by id (`team_…`) or by name as `GET /orgs` lists it (case-insensitive), or `personal`. Omitted, the account's active wallet applies (`PATCH /orgs/active`; personal until set). Two organizations sharing the name answer `409 ambiguous_org` and need the id. Sandboxes and snapshots stay creator-private. On `/environments` routes, only this query parameter selects the organization's shared environments; the `X-Boat-Org` header and the active wallet do not apply there. Members read them, owners and admins change them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `environment` | `object \| null` | No | A named sandbox environment. All flags/contents reflect the latest version. |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  isDefault?: boolean | null,
+  latestVersionId?: string | null | null,
+  latestVersionNumber?: number | null,
+  safetyAnsweredAt?: string | null | null,
+  safeForThirdParties?: boolean | null,
+  passGithub?: boolean | null,
+  passSecrets?: boolean | null,
+  passSandboxCredentials?: boolean | null,
+  passAgentsCredentials?: boolean | null,
+  credentialProfileId?: string | null | null,
+  proxyAiCredentials?: boolean | null,
+  access?: {
+    restricted?: boolean | null,
+    members?: string[] | null
+  } | null,
+  network?: {
+    mode?: string | null,
+    allow?: string[] | null,
+    inbound?: string | null,
+    inboundAllow?: string[] | null
+  } | null | null,
+  envContents?: string | null,
+  secretFiles?: {
+    path?: string | null,
+    contents?: string | null
+  }[] | null,
+  selectedRepositories?: {
+    id?: number | null,
+    databaseId?: string | null,
+    name?: string | null,
+    fullName?: string | null,
+    description?: string | null | null,
+    url?: string | null,
+    private?: boolean | null,
+    permissions?: string | null,
+    pushedAt?: string | null | null,
+    lastUserCommitAt?: string | null | null,
+    baseBranch?: string | null,
+    setupRoutineId?: string | null | null,
+    setupScript?: string | null,
+    setupBlocking?: boolean | null
+  }[] | null,
+  versions?: {
+    id?: string | null,
+    versionNumber?: number | null,
+    sandboxCount?: number | null,
+    createdAt?: string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteRepo
+
+`environments.deleteRepo`
+
+Remove a repository from an environment. Removes one repository from the environment's selection. Mints a new immutable version. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.boat.api.environments.deleteRepo({ environmentId: '1b6d1225-6394-45a2-ba97-dcb55758b552', repositoryId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+| `repositoryId` | `string` | Yes | The repository `databaseId`. |
+| `org` | `string` | No | Billing wallet for this request: an organization you belong to, by id (`team_…`) or by name as `GET /orgs` lists it (case-insensitive), or `personal`. Omitted, the account's active wallet applies (`PATCH /orgs/active`; personal until set). Two organizations sharing the name answer `409 ambiguous_org` and need the id. Sandboxes and snapshots stay creator-private. On `/environments` routes, only this query parameter selects the organization's shared environments; the `X-Boat-Org` header and the active wallet do not apply there. Members read them, owners and admins change them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `versionId` | `string \| null` | No | Id of the newly minted environment version. This is a version id, not the environment's own id: the environment id you passed in the path is unchanged. |
+| `versionNumber` | `number \| null` | No | — |
+
+
+
+---
+
+## deleteSecretFile
+
+`environments.deleteSecretFile`
+
+Remove one secret file. Removes the secret file at path. Mints a new immutable version. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.boat.api.environments.deleteSecretFile({ environmentId: '1b6d1225-6394-45a2-ba97-dcb55758b552', path: 'notes.txt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+| `org` | `string` | No | Billing wallet for this request: an organization you belong to, by id (`team_…`) or by name as `GET /orgs` lists it (case-insensitive), or `personal`. Omitted, the account's active wallet applies (`PATCH /orgs/active`; personal until set). Two organizations sharing the name answer `409 ambiguous_org` and need the id. Sandboxes and snapshots stay creator-private. On `/environments` routes, only this query parameter selects the organization's shared environments; the `X-Boat-Org` header and the active wallet do not apply there. Members read them, owners and admins change them. |
+| `path` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `versionId` | `string \| null` | No | Id of the newly minted environment version. This is a version id, not the environment's own id: the environment id you passed in the path is unchanged. |
+| `versionNumber` | `number \| null` | No | — |
+
+
+
+---
+
+## deleteVar
+
+`environments.deleteVar`
+
+Remove one environment variable. Removes a single variable. Mints a new immutable version. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.boat.api.environments.deleteVar({ environmentId: '1b6d1225-6394-45a2-ba97-dcb55758b552', key: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+| `key` | `string` | Yes | Environment variable name. |
+| `org` | `string` | No | Billing wallet for this request: an organization you belong to, by id (`team_…`) or by name as `GET /orgs` lists it (case-insensitive), or `personal`. Omitted, the account's active wallet applies (`PATCH /orgs/active`; personal until set). Two organizations sharing the name answer `409 ambiguous_org` and need the id. Sandboxes and snapshots stay creator-private. On `/environments` routes, only this query parameter selects the organization's shared environments; the `X-Boat-Org` header and the active wallet do not apply there. Members read them, owners and admins change them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `versionId` | `string \| null` | No | Id of the newly minted environment version. This is a version id, not the environment's own id: the environment id you passed in the path is unchanged. |
+| `versionNumber` | `number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`environments.list`
+
+List Sandbox environments. Returns every non-deleted sandbox environment with its latest-version flags, contents, and per-version sandbox usage. A default environment named base is created on first access if none exists.
+
+**Risk:** `read`
+
+```ts
+await corsair.boat.api.environments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | No | Billing wallet for this request: an organization you belong to, by id (`team_…`) or by name as `GET /orgs` lists it (case-insensitive), or `personal`. Omitted, the account's active wallet applies (`PATCH /orgs/active`; personal until set). Two organizations sharing the name answer `409 ambiguous_org` and need the id. Sandboxes and snapshots stay creator-private. On `/environments` routes, only this query parameter selects the organization's shared environments; the `X-Boat-Org` header and the active wallet do not apply there. Members read them, owners and admins change them. |
+| `include` | `inboundAllow[]` | No | Optional fields of the answer. `inboundAllow`: the answer holds `network.inboundAllow`, always an array, and empty when there is no list. Without it, the answer has the fields that it had before the inbound list existed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `environments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="environments full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  isDefault?: boolean | null,
+  latestVersionId?: string | null | null,
+  latestVersionNumber?: number | null,
+  safetyAnsweredAt?: string | null | null,
+  safeForThirdParties?: boolean | null,
+  passGithub?: boolean | null,
+  passSecrets?: boolean | null,
+  passSandboxCredentials?: boolean | null,
+  passAgentsCredentials?: boolean | null,
+  credentialProfileId?: string | null | null,
+  proxyAiCredentials?: boolean | null,
+  access?: {
+    restricted?: boolean | null,
+    members?: string[] | null
+  } | null,
+  network?: {
+    mode?: string | null,
+    allow?: string[] | null,
+    inbound?: string | null,
+    inboundAllow?: string[] | null
+  } | null | null,
+  envContents?: string | null,
+  secretFiles?: {
+    path?: string | null,
+    contents?: string | null
+  }[] | null,
+  selectedRepositories?: {
+    id?: number | null,
+    databaseId?: string | null,
+    name?: string | null,
+    fullName?: string | null,
+    description?: string | null | null,
+    url?: string | null,
+    private?: boolean | null,
+    permissions?: string | null,
+    pushedAt?: string | null | null,
+    lastUserCommitAt?: string | null | null,
+    baseBranch?: string | null,
+    setupRoutineId?: string | null | null,
+    setupScript?: string | null,
+    setupBlocking?: boolean | null
+  }[] | null,
+  versions?: {
+    id?: string | null,
+    versionNumber?: number | null,
+    sandboxCount?: number | null,
+    createdAt?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setSecretFile
+
+`environments.setSecretFile`
+
+Write one secret file. Adds or replaces a single secret file by path. Mints a new immutable version.
+
+**Risk:** `write`
+
+```ts
+await corsair.boat.api.environments.setSecretFile({ environmentId: '1b6d1225-6394-45a2-ba97-dcb55758b552', path: 'notes.txt', contents: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+| `org` | `string` | No | Billing wallet for this request: an organization you belong to, by id (`team_…`) or by name as `GET /orgs` lists it (case-insensitive), or `personal`. Omitted, the account's active wallet applies (`PATCH /orgs/active`; personal until set). Two organizations sharing the name answer `409 ambiguous_org` and need the id. Sandboxes and snapshots stay creator-private. On `/environments` routes, only this query parameter selects the organization's shared environments; the `X-Boat-Org` header and the active wallet do not apply there. Members read them, owners and admins change them. |
+| `path` | `string` | Yes | In-sandbox path relative to the workspace, e.g. `.env` or `repo/.env`. |
+| `contents` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `versionId` | `string \| null` | No | Id of the newly minted environment version. This is a version id, not the environment's own id: the environment id you passed in the path is unchanged. |
+| `versionNumber` | `number \| null` | No | — |
+
+
+
+---
+
+## setVar
+
+`environments.setVar`
+
+Set one environment variable. Sets or replaces a single variable without reading or rewriting the rest. Mints a new immutable version.
+
+**Risk:** `write`
+
+```ts
+await corsair.boat.api.environments.setVar({ environmentId: '1b6d1225-6394-45a2-ba97-dcb55758b552', key: 'example', value: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+| `key` | `string` | Yes | Environment variable name. |
+| `org` | `string` | No | Billing wallet for this request: an organization you belong to, by id (`team_…`) or by name as `GET /orgs` lists it (case-insensitive), or `personal`. Omitted, the account's active wallet applies (`PATCH /orgs/active`; personal until set). Two organizations sharing the name answer `409 ambiguous_org` and need the id. Sandboxes and snapshots stay creator-private. On `/environments` routes, only this query parameter selects the organization's shared environments; the `X-Boat-Org` header and the active wallet do not apply there. Members read them, owners and admins change them. |
+| `value` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `versionId` | `string \| null` | No | Id of the newly minted environment version. This is a version id, not the environment's own id: the environment id you passed in the path is unchanged. |
+| `versionNumber` | `number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`environments.update`
+
+Update a sandbox environment. Rename, set as default, and/or edit flags and contents. Any flag or content change mints a new immutable version; existing sandboxes stay on their pinned version until you call upgrade.
+
+**Risk:** `write`
+
+```ts
+await corsair.boat.api.environments.update({ environmentId: '1b6d1225-6394-45a2-ba97-dcb55758b552' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | Environment id returned by `GET /environments`. |
+| `org` | `string` | No | Billing wallet for this request: an organization you belong to, by id (`team_…`) or by name as `GET /orgs` lists it (case-insensitive), or `personal`. Omitted, the account's active wallet applies (`PATCH /orgs/active`; personal until set). Two organizations sharing the name answer `409 ambiguous_org` and need the id. Sandboxes and snapshots stay creator-private. On `/environments` routes, only this query parameter selects the organization's shared environments; the `X-Boat-Org` header and the active wallet do not apply there. Members read them, owners and admins change them. |
+| `include` | `inboundAllow[]` | No | Optional fields of the answer. `inboundAllow`: the answer holds `network.inboundAllow`, always an array, and empty when there is no list. Without it, the answer has the fields that it had before the inbound list existed. |
+| `name` | `string` | No | New environment name. |
+| `isDefault` | `boolean` | No | Set to true to make this the default environment (clears the flag on the previous default). |
+| `safeForThirdParties` | `boolean` | No | — |
+| `passGithub` | `boolean` | No | — |
+| `passSecrets` | `boolean` | No | — |
+| `passSandboxCredentials` | `boolean` | No | — |
+| `passAgentsCredentials` | `boolean` | No | — |
+| `credentialProfileId` | `string \| null` | No | Id or name of a credential profile you can use, or null for the sandbox owner's default profile. Unknown profiles return `404 credential_profile_not_found`. |
+| `proxyAiCredentials` | `boolean` | No | With `safeForThirdParties` true, pass AI credentials as proxy placeholders. Setting true needs the AI credentials proxy on for the profile owner, else `400 ai_proxy_off`. |
+| `access` | `object` | No | Set who can use an organization environment (owner or admin) or profile (owner). A change does not touch running sandboxes. A bad list returns `400 invalid_access`. |
+| `network` | `object \| null` | No | Replaces the outbound network policy of the environment. An object sets it, null clears it, and an absent field keeps it. It makes a new version, like every other setting: a running sandbox changes only at an upgrade. Needs the `network.write` action as well as `environment.write`. A bad policy is refused with 400 `invalid_network_policy` before anything else of the request is saved. |
+| `envContents` | `string` | No | Full .env-style content for the new version. |
+| `secretFiles` | `object[]` | No | — |
+| `repositories` | `object[]` | No | Full replacement of the version's repository selection. Each item selects one repository by its internal `databaseId` (from `GET /repos`). |
+
+<AccordionGroup>
+<Accordion title="access full type">
+
+```text
+{
+  restricted: boolean,
+  members?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="network full type">
+
+```text
+{
+  mode?: open | deny | allow,
+  allow?: string[],
+  inbound?: open | boat-only,
+  inboundAllow?: string[]
+} | null
+```
+</Accordion>
+
+<Accordion title="secretFiles full type">
+
+```text
+{
+  path: string,
+  contents: string
+}[]
+```
+</Accordion>
+
+<Accordion title="repositories full type">
+
+```text
+{
+  repositoryId: string,
+  baseBranch?: string,
+  setupScript?: string,
+  setupBlocking?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `environment` | `object \| null` | No | A named sandbox environment. All flags/contents reflect the latest version. |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  isDefault?: boolean | null,
+  latestVersionId?: string | null | null,
+  latestVersionNumber?: number | null,
+  safetyAnsweredAt?: string | null | null,
+  safeForThirdParties?: boolean | null,
+  passGithub?: boolean | null,
+  passSecrets?: boolean | null,
+  passSandboxCredentials?: boolean | null,
+  passAgentsCredentials?: boolean | null,
+  credentialProfileId?: string | null | null,
+  proxyAiCredentials?: boolean | null,
+  access?: {
+    restricted?: boolean | null,
+    members?: string[] | null
+  } | null,
+  network?: {
+    mode?: string | null,
+    allow?: string[] | null,
+    inbound?: string | null,
+    inboundAllow?: string[] | null
+  } | null | null,
+  envContents?: string | null,
+  secretFiles?: {
+    path?: string | null,
+    contents?: string | null
+  }[] | null,
+  selectedRepositories?: {
+    id?: number | null,
+    databaseId?: string | null,
+    name?: string | null,
+    fullName?: string | null,
+    description?: string | null | null,
+    url?: string | null,
+    private?: boolean | null,
+    permissions?: string | null,
+    pushedAt?: string | null | null,
+    lastUserCommitAt?: string | null | null,
+    baseBranch?: string | null,
+    setupRoutineId?: string | null | null,
+    setupScript?: string | null,
+    setupBlocking?: boolean | null
+  }[] | null,
+  versions?: {
+    id?: string | null,
+    versionNumber?: number | null,
+    sandboxCount?: number | null,
+    createdAt?: string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upgradeSandboxes
+
+`environments.upgradeSandboxes`
+
+Upgrade sandboxes to an environment's latest version. Repoints the caller's active sandboxes from an older version of this environment to its latest version, scrubbing any owner secrets the new version drops and hot-pushing the new config.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.boat.api.environments.upgradeSandboxes({ environmentId: '1b6d1225-6394-45a2-ba97-dcb55758b552' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+| `org` | `string` | No | Billing wallet for this request: an organization you belong to, by id (`team_…`) or by name as `GET /orgs` lists it (case-insensitive), or `personal`. Omitted, the account's active wallet applies (`PATCH /orgs/active`; personal until set). Two organizations sharing the name answer `409 ambiguous_org` and need the id. Sandboxes and snapshots stay creator-private. On `/environments` routes, only this query parameter selects the organization's shared environments; the `X-Boat-Org` header and the active wallet do not apply there. Members read them, owners and admins change them. |
+| `agentIds` | `string[]` | No | Restrict the upgrade to these sandbox (agent) ids. Omit to upgrade all of the caller's active sandboxes that are on an older version of this environment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `upgraded` | `number \| null` | No | — |
+| `upgradedLive` | `number \| null` | No | Running sandboxes that received the new configuration now. |
+| `upgradedStopped` | `number \| null` | No | Stopped sandboxes moved to the latest version; they pick it up when they next resume. |
+| `failed` | `number \| null` | No | — |
+| `failures` | `object[] \| null` | No | One entry for each sandbox that the upgrade did not move. It stays on its version, with its policy. |
+| `latestVersionId` | `string \| null` | No | Id of the version the sandboxes were moved to. |
+
+<AccordionGroup>
+<Accordion title="failures full type">
+
+```text
+{
+  sandboxId?: string | null | null,
+  error?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

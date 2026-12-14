@@ -1,0 +1,785 @@
+---
+title: "Segment API: User Groups"
+sidebarTitle: "User Groups"
+description: "Segment API reference for User Groups: 12 `segment.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Segment API reference](/plugins/segment/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addPermissions
+
+`userGroups.addPermissions`
+
+Add Permissions to User Group. Adds a list of access permissions to a user group. When called, this endpoint may generate one or more of the following audit trail events:* Policy Created. * User Group Policy Updated.
+
+**Risk:** `write`
+
+```ts
+await corsair.segment.api.userGroups.addPermissions({
+	userGroupId: 'aaXkLkABEhqeGPzMfR8KUt',
+	permissions: [{
+		resources: [{ id: 'doc_8f2k1x9q', type: 'FUNCTION' }],
+		roleId: 'example',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userGroupId` | `string` | Yes | — |
+| `permissions` | `object[]` | Yes | The permissions to add. |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  roleId: string,
+  resources: {
+    id: string,
+    type: FUNCTION | SOURCE | SPACE | WAREHOUSE | WORKSPACE,
+    labels?: {
+      key: string,
+      value: string,
+      description?: string
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Returns the group's permissions, including the added permissions. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  permissions?: {
+    roleId?: string | null,
+    roleName?: string | null,
+    resources?: {
+      id?: string | null,
+      type?: string | null,
+      labels?: {
+        key?: string | null,
+        value?: string | null,
+        description?: string | null
+      }[] | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addUsers
+
+`userGroups.addUsers`
+
+Add Users to User Group. Adds a list of users or invites to a user group. When called, this endpoint may generate one or more of the following audit trail events:* Subjects Added to Group. * User Added To User Group.
+
+**Risk:** `write`
+
+```ts
+await corsair.segment.api.userGroups.addUsers({
+	userGroupId: 'aaXkLkABEhqeGPzMfR8KUt',
+	emails: ['ada@example.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userGroupId` | `string` | Yes | — |
+| `emails` | `string[]` | Yes | The email addresses of the users and invites to add. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Returns the updated user group. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  userGroup?: {
+    memberCount?: number | null,
+    permissions?: {
+      roleName?: string | null,
+      roleId?: string | null,
+      resources?: {
+        id?: string | null,
+        type?: string | null,
+        labels?: {
+          key?: string | null,
+          value?: string | null,
+          description?: string | null
+        }[] | null
+      }[] | null,
+      labels?: {
+        key?: string | null,
+        value?: string | null,
+        description?: string | null
+      }[] | null
+    }[] | null,
+    id?: string | null,
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`userGroups.create`
+
+Create User Group. Creates a user group. When called, this endpoint may generate one or more of the following audit trail events:* User Group Created. * Policy Created.
+
+**Risk:** `write`
+
+```ts
+await corsair.segment.api.userGroups.create({ name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the user group to create. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Returns the newly created user group. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  userGroup?: {
+    memberCount?: number | null,
+    permissions?: {
+      roleName?: string | null,
+      roleId?: string | null,
+      resources?: {
+        id?: string | null,
+        type?: string | null,
+        labels?: {
+          key?: string | null,
+          value?: string | null,
+          description?: string | null
+        }[] | null
+      }[] | null,
+      labels?: {
+        key?: string | null,
+        value?: string | null,
+        description?: string | null
+      }[] | null
+    }[] | null,
+    id?: string | null,
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`userGroups.delete`
+
+Delete User Group. Removes a user group from a Workspace. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.segment.api.userGroups.delete({ userGroupId: 'aaXkLkABEhqeGPzMfR8KUt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userGroupId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Returns the status of the completed deletion operation. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`userGroups.get`
+
+Get User Group. Returns a user group. (GET /groups/&#123;userGroupId&#125;)
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.userGroups.get({ userGroupId: 'aaXkLkABEhqeGPzMfR8KUt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userGroupId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Returns a user group with the given id. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  userGroup?: {
+    memberCount?: number | null,
+    permissions?: {
+      roleName?: string | null,
+      roleId?: string | null,
+      resources?: {
+        id?: string | null,
+        type?: string | null,
+        labels?: {
+          key?: string | null,
+          value?: string | null,
+          description?: string | null
+        }[] | null
+      }[] | null,
+      labels?: {
+        key?: string | null,
+        value?: string | null,
+        description?: string | null
+      }[] | null
+    }[] | null,
+    id?: string | null,
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`userGroups.list`
+
+List User Groups. Returns all user groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.userGroups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object` | No | Pagination parameters. Every resource that returns a list of items in its `Output` object may contain a `PaginationInput` in its `Input` object. Required, though some of its fields are optional. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string,
+  count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Returns a list of user groups with the given Workspace id. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  userGroups?: {
+    memberCount?: number | null,
+    permissions?: {
+      roleName?: string | null,
+      roleId?: string | null,
+      resources?: {
+        id?: string | null,
+        type?: string | null,
+        labels?: {
+          key?: string | null,
+          value?: string | null,
+          description?: string | null
+        }[] | null
+      }[] | null,
+      labels?: {
+        key?: string | null,
+        value?: string | null,
+        description?: string | null
+      }[] | null
+    }[] | null,
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  pagination?: {
+    current?: string | null,
+    next?: string | null | null,
+    previous?: string | null | null,
+    totalEntries?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInvites
+
+`userGroups.listInvites`
+
+List Invites from User Group. Returns the emails of invitees to a user group.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.userGroups.listInvites({ userGroupId: 'aaXkLkABEhqeGPzMfR8KUt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userGroupId` | `string` | Yes | — |
+| `pagination` | `object` | No | Pagination parameters. Every resource that returns a list of items in its `Output` object may contain a `PaginationInput` in its `Input` object. Required, though some of its fields are optional. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string,
+  count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Returns the emails of invitees to a user group with the given group id. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  emails?: string[] | null,
+  pagination?: {
+    current?: string | null,
+    next?: string | null | null,
+    previous?: string | null | null,
+    totalEntries?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUsers
+
+`userGroups.listUsers`
+
+List Users from User Group. Returns users belonging to a user group.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.userGroups.listUsers({ userGroupId: 'aaXkLkABEhqeGPzMfR8KUt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userGroupId` | `string` | Yes | — |
+| `pagination` | `object` | No | Pagination parameters. Every resource that returns a list of items in its `Output` object may contain a `PaginationInput` in its `Input` object. Required, though some of its fields are optional. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string,
+  count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Returns the members of a user group with the given group id. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  users?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null
+  }[] | null,
+  pagination?: {
+    current?: string | null,
+    next?: string | null | null,
+    previous?: string | null | null,
+    totalEntries?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeUsers
+
+`userGroups.removeUsers`
+
+Remove Users from User Group. Removes one or multiple users or invites from a user group by email. When called, this endpoint may generate one or more of the following audit trail events:* Group Memberships Deleted. * User Removed From User Group. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.segment.api.userGroups.removeUsers({
+	userGroupId: 'aaXkLkABEhqeGPzMfR8KUt',
+	emails: ['ada@example.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userGroupId` | `string` | Yes | — |
+| `emails` | `string[]` | Yes | The list of emails to remove from the user group. This parameter exists in v1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Returns the status of the removal operation. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replacePermissions
+
+`userGroups.replacePermissions`
+
+Replace Permissions for User Group. Updates the list of access permissions for a user group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.segment.api.userGroups.replacePermissions({
+	userGroupId: 'aaXkLkABEhqeGPzMfR8KUt',
+	permissions: [{
+		resources: [{ id: 'doc_8f2k1x9q', type: 'FUNCTION' }],
+		roleId: 'example',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userGroupId` | `string` | Yes | — |
+| `permissions` | `object[]` | Yes | The permissions to replace with. |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  roleId: string,
+  resources: {
+    id: string,
+    type: FUNCTION | SOURCE | SPACE | WAREHOUSE | WORKSPACE,
+    labels?: {
+      key: string,
+      value: string,
+      description?: string
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Returns the user group's permissions, including the updated permissions. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  permissions?: {
+    roleId?: string | null,
+    roleName?: string | null,
+    resources?: {
+      id?: string | null,
+      type?: string | null,
+      labels?: {
+        key?: string | null,
+        value?: string | null,
+        description?: string | null
+      }[] | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceUsers
+
+`userGroups.replaceUsers`
+
+Replace Users in User Group. Replaces the members of a user group by email. When called, this endpoint may generate one or more of the following audit trail events:* Subjects Added to Group. * User Added To User Group. * Group Memberships Deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.segment.api.userGroups.replaceUsers({
+	userGroupId: 'aaXkLkABEhqeGPzMfR8KUt',
+	emails: ['ada@example.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userGroupId` | `string` | Yes | — |
+| `emails` | `string[]` | Yes | The email addresses of the users and invites to replace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Returns the updated user group. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  userGroup?: {
+    memberCount?: number | null,
+    permissions?: {
+      roleName?: string | null,
+      roleId?: string | null,
+      resources?: {
+        id?: string | null,
+        type?: string | null,
+        labels?: {
+          key?: string | null,
+          value?: string | null,
+          description?: string | null
+        }[] | null
+      }[] | null,
+      labels?: {
+        key?: string | null,
+        value?: string | null,
+        description?: string | null
+      }[] | null
+    }[] | null,
+    id?: string | null,
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`userGroups.update`
+
+Update User Group. Updates a user group for a Workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.segment.api.userGroups.update({ userGroupId: 'aaXkLkABEhqeGPzMfR8KUt', name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userGroupId` | `string` | Yes | — |
+| `name` | `string` | Yes | The intended value to rename the user group to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Returns the updated user group. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  userGroup?: {
+    memberCount?: number | null,
+    permissions?: {
+      roleName?: string | null,
+      roleId?: string | null,
+      resources?: {
+        id?: string | null,
+        type?: string | null,
+        labels?: {
+          key?: string | null,
+          value?: string | null,
+          description?: string | null
+        }[] | null
+      }[] | null,
+      labels?: {
+        key?: string | null,
+        value?: string | null,
+        description?: string | null
+      }[] | null
+    }[] | null,
+    id?: string | null,
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

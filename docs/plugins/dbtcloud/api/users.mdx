@@ -1,0 +1,367 @@
+---
+title: "dbt Cloud API: Users"
+sidebarTitle: "Users"
+description: "dbt Cloud API reference for Users: 4 `dbtcloud.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [dbt Cloud API reference](/plugins/dbtcloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`users.get`
+
+Get one user of the account with their licenses and permissions.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.users.get({ account_id: 43786, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `error_code` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  fullname?: string | null,
+  email_verified?: boolean | null,
+  license?: {
+    id?: number | null,
+    license_type?: string | null
+  } | null,
+  is_active?: boolean | null,
+  is_staff?: boolean | null,
+  scim_managed?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProfile
+
+`users.getProfile`
+
+Get a user's profile (name, email, the accounts they belong to). Pass the token owner's own id.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.users.getProfile({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  apitoken_last_used?: string | null,
+  azure_active_directory_connected?: boolean | null,
+  azure_active_directory_token_retrieval_failure?: boolean | null,
+  azure_active_directory_username?: string | null,
+  email_connected?: boolean | null,
+  email_verified?: boolean | null,
+  enterprise_connected?: boolean | null,
+  enterprise_authentication_method?: string | null,
+  github_connected?: boolean | null,
+  github_username?: string | null,
+  gitlab_connected?: boolean | null,
+  gitlab_username?: string | null,
+  is_active?: boolean | null,
+  is_staff?: boolean | null,
+  last_login?: string | null,
+  show_existing_user_email_verification?: boolean | null,
+  sso_only_user?: boolean | null,
+  github_token_retrieval_failure?: boolean | null,
+  gitlab_token_retrieval_failure?: boolean | null,
+  created_at?: string | null,
+  permissions?: {
+    license_type?: string | null,
+    state?: number | null
+  }[] | null,
+  auth_provider_infos?: any | null,
+  licenses?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`users.list`
+
+List users for a given account.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.users.list({ account_id: 43786 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `group_id` | `number` | No | Filter by group id. |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+| `license_type` | `analyst \| developer \| it \| read_only` | No | Filter by license type. |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `omit_permissions` | `0 \| 1` | No | When set to "1" (recommended), group permissions and permission statements are omitted from the response. |
+| `order_by` | `-created_at \| -date_joined \| -email \| -email_verified \| -first_name \| -id \| -last_login \| -last_name \| -license_type \| -pk \| -scim_managed \| -updated_at \| -username \| created_at \| date_joined \| email \| email_verified \| first_name \| id \| last_login \| last_name \| license_type \| pk \| scim_managed \| updated_at \| username` | No | — |
+| `pk` | `number` | No | Filter by primary key (id). |
+| `pk__in` | `string` | No | Filter by primary keys (ids), as serialized JSON, e.g., [1,2,3]. Combined with "pk", only ids in both match. |
+| `search` | `string` | No | Case insensitive substring search in email, first_name, last_name, or full name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  apitoken_last_used?: string | null,
+  azure_active_directory_connected?: boolean | null,
+  azure_active_directory_token_retrieval_failure?: boolean | null,
+  azure_active_directory_username?: string | null,
+  email_connected?: boolean | null,
+  email_verified?: boolean | null,
+  enterprise_connected?: boolean | null,
+  enterprise_authentication_method?: string | null,
+  github_connected?: boolean | null,
+  github_username?: string | null,
+  gitlab_connected?: boolean | null,
+  gitlab_username?: string | null,
+  is_active?: boolean | null,
+  is_staff?: boolean | null,
+  last_login?: string | null,
+  show_existing_user_email_verification?: boolean | null,
+  sso_only_user?: boolean | null,
+  github_token_retrieval_failure?: boolean | null,
+  gitlab_token_retrieval_failure?: boolean | null,
+  created_at?: string | null,
+  permissions?: {
+    license_type?: string | null,
+    state?: number | null
+  }[] | null,
+  auth_provider_infos?: any | null,
+  licenses?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+  filters?: Record<string, any> | null,
+  order_by?: string | null,
+  pagination?: {
+    count?: number | null,
+    total_count?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateProfile
+
+`users.updateProfile`
+
+Update a user's first and last name.
+
+**Risk:** `write`
+
+```ts
+await corsair.dbtcloud.api.users.updateProfile({ id: 1, first_name: 'Priya', last_name: 'Natarajan' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `first_name` | `string` | Yes | — |
+| `last_name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  apitoken_last_used?: string | null,
+  azure_active_directory_connected?: boolean | null,
+  azure_active_directory_token_retrieval_failure?: boolean | null,
+  azure_active_directory_username?: string | null,
+  email_connected?: boolean | null,
+  email_verified?: boolean | null,
+  enterprise_connected?: boolean | null,
+  enterprise_authentication_method?: string | null,
+  github_connected?: boolean | null,
+  github_username?: string | null,
+  gitlab_connected?: boolean | null,
+  gitlab_username?: string | null,
+  is_active?: boolean | null,
+  is_staff?: boolean | null,
+  last_login?: string | null,
+  show_existing_user_email_verification?: boolean | null,
+  sso_only_user?: boolean | null,
+  github_token_retrieval_failure?: boolean | null,
+  gitlab_token_retrieval_failure?: boolean | null,
+  created_at?: string | null,
+  permissions?: {
+    license_type?: string | null,
+    state?: number | null
+  }[] | null,
+  auth_provider_infos?: any | null,
+  licenses?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

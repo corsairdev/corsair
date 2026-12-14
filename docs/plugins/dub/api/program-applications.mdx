@@ -1,0 +1,154 @@
+---
+title: "Dub API: Program Applications"
+sidebarTitle: "Program Applications"
+description: "Dub API reference for Program Applications: 3 `dub.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dub API reference](/plugins/dub/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approve
+
+`programApplications.approve`
+
+Approve a partner application: approve a pending partner application to your program. The partner will be enrolled in the specified group and notified of the approval. (enrolls the partner and emails them)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dub.api.programApplications.approve({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `partnerId` | `string` | Yes | The ID of the partner to approve. |
+| `applicationId` | `string` | No | The ID of the application to approve. If not provided, the partner's most recent pending or rejected application is used. For a partner who is already approved in the program, only a pending… |
+| `groupId` | `string \| null` | No | The ID of the group to assign the partner to. If not provided, the partner will be assigned to the group they applied to, or the program's default group if no application group is set. |
+| `tagIds` | `string[]` | No | The IDs of the partner tags to assign as part of approval. Existing tags are kept. Takes priority over `tagNames` only when it contains at least one ID. |
+| `tagNames` | `string[]` | No | The names of the partner tags to assign as part of approval. Existing tags are kept. Ignored only when `tagIds` contains at least one ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `partnerId` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`programApplications.list`
+
+List all program applications: retrieve a paginated list of applications for your partner program. Filter by `status` to list pending, approved, or rejected applications.
+
+**Risk:** `read`
+
+```ts
+await corsair.dub.api.programApplications.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | No | A filter on the list based on the partner's `country` field. |
+| `groupId` | `string` | No | A filter on the list based on the partner's `groupId` field. |
+| `sortOrder` | `asc \| desc` | No | The sort order. The default is `desc`. |
+| `search` | `string` | No | Filter applications by name, email, or company name. Partial matches are supported. An exact partner ID is also matched. |
+| `status` | `pending \| approved \| rejected` | No | Filter applications by status. One of `pending`, `approved`, or `rejected`. Defaults to `pending`. |
+| `page` | `number` | No | The page number for pagination. The first page is `1`. |
+| `pageSize` | `number` | No | The number of items per page. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  createdAt?: string | null,
+  partner?: {
+    id?: string | null,
+    name?: string | null,
+    companyName?: string | null,
+    email?: string | null,
+    image?: string | null,
+    description?: string | null,
+    country?: string | null,
+    groupId?: string | null,
+    status?: string | null,
+    website?: string | null,
+    youtube?: string | null,
+    twitter?: string | null,
+    linkedin?: string | null,
+    instagram?: string | null,
+    tiktok?: string | null,
+    networkStatus?: string | null,
+    defaultPayoutMethod?: string | null,
+    payoutsEnabledAt?: string | null,
+    platforms?: {
+      type?: string | null,
+      identifier?: string | null,
+      verifiedAt?: string | null,
+      subscribers?: number | null,
+      posts?: number | null,
+      views?: number | null
+    }[] | null
+  } | null,
+  applicationFormData?: {
+    label?: string | null,
+    value?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## reject
+
+`programApplications.reject`
+
+Reject a partner application: reject a pending partner application to your program. The partner will be notified via email that their application was not approved. (emails the partner)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dub.api.programApplications.reject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `partnerId` | `string` | Yes | The ID of the partner to reject. |
+| `rejectionReason` | `needsMoreDetail \| doesNotMeetRequirements \| notTheRightFit \| other` | No | The reason for rejecting the partner application. This will be shared with the partner via email. |
+| `rejectionNote` | `string` | No | Additional details about the rejection. This will be shared with the partner via email. |
+| `reapplicationTimeframe` | `instant \| standard \| never` | No | The mode for reapplying for the program. `instant`: The partner can reapply immediately. `standard`: The partner can reapply after 30 days. `never`: The partner can never reapply for the program.… |
+| `flagForFraud` | `boolean` | No | Whether to flag the partner for fraud review by the Dub team. Cannot be combined with `reapplicationTimeframe: instant`. |
+| `flagForFraudReason` | `string` | No | The reason for flagging the partner for fraud. Required when flagForFraud is true. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `partnerId` | `string \| null` | No | — |
+
+
+
+---
+

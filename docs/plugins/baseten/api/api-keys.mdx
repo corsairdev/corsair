@@ -1,0 +1,128 @@
+---
+title: "Baseten API: Api Keys"
+sidebarTitle: "Api Keys"
+description: "Baseten API reference for Api Keys: 3 `baseten.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Baseten API reference](/plugins/baseten/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`apiKeys.create`
+
+Creates an API key. Creates an API key with the provided name and type. The API key is returned in the response. Returns the new key's secret once.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.apiKeys.create({ type: 'PERSONAL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Optional name for the API key |
+| `type` | `PERSONAL \| GRID \| WORKSPACE_MANAGE_ALL \| WORKSPACE_EXPORT_METRICS \| WORKSPACE_INVOKE \| WORKSPACE_MANAGE_API_KEYS` | Yes | Enum representing the category of an API key. |
+| `model_ids` | `string[] \| null` | No | List of model IDs to scope the API key to, only present if type is 'WORKSPACE_EXPORT_METRICS' or 'WORKSPACE_INVOKE' |
+| `expires_at` | `string \| null` | No | Expiration time in UTC. Must be in the future. Personal keys must expire within 90 days, or sooner if your organization sets a lower limit. Team and organization keys require an expiration within your organization's limit when one is set; otherwise they may omit it or use null. Organization lifetime limits do not apply to Grid keys. |
+| `team_id` | `string \| null` | No | Team ID for a team-scoped key. When omitted, uses the team in the URL if present, otherwise your organization's default team. Must match the URL team when both are provided. Not supported for PERSONAL or WORKSPACE_MANAGE_API_KEYS keys. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_key` | `string \| null` | No | The API key string |
+
+
+
+---
+
+## delete
+
+`apiKeys.delete`
+
+Deletes an API key by prefix. Deletes an API key by prefix and returns info about the API key. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.apiKeys.delete({ api_key_prefix: 'abcd1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_key_prefix` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prefix` | `string \| null` | No | Unique prefix of the API key |
+
+
+
+---
+
+## list
+
+`apiKeys.list`
+
+Lists API keys (metadata only, no plain text keys). Returns metadata for your personal API keys and the workspace and team API keys you can manage. Organization admins also receive every member's personal API keys, each with an owner identifying the member it belongs to. Prefixes and metadata only: key secrets are never returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.apiKeys.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `PERSONAL \| GRID \| WORKSPACE_MANAGE_ALL \| WORKSPACE_EXPORT_METRICS \| WORKSPACE_INVOKE \| WORKSPACE_MANAGE_API_KEYS \| null` | No | Filter by API key type |
+| `created_by_me` | `boolean` | No | Return only keys created by the authenticated user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keys` | `object[] \| null` | No | A list of API key information |
+
+<AccordionGroup>
+<Accordion title="keys full type">
+
+```text
+{
+  prefix?: string | null,
+  name?: string | null | null,
+  type?: string | null,
+  model_ids?: string[] | null | null,
+  team_name?: string | null | null,
+  created_at?: string | null,
+  expires_at?: string | null | null,
+  last_used_at?: string | null | null,
+  owner?: {
+    user_id?: string | null,
+    email?: string | null | null,
+    name?: string | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

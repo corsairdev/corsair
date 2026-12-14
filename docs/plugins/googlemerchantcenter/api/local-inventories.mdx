@@ -1,0 +1,291 @@
+---
+title: "Google Merchant Center API: Local Inventories"
+sidebarTitle: "Local Inventories"
+description: "Google Merchant Center API reference for Local Inventories: 3 `googlemerchantcenter.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Google Merchant Center API reference](/plugins/googlemerchantcenter/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`localInventories.delete`
+
+Deletes the specified `LocalInventory` from the given product in your merchant account. It might take a up to an hour for the `LocalInventory` to be deleted from the specific product. Once you have received a successful delete response, wait for that period before attempting a delete again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlemerchantcenter.api.localInventories.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## insert
+
+`localInventories.insert`
+
+Inserts a `LocalInventory` resource to a product in your merchant account. Replaces the full `LocalInventory` resource if an entry with the same `storeCode` already exists for the product. It might take up to 30 minutes for the new or updated `LocalInventory` resource to appear in products. For step-by-step instructions, see [Add local inventory](https://developers.google.com/merchant/api/guides/inventories/add-local-inventory) and [Update local inventory](https://developers.google.com/merchant/api/guides/inventories/update-local-inventory).
+
+**Risk:** `write`
+
+```ts
+await corsair.googlemerchantcenter.api.localInventories.insert({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  storeCode: string,
+  localInventoryAttributes?: {
+    salePriceEffectiveDate?: {
+      startTime?: string,
+      endTime?: string
+    },
+    localShippingLabel?: string,
+    price?: {
+      currencyCode?: string,
+      amountMicros?: string
+    },
+    loyaltyPrograms?: {
+      shippingLabel?: string,
+      memberPriceEffectiveInterval?: {
+        startTime?: string,
+        endTime?: string
+      },
+      tierLabel?: string,
+      cashbackForFutureUse?: {
+        currencyCode?: string,
+        amountMicros?: string
+      },
+      loyaltyPoints?: string,
+      price?: {
+        currencyCode?: string,
+        amountMicros?: string
+      },
+      programLabel?: string
+    }[],
+    instoreProductLocation?: string,
+    availability?: LOCAL_INVENTORY_AVAILABILITY_UNSPECIFIED | IN_STOCK | LIMITED_AVAILABILITY | ON_DISPLAY_TO_ORDER | OUT_OF_STOCK,
+    customAttributes?: {
+      groupValues?: {
+        groupValues?: (recursive)[],
+        value?: string,
+        name?: string
+      }[],
+      value?: string,
+      name?: string
+    }[],
+    quantity?: string,
+    pickupMethod?: PICKUP_METHOD_UNSPECIFIED | BUY | RESERVE | SHIP_TO_STORE | NOT_SUPPORTED,
+    pickupSla?: PICKUP_SLA_UNSPECIFIED | SAME_DAY | NEXT_DAY | TWO_DAY | THREE_DAY | FOUR_DAY | FIVE_DAY | SIX_DAY | SEVEN_DAY | MULTI_WEEK,
+    salePrice?: {
+      currencyCode?: string,
+      amountMicros?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `string \| null` | No | — |
+| `storeCode` | `string \| null` | No | — |
+| `base64EncodedName` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `localInventoryAttributes` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="localInventoryAttributes full type">
+
+```text
+{
+  salePriceEffectiveDate?: {
+    startTime?: string | null,
+    endTime?: string | null
+  } | null,
+  localShippingLabel?: string | null,
+  price?: {
+    currencyCode?: string | null,
+    amountMicros?: string | null
+  } | null,
+  loyaltyPrograms?: (
+    {
+      shippingLabel?: string | null,
+      memberPriceEffectiveInterval?: {
+        startTime?: string | null,
+        endTime?: string | null
+      } | null,
+      tierLabel?: string | null,
+      cashbackForFutureUse?: {
+        currencyCode?: string | null,
+        amountMicros?: string | null
+      } | null,
+      loyaltyPoints?: string | null,
+      price?: {
+        currencyCode?: string | null,
+        amountMicros?: string | null
+      } | null,
+      programLabel?: string | null
+    } | null
+  )[] | null,
+  instoreProductLocation?: string | null,
+  availability?: string | null,
+  customAttributes?: (
+    {
+      groupValues?: (
+        {
+          groupValues?: ((recursive) | null)[] | null,
+          value?: string | null,
+          name?: string | null
+        } | null
+      )[] | null,
+      value?: string | null,
+      name?: string | null
+    } | null
+  )[] | null,
+  quantity?: string | null,
+  pickupMethod?: string | null,
+  pickupSla?: string | null,
+  salePrice?: {
+    currencyCode?: string | null,
+    amountMicros?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`localInventories.list`
+
+Lists the `LocalInventory` resources for the given product in your merchant account. The response might contain fewer items than specified by `pageSize`. If `pageToken` was returned in previous request, it can be used to obtain additional results. `LocalInventory` resources are listed per product for a given account.
+
+**Risk:** `read`
+
+```ts
+await corsair.googlemerchantcenter.api.localInventories.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | — |
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `localInventories` | `object[] \| null` | No | — |
+| `nextPageToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="localInventories full type">
+
+```text
+(
+  {
+    account?: string | null,
+    storeCode?: string | null,
+    base64EncodedName?: string | null,
+    name?: string | null,
+    localInventoryAttributes?: {
+      salePriceEffectiveDate?: {
+        startTime?: string | null,
+        endTime?: string | null
+      } | null,
+      localShippingLabel?: string | null,
+      price?: {
+        currencyCode?: string | null,
+        amountMicros?: string | null
+      } | null,
+      loyaltyPrograms?: (
+        {
+          shippingLabel?: string | null,
+          memberPriceEffectiveInterval?: {
+            startTime?: string | null,
+            endTime?: string | null
+          } | null,
+          tierLabel?: string | null,
+          cashbackForFutureUse?: {
+            currencyCode?: string | null,
+            amountMicros?: string | null
+          } | null,
+          loyaltyPoints?: string | null,
+          price?: {
+            currencyCode?: string | null,
+            amountMicros?: string | null
+          } | null,
+          programLabel?: string | null
+        } | null
+      )[] | null,
+      instoreProductLocation?: string | null,
+      availability?: string | null,
+      customAttributes?: (
+        {
+          groupValues?: (
+            {
+              groupValues?: ((recursive) | null)[] | null,
+              value?: string | null,
+              name?: string | null
+            } | null
+          )[] | null,
+          value?: string | null,
+          name?: string | null
+        } | null
+      )[] | null,
+      quantity?: string | null,
+      pickupMethod?: string | null,
+      pickupSla?: string | null,
+      salePrice?: {
+        currencyCode?: string | null,
+        amountMicros?: string | null
+      } | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

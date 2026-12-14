@@ -1,0 +1,178 @@
+---
+title: "Baserow API: Notifications"
+sidebarTitle: "Notifications"
+description: "Baserow API reference for Notifications: 4 `baserow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Baserow API reference](/plugins/baserow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clear
+
+`notifications.clear`
+
+Clear all the notifications for the given workspace and user.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.notifications.clear({ workspace_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | The workspace the notifications are in. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`notifications.list`
+
+Lists the notifications for the given workspace and the current user. The response is paginated and the limit and offset parameters can be controlled using the query parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.notifications.list({ workspace_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Defines how many notifications should be returned. |
+| `offset` | `number` | No | Defines the offset of the notifications that should be returned. |
+| `workspace_id` | `number \| string` | Yes | The workspace id that the notifications belong to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The total amount of results. |
+| `next` | `string \| null \| null` | No | URL to the next page. |
+| `previous` | `string \| null \| null` | No | URL to the previous page. |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  sender?: {
+    id?: number | null,
+    username?: any | null | null,
+    first_name?: string | null,
+    user_type?: any | null
+  } | null,
+  workspace?: any | null,
+  created_on?: string | null,
+  read?: boolean | null,
+  data?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markAllAsRead
+
+`notifications.markAllAsRead`
+
+Mark as read all the notifications for the given workspace and user.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.notifications.markAllAsRead({ workspace_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | The workspace the notifications are in. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## markAsRead
+
+`notifications.markAsRead`
+
+Marks a notification as read. (PATCH /api/notifications/&#123;workspace_id&#125;/&#123;notification_id&#125;/)
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.notifications.markAsRead({ notification_id: 1, workspace_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notification_id` | `number \| string` | Yes | The notification id to update. |
+| `workspace_id` | `number \| string` | Yes | The workspace the notification is in. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The id of the notification. |
+| `type` | `string \| null` | No | The type of notification |
+| `sender` | `object \| null` | No | The user that sent the notification. |
+| `workspace` | `any \| null` | No | The workspace that the notification is in (if any). |
+| `created_on` | `string \| null` | No | The date and time that the notification was created. |
+| `read` | `boolean \| null` | No | If True, then the notification has been read by the user. |
+| `data` | `any \| null` | No | The data associated with the notification. |
+
+<AccordionGroup>
+<Accordion title="sender full type">
+
+```text
+{
+  id?: number | null,
+  username?: any | null | null,
+  first_name?: string | null,
+  user_type?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

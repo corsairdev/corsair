@@ -1,0 +1,113 @@
+---
+title: "DigiCert API: Users"
+sidebarTitle: "Users"
+description: "DigiCert API reference for Users: 1 `digicert.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [DigiCert API reference](/plugins/digicert/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`users.list`
+
+List CertCentral account users.
+
+**Risk:** `read`
+
+```ts
+await corsair.digicert.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `container_id` | `number` | No | — |
+| `access_role_id` | `number` | No | — |
+| `without_container` | `boolean` | No | — |
+| `filters` | `object` | No | — |
+| `sort` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+Uses offset and limit pagination; `without_container` controls whether the nested primary container is returned.
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  status?: active | incomplete | inactive,
+  search?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[]` | Yes | — |
+| `page` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  id: number,
+  username: string,
+  account_id: number,
+  first_name: string,
+  last_name: string,
+  email: string,
+  job_title?: string,
+  telephone?: string,
+  status: string,
+  container?: {
+    id: number,
+    public_id?: string,
+    name: string,
+    parent_id?: number,
+    template_id?: number,
+    ekey?: string,
+    has_logo?: boolean,
+    is_active?: boolean
+  },
+  access_roles: {
+    id: number,
+    name: string
+  }[],
+  type: string,
+  has_container_assignments: boolean,
+  container_assignments?: {
+    id: number,
+    parent_id: number,
+    name: string,
+    is_active: boolean
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  total: number,
+  limit: number,
+  offset: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

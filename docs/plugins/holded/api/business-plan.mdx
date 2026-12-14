@@ -1,0 +1,109 @@
+---
+title: "Holded API: Business Plan"
+sidebarTitle: "Business Plan"
+description: "Holded API reference for Business Plan: 2 `holded.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Holded API reference](/plugins/holded/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listBusinessPlanGoals
+
+`businessPlan.listBusinessPlanGoals`
+
+Required permission: `accounting:cashflow.read` Returns Business Plan goals for the authenticated account, one row per accounting account, broken down by month. Each month carries both the `goal` (the target the account set for itself) and the `actual` (what really happened, from the ledger) for the same period, so goal and reality can be compared without a second call. Use when the user wants to compare a client's Business Plan targets against what actually happened, e.g. to prepare a monthly review. Only `tree=profit_and_loss` is supported today; Cashflow goals are not available through this endpoint yet. `start_date` must not be after `end_date`, and the range between them must not exceed 36 months. Returns an empty list, not an error, when the account has no Business Plan configured or no goals exist in the requested range.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.businessPlan.listBusinessPlanGoals({ start_date: 'example', end_date: 'example', tree: 'profit_and_loss' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | Yes | Start of the reporting range (inclusive, snapped to the first day of its month) |
+| `end_date` | `string` | Yes | End of the reporting range (inclusive — any day within the last desired month) |
+| `tree` | `profit_and_loss` | Yes | Goal tree to query. Only "profit_and_loss" is supported today. |
+| `scenario_id` | `string` | No | Business Plan scenario to query — see GET /api/v2/business-plan/scenarios. Defaults to the account's main scenario. |
+| `accounting_account_id` | `string` | No | Restrict the response to a single accounting account. Omit to return every account in the tree. |
+| `only_with_goals` | `boolean` | No | When true, excludes accounting accounts with no goal set anywhere in the requested range. Without it, a chart of accounts with few goals mostly returns rows with goal: null — this filters those out before pagination, so pages are not spent on empty accounts. |
+| `cursor` | `string` | No | Opaque cursor for pagination |
+| `limit` | `number` | No | Maximum number of accounting accounts to return per page. Defaults to 50, maximum 200. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    accounting_account_id?: string | null,
+    accounting_account_number?: number | null,
+    accounting_account_name?: string | null,
+    months?: {
+      month?: string | null,
+      goal?: string | null | null,
+      actual?: string | null
+    }[] | null
+  }[] | null,
+  cursor?: string | null | null,
+  has_more?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listBusinessPlanScenarios
+
+`businessPlan.listBusinessPlanScenarios`
+
+Required permission: `accounting:cashflow.read` Returns the Business Plan scenarios configured for the authenticated account. A Business Plan can hold several scenarios, each with its own goals; use the returned `id` as `scenario_id` when calling the goals endpoint. Use when the user asks which business plan scenarios exist, or before requesting goals for a scenario other than the main one. Returns an empty list, not an error, when the account has no Business Plan configured yet.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.businessPlan.listBusinessPlanScenarios({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    name?: string | null,
+    color?: string | null,
+    is_main?: boolean | null
+  }[] | null,
+  cursor?: string | null | null,
+  has_more?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

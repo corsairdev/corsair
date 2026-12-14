@@ -1,0 +1,142 @@
+---
+title: "RingCentral API: Device Inventory"
+sidebarTitle: "Device Inventory"
+description: "RingCentral API reference for Device Inventory: 2 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`deviceInventory.add`
+
+Add Phone to Inventory. Adds an existing phone (customer provided device - BYOD) as an unassigned device to the account inventory. It adds devices to the account inventory, which RingCentral bills. App permission: EditAccounts. Rate limit group: Heavy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.deviceInventory.add({
+	accountId: '~',
+	type: 'OtherPhone',
+	quantity: 1,
+	site: { id: 'main-site' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `type` | `OtherPhone` | Yes | Device type. Use `OtherPhone` to indicate BYOD (customer provided) device |
+| `quantity` | `number` | Yes | Quantity of devices (total quantity should not exceed 50) |
+| `site` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="site full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `devices` | `object[] \| null` | No | — |
+| `site` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="devices full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="site full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMany
+
+`deviceInventory.deleteMany`
+
+Delete Device from Inventory. Deletes an existing unassigned (without digital line or phone number) device or multiple devices from the account inventory. It is possible to delete up to 10 devices per request. App permission: EditAccounts. Rate limit group: Heavy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.deviceInventory.deleteMany({
+	accountId: '~',
+	records: [{ deviceId: '802636826016' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `records` | `object[]` | Yes | List of internal identifiers of the devices that should be deleted |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  deviceId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  bulkItemSuccessful?: boolean | null,
+  deviceId?: string | null,
+  bulkItemErrors?: {
+    errorCode?: string | null,
+    message?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

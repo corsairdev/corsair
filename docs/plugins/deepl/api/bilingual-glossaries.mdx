@@ -1,0 +1,195 @@
+---
+title: "DeepL API: Bilingual Glossaries"
+sidebarTitle: "Bilingual Glossaries"
+description: "DeepL API reference for Bilingual Glossaries: 5 `deepl.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [DeepL API reference](/plugins/deepl/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`bilingualGlossaries.create`
+
+**For new integrations we recommend `POST /v3/glossaries`**, which supports multiple language pairs in a single glossary.
+
+**Risk:** `write`
+
+```ts
+await corsair.deepl.api.bilingualGlossaries.create({
+	name: 'Greeting terms',
+	source_lang: 'en',
+	target_lang: 'de',
+	entries: 'hello	hallo',
+	entries_format: 'tsv',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name to be associated with the glossary. |
+| `source_lang` | `ar \| bg \| cs \| da \| de \| el \| en \| es \| et \| fi \| fr \| he \| hu \| id \| it \| ja \| ko \| lt \| lv \| nb \| nl \| pl \| pt \| ro \| ru \| sk \| sl \| sv \| tr \| uk \| vi \| zh` | Yes | The language in which the source texts in the glossary are specified. |
+| `target_lang` | `ar \| bg \| cs \| da \| de \| el \| en \| es \| et \| fi \| fr \| he \| hu \| id \| it \| ja \| ko \| lt \| lv \| nb \| nl \| pl \| pt \| ro \| ru \| sk \| sl \| sv \| tr \| uk \| vi \| zh` | Yes | The language in which the target texts in the glossary are specified. |
+| `entries` | `string` | Yes | The entries of the glossary. The entries have to be specified in the format provided by the `entries_format` parameter. |
+| `entries_format` | `tsv \| csv` | Yes | The format in which the glossary entries are provided. Formats currently available: - `tsv` (default) - tab-separated values - `csv` - comma-separated values See [Supported Glossary Formats](/docs/customize/managing-glossaries#entry-formats) for details about each format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glossary_id` | `string \| null` | No | A unique ID assigned to a glossary. |
+| `name` | `string \| null` | No | Name associated with the glossary. |
+| `ready` | `boolean \| null` | No | Indicates if the newly created glossary can already be used in `translate` requests. If the created glossary is not yet ready, you have to wait and check the `ready` status of the glossary before using it in a `translate` request. |
+| `source_lang` | `string \| null` | No | The language in which the source texts in the glossary are specified. |
+| `target_lang` | `string \| null` | No | The language in which the target texts in the glossary are specified. |
+| `creation_time` | `string \| null` | No | The creation time of the glossary in the ISO 8601-1:2019 format (e.g.: `2021-08-03T14:16:18.329Z`). |
+| `entry_count` | `number \| null` | No | The number of entries in the glossary. |
+
+
+
+---
+
+## delete
+
+`bilingualGlossaries.delete`
+
+Deletes the specified glossary.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deepl.api.bilingualGlossaries.delete({ glossary_id: 'def3a26b-3e84-45b3-84ae-0c0aaf3525f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glossary_id` | `string` | Yes | A unique ID assigned to the glossary. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | DeepL accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`bilingualGlossaries.get`
+
+Retrieve Glossary Details.
+
+**Risk:** `read`
+
+```ts
+await corsair.deepl.api.bilingualGlossaries.get({ glossary_id: 'def3a26b-3e84-45b3-84ae-0c0aaf3525f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glossary_id` | `string` | Yes | A unique ID assigned to the glossary. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glossary_id` | `string \| null` | No | A unique ID assigned to a glossary. |
+| `name` | `string \| null` | No | Name associated with the glossary. |
+| `ready` | `boolean \| null` | No | Indicates if the newly created glossary can already be used in `translate` requests. If the created glossary is not yet ready, you have to wait and check the `ready` status of the glossary before using it in a `translate` request. |
+| `source_lang` | `string \| null` | No | The language in which the source texts in the glossary are specified. |
+| `target_lang` | `string \| null` | No | The language in which the target texts in the glossary are specified. |
+| `creation_time` | `string \| null` | No | The creation time of the glossary in the ISO 8601-1:2019 format (e.g.: `2021-08-03T14:16:18.329Z`). |
+| `entry_count` | `number \| null` | No | The number of entries in the glossary. |
+
+
+
+---
+
+## getEntries
+
+`bilingualGlossaries.getEntries`
+
+Retrieve Glossary Entries.
+
+**Risk:** `read`
+
+```ts
+await corsair.deepl.api.bilingualGlossaries.getEntries({ glossary_id: 'def3a26b-3e84-45b3-84ae-0c0aaf3525f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glossary_id` | `string` | Yes | A unique ID assigned to the glossary. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The response body as text. |
+| `contentType` | `string \| null` | Yes | The content type DeepL answered with. |
+
+
+
+---
+
+## list
+
+`bilingualGlossaries.list`
+
+List all glossaries and their meta-information, but not the glossary entries.
+
+**Risk:** `read`
+
+```ts
+await corsair.deepl.api.bilingualGlossaries.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glossaries` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="glossaries full type">
+
+```text
+{
+  glossary_id?: string | null,
+  name?: string | null,
+  ready?: boolean | null,
+  source_lang?: string | null,
+  target_lang?: string | null,
+  creation_time?: string | null,
+  entry_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

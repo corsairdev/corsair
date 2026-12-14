@@ -1,0 +1,425 @@
+---
+title: "Aimtell API: Segments"
+sidebarTitle: "Segments"
+description: "Aimtell API reference for Segments: 8 `aimtell.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Aimtell API reference](/plugins/aimtell/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`segments.create`
+
+Create a NEW Segment.
+
+**Risk:** `write`
+
+```ts
+await corsair.aimtell.api.segments.create({
+	body: { idSite: '179', name: 'Returning visitors' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  idSite: string,
+  name?: string,
+  definition?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result?: string | null,
+  message?: string | null,
+  id?: number | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`segments.delete`
+
+Delete a specific Segment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aimtell.api.segments.delete({ id: '179' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result?: string | null,
+  idSegment?: string | null,
+  message?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`segments.get`
+
+Fetches a specific Segment.
+
+**Risk:** `read`
+
+```ts
+await corsair.aimtell.api.segments.get({ id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  idsegment?: number | null,
+  owner?: string | null,
+  name?: string | null,
+  definition?: string | null,
+  idSite?: number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  deleted?: number | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getDailyCounts
+
+`segments.getDailyCounts`
+
+Fetches a specific Segment.
+
+**Risk:** `read`
+
+```ts
+await corsair.aimtell.api.segments.getDailyCounts({ id: '179', startDate: '2019-12-07', endDate: '2019-12-14' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `startDate` | `string` | Yes | — |
+| `endDate` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, number> \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, number> | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`segments.list`
+
+Fetches all Segments for account.
+
+**Risk:** `read`
+
+```ts
+await corsair.aimtell.api.segments.list({ idSite: '456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `string` | Yes | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  createdAt?: string | null,
+  definition?: string | null,
+  deleted?: number | null,
+  idSite?: number | null,
+  idsegment?: number | null,
+  name?: string | null,
+  owner?: string | null,
+  updatedAt?: string | null
+}[] | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listShares
+
+`segments.listShares`
+
+Returns every site this segment is shared with. Returns an empty array if the segment is not shared.
+
+**Risk:** `read`
+
+```ts
+await corsair.aimtell.api.segments.listShares({ id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  idSite?: number | null,
+  idsegment?: number | null,
+  shared_id?: string | null
+}[] | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## share
+
+`segments.share`
+
+Shares this segment with one or more additional sites, creating a matching segment on each. Sharing a segment is a prerequisite for sharing any campaign that targets it. Segments using the following conditions cannot be shared: Exists In Segment, Does Not Exist In Segment, Manual Campaign Clicked, Triggered Campaign Clicked, RSS Campaign Clicked. Returns the full shared group, including sites shared previously.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aimtell.api.segments.share({
+	id: '123',
+	body: {
+		sites: [456, 457, 458],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sites: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  idSite?: number | null,
+  idsegment?: number | null,
+  shared_id?: string | null
+}[] | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`segments.update`
+
+Update a Specific Segment.
+
+**Risk:** `write`
+
+```ts
+await corsair.aimtell.api.segments.update({
+	id: '179',
+	body: { name: 'Frequent visitors' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  definition?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result?: string | null,
+  idSegment?: string | null,
+  message?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

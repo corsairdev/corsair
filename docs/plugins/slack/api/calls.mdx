@@ -1,0 +1,266 @@
+---
+title: "Slack API: Calls"
+sidebarTitle: "Calls"
+description: "Slack API reference for Calls: 6 `slack.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Slack API reference](/plugins/slack/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`calls.add`
+
+Registers a new Call.
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.calls.add({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_unique_id` | `string` | Yes | An ID supplied by the 3rd-party Call provider. It must be unique across all Calls from that service. Example: 025169F6-E37A-4E62-BB54-7F93A0FC4C1F. |
+| `join_url` | `string` | Yes | The URL required for a client to join the Call. Example: https://example.com/calls/1234567890. |
+| `external_display_id` | `string` | No | An optional, human-readable ID supplied by the 3rd-party Call provider. If supplied, this ID will be displayed in the Call object. Example: 705-292-868. |
+| `desktop_app_join_url` | `string` | No | When supplied, available Slack clients will attempt to directly launch the 3rd-party Call with this URL. Example: callapp://join/1234567890. |
+| `date_start` | `number` | No | Unix timestamp of the call start time Example: 1562002086. |
+| `title` | `string` | No | The name of the Call. Example: Kimpossible sync up. |
+| `created_by` | `string` | No | The valid Slack user ID of the user who created this Call. When this method is called with a user token, the `created_by` field is optional and defaults to the authed user of the token. Otherwise, the field is required. Example: U1H77. |
+| `users` | `any[] \| string` | No | The list of users to register as participants in the Call. Read more on how to specify users here. |
+| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `call` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="call full type">
+
+```text
+{
+  id?: string | number | null,
+  date_start?: string | number | null,
+  external_unique_id?: string | number | null,
+  join_url?: string | number | null,
+  desktop_app_join_url?: string | number | null,
+  external_display_id?: string | number | null,
+  title?: string | number | null,
+  users?: (any | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## end
+
+`calls.end`
+
+Ends a Call.
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.calls.end({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | `id` returned when registering the call using the `calls.add` method. Example: R0E69JAIF. |
+| `duration` | `number` | No | Call duration in seconds Example: 1800. |
+| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+
+
+
+---
+
+## get
+
+`calls.get`
+
+Returns information about a Call.
+
+**Risk:** `read`
+
+```ts
+await corsair.slack.api.calls.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | `id` of the Call returned by the `calls.add` method. Example: R0E69JAIF. |
+| `as_user` | `boolean` | No | Read with the person's own Slack sign-in (true) or the Corsair bot (false). Default: the person's when this connection has one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `call` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="call full type">
+
+```text
+{
+  id?: string | number | null,
+  date_start?: string | number | null,
+  external_unique_id?: string | number | null,
+  join_url?: string | number | null,
+  desktop_app_join_url?: string | number | null,
+  external_display_id?: string | number | null,
+  title?: string | number | null,
+  users?: (any | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## participantsAdd
+
+`calls.participantsAdd`
+
+Registers new participants added to a Call.
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.calls.participantsAdd({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | `id` returned by the `calls.add` method. Example: R0E69JAIF. |
+| `users` | `any[] \| string` | Yes | The list of users to add as participants in the Call. Read more on how to specify users here. |
+| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+
+
+
+---
+
+## participantsRemove
+
+`calls.participantsRemove`
+
+Registers participants removed from a Call.
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.calls.participantsRemove({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | `id` returned by the `calls.add` method. Example: R0E69JAIF. |
+| `users` | `any[] \| string` | Yes | The list of users to remove as participants in the Call. Read more on how to specify users here. |
+| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+
+
+
+---
+
+## update
+
+`calls.update`
+
+Updates information about a Call.
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.calls.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | `id` returned by the `calls.add` method. Example: R0E69JAIF. |
+| `title` | `string` | No | The name of the Call. Example: Kimpossible sync up call. |
+| `join_url` | `string` | No | The URL required for a client to join the Call. Example: https://example.com/calls/0987654321. |
+| `desktop_app_join_url` | `string` | No | When supplied, available Slack clients will attempt to directly launch the 3rd-party Call with this URL. Example: callapp://join/0987654321. |
+| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `call` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="call full type">
+
+```text
+{
+  id?: string | number | null,
+  date_start?: string | number | null,
+  external_unique_id?: string | number | null,
+  join_url?: string | number | null,
+  desktop_app_join_url?: string | number | null,
+  external_display_id?: string | number | null,
+  title?: string | number | null,
+  users?: (any | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

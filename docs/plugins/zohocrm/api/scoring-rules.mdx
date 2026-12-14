@@ -1,0 +1,2639 @@
+---
+title: "Zoho CRM API: Scoring Rules"
+sidebarTitle: "Scoring Rules"
+description: "Zoho CRM API reference for Scoring Rules: 10 `zohocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho CRM API reference](/plugins/zohocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`scoringRules.activate`
+
+Activate a scoring rule. Activates an inactive scoring rule identified by ruleId, enabling it to start evaluating and scoring CRM records based on its configured criteria.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.scoringRules.activate({ ruleId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ruleId` | `string` | Yes | Specifies the unique ID of the Scoring Rule to retrieve, update, activate, deactivate, delete, or clone. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scoring_rules` | `object[] \| null` | No | Activation result for the scoring rule, containing the status and details of the activated rule. |
+
+<AccordionGroup>
+<Accordion title="scoring_rules full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    unsaved_custom_fields?: {
+      field_label?: string | null
+    }[] | null,
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## clone
+
+`scoringRules.clone`
+
+Clone a scoring rule. To clone a Scoring Rule in your Zoho CRM organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.scoringRules.clone({ ruleId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ruleId` | `string` | Yes | Specifies the unique ID of the Scoring Rule to retrieve, update, activate, deactivate, delete, or clone. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scoring_rules` | `object[] \| null` | No | Clone result for the scoring rule, containing the status and ID of the newly cloned rule. |
+
+<AccordionGroup>
+<Accordion title="scoring_rules full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    unsaved_custom_fields?: {
+      field_label?: string | null
+    }[] | null,
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`scoringRules.create`
+
+Scoring Rules. Creates one or more scoring rules for specified modules and layouts. Only Leads and Contacts modules support signal rules. Deals, Accounts and Custom Modules do not support signal rules.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.scoringRules.create({
+	scoring_rules: [{
+		module: {},
+		name: 'example',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scoring_rules` | `object[]` | Yes | Represents an array of Scoring Rule definitions to create. Required for POST operations. |
+
+<AccordionGroup>
+<Accordion title="scoring_rules full type">
+
+```text
+{
+  custom_fields?: {
+    id?: string,
+    field_label?: string,
+    api_name?: string,
+    reference_field?: {
+      api_name?: Positive_Score | Negative_Score | Touch_Point_Positive_Score | Touch_Point_Negative_Score | Touch_Point_Score | Score,
+      id?: string
+    }
+  }[] | null,
+  module: {
+    api_name?: string,
+    id?: string
+  },
+  description?: string | null,
+  active?: boolean,
+  layout?: {
+    display_label?: string,
+    api_name?: string,
+    id?: string
+  } | null,
+  field_rules?: {
+    score?: number | string,
+    id?: string,
+    criteria?: {
+      field: {
+        id?: string,
+        api_name: string
+      },
+      comparator: string,
+      value: (string | number | {
+        id: string & any,
+        name?: string
+      } | {
+        name: string
+      } | {
+        id: string,
+        name?: string
+      })[] | string | number | boolean | {
+        id: string & any,
+        name?: string
+      } | {
+        name: string
+      } | {
+        id: string,
+        name?: string
+      } | ${
+        EMPTY
+      } | ${
+        NOTEMPTY
+      } | ${
+        TODAY
+      } | ${
+        TOMORROW
+      } | ${
+        TOMORROWPLUS
+      } | ${
+        YESTERDAY
+      } | ${
+        YESTERDAYMINUS
+      } | ${
+        LASTMONTH
+      } | ${
+        THISMONTH
+      } | ${
+        NEXTMONTH
+      } | ${
+        LASTWEEK
+      } | ${
+        THISWEEK
+      } | ${
+        NEXTWEEK
+      } | ${
+        THISYEAR
+      } | ${
+        THISFY
+      } | ${
+        THISFQ
+      } | ${
+        LASTYEAR
+      } | ${
+        PREVFY
+      } | ${
+        PREVFQ
+      } | ${
+        NEXTYEAR
+      } | ${
+        NEXTFY
+      } | ${
+        NEXTFQ
+      } | ${
+        EMPTY
+      } | ${
+        NOTEMPTY
+      } | string | string,
+      type?: merge_field | pre_defined | value | field
+    } | {
+      field: {
+        id?: string,
+        api_name: string
+      },
+      comparator: string,
+      value: (string | number | {
+        id: string & any,
+        name?: string
+      } | {
+        name: string
+      } | {
+        id: string,
+        name?: string
+      })[] | string | number | boolean | {
+        id: string & any,
+        name?: string
+      } | {
+        name: string
+      } | {
+        id: string,
+        name?: string
+      } | string,
+      type?: merge_field | pre_defined | value | field
+    } | {
+      field: {
+        id?: string,
+        api_name: string
+      },
+      comparator: like | not_like | starts_with | ends_with | contains | not_contains,
+      value: string[] | string,
+      type?: merge_field | pre_defined | value | field
+    } | {
+      field: {
+        id?: string,
+        api_name: string
+      },
+      comparator: less_than | less_equal | greater_than | greater_equal,
+      value: string | number | string,
+      type?: merge_field | pre_defined | value | field
+    } | {
+      field: {
+        id?: string,
+        api_name: string
+      },
+      comparator: between | not_between,
+      value: (string | number)[],
+      type?: merge_field | pre_defined | value | field
+    } | {
+      field: {
+        id?: string,
+        api_name: string
+      },
+      comparator: in | not_in,
+      value: (string | number)[],
+      type?: merge_field | pre_defined | value | field
+    } | {
+      field: {
+        id?: string,
+        api_name: string
+      },
+      comparator: include_all | include_any | exclude_all | exclude_any,
+      value: {
+        id: string & any,
+        name?: string
+      }[],
+      type?: merge_field | pre_defined | value | field
+    } | {
+      group: (
+        {
+          field: {
+            id?: string,
+            api_name: string
+          },
+          comparator: string,
+          value: (string | number | {
+            id: string & any,
+            name?: string
+          } | {
+            name: string
+          } | {
+            id: string,
+            name?: string
+          })[] | string | number | boolean | {
+            id: string & any,
+            name?: string
+          } | {
+            name: string
+          } | {
+            id: string,
+            name?: string
+          } | ${
+            EMPTY
+          } | ${
+            NOTEMPTY
+          } | ${
+            TODAY
+          } | ${
+            TOMORROW
+          } | ${
+            TOMORROWPLUS
+          } | ${
+            YESTERDAY
+          } | ${
+            YESTERDAYMINUS
+          } | ${
+            LASTMONTH
+          } | ${
+            THISMONTH
+          } | ${
+            NEXTMONTH
+          } | ${
+            LASTWEEK
+          } | ${
+            THISWEEK
+          } | ${
+            NEXTWEEK
+          } | ${
+            THISYEAR
+          } | ${
+            THISFY
+          } | ${
+            THISFQ
+          } | ${
+            LASTYEAR
+          } | ${
+            PREVFY
+          } | ${
+            PREVFQ
+          } | ${
+            NEXTYEAR
+          } | ${
+            NEXTFY
+          } | ${
+            NEXTFQ
+          } | ${
+            EMPTY
+          } | ${
+            NOTEMPTY
+          } | string | string,
+          type?: merge_field | pre_defined | value | field
+        } | {
+          field: {
+            id?: string,
+            api_name: string
+          },
+          comparator: string,
+          value: (string | number | {
+            id: string & any,
+            name?: string
+          } | {
+            name: string
+          } | {
+            id: string,
+            name?: string
+          })[] | string | number | boolean | {
+            id: string & any,
+            name?: string
+          } | {
+            name: string
+          } | {
+            id: string,
+            name?: string
+          } | string,
+          type?: merge_field | pre_defined | value | field
+        } | {
+          field: {
+            id?: string,
+            api_name: string
+          },
+          comparator: like | not_like | starts_with | ends_with | contains | not_contains,
+          value: string[] | string,
+          type?: merge_field | pre_defined | value | field
+        } | {
+          field: {
+            id?: string,
+            api_name: string
+          },
+          comparator: less_than | less_equal | greater_than | greater_equal,
+          value: string | number | string,
+          type?: merge_field | pre_defined | value | field
+        } | {
+          field: {
+            id?: string,
+            api_name: string
+          },
+          comparator: between | not_between,
+          value: (string | number)[],
+          type?: merge_field | pre_defined | value | field
+        } | {
+          field: {
+            id?: string,
+            api_name: string
+          },
+          comparator: in | not_in,
+          value: (string | number)[],
+          type?: merge_field | pre_defined | value | field
+        } | {
+          field: {
+            id?: string,
+            api_name: string
+          },
+          comparator: include_all | include_any | exclude_all | exclude_any,
+          value: {
+            id: string & any,
+            name?: string
+          }[],
+          type?: merge_field | pre_defined | value | field
+        } | {
+          group: (
+            {
+              field: {
+                id?: string,
+                api_name: string
+              },
+              comparator: string,
+              value: (string | number | {
+                id: string & any,
+                name?: string
+              } | {
+                name: string
+              } | {
+                id: string,
+                name?: string
+              })[] | string | number | boolean | {
+                id: string & any,
+                name?: string
+              } | {
+                name: string
+              } | {
+                id: string,
+                name?: string
+              } | ${
+                EMPTY
+              } | ${
+                NOTEMPTY
+              } | ${
+                TODAY
+              } | ${
+                TOMORROW
+              } | ${
+                TOMORROWPLUS
+              } | ${
+                YESTERDAY
+              } | ${
+                YESTERDAYMINUS
+              } | ${
+                LASTMONTH
+              } | ${
+                THISMONTH
+              } | ${
+                NEXTMONTH
+              } | ${
+                LASTWEEK
+              } | ${
+                THISWEEK
+              } | ${
+                NEXTWEEK
+              } | ${
+                THISYEAR
+              } | ${
+                THISFY
+              } | ${
+                THISFQ
+              } | ${
+                LASTYEAR
+              } | ${
+                PREVFY
+              } | ${
+                PREVFQ
+              } | ${
+                NEXTYEAR
+              } | ${
+                NEXTFY
+              } | ${
+                NEXTFQ
+              } | ${
+                EMPTY
+              } | ${
+                NOTEMPTY
+              } | string | string,
+              type?: merge_field | pre_defined | value | field
+            } | {
+              field: {
+                id?: string,
+                api_name: string
+              },
+              comparator: string,
+              value: (string | number | {
+                id: string & any,
+                name?: string
+              } | {
+                name: string
+              } | {
+                id: string,
+                name?: string
+              })[] | string | number | boolean | {
+                id: string & any,
+                name?: string
+              } | {
+                name: string
+              } | {
+                id: string,
+                name?: string
+              } | string,
+              type?: merge_field | pre_defined | value | field
+            } | {
+              field: {
+                id?: string,
+                api_name: string
+              },
+              comparator: like | not_like | starts_with | ends_with | contains | not_contains,
+              value: string[] | string,
+              type?: merge_field | pre_defined | value | field
+            } | {
+              field: {
+                id?: string,
+                api_name: string
+              },
+              comparator: less_than | less_equal | greater_than | greater_equal,
+              value: string | number | string,
+              type?: merge_field | pre_defined | value | field
+            } | {
+              field: {
+                id?: string,
+                api_name: string
+              },
+              comparator: between | not_between,
+              value: (string | number)[],
+              type?: merge_field | pre_defined | value | field
+            } | {
+              field: {
+                id?: string,
+                api_name: string
+              },
+              comparator: in | not_in,
+              value: (string | number)[],
+              type?: merge_field | pre_defined | value | field
+            } | {
+              field: {
+                id?: string,
+                api_name: string
+              },
+              comparator: include_all | include_any | exclude_all | exclude_any,
+              value: {
+                id: string & any,
+                name?: string
+              }[],
+              type?: merge_field | pre_defined | value | field
+            } | (recursive)
+          )[],
+          group_operator: AND | OR | and | or
+        }
+      )[],
+      group_operator: AND | OR | and | or
+    }
+  }[],
+  name: string,
+  signal_rules?: {
+    score?: number | string,
+    id?: string,
+    signal?: {
+      namespace?: string,
+      id?: string
+    }
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  scoring_rules?: {
+    code?: string | null,
+    details?: {
+      id?: string | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  scoring_rules?: {
+    code?: string | null,
+    details?: {
+      unsaved_custom_fields?: {
+        field_label?: string | null
+      }[] | null,
+      id?: string | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deactivate
+
+`scoringRules.deactivate`
+
+Deactivate a scoring rule. Deactivates an active scoring rule identified by ruleId, suspending its scoring evaluation without deleting it. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.scoringRules.deactivate({ ruleId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ruleId` | `string` | Yes | Specifies the unique ID of the Scoring Rule to retrieve, update, activate, deactivate, delete, or clone. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scoring_rules` | `object[] \| null` | No | Deactivation result for the scoring rule, containing the status and details of the deactivated rule. |
+
+<AccordionGroup>
+<Accordion title="scoring_rules full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    unsaved_custom_fields?: {
+      field_label?: string | null
+    }[] | null,
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`scoringRules.delete`
+
+Delete a scoring rules by ID. Permanently deletes a single scoring rule identified by ruleId. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.scoringRules.delete({ ruleId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ruleId` | `string` | Yes | Specifies the unique ID of the Scoring Rule to retrieve, update, activate, deactivate, delete, or clone. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scoring_rules` | `object[] \| null` | No | Deletion result for the scoring rule, containing the status and ID of the deleted rule. |
+
+<AccordionGroup>
+<Accordion title="scoring_rules full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    unsaved_custom_fields?: {
+      field_label?: string | null
+    }[] | null,
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMany
+
+`scoringRules.deleteMany`
+
+Scoring Rules. Permanently deletes multiple scoring rules. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.scoringRules.deleteMany({ ids: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | Yes | Specifies the IDs of the Scoring Rules to delete, provided as a comma-separated list. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  scoring_rules?: {
+    code?: string | null,
+    details?: {
+      unsaved_custom_fields?: {
+        field_label?: string | null
+      }[] | null,
+      id?: string | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  scoring_rules?: {
+    code?: string | null,
+    details?: {
+      unsaved_custom_fields?: {
+        field_label?: string | null
+      }[] | null,
+      id?: string | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`scoringRules.get`
+
+Get scoring rule by ID. To retrieve the details of a specific Scoring Rule by its ID in your Zoho CRM organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.scoringRules.get({ ruleId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ruleId` | `string` | Yes | Specifies the unique ID of the Scoring Rule to retrieve, update, activate, deactivate, delete, or clone. |
+| `include_inner_details` | `string` | No | Comma-separated list of inner detail fields to include in the response. Supported values: custom_fields.field_label, custom_fields.reference_field. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  scoring_rules?: {
+    created_time?: string | null,
+    has_signal_rules?: boolean | null,
+    custom_fields?: {
+      id?: string | null,
+      field_label?: string | null,
+      api_name?: string | null,
+      reference_field?: {
+        api_name?: string | null,
+        id?: string | null
+      } | null
+    }[] | null | null,
+    module?: {
+      api_name?: string | null,
+      id?: string | null
+    } | null,
+    description?: string | null | null,
+    active?: boolean | null,
+    created_by?: {
+      name?: string | null,
+      id?: string | null,
+      zuid?: string | null
+    } | null,
+    layout?: {
+      display_label?: string | null,
+      api_name?: string | null,
+      id?: string | null
+    } | null | null,
+    modified_time?: string | null | null,
+    field_rules?: {
+      score?: number | null,
+      id?: string | null,
+      criteria?: {
+        field?: {
+          id?: string | null,
+          api_name?: string | null
+        } | null,
+        comparator?: string | null,
+        value?: (string | number | {
+          id?: string & any | null,
+          name?: string & any | null
+        } | {
+          name?: string | null
+        } | {
+          id?: string | null,
+          name?: string | null
+        })[] | string | number | boolean | {
+          id?: string & any | null,
+          name?: string & any | null
+        } | {
+          name?: string | null
+        } | {
+          id?: string | null,
+          name?: string | null
+        } | string | string | string | string | null,
+        type?: string | null,
+        $disrupted?: boolean | null
+      } | {
+        field?: {
+          id?: string | null,
+          api_name?: string | null
+        } | null,
+        comparator?: string | null,
+        value?: (string | number | {
+          id?: string & any | null,
+          name?: string & any | null
+        } | {
+          name?: string | null
+        } | {
+          id?: string | null,
+          name?: string | null
+        })[] | string | number | boolean | {
+          id?: string & any | null,
+          name?: string & any | null
+        } | {
+          name?: string | null
+        } | {
+          id?: string | null,
+          name?: string | null
+        } | string | null,
+        type?: string | null,
+        $disrupted?: boolean | null
+      } | {
+        field?: {
+          id?: string | null,
+          api_name?: string | null
+        } | null,
+        comparator?: string | null,
+        value?: string[] | string | null,
+        type?: string | null,
+        $disrupted?: boolean | null
+      } | {
+        field?: {
+          id?: string | null,
+          api_name?: string | null
+        } | null,
+        comparator?: string | null,
+        value?: string | number | string | null,
+        type?: string | null,
+        $disrupted?: boolean | null
+      } | {
+        field?: {
+          id?: string | null,
+          api_name?: string | null
+        } | null,
+        comparator?: string | null,
+        value?: (string | number)[] | null,
+        type?: string | null,
+        $disrupted?: boolean | null
+      } | {
+        field?: {
+          id?: string | null,
+          api_name?: string | null
+        } | null,
+        comparator?: string | null,
+        value?: (string | number)[] | null,
+        type?: string | null,
+        $disrupted?: boolean | null
+      } | {
+        field?: {
+          id?: string | null,
+          api_name?: string | null
+        } | null,
+        comparator?: string | null,
+        value?: {
+          id?: string & any | null,
+          name?: string & any | null
+        }[] | null,
+        type?: string | null,
+        $disrupted?: boolean | null
+      } | {
+        group?: (
+          {
+            field?: {
+              id?: string | null,
+              api_name?: string | null
+            } | null,
+            comparator?: string | null,
+            value?: (string | number | {
+              id?: string & any | null,
+              name?: string & any | null
+            } | {
+              name?: string | null
+            } | {
+              id?: string | null,
+              name?: string | null
+            })[] | string | number | boolean | {
+              id?: string & any | null,
+              name?: string & any | null
+            } | {
+              name?: string | null
+            } | {
+              id?: string | null,
+              name?: string | null
+            } | string | string | string | string | null,
+            type?: string | null,
+            $disrupted?: boolean | null
+          } | {
+            field?: {
+              id?: string | null,
+              api_name?: string | null
+            } | null,
+            comparator?: string | null,
+            value?: (string | number | {
+              id?: string & any | null,
+              name?: string & any | null
+            } | {
+              name?: string | null
+            } | {
+              id?: string | null,
+              name?: string | null
+            })[] | string | number | boolean | {
+              id?: string & any | null,
+              name?: string & any | null
+            } | {
+              name?: string | null
+            } | {
+              id?: string | null,
+              name?: string | null
+            } | string | null,
+            type?: string | null,
+            $disrupted?: boolean | null
+          } | {
+            field?: {
+              id?: string | null,
+              api_name?: string | null
+            } | null,
+            comparator?: string | null,
+            value?: string[] | string | null,
+            type?: string | null,
+            $disrupted?: boolean | null
+          } | {
+            field?: {
+              id?: string | null,
+              api_name?: string | null
+            } | null,
+            comparator?: string | null,
+            value?: string | number | string | null,
+            type?: string | null,
+            $disrupted?: boolean | null
+          } | {
+            field?: {
+              id?: string | null,
+              api_name?: string | null
+            } | null,
+            comparator?: string | null,
+            value?: (string | number)[] | null,
+            type?: string | null,
+            $disrupted?: boolean | null
+          } | {
+            field?: {
+              id?: string | null,
+              api_name?: string | null
+            } | null,
+            comparator?: string | null,
+            value?: (string | number)[] | null,
+            type?: string | null,
+            $disrupted?: boolean | null
+          } | {
+            field?: {
+              id?: string | null,
+              api_name?: string | null
+            } | null,
+            comparator?: string | null,
+            value?: {
+              id?: string & any | null,
+              name?: string & any | null
+            }[] | null,
+            type?: string | null,
+            $disrupted?: boolean | null
+          } | {
+            group?: (
+              {
+                field?: {
+                  id?: string | null,
+                  api_name?: string | null
+                } | null,
+                comparator?: string | null,
+                value?: (string | number | {
+                  id?: string & any | null,
+                  name?: string & any | null
+                } | {
+                  name?: string | null
+                } | {
+                  id?: string | null,
+                  name?: string | null
+                })[] | string | number | boolean | {
+                  id?: string & any | null,
+                  name?: string & any | null
+                } | {
+                  name?: string | null
+                } | {
+                  id?: string | null,
+                  name?: string | null
+                } | string | string | string | string | null,
+                type?: string | null,
+                $disrupted?: boolean | null
+              } | {
+                field?: {
+                  id?: string | null,
+                  api_name?: string | null
+                } | null,
+                comparator?: string | null,
+                value?: (string | number | {
+                  id?: string & any | null,
+                  name?: string & any | null
+                } | {
+                  name?: string | null
+                } | {
+                  id?: string | null,
+                  name?: string | null
+                })[] | string | number | boolean | {
+                  id?: string & any | null,
+                  name?: string & any | null
+                } | {
+                  name?: string | null
+                } | {
+                  id?: string | null,
+                  name?: string | null
+                } | string | null,
+                type?: string | null,
+                $disrupted?: boolean | null
+              } | {
+                field?: {
+                  id?: string | null,
+                  api_name?: string | null
+                } | null,
+                comparator?: string | null,
+                value?: string[] | string | null,
+                type?: string | null,
+                $disrupted?: boolean | null
+              } | {
+                field?: {
+                  id?: string | null,
+                  api_name?: string | null
+                } | null,
+                comparator?: string | null,
+                value?: string | number | string | null,
+                type?: string | null,
+                $disrupted?: boolean | null
+              } | {
+                field?: {
+                  id?: string | null,
+                  api_name?: string | null
+                } | null,
+                comparator?: string | null,
+                value?: (string | number)[] | null,
+                type?: string | null,
+                $disrupted?: boolean | null
+              } | {
+                field?: {
+                  id?: string | null,
+                  api_name?: string | null
+                } | null,
+                comparator?: string | null,
+                value?: (string | number)[] | null,
+                type?: string | null,
+                $disrupted?: boolean | null
+              } | {
+                field?: {
+                  id?: string | null,
+                  api_name?: string | null
+                } | null,
+                comparator?: string | null,
+                value?: {
+                  id?: string & any | null,
+                  name?: string & any | null
+                }[] | null,
+                type?: string | null,
+                $disrupted?: boolean | null
+              } | (recursive)
+            )[] | null,
+            group_operator?: string | null,
+            $disrupted?: boolean | null
+          }
+        )[] | null,
+        group_operator?: string | null,
+        $disrupted?: boolean | null
+      } | null
+    }[] | null,
+    name?: string | null,
+    modified_by?: {
+      name?: string | null,
+      id?: string | null,
+      zuid?: string | null
+    } | null | null,
+    signal_rules?: {
+      score?: number | null,
+      id?: string | null,
+      _delete?: null | null,
+      signal?: {
+        namespace?: string | null,
+        id?: string | null
+      } | null
+    }[] | null | null,
+    id?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`scoringRules.list`
+
+Scoring Rules. To retrieve a list of Scoring Rules configured in your Zoho CRM organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.scoringRules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | No | Specifies the API name of the module to filter Scoring Rules by. |
+| `layout_id` | `number` | No | Specifies the unique ID of the layout to filter Scoring Rules by. |
+| `page` | `number \| string` | No | Specifies the page number for paginated results. |
+| `per_page` | `number \| string` | No | Specifies the number of Scoring Rules to return per page. |
+| `name` | `string` | No | Specifies the name of the Scoring Rule to filter by. |
+| `fields` | `string` | No | Comma-separated list of fields to include in the response. If this param is passed, except the mentioned fields, value of other fields will be null. Supported values: field_rules, signal_rules, name, description, active. |
+| `active` | `boolean` | No | Filter rules by their active/inactive status. Pass 'true' to retrieve only active rules, 'false' for inactive rules. Omit to retrieve all rules regardless of status. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  scoring_rules?: {
+    created_time?: string | null,
+    has_signal_rules?: boolean | null,
+    custom_fields?: {
+      id?: string | null,
+      field_label?: string | null,
+      api_name?: string | null,
+      reference_field?: {
+        api_name?: string | null,
+        id?: string | null
+      } | null
+    }[] | null | null,
+    module?: {
+      api_name?: string | null,
+      id?: string | null
+    } | null,
+    description?: string | null | null,
+    active?: boolean | null,
+    created_by?: {
+      name?: string | null,
+      id?: string | null,
+      zuid?: string | null
+    } | null,
+    layout?: {
+      display_label?: string | null,
+      api_name?: string | null,
+      id?: string | null
+    } | null | null,
+    modified_time?: string | null | null,
+    field_rules?: {
+      score?: number | null,
+      id?: string | null,
+      criteria?: {
+        field?: {
+          id?: string | null,
+          api_name?: string | null
+        } | null,
+        comparator?: string | null,
+        value?: (string | number | {
+          id?: string & any | null,
+          name?: string & any | null
+        } | {
+          name?: string | null
+        } | {
+          id?: string | null,
+          name?: string | null
+        })[] | string | number | boolean | {
+          id?: string & any | null,
+          name?: string & any | null
+        } | {
+          name?: string | null
+        } | {
+          id?: string | null,
+          name?: string | null
+        } | string | string | string | string | null,
+        type?: string | null,
+        $disrupted?: boolean | null
+      } | {
+        field?: {
+          id?: string | null,
+          api_name?: string | null
+        } | null,
+        comparator?: string | null,
+        value?: (string | number | {
+          id?: string & any | null,
+          name?: string & any | null
+        } | {
+          name?: string | null
+        } | {
+          id?: string | null,
+          name?: string | null
+        })[] | string | number | boolean | {
+          id?: string & any | null,
+          name?: string & any | null
+        } | {
+          name?: string | null
+        } | {
+          id?: string | null,
+          name?: string | null
+        } | string | null,
+        type?: string | null,
+        $disrupted?: boolean | null
+      } | {
+        field?: {
+          id?: string | null,
+          api_name?: string | null
+        } | null,
+        comparator?: string | null,
+        value?: string[] | string | null,
+        type?: string | null,
+        $disrupted?: boolean | null
+      } | {
+        field?: {
+          id?: string | null,
+          api_name?: string | null
+        } | null,
+        comparator?: string | null,
+        value?: string | number | string | null,
+        type?: string | null,
+        $disrupted?: boolean | null
+      } | {
+        field?: {
+          id?: string | null,
+          api_name?: string | null
+        } | null,
+        comparator?: string | null,
+        value?: (string | number)[] | null,
+        type?: string | null,
+        $disrupted?: boolean | null
+      } | {
+        field?: {
+          id?: string | null,
+          api_name?: string | null
+        } | null,
+        comparator?: string | null,
+        value?: (string | number)[] | null,
+        type?: string | null,
+        $disrupted?: boolean | null
+      } | {
+        field?: {
+          id?: string | null,
+          api_name?: string | null
+        } | null,
+        comparator?: string | null,
+        value?: {
+          id?: string & any | null,
+          name?: string & any | null
+        }[] | null,
+        type?: string | null,
+        $disrupted?: boolean | null
+      } | {
+        group?: (
+          {
+            field?: {
+              id?: string | null,
+              api_name?: string | null
+            } | null,
+            comparator?: string | null,
+            value?: (string | number | {
+              id?: string & any | null,
+              name?: string & any | null
+            } | {
+              name?: string | null
+            } | {
+              id?: string | null,
+              name?: string | null
+            })[] | string | number | boolean | {
+              id?: string & any | null,
+              name?: string & any | null
+            } | {
+              name?: string | null
+            } | {
+              id?: string | null,
+              name?: string | null
+            } | string | string | string | string | null,
+            type?: string | null,
+            $disrupted?: boolean | null
+          } | {
+            field?: {
+              id?: string | null,
+              api_name?: string | null
+            } | null,
+            comparator?: string | null,
+            value?: (string | number | {
+              id?: string & any | null,
+              name?: string & any | null
+            } | {
+              name?: string | null
+            } | {
+              id?: string | null,
+              name?: string | null
+            })[] | string | number | boolean | {
+              id?: string & any | null,
+              name?: string & any | null
+            } | {
+              name?: string | null
+            } | {
+              id?: string | null,
+              name?: string | null
+            } | string | null,
+            type?: string | null,
+            $disrupted?: boolean | null
+          } | {
+            field?: {
+              id?: string | null,
+              api_name?: string | null
+            } | null,
+            comparator?: string | null,
+            value?: string[] | string | null,
+            type?: string | null,
+            $disrupted?: boolean | null
+          } | {
+            field?: {
+              id?: string | null,
+              api_name?: string | null
+            } | null,
+            comparator?: string | null,
+            value?: string | number | string | null,
+            type?: string | null,
+            $disrupted?: boolean | null
+          } | {
+            field?: {
+              id?: string | null,
+              api_name?: string | null
+            } | null,
+            comparator?: string | null,
+            value?: (string | number)[] | null,
+            type?: string | null,
+            $disrupted?: boolean | null
+          } | {
+            field?: {
+              id?: string | null,
+              api_name?: string | null
+            } | null,
+            comparator?: string | null,
+            value?: (string | number)[] | null,
+            type?: string | null,
+            $disrupted?: boolean | null
+          } | {
+            field?: {
+              id?: string | null,
+              api_name?: string | null
+            } | null,
+            comparator?: string | null,
+            value?: {
+              id?: string & any | null,
+              name?: string & any | null
+            }[] | null,
+            type?: string | null,
+            $disrupted?: boolean | null
+          } | {
+            group?: (
+              {
+                field?: {
+                  id?: string | null,
+                  api_name?: string | null
+                } | null,
+                comparator?: string | null,
+                value?: (string | number | {
+                  id?: string & any | null,
+                  name?: string & any | null
+                } | {
+                  name?: string | null
+                } | {
+                  id?: string | null,
+                  name?: string | null
+                })[] | string | number | boolean | {
+                  id?: string & any | null,
+                  name?: string & any | null
+                } | {
+                  name?: string | null
+                } | {
+                  id?: string | null,
+                  name?: string | null
+                } | string | string | string | string | null,
+                type?: string | null,
+                $disrupted?: boolean | null
+              } | {
+                field?: {
+                  id?: string | null,
+                  api_name?: string | null
+                } | null,
+                comparator?: string | null,
+                value?: (string | number | {
+                  id?: string & any | null,
+                  name?: string & any | null
+                } | {
+                  name?: string | null
+                } | {
+                  id?: string | null,
+                  name?: string | null
+                })[] | string | number | boolean | {
+                  id?: string & any | null,
+                  name?: string & any | null
+                } | {
+                  name?: string | null
+                } | {
+                  id?: string | null,
+                  name?: string | null
+                } | string | null,
+                type?: string | null,
+                $disrupted?: boolean | null
+              } | {
+                field?: {
+                  id?: string | null,
+                  api_name?: string | null
+                } | null,
+                comparator?: string | null,
+                value?: string[] | string | null,
+                type?: string | null,
+                $disrupted?: boolean | null
+              } | {
+                field?: {
+                  id?: string | null,
+                  api_name?: string | null
+                } | null,
+                comparator?: string | null,
+                value?: string | number | string | null,
+                type?: string | null,
+                $disrupted?: boolean | null
+              } | {
+                field?: {
+                  id?: string | null,
+                  api_name?: string | null
+                } | null,
+                comparator?: string | null,
+                value?: (string | number)[] | null,
+                type?: string | null,
+                $disrupted?: boolean | null
+              } | {
+                field?: {
+                  id?: string | null,
+                  api_name?: string | null
+                } | null,
+                comparator?: string | null,
+                value?: (string | number)[] | null,
+                type?: string | null,
+                $disrupted?: boolean | null
+              } | {
+                field?: {
+                  id?: string | null,
+                  api_name?: string | null
+                } | null,
+                comparator?: string | null,
+                value?: {
+                  id?: string & any | null,
+                  name?: string & any | null
+                }[] | null,
+                type?: string | null,
+                $disrupted?: boolean | null
+              } | (recursive)
+            )[] | null,
+            group_operator?: string | null,
+            $disrupted?: boolean | null
+          }
+        )[] | null,
+        group_operator?: string | null,
+        $disrupted?: boolean | null
+      } | null
+    }[] | null,
+    name?: string | null,
+    modified_by?: {
+      name?: string | null,
+      id?: string | null,
+      zuid?: string | null
+    } | null | null,
+    signal_rules?: {
+      score?: number | null,
+      id?: string | null,
+      _delete?: null | null,
+      signal?: {
+        namespace?: string | null,
+        id?: string | null
+      } | null
+    }[] | null | null,
+    id?: string | null
+  }[] | null,
+  info?: {
+    per_page?: number | null,
+    count?: number | null,
+    page?: number | null,
+    more_records?: boolean | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`scoringRules.update`
+
+Update a scoring rules by ID. To update a specific Scoring Rule by its ID in your Zoho CRM organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.scoringRules.update({
+	ruleId: 'example',
+	scoring_rules: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ruleId` | `string` | Yes | Specifies the unique ID of the Scoring Rule to retrieve, update, activate, deactivate, delete, or clone. |
+| `scoring_rules` | `object[]` | Yes | Represents an array of Scoring Rule update objects. Required for PUT operations. |
+
+<AccordionGroup>
+<Accordion title="scoring_rules full type">
+
+```text
+{
+  custom_fields?: {
+    id?: string,
+    field_label?: string,
+    api_name?: string,
+    reference_field?: {
+      api_name?: Positive_Score | Negative_Score | Touch_Point_Positive_Score | Touch_Point_Negative_Score | Touch_Point_Score | Score,
+      id?: string
+    },
+    _delete?: null
+  }[] | null,
+  description?: string | null,
+  active?: boolean,
+  field_rules?: {
+    score?: number | string,
+    id?: string,
+    criteria?: {
+      field: {
+        id?: string,
+        api_name: string
+      },
+      comparator: string,
+      value: (string | number | {
+        id: string & any,
+        name?: string
+      } | {
+        name: string
+      } | {
+        id: string,
+        name?: string
+      })[] | string | number | boolean | {
+        id: string & any,
+        name?: string
+      } | {
+        name: string
+      } | {
+        id: string,
+        name?: string
+      } | ${
+        EMPTY
+      } | ${
+        NOTEMPTY
+      } | ${
+        TODAY
+      } | ${
+        TOMORROW
+      } | ${
+        TOMORROWPLUS
+      } | ${
+        YESTERDAY
+      } | ${
+        YESTERDAYMINUS
+      } | ${
+        LASTMONTH
+      } | ${
+        THISMONTH
+      } | ${
+        NEXTMONTH
+      } | ${
+        LASTWEEK
+      } | ${
+        THISWEEK
+      } | ${
+        NEXTWEEK
+      } | ${
+        THISYEAR
+      } | ${
+        THISFY
+      } | ${
+        THISFQ
+      } | ${
+        LASTYEAR
+      } | ${
+        PREVFY
+      } | ${
+        PREVFQ
+      } | ${
+        NEXTYEAR
+      } | ${
+        NEXTFY
+      } | ${
+        NEXTFQ
+      } | ${
+        EMPTY
+      } | ${
+        NOTEMPTY
+      } | string | string,
+      type?: merge_field | pre_defined | value | field
+    } | {
+      field: {
+        id?: string,
+        api_name: string
+      },
+      comparator: string,
+      value: (string | number | {
+        id: string & any,
+        name?: string
+      } | {
+        name: string
+      } | {
+        id: string,
+        name?: string
+      })[] | string | number | boolean | {
+        id: string & any,
+        name?: string
+      } | {
+        name: string
+      } | {
+        id: string,
+        name?: string
+      } | string,
+      type?: merge_field | pre_defined | value | field
+    } | {
+      field: {
+        id?: string,
+        api_name: string
+      },
+      comparator: like | not_like | starts_with | ends_with | contains | not_contains,
+      value: string[] | string,
+      type?: merge_field | pre_defined | value | field
+    } | {
+      field: {
+        id?: string,
+        api_name: string
+      },
+      comparator: less_than | less_equal | greater_than | greater_equal,
+      value: string | number | string,
+      type?: merge_field | pre_defined | value | field
+    } | {
+      field: {
+        id?: string,
+        api_name: string
+      },
+      comparator: between | not_between,
+      value: (string | number)[],
+      type?: merge_field | pre_defined | value | field
+    } | {
+      field: {
+        id?: string,
+        api_name: string
+      },
+      comparator: in | not_in,
+      value: (string | number)[],
+      type?: merge_field | pre_defined | value | field
+    } | {
+      field: {
+        id?: string,
+        api_name: string
+      },
+      comparator: include_all | include_any | exclude_all | exclude_any,
+      value: {
+        id: string & any,
+        name?: string
+      }[],
+      type?: merge_field | pre_defined | value | field
+    } | {
+      group: (
+        {
+          field: {
+            id?: string,
+            api_name: string
+          },
+          comparator: string,
+          value: (string | number | {
+            id: string & any,
+            name?: string
+          } | {
+            name: string
+          } | {
+            id: string,
+            name?: string
+          })[] | string | number | boolean | {
+            id: string & any,
+            name?: string
+          } | {
+            name: string
+          } | {
+            id: string,
+            name?: string
+          } | ${
+            EMPTY
+          } | ${
+            NOTEMPTY
+          } | ${
+            TODAY
+          } | ${
+            TOMORROW
+          } | ${
+            TOMORROWPLUS
+          } | ${
+            YESTERDAY
+          } | ${
+            YESTERDAYMINUS
+          } | ${
+            LASTMONTH
+          } | ${
+            THISMONTH
+          } | ${
+            NEXTMONTH
+          } | ${
+            LASTWEEK
+          } | ${
+            THISWEEK
+          } | ${
+            NEXTWEEK
+          } | ${
+            THISYEAR
+          } | ${
+            THISFY
+          } | ${
+            THISFQ
+          } | ${
+            LASTYEAR
+          } | ${
+            PREVFY
+          } | ${
+            PREVFQ
+          } | ${
+            NEXTYEAR
+          } | ${
+            NEXTFY
+          } | ${
+            NEXTFQ
+          } | ${
+            EMPTY
+          } | ${
+            NOTEMPTY
+          } | string | string,
+          type?: merge_field | pre_defined | value | field
+        } | {
+          field: {
+            id?: string,
+            api_name: string
+          },
+          comparator: string,
+          value: (string | number | {
+            id: string & any,
+            name?: string
+          } | {
+            name: string
+          } | {
+            id: string,
+            name?: string
+          })[] | string | number | boolean | {
+            id: string & any,
+            name?: string
+          } | {
+            name: string
+          } | {
+            id: string,
+            name?: string
+          } | string,
+          type?: merge_field | pre_defined | value | field
+        } | {
+          field: {
+            id?: string,
+            api_name: string
+          },
+          comparator: like | not_like | starts_with | ends_with | contains | not_contains,
+          value: string[] | string,
+          type?: merge_field | pre_defined | value | field
+        } | {
+          field: {
+            id?: string,
+            api_name: string
+          },
+          comparator: less_than | less_equal | greater_than | greater_equal,
+          value: string | number | string,
+          type?: merge_field | pre_defined | value | field
+        } | {
+          field: {
+            id?: string,
+            api_name: string
+          },
+          comparator: between | not_between,
+          value: (string | number)[],
+          type?: merge_field | pre_defined | value | field
+        } | {
+          field: {
+            id?: string,
+            api_name: string
+          },
+          comparator: in | not_in,
+          value: (string | number)[],
+          type?: merge_field | pre_defined | value | field
+        } | {
+          field: {
+            id?: string,
+            api_name: string
+          },
+          comparator: include_all | include_any | exclude_all | exclude_any,
+          value: {
+            id: string & any,
+            name?: string
+          }[],
+          type?: merge_field | pre_defined | value | field
+        } | {
+          group: (
+            {
+              field: {
+                id?: string,
+                api_name: string
+              },
+              comparator: string,
+              value: (string | number | {
+                id: string & any,
+                name?: string
+              } | {
+                name: string
+              } | {
+                id: string,
+                name?: string
+              })[] | string | number | boolean | {
+                id: string & any,
+                name?: string
+              } | {
+                name: string
+              } | {
+                id: string,
+                name?: string
+              } | ${
+                EMPTY
+              } | ${
+                NOTEMPTY
+              } | ${
+                TODAY
+              } | ${
+                TOMORROW
+              } | ${
+                TOMORROWPLUS
+              } | ${
+                YESTERDAY
+              } | ${
+                YESTERDAYMINUS
+              } | ${
+                LASTMONTH
+              } | ${
+                THISMONTH
+              } | ${
+                NEXTMONTH
+              } | ${
+                LASTWEEK
+              } | ${
+                THISWEEK
+              } | ${
+                NEXTWEEK
+              } | ${
+                THISYEAR
+              } | ${
+                THISFY
+              } | ${
+                THISFQ
+              } | ${
+                LASTYEAR
+              } | ${
+                PREVFY
+              } | ${
+                PREVFQ
+              } | ${
+                NEXTYEAR
+              } | ${
+                NEXTFY
+              } | ${
+                NEXTFQ
+              } | ${
+                EMPTY
+              } | ${
+                NOTEMPTY
+              } | string | string,
+              type?: merge_field | pre_defined | value | field
+            } | {
+              field: {
+                id?: string,
+                api_name: string
+              },
+              comparator: string,
+              value: (string | number | {
+                id: string & any,
+                name?: string
+              } | {
+                name: string
+              } | {
+                id: string,
+                name?: string
+              })[] | string | number | boolean | {
+                id: string & any,
+                name?: string
+              } | {
+                name: string
+              } | {
+                id: string,
+                name?: string
+              } | string,
+              type?: merge_field | pre_defined | value | field
+            } | {
+              field: {
+                id?: string,
+                api_name: string
+              },
+              comparator: like | not_like | starts_with | ends_with | contains | not_contains,
+              value: string[] | string,
+              type?: merge_field | pre_defined | value | field
+            } | {
+              field: {
+                id?: string,
+                api_name: string
+              },
+              comparator: less_than | less_equal | greater_than | greater_equal,
+              value: string | number | string,
+              type?: merge_field | pre_defined | value | field
+            } | {
+              field: {
+                id?: string,
+                api_name: string
+              },
+              comparator: between | not_between,
+              value: (string | number)[],
+              type?: merge_field | pre_defined | value | field
+            } | {
+              field: {
+                id?: string,
+                api_name: string
+              },
+              comparator: in | not_in,
+              value: (string | number)[],
+              type?: merge_field | pre_defined | value | field
+            } | {
+              field: {
+                id?: string,
+                api_name: string
+              },
+              comparator: include_all | include_any | exclude_all | exclude_any,
+              value: {
+                id: string & any,
+                name?: string
+              }[],
+              type?: merge_field | pre_defined | value | field
+            } | (recursive)
+          )[],
+          group_operator: AND | OR | and | or
+        }
+      )[],
+      group_operator: AND | OR | and | or
+    }
+  }[],
+  name?: string,
+  signal_rules?: {
+    score?: number | string,
+    id?: string,
+    _delete?: null,
+    signal?: {
+      namespace?: string,
+      id?: string
+    }
+  }[] | null,
+  id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scoring_rules` | `object[] \| null` | No | Update result for the scoring rule, containing the status and ID of the updated rule. |
+
+<AccordionGroup>
+<Accordion title="scoring_rules full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    unsaved_custom_fields?: {
+      field_label?: string | null
+    }[] | null,
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`scoringRules.updateMany`
+
+Scoring Rules. Updates one or more scoring rules. Returns 200 (all success) or 207 (partial success).
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.scoringRules.updateMany({
+	scoring_rules: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scoring_rules` | `object[]` | Yes | Array of scoring rule update objects (Required) |
+
+<AccordionGroup>
+<Accordion title="scoring_rules full type">
+
+```text
+{
+  custom_fields?: {
+    id?: string,
+    field_label?: string,
+    api_name?: string,
+    reference_field?: {
+      api_name?: Positive_Score | Negative_Score | Touch_Point_Positive_Score | Touch_Point_Negative_Score | Touch_Point_Score | Score,
+      id?: string
+    },
+    _delete?: null
+  }[] | null,
+  description?: string | null,
+  active?: boolean,
+  field_rules?: {
+    score?: number | string,
+    id?: string,
+    criteria?: {
+      field: {
+        id?: string,
+        api_name: string
+      },
+      comparator: string,
+      value: (string | number | {
+        id: string & any,
+        name?: string
+      } | {
+        name: string
+      } | {
+        id: string,
+        name?: string
+      })[] | string | number | boolean | {
+        id: string & any,
+        name?: string
+      } | {
+        name: string
+      } | {
+        id: string,
+        name?: string
+      } | ${
+        EMPTY
+      } | ${
+        NOTEMPTY
+      } | ${
+        TODAY
+      } | ${
+        TOMORROW
+      } | ${
+        TOMORROWPLUS
+      } | ${
+        YESTERDAY
+      } | ${
+        YESTERDAYMINUS
+      } | ${
+        LASTMONTH
+      } | ${
+        THISMONTH
+      } | ${
+        NEXTMONTH
+      } | ${
+        LASTWEEK
+      } | ${
+        THISWEEK
+      } | ${
+        NEXTWEEK
+      } | ${
+        THISYEAR
+      } | ${
+        THISFY
+      } | ${
+        THISFQ
+      } | ${
+        LASTYEAR
+      } | ${
+        PREVFY
+      } | ${
+        PREVFQ
+      } | ${
+        NEXTYEAR
+      } | ${
+        NEXTFY
+      } | ${
+        NEXTFQ
+      } | ${
+        EMPTY
+      } | ${
+        NOTEMPTY
+      } | string | string,
+      type?: merge_field | pre_defined | value | field
+    } | {
+      field: {
+        id?: string,
+        api_name: string
+      },
+      comparator: string,
+      value: (string | number | {
+        id: string & any,
+        name?: string
+      } | {
+        name: string
+      } | {
+        id: string,
+        name?: string
+      })[] | string | number | boolean | {
+        id: string & any,
+        name?: string
+      } | {
+        name: string
+      } | {
+        id: string,
+        name?: string
+      } | string,
+      type?: merge_field | pre_defined | value | field
+    } | {
+      field: {
+        id?: string,
+        api_name: string
+      },
+      comparator: like | not_like | starts_with | ends_with | contains | not_contains,
+      value: string[] | string,
+      type?: merge_field | pre_defined | value | field
+    } | {
+      field: {
+        id?: string,
+        api_name: string
+      },
+      comparator: less_than | less_equal | greater_than | greater_equal,
+      value: string | number | string,
+      type?: merge_field | pre_defined | value | field
+    } | {
+      field: {
+        id?: string,
+        api_name: string
+      },
+      comparator: between | not_between,
+      value: (string | number)[],
+      type?: merge_field | pre_defined | value | field
+    } | {
+      field: {
+        id?: string,
+        api_name: string
+      },
+      comparator: in | not_in,
+      value: (string | number)[],
+      type?: merge_field | pre_defined | value | field
+    } | {
+      field: {
+        id?: string,
+        api_name: string
+      },
+      comparator: include_all | include_any | exclude_all | exclude_any,
+      value: {
+        id: string & any,
+        name?: string
+      }[],
+      type?: merge_field | pre_defined | value | field
+    } | {
+      group: (
+        {
+          field: {
+            id?: string,
+            api_name: string
+          },
+          comparator: string,
+          value: (string | number | {
+            id: string & any,
+            name?: string
+          } | {
+            name: string
+          } | {
+            id: string,
+            name?: string
+          })[] | string | number | boolean | {
+            id: string & any,
+            name?: string
+          } | {
+            name: string
+          } | {
+            id: string,
+            name?: string
+          } | ${
+            EMPTY
+          } | ${
+            NOTEMPTY
+          } | ${
+            TODAY
+          } | ${
+            TOMORROW
+          } | ${
+            TOMORROWPLUS
+          } | ${
+            YESTERDAY
+          } | ${
+            YESTERDAYMINUS
+          } | ${
+            LASTMONTH
+          } | ${
+            THISMONTH
+          } | ${
+            NEXTMONTH
+          } | ${
+            LASTWEEK
+          } | ${
+            THISWEEK
+          } | ${
+            NEXTWEEK
+          } | ${
+            THISYEAR
+          } | ${
+            THISFY
+          } | ${
+            THISFQ
+          } | ${
+            LASTYEAR
+          } | ${
+            PREVFY
+          } | ${
+            PREVFQ
+          } | ${
+            NEXTYEAR
+          } | ${
+            NEXTFY
+          } | ${
+            NEXTFQ
+          } | ${
+            EMPTY
+          } | ${
+            NOTEMPTY
+          } | string | string,
+          type?: merge_field | pre_defined | value | field
+        } | {
+          field: {
+            id?: string,
+            api_name: string
+          },
+          comparator: string,
+          value: (string | number | {
+            id: string & any,
+            name?: string
+          } | {
+            name: string
+          } | {
+            id: string,
+            name?: string
+          })[] | string | number | boolean | {
+            id: string & any,
+            name?: string
+          } | {
+            name: string
+          } | {
+            id: string,
+            name?: string
+          } | string,
+          type?: merge_field | pre_defined | value | field
+        } | {
+          field: {
+            id?: string,
+            api_name: string
+          },
+          comparator: like | not_like | starts_with | ends_with | contains | not_contains,
+          value: string[] | string,
+          type?: merge_field | pre_defined | value | field
+        } | {
+          field: {
+            id?: string,
+            api_name: string
+          },
+          comparator: less_than | less_equal | greater_than | greater_equal,
+          value: string | number | string,
+          type?: merge_field | pre_defined | value | field
+        } | {
+          field: {
+            id?: string,
+            api_name: string
+          },
+          comparator: between | not_between,
+          value: (string | number)[],
+          type?: merge_field | pre_defined | value | field
+        } | {
+          field: {
+            id?: string,
+            api_name: string
+          },
+          comparator: in | not_in,
+          value: (string | number)[],
+          type?: merge_field | pre_defined | value | field
+        } | {
+          field: {
+            id?: string,
+            api_name: string
+          },
+          comparator: include_all | include_any | exclude_all | exclude_any,
+          value: {
+            id: string & any,
+            name?: string
+          }[],
+          type?: merge_field | pre_defined | value | field
+        } | {
+          group: (
+            {
+              field: {
+                id?: string,
+                api_name: string
+              },
+              comparator: string,
+              value: (string | number | {
+                id: string & any,
+                name?: string
+              } | {
+                name: string
+              } | {
+                id: string,
+                name?: string
+              })[] | string | number | boolean | {
+                id: string & any,
+                name?: string
+              } | {
+                name: string
+              } | {
+                id: string,
+                name?: string
+              } | ${
+                EMPTY
+              } | ${
+                NOTEMPTY
+              } | ${
+                TODAY
+              } | ${
+                TOMORROW
+              } | ${
+                TOMORROWPLUS
+              } | ${
+                YESTERDAY
+              } | ${
+                YESTERDAYMINUS
+              } | ${
+                LASTMONTH
+              } | ${
+                THISMONTH
+              } | ${
+                NEXTMONTH
+              } | ${
+                LASTWEEK
+              } | ${
+                THISWEEK
+              } | ${
+                NEXTWEEK
+              } | ${
+                THISYEAR
+              } | ${
+                THISFY
+              } | ${
+                THISFQ
+              } | ${
+                LASTYEAR
+              } | ${
+                PREVFY
+              } | ${
+                PREVFQ
+              } | ${
+                NEXTYEAR
+              } | ${
+                NEXTFY
+              } | ${
+                NEXTFQ
+              } | ${
+                EMPTY
+              } | ${
+                NOTEMPTY
+              } | string | string,
+              type?: merge_field | pre_defined | value | field
+            } | {
+              field: {
+                id?: string,
+                api_name: string
+              },
+              comparator: string,
+              value: (string | number | {
+                id: string & any,
+                name?: string
+              } | {
+                name: string
+              } | {
+                id: string,
+                name?: string
+              })[] | string | number | boolean | {
+                id: string & any,
+                name?: string
+              } | {
+                name: string
+              } | {
+                id: string,
+                name?: string
+              } | string,
+              type?: merge_field | pre_defined | value | field
+            } | {
+              field: {
+                id?: string,
+                api_name: string
+              },
+              comparator: like | not_like | starts_with | ends_with | contains | not_contains,
+              value: string[] | string,
+              type?: merge_field | pre_defined | value | field
+            } | {
+              field: {
+                id?: string,
+                api_name: string
+              },
+              comparator: less_than | less_equal | greater_than | greater_equal,
+              value: string | number | string,
+              type?: merge_field | pre_defined | value | field
+            } | {
+              field: {
+                id?: string,
+                api_name: string
+              },
+              comparator: between | not_between,
+              value: (string | number)[],
+              type?: merge_field | pre_defined | value | field
+            } | {
+              field: {
+                id?: string,
+                api_name: string
+              },
+              comparator: in | not_in,
+              value: (string | number)[],
+              type?: merge_field | pre_defined | value | field
+            } | {
+              field: {
+                id?: string,
+                api_name: string
+              },
+              comparator: include_all | include_any | exclude_all | exclude_any,
+              value: {
+                id: string & any,
+                name?: string
+              }[],
+              type?: merge_field | pre_defined | value | field
+            } | (recursive)
+          )[],
+          group_operator: AND | OR | and | or
+        }
+      )[],
+      group_operator: AND | OR | and | or
+    }
+  }[],
+  name?: string,
+  signal_rules?: {
+    score?: number | string,
+    id?: string,
+    _delete?: null,
+    signal?: {
+      namespace?: string,
+      id?: string
+    }
+  }[] | null,
+  id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  scoring_rules?: {
+    code?: string | null,
+    details?: {
+      unsaved_custom_fields?: {
+        field_label?: string | null
+      }[] | null,
+      id?: string | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  scoring_rules?: {
+    code?: string | null,
+    details?: {
+      unsaved_custom_fields?: {
+        field_label?: string | null
+      }[] | null,
+      id?: string | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,148 @@
+---
+title: "Crisp API: Analytics"
+sidebarTitle: "Analytics"
+description: "Crisp API reference for Analytics: 1 `crisp.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Crisp API reference](/plugins/crisp/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## generate.create
+
+`analytics.generate.create`
+
+Generate Analytics (POST /v1/website/&#123;website_id&#125;/analytics/generate).
+
+**Risk:** `read`
+
+```ts
+await corsair.crisp.api.analytics.generate.create({
+	website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc',
+	metric: 'visitor_visit',
+	type: 'total',
+	split_by: 'country',
+	date: {
+		split: 'all',
+		timezone: 'Europe/Vienna',
+		to: '2024-08-27',
+		from: '2023-08-28',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `metric` | `conversation \| conversation_assigned \| conversation_shortcut \| conversation_segment \| conversation_state \| helpdesk_read \| helpdesk_search \| visitor_visit \| visitor_trigger \| campaign_activity \| campaign_sent \| people_created \| status_downtime \| message` | Yes | Analytics metric |
+| `type` | `total \| unique \| response_time \| resolution_time \| handle_time \| messages \| visitor_messages \| operator_messages \| rating \| operator` | Yes | Analytics type (depends on metric value) |
+| `aggregator` | `average \| moving_average \| median \| minimum \| maximum \| sum` | No | Analytics aggregator |
+| `split_by` | `string` | No | Split by key |
+| `filter` | `object` | No | Filter options (generic, based on metric value) |
+| `date` | `object` | Yes | Date parameters |
+| `if` | `object` | No | If condition ( then needs to be also set) |
+| `then` | `object` | No | Then action ( if needs to be also set) |
+| `raw_export` | `boolean` | No | Whether to export data in raw format |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="date full type">
+
+```text
+{
+  from: string,
+  to: string,
+  split: all | hourly | daily | weekly | monthly | yearly,
+  timezone: string,
+  days?: {
+    monday?: {
+      hour_from: string,
+      hour_to: string
+    },
+    tuesday?: {
+      hour_from: string,
+      hour_to: string
+    },
+    wednesday?: {
+      hour_from: string,
+      hour_to: string
+    },
+    thursday?: {
+      hour_from: string,
+      hour_to: string
+    },
+    friday?: {
+      hour_from: string,
+      hour_to: string
+    },
+    saturday?: {
+      hour_from: string,
+      hour_to: string
+    },
+    sunday?: {
+      hour_from: string,
+      hour_to: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="if full type">
+
+```text
+{
+  metric: conversation,
+  split_by: string
+}
+```
+</Accordion>
+
+<Accordion title="then full type">
+
+```text
+{
+  type?: total | unique | rating,
+  filter?: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  period?: string | null,
+  split_by?: string | null,
+  value?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

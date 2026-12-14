@@ -1,0 +1,537 @@
+---
+title: "Phrase Strings API: Branches"
+sidebarTitle: "Branches"
+description: "Phrase Strings API reference for Branches: 9 `phrase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Phrase Strings API reference](/plugins/phrase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`branches.create`
+
+Create a new branch. Branch project provisioning runs asynchronously, so the newly created branch is returned in a transitional state (typically `creating_branch`) and only reaches `success` once the underlying project has been set up. Poll the branch resource until its `state` becomes `success` before performing further operations on it. Requires the Branching feature to be enabled on the account. *Note: Creating a new branch may take several minutes depending on the project size.*.
+
+**Risk:** `write`
+
+```ts
+await corsair.phrase.api.branches.create({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', name: 'checkout-flow' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `name` | `string` | Yes | Name of the branch |
+| `base` | `string` | No | Name of an existing branch to use as the base for the new branch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `base_project_id` | `string \| null` | No | — |
+| `branch_project_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `base` | `string \| null \| null` | No | Name of the base branch this branch was created from. Only present for branches created with the newer branching system. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `merged_at` | `string \| null` | No | — |
+| `merged_by` | `object \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `child_branches` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="merged_by full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createComparison
+
+`branches.createComparison`
+
+Starts building a comparison of a branch with the main branch in the background; read it with branches.getComparison once it is ready. direction is merge (the default) or sync (v2 branches only).
+
+**Risk:** `write`
+
+```ts
+await corsair.phrase.api.branches.createComparison({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', name: 'checkout-flow' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `name` | `string` | Yes | name |
+| `direction` | `string` | No | direction of comparison, possible values are sync or merge (only for v2 branches) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Phrase Strings accepted the call; it answered with no body. |
+
+
+
+---
+
+## delete
+
+`branches.delete`
+
+Delete an existing branch. A branch cannot be deleted while it still has open jobs or open translation orders attached to its branch project — in that case the request is rejected with `409 Conflict`. A branch whose current `state` does not allow deletion (for example, while a merge or sync is in progress) is rejected with `422 Unprocessable Entity`. Requires the Branching feature to be enabled on the account.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.phrase.api.branches.delete({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', name: 'checkout-flow' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `name` | `string` | Yes | name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Phrase Strings accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`branches.get`
+
+Get details on a single branch for a given project. Requires the Branching feature to be enabled on the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.branches.get({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', name: 'checkout-flow' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `name` | `string` | Yes | name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `base_project_id` | `string \| null` | No | — |
+| `branch_project_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `base` | `string \| null \| null` | No | Name of the base branch this branch was created from. Only present for branches created with the newer branching system. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `merged_at` | `string \| null` | No | — |
+| `merged_by` | `object \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `child_branches` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="merged_by full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getComparison
+
+`branches.getComparison`
+
+Returns the comparison of a branch with the main branch: keys and translations added, changed or deleted on either side. Build it first with branches.createComparison (Phrase builds it asynchronously, which can take minutes on large projects). Phrase answers 409 while a comparison is in progress and when the branch or main changed since the last one (seen live: 'The comparison for this branch is outdated, please create a new comparison.').
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.branches.getComparison({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', name: 'checkout-flow' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `name` | `string` | Yes | name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `translation_keys` | `object \| null` | No | — |
+| `translations` | `object \| null` | No | — |
+| `locales` | `object \| null` | No | — |
+| `tags` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="translation_keys full type">
+
+```text
+{
+  base_changes?: {
+    from?: {
+    } | null | null,
+    to?: {
+    } | null | null
+  }[] | null,
+  head_changes?: {
+    from?: {
+    } | null | null,
+    to?: {
+    } | null | null
+  }[] | null,
+  conflicts?: Record<string, {
+    base?: {
+    }[] | null,
+    head?: {
+    }[] | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="translations full type">
+
+```text
+{
+  base_changes?: {
+    from?: {
+    } | null | null,
+    to?: {
+    } | null | null
+  }[] | null,
+  head_changes?: {
+    from?: {
+    } | null | null,
+    to?: {
+    } | null | null
+  }[] | null,
+  conflicts?: Record<string, {
+    base?: {
+    }[] | null,
+    head?: {
+    }[] | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="locales full type">
+
+```text
+{
+  base_changes?: {
+    from?: {
+    } | null | null,
+    to?: {
+    } | null | null
+  }[] | null,
+  head_changes?: {
+    from?: {
+    } | null | null,
+    to?: {
+    } | null | null
+  }[] | null,
+  conflicts?: Record<string, {
+    base?: {
+    }[] | null,
+    head?: {
+    }[] | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  base_changes?: {
+    from?: {
+    } | null | null,
+    to?: {
+    } | null | null
+  }[] | null,
+  head_changes?: {
+    from?: {
+    } | null | null,
+    to?: {
+    } | null | null
+  }[] | null,
+  conflicts?: Record<string, {
+    base?: {
+    }[] | null,
+    head?: {
+    }[] | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`branches.list`
+
+List all branches of the current project. Requires the Branching feature to be enabled on the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.branches.list({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Limit on the number of objects to be returned, between 1 and 100. 25 by default |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  base_project_id?: string | null,
+  branch_project_id?: string | null,
+  name?: string | null,
+  base?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  merged_at?: string | null,
+  merged_by?: {
+    id?: string | null,
+    username?: string | null,
+    name?: string | null,
+    gravatar_uid?: string | null
+  } | null,
+  created_by?: {
+    id?: string | null,
+    username?: string | null,
+    name?: string | null,
+    gravatar_uid?: string | null
+  } | null,
+  state?: string | null,
+  child_branches?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## merge
+
+`branches.merge`
+
+Merge an existing branch back into its base branch. The merge runs asynchronously. The branch transitions to `merging_branch` and settles in `merged`, `merge_error`, or `merge_conflict` once the background job completes; the response body for this request is empty. Poll the branch resource to observe the final state. A branch cannot be merged while it still has open jobs or open translation orders attached to its branch project — in that case the request is rejected with `409 Conflict`. A branch whose current `state` does not allow a merge is rejected with `422 Unprocessable Entity`. Requires the Branching feature to be enabled on the account. *Note: Merging a branch may take several minutes depending on diff size.*.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.phrase.api.branches.merge({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', name: 'checkout-flow' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `name` | `string` | Yes | name |
+| `strategy` | `use_main \| use_branch` | No | Conflict resolution strategy applied when the branch and its base have diverged. `use_main` keeps the values from the base branch; `use_branch` keeps the values from the branch being merged. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Phrase Strings accepted the call; it answered with no body. |
+
+
+
+---
+
+## sync
+
+`branches.sync`
+
+Pull changes from the base branch into this branch, applying the chosen conflict-resolution strategy. The sync runs asynchronously. The branch transitions to `syncing_branch` and settles back into `success` (or `merge_conflict` / `branch_error`) once the background job completes; the response body for this request is empty. Poll the branch resource to observe the final state. Only branches created with the newer branching system can be synced. Requests against branches from the older system, or against branches whose current state does not allow a sync, are rejected with `422 Unprocessable Entity` and an empty body. Requires the Branching feature to be enabled on the account.
+
+**Risk:** `write`
+
+```ts
+await corsair.phrase.api.branches.sync({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', name: 'checkout-flow' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `name` | `string` | Yes | name |
+| `strategy` | `use_main \| use_branch` | No | Conflict resolution strategy applied when the branch and its base have diverged. `use_main` keeps the values from the base branch; `use_branch` keeps the values from this branch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Phrase Strings accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`branches.update`
+
+Update an existing branch. Only the branch name can be changed. Requires the Branching feature to be enabled on the account.
+
+**Risk:** `write`
+
+```ts
+await corsair.phrase.api.branches.update({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', name: 'checkout-flow' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `name` | `string` | Yes | name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `base_project_id` | `string \| null` | No | — |
+| `branch_project_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `base` | `string \| null \| null` | No | Name of the base branch this branch was created from. Only present for branches created with the newer branching system. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `merged_at` | `string \| null` | No | — |
+| `merged_by` | `object \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `child_branches` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="merged_by full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

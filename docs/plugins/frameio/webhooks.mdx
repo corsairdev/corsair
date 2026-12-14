@@ -1,0 +1,95 @@
+---
+title: "Frame.io webhooks"
+sidebarTitle: "Webhooks"
+description: "Frame.io incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Frame.io plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/frameio/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `collections`
+  - [`created`](/plugins/frameio/webhooks/collections#created) (`collections.created`)
+  - [`deleted`](/plugins/frameio/webhooks/collections#deleted) (`collections.deleted`)
+  - [`updated`](/plugins/frameio/webhooks/collections#updated) (`collections.updated`)
+- `comments`
+  - [`completed`](/plugins/frameio/webhooks/comments#completed) (`comments.completed`)
+  - [`created`](/plugins/frameio/webhooks/comments#created) (`comments.created`)
+  - [`deleted`](/plugins/frameio/webhooks/comments#deleted) (`comments.deleted`)
+  - [`uncompleted`](/plugins/frameio/webhooks/comments#uncompleted) (`comments.uncompleted`)
+  - [`updated`](/plugins/frameio/webhooks/comments#updated) (`comments.updated`)
+- `customFields`
+  - [`created`](/plugins/frameio/webhooks/custom-fields#created) (`customFields.created`)
+  - [`deleted`](/plugins/frameio/webhooks/custom-fields#deleted) (`customFields.deleted`)
+  - [`updated`](/plugins/frameio/webhooks/custom-fields#updated) (`customFields.updated`)
+- `files`
+  - [`copied`](/plugins/frameio/webhooks/files#copied) (`files.copied`)
+  - [`created`](/plugins/frameio/webhooks/files#created) (`files.created`)
+  - [`deleted`](/plugins/frameio/webhooks/files#deleted) (`files.deleted`)
+  - [`ready`](/plugins/frameio/webhooks/files#ready) (`files.ready`)
+  - [`updated`](/plugins/frameio/webhooks/files#updated) (`files.updated`)
+  - [`uploadCompleted`](/plugins/frameio/webhooks/files#upload-completed) (`files.uploadCompleted`)
+  - [`versioned`](/plugins/frameio/webhooks/files#versioned) (`files.versioned`)
+- `folders`
+  - [`copied`](/plugins/frameio/webhooks/folders#copied) (`folders.copied`)
+  - [`created`](/plugins/frameio/webhooks/folders#created) (`folders.created`)
+  - [`deleted`](/plugins/frameio/webhooks/folders#deleted) (`folders.deleted`)
+  - [`updated`](/plugins/frameio/webhooks/folders#updated) (`folders.updated`)
+- `metadata`
+  - [`valueUpdated`](/plugins/frameio/webhooks/metadata#value-updated) (`metadata.valueUpdated`)
+- `projects`
+  - [`created`](/plugins/frameio/webhooks/projects#created) (`projects.created`)
+  - [`deleted`](/plugins/frameio/webhooks/projects#deleted) (`projects.deleted`)
+  - [`updated`](/plugins/frameio/webhooks/projects#updated) (`projects.updated`)
+- `shares`
+  - [`created`](/plugins/frameio/webhooks/shares#created) (`shares.created`)
+  - [`deleted`](/plugins/frameio/webhooks/shares#deleted) (`shares.deleted`)
+  - [`updated`](/plugins/frameio/webhooks/shares#updated) (`shares.updated`)
+  - [`viewed`](/plugins/frameio/webhooks/shares#viewed) (`shares.viewed`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+Frame.io has 30 webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.
+
+| Group | Events | Reference |
+|-------|-------:|-----------|
+| Collections | 3 | [Collections](/plugins/frameio/webhooks/collections) |
+| Comments | 5 | [Comments](/plugins/frameio/webhooks/comments) |
+| Custom Fields | 3 | [Custom Fields](/plugins/frameio/webhooks/custom-fields) |
+| Files | 7 | [Files](/plugins/frameio/webhooks/files) |
+| Folders | 4 | [Folders](/plugins/frameio/webhooks/folders) |
+| Metadata | 1 | [Metadata](/plugins/frameio/webhooks/metadata) |
+| Projects | 3 | [Projects](/plugins/frameio/webhooks/projects) |
+| Shares | 4 | [Shares](/plugins/frameio/webhooks/shares) |

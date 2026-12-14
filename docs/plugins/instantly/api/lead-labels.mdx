@@ -1,0 +1,283 @@
+---
+title: "Instantly API: Lead Labels"
+sidebarTitle: "Lead Labels"
+description: "Instantly API reference for Lead Labels: 6 `instantly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Instantly API reference](/plugins/instantly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`leadLabels.create`
+
+Create a custom lead label (a status such as "Demo requested") marked positive, negative or neutral
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.leadLabels.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label` | `string` | Yes | Display label for the custom lead label |
+| `interest_status_label` | `positive \| negative \| neutral` | Yes | Interest status label associated with this label; positive Positive, negative Negative, neutral Neutral |
+| `description` | `string \| null` | No | Detailed description of the custom lead label purpose |
+| `use_with_ai` | `boolean \| null` | No | Whether this label should be used with AI features |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  timestamp_created?: string | null,
+  created_by?: string | null,
+  organization_id?: string | null,
+  label?: string | null,
+  interest_status_label?: string | null,
+  interest_status?: number | null,
+  description?: string | null,
+  use_with_ai?: boolean | null,
+  access_grants?: any[] | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`leadLabels.delete`
+
+Delete a custom lead label; its leads move to reassigned_status
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.instantly.api.leadLabels.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the item to delete |
+| `reassigned_status` | `number` | No | The interest status to reassign leads and emails to. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  timestamp_created?: string | null,
+  created_by?: string | null,
+  organization_id?: string | null,
+  label?: string | null,
+  interest_status_label?: string | null,
+  interest_status?: number | null,
+  description?: string | null,
+  use_with_ai?: boolean | null,
+  access_grants?: any[] | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`leadLabels.get`
+
+Get one custom lead label by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.leadLabels.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the requested item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the custom lead label |
+| `timestamp_created` | `string \| null` | No | Timestamp when the custom lead label was created |
+| `created_by` | `string \| null` | No | User ID of the creator of this label. Null when the label was created by an API key or an internal service |
+| `organization_id` | `string \| null` | No | Organization ID that owns this custom lead label |
+| `label` | `string \| null` | No | Display label for the custom lead label |
+| `interest_status_label` | `string \| null` | No | Interest status label associated with this label; positive Positive, negative Negative, neutral Neutral |
+| `interest_status` | `number \| null` | No | Interest status associated with this label. This is generated automatically by us. |
+| `description` | `string \| null` | No | Detailed description of the custom lead label purpose |
+| `use_with_ai` | `boolean \| null` | No | Whether this label should be used with AI features |
+| `access_grants` | `any[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`leadLabels.list`
+
+List the workspace's custom lead labels
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.leadLabels.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The number of items to return |
+| `starting_after` | `string` | No | The starting after timestamp to filter lead labels by. |
+| `search` | `string` | No | The search query to filter lead labels. |
+| `interest_status` | `positive \| neutral \| negative` | No | The interest status to filter lead labels by. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next_starting_after` | `string \| null` | No | Pass as starting_after to get the next page; absent on the last page |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  timestamp_created?: string | null,
+  created_by?: string | null,
+  organization_id?: string | null,
+  label?: string | null,
+  interest_status_label?: string | null,
+  interest_status?: number | null,
+  description?: string | null,
+  use_with_ai?: boolean | null,
+  access_grants?: any[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testAiReplyLabel
+
+`leadLabels.testAiReplyLabel`
+
+Ask which label Instantly's AI would give a reply text, to test custom labels. Changes nothing, but the workspace gets 500 of these tests per 30 days
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.leadLabels.testAiReplyLabel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reply_text` | `string` | Yes | The reply text to classify. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| null` | No | The predicted lead label. |
+| `custom_labels_considered` | `string[] \| null` | No | — |
+
+
+
+---
+
+## update
+
+`leadLabels.update`
+
+Rename a custom lead label or change its description, sentiment or AI use
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.leadLabels.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the item to update |
+| `label` | `string` | No | Display label for the custom lead label |
+| `interest_status_label` | `positive \| negative \| neutral` | No | Interest status label associated with this label; positive Positive, negative Negative, neutral Neutral |
+| `description` | `string \| null` | No | Detailed description of the custom lead label purpose |
+| `use_with_ai` | `boolean \| null` | No | Whether this label should be used with AI features |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  timestamp_created?: string | null,
+  created_by?: string | null,
+  organization_id?: string | null,
+  label?: string | null,
+  interest_status_label?: string | null,
+  interest_status?: number | null,
+  description?: string | null,
+  use_with_ai?: boolean | null,
+  access_grants?: any[] | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

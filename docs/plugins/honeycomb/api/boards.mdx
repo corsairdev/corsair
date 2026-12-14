@@ -1,0 +1,990 @@
+---
+title: "Honeycomb API: Boards"
+sidebarTitle: "Boards"
+description: "Honeycomb API reference for Boards: 10 `honeycomb.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Honeycomb API reference](/plugins/honeycomb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`boards.create`
+
+Create a Board (POST /1/boards).
+
+**Risk:** `write`
+
+```ts
+await corsair.honeycomb.api.boards.create({ name: 'Backend Observability', type: 'flexible' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the Board. |
+| `description` | `string` | No | A description of the Board. |
+| `type` | `flexible` | Yes | The type of the board. Only flexible boards are supported. |
+| `panels` | `object[]` | No | — |
+| `layout_generation` | `auto \| manual` | No | The layout generation mode for the board. When set to "auto", the board will be automatically laid out based on the panels. When set to "manual", the board will be laid out manually by the user. |
+| `tags` | `object[]` | No | A list of key-value pairs to help identify the Trigger. |
+| `preset_filters` | `object[]` | No | A list of preset filters to apply to the board. For backwards compatibility, if no preset filters are provided, the existing preset filters will be preserved. If an empty array is provided, all preset filters will be deleted. **Note**: Each board is limited to a maximum of 5 preset filters. Attempting to create or update a board with more than 5 preset filters will result in an error. |
+
+<AccordionGroup>
+<Accordion title="panels full type">
+
+```text
+(
+  {
+    type: query,
+    position?: {
+      x_coordinate?: number,
+      y_coordinate?: number,
+      height?: number,
+      width?: number
+    },
+    query_panel: {
+      query_id: string,
+      query_style?: graph | table | combo,
+      query_annotation_id: string,
+      visualization_settings?: {
+        hide_compare?: boolean,
+        hide_hovers?: boolean,
+        hide_markers?: boolean,
+        utc_xaxis?: boolean,
+        overlaid_charts?: boolean,
+        charts?: {
+          chart_index?: number,
+          chart_type?: default | line | stacked | stat | tsbar | cbar | cpie,
+          hide_other?: boolean,
+          log_scale?: boolean,
+          omit_missing_values?: boolean,
+          thresholds?: {
+            value: number,
+            label?: string,
+            color: red | yellow | blue | green | purple,
+            operation: gt | lt,
+            line_style: filled-solid | filled-dotted | solid | dotted
+          }[]
+        }[]
+      }
+    }
+  } | {
+    type: slo,
+    position?: {
+      x_coordinate?: number,
+      y_coordinate?: number,
+      height?: number,
+      width?: number
+    },
+    slo_panel: {
+      slo_id?: string
+    }
+  } | {
+    type: text,
+    position?: {
+      x_coordinate?: number,
+      y_coordinate?: number,
+      height?: number,
+      width?: number
+    },
+    text_panel: {
+      content: string
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="preset_filters full type">
+
+```text
+{
+  column: string,
+  alias: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the Board. |
+| `description` | `string \| null` | No | A description of the Board. |
+| `type` | `string \| null` | No | The type of the board. Only flexible boards are supported. |
+| `links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier (ID), returned in response bodies. |
+| `panels` | `object[] \| null` | No | — |
+| `layout_generation` | `string \| null` | No | The layout generation mode for the board. When set to "auto", the board will be automatically laid out based on the panels. When set to "manual", the board will be laid out manually by the user. |
+| `tags` | `object[] \| null` | No | A list of key-value pairs to help identify the Trigger. |
+| `preset_filters` | `object[] \| null` | No | A list of preset filters to apply to the board. For backwards compatibility, if no preset filters are provided, the existing preset filters will be preserved. If an empty array is provided, all preset filters will be deleted. **Note**: Each board is limited to a maximum of 5 preset filters. Attempting to create or update a board with more than 5 preset filters will result in an error. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  board_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="panels full type">
+
+```text
+(
+  {
+    type?: string | null,
+    position?: {
+      x_coordinate?: number | null,
+      y_coordinate?: number | null,
+      height?: number | null,
+      width?: number | null
+    } | null,
+    query_panel?: {
+      query_id?: string | null,
+      query_style?: string | null,
+      query_annotation_id?: string | null,
+      dataset?: string | null,
+      visualization_settings?: {
+        hide_compare?: boolean | null,
+        hide_hovers?: boolean | null,
+        hide_markers?: boolean | null,
+        utc_xaxis?: boolean | null,
+        overlaid_charts?: boolean | null,
+        charts?: {
+          chart_index?: number | null,
+          chart_type?: string | null,
+          hide_other?: boolean | null,
+          log_scale?: boolean | null,
+          omit_missing_values?: boolean | null,
+          thresholds?: {
+            value?: number | null,
+            label?: string | null,
+            color?: string | null,
+            operation?: string | null,
+            line_style?: string | null
+          }[] | null
+        }[] | null
+      } | null
+    } | null
+  } | {
+    type?: string | null,
+    position?: {
+      x_coordinate?: number | null,
+      y_coordinate?: number | null,
+      height?: number | null,
+      width?: number | null
+    } | null,
+    slo_panel?: {
+      slo_id?: string | null
+    } | null
+  } | {
+    type?: string | null,
+    position?: {
+      x_coordinate?: number | null,
+      y_coordinate?: number | null,
+      height?: number | null,
+      width?: number | null
+    } | null,
+    text_panel?: {
+      content?: string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="preset_filters full type">
+
+```text
+{
+  column?: string | null,
+  alias?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`boards.delete`
+
+Delete a Board (DELETE /1/boards/&#123;boardId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.honeycomb.api.boards.delete({ boardId: 'hD9t9k8kKDd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boardId` | `string` | Yes | The unique identifier (ID) of a Board. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Honeycomb accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`boards.get`
+
+Get a Board (GET /1/boards/&#123;boardId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.honeycomb.api.boards.get({ boardId: 'hD9t9k8kKDd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boardId` | `string` | Yes | The unique identifier (ID) of a Board. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the Board. |
+| `description` | `string \| null` | No | A description of the Board. |
+| `type` | `string \| null` | No | The type of the board. Only flexible boards are supported. |
+| `links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier (ID), returned in response bodies. |
+| `panels` | `object[] \| null` | No | — |
+| `layout_generation` | `string \| null` | No | The layout generation mode for the board. When set to "auto", the board will be automatically laid out based on the panels. When set to "manual", the board will be laid out manually by the user. |
+| `tags` | `object[] \| null` | No | A list of key-value pairs to help identify the Trigger. |
+| `preset_filters` | `object[] \| null` | No | A list of preset filters to apply to the board. For backwards compatibility, if no preset filters are provided, the existing preset filters will be preserved. If an empty array is provided, all preset filters will be deleted. **Note**: Each board is limited to a maximum of 5 preset filters. Attempting to create or update a board with more than 5 preset filters will result in an error. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  board_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="panels full type">
+
+```text
+(
+  {
+    type?: string | null,
+    position?: {
+      x_coordinate?: number | null,
+      y_coordinate?: number | null,
+      height?: number | null,
+      width?: number | null
+    } | null,
+    query_panel?: {
+      query_id?: string | null,
+      query_style?: string | null,
+      query_annotation_id?: string | null,
+      dataset?: string | null,
+      visualization_settings?: {
+        hide_compare?: boolean | null,
+        hide_hovers?: boolean | null,
+        hide_markers?: boolean | null,
+        utc_xaxis?: boolean | null,
+        overlaid_charts?: boolean | null,
+        charts?: {
+          chart_index?: number | null,
+          chart_type?: string | null,
+          hide_other?: boolean | null,
+          log_scale?: boolean | null,
+          omit_missing_values?: boolean | null,
+          thresholds?: {
+            value?: number | null,
+            label?: string | null,
+            color?: string | null,
+            operation?: string | null,
+            line_style?: string | null
+          }[] | null
+        }[] | null
+      } | null
+    } | null
+  } | {
+    type?: string | null,
+    position?: {
+      x_coordinate?: number | null,
+      y_coordinate?: number | null,
+      height?: number | null,
+      width?: number | null
+    } | null,
+    slo_panel?: {
+      slo_id?: string | null
+    } | null
+  } | {
+    type?: string | null,
+    position?: {
+      x_coordinate?: number | null,
+      y_coordinate?: number | null,
+      height?: number | null,
+      width?: number | null
+    } | null,
+    text_panel?: {
+      content?: string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="preset_filters full type">
+
+```text
+{
+  column?: string | null,
+  alias?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`boards.list`
+
+List All Boards (GET /1/boards).
+
+**Risk:** `read`
+
+```ts
+await corsair.honeycomb.api.boards.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  type?: string | null,
+  links?: {
+    board_url?: string | null
+  } | null,
+  id?: string | null,
+  panels?: (
+    {
+      type?: string | null,
+      position?: {
+        x_coordinate?: number | null,
+        y_coordinate?: number | null,
+        height?: number | null,
+        width?: number | null
+      } | null,
+      query_panel?: {
+        query_id?: string | null,
+        query_style?: string | null,
+        query_annotation_id?: string | null,
+        dataset?: string | null,
+        visualization_settings?: {
+          hide_compare?: boolean | null,
+          hide_hovers?: boolean | null,
+          hide_markers?: boolean | null,
+          utc_xaxis?: boolean | null,
+          overlaid_charts?: boolean | null,
+          charts?: {
+            chart_index?: number | null,
+            chart_type?: string | null,
+            hide_other?: boolean | null,
+            log_scale?: boolean | null,
+            omit_missing_values?: boolean | null,
+            thresholds?: {
+              value?: number | null,
+              label?: string | null,
+              color?: string | null,
+              operation?: string | null,
+              line_style?: string | null
+            }[] | null
+          }[] | null
+        } | null
+      } | null
+    } | {
+      type?: string | null,
+      position?: {
+        x_coordinate?: number | null,
+        y_coordinate?: number | null,
+        height?: number | null,
+        width?: number | null
+      } | null,
+      slo_panel?: {
+        slo_id?: string | null
+      } | null
+    } | {
+      type?: string | null,
+      position?: {
+        x_coordinate?: number | null,
+        y_coordinate?: number | null,
+        height?: number | null,
+        width?: number | null
+      } | null,
+      text_panel?: {
+        content?: string | null
+      } | null
+    }
+  )[] | null,
+  layout_generation?: string | null,
+  tags?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  preset_filters?: {
+    column?: string | null,
+    alias?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replace
+
+`boards.replace`
+
+Update a Board (PUT /1/boards/&#123;boardId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.honeycomb.api.boards.replace({ boardId: 'hD9t9k8kKDd', name: 'Backend Observability', type: 'flexible' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boardId` | `string` | Yes | The unique identifier (ID) of a Board. |
+| `name` | `string` | Yes | The name of the Board. |
+| `description` | `string` | No | A description of the Board. |
+| `type` | `flexible` | Yes | The type of the board. Only flexible boards are supported. |
+| `panels` | `object[]` | No | — |
+| `layout_generation` | `auto \| manual` | No | The layout generation mode for the board. When set to "auto", the board will be automatically laid out based on the panels. When set to "manual", the board will be laid out manually by the user. |
+| `tags` | `object[]` | No | A list of key-value pairs to help identify the Trigger. |
+| `preset_filters` | `object[]` | No | A list of preset filters to apply to the board. For backwards compatibility, if no preset filters are provided, the existing preset filters will be preserved. If an empty array is provided, all preset filters will be deleted. **Note**: Each board is limited to a maximum of 5 preset filters. Attempting to create or update a board with more than 5 preset filters will result in an error. |
+
+<AccordionGroup>
+<Accordion title="panels full type">
+
+```text
+(
+  {
+    type: query,
+    position?: {
+      x_coordinate?: number,
+      y_coordinate?: number,
+      height?: number,
+      width?: number
+    },
+    query_panel: {
+      query_id: string,
+      query_style?: graph | table | combo,
+      query_annotation_id: string,
+      visualization_settings?: {
+        hide_compare?: boolean,
+        hide_hovers?: boolean,
+        hide_markers?: boolean,
+        utc_xaxis?: boolean,
+        overlaid_charts?: boolean,
+        charts?: {
+          chart_index?: number,
+          chart_type?: default | line | stacked | stat | tsbar | cbar | cpie,
+          hide_other?: boolean,
+          log_scale?: boolean,
+          omit_missing_values?: boolean,
+          thresholds?: {
+            value: number,
+            label?: string,
+            color: red | yellow | blue | green | purple,
+            operation: gt | lt,
+            line_style: filled-solid | filled-dotted | solid | dotted
+          }[]
+        }[]
+      }
+    }
+  } | {
+    type: slo,
+    position?: {
+      x_coordinate?: number,
+      y_coordinate?: number,
+      height?: number,
+      width?: number
+    },
+    slo_panel: {
+      slo_id?: string
+    }
+  } | {
+    type: text,
+    position?: {
+      x_coordinate?: number,
+      y_coordinate?: number,
+      height?: number,
+      width?: number
+    },
+    text_panel: {
+      content: string
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="preset_filters full type">
+
+```text
+{
+  column: string,
+  alias: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the Board. |
+| `description` | `string \| null` | No | A description of the Board. |
+| `type` | `string \| null` | No | The type of the board. Only flexible boards are supported. |
+| `links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier (ID), returned in response bodies. |
+| `panels` | `object[] \| null` | No | — |
+| `layout_generation` | `string \| null` | No | The layout generation mode for the board. When set to "auto", the board will be automatically laid out based on the panels. When set to "manual", the board will be laid out manually by the user. |
+| `tags` | `object[] \| null` | No | A list of key-value pairs to help identify the Trigger. |
+| `preset_filters` | `object[] \| null` | No | A list of preset filters to apply to the board. For backwards compatibility, if no preset filters are provided, the existing preset filters will be preserved. If an empty array is provided, all preset filters will be deleted. **Note**: Each board is limited to a maximum of 5 preset filters. Attempting to create or update a board with more than 5 preset filters will result in an error. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  board_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="panels full type">
+
+```text
+(
+  {
+    type?: string | null,
+    position?: {
+      x_coordinate?: number | null,
+      y_coordinate?: number | null,
+      height?: number | null,
+      width?: number | null
+    } | null,
+    query_panel?: {
+      query_id?: string | null,
+      query_style?: string | null,
+      query_annotation_id?: string | null,
+      dataset?: string | null,
+      visualization_settings?: {
+        hide_compare?: boolean | null,
+        hide_hovers?: boolean | null,
+        hide_markers?: boolean | null,
+        utc_xaxis?: boolean | null,
+        overlaid_charts?: boolean | null,
+        charts?: {
+          chart_index?: number | null,
+          chart_type?: string | null,
+          hide_other?: boolean | null,
+          log_scale?: boolean | null,
+          omit_missing_values?: boolean | null,
+          thresholds?: {
+            value?: number | null,
+            label?: string | null,
+            color?: string | null,
+            operation?: string | null,
+            line_style?: string | null
+          }[] | null
+        }[] | null
+      } | null
+    } | null
+  } | {
+    type?: string | null,
+    position?: {
+      x_coordinate?: number | null,
+      y_coordinate?: number | null,
+      height?: number | null,
+      width?: number | null
+    } | null,
+    slo_panel?: {
+      slo_id?: string | null
+    } | null
+  } | {
+    type?: string | null,
+    position?: {
+      x_coordinate?: number | null,
+      y_coordinate?: number | null,
+      height?: number | null,
+      width?: number | null
+    } | null,
+    text_panel?: {
+      content?: string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="preset_filters full type">
+
+```text
+{
+  column?: string | null,
+  alias?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## views.create
+
+`boards.views.create`
+
+Create a Board View (POST /1/boards/&#123;boardId&#125;/views).
+
+**Risk:** `write`
+
+```ts
+await corsair.honeycomb.api.boards.views.create({
+	boardId: 'hD9t9k8kKDd',
+	name: 'Backend Observability',
+	filters: [{ column: 'status', operation: '=' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boardId` | `string` | Yes | The unique identifier (ID) of a Board. |
+| `name` | `string` | Yes | The name of the view. |
+| `filters` | `object \| < \| <= \| starts-with \| does-not-start-with \| ends-with \| does-not-end-with \| exists \| does-not-exist \| contains \| does-not-contain \| in \| not-in, value?: any })[]` | Yes | The filters to apply to this view. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+(
+  {
+    column: string,
+    operation: = | != |
+  > |
+>= | < | <= | starts-with | does-not-start-with | ends-with | does-not-end-with | exists | does-not-exist | contains | does-not-contain | in | not-in, value?: any})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the board view. |
+| `name` | `string \| null` | No | The name of the view. |
+| `filters` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  column?: string | null,
+  operation?: string | null,
+  value?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## views.delete
+
+`boards.views.delete`
+
+Delete a Board View (DELETE /1/boards/&#123;boardId&#125;/views/&#123;viewId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.honeycomb.api.boards.views.delete({ boardId: 'hD9t9k8kKDd', viewId: 'v8ZGxP6Dhw4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boardId` | `string` | Yes | The unique identifier (ID) of a Board. |
+| `viewId` | `string` | Yes | The unique identifier (ID) of a Board View. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Honeycomb accepted the call; it answered with no body. |
+
+
+
+---
+
+## views.get
+
+`boards.views.get`
+
+Get a Board View (GET /1/boards/&#123;boardId&#125;/views/&#123;viewId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.honeycomb.api.boards.views.get({ boardId: 'hD9t9k8kKDd', viewId: 'v8ZGxP6Dhw4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boardId` | `string` | Yes | The unique identifier (ID) of a Board. |
+| `viewId` | `string` | Yes | The unique identifier (ID) of a Board View. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the board view. |
+| `name` | `string \| null` | No | The name of the view. |
+| `filters` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  column?: string | null,
+  operation?: string | null,
+  value?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## views.list
+
+`boards.views.list`
+
+List Board Views (GET /1/boards/&#123;boardId&#125;/views).
+
+**Risk:** `read`
+
+```ts
+await corsair.honeycomb.api.boards.views.list({ boardId: 'hD9t9k8kKDd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boardId` | `string` | Yes | The unique identifier (ID) of a Board. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  filters?: {
+    column?: string | null,
+    operation?: string | null,
+    value?: any | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## views.replace
+
+`boards.views.replace`
+
+Update a Board View (PUT /1/boards/&#123;boardId&#125;/views/&#123;viewId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.honeycomb.api.boards.views.replace({
+	boardId: 'hD9t9k8kKDd',
+	viewId: 'v8ZGxP6Dhw4',
+	name: 'Backend Observability',
+	filters: [{ column: 'status', operation: '=' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boardId` | `string` | Yes | The unique identifier (ID) of a Board. |
+| `viewId` | `string` | Yes | The unique identifier (ID) of a Board View. |
+| `id` | `string` | No | Unique identifier for the board view. |
+| `name` | `string` | Yes | The name of the view. |
+| `filters` | `object \| < \| <= \| starts-with \| does-not-start-with \| ends-with \| does-not-end-with \| exists \| does-not-exist \| contains \| does-not-contain \| in \| not-in, value?: any })[]` | Yes | The filters to apply to this view. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+(
+  {
+    column: string,
+    operation: = | != |
+  > |
+>= | < | <= | starts-with | does-not-start-with | ends-with | does-not-end-with | exists | does-not-exist | contains | does-not-contain | in | not-in, value?: any})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the board view. |
+| `name` | `string \| null` | No | The name of the view. |
+| `filters` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  column?: string | null,
+  operation?: string | null,
+  value?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

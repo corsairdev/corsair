@@ -1,0 +1,508 @@
+---
+title: "Holded API: Inbox"
+sidebarTitle: "Inbox"
+description: "Holded API reference for Inbox: 9 `holded.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Holded API reference](/plugins/holded/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## attach
+
+`inbox.attach`
+
+Required permission: `inbox:inbox.write` Attaches an incoming document to an existing purchase document (purchase, purchase order, purchase refund, or receipt). Use this to link an invoice or receipt scanned through the inbox to a corresponding document in your accounting records.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.inbox.attach({ incomingDocumentId: '507f1f77bcf86cd799439011', documentId: '507f1f77bcf86cd799439011', documentType: 'purchase' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incomingDocumentId` | `string` | Yes | Incoming document identifier (24-char hex ObjectId) |
+| `documentId` | `string` | Yes | Document identifier |
+| `documentType` | `purchase \| order \| purchaserefund \| receipt` | Yes | Document type |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## delete
+
+`inbox.delete`
+
+Required permission: `accounting:purchases.write` Permanently deletes an incoming document and its associated files from the inbox. This action cannot be undone. Incoming documents are scanned purchase documents that have not yet been exported or attached to a Holded document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.inbox.delete({ incomingDocumentId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incomingDocumentId` | `string` | Yes | Incoming document identifier (24-char hex ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## downloadInboxFile
+
+`inbox.downloadInboxFile`
+
+Required permission: `inbox:inbox.read` Returns the raw content of a file attached to an incoming document. Use `?variant=inline` to display the file in-browser with 24-hour caching instead of triggering a download.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.inbox.downloadInboxFile({ incomingDocumentId: '507f1f77bcf86cd799439011', filename: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incomingDocumentId` | `string` | Yes | Incoming document identifier |
+| `filename` | `string` | Yes | Name of the file to retrieve |
+| `variant` | `download \| inline` | No | Delivery mode: download (attachment) or inline (display with cache) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## export
+
+`inbox.export`
+
+Required permission: `inbox:inbox.write` Converts an incoming document into the purchase document its scan detected, with the data the scan extracted: supplier, dates, lines, taxes, totals and accounting account. The resulting document type is not chosen by the caller, it comes from the scan: a purchase invoice (`purchase`), a purchase refund (`purchaseRefund`), a purchase order (`purchaseOrder`) or a receipt (`receipt`). Read it on the incoming document before converting. The document is created as a draft when the account is configured to create documents in draft mode, when the incoming document came from a bank transaction, or when the fiscal validation (TicketBAI, VeriFactu) rejects a direct creation. The `draft` field of the response says which of the two happened, so a draft can be approved afterwards. Conversion needs a document type, an issued date and — for every type but `receipt` and `salesReceipt` — a supplier or customer already linked to the incoming document. When the scan could not resolve one of them the answer is 422: fill it in with `PUT /api/v2/inbox/{incomingDocumentId}` and convert again. An incoming document is converted once: converting an already converted one answers 409 instead of creating a second document. A sale is always created as a draft. When the account cannot create sales as drafts the conversion is not performed and the answer is 422, leaving the incoming document unconverted. Two permissions are required: writing on the inbox, and writing on the area that owns the document the scan detected — `accounting:purchases` for `purchase`, `purchaseRefund` and `receipt`, `inventory:purchase-orders` for `purchaseOrder`. Holding only the inbox one answers 403. A sale also needs `sales:invoices` for `invoice` and `creditNote`, and `sales:receipts` for `salesReceipt`.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.inbox.export({ incomingDocumentId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incomingDocumentId` | `string` | Yes | Incoming document identifier (24-char hex ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  draft?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`inbox.get`
+
+Required permission: `inbox:inbox.read` Retrieves the full details of a single incoming document by its unique identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.inbox.get({ incomingDocumentId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incomingDocumentId` | `string` | Yes | Incoming document identifier (24-char hex ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  origin?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    source?: string | null | null
+  } | null,
+  document_number?: string | null | null,
+  type?: string | null | null,
+  outcome?: {
+    documentId?: string | null | null,
+    documentNumber?: string | null | null,
+    type?: string | null | null,
+    isDraft?: boolean | null | null,
+    exportedAt?: string | null | null,
+    attached?: boolean | null,
+    paymentFailed?: boolean | null
+  } | null | null,
+  date?: string | null,
+  contact_name?: string | null | null,
+  total?: string | null | null,
+  file?: {
+    filename?: string | null,
+    path?: string | null
+  } | null | null,
+  thumbnail?: string | null | null,
+  signature?: {
+    filename?: string | null,
+    path?: string | null
+  } | null | null,
+  scanned_at?: string | null | null,
+  seen_at?: string | null | null,
+  errors?: string[] | null,
+  draft?: {
+    description?: string | null | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`inbox.list`
+
+Required permission: `inbox:inbox.read` Returns a cursor-paginated list of incoming documents in your inbox. Optional filters: `status` (comma-separated list of statuses: `new`, `processing`, `error`, `pending_to_verify`, `done`, `rejected`), `start_date`/`end_date` (ISO 8601 date range on creation date), `user_id` (comma-separated user IDs). Results are ordered by creation date descending (newest first). Pass `cursor` from the previous response to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.inbox.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Opaque pagination cursor from the previous response |
+| `limit` | `number` | No | Number of items per page. Defaults to 50, maximum 200. |
+| `status` | `string` | No | Comma-separated statuses to filter by (e.g. pending_to_verify,done) |
+| `start_date` | `string` | No | Filter documents created on or after this ISO 8601 date |
+| `end_date` | `string` | No | Filter documents created on or before this ISO 8601 date. A date without a time (YYYY-MM-DD) includes that whole day; a value with a time is applied exactly as sent. |
+| `user_id` | `string` | No | Comma-separated user IDs to filter by uploader |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    status?: string | null,
+    origin?: {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      source?: string | null | null
+    } | null,
+    document_number?: string | null | null,
+    type?: string | null | null,
+    outcome?: {
+      documentId?: string | null | null,
+      documentNumber?: string | null | null,
+      type?: string | null | null,
+      isDraft?: boolean | null | null,
+      exportedAt?: string | null | null,
+      attached?: boolean | null,
+      paymentFailed?: boolean | null
+    } | null | null,
+    date?: string | null,
+    contact_name?: string | null | null,
+    total?: string | null | null,
+    file?: {
+      filename?: string | null,
+      path?: string | null
+    } | null | null,
+    thumbnail?: string | null | null,
+    signature?: {
+      filename?: string | null,
+      path?: string | null
+    } | null | null,
+    scanned_at?: string | null | null,
+    seen_at?: string | null | null,
+    errors?: string[] | null,
+    draft?: {
+      description?: string | null | null
+    } | null
+  }[] | null,
+  cursor?: string | null | null,
+  has_more?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## previewInboxFile
+
+`inbox.previewInboxFile`
+
+Required permission: `inbox:inbox.read` Returns a PNG thumbnail of the file, resized to one of a closed set of platform widths. Omitting both width and height returns the original image unresized.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.inbox.previewInboxFile({ incomingDocumentId: '507f1f77bcf86cd799439011', filename: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incomingDocumentId` | `string` | Yes | Incoming document identifier |
+| `filename` | `string` | Yes | Name of the file to retrieve |
+| `width` | `32 \| 40 \| 86 \| 248` | No | Target width in pixels. Must be one of the allowed platform presets; any other value returns 404. Omit together with height to get the original image unresized. |
+| `height` | `32 \| 40` | No | Target height in pixels. Optional: only allowed when equal to width and width is one of the platform square presets, to request an exact square crop instead of an auto height. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## update
+
+`inbox.update`
+
+Required permission: `inbox:inbox.write` Updates the details of an incoming document. Send only the fields you want to update; omitted fields are left unchanged. Use this to modify document information such as type, document number, dates, totals, contact, tags, etc.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.inbox.update({ incomingDocumentId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incomingDocumentId` | `string` | Yes | Incoming document identifier (24-char hex ObjectId) |
+| `type` | `invoice \| salesreceipt \| creditnote \| purchase \| order \| purchaseshipment \| salesorder \| receipt \| purchaserefund \| estimate \| waybill \| proform \| receiptnote \| invoicerecurring \| purchaserecurring \| payroll \| payrollrecurring \| amazonorder \| productionorder \| invoicingforecast \| null` | No | Document type |
+| `documentNumber` | `string \| null` | No | Document number as it appears on the document |
+| `description` | `string \| null` | No | Free-text description or concept |
+| `issuedDate` | `string \| null` | No | Document issue date (ISO 8601) |
+| `dueDate` | `string \| null` | No | Document due date (ISO 8601) |
+| `paymentDate` | `string \| null` | No | Payment date when the document is marked as paid (ISO 8601) |
+| `currency` | `string \| null` | No | ISO 4217 currency code |
+| `total` | `number \| null` | No | Total amount including taxes |
+| `discount` | `number \| null` | No | Discount amount |
+| `taxBase` | `number \| null` | No | Taxable base amount before taxes |
+| `multiline` | `boolean \| null` | No | Whether the document has multiple line items |
+| `lines` | `object[] \| null` | No | Line items of the document |
+| `taxes` | `string[] \| null` | No | List of applicable tax keys |
+| `contactId` | `string \| null` | No | Contact identifier |
+| `accountingAccountId` | `string \| null` | No | Accounting account identifier |
+| `tags` | `string[] \| null` | No | List of tags to assign to the document |
+| `projectId` | `string \| null` | No | Project identifier |
+
+<AccordionGroup>
+<Accordion title="lines full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## upload
+
+`inbox.upload`
+
+Required permission: `inbox:inbox.write` Uploads a document file to the inbox. Accepts a single file in multipart/form-data format. Use this when the user uploads a document file from your application.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.inbox.upload({
+	document: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document` | `string \| object \| custom` | Yes | Document file to upload: PDF, JPEG, PNG, GIF, WebP or BMP (converted to PDF); TIFF is not accepted, up to 20 MB, images at least 200 px wide and high |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  origin?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    source?: string | null | null
+  } | null,
+  document_number?: string | null | null,
+  type?: string | null | null,
+  outcome?: {
+    documentId?: string | null | null,
+    documentNumber?: string | null | null,
+    type?: string | null | null,
+    isDraft?: boolean | null | null,
+    exportedAt?: string | null | null,
+    attached?: boolean | null,
+    paymentFailed?: boolean | null
+  } | null | null,
+  date?: string | null,
+  contact_name?: string | null | null,
+  total?: string | null | null,
+  file?: {
+    filename?: string | null,
+    path?: string | null
+  } | null | null,
+  thumbnail?: string | null | null,
+  signature?: {
+    filename?: string | null,
+    path?: string | null
+  } | null | null,
+  scanned_at?: string | null | null,
+  seen_at?: string | null | null,
+  errors?: string[] | null,
+  draft?: {
+    description?: string | null | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

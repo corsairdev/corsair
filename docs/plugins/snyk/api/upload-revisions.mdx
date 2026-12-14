@@ -1,0 +1,241 @@
+---
+title: "Snyk API: Upload Revisions"
+sidebarTitle: "Upload Revisions"
+description: "Snyk API reference for Upload Revisions: 3 `snyk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Snyk API reference](/plugins/snyk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`uploadRevisions.create`
+
+Create an empty upload revision. An upload revision represents a collection of uploaded files. API interaction pattern: 1. Create an upload revision using the current endpoint 2. Upload and associate files with an upload revision using the `Populate an upload revision` endpoint 3. After you have uploaded all the files, seal the upload revision using the `Update an upload revision` endpoint, so that Snyk can process the files.
+
+**Risk:** `write`
+
+```ts
+await corsair.snyk.api.uploadRevisions.create({
+	org_id: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	data: {
+		type: 'upload_revision',
+		attributes: { revision_type: 'snapshot' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Org ID |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes: {
+    revision_type: snapshot
+  },
+  type: upload_revision
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    revision_type?: string | null,
+    sealed?: boolean | null
+  } | null,
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## seal
+
+`uploadRevisions.seal`
+
+Mark an upload revision as completed. Update the revision with `sealed: true` so Snyk can process the files. The revision becomes immutable when sealed and any further uploads will fail.
+
+**Risk:** `write`
+
+```ts
+await corsair.snyk.api.uploadRevisions.seal({
+	org_id: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	upload_revision_id: '7d3773f7-56a3-58dd-9434-38b0799e8315',
+	data: {
+		id: '7d3773f7-56a3-58dd-9434-38b0799e8315',
+		type: 'upload_revision',
+		attributes: { sealed: true },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Org ID |
+| `upload_revision_id` | `string` | Yes | Upload Revision ID |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes: {
+    sealed: boolean
+  },
+  id: string,
+  type: upload_revision
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    revision_type?: string | null,
+    sealed?: boolean | null
+  } | null,
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadFiles
+
+`uploadRevisions.uploadFiles`
+
+Upload files to an upload revision using `multipart/form-data` requests. Each request can contain one or more files, with each passed as individual parts. Provide the file path in the `name` parameter of the `Content-Disposition` header. Snyk ignores the `filename` parameter. Do not use carriage return, newline, or literal " characters in file paths. Inconsistent encoding across HTTP clients prevents reliable interpretation of these characters. Use Unix-style directory separators (`/`). Backslashes (`\`) are not supported as directory separators. Snyk treats them as literal characters in filepaths. You can upload up to 50 MB of files per request. The maximum size of a single file is 50MB.
+
+**Risk:** `write`
+
+```ts
+await corsair.snyk.api.uploadRevisions.uploadFiles({
+	org_id: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	upload_revision_id: '7d3773f7-56a3-58dd-9434-38b0799e8315',
+	files: [{ path: 'package.json', content: '{"name": "payments-ledger", "dependencies": {"qs": "6.5.2"}}' }, { path: 'src/ledger.js', content: 'const qs = require(\'qs\');\nmodule.exports = (q) => qs.parse(q);\n' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Org ID |
+| `upload_revision_id` | `string` | Yes | Upload Revision ID |
+| `files` | `object[]` | Yes | The files to upload, each sent as one form part named by its path. Up to 50 MB in all per call; uploading a path again replaces the earlier file. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  path: string,
+  content: string,
+  encoding?: utf8 | base64
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Snyk accepted the call; it answered with no body. |
+
+
+
+---
+

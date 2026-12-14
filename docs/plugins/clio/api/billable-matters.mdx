@@ -1,0 +1,230 @@
+---
+title: "Clio API: Billable Matters"
+sidebarTitle: "Billable Matters"
+description: "Clio API reference for Billable Matters: 2 `clio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clio API reference](/plugins/clio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`billableMatters.list`
+
+Return the data for all BillableMatters. Clio returns only `id` and `etag` unless `fields` names more: currency_code, currency_id, id, unbilled_hours, unbilled_amount, amount_in_trust, display_number, client.
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.billableMatters.list({ fields: 'currency_code,currency_id,id,unbilled_hours' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_id` | `number` | No | The unique identifier for a single Contact. The keyword `null` is not valid for this field. The list will be filtered to include only the BillableMatter records with the matching property. |
+| `custom_field_values` | `object[]` | No | Custom field filters, sent as `custom_field_values[<id>]=<op><value>` (`{ id: 105, op: ">=", value: 105.4 }`). |
+| `end_date` | `string` | No | Filter BillableMatter records to those that have matters with unbilled activities on or before this date (Expects an ISO-8601 date). |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `limit` | `number` | No | A limit on the number of BillableMatter records to be returned. Limit can range between 1 and 1000. Default: `1000`. |
+| `matter_id` | `number` | No | The unique identifier for a single Matter. The keyword `null` is not valid for this field. The list will be filtered to include only the BillableMatter records with the matching property. |
+| `originating_attorney_id` | `number` | No | The unique identifier for a single User. Use the keyword `null` to match those without a BillableMatter. The list will be filtered to include only the BillableMatter records with the matching property. |
+| `page_token` | `string` | No | A token specifying which page to return. |
+| `query` | `string` | No | Wildcard search for `display_number` or `number` or `description` matching a given string. |
+| `responsible_attorney_id` | `number` | No | The unique identifier for a single User. Use the keyword `null` to match those without a BillableMatter. The list will be filtered to include only the BillableMatter records with the matching property. |
+| `start_date` | `string` | No | Filter BillableMatter records to those that have matters with unbilled activities on or after this date (Expects an ISO-8601 date). |
+| `status` | `open \| closed \| pending` | No | Filter BillableMatter records to those having a specific matter status. |
+
+<AccordionGroup>
+<Accordion title="custom_field_values full type">
+
+```text
+{
+  id: number,
+  op?: = | < |> | <= |>=,
+  value: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | BillableMatter List Response |
+| `meta` | `object \| null` | No | Paging: follow `paging.next` (or pass its `page_token`) for the next page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  currency_code?: string | number | null,
+  currency_id?: number | string | null,
+  id?: number | string | null,
+  unbilled_hours?: number | string | null,
+  unbilled_amount?: number | string | null,
+  amount_in_trust?: number | string | null,
+  display_number?: string | number | null,
+  client?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    first_name?: string | number | null,
+    middle_name?: string | number | null,
+    last_name?: string | number | null,
+    date_of_birth?: string | number | null,
+    type?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    prefix?: string | number | null,
+    title?: string | number | null,
+    initials?: string | number | null,
+    clio_connect_email?: string | number | null,
+    locked_clio_connect_email?: boolean | null,
+    client_connect_user_id?: number | string | null,
+    primary_email_address?: string | number | null,
+    secondary_email_address?: string | number | null,
+    primary_phone_number?: string | number | null,
+    secondary_phone_number?: string | number | null,
+    ledes_client_id?: string | number | null,
+    has_clio_for_clients_permission?: boolean | null,
+    is_client?: boolean | null,
+    is_clio_for_client_user?: boolean | null,
+    is_co_counsel?: boolean | null,
+    is_bill_recipient?: boolean | null,
+    sales_tax_number?: string | number | null,
+    currency?: {
+    } | null,
+    require_utbms_codes?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  paging?: {
+    previous?: string | number | null,
+    next?: string | number | null
+  } | null,
+  records?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIds
+
+`billableMatters.listIds`
+
+Returns the unique identifiers of all BillableMatter. This data is retrieved asynchronously. Clio returns only `id` and `etag` unless `fields` names more: currency_code, currency_id, id, unbilled_hours, unbilled_amount, amount_in_trust, display_number, client.
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.billableMatters.listIds({ fields: 'currency_code,currency_id,id,unbilled_hours' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_id` | `number` | No | The unique identifier for a single Contact. The keyword `null` is not valid for this field. The list will be filtered to include only the BillableMatter records with the matching property. |
+| `custom_field_values` | `object[]` | No | Custom field filters, sent as `custom_field_values[<id>]=<op><value>` (`{ id: 105, op: ">=", value: 105.4 }`). |
+| `end_date` | `string` | No | Filter BillableMatter records to those that have matters with unbilled activities on or before this date (Expects an ISO-8601 date). |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `limit` | `number` | No | A limit on the number of BillableMatter records to be returned. Limit can range between 1 and 1000. Default: `1000`. |
+| `matter_id` | `number` | No | The unique identifier for a single Matter. The keyword `null` is not valid for this field. The list will be filtered to include only the BillableMatter records with the matching property. |
+| `originating_attorney_id` | `number` | No | The unique identifier for a single User. Use the keyword `null` to match those without a BillableMatter. The list will be filtered to include only the BillableMatter records with the matching property. |
+| `page_token` | `string` | No | A token specifying which page to return. |
+| `query` | `string` | No | Wildcard search for `display_number` or `number` or `description` matching a given string. |
+| `responsible_attorney_id` | `number` | No | The unique identifier for a single User. Use the keyword `null` to match those without a BillableMatter. The list will be filtered to include only the BillableMatter records with the matching property. |
+| `start_date` | `string` | No | Filter BillableMatter records to those that have matters with unbilled activities on or after this date (Expects an ISO-8601 date). |
+| `status` | `open \| closed \| pending` | No | Filter BillableMatter records to those having a specific matter status. |
+
+<AccordionGroup>
+<Accordion title="custom_field_values full type">
+
+```text
+{
+  id: number,
+  op?: = | < |> | <= |>=,
+  value: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  currency_code?: string | number | null,
+  currency_id?: number | string | null,
+  id?: number | string | null,
+  unbilled_hours?: number | string | null,
+  unbilled_amount?: number | string | null,
+  amount_in_trust?: number | string | null,
+  display_number?: string | number | null,
+  client?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    first_name?: string | number | null,
+    middle_name?: string | number | null,
+    last_name?: string | number | null,
+    date_of_birth?: string | number | null,
+    type?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    prefix?: string | number | null,
+    title?: string | number | null,
+    initials?: string | number | null,
+    clio_connect_email?: string | number | null,
+    locked_clio_connect_email?: boolean | null,
+    client_connect_user_id?: number | string | null,
+    primary_email_address?: string | number | null,
+    secondary_email_address?: string | number | null,
+    primary_phone_number?: string | number | null,
+    secondary_phone_number?: string | number | null,
+    ledes_client_id?: string | number | null,
+    has_clio_for_clients_permission?: boolean | null,
+    is_client?: boolean | null,
+    is_clio_for_client_user?: boolean | null,
+    is_co_counsel?: boolean | null,
+    is_bill_recipient?: boolean | null,
+    sales_tax_number?: string | number | null,
+    currency?: {
+    } | null,
+    require_utbms_codes?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

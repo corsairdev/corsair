@@ -1,0 +1,939 @@
+---
+title: "Microsoft Dataverse webhooks"
+sidebarTitle: "Webhooks"
+description: "Microsoft Dataverse incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Microsoft Dataverse plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/microsoftdataverse/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `messages`
+  - `executed` (`messages.executed`)
+- `records`
+  - `created` (`records.created`)
+  - `deleted` (`records.deleted`)
+  - `updated` (`records.updated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Messages
+
+### Executed
+
+`messages.executed`
+
+Any other message a webhook step is registered for: Assign, SetState, Associate, Disassociate, Win, Lose, QualifyLead, a custom API... `MessageName` names it. The plugin refuses a delivery whose `code` query parameter (the webhook's WebhookKey) matches none of the account's stored keys. Routed to the account whose `organization_id` matches the body's `OrganizationId`. Works with processWebhook (self-hosted); Hub delivery needs Hub support.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MessageName` | `string` | Yes | The message the step ran for: Create, Update, Delete, Assign, SetState... |
+| `PrimaryEntityName` | `string \| null` | No | The table's logical name: `contact`, `account`. |
+| `PrimaryEntityId` | `string \| null` | No | The row id. |
+| `SecondaryEntityName` | `string \| null` | No | — |
+| `OrganizationId` | `string` | Yes | The environment's organization id; the delivery is routed by it. |
+| `OrganizationName` | `string \| null` | No | — |
+| `UserId` | `string \| null` | No | — |
+| `InitiatingUserId` | `string \| null` | No | — |
+| `BusinessUnitId` | `string \| null` | No | — |
+| `CorrelationId` | `string \| null` | No | — |
+| `OperationId` | `string \| null` | No | — |
+| `OperationCreatedOn` | `string \| null` | No | — |
+| `RequestId` | `string \| null` | No | — |
+| `Depth` | `number \| null` | No | — |
+| `Mode` | `number \| null` | No | 0 synchronous, 1 asynchronous. |
+| `Stage` | `number \| null` | No | 10 pre-validation, 20 pre-operation, 40 post-operation. |
+| `IsExecutingOffline` | `boolean \| null` | No | — |
+| `IsInTransaction` | `boolean \| null` | No | — |
+| `IsOfflinePlayback` | `boolean \| null` | No | — |
+| `IsolationMode` | `number \| null` | No | — |
+| `InputParameters` | `object[] \| null` | No | The message's inputs; `Target` holds the row (its Attributes as `{ key, value }` pairs) or, for Delete, an entity reference. Dropped when the delivery is over 256 KB. |
+| `OutputParameters` | `object[] \| null` | No | — |
+| `PreEntityImages` | `object[] \| null` | No | — |
+| `PostEntityImages` | `object[] \| null` | No | — |
+| `SharedVariables` | `object[] \| null` | No | — |
+| `OwningExtension` | `object \| null` | No | — |
+| `ParentContext` | `any` | No | — |
+
+<AccordionGroup>
+<Accordion title="InputParameters full type">
+
+```text
+{
+  key: string,
+  value: any
+}[] | null
+```
+</Accordion>
+
+<Accordion title="OutputParameters full type">
+
+```text
+{
+  key: string,
+  value: any
+}[] | null
+```
+</Accordion>
+
+<Accordion title="PreEntityImages full type">
+
+```text
+{
+  key: string,
+  value: {
+    LogicalName?: string | null,
+    Id?: string | null,
+    Attributes?: {
+      key: string,
+      value: any
+    }[] | null,
+    FormattedValues?: {
+      key: string,
+      value: any
+    }[] | null
+  }
+}[] | null
+```
+</Accordion>
+
+<Accordion title="PostEntityImages full type">
+
+```text
+{
+  key: string,
+  value: {
+    LogicalName?: string | null,
+    Id?: string | null,
+    Attributes?: {
+      key: string,
+      value: any
+    }[] | null,
+    FormattedValues?: {
+      key: string,
+      value: any
+    }[] | null
+  }
+}[] | null
+```
+</Accordion>
+
+<Accordion title="SharedVariables full type">
+
+```text
+{
+  key: string,
+  value: any
+}[] | null
+```
+</Accordion>
+
+<Accordion title="OwningExtension full type">
+
+```text
+{
+  Id?: string | null,
+  LogicalName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  MessageName: string,
+  PrimaryEntityName?: string | null,
+  PrimaryEntityId?: string | null,
+  SecondaryEntityName?: string | null,
+  OrganizationId: string,
+  OrganizationName?: string | null,
+  UserId?: string | null,
+  InitiatingUserId?: string | null,
+  BusinessUnitId?: string | null,
+  CorrelationId?: string | null,
+  OperationId?: string | null,
+  OperationCreatedOn?: string | null,
+  RequestId?: string | null,
+  Depth?: number | null,
+  Mode?: number | null,
+  Stage?: number | null,
+  IsExecutingOffline?: boolean | null,
+  IsInTransaction?: boolean | null,
+  IsOfflinePlayback?: boolean | null,
+  IsolationMode?: number | null,
+  InputParameters?: {
+    key: string,
+    value: any
+  }[] | null,
+  OutputParameters?: {
+    key: string,
+    value: any
+  }[] | null,
+  PreEntityImages?: {
+    key: string,
+    value: {
+      LogicalName?: string | null,
+      Id?: string | null,
+      Attributes?: {
+        key: string,
+        value: any
+      }[] | null,
+      FormattedValues?: {
+        key: string,
+        value: any
+      }[] | null
+    }
+  }[] | null,
+  PostEntityImages?: {
+    key: string,
+    value: {
+      LogicalName?: string | null,
+      Id?: string | null,
+      Attributes?: {
+        key: string,
+        value: any
+      }[] | null,
+      FormattedValues?: {
+        key: string,
+        value: any
+      }[] | null
+    }
+  }[] | null,
+  SharedVariables?: {
+    key: string,
+    value: any
+  }[] | null,
+  OwningExtension?: {
+    Id?: string | null,
+    LogicalName?: string | null
+  } | null,
+  ParentContext?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+microsoftdataverse({
+    webhookHooks: {
+        messages: {
+            executed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Records
+
+### Created
+
+`records.created`
+
+A row was created (a webhook step on the Create message of a table). The body is the execution context: `PrimaryEntityName`, `PrimaryEntityId`, and the new row in `InputParameters` (`Target`). The plugin refuses a delivery whose `code` query parameter (the webhook's WebhookKey) matches none of the account's stored keys. Routed to the account whose `organization_id` matches the body's `OrganizationId`. Works with processWebhook (self-hosted); Hub delivery needs Hub support.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MessageName` | `string` | Yes | The message the step ran for: Create, Update, Delete, Assign, SetState... |
+| `PrimaryEntityName` | `string \| null` | No | The table's logical name: `contact`, `account`. |
+| `PrimaryEntityId` | `string \| null` | No | The row id. |
+| `SecondaryEntityName` | `string \| null` | No | — |
+| `OrganizationId` | `string` | Yes | The environment's organization id; the delivery is routed by it. |
+| `OrganizationName` | `string \| null` | No | — |
+| `UserId` | `string \| null` | No | — |
+| `InitiatingUserId` | `string \| null` | No | — |
+| `BusinessUnitId` | `string \| null` | No | — |
+| `CorrelationId` | `string \| null` | No | — |
+| `OperationId` | `string \| null` | No | — |
+| `OperationCreatedOn` | `string \| null` | No | — |
+| `RequestId` | `string \| null` | No | — |
+| `Depth` | `number \| null` | No | — |
+| `Mode` | `number \| null` | No | 0 synchronous, 1 asynchronous. |
+| `Stage` | `number \| null` | No | 10 pre-validation, 20 pre-operation, 40 post-operation. |
+| `IsExecutingOffline` | `boolean \| null` | No | — |
+| `IsInTransaction` | `boolean \| null` | No | — |
+| `IsOfflinePlayback` | `boolean \| null` | No | — |
+| `IsolationMode` | `number \| null` | No | — |
+| `InputParameters` | `object[] \| null` | No | The message's inputs; `Target` holds the row (its Attributes as `{ key, value }` pairs) or, for Delete, an entity reference. Dropped when the delivery is over 256 KB. |
+| `OutputParameters` | `object[] \| null` | No | — |
+| `PreEntityImages` | `object[] \| null` | No | — |
+| `PostEntityImages` | `object[] \| null` | No | — |
+| `SharedVariables` | `object[] \| null` | No | — |
+| `OwningExtension` | `object \| null` | No | — |
+| `ParentContext` | `any` | No | — |
+
+<AccordionGroup>
+<Accordion title="InputParameters full type">
+
+```text
+{
+  key: string,
+  value: any
+}[] | null
+```
+</Accordion>
+
+<Accordion title="OutputParameters full type">
+
+```text
+{
+  key: string,
+  value: any
+}[] | null
+```
+</Accordion>
+
+<Accordion title="PreEntityImages full type">
+
+```text
+{
+  key: string,
+  value: {
+    LogicalName?: string | null,
+    Id?: string | null,
+    Attributes?: {
+      key: string,
+      value: any
+    }[] | null,
+    FormattedValues?: {
+      key: string,
+      value: any
+    }[] | null
+  }
+}[] | null
+```
+</Accordion>
+
+<Accordion title="PostEntityImages full type">
+
+```text
+{
+  key: string,
+  value: {
+    LogicalName?: string | null,
+    Id?: string | null,
+    Attributes?: {
+      key: string,
+      value: any
+    }[] | null,
+    FormattedValues?: {
+      key: string,
+      value: any
+    }[] | null
+  }
+}[] | null
+```
+</Accordion>
+
+<Accordion title="SharedVariables full type">
+
+```text
+{
+  key: string,
+  value: any
+}[] | null
+```
+</Accordion>
+
+<Accordion title="OwningExtension full type">
+
+```text
+{
+  Id?: string | null,
+  LogicalName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  MessageName: string,
+  PrimaryEntityName?: string | null,
+  PrimaryEntityId?: string | null,
+  SecondaryEntityName?: string | null,
+  OrganizationId: string,
+  OrganizationName?: string | null,
+  UserId?: string | null,
+  InitiatingUserId?: string | null,
+  BusinessUnitId?: string | null,
+  CorrelationId?: string | null,
+  OperationId?: string | null,
+  OperationCreatedOn?: string | null,
+  RequestId?: string | null,
+  Depth?: number | null,
+  Mode?: number | null,
+  Stage?: number | null,
+  IsExecutingOffline?: boolean | null,
+  IsInTransaction?: boolean | null,
+  IsOfflinePlayback?: boolean | null,
+  IsolationMode?: number | null,
+  InputParameters?: {
+    key: string,
+    value: any
+  }[] | null,
+  OutputParameters?: {
+    key: string,
+    value: any
+  }[] | null,
+  PreEntityImages?: {
+    key: string,
+    value: {
+      LogicalName?: string | null,
+      Id?: string | null,
+      Attributes?: {
+        key: string,
+        value: any
+      }[] | null,
+      FormattedValues?: {
+        key: string,
+        value: any
+      }[] | null
+    }
+  }[] | null,
+  PostEntityImages?: {
+    key: string,
+    value: {
+      LogicalName?: string | null,
+      Id?: string | null,
+      Attributes?: {
+        key: string,
+        value: any
+      }[] | null,
+      FormattedValues?: {
+        key: string,
+        value: any
+      }[] | null
+    }
+  }[] | null,
+  SharedVariables?: {
+    key: string,
+    value: any
+  }[] | null,
+  OwningExtension?: {
+    Id?: string | null,
+    LogicalName?: string | null
+  } | null,
+  ParentContext?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+microsoftdataverse({
+    webhookHooks: {
+        records: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`records.deleted`
+
+A row was deleted (a step on Delete). `InputParameters` `Target` is a reference to the deleted row; a pre-image holds its columns when the step asked for one. The plugin refuses a delivery whose `code` query parameter (the webhook's WebhookKey) matches none of the account's stored keys. Routed to the account whose `organization_id` matches the body's `OrganizationId`. Works with processWebhook (self-hosted); Hub delivery needs Hub support.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MessageName` | `string` | Yes | The message the step ran for: Create, Update, Delete, Assign, SetState... |
+| `PrimaryEntityName` | `string \| null` | No | The table's logical name: `contact`, `account`. |
+| `PrimaryEntityId` | `string \| null` | No | The row id. |
+| `SecondaryEntityName` | `string \| null` | No | — |
+| `OrganizationId` | `string` | Yes | The environment's organization id; the delivery is routed by it. |
+| `OrganizationName` | `string \| null` | No | — |
+| `UserId` | `string \| null` | No | — |
+| `InitiatingUserId` | `string \| null` | No | — |
+| `BusinessUnitId` | `string \| null` | No | — |
+| `CorrelationId` | `string \| null` | No | — |
+| `OperationId` | `string \| null` | No | — |
+| `OperationCreatedOn` | `string \| null` | No | — |
+| `RequestId` | `string \| null` | No | — |
+| `Depth` | `number \| null` | No | — |
+| `Mode` | `number \| null` | No | 0 synchronous, 1 asynchronous. |
+| `Stage` | `number \| null` | No | 10 pre-validation, 20 pre-operation, 40 post-operation. |
+| `IsExecutingOffline` | `boolean \| null` | No | — |
+| `IsInTransaction` | `boolean \| null` | No | — |
+| `IsOfflinePlayback` | `boolean \| null` | No | — |
+| `IsolationMode` | `number \| null` | No | — |
+| `InputParameters` | `object[] \| null` | No | The message's inputs; `Target` holds the row (its Attributes as `{ key, value }` pairs) or, for Delete, an entity reference. Dropped when the delivery is over 256 KB. |
+| `OutputParameters` | `object[] \| null` | No | — |
+| `PreEntityImages` | `object[] \| null` | No | — |
+| `PostEntityImages` | `object[] \| null` | No | — |
+| `SharedVariables` | `object[] \| null` | No | — |
+| `OwningExtension` | `object \| null` | No | — |
+| `ParentContext` | `any` | No | — |
+
+<AccordionGroup>
+<Accordion title="InputParameters full type">
+
+```text
+{
+  key: string,
+  value: any
+}[] | null
+```
+</Accordion>
+
+<Accordion title="OutputParameters full type">
+
+```text
+{
+  key: string,
+  value: any
+}[] | null
+```
+</Accordion>
+
+<Accordion title="PreEntityImages full type">
+
+```text
+{
+  key: string,
+  value: {
+    LogicalName?: string | null,
+    Id?: string | null,
+    Attributes?: {
+      key: string,
+      value: any
+    }[] | null,
+    FormattedValues?: {
+      key: string,
+      value: any
+    }[] | null
+  }
+}[] | null
+```
+</Accordion>
+
+<Accordion title="PostEntityImages full type">
+
+```text
+{
+  key: string,
+  value: {
+    LogicalName?: string | null,
+    Id?: string | null,
+    Attributes?: {
+      key: string,
+      value: any
+    }[] | null,
+    FormattedValues?: {
+      key: string,
+      value: any
+    }[] | null
+  }
+}[] | null
+```
+</Accordion>
+
+<Accordion title="SharedVariables full type">
+
+```text
+{
+  key: string,
+  value: any
+}[] | null
+```
+</Accordion>
+
+<Accordion title="OwningExtension full type">
+
+```text
+{
+  Id?: string | null,
+  LogicalName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  MessageName: string,
+  PrimaryEntityName?: string | null,
+  PrimaryEntityId?: string | null,
+  SecondaryEntityName?: string | null,
+  OrganizationId: string,
+  OrganizationName?: string | null,
+  UserId?: string | null,
+  InitiatingUserId?: string | null,
+  BusinessUnitId?: string | null,
+  CorrelationId?: string | null,
+  OperationId?: string | null,
+  OperationCreatedOn?: string | null,
+  RequestId?: string | null,
+  Depth?: number | null,
+  Mode?: number | null,
+  Stage?: number | null,
+  IsExecutingOffline?: boolean | null,
+  IsInTransaction?: boolean | null,
+  IsOfflinePlayback?: boolean | null,
+  IsolationMode?: number | null,
+  InputParameters?: {
+    key: string,
+    value: any
+  }[] | null,
+  OutputParameters?: {
+    key: string,
+    value: any
+  }[] | null,
+  PreEntityImages?: {
+    key: string,
+    value: {
+      LogicalName?: string | null,
+      Id?: string | null,
+      Attributes?: {
+        key: string,
+        value: any
+      }[] | null,
+      FormattedValues?: {
+        key: string,
+        value: any
+      }[] | null
+    }
+  }[] | null,
+  PostEntityImages?: {
+    key: string,
+    value: {
+      LogicalName?: string | null,
+      Id?: string | null,
+      Attributes?: {
+        key: string,
+        value: any
+      }[] | null,
+      FormattedValues?: {
+        key: string,
+        value: any
+      }[] | null
+    }
+  }[] | null,
+  SharedVariables?: {
+    key: string,
+    value: any
+  }[] | null,
+  OwningExtension?: {
+    Id?: string | null,
+    LogicalName?: string | null
+  } | null,
+  ParentContext?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+microsoftdataverse({
+    webhookHooks: {
+        records: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`records.updated`
+
+A row was changed (a step on Update, usually with filtering columns). `InputParameters` `Target` holds the changed columns; pre and post images hold the columns the step asked for. The plugin refuses a delivery whose `code` query parameter (the webhook's WebhookKey) matches none of the account's stored keys. Routed to the account whose `organization_id` matches the body's `OrganizationId`. Works with processWebhook (self-hosted); Hub delivery needs Hub support.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MessageName` | `string` | Yes | The message the step ran for: Create, Update, Delete, Assign, SetState... |
+| `PrimaryEntityName` | `string \| null` | No | The table's logical name: `contact`, `account`. |
+| `PrimaryEntityId` | `string \| null` | No | The row id. |
+| `SecondaryEntityName` | `string \| null` | No | — |
+| `OrganizationId` | `string` | Yes | The environment's organization id; the delivery is routed by it. |
+| `OrganizationName` | `string \| null` | No | — |
+| `UserId` | `string \| null` | No | — |
+| `InitiatingUserId` | `string \| null` | No | — |
+| `BusinessUnitId` | `string \| null` | No | — |
+| `CorrelationId` | `string \| null` | No | — |
+| `OperationId` | `string \| null` | No | — |
+| `OperationCreatedOn` | `string \| null` | No | — |
+| `RequestId` | `string \| null` | No | — |
+| `Depth` | `number \| null` | No | — |
+| `Mode` | `number \| null` | No | 0 synchronous, 1 asynchronous. |
+| `Stage` | `number \| null` | No | 10 pre-validation, 20 pre-operation, 40 post-operation. |
+| `IsExecutingOffline` | `boolean \| null` | No | — |
+| `IsInTransaction` | `boolean \| null` | No | — |
+| `IsOfflinePlayback` | `boolean \| null` | No | — |
+| `IsolationMode` | `number \| null` | No | — |
+| `InputParameters` | `object[] \| null` | No | The message's inputs; `Target` holds the row (its Attributes as `{ key, value }` pairs) or, for Delete, an entity reference. Dropped when the delivery is over 256 KB. |
+| `OutputParameters` | `object[] \| null` | No | — |
+| `PreEntityImages` | `object[] \| null` | No | — |
+| `PostEntityImages` | `object[] \| null` | No | — |
+| `SharedVariables` | `object[] \| null` | No | — |
+| `OwningExtension` | `object \| null` | No | — |
+| `ParentContext` | `any` | No | — |
+
+<AccordionGroup>
+<Accordion title="InputParameters full type">
+
+```text
+{
+  key: string,
+  value: any
+}[] | null
+```
+</Accordion>
+
+<Accordion title="OutputParameters full type">
+
+```text
+{
+  key: string,
+  value: any
+}[] | null
+```
+</Accordion>
+
+<Accordion title="PreEntityImages full type">
+
+```text
+{
+  key: string,
+  value: {
+    LogicalName?: string | null,
+    Id?: string | null,
+    Attributes?: {
+      key: string,
+      value: any
+    }[] | null,
+    FormattedValues?: {
+      key: string,
+      value: any
+    }[] | null
+  }
+}[] | null
+```
+</Accordion>
+
+<Accordion title="PostEntityImages full type">
+
+```text
+{
+  key: string,
+  value: {
+    LogicalName?: string | null,
+    Id?: string | null,
+    Attributes?: {
+      key: string,
+      value: any
+    }[] | null,
+    FormattedValues?: {
+      key: string,
+      value: any
+    }[] | null
+  }
+}[] | null
+```
+</Accordion>
+
+<Accordion title="SharedVariables full type">
+
+```text
+{
+  key: string,
+  value: any
+}[] | null
+```
+</Accordion>
+
+<Accordion title="OwningExtension full type">
+
+```text
+{
+  Id?: string | null,
+  LogicalName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  MessageName: string,
+  PrimaryEntityName?: string | null,
+  PrimaryEntityId?: string | null,
+  SecondaryEntityName?: string | null,
+  OrganizationId: string,
+  OrganizationName?: string | null,
+  UserId?: string | null,
+  InitiatingUserId?: string | null,
+  BusinessUnitId?: string | null,
+  CorrelationId?: string | null,
+  OperationId?: string | null,
+  OperationCreatedOn?: string | null,
+  RequestId?: string | null,
+  Depth?: number | null,
+  Mode?: number | null,
+  Stage?: number | null,
+  IsExecutingOffline?: boolean | null,
+  IsInTransaction?: boolean | null,
+  IsOfflinePlayback?: boolean | null,
+  IsolationMode?: number | null,
+  InputParameters?: {
+    key: string,
+    value: any
+  }[] | null,
+  OutputParameters?: {
+    key: string,
+    value: any
+  }[] | null,
+  PreEntityImages?: {
+    key: string,
+    value: {
+      LogicalName?: string | null,
+      Id?: string | null,
+      Attributes?: {
+        key: string,
+        value: any
+      }[] | null,
+      FormattedValues?: {
+        key: string,
+        value: any
+      }[] | null
+    }
+  }[] | null,
+  PostEntityImages?: {
+    key: string,
+    value: {
+      LogicalName?: string | null,
+      Id?: string | null,
+      Attributes?: {
+        key: string,
+        value: any
+      }[] | null,
+      FormattedValues?: {
+        key: string,
+        value: any
+      }[] | null
+    }
+  }[] | null,
+  SharedVariables?: {
+    key: string,
+    value: any
+  }[] | null,
+  OwningExtension?: {
+    Id?: string | null,
+    LogicalName?: string | null
+  } | null,
+  ParentContext?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+microsoftdataverse({
+    webhookHooks: {
+        records: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

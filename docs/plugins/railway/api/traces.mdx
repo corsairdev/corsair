@@ -1,0 +1,163 @@
+---
+title: "Railway API: Traces"
+sidebarTitle: "Traces"
+description: "Railway API reference for Traces: 3 `railway.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Railway API reference](/plugins/railway/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`traces.get`
+
+The spans of one trace, oldest first. Only spans belonging to the environment are returned
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.traces.get({ traceId: '4bf92f3577b34da6a3ce929d0e0e4736', environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+| `maxSpans` | `number` | No | Spans returned (defaults 1000, max 2000) |
+| `traceId` | `string` | Yes | W3C trace id, 32 hex characters |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  component?: string | null,
+  deploymentId?: string | null,
+  deploymentInstanceId?: string | null,
+  durationMs?: number | null,
+  events?: {
+    attributes?: any | null,
+    name?: string | null,
+    timestamp?: string | null
+  }[] | null,
+  kind?: string | null,
+  links?: {
+    spanId?: string | null,
+    traceId?: string | null
+  }[] | null,
+  name?: string | null,
+  parentSpanId?: string | null,
+  resourceAttributes?: any | null,
+  serviceId?: string | null,
+  serviceName?: string | null,
+  spanAttributes?: any | null,
+  spanId?: string | null,
+  startedAt?: string | null,
+  statusCode?: string | null,
+  statusMessage?: string | null,
+  traceId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`traces.list`
+
+Traces of an environment with at least one span matching the filter, newest first
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.traces.list({ environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endDate` | `string` | No | Latest span start to consider (ISO); defaults to now |
+| `environmentId` | `string` | Yes | — |
+| `filter` | `string` | No | Filter expression over spans, e.g. @status:error @component:edge @duration:&gt;500 @http.route:/api/users. Built-in fields: trace, span, name, serviceName, service, deployment, replica, component, kind, status, duration (ms). Any other @key looks the key up in the span and resource attributes; free text matches the span name. Prefix a term with - to exclude it. |
+| `limit` | `number` | No | Traces returned (defaults 100, max 500) |
+| `serviceId` | `string` | No | Only traces with a span from this Railway service (optional) |
+| `startDate` | `string` | No | Oldest span start to consider (ISO). Clamped to the project's retention; defaults to one hour ago |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  durationMs?: number | null,
+  errorCount?: number | null,
+  hasEdge?: boolean | null,
+  rootComponent?: string | null,
+  rootServerAddress?: string | null,
+  rootServiceId?: string | null,
+  rootServiceName?: string | null,
+  rootSpanName?: string | null,
+  rootUrlPath?: string | null,
+  serviceName?: string | null,
+  spanCount?: number | null,
+  startedAt?: string | null,
+  traceId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## status
+
+`traces.status`
+
+Span activity per service of an environment within retention; a service absent from the list has produced no spans at all
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.traces.status({ environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  lastEdgeSpanAt?: string | null,
+  lastServiceSpanAt?: string | null,
+  serviceId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

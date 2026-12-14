@@ -1,0 +1,57 @@
+---
+title: "Bland AI API: Agent Onboarding"
+sidebarTitle: "Agent Onboarding"
+description: "Bland AI API reference for Agent Onboarding: 1 `blandai.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approve
+
+`agentOnboarding.approve`
+
+Claim a device-authorization code after the owner signs up in the browser. Called by the Bland dashboard, not by the bot.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.agentOnboarding.approve({ user_code: 'BLND-4821' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_code` | `string` | Yes | The short code shown to the owner by `/v1/agent/onboarding/start`. |
+| `skip_plan` | `boolean` | No | Pass `true` to connect the bot without an Agent Phone Plan, on the org's free credits. Strictly a boolean; `"true"` as a string is rejected. Without it, an org that has no active plan gets `402 PLAN_REQUIRED`. An org that already has an active plan ignores `skip_plan` entirely: the plan payload is returned as usual, including the `PLAN_NUMBER_PENDING` wait while its number is provisioned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Confirmation that the code was claimed for this org. |
+| `errors` | `any[] \| null \| null` | No | `null` on success. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null,
+  org_id?: string | null,
+  phone_number?: string | null | null,
+  client_name?: string | null,
+  key_prefix?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,215 @@
+---
+title: "Finnhub API: Global Filings"
+sidebarTitle: "Global Filings"
+description: "Finnhub API reference for Global Filings: 4 `finnhub.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Finnhub API reference](/plugins/finnhub/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`globalFilings.download`
+
+Download Filings. Download filings using document ids. Some datasets require a paid plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.finnhub.api.globalFilings.download({ documentId: '76a87562f08df43a653d00bed73f467be4a6b045ffe72abd20ddc66f2c471f9c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string` | Yes | Document's id. Note that this is different from filingId as 1 filing can contain multiple documents. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getFilter
+
+`globalFilings.getFilter`
+
+Search Filter. Get available values for each filter in search body. Some datasets require a paid plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.finnhub.api.globalFilings.getFilter({ field: 'countries' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field` | `string` | Yes | Field to get available filters. Available filters are "countries", "exchanges", "exhibits", "forms", "gics", "naics", "caps", "acts", and "sort". |
+| `source` | `string` | No | Get available forms for each source. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`globalFilings.search`
+
+Global Filings Search. Search for best-matched filings across global companies' filings, transcripts and press releases. Some datasets require a paid plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.finnhub.api.globalFilings.search({ query: 'operating income', sources: 'SEC', page: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Search query |
+| `isins` | `string` | No | List of isin to search, comma separated (Max: 50). |
+| `cusips` | `string` | No | List of cusip to search, comma separated (Max: 50). |
+| `ciks` | `string` | No | List of SEC Center Index Key to search, comma separated (Max: 50). |
+| `sedarIds` | `string` | No | List of SEDAR issuer number to search, comma separated (Max: 50). |
+| `chIds` | `string` | No | List of Companies House number to search, comma separated (Max: 50). |
+| `symbols` | `string` | No | List of symbols to search, comma separated (Max: 50). |
+| `sedols` | `string` | No | List of sedols to search, comma separated (Max: 50). |
+| `sources` | `string` | No | List of sources to search, comma separated (Max: 50). Look at &lt;code&gt;/filter&lt;/code&gt; endpoint to see all available values. |
+| `forms` | `string` | No | List of forms to search, comma separated (Max: 50). Look at &lt;code&gt;/filter&lt;/code&gt; endpoint to see all available values. |
+| `gics` | `string` | No | List of gics to search, comma separated (Max: 50). Look at &lt;code&gt;/filter&lt;/code&gt; endpoint to see all available values. |
+| `naics` | `string` | No | List of sources to search, comma separated (Max: 50). Look at &lt;code&gt;/filter&lt;/code&gt; endpoint to see all available values. |
+| `exhibits` | `string` | No | List of exhibits to search, comma separated (Max: 50). Look at &lt;code&gt;/filter&lt;/code&gt; endpoint to see all available values. |
+| `exchanges` | `string` | No | List of exchanges to search, comma separated (Max: 50). Look at &lt;code&gt;/filter&lt;/code&gt; endpoint to see all available values. |
+| `countries` | `string` | No | List of sources to search, comma separated (Max: 50). Look at &lt;code&gt;/filter&lt;/code&gt; endpoint to see all available values. |
+| `acts` | `string` | No | List of SEC's exchanges act to search, comma separated. Look at &lt;code&gt;/filter&lt;/code&gt; endpoint to see all available values. |
+| `caps` | `string` | No | List of market capitalization to search, comma separated. Look at &lt;code&gt;/filter&lt;/code&gt; endpoint to see all available values. |
+| `fromDate` | `string` | No | Search from date in format: YYYY-MM-DD, default from the last 2 years |
+| `toDate` | `string` | No | Search to date in format: YYYY-MM-DD, default to today |
+| `page` | `string` | No | Use for pagination, default to page 1 |
+| `sort` | `string` | No | Sort result by, default: sortMostRecent. Look at &lt;code&gt;/filter&lt;/code&gt; endpoint to see all available values. |
+| `highlighted` | `boolean` | No | Enable highlight in returned filings. If enabled, only return 10 results each time |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Total filing matched your search criteria. |
+| `took` | `number \| null` | No | Time took to execute your search query on our server, value in ms. |
+| `page` | `number \| null` | No | Current search page |
+| `filings` | `object[] \| null` | No | Filing match your search criteria. |
+
+<AccordionGroup>
+<Accordion title="filings full type">
+
+```text
+{
+  filingId?: string | null,
+  title?: string | null,
+  filerId?: string | null,
+  symbol?: any | null,
+  name?: string | null,
+  acceptanceDate?: string | null,
+  filedDate?: string | null,
+  reportDate?: string | null,
+  form?: string | null,
+  amend?: boolean | null,
+  source?: string | null,
+  pageCount?: number | null,
+  documentCount?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchInFiling
+
+`globalFilings.searchInFiling`
+
+Search In Filing. Get a list of excerpts and highlight positions within a document using your query. Some datasets require a paid plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.finnhub.api.globalFilings.searchInFiling({ query: 'covid', filingId: 'AAPL_1113753' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Search query |
+| `filingId` | `string` | Yes | Filing Id to search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filingId` | `string \| null` | No | Filing Id in Alpharesearch platform |
+| `title` | `string \| null` | No | Filing title |
+| `filerId` | `string \| null` | No | Id of the entity submitted the filing |
+| `symbol` | `any \| null` | No | List of symbol associate with this filing |
+| `name` | `string \| null` | No | Filer name |
+| `acceptanceDate` | `string \| null` | No | Date the filing is submitted. |
+| `filedDate` | `string \| null` | No | Date the filing is make available to the public |
+| `reportDate` | `string \| null` | No | Date as which the filing is reported |
+| `form` | `string \| null` | No | Filing Form |
+| `amend` | `boolean \| null` | No | Amendment |
+| `source` | `string \| null` | No | Filing Source |
+| `pageCount` | `number \| null` | No | Estimate number of page when printing |
+| `documentCount` | `number \| null` | No | Number of document in this filing |
+| `documents` | `object[] \| null` | No | Document for this filing. |
+
+<AccordionGroup>
+<Accordion title="documents full type">
+
+```text
+{
+  documentId?: string | null,
+  title?: string | null,
+  hits?: string | null,
+  url?: string | null,
+  format?: string | null,
+  excerpts?: {
+    content?: string | null,
+    snippetId?: string | null,
+    startOffset?: string | null,
+    endOffset?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

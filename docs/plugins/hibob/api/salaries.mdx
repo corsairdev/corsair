@@ -1,0 +1,286 @@
+---
+title: "HiBob API: Salaries"
+sidebarTitle: "Salaries"
+description: "HiBob API reference for Salaries: 4 `hibob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`salaries.create`
+
+Creates a new salary entry for a given employee
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hibob.api.salaries.create({ id: '1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Employee backend-id. |
+| `canBeDeleted` | `boolean` | No | internal flag |
+| `workChangeType` | `string` | No | The type of the change that was performed for this work entry. This will contain the ID of the value from the Change Type list. |
+| `change` | `object` | No | Details of the last change and the ID of the user who updated this entry |
+| `payFrequency` | `string` | No | Represents the frequency the salary is paid. This can be one of: Monthly, Semi Monthly, Weekly, or Bi-Weekly. |
+| `creationDate` | `string` | No | The date this entry was created. |
+| `isCurrent` | `boolean` | No | Is 'true' when this is the effective entry which is currently active. |
+| `modificationDate` | `string` | No | The date this entry was modified. |
+| `endEffectiveDate` | `string` | No | For entries that are not active - this is the date this entry became not effective. |
+| `activeEffectiveDate` | `string` | No | The active effective date for this entry. |
+| `customColumns` | `object` | No | If the table has custom columns, they will appear here. |
+| `base` | `object` | No | — |
+| `payPeriod` | `string` | No | Represents the period for this salary entry. This can be one of: Annual, Hourly, Daily, Weekly, Monthly. |
+| `effectiveDate` | `string` | No | The date this entry becomes effective. This is a mandatory field for a work entry. |
+
+<AccordionGroup>
+<Accordion title="change full type">
+
+```text
+{
+  reason?: string,
+  changedBy?: string,
+  changedById?: string
+}
+```
+</Accordion>
+
+<Accordion title="customColumns full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="base full type">
+
+```text
+{
+  value: number,
+  currency: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+
+## delete
+
+`salaries.delete`
+
+Deletes a salary entry from the employee's list
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hibob.api.salaries.delete({ id: '1001', entry_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Employee ID. |
+| `entry_id` | `number` | Yes | The entry ID to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`salaries.list`
+
+Returns a list of historical salary entries from the salary table in the payroll section for an employee.&lt;br /&gt; &lt;br /&gt; **&lt;b&gt;Required permissions&lt;/b&gt;** &lt;br /&gt; In order to access the payroll history, the service user making the call must have the following permissions: &lt;br /&gt; **For all the salary table entries**: People's Data &gt; People's fields &gt; Salary (Table) &gt; View history, and View on the table or required columns. &lt;br /&gt; **For the current effective salary entry only**: People's Data &gt; People's fields &gt; Salary (Table) &gt; View. &lt;br /&gt; **For the employee**: People's Data &gt; Access data for &gt; Make sure the employee is in the list.
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.salaries.list({ id: '1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Employee backend-id. |
+| `includeArchived` | `boolean` | No | By default (false), archived columns are excluded from the response. When set to true, archived columns are included. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `object[] \| null` | No | — |
+| `restricted_columns` | `object \| null` | No | Indicates which columns were filtered from the response due to field-level permissions. This object is only present when the service user has partial column permissions. To learn more, see &lt;a href="https://apidocs.hibob.com/docs/employee-data-api-field-level-permissions#detecting-restricted-columns-in-api-responses" target="_blank"&gt;Field level permissions&lt;/a&gt;. |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+  canBeDeleted?: boolean | null,
+  workChangeType?: string | null,
+  change?: {
+    reason?: string | null,
+    changedBy?: string | null,
+    changedById?: string | null
+  } | null,
+  payFrequency?: string | null,
+  creationDate?: string | null,
+  isCurrent?: boolean | null,
+  modificationDate?: string | null,
+  id?: number | null,
+  endEffectiveDate?: string | null,
+  activeEffectiveDate?: string | null,
+  customColumns?: {
+  } | null,
+  base?: {
+    value?: number | null,
+    currency?: string | null
+  } | null,
+  payPeriod?: string | null,
+  effectiveDate?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="restricted_columns full type">
+
+```text
+{
+  no_view_permission?: string[] | null,
+  no_view_history_permission?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForEmployees
+
+`salaries.listForEmployees`
+
+Returns a list of historical salary entries from the payroll table for all employees or a specific list of employees.&lt;br /&gt; &lt;br /&gt; **&lt;b&gt;Required permissions&lt;/b&gt;** &lt;br /&gt; In order to access the payroll history of each requested employee, the service user making the call must have the following permissions: &lt;br /&gt; **For all the salary table entries**: People's Data &gt; People's fields &gt; Salary (Table) &gt; View history, and View on the table or required columns. &lt;br /&gt; **For the current effective salary entry only**: People's Data &gt; People's fields &gt; Salary (Table) &gt; View. &lt;br /&gt; **For the employees**: People's Data &gt; Access data for &gt; Make sure the employees are in the list. Employees that are not listed and were specifically requested will be listed under `errors` in the response. &lt;br /&gt; **&lt;b&gt;Pagination&lt;/b&gt;** &lt;br /&gt; This endpoint uses cursor-based pagination to handle large number of table entries. To learn more, see &lt;a href="https://apidocs.hibob.com/docs/pagination" target=”_blank”&gt;Pagina
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.salaries.listForEmployees({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Specifies the number of table entries to include on each page of the results. |
+| `cursor` | `string` | No | A marker representing the first item on the next page to read. Make sure to URL encode this value before you send it as a query parameter. To learn more, see &lt;a href="https://apidocs.hibob.com/docs/pagination" target=”_blank”&gt;Pagination in Bob's API&lt;/a&gt;. |
+| `employeeIds` | `string` | No | Comma separated list of employee ids. Maximum employees per request: 200. If this parameter is not passed, the API will return history records for all the employees for which the service user has the permission for. |
+| `includeArchived` | `boolean` | No | By default (false), archived columns are excluded from the response. When set to true, archived columns are included. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `response_metadata` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  employeeId?: string | null,
+  values?: {
+    values?: {
+      canBeDeleted?: boolean | null,
+      workChangeType?: string | null,
+      change?: {
+        reason?: string | null,
+        changedBy?: string | null,
+        changedById?: string | null
+      } | null,
+      payFrequency?: string | null,
+      creationDate?: string | null,
+      isCurrent?: boolean | null,
+      modificationDate?: string | null,
+      id?: number | null,
+      endEffectiveDate?: string | null,
+      activeEffectiveDate?: string | null,
+      customColumns?: {
+      } | null,
+      base?: {
+        value?: number | null,
+        currency?: string | null
+      } | null,
+      payPeriod?: string | null,
+      effectiveDate?: string | null
+    }[] | null,
+    restricted_columns?: {
+      no_view_permission?: string[] | null,
+      no_view_history_permission?: string[] | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  employeeId?: {
+    error?: string | null,
+    message?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

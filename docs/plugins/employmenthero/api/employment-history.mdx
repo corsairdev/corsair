@@ -1,0 +1,227 @@
+---
+title: "Employment Hero API: Employment History"
+sidebarTitle: "Employment History"
+description: "Employment Hero API reference for Employment History: 4 `employmenthero.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Employment Hero API reference](/plugins/employmenthero/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`employmentHistory.create`
+
+Employment Histories.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.employmentHistory.create({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	employee_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	title: 'Grad Developer',
+	start_date: '2025-03-01',
+	end_date: '2026-08-09',
+	employment_type: 'Full-time',
+	contract_type: 'Fixed term',
+	industry_standard_job_title: 'Software Engineer',
+	reason_for_change: 'Promotion',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `employee_id` | `string` | Yes | The ID of the employee. |
+| `title` | `string` | Yes | The job title of the employee for this entry. |
+| `start_date` | `string` | Yes | The start date in YYYY-MM-DD format. |
+| `end_date` | `string` | No | The end date in YYYY-MM-DD format. Required when contract_type is Fixed term or Maximum term. |
+| `employment_type` | `string` | No | The employment type. Valid values depend on the employee's work country and organisation. Common values: `Full-time`, `Part-time`, `Casual`. |
+| `contract_type` | `Fixed term \| Permanent \| Casual \| Zero hours/casual \| Maximum term` | No | The contract type. Maximum term is available only for Australian organisations with maximum term management enabled. Zero hours/casual is available only for UK organisations and requires the Casual employment type. |
+| `termination_conditions` | `string` | No | Free text recorded when contract_type is Maximum term. Ignored for other contract types. Maximum 1000 characters. |
+| `industry_standard_job_title` | `string` | No | The industry standard job title. |
+| `reason_for_change` | `New hire - external appointment \| Rehire - external appointment \| Role change - internal appointment \| Promotion \| Secondment/temporary role change` | No | The reason for the change. Saved only for Australian organisations with WGEA fields enabled; ignored otherwise. |
+| `retain_certifications` | `boolean` | No | Retain job-title-based certifications when the title changes. Ignored unless certification job title assignment is enabled for the organisation. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`employmentHistory.delete`
+
+Delete employment history.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.employmenthero.api.employmentHistory.delete({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', employee_id: 'ba967883-a3db-44a0-b807-bfac746599f7', id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `employee_id` | `string` | Yes | The ID of the employee. |
+| `id` | `string` | Yes | The ID of the employment history entry to delete. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`employmentHistory.list`
+
+Employment Histories. Use page_index and item_per_page to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.employmentHistory.list({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', employee_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation to retrieve |
+| `employee_id` | `string` | Yes | The ID of the employee to retrieve |
+| `page_index` | `number` | No | Current page index |
+| `item_per_page` | `number` | No | Number of items per page |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    items?: {
+      id?: string | null,
+      title?: string | null,
+      start_date?: string | null,
+      end_date?: string | null,
+      employment_type?: string | null,
+      contract_type?: string | null,
+      industry_standard_job_title?: string | null,
+      reason_for_change?: string | null | null
+    }[] | null,
+    page_index?: any | null,
+    item_per_page?: any | null,
+    total_items?: number | null,
+    total_pages?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`employmentHistory.update`
+
+Update employment history.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.employmentHistory.update({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	employee_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	title: 'Senior Grad Developer',
+	reason_for_change: 'Promotion',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `employee_id` | `string` | Yes | The ID of the employee. |
+| `id` | `string` | Yes | The ID of the employment history entry to update. |
+| `title` | `string` | No | The job title of the employee for this entry. |
+| `start_date` | `string` | No | The start date in YYYY-MM-DD format. |
+| `end_date` | `string` | No | The end date in YYYY-MM-DD format. Required when contract_type is sent as Fixed term or Maximum term. |
+| `employment_type` | `string` | No | The employment type. Valid values depend on the employee's work country and organisation. Common values: `Full-time`, `Part-time`, `Casual`. |
+| `contract_type` | `Fixed term \| Permanent \| Casual \| Zero hours/casual \| Maximum term` | No | The contract type. Maximum term is available only for Australian organisations with maximum term management enabled. Zero hours/casual is available only for UK organisations and requires the Casual employment type. |
+| `termination_conditions` | `string` | No | Free text recorded when contract_type is Maximum term. Ignored for other contract types. Maximum 1000 characters. |
+| `industry_standard_job_title` | `string` | No | The industry standard job title. |
+| `reason_for_change` | `New hire - external appointment \| Rehire - external appointment \| Role change - internal appointment \| Promotion \| Secondment/temporary role change` | No | The reason for the change. Saved only for Australian organisations with WGEA fields enabled; ignored otherwise. |
+| `retain_certifications` | `boolean` | No | Retain job-title-based certifications when the title changes. Ignored unless certification job title assignment is enabled for the organisation. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

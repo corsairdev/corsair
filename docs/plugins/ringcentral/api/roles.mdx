@@ -1,0 +1,978 @@
+---
+title: "RingCentral API: Roles"
+sidebarTitle: "Roles"
+description: "RingCentral API reference for Roles: 15 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assignDefaultToUser
+
+`roles.assignDefaultToUser`
+
+Assign Default Role. Assigns the default role to the currently logged-in user extension. It replaces the user's roles with the default role. App permission: RoleManagement. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.roles.assignDefaultToUser({ accountId: '~', extensionId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | — |
+| `records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  uri?: string | null,
+  id?: string | null,
+  autoAssigned?: boolean | null,
+  displayName?: string | null,
+  siteCompatible?: boolean | null,
+  siteRestricted?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## assignMany
+
+`roles.assignMany`
+
+Assign Multiple User Roles. Assigns multiple user roles. It grants or removes the role's permissions for the users. App permission: RoleManagement. Rate limit group: Heavy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.roles.assignMany({
+	accountId: '~',
+	roleId: '1500',
+	siteRestricted: true,
+	addedExtensionIds: ['62264425016'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `roleId` | `string` | Yes | Internal identifier of a role |
+| `siteRestricted` | `boolean` | No | — |
+| `siteCompatible` | `boolean` | No | — |
+| `uri` | `string` | No | — |
+| `addedExtensionIds` | `string[]` | No | — |
+| `removedExtensionIds` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`roles.create`
+
+Create Custom Role. Creates a custom user role. Roles grant permissions to the users they are assigned to. App permission: RoleManagement. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.roles.create({ accountId: '~', displayName: 'Billing reviewer', description: 'Reads call logs and invoices' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `id` | `string` | No | Internal identifier of a role |
+| `displayName` | `string` | No | Dispayed name of a role |
+| `description` | `string` | No | Role description |
+| `siteCompatible` | `boolean` | No | Site compatibility of a user role |
+| `custom` | `boolean` | No | Specifies if a user role is custom |
+| `scope` | `Account \| AllExtensions \| Federation \| Group \| NonUserExtensions \| RoleBased \| Self \| UserExtensions` | No | Specifies resource for permission |
+| `hidden` | `boolean` | No | — |
+| `lastUpdated` | `string` | No | — |
+| `permissions` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  uri?: string,
+  id?: string,
+  siteCompatible?: Compatible | Incompatible | Independent,
+  readOnly?: boolean,
+  assignable?: boolean,
+  permissionsCapabilities?: {
+    enabled?: boolean,
+    manageEnabled?: boolean,
+    grantEnabled?: boolean
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## delete
+
+`roles.delete`
+
+Delete Custom Role. Deletes a custom user role by ID. App permission: RoleManagement. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.roles.delete({ roleId: '1500', accountId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `string` | Yes | Internal identifier of a role |
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `validateOnly` | `boolean` | No | Specifies that role should be validated prior to deletion, whether it can be deleted or not |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`roles.get`
+
+Get User Role. Returns a user role assigned to the current account. App permission: ReadAccounts. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.roles.get({ roleId: '1500', accountId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `string` | Yes | Internal identifier of a role |
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `advancedPermissions` | `boolean` | No | Specifies whether to return advanced permissions capabilities within `permissionsCapabilities` resource. The default value is false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Link to a role resource |
+| `id` | `string \| null` | No | Internal identifier of a role |
+| `displayName` | `string \| null` | No | Dispayed name of a role |
+| `description` | `string \| null` | No | Role description |
+| `siteCompatible` | `boolean \| null` | No | Site compatibility of a user role |
+| `custom` | `boolean \| null` | No | Specifies if a user role is custom |
+| `scope` | `string \| null` | No | Specifies resource for permission |
+| `hidden` | `boolean \| null` | No | — |
+| `lastUpdated` | `string \| null` | No | — |
+| `permissions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  uri?: string | null,
+  id?: string | null,
+  siteCompatible?: string | null,
+  readOnly?: boolean | null,
+  assignable?: boolean | null,
+  permissionsCapabilities?: {
+    enabled?: boolean | null,
+    manageEnabled?: boolean | null,
+    grantEnabled?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDefault
+
+`roles.getDefault`
+
+Get Default User Role. Returns the default user role of the current account. App permission: RoleManagement. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.roles.getDefault({ accountId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Link to a default role resource |
+| `id` | `string \| null` | No | Internal identifier of a default role |
+| `displayName` | `string \| null` | No | Custom name of a default role |
+
+
+
+---
+
+## getStandard
+
+`roles.getStandard`
+
+Get Standard User Role. Returns a standard user role by ID. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.roles.getStandard({ roleId: '1500' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `string` | Yes | Internal identifier of a role |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Link to a role resource |
+| `id` | `string \| null` | No | Internal identifier of a role |
+| `displayName` | `string \| null` | No | Dispayed name of a role |
+| `description` | `string \| null` | No | Role description |
+| `siteCompatible` | `boolean \| null` | No | Site compatibility of a user role |
+| `custom` | `boolean \| null` | No | Specifies if a user role is custom |
+| `scope` | `string \| null` | No | Specifies resource for permission |
+| `hidden` | `boolean \| null` | No | — |
+| `lastUpdated` | `string \| null` | No | — |
+| `permissions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  uri?: string | null,
+  id?: string | null,
+  siteCompatible?: string | null,
+  readOnly?: boolean | null,
+  assignable?: boolean | null,
+  permissionsCapabilities?: {
+    enabled?: boolean | null,
+    manageEnabled?: boolean | null,
+    grantEnabled?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`roles.list`
+
+List Company User Roles. Returns a list of account user roles. App permission: ReadAccounts. Rate limit group: Medium.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.roles.list({ accountId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom` | `boolean` | No | Specifies whether to return custom roles or predefined roles only. If not specified, all roles are returned |
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `page` | `number` | No | The result set page number (1-indexed) to return |
+| `perPage` | `number` | No | The number of items per page. If provided value in the request is greater than a maximum, the maximum value is applied |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | — |
+| `records` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+| `navigation` | `object \| null` | No | Links to other pages of the current result set |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  uri?: string | null,
+  id?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  siteCompatible?: boolean | null,
+  custom?: boolean | null,
+  scope?: string | null,
+  hidden?: boolean | null,
+  lastUpdated?: string | null,
+  permissions?: {
+    uri?: string | null,
+    id?: string | null,
+    siteCompatible?: string | null,
+    readOnly?: boolean | null,
+    assignable?: boolean | null,
+    permissionsCapabilities?: {
+      enabled?: boolean | null,
+      manageEnabled?: boolean | null,
+      grantEnabled?: boolean | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | null,
+  page?: number | null,
+  pageStart?: number | null,
+  pageEnd?: number | null,
+  totalPages?: number | null,
+  totalElements?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="navigation full type">
+
+```text
+{
+  firstPage?: {
+    uri?: string | null
+  } | null,
+  nextPage?: {
+    uri?: string | null
+  } | null,
+  previousPage?: {
+    uri?: string | null
+  } | null,
+  lastPage?: {
+    uri?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAssignable
+
+`roles.listAssignable`
+
+List Assignable Roles. Returns a list of roles which can be assigned to a given extension. App permission: RoleManagement. Rate limit group: Medium.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.roles.listAssignable({ accountId: '~', extensionId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `page` | `number` | No | The result set page number (1-indexed) to return |
+| `perPage` | `number` | No | The number of items per page. If provided value in the request is greater than a maximum, the maximum value is applied |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | — |
+| `records` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+| `navigation` | `object \| null` | No | Links to other pages of the current result set |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  uri?: string | null,
+  id?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  siteCompatible?: boolean | null,
+  custom?: boolean | null,
+  scope?: string | null,
+  hidden?: boolean | null,
+  lastUpdated?: string | null,
+  permissions?: {
+    uri?: string | null,
+    id?: string | null,
+    siteCompatible?: string | null,
+    readOnly?: boolean | null,
+    assignable?: boolean | null,
+    permissionsCapabilities?: {
+      enabled?: boolean | null,
+      manageEnabled?: boolean | null,
+      grantEnabled?: boolean | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | null,
+  page?: number | null,
+  pageStart?: number | null,
+  pageEnd?: number | null,
+  totalPages?: number | null,
+  totalElements?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="navigation full type">
+
+```text
+{
+  firstPage?: {
+    uri?: string | null
+  } | null,
+  nextPage?: {
+    uri?: string | null
+  } | null,
+  previousPage?: {
+    uri?: string | null
+  } | null,
+  lastPage?: {
+    uri?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAssigned
+
+`roles.listAssigned`
+
+List Company Assigned Roles. Returns a list of roles assigned to the current account. App permission: ReadAccounts. Rate limit group: Medium.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.roles.listAssigned({ accountId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `showHidden` | `boolean` | No | Specifies if hidden roles are shown or not |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | — |
+| `records` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+| `navigation` | `object \| null` | No | Links to other pages of the current result set |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  uri?: string | null,
+  extensionId?: string | null,
+  roles?: {
+    uri?: string | null,
+    id?: string | null,
+    autoAssigned?: boolean | null,
+    displayName?: string | null,
+    siteCompatible?: boolean | null,
+    siteRestricted?: boolean | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | null,
+  page?: number | null,
+  pageStart?: number | null,
+  pageEnd?: number | null,
+  totalPages?: number | null,
+  totalElements?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="navigation full type">
+
+```text
+{
+  firstPage?: {
+    uri?: string | null
+  } | null,
+  nextPage?: {
+    uri?: string | null
+  } | null,
+  previousPage?: {
+    uri?: string | null
+  } | null,
+  lastPage?: {
+    uri?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForUser
+
+`roles.listForUser`
+
+List User Assigned Roles. Returns a list of roles assigned to the current extension. App permission: ReadAccounts. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.roles.listForUser({ accountId: '~', extensionId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `showHidden` | `boolean` | No | Specifies if hidden roles are shown or not |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | — |
+| `records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  uri?: string | null,
+  id?: string | null,
+  autoAssigned?: boolean | null,
+  displayName?: string | null,
+  siteCompatible?: boolean | null,
+  siteRestricted?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStandard
+
+`roles.listStandard`
+
+List Standard User Roles. Returns a list of standard user roles. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.roles.listStandard({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `servicePlanId` | `string` | No | Internal identifier of a service plan. |
+| `page` | `number` | No | The result set page number (1-indexed) to return |
+| `perPage` | `number` | No | The number of items per page. If provided value in the request is greater than a maximum, the maximum value is applied |
+| `advancedPermissions` | `boolean` | No | Specifies whether to return advanced permissions capabilities within `permissionsCapabilities` resource. The default value is false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | — |
+| `records` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+| `navigation` | `object \| null` | No | Links to other pages of the current result set |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  uri?: string | null,
+  id?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  siteCompatible?: boolean | null,
+  custom?: boolean | null,
+  scope?: string | null,
+  hidden?: boolean | null,
+  lastUpdated?: string | null,
+  permissions?: {
+    uri?: string | null,
+    id?: string | null,
+    siteCompatible?: string | null,
+    readOnly?: boolean | null,
+    assignable?: boolean | null,
+    permissionsCapabilities?: {
+      enabled?: boolean | null,
+      manageEnabled?: boolean | null,
+      grantEnabled?: boolean | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | null,
+  page?: number | null,
+  pageStart?: number | null,
+  pageEnd?: number | null,
+  totalPages?: number | null,
+  totalElements?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="navigation full type">
+
+```text
+{
+  firstPage?: {
+    uri?: string | null
+  } | null,
+  nextPage?: {
+    uri?: string | null
+  } | null,
+  previousPage?: {
+    uri?: string | null
+  } | null,
+  lastPage?: {
+    uri?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setDefault
+
+`roles.setDefault`
+
+Set Default User Role. Updates the account default user role. New users get the default role's permissions. App permission: RoleManagement. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.roles.setDefault({ accountId: '~', id: '1500' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `id` | `string` | No | Internal identifier of a user role to be set as default |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Link to a default role resource |
+| `id` | `string \| null` | No | Internal identifier of a default role |
+| `displayName` | `string \| null` | No | Custom name of a default role |
+
+
+
+---
+
+## update
+
+`roles.update`
+
+Update User Role. Updates a user role assigned to the current account by ID. It changes the permissions of every user with the role. App permission: RoleManagement. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.roles.update({
+	roleId: '1500',
+	accountId: '~',
+	displayName: 'Billing reviewer',
+	description: 'Reads call logs, invoices and usage',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `string` | Yes | Internal identifier of a role |
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `id` | `string` | No | Internal identifier of a role |
+| `displayName` | `string` | No | Dispayed name of a role |
+| `description` | `string` | No | Role description |
+| `siteCompatible` | `boolean` | No | Site compatibility of a user role |
+| `custom` | `boolean` | No | Specifies if a user role is custom |
+| `scope` | `Account \| AllExtensions \| Federation \| Group \| NonUserExtensions \| RoleBased \| Self \| UserExtensions` | No | Specifies resource for permission |
+| `hidden` | `boolean` | No | — |
+| `lastUpdated` | `string` | No | — |
+| `permissions` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  uri?: string,
+  id?: string,
+  siteCompatible?: Compatible | Incompatible | Independent,
+  readOnly?: boolean,
+  assignable?: boolean,
+  permissionsCapabilities?: {
+    enabled?: boolean,
+    manageEnabled?: boolean,
+    grantEnabled?: boolean
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Link to a role resource |
+| `id` | `string \| null` | No | Internal identifier of a role |
+| `displayName` | `string \| null` | No | Dispayed name of a role |
+| `description` | `string \| null` | No | Role description |
+| `siteCompatible` | `boolean \| null` | No | Site compatibility of a user role |
+| `custom` | `boolean \| null` | No | Specifies if a user role is custom |
+| `scope` | `string \| null` | No | Specifies resource for permission |
+| `hidden` | `boolean \| null` | No | — |
+| `lastUpdated` | `string \| null` | No | — |
+| `permissions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  uri?: string | null,
+  id?: string | null,
+  siteCompatible?: string | null,
+  readOnly?: boolean | null,
+  assignable?: boolean | null,
+  permissionsCapabilities?: {
+    enabled?: boolean | null,
+    manageEnabled?: boolean | null,
+    grantEnabled?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateForUser
+
+`roles.updateForUser`
+
+Update User Assigned Roles. Updates a list of roles assigned to the current user. It changes which roles (permissions) the user has. App permission: RoleManagement. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.roles.updateForUser({
+	accountId: '~',
+	extensionId: '~',
+	records: [{ id: '1500' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `uri` | `string` | No | — |
+| `records` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string,
+  autoAssigned?: boolean,
+  displayName?: string,
+  siteCompatible?: boolean,
+  siteRestricted?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | — |
+| `records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  uri?: string | null,
+  id?: string | null,
+  autoAssigned?: boolean | null,
+  displayName?: string | null,
+  siteCompatible?: boolean | null,
+  siteRestricted?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

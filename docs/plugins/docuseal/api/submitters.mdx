@@ -1,0 +1,328 @@
+---
+title: "DocuSeal API: Submitters"
+sidebarTitle: "Submitters"
+description: "DocuSeal API reference for Submitters: 3 `docuseal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [DocuSeal API reference](/plugins/docuseal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`submitters.get`
+
+Read one submitter with the values they filled in and their documents
+
+**Risk:** `read`
+
+```ts
+await corsair.docuseal.api.submitters.get({ id: 987654 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The resource id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `submission_id` | `number` | Yes | — |
+| `uuid` | `string` | Yes | — |
+| `email` | `string \| null` | No | — |
+| `slug` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `opened_at` | `string \| null` | No | — |
+| `completed_at` | `string \| null` | No | — |
+| `declined_at` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `role` | `string` | Yes | — |
+| `metadata` | `Record<string, any>` | Yes | — |
+| `preferences` | `Record<string, any>` | Yes | — |
+| `template` | `any \| null` | No | — |
+| `submission_events` | `object[] \| null` | No | — |
+| `values` | `object[] \| null` | No | — |
+| `documents` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="submission_events full type">
+
+```text
+{
+  id: number,
+  submitter_id: number,
+  event_type: string,
+  event_timestamp: string,
+  data?: Record<string, any> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="values full type">
+
+```text
+{
+  field: string,
+  value?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="documents full type">
+
+```text
+{
+  name: string,
+  url: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`submitters.list`
+
+List submitters with completion-date and external-id filters, newest id first, one page at a time
+
+**Risk:** `read`
+
+```ts
+await corsair.docuseal.api.submitters.list({ submission_id: 654321, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `submission_id` | `number` | No | — |
+| `q` | `string` | No | — |
+| `slug` | `string` | No | — |
+| `completed_after` | `string` | No | A date-time DocuSeal can parse, e.g. `2024-03-05 9:32:20` or `2024-08-01T12:00:00Z`. |
+| `completed_before` | `string` | No | A date-time DocuSeal can parse, e.g. `2024-03-05 9:32:20` or `2024-08-01T12:00:00Z`. |
+| `external_id` | `string` | No | — |
+| `limit` | `number` | No | Results per page, 1-100. DocuSeal defaults to 10. |
+| `after` | `number` | No | Id cursor: pass `pagination.next` from the previous page. Cloud returns records with a larger id; self-hosted 3.4.0 pages by descending id, so the cursor selects smaller ids there. |
+| `before` | `number` | No | Id cursor for the other direction (`pagination.prev`); its sense is reversed on self-hosted 3.4.0 like `after`. |
+
+Pages by id cursor: pass `pagination.next` from one page as `after` on the next. Page size is capped at 100; DocuSeal defaults to 10.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  submission_id: number,
+  uuid: string,
+  email?: string | null,
+  slug: string,
+  sent_at?: string | null,
+  opened_at?: string | null,
+  completed_at?: string | null,
+  declined_at?: string | null,
+  created_at: string,
+  updated_at: string,
+  name?: string | null,
+  phone?: string | null,
+  external_id?: string | null,
+  status: string,
+  role: string,
+  metadata: Record<string, any>,
+  preferences: Record<string, any>,
+  template?: any | null,
+  submission_events?: {
+    id: number,
+    submitter_id: number,
+    event_type: string,
+    event_timestamp: string,
+    data?: Record<string, any> | null
+  }[] | null,
+  values?: {
+    field: string,
+    value?: any | null
+  }[] | null,
+  documents?: {
+    name: string,
+    url: string
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  count: number,
+  next?: number | null,
+  prev?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`submitters.update`
+
+Edit a submitter, resend their invitation, or fill their fields; passing completed: true counter-signs the document as this submitter and cannot be undone
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.docuseal.api.submitters.update({ id: 987654, values: { 'Start date': '2026-02-01' }, send_email: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The submitter to change. |
+| `name` | `string` | No | — |
+| `email` | `string` | No | — |
+| `phone` | `string` | No | — |
+| `values` | `Record<string, any>` | No | — |
+| `external_id` | `string` | No | — |
+| `send_email` | `boolean` | No | True re-sends the signature-request email. |
+| `send_sms` | `boolean` | No | — |
+| `reply_to` | `string` | No | — |
+| `completed` | `boolean` | No | True counter-signs the document as this submitter and cannot be undone. |
+| `metadata` | `Record<string, any>` | No | — |
+| `completed_redirect_url` | `string` | No | — |
+| `require_phone_2fa` | `boolean` | No | DocuSeal defaults to false. |
+| `require_email_2fa` | `boolean` | No | DocuSeal defaults to false. |
+| `message` | `object` | No | — |
+| `fields` | `object[]` | No | — |
+
+Passing `completed: true` counter-signs the document as this submitter and cannot be undone. `send_email: true` re-sends the invitation.
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  subject?: string,
+  body?: string
+}
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  name: string,
+  default_value?: string | number | boolean | any[],
+  readonly?: boolean,
+  required?: boolean,
+  title?: string,
+  description?: string,
+  validation?: {
+    pattern?: string,
+    message?: string,
+    min?: number | string | null,
+    max?: number | string | null,
+    step?: number | null
+  },
+  preferences?: {
+    font_size?: number | null,
+    font_type?: bold | italic | bold_italic | null,
+    font?: Times | Helvetica | Courier | null,
+    color?: string | null,
+    background?: string | null,
+    align?: left | center | right | null,
+    valign?: top | center | bottom | null,
+    format?: string | null,
+    price?: number | null,
+    currency?: USD | EUR | GBP | CAD | AUD | CHF | SEK | null,
+    mask?: boolean | number | null,
+    reasons?: string[] | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `submission_id` | `number` | Yes | — |
+| `uuid` | `string` | Yes | — |
+| `email` | `string \| null` | No | — |
+| `slug` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `opened_at` | `string \| null` | No | — |
+| `completed_at` | `string \| null` | No | — |
+| `declined_at` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `role` | `string` | Yes | — |
+| `metadata` | `Record<string, any>` | Yes | — |
+| `preferences` | `Record<string, any>` | Yes | — |
+| `values` | `object[] \| null` | No | — |
+| `documents` | `object[] \| null` | No | — |
+| `embed_src` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+  field: string,
+  value?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="documents full type">
+
+```text
+{
+  name: string,
+  url: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

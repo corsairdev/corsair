@@ -1,0 +1,115 @@
+---
+title: "Trigger.dev API: Batches"
+sidebarTitle: "Batches"
+description: "Trigger.dev API reference for Batches: 2 `triggerdev.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Trigger.dev API reference](/plugins/triggerdev/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getBatch
+
+`batches.getBatch`
+
+Retrieve a batch in Trigger.dev.
+
+**Risk:** `read`
+
+```ts
+await corsair.triggerdev.api.batches.getBatch({ batchId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batchId` | `string` | Yes | The ID of the batch, starts with `batch_`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The batch ID. |
+| `status` | `string \| null` | No | The current status of the batch. |
+| `idempotencyKey` | `string \| null \| null` | No | The idempotency key provided when triggering, if any. |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `runCount` | `number \| null` | No | The total number of runs in the batch. |
+| `runs` | `string[] \| null` | No | Array of run IDs in the batch. |
+| `successfulRunCount` | `number \| null \| null` | No | Number of successful runs (populated after completion). |
+| `failedRunCount` | `number \| null \| null` | No | Number of failed runs (populated after completion). |
+| `errors` | `object[] \| null` | No | Error details for failed items (present for PARTIAL_FAILED batches). |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  index?: number | null,
+  taskIdentifier?: string | null,
+  error?: {
+  } | null,
+  errorCode?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBatchResults
+
+`batches.getBatchResults`
+
+Retrieve batch results.
+
+**Risk:** `read`
+
+```ts
+await corsair.triggerdev.api.batches.getBatchResults({ batchId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batchId` | `string` | Yes | The ID of the batch, starts with `batch_`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The batch ID. |
+| `items` | `object[] \| null` | No | Execution results for each run in the batch. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  ok?: boolean | null,
+  id?: string | null,
+  output?: string | null,
+  outputType?: string | null,
+  error?: {
+  } | null,
+  usage?: {
+    durationMs?: number | null
+  } | null,
+  taskIdentifier?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

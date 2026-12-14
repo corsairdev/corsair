@@ -1,0 +1,180 @@
+---
+title: "QuickNode API: Metrics"
+sidebarTitle: "Metrics"
+description: "QuickNode API reference for Metrics: 3 `quicknode.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [QuickNode API reference](/plugins/quicknode/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`metrics.get`
+
+Returns one metric across all endpoints of the account over a period (hour, day, week or month): method calls, metered data or credits over time, and others the metric field lists.
+
+**Risk:** `read`
+
+```ts
+await corsair.quicknode.api.metrics.get({ period: 'hour', metric: 'method_calls_over_time' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `hour \| day \| week \| month` | Yes | The time period for the metrics. Accepted values: hour, day, week, month |
+| `metric` | `method_calls_over_time \| metered_endpoint_data_over_time \| metered_endpoint_credits_over_time \| credits_over_time` | Yes | The metric to retrieve. Accepted values: method_calls_over_time, metered_endpoint_data_over_time, metered_endpoint_credits_over_time, credits_over_time |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of metric objects, each containing a tag and its associated data points |
+| `error` | `string \| null` | No | Contains error details if the request failed; null if successful |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  tag?: any[] | null,
+  data?: any[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getErrorSummary
+
+`metrics.getErrorSummary`
+
+Returns the account's RPC and HTTP error counts for a time range; kind narrows to rpc or http, group_by[]=method splits RPC errors by method. Give from and to (ISO 8601), or last (such as 1h or 7d) instead. Pages with limit and cursor (next_cursor from the answer, with the same filters).
+
+**Risk:** `read`
+
+```ts
+await corsair.quicknode.api.metrics.getErrorSummary({ last: '1h' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | ISO 8601 start time. Required together with to when last is omitted. |
+| `to` | `string` | No | ISO 8601 end time. Required together with from when last is omitted. |
+| `last` | `string` | No | Relative time window instead of from and to; for example, 1h for the last hour. |
+| `group_by[]` | `any[]` | No | Repeat this query parameter for grouping dimensions: method. Method grouping requires kind=rpc. |
+| `kind` | `string` | No | Filter errors to rpc or http. Omit to include both. Use rpc when grouping by method. |
+| `limit` | `number` | No | Positive maximum number of results per page; for example, 2. |
+| `cursor` | `string` | No | Opaque next_cursor from the previous response. Keep the same time range, filters, grouping, and limit when requesting subsequent pages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Response data. Null when the request fails. |
+| `error` | `string \| null \| null` | No | Error message on failure; null on success. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  totals?: {
+    rpc_errors?: number | null,
+    http_errors?: number | null
+  } | null,
+  next_cursor?: string | null,
+  breakdown?: {
+    method?: string | null,
+    kind?: string | null,
+    count?: number | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTrafficSummary
+
+`metrics.getTrafficSummary`
+
+Returns the account's successful requests, transferred bytes, credits and distinct active methods for a time range, optionally grouped. Give from and to (ISO 8601), or last (such as 1h or 7d) instead. Pages with limit and cursor (next_cursor from the answer, with the same filters).
+
+**Risk:** `read`
+
+```ts
+await corsair.quicknode.api.metrics.getTrafficSummary({ last: '1h' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | ISO 8601 start time. Required together with to when last is omitted. |
+| `to` | `string` | No | ISO 8601 end time. Required together with from when last is omitted. |
+| `last` | `string` | No | Relative time window instead of from and to; for example, 1h for the last hour. |
+| `group_by[]` | `any[]` | No | Repeat this query parameter for grouping dimensions: method, endpoint. Omit it to return totals without a breakdown. |
+| `limit` | `number` | No | Positive maximum number of results per page; for example, 2. |
+| `cursor` | `string` | No | Opaque next_cursor from the previous response. Keep the same time range, filters, grouping, and limit when requesting subsequent pages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Response data. Null when the request fails. |
+| `error` | `string \| null \| null` | No | Error message on failure; null on success. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  totals?: {
+    successful_requests?: number | null,
+    bytes?: number | null,
+    request_credits?: number | null,
+    bytes_credits?: number | null,
+    credits?: number | null,
+    active_methods?: number | null
+  } | null,
+  breakdown?: {
+    method?: string | null,
+    successful_requests?: number | null,
+    bytes?: number | null,
+    request_credits?: number | null,
+    bytes_credits?: number | null,
+    credits?: number | null,
+    active_methods?: number | null,
+    endpoint?: string | null
+  }[] | null,
+  next_cursor?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,137 @@
+---
+title: "Tailscale API: Tailnets"
+sidebarTitle: "Tailnets"
+description: "Tailscale API reference for Tailnets: 3 `tailscale.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Tailscale API reference](/plugins/tailscale/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tailnets.create`
+
+Create an API-only tailnet in the organization (no human users, not in the admin console), for an app or agent fleet that manages its own network. At most 10 tailnets per organization. The new OAuth client secret is returned once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tailscale.api.tailnets.create({ displayName: 'agent-fleet' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | No | The organization ID, or "-" (the default) for the organization the key belongs to. |
+| `displayName` | `string` | Yes | A custom name for the tailnet. It can contain letters, numbers, spaces, apostrophes, and hyphens, and must be unique within the organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | A stable, globally unique identifier for the tailnet. |
+| `displayName` | `string \| null` | No | The tailnet name provided in the request. |
+| `orgId` | `string \| null` | No | A stable, globally unique identifier for the organization. |
+| `dnsName` | `string \| null` | No | The DNS suffix used to construct fully qualified domain names for devices in this tailnet. |
+| `createdAt` | `string \| null` | No | RFC3339 timestamp of when the tailnet was created. |
+| `oauthClient` | `object \| null` | No | — |
+| `alreadyExists` | `boolean \| null` | No | True if the requested tailnet already exists. |
+
+<AccordionGroup>
+<Accordion title="oauthClient full type">
+
+```text
+{
+  id?: string | null,
+  secret?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tailnets.delete`
+
+Delete a whole tailnet with all of its users, devices and settings. Only API-only tailnets can be deleted this way. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tailscale.api.tailnets.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Tailscale accepted the call; it answers with no body. |
+
+
+
+---
+
+## list
+
+`tailnets.list`
+
+List the tailnets in the organization: the original one and any API-only tailnets made with tailnets.create. Pages with cursor.
+
+**Risk:** `read`
+
+```ts
+await corsair.tailscale.api.tailnets.list({ limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | No | The organization ID, or "-" (the default) for the organization the key belongs to. |
+| `limit` | `number` | No | Maximum number of tailnets to return per page; defaults to the maximum of 100. |
+| `cursor` | `string` | No | Opaque pagination cursor from a previous response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnets` | `object[] \| null` | No | Tailnets in the organization. |
+| `cursor` | `string \| null` | No | Opaque pagination cursor for the next page. |
+| `totalCount` | `number \| null` | No | Total number of tailnets in the organization. |
+
+<AccordionGroup>
+<Accordion title="tailnets full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  orgId?: string | null,
+  createdAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

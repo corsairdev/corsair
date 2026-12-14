@@ -1,0 +1,134 @@
+---
+title: "Printful API: Files"
+sidebarTitle: "Files"
+description: "Printful API reference for Files: 2 `printful.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Printful API reference](/plugins/printful/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`files.create`
+
+Add a new file. Printful POST /v2/files.
+
+**Risk:** `write`
+
+```ts
+await corsair.printful.api.files.create({ url: 'https://example.com/article' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | No | Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. |
+| `role` | `printfile \| label \| preview` | No | Role of the file |
+| `url` | `string` | Yes | Source URL where the file is to be downloaded from. The use of .ai, .psd, and .tiff files has been deprecated, if your application uses these file types or accepts these types from users you will need to add validation. |
+| `filename` | `string` | No | If the filename is not provided, and something looking like a filename is present in the URL (e.g. "something.jpg"), it will be used. Otherwise, it will default to `{file_id}.{file_extension}`, with file extension determined based on the media type of the file. |
+| `visible` | `boolean` | No | Show file in the Printfile Library |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Information about the File |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  hash?: string | null | null,
+  filename?: string | null | null,
+  mime_type?: string | null | null,
+  size?: number | null,
+  width?: number | null | null,
+  height?: number | null | null,
+  dpi?: number | null | null,
+  status?: string | null,
+  created?: string | null,
+  thumbnail_url?: string | null | null,
+  preview_url?: string | null | null,
+  visible?: boolean | null,
+  is_temporary?: boolean | null,
+  _links?: {
+    self?: {
+      href?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`files.get`
+
+Retrieve a single file from the file library. Printful GET /v2/files/&#123;id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.printful.api.files.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | File ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Information about the File |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  hash?: string | null | null,
+  filename?: string | null | null,
+  mime_type?: string | null | null,
+  size?: number | null,
+  width?: number | null | null,
+  height?: number | null | null,
+  dpi?: number | null | null,
+  status?: string | null,
+  created?: string | null,
+  thumbnail_url?: string | null | null,
+  preview_url?: string | null | null,
+  visible?: boolean | null,
+  is_temporary?: boolean | null,
+  _links?: {
+    self?: {
+      href?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

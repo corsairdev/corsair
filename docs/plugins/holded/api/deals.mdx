@@ -1,0 +1,900 @@
+---
+title: "Holded API: Deals"
+sidebarTitle: "Deals"
+description: "Holded API reference for Deals: 19 `holded.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Holded API reference](/plugins/holded/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createCrm
+
+`deals.createCrm`
+
+Required permission: `crm:deals.write` Creates a CRM deal (oportunidad) in a stage of a funnel. The deal starts open, at the end of its stage, and the caller is recorded as its creator. The response returns the new deal `id`. Read the funnel (see 'Get a CRM funnel') to find its stage ids. A funnel the caller cannot write, or an archived one, is refused.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.deals.createCrm({ name: 'example', funnel_id: '507f1f77bcf86cd799439011', stage_id: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the deal |
+| `funnel_id` | `string` | Yes | Funnel to create the deal in; the caller must be able to write it |
+| `stage_id` | `string` | Yes | Stage of that funnel the deal starts in |
+| `amount` | `string` | No | Expected value of the deal, as a decimal string and never negative |
+| `currency` | `string \| null` | No | ISO 4217 currency code of `amount`; when omitted, a new deal takes the currency of the account and an existing deal keeps its own. Needs `amount` |
+| `expected_close_date` | `string \| null` | No | Date the deal is expected to close, as `YYYY-MM-DD` or an ISO 8601 date-time; null clears it |
+| `owner_id` | `string \| null` | No | User in charge of the deal, a member of the account; null clears it |
+| `person_id` | `string \| null` | No | Contact of the deal that is a person; null clears it |
+| `company_id` | `string \| null` | No | Contact of the deal that is a company; null clears it |
+| `tags` | `string[]` | No | Replaces the tags of the deal |
+| `hot` | `boolean` | No | Whether to mark the deal as hot |
+| `probability` | `number \| null` | No | Probability, from 0 to 100, that the deal is won; null makes it follow its stage |
+| `custom_fields` | `object[]` | No | Values to set, as a list of `{field, value}` entries: `field` is an enabled field of the funnel (see 'Get a CRM funnel'). A field sent twice is refused (400). A number field takes a number (a JSON number of at most 15 significant digits and no exponent, or a string of digits with an optional `-` and decimal point, such as `-12.5`), a percentage one a whole number from 0 to 100, a date one `YYYY-MM-DD`, a select or radio one of its options and a checkbox a list of them, never a text, matched ignoring case. It takes at most 100 fields, 50 options per list and 1000 characters per text, and the deal holds at most 100 values in all: a body of another shape or size is refused (400). An unknown field or a value its field does not take is refused (422), and the whole object needs a plan that includes custom fields (402) |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  field: string,
+  value: string | number | string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createCrmDealActivity
+
+`deals.createCrmDealActivity`
+
+Required permission: `crm:deals.write` Adds an activity (a call, a meeting, a task...) to a CRM deal (oportunidad). It starts pending and shows in the Activities tab of the deal and in the calendar. The response returns the new activity `id`. A deal of an archived funnel cannot get activities.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.deals.createCrmDealActivity({ dealId: '507f1f77bcf86cd799439011', title: 'example', start_date_time: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dealId` | `string` | Yes | Deal ID (24-char hex ObjectId) |
+| `title` | `string` | Yes | Title of the activity, up to 200 characters |
+| `start_date_time` | `string` | Yes | When the activity starts, in ISO 8601 (for example `2026-06-17T11:00:00+02:00`); a value without offset is read as UTC |
+| `end_date_time` | `string \| null` | No | When the activity ends, in ISO 8601; after `start_date_time`. Left out or null, the activity ends at its start |
+| `all_day` | `boolean` | No | Whether the activity takes whole days: start and end are then midnight UTC, the end being the midnight after the last day. Defaults to false |
+| `type_key` | `string \| null` | No | Key of an activity type configured in the account, for example `call` or `meeting`, up to 100 characters |
+| `owner_id` | `string \| null` | No | Identifier of the user in charge of the activity; on create, left out or null leaves the activity without an owner, and on an update it keeps the current owner |
+| `contact_id` | `string \| null` | No | Identifier of the contact of the activity |
+| `location` | `string \| null` | No | Where the activity takes place, up to 200 characters |
+| `notes` | `string \| null` | No | Notes of the activity, as plain text or HTML, up to 20000 characters; the HTML is sanitized |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createCrmDealNote
+
+`deals.createCrmDealNote`
+
+Required permission: `crm:deals.write` Adds a note to a CRM deal (oportunidad). The caller is recorded as its author, and it shows in the Notes tab of the deal. The response returns the new note `id`. A deal of an archived funnel cannot get notes.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.deals.createCrmDealNote({ dealId: '507f1f77bcf86cd799439011', body: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dealId` | `string` | Yes | Deal ID (24-char hex ObjectId) |
+| `body` | `string` | Yes | Text of the note, up to 20000 characters. Line breaks are kept; HTML tags are removed. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteCrm
+
+`deals.deleteCrm`
+
+Required permission: `crm:deals.write` Deletes a CRM deal (oportunidad). This action cannot be undone. A deal of an archived funnel cannot be deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.deals.deleteCrm({ dealId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dealId` | `string` | Yes | Deal ID (24-char hex ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## deleteCrmDealActivity
+
+`deals.deleteCrmDealActivity`
+
+Required permission: `crm:deals.write` Deletes an activity of a CRM deal (oportunidad). This action cannot be undone. An activity that no longer exists or belongs to another deal answers 404, and one of a deal of an archived funnel cannot be deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.deals.deleteCrmDealActivity({ dealId: '507f1f77bcf86cd799439011', activityId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dealId` | `string` | Yes | Deal ID (24-char hex ObjectId) |
+| `activityId` | `string` | Yes | Activity ID (24-char hex ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## deleteCrmDealNote
+
+`deals.deleteCrmDealNote`
+
+Required permission: `crm:deals.write` Deletes a note of a CRM deal (oportunidad). This action cannot be undone. Only its author, or an owner or admin of the account, can delete a note; an API key, or any other token, acts as the account owner and can delete any note. A note that no longer exists or belongs to another deal answers 404, and a note of a deal of an archived funnel cannot be deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.deals.deleteCrmDealNote({ dealId: '507f1f77bcf86cd799439011', noteId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dealId` | `string` | Yes | Deal ID (24-char hex ObjectId) |
+| `noteId` | `string` | Yes | Note ID (24-char hex ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## getCrm
+
+`deals.getCrm`
+
+Required permission: `crm:deals.read` Returns a single CRM deal (oportunidad) with its funnel, stage, status, amount, owner, contacts and dates. Use it to read the current state of a deal before changing it. A deal whose funnel the caller cannot see answers 403.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.deals.getCrm({ dealId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dealId` | `string` | Yes | Deal ID (24-char hex ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  funnel_id?: string | null,
+  stage_id?: string | null,
+  status?: string | null,
+  amount?: string | null | null,
+  currency?: string | null | null,
+  expected_close_date?: string | null | null,
+  owner?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  creator_id?: string | null | null,
+  person?: {
+    id?: string | null,
+    name?: string | null | null
+  } | null | null,
+  company?: {
+    id?: string | null,
+    name?: string | null | null
+  } | null | null,
+  tags?: string[] | null,
+  hot?: boolean | null,
+  probability?: number | null | null,
+  lost_reason_id?: string | null | null,
+  lost_note?: string | null | null,
+  closed_at?: string | null | null,
+  created_at?: string | null,
+  stage_entered_at?: string | null,
+  is_rotting?: boolean | null,
+  custom_fields?: Record<string, string | string[]> | null,
+  own_custom_fields?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    options?: string[] | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCrmDealActivity
+
+`deals.getCrmDealActivity`
+
+Required permission: `crm:deals.read` Returns one activity of a CRM deal (oportunidad). An activity that does not belong to the deal answers 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.deals.getCrmDealActivity({ dealId: '507f1f77bcf86cd799439011', activityId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dealId` | `string` | Yes | Deal ID (24-char hex ObjectId) |
+| `activityId` | `string` | Yes | Activity ID (24-char hex ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  type_key?: string | null | null,
+  start_date_time?: string | null,
+  end_date_time?: string | null | null,
+  all_day?: boolean | null,
+  status?: string | null,
+  owner?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  contact?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  deal_id?: string | null | null,
+  location?: string | null | null,
+  notes?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCrmDealActivities
+
+`deals.listCrmDealActivities`
+
+Required permission: `crm:deals.read` Returns the activities of a CRM deal (oportunidad), done or pending, latest start first, with their owner and their contact. These are the activities shown in the Activities tab of the deal. Results are paginated with `limit` and `cursor`. Default page size is 50, up to 200.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.deals.listCrmDealActivities({ dealId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dealId` | `string` | Yes | Deal ID (24-char hex ObjectId) |
+| `limit` | `number` | No | Maximum number of activities to return per page. Defaults to 50, maximum 200. |
+| `cursor` | `string` | No | Pagination cursor returned by the previous response. Omit to start from the first page. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    title?: string | null,
+    type_key?: string | null | null,
+    start_date_time?: string | null,
+    end_date_time?: string | null | null,
+    all_day?: boolean | null,
+    status?: string | null,
+    owner?: {
+      id?: string | null,
+      name?: string | null
+    } | null | null,
+    contact?: {
+      id?: string | null,
+      name?: string | null
+    } | null | null,
+    deal_id?: string | null | null,
+    location?: string | null | null,
+    notes?: string | null | null
+  }[] | null,
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCrmDealNotes
+
+`deals.listCrmDealNotes`
+
+Required permission: `crm:deals.read` Returns the notes of a CRM deal (oportunidad), newest first, with their author and their dates. These are the notes shown in the Notes tab of the deal. Results are paginated with `limit` and `cursor`. Default page size is 50, up to 200.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.deals.listCrmDealNotes({ dealId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dealId` | `string` | Yes | Deal ID (24-char hex ObjectId) |
+| `limit` | `number` | No | Maximum number of notes to return per page. Defaults to 50, maximum 200. |
+| `cursor` | `string` | No | Pagination cursor returned by the previous response. Omit to start from the first page. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    body?: string | null,
+    author?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    pinned?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null | null
+  }[] | null,
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCrmDeals
+
+`deals.listCrmDeals`
+
+Required permission: `crm:deals.read` Returns the deals (oportunidades) of the CRM, newest first, narrowed by funnel, stage, contact, status, owner or a text. Use it to read the pipeline of a funnel, or to find the deals of a contact and the funnel they are in: `contact_id` matches the person or the company of the deal, and each deal carries its `funnel_id`. Without `funnel_id` the deals of every active funnel the caller reaches are listed; with it, only those of that funnel, which may be archived, and a funnel the caller cannot see answers 403. Without `status` the open, won and lost deals are all returned. Results are paginated with `limit` and `cursor`. Default page size is 50, up to 100.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.deals.listCrmDeals({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `funnel_id` | `string` | No | Only the deals of this funnel; omit it for those of every active funnel the caller reaches |
+| `stage_id` | `string` | No | Only the deals in this stage |
+| `status` | `open \| won \| lost` | No | Only the deals in this status; omit it for every status |
+| `contact_id` | `string` | No | Only the deals whose person or company is this contact |
+| `owner_id` | `string` | No | Only the deals in charge of this user |
+| `search` | `string` | No | Only the deals whose name contains this text, up to 200 characters |
+| `limit` | `number` | No | Maximum number of deals to return per page. Defaults to 50, maximum 100. |
+| `cursor` | `string` | No | Pagination cursor returned by the previous response. Omit to start from the first page. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    name?: string | null,
+    funnel_id?: string | null,
+    stage_id?: string | null,
+    status?: string | null,
+    amount?: string | null | null,
+    currency?: string | null | null,
+    expected_close_date?: string | null | null,
+    owner?: {
+      id?: string | null,
+      name?: string | null
+    } | null | null,
+    creator_id?: string | null | null,
+    person?: {
+      id?: string | null,
+      name?: string | null | null
+    } | null | null,
+    company?: {
+      id?: string | null,
+      name?: string | null | null
+    } | null | null,
+    tags?: string[] | null,
+    hot?: boolean | null,
+    probability?: number | null | null,
+    lost_reason_id?: string | null | null,
+    lost_note?: string | null | null,
+    closed_at?: string | null | null,
+    created_at?: string | null,
+    stage_entered_at?: string | null,
+    is_rotting?: boolean | null,
+    custom_fields?: Record<string, string | string[]> | null,
+    own_custom_fields?: {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      options?: string[] | null
+    }[] | null
+  }[] | null,
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## loseCrm
+
+`deals.loseCrm`
+
+Required permission: `crm:deals.write` Closes a CRM deal (oportunidad) as lost, with an optional reason. Its closing date is set to now when the deal was open. Use it when the sale will not happen. `lost_reason_id` must be one of the `lost_reasons` of the funnel of the deal (see 'Get a CRM funnel'), otherwise the answer is 400. Marking as lost a deal that is already lost replaces its reason and note with the ones sent, or clears them when none are sent. A deal of an archived funnel cannot be closed.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.deals.loseCrm({ dealId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dealId` | `string` | Yes | Deal ID (24-char hex ObjectId) |
+| `lost_reason_id` | `string \| null` | No | Reason the deal was lost with, one of `lost_reasons` of its funnel |
+| `lost_note` | `string \| null` | No | Free note on why the deal was lost |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## moveCrmDealToStage
+
+`deals.moveCrmDealToStage`
+
+Required permission: `crm:deals.write` Moves a CRM deal (oportunidad) to another stage of its funnel, at the end of that stage. Moving it does not change its status. Use it to advance or step back a deal in the pipeline; the stage must belong to the funnel the deal is in (see 'Get a CRM funnel'). A deal of an archived funnel cannot be moved.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.deals.moveCrmDealToStage({ dealId: '507f1f77bcf86cd799439011', stage_id: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dealId` | `string` | Yes | Deal ID (24-char hex ObjectId) |
+| `stage_id` | `string` | Yes | Stage of the funnel of the deal to move it to |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## reopenCrm
+
+`deals.reopenCrm`
+
+Required permission: `crm:deals.write` Reopens a CRM deal (oportunidad) that was closed as won or lost: it becomes open again and its closing date, lost reason and lost note are cleared. A deal of an archived funnel cannot be reopened.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.deals.reopenCrm({ dealId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dealId` | `string` | Yes | Deal ID (24-char hex ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## setCrmDealActivityStatus
+
+`deals.setCrmDealActivityStatus`
+
+Required permission: `crm:deals.write` Marks an activity of a CRM deal (oportunidad) as done or as pending again. An activity that does not belong to the deal answers 404, and one of a deal of an archived funnel cannot be changed.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.deals.setCrmDealActivityStatus({ dealId: '507f1f77bcf86cd799439011', activityId: '507f1f77bcf86cd799439011', done: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dealId` | `string` | Yes | Deal ID (24-char hex ObjectId) |
+| `activityId` | `string` | Yes | Activity ID (24-char hex ObjectId) |
+| `done` | `boolean` | Yes | True marks the activity as done, false as pending |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## updateCrm
+
+`deals.updateCrm`
+
+Required permission: `crm:deals.write` Updates a CRM deal (oportunidad). Only the fields included in the request body change; omitted fields keep their value. It does not move the deal between stages or change its status: use 'Move a CRM deal to a stage' and the won, lost and reopen operations for that. A deal of an archived funnel cannot be changed.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.deals.updateCrm({ dealId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dealId` | `string` | Yes | Deal ID (24-char hex ObjectId) |
+| `name` | `string` | No | New name of the deal |
+| `amount` | `string` | No | Expected value of the deal, as a decimal string and never negative |
+| `currency` | `string \| null` | No | ISO 4217 currency code of `amount`; when omitted, a new deal takes the currency of the account and an existing deal keeps its own. Needs `amount` |
+| `expected_close_date` | `string \| null` | No | Date the deal is expected to close, as `YYYY-MM-DD` or an ISO 8601 date-time; null clears it |
+| `owner_id` | `string \| null` | No | User in charge of the deal, a member of the account; null clears it |
+| `person_id` | `string \| null` | No | Contact of the deal that is a person; null clears it |
+| `company_id` | `string \| null` | No | Contact of the deal that is a company; null clears it |
+| `tags` | `string[]` | No | Replaces the tags of the deal |
+| `hot` | `boolean` | No | Whether to mark the deal as hot |
+| `probability` | `number \| null` | No | Probability, from 0 to 100, that the deal is won; null makes it follow its stage |
+| `custom_fields` | `object[]` | No | Values to set, as a list of `{field, value}` entries: `field` is an enabled field of the funnel (see 'Get a CRM funnel') or a field of the deal itself. Only the fields sent change; null or an empty value clears a field, also one the deal can no longer be given a new value for, and a value sent back as it is stored is kept. A field sent twice is refused (400). A number field takes a number (a JSON number of at most 15 significant digits and no exponent, or a string of digits with an optional `-` and decimal point, such as `-12.5`), a percentage one a whole number from 0 to 100, a date one `YYYY-MM-DD`, a select or radio one of its options and a checkbox a list of them, never a text, matched ignoring case. It takes at most 100 fields, 50 options per list and 1000 characters per text, and the deal holds at most 100 values in all: a body of another shape or size is refused (400). An unknown field or a value its field does not take is refused (422), and the whole object needs a plan that includes custom fields (402) |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  field: string,
+  value: string | number | string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## updateCrmDealActivity
+
+`deals.updateCrmDealActivity`
+
+Required permission: `crm:deals.write` Replaces an activity of a CRM deal (oportunidad) with the fields of the request: a field left out is emptied, so send every field the activity keeps, except `owner_id`: left out or null, it keeps the current owner. Its status does not change; use 'Set the status of an activity of a CRM deal' for that. The activity stays in the deal, and the owner of an activity of a calendar does not change. An activity that does not belong to the deal answers 404, and one of a deal of an archived funnel cannot be changed.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.deals.updateCrmDealActivity({
+	dealId: '507f1f77bcf86cd799439011',
+	activityId: '507f1f77bcf86cd799439011',
+	title: 'example',
+	start_date_time: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dealId` | `string` | Yes | Deal ID (24-char hex ObjectId) |
+| `activityId` | `string` | Yes | Activity ID (24-char hex ObjectId) |
+| `title` | `string` | Yes | Title of the activity, up to 200 characters |
+| `start_date_time` | `string` | Yes | When the activity starts, in ISO 8601 (for example `2026-06-17T11:00:00+02:00`); a value without offset is read as UTC |
+| `end_date_time` | `string \| null` | No | When the activity ends, in ISO 8601; after `start_date_time`. Left out or null, the activity ends at its start |
+| `all_day` | `boolean` | No | Whether the activity takes whole days: start and end are then midnight UTC, the end being the midnight after the last day. Defaults to false |
+| `type_key` | `string \| null` | No | Key of an activity type configured in the account, for example `call` or `meeting`, up to 100 characters |
+| `owner_id` | `string \| null` | No | Identifier of the user in charge of the activity; on create, left out or null leaves the activity without an owner, and on an update it keeps the current owner |
+| `contact_id` | `string \| null` | No | Identifier of the contact of the activity |
+| `location` | `string \| null` | No | Where the activity takes place, up to 200 characters |
+| `notes` | `string \| null` | No | Notes of the activity, as plain text or HTML, up to 20000 characters; the HTML is sanitized |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## updateCrmDealNote
+
+`deals.updateCrmDealNote`
+
+Required permission: `crm:deals.write` Replaces the text of a note of a CRM deal (oportunidad). Only its author, or an owner or admin of the account, can edit a note; an API key, or any other token, acts as the account owner and can edit any note. A note of a deal of an archived funnel cannot be edited.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.deals.updateCrmDealNote({ dealId: '507f1f77bcf86cd799439011', noteId: '507f1f77bcf86cd799439011', body: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dealId` | `string` | Yes | Deal ID (24-char hex ObjectId) |
+| `noteId` | `string` | Yes | Note ID (24-char hex ObjectId) |
+| `body` | `string` | Yes | Text of the note, up to 20000 characters. Line breaks are kept; HTML tags are removed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## winCrm
+
+`deals.winCrm`
+
+Required permission: `crm:deals.write` Closes a CRM deal (oportunidad) as won. It stays in its stage, and its closing date is set to now when the deal was open. Use it when the sale was made. Marking as won a deal that is already won changes nothing, and a lost deal can be marked as won directly. A deal of an archived funnel cannot be closed.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.deals.winCrm({ dealId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dealId` | `string` | Yes | Deal ID (24-char hex ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---

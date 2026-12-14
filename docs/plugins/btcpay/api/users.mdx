@@ -1,0 +1,432 @@
+---
+title: "BTCPay Server API: Users"
+sidebarTitle: "Users"
+description: "BTCPay Server API reference for Users: 11 `btcpay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BTCPay Server API reference](/plugins/btcpay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`users.create`
+
+Create a new user. This operation can be called without authentication in any of this cases: ; There is not any administrator yet on the server, ; User registrations are not disabled in the server's policies. If the first administrator is created by this call, user registrations are automatically disabled. Body: email, name, imageUrl, password, isAdministrator, sendInvitationEmail. Permission: btcpay.server.cancreateuser. Creates a sign-in for the email given (an admin when isAdministrator is true).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.users.create({
+	email: 'jonah@ridgelinecoffee.com',
+	name: 'Jonah Reyes',
+	isAdministrator: false,
+	sendInvitationEmail: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | The email of the new user |
+| `name` | `string \| null` | No | The name of the new user |
+| `imageUrl` | `string \| null` | No | The profile picture URL of the new user |
+| `password` | `string \| null` | No | The password of the new user (if no password is set, an email will be sent to the user requiring him to set the password) |
+| `isAdministrator` | `boolean \| null` | No | Make this user administrator (only if you have the `unrestricted` permission of a server administrator) |
+| `sendInvitationEmail` | `boolean \| null` | No | Flag to specify if an email invitation should be sent to the user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The id of the user |
+| `email` | `string \| null` | No | The email of the user |
+| `name` | `string \| null \| null` | No | The name of the user |
+| `imageUrl` | `string \| null \| null` | No | The profile picture URL of the user |
+| `emailConfirmed` | `boolean \| null` | No | True if the email has been confirmed by the user |
+| `requiresEmailConfirmation` | `boolean \| null` | No | True if the email requires confirmation to log in |
+| `approved` | `boolean \| null` | No | True if an admin has approved the user |
+| `requiresApproval` | `boolean \| null` | No | True if the instance requires approval to log in |
+| `storeQuota` | `number \| null \| null` | No | Per-user override for the max number of stores this user can create. Null means the server default applies |
+| `created` | `number \| null \| null` | No | The creation date of the user as a unix timestamp. Null if created before v1.0.5.6 |
+| `disabled` | `boolean \| null` | No | True if an admin has disabled the user |
+| `allowGreenfieldBasicAuth` | `boolean \| null` | No | Whether Basic authentication is allowed for the Greenfield API |
+| `roles` | `string[] \| null` | No | The roles of the user |
+
+
+
+---
+
+## delete
+
+`users.delete`
+
+Delete a user. Must be an admin to perform this operation. Attempting to delete the only admin user will not succeed. All data associated with the user will be deleted as well if the operation succeeds. Permission: btcpay.user.candeleteuser. Deletes the user's account and the stores only they own.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.btcpay.api.users.delete({ idOrEmail: 'maya@ridgelinecoffee.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idOrEmail` | `string` | Yes | The user's id or email |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BTCPay Server accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteCurrent
+
+`users.deleteCurrent`
+
+Deletes user profile and associated user data for user making the request. Permission: btcpay.user.candeleteuser. Deletes the current user and its stores it alone owns; the API key stops working.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.btcpay.api.users.deleteCurrent({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BTCPay Server accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteCurrentPicture
+
+`users.deleteCurrentPicture`
+
+Deletes the user profile picture. Permission: btcpay.user.canmodifyprofile.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.users.deleteCurrentPicture({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BTCPay Server accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`users.get`
+
+Get 1 user by ID or Email. Permission: btcpay.server.canviewusers.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.users.get({ idOrEmail: 'maya@ridgelinecoffee.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idOrEmail` | `string` | Yes | The user's id or email |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The id of the user |
+| `email` | `string \| null` | No | The email of the user |
+| `name` | `string \| null \| null` | No | The name of the user |
+| `imageUrl` | `string \| null \| null` | No | The profile picture URL of the user |
+| `emailConfirmed` | `boolean \| null` | No | True if the email has been confirmed by the user |
+| `requiresEmailConfirmation` | `boolean \| null` | No | True if the email requires confirmation to log in |
+| `approved` | `boolean \| null` | No | True if an admin has approved the user |
+| `requiresApproval` | `boolean \| null` | No | True if the instance requires approval to log in |
+| `storeQuota` | `number \| null \| null` | No | Per-user override for the max number of stores this user can create. Null means the server default applies |
+| `created` | `number \| null \| null` | No | The creation date of the user as a unix timestamp. Null if created before v1.0.5.6 |
+| `disabled` | `boolean \| null` | No | True if an admin has disabled the user |
+| `allowGreenfieldBasicAuth` | `boolean \| null` | No | Whether Basic authentication is allowed for the Greenfield API |
+| `roles` | `string[] \| null` | No | The roles of the user |
+
+
+
+---
+
+## getCurrent
+
+`users.getCurrent`
+
+View information about the current user. Permission: btcpay.user.canviewprofile.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.users.getCurrent({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The id of the user |
+| `email` | `string \| null` | No | The email of the user |
+| `name` | `string \| null \| null` | No | The name of the user |
+| `imageUrl` | `string \| null \| null` | No | The profile picture URL of the user |
+| `emailConfirmed` | `boolean \| null` | No | True if the email has been confirmed by the user |
+| `requiresEmailConfirmation` | `boolean \| null` | No | True if the email requires confirmation to log in |
+| `approved` | `boolean \| null` | No | True if an admin has approved the user |
+| `requiresApproval` | `boolean \| null` | No | True if the instance requires approval to log in |
+| `storeQuota` | `number \| null \| null` | No | Per-user override for the max number of stores this user can create. Null means the server default applies |
+| `created` | `number \| null \| null` | No | The creation date of the user as a unix timestamp. Null if created before v1.0.5.6 |
+| `disabled` | `boolean \| null` | No | True if an admin has disabled the user |
+| `allowGreenfieldBasicAuth` | `boolean \| null` | No | Whether Basic authentication is allowed for the Greenfield API |
+| `roles` | `string[] \| null` | No | The roles of the user |
+
+
+
+---
+
+## list
+
+`users.list`
+
+Lists every user on the server (admin only): id, email, name, roles, approval and lock state. Permission: btcpay.server.canviewusers.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.users.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  name?: string | null | null,
+  imageUrl?: string | null | null,
+  emailConfirmed?: boolean | null,
+  requiresEmailConfirmation?: boolean | null,
+  approved?: boolean | null,
+  requiresApproval?: boolean | null,
+  storeQuota?: number | null | null,
+  created?: number | null | null,
+  disabled?: boolean | null,
+  allowGreenfieldBasicAuth?: boolean | null,
+  roles?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setApproval
+
+`users.setApproval`
+
+Approve or unapprove a user. Must be an admin to perform this operation. Attempting to (un)approve a user for which this requirement does not exist will not succeed. Body: approved. Permission: btcpay.user.canmodifyserversettings. An approved user can sign in; removing approval locks them out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.users.setApproval({ idOrEmail: 'maya@ridgelinecoffee.com', approved: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idOrEmail` | `string` | Yes | The user's id or email |
+| `approved` | `boolean` | No | Whether to approve or unapprove the user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BTCPay Server accepted the call; it answered with no body. |
+
+
+
+---
+
+## setLock
+
+`users.setLock`
+
+Lock or unlock a user. Must be an admin to perform this operation. Attempting to lock the only admin user will not succeed. Body: locked. Permission: btcpay.user.canmodifyserversettings. A locked user can't sign in or use their API keys until unlocked.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.users.setLock({ idOrEmail: 'maya@ridgelinecoffee.com', locked: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idOrEmail` | `string` | Yes | The user's id or email |
+| `locked` | `boolean` | No | Whether to lock or unlock the user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BTCPay Server accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateCurrent
+
+`users.updateCurrent`
+
+Update the current user. Body: email, name, imageUrl, currentPassword, newPassword, allowGreenfieldBasicAuth. Permission: btcpay.user.canmodifyprofile. A new email or password changes how the current user signs in.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.users.updateCurrent({ name: 'Maya Lindqvist' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| null` | No | The email of the user |
+| `name` | `string \| null` | No | The name of the user |
+| `imageUrl` | `string \| null` | No | The profile picture URL of the user |
+| `currentPassword` | `string \| null` | No | The current password of the user. Required when changing the email or the password. Incorrect attempts count toward account lockout. |
+| `newPassword` | `string \| null` | No | The new password of the user |
+| `allowGreenfieldBasicAuth` | `boolean \| null` | No | Whether to allow Basic authentication for the Greenfield API |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The id of the user |
+| `email` | `string \| null` | No | The email of the user |
+| `name` | `string \| null \| null` | No | The name of the user |
+| `imageUrl` | `string \| null \| null` | No | The profile picture URL of the user |
+| `emailConfirmed` | `boolean \| null` | No | True if the email has been confirmed by the user |
+| `requiresEmailConfirmation` | `boolean \| null` | No | True if the email requires confirmation to log in |
+| `approved` | `boolean \| null` | No | True if an admin has approved the user |
+| `requiresApproval` | `boolean \| null` | No | True if the instance requires approval to log in |
+| `storeQuota` | `number \| null \| null` | No | Per-user override for the max number of stores this user can create. Null means the server default applies |
+| `created` | `number \| null \| null` | No | The creation date of the user as a unix timestamp. Null if created before v1.0.5.6 |
+| `disabled` | `boolean \| null` | No | True if an admin has disabled the user |
+| `allowGreenfieldBasicAuth` | `boolean \| null` | No | Whether Basic authentication is allowed for the Greenfield API |
+| `roles` | `string[] \| null` | No | The roles of the user |
+
+
+
+---
+
+## uploadCurrentPicture
+
+`users.uploadCurrentPicture`
+
+Uploads a profile picture for the current user. Body: file. Permission: btcpay.user.canmodifyprofile.
+
+**Risk:** `write`
+
+```ts
+await corsair.btcpay.api.users.uploadCurrentPicture({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | No | The profile picture |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The id of the user |
+| `email` | `string \| null` | No | The email of the user |
+| `name` | `string \| null \| null` | No | The name of the user |
+| `imageUrl` | `string \| null \| null` | No | The profile picture URL of the user |
+| `emailConfirmed` | `boolean \| null` | No | True if the email has been confirmed by the user |
+| `requiresEmailConfirmation` | `boolean \| null` | No | True if the email requires confirmation to log in |
+| `approved` | `boolean \| null` | No | True if an admin has approved the user |
+| `requiresApproval` | `boolean \| null` | No | True if the instance requires approval to log in |
+| `storeQuota` | `number \| null \| null` | No | Per-user override for the max number of stores this user can create. Null means the server default applies |
+| `created` | `number \| null \| null` | No | The creation date of the user as a unix timestamp. Null if created before v1.0.5.6 |
+| `disabled` | `boolean \| null` | No | True if an admin has disabled the user |
+| `allowGreenfieldBasicAuth` | `boolean \| null` | No | Whether Basic authentication is allowed for the Greenfield API |
+| `roles` | `string[] \| null` | No | The roles of the user |
+
+
+
+---
+

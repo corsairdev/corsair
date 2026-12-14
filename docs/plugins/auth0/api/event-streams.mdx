@@ -1,0 +1,780 @@
+---
+title: "Auth0 API: Event Streams"
+sidebarTitle: "Event Streams"
+description: "Auth0 API reference for Event Streams: 10 `auth0.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Auth0 API reference](/plugins/auth0/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`eventStreams.create`
+
+Create an event stream.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.eventStreams.create({
+	destination: {
+		type: 'webhook',
+		configuration: {
+			webhook_endpoint: 'https://support.mycompany.org/webhooks/auth0',
+			webhook_authorization: { method: 'bearer' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Name of the event stream. |
+| `subscriptions` | `object[]` | No | List of event types subscribed to in this stream. |
+| `destination` | `object` | Yes | — |
+| `status` | `enabled \| disabled` | No | Indicates whether the event stream is actively forwarding events. |
+
+<AccordionGroup>
+<Accordion title="subscriptions full type">
+
+```text
+{
+  event_type?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="destination full type">
+
+```text
+{
+  type: webhook,
+  configuration: {
+    webhook_endpoint: string,
+    webhook_authorization: {
+      method: basic,
+      username: string
+    } | {
+      method: bearer
+    } | {
+      method: custom_header,
+      header_key: string
+    }
+  }
+} | {
+  type: eventbridge,
+  configuration: {
+    aws_account_id: string,
+    aws_region: af-south-1 | ap-east-1 | ap-east-2 | ap-northeast-1 | ap-northeast-2 | ap-northeast-3 | ap-south-1 | ap-south-2 | ap-southeast-1 | ap-southeast-2 | ap-southeast-3 | ap-southeast-4 | ap-southeast-5 | ap-southeast-6 | ap-southeast-7 | ca-central-1 | ca-west-1 | eu-central-1 | eu-central-2 | eu-north-1 | eu-south-1 | eu-south-2 | eu-west-1 | eu-west-2 | eu-west-3 | il-central-1 | me-central-1 | me-south-1 | mx-central-1 | sa-east-1 | us-gov-east-1 | us-gov-west-1 | us-east-1 | us-east-2 | us-west-1 | us-west-2,
+    aws_partner_event_source?: string
+  }
+} | {
+  type: action,
+  configuration: {
+    action_id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  subscriptions?: {
+    event_type?: string | null
+  }[] | null,
+  destination?: {
+    type?: string | null,
+    configuration?: {
+      webhook_endpoint?: string | null,
+      webhook_authorization?: {
+        method?: string | null,
+        username?: string | null
+      } | {
+        method?: string | null
+      } | {
+        method?: string | null,
+        header_key?: string | null
+      } | null
+    } | null
+  } | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  subscriptions?: {
+    event_type?: string | null
+  }[] | null,
+  destination?: {
+    type?: string | null,
+    configuration?: {
+      aws_account_id?: string | null,
+      aws_region?: string | null,
+      aws_partner_event_source?: string | null
+    } | null
+  } | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  subscriptions?: {
+    event_type?: string | null
+  }[] | null,
+  destination?: {
+    type?: string | null,
+    configuration?: {
+      action_id?: string | null
+    } | null
+  } | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`eventStreams.delete`
+
+Delete an event stream.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.eventStreams.delete({ id: 'est_0000000000000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the event stream. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## deliveries.get
+
+`eventStreams.deliveries.get`
+
+Get a specific event's delivery history.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.eventStreams.deliveries.get({ id: 'est_0000000000000000000000', event_id: 'evt_0000000000000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the event stream. |
+| `event_id` | `string` | Yes | Unique identifier for the event |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the delivery |
+| `event_stream_id` | `string \| null` | No | Unique identifier for the event stream. |
+| `status` | `string \| null` | No | Delivery status |
+| `event_type` | `string \| null` | No | Type of event |
+| `attempts` | `object[] \| null` | No | Results of delivery attempts |
+| `event` | `object \| null` | No | Event content. This will only be set if delivery failed. |
+
+<AccordionGroup>
+<Accordion title="attempts full type">
+
+```text
+{
+  status?: string | null,
+  timestamp?: string | null,
+  error_message?: string | null,
+  duration?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  id?: string | null,
+  source?: string | null,
+  specversion?: string | null,
+  type?: string | null,
+  time?: string | null,
+  data?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deliveries.list
+
+`eventStreams.deliveries.list`
+
+Get this event stream's delivery history.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.eventStreams.deliveries.list({ id: 'est_0000000000000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the event stream. |
+| `statuses` | `string` | No | Comma-separated list of statuses by which to filter |
+| `event_types` | `string` | No | Comma-separated list of event types by which to filter |
+| `date_from` | `string` | No | An RFC-3339 date-time for redelivery start, inclusive. Does not allow sub-second precision. |
+| `date_to` | `string` | No | An RFC-3339 date-time for redelivery end, exclusive. Does not allow sub-second precision. |
+| `from` | `string` | No | Optional Id from which to start selection. |
+| `take` | `number` | No | Number of results per page. Defaults to 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveries` | `object[] \| null` | No | List of event stream deliveries |
+| `next` | `string \| null` | No | The cursor to be used as the "from" query parameter for the next page of results. |
+
+<AccordionGroup>
+<Accordion title="deliveries full type">
+
+```text
+{
+  id?: string | null,
+  event_stream_id?: string | null,
+  status?: string | null,
+  event_type?: string | null,
+  attempts?: {
+    status?: string | null,
+    timestamp?: string | null,
+    error_message?: string | null,
+    duration?: number | null
+  }[] | null,
+  event?: {
+    id?: string | null,
+    source?: string | null,
+    specversion?: string | null,
+    type?: string | null,
+    time?: string | null,
+    data?: {
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`eventStreams.get`
+
+Get an event stream by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.eventStreams.get({ id: 'est_0000000000000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the event stream. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  subscriptions?: {
+    event_type?: string | null
+  }[] | null,
+  destination?: {
+    type?: string | null,
+    configuration?: {
+      webhook_endpoint?: string | null,
+      webhook_authorization?: {
+        method?: string | null,
+        username?: string | null
+      } | {
+        method?: string | null
+      } | {
+        method?: string | null,
+        header_key?: string | null
+      } | null
+    } | null
+  } | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  subscriptions?: {
+    event_type?: string | null
+  }[] | null,
+  destination?: {
+    type?: string | null,
+    configuration?: {
+      aws_account_id?: string | null,
+      aws_region?: string | null,
+      aws_partner_event_source?: string | null
+    } | null
+  } | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  subscriptions?: {
+    event_type?: string | null
+  }[] | null,
+  destination?: {
+    type?: string | null,
+    configuration?: {
+      action_id?: string | null
+    } | null
+  } | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`eventStreams.list`
+
+Get event streams (GET /event-streams).
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.eventStreams.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Optional Id from which to start selection. |
+| `take` | `number` | No | Number of results per page. Defaults to 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventStreams` | `object[] \| null` | No | — |
+| `next` | `string \| null` | No | Opaque identifier for use with the &lt;i&gt;from&lt;/i&gt; query parameter for the next page of results. |
+
+<AccordionGroup>
+<Accordion title="eventStreams full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: string | null,
+    subscriptions?: {
+      event_type?: string | null
+    }[] | null,
+    destination?: {
+      type?: string | null,
+      configuration?: {
+        webhook_endpoint?: string | null,
+        webhook_authorization?: {
+          method?: string | null,
+          username?: string | null
+        } | {
+          method?: string | null
+        } | {
+          method?: string | null,
+          header_key?: string | null
+        } | null
+      } | null
+    } | null,
+    status?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | {
+    id?: string | null,
+    name?: string | null,
+    subscriptions?: {
+      event_type?: string | null
+    }[] | null,
+    destination?: {
+      type?: string | null,
+      configuration?: {
+        aws_account_id?: string | null,
+        aws_region?: string | null,
+        aws_partner_event_source?: string | null
+      } | null
+    } | null,
+    status?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | {
+    id?: string | null,
+    name?: string | null,
+    subscriptions?: {
+      event_type?: string | null
+    }[] | null,
+    destination?: {
+      type?: string | null,
+      configuration?: {
+        action_id?: string | null
+      } | null
+    } | null,
+    status?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## redeliver
+
+`eventStreams.redeliver`
+
+Redeliver a single failed event by ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.auth0.api.eventStreams.redeliver({ id: 'est_0000000000000000000000', event_id: 'evt_0000000000000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the event stream. |
+| `event_id` | `string` | Yes | Unique identifier for the event |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## redeliverFailed
+
+`eventStreams.redeliverFailed`
+
+Redeliver failed events.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.auth0.api.eventStreams.redeliverFailed({ id: 'est_0000000000000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the event stream. |
+| `date_from` | `string` | No | An RFC-3339 date-time for redelivery start, inclusive. Does not allow sub-second precision. |
+| `date_to` | `string` | No | An RFC-3339 date-time for redelivery end, exclusive. Does not allow sub-second precision. |
+| `statuses` | `failed[]` | No | Filter by status |
+| `event_types` | `(connection.created \| connection.deleted \| connection.updated \| group.created \| group.deleted \| group.member.added \| group.member.deleted \| group.role.assigned \| group.role.deleted \| group.updated \| organization.client.added \| organization.client.removed \| organization.client.updated \| organization.connection.added \| organization.connection.removed \| organization.connection.updated \| organization.created \| organization.deleted \| organization.group.role.assigned \| organization.group.role.deleted \| organization.member.added \| organization.member.deleted \| organization.member.role.assigned \| organization.member.role.deleted \| organization.updated \| role.created \| role.deleted \| role.updated \| user.created \| user.deleted \| user.role.assigned \| user.role.deleted \| user.updated)[]` | No | Filter by event type |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_from` | `string \| null` | No | An RFC-3339 date-time for redelivery start, inclusive. Does not allow sub-second precision. |
+| `date_to` | `string \| null` | No | An RFC-3339 date-time for redelivery end, exclusive. Does not allow sub-second precision. |
+| `statuses` | `string[] \| null` | No | Filter by status |
+| `event_types` | `string[] \| null` | No | Filter by event type |
+
+
+
+---
+
+## test
+
+`eventStreams.test`
+
+Send a test event to an event stream.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.auth0.api.eventStreams.test({ id: 'est_0000000000000000000000', event_type: 'connection.created' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the event stream. |
+| `event_type` | `connection.created \| connection.deleted \| connection.updated \| group.created \| group.deleted \| group.member.added \| group.member.deleted \| group.role.assigned \| group.role.deleted \| group.updated \| organization.client.added \| organization.client.removed \| organization.client.updated \| organization.connection.added \| organization.connection.removed \| organization.connection.updated \| organization.created \| organization.deleted \| organization.group.role.assigned \| organization.group.role.deleted \| organization.member.added \| organization.member.deleted \| organization.member.role.assigned \| organization.member.role.deleted \| organization.updated \| role.created \| role.deleted \| role.updated \| user.created \| user.deleted \| user.role.assigned \| user.role.deleted \| user.updated` | Yes | The type of event this test event represents. |
+| `data` | `object` | No | The raw payload of the test event. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the delivery |
+| `event_stream_id` | `string \| null` | No | Unique identifier for the event stream. |
+| `status` | `string \| null` | No | Delivery status |
+| `event_type` | `string \| null` | No | Type of event |
+| `attempts` | `object[] \| null` | No | Results of delivery attempts |
+| `event` | `object \| null` | No | Event content. This will only be set if delivery failed. |
+
+<AccordionGroup>
+<Accordion title="attempts full type">
+
+```text
+{
+  status?: string | null,
+  timestamp?: string | null,
+  error_message?: string | null,
+  duration?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  id?: string | null,
+  source?: string | null,
+  specversion?: string | null,
+  type?: string | null,
+  time?: string | null,
+  data?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`eventStreams.update`
+
+Update an event stream.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.eventStreams.update({ id: 'est_0000000000000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the event stream. |
+| `name` | `string` | No | Name of the event stream. |
+| `subscriptions` | `object[]` | No | List of event types subscribed to in this stream. |
+| `destination` | `object` | No | — |
+| `status` | `enabled \| disabled` | No | Indicates whether the event stream is actively forwarding events. |
+
+<AccordionGroup>
+<Accordion title="subscriptions full type">
+
+```text
+{
+  event_type?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="destination full type">
+
+```text
+{
+  type: webhook,
+  configuration: {
+    webhook_endpoint: string,
+    webhook_authorization: {
+      method: basic,
+      username: string
+    } | {
+      method: bearer
+    } | {
+      method: custom_header,
+      header_key: string
+    }
+  }
+} | {
+  type: action,
+  configuration: {
+    action_id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  subscriptions?: {
+    event_type?: string | null
+  }[] | null,
+  destination?: {
+    type?: string | null,
+    configuration?: {
+      webhook_endpoint?: string | null,
+      webhook_authorization?: {
+        method?: string | null,
+        username?: string | null
+      } | {
+        method?: string | null
+      } | {
+        method?: string | null,
+        header_key?: string | null
+      } | null
+    } | null
+  } | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  subscriptions?: {
+    event_type?: string | null
+  }[] | null,
+  destination?: {
+    type?: string | null,
+    configuration?: {
+      aws_account_id?: string | null,
+      aws_region?: string | null,
+      aws_partner_event_source?: string | null
+    } | null
+  } | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  subscriptions?: {
+    event_type?: string | null
+  }[] | null,
+  destination?: {
+    type?: string | null,
+    configuration?: {
+      action_id?: string | null
+    } | null
+  } | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

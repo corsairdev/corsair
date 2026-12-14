@@ -1,0 +1,79 @@
+---
+title: "Statsig API: Reload Schedules"
+sidebarTitle: "Reload Schedules"
+description: "Statsig API reference for Reload Schedules: 1 `statsig.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Statsig API reference](/plugins/statsig/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`reloadSchedules.list`
+
+List Reload Schedules.
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.reloadSchedules.list({ entityType: 'experiment' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `string \| number` | No | Results per page |
+| `page` | `string \| number` | No | Page number |
+| `entityType` | `experiment \| gate \| holdout` | Yes | Type of entity to list. Each request lists one type. |
+| `eligible` | `boolean` | No | When `true`, returns only entities the scheduler selects (`eligible: true`). When omitted or `false`, returns every entity with a scheduled reload hour. |
+| `hour` | `number` | No | Returns only entities scheduled at this UTC hour, from 0 to 23. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `pagination` | `object \| null` | No | Pagination metadata for checking if there is next page for example. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  itemsPerPage?: number | null,
+  pageNumber?: number | null,
+  nextPage?: string | null | null,
+  previousPage?: string | null | null,
+  totalItems?: number | null,
+  all?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  entityType?: string | null,
+  id?: string | null,
+  name?: string | null,
+  scheduledReloadHour?: number | null,
+  scheduledReloadDays?: number[] | null | null,
+  scheduledReloadType?: string | null,
+  turboMode?: boolean | null | null,
+  eligible?: boolean | null,
+  skipReasons?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

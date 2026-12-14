@@ -1,0 +1,317 @@
+---
+title: "Daily API: Transcripts"
+sidebarTitle: "Transcripts"
+description: "Daily API reference for Transcripts: 7 `daily.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Daily API reference](/plugins/daily/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`transcripts.delete`
+
+transcript/:id through the Daily API.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.daily.api.transcripts.delete({ transcriptId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transcriptId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transcriptId` | `string \| null` | No | A unique, opaque ID for this object. You can use this ID in API calls, and in paginated list operations. |
+| `domainId` | `string \| null` | No | The ID of the domain [domain](/reference/rest-api/domain). |
+| `roomId` | `string \| null` | No | The ID of the room [room](/reference/rest-api/rooms). |
+| `mtgSessionId` | `string \| null` | No | The meeting session ID for this transcription. |
+| `status` | `string \| null` | No | — |
+| `isVttAvailable` | `boolean \| null` | No | Whether the transcription has been stored in a WebVTT file. See [transcription storage](/docs/guides/features/transcription#storage). |
+| `duration` | `number \| null` | No | Transcription length in seconds |
+| `outParams` | `object \| null` | No | Object representing the storage location for the transcript if `transcription_bucket` is defined. |
+| `created_at` | `string \| null` | No | When the transcript record was created (i.e. transcription started). |
+
+<AccordionGroup>
+<Accordion title="outParams full type">
+
+```text
+{
+  s3key?: string | null,
+  bucket?: string | null,
+  region?: string | null,
+  storage_provider?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`transcripts.get`
+
+transcript/:transcriptId.
+
+**Risk:** `read`
+
+```ts
+await corsair.daily.api.transcripts.get({ transcriptId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transcriptId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transcriptId` | `string \| null` | No | A unique, opaque ID for this object. You can use this ID in API calls, and in paginated list operations. |
+| `domainId` | `string \| null` | No | The Id of the [domain](/reference/rest-api/domain). |
+| `roomId` | `string \| null` | No | The id of the [room](/reference/rest-api/rooms). |
+| `mtgSessionId` | `string \| null` | No | The meeting session ID for this transcription. |
+| `status` | `string \| null` | No | — |
+| `isVttAvailable` | `boolean \| null` | No | Whether the transcription has been stored in a WebVTT file. See [transcription storage](/docs/guides/features/transcription#storage). |
+| `duration` | `number \| null` | No | How many seconds long the transcription is, approximately. |
+| `outParams` | `object \| null` | No | Object representing the storage location for the transcript if `transcription_bucket` is defined. |
+| `error` | `string \| null` | No | If `status` is `t_error`, this provide the description of the error, otherwise `null`. |
+| `created_at` | `string \| null` | No | When the transcript record was created (i.e. transcription started). |
+| `updated_at` | `string \| null` | No | When the transcript record was last updated. |
+
+<AccordionGroup>
+<Accordion title="outParams full type">
+
+```text
+{
+  s3key?: string | null,
+  bucket?: string | null,
+  region?: string | null,
+  storage_provider?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAccessLink
+
+`transcripts.getAccessLink`
+
+transcript/:id/access-link.
+
+**Risk:** `read`
+
+```ts
+await corsair.daily.api.transcripts.getAccessLink({ transcriptId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transcriptId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transcriptId` | `string \| null` | No | A unique, opaque ID for this object. You can use this ID in API calls, and in paginated list operations. |
+| `link` | `string \| null` | No | A short-lived signed download URL that must be used exactly as returned. See the [access links guide](/docs/rest-api/access-links) for more information. |
+| `outParams` | `object \| null` | No | Object representing the storage location for the transcript if `transcription_bucket` is defined. |
+
+<AccordionGroup>
+<Accordion title="outParams full type">
+
+```text
+{
+  s3key?: string | null,
+  bucket?: string | null,
+  region?: string | null,
+  storage_provider?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`transcripts.list`
+
+/transcript through the Daily API.
+
+**Risk:** `read`
+
+```ts
+await corsair.daily.api.transcripts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `ending_before` | `string` | No | — |
+| `starting_after` | `string` | No | — |
+| `roomId` | `string` | No | — |
+| `room_name` | `string` | No | — |
+| `mtgSessionId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  transcriptId?: string | null,
+  domainId?: string | null,
+  roomId?: string | null,
+  mtgSessionId?: string | null,
+  status?: string | null,
+  isVttAvailable?: boolean | null,
+  duration?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## start
+
+`transcripts.start`
+
+rooms/:name/transcription/start.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daily.api.transcripts.start({ room_name: 'customer-kickoff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room_name` | `string` | Yes | — |
+| `language` | `string` | No | See Deepgram's documentation for [`language`](https://developers.deepgram.com/docs/language) |
+| `model` | `string` | No | See Deepgram's documentation for [`model`](https://developers.deepgram.com/docs/model) |
+| `tier` | `string` | No | This field is deprecated, use `model` instead |
+| `profanity_filter` | `boolean` | No | See Deepgram's documentation for [`profanity filter`](https://developers.deepgram.com/docs/profanity-filter) |
+| `punctuate` | `boolean` | No | See Deepgram's documentation for [`punctuate`](https://developers.deepgram.com/docs/punctuation) |
+| `endpointing` | `number \| boolean` | No | See Deepgram's documentation for [`endpointing`](https://developers.deepgram.com/docs/endpointing) |
+| `redact` | `boolean \| string[] \| boolean[]` | No | See Deepgram's documentation for [`redact`](https://developers.deepgram.com/docs/redaction) |
+| `extra` | `object` | No | Specify any Deepgram parameters. See Deepgram's documentation for [available streaming options](https://developers.deepgram.com/docs/features-overview) |
+| `includeRawResponse` | `boolean` | No | Whether Deepgram's raw response should be included in all transcription messages |
+| `instanceId` | `string` | No | A developer provided ID of an instance, which is used for multi-instance transcription. |
+| `participants` | `string[]` | No | A list of participant IDs to be transcribed. Only the participant IDs included in this array will be processed. |
+| `transcription_geo` | `global \| eu` | No | The geographic region where transcription is processed. Set to `eu` to ensure transcription data stays within the European Union. |
+
+<AccordionGroup>
+<Accordion title="extra full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## stop
+
+`transcripts.stop`
+
+rooms/:name/transcription/stop.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daily.api.transcripts.stop({ room_name: 'customer-kickoff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room_name` | `string` | Yes | — |
+| `instanceId` | `string` | No | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## update
+
+`transcripts.update`
+
+rooms/:name/transcription/update.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daily.api.transcripts.update({ room_name: 'customer-kickoff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room_name` | `string` | Yes | — |
+| `instanceId` | `string` | No | instanceId to be updated. |
+| `participants` | `string[]` | No | A list of participant IDs to be transcribed. Only the participant IDs included in this array will be processed |
+
+
+
+**Output:** `any`
+
+
+---
+

@@ -1,0 +1,279 @@
+---
+title: "Salesmsg API: Custom Fields"
+sidebarTitle: "Custom Fields"
+description: "Salesmsg API reference for Custom Fields: 6 `salesmsg.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Salesmsg API reference](/plugins/salesmsg/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createField
+
+`customFields.createField`
+
+REQUIRED SCOPES ['custom-fields:write'] In addition to the 4 fields available by default (First name, Last name, Phone Number, Email address), this API endpoint allows for creating and adding a new custom field to the ones that already exist. As a result, each user in the system can now narrow down the search among their contacts and individualize messages. To create a new custom field for your contacts, you have two things to select: Field Name which is a recognizable title for your custom property (i.e `Birthday`) and Field Type. The values that are allowed for Field Types include: Text URL Date Number As a result, inside the conversation window, on the user contact card, there’s new data available for view. You can choose whethe to show custom information on the user contact card or not.
+
+**Risk:** `write`
+
+```ts
+await corsair.salesmsg.api.customFields.createField({ name: 'example', type: 'text', visible: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Field name |
+| `type` | `text \| url \| date \| number \| datetime` | Yes | Type |
+| `visible` | `boolean` | Yes | Show in сonversations |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | Class CustomFieldResource |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  organization_id?: number | null,
+  key?: string | null,
+  name?: string | null,
+  type?: string | null,
+  visible?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteFieldByCustomField
+
+`customFields.deleteFieldByCustomField`
+
+REQUIRED SCOPES ['custom-fields:write'] Through this API endpoint, any custom field subresource can easily be removed from all the contacts to which it was applied. The request deletes a custom field by id with the corresponding values. Deleting a custom field will also delete all of the values across all contact cards that have been set for that custom field.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesmsg.api.customFields.deleteFieldByCustomField({ customField: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customField` | `number` | Yes | Custom field id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | Class CustomFieldResource |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  organization_id?: number | null,
+  key?: string | null,
+  name?: string | null,
+  type?: string | null,
+  visible?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByCustomField
+
+`customFields.getByCustomField`
+
+REQUIRED SCOPES ['custom-fields:read'] This API request retrieves information for a single specific custom field. Getting one specific custom field will require you to input unique id of the custom field. As a result, you view the name of the field and all its unique properties.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesmsg.api.customFields.getByCustomField({ customField: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customField` | `number` | Yes | Custom field id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `organization_id` | `number \| null` | No | — |
+| `key` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `visible` | `number \| null` | No | — |
+
+
+
+---
+
+## getFields
+
+`customFields.getFields`
+
+REQUIRED SCOPES ['custom-fields:read'] This API request returns the entire collection of custom fields that are available for use in a user`s account. The response will contain the names and values of all the custom fields. Choose the number of results per page that you wish to view. I addition, the endpoint allows for setting a search filter by field name.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesmsg.api.customFields.getFields({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Filter by name |
+| `length` | `string` | No | Results per page |
+| `page` | `string` | No | Page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  organization_id?: number | null,
+  key?: string | null,
+  name?: string | null,
+  type?: string | null,
+  visible?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTypes
+
+`customFields.getTypes`
+
+REQUIRED SCOPES ['custom-fields:read'] Get available custom field types.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesmsg.api.customFields.getTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  types?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateFieldByCustomField
+
+`customFields.updateFieldByCustomField`
+
+REQUIRED SCOPES ['custom-fields:write'] This API request allows for modifying data for a specific custom field by id specified in path. Properties that you can update are the name of a specific custom field and value type of a specific custom field (text, URL, date, number). Additionally, you can update the feature that shows or does not show specific custom fields in сonversations.
+
+**Risk:** `write`
+
+```ts
+await corsair.salesmsg.api.customFields.updateFieldByCustomField({
+	customField: 1,
+	name: 'example',
+	type: 'text',
+	visible: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customField` | `number` | Yes | Custom field id |
+| `name` | `string` | Yes | Field name |
+| `type` | `text \| url \| date \| number` | Yes | Type |
+| `visible` | `boolean` | Yes | Show in сonversations |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | Class CustomFieldResource |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  organization_id?: number | null,
+  key?: string | null,
+  name?: string | null,
+  type?: string | null,
+  visible?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,0 +1,3001 @@
+---
+title: "Sentry API: Issues"
+sidebarTitle: "Issues"
+description: "Sentry API reference for Issues: 25 `sentry.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sentry API reference](/plugins/sentry/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkDelete
+
+`issues.bulkDelete`
+
+Bulk Remove an Organization's Issues. Permanently remove the given issues. If IDs are provided, queries and filtering will be ignored. If any IDs are out of scope, the data won't be mutated but the endpoint will still produce a successful response. For example, if no issues were found matching the criteria, a HTTP 204 is returned. Token scopes (any one): event:admin.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sentry.api.issues.bulkDelete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `environment` | `string[] \| string` | No | The name of environments to filter by. |
+| `project` | `(number \| string)[] \| number \| string` | No | The IDs or slugs of projects to filter by. Project slugs are unique within each organization. Omit this parameter to include all accessible projects. `-1` is also accepted to include all accessible projects. For example, the following are valid parameters: - `/?project=1234&project=56789` - `/?project=android&project=javascript-react` - `/?project=-1` |
+| `id` | `(number \| string)[] \| number \| string` | No | The list of issue IDs to be removed. If not provided, it will attempt to remove the first 1000 issues. |
+| `statsPeriod` | `string` | No | The period of time for the query, will override the start & end parameters, a number followed by one of: - `d` for days - `h` for hours - `m` for minutes - `s` for seconds - `w` for weeks For example, `24h`, to mean query data starting from 24 hours ago to now. |
+| `start` | `string` | No | The start of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `end` | `string` | No | The end of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `query` | `string` | No | An optional search query for filtering issues. A default query will apply if no query is set. For all results use this parameter with an empty string. |
+| `sort` | `date \| freq \| inbox \| new \| recommended \| trends \| user` | No | The sort order of the view. Options include 'Last Seen' (`date`), 'First Seen' (`new`), 'Trends' (`trends`), 'Events' (`freq`), 'Users' (`user`), 'Date Added' (`inbox`), and 'Recommended' (`recommended`). |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## bulkDeleteForProject
+
+`issues.bulkDeleteForProject`
+
+Permanently remove the given issues. The list of issues to modify is given through the `id` query parameter. It is repeated for each issue that should be removed. If any IDs are out of scope this operation will succeed without any data mutation. Token scopes (any one): event:admin.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sentry.api.issues.bulkDeleteForProject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the issues belong to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the issues belong to. |
+| `id` | `number \| string` | No | A list of IDs of the issues to be removed. This parameter shall be repeated for each issue, e.g. `?id=1&id=2&id=3`. If this parameter is not provided, it will attempt to remove the first 1000 issues. |
+| `query` | `string` | No | An optional Sentry structured search query that selects the issues to remove when `id` is not provided. If not provided an implied `"is:unresolved"` is assumed. Use `is:` (e.g. `is:resolved`) to limit it to issues with that status. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## bulkUpdate
+
+`issues.bulkUpdate`
+
+Bulk Mutate an Organization's Issues. Bulk mutate various attributes on a maxmimum of 1000 issues. - For non-status updates, the `id` query parameter is required. - For status updates, the `id` query parameter may be omitted to update issues that match the filtering. Token scopes (any one): event:admin, event:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.issues.bulkUpdate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `environment` | `string[] \| string` | No | The name of environments to filter by. |
+| `project` | `(number \| string)[] \| number \| string` | No | The IDs or slugs of projects to filter by. Project slugs are unique within each organization. Omit this parameter to include all accessible projects. `-1` is also accepted to include all accessible projects. For example, the following are valid parameters: - `/?project=1234&project=56789` - `/?project=android&project=javascript-react` - `/?project=-1` |
+| `id` | `(number \| string)[] \| number \| string` | No | The list of issue IDs to mutate. It is optional for status updates, in which an implicit `update all` is assumed. |
+| `statsPeriod` | `string` | No | The period of time for the query, will override the start & end parameters, a number followed by one of: - `d` for days - `h` for hours - `m` for minutes - `s` for seconds - `w` for weeks For example, `24h`, to mean query data starting from 24 hours ago to now. |
+| `start` | `string` | No | The start of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `end` | `string` | No | The end of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `query` | `string` | No | An optional search query for filtering issues. A default query will apply if no query is set. For all results use this parameter with an empty string. |
+| `sort` | `date \| freq \| inbox \| new \| recommended \| trends \| user` | No | The sort order of the view. Options include 'Last Seen' (`date`), 'First Seen' (`new`), 'Trends' (`trends`), 'Events' (`freq`), 'Users' (`user`), 'Date Added' (`inbox`), and 'Recommended' (`recommended`). |
+| `inbox` | `boolean` | No | If true, marks the issue as reviewed by the requestor. |
+| `status` | `resolved \| unresolved \| ignored \| resolvedInNextRelease \| muted` | No | The new status for the issues. * `resolved` * `unresolved` * `ignored` * `resolvedInNextRelease` * `muted` |
+| `statusDetails` | `object` | No | Additional details about the resolution. Status detail updates that include release data are only allowed for issues within a single project. |
+| `substatus` | `archived_until_escalating \| archived_until_condition_met \| archived_forever \| escalating \| ongoing \| regressed \| new \| null \| null` | No | The new substatus of the issue. * `archived_until_escalating` * `archived_until_condition_met` * `archived_forever` * `escalating` * `ongoing` * `regressed` * `new` |
+| `hasSeen` | `boolean` | No | If true, marks the issue as seen by the requestor. |
+| `isBookmarked` | `boolean` | No | If true, bookmarks the issue for the requestor. |
+| `isPublic` | `boolean` | No | If true, publishes the issue. |
+| `isSubscribed` | `boolean` | No | If true, subscribes the requestor to the issue. |
+| `merge` | `boolean` | No | If true, merges the issues together. |
+| `discard` | `boolean` | No | If true, discards the issues instead of updating them. |
+| `assignedTo` | `string` | No | The user or team that should be assigned to the issues. Values take the form of ``, `user:`, `, `, or `team:`. |
+| `priority` | `low \| medium \| high` | No | The priority that should be set for the issues * `low` * `medium` * `high` |
+| `ignoreDuration` | `number` | No | Ignore the issue for this many minutes. |
+| `ignoreCount` | `number` | No | Ignore the issue until it is seen this many more times. |
+| `ignoreWindow` | `number` | No | Window in minutes over which `ignoreCount` is measured. Maximum is 7 days. |
+| `ignoreUserCount` | `number` | No | Ignore the issue until it affects this many more users. |
+| `ignoreUserWindow` | `number` | No | Window in minutes over which `ignoreUserCount` is measured. Maximum is 7 days. |
+| `snoozeDuration` | `number \| null` | No | Snooze the issue for this many minutes. |
+
+<AccordionGroup>
+<Accordion title="statusDetails full type">
+
+```text
+{
+  inNextRelease?: boolean,
+  inRelease?: string,
+  inCommit?: {
+    commit: string,
+    repository: string
+  },
+  ignoreDuration?: number,
+  ignoreCount?: number,
+  ignoreWindow?: number,
+  ignoreUserCount?: number,
+  ignoreUserWindow?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignedTo` | `object \| null` | No | User or team the issues are now assigned to |
+| `discard` | `boolean \| null` | No | Whether the issues were discarded |
+| `hasSeen` | `boolean \| null` | No | Whether the requesting user has now seen the issues |
+| `inbox` | `boolean \| null` | No | Whether the issues are now in the inbox |
+| `isBookmarked` | `boolean \| null` | No | Whether the requesting user has now bookmarked the issues |
+| `isPublic` | `boolean \| null` | No | Whether the issues are now shared publicly |
+| `isSubscribed` | `boolean \| null` | No | Whether the requesting user is now subscribed to the issues |
+| `merge` | `object \| null` | No | Result of merging the issues: the issue they were merged into and the merged issues |
+| `priority` | `string \| null` | No | New priority of the issues: high, medium or low |
+| `shareId` | `string \| null` | No | ID used in the public share URL. Set when the issue is now shared |
+| `status` | `string \| null` | No | New status of the issues |
+| `statusDetails` | `object \| null` | No | Details of the new status, such as the release that resolves the issues or when an ignore expires |
+| `subscriptionDetails` | `object \| null` | No | Why the requesting user is now subscribed to the issues |
+| `substatus` | `string \| null` | No | New substatus of the issues, such as ongoing or archived_until_escalating |
+
+<AccordionGroup>
+<Accordion title="assignedTo full type">
+
+```text
+{
+  type?: user | team | string | null,
+  id?: string | null,
+  name?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="merge full type">
+
+```text
+{
+  parent?: string | null,
+  children?: (string | null)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="statusDetails full type">
+
+```text
+{
+  inNextRelease?: boolean | null,
+  inRelease?: string | null,
+  inCommit?: {
+    commit?: string | null,
+    repository?: string | null
+  } | null,
+  ignoreDuration?: number | null,
+  ignoreCount?: number | null,
+  ignoreWindow?: number | null,
+  ignoreUserCount?: number | null,
+  ignoreUserWindow?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subscriptionDetails full type">
+
+```text
+{
+  disabled?: boolean | null,
+  reason?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bulkUpdateForProject
+
+`issues.bulkUpdateForProject`
+
+Bulk mutate various attributes on issues. The list of issues to modify is given through the `id` query parameter. It is repeated for each issue that should be modified. - For non-status updates, the `id` query parameter is required. Token scopes (any one): event:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.issues.bulkUpdateForProject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the issues belong to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the issues belong to. |
+| `id` | `number \| string` | No | A list of IDs of the issues to be mutated. This parameter shall be repeated for each issue. It is optional only if a status is mutated in which case an implicit update all is assumed. |
+| `query` | `string` | No | An optional Sentry structured search query that selects the issues to update when `id` is not provided. If not provided an implied `"is:unresolved"` is assumed. Use `is:` (e.g. `is:resolved`) to limit it to issues with that status. |
+| `status` | `string` | No | The new status for the issues. Valid values are `"resolved"`, `"resolvedInNextRelease"`, `"unresolved"`, and `"ignored"`. |
+| `statusDetails` | `object` | No | Additional details about the resolution. Valid values are `"inRelease"`, `"inNextRelease"`, `"inCommit"`, `"ignoreDuration"`, `"ignoreCount"`, `"ignoreWindow"`, `"ignoreUserCount"`, and `"ignoreUserWindow"`. |
+| `ignoreDuration` | `number` | No | The number of minutes to ignore this issue. |
+| `isPublic` | `boolean` | No | Sets the issue to public or private. |
+| `merge` | `boolean` | No | Allows to merge or unmerge different issues. |
+| `assignedTo` | `string` | No | The actor ID (or username) of the user or team that should be assigned to this issue. |
+| `hasSeen` | `boolean` | No | In case this API call is invoked with a user context this allows changing of the flag that indicates if the user has seen the event. |
+| `isBookmarked` | `boolean` | No | In case this API call is invoked with a user context this allows changing of the bookmark flag. |
+
+<AccordionGroup>
+<Accordion title="statusDetails full type">
+
+```text
+{
+  inRelease?: string,
+  inNextRelease?: boolean,
+  inCommit?: string,
+  ignoreDuration?: number,
+  ignoreCount?: number,
+  ignoreWindow?: number,
+  ignoreUserCount?: number,
+  ignoreUserWindow?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isPublic` | `boolean \| null` | No | Whether the issues are shared publicly. |
+| `status` | `resolved \| unresolved \| ignored \| string \| null` | No | The new status of the issues. |
+| `statusDetails` | `object \| null` | No | Details of the new status, such as the release that resolves the issues or when an ignore expires. Empty when the new status has no details. |
+
+<AccordionGroup>
+<Accordion title="statusDetails full type">
+
+```text
+{
+  ignoreCount?: number | null | null,
+  ignoreUntil?: string | null | null,
+  ignoreUserCount?: number | null | null,
+  ignoreUserWindow?: number | null | null,
+  ignoreWindow?: number | null | null,
+  ignoreUntilEscalating?: boolean | null,
+  actor?: {
+    id?: string | null,
+    name?: string | null,
+    username?: string | null,
+    email?: string | null
+  } | null | null,
+  inNextRelease?: boolean | null,
+  inRelease?: string | null,
+  inCommit?: {
+    id?: string | null,
+    message?: string | null | null,
+    dateCreated?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createExternalIssue
+
+`issues.createExternalIssue`
+
+Create a new issue in the external provider (such as a Jira ticket or GitHub issue) and link it to the given Sentry issue. The accepted fields are integration-specific; fetch them from the `createIssueConfig` returned by the `GET` endpoint with `?action=create`. Token scopes (any one): event:admin, event:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.issues.createExternalIssue({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `issue_id` | `string` | Yes | The ID of the issue you'd like to query. |
+| `integration_id` | `string` | Yes | The ID of the integration installed on the organization. |
+| `title` | `string` | Yes | The title of the external issue to create. |
+| `description` | `string` | No | The description (body) of the external issue to create. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | ID of the link between the issue and the external issue |
+| `key` | `string \| null` | No | Key of the external issue in the provider, such as PROJ-123 |
+| `url` | `string \| null` | No | URL of the external issue |
+| `integrationId` | `number \| null` | No | ID of the integration |
+| `displayName` | `string \| null` | No | Name to show for the external issue, such as owner/repo#1. Empty when the integration doesn't set one |
+
+
+
+---
+
+## delete
+
+`issues.delete`
+
+Permanently delete an issue
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sentry.api.issues.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issueId` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## deleteExternalIssue
+
+`issues.deleteExternalIssue`
+
+Unlink a Custom Integration's External Issue. Remove a custom integration's association with a Sentry issue. The external issue is not deleted. Experimental in Sentry's API: it may change without notice. Token scopes (any one): event:admin, event:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sentry.api.issues.deleteExternalIssue({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `issue_id` | `string` | Yes | The ID of the issue you'd like to query. |
+| `external_issue_id` | `string` | Yes | The ID of the custom integration issue link to remove. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## get
+
+`issues.get`
+
+Get an issue by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.issues.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issueId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `shortId` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `culprit` | `string \| null` | No | — |
+| `permalink` | `string \| null` | No | — |
+| `level` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `platform` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `count` | `string \| null` | No | — |
+| `userCount` | `number \| null` | No | — |
+| `firstSeen` | `string \| null` | No | — |
+| `lastSeen` | `string \| null` | No | — |
+| `isPublic` | `boolean \| null` | No | — |
+| `isBookmarked` | `boolean \| null` | No | — |
+| `hasSeen` | `boolean \| null` | No | — |
+| `isSubscribed` | `boolean \| null` | No | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `assignedTo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id: string,
+  name: string,
+  slug: string
+} | null
+```
+</Accordion>
+
+<Accordion title="assignedTo full type">
+
+```text
+{
+  id: string,
+  name: string,
+  type: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAutofix
+
+`issues.getAutofix`
+
+Retrieve Seer Issue Fix State. Retrieve the current detailed state of an issue fix process for a specific issue including: - Current status - Steps performed and their outcomes - Repository information and permissions - Root Cause Analysis - Proposed Solution - Generated code changes. Experimental in Sentry's API: it may change without notice. Token scopes (any one): event:admin, event:read, event:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.issues.getAutofix({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `issue_id` | `string` | Yes | The ID of the issue you'd like to query. |
+| `llmFormat` | `json \| markdown \| xml` | No | If set, adds a `formatted` field to the response with the autofix rendered as the requested format for LLM consumption. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formatted` | `object \| null` | No | The `formatted` field the mixin adds to a response when `?llmFormat` is requested. `content` is text for the text formats and a serialized JSON object for `json`, so the response shape is the same whichever format a caller asks for. |
+| `autofix` | `object \| null` | No | Autofix state of the issue. Null when Autofix hasn't run |
+
+<AccordionGroup>
+<Accordion title="formatted full type">
+
+```text
+{
+  format?: markdown | xml | json | string | null,
+  content?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="autofix full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEvent
+
+`issues.getEvent`
+
+Retrieve an Issue Event. Retrieves the details of an issue event. Token scopes (any one): event:admin, event:read, event:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.issues.getEvent({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `issue_id` | `string` | Yes | The ID of the issue you'd like to query. |
+| `event_id` | `string` | Yes | The ID of the event to retrieve, or 'latest', 'oldest', or 'recommended'. |
+| `environment` | `string[] \| string` | No | The name of environments to filter by. |
+| `start` | `string` | No | The start of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `end` | `string` | No | The end of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `statsPeriod` | `string` | No | The period of time for the query, will override the start & end parameters, a number followed by one of: - `d` for days - `h` for hours - `m` for minutes - `s` for seconds - `w` for weeks For example, `24h`, to mean query data starting from 24 hours ago to now. |
+| `statsPeriodStart` | `string` | No | How long ago the query period starts, in the same format as `statsPeriod`. Must be sent with `statsPeriodEnd`, and is ignored when `statsPeriod` is sent. |
+| `statsPeriodEnd` | `string` | No | How long ago the query period ends, in the same format as `statsPeriod`. Must be sent with `statsPeriodStart`, and is ignored when `statsPeriod` is sent. |
+| `collapse` | `adjacentEvents[] \| adjacentEvents` | No | Parts of the response to skip computing. Specify `adjacentEvents` to skip looking up the neighboring events in the issue; `nextEventID` and `previousEventID` are then always `null`. Unknown values are ignored. |
+| `llmFormat` | `json \| markdown \| xml` | No | If set, adds a `formatted` field to the response with the event rendered as the requested format for LLM consumption. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the event |
+| `groupID` | `string \| null \| null` | No | ID of the issue the event belongs to |
+| `eventID` | `string \| null` | No | ID of the event |
+| `projectID` | `string \| null` | No | ID of the project the event belongs to |
+| `message` | `string \| null \| null` | No | Event message |
+| `title` | `string \| null` | No | Event title |
+| `location` | `string \| null \| null` | No | Source location of the event, such as a file and line |
+| `platform` | `string \| null \| null` | No | Platform of the event, such as python or javascript |
+| `dateReceived` | `string \| null \| null` | No | When Sentry received the event (ISO 8601) |
+| `size` | `number \| null \| null` | No | Size of the event payload in bytes |
+| `entries` | `(any \| null)[] \| null` | No | Event interfaces, such as exception, breadcrumbs and request, each with a type and data |
+| `dist` | `string \| null \| null` | No | Distribution of the release the event was sent with |
+| `packages` | `object \| null` | No | Modules loaded when the event occurred, keyed by module name with their versions |
+| `type` | `default \| error \| csp \| nel \| hpkp \| expectct \| expectstaple \| transaction \| generic \| feedback \| string \| null` | No | Event type, such as error, default or transaction |
+| `metadata` | `object \| null` | No | Event metadata |
+| `occurrence` | `object \| null` | No | Issue occurrence data for events in non-error issues, such as performance issues. Null otherwise |
+| `_meta` | `object \| null` | No | Metadata about changes Sentry made to the event's fields, such as data scrubbing or trimming |
+| `user` | `object \| null` | No | User context of the event |
+| `tags` | `object[] \| null` | No | Tags attached to the event |
+| `contexts` | `object \| null` | No | Contexts of the event, such as device, os, browser and runtime, keyed by alias |
+| `sdk` | `object \| null` | No | SDK that sent the event |
+| `context` | `object \| null` | No | Additional data sent with the event in its extra field |
+| `errors` | `object[] \| null` | No | Errors Sentry found while processing the event |
+| `crashFile` | `string \| null \| null` | No | Crash report attachment of the event, if any |
+| `culprit` | `string \| null \| null` | No | Function or module that caused the event |
+| `dateCreated` | `string \| null` | No | When the event occurred (ISO 8601) |
+| `fingerprints` | `(string \| null)[] \| null` | No | Grouping hashes calculated for the event |
+| `groupingConfig` | `object \| null` | No | Grouping configuration used to group the event |
+| `startTimestamp` | `number \| null` | No | When the transaction started, as a Unix timestamp in seconds |
+| `endTimestamp` | `number \| null` | No | When the transaction ended, as a Unix timestamp in seconds |
+| `measurements` | `object \| null` | No | Measurements recorded for the transaction, such as web vitals, keyed by name |
+| `breakdowns` | `object \| null` | No | Span operation breakdowns for the transaction, keyed by breakdown name |
+| `release` | `object \| null` | No | Release the event was sent with. Null when the event has no release |
+| `userReport` | `object \| null` | No | User feedback submitted for the event. Null when there's none |
+| `sdkUpdates` | `object[] \| null` | No | Suggested updates for the SDK that sent the event |
+| `resolvedWith` | `(string \| null)[] \| null` | No | How the event's stack frames were resolved during processing, such as which source map lookup method was used |
+| `nextEventID` | `string \| null \| null` | No | ID of the next event in the issue. Null for the latest event or when adjacentEvents is collapsed |
+| `previousEventID` | `string \| null \| null` | No | ID of the previous event in the issue. Null for the first event or when adjacentEvents is collapsed |
+| `formatted` | `object \| null` | No | The `formatted` field the mixin adds to a response when `?llmFormat` is requested. `content` is text for the text formats and a serialized JSON object for `json`, so the response shape is the same whichever format a caller asks for. |
+
+<AccordionGroup>
+<Accordion title="packages full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  title?: string | null,
+  value?: string | null,
+  type?: string | null,
+  synthetic?: boolean | null,
+  filename?: string | null,
+  function?: string | null,
+  message?: string | null,
+  uri?: string | null,
+  directive?: string | null,
+  origin?: string | null,
+  name?: string | null,
+  contact_email?: string | null,
+  source?: string | null,
+  in_app_frame_mix?: string | null,
+  stripped_crash?: boolean | null,
+  sdk?: {
+    name?: string | null,
+    name_normalized?: string | null
+  } | null,
+  severity?: number | null,
+  severity_reason?: string | null,
+  initial_priority?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="occurrence full type">
+
+```text
+{
+  id?: string | null,
+  projectId?: number | null,
+  eventId?: string | null,
+  fingerprint?: (string | null)[] | null,
+  issueTitle?: string | null,
+  subtitle?: string | null,
+  resourceId?: string | null | null,
+  evidenceDisplay?: (
+    {
+      name?: string | null,
+      value?: string | null,
+      important?: boolean | null
+    } | null
+  )[] | null,
+  detectionTime?: number | null,
+  level?: string | null | null,
+  culprit?: string | null | null,
+  assignee?: string | null | null,
+  priority?: number | null | null,
+  type?: 8001 | null,
+  evidenceData?: {
+    detectorId?: number | null,
+    alertId?: number | null | null,
+    value?: number | {
+      value?: number | null,
+      sourceId?: string | null,
+      subscriptionId?: string | null,
+      timestamp?: string | null
+    } | null | null,
+    dataPacketSourceId?: string | null,
+    conditions?: (
+      {
+        id?: number | null,
+        type?: string | null,
+        comparison?: number | {
+          sensitivity?: low | medium | high | string | null,
+          seasonality?: auto | hourly | daily | weekly | hourly_daily | hourly_weekly | hourly_daily_weekly | daily_weekly | string | null,
+          thresholdType?: 0 | 1 | 2 | null
+        } | null,
+        conditionResult?: number | null
+      } | null
+    )[] | null,
+    config?: {
+      detectionType?: static | percent | dynamic | string | null,
+      comparisonDelta?: number | null | null
+    } | null,
+    dataSources?: (
+      {
+        id?: string | null,
+        organizationId?: string | null,
+        type?: string | null,
+        sourceId?: string | null,
+        queryObj?: {
+          id?: string | null,
+          status?: number | null,
+          subscription?: string | null | null,
+          snubaQuery?: {
+            id?: string | null,
+            dataset?: string | null,
+            query?: string | null,
+            aggregate?: string | null,
+            timeWindow?: number | null,
+            environment?: string | null | null,
+            eventTypes?: (string | null)[] | null,
+            extrapolationMode?: string | null | null
+          } | null
+        } | null
+      } | null
+    )[] | null
+  } | null
+} | {
+  id?: string | null,
+  projectId?: number | null,
+  eventId?: string | null,
+  fingerprint?: (string | null)[] | null,
+  issueTitle?: string | null,
+  subtitle?: string | null,
+  resourceId?: string | null | null,
+  evidenceDisplay?: (
+    {
+      name?: string | null,
+      value?: string | null,
+      important?: boolean | null
+    } | null
+  )[] | null,
+  detectionTime?: number | null,
+  level?: string | null | null,
+  culprit?: string | null | null,
+  assignee?: string | null | null,
+  priority?: number | null | null,
+  type?: number | null,
+  evidenceData?: {
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | null | null,
+  email?: string | null | null,
+  username?: string | null | null,
+  ip_address?: string | null | null,
+  name?: string | null | null,
+  geo?: {
+  } | null | null,
+  data?: {
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+(
+  {
+    query?: string | null,
+    key?: string | null,
+    value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="contexts full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="sdk full type">
+
+```text
+{
+  name?: string | null | null,
+  version?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+(
+  {
+    type?: string | null,
+    message?: string | null,
+    data?: {
+      name?: string | null | null,
+      message?: string | null,
+      url?: string | null,
+      image_path?: string | null,
+      image_name?: string | null,
+      image_uuid?: string | null,
+      image_arch?: string | null,
+      symbolicator_type?: string | null,
+      source?: string | null,
+      sourcemap?: string | null,
+      row?: number | null,
+      column?: number | null,
+      sdk_time?: string | null,
+      server_time?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="groupingConfig full type">
+
+```text
+{
+  id?: string | null,
+  enhancements?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="measurements full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="breakdowns full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="release full type">
+
+```text
+{
+  id?: number | null,
+  commitCount?: number | null,
+  data?: {
+  } | null,
+  dateCreated?: string | null,
+  dateReleased?: string | null | null,
+  deployCount?: number | null,
+  ref?: string | null | null,
+  lastCommit?: {
+    id?: string | null,
+    message?: string | null | null,
+    dateCreated?: string | null,
+    pullRequest?: {
+      id?: string | null,
+      title?: string | null | null,
+      message?: string | null | null,
+      dateCreated?: string | null,
+      mergedAt?: string | null | null,
+      status?: merged | open | closed | draft | unknown | string | null | null | null,
+      repository?: {
+        url?: string | null | null,
+        provider?: {
+        } | null,
+        status?: active | disabled | pending_deletion | deletion_in_progress | string | null,
+        integrationId?: string | null | null,
+        externalSlug?: string | null | null,
+        externalId?: string | null | null,
+        settings?: {
+          enabledCodeReview?: boolean | null,
+          codeReviewTriggers?: (string | null)[] | null
+        } | null | null,
+        id?: string | null,
+        name?: string | null,
+        dateCreated?: string | null
+      } | null,
+      author?: {
+        identities?: (
+          {
+            id?: string | null,
+            name?: string | null,
+            organization?: {
+              slug?: string | null,
+              name?: string | null
+            } | null,
+            provider?: {
+              id?: string | null,
+              name?: string | null
+            } | null,
+            dateVerified?: string | null,
+            dateSynced?: string | null
+          } | null
+        )[] | null,
+        avatar?: {
+          avatarType?: letter_avatar | upload | gravatar | string | null,
+          avatarUuid?: string | null | null,
+          avatarUrl?: string | null | null
+        } | null,
+        authenticators?: (
+          {
+            id?: string | null,
+            type?: string | null,
+            name?: string | null,
+            dateCreated?: string | null,
+            dateUsed?: string | null | null
+          } | null
+        )[] | null,
+        canReset2fa?: boolean | null,
+        id?: string | null,
+        name?: string | null,
+        username?: string | null,
+        email?: string | null,
+        avatarUrl?: string | null,
+        isActive?: boolean | null,
+        isSuspended?: boolean | null,
+        hasPasswordAuth?: boolean | null,
+        isManaged?: boolean | null,
+        dateJoined?: string | null,
+        lastLogin?: string | null | null,
+        has2fa?: boolean | null,
+        lastActive?: string | null | null,
+        isSuperuser?: boolean | null,
+        isStaff?: boolean | null,
+        experiments?: {
+        } | null,
+        emails?: (
+          {
+            id?: string | null,
+            email?: string | null,
+            is_verified?: boolean | null
+          } | null
+        )[] | null
+      } | {
+        name?: string | null | null,
+        email?: string | null
+      } | {
+      } | null,
+      externalUrl?: string | null | null
+    } | null | null,
+    suspectCommitType?: string | null,
+    repository?: {
+      url?: string | null | null,
+      provider?: {
+      } | null,
+      status?: active | disabled | pending_deletion | deletion_in_progress | string | null,
+      integrationId?: string | null | null,
+      externalSlug?: string | null | null,
+      externalId?: string | null | null,
+      settings?: {
+        enabledCodeReview?: boolean | null,
+        codeReviewTriggers?: (string | null)[] | null
+      } | null | null,
+      id?: string | null,
+      name?: string | null,
+      dateCreated?: string | null
+    } | null,
+    author?: {
+      identities?: (
+        {
+        } | null
+      )[] | null,
+      avatar?: {
+      } | null,
+      authenticators?: (
+        {
+        } | null
+      )[] | null,
+      canReset2fa?: boolean | null,
+      id?: string | null,
+      name?: string | null,
+      username?: string | null,
+      email?: string | null,
+      avatarUrl?: string | null,
+      isActive?: boolean | null,
+      isSuspended?: boolean | null,
+      hasPasswordAuth?: boolean | null,
+      isManaged?: boolean | null,
+      dateJoined?: string | null,
+      lastLogin?: string | null | null,
+      has2fa?: boolean | null,
+      lastActive?: string | null | null,
+      isSuperuser?: boolean | null,
+      isStaff?: boolean | null,
+      experiments?: {
+      } | null,
+      emails?: (
+        {
+          id?: string | null,
+          email?: string | null,
+          is_verified?: boolean | null
+        } | null
+      )[] | null
+    } | {
+      name?: string | null | null,
+      email?: string | null
+    } | {
+    } | null
+  } | null | null,
+  lastDeploy?: {
+    dateStarted?: string | null | null,
+    url?: string | null | null,
+    id?: string | null,
+    environment?: string | null,
+    dateFinished?: string | null,
+    name?: string | null | null
+  } | null | null,
+  status?: open | archived | string | null,
+  url?: string | null | null,
+  userAgent?: string | null | null,
+  version?: string | null | null,
+  versionInfo?: {
+    description?: string | null,
+    package?: string | null | null,
+    version?: {
+      major?: number | null,
+      minor?: number | null,
+      patch?: number | null,
+      pre?: string | null | null,
+      buildCode?: string | null | null,
+      components?: number | null,
+      raw?: string | null
+    } | null,
+    buildHash?: string | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="userReport full type">
+
+```text
+{
+  id?: string | null,
+  eventID?: string | null,
+  name?: string | null | null,
+  email?: string | null | null,
+  comments?: string | null,
+  dateCreated?: string | null,
+  user?: {
+    id?: string | null,
+    username?: string | null | null,
+    email?: string | null | null,
+    name?: string | null | null,
+    ipAddress?: string | null | null,
+    avatarUrl?: string | null | null
+  } | null | null,
+  event?: {
+    id?: string | null,
+    eventID?: string | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="sdkUpdates full type">
+
+```text
+(
+  {
+    type?: enableIntegration | string | null,
+    integrationName?: string | null,
+    integrationUrl?: string | null,
+    enables?: (
+      {
+      } | {
+        type?: updateSdk | string | null,
+        sdkName?: string | null,
+        newSdkVersion?: string | null | null,
+        sdkUrl?: string | null | null,
+        enables?: (
+          {
+          } | {
+          } | {
+            type?: changeSdk | string | null,
+            newSdkName?: string | null,
+            sdkUrl?: string | null | null,
+            enables?: (
+              {
+              } | {
+              } | {
+              } | null
+            )[] | null
+          } | null
+        )[] | null
+      } | {
+        type?: changeSdk | string | null,
+        newSdkName?: string | null,
+        sdkUrl?: string | null | null,
+        enables?: (
+          {
+          } | {
+            type?: updateSdk | string | null,
+            sdkName?: string | null,
+            newSdkVersion?: string | null | null,
+            sdkUrl?: string | null | null,
+            enables?: (
+              {
+              } | {
+              } | {
+              } | null
+            )[] | null
+          } | {
+          } | null
+        )[] | null
+      } | null
+    )[] | null
+  } | {
+    type?: updateSdk | string | null,
+    sdkName?: string | null,
+    newSdkVersion?: string | null | null,
+    sdkUrl?: string | null | null,
+    enables?: (
+      {
+        type?: enableIntegration | string | null,
+        integrationName?: string | null,
+        integrationUrl?: string | null,
+        enables?: (
+          {
+          } | {
+          } | {
+            type?: changeSdk | string | null,
+            newSdkName?: string | null,
+            sdkUrl?: string | null | null,
+            enables?: (
+              {
+              } | {
+              } | {
+              } | null
+            )[] | null
+          } | null
+        )[] | null
+      } | {
+      } | {
+        type?: changeSdk | string | null,
+        newSdkName?: string | null,
+        sdkUrl?: string | null | null,
+        enables?: (
+          {
+            type?: enableIntegration | string | null,
+            integrationName?: string | null,
+            integrationUrl?: string | null,
+            enables?: (
+              {
+              } | {
+              } | {
+              } | null
+            )[] | null
+          } | {
+          } | {
+          } | null
+        )[] | null
+      } | null
+    )[] | null
+  } | {
+    type?: changeSdk | string | null,
+    newSdkName?: string | null,
+    sdkUrl?: string | null | null,
+    enables?: (
+      {
+        type?: enableIntegration | string | null,
+        integrationName?: string | null,
+        integrationUrl?: string | null,
+        enables?: (
+          {
+          } | {
+            type?: updateSdk | string | null,
+            sdkName?: string | null,
+            newSdkVersion?: string | null | null,
+            sdkUrl?: string | null | null,
+            enables?: (
+              {
+              } | {
+              } | {
+              } | null
+            )[] | null
+          } | {
+          } | null
+        )[] | null
+      } | {
+        type?: updateSdk | string | null,
+        sdkName?: string | null,
+        newSdkVersion?: string | null | null,
+        sdkUrl?: string | null | null,
+        enables?: (
+          {
+            type?: enableIntegration | string | null,
+            integrationName?: string | null,
+            integrationUrl?: string | null,
+            enables?: (
+              {
+              } | {
+              } | {
+              } | null
+            )[] | null
+          } | {
+          } | {
+          } | null
+        )[] | null
+      } | {
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="formatted full type">
+
+```text
+{
+  format?: markdown | xml | json | string | null,
+  content?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getIntegrationConfig
+
+`issues.getIntegrationConfig`
+
+Retrieve the form fields needed to either link an existing external issue (such as a Jira ticket or GitHub issue) to a Sentry issue, or create a new one. The returned `linkIssueConfig`/`createIssueConfig` describes the fields to submit back to this endpoint via `PUT`/`POST` respectively. Token scopes (any one): event:admin, event:read, event:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.issues.getIntegrationConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `issue_id` | `string` | Yes | The ID of the issue you'd like to query. |
+| `integration_id` | `string` | Yes | The ID of the integration installed on the organization. |
+| `action` | `create \| link` | Yes | Whether to fetch the config for linking an existing external issue (`link`) or creating a new one (`create`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the integration |
+| `name` | `string \| null` | No | Name of the integration, usually the connected account or workspace |
+| `icon` | `string \| null \| null` | No | URL of the connected account's icon |
+| `domainName` | `string \| null \| null` | No | Domain of the connected account, such as github.com/example-org |
+| `accountType` | `string \| null \| null` | No | Type of the connected account, such as Organization or User |
+| `scopes` | `(string \| null)[] \| null \| null` | No | Permission scopes granted to the integration |
+| `outOfDate` | `boolean \| null \| null` | No | Whether the installation lacks permissions the latest version of the integration needs. Null for providers without a permissions model |
+| `missingFeatures` | `object[] \| null` | No | Features the installation can't support because of missing permissions. Null for providers without a permissions model |
+| `status` | `active \| disabled \| pending_deletion \| deletion_in_progress \| string \| null` | No | Status of the integration |
+| `provider` | `object \| null` | No | Integration provider details |
+| `linkIssueConfig` | `object[] \| null` | No | Form fields for linking an existing external issue. Only set when action is link |
+| `createIssueConfig` | `object[] \| null` | No | Form fields for creating an external issue. Only set when action is create |
+
+<AccordionGroup>
+<Accordion title="missingFeatures full type">
+
+```text
+(
+  {
+    key?: string | null,
+    description?: string | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="provider full type">
+
+```text
+{
+  key?: string | null,
+  slug?: string | null,
+  name?: string | null,
+  canAdd?: boolean | null,
+  canDisable?: boolean | null,
+  features?: (string | null)[] | null,
+  aspects?: {
+    alerts?: (
+      {
+        type?: string | null,
+        icon?: string | null,
+        text?: string | null
+      } | null
+    )[] | null,
+    configure_integration?: {
+      title?: string | null
+    } | null,
+    directEnable?: boolean | null,
+    disable_dialog?: {
+      actionText?: string | null,
+      body?: string | null
+    } | null,
+    externalInstall?: {
+    } | null,
+    removal_dialog?: {
+      actionText?: string | null,
+      body?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="linkIssueConfig full type">
+
+```text
+(
+  {
+    name?: string | null,
+    label?: string | null,
+    type?: string | null,
+    default?: string | number | boolean | (string | null)[] | null | null,
+    defaultValue?: string | number | boolean | (string | null)[] | null | null,
+    required?: boolean | null,
+    choices?: ((string | number | null)[] | null)[] | null,
+    url?: string | null,
+    updatesForm?: boolean | null,
+    multiple?: boolean | null,
+    autosize?: boolean | null,
+    maxRows?: number | null,
+    maxLength?: number | null,
+    help?: string | null,
+    placeholder?: string | null,
+    prefetch?: boolean | null,
+    dependsOn?: (string | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="createIssueConfig full type">
+
+```text
+(
+  {
+    name?: string | null,
+    label?: string | null,
+    type?: string | null,
+    default?: string | number | boolean | (string | null)[] | null | null,
+    defaultValue?: string | number | boolean | (string | null)[] | null | null,
+    required?: boolean | null,
+    choices?: ((string | number | null)[] | null)[] | null,
+    url?: string | null,
+    updatesForm?: boolean | null,
+    multiple?: boolean | null,
+    autosize?: boolean | null,
+    maxRows?: number | null,
+    maxLength?: number | null,
+    help?: string | null,
+    placeholder?: string | null,
+    prefetch?: boolean | null,
+    dependsOn?: (string | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getShared
+
+`issues.getShared`
+
+Retrieve a Shared Issue. Return an issue that was shared with a public link. This endpoint doesn't need authentication: the share ID grants access. The response holds less than the issue details endpoint, and its latest event leaves out the user, tags, contexts, SDK, extra data, processing errors and breadcrumbs.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.issues.getShared({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `share_id` | `string` | Yes | The share ID of the issue, from its public share link. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `culprit` | `string \| null \| null` | No | Function or module where the issue occurs |
+| `id` | `string \| null` | No | ID of the issue |
+| `isUnhandled` | `boolean \| null \| null` | No | Whether the issue includes unhandled events. Null when it isn't known |
+| `issueCategory` | `string \| null` | No | Issue category, such as error or performance |
+| `permalink` | `string \| null` | No | URL of the issue in Sentry |
+| `shortId` | `string \| null \| null` | No | Short ID of the issue, such as PROJECT-1A |
+| `title` | `string \| null` | No | Title of the issue |
+| `latestEvent` | `object \| null` | No | Latest event of the issue, without its user, tags, contexts, SDK, extra data, processing errors or breadcrumbs. Null when the issue has no stored event |
+| `project` | `object \| null` | No | Project of the issue |
+
+<AccordionGroup>
+<Accordion title="latestEvent full type">
+
+```text
+{
+  id?: string | null,
+  groupID?: string | null | null,
+  eventID?: string | null,
+  projectID?: string | null,
+  message?: string | null | null,
+  title?: string | null,
+  location?: string | null | null,
+  platform?: string | null | null,
+  dateReceived?: string | null | null,
+  size?: number | null | null,
+  entries?: (any | null)[] | null,
+  dist?: string | null | null,
+  packages?: {
+  } | null,
+  type?: default | error | csp | nel | hpkp | expectct | expectstaple | transaction | generic | feedback | string | null,
+  metadata?: {
+    title?: string | null,
+    value?: string | null,
+    type?: string | null,
+    synthetic?: boolean | null,
+    filename?: string | null,
+    function?: string | null,
+    message?: string | null,
+    uri?: string | null,
+    directive?: string | null,
+    origin?: string | null,
+    name?: string | null,
+    contact_email?: string | null,
+    source?: string | null,
+    in_app_frame_mix?: string | null,
+    stripped_crash?: boolean | null,
+    sdk?: {
+      name?: string | null,
+      name_normalized?: string | null
+    } | null,
+    severity?: number | null,
+    severity_reason?: string | null,
+    initial_priority?: number | null
+  } | null,
+  occurrence?: {
+    id?: string | null,
+    projectId?: number | null,
+    eventId?: string | null,
+    fingerprint?: (string | null)[] | null,
+    issueTitle?: string | null,
+    subtitle?: string | null,
+    resourceId?: string | null | null,
+    evidenceDisplay?: (
+      {
+        name?: string | null,
+        value?: string | null,
+        important?: boolean | null
+      } | null
+    )[] | null,
+    detectionTime?: number | null,
+    level?: string | null | null,
+    culprit?: string | null | null,
+    assignee?: string | null | null,
+    priority?: number | null | null,
+    type?: 8001 | null,
+    evidenceData?: {
+      detectorId?: number | null,
+      alertId?: number | null | null,
+      value?: number | {
+        value?: number | null,
+        sourceId?: string | null,
+        subscriptionId?: string | null,
+        timestamp?: string | null
+      } | null | null,
+      dataPacketSourceId?: string | null,
+      conditions?: (
+        {
+          id?: number | null,
+          type?: string | null,
+          comparison?: number | {
+            sensitivity?: low | medium | high | string | null,
+            seasonality?: auto | hourly | daily | weekly | hourly_daily | hourly_weekly | hourly_daily_weekly | daily_weekly | string | null,
+            thresholdType?: 0 | 1 | 2 | null
+          } | null,
+          conditionResult?: number | null
+        } | null
+      )[] | null,
+      config?: {
+        detectionType?: static | percent | dynamic | string | null,
+        comparisonDelta?: number | null | null
+      } | null,
+      dataSources?: (
+        {
+          id?: string | null,
+          organizationId?: string | null,
+          type?: string | null,
+          sourceId?: string | null,
+          queryObj?: {
+            id?: string | null,
+            status?: number | null,
+            subscription?: string | null | null,
+            snubaQuery?: {
+              id?: string | null,
+              dataset?: string | null,
+              query?: string | null,
+              aggregate?: string | null,
+              timeWindow?: number | null,
+              environment?: string | null | null,
+              eventTypes?: (string | null)[] | null,
+              extrapolationMode?: string | null | null
+            } | null
+          } | null
+        } | null
+      )[] | null
+    } | null
+  } | {
+    id?: string | null,
+    projectId?: number | null,
+    eventId?: string | null,
+    fingerprint?: (string | null)[] | null,
+    issueTitle?: string | null,
+    subtitle?: string | null,
+    resourceId?: string | null | null,
+    evidenceDisplay?: (
+      {
+        name?: string | null,
+        value?: string | null,
+        important?: boolean | null
+      } | null
+    )[] | null,
+    detectionTime?: number | null,
+    level?: string | null | null,
+    culprit?: string | null | null,
+    assignee?: string | null | null,
+    priority?: number | null | null,
+    type?: number | null,
+    evidenceData?: {
+    } | null
+  } | null | null,
+  _meta?: {
+  } | null,
+  crashFile?: string | null | null,
+  culprit?: string | null | null,
+  dateCreated?: string | null,
+  fingerprints?: (string | null)[] | null,
+  groupingConfig?: {
+    id?: string | null,
+    enhancements?: string | null
+  } | null,
+  startTimestamp?: number | null,
+  endTimestamp?: number | null,
+  measurements?: {
+  } | null | null,
+  breakdowns?: {
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  slug?: string | null,
+  name?: string | null,
+  color?: string | null,
+  features?: (string | null)[] | null,
+  organization?: {
+    slug?: string | null,
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTag
+
+`issues.getTag`
+
+Retrieve Tag Details. Return a list of values associated with this key for an issue. When paginated can return at most 1000 values. Token scopes (any one): event:admin, event:read, event:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.issues.getTag({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_id` | `string` | Yes | The ID of the issue you'd like to query. |
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `key` | `string` | Yes | The tag key to look the values up for. |
+| `environment` | `string[] \| string` | No | The name of environments to filter by. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uniqueValues` | `number \| null \| null` | No | Number of distinct values seen for the tag key |
+| `totalValues` | `number \| null \| null` | No | Number of events counted for the tag key. For an issue tag, this is the issue's retained event count, including events without the tag |
+| `topValues` | `object[] \| null` | No | Most frequent values of the tag key, ordered by count |
+| `key` | `string \| null` | No | Tag key, with the `sentry:` prefix removed from built-in keys |
+| `name` | `string \| null` | No | Display label of the tag key |
+
+<AccordionGroup>
+<Accordion title="topValues full type">
+
+```text
+(
+  {
+    query?: string | null | null,
+    key?: string | null,
+    name?: string | null | null,
+    value?: string | null | null,
+    count?: number | null | null,
+    lastSeen?: string | null | null,
+    firstSeen?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## linkExternalIssue
+
+`issues.linkExternalIssue`
+
+Link an issue that already exists in the external provider (such as a Jira ticket or GitHub issue) to the given Sentry issue. Additional accepted fields are integration-specific; fetch them from the `linkIssueConfig` returned by the `GET` endpoint with `?action=link`. Token scopes (any one): event:admin, event:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.issues.linkExternalIssue({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `issue_id` | `string` | Yes | The ID of the issue you'd like to query. |
+| `integration_id` | `string` | Yes | The ID of the integration installed on the organization. |
+| `externalIssue` | `string` | Yes | The identifier or full URL of the existing external issue to link. URL support depends on the selected integration. |
+| `repo` | `string` | No | The repository containing the external issue, in owner/name format. Required by GitHub, GitHub Enterprise, and Bitbucket integrations. |
+| `comment` | `string` | No | An optional comment to post to the external issue when linking, if supported by the integration. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | ID of the link between the issue and the external issue |
+| `key` | `string \| null` | No | Key of the external issue in the provider, such as PROJ-123 |
+| `url` | `string \| null` | No | URL of the external issue |
+| `integrationId` | `number \| null` | No | ID of the integration |
+| `displayName` | `string \| null` | No | Name to show for the external issue, such as owner/repo#1. Empty when the integration doesn't set one |
+
+
+
+---
+
+## list
+
+`issues.list`
+
+List issues for a project
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.issues.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationSlug` | `string` | Yes | — |
+| `projectSlug` | `string` | Yes | — |
+| `query` | `string` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  shortId: string,
+  title: string,
+  culprit?: string | null,
+  permalink?: string | null,
+  level?: string | null,
+  status: string,
+  platform?: string | null,
+  type?: string | null,
+  count?: string | null,
+  userCount?: number | null,
+  firstSeen?: string | null,
+  lastSeen?: string | null,
+  isPublic?: boolean | null,
+  isBookmarked?: boolean | null,
+  hasSeen?: boolean | null,
+  isSubscribed?: boolean | null,
+  metadata?: Record<string, any> | null,
+  project?: {
+    id: string,
+    name: string,
+    slug: string
+  } | null,
+  assignedTo?: {
+    id: string,
+    name: string,
+    type: string
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEvents
+
+`issues.listEvents`
+
+List an Issue's Events. Return a list of events bound to an issue. Token scopes (any one): event:admin, event:read, event:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.issues.listEvents({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `issue_id` | `string` | Yes | The ID of the issue you'd like to query. |
+| `start` | `string` | No | The start of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `end` | `string` | No | The end of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `statsPeriod` | `string` | No | The period of time for the query, will override the start & end parameters, a number followed by one of: - `d` for days - `h` for hours - `m` for minutes - `s` for seconds - `w` for weeks For example, `24h`, to mean query data starting from 24 hours ago to now. |
+| `statsPeriodStart` | `string` | No | How long ago the query period starts, in the same format as `statsPeriod`. Must be sent with `statsPeriodEnd`, and is ignored when `statsPeriod` is sent. |
+| `statsPeriodEnd` | `string` | No | How long ago the query period ends, in the same format as `statsPeriod`. Must be sent with `statsPeriodStart`, and is ignored when `statsPeriod` is sent. |
+| `environment` | `string[] \| string` | No | The name of environments to filter by. |
+| `full` | `boolean` | No | Specify true to include the full event body, including the stacktrace, in the event payload. When true, the page size is capped at 10. |
+| `sample` | `boolean` | No | Return events in pseudo-random order. This is deterministic so an identical query will always return the same events in the same order. |
+| `query` | `string` | No | An optional search query for filtering events. See search syntax (https://docs.sentry.io/concepts/search/) and queryable event properties at Sentry Search Documentation (https://docs.sentry.io/concepts/search/searchable-properties/events/) for more information. An example query might be `query=transaction:foo AND release:abc` |
+| `per_page` | `number \| string` | No | Limit the number of rows to return in the result. Default and maximum allowed is 100. |
+| `cursor` | `string` | No | A pointer to the last object fetched and its sort order; used to retrieve the next or previous results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    id?: string | null,
+    event.type?: string | null,
+    groupID?: string | null | null,
+    eventID?: string | null,
+    projectID?: string | null,
+    message?: string | null,
+    title?: string | null,
+    location?: string | null | null,
+    culprit?: string | null | null,
+    user?: {
+      id?: string | null | null,
+      email?: string | null | null,
+      username?: string | null | null,
+      ip_address?: string | null | null,
+      name?: string | null | null,
+      geo?: {
+      } | null | null,
+      data?: {
+      } | null | null
+    } | null | null,
+    tags?: (
+      {
+        query?: string | null,
+        key?: string | null,
+        value?: string | null
+      } | null
+    )[] | null,
+    platform?: string | null | null,
+    dateCreated?: string | null,
+    crashFile?: string | null | null,
+    metadata?: {
+      title?: string | null,
+      value?: string | null,
+      type?: string | null,
+      synthetic?: boolean | null,
+      filename?: string | null,
+      function?: string | null,
+      message?: string | null,
+      uri?: string | null,
+      directive?: string | null,
+      origin?: string | null,
+      name?: string | null,
+      contact_email?: string | null,
+      source?: string | null,
+      in_app_frame_mix?: string | null,
+      stripped_crash?: boolean | null,
+      sdk?: {
+        name?: string | null,
+        name_normalized?: string | null
+      } | null,
+      severity?: number | null,
+      severity_reason?: string | null,
+      initial_priority?: number | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listExternalIssues
+
+`issues.listExternalIssues`
+
+Retrieve custom integration issue links for the given Sentry issue. Token scopes (any one): event:admin, event:read, event:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.issues.listExternalIssues({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `issue_id` | `string` | Yes | The ID of the issue you'd like to query. |
+| `cursor` | `string` | No | A pointer to the last object fetched and its sort order; used to retrieve the next or previous results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    id?: string | null,
+    issueId?: string | null,
+    serviceType?: string | null,
+    displayName?: string | null,
+    webUrl?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForOrganization
+
+`issues.listForOrganization`
+
+List an Organization's Issues. Return a list of issues for an organization. All parameters are supplied as query string parameters. A default query of `is:unresolved` is applied. To return all results, use an empty query value (i.e. ``?query=`). Token scopes (any one): event:admin, event:read, event:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.issues.listForOrganization({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `environment` | `string[] \| string` | No | The name of environments to filter by. |
+| `project` | `(number \| string)[] \| number \| string` | No | The IDs or slugs of projects to filter by. Project slugs are unique within each organization. Omit this parameter to include all accessible projects. `-1` is also accepted to include all accessible projects. For example, the following are valid parameters: - `/?project=1234&project=56789` - `/?project=android&project=javascript-react` - `/?project=-1` |
+| `statsPeriod` | `string` | No | The period of time for the query, will override the start & end parameters, a number followed by one of: - `d` for days - `h` for hours - `m` for minutes - `s` for seconds - `w` for weeks For example, `24h`, to mean query data starting from 24 hours ago to now. |
+| `statsPeriodStart` | `string` | No | How long ago the query period starts, in the same format as `statsPeriod`. Must be sent with `statsPeriodEnd`, and is ignored when `statsPeriod` is sent. |
+| `statsPeriodEnd` | `string` | No | How long ago the query period ends, in the same format as `statsPeriod`. Must be sent with `statsPeriodStart`, and is ignored when `statsPeriod` is sent. |
+| `start` | `string` | No | The start of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `end` | `string` | No | The end of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `groupStatsPeriod` | `"" \| 14d \| 24h \| auto` | No | The timeline on which stats for the groups should be presented. |
+| `shortIdLookup` | `0 \| 1` | No | If this is set to `1` then the query will be parsed for issue short IDs. These may ignore other filters (e.g. projects), which is why it is an opt-in. |
+| `query` | `string` | No | An optional search query for filtering issues. A default query will apply if no query is set. For all results use this parameter with an empty string. |
+| `sort` | `date \| freq \| inbox \| new \| recommended \| trends \| user` | No | The sort order of the view. Options include 'Last Seen' (`date`), 'First Seen' (`new`), 'Trends' (`trends`), 'Events' (`freq`), 'Users' (`user`), 'Date Added' (`inbox`), and 'Recommended' (`recommended`). |
+| `limit` | `number \| string` | No | The maximum number of issues to return. The maximum is 100. |
+| `expand` | `(inbox \| integrationIssues \| latestEventHasAttachments \| owners \| sentryAppIssues \| sessions)[] \| inbox \| integrationIssues \| latestEventHasAttachments \| owners \| sentryAppIssues \| sessions` | No | Additional data to include in the response. |
+| `collapse` | `(base \| filtered \| lifetime \| stats \| unhandled)[] \| base \| filtered \| lifetime \| stats \| unhandled` | No | Fields to remove from the response to improve query performance. |
+| `cursor` | `string` | No | A pointer to the last object fetched and its sort order; used to retrieve the next or previous results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    id?: string | null,
+    shareId?: string | null | null,
+    shortId?: string | null | null,
+    title?: string | null,
+    culprit?: string | null | null,
+    permalink?: string | null,
+    logger?: string | null | null,
+    level?: sample | debug | info | warning | error | fatal | unknown | string | null,
+    status?: resolved | ignored | pending_deletion | pending_merge | reprocessing | unresolved | string | null,
+    statusDetails?: {
+      ignoreCount?: number | null | null,
+      ignoreUntil?: string | null | null,
+      ignoreUserCount?: number | null | null,
+      ignoreUserWindow?: number | null | null,
+      ignoreWindow?: number | null | null,
+      actor?: {
+        identities?: (
+          {
+          } | null
+        )[] | null,
+        avatar?: {
+          avatarType?: letter_avatar | upload | gravatar | string | null,
+          avatarUuid?: string | null | null,
+          avatarUrl?: string | null | null
+        } | null,
+        authenticators?: (
+          {
+          } | null
+        )[] | null,
+        canReset2fa?: boolean | null,
+        id?: string | null,
+        name?: string | null,
+        username?: string | null,
+        email?: string | null,
+        avatarUrl?: string | null,
+        isActive?: boolean | null,
+        isSuspended?: boolean | null,
+        hasPasswordAuth?: boolean | null,
+        isManaged?: boolean | null,
+        dateJoined?: string | null,
+        lastLogin?: string | null | null,
+        has2fa?: boolean | null,
+        lastActive?: string | null | null,
+        isSuperuser?: boolean | null,
+        isStaff?: boolean | null,
+        experiments?: {
+        } | null,
+        emails?: (
+          {
+            id?: string | null,
+            email?: string | null,
+            is_verified?: boolean | null
+          } | null
+        )[] | null
+      } | null | null,
+      inNextRelease?: boolean | null,
+      inRelease?: string | null,
+      inCommit?: string | null,
+      pendingEvents?: number | null,
+      info?: {
+        dateCreated?: string | null,
+        syncCount?: number | null,
+        totalEvents?: number | null
+      } | null | null
+    } | null,
+    substatus?: archived_until_escalating | archived_until_condition_met | archived_forever | escalating | ongoing | regressed | new | string | null | null | null,
+    isPublic?: boolean | null,
+    platform?: string | null | null,
+    priority?: low | medium | high | string | null | null | null,
+    priorityLockedAt?: string | null | null,
+    seerFixabilityScore?: number | null | null,
+    seerAutofixLastTriggered?: string | null | null,
+    seerExplorerAutofixLastTriggered?: string | null | null,
+    project?: {
+      id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      platform?: string | null | null
+    } | null,
+    type?: default | error | csp | nel | hpkp | expectct | expectstaple | transaction | generic | feedback | string | null,
+    issueType?: string | null,
+    issueCategory?: string | null,
+    metadata?: {
+      title?: string | null,
+      value?: string | null,
+      type?: string | null,
+      synthetic?: boolean | null,
+      filename?: string | null,
+      function?: string | null,
+      message?: string | null,
+      uri?: string | null,
+      directive?: string | null,
+      origin?: string | null,
+      name?: string | null,
+      contact_email?: string | null,
+      source?: string | null,
+      in_app_frame_mix?: string | null,
+      stripped_crash?: boolean | null,
+      sdk?: {
+        name?: string | null,
+        name_normalized?: string | null
+      } | null,
+      severity?: number | null,
+      severity_reason?: string | null,
+      initial_priority?: number | null
+    } | null,
+    numComments?: number | null,
+    assignedTo?: {
+      type?: user | team | string | null,
+      id?: string | null,
+      name?: string | null,
+      email?: string | null
+    } | null | null,
+    isBookmarked?: boolean | null,
+    isSubscribed?: boolean | null,
+    subscriptionDetails?: {
+      disabled?: boolean | null,
+      reason?: string | null
+    } | null | null,
+    hasSeen?: boolean | null,
+    annotations?: (
+      {
+        displayName?: string | null,
+        url?: string | null
+      } | null
+    )[] | null,
+    isUnhandled?: boolean | null,
+    count?: string | null,
+    userCount?: number | null,
+    firstSeen?: string | null | null,
+    lastSeen?: string | null | null,
+    derivedData?: {
+      blocker?: string | null,
+      progress?: string | null,
+      status?: string | null,
+      viewCount?: number | null,
+      hasOpenFixPr?: boolean | null,
+      isAssigned?: boolean | null,
+      hasRootCause?: boolean | null,
+      lastCompletedAutofixStep?: string | null,
+      lastProgressedAt?: string | null | null,
+      impact?: {
+        score?: number | null | null,
+        level?: super_low | low | moderate | high | super_high | string | null | null | null,
+        description?: string | null,
+        citations?: (
+          {
+            reference?: string | null,
+            claim?: string | null,
+            source?: string | null
+          } | null
+        )[] | null,
+        sourceEventId?: string | null
+      } | null | null
+    } | null,
+    stats?: {
+    } | null,
+    lifetime?: {
+      count?: string | null,
+      userCount?: number | null,
+      firstSeen?: string | null | null,
+      lastSeen?: string | null | null,
+      stats?: null | null
+    } | null,
+    filtered?: {
+      count?: string | null,
+      userCount?: number | null,
+      firstSeen?: string | null | null,
+      lastSeen?: string | null | null,
+      stats?: {
+      } | null
+    } | null | null,
+    sessionCount?: number | null | null,
+    inbox?: {
+      reason?: number | null,
+      reason_details?: {
+        until?: string | null | null,
+        count?: number | null | null,
+        window?: number | null | null,
+        user_count?: number | null | null,
+        user_window?: number | null | null
+      } | null | null,
+      date_added?: string | null
+    } | null,
+    owners?: (
+      {
+        type?: string | null,
+        owner?: string | null,
+        date_added?: string | null
+      } | null
+    )[] | null | null,
+    integrationIssues?: (
+      {
+        id?: string | null,
+        key?: string | null,
+        title?: string | null | null,
+        description?: string | null | null,
+        displayName?: string | null,
+        integrationKey?: string | null,
+        integrationName?: string | null
+      } | null
+    )[] | null,
+    sentryAppIssues?: (
+      {
+        id?: string | null,
+        issueId?: string | null,
+        serviceType?: string | null,
+        displayName?: string | null,
+        webUrl?: string | null
+      } | null
+    )[] | null,
+    latestEventHasAttachments?: boolean | null,
+    matchingEventId?: string | null | null,
+    matchingEventEnvironment?: string | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHashes
+
+`issues.listHashes`
+
+List an Issue's Hashes. List the hashes that make up an issue. Each hash represents a grouping signature used to aggregate individual events into this issue. Token scopes (any one): event:admin, event:read, event:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.issues.listHashes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `issue_id` | `string` | Yes | The ID of the issue you'd like to query. |
+| `full` | `boolean` | No | Specify true to include the full event body, including the stacktrace, in the event payload. When true, the page size is capped at 10. |
+| `cursor` | `string` | No | A pointer to the last object fetched and its sort order; used to retrieve the next or previous results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    id?: string | null,
+    latestEvent?: {
+      id?: string | null,
+      groupID?: string | null | null,
+      eventID?: string | null,
+      projectID?: string | null,
+      message?: string | null | null,
+      title?: string | null,
+      location?: string | null | null,
+      platform?: string | null | null,
+      dateReceived?: string | null | null,
+      size?: number | null | null,
+      entries?: (any | null)[] | null,
+      dist?: string | null | null,
+      packages?: {
+      } | null,
+      type?: default | error | csp | nel | hpkp | expectct | expectstaple | transaction | generic | feedback | string | null,
+      metadata?: {
+        title?: string | null,
+        value?: string | null,
+        type?: string | null,
+        synthetic?: boolean | null,
+        filename?: string | null,
+        function?: string | null,
+        message?: string | null,
+        uri?: string | null,
+        directive?: string | null,
+        origin?: string | null,
+        name?: string | null,
+        contact_email?: string | null,
+        source?: string | null,
+        in_app_frame_mix?: string | null,
+        stripped_crash?: boolean | null,
+        sdk?: {
+          name?: string | null,
+          name_normalized?: string | null
+        } | null,
+        severity?: number | null,
+        severity_reason?: string | null,
+        initial_priority?: number | null
+      } | null,
+      occurrence?: {
+        id?: string | null,
+        projectId?: number | null,
+        eventId?: string | null,
+        fingerprint?: (string | null)[] | null,
+        issueTitle?: string | null,
+        subtitle?: string | null,
+        resourceId?: string | null | null,
+        evidenceDisplay?: (
+          {
+            name?: string | null,
+            value?: string | null,
+            important?: boolean | null
+          } | null
+        )[] | null,
+        detectionTime?: number | null,
+        level?: string | null | null,
+        culprit?: string | null | null,
+        assignee?: string | null | null,
+        priority?: number | null | null,
+        type?: 8001 | null,
+        evidenceData?: {
+          detectorId?: number | null,
+          alertId?: number | null | null,
+          value?: number | {
+            value?: number | null,
+            sourceId?: string | null,
+            subscriptionId?: string | null,
+            timestamp?: string | null
+          } | null | null,
+          dataPacketSourceId?: string | null,
+          conditions?: (
+            {
+              id?: number | null,
+              type?: string | null,
+              comparison?: number | {
+                sensitivity?: low | medium | high | string | null,
+                seasonality?: auto | hourly | daily | weekly | hourly_daily | hourly_weekly | hourly_daily_weekly | daily_weekly | string | null,
+                thresholdType?: 0 | 1 | 2 | null
+              } | null,
+              conditionResult?: number | null
+            } | null
+          )[] | null,
+          config?: {
+            detectionType?: static | percent | dynamic | string | null,
+            comparisonDelta?: number | null | null
+          } | null,
+          dataSources?: (
+            {
+              id?: string | null,
+              organizationId?: string | null,
+              type?: string | null,
+              sourceId?: string | null,
+              queryObj?: {
+                id?: string | null,
+                status?: number | null,
+                subscription?: string | null | null,
+                snubaQuery?: {
+                  id?: string | null,
+                  dataset?: string | null,
+                  query?: string | null,
+                  aggregate?: string | null,
+                  timeWindow?: number | null,
+                  environment?: string | null | null,
+                  eventTypes?: (string | null)[] | null,
+                  extrapolationMode?: string | null | null
+                } | null
+              } | null
+            } | null
+          )[] | null
+        } | null
+      } | {
+        id?: string | null,
+        projectId?: number | null,
+        eventId?: string | null,
+        fingerprint?: (string | null)[] | null,
+        issueTitle?: string | null,
+        subtitle?: string | null,
+        resourceId?: string | null | null,
+        evidenceDisplay?: (
+          {
+            name?: string | null,
+            value?: string | null,
+            important?: boolean | null
+          } | null
+        )[] | null,
+        detectionTime?: number | null,
+        level?: string | null | null,
+        culprit?: string | null | null,
+        assignee?: string | null | null,
+        priority?: number | null | null,
+        type?: number | null,
+        evidenceData?: {
+        } | null
+      } | null | null,
+      _meta?: {
+      } | null,
+      user?: {
+        id?: string | null | null,
+        email?: string | null | null,
+        username?: string | null | null,
+        ip_address?: string | null | null,
+        name?: string | null | null,
+        geo?: {
+        } | null | null,
+        data?: {
+        } | null | null
+      } | null | null,
+      tags?: (
+        {
+          query?: string | null,
+          key?: string | null,
+          value?: string | null
+        } | null
+      )[] | null,
+      contexts?: {
+      } | null | null,
+      sdk?: {
+        name?: string | null | null,
+        version?: string | null | null
+      } | null | null,
+      context?: {
+      } | null | null,
+      errors?: (
+        {
+          type?: string | null,
+          message?: string | null,
+          data?: {
+            name?: string | null | null,
+            message?: string | null,
+            url?: string | null,
+            image_path?: string | null,
+            image_name?: string | null,
+            image_uuid?: string | null,
+            image_arch?: string | null,
+            symbolicator_type?: string | null,
+            source?: string | null,
+            sourcemap?: string | null,
+            row?: number | null,
+            column?: number | null,
+            sdk_time?: string | null,
+            server_time?: string | null
+          } | null
+        } | null
+      )[] | null,
+      crashFile?: string | null | null,
+      culprit?: string | null | null,
+      dateCreated?: string | null,
+      fingerprints?: (string | null)[] | null,
+      groupingConfig?: {
+        id?: string | null,
+        enhancements?: string | null
+      } | null,
+      startTimestamp?: number | null,
+      endTimestamp?: number | null,
+      measurements?: {
+      } | null | null,
+      breakdowns?: {
+      } | null | null
+    } | {
+      id?: string | null,
+      event.type?: string | null,
+      groupID?: string | null | null,
+      eventID?: string | null,
+      projectID?: string | null,
+      message?: string | null,
+      title?: string | null,
+      location?: string | null | null,
+      culprit?: string | null | null,
+      user?: {
+        id?: string | null | null,
+        email?: string | null | null,
+        username?: string | null | null,
+        ip_address?: string | null | null,
+        name?: string | null | null,
+        geo?: {
+        } | null | null,
+        data?: {
+        } | null | null
+      } | null | null,
+      tags?: (
+        {
+          query?: string | null,
+          key?: string | null,
+          value?: string | null
+        } | null
+      )[] | null,
+      platform?: string | null | null,
+      dateCreated?: string | null,
+      crashFile?: string | null | null,
+      metadata?: {
+        title?: string | null,
+        value?: string | null,
+        type?: string | null,
+        synthetic?: boolean | null,
+        filename?: string | null,
+        function?: string | null,
+        message?: string | null,
+        uri?: string | null,
+        directive?: string | null,
+        origin?: string | null,
+        name?: string | null,
+        contact_email?: string | null,
+        source?: string | null,
+        in_app_frame_mix?: string | null,
+        stripped_crash?: boolean | null,
+        sdk?: {
+          name?: string | null,
+          name_normalized?: string | null
+        } | null,
+        severity?: number | null,
+        severity_reason?: string | null,
+        initial_priority?: number | null
+      } | null
+    } | null | null,
+    mergedBySeer?: boolean | null,
+    seerMatchDistance?: number | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIntegrations
+
+`issues.listIntegrations`
+
+List an Issue's Tracker Integrations and Links. List the organization's issue-tracker integrations and the external issues linked to this Sentry issue through each integration. The external issue's `id` is the Sentry link identifier used by the unlink endpoint. Experimental in Sentry's API: it may change without notice. Token scopes (any one): event:admin, event:read, event:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.issues.listIntegrations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `issue_id` | `string` | Yes | The ID of the issue you'd like to query. |
+| `cursor` | `string` | No | A pointer to the last object fetched and its sort order; used to retrieve the next or previous results. |
+| `per_page` | `number \| string` | No | The maximum number of integrations to return per page (1–100). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: string | null,
+    icon?: string | null | null,
+    domainName?: string | null | null,
+    accountType?: string | null | null,
+    scopes?: (string | null)[] | null | null,
+    outOfDate?: boolean | null | null,
+    missingFeatures?: (
+      {
+        key?: string | null,
+        description?: string | null
+      } | null
+    )[] | null | null,
+    status?: active | disabled | pending_deletion | deletion_in_progress | string | null,
+    provider?: {
+      key?: string | null,
+      slug?: string | null,
+      name?: string | null,
+      canAdd?: boolean | null,
+      canDisable?: boolean | null,
+      features?: (string | null)[] | null,
+      aspects?: {
+        alerts?: (
+          {
+            type?: string | null,
+            icon?: string | null,
+            text?: string | null
+          } | null
+        )[] | null,
+        configure_integration?: {
+          title?: string | null
+        } | null,
+        directEnable?: boolean | null,
+        disable_dialog?: {
+          actionText?: string | null,
+          body?: string | null
+        } | null,
+        externalInstall?: {
+        } | null,
+        removal_dialog?: {
+          actionText?: string | null,
+          body?: string | null
+        } | null
+      } | null
+    } | null,
+    externalIssues?: (
+      {
+        id?: string | null,
+        key?: string | null,
+        url?: string | null,
+        title?: string | null | null,
+        description?: string | null | null,
+        displayName?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTagValues
+
+`issues.listTagValues`
+
+List a Tag's Values for an Issue. Returns a list of values associated with this key for an issue. Returns at most 1000 values when paginated. Token scopes (any one): event:admin, event:read, event:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.issues.listTagValues({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_id` | `string` | Yes | The ID of the issue you'd like to query. |
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `key` | `string` | Yes | The tag key to look the values up for. |
+| `sort` | `age \| count \| date \| id` | No | Sort order of the resulting tag values. Default is `id`. |
+| `environment` | `string[] \| string` | No | The name of environments to filter by. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    query?: string | null | null,
+    key?: string | null,
+    name?: string | null | null,
+    value?: string | null | null,
+    count?: number | null | null,
+    lastSeen?: string | null | null,
+    firstSeen?: string | null | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resolveShortId
+
+`issues.resolveShortId`
+
+Resolve a Short ID. Resolve a short ID to the project slug and group details. Token scopes (any one): event:admin, event:read, event:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.issues.resolveShortId({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `issue_id` | `string` | Yes | The short ID of the issue to resolve. |
+| `collapse` | `(base \| filtered \| lifetime \| stats \| unhandled)[] \| base \| filtered \| lifetime \| stats \| unhandled` | No | Fields to remove from the response to improve query performance. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationSlug` | `string \| null` | No | Slug of the organization |
+| `projectSlug` | `string \| null` | No | Slug of the issue's project |
+| `groupId` | `string \| null` | No | ID of the issue |
+| `group` | `object \| null` | No | The issue |
+| `shortId` | `string \| null` | No | Short ID of the issue, such as PROJECT-1A |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+  isUnhandled?: boolean | null,
+  count?: string | null,
+  userCount?: number | null,
+  firstSeen?: string | null | null,
+  lastSeen?: string | null | null,
+  derivedData?: {
+    blocker?: string | null,
+    progress?: string | null,
+    status?: string | null,
+    viewCount?: number | null,
+    hasOpenFixPr?: boolean | null,
+    isAssigned?: boolean | null,
+    hasRootCause?: boolean | null,
+    lastCompletedAutofixStep?: string | null,
+    lastProgressedAt?: string | null | null,
+    impact?: {
+      score?: number | null | null,
+      level?: super_low | low | moderate | high | super_high | string | null | null | null,
+      description?: string | null,
+      citations?: (
+        {
+          reference?: string | null,
+          claim?: string | null,
+          source?: string | null
+        } | null
+      )[] | null,
+      sourceEventId?: string | null
+    } | null | null
+  } | null,
+  id?: string | null,
+  shareId?: string | null | null,
+  shortId?: string | null | null,
+  title?: string | null,
+  culprit?: string | null | null,
+  permalink?: string | null,
+  logger?: string | null | null,
+  level?: sample | debug | info | warning | error | fatal | unknown | string | null,
+  status?: resolved | ignored | pending_deletion | pending_merge | reprocessing | unresolved | string | null,
+  statusDetails?: {
+    ignoreCount?: number | null | null,
+    ignoreUntil?: string | null | null,
+    ignoreUserCount?: number | null | null,
+    ignoreUserWindow?: number | null | null,
+    ignoreWindow?: number | null | null,
+    actor?: {
+      identities?: (
+        {
+        } | null
+      )[] | null,
+      avatar?: {
+        avatarType?: letter_avatar | upload | gravatar | string | null,
+        avatarUuid?: string | null | null,
+        avatarUrl?: string | null | null
+      } | null,
+      authenticators?: (
+        {
+        } | null
+      )[] | null,
+      canReset2fa?: boolean | null,
+      id?: string | null,
+      name?: string | null,
+      username?: string | null,
+      email?: string | null,
+      avatarUrl?: string | null,
+      isActive?: boolean | null,
+      isSuspended?: boolean | null,
+      hasPasswordAuth?: boolean | null,
+      isManaged?: boolean | null,
+      dateJoined?: string | null,
+      lastLogin?: string | null | null,
+      has2fa?: boolean | null,
+      lastActive?: string | null | null,
+      isSuperuser?: boolean | null,
+      isStaff?: boolean | null,
+      experiments?: {
+      } | null,
+      emails?: (
+        {
+          id?: string | null,
+          email?: string | null,
+          is_verified?: boolean | null
+        } | null
+      )[] | null
+    } | null | null,
+    inNextRelease?: boolean | null,
+    inRelease?: string | null,
+    inCommit?: string | null,
+    pendingEvents?: number | null,
+    info?: {
+      dateCreated?: string | null,
+      syncCount?: number | null,
+      totalEvents?: number | null
+    } | null | null
+  } | null,
+  substatus?: archived_until_escalating | archived_until_condition_met | archived_forever | escalating | ongoing | regressed | new | string | null | null | null,
+  isPublic?: boolean | null,
+  platform?: string | null | null,
+  priority?: low | medium | high | string | null | null | null,
+  priorityLockedAt?: string | null | null,
+  seerFixabilityScore?: number | null | null,
+  seerAutofixLastTriggered?: string | null | null,
+  seerExplorerAutofixLastTriggered?: string | null | null,
+  project?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    platform?: string | null | null
+  } | null,
+  type?: default | error | csp | nel | hpkp | expectct | expectstaple | transaction | generic | feedback | string | null,
+  issueType?: string | null,
+  issueCategory?: string | null,
+  metadata?: {
+    title?: string | null,
+    value?: string | null,
+    type?: string | null,
+    synthetic?: boolean | null,
+    filename?: string | null,
+    function?: string | null,
+    message?: string | null,
+    uri?: string | null,
+    directive?: string | null,
+    origin?: string | null,
+    name?: string | null,
+    contact_email?: string | null,
+    source?: string | null,
+    in_app_frame_mix?: string | null,
+    stripped_crash?: boolean | null,
+    sdk?: {
+      name?: string | null,
+      name_normalized?: string | null
+    } | null,
+    severity?: number | null,
+    severity_reason?: string | null,
+    initial_priority?: number | null
+  } | null,
+  numComments?: number | null,
+  assignedTo?: {
+    type?: user | team | string | null,
+    id?: string | null,
+    name?: string | null,
+    email?: string | null
+  } | null | null,
+  isBookmarked?: boolean | null,
+  isSubscribed?: boolean | null,
+  subscriptionDetails?: {
+    disabled?: boolean | null,
+    reason?: string | null
+  } | null | null,
+  hasSeen?: boolean | null,
+  annotations?: (
+    {
+      displayName?: string | null,
+      url?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startAutofix
+
+`issues.startAutofix`
+
+Start Seer Issue Fix. Trigger a Seer Issue Fix run for a specific issue. The issue fix process can: - Identify the root cause of the issue - Propose a solution - Generate code changes - Create a pull request with the fix The process runs asynchronously, and you can get the state using the GET endpoint. Token scopes (any one): event:admin, event:write, seer:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.issues.startAutofix({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `issue_id` | `string` | Yes | The ID of the issue you'd like to query. |
+| `step` | `root_cause \| solution \| code_changes \| pr_iteration \| open_pr \| coding_agent_handoff` | No | Which autofix step to run. * `root_cause` * `solution` * `code_changes` * `pr_iteration` * `open_pr` * `coding_agent_handoff` |
+| `stopping_point` | `root_cause \| solution \| code_changes \| open_pr` | No | Where the issue fix process should stop. If not provided, will run to root cause. * `root_cause` * `solution` * `code_changes` * `open_pr` |
+| `run_id` | `number` | No | **Deprecated** in favor of sentry_run_id; retained for backward compatibility. The existing run's numeric Seer id to continue. If neither run_id nor sentry_run_id is provided, starts a new run. |
+| `sentry_run_id` | `string` | No | Existing run's UUID to continue. Preferred over run_id, and takes precedence when both are given. |
+| `integration_id` | `number` | No | Coding agent integration ID. Required for coding_agent_handoff step (unless provider is specified). |
+| `provider` | `string` | No | Coding agent provider (e.g., 'github_copilot'). Alternative to integration_id for user-authenticated providers. |
+| `user_context` | `string` | No | Optional user context to append to the step prompt. |
+| `repo_name` | `string` | No | Optional repository name for which to create the pull request. Do not pass a repository name to create pull requests in all relevant repositories. |
+| `insert_index` | `number` | No | Block index to insert at. When provided, truncates blocks after this point for retry-from-step. |
+| `referrer` | `string` | No | Referrer identifying where the issue fix was triggered from. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `number \| null` | No | ID of the Autofix run in Seer |
+| `sentry_run_id` | `string \| null \| null` | No | ID of the run in Sentry. Null for legacy runs |
+| `feature_id` | `string \| null` | No | "autofix_single_run" for a single-run Autofix run, otherwise "autofix" |
+
+
+
+---
+
+## unlinkExternalIssue
+
+`issues.unlinkExternalIssue`
+
+Remove the link between a Sentry issue and an external issue. If no other Sentry issues reference the external issue, the link record is deleted entirely. An absent link also returns 204. This does not delete the issue in the external provider. Token scopes (any one): event:admin, event:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.issues.unlinkExternalIssue({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `issue_id` | `string` | Yes | The ID of the issue you'd like to query. |
+| `integration_id` | `string` | Yes | The ID of the integration installed on the organization. |
+| `externalIssue` | `number \| string` | Yes | The ID of the `ExternalIssue` link to remove. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## update
+
+`issues.update`
+
+Update an issue
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.issues.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issueId` | `string` | Yes | — |
+| `status` | `resolved \| unresolved \| ignored` | No | — |
+| `assignedTo` | `string` | No | — |
+| `hasSeen` | `boolean` | No | — |
+| `isBookmarked` | `boolean` | No | — |
+| `isPublic` | `boolean` | No | — |
+| `isSubscribed` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `shortId` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `culprit` | `string \| null` | No | — |
+| `permalink` | `string \| null` | No | — |
+| `level` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `platform` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `count` | `string \| null` | No | — |
+| `userCount` | `number \| null` | No | — |
+| `firstSeen` | `string \| null` | No | — |
+| `lastSeen` | `string \| null` | No | — |
+| `isPublic` | `boolean \| null` | No | — |
+| `isBookmarked` | `boolean \| null` | No | — |
+| `hasSeen` | `boolean \| null` | No | — |
+| `isSubscribed` | `boolean \| null` | No | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `assignedTo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id: string,
+  name: string,
+  slug: string
+} | null
+```
+</Accordion>
+
+<Accordion title="assignedTo full type">
+
+```text
+{
+  id: string,
+  name: string,
+  type: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

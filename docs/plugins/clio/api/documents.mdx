@@ -1,0 +1,1321 @@
+---
+title: "Clio API: Documents"
+sidebarTitle: "Documents"
+description: "Clio API reference for Documents: 7 `clio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clio API reference](/plugins/clio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## copy
+
+`documents.copy`
+
+Copy a Document. Copies the latest document version of a Document into a new Document. The parameters `filename` and `name` will be copied from the source Document if none are provided. Clio returns only `id` and `etag` unless `fields` names more: id, etag, created_at, updated_at, deleted_at, type, locked, name, received_at, filename, size, content_type, parent, matter, contact, document_category, creator, latest_document_version, group, external_properties. Needs approval: it can delete nested records (`_deleted`).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.documents.copy({
+	id: 496429,
+	data: {
+		parent: { id: 1, type: 'Document' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `id` | `number` | Yes | The unique identifier for the Document. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  communication_id?: number,
+  document_category?: {
+    id?: number
+  },
+  external_properties?: {
+    id?: number,
+    name?: string,
+    value?: string,
+    _destroy?: boolean
+  }[],
+  filename?: string,
+  name?: string,
+  parent: {
+    id: number,
+    type: Document | Folder | Contact | Matter
+  },
+  received_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  deleted_at?: string | number | null,
+  type?: string | null,
+  locked?: boolean | null,
+  name?: string | number | null,
+  received_at?: string | number | null,
+  filename?: string | number | null,
+  size?: number | string | null,
+  content_type?: string | number | null,
+  parent?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    deleted_at?: string | number | null,
+    type?: string | null,
+    locked?: boolean | null,
+    name?: string | number | null,
+    root?: boolean | null
+  } | null,
+  matter?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    number?: number | string | null,
+    display_number?: string | number | null,
+    custom_number?: string | number | null,
+    currency?: {
+    } | null,
+    description?: string | number | null,
+    status?: string | null,
+    location?: string | number | null,
+    client_reference?: string | number | null,
+    client_id?: number | string | null,
+    billable?: boolean | null,
+    require_utbms_codes?: boolean | null,
+    maildrop_address?: string | number | null,
+    billing_method?: string | null,
+    open_date?: string | number | null,
+    close_date?: string | number | null,
+    pending_date?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    shared?: boolean | null,
+    has_tasks?: boolean | null,
+    last_activity_date?: string | number | null,
+    matter_stage_updated_at?: string | number | null
+  } | null,
+  contact?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    first_name?: string | number | null,
+    middle_name?: string | number | null,
+    last_name?: string | number | null,
+    date_of_birth?: string | number | null,
+    type?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    prefix?: string | number | null,
+    title?: string | number | null,
+    initials?: string | number | null,
+    clio_connect_email?: string | number | null,
+    locked_clio_connect_email?: boolean | null,
+    client_connect_user_id?: number | string | null,
+    primary_email_address?: string | number | null,
+    secondary_email_address?: string | number | null,
+    primary_phone_number?: string | number | null,
+    secondary_phone_number?: string | number | null,
+    ledes_client_id?: string | number | null,
+    has_clio_for_clients_permission?: boolean | null,
+    is_client?: boolean | null,
+    is_clio_for_client_user?: boolean | null,
+    is_co_counsel?: boolean | null,
+    is_bill_recipient?: boolean | null,
+    sales_tax_number?: string | number | null,
+    currency?: {
+    } | null,
+    require_utbms_codes?: boolean | null
+  } | null,
+  document_category?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  creator?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    id?: number | string | null,
+    type?: string | null,
+    initials?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    roles?: (string | number)[] | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  latest_document_version?: {
+    id?: number | string | null,
+    document_id?: number | string | null,
+    etag?: string | number | null,
+    uuid?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    filename?: string | number | null,
+    size?: number | string | null,
+    version_number?: number | string | null,
+    content_type?: string | number | null,
+    received_at?: string | number | null,
+    put_url?: string | number | null,
+    fully_uploaded?: boolean | null,
+    creator?: {
+      account_owner?: boolean | null,
+      clio_connect?: boolean | null,
+      court_rules_default_attendee?: boolean | null,
+      default_calendar_id?: number | string | null,
+      email?: string | number | null,
+      enabled?: boolean | null,
+      etag?: string | number | null,
+      id?: number | string | null,
+      type?: string | null,
+      initials?: string | number | null,
+      first_name?: string | number | null,
+      last_name?: string | number | null,
+      name?: string | number | null,
+      phone_number?: string | number | null,
+      rate?: number | string | null,
+      subscription_type?: string | null,
+      time_zone?: string | number | null,
+      roles?: (string | number)[] | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null
+    } | null,
+    put_headers?: {
+      name?: string | number | null,
+      value?: string | number | null
+    }[] | null,
+    multiparts?: {
+      part_number?: number | string | null,
+      put_url?: string | number | null,
+      put_headers?: {
+        name?: string | number | null,
+        value?: string | number | null
+      }[] | null
+    }[] | null
+  } | null,
+  group?: {
+    archived?: boolean | null,
+    client_connect_user?: boolean | null,
+    created_at?: string | number | null,
+    description?: string | number | null,
+    etag?: string | number | null,
+    id?: number | string | null,
+    last_edited_at?: string | number | null,
+    name?: string | number | null,
+    type?: string | null,
+    updated_at?: string | number | null
+  } | null,
+  external_properties?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    value?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`documents.create`
+
+Create a new Document. Create a Document, or Create Document Version to an existing Document. Note: a new version cannot be added to a Document whose latest version is an image, video, audio, or message type, or another non-editable format such as an executable, an installer, or an email container format (among others). The check is made against both the latest version's stored content type and the type implied by its filename extension. Attempting this returns a `422 Unprocessable Entity` with error type `UnversionableDocumentError`. Clio returns only `id` and `etag` unless `fields` names more: id, etag, created_at, updated_at, deleted_at, type, locked, name, received_at, filename, size, content_type, parent, matter, contact, document_category, creator, latest_document_version, group, external_properties.
+
+**Risk:** `write`
+
+```ts
+await corsair.clio.api.documents.create({
+	data: {
+		name: 'Document A',
+		parent: { id: 1, type: 'Document' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  communication_id?: number,
+  content_type?: string,
+  document_category?: {
+    id?: number
+  },
+  external_properties?: {
+    name?: string,
+    value?: string
+  }[],
+  filename?: string,
+  multiparts?: {
+    part_number: number,
+    content_length: string,
+    content_md5?: string
+  }[],
+  name: string,
+  parent: {
+    id: number,
+    type: Document | Folder | Contact | Matter
+  },
+  received_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  deleted_at?: string | number | null,
+  type?: string | null,
+  locked?: boolean | null,
+  name?: string | number | null,
+  received_at?: string | number | null,
+  filename?: string | number | null,
+  size?: number | string | null,
+  content_type?: string | number | null,
+  parent?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    deleted_at?: string | number | null,
+    type?: string | null,
+    locked?: boolean | null,
+    name?: string | number | null,
+    root?: boolean | null
+  } | null,
+  matter?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    number?: number | string | null,
+    display_number?: string | number | null,
+    custom_number?: string | number | null,
+    currency?: {
+    } | null,
+    description?: string | number | null,
+    status?: string | null,
+    location?: string | number | null,
+    client_reference?: string | number | null,
+    client_id?: number | string | null,
+    billable?: boolean | null,
+    require_utbms_codes?: boolean | null,
+    maildrop_address?: string | number | null,
+    billing_method?: string | null,
+    open_date?: string | number | null,
+    close_date?: string | number | null,
+    pending_date?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    shared?: boolean | null,
+    has_tasks?: boolean | null,
+    last_activity_date?: string | number | null,
+    matter_stage_updated_at?: string | number | null
+  } | null,
+  contact?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    first_name?: string | number | null,
+    middle_name?: string | number | null,
+    last_name?: string | number | null,
+    date_of_birth?: string | number | null,
+    type?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    prefix?: string | number | null,
+    title?: string | number | null,
+    initials?: string | number | null,
+    clio_connect_email?: string | number | null,
+    locked_clio_connect_email?: boolean | null,
+    client_connect_user_id?: number | string | null,
+    primary_email_address?: string | number | null,
+    secondary_email_address?: string | number | null,
+    primary_phone_number?: string | number | null,
+    secondary_phone_number?: string | number | null,
+    ledes_client_id?: string | number | null,
+    has_clio_for_clients_permission?: boolean | null,
+    is_client?: boolean | null,
+    is_clio_for_client_user?: boolean | null,
+    is_co_counsel?: boolean | null,
+    is_bill_recipient?: boolean | null,
+    sales_tax_number?: string | number | null,
+    currency?: {
+    } | null,
+    require_utbms_codes?: boolean | null
+  } | null,
+  document_category?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  creator?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    id?: number | string | null,
+    type?: string | null,
+    initials?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    roles?: (string | number)[] | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  latest_document_version?: {
+    id?: number | string | null,
+    document_id?: number | string | null,
+    etag?: string | number | null,
+    uuid?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    filename?: string | number | null,
+    size?: number | string | null,
+    version_number?: number | string | null,
+    content_type?: string | number | null,
+    received_at?: string | number | null,
+    put_url?: string | number | null,
+    fully_uploaded?: boolean | null,
+    creator?: {
+      account_owner?: boolean | null,
+      clio_connect?: boolean | null,
+      court_rules_default_attendee?: boolean | null,
+      default_calendar_id?: number | string | null,
+      email?: string | number | null,
+      enabled?: boolean | null,
+      etag?: string | number | null,
+      id?: number | string | null,
+      type?: string | null,
+      initials?: string | number | null,
+      first_name?: string | number | null,
+      last_name?: string | number | null,
+      name?: string | number | null,
+      phone_number?: string | number | null,
+      rate?: number | string | null,
+      subscription_type?: string | null,
+      time_zone?: string | number | null,
+      roles?: (string | number)[] | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null
+    } | null,
+    put_headers?: {
+      name?: string | number | null,
+      value?: string | number | null
+    }[] | null,
+    multiparts?: {
+      part_number?: number | string | null,
+      put_url?: string | number | null,
+      put_headers?: {
+        name?: string | number | null,
+        value?: string | number | null
+      }[] | null
+    }[] | null
+  } | null,
+  group?: {
+    archived?: boolean | null,
+    client_connect_user?: boolean | null,
+    created_at?: string | number | null,
+    description?: string | number | null,
+    etag?: string | number | null,
+    id?: number | string | null,
+    last_edited_at?: string | number | null,
+    name?: string | number | null,
+    type?: string | null,
+    updated_at?: string | number | null
+  } | null,
+  external_properties?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    value?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`documents.delete`
+
+Delete a single Document. Deleting a Document using this method will move it to the trash instead of permanently deleting it. Trashed Documents are permanently deleted after 30 days. The following errors may be returned: - `409 Conflict`: The Document (or one of its ancestor folders) is currently being modified by another request, and cannot be trashed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.documents.delete({ id: 496429 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier for the Document. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clio accepted the call; it answered with no body. |
+
+
+
+---
+
+## download
+
+`documents.download`
+
+Download the Document. Will return a 303 See Other redirecting to the download URL for the Document.
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.documents.download({ id: 496429 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_version_id` | `number` | No | The unique identifier for a DocumentVersion to be downloaded. Defaults to the latest. |
+| `id` | `number` | Yes | The unique identifier for the Document. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`documents.get`
+
+Return the data for a single Document. Returns what Clio holds for it. Clio returns only `id` and `etag` unless `fields` names more: id, etag, created_at, updated_at, deleted_at, type, locked, name, received_at, filename, size, content_type, parent, matter, contact, document_category, creator, latest_document_version, group, external_properties.
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.documents.get({ id: 496429, fields: 'id,created_at,updated_at,deleted_at' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `id` | `number` | Yes | The unique identifier for the Document. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  deleted_at?: string | number | null,
+  type?: string | null,
+  locked?: boolean | null,
+  name?: string | number | null,
+  received_at?: string | number | null,
+  filename?: string | number | null,
+  size?: number | string | null,
+  content_type?: string | number | null,
+  parent?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    deleted_at?: string | number | null,
+    type?: string | null,
+    locked?: boolean | null,
+    name?: string | number | null,
+    root?: boolean | null
+  } | null,
+  matter?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    number?: number | string | null,
+    display_number?: string | number | null,
+    custom_number?: string | number | null,
+    currency?: {
+    } | null,
+    description?: string | number | null,
+    status?: string | null,
+    location?: string | number | null,
+    client_reference?: string | number | null,
+    client_id?: number | string | null,
+    billable?: boolean | null,
+    require_utbms_codes?: boolean | null,
+    maildrop_address?: string | number | null,
+    billing_method?: string | null,
+    open_date?: string | number | null,
+    close_date?: string | number | null,
+    pending_date?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    shared?: boolean | null,
+    has_tasks?: boolean | null,
+    last_activity_date?: string | number | null,
+    matter_stage_updated_at?: string | number | null
+  } | null,
+  contact?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    first_name?: string | number | null,
+    middle_name?: string | number | null,
+    last_name?: string | number | null,
+    date_of_birth?: string | number | null,
+    type?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    prefix?: string | number | null,
+    title?: string | number | null,
+    initials?: string | number | null,
+    clio_connect_email?: string | number | null,
+    locked_clio_connect_email?: boolean | null,
+    client_connect_user_id?: number | string | null,
+    primary_email_address?: string | number | null,
+    secondary_email_address?: string | number | null,
+    primary_phone_number?: string | number | null,
+    secondary_phone_number?: string | number | null,
+    ledes_client_id?: string | number | null,
+    has_clio_for_clients_permission?: boolean | null,
+    is_client?: boolean | null,
+    is_clio_for_client_user?: boolean | null,
+    is_co_counsel?: boolean | null,
+    is_bill_recipient?: boolean | null,
+    sales_tax_number?: string | number | null,
+    currency?: {
+    } | null,
+    require_utbms_codes?: boolean | null
+  } | null,
+  document_category?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  creator?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    id?: number | string | null,
+    type?: string | null,
+    initials?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    roles?: (string | number)[] | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  latest_document_version?: {
+    id?: number | string | null,
+    document_id?: number | string | null,
+    etag?: string | number | null,
+    uuid?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    filename?: string | number | null,
+    size?: number | string | null,
+    version_number?: number | string | null,
+    content_type?: string | number | null,
+    received_at?: string | number | null,
+    put_url?: string | number | null,
+    fully_uploaded?: boolean | null,
+    creator?: {
+      account_owner?: boolean | null,
+      clio_connect?: boolean | null,
+      court_rules_default_attendee?: boolean | null,
+      default_calendar_id?: number | string | null,
+      email?: string | number | null,
+      enabled?: boolean | null,
+      etag?: string | number | null,
+      id?: number | string | null,
+      type?: string | null,
+      initials?: string | number | null,
+      first_name?: string | number | null,
+      last_name?: string | number | null,
+      name?: string | number | null,
+      phone_number?: string | number | null,
+      rate?: number | string | null,
+      subscription_type?: string | null,
+      time_zone?: string | number | null,
+      roles?: (string | number)[] | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null
+    } | null,
+    put_headers?: {
+      name?: string | number | null,
+      value?: string | number | null
+    }[] | null,
+    multiparts?: {
+      part_number?: number | string | null,
+      put_url?: string | number | null,
+      put_headers?: {
+        name?: string | number | null,
+        value?: string | number | null
+      }[] | null
+    }[] | null
+  } | null,
+  group?: {
+    archived?: boolean | null,
+    client_connect_user?: boolean | null,
+    created_at?: string | number | null,
+    description?: string | number | null,
+    etag?: string | number | null,
+    id?: number | string | null,
+    last_edited_at?: string | number | null,
+    name?: string | number | null,
+    type?: string | null,
+    updated_at?: string | number | null
+  } | null,
+  external_properties?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    value?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`documents.list`
+
+Return the data for all Documents. Returns what Clio holds for it. Clio returns only `id` and `etag` unless `fields` names more: id, etag, created_at, updated_at, deleted_at, type, locked, name, received_at, filename, size, content_type, parent, matter, contact, document_category, creator, latest_document_version, group, external_properties.
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.documents.list({ fields: 'id,created_at,updated_at,deleted_at' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number` | No | The unique identifier for a single Contact. Use the keyword `null` to match those without a Document. The list will be filtered to include only the Document records with the matching property. |
+| `created_since` | `string` | No | Filter Document records to those having the `created_at` field after a specific time. (Expects an ISO-8601 timestamp). |
+| `document_category_id` | `number` | No | The unique identifier for a single DocumentCategory. Use the keyword `null` to match those without a Document. The list will be filtered to include only the Document records with the matching property. |
+| `external_property_name` | `string` | No | Filter records to only those with the given external property(s) name set. e.g. `?external_property_name=Name` |
+| `external_property_value` | `string` | No | Filter records to only those with the given external property(s) value set. Requires external property name as well. e.g. `?external_property_name=Name&external_property_value=Value` |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `ids` | `number[]` | No | Filter Document records to those having the specified unique identifiers. |
+| `include_deleted` | `boolean` | No | Allow trashed Document record to be included. |
+| `limit` | `number` | No | A limit on the number of Document records to be returned. Limit can range between 1 and 200. Default: `200`. |
+| `locked` | `boolean` | No | Filter Document records to those that are locked. |
+| `matter_id` | `number` | No | The unique identifier for a single Matter. Use the keyword `null` to match those without a Document. The list will be filtered to include only the Document records with the matching property. |
+| `order` | `document_number(asc) \| document_number(desc) \| id(asc) \| id(desc) \| name(asc) \| name(desc) \| updated_at(asc) \| updated_at(desc) \| received_at(asc) \| received_at(desc) \| created_at(asc) \| created_at(desc)` | No | Orders the Document records by the given field. Default: `id(asc)`. |
+| `page_token` | `string` | No | A token specifying which page to return. |
+| `parent_id` | `number` | No | The unique identifier for a single Folder. Use the keyword `null` to match those without a Document. The list will be filtered to include only the Document records with the matching property. |
+| `query` | `string` | No | Wildcard search for `name` matching the given string. |
+| `scope` | `descendants \| children` | No | Filters Document record to those being a child of the parent Folder, or a descendant of the parent Folder. Default is `children`. |
+| `show_uncompleted` | `boolean` | No | Allow Document record being uploaded to be included. |
+| `updated_since` | `string` | No | Filter Document records to those having the `updated_at` field after a specific time. (Expects an ISO-8601 timestamp). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Document List Response |
+| `meta` | `object \| null` | No | Paging: follow `paging.next` (or pass its `page_token`) for the next page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  deleted_at?: string | number | null,
+  type?: string | null,
+  locked?: boolean | null,
+  name?: string | number | null,
+  received_at?: string | number | null,
+  filename?: string | number | null,
+  size?: number | string | null,
+  content_type?: string | number | null,
+  parent?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    deleted_at?: string | number | null,
+    type?: string | null,
+    locked?: boolean | null,
+    name?: string | number | null,
+    root?: boolean | null
+  } | null,
+  matter?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    number?: number | string | null,
+    display_number?: string | number | null,
+    custom_number?: string | number | null,
+    currency?: {
+    } | null,
+    description?: string | number | null,
+    status?: string | null,
+    location?: string | number | null,
+    client_reference?: string | number | null,
+    client_id?: number | string | null,
+    billable?: boolean | null,
+    require_utbms_codes?: boolean | null,
+    maildrop_address?: string | number | null,
+    billing_method?: string | null,
+    open_date?: string | number | null,
+    close_date?: string | number | null,
+    pending_date?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    shared?: boolean | null,
+    has_tasks?: boolean | null,
+    last_activity_date?: string | number | null,
+    matter_stage_updated_at?: string | number | null
+  } | null,
+  contact?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    first_name?: string | number | null,
+    middle_name?: string | number | null,
+    last_name?: string | number | null,
+    date_of_birth?: string | number | null,
+    type?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    prefix?: string | number | null,
+    title?: string | number | null,
+    initials?: string | number | null,
+    clio_connect_email?: string | number | null,
+    locked_clio_connect_email?: boolean | null,
+    client_connect_user_id?: number | string | null,
+    primary_email_address?: string | number | null,
+    secondary_email_address?: string | number | null,
+    primary_phone_number?: string | number | null,
+    secondary_phone_number?: string | number | null,
+    ledes_client_id?: string | number | null,
+    has_clio_for_clients_permission?: boolean | null,
+    is_client?: boolean | null,
+    is_clio_for_client_user?: boolean | null,
+    is_co_counsel?: boolean | null,
+    is_bill_recipient?: boolean | null,
+    sales_tax_number?: string | number | null,
+    currency?: {
+    } | null,
+    require_utbms_codes?: boolean | null
+  } | null,
+  document_category?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  creator?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    id?: number | string | null,
+    type?: string | null,
+    initials?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    roles?: (string | number)[] | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  latest_document_version?: {
+    id?: number | string | null,
+    document_id?: number | string | null,
+    etag?: string | number | null,
+    uuid?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    filename?: string | number | null,
+    size?: number | string | null,
+    version_number?: number | string | null,
+    content_type?: string | number | null,
+    received_at?: string | number | null,
+    put_url?: string | number | null,
+    fully_uploaded?: boolean | null,
+    creator?: {
+      account_owner?: boolean | null,
+      clio_connect?: boolean | null,
+      court_rules_default_attendee?: boolean | null,
+      default_calendar_id?: number | string | null,
+      email?: string | number | null,
+      enabled?: boolean | null,
+      etag?: string | number | null,
+      id?: number | string | null,
+      type?: string | null,
+      initials?: string | number | null,
+      first_name?: string | number | null,
+      last_name?: string | number | null,
+      name?: string | number | null,
+      phone_number?: string | number | null,
+      rate?: number | string | null,
+      subscription_type?: string | null,
+      time_zone?: string | number | null,
+      roles?: (string | number)[] | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null
+    } | null,
+    put_headers?: {
+      name?: string | number | null,
+      value?: string | number | null
+    }[] | null,
+    multiparts?: {
+      part_number?: number | string | null,
+      put_url?: string | number | null,
+      put_headers?: {
+        name?: string | number | null,
+        value?: string | number | null
+      }[] | null
+    }[] | null
+  } | null,
+  group?: {
+    archived?: boolean | null,
+    client_connect_user?: boolean | null,
+    created_at?: string | number | null,
+    description?: string | number | null,
+    etag?: string | number | null,
+    id?: number | string | null,
+    last_edited_at?: string | number | null,
+    name?: string | number | null,
+    type?: string | null,
+    updated_at?: string | number | null
+  } | null,
+  external_properties?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    value?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  paging?: {
+    previous?: string | number | null,
+    next?: string | number | null
+  } | null,
+  records?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`documents.update`
+
+Update a single Document. Update Document, move Document to another Folder, and/or restore a trashed Document. Clio returns only `id` and `etag` unless `fields` names more: id, etag, created_at, updated_at, deleted_at, type, locked, name, received_at, filename, size, content_type, parent, matter, contact, document_category, creator, latest_document_version, group, external_properties. Needs approval: it can delete nested records (`_deleted`).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.documents.update({
+	id: 496429,
+	data: { communication_id: 872420 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `if_match` | `string` | No | The server will update the requested resource and send back a 200 status, but only if value in the header matches the existing resource's [ETag](#section/ETags). |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `id` | `number` | Yes | The unique identifier for the Document. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  communication_id?: number,
+  copy_version?: boolean,
+  document_category?: {
+    id?: number
+  },
+  external_properties?: {
+    id?: number,
+    name?: string,
+    value?: string,
+    _destroy?: boolean
+  }[],
+  fully_uploaded?: boolean,
+  multiparts?: {
+    part_number?: number,
+    content_length?: string,
+    content_md5?: string
+  }[],
+  name?: string,
+  parent?: {
+    id?: number,
+    type?: Document | Folder | Contact | Matter
+  },
+  received_at?: string,
+  restore?: boolean,
+  uuid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  deleted_at?: string | number | null,
+  type?: string | null,
+  locked?: boolean | null,
+  name?: string | number | null,
+  received_at?: string | number | null,
+  filename?: string | number | null,
+  size?: number | string | null,
+  content_type?: string | number | null,
+  parent?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    deleted_at?: string | number | null,
+    type?: string | null,
+    locked?: boolean | null,
+    name?: string | number | null,
+    root?: boolean | null
+  } | null,
+  matter?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    number?: number | string | null,
+    display_number?: string | number | null,
+    custom_number?: string | number | null,
+    currency?: {
+    } | null,
+    description?: string | number | null,
+    status?: string | null,
+    location?: string | number | null,
+    client_reference?: string | number | null,
+    client_id?: number | string | null,
+    billable?: boolean | null,
+    require_utbms_codes?: boolean | null,
+    maildrop_address?: string | number | null,
+    billing_method?: string | null,
+    open_date?: string | number | null,
+    close_date?: string | number | null,
+    pending_date?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    shared?: boolean | null,
+    has_tasks?: boolean | null,
+    last_activity_date?: string | number | null,
+    matter_stage_updated_at?: string | number | null
+  } | null,
+  contact?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    first_name?: string | number | null,
+    middle_name?: string | number | null,
+    last_name?: string | number | null,
+    date_of_birth?: string | number | null,
+    type?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    prefix?: string | number | null,
+    title?: string | number | null,
+    initials?: string | number | null,
+    clio_connect_email?: string | number | null,
+    locked_clio_connect_email?: boolean | null,
+    client_connect_user_id?: number | string | null,
+    primary_email_address?: string | number | null,
+    secondary_email_address?: string | number | null,
+    primary_phone_number?: string | number | null,
+    secondary_phone_number?: string | number | null,
+    ledes_client_id?: string | number | null,
+    has_clio_for_clients_permission?: boolean | null,
+    is_client?: boolean | null,
+    is_clio_for_client_user?: boolean | null,
+    is_co_counsel?: boolean | null,
+    is_bill_recipient?: boolean | null,
+    sales_tax_number?: string | number | null,
+    currency?: {
+    } | null,
+    require_utbms_codes?: boolean | null
+  } | null,
+  document_category?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  creator?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    id?: number | string | null,
+    type?: string | null,
+    initials?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    roles?: (string | number)[] | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  latest_document_version?: {
+    id?: number | string | null,
+    document_id?: number | string | null,
+    etag?: string | number | null,
+    uuid?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    filename?: string | number | null,
+    size?: number | string | null,
+    version_number?: number | string | null,
+    content_type?: string | number | null,
+    received_at?: string | number | null,
+    put_url?: string | number | null,
+    fully_uploaded?: boolean | null,
+    creator?: {
+      account_owner?: boolean | null,
+      clio_connect?: boolean | null,
+      court_rules_default_attendee?: boolean | null,
+      default_calendar_id?: number | string | null,
+      email?: string | number | null,
+      enabled?: boolean | null,
+      etag?: string | number | null,
+      id?: number | string | null,
+      type?: string | null,
+      initials?: string | number | null,
+      first_name?: string | number | null,
+      last_name?: string | number | null,
+      name?: string | number | null,
+      phone_number?: string | number | null,
+      rate?: number | string | null,
+      subscription_type?: string | null,
+      time_zone?: string | number | null,
+      roles?: (string | number)[] | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null
+    } | null,
+    put_headers?: {
+      name?: string | number | null,
+      value?: string | number | null
+    }[] | null,
+    multiparts?: {
+      part_number?: number | string | null,
+      put_url?: string | number | null,
+      put_headers?: {
+        name?: string | number | null,
+        value?: string | number | null
+      }[] | null
+    }[] | null
+  } | null,
+  group?: {
+    archived?: boolean | null,
+    client_connect_user?: boolean | null,
+    created_at?: string | number | null,
+    description?: string | number | null,
+    etag?: string | number | null,
+    id?: number | string | null,
+    last_edited_at?: string | number | null,
+    name?: string | number | null,
+    type?: string | null,
+    updated_at?: string | number | null
+  } | null,
+  external_properties?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    value?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

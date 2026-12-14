@@ -1,0 +1,304 @@
+---
+title: "Elasticsearch API: Enrich"
+sidebarTitle: "Enrich"
+description: "Elasticsearch API reference for Enrich: 5 `elasticsearch.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Elasticsearch API reference](/plugins/elasticsearch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## policy.delete
+
+`enrich.policy.delete`
+
+Delete an enrich policy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.elasticsearch.api.enrich.policy.delete({ name: 'checkout-alias' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `master_timeout` | `string \| -1 \| 0` | No | Period to wait for a connection to the master node. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## policy.execute
+
+`enrich.policy.execute`
+
+Run an enrich policy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticsearch.api.enrich.policy.execute({ name: 'checkout-alias' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `master_timeout` | `string \| -1 \| 0` | No | Period to wait for a connection to the master node. |
+| `wait_for_completion` | `boolean` | No | If `true`, the request blocks other enrich policy execution requests until complete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `task` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  phase?: string | null,
+  step?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## policy.get
+
+`enrich.policy.get`
+
+Get an enrich policy.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.enrich.policy.get({ name: 'checkout-alias' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| string[]` | Yes | — |
+| `master_timeout` | `string \| -1 \| 0` | No | Period to wait for a connection to the master node. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policies` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="policies full type">
+
+```text
+{
+  config?: Record<string, {
+    enrich_fields?: string | string[] | null,
+    indices?: string | string[] | null,
+    match_field?: string | null,
+    query?: any | null,
+    name?: string | null,
+    elasticsearch_version?: string | null
+  }> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## policy.replace
+
+`enrich.policy.replace`
+
+Create an enrich policy.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.enrich.policy.replace({ name: 'checkout-alias' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `master_timeout` | `string \| -1 \| 0` | No | Period to wait for a connection to the master node. |
+| `geo_match` | `object` | No | Matches enrich data to incoming documents based on a `geo_shape` query. |
+| `match` | `object` | No | Matches enrich data to incoming documents based on a `term` query. |
+| `range` | `object` | No | Matches a number, date, or IP address in incoming documents to a range in the enrich index based on a `term` query. |
+
+<AccordionGroup>
+<Accordion title="geo_match full type">
+
+```text
+{
+  enrich_fields: string | string[],
+  indices: string | string[],
+  match_field: string,
+  query?: any,
+  name?: string,
+  elasticsearch_version?: string
+}
+```
+</Accordion>
+
+<Accordion title="match full type">
+
+```text
+{
+  enrich_fields: string | string[],
+  indices: string | string[],
+  match_field: string,
+  query?: any,
+  name?: string,
+  elasticsearch_version?: string
+}
+```
+</Accordion>
+
+<Accordion title="range full type">
+
+```text
+{
+  enrich_fields: string | string[],
+  indices: string | string[],
+  match_field: string,
+  query?: any,
+  name?: string,
+  elasticsearch_version?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## stats
+
+`enrich.stats`
+
+Get enrich stats (GET /_enrich/_stats).
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.enrich.stats({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `master_timeout` | `string \| -1 \| 0` | No | Period to wait for a connection to the master node. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coordinator_stats` | `object[] \| null` | No | Objects containing information about each coordinating ingest node for configured enrich processors. |
+| `executing_policies` | `object[] \| null` | No | Objects containing information about each enrich policy that is currently executing. |
+| `cache_stats` | `object[] \| null` | No | Objects containing information about the enrich cache stats on each ingest node. |
+
+<AccordionGroup>
+<Accordion title="coordinator_stats full type">
+
+```text
+{
+  executed_searches_total?: number | null,
+  node_id?: string | null,
+  queue_size?: number | null,
+  remote_requests_current?: number | null,
+  remote_requests_total?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="executing_policies full type">
+
+```text
+{
+  name?: string | null,
+  task?: {
+    action?: string | null,
+    cancelled?: boolean | null,
+    cancellable?: boolean | null,
+    description?: string | null,
+    headers?: Record<string, string> | null,
+    id?: number | null,
+    node?: string | null,
+    running_time?: string | string | string | null,
+    running_time_in_nanos?: number | null,
+    start_time_in_millis?: number | null,
+    status?: {
+    } | null,
+    type?: string | null,
+    parent_task_id?: string | null,
+    original_task_id?: string | null,
+    original_start_time_in_millis?: number | null,
+    original_start_time?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cache_stats full type">
+
+```text
+{
+  node_id?: string | null,
+  count?: number | null,
+  hits?: number | null,
+  hits_time_in_millis?: number | null,
+  misses?: number | null,
+  misses_time_in_millis?: number | null,
+  evictions?: number | null,
+  size_in_bytes?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

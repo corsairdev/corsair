@@ -1,0 +1,163 @@
+---
+title: "Databuddy API: Events"
+sidebarTitle: "Events"
+description: "Databuddy API reference for Events: 3 `databuddy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Databuddy API reference](/plugins/databuddy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## group
+
+`events.group`
+
+Set traits on an account such as a company or workspace (Basket /group). API key scope: track:events.
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.events.group({
+	groupType: 'workspace',
+	groupKey: 'ws_123',
+	traits: { name: 'Acme' },
+	websiteId: 'web_123',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupType` | `string` | Yes | Lowercase letters, digits and _, such as workspace. |
+| `groupKey` | `string` | Yes | The account ID. |
+| `traits` | `Record<string, JsonValue>` | No | Account traits. billing_* traits can only be set with an API key. |
+| `websiteId` | `string` | No | Website the account belongs to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | No | — |
+| `type` | `string` | No | — |
+
+
+
+---
+
+## identify
+
+`events.identify`
+
+Link a visitor to your own user ID and set the profile’s traits (Basket /identify). API key scope: track:events.
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.events.identify({
+	profileId: 'user_123',
+	anonymousId: 'anon_123',
+	traits: { plan: 'pro' },
+	websiteId: 'web_123',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | Your user ID. |
+| `anonymousId` | `string` | No | Visitor ID to join to this user, so earlier visits count. |
+| `traits` | `Record<string, JsonValue>` | No | Traits to set on the profile; null removes a trait. |
+| `websiteId` | `string` | No | Website the user belongs to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | No | — |
+| `type` | `string` | No | — |
+
+
+
+---
+
+## track
+
+`events.track`
+
+Record custom events through the Basket API (basket.databuddy.cc/track), one or many in one request. Events that fail validation come back in rejected; the others are stored. API key scope: track:events.
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.events.track({
+	events: [{
+		name: 'purchase',
+		properties: { value: 99.99, currency: 'USD' },
+		anonymousId: 'anon_123',
+		websiteId: 'web_123',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[]` | Yes | One or more custom events, sent in one request. |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  name: string,
+  properties?: Record<string, JsonValue>,
+  eventId?: string,
+  path?: string,
+  anonymousId?: string,
+  profileId?: string,
+  anonymizeVisitorIds?: boolean | auto,
+  sessionId?: string,
+  timestamp?: number | string,
+  namespace?: string,
+  source?: string,
+  websiteId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | No | — |
+| `type` | `string` | No | — |
+| `count` | `number` | No | — |
+| `rejected` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="rejected full type">
+
+```text
+{
+  index?: number,
+  eventId?: string,
+  error?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

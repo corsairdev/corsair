@@ -1,0 +1,842 @@
+---
+title: "Bird API: Compliance"
+sidebarTitle: "Compliance"
+description: "Bird API reference for Compliance: 11 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createIdentity
+
+`compliance.createIdentity`
+
+Create an identity using the Bird API.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.compliance.createIdentity({ name: 'March campaign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `name` | `string` | Yes | What you call this party. Yours to choose; it is never sent to a carrier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | What you call this party. Yours to choose; it is never sent to a carrier. |
+| `answers` | `object \| null` | No | The business details this party has supplied, keyed by requirement. Filled in for you: a single-value detail lands here the moment you file it on one of your registrations, so the next one prefills it rather than asking again. Only requirements a country marks as being about the party appear; anything about a specific sender is asked fresh each time. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="answers full type">
+
+```text
+Record<string, {
+  value?: string | null,
+  submitted_at?: string | null | null,
+  state?: string | null,
+  reason?: string | null | null,
+  decided_at?: string | null | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createWorkspaceComplianceSubmission
+
+`compliance.createWorkspaceComplianceSubmission`
+
+Create a registration submission.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.compliance.createWorkspaceComplianceSubmission({
+	subject_kind: 'sms_sender',
+	subject_id: 'scr_01krdgeqcxet5s7t44vh8rt9mg',
+	program: 'Northwind',
+	country_code: 'US',
+	answers: [{ key: 'your-key' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `subject_kind` | `sms_sender \| number \| number_emergency \| identity` | Yes | What is being registered. - `sms_sender`: a sender registered to send to one country. - `number`: a phone number you hold that needs ownership paperwork before it can carry traffic. - `number_emergency`: emergency calling on a dedicated number you hold. The subject is created by turning emergency calling on for the number. - `identity`: a business you operate as, registered once and reused by later registrations that name it. |
+| `subject_id` | `string` | Yes | What is being registered. For `sms_sender` this is the `scr_` id returned when you register a sender for a country. For `number` it is the `nda_` id of a dedicated number you hold, as returned by `GET /v1/numbers`. For `number_emergency`, it is the `nes_` ID of the emergency service being registered. A shared short code (`nal_`) is not accepted: it is shared, so its ownership paperwork is not yours to file. For `identity` it is the `cid_` id of the party being registered, picked from the parties your workspace holds, as returned by `GET /v1/compliance/identities`. |
+| `program` | `string` | Yes | The registration program a country runs. Available programs depend on the registered resource. An SMS sender registers under an authority regime (`alpha` or `numeric`). A phone number proves ownership under its number type (`mobile`, `local`, `national`, `short_code`, `short_code_fteu`, `toll_free`, or `uifn`), matching the values of `NumberType`. A `uifn` number belongs to no country, so its coordinate's country is always `XX`. An identity registers your business itself under `business`, internationally: its coordinate's country is always `ZZ`. A value is therefore only meaningful alongside the subject it describes. More are added as coverage grows, so treat this as an open set rather than a fixed list. |
+| `country_code` | `string` | Yes | ISO 3166-1 alpha-2 country code. |
+| `identity_id` | `string` | No | An existing party this registration is for. It fills in the business details you left out from what that party already holds (except `business_website` on a business verification), and each single-value answer you file about the party is written back onto it for next time, whatever the verdict. Documents and multi-value answers are asked fresh each time. Send this or `identity`, never both. An id belonging to another organization is rejected; nothing is created here. When `subject_kind` is `identity`, send neither: `subject_id` already names the party. |
+| `identity` | `object` | No | Registers this on behalf of a party you have not stored yet, creating it as part of the submission so you do not need a separate call. Exclusive with `identity_id`. Each time you send this you get a new party. Single-value identity answers filed for one are reused by registrations naming the same party. Documents and lists are supplied separately for each registration. Send this once and use the `identity_id` from the response for the countries that follow. |
+| `answers` | `object[]` | Yes | Every answer at once. Because submissions have no multi-call draft, send a complete set. Anything missing or malformed comes back named. A requirement the named party already answers may be left out; one you send anyway wins over what the party holds. A business verification never fills in `business_website`: when you send it, its domain is the one your organization proves and `contact_email` must be on, so leave it out if the business's website is on another domain. |
+
+<AccordionGroup>
+<Accordion title="identity full type">
+
+```text
+{
+  name?: string
+}
+```
+</Accordion>
+
+<Accordion title="answers full type">
+
+```text
+{
+  key: string,
+  value?: string,
+  attachment_id?: string,
+  values?: string[],
+  attachment_ids?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `object[] \| null` | No | What to do next about this submission, given the state it is in. Each entry names one action and says why it is worth taking, so you can act on this response without working out the order yourself. Present on reads that compute it: an empty list means there is nothing to do, and the field is absent entirely on responses that do not report next actions. A submission reports the answers you filed; whether the country's requirements are met is reported by the requirements read. So this points there rather than repeating a verdict it does not own. |
+| `id` | `string \| null` | No | — |
+| `subject_kind` | `string \| null` | No | What is being registered. - `sms_sender`: a sender registered to send to one country. - `number`: a phone number you hold that needs ownership paperwork before it can carry traffic. - `number_emergency`: emergency calling on a dedicated number you hold. The subject is created by turning emergency calling on for the number. - `identity`: a business you operate as, registered once and reused by later registrations that name it. |
+| `subject_id` | `string \| null` | No | What is being registered. For `sms_sender` this is the `scr_` id returned when you register a sender for a country. For `number` it is the `nda_` id of a dedicated number you hold, as returned by `GET /v1/numbers`. For `number_emergency`, it is the `nes_` ID of the emergency service being registered. A shared short code (`nal_`) is not accepted: it is shared, so its ownership paperwork is not yours to file. For `identity` it is the `cid_` id of the party being registered, picked from the parties your workspace holds, as returned by `GET /v1/compliance/identities`. |
+| `program` | `string \| null` | No | The registration program a country runs. Available programs depend on the registered resource. An SMS sender registers under an authority regime (`alpha` or `numeric`). A phone number proves ownership under its number type (`mobile`, `local`, `national`, `short_code`, `short_code_fteu`, `toll_free`, or `uifn`), matching the values of `NumberType`. A `uifn` number belongs to no country, so its coordinate's country is always `XX`. An identity registers your business itself under `business`, internationally: its coordinate's country is always `ZZ`. A value is therefore only meaningful alongside the subject it describes. More are added as coverage grows, so treat this as an open set rather than a fixed list. |
+| `country_code` | `string \| null` | No | ISO 3166-1 alpha-2 country code. |
+| `identity_id` | `string \| null \| null` | No | The party this registration was filed for, or `null` if none was named. |
+| `domain_proof` | `object \| null` | No | For a business verification, how your organization proved it controls the business's domain. Absent otherwise. |
+| `verifying_user_id` | `string \| null` | No | For a business verification, the member who acts for the business. Absent otherwise. |
+| `satisfied` | `boolean \| null` | No | Whether this country's requirements are met. `true` once the submission is approved and every required requirement is approved or marked not applicable. This can remain true when an external verifier requests a correction. Once you submit that correction, it must pass review before this becomes true again, including any optional answers you change. |
+| `items` | `object[] \| null` | No | Every answer and where it stands. Each is decided on its own. |
+| `created_at` | `string \| null` | No | When this was submitted. |
+| `updated_at` | `string \| null` | No | When it last changed. |
+| `closed_at` | `string \| null \| null` | No | When this submission was closed. Null while it remains open. |
+| `closure_reason` | `string \| null \| null` | No | The decline reason for a closed submission, or null while open. |
+
+<AccordionGroup>
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="domain_proof full type">
+
+```text
+{
+  method?: string | null,
+  domain?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  inherited?: boolean | null,
+  id?: string | null,
+  key?: string | null,
+  state?: string | null,
+  value?: string | null | null,
+  attachment_id?: string | null | null,
+  values?: string[] | null | null,
+  attachment_ids?: string[] | null | null,
+  reason?: string | null | null,
+  decided_at?: string | null | null,
+  expires_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteIdentity
+
+`compliance.deleteIdentity`
+
+Delete an identity using the Bird API.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bird.api.compliance.deleteIdentity({ identity_id: 'cid_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bird accepted the call; it answered with no body. |
+
+
+
+---
+
+## getDocumentTemplate
+
+`compliance.getDocumentTemplate`
+
+Get a blank registration form.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.compliance.getDocumentTemplate({ template_id: 'cmt_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getIdentity
+
+`compliance.getIdentity`
+
+Get an identity using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.compliance.getIdentity({ identity_id: 'cid_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | What you call this party. Yours to choose; it is never sent to a carrier. |
+| `answers` | `object \| null` | No | The business details this party has supplied, keyed by requirement. Filled in for you: a single-value detail lands here the moment you file it on one of your registrations, so the next one prefills it rather than asking again. Only requirements a country marks as being about the party appear; anything about a specific sender is asked fresh each time. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="answers full type">
+
+```text
+Record<string, {
+  value?: string | null,
+  submitted_at?: string | null | null,
+  state?: string | null,
+  reason?: string | null | null,
+  decided_at?: string | null | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getWorkspaceComplianceRequirements
+
+`compliance.getWorkspaceComplianceRequirements`
+
+Get what a registration needs.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.compliance.getWorkspaceComplianceRequirements({ subject_kind: 'sms_sender', country_code: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subject_kind` | `sms_sender \| number \| number_emergency \| identity` | Yes | What is being registered. - `sms_sender`: a sender registered to send to one country. - `number`: a phone number you hold that needs ownership paperwork before it can carry traffic. - `number_emergency`: emergency calling on a dedicated number you hold. The subject is created by turning emergency calling on for the number. - `identity`: a business you operate as, registered once and reused by later registrations that name it. |
+| `subject_id` | `string` | No | What is being registered. For `sms_sender` this is the `scr_` id returned when you register a sender for a country. For `number` it is the `nda_` id of a dedicated number you hold, as returned by `GET /v1/numbers`. For `number_emergency`, it is the `nes_` ID of the emergency service being registered. A shared short code (`nal_`) is not accepted: it is shared, so its ownership paperwork is not yours to file. For `identity` it is the `cid_` id of the party being registered, picked from the parties your workspace holds, as returned by `GET /v1/compliance/identities`. |
+| `country_code` | `string` | Yes | ISO 3166-1 alpha-2 country code. |
+| `program` | `string` | No | The registration program a country runs. Available programs depend on the registered resource. An SMS sender registers under an authority regime (`alpha` or `numeric`). A phone number proves ownership under its number type (`mobile`, `local`, `national`, `short_code`, `short_code_fteu`, `toll_free`, or `uifn`), matching the values of `NumberType`. A `uifn` number belongs to no country, so its coordinate's country is always `XX`. An identity registers your business itself under `business`, internationally: its coordinate's country is always `ZZ`. A value is therefore only meaningful alongside the subject it describes. More are added as coverage grows, so treat this as an open set rather than a fixed list. |
+| `identity_id` | `string` | No | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `object[] \| null` | No | What to do next about this country's requirements, given the state it is in. Each entry names one action and says why it is worth taking, so you can act on this response without working out the order yourself. Present on reads that compute it: an empty list means there is nothing to do, and the field is absent entirely on responses that do not report next actions. Whether anything is asked of you is `needs_input`, and this says what to do about it: send your answers where none have been filed, or replace the ones that were refused. Which items those are, and why each was refused, is on the item in `fields`. For feedback about the whole submission, read `reason` and `general_reasons` and update the details that need correction. |
+| `subject_kind` | `string \| null` | No | What is being registered. - `sms_sender`: a sender registered to send to one country. - `number`: a phone number you hold that needs ownership paperwork before it can carry traffic. - `number_emergency`: emergency calling on a dedicated number you hold. The subject is created by turning emergency calling on for the number. - `identity`: a business you operate as, registered once and reused by later registrations that name it. |
+| `subject_id` | `string \| null \| null` | No | The registration these requirements are for, the same one you asked about. `null` when you asked without one, which is how a form read on its own says it is answering for nothing yet. |
+| `program` | `string \| null \| null` | No | The registration program these requirements belong to. `null` when the country runs no registration program at all, in which case nothing is required and the field list is empty. |
+| `country_code` | `string \| null` | No | ISO 3166-1 alpha-2 country code. |
+| `satisfied` | `boolean \| null` | No | Whether this country's requirements are met. `true` when no requirements apply, or once the submission is approved and every required requirement is approved or marked not applicable. This can remain true when an external verifier requests a correction. Once you submit that correction, it must pass review before this becomes true again, including any optional answers you change. |
+| `needs_input` | `boolean \| null` | No | Whether anything is waiting on you. True when a required requirement has no answer, its answer was refused or has gone stale, a business contact has not yet confirmed its emailed link (`awaiting_confirmation`), the registration needs correction as described by `reason`, or a closed submission accepts corrected details (`resubmission_allowed`). False does not imply that review is pending: a closed verifier correction can leave the requirements unsatisfied with no editable answers. Read `review_pending` to determine whether an answer is awaiting review. Read this independently of `satisfied`, which reports whether your paperwork is accepted. An unresolved verifier correction also sets it while the matching grant is live and the correction deadline has not passed, until you supply updated details. At the deadline or after grant withdrawal, an unresolved rejection alone does not set it because accepted answers can no longer be replaced. A corrected optional answer that is rejected or expires still needs your input through ordinary resupply, including after that deadline. |
+| `review_pending` | `boolean \| null` | No | Whether any submitted answer is awaiting or undergoing review. False after all answers have received verdicts. A closed verifier correction can remain unsatisfied with no review pending and no editable answers. |
+| `answers_editable` | `boolean \| null` | No | Whether you may change any answer, not only one that was refused or has gone stale. True for a number, emergency calling service, business identity or SMS sender registration whose submission has not been approved yet, including answers awaiting review or already accepted, and for a closed submission when `resubmission_allowed` is true. An SMS sender registration goes to the carrier or registry when it is approved, so it stays editable only until then. A changed answer loses its verdict and is reviewed again. Send only the answers you change. False once the submission is approved: replace only answers in `fields` whose state is `not_supplied`, `rejected`, `expired` or `awaiting_confirmation`, or those marked `editable_for_verifier_repair`. |
+| `resubmission_allowed` | `boolean \| null` | No | Whether Bird closed the previous submission but accepts corrected details for this registration. When `submission_id` is set, update that submission with your corrected answers and it is reviewed again. When `submission_id` is `null`, the form has changed since: create a new submission. `reason` says why the previous one was closed. False when nothing was closed, and when a closed submission cannot be sent again; contact support then. |
+| `reason` | `string \| null \| null` | No | What to correct about the registration as a whole, or null when no registration-wide correction is requested. Reasons about individual answers are on the entries in fields. |
+| `guidance` | `string \| null \| null` | No | What this country expects of you before and while you fill in the form, written by Bird's compliance team. It may point you to a registration you must complete elsewhere first. `null` when the form needs no introduction, or when no program applies. |
+| `submission_id` | `string \| null \| null` | No | The submission carrying your answers, once you have made one. `null` before that. |
+| `obligation` | `object \| null` | No | What this registration has to do to keep sending, and by when. Null when nothing is outstanding. An obligation does not stop you sending: the registration stays authorised until the date passes, and supplying what is asked for before then closes it with no interruption. |
+| `general_reasons` | `string[] \| null` | No | Feedback about the submission as a whole from an external verifier. It can remain visible while corrections are under review. Empty when no unresolved verifier feedback applies. On requirements responses, read `needs_input` to determine whether action is needed and `editable_for_verifier_repair` on each field to determine whether an approved or not-applicable answer can be replaced. |
+| `fields` | `object[] \| null` | No | Every requirement for this country, in the order to present them. |
+| `closed_at` | `string \| null \| null` | No | When the submission for these requirements was closed. Null while open or not yet submitted. |
+
+<AccordionGroup>
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="obligation full type">
+
+```text
+{
+  reason?: string | null,
+  state?: string | null,
+  due_at?: string | null,
+  target_version?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  parent_key?: string | null,
+  document_key?: string | null,
+  parent_label?: string | null,
+  parent_help_text?: string | null,
+  key?: string | null,
+  label?: string | null,
+  help_text?: string | null | null,
+  data_type?: string | null,
+  required?: boolean | null,
+  section?: string | null,
+  section_label?: string | null,
+  options?: {
+    value?: string | null,
+    label?: string | null,
+    offered_when?: {
+      field?: string | null,
+      values?: string[] | null
+    } | null
+  }[] | null,
+  validation?: {
+    pattern?: string | null | null,
+    min_length?: number | null | null,
+    max_length?: number | null | null,
+    minimum?: number | null | null,
+    maximum?: number | null | null
+  } | null,
+  template_url?: string | null | null,
+  max_items?: number | null | null,
+  value?: string | null | null,
+  prefilled?: boolean | null,
+  attachment_id?: string | null | null,
+  values?: string[] | null | null,
+  attachment_ids?: string[] | null | null,
+  state?: string | null,
+  decided_at?: string | null | null,
+  expires_at?: string | null | null,
+  editable_for_verifier_repair?: boolean | null,
+  reason?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getWorkspaceComplianceSubmission
+
+`compliance.getWorkspaceComplianceSubmission`
+
+Get a submission using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.compliance.getWorkspaceComplianceSubmission({ submission_id: 'csb_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `submission_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `object[] \| null` | No | What to do next about this submission, given the state it is in. Each entry names one action and says why it is worth taking, so you can act on this response without working out the order yourself. Present on reads that compute it: an empty list means there is nothing to do, and the field is absent entirely on responses that do not report next actions. A submission reports the answers you filed; whether the country's requirements are met is reported by the requirements read. So this points there rather than repeating a verdict it does not own. |
+| `id` | `string \| null` | No | — |
+| `subject_kind` | `string \| null` | No | What is being registered. - `sms_sender`: a sender registered to send to one country. - `number`: a phone number you hold that needs ownership paperwork before it can carry traffic. - `number_emergency`: emergency calling on a dedicated number you hold. The subject is created by turning emergency calling on for the number. - `identity`: a business you operate as, registered once and reused by later registrations that name it. |
+| `subject_id` | `string \| null` | No | What is being registered. For `sms_sender` this is the `scr_` id returned when you register a sender for a country. For `number` it is the `nda_` id of a dedicated number you hold, as returned by `GET /v1/numbers`. For `number_emergency`, it is the `nes_` ID of the emergency service being registered. A shared short code (`nal_`) is not accepted: it is shared, so its ownership paperwork is not yours to file. For `identity` it is the `cid_` id of the party being registered, picked from the parties your workspace holds, as returned by `GET /v1/compliance/identities`. |
+| `program` | `string \| null` | No | The registration program a country runs. Available programs depend on the registered resource. An SMS sender registers under an authority regime (`alpha` or `numeric`). A phone number proves ownership under its number type (`mobile`, `local`, `national`, `short_code`, `short_code_fteu`, `toll_free`, or `uifn`), matching the values of `NumberType`. A `uifn` number belongs to no country, so its coordinate's country is always `XX`. An identity registers your business itself under `business`, internationally: its coordinate's country is always `ZZ`. A value is therefore only meaningful alongside the subject it describes. More are added as coverage grows, so treat this as an open set rather than a fixed list. |
+| `country_code` | `string \| null` | No | ISO 3166-1 alpha-2 country code. |
+| `identity_id` | `string \| null \| null` | No | The party this registration was filed for, or `null` if none was named. |
+| `domain_proof` | `object \| null` | No | For a business verification, how your organization proved it controls the business's domain. Absent otherwise. |
+| `verifying_user_id` | `string \| null` | No | For a business verification, the member who acts for the business. Absent otherwise. |
+| `satisfied` | `boolean \| null` | No | Whether this country's requirements are met. `true` once the submission is approved and every required requirement is approved or marked not applicable. This can remain true when an external verifier requests a correction. Once you submit that correction, it must pass review before this becomes true again, including any optional answers you change. |
+| `items` | `object[] \| null` | No | Every answer and where it stands. Each is decided on its own. |
+| `created_at` | `string \| null` | No | When this was submitted. |
+| `updated_at` | `string \| null` | No | When it last changed. |
+| `closed_at` | `string \| null \| null` | No | When this submission was closed. Null while it remains open. |
+| `closure_reason` | `string \| null \| null` | No | The decline reason for a closed submission, or null while open. |
+
+<AccordionGroup>
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="domain_proof full type">
+
+```text
+{
+  method?: string | null,
+  domain?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  inherited?: boolean | null,
+  id?: string | null,
+  key?: string | null,
+  state?: string | null,
+  value?: string | null | null,
+  attachment_id?: string | null | null,
+  values?: string[] | null | null,
+  attachment_ids?: string[] | null | null,
+  reason?: string | null | null,
+  decided_at?: string | null | null,
+  expires_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIdentities
+
+`compliance.listIdentities`
+
+List identities using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.compliance.listIdentities({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `created_at \| name` | No | Field to sort identities by. |
+| `order` | `asc \| desc` | No | Sort direction, ascending or descending. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `include_total` | `boolean` | No | When true, the response includes a `total` field with the total number of items matching the request's filters across all pages. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+| `total` | `number \| null \| null` | No | Total number of items matching the request's filters across all pages. Present only when `include_total=true` was passed, and omitted otherwise. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  answers?: Record<string, {
+    value?: string | null,
+    submitted_at?: string | null | null,
+    state?: string | null,
+    reason?: string | null | null,
+    decided_at?: string | null | null
+  }> | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendWorkspaceComplianceSubmissionContactConfirmation
+
+`compliance.sendWorkspaceComplianceSubmissionContactConfirmation`
+
+Send the contact's confirmation link again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.compliance.sendWorkspaceComplianceSubmissionContactConfirmation({ submission_id: 'csb_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `submission_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `object[] \| null` | No | What to do next about this submission, given the state it is in. Each entry names one action and says why it is worth taking, so you can act on this response without working out the order yourself. Present on reads that compute it: an empty list means there is nothing to do, and the field is absent entirely on responses that do not report next actions. A submission reports the answers you filed; whether the country's requirements are met is reported by the requirements read. So this points there rather than repeating a verdict it does not own. |
+| `id` | `string \| null` | No | — |
+| `subject_kind` | `string \| null` | No | What is being registered. - `sms_sender`: a sender registered to send to one country. - `number`: a phone number you hold that needs ownership paperwork before it can carry traffic. - `number_emergency`: emergency calling on a dedicated number you hold. The subject is created by turning emergency calling on for the number. - `identity`: a business you operate as, registered once and reused by later registrations that name it. |
+| `subject_id` | `string \| null` | No | What is being registered. For `sms_sender` this is the `scr_` id returned when you register a sender for a country. For `number` it is the `nda_` id of a dedicated number you hold, as returned by `GET /v1/numbers`. For `number_emergency`, it is the `nes_` ID of the emergency service being registered. A shared short code (`nal_`) is not accepted: it is shared, so its ownership paperwork is not yours to file. For `identity` it is the `cid_` id of the party being registered, picked from the parties your workspace holds, as returned by `GET /v1/compliance/identities`. |
+| `program` | `string \| null` | No | The registration program a country runs. Available programs depend on the registered resource. An SMS sender registers under an authority regime (`alpha` or `numeric`). A phone number proves ownership under its number type (`mobile`, `local`, `national`, `short_code`, `short_code_fteu`, `toll_free`, or `uifn`), matching the values of `NumberType`. A `uifn` number belongs to no country, so its coordinate's country is always `XX`. An identity registers your business itself under `business`, internationally: its coordinate's country is always `ZZ`. A value is therefore only meaningful alongside the subject it describes. More are added as coverage grows, so treat this as an open set rather than a fixed list. |
+| `country_code` | `string \| null` | No | ISO 3166-1 alpha-2 country code. |
+| `identity_id` | `string \| null \| null` | No | The party this registration was filed for, or `null` if none was named. |
+| `domain_proof` | `object \| null` | No | For a business verification, how your organization proved it controls the business's domain. Absent otherwise. |
+| `verifying_user_id` | `string \| null` | No | For a business verification, the member who acts for the business. Absent otherwise. |
+| `satisfied` | `boolean \| null` | No | Whether this country's requirements are met. `true` once the submission is approved and every required requirement is approved or marked not applicable. This can remain true when an external verifier requests a correction. Once you submit that correction, it must pass review before this becomes true again, including any optional answers you change. |
+| `items` | `object[] \| null` | No | Every answer and where it stands. Each is decided on its own. |
+| `created_at` | `string \| null` | No | When this was submitted. |
+| `updated_at` | `string \| null` | No | When it last changed. |
+| `closed_at` | `string \| null \| null` | No | When this submission was closed. Null while it remains open. |
+| `closure_reason` | `string \| null \| null` | No | The decline reason for a closed submission, or null while open. |
+
+<AccordionGroup>
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="domain_proof full type">
+
+```text
+{
+  method?: string | null,
+  domain?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  inherited?: boolean | null,
+  id?: string | null,
+  key?: string | null,
+  state?: string | null,
+  value?: string | null | null,
+  attachment_id?: string | null | null,
+  values?: string[] | null | null,
+  attachment_ids?: string[] | null | null,
+  reason?: string | null | null,
+  decided_at?: string | null | null,
+  expires_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateIdentity
+
+`compliance.updateIdentity`
+
+Update an identity name.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.compliance.updateIdentity({ identity_id: 'cid_01krdgeqcxet5s7t44vh8rt9mg', name: 'March campaign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `name` | `string` | Yes | What you call this party. Yours to choose; it is never sent to a carrier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | What you call this party. Yours to choose; it is never sent to a carrier. |
+| `answers` | `object \| null` | No | The business details this party has supplied, keyed by requirement. Filled in for you: a single-value detail lands here the moment you file it on one of your registrations, so the next one prefills it rather than asking again. Only requirements a country marks as being about the party appear; anything about a specific sender is asked fresh each time. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="answers full type">
+
+```text
+Record<string, {
+  value?: string | null,
+  submitted_at?: string | null | null,
+  state?: string | null,
+  reason?: string | null | null,
+  decided_at?: string | null | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateWorkspaceComplianceSubmission
+
+`compliance.updateWorkspaceComplianceSubmission`
+
+Update compliance answers.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.compliance.updateWorkspaceComplianceSubmission({
+	submission_id: 'csb_01krdgeqcxet5s7t44vh8rt9mg',
+	answers: [{ key: 'your-key' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `submission_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `answers` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="answers full type">
+
+```text
+{
+  key: string,
+  value?: string,
+  attachment_id?: string,
+  values?: string[],
+  attachment_ids?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `object[] \| null` | No | What to do next about this submission, given the state it is in. Each entry names one action and says why it is worth taking, so you can act on this response without working out the order yourself. Present on reads that compute it: an empty list means there is nothing to do, and the field is absent entirely on responses that do not report next actions. A submission reports the answers you filed; whether the country's requirements are met is reported by the requirements read. So this points there rather than repeating a verdict it does not own. |
+| `id` | `string \| null` | No | — |
+| `subject_kind` | `string \| null` | No | What is being registered. - `sms_sender`: a sender registered to send to one country. - `number`: a phone number you hold that needs ownership paperwork before it can carry traffic. - `number_emergency`: emergency calling on a dedicated number you hold. The subject is created by turning emergency calling on for the number. - `identity`: a business you operate as, registered once and reused by later registrations that name it. |
+| `subject_id` | `string \| null` | No | What is being registered. For `sms_sender` this is the `scr_` id returned when you register a sender for a country. For `number` it is the `nda_` id of a dedicated number you hold, as returned by `GET /v1/numbers`. For `number_emergency`, it is the `nes_` ID of the emergency service being registered. A shared short code (`nal_`) is not accepted: it is shared, so its ownership paperwork is not yours to file. For `identity` it is the `cid_` id of the party being registered, picked from the parties your workspace holds, as returned by `GET /v1/compliance/identities`. |
+| `program` | `string \| null` | No | The registration program a country runs. Available programs depend on the registered resource. An SMS sender registers under an authority regime (`alpha` or `numeric`). A phone number proves ownership under its number type (`mobile`, `local`, `national`, `short_code`, `short_code_fteu`, `toll_free`, or `uifn`), matching the values of `NumberType`. A `uifn` number belongs to no country, so its coordinate's country is always `XX`. An identity registers your business itself under `business`, internationally: its coordinate's country is always `ZZ`. A value is therefore only meaningful alongside the subject it describes. More are added as coverage grows, so treat this as an open set rather than a fixed list. |
+| `country_code` | `string \| null` | No | ISO 3166-1 alpha-2 country code. |
+| `identity_id` | `string \| null \| null` | No | The party this registration was filed for, or `null` if none was named. |
+| `domain_proof` | `object \| null` | No | For a business verification, how your organization proved it controls the business's domain. Absent otherwise. |
+| `verifying_user_id` | `string \| null` | No | For a business verification, the member who acts for the business. Absent otherwise. |
+| `satisfied` | `boolean \| null` | No | Whether this country's requirements are met. `true` once the submission is approved and every required requirement is approved or marked not applicable. This can remain true when an external verifier requests a correction. Once you submit that correction, it must pass review before this becomes true again, including any optional answers you change. |
+| `items` | `object[] \| null` | No | Every answer and where it stands. Each is decided on its own. |
+| `created_at` | `string \| null` | No | When this was submitted. |
+| `updated_at` | `string \| null` | No | When it last changed. |
+| `closed_at` | `string \| null \| null` | No | When this submission was closed. Null while it remains open. |
+| `closure_reason` | `string \| null \| null` | No | The decline reason for a closed submission, or null while open. |
+
+<AccordionGroup>
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="domain_proof full type">
+
+```text
+{
+  method?: string | null,
+  domain?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  inherited?: boolean | null,
+  id?: string | null,
+  key?: string | null,
+  state?: string | null,
+  value?: string | null | null,
+  attachment_id?: string | null | null,
+  values?: string[] | null | null,
+  attachment_ids?: string[] | null | null,
+  reason?: string | null | null,
+  decided_at?: string | null | null,
+  expires_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

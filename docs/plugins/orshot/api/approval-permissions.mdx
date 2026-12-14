@@ -1,0 +1,166 @@
+---
+title: "Orshot API: Approval Permissions"
+sidebarTitle: "Approval Permissions"
+description: "Orshot API reference for Approval Permissions: 2 `orshot.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Orshot API reference](/plugins/orshot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`approvalPermissions.get`
+
+Lists who may manage, approve, review, contribute to or watch an approval flow, per flow or per stage.
+
+**Risk:** `read`
+
+```ts
+await corsair.orshot.api.approvalPermissions.get({ flow: 'brand-and-legal' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow` | `string` | Yes | — |
+| `X-Orshot-User-Id` | `string` | No | — |
+| `X-Session-Id` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  grants?: {
+    id?: number | null,
+    stage?: {
+      id?: number | null,
+      slug?: string | null,
+      name?: string | null
+    } | null,
+    grantee?: {
+      type?: string | null,
+      id?: any | null,
+      label?: string | null
+    } | null,
+    permission?: string | null,
+    createdAt?: string | null
+  }[] | null,
+  stagesWithoutApprover?: any[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## set
+
+`approvalPermissions.set`
+
+Replaces the full list of grants on an approval flow.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.approvalPermissions.set({
+	flow: 'brand-and-legal',
+	body: {
+		grants: [{
+			stage: 'brand-review',
+			grantee: { type: 'user', id: '9a4c7e2b-1d6f-4e3a-8b5c-2f7d0e9a4c61' },
+			permission: 'decide',
+		}, {
+			stage: 'legal-review',
+			grantee: { type: 'group', id: 'legal' },
+			permission: 'decide',
+		}, {
+			grantee: { type: 'role', id: 'reviewer' },
+			permission: 'review',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow` | `string` | Yes | — |
+| `X-Orshot-User-Id` | `string` | No | — |
+| `X-Session-Id` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  grants: {
+    stage?: string,
+    grantee?: {
+      type?: string,
+      id?: string
+    },
+    permission?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  grants?: {
+    id?: number | null,
+    stage?: {
+      id?: number | null,
+      slug?: string | null,
+      name?: string | null
+    } | null,
+    grantee?: {
+      type?: string | null,
+      id?: any | null,
+      label?: string | null
+    } | null,
+    permission?: string | null,
+    createdAt?: string | null
+  }[] | null,
+  stagesWithoutApprover?: any[] | null,
+  warnings?: any[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

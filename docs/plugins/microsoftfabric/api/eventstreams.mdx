@@ -1,0 +1,3704 @@
+---
+title: "Microsoft Fabric API: Eventstreams"
+sidebarTitle: "Eventstreams"
+description: "Microsoft Fabric API reference for Eventstreams: 18 `microsoftfabric.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`eventstreams.create`
+
+Creates an eventstream in the specified workspace. To create eventstream with definition, refer to Eventstream definition.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.eventstreams.create({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', displayName: 'Eventstream_1', description: 'Eventstream_1 description.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `displayName` | `string` | Yes | The eventstream display name. The display name must follow naming rules according to item type. |
+| `description` | `string` | No | The eventstream description. Maximum length is 256 characters. |
+| `folderId` | `string` | No | The folder ID. If not specified or null, the eventstream is created with the workspace as its folder. |
+| `definition` | `object` | No | Eventstream public definition object. Refer to this article for more details on the structure of the Eventstream definition. |
+| `sensitivityLabelSettings` | `object` | No | The sensitivity label settings. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  format?: string,
+  parts: {
+    path?: string,
+    payload?: string,
+    payloadType?: InlineBase64
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="sensitivityLabelSettings full type">
+
+```text
+{
+  labelId: string,
+  sensitivityLabelApplyStrategy?: ApplyOrFail | Ignore
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`eventstreams.delete`
+
+Deletes the specified eventstream.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.eventstreams.delete({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', eventstreamId: '5b218778-e7a5-4d73-8187-f10824047715' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `eventstreamId` | `string` | Yes | The eventstream ID. |
+| `hardDelete` | `boolean` | No | Specifies whether to perform a hard delete. When set to `true`, the item is permanently deleted and cannot be recovered. When set to `false` or not specified, the item is soft-deleted if the item type supports it. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`eventstreams.get`
+
+Returns properties of the specified eventstream.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.eventstreams.get({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', eventstreamId: '5b218778-e7a5-4d73-8187-f10824047715' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `eventstreamId` | `string` | Yes | The eventstream ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getDefinition
+
+`eventstreams.getDefinition`
+
+Returns the specified eventstream public definition. When you get an eventstream public definition, the sensitivity label is not a part of the definition.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.eventstreams.getDefinition({ workspaceId: '6e335e92-a2a2-4b5a-970a-bd6a89fbb765', eventstreamId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `eventstreamId` | `string` | Yes | The eventstream ID. |
+| `format` | `string` | No | The format of the eventstream public definition. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  definition?: {
+    format?: string | null,
+    parts?: {
+      path?: string | null,
+      payload?: string | null,
+      payloadType?: string | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTopology
+
+`eventstreams.getTopology`
+
+Returns the topology of the specified eventstream.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.eventstreams.getTopology({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', eventstreamId: '8c500070-073f-4a88-b478-8fabe1941c52' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `eventstreamId` | `string` | Yes | The eventstream ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  sources?: (
+    {
+      id?: string | null,
+      name?: string | null,
+      inputSchemas?: {
+        name?: string | null,
+        schema?: {
+          columns?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: {
+              name?: string | null,
+              type?: string | null,
+              fields?: (recursive)[] | null,
+              items?: {
+                name?: string | null,
+                type?: string | null,
+                fields?: (recursive)[] | null,
+                items?: (recursive) | null
+              } | null
+            }[] | null,
+            items?: {
+              name?: string | null,
+              type?: string | null,
+              fields?: {
+                name?: string | null,
+                type?: string | null,
+                fields?: (recursive)[] | null,
+                items?: (recursive) | null
+              }[] | null,
+              items?: (recursive) | null
+            } | null
+          }[] | null
+        } | null
+      }[] | null,
+      status?: string | null,
+      error?: {
+        errorCode?: string | null,
+        errorMessage?: string | null,
+        errorDetails?: string[] | null
+      } | null,
+      type?: string | null,
+      properties?: {
+        workspaceId?: string | null,
+        itemId?: string | null,
+        businessEventTypeIds?: string[] | null,
+        filters?: (
+          {
+            operatorType?: string & string | null,
+            key?: string | null,
+            values?: number[] | null
+          } | {
+            operatorType?: string & string | null,
+            key?: string | null,
+            values?: number[] | null
+          } | {
+            operatorType?: string & string | null,
+            key?: string | null,
+            value?: number | null
+          } | {
+            operatorType?: string & string | null,
+            key?: string | null,
+            value?: number | null
+          } | {
+            operatorType?: string & string | null,
+            key?: string | null,
+            value?: number | null
+          } | {
+            operatorType?: string & string | null,
+            key?: string | null,
+            value?: number | null
+          } | {
+            operatorType?: string & string | null,
+            key?: string | null,
+            values?: number[][] | null
+          } | {
+            operatorType?: string & string | null,
+            key?: string | null,
+            values?: number[][] | null
+          } | {
+            operatorType?: string & string | null,
+            key?: string | null,
+            value?: boolean | null
+          } | {
+            operatorType?: string & string | null,
+            key?: string | null,
+            values?: string[] | null
+          } | {
+            operatorType?: string & string | null,
+            key?: string | null,
+            values?: string[] | null
+          } | {
+            operatorType?: string & string | null,
+            key?: string | null,
+            values?: string[] | null
+          } | {
+            operatorType?: string & string | null,
+            key?: string | null,
+            values?: string[] | null
+          } | {
+            operatorType?: string & string | null,
+            key?: string | null,
+            values?: string[] | null
+          } | {
+            operatorType?: string & string | null,
+            key?: string | null,
+            values?: string[] | null
+          } | {
+            operatorType?: string & string | null,
+            key?: string | null,
+            values?: string[] | null
+          } | {
+            operatorType?: string & string | null,
+            key?: string | null,
+            values?: string[] | null
+          } | {
+            operatorType?: string & string | null,
+            key?: string | null
+          } | {
+            operatorType?: string & string | null,
+            key?: string | null
+          }
+        )[] | null
+      } | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      inputSchemas?: {
+        name?: string | null,
+        schema?: {
+          columns?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: {
+              name?: string | null,
+              type?: string | null,
+              fields?: (recursive)[] | null,
+              items?: {
+                name?: string | null,
+                type?: string | null,
+                fields?: (recursive)[] | null,
+                items?: (recursive) | null
+              } | null
+            }[] | null,
+            items?: {
+              name?: string | null,
+              type?: string | null,
+              fields?: {
+                name?: string | null,
+                type?: string | null,
+                fields?: (recursive)[] | null,
+                items?: (recursive) | null
+              }[] | null,
+              items?: (recursive) | null
+            } | null
+          }[] | null
+        } | null
+      }[] | null,
+      status?: string | null,
+      error?: {
+        errorCode?: string | null,
+        errorMessage?: string | null,
+        errorDetails?: string[] | null
+      } | null,
+      type?: string | null,
+      properties?: {
+        namespaceResourceId?: string | null,
+        topic?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      inputSchemas?: {
+        name?: string | null,
+        schema?: {
+          columns?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: {
+              name?: string | null,
+              type?: string | null,
+              fields?: (recursive)[] | null,
+              items?: {
+                name?: string | null,
+                type?: string | null,
+                fields?: (recursive)[] | null,
+                items?: (recursive) | null
+              } | null
+            }[] | null,
+            items?: {
+              name?: string | null,
+              type?: string | null,
+              fields?: {
+                name?: string | null,
+                type?: string | null,
+                fields?: (recursive)[] | null,
+                items?: (recursive) | null
+              }[] | null,
+              items?: (recursive) | null
+            } | null
+          }[] | null
+        } | null
+      }[] | null,
+      status?: string | null,
+      error?: {
+        errorCode?: string | null,
+        errorMessage?: string | null,
+        errorDetails?: string[] | null
+      } | null,
+      type?: string | null,
+      properties?: {
+        dataConnectionId?: string | null,
+        consumerGroupName?: string | null,
+        inputSerialization?: {
+          type?: string & string | null,
+          properties?: {
+            encoding?: string | null
+          } | null
+        } | {
+          type?: string & string | null,
+          properties?: {
+            encoding?: string | null,
+            fieldDelimiter?: string | null,
+            format?: string | null
+          } | null
+        } | {
+          type?: string & string | null,
+          properties?: Record<string, any> | null
+        } | null
+      } | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      inputSchemas?: {
+        name?: string | null,
+        schema?: {
+          columns?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: {
+              name?: string | null,
+              type?: string | null,
+              fields?: (recursive)[] | null,
+              items?: {
+                name?: string | null,
+                type?: string | null,
+                fields?: (recursive)[] | null,
+                items?: (recursive) | null
+              } | null
+            }[] | null,
+            items?: {
+              name?: string | null,
+              type?: string | null,
+              fields?: {
+                name?: string | null,
+                type?: string | null,
+                fields?: (recursive)[] | null,
+                items?: (recursive) | null
+              }[] | null,
+              items?: (recursive) | null
+            } | null
+          }[] | null
+        } | null
+      }[] | null,
+      status?: string | null,
+      error?: {
+        errorCode?: string | null,
+        errorMessage?: string | null,
+        errorDetails?: string[] | null
+      } | null,
+      type?: string | null,
+      properties?: {
+        dataConnectionId?: string | null,
+        consumerGroupName?: string | null,
+        startPosition?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      inputSchemas?: {
+        name?: string | null,
+        schema?: {
+          columns?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: {
+              name?: string | null,
+              type?: string | null,
+              fields?: (recursive)[] | null,
+              items?: {
+                name?: string | null,
+                type?: string | null,
+                fields?: (recursive)[] | null,
+                items?: (recursive) | null
+              } | null
+            }[] | null,
+            items?: {
+              name?: string | null,
+              type?: string | null,
+              fields?: {
+                name?: string | null,
+                type?: string | null,
+                fields?: (recursive)[] | null,
+                items?: (recursive) | null
+              }[] | null,
+              items?: (recursive) | null
+            } | null
+          }[] | null
+        } | null
+      }[] | null,
+      status?: string | null,
+      error?: {
+        errorCode?: string | null,
+        errorMessage?: string | null,
+        errorDetails?: string[] | null
+      } | null,
+      type?: string | null,
+      properties?: {
+        dataConnectionId?: string | null,
+        consumerGroupName?: string | null,
+        inputSerialization?: {
+          type?: string & string | null,
+          properties?: {
+            encoding?: string | null
+          } | null
+        } | {
+          type?: string & string | null,
+          properties?: {
+            encoding?: string | null,
+            fieldDelimiter?: string | null,
+            format?: string | null
+          } | null
+        } | {
+          type?: string & string | null,
+          properties?: Record<string, any> | null
+        } | null
+      } | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      inputSchemas?: {
+        name?: string | null,
+        schema?: {
+          columns?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: {
+              name?: string | null,
+              type?: string | null,
+              fields?: (recursive)[] | null,
+              items?: {
+                name?: string | null,
+                type?: string | null,
+                fields?: (recursive)[] | null,
+                items?: (recursive) | null
+              } | null
+            }[] | null,
+            items?: {
+              name?: string | null,
+              type?: string | null,
+              fields?: {
+                name?: string | null,
+                type?: string | null,
+                fields?: (recursive)[] | null,
+                items?: (recursive) | null
+              }[] | null,
+              items?: (recursive) | null
+            } | null
+          }[] | null
+        } | null
+      }[] | null,
+      status?: string | null,
+      error?: {
+        errorCode?: string | null,
+        errorMessage?: string | null,
+        errorDetails?: string[] | null
+      } | null,
+      type?: string | null,
+      properties?: {
+        dataConnectionId?: string | null,
+        consumerGroupName?: string | null,
+        startPosition?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      inputSchemas?: {
+        name?: string | null,
+        schema?: {
+          columns?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: {
+              name?: string | null,
+              type?: string | null,
+              fields?: (recursive)[] | null,
+              items?: {
+                name?: string | null,
+                type?: string | null,
+                fields?: (recursive)[] | null,
+                items?: (recursive) | null
+              } | null
+            }[] | null,
+            items?: {
+              name?: string | null,
+              type?: string | null,
+              fields?: {
+                name?: string | null,
+                type?: string | null,
+                fields?: (recursive)[] | null,
+                items?: (recursive) | null
+              }[] | null,
+              items?: (recursive) | null
+            } | null
+          }[] | null
+        } | null
+      }[] | null,
+      status?: string | null,
+      error?: {
+        errorCode?: string | null,
+        errorMessage?: string | null,
+        errorDetails?: string[] | null
+      } | null,
+      type?: string | null,
+      properties?: {
+        azureBlobStorageEvents?: {
+          id?: string | null,
+          azureResourceId?: string | null,
+          includedEventTypes?: string[] | null
+        }[] | null,
+        streamEvents?: boolean | null
+      } | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      inputSchemas?: {
+        name?: string | null,
+        schema?: {
+          columns?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: {
+              name?: string | null,
+              type?: string | null,
+              fields?: (recursive)[] | null,
+              items?: {
+                name?: string | null,
+                type?: string | null,
+                fields?: (recursive)[] | null,
+                items?: (recursive) | null
+              } | null
+            }[] | null,
+            items?: {
+              name?: string | null,
+              type?: string | null,
+              fields?: {
+                name?: string | null,
+                type?: string | null,
+                fields?: (recursive)[] | null,
+                items?: (recursive) | null
+              }[] | null,
+              items?: (recursive) | null
+            } | null
+          }[] | null
+        } | null
+      }[] | null,
+      status?: string | null,
+      error?: {
+        errorCode?: string | null,
+        errorMessage?: string | null,
+        errorDetails?: string[] | null
+      } | null,
+      type?: string | null,
+      properties?: {
+        dataConnectionId?: string | null,
+        serviceBusType?: string | null,
+        topicOrQueueName?: string | null,
+        subscriptionName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      inputSchemas?: {
+        name?: string | null,
+        schema?: {
+          columns?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: {
+              name?: string | null,
+              type?: string | null,
+              fields?: (recursive)[] | null,
+              items?: {
+                name?: string | null,
+                type?: string | null,
+                fields?: (recursive)[] | null,
+                items?: (recursive) | null
+              } | null
+            }[] | null,
+            items?: {
+              name?: string | null,
+              type?: string | null,
+              fields?: {
+                name?: string | null,
+                type?: string | null,
+                fields?: (recursive)[] | null,
+                items?: (recursive) | null
+              }[] | null,
+              items?: (recursive) | null
+            } | null
+          }[] | null
+        } | null
+      }[] | null,
+      status?: string | null,
+      error?: {
+        errorCode?: string | null,
+        errorMessage?: string | null,
+        errorDetails?: string[] | null
+      } | null,
+      type?: string | null,
+      properties?: Record<string, any> | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      inputSchemas?: {
+        name?: string | null,
+        schema?: {
+          columns?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: {
+              name?: string | null,
+              type?: string | null,
+              fields?: (recursive)[] | null,
+              items?: {
+                name?: string | null,
+                type?: string | null,
+                fields?: (recursive)[] | null,
+                items?: (recursive) | null
+              } | null
+            }[] | null,
+            items?: {
+              name?: string | null,
+              type?: string | null,
+              fields?: {
+                name?: string | null,
+                type?: string | null,
+                fields?: (recursive)[] | null,
+                items?: (recursive) | null
+              }[] | null,
+              items?: (recursive) | null
+            } | null
+          }[] | null
+        } | null
+      }[] | null,
+      status?: string | null,
+      error?: {
+        errorCode?: string | null,
+        errorMessage?: string | null,
+        errorDetails?: string[] | null
+      } | null,
+      type?: string | null,
+      properties?: {
+        dataConnectionId?: string | null,
+        workspaceId?: string | null,
+        itemId?: string | null,
+        configurations?: {
+          key?: string | null,
+          value?: string | null
+        }[] | null
+      } | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      inputSchemas?: {
+        name?: string | null,
+        schema?: {
+          columns?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: {
+              name?: string | null,
+              type?: string | null,
+              fields?: (recursive)[] | null,
+              items?: {
+                name?: string | null,
+                type?: string | null,
+                fields?: (recursive)[] | null,
+                items?: (recursive) | null
+              } | null
+            }[] | null,
+            items?: {
+              name?: string | null,
+              type?: string | null,
+              fields?: {
+                name?: string | null,
+                type?: string | null,
+                fields?: (recursive)[] | null,
+                items?: (recursive) | null
+              }[] | null,
+              items?: (recursive) | null
+            } | null
+          }[] | null
+        } | null
+      }[] | null,
+      status?: string | null,
+      error?: {
+        errorCode?: string | null,
+        errorMessage?: string | null,
+        errorDetails?: string[] | null
+      } | null,
+      type?: string | null,
+      properties?: Record<string, any> | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      inputSchemas?: {
+        name?: string | null,
+        schema?: {
+          columns?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: {
+              name?: string | null,
+              type?: string | null,
+              fields?: (recursive)[] | null,
+              items?: {
+                name?: string | null,
+                type?: string | null,
+                fields?: (recursive)[] | null,
+                items?: (recursive) | null
+              } | null
+            }[] | null,
+            items?: {
+              name?: string | null,
+              type?: string | null,
+              fields?: {
+                name?: string | null,
+                type?: string | null,
+                fields?: (recursive)[] | null,
+                items?: (recursive) | null
+              }[] | null,
+              items?: (recursive) | null
+            } | null
+          }[] | null
+        } | null
+      }[] | null,
+      status?: string | null,
+      error?: {
+        errorCode?: string | null,
+        errorMessage?: string | null,
+        errorDetails?: string[] | null
+      } | null,
+      type?: string | null,
+      properties?: Record<string, any> | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      inputSchemas?: {
+        name?: string | null,
+        schema?: {
+          columns?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: {
+              name?: string | null,
+              type?: string | null,
+              fields?: (recursive)[] | null,
+              items?: {
+                name?: string | null,
+                type?: string | null,
+                fields?: (recursive)[] | null,
+                items?: (recursive) | null
+              } | null
+            }[] | null,
+            items?: {
+              name?: string | null,
+              type?: string | null,
+              fields?: {
+                name?: string | null,
+                type?: string | null,
+                fields?: (recursive)[] | null,
+                items?: (recursive) | null
+              }[] | null,
+              items?: (recursive) | null
+            } | null
+          }[] | null
+        } | null
+      }[] | null,
+      status?: string | null,
+      error?: {
+        errorCode?: string | null,
+        errorMessage?: string | null,
+        errorDetails?: string[] | null
+      } | null,
+      type?: string | null,
+      properties?: {
+        workspaceId?: string | null,
+        itemId?: string | null,
+        configurationId?: string | null,
+        includedEventTypes?: string[] | null,
+        filters?: Record<string, any>[] | null
+      } | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      inputSchemas?: {
+        name?: string | null,
+        schema?: {
+          columns?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: {
+              name?: string | null,
+              type?: string | null,
+              fields?: (recursive)[] | null,
+              items?: {
+                name?: string | null,
+                type?: string | null,
+                fields?: (recursive)[] | null,
+                items?: (recursive) | null
+              } | null
+            }[] | null,
+            items?: {
+              name?: string | null,
+              type?: string | null,
+              fields?: {
+                name?: string | null,
+                type?: string | null,
+                fields?: (recursive)[] | null,
+                items?: (recursive) | null
+              }[] | null,
+              items?: (recursive) | null
+            } | null
+          }[] | null
+        } | null
+      }[] | null,
+      status?: string | null,
+      error?: {
+        errorCode?: string | null,
+        errorMessage?: string | null,
+        errorDetails?: string[] | null
+      } | null,
+      type?: string | null,
+      properties?: {
+        eventScope?: string | null,
+        capacityId?: string | null,
+        includedEventTypes?: string[] | null,
+        filters?: Record<string, any>[] | null
+      } | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      inputSchemas?: {
+        name?: string | null,
+        schema?: {
+          columns?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: {
+              name?: string | null,
+              type?: string | null,
+              fields?: (recursive)[] | null,
+              items?: {
+                name?: string | null,
+                type?: string | null,
+                fields?: (recursive)[] | null,
+                items?: (recursive) | null
+              } | null
+            }[] | null,
+            items?: {
+              name?: string | null,
+              type?: string | null,
+              fields?: {
+                name?: string | null,
+                type?: string | null,
+                fields?: (recursive)[] | null,
+                items?: (recursive) | null
+              }[] | null,
+              items?: (recursive) | null
+            } | null
+          }[] | null
+        } | null
+      }[] | null,
+      status?: string | null,
+      error?: {
+        errorCode?: string | null,
+        errorMessage?: string | null,
+        errorDetails?: string[] | null
+      } | null,
+      type?: string | null,
+      properties?: {
+        eventScope?: string | null,
+        capacityId?: string | null,
+        includedEventTypes?: string[] | null,
+        filters?: Record<string, any>[] | null
+      } | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      inputSchemas?: {
+        name?: string | null,
+        schema?: {
+          columns?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: {
+              name?: string | null,
+              type?: string | null,
+              fields?: (recursive)[] | null,
+              items?: {
+                name?: string | null,
+                type?: string | null,
+                fields?: (recursive)[] | null,
+                items?: (recursive) | null
+              } | null
+            }[] | null,
+            items?: {
+              name?: string | null,
+              type?: string | null,
+              fields?: {
+                name?: string | null,
+                type?: string | null,
+                fields?: (recursive)[] | null,
+                items?: (recursive) | null
+              }[] | null,
+              items?: (recursive) | null
+            } | null
+          }[] | null
+        } | null
+      }[] | null,
+      status?: string | null,
+      error?: {
+        errorCode?: string | null,
+        errorMessage?: string | null,
+        errorDetails?: string[] | null
+      } | null,
+      type?: string | null,
+      properties?: {
+        type?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      inputSchemas?: {
+        name?: string | null,
+        schema?: {
+          columns?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: {
+              name?: string | null,
+              type?: string | null,
+              fields?: (recursive)[] | null,
+              items?: {
+                name?: string | null,
+                type?: string | null,
+                fields?: (recursive)[] | null,
+                items?: (recursive) | null
+              } | null
+            }[] | null,
+            items?: {
+              name?: string | null,
+              type?: string | null,
+              fields?: {
+                name?: string | null,
+                type?: string | null,
+                fields?: (recursive)[] | null,
+                items?: (recursive) | null
+              }[] | null,
+              items?: (recursive) | null
+            } | null
+          }[] | null
+        } | null
+      }[] | null,
+      status?: string | null,
+      error?: {
+        errorCode?: string | null,
+        errorMessage?: string | null,
+        errorDetails?: string[] | null
+      } | null,
+      type?: string | null,
+      properties?: {
+        dataConnectionId?: string | null,
+        pubSubType?: string & string | null,
+        messageVpnName?: string | null,
+        mapUserProperties?: boolean | null,
+        mapSolaceProperties?: boolean | null,
+        tlsSettings?: {
+          trustCACertificate?: {
+            certificateResource?: {
+              type?: string & string | null,
+              azureKeyVaultResourceId?: string | null,
+              certificateName?: string | null
+            } | null,
+            verifyHostname?: boolean | null,
+            cipherSuites?: string | null
+          } | null,
+          clientCertificate?: {
+            certificateResource?: {
+              type?: string & string | null,
+              azureKeyVaultResourceId?: string | null,
+              certificateName?: string | null
+            } | null,
+            revocationMode?: string | null
+          } | null
+        } | null,
+        topics?: string[] | null
+      } | {
+        dataConnectionId?: string | null,
+        pubSubType?: string & string | null,
+        messageVpnName?: string | null,
+        mapUserProperties?: boolean | null,
+        mapSolaceProperties?: boolean | null,
+        tlsSettings?: {
+          trustCACertificate?: {
+            certificateResource?: {
+              type?: string & string | null,
+              azureKeyVaultResourceId?: string | null,
+              certificateName?: string | null
+            } | null,
+            verifyHostname?: boolean | null,
+            cipherSuites?: string | null
+          } | null,
+          clientCertificate?: {
+            certificateResource?: {
+              type?: string & string | null,
+              azureKeyVaultResourceId?: string | null,
+              certificateName?: string | null
+            } | null,
+            revocationMode?: string | null
+          } | null
+        } | null,
+        queue?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      inputSchemas?: {
+        name?: string | null,
+        schema?: {
+          columns?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: {
+              name?: string | null,
+              type?: string | null,
+              fields?: (recursive)[] | null,
+              items?: {
+                name?: string | null,
+                type?: string | null,
+                fields?: (recursive)[] | null,
+                items?: (recursive) | null
+              } | null
+            }[] | null,
+            items?: {
+              name?: string | null,
+              type?: string | null,
+              fields?: {
+                name?: string | null,
+                type?: string | null,
+                fields?: (recursive)[] | null,
+                items?: (recursive) | null
+              }[] | null,
+              items?: (recursive) | null
+            } | null
+          }[] | null
+        } | null
+      }[] | null,
+      status?: string | null,
+      error?: {
+        errorCode?: string | null,
+        errorMessage?: string | null,
+… 2,071 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTopologyDestination
+
+`eventstreams.getTopologyDestination`
+
+Returns the specified destination of the eventstream.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.eventstreams.getTopologyDestination({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', eventstreamId: '8c500070-073f-4a88-b478-8fabe1941c52', destinationId: '2e4c91e7-0c4a-4cc4-abe3-cc7ba4310a37' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `eventstreamId` | `string` | Yes | The eventstream ID. |
+| `destinationId` | `string` | Yes | The destination ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  inputNodes?: {
+    name?: string | null
+  }[] | null,
+  inputSchemas?: {
+    name?: string | null,
+    schema?: {
+      columns?: {
+        name?: string | null,
+        type?: string | null,
+        fields?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: (recursive)[] | null,
+          items?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          } | null
+        }[] | null,
+        items?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          }[] | null,
+          items?: (recursive) | null
+        } | null
+      }[] | null
+    } | null
+  }[] | null,
+  status?: string | null,
+  error?: {
+    errorCode?: string | null,
+    errorMessage?: string | null,
+    errorDetails?: string[] | null
+  } | null,
+  type?: string | null,
+  properties?: {
+    workspaceId?: string | null,
+    itemId?: string | null,
+    inputSerialization?: {
+      type?: string & string | null,
+      properties?: {
+        encoding?: string | null
+      } | null
+    } | {
+      type?: string & string | null,
+      properties?: {
+        encoding?: string | null,
+        fieldDelimiter?: string | null,
+        format?: string | null
+      } | null
+    } | {
+      type?: string & string | null,
+      properties?: Record<string, any> | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  inputNodes?: {
+    name?: string | null
+  }[] | null,
+  inputSchemas?: {
+    name?: string | null,
+    schema?: {
+      columns?: {
+        name?: string | null,
+        type?: string | null,
+        fields?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: (recursive)[] | null,
+          items?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          } | null
+        }[] | null,
+        items?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          }[] | null,
+          items?: (recursive) | null
+        } | null
+      }[] | null
+    } | null
+  }[] | null,
+  status?: string | null,
+  error?: {
+    errorCode?: string | null,
+    errorMessage?: string | null,
+    errorDetails?: string[] | null
+  } | null,
+  type?: string | null,
+  properties?: {
+    workspaceId?: string | null,
+    itemId?: string | null,
+    businessEventTypeId?: string | null,
+    inputSerialization?: {
+      type?: string & string | null,
+      properties?: {
+        encoding?: string | null
+      } | null
+    } | {
+      type?: string & string | null,
+      properties?: {
+        encoding?: string | null,
+        fieldDelimiter?: string | null,
+        format?: string | null
+      } | null
+    } | {
+      type?: string & string | null,
+      properties?: Record<string, any> | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  inputNodes?: {
+    name?: string | null
+  }[] | null,
+  inputSchemas?: {
+    name?: string | null,
+    schema?: {
+      columns?: {
+        name?: string | null,
+        type?: string | null,
+        fields?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: (recursive)[] | null,
+          items?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          } | null
+        }[] | null,
+        items?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          }[] | null,
+          items?: (recursive) | null
+        } | null
+      }[] | null
+    } | null
+  }[] | null,
+  status?: string | null,
+  error?: {
+    errorCode?: string | null,
+    errorMessage?: string | null,
+    errorDetails?: string[] | null
+  } | null,
+  type?: string | null,
+  properties?: Record<string, any> | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  inputNodes?: {
+    name?: string | null
+  }[] | null,
+  inputSchemas?: {
+    name?: string | null,
+    schema?: {
+      columns?: {
+        name?: string | null,
+        type?: string | null,
+        fields?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: (recursive)[] | null,
+          items?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          } | null
+        }[] | null,
+        items?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          }[] | null,
+          items?: (recursive) | null
+        } | null
+      }[] | null
+    } | null
+  }[] | null,
+  status?: string | null,
+  error?: {
+    errorCode?: string | null,
+    errorMessage?: string | null,
+    errorDetails?: string[] | null
+  } | null,
+  type?: string | null,
+  properties?: {
+    dataIngestionMode?: string & string | null,
+    workspaceId?: string | null,
+    itemId?: string | null,
+    tableName?: string | null,
+    connectionName?: string | null,
+    mappingRuleName?: string | null
+  } | {
+    dataIngestionMode?: string & string | null,
+    workspaceId?: string | null,
+    itemId?: string | null,
+    databaseName?: string | null,
+    tableName?: string | null,
+    inputSerialization?: {
+      type?: string & string | null,
+      properties?: {
+        encoding?: string | null
+      } | null
+    } | {
+      type?: string & string | null,
+      properties?: {
+        encoding?: string | null,
+        fieldDelimiter?: string | null,
+        format?: string | null
+      } | null
+    } | {
+      type?: string & string | null,
+      properties?: Record<string, any> | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  inputNodes?: {
+    name?: string | null
+  }[] | null,
+  inputSchemas?: {
+    name?: string | null,
+    schema?: {
+      columns?: {
+        name?: string | null,
+        type?: string | null,
+        fields?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: (recursive)[] | null,
+          items?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          } | null
+        }[] | null,
+        items?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          }[] | null,
+          items?: (recursive) | null
+        } | null
+      }[] | null
+    } | null
+  }[] | null,
+  status?: string | null,
+  error?: {
+    errorCode?: string | null,
+    errorMessage?: string | null,
+    errorDetails?: string[] | null
+  } | null,
+  type?: string | null,
+  properties?: {
+    workspaceId?: string | null,
+    itemId?: string | null,
+    schema?: string | null,
+    deltaTable?: string | null,
+    minimumRows?: number | null,
+    maximumDurationInSeconds?: number | null,
+    inputSerialization?: {
+      type?: string & string | null,
+      properties?: {
+        encoding?: string | null
+      } | null
+    } | {
+      type?: string & string | null,
+      properties?: {
+        encoding?: string | null,
+        fieldDelimiter?: string | null,
+        format?: string | null
+      } | null
+    } | {
+      type?: string & string | null,
+      properties?: Record<string, any> | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  inputNodes?: {
+    name?: string | null
+  }[] | null,
+  inputSchemas?: {
+    name?: string | null,
+    schema?: {
+      columns?: {
+        name?: string | null,
+        type?: string | null,
+        fields?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: (recursive)[] | null,
+          items?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          } | null
+        }[] | null,
+        items?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          }[] | null,
+          items?: (recursive) | null
+        } | null
+      }[] | null
+    } | null
+  }[] | null,
+  status?: string | null,
+  error?: {
+    errorCode?: string | null,
+    errorMessage?: string | null,
+    errorDetails?: string[] | null
+  } | null,
+  type?: string | null,
+  properties?: {
+    workspaceId?: string | null,
+    itemId?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTopologyDestinationConnection
+
+`eventstreams.getTopologyDestinationConnection`
+
+Returns the connection information of a specified destination of the eventstream.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.eventstreams.getTopologyDestinationConnection({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', eventstreamId: '8c500070-073f-4a88-b478-8fabe1941c52', destinationId: '2e4c91e7-0c4a-4cc4-abe3-cc7ba4310a37' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `eventstreamId` | `string` | Yes | The eventstream ID. |
+| `destinationId` | `string` | Yes | The destination ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type?: string & string | null,
+  fullyQualifiedNamespace?: string | null,
+  eventHubName?: string | null,
+  consumerGroupName?: string | null,
+  accessKeys?: {
+    primaryKey?: string | null,
+    secondaryKey?: string | null,
+    primaryConnectionString?: string | null,
+    secondaryConnectionString?: string | null
+  } | null
+} | {
+  type?: string & string | null,
+  bootstrapServer?: string | null,
+  topicName?: string | null,
+  securityProtocol?: string | null,
+  authentications?: (
+    {
+      saslMechanism?: string & string | null,
+      scope?: string | null
+    } | {
+      saslMechanism?: string & string | null,
+      primaryConnectionString?: string | null,
+      secondaryConnectionString?: string | null,
+      saslJaasConfig?: string | null
+    }
+  )[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTopologySource
+
+`eventstreams.getTopologySource`
+
+Returns the specified source of the eventstream.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.eventstreams.getTopologySource({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', eventstreamId: '8c500070-073f-4a88-b478-8fabe1941c52', sourceId: 'e2886002-d696-4c05-969c-51361365cc24' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `eventstreamId` | `string` | Yes | The eventstream ID. |
+| `sourceId` | `string` | Yes | The source ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  inputSchemas?: {
+    name?: string | null,
+    schema?: {
+      columns?: {
+        name?: string | null,
+        type?: string | null,
+        fields?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: (recursive)[] | null,
+          items?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          } | null
+        }[] | null,
+        items?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          }[] | null,
+          items?: (recursive) | null
+        } | null
+      }[] | null
+    } | null
+  }[] | null,
+  status?: string | null,
+  error?: {
+    errorCode?: string | null,
+    errorMessage?: string | null,
+    errorDetails?: string[] | null
+  } | null,
+  type?: string | null,
+  properties?: {
+    workspaceId?: string | null,
+    itemId?: string | null,
+    businessEventTypeIds?: string[] | null,
+    filters?: (
+      {
+        operatorType?: string & string | null,
+        key?: string | null,
+        values?: number[] | null
+      } | {
+        operatorType?: string & string | null,
+        key?: string | null,
+        values?: number[] | null
+      } | {
+        operatorType?: string & string | null,
+        key?: string | null,
+        value?: number | null
+      } | {
+        operatorType?: string & string | null,
+        key?: string | null,
+        value?: number | null
+      } | {
+        operatorType?: string & string | null,
+        key?: string | null,
+        value?: number | null
+      } | {
+        operatorType?: string & string | null,
+        key?: string | null,
+        value?: number | null
+      } | {
+        operatorType?: string & string | null,
+        key?: string | null,
+        values?: number[][] | null
+      } | {
+        operatorType?: string & string | null,
+        key?: string | null,
+        values?: number[][] | null
+      } | {
+        operatorType?: string & string | null,
+        key?: string | null,
+        value?: boolean | null
+      } | {
+        operatorType?: string & string | null,
+        key?: string | null,
+        values?: string[] | null
+      } | {
+        operatorType?: string & string | null,
+        key?: string | null,
+        values?: string[] | null
+      } | {
+        operatorType?: string & string | null,
+        key?: string | null,
+        values?: string[] | null
+      } | {
+        operatorType?: string & string | null,
+        key?: string | null,
+        values?: string[] | null
+      } | {
+        operatorType?: string & string | null,
+        key?: string | null,
+        values?: string[] | null
+      } | {
+        operatorType?: string & string | null,
+        key?: string | null,
+        values?: string[] | null
+      } | {
+        operatorType?: string & string | null,
+        key?: string | null,
+        values?: string[] | null
+      } | {
+        operatorType?: string & string | null,
+        key?: string | null,
+        values?: string[] | null
+      } | {
+        operatorType?: string & string | null,
+        key?: string | null
+      } | {
+        operatorType?: string & string | null,
+        key?: string | null
+      }
+    )[] | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  inputSchemas?: {
+    name?: string | null,
+    schema?: {
+      columns?: {
+        name?: string | null,
+        type?: string | null,
+        fields?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: (recursive)[] | null,
+          items?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          } | null
+        }[] | null,
+        items?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          }[] | null,
+          items?: (recursive) | null
+        } | null
+      }[] | null
+    } | null
+  }[] | null,
+  status?: string | null,
+  error?: {
+    errorCode?: string | null,
+    errorMessage?: string | null,
+    errorDetails?: string[] | null
+  } | null,
+  type?: string | null,
+  properties?: {
+    namespaceResourceId?: string | null,
+    topic?: string | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  inputSchemas?: {
+    name?: string | null,
+    schema?: {
+      columns?: {
+        name?: string | null,
+        type?: string | null,
+        fields?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: (recursive)[] | null,
+          items?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          } | null
+        }[] | null,
+        items?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          }[] | null,
+          items?: (recursive) | null
+        } | null
+      }[] | null
+    } | null
+  }[] | null,
+  status?: string | null,
+  error?: {
+    errorCode?: string | null,
+    errorMessage?: string | null,
+    errorDetails?: string[] | null
+  } | null,
+  type?: string | null,
+  properties?: {
+    dataConnectionId?: string | null,
+    consumerGroupName?: string | null,
+    inputSerialization?: {
+      type?: string & string | null,
+      properties?: {
+        encoding?: string | null
+      } | null
+    } | {
+      type?: string & string | null,
+      properties?: {
+        encoding?: string | null,
+        fieldDelimiter?: string | null,
+        format?: string | null
+      } | null
+    } | {
+      type?: string & string | null,
+      properties?: Record<string, any> | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  inputSchemas?: {
+    name?: string | null,
+    schema?: {
+      columns?: {
+        name?: string | null,
+        type?: string | null,
+        fields?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: (recursive)[] | null,
+          items?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          } | null
+        }[] | null,
+        items?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          }[] | null,
+          items?: (recursive) | null
+        } | null
+      }[] | null
+    } | null
+  }[] | null,
+  status?: string | null,
+  error?: {
+    errorCode?: string | null,
+    errorMessage?: string | null,
+    errorDetails?: string[] | null
+  } | null,
+  type?: string | null,
+  properties?: {
+    dataConnectionId?: string | null,
+    consumerGroupName?: string | null,
+    startPosition?: string | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  inputSchemas?: {
+    name?: string | null,
+    schema?: {
+      columns?: {
+        name?: string | null,
+        type?: string | null,
+        fields?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: (recursive)[] | null,
+          items?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          } | null
+        }[] | null,
+        items?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          }[] | null,
+          items?: (recursive) | null
+        } | null
+      }[] | null
+    } | null
+  }[] | null,
+  status?: string | null,
+  error?: {
+    errorCode?: string | null,
+    errorMessage?: string | null,
+    errorDetails?: string[] | null
+  } | null,
+  type?: string | null,
+  properties?: {
+    dataConnectionId?: string | null,
+    consumerGroupName?: string | null,
+    inputSerialization?: {
+      type?: string & string | null,
+      properties?: {
+        encoding?: string | null
+      } | null
+    } | {
+      type?: string & string | null,
+      properties?: {
+        encoding?: string | null,
+        fieldDelimiter?: string | null,
+        format?: string | null
+      } | null
+    } | {
+      type?: string & string | null,
+      properties?: Record<string, any> | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  inputSchemas?: {
+    name?: string | null,
+    schema?: {
+      columns?: {
+        name?: string | null,
+        type?: string | null,
+        fields?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: (recursive)[] | null,
+          items?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          } | null
+        }[] | null,
+        items?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          }[] | null,
+          items?: (recursive) | null
+        } | null
+      }[] | null
+    } | null
+  }[] | null,
+  status?: string | null,
+  error?: {
+    errorCode?: string | null,
+    errorMessage?: string | null,
+    errorDetails?: string[] | null
+  } | null,
+  type?: string | null,
+  properties?: {
+    dataConnectionId?: string | null,
+    consumerGroupName?: string | null,
+    startPosition?: string | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  inputSchemas?: {
+    name?: string | null,
+    schema?: {
+      columns?: {
+        name?: string | null,
+        type?: string | null,
+        fields?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: (recursive)[] | null,
+          items?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          } | null
+        }[] | null,
+        items?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          }[] | null,
+          items?: (recursive) | null
+        } | null
+      }[] | null
+    } | null
+  }[] | null,
+  status?: string | null,
+  error?: {
+    errorCode?: string | null,
+    errorMessage?: string | null,
+    errorDetails?: string[] | null
+  } | null,
+  type?: string | null,
+  properties?: {
+    azureBlobStorageEvents?: {
+      id?: string | null,
+      azureResourceId?: string | null,
+      includedEventTypes?: string[] | null
+    }[] | null,
+    streamEvents?: boolean | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  inputSchemas?: {
+    name?: string | null,
+    schema?: {
+      columns?: {
+        name?: string | null,
+        type?: string | null,
+        fields?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: (recursive)[] | null,
+          items?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          } | null
+        }[] | null,
+        items?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          }[] | null,
+          items?: (recursive) | null
+        } | null
+      }[] | null
+    } | null
+  }[] | null,
+  status?: string | null,
+  error?: {
+    errorCode?: string | null,
+    errorMessage?: string | null,
+    errorDetails?: string[] | null
+  } | null,
+  type?: string | null,
+  properties?: {
+    dataConnectionId?: string | null,
+    serviceBusType?: string | null,
+    topicOrQueueName?: string | null,
+    subscriptionName?: string | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  inputSchemas?: {
+    name?: string | null,
+    schema?: {
+      columns?: {
+        name?: string | null,
+        type?: string | null,
+        fields?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: (recursive)[] | null,
+          items?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          } | null
+        }[] | null,
+        items?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          }[] | null,
+          items?: (recursive) | null
+        } | null
+      }[] | null
+    } | null
+  }[] | null,
+  status?: string | null,
+  error?: {
+    errorCode?: string | null,
+    errorMessage?: string | null,
+    errorDetails?: string[] | null
+  } | null,
+  type?: string | null,
+  properties?: Record<string, any> | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  inputSchemas?: {
+    name?: string | null,
+    schema?: {
+      columns?: {
+        name?: string | null,
+        type?: string | null,
+        fields?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: (recursive)[] | null,
+          items?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          } | null
+        }[] | null,
+        items?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          }[] | null,
+          items?: (recursive) | null
+        } | null
+      }[] | null
+    } | null
+  }[] | null,
+  status?: string | null,
+  error?: {
+    errorCode?: string | null,
+    errorMessage?: string | null,
+    errorDetails?: string[] | null
+  } | null,
+  type?: string | null,
+  properties?: {
+    dataConnectionId?: string | null,
+    workspaceId?: string | null,
+    itemId?: string | null,
+    configurations?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  inputSchemas?: {
+    name?: string | null,
+    schema?: {
+      columns?: {
+        name?: string | null,
+        type?: string | null,
+        fields?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: (recursive)[] | null,
+          items?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          } | null
+        }[] | null,
+        items?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          }[] | null,
+          items?: (recursive) | null
+        } | null
+      }[] | null
+    } | null
+  }[] | null,
+  status?: string | null,
+  error?: {
+    errorCode?: string | null,
+    errorMessage?: string | null,
+    errorDetails?: string[] | null
+  } | null,
+  type?: string | null,
+  properties?: Record<string, any> | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  inputSchemas?: {
+    name?: string | null,
+    schema?: {
+      columns?: {
+        name?: string | null,
+        type?: string | null,
+        fields?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: (recursive)[] | null,
+          items?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          } | null
+        }[] | null,
+        items?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          }[] | null,
+          items?: (recursive) | null
+        } | null
+      }[] | null
+    } | null
+  }[] | null,
+  status?: string | null,
+  error?: {
+    errorCode?: string | null,
+    errorMessage?: string | null,
+    errorDetails?: string[] | null
+  } | null,
+  type?: string | null,
+  properties?: Record<string, any> | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  inputSchemas?: {
+    name?: string | null,
+    schema?: {
+      columns?: {
+        name?: string | null,
+        type?: string | null,
+        fields?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: (recursive)[] | null,
+          items?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          } | null
+        }[] | null,
+        items?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          }[] | null,
+          items?: (recursive) | null
+        } | null
+      }[] | null
+    } | null
+  }[] | null,
+  status?: string | null,
+  error?: {
+    errorCode?: string | null,
+    errorMessage?: string | null,
+    errorDetails?: string[] | null
+  } | null,
+  type?: string | null,
+  properties?: {
+    workspaceId?: string | null,
+    itemId?: string | null,
+    configurationId?: string | null,
+    includedEventTypes?: string[] | null,
+    filters?: Record<string, any>[] | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  inputSchemas?: {
+    name?: string | null,
+    schema?: {
+      columns?: {
+        name?: string | null,
+        type?: string | null,
+        fields?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: (recursive)[] | null,
+          items?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          } | null
+        }[] | null,
+        items?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          }[] | null,
+          items?: (recursive) | null
+        } | null
+      }[] | null
+    } | null
+  }[] | null,
+  status?: string | null,
+  error?: {
+    errorCode?: string | null,
+    errorMessage?: string | null,
+    errorDetails?: string[] | null
+  } | null,
+  type?: string | null,
+  properties?: {
+    eventScope?: string | null,
+    capacityId?: string | null,
+    includedEventTypes?: string[] | null,
+    filters?: Record<string, any>[] | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  inputSchemas?: {
+    name?: string | null,
+    schema?: {
+      columns?: {
+        name?: string | null,
+        type?: string | null,
+        fields?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: (recursive)[] | null,
+          items?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          } | null
+        }[] | null,
+        items?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          }[] | null,
+          items?: (recursive) | null
+        } | null
+      }[] | null
+    } | null
+  }[] | null,
+  status?: string | null,
+  error?: {
+    errorCode?: string | null,
+    errorMessage?: string | null,
+    errorDetails?: string[] | null
+  } | null,
+  type?: string | null,
+  properties?: {
+    eventScope?: string | null,
+    capacityId?: string | null,
+    includedEventTypes?: string[] | null,
+    filters?: Record<string, any>[] | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  inputSchemas?: {
+    name?: string | null,
+    schema?: {
+      columns?: {
+        name?: string | null,
+        type?: string | null,
+        fields?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: (recursive)[] | null,
+          items?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          } | null
+        }[] | null,
+        items?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          }[] | null,
+          items?: (recursive) | null
+        } | null
+      }[] | null
+    } | null
+  }[] | null,
+  status?: string | null,
+  error?: {
+    errorCode?: string | null,
+    errorMessage?: string | null,
+    errorDetails?: string[] | null
+  } | null,
+  type?: string | null,
+  properties?: {
+    type?: string | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  inputSchemas?: {
+    name?: string | null,
+    schema?: {
+      columns?: {
+        name?: string | null,
+        type?: string | null,
+        fields?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: (recursive)[] | null,
+          items?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          } | null
+        }[] | null,
+        items?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          }[] | null,
+          items?: (recursive) | null
+        } | null
+      }[] | null
+    } | null
+  }[] | null,
+  status?: string | null,
+  error?: {
+    errorCode?: string | null,
+    errorMessage?: string | null,
+    errorDetails?: string[] | null
+  } | null,
+  type?: string | null,
+  properties?: {
+    dataConnectionId?: string | null,
+    pubSubType?: string & string | null,
+    messageVpnName?: string | null,
+    mapUserProperties?: boolean | null,
+    mapSolaceProperties?: boolean | null,
+    tlsSettings?: {
+      trustCACertificate?: {
+        certificateResource?: {
+          type?: string & string | null,
+          azureKeyVaultResourceId?: string | null,
+          certificateName?: string | null
+        } | null,
+        verifyHostname?: boolean | null,
+        cipherSuites?: string | null
+      } | null,
+      clientCertificate?: {
+        certificateResource?: {
+          type?: string & string | null,
+          azureKeyVaultResourceId?: string | null,
+          certificateName?: string | null
+        } | null,
+        revocationMode?: string | null
+      } | null
+    } | null,
+    topics?: string[] | null
+  } | {
+    dataConnectionId?: string | null,
+    pubSubType?: string & string | null,
+    messageVpnName?: string | null,
+    mapUserProperties?: boolean | null,
+    mapSolaceProperties?: boolean | null,
+    tlsSettings?: {
+      trustCACertificate?: {
+        certificateResource?: {
+          type?: string & string | null,
+          azureKeyVaultResourceId?: string | null,
+          certificateName?: string | null
+        } | null,
+        verifyHostname?: boolean | null,
+        cipherSuites?: string | null
+      } | null,
+      clientCertificate?: {
+        certificateResource?: {
+          type?: string & string | null,
+          azureKeyVaultResourceId?: string | null,
+          certificateName?: string | null
+        } | null,
+        revocationMode?: string | null
+      } | null
+    } | null,
+    queue?: string | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  inputSchemas?: {
+    name?: string | null,
+    schema?: {
+      columns?: {
+        name?: string | null,
+        type?: string | null,
+        fields?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: (recursive)[] | null,
+          items?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          } | null
+        }[] | null,
+        items?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          }[] | null,
+          items?: (recursive) | null
+        } | null
+      }[] | null
+    } | null
+  }[] | null,
+  status?: string | null,
+  error?: {
+    errorCode?: string | null,
+    errorMessage?: string | null,
+    errorDetails?: string[] | null
+  } | null,
+  type?: string | null,
+  properties?: {
+    dataConnectionId?: string | null,
+    region?: string | null,
+    startPosition?: string | null,
+    startTimestamp?: string | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  inputSchemas?: {
+    name?: string | null,
+    schema?: {
+      columns?: {
+        name?: string | null,
+        type?: string | null,
+        fields?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: (recursive)[] | null,
+          items?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          } | null
+        }[] | null,
+        items?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          }[] | null,
+          items?: (recursive) | null
+        } | null
+      }[] | null
+    } | null
+  }[] | null,
+  status?: string | null,
+  error?: {
+    errorCode?: string | null,
+    errorMessage?: string | null,
+    errorDetails?: string[] | null
+  } | null,
+  type?: string | null,
+  properties?: {
+    dataConnectionId?: string | null,
+    topic?: string | null,
+    consumerGroupName?: string | null,
+    autoOffsetReset?: string | null,
+    tlsSettings?: {
+      trustCACertificate?: {
+        certificateResource?: {
+          type?: string & string | null,
+          azureKeyVaultResourceId?: string | null,
+          certificateName?: string | null
+        } | null,
+        verifyHostname?: boolean | null,
+        cipherSuites?: string | null
+      } | null,
+      clientCertificate?: {
+        certificateResource?: {
+          type?: string & string | null,
+          azureKeyVaultResourceId?: string | null,
+          certificateName?: string | null
+        } | null,
+        revocationMode?: string | null
+      } | null
+    } | null,
+    saslMechanism?: string | null,
+    securityProtocol?: string | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  inputSchemas?: {
+    name?: string | null,
+    schema?: {
+      columns?: {
+        name?: string | null,
+        type?: string | null,
+        fields?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: (recursive)[] | null,
+          items?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          } | null
+        }[] | null,
+        items?: {
+          name?: string | null,
+          type?: string | null,
+          fields?: {
+            name?: string | null,
+            type?: string | null,
+            fields?: (recursive)[] | null,
+            items?: (recursive) | null
+          }[] | null,
+          items?: (recursive) | null
+        } | null
+      }[] | null
+    } | null
+  }[] | null,
+  status?: string | null,
+  error?: {
+    errorCode?: string | null,
+    errorMessage?: string | null,
+    errorDetails?: string[] | null
+  } | null,
+  type?: string | null,
+  properties?: {
+    dataConnectionId?: string | null,
+    topic?: string | null,
+    consumerGroupName?: string | null,
+    autoOffsetReset?: string | null,
+    tlsSettings?: {
+      trustCACertificate?: {
+        certificateResource?: {
+          type?: string & string | null,
+          azureKeyVaultResourceId?: string | null,
+          certificateName?: string | null
+        } | null,
+        verifyHostname?: boolean | null,
+        cipherSuites?: string | null
+      } | null,
+      clientCertificate?: {
+        certificateResource?: {
+          type?: string & string | null,
+          azureKeyVaultResourceId?: string | null,
+          certificateName?: string | null
+        } | null,
+… 1,049 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTopologySourceConnection
+
+`eventstreams.getTopologySourceConnection`
+
+Returns the connection information of specified source of the eventstream.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.eventstreams.getTopologySourceConnection({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', eventstreamId: '8c500070-073f-4a88-b478-8fabe1941c52', sourceId: 'f344e2e0-e846-4991-ac26-d27dfb6a73c2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `eventstreamId` | `string` | Yes | The eventstream ID. |
+| `sourceId` | `string` | Yes | The source ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type?: string & string | null,
+  fullyQualifiedNamespace?: string | null,
+  eventHubName?: string | null,
+  consumerGroupName?: string | null,
+  accessKeys?: {
+    primaryKey?: string | null,
+    secondaryKey?: string | null,
+    primaryConnectionString?: string | null,
+    secondaryConnectionString?: string | null
+  } | null
+} | {
+  type?: string & string | null,
+  bootstrapServer?: string | null,
+  topicName?: string | null,
+  securityProtocol?: string | null,
+  authentications?: (
+    {
+      saslMechanism?: string & string | null,
+      scope?: string | null
+    } | {
+      saslMechanism?: string & string | null,
+      primaryConnectionString?: string | null,
+      secondaryConnectionString?: string | null,
+      saslJaasConfig?: string | null
+    }
+  )[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`eventstreams.list`
+
+Returns a list of eventstreams from the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.eventstreams.list({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `recursive` | `boolean` | No | Lists items in a folder and its nested folders, or just a folder only. True - All items in the folder and its nested folders are listed, False - Only items in the folder are listed. The default value is true. |
+| `rootFolderId` | `string` | No | This parameter allows users to filter items based on a specific root folder. If not provided, the workspace is used as the root folder. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    id?: string | null,
+    logicalId?: string | null,
+    displayName?: string | null,
+    description?: string | null,
+    type?: string | null,
+    workspaceId?: string | null,
+    folderId?: string | null,
+    tags?: {
+      id?: string | null,
+      displayName?: string | null
+    }[] | null,
+    defaultIdentity?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          userDetails?: {
+            userPrincipalName?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalDetails?: {
+            aadAppId?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          groupDetails?: {
+            groupType?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalProfileDetails?: {
+            parentPrincipal?: (recursive) | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null
+        } | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null,
+    sensitivityLabel?: {
+      id?: string | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## pauseTopology
+
+`eventstreams.pauseTopology`
+
+Pause running all supported sources and destinations of the eventstream.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.eventstreams.pauseTopology({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', eventstreamId: '8c500070-073f-4a88-b478-8fabe1941c52' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `eventstreamId` | `string` | Yes | The eventstream ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## pauseTopologyDestination
+
+`eventstreams.pauseTopologyDestination`
+
+Pause running the specified destination in the eventstream.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.eventstreams.pauseTopologyDestination({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', eventstreamId: '8c500070-073f-4a88-b478-8fabe1941c52', destinationId: '2e4c91e7-0c4a-4cc4-abe3-cc7ba4310a37' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `eventstreamId` | `string` | Yes | The eventstream ID. |
+| `destinationId` | `string` | Yes | The eventstream destination ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## pauseTopologySource
+
+`eventstreams.pauseTopologySource`
+
+Pause running the specified source in the eventstream.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.eventstreams.pauseTopologySource({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', eventstreamId: '8c500070-073f-4a88-b478-8fabe1941c52', sourceId: 'e2886002-d696-4c05-969c-51361365cc24' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `eventstreamId` | `string` | Yes | The eventstream ID. |
+| `sourceId` | `string` | Yes | The eventstream source ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resumeTopology
+
+`eventstreams.resumeTopology`
+
+Resume running all supported sources and destinations of the eventstream.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.eventstreams.resumeTopology({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', eventstreamId: '8c500070-073f-4a88-b478-8fabe1941c52', startType: 'Now' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `eventstreamId` | `string` | Yes | The eventstream ID. |
+| `startType` | `Now \| WhenLastStopped \| CustomTime` | Yes | Represents the start type of the data source. Additional start types may be added over time. Now: The data source starts now; WhenLastStopped: The data source starts when it was last stopped; CustomTime: The data source starts at a custom time. |
+| `customStartDateTime` | `string` | No | The custom start time of the data source in UTC, using the YYYY-MM-DDTHH:mm:ssZ format. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resumeTopologyDestination
+
+`eventstreams.resumeTopologyDestination`
+
+Resume running the specified destination in the eventstream.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.eventstreams.resumeTopologyDestination({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	eventstreamId: '8c500070-073f-4a88-b478-8fabe1941c52',
+	destinationId: '2e4c91e7-0c4a-4cc4-abe3-cc7ba4310a37',
+	startType: 'CustomTime',
+	customStartDateTime: '2023-05-23T16:22:20Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `eventstreamId` | `string` | Yes | The eventstream ID. |
+| `destinationId` | `string` | Yes | The eventstream destination ID. |
+| `startType` | `Now \| WhenLastStopped \| CustomTime` | Yes | Represents the start type of the data source. Additional start types may be added over time. Now: The data source starts now; WhenLastStopped: The data source starts when it was last stopped; CustomTime: The data source starts at a custom time. |
+| `customStartDateTime` | `string` | No | The custom start time of the data source in UTC, using the YYYY-MM-DDTHH:mm:ssZ format. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resumeTopologySource
+
+`eventstreams.resumeTopologySource`
+
+Resume running the specified source in the eventstream.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.eventstreams.resumeTopologySource({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	eventstreamId: '8c500070-073f-4a88-b478-8fabe1941c52',
+	sourceId: 'e2886002-d696-4c05-969c-51361365cc24',
+	startType: 'WhenLastStopped',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `eventstreamId` | `string` | Yes | The eventstream ID. |
+| `sourceId` | `string` | Yes | The eventstream source ID. |
+| `startType` | `Now \| WhenLastStopped \| CustomTime` | Yes | Represents the start type of the data source. Additional start types may be added over time. Now: The data source starts now; WhenLastStopped: The data source starts when it was last stopped; CustomTime: The data source starts at a custom time. |
+| `customStartDateTime` | `string` | No | The custom start time of the data source in UTC, using the YYYY-MM-DDTHH:mm:ssZ format. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`eventstreams.update`
+
+Updates the properties of the specified eventstream.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.eventstreams.update({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	eventstreamId: '5b218778-e7a5-4d73-8187-f10824047715',
+	displayName: 'Eventstream_New_Name',
+	description: 'A new description for eventstream.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `eventstreamId` | `string` | Yes | The eventstream ID. |
+| `displayName` | `string` | No | The eventstream display name. The display name must follow naming rules according to item type. |
+| `description` | `string` | No | The eventstream description. Maximum length is 256 characters. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateDefinition
+
+`eventstreams.updateDefinition`
+
+Updates the definition of a specified eventstream. The update overrides the current definition. Updating the eventstream definition, does not affect its sensitivity label.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.eventstreams.updateDefinition({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	eventstreamId: '5b218778-e7a5-4d73-8187-f10824047715',
+	updateMetadata: true,
+	definition: {
+		parts: [{ path: 'eventstream.json', payload: 'SSdkIGxpa2UgdG8gdGVsbCBh..IGpva2UgZm9yIHlvdS4K', payloadType: 'InlineBase64' }, { path: 'eventstreamProperties.json', payload: 'ewogICJyZXRlbnRpb25UaW1l..V2ZWwiOiAiTG93Igp9', payloadType: 'InlineBase64' }, { path: '.platform', payload: 'ZG90UGxhdGZvcm1CYXNlNjRTdHJpbmc=', payloadType: 'InlineBase64' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `eventstreamId` | `string` | Yes | The eventstream ID. |
+| `updateMetadata` | `boolean` | No | Whether to update the item's metadata if it is provided in the `.platform` file. True - Update the metadata if it is provided in the `.platform` file as part of the definition, False - Do not update the metadata. |
+| `definition` | `object` | Yes | Eventstream public definition object. Refer to this article for more details on the structure of the Eventstream definition. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  format?: string,
+  parts: {
+    path?: string,
+    payload?: string,
+    payloadType?: InlineBase64
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

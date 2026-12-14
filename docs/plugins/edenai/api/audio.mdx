@@ -1,0 +1,523 @@
+---
+title: "Eden AI API: Audio"
+sidebarTitle: "Audio"
+description: "Eden AI API reference for Audio: 5 `edenai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Eden AI API reference](/plugins/edenai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listSpeechModels
+
+`audio.listSpeechModels`
+
+List text-to-speech models available in the caller's region.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.audio.listSpeechModels({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view` | `endpoints \| models \| null` | No | How to group the listing. 'endpoints' is one entry per provider/model id. 'models' (default) is one entry per routable model name with its provider endpoints nested underneath, plus one per routing policy you can call — send that name as `model` to let Eden AI choose the provider. Models your organization hosts are listed too, each under its full id. |
+| `q` | `string \| null` | No | Keeps entries whose `id` contains this text, ignoring case. |
+| `owned_by` | `string[] \| null` | No | Keeps entries whose `owned_by` is one of these, e.g. `anthropic,openai`: the provider with `view=endpoints`, the model's author with `view=models`. Several values: separate them with commas or repeat the parameter. |
+| `input_modalities` | `string[] \| null` | No | Keeps entries that accept all of these inputs, e.g. `image,file`. Several values: separate them with commas or repeat the parameter. |
+| `output_modalities` | `string[] \| null` | No | Keeps entries that produce all of these outputs, e.g. `image`. Several values: separate them with commas or repeat the parameter. |
+| `capabilities` | `string[] \| null` | No | Keeps entries with all of these `capabilities` flags true, named without `supports_`, e.g. `function_calling,reasoning`. Several values: separate them with commas or repeat the parameter. |
+| `context` | `number \| null` | No | Keeps entries whose `context_length` is at least this many tokens. |
+| `max_input_price` | `number \| null` | No | Keeps entries whose input rate is at most this, in USD per million tokens. Entries priced by another unit (per image, per second) are kept. |
+| `max_output_price` | `number \| null` | No | Keeps entries whose output rate is at most this, in USD per million tokens. Entries priced by another unit (per image, per second) are kept. |
+| `region` | `string \| null` | No | Keeps entries served in this region: a `regions[].code` such as `eu` or `us`. |
+| `zero_data_retention` | `boolean \| null` | No | true keeps only models whose provider keeps no prompts or outputs after the response (Zero Data Retention); false keeps only those known to keep them. Models not verified yet (`zero_data_retention: null`) match neither. |
+| `sort` | `newest \| price \| context \| null` | No | Orders the listing: 'newest' first, 'price' by lowest input rate, 'context' by largest `context_length`. Entries without that value come last. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Object type |
+| `data` | `object[] \| null` | No | The models, in the shape the `view` asks for. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  object?: string | null,
+  created?: number | null,
+  owned_by?: string | null,
+  mode?: string | null | null,
+  context_length?: number | null | null,
+  max_input_tokens?: number | null | null,
+  max_output_tokens?: number | null | null,
+  description?: string | null | null,
+  capabilities?: {
+    input_modalities?: string[] | null,
+    output_modalities?: string[] | null,
+    supports_reasoning?: boolean | null,
+    supports_web_search?: boolean | null,
+    supports_batch?: boolean | null,
+    supports_tool_choice?: boolean | null,
+    supports_computer_use?: boolean | null,
+    supports_prompt_caching?: boolean | null,
+    supports_response_schema?: boolean | null,
+    supports_system_messages?: boolean | null,
+    supports_function_calling?: boolean | null,
+    supports_native_streaming?: boolean | null,
+    supports_assistant_prefill?: boolean | null,
+    supports_embedding_image_input?: boolean | null,
+    supports_parallel_function_calling?: boolean | null
+  } | null,
+  pricing?: {
+  } | null | null,
+  pricing_endpoint?: string | null | null,
+  regions?: {
+    code?: string | null,
+    name?: string | null
+  }[] | null,
+  hugging_face_id?: string | null | null,
+  open_weights?: boolean | null | null,
+  knowledge_cutoff?: string | null | null,
+  reasoning?: {
+    mandatory?: boolean | null | null,
+    supported_efforts?: string[] | null | null,
+    default_effort?: string | null | null,
+    supports_max_tokens?: boolean | null | null
+  } | null | null,
+  alias_of?: string | null | null,
+  endpoints?: {
+    id?: string | null,
+    object?: string | null,
+    created?: number | null,
+    owned_by?: string | null,
+    model_name?: string | null,
+    context_length?: number | null | null,
+    max_input_tokens?: number | null | null,
+    max_output_tokens?: number | null | null,
+    quantization?: string | null | null,
+    retirement_date?: string | null | null,
+    hugging_face_id?: string | null | null,
+    open_weights?: boolean | null | null,
+    knowledge_cutoff?: string | null | null,
+    reasoning?: {
+      mandatory?: boolean | null | null,
+      supported_efforts?: string[] | null | null,
+      default_effort?: string | null | null,
+      supports_max_tokens?: boolean | null | null
+    } | null | null,
+    supported_parameters?: string[] | null | null,
+    description?: string | null | null,
+    source?: string | null | null,
+    capabilities?: {
+      input_modalities?: string[] | null,
+      output_modalities?: string[] | null,
+      supports_reasoning?: boolean | null,
+      supports_web_search?: boolean | null,
+      supports_batch?: boolean | null,
+      supports_tool_choice?: boolean | null,
+      supports_computer_use?: boolean | null,
+      supports_prompt_caching?: boolean | null,
+      supports_response_schema?: boolean | null,
+      supports_system_messages?: boolean | null,
+      supports_function_calling?: boolean | null,
+      supports_native_streaming?: boolean | null,
+      supports_assistant_prefill?: boolean | null,
+      supports_embedding_image_input?: boolean | null,
+      supports_parallel_function_calling?: boolean | null
+    } | null,
+    pricing?: {
+    } | null,
+    list_pricing?: {
+    } | null,
+    discount?: number | null | null,
+    discount_ends_at?: string | null | null,
+    regions?: {
+      code?: string | null,
+      name?: string | null
+    }[] | null,
+    zero_data_retention?: boolean | null | null,
+    alias_of?: string | null | null
+  }[] | null,
+  endpoint_count?: number | null,
+  model_name?: string | null,
+  quantization?: string | null | null,
+  retirement_date?: string | null | null,
+  supported_parameters?: string[] | null | null,
+  source?: string | null | null,
+  list_pricing?: {
+  } | null,
+  discount?: number | null | null,
+  discount_ends_at?: string | null | null,
+  zero_data_retention?: boolean | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTranscriptionModels
+
+`audio.listTranscriptionModels`
+
+List speech-to-text models available in the caller's region.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.audio.listTranscriptionModels({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view` | `endpoints \| models \| null` | No | How to group the listing. 'endpoints' is one entry per provider/model id. 'models' (default) is one entry per routable model name with its provider endpoints nested underneath, plus one per routing policy you can call — send that name as `model` to let Eden AI choose the provider. Models your organization hosts are listed too, each under its full id. |
+| `q` | `string \| null` | No | Keeps entries whose `id` contains this text, ignoring case. |
+| `owned_by` | `string[] \| null` | No | Keeps entries whose `owned_by` is one of these, e.g. `anthropic,openai`: the provider with `view=endpoints`, the model's author with `view=models`. Several values: separate them with commas or repeat the parameter. |
+| `input_modalities` | `string[] \| null` | No | Keeps entries that accept all of these inputs, e.g. `image,file`. Several values: separate them with commas or repeat the parameter. |
+| `output_modalities` | `string[] \| null` | No | Keeps entries that produce all of these outputs, e.g. `image`. Several values: separate them with commas or repeat the parameter. |
+| `capabilities` | `string[] \| null` | No | Keeps entries with all of these `capabilities` flags true, named without `supports_`, e.g. `function_calling,reasoning`. Several values: separate them with commas or repeat the parameter. |
+| `context` | `number \| null` | No | Keeps entries whose `context_length` is at least this many tokens. |
+| `max_input_price` | `number \| null` | No | Keeps entries whose input rate is at most this, in USD per million tokens. Entries priced by another unit (per image, per second) are kept. |
+| `max_output_price` | `number \| null` | No | Keeps entries whose output rate is at most this, in USD per million tokens. Entries priced by another unit (per image, per second) are kept. |
+| `region` | `string \| null` | No | Keeps entries served in this region: a `regions[].code` such as `eu` or `us`. |
+| `zero_data_retention` | `boolean \| null` | No | true keeps only models whose provider keeps no prompts or outputs after the response (Zero Data Retention); false keeps only those known to keep them. Models not verified yet (`zero_data_retention: null`) match neither. |
+| `sort` | `newest \| price \| context \| null` | No | Orders the listing: 'newest' first, 'price' by lowest input rate, 'context' by largest `context_length`. Entries without that value come last. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Object type |
+| `data` | `object[] \| null` | No | The models, in the shape the `view` asks for. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  object?: string | null,
+  created?: number | null,
+  owned_by?: string | null,
+  mode?: string | null | null,
+  context_length?: number | null | null,
+  max_input_tokens?: number | null | null,
+  max_output_tokens?: number | null | null,
+  description?: string | null | null,
+  capabilities?: {
+    input_modalities?: string[] | null,
+    output_modalities?: string[] | null,
+    supports_reasoning?: boolean | null,
+    supports_web_search?: boolean | null,
+    supports_batch?: boolean | null,
+    supports_tool_choice?: boolean | null,
+    supports_computer_use?: boolean | null,
+    supports_prompt_caching?: boolean | null,
+    supports_response_schema?: boolean | null,
+    supports_system_messages?: boolean | null,
+    supports_function_calling?: boolean | null,
+    supports_native_streaming?: boolean | null,
+    supports_assistant_prefill?: boolean | null,
+    supports_embedding_image_input?: boolean | null,
+    supports_parallel_function_calling?: boolean | null
+  } | null,
+  pricing?: {
+  } | null | null,
+  pricing_endpoint?: string | null | null,
+  regions?: {
+    code?: string | null,
+    name?: string | null
+  }[] | null,
+  hugging_face_id?: string | null | null,
+  open_weights?: boolean | null | null,
+  knowledge_cutoff?: string | null | null,
+  reasoning?: {
+    mandatory?: boolean | null | null,
+    supported_efforts?: string[] | null | null,
+    default_effort?: string | null | null,
+    supports_max_tokens?: boolean | null | null
+  } | null | null,
+  alias_of?: string | null | null,
+  endpoints?: {
+    id?: string | null,
+    object?: string | null,
+    created?: number | null,
+    owned_by?: string | null,
+    model_name?: string | null,
+    context_length?: number | null | null,
+    max_input_tokens?: number | null | null,
+    max_output_tokens?: number | null | null,
+    quantization?: string | null | null,
+    retirement_date?: string | null | null,
+    hugging_face_id?: string | null | null,
+    open_weights?: boolean | null | null,
+    knowledge_cutoff?: string | null | null,
+    reasoning?: {
+      mandatory?: boolean | null | null,
+      supported_efforts?: string[] | null | null,
+      default_effort?: string | null | null,
+      supports_max_tokens?: boolean | null | null
+    } | null | null,
+    supported_parameters?: string[] | null | null,
+    description?: string | null | null,
+    source?: string | null | null,
+    capabilities?: {
+      input_modalities?: string[] | null,
+      output_modalities?: string[] | null,
+      supports_reasoning?: boolean | null,
+      supports_web_search?: boolean | null,
+      supports_batch?: boolean | null,
+      supports_tool_choice?: boolean | null,
+      supports_computer_use?: boolean | null,
+      supports_prompt_caching?: boolean | null,
+      supports_response_schema?: boolean | null,
+      supports_system_messages?: boolean | null,
+      supports_function_calling?: boolean | null,
+      supports_native_streaming?: boolean | null,
+      supports_assistant_prefill?: boolean | null,
+      supports_embedding_image_input?: boolean | null,
+      supports_parallel_function_calling?: boolean | null
+    } | null,
+    pricing?: {
+    } | null,
+    list_pricing?: {
+    } | null,
+    discount?: number | null | null,
+    discount_ends_at?: string | null | null,
+    regions?: {
+      code?: string | null,
+      name?: string | null
+    }[] | null,
+    zero_data_retention?: boolean | null | null,
+    alias_of?: string | null | null
+  }[] | null,
+  endpoint_count?: number | null,
+  model_name?: string | null,
+  quantization?: string | null | null,
+  retirement_date?: string | null | null,
+  supported_parameters?: string[] | null | null,
+  source?: string | null | null,
+  list_pricing?: {
+  } | null,
+  discount?: number | null | null,
+  discount_ends_at?: string | null | null,
+  zero_data_retention?: boolean | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVoices
+
+`audio.listVoices`
+
+List the voices accepted by the text-to-speech models, with language and gender. Send a listed `id` (or its `name`) as `voice` to `POST /v3/audio/speech`. Each voice carries the `provider/model` identifiers that accept it.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.audio.listVoices({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string \| null` | No | Restrict to one model, e.g. 'openai/tts-1'. Accepts a model id or any of its active aliases. Default: every speech model available to you. |
+| `language` | `string \| null` | No | Keep voices speaking this language. A bare code ('fr') matches every region; 'fr-CA' matches that locale only. Multilingual voices are always kept. |
+| `gender` | `male \| female \| unknown \| null` | No | Keep voices of this gender. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Object type |
+| `data` | `object[] \| null` | No | Voices, sorted by provider then name. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  object?: string | null,
+  name?: string | null,
+  provider?: string | null,
+  models?: string[] | null,
+  languages?: string[] | null,
+  gender?: string | null,
+  preview_url?: string | null | null,
+  default?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## speak
+
+`audio.speak`
+
+OpenAI-compatible text-to-speech endpoint. Accepts a JSON body (``model``, ``input``, ``voice`` plus optional ``response_format`` / ``speed`` / ``instructions``) and returns raw audio bytes; ``cost`` and ``provider`` are returned in the ``x-edenai-*`` response headers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.edenai.api.audio.speak({ model: 'openai/tts-1', input: 'Your order shipped this morning and should arrive on Thursday.', voice: 'alloy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `any` | No | Up to 10 key/value labels recorded with this call, for filtering and grouping usage. Merged with the `X-EdenAI-Tags` header. |
+| `routing` | `object \| null` | No | How to pick between the providers that serve the requested model. Applies when `model` is a model name with no provider prefix (e.g. 'gpt-5.5'); ignored for a concrete 'provider/model' id, which already names its provider, except `zero_data_retention`, which holds every model in the request to it. With model='@edenai' the platform chooses the model too: `quality_cost` steers that choice, and the provider fields hold the models it picks from as they hold any provider. Your own `router_candidates` are kept as you listed them. |
+| `model` | `string` | Yes | provider/model, e.g. 'openai/tts-1' |
+| `input` | `string` | Yes | The text to synthesize into audio. |
+| `voice` | `string \| null` | No | Voice to synthesize with: a voice `id` or `name` from `GET /v3/audio/voices?model=...`, matched case-insensitively (e.g. 'alloy'). Omit it to use the model's default voice. A voice id the catalog does not know is sent to the provider unchanged. |
+| `response_format` | `string \| null` | No | Audio format: 'mp3', 'opus', 'aac', 'flac', 'wav', or 'pcm'. Defaults to 'mp3'. Note: Gemini TTS models always return WAV and ignore this field. |
+| `speed` | `number \| null` | No | Playback speed. OpenAI/Azure TTS accept 0.25-4.0; other providers may use a different range or ignore it. |
+| `instructions` | `string \| null` | No | Optional guidance for voice and delivery style. |
+
+<AccordionGroup>
+<Accordion title="routing full type">
+
+```text
+{
+  sort?: cost | speed | latency | exact | null,
+  sticky?: boolean | null,
+  allow_fallbacks?: boolean | null,
+  quality_cost?: number | null,
+  allowed_providers?: string[] | null,
+  zero_data_retention?: boolean | null,
+  ignored_providers?: string[] | null,
+  order?: string[] | null,
+  quantizations?: (int4 | int8 | fp4 | fp6 | fp8 | fp16 | bf16 | fp32 | unknown)[] | null,
+  max_price?: {
+    input?: number | null,
+    output?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## transcribe
+
+`audio.transcribe`
+
+OpenAI-compatible speech-to-text endpoint. Accepts either ``multipart/form-data`` (OpenAI SDK shape: a ``file`` upload plus text fields) or ``application/json`` (``file_id`` / ``file_url`` plus text fields). Content-Type drives dispatch.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.edenai.api.audio.transcribe({ model: 'mistral/voxtral-mini-transcribe-latest', file_url: 'https://cdn.acme-support.dev/voicemail/2026-11-30-1042.mp3', language: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `any` | No | Up to 10 key/value labels recorded with this call, for filtering and grouping usage. Merged with the `X-EdenAI-Tags` header. |
+| `routing` | `object \| null` | No | How to pick between the providers that serve the requested model. Applies when `model` is a model name with no provider prefix (e.g. 'gpt-5.5'); ignored for a concrete 'provider/model' id, which already names its provider, except `zero_data_retention`, which holds every model in the request to it. With model='@edenai' the platform chooses the model too: `quality_cost` steers that choice, and the provider fields hold the models it picks from as they hold any provider. Your own `router_candidates` are kept as you listed them. |
+| `model` | `string` | Yes | provider/model, e.g. 'mistral/voxtral-mini-transcribe-latest' |
+| `language` | `string \| null` | No | ISO-639-1 language code of the input audio (e.g. 'en'). Omit to let the provider auto-detect where supported. |
+| `prompt` | `string \| null` | No | Optional text to guide the model's style or continue a prior audio segment's context. |
+| `response_format` | `string \| null` | No | Transcript format: 'json', 'text', 'srt', 'verbose_json', or 'vtt'. Provider support varies; forwarded as-is. |
+| `timestamp_granularities` | `string[] \| null` | No | Timestamp granularities to populate with 'verbose_json' (['word'] and/or ['segment']). |
+| `temperature` | `number \| null` | No | Sampling temperature between 0 and 1. |
+| `diarize` | `boolean \| null` | No | Label who speaks when. Not an OpenAI parameter; forwarded as-is. Mistral (Voxtral) models return a `speaker_id` per segment and require `timestamp_granularities=['segment']`; Deepgram models prefix the `text` with speaker labels. Other providers may reject it. |
+| `user` | `string \| null` | No | End-user identifier for abuse tracking. |
+| `file_id` | `string \| null` | No | Id of a file previously uploaded to Eden AI. |
+| `file_url` | `string \| null` | No | An https URL or a base64 data URL pointing at the audio. |
+
+<AccordionGroup>
+<Accordion title="routing full type">
+
+```text
+{
+  sort?: cost | speed | latency | exact | null,
+  sticky?: boolean | null,
+  allow_fallbacks?: boolean | null,
+  quality_cost?: number | null,
+  allowed_providers?: string[] | null,
+  zero_data_retention?: boolean | null,
+  ignored_providers?: string[] | null,
+  order?: string[] | null,
+  quantizations?: (int4 | int8 | fp4 | fp6 | fp8 | fp16 | bf16 | fp32 | unknown)[] | null,
+  max_price?: {
+    input?: number | null,
+    output?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cost` | `number \| null \| null` | No | — |
+| `provider` | `string \| null \| null` | No | — |
+| `text` | `string \| null \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="usage full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

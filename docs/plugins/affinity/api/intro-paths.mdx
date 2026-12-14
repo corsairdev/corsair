@@ -1,0 +1,167 @@
+---
+title: "Affinity API: Intro Paths"
+sidebarTitle: "Intro Paths"
+description: "Affinity API reference for Intro Paths: 1 `affinity.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Affinity API reference](/plugins/affinity/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`introPaths.list`
+
+Returns ranked introduction paths from an internal person to a target, strongest first. Each path is composed of one or two edges: a single edge is a direct relationship between an internal person and the target. Two edges represent an internal person reaching the target through a bridge person, where `edges[0].to` and `edges[1].from` are the same person. The target is specified with the required `filter` parameter, using exactly one of the `target.id` or `target.currentCompany.id` filter terms.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.introPaths.list({ filter: 'target.id = 38706' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | Yes | Filter options. Required; must contain exactly one of the `target.id` or `target.currentCompany.id` filter terms. See the Filters section above. |
+| `cursor` | `string` | No | Cursor for the next or previous page. |
+| `limit` | `number` | No | Number of items to include in the page. |
+| `totalCount` | `boolean` | No | Include total count of the collection in the pagination response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | A page of IntroPath objects, ordered by rank, strongest first. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  rank?: number | null,
+  tier?: string | null,
+  target?: {
+    id?: number | null,
+    name?: string | null | null,
+    title?: string | null | null,
+    linkedinUrl?: string | null | null,
+    currentCompany?: {
+      id?: number | null,
+      name?: string | null | null,
+      domain?: string | null | null
+    } | null | null
+  } | null,
+  edges?: {
+    from?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      linkedinUrl?: string | null | null
+    } | null,
+    to?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      linkedinUrl?: string | null | null
+    } | null,
+    connectionInfo?: {
+      interactionScore?: number | null | null,
+      lastInteraction?: {
+        type?: string | null,
+        sentAt?: string | null
+      } | {
+        type?: string | null,
+        sentAt?: string | null
+      } | {
+        type?: string | null,
+        startTime?: string | null,
+        endTime?: string | null | null
+      } | {
+        type?: string | null,
+        startTime?: string | null,
+        endTime?: string | null | null
+      } | null | null,
+      linkedIn?: {
+        connectedOn?: string | null
+      } | null | null,
+      sharedWorkHistory?: {
+        sharedEmployer?: {
+          id?: number | null,
+          name?: string | null | null,
+          domain?: string | null | null
+        } | null,
+        overlapStartDate?: string | null,
+        overlapEndDate?: string | null
+      }[] | null,
+      investmentHistory?: {
+        inference?: {
+          investingFirm?: {
+            id?: number | null,
+            name?: string | null | null,
+            domain?: string | null | null
+          } | null | null,
+          portfolioCompany?: {
+            id?: number | null,
+            name?: string | null | null,
+            domain?: string | null | null
+          } | null
+        } | null,
+        dealContext?: {
+          fundingEvent?: {
+            date?: string | null,
+            series?: string | null | null,
+            amount?: number | null | null,
+            currencyCode?: string | null | null
+          } | null,
+          investor?: {
+            title?: string | null | null,
+            startDate?: string | null,
+            endDate?: string | null | null,
+            company?: {
+              id?: number | null,
+              name?: string | null | null,
+              domain?: string | null | null
+            } | null
+          } | null,
+          executive?: {
+            title?: string | null | null,
+            startDate?: string | null,
+            endDate?: string | null | null,
+            company?: {
+              id?: number | null,
+              name?: string | null | null,
+              domain?: string | null | null
+            } | null
+          } | null
+        } | null
+      }[] | null
+    } | null,
+    tier?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  prevUrl?: string | null | null,
+  nextUrl?: string | null | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

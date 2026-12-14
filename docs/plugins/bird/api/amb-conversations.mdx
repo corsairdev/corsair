@@ -1,0 +1,1007 @@
+---
+title: "Bird API: Amb Conversations"
+sidebarTitle: "Amb Conversations"
+description: "Bird API reference for Amb Conversations: 7 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createAuthentication
+
+`ambConversations.createAuthentication`
+
+Request conversation authentication.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.ambConversations.createAuthentication({ conversation_id: 'acv_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `template` | `object` | No | The sign-in message template to send in place of the business's sign-in message. The template must be a published sign-in message. |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  id?: string,
+  slug?: string,
+  language?: string,
+  parameters?: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `conversation_id` | `string \| null` | No | — |
+| `provider_id` | `string \| null` | No | — |
+| `provider_revision` | `number \| null` | No | Provider revision used by this attempt. |
+| `message_id` | `string \| null \| null` | No | Authentication message reference, or null before acceptance. |
+| `status` | `string \| null` | No | Progress of an authentication request. Every value except `pending` and `processing` is terminal. - `pending`: the sign-in message was accepted and the customer has not finished. - `processing`: the authorization code is being exchanged or Bird is waiting for confirmation from the originating Messages device. - `succeeded`: the identity was validated and the originating Messages device confirmed sign-in. - `failed`: delivery, identity verification or device confirmation failed, or the provider callback was replayed. - `cancelled`: the customer or the provider declined authorization. - `expired`: the request passed its ten-minute lifetime. - `superseded`: a newer request, or a change to the conversation, business or provider, replaced the request. |
+| `created_at` | `string \| null` | No | When the attempt was created. |
+| `expires_at` | `string \| null` | No | When this attempt expires. |
+| `completed_at` | `string \| null` | No | When the attempt reached a terminal outcome. |
+| `failure_code` | `string \| null` | No | Why the request did not succeed. Contains no provider response or credentials. - `authentication_expired`: ten minutes passed. Request a new sign-in. - `new_authentication`: a newer request replaced this one. - `conversation_closed` and `conversation_changed`: the conversation closed or reopened. Wait for the customer to write again. - `configuration_changed`: the provider settings changed or the business was disconnected. - `user_cancelled`, `apple_authentication_cancel`: the customer declined. - `provider_rejected`, `token_exchange_failed`, `identity_verification_failed`: the provider response could not be accepted. Check the provider settings, then request a new sign-in. - `processing_interrupted`: the exchange or device confirmation did not finish within one minute. Ask the customer to sign in again and return to Messages. - `apple_authentication_failure`: the Messages device reported a failed sign-in. Request a new sign-in. - `authentication_replayed`: the provider callback was used more than once. Request a new sign-in. - `message_submission_failed`, `message_failed`: the sign-in message could not be sent. Other values are message delivery reasons passed through unchanged. |
+| `identity` | `object \| null` | No | Validated identity claims. Verification does not create a persistent login session or grant access to customer systems. |
+
+<AccordionGroup>
+<Accordion title="identity full type">
+
+```text
+{
+  issuer?: string | null,
+  subject?: string | null,
+  name?: string | null,
+  email?: string | null,
+  email_verified?: boolean | null,
+  authenticated_at?: string | null,
+  verified_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTyping
+
+`ambConversations.createTyping`
+
+Send a typing indicator.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.ambConversations.createTyping({ conversation_id: 'acv_01krdgeqcxet5s7t44vh8rt9mg', event: 'typing_start' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `event` | `typing_start \| typing_end` | Yes | The typing signal to send. `typing_start` tells the customer's device that an operator is composing a reply. `typing_end` tells it composition stopped without a message following. Apple expects at most one `typing_start` before the reply it precedes; sending it again before that reply is not meaningful and may be dropped. `typing_end`'s behavior against a live conversation is unproven: the legacy platform's implementation was disabled after it caused issues, so treat it as best-effort. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bird accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`ambConversations.get`
+
+Get a conversation using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.ambConversations.get({ conversation_id: 'acv_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_status` | `string \| null` | No | Whether the conversation needs attention in the workspace inbox. Set it to `resolved` when the work is finished. A new inbound message reopens the same conversation. Changing inbox status preserves message history and does not change the channel's permission to send messages or mark messages read. |
+| `recipient` | `object \| null` | No | The customer on the other side of this Apple Messages for Business conversation. |
+| `routing` | `object \| null` | No | Routing context the conversation is filed under. Routing rules set it when the conversation opens or reopens, or when the customer writes after it was resolved. A teammate can move the queue or apply a pending `routing_change`. |
+| `routing_change` | `object \| null` | No | Routing from a later customer message that differs from `routing`, waiting for a teammate to apply or dismiss it. Null when there is none. Only recorded while the inbox status is open; resolving the conversation or moving its queue clears it. |
+| `last_message` | `object \| null` | No | Most recent message, or null when no message identity has been recorded for the conversation, for example one opened by an invitation acceptance before its first message. |
+| `id` | `string \| null` | No | — |
+| `business_account_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Apple's native conversation state, which determines whether replies can be sent. A customer close or an Apple 410 response closes it; a newer inbound message reopens it. This API has no native close operation. Use `inbox_status` to resolve workspace inbox work independently. |
+| `origin` | `string \| null` | No | How the conversation started. `entry_point` means the customer opened it from one of your configured Apple Messages for Business entry points. `invitation` means the customer accepted an invitation, which opened the conversation, or whose first message opened it when the acceptance could not (for example while the business was disconnected). This is set once when the conversation is created and never changes. |
+| `device_capabilities` | `string[] \| null` | No | The device capability tokens recorded for this conversation. When an inbound message creates, reopens, or updates an open conversation, a non-empty list replaces the previous tokens. Empty lists and delayed messages that leave the conversation closed preserve the previous tokens. An empty stored list means the device's capabilities are unknown. Implemented message types may still be sent, but device rendering support has not been confirmed. Authentication requires an explicitly advertised AUTH2 capability. |
+| `supported_content_kinds` | `string[] \| null` | No | Implemented baseline types plus interactive types confirmed by `device_capabilities`. An empty capability list yields text, attachments and rich links; it does not establish support for other types. Unadvertised quick replies, list pickers, time pickers and forms are refused when capabilities are known. Custom apps and opaque interactive references are not included because their device support cannot be inferred from these tokens. Unsupported roadmap types cannot be sent. |
+| `locale` | `string \| null` | No | The customer's locale recorded for this conversation. Messages without a locale and delayed messages that leave the conversation closed preserve the previous value. Empty when no locale is known. Preserved in Apple's locale format, for example `en_US@rg=nlzzzz`. |
+| `unread_count` | `number \| null` | No | Number of inbound messages the workspace has not acknowledged. Shared across the workspace. Pass read with a date-time to acknowledge received inbound messages through that timestamp. Sending a reply does not change this count. |
+| `assigned_to` | `string \| null \| null` | No | The user this conversation is assigned to, or null when unassigned. Assignment is not rechecked against workspace membership on read, so it can still name a user whose access was removed. |
+| `labels` | `string[] \| null` | No | Workspace labels on this conversation. Labels do not change read state or inbox status. |
+| `closed_at` | `string \| null \| null` | No | When the native Apple conversation was closed. Null while its native status is open; independent of inbox status. |
+| `closed_reason` | `string \| null \| null` | No | Why the native Apple conversation was closed. Null while its native status is open; independent of inbox status. |
+| `created_at` | `string \| null` | No | When this conversation was created. |
+| `updated_at` | `string \| null` | No | When this conversation last changed. |
+| `authentication` | `object \| null` | No | Latest authentication request and the last verified identity. Included when you read one conversation, not in list results. |
+
+<AccordionGroup>
+<Accordion title="recipient full type">
+
+```text
+{
+  opaque_user_id?: string | null | null,
+  phone_number?: string | null | null,
+  display_name?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="routing full type">
+
+```text
+{
+  group_id?: string | null | null,
+  intent_id?: string | null | null,
+  entry_point?: string | null | null,
+  queue?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="routing_change full type">
+
+```text
+{
+  group_id?: string | null | null,
+  intent_id?: string | null | null,
+  entry_point?: string | null | null,
+  queue?: string | null | null,
+  message_id?: string | null,
+  received_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="last_message full type">
+
+```text
+{
+  id?: string | null,
+  direction?: string | null,
+  created_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="authentication full type">
+
+```text
+{
+  latest_attempt?: {
+    id?: string | null,
+    conversation_id?: string | null,
+    provider_id?: string | null,
+    provider_revision?: number | null,
+    message_id?: string | null | null,
+    status?: string | null,
+    created_at?: string | null,
+    expires_at?: string | null,
+    completed_at?: string | null,
+    failure_code?: string | null,
+    identity?: {
+      issuer?: string | null,
+      subject?: string | null,
+      name?: string | null,
+      email?: string | null,
+      email_verified?: boolean | null,
+      authenticated_at?: string | null,
+      verified_at?: string | null
+    } | null
+  } | null,
+  last_verified?: {
+    authentication_id?: string | null,
+    provider_id?: string | null,
+    provider_revision?: number | null,
+    identity?: {
+      issuer?: string | null,
+      subject?: string | null,
+      name?: string | null,
+      email?: string | null,
+      email_verified?: boolean | null,
+      authenticated_at?: string | null,
+      verified_at?: string | null
+    } | null,
+    historical?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAuthentication
+
+`ambConversations.getAuthentication`
+
+Get an authentication request.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.ambConversations.getAuthentication({ conversation_id: 'acv_01krdgeqcxet5s7t44vh8rt9mg', authentication_id: 'amauth_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | — |
+| `authentication_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `conversation_id` | `string \| null` | No | — |
+| `provider_id` | `string \| null` | No | — |
+| `provider_revision` | `number \| null` | No | Provider revision used by this attempt. |
+| `message_id` | `string \| null \| null` | No | Authentication message reference, or null before acceptance. |
+| `status` | `string \| null` | No | Progress of an authentication request. Every value except `pending` and `processing` is terminal. - `pending`: the sign-in message was accepted and the customer has not finished. - `processing`: the authorization code is being exchanged or Bird is waiting for confirmation from the originating Messages device. - `succeeded`: the identity was validated and the originating Messages device confirmed sign-in. - `failed`: delivery, identity verification or device confirmation failed, or the provider callback was replayed. - `cancelled`: the customer or the provider declined authorization. - `expired`: the request passed its ten-minute lifetime. - `superseded`: a newer request, or a change to the conversation, business or provider, replaced the request. |
+| `created_at` | `string \| null` | No | When the attempt was created. |
+| `expires_at` | `string \| null` | No | When this attempt expires. |
+| `completed_at` | `string \| null` | No | When the attempt reached a terminal outcome. |
+| `failure_code` | `string \| null` | No | Why the request did not succeed. Contains no provider response or credentials. - `authentication_expired`: ten minutes passed. Request a new sign-in. - `new_authentication`: a newer request replaced this one. - `conversation_closed` and `conversation_changed`: the conversation closed or reopened. Wait for the customer to write again. - `configuration_changed`: the provider settings changed or the business was disconnected. - `user_cancelled`, `apple_authentication_cancel`: the customer declined. - `provider_rejected`, `token_exchange_failed`, `identity_verification_failed`: the provider response could not be accepted. Check the provider settings, then request a new sign-in. - `processing_interrupted`: the exchange or device confirmation did not finish within one minute. Ask the customer to sign in again and return to Messages. - `apple_authentication_failure`: the Messages device reported a failed sign-in. Request a new sign-in. - `authentication_replayed`: the provider callback was used more than once. Request a new sign-in. - `message_submission_failed`, `message_failed`: the sign-in message could not be sent. Other values are message delivery reasons passed through unchanged. |
+| `identity` | `object \| null` | No | Validated identity claims. Verification does not create a persistent login session or grant access to customer systems. |
+
+<AccordionGroup>
+<Accordion title="identity full type">
+
+```text
+{
+  issuer?: string | null,
+  subject?: string | null,
+  name?: string | null,
+  email?: string | null,
+  email_verified?: boolean | null,
+  authenticated_at?: string | null,
+  verified_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`ambConversations.list`
+
+List conversations using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.ambConversations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_status` | `open \| resolved` | No | Whether the conversation needs attention in the workspace inbox. Set it to `resolved` when the work is finished. A new inbound message reopens the same conversation. Changing inbox status preserves message history and does not change the channel's permission to send messages or mark messages read. |
+| `business_account_id` | `string` | No | — |
+| `status` | `open \| closed` | No | Apple's native conversation state, which determines whether replies can be sent. A customer close or an Apple 410 response closes it; a newer inbound message reopens it. This API has no native close operation. Use `inbox_status` to resolve workspace inbox work independently. |
+| `intent_id` | `string` | No | Filter to conversations with this entry point intent, as sent in Apple's intentID. Conversations whose entry point carried no intent match only when this filter is omitted. |
+| `group_id` | `string` | No | Filter to conversations with this entry point group, as sent in Apple's groupID. Conversations whose entry point carried no group match only when this filter is omitted. |
+| `queue` | `string` | No | Filter to conversations in this queue. Pass an empty string to match unrouted conversations, the ones no routing rule has claimed. |
+| `assigned_to` | `string` | No | Return conversations assigned to this workspace member. Pass `me` for the signed-in user or `unassigned` for conversations without an assignee. An API key cannot use `me` and receives a `422` response. |
+| `label` | `string[]` | No | Return conversations carrying this label, matched in any casing. Repeat the parameter to require every supplied label. A name the workspace doesn't have matches nothing. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Page of conversations, newest first by last message. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  inbox_status?: string | null,
+  recipient?: {
+    opaque_user_id?: string | null | null,
+    phone_number?: string | null | null,
+    display_name?: string | null | null
+  } | null,
+  routing?: {
+    group_id?: string | null | null,
+    intent_id?: string | null | null,
+    entry_point?: string | null | null,
+    queue?: string | null | null
+  } | null,
+  routing_change?: {
+    group_id?: string | null | null,
+    intent_id?: string | null | null,
+    entry_point?: string | null | null,
+    queue?: string | null | null,
+    message_id?: string | null,
+    received_at?: string | null
+  } | null | null,
+  last_message?: {
+    id?: string | null,
+    direction?: string | null,
+    created_at?: string | null
+  } | null | null,
+  id?: string | null,
+  business_account_id?: string | null,
+  status?: string | null,
+  origin?: string | null,
+  device_capabilities?: string[] | null,
+  supported_content_kinds?: string[] | null,
+  locale?: string | null,
+  unread_count?: number | null,
+  assigned_to?: string | null | null,
+  labels?: string[] | null,
+  closed_at?: string | null | null,
+  closed_reason?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  authentication?: {
+    latest_attempt?: {
+      id?: string | null,
+      conversation_id?: string | null,
+      provider_id?: string | null,
+      provider_revision?: number | null,
+      message_id?: string | null | null,
+      status?: string | null,
+      created_at?: string | null,
+      expires_at?: string | null,
+      completed_at?: string | null,
+      failure_code?: string | null,
+      identity?: {
+        issuer?: string | null,
+        subject?: string | null,
+        name?: string | null,
+        email?: string | null,
+        email_verified?: boolean | null,
+        authenticated_at?: string | null,
+        verified_at?: string | null
+      } | null
+    } | null,
+    last_verified?: {
+      authentication_id?: string | null,
+      provider_id?: string | null,
+      provider_revision?: number | null,
+      identity?: {
+        issuer?: string | null,
+        subject?: string | null,
+        name?: string | null,
+        email?: string | null,
+        email_verified?: boolean | null,
+        authenticated_at?: string | null,
+        verified_at?: string | null
+      } | null,
+      historical?: boolean | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMessages
+
+`ambConversations.listMessages`
+
+List messages in a conversation.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.ambConversations.listMessages({ conversation_id: 'acv_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | — |
+| `direction` | `outbound \| inbound` | No | Whether a message was sent by the business or received from the customer: - `outbound`: A reply the business sent into the conversation. - `inbound`: A message the customer sent. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Page of Apple Messages for Business messages, newest first. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  conversation_id?: string | null,
+  business_account_id?: string | null,
+  from?: string | null,
+  to?: string | null,
+  direction?: string | null,
+  status?: string | null,
+  kind?: string | null,
+  source?: string | null,
+  text?: any | {
+    attachments?: any | null
+  } | null,
+  rich_link?: {
+    rich_link_data?: {
+      url?: string | null,
+      title?: string | null,
+      assets?: {
+        image?: {
+          source_url?: string | null,
+          mime_type?: string | null,
+          layout?: string | null
+        } | null,
+        video?: {
+          url?: string | null,
+          mime_type?: string | null
+        } | null
+      } | null
+    } | null,
+    rich_link_construct?: {
+      url?: string | null,
+      store_region?: string | null
+    } | null
+  } | null,
+  interactive?: {
+    received_message?: {
+      title?: string | null,
+      subtitle?: string | null,
+      style?: string | null,
+      image_identifier?: string | null,
+      image_title?: string | null,
+      image_subtitle?: string | null,
+      secondary_subtitle?: string | null,
+      tertiary_subtitle?: string | null
+    } | null,
+    reply_message?: {
+      title?: string | null,
+      subtitle?: string | null,
+      style?: string | null,
+      image_identifier?: string | null,
+      image_title?: string | null,
+      image_subtitle?: string | null,
+      secondary_subtitle?: string | null,
+      tertiary_subtitle?: string | null
+    } | null,
+    session_identifier?: string | null,
+    request_identifier?: string | null,
+    images?: {
+      identifier?: string | null,
+      source_url?: string | null,
+      description?: string | null
+    }[] | null,
+    quick_reply?: {
+      summary_text?: string | null,
+      items?: {
+        identifier?: string | null,
+        title?: string | null
+      }[] | null
+    } | null,
+    list_picker?: {
+      sections?: {
+        title?: string | null,
+        order?: number | null | null,
+        items?: {
+          identifier?: string | null,
+          title?: string | null,
+          subtitle?: string | null | null,
+          image_identifier?: string | null | null,
+          order?: number | null
+        }[] | null,
+        multiple_selection?: boolean | null
+      }[] | null
+    } | null,
+    event?: {
+      identifier?: string | null,
+      location?: {
+        title?: string | null,
+        latitude?: number | null,
+        longitude?: number | null,
+        coordinates?: string | null,
+        radius?: number | null
+      } | null,
+      timezone_offset?: number | null,
+      timezone?: string | null,
+      timeslots?: {
+        identifier?: string | null,
+        start_at?: string | null,
+        duration_seconds?: number | null
+      }[] | null,
+      image_identifier?: string | null,
+      title?: string | null
+    } | null,
+    dynamic?: {
+      data?: {
+        start_page_identifier?: string | null,
+        private?: boolean | null,
+        show_summary?: boolean | null,
+        splash?: {
+          header?: string | null,
+          splash_text?: string | null,
+          button_title?: string | null,
+          image_identifier?: string | null
+        } | null,
+        pages?: (
+          {
+            page_identifier?: string | null,
+            type?: string & string | null,
+            title?: string | null,
+            subtitle?: string | null,
+            next_page_identifier?: string | null,
+            submit_form?: boolean | null,
+            multiple_selection?: boolean | null,
+            items?: {
+              identifier?: string | null,
+              title?: string | null,
+              value?: string | null,
+              image_identifier?: string | null,
+              next_page_identifier?: string | null
+            }[] | null
+          } | {
+            page_identifier?: string | null,
+            type?: string & string | null,
+            title?: string | null,
+            subtitle?: string | null,
+            next_page_identifier?: string | null,
+            submit_form?: boolean | null,
+            picker_title?: string | null,
+            selected_item_index?: number | null,
+            items?: {
+              identifier?: string | null,
+              title?: string | null,
+              value?: string | null
+            }[] | null
+          } | {
+            page_identifier?: string | null,
+            type?: string & string | null,
+            title?: string | null,
+            subtitle?: string | null,
+            next_page_identifier?: string | null,
+            submit_form?: boolean | null,
+            hint_text?: string | null,
+            options?: {
+              date_format?: string | null,
+              start_date?: string | null,
+              maximum_date?: string | null,
+              minimum_date?: string | null,
+              label_text?: string | null
+            } | null
+          } | {
+            page_identifier?: string | null,
+            type?: string & string | null,
+            title?: string | null,
+            subtitle?: string | null,
+            next_page_identifier?: string | null,
+            submit_form?: boolean | null,
+            hint_text?: string | null,
+            options?: {
+              regex?: string | null,
+              placeholder?: string | null,
+              required?: boolean | null,
+              input_type?: string | null,
+              label_text?: string | null,
+              prefix_text?: string | null,
+              maximum_character_count?: number | null,
+              keyboard_type?: string | null,
+              text_content_type?: string | null
+            } | null
+          }
+        )[] | null
+      } | null
+    } | null,
+    imessage_app?: {
+      app_id?: string | null,
+      app_name?: string | null,
+      bid?: string | null,
+      url?: string | null,
+      app_icon_source_url?: string | null,
+      use_live_layout?: boolean | null
+    } | null,
+    payment?: {
+      payment_id?: string | null
+    } | null,
+    authenticate?: {
+      authentication_id?: string | null
+    } | null
+  } | null,
+  interactive_reply?: {
+    received_message?: {
+      title?: string | null,
+      subtitle?: string | null,
+      style?: string | null,
+      image_identifier?: string | null,
+      image_title?: string | null,
+      image_subtitle?: string | null,
+      secondary_subtitle?: string | null,
+      tertiary_subtitle?: string | null
+    } | null,
+    reply_message?: {
+      title?: string | null,
+      subtitle?: string | null,
+      style?: string | null,
+      image_identifier?: string | null,
+      image_title?: string | null,
+      image_subtitle?: string | null,
+      secondary_subtitle?: string | null,
+      tertiary_subtitle?: string | null
+    } | null,
+    session_identifier?: string | null,
+    request_identifier?: string | null,
+    images?: {
+      identifier?: string | null,
+      description?: string | null,
+      download_url?: string | null
+    }[] | null,
+    quick_reply?: {
+      selected_identifier?: string | null,
+      selected_index?: number | null,
+      items?: {
+        identifier?: string | null,
+        title?: string | null
+      }[] | null
+    } | null,
+    list_picker?: {
+      sections?: {
+        title?: string | null,
+        order?: number | null | null,
+        items?: {
+          identifier?: string | null,
+          title?: string | null,
+          subtitle?: string | null | null,
+          image_identifier?: string | null | null,
+          order?: number | null
+        }[] | null,
+        multiple_selection?: boolean | null
+      }[] | null
+    } | null,
+    event?: {
+      identifier?: string | null,
+      location?: {
+        title?: string | null,
+        latitude?: number | null,
+        longitude?: number | null,
+        coordinates?: string | null,
+        radius?: number | null
+      } | null,
+      timezone_offset?: number | null,
+      timeslots?: {
+        identifier?: string | null,
+        start_at?: string | null,
+        duration_seconds?: number | null
+      }[] | null,
+      image_identifier?: string | null,
+      title?: string | null
+    } | null,
+    dynamic?: {
+      data?: {
+        private?: boolean | null,
+        selections?: {
+          page_identifier?: string | null,
+          title?: string | null,
+          subtitle?: string | null,
+          items?: {
+            identifier?: string | null,
+            type?: string | null,
+            title?: string | null,
+            value?: string | null
+          }[] | null
+        }[] | null
+      } | null
+    } | null,
+    payment?: {
+      state?: string | null
+    } | null,
+    authenticate?: {
+      status?: string | null
+    } | null,
+    imessage_app?: {
+      app_id?: string | null,
+      app_name?: string | null,
+      bid?: string | null,
+      url?: string | null,
+      use_live_layout?: boolean | null,
+      app_icon_url?: string | null
+    } | null
+  } | null,
+  parts?: {
+    kind?: string | null,
+    body?: string | null,
+    subject?: string | null,
+    attachments?: number[] | null,
+    url?: string | null,
+    title?: string | null,
+    image_url?: string | null,
+    layout?: string | null,
+    sent?: boolean | null
+  }[] | null,
+  in_reply_to_message_id?: string | null,
+  reply_message_id?: string | null,
+  replied_at?: string | null,
+  locale?: string | null | null,
+  category?: string | null,
+  metadata?: {
+  } | null,
+  tags?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  reference?: string | null,
+  cost?: {
+    amount?: string | null,
+    currency_code?: string | null,
+    transaction_amount?: string | null | null,
+    passthrough_amount?: string | null | null
+  } | null | null,
+  last_error?: {
+    code?: string | null,
+    description?: string | null,
+    occurred_at?: string | null
+  } | null | null,
+  created_at?: string | null,
+  sent_at?: string | null | null,
+  group?: string | null,
+  intent?: string | null,
+  requested_language?: string | null | null,
+  resolved_language?: string | null | null,
+  template_id?: string | null | null,
+  template_version_id?: string | null | null,
+  template_content_hash?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`ambConversations.update`
+
+Update a conversation.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.ambConversations.update({ conversation_id: 'acv_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `assigned_to` | `string \| null` | No | User to assign this conversation to. Pass a workspace member's user ID, `me` for the signed-in user, or null to unassign it. An API key cannot use `me` and receives a `422` response. |
+| `inbox_status` | `open \| resolved` | No | Whether the conversation needs attention in the workspace inbox. Set it to `resolved` when the work is finished. A new inbound message reopens the same conversation. Changing inbox status preserves message history and does not change the channel's permission to send messages or mark messages read. |
+| `labels` | `string[]` | No | Labels from your workspace's label list. On update, this replaces the full set; pass an empty array to clear every label. Labels do not change read state or inbox status. A name matches the workspace's labels in any casing: adding "Urgent" where the workspace has "urgent" applies "urgent", and responses return the workspace's spelling. A name the workspace doesn't have yet becomes a new label. It must contain 1 to 64 characters, with no commas, control characters, or leading or trailing whitespace, and can't take the workspace past its limit of 100 labels. A new label can't use a reserved name: `all`, `archive`, `archived`, `assigned`, `blocked`, `closed`, `deleted`, `draft`, `drafts`, `flagged`, `important`, `inbox`, `junk`, `muted`, `none`, `open`, `outbox`, `pinned`, `read`, `scheduled`, `sent`, `snoozed`, `spam`, `starred`, `trash` or `unread`, in any casing. A label the workspace already has keeps working even if its name is reserved. |
+| `read` | `string` | No | Mark received inbound messages with created_at at or before this timestamp as read in the shared workspace inbox. Messages sharing the timestamp are included together. Later arrivals remain unread until another read update. This does not send a read receipt to the customer or change inbox status. Omit to leave read state unchanged. |
+| `queue` | `string \| null` | No | Queue to move the conversation to, or null to leave it unrouted. Routing rules do not run, and the conversation keeps its group and intent. Moving the queue clears any pending `routing_change`, and cannot be combined with an `apply` decision. |
+| `routing_change` | `object` | No | Settles the conversation's pending `routing_change`. `message_id` names the change you reviewed: the request fails with `409` when the pending change has a different message ID, because a newer customer message replaced it or a teammate already settled it. Either action clears `routing_change`. |
+
+<AccordionGroup>
+<Accordion title="routing_change full type">
+
+```text
+{
+  action: apply | dismiss,
+  message_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_status` | `string \| null` | No | Whether the conversation needs attention in the workspace inbox. Set it to `resolved` when the work is finished. A new inbound message reopens the same conversation. Changing inbox status preserves message history and does not change the channel's permission to send messages or mark messages read. |
+| `recipient` | `object \| null` | No | The customer on the other side of this Apple Messages for Business conversation. |
+| `routing` | `object \| null` | No | Routing context the conversation is filed under. Routing rules set it when the conversation opens or reopens, or when the customer writes after it was resolved. A teammate can move the queue or apply a pending `routing_change`. |
+| `routing_change` | `object \| null` | No | Routing from a later customer message that differs from `routing`, waiting for a teammate to apply or dismiss it. Null when there is none. Only recorded while the inbox status is open; resolving the conversation or moving its queue clears it. |
+| `last_message` | `object \| null` | No | Most recent message, or null when no message identity has been recorded for the conversation, for example one opened by an invitation acceptance before its first message. |
+| `id` | `string \| null` | No | — |
+| `business_account_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Apple's native conversation state, which determines whether replies can be sent. A customer close or an Apple 410 response closes it; a newer inbound message reopens it. This API has no native close operation. Use `inbox_status` to resolve workspace inbox work independently. |
+| `origin` | `string \| null` | No | How the conversation started. `entry_point` means the customer opened it from one of your configured Apple Messages for Business entry points. `invitation` means the customer accepted an invitation, which opened the conversation, or whose first message opened it when the acceptance could not (for example while the business was disconnected). This is set once when the conversation is created and never changes. |
+| `device_capabilities` | `string[] \| null` | No | The device capability tokens recorded for this conversation. When an inbound message creates, reopens, or updates an open conversation, a non-empty list replaces the previous tokens. Empty lists and delayed messages that leave the conversation closed preserve the previous tokens. An empty stored list means the device's capabilities are unknown. Implemented message types may still be sent, but device rendering support has not been confirmed. Authentication requires an explicitly advertised AUTH2 capability. |
+| `supported_content_kinds` | `string[] \| null` | No | Implemented baseline types plus interactive types confirmed by `device_capabilities`. An empty capability list yields text, attachments and rich links; it does not establish support for other types. Unadvertised quick replies, list pickers, time pickers and forms are refused when capabilities are known. Custom apps and opaque interactive references are not included because their device support cannot be inferred from these tokens. Unsupported roadmap types cannot be sent. |
+| `locale` | `string \| null` | No | The customer's locale recorded for this conversation. Messages without a locale and delayed messages that leave the conversation closed preserve the previous value. Empty when no locale is known. Preserved in Apple's locale format, for example `en_US@rg=nlzzzz`. |
+| `unread_count` | `number \| null` | No | Number of inbound messages the workspace has not acknowledged. Shared across the workspace. Pass read with a date-time to acknowledge received inbound messages through that timestamp. Sending a reply does not change this count. |
+| `assigned_to` | `string \| null \| null` | No | The user this conversation is assigned to, or null when unassigned. Assignment is not rechecked against workspace membership on read, so it can still name a user whose access was removed. |
+| `labels` | `string[] \| null` | No | Workspace labels on this conversation. Labels do not change read state or inbox status. |
+| `closed_at` | `string \| null \| null` | No | When the native Apple conversation was closed. Null while its native status is open; independent of inbox status. |
+| `closed_reason` | `string \| null \| null` | No | Why the native Apple conversation was closed. Null while its native status is open; independent of inbox status. |
+| `created_at` | `string \| null` | No | When this conversation was created. |
+| `updated_at` | `string \| null` | No | When this conversation last changed. |
+| `authentication` | `object \| null` | No | Latest authentication request and the last verified identity. Included when you read one conversation, not in list results. |
+
+<AccordionGroup>
+<Accordion title="recipient full type">
+
+```text
+{
+  opaque_user_id?: string | null | null,
+  phone_number?: string | null | null,
+  display_name?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="routing full type">
+
+```text
+{
+  group_id?: string | null | null,
+  intent_id?: string | null | null,
+  entry_point?: string | null | null,
+  queue?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="routing_change full type">
+
+```text
+{
+  group_id?: string | null | null,
+  intent_id?: string | null | null,
+  entry_point?: string | null | null,
+  queue?: string | null | null,
+  message_id?: string | null,
+  received_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="last_message full type">
+
+```text
+{
+  id?: string | null,
+  direction?: string | null,
+  created_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="authentication full type">
+
+```text
+{
+  latest_attempt?: {
+    id?: string | null,
+    conversation_id?: string | null,
+    provider_id?: string | null,
+    provider_revision?: number | null,
+    message_id?: string | null | null,
+    status?: string | null,
+    created_at?: string | null,
+    expires_at?: string | null,
+    completed_at?: string | null,
+    failure_code?: string | null,
+    identity?: {
+      issuer?: string | null,
+      subject?: string | null,
+      name?: string | null,
+      email?: string | null,
+      email_verified?: boolean | null,
+      authenticated_at?: string | null,
+      verified_at?: string | null
+    } | null
+  } | null,
+  last_verified?: {
+    authentication_id?: string | null,
+    provider_id?: string | null,
+    provider_revision?: number | null,
+    identity?: {
+      issuer?: string | null,
+      subject?: string | null,
+      name?: string | null,
+      email?: string | null,
+      email_verified?: boolean | null,
+      authenticated_at?: string | null,
+      verified_at?: string | null
+    } | null,
+    historical?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

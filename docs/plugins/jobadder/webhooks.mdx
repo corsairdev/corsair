@@ -1,0 +1,1657 @@
+---
+title: "JobAdder webhooks"
+sidebarTitle: "Webhooks"
+description: "JobAdder incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The JobAdder plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/jobadder/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `events`
+  - `candidate_skill_updated` (`events.candidate_skill_updated`)
+  - `candidate_status_changed` (`events.candidate_status_changed`)
+  - `candidate_updated` (`events.candidate_updated`)
+  - `company_address_updated` (`events.company_address_updated`)
+  - `company_status_changed` (`events.company_status_changed`)
+  - `company_updated` (`events.company_updated`)
+  - `contact_status_changed` (`events.contact_status_changed`)
+  - `contact_updated` (`events.contact_updated`)
+  - `event_interview_evaluation_submitted` (`events.event_interview_evaluation_submitted`)
+  - `event_scheduled` (`events.event_scheduled`)
+  - `folder_candidate_added` (`events.folder_candidate_added`)
+  - `folder_candidate_removed` (`events.folder_candidate_removed`)
+  - `folder_company_added` (`events.folder_company_added`)
+  - `folder_company_removed` (`events.folder_company_removed`)
+  - `folder_contact_added` (`events.folder_contact_added`)
+  - `folder_contact_removed` (`events.folder_contact_removed`)
+  - `folder_job_added` (`events.folder_job_added`)
+  - `folder_job_removed` (`events.folder_job_removed`)
+  - `folder_jobapplication_added` (`events.folder_jobapplication_added`)
+  - `folder_jobapplication_removed` (`events.folder_jobapplication_removed`)
+  - `folder_placement_added` (`events.folder_placement_added`)
+  - `folder_placement_removed` (`events.folder_placement_removed`)
+  - `folder_updated` (`events.folder_updated`)
+  - `interview_evaluation_submitted` (`events.interview_evaluation_submitted`)
+  - `interview_scheduled` (`events.interview_scheduled`)
+  - `job_invoice_sent` (`events.job_invoice_sent`)
+  - `job_status_changed` (`events.job_status_changed`)
+  - `jobad_expired` (`events.jobad_expired`)
+  - `jobad_posted` (`events.jobad_posted`)
+  - `jobapplication_status_changed` (`events.jobapplication_status_changed`)
+  - `opportunity_stage_changed` (`events.opportunity_stage_changed`)
+  - `placement_approved` (`events.placement_approved`)
+  - `placement_status_changed` (`events.placement_status_changed`)
+  - `sms_sent` (`events.sms_sent`)
+  - `user_suspended` (`events.user_suspended`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Events
+
+### Candidate Skill Updated
+
+`events.candidate_skill_updated`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  apiVersion: 2,
+  event: candidate_skill_updated,
+  eventId: string,
+  eventDate: string,
+  eventData?: {
+  } | null,
+  eventUser?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jobadder({
+    webhookHooks: {
+        events: {
+            candidate_skill_updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Candidate Status Changed
+
+`events.candidate_status_changed`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  apiVersion: 2,
+  event: candidate_status_changed,
+  eventId: string,
+  eventDate: string,
+  eventData?: {
+  } | null,
+  eventUser?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jobadder({
+    webhookHooks: {
+        events: {
+            candidate_status_changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Candidate Updated
+
+`events.candidate_updated`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  apiVersion: 2,
+  event: candidate_updated,
+  eventId: string,
+  eventDate: string,
+  eventData?: {
+  } | null,
+  eventUser?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jobadder({
+    webhookHooks: {
+        events: {
+            candidate_updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Company Address Updated
+
+`events.company_address_updated`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  apiVersion: 2,
+  event: company_address_updated,
+  eventId: string,
+  eventDate: string,
+  eventData?: {
+  } | null,
+  eventUser?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jobadder({
+    webhookHooks: {
+        events: {
+            company_address_updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Company Status Changed
+
+`events.company_status_changed`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  apiVersion: 2,
+  event: company_status_changed,
+  eventId: string,
+  eventDate: string,
+  eventData?: {
+  } | null,
+  eventUser?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jobadder({
+    webhookHooks: {
+        events: {
+            company_status_changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Company Updated
+
+`events.company_updated`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  apiVersion: 2,
+  event: company_updated,
+  eventId: string,
+  eventDate: string,
+  eventData?: {
+  } | null,
+  eventUser?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jobadder({
+    webhookHooks: {
+        events: {
+            company_updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Contact Status Changed
+
+`events.contact_status_changed`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  apiVersion: 2,
+  event: contact_status_changed,
+  eventId: string,
+  eventDate: string,
+  eventData?: {
+  } | null,
+  eventUser?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jobadder({
+    webhookHooks: {
+        events: {
+            contact_status_changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Contact Updated
+
+`events.contact_updated`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  apiVersion: 2,
+  event: contact_updated,
+  eventId: string,
+  eventDate: string,
+  eventData?: {
+  } | null,
+  eventUser?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jobadder({
+    webhookHooks: {
+        events: {
+            contact_updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Event Interview Evaluation Submitted
+
+`events.event_interview_evaluation_submitted`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  apiVersion: 2,
+  event: event_interview_evaluation_submitted,
+  eventId: string,
+  eventDate: string,
+  eventData?: {
+  } | null,
+  eventUser?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jobadder({
+    webhookHooks: {
+        events: {
+            event_interview_evaluation_submitted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Event Scheduled
+
+`events.event_scheduled`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  apiVersion: 2,
+  event: event_scheduled,
+  eventId: string,
+  eventDate: string,
+  eventData?: {
+  } | null,
+  eventUser?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jobadder({
+    webhookHooks: {
+        events: {
+            event_scheduled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Folder Candidate Added
+
+`events.folder_candidate_added`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  apiVersion: 2,
+  event: folder_candidate_added,
+  eventId: string,
+  eventDate: string,
+  eventData?: {
+  } | null,
+  eventUser?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jobadder({
+    webhookHooks: {
+        events: {
+            folder_candidate_added: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Folder Candidate Removed
+
+`events.folder_candidate_removed`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  apiVersion: 2,
+  event: folder_candidate_removed,
+  eventId: string,
+  eventDate: string,
+  eventData?: {
+  } | null,
+  eventUser?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jobadder({
+    webhookHooks: {
+        events: {
+            folder_candidate_removed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Folder Company Added
+
+`events.folder_company_added`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  apiVersion: 2,
+  event: folder_company_added,
+  eventId: string,
+  eventDate: string,
+  eventData?: {
+  } | null,
+  eventUser?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jobadder({
+    webhookHooks: {
+        events: {
+            folder_company_added: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Folder Company Removed
+
+`events.folder_company_removed`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  apiVersion: 2,
+  event: folder_company_removed,
+  eventId: string,
+  eventDate: string,
+  eventData?: {
+  } | null,
+  eventUser?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jobadder({
+    webhookHooks: {
+        events: {
+            folder_company_removed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Folder Contact Added
+
+`events.folder_contact_added`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  apiVersion: 2,
+  event: folder_contact_added,
+  eventId: string,
+  eventDate: string,
+  eventData?: {
+  } | null,
+  eventUser?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jobadder({
+    webhookHooks: {
+        events: {
+            folder_contact_added: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Folder Contact Removed
+
+`events.folder_contact_removed`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  apiVersion: 2,
+  event: folder_contact_removed,
+  eventId: string,
+  eventDate: string,
+  eventData?: {
+  } | null,
+  eventUser?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jobadder({
+    webhookHooks: {
+        events: {
+            folder_contact_removed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Folder Job Added
+
+`events.folder_job_added`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  apiVersion: 2,
+  event: folder_job_added,
+  eventId: string,
+  eventDate: string,
+  eventData?: {
+  } | null,
+  eventUser?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jobadder({
+    webhookHooks: {
+        events: {
+            folder_job_added: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Folder Job Removed
+
+`events.folder_job_removed`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  apiVersion: 2,
+  event: folder_job_removed,
+  eventId: string,
+  eventDate: string,
+  eventData?: {
+  } | null,
+  eventUser?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jobadder({
+    webhookHooks: {
+        events: {
+            folder_job_removed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Folder Jobapplication Added
+
+`events.folder_jobapplication_added`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  apiVersion: 2,
+  event: folder_jobapplication_added,
+  eventId: string,
+  eventDate: string,
+  eventData?: {
+  } | null,
+  eventUser?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jobadder({
+    webhookHooks: {
+        events: {
+            folder_jobapplication_added: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Folder Jobapplication Removed
+
+`events.folder_jobapplication_removed`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  apiVersion: 2,
+  event: folder_jobapplication_removed,
+  eventId: string,
+  eventDate: string,
+  eventData?: {
+  } | null,
+  eventUser?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jobadder({
+    webhookHooks: {
+        events: {
+            folder_jobapplication_removed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Folder Placement Added
+
+`events.folder_placement_added`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  apiVersion: 2,
+  event: folder_placement_added,
+  eventId: string,
+  eventDate: string,
+  eventData?: {
+  } | null,
+  eventUser?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jobadder({
+    webhookHooks: {
+        events: {
+            folder_placement_added: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Folder Placement Removed
+
+`events.folder_placement_removed`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  apiVersion: 2,
+  event: folder_placement_removed,
+  eventId: string,
+  eventDate: string,
+  eventData?: {
+  } | null,
+  eventUser?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jobadder({
+    webhookHooks: {
+        events: {
+            folder_placement_removed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Folder Updated
+
+`events.folder_updated`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  apiVersion: 2,
+  event: folder_updated,
+  eventId: string,
+  eventDate: string,
+  eventData?: {
+  } | null,
+  eventUser?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jobadder({
+    webhookHooks: {
+        events: {
+            folder_updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Interview Evaluation Submitted
+
+`events.interview_evaluation_submitted`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  apiVersion: 2,
+  event: interview_evaluation_submitted,
+  eventId: string,
+  eventDate: string,
+  eventData?: {
+  } | null,
+  eventUser?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jobadder({
+    webhookHooks: {
+        events: {
+            interview_evaluation_submitted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Interview Scheduled
+
+`events.interview_scheduled`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  apiVersion: 2,
+  event: interview_scheduled,
+  eventId: string,
+  eventDate: string,
+  eventData?: {
+  } | null,
+  eventUser?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jobadder({
+    webhookHooks: {
+        events: {
+            interview_scheduled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Job Invoice Sent
+
+`events.job_invoice_sent`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  apiVersion: 2,
+  event: job_invoice_sent,
+  eventId: string,
+  eventDate: string,
+  eventData?: {
+  } | null,
+  eventUser?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jobadder({
+    webhookHooks: {
+        events: {
+            job_invoice_sent: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Job Status Changed
+
+`events.job_status_changed`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  apiVersion: 2,
+  event: job_status_changed,
+  eventId: string,
+  eventDate: string,
+  eventData?: {
+  } | null,
+  eventUser?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jobadder({
+    webhookHooks: {
+        events: {
+            job_status_changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Jobad Expired
+
+`events.jobad_expired`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  apiVersion: 2,
+  event: jobad_expired,
+  eventId: string,
+  eventDate: string,
+  eventData?: {
+  } | null,
+  eventUser?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jobadder({
+    webhookHooks: {
+        events: {
+            jobad_expired: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Jobad Posted
+
+`events.jobad_posted`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  apiVersion: 2,
+  event: jobad_posted,
+  eventId: string,
+  eventDate: string,
+  eventData?: {
+  } | null,
+  eventUser?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jobadder({
+    webhookHooks: {
+        events: {
+            jobad_posted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Jobapplication Status Changed
+
+`events.jobapplication_status_changed`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  apiVersion: 2,
+  event: jobapplication_status_changed,
+  eventId: string,
+  eventDate: string,
+  eventData?: {
+  } | null,
+  eventUser?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jobadder({
+    webhookHooks: {
+        events: {
+            jobapplication_status_changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Opportunity Stage Changed
+
+`events.opportunity_stage_changed`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  apiVersion: 2,
+  event: opportunity_stage_changed,
+  eventId: string,
+  eventDate: string,
+  eventData?: {
+  } | null,
+  eventUser?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jobadder({
+    webhookHooks: {
+        events: {
+            opportunity_stage_changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Placement Approved
+
+`events.placement_approved`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  apiVersion: 2,
+  event: placement_approved,
+  eventId: string,
+  eventDate: string,
+  eventData?: {
+  } | null,
+  eventUser?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jobadder({
+    webhookHooks: {
+        events: {
+            placement_approved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Placement Status Changed
+
+`events.placement_status_changed`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  apiVersion: 2,
+  event: placement_status_changed,
+  eventId: string,
+  eventDate: string,
+  eventData?: {
+  } | null,
+  eventUser?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jobadder({
+    webhookHooks: {
+        events: {
+            placement_status_changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Sms Sent
+
+`events.sms_sent`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  apiVersion: 2,
+  event: sms_sent,
+  eventId: string,
+  eventDate: string,
+  eventData?: {
+  } | null,
+  eventUser?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jobadder({
+    webhookHooks: {
+        events: {
+            sms_sent: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### User Suspended
+
+`events.user_suspended`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  apiVersion: 2,
+  event: user_suspended,
+  eventId: string,
+  eventDate: string,
+  eventData?: {
+  } | null,
+  eventUser?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jobadder({
+    webhookHooks: {
+        events: {
+            user_suspended: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

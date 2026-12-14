@@ -1,0 +1,293 @@
+---
+title: "Greenhouse API: Custom Fields"
+sidebarTitle: "Custom Fields"
+description: "Greenhouse API reference for Custom Fields: 4 `greenhouse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customFields.create`
+
+Creates a custom field and returns it. Job, opening and offer fields also accept `required`, `office_ids` and `department_ids`, which the request schema does not list. Job fields also accept `require_approval`, `expose_in_job_board_api`, `api_only`, `use_for_job_approvals` and `use_for_offer_approvals`. Opening fields also accept `require_approval`, and offer fields accept `trigger_new_version`. Offer fields do not accept `private`, and opening fields do not accept `generate_email_token`. User attribute fields accept only `name`, `value_type`, `field_type`, `required`, `description` and `custom_field_options`. Requires harvest:custom_fields:create.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.customFields.create({ name: 'Engineering', field_type: 'application', value_type: 'short_text' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Human-readable label for the new field. Must be unique among active fields of the same `field_type`. |
+| `value_type` | `short_text \| long_text \| yes_no \| single_select \| multi_select \| currency \| currency_range \| number \| number_range \| date \| url \| user` | Yes | Data type and editor for the field. Determines which payload shape parent resources must use when supplying a value (e.g. `currency` expects `{value, unit}`, `user` expects a Greenhouse user id, `single_select`/`multi_select` expect option ids or names). Set at creation only — `value_type` cannot be changed once the field exists. |
+| `field_type` | `application \| candidate \| job \| offer \| opening \| user_attribute` | Yes | Resource the field attaches to. Determines which sibling create endpoint shape applies — see the field-type-specific variants of this request. `user_attribute` requires the User Attributes feature; organizations without it receive a 422. |
+| `private` | `boolean` | No | If `true`, only users granted the matching `View Private` permission can see this field's values. |
+| `generate_email_token` | `boolean` | No | If `true`, mints an email merge token that can be used to inject this field's value into candidate emails. |
+| `custom_field_options` | `object[]` | No | Initial option list for `single_select` / `multi_select` fields. Ignored for other value types. After creation, manage options via `/v3/custom_field_options`. |
+| `description` | `string` | No | Helper text shown beneath the field label in the UI. Plain text only. |
+
+<AccordionGroup>
+<Accordion title="custom_field_options full type">
+
+```text
+{
+  name?: string,
+  sort_order?: number,
+  external_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `field_type` | `string \| null` | No | Resource this field attaches to. Drives which create/update request shape applies and which endpoints accept the field as a `custom_fields` value (e.g. `job` fields appear on `/v3/jobs`, `candidate` fields on `/v3/candidates`). |
+| `sort_order` | `number \| null` | No | Display priority within the field group on this `field_type`. Lower values render first; alias of `priority` in V1/V2. |
+| `name` | `string \| null` | No | Human-readable label shown to recruiters and hiring managers (e.g. `Cost Center`, `Start Date`). Unique among active fields of the same `field_type`. |
+| `value_type` | `string \| null` | No | Data type and editor. `short_text`, `long_text`, `yes_no`, `single_select`, `multi_select`, `currency`, `currency_range`, `number`, `number_range`, `date`, `url`, `user`, `attachment`, `rich_text`, and the `*_hris` masked-PII variants. Only `single_select` and `multi_select` carry options — fetch them from `/v3/custom_field_options?custom_field_ids={id}`. |
+| `private` | `boolean \| null` | No | If `true`, only users granted the matching `View Private` permission can see or edit this field's values. |
+| `required` | `boolean \| null` | No | If `true`, a value must be supplied before the parent resource (job, offer, application, etc.) can be saved through the UI. The API still accepts blank values; enforcement happens at the form layer. |
+| `require_approval` | `boolean \| null` | No | Job and opening fields only. If `true`, edits to this field's value route through the job's approval workflow before taking effect. |
+| `trigger_new_version` | `boolean \| null` | No | Offer fields only. If `true`, changing this field's value on an existing offer creates a new offer version rather than mutating the current one in place. |
+| `active` | `boolean \| null \| null` | No | `true` when the field is in use; `false` after archival. Archived fields are still returned by default — pass `active=true` on `/v3/custom_fields` to filter to live fields only. |
+| `updated_by_id` | `number \| null \| null` | No | Id of the Greenhouse user who last edited the field definition, or `null` if no edit has been recorded. |
+| `internal_type` | `string \| null \| null` | No | Greenhouse-managed semantic role for system-supplied fields (`employment_type`, `offer_documents`, `start_date`, `school_name`, `degree`, `discipline`, `offer_opening`). `null` for org-defined custom fields. |
+| `expose_in_job_board_api` | `boolean \| null` | No | Job fields only. If `true`, the field's value is exposed on the public Job Board API alongside the job listing. |
+| `placeholder` | `string \| null \| null` | No | Greyed-out hint text shown inside an empty field input in the UI. |
+| `name_key` | `string \| null` | No | Stable lowercase identifier derived from `name` (e.g. `Cost Center` → `cost_center`). Use this — not `id` — as the canonical key when setting values via `custom_fields` on `/v3/jobs`, `/v3/offers`, `/v3/candidates`, and similar write endpoints. |
+| `description` | `string \| null \| null` | No | Helper text shown beneath the field label in the UI. Plain text, no markup. |
+| `application_type` | `string \| null \| null` | No | Application fields only. Restricts which applications the field appears on: `all_applications`, `candidate_applications` (applicants), or `prospect_applications`. `null` for non-application fields. |
+| `api_only` | `boolean \| null \| null` | No | Job fields only. If `true`, the field can only be edited through Harvest API calls — the UI renders it read-only. Mutually exclusive with `required`. |
+| `use_for_job_approvals` | `boolean \| null \| null` | No | Job fields only. If `true`, the field is included on the job-approval form so approvers see its value when reviewing the job. |
+| `use_for_offer_approvals` | `boolean \| null \| null` | No | Job fields only. If `true`, the field's value flows onto the offer-approval form for jobs that route offers through approvals. |
+| `template_token_string` | `string \| null \| null` | No | Merge token usable in offer letter templates (e.g. `{{CUSTOM_FIELD_NAME}}`). Returned for offer fields configured with a token; `null` otherwise. |
+| `default_value` | `object \| null` | No | Default value applied when a new parent record is created without an explicit value for this field. Shape varies by `value_type` (string for text/url, number for currency/number, option id for single_select, ISO 8601 for date). |
+
+<AccordionGroup>
+<Accordion title="default_value full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`customFields.delete`
+
+Deletes a custom field by marking it inactive, so it still appears in `GET /v3/custom_fields` with `active` false. Cleanup of its dependencies and links finishes after the response. If cleanup fails, the field becomes active again. A field used as a permission rule filter cannot be deleted: the call returns `422` until the field is removed from those rules. It cannot be restored through the API. Requires harvest:custom_fields:destroy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.greenhouse.api.customFields.delete({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`customFields.list`
+
+Lists custom fields of every `field_type`, including archived fields. To list the options of a select field, use `GET /v3/custom_field_options`. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:custom_fields:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.customFields.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `fields` | `(active \| api_only \| application_type \| created_at \| default_value \| description \| expose_in_job_board_api \| field_type \| id \| internal_type \| name \| name_key \| placeholder \| private \| require_approval \| required \| sort_order \| template_token_string \| trigger_new_version \| updated_at \| updated_by_id \| use_for_job_approvals \| use_for_offer_approvals \| value_type)[]` | No | Comma separated list of fields to return |
+| `field_type` | `job \| opening \| standard \| offer \| compensation_frequency \| candidate \| referral_question \| application \| rejection_question \| form \| agency_question \| user_attribute` | No | Filter by the resource the field attaches to (e.g. `job`, `offer`, `candidate`, `application`, `opening`, `user_attribute`). Replaces the V1 path segment `/v1/custom_fields/{field_type}`. |
+| `active` | `boolean` | No | Filter by archival status. Defaults to returning both active and archived; set `true` for live fields only, `false` for archived only. |
+| `name` | `string` | No | Filter to fields whose human-readable `name` exactly matches this value (case-insensitive). |
+| `name_key` | `string` | No | Filter to the field with this `name_key` (the stable lowercase identifier used when setting values on parent resources). Prefer this over `name` for integrations — `name_key` is stable across rename. |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  field_type?: string | null,
+  sort_order?: number | null,
+  name?: string | null,
+  value_type?: string | null,
+  private?: boolean | null,
+  required?: boolean | null,
+  require_approval?: boolean | null,
+  trigger_new_version?: boolean | null,
+  active?: boolean | null | null,
+  updated_by_id?: number | null | null,
+  internal_type?: string | null | null,
+  expose_in_job_board_api?: boolean | null,
+  placeholder?: string | null | null,
+  name_key?: string | null,
+  description?: string | null | null,
+  application_type?: string | null | null,
+  api_only?: boolean | null | null,
+  use_for_job_approvals?: boolean | null | null,
+  use_for_offer_approvals?: boolean | null | null,
+  template_token_string?: string | null | null,
+  default_value?: {
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customFields.update`
+
+Updates a custom field and returns it. You cannot change `field_type` or `value_type`, so create a new field to change either. Job, opening and offer fields also accept `required`, which the request schema does not list. Job fields also accept `require_approval`, `expose_in_job_board_api`, `api_only`, `use_for_job_approvals` and `use_for_offer_approvals`. Opening fields also accept `require_approval`, and offer fields accept `trigger_new_version`. Offer fields do not accept `private`, and user attribute fields accept only `name`, `description` and `required`. Requires harvest:custom_fields:update.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.customFields.update({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | No | New display label for the field. Renaming does not change `name_key` — integrations keyed off `name_key` continue working. |
+| `description` | `string` | No | New helper text shown beneath the field label in the UI. |
+| `private` | `boolean` | No | If `true`, only users granted the matching `View Private` permission can see this field's values. |
+| `template_token_string` | `string` | No | Updated merge token usable in offer letter templates. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `field_type` | `string \| null` | No | Resource this field attaches to. Drives which create/update request shape applies and which endpoints accept the field as a `custom_fields` value (e.g. `job` fields appear on `/v3/jobs`, `candidate` fields on `/v3/candidates`). |
+| `sort_order` | `number \| null` | No | Display priority within the field group on this `field_type`. Lower values render first; alias of `priority` in V1/V2. |
+| `name` | `string \| null` | No | Human-readable label shown to recruiters and hiring managers (e.g. `Cost Center`, `Start Date`). Unique among active fields of the same `field_type`. |
+| `value_type` | `string \| null` | No | Data type and editor. `short_text`, `long_text`, `yes_no`, `single_select`, `multi_select`, `currency`, `currency_range`, `number`, `number_range`, `date`, `url`, `user`, `attachment`, `rich_text`, and the `*_hris` masked-PII variants. Only `single_select` and `multi_select` carry options — fetch them from `/v3/custom_field_options?custom_field_ids={id}`. |
+| `private` | `boolean \| null` | No | If `true`, only users granted the matching `View Private` permission can see or edit this field's values. |
+| `required` | `boolean \| null` | No | If `true`, a value must be supplied before the parent resource (job, offer, application, etc.) can be saved through the UI. The API still accepts blank values; enforcement happens at the form layer. |
+| `require_approval` | `boolean \| null` | No | Job and opening fields only. If `true`, edits to this field's value route through the job's approval workflow before taking effect. |
+| `trigger_new_version` | `boolean \| null` | No | Offer fields only. If `true`, changing this field's value on an existing offer creates a new offer version rather than mutating the current one in place. |
+| `active` | `boolean \| null \| null` | No | `true` when the field is in use; `false` after archival. Archived fields are still returned by default — pass `active=true` on `/v3/custom_fields` to filter to live fields only. |
+| `updated_by_id` | `number \| null \| null` | No | Id of the Greenhouse user who last edited the field definition, or `null` if no edit has been recorded. |
+| `internal_type` | `string \| null \| null` | No | Greenhouse-managed semantic role for system-supplied fields (`employment_type`, `offer_documents`, `start_date`, `school_name`, `degree`, `discipline`, `offer_opening`). `null` for org-defined custom fields. |
+| `expose_in_job_board_api` | `boolean \| null` | No | Job fields only. If `true`, the field's value is exposed on the public Job Board API alongside the job listing. |
+| `placeholder` | `string \| null \| null` | No | Greyed-out hint text shown inside an empty field input in the UI. |
+| `name_key` | `string \| null` | No | Stable lowercase identifier derived from `name` (e.g. `Cost Center` → `cost_center`). Use this — not `id` — as the canonical key when setting values via `custom_fields` on `/v3/jobs`, `/v3/offers`, `/v3/candidates`, and similar write endpoints. |
+| `description` | `string \| null \| null` | No | Helper text shown beneath the field label in the UI. Plain text, no markup. |
+| `application_type` | `string \| null \| null` | No | Application fields only. Restricts which applications the field appears on: `all_applications`, `candidate_applications` (applicants), or `prospect_applications`. `null` for non-application fields. |
+| `api_only` | `boolean \| null \| null` | No | Job fields only. If `true`, the field can only be edited through Harvest API calls — the UI renders it read-only. Mutually exclusive with `required`. |
+| `use_for_job_approvals` | `boolean \| null \| null` | No | Job fields only. If `true`, the field is included on the job-approval form so approvers see its value when reviewing the job. |
+| `use_for_offer_approvals` | `boolean \| null \| null` | No | Job fields only. If `true`, the field's value flows onto the offer-approval form for jobs that route offers through approvals. |
+| `template_token_string` | `string \| null \| null` | No | Merge token usable in offer letter templates (e.g. `{{CUSTOM_FIELD_NAME}}`). Returned for offer fields configured with a token; `null` otherwise. |
+| `default_value` | `object \| null` | No | Default value applied when a new parent record is created without an explicit value for this field. Shape varies by `value_type` (string for text/url, number for currency/number, option id for single_select, ISO 8601 for date). |
+
+<AccordionGroup>
+<Accordion title="default_value full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,610 @@
+---
+title: "Mailgun API: Ips"
+sidebarTitle: "Ips"
+description: "Mailgun API reference for Ips: 16 `mailgun.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mailgun API reference](/plugins/mailgun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## accountSettings.list
+
+`ips.accountSettings.list`
+
+Get DIPP spillover settings for an account.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.ips.accountSettings.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `extra_dedicated_ips` | `object \| null` | No | the DIPP spillover settings for the account. This value will apply to all domains under the account |
+
+<AccordionGroup>
+<Accordion title="extra_dedicated_ips full type">
+
+```text
+{
+  pool_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## accountSettings.update
+
+`ips.accountSettings.update`
+
+Set or Modify the dedicated IP pool used for IP spillover.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.ips.accountSettings.update({
+	extra_dedicated_ips: { pool_id: '5c1a3e7671d81c04c017d5c7' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `extra_dedicated_ips` | `object` | Yes | the DIPP spillover settings for the account. This value will apply to all domains under the account |
+
+<AccordionGroup>
+<Accordion title="extra_dedicated_ips full type">
+
+```text
+{
+  pool_id: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+
+
+
+---
+
+## delete
+
+`ips.delete`
+
+Remove an IP from the domain pool, unlink a DIPP or remove the domain pool.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailgun.api.ips.delete({ ip: '1.2.3.4', name: 'hard bounce rate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string` | Yes | One of the following: `all`, `ip_pool` or a valid IP address. |
+| `name` | `string` | Yes | Domain name. Converted to `X-Mailgun-Domain-Id` header by the middleware. |
+| `replacement_ip` | `string` | No | Replacement IP or special value `shared`. |
+| `pool_id` | `string` | No | Replacement DIPP id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+
+
+
+---
+
+## details.list
+
+`ips.details.list`
+
+List account IPs - detailed view.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.ips.details.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum records to return |
+| `skip` | `number` | No | The amount of returned records to skip |
+| `pool_id` | `string` | No | Filter IPs linked to a pool. Value can be a specific pool ID, 'any' or 'none' |
+| `domain_id` | `string` | No | Filter IPs linked to a domain. Value can be a specific domain ID, 'any' or 'none' |
+| `subaccount_id` | `string` | No | Filter IPs linked to a subaccount. Value can be a specific subaccount ID, 'any' or 'none' |
+| `ip` | `string` | No | Search for IPs containing this text (supports partial matching) |
+| `sort_by` | `string` | No | Name of the field to sort results by |
+| `sort_order` | `string` | No | Sort results 'descending' or 'ascending' |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | list of IPs belonging to the account and subaccounts |
+| `total_count` | `number \| null` | No | total number of account IPs |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  address?: string | null,
+  parent_account_id?: string | null,
+  account_id?: string | null,
+  pool_ids?: string[] | null,
+  dedicated?: boolean | null,
+  created_at?: string | null,
+  pool_last_modified_at?: string | null,
+  domains_last_modified_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## domain.get
+
+`ips.domain.get`
+
+Get the dedicated IP pool used for spillover for a domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.ips.domain.get({ name: 'hard bounce rate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Id of the domain to get DIPP spillover settings for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `extra_dedicated_ips` | `object \| null` | No | the DIPP spillover settings for the account |
+
+<AccordionGroup>
+<Accordion title="extra_dedicated_ips full type">
+
+```text
+{
+  pool_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## domain.update
+
+`ips.domain.update`
+
+Set or modify the dediciated IP pool used for spillover for a domain.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.ips.domain.update({
+	name: 'hard bounce rate',
+	extra_dedicated_ips: { pool_id: '5c1a3e7671d81c04c017d5c7' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Id of the domain to update DIPP spillover settings for |
+| `extra_dedicated_ips` | `object` | Yes | the DIPP spillover settings for the account |
+
+<AccordionGroup>
+<Accordion title="extra_dedicated_ips full type">
+
+```text
+{
+  pool_id: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+
+
+
+---
+
+## domains.assign
+
+`ips.domains.assign`
+
+Assign an IP to all account domains.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.ips.domains.assign({ ip: '1.2.3.4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string` | Yes | The IP to Add |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `reference_id` | `string \| null` | No | — |
+
+
+
+---
+
+## domains.deleteAll
+
+`ips.domains.deleteAll`
+
+Remove an IP from all account domains.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailgun.api.ips.domains.deleteAll({ ip: '1.2.3.4', alternative: '<p>Order confirmation</p>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string` | Yes | The IP to Remove |
+| `alternative` | `string` | Yes | An IP that will replace the removed IP on all domains |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `reference_id` | `string \| null` | No | — |
+
+
+
+---
+
+## domains.list
+
+`ips.domains.list`
+
+Get all domains of an account where a specific IP is assigned.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.ips.domains.list({
+	ip: '1.2.3.4',
+	limit: 1,
+	search: 'northwind',
+	skip: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string` | Yes | The IP to filter on |
+| `limit` | `number` | Yes | The limit to apply to the returned domains |
+| `search` | `string` | Yes | The search query that the returned domains' names must match |
+| `skip` | `number` | Yes | The number of matching domains to skip in the response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | list of domains with the IP assigned, along with the IPs assigned to each domain |
+| `total_count` | `number \| null` | No | total number of domains with the IP assigned for the given query |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  ips?: string[] | null,
+  domain?: string | null,
+  linked_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`ips.get`
+
+Get details about account IP.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.ips.get({ ip: '1.2.3.4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string` | Yes | IP address to get details about |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dedicated` | `boolean \| null` | No | whether the IP is dedicated or shared |
+| `ip` | `string \| null` | No | IP address |
+| `rdns` | `string \| null` | No | reverse DNS of the IP address |
+
+
+
+---
+
+## ipBand.create
+
+`ips.ipBand.create`
+
+Place account IP into a dedicated IP band.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.ips.ipBand.create({ addr: '192.0.2.20', ip_band: 'standard' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addr` | `string` | Yes | IP address |
+| `ip_band` | `string` | Yes | Dedicated IP band to place the IP address into |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+
+
+
+---
+
+## list
+
+`ips.list`
+
+List account IPs (GET /v3/ips).
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.ips.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dedicated` | `boolean` | No | Return only dedicated IPs |
+| `enabled` | `boolean` | No | Return only enabled IPs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignable_to_pools` | `string[] \| null` | No | list of IPs that can be assigned to dedicated IP pools. |
+| `details` | `object[] \| null` | No | list of detailed information for each IP |
+| `items` | `string[] \| null` | No | list of IPs |
+| `total_count` | `number \| null` | No | total number of IPs for the given query |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  ip?: string | null,
+  is_on_warmup?: boolean | null,
+  dedicated?: boolean | null,
+  enabled?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pool.delete
+
+`ips.pool.delete`
+
+Remove an IP from the domain pool, unlink a DIPP or remove the domain pool.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailgun.api.ips.pool.delete({ ip: '1.2.3.4', name: 'hard bounce rate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string` | Yes | One of the following: `all`, `ip_pool` or a valid IP address. |
+| `name` | `string` | Yes | Domain name. Converted to `X-Mailgun-Domain-Id` header by the middleware. |
+| `replacement_ip` | `string` | No | Replacement IP or special value `shared`. |
+| `pool_id` | `string` | No | Replacement DIPP id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+
+
+
+---
+
+## requestNew.add
+
+`ips.requestNew.add`
+
+Add a new dedicated IP to the account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailgun.api.ips.requestNew.add({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## requestNew.list
+
+`ips.requestNew.list`
+
+Return the number of IPs available to the account per its billing plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.ips.requestNew.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowed` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="allowed full type">
+
+```text
+{
+  dedicated?: number | null,
+  shared?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subaccounts.update
+
+`ips.subaccounts.update`
+
+Update subaccount IP assignments.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.ips.subaccounts.update({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+
+
+
+---
+

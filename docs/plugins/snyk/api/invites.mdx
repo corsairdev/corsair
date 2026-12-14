@@ -1,0 +1,292 @@
+---
+title: "Snyk API: Invites"
+sidebarTitle: "Invites"
+description: "Snyk API reference for Invites: 3 `snyk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Snyk API reference](/plugins/snyk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`invites.create`
+
+Invite a user to an organization with a role. Needs approval: Emails an invitation to join the organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snyk.api.invites.create({
+	org_id: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	data: {
+		type: 'org_invitation',
+		attributes: { email: 'example@email.com', role: 'f1968726-1dca-42d4-a4dc-80cab99e2b6c' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The id of the org the user is being invited to |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes: {
+    email: string,
+    role: any
+  },
+  type: org_invitation
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    email?: string | null,
+    is_active?: boolean | null,
+    role?: string | null
+  } | null,
+  id?: string | null,
+  relationships?: {
+    org?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null,
+      links?: {
+        related?: string | {
+          href?: string | null,
+          meta?: {
+          } | null
+        } | null
+      } | null,
+      meta?: {
+      } | null
+    } | null
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  last?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  next?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  prev?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  related?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`invites.delete`
+
+Cancel a pending user invitations to an organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snyk.api.invites.delete({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed', invite_id: 'b4a72d16-3d04-5303-b05b-be3e79003b7f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The id of the org the user is being invited to |
+| `invite_id` | `string` | Yes | The id of the pending invite to cancel |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Snyk accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`invites.list`
+
+List pending user invitations to an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.invites.list({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The id of the org the user is being invited to |
+| `starting_after` | `string` | No | Return the page of results immediately after this cursor |
+| `ending_before` | `string` | No | Return the page of results immediately before this cursor |
+| `limit` | `number` | No | Number of results to return per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    email?: string | null,
+    is_active?: boolean | null,
+    role?: string | null
+  } | null,
+  id?: string | null,
+  relationships?: {
+    org?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null,
+      links?: {
+        related?: string | {
+          href?: string | null,
+          meta?: {
+          } | null
+        } | null
+      } | null,
+      meta?: {
+      } | null
+    } | null
+  } | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  last?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  next?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  prev?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  related?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

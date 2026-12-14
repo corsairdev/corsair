@@ -1,0 +1,1017 @@
+---
+title: "Bland AI API: Agents"
+sidebarTitle: "Agents"
+description: "Bland AI API reference for Agents: 16 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## attachNumbers
+
+`agents.attachNumbers`
+
+Route inbound calls on your phone numbers to an agent. Marked destructive: live calls to these numbers reach this agent from now on, like agents.promote.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.agents.attachNumbers({
+	agent_id: '56ad3ffc-41c3-4466-b41f-220d17779a74',
+	inbound_numbers: ['+14155550123'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. |
+| `inbound_numbers` | `string[]` | Yes | Phone numbers to attach, each exactly as it appears on your account (for example `+18005551234`). Must be a non-empty array of non-empty strings; surrounding whitespace is trimmed. Returns `400 INVALID_BODY` if the array is missing, empty, or contains a non-string. Returns `400 INVALID_INBOUND_NUMBERS` if any number is not on your account, in which case nothing is attached. |
+| `environment` | `string` | No | Which environment calls to these numbers run: `production` or `staging`. When you omit it, a number already attached to this agent on staging stays on staging, and every other number answers on production. Pass `production` to move a staging number back. Any other value returns `400 INVALID_BODY`. `staging` is enterprise only and applies to calls. Texts to a staging number run the same version as texts to the agent's other numbers, not the staging version. Every check below runs before anything is written: - `403 ENTERPRISE_REQUIRED` if your organization is not on an enterprise plan. - `409 STAGING_NUMBER_UNSUPPORTED` if your account or any of the numbers runs on dedicated infrastructure. - `409 AGENT_ENV_UNPINNED` if nothing is published to staging. - `409 AGENT_VARIABLE_UNRESOLVED` if a variable the staging version references has no staging value, or `409 AGENT_SNAPSHOT_INVALID` if the staging version can't run. |
+| `only_if_unassigned` | `boolean` | No | When `true`, attaches only numbers that have no persona and no pathway assigned. If any number in `inbound_numbers` is already assigned, the request returns `409 NUMBER_ALREADY_ASSIGNED` and attaches nothing. Any value other than a boolean returns `400 INVALID_BODY`. |
+| `only_if_bound` | `boolean` | No | When `true`, writes only numbers that are still attached to this agent. Use it with `environment` to move a number between `production` and `staging` without taking back a number that another request moved. If any number is no longer attached to this agent, the request returns `409 NUMBER_NOT_BOUND` and changes nothing. Any value other than a boolean returns `400 INVALID_BODY`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | `null` on success, or a list of error objects if the request failed. Returns `404 NOT_FOUND` for an unknown agent, `400 NO_VERSIONS` when the agent has no saved versions, `422 COMPILE_FAILED` when the version to compile cannot be compiled, and `409 MIGRATION_EXPERIMENT_NUMBER` when a number's pathway has a migration split. With `only_if_unassigned` or `only_if_bound`, it can also return `409 NUMBER_ALREADY_ASSIGNED` or `409 NUMBER_NOT_BOUND`. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  agent_id?: string | null,
+  persona_id?: string | null,
+  pathway_id?: string | null,
+  compiled_from_version?: string | null | null,
+  attached?: string[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`agents.create`
+
+Create an agent with empty dev, staging, and production environments.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.agents.create({ name: 'Front desk' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Display name for the agent. Must be non-empty after trimming whitespace. Returns `400 INVALID_NAME` otherwise. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  agent?: {
+    id?: string | null,
+    org_id?: string | null,
+    name?: string | null,
+    created_by?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    deleted_at?: any | null | null
+  } | null,
+  environments?: {
+    id?: string | null,
+    env_type?: string | null,
+    current_version_id?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`agents.delete`
+
+Soft-delete an agent. Versions and history are kept.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.agents.delete({ agent_id: '449bbc38-188a-4533-b73a-ebf1debdf535' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  deleted?: boolean | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## detachNumbers
+
+`agents.detachNumbers`
+
+Stop routing inbound calls on phone numbers to an agent. Marked destructive: live calls to these numbers stop reaching this agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.agents.detachNumbers({
+	agent_id: '8a60ad62-9f9e-4d97-817f-ac47ee2639cc',
+	inbound_numbers: ['+14155550123'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. |
+| `inbound_numbers` | `string[]` | Yes | Phone numbers to detach, each exactly as it appears on your account (for example `+18005551234`). Must be a non-empty array of non-empty strings; surrounding whitespace is trimmed. Returns `400 INVALID_BODY` otherwise. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  agent_id?: string | null,
+  detached_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`agents.get`
+
+Retrieve an agent and its environment pointers.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.agents.get({ agent_id: '449bbc38-188a-4533-b73a-ebf1debdf535' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The agent with its environments. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_id?: string | null,
+  name?: string | null,
+  created_by?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: any | null | null,
+  source_pathway_id?: string | null | null,
+  source_persona_id?: string | null | null,
+  migrated_at?: string | null | null,
+  environments?: {
+    id?: string | null,
+    env_type?: string | null,
+    current_version_id?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMemorySchema
+
+`agents.getMemorySchema`
+
+Read what the agent remembers about each contact between calls.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.agents.getMemorySchema({ agent_id: '449bbc38-188a-4533-b73a-ebf1debdf535' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  entity_schemas?: {
+    entity_type?: string | null,
+    description?: string | null,
+    identifier_field?: string | null,
+    fields?: {
+      name?: string | null,
+      description?: string | null,
+      type?: string | null,
+      required?: boolean | null,
+      type_conversion?: {
+        natural_language_examples?: string[] | null,
+        target_format?: string | null
+      } | null
+    }[] | null,
+    status_field?: string | null,
+    outcomes?: string[] | null,
+    metadata?: {
+    } | null
+  }[] | null,
+  source?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNumberBinding
+
+`agents.getNumberBinding`
+
+Check which phone numbers are attached to an agent and whether each one answers on the production or staging environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.agents.getNumberBinding({ agent_id: '680817f5-147a-4e7f-9d25-eac973e693a5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  agent_id?: string | null,
+  persona_id?: string | null | null,
+  pathway_id?: string | null | null,
+  numbers?: {
+    phone_number?: string | null,
+    agent_env_type?: string | null | null
+  }[] | null,
+  staging_attach_supported?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getScenarioHistory
+
+`agents.getScenarioHistory`
+
+List how one scenario changed across saved versions.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.agents.getScenarioHistory({ agent_id: '449bbc38-188a-4533-b73a-ebf1debdf535', node_id: 'node_8f3a2b1c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. Must be a UUID; otherwise the request returns `400 BAD_REQUEST`. |
+| `node_id` | `string` | Yes | The scenario node's `id` within its flow. 1 to 200 characters and not blank. Pass the literal value `agent` to read the agent's hub prompt instead of a scenario; the hub lives in the root flow, so `path` must be omitted or empty for that value. |
+| `branch` | `string` | No | An open branch's ID (UUID). Lists that branch's own saves followed by the dev version it was cut from. Returns `404 NOT_FOUND` if the branch is not open or does not belong to this agent. Omit to read the dev timeline. |
+| `path` | `string` | No | JSON-encoded array of container node IDs leading from the root flow to the flow that holds `node_id`, outermost first, for example `["76c53696-04da-4dfa-be12-ebd286070549"]`. At most 10 IDs of 1 to 200 characters each, and the raw string may not exceed 12,500 characters. Omit for a node in the root flow. Malformed values return `400 BAD_REQUEST`. |
+| `before` | `string` | No | Pagination cursor: the `next_cursor` from the previous page (a version ID). Returns the versions saved before it. A cursor that is not in the requested timeline returns `400 BAD_REQUEST`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  versions?: {
+    id?: string | null,
+    name?: string | null | null,
+    created_at?: string | null,
+    author?: string | null | null,
+    node?: {
+      type?: string | null,
+      data?: {
+        name?: string | null,
+        rule?: string | null,
+        target?: {
+          kind?: string | null,
+          label?: string | null
+        } | null,
+        loopWhile?: string | null,
+        variables?: {
+          id?: string | null,
+          key?: string | null,
+          value?: string | null,
+          type?: string | null,
+          accurateSpelling?: boolean | null
+        }[] | null,
+        entry?: {
+          mode?: string | null,
+          label?: string | null,
+          description?: string | null,
+          alwaysPick?: boolean | null,
+          conditions?: any[] | null
+        } | null
+      } | null
+    } | null | null
+  }[] | null,
+  next_cursor?: string | null | null,
+  environments?: {
+    env?: string | null,
+    node?: {
+      type?: string | null,
+      data?: {
+        name?: string | null,
+        rule?: string | null,
+        target?: {
+          kind?: string | null,
+          label?: string | null
+        } | null,
+        loopWhile?: string | null,
+        variables?: any[] | null,
+        entry?: {
+          mode?: string | null,
+          label?: string | null,
+          description?: string | null,
+          alwaysPick?: boolean | null,
+          conditions?: any[] | null
+        } | null
+      } | null
+    } | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## inferMemorySchema
+
+`agents.inferMemorySchema`
+
+Generate a suggested memory schema by reading the agent.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.agents.inferMemorySchema({ agent_id: '449bbc38-188a-4533-b73a-ebf1debdf535' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. |
+| `snapshot` | `Record<string, any>` | No | A full agent configuration to read instead of the saved dev version, in the same shape [Create Agent Version](https://docs.bland.ai/api-v2/post/agents-id-versions) accepts. Validated before use: structural problems return `400 INVALID_SNAPSHOT` with one entry per problem. Omit the field entirely to use the newest dev version. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | `null` on success, or a list of error objects if the request failed. An agent with no saved version returns `404 AGENT_VERSION_NOT_FOUND`, and a configuration that cannot be compiled returns `400 AGENT_SNAPSHOT_INVALID`. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  entity_schemas?: {
+    entity_type?: string | null,
+    description?: string | null,
+    identifier_field?: string | null,
+    fields?: {
+      name?: string | null,
+      description?: string | null,
+      type?: string | null,
+      required?: boolean | null
+    }[] | null,
+    outcomes?: string[] | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`agents.list`
+
+List the agents in your organization, most recently updated first.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.agents.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of agents to return. Minimum `1`, maximum `500`. Values outside that range are clamped. When omitted or not a number, every agent is returned. There is no offset or cursor. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of agent objects. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_id?: string | null,
+  name?: string | null,
+  created_by?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: any | null | null,
+  color?: string | null,
+  source_pathway_id?: string | null | null,
+  source_persona_id?: string | null | null,
+  migrated_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDeployments
+
+`agents.listDeployments`
+
+List an environment's deployment history, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.agents.listDeployments({ agent_id: '449bbc38-188a-4533-b73a-ebf1debdf535' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. |
+| `env` | `string` | No | Environment to list: `dev`, `staging`, or `production`. Any other value falls back to `production`. |
+| `limit` | `number` | No | Maximum number of deployments to return. Minimum `1`, maximum `200`. Values outside that range are clamped; a non-numeric value falls back to `50`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Deployments for the requested environment, newest first. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  env_type?: string | null,
+  kind?: string | null | null,
+  agent_version_id?: string | null,
+  version_name?: string | null | null,
+  semver?: string | null,
+  deployed_by?: string | null | null,
+  deployed_at?: string | null,
+  check_run?: {
+    id?: string | null,
+    agent_id?: string | null,
+    env_type?: string | null,
+    agent_version_id?: string | null,
+    semver?: string | null | null,
+    version_name?: string | null | null,
+    status?: string | null,
+    judge_names?: string[] | null,
+    scenario_ids?: string[] | null,
+    scenario_count?: number | null,
+    config_evals?: {
+      eval_agent_id?: string | null,
+      eval_agent_version_id?: string | null,
+      name?: string | null,
+      target_level_keys?: any[] | null,
+      required?: boolean | null
+    }[] | null,
+    simulations_count?: number | null,
+    overall_passed?: boolean | null | null,
+    verdicts?: {
+      eval_agent_id?: string | null,
+      eval_agent_version_id?: string | null,
+      name?: string | null,
+      required?: boolean | null,
+      target_level_keys?: any[] | null,
+      match_rate?: number | null,
+      score?: number | null,
+      passed?: boolean | null
+    }[] | null | null,
+    simulation_set_id?: string | null | null,
+    eval_run_id?: string | null | null,
+    error_message?: string | null | null,
+    triggered_by?: string | null | null,
+    created_at?: string | null,
+    started_at?: string | null | null,
+    completed_at?: string | null | null
+  } | null | null,
+  is_rollback_eligible?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEnvironments
+
+`agents.listEnvironments`
+
+List an agent's environments with their pinned versions.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.agents.listEnvironments({ agent_id: '449bbc38-188a-4533-b73a-ebf1debdf535' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The agent's three environments. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  env_type?: string | null,
+  current_version_id?: string | null | null,
+  current_version?: {
+    name?: string | null | null,
+    semver?: string | null
+  } | null | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## promote
+
+`agents.promote`
+
+Pin production to the version in staging, or to a version you name. Moves a version to production, where real calls use it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.agents.promote({ agent_id: '449bbc38-188a-4533-b73a-ebf1debdf535' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. |
+| `version_id` | `string` | No | ID of a version of this agent to promote instead of the staging pin. It can be on the dev timeline or on an open branch. Returns `404 VERSION_NOT_FOUND` if the ID is not one of this agent's versions, and `409 BRANCH_CLOSED` if its branch was merged or archived. |
+| `branch_id` | `string` | No | The branch you are promoting from. When set, `version_id` must be a version saved on that branch, or the request returns `404 VERSION_NOT_FOUND`. Sending `branch_id` without `version_id` returns `400 INVALID_BRANCH`. |
+| `bump` | `string` | No | Which component to increment when `version_id` names a version that was never published: `patch`, `minor`, or `major`. Ignored otherwise. Returns `400 INVALID_BUMP` for any other value. |
+| `force` | `boolean` | No | Skip the required-evaluation check for this one promote. Also promotes while a migration rollout from a V1 pathway to this agent is live, which otherwise returns `409 ROLLOUT_IN_PROGRESS`. The audit log records the bypass; the deployment does not. Does not skip the variable check. A non-boolean value returns `400 INVALID_FORCE`. |
+| `expected_staging_version_id` | `string` | No | The staging version you reviewed. Applies only without `version_id`. If staging points at a different version when the promote runs, nothing changes and the request returns `409 STAGING_CHANGED`. Sending it with `version_id`, or as an empty or non-string value, returns `400 INVALID_EXPECTED_STAGING_VERSION`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | `null` on success, or a list of error objects if the request failed. Besides the errors above, returns `400 STAGING_UNPINNED` when the body has no `version_id` and nothing has been published to staging, `400 ALREADY_IN_PRODUCTION` when production and staging already pin the version, and `409 PUBLISH_IN_PROGRESS` when another publish or promote for the same agent is running; retry after a moment. It returns `409 REPOSITORY_RELEASE_REQUIRED` for an agent connected to a GitHub repository, which releases through the repository instead, and `503 AGENT_KNOWLEDGE_RUNTIME_UNAVAILABLE` when the version uses knowledge source variables that your organization's call runtime can't run yet. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  semver?: string | null,
+  environments?: {
+    id?: string | null,
+    env_type?: string | null,
+    current_version_id?: string | null | null
+  }[] | null,
+  production_moved?: boolean | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publish
+
+`agents.publish`
+
+Publish a version to the staging environment.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.agents.publish({ agent_id: '9e676162-cf94-4d38-b9e7-4f2e8528989b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. |
+| `snapshot` | `object` | No | A full agent configuration to save as a new version and publish, the same object accepted by [Create Agent Version](https://docs.bland.ai/api-v2/post/agents-id-versions). Top-level keys: `behavior` (`{ nodes, edges }`), `settings` (`displayName` and `systemPrompt` strings, optional `guardrails` with at most 5 custom entries), `contact` (`inboundNumbers` array), and optional `knowledge` (`{ kbIds: string[] }`). Serialized size must not exceed 2 MB. Returns `400 INVALID_SNAPSHOT` with one error entry per problem. Custom guardrails require an enterprise plan: a snapshot that adds one on another plan returns `403 ENTERPRISE_REQUIRED`. When present, `version_id` is ignored. |
+| `version_id` | `string` | No | ID of an existing version of this agent to publish without saving anything new. It can be on the dev timeline or on an open branch; a branch version publishes without merging the branch, and the branch stays open. Returns `404 VERSION_NOT_FOUND` if the ID is not one of this agent's versions, and `409 BRANCH_CLOSED` if its branch was merged or archived. Ignored when `snapshot` is present. |
+| `branch_id` | `string` | No | The branch you are publishing from. Optional. When set, `version_id` must be a version saved on that branch, or the request returns `404 VERSION_NOT_FOUND`. Sending `branch_id` without `version_id` returns `400 INVALID_BRANCH`. Ignored when `snapshot` is present. |
+| `bump` | `string` | No | Which component to increment when this publish mints a new version number: `patch`, `minor`, or `major`. The increment is applied to the highest number ever minted for the agent, so a first publish yields `0.0.1`, `0.1.0`, or `1.0.0`. Ignored when the version already has a number. Returns `400 INVALID_BUMP` for any other value. |
+
+<AccordionGroup>
+<Accordion title="snapshot full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | `null` on success, or a list of error objects if the request failed. Returns `404 NOT_FOUND` for an unknown agent, `400 NO_VERSIONS` when the body has neither `snapshot` nor `version_id` and the agent has no saved dev versions, and `409 PUBLISH_IN_PROGRESS` when another publish for the same agent is still running; retry after a moment. Publishing an existing version of an agent connected to a GitHub repository returns `409 REPOSITORY_RELEASE_REQUIRED`. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  version?: {
+    id?: string | null,
+    org_id?: string | null,
+    agent_id?: string | null,
+    branch_id?: string | null | null,
+    snapshot?: {
+      behavior?: {
+        nodes?: any[] | null,
+        edges?: any[] | null
+      } | null,
+      settings?: {
+        displayName?: string | null,
+        systemPrompt?: string | null
+      } | null,
+      contact?: {
+        inboundNumbers?: any[] | null
+      } | null
+    } | null,
+    name?: string | null | null,
+    created_via?: string | null,
+    revision?: number | null,
+    created_by?: string | null | null,
+    created_at?: string | null
+  } | null,
+  semver?: string | null,
+  environments?: {
+    id?: string | null,
+    env_type?: string | null,
+    current_version_id?: string | null | null
+  }[] | null,
+  warnings?: string[] | null,
+  warning_details?: any[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rollback
+
+`agents.rollback`
+
+Repoint production at a previously deployed version.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.agents.rollback({ agent_id: '449bbc38-188a-4533-b73a-ebf1debdf535', version_id: 'c3d4e5f6-a7b8-9012-cdef-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. |
+| `version_id` | `string` | Yes | ID of the version to restore. It must belong to this agent, have at least one production deployment on record, and not be the current production pin. Missing or empty returns `400 BAD_REQUEST`. A version never deployed to production, or one that is already live, also returns `400 BAD_REQUEST` with a message explaining which. An ID that is not one of this agent's versions returns `404 NOT_FOUND`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  semver?: string | null,
+  environments?: {
+    id?: string | null,
+    env_type?: string | null,
+    current_version_id?: string | null | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`agents.update`
+
+Change an agent's display name.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.agents.update({ agent_id: '449bbc38-188a-4533-b73a-ebf1debdf535', name: 'Front desk (after hours)' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. |
+| `name` | `string` | Yes | New display name. Must be non-empty after trimming whitespace. Returns `400 INVALID_NAME` otherwise. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The updated agent record. Environments are not included; use [Get Agent](https://docs.bland.ai/api-v2/get/agents-id) for those. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_id?: string | null,
+  name?: string | null,
+  created_by?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: any | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,94 @@
+---
+title: "Podium API: Contact Photos"
+sidebarTitle: "Contact Photos"
+description: "Podium API reference for Contact Photos: 1 `podium.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Podium API reference](/plugins/podium/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`contactPhotos.create`
+
+Add a photo to a MedSpa contact's Photos tab. The photo is recorded as uploaded by the user who authorized the application, who must be allowed to edit client files. Photos cannot be read, listed or deleted through the API. The contact is addressed by its `uid`, which `GET /v4/contacts/{identifier}` returns. A phone number or email is not accepted here. A contact outside the organization is refused with `403`. Send a JPEG, PNG, GIF or WebP image. The whole request must be under 30 MB. The response is `202`: the photo is stored, and it appears on the Photos tab once processing finishes, usually within a few seconds. This endpoint is only available to approved applications. Required scope: `write_contact_photos`.
+
+**Risk:** `write`
+
+```ts
+await corsair.podium.api.contactPhotos.create({
+	uid: '11111111-1111-4111-8111-111111111111',
+	data: { locationUid: '11111111-1111-4111-8111-111111111111' },
+	photo: { base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+nmQkAAAAASUVORK5CYII=', filename: 'photo.png', contentType: 'image/png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | Podium unique identifier for contact. |
+| `data` | `object` | Yes | — |
+| `photo` | `string \| object \| custom` | Yes | The image file: JPEG, PNG, GIF or WebP. The whole request must be under 30 MB. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  locationUid: string
+}
+```
+</Accordion>
+
+<Accordion title="photo full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A photo accepted for a contact's Photos tab. It appears there once processing finishes. |
+| `metadata` | `object \| null` | No | Additional response data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null,
+  uid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

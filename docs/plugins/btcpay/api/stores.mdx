@@ -1,0 +1,930 @@
+---
+title: "BTCPay Server API: Stores"
+sidebarTitle: "Stores"
+description: "BTCPay Server API reference for Stores: 15 `btcpay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BTCPay Server API reference](/plugins/btcpay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`stores.create`
+
+Create a new store (default values can be different if the server settings use a default store template). Body: name, website, supportUrl, logoUrl, cssUrl, paymentSoundUrl, brandColor, applyBrandColorToBackend, defaultCurrency, additionalTrackedRates, and more. Permission: btcpay.store.canmodifystoresettings.
+
+**Risk:** `write`
+
+```ts
+await corsair.btcpay.api.stores.create({
+	name: 'Ridgeline Coffee',
+	website: 'https://ridgelinecoffee.com',
+	brandColor: '#F7931A',
+	defaultCurrency: 'USD',
+	invoiceExpiration: 900,
+	speedPolicy: 'MediumSpeed',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | The name of the store |
+| `website` | `string \| null` | No | The absolute HTTP or HTTPS URL of the store |
+| `supportUrl` | `string \| null` | No | The support URI of the store, can contain the placeholders `{OrderId}` and `{InvoiceId}`. Can be any valid URI, such as a website, email, and nostr. |
+| `logoUrl` | `string \| null` | No | Absolute URL to a logo file or a reference to an uploaded file id with `fileid:ID` |
+| `cssUrl` | `string \| null` | No | Absolute HTTP or HTTPS URL to CSS file to customize the public/customer-facing pages of the store. (Invoice, Payment Request, Pull Payment, etc.) or a reference to an uploaded file id with `fileid:ID` |
+| `paymentSoundUrl` | `string \| null` | No | Absolute URL to a sound file or a reference to an uploaded file id with `fileid:ID` |
+| `brandColor` | `string \| null` | No | The brand color of the store in HEX format |
+| `applyBrandColorToBackend` | `boolean` | No | Apply the brand color to the store's backend as well |
+| `defaultCurrency` | `string` | No | The default currency of the store |
+| `additionalTrackedRates` | `string[]` | No | Additional rates to track. The rates of those currencies, in addition to the default currency, will be recorded when a new invoice is created. The rates will then be accessible through reports. |
+| `invoiceExpiration` | `number` | No | The time after which an invoice is considered expired if not paid. The value will be rounded down to a minute. |
+| `refundBOLT11Expiration` | `number` | No | The minimum expiry of BOLT11 invoices accepted for refunds by default. (in days) |
+| `displayExpirationTimer` | `number` | No | The time left that will trigger the countdown timer on the checkout page to be shown. The value will be rounded down to a minute. |
+| `monitoringExpiration` | `number` | No | The time after which an invoice which has been paid but not confirmed will be considered invalid. The value will be rounded down to a minute. |
+| `speedPolicy` | `HighSpeed \| LowMediumSpeed \| LowSpeed \| MediumSpeed` | No | This is a risk mitigation parameter for the merchant to configure how they want to fulfill orders depending on the number of block confirmations for the transaction made by the consumer on the selected cryptocurrency. `"HighSpeed"`: 0 confirmations (1 confirmation if RBF enabled in transaction) `"MediumSpeed"`: 1 confirmation `"LowMediumSpeed"`: 2 confirmations `"LowSpeed"`: 6 confirmations |
+| `lightningDescriptionTemplate` | `string \| null` | No | The BOLT11 description of the lightning invoice in the checkout. You can use placeholders '&#123;StoreName&#125;', '&#123;ItemDescription&#125;' and '&#123;OrderId&#125;'. |
+| `paymentTolerance` | `number` | No | Consider an invoice fully paid, even if the payment is missing 'x' % of the full amount. |
+| `archived` | `boolean` | No | If true, the store does not appear in the stores list by default. |
+| `anyoneCanCreateInvoice` | `boolean` | No | If true, then no authentication is needed to create invoices on this store. |
+| `receipt` | `object \| null` | No | Additional settings to customize the public receipt |
+| `lightningAmountInSatoshi` | `boolean` | No | If true, lightning payment methods show amount in satoshi in the checkout page. |
+| `lightningPrivateRouteHints` | `boolean` | No | Should private route hints be included in the lightning payment of the checkout page. |
+| `onChainWithLnInvoiceFallback` | `boolean` | No | Unify on-chain and lightning payment URL. |
+| `allowZeroAmountInvoices` | `boolean` | No | If true, fixed-amount invoices with an amount of 0 can be created. |
+| `redirectAutomatically` | `boolean` | No | After successful payment, should the checkout page redirect the user automatically to the redirect URL of the invoice? |
+| `showRecommendedFee` | `boolean` | No | — |
+| `recommendedFeeBlockTarget` | `number` | No | The fee rate recommendation in the checkout page for the on-chain payment to be confirmed after 'x' blocks. |
+| `defaultLang` | `string` | No | The default language to use in the checkout page. (The different translations available are listed [here](https://github.com/btcpayserver/btcpayserver/tree/master/BTCPayServer/wwwroot/locales) |
+| `htmlTitle` | `string \| null` | No | The HTML title of the checkout page (when you over the tab in your browser) |
+| `networkFeeMode` | `Always \| MultiplePaymentsOnly \| Never` | No | Check whether network fee should be added to the invoice if on-chain payment is used. ([More information](https://docs.btcpayserver.org/FAQ/Stores/#add-network-fee-to-invoice-vary-with-mining-fees)) |
+| `payJoinEnabled` | `boolean` | No | If true, payjoin will be proposed in the checkout page if possible. ([More information](https://docs.btcpayserver.org/Payjoin/)) |
+| `autoDetectLanguage` | `boolean` | No | If true, the language on the checkout page will adapt to the language defined by the user's browser settings |
+| `showPayInWalletButton` | `boolean` | No | If true, the "Pay in wallet" button will be shown on the checkout page (Checkout V2) |
+| `showStoreHeader` | `boolean` | No | If true, the store header will be shown on the checkout page (Checkout V2) |
+| `celebratePayment` | `boolean` | No | If true, payments on the checkout page will be celebrated with confetti (Checkout V2) |
+| `playSoundOnPayment` | `boolean` | No | If true, sounds on the checkout page will be enabled (Checkout V2) |
+| `lazyPaymentMethods` | `boolean` | No | If true, payment methods are enabled individually upon user interaction in the invoice |
+| `defaultPaymentMethod` | `string` | No | Payment method IDs. Available payment method IDs for Bitcoin are: - `"BTC-CHAIN"`: Onchain -`"BTC-LN"`: Lightning - `"BTC-LNURL"`: LNURL |
+| `paymentMethodCriteria` | `object \| null` | No | The criteria required to activate specific payment methods. |
+
+<AccordionGroup>
+<Accordion title="receipt full type">
+
+```text
+{
+  enabled?: boolean | null,
+  showQR?: boolean | null,
+  showPayments?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paymentMethodCriteria full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the store |
+| `website` | `string \| null \| null` | No | The absolute HTTP or HTTPS URL of the store |
+| `supportUrl` | `string \| null \| null` | No | The support URI of the store, can contain the placeholders `{OrderId}` and `{InvoiceId}`. Can be any valid URI, such as a website, email, and nostr. |
+| `logoUrl` | `string \| null \| null` | No | Absolute URL to a logo file or a reference to an uploaded file id with `fileid:ID` |
+| `cssUrl` | `string \| null \| null` | No | Absolute HTTP or HTTPS URL to CSS file to customize the public/customer-facing pages of the store. (Invoice, Payment Request, Pull Payment, etc.) or a reference to an uploaded file id with `fileid:ID` |
+| `paymentSoundUrl` | `string \| null \| null` | No | Absolute URL to a sound file or a reference to an uploaded file id with `fileid:ID` |
+| `brandColor` | `string \| null \| null` | No | The brand color of the store in HEX format |
+| `applyBrandColorToBackend` | `boolean \| null` | No | Apply the brand color to the store's backend as well |
+| `defaultCurrency` | `string \| null` | No | The default currency of the store |
+| `additionalTrackedRates` | `string[] \| null` | No | Additional rates to track. The rates of those currencies, in addition to the default currency, will be recorded when a new invoice is created. The rates will then be accessible through reports. |
+| `invoiceExpiration` | `number \| null` | No | The time after which an invoice is considered expired if not paid. The value will be rounded down to a minute. |
+| `refundBOLT11Expiration` | `number \| null` | No | The minimum expiry of BOLT11 invoices accepted for refunds by default. (in days) |
+| `displayExpirationTimer` | `number \| null` | No | The time left that will trigger the countdown timer on the checkout page to be shown. The value will be rounded down to a minute. |
+| `monitoringExpiration` | `number \| null` | No | The time after which an invoice which has been paid but not confirmed will be considered invalid. The value will be rounded down to a minute. |
+| `speedPolicy` | `string \| null` | No | This is a risk mitigation parameter for the merchant to configure how they want to fulfill orders depending on the number of block confirmations for the transaction made by the consumer on the selected cryptocurrency. `"HighSpeed"`: 0 confirmations (1 confirmation if RBF enabled in transaction) `"MediumSpeed"`: 1 confirmation `"LowMediumSpeed"`: 2 confirmations `"LowSpeed"`: 6 confirmations |
+| `lightningDescriptionTemplate` | `string \| null \| null` | No | The BOLT11 description of the lightning invoice in the checkout. You can use placeholders '&#123;StoreName&#125;', '&#123;ItemDescription&#125;' and '&#123;OrderId&#125;'. |
+| `paymentTolerance` | `number \| null` | No | Consider an invoice fully paid, even if the payment is missing 'x' % of the full amount. |
+| `archived` | `boolean \| null` | No | If true, the store does not appear in the stores list by default. |
+| `anyoneCanCreateInvoice` | `boolean \| null` | No | If true, then no authentication is needed to create invoices on this store. |
+| `receipt` | `object \| null` | No | Additional settings to customize the public receipt |
+| `lightningAmountInSatoshi` | `boolean \| null` | No | If true, lightning payment methods show amount in satoshi in the checkout page. |
+| `lightningPrivateRouteHints` | `boolean \| null` | No | Should private route hints be included in the lightning payment of the checkout page. |
+| `onChainWithLnInvoiceFallback` | `boolean \| null` | No | Unify on-chain and lightning payment URL. |
+| `allowZeroAmountInvoices` | `boolean \| null` | No | If true, fixed-amount invoices with an amount of 0 can be created. |
+| `redirectAutomatically` | `boolean \| null` | No | After successful payment, should the checkout page redirect the user automatically to the redirect URL of the invoice? |
+| `showRecommendedFee` | `boolean \| null` | No | — |
+| `recommendedFeeBlockTarget` | `number \| null` | No | The fee rate recommendation in the checkout page for the on-chain payment to be confirmed after 'x' blocks. |
+| `defaultLang` | `string \| null` | No | The default language to use in the checkout page. (The different translations available are listed [here](https://github.com/btcpayserver/btcpayserver/tree/master/BTCPayServer/wwwroot/locales) |
+| `htmlTitle` | `string \| null \| null` | No | The HTML title of the checkout page (when you over the tab in your browser) |
+| `networkFeeMode` | `string \| null` | No | Check whether network fee should be added to the invoice if on-chain payment is used. ([More information](https://docs.btcpayserver.org/FAQ/Stores/#add-network-fee-to-invoice-vary-with-mining-fees)) |
+| `payJoinEnabled` | `boolean \| null` | No | If true, payjoin will be proposed in the checkout page if possible. ([More information](https://docs.btcpayserver.org/Payjoin/)) |
+| `autoDetectLanguage` | `boolean \| null` | No | If true, the language on the checkout page will adapt to the language defined by the user's browser settings |
+| `showPayInWalletButton` | `boolean \| null` | No | If true, the "Pay in wallet" button will be shown on the checkout page (Checkout V2) |
+| `showStoreHeader` | `boolean \| null` | No | If true, the store header will be shown on the checkout page (Checkout V2) |
+| `celebratePayment` | `boolean \| null` | No | If true, payments on the checkout page will be celebrated with confetti (Checkout V2) |
+| `playSoundOnPayment` | `boolean \| null` | No | If true, sounds on the checkout page will be enabled (Checkout V2) |
+| `lazyPaymentMethods` | `boolean \| null` | No | If true, payment methods are enabled individually upon user interaction in the invoice |
+| `defaultPaymentMethod` | `string \| null` | No | Payment method IDs. Available payment method IDs for Bitcoin are: - `"BTC-CHAIN"`: Onchain -`"BTC-LN"`: Lightning - `"BTC-LNURL"`: LNURL |
+| `paymentMethodCriteria` | `object \| null` | No | The criteria required to activate specific payment methods. |
+| `id` | `string \| null` | No | The id of the store |
+
+<AccordionGroup>
+<Accordion title="receipt full type">
+
+```text
+{
+  enabled?: boolean | null | null,
+  showQR?: boolean | null | null,
+  showPayments?: boolean | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="paymentMethodCriteria full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`stores.delete`
+
+Removes the specified store. If there is another user with access, only your access will be removed. Permission: btcpay.store.canmodifystoresettings. Deletes the store with its invoices, apps, payment requests and settings; it cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.btcpay.api.stores.delete({ storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | Store ID of the item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BTCPay Server accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteLogo
+
+`stores.deleteLogo`
+
+Delete the store's logo. Permission: btcpay.store.canmodifystoresettings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.stores.deleteLogo({ storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | Store ID of the item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BTCPay Server accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`stores.get`
+
+View information about the specified store. Permission: btcpay.store.canviewstoresettings.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.stores.get({ storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | Store ID of the item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the store |
+| `website` | `string \| null \| null` | No | The absolute HTTP or HTTPS URL of the store |
+| `supportUrl` | `string \| null \| null` | No | The support URI of the store, can contain the placeholders `{OrderId}` and `{InvoiceId}`. Can be any valid URI, such as a website, email, and nostr. |
+| `logoUrl` | `string \| null \| null` | No | Absolute URL to a logo file or a reference to an uploaded file id with `fileid:ID` |
+| `cssUrl` | `string \| null \| null` | No | Absolute HTTP or HTTPS URL to CSS file to customize the public/customer-facing pages of the store. (Invoice, Payment Request, Pull Payment, etc.) or a reference to an uploaded file id with `fileid:ID` |
+| `paymentSoundUrl` | `string \| null \| null` | No | Absolute URL to a sound file or a reference to an uploaded file id with `fileid:ID` |
+| `brandColor` | `string \| null \| null` | No | The brand color of the store in HEX format |
+| `applyBrandColorToBackend` | `boolean \| null` | No | Apply the brand color to the store's backend as well |
+| `defaultCurrency` | `string \| null` | No | The default currency of the store |
+| `additionalTrackedRates` | `string[] \| null` | No | Additional rates to track. The rates of those currencies, in addition to the default currency, will be recorded when a new invoice is created. The rates will then be accessible through reports. |
+| `invoiceExpiration` | `number \| null` | No | The time after which an invoice is considered expired if not paid. The value will be rounded down to a minute. |
+| `refundBOLT11Expiration` | `number \| null` | No | The minimum expiry of BOLT11 invoices accepted for refunds by default. (in days) |
+| `displayExpirationTimer` | `number \| null` | No | The time left that will trigger the countdown timer on the checkout page to be shown. The value will be rounded down to a minute. |
+| `monitoringExpiration` | `number \| null` | No | The time after which an invoice which has been paid but not confirmed will be considered invalid. The value will be rounded down to a minute. |
+| `speedPolicy` | `string \| null` | No | This is a risk mitigation parameter for the merchant to configure how they want to fulfill orders depending on the number of block confirmations for the transaction made by the consumer on the selected cryptocurrency. `"HighSpeed"`: 0 confirmations (1 confirmation if RBF enabled in transaction) `"MediumSpeed"`: 1 confirmation `"LowMediumSpeed"`: 2 confirmations `"LowSpeed"`: 6 confirmations |
+| `lightningDescriptionTemplate` | `string \| null \| null` | No | The BOLT11 description of the lightning invoice in the checkout. You can use placeholders '&#123;StoreName&#125;', '&#123;ItemDescription&#125;' and '&#123;OrderId&#125;'. |
+| `paymentTolerance` | `number \| null` | No | Consider an invoice fully paid, even if the payment is missing 'x' % of the full amount. |
+| `archived` | `boolean \| null` | No | If true, the store does not appear in the stores list by default. |
+| `anyoneCanCreateInvoice` | `boolean \| null` | No | If true, then no authentication is needed to create invoices on this store. |
+| `receipt` | `object \| null` | No | Additional settings to customize the public receipt |
+| `lightningAmountInSatoshi` | `boolean \| null` | No | If true, lightning payment methods show amount in satoshi in the checkout page. |
+| `lightningPrivateRouteHints` | `boolean \| null` | No | Should private route hints be included in the lightning payment of the checkout page. |
+| `onChainWithLnInvoiceFallback` | `boolean \| null` | No | Unify on-chain and lightning payment URL. |
+| `allowZeroAmountInvoices` | `boolean \| null` | No | If true, fixed-amount invoices with an amount of 0 can be created. |
+| `redirectAutomatically` | `boolean \| null` | No | After successful payment, should the checkout page redirect the user automatically to the redirect URL of the invoice? |
+| `showRecommendedFee` | `boolean \| null` | No | — |
+| `recommendedFeeBlockTarget` | `number \| null` | No | The fee rate recommendation in the checkout page for the on-chain payment to be confirmed after 'x' blocks. |
+| `defaultLang` | `string \| null` | No | The default language to use in the checkout page. (The different translations available are listed [here](https://github.com/btcpayserver/btcpayserver/tree/master/BTCPayServer/wwwroot/locales) |
+| `htmlTitle` | `string \| null \| null` | No | The HTML title of the checkout page (when you over the tab in your browser) |
+| `networkFeeMode` | `string \| null` | No | Check whether network fee should be added to the invoice if on-chain payment is used. ([More information](https://docs.btcpayserver.org/FAQ/Stores/#add-network-fee-to-invoice-vary-with-mining-fees)) |
+| `payJoinEnabled` | `boolean \| null` | No | If true, payjoin will be proposed in the checkout page if possible. ([More information](https://docs.btcpayserver.org/Payjoin/)) |
+| `autoDetectLanguage` | `boolean \| null` | No | If true, the language on the checkout page will adapt to the language defined by the user's browser settings |
+| `showPayInWalletButton` | `boolean \| null` | No | If true, the "Pay in wallet" button will be shown on the checkout page (Checkout V2) |
+| `showStoreHeader` | `boolean \| null` | No | If true, the store header will be shown on the checkout page (Checkout V2) |
+| `celebratePayment` | `boolean \| null` | No | If true, payments on the checkout page will be celebrated with confetti (Checkout V2) |
+| `playSoundOnPayment` | `boolean \| null` | No | If true, sounds on the checkout page will be enabled (Checkout V2) |
+| `lazyPaymentMethods` | `boolean \| null` | No | If true, payment methods are enabled individually upon user interaction in the invoice |
+| `defaultPaymentMethod` | `string \| null` | No | Payment method IDs. Available payment method IDs for Bitcoin are: - `"BTC-CHAIN"`: Onchain -`"BTC-LN"`: Lightning - `"BTC-LNURL"`: LNURL |
+| `paymentMethodCriteria` | `object \| null` | No | The criteria required to activate specific payment methods. |
+| `id` | `string \| null` | No | The id of the store |
+
+<AccordionGroup>
+<Accordion title="receipt full type">
+
+```text
+{
+  enabled?: boolean | null | null,
+  showQR?: boolean | null | null,
+  showPayments?: boolean | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="paymentMethodCriteria full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEmailSettings
+
+`stores.getEmailSettings`
+
+Retrieve the email settings configured for specific store. The password field will be masked if present. Permission: btcpay.store.canmodifystoresettings.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.stores.getEmailSettings({ storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | Store ID of the item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string \| null` | No | The sender email address |
+| `server` | `string \| null` | No | SMTP server host |
+| `port` | `number \| null` | No | SMTP server port |
+| `login` | `string \| null` | No | SMTP username |
+| `disableCertificateCheck` | `boolean \| null` | No | Disable TLS certificate security checks |
+| `passwordSet` | `boolean \| null` | No | `true` if the password has been set. |
+
+
+
+---
+
+## getRateConfiguration
+
+`stores.getRateConfiguration`
+
+View rate settings for the specified store and rate source (primary or fallback). Permission: btcpay.store.canviewstoresettings.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.stores.getRateConfiguration({ rateSource: 'kraken', storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rateSource` | `string` | Yes | The rate source to configure (`primary` or `fallback`) |
+| `storeId` | `string` | Yes | Store ID of the item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spread` | `string \| null` | No | A spread applies to the rate fetched in `%`. Must be `>= 0` or `<= 100` |
+| `preferredSource` | `string \| null` | No | When `isCustomScript` is `false`, uses this source in the default `effectiveScript`. When `isCustomScript` is `true`, this field is ignored (set to `null`). See `/misc/rate-sources` for available sources. |
+| `isCustomScript` | `boolean \| null` | No | Whether to use `preferredSource` with default script or a custom `effectiveScript`. |
+| `effectiveScript` | `string \| null` | No | When `isCustomScript` is `true`, this represent the custom script used to calculate a currency pair's exchange rate. Else, it represent the script generated by the default rules and `preferredSource`. |
+
+
+
+---
+
+## getRates
+
+`stores.getRates`
+
+Get rates on the store. Query: currencyPair. Permission: btcpay.store.canviewstoresettings.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.stores.getRates({ storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | Store ID of the item |
+| `currencyPair` | `string[] \| null` | No | The currency pairs to fetch rates for |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  currencyPair?: string | null,
+  errors?: string[] | null | null,
+  rate?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`stores.list`
+
+View information about the available stores. Permission: btcpay.store.canviewstoresettings.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.stores.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  website?: string | null | null,
+  supportUrl?: string | null | null,
+  logoUrl?: string | null | null,
+  cssUrl?: string | null | null,
+  paymentSoundUrl?: string | null | null,
+  brandColor?: string | null | null,
+  applyBrandColorToBackend?: boolean | null,
+  defaultCurrency?: string | null,
+  additionalTrackedRates?: string[] | null,
+  invoiceExpiration?: number | null,
+  refundBOLT11Expiration?: number | null,
+  displayExpirationTimer?: number | null,
+  monitoringExpiration?: number | null,
+  speedPolicy?: string | null,
+  lightningDescriptionTemplate?: string | null | null,
+  paymentTolerance?: number | null,
+  archived?: boolean | null,
+  anyoneCanCreateInvoice?: boolean | null,
+  receipt?: {
+    enabled?: boolean | null | null,
+    showQR?: boolean | null | null,
+    showPayments?: boolean | null | null
+  } | null | null,
+  lightningAmountInSatoshi?: boolean | null,
+  lightningPrivateRouteHints?: boolean | null,
+  onChainWithLnInvoiceFallback?: boolean | null,
+  allowZeroAmountInvoices?: boolean | null,
+  redirectAutomatically?: boolean | null,
+  showRecommendedFee?: boolean | null,
+  recommendedFeeBlockTarget?: number | null,
+  defaultLang?: string | null,
+  htmlTitle?: string | null | null,
+  networkFeeMode?: string | null,
+  payJoinEnabled?: boolean | null,
+  autoDetectLanguage?: boolean | null,
+  showPayInWalletButton?: boolean | null,
+  showStoreHeader?: boolean | null,
+  celebratePayment?: boolean | null,
+  playSoundOnPayment?: boolean | null,
+  lazyPaymentMethods?: boolean | null,
+  defaultPaymentMethod?: string | null,
+  paymentMethodCriteria?: {
+  } | null | null,
+  id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRoles
+
+`stores.listRoles`
+
+View information about the specified store's roles. Permission: btcpay.store.canmodifystoresettings.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.stores.listRoles({ storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | Store ID of the item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The role's Id (Same as role if the role is created at server level, if the role is created at the store level the format is `STOREID::ROLE`) |
+| `role` | `string \| null` | No | The role's name |
+| `permissions` | `string[] \| null` | No | The permissions attached to this role |
+| `isServerRole` | `boolean \| null` | No | Whether this role is at the scope of the store or scope of the server |
+
+
+
+---
+
+## previewRateConfiguration
+
+`stores.previewRateConfiguration`
+
+Preview rate configuration results before you set it on the store. Query: currencyPair. Body: spread, preferredSource, isCustomScript, effectiveScript. Permission: btcpay.store.canmodifystoresettings.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.stores.previewRateConfiguration({
+	storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776',
+	spread: '0.5',
+	preferredSource: 'kraken',
+	isCustomScript: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | Store ID of the item |
+| `currencyPair` | `string[] \| null` | No | The currency pairs to preview |
+| `spread` | `string` | No | A spread applies to the rate fetched in `%`. Must be `>= 0` or `<= 100` |
+| `preferredSource` | `string` | No | When `isCustomScript` is `false`, uses this source in the default `effectiveScript`. When `isCustomScript` is `true`, this field is ignored (set to `null`). See `/misc/rate-sources` for available sources. |
+| `isCustomScript` | `boolean` | No | Whether to use `preferredSource` with default script or a custom `effectiveScript`. |
+| `effectiveScript` | `string` | No | When `isCustomScript` is `true`, this represent the custom script used to calculate a currency pair's exchange rate. Else, it represent the script generated by the default rules and `preferredSource`. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  currencyPair?: string | null,
+  errors?: string[] | null | null,
+  rate?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sendEmail
+
+`stores.sendEmail`
+
+Send an email using the store's SMTP server. Body: email, subject, body. Permission: btcpay.store.canmodifystoresettings. Emails the recipient from the store's SMTP account.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.btcpay.api.stores.sendEmail({
+	storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776',
+	email: 'buyer@fernstreetcafe.com',
+	subject: 'Your order RC-W-77 has shipped',
+	body: 'Twelve bags of Ethiopia Guji are on their way.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | Store ID of the item |
+| `email` | `string` | No | Email of the recipient |
+| `subject` | `string` | No | Subject of the email |
+| `body` | `string` | No | Body of the email to send as plain text. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BTCPay Server accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`stores.update`
+
+Update the specified store (default values can be different if the server settings use a default store template). Body: name, website, supportUrl, logoUrl, cssUrl, paymentSoundUrl, brandColor, applyBrandColorToBackend, defaultCurrency, additionalTrackedRates, and more. Permission: btcpay.store.canmodifystoresettings. Can change the default currency, payment tolerance, invoice expiry, speed policy and refund settings of every new invoice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.stores.update({
+	storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776',
+	name: 'Ridgeline Coffee',
+	website: 'https://ridgelinecoffee.com',
+	brandColor: '#F7931A',
+	defaultCurrency: 'USD',
+	invoiceExpiration: 1800,
+	speedPolicy: 'MediumSpeed',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | Store ID of the item |
+| `name` | `string` | No | The name of the store |
+| `website` | `string \| null` | No | The absolute HTTP or HTTPS URL of the store |
+| `supportUrl` | `string \| null` | No | The support URI of the store, can contain the placeholders `{OrderId}` and `{InvoiceId}`. Can be any valid URI, such as a website, email, and nostr. |
+| `logoUrl` | `string \| null` | No | Absolute URL to a logo file or a reference to an uploaded file id with `fileid:ID` |
+| `cssUrl` | `string \| null` | No | Absolute HTTP or HTTPS URL to CSS file to customize the public/customer-facing pages of the store. (Invoice, Payment Request, Pull Payment, etc.) or a reference to an uploaded file id with `fileid:ID` |
+| `paymentSoundUrl` | `string \| null` | No | Absolute URL to a sound file or a reference to an uploaded file id with `fileid:ID` |
+| `brandColor` | `string \| null` | No | The brand color of the store in HEX format |
+| `applyBrandColorToBackend` | `boolean` | No | Apply the brand color to the store's backend as well |
+| `defaultCurrency` | `string` | No | The default currency of the store |
+| `additionalTrackedRates` | `string[]` | No | Additional rates to track. The rates of those currencies, in addition to the default currency, will be recorded when a new invoice is created. The rates will then be accessible through reports. |
+| `invoiceExpiration` | `number` | No | The time after which an invoice is considered expired if not paid. The value will be rounded down to a minute. |
+| `refundBOLT11Expiration` | `number` | No | The minimum expiry of BOLT11 invoices accepted for refunds by default. (in days) |
+| `displayExpirationTimer` | `number` | No | The time left that will trigger the countdown timer on the checkout page to be shown. The value will be rounded down to a minute. |
+| `monitoringExpiration` | `number` | No | The time after which an invoice which has been paid but not confirmed will be considered invalid. The value will be rounded down to a minute. |
+| `speedPolicy` | `HighSpeed \| LowMediumSpeed \| LowSpeed \| MediumSpeed` | No | This is a risk mitigation parameter for the merchant to configure how they want to fulfill orders depending on the number of block confirmations for the transaction made by the consumer on the selected cryptocurrency. `"HighSpeed"`: 0 confirmations (1 confirmation if RBF enabled in transaction) `"MediumSpeed"`: 1 confirmation `"LowMediumSpeed"`: 2 confirmations `"LowSpeed"`: 6 confirmations |
+| `lightningDescriptionTemplate` | `string \| null` | No | The BOLT11 description of the lightning invoice in the checkout. You can use placeholders '&#123;StoreName&#125;', '&#123;ItemDescription&#125;' and '&#123;OrderId&#125;'. |
+| `paymentTolerance` | `number` | No | Consider an invoice fully paid, even if the payment is missing 'x' % of the full amount. |
+| `archived` | `boolean` | No | If true, the store does not appear in the stores list by default. |
+| `anyoneCanCreateInvoice` | `boolean` | No | If true, then no authentication is needed to create invoices on this store. |
+| `receipt` | `object \| null` | No | Additional settings to customize the public receipt |
+| `lightningAmountInSatoshi` | `boolean` | No | If true, lightning payment methods show amount in satoshi in the checkout page. |
+| `lightningPrivateRouteHints` | `boolean` | No | Should private route hints be included in the lightning payment of the checkout page. |
+| `onChainWithLnInvoiceFallback` | `boolean` | No | Unify on-chain and lightning payment URL. |
+| `allowZeroAmountInvoices` | `boolean` | No | If true, fixed-amount invoices with an amount of 0 can be created. |
+| `redirectAutomatically` | `boolean` | No | After successful payment, should the checkout page redirect the user automatically to the redirect URL of the invoice? |
+| `showRecommendedFee` | `boolean` | No | — |
+| `recommendedFeeBlockTarget` | `number` | No | The fee rate recommendation in the checkout page for the on-chain payment to be confirmed after 'x' blocks. |
+| `defaultLang` | `string` | No | The default language to use in the checkout page. (The different translations available are listed [here](https://github.com/btcpayserver/btcpayserver/tree/master/BTCPayServer/wwwroot/locales) |
+| `htmlTitle` | `string \| null` | No | The HTML title of the checkout page (when you over the tab in your browser) |
+| `networkFeeMode` | `Always \| MultiplePaymentsOnly \| Never` | No | Check whether network fee should be added to the invoice if on-chain payment is used. ([More information](https://docs.btcpayserver.org/FAQ/Stores/#add-network-fee-to-invoice-vary-with-mining-fees)) |
+| `payJoinEnabled` | `boolean` | No | If true, payjoin will be proposed in the checkout page if possible. ([More information](https://docs.btcpayserver.org/Payjoin/)) |
+| `autoDetectLanguage` | `boolean` | No | If true, the language on the checkout page will adapt to the language defined by the user's browser settings |
+| `showPayInWalletButton` | `boolean` | No | If true, the "Pay in wallet" button will be shown on the checkout page (Checkout V2) |
+| `showStoreHeader` | `boolean` | No | If true, the store header will be shown on the checkout page (Checkout V2) |
+| `celebratePayment` | `boolean` | No | If true, payments on the checkout page will be celebrated with confetti (Checkout V2) |
+| `playSoundOnPayment` | `boolean` | No | If true, sounds on the checkout page will be enabled (Checkout V2) |
+| `lazyPaymentMethods` | `boolean` | No | If true, payment methods are enabled individually upon user interaction in the invoice |
+| `defaultPaymentMethod` | `string` | No | Payment method IDs. Available payment method IDs for Bitcoin are: - `"BTC-CHAIN"`: Onchain -`"BTC-LN"`: Lightning - `"BTC-LNURL"`: LNURL |
+| `paymentMethodCriteria` | `object \| null` | No | The criteria required to activate specific payment methods. |
+| `id` | `string` | No | The id of the store |
+
+<AccordionGroup>
+<Accordion title="receipt full type">
+
+```text
+{
+  enabled?: boolean | null,
+  showQR?: boolean | null,
+  showPayments?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paymentMethodCriteria full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the store |
+| `website` | `string \| null \| null` | No | The absolute HTTP or HTTPS URL of the store |
+| `supportUrl` | `string \| null \| null` | No | The support URI of the store, can contain the placeholders `{OrderId}` and `{InvoiceId}`. Can be any valid URI, such as a website, email, and nostr. |
+| `logoUrl` | `string \| null \| null` | No | Absolute URL to a logo file or a reference to an uploaded file id with `fileid:ID` |
+| `cssUrl` | `string \| null \| null` | No | Absolute HTTP or HTTPS URL to CSS file to customize the public/customer-facing pages of the store. (Invoice, Payment Request, Pull Payment, etc.) or a reference to an uploaded file id with `fileid:ID` |
+| `paymentSoundUrl` | `string \| null \| null` | No | Absolute URL to a sound file or a reference to an uploaded file id with `fileid:ID` |
+| `brandColor` | `string \| null \| null` | No | The brand color of the store in HEX format |
+| `applyBrandColorToBackend` | `boolean \| null` | No | Apply the brand color to the store's backend as well |
+| `defaultCurrency` | `string \| null` | No | The default currency of the store |
+| `additionalTrackedRates` | `string[] \| null` | No | Additional rates to track. The rates of those currencies, in addition to the default currency, will be recorded when a new invoice is created. The rates will then be accessible through reports. |
+| `invoiceExpiration` | `number \| null` | No | The time after which an invoice is considered expired if not paid. The value will be rounded down to a minute. |
+| `refundBOLT11Expiration` | `number \| null` | No | The minimum expiry of BOLT11 invoices accepted for refunds by default. (in days) |
+| `displayExpirationTimer` | `number \| null` | No | The time left that will trigger the countdown timer on the checkout page to be shown. The value will be rounded down to a minute. |
+| `monitoringExpiration` | `number \| null` | No | The time after which an invoice which has been paid but not confirmed will be considered invalid. The value will be rounded down to a minute. |
+| `speedPolicy` | `string \| null` | No | This is a risk mitigation parameter for the merchant to configure how they want to fulfill orders depending on the number of block confirmations for the transaction made by the consumer on the selected cryptocurrency. `"HighSpeed"`: 0 confirmations (1 confirmation if RBF enabled in transaction) `"MediumSpeed"`: 1 confirmation `"LowMediumSpeed"`: 2 confirmations `"LowSpeed"`: 6 confirmations |
+| `lightningDescriptionTemplate` | `string \| null \| null` | No | The BOLT11 description of the lightning invoice in the checkout. You can use placeholders '&#123;StoreName&#125;', '&#123;ItemDescription&#125;' and '&#123;OrderId&#125;'. |
+| `paymentTolerance` | `number \| null` | No | Consider an invoice fully paid, even if the payment is missing 'x' % of the full amount. |
+| `archived` | `boolean \| null` | No | If true, the store does not appear in the stores list by default. |
+| `anyoneCanCreateInvoice` | `boolean \| null` | No | If true, then no authentication is needed to create invoices on this store. |
+| `receipt` | `object \| null` | No | Additional settings to customize the public receipt |
+| `lightningAmountInSatoshi` | `boolean \| null` | No | If true, lightning payment methods show amount in satoshi in the checkout page. |
+| `lightningPrivateRouteHints` | `boolean \| null` | No | Should private route hints be included in the lightning payment of the checkout page. |
+| `onChainWithLnInvoiceFallback` | `boolean \| null` | No | Unify on-chain and lightning payment URL. |
+| `allowZeroAmountInvoices` | `boolean \| null` | No | If true, fixed-amount invoices with an amount of 0 can be created. |
+| `redirectAutomatically` | `boolean \| null` | No | After successful payment, should the checkout page redirect the user automatically to the redirect URL of the invoice? |
+| `showRecommendedFee` | `boolean \| null` | No | — |
+| `recommendedFeeBlockTarget` | `number \| null` | No | The fee rate recommendation in the checkout page for the on-chain payment to be confirmed after 'x' blocks. |
+| `defaultLang` | `string \| null` | No | The default language to use in the checkout page. (The different translations available are listed [here](https://github.com/btcpayserver/btcpayserver/tree/master/BTCPayServer/wwwroot/locales) |
+| `htmlTitle` | `string \| null \| null` | No | The HTML title of the checkout page (when you over the tab in your browser) |
+| `networkFeeMode` | `string \| null` | No | Check whether network fee should be added to the invoice if on-chain payment is used. ([More information](https://docs.btcpayserver.org/FAQ/Stores/#add-network-fee-to-invoice-vary-with-mining-fees)) |
+| `payJoinEnabled` | `boolean \| null` | No | If true, payjoin will be proposed in the checkout page if possible. ([More information](https://docs.btcpayserver.org/Payjoin/)) |
+| `autoDetectLanguage` | `boolean \| null` | No | If true, the language on the checkout page will adapt to the language defined by the user's browser settings |
+| `showPayInWalletButton` | `boolean \| null` | No | If true, the "Pay in wallet" button will be shown on the checkout page (Checkout V2) |
+| `showStoreHeader` | `boolean \| null` | No | If true, the store header will be shown on the checkout page (Checkout V2) |
+| `celebratePayment` | `boolean \| null` | No | If true, payments on the checkout page will be celebrated with confetti (Checkout V2) |
+| `playSoundOnPayment` | `boolean \| null` | No | If true, sounds on the checkout page will be enabled (Checkout V2) |
+| `lazyPaymentMethods` | `boolean \| null` | No | If true, payment methods are enabled individually upon user interaction in the invoice |
+| `defaultPaymentMethod` | `string \| null` | No | Payment method IDs. Available payment method IDs for Bitcoin are: - `"BTC-CHAIN"`: Onchain -`"BTC-LN"`: Lightning - `"BTC-LNURL"`: LNURL |
+| `paymentMethodCriteria` | `object \| null` | No | The criteria required to activate specific payment methods. |
+| `id` | `string \| null` | No | The id of the store |
+
+<AccordionGroup>
+<Accordion title="receipt full type">
+
+```text
+{
+  enabled?: boolean | null | null,
+  showQR?: boolean | null | null,
+  showPayments?: boolean | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="paymentMethodCriteria full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateEmailSettings
+
+`stores.updateEmailSettings`
+
+Update a store's email settings. Body: from, server, port, login, disableCertificateCheck, password. Permission: btcpay.store.canmodifystoresettings. Changes the SMTP server and sender the store's emails go through.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.stores.updateEmailSettings({
+	storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776',
+	from: 'orders@ridgelinecoffee.com',
+	server: 'smtp.ridgelinecoffee.com',
+	port: 587,
+	login: 'orders@ridgelinecoffee.com',
+	password: 'smtp-app-password-7Qx2',
+	disableCertificateCheck: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | Store ID of the item |
+| `from` | `string` | No | The sender email address |
+| `server` | `string` | No | SMTP server host |
+| `port` | `number` | No | SMTP server port |
+| `login` | `string` | No | SMTP username |
+| `disableCertificateCheck` | `boolean` | No | Disable TLS certificate security checks |
+| `password` | `string \| null` | No | SMTP password. Null or empty preserves the saved password only when login is provided and server is unchanged. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string \| null` | No | The sender email address |
+| `server` | `string \| null` | No | SMTP server host |
+| `port` | `number \| null` | No | SMTP server port |
+| `login` | `string \| null` | No | SMTP username |
+| `disableCertificateCheck` | `boolean \| null` | No | Disable TLS certificate security checks |
+| `passwordSet` | `boolean \| null` | No | `true` if the password has been set. |
+
+
+
+---
+
+## updateRateConfiguration
+
+`stores.updateRateConfiguration`
+
+Update rate settings for the specified store and rate source (primary or fallback). Body: spread, preferredSource, isCustomScript, effectiveScript. Permission: btcpay.store.canmodifystoresettings. Changes the exchange rates invoices are priced at.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.stores.updateRateConfiguration({
+	storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776',
+	rateSource: 'kraken',
+	spread: '0.5',
+	preferredSource: 'kraken',
+	isCustomScript: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rateSource` | `string` | Yes | The rate source to configure (`primary` or `fallback`) |
+| `storeId` | `string` | Yes | Store ID of the item |
+| `spread` | `string` | No | A spread applies to the rate fetched in `%`. Must be `>= 0` or `<= 100` |
+| `preferredSource` | `string` | No | When `isCustomScript` is `false`, uses this source in the default `effectiveScript`. When `isCustomScript` is `true`, this field is ignored (set to `null`). See `/misc/rate-sources` for available sources. |
+| `isCustomScript` | `boolean` | No | Whether to use `preferredSource` with default script or a custom `effectiveScript`. |
+| `effectiveScript` | `string` | No | When `isCustomScript` is `true`, this represent the custom script used to calculate a currency pair's exchange rate. Else, it represent the script generated by the default rules and `preferredSource`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spread` | `string \| null` | No | A spread applies to the rate fetched in `%`. Must be `>= 0` or `<= 100` |
+| `preferredSource` | `string \| null` | No | When `isCustomScript` is `false`, uses this source in the default `effectiveScript`. When `isCustomScript` is `true`, this field is ignored (set to `null`). See `/misc/rate-sources` for available sources. |
+| `isCustomScript` | `boolean \| null` | No | Whether to use `preferredSource` with default script or a custom `effectiveScript`. |
+| `effectiveScript` | `string \| null` | No | When `isCustomScript` is `true`, this represent the custom script used to calculate a currency pair's exchange rate. Else, it represent the script generated by the default rules and `preferredSource`. |
+
+
+
+---
+
+## uploadLogo
+
+`stores.uploadLogo`
+
+Uploads a logo for the store. Body: file. Permission: btcpay.store.canmodifystoresettings.
+
+**Risk:** `write`
+
+```ts
+await corsair.btcpay.api.stores.uploadLogo({ storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | Store ID of the item |
+| `file` | `string \| object \| custom` | No | The logo |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The id of the user |
+| `email` | `string \| null` | No | The email of the user |
+| `name` | `string \| null \| null` | No | The name of the user |
+| `imageUrl` | `string \| null \| null` | No | The profile picture URL of the user |
+| `emailConfirmed` | `boolean \| null` | No | True if the email has been confirmed by the user |
+| `requiresEmailConfirmation` | `boolean \| null` | No | True if the email requires confirmation to log in |
+| `approved` | `boolean \| null` | No | True if an admin has approved the user |
+| `requiresApproval` | `boolean \| null` | No | True if the instance requires approval to log in |
+| `storeQuota` | `number \| null \| null` | No | Per-user override for the max number of stores this user can create. Null means the server default applies |
+| `created` | `number \| null \| null` | No | The creation date of the user as a unix timestamp. Null if created before v1.0.5.6 |
+| `disabled` | `boolean \| null` | No | True if an admin has disabled the user |
+| `allowGreenfieldBasicAuth` | `boolean \| null` | No | Whether Basic authentication is allowed for the Greenfield API |
+| `roles` | `string[] \| null` | No | The roles of the user |
+
+
+
+---
+

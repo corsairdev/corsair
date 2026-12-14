@@ -1,0 +1,526 @@
+---
+title: "GMI Cloud API: Sandbox Templates"
+sidebarTitle: "Sandbox Templates"
+description: "GMI Cloud API reference for Sandbox Templates: 8 `gmicloud.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GMI Cloud API reference](/plugins/gmicloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`sandboxTemplates.create`
+
+Create a sandbox template from an image or another template and start its first build
+
+**Risk:** `write`
+
+```ts
+await corsair.gmicloud.api.sandboxTemplates.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | Yes | Caller-generated key that makes the mutation safe to retry (a UUID is recommended). |
+| `name` | `string` | Yes | Organization-scoped Template display name. |
+| `description` | `string` | No | Human-readable Template description. |
+| `idc_name` | `string` | No | IDC that permanently owns the Template. |
+| `resources` | `object` | Yes | — |
+| `labels` | `Record<string, string>` | No | User-defined labels used for filtering. |
+| `build` | `object` | No | Initial Build definition created and started with the Template (combined flow, every IDC supports it). |
+
+<AccordionGroup>
+<Accordion title="resources full type">
+
+```text
+{
+  type: preset,
+  product: string
+} | {
+  type: custom,
+  cpu_count: number,
+  memory_mb: number,
+  disk_size_mb: number,
+  architecture?: x86_64 | arm64
+}
+```
+</Accordion>
+
+<Accordion title="build full type">
+
+```text
+{
+  source: {
+    type: image,
+    image: string
+  } | {
+    type: template,
+    template_id: string,
+    build_id?: string
+  },
+  commands?: string[],
+  envs?: Record<string, string>,
+  start_cmd?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | HTTP request correlation identifier. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  build_id: string,
+  status: waiting | building | ready | error
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`sandboxTemplates.delete`
+
+Delete a sandbox template; existing sandboxes keep running
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gmicloud.api.sandboxTemplates.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Template identifier. |
+| `idc_name` | `string` | No | Filter by data center name, e.g. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | Deletion request correlation identifier. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  deleted: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`sandboxTemplates.get`
+
+Get a sandbox template with its current and latest build
+
+**Risk:** `read`
+
+```ts
+await corsair.gmicloud.api.sandboxTemplates.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Template identifier. |
+| `idc_name` | `string` | No | Filter by data center name, e.g. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | HTTP request correlation identifier. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  description?: string,
+  idc_name: string,
+  source_type: image | template | sandbox,
+  product?: string | null,
+  product_name?: X_SMALL | SMALL | MEDIUM | LARGE | X_LARGE | null,
+  resources: {
+    cpu_count: number,
+    memory_mb: number,
+    disk_size_mb: number,
+    architecture: x86_64 | arm64
+  },
+  labels?: Record<string, string>,
+  current_build_id?: string | null,
+  latest_build_id: string,
+  latest_build_status: waiting | building | ready | error,
+  rebuildable?: boolean,
+  deleted_at?: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBuild
+
+`sandboxTemplates.getBuild`
+
+Get a sandbox template build status and artifact availability
+
+**Risk:** `read`
+
+```ts
+await corsair.gmicloud.api.sandboxTemplates.getBuild({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | Owning Template identifier. |
+| `id` | `string` | Yes | Template Build identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | HTTP request correlation identifier. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  template_id: string,
+  trigger: initial_build | rebuild | snapshot,
+  status: waiting | building | ready | error,
+  artifact_state: absent | unknown | available | reclaimed | retained,
+  source_type: image | template | sandbox,
+  source?: Record<string, any>,
+  resources: {
+    cpu_count: number,
+    memory_mb: number,
+    disk_size_mb: number,
+    architecture: x86_64 | arm64
+  },
+  product?: string | null,
+  product_name?: X_SMALL | SMALL | MEDIUM | LARGE | X_LARGE | null,
+  commands?: string[],
+  start_cmd?: string | null,
+  failure?: {
+    code: string,
+    message: string
+  } | null,
+  created_at: string,
+  started_at?: string | null,
+  finished_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBuildLogs
+
+`sandboxTemplates.getBuildLogs`
+
+Get build logs for a sandbox template build, paged by offset
+
+**Risk:** `read`
+
+```ts
+await corsair.gmicloud.api.sandboxTemplates.getBuildLogs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | Owning Template identifier. |
+| `id` | `string` | Yes | Template Build identifier. |
+| `offset` | `number` | No | Zero-based normalized log entry offset. |
+| `limit` | `number` | No | Maximum number of log entries to return. |
+| `level` | `debug \| info \| warn \| error` | No | Optional normalized log level filter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | HTTP request correlation identifier. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  entries: {
+    offset: number,
+    timestamp?: string | null,
+    level: debug | info | warn | error,
+    message: string
+  }[],
+  next_offset: number,
+  has_more: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sandboxTemplates.list`
+
+List sandbox templates with pagination
+
+**Risk:** `read`
+
+```ts
+await corsair.gmicloud.api.sandboxTemplates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idc_name` | `string` | No | Filter by data center name, e.g. |
+| `page` | `number` | No | Page number, starting from 1; default 1 |
+| `page_size` | `number` | No | Items per page; default 20, maximum 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | HTTP request correlation identifier. |
+| `total` | `number` | Yes | Total number of matching Templates. |
+| `page` | `number` | Yes | One-based page number. |
+| `page_size` | `number` | Yes | Requested number of Templates per page. |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  name: string,
+  description?: string,
+  idc_name: string,
+  source_type: image | template | sandbox,
+  product?: string | null,
+  product_name?: X_SMALL | SMALL | MEDIUM | LARGE | X_LARGE | null,
+  resources: {
+    cpu_count: number,
+    memory_mb: number,
+    disk_size_mb: number,
+    architecture: x86_64 | arm64
+  },
+  labels?: Record<string, string>,
+  current_build_id?: string | null,
+  latest_build_id: string,
+  latest_build_status: waiting | building | ready | error,
+  rebuildable?: boolean,
+  deleted_at?: string | null,
+  created_at: string,
+  updated_at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBuilds
+
+`sandboxTemplates.listBuilds`
+
+List the builds of a sandbox template, newest first, with pagination
+
+**Risk:** `read`
+
+```ts
+await corsair.gmicloud.api.sandboxTemplates.listBuilds({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | Owning Template identifier. |
+| `page` | `number` | No | Page number, starting from 1; default 1 |
+| `page_size` | `number` | No | Items per page; default 20, maximum 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | HTTP request correlation identifier. |
+| `total` | `number` | Yes | Total number of Build attempts for the Template. |
+| `page` | `number` | Yes | One-based page number. |
+| `page_size` | `number` | Yes | Requested number of Builds per page. |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  template_id: string,
+  trigger: initial_build | rebuild | snapshot,
+  status: waiting | building | ready | error,
+  artifact_state: absent | unknown | available | reclaimed | retained,
+  source_type: image | template | sandbox,
+  source?: Record<string, any>,
+  resources: {
+    cpu_count: number,
+    memory_mb: number,
+    disk_size_mb: number,
+    architecture: x86_64 | arm64
+  },
+  product?: string | null,
+  product_name?: X_SMALL | SMALL | MEDIUM | LARGE | X_LARGE | null,
+  commands?: string[],
+  start_cmd?: string | null,
+  failure?: {
+    code: string,
+    message: string
+  } | null,
+  created_at: string,
+  started_at?: string | null,
+  finished_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`sandboxTemplates.update`
+
+Update a sandbox template's name, description, or labels
+
+**Risk:** `write`
+
+```ts
+await corsair.gmicloud.api.sandboxTemplates.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Template identifier. |
+| `idc_name` | `string` | No | Filter by data center name, e.g. |
+| `name` | `string` | No | New organization-scoped display name. |
+| `description` | `string` | No | New human-readable description. |
+| `labels` | `Record<string, string>` | No | Complete replacement of user-defined labels. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | HTTP request correlation identifier. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  description?: string,
+  idc_name: string,
+  source_type: image | template | sandbox,
+  product?: string | null,
+  product_name?: X_SMALL | SMALL | MEDIUM | LARGE | X_LARGE | null,
+  resources: {
+    cpu_count: number,
+    memory_mb: number,
+    disk_size_mb: number,
+    architecture: x86_64 | arm64
+  },
+  labels?: Record<string, string>,
+  current_build_id?: string | null,
+  latest_build_id: string,
+  latest_build_status: waiting | building | ready | error,
+  rebuildable?: boolean,
+  deleted_at?: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

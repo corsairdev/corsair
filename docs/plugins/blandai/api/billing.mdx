@@ -1,0 +1,145 @@
+---
+title: "Bland AI API: Billing"
+sidebarTitle: "Billing"
+description: "Bland AI API reference for Billing: 2 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelAgentPhonePlan
+
+`billing.cancelAgentPhonePlan`
+
+Cancel your organization's Agent Phone Plan at the end of its billing period, with an optional offboarding survey.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.billing.cancelAgentPhonePlan({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feedback` | `object` | No | Optional answers to the offboarding survey. Every field is optional, and blank answers count as no answer. An invalid survey gets `400 BAD_REQUEST` and nothing is canceled. |
+
+<AccordionGroup>
+<Accordion title="feedback full type">
+
+```text
+{
+  use_cases?: string[],
+  use_case_other?: string,
+  reason?: string,
+  reason_detail?: string,
+  stay_suggestion?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Your plan after the cancel. `status` stays `active` until the period ends, at `current_period_end`, and then becomes `canceled`. `phone_number` is the number you keep. |
+| `errors` | `any[] \| null \| null` | No | `null` on success. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cancellation_survey?: {
+    submit?: {
+      method?: string | null,
+      path?: string | null
+    } | null,
+    questions?: {
+      field?: string | null,
+      type?: string | null,
+      question?: string | null,
+      options?: {
+        value?: string | null,
+        label?: string | null
+      }[] | null
+    }[] | null
+  } | null,
+  name?: string | null,
+  display_name?: string | null,
+  status?: string | null,
+  phone_number?: string | null,
+  current_period_end?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submitCancellationFeedback
+
+`billing.submitCancellationFeedback`
+
+Answer the optional Agent Phone Plan offboarding survey after you've canceled.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.billing.submitCancellationFeedback({
+	feedback: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feedback` | `object` | Yes | Your answers. Every field is optional, but at least one must have an answer. |
+
+<AccordionGroup>
+<Accordion title="feedback full type">
+
+```text
+{
+  use_cases?: string[],
+  use_case_other?: string,
+  reason?: string,
+  reason_detail?: string,
+  stay_suggestion?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  submitted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

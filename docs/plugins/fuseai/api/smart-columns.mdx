@@ -1,0 +1,409 @@
+---
+title: "Fuse AI API: Smart Columns"
+sidebarTitle: "Smart Columns"
+description: "Fuse AI API reference for Smart Columns: 5 `fuseai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fuse AI API reference](/plugins/fuseai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createSmartColumn
+
+`smartColumns.createSmartColumn`
+
+Add an AI column that researches every row.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.smartColumns.createSmartColumn({
+	listId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: {
+		name: 'example',
+		prompt: 'example',
+		runOn: 'first_1',
+		filters: {
+			companyName: ['pomelo'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  prompt: string,
+  runOn: first_1 | first_10 | first_100 | first_1000 | all,
+  engine?: standard | deep_research,
+  filters?: {
+    name?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    title?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    dept?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    level?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    industryName?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    country?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    state?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    personalLocation?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    companyName?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    companyIndustry?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    companyHeadQuartersCountry?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    companyLocation?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    website?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    numberOfEmployees?: (string | number)[] | {
+      include?: (string | number)[],
+      exclude?: (string | number)[]
+    },
+    revenue?: (string | number)[] | {
+      include?: (string | number)[],
+      exclude?: (string | number)[]
+    },
+    keywords?: string,
+    linkedinUrl?: string,
+    enrichedEmail?: {
+      include?: (enriched | not_enriched | no_emails_found)[],
+      exclude?: (enriched | not_enriched | no_emails_found)[]
+    },
+    enrichedPhone?: {
+      include?: (enriched | not_enriched)[],
+      exclude?: (enriched | not_enriched)[]
+    },
+    emailValidity?: {
+      include?: (valid | invalid | catch-all | unknown | do_not_mail | personal | unverified)[],
+      exclude?: (valid | invalid | catch-all | unknown | do_not_mail | personal | unverified)[]
+    },
+    icpMatch?: (yes | no)[] | {
+      include?: (yes | no)[],
+      exclude?: (yes | no)[]
+    },
+    campaignEngagement?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    otherLists?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    customColumns?: Record<string, {
+      dataType: string,
+      include?: string[],
+      exclude?: string[]
+    } | {
+      dataType: boolean,
+      value: boolean
+    } | {
+      dataType: number,
+      rangeMin?: number,
+      rangeMax?: number
+    }>
+  },
+  providerIds?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  jobId?: string | null | null,
+  column?: {
+    id?: string | null | null,
+    name?: string | null,
+    engine?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSmartColumn
+
+`smartColumns.getSmartColumn`
+
+A smart column's definition and run state. The column's stored definition and run state: its prompt, engine and any Deep Research provider restriction (`providerIds`, null when the column may use every provider), plus what a re-run would cost — `refreshableRowCount` rows (computed cells plus cells a cancelled run left pending or running) at `creditsPerRow` credits each — and `hasActiveJob`, true while a run is pending or processing (starting another run or editing the prompt cancels it). Only smart columns answer here; a plain custom column id is a 404. Free to call.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.smartColumns.getSmartColumn({ listId: 'aaaaaaaaaaaaaaaaaaaaaaaa', columnId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | — |
+| `columnId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `column` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="column full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  prompt?: string | null,
+  engine?: string | null,
+  providerIds?: any[] | null | null,
+  refreshableRowCount?: number | null,
+  creditsPerRow?: number | null,
+  hasActiveJob?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSmartColumnJobStatus
+
+`smartColumns.getSmartColumnJobStatus`
+
+Poll a smart-column run.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.smartColumns.getSmartColumnJobStatus({ listId: 'aaaaaaaaaaaaaaaaaaaaaaaa', jobId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | — |
+| `jobId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  mode?: string | null,
+  runOn?: string | null,
+  totalRows?: number | null,
+  processedRows?: number | null,
+  successfulRows?: number | null,
+  failedRows?: number | null,
+  creditsUsed?: number | null,
+  creditsPerRow?: number | null,
+  createdAt?: string | null,
+  startedAt?: string | null | null,
+  completedAt?: string | null | null,
+  cancelledAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rerunSmartColumn
+
+`smartColumns.rerunSmartColumn`
+
+Run a smart column again. Runs the column again. `mode: all` recomputes every row the column covers (its stored `filters` still apply); `mode: new_only` computes only rows that have never been computed, which is how you fill the rows the first run's `runOn` left out or rows added to the list since. Either mode cancels a run still in progress and bills every row it will compute at the column's per-row rate up front: 402 when your balance cannot cover it, 422 NO_ROWS_TO_RESEARCH when there is nothing to compute. Asynchronous: answers 202 with the new `jobId`; poll `GET /business/lists/{listId}/smart-columns/{jobId}/status`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.smartColumns.rerunSmartColumn({
+	listId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	columnId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | — |
+| `columnId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  mode?: all | new_only
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  jobId?: string | null | null,
+  columnId?: string | null,
+  mode?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateSmartColumn
+
+`smartColumns.updateSmartColumn`
+
+Rename a smart column, change its prompt or providers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.smartColumns.updateSmartColumn({
+	listId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	columnId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | — |
+| `columnId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  prompt?: string,
+  providerIds?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  column?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  jobId?: string | null | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,223 @@
+---
+title: "BILL API: Documents"
+sidebarTitle: "Documents"
+description: "BILL API reference for Documents: 5 `billcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BILL API reference](/plugins/billcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`documents.download`
+
+Download a bill document's file: reads the document, fetches its `downloadLink` with the account's BILL credential (BILL's links need it) and returns the file (base64, type, size, name). A document still being processed has no link yet. Only bill.com links get the credential. Files over 25 MiB are refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.documents.download({ documentId: '0du01QWZKRXTLPJM5j7d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string` | Yes | BILL-generated ID of the bill document. The value begins with `0du`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string \| null` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string \| null` | No | The file as text, in place of contentBase64, when it is a UTF-8 text file. |
+| `contentType` | `string \| null` | No | Media type of the file, for example application/pdf. |
+| `byteLength` | `number \| null` | No | Size of the file in bytes. |
+| `filename` | `string \| null` | No | The file name BILL keeps for the attachment or document. |
+| `contentOmitted` | `string \| null` | No | Set when the content was left out because the file was over the inline limit. |
+| `fileId` | `string \| null` | No | Where the host saved a file too large to return inline (on Corsair, a Files id). |
+
+
+
+---
+
+## get
+
+`documents.get`
+
+Get details about a document associated with a bill. From the response, use `downloadLink` in a GET request to download the document.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.documents.get({ documentId: '0du01QWZKRXTLPJM5j7d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string` | Yes | BILL-generated ID of the document. The value begins with `0du` or `00h`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the document. * A temporary BILL-generated ID is available for the document when the upload is in progress. The value begins with `0du`. * A BILL-generated ID is available for the document when the upload is complete. The value begins with `00h`. |
+| `name` | `string \| null` | No | Document name |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `downloadLink` | `string \| null` | No | URL for downloading the document. Use the URL in a GET request to download the document. |
+| `numOfPages` | `number \| null` | No | Number of pages in the document |
+| `scanStatus` | `string \| null` | No | Document scan status |
+
+
+
+---
+
+## getUploadStatus
+
+`documents.getUploadStatus`
+
+Get status of a document upload. Use this endpoint to identify when a document upload is complete. * BILL generates an `uploadId` for the document when the upload is in progress (`IN_PROGRESS`). The value begins with `0du`. * BILL generates a `documentId` for the document when the upload is complete (`UPLOADED`). The value begins with `00h`.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.documents.getUploadStatus({ ids: '0du01QWZKRXTLPJM5j7d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | Yes | Document upload IDs. You can set the IDs as comma-separated values. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  documentId?: string | null,
+  uploadId?: string | null,
+  status?: string | null,
+  scanStatus?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForBill
+
+`documents.listForBill`
+
+Get a list of documents associated with a bill. From the response, use `downloadLink` in a GET request to download the document.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.documents.listForBill({ billId: '00n01JNHWMHHHZIJ0e27' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max` | `number \| null` | No | Maximum number of results |
+| `page` | `string \| null` | No | Next page of results. When a list has multiple pages, the `nextPage` and `prevPage` values in the response enable you to navigate between the pages of results. Set `page` as the `nextPage` or `prevPage` value for navigation. |
+| `billId` | `string` | Yes | BILL-generated ID of the bill. The value begins with `00n`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPage` | `string \| null` | No | — |
+| `prevPage` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  createdTime?: string | null,
+  downloadLink?: string | null,
+  numOfPages?: number | null,
+  scanStatus?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadForBill
+
+`documents.uploadForBill`
+
+Upload a document for an existing bill. The file size limit is 6 MB. When you upload a bill document, the uploaded document is available on the bill details page in the BILL web app. In the response, the `name`, `createdTime`, and `downloadLink` is available when the upload is complete. When you upload a document, it takes a few minutes for BILL to complete the upload process. * **Upload in-progress**: A temporary BILL-generated ID is available for the document when the upload is in progress. The value begins with `0du`. You can get the document upload status with `GET /v3/documents/upload-status`.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.documents.uploadForBill({
+	billId: '00n01JNHWMHHHZIJ0e27',
+	name: 'invoice-1042.pdf',
+	file: { base64: 'JVBERi0xLjQKJcfsj6IKMSAwIG9iago8PC9UeXBlL0NhdGFsb2c+PgplbmRvYmoKdHJhaWxlcgo8PC9Sb290IDEgMCBSPj4KJSVFT0YK', filename: 'invoice-1042.pdf', contentType: 'application/pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billId` | `string` | Yes | BILL-generated ID of the bill. The value begins with `00n`. |
+| `name` | `string` | Yes | File name with extension. For example, to upload a PDF document titled `business_details`, set `name` as `business_details.pdf`. |
+| `file` | `string \| object \| custom` | Yes | The file to upload. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uploadId` | `string \| null` | No | BILL-generated ID of the upload. This is a temporary BILL-generated ID for the document when the upload is in progress. The value begins with `0du`. When the upload is complete, a new BILL-generated ID is available for the document. The value begins with `00h`. You can get the document upload status with `GET /v3/documents/upload-status`. |
+
+
+
+---
+

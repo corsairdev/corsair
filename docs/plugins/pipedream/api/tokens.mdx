@@ -1,0 +1,129 @@
+---
+title: "Pipedream API: Tokens"
+sidebarTitle: "Tokens"
+description: "Pipedream API reference for Tokens: 2 `pipedream.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pipedream API reference](/plugins/pipedream/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tokens.create`
+
+Generate a Connect token to use for client-side authentication. Needs approval: Returns a Connect token and Connect Link URL that let whoever holds them connect an account to the external user until the token expires (up to 4 hours).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipedream.api.tokens.create({ project_id: 'proj_BgsRyvp', external_user_id: 'user-abc-123', webhook_uri: 'https://app.acme.com/pipedream/connected' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `allowed_origins` | `string[]` | No | List of allowed origins for CORS |
+| `error_redirect_uri` | `string` | No | URI to redirect to on error |
+| `expires_in` | `number` | No | Token TTL in seconds (max 14400 = 4 hours). Defaults to 4 hours if not specified. |
+| `external_user_id` | `string` | Yes | Your end user ID, for whom you're creating the token |
+| `scope` | `string` | No | Space-separated scopes to restrict token permissions. Defaults to 'connect:*' if not specified. See https://pipedream.com/docs/connect/api-reference/authentication#connect-token-scopes for more information. |
+| `success_redirect_uri` | `string` | No | URI to redirect to on success |
+| `webhook_uri` | `string` | No | Webhook URI for notifications |
+| `allow_progressive_scopes` | `boolean` | No | When true, end users may authorize a subset of the app's OAuth scopes; only the app's functional scopes (needed for the post-OAuth test request) are enforced. Defaults to false. |
+| `app_id` | `string` | No | Scope the Connect Link to this app, identified by app ID or name slug: resolves the app's official OAuth client for your workspace (when it has one) and pins the link to the host serving that client's OAuth flow pages. Optional. |
+| `oauth_app_id` | `string` | No | Scope the Connect Link to a specific OAuth client (overrides app_id's resolution). Optional. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connect_link_url` | `string \| null` | No | The Connect Link URL |
+| `expires_at` | `string \| null` | No | The expiration time of the token in ISO 8601 format |
+| `token` | `string \| null` | No | An authentication token with a limited lifespan |
+
+
+
+---
+
+## validate
+
+`tokens.validate`
+
+Confirm the validity of a Connect token.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipedream.api.tokens.validate({ ctok: 'ctok_b83d9e7f2c4a1d6e5f8a0b3c9d2e7f1a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ctok` | `string` | Yes | — |
+| `app_id` | `string` | No | The app ID to validate against. One of `app_id`, `account_id` or `app_override_id` must be provided. |
+| `account_id` | `string` | No | An existing account ID to reconnect. Must belong to the app identified by app_id. |
+| `oauth_app_id` | `string` | No | The OAuth app ID to validate against (if the token is for an OAuth app) |
+| `app_override_id` | `string` | No | An app override to connect through; resolves the app and any pinned OAuth client from the override. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `object \| null` | No | Response object for a Pipedream app's metadata |
+| `app_override_id` | `string \| null` | No | ID of the resolved app override, echoed from the request |
+| `app_override_field_names` | `string[] \| null` | No | Names of the custom fields the resolved app override pre-defines |
+| `error` | `string \| null` | No | Error message if validation failed |
+| `error_redirect_uri` | `string \| null` | No | URI to redirect to on error |
+| `oauth_app_id` | `string \| null` | No | OAuth app ID if applicable |
+| `oauth_app_workday_official` | `boolean \| null` | No | True when the resolved OAuth client is the app's Workday-official client |
+| `oauth_app_connect_base_url` | `string \| null` | No | Base URL the Connect UI must run this client's OAuth flow on; null means the default API URL |
+| `project_app_name` | `string \| null` | No | Name of the project app |
+| `project_environment` | `string \| null` | No | Environment of the project |
+| `project_id` | `string \| null` | No | ID of the project |
+| `project_support_email` | `string \| null` | No | Support email for the project |
+| `success` | `boolean \| null` | No | Whether the token validation was successful |
+| `success_redirect_uri` | `string \| null` | No | URI to redirect to on success |
+
+<AccordionGroup>
+<Accordion title="app full type">
+
+```text
+{
+  id?: string | null,
+  name_slug?: string | null,
+  name?: string | null,
+  auth_type?: string | null,
+  description?: string | null,
+  img_src?: string | null,
+  custom_fields_json?: string | null,
+  categories?: string[] | null,
+  featured_weight?: number | null,
+  scope_profiles?: {
+    name?: string | null,
+    scopes?: string[] | null
+  }[] | null,
+  oauth_app_id?: string | null,
+  scopes?: string[] | null,
+  additional_scopes?: string[] | null,
+  scope_labels?: {
+    scopes?: string | null,
+    additional_scopes?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

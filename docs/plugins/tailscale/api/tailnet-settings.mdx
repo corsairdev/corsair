@@ -1,0 +1,94 @@
+---
+title: "Tailscale API: Tailnet Settings"
+sidebarTitle: "Tailnet Settings"
+description: "Tailscale API reference for Tailnet Settings: 2 `tailscale.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Tailscale API reference](/plugins/tailscale/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`tailnetSettings.get`
+
+Get tailnet settings: device and user approval, device auto-updates, key expiry days, who may join, posture identity collection, network flow logging, regional routing, HTTPS.
+
+**Risk:** `read`
+
+```ts
+await corsair.tailscale.api.tailnetSettings.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aclsExternallyManagedOn` | `boolean \| null \| null` | No | Prevents users from editing policies in the admin console to avoid conflicts with external management workflows like GitOps or Terraform. |
+| `aclsExternalLink` | `string \| null` | No | Link to the external tailnet policy definition or management solution for this tailnet. |
+| `adminConsoleSessionTimeoutMinutes` | `number \| null` | No | The [admin console session timeout](https://tailscale.com/docs/account/admin-console-session-timeout) for members of this tailnet. Setting it to 0 disables the timeout. |
+| `devicesApprovalOn` | `boolean \| null \| null` | No | Whether [device approval](https://tailscale.com/docs/features/access-control/device-management/device-approval) is enabled for the tailnet. |
+| `devicesAutoUpdatesOn` | `boolean \| null \| null` | No | Whether [auto updates](https://tailscale.com/docs/features/client/update#auto-updates) are enabled for devices that belong to this tailnet. |
+| `devicesKeyDurationDays` | `number \| null` | No | The [key expiry](https://tailscale.com/docs/features/access-control/key-expiry) duration for devices on this tailnet. |
+| `usersApprovalOn` | `boolean \| null \| null` | No | Whether [user approval](https://tailscale.com/docs/features/access-control/user-approval) is enabled for this tailnet. |
+| `usersRoleAllowedToJoinExternalTailnets` | `string \| null` | No | Which user roles are allowed to [join external tailnets](https://tailscale.com/docs/features/sharing/how-to/invite-any-user). |
+| `networkFlowLoggingOn` | `boolean \| null \| null` | No | Whether [network flog logs](https://tailscale.com/docs/features/logging/network-flow-logs) are enabled for the tailnet. |
+| `regionalRoutingOn` | `boolean \| null \| null` | No | Whether [regional routing](https://tailscale.com/docs/features/route-selection#regional-routing) is enabled for the tailnet. A PATCH request should prefer setting `routeSelection`. A PATCH request must not specify both the `regionalRoutingOn` and `routeSelection` fields. |
+| `routeSelection` | `string \| null` | No | The [route selection](https://tailscale.com/docs/features/route-selection) algorithm used by the tailnet: * `active-passive-failover` - Active-passive failover (formerly known as "Failover") * `regional-routing` - Regional routing * `regional-routing-failover` - Regional routing with in-region failover * `magicroute` - MagicRoute A PATCH request must not specify both the `regionalRoutingOn` and `routeSelection` fields. |
+| `postureIdentityCollectionOn` | `boolean \| null \| null` | No | Whether [identity collection](https://tailscale.com/docs/features/access-control/device-management/how-to/manage-identity) is enabled for [device posture](https://tailscale.com/docs/features/device-posture) integrations for the tailnet. |
+| `httpsEnabled` | `boolean \| null \| null` | No | Whether provisioning of [HTTPS certificates](https://tailscale.com/docs/how-to/set-up-https-certificates) is enabled for this tailnet. |
+
+
+
+---
+
+## update
+
+`tailnetSettings.update`
+
+Change tailnet settings; only the fields sent change. Turning on device approval holds every new device until someone approves it. Tailscale answers without the new values: read them with tailnetSettings.get.
+
+**Risk:** `write`
+
+```ts
+await corsair.tailscale.api.tailnetSettings.update({ devicesApprovalOn: true, devicesKeyDurationDays: 90 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+| `aclsExternallyManagedOn` | `boolean \| null` | No | Prevents users from editing policies in the admin console to avoid conflicts with external management workflows like GitOps or Terraform. |
+| `aclsExternalLink` | `string` | No | Link to the external tailnet policy definition or management solution for this tailnet. |
+| `adminConsoleSessionTimeoutMinutes` | `number` | No | The [admin console session timeout](https://tailscale.com/docs/account/admin-console-session-timeout) for members of this tailnet. Setting it to 0 disables the timeout. |
+| `devicesApprovalOn` | `boolean \| null` | No | Whether [device approval](https://tailscale.com/docs/features/access-control/device-management/device-approval) is enabled for the tailnet. |
+| `devicesAutoUpdatesOn` | `boolean \| null` | No | Whether [auto updates](https://tailscale.com/docs/features/client/update#auto-updates) are enabled for devices that belong to this tailnet. |
+| `devicesKeyDurationDays` | `number` | No | The [key expiry](https://tailscale.com/docs/features/access-control/key-expiry) duration for devices on this tailnet. |
+| `usersApprovalOn` | `boolean \| null` | No | Whether [user approval](https://tailscale.com/docs/features/access-control/user-approval) is enabled for this tailnet. |
+| `usersRoleAllowedToJoinExternalTailnets` | `none \| admin \| member` | No | Which user roles are allowed to [join external tailnets](https://tailscale.com/docs/features/sharing/how-to/invite-any-user). |
+| `networkFlowLoggingOn` | `boolean \| null` | No | Whether [network flog logs](https://tailscale.com/docs/features/logging/network-flow-logs) are enabled for the tailnet. |
+| `routeSelection` | `active-passive-failover \| regional-routing \| regional-routing-failover \| magicroute` | No | The [route selection](https://tailscale.com/docs/features/route-selection) algorithm used by the tailnet: * `active-passive-failover` - Active-passive failover (formerly known as "Failover") * `regional-routing` - Regional routing * `regional-routing-failover` - Regional routing with in-region failover * `magicroute` - MagicRoute A PATCH request must not specify both the `regionalRoutingOn` and `routeSelection` fields. |
+| `postureIdentityCollectionOn` | `boolean \| null` | No | Whether [identity collection](https://tailscale.com/docs/features/access-control/device-management/how-to/manage-identity) is enabled for [device posture](https://tailscale.com/docs/features/device-posture) integrations for the tailnet. |
+| `httpsEnabled` | `boolean \| null` | No | Whether provisioning of [HTTPS certificates](https://tailscale.com/docs/how-to/set-up-https-certificates) is enabled for this tailnet. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Tailscale accepted the call; it answers with no body. |
+
+
+
+---
+

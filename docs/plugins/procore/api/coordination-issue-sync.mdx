@@ -1,0 +1,439 @@
+---
+title: "Procore API: Coordination Issue Sync"
+sidebarTitle: "Coordination Issue Sync"
+description: "Procore API reference for Coordination Issue Sync: 2 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createUpdateBulk
+
+`coordinationIssueSync.createUpdateBulk`
+
+Create and Update Bulk Coordination Issues. This endpoint is used to create and update a batch of CoordinationIssues. If an 'id' attribute is present in any payload item, that item is processed for 'update'. On update, only title, description, status, due_date, location_id, assignee_id, issue_type, priority, coordination_issue_type_id, coordination_issue_priority_id, trade_id, is_private, and watcher_ids can be modified. Needs approval: it can change who can see the record (default_visibility, visibility).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.coordinationIssueSync.createUpdateBulk({
+	project_id: 12345,
+	updates: [{ title: 'Plumbing Issue on second floor' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `updates` | `object[]` | Yes | An array of coordination issue payloads |
+
+<AccordionGroup>
+<Accordion title="updates full type">
+
+```text
+{
+  uuid?: string,
+  title: string,
+  description?: string,
+  status?: open | in_progress | blocked | unblocked | ready_for_review | moved_to_observation | closed,
+  creation_source?: string,
+  location_id?: number,
+  assignee_id?: number,
+  coordination_issue_file_id?: number,
+  drawing_revision_id?: number,
+  bim_model_id?: number,
+  due_date?: string,
+  issue_type?: building_code | clash | client_feedback | constructability | coordination | design_review | existing_condition | requirement_change | other,
+  priority?: low | medium | high | critical,
+  trade_id?: number,
+  is_private?: boolean,
+  coordination_issue_type_id?: number,
+  coordination_issue_priority_id?: number,
+  watcher_ids?: number[],
+  origin?: {
+    title: string,
+    origin_id: string,
+    origin_type: string,
+    deep_link_url: string
+  },
+  attachment_upload_uuids?: string[],
+  attachments?: string[],
+  viewpoints?: {
+    name?: string,
+    view_folder_id?: number,
+    snapshot_upload_uuid: string,
+    camera_data: string,
+    redlines_data?: string,
+    sections_data?: string,
+    render_mode?: shaded | xray,
+    visibility?: {
+      default_visibility?: boolean,
+      exceptions?: {
+        object_ids?: number[],
+        object_ranges?: number[][]
+      }
+    }
+  }[],
+  document_container_metadata?: {
+    document_container_id?: string,
+    document_revision_id?: string,
+    workflows_instance_id?: number,
+    pin_id?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entities full type">
+
+```text
+{
+  id?: number | string | null,
+  uuid?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  status?: string | null,
+  issue_number?: number | string | null,
+  creation_source?: string | number | null,
+  due_date?: string | number | null,
+  coordination_issue_file?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    uuid?: string | number | null
+  } | null,
+  project_id?: number | string | null,
+  bim_model_id?: number | string | null | null,
+  comments_count?: number | string | null,
+  issue_type?: string | number | null,
+  priority?: string | number | null,
+  drawing_revision?: {
+    id?: number | string | null,
+    title?: string | number | null
+  } | null,
+  trade?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    active?: boolean | null,
+    updated_at?: string | number | null
+  } | null,
+  origin?: {
+    title?: string | number | null,
+    origin_id?: string | number | null,
+    origin_type?: string | number | null,
+    deep_link_url?: string | number | null
+  } | null,
+  location?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    node_name?: string | number | null,
+    parent_id?: number | string | null | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    code?: string | number | null | null,
+    location_drawing_metadata?: {
+      drawing_revision_id?: number | string | null,
+      extracted_location_hierarchy_id?: number | string | null | null,
+      x?: number | string | null | null,
+      y?: number | string | null | null,
+      w?: number | string | null | null,
+      h?: number | string | null | null,
+      ml_generated_node_id?: number | string | null | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      overridden?: boolean | null,
+      boundary_coordinates?: {
+        x?: number | string | null,
+        y?: number | string | null
+      }[] | null,
+      zoom_x?: number | string | null | null,
+      zoom_y?: number | string | null | null,
+      dpi?: number | string | null | null,
+      drawing_png_file_id?: string | number | null | null,
+      drawing_png_url?: string | number | null | null
+    } | null | null
+  } | null | null,
+  assignee?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    login?: string | number | null,
+    company_name?: string | number | null | null,
+    locale?: string | number | null | null
+  } | null,
+  created_by?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    login?: string | number | null,
+    company_name?: string | number | null | null,
+    locale?: string | number | null | null
+  } | null,
+  updated_by?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    login?: string | number | null,
+    company_name?: string | number | null | null,
+    locale?: string | number | null | null
+  } | null,
+  template?: {
+    id?: number | string | null,
+    abbreviation?: string | number | null,
+    category_id?: number | string | null,
+    display_name?: string | number | null
+  } | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  viewpoints?: {
+    id?: number | string | null,
+    bim_file_id?: number | string | null,
+    view_folder_id?: number | string | null | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    snapshot?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      content_type?: string | number | null,
+      url?: string | number | null
+    } | null,
+    name?: string | number | null,
+    render_mode?: string | null,
+    uuid?: string | number | null | null,
+    visibility?: {
+      default_visibility?: boolean | null,
+      exceptions?: {
+        object_ids?: (number | string)[] | null,
+        object_ranges?: (number | string)[][] | null
+      } | null
+    } | null | null,
+    camera_data?: string | number | null,
+    redlines_data?: string | number | null,
+    sections_data?: string | number | null
+  }[] | null,
+  attachments?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    content_type?: string | number | null | null,
+    url?: string | number | null,
+    viewable?: boolean | null
+  }[] | null,
+  linked_procore_items?: {
+    id?: number | string | null,
+    coordination_issue_id?: number | string | null,
+    item_id?: number | string | null,
+    item_type?: string | number | null,
+    item_url?: string | number | null,
+    item_data?: {
+      has_official_response?: boolean | null,
+      subject?: string | number | null,
+      number?: string | number | null
+    } | null
+  }[] | null,
+  linked_drawings?: {
+    id?: number | string | null,
+    title?: string | number | null,
+    url?: string | number | null
+  }[] | null,
+  linked_observation_items?: {
+    id?: number | string | null,
+    number?: string | number | null,
+    personal?: boolean | null,
+    title?: string | number | null,
+    url?: string | number | null,
+    created_by_id?: number | string | null
+  }[] | null,
+  document_container_metadata?: {
+    id?: number | string | null,
+    document_container_id?: string | number | null,
+    document_revision_id?: string | number | null,
+    workflows_instance_id?: number | string | null | null,
+    pin_id?: string | number | null | null
+  } | null,
+  document_snapshots?: {
+    id?: number | string | null,
+    document_container_id?: string | number | null | null,
+    document_name?: string | number | null | null,
+    document_revision_id?: string | number | null | null,
+    document_revision_version_id?: string | number | null | null,
+    created_at?: string | number | null,
+    prostore_file?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      content_type?: string | number | null | null,
+      url?: string | number | null,
+      viewable?: boolean | null
+    } | null
+  }[] | null,
+  drawing_markup_preview_images?: {
+    id?: number | string | null,
+    drawing_revision_id?: number | string | null,
+    name?: string | number | null,
+    content_type?: string | number | null,
+    url?: string | number | null
+  }[] | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: string | number | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: number | string | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: {
+        id?: number | string | null,
+        label?: string | number | null
+      } | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: {
+        id?: number | string | null,
+        label?: string | number | null
+      }[] | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  uuid?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  status?: string | null,
+  creation_source?: string | number | null,
+  location_id?: number | string | null,
+  assignee_id?: number | string | null,
+  coordination_issue_file_id?: number | string | null,
+  drawing_revision_id?: number | string | null,
+  bim_model_id?: number | string | null,
+  due_date?: string | number | null,
+  origin?: {
+    title?: string | number | null,
+    origin_id?: string | number | null,
+    origin_type?: string | number | null,
+    deep_link_url?: string | number | null
+  } | null,
+  attachment_upload_uuids?: (string | number)[] | null,
+  attachments?: (string | number)[] | null,
+  viewpoints?: {
+    snapshot_upload_uuid?: string | number | null,
+    snapshot?: string | number | null,
+    name?: string | number | null,
+    camera_data?: string | number | null,
+    redlines_data?: string | number | null,
+    sections_data?: string | number | null
+  }[] | null,
+  errors?: {
+    field_name?: (string | number)[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteBulk
+
+`coordinationIssueSync.deleteBulk`
+
+Delete Bulk Coordination Issues. This endpoint is used to delete a batch of CoordinationIssues. Needs approval: its action (delete) notifies people, moves money, changes access or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.coordinationIssueSync.deleteBulk({
+	project_id: 12345,
+	deletes: [{ id: 212 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `deletes` | `object[]` | Yes | An array of objects containing resource id to delete |
+
+<AccordionGroup>
+<Accordion title="deletes full type">
+
+```text
+{
+  id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entities full type">
+
+```text
+{
+  id?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  errors?: {
+    field_name?: (string | number)[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

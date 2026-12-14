@@ -1,0 +1,326 @@
+---
+title: "DevCycle API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "DevCycle API reference for Webhooks: 5 `devcycle.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [DevCycle API reference](/plugins/devcycle/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Creates an outbound webhook in a project: DevCycle POSTs a JSON payload (events, feature key, project, changes, date, user) to the URL when the chosen events happen (such as createdFeature or modifiedFeature), for every feature or one (_feature) and optionally some environments. DevCycle does not sign these requests. Returns the webhook with its URL in full.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.devcycle.api.webhooks.create({
+	project: 'checkout-web',
+	name: 'Feature changes',
+	url: 'https://hooks.devcycle.com/devcycle',
+	events: ['createdFeature', 'modifiedFeature'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | A Project key or ID |
+| `name` | `string` | Yes | The name of the Webhook |
+| `description` | `string` | No | The description of the Webhook |
+| `outputFormat` | `string \| object` | No | The payload format: "json" (the default) or a format object. |
+| `_feature` | `string` | No | — |
+| `_environments` | `string[]` | No | — |
+| `events` | `string[]` | Yes | The events that trigger the webhook |
+| `url` | `string` | Yes | The URL to call once the type is triggered |
+
+<AccordionGroup>
+<Accordion title="outputFormat full type">
+
+```text
+string | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the Webhook |
+| `description` | `string \| null` | No | The description of the Webhook |
+| `_id` | `string \| null` | No | A unique Webhook ID |
+| `_project` | `string \| null` | No | The Project owning the Webhook |
+| `_feature` | `string \| null` | No | Events in this webhook will only be triggered for this feature |
+| `_environments` | `string[] \| null` | No | Events in this webhook will only be triggered for these environments |
+| `url` | `string \| null` | No | The URL to call once the type is triggered |
+| `events` | `string[] \| null` | No | The events that trigger the webhook |
+| `source` | `string \| null` | No | Source where webhook was created from |
+| `createdBy` | `string \| null` | No | Auth0 User who created the webhook. |
+| `createdAt` | `string \| null` | No | The date the webhook was created, set by the API |
+| `updatedAt` | `string \| null` | No | The date the webhook was last updated, set by the API |
+| `outputFormat` | `string \| object \| null` | No | The payload format: "json" (the default) or a format object. |
+| `_slackIntegration` | `string \| null` | No | The Slack Integration ID if the Webhook is created from a Slack command |
+
+<AccordionGroup>
+<Accordion title="outputFormat full type">
+
+```text
+string | {
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Deletes an outbound webhook by ID and returns it; DevCycle stops calling its URL.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.devcycle.api.webhooks.delete({ id: '6745b2f1c3a8e90012d4f7a1', project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `project` | `string` | Yes | A Project key or ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the Webhook |
+| `description` | `string \| null` | No | The description of the Webhook |
+| `_id` | `string \| null` | No | A unique Webhook ID |
+| `_project` | `string \| null` | No | The Project owning the Webhook |
+| `_feature` | `string \| null` | No | Events in this webhook will only be triggered for this feature |
+| `_environments` | `string[] \| null` | No | Events in this webhook will only be triggered for these environments |
+| `url` | `string \| null` | No | The URL to call once the type is triggered |
+| `events` | `string[] \| null` | No | The events that trigger the webhook |
+| `source` | `string \| null` | No | Source where webhook was created from |
+| `createdBy` | `string \| null` | No | Auth0 User who created the webhook. |
+| `createdAt` | `string \| null` | No | The date the webhook was created, set by the API |
+| `updatedAt` | `string \| null` | No | The date the webhook was last updated, set by the API |
+| `outputFormat` | `string \| object \| null` | No | The payload format: "json" (the default) or a format object. |
+| `_slackIntegration` | `string \| null` | No | The Slack Integration ID if the Webhook is created from a Slack command |
+
+<AccordionGroup>
+<Accordion title="outputFormat full type">
+
+```text
+string | {
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Returns an outbound webhook by ID with its URL in full, events, feature and environments. A Slack incoming-webhook URL there is a secret.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.devcycle.api.webhooks.get({ id: '6745b2f1c3a8e90012d4f7a1', project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `project` | `string` | Yes | A Project key or ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the Webhook |
+| `description` | `string \| null` | No | The description of the Webhook |
+| `_id` | `string \| null` | No | A unique Webhook ID |
+| `_project` | `string \| null` | No | The Project owning the Webhook |
+| `_feature` | `string \| null` | No | Events in this webhook will only be triggered for this feature |
+| `_environments` | `string[] \| null` | No | Events in this webhook will only be triggered for these environments |
+| `url` | `string \| null` | No | The URL to call once the type is triggered |
+| `events` | `string[] \| null` | No | The events that trigger the webhook |
+| `source` | `string \| null` | No | Source where webhook was created from |
+| `createdBy` | `string \| null` | No | Auth0 User who created the webhook. |
+| `createdAt` | `string \| null` | No | The date the webhook was created, set by the API |
+| `updatedAt` | `string \| null` | No | The date the webhook was last updated, set by the API |
+| `outputFormat` | `string \| object \| null` | No | The payload format: "json" (the default) or a format object. |
+| `_slackIntegration` | `string \| null` | No | The Slack Integration ID if the Webhook is created from a Slack command |
+
+<AccordionGroup>
+<Accordion title="outputFormat full type">
+
+```text
+string | {
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+Lists a project's outbound webhooks with their URLs in full, events, feature and environments. A Slack incoming-webhook URL there is a secret. Paged with page (from 1) and perPage, sorted with sortBy and sortOrder.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.devcycle.api.webhooks.list({ project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `perPage` | `number` | No | — |
+| `sortBy` | `createdAt \| updatedAt \| name \| key \| propertyKey` | No | — |
+| `sortOrder` | `asc \| desc` | No | — |
+| `search` | `string` | No | — |
+| `createdBy` | `string` | No | — |
+| `project` | `string` | Yes | A Project key or ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  _id?: string | null,
+  _project?: string | null,
+  _feature?: string | null,
+  _environments?: string[] | null,
+  url?: string | null,
+  events?: string[] | null,
+  source?: string | null,
+  createdBy?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  outputFormat?: string | {
+  } | null,
+  _slackIntegration?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Updates an outbound webhook's name, description, URL, events, output format, feature (_feature) and environments (_environments; the spec marks _feature and _environments required). Returns the webhook with its URL in full.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.devcycle.api.webhooks.update({
+	project: 'checkout-web',
+	id: '6745b2f1c3a8e90012d4f7a2',
+	_feature: '61450f3daec96f5cf4a49947',
+	_environments: ['61450f3daec96f5cf4a4994a'],
+	events: ['modifiedFeature'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `project` | `string` | Yes | A Project key or ID |
+| `name` | `string` | No | The name of the Webhook |
+| `description` | `string` | No | The description of the Webhook |
+| `_feature` | `string` | Yes | — |
+| `_environments` | `string[]` | Yes | — |
+| `events` | `string[]` | No | The events that trigger the webhook |
+| `url` | `string` | No | The URL to call once the type is triggered |
+| `outputFormat` | `string \| object` | No | The payload format: "json" (the default) or a format object. |
+
+<AccordionGroup>
+<Accordion title="outputFormat full type">
+
+```text
+string | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the Webhook |
+| `description` | `string \| null` | No | The description of the Webhook |
+| `_id` | `string \| null` | No | A unique Webhook ID |
+| `_project` | `string \| null` | No | The Project owning the Webhook |
+| `_feature` | `string \| null` | No | Events in this webhook will only be triggered for this feature |
+| `_environments` | `string[] \| null` | No | Events in this webhook will only be triggered for these environments |
+| `url` | `string \| null` | No | The URL to call once the type is triggered |
+| `events` | `string[] \| null` | No | The events that trigger the webhook |
+| `source` | `string \| null` | No | Source where webhook was created from |
+| `createdBy` | `string \| null` | No | Auth0 User who created the webhook. |
+| `createdAt` | `string \| null` | No | The date the webhook was created, set by the API |
+| `updatedAt` | `string \| null` | No | The date the webhook was last updated, set by the API |
+| `outputFormat` | `string \| object \| null` | No | The payload format: "json" (the default) or a format object. |
+| `_slackIntegration` | `string \| null` | No | The Slack Integration ID if the Webhook is created from a Slack command |
+
+<AccordionGroup>
+<Accordion title="outputFormat full type">
+
+```text
+string | {
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

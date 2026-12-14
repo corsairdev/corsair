@@ -1,0 +1,442 @@
+---
+title: "Simla.com API: Payments"
+sidebarTitle: "Payments"
+description: "Simla.com API reference for Payments: 5 `simlacom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Simla.com API reference](/plugins/simlacom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getPaymentInvoiceByInvoiceuuid.get
+
+`payments.getPaymentInvoiceByInvoiceuuid.get`
+
+Get the invoice
+
+**Risk:** `read`
+
+```ts
+await corsair.simlacom.api.payments.getPaymentInvoiceByInvoiceuuid.get({
+	path: { invoiceUuid: 'demo' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  invoiceUuid: unknown
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | Query result (successful/unsuccessful) |
+| `invoice` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  createdAt?: string,
+  customerId?: number,
+  orderId?: number,
+  paymentId?: number,
+  amount?: string,
+  currency?: string,
+  email?: string,
+  phone?: string,
+  status?: string,
+  statusMessage?: string,
+  externalId?: string,
+  invoiceUuid?: string,
+  invoiceType?: string,
+  link?: string,
+  errorMsg?: string,
+  paidAt?: string,
+  expiredAt?: string,
+  cancellationDetails?: string,
+  refundable?: boolean,
+  cancellable?: boolean,
+  refunds?: {
+    id?: number,
+    status?: string,
+    externalId?: string,
+    comment?: string,
+    amount?: string,
+    createdAt?: string
+  }[],
+  discountAmount?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## paymentCheck.post
+
+`payments.paymentCheck.post`
+
+Checking the invoice
+
+**Risk:** `read`
+
+```ts
+await corsair.simlacom.api.payments.paymentCheck.post({
+	body: {
+		check: { invoiceUuid: 'demo', amount: 1, currency: 'demo' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | No | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  check?: {
+    invoiceUuid: string,
+    amount: number,
+    currency: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | Query result (successful/unsuccessful) |
+| `result` | `object` | No | Object with the result of checking |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  success?: boolean,
+  errorMsg?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## paymentCreateInvoice.post
+
+`payments.paymentCreateInvoice.post`
+
+Creating an invoice
+
+**Risk:** `destructive`
+
+```ts
+await corsair.simlacom.api.payments.paymentCreateInvoice.post({
+	body: {
+		createInvoice: { paymentId: 1 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | No | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  createInvoice?: {
+    paymentId: number,
+    returnUrl?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | Query result (successful/unsuccessful) |
+| `result` | `object` | No | JSON with data of the created invoice |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## paymentInvoiceImport.post
+
+`payments.paymentInvoiceImport.post`
+
+Import the invoice
+
+**Risk:** `write`
+
+```ts
+await corsair.simlacom.api.payments.paymentInvoiceImport.post({
+	body: {
+		invoice: {
+			paymentId: 1,
+			externalId: 'demo',
+			amount: 1,
+			currency: 'demo',
+			status: 'demo',
+			createdAt: '2025-01-01 12:00:00',
+			paidAt: '2025-01-01 12:00:00',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | No | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  invoice?: {
+    paymentId: number,
+    externalId: string,
+    amount: number,
+    currency: string,
+    status: string,
+    createdAt: string,
+    paidAt: string,
+    discountAmount?: number,
+    refundable?: boolean,
+    refunds?: {
+      externalId: string,
+      status: string,
+      comment?: string,
+      amount: number,
+      createdAt: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | Query result (successful/unsuccessful) |
+| `invoice` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  invoiceUuid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## paymentUpdateInvoice.post
+
+`payments.paymentUpdateInvoice.post`
+
+Changing the invoice
+
+**Risk:** `destructive`
+
+```ts
+await corsair.simlacom.api.payments.paymentUpdateInvoice.post({
+	body: {
+		updateInvoice: { invoiceUuid: 'demo' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | No | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  updateInvoice?: {
+    paymentId?: string,
+    invoiceUrl?: string,
+    amount?: number,
+    status?: string,
+    paidAt?: string,
+    expiredAt?: string,
+    cancellationDetails?: string,
+    refundable?: boolean,
+    refund?: {
+      status?: custom | null,
+      id: string,
+      comment?: string,
+      amount: number
+    } | null,
+    cancellable?: boolean,
+    discountAmount?: number,
+    invoiceUuid: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | Query result (successful/unsuccessful) |
+
+
+
+---
+

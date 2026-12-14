@@ -1,0 +1,73 @@
+---
+title: "Cal.com API: Routing Forms"
+sidebarTitle: "Routing Forms"
+description: "Cal.com API reference for Routing Forms: 1 `cal.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Cal.com API reference](/plugins/cal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## calculateSlots
+
+`routingForms.calculateSlots`
+
+Calculate slots based on routing form response. It will not actually save the response just return the routed event type and slots when it can be booked.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.routingForms.calculateSlots({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | Yes | Time starting from which available slots should be checked. Must be in UTC timezone as ISO 8601 datestring. You can pass date without hours which defaults to start of day or specify hours: 2024-08-13 (will have hours 00:00:00 aka at very beginning of the date) or you can specify hours manually like 2024-08-13T09:00:00Z |
+| `end` | `string` | Yes | Time until which available slots should be checked. Must be in UTC timezone as ISO 8601 datestring. You can pass date without hours which defaults to end of day or specify hours: 2024-08-20 (will have hours 23:59:59 aka at the very end of the date) or you can specify hours manually like 2024-08-20T18:00:00Z |
+| `timeZone` | `string` | No | Time zone in which the available slots should be returned. Defaults to UTC. |
+| `duration` | `number` | No | If event type has multiple possible durations then you can specify the desired duration here. Also, if you are fetching slots for a dynamic event then you can specify the duration her which defaults to 30, meaning that returned slots will be each 30 minutes long. |
+| `format` | `range \| time` | No | Format of slot times in response. Use 'range' to get start and end times. |
+| `bookingUidToReschedule` | `string` | No | The unique identifier of the booking being rescheduled. When provided will ensure that the original booking time appears within the returned available slots when rescheduling. |
+| `rescheduleWithSameHost` | `boolean` | No | Only for round robin event types that allow the person rescheduling to choose the host. True returns slots of the original host, false returns slots of any available host. Ignored for other event types. |
+| `routingFormId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  eventTypeId?: number | null,
+  slots?: {
+  } | {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,311 @@
+---
+title: "DefiLlama API: Stablecoins"
+sidebarTitle: "Stablecoins"
+description: "DefiLlama API reference for Stablecoins: 7 `defillama.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [DefiLlama API reference](/plugins/defillama/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## chains
+
+`stablecoins.chains`
+
+Get current mcap sum of all stablecoins on each chain
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.stablecoins.chains({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  totalCirculatingUSD?: Record<string, number> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## chartAll
+
+`stablecoins.chartAll`
+
+Get historical mcap sum of all stablecoins
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.stablecoins.chartAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stablecoin` | `number` | No | stablecoin ID, you can get these from /stablecoins |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  date?: string | null,
+  totalCirculating?: {
+    peggedUSD?: number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## chartByChain
+
+`stablecoins.chartByChain`
+
+Get historical mcap sum of all stablecoins in a chain
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.stablecoins.chartByChain({ chain: 'Ethereum' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chain` | `string` | Yes | chain slug, you can get these from /chains or the chains property on /protocols |
+| `stablecoin` | `number` | No | stablecoin ID, you can get these from /stablecoins |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  date?: string | null,
+  totalCirculating?: {
+    peggedUSD?: number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## dominance
+
+`stablecoins.dominance`
+
+Get stablecoin dominance per chain along with the info about the larges coin in a chain
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.stablecoins.dominance({ chain: 'Ethereum' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chain` | `string` | Yes | chain slug, you can get these from /chains or the chains property on /protocols |
+| `stablecoin` | `number` | No | stablecoin ID, you can get these from /stablecoins |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  date?: string | null,
+  totalCirculatingUSD?: {
+    peggedUSD?: number | null,
+    peggedVAR?: number | null,
+    peggedEUR?: number | null
+  } | null,
+  greatestMcap?: {
+    gecko_id?: string | null,
+    symbol?: string | null,
+    mcap?: number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`stablecoins.get`
+
+Get historical mcap and historical chain distribution of a stablecoin
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.stablecoins.get({ asset: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset` | `number` | Yes | stablecoin ID, you can get these from /stablecoins |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `symbol` | `string \| null` | No | — |
+| `totalCirculating` | `object[] \| null` | No | — |
+| `chainCirculating` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="totalCirculating full type">
+
+```text
+{
+  date?: number | null,
+  totalCirculating?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="chainCirculating full type">
+
+```text
+Record<string, {
+  date?: number | null,
+  circulating?: number | null
+}[]> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`stablecoins.list`
+
+List all stablecoins along with their circulating amounts
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.stablecoins.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includePrices` | `boolean` | No | set whether to include current stablecoin prices |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `peggedAssets` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="peggedAssets full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  symbol?: string | null,
+  pegType?: string | null,
+  pegMechanism?: string | null,
+  circulating?: {
+    peggedUSD?: number | null
+  } | null,
+  chains?: string[] | null,
+  chainCirculating?: Record<string, {
+    current?: {
+      peggedUSD?: number | null
+    } | null
+  }> | null,
+  price?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## prices
+
+`stablecoins.prices`
+
+Get historical prices of all stablecoins
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.stablecoins.prices({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  date?: number | null,
+  prices?: Record<string, number | null> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

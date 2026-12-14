@@ -1,0 +1,316 @@
+---
+title: "Tailscale API: Device Invites"
+sidebarTitle: "Device Invites"
+description: "Tailscale API reference for Device Invites: 6 `tailscale.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Tailscale API reference](/plugins/tailscale/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## accept
+
+`deviceInvites.accept`
+
+Accept a device share invite from another tailnet into this key's tailnet, by its invite URL or code. The shared device then appears in devices.list. Needs a user's API access token: a share belongs to a user, so an OAuth client can't accept one.
+
+**Risk:** `write`
+
+```ts
+await corsair.tailscale.api.deviceInvites.accept({ invite: 'https://login.tailscale.com/admin/invite/12346abc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invite` | `string` | Yes | The URL of the invite (in the form `https://login.tailscale.com/admin/invite/{code}`) or the `{code}` component of the URL. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device` | `object \| null` | No | Information about the device being shared. |
+| `sharer` | `object \| null` | No | The user who create the device share invite. |
+| `acceptedBy` | `object \| null` | No | The user accepting the device share invite. |
+
+<AccordionGroup>
+<Accordion title="device full type">
+
+```text
+{
+  id?: string | null,
+  os?: string | null,
+  name?: string | null,
+  fqdn?: string | null,
+  ipv4?: string | null,
+  ipv6?: string | null,
+  includeExitNode?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sharer full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  loginName?: string | null,
+  profilePicURL?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="acceptedBy full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  loginName?: string | null,
+  profilePicURL?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`deviceInvites.create`
+
+Share a device with people outside the tailnet. Each invite gives an invite URL to send; with email set, Tailscale emails the invite itself. allowExitNode lets the recipient use the device as an exit node; multiUse lets several people accept one link. deviceId is the device `id` or `nodeId` from devices.list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tailscale.api.deviceInvites.create({
+	deviceId: 'nKLggijBzX11CNTRL',
+	invites: [{ multiUse: false, allowExitNode: false }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceId` | `string` | Yes | ID of the device. Using the device's `nodeId` is preferred, but its numeric `id` value can also be used. |
+| `invites` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="invites full type">
+
+```text
+{
+  multiUse?: boolean,
+  allowExitNode?: boolean,
+  email?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  created?: string | null,
+  tailnetId?: number | null,
+  deviceId?: number | null,
+  sharerId?: number | null,
+  multiUse?: boolean | null,
+  allowExitNode?: boolean | null,
+  email?: string | null,
+  lastEmailSentAt?: string | null,
+  inviteUrl?: string | null,
+  accepted?: boolean | null,
+  acceptedBy?: {
+    id?: number | null,
+    loginName?: string | null,
+    profilePicUrl?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`deviceInvites.delete`
+
+Delete a device share invite; its link stops working.
+
+**Risk:** `write`
+
+```ts
+await corsair.tailscale.api.deviceInvites.delete({ deviceInviteId: '12346' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceInviteId` | `string` | Yes | ID of the device invite. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Tailscale accepted the call; it answers with no body. |
+
+
+
+---
+
+## get
+
+`deviceInvites.get`
+
+Get a device share invite: its invite URL, who accepted it and when.
+
+**Risk:** `read`
+
+```ts
+await corsair.tailscale.api.deviceInvites.get({ deviceInviteId: '12346' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceInviteId` | `string` | Yes | ID of the device invite. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for the invite. Supply this value wherever &#123;deviceInviteId&#125; is indicated in the endpoint. |
+| `created` | `string \| null` | No | The creation time of the invite. |
+| `tailnetId` | `number \| null` | No | The ID of the tailnet to which the shared device belongs. |
+| `deviceId` | `number \| null` | No | The ID of the device being shared. |
+| `sharerId` | `number \| null` | No | The ID of the user who created the share invite. |
+| `multiUse` | `boolean \| null` | No | Specifies whether this device invite can be accepted more than once. |
+| `allowExitNode` | `boolean \| null` | No | Specifies whether the invited user is able to use the device as an exit node when the device is advertising as one. |
+| `email` | `string \| null` | No | The email to which the invite was sent. If empty, the invite was not emailed to anyone, but the inviteUrl can be shared manually. |
+| `lastEmailSentAt` | `string \| null` | No | The last time the invite was attempted to be sent to Email. Only ever set if `email` is not empty. |
+| `inviteUrl` | `string \| null` | No | The link to accept the invite. Anyone with this link can accept the invite. It is not restricted to the person to which the invite was emailed. |
+| `accepted` | `boolean \| null` | No | `true` when the share invite has been accepted. |
+| `acceptedBy` | `object \| null` | No | Set when the invite has been accepted. It holds information about the user who accepted the share invite. |
+
+<AccordionGroup>
+<Accordion title="acceptedBy full type">
+
+```text
+{
+  id?: number | null,
+  loginName?: string | null,
+  profilePicUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`deviceInvites.list`
+
+List the share invites for a device (who it was shared with, accepted or not); null when there are none. deviceId is the device `id` or `nodeId` from devices.list.
+
+**Risk:** `read`
+
+```ts
+await corsair.tailscale.api.deviceInvites.list({ deviceId: 'nKLggijBzX11CNTRL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceId` | `string` | Yes | ID of the device. Using the device's `nodeId` is preferred, but its numeric `id` value can also be used. |
+
+
+
+**Output:** `object[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  created?: string | null,
+  tailnetId?: number | null,
+  deviceId?: number | null,
+  sharerId?: number | null,
+  multiUse?: boolean | null,
+  allowExitNode?: boolean | null,
+  email?: string | null,
+  lastEmailSentAt?: string | null,
+  inviteUrl?: string | null,
+  accepted?: boolean | null,
+  acceptedBy?: {
+    id?: number | null,
+    loginName?: string | null,
+    profilePicUrl?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resend
+
+`deviceInvites.resend`
+
+Email a device share invite again to the address it was created for.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tailscale.api.deviceInvites.resend({ deviceInviteId: '12346' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceInviteId` | `string` | Yes | ID of the device invite. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Tailscale accepted the call; it answers with no body. |
+
+
+
+---
+

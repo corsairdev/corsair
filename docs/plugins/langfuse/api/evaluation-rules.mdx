@@ -1,0 +1,574 @@
+---
+title: "Langfuse API: Evaluation Rules"
+sidebarTitle: "Evaluation Rules"
+description: "Langfuse API reference for Evaluation Rules: 5 `langfuse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Langfuse API reference](/plugins/langfuse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`evaluationRules.create`
+
+Create an evaluation rule using stable evaluator identifiers.
+
+**Risk:** `write`
+
+```ts
+await corsair.langfuse.api.evaluationRules.create({
+	name: 'movie-critic',
+	enabled: true,
+	evaluatorAssignments: [{ evaluatorId: '550e8400-e29b-41d4-a716-446655440000' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Human-readable rule name. Names are not identifiers and do not need to be unique. |
+| `enabled` | `boolean` | Yes | Whether live execution should start immediately. Enabled rules require at least one evaluator assignment. |
+| `sampling` | `number \| null` | No | Fraction of matching observations to evaluate. Omit this field to use the default of `1`, which evaluates every match. `null` is not accepted. |
+| `filter` | `object[] \| null` | No | Conditions used to select observations. Defaults to an empty list, which matches every incoming observation. |
+| `evaluatorAssignments` | `object[]` | Yes | Evaluators to attach to this rule. Disabled rules may use an empty list as a draft. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+(
+  {
+    type?: datetime,
+    column: string,
+    operator: = |
+  > | < |>= | <=, value: string} | {
+    type?: string,
+    column: string,
+    operator: = | contains | does not contain | starts with | ends with,
+    value: string
+  } | {
+    type?: number,
+    column: string,
+    operator: = |
+  > | < |>= | <=, value: number} | {
+    type?: stringOptions,
+    column: string,
+    operator: any of | none of,
+    value: string[]
+  } | {
+    type?: categoryOptions,
+    column: string,
+    key: string,
+    operator: any of | none of,
+    value: string[]
+  } | {
+    type?: arrayOptions,
+    column: string,
+    operator: any of | none of | all of,
+    value: string[]
+  } | {
+    type?: stringObject,
+    column: string,
+    key: string,
+    operator: = | contains | does not contain | starts with | ends with | is set | is not set,
+    value: string
+  } | {
+    type?: numberObject,
+    column: string,
+    key: string,
+    operator: = |
+  > | < |>= | <=, value: number} | {
+    type?: boolean,
+    column: string,
+    operator: = | <>,
+    value: boolean
+  } | {
+    type?: null,
+    column: string,
+    operator: is null | is not null,
+    value: ""
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="evaluatorAssignments full type">
+
+```text
+{
+  evaluatorId: string,
+  variableMapping?: {
+    variable: string,
+    source: input | output | metadata | tool_calls | expected_output | experiment_item_metadata,
+    jsonPath?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Stable evaluation-rule identifier. |
+| `name` | `string \| null` | No | Human-readable rule name. This is independent from evaluator names and does not need to be unique. |
+| `createdBy` | `object \| null` | No | User who created the resource, or `null` when no user can be resolved. |
+| `enabled` | `boolean \| null` | No | Whether live execution is enabled for this rule. |
+| `sampling` | `number \| null` | No | Fraction of matching observations that should be evaluated. Must be between `0` and `1`. - `1` evaluates every matching observation. - `0.25` evaluates approximately 25% of matching observations. |
+| `filter` | `object[] \| null` | No | List of stored filter conditions returned verbatim. Filters with a `key` use the keyed response shape; all others use the base shape. These response shapes are not broken down by internal filter type. An empty list matches every incoming object. |
+| `evaluatorAssignments` | `object[] \| null` | No | Evaluators attached to this rule in deterministic assignment order. |
+| `createdAt` | `string \| null` | No | Timestamp when the evaluation rule was created. |
+| `updatedAt` | `string \| null` | No | Timestamp when the evaluation rule was last updated. |
+
+<AccordionGroup>
+<Accordion title="createdBy full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+(
+  {
+    type?: string | null,
+    column?: string | null,
+    operator?: string | null,
+    value?: any | null | null,
+    key?: string | null
+  } | {
+    type?: string | null,
+    column?: string | null,
+    operator?: string | null,
+    value?: any | null | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="evaluatorAssignments full type">
+
+```text
+{
+  evaluatorId?: string | null,
+  variableMapping?: (
+    {
+      variable?: string | null,
+      source?: string | null | null,
+      jsonPath?: string | null | null
+    } | {
+      mappingType?: string | null,
+      variable?: string | null,
+      langfuseObject?: string | null,
+      objectName?: string | null | null,
+      source?: string | null,
+      jsonPath?: string | null | null
+    }
+  )[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`evaluationRules.delete`
+
+Delete an evaluation rule.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.langfuse.api.evaluationRules.delete({ evaluationRuleId: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `evaluationRuleId` | `string` | Yes | Stable evaluation-rule identifier returned by the evaluation-rule endpoints. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Identifier of the deleted evaluation rule. |
+
+
+
+---
+
+## get
+
+`evaluationRules.get`
+
+Get one evaluation rule, including a legacy trace or dataset rule, by its stable identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.langfuse.api.evaluationRules.get({ evaluationRuleId: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `evaluationRuleId` | `string` | Yes | Stable evaluation-rule identifier returned by the evaluation-rule endpoints. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Stable evaluation-rule identifier. |
+| `name` | `string \| null` | No | Human-readable rule name. This is independent from evaluator names and does not need to be unique. |
+| `createdBy` | `object \| null` | No | User who created the resource, or `null` when no user can be resolved. |
+| `enabled` | `boolean \| null` | No | Whether live execution is enabled for this rule. |
+| `sampling` | `number \| null` | No | Fraction of matching observations that should be evaluated. Must be between `0` and `1`. - `1` evaluates every matching observation. - `0.25` evaluates approximately 25% of matching observations. |
+| `filter` | `object[] \| null` | No | List of stored filter conditions returned verbatim. Filters with a `key` use the keyed response shape; all others use the base shape. These response shapes are not broken down by internal filter type. An empty list matches every incoming object. |
+| `evaluatorAssignments` | `object[] \| null` | No | Evaluators attached to this rule in deterministic assignment order. |
+| `createdAt` | `string \| null` | No | Timestamp when the evaluation rule was created. |
+| `updatedAt` | `string \| null` | No | Timestamp when the evaluation rule was last updated. |
+
+<AccordionGroup>
+<Accordion title="createdBy full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+(
+  {
+    type?: string | null,
+    column?: string | null,
+    operator?: string | null,
+    value?: any | null | null,
+    key?: string | null
+  } | {
+    type?: string | null,
+    column?: string | null,
+    operator?: string | null,
+    value?: any | null | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="evaluatorAssignments full type">
+
+```text
+{
+  evaluatorId?: string | null,
+  variableMapping?: (
+    {
+      variable?: string | null,
+      source?: string | null | null,
+      jsonPath?: string | null | null
+    } | {
+      mappingType?: string | null,
+      variable?: string | null,
+      langfuseObject?: string | null,
+      objectName?: string | null | null,
+      source?: string | null,
+      jsonPath?: string | null | null
+    }
+  )[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`evaluationRules.list`
+
+List evaluation rules in newest-first creation order.
+
+**Risk:** `read`
+
+```ts
+await corsair.langfuse.api.evaluationRules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number \| null` | No | Maximum number of items to return. Defaults to `50` and cannot exceed `100`. |
+| `cursor` | `string \| null` | No | Opaque cursor returned by the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Evaluation rules for this page. |
+| `meta` | `object \| null` | No | Cursor pagination metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  createdBy?: {
+    id?: string | null,
+    name?: string | null | null
+  } | null | null,
+  enabled?: boolean | null,
+  sampling?: number | null,
+  filter?: (
+    {
+      type?: string | null,
+      column?: string | null,
+      operator?: string | null,
+      value?: any | null | null,
+      key?: string | null
+    } | {
+      type?: string | null,
+      column?: string | null,
+      operator?: string | null,
+      value?: any | null | null
+    }
+  )[] | null,
+  evaluatorAssignments?: {
+    evaluatorId?: string | null,
+    variableMapping?: (
+      {
+        variable?: string | null,
+        source?: string | null | null,
+        jsonPath?: string | null | null
+      } | {
+        mappingType?: string | null,
+        variable?: string | null,
+        langfuseObject?: string | null,
+        objectName?: string | null | null,
+        source?: string | null,
+        jsonPath?: string | null | null
+      }
+    )[] | null | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`evaluationRules.update`
+
+Update an evaluation rule by its stable identifier.
+
+**Risk:** `write`
+
+```ts
+await corsair.langfuse.api.evaluationRules.update({ evaluationRuleId: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `evaluationRuleId` | `string` | Yes | Stable evaluation-rule identifier returned by the evaluation-rule endpoints. |
+| `name` | `string \| null` | No | New human-readable rule name. |
+| `enabled` | `boolean \| null` | No | New desired live-execution state. |
+| `sampling` | `number \| null` | No | New fraction of matching observations to evaluate. Omit to keep the current value. |
+| `filter` | `object[] \| null` | No | Complete replacement filter list. An empty list matches every incoming observation. |
+| `evaluatorAssignments` | `object[] \| null` | No | Complete replacement assignment list. An empty list disables the rule. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+(
+  {
+    type?: datetime,
+    column: string,
+    operator: = |
+  > | < |>= | <=, value: string} | {
+    type?: string,
+    column: string,
+    operator: = | contains | does not contain | starts with | ends with,
+    value: string
+  } | {
+    type?: number,
+    column: string,
+    operator: = |
+  > | < |>= | <=, value: number} | {
+    type?: stringOptions,
+    column: string,
+    operator: any of | none of,
+    value: string[]
+  } | {
+    type?: categoryOptions,
+    column: string,
+    key: string,
+    operator: any of | none of,
+    value: string[]
+  } | {
+    type?: arrayOptions,
+    column: string,
+    operator: any of | none of | all of,
+    value: string[]
+  } | {
+    type?: stringObject,
+    column: string,
+    key: string,
+    operator: = | contains | does not contain | starts with | ends with | is set | is not set,
+    value: string
+  } | {
+    type?: numberObject,
+    column: string,
+    key: string,
+    operator: = |
+  > | < |>= | <=, value: number} | {
+    type?: boolean,
+    column: string,
+    operator: = | <>,
+    value: boolean
+  } | {
+    type?: null,
+    column: string,
+    operator: is null | is not null,
+    value: ""
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="evaluatorAssignments full type">
+
+```text
+{
+  evaluatorId: string,
+  variableMapping?: {
+    variable: string,
+    source: input | output | metadata | tool_calls | expected_output | experiment_item_metadata,
+    jsonPath?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Stable evaluation-rule identifier. |
+| `name` | `string \| null` | No | Human-readable rule name. This is independent from evaluator names and does not need to be unique. |
+| `createdBy` | `object \| null` | No | User who created the resource, or `null` when no user can be resolved. |
+| `enabled` | `boolean \| null` | No | Whether live execution is enabled for this rule. |
+| `sampling` | `number \| null` | No | Fraction of matching observations that should be evaluated. Must be between `0` and `1`. - `1` evaluates every matching observation. - `0.25` evaluates approximately 25% of matching observations. |
+| `filter` | `object[] \| null` | No | List of stored filter conditions returned verbatim. Filters with a `key` use the keyed response shape; all others use the base shape. These response shapes are not broken down by internal filter type. An empty list matches every incoming object. |
+| `evaluatorAssignments` | `object[] \| null` | No | Evaluators attached to this rule in deterministic assignment order. |
+| `createdAt` | `string \| null` | No | Timestamp when the evaluation rule was created. |
+| `updatedAt` | `string \| null` | No | Timestamp when the evaluation rule was last updated. |
+
+<AccordionGroup>
+<Accordion title="createdBy full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+(
+  {
+    type?: string | null,
+    column?: string | null,
+    operator?: string | null,
+    value?: any | null | null,
+    key?: string | null
+  } | {
+    type?: string | null,
+    column?: string | null,
+    operator?: string | null,
+    value?: any | null | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="evaluatorAssignments full type">
+
+```text
+{
+  evaluatorId?: string | null,
+  variableMapping?: (
+    {
+      variable?: string | null,
+      source?: string | null | null,
+      jsonPath?: string | null | null
+    } | {
+      mappingType?: string | null,
+      variable?: string | null,
+      langfuseObject?: string | null,
+      objectName?: string | null | null,
+      source?: string | null,
+      jsonPath?: string | null | null
+    }
+  )[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

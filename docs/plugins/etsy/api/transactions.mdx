@@ -1,0 +1,410 @@
+---
+title: "Etsy API: Transactions"
+sidebarTitle: "Transactions"
+description: "Etsy API reference for Transactions: 4 `etsy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Etsy API reference](/plugins/etsy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`transactions.get`
+
+Reads one transaction of the shop (one purchased listing within a receipt) by `transaction_id`: buyer and seller ids, listing and product, quantity, price, shipping cost, variations, personalization and shipping dates. Needs `transactions_r`.
+
+**Risk:** `read`
+
+```ts
+await corsair.etsy.api.transactions.get({ shop_id: 12345678, transaction_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `transaction_id` | `number` | Yes | The unique numeric ID for a transaction. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `number \| null` | No | The unique numeric ID for a transaction. |
+| `title` | `string \| null \| null` | No | The title string of the [listing](/documentation/reference#tag/ShopListing) purchased in this transaction. |
+| `description` | `string \| null \| null` | No | The description string of the [listing](/documentation/reference#tag/ShopListing) purchased in this transaction. |
+| `seller_user_id` | `number \| null` | No | The numeric user ID for the seller in this transaction. |
+| `buyer_user_id` | `number \| null` | No | The numeric user ID for the buyer in this transaction. |
+| `create_timestamp` | `number \| null` | No | The transaction's creation date and time, in epoch seconds. |
+| `created_timestamp` | `number \| null` | No | The transaction's creation date and time, in epoch seconds. |
+| `paid_timestamp` | `number \| null \| null` | No | The transaction's paid date and time, in epoch seconds. |
+| `shipped_timestamp` | `number \| null \| null` | No | The transaction's shipping date and time, in epoch seconds. |
+| `quantity` | `number \| null` | No | The numeric quantity of products purchased in this transaction. |
+| `listing_image_id` | `number \| null \| null` | No | The numeric ID of the primary [listing image](/documentation/reference#tag/ShopListing-Image) for this transaction. |
+| `receipt_id` | `number \| null` | No | The numeric ID for the [receipt](/documentation/reference#tag/Shop-Receipt) associated to this transaction. |
+| `is_digital` | `boolean \| null` | No | When true, the transaction recorded the purchase of a digital listing. |
+| `file_data` | `string \| null` | No | A string describing the files purchased in this transaction. |
+| `listing_id` | `number \| null \| null` | No | The numeric ID for the [listing](/documentation/reference#tag/ShopListing) associated to this transaction. |
+| `transaction_type` | `string \| null` | No | The type string for the transaction, usually "listing". |
+| `product_id` | `number \| null \| null` | No | The numeric ID for a specific [product](/documentation/reference#tag/ShopListing-Product) purchased from a listing. |
+| `sku` | `string \| null \| null` | No | The SKU string for the product |
+| `price` | `object \| null` | No | A money object representing the price recorded the transaction. |
+| `shipping_cost` | `object \| null` | No | A money object representing the shipping cost for this transaction. |
+| `variations` | `object[] \| null` | No | Array of variations and personalizations the buyer chose. |
+| `product_data` | `object[] \| null` | No | A list of property value entries for this product. Note: parenthesis characters (`(` and `)`) are not allowed. |
+| `shipping_profile_id` | `number \| null \| null` | No | The ID of the shipping profile selected for this listing. |
+| `min_processing_days` | `number \| null \| null` | No | The minimum number of days for processing the listing. |
+| `max_processing_days` | `number \| null \| null` | No | The maximum number of days for processing the listing. |
+| `shipping_method` | `string \| null \| null` | No | Name of the selected shipping method. |
+| `shipping_upgrade` | `string \| null \| null` | No | The name of the shipping upgrade selected for this listing. Default value is null. |
+| `expected_ship_date` | `number \| null \| null` | No | The date & time of the expected ship date, in epoch seconds. |
+| `buyer_coupon` | `number \| null` | No | The amount of the buyer coupon that was discounted in the shop's currency. |
+| `shop_coupon` | `number \| null` | No | The amount of the shop coupon that was discounted in the shop's currency. |
+
+<AccordionGroup>
+<Accordion title="price full type">
+
+```text
+{
+  amount?: number | null,
+  divisor?: number | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shipping_cost full type">
+
+```text
+{
+  amount?: number | null,
+  divisor?: number | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="variations full type">
+
+```text
+{
+  property_id?: number | null,
+  value_id?: number | null | null,
+  formatted_name?: string | null,
+  formatted_value?: string | null,
+  question_id?: number | null | null,
+  mime_type?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="product_data full type">
+
+```text
+{
+  property_id?: number | null,
+  property_name?: string | null | null,
+  scale_id?: number | null | null,
+  scale_name?: string | null | null,
+  value_ids?: number[] | null,
+  values?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`transactions.list`
+
+Retrieves the list of transactions associated with a shop.
+
+**Risk:** `read`
+
+```ts
+await corsair.etsy.api.transactions.list({ shop_id: 12345678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `limit` | `number` | No | The maximum number of results to return. |
+| `offset` | `number` | No | The number of records to skip before selecting the first result. |
+| `legacy` | `boolean` | No | This parameter needed to enable new parameters and response values related to processing profiles. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of ShopReceiptTransaction resources found. |
+| `results` | `object[] \| null` | No | The ShopReceiptTransaction resources found. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  transaction_id?: number | null,
+  title?: string | null | null,
+  description?: string | null | null,
+  seller_user_id?: number | null,
+  buyer_user_id?: number | null,
+  create_timestamp?: number | null,
+  created_timestamp?: number | null,
+  paid_timestamp?: number | null | null,
+  shipped_timestamp?: number | null | null,
+  quantity?: number | null,
+  listing_image_id?: number | null | null,
+  receipt_id?: number | null,
+  is_digital?: boolean | null,
+  file_data?: string | null,
+  listing_id?: number | null | null,
+  transaction_type?: string | null,
+  product_id?: number | null | null,
+  sku?: string | null | null,
+  price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  shipping_cost?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  variations?: {
+    property_id?: number | null,
+    value_id?: number | null | null,
+    formatted_name?: string | null,
+    formatted_value?: string | null,
+    question_id?: number | null | null,
+    mime_type?: string | null | null
+  }[] | null,
+  product_data?: {
+    property_id?: number | null,
+    property_name?: string | null | null,
+    scale_id?: number | null | null,
+    scale_name?: string | null | null,
+    value_ids?: number[] | null,
+    values?: string[] | null
+  }[] | null,
+  shipping_profile_id?: number | null | null,
+  min_processing_days?: number | null | null,
+  max_processing_days?: number | null | null,
+  shipping_method?: string | null | null,
+  shipping_upgrade?: string | null | null,
+  expected_ship_date?: number | null | null,
+  buyer_coupon?: number | null,
+  shop_coupon?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByListing
+
+`transactions.listByListing`
+
+Retrieves the list of transactions associated with a listing.
+
+**Risk:** `read`
+
+```ts
+await corsair.etsy.api.transactions.listByListing({ shop_id: 12345678, listing_id: 192837465 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `listing_id` | `number` | Yes | The numeric ID for the [listing](/documentation/reference#tag/ShopListing) associated to this transaction. |
+| `limit` | `number` | No | The maximum number of results to return. |
+| `offset` | `number` | No | The number of records to skip before selecting the first result. |
+| `legacy` | `boolean` | No | This parameter needed to enable new parameters and response values related to processing profiles. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of ShopReceiptTransaction resources found. |
+| `results` | `object[] \| null` | No | The ShopReceiptTransaction resources found. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  transaction_id?: number | null,
+  title?: string | null | null,
+  description?: string | null | null,
+  seller_user_id?: number | null,
+  buyer_user_id?: number | null,
+  create_timestamp?: number | null,
+  created_timestamp?: number | null,
+  paid_timestamp?: number | null | null,
+  shipped_timestamp?: number | null | null,
+  quantity?: number | null,
+  listing_image_id?: number | null | null,
+  receipt_id?: number | null,
+  is_digital?: boolean | null,
+  file_data?: string | null,
+  listing_id?: number | null | null,
+  transaction_type?: string | null,
+  product_id?: number | null | null,
+  sku?: string | null | null,
+  price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  shipping_cost?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  variations?: {
+    property_id?: number | null,
+    value_id?: number | null | null,
+    formatted_name?: string | null,
+    formatted_value?: string | null,
+    question_id?: number | null | null,
+    mime_type?: string | null | null
+  }[] | null,
+  product_data?: {
+    property_id?: number | null,
+    property_name?: string | null | null,
+    scale_id?: number | null | null,
+    scale_name?: string | null | null,
+    value_ids?: number[] | null,
+    values?: string[] | null
+  }[] | null,
+  shipping_profile_id?: number | null | null,
+  min_processing_days?: number | null | null,
+  max_processing_days?: number | null | null,
+  shipping_method?: string | null | null,
+  shipping_upgrade?: string | null | null,
+  expected_ship_date?: number | null | null,
+  buyer_coupon?: number | null,
+  shop_coupon?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByReceipt
+
+`transactions.listByReceipt`
+
+Retrieves the list of transactions associated with a specific receipt.
+
+**Risk:** `read`
+
+```ts
+await corsair.etsy.api.transactions.listByReceipt({ shop_id: 12345678, receipt_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `receipt_id` | `number` | Yes | The numeric ID for the [receipt](/documentation/reference#tag/Shop-Receipt) associated to this transaction. |
+| `legacy` | `boolean` | No | This parameter needed to enable new parameters and response values related to processing profiles. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of ShopReceiptTransaction resources found. |
+| `results` | `object[] \| null` | No | The ShopReceiptTransaction resources found. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  transaction_id?: number | null,
+  title?: string | null | null,
+  description?: string | null | null,
+  seller_user_id?: number | null,
+  buyer_user_id?: number | null,
+  create_timestamp?: number | null,
+  created_timestamp?: number | null,
+  paid_timestamp?: number | null | null,
+  shipped_timestamp?: number | null | null,
+  quantity?: number | null,
+  listing_image_id?: number | null | null,
+  receipt_id?: number | null,
+  is_digital?: boolean | null,
+  file_data?: string | null,
+  listing_id?: number | null | null,
+  transaction_type?: string | null,
+  product_id?: number | null | null,
+  sku?: string | null | null,
+  price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  shipping_cost?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  variations?: {
+    property_id?: number | null,
+    value_id?: number | null | null,
+    formatted_name?: string | null,
+    formatted_value?: string | null,
+    question_id?: number | null | null,
+    mime_type?: string | null | null
+  }[] | null,
+  product_data?: {
+    property_id?: number | null,
+    property_name?: string | null | null,
+    scale_id?: number | null | null,
+    scale_name?: string | null | null,
+    value_ids?: number[] | null,
+    values?: string[] | null
+  }[] | null,
+  shipping_profile_id?: number | null | null,
+  min_processing_days?: number | null | null,
+  max_processing_days?: number | null | null,
+  shipping_method?: string | null | null,
+  shipping_upgrade?: string | null | null,
+  expected_ship_date?: number | null | null,
+  buyer_coupon?: number | null,
+  shop_coupon?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

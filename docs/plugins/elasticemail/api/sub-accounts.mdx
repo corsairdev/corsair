@@ -1,0 +1,336 @@
+---
+title: "Elastic Email API: Sub Accounts"
+sidebarTitle: "Sub Accounts"
+description: "Elastic Email API reference for Sub Accounts: 7 `elasticemail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Elastic Email API reference](/plugins/elasticemail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`subAccounts.create`
+
+Add a new SubAccount to your Account. To receive an access token for this SubAccount, make a POST security/apikeys request using the 'subaccount' parameter.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticemail.api.subAccounts.create({ Email: 'jane.doe@northwind.test', Password: 'your-Password' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Email` | `string` | Yes | Proper email address. |
+| `Password` | `string` | Yes | Current password. |
+| `SendActivation` | `boolean` | No | True, if you want to send activation email to this Account to confirm the creation of a new SubAccount. Otherwise, false (SubAccount will immediately be Active). |
+| `Settings` | `object` | No | SubAccount settings |
+
+<AccordionGroup>
+<Accordion title="Settings full type">
+
+```text
+{
+  Email?: {
+    RequiresEmailCredits?: boolean,
+    EmailSizeLimit?: number,
+    DailySendLimit?: number,
+    MaxContacts?: number,
+    EnablePrivateIPPurchase?: boolean,
+    PoolName?: string,
+    ValidSenderDomainOnly?: boolean | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PublicAccountID` | `string \| null` | No | Public key for limited access to your Account such as contact/add so you can use it safely on public websites. |
+| `Email` | `string \| null` | No | Proper email address. |
+| `Settings` | `object \| null` | No | SubAccount settings |
+| `LastActivity` | `string \| null` | No | Date of last activity on Account |
+| `EmailCredits` | `number \| null` | No | Amount of email credits |
+| `TotalEmailsSent` | `number \| null` | No | Amount of emails sent from this Account |
+| `Reputation` | `number \| null` | No | Numeric reputation |
+| `Status` | `string \| null` | No | — |
+| `ContactsCount` | `number \| null` | No | How many contacts this SubAccount has stored |
+
+<AccordionGroup>
+<Accordion title="Settings full type">
+
+```text
+{
+  Email?: {
+    MonthlyRefillCredits?: number | null,
+    RequiresEmailCredits?: boolean | null,
+    EmailSizeLimit?: number | null,
+    DailySendLimit?: number | null,
+    MaxContacts?: number | null,
+    EnablePrivateIPPurchase?: boolean | null,
+    PoolName?: string | null,
+    ValidSenderDomainOnly?: boolean | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`subAccounts.delete`
+
+Deletes specified SubAccount. An email will be sent to confirm this change. Required Access Level: ModifySubAccounts.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.elasticemail.api.subAccounts.delete({ email: 'jane.doe@northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email address of Sub-Account |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Elastic Email accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`subAccounts.get`
+
+Returns details for the specified SubAccount. Required Access Level: ViewSubAccounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticemail.api.subAccounts.get({ email: 'jane.doe@northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email address of Sub-Account |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PublicAccountID` | `string \| null` | No | Public key for limited access to your Account such as contact/add so you can use it safely on public websites. |
+| `Email` | `string \| null` | No | Proper email address. |
+| `Settings` | `object \| null` | No | SubAccount settings |
+| `LastActivity` | `string \| null` | No | Date of last activity on Account |
+| `EmailCredits` | `number \| null` | No | Amount of email credits |
+| `TotalEmailsSent` | `number \| null` | No | Amount of emails sent from this Account |
+| `Reputation` | `number \| null` | No | Numeric reputation |
+| `Status` | `string \| null` | No | — |
+| `ContactsCount` | `number \| null` | No | How many contacts this SubAccount has stored |
+
+<AccordionGroup>
+<Accordion title="Settings full type">
+
+```text
+{
+  Email?: {
+    MonthlyRefillCredits?: number | null,
+    RequiresEmailCredits?: boolean | null,
+    EmailSizeLimit?: number | null,
+    DailySendLimit?: number | null,
+    MaxContacts?: number | null,
+    EnablePrivateIPPurchase?: boolean | null,
+    PoolName?: string | null,
+    ValidSenderDomainOnly?: boolean | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getApiKey
+
+`subAccounts.getApiKey`
+
+Returns API key token for the specified SubAccount.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticemail.api.subAccounts.getApiKey({ email: 'jane.doe@northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email address of Sub-Account |
+
+
+
+**Output:** `string`
+
+
+---
+
+## list
+
+`subAccounts.list`
+
+Returns a list of all your SubAccounts. Required Access Level: ViewSubAccounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticemail.api.subAccounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of returned items. |
+| `offset` | `number` | No | How many items should be returned ahead. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  PublicAccountID?: string | null,
+  Email?: string | null,
+  Settings?: {
+    Email?: {
+      MonthlyRefillCredits?: number | null,
+      RequiresEmailCredits?: boolean | null,
+      EmailSizeLimit?: number | null,
+      DailySendLimit?: number | null,
+      MaxContacts?: number | null,
+      EnablePrivateIPPurchase?: boolean | null,
+      PoolName?: string | null,
+      ValidSenderDomainOnly?: boolean | null | null
+    } | null
+  } | null,
+  LastActivity?: string | null,
+  EmailCredits?: number | null,
+  TotalEmailsSent?: number | null,
+  Reputation?: number | null,
+  Status?: string | null,
+  ContactsCount?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateCredits
+
+`subAccounts.updateCredits`
+
+Update email credits of a subaccount by the given amount. Required Access Level: ModifySubAccounts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticemail.api.subAccounts.updateCredits({ email: 'jane.doe@northwind.test', Credits: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email address of Sub-Account |
+| `Credits` | `number` | Yes | Positive or negative value; this will be added or subtracted from Subaccount's current email Credits pool. |
+| `Notes` | `string` | No | Note to append to this credits change, for history. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Elastic Email accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateEmailSettings
+
+`subAccounts.updateEmailSettings`
+
+Update SubAccount email settings. Required Access Level: ModifySubAccounts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticemail.api.subAccounts.updateEmailSettings({ email: 'jane.doe@northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | string |
+| `MonthlyRefillCredits` | `number` | No | Amount of credits added to Account automatically |
+| `RequiresEmailCredits` | `boolean` | No | True, if Account needs credits to send emails. Otherwise, false |
+| `EmailSizeLimit` | `number` | No | Maximum size of email including attachments in MB's |
+| `DailySendLimit` | `number` | No | Amount of emails Account can send daily |
+| `MaxContacts` | `number` | No | Maximum number of contacts the Account can have. 0 means that parent account's limit is used. |
+| `EnablePrivateIPPurchase` | `boolean` | No | Can the SubAccount purchase Private IP for themselves |
+| `PoolName` | `string` | No | Name of your custom IP Pool to be used in the sending process |
+| `ValidSenderDomainOnly` | `boolean \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MonthlyRefillCredits` | `number \| null` | No | Amount of credits added to Account automatically |
+| `RequiresEmailCredits` | `boolean \| null` | No | True, if Account needs credits to send emails. Otherwise, false |
+| `EmailSizeLimit` | `number \| null` | No | Maximum size of email including attachments in MB's |
+| `DailySendLimit` | `number \| null` | No | Amount of emails Account can send daily |
+| `MaxContacts` | `number \| null` | No | Maximum number of contacts the Account can have. 0 means that parent account's limit is used. |
+| `EnablePrivateIPPurchase` | `boolean \| null` | No | Can the SubAccount purchase Private IP for themselves |
+| `PoolName` | `string \| null` | No | Name of your custom IP Pool to be used in the sending process |
+| `ValidSenderDomainOnly` | `boolean \| null \| null` | No | — |
+
+
+
+---
+

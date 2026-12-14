@@ -1,0 +1,465 @@
+---
+title: "Glean API: Agent Runs"
+sidebarTitle: "Agent Runs"
+description: "Glean API reference for Agent Runs: 5 `glean.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Glean API reference](/plugins/glean/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`agentRuns.cancel`
+
+Request cooperative cancellation of the durable agent run identified by `run_id` in the JSON body. Requires ownership, current agent access, and the agents.run scope. Sending a cancellation signal does not itself change an active run from RUNNING; poll GET run for the final state. Paused runs become CANCELLED without resuming execution. Repeated requests and requests for terminal runs return the current snapshot. Completion may win a race with cancellation. Completed tool side effects cannot be undone, and external work may continue if a tool does not support cancellation. Cancellation targets this run, not separate background-subagent executions. An active run without a cancellation registration returns 409. Cancellation signaling requires Redis. An interrupted active run can instead become FAILED through deadline cleanup; this does not verify that external tool work has stopped.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glean.api.agentRuns.cancel({ run_id: 'run_7f8a9b0c1d2e', agent_id: '3e58ccf6251242119d17907d69dfee55' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | ID of the agent that owns the run. |
+| `run_id` | `string` | Yes | ID of the run to cancel. Must belong to the agent identified in the path. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run` | `object \| null` | No | Agent run state, pending tool approvals, and output available independently of the creation request. |
+| `request_id` | `string \| null` | No | Platform-generated request ID for support correlation. |
+
+<AccordionGroup>
+<Accordion title="run full type">
+
+```text
+{
+  run_id?: string | null,
+  agent_id?: string | null,
+  state?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  expires_at?: string | null,
+  pending_interactions?: {
+    interaction_id?: string | null,
+    type?: string | null,
+    tool_id?: string | null,
+    display_name?: string | null,
+    description?: string | null,
+    arguments?: {
+    } | null,
+    expires_at?: string | null
+  }[] | null,
+  output?: {
+  } | null,
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`agentRuns.create`
+
+Execute an agent run. By default, set `stream` to true to receive server-sent events; otherwise the response contains the final agent messages. Set `execution_mode` to `DURABLE` to persist a new run and return its initial snapshot with HTTP 201 without waiting for execution. Poll the agent-scoped GET run endpoint for progress. Durable execution continues after an HTTP disconnect, but is not automatically resumed after a QE restart or crash. An active turn becomes overdue more than 40 minutes after acceptance (a 30-minute execution timeout plus 10 minutes of grace). The next GET of the run marks the overdue turn FAILED without replay; there is no periodic sweep. Without a GET, the stored run can remain RUNNING. Failure does not prove that external tool work has stopped. Paused runs are not expired; an accepted approval continuation starts a fresh deadline. Each POST creates a new run; retrying a POST can create another execution. Submit pending approval decisions through the run responses endpoint, and cancellation can be requested through the run cancellations endpoint. A run tracks one workflow execution; automatic background-subagent wake turns are separate executions, not continuations tracked by this run ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glean.api.agentRuns.create({
+	messages: [{
+		role: 'USER',
+		content: [{ text: 'What is our parental leave policy?', type: 'text' }],
+	}],
+	stream: false,
+	agent_id: '3e58ccf6251242119d17907d69dfee55',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | ID of the agent to run. |
+| `input` | `object` | No | Input fields for an input-form triggered agent. |
+| `messages` | `object[]` | No | Messages to pass to the agent, ordered from oldest to newest, so the last message is the most recent. When provided, the array MUST contain at least one message and each message MUST specify a valid `role` and non-empty `content`. Messages other than `USER` messages cannot be combined with `metadata.chat_session_id`. The most recent message should be a `USER` message. |
+| `metadata` | `object` | No | Metadata to pass to the agent. Set `chat_session_id` to a value returned in a previous run's `metadata` to continue that conversation; it accepts only `USER` messages and is not supported in DURABLE mode. |
+| `stream` | `false` | Yes | — |
+| `execution_mode` | `REQUEST_BOUND \| DURABLE` | No | REQUEST_BOUND preserves the existing wait/stream behavior. DURABLE starts a fresh, persisted execution with a 30-minute execution timeout and returns immediately. DURABLE requires stream to be false or omitted and does not accept metadata.chat_session_id. It does not bypass tool approval requirements or provide automatic QE-crash resumption. Expiry is read-triggered: the next GET of the run marks an active turn FAILED if more than 40 minutes have passed since the turn was accepted. There is no periodic sweep, so the stored run can remain RUNNING until it is read. Expiry never replays execution or expires approval-paused runs, and failure does not prove that external tool work has stopped. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  role: USER | GLEAN_AI,
+  content: {
+    text: string,
+    type: text
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  run?: {
+    agent_id?: string | null,
+    input?: {
+    } | null,
+    messages?: {
+      role?: string | null,
+      content?: {
+        text?: string | null,
+        type?: string | null,
+        annotations?: {
+          type?: string | null,
+          sources?: (
+            {
+              document_id?: string | null
+            } | {
+              url?: string | null
+            } | {
+              type?: string | null,
+              person_id?: string | null,
+              name?: string | null,
+              url?: string | null
+            } | {
+              type?: string | null,
+              file_id?: string | null,
+              title?: string | null,
+              url?: string | null,
+              datasource?: string | null
+            } | {
+              type?: string | null,
+              entity_id?: string | null,
+              name?: string | null,
+              title?: string | null,
+              url?: string | null,
+              datasource?: string | null
+            }
+          )[] | null,
+          start_index?: number | null | null,
+          end_index?: number | null | null,
+          snippets?: {
+            text?: string | null,
+            page_number?: number | null | null
+          }[] | null | null
+        }[] | null
+      }[] | null
+    }[] | null,
+    metadata?: {
+    } | null,
+    status?: string | null
+  } | null,
+  messages?: {
+    role?: string | null,
+    content?: {
+      text?: string | null,
+      type?: string | null,
+      annotations?: {
+        type?: string | null,
+        sources?: (
+          {
+            document_id?: string | null
+          } | {
+            url?: string | null
+          } | {
+            type?: string | null,
+            person_id?: string | null,
+            name?: string | null,
+            url?: string | null
+          } | {
+            type?: string | null,
+            file_id?: string | null,
+            title?: string | null,
+            url?: string | null,
+            datasource?: string | null
+          } | {
+            type?: string | null,
+            entity_id?: string | null,
+            name?: string | null,
+            title?: string | null,
+            url?: string | null,
+            datasource?: string | null
+          }
+        )[] | null,
+        start_index?: number | null | null,
+        end_index?: number | null | null,
+        snippets?: {
+          text?: string | null,
+          page_number?: number | null | null
+        }[] | null | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  request_id?: string | null
+} | {
+  run?: {
+    run_id?: string | null,
+    agent_id?: string | null,
+    state?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    expires_at?: string | null,
+    pending_interactions?: {
+      interaction_id?: string | null,
+      type?: string | null,
+      tool_id?: string | null,
+      display_name?: string | null,
+      description?: string | null,
+      arguments?: {
+      } | null,
+      expires_at?: string | null
+    }[] | null,
+    output?: {
+    } | null,
+    error?: {
+      code?: string | null,
+      message?: string | null
+    } | null
+  } | null,
+  request_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`agentRuns.get`
+
+Retrieve a persisted workflow execution owned by the authenticated user. The run must belong to the specified agent, and the user must still have access to that agent. Unknown runs, runs owned by another user, and mismatched agent/run identifiers return 404. Requires the agents.run scope. Executions without a persisted workflow record are not available through this endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.glean.api.agentRuns.get({ agent_id: '3e58ccf6251242119d17907d69dfee55', run_id: 'run_7f8a9b0c1d2e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | ID of the agent that owns the run. |
+| `run_id` | `string` | Yes | ID of the durable run to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run` | `object \| null` | No | Agent run state, pending tool approvals, and output available independently of the creation request. |
+| `request_id` | `string \| null` | No | Platform-generated request ID for support correlation. |
+
+<AccordionGroup>
+<Accordion title="run full type">
+
+```text
+{
+  run_id?: string | null,
+  agent_id?: string | null,
+  state?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  expires_at?: string | null,
+  pending_interactions?: {
+    interaction_id?: string | null,
+    type?: string | null,
+    tool_id?: string | null,
+    display_name?: string | null,
+    description?: string | null,
+    arguments?: {
+    } | null,
+    expires_at?: string | null
+  }[] | null,
+  output?: {
+  } | null,
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`agentRuns.list`
+
+List the authenticated user's persisted runs of an agent, newest first. Each result holds run metadata only.
+
+**Risk:** `read`
+
+```ts
+await corsair.glean.api.agentRuns.list({ agent_id: '3e58ccf6251242119d17907d69dfee55', page_size: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | ID of the agent whose runs should be listed. |
+| `page_size` | `number` | No | Maximum number of runs to return. Defaults to 50. Maximum is 100. |
+| `cursor` | `string` | No | Opaque pagination cursor from a previous response. Send it with the same agent_id that the previous request used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | The runs on this page, newest first, ordered by created_at and then by run_id. |
+| `has_more` | `boolean \| null` | No | Whether more runs are available after this page. |
+| `next_cursor` | `string \| null \| null` | No | Opaque cursor for the next page; null or absent when has_more is false. |
+| `request_id` | `string \| null` | No | Request identifier for correlating this response. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  run_id?: string | null,
+  agent_id?: string | null,
+  state?: string | null,
+  created_at?: string | null,
+  ended_at?: string | null,
+  triggered_by?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## respond
+
+`agentRuns.respond`
+
+Submit decisions for every pending tool approval in the paused run's current batch. The run is identified by `run_id` in the JSON body. Decisions apply only to the stored invocations and arguments; argument edits, authentication responses, and session-wide grants are not supported. The caller must own the run, still have agent access, and have the agents.run scope. Acceptance persists the decisions before resuming the same run and chat session. Identical accepted decisions return the current snapshot without another continuation. Conflicting, stale, incomplete, or non-pending decisions return 409. Cancellation registration failure returns 503 without accepting the decisions; retry the same approval batch. This retry guarantee does not cover an indeterminate database commit outcome. Go workflow approval resumes currently support one tool invocation and one approval response. Unsupported multi-tool or multi-decision Go resumes fail without executing tools. The resumed action must resolve to the tool identified by the stored approval request and paused checkpoint. Missing or inconsistent identity fails without executing tools. Execution continues after HTTP disconnects, but is not automatically resumed after a QE crash. Each accepted continuation starts a fresh 30-minute execution timeout and 40-minute cleanup deadline. Identical retries do not extend that deadline. Waiting for approval does not expire a run. The next GET marks an overdue active turn FAILED without replaying execution.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glean.api.agentRuns.respond({
+	run_id: 'run_7f8a9b0c1d2e',
+	responses: [{ interaction_id: 'interaction_7f8a9b0c1d2e', decision: 'APPROVE' }],
+	agent_id: '3e58ccf6251242119d17907d69dfee55',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | ID of the agent that owns the run. |
+| `run_id` | `string` | Yes | ID of the run whose pending approvals are being answered. Must belong to the agent identified in the path. |
+| `responses` | `object[]` | Yes | One decision per pending interaction. Interaction IDs must be unique. |
+
+<AccordionGroup>
+<Accordion title="responses full type">
+
+```text
+{
+  interaction_id: string,
+  decision: APPROVE | REJECT
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run` | `object \| null` | No | Agent run state, pending tool approvals, and output available independently of the creation request. |
+| `request_id` | `string \| null` | No | Platform-generated request ID for support correlation. |
+
+<AccordionGroup>
+<Accordion title="run full type">
+
+```text
+{
+  run_id?: string | null,
+  agent_id?: string | null,
+  state?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  expires_at?: string | null,
+  pending_interactions?: {
+    interaction_id?: string | null,
+    type?: string | null,
+    tool_id?: string | null,
+    display_name?: string | null,
+    description?: string | null,
+    arguments?: {
+    } | null,
+    expires_at?: string | null
+  }[] | null,
+  output?: {
+  } | null,
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

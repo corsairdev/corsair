@@ -1,0 +1,676 @@
+---
+title: "Sentry API: Traces"
+sidebarTitle: "Traces"
+description: "Sentry API reference for Traces: 7 `sentry.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sentry API reference](/plugins/sentry/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`traces.get`
+
+Retrieve a Trace. Retrieve the spans, errors, and (optionally) uptime checks that make up a single trace. The response is a list of top-level events; each item may have nested `children`, `errors`, and `occurrences` arrays representing related items. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.traces.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `trace_id` | `string` | Yes | The ID of the trace, a 32-character hexadecimal string. |
+| `statsPeriod` | `string` | No | The period of time for the query, will override the start & end parameters, a number followed by one of: - `d` for days - `h` for hours - `m` for minutes - `s` for seconds - `w` for weeks For example, `24h`, to mean query data starting from 24 hours ago to now. |
+| `start` | `string` | No | The start of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `end` | `string` | No | The end of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `referrer` | `string` | No | Internal referrer identifier used for query tracing. Most clients can omit this. |
+| `timestamp` | `string` | No | The timestamp of an event in the trace, as an ISO 8601 string or Unix timestamp in seconds. When passed, the query is narrowed to a window around this time, which is faster than searching the full time range. |
+| `errorId` | `string` | No | A 32-character hexadecimal event ID to bias the trace results toward including. |
+| `additional_attributes` | `string[] \| string` | No | Additional span attributes to include on each event. Repeat to request multiple. |
+| `include_uptime` | `0 \| 1` | No | Set to `1` to include uptime check results in the trace. Defaults to `0`. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    description?: string | null,
+    event_id?: string | null,
+    project_id?: number | null,
+    project_slug?: string | null,
+    transaction?: string | null,
+    event_type?: span | string | null,
+    children?: (
+      {
+        description?: string | null,
+        event_id?: string | null,
+        project_id?: number | null,
+        project_slug?: string | null,
+        transaction?: string | null
+      } | null
+    )[] | null,
+    errors?: (
+      {
+        description?: string | null,
+        event_id?: string | null,
+        project_id?: number | null,
+        project_slug?: string | null,
+        transaction?: string | null,
+        event_type?: error | occurrence | string | null,
+        issue_id?: number | null,
+        level?: string | null,
+        start_timestamp?: number | null,
+        end_timestamp?: number | null,
+        culprit?: string | null | null,
+        short_id?: string | null | null,
+        issue_type?: number | null
+      } | null
+    )[] | null,
+    occurrences?: (
+      {
+        description?: string | null,
+        event_id?: string | null,
+        project_id?: number | null,
+        project_slug?: string | null,
+        transaction?: string | null,
+        event_type?: error | occurrence | string | null,
+        issue_id?: number | null,
+        level?: string | null,
+        start_timestamp?: number | null,
+        end_timestamp?: number | null,
+        culprit?: string | null | null,
+        short_id?: string | null | null,
+        issue_type?: number | null
+      } | null
+    )[] | null,
+    duration?: number | null,
+    end_timestamp?: number | null,
+    measurements?: {
+    } | null,
+    browser_web_vital?: {
+    } | null,
+    mobile_app_vital?: {
+    } | null,
+    op?: string | null,
+    name?: string | null,
+    parent_span_id?: string | null | null,
+    profile_id?: string | null,
+    profiler_id?: string | null,
+    sdk_name?: string | null,
+    start_timestamp?: number | null,
+    is_transaction?: boolean | null,
+    transaction_id?: string | null,
+    additional_attributes?: {
+    } | null
+  } | {
+    description?: string | null,
+    event_id?: string | null,
+    project_id?: number | null,
+    project_slug?: string | null,
+    transaction?: string | null,
+    event_type?: error | occurrence | string | null,
+    issue_id?: number | null,
+    level?: string | null,
+    start_timestamp?: number | null,
+    end_timestamp?: number | null,
+    culprit?: string | null | null,
+    short_id?: string | null | null,
+    issue_type?: number | null
+  } | {
+    description?: string | null,
+    event_id?: string | null,
+    project_id?: number | null,
+    project_slug?: string | null,
+    transaction?: string | null,
+    event_type?: uptime_check | string | null,
+    children?: (
+      {
+        description?: string | null,
+        event_id?: string | null,
+        project_id?: number | null,
+        project_slug?: string | null,
+        transaction?: string | null
+      } | null
+    )[] | null,
+    errors?: (
+      {
+        description?: string | null,
+        event_id?: string | null,
+        project_id?: number | null,
+        project_slug?: string | null,
+        transaction?: string | null,
+        event_type?: error | occurrence | string | null,
+        issue_id?: number | null,
+        level?: string | null,
+        start_timestamp?: number | null,
+        end_timestamp?: number | null,
+        culprit?: string | null | null,
+        short_id?: string | null | null,
+        issue_type?: number | null
+      } | null
+    )[] | null,
+    occurrences?: (
+      {
+        description?: string | null,
+        event_id?: string | null,
+        project_id?: number | null,
+        project_slug?: string | null,
+        transaction?: string | null,
+        event_type?: error | occurrence | string | null,
+        issue_id?: number | null,
+        level?: string | null,
+        start_timestamp?: number | null,
+        end_timestamp?: number | null,
+        culprit?: string | null | null,
+        short_id?: string | null | null,
+        issue_type?: number | null
+      } | null
+    )[] | null,
+    transaction_id?: string | null,
+    op?: string | null,
+    start_timestamp?: number | null,
+    end_timestamp?: number | null,
+    duration?: number | null,
+    name?: string | null,
+    region_name?: string | null,
+    additional_attributes?: {
+      id?: string | null,
+      trace?: string | null,
+      span_id?: string | null,
+      environment?: string | null,
+      guid?: string | null,
+      subscription_id?: string | null,
+      check_id?: string | null,
+      check_status?: success | failure | missed_window | disallowed_by_robots | string | null,
+      region?: string | null,
+      scheduled_check_time_us?: number | null,
+      actual_check_time_us?: number | null,
+      check_duration_us?: number | null,
+      status_reason_type?: timeout | dns_error | failure | tls_error | connection_error | redirect_error | miss_produced | miss_backfill | assertion_compilation_error | assertion_evaluation_error | string | null,
+      status_reason_description?: string | null,
+      assertion_failure_data?: string | null,
+      method?: GET | POST | HEAD | PUT | DELETE | PATCH | OPTIONS | string | null,
+      original_url?: string | null,
+      request_sequence?: number | null,
+      request_type?: GET | POST | HEAD | PUT | DELETE | PATCH | OPTIONS | string | null,
+      request_url?: string | null,
+      http_status_code?: number | null,
+      request_body_size_bytes?: number | null,
+      response_body_size_bytes?: number | null,
+      request_duration_us?: number | null,
+      dns_lookup_start_us?: number | null,
+      dns_lookup_duration_us?: number | null,
+      tcp_connection_start_us?: number | null,
+      tcp_connection_duration_us?: number | null,
+      tls_handshake_start_us?: number | null,
+      tls_handshake_duration_us?: number | null,
+      time_to_first_byte_start_us?: number | null,
+      time_to_first_byte_duration_us?: number | null,
+      send_request_start_us?: number | null,
+      send_request_duration_us?: number | null,
+      receive_response_start_us?: number | null,
+      receive_response_duration_us?: number | null,
+      incident_status?: number | null
+    } | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getItem
+
+`traces.getItem`
+
+Retrieve a Trace Item. Retrieve a span, log or other trace item of a project, with all of its attributes. Pass the `meta.routingHint` of the events response that listed the item as `routing_hint`, unchanged. An invalid hint returns 400. Experimental in Sentry's API: it may change without notice. Token scopes (any one): project:admin, project:read, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.traces.getItem({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `item_id` | `string` | Yes | The hexadecimal ID of the item: the 16-character span ID for a span, or the 32-character item ID for other item types |
+| `trace_id` | `string` | Yes | The 32-character ID of the trace the item belongs to |
+| `item_type` | `attachments \| logs \| occurrences \| preprod \| processing_errors \| profile_functions \| spans \| tracemetrics \| uptime_results` | Yes | The type of the item |
+| `routing_hint` | `string` | No | The opaque `meta.routingHint` of the events response that contained the item. Pass it unchanged to look the item up in the same storage. When it's omitted or empty, the default storage is used |
+| `timestamp` | `string` | No | When the item happened, as an ISO 8601 timestamp or Unix seconds. The lookup is narrowed to a few minutes around it, which makes it faster |
+| `statsPeriod` | `string` | No | The period of time for the query, will override the start & end parameters, a number followed by one of: - `d` for days - `h` for hours - `m` for minutes - `s` for seconds - `w` for weeks For example, `24h`, to mean query data starting from 24 hours ago to now. |
+| `start` | `string` | No | The start of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `end` | `string` | No | The end of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string \| null` | No | The ID of the item. For a span, this is the 16-character span ID |
+| `timestamp` | `string \| null` | No | When the item happened, as an RFC 3339 UTC timestamp ending in `Z` |
+| `attributes` | `object[] \| null` | No | The attributes of the item, sorted by type and then by name |
+| `meta` | `object \| null` | No | Processing metadata, keyed by attribute name, for attributes that were changed during ingestion, such as a value that was trimmed for length |
+| `links` | `object[] \| null` | No | The span links of the item, or null if it has none |
+| `event` | `object \| null` | No | Fields of the event the item came from that are stored with it. Only present when at least one of them is |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+(
+  {
+    name?: string | null,
+    rawName?: string | null,
+    type?: str | int | float | bool | string | array | string | null,
+    value?: number | boolean | string | (number | boolean | string | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+(
+  {
+    itemId?: string | null,
+    traceId?: string | null,
+    sampled?: boolean | null,
+    attributes?: (
+      {
+        name?: string | null,
+        value?: string | number | number | boolean | null,
+        type?: str | int | float | bool | string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  contexts?: {
+  } | null | (any | null)[] | string | number | boolean | null,
+  extra?: {
+  } | null | (any | null)[] | string | number | boolean | null,
+  breadcrumbs?: {
+  } | null | (any | null)[] | string | number | boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getItemStats
+
+`traces.getItemStats`
+
+Compute statistics, such as attribute value distributions, over the trace items (spans or occurrences) matching the given query within the requested time range. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.traces.getItemStats({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `statsType` | `attributeDistributions[] \| attributeDistributions` | Yes | The statistics to compute over the matching trace items. |
+| `project` | `(number \| string)[] \| number \| string` | No | The IDs or slugs of projects to filter by. Project slugs are unique within each organization. Omit this parameter to include all accessible projects. `-1` is also accepted to include all accessible projects. For example, the following are valid parameters: - `/?project=1234&project=56789` - `/?project=android&project=javascript-react` - `/?project=-1` |
+| `environment` | `string[] \| string` | No | The name of environments to filter by. |
+| `statsPeriod` | `string` | No | The period of time for the query, will override the start & end parameters, a number followed by one of: - `d` for days - `h` for hours - `m` for minutes - `s` for seconds - `w` for weeks For example, `24h`, to mean query data starting from 24 hours ago to now. |
+| `start` | `string` | No | The start of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `end` | `string` | No | The end of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `query` | `string` | No | Sentry search syntax (https://docs.sentry.io/concepts/search/) to filter trace items before computing statistics. |
+| `substringMatch` | `string` | No | Restrict results to attribute names containing this substring (case-sensitive). |
+| `traceItemsLimit` | `number \| string` | No | Maximum number of trace items to sample when computing statistics. Defaults to `1000`, which is also the maximum. |
+| `itemType` | `spans \| occurrences` | No | The trace item dataset to compute statistics for. Defaults to `spans`. * `spans` * `occurrences` |
+| `cursor` | `string` | No | A pointer to the last object fetched and its sort order; used to retrieve the next or previous results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Requested stats |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    attributeDistributions?: {
+      data?: {
+      } | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMeta
+
+`traces.getMeta`
+
+Retrieve Trace Metadata. Retrieve aggregate metadata for a single trace, including counts of spans, errors, performance issues, logs, and metrics, along with per-span-operation and per-transaction child-count breakdowns. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.traces.getMeta({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `trace_id` | `string` | Yes | The ID of the trace, a 32-character hexadecimal string. |
+| `statsPeriod` | `string` | No | The period of time for the query, will override the start & end parameters, a number followed by one of: - `d` for days - `h` for hours - `m` for minutes - `s` for seconds - `w` for weeks For example, `24h`, to mean query data starting from 24 hours ago to now. |
+| `start` | `string` | No | The start of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `end` | `string` | No | The end of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `timestamp` | `string` | No | The timestamp of an event in the trace, as an ISO 8601 string or Unix timestamp in seconds. When passed, the query is narrowed to a window around this time, which is faster than searching the full time range. |
+| `include_uptime` | `0 \| 1` | No | Set to `1` to include uptime check counts in the response. Defaults to `0` (disabled). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uptimeCount` | `number \| null` | No | Number of uptime checks in the trace. Only present when `include_uptime=1` |
+| `errorsCount` | `number \| null` | No | Number of errors in the trace |
+| `logsCount` | `number \| null` | No | Number of logs in the trace |
+| `metricsCount` | `number \| null` | No | Number of metric samples in the trace, excluding metrics derived from spans |
+| `performanceIssuesCount` | `number \| null` | No | Number of performance issues in the trace |
+| `spansCount` | `number \| null` | No | Number of spans in the trace |
+| `transactionChildCountMap` | `object[] \| null` | No | Number of child spans of each transaction |
+| `spansCountMap` | `object \| null` | No | Number of spans in the trace for each span operation, keyed by `span.op` |
+
+<AccordionGroup>
+<Accordion title="transactionChildCountMap full type">
+
+```text
+(
+  {
+    transaction.event_id?: string | null | null,
+    count()?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="spansCountMap full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listItemAttributes
+
+`traces.listItemAttributes`
+
+List Trace Item Attributes. List the attribute keys available on a given trace item dataset (spans, logs, trace metrics, etc.), with optional substring and structured filtering. Pass `expand=context` (experimental) to include each attribute's metadata: a brief description, examples, and deprecation details. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.traces.listItemAttributes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `statsPeriod` | `string` | No | The period of time for the query, will override the start & end parameters, a number followed by one of: - `d` for days - `h` for hours - `m` for minutes - `s` for seconds - `w` for weeks For example, `24h`, to mean query data starting from 24 hours ago to now. |
+| `start` | `string` | No | The start of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `end` | `string` | No | The end of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `environment` | `string[] \| string` | No | The name of environments to filter by. |
+| `project` | `(number \| string)[] \| number \| string` | No | The IDs or slugs of projects to filter by. Project slugs are unique within each organization. Omit this parameter to include all accessible projects. `-1` is also accepted to include all accessible projects. For example, the following are valid parameters: - `/?project=1234&project=56789` - `/?project=android&project=javascript-react` - `/?project=-1` |
+| `dataset` | `logs \| preprod \| processing_errors \| spans \| tracemetrics` | No | The trace item dataset to list attributes for. One of `itemType` or `dataset` is required. |
+| `attributeType` | `(array \| boolean \| number \| string)[] \| array \| boolean \| number \| string` | No | Filter to attributes of one or more types. Defaults to all types. |
+| `substringMatch` | `string` | No | Restrict results to attribute names containing this substring (case-sensitive). |
+| `query` | `string` | No | Sentry search syntax (https://docs.sentry.io/concepts/search/) to filter trace items before computing attributes. |
+| `expand` | `context[] \| context` | No | **Experimental:** This parameter is under active development and may change. Optional fields to expand. Pass `context` to include attribute metadata (brief, examples, deprecation, etc.). |
+| `cursor` | `string` | No | A pointer to the last object fetched and its sort order; used to retrieve the next or previous results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    key?: string | null,
+    name?: string | null,
+    secondaryAliases?: (string | null)[] | null,
+    attributeSource?: {
+      source_type?: sentry | user | string | null,
+      is_transformed_alias?: boolean | null
+    } | null,
+    attributeType?: string | number | boolean | array | string | null,
+    context?: {
+      isConvention?: boolean | null,
+      isCustom?: boolean | null,
+      brief?: string | null,
+      isDeprecated?: boolean | null,
+      details?: (string | null)[] | null,
+      examples?: (string | number | number | boolean | null)[] | null,
+      replacementAttribute?: string | null,
+      isInOtel?: boolean | null,
+      unit?: byte | currency | millisecond | percentage | second | string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLogs
+
+`traces.listLogs`
+
+List Logs for Traces or a Replay. List the logs belonging to one or more traces, or to a replay, across all projects in the organization the caller can access. A trace can span many projects, so the `project` filter is ignored. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.traces.listLogs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `statsPeriod` | `string` | No | The period of time for the query, will override the start & end parameters, a number followed by one of: - `d` for days - `h` for hours - `m` for minutes - `s` for seconds - `w` for weeks For example, `24h`, to mean query data starting from 24 hours ago to now. |
+| `start` | `string` | No | The start of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `end` | `string` | No | The end of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `traceId` | `string[] \| string` | No | The 32-character ID of a trace to list logs for. Can be repeated. At least one `traceId` or a `replayId` is required. |
+| `replayId` | `string` | No | The 32-character ID of a replay to list logs for. Logs matching either a `traceId` or the `replayId` are returned. |
+| `query` | `string` | No | Additional search query (https://docs.sentry.io/concepts/search/) to filter the logs. |
+| `sort` | `string[] \| string` | No | Columns to sort by, prefixed with `-` for descending. Must be one of `id`, `project.id`, `trace`, `severity_number`, `severity`, `timestamp`, `timestamp_precise`, `message`. Defaults to `-timestamp` then `-timestamp_precise`. |
+| `timestamp` | `string` | No | An ISO 8601 timestamp of an event in the trace. When passed, the query is narrowed to a window around this time, which is faster than searching the full time range. |
+| `per_page` | `number \| string` | No | The number of logs to return per page, up to 9999. |
+| `cursor` | `string` | No | A pointer to the last object fetched and its sort order; used to retrieve the next or previous results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The logs, sorted by the `sort` parameter |
+| `meta` | `object \| null` | No | Metadata about the query and its fields |
+| `confidence` | `object[] \| null` | No | Sampling confidence of each row in `data`, keyed by field. Logs are not aggregated, so each entry is an empty object |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | null,
+    project.id?: number | null,
+    trace?: string | null,
+    severity_number?: number | null,
+    severity?: string | null,
+    timestamp?: string | null,
+    timestamp_precise?: number | null,
+    message?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  fields?: {
+  } | null,
+  full_scan?: boolean | null,
+  bytes_scanned?: number | null | null,
+  routingHint?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="confidence full type">
+
+```text
+(
+  {
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMetrics
+
+`traces.listMetrics`
+
+List an Organization's Trace Metrics. List trace metrics (name, type, unit, count, last seen) with optional context. Experimental in Sentry's API: it may change without notice. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.traces.listMetrics({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project` | `(number \| string)[] \| number \| string` | No | The IDs or slugs of projects to filter by. Project slugs are unique within each organization. Omit this parameter to include all accessible projects. `-1` is also accepted to include all accessible projects. For example, the following are valid parameters: - `/?project=1234&project=56789` - `/?project=android&project=javascript-react` - `/?project=-1` |
+| `environment` | `string[] \| string` | No | The name of environments to filter by. |
+| `statsPeriod` | `string` | No | The period of time for the query, will override the start & end parameters, a number followed by one of: - `d` for days - `h` for hours - `m` for minutes - `s` for seconds - `w` for weeks For example, `24h`, to mean query data starting from 24 hours ago to now. |
+| `start` | `string` | No | The start of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `end` | `string` | No | The end of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `query` | `string` | No | Search query to filter metrics, using the same syntax as the metrics dataset. |
+| `sort` | `-count \| -lastSeen \| -name \| -type \| -unit \| count \| lastSeen \| name \| type \| unit` | No | Response field to sort by, prefixed with `-` for descending. Defaults to metric name ascending. |
+| `expand` | `context[] \| context` | No | Optional fields to expand. Pass `context` to include each metric's authored context (brief and details), which describes what the metric measures. Requires the `data-browsing-attribute-context` feature; without it the `context` field is omitted. |
+| `contextOnly` | `boolean` | No | Return only metrics that have authored context, and include that context in the response. Use this to discover the metrics that are described well enough to query confidently. Requires the `data-browsing-attribute-context` feature; without it this is a no-op. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    name?: string | null,
+    type?: counter | gauge | distribution | string | null,
+    unit?: string | null | null,
+    count?: number | null,
+    lastSeen?: number | null | null,
+    context?: {
+      brief?: string | null,
+      details?: (string | null)[] | null
+    } | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

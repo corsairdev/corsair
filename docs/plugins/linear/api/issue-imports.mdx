@@ -1,0 +1,620 @@
+---
+title: "Linear API: Issue Imports"
+sidebarTitle: "Issue Imports"
+description: "Linear API reference for Issue Imports: 11 `linear.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Linear API reference](/plugins/linear/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkCsv
+
+`issueImports.checkCsv`
+
+Validate a Jira CSV uploaded to the workspace. Invalid files return an error.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.issueImports.checkCsv({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `csvUrl` | `string` | Yes | Asset URL of a CSV uploaded to this workspace’s import storage. |
+| `service` | `string` | Yes | CSV source service. Only jira is supported. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+
+
+---
+
+## checkJql
+
+`issueImports.checkJql`
+
+Validate JQL within the specified Jira project and return an approximate match count.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.issueImports.checkJql({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jiraEmail` | `string` | Yes | Jira user account email. |
+| `jiraHostname` | `string` | Yes | Jira installation or cloud hostname. |
+| `jiraProject` | `string` | Yes | Jira project key to use as the base filter of the query. |
+| `jiraToken` | `string` | Yes | Jira personal access token to access Jira REST API. |
+| `jql` | `string` | Yes | The JQL query to validate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | An approximate number of issues matching the JQL query. Null when the query is invalid or the count is unavailable. |
+| `error` | `string \| null` | No | An error message returned by Jira when validating the JQL query. |
+| `success` | `boolean \| null` | No | Returns true if the JQL query has been validated successfully, false otherwise |
+
+
+
+---
+
+## checkSync
+
+`issueImports.checkSync`
+
+Checks whether a GitHub or Jira import can continue syncing with its source after import. A false result includes an explanation when available; other services return canSync: false. This check does not enable sync.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.issueImports.checkSync({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issueImportId` | `string` | Yes | The ID of the issue import for which to check sync eligibility |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canSync` | `boolean \| null` | No | Returns true if the import can be synced, false otherwise |
+| `error` | `string \| null` | No | An error message explaining why the import cannot be synced. Null when canSync is true. |
+
+
+
+---
+
+## createAsana
+
+`issueImports.createAsana`
+
+Starts fetching Asana tasks into an asynchronous import job. Choose an existing destination team or a new team name. Configure the fetched data and call issueImportProcess to create Linear records.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.issueImports.createAsana({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asanaProjectNames` | `string[] \| null` | No | Names of Asana projects in the team. When set, only tasks from these projects are imported. When empty, all projects are imported. |
+| `asanaTeamName` | `string` | Yes | Name of the source Asana team. |
+| `asanaToken` | `string` | Yes | Asana token to fetch information from the Asana API. |
+| `id` | `string \| null` | No | ID of issue import. If not provided it will be generated. |
+| `includeClosedIssues` | `boolean \| null` | No | Include completed Asana tasks when fetching source data. |
+| `instantProcess` | `boolean \| null` | No | Start creating Linear records after fetching source data, using default mappings. Defaults to false, allowing mappings to be reviewed first. |
+| `teamId` | `string \| null` | No | UUID of an existing destination team. Provide either teamId or teamName. |
+| `teamName` | `string \| null` | No | Name of a new destination team. Provide either teamId or teamName. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issueImport` | `object \| null` | No | The import job that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the requested step was accepted. A true value does not mean the asynchronous import has finished. |
+
+<AccordionGroup>
+<Accordion title="issueImport full type">
+
+```text
+{
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  creatorId?: string | null,
+  csvFileUrl?: string | null,
+  displayName?: string | null,
+  error?: string | null,
+  errorMetadata?: any | null,
+  id?: string | null,
+  mapping?: any | null,
+  progress?: number | null,
+  service?: string | null,
+  serviceMetadata?: any | null,
+  status?: string | null,
+  teamName?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createClubhouse
+
+`issueImports.createClubhouse`
+
+Starts fetching stories from Shortcut, whose legacy API name is clubhouse, into an asynchronous import job. Choose an existing destination team or a new team name. Configure the fetched data and call issueImportProcess to create Linear records.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.issueImports.createClubhouse({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clubhouseGroupName` | `string` | Yes | Name of the source Shortcut group. |
+| `clubhouseToken` | `string` | Yes | Shortcut (formerly Clubhouse) token to fetch information from the Clubhouse API. |
+| `id` | `string \| null` | No | ID of issue import. If not provided it will be generated. |
+| `includeClosedIssues` | `boolean \| null` | No | Include completed Shortcut stories when fetching source data. |
+| `instantProcess` | `boolean \| null` | No | Start creating Linear records after fetching source data, using default mappings. Defaults to false, allowing mappings to be reviewed first. |
+| `teamId` | `string \| null` | No | UUID of an existing destination team. Provide either teamId or teamName. |
+| `teamName` | `string \| null` | No | Name of a new destination team. Provide either teamId or teamName. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issueImport` | `object \| null` | No | The import job that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the requested step was accepted. A true value does not mean the asynchronous import has finished. |
+
+<AccordionGroup>
+<Accordion title="issueImport full type">
+
+```text
+{
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  creatorId?: string | null,
+  csvFileUrl?: string | null,
+  displayName?: string | null,
+  error?: string | null,
+  errorMetadata?: any | null,
+  id?: string | null,
+  mapping?: any | null,
+  progress?: number | null,
+  service?: string | null,
+  serviceMetadata?: any | null,
+  status?: string | null,
+  teamName?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCsvJira
+
+`issueImports.createCsvJira`
+
+Creates an asynchronous import from a Jira CSV already uploaded to the workspace’s import storage. Choose an existing destination team or a new team name. The response accepts the job; it does not mean the imported records are ready.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.issueImports.createCsvJira({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `csvUrl` | `string` | Yes | Asset URL of a Jira CSV uploaded to this workspace’s import storage. |
+| `jiraEmail` | `string \| null` | No | Jira user account email. |
+| `jiraHostname` | `string \| null` | No | Jira installation or cloud hostname. |
+| `jiraToken` | `string \| null` | No | Jira personal access token to access Jira REST API. |
+| `teamId` | `string \| null` | No | UUID of an existing destination team. To create a team, omit this and provide teamName. |
+| `teamName` | `string \| null` | No | Name of a new destination team. Cannot be combined with teamId. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issueImport` | `object \| null` | No | The import job that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the requested step was accepted. A true value does not mean the asynchronous import has finished. |
+
+<AccordionGroup>
+<Accordion title="issueImport full type">
+
+```text
+{
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  creatorId?: string | null,
+  csvFileUrl?: string | null,
+  displayName?: string | null,
+  error?: string | null,
+  errorMetadata?: any | null,
+  id?: string | null,
+  mapping?: any | null,
+  progress?: number | null,
+  service?: string | null,
+  serviceMetadata?: any | null,
+  status?: string | null,
+  teamName?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createGithub
+
+`issueImports.createGithub`
+
+Starts fetching GitHub issues into an asynchronous import job. Choose an existing destination team or provide a name for a new one, and repositories the workspace can import from. After fetching and configuration, use issueImportProcess to create the Linear records. Requires workspace import permission.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.issueImports.createGithub({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `githubLabels` | `string[] \| null` | No | GitHub label names to use when filtering the imported issues. Omit or send an empty list to import without a label filter. |
+| `githubRepoIds` | `number[] \| null` | No | Numeric GitHub repository IDs to import. The workspace must have import access to these repositories. |
+| `includeClosedIssues` | `boolean \| null` | No | Include closed GitHub issues when fetching source data. |
+| `instantProcess` | `boolean \| null` | No | Start creating Linear records after fetching source data, using default mappings. Defaults to false, allowing mappings to be reviewed first. |
+| `teamId` | `string \| null` | No | UUID of an existing destination team. Provide either teamId or teamName. |
+| `teamName` | `string \| null` | No | Name of a new destination team. Provide either teamId or teamName. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issueImport` | `object \| null` | No | The import job that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the requested step was accepted. A true value does not mean the asynchronous import has finished. |
+
+<AccordionGroup>
+<Accordion title="issueImport full type">
+
+```text
+{
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  creatorId?: string | null,
+  csvFileUrl?: string | null,
+  displayName?: string | null,
+  error?: string | null,
+  errorMetadata?: any | null,
+  id?: string | null,
+  mapping?: any | null,
+  progress?: number | null,
+  service?: string | null,
+  serviceMetadata?: any | null,
+  status?: string | null,
+  teamName?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createJira
+
+`issueImports.createJira`
+
+Starts fetching Jira issues into an asynchronous import job. Choose an existing destination team or a new team name and the source Jira project. After fetching and configuration, use issueImportProcess to create the Linear records. Requires workspace import permission.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.issueImports.createJira({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of issue import. If not provided it will be generated. |
+| `includeClosedIssues` | `boolean \| null` | No | Include closed Jira issues when fetching source data. |
+| `instantProcess` | `boolean \| null` | No | Start creating Linear records after fetching source data, using default mappings. Defaults to false, allowing mappings to be reviewed first. |
+| `jiraEmail` | `string` | Yes | Jira user account email. |
+| `jiraHostname` | `string` | Yes | Jira installation or cloud hostname. |
+| `jiraProject` | `string` | Yes | Jira project key from which we will import data. |
+| `jiraToken` | `string` | Yes | Jira personal access token to access Jira REST API. |
+| `jql` | `string \| null` | No | Additional JQL conditions within jiraProject. The project restriction is always applied. |
+| `teamId` | `string \| null` | No | UUID of an existing destination team. Provide either teamId or teamName. |
+| `teamName` | `string \| null` | No | Name of a new destination team. Provide either teamId or teamName. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issueImport` | `object \| null` | No | The import job that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the requested step was accepted. A true value does not mean the asynchronous import has finished. |
+
+<AccordionGroup>
+<Accordion title="issueImport full type">
+
+```text
+{
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  creatorId?: string | null,
+  csvFileUrl?: string | null,
+  displayName?: string | null,
+  error?: string | null,
+  errorMetadata?: any | null,
+  id?: string | null,
+  mapping?: any | null,
+  progress?: number | null,
+  service?: string | null,
+  serviceMetadata?: any | null,
+  status?: string | null,
+  teamName?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`issueImports.delete`
+
+Schedules deletion of an import and the data it created, then returns the job with status deleting. This is available within 14 days for eligible imports awaiting configuration, completed imports, or failed imports.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.linear.api.issueImports.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issueImportId` | `string` | Yes | ID of the issue import to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issueImport` | `object \| null` | No | The import job with status deleting. Deletion continues asynchronously. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="issueImport full type">
+
+```text
+{
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  creatorId?: string | null,
+  csvFileUrl?: string | null,
+  displayName?: string | null,
+  error?: string | null,
+  errorMetadata?: any | null,
+  id?: string | null,
+  mapping?: any | null,
+  progress?: number | null,
+  service?: string | null,
+  serviceMetadata?: any | null,
+  status?: string | null,
+  teamName?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## process
+
+`issueImports.process`
+
+Saves the supplied mappings and schedules creation of Linear records from the fetched source data. Fails without saving the mappings when an external-service import has not finished fetching its source data. The import must be inProgress; otherwise the mappings are saved but success is false. The plugin raises a `success: false` payload as a LinearGraphQLError (status 409) carrying Linear's `error` text.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.issueImports.process({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issueImportId` | `string` | Yes | ID of the issue import which we're going to process. |
+| `mapping` | `object \| any[] \| string \| number \| boolean` | Yes | The mapping configuration to use for processing the import. |
+
+<AccordionGroup>
+<Accordion title="mapping full type">
+
+```text
+{
+} | any[] | string | number | boolean
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issueImport` | `object \| null` | No | The import job that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the requested step was accepted. A true value does not mean the asynchronous import has finished. |
+
+<AccordionGroup>
+<Accordion title="issueImport full type">
+
+```text
+{
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  creatorId?: string | null,
+  csvFileUrl?: string | null,
+  displayName?: string | null,
+  error?: string | null,
+  errorMetadata?: any | null,
+  id?: string | null,
+  mapping?: any | null,
+  progress?: number | null,
+  service?: string | null,
+  serviceMetadata?: any | null,
+  status?: string | null,
+  teamName?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`issueImports.update`
+
+Saves mapping choices without starting the import. For external-service imports, supply the full replacement mapping, and wait until the import has fetched its source data. Requires workspace import permission; Linear-to-Linear migrations can only be managed from the Linear app.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.issueImports.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the issue import. |
+| `input` | `object` | Yes | The properties of the issue import to update. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  mapping: {
+  } | any[] | string | number | boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issueImport` | `object \| null` | No | The import job that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the requested step was accepted. A true value does not mean the asynchronous import has finished. |
+
+<AccordionGroup>
+<Accordion title="issueImport full type">
+
+```text
+{
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  creatorId?: string | null,
+  csvFileUrl?: string | null,
+  displayName?: string | null,
+  error?: string | null,
+  errorMetadata?: any | null,
+  id?: string | null,
+  mapping?: any | null,
+  progress?: number | null,
+  service?: string | null,
+  serviceMetadata?: any | null,
+  status?: string | null,
+  teamName?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

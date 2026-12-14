@@ -1,0 +1,237 @@
+---
+title: "Modal API: Volumes"
+sidebarTitle: "Volumes"
+description: "Modal API reference for Volumes: 6 `modal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Modal API reference](/plugins/modal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`volumes.create`
+
+Get a Volume by name, creating it if it does not exist. Volumes are persistent network file systems for sandboxes and functions (storage is billed).
+
+**Risk:** `write`
+
+```ts
+await corsair.modal.api.volumes.create({ name: 'data', version: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `name` | `string` | Yes | Volume name. |
+| `version` | `1 \| 2` | No | File system version for a new Volume (2 is the newer, faster one). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volumeId` | `string` | Yes | — |
+| `name` | `string` | No | — |
+
+
+
+---
+
+## delete
+
+`volumes.delete`
+
+Delete a Volume and all its files. Running Apps that mount it lose access. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.modal.api.volumes.delete({ name: 'data', allowMissing: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `name` | `string` | Yes | Volume name. |
+| `allowMissing` | `boolean` | No | Succeed even if the Volume does not exist. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`volumes.get`
+
+Look up a Volume by name and return its id. 404 if it does not exist.
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.volumes.get({ name: 'data' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `name` | `string` | Yes | Volume name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volumeId` | `string` | Yes | — |
+| `name` | `string` | No | — |
+
+
+
+---
+
+## list
+
+`volumes.list`
+
+List the Volumes in an environment, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.volumes.list({ environment: 'dev' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `limit` | `number` | No | Most items to return (1-1000, default 100). |
+| `createdBefore` | `number` | No | Cursor: only objects created before this Unix time (pass nextCreatedBefore from the previous page). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volumes` | `object[]` | Yes | — |
+| `nextCreatedBefore` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="volumes full type">
+
+```text
+{
+  volumeId: string,
+  name: string,
+  createdAt?: string,
+  createdBy?: string,
+  version?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFiles
+
+`volumes.listFiles`
+
+List files and directories in a Volume under a path.
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.volumes.listFiles({ name: 'data', path: '/', recursive: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `name` | `string` | Yes | Volume name. |
+| `path` | `string` | No | Directory inside the Volume. Defaults to "/". |
+| `recursive` | `boolean` | No | — |
+| `limit` | `number` | No | Most items to return (1-10000, default 1000). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[]` | Yes | — |
+| `truncated` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  path: string,
+  type: string,
+  size: number,
+  mtime?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeFile
+
+`volumes.removeFile`
+
+Delete a file, or with recursive a directory, from a Volume. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.modal.api.volumes.removeFile({ name: 'data', path: 'a.txt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `name` | `string` | Yes | Volume name. |
+| `path` | `string` | Yes | — |
+| `recursive` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+

@@ -1,0 +1,754 @@
+---
+title: "Fleetio API: Charging Entries"
+sidebarTitle: "Charging Entries"
+description: "Fleetio API reference for Charging Entries: 5 `fleetio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fleetio API reference](/plugins/fleetio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`chargingEntries.create`
+
+Creates a new Charging Entry.
+
+**Risk:** `write`
+
+```ts
+await corsair.fleetio.api.chargingEntries.create({ vehicle_id: 1, started_at: '2026-04-15T09:00:00-04:00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `additional_fees_cents` | `number` | No | The amount, in cents, of any fees applied to the Charging Entry. |
+| `approved_at` | `string` | No | The time a Charging Entry was approved. |
+| `approved_by_id` | `number` | No | The ID associated with the User who approved this Charging Entry. |
+| `custom_fields` | `object \| null` | No | *Full details on working with Custom Fields [here](/docs/overview/custom-fields). |
+| `discount_cents` | `number` | No | The amount, in cents, of any discounts applied to the Charging Entry, must be a negative number. |
+| `documents_attributes` | `object[]` | No | An array of one or more document objects to add to the record. Follow our [Attaching Documents and Images](/docs/overview/attaching-documents-and-images) guide to upload to our third party storage provider in order to obtain `file_url`. |
+| `duration_seconds` | `number` | No | The duration, in seconds, between the Charging Entry start and end events. If started_at and ended_at are provided, it will automatically calculate the duration_seconds using those attributes. |
+| `ended_at` | `string` | No | The date and time at which the Charging Entry ended. |
+| `geolocation` | `object \| null` | No | — |
+| `images_attributes` | `object[]` | No | An array of one or more image objects to add to the record. Follow our [Attaching Documents and Images](/docs/overview/attaching-documents-and-images) guide to upload to our third party storage provider in order to obtain `file_url`. |
+| `meter_entry_attributes` | `object` | No | Each Charging Entry can have an associated [Meter Entry](/docs/api/meter-entries) |
+| `personal` | `boolean` | No | Indicates whether this Charging Entry was for personal use. This field is `false` if not provided. |
+| `price_per_kwh_cents` | `number` | No | The unit price per kilowatt hour for the Charging Entry. |
+| `reference` | `string` | No | A reference number or identifier for this Charging Entry. This field is often used to store a receipt number or other unique identifier. |
+| `started_at` | `string` | Yes | We recommend using [ISO-8601](/docs/overview/date-formatting) formatted dates to avoid ambiguity. |
+| `status` | `in_progress \| target_reached \| ready_for_review \| manually_completed \| approved \| auto_approved \| unknown` | No | The status of the Charging Entry. This field is "manually_completed" if not provided. |
+| `total_amount_cents` | `number` | No | The total cost, in cents, of the Charging Entry. |
+| `total_kwh` | `number` | No | The total kilowatt hours of the Charging Entry. |
+| `vehicle_id` | `number` | Yes | — |
+| `vendor_id` | `number` | No | The Fleetio `id` of the [Vendor](/docs/api/vendors) associated with this Charging Entry. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="documents_attributes full type">
+
+```text
+{
+  name?: string,
+  file_url?: string,
+  file_mime_type?: string,
+  file_name?: string,
+  file_size?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="geolocation full type">
+
+```text
+{
+  gps_device?: string | null,
+  original_vendor?: string | null,
+  exception_distance_in_mi?: number | null,
+  exception_distance_in_km?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="images_attributes full type">
+
+```text
+{
+  name?: string,
+  file_url?: string,
+  file_mime_type?: string,
+  file_name?: string,
+  file_size?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="meter_entry_attributes full type">
+
+```text
+{
+  value?: number,
+  void?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  additional_fees_cents?: number | null | null,
+  approved_at?: string | null | null,
+  approved_by_id?: number | null | null,
+  cost_per_hr?: string | null | null,
+  cost_per_km?: string | null | null,
+  cost_per_mi?: string | null | null,
+  discount_cents?: number | null | null,
+  duration_seconds?: number | null,
+  ended_at?: string | null | null,
+  geolocation?: {
+    gps_device?: string | null | null,
+    original_vendor?: string | null | null,
+    exception_distance_in_mi?: number | null | null,
+    exception_distance_in_km?: number | null | null
+  } | null | null,
+  km_per_kwh?: string | null,
+  mi_per_kwh?: string | null,
+  personal?: boolean | null,
+  price_per_kwh_cents?: string | null | null,
+  reference?: string | null | null,
+  started_at?: string | null,
+  status?: string | null,
+  total_amount_cents?: number | null | null,
+  total_kwh?: string | null,
+  usage_in_hr?: string | null | null,
+  usage_in_km?: string | null | null,
+  usage_in_mi?: string | null | null,
+  vehicle_id?: number | null,
+  vendor_id?: number | null | null,
+  comments_count?: number | null,
+  documents_count?: number | null,
+  images_count?: number | null,
+  comments?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    commentable_type?: string | null,
+    commentable_id?: number | null,
+    user_id?: number | null,
+    title?: string | null,
+    comment?: string | null,
+    user_full_name?: string | null,
+    user_image_url?: string | null | null,
+    rich_content?: {
+    } | null | null,
+    html_content?: string | null | null,
+    with_mentions?: boolean | null
+  }[] | null,
+  documents?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    name?: string | null,
+    description?: string | null,
+    documentable_id?: number | null,
+    documentable_type?: string | null,
+    file_name?: string | null,
+    file_mime_type?: string | null,
+    file_size?: number | null,
+    file_url?: string | null,
+    full_file_url?: string | null
+  }[] | null,
+  images?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    imageable_id?: number | null,
+    imageable_type?: string | null,
+    file_name?: string | null,
+    file_mime_type?: string | null,
+    file_size?: number | null,
+    file_url?: string | null,
+    full_url?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`chargingEntries.delete`
+
+Delete a Charging Entry.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.fleetio.api.chargingEntries.delete({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`chargingEntries.get`
+
+Retrieve the details of an existing Charging Entry.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.chargingEntries.get({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  additional_fees_cents?: number | null | null,
+  approved_at?: string | null | null,
+  approved_by_id?: number | null | null,
+  cost_per_hr?: string | null | null,
+  cost_per_km?: string | null | null,
+  cost_per_mi?: string | null | null,
+  discount_cents?: number | null | null,
+  duration_seconds?: number | null,
+  ended_at?: string | null | null,
+  geolocation?: {
+    gps_device?: string | null | null,
+    original_vendor?: string | null | null,
+    exception_distance_in_mi?: number | null | null,
+    exception_distance_in_km?: number | null | null
+  } | null | null,
+  km_per_kwh?: string | null,
+  mi_per_kwh?: string | null,
+  personal?: boolean | null,
+  price_per_kwh_cents?: string | null | null,
+  reference?: string | null | null,
+  started_at?: string | null,
+  status?: string | null,
+  total_amount_cents?: number | null | null,
+  total_kwh?: string | null,
+  usage_in_hr?: string | null | null,
+  usage_in_km?: string | null | null,
+  usage_in_mi?: string | null | null,
+  vehicle_id?: number | null,
+  vendor_id?: number | null | null,
+  comments_count?: number | null,
+  documents_count?: number | null,
+  images_count?: number | null,
+  comments?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    commentable_type?: string | null,
+    commentable_id?: number | null,
+    user_id?: number | null,
+    title?: string | null,
+    comment?: string | null,
+    user_full_name?: string | null,
+    user_image_url?: string | null | null,
+    rich_content?: {
+    } | null | null,
+    html_content?: string | null | null,
+    with_mentions?: boolean | null
+  }[] | null,
+  documents?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    name?: string | null,
+    description?: string | null,
+    documentable_id?: number | null,
+    documentable_type?: string | null,
+    file_name?: string | null,
+    file_mime_type?: string | null,
+    file_size?: number | null,
+    file_url?: string | null,
+    full_file_url?: string | null
+  }[] | null,
+  images?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    imageable_id?: number | null,
+    imageable_type?: string | null,
+    file_name?: string | null,
+    file_mime_type?: string | null,
+    file_size?: number | null,
+    file_url?: string | null,
+    full_url?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`chargingEntries.list`
+
+Returns a list of Charging Entries belonging to your account. Pass next_cursor as start_cursor to continue paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.chargingEntries.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_cursor` | `string` | No | The start cursor for Keyset pagination. |
+| `per_page` | `number` | No | The number of records per page to return. |
+| `filter` | `object` | No | The fields, operations, and values to filter the records by. |
+| `sort` | `object` | No | The fields and direction to sort the results by. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  created_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  ended_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  started_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  vehicle_id?: {
+    eq: string
+  },
+  vendor_id?: {
+    eq: string
+  },
+  updated_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  created_at?: asc | desc,
+  ended_at?: asc | desc,
+  started_at?: asc | desc,
+  updated_at?: asc | desc,
+  id?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  start_cursor?: string | null | null,
+  next_cursor?: string | null | null,
+  per_page?: number | null,
+  estimated_remaining_count?: number | null,
+  filtered_by?: (
+    {
+      created_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      ended_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      started_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      updated_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      vehicle_id?: {
+        include?: string | string[] | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      vendor_id?: {
+        include?: string | string[] | null
+      } | {
+        eq?: string | null
+      } | null
+    }
+  )[] | null,
+  sorted_by?: (
+    {
+      created_at?: string | null
+    } | {
+      ended_at?: string | null
+    } | {
+      id?: string | null
+    } | {
+      started_at?: string | null
+    } | {
+      updated_at?: string | null
+    }
+  )[] | null,
+  records?: {
+    additional_fees_cents?: number | null | null,
+    approved_at?: string | null | null,
+    approved_by_id?: number | null | null,
+    cost_per_hr?: string | null | null,
+    cost_per_km?: string | null | null,
+    cost_per_mi?: string | null | null,
+    discount_cents?: number | null | null,
+    duration_seconds?: number | null,
+    ended_at?: string | null | null,
+    geolocation?: {
+      gps_device?: string | null | null,
+      original_vendor?: string | null | null,
+      exception_distance_in_mi?: number | null | null,
+      exception_distance_in_km?: number | null | null
+    } | null | null,
+    km_per_kwh?: string | null,
+    mi_per_kwh?: string | null,
+    personal?: boolean | null,
+    price_per_kwh_cents?: string | null | null,
+    reference?: string | null | null,
+    started_at?: string | null,
+    status?: string | null,
+    total_amount_cents?: number | null | null,
+    total_kwh?: string | null,
+    usage_in_hr?: string | null | null,
+    usage_in_km?: string | null | null,
+    usage_in_mi?: string | null | null,
+    vehicle_id?: number | null,
+    vendor_id?: number | null | null,
+    comments_count?: number | null,
+    documents_count?: number | null,
+    images_count?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`chargingEntries.update`
+
+Update a Charging Entry.
+
+**Risk:** `write`
+
+```ts
+await corsair.fleetio.api.chargingEntries.update({ id: '42', additional_fees_cents: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+| `additional_fees_cents` | `number` | No | The amount, in cents, of any fees applied to the Charging Entry. |
+| `approved_at` | `string` | No | The time a Charging Entry was approved. |
+| `approved_by_id` | `number` | No | The ID associated with the User who approved this Charging Entry. |
+| `custom_fields` | `object \| null` | No | *Full details on working with Custom Fields [here](/docs/overview/custom-fields). |
+| `discount_cents` | `number` | No | The amount, in cents, of any discounts applied to the Charging Entry, must be a negative number. |
+| `documents_attributes` | `object[]` | No | An array of one or more document objects to add to the record. Follow our [Attaching Documents and Images](/docs/overview/attaching-documents-and-images) guide to upload to our third party storage provider in order to obtain `file_url`. |
+| `duration_seconds` | `number` | No | The duration, in seconds, between the Charging Entry start and end events. If started_at and ended_at are provided, it will automatically calculate the duration_seconds using those attributes. |
+| `ended_at` | `string` | No | The date and time at which the Charging Entry ended. |
+| `geolocation` | `object \| null` | No | — |
+| `images_attributes` | `object[]` | No | An array of one or more image objects to add to the record. Follow our [Attaching Documents and Images](/docs/overview/attaching-documents-and-images) guide to upload to our third party storage provider in order to obtain `file_url`. |
+| `meter_entry_attributes` | `object` | No | Each Charging Entry can have an associated [Meter Entry](/docs/api/meter-entries) |
+| `personal` | `boolean` | No | Indicates whether this Charging Entry was for personal use. This field is `false` if not provided. |
+| `price_per_kwh_cents` | `number` | No | The unit price per kilowatt hour for the Charging Entry. |
+| `reference` | `string` | No | A reference number or identifier for this Charging Entry. This field is often used to store a receipt number or other unique identifier. |
+| `started_at` | `string` | No | We recommend using [ISO-8601](/docs/overview/date-formatting) formatted dates to avoid ambiguity. |
+| `status` | `in_progress \| target_reached \| ready_for_review \| manually_completed \| approved \| auto_approved \| unknown` | No | The status of the Charging Entry. This field is "manually_completed" if not provided. |
+| `total_amount_cents` | `number` | No | The total cost, in cents, of the Charging Entry. |
+| `total_kwh` | `number` | No | The total kilowatt hours of the Charging Entry. |
+| `vehicle_id` | `number` | No | — |
+| `vendor_id` | `number` | No | The Fleetio `id` of the [Vendor](/docs/api/vendors) associated with this Charging Entry. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="documents_attributes full type">
+
+```text
+{
+  name?: string,
+  file_url?: string,
+  file_mime_type?: string,
+  file_name?: string,
+  file_size?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="geolocation full type">
+
+```text
+{
+  gps_device?: string | null,
+  original_vendor?: string | null,
+  exception_distance_in_mi?: number | null,
+  exception_distance_in_km?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="images_attributes full type">
+
+```text
+{
+  name?: string,
+  file_url?: string,
+  file_mime_type?: string,
+  file_name?: string,
+  file_size?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="meter_entry_attributes full type">
+
+```text
+{
+  value?: number,
+  void?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  additional_fees_cents?: number | null | null,
+  approved_at?: string | null | null,
+  approved_by_id?: number | null | null,
+  cost_per_hr?: string | null | null,
+  cost_per_km?: string | null | null,
+  cost_per_mi?: string | null | null,
+  discount_cents?: number | null | null,
+  duration_seconds?: number | null,
+  ended_at?: string | null | null,
+  geolocation?: {
+    gps_device?: string | null | null,
+    original_vendor?: string | null | null,
+    exception_distance_in_mi?: number | null | null,
+    exception_distance_in_km?: number | null | null
+  } | null | null,
+  km_per_kwh?: string | null,
+  mi_per_kwh?: string | null,
+  personal?: boolean | null,
+  price_per_kwh_cents?: string | null | null,
+  reference?: string | null | null,
+  started_at?: string | null,
+  status?: string | null,
+  total_amount_cents?: number | null | null,
+  total_kwh?: string | null,
+  usage_in_hr?: string | null | null,
+  usage_in_km?: string | null | null,
+  usage_in_mi?: string | null | null,
+  vehicle_id?: number | null,
+  vendor_id?: number | null | null,
+  comments_count?: number | null,
+  documents_count?: number | null,
+  images_count?: number | null,
+  comments?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    commentable_type?: string | null,
+    commentable_id?: number | null,
+    user_id?: number | null,
+    title?: string | null,
+    comment?: string | null,
+    user_full_name?: string | null,
+    user_image_url?: string | null | null,
+    rich_content?: {
+    } | null | null,
+    html_content?: string | null | null,
+    with_mentions?: boolean | null
+  }[] | null,
+  documents?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    name?: string | null,
+    description?: string | null,
+    documentable_id?: number | null,
+    documentable_type?: string | null,
+    file_name?: string | null,
+    file_mime_type?: string | null,
+    file_size?: number | null,
+    file_url?: string | null,
+    full_file_url?: string | null
+  }[] | null,
+  images?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    imageable_id?: number | null,
+    imageable_type?: string | null,
+    file_name?: string | null,
+    file_mime_type?: string | null,
+    file_size?: number | null,
+    file_url?: string | null,
+    full_url?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

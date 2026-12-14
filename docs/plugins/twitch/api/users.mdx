@@ -1,0 +1,450 @@
+---
+title: "Twitch API: Users"
+sidebarTitle: "Users"
+description: "Twitch API reference for Users: 9 `twitch.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Twitch API reference](/plugins/twitch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## block
+
+`users.block`
+
+Block User through Twitch Helix. See Twitch's authorization rules for user:manage:blocked_users.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.users.block({ target_user_id: '141981764' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target_user_id` | `string` | Yes | — |
+| `source_context` | `chat \| whisper` | No | — |
+| `reason` | `harassment \| spam \| other` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+
+## getAuthorization
+
+`users.getAuthorization`
+
+Get Authorization By User through Twitch Helix.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.users.getAuthorization({
+	user_id: ['1001'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: string | null,
+  user_name?: string | null,
+  user_login?: string | null,
+  scopes?: string[] | null,
+  has_authorized?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBlockList
+
+`users.getBlockList`
+
+Get User Block List through Twitch Helix. See Twitch's authorization rules for user:read:blocked_users, user:manage:blocked_users.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.users.getBlockList({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `user_id` | `string[]` | No | — |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: string | null,
+  user_login?: string | null,
+  display_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`users.list`
+
+Get Users through Twitch Helix.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string[]` | No | — |
+| `login` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  login?: string | null,
+  display_name?: string | null,
+  type?: string | null,
+  broadcaster_type?: string | null,
+  description?: string | null,
+  profile_image_url?: string | null,
+  offline_image_url?: string | null,
+  view_count?: number | null,
+  email?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActiveExtensions
+
+`users.listActiveExtensions`
+
+Get User Active Extensions through Twitch Helix.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.users.listActiveExtensions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  panel?: {
+    active?: boolean | null,
+    id?: string | null,
+    version?: string | null,
+    name?: string | null
+  } | null,
+  overlay?: {
+    active?: boolean | null,
+    id?: string | null,
+    version?: string | null,
+    name?: string | null
+  } | null,
+  component?: {
+    active?: boolean | null,
+    id?: string | null,
+    version?: string | null,
+    name?: string | null,
+    x?: number | null,
+    y?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listExtensions
+
+`users.listExtensions`
+
+Get User Extensions through Twitch Helix. See Twitch's authorization rules for user:read:broadcast, user:edit:broadcast, channel:manage:extensions.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.users.listExtensions({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  version?: string | null,
+  name?: string | null,
+  can_activate?: boolean | null,
+  type?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unblock
+
+`users.unblock`
+
+Unblock User through Twitch Helix. See Twitch's authorization rules for user:manage:blocked_users.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.users.unblock({ target_user_id: '141981764' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target_user_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`users.update`
+
+Update User through Twitch Helix. See Twitch's authorization rules for user:edit.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.users.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  login?: string | null,
+  display_name?: string | null,
+  type?: string | null,
+  broadcaster_type?: string | null,
+  description?: string | null,
+  profile_image_url?: string | null,
+  offline_image_url?: string | null,
+  view_count?: number | null,
+  email?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateExtensions
+
+`users.updateExtensions`
+
+Update User Extensions through Twitch Helix. See Twitch's authorization rules for user:edit:broadcast, channel:manage:extensions.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.users.updateExtensions({
+	data: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  panel?: {
+    active?: boolean | null,
+    id?: string | null,
+    version?: string | null,
+    name?: string | null
+  } | null,
+  overlay?: {
+    active?: boolean | null,
+    id?: string | null,
+    version?: string | null,
+    name?: string | null
+  } | null,
+  component?: {
+    active?: boolean | null,
+    id?: string | null,
+    version?: string | null,
+    name?: string | null,
+    x?: number | null,
+    y?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

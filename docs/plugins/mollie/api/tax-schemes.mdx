@@ -1,0 +1,326 @@
+---
+title: "Mollie API: Tax Schemes"
+sidebarTitle: "Tax Schemes"
+description: "Mollie API reference for Tax Schemes: 5 `mollie.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mollie API reference](/plugins/mollie/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`taxSchemes.create`
+
+Beta: the specification may still change. Create a new tax scheme for your organization. A tax-scheme resource serves as a blueprint for defining a tax configuration applied to client fees. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
+
+**Risk:** `write`
+
+```ts
+await corsair.mollie.api.taxSchemes.create({
+	transactionFees: {
+		description: 'Exempt due to reverse charge.',
+		vat: { rate: '21' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
+| `transactionFees` | `object` | Yes | The VAT configuration for billable transaction fees. |
+
+<AccordionGroup>
+<Accordion title="transactionFees full type">
+
+```text
+{
+  description?: string | null,
+  vat: {
+    treatment?: standard | exempt,
+    rate: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a tax scheme object. Will always contain the string `tax-scheme` for this endpoint. |
+| `id` | `string \| null` | No | The identifier uniquely referring to this tax scheme. Mollie assigns this identifier at tax scheme creation time. |
+| `transactionFees` | `object \| null` | No | The VAT configuration for the `transactionFees` group of billable variants. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="transactionFees full type">
+
+```text
+{
+  description?: string | null | null,
+  vat?: {
+    treatment?: string | null,
+    rate?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`taxSchemes.delete`
+
+Beta: the specification may still change. Delete a tax scheme. A tax scheme that is currently attached to a client's billing configuration cannot be deleted — detach it first. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mollie.api.taxSchemes.delete({ taxSchemeId: 'taxs_y27tcqhafthxeHYn5g9BJ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taxSchemeId` | `string` | Yes | Provide the ID of the related tax scheme. |
+| `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mollie accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`taxSchemes.get`
+
+Beta: the specification may still change. Retrieve a single tax scheme by its ID. Needs an organization access token (`access_...`); an API key is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.taxSchemes.get({ taxSchemeId: 'taxs_y27tcqhafthxeHYn5g9BJ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taxSchemeId` | `string` | Yes | Provide the ID of the related tax scheme. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a tax scheme object. Will always contain the string `tax-scheme` for this endpoint. |
+| `id` | `string \| null` | No | The identifier uniquely referring to this tax scheme. Mollie assigns this identifier at tax scheme creation time. |
+| `transactionFees` | `object \| null` | No | The VAT configuration for the `transactionFees` group of billable variants. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="transactionFees full type">
+
+```text
+{
+  description?: string | null | null,
+  vat?: {
+    treatment?: string | null,
+    rate?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`taxSchemes.list`
+
+Beta: the specification may still change. Retrieve a paginated list of all tax schemes for your organization. If no tax schemes are available, the resulting array will be empty. Needs an organization access token (`access_...`); an API key is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.taxSchemes.list({ limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string \| null` | No | Provide an ID to start the result set from the item with the given ID and onwards. This allows you to paginate the result set. |
+| `limit` | `number \| null` | No | The maximum number of items to return. Defaults to 50 items. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of items in this result set. If more items are available, a `_links.next` URL will be present in the result as well. The maximum number of items per result set is controlled by the `limit` property provided in the request. The default limit is 50 items. |
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | Links to help navigate through the lists of items. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  taxSchemes?: {
+    resource?: string | null,
+    id?: string | null,
+    transactionFees?: {
+      description?: string | null | null,
+      vat?: {
+        treatment?: string | null,
+        rate?: string | null
+      } | null
+    } | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  previous?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  next?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`taxSchemes.update`
+
+Beta: the specification may still change. Replace the VAT configuration of a tax scheme. The full `transactionFees` object is required again — this endpoint does not merge partial updates into the existing configuration. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
+
+**Risk:** `write`
+
+```ts
+await corsair.mollie.api.taxSchemes.update({
+	taxSchemeId: 'taxs_y27tcqhafthxeHYn5g9BJ',
+	transactionFees: {
+		vat: { rate: '9' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taxSchemeId` | `string` | Yes | Provide the ID of the related tax scheme. |
+| `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
+| `transactionFees` | `object` | Yes | The VAT configuration for billable transaction fees. |
+
+<AccordionGroup>
+<Accordion title="transactionFees full type">
+
+```text
+{
+  description?: string | null,
+  vat: {
+    treatment?: standard | exempt,
+    rate: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mollie accepted the call; it answered with no body. |
+
+
+
+---
+

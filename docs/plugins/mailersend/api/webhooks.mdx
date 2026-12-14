@@ -1,0 +1,435 @@
+---
+title: "MailerSend API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "MailerSend API reference for Webhooks: 5 `mailersend.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MailerSend API reference](/plugins/mailersend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Create a webhook. Requires `url`, `name`, `events`, `domain_id` in the body; returns the record: `id`, `url`, `events`, `name`, `version`, `enabled` and more.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailersend.api.webhooks.create({
+	url: 'https://example.com/webhooks/mailersend',
+	name: 'corsair-plugin-test',
+	events: ['activity.sent', 'activity.delivered'],
+	domain_id: '7nxe3yjmeq28vp0k',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Limits: Max: `191`, unique. Can't point to a private or internal address. |
+| `name` | `string` | Yes | Limits: Max: `50` |
+| `events` | `string[]` | Yes | See Available events. |
+| `enabled` | `boolean` | No | — |
+| `editable` | `boolean` | No | — |
+| `version` | `number` | No | Default: `2`. Sending `1` returns a `422` validation error on `version`. Limits: 2 |
+| `domain_id` | `string` | Yes | Existing hashed domain ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `signing_secret_stored` | `boolean \| null` | No | True when MailerSend's answer carried the signing secret it generated and Corsair stored it on this tenant, where the webhook check reads it; the secret itself is never returned. False when no secret came back or it could not be stored: copy it from the MailerSend dashboard into `keys.set_webhook_signature`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  events?: string[] | null,
+  name?: string | null,
+  version?: number | null,
+  enabled?: boolean | null,
+  editable?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  domain?: {
+    id?: string | null,
+    name?: string | null,
+    dkim?: boolean | null,
+    spf?: boolean | null,
+    tracking?: boolean | null,
+    is_verified?: boolean | null,
+    is_cname_verified?: boolean | null,
+    is_dns_active?: boolean | null,
+    is_cname_active?: boolean | null,
+    is_tracking_allowed?: boolean | null,
+    has_not_queued_messages?: boolean | null,
+    not_queued_messages_count?: number | null,
+    domain_settings?: {
+      send_paused?: boolean | null,
+      track_clicks?: boolean | null,
+      track_opens?: boolean | null,
+      track_opens_pixel_on_top?: boolean | null,
+      track_unsubscribe?: boolean | null,
+      track_unsubscribe_html?: string | null,
+      track_unsubscribe_html_enabled?: boolean | null,
+      track_unsubscribe_plain?: string | null,
+      track_unsubscribe_plain_enabled?: boolean | null,
+      track_content?: boolean | null,
+      custom_tracking_enabled?: boolean | null,
+      custom_tracking_subdomain?: string | null,
+      return_path_subdomain?: string | null,
+      inbound_routing_enabled?: boolean | null,
+      inbound_routing_subdomain?: string | null,
+      precedence_bulk?: boolean | null,
+      ignore_duplicated_recipients?: boolean | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    totals?: any[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a webhook. Answers 204 with no body.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailersend.api.webhooks.delete({ webhook_id: '2351ndgwr4zqx8ko' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MailerSend accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Retrieve information about a single webhook.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.webhooks.get({ webhook_id: '2351ndgwr4zqx8ko' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  events?: string[] | null,
+  name?: string | null,
+  version?: number | null,
+  enabled?: boolean | null,
+  editable?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  domain?: {
+    id?: string | null,
+    name?: string | null,
+    dkim?: boolean | null,
+    spf?: boolean | null,
+    tracking?: boolean | null,
+    is_verified?: boolean | null,
+    is_cname_verified?: boolean | null,
+    is_dns_active?: boolean | null,
+    is_cname_active?: boolean | null,
+    is_tracking_allowed?: boolean | null,
+    has_not_queued_messages?: boolean | null,
+    not_queued_messages_count?: number | null,
+    domain_settings?: {
+      send_paused?: boolean | null,
+      track_clicks?: boolean | null,
+      track_opens?: boolean | null,
+      track_opens_pixel_on_top?: boolean | null,
+      track_unsubscribe?: boolean | null,
+      track_unsubscribe_html?: string | null,
+      track_unsubscribe_html_enabled?: boolean | null,
+      track_unsubscribe_plain?: string | null,
+      track_unsubscribe_plain_enabled?: boolean | null,
+      track_content?: boolean | null,
+      custom_tracking_enabled?: boolean | null,
+      custom_tracking_subdomain?: string | null,
+      return_path_subdomain?: string | null,
+      inbound_routing_enabled?: boolean | null,
+      inbound_routing_subdomain?: string | null,
+      precedence_bulk?: boolean | null,
+      ignore_duplicated_recipients?: boolean | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    totals?: any[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+Retrieve information about webhooks.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.webhooks.list({ domain_id: '7nxe3yjmeq28vp0k' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+| `limit` | `number` | No | Default: `25` Limits: Min: `10`, Max: `100` |
+| `page` | `number` | No | Limits: Min: `1` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  events?: string[] | null,
+  name?: string | null,
+  version?: number | null,
+  enabled?: boolean | null,
+  editable?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  domain?: {
+    id?: string | null,
+    name?: string | null,
+    dkim?: boolean | null,
+    spf?: boolean | null,
+    tracking?: boolean | null,
+    is_verified?: boolean | null,
+    is_cname_verified?: boolean | null,
+    is_dns_active?: boolean | null,
+    is_cname_active?: boolean | null,
+    is_tracking_allowed?: boolean | null,
+    has_not_queued_messages?: boolean | null,
+    not_queued_messages_count?: number | null,
+    domain_settings?: {
+      send_paused?: boolean | null,
+      track_clicks?: boolean | null,
+      track_opens?: boolean | null,
+      track_opens_pixel_on_top?: boolean | null,
+      track_unsubscribe?: boolean | null,
+      track_unsubscribe_html?: string | null,
+      track_unsubscribe_html_enabled?: boolean | null,
+      track_unsubscribe_plain?: string | null,
+      track_unsubscribe_plain_enabled?: boolean | null,
+      track_content?: boolean | null,
+      custom_tracking_enabled?: boolean | null,
+      custom_tracking_subdomain?: string | null,
+      return_path_subdomain?: string | null,
+      inbound_routing_enabled?: boolean | null,
+      inbound_routing_subdomain?: string | null,
+      precedence_bulk?: boolean | null,
+      ignore_duplicated_recipients?: boolean | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    totals?: any[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: any | null,
+  next?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  from?: number | null,
+  last_page?: number | null,
+  links?: {
+    url?: string | null,
+    label?: string | null,
+    page?: number | null,
+    active?: boolean | null
+  }[] | null,
+  path?: string | null,
+  per_page?: number | null,
+  to?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Update a webhook. Takes `url`, `name`, `events`, `enabled`, `version` in the body; returns the record: `id`, `url`, `events`, `name`, `version`, `enabled` and more.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailersend.api.webhooks.update({ webhook_id: '2351ndgwr4zqx8ko', name: 'corsair-plugin-test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | — |
+| `url` | `string` | No | Limits: Must resolve in DNS. Can't contain `(`, `)`, `[`, `]`, `<`, `>`, `{` or `}`. Can't point to a private or internal address. |
+| `name` | `string` | No | Limits: Max: `50`. Can't contain URLs, domain names, `(`, `)`, `[`, `]`, `<`, `>`, `{` or `}`. |
+| `events` | `string[]` | No | See Available events. |
+| `enabled` | `boolean` | No | — |
+| `version` | `number` | No | A version 2 webhook can't be changed back to version 1: sending `1` returns a `422` validation error on `version`. Limits: 1, 2 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `signing_secret_stored` | `boolean \| null` | No | True when MailerSend's answer carried the signing secret it generated and Corsair stored it on this tenant, where the webhook check reads it; the secret itself is never returned. False when no secret came back or it could not be stored: copy it from the MailerSend dashboard into `keys.set_webhook_signature`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  events?: string[] | null,
+  name?: string | null,
+  version?: number | null,
+  enabled?: boolean | null,
+  editable?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  domain?: {
+    id?: string | null,
+    name?: string | null,
+    dkim?: boolean | null,
+    spf?: boolean | null,
+    tracking?: boolean | null,
+    is_verified?: boolean | null,
+    is_cname_verified?: boolean | null,
+    is_dns_active?: boolean | null,
+    is_cname_active?: boolean | null,
+    is_tracking_allowed?: boolean | null,
+    has_not_queued_messages?: boolean | null,
+    not_queued_messages_count?: number | null,
+    domain_settings?: {
+      send_paused?: boolean | null,
+      track_clicks?: boolean | null,
+      track_opens?: boolean | null,
+      track_opens_pixel_on_top?: boolean | null,
+      track_unsubscribe?: boolean | null,
+      track_unsubscribe_html?: string | null,
+      track_unsubscribe_html_enabled?: boolean | null,
+      track_unsubscribe_plain?: string | null,
+      track_unsubscribe_plain_enabled?: boolean | null,
+      track_content?: boolean | null,
+      custom_tracking_enabled?: boolean | null,
+      custom_tracking_subdomain?: string | null,
+      return_path_subdomain?: string | null,
+      inbound_routing_enabled?: boolean | null,
+      inbound_routing_subdomain?: string | null,
+      precedence_bulk?: boolean | null,
+      ignore_duplicated_recipients?: boolean | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    totals?: any[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

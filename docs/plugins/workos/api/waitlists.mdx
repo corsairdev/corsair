@@ -1,0 +1,202 @@
+---
+title: "WorkOS API: Waitlists"
+sidebarTitle: "Waitlists"
+description: "WorkOS API reference for Waitlists: 4 `workos.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [WorkOS API reference](/plugins/workos/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## entries.create
+
+`waitlists.entries.create`
+
+Create a waitlist entry.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workos.api.waitlists.entries.create({ id: 'doc_8f2k1x9q', email: 'ada@checkout.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique ID of the waitlist, or the literal `default` for the environment's default waitlist. Use `default` when adding the first entry — the default waitlist is created automatically. |
+| `email` | `string` | Yes | The email address of the user joining the waitlist. |
+| `additional_fields` | `Record<string, string>` | No | Object containing additional key/value pairs collected with the waitlist entry. Supports up to 50 string pairs, with keys up to 40 characters and values up to 600 characters. Values are user-provided — treat them as untrusted input when rendering or exporting. |
+| `send_confirmation_email` | `boolean` | No | Whether to send the waitlist confirmation email to the user. Defaults to `false`. No email is sent when the waitlist confirmation email is disabled in the environment, even if `send_confirmation_email` is `true`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique ID of the waitlist entry. |
+| `email` | `string \| null` | No | The email address of the user on the waitlist. |
+| `state` | `string \| null` | No | The state of the waitlist entry. |
+| `approved_at` | `string \| null \| null` | No | The timestamp when the entry was approved, or null if not yet approved. |
+| `additional_fields` | `Record<string, string> \| null` | No | Additional fields submitted when the user joined the waitlist. Values are user-provided — treat them as untrusted input when rendering or exporting. |
+| `waitlist_id` | `string \| null \| null` | No | The unique ID of the waitlist the entry belongs to. |
+| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
+| `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
+| `object` | `string \| null` | No | Distinguishes the Waitlist Entry object. |
+
+
+
+---
+
+## entries.list
+
+`waitlists.entries.list`
+
+List waitlist entries.
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.waitlists.entries.list({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique ID of the waitlist, or the literal `default` for the environment's default waitlist. The default waitlist is created when its first entry is added, so read requests for `default` return a `404` until then. |
+| `before` | `string` | No | An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `before="obj_123"` to fetch a new batch of objects before `"obj_123"`. |
+| `after` | `string` | No | An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `after="obj_123"` to fetch a new batch of objects after `"obj_123"`. |
+| `limit` | `number` | No | Upper limit on the number of objects to return, between `1` and `100`. |
+| `order` | `normal \| desc \| asc` | No | — |
+| `state` | `pending \| approved \| denied` | No | Filter waitlist entries by their state. |
+| `email` | `string` | No | Filter waitlist entries by their exact email address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Indicates this is a list response. |
+| `list_metadata` | `object \| null` | No | Pagination cursors for navigating between pages of results. |
+| `data` | `object[] \| null` | No | The list of records for the current page. |
+
+<AccordionGroup>
+<Accordion title="list_metadata full type">
+
+```text
+{
+  before?: string | null | null,
+  after?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  state?: string | null,
+  approved_at?: string | null | null,
+  additional_fields?: Record<string, string> | null,
+  waitlist_id?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  object?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`waitlists.get`
+
+Get a waitlist (GET /user_management/waitlists/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.waitlists.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique ID of the waitlist, or the literal `default` for the environment's default waitlist. The default waitlist is created when its first entry is added, so read requests for `default` return a `404` until then. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the Waitlist object. |
+| `id` | `string \| null` | No | The unique ID of the Waitlist. |
+| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
+| `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
+
+
+
+---
+
+## list
+
+`waitlists.list`
+
+List waitlists (GET /user_management/waitlists).
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.waitlists.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Indicates this is a list response. |
+| `data` | `object[] \| null` | No | The list of records for the current page. |
+| `list_metadata` | `object \| null` | No | Pagination cursors for navigating between pages of results. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="list_metadata full type">
+
+```text
+{
+  before?: string | null | null,
+  after?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

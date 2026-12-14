@@ -1,0 +1,98 @@
+---
+title: "TikTok Ads API: Creative Fatigue"
+sidebarTitle: "Creative Fatigue"
+description: "TikTok Ads API reference for Creative Fatigue: 1 `tiktokads.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [TikTok Ads API reference](/plugins/tiktokads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`creativeFatigue.list`
+
+Use this endpoint to detect whether Creative Fatigue occurred for creatives within a specified time range in the past. To find out a detailed introduction of the Creative Fatigue Detection feature, see here. Important This endpoint has been completely revamped with an updated schema. Permission scope: Reporting &gt; Creative Fatigue Insight.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.creativeFatigue.list({
+	advertiser_id: '7012345678901234567',
+	adgroup_id: '1790123456789345',
+	filtering: { start_date: '2026-12-01', end_date: '2026-12-07' },
+	ad_material_ids: ['7012345678901230000'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `ad_id` | `string` | No | The ID of the ad that you want to get Creative Fatigue detection results for. |
+| `adgroup_id` | `string` | Yes | Ad group ID. To obtain ad group IDs, use /smart_plus/adgroup/get/. |
+| `ad_material_ids` | `string[]` | Yes | A list of ad material IDs for creatives to operate on. An ad material ID is an ad-specific material ID generated when a particular creative is used in an ad. This ID differs from the creative ID you receive when uploading the creative to your ad account’s Creative Library. Max size: 100. |
+| `filtering` | `object` | Yes | Filtering conditions. |
+| `page` | `number` | No | Current page number. Default value: 1. Value range: ≥ 1. |
+| `page_size` | `number` | No | Page size. Default value: 10. Value range: [1, 500]. |
+
+<AccordionGroup>
+<Accordion title="filtering full type">
+
+```text
+{
+  start_date: string,
+  end_date: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      adgroup_id?: any | null,
+      ad_id?: any | null,
+      date?: any | null,
+      metrics?: {
+        has_fatigue?: any | null,
+        fatigue_index?: any | null,
+        dnu?: any | null,
+        dnu_ratio?: any | null,
+        spend?: any | null,
+        cost_per_conversion?: any | null,
+        skan_cost_per_conversion?: any | null
+      } | null | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

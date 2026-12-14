@@ -1,0 +1,180 @@
+---
+title: "Teamleader Focus API: Plannable Items"
+sidebarTitle: "Plannable Items"
+description: "Teamleader Focus API reference for Plannable Items: 2 `teamleader.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Teamleader Focus API reference](/plugins/teamleader/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`plannableItems.get`
+
+Returns the info for a single plannable item, either by ID or source if the ID is unknown. Takes `id`, `source`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.plannableItems.get({ id: '018d79a1-2b99-7fbd-b323-500b01305371' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `source` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  id?: string,
+  type?: string & string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    source?: {
+      id?: string | null,
+      type?: string & string | null
+    } | null,
+    total_duration?: {
+      unit?: string | null,
+      value?: number | null
+    } | null,
+    planned_duration?: {
+      unit?: string | null,
+      value?: number | null
+    } | null,
+    unplanned_duration?: {
+      unit?: string | null,
+      value?: number | null
+    } | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`plannableItems.list`
+
+Lists all plannable items that match the optional filters provided. Takes `filter`, `page`, `sort`. Filters: `ids`, `types`, `term`, `start_date`, `end_date`, `project_ids`, `assignees`, `work_type_ids` and more. Paged with `page.size` (20 by default) and `page.number`. Sorts with `sort: [{ field, order }]`, field one of `id`, `end_date`, `total_duration`, order `asc` or `desc`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.plannableItems.list({
+	filter: {
+		ids: ['018d79a1-2b99-7fbd-b323-500b01305371'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | — |
+| `page` | `object` | No | — |
+| `sort` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  ids?: string[],
+  types?: (closingDay | dayOffType | meeting | task | call | externalEvent)[],
+  term?: string,
+  start_date?: string,
+  end_date?: string,
+  project_ids?: string[],
+  assignees?: {
+    type: string & (team | user),
+    id: string
+  }[],
+  work_type_ids?: string[],
+  completion_statuses?: (to_do | done)[],
+  planned_time_statuses?: (unplanned | partially_planned | fully_planned | overbooked)[]
+}
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  size?: number,
+  number?: number
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  field: string & (id | end_date | total_duration),
+  order?: (asc | desc)& any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    source?: {
+      id?: string | null,
+      type?: string & string | null
+    } | null,
+    total_duration?: {
+      unit?: string | null,
+      value?: number | null
+    } | null,
+    planned_duration?: {
+      unit?: string | null,
+      value?: number | null
+    } | null,
+    unplanned_duration?: {
+      unit?: string | null,
+      value?: number | null
+    } | null
+  }[] | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

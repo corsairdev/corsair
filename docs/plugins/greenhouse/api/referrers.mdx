@@ -1,0 +1,122 @@
+---
+title: "Greenhouse API: Referrers"
+sidebarTitle: "Referrers"
+description: "Greenhouse API reference for Referrers: 2 `greenhouse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`referrers.create`
+
+Creates an outside referrer who is not a Greenhouse user, or returns the existing one with the same name. The user must have permission to manage custom options. Requires harvest:referrers:create.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.referrers.create({ name: 'Engineering' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Display name of the referrer, e.g. an outside referrer who has no Greenhouse account. Matched case-insensitively against the organization's existing outside referrers (those not linked to a user, agency recruiter, or LinkedIn recruiter); when a match exists, that referrer is returned instead of creating a duplicate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `user_id` | `number \| null \| null` | No | Id of the Greenhouse user this referrer maps to, when the referrer is an internal employee. `null` for referrers that are not Greenhouse users (e.g. external agency recruiters, social-share visitors, LinkedIn referrers) and for referrers whose underlying user has since been removed. This is not the same id space as `applications.referrer_id` — applications point at this referrer's `id`, not at `user_id`. |
+| `name` | `string \| null` | No | Display name of the referrer as it appears on the candidate's application under "Source & referrer" (the "Who Gets Credit" label). For employee referrals this is typically the referring user's name; for non-user referrers it is the name captured at referral time. |
+
+
+
+---
+
+## list
+
+`referrers.list`
+
+Lists referrers, the people credited with referring candidates, including outside referrers who are not Greenhouse users. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:referrers:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.referrers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `user_ids` | `number[]` | No | Return only referrer records made by these Greenhouse user ids. The `user` here is the Greenhouse user who made the referral; the resulting `Referrer` record is a separate entity (with its own id) attributed to that user. |
+| `fields` | `(created_at \| id \| name \| updated_at \| user_id)[]` | No | Comma separated list of fields to return |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  user_id?: number | null | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

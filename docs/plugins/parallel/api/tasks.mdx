@@ -1,0 +1,725 @@
+---
+title: "Parallel API: Tasks"
+sidebarTitle: "Tasks"
+description: "Parallel API reference for Tasks: 8 `parallel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Parallel API reference](/plugins/parallel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addGroupRuns
+
+`tasks.addGroupRuns`
+
+Add runs to a task group
+
+**Risk:** `destructive`
+
+```ts
+await corsair.parallel.api.tasks.addGroupRuns({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskgroup_id` | `string` | Yes | — |
+| `refresh_status` | `boolean` | No | — |
+| `parallel_beta` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  default_task_spec?: {
+    output_schema: string | {
+      json_schema: Record<string, JsonValue>,
+      type?: json
+    } | {
+      type: auto
+    } | {
+      type?: text,
+      description?: string | null
+    },
+    input_schema?: string | {
+      json_schema: Record<string, JsonValue>,
+      type?: json
+    } | {
+      type: auto
+    } | {
+      type?: text,
+      description?: string | null
+    } | null
+  } | null,
+  inputs: {
+    processor: string,
+    input: string | Record<string, JsonValue>,
+    metadata?: Record<string, string | number | boolean> | null,
+    memory_scope_key?: string | null,
+    source_policy?: {
+      include_domains?: string[],
+      exclude_domains?: string[],
+      after_date?: string | null
+    } | null,
+    advanced_settings?: {
+      location?: string | null,
+      fetch_policy?: {
+        max_age_seconds?: number | null,
+        timeout_seconds?: number | null,
+        disable_cache_fallback?: boolean,
+        as_of?: null
+      } | null,
+      data_sources?: {
+        pay_per_use?: string[],
+        free?: string[],
+        excluded?: string[]
+      } | null
+    } | null,
+    task_spec?: {
+      output_schema: string | {
+        json_schema: Record<string, JsonValue>,
+        type?: json
+      } | {
+        type: auto
+      } | {
+        type?: text,
+        description?: string | null
+      },
+      input_schema?: string | {
+        json_schema: Record<string, JsonValue>,
+        type?: json
+      } | {
+        type: auto
+      } | {
+        type?: text,
+        description?: string | null
+      } | null
+    } | null,
+    previous_interaction_id?: string | null,
+    mcp_servers?: {
+      type?: url,
+      url: string,
+      name: string,
+      headers?: Record<string, string> | null,
+      allowed_tools?: string[] | null
+    }[] | null,
+    enable_events?: boolean | null,
+    webhook?: {
+      url: string,
+      event_types?: task_run.status[]
+    } | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object` | Yes | — |
+| `run_ids` | `string[]` | Yes | — |
+| `run_cursor` | `string \| null` | Yes | — |
+| `event_cursor` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  num_task_runs: number,
+  task_run_status_counts: Record<string, number>,
+  is_active: boolean,
+  status_message: string | null,
+  modified_at: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createGroup
+
+`tasks.createGroup`
+
+Create a task group
+
+**Risk:** `write`
+
+```ts
+await corsair.parallel.api.tasks.createGroup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, string \| number \| boolean> \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskgroup_id` | `string` | Yes | — |
+| `status` | `object` | Yes | — |
+| `created_at` | `string \| null` | Yes | — |
+| `metadata` | `Record<string, string \| number \| boolean> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  num_task_runs: number,
+  task_run_status_counts: Record<string, number>,
+  is_active: boolean,
+  status_message: string | null,
+  modified_at: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createRun
+
+`tasks.createRun`
+
+Create a task run
+
+**Risk:** `destructive`
+
+```ts
+await corsair.parallel.api.tasks.createRun({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `parallel_beta` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  processor: string,
+  input: string | Record<string, JsonValue>,
+  metadata?: Record<string, string | number | boolean> | null,
+  memory_scope_key?: string | null,
+  source_policy?: {
+    include_domains?: string[],
+    exclude_domains?: string[],
+    after_date?: string | null
+  } | null,
+  advanced_settings?: {
+    location?: string | null,
+    fetch_policy?: {
+      max_age_seconds?: number | null,
+      timeout_seconds?: number | null,
+      disable_cache_fallback?: boolean,
+      as_of?: null
+    } | null,
+    data_sources?: {
+      pay_per_use?: string[],
+      free?: string[],
+      excluded?: string[]
+    } | null
+  } | null,
+  task_spec?: {
+    output_schema: string | {
+      json_schema: Record<string, JsonValue>,
+      type?: json
+    } | {
+      type: auto
+    } | {
+      type?: text,
+      description?: string | null
+    },
+    input_schema?: string | {
+      json_schema: Record<string, JsonValue>,
+      type?: json
+    } | {
+      type: auto
+    } | {
+      type?: text,
+      description?: string | null
+    } | null
+  } | null,
+  previous_interaction_id?: string | null,
+  mcp_servers?: {
+    type?: url,
+    url: string,
+    name: string,
+    headers?: Record<string, string> | null,
+    allowed_tools?: string[] | null
+  }[] | null,
+  enable_events?: boolean | null,
+  webhook?: {
+    url: string,
+    event_types?: task_run.status[]
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string` | Yes | — |
+| `interaction_id` | `string` | Yes | — |
+| `status` | `queued \| action_required \| running \| completed \| failed \| cancelling \| cancelled \| string` | Yes | — |
+| `is_active` | `boolean` | Yes | — |
+| `processor` | `string` | Yes | — |
+| `created_at` | `string \| null` | Yes | — |
+| `modified_at` | `string \| null` | Yes | — |
+| `warnings` | `object[] \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `metadata` | `Record<string, string \| number \| boolean> \| null` | No | — |
+| `taskgroup_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="warnings full type">
+
+```text
+{
+  type: string,
+  message: string,
+  detail?: Record<string, any> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  ref_id: string,
+  message: string,
+  detail?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGroup
+
+`tasks.getGroup`
+
+Get a task group
+
+**Risk:** `read`
+
+```ts
+await corsair.parallel.api.tasks.getGroup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskgroup_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskgroup_id` | `string` | Yes | — |
+| `status` | `object` | Yes | — |
+| `created_at` | `string \| null` | Yes | — |
+| `metadata` | `Record<string, string \| number \| boolean> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  num_task_runs: number,
+  task_run_status_counts: Record<string, number>,
+  is_active: boolean,
+  status_message: string | null,
+  modified_at: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGroupRun
+
+`tasks.getGroupRun`
+
+Get a run in a task group
+
+**Risk:** `read`
+
+```ts
+await corsair.parallel.api.tasks.getGroupRun({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskgroup_id` | `string` | Yes | — |
+| `run_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string` | Yes | — |
+| `interaction_id` | `string` | Yes | — |
+| `status` | `queued \| action_required \| running \| completed \| failed \| cancelling \| cancelled \| string` | Yes | — |
+| `is_active` | `boolean` | Yes | — |
+| `processor` | `string` | Yes | — |
+| `created_at` | `string \| null` | Yes | — |
+| `modified_at` | `string \| null` | Yes | — |
+| `warnings` | `object[] \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `metadata` | `Record<string, string \| number \| boolean> \| null` | No | — |
+| `taskgroup_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="warnings full type">
+
+```text
+{
+  type: string,
+  message: string,
+  detail?: Record<string, any> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  ref_id: string,
+  message: string,
+  detail?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getResult
+
+`tasks.getResult`
+
+Get task run result
+
+**Risk:** `read`
+
+```ts
+await corsair.parallel.api.tasks.getResult({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string` | Yes | — |
+| `timeout` | `number` | No | — |
+| `parallel_beta` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run` | `object` | Yes | — |
+| `output` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="run full type">
+
+```text
+{
+  run_id: string,
+  interaction_id: string,
+  status: queued | action_required | running | completed | failed | cancelling | cancelled | string,
+  is_active: boolean,
+  processor: string,
+  created_at: string | null,
+  modified_at: string | null,
+  warnings?: {
+    type: string,
+    message: string,
+    detail?: Record<string, any> | null
+  }[] | null,
+  error?: {
+    ref_id: string,
+    message: string,
+    detail?: Record<string, JsonValue> | null
+  } | null,
+  metadata?: Record<string, string | number | boolean> | null,
+  taskgroup_id?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="output full type">
+
+```text
+{
+  type: text,
+  basis: {
+    field: string,
+    reasoning: string,
+    confidence?: string | null,
+    citations?: {
+      url: string,
+      title?: string | null,
+      excerpts?: string[] | null
+    }[]
+  }[],
+  content: string,
+  mcp_tool_calls?: JsonValue[] | null
+} | {
+  type: json,
+  basis: {
+    field: string,
+    reasoning: string,
+    confidence?: string | null,
+    citations?: {
+      url: string,
+      title?: string | null,
+      excerpts?: string[] | null
+    }[]
+  }[],
+  content: Record<string, JsonValue>,
+  output_schema?: Record<string, JsonValue> | null,
+  mcp_tool_calls?: JsonValue[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRun
+
+`tasks.getRun`
+
+Get a task run
+
+**Risk:** `read`
+
+```ts
+await corsair.parallel.api.tasks.getRun({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string` | Yes | — |
+| `interaction_id` | `string` | Yes | — |
+| `status` | `queued \| action_required \| running \| completed \| failed \| cancelling \| cancelled \| string` | Yes | — |
+| `is_active` | `boolean` | Yes | — |
+| `processor` | `string` | Yes | — |
+| `created_at` | `string \| null` | Yes | — |
+| `modified_at` | `string \| null` | Yes | — |
+| `warnings` | `object[] \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `metadata` | `Record<string, string \| number \| boolean> \| null` | No | — |
+| `taskgroup_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="warnings full type">
+
+```text
+{
+  type: string,
+  message: string,
+  detail?: Record<string, any> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  ref_id: string,
+  message: string,
+  detail?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRunInput
+
+`tasks.getRunInput`
+
+Get task run input
+
+**Risk:** `read`
+
+```ts
+await corsair.parallel.api.tasks.getRunInput({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processor` | `string` | Yes | — |
+| `input` | `string \| Record<string, JsonValue>` | Yes | — |
+| `metadata` | `Record<string, string \| number \| boolean> \| null` | No | — |
+| `memory_scope_key` | `string \| null` | No | — |
+| `source_policy` | `object \| null` | No | — |
+| `advanced_settings` | `object \| null` | No | — |
+| `task_spec` | `object \| null` | No | — |
+| `previous_interaction_id` | `string \| null` | No | — |
+| `mcp_servers` | `object[] \| null` | No | — |
+| `enable_events` | `boolean \| null` | No | — |
+| `webhook` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="source_policy full type">
+
+```text
+{
+  include_domains?: string[],
+  exclude_domains?: string[],
+  after_date?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="advanced_settings full type">
+
+```text
+{
+  location?: string | null,
+  fetch_policy?: {
+    max_age_seconds?: number | null,
+    timeout_seconds?: number | null,
+    disable_cache_fallback?: boolean,
+    as_of?: null
+  } | null,
+  data_sources?: {
+    pay_per_use?: string[],
+    free?: string[],
+    excluded?: string[]
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="task_spec full type">
+
+```text
+{
+  output_schema: string | {
+    json_schema: Record<string, JsonValue>,
+    type?: json
+  } | {
+    type: auto
+  } | {
+    type?: text,
+    description?: string | null
+  },
+  input_schema?: string | {
+    json_schema: Record<string, JsonValue>,
+    type?: json
+  } | {
+    type: auto
+  } | {
+    type?: text,
+    description?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mcp_servers full type">
+
+```text
+{
+  type?: url,
+  url: string,
+  name: string,
+  headers?: Record<string, string> | null,
+  allowed_tools?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="webhook full type">
+
+```text
+{
+  url: string,
+  event_types?: task_run.status[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

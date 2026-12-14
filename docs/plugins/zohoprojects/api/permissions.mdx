@@ -1,0 +1,436 @@
+---
+title: "Zoho Projects API: Permissions"
+sidebarTitle: "Permissions"
+description: "Zoho Projects API reference for Permissions: 9 `zohoprojects.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Projects API reference](/plugins/zohoprojects/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getFields
+
+`permissions.getFields`
+
+Retrieve field permission details of a profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.permissions.getFields({
+	portal_id: '123456789',
+	profile_id: '123456789',
+	access_fields: 'fields',
+	modules: 'Contacts',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `profile_id` | `string` | Yes | Identifier of a profile. Obtained from the [Get Profiles API](profiles#profiles-get_all_portal_profiles) - the "id" field in the response corresponds to profile_id. |
+| `access_fields` | `fields \| bugfields \| flp` | Yes | Category of field level permissions to retrieve or change. Use "fields" for task and general module fields, "bugfields" for issue fields, and "flp" for the field level permission summary. The "modules" query parameter is required for "fields" and "bugfields", and optional for "flp". |
+| `modules` | `string` | Yes | Enter the module name. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  module?: string | null,
+  api_name?: string | null,
+  module_display_name?: string | null,
+  field_id?: string | null,
+  actions?: any[] | null,
+  is_hidden?: boolean | null,
+  module_id?: string | null,
+  key_ref?: string | null,
+  display_name?: string | null,
+  field_category?: string | null,
+  field_type?: string | null,
+  module_type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getRecords
+
+`permissions.getRecords`
+
+Retrieve module permission details of a profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.permissions.getRecords({ portal_id: '123456789', profile_id: '123456789', access_records: 'records' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `profile_id` | `string` | Yes | Identifier of a profile. Obtained from the [Get Profiles API](profiles#profiles-get_all_portal_profiles) - the "id" field in the response corresponds to profile_id. |
+| `access_records` | `records \| others \| portal \| settings \| integrations \| globalreport \| projectreport \| custom \| project \| task \| timelog \| milestone \| issue \| dashboard \| any` | Yes | Category of module permissions to retrieve or change. Use "any" for every category, "records" for record level modules, or a single module name such as "task", "issue", "timelog", "milestone" or "dashboard". |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  module?: string | null,
+  actions?: any[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## grantAccessForAProfile
+
+`permissions.grantAccessForAProfile`
+
+Grant module permission for a profile.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.permissions.grantAccessForAProfile({ portal_id: '123456789', profile_id: '123456789', access_records: 'records' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `profile_id` | `string` | Yes | Identifier of a profile. Obtained from the [Get Profiles API](profiles#profiles-get_all_portal_profiles) - the "id" field in the response corresponds to profile_id. |
+| `access_records` | `records \| others \| portal \| settings \| integrations \| globalreport \| projectreport \| custom \| project \| task \| timelog \| milestone \| issue \| dashboard \| any` | Yes | Category of module permissions to retrieve or change. Use "any" for every category, "records" for record level modules, or a single module name such as "task", "issue", "timelog", "milestone" or "dashboard". |
+| `body` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  module: string,
+  actions: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## grantFieldAccessForAProfile
+
+`permissions.grantFieldAccessForAProfile`
+
+Grant module field permission for a profile.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.permissions.grantFieldAccessForAProfile({ portal_id: '123456789', profile_id: '123456789', access_fields: 'fields' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `profile_id` | `string` | Yes | Identifier of a profile. Obtained from the [Get Profiles API](profiles#profiles-get_all_portal_profiles) - the "id" field in the response corresponds to profile_id. |
+| `access_fields` | `fields \| bugfields \| flp` | Yes | Category of field level permissions to retrieve or change. Use "fields" for task and general module fields, "bugfields" for issue fields, and "flp" for the field level permission summary. The "modules" query parameter is required for "fields" and "bugfields", and optional for "flp". |
+| `body` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  module: string,
+  actions: string[],
+  field_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`permissions.list`
+
+Get permissions on a module for many Profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.permissions.list({ portal_id: '123456789', cm_access_records: 'custom', profile_ids: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `cm_access_records` | `custom \| fields` | Yes | Category of custom module permissions to retrieve. Use "custom" for module level actions and "fields" for field level permissions. |
+| `profile_ids` | `string` | Yes | IDs of the profiles to fetch. You can obtain it from the [Get Profiles API](profiles#profiles-get_all_portal_profiles) (the "id" field in the response). |
+
+
+
+**Output:** `any`
+
+
+---
+
+## listFields
+
+`permissions.listFields`
+
+Retrieve field permission details of multiple profiles.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.permissions.listFields({
+	portal_id: '123456789',
+	access_fields: 'fields',
+	profile_ids: '3888833000000114027',
+	modules: 'Contacts',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `access_fields` | `fields \| bugfields \| flp` | Yes | Category of field level permissions to retrieve or change. Use "fields" for task and general module fields, "bugfields" for issue fields, and "flp" for the field level permission summary. The "modules" query parameter is required for "fields" and "bugfields", and optional for "flp". |
+| `profile_ids` | `string` | Yes | Enter the profile IDs. You can obtain it from the [Get Profiles API](profiles#profiles-get_all_portal_profiles) (the "id" field in the response). |
+| `modules` | `string` | Yes | Enter the module name. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  module?: string | null,
+  api_name?: string | null,
+  module_display_name?: string | null,
+  field_id?: string | null,
+  actions?: string[] | null,
+  is_hidden?: boolean | null,
+  module_id?: string | null,
+  key_ref?: string | null,
+  display_name?: string | null,
+  field_category?: string | null,
+  field_type?: string | null,
+  module_type?: string | null
+}[]>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRecords
+
+`permissions.listRecords`
+
+Retrieve module permission details of multiple profiles.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.permissions.listRecords({ portal_id: '123456789', access_records: 'records', profile_ids: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `access_records` | `records \| others \| portal \| settings \| integrations \| globalreport \| projectreport \| custom \| project \| task \| timelog \| milestone \| issue \| dashboard \| any` | Yes | Category of module permissions to retrieve or change. Use "any" for every category, "records" for record level modules, or a single module name such as "task", "issue", "timelog", "milestone" or "dashboard". |
+| `profile_ids` | `string` | Yes | Enter the profile IDs. You can obtain it from the [Get Profiles API](profiles#profiles-get_all_portal_profiles) (the "id" field in the response). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="number full type">
+
+```text
+{
+  module?: string | null,
+  actions?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revokeAccessForAProfile
+
+`permissions.revokeAccessForAProfile`
+
+Remove module permissions for a profile.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohoprojects.api.permissions.revokeAccessForAProfile({ portal_id: '123456789', profile_id: '123456789', access_records: 'records' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `profile_id` | `string` | Yes | Identifier of a profile. Obtained from the [Get Profiles API](profiles#profiles-get_all_portal_profiles) - the "id" field in the response corresponds to profile_id. |
+| `access_records` | `records \| others \| portal \| settings \| integrations \| globalreport \| projectreport \| custom \| project \| task \| timelog \| milestone \| issue \| dashboard \| any` | Yes | Category of module permissions to retrieve or change. Use "any" for every category, "records" for record level modules, or a single module name such as "task", "issue", "timelog", "milestone" or "dashboard". |
+| `body` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  module: string,
+  actions: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## revokeFieldAccessForAProfile
+
+`permissions.revokeFieldAccessForAProfile`
+
+Remove module field permission for a profile.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohoprojects.api.permissions.revokeFieldAccessForAProfile({ portal_id: '123456789', profile_id: '123456789', access_fields: 'fields' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `profile_id` | `string` | Yes | Identifier of a profile. Obtained from the [Get Profiles API](profiles#profiles-get_all_portal_profiles) - the "id" field in the response corresponds to profile_id. |
+| `access_fields` | `fields \| bugfields \| flp` | Yes | Category of field level permissions to retrieve or change. Use "fields" for task and general module fields, "bugfields" for issue fields, and "flp" for the field level permission summary. The "modules" query parameter is required for "fields" and "bugfields", and optional for "flp". |
+| `body` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  module: string,
+  actions: string[],
+  field_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

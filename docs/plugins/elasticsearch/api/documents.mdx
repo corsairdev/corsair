@@ -1,0 +1,2045 @@
+---
+title: "Elasticsearch API: Documents"
+sidebarTitle: "Documents"
+description: "Elasticsearch API reference for Documents: 17 `elasticsearch.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Elasticsearch API reference](/plugins/elasticsearch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulk
+
+`documents.bulk`
+
+Bulk index or delete documents.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticsearch.api.documents.bulk({ body: '{"index":{"_index":"checkout-events","_id":"checkout-17"}}\n{"service":"checkout","status":"queued"}\n' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_source_on_error` | `boolean` | No | True or false if to include the document source in the error message in case of parsing errors. |
+| `list_executed_pipelines` | `boolean` | No | If `true`, the response will include the ingest pipelines that were run for each index or create. |
+| `pipeline` | `string` | No | The pipeline identifier to use to preprocess incoming documents. If the index has a default ingest pipeline specified, setting the value to `_none` turns off the default ingest pipeline for this request. If a final pipeline is configured, it will always run regardless of the value of this parameter. |
+| `refresh` | `true \| false \| wait_for` | No | If `true`, Elasticsearch refreshes the affected shards to make this operation visible to search. If `wait_for`, wait for a refresh to make this operation visible to search. If `false`, do nothing with refreshes. Valid values: `true`, `false`, `wait_for`. |
+| `routing` | `string \| string[]` | No | — |
+| `_source` | `boolean \| string \| string[]` | No | — |
+| `_source_excludes` | `string \| string[]` | No | — |
+| `_source_includes` | `string \| string[]` | No | — |
+| `timeout` | `string \| -1 \| 0` | No | The period each action waits for the following operations: automatic index creation, dynamic mapping updates, and waiting for active shards. The default is `1m` (one minute), which guarantees Elasticsearch waits for at least the timeout before failing. The actual wait time could be longer, particularly when multiple waits occur. |
+| `wait_for_active_shards` | `number \| all \| index-setting` | No | The number of shard copies that must be active before proceeding with the operation. Set to `all` or any positive integer up to the total number of shards in the index (`number_of_replicas+1`). The default is `1`, which waits for each primary shard to be active. |
+| `require_alias` | `boolean` | No | If `true`, the request's actions must target an index alias. |
+| `require_data_stream` | `boolean` | No | If `true`, the request's actions must target a data stream (existing or to be created). |
+| `body` | `string` | Yes | Operation and source lines in NDJSON format, terminated by a final newline. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `boolean \| null` | No | If `true`, one or more of the operations in the bulk request did not complete successfully. |
+| `items` | `object[] \| null` | No | The result of each operation in the bulk request, in the order they were submitted. |
+| `took` | `number \| null` | No | The length of time, in milliseconds, it took to process the bulk request. |
+| `ingest_took` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+Record<string, {
+  _id?: string | string | null | null,
+  _index?: string | null,
+  status?: number | null,
+  failure_store?: string | null,
+  error?: {
+    type?: string | null,
+    reason?: string | string | null | null,
+    stack_trace?: string | null,
+    caused_by?: {
+      type?: string | null,
+      reason?: string | string | null | null,
+      stack_trace?: string | null,
+      caused_by?: (recursive) | null,
+      root_cause?: (recursive)[] | null,
+      suppressed?: (recursive)[] | null
+    } | null,
+    root_cause?: {
+      type?: string | null,
+      reason?: string | string | null | null,
+      stack_trace?: string | null,
+      caused_by?: (recursive) | null,
+      root_cause?: (recursive)[] | null,
+      suppressed?: (recursive)[] | null
+    }[] | null,
+    suppressed?: {
+      type?: string | null,
+      reason?: string | string | null | null,
+      stack_trace?: string | null,
+      caused_by?: (recursive) | null,
+      root_cause?: (recursive)[] | null,
+      suppressed?: (recursive)[] | null
+    }[] | null
+  } | null,
+  _primary_term?: number | null,
+  result?: string | null,
+  _seq_no?: number | null,
+  _shards?: {
+    failed?: number | null,
+    successful?: number | null,
+    total?: number | null,
+    failures?: {
+      index?: string | null,
+      node?: string | null,
+      reason?: {
+        type?: string | null,
+        reason?: string | string | null | null,
+        stack_trace?: string | null,
+        caused_by?: (recursive) | null,
+        root_cause?: (recursive)[] | null,
+        suppressed?: (recursive)[] | null
+      } | null,
+      shard?: number | null,
+      status?: string | null,
+      primary?: boolean | null
+    }[] | null,
+    skipped?: number | null
+  } | null,
+  _version?: number | null,
+  forced_refresh?: boolean | null,
+  get?: {
+    fields?: Record<string, {
+    }> | null,
+    found?: boolean | null,
+    _seq_no?: number | null,
+    _primary_term?: number | null,
+    _routing?: string | string[] | null,
+    _source?: Record<string, {
+    }> | null
+  } | null
+}>[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## byQueryRethrottle.delete
+
+`documents.byQueryRethrottle.delete`
+
+Throttle a delete by query operation.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.documents.byQueryRethrottle.delete({ task_id: 'oT-SB43nQgmge6zPwi6KYw:285', requests_per_second: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | — |
+| `requests_per_second` | `number` | Yes | The maximum number of documents to delete per second, across the entire delete-by-query operation (including slices). It can be either `-1` to turn off throttling or any decimal number like `1.7` or `12` to throttle to that level. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node_failures` | `object[] \| null` | No | — |
+| `task_failures` | `object[] \| null` | No | — |
+| `nodes` | `object \| null` | No | Task information grouped by node, if `group_by` was set to `node` (the default). |
+| `tasks` | `object[] \| object \| null` | No | Either a flat list of tasks if `group_by` was set to `none`, or grouped by parents if `group_by` was set to `parents`. |
+
+<AccordionGroup>
+<Accordion title="node_failures full type">
+
+```text
+{
+  type?: string | null,
+  reason?: string | string | null | null,
+  stack_trace?: string | null,
+  caused_by?: (recursive) | null,
+  root_cause?: (recursive)[] | null,
+  suppressed?: (recursive)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="task_failures full type">
+
+```text
+{
+  task_id?: number | null,
+  node_id?: string | null,
+  status?: string | null,
+  reason?: {
+    type?: string | null,
+    reason?: string | string | null | null,
+    stack_trace?: string | null,
+    caused_by?: (recursive) | null,
+    root_cause?: (recursive)[] | null,
+    suppressed?: (recursive)[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="nodes full type">
+
+```text
+Record<string, {
+  name?: string | null,
+  transport_address?: string | null,
+  host?: string | null,
+  ip?: string | null,
+  roles?: string[] | null,
+  attributes?: Record<string, string> | null,
+  tasks?: Record<string, {
+    action?: string | null,
+    cancelled?: boolean | null,
+    cancellable?: boolean | null,
+    description?: string | null,
+    headers?: Record<string, string> | null,
+    id?: number | null,
+    node?: string | null,
+    running_time?: string | string | string | null,
+    running_time_in_nanos?: number | null,
+    start_time_in_millis?: number | null,
+    status?: {
+    } | null,
+    type?: string | null,
+    parent_task_id?: string | null,
+    original_task_id?: string | null,
+    original_start_time_in_millis?: number | null,
+    original_start_time?: string | null
+  }> | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="tasks full type">
+
+```text
+{
+  action?: string | null,
+  cancelled?: boolean | null,
+  cancellable?: boolean | null,
+  description?: string | null,
+  headers?: Record<string, string> | null,
+  id?: number | null,
+  node?: string | null,
+  running_time?: string | string | string | null,
+  running_time_in_nanos?: number | null,
+  start_time_in_millis?: number | null,
+  status?: {
+  } | null,
+  type?: string | null,
+  parent_task_id?: string | null,
+  original_task_id?: string | null,
+  original_start_time_in_millis?: number | null,
+  original_start_time?: string | null
+}[] | Record<string, {
+  action?: string | null,
+  cancelled?: boolean | null,
+  cancellable?: boolean | null,
+  description?: string | null,
+  headers?: Record<string, string> | null,
+  id?: number | null,
+  node?: string | null,
+  running_time?: string | string | string | null,
+  running_time_in_nanos?: number | null,
+  start_time_in_millis?: number | null,
+  status?: {
+  } | null,
+  type?: string | null,
+  parent_task_id?: string | null,
+  original_task_id?: string | null,
+  original_start_time_in_millis?: number | null,
+  original_start_time?: string | null
+}& {
+  children?: {
+    action?: string | null,
+    cancelled?: boolean | null,
+    cancellable?: boolean | null,
+    description?: string | null,
+    headers?: Record<string, string> | null,
+    id?: number | null,
+    node?: string | null,
+    running_time?: string | string | string | null,
+    running_time_in_nanos?: number | null,
+    start_time_in_millis?: number | null,
+    status?: {
+    } | null,
+    type?: string | null,
+    parent_task_id?: string | null,
+    original_task_id?: string | null,
+    original_start_time_in_millis?: number | null,
+    original_start_time?: string | null
+  }[] | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## byQueryRethrottle.update
+
+`documents.byQueryRethrottle.update`
+
+Throttle an update by query operation.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.documents.byQueryRethrottle.update({ task_id: 'oT-SB43nQgmge6zPwi6KYw:285', requests_per_second: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | — |
+| `requests_per_second` | `number` | Yes | The maximum number of documents to update per second, across the entire update_by_query operation (including slices). It can be either `-1` to turn off throttling or any decimal number like `1.7` or `12` to throttle to that level. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+Record<string, {
+  attributes?: Record<string, string> | null,
+  host?: string | null,
+  ip?: string | null,
+  name?: string | null,
+  roles?: string[] | null,
+  transport_address?: string | null
+}& {
+  tasks?: Record<string, {
+    action?: string | null,
+    cancelled?: boolean | null,
+    cancellable?: boolean | null,
+    description?: string | null,
+    headers?: Record<string, string> | null,
+    id?: number | null,
+    node?: string | null,
+    running_time?: string | string | string | null,
+    running_time_in_nanos?: number | null,
+    start_time_in_millis?: number | null,
+    status?: {
+    } | null,
+    type?: string | null,
+    parent_task_id?: string | null,
+    original_task_id?: string | null,
+    original_start_time_in_millis?: number | null,
+    original_start_time?: string | null
+  }> | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`documents.create`
+
+Create or update a document in an index.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.documents.create({
+	index: 'checkout-events',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string` | Yes | — |
+| `if_primary_term` | `number` | No | Only perform the operation if the document has this primary term. |
+| `if_seq_no` | `number` | No | — |
+| `include_source_on_error` | `boolean` | No | True or false if to include the document source in the error message in case of parsing errors. |
+| `op_type` | `index \| create` | No | — |
+| `pipeline` | `string` | No | The ID of the pipeline to use to preprocess incoming documents. If the index has a default ingest pipeline specified, then setting the value to `_none` disables the default ingest pipeline for this request. If a final pipeline is configured it will always run, regardless of the value of this parameter. |
+| `refresh` | `true \| false \| wait_for` | No | If `true`, Elasticsearch refreshes the affected shards to make this operation visible to search. If `wait_for`, it waits for a refresh to make this operation visible to search. If `false`, it does nothing with refreshes. |
+| `routing` | `string \| string[]` | No | — |
+| `timeout` | `string \| -1 \| 0` | No | The period the request waits for the following operations: automatic index creation, dynamic mapping updates, waiting for active shards. This parameter is useful for situations where the primary shard assigned to perform the operation might not be available when the operation runs. Some reasons for this might be that the primary shard is currently recovering from a gateway or undergoing relocation. By default, the operation will wait on the primary shard to become available for at least 1 minute before failing and responding with an error. The actual wait time could be longer, particularly when multiple waits occur. |
+| `version` | `number` | No | — |
+| `version_type` | `internal \| external \| external_gte` | No | — |
+| `wait_for_active_shards` | `number \| all \| index-setting` | No | The number of shard copies that must be active before proceeding with the operation. You can set it to `all` or any positive integer up to the total number of shards in the index (`number_of_replicas+1`). The default value of `1` means it waits for each primary shard to be active. |
+| `require_alias` | `boolean` | No | If `true`, the destination must be an index alias. |
+| `require_data_stream` | `boolean` | No | If `true`, the request's actions must target a data stream (existing or to be created). |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | The unique identifier for the added document. |
+| `_index` | `string \| null` | No | The name of the index the document was added to. |
+| `_primary_term` | `number \| null` | No | The primary term assigned to the document for the indexing operation. |
+| `result` | `string \| null` | No | The result of the indexing operation: `created` or `updated`. |
+| `_seq_no` | `number \| null` | No | The sequence number assigned to the document for the indexing operation. Sequence numbers are used to ensure an older version of a document doesn't overwrite a newer version. |
+| `_shards` | `object \| null` | No | Information about the replication process of the operation. |
+| `_version` | `number \| null` | No | The document version, which is incremented each time the document is updated. |
+| `failure_store` | `string \| null` | No | The role of the failure store in this document response |
+| `forced_refresh` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_shards full type">
+
+```text
+{
+  failed?: number | null,
+  successful?: number | null,
+  total?: number | null,
+  failures?: {
+    index?: string | null,
+    node?: string | null,
+    reason?: {
+      type?: string | null,
+      reason?: string | string | null | null,
+      stack_trace?: string | null,
+      caused_by?: (recursive) | null,
+      root_cause?: (recursive)[] | null,
+      suppressed?: (recursive)[] | null
+    } | null,
+    shard?: number | null,
+    status?: string | null,
+    primary?: boolean | null
+  }[] | null,
+  skipped?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createWithId
+
+`documents.createWithId`
+
+Create a new document in the index.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.documents.createWithId({
+	index: 'checkout-events',
+	id: 'checkout-17',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `include_source_on_error` | `boolean` | No | True or false if to include the document source in the error message in case of parsing errors. |
+| `pipeline` | `string` | No | The ID of the pipeline to use to preprocess incoming documents. If the index has a default ingest pipeline specified, setting the value to `_none` turns off the default ingest pipeline for this request. If a final pipeline is configured, it will always run regardless of the value of this parameter. |
+| `refresh` | `true \| false \| wait_for` | No | If `true`, Elasticsearch refreshes the affected shards to make this operation visible to search. If `wait_for`, it waits for a refresh to make this operation visible to search. If `false`, it does nothing with refreshes. |
+| `require_alias` | `boolean` | No | If `true`, the destination must be an index alias. |
+| `require_data_stream` | `boolean` | No | If `true`, the request's actions must target a data stream (existing or to be created). |
+| `routing` | `string \| string[]` | No | — |
+| `timeout` | `string \| -1 \| 0` | No | The period the request waits for the following operations: automatic index creation, dynamic mapping updates, waiting for active shards. Elasticsearch waits for at least the specified timeout period before failing. The actual wait time could be longer, particularly when multiple waits occur. This parameter is useful for situations where the primary shard assigned to perform the operation might not be available when the operation runs. Some reasons for this might be that the primary shard is currently recovering from a gateway or undergoing relocation. By default, the operation will wait on the primary shard to become available for at least 1 minute before failing and responding with an error. The actual wait time could be longer, particularly when multiple waits occur. |
+| `version` | `number` | No | — |
+| `version_type` | `internal \| external \| external_gte` | No | — |
+| `wait_for_active_shards` | `number \| all \| index-setting` | No | The number of shard copies that must be active before proceeding with the operation. You can set it to `all` or any positive integer up to the total number of shards in the index (`number_of_replicas+1`). The default value of `1` means it waits for each primary shard to be active. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | The unique identifier for the added document. |
+| `_index` | `string \| null` | No | The name of the index the document was added to. |
+| `_primary_term` | `number \| null` | No | The primary term assigned to the document for the indexing operation. |
+| `result` | `string \| null` | No | The result of the indexing operation: `created` or `updated`. |
+| `_seq_no` | `number \| null` | No | The sequence number assigned to the document for the indexing operation. Sequence numbers are used to ensure an older version of a document doesn't overwrite a newer version. |
+| `_shards` | `object \| null` | No | Information about the replication process of the operation. |
+| `_version` | `number \| null` | No | The document version, which is incremented each time the document is updated. |
+| `failure_store` | `string \| null` | No | The role of the failure store in this document response |
+| `forced_refresh` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_shards full type">
+
+```text
+{
+  failed?: number | null,
+  successful?: number | null,
+  total?: number | null,
+  failures?: {
+    index?: string | null,
+    node?: string | null,
+    reason?: {
+      type?: string | null,
+      reason?: string | string | null | null,
+      stack_trace?: string | null,
+      caused_by?: (recursive) | null,
+      root_cause?: (recursive)[] | null,
+      suppressed?: (recursive)[] | null
+    } | null,
+    shard?: number | null,
+    status?: string | null,
+    primary?: boolean | null
+  }[] | null,
+  skipped?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`documents.delete`
+
+Delete a document (DELETE /&#123;index&#125;/_doc/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.elasticsearch.api.documents.delete({ index: 'checkout-events', id: 'checkout-17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `if_primary_term` | `number` | No | Only perform the operation if the document has this primary term. |
+| `if_seq_no` | `number` | No | — |
+| `refresh` | `true \| false \| wait_for` | No | If `true`, Elasticsearch refreshes the affected shards to make this operation visible to search. If `wait_for`, it waits for a refresh to make this operation visible to search. If `false`, it does nothing with refreshes. |
+| `routing` | `string \| string[]` | No | — |
+| `timeout` | `string \| -1 \| 0` | No | The period to wait for active shards. This parameter is useful for situations where the primary shard assigned to perform the delete operation might not be available when the delete operation runs. Some reasons for this might be that the primary shard is currently recovering from a store or undergoing relocation. By default, the delete operation will wait on the primary shard to become available for up to 1 minute before failing and responding with an error. |
+| `version` | `number` | No | — |
+| `version_type` | `internal \| external \| external_gte` | No | — |
+| `wait_for_active_shards` | `number \| all \| index-setting` | No | The minimum number of shard copies that must be active before proceeding with the operation. You can set it to `all` or any positive integer up to the total number of shards in the index (`number_of_replicas+1`). The default value of `1` means it waits for each primary shard to be active. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | The unique identifier for the added document. |
+| `_index` | `string \| null` | No | The name of the index the document was added to. |
+| `_primary_term` | `number \| null` | No | The primary term assigned to the document for the indexing operation. |
+| `result` | `string \| null` | No | The result of the indexing operation: `created` or `updated`. |
+| `_seq_no` | `number \| null` | No | The sequence number assigned to the document for the indexing operation. Sequence numbers are used to ensure an older version of a document doesn't overwrite a newer version. |
+| `_shards` | `object \| null` | No | Information about the replication process of the operation. |
+| `_version` | `number \| null` | No | The document version, which is incremented each time the document is updated. |
+| `failure_store` | `string \| null` | No | The role of the failure store in this document response |
+| `forced_refresh` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_shards full type">
+
+```text
+{
+  failed?: number | null,
+  successful?: number | null,
+  total?: number | null,
+  failures?: {
+    index?: string | null,
+    node?: string | null,
+    reason?: {
+      type?: string | null,
+      reason?: string | string | null | null,
+      stack_trace?: string | null,
+      caused_by?: (recursive) | null,
+      root_cause?: (recursive)[] | null,
+      suppressed?: (recursive)[] | null
+    } | null,
+    shard?: number | null,
+    status?: string | null,
+    primary?: boolean | null
+  }[] | null,
+  skipped?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteByQuery
+
+`documents.deleteByQuery`
+
+Delete documents (POST /&#123;index&#125;/_delete_by_query).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticsearch.api.documents.deleteByQuery({ index: 'checkout-events' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string \| string[]` | Yes | — |
+| `allow_no_indices` | `boolean` | No | A setting that does two separate checks on the index expression. If `false`, the request returns an error (1) if any wildcard expression (including `_all` and `*`) resolves to zero matching indices or (2) if the complete set of resolved indices, aliases or data streams is empty after all expressions are evaluated. If `true`, index expressions that resolve to no indices are allowed and the request returns an empty result. |
+| `analyzer` | `string` | No | Analyzer to use for the query string. This parameter can be used only when the `q` query string parameter is specified. |
+| `analyze_wildcard` | `boolean` | No | If `true`, wildcard and prefix queries are analyzed. This parameter can be used only when the `q` query string parameter is specified. |
+| `conflicts` | `abort \| proceed` | No | What to do if delete by query hits version conflicts: `abort` or `proceed`. |
+| `default_operator` | `and \| AND \| or \| OR` | No | The default operator for query string query: `and` or `or`. This parameter can be used only when the `q` query string parameter is specified. |
+| `df` | `string` | No | The field to use as default where no field prefix is given in the query string. This parameter can be used only when the `q` query string parameter is specified. |
+| `expand_wildcards` | `all \| open \| closed \| hidden \| none \| (all \| open \| closed \| hidden \| none)[]` | No | The type of index that wildcard patterns can match. If the request can target data streams, this argument determines whether wildcard expressions match hidden data streams. It supports comma-separated values, such as `open,hidden`. |
+| `from` | `number` | No | Skips the specified number of documents. |
+| `ignore_unavailable` | `boolean` | No | If `false`, the request returns an error if it targets a concrete (non-wildcarded) index, alias, or data stream that is missing, closed, or otherwise unavailable. If `true`, unavailable concrete targets are silently ignored. |
+| `lenient` | `boolean` | No | If `true`, format-based query failures (such as providing text to a numeric field) in the query string will be ignored. This parameter can be used only when the `q` query string parameter is specified. |
+| `max_docs` | `number` | No | The maximum number of documents to process. Defaults to all documents. When set to a value less then or equal to `scroll_size`, a scroll will not be used to retrieve the results for the operation. |
+| `preference` | `string` | No | The node or shard the operation should be performed on. It is random by default. |
+| `refresh` | `boolean` | No | If `true`, Elasticsearch refreshes all shards involved in the delete by query after the request completes. This is different than the delete API's `refresh` parameter, which causes just the shard that received the delete request to be refreshed. Unlike the delete API, it does not support `wait_for`. |
+| `request_cache` | `boolean` | No | If `true`, the request cache is used for this request. Defaults to the index-level setting. |
+| `requests_per_second` | `number` | No | The maximum number of documents to delete per second, across the entire delete-by-query operation (including slices). It can be either `-1` to turn off throttling or any decimal number like `1.7` or `12` to throttle to that level. |
+| `routing` | `string \| string[]` | No | — |
+| `q` | `string` | No | A query in the Lucene query string syntax. |
+| `scroll` | `string \| -1 \| 0` | No | — |
+| `scroll_size` | `number` | No | The size of the scroll request that powers the operation. |
+| `search_timeout` | `string \| -1 \| 0` | No | — |
+| `search_type` | `query_then_fetch \| dfs_query_then_fetch` | No | — |
+| `slices` | `number \| auto` | No | The number of slices this task should be divided into. |
+| `sort` | `string[]` | No | A comma-separated list of `<field>:<direction>` pairs. |
+| `stats` | `string[]` | No | The specific `tag` of the request for logging and statistical purposes. |
+| `terminate_after` | `number` | No | The maximum number of documents to collect for each shard. If a query reaches this limit, Elasticsearch terminates the query early. Elasticsearch collects documents before sorting. Use with caution. Elasticsearch applies this parameter to each shard handling the request. When possible, let Elasticsearch perform early termination automatically. Avoid specifying this parameter for requests that target data streams with backing indices across multiple data tiers. |
+| `timeout` | `string \| -1 \| 0` | No | The period each deletion request waits for active shards. |
+| `version` | `boolean` | No | If `true`, returns the document version as part of a hit. |
+| `wait_for_active_shards` | `number \| all \| index-setting` | No | The number of shard copies that must be active before proceeding with the operation. Set to `all` or any positive integer up to the total number of shards in the index (`number_of_replicas+1`). The `timeout` value controls how long each write request waits for unavailable shards to become available. |
+| `wait_for_completion` | `boolean` | No | If `true`, the request blocks until the operation is complete. If `false`, Elasticsearch performs some preflight checks, launches the request, and returns a task you can use to cancel or get the status of the task. Elasticsearch creates a record of this task as a document at `.tasks/task/${taskId}`. When you are done with a task, you should delete the task document so Elasticsearch can reclaim the space. |
+| `bodyMax_docs` | `number` | No | The maximum number of documents to delete. |
+| `query` | `any` | No | The documents to delete specified with Query DSL. |
+| `runtime_mappings` | `any` | No | One or more runtime fields in the search request. These fields take precedence over mapped fields with the same name. |
+| `slice` | `object` | No | Slice the request manually using the provided slice ID and total number of slices. |
+| `bodySort` | `any` | No | A sort object that specifies the order of deleted documents. |
+
+<AccordionGroup>
+<Accordion title="slice full type">
+
+```text
+{
+  field?: string,
+  id: string,
+  max: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batches` | `number \| null` | No | The number of scroll responses pulled back by the delete by query. |
+| `deleted` | `number \| null` | No | The number of documents that were successfully deleted. |
+| `failures` | `object[] \| null` | No | An array of failures if there were any unrecoverable errors during the process. If this array is not empty, the request ended abnormally because of those failures. Delete by query is implemented using batches and any failures cause the entire process to end but all failures in the current batch are collected into the array. You can use the `conflicts` option to prevent reindex from ending on version conflicts. |
+| `noops` | `number \| null` | No | This field is always equal to zero for delete by query. It exists only so that delete by query, update by query, and reindex APIs return responses with the same structure. |
+| `requests_per_second` | `number \| null` | No | The number of requests per second effectively run during the delete by query. |
+| `retries` | `object \| null` | No | The number of retries attempted by delete by query. `bulk` is the number of bulk actions retried. `search` is the number of search actions retried. |
+| `slice_id` | `number \| null` | No | — |
+| `slices` | `object[] \| null` | No | Status of each slice if the delete by query was sliced |
+| `task` | `string \| null` | No | — |
+| `throttled` | `string \| string \| string \| null` | No | — |
+| `throttled_millis` | `number \| null` | No | The number of milliseconds the request slept to conform to `requests_per_second`. |
+| `throttled_until` | `string \| string \| string \| null` | No | — |
+| `throttled_until_millis` | `number \| null` | No | This field should always be equal to zero in a `_delete_by_query` response. It has meaning only when using the task API, where it indicates the next time (in milliseconds since epoch) a throttled request will be run again in order to conform to `requests_per_second`. |
+| `timed_out` | `boolean \| null` | No | If `true`, some requests run during the delete by query operation timed out. |
+| `took` | `number \| null` | No | The number of milliseconds from start to end of the whole operation. |
+| `total` | `number \| null` | No | The number of documents that were successfully processed. |
+| `version_conflicts` | `number \| null` | No | The number of version conflicts that the delete by query hit. |
+
+<AccordionGroup>
+<Accordion title="failures full type">
+
+```text
+{
+  cause?: {
+    type?: string | null,
+    reason?: string | string | null | null,
+    stack_trace?: string | null,
+    caused_by?: (recursive) | null,
+    root_cause?: (recursive)[] | null,
+    suppressed?: (recursive)[] | null
+  } | null,
+  id?: string | null,
+  index?: string | null,
+  status?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="retries full type">
+
+```text
+{
+  bulk?: number | null,
+  search?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="slices full type">
+
+```text
+{
+  slice_id?: number | null,
+  batches?: number | null,
+  created?: number | null,
+  deleted?: number | null,
+  noops?: number | null,
+  requests_per_second?: number | null,
+  retries?: {
+    bulk?: number | null,
+    search?: number | null
+  } | null,
+  throttled?: string | string | string | null,
+  throttled_millis?: number | null,
+  throttled_until?: string | string | string | null,
+  throttled_until_millis?: number | null,
+  total?: number | null,
+  updated?: number | null,
+  version_conflicts?: number | null,
+  cancelled?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`documents.get`
+
+Get a document by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.documents.get({ index: 'checkout-events', id: 'checkout-17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `preference` | `string` | No | The node or shard the operation should be performed on. By default, the operation is randomized between the shard replicas. If it is set to `_local`, the operation will prefer to be run on a local allocated shard when possible. If it is set to a custom value, the value is used to guarantee that the same shards will be used for the same custom value. This can help with "jumping values" when hitting different shards in different refresh states. A sample value can be something like the web session ID or the user name. |
+| `realtime` | `boolean` | No | If `true`, the request is real-time as opposed to near-real-time. |
+| `refresh` | `boolean` | No | If `true`, the request refreshes the relevant shards before retrieving the document. Setting it to `true` should be done after careful thought and verification that this does not cause a heavy load on the system (and slow down indexing). |
+| `routing` | `string \| string[]` | No | — |
+| `_source` | `boolean \| string \| string[]` | No | — |
+| `_source_excludes` | `string \| string[]` | No | — |
+| `_source_exclude_vectors` | `boolean` | No | Whether vectors should be excluded from _source |
+| `_source_includes` | `string \| string[]` | No | — |
+| `stored_fields` | `string \| string[]` | No | — |
+| `version` | `number` | No | — |
+| `version_type` | `internal \| external \| external_gte` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_index` | `string \| null` | No | The name of the index the document belongs to. |
+| `fields` | `object \| null` | No | If the `stored_fields` parameter is set to `true` and `found` is `true`, it contains the document fields stored in the index. |
+| `_ignored` | `string[] \| null` | No | — |
+| `found` | `boolean \| null` | No | Indicates whether the document exists. |
+| `_id` | `string \| null` | No | The unique identifier for the document. |
+| `_primary_term` | `number \| null` | No | The primary term assigned to the document for the indexing operation. |
+| `_routing` | `string \| null` | No | The explicit routing, if set. |
+| `_seq_no` | `number \| null` | No | The sequence number assigned to the document for the indexing operation. Sequence numbers are used to ensure an older version of a document doesn't overwrite a newer version. |
+| `_source` | `object \| null` | No | If `found` is `true`, it contains the document data formatted in JSON. If the `_source` parameter is set to `false` or the `stored_fields` parameter is set to `true`, it is excluded. |
+| `_version` | `number \| null` | No | The document version, which is ncremented each time the document is updated. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+Record<string, {
+}> | null
+```
+</Accordion>
+
+<Accordion title="_source full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMany
+
+`documents.getMany`
+
+Get multiple documents.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.documents.getMany({ index: 'checkout-events' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string` | Yes | — |
+| `preference` | `string` | No | Specifies the node or shard the operation should be performed on. Random by default. |
+| `realtime` | `boolean` | No | If `true`, the request is real-time as opposed to near-real-time. |
+| `refresh` | `boolean` | No | If `true`, the request refreshes relevant shards before retrieving documents. |
+| `routing` | `string \| string[]` | No | — |
+| `_source` | `boolean \| string \| string[]` | No | — |
+| `_source_excludes` | `string \| string[]` | No | — |
+| `_source_includes` | `string \| string[]` | No | — |
+| `stored_fields` | `string \| string[]` | No | If `true`, retrieves the document fields stored in the index rather than the document `_source`. |
+| `docs` | `object[]` | No | The documents you want to retrieve. Required if no index is specified in the request URI. |
+| `ids` | `string \| string[]` | No | The IDs of the documents you want to retrieve. Allowed when the index is specified in the request URI. |
+
+<AccordionGroup>
+<Accordion title="docs full type">
+
+```text
+{
+  _id: string,
+  _index?: string,
+  routing?: string | string[],
+  _source?: boolean | {
+    exclude_vectors?: boolean,
+    excludes?: string | string[],
+    includes?: string | string[]
+  },
+  stored_fields?: string | string[],
+  version?: number,
+  version_type?: internal | external | external_gte
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docs` | `object[] \| null` | No | The response includes a docs array that contains the documents in the order specified in the request. The structure of the returned documents is similar to that returned by the get API. If there is a failure getting a particular document, the error is included in place of the document. |
+
+<AccordionGroup>
+<Accordion title="docs full type">
+
+```text
+(
+  {
+    _index?: string | null,
+    fields?: Record<string, {
+    }> | null,
+    _ignored?: string[] | null,
+    found?: boolean | null,
+    _id?: string | null,
+    _primary_term?: number | null,
+    _routing?: string | null,
+    _seq_no?: number | null,
+    _source?: {
+    } | null,
+    _version?: number | null
+  } | {
+    error?: {
+      type?: string | null,
+      reason?: string | string | null | null,
+      stack_trace?: string | null,
+      caused_by?: (recursive) | null,
+      root_cause?: (recursive)[] | null,
+      suppressed?: (recursive)[] | null
+    } | null,
+    _id?: string | null,
+    _index?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## index
+
+`documents.index`
+
+Create or update a document in an index.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.documents.index({
+	index: 'checkout-events',
+	id: 'checkout-17',
+	body: { service: 'checkout', status: 'queued' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `if_primary_term` | `number` | No | Only perform the operation if the document has this primary term. |
+| `if_seq_no` | `number` | No | — |
+| `include_source_on_error` | `boolean` | No | True or false if to include the document source in the error message in case of parsing errors. |
+| `op_type` | `index \| create` | No | — |
+| `pipeline` | `string` | No | The ID of the pipeline to use to preprocess incoming documents. If the index has a default ingest pipeline specified, then setting the value to `_none` disables the default ingest pipeline for this request. If a final pipeline is configured it will always run, regardless of the value of this parameter. |
+| `refresh` | `true \| false \| wait_for` | No | If `true`, Elasticsearch refreshes the affected shards to make this operation visible to search. If `wait_for`, it waits for a refresh to make this operation visible to search. If `false`, it does nothing with refreshes. |
+| `routing` | `string \| string[]` | No | — |
+| `timeout` | `string \| -1 \| 0` | No | The period the request waits for the following operations: automatic index creation, dynamic mapping updates, waiting for active shards. This parameter is useful for situations where the primary shard assigned to perform the operation might not be available when the operation runs. Some reasons for this might be that the primary shard is currently recovering from a gateway or undergoing relocation. By default, the operation will wait on the primary shard to become available for at least 1 minute before failing and responding with an error. The actual wait time could be longer, particularly when multiple waits occur. |
+| `version` | `number` | No | — |
+| `version_type` | `internal \| external \| external_gte` | No | — |
+| `wait_for_active_shards` | `number \| all \| index-setting` | No | The number of shard copies that must be active before proceeding with the operation. You can set it to `all` or any positive integer up to the total number of shards in the index (`number_of_replicas+1`). The default value of `1` means it waits for each primary shard to be active. |
+| `require_alias` | `boolean` | No | If `true`, the destination must be an index alias. |
+| `require_data_stream` | `boolean` | No | If `true`, the request's actions must target a data stream (existing or to be created). |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | The unique identifier for the added document. |
+| `_index` | `string \| null` | No | The name of the index the document was added to. |
+| `_primary_term` | `number \| null` | No | The primary term assigned to the document for the indexing operation. |
+| `result` | `string \| null` | No | The result of the indexing operation: `created` or `updated`. |
+| `_seq_no` | `number \| null` | No | The sequence number assigned to the document for the indexing operation. Sequence numbers are used to ensure an older version of a document doesn't overwrite a newer version. |
+| `_shards` | `object \| null` | No | Information about the replication process of the operation. |
+| `_version` | `number \| null` | No | The document version, which is incremented each time the document is updated. |
+| `failure_store` | `string \| null` | No | The role of the failure store in this document response |
+| `forced_refresh` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_shards full type">
+
+```text
+{
+  failed?: number | null,
+  successful?: number | null,
+  total?: number | null,
+  failures?: {
+    index?: string | null,
+    node?: string | null,
+    reason?: {
+      type?: string | null,
+      reason?: string | string | null | null,
+      stack_trace?: string | null,
+      caused_by?: (recursive) | null,
+      root_cause?: (recursive)[] | null,
+      suppressed?: (recursive)[] | null
+    } | null,
+    shard?: number | null,
+    status?: string | null,
+    primary?: boolean | null
+  }[] | null,
+  skipped?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## mtermvectors
+
+`documents.mtermvectors`
+
+Get multiple term vectors.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.documents.mtermvectors({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | A comma-separated list of documents ids. You must define ids as parameter or set "ids" or "docs" in the request body |
+| `fields` | `string \| string[]` | No | — |
+| `field_statistics` | `boolean` | No | If `true`, the response includes the document count, sum of document frequencies, and sum of total term frequencies. |
+| `offsets` | `boolean` | No | If `true`, the response includes term offsets. |
+| `payloads` | `boolean` | No | If `true`, the response includes term payloads. |
+| `positions` | `boolean` | No | If `true`, the response includes term positions. |
+| `preference` | `string` | No | The node or shard the operation should be performed on. It is random by default. |
+| `realtime` | `boolean` | No | If true, the request is real-time as opposed to near-real-time. |
+| `routing` | `string \| string[]` | No | — |
+| `term_statistics` | `boolean` | No | If true, the response includes term frequency and document frequency. |
+| `version` | `number` | No | — |
+| `version_type` | `internal \| external \| external_gte` | No | — |
+| `docs` | `object[]` | No | An array of existing or artificial documents. |
+| `bodyIds` | `string[]` | No | A simplified syntax to specify documents by their ID if they're in the same index. |
+
+<AccordionGroup>
+<Accordion title="docs full type">
+
+```text
+{
+  _id?: string,
+  _index?: string,
+  doc?: {
+  },
+  fields?: string | string[],
+  field_statistics?: boolean,
+  filter?: {
+    max_doc_freq?: number,
+    max_num_terms?: number,
+    max_term_freq?: number,
+    max_word_length?: number,
+    min_doc_freq?: number,
+    min_term_freq?: number,
+    min_word_length?: number
+  },
+  offsets?: boolean,
+  payloads?: boolean,
+  positions?: boolean,
+  routing?: string | string[],
+  term_statistics?: boolean,
+  version?: number,
+  version_type?: internal | external | external_gte
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="docs full type">
+
+```text
+{
+  _id?: string | null,
+  _index?: string | null,
+  _version?: number | null,
+  took?: number | null,
+  found?: boolean | null,
+  term_vectors?: Record<string, {
+    field_statistics?: {
+      doc_count?: number | null,
+      sum_doc_freq?: number | null,
+      sum_ttf?: number | null
+    } | null,
+    terms?: Record<string, {
+      doc_freq?: number | null,
+      score?: number | null,
+      term_freq?: number | null,
+      tokens?: {
+        end_offset?: number | null,
+        payload?: string | null,
+        position?: number | null,
+        start_offset?: number | null
+      }[] | null,
+      ttf?: number | null
+    }> | null
+  }> | null,
+  error?: {
+    type?: string | null,
+    reason?: string | string | null | null,
+    stack_trace?: string | null,
+    caused_by?: (recursive) | null,
+    root_cause?: (recursive)[] | null,
+    suppressed?: (recursive)[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reindex
+
+`documents.reindex`
+
+Reindex documents (POST /_reindex).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticsearch.api.documents.reindex({
+	source: { index: 'checkout-events' },
+	dest: { index: 'checkout-events-archive' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `refresh` | `boolean` | No | If `true`, the request refreshes affected shards to make this operation visible to search. |
+| `requests_per_second` | `number` | No | The maximum number of documents to index per second, across the entire reindex operation (including slices). It can be either `-1` to turn off throttling or any decimal number like `1.7` or `12` to throttle to that level. |
+| `scroll` | `string \| -1 \| 0` | No | The period of time that a consistent view of the index should be maintained for scrolled search. In serverless, and stack versions &gt;= v9.5.0, we use PIT rather than scroll for pagination. We only use scroll for reindexing from remote clusters that are older than v7.10.0. Therefore, this parameter is ignored unless you are reindexing from a remote cluster that is older than v7.10.0. |
+| `slices` | `number \| auto` | No | The number of slices this task should be divided into. It defaults to one slice, which means the task isn't sliced into subtasks. Reindex supports sliced scroll to parallelize the reindexing process. This parallelization can improve efficiency and provide a convenient way to break the request down into smaller parts. NOTE: Reindexing from remote clusters does not support manual or automatic slicing. If set to `auto`, Elasticsearch chooses the number of slices to use. This setting will use one slice per shard, up to a certain limit. If there are multiple sources, it will choose the number of slices based on the index or backing index with the smallest number of shards. |
+| `max_docs` | `number` | No | The maximum number of documents to reindex. By default, all documents are reindexed. If it is a value less then or equal to `scroll_size`, a scroll will not be used to retrieve the results for the operation. If `conflicts` is set to `proceed`, the reindex operation could attempt to reindex more documents from the source than `max_docs` until it has successfully indexed `max_docs` documents into the target or it has gone through every document in the source query. If `slices` is set, the `max_docs` limit is split evenly across the slices. If the number of documents in the source is equal to or slightly more than `max_docs`, this could result in slightly fewer than `max_docs` documents being reindexed, due to skew in the slicing. |
+| `timeout` | `string \| -1 \| 0` | No | The period each indexing waits for automatic index creation, dynamic mapping updates, and waiting for active shards. By default, Elasticsearch waits for at least one minute before failing. The actual wait time could be longer, particularly when multiple waits occur. |
+| `wait_for_active_shards` | `number \| all \| index-setting` | No | The number of shard copies that must be active before proceeding with the operation. Set it to `all` or any positive integer up to the total number of shards in the index (`number_of_replicas+1`). The default value is one, which means it waits for each primary shard to be active. |
+| `wait_for_completion` | `boolean` | No | If `true`, the request blocks until the operation is complete. If your requested reindex operation is complex or time-consuming, it might timeout due to transport-layer limitations. While the reindex will continue to be processed by the cluster, your client will not receive updates on status automatically after timeout. Set this option `true` if you anticipate a long-running reindex. |
+| `require_alias` | `boolean` | No | If `true`, the destination must be an index alias. |
+| `conflicts` | `abort \| proceed` | No | Indicates whether to continue reindexing even when there are conflicts. |
+| `dest` | `object` | Yes | The destination you are copying to. |
+| `bodyMax_docs` | `number` | No | The maximum number of documents to reindex. By default, all documents are reindexed. If it is a value less then or equal to `scroll_size`, a scroll will not be used to retrieve the results for the operation. If `conflicts` is set to `proceed`, the reindex operation could attempt to reindex more documents from the source than `max_docs` until it has successfully indexed `max_docs` documents into the target or it has gone through every document in the source query. |
+| `script` | `any` | No | The script to run to update the document source or metadata when reindexing. |
+| `source` | `object` | Yes | The source you are copying from. |
+
+<AccordionGroup>
+<Accordion title="dest full type">
+
+```text
+{
+  index: string,
+  op_type?: index | create,
+  pipeline?: string,
+  routing?: string,
+  version_type?: internal | external | external_gte
+}
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  index: string | string[],
+  query?: any,
+  remote?: {
+    connect_timeout?: string | -1 | 0,
+    headers?: Record<string, string>,
+    host: string,
+    username?: string,
+    password?: string,
+    api_key?: string,
+    socket_timeout?: string | -1 | 0
+  },
+  size?: number,
+  slice?: {
+    field?: string,
+    id: string,
+    max: number
+  },
+  sort?: any,
+  _source?: boolean | {
+    exclude_vectors?: boolean,
+    excludes?: string | string[],
+    includes?: string | string[]
+  },
+  runtime_mappings?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batches` | `number \| null` | No | The number of scroll responses that were pulled back by the reindex. |
+| `created` | `number \| null` | No | The number of documents that were successfully created. |
+| `deleted` | `number \| null` | No | The number of documents that were successfully deleted. |
+| `failures` | `object[] \| null` | No | If there were any unrecoverable errors during the process, it is an array of those failures. If this array is not empty, the request ended because of those failures. Reindex is implemented using batches and any failure causes the entire process to end but all failures in the current batch are collected into the array. You can use the `conflicts` option to prevent the reindex from ending on version conflicts. |
+| `noops` | `number \| null` | No | The number of documents that were ignored because the script used for the reindex returned a `noop` value for `ctx.op`. |
+| `retries` | `object \| null` | No | The number of retries attempted by reindex. |
+| `requests_per_second` | `number \| null` | No | The number of requests per second effectively run during the reindex. |
+| `slice_id` | `number \| null` | No | — |
+| `slices` | `object[] \| null` | No | Status of each slice if the reindex was sliced |
+| `task` | `string \| null` | No | — |
+| `throttled_millis` | `number \| null` | No | The number of milliseconds the request slept to conform to `requests_per_second`. |
+| `throttled_until_millis` | `number \| null` | No | This field should always be equal to zero in a reindex response. It has meaning only when using the task API, where it indicates the next time (in milliseconds since epoch) that a throttled request will be run again in order to conform to `requests_per_second`. |
+| `timed_out` | `boolean \| null` | No | If any of the requests that ran during the reindex timed out, it is `true`. |
+| `took` | `number \| null` | No | The total milliseconds the entire operation took. |
+| `total` | `number \| null` | No | The number of documents that were successfully processed. |
+| `updated` | `number \| null` | No | The number of documents that were successfully updated. That is to say, a document with the same ID already existed before the reindex updated it. |
+| `version_conflicts` | `number \| null` | No | The number of version conflicts that occurred. |
+
+<AccordionGroup>
+<Accordion title="failures full type">
+
+```text
+{
+  cause?: {
+    type?: string | null,
+    reason?: string | string | null | null,
+    stack_trace?: string | null,
+    caused_by?: (recursive) | null,
+    root_cause?: (recursive)[] | null,
+    suppressed?: (recursive)[] | null
+  } | null,
+  id?: string | null,
+  index?: string | null,
+  status?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="retries full type">
+
+```text
+{
+  bulk?: number | null,
+  search?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="slices full type">
+
+```text
+{
+  slice_id?: number | null,
+  batches?: number | null,
+  created?: number | null,
+  deleted?: number | null,
+  noops?: number | null,
+  requests_per_second?: number | null,
+  retries?: {
+    bulk?: number | null,
+    search?: number | null
+  } | null,
+  throttled?: string | string | string | null,
+  throttled_millis?: number | null,
+  throttled_until?: string | string | string | null,
+  throttled_until_millis?: number | null,
+  total?: number | null,
+  updated?: number | null,
+  version_conflicts?: number | null,
+  cancelled?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reindexRethrottle
+
+`documents.reindexRethrottle`
+
+Throttle a reindex operation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticsearch.api.documents.reindexRethrottle({ task_id: 'oT-SB43nQgmge6zPwi6KYw:285', requests_per_second: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | — |
+| `requests_per_second` | `number` | Yes | The maximum number of documents to index per second, across the entire reindex operation (including slices). It can be either `-1` to turn off throttling or any decimal number like `1.7` or `12` to throttle to that level. |
+| `group_by` | `nodes \| parents \| none` | No | The way to group the tasks in the response. We recommend setting this to `none`, which provides the cleanest response format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node_failures` | `object[] \| null` | No | Node-level failures encountered while applying the rethrottle request. Will return a `failed_node_exception` wrapping a `no_such_node_exception`, if a node handling the task either never existed, or has left the cluster, and one of the following is true: 1. The task has completed. 2. The task cannot be found. Note: Rethrottle handles relocations, so it should succeed if the task can be found and has not completed. |
+| `task_failures` | `object[] \| null` | No | Per-task failures encountered while applying the rethrottle. If a rethrottle is attempted during a relocation handoff, the failure object reports `status: SERVICE_UNAVAILABLE` (the HTTP response itself is still `200 OK`). In this case, the request can be retried until success. |
+| `nodes` | `object \| null` | No | Tasks grouped by node, returned only when `group_by=nodes` (the default). |
+| `tasks` | `object[] \| object \| null` | No | The tasks that were successfully rethrottled. Always returned in serverless. Returned with `group_by=none` or `group_by=parents` in stack. |
+
+<AccordionGroup>
+<Accordion title="node_failures full type">
+
+```text
+{
+  type?: string | null,
+  reason?: string | string | null | null,
+  stack_trace?: string | null,
+  caused_by?: (recursive) | null,
+  root_cause?: (recursive)[] | null,
+  suppressed?: (recursive)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="task_failures full type">
+
+```text
+{
+  task_id?: number | null,
+  node_id?: string | null,
+  status?: string | null,
+  reason?: {
+    type?: string | null,
+    reason?: string | string | null | null,
+    stack_trace?: string | null,
+    caused_by?: (recursive) | null,
+    root_cause?: (recursive)[] | null,
+    suppressed?: (recursive)[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="nodes full type">
+
+```text
+Record<string, {
+  attributes?: Record<string, string> | null,
+  host?: string | null,
+  ip?: string | null,
+  name?: string | null,
+  roles?: string[] | null,
+  transport_address?: string | null
+}& {
+  tasks?: Record<string, {
+    action?: string | null,
+    cancellable?: boolean | null,
+    cancelled?: boolean | null,
+    description?: string | null,
+    id?: number | null,
+    node?: string | null,
+    running_time_in_nanos?: number | null,
+    start_time_in_millis?: number | null,
+    status?: {
+      slices?: {
+        slice_id?: number | null,
+        batches?: number | null,
+        created?: number | null,
+        deleted?: number | null,
+        noops?: number | null,
+        requests_per_second?: number | null,
+        retries?: {
+          bulk?: number | null,
+          search?: number | null
+        } | null,
+        throttled?: string | string | string | null,
+        throttled_millis?: number | null,
+        throttled_until?: string | string | string | null,
+        throttled_until_millis?: number | null,
+        total?: number | null,
+        updated?: number | null,
+        version_conflicts?: number | null,
+        cancelled?: string | null
+      }[] | null,
+      slice_id?: number | null,
+      batches?: number | null,
+      created?: number | null,
+      deleted?: number | null,
+      noops?: number | null,
+      requests_per_second?: number | null,
+      retries?: {
+        bulk?: number | null,
+        search?: number | null
+      } | null,
+      throttled?: string | string | string | null,
+      throttled_millis?: number | null,
+      throttled_until?: string | string | string | null,
+      throttled_until_millis?: number | null,
+      total?: number | null,
+      updated?: number | null,
+      version_conflicts?: number | null,
+      cancelled?: string | null
+    } | null,
+    type?: string | null,
+    headers?: Record<string, string | string[]> | null
+  }> | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="tasks full type">
+
+```text
+{
+  action?: string | null,
+  cancellable?: boolean | null,
+  cancelled?: boolean | null,
+  description?: string | null,
+  id?: number | null,
+  node?: string | null,
+  running_time_in_nanos?: number | null,
+  start_time_in_millis?: number | null,
+  status?: {
+    slices?: {
+      slice_id?: number | null,
+      batches?: number | null,
+      created?: number | null,
+      deleted?: number | null,
+      noops?: number | null,
+      requests_per_second?: number | null,
+      retries?: {
+        bulk?: number | null,
+        search?: number | null
+      } | null,
+      throttled?: string | string | string | null,
+      throttled_millis?: number | null,
+      throttled_until?: string | string | string | null,
+      throttled_until_millis?: number | null,
+      total?: number | null,
+      updated?: number | null,
+      version_conflicts?: number | null,
+      cancelled?: string | null
+    }[] | null,
+    slice_id?: number | null,
+    batches?: number | null,
+    created?: number | null,
+    deleted?: number | null,
+    noops?: number | null,
+    requests_per_second?: number | null,
+    retries?: {
+      bulk?: number | null,
+      search?: number | null
+    } | null,
+    throttled?: string | string | string | null,
+    throttled_millis?: number | null,
+    throttled_until?: string | string | string | null,
+    throttled_until_millis?: number | null,
+    total?: number | null,
+    updated?: number | null,
+    version_conflicts?: number | null,
+    cancelled?: string | null
+  } | null,
+  type?: string | null,
+  headers?: Record<string, string | string[]> | null
+}[] | Record<string, {
+  action?: string | null,
+  cancellable?: boolean | null,
+  cancelled?: boolean | null,
+  description?: string | null,
+  id?: number | null,
+  node?: string | null,
+  running_time_in_nanos?: number | null,
+  start_time_in_millis?: number | null,
+  status?: {
+    slices?: {
+      slice_id?: number | null,
+      batches?: number | null,
+      created?: number | null,
+      deleted?: number | null,
+      noops?: number | null,
+      requests_per_second?: number | null,
+      retries?: {
+        bulk?: number | null,
+        search?: number | null
+      } | null,
+      throttled?: string | string | string | null,
+      throttled_millis?: number | null,
+      throttled_until?: string | string | string | null,
+      throttled_until_millis?: number | null,
+      total?: number | null,
+      updated?: number | null,
+      version_conflicts?: number | null,
+      cancelled?: string | null
+    }[] | null,
+    slice_id?: number | null,
+    batches?: number | null,
+    created?: number | null,
+    deleted?: number | null,
+    noops?: number | null,
+    requests_per_second?: number | null,
+    retries?: {
+      bulk?: number | null,
+      search?: number | null
+    } | null,
+    throttled?: string | string | string | null,
+    throttled_millis?: number | null,
+    throttled_until?: string | string | string | null,
+    throttled_until_millis?: number | null,
+    total?: number | null,
+    updated?: number | null,
+    version_conflicts?: number | null,
+    cancelled?: string | null
+  } | null,
+  type?: string | null,
+  headers?: Record<string, string | string[]> | null
+}& {
+  children?: {
+    action?: string | null,
+    cancellable?: boolean | null,
+    cancelled?: boolean | null,
+    description?: string | null,
+    id?: number | null,
+    node?: string | null,
+    running_time_in_nanos?: number | null,
+    start_time_in_millis?: number | null,
+    status?: {
+      slices?: {
+        slice_id?: number | null,
+        batches?: number | null,
+        created?: number | null,
+        deleted?: number | null,
+        noops?: number | null,
+        requests_per_second?: number | null,
+        retries?: {
+          bulk?: number | null,
+          search?: number | null
+        } | null,
+        throttled?: string | string | string | null,
+        throttled_millis?: number | null,
+        throttled_until?: string | string | string | null,
+        throttled_until_millis?: number | null,
+        total?: number | null,
+        updated?: number | null,
+        version_conflicts?: number | null,
+        cancelled?: string | null
+      }[] | null,
+      slice_id?: number | null,
+      batches?: number | null,
+      created?: number | null,
+      deleted?: number | null,
+      noops?: number | null,
+      requests_per_second?: number | null,
+      retries?: {
+        bulk?: number | null,
+        search?: number | null
+      } | null,
+      throttled?: string | string | string | null,
+      throttled_millis?: number | null,
+      throttled_until?: string | string | string | null,
+      throttled_until_millis?: number | null,
+      total?: number | null,
+      updated?: number | null,
+      version_conflicts?: number | null,
+      cancelled?: string | null
+    } | null,
+    type?: string | null,
+    headers?: Record<string, string | string[]> | null
+  }[] | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## source.get
+
+`documents.source.get`
+
+Get a document's source.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.documents.source.get({ index: 'checkout-events', id: 'checkout-17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `preference` | `string` | No | The node or shard the operation should be performed on. By default, the operation is randomized between the shard replicas. |
+| `realtime` | `boolean` | No | If `true`, the request is real-time as opposed to near-real-time. |
+| `refresh` | `boolean` | No | If `true`, the request refreshes the relevant shards before retrieving the document. Setting it to `true` should be done after careful thought and verification that this does not cause a heavy load on the system (and slow down indexing). |
+| `routing` | `string \| string[]` | No | — |
+| `_source` | `boolean \| string \| string[]` | No | — |
+| `_source_excludes` | `string \| string[]` | No | — |
+| `_source_includes` | `string \| string[]` | No | — |
+| `version` | `number` | No | — |
+| `version_type` | `internal \| external \| external_gte` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## termvectors
+
+`documents.termvectors`
+
+Get term vector information.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.documents.termvectors({ index: 'checkout-events', id: 'checkout-17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `fields` | `string \| string[]` | No | — |
+| `field_statistics` | `boolean` | No | If `true`, the response includes: * The document count (how many documents contain this field). * The sum of document frequencies (the sum of document frequencies for all terms in this field). * The sum of total term frequencies (the sum of total term frequencies of each term in this field). |
+| `offsets` | `boolean` | No | If `true`, the response includes term offsets. |
+| `payloads` | `boolean` | No | If `true`, the response includes term payloads. |
+| `positions` | `boolean` | No | If `true`, the response includes term positions. |
+| `preference` | `string` | No | The node or shard the operation should be performed on. It is random by default. |
+| `realtime` | `boolean` | No | If true, the request is real-time as opposed to near-real-time. |
+| `routing` | `string \| string[]` | No | — |
+| `term_statistics` | `boolean` | No | If `true`, the response includes: * The total term frequency (how often a term occurs in all documents). * The document frequency (the number of documents containing the current term). By default these values are not returned since term statistics can have a serious performance impact. |
+| `version` | `number` | No | — |
+| `version_type` | `internal \| external \| external_gte` | No | — |
+| `doc` | `object` | No | An artificial document (a document not present in the index) for which you want to retrieve term vectors. |
+| `filter` | `object` | No | Filter terms based on their tf-idf scores. This could be useful in order find out a good characteristic vector of a document. This feature works in a similar manner to the second phase of the More Like This Query. |
+| `per_field_analyzer` | `Record<string, string>` | No | Override the default per-field analyzer. This is useful in order to generate term vectors in any fashion, especially when using artificial documents. When providing an analyzer for a field that already stores term vectors, the term vectors will be regenerated. |
+| `bodyFields` | `string[]` | No | A list of fields to include in the statistics. It is used as the default list unless a specific field list is provided in the `completion_fields` or `fielddata_fields` parameters. |
+| `bodyField_statistics` | `boolean` | No | If `true`, the response includes: * The document count (how many documents contain this field). * The sum of document frequencies (the sum of document frequencies for all terms in this field). * The sum of total term frequencies (the sum of total term frequencies of each term in this field). |
+| `bodyOffsets` | `boolean` | No | If `true`, the response includes term offsets. |
+| `bodyPayloads` | `boolean` | No | If `true`, the response includes term payloads. |
+| `bodyPositions` | `boolean` | No | If `true`, the response includes term positions. |
+| `bodyTerm_statistics` | `boolean` | No | If `true`, the response includes: * The total term frequency (how often a term occurs in all documents). * The document frequency (the number of documents containing the current term). By default these values are not returned since term statistics can have a serious performance impact. |
+| `bodyRouting` | `string \| string[]` | No | A custom value that is used to route operations to a specific shard. |
+| `bodyVersion` | `number` | No | If `true`, returns the document version as part of a hit. |
+| `bodyVersion_type` | `internal \| external \| external_gte` | No | The version type. |
+
+<AccordionGroup>
+<Accordion title="doc full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+  max_doc_freq?: number,
+  max_num_terms?: number,
+  max_term_freq?: number,
+  max_word_length?: number,
+  min_doc_freq?: number,
+  min_term_freq?: number,
+  min_word_length?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `found` | `boolean \| null` | No | — |
+| `_id` | `string \| null` | No | — |
+| `_index` | `string \| null` | No | — |
+| `term_vectors` | `object \| null` | No | — |
+| `took` | `number \| null` | No | — |
+| `_version` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="term_vectors full type">
+
+```text
+Record<string, {
+  field_statistics?: {
+    doc_count?: number | null,
+    sum_doc_freq?: number | null,
+    sum_ttf?: number | null
+  } | null,
+  terms?: Record<string, {
+    doc_freq?: number | null,
+    score?: number | null,
+    term_freq?: number | null,
+    tokens?: {
+      end_offset?: number | null,
+      payload?: string | null,
+      position?: number | null,
+      start_offset?: number | null
+    }[] | null,
+    ttf?: number | null
+  }> | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`documents.update`
+
+Update a document (POST /&#123;index&#125;/_update/&#123;id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.documents.update({ index: 'checkout-events', id: 'checkout-17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `if_primary_term` | `number` | No | Only perform the operation if the document has this primary term. |
+| `if_seq_no` | `number` | No | — |
+| `include_source_on_error` | `boolean` | No | True or false if to include the document source in the error message in case of parsing errors. |
+| `lang` | `string` | No | The script language. |
+| `refresh` | `true \| false \| wait_for` | No | If 'true', Elasticsearch refreshes the affected shards to make this operation visible to search. If 'wait_for', it waits for a refresh to make this operation visible to search. If 'false', it does nothing with refreshes. |
+| `require_alias` | `boolean` | No | If `true`, the destination must be an index alias. |
+| `retry_on_conflict` | `number` | No | The number of times the operation should be retried when a conflict occurs. |
+| `routing` | `string \| string[]` | No | — |
+| `timeout` | `string \| -1 \| 0` | No | The period to wait for the following operations: dynamic mapping updates and waiting for active shards. Elasticsearch waits for at least the timeout period before failing. The actual wait time could be longer, particularly when multiple waits occur. |
+| `wait_for_active_shards` | `number \| all \| index-setting` | No | The number of copies of each shard that must be active before proceeding with the operation. Set to 'all' or any positive integer up to the total number of shards in the index (`number_of_replicas`+1). The default value of `1` means it waits for each primary shard to be active. |
+| `_source` | `boolean \| string \| string[]` | No | If `false`, source retrieval is turned off. You can also specify a comma-separated list of the fields you want to retrieve. |
+| `_source_excludes` | `string \| string[]` | No | — |
+| `_source_includes` | `string \| string[]` | No | — |
+| `detect_noop` | `boolean` | No | If `true`, the `result` in the response is set to `noop` (no operation) when there are no changes to the document. |
+| `doc` | `object` | No | A partial update to an existing document. If both `doc` and `script` are specified, `doc` is ignored. |
+| `doc_as_upsert` | `boolean` | No | If `true`, use the contents of 'doc' as the value of 'upsert'. NOTE: Using ingest pipelines with `doc_as_upsert` is not supported. |
+| `script` | `any` | No | The script to run to update the document. |
+| `scripted_upsert` | `boolean` | No | If `true`, run the script whether or not the document exists. |
+| `body_source` | `boolean \| object` | No | If `false`, turn off source retrieval. You can also specify a comma-separated list of the fields you want to retrieve. |
+| `upsert` | `object` | No | If the document does not already exist, the contents of 'upsert' are inserted as a new document. If the document exists, the 'script' is run. |
+
+<AccordionGroup>
+<Accordion title="doc full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body_source full type">
+
+```text
+boolean | {
+  exclude_vectors?: boolean,
+  excludes?: string | string[],
+  includes?: string | string[]
+}
+```
+</Accordion>
+
+<Accordion title="upsert full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id?: string | null,
+  _index?: string | null,
+  _primary_term?: number | null,
+  result?: string | null,
+  _seq_no?: number | null,
+  _shards?: {
+    failed?: number | null,
+    successful?: number | null,
+    total?: number | null,
+    failures?: {
+      index?: string | null,
+      node?: string | null,
+      reason?: {
+        type?: string | null,
+        reason?: string | string | null | null,
+        stack_trace?: string | null,
+        caused_by?: (recursive) | null,
+        root_cause?: (recursive)[] | null,
+        suppressed?: (recursive)[] | null
+      } | null,
+      shard?: number | null,
+      status?: string | null,
+      primary?: boolean | null
+    }[] | null,
+    skipped?: number | null
+  } | null,
+  _version?: number | null,
+  failure_store?: string | null,
+  forced_refresh?: boolean | null
+}& {
+  get?: {
+    fields?: Record<string, {
+    }> | null,
+    found?: boolean | null,
+    _seq_no?: number | null,
+    _primary_term?: number | null,
+    _routing?: string | string[] | null,
+    _source?: {
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateByQuery
+
+`documents.updateByQuery`
+
+Update documents (POST /&#123;index&#125;/_update_by_query).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticsearch.api.documents.updateByQuery({ index: 'checkout-events' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string \| string[]` | Yes | — |
+| `allow_no_indices` | `boolean` | No | A setting that does two separate checks on the index expression. If `false`, the request returns an error (1) if any wildcard expression (including `_all` and `*`) resolves to zero matching indices or (2) if the complete set of resolved indices, aliases or data streams is empty after all expressions are evaluated. If `true`, index expressions that resolve to no indices are allowed and the request returns an empty result. |
+| `analyzer` | `string` | No | The analyzer to use for the query string. This parameter can be used only when the `q` query string parameter is specified. |
+| `analyze_wildcard` | `boolean` | No | If `true`, wildcard and prefix queries are analyzed. This parameter can be used only when the `q` query string parameter is specified. |
+| `conflicts` | `abort \| proceed` | No | The preferred behavior when update by query hits version conflicts: `abort` or `proceed`. |
+| `default_operator` | `and \| AND \| or \| OR` | No | The default operator for query string query: `and` or `or`. This parameter can be used only when the `q` query string parameter is specified. |
+| `df` | `string` | No | The field to use as default where no field prefix is given in the query string. This parameter can be used only when the `q` query string parameter is specified. |
+| `expand_wildcards` | `all \| open \| closed \| hidden \| none \| (all \| open \| closed \| hidden \| none)[]` | No | The type of index that wildcard patterns can match. If the request can target data streams, this argument determines whether wildcard expressions match hidden data streams. It supports comma-separated values, such as `open,hidden`. |
+| `from` | `number` | No | Skips the specified number of documents. |
+| `ignore_unavailable` | `boolean` | No | If `false`, the request returns an error if it targets a concrete (non-wildcarded) index, alias, or data stream that is missing, closed, or otherwise unavailable. If `true`, unavailable concrete targets are silently ignored. |
+| `lenient` | `boolean` | No | If `true`, format-based query failures (such as providing text to a numeric field) in the query string will be ignored. This parameter can be used only when the `q` query string parameter is specified. |
+| `max_docs` | `number` | No | The maximum number of documents to process. It defaults to all documents. When set to a value less than or equal to `scroll_size` and `conflicts` is set to `abort`, a scroll will not be used to retrieve the results for the operation. |
+| `pipeline` | `string` | No | The ID of the pipeline to use to preprocess incoming documents. If the index has a default ingest pipeline specified, then setting the value to `_none` disables the default ingest pipeline for this request. If a final pipeline is configured it will always run, regardless of the value of this parameter. |
+| `preference` | `string` | No | The node or shard the operation should be performed on. It is random by default. |
+| `q` | `string` | No | A query in the Lucene query string syntax. |
+| `refresh` | `boolean` | No | If `true`, Elasticsearch refreshes affected shards to make the operation visible to search after the request completes. This is different than the update API's `refresh` parameter, which causes just the shard that received the request to be refreshed. |
+| `request_cache` | `boolean` | No | If `true`, the request cache is used for this request. It defaults to the index-level setting. |
+| `requests_per_second` | `number` | No | The maximum number of documents to update per second, across the entire update_by_query operation (including slices). It can be either `-1` to turn off throttling or any decimal number like `1.7` or `12` to throttle to that level. |
+| `routing` | `string \| string[]` | No | — |
+| `scroll` | `string \| -1 \| 0` | No | The period to retain the search context for scrolling. |
+| `scroll_size` | `number` | No | The size of the scroll request that powers the operation. |
+| `search_timeout` | `string \| -1 \| 0` | No | — |
+| `search_type` | `query_then_fetch \| dfs_query_then_fetch` | No | — |
+| `slices` | `number \| auto` | No | The number of slices this task should be divided into. |
+| `sort` | `string[]` | No | A comma-separated list of &lt;field&gt;:&lt;direction&gt; pairs. |
+| `stats` | `string[]` | No | The specific `tag` of the request for logging and statistical purposes. |
+| `terminate_after` | `number` | No | The maximum number of documents to collect for each shard. If a query reaches this limit, Elasticsearch terminates the query early. Elasticsearch collects documents before sorting. IMPORTANT: Use with caution. Elasticsearch applies this parameter to each shard handling the request. When possible, let Elasticsearch perform early termination automatically. Avoid specifying this parameter for requests that target data streams with backing indices across multiple data tiers. |
+| `timeout` | `string \| -1 \| 0` | No | The period each update request waits for the following operations: dynamic mapping updates, waiting for active shards. By default, it is one minute. This guarantees Elasticsearch waits for at least the timeout before failing. The actual wait time could be longer, particularly when multiple waits occur. |
+| `version` | `boolean` | No | If `true`, returns the document version as part of a hit. |
+| `version_type` | `boolean` | No | Should the document increment the version number (internal) on hit or not (reindex) |
+| `wait_for_active_shards` | `number \| all \| index-setting` | No | The number of shard copies that must be active before proceeding with the operation. Set to `all` or any positive integer up to the total number of shards in the index (`number_of_replicas+1`). The `timeout` parameter controls how long each write request waits for unavailable shards to become available. Both work exactly the way they work in the bulk API. |
+| `wait_for_completion` | `boolean` | No | If `true`, the request blocks until the operation is complete. If `false`, Elasticsearch performs some preflight checks, launches the request, and returns a task ID that you can use to cancel or get the status of the task. Elasticsearch creates a record of this task as a document at `.tasks/task/${taskId}`. |
+| `bodyMax_docs` | `number` | No | The maximum number of documents to update. |
+| `query` | `any` | No | The documents to update using the Query DSL. |
+| `script` | `any` | No | The script to run to update the document source or metadata when updating. |
+| `slice` | `object` | No | Slice the request manually using the provided slice ID and total number of slices. |
+| `bodyConflicts` | `abort \| proceed` | No | The preferred behavior when update by query hits version conflicts: `abort` or `proceed`. |
+
+<AccordionGroup>
+<Accordion title="slice full type">
+
+```text
+{
+  field?: string,
+  id: string,
+  max: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batches` | `number \| null` | No | The number of scroll responses pulled back by the update by query. |
+| `failures` | `object[] \| null` | No | Array of failures if there were any unrecoverable errors during the process. If this is non-empty then the request ended because of those failures. Update by query is implemented using batches. Any failure causes the entire process to end, but all failures in the current batch are collected into the array. You can use the `conflicts` option to prevent reindex from ending when version conflicts occur. |
+| `noops` | `number \| null` | No | The number of documents that were ignored because the script used for the update by query returned a noop value for `ctx.op`. |
+| `deleted` | `number \| null` | No | The number of documents that were successfully deleted. |
+| `requests_per_second` | `number \| null` | No | The number of requests per second effectively run during the update by query. |
+| `retries` | `object \| null` | No | The number of retries attempted by update by query. `bulk` is the number of bulk actions retried. `search` is the number of search actions retried. |
+| `slices` | `object[] \| null` | No | Status of each slice if the update by query was sliced |
+| `task` | `string \| null` | No | — |
+| `timed_out` | `boolean \| null` | No | If true, some requests timed out during the update by query. |
+| `took` | `number \| null` | No | The number of milliseconds from start to end of the whole operation. |
+| `total` | `number \| null` | No | The number of documents that were successfully processed. |
+| `updated` | `number \| null` | No | The number of documents that were successfully updated. |
+| `version_conflicts` | `number \| null` | No | The number of version conflicts that the update by query hit. |
+| `throttled` | `string \| string \| string \| null` | No | — |
+| `throttled_millis` | `number \| null` | No | The number of milliseconds the request slept to conform to `requests_per_second`. |
+| `throttled_until` | `string \| string \| string \| null` | No | — |
+| `throttled_until_millis` | `number \| null` | No | This field should always be equal to zero in an _update_by_query response. It only has meaning when using the task API, where it indicates the next time (in milliseconds since epoch) a throttled request will be run again in order to conform to `requests_per_second`. |
+
+<AccordionGroup>
+<Accordion title="failures full type">
+
+```text
+{
+  cause?: {
+    type?: string | null,
+    reason?: string | string | null | null,
+    stack_trace?: string | null,
+    caused_by?: (recursive) | null,
+    root_cause?: (recursive)[] | null,
+    suppressed?: (recursive)[] | null
+  } | null,
+  id?: string | null,
+  index?: string | null,
+  status?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="retries full type">
+
+```text
+{
+  bulk?: number | null,
+  search?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="slices full type">
+
+```text
+{
+  slice_id?: number | null,
+  batches?: number | null,
+  created?: number | null,
+  deleted?: number | null,
+  noops?: number | null,
+  requests_per_second?: number | null,
+  retries?: {
+    bulk?: number | null,
+    search?: number | null
+  } | null,
+  throttled?: string | string | string | null,
+  throttled_millis?: number | null,
+  throttled_until?: string | string | string | null,
+  throttled_until_millis?: number | null,
+  total?: number | null,
+  updated?: number | null,
+  version_conflicts?: number | null,
+  cancelled?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

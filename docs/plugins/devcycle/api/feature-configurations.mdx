@@ -1,0 +1,284 @@
+---
+title: "DevCycle API: Feature Configurations"
+sidebarTitle: "Feature Configurations"
+description: "DevCycle API reference for Feature Configurations: 2 `devcycle.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [DevCycle API reference](/plugins/devcycle/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`featureConfigurations.list`
+
+Lists a feature's configuration in each environment (or one, with environment): its status (active or inactive) and its targeting rules (audience, rollout, variation distribution).
+
+**Risk:** `read`
+
+```ts
+await corsair.devcycle.api.featureConfigurations.list({ feature: 'new-checkout-flow', project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | A Environment key or ID |
+| `feature` | `string` | Yes | A Feature key or ID |
+| `project` | `string` | Yes | A Project key or ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _feature?: string | null,
+  _environment?: string | null,
+  _createdBy?: string | null,
+  status?: string | null,
+  startedAt?: string | null,
+  updatedAt?: string | null,
+  targets?: {
+    _id?: string | null,
+    name?: string | null,
+    audience?: {
+      name?: string | null,
+      filters?: {
+        filters?: (
+          {
+            type?: string | null
+          } | {
+            subType?: string | null,
+            comparator?: string | null,
+            values?: string[] | null,
+            type?: string | null
+          } | {
+            subType?: string | null,
+            comparator?: string | null,
+            values?: string[] | null,
+            type?: string | null
+          } | {
+            comparator?: string | null,
+            values?: string[] | null,
+            type?: string | null,
+            subType?: string | null
+          } | {
+            comparator?: string | null,
+            values?: string[] | null,
+            type?: string | null,
+            subType?: string | null
+          } | {
+            comparator?: string | null,
+            dataKey?: string | null,
+            dataKeyType?: string | null,
+            values?: (string | number | boolean)[] | null,
+            type?: string | null,
+            subType?: string | null
+          } | {
+            type?: string | null,
+            comparator?: string | null,
+            _audiences?: string[] | null
+          }
+        )[] | null,
+        operator?: string | null
+      } | null
+    } | null,
+    rollout?: {
+      startPercentage?: number | null,
+      type?: string | null,
+      startDate?: string | null,
+      stages?: {
+        percentage?: number | null,
+        type?: string | null,
+        date?: string | null
+      }[] | null
+    } | null,
+    distribution?: {
+      percentage?: number | null,
+      _variation?: string | null
+    }[] | null,
+    bucketingKey?: string | null
+  }[] | null,
+  readonly?: boolean | null,
+  hasStaticConfig?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`featureConfigurations.update`
+
+Updates a feature's configuration in one environment (environment is required): its status (active or inactive) and targeting rules (audience filters, rollout, variation distribution). SDKs serve the change at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.devcycle.api.featureConfigurations.update({ environment: 'production', feature: 'new-checkout-flow', project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | Yes | A Environment key or ID |
+| `feature` | `string` | Yes | A Feature key or ID |
+| `project` | `string` | Yes | A Project key or ID |
+| `status` | `active \| inactive` | No | Status of the Feature Configuration |
+| `targets` | `object[]` | No | The targets to evaluate what variation a user should be delivered |
+
+<AccordionGroup>
+<Accordion title="targets full type">
+
+```text
+{
+  _id?: string,
+  name?: string,
+  rollout?: {
+    startPercentage?: number,
+    type: schedule | gradual | stepped,
+    startDate: string,
+    stages?: {
+      percentage: number,
+      type: linear | discrete,
+      date: string
+    }[]
+  },
+  distribution: {
+    percentage: number,
+    _variation: string
+  }[],
+  audience: {
+    name?: string,
+    filters: {
+      filters: (
+        {
+          type: all
+        } | {
+          subType: user_id | email | platform | deviceModel,
+          comparator: = | != | exist | !exist | contain | !contain | startWith | !startWith | endWith | !endWith,
+          values?: string[],
+          type: user
+        } | {
+          subType: country,
+          comparator: = | != | exist | !exist | contain | !contain | startWith | !startWith | endWith | !endWith,
+          values?: string[],
+          type: user
+        } | {
+          comparator: = | != |
+        > |
+      >= | < | <= | exist | !exist, values?: string[], type: user, subType: appVersion} | {
+        comparator: = | != |
+      > |>= | < | <= | exist | !exist, values?: string[], type: user, subType: appVersion} | {
+        comparator: = | != |
+      > |>= | < | <= | exist | !exist | contain | !contain | startWith | !startWith | endWith | !endWith, dataKey: string, dataKeyType: String | Boolean | Number, values?: (string | number | boolean)[], type: user, subType: customData} | {
+        type: audienceMatch,
+        comparator?: = | !=,
+        _audiences?: string[]
+      })[],
+      operator: and | or
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_feature` | `string \| null` | No | ID of the Feature owning the Configuration |
+| `_environment` | `string \| null` | No | ID of the Environment owning the Configuration |
+| `_createdBy` | `string \| null` | No | User who created the Feature Configuration |
+| `status` | `string \| null` | No | Status of the Feature Configuration |
+| `startedAt` | `string \| null` | No | Date the Feature Configuration was started |
+| `updatedAt` | `string \| null` | No | The date the Feature Configuration was last updated |
+| `targets` | `object[] \| null` | No | The targets to evaluate what variation a user should be delivered |
+| `readonly` | `boolean \| null` | No | Controls whether the feature configuration is editable for a given user |
+| `hasStaticConfig` | `boolean \| null` | No | Flag to indicate if the Feature owning the configuration has been marked as complete. If true, the user targeting rules are ignored and the static variation is always used. |
+
+<AccordionGroup>
+<Accordion title="targets full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  audience?: {
+    name?: string | null,
+    filters?: {
+      filters?: (
+        {
+          type?: string | null
+        } | {
+          subType?: string | null,
+          comparator?: string | null,
+          values?: string[] | null,
+          type?: string | null
+        } | {
+          subType?: string | null,
+          comparator?: string | null,
+          values?: string[] | null,
+          type?: string | null
+        } | {
+          comparator?: string | null,
+          values?: string[] | null,
+          type?: string | null,
+          subType?: string | null
+        } | {
+          comparator?: string | null,
+          values?: string[] | null,
+          type?: string | null,
+          subType?: string | null
+        } | {
+          comparator?: string | null,
+          dataKey?: string | null,
+          dataKeyType?: string | null,
+          values?: (string | number | boolean)[] | null,
+          type?: string | null,
+          subType?: string | null
+        } | {
+          type?: string | null,
+          comparator?: string | null,
+          _audiences?: string[] | null
+        }
+      )[] | null,
+      operator?: string | null
+    } | null
+  } | null,
+  rollout?: {
+    startPercentage?: number | null,
+    type?: string | null,
+    startDate?: string | null,
+    stages?: {
+      percentage?: number | null,
+      type?: string | null,
+      date?: string | null
+    }[] | null
+  } | null,
+  distribution?: {
+    percentage?: number | null,
+    _variation?: string | null
+  }[] | null,
+  bucketingKey?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

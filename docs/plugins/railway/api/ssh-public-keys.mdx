@@ -1,0 +1,246 @@
+---
+title: "Railway API: Ssh Public Keys"
+sidebarTitle: "Ssh Public Keys"
+description: "Railway API reference for Ssh Public Keys: 5 `railway.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Railway API reference](/plugins/railway/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approveSignup
+
+`sshPublicKeys.approveSignup`
+
+Approve an SSH signup: register the offered SSH key on the authenticated account so the agent is recognized. When the key owns an anonymous trial box, claims that trial into workspaceId and re-owns the key
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.sshPublicKeys.approveSignup({ code: 'postgres' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | — |
+| `workspaceId` | `string` | No | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## create
+
+`sshPublicKeys.create`
+
+Creates a new SSH public key. When workspaceId is provided (or omitted under a workspace-scoped API token, in which case it defaults to the token's workspace), the key is owned by the workspace and can be used by anyone authenticating as that workspace via native SSH; requires workspace ADMIN access. Otherwise the key is owned by the authenticated user
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.sshPublicKeys.create({
+	input: { name: 'api', publicKey: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  name: string,
+  publicKey: string,
+  workspaceId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | — |
+| `fingerprint` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `publicKey` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `userId` | `string \| null` | No | — |
+| `workspaceId` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`sshPublicKeys.delete`
+
+Deletes an SSH public key
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.railway.api.sshPublicKeys.delete({ id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## list
+
+`sshPublicKeys.list`
+
+Gets SSH public keys. If workspaceId is provided, returns the keys owned by that workspace (requires workspace MEMBER access). Under a workspace-scoped API token, workspaceId defaults to the token's workspace when omitted; otherwise returns the authenticated user's personal keys, one page at a time (first/after)
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.sshPublicKeys.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+| `first` | `number` | No | — |
+| `last` | `number` | No | — |
+| `workspaceId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The nodes of this page. |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  createdAt?: string | null,
+  fingerprint?: string | null,
+  id?: string | null,
+  name?: string | null,
+  publicKey?: string | null,
+  updatedAt?: string | null,
+  userId?: string | null,
+  workspaceId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null,
+  endCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## signupInfo
+
+`sshPublicKeys.signupInfo`
+
+Details for an SSH signup confirm page: the SSH key fingerprint to verify before binding it to the account, and the trial box it owns if any
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.sshPublicKeys.signupInfo({ code: 'postgres' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `claimableWorkspaces` | `object[] \| null` | No | — |
+| `fingerprint` | `string \| null` | No | — |
+| `origin` | `object \| null` | No | Where the terminal that started an SSH signup connected from. |
+| `trial` | `object \| null` | No | The anonymous trial box the offered SSH key currently owns; approving the signup claims it. |
+
+<AccordionGroup>
+<Accordion title="claimableWorkspaces full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="origin full type">
+
+```text
+{
+  ip?: string | null,
+  requestedAt?: string | null,
+  sameNetwork?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trial full type">
+
+```text
+{
+  buildExpiresAt?: string | null,
+  cloudAgentId?: string | null,
+  projectId?: string | null,
+  projectName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

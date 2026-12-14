@@ -1,0 +1,58 @@
+---
+title: "TheirStack API: Catalog"
+sidebarTitle: "Catalog"
+description: "TheirStack API reference for Catalog: 1 `theirstack.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [TheirStack API reference](/plugins/theirstack/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listLocations
+
+`catalog.listLocations`
+
+Search for geographic locations by name or ID to retrieve standardized location data including city, region, and country. Use the location IDs in the job_location_or and job_location_not filters of a job search to filter by city or region. When you search by name, locations with more job postings in the last year come first, so the first result is usually the one to use in a job search filter. Name searches leave out third-order and smaller administrative divisions (ADM3, ADM4, ADM5, ADMD) unless you ask for them with feature_code.
+
+**Risk:** `read`
+
+```ts
+await corsair.theirstack.api.catalog.listLocations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| number[] \| null` | No | The ids of the locations |
+| `name` | `string \| null` | No | Search value for the location, this will be used to filter the locations by name |
+| `country_code` | `string \| null` | No | The country code of the location, all the returned locations will be filtered by this country code |
+| `feature_code` | `string \| string[] \| null` | No | GeoNames feature code(s) to filter by location type (e.g. PPL=populated place, ADM1=first-order admin division). See https://www.geonames.org/export/codes.html |
+| `offset` | `number` | No | The offset of the results |
+| `limit` | `number` | No | The limit of the results |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  admin1_name?: string | null | null,
+  country_code?: string | null | null,
+  feature_code?: string | null,
+  feature_name?: string | null,
+  display_name?: string | null,
+  country_name?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,776 @@
+---
+title: "Procore API: Company Level Direct Costs"
+sidebarTitle: "Company Level Direct Costs"
+description: "Procore API reference for Company Level Direct Costs: 7 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkDestroy
+
+`companyLevelDirectCosts.bulkDestroy`
+
+Bulk Destroy Direct Costs. Deletes multiple Direct Costs along with all associated line items, payment records, and attachments. This endpoint does not support concurrent requests. If a request is made while another updated request is in progress, the second request will be rejected with a 409 status code.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.companyLevelDirectCosts.bulkDestroy({
+	company_id: '8',
+	items: ['252'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `items` | `string[]` | Yes | List of Direct Cost IDs to be deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## bulkUpdate
+
+`companyLevelDirectCosts.bulkUpdate`
+
+Bulk Update Direct Costs. Updates multiple Direct Costs by Company. The number of Direct Costs that can be updated in a single request is limited to 100. This endpoint does not support concurrent requests. If a request is made while another updated request is in progress, the second request will be rejected with a 409 status code. Needs approval: it can execute, approve, void or record payment on a financial record (payment_date).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.companyLevelDirectCosts.bulkUpdate({
+	company_id: '8',
+	items: [{ id: '100' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  vendor_id?: string,
+  description?: string,
+  invoice_number?: string,
+  received_date?: string,
+  accounting_date?: string,
+  direct_cost_date?: string,
+  payment_date?: string,
+  direct_cost_type?: invoice,
+  paid_status?: paid | partially_paid | unpaid,
+  discount_date?: string,
+  payment_due_date?: string,
+  terms?: string,
+  direct_cost_attachment_id?: string,
+  billed_amount?: string,
+  currency_iso_code?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  accounting_date?: string | number | null | null,
+  beneficiary_account_status?: string | null | null,
+  billed_amount?: string | number | null | null,
+  created_at?: string | number | null,
+  company_currency_amounts?: {
+    billed_amount?: string | number | null,
+    line_item_total?: string | number | null,
+    tax_amount?: string | number | null,
+    grand_total_with_tax?: string | number | null
+  } | null | null,
+  project_currency_amounts?: {
+    billed_amount?: string | number | null,
+    line_item_total?: string | number | null,
+    tax_amount?: string | number | null,
+    grand_total_with_tax?: string | number | null
+  } | null | null,
+  currency_configuration?: {
+    base_currency_iso_code?: string | number | null | null,
+    currency_iso_code?: string | number | null | null,
+    currency_exchange_rate?: string | number | null | null
+  } | null,
+  description?: string | number | null | null,
+  direct_cost_attachment?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    content_type?: string | number | null,
+    url?: string | number | null,
+    uuid?: string | number | null,
+    created_at?: string | number | null
+  } | null | null,
+  direct_cost_date?: string | number | null | null,
+  direct_cost_type?: string | null,
+  discount_date?: string | number | null | null,
+  employee?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null | null,
+  erp?: {
+    status?: string | number | null
+  } | null | null,
+  invoice_number?: string | number | null | null,
+  line_item_total?: string | number | null | null,
+  tax_amount?: string | number | null,
+  grand_total_with_tax?: string | number | null,
+  tax_breakdown?: {
+    subtotal?: string | number | null,
+    tax_total?: string | number | null,
+    grand_total?: string | number | null,
+    tax_details?: {
+      tax_code_id?: string | number | null,
+      tax_code_name?: string | number | null,
+      tax_code_rate?: string | number | null,
+      tax_code_rate_id?: string | number | null,
+      amount?: string | number | null,
+      taxable_amount?: string | number | null,
+      selected_tax_code_id?: string | number | null,
+      selected_tax_code_name?: string | number | null,
+      selected_tax_code_rate_key?: string | number | null
+    }[] | null
+  } | null,
+  paid_amount?: string | number | null | null,
+  remaining_amount?: string | number | null | null,
+  disbursements?: {
+    disbursement_uuid?: string | number | null | null,
+    disbursement_identifier?: number | string | null | null,
+    disbursement_name?: string | number | null | null
+  }[] | null,
+  paid_status?: string | null,
+  payment_date?: string | number | null | null,
+  payment_due_date?: string | number | null | null,
+  projects?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    currency_configuration?: {
+      multicurrency_enabled?: boolean | null,
+      base_currency_iso_code?: string | number | null | null,
+      currency_exchange_rate?: string | number | null,
+      currency_iso_code?: string | number | null | null
+    } | null,
+    project_currency_amounts?: {
+      billed_amount?: string | number | null,
+      line_item_total?: string | number | null,
+      tax_amount?: string | number | null,
+      grand_total_with_tax?: string | number | null
+    } | null | null
+  }[] | null,
+  received_date?: string | number | null | null,
+  review_status?: string | null | null,
+  ai_autofill?: boolean | null,
+  status?: string | null,
+  terms?: string | number | null | null,
+  updated_at?: string | number | null,
+  uploaded_at?: string | number | null | null,
+  uploaded_by?: string | number | null | null,
+  vendor?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    origin_code?: string | number | null | null
+  } | null | null,
+  workflow_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`companyLevelDirectCosts.delete`
+
+Delete Direct Cost. Deletes a single Direct Cost along with all associated line items, payment records and attachments. This endpoint does not support concurrent requests. If a request is made while another updated request is in progress, the second request will be rejected with a 409 status code.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.companyLevelDirectCosts.delete({ company_id: '8', id: '771344' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `id` | `string` | Yes | ID of the Direct Cost |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`companyLevelDirectCosts.get`
+
+Get Direct Cost. Fetches a single Direct Cost by ID. Takes `company_id`, `id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.companyLevelDirectCosts.get({ company_id: '8', id: '771344' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `id` | `string` | Yes | ID of the Direct Cost |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  accounting_date?: string | number | null | null,
+  beneficiary_account_status?: string | null | null,
+  billed_amount?: string | number | null | null,
+  created_at?: string | number | null,
+  company_currency_amounts?: {
+    billed_amount?: string | number | null,
+    line_item_total?: string | number | null,
+    tax_amount?: string | number | null,
+    grand_total_with_tax?: string | number | null
+  } | null | null,
+  project_currency_amounts?: {
+    billed_amount?: string | number | null,
+    line_item_total?: string | number | null,
+    tax_amount?: string | number | null,
+    grand_total_with_tax?: string | number | null
+  } | null | null,
+  currency_configuration?: {
+    base_currency_iso_code?: string | number | null | null,
+    currency_iso_code?: string | number | null | null,
+    currency_exchange_rate?: string | number | null | null
+  } | null,
+  description?: string | number | null | null,
+  direct_cost_attachment?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    content_type?: string | number | null,
+    url?: string | number | null,
+    uuid?: string | number | null,
+    created_at?: string | number | null
+  } | null | null,
+  direct_cost_date?: string | number | null | null,
+  direct_cost_type?: string | null,
+  discount_date?: string | number | null | null,
+  employee?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null | null,
+  erp?: {
+    status?: string | number | null
+  } | null | null,
+  invoice_number?: string | number | null | null,
+  line_item_total?: string | number | null | null,
+  tax_amount?: string | number | null,
+  grand_total_with_tax?: string | number | null,
+  tax_breakdown?: {
+    subtotal?: string | number | null,
+    tax_total?: string | number | null,
+    grand_total?: string | number | null,
+    tax_details?: {
+      tax_code_id?: string | number | null,
+      tax_code_name?: string | number | null,
+      tax_code_rate?: string | number | null,
+      tax_code_rate_id?: string | number | null,
+      amount?: string | number | null,
+      taxable_amount?: string | number | null,
+      selected_tax_code_id?: string | number | null,
+      selected_tax_code_name?: string | number | null,
+      selected_tax_code_rate_key?: string | number | null
+    }[] | null
+  } | null,
+  paid_amount?: string | number | null | null,
+  remaining_amount?: string | number | null | null,
+  disbursements?: {
+    disbursement_uuid?: string | number | null | null,
+    disbursement_identifier?: number | string | null | null,
+    disbursement_name?: string | number | null | null
+  }[] | null,
+  paid_status?: string | null,
+  payment_date?: string | number | null | null,
+  payment_due_date?: string | number | null | null,
+  projects?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    currency_configuration?: {
+      multicurrency_enabled?: boolean | null,
+      base_currency_iso_code?: string | number | null | null,
+      currency_exchange_rate?: string | number | null,
+      currency_iso_code?: string | number | null | null
+    } | null,
+    project_currency_amounts?: {
+      billed_amount?: string | number | null,
+      line_item_total?: string | number | null,
+      tax_amount?: string | number | null,
+      grand_total_with_tax?: string | number | null
+    } | null | null
+  }[] | null,
+  received_date?: string | number | null | null,
+  review_status?: string | null | null,
+  ai_autofill?: boolean | null,
+  status?: string | null,
+  terms?: string | number | null | null,
+  updated_at?: string | number | null,
+  uploaded_at?: string | number | null | null,
+  uploaded_by?: string | number | null | null,
+  vendor?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    origin_code?: string | number | null | null
+  } | null | null,
+  workflow_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBy
+
+`companyLevelDirectCosts.getBy`
+
+Get Direct Costs by Company. Returns a paginated list of Direct Costs for the specified company. Supports filtering, sorting, and grouping.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.companyLevelDirectCosts.getBy({ company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `query` | `string` | No | Search query string to filter direct costs. |
+| `sort` | `direct_cost_file \| -direct_cost_file \| invoice_number \| -invoice_number \| invoice_date \| -invoice_date \| vendor \| -vendor \| project \| -project \| direct_cost_type \| -direct_cost_type \| uploaded_by \| -uploaded_by \| description \| -description \| received_date \| -received_date \| direct_cost_date \| -direct_cost_date \| accounting_date \| -accounting_date \| uploaded_at \| -uploaded_at \| billing_period \| -billing_period \| billed_amount \| -billed_amount \| line_item_total \| -line_item_total \| status \| -status \| review_status \| -review_status \| beneficiary_account_status \| -beneficiary_account_status \| paid_amount \| -paid_amount \| grand_total_with_tax \| -grand_total_with_tax` | No | Return items sorted by the specified attribute. Only one sort column is allowed. Direction (asc/desc) can be controlled by prefixing the sort parameter with '-' for descending order. For example: "invoice_number" for ascending, "-invoice_number" for descending. The grand_total_with_tax sort is only available when taxes are enabled for the company; otherwise the request fails with a 400 error. |
+| `group` | `project \| status \| paid_status \| vendor \| beneficiary_account_status` | No | Return items grouped by the specified attribute. When grouping by beneficiary_account_status, vendors without beneficiary accounts are grouped as NOT_INVITED and Direct Costs without vendors are grouped under a null value. When group is used, each item in data is a group row instead of a Direct Cost. A group row contains total_count (a number), line_item_total, billed_amount, tax_amount and grand_total_with_tax (sums for the group, as decimal strings), plus the attribute the rows are grouped by (project, status, paid_status, vendor or beneficiary_account_status). Each group row also has company_currency_amounts, and a row for project grouping also has project_currency_amounts. Both contain billed_amount, line_item_total, tax_amount and grand_total_with_tax as decimal strings. They are filled in only when grouping by project in a company with multi-currency enabled; otherwise they are null. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  status?: (draft | in_review | revise_and_resubmit | approved | rejected)[],
+  review_status?: (ready | missing_requirements)[],
+  received_date?: string[],
+  direct_cost_date?: string[],
+  accounting_date?: string[],
+  payment_due_date?: string[],
+  payment_date?: string[],
+  uploaded_by?: string[],
+  project_ids?: string[],
+  pay_enabled_only?: boolean,
+  id?: string[],
+  paid_status?: (paid | partially_paid | unpaid)[],
+  vendor?: string[],
+  beneficiary_account_status?: (INVITED | NO_BANK_INFORMATION | AWAITING_BANK_INFO | BANKING_INFO_UNDER_REVIEW | NEEDS_REVIEW | MICRO_DEPOSIT_IN_PROGRESS | APPROVED | NOT_INVITED)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    accounting_date?: string | number | null | null,
+    beneficiary_account_status?: string | null | null,
+    billed_amount?: string | number | null | null,
+    created_at?: string | number | null,
+    company_currency_amounts?: {
+      billed_amount?: string | number | null,
+      line_item_total?: string | number | null,
+      tax_amount?: string | number | null,
+      grand_total_with_tax?: string | number | null
+    } | null | null,
+    project_currency_amounts?: {
+      billed_amount?: string | number | null,
+      line_item_total?: string | number | null,
+      tax_amount?: string | number | null,
+      grand_total_with_tax?: string | number | null
+    } | null | null,
+    currency_configuration?: {
+      base_currency_iso_code?: string | number | null | null,
+      currency_iso_code?: string | number | null | null,
+      currency_exchange_rate?: string | number | null | null
+    } | null,
+    description?: string | number | null | null,
+    direct_cost_attachment?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      content_type?: string | number | null,
+      url?: string | number | null,
+      uuid?: string | number | null,
+      created_at?: string | number | null
+    } | null | null,
+    direct_cost_date?: string | number | null | null,
+    direct_cost_type?: string | null,
+    discount_date?: string | number | null | null,
+    employee?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null | null,
+    erp?: {
+      status?: string | number | null
+    } | null | null,
+    invoice_number?: string | number | null | null,
+    line_item_total?: string | number | null | null,
+    tax_amount?: string | number | null,
+    grand_total_with_tax?: string | number | null,
+    tax_breakdown?: {
+      subtotal?: string | number | null,
+      tax_total?: string | number | null,
+      grand_total?: string | number | null,
+      tax_details?: {
+        tax_code_id?: string | number | null,
+        tax_code_name?: string | number | null,
+        tax_code_rate?: string | number | null,
+        tax_code_rate_id?: string | number | null,
+        amount?: string | number | null,
+        taxable_amount?: string | number | null,
+        selected_tax_code_id?: string | number | null,
+        selected_tax_code_name?: string | number | null,
+        selected_tax_code_rate_key?: string | number | null
+      }[] | null
+    } | null,
+    paid_amount?: string | number | null | null,
+    remaining_amount?: string | number | null | null,
+    disbursements?: {
+      disbursement_uuid?: string | number | null | null,
+      disbursement_identifier?: number | string | null | null,
+      disbursement_name?: string | number | null | null
+    }[] | null,
+    paid_status?: string | null,
+    payment_date?: string | number | null | null,
+    payment_due_date?: string | number | null | null,
+    projects?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      currency_configuration?: {
+        multicurrency_enabled?: boolean | null,
+        base_currency_iso_code?: string | number | null | null,
+        currency_exchange_rate?: string | number | null,
+        currency_iso_code?: string | number | null | null
+      } | null,
+      project_currency_amounts?: {
+        billed_amount?: string | number | null,
+        line_item_total?: string | number | null,
+        tax_amount?: string | number | null,
+        grand_total_with_tax?: string | number | null
+      } | null | null
+    }[] | null,
+    received_date?: string | number | null | null,
+    review_status?: string | null | null,
+    ai_autofill?: boolean | null,
+    status?: string | null,
+    terms?: string | number | null | null,
+    updated_at?: string | number | null,
+    uploaded_at?: string | number | null | null,
+    uploaded_by?: string | number | null | null,
+    vendor?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      origin_code?: string | number | null | null
+    } | null | null,
+    workflow_type?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getChangeHistoryFor
+
+`companyLevelDirectCosts.getChangeHistoryFor`
+
+Get Change History for a Direct Cost. Fetches change history for a single Direct Cost. By default, the change history is sorted by created_at in descending order.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.companyLevelDirectCosts.getChangeHistoryFor({ company_id: '8', id: '771344' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `id` | `string` | Yes | ID of the Direct Cost |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `created_at \| -created_at` | No | Return items with the specified sort. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    created_by?: string | number | null,
+    created_at?: string | number | null,
+    column?: string | number | null,
+    old_value?: string | number | null | null,
+    new_value?: string | number | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`companyLevelDirectCosts.update`
+
+Update Direct Cost. Updates a single Direct Cost. This endpoint does not support concurrent requests. If a request is made while another updated request is in progress, the second request will be rejected with a 409 status code. Needs approval: it can execute, approve, void or record payment on a financial record (payment_date).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.companyLevelDirectCosts.update({ company_id: '8', id: '771344', vendor_id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `id` | `string` | Yes | ID of the Direct Cost |
+| `vendor_id` | `string` | No | Vendor ID |
+| `description` | `string` | No | Description of the Direct Cost |
+| `invoice_number` | `string` | No | Vendor invoice number |
+| `received_date` | `string` | No | Date the Direct Cost was received |
+| `accounting_date` | `string` | No | Accounting date |
+| `direct_cost_date` | `string` | No | Invoice/item date |
+| `payment_date` | `string` | No | Payment date. When payment records are enabled for the company, this field is rejected: the payment date is set from the latest date of the Direct Cost's payment records. |
+| `direct_cost_type` | `invoice` | No | Type of the Direct Cost. Only invoice-type Direct Costs are supported. |
+| `paid_status` | `paid \| partially_paid \| unpaid` | No | Paid status. When payment records are enabled for the company, this field is rejected: the paid status is calculated from the Direct Cost's payment records. Use the Mark Direct Costs as Paid endpoint to record a payment for the remaining amount instead. |
+| `discount_date` | `string` | No | Discount date |
+| `payment_due_date` | `string` | No | Payment due date |
+| `terms` | `string` | No | Payment terms |
+| `direct_cost_attachment_id` | `string` | No | Associated attachment ID |
+| `billed_amount` | `string` | No | Billed amount |
+| `currency_iso_code` | `string` | No | ISO 4217 currency code to assign to the Direct Cost (e.g. USD). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  accounting_date?: string | number | null | null,
+  beneficiary_account_status?: string | null | null,
+  billed_amount?: string | number | null | null,
+  created_at?: string | number | null,
+  company_currency_amounts?: {
+    billed_amount?: string | number | null,
+    line_item_total?: string | number | null,
+    tax_amount?: string | number | null,
+    grand_total_with_tax?: string | number | null
+  } | null | null,
+  project_currency_amounts?: {
+    billed_amount?: string | number | null,
+    line_item_total?: string | number | null,
+    tax_amount?: string | number | null,
+    grand_total_with_tax?: string | number | null
+  } | null | null,
+  currency_configuration?: {
+    base_currency_iso_code?: string | number | null | null,
+    currency_iso_code?: string | number | null | null,
+    currency_exchange_rate?: string | number | null | null
+  } | null,
+  description?: string | number | null | null,
+  direct_cost_attachment?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    content_type?: string | number | null,
+    url?: string | number | null,
+    uuid?: string | number | null,
+    created_at?: string | number | null
+  } | null | null,
+  direct_cost_date?: string | number | null | null,
+  direct_cost_type?: string | null,
+  discount_date?: string | number | null | null,
+  employee?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null | null,
+  erp?: {
+    status?: string | number | null
+  } | null | null,
+  invoice_number?: string | number | null | null,
+  line_item_total?: string | number | null | null,
+  tax_amount?: string | number | null,
+  grand_total_with_tax?: string | number | null,
+  tax_breakdown?: {
+    subtotal?: string | number | null,
+    tax_total?: string | number | null,
+    grand_total?: string | number | null,
+    tax_details?: {
+      tax_code_id?: string | number | null,
+      tax_code_name?: string | number | null,
+      tax_code_rate?: string | number | null,
+      tax_code_rate_id?: string | number | null,
+      amount?: string | number | null,
+      taxable_amount?: string | number | null,
+      selected_tax_code_id?: string | number | null,
+      selected_tax_code_name?: string | number | null,
+      selected_tax_code_rate_key?: string | number | null
+    }[] | null
+  } | null,
+  paid_amount?: string | number | null | null,
+  remaining_amount?: string | number | null | null,
+  disbursements?: {
+    disbursement_uuid?: string | number | null | null,
+    disbursement_identifier?: number | string | null | null,
+    disbursement_name?: string | number | null | null
+  }[] | null,
+  paid_status?: string | null,
+  payment_date?: string | number | null | null,
+  payment_due_date?: string | number | null | null,
+  projects?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    currency_configuration?: {
+      multicurrency_enabled?: boolean | null,
+      base_currency_iso_code?: string | number | null | null,
+      currency_exchange_rate?: string | number | null,
+      currency_iso_code?: string | number | null | null
+    } | null,
+    project_currency_amounts?: {
+      billed_amount?: string | number | null,
+      line_item_total?: string | number | null,
+      tax_amount?: string | number | null,
+      grand_total_with_tax?: string | number | null
+    } | null | null
+  }[] | null,
+  received_date?: string | number | null | null,
+  review_status?: string | null | null,
+  ai_autofill?: boolean | null,
+  status?: string | null,
+  terms?: string | number | null | null,
+  updated_at?: string | number | null,
+  uploaded_at?: string | number | null | null,
+  uploaded_by?: string | number | null | null,
+  vendor?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    origin_code?: string | number | null | null
+  } | null | null,
+  workflow_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

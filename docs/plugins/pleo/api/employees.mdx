@@ -1,0 +1,296 @@
+---
+title: "Pleo API: Employees"
+sidebarTitle: "Employees"
+description: "Pleo API reference for Employees: 5 `pleo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pleo API reference](/plugins/pleo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`employees.create`
+
+Use this endpoint to create an employee with the member role. The company is taken from the access token; companyId only needs to be sent when the token is scoped to an organisation. If no user exists for the email, one is created and an invitation email to join Pleo is sent once the employee is fully set up. No verification email is sent. If the user already exists, no invitation is sent. When hasCardAccess is true, the company's default spending limits are applied to the employee.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pleo.api.employees.create({ email: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | No | External ID of the Employee. |
+| `companyId` | `string` | No | ID of the company the Employee is created in. Taken from the access token when the token is scoped to a single company, in which case it can be omitted. Required when the token is scoped to an organisation. |
+| `email` | `string` | Yes | Email of the Employee. The invitation to join Pleo is sent to this address. |
+| `firstName` | `string` | No | First name of the Employee. Defaults to the email when omitted. |
+| `hasCardAccess` | `boolean` | No | Whether the Employee can have cards. When true, the company's default spending limits are applied to the Employee. Defaults to false. |
+| `jobTitle` | `string` | No | Job title of the Employee. |
+| `lastName` | `string` | No | Last name of the Employee. |
+| `phone` | `string` | No | Phone number of the Employee. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    avatar?: {
+      url?: string | null
+    } | null,
+    code?: string | null,
+    companyId?: string | null,
+    email?: string | null,
+    firstName?: string | null,
+    id?: string | null,
+    isDeleted?: boolean | null,
+    jobTitle?: string | null,
+    lastName?: string | null,
+    phone?: string | null,
+    role?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`employees.delete`
+
+Use this endpoint to delete an employee. The employee loses access to the company, their cards are destroyed and they are removed from their team. No request body is needed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pleo.api.employees.delete({ employeeId: 'e3118b03-691c-4bd4-944e-1a9c1f1031b7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Enter the employee ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pleo accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`employees.get`
+
+Search for a specific employee by employee ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.pleo.api.employees.get({ employeeId: 'e3118b03-691c-4bd4-944e-1a9c1f1031b7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Enter the employee ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    avatar?: {
+      url?: string | null
+    } | null,
+    code?: string | null,
+    companyId?: string | null,
+    email?: string | null,
+    firstName?: string | null,
+    id?: string | null,
+    isDeleted?: boolean | null,
+    jobTitle?: string | null,
+    lastName?: string | null,
+    phone?: string | null,
+    role?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`employees.list`
+
+Use this endpoint to search for multiple employees. By default only active employees are returned; set the includeDeleted query parameter to true to also include deleted employees, which are flagged with isDeleted=true.
+
+**Risk:** `read`
+
+```ts
+await corsair.pleo.api.employees.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | No | Enter the company ID of the employees you are searching for. This is not a mandatory parameter; hence, if you do not know the company ID, the response message contains details of all employees to which you have access. If you are searching for employees at the organisation level, ensure that the access token used for authentication has the correct permissions. |
+| `email` | `string` | No | The email of the Employee you are searching for. |
+| `code` | `string` | No | The external ID of the Employee you are searching for. |
+| `includeDeleted` | `boolean` | No | Set to true to also return deleted employees. Deleted employees are returned alongside active employees and can be identified by the isDeleted field in the response. The email of a deleted employee is returned with a prefix of the form __xxxxxx__ (for example __abc123__jane@example.com), so searching by the original email will not match deleted employees. Defaults to false, in which case only active employees are returned. |
+| `before` | `string` | No | Lower bound of the page of data to return (cannot be used together with [after] or [offset]). |
+| `after` | `string` | No | Upper bound of the page of data to return (cannot be used together with [before] or [offset]). |
+| `offset` | `number` | No | Offset of the page of data to return (cannot be used together with [before] or [after]). |
+| `limit` | `number` | No | The maximum amount of items to return. |
+| `sorting_keys` | `string[]` | No | The keys to sort the results by. |
+| `sorting_order` | `(ASC \| ASC_NULLS_FIRST \| ASC_NULLS_LAST \| DESC \| DESC_NULLS_FIRST \| DESC_NULLS_LAST)[]` | No | The order to sort the results by. Must be the same length as [sortingKeys]; one order per key. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    avatar?: {
+      url?: string | null
+    } | null,
+    code?: string | null,
+    companyId?: string | null,
+    email?: string | null,
+    firstName?: string | null,
+    id?: string | null,
+    isDeleted?: boolean | null,
+    jobTitle?: string | null,
+    lastName?: string | null,
+    phone?: string | null,
+    role?: string | null
+  }[] | null,
+  pagination?: {
+    currentRequestPagination?: {
+      after?: string | null,
+      before?: string | null,
+      limit?: number | null,
+      offset?: number | null,
+      parameters?: Record<string, string[]> | null,
+      sortingKeys?: string[] | null,
+      sortingOrder?: string[] | null
+    } | null,
+    endCursor?: string | null,
+    hasNextPage?: boolean | null,
+    hasPreviousPage?: boolean | null,
+    startCursor?: string | null,
+    total?: number | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`employees.update`
+
+Use this endpoint to update an employee's first name, last name, email, job title, phone, code and role. Fields that are omitted are left unchanged. Changing the email does not take effect immediately: a verification email is sent and the email is only changed once the user confirms it, so the response still contains the current email until then.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pleo.api.employees.update({ employeeId: 'e3118b03-691c-4bd4-944e-1a9c1f1031b7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Enter the employee ID. |
+| `code` | `string` | No | External ID of the Employee. Left unchanged when omitted. |
+| `email` | `string` | No | Email of the Employee. Left unchanged when omitted. |
+| `firstName` | `string` | No | First name of the Employee. Left unchanged when omitted. |
+| `jobTitle` | `string` | No | Job title of the Employee. Left unchanged when omitted. |
+| `lastName` | `string` | No | Last name of the Employee. Left unchanged when omitted. |
+| `phone` | `string` | No | Phone number of the Employee. Left unchanged when omitted. |
+| `role` | `member \| owner \| bookkeeper-extended \| bookkeeper-basic` | No | Role of the Employee. Company employees can be changed between member and owner, bookkeepers between bookkeeper-basic and bookkeeper-extended. Left unchanged when omitted. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    avatar?: {
+      url?: string | null
+    } | null,
+    code?: string | null,
+    companyId?: string | null,
+    email?: string | null,
+    firstName?: string | null,
+    id?: string | null,
+    isDeleted?: boolean | null,
+    jobTitle?: string | null,
+    lastName?: string | null,
+    phone?: string | null,
+    role?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

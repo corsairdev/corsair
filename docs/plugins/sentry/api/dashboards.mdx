@@ -1,0 +1,1187 @@
+---
+title: "Sentry API: Dashboards"
+sidebarTitle: "Dashboards"
+description: "Sentry API reference for Dashboards: 7 `sentry.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sentry API reference](/plugins/sentry/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`dashboards.create`
+
+Create a New Dashboard for an Organization. Create a new dashboard for the given Organization. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.dashboards.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `title` | `string` | Yes | The user defined title for this dashboard. |
+| `id` | `string` | No | A dashboard's unique id. |
+| `widgets` | `object[]` | No | A json list of widgets saved in this dashboard. |
+| `projects` | `number[]` | No | The saved projects filter for this dashboard. |
+| `environment` | `string[] \| null` | No | The saved environment filter for this dashboard. |
+| `period` | `string \| null` | No | The saved time range period for this dashboard. |
+| `start` | `string \| null` | No | The saved start time for this dashboard. |
+| `end` | `string \| null` | No | The saved end time for this dashboard. |
+| `filters` | `object` | No | The saved filters for this dashboard. |
+| `utc` | `boolean` | No | Setting that lets you display saved time range for this dashboard in UTC. |
+| `permissions` | `object \| null` | No | Permissions that restrict users from editing dashboards |
+| `query_priority` | `normal \| faster \| null \| null` | No | The query priority * `normal` * `faster` |
+| `is_favorited` | `boolean` | No | Favorite the dashboard automatically for the request user |
+
+<AccordionGroup>
+<Accordion title="widgets full type">
+
+```text
+{
+  id?: string,
+  title?: string,
+  description?: string | null,
+  thresholds?: {
+  } | null,
+  display_type?: line | area | bar | table | big_number | details | categorical_bar | wheel | rage_and_dead_clicks | server_tree | text | agents_traces_table | heatmap,
+  interval?: string,
+  queries?: {
+    id?: string,
+    fields?: string[],
+    aggregates?: string[] | null,
+    transformations?: {
+    },
+    columns?: string[] | null,
+    field_aliases?: string[] | null,
+    name?: string,
+    conditions?: string,
+    orderby?: string,
+    is_hidden?: boolean,
+    on_demand_extraction?: {
+      extraction_state?: string,
+      enabled?: boolean
+    },
+    on_demand_extraction_disabled?: boolean,
+    selected_aggregate?: number | null,
+    linked_dashboards?: {
+      field: string,
+      dashboard_id: string
+    }[] | null
+  }[],
+  widget_type?: discover | issue | metrics | error-events | transaction-like | spans | logs | tracemetrics | preprod-app-size | null | null,
+  limit?: number | null,
+  layout?: {
+    x: number,
+    y: number,
+    w: number,
+    h: number
+  } | null,
+  axis_range?: auto | dataMin | null | null,
+  legend_type?: default | breakdown | null | null
+}[]
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  is_editable_by_everyone: boolean,
+  teams_with_edit_access?: number[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `(string \| null)[] \| null` | No | Saved environment filter for the dashboard |
+| `period` | `string \| null` | No | Saved relative time range, such as 24h |
+| `utc` | `string \| null` | No | Whether the saved time range is shown in UTC |
+| `expired` | `boolean \| null` | No | Whether the saved start time was outside data retention and was moved forward |
+| `start` | `string \| null` | No | Saved start of the time range (ISO 8601) |
+| `end` | `string \| null` | No | Saved end of the time range (ISO 8601) |
+| `id` | `string \| null` | No | ID of the dashboard |
+| `title` | `string \| null` | No | Title of the dashboard |
+| `dateCreated` | `string \| null` | No | When the dashboard was created (ISO 8601) |
+| `createdBy` | `object \| null` | No | User who created the dashboard |
+| `widgets` | `object[] \| null` | No | Widgets on the dashboard |
+| `projects` | `(number \| null)[] \| null` | No | Saved project filter for the dashboard. [-1] means all projects |
+| `filters` | `object \| null` | No | Saved release and global filters for the dashboard |
+| `permissions` | `object \| null` | No | Edit permissions for the dashboard |
+| `isFavorited` | `boolean \| null` | No | Whether the requesting user favorited the dashboard |
+| `prebuiltId` | `number \| null \| null` | No | ID of the prebuilt dashboard this dashboard comes from |
+| `queryPriority` | `string \| null` | No | Query priority for the dashboard: normal or faster |
+
+<AccordionGroup>
+<Accordion title="createdBy full type">
+
+```text
+{
+  identities?: (
+    {
+    } | null
+  )[] | null,
+  avatar?: {
+    avatarType?: letter_avatar | upload | gravatar | string | null,
+    avatarUuid?: string | null | null,
+    avatarUrl?: string | null | null
+  } | null,
+  authenticators?: (
+    {
+    } | null
+  )[] | null,
+  canReset2fa?: boolean | null,
+  id?: string | null,
+  name?: string | null,
+  username?: string | null,
+  email?: string | null,
+  avatarUrl?: string | null,
+  isActive?: boolean | null,
+  isSuspended?: boolean | null,
+  hasPasswordAuth?: boolean | null,
+  isManaged?: boolean | null,
+  dateJoined?: string | null,
+  lastLogin?: string | null | null,
+  has2fa?: boolean | null,
+  lastActive?: string | null | null,
+  isSuperuser?: boolean | null,
+  isStaff?: boolean | null,
+  experiments?: {
+  } | null,
+  emails?: (
+    {
+      id?: string | null,
+      email?: string | null,
+      is_verified?: boolean | null
+    } | null
+  )[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="widgets full type">
+
+```text
+(
+  {
+    id?: string | null,
+    title?: string | null,
+    description?: string | null | null,
+    displayType?: string | null | null,
+    thresholds?: {
+      preferredPolarity?: string | null,
+      timeWindow?: string | null,
+      max_values?: {
+      } | null,
+      unit?: string | null
+    } | null | null,
+    interval?: string | null,
+    dateCreated?: string | null,
+    dashboardId?: string | null,
+    queries?: (
+      {
+        id?: string | null,
+        name?: string | null,
+        fields?: (string | null)[] | null,
+        aggregates?: (string | null)[] | null,
+        transformations?: {
+        } | null,
+        columns?: (string | null)[] | null,
+        fieldAliases?: (string | null)[] | null,
+        conditions?: string | null,
+        orderby?: string | null,
+        widgetId?: string | null,
+        onDemand?: (
+          {
+            enabled?: boolean | null,
+            extractionState?: string | null,
+            dashboardWidgetQueryId?: number | null
+          } | null
+        )[] | null,
+        isHidden?: boolean | null,
+        selectedAggregate?: number | null | null,
+        linkedDashboards?: (
+          {
+            field?: string | null,
+            dashboardId?: number | null
+          } | null
+        )[] | null
+      } | null
+    )[] | null,
+    limit?: number | null | null,
+    widgetType?: string | null | null,
+    layout?: {
+    } | null | null,
+    axisRange?: string | null | null,
+    legendType?: default | breakdown | string | null | null | null,
+    datasetSource?: string | null | null,
+    exploreUrls?: (string | null)[] | null | null,
+    changedReason?: (
+      {
+        orderby?: (
+          {
+          } | null
+        )[] | null | null,
+        equations?: (
+          {
+          } | null
+        )[] | null | null,
+        selected_columns?: (string | null)[] | null
+      } | null
+    )[] | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  release?: (string | null)[] | null,
+  releaseId?: (string | null)[] | null,
+  globalFilter?: (
+    {
+      dataset?: string | null,
+      tag?: {
+        key?: string | null,
+        name?: string | null,
+        kind?: string | null
+      } | null,
+      value?: string | null,
+      isTemporary?: boolean | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  isEditableByEveryone?: boolean | null,
+  teamsWithEditAccess?: (number | null)[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`dashboards.delete`
+
+Delete an organization's custom dashboard. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sentry.api.dashboards.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `dashboard_id` | `number \| string` | Yes | The ID of the dashboard you'd like to retrieve. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## get
+
+`dashboards.get`
+
+Retrieve an Organization's Custom Dashboard. Return details about an organization's custom dashboard. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.dashboards.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `dashboard_id` | `number \| string` | Yes | The ID of the dashboard you'd like to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `(string \| null)[] \| null` | No | Saved environment filter for the dashboard |
+| `period` | `string \| null` | No | Saved relative time range, such as 24h |
+| `utc` | `string \| null` | No | Whether the saved time range is shown in UTC |
+| `expired` | `boolean \| null` | No | Whether the saved start time was outside data retention and was moved forward |
+| `start` | `string \| null` | No | Saved start of the time range (ISO 8601) |
+| `end` | `string \| null` | No | Saved end of the time range (ISO 8601) |
+| `id` | `string \| null` | No | ID of the dashboard |
+| `title` | `string \| null` | No | Title of the dashboard |
+| `dateCreated` | `string \| null` | No | When the dashboard was created (ISO 8601) |
+| `createdBy` | `object \| null` | No | User who created the dashboard |
+| `widgets` | `object[] \| null` | No | Widgets on the dashboard |
+| `projects` | `(number \| null)[] \| null` | No | Saved project filter for the dashboard. [-1] means all projects |
+| `filters` | `object \| null` | No | Saved release and global filters for the dashboard |
+| `permissions` | `object \| null` | No | Edit permissions for the dashboard |
+| `isFavorited` | `boolean \| null` | No | Whether the requesting user favorited the dashboard |
+| `prebuiltId` | `number \| null \| null` | No | ID of the prebuilt dashboard this dashboard comes from |
+| `queryPriority` | `string \| null` | No | Query priority for the dashboard: normal or faster |
+
+<AccordionGroup>
+<Accordion title="createdBy full type">
+
+```text
+{
+  identities?: (
+    {
+    } | null
+  )[] | null,
+  avatar?: {
+    avatarType?: letter_avatar | upload | gravatar | string | null,
+    avatarUuid?: string | null | null,
+    avatarUrl?: string | null | null
+  } | null,
+  authenticators?: (
+    {
+    } | null
+  )[] | null,
+  canReset2fa?: boolean | null,
+  id?: string | null,
+  name?: string | null,
+  username?: string | null,
+  email?: string | null,
+  avatarUrl?: string | null,
+  isActive?: boolean | null,
+  isSuspended?: boolean | null,
+  hasPasswordAuth?: boolean | null,
+  isManaged?: boolean | null,
+  dateJoined?: string | null,
+  lastLogin?: string | null | null,
+  has2fa?: boolean | null,
+  lastActive?: string | null | null,
+  isSuperuser?: boolean | null,
+  isStaff?: boolean | null,
+  experiments?: {
+  } | null,
+  emails?: (
+    {
+      id?: string | null,
+      email?: string | null,
+      is_verified?: boolean | null
+    } | null
+  )[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="widgets full type">
+
+```text
+(
+  {
+    id?: string | null,
+    title?: string | null,
+    description?: string | null | null,
+    displayType?: string | null | null,
+    thresholds?: {
+      preferredPolarity?: string | null,
+      timeWindow?: string | null,
+      max_values?: {
+      } | null,
+      unit?: string | null
+    } | null | null,
+    interval?: string | null,
+    dateCreated?: string | null,
+    dashboardId?: string | null,
+    queries?: (
+      {
+        id?: string | null,
+        name?: string | null,
+        fields?: (string | null)[] | null,
+        aggregates?: (string | null)[] | null,
+        transformations?: {
+        } | null,
+        columns?: (string | null)[] | null,
+        fieldAliases?: (string | null)[] | null,
+        conditions?: string | null,
+        orderby?: string | null,
+        widgetId?: string | null,
+        onDemand?: (
+          {
+            enabled?: boolean | null,
+            extractionState?: string | null,
+            dashboardWidgetQueryId?: number | null
+          } | null
+        )[] | null,
+        isHidden?: boolean | null,
+        selectedAggregate?: number | null | null,
+        linkedDashboards?: (
+          {
+            field?: string | null,
+            dashboardId?: number | null
+          } | null
+        )[] | null
+      } | null
+    )[] | null,
+    limit?: number | null | null,
+    widgetType?: string | null | null,
+    layout?: {
+    } | null | null,
+    axisRange?: string | null | null,
+    legendType?: default | breakdown | string | null | null | null,
+    datasetSource?: string | null | null,
+    exploreUrls?: (string | null)[] | null | null,
+    changedReason?: (
+      {
+        orderby?: (
+          {
+          } | null
+        )[] | null | null,
+        equations?: (
+          {
+          } | null
+        )[] | null | null,
+        selected_columns?: (string | null)[] | null
+      } | null
+    )[] | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  release?: (string | null)[] | null,
+  releaseId?: (string | null)[] | null,
+  globalFilter?: (
+    {
+      dataset?: string | null,
+      tag?: {
+        key?: string | null,
+        name?: string | null,
+        kind?: string | null
+      } | null,
+      value?: string | null,
+      isTemporary?: boolean | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  isEditableByEveryone?: boolean | null,
+  teamsWithEditAccess?: (number | null)[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`dashboards.list`
+
+List an Organization's Custom Dashboards. Retrieve a list of custom dashboards that are associated with the given organization. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.dashboards.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `filter` | `(excludeFavorites \| excludePrebuilt \| onlyFavorites \| onlyPrebuilt \| owned \| shared \| showHidden)[] \| excludeFavorites \| excludePrebuilt \| onlyFavorites \| onlyPrebuilt \| owned \| shared \| showHidden` | No | Filter the dashboards returned. Repeat this parameter to apply multiple filters. |
+| `query` | `string` | No | Filter dashboards by title. |
+| `sort` | `string` | No | The property to sort results by. Prefix the value with `-` to sort in descending order. Available fields are: - `title` - `dateCreated` - `mostPopular` - `recentlyViewed` - `mydashboards` - `myDashboardsAndRecentlyViewed` |
+| `pin` | `favorites` | No | Pin favorited dashboards to the top of the results. |
+| `per_page` | `number \| string` | No | Limit the number of rows to return in the result. Default and maximum allowed is 100. |
+| `cursor` | `string` | No | A pointer to the last object fetched and its sort order; used to retrieve the next or previous results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    id?: string | null,
+    title?: string | null,
+    dateCreated?: string | null,
+    createdBy?: {
+      identities?: (
+        {
+        } | null
+      )[] | null,
+      avatar?: {
+        avatarType?: letter_avatar | upload | gravatar | string | null,
+        avatarUuid?: string | null | null,
+        avatarUrl?: string | null | null
+      } | null,
+      authenticators?: (
+        {
+        } | null
+      )[] | null,
+      canReset2fa?: boolean | null,
+      id?: string | null,
+      name?: string | null,
+      username?: string | null,
+      email?: string | null,
+      avatarUrl?: string | null,
+      isActive?: boolean | null,
+      isSuspended?: boolean | null,
+      hasPasswordAuth?: boolean | null,
+      isManaged?: boolean | null,
+      dateJoined?: string | null,
+      lastLogin?: string | null | null,
+      has2fa?: boolean | null,
+      lastActive?: string | null | null,
+      isSuperuser?: boolean | null,
+      isStaff?: boolean | null,
+      experiments?: {
+      } | null,
+      emails?: (
+        {
+          id?: string | null,
+          email?: string | null,
+          is_verified?: boolean | null
+        } | null
+      )[] | null
+    } | null | null,
+    environment?: (string | null)[] | null,
+    filters?: {
+      release?: (string | null)[] | null,
+      releaseId?: (string | null)[] | null,
+      globalFilter?: (
+        {
+          dataset?: string | null,
+          tag?: {
+            key?: string | null,
+            name?: string | null,
+            kind?: string | null
+          } | null,
+          value?: string | null,
+          isTemporary?: boolean | null
+        } | null
+      )[] | null
+    } | null,
+    lastVisited?: string | null | null,
+    widgetDisplay?: (string | null | null)[] | null,
+    widgetPreview?: (
+      {
+      } | null
+    )[] | null,
+    permissions?: {
+      isEditableByEveryone?: boolean | null,
+      teamsWithEditAccess?: (number | null)[] | null
+    } | null | null,
+    isFavorited?: boolean | null,
+    projects?: (number | null)[] | null,
+    prebuiltId?: number | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRevisions
+
+`dashboards.listRevisions`
+
+List a Custom Dashboard's Revisions. Return the revision history of an organization's custom dashboard, newest first. Each edit or restore of the dashboard records a revision holding the dashboard as it was just before the change. Only the 10 most recent revisions are kept. Pass a revision's `id` to the restore endpoint to roll the dashboard back to it. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.dashboards.listRevisions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `dashboard_id` | `number \| string` | Yes | The ID of the dashboard you'd like to retrieve. |
+| `per_page` | `number \| string` | No | Limit the number of rows to return in the result. Default and maximum allowed is 100. |
+| `cursor` | `string` | No | A pointer to the last object fetched and its sort order; used to retrieve the next or previous results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    id?: string | null,
+    title?: string | null,
+    dateCreated?: string | null,
+    createdBy?: {
+      id?: string | null,
+      name?: string | null,
+      email?: string | null,
+      avatarType?: string | null | null,
+      avatarUrl?: string | null | null
+    } | null | null,
+    source?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restoreRevision
+
+`dashboards.restoreRevision`
+
+Restore a Custom Dashboard Revision. Restore an organization's custom dashboard to the state saved in one of its revisions, replacing its title, widgets and saved settings such as filters, and return the restored dashboard. The dashboard's current state is first recorded as a new revision with the source `pre-restore`, so a restore can itself be undone. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.dashboards.restoreRevision({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `dashboard_id` | `number \| string` | Yes | The ID of the dashboard you'd like to retrieve. |
+| `revision_id` | `number \| string` | Yes | The ID of the dashboard revision, from the dashboard's revision list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `(string \| null)[] \| null` | No | Saved environment filter for the dashboard |
+| `period` | `string \| null` | No | Saved relative time range, such as 24h |
+| `utc` | `string \| null` | No | Whether the saved time range is shown in UTC |
+| `expired` | `boolean \| null` | No | Whether the saved start time was outside data retention and was moved forward |
+| `start` | `string \| null` | No | Saved start of the time range (ISO 8601) |
+| `end` | `string \| null` | No | Saved end of the time range (ISO 8601) |
+| `id` | `string \| null` | No | ID of the dashboard |
+| `title` | `string \| null` | No | Title of the dashboard |
+| `dateCreated` | `string \| null` | No | When the dashboard was created (ISO 8601) |
+| `createdBy` | `object \| null` | No | User who created the dashboard |
+| `widgets` | `object[] \| null` | No | Widgets on the dashboard |
+| `projects` | `(number \| null)[] \| null` | No | Saved project filter for the dashboard. [-1] means all projects |
+| `filters` | `object \| null` | No | Saved release and global filters for the dashboard |
+| `permissions` | `object \| null` | No | Edit permissions for the dashboard |
+| `isFavorited` | `boolean \| null` | No | Whether the requesting user favorited the dashboard |
+| `prebuiltId` | `number \| null \| null` | No | ID of the prebuilt dashboard this dashboard comes from |
+| `queryPriority` | `string \| null` | No | Query priority for the dashboard: normal or faster |
+
+<AccordionGroup>
+<Accordion title="createdBy full type">
+
+```text
+{
+  identities?: (
+    {
+    } | null
+  )[] | null,
+  avatar?: {
+    avatarType?: letter_avatar | upload | gravatar | string | null,
+    avatarUuid?: string | null | null,
+    avatarUrl?: string | null | null
+  } | null,
+  authenticators?: (
+    {
+    } | null
+  )[] | null,
+  canReset2fa?: boolean | null,
+  id?: string | null,
+  name?: string | null,
+  username?: string | null,
+  email?: string | null,
+  avatarUrl?: string | null,
+  isActive?: boolean | null,
+  isSuspended?: boolean | null,
+  hasPasswordAuth?: boolean | null,
+  isManaged?: boolean | null,
+  dateJoined?: string | null,
+  lastLogin?: string | null | null,
+  has2fa?: boolean | null,
+  lastActive?: string | null | null,
+  isSuperuser?: boolean | null,
+  isStaff?: boolean | null,
+  experiments?: {
+  } | null,
+  emails?: (
+    {
+      id?: string | null,
+      email?: string | null,
+      is_verified?: boolean | null
+    } | null
+  )[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="widgets full type">
+
+```text
+(
+  {
+    id?: string | null,
+    title?: string | null,
+    description?: string | null | null,
+    displayType?: string | null | null,
+    thresholds?: {
+      preferredPolarity?: string | null,
+      timeWindow?: string | null,
+      max_values?: {
+      } | null,
+      unit?: string | null
+    } | null | null,
+    interval?: string | null,
+    dateCreated?: string | null,
+    dashboardId?: string | null,
+    queries?: (
+      {
+        id?: string | null,
+        name?: string | null,
+        fields?: (string | null)[] | null,
+        aggregates?: (string | null)[] | null,
+        transformations?: {
+        } | null,
+        columns?: (string | null)[] | null,
+        fieldAliases?: (string | null)[] | null,
+        conditions?: string | null,
+        orderby?: string | null,
+        widgetId?: string | null,
+        onDemand?: (
+          {
+            enabled?: boolean | null,
+            extractionState?: string | null,
+            dashboardWidgetQueryId?: number | null
+          } | null
+        )[] | null,
+        isHidden?: boolean | null,
+        selectedAggregate?: number | null | null,
+        linkedDashboards?: (
+          {
+            field?: string | null,
+            dashboardId?: number | null
+          } | null
+        )[] | null
+      } | null
+    )[] | null,
+    limit?: number | null | null,
+    widgetType?: string | null | null,
+    layout?: {
+    } | null | null,
+    axisRange?: string | null | null,
+    legendType?: default | breakdown | string | null | null | null,
+    datasetSource?: string | null | null,
+    exploreUrls?: (string | null)[] | null | null,
+    changedReason?: (
+      {
+        orderby?: (
+          {
+          } | null
+        )[] | null | null,
+        equations?: (
+          {
+          } | null
+        )[] | null | null,
+        selected_columns?: (string | null)[] | null
+      } | null
+    )[] | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  release?: (string | null)[] | null,
+  releaseId?: (string | null)[] | null,
+  globalFilter?: (
+    {
+      dataset?: string | null,
+      tag?: {
+        key?: string | null,
+        name?: string | null,
+        kind?: string | null
+      } | null,
+      value?: string | null,
+      isTemporary?: boolean | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  isEditableByEveryone?: boolean | null,
+  teamsWithEditAccess?: (number | null)[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`dashboards.update`
+
+Edit an Organization's Custom Dashboard. Edit an organization's custom dashboard as well as any bulk edits on widgets that may have been made. (For example, widgets that have been rearranged, updated queries and fields, specific display types, and so on.) Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.dashboards.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `dashboard_id` | `number \| string` | Yes | The ID of the dashboard you'd like to retrieve. |
+| `id` | `string` | No | A dashboard's unique id. |
+| `title` | `string` | No | The user-defined dashboard title. |
+| `widgets` | `object[]` | No | A json list of widgets saved in this dashboard. |
+| `projects` | `number[]` | No | The saved projects filter for this dashboard. |
+| `environment` | `string[] \| null` | No | The saved environment filter for this dashboard. |
+| `period` | `string \| null` | No | The saved time range period for this dashboard. |
+| `start` | `string \| null` | No | The saved start time for this dashboard. |
+| `end` | `string \| null` | No | The saved end time for this dashboard. |
+| `filters` | `object` | No | The saved filters for this dashboard. |
+| `utc` | `boolean` | No | Setting that lets you display saved time range for this dashboard in UTC. |
+| `permissions` | `object \| null` | No | Permissions that restrict users from editing dashboards |
+| `query_priority` | `normal \| faster \| null \| null` | No | The query priority * `normal` * `faster` |
+
+<AccordionGroup>
+<Accordion title="widgets full type">
+
+```text
+{
+  id?: string,
+  title?: string,
+  description?: string | null,
+  thresholds?: {
+  } | null,
+  display_type?: line | area | bar | table | big_number | details | categorical_bar | wheel | rage_and_dead_clicks | server_tree | text | agents_traces_table | heatmap,
+  interval?: string,
+  queries?: {
+    id?: string,
+    fields?: string[],
+    aggregates?: string[] | null,
+    transformations?: {
+    },
+    columns?: string[] | null,
+    field_aliases?: string[] | null,
+    name?: string,
+    conditions?: string,
+    orderby?: string,
+    is_hidden?: boolean,
+    on_demand_extraction?: {
+      extraction_state?: string,
+      enabled?: boolean
+    },
+    on_demand_extraction_disabled?: boolean,
+    selected_aggregate?: number | null,
+    linked_dashboards?: {
+      field: string,
+      dashboard_id: string
+    }[] | null
+  }[],
+  widget_type?: discover | issue | metrics | error-events | transaction-like | spans | logs | tracemetrics | preprod-app-size | null | null,
+  limit?: number | null,
+  layout?: {
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    min_h: number
+  } | null,
+  axis_range?: auto | dataMin | null | null,
+  legend_type?: default | breakdown | null | null
+}[]
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  is_editable_by_everyone: boolean,
+  teams_with_edit_access?: number[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `(string \| null)[] \| null` | No | Saved environment filter for the dashboard |
+| `period` | `string \| null` | No | Saved relative time range, such as 24h |
+| `utc` | `string \| null` | No | Whether the saved time range is shown in UTC |
+| `expired` | `boolean \| null` | No | Whether the saved start time was outside data retention and was moved forward |
+| `start` | `string \| null` | No | Saved start of the time range (ISO 8601) |
+| `end` | `string \| null` | No | Saved end of the time range (ISO 8601) |
+| `id` | `string \| null` | No | ID of the dashboard |
+| `title` | `string \| null` | No | Title of the dashboard |
+| `dateCreated` | `string \| null` | No | When the dashboard was created (ISO 8601) |
+| `createdBy` | `object \| null` | No | User who created the dashboard |
+| `widgets` | `object[] \| null` | No | Widgets on the dashboard |
+| `projects` | `(number \| null)[] \| null` | No | Saved project filter for the dashboard. [-1] means all projects |
+| `filters` | `object \| null` | No | Saved release and global filters for the dashboard |
+| `permissions` | `object \| null` | No | Edit permissions for the dashboard |
+| `isFavorited` | `boolean \| null` | No | Whether the requesting user favorited the dashboard |
+| `prebuiltId` | `number \| null \| null` | No | ID of the prebuilt dashboard this dashboard comes from |
+| `queryPriority` | `string \| null` | No | Query priority for the dashboard: normal or faster |
+
+<AccordionGroup>
+<Accordion title="createdBy full type">
+
+```text
+{
+  identities?: (
+    {
+    } | null
+  )[] | null,
+  avatar?: {
+    avatarType?: letter_avatar | upload | gravatar | string | null,
+    avatarUuid?: string | null | null,
+    avatarUrl?: string | null | null
+  } | null,
+  authenticators?: (
+    {
+    } | null
+  )[] | null,
+  canReset2fa?: boolean | null,
+  id?: string | null,
+  name?: string | null,
+  username?: string | null,
+  email?: string | null,
+  avatarUrl?: string | null,
+  isActive?: boolean | null,
+  isSuspended?: boolean | null,
+  hasPasswordAuth?: boolean | null,
+  isManaged?: boolean | null,
+  dateJoined?: string | null,
+  lastLogin?: string | null | null,
+  has2fa?: boolean | null,
+  lastActive?: string | null | null,
+  isSuperuser?: boolean | null,
+  isStaff?: boolean | null,
+  experiments?: {
+  } | null,
+  emails?: (
+    {
+      id?: string | null,
+      email?: string | null,
+      is_verified?: boolean | null
+    } | null
+  )[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="widgets full type">
+
+```text
+(
+  {
+    id?: string | null,
+    title?: string | null,
+    description?: string | null | null,
+    displayType?: string | null | null,
+    thresholds?: {
+      preferredPolarity?: string | null,
+      timeWindow?: string | null,
+      max_values?: {
+      } | null,
+      unit?: string | null
+    } | null | null,
+    interval?: string | null,
+    dateCreated?: string | null,
+    dashboardId?: string | null,
+    queries?: (
+      {
+        id?: string | null,
+        name?: string | null,
+        fields?: (string | null)[] | null,
+        aggregates?: (string | null)[] | null,
+        transformations?: {
+        } | null,
+        columns?: (string | null)[] | null,
+        fieldAliases?: (string | null)[] | null,
+        conditions?: string | null,
+        orderby?: string | null,
+        widgetId?: string | null,
+        onDemand?: (
+          {
+            enabled?: boolean | null,
+            extractionState?: string | null,
+            dashboardWidgetQueryId?: number | null
+          } | null
+        )[] | null,
+        isHidden?: boolean | null,
+        selectedAggregate?: number | null | null,
+        linkedDashboards?: (
+          {
+            field?: string | null,
+            dashboardId?: number | null
+          } | null
+        )[] | null
+      } | null
+    )[] | null,
+    limit?: number | null | null,
+    widgetType?: string | null | null,
+    layout?: {
+    } | null | null,
+    axisRange?: string | null | null,
+    legendType?: default | breakdown | string | null | null | null,
+    datasetSource?: string | null | null,
+    exploreUrls?: (string | null)[] | null | null,
+    changedReason?: (
+      {
+        orderby?: (
+          {
+          } | null
+        )[] | null | null,
+        equations?: (
+          {
+          } | null
+        )[] | null | null,
+        selected_columns?: (string | null)[] | null
+      } | null
+    )[] | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  release?: (string | null)[] | null,
+  releaseId?: (string | null)[] | null,
+  globalFilter?: (
+    {
+      dataset?: string | null,
+      tag?: {
+        key?: string | null,
+        name?: string | null,
+        kind?: string | null
+      } | null,
+      value?: string | null,
+      isTemporary?: boolean | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  isEditableByEveryone?: boolean | null,
+  teamsWithEditAccess?: (number | null)[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

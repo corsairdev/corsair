@@ -1,0 +1,335 @@
+---
+title: "Dialpad API: Bulk Messages"
+sidebarTitle: "Bulk Messages"
+description: "Dialpad API reference for Bulk Messages: 4 `dialpad.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dialpad API reference](/plugins/dialpad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`bulk_messages.get`
+
+Bulk Message -- Get. Gets a single bulk message by ID. Rate limit: 1200 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.bulk_messages.get({ path: {"id":"sample-value"}, query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  user_id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bulk_message_id` | `string \| null` | No | — |
+| `classified_spam` | `boolean \| null` | No | — |
+| `created_date` | `number \| string \| null` | No | — |
+| `from_number` | `string \| null` | No | — |
+| `media` | `string \| null` | No | — |
+| `num_recipients` | `number \| string \| null` | No | — |
+| `recipients` | `object[] \| null` | No | — |
+| `sms_has_errors` | `boolean \| null` | No | — |
+| `status` | `complete \| pending \| string \| null` | No | — |
+| `text` | `string` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `user_id` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  attempted_send?: boolean | null,
+  delivery_error_code?: string | null,
+  delivery_error_details?: string | null,
+  delivery_method?: string | null,
+  delivery_status?: string | null,
+  delivery_status_timestamp?: number | string | null,
+  display_name?: string | null,
+  error_message?: string | null,
+  phone_number?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`bulk_messages.list`
+
+Bulk Message -- List. Lists all bulk messages for the authenticated user. Results can be paginated using the cursor parameter. Rate limit: 1200 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.bulk_messages.list({ query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  limit?: number | string,
+  user_id?: number | string,
+  cursor?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bulk_messages` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bulk_messages full type">
+
+```text
+{
+  bulk_message_id?: string | null,
+  classified_spam?: boolean | null,
+  created_date?: number | string | null,
+  from_number?: string | null,
+  media?: string | null,
+  num_recipients?: number | string | null,
+  recipients?: {
+    attempted_send?: boolean | null,
+    delivery_error_code?: string | null,
+    delivery_error_details?: string | null,
+    delivery_method?: string | null,
+    delivery_status?: string | null,
+    delivery_status_timestamp?: number | string | null,
+    display_name?: string | null,
+    error_message?: string | null,
+    phone_number?: string | null
+  }[] | null,
+  sms_has_errors?: boolean | null,
+  status?: complete | pending | string | null,
+  text: string,
+  title?: string | null,
+  user_id?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`bulk_messages.send`
+
+Bulk Message -- Send. Sends a bulk message to multiple recipients (up to 50). This endpoint allows you to send the same message to multiple phone numbers. All existing logic (including spam checks, delivery behavior, and visibility in the Bulk Messages UI tab) will remain the same for API-triggered sends. **Important**: Message sending is asynchronous. This endpoint creates the bulk message batch and returns immediately with success=True, indicating the batch was created successfully. Individual messages are sent in the background. To check the delivery status of individual recipients, use the GET /message/bulk/&#123;id&#125; endpoint to retrieve the batch with delivery status information (attempted_send, error_message, delivery_status fields per recipient). Rate limit: 1200 per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dialpad.api.bulk_messages.send({ body: {"from_number":"sample-value","text":"sample-value","to_numbers":[]} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  from_number: string,
+  media?: string | null,
+  text: string,
+  title?: string | null,
+  to_numbers: string[],
+  user_id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bulk_message` | `object` | No | — |
+| `message` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bulk_message full type">
+
+```text
+{
+  bulk_message_id?: string | null,
+  classified_spam?: boolean | null,
+  created_date?: number | string | null,
+  from_number?: string | null,
+  media?: string | null,
+  num_recipients?: number | string | null,
+  recipients?: {
+    attempted_send?: boolean | null,
+    delivery_error_code?: string | null,
+    delivery_error_details?: string | null,
+    delivery_method?: string | null,
+    delivery_status?: string | null,
+    delivery_status_timestamp?: number | string | null,
+    display_name?: string | null,
+    error_message?: string | null,
+    phone_number?: string | null
+  }[] | null,
+  sms_has_errors?: boolean | null,
+  status?: complete | pending | string | null,
+  text: string,
+  title?: string | null,
+  user_id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`bulk_messages.update`
+
+Bulk Message -- Update. Updates a bulk message text and/or media. Supports partial updates. Only the fields provided in the request will be updated. Fields not provided will retain their existing values. This follows PATCH semantics. Rate limit: 1200 per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.dialpad.api.bulk_messages.update({ path: {"id":"sample-value"}, body: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  media?: string | null,
+  text?: string | null,
+  user_id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bulk_message` | `object` | No | — |
+| `message` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bulk_message full type">
+
+```text
+{
+  bulk_message_id?: string | null,
+  classified_spam?: boolean | null,
+  created_date?: number | string | null,
+  from_number?: string | null,
+  media?: string | null,
+  num_recipients?: number | string | null,
+  recipients?: {
+    attempted_send?: boolean | null,
+    delivery_error_code?: string | null,
+    delivery_error_details?: string | null,
+    delivery_method?: string | null,
+    delivery_status?: string | null,
+    delivery_status_timestamp?: number | string | null,
+    display_name?: string | null,
+    error_message?: string | null,
+    phone_number?: string | null
+  }[] | null,
+  sms_has_errors?: boolean | null,
+  status?: complete | pending | string | null,
+  text: string,
+  title?: string | null,
+  user_id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

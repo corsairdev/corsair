@@ -1,0 +1,586 @@
+---
+title: "Google Classroom API: User Profiles"
+sidebarTitle: "User Profiles"
+description: "Google Classroom API reference for User Profiles: 8 `googleclassroom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Google Classroom API reference](/plugins/googleclassroom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`userProfiles.get`
+
+Returns a user profile. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to access this user profile, if no profile exists with the requested ID, or for access errors.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleclassroom.api.userProfiles.get({ pathParams: {"userId":"userId-123"}, query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `never` | No | — |
+
+Profile email and photo fields require their corresponding Google OAuth scopes and may be absent when those scopes are not granted.
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  userId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `object` | No | Name of the user. Read-only. |
+| `id` | `string` | No | Identifier of the user. Read-only. |
+| `photoUrl` | `string` | No | URL of user's profile photo. Must request `https://www.googleapis.com/auth/classroom.profile.photos` scope for this field to be populated in a response body. Read-only. |
+| `permissions` | `object[]` | No | Global permissions of the user. Read-only. |
+| `emailAddress` | `string` | No | Email address of the user. Must request `https://www.googleapis.com/auth/classroom.profile.emails` scope for this field to be populated in a response body. Read-only. |
+| `verifiedTeacher` | `boolean` | No | Represents whether a Google Workspace for Education user's domain administrator has explicitly verified them as being a teacher. This field is always false if the user is not a member of a Google Workspace for Education domain. Read-only |
+
+<AccordionGroup>
+<Accordion title="name full type">
+
+```text
+{
+  fullName?: string,
+  familyName?: string,
+  givenName?: string
+}
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  permission?: PERMISSION_UNSPECIFIED | CREATE_COURSE | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## guardianInvitations.create
+
+`userProfiles.guardianInvitations.create`
+
+Creates a guardian invitation, and sends an email to the guardian asking them to confirm that they are the student's guardian. Once the guardian accepts the invitation, their `state` will change to `COMPLETED` and they will start receiving guardian notifications. A `Guardian` resource will also be created to represent the active guardian. The request object must have the `student_id` and `invited_email_address` fields set. Failing to set these fields, or setting any other fields in the request, will result in an error. This method returns the following error codes: * `PERMISSION_DENIED` if the current user does not have permission to manage guardians, if the guardian in question has already rejected too many requests for that student, if guardians are not enabled for the domain in question, or for other access errors. * `RESOURCE_EXHAUSTED` if the student or guardian has exceeded the guardian link limit. * `INVALID_ARGUMENT` if the guardian email address is not valid (for example, if it is too long), or if the format of the student ID provided cannot be recognized (it is not an email address, nor a `user_id` from this API). This error will also be returned if read-only fields are set, or if the `state` field is set to to a value other than `PENDING`. * `NOT_FOUND` if the student ID provided is a valid student ID, but Classroom has no record of that student. * `ALREADY_EXISTS` if there is already a pending guardian invitation for the student and `invited_email_address` provided, or if the provided `invited_email_address` matches the Google account of an existing `Guardian` for this user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googleclassroom.api.userProfiles.guardianInvitations.create({ pathParams: {"studentId":"studentId-123"}, query: {}, body: {"studentId":"student-123","invitedEmailAddress":"guardian@school.test"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  studentId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  studentId: string,
+  invitedEmailAddress: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invitationId` | `string` | No | Unique identifier for this invitation. Read-only. |
+| `creationTime` | `string` | No | The time that this invitation was created. Read-only. |
+| `studentId` | `string` | No | ID of the student (in standard format) |
+| `state` | `GUARDIAN_INVITATION_STATE_UNSPECIFIED \| PENDING \| COMPLETE \| string` | No | The state that this invitation is in. |
+| `invitedEmailAddress` | `string` | No | Email address that the invitation was sent to. This field is only visible to domain administrators. |
+
+
+
+---
+
+## guardianInvitations.get
+
+`userProfiles.guardianInvitations.get`
+
+Returns a specific guardian invitation. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to view guardian invitations for the student identified by the `student_id`, if guardians are not enabled for the domain in question, or for other access errors. * `INVALID_ARGUMENT` if a `student_id` is specified, but its format cannot be recognized (it is not an email address, nor a `student_id` from the API, nor the literal string `me`). * `NOT_FOUND` if Classroom cannot find any record of the given student or `invitation_id`. May also be returned if the student exists, but the requesting user does not have access to see that student.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleclassroom.api.userProfiles.guardianInvitations.get({ pathParams: {"invitationId":"invitationId-123","studentId":"studentId-123"}, query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  studentId: string,
+  invitationId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invitationId` | `string` | No | Unique identifier for this invitation. Read-only. |
+| `creationTime` | `string` | No | The time that this invitation was created. Read-only. |
+| `studentId` | `string` | No | ID of the student (in standard format) |
+| `state` | `GUARDIAN_INVITATION_STATE_UNSPECIFIED \| PENDING \| COMPLETE \| string` | No | The state that this invitation is in. |
+| `invitedEmailAddress` | `string` | No | Email address that the invitation was sent to. This field is only visible to domain administrators. |
+
+
+
+---
+
+## guardianInvitations.list
+
+`userProfiles.guardianInvitations.list`
+
+Returns a list of guardian invitations that the requesting user is permitted to view, filtered by the parameters provided. This method returns the following error codes: * `PERMISSION_DENIED` if a `student_id` is specified, and the requesting user is not permitted to view guardian invitations for that student, if `"-"` is specified as the `student_id` and the user is not a domain administrator, if guardians are not enabled for the domain in question, or for other access errors. * `INVALID_ARGUMENT` if a `student_id` is specified, but its format cannot be recognized (it is not an email address, nor a `student_id` from the API, nor the literal string `me`). May also be returned if an invalid `page_token` or `state` is provided. * `NOT_FOUND` if a `student_id` is specified, and its format can be recognized, but Classroom has no record of that student.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleclassroom.api.userProfiles.guardianInvitations.list({ pathParams: {"studentId":"studentId-123"}, query: {"invitedEmailAddress":"guardian@school.test","pageSize":1,"states":["PENDING"]} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  studentId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  pageSize?: number,
+  states?: (GUARDIAN_INVITATION_STATE_UNSPECIFIED | PENDING | COMPLETE)[],
+  invitedEmailAddress?: string,
+  pageToken?: string,
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string` | No | Token identifying the next page of results to return. If empty, no further results are available. |
+| `guardianInvitations` | `object[]` | No | Guardian invitations that matched the list request. |
+
+<AccordionGroup>
+<Accordion title="guardianInvitations full type">
+
+```text
+{
+  invitationId?: string,
+  creationTime?: string,
+  studentId?: string,
+  state?: GUARDIAN_INVITATION_STATE_UNSPECIFIED | PENDING | COMPLETE | string,
+  invitedEmailAddress?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## guardianInvitations.patch
+
+`userProfiles.guardianInvitations.patch`
+
+Modifies a guardian invitation. Currently, the only valid modification is to change the `state` from `PENDING` to `COMPLETE`. This has the effect of withdrawing the invitation. This method returns the following error codes: * `PERMISSION_DENIED` if the current user does not have permission to manage guardians, if guardians are not enabled for the domain in question or for other access errors. * `FAILED_PRECONDITION` if the guardian link is not in the `PENDING` state. * `INVALID_ARGUMENT` if the format of the student ID provided cannot be recognized (it is not an email address, nor a `user_id` from this API), or if the passed `GuardianInvitation` has a `state` other than `COMPLETE`, or if it modifies fields other than `state`. * `NOT_FOUND` if the student ID provided is a valid student ID, but Classroom has no record of that student, or if the `id` field does not refer to a guardian invitation known to Classroom.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googleclassroom.api.userProfiles.guardianInvitations.patch({ pathParams: {"invitationId":"invitationId-123","studentId":"studentId-123"}, query: {"updateMask":"state"}, body: {"state":"COMPLETE"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  studentId: string,
+  invitationId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  updateMask: string,
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  state: COMPLETE
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invitationId` | `string` | No | Unique identifier for this invitation. Read-only. |
+| `creationTime` | `string` | No | The time that this invitation was created. Read-only. |
+| `studentId` | `string` | No | ID of the student (in standard format) |
+| `state` | `GUARDIAN_INVITATION_STATE_UNSPECIFIED \| PENDING \| COMPLETE \| string` | No | The state that this invitation is in. |
+| `invitedEmailAddress` | `string` | No | Email address that the invitation was sent to. This field is only visible to domain administrators. |
+
+
+
+---
+
+## guardians.delete
+
+`userProfiles.guardians.delete`
+
+Deletes a guardian. The guardian will no longer receive guardian notifications and the guardian will no longer be accessible via the API. This method returns the following error codes: * `PERMISSION_DENIED` if no user that matches the provided `student_id` is visible to the requesting user, if the requesting user is not permitted to manage guardians for the student identified by the `student_id`, if guardians are not enabled for the domain in question, or for other access errors. * `INVALID_ARGUMENT` if a `student_id` is specified, but its format cannot be recognized (it is not an email address, nor a `student_id` from the API). * `NOT_FOUND` if the requesting user is permitted to modify guardians for the requested `student_id`, but no `Guardian` record exists for that student with the provided `guardian_id`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googleclassroom.api.userProfiles.guardians.delete({ pathParams: {"guardianId":"guardianId-123","studentId":"studentId-123"}, query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  studentId: string,
+  guardianId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## guardians.get
+
+`userProfiles.guardians.get`
+
+Returns a specific guardian. This method returns the following error codes: * `PERMISSION_DENIED` if no user that matches the provided `student_id` is visible to the requesting user, if the requesting user is not permitted to view guardian information for the student identified by the `student_id`, if guardians are not enabled for the domain in question, or for other access errors. * `INVALID_ARGUMENT` if a `student_id` is specified, but its format cannot be recognized (it is not an email address, nor a `student_id` from the API, nor the literal string `me`). * `NOT_FOUND` if the requesting user is permitted to view guardians for the requested `student_id`, but no `Guardian` record exists for that student that matches the provided `guardian_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleclassroom.api.userProfiles.guardians.get({ pathParams: {"guardianId":"guardianId-123","studentId":"studentId-123"}, query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  guardianId: string,
+  studentId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guardianProfile` | `object` | No | User profile for the guardian. |
+| `studentId` | `string` | No | Identifier for the student to whom the guardian relationship applies. |
+| `guardianId` | `string` | No | Identifier for the guardian. |
+| `invitedEmailAddress` | `string` | No | The email address to which the initial guardian invitation was sent. This field is only visible to domain administrators. |
+
+<AccordionGroup>
+<Accordion title="guardianProfile full type">
+
+```text
+{
+  name?: {
+    fullName?: string,
+    familyName?: string,
+    givenName?: string
+  },
+  id?: string,
+  photoUrl?: string,
+  permissions?: {
+    permission?: PERMISSION_UNSPECIFIED | CREATE_COURSE | string
+  }[],
+  emailAddress?: string,
+  verifiedTeacher?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## guardians.list
+
+`userProfiles.guardians.list`
+
+Returns a list of guardians that the requesting user is permitted to view, restricted to those that match the request. To list guardians for any student that the requesting user may view guardians for, use the literal character `-` for the student ID. This method returns the following error codes: * `PERMISSION_DENIED` if a `student_id` is specified, and the requesting user is not permitted to view guardian information for that student, if `"-"` is specified as the `student_id` and the user is not a domain administrator, if guardians are not enabled for the domain in question, if the `invited_email_address` filter is set by a user who is not a domain administrator, or for other access errors. * `INVALID_ARGUMENT` if a `student_id` is specified, but its format cannot be recognized (it is not an email address, nor a `student_id` from the API, nor the literal string `me`). May also be returned if an invalid `page_token` is provided. * `NOT_FOUND` if a `student_id` is specified, and its format can be recognized, but Classroom has no record of that student.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleclassroom.api.userProfiles.guardians.list({ pathParams: {"studentId":"studentId-123"}, query: {"pageSize":1,"invitedEmailAddress":"guardian@school.test"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  studentId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  invitedEmailAddress?: string,
+  pageToken?: string,
+  pageSize?: number,
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string` | No | Token identifying the next page of results to return. If empty, no further results are available. |
+| `guardians` | `object[]` | No | Guardians on this page of results that met the criteria specified in the request. |
+
+<AccordionGroup>
+<Accordion title="guardians full type">
+
+```text
+{
+  guardianProfile?: {
+    name?: {
+      fullName?: string,
+      familyName?: string,
+      givenName?: string
+    },
+    id?: string,
+    photoUrl?: string,
+    permissions?: {
+      permission?: PERMISSION_UNSPECIFIED | CREATE_COURSE | string
+    }[],
+    emailAddress?: string,
+    verifiedTeacher?: boolean
+  },
+  studentId?: string,
+  guardianId?: string,
+  invitedEmailAddress?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

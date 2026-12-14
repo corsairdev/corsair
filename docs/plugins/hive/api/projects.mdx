@@ -1,0 +1,329 @@
+---
+title: "Hive API: Projects"
+sidebarTitle: "Projects"
+description: "Hive API reference for Projects: 10 `hive.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hive API reference](/plugins/hive/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## copy
+
+`projects.copy`
+
+Copies an existing project. Body requires projectId and name.
+
+**Risk:** `write`
+
+```ts
+await corsair.hive.api.projects.copy({ projectId: '328caaff-08d6-4461-bd52-bb2fbd556420', name: 'Planning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `startDate` | `string` | No | — |
+| `deadline` | `string` | No | — |
+| `copyActionStatuses` | `boolean` | No | — |
+| `copyAssignees` | `boolean` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## create
+
+`projects.create`
+
+Creates a project. Send layout for the initial view. The legacy viewType input remains supported; layout takes precedence when both are supplied. Without either field, new projects use status. With copyFrom, existing source tabs retain their layouts. If the source has no tabs, layout or legacy viewType selects the initial default view; when neither is supplied, the source container layout is used.
+
+**Risk:** `write`
+
+```ts
+await corsair.hive.api.projects.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `layout` | `myActionsList \| myActionsKanban \| myApprovalsList \| myListSnoozed \| myListAssignedByMe \| myListFollowing \| myListCompleted \| list \| status \| team \| calendar \| label \| gantt \| table \| timeline \| matrix \| goalsList \| diagram` | No | Canonical project layout. For example: status for Status view, team for Assignee view, label for Label view, list for List view, and table for Table view. Host markers and application-only layouts are not supported. |
+| `viewType` | `string` | No | Legacy initial view selector, also supported with copyFrom. Prefer layout. Existing viewType-only requests retain their behavior. These values are not interchangeable: listView maps to label, while list maps to list. |
+| `copyFrom` | `string` | No | Source project ID. Existing source tabs keep their layouts. When the source has no tabs, layout selects the initial default view, then viewType, then the source container layout. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## delete
+
+`projects.delete`
+
+Deletes one project by ID.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hive.api.projects.delete({ projectId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | projectId identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`projects.get`
+
+Retrieves one project by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.projects.get({ projectId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | projectId identifier. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`projects.list`
+
+Returns projects accessible to the authenticated user.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.projects.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | Comma-separated field projection list. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## projectCustomField.create
+
+`projects.projectCustomField.create`
+
+Adds or reuses a project custom field and attaches it to the project.
+
+**Risk:** `write`
+
+```ts
+await corsair.hive.api.projects.projectCustomField.create({
+	projectId: '6675ce0624f0c978e83c4dfa',
+	field: { label: 'Capacity' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | projectId identifier. |
+| `field` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="field full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## projectCustomField.delete
+
+`projects.projectCustomField.delete`
+
+Disables a custom field on a project.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hive.api.projects.projectCustomField.delete({ projectId: '328caaff-08d6-4461-bd52-bb2fbd556420', fieldId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | projectId identifier. |
+| `fieldId` | `string` | Yes | fieldId identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## projectCustomField.update
+
+`projects.projectCustomField.update`
+
+Updates a project custom field value or label.
+
+**Risk:** `write`
+
+```ts
+await corsair.hive.api.projects.projectCustomField.update({
+	projectId: '6675ce0624f0c978e83c4dfa',
+	fieldId: '6675ce0624f0c978e83c4dfc',
+	field: { value: 4 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | projectId identifier. |
+| `fieldId` | `string` | Yes | fieldId identifier. |
+| `field` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="field full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## update
+
+`projects.update`
+
+Updates a project name by project ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.hive.api.projects.update({ projectId: '6675ce0624f0c978e83c4dfa', name: 'Roadmap' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | projectId identifier. |
+| `name` | `string` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## users.list
+
+`projects.users.list`
+
+Returns users visible on a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.projects.users.list({ projectId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | projectId identifier. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

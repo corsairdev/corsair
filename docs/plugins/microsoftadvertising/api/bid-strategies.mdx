@@ -1,0 +1,594 @@
+---
+title: "Microsoft Advertising API: Bid Strategies"
+sidebarTitle: "Bid Strategies"
+description: "Microsoft Advertising API reference for Bid Strategies: 4 `microsoftadvertising.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Advertising API reference](/plugins/microsoftadvertising/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`bidStrategies.add`
+
+Adds bid strategies to an account's portfolio bid strategy library. A portfolio bid strategy is an automated bidding feature that manages bidding across multiple campaigns that are all working toward the same goal. To include a campaign in the portfolio bid strategy, set the campaign's BidStrategyId to the bid strategy Id.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftadvertising.api.bidStrategies.add({
+	BidStrategies: [{
+		Name: 'Target CPA $25 - trail shoes',
+		BiddingScheme: { Type: 'EnhancedCpc' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `BidStrategies` | `object[] \| null` | No | An array of BidStrategy objects to add to the account's portfolio bid strategy library. You can include a maximum of 100 bid strategies in a single call. Each account can have up to 11,000 portfolio bid strategies. The account is determined by the required *CustomerAccountId* header element. |
+
+<AccordionGroup>
+<Accordion title="BidStrategies full type">
+
+```text
+(
+  {
+    Id?: string | null,
+    Name?: string | null,
+    AssociatedCampaignType?: string | null,
+    BiddingScheme?: {
+      Type?: CommissionBiddingScheme | null,
+      CommissionRate?: number | null
+    } | {
+      Type?: CostPerSale | CostPerSaleBiddingScheme | null,
+      TargetCostPerSale?: number | null
+    } | {
+      Type?: EnhancedCpc | EnhancedCpcBiddingScheme | null
+    } | {
+      Type?: InheritFromParent | InheritFromParentBiddingScheme | null,
+      InheritedBidStrategyType?: string | null
+    } | {
+      Type?: ManualCpaBiddingScheme | null,
+      ManualCpi?: number | null
+    } | {
+      Type?: ManualCpc | ManualCpcBiddingScheme | null,
+      ManualCpc?: number | null
+    } | {
+      Type?: ManualCpm | ManualCpmBiddingScheme | null,
+      MaxCpm?: number | null
+    } | {
+      Type?: ManualCpv | ManualCpvBiddingScheme | null
+    } | {
+      Type?: MaxClicks | MaxClicksBiddingScheme | null,
+      MaxCpc?: {
+        Amount?: number | null
+      } | null
+    } | {
+      Type?: MaxConversionValueBiddingScheme | null,
+      TargetRoas?: number | null,
+      MaxCpc?: {
+        Amount?: number | null
+      } | null
+    } | {
+      Type?: MaxConversions | MaxConversionsBiddingScheme | null,
+      MaxCpc?: {
+        Amount?: number | null
+      } | null,
+      TargetCpa?: number | null
+    } | {
+      Type?: MaxRoasBiddingScheme | null,
+      MaxCpc?: {
+        Amount?: number | null
+      } | null
+    } | {
+      Type?: PercentCpcBiddingScheme | null,
+      MaxPercentCpc?: number | null
+    } | {
+      Type?: TargetCpa | TargetCpaBiddingScheme | null,
+      MaxCpc?: {
+        Amount?: number | null
+      } | null,
+      TargetCpa?: number | null
+    } | {
+      Type?: TargetImpressionShareBiddingScheme | null,
+      TargetImpressionShare?: number | null,
+      TargetAdPosition?: string | null,
+      MaxCpc?: {
+        Amount?: number | null
+      } | null
+    } | {
+      Type?: TargetCpm | null
+    } | {
+      Type?: TargetRoasBiddingScheme | null,
+      MaxCpc?: {
+        Amount?: number | null
+      } | null,
+      TargetRoas?: number | null
+    } | null,
+    AssociationCount?: number | null,
+    Scope?: Account | Customer | null,
+    CurrencyCode?: string | null,
+    ReportingTimeZone?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BidStrategyIds` | `(string \| null)[] \| null \| null` | No | — |
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    DisapprovedText?: string | null | null,
+    ReasonCode?: number | null | null,
+    Location?: string | null | null,
+    Appealable?: boolean | null | null,
+    PublisherCountry?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMany
+
+`bidStrategies.deleteMany`
+
+Deletes bid strategies from an account's portfolio bid strategy library.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftadvertising.api.bidStrategies.deleteMany({
+	BidStrategyIds: ['456712300'],
+	Scope: 'Customer',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `BidStrategyIds` | `string[] \| null` | No | The identifiers of bid strategies to delete from the account's portfolio bid strategy library. You can include a maximum of 100 IDs in a single call. The account is determined by the required *CustomerAccountId* header element. |
+| `Scope` | `Account \| Customer \| null` | No | A nullable field used to delete bid strategy IDs in the request for the specified scope. If no scope is provided, the default is *Account*. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    DisapprovedText?: string | null | null,
+    ReasonCode?: number | null | null,
+    Location?: string | null | null,
+    Appealable?: boolean | null | null,
+    PublisherCountry?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByIds
+
+`bidStrategies.listByIds`
+
+Gets bid strategies in an account's portfolio bid strategy library. A portfolio bid strategy is an automated bidding feature that manages bidding across multiple campaigns that are all working toward the same goal. To include a campaign in the portfolio bid strategy, set the campaign's BidStrategyId to the bid strategy Id.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.bidStrategies.listByIds({
+	BidStrategyIds: ['456712300'],
+	Scope: 'Customer',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `BidStrategyIds` | `string[] \| null` | No | A list of unique bid strategy identifiers that identify the bid strategies to get. You can include a maximum of 100 IDs in a single call. The bid strategy IDs must be in the same account that you specified in the required *CustomerAccountId* header element. |
+| `Scope` | `Account \| Customer \| null` | No | A nullable field used to retrieve bid strategy IDs in the request for the specified scope. If no scope is provided, the default is *Account*. |
+| `ReturnAdditionalFields` | `string \| null` | No | The list of additional properties that you want included within each returned bid strategy. The additional field values enable you to get the latest features using the current version of Campaign Management API, and in the next version the corresponding elements will be included by default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BidStrategies` | `object[] \| null` | No | — |
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="BidStrategies full type">
+
+```text
+(
+  {
+    Id?: string | null | null,
+    Name?: string | null | null,
+    AssociatedCampaignType?: string | null | null,
+    BiddingScheme?: {
+      Type?: string | null | null,
+      CommissionRate?: number | null | null
+    } | {
+      Type?: string | null | null,
+      TargetCostPerSale?: number | null | null
+    } | {
+      Type?: string | null | null
+    } | {
+      Type?: string | null | null,
+      InheritedBidStrategyType?: string | null | null
+    } | {
+      Type?: string | null | null,
+      ManualCpi?: number | null | null
+    } | {
+      Type?: string | null | null,
+      ManualCpc?: number | null | null
+    } | {
+      Type?: string | null | null,
+      MaxCpm?: number | null | null
+    } | {
+      Type?: string | null | null
+    } | {
+      Type?: string | null | null,
+      MaxCpc?: {
+        Amount?: number | null | null
+      } | null | null
+    } | {
+      Type?: string | null | null,
+      TargetRoas?: number | null | null,
+      MaxCpc?: {
+        Amount?: number | null | null
+      } | null | null
+    } | {
+      Type?: string | null | null,
+      MaxCpc?: {
+        Amount?: number | null | null
+      } | null | null,
+      TargetCpa?: number | null | null
+    } | {
+      Type?: string | null | null,
+      MaxCpc?: {
+        Amount?: number | null | null
+      } | null | null
+    } | {
+      Type?: string | null | null,
+      MaxPercentCpc?: number | null | null
+    } | {
+      Type?: string | null | null,
+      MaxCpc?: {
+        Amount?: number | null | null
+      } | null | null,
+      TargetCpa?: number | null | null
+    } | {
+      Type?: string | null | null,
+      TargetImpressionShare?: number | null | null,
+      TargetAdPosition?: string | null | null,
+      MaxCpc?: {
+        Amount?: number | null | null
+      } | null | null
+    } | {
+      Type?: string | null | null
+    } | {
+      Type?: string | null | null,
+      MaxCpc?: {
+        Amount?: number | null | null
+      } | null | null,
+      TargetRoas?: number | null | null
+    } | null | null,
+    AssociationCount?: number | null | null,
+    Scope?: string | null | null,
+    CurrencyCode?: string | null | null,
+    ReportingTimeZone?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    DisapprovedText?: string | null | null,
+    ReasonCode?: number | null | null,
+    Location?: string | null | null,
+    Appealable?: boolean | null | null,
+    PublisherCountry?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`bidStrategies.update`
+
+Updates bid strategies in an account's portfolio bid strategy library.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftadvertising.api.bidStrategies.update({
+	BidStrategies: [{ Id: '456712300' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `BidStrategies` | `object[] \| null` | No | An array of BidStrategy objects to update in the account's portfolio bid strategy library. You can include a maximum of 100 bid strategies in a single call. The account is determined by the required *CustomerAccountId* header element. |
+
+<AccordionGroup>
+<Accordion title="BidStrategies full type">
+
+```text
+(
+  {
+    Id?: string | null,
+    Name?: string | null,
+    AssociatedCampaignType?: string | null,
+    BiddingScheme?: {
+      Type?: CommissionBiddingScheme | null,
+      CommissionRate?: number | null
+    } | {
+      Type?: CostPerSale | CostPerSaleBiddingScheme | null,
+      TargetCostPerSale?: number | null
+    } | {
+      Type?: EnhancedCpc | EnhancedCpcBiddingScheme | null
+    } | {
+      Type?: InheritFromParent | InheritFromParentBiddingScheme | null,
+      InheritedBidStrategyType?: string | null
+    } | {
+      Type?: ManualCpaBiddingScheme | null,
+      ManualCpi?: number | null
+    } | {
+      Type?: ManualCpc | ManualCpcBiddingScheme | null,
+      ManualCpc?: number | null
+    } | {
+      Type?: ManualCpm | ManualCpmBiddingScheme | null,
+      MaxCpm?: number | null
+    } | {
+      Type?: ManualCpv | ManualCpvBiddingScheme | null
+    } | {
+      Type?: MaxClicks | MaxClicksBiddingScheme | null,
+      MaxCpc?: {
+        Amount?: number | null
+      } | null
+    } | {
+      Type?: MaxConversionValueBiddingScheme | null,
+      TargetRoas?: number | null,
+      MaxCpc?: {
+        Amount?: number | null
+      } | null
+    } | {
+      Type?: MaxConversions | MaxConversionsBiddingScheme | null,
+      MaxCpc?: {
+        Amount?: number | null
+      } | null,
+      TargetCpa?: number | null
+    } | {
+      Type?: MaxRoasBiddingScheme | null,
+      MaxCpc?: {
+        Amount?: number | null
+      } | null
+    } | {
+      Type?: PercentCpcBiddingScheme | null,
+      MaxPercentCpc?: number | null
+    } | {
+      Type?: TargetCpa | TargetCpaBiddingScheme | null,
+      MaxCpc?: {
+        Amount?: number | null
+      } | null,
+      TargetCpa?: number | null
+    } | {
+      Type?: TargetImpressionShareBiddingScheme | null,
+      TargetImpressionShare?: number | null,
+      TargetAdPosition?: string | null,
+      MaxCpc?: {
+        Amount?: number | null
+      } | null
+    } | {
+      Type?: TargetCpm | null
+    } | {
+      Type?: TargetRoasBiddingScheme | null,
+      MaxCpc?: {
+        Amount?: number | null
+      } | null,
+      TargetRoas?: number | null
+    } | null,
+    AssociationCount?: number | null,
+    Scope?: Account | Customer | null,
+    CurrencyCode?: string | null,
+    ReportingTimeZone?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    DisapprovedText?: string | null | null,
+    ReasonCode?: number | null | null,
+    Location?: string | null | null,
+    Appealable?: boolean | null | null,
+    PublisherCountry?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

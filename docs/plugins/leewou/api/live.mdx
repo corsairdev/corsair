@@ -1,0 +1,942 @@
+---
+title: "Leewou API: Live"
+sidebarTitle: "Live"
+description: "Leewou API reference for Live: 13 `leewou.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Leewou API reference](/plugins/leewou/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAudio
+
+`live.getAudio`
+
+A sound's details and the posts that use it (Instagram reels audio, TikTok music), from the sound's link or id. Cost: 2 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.leewou.api.live.getAudio({ audio: 'https://www.tiktok.com/music/original-sound-7709194927938325278' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audio` | `string` | Yes | A sound link (instagram.com/reels/audio/…, tiktok.com/music/…) or its id. |
+| `platform` | `instagram \| tiktok` | No | Required with a bare id; read from the link otherwise. |
+| `cursor` | `string` | No | `next_cursor` from the previous page. Omit for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `string \| null` | No | Social platform. |
+| `audio` | `object \| null` | No | On the first page. |
+| `posts` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Pass as `cursor` for the next page; null when there are no more. |
+
+<AccordionGroup>
+<Accordion title="audio full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null | null,
+  artist?: string | null | null,
+  duration_seconds?: number | null | null,
+  posts_count?: number | null | null,
+  url?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="posts full type">
+
+```text
+{
+  platform?: string | null,
+  id?: string | null,
+  url?: string | null,
+  type?: string | null,
+  published_at?: string | null | null,
+  title?: string | null | null,
+  caption?: string | null | null,
+  duration_seconds?: number | null | null,
+  thumbnail?: string | null | null,
+  media?: {
+    type?: string | null,
+    url?: string | null | null,
+    thumbnail?: string | null | null
+  }[] | null,
+  download_url?: string | null | null,
+  likes?: number | null | null,
+  comments?: number | null | null,
+  views?: number | null | null,
+  shares?: number | null | null,
+  saves?: number | null | null,
+  is_pinned?: boolean | null | null,
+  is_paid_partnership?: boolean | null | null,
+  hashtags?: string[] | null,
+  mentions?: string[] | null,
+  collaborators?: string[] | null,
+  audio?: {
+    id?: string | null | null,
+    title?: string | null | null,
+    artist?: string | null | null
+  } | null | null,
+  location?: string | null | null,
+  creator?: {
+    username?: string | null | null,
+    full_name?: string | null | null,
+    id?: string | null | null,
+    picture?: string | null | null,
+    is_verified?: boolean | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHashtag
+
+`live.getHashtag`
+
+Recent public posts using a hashtag on Instagram, TikTok or YouTube. To find hashtags themselves, use GET /v1/dictionaries/hashtags. Later pages can repeat a few posts from earlier ones: dedupe on `id`. Cost: 2 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.leewou.api.live.getHashtag({ platform: 'tiktok', hashtag: 'skincare' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `instagram \| tiktok \| youtube` | Yes | Social platform. |
+| `hashtag` | `string` | Yes | With or without #. |
+| `cursor` | `string` | No | `next_cursor` from the previous page. Omit for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `string \| null` | No | Social platform. |
+| `hashtag` | `string \| null` | No | — |
+| `posts` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Pass as `cursor` for the next page; null when there are no more. |
+
+<AccordionGroup>
+<Accordion title="posts full type">
+
+```text
+{
+  platform?: string | null,
+  id?: string | null,
+  url?: string | null,
+  type?: string | null,
+  published_at?: string | null | null,
+  title?: string | null | null,
+  caption?: string | null | null,
+  duration_seconds?: number | null | null,
+  thumbnail?: string | null | null,
+  media?: {
+    type?: string | null,
+    url?: string | null | null,
+    thumbnail?: string | null | null
+  }[] | null,
+  download_url?: string | null | null,
+  likes?: number | null | null,
+  comments?: number | null | null,
+  views?: number | null | null,
+  shares?: number | null | null,
+  saves?: number | null | null,
+  is_pinned?: boolean | null | null,
+  is_paid_partnership?: boolean | null | null,
+  hashtags?: string[] | null,
+  mentions?: string[] | null,
+  collaborators?: string[] | null,
+  audio?: {
+    id?: string | null | null,
+    title?: string | null | null,
+    artist?: string | null | null
+  } | null | null,
+  location?: string | null | null,
+  creator?: {
+    username?: string | null | null,
+    full_name?: string | null | null,
+    id?: string | null | null,
+    picture?: string | null | null,
+    is_verified?: boolean | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLinkInBio
+
+`live.getLinkInBio`
+
+A creator's Linktree, Komi, Pillar, lnk.bio or Linkme page, read in one shape: emails, phone numbers, social accounts (with handles you can pass to the creator endpoints), and the other links and products on the page. Find the page in a profile's `links` (POST /v1/creators/profile) or contacts. Cost: 2 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.leewou.api.live.getLinkInBio({ url: 'https://linktr.ee/miguelangeles' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | A Linktree, Komi, Pillar, lnk.bio or Linkme page, like https://linktr.ee/name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `username` | `string \| null \| null` | No | — |
+| `name` | `string \| null \| null` | No | — |
+| `bio` | `string \| null \| null` | No | — |
+| `picture` | `string \| null \| null` | No | — |
+| `location` | `string \| null \| null` | No | — |
+| `emails` | `string[] \| null` | No | Email addresses shown on the page, lowercase. |
+| `phones` | `string[] \| null` | No | Phone and WhatsApp numbers shown on the page, digits with a leading + when the page gives the country code. |
+| `socials` | `object[] \| null` | No | Social accounts on the page: instagram, tiktok, youtube, twitter, facebook, snapchat, threads, twitch, linkedin, pinterest, spotify, soundcloud, apple_music, discord, patreon, telegram, whatsapp… |
+| `links` | `object[] \| null` | No | The page's other links and products, in page order. Hidden items are left out. |
+
+<AccordionGroup>
+<Accordion title="socials full type">
+
+```text
+{
+  platform?: string | null,
+  url?: string | null,
+  username?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  title?: string | null | null,
+  url?: string | null,
+  kind?: string | null,
+  price?: number | null | null,
+  currency?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPlaylist
+
+`live.getPlaylist`
+
+The videos in a YouTube playlist, with the playlist's title, owner and size on the first page. Cost: 2 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.leewou.api.live.getPlaylist({ playlist_id: 'PL7u4lWXQ3wfI_7PgX0C-VTiwLeu0S4v34' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | No | A YouTube playlist link (…?list=…). |
+| `playlist_id` | `string` | No | Or the playlist id. |
+| `cursor` | `string` | No | `next_cursor` from the previous page. Omit for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `string \| null` | No | Social platform. |
+| `playlist` | `object \| null` | No | On the first page. |
+| `posts` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Pass as `cursor` for the next page; null when there are no more. |
+
+<AccordionGroup>
+<Accordion title="playlist full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null | null,
+  owner?: string | null | null,
+  videos_count?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="posts full type">
+
+```text
+{
+  platform?: string | null,
+  id?: string | null,
+  url?: string | null,
+  type?: string | null,
+  published_at?: string | null | null,
+  title?: string | null | null,
+  caption?: string | null | null,
+  duration_seconds?: number | null | null,
+  thumbnail?: string | null | null,
+  media?: {
+    type?: string | null,
+    url?: string | null | null,
+    thumbnail?: string | null | null
+  }[] | null,
+  download_url?: string | null | null,
+  likes?: number | null | null,
+  comments?: number | null | null,
+  views?: number | null | null,
+  shares?: number | null | null,
+  saves?: number | null | null,
+  is_pinned?: boolean | null | null,
+  is_paid_partnership?: boolean | null | null,
+  hashtags?: string[] | null,
+  mentions?: string[] | null,
+  collaborators?: string[] | null,
+  audio?: {
+    id?: string | null | null,
+    title?: string | null | null,
+    artist?: string | null | null
+  } | null | null,
+  location?: string | null | null,
+  creator?: {
+    username?: string | null | null,
+    full_name?: string | null | null,
+    id?: string | null | null,
+    picture?: string | null | null,
+    is_verified?: boolean | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPost
+
+`live.getPost`
+
+A single post, reel, video or short from its link, with fresh stats, media, caption and (for videos) a download link when the platform exposes one. Cost: 2 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.leewou.api.live.getPost({ url: 'https://www.tiktok.com/@khaby.lame/video/7704740944427388191' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | The post, reel, video or short link. |
+| `platform` | `instagram \| tiktok \| youtube` | No | Social platform. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `string \| null` | No | Social platform. |
+| `id` | `string \| null` | No | The post's id on the platform. |
+| `url` | `string \| null` | No | — |
+| `type` | `string \| null` | No | Instagram: image, carousel, video, reel, story. TikTok: video, photo (slideshow). YouTube: video, short, live. |
+| `published_at` | `string \| null \| null` | No | UTC, ISO 8601, to the second. |
+| `title` | `string \| null \| null` | No | YouTube only. |
+| `caption` | `string \| null \| null` | No | Line breaks are kept on Instagram and YouTube; TikTok captions come as one line. |
+| `duration_seconds` | `number \| null \| null` | No | Videos, rounded to the second. |
+| `thumbnail` | `string \| null \| null` | No | Platform CDN link (Instagram and TikTok links expire within days). |
+| `media` | `object[] \| null` | No | Every image or video in the post, in order (carousel items, slideshow photos). |
+| `download_url` | `string \| null \| null` | No | A direct link to the video file when the platform exposes one (TikTok: without watermark when available). Links expire. |
+| `likes` | `number \| null \| null` | No | Null when the creator hides likes. |
+| `comments` | `number \| null \| null` | No | — |
+| `views` | `number \| null \| null` | No | Plays on Instagram reels, views on TikTok and YouTube. |
+| `shares` | `number \| null \| null` | No | TikTok; Instagram when available. |
+| `saves` | `number \| null \| null` | No | TikTok, when available. |
+| `is_pinned` | `boolean \| null \| null` | No | Pinned to the top of the profile. Null when unknown. |
+| `is_paid_partnership` | `boolean \| null \| null` | No | The post carries the platform's paid-partnership label. Null when unknown. |
+| `hashtags` | `string[] \| null` | No | From the caption, lowercase, in order. |
+| `mentions` | `string[] \| null` | No | @handles in the caption, in order. |
+| `collaborators` | `string[] \| null` | No | Co-authors (Instagram collabs). |
+| `audio` | `object \| null` | No | The sound used (Instagram reels, TikTok). `id` is the platform's sound id when known; it works with POST /v1/live/audio. |
+| `location` | `string \| null \| null` | No | — |
+| `creator` | `object \| null` | No | Who posted it. `full_name` and `id` can be null. |
+
+<AccordionGroup>
+<Accordion title="media full type">
+
+```text
+{
+  type?: string | null,
+  url?: string | null | null,
+  thumbnail?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="audio full type">
+
+```text
+{
+  id?: string | null | null,
+  title?: string | null | null,
+  artist?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  username?: string | null | null,
+  full_name?: string | null | null,
+  id?: string | null | null,
+  picture?: string | null | null,
+  is_verified?: boolean | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSponsors
+
+`live.getSponsors`
+
+Whether a YouTube video or Short declares a paid promotion (YouTube's own label), and which brands it appears to promote, inferred from the description, its links, promo codes and what is said, each with a confidence and the evidence. Can take up to 50 seconds on long videos (the transcript is checked). Cost: 4 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.leewou.api.live.getSponsors({ url: 'https://www.youtube.com/watch?v=AVO0ifle-OU' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | A YouTube video or Short link. |
+| `platform` | `instagram \| tiktok \| youtube` | No | Social platform. |
+| `language` | `string` | No | Two-letter code of the transcript language to check, like en. Default: the video's own. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `string \| null` | No | — |
+| `id` | `string \| null` | No | The video's id. |
+| `url` | `string \| null` | No | — |
+| `title` | `string \| null \| null` | No | — |
+| `creator` | `object \| null` | No | — |
+| `is_paid_promotion` | `boolean \| null \| null` | No | YouTube's own "Includes paid promotion" label: the creator declared a paid promotion. Null when unknown. |
+| `sponsors` | `object[] \| null` | No | Brands the video appears to promote, inferred from its description, the links in it, promo codes and what is said. Inferred, not a YouTube field: weigh `confidence` and `evidence`, and expect the creator's own brands or affiliate links now and then. |
+| `transcript_checked` | `boolean \| null` | No | Whether what is said in the video was checked too (some videos have no transcript). |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  username?: string | null | null,
+  full_name?: string | null | null,
+  id?: string | null | null,
+  picture?: string | null | null,
+  is_verified?: boolean | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="sponsors full type">
+
+```text
+{
+  name?: string | null,
+  website?: string | null | null,
+  confidence?: string | null,
+  evidence?: {
+    source?: string | null,
+    text?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTranscript
+
+`live.getTranscript`
+
+What is said in a video, reel or short, as text and as timed lines when available. 404 `not_found` when a video has no speech or captions. Cost: 4 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.leewou.api.live.getTranscript({ url: 'https://www.youtube.com/watch?v=KTDJiVpSDTI' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | A video, reel or short link. |
+| `platform` | `instagram \| tiktok \| youtube` | No | Social platform. |
+| `language` | `string` | No | Preferred language code (YouTube and TikTok), e.g. en. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `string \| null` | No | Social platform. |
+| `url` | `string \| null` | No | — |
+| `language` | `string \| null \| null` | No | As the platform reports it (code or name). |
+| `text` | `string \| null` | No | The whole transcript. |
+| `segments` | `object[] \| null` | No | Timed lines, when available. |
+
+<AccordionGroup>
+<Accordion title="segments full type">
+
+```text
+{
+  start_seconds?: number | null | null,
+  end_seconds?: number | null | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listChannelPlaylists
+
+`live.listChannelPlaylists`
+
+The playlists on a YouTube channel's Playlists tab: title, link, thumbnail and number of videos. Read a playlist's videos with POST /v1/live/playlist. Cost: 2 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.leewou.api.live.listChannelPlaylists({ platform: 'youtube', username: 'mkbhd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `youtube` | Yes | youtube (only YouTube channels have playlists). |
+| `username` | `string` | Yes | Channel handle (with or without @), channel link or channel id (UC…). |
+| `cursor` | `string` | No | `next_cursor` from the previous page. Omit for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `string \| null` | No | Social platform. |
+| `playlists` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Pass as `cursor` for the next page; null when there are no more. |
+
+<AccordionGroup>
+<Accordion title="playlists full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null | null,
+  url?: string | null,
+  thumbnail?: string | null | null,
+  videos_count?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listComments
+
+`live.listComments`
+
+Comments on a post, reel, video or short. Order: `top` (the platform's ranking) or `newest`; by default newest on Instagram, top on TikTok and YouTube. `sort` in the answer says which order you got, and later pages keep it. Each comment carries `replies_ref` to read its replies. A platform's top order can change between calls. Cost: 2 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.leewou.api.live.listComments({ url: 'https://www.youtube.com/watch?v=KTDJiVpSDTI' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | The post, reel, video or short link. |
+| `platform` | `instagram \| tiktok \| youtube` | No | Social platform. |
+| `sort` | `top \| newest` | No | Preferred order: `top` (the platform's ranking) or `newest`. Default: newest on Instagram, top on TikTok and YouTube. TikTok comments only come in top order. If the preferred order can't be served right now you still get comments, and `sort` in the answer says which order they're in. |
+| `cursor` | `string` | No | `next_cursor` from the previous page. Omit for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `string \| null` | No | Social platform. |
+| `sort` | `string \| null` | No | The order these comments are in. Later pages keep it. |
+| `comments` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Pass as `cursor` for the next page; null when there are no more. |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  id?: string | null | null,
+  text?: string | null,
+  published_at?: string | null | null,
+  likes?: number | null | null,
+  replies?: number | null | null,
+  author?: {
+    username?: string | null | null,
+    display_name?: string | null | null,
+    picture?: string | null | null,
+    is_verified?: boolean | null | null
+  } | null,
+  replies_ref?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPosts
+
+`live.listPosts`
+
+The creator's latest posts, read live: Instagram posts, reels, tagged posts or stories; TikTok videos; YouTube videos, shorts or lives. Every post comes with its stats, media and caption. Page sizes vary with the platform and type (1 to about 50 posts): follow `next_cursor`. An empty page still costs its credits. Cost: 2 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.leewou.api.live.listPosts({ platform: 'instagram', username: 'hudabeauty', type: 'reels' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `instagram \| tiktok \| youtube` | Yes | Social platform. |
+| `username` | `string` | Yes | Handle (with or without @) or profile link. YouTube also takes a channel id (UC…). A link to one of the creator's posts or videos works too. |
+| `type` | `posts \| reels \| tagged \| stories \| videos \| shorts \| lives` | No | Instagram: posts (default), reels, tagged, stories. TikTok: videos (default). YouTube: videos (default), shorts, lives. |
+| `sort` | `latest \| popular` | No | TikTok and YouTube: latest (default) or popular. |
+| `cursor` | `string` | No | `next_cursor` from the previous page. Omit for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `string \| null` | No | Social platform. |
+| `posts` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Pass as `cursor` for the next page; null when there are no more. |
+
+<AccordionGroup>
+<Accordion title="posts full type">
+
+```text
+{
+  platform?: string | null,
+  id?: string | null,
+  url?: string | null,
+  type?: string | null,
+  published_at?: string | null | null,
+  title?: string | null | null,
+  caption?: string | null | null,
+  duration_seconds?: number | null | null,
+  thumbnail?: string | null | null,
+  media?: {
+    type?: string | null,
+    url?: string | null | null,
+    thumbnail?: string | null | null
+  }[] | null,
+  download_url?: string | null | null,
+  likes?: number | null | null,
+  comments?: number | null | null,
+  views?: number | null | null,
+  shares?: number | null | null,
+  saves?: number | null | null,
+  is_pinned?: boolean | null | null,
+  is_paid_partnership?: boolean | null | null,
+  hashtags?: string[] | null,
+  mentions?: string[] | null,
+  collaborators?: string[] | null,
+  audio?: {
+    id?: string | null | null,
+    title?: string | null | null,
+    artist?: string | null | null
+  } | null | null,
+  location?: string | null | null,
+  creator?: {
+    username?: string | null | null,
+    full_name?: string | null | null,
+    id?: string | null | null,
+    picture?: string | null | null,
+    is_verified?: boolean | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReplies
+
+`live.listReplies`
+
+Replies to one comment: pass the comment's `replies_ref` (all platforms), or the post `url` with `comment_id` (Instagram, TikTok). Cost: 2 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.leewou.api.live.listReplies({ url: 'https://www.tiktok.com/@khaby.lame/video/7704740944427388191', comment_id: '7705818053536449288' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replies_ref` | `string` | No | `replies_ref` from a comment (all platforms). |
+| `url` | `string` | No | Or the post link with comment_id (Instagram and TikTok). |
+| `comment_id` | `string` | No | — |
+| `platform` | `instagram \| tiktok \| youtube` | No | Social platform. |
+| `cursor` | `string` | No | `next_cursor` from the previous page. Omit for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `string \| null` | No | Social platform. |
+| `comments` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Pass as `cursor` for the next page; null when there are no more. |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  id?: string | null | null,
+  text?: string | null,
+  published_at?: string | null | null,
+  likes?: number | null | null,
+  replies?: number | null | null,
+  author?: {
+    username?: string | null | null,
+    display_name?: string | null | null,
+    picture?: string | null | null,
+    is_verified?: boolean | null | null
+  } | null,
+  replies_ref?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTrending
+
+`live.listTrending`
+
+What is popular right now. TikTok: the For You feed read from a country (`region`, default US). Instagram: popular reels from the last 7 days, most played first. YouTube: trending Shorts. Each call returns a fresh batch of about 12 (Instagram, TikTok) or 48 (YouTube Shorts) posts that can overlap with the last one; there are no further pages. Cost: 2 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.leewou.api.live.listTrending({ platform: 'tiktok', region: 'us' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `instagram \| tiktok \| youtube` | Yes | Social platform. |
+| `region` | `string` | No | TikTok only: two-letter country to read the feed from (default US). Posts lean towards that country but aren't limited to it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `string \| null` | No | Social platform. |
+| `region` | `string \| null \| null` | No | TikTok: the country the feed was read from. |
+| `posts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="posts full type">
+
+```text
+{
+  platform?: string | null,
+  id?: string | null,
+  url?: string | null,
+  type?: string | null,
+  published_at?: string | null | null,
+  title?: string | null | null,
+  caption?: string | null | null,
+  duration_seconds?: number | null | null,
+  thumbnail?: string | null | null,
+  media?: {
+    type?: string | null,
+    url?: string | null | null,
+    thumbnail?: string | null | null
+  }[] | null,
+  download_url?: string | null | null,
+  likes?: number | null | null,
+  comments?: number | null | null,
+  views?: number | null | null,
+  shares?: number | null | null,
+  saves?: number | null | null,
+  is_pinned?: boolean | null | null,
+  is_paid_partnership?: boolean | null | null,
+  hashtags?: string[] | null,
+  mentions?: string[] | null,
+  collaborators?: string[] | null,
+  audio?: {
+    id?: string | null | null,
+    title?: string | null | null,
+    artist?: string | null | null
+  } | null | null,
+  location?: string | null | null,
+  creator?: {
+    username?: string | null | null,
+    full_name?: string | null | null,
+    id?: string | null | null,
+    picture?: string | null | null,
+    is_verified?: boolean | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchAccounts
+
+`live.searchAccounts`
+
+Accounts matching a name or keyword, live from the platform's own search (YouTube: channels). For filtered creator discovery use POST /v1/creators/search. Cost: 2 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.leewou.api.live.searchAccounts({ platform: 'tiktok', query: 'nike' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `instagram \| tiktok \| youtube` | Yes | Social platform. |
+| `query` | `string` | Yes | A name, handle or keyword. |
+| `cursor` | `string` | No | `next_cursor` from the previous page. Omit for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `string \| null` | No | Social platform. |
+| `query` | `string \| null` | No | — |
+| `users` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Pass as `cursor` for the next page; null when there are no more. |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  username?: string | null,
+  full_name?: string | null | null,
+  id?: string | null | null,
+  url?: string | null | null,
+  picture?: string | null | null,
+  followers?: number | null | null,
+  is_verified?: boolean | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,102 @@
+---
+title: "Factorial API: Node Attributes"
+sidebarTitle: "Node Attributes"
+description: "Factorial API reference for Node Attributes: 1 `factorial.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`nodeAttributes.list`
+
+Fetch Attributes for a node (Family, Function, role or level) in the Job Catalog Tree. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.nodeAttributes.list({
+	node_uuid: 'jobcatalog_treelevel-331',
+	attribute_types: ['competency', 'salary_range'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node_uuid` | `string` | Yes | Preferred identifier of the node to fetch attributes for. Required unless `node_id` + `node_type` are provided. |
+| `attribute_types` | `(working_conditions \| competency \| salary_range \| it_management)[]` | Yes | Restrict the response to attributes of these classes (e.g., competency, salary_range). |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    type?: string | null,
+    attribute_id?: string | null,
+    value_competency?: {
+      name?: string | null,
+      description?: string | null,
+      level?: {
+        id?: string | null,
+        name?: string | null,
+        description?: string | null
+      } | null
+    } | null,
+    value_it_management_asset?: {
+      type_name?: string | null,
+      brand?: string | null,
+      name?: string | null
+    } | null,
+    value_salary_range?: {
+      currency?: string | null,
+      periodicity?: string | null,
+      min?: number | null,
+      max?: number | null,
+      gross?: number | null,
+      workplaces?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null
+    } | null,
+    value_working_conditions?: {
+      name?: string | null,
+      description?: string | null,
+      conditions?: {
+        key?: string | null,
+        value?: string | null
+      }[] | null
+    } | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,129 @@
+---
+title: "Avalara API: Utilities"
+sidebarTitle: "Utilities"
+description: "Avalara API reference for Utilities: 3 `avalara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Avalara API reference](/plugins/avalara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getMySubscription
+
+`utilities.getMySubscription`
+
+Returns a subscription object for the current account, or 404 Not Found if this subscription is not enabled for this account. This API will return an error if it is called with invalid authentication credentials. This API is intended to help you determine whether you have the necessary subscription to use certain API calls within AvaTax. You can examine the subscriptions returned from this API call to look for a particular product or subscription to provide useful information to the current user as to whether they are entitled to use specific features of AvaTax.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.utilities.getMySubscription({ serviceTypeId: 'AvaTaxPro' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serviceTypeId` | `string` | Yes | The service to check |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID number of this subscription. |
+| `accountId` | `number \| null` | No | The unique ID number of the account this subscription belongs to. |
+| `subscriptionTypeId` | `number \| null` | No | The unique ID number of the service that the account is subscribed to. If this is provided, subscription description is ignored. |
+| `subscriptionDescription` | `string \| null` | No | A friendly description of the service that the account is subscribed to. You can either provide the subscription type Id or this but not both. If subscription type Id is provided, then this information is ignored and this field will be updated with the information from subscription type id. |
+| `effectiveDate` | `string \| null` | No | The date when the subscription began. |
+| `endDate` | `string \| null` | No | If the subscription has ended or will end, this date indicates when the subscription ends. |
+| `createdDate` | `string \| null` | No | The date when this record was created. |
+| `createdUserId` | `number \| null` | No | The User ID of the user who created this record. |
+| `modifiedDate` | `string \| null` | No | The date/time when this record was last modified. |
+| `modifiedUserId` | `number \| null` | No | The user ID of the user who last modified this record. |
+
+
+
+---
+
+## listMySubscriptions
+
+`utilities.listMySubscriptions`
+
+Returns the list of all subscriptions enabled for the currently logged in user. This API will return an error if it is called with invalid authentication credentials. This API is intended to help you determine whether you have the necessary subscription to use certain API calls within AvaTax. You can examine the subscriptions returned from this API call to look for a particular product or subscription to provide useful information to the current user as to whether they are entitled to use specific features of AvaTax.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.utilities.listMySubscriptions({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: number | null,
+  accountId?: number | null,
+  subscriptionTypeId?: number | null,
+  subscriptionDescription?: string | null,
+  effectiveDate?: string | null,
+  endDate?: string | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ping
+
+`utilities.ping`
+
+Check connectivity to AvaTax and return information about the AvaTax API server. This API is intended to help you verify that your connection is working. This API will always succeed and will never return a error. It provides basic information about the server you connect to: * `version` - The version number of the AvaTax API server that responded to your request. The AvaTax API version number is updated once per month during Avalara's update process. * `authenticated` - A boolean flag indicating whether or not you sent valid credentials with your API request.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.utilities.ping({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `string \| null` | No | Version number |
+| `authenticated` | `boolean \| null` | No | Returns true if you provided authentication for this API call; false if you did not. |
+| `authenticationType` | `string \| null` | No | Returns the type of authentication you provided, if authenticated |
+| `authenticatedUserName` | `string \| null` | No | The username of the currently authenticated user, if any. |
+| `authenticatedUserId` | `number \| null` | No | The ID number of the currently authenticated user, if any. |
+| `authenticatedAccountId` | `number \| null` | No | The ID number of the currently authenticated user's account, if any. |
+| `authenticatedCompanyId` | `number \| null` | No | The ID number of the currently authenticated user's company, if any. |
+| `crmid` | `string \| null` | No | The connected Salesforce account. |
+
+
+
+---
+

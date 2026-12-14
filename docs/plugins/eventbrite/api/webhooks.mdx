@@ -1,0 +1,146 @@
+---
+title: "Eventbrite API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Eventbrite API reference for Webhooks: 3 `eventbrite.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Eventbrite API reference](/plugins/eventbrite/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Subscribe an HTTPS endpoint to event, order, attendee, organizer, ticket class or venue actions
+
+**Risk:** `write`
+
+```ts
+await corsair.eventbrite.api.webhooks.create({ organization_id: '154830740213', endpoint_url: 'https://myapp.com/webhooks/eventbrite', actions: ['order.placed', 'attendee.checked_in'] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string \| number` | Yes | The organization the webhook belongs to. |
+| `endpoint_url` | `string` | Yes | HTTPS URL Eventbrite POSTs to. Use a private URL, not a public one. |
+| `actions` | `(attendee.checked_in \| attendee.checked_out \| attendee.updated \| event.created \| event.published \| event.updated \| event.unpublished \| order.placed \| order.refunded \| order.updated \| organizer.updated \| ticket_class.created \| ticket_class.deleted \| ticket_class.updated \| venue.updated)[]` | Yes | Actions that trigger the webhook. Eventbrite takes them as one comma-separated string. |
+| `event_id` | `string \| number` | No | Only fire for this event. Omit for all events. |
+
+`actions` is sent as one comma-separated string. Eventbrite does not sign deliveries and allows no custom header on the subscription.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `resource_uri` | `string \| null` | No | — |
+| `endpoint_url` | `string \| null` | No | — |
+| `actions` | `string[] \| null` | No | — |
+| `event_id` | `string \| null` | No | — |
+| `user_id` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a webhook subscription together with its delivery history
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.eventbrite.api.webhooks.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| number` | Yes | The webhook to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List an organization's webhook subscriptions
+
+**Risk:** `read`
+
+```ts
+await corsair.eventbrite.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string \| number` | Yes | The organization whose webhooks to list. |
+| `page_size` | `number` | No | Results per page. Eventbrite defaults to 50 and caps the value at 300. |
+| `continuation` | `string` | No | Cursor from the previous response’s `pagination.continuation`. Pass it instead of `page` to walk the list. |
+| `page` | `number` | No | Page number, starting at 1. Ignored when `continuation` is set. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `webhooks` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  object_count?: number | null,
+  page_number?: number | null,
+  page_size?: number | null,
+  page_count?: number | null,
+  has_more_items?: boolean | null,
+  continuation?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="webhooks full type">
+
+```text
+{
+  id?: string | null,
+  resource_uri?: string | null,
+  endpoint_url?: string | null,
+  actions?: string[] | null,
+  event_id?: string | null,
+  user_id?: string | null,
+  created?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

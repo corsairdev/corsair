@@ -1,0 +1,3344 @@
+---
+title: "Etsy API: Listings"
+sidebarTitle: "Listings"
+description: "Etsy API reference for Listings: 14 `etsy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Etsy API reference](/plugins/etsy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createDraft
+
+`listings.createDraft`
+
+Creates a physical draft listing product in a shop on the Etsy channel.
+
+**Risk:** `write`
+
+```ts
+await corsair.etsy.api.listings.createDraft({
+	shop_id: 12345678,
+	quantity: 1,
+	title: 'Spring collection',
+	description: 'Spring collection inventory',
+	price: 1,
+	who_made: 'i_did',
+	when_made: 'made_to_order',
+	taxonomy_id: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `quantity` | `number` | Yes | The positive non-zero number of products available for purchase in the listing. Note: The listing quantity is the sum of available offering quantities. You can request the quantities for individual offerings from the ListingInventory resource using the [getListingInventory](/documentation/reference#operation/getListingInventory) endpoint. |
+| `title` | `string` | Yes | The listing's title string. When creating or updating a listing, valid title strings contain only letters, numbers, punctuation marks, mathematical symbols, whitespace characters, ™, ©, and ®. (regex: /[^\\p&#123;L&#125;\\p&#123;Nd&#125;\\p&#123;P&#125;\\p&#123;Sm&#125;\\p&#123;Zs&#125;™©®]/u) You can only use the %, :, & and + characters once each. |
+| `description` | `string` | Yes | A description string of the product for sale in the listing. |
+| `price` | `number` | Yes | The positive non-zero price of the product. (Sold product listings are private) Note: The price is the minimum possible price. The [`getListingInventory`](/documentation/reference/#operation/getListingInventory) method requests exact prices for available offerings. |
+| `who_made` | `i_did \| someone_else \| collective` | Yes | An enumerated string indicating who made the product. Helps buyers locate the listing under the Handmade heading. Requires 'is_supply' and 'when_made'. |
+| `when_made` | `made_to_order \| 2020_2026 \| 2010_2019 \| 2007_2009 \| before_2007 \| 2000_2006 \| 1990s \| 1980s \| 1970s \| 1960s \| 1950s \| 1940s \| 1930s \| 1920s \| 1910s \| 1900s \| 1800s \| 1700s \| before_1700` | Yes | An enumerated string for the era in which the maker made the product in this listing. Helps buyers locate the listing under the Vintage heading. Requires 'is_supply' and 'who_made'. |
+| `taxonomy_id` | `number` | Yes | The numerical taxonomy ID of the listing. See [SellerTaxonomy](/documentation/reference#tag/SellerTaxonomy) and [BuyerTaxonomy](/documentation/reference#tag/BuyerTaxonomy) for more information. |
+| `shipping_profile_id` | `number \| null` | No | The numeric ID of the [shipping profile](/documentation/reference#operation/getShopShippingProfile) associated with the listing. Required when listing type is `physical`. |
+| `return_policy_id` | `number \| null` | No | The numeric ID of the [Return Policy](/documentation/reference#operation/getShopReturnPolicies). |
+| `materials` | `string[] \| null` | No | A list of material strings for materials used in the product. Valid materials strings contain only letters, numbers, and whitespace characters. (regex: /[^\\p&#123;L&#125;\\p&#123;Nd&#125;\\p&#123;Zs&#125;]/u) Default value is null. |
+| `shop_section_id` | `number \| null` | No | The numeric ID of the [shop section](/documentation/reference#tag/Shop-Section) for this listing. Default value is null. |
+| `processing_min` | `number \| null` | No | The minimum number of days required to process this listing. Default value is null. |
+| `processing_max` | `number \| null` | No | The maximum number of days required to process this listing. Default value is null. |
+| `readiness_state_id` | `number \| null` | No | The numeric ID of the [processing profile](/documentation/reference#operation/getShopReadinessStateDefinition) associated with the listing. Returned only when the listing is `active` and of type `physical`, and the endpoint is either shop-scoped (path contains `shop_id`) or a single-listing request such as `getListing`. For every other case this field can be null. |
+| `tags` | `string[] \| null` | No | A comma-separated list of tag strings for the listing. When creating or updating a listing, valid tag strings contain only letters, numbers, whitespace characters, -, ', ™, ©, and ®. (regex: /[^\\p&#123;L&#125;\\p&#123;Nd&#125;\\p&#123;Zs&#125;\\-'™©®]/u) Default value is null. |
+| `styles` | `string[] \| null` | No | An array of style strings for this listing, each of which is free-form text string such as "Formal", or "Steampunk". When creating or updating a listing, the listing may have up to two styles. Valid style strings contain only letters, numbers, and whitespace characters. (regex: /[^\\p&#123;L&#125;\\p&#123;Nd&#125;\\p&#123;Zs&#125;]/u) Each style string is limited to 45 characters. Default value is null. |
+| `item_weight` | `number \| null` | No | The numeric weight of the product measured in units set in 'item_weight_unit'. Default value is null. If set, the value must be greater than 0. |
+| `item_length` | `number \| null` | No | The numeric length of the product measured in units set in 'item_dimensions_unit'. Default value is null. If set, the value must be greater than 0. |
+| `item_width` | `number \| null` | No | The numeric width of the product measured in units set in 'item_dimensions_unit'. Default value is null. If set, the value must be greater than 0. |
+| `item_height` | `number \| null` | No | The numeric height of the product measured in units set in 'item_dimensions_unit'. Default value is null. If set, the value must be greater than 0. |
+| `item_weight_unit` | `oz \| lb \| g \| kg \| null` | No | A string defining the units used to measure the weight of the product. Default value is null. |
+| `item_dimensions_unit` | `in \| ft \| mm \| cm \| m \| yd \| inches \| null` | No | A string defining the units used to measure the dimensions of the product. Default value is null. |
+| `production_partner_ids` | `number[] \| null` | No | An array of unique IDs of production partner ids. |
+| `image_ids` | `number[] \| null` | No | An array of numeric image IDs of the images in a listing, which can include up to 20 images. |
+| `ecgt_garan_brand` | `string \| null` | No | The brand or trademark name for the EU commercial guarantee (required under GPSR/ECGT for eligible EU traders). Maximum 25 characters. See the [Etsy Seller Handbook](https://help.etsy.com/hc/articles/43191692248343) for details. If any one of ecgt_garan_brand, ecgt_garan_model, ecgt_garan_years, or ecgt_garan_guarantee_details is provided and non-empty, all four are required. Silently ignored for digital listings and for sellers who are not eligible EU traders. |
+| `ecgt_garan_years` | `number \| null` | No | Duration of the EU commercial guarantee in whole years (minimum 3, maximum 99). Required together with ecgt_garan_brand, ecgt_garan_model, and ecgt_garan_guarantee_details. Silently ignored for digital listings and for sellers who are not eligible EU traders. |
+| `ecgt_garan_model` | `string \| null` | No | The product model or reference number for the EU commercial guarantee label. Maximum 20 characters. Required together with ecgt_garan_brand, ecgt_garan_years, and ecgt_garan_guarantee_details. Silently ignored for digital listings and for sellers who are not eligible EU traders. |
+| `ecgt_garan_guarantee_details` | `string \| null` | No | Free-text description of the EU commercial guarantee terms and coverage. Maximum 255 characters. Required together with ecgt_garan_brand, ecgt_garan_model, and ecgt_garan_years. Silently ignored for digital listings and for sellers who are not eligible EU traders. |
+| `ecgt_other_commercial_guarantee_details` | `string \| null` | No | Free-text details of any additional commercial guarantee or warranty beyond the primary EU commercial guarantee. Maximum 255 characters. Silently ignored for digital listings and for sellers who are not eligible EU traders. |
+| `ecgt_after_sales_service_info` | `string \| null` | No | After-sales service, repairability, or eco-friendly delivery information required under EU GPSR/ECGT regulations. Maximum 255 characters. Silently ignored for digital listings and for sellers who are not eligible EU traders. |
+| `ecgt_software_update_details` | `string \| null` | No | Details of software update availability and the duration of such updates, as required under EU ECGT regulations for digital content. Maximum 255 characters. Silently ignored for physical listings and for sellers who are not eligible EU traders. |
+| `gpsr_manufacturer_type` | `seller \| economic_operator \| null` | No | Who the manufacturer of this product is, for GPSR (EU General Product Safety Regulation) purposes. Either `seller` (your shop is the manufacturer) or `economic_operator` (a manufacturer record from the [Shop Economic Operators](/documentation/reference#tag/Shop-Economic-Operators) endpoints, identified by `gpsr_manufacturer_id`). `seller` is rejected when `who_made` is `someone_else`; use `economic_operator` for items made by a third party. Send `null` to clear. Optional for now; it becomes required for listings from eligible traders that sell into the EU 60 days after these fields were announced. A shop is an eligible trader for physical listings when `is_eea_trader_for_physical_listings` is true on [getShop](/documentation/reference#operation/getShop). See the [GPSR Economic Operators Tutorial](/documentation/tutorials/gpsr-economic-operators) for eligibility and the full flow. |
+| `gpsr_manufacturer_id` | `number \| null` | No | The `economic_operator_id` of the manufacturer, from the [Shop Economic Operators](/documentation/reference#tag/Shop-Economic-Operators) endpoints. Required when `gpsr_manufacturer_type` is `economic_operator`, and rejected when the type is anything else. The operator must belong to this shop and not be deleted. The manufacturer may be located anywhere in the world. If you change `gpsr_manufacturer_type` to `seller` without sending this field, the stored id is cleared for you. |
+| `gpsr_responsible_person_type` | `seller \| economic_operator \| null` | No | Who the EU responsible person for this product is, for GPSR purposes. Either `seller` (your shop; only valid when the shop's legal address, or the address on file, is in the European Union) or `economic_operator` (a record from the [Shop Economic Operators](/documentation/reference#tag/Shop-Economic-Operators) endpoints, identified by `gpsr_responsible_person_id`, which must have an address in the European Union). Send `null` to clear. Optional for now; it becomes required for listings from eligible traders that sell into the EU 60 days after these fields were announced. A shop is an eligible trader for physical listings when `is_eea_trader_for_physical_listings` is true on [getShop](/documentation/reference#operation/getShop). See the [GPSR Economic Operators Tutorial](/documentation/tutorials/gpsr-economic-operators) for eligibility and the full flow. |
+| `gpsr_responsible_person_id` | `number \| null` | No | The `economic_operator_id` of the EU responsible person, from the [Shop Economic Operators](/documentation/reference#tag/Shop-Economic-Operators) endpoints. Required when `gpsr_responsible_person_type` is `economic_operator`, and rejected when the type is anything else. The operator must belong to this shop and not be deleted, and its address must be in the European Union. If you change `gpsr_responsible_person_type` to `seller` without sending this field, the stored id is cleared for you. |
+| `gpsr_serial_number` | `string \| null` | No | An optional serial number, batch number, or lot identifier that lets the product be traced for GPSR purposes. Maximum 255 characters. Send `null` to clear. |
+| `gpsr_safety_warnings` | `string \| null` | No | Optional free-text safety warnings and safety information for the product regarding GPSR purposes, shown to buyers as product safety information on the listing page (for example age restrictions, choking hazards, or care and handling instructions). Maximum 102,400 characters. Send `null` to clear. |
+| `is_supply` | `boolean` | No | When true, tags the listing as a supply product, else indicates that it's a finished product. Helps buyers locate the listing under the Supplies heading. Requires 'who_made' and 'when_made'. |
+| `is_customizable` | `boolean` | No | When true, a buyer may contact the seller for a customized order. The default value is true when a shop accepts custom orders. Does not apply to shops that do not accept custom orders. |
+| `should_auto_renew` | `boolean` | No | When true, renews a listing for four months upon expiration. |
+| `is_taxable` | `boolean` | No | When true, applicable [shop](/documentation/reference#tag/Shop) tax rates apply to this listing at checkout. |
+| `type` | `physical \| download \| both` | No | An enumerated type string that indicates whether the listing is physical or a digital download. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listing_id` | `number \| null` | No | The numeric ID for the [listing](/documentation/reference#tag/ShopListing) associated to this transaction. |
+| `user_id` | `number \| null` | No | The numeric ID for the [user](/documentation/reference#tag/User) posting the listing. |
+| `shop_id` | `number \| null` | No | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `title` | `string \| null` | No | The listing's title string. When creating or updating a listing, valid title strings contain only letters, numbers, punctuation marks, mathematical symbols, whitespace characters, ™, ©, and ®. (regex: /[^\\p&#123;L&#125;\\p&#123;Nd&#125;\\p&#123;P&#125;\\p&#123;Sm&#125;\\p&#123;Zs&#125;™©®]/u) You can only use the %, :, & and + characters once each. |
+| `description` | `string \| null` | No | A description string of the product for sale in the listing. |
+| `state` | `string \| null` | No | When _updating_ a listing, this value can be either `active` or `inactive`. Note: Setting a `draft` listing to `active` will also publish the listing on etsy.com and requires that the listing have an image set. Setting a `sold_out` listing to active will update the quantity to 1 and renew the listing on etsy.com. |
+| `creation_timestamp` | `number \| null` | No | The listing's creation time, in epoch seconds. |
+| `created_timestamp` | `number \| null` | No | The listing's creation time, in epoch seconds. |
+| `ending_timestamp` | `number \| null` | No | The listing's expiration time, in epoch seconds. |
+| `original_creation_timestamp` | `number \| null` | No | The listing's creation time, in epoch seconds. |
+| `last_modified_timestamp` | `number \| null` | No | The time of the last update to the listing, in epoch seconds. |
+| `updated_timestamp` | `number \| null` | No | The time of the last update to the listing, in epoch seconds. |
+| `state_timestamp` | `number \| null \| null` | No | The date and time of the last state change of this listing. |
+| `quantity` | `number \| null` | No | The positive non-zero number of products available for purchase in the listing. Note: The listing quantity is the sum of available offering quantities. You can request the quantities for individual offerings from the ListingInventory resource using the [getListingInventory](/documentation/reference#operation/getListingInventory) endpoint. |
+| `shop_section_id` | `number \| null \| null` | No | The numeric ID of a section in a specific Etsy shop. |
+| `featured_rank` | `number \| null` | No | The positive non-zero numeric position in the featured listings of the shop, with rank 1 listings appearing in the left-most position in featured listing on a shop's home page. |
+| `url` | `string \| null` | No | The full URL to the listing's page on Etsy. |
+| `num_favorers` | `number \| null` | No | The number of users who marked this Listing a favorite. |
+| `non_taxable` | `boolean \| null` | No | When true, applicable [shop](/documentation/reference#tag/Shop) tax rates do not apply to this listing at checkout. |
+| `is_taxable` | `boolean \| null` | No | When true, applicable [shop](/documentation/reference#tag/Shop) tax rates apply to this listing at checkout. |
+| `is_customizable` | `boolean \| null` | No | When true, a buyer may contact the seller for a customized order. The default value is true when a shop accepts custom orders. Does not apply to shops that do not accept custom orders. |
+| `is_personalizable` | `boolean \| null` | No | When true, this listing is personalizable. The default value is false. |
+| `listing_type` | `string \| null` | No | An enumerated type string that indicates whether the listing is physical or a digital download. |
+| `tags` | `string[] \| null` | No | A comma-separated list of tag strings for the listing. When creating or updating a listing, valid tag strings contain only letters, numbers, whitespace characters, -, ', ™, ©, and ®. (regex: /[^\\p&#123;L&#125;\\p&#123;Nd&#125;\\p&#123;Zs&#125;\\-'™©®]/u) Default value is null. |
+| `materials` | `string[] \| null` | No | A list of material strings for materials used in the product. Valid materials strings contain only letters, numbers, and whitespace characters. (regex: /[^\\p&#123;L&#125;\\p&#123;Nd&#125;\\p&#123;Zs&#125;]/u) Default value is null. |
+| `shipping_profile_id` | `number \| null \| null` | No | The numeric ID of the [shipping profile](/documentation/reference#operation/getShopShippingProfile) associated with the listing. Required when listing type is `physical`. |
+| `return_policy_id` | `number \| null \| null` | No | The numeric ID of the [Return Policy](/documentation/reference#operation/getShopReturnPolicies). |
+| `processing_min` | `number \| null \| null` | No | The minimum number of days required to process this listing. Default value is null. |
+| `processing_max` | `number \| null \| null` | No | The maximum number of days required to process this listing. Default value is null. |
+| `who_made` | `string \| null \| null` | No | An enumerated string indicating who made the product. Helps buyers locate the listing under the Handmade heading. Requires 'is_supply' and 'when_made'. |
+| `when_made` | `string \| null \| null` | No | An enumerated string for the era in which the maker made the product in this listing. Helps buyers locate the listing under the Vintage heading. Requires 'is_supply' and 'who_made'. |
+| `is_supply` | `boolean \| null \| null` | No | When true, tags the listing as a supply product, else indicates that it's a finished product. Helps buyers locate the listing under the Supplies heading. Requires 'who_made' and 'when_made'. |
+| `item_weight` | `number \| null \| null` | No | The numeric weight of the product measured in units set in 'item_weight_unit'. Default value is null. If set, the value must be greater than 0. |
+| `item_weight_unit` | `string \| null \| null` | No | A string defining the units used to measure the weight of the product. Default value is null. |
+| `item_length` | `number \| null \| null` | No | The numeric length of the product measured in units set in 'item_dimensions_unit'. Default value is null. If set, the value must be greater than 0. |
+| `item_width` | `number \| null \| null` | No | The numeric width of the product measured in units set in 'item_dimensions_unit'. Default value is null. If set, the value must be greater than 0. |
+| `item_height` | `number \| null \| null` | No | The numeric length of the product measured in units set in 'item_dimensions_unit'. Default value is null. If set, the value must be greater than 0. |
+| `item_dimensions_unit` | `string \| null \| null` | No | A string defining the units used to measure the dimensions of the product. Default value is null. |
+| `is_private` | `boolean \| null` | No | When true, this is a private listing intended for a specific buyer and hidden from shop view. |
+| `style` | `string[] \| null` | No | An array of style strings for this listing, each of which is free-form text string such as "Formal", or "Steampunk". When creating or updating a listing, the listing may have up to two styles. Valid style strings contain only letters, numbers, and whitespace characters. (regex: /[^\\p&#123;L&#125;\\p&#123;Nd&#125;\\p&#123;Zs&#125;]/u) Each style string is limited to 45 characters. Default value is null. |
+| `file_data` | `string \| null \| null` | No | A string describing the files attached to a digital listing. |
+| `has_variations` | `boolean \| null` | No | When true, the listing has variations. |
+| `should_auto_renew` | `boolean \| null` | No | When true, renews a listing for four months upon expiration. |
+| `language` | `string \| null \| null` | No | The IETF language tag for the default language of the listing. Ex: `de`, `en`, `es`, `fr`, `it`, `ja`, `nl`, `pl`, `pt`, `ru`. |
+| `price` | `object \| null` | No | The positive non-zero price of the product. (Sold product listings are private) Note: The price is the minimum possible price. The [`getListingInventory`](/documentation/reference/#operation/getListingInventory) method requests exact prices for available offerings. |
+| `converted_price` | `object \| null` | No | The listing price converted to the currency requested via the currency parameter. Only present when the currency parameter is provided. Null if the conversion rate is unavailable. |
+| `taxonomy_id` | `number \| null \| null` | No | The numerical taxonomy ID of the listing. See [SellerTaxonomy](/documentation/reference#tag/SellerTaxonomy) and [BuyerTaxonomy](/documentation/reference#tag/BuyerTaxonomy) for more information. |
+| `readiness_state_id` | `number \| null \| null` | No | The numeric ID of the [processing profile](/documentation/reference#operation/getShopReadinessStateDefinition) associated with the listing. Returned only when the listing is `active` and of type `physical`, and the endpoint is either shop-scoped (path contains `shop_id`) or a single-listing request such as `getListing`. For every other case this field can be null. |
+| `suggested_title` | `string \| null \| null` | No | A title string suggested by Etsy. Only available for a user's own listings, when allow_suggested_title param is present, and when a shop's language setting is English. Not all listings will have suggestions. |
+| `ecgt_garan_brand` | `string \| null \| null` | No | Brand or trademark name for the EU commercial guarantee label. |
+| `ecgt_garan_years` | `number \| null \| null` | No | Duration of the commercial guarantee in whole years (3–99). |
+| `ecgt_garan_model` | `string \| null \| null` | No | Product model or reference number for the EU commercial guarantee label. |
+| `ecgt_garan_guarantee_details` | `string \| null \| null` | No | Free-text details of the commercial guarantee. |
+| `ecgt_other_commercial_guarantee_details` | `string \| null \| null` | No | Free-text details of any additional commercial guarantee or warranty. |
+| `ecgt_after_sales_service_info` | `string \| null \| null` | No | After-sales service, repairability, or eco-friendly delivery information. |
+| `ecgt_software_update_details` | `string \| null \| null` | No | For digital or software listings: software update availability and duration. |
+| `ecgt_commercial_guarantee_enabled` | `boolean \| null \| null` | No | True when all four commercial guarantee fields are filled. Read-only; derived server-side. |
+| `gpsr_manufacturer_type` | `string \| null \| null` | No | Who the manufacturer of this product is, for GPSR (EU General Product Safety Regulation) purposes. Either `seller` (your shop is the manufacturer) or `economic_operator` (a manufacturer record from the [Shop Economic Operators](/documentation/reference#tag/Shop-Economic-Operators) endpoints, identified by `gpsr_manufacturer_id`). `seller` is rejected when `who_made` is `someone_else`; use `economic_operator` for items made by a third party. Send `null` to clear. Optional for now; it becomes required for listings from eligible traders that sell into the EU 60 days after these fields were announced. A shop is an eligible trader for physical listings when `is_eea_trader_for_physical_listings` is true on [getShop](/documentation/reference#operation/getShop). See the [GPSR Economic Operators Tutorial](/documentation/tutorials/gpsr-economic-operators) for eligibility and the full flow. |
+| `gpsr_manufacturer_id` | `number \| null \| null` | No | The `economic_operator_id` of the manufacturer, from the [Shop Economic Operators](/documentation/reference#tag/Shop-Economic-Operators) endpoints. Required when `gpsr_manufacturer_type` is `economic_operator`, and rejected when the type is anything else. The operator must belong to this shop and not be deleted. The manufacturer may be located anywhere in the world. If you change `gpsr_manufacturer_type` to `seller` without sending this field, the stored id is cleared for you. |
+| `gpsr_responsible_person_type` | `string \| null \| null` | No | Who the EU responsible person for this product is, for GPSR purposes. Either `seller` (your shop; only valid when the shop's legal address, or the address on file, is in the European Union) or `economic_operator` (a record from the [Shop Economic Operators](/documentation/reference#tag/Shop-Economic-Operators) endpoints, identified by `gpsr_responsible_person_id`, which must have an address in the European Union). Send `null` to clear. Optional for now; it becomes required for listings from eligible traders that sell into the EU 60 days after these fields were announced. A shop is an eligible trader for physical listings when `is_eea_trader_for_physical_listings` is true on [getShop](/documentation/reference#operation/getShop). See the [GPSR Economic Operators Tutorial](/documentation/tutorials/gpsr-economic-operators) for eligibility and the full flow. |
+| `gpsr_responsible_person_id` | `number \| null \| null` | No | The `economic_operator_id` of the EU responsible person, from the [Shop Economic Operators](/documentation/reference#tag/Shop-Economic-Operators) endpoints. Required when `gpsr_responsible_person_type` is `economic_operator`, and rejected when the type is anything else. The operator must belong to this shop and not be deleted, and its address must be in the European Union. If you change `gpsr_responsible_person_type` to `seller` without sending this field, the stored id is cleared for you. |
+| `gpsr_serial_number` | `string \| null \| null` | No | An optional serial number, batch number, or lot identifier that lets the product be traced for GPSR purposes. Maximum 255 characters. Send `null` to clear. |
+| `gpsr_safety_warnings` | `string \| null \| null` | No | Optional free-text safety warnings and safety information for the product regarding GPSR purposes, shown to buyers as product safety information on the listing page (for example age restrictions, choking hazards, or care and handling instructions). Maximum 102,400 characters. Send `null` to clear. |
+
+<AccordionGroup>
+<Accordion title="price full type">
+
+```text
+{
+  amount?: number | null,
+  divisor?: number | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="converted_price full type">
+
+```text
+{
+  amount?: number | null,
+  divisor?: number | null,
+  currency_code?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`listings.delete`
+
+Open API V3 endpoint to delete a ShopListing. A ShopListing can be deleted only if the state is one of the following: SOLD_OUT, DRAFT, EXPIRED, INACTIVE, ACTIVE and is_available or ACTIVE and has seller flags: SUPRESSED (frozen), VACATION, CUSTOM_SHOPS (pattern), SELL_ON_FACEBOOK.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.etsy.api.listings.delete({ listing_id: 192837465 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listing_id` | `number` | Yes | The numeric ID for the [listing](/documentation/reference#tag/ShopListing) associated to this transaction. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Etsy accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`listings.get`
+
+Retrieves a listing record by listing ID. Inactive, draft, and expired listings are visible only to the listing's owner, using an access token with the listings_r scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.etsy.api.listings.get({ listing_id: 192837465 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listing_id` | `number` | Yes | The numeric ID for the [listing](/documentation/reference#tag/ShopListing) associated to this transaction. |
+| `includes` | `(Images \| Shop \| User \| Translations \| Videos \| Personalization \| BuyerPrice)[]` | No | An enumerated string that attaches a valid association. Acceptable inputs are 'Shop', 'Images', 'User', 'Translations', 'Videos', 'Personalization' and 'BuyerPrice'. |
+| `language` | `string` | No | The IETF language tag for the language of this translation. Ex: `de`, `en`, `es`, `fr`, `it`, `ja`, `nl`, `pl`, `pt`. |
+| `allow_suggested_title` | `boolean` | No | This parameter will include in the response a suggested title for the listing, if one is available. Since suggestions are only available to the listing's owner, client must submit an oauth_access_token scoped to the owner of the listing. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listing_id` | `number \| null` | No | The numeric ID for the [listing](/documentation/reference#tag/ShopListing) associated to this transaction. |
+| `user_id` | `number \| null` | No | The numeric ID for the [user](/documentation/reference#tag/User) posting the listing. |
+| `shop_id` | `number \| null` | No | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `title` | `string \| null` | No | The listing's title string. When creating or updating a listing, valid title strings contain only letters, numbers, punctuation marks, mathematical symbols, whitespace characters, ™, ©, and ®. (regex: /[^\\p&#123;L&#125;\\p&#123;Nd&#125;\\p&#123;P&#125;\\p&#123;Sm&#125;\\p&#123;Zs&#125;™©®]/u) You can only use the %, :, & and + characters once each. |
+| `description` | `string \| null` | No | A description string of the product for sale in the listing. |
+| `state` | `string \| null` | No | When _updating_ a listing, this value can be either `active` or `inactive`. Note: Setting a `draft` listing to `active` will also publish the listing on etsy.com and requires that the listing have an image set. Setting a `sold_out` listing to active will update the quantity to 1 and renew the listing on etsy.com. |
+| `creation_timestamp` | `number \| null` | No | The listing's creation time, in epoch seconds. |
+| `created_timestamp` | `number \| null` | No | The listing's creation time, in epoch seconds. |
+| `ending_timestamp` | `number \| null` | No | The listing's expiration time, in epoch seconds. |
+| `original_creation_timestamp` | `number \| null` | No | The listing's creation time, in epoch seconds. |
+| `last_modified_timestamp` | `number \| null` | No | The time of the last update to the listing, in epoch seconds. |
+| `updated_timestamp` | `number \| null` | No | The time of the last update to the listing, in epoch seconds. |
+| `state_timestamp` | `number \| null \| null` | No | The date and time of the last state change of this listing. |
+| `quantity` | `number \| null` | No | The positive non-zero number of products available for purchase in the listing. Note: The listing quantity is the sum of available offering quantities. You can request the quantities for individual offerings from the ListingInventory resource using the [getListingInventory](/documentation/reference#operation/getListingInventory) endpoint. |
+| `shop_section_id` | `number \| null \| null` | No | The numeric ID of a section in a specific Etsy shop. |
+| `featured_rank` | `number \| null` | No | The positive non-zero numeric position in the featured listings of the shop, with rank 1 listings appearing in the left-most position in featured listing on a shop's home page. |
+| `url` | `string \| null` | No | The full URL to the listing's page on Etsy. |
+| `num_favorers` | `number \| null` | No | The number of users who marked this Listing a favorite. |
+| `non_taxable` | `boolean \| null` | No | When true, applicable [shop](/documentation/reference#tag/Shop) tax rates do not apply to this listing at checkout. |
+| `is_taxable` | `boolean \| null` | No | When true, applicable [shop](/documentation/reference#tag/Shop) tax rates apply to this listing at checkout. |
+| `is_customizable` | `boolean \| null` | No | When true, a buyer may contact the seller for a customized order. The default value is true when a shop accepts custom orders. Does not apply to shops that do not accept custom orders. |
+| `is_personalizable` | `boolean \| null` | No | When true, this listing is personalizable. The default value is false. |
+| `listing_type` | `string \| null` | No | An enumerated type string that indicates whether the listing is physical or a digital download. |
+| `tags` | `string[] \| null` | No | A comma-separated list of tag strings for the listing. When creating or updating a listing, valid tag strings contain only letters, numbers, whitespace characters, -, ', ™, ©, and ®. (regex: /[^\\p&#123;L&#125;\\p&#123;Nd&#125;\\p&#123;Zs&#125;\\-'™©®]/u) Default value is null. |
+| `materials` | `string[] \| null` | No | A list of material strings for materials used in the product. Valid materials strings contain only letters, numbers, and whitespace characters. (regex: /[^\\p&#123;L&#125;\\p&#123;Nd&#125;\\p&#123;Zs&#125;]/u) Default value is null. |
+| `shipping_profile_id` | `number \| null \| null` | No | The numeric ID of the [shipping profile](/documentation/reference#operation/getShopShippingProfile) associated with the listing. Required when listing type is `physical`. |
+| `return_policy_id` | `number \| null \| null` | No | The numeric ID of the [Return Policy](/documentation/reference#operation/getShopReturnPolicies). |
+| `processing_min` | `number \| null \| null` | No | The minimum number of days required to process this listing. Default value is null. |
+| `processing_max` | `number \| null \| null` | No | The maximum number of days required to process this listing. Default value is null. |
+| `who_made` | `string \| null \| null` | No | An enumerated string indicating who made the product. Helps buyers locate the listing under the Handmade heading. Requires 'is_supply' and 'when_made'. |
+| `when_made` | `string \| null \| null` | No | An enumerated string for the era in which the maker made the product in this listing. Helps buyers locate the listing under the Vintage heading. Requires 'is_supply' and 'who_made'. |
+| `is_supply` | `boolean \| null \| null` | No | When true, tags the listing as a supply product, else indicates that it's a finished product. Helps buyers locate the listing under the Supplies heading. Requires 'who_made' and 'when_made'. |
+| `item_weight` | `number \| null \| null` | No | The numeric weight of the product measured in units set in 'item_weight_unit'. Default value is null. If set, the value must be greater than 0. |
+| `item_weight_unit` | `string \| null \| null` | No | A string defining the units used to measure the weight of the product. Default value is null. |
+| `item_length` | `number \| null \| null` | No | The numeric length of the product measured in units set in 'item_dimensions_unit'. Default value is null. If set, the value must be greater than 0. |
+| `item_width` | `number \| null \| null` | No | The numeric width of the product measured in units set in 'item_dimensions_unit'. Default value is null. If set, the value must be greater than 0. |
+| `item_height` | `number \| null \| null` | No | The numeric length of the product measured in units set in 'item_dimensions_unit'. Default value is null. If set, the value must be greater than 0. |
+| `item_dimensions_unit` | `string \| null \| null` | No | A string defining the units used to measure the dimensions of the product. Default value is null. |
+| `is_private` | `boolean \| null` | No | When true, this is a private listing intended for a specific buyer and hidden from shop view. |
+| `style` | `string[] \| null` | No | An array of style strings for this listing, each of which is free-form text string such as "Formal", or "Steampunk". When creating or updating a listing, the listing may have up to two styles. Valid style strings contain only letters, numbers, and whitespace characters. (regex: /[^\\p&#123;L&#125;\\p&#123;Nd&#125;\\p&#123;Zs&#125;]/u) Each style string is limited to 45 characters. Default value is null. |
+| `file_data` | `string \| null \| null` | No | A string describing the files attached to a digital listing. |
+| `has_variations` | `boolean \| null` | No | When true, the listing has variations. |
+| `should_auto_renew` | `boolean \| null` | No | When true, renews a listing for four months upon expiration. |
+| `language` | `string \| null \| null` | No | The IETF language tag for the default language of the listing. Ex: `de`, `en`, `es`, `fr`, `it`, `ja`, `nl`, `pl`, `pt`, `ru`. |
+| `price` | `object \| null` | No | The positive non-zero price of the product. (Sold product listings are private) Note: The price is the minimum possible price. The [`getListingInventory`](/documentation/reference/#operation/getListingInventory) method requests exact prices for available offerings. |
+| `converted_price` | `object \| null` | No | The listing price converted to the currency requested via the currency parameter. Only present when the currency parameter is provided. Null if the conversion rate is unavailable. |
+| `taxonomy_id` | `number \| null \| null` | No | The numerical taxonomy ID of the listing. See [SellerTaxonomy](/documentation/reference#tag/SellerTaxonomy) and [BuyerTaxonomy](/documentation/reference#tag/BuyerTaxonomy) for more information. |
+| `readiness_state_id` | `number \| null \| null` | No | The numeric ID of the [processing profile](/documentation/reference#operation/getShopReadinessStateDefinition) associated with the listing. Returned only when the listing is `active` and of type `physical`, and the endpoint is either shop-scoped (path contains `shop_id`) or a single-listing request such as `getListing`. For every other case this field can be null. |
+| `suggested_title` | `string \| null \| null` | No | A title string suggested by Etsy. Only available for a user's own listings, when allow_suggested_title param is present, and when a shop's language setting is English. Not all listings will have suggestions. |
+| `ecgt_garan_brand` | `string \| null \| null` | No | Brand or trademark name for the EU commercial guarantee label. |
+| `ecgt_garan_years` | `number \| null \| null` | No | Duration of the commercial guarantee in whole years (3–99). |
+| `ecgt_garan_model` | `string \| null \| null` | No | Product model or reference number for the EU commercial guarantee label. |
+| `ecgt_garan_guarantee_details` | `string \| null \| null` | No | Free-text details of the commercial guarantee. |
+| `ecgt_other_commercial_guarantee_details` | `string \| null \| null` | No | Free-text details of any additional commercial guarantee or warranty. |
+| `ecgt_after_sales_service_info` | `string \| null \| null` | No | After-sales service, repairability, or eco-friendly delivery information. |
+| `ecgt_software_update_details` | `string \| null \| null` | No | For digital or software listings: software update availability and duration. |
+| `ecgt_commercial_guarantee_enabled` | `boolean \| null \| null` | No | True when all four commercial guarantee fields are filled. Read-only; derived server-side. |
+| `gpsr_manufacturer_type` | `string \| null \| null` | No | Who the manufacturer of this product is, for GPSR (EU General Product Safety Regulation) purposes. Either `seller` (your shop is the manufacturer) or `economic_operator` (a manufacturer record from the [Shop Economic Operators](/documentation/reference#tag/Shop-Economic-Operators) endpoints, identified by `gpsr_manufacturer_id`). `seller` is rejected when `who_made` is `someone_else`; use `economic_operator` for items made by a third party. Send `null` to clear. Optional for now; it becomes required for listings from eligible traders that sell into the EU 60 days after these fields were announced. A shop is an eligible trader for physical listings when `is_eea_trader_for_physical_listings` is true on [getShop](/documentation/reference#operation/getShop). See the [GPSR Economic Operators Tutorial](/documentation/tutorials/gpsr-economic-operators) for eligibility and the full flow. |
+| `gpsr_manufacturer_id` | `number \| null \| null` | No | The `economic_operator_id` of the manufacturer, from the [Shop Economic Operators](/documentation/reference#tag/Shop-Economic-Operators) endpoints. Required when `gpsr_manufacturer_type` is `economic_operator`, and rejected when the type is anything else. The operator must belong to this shop and not be deleted. The manufacturer may be located anywhere in the world. If you change `gpsr_manufacturer_type` to `seller` without sending this field, the stored id is cleared for you. |
+| `gpsr_responsible_person_type` | `string \| null \| null` | No | Who the EU responsible person for this product is, for GPSR purposes. Either `seller` (your shop; only valid when the shop's legal address, or the address on file, is in the European Union) or `economic_operator` (a record from the [Shop Economic Operators](/documentation/reference#tag/Shop-Economic-Operators) endpoints, identified by `gpsr_responsible_person_id`, which must have an address in the European Union). Send `null` to clear. Optional for now; it becomes required for listings from eligible traders that sell into the EU 60 days after these fields were announced. A shop is an eligible trader for physical listings when `is_eea_trader_for_physical_listings` is true on [getShop](/documentation/reference#operation/getShop). See the [GPSR Economic Operators Tutorial](/documentation/tutorials/gpsr-economic-operators) for eligibility and the full flow. |
+| `gpsr_responsible_person_id` | `number \| null \| null` | No | The `economic_operator_id` of the EU responsible person, from the [Shop Economic Operators](/documentation/reference#tag/Shop-Economic-Operators) endpoints. Required when `gpsr_responsible_person_type` is `economic_operator`, and rejected when the type is anything else. The operator must belong to this shop and not be deleted, and its address must be in the European Union. If you change `gpsr_responsible_person_type` to `seller` without sending this field, the stored id is cleared for you. |
+| `gpsr_serial_number` | `string \| null \| null` | No | An optional serial number, batch number, or lot identifier that lets the product be traced for GPSR purposes. Maximum 255 characters. Send `null` to clear. |
+| `gpsr_safety_warnings` | `string \| null \| null` | No | Optional free-text safety warnings and safety information for the product regarding GPSR purposes, shown to buyers as product safety information on the listing page (for example age restrictions, choking hazards, or care and handling instructions). Maximum 102,400 characters. Send `null` to clear. |
+| `shipping_profile` | `object \| null` | No | An array of data representing the shipping profile resource. |
+| `user` | `object \| null` | No | Represents a single user of the site |
+| `shop` | `object \| null` | No | A shop created by an Etsy user. |
+| `images` | `object[] \| null` | No | Represents a list of listing image resources, each of which contains the reference URLs and metadata for an image |
+| `videos` | `object[] \| null` | No | The single video associated with a listing. |
+| `inventory` | `object \| null` | No | An enumerated string that attaches a valid association. Default value is null. |
+| `production_partners` | `object[] \| null` | No | Represents a list of production partners for a shop. |
+| `skus` | `string[] \| null` | No | A list of SKU strings for the listing. SKUs will only appear if the requesting user owns the shop and a valid matching OAuth 2 token is provided. When requested without the token it will be an empty array. |
+| `translations` | `object \| null` | No | A map of translations for the listing. Default value is a map of all supported languages keyed to null. |
+| `views` | `number \| null` | No | The number of times the listing has been viewed. This value is tabulated once per day and **only for active listings**, so the value is not real-time. If `0`, the listing has either not been viewed, not yet tabulated, was not active during the last tabulation or there was an error fetching the value. If a value is expected, call `getListing` to confirm the value. |
+| `personalization` | `object \| null` | No | — |
+| `buyer_price` | `object \| null` | No | The buyer-facing price for a listing, including VAT, inclusive shipping (UK), and active promotions. Requires buyer_country parameter. Shows base_price, shipping_cost, original_price (display price), and discounted_price if a promotion is active. Currently only supported on the /listings/batch endpoint. |
+
+<AccordionGroup>
+<Accordion title="price full type">
+
+```text
+{
+  amount?: number | null,
+  divisor?: number | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="converted_price full type">
+
+```text
+{
+  amount?: number | null,
+  divisor?: number | null,
+  currency_code?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="shipping_profile full type">
+
+```text
+{
+  shipping_profile_id?: number | null,
+  title?: string | null | null,
+  user_id?: number | null,
+  origin_country_iso?: string | null,
+  is_deleted?: boolean | null,
+  shipping_profile_destinations?: {
+    shipping_profile_destination_id?: number | null,
+    shipping_profile_id?: number | null,
+    origin_country_iso?: string | null,
+    destination_country_iso?: string | null,
+    destination_region?: string | null,
+    primary_cost?: {
+      amount?: number | null,
+      divisor?: number | null,
+      currency_code?: string | null
+    } | null,
+    secondary_cost?: {
+      amount?: number | null,
+      divisor?: number | null,
+      currency_code?: string | null
+    } | null,
+    shipping_carrier_id?: number | null | null,
+    mail_class?: string | null | null,
+    min_delivery_days?: number | null | null,
+    max_delivery_days?: number | null | null
+  }[] | null,
+  shipping_profile_upgrades?: {
+    shipping_profile_id?: number | null,
+    upgrade_id?: number | null,
+    upgrade_name?: string | null,
+    type?: number | null,
+    rank?: number | null,
+    language?: string | null,
+    price?: {
+      amount?: number | null,
+      divisor?: number | null,
+      currency_code?: string | null
+    } | null,
+    secondary_price?: {
+      amount?: number | null,
+      divisor?: number | null,
+      currency_code?: string | null
+    } | null,
+    shipping_carrier_id?: number | null | null,
+    mail_class?: string | null | null,
+    min_delivery_days?: number | null | null,
+    max_delivery_days?: number | null | null
+  }[] | null,
+  origin_postal_code?: string | null | null,
+  profile_type?: string | null,
+  domestic_handling_fee?: number | null,
+  international_handling_fee?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  user_id?: number | null,
+  primary_email?: string | null | null,
+  first_name?: string | null | null,
+  last_name?: string | null | null,
+  image_url_75x75?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="shop full type">
+
+```text
+{
+  shop_id?: number | null,
+  user_id?: number | null,
+  shop_name?: string | null,
+  create_date?: number | null,
+  created_timestamp?: number | null,
+  title?: string | null | null,
+  announcement?: string | null | null,
+  currency_code?: string | null,
+  is_vacation?: boolean | null,
+  vacation_message?: string | null | null,
+  sale_message?: string | null | null,
+  digital_sale_message?: string | null | null,
+  update_date?: number | null,
+  updated_timestamp?: number | null,
+  listing_active_count?: number | null,
+  digital_listing_count?: number | null,
+  login_name?: string | null,
+  accepts_custom_requests?: boolean | null,
+  policy_welcome?: string | null | null,
+  policy_payment?: string | null | null,
+  policy_shipping?: string | null | null,
+  policy_refunds?: string | null | null,
+  policy_additional?: string | null | null,
+  policy_seller_info?: string | null | null,
+  policy_update_date?: number | null,
+  policy_has_private_receipt_info?: boolean | null,
+  has_unstructured_policies?: boolean | null,
+  policy_privacy?: string | null | null,
+  vacation_autoreply?: string | null | null,
+  url?: string | null,
+  image_url_760x100?: string | null | null,
+  num_favorers?: number | null,
+  languages?: string[] | null,
+  icon_url_fullxfull?: string | null | null,
+  is_using_structured_policies?: boolean | null,
+  has_onboarded_structured_policies?: boolean | null,
+  include_dispute_form_link?: boolean | null,
+  is_direct_checkout_onboarded?: boolean | null,
+  is_etsy_payments_onboarded?: boolean | null,
+  is_calculated_eligible?: boolean | null,
+  is_opted_in_to_buyer_promise?: boolean | null,
+  is_shop_us_based?: boolean | null,
+  transaction_sold_count?: number | null,
+  shipping_from_country_iso?: string | null | null,
+  shop_location_country_iso?: string | null | null,
+  is_eea_trader_for_physical_listings?: boolean | null | null,
+  is_eea_trader_for_digital_listings?: boolean | null | null,
+  review_count?: number | null | null,
+  review_average?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="images full type">
+
+```text
+{
+  listing_id?: number | null,
+  listing_image_id?: number | null,
+  hex_code?: string | null | null,
+  red?: number | null | null,
+  green?: number | null | null,
+  blue?: number | null | null,
+  hue?: number | null | null,
+  saturation?: number | null | null,
+  brightness?: number | null | null,
+  is_black_and_white?: boolean | null | null,
+  creation_tsz?: number | null,
+  created_timestamp?: number | null,
+  rank?: number | null,
+  url_75x75?: string | null,
+  url_170x135?: string | null,
+  url_570xN?: string | null,
+  url_fullxfull?: string | null,
+  full_height?: number | null | null,
+  full_width?: number | null | null,
+  alt_text?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="videos full type">
+
+```text
+{
+  video_id?: number | null,
+  height?: number | null,
+  width?: number | null,
+  thumbnail_url?: string | null,
+  video_url?: string | null,
+  video_state?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="inventory full type">
+
+```text
+{
+  products?: {
+    product_id?: number | null,
+    sku?: string | null,
+    is_deleted?: boolean | null,
+    offerings?: {
+      offering_id?: number | null,
+      quantity?: number | null,
+      is_enabled?: boolean | null,
+      is_deleted?: boolean | null,
+      price?: {
+        amount?: number | null,
+        divisor?: number | null,
+        currency_code?: string | null
+      } | null,
+      readiness_state_id?: number | null | null
+    }[] | null,
+    property_values?: {
+      property_id?: number | null,
+      property_name?: string | null | null,
+      scale_id?: number | null | null,
+      scale_name?: string | null | null,
+      value_ids?: number[] | null,
+      values?: string[] | null
+    }[] | null
+  }[] | null,
+  price_on_property?: number[] | null,
+  quantity_on_property?: number[] | null,
+  sku_on_property?: number[] | null,
+  readiness_state_on_property?: number[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="production_partners full type">
+
+```text
+{
+  production_partner_id?: number | null,
+  partner_name?: string | null,
+  location?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="translations full type">
+
+```text
+{
+  de?: {
+    listing_id?: number | null,
+    language?: string | null,
+    title?: string | null | null,
+    description?: string | null | null,
+    tags?: string[] | null
+  } | null | null,
+  en-GB?: {
+    listing_id?: number | null,
+    language?: string | null,
+    title?: string | null | null,
+    description?: string | null | null,
+    tags?: string[] | null
+  } | null | null,
+  en-IN?: {
+    listing_id?: number | null,
+    language?: string | null,
+    title?: string | null | null,
+    description?: string | null | null,
+    tags?: string[] | null
+  } | null | null,
+  en-US?: {
+    listing_id?: number | null,
+    language?: string | null,
+    title?: string | null | null,
+    description?: string | null | null,
+    tags?: string[] | null
+  } | null | null,
+  es?: {
+    listing_id?: number | null,
+    language?: string | null,
+    title?: string | null | null,
+    description?: string | null | null,
+    tags?: string[] | null
+  } | null | null,
+  fr?: {
+    listing_id?: number | null,
+    language?: string | null,
+    title?: string | null | null,
+    description?: string | null | null,
+    tags?: string[] | null
+  } | null | null,
+  it?: {
+    listing_id?: number | null,
+    language?: string | null,
+    title?: string | null | null,
+    description?: string | null | null,
+    tags?: string[] | null
+  } | null | null,
+  ja?: {
+    listing_id?: number | null,
+    language?: string | null,
+    title?: string | null | null,
+    description?: string | null | null,
+    tags?: string[] | null
+  } | null | null,
+  nl?: {
+    listing_id?: number | null,
+    language?: string | null,
+    title?: string | null | null,
+    description?: string | null | null,
+    tags?: string[] | null
+  } | null | null,
+  pl?: {
+    listing_id?: number | null,
+    language?: string | null,
+    title?: string | null | null,
+    description?: string | null | null,
+    tags?: string[] | null
+  } | null | null,
+  pt?: {
+    listing_id?: number | null,
+    language?: string | null,
+    title?: string | null | null,
+    description?: string | null | null,
+    tags?: string[] | null
+  } | null | null,
+  ru?: {
+    listing_id?: number | null,
+    language?: string | null,
+    title?: string | null | null,
+    description?: string | null | null,
+    tags?: string[] | null
+  } | null | null,
+  sv?: {
+    listing_id?: number | null,
+    language?: string | null,
+    title?: string | null | null,
+    description?: string | null | null,
+    tags?: string[] | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="personalization full type">
+
+```text
+{
+  personalization_questions?: {
+    question_id?: number | null | null,
+    question_text?: string | null,
+    instructions?: string | null | null,
+    question_type?: string | null,
+    required?: boolean | null,
+    max_allowed_characters?: number | null | null,
+    max_allowed_files?: number | null | null,
+    add_on_price?: {
+      amount?: number | null,
+      divisor?: number | null,
+      currency_code?: string | null
+    } | null | null,
+    options?: {
+      option_id?: number | null | null,
+      label?: string | null
+    }[] | null | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="buyer_price full type">
+
+```text
+{
+  base_price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  shipping_cost?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null | null,
+  is_free_shipping?: boolean | null,
+  original_price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  discounted_price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null | null,
+  discount_amount?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null | null,
+  discount_percentage?: number | null | null,
+  has_discount?: boolean | null,
+  discount_start_epoch?: number | null | null,
+  discount_end_epoch?: number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMany
+
+`listings.getMany`
+
+Allows to query multiple listing ids at once. Limit 100 ids maximum per query. Inactive, draft, and expired listings are returned only to the listing's owner, using an access token with the listings_r scope, and are omitted from the results for everyone else.
+
+**Risk:** `read`
+
+```ts
+await corsair.etsy.api.listings.getMany({
+	listing_ids: [192837465],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listing_ids` | `number[]` | Yes | The list of numeric IDS for the listings in a specific Etsy shop. |
+| `includes` | `(Images \| Shop \| User \| Translations \| Videos \| Personalization \| BuyerPrice)[]` | No | An enumerated string that attaches a valid association. Acceptable inputs are 'Shop', 'Images', 'User', 'Translations', 'Videos', 'Personalization' and 'BuyerPrice'. |
+| `legacy` | `boolean` | No | This parameter is needed to enable new parameters and response values related to processing profiles. |
+| `currency` | `string` | No | The ISO 4217 alphabetic currency code (e.g., EUR, MXN) for price conversion. If provided, the listing price will be converted to this currency. |
+| `buyer_country` | `string` | No | The ISO 3166-1 alpha-2 country code (e.g., GB, DE). Used for buyer-facing price calculations (VAT, inclusive shipping). Does not filter listings. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of ShopListing resources found. |
+| `results` | `object[] \| null` | No | The ShopListing resources found. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  listing_id?: number | null,
+  user_id?: number | null,
+  shop_id?: number | null,
+  title?: string | null,
+  description?: string | null,
+  state?: string | null,
+  creation_timestamp?: number | null,
+  created_timestamp?: number | null,
+  ending_timestamp?: number | null,
+  original_creation_timestamp?: number | null,
+  last_modified_timestamp?: number | null,
+  updated_timestamp?: number | null,
+  state_timestamp?: number | null | null,
+  quantity?: number | null,
+  shop_section_id?: number | null | null,
+  featured_rank?: number | null,
+  url?: string | null,
+  num_favorers?: number | null,
+  non_taxable?: boolean | null,
+  is_taxable?: boolean | null,
+  is_customizable?: boolean | null,
+  is_personalizable?: boolean | null,
+  listing_type?: string | null,
+  tags?: string[] | null,
+  materials?: string[] | null,
+  shipping_profile_id?: number | null | null,
+  return_policy_id?: number | null | null,
+  processing_min?: number | null | null,
+  processing_max?: number | null | null,
+  who_made?: string | null | null,
+  when_made?: string | null | null,
+  is_supply?: boolean | null | null,
+  item_weight?: number | null | null,
+  item_weight_unit?: string | null | null,
+  item_length?: number | null | null,
+  item_width?: number | null | null,
+  item_height?: number | null | null,
+  item_dimensions_unit?: string | null | null,
+  is_private?: boolean | null,
+  style?: string[] | null,
+  file_data?: string | null | null,
+  has_variations?: boolean | null,
+  should_auto_renew?: boolean | null,
+  language?: string | null | null,
+  price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  converted_price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null | null,
+  taxonomy_id?: number | null | null,
+  readiness_state_id?: number | null | null,
+  suggested_title?: string | null | null,
+  ecgt_garan_brand?: string | null | null,
+  ecgt_garan_years?: number | null | null,
+  ecgt_garan_model?: string | null | null,
+  ecgt_garan_guarantee_details?: string | null | null,
+  ecgt_other_commercial_guarantee_details?: string | null | null,
+  ecgt_after_sales_service_info?: string | null | null,
+  ecgt_software_update_details?: string | null | null,
+  ecgt_commercial_guarantee_enabled?: boolean | null | null,
+  gpsr_manufacturer_type?: string | null | null,
+  gpsr_manufacturer_id?: number | null | null,
+  gpsr_responsible_person_type?: string | null | null,
+  gpsr_responsible_person_id?: number | null | null,
+  gpsr_serial_number?: string | null | null,
+  gpsr_safety_warnings?: string | null | null,
+  shipping_profile?: {
+    shipping_profile_id?: number | null,
+    title?: string | null | null,
+    user_id?: number | null,
+    origin_country_iso?: string | null,
+    is_deleted?: boolean | null,
+    shipping_profile_destinations?: {
+      shipping_profile_destination_id?: number | null,
+      shipping_profile_id?: number | null,
+      origin_country_iso?: string | null,
+      destination_country_iso?: string | null,
+      destination_region?: string | null,
+      primary_cost?: {
+        amount?: number | null,
+        divisor?: number | null,
+        currency_code?: string | null
+      } | null,
+      secondary_cost?: {
+        amount?: number | null,
+        divisor?: number | null,
+        currency_code?: string | null
+      } | null,
+      shipping_carrier_id?: number | null | null,
+      mail_class?: string | null | null,
+      min_delivery_days?: number | null | null,
+      max_delivery_days?: number | null | null
+    }[] | null,
+    shipping_profile_upgrades?: {
+      shipping_profile_id?: number | null,
+      upgrade_id?: number | null,
+      upgrade_name?: string | null,
+      type?: number | null,
+      rank?: number | null,
+      language?: string | null,
+      price?: {
+        amount?: number | null,
+        divisor?: number | null,
+        currency_code?: string | null
+      } | null,
+      secondary_price?: {
+        amount?: number | null,
+        divisor?: number | null,
+        currency_code?: string | null
+      } | null,
+      shipping_carrier_id?: number | null | null,
+      mail_class?: string | null | null,
+      min_delivery_days?: number | null | null,
+      max_delivery_days?: number | null | null
+    }[] | null,
+    origin_postal_code?: string | null | null,
+    profile_type?: string | null,
+    domestic_handling_fee?: number | null,
+    international_handling_fee?: number | null
+  } | null | null,
+  user?: {
+    user_id?: number | null,
+    primary_email?: string | null | null,
+    first_name?: string | null | null,
+    last_name?: string | null | null,
+    image_url_75x75?: string | null | null
+  } | null | null,
+  shop?: {
+    shop_id?: number | null,
+    user_id?: number | null,
+    shop_name?: string | null,
+    create_date?: number | null,
+    created_timestamp?: number | null,
+    title?: string | null | null,
+    announcement?: string | null | null,
+    currency_code?: string | null,
+    is_vacation?: boolean | null,
+    vacation_message?: string | null | null,
+    sale_message?: string | null | null,
+    digital_sale_message?: string | null | null,
+    update_date?: number | null,
+    updated_timestamp?: number | null,
+    listing_active_count?: number | null,
+    digital_listing_count?: number | null,
+    login_name?: string | null,
+    accepts_custom_requests?: boolean | null,
+    policy_welcome?: string | null | null,
+    policy_payment?: string | null | null,
+    policy_shipping?: string | null | null,
+    policy_refunds?: string | null | null,
+    policy_additional?: string | null | null,
+    policy_seller_info?: string | null | null,
+    policy_update_date?: number | null,
+    policy_has_private_receipt_info?: boolean | null,
+    has_unstructured_policies?: boolean | null,
+    policy_privacy?: string | null | null,
+    vacation_autoreply?: string | null | null,
+    url?: string | null,
+    image_url_760x100?: string | null | null,
+    num_favorers?: number | null,
+    languages?: string[] | null,
+    icon_url_fullxfull?: string | null | null,
+    is_using_structured_policies?: boolean | null,
+    has_onboarded_structured_policies?: boolean | null,
+    include_dispute_form_link?: boolean | null,
+    is_direct_checkout_onboarded?: boolean | null,
+    is_etsy_payments_onboarded?: boolean | null,
+    is_calculated_eligible?: boolean | null,
+    is_opted_in_to_buyer_promise?: boolean | null,
+    is_shop_us_based?: boolean | null,
+    transaction_sold_count?: number | null,
+    shipping_from_country_iso?: string | null | null,
+    shop_location_country_iso?: string | null | null,
+    is_eea_trader_for_physical_listings?: boolean | null | null,
+    is_eea_trader_for_digital_listings?: boolean | null | null,
+    review_count?: number | null | null,
+    review_average?: number | null | null
+  } | null | null,
+  images?: {
+    listing_id?: number | null,
+    listing_image_id?: number | null,
+    hex_code?: string | null | null,
+    red?: number | null | null,
+    green?: number | null | null,
+    blue?: number | null | null,
+    hue?: number | null | null,
+    saturation?: number | null | null,
+    brightness?: number | null | null,
+    is_black_and_white?: boolean | null | null,
+    creation_tsz?: number | null,
+    created_timestamp?: number | null,
+    rank?: number | null,
+    url_75x75?: string | null,
+    url_170x135?: string | null,
+    url_570xN?: string | null,
+    url_fullxfull?: string | null,
+    full_height?: number | null | null,
+    full_width?: number | null | null,
+    alt_text?: string | null | null
+  }[] | null,
+  videos?: {
+    video_id?: number | null,
+    height?: number | null,
+    width?: number | null,
+    thumbnail_url?: string | null,
+    video_url?: string | null,
+    video_state?: string | null
+  }[] | null,
+  inventory?: {
+    products?: {
+      product_id?: number | null,
+      sku?: string | null,
+      is_deleted?: boolean | null,
+      offerings?: {
+        offering_id?: number | null,
+        quantity?: number | null,
+        is_enabled?: boolean | null,
+        is_deleted?: boolean | null,
+        price?: {
+          amount?: number | null,
+          divisor?: number | null,
+          currency_code?: string | null
+        } | null,
+        readiness_state_id?: number | null | null
+      }[] | null,
+      property_values?: {
+        property_id?: number | null,
+        property_name?: string | null | null,
+        scale_id?: number | null | null,
+        scale_name?: string | null | null,
+        value_ids?: number[] | null,
+        values?: string[] | null
+      }[] | null
+    }[] | null,
+    price_on_property?: number[] | null,
+    quantity_on_property?: number[] | null,
+    sku_on_property?: number[] | null,
+    readiness_state_on_property?: number[] | null
+  } | null | null,
+  production_partners?: {
+    production_partner_id?: number | null,
+    partner_name?: string | null,
+    location?: string | null
+  }[] | null,
+  skus?: string[] | null,
+  translations?: {
+    de?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    en-GB?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    en-IN?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    en-US?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    es?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    fr?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    it?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    ja?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    nl?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    pl?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    pt?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    ru?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    sv?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null
+  } | null | null,
+  views?: number | null,
+  personalization?: {
+    personalization_questions?: {
+      question_id?: number | null | null,
+      question_text?: string | null,
+      instructions?: string | null | null,
+      question_type?: string | null,
+      required?: boolean | null,
+      max_allowed_characters?: number | null | null,
+      max_allowed_files?: number | null | null,
+      add_on_price?: {
+        amount?: number | null,
+        divisor?: number | null,
+        currency_code?: string | null
+      } | null | null,
+      options?: {
+        option_id?: number | null | null,
+        label?: string | null
+      }[] | null | null
+    }[] | null
+  } | null | null,
+  buyer_price?: {
+    base_price?: {
+      amount?: number | null,
+      divisor?: number | null,
+      currency_code?: string | null
+    } | null,
+    shipping_cost?: {
+      amount?: number | null,
+      divisor?: number | null,
+      currency_code?: string | null
+    } | null | null,
+    is_free_shipping?: boolean | null,
+    original_price?: {
+      amount?: number | null,
+      divisor?: number | null,
+      currency_code?: string | null
+    } | null,
+    discounted_price?: {
+      amount?: number | null,
+      divisor?: number | null,
+      currency_code?: string | null
+    } | null | null,
+    discount_amount?: {
+      amount?: number | null,
+      divisor?: number | null,
+      currency_code?: string | null
+    } | null | null,
+    discount_percentage?: number | null | null,
+    has_discount?: boolean | null,
+    discount_start_epoch?: number | null | null,
+    discount_end_epoch?: number | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getManyInventory
+
+`listings.getManyInventory`
+
+Retrieves the inventory record for each listing referenced by listing ID. Requires the `listings_r` OAuth scope. Limit 100 listing IDs per request. All requested listing IDs must exist — if any single ID is not found, the entire request returns a 404. SKUs within product records are only returned for listings owned by the authenticated user; they are stripped (returned as empty string) for listings owned by other sellers.
+
+**Risk:** `read`
+
+```ts
+await corsair.etsy.api.listings.getManyInventory({
+	listing_ids: [192837465],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listing_ids` | `number[]` | Yes | The list of numeric IDS for the listings in a specific Etsy shop. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of ShopListing resources found. |
+| `results` | `object[] \| null` | No | The ShopListing resources found. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  listing_id?: number | null,
+  user_id?: number | null,
+  shop_id?: number | null,
+  title?: string | null,
+  description?: string | null,
+  state?: string | null,
+  creation_timestamp?: number | null,
+  created_timestamp?: number | null,
+  ending_timestamp?: number | null,
+  original_creation_timestamp?: number | null,
+  last_modified_timestamp?: number | null,
+  updated_timestamp?: number | null,
+  state_timestamp?: number | null | null,
+  quantity?: number | null,
+  shop_section_id?: number | null | null,
+  featured_rank?: number | null,
+  url?: string | null,
+  num_favorers?: number | null,
+  non_taxable?: boolean | null,
+  is_taxable?: boolean | null,
+  is_customizable?: boolean | null,
+  is_personalizable?: boolean | null,
+  listing_type?: string | null,
+  tags?: string[] | null,
+  materials?: string[] | null,
+  shipping_profile_id?: number | null | null,
+  return_policy_id?: number | null | null,
+  processing_min?: number | null | null,
+  processing_max?: number | null | null,
+  who_made?: string | null | null,
+  when_made?: string | null | null,
+  is_supply?: boolean | null | null,
+  item_weight?: number | null | null,
+  item_weight_unit?: string | null | null,
+  item_length?: number | null | null,
+  item_width?: number | null | null,
+  item_height?: number | null | null,
+  item_dimensions_unit?: string | null | null,
+  is_private?: boolean | null,
+  style?: string[] | null,
+  file_data?: string | null | null,
+  has_variations?: boolean | null,
+  should_auto_renew?: boolean | null,
+  language?: string | null | null,
+  price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  converted_price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null | null,
+  taxonomy_id?: number | null | null,
+  readiness_state_id?: number | null | null,
+  suggested_title?: string | null | null,
+  ecgt_garan_brand?: string | null | null,
+  ecgt_garan_years?: number | null | null,
+  ecgt_garan_model?: string | null | null,
+  ecgt_garan_guarantee_details?: string | null | null,
+  ecgt_other_commercial_guarantee_details?: string | null | null,
+  ecgt_after_sales_service_info?: string | null | null,
+  ecgt_software_update_details?: string | null | null,
+  ecgt_commercial_guarantee_enabled?: boolean | null | null,
+  gpsr_manufacturer_type?: string | null | null,
+  gpsr_manufacturer_id?: number | null | null,
+  gpsr_responsible_person_type?: string | null | null,
+  gpsr_responsible_person_id?: number | null | null,
+  gpsr_serial_number?: string | null | null,
+  gpsr_safety_warnings?: string | null | null,
+  shipping_profile?: {
+    shipping_profile_id?: number | null,
+    title?: string | null | null,
+    user_id?: number | null,
+    origin_country_iso?: string | null,
+    is_deleted?: boolean | null,
+    shipping_profile_destinations?: {
+      shipping_profile_destination_id?: number | null,
+      shipping_profile_id?: number | null,
+      origin_country_iso?: string | null,
+      destination_country_iso?: string | null,
+      destination_region?: string | null,
+      primary_cost?: {
+        amount?: number | null,
+        divisor?: number | null,
+        currency_code?: string | null
+      } | null,
+      secondary_cost?: {
+        amount?: number | null,
+        divisor?: number | null,
+        currency_code?: string | null
+      } | null,
+      shipping_carrier_id?: number | null | null,
+      mail_class?: string | null | null,
+      min_delivery_days?: number | null | null,
+      max_delivery_days?: number | null | null
+    }[] | null,
+    shipping_profile_upgrades?: {
+      shipping_profile_id?: number | null,
+      upgrade_id?: number | null,
+      upgrade_name?: string | null,
+      type?: number | null,
+      rank?: number | null,
+      language?: string | null,
+      price?: {
+        amount?: number | null,
+        divisor?: number | null,
+        currency_code?: string | null
+      } | null,
+      secondary_price?: {
+        amount?: number | null,
+        divisor?: number | null,
+        currency_code?: string | null
+      } | null,
+      shipping_carrier_id?: number | null | null,
+      mail_class?: string | null | null,
+      min_delivery_days?: number | null | null,
+      max_delivery_days?: number | null | null
+    }[] | null,
+    origin_postal_code?: string | null | null,
+    profile_type?: string | null,
+    domestic_handling_fee?: number | null,
+    international_handling_fee?: number | null
+  } | null | null,
+  user?: {
+    user_id?: number | null,
+    primary_email?: string | null | null,
+    first_name?: string | null | null,
+    last_name?: string | null | null,
+    image_url_75x75?: string | null | null
+  } | null | null,
+  shop?: {
+    shop_id?: number | null,
+    user_id?: number | null,
+    shop_name?: string | null,
+    create_date?: number | null,
+    created_timestamp?: number | null,
+    title?: string | null | null,
+    announcement?: string | null | null,
+    currency_code?: string | null,
+    is_vacation?: boolean | null,
+    vacation_message?: string | null | null,
+    sale_message?: string | null | null,
+    digital_sale_message?: string | null | null,
+    update_date?: number | null,
+    updated_timestamp?: number | null,
+    listing_active_count?: number | null,
+    digital_listing_count?: number | null,
+    login_name?: string | null,
+    accepts_custom_requests?: boolean | null,
+    policy_welcome?: string | null | null,
+    policy_payment?: string | null | null,
+    policy_shipping?: string | null | null,
+    policy_refunds?: string | null | null,
+    policy_additional?: string | null | null,
+    policy_seller_info?: string | null | null,
+    policy_update_date?: number | null,
+    policy_has_private_receipt_info?: boolean | null,
+    has_unstructured_policies?: boolean | null,
+    policy_privacy?: string | null | null,
+    vacation_autoreply?: string | null | null,
+    url?: string | null,
+    image_url_760x100?: string | null | null,
+    num_favorers?: number | null,
+    languages?: string[] | null,
+    icon_url_fullxfull?: string | null | null,
+    is_using_structured_policies?: boolean | null,
+    has_onboarded_structured_policies?: boolean | null,
+    include_dispute_form_link?: boolean | null,
+    is_direct_checkout_onboarded?: boolean | null,
+    is_etsy_payments_onboarded?: boolean | null,
+    is_calculated_eligible?: boolean | null,
+    is_opted_in_to_buyer_promise?: boolean | null,
+    is_shop_us_based?: boolean | null,
+    transaction_sold_count?: number | null,
+    shipping_from_country_iso?: string | null | null,
+    shop_location_country_iso?: string | null | null,
+    is_eea_trader_for_physical_listings?: boolean | null | null,
+    is_eea_trader_for_digital_listings?: boolean | null | null,
+    review_count?: number | null | null,
+    review_average?: number | null | null
+  } | null | null,
+  images?: {
+    listing_id?: number | null,
+    listing_image_id?: number | null,
+    hex_code?: string | null | null,
+    red?: number | null | null,
+    green?: number | null | null,
+    blue?: number | null | null,
+    hue?: number | null | null,
+    saturation?: number | null | null,
+    brightness?: number | null | null,
+    is_black_and_white?: boolean | null | null,
+    creation_tsz?: number | null,
+    created_timestamp?: number | null,
+    rank?: number | null,
+    url_75x75?: string | null,
+    url_170x135?: string | null,
+    url_570xN?: string | null,
+    url_fullxfull?: string | null,
+    full_height?: number | null | null,
+    full_width?: number | null | null,
+    alt_text?: string | null | null
+  }[] | null,
+  videos?: {
+    video_id?: number | null,
+    height?: number | null,
+    width?: number | null,
+    thumbnail_url?: string | null,
+    video_url?: string | null,
+    video_state?: string | null
+  }[] | null,
+  inventory?: {
+    products?: {
+      product_id?: number | null,
+      sku?: string | null,
+      is_deleted?: boolean | null,
+      offerings?: {
+        offering_id?: number | null,
+        quantity?: number | null,
+        is_enabled?: boolean | null,
+        is_deleted?: boolean | null,
+        price?: {
+          amount?: number | null,
+          divisor?: number | null,
+          currency_code?: string | null
+        } | null,
+        readiness_state_id?: number | null | null
+      }[] | null,
+      property_values?: {
+        property_id?: number | null,
+        property_name?: string | null | null,
+        scale_id?: number | null | null,
+        scale_name?: string | null | null,
+        value_ids?: number[] | null,
+        values?: string[] | null
+      }[] | null
+    }[] | null,
+    price_on_property?: number[] | null,
+    quantity_on_property?: number[] | null,
+    sku_on_property?: number[] | null,
+    readiness_state_on_property?: number[] | null
+  } | null | null,
+  production_partners?: {
+    production_partner_id?: number | null,
+    partner_name?: string | null,
+    location?: string | null
+  }[] | null,
+  skus?: string[] | null,
+  translations?: {
+    de?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    en-GB?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    en-IN?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    en-US?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    es?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    fr?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    it?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    ja?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    nl?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    pl?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    pt?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    ru?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    sv?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null
+  } | null | null,
+  views?: number | null,
+  personalization?: {
+    personalization_questions?: {
+      question_id?: number | null | null,
+      question_text?: string | null,
+      instructions?: string | null | null,
+      question_type?: string | null,
+      required?: boolean | null,
+      max_allowed_characters?: number | null | null,
+      max_allowed_files?: number | null | null,
+      add_on_price?: {
+        amount?: number | null,
+        divisor?: number | null,
+        currency_code?: string | null
+      } | null | null,
+      options?: {
+        option_id?: number | null | null,
+        label?: string | null
+      }[] | null | null
+    }[] | null
+  } | null | null,
+  buyer_price?: {
+    base_price?: {
+      amount?: number | null,
+      divisor?: number | null,
+      currency_code?: string | null
+    } | null,
+    shipping_cost?: {
+      amount?: number | null,
+      divisor?: number | null,
+      currency_code?: string | null
+    } | null | null,
+    is_free_shipping?: boolean | null,
+    original_price?: {
+      amount?: number | null,
+      divisor?: number | null,
+      currency_code?: string | null
+    } | null,
+    discounted_price?: {
+      amount?: number | null,
+      divisor?: number | null,
+      currency_code?: string | null
+    } | null | null,
+    discount_amount?: {
+      amount?: number | null,
+      divisor?: number | null,
+      currency_code?: string | null
+    } | null | null,
+    discount_percentage?: number | null | null,
+    has_discount?: boolean | null,
+    discount_start_epoch?: number | null | null,
+    discount_end_epoch?: number | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getManyShipping
+
+`listings.getManyShipping`
+
+Retrieves the shipping profile for each listing referenced by listing ID. Requires the `shops_r` OAuth scope. Limit 100 listing IDs per request. All requested listing IDs must exist — if any single ID is not found, the entire request returns a 404. Shipping profile data (including `shipping_profile_id`) is only returned for listings owned by the authenticated user; it is nulled out for listings owned by other sellers.
+
+**Risk:** `read`
+
+```ts
+await corsair.etsy.api.listings.getManyShipping({
+	listing_ids: [192837465],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listing_ids` | `number[]` | Yes | The list of numeric IDS for the listings in a specific Etsy shop. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of ShopListing resources found. |
+| `results` | `object[] \| null` | No | The ShopListing resources found. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  listing_id?: number | null,
+  user_id?: number | null,
+  shop_id?: number | null,
+  title?: string | null,
+  description?: string | null,
+  state?: string | null,
+  creation_timestamp?: number | null,
+  created_timestamp?: number | null,
+  ending_timestamp?: number | null,
+  original_creation_timestamp?: number | null,
+  last_modified_timestamp?: number | null,
+  updated_timestamp?: number | null,
+  state_timestamp?: number | null | null,
+  quantity?: number | null,
+  shop_section_id?: number | null | null,
+  featured_rank?: number | null,
+  url?: string | null,
+  num_favorers?: number | null,
+  non_taxable?: boolean | null,
+  is_taxable?: boolean | null,
+  is_customizable?: boolean | null,
+  is_personalizable?: boolean | null,
+  listing_type?: string | null,
+  tags?: string[] | null,
+  materials?: string[] | null,
+  shipping_profile_id?: number | null | null,
+  return_policy_id?: number | null | null,
+  processing_min?: number | null | null,
+  processing_max?: number | null | null,
+  who_made?: string | null | null,
+  when_made?: string | null | null,
+  is_supply?: boolean | null | null,
+  item_weight?: number | null | null,
+  item_weight_unit?: string | null | null,
+  item_length?: number | null | null,
+  item_width?: number | null | null,
+  item_height?: number | null | null,
+  item_dimensions_unit?: string | null | null,
+  is_private?: boolean | null,
+  style?: string[] | null,
+  file_data?: string | null | null,
+  has_variations?: boolean | null,
+  should_auto_renew?: boolean | null,
+  language?: string | null | null,
+  price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  converted_price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null | null,
+  taxonomy_id?: number | null | null,
+  readiness_state_id?: number | null | null,
+  suggested_title?: string | null | null,
+  ecgt_garan_brand?: string | null | null,
+  ecgt_garan_years?: number | null | null,
+  ecgt_garan_model?: string | null | null,
+  ecgt_garan_guarantee_details?: string | null | null,
+  ecgt_other_commercial_guarantee_details?: string | null | null,
+  ecgt_after_sales_service_info?: string | null | null,
+  ecgt_software_update_details?: string | null | null,
+  ecgt_commercial_guarantee_enabled?: boolean | null | null,
+  gpsr_manufacturer_type?: string | null | null,
+  gpsr_manufacturer_id?: number | null | null,
+  gpsr_responsible_person_type?: string | null | null,
+  gpsr_responsible_person_id?: number | null | null,
+  gpsr_serial_number?: string | null | null,
+  gpsr_safety_warnings?: string | null | null,
+  shipping_profile?: {
+    shipping_profile_id?: number | null,
+    title?: string | null | null,
+    user_id?: number | null,
+    origin_country_iso?: string | null,
+    is_deleted?: boolean | null,
+    shipping_profile_destinations?: {
+      shipping_profile_destination_id?: number | null,
+      shipping_profile_id?: number | null,
+      origin_country_iso?: string | null,
+      destination_country_iso?: string | null,
+      destination_region?: string | null,
+      primary_cost?: {
+        amount?: number | null,
+        divisor?: number | null,
+        currency_code?: string | null
+      } | null,
+      secondary_cost?: {
+        amount?: number | null,
+        divisor?: number | null,
+        currency_code?: string | null
+      } | null,
+      shipping_carrier_id?: number | null | null,
+      mail_class?: string | null | null,
+      min_delivery_days?: number | null | null,
+      max_delivery_days?: number | null | null
+    }[] | null,
+    shipping_profile_upgrades?: {
+      shipping_profile_id?: number | null,
+      upgrade_id?: number | null,
+      upgrade_name?: string | null,
+      type?: number | null,
+      rank?: number | null,
+      language?: string | null,
+      price?: {
+        amount?: number | null,
+        divisor?: number | null,
+        currency_code?: string | null
+      } | null,
+      secondary_price?: {
+        amount?: number | null,
+        divisor?: number | null,
+        currency_code?: string | null
+      } | null,
+      shipping_carrier_id?: number | null | null,
+      mail_class?: string | null | null,
+      min_delivery_days?: number | null | null,
+      max_delivery_days?: number | null | null
+    }[] | null,
+    origin_postal_code?: string | null | null,
+    profile_type?: string | null,
+    domestic_handling_fee?: number | null,
+    international_handling_fee?: number | null
+  } | null | null,
+  user?: {
+    user_id?: number | null,
+    primary_email?: string | null | null,
+    first_name?: string | null | null,
+    last_name?: string | null | null,
+    image_url_75x75?: string | null | null
+  } | null | null,
+  shop?: {
+    shop_id?: number | null,
+    user_id?: number | null,
+    shop_name?: string | null,
+    create_date?: number | null,
+    created_timestamp?: number | null,
+    title?: string | null | null,
+    announcement?: string | null | null,
+    currency_code?: string | null,
+    is_vacation?: boolean | null,
+    vacation_message?: string | null | null,
+    sale_message?: string | null | null,
+    digital_sale_message?: string | null | null,
+    update_date?: number | null,
+    updated_timestamp?: number | null,
+    listing_active_count?: number | null,
+    digital_listing_count?: number | null,
+    login_name?: string | null,
+    accepts_custom_requests?: boolean | null,
+    policy_welcome?: string | null | null,
+    policy_payment?: string | null | null,
+    policy_shipping?: string | null | null,
+    policy_refunds?: string | null | null,
+    policy_additional?: string | null | null,
+    policy_seller_info?: string | null | null,
+    policy_update_date?: number | null,
+    policy_has_private_receipt_info?: boolean | null,
+    has_unstructured_policies?: boolean | null,
+    policy_privacy?: string | null | null,
+    vacation_autoreply?: string | null | null,
+    url?: string | null,
+    image_url_760x100?: string | null | null,
+    num_favorers?: number | null,
+    languages?: string[] | null,
+    icon_url_fullxfull?: string | null | null,
+    is_using_structured_policies?: boolean | null,
+    has_onboarded_structured_policies?: boolean | null,
+    include_dispute_form_link?: boolean | null,
+    is_direct_checkout_onboarded?: boolean | null,
+    is_etsy_payments_onboarded?: boolean | null,
+    is_calculated_eligible?: boolean | null,
+    is_opted_in_to_buyer_promise?: boolean | null,
+    is_shop_us_based?: boolean | null,
+    transaction_sold_count?: number | null,
+    shipping_from_country_iso?: string | null | null,
+    shop_location_country_iso?: string | null | null,
+    is_eea_trader_for_physical_listings?: boolean | null | null,
+    is_eea_trader_for_digital_listings?: boolean | null | null,
+    review_count?: number | null | null,
+    review_average?: number | null | null
+  } | null | null,
+  images?: {
+    listing_id?: number | null,
+    listing_image_id?: number | null,
+    hex_code?: string | null | null,
+    red?: number | null | null,
+    green?: number | null | null,
+    blue?: number | null | null,
+    hue?: number | null | null,
+    saturation?: number | null | null,
+    brightness?: number | null | null,
+    is_black_and_white?: boolean | null | null,
+    creation_tsz?: number | null,
+    created_timestamp?: number | null,
+    rank?: number | null,
+    url_75x75?: string | null,
+    url_170x135?: string | null,
+    url_570xN?: string | null,
+    url_fullxfull?: string | null,
+    full_height?: number | null | null,
+    full_width?: number | null | null,
+    alt_text?: string | null | null
+  }[] | null,
+  videos?: {
+    video_id?: number | null,
+    height?: number | null,
+    width?: number | null,
+    thumbnail_url?: string | null,
+    video_url?: string | null,
+    video_state?: string | null
+  }[] | null,
+  inventory?: {
+    products?: {
+      product_id?: number | null,
+      sku?: string | null,
+      is_deleted?: boolean | null,
+      offerings?: {
+        offering_id?: number | null,
+        quantity?: number | null,
+        is_enabled?: boolean | null,
+        is_deleted?: boolean | null,
+        price?: {
+          amount?: number | null,
+          divisor?: number | null,
+          currency_code?: string | null
+        } | null,
+        readiness_state_id?: number | null | null
+      }[] | null,
+      property_values?: {
+        property_id?: number | null,
+        property_name?: string | null | null,
+        scale_id?: number | null | null,
+        scale_name?: string | null | null,
+        value_ids?: number[] | null,
+        values?: string[] | null
+      }[] | null
+    }[] | null,
+    price_on_property?: number[] | null,
+    quantity_on_property?: number[] | null,
+    sku_on_property?: number[] | null,
+    readiness_state_on_property?: number[] | null
+  } | null | null,
+  production_partners?: {
+    production_partner_id?: number | null,
+    partner_name?: string | null,
+    location?: string | null
+  }[] | null,
+  skus?: string[] | null,
+  translations?: {
+    de?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    en-GB?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    en-IN?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    en-US?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    es?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    fr?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    it?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    ja?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    nl?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    pl?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    pt?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    ru?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    sv?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null
+  } | null | null,
+  views?: number | null,
+  personalization?: {
+    personalization_questions?: {
+      question_id?: number | null | null,
+      question_text?: string | null,
+      instructions?: string | null | null,
+      question_type?: string | null,
+      required?: boolean | null,
+      max_allowed_characters?: number | null | null,
+      max_allowed_files?: number | null | null,
+      add_on_price?: {
+        amount?: number | null,
+        divisor?: number | null,
+        currency_code?: string | null
+      } | null | null,
+      options?: {
+        option_id?: number | null | null,
+        label?: string | null
+      }[] | null | null
+    }[] | null
+  } | null | null,
+  buyer_price?: {
+    base_price?: {
+      amount?: number | null,
+      divisor?: number | null,
+      currency_code?: string | null
+    } | null,
+    shipping_cost?: {
+      amount?: number | null,
+      divisor?: number | null,
+      currency_code?: string | null
+    } | null | null,
+    is_free_shipping?: boolean | null,
+    original_price?: {
+      amount?: number | null,
+      divisor?: number | null,
+      currency_code?: string | null
+    } | null,
+    discounted_price?: {
+      amount?: number | null,
+      divisor?: number | null,
+      currency_code?: string | null
+    } | null | null,
+    discount_amount?: {
+      amount?: number | null,
+      divisor?: number | null,
+      currency_code?: string | null
+    } | null | null,
+    discount_percentage?: number | null | null,
+    has_discount?: boolean | null,
+    discount_start_epoch?: number | null | null,
+    discount_end_epoch?: number | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActive
+
+`listings.listActive`
+
+A list of all active listings on Etsy paginated by their creation date. Without sort_order listings will be returned newest-first by default.
+
+**Risk:** `read`
+
+```ts
+await corsair.etsy.api.listings.listActive({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The maximum number of results to return. |
+| `offset` | `number` | No | The number of records to skip before selecting the first result. |
+| `keywords` | `string` | No | Search term or phrase that must appear in all results. |
+| `sort_on` | `created \| price \| updated \| score` | No | The value to sort a search result of listings on. NOTES: a) `sort_on` only works when combined with one of the search options (keywords, region, etc.). b) when using `score` the returned results will always be in _descending_ order, regardless of the `sort_order` parameter. |
+| `sort_order` | `asc \| ascending \| desc \| descending \| up \| down` | No | The ascending(up) or descending(down) order to sort listings by. NOTE: sort_order only works when combined with one of the search options (keywords, region, etc.). |
+| `min_price` | `number` | No | The minimum price of listings to be returned by a search result. |
+| `max_price` | `number` | No | The maximum price of listings to be returned by a search result. |
+| `taxonomy_id` | `number` | No | The numerical taxonomy ID of the listing. See [SellerTaxonomy](/documentation/reference#tag/SellerTaxonomy) and [BuyerTaxonomy](/documentation/reference#tag/BuyerTaxonomy) for more information. |
+| `shop_location` | `string` | No | Filters by shop location. If location cannot be parsed, Etsy responds with an error. |
+| `is_safe` | `boolean` | No | When true, filters out mature/adult content from search results. |
+| `currency` | `string` | No | The ISO 4217 alphabetic currency code (e.g., EUR, MXN) for price conversion. If provided, the listing price will be converted to this currency. |
+| `buyer_country` | `string` | No | The ISO 3166-1 alpha-2 country code (e.g., DE, MX). Filters results to listings that ship to this country. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of ShopListing resources found. |
+| `results` | `object[] \| null` | No | The ShopListing resources found. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  listing_id?: number | null,
+  user_id?: number | null,
+  shop_id?: number | null,
+  title?: string | null,
+  description?: string | null,
+  state?: string | null,
+  creation_timestamp?: number | null,
+  created_timestamp?: number | null,
+  ending_timestamp?: number | null,
+  original_creation_timestamp?: number | null,
+  last_modified_timestamp?: number | null,
+  updated_timestamp?: number | null,
+  state_timestamp?: number | null | null,
+  quantity?: number | null,
+  shop_section_id?: number | null | null,
+  featured_rank?: number | null,
+  url?: string | null,
+  num_favorers?: number | null,
+  non_taxable?: boolean | null,
+  is_taxable?: boolean | null,
+  is_customizable?: boolean | null,
+  is_personalizable?: boolean | null,
+  listing_type?: string | null,
+  tags?: string[] | null,
+  materials?: string[] | null,
+  shipping_profile_id?: number | null | null,
+  return_policy_id?: number | null | null,
+  processing_min?: number | null | null,
+  processing_max?: number | null | null,
+  who_made?: string | null | null,
+  when_made?: string | null | null,
+  is_supply?: boolean | null | null,
+  item_weight?: number | null | null,
+  item_weight_unit?: string | null | null,
+  item_length?: number | null | null,
+  item_width?: number | null | null,
+  item_height?: number | null | null,
+  item_dimensions_unit?: string | null | null,
+  is_private?: boolean | null,
+  style?: string[] | null,
+  file_data?: string | null | null,
+  has_variations?: boolean | null,
+  should_auto_renew?: boolean | null,
+  language?: string | null | null,
+  price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  converted_price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null | null,
+  taxonomy_id?: number | null | null,
+  readiness_state_id?: number | null | null,
+  suggested_title?: string | null | null,
+  ecgt_garan_brand?: string | null | null,
+  ecgt_garan_years?: number | null | null,
+  ecgt_garan_model?: string | null | null,
+  ecgt_garan_guarantee_details?: string | null | null,
+  ecgt_other_commercial_guarantee_details?: string | null | null,
+  ecgt_after_sales_service_info?: string | null | null,
+  ecgt_software_update_details?: string | null | null,
+  ecgt_commercial_guarantee_enabled?: boolean | null | null,
+  gpsr_manufacturer_type?: string | null | null,
+  gpsr_manufacturer_id?: number | null | null,
+  gpsr_responsible_person_type?: string | null | null,
+  gpsr_responsible_person_id?: number | null | null,
+  gpsr_serial_number?: string | null | null,
+  gpsr_safety_warnings?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActiveByShop
+
+`listings.listActiveByShop`
+
+Retrieves a list of all active listings on Etsy in a specific shop, paginated by listing creation date.
+
+**Risk:** `read`
+
+```ts
+await corsair.etsy.api.listings.listActiveByShop({ shop_id: 12345678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `limit` | `number` | No | The maximum number of results to return. |
+| `sort_on` | `created \| price \| updated \| score` | No | The value to sort a search result of listings on. NOTES: a) `sort_on` only works when combined with one of the search options (keywords, region, etc.). b) when using `score` the returned results will always be in _descending_ order, regardless of the `sort_order` parameter. |
+| `sort_order` | `asc \| ascending \| desc \| descending \| up \| down` | No | The ascending(up) or descending(down) order to sort listings by. NOTE: sort_order only works when combined with one of the search options (keywords, region, etc.). |
+| `offset` | `number` | No | The number of records to skip before selecting the first result. |
+| `keywords` | `string` | No | Search term or phrase that must appear in all results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of ShopListing resources found. |
+| `results` | `object[] \| null` | No | The ShopListing resources found. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  listing_id?: number | null,
+  user_id?: number | null,
+  shop_id?: number | null,
+  title?: string | null,
+  description?: string | null,
+  state?: string | null,
+  creation_timestamp?: number | null,
+  created_timestamp?: number | null,
+  ending_timestamp?: number | null,
+  original_creation_timestamp?: number | null,
+  last_modified_timestamp?: number | null,
+  updated_timestamp?: number | null,
+  state_timestamp?: number | null | null,
+  quantity?: number | null,
+  shop_section_id?: number | null | null,
+  featured_rank?: number | null,
+  url?: string | null,
+  num_favorers?: number | null,
+  non_taxable?: boolean | null,
+  is_taxable?: boolean | null,
+  is_customizable?: boolean | null,
+  is_personalizable?: boolean | null,
+  listing_type?: string | null,
+  tags?: string[] | null,
+  materials?: string[] | null,
+  shipping_profile_id?: number | null | null,
+  return_policy_id?: number | null | null,
+  processing_min?: number | null | null,
+  processing_max?: number | null | null,
+  who_made?: string | null | null,
+  when_made?: string | null | null,
+  is_supply?: boolean | null | null,
+  item_weight?: number | null | null,
+  item_weight_unit?: string | null | null,
+  item_length?: number | null | null,
+  item_width?: number | null | null,
+  item_height?: number | null | null,
+  item_dimensions_unit?: string | null | null,
+  is_private?: boolean | null,
+  style?: string[] | null,
+  file_data?: string | null | null,
+  has_variations?: boolean | null,
+  should_auto_renew?: boolean | null,
+  language?: string | null | null,
+  price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  converted_price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null | null,
+  taxonomy_id?: number | null | null,
+  readiness_state_id?: number | null | null,
+  suggested_title?: string | null | null,
+  ecgt_garan_brand?: string | null | null,
+  ecgt_garan_years?: number | null | null,
+  ecgt_garan_model?: string | null | null,
+  ecgt_garan_guarantee_details?: string | null | null,
+  ecgt_other_commercial_guarantee_details?: string | null | null,
+  ecgt_after_sales_service_info?: string | null | null,
+  ecgt_software_update_details?: string | null | null,
+  ecgt_commercial_guarantee_enabled?: boolean | null | null,
+  gpsr_manufacturer_type?: string | null | null,
+  gpsr_manufacturer_id?: number | null | null,
+  gpsr_responsible_person_type?: string | null | null,
+  gpsr_responsible_person_id?: number | null | null,
+  gpsr_serial_number?: string | null | null,
+  gpsr_safety_warnings?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByReceipt
+
+`listings.listByReceipt`
+
+Gets all listings associated with a receipt.
+
+**Risk:** `read`
+
+```ts
+await corsair.etsy.api.listings.listByReceipt({ receipt_id: 1, shop_id: 12345678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `receipt_id` | `number` | Yes | The numeric ID for the [receipt](/documentation/reference#tag/Shop-Receipt) associated to this transaction. |
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `limit` | `number` | No | The maximum number of results to return. |
+| `offset` | `number` | No | The number of records to skip before selecting the first result. |
+| `legacy` | `boolean` | No | This parameter is needed to enable new parameters and response values related to processing profiles. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of ShopListing resources found. |
+| `results` | `object[] \| null` | No | The ShopListing resources found. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  listing_id?: number | null,
+  user_id?: number | null,
+  shop_id?: number | null,
+  title?: string | null,
+  description?: string | null,
+  state?: string | null,
+  creation_timestamp?: number | null,
+  created_timestamp?: number | null,
+  ending_timestamp?: number | null,
+  original_creation_timestamp?: number | null,
+  last_modified_timestamp?: number | null,
+  updated_timestamp?: number | null,
+  state_timestamp?: number | null | null,
+  quantity?: number | null,
+  shop_section_id?: number | null | null,
+  featured_rank?: number | null,
+  url?: string | null,
+  num_favorers?: number | null,
+  non_taxable?: boolean | null,
+  is_taxable?: boolean | null,
+  is_customizable?: boolean | null,
+  is_personalizable?: boolean | null,
+  listing_type?: string | null,
+  tags?: string[] | null,
+  materials?: string[] | null,
+  shipping_profile_id?: number | null | null,
+  return_policy_id?: number | null | null,
+  processing_min?: number | null | null,
+  processing_max?: number | null | null,
+  who_made?: string | null | null,
+  when_made?: string | null | null,
+  is_supply?: boolean | null | null,
+  item_weight?: number | null | null,
+  item_weight_unit?: string | null | null,
+  item_length?: number | null | null,
+  item_width?: number | null | null,
+  item_height?: number | null | null,
+  item_dimensions_unit?: string | null | null,
+  is_private?: boolean | null,
+  style?: string[] | null,
+  file_data?: string | null | null,
+  has_variations?: boolean | null,
+  should_auto_renew?: boolean | null,
+  language?: string | null | null,
+  price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  converted_price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null | null,
+  taxonomy_id?: number | null | null,
+  readiness_state_id?: number | null | null,
+  suggested_title?: string | null | null,
+  ecgt_garan_brand?: string | null | null,
+  ecgt_garan_years?: number | null | null,
+  ecgt_garan_model?: string | null | null,
+  ecgt_garan_guarantee_details?: string | null | null,
+  ecgt_other_commercial_guarantee_details?: string | null | null,
+  ecgt_after_sales_service_info?: string | null | null,
+  ecgt_software_update_details?: string | null | null,
+  ecgt_commercial_guarantee_enabled?: boolean | null | null,
+  gpsr_manufacturer_type?: string | null | null,
+  gpsr_manufacturer_id?: number | null | null,
+  gpsr_responsible_person_type?: string | null | null,
+  gpsr_responsible_person_id?: number | null | null,
+  gpsr_serial_number?: string | null | null,
+  gpsr_safety_warnings?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByReturnPolicy
+
+`listings.listByReturnPolicy`
+
+Gets all listings associated with a Return Policy.
+
+**Risk:** `read`
+
+```ts
+await corsair.etsy.api.listings.listByReturnPolicy({ return_policy_id: 1, shop_id: 12345678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `return_policy_id` | `number` | Yes | The numeric ID of the [Return Policy](/documentation/reference#operation/getShopReturnPolicies). |
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `legacy` | `boolean` | No | This parameter is needed to enable new parameters and response values related to processing profiles. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of ShopListing resources found. |
+| `results` | `object[] \| null` | No | The ShopListing resources found. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  listing_id?: number | null,
+  user_id?: number | null,
+  shop_id?: number | null,
+  title?: string | null,
+  description?: string | null,
+  state?: string | null,
+  creation_timestamp?: number | null,
+  created_timestamp?: number | null,
+  ending_timestamp?: number | null,
+  original_creation_timestamp?: number | null,
+  last_modified_timestamp?: number | null,
+  updated_timestamp?: number | null,
+  state_timestamp?: number | null | null,
+  quantity?: number | null,
+  shop_section_id?: number | null | null,
+  featured_rank?: number | null,
+  url?: string | null,
+  num_favorers?: number | null,
+  non_taxable?: boolean | null,
+  is_taxable?: boolean | null,
+  is_customizable?: boolean | null,
+  is_personalizable?: boolean | null,
+  listing_type?: string | null,
+  tags?: string[] | null,
+  materials?: string[] | null,
+  shipping_profile_id?: number | null | null,
+  return_policy_id?: number | null | null,
+  processing_min?: number | null | null,
+  processing_max?: number | null | null,
+  who_made?: string | null | null,
+  when_made?: string | null | null,
+  is_supply?: boolean | null | null,
+  item_weight?: number | null | null,
+  item_weight_unit?: string | null | null,
+  item_length?: number | null | null,
+  item_width?: number | null | null,
+  item_height?: number | null | null,
+  item_dimensions_unit?: string | null | null,
+  is_private?: boolean | null,
+  style?: string[] | null,
+  file_data?: string | null | null,
+  has_variations?: boolean | null,
+  should_auto_renew?: boolean | null,
+  language?: string | null | null,
+  price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  converted_price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null | null,
+  taxonomy_id?: number | null | null,
+  readiness_state_id?: number | null | null,
+  suggested_title?: string | null | null,
+  ecgt_garan_brand?: string | null | null,
+  ecgt_garan_years?: number | null | null,
+  ecgt_garan_model?: string | null | null,
+  ecgt_garan_guarantee_details?: string | null | null,
+  ecgt_other_commercial_guarantee_details?: string | null | null,
+  ecgt_after_sales_service_info?: string | null | null,
+  ecgt_software_update_details?: string | null | null,
+  ecgt_commercial_guarantee_enabled?: boolean | null | null,
+  gpsr_manufacturer_type?: string | null | null,
+  gpsr_manufacturer_id?: number | null | null,
+  gpsr_responsible_person_type?: string | null | null,
+  gpsr_responsible_person_id?: number | null | null,
+  gpsr_serial_number?: string | null | null,
+  gpsr_safety_warnings?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBySections
+
+`listings.listBySections`
+
+Retrieves all the listings from the section of a specific shop.
+
+**Risk:** `read`
+
+```ts
+await corsair.etsy.api.listings.listBySections({
+	shop_id: 12345678,
+	shop_section_ids: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `shop_section_ids` | `number[]` | Yes | A list of numeric IDS for all sections in a specific Etsy shop. |
+| `limit` | `number` | No | The maximum number of results to return. |
+| `offset` | `number` | No | The number of records to skip before selecting the first result. |
+| `sort_on` | `created \| price \| updated \| score` | No | The value to sort a search result of listings on. NOTES: a) `sort_on` only works when combined with one of the search options (keywords, region, etc.). b) when using `score` the returned results will always be in _descending_ order, regardless of the `sort_order` parameter. |
+| `sort_order` | `asc \| ascending \| desc \| descending \| up \| down` | No | The ascending(up) or descending(down) order to sort listings by. NOTE: sort_order only works when combined with one of the search options (keywords, region, etc.). |
+| `legacy` | `boolean` | No | This parameter is needed to enable new parameters and response values related to processing profiles. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of ShopListing resources found. |
+| `results` | `object[] \| null` | No | The ShopListing resources found. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  listing_id?: number | null,
+  user_id?: number | null,
+  shop_id?: number | null,
+  title?: string | null,
+  description?: string | null,
+  state?: string | null,
+  creation_timestamp?: number | null,
+  created_timestamp?: number | null,
+  ending_timestamp?: number | null,
+  original_creation_timestamp?: number | null,
+  last_modified_timestamp?: number | null,
+  updated_timestamp?: number | null,
+  state_timestamp?: number | null | null,
+  quantity?: number | null,
+  shop_section_id?: number | null | null,
+  featured_rank?: number | null,
+  url?: string | null,
+  num_favorers?: number | null,
+  non_taxable?: boolean | null,
+  is_taxable?: boolean | null,
+  is_customizable?: boolean | null,
+  is_personalizable?: boolean | null,
+  listing_type?: string | null,
+  tags?: string[] | null,
+  materials?: string[] | null,
+  shipping_profile_id?: number | null | null,
+  return_policy_id?: number | null | null,
+  processing_min?: number | null | null,
+  processing_max?: number | null | null,
+  who_made?: string | null | null,
+  when_made?: string | null | null,
+  is_supply?: boolean | null | null,
+  item_weight?: number | null | null,
+  item_weight_unit?: string | null | null,
+  item_length?: number | null | null,
+  item_width?: number | null | null,
+  item_height?: number | null | null,
+  item_dimensions_unit?: string | null | null,
+  is_private?: boolean | null,
+  style?: string[] | null,
+  file_data?: string | null | null,
+  has_variations?: boolean | null,
+  should_auto_renew?: boolean | null,
+  language?: string | null | null,
+  price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  converted_price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null | null,
+  taxonomy_id?: number | null | null,
+  readiness_state_id?: number | null | null,
+  suggested_title?: string | null | null,
+  ecgt_garan_brand?: string | null | null,
+  ecgt_garan_years?: number | null | null,
+  ecgt_garan_model?: string | null | null,
+  ecgt_garan_guarantee_details?: string | null | null,
+  ecgt_other_commercial_guarantee_details?: string | null | null,
+  ecgt_after_sales_service_info?: string | null | null,
+  ecgt_software_update_details?: string | null | null,
+  ecgt_commercial_guarantee_enabled?: boolean | null | null,
+  gpsr_manufacturer_type?: string | null | null,
+  gpsr_manufacturer_id?: number | null | null,
+  gpsr_responsible_person_type?: string | null | null,
+  gpsr_responsible_person_id?: number | null | null,
+  gpsr_serial_number?: string | null | null,
+  gpsr_safety_warnings?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByShop
+
+`listings.listByShop`
+
+Endpoint to list Listings that belong to a Shop. Listings can be filtered using the 'state' param.
+
+**Risk:** `read`
+
+```ts
+await corsair.etsy.api.listings.listByShop({ shop_id: 12345678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `state` | `active \| inactive \| sold_out \| draft \| removed \| expired` | No | When _updating_ a listing, this value can be either `active` or `inactive`. Note: Setting a `draft` listing to `active` will also publish the listing on etsy.com and requires that the listing have an image set. Setting a `sold_out` listing to active will update the quantity to 1 and renew the listing on etsy.com. |
+| `limit` | `number` | No | The maximum number of results to return. |
+| `offset` | `number` | No | The number of records to skip before selecting the first result. |
+| `sort_on` | `created \| price \| updated \| score` | No | The value to sort a search result of listings on. NOTES: a) `sort_on` only works when combined with one of the search options (keywords, region, etc.). b) when using `score` the returned results will always be in _descending_ order, regardless of the `sort_order` parameter. |
+| `sort_order` | `asc \| ascending \| desc \| descending \| up \| down` | No | The ascending(up) or descending(down) order to sort listings by. NOTE: sort_order only works when combined with one of the search options (keywords, region, etc.). |
+| `includes` | `(Shipping \| Images \| Shop \| User \| Translations \| Inventory \| Videos \| Personalization \| BuyerPrice)[]` | No | An enumerated string that attaches a valid association. Acceptable inputs are 'Shipping', 'Shop', 'Images', 'User', 'Translations', 'Videos', 'Inventory' and 'Personalization'. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of ShopListing resources found. |
+| `results` | `object[] \| null` | No | The ShopListing resources found. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  listing_id?: number | null,
+  user_id?: number | null,
+  shop_id?: number | null,
+  title?: string | null,
+  description?: string | null,
+  state?: string | null,
+  creation_timestamp?: number | null,
+  created_timestamp?: number | null,
+  ending_timestamp?: number | null,
+  original_creation_timestamp?: number | null,
+  last_modified_timestamp?: number | null,
+  updated_timestamp?: number | null,
+  state_timestamp?: number | null | null,
+  quantity?: number | null,
+  shop_section_id?: number | null | null,
+  featured_rank?: number | null,
+  url?: string | null,
+  num_favorers?: number | null,
+  non_taxable?: boolean | null,
+  is_taxable?: boolean | null,
+  is_customizable?: boolean | null,
+  is_personalizable?: boolean | null,
+  listing_type?: string | null,
+  tags?: string[] | null,
+  materials?: string[] | null,
+  shipping_profile_id?: number | null | null,
+  return_policy_id?: number | null | null,
+  processing_min?: number | null | null,
+  processing_max?: number | null | null,
+  who_made?: string | null | null,
+  when_made?: string | null | null,
+  is_supply?: boolean | null | null,
+  item_weight?: number | null | null,
+  item_weight_unit?: string | null | null,
+  item_length?: number | null | null,
+  item_width?: number | null | null,
+  item_height?: number | null | null,
+  item_dimensions_unit?: string | null | null,
+  is_private?: boolean | null,
+  style?: string[] | null,
+  file_data?: string | null | null,
+  has_variations?: boolean | null,
+  should_auto_renew?: boolean | null,
+  language?: string | null | null,
+  price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  converted_price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null | null,
+  taxonomy_id?: number | null | null,
+  readiness_state_id?: number | null | null,
+  suggested_title?: string | null | null,
+  ecgt_garan_brand?: string | null | null,
+  ecgt_garan_years?: number | null | null,
+  ecgt_garan_model?: string | null | null,
+  ecgt_garan_guarantee_details?: string | null | null,
+  ecgt_other_commercial_guarantee_details?: string | null | null,
+  ecgt_after_sales_service_info?: string | null | null,
+  ecgt_software_update_details?: string | null | null,
+  ecgt_commercial_guarantee_enabled?: boolean | null | null,
+  gpsr_manufacturer_type?: string | null | null,
+  gpsr_manufacturer_id?: number | null | null,
+  gpsr_responsible_person_type?: string | null | null,
+  gpsr_responsible_person_id?: number | null | null,
+  gpsr_serial_number?: string | null | null,
+  gpsr_safety_warnings?: string | null | null,
+  shipping_profile?: {
+    shipping_profile_id?: number | null,
+    title?: string | null | null,
+    user_id?: number | null,
+    origin_country_iso?: string | null,
+    is_deleted?: boolean | null,
+    shipping_profile_destinations?: {
+      shipping_profile_destination_id?: number | null,
+      shipping_profile_id?: number | null,
+      origin_country_iso?: string | null,
+      destination_country_iso?: string | null,
+      destination_region?: string | null,
+      primary_cost?: {
+        amount?: number | null,
+        divisor?: number | null,
+        currency_code?: string | null
+      } | null,
+      secondary_cost?: {
+        amount?: number | null,
+        divisor?: number | null,
+        currency_code?: string | null
+      } | null,
+      shipping_carrier_id?: number | null | null,
+      mail_class?: string | null | null,
+      min_delivery_days?: number | null | null,
+      max_delivery_days?: number | null | null
+    }[] | null,
+    shipping_profile_upgrades?: {
+      shipping_profile_id?: number | null,
+      upgrade_id?: number | null,
+      upgrade_name?: string | null,
+      type?: number | null,
+      rank?: number | null,
+      language?: string | null,
+      price?: {
+        amount?: number | null,
+        divisor?: number | null,
+        currency_code?: string | null
+      } | null,
+      secondary_price?: {
+        amount?: number | null,
+        divisor?: number | null,
+        currency_code?: string | null
+      } | null,
+      shipping_carrier_id?: number | null | null,
+      mail_class?: string | null | null,
+      min_delivery_days?: number | null | null,
+      max_delivery_days?: number | null | null
+    }[] | null,
+    origin_postal_code?: string | null | null,
+    profile_type?: string | null,
+    domestic_handling_fee?: number | null,
+    international_handling_fee?: number | null
+  } | null | null,
+  user?: {
+    user_id?: number | null,
+    primary_email?: string | null | null,
+    first_name?: string | null | null,
+    last_name?: string | null | null,
+    image_url_75x75?: string | null | null
+  } | null | null,
+  shop?: {
+    shop_id?: number | null,
+    user_id?: number | null,
+    shop_name?: string | null,
+    create_date?: number | null,
+    created_timestamp?: number | null,
+    title?: string | null | null,
+    announcement?: string | null | null,
+    currency_code?: string | null,
+    is_vacation?: boolean | null,
+    vacation_message?: string | null | null,
+    sale_message?: string | null | null,
+    digital_sale_message?: string | null | null,
+    update_date?: number | null,
+    updated_timestamp?: number | null,
+    listing_active_count?: number | null,
+    digital_listing_count?: number | null,
+    login_name?: string | null,
+    accepts_custom_requests?: boolean | null,
+    policy_welcome?: string | null | null,
+    policy_payment?: string | null | null,
+    policy_shipping?: string | null | null,
+    policy_refunds?: string | null | null,
+    policy_additional?: string | null | null,
+    policy_seller_info?: string | null | null,
+    policy_update_date?: number | null,
+    policy_has_private_receipt_info?: boolean | null,
+    has_unstructured_policies?: boolean | null,
+    policy_privacy?: string | null | null,
+    vacation_autoreply?: string | null | null,
+    url?: string | null,
+    image_url_760x100?: string | null | null,
+    num_favorers?: number | null,
+    languages?: string[] | null,
+    icon_url_fullxfull?: string | null | null,
+    is_using_structured_policies?: boolean | null,
+    has_onboarded_structured_policies?: boolean | null,
+    include_dispute_form_link?: boolean | null,
+    is_direct_checkout_onboarded?: boolean | null,
+    is_etsy_payments_onboarded?: boolean | null,
+    is_calculated_eligible?: boolean | null,
+    is_opted_in_to_buyer_promise?: boolean | null,
+    is_shop_us_based?: boolean | null,
+    transaction_sold_count?: number | null,
+    shipping_from_country_iso?: string | null | null,
+    shop_location_country_iso?: string | null | null,
+    is_eea_trader_for_physical_listings?: boolean | null | null,
+    is_eea_trader_for_digital_listings?: boolean | null | null,
+    review_count?: number | null | null,
+    review_average?: number | null | null
+  } | null | null,
+  images?: {
+    listing_id?: number | null,
+    listing_image_id?: number | null,
+    hex_code?: string | null | null,
+    red?: number | null | null,
+    green?: number | null | null,
+    blue?: number | null | null,
+    hue?: number | null | null,
+    saturation?: number | null | null,
+    brightness?: number | null | null,
+    is_black_and_white?: boolean | null | null,
+    creation_tsz?: number | null,
+    created_timestamp?: number | null,
+    rank?: number | null,
+    url_75x75?: string | null,
+    url_170x135?: string | null,
+    url_570xN?: string | null,
+    url_fullxfull?: string | null,
+    full_height?: number | null | null,
+    full_width?: number | null | null,
+    alt_text?: string | null | null
+  }[] | null,
+  videos?: {
+    video_id?: number | null,
+    height?: number | null,
+    width?: number | null,
+    thumbnail_url?: string | null,
+    video_url?: string | null,
+    video_state?: string | null
+  }[] | null,
+  inventory?: {
+    products?: {
+      product_id?: number | null,
+      sku?: string | null,
+      is_deleted?: boolean | null,
+      offerings?: {
+        offering_id?: number | null,
+        quantity?: number | null,
+        is_enabled?: boolean | null,
+        is_deleted?: boolean | null,
+        price?: {
+          amount?: number | null,
+          divisor?: number | null,
+          currency_code?: string | null
+        } | null,
+        readiness_state_id?: number | null | null
+      }[] | null,
+      property_values?: {
+        property_id?: number | null,
+        property_name?: string | null | null,
+        scale_id?: number | null | null,
+        scale_name?: string | null | null,
+        value_ids?: number[] | null,
+        values?: string[] | null
+      }[] | null
+    }[] | null,
+    price_on_property?: number[] | null,
+    quantity_on_property?: number[] | null,
+    sku_on_property?: number[] | null,
+    readiness_state_on_property?: number[] | null
+  } | null | null,
+  production_partners?: {
+    production_partner_id?: number | null,
+    partner_name?: string | null,
+    location?: string | null
+  }[] | null,
+  skus?: string[] | null,
+  translations?: {
+    de?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    en-GB?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    en-IN?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    en-US?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    es?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    fr?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    it?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    ja?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    nl?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    pl?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    pt?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    ru?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null,
+    sv?: {
+      listing_id?: number | null,
+      language?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      tags?: string[] | null
+    } | null | null
+  } | null | null,
+  views?: number | null,
+  personalization?: {
+    personalization_questions?: {
+      question_id?: number | null | null,
+      question_text?: string | null,
+      instructions?: string | null | null,
+      question_type?: string | null,
+      required?: boolean | null,
+      max_allowed_characters?: number | null | null,
+      max_allowed_files?: number | null | null,
+      add_on_price?: {
+        amount?: number | null,
+        divisor?: number | null,
+        currency_code?: string | null
+      } | null | null,
+      options?: {
+        option_id?: number | null | null,
+        label?: string | null
+      }[] | null | null
+    }[] | null
+  } | null | null,
+  buyer_price?: {
+    base_price?: {
+      amount?: number | null,
+      divisor?: number | null,
+      currency_code?: string | null
+    } | null,
+    shipping_cost?: {
+      amount?: number | null,
+      divisor?: number | null,
+      currency_code?: string | null
+    } | null | null,
+    is_free_shipping?: boolean | null,
+    original_price?: {
+      amount?: number | null,
+      divisor?: number | null,
+      currency_code?: string | null
+    } | null,
+    discounted_price?: {
+      amount?: number | null,
+      divisor?: number | null,
+      currency_code?: string | null
+    } | null | null,
+    discount_amount?: {
+      amount?: number | null,
+      divisor?: number | null,
+      currency_code?: string | null
+    } | null | null,
+    discount_percentage?: number | null | null,
+    has_discount?: boolean | null,
+    discount_start_epoch?: number | null | null,
+    discount_end_epoch?: number | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFeaturedByShop
+
+`listings.listFeaturedByShop`
+
+Retrieves Listings associated to a Shop that are featured.
+
+**Risk:** `read`
+
+```ts
+await corsair.etsy.api.listings.listFeaturedByShop({ shop_id: 12345678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `limit` | `number` | No | The maximum number of results to return. |
+| `offset` | `number` | No | The number of records to skip before selecting the first result. |
+| `legacy` | `boolean` | No | This parameter is needed to enable new parameters and response values related to processing profiles. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of ShopListing resources found. |
+| `results` | `object[] \| null` | No | The ShopListing resources found. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  listing_id?: number | null,
+  user_id?: number | null,
+  shop_id?: number | null,
+  title?: string | null,
+  description?: string | null,
+  state?: string | null,
+  creation_timestamp?: number | null,
+  created_timestamp?: number | null,
+  ending_timestamp?: number | null,
+  original_creation_timestamp?: number | null,
+  last_modified_timestamp?: number | null,
+  updated_timestamp?: number | null,
+  state_timestamp?: number | null | null,
+  quantity?: number | null,
+  shop_section_id?: number | null | null,
+  featured_rank?: number | null,
+  url?: string | null,
+  num_favorers?: number | null,
+  non_taxable?: boolean | null,
+  is_taxable?: boolean | null,
+  is_customizable?: boolean | null,
+  is_personalizable?: boolean | null,
+  listing_type?: string | null,
+  tags?: string[] | null,
+  materials?: string[] | null,
+  shipping_profile_id?: number | null | null,
+  return_policy_id?: number | null | null,
+  processing_min?: number | null | null,
+  processing_max?: number | null | null,
+  who_made?: string | null | null,
+  when_made?: string | null | null,
+  is_supply?: boolean | null | null,
+  item_weight?: number | null | null,
+  item_weight_unit?: string | null | null,
+  item_length?: number | null | null,
+  item_width?: number | null | null,
+  item_height?: number | null | null,
+  item_dimensions_unit?: string | null | null,
+  is_private?: boolean | null,
+  style?: string[] | null,
+  file_data?: string | null | null,
+  has_variations?: boolean | null,
+  should_auto_renew?: boolean | null,
+  language?: string | null | null,
+  price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null,
+  converted_price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null | null,
+  taxonomy_id?: number | null | null,
+  readiness_state_id?: number | null | null,
+  suggested_title?: string | null | null,
+  ecgt_garan_brand?: string | null | null,
+  ecgt_garan_years?: number | null | null,
+  ecgt_garan_model?: string | null | null,
+  ecgt_garan_guarantee_details?: string | null | null,
+  ecgt_other_commercial_guarantee_details?: string | null | null,
+  ecgt_after_sales_service_info?: string | null | null,
+  ecgt_software_update_details?: string | null | null,
+  ecgt_commercial_guarantee_enabled?: boolean | null | null,
+  gpsr_manufacturer_type?: string | null | null,
+  gpsr_manufacturer_id?: number | null | null,
+  gpsr_responsible_person_type?: string | null | null,
+  gpsr_responsible_person_id?: number | null | null,
+  gpsr_serial_number?: string | null | null,
+  gpsr_safety_warnings?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`listings.update`
+
+Updates a listing of the shop by `listing_id`; only the fields sent change. A field sent as `null` is cleared: the plugin then sends the update as JSON, because a form body can't carry `null`; fields left out stay unchanged. For example, `gpsr_serial_number: null` clears the serial number. Activating or manually renewing a physical listing needs a complete, valid shipping profile (`shipping_profile_id`) with its destinations and upgrades. Needs `listings_w`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.etsy.api.listings.update({ shop_id: 12345678, listing_id: 192837465 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `listing_id` | `number` | Yes | The numeric ID for the [listing](/documentation/reference#tag/ShopListing) associated to this transaction. |
+| `image_ids` | `number[]` | No | An array of numeric image IDs of the images in a listing, which can include up to 20 images. |
+| `title` | `string` | No | The listing's title string. When creating or updating a listing, valid title strings contain only letters, numbers, punctuation marks, mathematical symbols, whitespace characters, ™, ©, and ®. (regex: /[^\\p&#123;L&#125;\\p&#123;Nd&#125;\\p&#123;P&#125;\\p&#123;Sm&#125;\\p&#123;Zs&#125;™©®]/u) You can only use the %, :, & and + characters once each. |
+| `description` | `string` | No | A description string of the product for sale in the listing. |
+| `materials` | `string[] \| null` | No | A list of material strings for materials used in the product. Valid materials strings contain only letters, numbers, and whitespace characters. (regex: /[^\\p&#123;L&#125;\\p&#123;Nd&#125;\\p&#123;Zs&#125;]/u) Default value is null. |
+| `should_auto_renew` | `boolean` | No | When true, renews a listing for four months upon expiration. |
+| `shipping_profile_id` | `number \| null` | No | The numeric ID of the [shipping profile](/documentation/reference#operation/getShopShippingProfile) associated with the listing. Required when listing type is `physical`. |
+| `return_policy_id` | `number \| null` | No | The numeric ID of the [Return Policy](/documentation/reference#operation/getShopReturnPolicies). Required for active physical listings. This requirement does not apply to listings of EU-based shops. |
+| `shop_section_id` | `number \| null` | No | The numeric ID of the [shop section](/documentation/reference#tag/Shop-Section) for this listing. Default value is null. |
+| `item_weight` | `number \| null` | No | The numeric weight of the product measured in units set in 'item_weight_unit'. Default value is null. If set, the value must be greater than 0. |
+| `item_length` | `number \| null` | No | The numeric length of the product measured in units set in 'item_dimensions_unit'. Default value is null. If set, the value must be greater than 0. |
+| `item_width` | `number \| null` | No | The numeric width of the product measured in units set in 'item_dimensions_unit'. Default value is null. If set, the value must be greater than 0. |
+| `item_height` | `number \| null` | No | The numeric height of the product measured in units set in 'item_dimensions_unit'. Default value is null. If set, the value must be greater than 0. |
+| `item_weight_unit` | `"" \| oz \| lb \| g \| kg \| null` | No | A string defining the units used to measure the weight of the product. Default value is null. |
+| `item_dimensions_unit` | `"" \| in \| ft \| mm \| cm \| m \| yd \| inches \| null` | No | A string defining the units used to measure the dimensions of the product. Default value is null. |
+| `is_taxable` | `boolean` | No | When true, applicable [shop](/documentation/reference#tag/Shop) tax rates apply to this listing at checkout. |
+| `taxonomy_id` | `number` | No | The numerical taxonomy ID of the listing. See [SellerTaxonomy](/documentation/reference#tag/SellerTaxonomy) and [BuyerTaxonomy](/documentation/reference#tag/BuyerTaxonomy) for more information. |
+| `tags` | `string[] \| null` | No | A comma-separated list of tag strings for the listing. When creating or updating a listing, valid tag strings contain only letters, numbers, whitespace characters, -, ', ™, ©, and ®. (regex: /[^\\p&#123;L&#125;\\p&#123;Nd&#125;\\p&#123;Zs&#125;\\-'™©®]/u) Default value is null. |
+| `who_made` | `i_did \| someone_else \| collective` | No | An enumerated string indicating who made the product. Helps buyers locate the listing under the Handmade heading. Requires 'is_supply' and 'when_made'. |
+| `when_made` | `made_to_order \| 2020_2026 \| 2010_2019 \| 2007_2009 \| before_2007 \| 2000_2006 \| 1990s \| 1980s \| 1970s \| 1960s \| 1950s \| 1940s \| 1930s \| 1920s \| 1910s \| 1900s \| 1800s \| 1700s \| before_1700` | No | An enumerated string for the era in which the maker made the product in this listing. Helps buyers locate the listing under the Vintage heading. Requires 'is_supply' and 'who_made'. |
+| `state` | `active \| inactive` | No | When _updating_ a listing, this value can be either `active` or `inactive`. Note: Setting a `draft` listing to `active` will also publish the listing on etsy.com and requires that the listing have an image set. Setting a `sold_out` listing to active will update the quantity to 1 and renew the listing on etsy.com. |
+| `is_supply` | `boolean` | No | When true, tags the listing as a supply product, else indicates that it's a finished product. Helps buyers locate the listing under the Supplies heading. Requires 'who_made' and 'when_made'. |
+| `production_partner_ids` | `number[] \| null` | No | An array of unique IDs of production partner ids. |
+| `type` | `physical \| download \| both \| null` | No | An enumerated type string that indicates whether the listing is physical or a digital download. |
+| `ecgt_garan_brand` | `string \| null` | No | The brand or trademark name for the EU commercial guarantee (required under GPSR/ECGT for eligible EU traders). Maximum 25 characters. See the [Etsy Seller Handbook](https://help.etsy.com/hc/articles/43191692248343) for details. If any one of ecgt_garan_brand, ecgt_garan_model, ecgt_garan_years, or ecgt_garan_guarantee_details is provided and non-empty, all four are required. Silently ignored for digital listings and for sellers who are not eligible EU traders. |
+| `ecgt_garan_years` | `number \| null` | No | Duration of the EU commercial guarantee in whole years (minimum 3, maximum 99). Required together with ecgt_garan_brand, ecgt_garan_model, and ecgt_garan_guarantee_details. Silently ignored for digital listings and for sellers who are not eligible EU traders. |
+| `ecgt_garan_model` | `string \| null` | No | The product model or reference number for the EU commercial guarantee label. Maximum 20 characters. Required together with ecgt_garan_brand, ecgt_garan_years, and ecgt_garan_guarantee_details. Silently ignored for digital listings and for sellers who are not eligible EU traders. |
+| `ecgt_garan_guarantee_details` | `string \| null` | No | Free-text description of the EU commercial guarantee terms and coverage. Maximum 255 characters. Required together with ecgt_garan_brand, ecgt_garan_model, and ecgt_garan_years. Silently ignored for digital listings and for sellers who are not eligible EU traders. |
+| `ecgt_other_commercial_guarantee_details` | `string \| null` | No | Free-text details of any additional commercial guarantee or warranty beyond the primary EU commercial guarantee. Maximum 255 characters. Silently ignored for digital listings and for sellers who are not eligible EU traders. |
+| `ecgt_after_sales_service_info` | `string \| null` | No | After-sales service, repairability, or eco-friendly delivery information required under EU GPSR/ECGT regulations. Maximum 255 characters. Silently ignored for digital listings and for sellers who are not eligible EU traders. |
+| `ecgt_software_update_details` | `string \| null` | No | Details of software update availability and the duration of such updates, as required under EU ECGT regulations for digital content. Maximum 255 characters. Silently ignored for physical listings and for sellers who are not eligible EU traders. |
+| `gpsr_manufacturer_type` | `seller \| economic_operator \| null` | No | Who the manufacturer of this product is, for GPSR (EU General Product Safety Regulation) purposes. Either `seller` (your shop is the manufacturer) or `economic_operator` (a manufacturer record from the [Shop Economic Operators](/documentation/reference#tag/Shop-Economic-Operators) endpoints, identified by `gpsr_manufacturer_id`). `seller` is rejected when `who_made` is `someone_else`; use `economic_operator` for items made by a third party. Send `null` to clear. Optional for now; it becomes required for listings from eligible traders that sell into the EU 60 days after these fields were announced. A shop is an eligible trader for physical listings when `is_eea_trader_for_physical_listings` is true on [getShop](/documentation/reference#operation/getShop). See the [GPSR Economic Operators Tutorial](/documentation/tutorials/gpsr-economic-operators) for eligibility and the full flow. |
+| `gpsr_manufacturer_id` | `number \| null` | No | The `economic_operator_id` of the manufacturer, from the [Shop Economic Operators](/documentation/reference#tag/Shop-Economic-Operators) endpoints. Required when `gpsr_manufacturer_type` is `economic_operator`, and rejected when the type is anything else. The operator must belong to this shop and not be deleted. The manufacturer may be located anywhere in the world. If you change `gpsr_manufacturer_type` to `seller` without sending this field, the stored id is cleared for you. |
+| `gpsr_responsible_person_type` | `seller \| economic_operator \| null` | No | Who the EU responsible person for this product is, for GPSR purposes. Either `seller` (your shop; only valid when the shop's legal address, or the address on file, is in the European Union) or `economic_operator` (a record from the [Shop Economic Operators](/documentation/reference#tag/Shop-Economic-Operators) endpoints, identified by `gpsr_responsible_person_id`, which must have an address in the European Union). Send `null` to clear. Optional for now; it becomes required for listings from eligible traders that sell into the EU 60 days after these fields were announced. A shop is an eligible trader for physical listings when `is_eea_trader_for_physical_listings` is true on [getShop](/documentation/reference#operation/getShop). See the [GPSR Economic Operators Tutorial](/documentation/tutorials/gpsr-economic-operators) for eligibility and the full flow. |
+| `gpsr_responsible_person_id` | `number \| null` | No | The `economic_operator_id` of the EU responsible person, from the [Shop Economic Operators](/documentation/reference#tag/Shop-Economic-Operators) endpoints. Required when `gpsr_responsible_person_type` is `economic_operator`, and rejected when the type is anything else. The operator must belong to this shop and not be deleted, and its address must be in the European Union. If you change `gpsr_responsible_person_type` to `seller` without sending this field, the stored id is cleared for you. |
+| `gpsr_serial_number` | `string \| null` | No | An optional serial number, batch number, or lot identifier that lets the product be traced for GPSR purposes. Maximum 255 characters. Send `null` to clear. |
+| `gpsr_safety_warnings` | `string \| null` | No | Optional free-text safety warnings and safety information for the product regarding GPSR purposes, shown to buyers as product safety information on the listing page (for example age restrictions, choking hazards, or care and handling instructions). Maximum 102,400 characters. Send `null` to clear. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listing_id` | `number \| null` | No | The numeric ID for the [listing](/documentation/reference#tag/ShopListing) associated to this transaction. |
+| `user_id` | `number \| null` | No | The numeric ID for the [user](/documentation/reference#tag/User) posting the listing. |
+| `shop_id` | `number \| null` | No | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `title` | `string \| null` | No | The listing's title string. When creating or updating a listing, valid title strings contain only letters, numbers, punctuation marks, mathematical symbols, whitespace characters, ™, ©, and ®. (regex: /[^\\p&#123;L&#125;\\p&#123;Nd&#125;\\p&#123;P&#125;\\p&#123;Sm&#125;\\p&#123;Zs&#125;™©®]/u) You can only use the %, :, & and + characters once each. |
+| `description` | `string \| null` | No | A description string of the product for sale in the listing. |
+| `state` | `string \| null` | No | When _updating_ a listing, this value can be either `active` or `inactive`. Note: Setting a `draft` listing to `active` will also publish the listing on etsy.com and requires that the listing have an image set. Setting a `sold_out` listing to active will update the quantity to 1 and renew the listing on etsy.com. |
+| `creation_timestamp` | `number \| null` | No | The listing's creation time, in epoch seconds. |
+| `created_timestamp` | `number \| null` | No | The listing's creation time, in epoch seconds. |
+| `ending_timestamp` | `number \| null` | No | The listing's expiration time, in epoch seconds. |
+| `original_creation_timestamp` | `number \| null` | No | The listing's creation time, in epoch seconds. |
+| `last_modified_timestamp` | `number \| null` | No | The time of the last update to the listing, in epoch seconds. |
+| `updated_timestamp` | `number \| null` | No | The time of the last update to the listing, in epoch seconds. |
+| `state_timestamp` | `number \| null \| null` | No | The date and time of the last state change of this listing. |
+| `quantity` | `number \| null` | No | The positive non-zero number of products available for purchase in the listing. Note: The listing quantity is the sum of available offering quantities. You can request the quantities for individual offerings from the ListingInventory resource using the [getListingInventory](/documentation/reference#operation/getListingInventory) endpoint. |
+| `shop_section_id` | `number \| null \| null` | No | The numeric ID of a section in a specific Etsy shop. |
+| `featured_rank` | `number \| null` | No | The positive non-zero numeric position in the featured listings of the shop, with rank 1 listings appearing in the left-most position in featured listing on a shop's home page. |
+| `url` | `string \| null` | No | The full URL to the listing's page on Etsy. |
+| `num_favorers` | `number \| null` | No | The number of users who marked this Listing a favorite. |
+| `non_taxable` | `boolean \| null` | No | When true, applicable [shop](/documentation/reference#tag/Shop) tax rates do not apply to this listing at checkout. |
+| `is_taxable` | `boolean \| null` | No | When true, applicable [shop](/documentation/reference#tag/Shop) tax rates apply to this listing at checkout. |
+| `is_customizable` | `boolean \| null` | No | When true, a buyer may contact the seller for a customized order. The default value is true when a shop accepts custom orders. Does not apply to shops that do not accept custom orders. |
+| `is_personalizable` | `boolean \| null` | No | When true, this listing is personalizable. The default value is false. |
+| `listing_type` | `string \| null` | No | An enumerated type string that indicates whether the listing is physical or a digital download. |
+| `tags` | `string[] \| null` | No | A comma-separated list of tag strings for the listing. When creating or updating a listing, valid tag strings contain only letters, numbers, whitespace characters, -, ', ™, ©, and ®. (regex: /[^\\p&#123;L&#125;\\p&#123;Nd&#125;\\p&#123;Zs&#125;\\-'™©®]/u) Default value is null. |
+| `materials` | `string[] \| null` | No | A list of material strings for materials used in the product. Valid materials strings contain only letters, numbers, and whitespace characters. (regex: /[^\\p&#123;L&#125;\\p&#123;Nd&#125;\\p&#123;Zs&#125;]/u) Default value is null. |
+| `shipping_profile_id` | `number \| null \| null` | No | The numeric ID of the [shipping profile](/documentation/reference#operation/getShopShippingProfile) associated with the listing. Required when listing type is `physical`. |
+| `return_policy_id` | `number \| null \| null` | No | The numeric ID of the [Return Policy](/documentation/reference#operation/getShopReturnPolicies). |
+| `processing_min` | `number \| null \| null` | No | The minimum number of days required to process this listing. Default value is null. |
+| `processing_max` | `number \| null \| null` | No | The maximum number of days required to process this listing. Default value is null. |
+| `who_made` | `string \| null \| null` | No | An enumerated string indicating who made the product. Helps buyers locate the listing under the Handmade heading. Requires 'is_supply' and 'when_made'. |
+| `when_made` | `string \| null \| null` | No | An enumerated string for the era in which the maker made the product in this listing. Helps buyers locate the listing under the Vintage heading. Requires 'is_supply' and 'who_made'. |
+| `is_supply` | `boolean \| null \| null` | No | When true, tags the listing as a supply product, else indicates that it's a finished product. Helps buyers locate the listing under the Supplies heading. Requires 'who_made' and 'when_made'. |
+| `item_weight` | `number \| null \| null` | No | The numeric weight of the product measured in units set in 'item_weight_unit'. Default value is null. If set, the value must be greater than 0. |
+| `item_weight_unit` | `string \| null \| null` | No | A string defining the units used to measure the weight of the product. Default value is null. |
+| `item_length` | `number \| null \| null` | No | The numeric length of the product measured in units set in 'item_dimensions_unit'. Default value is null. If set, the value must be greater than 0. |
+| `item_width` | `number \| null \| null` | No | The numeric width of the product measured in units set in 'item_dimensions_unit'. Default value is null. If set, the value must be greater than 0. |
+| `item_height` | `number \| null \| null` | No | The numeric length of the product measured in units set in 'item_dimensions_unit'. Default value is null. If set, the value must be greater than 0. |
+| `item_dimensions_unit` | `string \| null \| null` | No | A string defining the units used to measure the dimensions of the product. Default value is null. |
+| `is_private` | `boolean \| null` | No | When true, this is a private listing intended for a specific buyer and hidden from shop view. |
+| `style` | `string[] \| null` | No | An array of style strings for this listing, each of which is free-form text string such as "Formal", or "Steampunk". When creating or updating a listing, the listing may have up to two styles. Valid style strings contain only letters, numbers, and whitespace characters. (regex: /[^\\p&#123;L&#125;\\p&#123;Nd&#125;\\p&#123;Zs&#125;]/u) Each style string is limited to 45 characters. Default value is null. |
+| `file_data` | `string \| null \| null` | No | A string describing the files attached to a digital listing. |
+| `has_variations` | `boolean \| null` | No | When true, the listing has variations. |
+| `should_auto_renew` | `boolean \| null` | No | When true, renews a listing for four months upon expiration. |
+| `language` | `string \| null \| null` | No | The IETF language tag for the default language of the listing. Ex: `de`, `en`, `es`, `fr`, `it`, `ja`, `nl`, `pl`, `pt`, `ru`. |
+| `price` | `object \| null` | No | The positive non-zero price of the product. (Sold product listings are private) Note: The price is the minimum possible price. The [`getListingInventory`](/documentation/reference/#operation/getListingInventory) method requests exact prices for available offerings. |
+| `converted_price` | `object \| null` | No | The listing price converted to the currency requested via the currency parameter. Only present when the currency parameter is provided. Null if the conversion rate is unavailable. |
+| `taxonomy_id` | `number \| null \| null` | No | The numerical taxonomy ID of the listing. See [SellerTaxonomy](/documentation/reference#tag/SellerTaxonomy) and [BuyerTaxonomy](/documentation/reference#tag/BuyerTaxonomy) for more information. |
+| `readiness_state_id` | `number \| null \| null` | No | The numeric ID of the [processing profile](/documentation/reference#operation/getShopReadinessStateDefinition) associated with the listing. Returned only when the listing is `active` and of type `physical`, and the endpoint is either shop-scoped (path contains `shop_id`) or a single-listing request such as `getListing`. For every other case this field can be null. |
+| `suggested_title` | `string \| null \| null` | No | A title string suggested by Etsy. Only available for a user's own listings, when allow_suggested_title param is present, and when a shop's language setting is English. Not all listings will have suggestions. |
+| `ecgt_garan_brand` | `string \| null \| null` | No | Brand or trademark name for the EU commercial guarantee label. |
+| `ecgt_garan_years` | `number \| null \| null` | No | Duration of the commercial guarantee in whole years (3–99). |
+| `ecgt_garan_model` | `string \| null \| null` | No | Product model or reference number for the EU commercial guarantee label. |
+| `ecgt_garan_guarantee_details` | `string \| null \| null` | No | Free-text details of the commercial guarantee. |
+| `ecgt_other_commercial_guarantee_details` | `string \| null \| null` | No | Free-text details of any additional commercial guarantee or warranty. |
+| `ecgt_after_sales_service_info` | `string \| null \| null` | No | After-sales service, repairability, or eco-friendly delivery information. |
+| `ecgt_software_update_details` | `string \| null \| null` | No | For digital or software listings: software update availability and duration. |
+| `ecgt_commercial_guarantee_enabled` | `boolean \| null \| null` | No | True when all four commercial guarantee fields are filled. Read-only; derived server-side. |
+| `gpsr_manufacturer_type` | `string \| null \| null` | No | Who the manufacturer of this product is, for GPSR (EU General Product Safety Regulation) purposes. Either `seller` (your shop is the manufacturer) or `economic_operator` (a manufacturer record from the [Shop Economic Operators](/documentation/reference#tag/Shop-Economic-Operators) endpoints, identified by `gpsr_manufacturer_id`). `seller` is rejected when `who_made` is `someone_else`; use `economic_operator` for items made by a third party. Send `null` to clear. Optional for now; it becomes required for listings from eligible traders that sell into the EU 60 days after these fields were announced. A shop is an eligible trader for physical listings when `is_eea_trader_for_physical_listings` is true on [getShop](/documentation/reference#operation/getShop). See the [GPSR Economic Operators Tutorial](/documentation/tutorials/gpsr-economic-operators) for eligibility and the full flow. |
+| `gpsr_manufacturer_id` | `number \| null \| null` | No | The `economic_operator_id` of the manufacturer, from the [Shop Economic Operators](/documentation/reference#tag/Shop-Economic-Operators) endpoints. Required when `gpsr_manufacturer_type` is `economic_operator`, and rejected when the type is anything else. The operator must belong to this shop and not be deleted. The manufacturer may be located anywhere in the world. If you change `gpsr_manufacturer_type` to `seller` without sending this field, the stored id is cleared for you. |
+| `gpsr_responsible_person_type` | `string \| null \| null` | No | Who the EU responsible person for this product is, for GPSR purposes. Either `seller` (your shop; only valid when the shop's legal address, or the address on file, is in the European Union) or `economic_operator` (a record from the [Shop Economic Operators](/documentation/reference#tag/Shop-Economic-Operators) endpoints, identified by `gpsr_responsible_person_id`, which must have an address in the European Union). Send `null` to clear. Optional for now; it becomes required for listings from eligible traders that sell into the EU 60 days after these fields were announced. A shop is an eligible trader for physical listings when `is_eea_trader_for_physical_listings` is true on [getShop](/documentation/reference#operation/getShop). See the [GPSR Economic Operators Tutorial](/documentation/tutorials/gpsr-economic-operators) for eligibility and the full flow. |
+| `gpsr_responsible_person_id` | `number \| null \| null` | No | The `economic_operator_id` of the EU responsible person, from the [Shop Economic Operators](/documentation/reference#tag/Shop-Economic-Operators) endpoints. Required when `gpsr_responsible_person_type` is `economic_operator`, and rejected when the type is anything else. The operator must belong to this shop and not be deleted, and its address must be in the European Union. If you change `gpsr_responsible_person_type` to `seller` without sending this field, the stored id is cleared for you. |
+| `gpsr_serial_number` | `string \| null \| null` | No | An optional serial number, batch number, or lot identifier that lets the product be traced for GPSR purposes. Maximum 255 characters. Send `null` to clear. |
+| `gpsr_safety_warnings` | `string \| null \| null` | No | Optional free-text safety warnings and safety information for the product regarding GPSR purposes, shown to buyers as product safety information on the listing page (for example age restrictions, choking hazards, or care and handling instructions). Maximum 102,400 characters. Send `null` to clear. |
+
+<AccordionGroup>
+<Accordion title="price full type">
+
+```text
+{
+  amount?: number | null,
+  divisor?: number | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="converted_price full type">
+
+```text
+{
+  amount?: number | null,
+  divisor?: number | null,
+  currency_code?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

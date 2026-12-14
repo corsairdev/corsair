@@ -1,0 +1,946 @@
+---
+title: "Keap API: Pipelines"
+sidebarTitle: "Pipelines"
+description: "Keap API reference for Pipelines: 14 `keap.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Keap API reference](/plugins/keap/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkUpdateDeals
+
+`pipelines.bulkUpdateDeals`
+
+Updates a pipeline's deals in bulk. Changes the deals in `deal_ids`, or with `exclude_deal_ids_specified` every deal of the pipeline the filters match except those ids; an empty selection is refused before anything is sent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keap.api.pipelines.bulkUpdateDeals({
+	id: 'p-3',
+	bulk_deal_update_type: 'STAGE',
+	exclude_deal_ids_specified: false,
+	filters: [{ key: 'status', operator: 'EQUALS', value: 'OPEN' }],
+	new_value: 's-proposal',
+	deal_ids: ['d-1042', 'd-1043'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | the pipeline ID |
+| `bulk_deal_update_type` | `string` | Yes | — |
+| `new_value` | `string` | Yes | — |
+| `deal_ids` | `string[]` | No | — |
+| `exclude_deal_ids_specified` | `boolean` | Yes | — |
+| `filters` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  key: string,
+  operator: EQUALS | NOT_EQUALS | GREATER_THAN | GREATER_THAN_OR_EQUAL | LESS_THAN | LESS_THAN_OR_EQUAL | IN | NOT_IN | INCLUDES_ANY | EXCLUDES_ANY | BETWEEN | CONTAINS,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stage_move_success` | `boolean \| null` | No | Indicates whether the stage move was successful. |
+| `error_message` | `string \| null` | No | Error message if the stage move was not successful. |
+
+
+
+---
+
+## countDeals
+
+`pipelines.countDeals`
+
+Retrieves the count of deals for a specific pipeline.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.pipelines.countDeals({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | the pipeline identifier |
+| `filter` | `string \| null` | No | Search filter to apply to results |
+
+
+
+**Output:** `number`
+
+
+---
+
+## create
+
+`pipelines.create`
+
+Creates a deal pipeline with its stages.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.pipelines.create({
+	name: 'New business',
+	stages: ['New', 'Qualified', 'Proposal', 'Won'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the pipeline. |
+| `stages` | `string[]` | Yes | The stages of the pipeline. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the model. |
+| `name` | `string \| null` | No | The name of the pipeline. |
+
+
+
+---
+
+## delete
+
+`pipelines.delete`
+
+Deletes a deal pipeline; `new_stage_id` names the stage its deals move to.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.pipelines.delete({ id: 'p-2', new_stage_id: 's-closed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `new_stage_id` | `string \| null` | No | the new stage identifier, can be null |
+| `id` | `string` | Yes | the pipeline identifier |
+| `allow_cleanup` | `boolean \| null` | No | flag indicating whether cleanup is allowed, can be null |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`pipelines.get`
+
+Fetches a deal pipeline and its stages.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.pipelines.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | the entity identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the model. |
+| `name` | `string \| null` | No | The name of the pipeline. |
+
+
+
+---
+
+## getDisplayForm
+
+`pipelines.getDisplayForm`
+
+Retrieves a specific display form by a pipeline ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.pipelines.getDisplayForm({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | the ID of the pipeline containing the form |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object[] \| null` | No | Groups of properties to display on the form. |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  id?: string | null,
+  sort_order?: number | null,
+  title?: string | null,
+  description?: string | null,
+  properties?: {
+    id?: string | null,
+    property?: {
+      id?: string | null,
+      name?: string | null | null,
+      type?: {
+        primitive_type?: string | null,
+        discriminator?: string | null,
+        array?: {
+          list_type?: any | null
+        } | null | null,
+        ref?: {
+          reference_type?: {
+            category?: string | null | null,
+            name?: string | null | null
+          } | null,
+          fields?: string[] | null | null
+        } | null | null
+      } | null | null,
+      label?: string | null | null,
+      description?: string | null | null,
+      helper_text?: string | null | null,
+      default_value?: {
+      } | null | null,
+      validators?: {
+        size?: {
+          size_type?: string | null,
+          size?: number | null
+        } | null,
+        required?: boolean | null
+      }[] | null | null,
+      display_options?: {
+        type?: string | null,
+        hidden?: boolean | null,
+        array_display_options?: {
+          sortable?: boolean | null,
+          item_options?: any | null
+        } | null,
+        reference_type_display_options?: {
+          hidden?: boolean | null | null,
+          card_options?: {
+            card_properties?: {
+              property_name?: string | null | null,
+              styles?: string[] | null | null
+            }[] | null | null
+          } | null | null,
+          title_property?: string | null | null,
+          description_property?: string | null | null,
+          reference_display_type?: string | null | null,
+          empty_state?: {
+            title?: string[] | null,
+            description?: string[] | null
+          } | null | null,
+          component_name?: string | null | null
+        } | null,
+        date_time_display_options?: {
+          allow_past_dates?: boolean | null | null,
+          allow_future_dates?: boolean | null | null
+        } | null,
+        boolean_display_options?: {
+          display_type?: string | null
+        } | null,
+        duration?: {
+          duration_units?: string[] | null
+        } | null
+      } | null | null,
+      options?: {
+        default_option_id?: string | null | null,
+        display_type?: string | null,
+        option_source?: {
+          category?: string | null | null,
+          name?: string | null | null
+        } | null | null,
+        groups?: {
+          header?: string | null | null,
+          options?: {
+            id?: string | null,
+            title?: string | null,
+            subtitle?: string | null,
+            sort_order?: number | null
+          }[] | null,
+          sort_order?: number | null
+        }[] | null
+      } | null | null
+    } | null,
+    source?: string | null,
+    system_field_record?: string | null,
+    system_field_id?: string | null,
+    label?: string | null,
+    description?: string | null,
+    helper_text?: string | null,
+    default_value?: any | null,
+    display_options?: {
+      type?: string | null,
+      hidden?: boolean | null,
+      array_display_options?: {
+        sortable?: boolean | null,
+        item_options?: any | null
+      } | null,
+      reference_type_display_options?: {
+        hidden?: boolean | null | null,
+        card_options?: {
+          card_properties?: {
+            property_name?: string | null | null,
+            styles?: string[] | null | null
+          }[] | null | null
+        } | null | null,
+        title_property?: string | null | null,
+        description_property?: string | null | null,
+        reference_display_type?: string | null | null,
+        empty_state?: {
+          title?: string[] | null,
+          description?: string[] | null
+        } | null | null,
+        component_name?: string | null | null
+      } | null,
+      date_time_display_options?: {
+        allow_past_dates?: boolean | null | null,
+        allow_future_dates?: boolean | null | null
+      } | null,
+      boolean_display_options?: {
+        display_type?: string | null
+      } | null,
+      duration?: {
+        duration_units?: string[] | null
+      } | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOutcomeLabels
+
+`pipelines.getOutcomeLabels`
+
+Gets the outcome labels for a pipeline.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.pipelines.getOutcomeLabels({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | the pipeline identifier |
+| `filter` | `string \| null` | No | Search filter to apply to results |
+| `page_size` | `number \| null` | No | Total number of items to return per page |
+| `page_token` | `string \| null` | No | Page token |
+| `order_by` | `string \| null` | No | Attribute and direction to order items by. E.g. `given_name desc` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null` | No | Token for the next page of results. |
+| `outcome_labels` | `object[] \| null` | No | The list of outcome labels. |
+
+<AccordionGroup>
+<Accordion title="outcome_labels full type">
+
+```text
+{
+  value?: string | null,
+  label?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`pipelines.list`
+
+Lists entities based on the provided ListCommand.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.pipelines.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string \| null` | No | Search filter to apply to results |
+| `page_token` | `string \| null` | No | Page token |
+| `order_by` | `string \| null` | No | Attribute and direction to order items by. E.g. `given_name desc` |
+| `page_size` | `number \| null` | No | Total number of items to return per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null` | No | Token for the next page of results. |
+| `pipelines` | `object[] \| null` | No | The list of pipelines. |
+
+<AccordionGroup>
+<Accordion title="pipelines full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDeals
+
+`pipelines.listDeals`
+
+Retrieves the list of deals for a specific pipeline.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.pipelines.listDeals({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | the pipeline identifier |
+| `filter` | `string \| null` | No | Search filter to apply to results |
+| `page_size` | `number \| null` | No | Total number of items to return per page |
+| `page_token` | `string \| null` | No | Page token |
+| `order_by` | `string \| null` | No | Attribute and direction to order items by. E.g. `given_name desc` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null` | No | Token for the next page of results. |
+| `deals` | `object[] \| null` | No | The list of deals. |
+
+<AccordionGroup>
+<Accordion title="deals full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  value?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  stage_id?: string | null,
+  stage_name?: string | null,
+  stage_assignment_time?: string | null,
+  close_time?: string | null | null,
+  estimated_close_time?: string | null | null,
+  contact_ids?: string[] | null,
+  owner_ids?: string[] | null,
+  task_ids?: string[] | null,
+  status?: string | null,
+  order?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStages
+
+`pipelines.listStages`
+
+Retrieves a list of stages for a specific pipeline.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.pipelines.listStages({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | the pipeline identifier |
+| `filter` | `string \| null` | No | Search filter to apply to results |
+| `page_size` | `number \| null` | No | Total number of items to return per page |
+| `page_token` | `string \| null` | No | Page token |
+| `order_by` | `string \| null` | No | Attribute and direction to order items by. E.g. `given_name desc` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null` | No | Token for the next page of results. |
+| `stages` | `object[] \| null` | No | The list of stages. |
+
+<AccordionGroup>
+<Accordion title="stages full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  pipeline_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSummaries
+
+`pipelines.listSummaries`
+
+Retrieves a list of pipeline summaries.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.pipelines.listSummaries({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string \| null` | No | Search filter to apply to results |
+| `page_size` | `number \| null` | No | Total number of items to return per page |
+| `page_token` | `string \| null` | No | Page token |
+| `order_by` | `string \| null` | No | Attribute and direction to order items by. E.g. `given_name desc` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null` | No | Token for the next page of results. |
+| `pipeline_summaries` | `object[] \| null` | No | The list of pipeline summaries. |
+
+<AccordionGroup>
+<Accordion title="pipeline_summaries full type">
+
+```text
+{
+  pipeline_id?: string | null | null,
+  pipeline_name?: string | null,
+  stat_total_deal_count?: number | null | null,
+  stat_new_deal_count?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setOutcomeLabels
+
+`pipelines.setOutcomeLabels`
+
+Sets the outcome labels for a pipeline.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.pipelines.setOutcomeLabels({
+	id: 'p-3',
+	outcome_labels: [{ value: 'WON', label: 'Closed won' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | the pipeline identifier |
+| `outcome_labels` | `object[]` | Yes | List of outcome labels to be updated. |
+
+<AccordionGroup>
+<Accordion title="outcome_labels full type">
+
+```text
+{
+  value: ACTIVE | WON | LOST,
+  label?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null` | No | Token for the next page of results. |
+| `outcome_labels` | `object[] \| null` | No | The list of outcome labels. |
+
+<AccordionGroup>
+<Accordion title="outcome_labels full type">
+
+```text
+{
+  value?: string | null,
+  label?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`pipelines.update`
+
+Renames a deal pipeline.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.pipelines.update({
+	id: '1',
+	update_mask: ['name'],
+	name: 'Renewals',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | the entity identifier |
+| `update_mask` | `string[]` | Yes | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
+| `name` | `string` | Yes | The name of the pipeline. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the model. |
+| `name` | `string \| null` | No | The name of the pipeline. |
+
+
+
+---
+
+## updateDisplayForm
+
+`pipelines.updateDisplayForm`
+
+Updates a display form.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.pipelines.updateDisplayForm({
+	id: '1',
+	groups: [{
+		properties: [{ source: 'SYSTEM' }],
+		title: 'Spring webinar',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | the ID of the pipeline containing the form |
+| `groups` | `object[]` | Yes | Groups of properties to display on the form. |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  sort_order?: number,
+  title: string,
+  description?: string,
+  properties: {
+    sort_order?: number,
+    id?: string,
+    source: SYSTEM | CUSTOM,
+    system_field_record?: string,
+    system_field_id?: string,
+    label?: string,
+    description?: string,
+    helper_text?: string,
+    default_value?: any,
+    display_options?: {
+      type: ARRAY | BOOLEAN | DATE_TIME | DEFAULT | DURATION | REF,
+      hidden: boolean,
+      array_display_options?: {
+        sortable: boolean,
+        item_options: any
+      },
+      reference_type_display_options?: {
+        hidden?: boolean | null,
+        card_options?: {
+          card_properties?: {
+            property_name?: string | null,
+            styles?: (QUOTE | BOLD | ALIGN_END | ITALIC | LARGE | MEDIUM | SMALL | XS | CENTER | HYPHENATED | LABELED)[] | null
+          }[] | null
+        } | null,
+        title_property?: string | null,
+        description_property?: string | null,
+        reference_display_type?: CARD | DROPDOWN | null,
+        empty_state?: {
+          title: string[],
+          description: string[]
+        } | null,
+        component_name?: string | null
+      },
+      date_time_display_options?: {
+        allow_past_dates?: boolean | null,
+        allow_future_dates?: boolean | null
+      },
+      boolean_display_options?: {
+        display_type: RADIO | CHECKBOX | TOGGLE | TOGGLE_BUTTON
+      },
+      duration?: {
+        duration_units?: (MINUTES | HOURS | DAYS | MONTHS | YEARS)[]
+      }
+    }
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object[] \| null` | No | Groups of properties to display on the form. |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  id?: string | null,
+  sort_order?: number | null,
+  title?: string | null,
+  description?: string | null,
+  properties?: {
+    id?: string | null,
+    property?: {
+      id?: string | null,
+      name?: string | null | null,
+      type?: {
+        primitive_type?: string | null,
+        discriminator?: string | null,
+        array?: {
+          list_type?: any | null
+        } | null | null,
+        ref?: {
+          reference_type?: {
+            category?: string | null | null,
+            name?: string | null | null
+          } | null,
+          fields?: string[] | null | null
+        } | null | null
+      } | null | null,
+      label?: string | null | null,
+      description?: string | null | null,
+      helper_text?: string | null | null,
+      default_value?: {
+      } | null | null,
+      validators?: {
+        size?: {
+          size_type?: string | null,
+          size?: number | null
+        } | null,
+        required?: boolean | null
+      }[] | null | null,
+      display_options?: {
+        type?: string | null,
+        hidden?: boolean | null,
+        array_display_options?: {
+          sortable?: boolean | null,
+          item_options?: any | null
+        } | null,
+        reference_type_display_options?: {
+          hidden?: boolean | null | null,
+          card_options?: {
+            card_properties?: {
+              property_name?: string | null | null,
+              styles?: string[] | null | null
+            }[] | null | null
+          } | null | null,
+          title_property?: string | null | null,
+          description_property?: string | null | null,
+          reference_display_type?: string | null | null,
+          empty_state?: {
+            title?: string[] | null,
+            description?: string[] | null
+          } | null | null,
+          component_name?: string | null | null
+        } | null,
+        date_time_display_options?: {
+          allow_past_dates?: boolean | null | null,
+          allow_future_dates?: boolean | null | null
+        } | null,
+        boolean_display_options?: {
+          display_type?: string | null
+        } | null,
+        duration?: {
+          duration_units?: string[] | null
+        } | null
+      } | null | null,
+      options?: {
+        default_option_id?: string | null | null,
+        display_type?: string | null,
+        option_source?: {
+          category?: string | null | null,
+          name?: string | null | null
+        } | null | null,
+        groups?: {
+          header?: string | null | null,
+          options?: {
+            id?: string | null,
+            title?: string | null,
+            subtitle?: string | null,
+            sort_order?: number | null
+          }[] | null,
+          sort_order?: number | null
+        }[] | null
+      } | null | null
+    } | null,
+    source?: string | null,
+    system_field_record?: string | null,
+    system_field_id?: string | null,
+    label?: string | null,
+    description?: string | null,
+    helper_text?: string | null,
+    default_value?: any | null,
+    display_options?: {
+      type?: string | null,
+      hidden?: boolean | null,
+      array_display_options?: {
+        sortable?: boolean | null,
+        item_options?: any | null
+      } | null,
+      reference_type_display_options?: {
+        hidden?: boolean | null | null,
+        card_options?: {
+          card_properties?: {
+            property_name?: string | null | null,
+            styles?: string[] | null | null
+          }[] | null | null
+        } | null | null,
+        title_property?: string | null | null,
+        description_property?: string | null | null,
+        reference_display_type?: string | null | null,
+        empty_state?: {
+          title?: string[] | null,
+          description?: string[] | null
+        } | null | null,
+        component_name?: string | null | null
+      } | null,
+      date_time_display_options?: {
+        allow_past_dates?: boolean | null | null,
+        allow_future_dates?: boolean | null | null
+      } | null,
+      boolean_display_options?: {
+        display_type?: string | null
+      } | null,
+      duration?: {
+        duration_units?: string[] | null
+      } | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

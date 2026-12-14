@@ -1,0 +1,77 @@
+---
+title: "Statsig API: Logs"
+sidebarTitle: "Logs"
+description: "Statsig API reference for Logs: 1 `statsig.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Statsig API reference](/plugins/statsig/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`logs.list`
+
+List recent events for the Logs Explorer.
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.logs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | Logs Explorer filter syntax (same as the console filter bar), e.g. `service:console AND @status:error` or `event_name:add_to_cart`. Do not start the filter with `#`; use the `source` param to choose logs, events, or spans. |
+| `source` | `logs \| events \| spans` | No | Data source for `query`. Default: `logs`. Use `events` for custom events or `spans` for traces. |
+| `columns` | `string` | No | Comma-separated Logs Explorer column ids to include in each row's `fields` map (e.g. `timestamp`, `user.service`, `metadata.body`, `custom_id:my_id_type`, `rule`). |
+| `start_ts` | `number` | No | Start of the time window, in milliseconds since epoch. Defaults to one hour before `end_ts` when omitted. |
+| `end_ts` | `number` | No | End of the time window, in milliseconds since epoch. Defaults to the current time when omitted. |
+| `limit` | `number` | No | Maximum number of events to return. Default: 100. Max: 1000. |
+| `after` | `string` | No | Opaque cursor from `pagination.next_cursor` in a previous response. Pass it back verbatim as `after` to fetch the next page. Cursors deeper than 100000 rows are rejected with a 400; narrow the time window with `start_ts`/`end_ts` instead of paginating deeper. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `pagination` | `object \| null` | No | Opaque cursor pagination metadata. |
+| `data` | `object[] \| null` | No | — |
+| `columns` | `string[] \| null` | No | Echoes the column ids requested via the `columns` query param, in order. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  next_cursor?: string | null | null,
+  has_more?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  timestamp?: string | null | null,
+  event_name?: string | null | null,
+  user_id?: string | null | null,
+  value?: string | null | null,
+  sdk_type?: string | null | null,
+  sdk_version?: string | null | null,
+  fields?: Record<string, string | null> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

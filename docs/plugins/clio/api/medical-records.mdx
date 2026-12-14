@@ -1,0 +1,132 @@
+---
+title: "Clio API: Medical Records"
+sidebarTitle: "Medical Records"
+description: "Clio API reference for Medical Records: 2 `clio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clio API reference](/plugins/clio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`medicalRecords.delete`
+
+Destroying a Medical Record. Removes the record with this `id` from Clio.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.medicalRecords.delete({ id: 773652 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier for the MedicalRecord. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clio accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`medicalRecords.update`
+
+Updating a Medical Record. Changes only the fields given in `data`. Clio returns only `id` and `etag` unless `fields` names more: id, document_id, etag, end_date, start_date, created_at, updated_at, matter.
+
+**Risk:** `write`
+
+```ts
+await corsair.clio.api.medicalRecords.update({
+	id: 773652,
+	data: { end_date: '2026-04-09T10:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `if_match` | `string` | No | The server will update the requested resource and send back a 200 status, but only if value in the header matches the existing resource's [ETag](#section/ETags). |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `id` | `number` | Yes | The unique identifier for the MedicalRecord. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  end_date?: string,
+  start_date?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  document_id?: number | string | null,
+  etag?: string | number | null,
+  end_date?: string | number | null,
+  start_date?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  matter?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    number?: number | string | null,
+    display_number?: string | number | null,
+    custom_number?: string | number | null,
+    currency?: {
+    } | null,
+    description?: string | number | null,
+    status?: string | null,
+    location?: string | number | null,
+    client_reference?: string | number | null,
+    client_id?: number | string | null,
+    billable?: boolean | null,
+    require_utbms_codes?: boolean | null,
+    maildrop_address?: string | number | null,
+    billing_method?: string | null,
+    open_date?: string | number | null,
+    close_date?: string | number | null,
+    pending_date?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    shared?: boolean | null,
+    has_tasks?: boolean | null,
+    last_activity_date?: string | number | null,
+    matter_stage_updated_at?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,119 @@
+---
+title: "Agile CRM API: Campaigns"
+sidebarTitle: "Campaigns"
+description: "Agile CRM API reference for Campaigns: 3 `agilecrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Agile CRM API reference](/plugins/agilecrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addContact
+
+`campaigns.addContact`
+
+Adds the contact with this email address to a campaign, which starts sending the campaign's emails to that contact.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agilecrm.api.campaigns.addContact({ email: 'tester@gmail.com', workflow_id: '5727517264576512' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email address of the contact. |
+| `workflow_id` | `string` | Yes | Campaign id (campaigns.list). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | AgileCRM accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`campaigns.list`
+
+Lists the email campaigns. Page with page_size and cursor.
+
+**Risk:** `read`
+
+```ts
+await corsair.agilecrm.api.campaigns.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Items per page. |
+| `cursor` | `string` | No | Cursor from the last item of the previous page. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  rules?: string | null,
+  creator_id?: number | string | null,
+  created_time?: number | null,
+  updated_time?: number | null,
+  is_disabled?: boolean | null,
+  cursor?: string | null,
+  count?: number | string | null
+}[] | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeContact
+
+`campaigns.removeContact`
+
+Takes a contact off a campaign (unsubscribes it from that campaign).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agilecrm.api.campaigns.removeContact({ workflow_id: '5727517264576512', contact_id: '5725836472745984' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_id` | `string` | Yes | Campaign id. |
+| `contact_id` | `string` | Yes | Contact id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | AgileCRM accepted the call; it answered with no body. |
+
+
+
+---
+

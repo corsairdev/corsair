@@ -1,0 +1,102 @@
+---
+title: "Pipedream API: Users"
+sidebarTitle: "Users"
+description: "Pipedream API reference for Users: 2 `pipedream.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pipedream API reference](/plugins/pipedream/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteExternalUser
+
+`users.deleteExternalUser`
+
+Remove an external user and all their associated accounts and resources. Needs approval: Deletes the external user with all their connected accounts and deployed triggers.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pipedream.api.users.deleteExternalUser({ project_id: 'proj_BgsRyvp', external_user_id: 'user-abc-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `external_user_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pipedream accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`users.list`
+
+Retrieve all external users for the project.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipedream.api.users.list({ project_id: 'proj_BgsRyvp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `after` | `string` | No | The cursor to start from for pagination |
+| `before` | `string` | No | The cursor to end before for pagination |
+| `limit` | `number` | No | The maximum number of results to return |
+| `q` | `string` | No | Filter users by external_id (partial match) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  external_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  count?: number | null,
+  total_count?: number | null,
+  start_cursor?: string | null,
+  end_cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

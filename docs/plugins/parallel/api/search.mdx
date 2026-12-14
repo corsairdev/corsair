@@ -1,0 +1,111 @@
+---
+title: "Parallel API: Search"
+sidebarTitle: "Search"
+description: "Parallel API reference for Search: 1 `parallel.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Parallel API reference](/plugins/parallel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## search
+
+`search.search`
+
+Search the web for relevant sources and excerpts
+
+**Risk:** `read`
+
+```ts
+await corsair.parallel.api.search.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objective` | `string \| null` | No | — |
+| `search_queries` | `string[]` | Yes | — |
+| `mode` | `turbo \| fast \| basic \| advanced \| null` | No | — |
+| `max_chars_total` | `number \| null` | No | — |
+| `session_id` | `string \| null` | No | — |
+| `client_model` | `string \| null` | No | — |
+| `advanced_settings` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="advanced_settings full type">
+
+```text
+{
+  source_policy?: {
+    include_domains?: string[],
+    exclude_domains?: string[],
+    after_date?: string | null
+  } | null,
+  fetch_policy?: {
+    max_age_seconds?: number | null,
+    timeout_seconds?: number | null,
+    disable_cache_fallback?: boolean,
+    as_of?: string | null
+  } | null,
+  excerpt_settings?: {
+    max_chars_per_result?: number | null
+  } | null,
+  location?: string | null,
+  max_results?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_id` | `string` | Yes | — |
+| `results` | `object[]` | Yes | — |
+| `warnings` | `object[] \| null` | No | — |
+| `usage` | `object[] \| null` | No | — |
+| `session_id` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  url: string,
+  title?: string | null,
+  publish_date?: string | null,
+  excerpts: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  type: string,
+  message: string,
+  detail?: Record<string, any> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  name: string,
+  count: number
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,2583 @@
+---
+title: "GitHub API: Users"
+sidebarTitle: "Users"
+description: "GitHub API reference for Users: 55 `github.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GitHub API reference](/plugins/github/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addEmailForAuthenticatedUser
+
+`users.addEmailForAuthenticatedUser`
+
+Add an email address for the authenticated user. OAuth app tokens and personal access tokens (classic) need the `user` scope to use this endpoint. GitHub App permission: emails (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.users.addEmailForAuthenticatedUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `string[]` | Yes | Adds one or more email addresses to your GitHub account. Must contain at least one email address. **Note:** Alternatively, you can pass a single email address or an `array` of emails addresses directly, but we recommend that you pass an object using the `emails` key. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    email?: string | null,
+    primary?: boolean | null,
+    verified?: boolean | null,
+    visibility?: string | null | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addSocialAccountForAuthenticatedUser
+
+`users.addSocialAccountForAuthenticatedUser`
+
+Add social accounts for the authenticated user. Add one or more social accounts to the authenticated user's profile. GitHub App permission: profile (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.users.addSocialAccountForAuthenticatedUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_urls` | `string[]` | Yes | Full URLs for the social media profiles to add. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    provider?: string | null,
+    url?: string | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## block
+
+`users.block`
+
+Block a user. Blocks the given user and returns a 204. If the authenticated user cannot block the given user a 422 is returned. GitHub App permission: blocking (write).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.users.block({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The handle for the GitHub user account. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## checkBlocked
+
+`users.checkBlocked`
+
+Check if a user is blocked by the authenticated user. Returns a 204 if the given user is blocked by the authenticated user. Returns a 404 if the given user is not blocked by the authenticated user, or if the given user account has been identified as spam by GitHub. GitHub App permission: blocking (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.users.checkBlocked({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The handle for the GitHub user account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | True when GitHub answered 204, false when it answered 404. |
+
+
+
+---
+
+## checkFollowingForUser
+
+`users.checkFollowingForUser`
+
+Check if a user follows another user.
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.users.checkFollowingForUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The handle for the GitHub user account. |
+| `target_user` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | True when GitHub answered 204, false when it answered 404. |
+
+
+
+---
+
+## checkPersonIsFollowedByAuthenticated
+
+`users.checkPersonIsFollowedByAuthenticated`
+
+Check if a person is followed by the authenticated user. GitHub App permission: followers (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.users.checkPersonIsFollowedByAuthenticated({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The handle for the GitHub user account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | True when GitHub answered 204, false when it answered 404. |
+
+
+
+---
+
+## createGpgKeyForAuthenticatedUser
+
+`users.createGpgKeyForAuthenticatedUser`
+
+Create a GPG key for the authenticated user. Adds a GPG key to the authenticated user's GitHub account. GitHub App permission: gpg_keys (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.users.createGpgKeyForAuthenticatedUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | A descriptive name for the new key. |
+| `armored_public_key` | `string` | Yes | A GPG key in ASCII-armored format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null \| null` | No | — |
+| `primary_key_id` | `number \| null \| null` | No | — |
+| `key_id` | `string \| null` | No | — |
+| `public_key` | `string \| null` | No | — |
+| `emails` | `object[] \| null` | No | — |
+| `subkeys` | `object[] \| null` | No | — |
+| `can_sign` | `boolean \| null` | No | — |
+| `can_encrypt_comms` | `boolean \| null` | No | — |
+| `can_encrypt_storage` | `boolean \| null` | No | — |
+| `can_certify` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `expires_at` | `string \| null \| null` | No | — |
+| `revoked` | `boolean \| null` | No | — |
+| `raw_key` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+(
+  {
+    email?: string | null,
+    verified?: boolean | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="subkeys full type">
+
+```text
+(
+  {
+    id?: number | null,
+    primary_key_id?: number | null,
+    key_id?: string | null,
+    public_key?: string | null,
+    emails?: (
+      {
+        email?: string | null,
+        verified?: boolean | null
+      } | null
+    )[] | null,
+    subkeys?: (any | null)[] | null,
+    can_sign?: boolean | null,
+    can_encrypt_comms?: boolean | null,
+    can_encrypt_storage?: boolean | null,
+    can_certify?: boolean | null,
+    created_at?: string | null,
+    expires_at?: string | null | null,
+    raw_key?: string | null | null,
+    revoked?: boolean | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createIssueFieldForAuthenticatedUser
+
+`users.createIssueFieldForAuthenticatedUser`
+
+Create an issue field. Creates a new issue field for the authenticated user's personal account. GitHub App permission: user_issue_fields (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.users.createIssueFieldForAuthenticatedUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the issue field. |
+| `description` | `string \| null` | No | Description of the issue field. |
+| `data_type` | `text \| date \| single_select \| multi_select \| number` | Yes | The data type of the issue field. |
+| `visibility` | `restricted \| all` | No | The visibility of the issue field. Can be `restricted` (visible only to the owner and to collaborators on the repository the field is read through) or `all` (visible to all users who can see issues). Defaults to `restricted`. |
+| `options` | `object[] \| null` | No | Options for select fields. Required when data_type is 'single_select' or 'multi_select'. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  name: string,
+  description?: string | null,
+  color: gray | blue | green | yellow | orange | red | pink | purple,
+  priority: number
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier of the issue field. |
+| `node_id` | `string \| null` | No | The node identifier of the issue field. |
+| `name` | `string \| null` | No | The name of the issue field. |
+| `description` | `string \| null \| null` | No | The description of the issue field. |
+| `data_type` | `text \| date \| single_select \| multi_select \| number \| string \| null` | No | The data type of the issue field. |
+| `visibility` | `restricted \| all \| string \| null` | No | The visibility of the issue field. Can be `restricted` (visible only to the owner and to collaborators on the repository the field is read through) or `all` (visible to all users who can see issues). |
+| `options` | `object[] \| null` | No | Available options for single select and multi select fields. |
+| `created_at` | `string \| null` | No | The time the issue field was created. |
+| `updated_at` | `string \| null` | No | The time the issue field was updated. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+(
+  {
+    id?: number | null,
+    name?: string | null,
+    description?: string | null | null,
+    color?: gray | blue | green | yellow | orange | red | pink | purple | string | null | null,
+    priority?: number | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createIssueTypeForAuthenticatedUser
+
+`users.createIssueTypeForAuthenticatedUser`
+
+Create an issue type. Creates a new issue type for the authenticated user's personal account. GitHub App permission: user_issue_types (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.users.createIssueTypeForAuthenticatedUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the issue type. |
+| `is_enabled` | `boolean` | Yes | Whether or not the issue type is enabled. |
+| `description` | `string \| null` | No | Description of the issue type. |
+| `color` | `gray \| blue \| green \| yellow \| orange \| red \| pink \| purple \| null` | No | Color for the issue type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier of the issue type. |
+| `node_id` | `string \| null` | No | The node identifier of the issue type. |
+| `name` | `string \| null` | No | The name of the issue type. |
+| `description` | `string \| null \| null` | No | The description of the issue type. |
+| `color` | `gray \| blue \| green \| yellow \| orange \| red \| pink \| purple \| string \| null \| null` | No | The color of the issue type. |
+| `created_at` | `string \| null` | No | The time the issue type created. |
+| `updated_at` | `string \| null` | No | The time the issue type last updated. |
+| `is_enabled` | `boolean \| null` | No | The enabled state of the issue type. |
+
+
+
+---
+
+## createPublicSshKeyForAuthenticatedUser
+
+`users.createPublicSshKeyForAuthenticatedUser`
+
+Create a public SSH key for the authenticated user. Adds a public SSH key to the authenticated user's GitHub account. GitHub App permission: keys (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.users.createPublicSshKeyForAuthenticatedUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | No | A descriptive name for the new key. |
+| `key` | `string` | Yes | The public SSH key to add to your GitHub account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `verified` | `boolean \| null` | No | — |
+| `read_only` | `boolean \| null` | No | — |
+| `last_used` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## createSshSigningKeyForAuthenticatedUser
+
+`users.createSshSigningKeyForAuthenticatedUser`
+
+Create a SSH signing key for the authenticated user. Creates an SSH signing key for the authenticated user's GitHub account. GitHub App permission: git_signing_ssh_public_keys (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.users.createSshSigningKeyForAuthenticatedUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | No | A descriptive name for the new key. |
+| `key` | `string` | Yes | The public SSH key to add to your GitHub account. For more information, see "[Checking for existing SSH keys](https://docs.github.com/authentication/connecting-to-github-with-ssh/checking-for-existing-ssh-keys)." |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteAttestationsBulk
+
+`users.deleteAttestationsBulk`
+
+Delete attestations in bulk. Delete artifact attestations in bulk by either subject digests or unique ID. GitHub App permission: attestations (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.users.deleteAttestationsBulk({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The handle for the GitHub user account. |
+| `subject_digests` | `string[]` | No | List of subject digests associated with the artifact attestations to delete. |
+| `attestation_ids` | `number[]` | No | List of unique IDs associated with the artifact attestations to delete. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## deleteAttestationsById
+
+`users.deleteAttestationsById`
+
+Delete attestations by ID. Delete an artifact attestation by unique ID that is associated with a repository owned by a user. GitHub App permission: attestations (write).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.users.deleteAttestationsById({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The handle for the GitHub user account. |
+| `attestation_id` | `number \| string` | Yes | Attestation ID |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## deleteAttestationsBySubjectDigest
+
+`users.deleteAttestationsBySubjectDigest`
+
+Delete attestations by subject digest. Delete an artifact attestation by subject digest. GitHub App permission: attestations (write).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.users.deleteAttestationsBySubjectDigest({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The handle for the GitHub user account. |
+| `subject_digest` | `string` | Yes | Subject Digest |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## deleteEmailForAuthenticatedUser
+
+`users.deleteEmailForAuthenticatedUser`
+
+Delete an email address for the authenticated user. OAuth app tokens and personal access tokens (classic) need the `user` scope to use this endpoint. GitHub App permission: emails (write).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.users.deleteEmailForAuthenticatedUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `string[]` | Yes | Email addresses associated with the GitHub user account. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## deleteGpgKeyForAuthenticatedUser
+
+`users.deleteGpgKeyForAuthenticatedUser`
+
+Delete a GPG key for the authenticated user. Removes a GPG key from the authenticated user's GitHub account. GitHub App permission: gpg_keys (write).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.users.deleteGpgKeyForAuthenticatedUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gpg_key_id` | `number \| string` | Yes | The unique identifier of the GPG key. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## deleteIssueFieldForAuthenticatedUser
+
+`users.deleteIssueFieldForAuthenticatedUser`
+
+Delete an issue field. Deletes an issue field for the authenticated user. GitHub App permission: user_issue_fields (write).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.users.deleteIssueFieldForAuthenticatedUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_field_id` | `number \| string` | Yes | The unique identifier of the issue field. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## deleteIssueTypeForAuthenticatedUser
+
+`users.deleteIssueTypeForAuthenticatedUser`
+
+Delete an issue type. Deletes an issue type for the authenticated user. GitHub App permission: user_issue_types (write).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.users.deleteIssueTypeForAuthenticatedUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_type_id` | `number \| string` | Yes | The unique identifier of the issue type. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## deletePublicSshKeyForAuthenticatedUser
+
+`users.deletePublicSshKeyForAuthenticatedUser`
+
+Delete a public SSH key for the authenticated user. Removes a public SSH key from the authenticated user's GitHub account. GitHub App permission: keys (write).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.users.deletePublicSshKeyForAuthenticatedUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key_id` | `number \| string` | Yes | The unique identifier of the key. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## deleteSocialAccountForAuthenticatedUser
+
+`users.deleteSocialAccountForAuthenticatedUser`
+
+Delete social accounts for the authenticated user. Deletes one or more social accounts from the authenticated user's profile. GitHub App permission: profile (write).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.users.deleteSocialAccountForAuthenticatedUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_urls` | `string[]` | Yes | Full URLs for the social media profiles to delete. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## deleteSshSigningKeyForAuthenticatedUser
+
+`users.deleteSshSigningKeyForAuthenticatedUser`
+
+Delete an SSH signing key for the authenticated user. Deletes an SSH signing key from the authenticated user's GitHub account. GitHub App permission: git_signing_ssh_public_keys (write).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.users.deleteSshSigningKeyForAuthenticatedUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ssh_signing_key_id` | `number \| string` | Yes | The unique identifier of the SSH signing key. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## follow
+
+`users.follow`
+
+Follow a user. Note that you'll need to set `Content-Length` to zero when calling out to this endpoint. For more information, see "[HTTP verbs](https://docs.github.com/rest/guides/getting-started-with-the-rest-api#http-method)." GitHub App permission: followers (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.users.follow({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The handle for the GitHub user account. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## get
+
+`users.get`
+
+Get a user by username
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.users.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `login` | `string` | Yes | — |
+| `id` | `number` | Yes | — |
+| `nodeId` | `string` | No | — |
+| `avatarUrl` | `string` | No | — |
+| `gravatarId` | `string \| null` | No | — |
+| `url` | `string` | No | — |
+| `htmlUrl` | `string` | No | — |
+| `followersUrl` | `string` | No | — |
+| `followingUrl` | `string` | No | — |
+| `gistsUrl` | `string` | No | — |
+| `starredUrl` | `string` | No | — |
+| `subscriptionsUrl` | `string` | No | — |
+| `organizationsUrl` | `string` | No | — |
+| `reposUrl` | `string` | No | — |
+| `eventsUrl` | `string` | No | — |
+| `receivedEventsUrl` | `string` | No | — |
+| `type` | `string` | No | — |
+| `siteAdmin` | `boolean` | No | — |
+| `starredAt` | `Date \| null` | No | — |
+| `userViewType` | `string` | No | — |
+| `company` | `string \| null` | No | — |
+| `blog` | `string \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `notificationEmail` | `string \| null` | No | — |
+| `hireable` | `boolean \| null` | No | — |
+| `bio` | `string \| null` | No | — |
+| `twitterUsername` | `string \| null` | No | — |
+| `publicRepos` | `number` | No | — |
+| `publicGists` | `number` | No | — |
+| `followers` | `number` | No | — |
+| `following` | `number` | No | — |
+| `createdAt` | `Date \| null` | No | — |
+| `updatedAt` | `Date \| null` | No | — |
+| `privateGists` | `number` | No | — |
+| `totalPrivateRepos` | `number` | No | — |
+| `ownedPrivateRepos` | `number` | No | — |
+| `diskUsage` | `number` | No | — |
+| `collaborators` | `number` | No | — |
+| `twoFactorAuthentication` | `boolean` | No | — |
+| `plan` | `object` | No | — |
+| `businessPlus` | `boolean` | No | — |
+| `ldapDn` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="plan full type">
+
+```text
+{
+  collaborators?: number,
+  name?: string,
+  space?: number,
+  privateRepos?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAuthenticated
+
+`users.getAuthenticated`
+
+Get the authenticated user
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.users.getAuthenticated({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `login` | `string` | Yes | — |
+| `id` | `number` | Yes | — |
+| `nodeId` | `string` | No | — |
+| `avatarUrl` | `string` | No | — |
+| `gravatarId` | `string \| null` | No | — |
+| `url` | `string` | No | — |
+| `htmlUrl` | `string` | No | — |
+| `followersUrl` | `string` | No | — |
+| `followingUrl` | `string` | No | — |
+| `gistsUrl` | `string` | No | — |
+| `starredUrl` | `string` | No | — |
+| `subscriptionsUrl` | `string` | No | — |
+| `organizationsUrl` | `string` | No | — |
+| `reposUrl` | `string` | No | — |
+| `eventsUrl` | `string` | No | — |
+| `receivedEventsUrl` | `string` | No | — |
+| `type` | `string` | No | — |
+| `siteAdmin` | `boolean` | No | — |
+| `starredAt` | `Date \| null` | No | — |
+| `userViewType` | `string` | No | — |
+| `company` | `string \| null` | No | — |
+| `blog` | `string \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `notificationEmail` | `string \| null` | No | — |
+| `hireable` | `boolean \| null` | No | — |
+| `bio` | `string \| null` | No | — |
+| `twitterUsername` | `string \| null` | No | — |
+| `publicRepos` | `number` | No | — |
+| `publicGists` | `number` | No | — |
+| `followers` | `number` | No | — |
+| `following` | `number` | No | — |
+| `createdAt` | `Date \| null` | No | — |
+| `updatedAt` | `Date \| null` | No | — |
+| `privateGists` | `number` | No | — |
+| `totalPrivateRepos` | `number` | No | — |
+| `ownedPrivateRepos` | `number` | No | — |
+| `diskUsage` | `number` | No | — |
+| `collaborators` | `number` | No | — |
+| `twoFactorAuthentication` | `boolean` | No | — |
+| `plan` | `object` | No | — |
+| `businessPlus` | `boolean` | No | — |
+| `ldapDn` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="plan full type">
+
+```text
+{
+  collaborators?: number,
+  name?: string,
+  space?: number,
+  privateRepos?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getById
+
+`users.getById`
+
+Get a user by account ID
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.users.getById({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `login` | `string` | Yes | — |
+| `id` | `number` | Yes | — |
+| `nodeId` | `string` | No | — |
+| `avatarUrl` | `string` | No | — |
+| `gravatarId` | `string \| null` | No | — |
+| `url` | `string` | No | — |
+| `htmlUrl` | `string` | No | — |
+| `followersUrl` | `string` | No | — |
+| `followingUrl` | `string` | No | — |
+| `gistsUrl` | `string` | No | — |
+| `starredUrl` | `string` | No | — |
+| `subscriptionsUrl` | `string` | No | — |
+| `organizationsUrl` | `string` | No | — |
+| `reposUrl` | `string` | No | — |
+| `eventsUrl` | `string` | No | — |
+| `receivedEventsUrl` | `string` | No | — |
+| `type` | `string` | No | — |
+| `siteAdmin` | `boolean` | No | — |
+| `starredAt` | `Date \| null` | No | — |
+| `userViewType` | `string` | No | — |
+| `company` | `string \| null` | No | — |
+| `blog` | `string \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `notificationEmail` | `string \| null` | No | — |
+| `hireable` | `boolean \| null` | No | — |
+| `bio` | `string \| null` | No | — |
+| `twitterUsername` | `string \| null` | No | — |
+| `publicRepos` | `number` | No | — |
+| `publicGists` | `number` | No | — |
+| `followers` | `number` | No | — |
+| `following` | `number` | No | — |
+| `createdAt` | `Date \| null` | No | — |
+| `updatedAt` | `Date \| null` | No | — |
+| `privateGists` | `number` | No | — |
+| `totalPrivateRepos` | `number` | No | — |
+| `ownedPrivateRepos` | `number` | No | — |
+| `diskUsage` | `number` | No | — |
+| `collaborators` | `number` | No | — |
+| `twoFactorAuthentication` | `boolean` | No | — |
+| `plan` | `object` | No | — |
+| `businessPlus` | `boolean` | No | — |
+| `ldapDn` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="plan full type">
+
+```text
+{
+  collaborators?: number,
+  name?: string,
+  space?: number,
+  privateRepos?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGpgKeyForAuthenticatedUser
+
+`users.getGpgKeyForAuthenticatedUser`
+
+Get a GPG key for the authenticated user. View extended details for a single GPG key. GitHub App permission: gpg_keys (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.users.getGpgKeyForAuthenticatedUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gpg_key_id` | `number \| string` | Yes | The unique identifier of the GPG key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null \| null` | No | — |
+| `primary_key_id` | `number \| null \| null` | No | — |
+| `key_id` | `string \| null` | No | — |
+| `public_key` | `string \| null` | No | — |
+| `emails` | `object[] \| null` | No | — |
+| `subkeys` | `object[] \| null` | No | — |
+| `can_sign` | `boolean \| null` | No | — |
+| `can_encrypt_comms` | `boolean \| null` | No | — |
+| `can_encrypt_storage` | `boolean \| null` | No | — |
+| `can_certify` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `expires_at` | `string \| null \| null` | No | — |
+| `revoked` | `boolean \| null` | No | — |
+| `raw_key` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+(
+  {
+    email?: string | null,
+    verified?: boolean | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="subkeys full type">
+
+```text
+(
+  {
+    id?: number | null,
+    primary_key_id?: number | null,
+    key_id?: string | null,
+    public_key?: string | null,
+    emails?: (
+      {
+        email?: string | null,
+        verified?: boolean | null
+      } | null
+    )[] | null,
+    subkeys?: (any | null)[] | null,
+    can_sign?: boolean | null,
+    can_encrypt_comms?: boolean | null,
+    can_encrypt_storage?: boolean | null,
+    can_certify?: boolean | null,
+    created_at?: string | null,
+    expires_at?: string | null | null,
+    raw_key?: string | null | null,
+    revoked?: boolean | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHovercard
+
+`users.getHovercard`
+
+Get contextual hovercard information for a user
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.users.getHovercard({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | — |
+| `subjectType` | `organization \| repository \| issue \| pull_request` | No | — |
+| `subjectId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contexts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contexts full type">
+
+```text
+{
+  message: string,
+  octicon: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPublicSshKeyForAuthenticatedUser
+
+`users.getPublicSshKeyForAuthenticatedUser`
+
+Get a public SSH key for the authenticated user. View extended details for a single public SSH key. GitHub App permission: keys (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.users.getPublicSshKeyForAuthenticatedUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key_id` | `number \| string` | Yes | The unique identifier of the key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `verified` | `boolean \| null` | No | — |
+| `read_only` | `boolean \| null` | No | — |
+| `last_used` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## getSshSigningKeyForAuthenticatedUser
+
+`users.getSshSigningKeyForAuthenticatedUser`
+
+Get an SSH signing key for the authenticated user. Gets extended details for an SSH signing key. GitHub App permission: git_signing_ssh_public_keys (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.users.getSshSigningKeyForAuthenticatedUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ssh_signing_key_id` | `number \| string` | Yes | The unique identifier of the SSH signing key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`users.list`
+
+Every GitHub account in id order, paged by since (a user id). To find a person use search.users or users.get.
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `since` | `number` | No | A user id; returns accounts with a higher id. |
+| `perPage` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  email?: string | null,
+  login: string,
+  id: number,
+  nodeId?: string,
+  avatarUrl?: string,
+  gravatarId?: string | null,
+  url?: string,
+  htmlUrl?: string,
+  followersUrl?: string,
+  followingUrl?: string,
+  gistsUrl?: string,
+  starredUrl?: string,
+  subscriptionsUrl?: string,
+  organizationsUrl?: string,
+  reposUrl?: string,
+  eventsUrl?: string,
+  receivedEventsUrl?: string,
+  type?: string,
+  siteAdmin?: boolean,
+  starredAt?: Date | null,
+  userViewType?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAttestations
+
+`users.listAttestations`
+
+List attestations. List a collection of artifact attestations with a given subject digest that are associated with repositories owned by a user.
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.users.listAttestations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `before` | `string` | No | A cursor, as given in the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers). If specified, the query only searches for results before this cursor. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `after` | `string` | No | A cursor, as given in the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers). If specified, the query only searches for results after this cursor. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `username` | `string` | Yes | The handle for the GitHub user account. |
+| `subject_digest` | `string` | Yes | Subject Digest |
+| `predicate_type` | `string` | No | Optional filter for fetching attestations with a given predicate type. This option accepts `provenance`, `sbom`, `release`, or freeform text for custom predicate types. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  attestations?: (
+    {
+      bundle?: {
+        mediaType?: string | null,
+        verificationMaterial?: {
+        } | null,
+        dsseEnvelope?: {
+        } | null
+      } | null,
+      repository_id?: number | null,
+      bundle_url?: string | null,
+      initiator?: string | null
+    } | null
+  )[] | null
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAttestationsBulk
+
+`users.listAttestationsBulk`
+
+List attestations by bulk subject digests. List a collection of artifact attestations associated with any entry in a list of subject digests owned by a user.
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.users.listAttestationsBulk({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `before` | `string` | No | A cursor, as given in the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers). If specified, the query only searches for results before this cursor. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `after` | `string` | No | A cursor, as given in the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers). If specified, the query only searches for results after this cursor. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `username` | `string` | Yes | The handle for the GitHub user account. |
+| `subject_digests` | `string[]` | Yes | List of subject digests to fetch attestations for. |
+| `predicate_type` | `string` | No | Optional filter for fetching attestations with a given predicate type. This option accepts `provenance`, `sbom`, `release`, or freeform text for custom predicate types. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attestations_subject_digests` | `object \| null` | No | Mapping of subject digest to bundles. |
+| `page_info` | `object \| null` | No | Information about the current page. |
+
+<AccordionGroup>
+<Accordion title="attestations_subject_digests full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  has_next?: boolean | null,
+  has_previous?: boolean | null,
+  next?: string | null,
+  previous?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBlockedByAuthenticatedUser
+
+`users.listBlockedByAuthenticatedUser`
+
+List users blocked by the authenticated user. List the users you've blocked on your personal account. GitHub App permission: blocking (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.users.listBlockedByAuthenticatedUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEmailsForAuthenticatedUser
+
+`users.listEmailsForAuthenticatedUser`
+
+List email addresses for the authenticated user. Lists all of your email addresses, and specifies which one is visible to the public. GitHub App permission: emails (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.users.listEmailsForAuthenticatedUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    email?: string | null,
+    primary?: boolean | null,
+    verified?: boolean | null,
+    visibility?: string | null | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFollowedByAuthenticatedUser
+
+`users.listFollowedByAuthenticatedUser`
+
+List the people the authenticated user follows. Lists the people who the authenticated user follows. GitHub App permission: followers (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.users.listFollowedByAuthenticatedUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFollowersForAuthenticatedUser
+
+`users.listFollowersForAuthenticatedUser`
+
+List followers of the authenticated user. Lists the people following the authenticated user. GitHub App permission: followers (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.users.listFollowersForAuthenticatedUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFollowersForUser
+
+`users.listFollowersForUser`
+
+List followers of a user. Lists the people following the specified user.
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.users.listFollowersForUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The handle for the GitHub user account. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFollowingForUser
+
+`users.listFollowingForUser`
+
+List the people a user follows. Lists the people who the specified user follows.
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.users.listFollowingForUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The handle for the GitHub user account. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listGpgKeysForAuthenticatedUser
+
+`users.listGpgKeysForAuthenticatedUser`
+
+List GPG keys for the authenticated user. Lists the current user's GPG keys. GitHub App permission: gpg_keys (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.users.listGpgKeysForAuthenticatedUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: number | null,
+    name?: string | null | null,
+    primary_key_id?: number | null | null,
+    key_id?: string | null,
+    public_key?: string | null,
+    emails?: (
+      {
+        email?: string | null,
+        verified?: boolean | null
+      } | null
+    )[] | null,
+    subkeys?: (
+      {
+        id?: number | null,
+        primary_key_id?: number | null,
+        key_id?: string | null,
+        public_key?: string | null,
+        emails?: (
+          {
+            email?: string | null,
+            verified?: boolean | null
+          } | null
+        )[] | null,
+        subkeys?: (any | null)[] | null,
+        can_sign?: boolean | null,
+        can_encrypt_comms?: boolean | null,
+        can_encrypt_storage?: boolean | null,
+        can_certify?: boolean | null,
+        created_at?: string | null,
+        expires_at?: string | null | null,
+        raw_key?: string | null | null,
+        revoked?: boolean | null
+      } | null
+    )[] | null,
+    can_sign?: boolean | null,
+    can_encrypt_comms?: boolean | null,
+    can_encrypt_storage?: boolean | null,
+    can_certify?: boolean | null,
+    created_at?: string | null,
+    expires_at?: string | null | null,
+    revoked?: boolean | null,
+    raw_key?: string | null | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listGpgKeysForUser
+
+`users.listGpgKeysForUser`
+
+List GPG keys for a user. Lists the GPG keys for a user. This information is accessible by anyone.
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.users.listGpgKeysForUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The handle for the GitHub user account. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: number | null,
+    name?: string | null | null,
+    primary_key_id?: number | null | null,
+    key_id?: string | null,
+    public_key?: string | null,
+    emails?: (
+      {
+        email?: string | null,
+        verified?: boolean | null
+      } | null
+    )[] | null,
+    subkeys?: (
+      {
+        id?: number | null,
+        primary_key_id?: number | null,
+        key_id?: string | null,
+        public_key?: string | null,
+        emails?: (
+          {
+            email?: string | null,
+            verified?: boolean | null
+          } | null
+        )[] | null,
+        subkeys?: (any | null)[] | null,
+        can_sign?: boolean | null,
+        can_encrypt_comms?: boolean | null,
+        can_encrypt_storage?: boolean | null,
+        can_certify?: boolean | null,
+        created_at?: string | null,
+        expires_at?: string | null | null,
+        raw_key?: string | null | null,
+        revoked?: boolean | null
+      } | null
+    )[] | null,
+    can_sign?: boolean | null,
+    can_encrypt_comms?: boolean | null,
+    can_encrypt_storage?: boolean | null,
+    can_certify?: boolean | null,
+    created_at?: string | null,
+    expires_at?: string | null | null,
+    revoked?: boolean | null,
+    raw_key?: string | null | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listIssueFieldsForAuthenticatedUser
+
+`users.listIssueFieldsForAuthenticatedUser`
+
+List issue fields. Lists all issue fields for the authenticated user. OAuth app tokens and personal access tokens (classic) need the `read:user` scope to use this endpoint. GitHub App permission: user_issue_fields (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.users.listIssueFieldsForAuthenticatedUser({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: number | null,
+    node_id?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    data_type?: text | date | single_select | multi_select | number | string | null,
+    visibility?: restricted | all | string | null,
+    options?: (
+      {
+        id?: number | null,
+        name?: string | null,
+        description?: string | null | null,
+        color?: gray | blue | green | yellow | orange | red | pink | purple | string | null | null,
+        priority?: number | null | null,
+        created_at?: string | null,
+        updated_at?: string | null
+      } | null
+    )[] | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listIssueTypesForAuthenticatedUser
+
+`users.listIssueTypesForAuthenticatedUser`
+
+List issue types. Lists all issue types for the authenticated user. OAuth app tokens and personal access tokens (classic) need the `read:user` scope to use this endpoint. GitHub App permission: user_issue_types (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.users.listIssueTypesForAuthenticatedUser({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: number | null,
+    node_id?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    color?: gray | blue | green | yellow | orange | red | pink | purple | string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    is_enabled?: boolean | null
+  } | null | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPublicEmailsForAuthenticatedUser
+
+`users.listPublicEmailsForAuthenticatedUser`
+
+List public email addresses for the authenticated user. Lists your publicly visible email address, which you can set with the [Set primary email visibility for the authenticated user](https://docs.github.com/rest/users/emails#set-primary-email-visibility-for-the-authenticated-user) endpoint. GitHub App permission: emails (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.users.listPublicEmailsForAuthenticatedUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    email?: string | null,
+    primary?: boolean | null,
+    verified?: boolean | null,
+    visibility?: string | null | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPublicKeysForUser
+
+`users.listPublicKeysForUser`
+
+List public keys for a user. Lists the _verified_ public SSH keys for a user. This is accessible by anyone. GitHub App permission: keys (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.users.listPublicKeysForUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The handle for the GitHub user account. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: number | null,
+    key?: string | null,
+    created_at?: string | null,
+    last_used?: string | null | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPublicSshKeysForAuthenticatedUser
+
+`users.listPublicSshKeysForAuthenticatedUser`
+
+List public SSH keys for the authenticated user. Lists the public SSH keys for the authenticated user's GitHub account. GitHub App permission: keys (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.users.listPublicSshKeysForAuthenticatedUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    key?: string | null,
+    id?: number | null,
+    url?: string | null,
+    title?: string | null,
+    created_at?: string | null,
+    verified?: boolean | null,
+    read_only?: boolean | null,
+    last_used?: string | null | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSocialAccountsForAuthenticatedUser
+
+`users.listSocialAccountsForAuthenticatedUser`
+
+List social accounts for the authenticated user. Lists all of your social accounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.users.listSocialAccountsForAuthenticatedUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    provider?: string | null,
+    url?: string | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSocialAccountsForUser
+
+`users.listSocialAccountsForUser`
+
+List social accounts for a user. Lists social media accounts for a user. This endpoint is accessible by anyone.
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.users.listSocialAccountsForUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The handle for the GitHub user account. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    provider?: string | null,
+    url?: string | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSshSigningKeysForAuthenticatedUser
+
+`users.listSshSigningKeysForAuthenticatedUser`
+
+List SSH signing keys for the authenticated user. Lists the SSH signing keys for the authenticated user's GitHub account. GitHub App permission: git_signing_ssh_public_keys (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.users.listSshSigningKeysForAuthenticatedUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    key?: string | null,
+    id?: number | null,
+    title?: string | null,
+    created_at?: string | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSshSigningKeysForUser
+
+`users.listSshSigningKeysForUser`
+
+List SSH signing keys for a user. Lists the SSH signing keys for a user. This operation is accessible by anyone.
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.users.listSshSigningKeysForUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The handle for the GitHub user account. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    key?: string | null,
+    id?: number | null,
+    title?: string | null,
+    created_at?: string | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setPrimaryEmailVisibilityForAuthenticatedUser
+
+`users.setPrimaryEmailVisibilityForAuthenticatedUser`
+
+Set primary email visibility for the authenticated user. Sets the visibility for your primary email addresses. GitHub App permission: emails (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.users.setPrimaryEmailVisibilityForAuthenticatedUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `visibility` | `public \| private` | Yes | Denotes whether an email is publicly visible. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    email?: string | null,
+    primary?: boolean | null,
+    verified?: boolean | null,
+    visibility?: string | null | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unblock
+
+`users.unblock`
+
+Unblock a user. Unblocks the given user and returns a 204. GitHub App permission: blocking (write).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.users.unblock({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The handle for the GitHub user account. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## unfollow
+
+`users.unfollow`
+
+Unfollow a user. OAuth app tokens and personal access tokens (classic) need the `user:follow` scope to use this endpoint. GitHub App permission: followers (write).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.users.unfollow({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The handle for the GitHub user account. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## update
+
+`users.update`
+
+Update the authenticated user profile
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.users.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `email` | `string` | No | — |
+| `blog` | `string` | No | — |
+| `twitterUsername` | `string \| null` | No | — |
+| `company` | `string` | No | — |
+| `location` | `string` | No | — |
+| `hireable` | `boolean` | No | — |
+| `bio` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `login` | `string` | Yes | — |
+| `id` | `number` | Yes | — |
+| `nodeId` | `string` | No | — |
+| `avatarUrl` | `string` | No | — |
+| `gravatarId` | `string \| null` | No | — |
+| `url` | `string` | No | — |
+| `htmlUrl` | `string` | No | — |
+| `followersUrl` | `string` | No | — |
+| `followingUrl` | `string` | No | — |
+| `gistsUrl` | `string` | No | — |
+| `starredUrl` | `string` | No | — |
+| `subscriptionsUrl` | `string` | No | — |
+| `organizationsUrl` | `string` | No | — |
+| `reposUrl` | `string` | No | — |
+| `eventsUrl` | `string` | No | — |
+| `receivedEventsUrl` | `string` | No | — |
+| `type` | `string` | No | — |
+| `siteAdmin` | `boolean` | No | — |
+| `starredAt` | `Date \| null` | No | — |
+| `userViewType` | `string` | No | — |
+| `company` | `string \| null` | No | — |
+| `blog` | `string \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `notificationEmail` | `string \| null` | No | — |
+| `hireable` | `boolean \| null` | No | — |
+| `bio` | `string \| null` | No | — |
+| `twitterUsername` | `string \| null` | No | — |
+| `publicRepos` | `number` | No | — |
+| `publicGists` | `number` | No | — |
+| `followers` | `number` | No | — |
+| `following` | `number` | No | — |
+| `createdAt` | `Date \| null` | No | — |
+| `updatedAt` | `Date \| null` | No | — |
+| `privateGists` | `number` | No | — |
+| `totalPrivateRepos` | `number` | No | — |
+| `ownedPrivateRepos` | `number` | No | — |
+| `diskUsage` | `number` | No | — |
+| `collaborators` | `number` | No | — |
+| `twoFactorAuthentication` | `boolean` | No | — |
+| `plan` | `object` | No | — |
+| `businessPlus` | `boolean` | No | — |
+| `ldapDn` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="plan full type">
+
+```text
+{
+  collaborators?: number,
+  name?: string,
+  space?: number,
+  privateRepos?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateIssueFieldForAuthenticatedUser
+
+`users.updateIssueFieldForAuthenticatedUser`
+
+Update an issue field. Updates an issue field for the authenticated user. GitHub App permission: user_issue_fields (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.users.updateIssueFieldForAuthenticatedUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_field_id` | `number \| string` | Yes | The unique identifier of the issue field. |
+| `name` | `string` | No | Name of the issue field. |
+| `description` | `string \| null` | No | Description of the issue field. |
+| `visibility` | `restricted \| all` | No | The visibility of the issue field. Can be `restricted` (visible only to the owner and to collaborators on the repository the field is read through) or `all` (visible to all users who can see issues). |
+| `options` | `object[]` | No | Options for select fields. Only applicable when updating single_select or multi_select fields. When provided, this array **replaces** the entire existing set of options rather than adding to or updating individual options. To retain or update an existing option, include it in the array with its `id`. Options sent without an `id` are treated as new options and may cause existing options to be deleted and recreated. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  id?: number,
+  name: string,
+  description?: string | null,
+  color: gray | blue | green | yellow | orange | red | pink | purple,
+  priority: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier of the issue field. |
+| `node_id` | `string \| null` | No | The node identifier of the issue field. |
+| `name` | `string \| null` | No | The name of the issue field. |
+| `description` | `string \| null \| null` | No | The description of the issue field. |
+| `data_type` | `text \| date \| single_select \| multi_select \| number \| string \| null` | No | The data type of the issue field. |
+| `visibility` | `restricted \| all \| string \| null` | No | The visibility of the issue field. Can be `restricted` (visible only to the owner and to collaborators on the repository the field is read through) or `all` (visible to all users who can see issues). |
+| `options` | `object[] \| null` | No | Available options for single select and multi select fields. |
+| `created_at` | `string \| null` | No | The time the issue field was created. |
+| `updated_at` | `string \| null` | No | The time the issue field was updated. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+(
+  {
+    id?: number | null,
+    name?: string | null,
+    description?: string | null | null,
+    color?: gray | blue | green | yellow | orange | red | pink | purple | string | null | null,
+    priority?: number | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateIssueTypeForAuthenticatedUser
+
+`users.updateIssueTypeForAuthenticatedUser`
+
+Update an issue type. Updates an issue type for the authenticated user. GitHub App permission: user_issue_types (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.users.updateIssueTypeForAuthenticatedUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_type_id` | `number \| string` | Yes | The unique identifier of the issue type. |
+| `name` | `string` | Yes | Name of the issue type. |
+| `is_enabled` | `boolean` | Yes | Whether or not the issue type is enabled. |
+| `description` | `string \| null` | No | Description of the issue type. |
+| `color` | `gray \| blue \| green \| yellow \| orange \| red \| pink \| purple \| null` | No | Color for the issue type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier of the issue type. |
+| `node_id` | `string \| null` | No | The node identifier of the issue type. |
+| `name` | `string \| null` | No | The name of the issue type. |
+| `description` | `string \| null \| null` | No | The description of the issue type. |
+| `color` | `gray \| blue \| green \| yellow \| orange \| red \| pink \| purple \| string \| null \| null` | No | The color of the issue type. |
+| `created_at` | `string \| null` | No | The time the issue type created. |
+| `updated_at` | `string \| null` | No | The time the issue type last updated. |
+| `is_enabled` | `boolean \| null` | No | The enabled state of the issue type. |
+
+
+
+---
+

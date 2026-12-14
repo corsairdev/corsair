@@ -1,0 +1,157 @@
+---
+title: "Tableau API: Content"
+sidebarTitle: "Content"
+description: "Tableau API reference for Content: 2 `tableau.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Tableau API reference](/plugins/tableau/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## search
+
+`content.search`
+
+Searches across all supported content types for objects relevant to the search expression specified in the querystring of the request URI.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.content.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | *(Optional)* An expression to filter the response using one of the following parameters, or a combination of expressions separated by a comma. - `type` The content type, using the `eq` or `in` operator in expressions like: `?filter=type:eq:workbook` `?filter=type:in:[workbook,datasource]` &gt; *Note: The `in` operator is available in API 3.17 (Tableau Cloud October 2022 / Server 2022.3) and later.* or: - `ownerId` Resource owner ID or last modified time, using `eq`, `lte`, `gte`, `gt`, `lt` or `in` operator in an expression like: `filter=ownerId:in:[100,200,300]` or: - `modifiedTime` Resource owner ID or last modified time, using `eq`, `lte`, `gte`, `gt`, `lt` or `in` operator in an expression like: `filter=modifiedTime:gte:2022-01-11T08:00:00.000Z` For more information about filter expressions, see [Filtering and Sorting in the Tableau REST API](https://help.tableau.com/current/api/rest_api/en-us/REST/rest_api_concepts_filtering_and_sorting.htm). |
+| `limit` | `number` | No | *(Optional)* The number of items to return on each response page. The default is 10. |
+| `order_by` | `string` | No | &lt;br /&gt;*(Optional)* The sorting method for items returned, based on the popularity of the item. You can sort based on: - `hitsTotal` - The number of times a content item has been viewed since it was created. - `hitsSmallSpanTotal` The number of times viewed in the last month. - `hitsMediumSpanTotal` The number of times viewed in the last three months. - `hitsLargeSpanTotal` The number of times viewed in the last twelve months. - `downstreamWorkbookCount` The number workbooks in a given project. This value is only returned when the request `filter` expression is `=type:eq:table` or `=type:eq:database`. Append `:asc` or `:desc` to determine sort direction. The default is `asc`. Your search expression can have more than one comma separated `order_by` element. If there is a tie between two items for the first `order_by` expression, then sort order between the two items will be determined by the second `order_by` expression. The following expression sorts items from the fewest views since creation and, in case of a tie, by the one that has the most recent views. `?order_by=hitsTotal:asc,hitsSmallSpanTotal:desc` |
+| `page` | `number` | No | *(Optional)* The number of the page in the list response pages to return. Maximum number of items returned is 2,000 |
+| `terms` | `string` | No | *(Optional)* One or more terms the search uses as the basis for which items are relevant to return. The items may be of any supported content type. The relevance may be assessed based on any element of a given item. If no terms are supplied, then results will be based filtering and page size limits. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Array of items, and their detailed attributes, returned by a search. Item attributes vary depending on the content type of the item. &gt; Note: The schema shown here is a flexible abstract that can accommodate the attributes of every supported content type. |
+| `limit` | `number \| null` | No | The number of items returned for each response page. |
+| `next` | `string \| null` | No | The URI of the user's current search. |
+| `pageIndex` | `number \| null` | No | The number of the page in the list of response pages returned by the search. |
+| `prev` | `string \| null` | No | The URI of the user's last search. |
+| `startIndex` | `number \| null` | No | The number of the first item on the response page in the total list of returned items. |
+| `total` | `number \| null` | No | The total number of items returned. Maximum number of items returned is 10,000. |
+| `hits` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  content?: Record<string, {
+  } | {
+  }[]> | null,
+  uri?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="hits full type">
+
+```text
+{
+  items?: {
+    content?: Record<string, {
+    } | {
+    }[]> | null,
+    uri?: string | null
+  }[] | null,
+  limit?: number | null,
+  next?: string | null,
+  pageIndex?: number | null,
+  prev?: string | null,
+  startIndex?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## suggest
+
+`content.suggest`
+
+Returns a specified number of suggestions for auto-completion of user input as they type. You can specify content types of suggestions and prioritize recently viewed content.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.content.suggest({ terms: 'sales' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | A filter to restrict suggestions to specified content types. The supported operators are: `in` and `eq`. For instance, the parameter: `filter:in:workbooks,datasources` would limit suggestions returned to only those for workbooks and data sources. |
+| `limit` | `number` | No | The number of suggestions to return. The default is 10. |
+| `recentsLuids` | `string` | No | A comma separated list of luids that will be prioritized in scoring of content items matched to suggest. |
+| `terms` | `string` | Yes | The term that is matched to find suggestions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string \| null` | No | The filter expression applied to the returned suggestions. |
+| `hits` | `object \| null` | No | — |
+| `sort` | `string \| null` | No | The sort order specified in the request. |
+| `terms` | `string \| null` | No | The terms the returned suggestions are related to. |
+
+<AccordionGroup>
+<Accordion title="hits full type">
+
+```text
+{
+  items?: {
+    content?: Record<string, {
+    } | {
+    }[]> | null,
+    uri?: string | null
+  }[] | null,
+  limit?: number | null,
+  next?: string | null,
+  pageIndex?: number | null,
+  prev?: string | null,
+  startIndex?: number | null,
+  total?: number | null,
+  hits?: {
+    items?: {
+      content?: Record<string, {
+      } | {
+      }[]> | null,
+      uri?: string | null
+    }[] | null,
+    limit?: number | null,
+    next?: string | null,
+    pageIndex?: number | null,
+    prev?: string | null,
+    startIndex?: number | null,
+    total?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,199 @@
+---
+title: "Lemon Squeezy API: Discount Redemptions"
+sidebarTitle: "Discount Redemptions"
+description: "Lemon Squeezy API reference for Discount Redemptions: 2 `lemonsqueezy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lemon Squeezy API reference](/plugins/lemonsqueezy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`discountRedemptions.get`
+
+Read one discount redemption, with the amount it took off
+
+**Risk:** `read`
+
+```ts
+await corsair.lemonsqueezy.api.discountRedemptions.get({ discountRedemptionId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discountRedemptionId` | `string` | Yes | The discount redemption id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `links` | `object` | No | — |
+| `meta` | `Record<string, JsonValue>` | No | — |
+| `jsonapi` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  id: string,
+  attributes: {
+    discount_id?: number | null,
+    order_id?: number | null,
+    discount_name?: string | null,
+    discount_code?: string | null,
+    discount_amount?: number | null,
+    discount_amount_type?: string | null,
+    amount?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  },
+  relationships?: Record<string, {
+    links?: {
+      related?: string | null,
+      self?: string | null
+    } | null
+  }>,
+  links?: {
+    self?: string | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`discountRedemptions.list`
+
+List discount redemptions, filtered by discount or order
+
+**Risk:** `read`
+
+```ts
+await corsair.lemonsqueezy.api.discountRedemptions.list({ discountId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageNumber` | `number` | No | The page to read, starting at 1. |
+| `pageSize` | `number` | No | Items per page. Lemon Squeezy caps this at 100. |
+| `sort` | `string` | No | Field to sort by, prefixed with `-` for descending, such as `-createdAt`. The allowed fields differ per resource; an unsupported one answers 400. |
+| `include` | `string[]` | No | Related resources to embed, such as ["subscription-items"]. They arrive in the answer's `included` array. |
+| `discountId` | `number` | No | Only redemptions of this discount. |
+| `orderId` | `number` | No | Only redemptions on this order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object` | No | — |
+| `meta` | `object` | Yes | — |
+| `jsonapi` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  id: string,
+  attributes: {
+    discount_id?: number | null,
+    order_id?: number | null,
+    discount_name?: string | null,
+    discount_code?: string | null,
+    discount_amount?: number | null,
+    discount_amount_type?: string | null,
+    amount?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  },
+  relationships?: Record<string, {
+    links?: {
+      related?: string | null,
+      self?: string | null
+    } | null
+  }>,
+  links?: {
+    self?: string | null
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page: {
+    currentPage: number,
+    from?: number | null,
+    lastPage: number,
+    perPage: number,
+    to?: number | null,
+    total?: number | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

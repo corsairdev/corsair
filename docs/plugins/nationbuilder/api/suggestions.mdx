@@ -1,0 +1,464 @@
+---
+title: "NationBuilder API: Suggestions"
+sidebarTitle: "Suggestions"
+description: "NationBuilder API reference for Suggestions: 5 `nationbuilder.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [NationBuilder API reference](/plugins/nationbuilder/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`suggestions.create`
+
+Creates a Suggestion. Required attributes: - `suggestion_box_id` - ID of the SuggestionBox to add this Suggestion to - `headline` - Display name/title for the Suggestion Optional attributes: - `content` - Further explanation of the Suggestion beyond the headline - `slug` - URL-friendly identifier (auto-generated from name if not provided) - `status` - Publication status (defaults to 'published' if not provided) - `recruiter_id` - Signup ID for the person to assign as the recruiter when Suggestions are submitted (defaults to null) - `official_response` - Official response to the Suggestion - `response_type_id` - Status/stage of the Suggestion (defaults to 7 - 'Submitted') - `response_author_id` - Signup ID for the person that provided the official response. (Defaults null, auto-set to the owner of the API key if not provided when first response is provided) - `responded_at` - When responded (defaults to null, auto-set when first responded) - `notify_followers` - Send email to suggestion followers when adding an official response (boolean, write-only, defaults to false).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nationbuilder.api.suggestions.create({
+	data: {
+		type: 'suggestions',
+		attributes: { content: 'We should add more parking spaces downtown', status: 'published' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `(answer_author \| page \| recruiter)[]` | No | Comma-delimited list of sideloaded resources to include as part of the suggestion index response. See guidance [here](https://support.nationbuilder.com/en/articles/9899245-api-v2-walkthrough#h_2d5333adab) about sideloading large numbers of resources and pagination. |
+| `fields[suggestions]` | `(content \| created_at \| external_id \| has_image \| headline \| is_responded \| official_response \| page_id \| recruiter_id \| responded_at \| response_author_id \| response_type_id \| site_id \| slug \| status \| suggestion_box_id \| updated_at)[]` | No | Comma-delimited list of suggestion attributes to only return in the response |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: suggestions,
+  attributes?: {
+    content?: string | null,
+    external_id?: string | null,
+    headline?: string,
+    official_response?: string | null,
+    recruiter_id?: string | null,
+    responded_at?: string | null,
+    response_author_id?: string | null,
+    response_type_id?: number | null,
+    slug?: string,
+    status?: archived | deleted | expired | hidden | published | rule_violated | unlisted,
+    suggestion_box_id?: string,
+    notify_followers?: boolean | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A JSON:API resource identifier object, the type/id pair that uniquely identifies a single resource. |
+| `included` | `object[] \| null` | No | Sideloaded resources requested via the include query parameter. Each entry is a full resource object whose shape is documented under its own resource type. |
+| `meta` | `object \| null` | No | Non-standard information about the document. Empty unless the endpoint has metadata to convey. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    content?: string | null | null,
+    external_id?: string | null | null,
+    headline?: string | null,
+    official_response?: string | null | null,
+    recruiter_id?: string | null | null,
+    responded_at?: string | null | null,
+    response_author_id?: string | null | null,
+    response_type_id?: number | null | null,
+    slug?: string | null,
+    status?: string | null,
+    suggestion_box_id?: string | null,
+    created_at?: string | null,
+    has_image?: boolean | null,
+    is_responded?: boolean | null,
+    page_id?: string | null,
+    site_id?: string | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`suggestions.delete`
+
+Permanently deletes a Suggestion and its associated page. Warning: This action cannot be undone. The Suggestion and all its data will be permanently removed from the system.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nationbuilder.api.suggestions.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | NationBuilder accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`suggestions.get`
+
+Retrieves a specific Suggestion by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.nationbuilder.api.suggestions.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `include` | `(answer_author \| page \| recruiter)[]` | No | Comma-delimited list of sideloaded resources to include as part of the suggestion response. See guidance [here](https://support.nationbuilder.com/en/articles/9899245-api-v2-walkthrough#h_2d5333adab) about sideloading large numbers of resources and pagination. |
+| `fields[suggestions]` | `(content \| created_at \| external_id \| has_image \| headline \| is_responded \| official_response \| page_id \| recruiter_id \| responded_at \| response_author_id \| response_type_id \| site_id \| slug \| status \| suggestion_box_id \| updated_at)[]` | No | Comma-delimited list of suggestion attributes to only return in the response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A JSON:API resource identifier object, the type/id pair that uniquely identifies a single resource. |
+| `included` | `object[] \| null` | No | Sideloaded resources requested via the include query parameter. Each entry is a full resource object whose shape is documented under its own resource type. |
+| `meta` | `object \| null` | No | Non-standard information about the document. Empty unless the endpoint has metadata to convey. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    content?: string | null | null,
+    external_id?: string | null | null,
+    headline?: string | null,
+    official_response?: string | null | null,
+    recruiter_id?: string | null | null,
+    responded_at?: string | null | null,
+    response_author_id?: string | null | null,
+    response_type_id?: number | null | null,
+    slug?: string | null,
+    status?: string | null,
+    suggestion_box_id?: string | null,
+    created_at?: string | null,
+    has_image?: boolean | null,
+    is_responded?: boolean | null,
+    page_id?: string | null,
+    site_id?: string | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`suggestions.list`
+
+Returns a paginated list of all Suggestions across all SuggestionBoxes.
+
+**Risk:** `read`
+
+```ts
+await corsair.nationbuilder.api.suggestions.list({ 'page[number]': '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `(answer_author \| page \| recruiter)[]` | No | Comma-delimited list of sideloaded resources to include as part of the suggestion index response. See guidance [here](https://support.nationbuilder.com/en/articles/9899245-api-v2-walkthrough#h_2d5333adab) about sideloading large numbers of resources and pagination. |
+| `fields[suggestions]` | `(content \| created_at \| external_id \| has_image \| headline \| is_responded \| official_response \| page_id \| recruiter_id \| responded_at \| response_author_id \| response_type_id \| site_id \| slug \| status \| suggestion_box_id \| updated_at)[]` | No | Comma-delimited list of suggestion attributes to only return in the response |
+| `page[number]` | `string` | No | Page number to list (starting at 1) |
+| `page[size]` | `string` | No | Number of results to display per page (default: 20, max: 100, min: 1) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The page of resource objects for this collection; each resource binds its concrete item schema here via allOf composition. |
+| `links` | `object \| null` | No | JSON:API pagination links for the pages of a collection. A key whose page is unavailable, or that the server's pagination strategy does not provide, is omitted or null. |
+| `included` | `object[] \| null` | No | Sideloaded resources requested via the include query parameter. Each entry is a full resource object whose shape is documented under its own resource type. |
+| `meta` | `object \| null` | No | Non-standard information about the document, such as requested statistics. Empty unless the endpoint has metadata to convey. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    content?: string | null | null,
+    external_id?: string | null | null,
+    headline?: string | null,
+    official_response?: string | null | null,
+    recruiter_id?: string | null | null,
+    responded_at?: string | null | null,
+    response_author_id?: string | null | null,
+    response_type_id?: number | null | null,
+    slug?: string | null,
+    status?: string | null,
+    suggestion_box_id?: string | null,
+    created_at?: string | null,
+    has_image?: boolean | null,
+    is_responded?: boolean | null,
+    page_id?: string | null,
+    site_id?: string | null,
+    updated_at?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  first?: string | null | null,
+  last?: string | null | null,
+  prev?: string | null | null,
+  next?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`suggestions.update`
+
+Updates a Suggestion. Required attributes: - `suggestion_box_id` - ID of the SuggestionBox to add this Suggestion to - `headline` - Display name/title for the Suggestion Optional attributes: - `content` - Further explanation of the Suggestion beyond the headline - `slug` - URL-friendly identifier (auto-generated from name if not provided) - `status` - Publication status (defaults to 'published' if not provided) - `recruiter_id` - Signup ID for the person to assign as the recruiter when Suggestions are submitted (defaults to null) - `official_response` - Official response to the Suggestion - `response_type_id` - Status/stage of the Suggestion (defaults to 7 - 'Submitted') - `response_author_id` - Signup ID for the person that provided the official response. (Defaults null, auto-set to the owner of the API key if not provided when first response is provided) - `responded_at` - When responded (defaults to null, auto-set when first responded) - `notify_followers` - Send email to suggestion followers when adding an official response (boolean, write-only, defaults to false) You can provide just text, just status, or both combined to officially respond to a suggestion.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nationbuilder.api.suggestions.update({
+	id: '1',
+	data: {
+		id: '1',
+		type: 'suggestions',
+		attributes: { content: 'We should add more parking spaces downtown', status: 'published' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: suggestions,
+  attributes?: {
+    content?: string | null,
+    external_id?: string | null,
+    headline?: string,
+    official_response?: string | null,
+    recruiter_id?: string | null,
+    responded_at?: string | null,
+    response_author_id?: string | null,
+    response_type_id?: number | null,
+    slug?: string,
+    status?: archived | deleted | expired | hidden | published | rule_violated | unlisted,
+    suggestion_box_id?: string,
+    notify_followers?: boolean | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A JSON:API resource identifier object, the type/id pair that uniquely identifies a single resource. |
+| `included` | `object[] \| null` | No | Sideloaded resources requested via the include query parameter. Each entry is a full resource object whose shape is documented under its own resource type. |
+| `meta` | `object \| null` | No | Non-standard information about the document. Empty unless the endpoint has metadata to convey. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    content?: string | null | null,
+    external_id?: string | null | null,
+    headline?: string | null,
+    official_response?: string | null | null,
+    recruiter_id?: string | null | null,
+    responded_at?: string | null | null,
+    response_author_id?: string | null | null,
+    response_type_id?: number | null | null,
+    slug?: string | null,
+    status?: string | null,
+    suggestion_box_id?: string | null,
+    created_at?: string | null,
+    has_image?: boolean | null,
+    is_responded?: boolean | null,
+    page_id?: string | null,
+    site_id?: string | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

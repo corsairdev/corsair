@@ -1,0 +1,230 @@
+---
+title: "SHOPLINE API: Bulk Operations"
+sidebarTitle: "Bulk Operations"
+description: "SHOPLINE API reference for Bulk Operations: 4 `shopline.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SHOPLINE API reference](/plugins/shopline/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelABulkTask
+
+`bulkOperations.cancelABulkTask`
+
+Cancel a bulk query task (https://developer.shopline.com/docs/admin-rest-api/bulk-operations/create-a-bulk-query-task.md) or bulk mutation task (https://developer.shopline.com/docs/admin-rest-api/bulk-operations/create-a-bulk-mutation-task.md). The response returns the cancellation result or error messages immediately. Required access scope * `write_bulkoperation`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shopline.api.bulkOperations.cancelABulkTask({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | The ID of the bulk task. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type?: string | null,
+  createdAt?: string | null,
+  errorCode?: string | null,
+  expiredAt?: string | null,
+  id?: string | null,
+  partialDataUrl?: string | null,
+  url?: string | null,
+  completedAt?: string | null,
+  completedCount?: number | null,
+  reason?: string | null,
+  status?: string | null,
+  storeId?: string | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createABulkMutationTask
+
+`bulkOperations.createABulkMutationTask`
+
+Create a bulk mutation task (https://developer.shopline.com/docs/apps/api-instructions-for-use/bulk-operations/bulk-change-task.md). Get the specific mutation results via the Get a valid bulk task (https://developer.shopline.com/docs/admin-rest-api/bulk-operations/get-a-valid-bulk-task.md) API or the Bulk task status updated (https://developer.shopline.com/docs/webhook/batch-operation/bulk-task-status-updated.md) webhook. Required access scope * `write_bulkoperation`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shopline.api.bulkOperations.createABulkMutationTask({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_url` | `string` | No | The publicly accessible URL, used for storing data related to the bulk mutation task. File format: [JSON Lines](https://jsonlines.org/). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  createdAt?: string | null,
+  errorCode?: string | null,
+  expiredAt?: string | null,
+  id?: string | null,
+  partialDataUrl?: string | null,
+  reason?: string | null,
+  status?: string | null,
+  completedAt?: string | null,
+  storeId?: string | null,
+  type?: string | null,
+  url?: string | null,
+  completedCount?: number | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createABulkQueryTask
+
+`bulkOperations.createABulkQueryTask`
+
+Create a bulk query task (https://developer.shopline.com/docs/apps/api-instructions-for-use/bulk-operations/bulk-query-task.md). Get the specific query results via the Get a valid bulk task (https://developer.shopline.com/docs/admin-rest-api/bulk-operations/get-a-valid-bulk-task.md) API or the Bulk task status updated (https://developer.shopline.com/docs/webhook/batch-operation/bulk-task-status-updated.md) webhook. Required access scope * `write_bulkoperation`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shopline.api.bulkOperations.createABulkQueryTask({ query_path: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `method` | `string` | No | HTTP method. The value of this field is fixed to `GET`. |
+| `query_path` | `string` | Yes | The full URL endpoint for making a GET request to the REST Admin API. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  partialDataUrl?: string | null,
+  reason?: string | null,
+  status?: string | null,
+  storeId?: string | null,
+  type?: string | null,
+  completedAt?: string | null,
+  completedCount?: number | null,
+  createdAt?: string | null,
+  errorCode?: string | null,
+  expiredAt?: string | null,
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getAValidBulkTask
+
+`bulkOperations.getAValidBulkTask`
+
+Get a valid bulk query task (https://developer.shopline.com/docs/admin-rest-api/bulk-operations/create-a-bulk-query-task.md) or bulk mutation task (https://developer.shopline.com/docs/admin-rest-api/bulk-operations/create-a-bulk-mutation-task.md). Required access scope * `read_bulkoperation`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.bulkOperations.getAValidBulkTask({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | No | The operation type of the bulk task. Valid values are: - `QUERY`: Query operation - `MUTATION`: Mutation operation |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  reason?: string | null,
+  status?: string | null,
+  type?: string | null,
+  url?: string | null,
+  completedCount?: number | null,
+  errorCode?: string | null,
+  expiredAt?: string | null,
+  id?: string | null,
+  storeId?: string | null,
+  completedAt?: string | null,
+  createdAt?: string | null,
+  partialDataUrl?: string | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

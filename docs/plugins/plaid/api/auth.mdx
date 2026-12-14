@@ -1,0 +1,234 @@
+---
+title: "Plaid API: Auth"
+sidebarTitle: "Auth"
+description: "Plaid API reference for Auth: 2 `plaid.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Plaid API reference](/plugins/plaid/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`auth.get`
+
+Retrieve auth data (POST /auth/get).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.auth.get({ access_token: 'pda-RDdg0TUCB0FB25_UPIlnhA==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_token` | `string` | Yes | The access token associated with the Item for which data is being requested. |
+| `options` | `object` | No | An optional object to filter `/auth/get` results. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  account_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accounts` | `object[] \| null` | No | The Item's accounts, or the accounts specified in `options.account_ids`. Accounts that don't support Auth, such as credit, loan, or investment accounts, are included but have no entry in `numbers`. |
+| `numbers` | `object \| null` | No | An object containing identifying numbers used for making electronic transfers to and from the `accounts`. The identifying number type (ACH, EFT, IBAN, or Bacs) used will depend on the country of the account. An account may have more than one number type. If a particular identifying number type is not used by any `accounts` for which data has been requested, the array for that type will be empty. |
+| `item` | `object \| null` | No | Metadata about the Item. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+{
+  account_id?: string | null,
+  balances?: {
+    available?: number | null | null,
+    current?: number | null | null,
+    limit?: number | null | null,
+    iso_currency_code?: string | null | null,
+    unofficial_currency_code?: string | null | null,
+    last_updated_datetime?: string | null | null
+  } | null,
+  mask?: string | null | null,
+  name?: string | null,
+  official_name?: string | null | null,
+  type?: string | null,
+  subtype?: string | null | null,
+  verification_status?: string | null,
+  verification_name?: string | null,
+  verification_insights?: {
+    name_match_score?: number | null | null,
+    network_status?: {
+      has_numbers_match?: boolean | null,
+      is_numbers_match_verified?: boolean | null
+    } | null | null,
+    previous_returns?: {
+      has_previous_administrative_return?: boolean | null
+    } | null | null,
+    account_number_format?: string | null
+  } | null | null,
+  persistent_account_id?: string | null,
+  apy?: number | null | null,
+  holder_category?: string | null | null,
+  paired_account_id?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="numbers full type">
+
+```text
+{
+  ach?: {
+    account_id?: string | null,
+    account?: string | null | null,
+    is_tokenized_account_number?: boolean | null,
+    routing?: string | null | null,
+    wire_routing?: string | null | null,
+    can_transfer_in?: boolean | null | null,
+    can_transfer_out?: boolean | null | null
+  }[] | null,
+  eft?: {
+    account_id?: string | null,
+    account?: string | null | null,
+    institution?: string | null,
+    branch?: string | null
+  }[] | null,
+  international?: {
+    account_id?: string | null,
+    iban?: string | null | null,
+    bic?: string | null | null
+  }[] | null,
+  bacs?: {
+    account_id?: string | null,
+    account?: string | null,
+    sort_code?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="item full type">
+
+```text
+{
+  item_id?: string | null,
+  institution_id?: string | null | null,
+  institution_name?: string | null | null,
+  webhook?: string | null | null,
+  auth_method?: string | null | null,
+  error?: {
+    error_type?: string | null,
+    error_code?: string | null,
+    error_code_reason?: string | null | null,
+    error_message?: string | null,
+    display_message?: string | null | null,
+    request_id?: string | null,
+    causes?: any[] | null,
+    status?: number | null | null,
+    documentation_url?: string | null,
+    suggested_action?: string | null | null,
+    required_account_subtypes?: string[] | null,
+    provided_account_subtypes?: string[] | null
+  } | null | null,
+  available_products?: string[] | null,
+  billed_products?: string[] | null,
+  products?: string[] | null,
+  consented_products?: string[] | null,
+  consent_expiration_time?: string | null | null,
+  update_type?: string | null,
+  paired_item_id?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verify
+
+`auth.verify`
+
+Verify auth data (POST /auth/verify).
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.auth.verify({
+	numbers: {
+		ach: { account: '1111222233330000', routing: '110000000' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legal_name` | `string \| null` | No | Account owner's legal name |
+| `numbers` | `object` | Yes | An object containing identifying account numbers for verification via Database Auth |
+
+<AccordionGroup>
+<Accordion title="numbers full type">
+
+```text
+{
+  ach: {
+    account: string,
+    routing: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+| `item_id` | `string \| null \| null` | No | The `item_id` value of the Item created for verification. If numbers data provided is invalid, an Item may not be created. |
+| `verification_status` | `string \| null` | No | Indicates the Item's database verification status. Possible values are: `database_insights_fail`: The Item's numbers have been verified using Plaid's data sources and have signal for being invalid and/or have no signal for being valid. Typically this indicates that the routing number is invalid, the account number does not match the account number format associated with the routing number, or the account has been reported as closed or frozen. Only returned for Auth Items created via Database Auth. `database_insights_pass`: The Item's numbers have been verified using Plaid's data sources: the routing and account number match a routing and account number of an account recognized on the Plaid network, and the account is not known by Plaid to be frozen or closed. Only returned for Auth Items created via Database Auth. `database_insights_pass_with_caution`: The Item's numbers have been verified using Plaid's data sources and have some signal for being valid: the routing and account number were not recognized on the Plaid network, but the routing number is valid and the account number is a potential valid account number for that routing number. Only returned for Auth Items created via Database Auth. |
+| `verification_insights` | `object \| null` | No | Insights from performing database verification for the account. Only returned for Auth Items using Database Auth. |
+
+<AccordionGroup>
+<Accordion title="verification_insights full type">
+
+```text
+{
+  name_match_score?: number | null | null,
+  network_status?: {
+    has_numbers_match?: boolean | null,
+    is_numbers_match_verified?: boolean | null
+  } | null | null,
+  previous_returns?: {
+    has_previous_administrative_return?: boolean | null
+  } | null | null,
+  account_number_format?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

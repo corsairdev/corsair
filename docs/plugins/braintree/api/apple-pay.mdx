@@ -1,0 +1,239 @@
+---
+title: "Braintree API: Apple Pay"
+sidebarTitle: "Apple Pay"
+description: "Braintree API reference for Apple Pay: 5 `braintree.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Braintree API reference](/plugins/braintree/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createWebSession
+
+`applePay.createWebSession`
+
+Creates an Apple Pay web session for domain validation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.applePay.createWebSession({
+	input: { domainName: 'portal.northwind.test', displayName: 'Northwind', validationUrl: 'https://example.com/callback' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Input fields for creating an Apple Pay web session. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  domainName: string,
+  displayName: string,
+  validationUrl: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `merchantSessionIdentifier` | `string \| null` | No | The Apple Pay session identifier. |
+
+
+
+---
+
+## listDomains
+
+`applePay.listDomains`
+
+Retrieves a list of domains registered with Apple for Apple Pay.
+
+**Risk:** `read`
+
+```ts
+await corsair.braintree.api.applePay.listDomains({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registeredDomains` | `string[] \| null` | No | A list of domains that have been registered with Apple for Apple Pay. |
+
+
+
+---
+
+## registerDomains
+
+`applePay.registerDomains`
+
+Registers one or more domains for Apple Pay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.applePay.registerDomains({
+	input: {
+		domains: ['portal.northwind.test'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Top-level Input fields for registering apple pay domains. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  domains: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+
+
+
+---
+
+## tokenizeCard
+
+`applePay.tokenizeCard`
+
+Tokenize Apple Pay card fields and return a payload that includes a single-use payment method.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.applePay.tokenizeCard({
+	input: {
+		applePaymentToken: { paymentData: '<Apple Pay payment data>', paymentNetwork: 'visa' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Top-level input fields for tokenizing an Apple Pay card. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  applePaymentToken: {
+    paymentData: string,
+    paymentInstrumentName?: string,
+    paymentNetwork: string,
+    transactionIdentifier?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `paymentMethod` | `object \| null` | No | Top-level field representing a payment method. |
+| `type` | `string \| null` | No | Type of the payment method. |
+
+<AccordionGroup>
+<Accordion title="paymentMethod full type">
+
+```text
+{
+  id?: string | null,
+  legacyId?: string | null,
+  usage?: string | null,
+  createdAt?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unregisterDomain
+
+`applePay.unregisterDomain`
+
+Unregisters a domain from Apple Pay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.applePay.unregisterDomain({
+	input: { domain: 'portal.northwind.test' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Input fields for unregistering a domain from Apple Pay. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  domain: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+
+
+
+---
+

@@ -1,0 +1,670 @@
+---
+title: "Supermemory API: Connectors"
+sidebarTitle: "Connectors"
+description: "Supermemory API reference for Connectors: 7 `supermemory.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Supermemory API reference](/plugins/supermemory/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`connectors.create`
+
+Create connector. Connect an external source to this namespace. OAuth providers return an authorization url to send the user to; providers that authenticate with config start syncing right away. Needs the Pro plan (the free plan answers 403).
+
+**Risk:** `write`
+
+```ts
+await corsair.supermemory.api.connectors.create({ namespace: 'user_ada', provider: 'notion' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace identifier. This can be an ID for your user, a project ID, or any other identifier you wish to use to scope documents and memories. |
+| `provider` | `notion \| gmail \| onedrive \| github \| google-drive \| s3 \| web-crawler \| granola` | Yes | — |
+| `redirectUrl` | `string` | No | Where the user returns after authorizing with the provider |
+| `documentLimit` | `number` | No | Maximum documents this connector imports |
+| `config` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  syncScope?: selected | full
+} | {
+  syncScope?: selected | full
+} | {
+  bucket: string,
+  region: string,
+  accessKeyId: string,
+  secretAccessKey: string,
+  endpoint?: string,
+  prefix?: string
+} | {
+  startUrl: string,
+  crawlDepth?: number
+} | {
+  apiKey: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Connector identifier |
+| `authorization` | `object \| null` | No | Null for providers that authenticate with config only |
+
+<AccordionGroup>
+<Accordion title="authorization full type">
+
+```text
+{
+  url?: string | null,
+  expiresAt?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`connectors.delete`
+
+Delete connector. Disconnect a connector and stop its webhooks. Its imported documents are deleted too unless deleteDocuments is false.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.supermemory.api.connectors.delete({ namespace: 'user_ada', id: 'doc_ada_notes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace identifier. This can be an ID for your user, a project ID, or any other identifier you wish to use to scope documents and memories. |
+| `id` | `string` | Yes | Connector identifier returned when the connector was created |
+| `deleteDocuments` | `boolean` | No | Also delete documents this connector imported. Defaults to true. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`connectors.get`
+
+Get connector. Read one connector. Add include=syncs to include its recent sync runs and the items that failed. include=picker needs an admin with write access, since the link changes what syncs.
+
+**Risk:** `read`
+
+```ts
+await corsair.supermemory.api.connectors.get({ namespace: 'user_ada', id: 'doc_ada_notes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace identifier. This can be an ID for your user, a project ID, or any other identifier you wish to use to scope documents and memories. |
+| `id` | `string` | Yes | Connector identifier returned when the connector was created |
+| `include` | `(syncs \| picker)[]` | No | Comma-separated extras. syncs: the 10 most recent sync runs with their failed items. picker: a one-time hosted picker URL. |
+| `returnUrl` | `string` | No | Where the hosted picker sends the user when they finish |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `provider` | `string \| null` | No | External source |
+| `authorization` | `object \| null` | No | Present while pending, when the caller can create connectors in this namespace |
+| `namespace` | `string \| null \| null` | No | Namespace the connector syncs into. Connectors created without one report sm_project_default. |
+| `account` | `string \| null \| null` | No | Account on the provider side, usually an email |
+| `capabilities` | `object \| null` | No | — |
+| `config` | `Record<string, string \| number \| boolean> \| null \| null` | No | Non-secret setup, such as the S3 bucket, crawler start URL or Notion workspace. Credentials are never returned. |
+| `selection` | `object \| null` | No | What syncs, grouped by kind (repos, labels, files or folders), each a list of &#123; id, name &#125;. Null for connectors that sync everything. |
+| `documentLimit` | `number \| null` | No | — |
+| `documentCount` | `number \| null` | No | — |
+| `latestRun` | `object \| null` | No | The most recent sync run, which may still be running or may have failed |
+| `system` | `object \| null` | No | Lifecycle status and timestamps maintained by Supermemory |
+| `syncs` | `object[] \| null` | No | Present when include=syncs |
+| `picker` | `object \| null` | No | Present when include=picker. Null for connectors that sync everything. |
+
+<AccordionGroup>
+<Accordion title="authorization full type">
+
+```text
+{
+  url?: string | null,
+  expiresAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="capabilities full type">
+
+```text
+{
+  selectable?: boolean | null,
+  webhooks?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="selection full type">
+
+```text
+Record<string, {
+  id?: string | null,
+  name?: string | null
+}[]> | null | null
+```
+</Accordion>
+
+<Accordion title="latestRun full type">
+
+```text
+{
+  errorCode?: string | null | null,
+  error?: string | null | null,
+  system?: {
+    status?: string | null,
+    startedAt?: string | null,
+    completedAt?: string | null | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="system full type">
+
+```text
+{
+  status?: string | null,
+  createdAt?: string | null,
+  lastSuccessfulSyncAt?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="syncs full type">
+
+```text
+{
+  errorCode?: string | null | null,
+  error?: string | null | null,
+  system?: {
+    status?: string | null,
+    startedAt?: string | null,
+    completedAt?: string | null | null
+  } | null,
+  id?: string | null,
+  trigger?: string | null,
+  itemsProcessed?: number | null,
+  itemsFailed?: number | null,
+  failures?: {
+    documentId?: string | null,
+    title?: string | null | null,
+    errorCode?: string | null,
+    errorMessage?: string | null,
+    failedAt?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="picker full type">
+
+```text
+{
+  url?: string | null,
+  expiresAt?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`connectors.list`
+
+List connectors. List the connectors that sync into this namespace.
+
+**Risk:** `read`
+
+```ts
+await corsair.supermemory.api.connectors.list({ namespace: 'user_ada' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace identifier. This can be an ID for your user, a project ID, or any other identifier you wish to use to scope documents and memories. |
+| `provider` | `notion \| google-drive \| onedrive \| gmail \| github \| web-crawler \| s3 \| granola` | No | Only return connectors for this provider |
+| `page` | `number` | No | One-based page number |
+| `limit` | `number` | No | Maximum connectors to return per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectors` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination metadata |
+
+<AccordionGroup>
+<Accordion title="connectors full type">
+
+```text
+{
+  id?: string | null,
+  provider?: string | null,
+  authorization?: {
+    url?: string | null,
+    expiresAt?: string | null
+  } | null,
+  namespace?: string | null | null,
+  account?: string | null | null,
+  capabilities?: {
+    selectable?: boolean | null,
+    webhooks?: boolean | null
+  } | null,
+  config?: Record<string, string | number | boolean> | null | null,
+  selection?: Record<string, {
+    id?: string | null,
+    name?: string | null
+  }[]> | null | null,
+  documentLimit?: number | null,
+  documentCount?: number | null,
+  latestRun?: {
+    errorCode?: string | null | null,
+    error?: string | null | null,
+    system?: {
+      status?: string | null,
+      startedAt?: string | null,
+      completedAt?: string | null | null
+    } | null
+  } | null | null,
+  system?: {
+    status?: string | null,
+    createdAt?: string | null,
+    lastSuccessfulSyncAt?: string | null | null
+  } | null,
+  syncs?: {
+    errorCode?: string | null | null,
+    error?: string | null | null,
+    system?: {
+      status?: string | null,
+      startedAt?: string | null,
+      completedAt?: string | null | null
+    } | null,
+    id?: string | null,
+    trigger?: string | null,
+    itemsProcessed?: number | null,
+    itemsFailed?: number | null,
+    failures?: {
+      documentId?: string | null,
+      title?: string | null | null,
+      errorCode?: string | null,
+      errorMessage?: string | null,
+      failedAt?: string | null
+    }[] | null
+  }[] | null,
+  picker?: {
+    url?: string | null,
+    expiresAt?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  currentPage?: number | null,
+  limit?: number | null,
+  totalItems?: number | null,
+  totalPages?: number | null,
+  hasMore?: boolean | null,
+  nextCursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAll
+
+`connectors.listAll`
+
+List all connectors. List connectors across every namespace this key can read. Use it for admin views that span users or projects.
+
+**Risk:** `read`
+
+```ts
+await corsair.supermemory.api.connectors.listAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `notion \| google-drive \| onedrive \| gmail \| github \| web-crawler \| s3 \| granola` | No | Only return connectors for this provider |
+| `page` | `number` | No | One-based page number |
+| `limit` | `number` | No | Maximum connectors to return per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectors` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination metadata |
+
+<AccordionGroup>
+<Accordion title="connectors full type">
+
+```text
+{
+  id?: string | null,
+  provider?: string | null,
+  authorization?: {
+    url?: string | null,
+    expiresAt?: string | null
+  } | null,
+  namespace?: string | null | null,
+  account?: string | null | null,
+  capabilities?: {
+    selectable?: boolean | null,
+    webhooks?: boolean | null
+  } | null,
+  config?: Record<string, string | number | boolean> | null | null,
+  selection?: Record<string, {
+    id?: string | null,
+    name?: string | null
+  }[]> | null | null,
+  documentLimit?: number | null,
+  documentCount?: number | null,
+  latestRun?: {
+    errorCode?: string | null | null,
+    error?: string | null | null,
+    system?: {
+      status?: string | null,
+      startedAt?: string | null,
+      completedAt?: string | null | null
+    } | null
+  } | null | null,
+  system?: {
+    status?: string | null,
+    createdAt?: string | null,
+    lastSuccessfulSyncAt?: string | null | null
+  } | null,
+  syncs?: {
+    errorCode?: string | null | null,
+    error?: string | null | null,
+    system?: {
+      status?: string | null,
+      startedAt?: string | null,
+      completedAt?: string | null | null
+    } | null,
+    id?: string | null,
+    trigger?: string | null,
+    itemsProcessed?: number | null,
+    itemsFailed?: number | null,
+    failures?: {
+      documentId?: string | null,
+      title?: string | null | null,
+      errorCode?: string | null,
+      errorMessage?: string | null,
+      failedAt?: string | null
+    }[] | null
+  }[] | null,
+  picker?: {
+    url?: string | null,
+    expiresAt?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  currentPage?: number | null,
+  limit?: number | null,
+  totalItems?: number | null,
+  totalPages?: number | null,
+  hasMore?: boolean | null,
+  nextCursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sync
+
+`connectors.sync`
+
+Sync connector. Start a sync now. Returns 409 while a sync for this connector is already running.
+
+**Risk:** `write`
+
+```ts
+await corsair.supermemory.api.connectors.sync({ namespace: 'user_ada', id: 'doc_ada_notes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace identifier. This can be an ID for your user, a project ID, or any other identifier you wish to use to scope documents and memories. |
+| `id` | `string` | Yes | Connector identifier returned when the connector was created |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Connector identifier |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`connectors.update`
+
+Update connector. Change what a connector syncs. A new selection replaces the old one and starts a sync.
+
+**Risk:** `write`
+
+```ts
+await corsair.supermemory.api.connectors.update({ namespace: 'user_ada', id: 'doc_ada_notes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace identifier. This can be an ID for your user, a project ID, or any other identifier you wish to use to scope documents and memories. |
+| `id` | `string` | Yes | Connector identifier returned when the connector was created |
+| `selection` | `object` | No | What to sync, as ids grouped by kind. GitHub takes repos, Gmail takes labels, Google Drive takes files and folders, OneDrive takes folders. Replaces the current selection. |
+| `documentLimit` | `number` | No | Maximum documents this connector imports |
+
+<AccordionGroup>
+<Accordion title="selection full type">
+
+```text
+{
+  repos?: string[],
+  labels?: string[],
+  files?: string[],
+  folders?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `provider` | `string \| null` | No | External source |
+| `authorization` | `object \| null` | No | Present while pending, when the caller can create connectors in this namespace |
+| `namespace` | `string \| null \| null` | No | Namespace the connector syncs into. Connectors created without one report sm_project_default. |
+| `account` | `string \| null \| null` | No | Account on the provider side, usually an email |
+| `capabilities` | `object \| null` | No | — |
+| `config` | `Record<string, string \| number \| boolean> \| null \| null` | No | Non-secret setup, such as the S3 bucket, crawler start URL or Notion workspace. Credentials are never returned. |
+| `selection` | `object \| null` | No | What syncs, grouped by kind (repos, labels, files or folders), each a list of &#123; id, name &#125;. Null for connectors that sync everything. |
+| `documentLimit` | `number \| null` | No | — |
+| `documentCount` | `number \| null` | No | — |
+| `latestRun` | `object \| null` | No | The most recent sync run, which may still be running or may have failed |
+| `system` | `object \| null` | No | Lifecycle status and timestamps maintained by Supermemory |
+| `syncs` | `object[] \| null` | No | Present when include=syncs |
+| `picker` | `object \| null` | No | Present when include=picker. Null for connectors that sync everything. |
+
+<AccordionGroup>
+<Accordion title="authorization full type">
+
+```text
+{
+  url?: string | null,
+  expiresAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="capabilities full type">
+
+```text
+{
+  selectable?: boolean | null,
+  webhooks?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="selection full type">
+
+```text
+Record<string, {
+  id?: string | null,
+  name?: string | null
+}[]> | null | null
+```
+</Accordion>
+
+<Accordion title="latestRun full type">
+
+```text
+{
+  errorCode?: string | null | null,
+  error?: string | null | null,
+  system?: {
+    status?: string | null,
+    startedAt?: string | null,
+    completedAt?: string | null | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="system full type">
+
+```text
+{
+  status?: string | null,
+  createdAt?: string | null,
+  lastSuccessfulSyncAt?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="syncs full type">
+
+```text
+{
+  errorCode?: string | null | null,
+  error?: string | null | null,
+  system?: {
+    status?: string | null,
+    startedAt?: string | null,
+    completedAt?: string | null | null
+  } | null,
+  id?: string | null,
+  trigger?: string | null,
+  itemsProcessed?: number | null,
+  itemsFailed?: number | null,
+  failures?: {
+    documentId?: string | null,
+    title?: string | null | null,
+    errorCode?: string | null,
+    errorMessage?: string | null,
+    failedAt?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="picker full type">
+
+```text
+{
+  url?: string | null,
+  expiresAt?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,131 @@
+---
+title: "Checkout.com API: Compliance Requests"
+sidebarTitle: "Compliance Requests"
+description: "Checkout.com API reference for Compliance Requests: 2 `checkoutcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Checkout.com API reference](/plugins/checkoutcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`complianceRequests.get`
+
+Retrieve an existing compliance request by payment ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkoutcom.api.complianceRequests.get({ payment_id: 'pay_mbabizu24mvu3mela5njyhpit4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_id` | `string` | Yes | The compliance request's payment ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_id` | `string \| null \| null` | No | The compliance request's payment ID. |
+| `client_id` | `string \| null \| null` | No | The compliance request's client ID. |
+| `entity_id` | `string \| null \| null` | No | The compliance request's entity ID. |
+| `segment_id` | `string \| null \| null` | No | The compliance request's segment ID. |
+| `amount` | `string \| null \| null` | No | The payment's transaction amount. |
+| `currency` | `string \| null \| null` | No | The payment's transaction currency, as a three-letter ISO currency code. |
+| `recipient_name` | `string \| null \| null` | No | The payment's recipient's name. |
+| `requested_on` | `string \| null \| null` | No | The date and time when the compliance request was initiated. |
+| `status` | `string \| null \| null` | No | The compliance request's status. |
+| `fields` | `object \| null` | No | Groups the requested fields by party (sender/recipient). |
+| `transaction_reference` | `string \| null \| null` | No | The payment's transaction reference. |
+| `sender_reference` | `string \| null \| null` | No | The payment sender's reference. |
+| `last_updated` | `string \| null \| null` | No | The date and time when the compliance request was last updated. |
+| `sender_name` | `string \| null \| null` | No | The payment sender's name. |
+| `payment_type` | `string \| null \| null` | No | The payment type. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  sender?: {
+    name?: string | null | null,
+    type?: string | null | null,
+    value?: string | null | null
+  }[] | null | null,
+  recipient?: {
+    name?: string | null | null,
+    type?: string | null | null,
+    value?: string | null | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## respond
+
+`complianceRequests.respond`
+
+Submit a response to a compliance request.
+
+**Risk:** `write`
+
+```ts
+await corsair.checkoutcom.api.complianceRequests.respond({
+	payment_id: 'pay_mbabizu24mvu3mela5njyhpit4',
+	fields: {
+		sender: [{ name: 'date_of_birth', value: '1985-05-15', not_available: false }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_id` | `string` | Yes | The compliance request's payment ID. |
+| `fields` | `object` | Yes | Groups the responded fields by party (sender/recipient). |
+| `comments` | `string \| null` | No | Optional free-text comment provided with the response. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  sender?: {
+    name: string | null,
+    value: any | null,
+    not_available: boolean
+  }[] | null,
+  recipient?: {
+    name: string | null,
+    value: any | null,
+    not_available: boolean
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Checkout.com accepted the call; it answered with no body. |
+
+
+
+---
+

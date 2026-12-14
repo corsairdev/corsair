@@ -1,0 +1,2741 @@
+---
+title: "Microsoft Fabric API: Lakehouses"
+sidebarTitle: "Lakehouses"
+description: "Microsoft Fabric API reference for Lakehouses: 24 `microsoftfabric.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`lakehouses.create`
+
+Creates a lakehouse in the specified workspace. To create lakehouse with a public definition, refer to Lakehouse definition article.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.lakehouses.create({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', displayName: 'Lakehouse_1', description: 'A lakehouse description' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `displayName` | `string` | Yes | The lakehouse display name. The display name must follow naming rules according to item type. |
+| `description` | `string` | No | The lakehouse description. Maximum length is 256 characters. |
+| `folderId` | `string` | No | The folder ID. If not specified or null, the lakehouse is created with the workspace as its folder. |
+| `creationPayload` | `object` | No | **(Preview)** Lakehouse item payload. This property is currently required due to the schema enabled lakehouse being in preview. It might become redundant upon General Availability (GA). |
+| `definition` | `object` | No | Lakehouse public definition object. Refer to this article for more details on the structure of the Lakehouse definition. |
+| `sensitivityLabelSettings` | `object` | No | The sensitivity label settings. |
+
+<AccordionGroup>
+<Accordion title="creationPayload full type">
+
+```text
+{
+  enableSchemas: boolean
+}
+```
+</Accordion>
+
+<Accordion title="definition full type">
+
+```text
+{
+  format?: string,
+  parts: {
+    path?: string,
+    payload?: string,
+    payloadType?: InlineBase64
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="sensitivityLabelSettings full type">
+
+```text
+{
+  labelId: string,
+  sensitivityLabelApplyStrategy?: ApplyOrFail | Ignore
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null,
+  properties?: {
+    oneLakeTablesPath?: string | null,
+    oneLakeFilesPath?: string | null,
+    sqlEndpointProperties?: {
+      id?: string | null,
+      connectionString?: string | null,
+      provisioningStatus?: string | null
+    } | null,
+    defaultSchema?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createMlvExecutionDefinition
+
+`lakehouses.createMlvExecutionDefinition`
+
+Creates a materialized lake views execution definition.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.lakehouses.createMlvExecutionDefinition({
+	workspaceId: 'a0a0a0a0-bbbb-cccc-dddd-e1e1e1e1e1e1',
+	lakehouseId: 'dddddddd-9999-0000-1111-eeeeeeeeeeee',
+	displayName: 'Gold Chain – Sales',
+	description: 'Weekly report on Gold chain',
+	settings: {
+		environment: { referenceType: 'ById', itemId: 'aaaaaaaa-1111-2222-3333-bbbbbbbbbbbb', workspaceId: '11111111-2222-3333-4444-555555555555' },
+		refreshMode: 'Optimal',
+	},
+	currentLakehouseExecutionContext: {
+		mode: 'Selected',
+		selectedMlvs: ['schema.mlvName1'],
+	},
+	extendedLineageExecutionContext: {
+		mode: 'Selected',
+		selectedLakehouses: [{ referenceType: 'ById', itemId: 'cccccccc-4444-5555-6666-dddddddddddd', workspaceId: '11111111-2222-3333-4444-555555555555' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `lakehouseId` | `string` | Yes | The lakehouse ID. |
+| `displayName` | `string` | Yes | The materialized lake views execution definition display name. |
+| `description` | `string` | No | A short description of the materialized lake views execution definition. |
+| `settings` | `object` | No | The materialized lake views execution definition settings. |
+| `currentLakehouseExecutionContext` | `object` | Yes | The current lakehouse execution context for a materialized lake views execution definition. |
+| `extendedLineageExecutionContext` | `object` | No | The extended lineage execution context for a materialized lake views execution definition. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  environment?: {
+    referenceType: (ById | ByVariable)& ById,
+    itemId: string,
+    workspaceId: string
+  },
+  refreshMode?: Optimal | Full
+}
+```
+</Accordion>
+
+<Accordion title="currentLakehouseExecutionContext full type">
+
+```text
+{
+  mode: (All | Selected)& All
+} | {
+  mode: (All | Selected)& Selected,
+  selectedMlvs: string[]
+}
+```
+</Accordion>
+
+<Accordion title="extendedLineageExecutionContext full type">
+
+```text
+{
+  mode: (All | Selected)& All
+} | {
+  mode: (All | Selected)& Selected,
+  selectedLakehouses: {
+    referenceType: (ById | ByVariable)& ById,
+    itemId: string,
+    workspaceId: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  settings?: {
+    environment?: {
+      referenceType?: string & string | null,
+      itemId?: string | null,
+      workspaceId?: string | null
+    } | {
+      referenceType?: string & string | null,
+      variableReference?: string | null
+    } | null,
+    refreshMode?: string | null
+  } | null,
+  currentLakehouseExecutionContext?: {
+    mode?: string & string | null
+  } | {
+    mode?: string & string | null,
+    selectedMlvs?: string[] | null
+  } | null,
+  extendedLineageExecutionContext?: {
+    mode?: string & string | null
+  } | {
+    mode?: string & string | null,
+    selectedLakehouses?: (
+      {
+        referenceType?: string & string | null,
+        itemId?: string | null,
+        workspaceId?: string | null
+      } | {
+        referenceType?: string & string | null,
+        variableReference?: string | null
+      }
+    )[] | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createRefreshMaterializedLakeViewsSchedule
+
+`lakehouses.createRefreshMaterializedLakeViewsSchedule`
+
+Create a new Refresh MaterializedLakeViews schedule for a lakehouse.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.lakehouses.createRefreshMaterializedLakeViewsSchedule({
+	workspaceId: 'a0a0a0a0-bbbb-cccc-dddd-e1e1e1e1e1e1',
+	lakehouseId: 'dddddddd-9999-0000-1111-eeeeeeeeeeee',
+	enabled: true,
+	configuration: {
+		startDateTime: '2025-04-28T00:00:00',
+		endDateTime: '2025-04-30T23:59:00',
+		localTimeZoneId: 'Central Standard Time',
+		type: 'Cron',
+		interval: 10,
+	},
+	executionData: { mlvExecutionDefinitionId: 'eeeeeeee-4444-5555-6666-ffffffffffff' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `lakehouseId` | `string` | Yes | The lakehouse ID. |
+| `enabled` | `boolean` | Yes | Whether this schedule is enabled. True - Enabled, False - Disabled. |
+| `configuration` | `object` | Yes | Item schedule plan detail settings. |
+| `executionData` | `object` | No | The execution data for the refresh materialized lake views. |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  type: (Cron | Daily | Weekly | Monthly)& Cron,
+  startDateTime: string,
+  endDateTime: string,
+  localTimeZoneId: string,
+  interval: number
+} | {
+  type: (Cron | Daily | Weekly | Monthly)& Daily,
+  startDateTime: string,
+  endDateTime: string,
+  localTimeZoneId: string,
+  times: string[]
+} | {
+  type: (Cron | Daily | Weekly | Monthly)& Weekly,
+  startDateTime: string,
+  endDateTime: string,
+  localTimeZoneId: string,
+  times: string[],
+  weekdays: (Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday)[]
+} | {
+  type: (Cron | Daily | Weekly | Monthly)& Monthly,
+  startDateTime: string,
+  endDateTime: string,
+  localTimeZoneId: string,
+  recurrence: number,
+  occurrence: {
+    occurrenceType: (DayOfMonth | OrdinalWeekday)& DayOfMonth,
+    dayOfMonth: number
+  } | {
+    occurrenceType: (DayOfMonth | OrdinalWeekday)& OrdinalWeekday,
+    weekIndex: First | Second | Third | Fourth | Fifth,
+    weekday: Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday
+  },
+  times: string[]
+}
+```
+</Accordion>
+
+<Accordion title="executionData full type">
+
+```text
+{
+  mlvExecutionDefinitionId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  enabled?: boolean | null,
+  createdDateTime?: string | null,
+  configuration?: {
+    type?: string & string | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null,
+    localTimeZoneId?: string | null,
+    interval?: number | null
+  } | {
+    type?: string & string | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null,
+    localTimeZoneId?: string | null,
+    times?: string[] | null
+  } | {
+    type?: string & string | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null,
+    localTimeZoneId?: string | null,
+    times?: string[] | null,
+    weekdays?: string[] | null
+  } | {
+    type?: string & string | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null,
+    localTimeZoneId?: string | null,
+    recurrence?: number | null,
+    occurrence?: {
+      occurrenceType?: string & string | null,
+      dayOfMonth?: number | null
+    } | {
+      occurrenceType?: string & string | null,
+      weekIndex?: string | null,
+      weekday?: string | null
+    } | null,
+    times?: string[] | null
+  } | null,
+  owner?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  executionData?: {
+    mlvExecutionDefinitionId?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`lakehouses.delete`
+
+Deletes the specified lakehouse.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.lakehouses.delete({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', lakehouseId: '5b218778-e7a5-4d73-8187-f10824047715' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `lakehouseId` | `string` | Yes | The lakehouse ID. |
+| `hardDelete` | `boolean` | No | Specifies whether to perform a hard delete. When set to `true`, the item is permanently deleted and cannot be recovered. When set to `false` or not specified, the item is soft-deleted if the item type supports it. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteMlvExecutionDefinition
+
+`lakehouses.deleteMlvExecutionDefinition`
+
+Deletes the specified materialized lake views execution definition.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.lakehouses.deleteMlvExecutionDefinition({ workspaceId: 'a0a0a0a0-bbbb-cccc-dddd-e1e1e1e1e1e1', lakehouseId: 'dddddddd-9999-0000-1111-eeeeeeeeeeee', mlvExecutionDefinitionId: 'bbbbbbbb-1111-2222-3333-cccccccccccc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `lakehouseId` | `string` | Yes | The lakehouse ID. |
+| `mlvExecutionDefinitionId` | `string` | Yes | The materialized lake views execution definition ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteRefreshMaterializedLakeViewsSchedule
+
+`lakehouses.deleteRefreshMaterializedLakeViewsSchedule`
+
+Delete an existing Refresh MaterializedLakeViews schedule for a lakehouse.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.lakehouses.deleteRefreshMaterializedLakeViewsSchedule({ workspaceId: 'a0a0a0a0-bbbb-cccc-dddd-e1e1e1e1e1e1', lakehouseId: 'dddddddd-9999-0000-1111-eeeeeeeeeeee', scheduleId: 'bbbbbbbb-1111-2222-3333-cccccccccccc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `lakehouseId` | `string` | Yes | The lakehouse ID. |
+| `scheduleId` | `string` | Yes | The lakehouse schedule ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`lakehouses.get`
+
+Returns properties of the specified lakehouse.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.lakehouses.get({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', lakehouseId: '5b218778-e7a5-4d73-8187-f10824047715' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `lakehouseId` | `string` | Yes | The lakehouse ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null,
+  properties?: {
+    oneLakeTablesPath?: string | null,
+    oneLakeFilesPath?: string | null,
+    sqlEndpointProperties?: {
+      id?: string | null,
+      connectionString?: string | null,
+      provisioningStatus?: string | null
+    } | null,
+    defaultSchema?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getDefinition
+
+`lakehouses.getDefinition`
+
+Returns the specified lakehouse public definition. When you get a lakehouse's public definition, the sensitivity label is not a part of the definition.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.lakehouses.getDefinition({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', lakehouseId: '5b218778-e7a5-4d73-8187-f10824047715' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `lakehouseId` | `string` | Yes | The lakehouse ID. |
+| `format` | `string` | No | The format of the lakehouse public definition. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  definition?: {
+    format?: string | null,
+    parts?: {
+      path?: string | null,
+      payload?: string | null,
+      payloadType?: string | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getLivySession
+
+`lakehouses.getLivySession`
+
+Returns properties of the specified livy session.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.lakehouses.getLivySession({ workspaceId: 'f8113ba8-dd81-443e-811a-b385340f3f05', lakehouseId: '8cee7699-2e81-4121-9a53-cc9025046193', livyId: '9611f500-bf44-42e0-a0de-78dacb374398' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace identifier. |
+| `lakehouseId` | `string` | Yes | The lakehouse ID. |
+| `livyId` | `string` | Yes | The session identifier. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  sparkApplicationId?: string | null,
+  state?: string | null,
+  livyId?: string | null,
+  origin?: string | null,
+  attemptNumber?: number | null,
+  maxNumberOfAttempts?: number | null,
+  livyName?: string | null,
+  submitter?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  item?: {
+    referenceType?: string & string | null,
+    itemId?: string | null,
+    workspaceId?: string | null
+  } | null,
+  itemType?: string | null,
+  itemName?: string | null,
+  jobType?: string | null,
+  submittedDateTime?: string | null,
+  startDateTime?: string | null,
+  endDateTime?: string | null,
+  queuedDuration?: {
+    value?: number | null,
+    timeUnit?: string | null
+  } | null,
+  runningDuration?: {
+    value?: number | null,
+    timeUnit?: string | null
+  } | null,
+  totalDuration?: {
+    value?: number | null,
+    timeUnit?: string | null
+  } | null,
+  jobInstanceId?: string | null,
+  creatorItem?: {
+    referenceType?: string & string | null,
+    itemId?: string | null,
+    workspaceId?: string | null
+  } | null,
+  isHighConcurrency?: boolean | null,
+  cancellationReason?: string | null,
+  capacityId?: string | null,
+  operationName?: string | null,
+  consumerId?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  runtimeVersion?: string | null,
+  livySessionItemResourceUri?: string | null,
+  driverMemory?: number | null,
+  driverCores?: number | null,
+  executorMemory?: number | null,
+  executorCores?: any | null,
+  numExecutors?: number | null,
+  isDynamicAllocationEnabled?: boolean | null,
+  dynamicAllocationMaxExecutors?: number | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getMlvExecutionDefinition
+
+`lakehouses.getMlvExecutionDefinition`
+
+Returns the specified materialized lake views execution definition.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.lakehouses.getMlvExecutionDefinition({ workspaceId: 'a0a0a0a0-bbbb-cccc-dddd-e1e1e1e1e1e1', lakehouseId: 'dddddddd-9999-0000-1111-eeeeeeeeeeee', mlvExecutionDefinitionId: 'bbbbbbbb-1111-2222-3333-cccccccccccc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `lakehouseId` | `string` | Yes | The lakehouse ID. |
+| `mlvExecutionDefinitionId` | `string` | Yes | The materialized lake views execution definition ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  settings?: {
+    environment?: {
+      referenceType?: string & string | null,
+      itemId?: string | null,
+      workspaceId?: string | null
+    } | {
+      referenceType?: string & string | null,
+      variableReference?: string | null
+    } | null,
+    refreshMode?: string | null
+  } | null,
+  currentLakehouseExecutionContext?: {
+    mode?: string & string | null
+  } | {
+    mode?: string & string | null,
+    selectedMlvs?: string[] | null
+  } | null,
+  extendedLineageExecutionContext?: {
+    mode?: string & string | null
+  } | {
+    mode?: string & string | null,
+    selectedLakehouses?: (
+      {
+        referenceType?: string & string | null,
+        itemId?: string | null,
+        workspaceId?: string | null
+      } | {
+        referenceType?: string & string | null,
+        variableReference?: string | null
+      }
+    )[] | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`lakehouses.list`
+
+Returns a list of lakehouses from the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.lakehouses.list({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `recursive` | `boolean` | No | Lists items in a folder and its nested folders, or just a folder only. True - All items in the folder and its nested folders are listed, False - Only items in the folder are listed. The default value is true. |
+| `rootFolderId` | `string` | No | This parameter allows users to filter items based on a specific root folder. If not provided, the workspace is used as the root folder. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    id?: string | null,
+    logicalId?: string | null,
+    displayName?: string | null,
+    description?: string | null,
+    type?: string | null,
+    workspaceId?: string | null,
+    folderId?: string | null,
+    tags?: {
+      id?: string | null,
+      displayName?: string | null
+    }[] | null,
+    defaultIdentity?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          userDetails?: {
+            userPrincipalName?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalDetails?: {
+            aadAppId?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          groupDetails?: {
+            groupType?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalProfileDetails?: {
+            parentPrincipal?: (recursive) | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null
+        } | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null,
+    sensitivityLabel?: {
+      id?: string | null
+    } | null,
+    properties?: {
+      oneLakeTablesPath?: string | null,
+      oneLakeFilesPath?: string | null,
+      sqlEndpointProperties?: {
+        id?: string | null,
+        connectionString?: string | null,
+        provisioningStatus?: string | null
+      } | null,
+      defaultSchema?: string | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listLivySessions
+
+`lakehouses.listLivySessions`
+
+Returns a list of livy sessions from the specified item identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.lakehouses.listLivySessions({ workspaceId: 'f8113ba8-dd81-443e-811a-b385340f3f05', lakehouseId: '8cee7699-2e81-4121-9a53-cc9025046193' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace identifier. |
+| `lakehouseId` | `string` | Yes | The lakehouse ID. |
+| `continuationToken` | `string` | No | Token to retrieve the next page of results, if available. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    sparkApplicationId?: string | null,
+    state?: string | null,
+    livyId?: string | null,
+    origin?: string | null,
+    attemptNumber?: number | null,
+    maxNumberOfAttempts?: number | null,
+    livyName?: string | null,
+    submitter?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          userDetails?: {
+            userPrincipalName?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalDetails?: {
+            aadAppId?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          groupDetails?: {
+            groupType?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalProfileDetails?: {
+            parentPrincipal?: (recursive) | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null
+        } | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null,
+    item?: {
+      referenceType?: string & string | null,
+      itemId?: string | null,
+      workspaceId?: string | null
+    } | null,
+    itemType?: string | null,
+    itemName?: string | null,
+    jobType?: string | null,
+    submittedDateTime?: string | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null,
+    queuedDuration?: {
+      value?: number | null,
+      timeUnit?: string | null
+    } | null,
+    runningDuration?: {
+      value?: number | null,
+      timeUnit?: string | null
+    } | null,
+    totalDuration?: {
+      value?: number | null,
+      timeUnit?: string | null
+    } | null,
+    jobInstanceId?: string | null,
+    creatorItem?: {
+      referenceType?: string & string | null,
+      itemId?: string | null,
+      workspaceId?: string | null
+    } | null,
+    isHighConcurrency?: boolean | null,
+    cancellationReason?: string | null,
+    capacityId?: string | null,
+    operationName?: string | null,
+    consumerId?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          userDetails?: {
+            userPrincipalName?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalDetails?: {
+            aadAppId?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          groupDetails?: {
+            groupType?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalProfileDetails?: {
+            parentPrincipal?: (recursive) | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null
+        } | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null,
+    runtimeVersion?: string | null,
+    livySessionItemResourceUri?: string | null,
+    driverMemory?: number | null,
+    driverCores?: number | null,
+    executorMemory?: number | null,
+    executorCores?: any | null,
+    numExecutors?: number | null,
+    isDynamicAllocationEnabled?: boolean | null,
+    dynamicAllocationMaxExecutors?: number | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMlvExecutionDefinitions
+
+`lakehouses.listMlvExecutionDefinitions`
+
+Returns a list of materialized lake views execution definitions for a lakehouse.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.lakehouses.listMlvExecutionDefinitions({ workspaceId: 'a0a0a0a0-bbbb-cccc-dddd-e1e1e1e1e1e1', lakehouseId: 'dddddddd-9999-0000-1111-eeeeeeeeeeee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `lakehouseId` | `string` | Yes | The lakehouse ID. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    id?: string | null,
+    displayName?: string | null,
+    description?: string | null,
+    settings?: {
+      environment?: {
+        referenceType?: string & string | null,
+        itemId?: string | null,
+        workspaceId?: string | null
+      } | {
+        referenceType?: string & string | null,
+        variableReference?: string | null
+      } | null,
+      refreshMode?: string | null
+    } | null,
+    currentLakehouseExecutionContext?: {
+      mode?: string & string | null
+    } | {
+      mode?: string & string | null,
+      selectedMlvs?: string[] | null
+    } | null,
+    extendedLineageExecutionContext?: {
+      mode?: string & string | null
+    } | {
+      mode?: string & string | null,
+      selectedLakehouses?: (
+        {
+          referenceType?: string & string | null,
+          itemId?: string | null,
+          workspaceId?: string | null
+        } | {
+          referenceType?: string & string | null,
+          variableReference?: string | null
+        }
+      )[] | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSemanticViews
+
+`lakehouses.listSemanticViews`
+
+Lists the semantic views in the specified lakehouse (preview). Returns a paginated list of semantic views authored inside the specified lakehouse. Each entry includes the semantic view name used by the publish operation.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.lakehouses.listSemanticViews({ workspaceId: 'b1c2d3e4-f5a6-7b8c-9d0e-1f2a3b4c5d6e', lakehouseId: 'a6b7c8d9-e0f1-2a3b-4c5d-6e7f8a9b0c1d', maxResults: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `lakehouseId` | `string` | Yes | The lakehouse ID. |
+| `maxResults` | `number` | No | The maximum number of results per page to return. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    name?: string | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTables
+
+`lakehouses.listTables`
+
+Returns a list of lakehouse Tables (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.lakehouses.listTables({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48', lakehouseId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87', maxResults: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `lakehouseId` | `string` | Yes | The lakehouse ID. |
+| `maxResults` | `number` | No | The maximum number of results per page to return. |
+| `continuationToken` | `string` | No | Token to retrieve the next page of results, if available. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  data?: {
+    type?: string | null,
+    name?: string | null,
+    location?: string | null,
+    format?: string | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## loadSchemaTable
+
+`lakehouses.loadSchemaTable`
+
+Starts a load table operation for a table within a schema enabled lakehouse and returns the operation status URL in the response location header (preview).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.lakehouses.loadSchemaTable({
+	workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48',
+	lakehouseId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87',
+	schemaName: 'example',
+	tableName: 'abc123',
+	relativePath: 'Files/abc/abc123.csv',
+	pathType: 'File',
+	mode: 'Overwrite',
+	recursive: false,
+	formatOptions: { format: 'Csv', header: true, delimiter: ',' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `lakehouseId` | `string` | Yes | The lakehouse item ID. |
+| `schemaName` | `string` | Yes | The schema name. |
+| `tableName` | `string` | Yes | The table name. |
+| `relativePath` | `string` | Yes | The relative path of the data file or folder. |
+| `pathType` | `File \| Folder` | Yes | The type of `relativePath`, either file or folder. Additional `PathType` types may be added over time. File: load table from file; Folder: load table from folder. |
+| `fileExtension` | `string` | No | The file extension of the data file. |
+| `mode` | `Overwrite \| Append` | No | The load table operation mode, overwrite or append. Additional mode types may be added over time. Overwrite: load table in overwrite mode; Append: load table in append mode. |
+| `recursive` | `boolean` | No | Indicates whether to search data files recursively or not, when loading a table from a folder. |
+| `formatOptions` | `object` | No | Abstract type of data file format options. |
+
+<AccordionGroup>
+<Accordion title="formatOptions full type">
+
+```text
+{
+  format: (Csv | Parquet)& Csv,
+  header?: boolean,
+  delimiter?: string
+} | {
+  format: (Csv | Parquet)& Parquet
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## loadTable
+
+`lakehouses.loadTable`
+
+Starts a load table operation and returns the operation status URL in the response location header (preview).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.lakehouses.loadTable({
+	workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48',
+	lakehouseId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87',
+	tableName: 'abc123',
+	relativePath: 'Files/abc/abc123.csv',
+	pathType: 'File',
+	mode: 'Overwrite',
+	recursive: false,
+	formatOptions: { format: 'Csv', header: true, delimiter: ',' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `lakehouseId` | `string` | Yes | The lakehouse item ID. |
+| `tableName` | `string` | Yes | The table name. |
+| `relativePath` | `string` | Yes | The relative path of the data file or folder. |
+| `pathType` | `File \| Folder` | Yes | The type of `relativePath`, either file or folder. Additional `PathType` types may be added over time. File: load table from file; Folder: load table from folder. |
+| `fileExtension` | `string` | No | The file extension of the data file. |
+| `mode` | `Overwrite \| Append` | No | The load table operation mode, overwrite or append. Additional mode types may be added over time. Overwrite: load table in overwrite mode; Append: load table in append mode. |
+| `recursive` | `boolean` | No | Indicates whether to search data files recursively or not, when loading a table from a folder. |
+| `formatOptions` | `object` | No | Abstract type of data file format options. |
+
+<AccordionGroup>
+<Accordion title="formatOptions full type">
+
+```text
+{
+  format: (Csv | Parquet)& Csv,
+  header?: boolean,
+  delimiter?: string
+} | {
+  format: (Csv | Parquet)& Parquet
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## publishSemanticViews
+
+`lakehouses.publishSemanticViews`
+
+Publishes the specified semantic view in the specified lakehouse (preview). Compiles the named semantic view authored inside the specified lakehouse into a governed, read-only Direct Lake semantic model. The authored semantic view remains the source of truth, and republishing the same view updates the same derived semantic model without creating duplicates.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.lakehouses.publishSemanticViews({ workspaceId: 'b1c2d3e4-f5a6-7b8c-9d0e-1f2a3b4c5d6e', lakehouseId: 'a6b7c8d9-e0f1-2a3b-4c5d-6e7f8a9b0c1d', semanticViewName: 'sales_overview' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `lakehouseId` | `string` | Yes | The lakehouse ID. |
+| `semanticViewName` | `string` | Yes | The name of the authored semantic view to publish. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  semanticModel?: {
+    referenceType?: string & string | null,
+    itemId?: string | null,
+    workspaceId?: string | null
+  } | {
+    referenceType?: string & string | null,
+    variableReference?: string | null
+  } | null,
+  warnings?: {
+    code?: string | null,
+    message?: string | null,
+    sourcePath?: string | null,
+    line?: number | null,
+    column?: number | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## runOnDemandRefreshMaterializedLakeViews
+
+`lakehouses.runOnDemandRefreshMaterializedLakeViews`
+
+Run on-demand Refresh MaterializedLakeViews job instance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.lakehouses.runOnDemandRefreshMaterializedLakeViews({ workspaceId: '4b218778-e7a5-4d73-8187-f10824047715', lakehouseId: '431e8d7b-4a95-4c02-8ccd-6faef5ba1bd7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `lakehouseId` | `string` | Yes | The lakehouse ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## runOnDemandTableMaintenance
+
+`lakehouses.runOnDemandTableMaintenance`
+
+Run on-demand table maintenance job instance (preview).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.lakehouses.runOnDemandTableMaintenance({
+	workspaceId: '4b218778-e7a5-4d73-8187-f10824047715',
+	lakehouseId: '431e8d7b-4a95-4c02-8ccd-6faef5ba1bd7',
+	executionData: {
+		tableName: 'table1',
+		optimizeSettings: {
+			vOrder: true,
+			zOrderBy: ['tipAmount'],
+		},
+		vacuumSettings: { retentionPeriod: '7:01:00:00' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `lakehouseId` | `string` | Yes | The Lakehouse item ID. |
+| `executionData` | `object` | Yes | Run on demand lakehouse table maintenance instance payload |
+
+<AccordionGroup>
+<Accordion title="executionData full type">
+
+```text
+{
+  tableName: string,
+  schemaName?: string,
+  optimizeSettings?: {
+    zOrderBy?: string[],
+    vOrder?: boolean
+  },
+  vacuumSettings?: {
+    retentionPeriod?: string
+  },
+  purgeDeletionVectors?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`lakehouses.update`
+
+Updates the properties of the specified lakehouse.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.lakehouses.update({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	lakehouseId: '5b218778-e7a5-4d73-8187-f10824047715',
+	displayName: 'Lakehouse_New_Name',
+	description: 'A new description for lakehouse.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `lakehouseId` | `string` | Yes | The lakehouse ID. |
+| `displayName` | `string` | No | The lakehouse display name. The display name must follow naming rules according to item type. |
+| `description` | `string` | No | The lakehouse description. Maximum length is 256 characters. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null,
+  properties?: {
+    oneLakeTablesPath?: string | null,
+    oneLakeFilesPath?: string | null,
+    sqlEndpointProperties?: {
+      id?: string | null,
+      connectionString?: string | null,
+      provisioningStatus?: string | null
+    } | null,
+    defaultSchema?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateDefinition
+
+`lakehouses.updateDefinition`
+
+Overrides the definition for the specified lakehouse. Updating the lakehouse's definition does not affect its sensitivity label.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.lakehouses.updateDefinition({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	lakehouseId: '5b218778-e7a5-4d73-8187-f10824047715',
+	updateMetadata: true,
+	definition: {
+		format: 'LakehouseDefinitionV1',
+		parts: [{ path: 'lakehouse.metadata.json', payload: 'eyJkZWZhdWx0U2NoZW1hIjoiZGJvIn0=', payloadType: 'InlineBase64' }, { path: 'shortcuts.metadata.json', payload: 'WwogIHsKICAgICJuYW1lIjogIk55Y1RheGkiLAogICAgInBhdGgiOiAiL1RhYmxlcyIsCiAgICAidGFyZ2V0IjogewogICAgICAidHlwZSI6ICJPbmVMYWtlIiwKICAgICAgIm9uZUxha2UiOiB7CiAgICAgICAgInBhdGgiOiAiRmlsZXMvTnljVGF4aSIsCiAgICAgICAgIml0ZW1JZCI6ICIxNzBjYzY3Ni1hYzFhLTkwNmUtNDE5Mi0zZGJlZGM1MmYwMWUiLAogICAgICAgICJ3b3Jrc3BhY2VJZCI6ICJjZmFmYmViMS04MDM3LTRkMGMtODk2ZS1hNDZmYjI3ZmYyMjkiLAogICAgICAgICJhcnRpZmFjdFR5cGUiOiAiTGFrZWhvdXNlIgogICAgICB9CiAgICB9CiAgfQpd', payloadType: 'InlineBase64' }, { path: 'data-access-roles.json', payload: 'Ww0KICAgICAgICAgICAgICB7DQogICAgICAgICAgICAgICAgIm5hbWUiOiAiZGltZW5zaW9ucnVsZXJlbmFtZSIsDQogICAgICAgICAgICAgICAgImtpbmQiOiAiUG9saWN5IiwNCiAgICAgICAgICAgICAgICAiZGVjaXNpb25SdWxlcyI6IFsNCiAgICAgICAgICAgICAgICAgIHsNCiAgICAgICAgICAgICAgICAgICAgImVmZmVjdCI6ICJQZXJtaXQiLA0KICAgICAgICAgICAgICAgICAgICAicGVybWlzc2lvbiI6IFsNCiAgICAgICAgICAgICAgICAgICAgICB7DQogICAgICAgICAgICAgICAgICAgICAgICAiYXR0cmlidXRlTmFtZSI6ICJQYXRoIiwNCiAgICAgICAgICAgICAgICAgICAgICAgICJhdHRyaWJ1dGVWYWx1ZUluY2x1ZGVkSW4iOiBbDQogICAgICAgICAgICAgICAgICAgICAgICAgICIvVGFibGVzL2Riby9kaW1lbnNpb25fY2l0eSIsDQogICAgICAgICAgICAgICAgICAgICAgICAgICIvVGFibGVzL2Riby9kaW1lbnNpb25fY3VzdG9tZXIiLA0KICAgICAgICAgICAgICAgICAgICAgICAgICAiL1RhYmxlcy9kYm8vZGltZW5zaW9uX2RhdGUiLA0KICAgICAgICAgICAgICAgICAgICAgICAgICAiL1RhYmxlcy9kYm8vZGltZW5zaW9uX2VtcGxveWVlIiwNCiAgICAgICAgICAgICAgICAgICAgICAgICAgIi9UYWJsZXMvZGJvL2RpbWVuc2lvbl9zdG9ja19pdGVtIiwNCiAgICAgICAgICAgICAgICAgICAgICAgICAgIi9UYWJsZXMvYnJvbnplIg0KICAgICAgICAgICAgICAgICAgICAgICAgXQ0KICAgICAgICAgICAgICAgICAgICAgIH0sDQogICAgICAgICAgICAgICAgICAgICAgew0KICAgICAgICAgICAgICAgICAgICAgICAgImF0dHJpYnV0ZU5hbWUiOiAiQWN0aW9uIiwNCiAgICAgICAgICAgICAgICAgICAgICAgICJhdHRyaWJ1dGVWYWx1ZUluY2x1ZGVkSW4iOiBbDQogICAgICAgICAgICAgICAgICAgICAgICAgICJSZWFkIg0KICAgICAgICAgICAgICAgICAgICAgICAgXQ0KICAgICAgICAgICAgICAgICAgICAgIH0NCiAgICAgICAgICAgICAgICAgICAgXSwNCiAgICAgICAgICAgICAgICAgICAgImNvbnN0cmFpbnRzIjoge30NCiAgICAgICAgICAgICAgICAgIH0NCiAgICAgICAgICAgICAgICBdLA0KICAgICAgICAgICAgICAgICJtZW1iZXJzIjogew0KICAgICAgICAgICAgICAgICAgImZhYnJpY0l0ZW1NZW1iZXJzIjogW10sDQogICAgICAgICAgICAgICAgICAgICJtaWNyb3NvZnRFbnRyYU1lbWJlcnMiOiBbDQogICAgICAgICAgICAgICAgICAgIHsNCiAgICAgICAgICAgICAgICAgICAgICAidGVuYW50SWQiOiAiMWU4NTAwMGUtZWUzNS00MTEyLWJkNDYtMmYwMGIzZDk0MTU0IiwNCiAgICAgICAgICAgICAgICAgICAgICAib2JqZWN0SWQiOiAiNWYzZWZkMzctYTZkMi00MzJmLTk5ZmEtNmFkYzI4NDhhNDBhIg0KICAgICAgICAgICAgICAgICAgICB9DQogICAgICAgICAgICAgICAgICBdDQogICAgICAgICAgICAgICAgfQ0KICAgICAgICAgICAgICB9LA0KICAgICAgICAgICAgICB7DQogICAgICAgICAgICAgICAgIm5hbWUiOiAiRGVmYXVsdFJlYWRlciIsDQogICAgICAgICAgICAgICAgImtpbmQiOiAiUG9saWN5IiwNCiAgICAgICAgICAgICAgICAiZGVjaXNpb25SdWxlcyI6IFsNCiAgICAgICAgICAgICAgICAgIHsNCiAgICAgICAgICAgICAgICAgICAgImVmZmVjdCI6ICJQZXJtaXQiLA0KICAgICAgICAgICAgICAgICAgICAicGVybWlzc2lvbiI6IFsNCiAgICAgICAgICAgICAgICAgICAgICB7DQogICAgICAgICAgICAgICAgICAgICAgICAiYXR0cmlidXRlTmFtZSI6ICJBY3Rpb24iLA0KICAgICAgICAgICAgICAgICAgICAgICAgImF0dHJpYnV0ZVZhbHVlSW5jbHVkZWRJbiI6IFsNCiAgICAgICAgICAgICAgICAgICAgICAgICAgIlJlYWQiDQogICAgICAgICAgICAgICAgICAgICAgICBdDQogICAgICAgICAgICAgICAgICAgICAgfSwNCiAgICAgICAgICAgICAgICAgICAgICB7DQogICAgICAgICAgICAgICAgICAgICAgICAiYXR0cmlidXRlTmFtZSI6ICJQYXRoIiwNCiAgICAgICAgICAgICAgICAgICAgICAgICJhdHRyaWJ1dGVWYWx1ZUluY2x1ZGVkSW4iOiBbDQogICAgICAgICAgICAgICAgICAgICAgICAgICIqIg0KICAgICAgICAgICAgICAgICAgICAgICAgXQ0KICAgICAgICAgICAgICAgICAgICAgIH0NCiAgICAgICAgICAgICAgICAgICAgXQ0KICAgICAgICAgICAgICAgICAgfQ0KICAgICAgICAgICAgICAgIF0sDQogICAgICAgICAgICAgICAgIm1lbWJlcnMiOiB7DQogICAgICAgICAgICAgICAgICAiZmFicmljSXRlbU1lbWJlcnMiOiBbDQogICAgICAgICAgICAgICAgICAgIHsNCiAgICAgICAgICAgICAgICAgICAgICAiaXRlbUFjY2VzcyI6IFsNCiAgICAgICAgICAgICAgICAgICAgICAgICJSZWFkQWxsIg0KICAgICAgICAgICAgICAgICAgICAgIF0sDQogICAgICAgICAgICAgICAgICAgICAgInNvdXJjZVBhdGgiOiAiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAwLzAwMDAwMDAwLTAwMDAtMDAwMC0wMDAwLTAwMDAwMDAwMDAwMCINCiAgICAgICAgICAgICAgICAgICAgfQ0KICAgICAgICAgICAgICAgICAgXQ0KICAgICAgICAgICAgICAgIH0NCiAgICAgICAgICAgICAgfQ0KICAgICAgICAgICAgXQ==', payloadType: 'InlineBase64' }, { path: 'alm.settings.json', payload: 'ew0KICAgICAgICAgICJ2ZXJzaW9uIjogIjEuMC4xIiwNCiAgICAgICAgICAib2JqZWN0VHlwZXMiOiBbDQogICAgICAgICAgICB7DQogICAgICAgICAgICAgICJuYW1lIjogIlNob3J0Y3V0cyIsDQogICAgICAgICAgICAgICJzdGF0ZSI6ICJFbmFibGVkIiwNCiAgICAgICAgICAgICAgInN1Yk9iamVjdFR5cGVzIjogWw0KICAgICAgICAgICAgICAgIHsNCiAgICAgICAgICAgICAgICAgICJuYW1lIjogIlNob3J0Y3V0cy5PbmVMYWtlIiwNCiAgICAgICAgICAgICAgICAgICJzdGF0ZSI6ICJFbmFibGVkIg0KICAgICAgICAgICAgICAgIH0sDQogICAgICAgICAgICAgICAgew0KICAgICAgICAgICAgICAgICAgIm5hbWUiOiAiU2hvcnRjdXRzLkFkbHNHZW4yIiwNCiAgICAgICAgICAgICAgICAgICJzdGF0ZSI6ICJFbmFibGVkIg0KICAgICAgICAgICAgICAgIH0sDQogICAgICAgICAgICAgICAgew0KICAgICAgICAgICAgICAgICAgIm5hbWUiOiAiU2hvcnRjdXRzLkRhdGF2ZXJzZSIsDQogICAgICAgICAgICAgICAgICAic3RhdGUiOiAiRW5hYmxlZCINCiAgICAgICAgICAgICAgICB9LA0KICAgICAgICAgICAgICAgIHsNCiAgICAgICAgICAgICAgICAgICJuYW1lIjogIlNob3J0Y3V0cy5BbWF6b25TMyIsDQogICAgICAgICAgICAgICAgICAic3RhdGUiOiAiRW5hYmxlZCINCiAgICAgICAgICAgICAgICB9LA0KICAgICAgICAgICAgICAgIHsNCiAgICAgICAgICAgICAgICAgICJuYW1lIjogIlNob3J0Y3V0cy5TM0NvbXBhdGlibGUiLA0KICAgICAgICAgICAgICAgICAgInN0YXRlIjogIkVuYWJsZWQiDQogICAgICAgICAgICAgICAgfSwNCiAgICAgICAgICAgICAgICB7DQogICAgICAgICAgICAgICAgICAibmFtZSI6ICJTaG9ydGN1dHMuR29vZ2xlQ2xvdWRTdG9yYWdlIiwNCiAgICAgICAgICAgICAgICAgICJzdGF0ZSI6ICJFbmFibGVkIg0KICAgICAgICAgICAgICAgIH0NCiAgICAgICAgICAgICAgXQ0KICAgICAgICAgICAgfSwNCiAgICAgICAgICAgIHsNCiAgICAgICAgICAgICAgIm5hbWUiOiAiRGF0YUFjY2Vzc1JvbGVzIiwNCiAgICAgICAgICAgICAgInN0YXRlIjogIkVuYWJsZWQiDQogICAgICAgICAgICB9DQogICAgICAgICAgXQ0KICAgICAgICB9', payloadType: 'InlineBase64' }, { path: '.platform', payload: 'ewogICIkc2NoZW1hIjogImh0dHBzOi8vZGV2ZWxvcGVyLm1pY3Jvc29mdC5jb20vanNvbi1zY2hlbWFzL2ZhYnJpYy9naXRJbnRlZ3JhdGlvbi9wbGF0Zm9ybVByb3BlcnRpZXMvMi4wLjAvc2NoZW1hLmpzb24iLAogICJtZXRhZGF0YSI6IHsKICAgICJ0eXBlIjogIkxha2Vob3VzZSIsCiAgICAiZGlzcGxheU5hbWUiOiAiTGFrZWhvdXNlX2NyZWF0ZWRfd2l0aF9kZWZpbml0aW9uIiwKICAgICJkZXNjcmlwdGlvbiI6ICJFeGFtcGxlIGxha2Vob3VzZSB3aXRoIGRlZmluaXRpb24iCiAgfSwKICAiY29uZmlnIjogewogICAgInZlcnNpb24iOiAiMi4wIiwKICAgICJsb2dpY2FsSWQiOiAiN2Q2NDE0ZDEtMmM1Ni04OWI2LTQ4NzQtOWM4NDUwMzgxZDJiIgogIH0KfQ==', payloadType: 'InlineBase64' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `lakehouseId` | `string` | Yes | The lakehouse ID. |
+| `updateMetadata` | `boolean` | No | When set to true and the .platform file is provided as part of the definition, the item's metadata is updated using the metadata in the .platform file |
+| `definition` | `object` | Yes | Lakehouse public definition object. Refer to this article for more details on the structure of the Lakehouse definition. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  format?: string,
+  parts: {
+    path?: string,
+    payload?: string,
+    payloadType?: InlineBase64
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null,
+  properties?: {
+    oneLakeTablesPath?: string | null,
+    oneLakeFilesPath?: string | null,
+    sqlEndpointProperties?: {
+      id?: string | null,
+      connectionString?: string | null,
+      provisioningStatus?: string | null
+    } | null,
+    defaultSchema?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateMlvExecutionDefinition
+
+`lakehouses.updateMlvExecutionDefinition`
+
+Updates the specified materialized lake views execution definition. Only the fields provided in the request body are updated; omitted fields retain their existing values.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.lakehouses.updateMlvExecutionDefinition({
+	workspaceId: 'a0a0a0a0-bbbb-cccc-dddd-e1e1e1e1e1e1',
+	lakehouseId: 'dddddddd-9999-0000-1111-eeeeeeeeeeee',
+	mlvExecutionDefinitionId: 'bbbbbbbb-1111-2222-3333-cccccccccccc',
+	displayName: 'Updated Gold Chain – Sales',
+	settings: { refreshMode: 'Full' },
+	currentLakehouseExecutionContext: { mode: 'All' },
+	extendedLineageExecutionContext: {
+		mode: 'Selected',
+		selectedLakehouses: [{ referenceType: 'ById', itemId: 'cccccccc-4444-5555-6666-dddddddddddd', workspaceId: '11111111-2222-3333-4444-555555555555' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `lakehouseId` | `string` | Yes | The lakehouse ID. |
+| `mlvExecutionDefinitionId` | `string` | Yes | The materialized lake views execution definition ID. |
+| `displayName` | `string` | No | The materialized lake views execution definition display name. |
+| `description` | `string` | No | A short description of the materialized lake views execution definition. |
+| `settings` | `object` | No | The materialized lake views execution definition settings. |
+| `currentLakehouseExecutionContext` | `object` | No | The current lakehouse execution context for a materialized lake views execution definition. |
+| `extendedLineageExecutionContext` | `object` | No | The extended lineage execution context for a materialized lake views execution definition. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  environment?: {
+    referenceType: (ById | ByVariable)& ById,
+    itemId: string,
+    workspaceId: string
+  },
+  refreshMode?: Optimal | Full
+}
+```
+</Accordion>
+
+<Accordion title="currentLakehouseExecutionContext full type">
+
+```text
+{
+  mode: (All | Selected)& All
+} | {
+  mode: (All | Selected)& Selected,
+  selectedMlvs: string[]
+}
+```
+</Accordion>
+
+<Accordion title="extendedLineageExecutionContext full type">
+
+```text
+{
+  mode: (All | Selected)& All
+} | {
+  mode: (All | Selected)& Selected,
+  selectedLakehouses: {
+    referenceType: (ById | ByVariable)& ById,
+    itemId: string,
+    workspaceId: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  settings?: {
+    environment?: {
+      referenceType?: string & string | null,
+      itemId?: string | null,
+      workspaceId?: string | null
+    } | {
+      referenceType?: string & string | null,
+      variableReference?: string | null
+    } | null,
+    refreshMode?: string | null
+  } | null,
+  currentLakehouseExecutionContext?: {
+    mode?: string & string | null
+  } | {
+    mode?: string & string | null,
+    selectedMlvs?: string[] | null
+  } | null,
+  extendedLineageExecutionContext?: {
+    mode?: string & string | null
+  } | {
+    mode?: string & string | null,
+    selectedLakehouses?: (
+      {
+        referenceType?: string & string | null,
+        itemId?: string | null,
+        workspaceId?: string | null
+      } | {
+        referenceType?: string & string | null,
+        variableReference?: string | null
+      }
+    )[] | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateRefreshMaterializedLakeViewsSchedule
+
+`lakehouses.updateRefreshMaterializedLakeViewsSchedule`
+
+Update an existing Refresh MaterializedLakeViews schedule for a lakehouse.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.lakehouses.updateRefreshMaterializedLakeViewsSchedule({
+	workspaceId: 'a0a0a0a0-bbbb-cccc-dddd-e1e1e1e1e1e1',
+	lakehouseId: 'dddddddd-9999-0000-1111-eeeeeeeeeeee',
+	scheduleId: 'bbbbbbbb-1111-2222-3333-cccccccccccc',
+	enabled: false,
+	configuration: {
+		startDateTime: '2025-05-01T00:00:00',
+		endDateTime: '2025-05-31T23:59:00',
+		localTimeZoneId: 'Pacific Standard Time',
+		type: 'Cron',
+		interval: 15,
+	},
+	executionData: { mlvExecutionDefinitionId: 'eeeeeeee-4444-5555-6666-ffffffffffff' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `lakehouseId` | `string` | Yes | The lakehouse ID. |
+| `scheduleId` | `string` | Yes | The lakehouse schedule ID. |
+| `enabled` | `boolean` | Yes | Whether this schedule is enabled. True - Enabled, False - Disabled. |
+| `configuration` | `object` | Yes | Item schedule plan detail settings. |
+| `executionData` | `object` | No | The execution data for the refresh materialized lake views. |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  type: (Cron | Daily | Weekly | Monthly)& Cron,
+  startDateTime: string,
+  endDateTime: string,
+  localTimeZoneId: string,
+  interval: number
+} | {
+  type: (Cron | Daily | Weekly | Monthly)& Daily,
+  startDateTime: string,
+  endDateTime: string,
+  localTimeZoneId: string,
+  times: string[]
+} | {
+  type: (Cron | Daily | Weekly | Monthly)& Weekly,
+  startDateTime: string,
+  endDateTime: string,
+  localTimeZoneId: string,
+  times: string[],
+  weekdays: (Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday)[]
+} | {
+  type: (Cron | Daily | Weekly | Monthly)& Monthly,
+  startDateTime: string,
+  endDateTime: string,
+  localTimeZoneId: string,
+  recurrence: number,
+  occurrence: {
+    occurrenceType: (DayOfMonth | OrdinalWeekday)& DayOfMonth,
+    dayOfMonth: number
+  } | {
+    occurrenceType: (DayOfMonth | OrdinalWeekday)& OrdinalWeekday,
+    weekIndex: First | Second | Third | Fourth | Fifth,
+    weekday: Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday
+  },
+  times: string[]
+}
+```
+</Accordion>
+
+<Accordion title="executionData full type">
+
+```text
+{
+  mlvExecutionDefinitionId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  enabled?: boolean | null,
+  createdDateTime?: string | null,
+  configuration?: {
+    type?: string & string | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null,
+    localTimeZoneId?: string | null,
+    interval?: number | null
+  } | {
+    type?: string & string | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null,
+    localTimeZoneId?: string | null,
+    times?: string[] | null
+  } | {
+    type?: string & string | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null,
+    localTimeZoneId?: string | null,
+    times?: string[] | null,
+    weekdays?: string[] | null
+  } | {
+    type?: string & string | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null,
+    localTimeZoneId?: string | null,
+    recurrence?: number | null,
+    occurrence?: {
+      occurrenceType?: string & string | null,
+      dayOfMonth?: number | null
+    } | {
+      occurrenceType?: string & string | null,
+      weekIndex?: string | null,
+      weekday?: string | null
+    } | null,
+    times?: string[] | null
+  } | null,
+  owner?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  executionData?: {
+    mlvExecutionDefinitionId?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

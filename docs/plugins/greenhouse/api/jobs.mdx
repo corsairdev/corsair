@@ -1,0 +1,476 @@
+---
+title: "Greenhouse API: Jobs"
+sidebarTitle: "Jobs"
+description: "Greenhouse API reference for Jobs: 5 `greenhouse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`jobs.create`
+
+Creates a job as a copy of an existing job, usually a template, with `number_of_openings` new openings. The copy takes the template's hiring team, interview plan and job posts. When approvals are enabled, a non-confidential job uses the default approval flow for its department and offices, not the template's. The job stays `draft` if that flow includes an `open_job` approval, and opens at once otherwise. The job's approvals are not requested yet, so request them with `POST /v3/approval_flows/{id}/request_approvals`. Requires harvest:jobs:create.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.jobs.create({ template_job_id: 1, number_of_openings: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_job_id` | `number` | Yes | Id of the job to copy, usually a template from `GET /v3/jobs/search` with `templates=only`. The new job takes its hiring team, interview plan and job posts, but not its approvals. |
+| `number_of_openings` | `number` | Yes | Number of openings to create on the new job. Each opening can be filled by a single hire. The total open openings across the job cannot exceed Greenhouse's internal limit of 200; requests that would exceed it are rejected. |
+| `job_post_name` | `string` | No | Title for every job post copied from the template job. When omitted, the copied posts keep the template's titles. |
+| `notes` | `string` | No | Internal HTML notes about the job, surfaced to the hiring team in the Greenhouse UI. |
+| `job_name` | `string` | No | Internal job title shown to the hiring team. When omitted, the job is named `Copy of` followed by the template job's name. |
+| `department_id` | `number \| null` | No | Id of the department to assign the job to, from `GET /v3/departments`. Mutually exclusive with `external_department_id`. |
+| `external_department_id` | `string \| null` | No | Partner-supplied `external_id` of the department to assign the job to. Resolved to a Greenhouse `department_id` in the caller's organization; unknown values are rejected. Mutually exclusive with `department_id`. |
+| `office_ids` | `number[] \| null` | No | Ids of the offices to assign the job to, from `GET /v3/offices`. A job can span multiple offices. Mutually exclusive with `external_office_ids`. |
+| `external_office_ids` | `string[] \| null` | No | Partner-supplied `external_id` values of the offices to assign the job to. Each entry is resolved to a Greenhouse `office_id` in the caller's organization; unknown values are rejected. Mutually exclusive with `office_ids`. |
+| `requisition_id` | `string \| null` | No | Partner-supplied external identifier for the requisition (e.g. an HRIS or ATS code). Free-form string and not required to be unique across the organization. |
+| `opening_ids` | `string[] \| null` | No | Optional partner-supplied identifiers for the openings being created — one entry per new opening, paired positionally with `number_of_openings`. Each value is stored on the resulting opening as its `opening_id` (a free-form string, not the Greenhouse opening id) and may be `null`. Greenhouse enforces an internal limit of 200 open openings per job; requests that would exceed it fail. |
+| `custom_fields` | `object[]` | No | Values to set on this job's job custom fields. Each entry identifies the field by `custom_field_id` or `name_key` and supplies a `value` whose shape matches the field's `value_type` (see `GET /v3/custom_fields?field_type=job`). Every field marked `required` that the template job leaves blank must be supplied here. Single-select and multi-select values must name an active option: read them from `GET /v3/custom_field_options?active=true`, because archived options are listed unless `active=true` is passed and are rejected on write. A non-null value for a field that is hidden fails with a 422 naming the field: either the field doesn't apply to the job's offices or departments (`GET /v3/custom_field_offices`, `GET /v3/custom_field_departments`), or a custom field dependency hides it (`GET /v3/custom_field_dependencies`). Dependencies are judged against the new job's values after this request, so set a dependent field's parent in the same request when needed. An explicit `null` for a hidden field is accepted. |
+| `ignore_custom_field_requirements` | `boolean` | No | If `true`, skips validation that required job custom fields have a value. Useful for integrations that only intend to sync a subset of fields and rely on the template job or a later request to supply the rest. Restricted to integration service-account credentials; other callers are rejected with a 422. |
+| `ignore_approver_permission_check` | `boolean` | No | If `true`, skips the check that a user set as a job or offer approver via `custom_fields` has permission to view/edit this job. Lets an integration assign an approver without first broadening that user's Greenhouse permissions. Restricted to integration service-account credentials; other callers are rejected with a 422. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  name_key?: string,
+  custom_field_id?: number,
+  value?: string | string | string | string | string | boolean | number | number | string | any | any | number | {
+    amount: number,
+    currency_code: string
+  } | {
+    min_amount: number,
+    max_amount: number,
+    currency_code: string
+  } | {
+    min_value: number,
+    max_value: number
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `name` | `string \| null` | No | Internal job title shown to the hiring team in Greenhouse (e.g. `Senior Backend Engineer`). Distinct from the external-facing title on each `job_post`. |
+| `requisition_id` | `string \| null \| null` | No | Partner-supplied external identifier for the requisition (e.g. an HRIS or ATS code). Free-form string, not unique across the organization, and `null` when no external id has been set. |
+| `notes` | `string \| null \| null` | No | Internal HTML notes about the job, surfaced to the hiring team in the Greenhouse UI. Not exposed on public job posts. |
+| `confidential` | `boolean \| null` | No | If `true`, the job is restricted to users explicitly granted access on the Hiring Team. The legacy Confidential Jobs feature has been sunset — this flag cannot be set on new jobs and is preserved for jobs that already had it enabled. |
+| `status` | `string \| null` | No | Lifecycle status of the job. `draft` while it is being scaffolded, `open` once it has at least one open opening, and `closed` after every opening is closed. A job moves to `closed` automatically when its last open opening is closed via `PATCH /v3/openings/{id}`. |
+| `opened_at` | `string \| null \| null` | No | Timestamp the job first transitioned to `open`, in ISO 8601. `null` while the job is still in `draft`. |
+| `closed_at` | `string \| null \| null` | No | Timestamp the job most recently transitioned to `closed`, in ISO 8601. `null` for jobs that are still `open` or `draft`. |
+| `is_template` | `boolean \| null \| null` | No | If `true`, this job is a template used as the source for new jobs rather than a real requisition. Templates do not accept applications; reference them via `template_job_id` on `POST /v3/jobs`. |
+| `copied_from_id` | `number \| null \| null` | No | Id of the job (typically a template) this job was copied from on creation. `null` when the job was not created from another job. |
+| `department_id` | `number \| null \| null` | No | Id of the department this job is assigned to. `null` when no department is set. |
+| `external_department_id` | `string \| null \| null` | No | `external_id` of the department this job is assigned to, for partners that reconcile jobs against an HRIS by external id. Mirrors the `external_department_id` accepted on create and update. `null` when no department is set or the department has no external id. |
+| `office_ids` | `number[] \| null \| null` | No | Ids of the offices this job is assigned to. A job can span multiple offices; empty array or `null` when no offices are set. |
+| `external_office_ids` | `string[] \| null` | No | `external_id`s of the offices this job is assigned to, for partners that reconcile jobs against an HRIS by external id. Mirrors the `external_office_ids` accepted on create and update. Offices with no external id set are omitted, so this can be shorter than `office_ids`. |
+| `custom_fields` | `object \| null` | No | Job custom field values keyed by each field's `name_key`. Only includes fields that apply to this job's offices and departments, by the same rules the Job Info page uses. A field restricted to offices or departments (see `GET /v3/custom_field_offices` and `GET /v3/custom_field_departments`) is left out unless the job is in one of them or in a child of one. A field restricted on both needs a match on each. A job with no offices or departments includes every field. `PATCH /v3/jobs/{id}` returns a 422 for a non-null value on a field left out here. A field that applies but has no value is returned with `value: null`. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+Record<string, {
+  name?: string | null,
+  type?: string | null,
+  value?: {
+  } | null | string | null | number | null | number | null | any[] | null | boolean | null | null
+}> | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`jobs.createMany`
+
+Queues one job creation per row of `data` and returns a `bulk_action_uuid` before any job is created. Each row works like `POST /v3/jobs` and succeeds or fails on its own. Read the outcome from `GET /v3/bulk_requests/{bulk_action_uuid}`. Requires harvest:jobs:create.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.jobs.createMany({
+	data: [{ template_job_id: 1, number_of_openings: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callback_url` | `string` | No | Optional HTTPS URL Greenhouse will POST to when every row in `data` has finished. Omit to poll `GET /v3/bulk_requests/{bulk_action_uuid}` instead. |
+| `data` | `object[]` | Yes | Array of single-resource create payloads to process. Each item must match the schema of the matching non-bulk POST endpoint. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  template_job_id: number,
+  number_of_openings: number,
+  job_post_name?: string,
+  notes?: string,
+  job_name?: string,
+  department_id?: number | null,
+  external_department_id?: string | null,
+  office_ids?: number[] | null,
+  external_office_ids?: string[] | null,
+  requisition_id?: string | null,
+  opening_ids?: string[] | null,
+  custom_fields?: {
+    name_key?: string,
+    custom_field_id?: number,
+    value?: string | string | string | string | string | boolean | number | number | string | any | any | number | {
+      amount: number,
+      currency_code: string
+    } | {
+      min_amount: number,
+      max_amount: number,
+      currency_code: string
+    } | {
+      min_value: number,
+      max_value: number
+    } | null
+  }[],
+  ignore_custom_field_requirements?: boolean,
+  ignore_approver_permission_check?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bulk_action_uuid` | `string \| null` | No | UUID assigned to the new bulk request. Use this with `GET /v3/bulk_requests/{bulk_action_uuid}` to monitor progress and retrieve per-row results. |
+| `status` | `string \| null` | No | Initial lifecycle state of the new bulk request, typically `building` immediately after creation. See the bulk request response schema for the full set of values. |
+| `status_url` | `string \| null` | No | Relative path that returns the current status of the bulk request. Append this to your Harvest base URL to fetch the latest state. |
+
+
+
+---
+
+## list
+
+`jobs.list`
+
+Lists jobs, template jobs included. To match free text or filter by a hiring team member, use `GET /v3/jobs/search`. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:jobs:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.jobs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `fields` | `(closed_at \| confidential \| copied_from_id \| created_at \| custom_fields \| department_id \| external_department_id \| external_office_ids \| id \| is_template \| name \| notes \| office_ids \| opened_at \| requisition_id \| status \| updated_at)[]` | No | Comma separated list of fields to return |
+| `opened_at` | `object` | No | Filter by the timestamp the job first transitioned to `open`. Pass any combination of `gte`, `lte`, `gt`, `lt` as ISO-8601 date-times (e.g. `opened_at[gte]=2026-01-01T00:00:00Z`). |
+| `closed_at` | `object` | No | Filter by the timestamp the job most recently transitioned to `closed`. Pass any combination of `gte`, `lte`, `gt`, `lt` as ISO-8601 date-times. |
+| `requisition_id` | `string` | No | Return only jobs whose partner-supplied `requisition_id` matches exactly. Not unique across the organization — multiple jobs may share a `requisition_id`. |
+| `department_id` | `number` | No | Return only jobs assigned to this department. |
+| `office_id` | `number` | No | Return only jobs assigned to this office. A job that spans multiple offices matches when any one of them is the supplied id. |
+| `custom_field_option_id` | `number` | No | Return only jobs that have this `custom_field_option` id selected on any of their single- or multi-select job custom fields. |
+| `confidential` | `boolean` | No | Filter by the `confidential` flag. Set `false` to exclude legacy confidential jobs; omit to return both. |
+| `status` | `open \| draft \| closed` | No | Filter by job lifecycle status. |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="opened_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="closed_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  name?: string | null,
+  requisition_id?: string | null | null,
+  notes?: string | null | null,
+  confidential?: boolean | null,
+  status?: string | null,
+  opened_at?: string | null | null,
+  closed_at?: string | null | null,
+  is_template?: boolean | null | null,
+  copied_from_id?: number | null | null,
+  department_id?: number | null | null,
+  external_department_id?: string | null | null,
+  office_ids?: number[] | null | null,
+  external_office_ids?: string[] | null,
+  custom_fields?: Record<string, {
+    name?: string | null,
+    type?: string | null,
+    value?: {
+    } | null | string | null | number | null | number | null | any[] | null | boolean | null | null
+  }> | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`jobs.search`
+
+Searches jobs by name, requisition id, opening id or job post title, with hiring team and custom field filters. To page through every job or filter by timestamps, use `GET /v3/jobs`. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:jobs:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.jobs.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `fields` | `(closed_at \| confidential \| copied_from_id \| created_at \| custom_fields \| department_id \| external_department_id \| external_office_ids \| id \| is_template \| name \| notes \| office_ids \| opened_at \| requisition_id \| status \| updated_at)[]` | No | Comma separated list of fields to return |
+| `search` | `string` | No | Free-text search term. |
+| `status` | `all \| open \| closed \| draft` | No | Filter by job lifecycle status. `all` returns every status. |
+| `department_id` | `number` | No | Return only jobs assigned to this department. |
+| `office_id` | `number` | No | Return only jobs assigned to this office. |
+| `external` | `boolean` | No | When `true`, return only jobs that have at least one external (public-facing) job post. |
+| `user_id` | `number` | No | Return only jobs that the given user is assigned to. Combine with `user_role` to scope by role; without `user_role`, any role matches. |
+| `user_role` | `any_role \| hiring_manager \| recruiter \| coordinator \| sourcer \| following` | No | Restrict the `user_id` filter to a specific role on the job. Has no effect without `user_id`. |
+| `job_custom_field_id` | `string` | No | Custom field to filter jobs by. Only applies together with `job_custom_field_answer_id`; on its own it is ignored and does not narrow the results. |
+| `job_custom_field_answer_id` | `string` | No | Answer to match for `job_custom_field_id`: a custom field option id for single- and multi-select fields, a user id for user fields, or `1`/`0` for yes/no fields. Required for the custom field filter to apply. |
+| `templates` | `exclude \| include \| only` | No | How to filter template jobs (jobs used as scaffolding when creating new jobs). `exclude` (default) returns only non-template jobs, `include` returns both, `only` returns just template jobs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  name?: string | null,
+  requisition_id?: string | null | null,
+  notes?: string | null | null,
+  confidential?: boolean | null,
+  status?: string | null,
+  opened_at?: string | null | null,
+  closed_at?: string | null | null,
+  is_template?: boolean | null | null,
+  copied_from_id?: number | null | null,
+  department_id?: number | null | null,
+  external_department_id?: string | null | null,
+  office_ids?: number[] | null | null,
+  external_office_ids?: string[] | null,
+  custom_fields?: Record<string, {
+    name?: string | null,
+    type?: string | null,
+    value?: {
+    } | null | string | null | number | null | number | null | any[] | null | boolean | null | null
+  }> | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`jobs.update`
+
+Updates a job's details, department, offices and custom fields, and returns the updated job. Changing `requisition_id`, the department or an approval custom field restarts the job's started approvals. To open or close a job, open or close its openings with `PATCH /v3/openings/{id}`. Requires harvest:jobs:update.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.jobs.update({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | No | Internal job title shown to the hiring team in Greenhouse. |
+| `notes` | `string` | No | Internal HTML notes about the job. Replaces the existing value when supplied. |
+| `anywhere` | `boolean \| null` | No | If `true`, the job is marked as remote-anywhere and `office_ids` is cleared. Mutually exclusive with supplying `office_ids` or `external_office_ids`. |
+| `requisition_id` | `string \| null` | No | Partner-supplied external identifier for the requisition. Send an empty string to clear it. `null` leaves it unchanged. |
+| `team_and_responsibilities` | `string` | No | Internal description of the team and the role's responsibilities, shown to the hiring team in the Greenhouse UI. |
+| `how_to_sell_this_job` | `string` | No | Internal selling-points note used by recruiters when pitching the role, shown to the hiring team in the Greenhouse UI. |
+| `office_ids` | `number[] \| null` | No | Replace the job's office assignments with these office ids, from `GET /v3/offices`. Send the full desired list, not a delta. Mutually exclusive with `external_office_ids` and with `anywhere: true`. |
+| `external_office_ids` | `string[] \| null` | No | Replace the job's office assignments by partner-supplied office `external_id` values. Each entry is resolved to a Greenhouse `office_id` in the caller's organization; unknown values are rejected. Mutually exclusive with `office_ids`. |
+| `department_id` | `number \| null` | No | Greenhouse id of the job's new department, from `GET /v3/departments`. `null` leaves the department unchanged. Send either this or `external_department_id`, not both. |
+| `external_department_id` | `string \| null` | No | Set the job's department by partner-supplied department `external_id`. Resolved to a Greenhouse `department_id` in the caller's organization; unknown values are rejected. Mutually exclusive with `department_id`. |
+| `custom_fields` | `object[]` | No | Values to set on the job's custom fields. Fields you leave out keep their values. Each entry names the field by `custom_field_id` or `name_key` and supplies a `value` matching its `value_type`. A non-null value for a field that is hidden fails with a 422 naming the field: either the field doesn't apply to the job's offices or departments (`GET /v3/custom_field_offices`, `GET /v3/custom_field_departments`), or a custom field dependency hides it (`GET /v3/custom_field_dependencies`). Dependencies are judged against the job's values after this request, so set a dependent field's parent in the same request when needed. An explicit `null` for a hidden field is accepted. |
+| `ignore_custom_field_requirements` | `boolean` | No | If `true`, a `null` value sent via `custom_fields` for a required field clears it instead of failing the request. Restricted to integration service-account credentials; other callers are rejected with a 422. |
+| `ignore_approver_permission_check` | `boolean` | No | If `true`, skips the check that a user set as a job or offer approver via `custom_fields` has permission to view/edit this job. Lets an integration assign an approver without first broadening that user's Greenhouse permissions. Restricted to integration service-account credentials; other callers are rejected with a 422. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  name_key?: string,
+  custom_field_id?: number,
+  value?: string | string | string | string | string | boolean | number | number | string | any | any | number | {
+    amount: number,
+    currency_code: string
+  } | {
+    min_amount: number,
+    max_amount: number,
+    currency_code: string
+  } | {
+    min_value: number,
+    max_value: number
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `name` | `string \| null` | No | Internal job title shown to the hiring team in Greenhouse (e.g. `Senior Backend Engineer`). Distinct from the external-facing title on each `job_post`. |
+| `requisition_id` | `string \| null \| null` | No | Partner-supplied external identifier for the requisition (e.g. an HRIS or ATS code). Free-form string, not unique across the organization, and `null` when no external id has been set. |
+| `notes` | `string \| null \| null` | No | Internal HTML notes about the job, surfaced to the hiring team in the Greenhouse UI. Not exposed on public job posts. |
+| `confidential` | `boolean \| null` | No | If `true`, the job is restricted to users explicitly granted access on the Hiring Team. The legacy Confidential Jobs feature has been sunset — this flag cannot be set on new jobs and is preserved for jobs that already had it enabled. |
+| `status` | `string \| null` | No | Lifecycle status of the job. `draft` while it is being scaffolded, `open` once it has at least one open opening, and `closed` after every opening is closed. A job moves to `closed` automatically when its last open opening is closed via `PATCH /v3/openings/{id}`. |
+| `opened_at` | `string \| null \| null` | No | Timestamp the job first transitioned to `open`, in ISO 8601. `null` while the job is still in `draft`. |
+| `closed_at` | `string \| null \| null` | No | Timestamp the job most recently transitioned to `closed`, in ISO 8601. `null` for jobs that are still `open` or `draft`. |
+| `is_template` | `boolean \| null \| null` | No | If `true`, this job is a template used as the source for new jobs rather than a real requisition. Templates do not accept applications; reference them via `template_job_id` on `POST /v3/jobs`. |
+| `copied_from_id` | `number \| null \| null` | No | Id of the job (typically a template) this job was copied from on creation. `null` when the job was not created from another job. |
+| `department_id` | `number \| null \| null` | No | Id of the department this job is assigned to. `null` when no department is set. |
+| `external_department_id` | `string \| null \| null` | No | `external_id` of the department this job is assigned to, for partners that reconcile jobs against an HRIS by external id. Mirrors the `external_department_id` accepted on create and update. `null` when no department is set or the department has no external id. |
+| `office_ids` | `number[] \| null \| null` | No | Ids of the offices this job is assigned to. A job can span multiple offices; empty array or `null` when no offices are set. |
+| `external_office_ids` | `string[] \| null` | No | `external_id`s of the offices this job is assigned to, for partners that reconcile jobs against an HRIS by external id. Mirrors the `external_office_ids` accepted on create and update. Offices with no external id set are omitted, so this can be shorter than `office_ids`. |
+| `custom_fields` | `object \| null` | No | Job custom field values keyed by each field's `name_key`. Only includes fields that apply to this job's offices and departments, by the same rules the Job Info page uses. A field restricted to offices or departments (see `GET /v3/custom_field_offices` and `GET /v3/custom_field_departments`) is left out unless the job is in one of them or in a child of one. A field restricted on both needs a match on each. A job with no offices or departments includes every field. `PATCH /v3/jobs/{id}` returns a 422 for a non-null value on a field left out here. A field that applies but has no value is returned with `value: null`. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+Record<string, {
+  name?: string | null,
+  type?: string | null,
+  value?: {
+  } | null | string | null | number | null | number | null | any[] | null | boolean | null | null
+}> | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

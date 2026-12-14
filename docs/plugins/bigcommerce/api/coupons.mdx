@@ -1,0 +1,366 @@
+---
+title: "BigCommerce API: Coupons"
+sidebarTitle: "Coupons"
+description: "BigCommerce API reference for Coupons: 6 `bigcommerce.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BigCommerce API reference](/plugins/bigcommerce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`coupons.count`
+
+Get Count of Coupons. BigCommerce GET /v2/coupons/count.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.coupons.count({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+
+
+
+---
+
+## create
+
+`coupons.create`
+
+Create Coupon. BigCommerce POST /v2/coupons.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.coupons.create({
+	name: 'Northwind Canvas Tote',
+	type: 'per_item_discount',
+	amount: '19.95',
+	code: 'SPRING15',
+	applies_to: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the coupon. The value must be unique. |
+| `type` | `per_item_discount \| per_total_discount \| shipping_discount \| free_shipping \| percentage_discount \| promotion` | Yes | — |
+| `amount` | `string` | Yes | The discount to apply to an order, as either an amount or a percentage. This field’s usage is determined by the coupon `type`. For example, a `type` of + `percentage_discount` would determine a percentage here. |
+| `min_purchase` | `string` | No | Specifies a minimum value that an order must have before the coupon can be applied to it. |
+| `expires` | `string` | No | Specifies when a coupon expires. Coupons need not have an expiry date – you can also control expiry via + `max_uses` or `max_uses_per_customer`. If you do use this date field, the value must be in &lt;a href="http://tools.ietf.org/html/rfc2822#section-3.3" target="_blank"&gt;RFC 2822&lt;/a&gt; format. |
+| `enabled` | `boolean` | No | If the coupon is enabled, this field’s value is `true`; otherwise, `false`. |
+| `code` | `string` | Yes | The coupon code that customers will use to receive their discounts. Value must be unique. Only letters, numbers, white space, underscores, and hyphens are allowed. |
+| `applies_to` | `object` | Yes | If it is not included in the PUT request, its existing value on the coupon will be cleared. Also required to be set on the POST request |
+| `max_uses` | `number` | No | Maximum number of times this coupon can be used. |
+| `max_uses_per_customer` | `number` | No | Maximum number of times each customer can use this coupon. |
+| `restricted_to` | `object` | No | — |
+| `shipping_methods` | `string[]` | No | This is a list of shipping-method names. A shipping method must be enabled on the store to use it with a coupon. To check which shipping methods are enabled, please use the [List Shipping Methods](/developer/docs/archive/store-operations/v2-catalog-products/v2-products#list-shipping-methods) endpoint. |
+
+<AccordionGroup>
+<Accordion title="applies_to full type">
+
+```text
+{
+  ids?: number[],
+  entity?: string
+}
+```
+</Accordion>
+
+<Accordion title="restricted_to full type">
+
+```text
+{
+  countries?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The coupon's ID. This is a read-only field; do not set or modify its value in a POST or PUT request. |
+| `date_created` | `string \| null` | No | Date Created |
+| `num_uses` | `number \| null` | No | Number of times this coupon has been used. This is a read-only field; do not set or modify its value in a POST or PUT request. |
+| `name` | `string \| null` | No | The name of the coupon. The value must be unique. |
+| `type` | `string \| null` | No | — |
+| `amount` | `string \| null` | No | The discount to apply to an order, as either an amount or a percentage. This field’s usage is determined by the coupon `type`. For example, a `type` of + `percentage_discount` would determine a percentage here. |
+| `min_purchase` | `string \| null` | No | Specifies a minimum value that an order must have before the coupon can be applied to it. |
+| `expires` | `string \| null` | No | Specifies when a coupon expires. Coupons need not have an expiry date – you can also control expiry via + `max_uses` or `max_uses_per_customer`. If you do use this date field, the value must be in &lt;a href="http://tools.ietf.org/html/rfc2822#section-3.3" target="_blank"&gt;RFC 2822&lt;/a&gt; format. |
+| `enabled` | `boolean \| null` | No | If the coupon is enabled, this field’s value is `true`; otherwise, `false`. |
+| `code` | `string \| null` | No | The coupon code that customers will use to receive their discounts. Value must be unique. Only letters, numbers, white space, underscores, and hyphens are allowed. |
+| `applies_to` | `object \| null` | No | If it is not included in the PUT request, its existing value on the coupon will be cleared. Also required to be set on the POST request |
+| `max_uses` | `number \| null` | No | Maximum number of times this coupon can be used. |
+| `max_uses_per_customer` | `number \| null` | No | Maximum number of times each customer can use this coupon. |
+| `restricted_to` | `object \| null` | No | — |
+| `shipping_methods` | `string[] \| null` | No | This is a list of shipping-method names. A shipping method must be enabled on the store to use it with a coupon. To check which shipping methods are enabled, please use the [List Shipping Methods](/developer/docs/archive/store-operations/v2-catalog-products/v2-products#list-shipping-methods) endpoint. |
+
+<AccordionGroup>
+<Accordion title="applies_to full type">
+
+```text
+{
+  ids?: number[] | null,
+  entity?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="restricted_to full type">
+
+```text
+{
+  countries?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`coupons.delete`
+
+Delete Coupon. BigCommerce DELETE /v2/coupons/&#123;id&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.coupons.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of the coupon. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BigCommerce accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteAll
+
+`coupons.deleteAll`
+
+Delete All Coupons. BigCommerce DELETE /v2/coupons.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.coupons.deleteAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id:in` | `number[]` | No | Optional param to identify a comma-separated list of IDs for coupons to delete in a batch. `/api/v2/coupons?id:in=1,2,3` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BigCommerce accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`coupons.list`
+
+List Coupons. BigCommerce GET /v2/coupons.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.coupons.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | Optional filter param. `/api/v2/coupons?id={value}` |
+| `code` | `string` | No | Optional filter param `/api/v2/coupons?code={value}` |
+| `name` | `string` | No | Optional filter param `/api/v2/coupons?name={value}` |
+| `type` | `per_item_discount \| percentage_discount \| per_total_discount \| shipping_discount \| free_shipping \| promotion` | No | The type of discount. |
+| `min_id` | `number` | No | Optional filter param `/api/v2/coupons?min_id={value}` |
+| `max_id` | `number` | No | Optional filter param`/api/v2/coupons?max_id={value}` |
+| `page` | `number` | No | Number of pages `/api/v2/coupons?page={number}` |
+| `limit` | `number` | No | Count per page `/api/v2/coupons?limit={count}` |
+| `exclude_type` | `per_item_discount \| percentage_discount \| per_total_discount \| shipping_discount \| free_shipping \| promotion` | No | Exclude a type of coupon. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  date_created?: string | null,
+  num_uses?: number | null,
+  name?: string | null,
+  type?: string | null,
+  amount?: string | null,
+  min_purchase?: string | null,
+  expires?: string | null,
+  enabled?: boolean | null,
+  code?: string | null,
+  applies_to?: {
+    ids?: number[] | null,
+    entity?: string | null
+  } | null,
+  max_uses?: number | null,
+  max_uses_per_customer?: number | null,
+  restricted_to?: {
+    countries?: string | null
+  } | null,
+  shipping_methods?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`coupons.update`
+
+Update Coupon. BigCommerce PUT /v2/coupons/&#123;id&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.coupons.update({
+	id: 1,
+	name: 'Northwind Canvas Tote',
+	type: 'per_item_discount',
+	amount: '19.95',
+	code: 'SPRING15',
+	applies_to: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of the coupon. |
+| `name` | `string` | Yes | The name of the coupon. The value must be unique. |
+| `type` | `per_item_discount \| per_total_discount \| shipping_discount \| free_shipping \| percentage_discount \| promotion` | Yes | — |
+| `amount` | `string` | Yes | The discount to apply to an order, as either an amount or a percentage. This field’s usage is determined by the coupon `type`. For example, a `type` of + `percentage_discount` would determine a percentage here. |
+| `min_purchase` | `string` | No | Specifies a minimum value that an order must have before the coupon can be applied to it. |
+| `expires` | `string` | No | Specifies when a coupon expires. Coupons need not have an expiry date – you can also control expiry via + `max_uses` or `max_uses_per_customer`. If you do use this date field, the value must be in &lt;a href="http://tools.ietf.org/html/rfc2822#section-3.3" target="_blank"&gt;RFC 2822&lt;/a&gt; format. |
+| `enabled` | `boolean` | No | If the coupon is enabled, this field’s value is `true`; otherwise, `false`. |
+| `code` | `string` | Yes | The coupon code that customers will use to receive their discounts. Value must be unique. Only letters, numbers, white space, underscores, and hyphens are allowed. |
+| `applies_to` | `object` | Yes | If it is not included in the PUT request, its existing value on the coupon will be cleared. Also required to be set on the POST request |
+| `max_uses` | `number` | No | Maximum number of times this coupon can be used. |
+| `max_uses_per_customer` | `number` | No | Maximum number of times each customer can use this coupon. |
+| `restricted_to` | `object` | No | — |
+| `shipping_methods` | `string[]` | No | This is a list of shipping-method names. A shipping method must be enabled on the store to use it with a coupon. To check which shipping methods are enabled, please use the [List Shipping Methods](/developer/docs/archive/store-operations/v2-catalog-products/v2-products#list-shipping-methods) endpoint. |
+
+<AccordionGroup>
+<Accordion title="applies_to full type">
+
+```text
+{
+  ids?: number[],
+  entity?: string
+}
+```
+</Accordion>
+
+<Accordion title="restricted_to full type">
+
+```text
+{
+  countries?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The coupon's ID. This is a read-only field; do not set or modify its value in a POST or PUT request. |
+| `date_created` | `string \| null` | No | Date Created |
+| `num_uses` | `number \| null` | No | Number of times this coupon has been used. This is a read-only field; do not set or modify its value in a POST or PUT request. |
+| `name` | `string \| null` | No | The name of the coupon. The value must be unique. |
+| `type` | `string \| null` | No | — |
+| `amount` | `string \| null` | No | The discount to apply to an order, as either an amount or a percentage. This field’s usage is determined by the coupon `type`. For example, a `type` of + `percentage_discount` would determine a percentage here. |
+| `min_purchase` | `string \| null` | No | Specifies a minimum value that an order must have before the coupon can be applied to it. |
+| `expires` | `string \| null` | No | Specifies when a coupon expires. Coupons need not have an expiry date – you can also control expiry via + `max_uses` or `max_uses_per_customer`. If you do use this date field, the value must be in &lt;a href="http://tools.ietf.org/html/rfc2822#section-3.3" target="_blank"&gt;RFC 2822&lt;/a&gt; format. |
+| `enabled` | `boolean \| null` | No | If the coupon is enabled, this field’s value is `true`; otherwise, `false`. |
+| `code` | `string \| null` | No | The coupon code that customers will use to receive their discounts. Value must be unique. Only letters, numbers, white space, underscores, and hyphens are allowed. |
+| `applies_to` | `object \| null` | No | If it is not included in the PUT request, its existing value on the coupon will be cleared. Also required to be set on the POST request |
+| `max_uses` | `number \| null` | No | Maximum number of times this coupon can be used. |
+| `max_uses_per_customer` | `number \| null` | No | Maximum number of times each customer can use this coupon. |
+| `restricted_to` | `object \| null` | No | — |
+| `shipping_methods` | `string[] \| null` | No | This is a list of shipping-method names. A shipping method must be enabled on the store to use it with a coupon. To check which shipping methods are enabled, please use the [List Shipping Methods](/developer/docs/archive/store-operations/v2-catalog-products/v2-products#list-shipping-methods) endpoint. |
+
+<AccordionGroup>
+<Accordion title="applies_to full type">
+
+```text
+{
+  ids?: number[] | null,
+  entity?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="restricted_to full type">
+
+```text
+{
+  countries?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

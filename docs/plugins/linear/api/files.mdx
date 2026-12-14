@@ -1,0 +1,183 @@
+---
+title: "Linear API: Files"
+sidebarTitle: "Files"
+description: "Linear API reference for Files: 4 `linear.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Linear API reference](/plugins/linear/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## dangerouslyDelete
+
+`files.dangerouslyDelete`
+
+Permanently delete an uploaded file by asset URL. This should be used as a last resort and will break comments and documents that reference the asset.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.linear.api.files.dangerouslyDelete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetUrl` | `string` | Yes | The asset URL of the uploaded file to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+
+
+---
+
+## upload
+
+`files.upload`
+
+Prepares a file upload and returns a signed destination. Upload the raw bytes with HTTP PUT to uploadFile.uploadUrl, using its headers and the supplied Content-Type; start the request within one minute and send exactly size bytes.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.files.upload({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `string` | Yes | MIME type of the uploaded file. |
+| `filename` | `string` | Yes | Filename of the uploaded file. |
+| `makePublic` | `boolean \| null` | No | Whether anyone with the asset URL can view the uploaded image without authenticating. Omit or set false for a private upload. Only non-SVG images can be public; other file types are rejected when this is true. |
+| `metaData` | `any \| null` | No | Optional metadata encoded as a JSON string, such as &#123;"issueId":"..."&#125; or &#123;"commentId":"..."&#125;. These references record upload context; they do not insert the file into that issue or comment. You still need to use assetUrl when creating or updating the content. |
+| `size` | `number` | Yes | Exact file size in bytes. The upload request must match this size. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+| `uploadFile` | `object \| null` | No | The upload file details including signed URL, asset URL, and required headers. Null if the upload could not be prepared. |
+
+<AccordionGroup>
+<Accordion title="uploadFile full type">
+
+```text
+{
+  assetUrl?: string | null,
+  contentType?: string | null,
+  filename?: string | null,
+  headers?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  metaData?: any | null,
+  size?: number | null,
+  uploadUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadImageFromUrl
+
+`files.uploadImageFromUrl`
+
+Copies an image from an external URL into Linear’s private upload storage. The URL must let Linear download the image directly; an HTML page containing the image is not accepted. On success, the returned URL refers to the copied image and can be used in Linear content.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.files.uploadImageFromUrl({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | URL of the file to be uploaded to Linear. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+| `url` | `string \| null` | No | The Linear asset URL after the image has been copied. Null if no upload is returned. |
+
+
+
+---
+
+## uploadImport
+
+`files.uploadImport`
+
+Prepares a file in Linear’s import storage. Upload the raw bytes with HTTP PUT to the returned uploadUrl, using all returned headers and the matching Content-Type. The upload must start within one minute and contain exactly the declared number of bytes.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.files.uploadImport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `string` | Yes | MIME type of the uploaded file. |
+| `filename` | `string` | Yes | Filename of the uploaded file. |
+| `metaData` | `any \| null` | No | Optional metadata encoded as a JSON string, such as &#123;"issueId":"..."&#125; or &#123;"commentId":"..."&#125;. These references record upload context; they do not insert the file into that issue or comment. You still need to use assetUrl when creating or updating the content. |
+| `size` | `number` | Yes | Exact file size in bytes. The upload request must match this size. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+| `uploadFile` | `object \| null` | No | The upload file details including signed URL, asset URL, and required headers. Null if the upload could not be prepared. |
+
+<AccordionGroup>
+<Accordion title="uploadFile full type">
+
+```text
+{
+  assetUrl?: string | null,
+  contentType?: string | null,
+  filename?: string | null,
+  headers?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  metaData?: any | null,
+  size?: number | null,
+  uploadUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,981 @@
+---
+title: "Microsoft Bookings API: Appointments"
+sidebarTitle: "Appointments"
+description: "Microsoft Bookings API reference for Appointments: 7 `microsoftbookings.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Bookings API reference](/plugins/microsoftbookings/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`appointments.cancel`
+
+Invoke action cancel.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftbookings.api.appointments.cancel({ bookingBusinessId: 'fabrikam@contoso.com', bookingAppointmentId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookingBusinessId` | `string` | Yes | The unique identifier of bookingBusiness |
+| `bookingAppointmentId` | `string` | Yes | The unique identifier of bookingAppointment |
+| `cancellationMessage` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MicrosoftBookings accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`appointments.create`
+
+Create bookingAppointment.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftbookings.api.appointments.create({
+	bookingBusinessId: 'fabrikam@contoso.com',
+	end: { dateTime: '2018-04-30T14:00:00', timeZone: 'UTC' },
+	serviceId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	start: { dateTime: '2018-04-30T13:00:00', timeZone: 'UTC' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.type` | `#microsoft.graph.bookingAppointment` | No | — |
+| `bookingBusinessId` | `string` | Yes | The unique identifier of bookingBusiness |
+| `additionalInformation` | `string \| null` | No | Additional information that is sent to the customer when an appointment is confirmed. |
+| `appointmentLabel` | `string \| null` | No | The custom label that can be stamped on this appointment by users. |
+| `customerEmailAddress` | `string \| null` | No | The SMTP address of the bookingCustomer who books the appointment. |
+| `customerName` | `string \| null` | No | The customer's name. |
+| `customerNotes` | `string \| null` | No | Notes from the customer associated with this appointment. You can get the value only when you read this bookingAppointment by its ID. You can set this property only when you initially create an appointment with a new customer. |
+| `customerPhone` | `string \| null` | No | The customer's phone number. |
+| `customerTimeZone` | `string \| null` | No | The time zone of the customer. For a list of possible values, see dateTimeTimeZone. |
+| `customers` | `object[]` | No | — |
+| `isCustomerAllowedToManageBooking` | `boolean \| null` | No | Indicates that the customer can manage bookings created by the staff. The default value is false. |
+| `isLocationOnline` | `boolean` | No | Indicates that the appointment is held online. The default value is false. |
+| `maximumAttendeesCount` | `number` | No | The maximum number of customers allowed in an appointment. If maximumAttendeesCount of the service is greater than 1, pass valid customer IDs while creating or updating an appointment. To create a customer, use the Create bookingCustomer operation. |
+| `optOutOfCustomerEmail` | `boolean` | No | If true indicates that the bookingCustomer for this appointment doesn't wish to receive a confirmation for this appointment. |
+| `postBuffer` | `string` | No | The amount of time to reserve after the appointment ends, for cleaning up, as an example. The value is expressed in ISO8601 format. |
+| `preBuffer` | `string` | No | The amount of time to reserve before the appointment begins, for preparation, as an example. The value is expressed in ISO8601 format. |
+| `price` | `number \| null \| string \| null \| -INF \| INF \| NaN \| null` | No | The regular price for an appointment for the specified bookingService. |
+| `priceType` | `undefined \| fixedPrice \| startingAt \| hourly \| free \| priceVaries \| callUs \| notSet \| unknownFutureValue` | No | Represents the type of pricing of a booking service. |
+| `reminders` | `object[]` | No | The collection of customer reminders sent for this appointment. The value of this property is available only when reading this bookingAppointment by its ID. |
+| `serviceId` | `string \| null` | Yes | The ID of the bookingService associated with this appointment. |
+| `serviceLocation` | `object \| null` | No | The location where the service is delivered. |
+| `serviceName` | `string` | No | The name of the bookingService associated with this appointment.This property is optional when creating a new appointment. If not specified, it's computed from the service associated with the appointment by the serviceId property. |
+| `serviceNotes` | `string \| null` | No | Notes from a bookingStaffMember. The value of this property is available only when reading this bookingAppointment by its ID. |
+| `smsNotificationsEnabled` | `boolean` | No | If true, indicates SMS notifications will be sent to the customers for the appointment. Default value is false. |
+| `staffMemberIds` | `(string \| null)[]` | No | The ID of each bookingStaffMember who is scheduled in this appointment. |
+| `start` | `object` | Yes | — |
+| `end` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="customers full type">
+
+```text
+{
+  customerId?: string | null,
+  name?: string | null,
+  emailAddress?: string | null,
+  phone?: string | null,
+  notes?: string | null,
+  location?: {
+    address?: {
+      city?: string | null,
+      countryOrRegion?: string | null,
+      postalCode?: string | null,
+      state?: string | null,
+      street?: string | null,
+      @odata.type?: string
+    } | null,
+    coordinates?: {
+      accuracy?: number | null | string | null | -INF | INF | NaN | null,
+      altitude?: number | null | string | null | -INF | INF | NaN | null,
+      altitudeAccuracy?: number | null | string | null | -INF | INF | NaN | null,
+      latitude?: number | null | string | null | -INF | INF | NaN | null,
+      longitude?: number | null | string | null | -INF | INF | NaN | null,
+      @odata.type?: string
+    } | null,
+    displayName?: string | null,
+    locationEmailAddress?: string | null,
+    locationType?: default | conferenceRoom | homeAddress | businessAddress | geoCoordinates | streetAddress | hotel | restaurant | localBusiness | postalAddress | null,
+    locationUri?: string | null,
+    uniqueId?: string | null,
+    uniqueIdType?: unknown | locationStore | directory | private | bing | null,
+    @odata.type?: string
+  } | null,
+  timeZone?: string | null,
+  customQuestionAnswers?: {
+    answer?: string | null,
+    answerInputType?: text | radioButton | unknownFutureValue | null,
+    answerOptions?: (string | null)[],
+    isRequired?: boolean | null,
+    question?: string | null,
+    questionId?: string | null,
+    selectedOptions?: (string | null)[],
+    @odata.type?: string
+  }[],
+  @odata.type?: #microsoft.graph.bookingCustomerInformation
+}[]
+```
+</Accordion>
+
+<Accordion title="reminders full type">
+
+```text
+{
+  message?: string,
+  offset?: string,
+  recipients?: allAttendees | staff | customer | unknownFutureValue,
+  @odata.type?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="serviceLocation full type">
+
+```text
+{
+  address?: {
+    city?: string | null,
+    countryOrRegion?: string | null,
+    postalCode?: string | null,
+    state?: string | null,
+    street?: string | null,
+    @odata.type?: string
+  } | null,
+  coordinates?: {
+    accuracy?: number | null | string | null | -INF | INF | NaN | null,
+    altitude?: number | null | string | null | -INF | INF | NaN | null,
+    altitudeAccuracy?: number | null | string | null | -INF | INF | NaN | null,
+    latitude?: number | null | string | null | -INF | INF | NaN | null,
+    longitude?: number | null | string | null | -INF | INF | NaN | null,
+    @odata.type?: string
+  } | null,
+  displayName?: string | null,
+  locationEmailAddress?: string | null,
+  locationType?: default | conferenceRoom | homeAddress | businessAddress | geoCoordinates | streetAddress | hotel | restaurant | localBusiness | postalAddress | null,
+  locationUri?: string | null,
+  uniqueId?: string | null,
+  uniqueIdType?: unknown | locationStore | directory | private | bing | null,
+  @odata.type?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="start full type">
+
+```text
+{
+  @odata.type?: #microsoft.graph.dateTimeTimeZone,
+  dateTime: string,
+  timeZone: string
+}
+```
+</Accordion>
+
+<Accordion title="end full type">
+
+```text
+{
+  @odata.type?: #microsoft.graph.dateTimeTimeZone,
+  dateTime: string,
+  timeZone: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for an entity. Read-only. |
+| `@odata.type` | `string & string \| null` | No | — |
+| `additionalInformation` | `string \| null \| null` | No | Additional information that is sent to the customer when an appointment is confirmed. |
+| `anonymousJoinWebUrl` | `string \| null \| null` | No | The URL of the meeting to join anonymously. |
+| `appointmentLabel` | `string \| null \| null` | No | The custom label that can be stamped on this appointment by users. |
+| `createdDateTime` | `string \| null \| null` | No | The date, time, and time zone when the appointment was created. The timestamp type represents date and time information using ISO 8601 format and is always in UTC. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z. |
+| `customerEmailAddress` | `string \| null \| null` | No | The SMTP address of the bookingCustomer who books the appointment. |
+| `customerName` | `string \| null \| null` | No | The customer's name. |
+| `customerNotes` | `string \| null \| null` | No | Notes from the customer associated with this appointment. You can get the value only when you read this bookingAppointment by its ID. You can set this property only when you initially create an appointment with a new customer. |
+| `customerPhone` | `string \| null \| null` | No | The customer's phone number. |
+| `customers` | `object[] \| null` | No | A collection of customer properties for an appointment. An appointment contains a list of customer information and each unit will indicate the properties of a customer who is part of that appointment. Optional. |
+| `customerTimeZone` | `string \| null \| null` | No | The time zone of the customer. For a list of possible values, see dateTimeTimeZone. |
+| `duration` | `string \| null` | No | The length of the appointment, denoted in ISO8601 format. |
+| `endDateTime` | `object \| null` | No | — |
+| `filledAttendeesCount` | `number \| null` | No | The current number of customers in the appointment. |
+| `isCustomerAllowedToManageBooking` | `boolean \| null \| null` | No | Indicates that the customer can manage bookings created by the staff. The default value is false. |
+| `isLocationOnline` | `boolean \| null` | No | Indicates that the appointment is held online. The default value is false. |
+| `joinWebUrl` | `string \| null \| null` | No | The URL of the online meeting for the appointment. |
+| `lastUpdatedDateTime` | `string \| null \| null` | No | The date, time, and time zone when the booking business was last updated. The timestamp type represents date and time information using ISO 8601 format and is always in UTC. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z. |
+| `maximumAttendeesCount` | `number \| null` | No | The maximum number of customers allowed in an appointment. If maximumAttendeesCount of the service is greater than 1, pass valid customer IDs while creating or updating an appointment. To create a customer, use the Create bookingCustomer operation. |
+| `optOutOfCustomerEmail` | `boolean \| null` | No | If true indicates that the bookingCustomer for this appointment doesn't wish to receive a confirmation for this appointment. |
+| `postBuffer` | `string \| null` | No | The amount of time to reserve after the appointment ends, for cleaning up, as an example. The value is expressed in ISO8601 format. |
+| `preBuffer` | `string \| null` | No | The amount of time to reserve before the appointment begins, for preparation, as an example. The value is expressed in ISO8601 format. |
+| `price` | `number \| null \| string \| null \| string \| null \| null` | No | The regular price for an appointment for the specified bookingService. |
+| `priceType` | `string \| null` | No | Represents the type of pricing of a booking service. |
+| `reminders` | `object[] \| null` | No | The collection of customer reminders sent for this appointment. The value of this property is available only when reading this bookingAppointment by its ID. |
+| `selfServiceAppointmentId` | `string \| null \| null` | No | Another tracking ID for the appointment, if the appointment was created directly by the customer on the scheduling page, as opposed to by a staff member on behalf of the customer. |
+| `serviceId` | `string \| null \| null` | No | The ID of the bookingService associated with this appointment. |
+| `serviceLocation` | `object \| null` | No | The location where the service is delivered. |
+| `serviceName` | `string \| null` | No | The name of the bookingService associated with this appointment.This property is optional when creating a new appointment. If not specified, it's computed from the service associated with the appointment by the serviceId property. |
+| `serviceNotes` | `string \| null \| null` | No | Notes from a bookingStaffMember. The value of this property is available only when reading this bookingAppointment by its ID. |
+| `smsNotificationsEnabled` | `boolean \| null` | No | If true, indicates SMS notifications will be sent to the customers for the appointment. Default value is false. |
+| `staffMemberIds` | `(string \| null)[] \| null` | No | The ID of each bookingStaffMember who is scheduled in this appointment. |
+| `startDateTime` | `object \| null` | No | — |
+| `start` | `object \| null` | No | — |
+| `end` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customers full type">
+
+```text
+{
+  @odata.type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="endDateTime full type">
+
+```text
+{
+  dateTime?: string | null,
+  timeZone?: string | null | null,
+  @odata.type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reminders full type">
+
+```text
+{
+  message?: string | null,
+  offset?: string | null,
+  recipients?: string | null,
+  @odata.type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="serviceLocation full type">
+
+```text
+{
+  address?: {
+    city?: string | null | null,
+    countryOrRegion?: string | null | null,
+    postalCode?: string | null | null,
+    state?: string | null | null,
+    street?: string | null | null,
+    @odata.type?: string | null
+  } | null | null,
+  coordinates?: {
+    accuracy?: number | null | string | null | string | null | null,
+    altitude?: number | null | string | null | string | null | null,
+    altitudeAccuracy?: number | null | string | null | string | null | null,
+    latitude?: number | null | string | null | string | null | null,
+    longitude?: number | null | string | null | string | null | null,
+    @odata.type?: string | null
+  } | null | null,
+  displayName?: string | null | null,
+  locationEmailAddress?: string | null | null,
+  locationType?: string | null | null,
+  locationUri?: string | null | null,
+  uniqueId?: string | null | null,
+  uniqueIdType?: string | null | null,
+  @odata.type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="startDateTime full type">
+
+```text
+{
+  dateTime?: string | null,
+  timeZone?: string | null | null,
+  @odata.type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="start full type">
+
+```text
+{
+  dateTime?: string | null,
+  timeZone?: string | null | null,
+  @odata.type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="end full type">
+
+```text
+{
+  dateTime?: string | null,
+  timeZone?: string | null | null,
+  @odata.type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`appointments.delete`
+
+Delete bookingAppointment.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftbookings.api.appointments.delete({ bookingBusinessId: 'fabrikam@contoso.com', bookingAppointmentId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookingBusinessId` | `string` | Yes | The unique identifier of bookingBusiness |
+| `bookingAppointmentId` | `string` | Yes | The unique identifier of bookingAppointment |
+| `ifMatch` | `string` | No | ETag |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MicrosoftBookings accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`appointments.get`
+
+Get bookingAppointment.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftbookings.api.appointments.get({ bookingBusinessId: 'fabrikam@contoso.com', bookingAppointmentId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookingBusinessId` | `string` | Yes | The unique identifier of bookingBusiness |
+| `bookingAppointmentId` | `string` | Yes | The unique identifier of bookingAppointment |
+| `select` | `string[]` | No | Select properties to be returned |
+| `expand` | `string[]` | No | Expand related entities |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for an entity. Read-only. |
+| `@odata.type` | `string & string \| null` | No | — |
+| `additionalInformation` | `string \| null \| null` | No | Additional information that is sent to the customer when an appointment is confirmed. |
+| `anonymousJoinWebUrl` | `string \| null \| null` | No | The URL of the meeting to join anonymously. |
+| `appointmentLabel` | `string \| null \| null` | No | The custom label that can be stamped on this appointment by users. |
+| `createdDateTime` | `string \| null \| null` | No | The date, time, and time zone when the appointment was created. The timestamp type represents date and time information using ISO 8601 format and is always in UTC. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z. |
+| `customerEmailAddress` | `string \| null \| null` | No | The SMTP address of the bookingCustomer who books the appointment. |
+| `customerName` | `string \| null \| null` | No | The customer's name. |
+| `customerNotes` | `string \| null \| null` | No | Notes from the customer associated with this appointment. You can get the value only when you read this bookingAppointment by its ID. You can set this property only when you initially create an appointment with a new customer. |
+| `customerPhone` | `string \| null \| null` | No | The customer's phone number. |
+| `customers` | `object[] \| null` | No | A collection of customer properties for an appointment. An appointment contains a list of customer information and each unit will indicate the properties of a customer who is part of that appointment. Optional. |
+| `customerTimeZone` | `string \| null \| null` | No | The time zone of the customer. For a list of possible values, see dateTimeTimeZone. |
+| `duration` | `string \| null` | No | The length of the appointment, denoted in ISO8601 format. |
+| `endDateTime` | `object \| null` | No | — |
+| `filledAttendeesCount` | `number \| null` | No | The current number of customers in the appointment. |
+| `isCustomerAllowedToManageBooking` | `boolean \| null \| null` | No | Indicates that the customer can manage bookings created by the staff. The default value is false. |
+| `isLocationOnline` | `boolean \| null` | No | Indicates that the appointment is held online. The default value is false. |
+| `joinWebUrl` | `string \| null \| null` | No | The URL of the online meeting for the appointment. |
+| `lastUpdatedDateTime` | `string \| null \| null` | No | The date, time, and time zone when the booking business was last updated. The timestamp type represents date and time information using ISO 8601 format and is always in UTC. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z. |
+| `maximumAttendeesCount` | `number \| null` | No | The maximum number of customers allowed in an appointment. If maximumAttendeesCount of the service is greater than 1, pass valid customer IDs while creating or updating an appointment. To create a customer, use the Create bookingCustomer operation. |
+| `optOutOfCustomerEmail` | `boolean \| null` | No | If true indicates that the bookingCustomer for this appointment doesn't wish to receive a confirmation for this appointment. |
+| `postBuffer` | `string \| null` | No | The amount of time to reserve after the appointment ends, for cleaning up, as an example. The value is expressed in ISO8601 format. |
+| `preBuffer` | `string \| null` | No | The amount of time to reserve before the appointment begins, for preparation, as an example. The value is expressed in ISO8601 format. |
+| `price` | `number \| null \| string \| null \| string \| null \| null` | No | The regular price for an appointment for the specified bookingService. |
+| `priceType` | `string \| null` | No | Represents the type of pricing of a booking service. |
+| `reminders` | `object[] \| null` | No | The collection of customer reminders sent for this appointment. The value of this property is available only when reading this bookingAppointment by its ID. |
+| `selfServiceAppointmentId` | `string \| null \| null` | No | Another tracking ID for the appointment, if the appointment was created directly by the customer on the scheduling page, as opposed to by a staff member on behalf of the customer. |
+| `serviceId` | `string \| null \| null` | No | The ID of the bookingService associated with this appointment. |
+| `serviceLocation` | `object \| null` | No | The location where the service is delivered. |
+| `serviceName` | `string \| null` | No | The name of the bookingService associated with this appointment.This property is optional when creating a new appointment. If not specified, it's computed from the service associated with the appointment by the serviceId property. |
+| `serviceNotes` | `string \| null \| null` | No | Notes from a bookingStaffMember. The value of this property is available only when reading this bookingAppointment by its ID. |
+| `smsNotificationsEnabled` | `boolean \| null` | No | If true, indicates SMS notifications will be sent to the customers for the appointment. Default value is false. |
+| `staffMemberIds` | `(string \| null)[] \| null` | No | The ID of each bookingStaffMember who is scheduled in this appointment. |
+| `startDateTime` | `object \| null` | No | — |
+| `start` | `object \| null` | No | — |
+| `end` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customers full type">
+
+```text
+{
+  @odata.type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="endDateTime full type">
+
+```text
+{
+  dateTime?: string | null,
+  timeZone?: string | null | null,
+  @odata.type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reminders full type">
+
+```text
+{
+  message?: string | null,
+  offset?: string | null,
+  recipients?: string | null,
+  @odata.type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="serviceLocation full type">
+
+```text
+{
+  address?: {
+    city?: string | null | null,
+    countryOrRegion?: string | null | null,
+    postalCode?: string | null | null,
+    state?: string | null | null,
+    street?: string | null | null,
+    @odata.type?: string | null
+  } | null | null,
+  coordinates?: {
+    accuracy?: number | null | string | null | string | null | null,
+    altitude?: number | null | string | null | string | null | null,
+    altitudeAccuracy?: number | null | string | null | string | null | null,
+    latitude?: number | null | string | null | string | null | null,
+    longitude?: number | null | string | null | string | null | null,
+    @odata.type?: string | null
+  } | null | null,
+  displayName?: string | null | null,
+  locationEmailAddress?: string | null | null,
+  locationType?: string | null | null,
+  locationUri?: string | null | null,
+  uniqueId?: string | null | null,
+  uniqueIdType?: string | null | null,
+  @odata.type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="startDateTime full type">
+
+```text
+{
+  dateTime?: string | null,
+  timeZone?: string | null | null,
+  @odata.type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="start full type">
+
+```text
+{
+  dateTime?: string | null,
+  timeZone?: string | null | null,
+  @odata.type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="end full type">
+
+```text
+{
+  dateTime?: string | null,
+  timeZone?: string | null | null,
+  @odata.type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`appointments.list`
+
+List appointments in Microsoft Bookings using the documented API.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftbookings.api.appointments.list({ bookingBusinessId: 'fabrikam@contoso.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookingBusinessId` | `string` | Yes | The unique identifier of bookingBusiness |
+| `count` | `boolean` | No | Include count of items |
+| `expand` | `string[]` | No | Expand related entities |
+| `nextLink` | `string` | No | Pass the @odata.nextLink returned by this collection to continue the same request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.count` | `number \| null \| null` | No | — |
+| `@odata.nextLink` | `string \| null \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  @odata.type?: string & string | null,
+  additionalInformation?: string | null | null,
+  anonymousJoinWebUrl?: string | null | null,
+  appointmentLabel?: string | null | null,
+  createdDateTime?: string | null | null,
+  customerEmailAddress?: string | null | null,
+  customerName?: string | null | null,
+  customerNotes?: string | null | null,
+  customerPhone?: string | null | null,
+  customers?: {
+    @odata.type?: string | null
+  }[] | null,
+  customerTimeZone?: string | null | null,
+  duration?: string | null,
+  endDateTime?: {
+    dateTime?: string | null,
+    timeZone?: string | null | null,
+    @odata.type?: string | null
+  } | null,
+  filledAttendeesCount?: number | null,
+  isCustomerAllowedToManageBooking?: boolean | null | null,
+  isLocationOnline?: boolean | null,
+  joinWebUrl?: string | null | null,
+  lastUpdatedDateTime?: string | null | null,
+  maximumAttendeesCount?: number | null,
+  optOutOfCustomerEmail?: boolean | null,
+  postBuffer?: string | null,
+  preBuffer?: string | null,
+  price?: number | null | string | null | string | null | null,
+  priceType?: string | null,
+  reminders?: {
+    message?: string | null,
+    offset?: string | null,
+    recipients?: string | null,
+    @odata.type?: string | null
+  }[] | null,
+  selfServiceAppointmentId?: string | null | null,
+  serviceId?: string | null | null,
+  serviceLocation?: {
+    address?: {
+      city?: string | null | null,
+      countryOrRegion?: string | null | null,
+      postalCode?: string | null | null,
+      state?: string | null | null,
+      street?: string | null | null,
+      @odata.type?: string | null
+    } | null | null,
+    coordinates?: {
+      accuracy?: number | null | string | null | string | null | null,
+      altitude?: number | null | string | null | string | null | null,
+      altitudeAccuracy?: number | null | string | null | string | null | null,
+      latitude?: number | null | string | null | string | null | null,
+      longitude?: number | null | string | null | string | null | null,
+      @odata.type?: string | null
+    } | null | null,
+    displayName?: string | null | null,
+    locationEmailAddress?: string | null | null,
+    locationType?: string | null | null,
+    locationUri?: string | null | null,
+    uniqueId?: string | null | null,
+    uniqueIdType?: string | null | null,
+    @odata.type?: string | null
+  } | null | null,
+  serviceName?: string | null,
+  serviceNotes?: string | null | null,
+  smsNotificationsEnabled?: boolean | null,
+  staffMemberIds?: (string | null)[] | null,
+  startDateTime?: {
+    dateTime?: string | null,
+    timeZone?: string | null | null,
+    @odata.type?: string | null
+  } | null,
+  start?: {
+    dateTime?: string | null,
+    timeZone?: string | null | null,
+    @odata.type?: string | null
+  } | null,
+  end?: {
+    dateTime?: string | null,
+    timeZone?: string | null | null,
+    @odata.type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCalendarView
+
+`appointments.listCalendarView`
+
+List business calendarView.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftbookings.api.appointments.listCalendarView({ bookingBusinessId: 'fabrikam@contoso.com', start: '2018-04-30T00:00:00Z', end: '2018-05-10T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookingBusinessId` | `string` | Yes | The unique identifier of bookingBusiness |
+| `start` | `string` | Yes | The start date and time of the time range, represented in ISO 8601 format. For example, 2019-11-08T19:00:00-08:00 |
+| `end` | `string` | Yes | The end date and time of the time range, represented in ISO 8601 format. For example, 2019-11-08T20:00:00-08:00 |
+| `nextLink` | `string` | No | Pass the @odata.nextLink returned by this collection to continue the same request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.count` | `number \| null \| null` | No | — |
+| `@odata.nextLink` | `string \| null \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  @odata.type?: string & string | null,
+  additionalInformation?: string | null | null,
+  anonymousJoinWebUrl?: string | null | null,
+  appointmentLabel?: string | null | null,
+  createdDateTime?: string | null | null,
+  customerEmailAddress?: string | null | null,
+  customerName?: string | null | null,
+  customerNotes?: string | null | null,
+  customerPhone?: string | null | null,
+  customers?: {
+    @odata.type?: string | null
+  }[] | null,
+  customerTimeZone?: string | null | null,
+  duration?: string | null,
+  endDateTime?: {
+    dateTime?: string | null,
+    timeZone?: string | null | null,
+    @odata.type?: string | null
+  } | null,
+  filledAttendeesCount?: number | null,
+  isCustomerAllowedToManageBooking?: boolean | null | null,
+  isLocationOnline?: boolean | null,
+  joinWebUrl?: string | null | null,
+  lastUpdatedDateTime?: string | null | null,
+  maximumAttendeesCount?: number | null,
+  optOutOfCustomerEmail?: boolean | null,
+  postBuffer?: string | null,
+  preBuffer?: string | null,
+  price?: number | null | string | null | string | null | null,
+  priceType?: string | null,
+  reminders?: {
+    message?: string | null,
+    offset?: string | null,
+    recipients?: string | null,
+    @odata.type?: string | null
+  }[] | null,
+  selfServiceAppointmentId?: string | null | null,
+  serviceId?: string | null | null,
+  serviceLocation?: {
+    address?: {
+      city?: string | null | null,
+      countryOrRegion?: string | null | null,
+      postalCode?: string | null | null,
+      state?: string | null | null,
+      street?: string | null | null,
+      @odata.type?: string | null
+    } | null | null,
+    coordinates?: {
+      accuracy?: number | null | string | null | string | null | null,
+      altitude?: number | null | string | null | string | null | null,
+      altitudeAccuracy?: number | null | string | null | string | null | null,
+      latitude?: number | null | string | null | string | null | null,
+      longitude?: number | null | string | null | string | null | null,
+      @odata.type?: string | null
+    } | null | null,
+    displayName?: string | null | null,
+    locationEmailAddress?: string | null | null,
+    locationType?: string | null | null,
+    locationUri?: string | null | null,
+    uniqueId?: string | null | null,
+    uniqueIdType?: string | null | null,
+    @odata.type?: string | null
+  } | null | null,
+  serviceName?: string | null,
+  serviceNotes?: string | null | null,
+  smsNotificationsEnabled?: boolean | null,
+  staffMemberIds?: (string | null)[] | null,
+  startDateTime?: {
+    dateTime?: string | null,
+    timeZone?: string | null | null,
+    @odata.type?: string | null
+  } | null,
+  start?: {
+    dateTime?: string | null,
+    timeZone?: string | null | null,
+    @odata.type?: string | null
+  } | null,
+  end?: {
+    dateTime?: string | null,
+    timeZone?: string | null | null,
+    @odata.type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`appointments.update`
+
+Update bookingAppointment.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftbookings.api.appointments.update({ bookingBusinessId: 'fabrikam@contoso.com', bookingAppointmentId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', serviceNotes: 'Use the side entrance.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.type` | `#microsoft.graph.bookingAppointment` | No | — |
+| `bookingBusinessId` | `string` | Yes | The unique identifier of bookingBusiness |
+| `bookingAppointmentId` | `string` | Yes | The unique identifier of bookingAppointment |
+| `additionalInformation` | `string \| null` | No | Additional information that is sent to the customer when an appointment is confirmed. |
+| `appointmentLabel` | `string \| null` | No | The custom label that can be stamped on this appointment by users. |
+| `customerEmailAddress` | `string \| null` | No | The SMTP address of the bookingCustomer who books the appointment. |
+| `customerName` | `string \| null` | No | The customer's name. |
+| `customerNotes` | `string \| null` | No | Notes from the customer associated with this appointment. You can get the value only when you read this bookingAppointment by its ID. You can set this property only when you initially create an appointment with a new customer. |
+| `customerPhone` | `string \| null` | No | The customer's phone number. |
+| `customerTimeZone` | `string \| null` | No | The time zone of the customer. For a list of possible values, see dateTimeTimeZone. |
+| `customers` | `object[]` | No | — |
+| `isCustomerAllowedToManageBooking` | `boolean \| null` | No | Indicates that the customer can manage bookings created by the staff. The default value is false. |
+| `isLocationOnline` | `boolean` | No | Indicates that the appointment is held online. The default value is false. |
+| `maximumAttendeesCount` | `number` | No | The maximum number of customers allowed in an appointment. If maximumAttendeesCount of the service is greater than 1, pass valid customer IDs while creating or updating an appointment. To create a customer, use the Create bookingCustomer operation. |
+| `optOutOfCustomerEmail` | `boolean` | No | If true indicates that the bookingCustomer for this appointment doesn't wish to receive a confirmation for this appointment. |
+| `postBuffer` | `string` | No | The amount of time to reserve after the appointment ends, for cleaning up, as an example. The value is expressed in ISO8601 format. |
+| `preBuffer` | `string` | No | The amount of time to reserve before the appointment begins, for preparation, as an example. The value is expressed in ISO8601 format. |
+| `price` | `number \| null \| string \| null \| -INF \| INF \| NaN \| null` | No | The regular price for an appointment for the specified bookingService. |
+| `priceType` | `undefined \| fixedPrice \| startingAt \| hourly \| free \| priceVaries \| callUs \| notSet \| unknownFutureValue` | No | Represents the type of pricing of a booking service. |
+| `reminders` | `object[]` | No | The collection of customer reminders sent for this appointment. The value of this property is available only when reading this bookingAppointment by its ID. |
+| `serviceId` | `string \| null` | No | The ID of the bookingService associated with this appointment. |
+| `serviceLocation` | `object \| null` | No | The location where the service is delivered. |
+| `serviceName` | `string` | No | The name of the bookingService associated with this appointment.This property is optional when creating a new appointment. If not specified, it's computed from the service associated with the appointment by the serviceId property. |
+| `serviceNotes` | `string \| null` | No | Notes from a bookingStaffMember. The value of this property is available only when reading this bookingAppointment by its ID. |
+| `smsNotificationsEnabled` | `boolean` | No | If true, indicates SMS notifications will be sent to the customers for the appointment. Default value is false. |
+| `staffMemberIds` | `(string \| null)[]` | No | The ID of each bookingStaffMember who is scheduled in this appointment. |
+| `start` | `object` | No | — |
+| `end` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="customers full type">
+
+```text
+{
+  customerId?: string | null,
+  name?: string | null,
+  emailAddress?: string | null,
+  phone?: string | null,
+  notes?: string | null,
+  location?: {
+    address?: {
+      city?: string | null,
+      countryOrRegion?: string | null,
+      postalCode?: string | null,
+      state?: string | null,
+      street?: string | null,
+      @odata.type?: string
+    } | null,
+    coordinates?: {
+      accuracy?: number | null | string | null | -INF | INF | NaN | null,
+      altitude?: number | null | string | null | -INF | INF | NaN | null,
+      altitudeAccuracy?: number | null | string | null | -INF | INF | NaN | null,
+      latitude?: number | null | string | null | -INF | INF | NaN | null,
+      longitude?: number | null | string | null | -INF | INF | NaN | null,
+      @odata.type?: string
+    } | null,
+    displayName?: string | null,
+    locationEmailAddress?: string | null,
+    locationType?: default | conferenceRoom | homeAddress | businessAddress | geoCoordinates | streetAddress | hotel | restaurant | localBusiness | postalAddress | null,
+    locationUri?: string | null,
+    uniqueId?: string | null,
+    uniqueIdType?: unknown | locationStore | directory | private | bing | null,
+    @odata.type?: string
+  } | null,
+  timeZone?: string | null,
+  customQuestionAnswers?: {
+    answer?: string | null,
+    answerInputType?: text | radioButton | unknownFutureValue | null,
+    answerOptions?: (string | null)[],
+    isRequired?: boolean | null,
+    question?: string | null,
+    questionId?: string | null,
+    selectedOptions?: (string | null)[],
+    @odata.type?: string
+  }[],
+  @odata.type?: #microsoft.graph.bookingCustomerInformation
+}[]
+```
+</Accordion>
+
+<Accordion title="reminders full type">
+
+```text
+{
+  message?: string,
+  offset?: string,
+  recipients?: allAttendees | staff | customer | unknownFutureValue,
+  @odata.type?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="serviceLocation full type">
+
+```text
+{
+  address?: {
+    city?: string | null,
+    countryOrRegion?: string | null,
+    postalCode?: string | null,
+    state?: string | null,
+    street?: string | null,
+    @odata.type?: string
+  } | null,
+  coordinates?: {
+    accuracy?: number | null | string | null | -INF | INF | NaN | null,
+    altitude?: number | null | string | null | -INF | INF | NaN | null,
+    altitudeAccuracy?: number | null | string | null | -INF | INF | NaN | null,
+    latitude?: number | null | string | null | -INF | INF | NaN | null,
+    longitude?: number | null | string | null | -INF | INF | NaN | null,
+    @odata.type?: string
+  } | null,
+  displayName?: string | null,
+  locationEmailAddress?: string | null,
+  locationType?: default | conferenceRoom | homeAddress | businessAddress | geoCoordinates | streetAddress | hotel | restaurant | localBusiness | postalAddress | null,
+  locationUri?: string | null,
+  uniqueId?: string | null,
+  uniqueIdType?: unknown | locationStore | directory | private | bing | null,
+  @odata.type?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="start full type">
+
+```text
+{
+  @odata.type?: #microsoft.graph.dateTimeTimeZone,
+  dateTime: string,
+  timeZone: string
+}
+```
+</Accordion>
+
+<Accordion title="end full type">
+
+```text
+{
+  @odata.type?: #microsoft.graph.dateTimeTimeZone,
+  dateTime: string,
+  timeZone: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MicrosoftBookings accepted the call; it answered with no body. |
+
+
+
+---
+

@@ -1,0 +1,2011 @@
+---
+title: "Smartlead API: Inbox"
+sidebarTitle: "Inbox"
+description: "Smartlead API reference for Inbox: 28 `smartlead.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Smartlead API reference](/plugins/smartlead/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## associateUntrackedReply
+
+`inbox.associateUntrackedReply`
+
+Link an untracked reply to a campaign lead so it shows as that lead's reply in the Master Inbox.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.inbox.associateUntrackedReply({ emailCampaignId: 1, leadMapId: 1, untrackedReplyId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailCampaignId` | `number` | Yes | Campaign ID (minimum: 1) |
+| `leadMapId` | `number` | Yes | The lead's campaign mapping ID in that campaign (minimum: 1) |
+| `untrackedReplyId` | `string` | Yes | Untracked reply ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sucess` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  leadMapId?: number | null,
+  swMessageId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## blockDomains
+
+`inbox.blockDomains`
+
+Block one or more email domains to prevent future outreach.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.inbox.blockDomains({
+	domains: ['Northwind'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domains` | `string[]` | Yes | Array of domain strings to block (minimum 1 domain) Examples: `["spam.com", "invalid.com", "bounces.net"]` |
+| `source` | `string` | No | Block source for tracking: `manual`, `bounce`, `complaint`, or `invalid` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  blocked_domains?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createNote
+
+`inbox.createNote`
+
+Create a note for a specific lead in a campaign.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.inbox.createNote({ email_lead_map_id: '123', note_message: 'Northwind' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_lead_map_id` | `string \| number` | Yes | Lead-campaign mapping ID |
+| `note_message` | `string` | Yes | Note content |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | null,
+  note?: {
+    id?: string | null,
+    created_at?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSavedView
+
+`inbox.createSavedView`
+
+Create a saved Master Inbox view (a named set of filters).
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.inbox.createSavedView({
+	name: 'Spring outreach',
+	filters: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | View name (1–255 characters) |
+| `filters` | `object` | Yes | The view's filters. Accepts exactly the same `filters` object as [Get Custom View Emails](/api-reference/inbox/get-views): `search`, `leadCategories`, `emailStatus`, `campaignId`, `emailAccountId`, `campaignTeamMemberId`, `campaignTagId`, `campaignClientId`, `replyTimeBetween`, `subSequenceId`. Any other key is rejected with `400`. |
+| `limitedAccess` | `boolean` | No | Limited access flag stored on the view |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  search?: string | null,
+  leadCategories?: {
+    unassigned?: boolean | null,
+    isAssigned?: boolean | null,
+    categoryIdsNotIn?: number[] | null,
+    categoryIdsIn?: number[] | null
+  } | null,
+  emailStatus?: Opened | Clicked | Replied | Unsubscribed | Bounced | Accepted | Not Replied | "" | null,
+  campaignId?: number | null,
+  emailAccountId?: number | null,
+  campaignTeamMemberId?: number | null,
+  campaignTagId?: number | null,
+  campaignClientId?: number | null,
+  replyTimeBetween?: string[] | null,
+  subSequenceId?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  filters?: {
+    emailStatus?: string | null,
+    leadCategories?: {
+      categoryIdsIn?: number[] | null
+    } | null
+  } | null,
+  limitedAccess?: boolean | null,
+  teamMemberId?: any | null,
+  clientId?: any | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTask
+
+`inbox.createTask`
+
+Create a task for a specific lead in a campaign.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.inbox.createTask({ email_lead_map_id: '123', name: 'Spring outreach' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_lead_map_id` | `string \| number` | Yes | Lead-campaign mapping ID |
+| `name` | `string` | Yes | Task title/name |
+| `description` | `string \| null` | No | Detailed task notes (optional) |
+| `priority` | `LOW \| MEDIUM \| HIGH` | No | Task priority: `LOW`, `MEDIUM`, or `HIGH` |
+| `due_date` | `string \| null` | No | Due date in ISO 8601 format (optional) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | null,
+  task?: {
+    id?: number | null,
+    created_at?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## forward
+
+`inbox.forward`
+
+Forward an email to other recipients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartlead.api.inbox.forward({
+	campaign_id: 123,
+	message_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d',
+	stats_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d',
+	to_emails: 'jane.doe@northwind.test',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | Campaign ID |
+| `message_id` | `string` | Yes | Message ID to forward |
+| `stats_id` | `string` | Yes | Email stats ID |
+| `to_emails` | `string` | Yes | Comma-separated recipient email addresses. |
+| `forward_email_body` | `string` | No | Custom HTML or plain-text body prepended above the auto-generated forwarded message chain. Mirrors the "compose" textbox in the Global Inbox UI when forwarding from the app. When omitted, only the auto-generated forwarded chain is sent. |
+| `forward_email_subject` | `string` | No | Custom subject line for the forwarded email. Overrides the original campaign's subject when provided. When omitted, the original campaign subject is used. |
+| `cc_emails` | `string` | No | Optional comma-separated CC recipient email addresses. |
+| `bcc_emails` | `string` | No | Optional comma-separated BCC recipient email addresses. |
+| `from_email_account_id` | `number` | No | — |
+| `from_email` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `messageId` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`inbox.get`
+
+Fetch a specific master inbox item by its unique identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.inbox.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier of the master inbox item. This is the `campaign_lead_map_id` from other inbox endpoints. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok?: boolean | null,
+  data?: {
+    lead_category_id?: number | null,
+    last_sent_time?: string | null,
+    last_reply_time?: string | null,
+    has_new_unread_email?: boolean | null,
+    email_account_id?: number | null,
+    revenue?: string | null,
+    is_pushed_to_sub_sequence?: boolean | null,
+    lead_first_name?: string | null,
+    lead_last_name?: string | null,
+    lead_email?: string | null,
+    email_lead_id?: string | null,
+    email_lead_map_id?: string | null,
+    lead_status?: string | null,
+    current_sequence_number?: number | null,
+    sub_sequence_id?: any | null,
+    old_replaced_lead_data?: any | null,
+    lead_next_timestamp_to_send?: string | null,
+    email_campaign_seq_id?: number | null,
+    is_important?: boolean | null,
+    is_archived?: boolean | null,
+    is_snoozed?: boolean | null,
+    team_member_id?: any | null,
+    is_ooo_automated_push_lead?: boolean | null,
+    email_campaign_id?: number | null,
+    email_campaign_name?: string | null,
+    client_id?: any | null,
+    belongs_to_sub_sequence?: boolean | null,
+    campaign_sending_schedule?: {
+      tz?: string | null,
+      days?: number[] | null,
+      startHour?: string | null,
+      endHour?: string | null
+    } | null
+  }[] | null
+} | {
+  ok?: boolean | null,
+  data?: any[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getArchived
+
+`inbox.getArchived`
+
+Retrieve archived conversations removed from active inbox.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.inbox.getArchived({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fetch_message_history` | `boolean` | No | Include full thread history |
+| `offset` | `number` | No | Pagination offset |
+| `limit` | `number` | No | Records per page (1-20) |
+| `filters` | `object` | No | Standard inbox filters - campaignId max 5, emailAccountId max 10 |
+| `sortBy` | `REPLY_TIME_DESC \| SENT_TIME_DESC \| null` | No | `REPLY_TIME_DESC` or `SENT_TIME_DESC` |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  search?: string | null,
+  leadCategories?: {
+    unassigned?: boolean | null,
+    isAssigned?: boolean | null,
+    categoryIdsNotIn?: number[] | null,
+    categoryIdsIn?: number[] | null
+  } | null,
+  emailStatus?: Opened | Clicked | Replied | Unsubscribed | Bounced | Accepted | Not Replied | (Opened | Clicked | Replied | Unsubscribed | Bounced | Accepted | Not Replied)[] | "" | null,
+  campaignId?: number | number[] | null,
+  emailAccountId?: number | number[] | null,
+  campaignTeamMemberId?: number | number[] | null,
+  campaignTagId?: number | number[] | null,
+  campaignClientId?: number | number[] | null,
+  replyTimeBetween?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+
+
+
+---
+
+## getAssigned
+
+`inbox.getAssigned`
+
+Retrieve all emails and conversations assigned to the authenticated user.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.inbox.getAssigned({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fetch_message_history` | `boolean` | No | Include full email thread history. Set to `true` to get complete conversation context. |
+| `offset` | `number` | No | Number of records to skip for pagination. Must be non-negative. |
+| `limit` | `number` | No | Number of records to return per page. Must be between 1 and 20. |
+| `filters` | `object` | No | Advanced filtering options |
+| `sortBy` | `REPLY_TIME_DESC \| SENT_TIME_DESC \| null` | No | Sort order for results - `REPLY_TIME_DESC`: Most recent replies first (default) - `SENT_TIME_DESC`: Most recently sent emails first |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  search?: string | null,
+  leadCategories?: {
+    unassigned?: boolean | null,
+    isAssigned?: boolean | null,
+    categoryIdsNotIn?: number[] | null,
+    categoryIdsIn?: number[] | null
+  } | null,
+  emailStatus?: Opened | Clicked | Replied | Unsubscribed | Bounced | Accepted | Not Replied | "" | null,
+  campaignId?: number | null,
+  emailAccountId?: number | null,
+  campaignTeamMemberId?: number | null,
+  campaignTagId?: number | null,
+  campaignClientId?: number | null,
+  replyTimeBetween?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lead_category_id?: number | null,
+  last_sent_time?: string | null,
+  last_reply_time?: string | null,
+  has_new_unread_email?: boolean | null,
+  email_account_id?: number | null,
+  revenue?: string | null,
+  is_pushed_to_sub_sequence?: boolean | null,
+  lead_first_name?: string | null,
+  lead_last_name?: string | null,
+  lead_email?: string | null,
+  email_lead_id?: string | null,
+  email_lead_map_id?: string | null,
+  lead_status?: string | null,
+  current_sequence_number?: number | null,
+  sub_sequence_id?: any | null,
+  old_replaced_lead_data?: any | null,
+  lead_next_timestamp_to_send?: string | null,
+  email_campaign_seq_id?: number | null,
+  is_important?: boolean | null,
+  is_archived?: boolean | null,
+  is_snoozed?: boolean | null,
+  team_member_id?: any | null,
+  is_ooo_automated_push_lead?: boolean | null,
+  email_campaign_id?: number | null,
+  email_campaign_name?: string | null,
+  client_id?: any | null,
+  belongs_to_sub_sequence?: boolean | null,
+  campaign_sending_schedule?: {
+    tz?: string | null,
+    days?: number[] | null,
+    startHour?: string | null,
+    endHour?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getImportant
+
+`inbox.getImportant`
+
+Retrieve emails marked as important to prioritize high-value conversations.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.inbox.getImportant({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fetch_message_history` | `boolean` | No | Include full email thread history - `false`: Only latest message (recommended for list views) - `true`: Complete conversation thread |
+| `offset` | `number` | No | Number of records to skip for pagination |
+| `limit` | `number` | No | Number of records per page (1-20) |
+| `filters` | `object` | No | Advanced filtering options |
+| `sortBy` | `REPLY_TIME_DESC \| SENT_TIME_DESC \| null` | No | Sort order: `REPLY_TIME_DESC` or `SENT_TIME_DESC` |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  search?: string | null,
+  leadCategories?: {
+    unassigned?: boolean | null,
+    isAssigned?: boolean | null,
+    categoryIdsNotIn?: number[] | null,
+    categoryIdsIn?: number[] | null
+  } | null,
+  emailStatus?: Opened | Clicked | Replied | Unsubscribed | Bounced | Accepted | Not Replied | (Opened | Clicked | Replied | Unsubscribed | Bounced | Accepted | Not Replied)[] | "" | null,
+  campaignId?: number | number[] | null,
+  emailAccountId?: number | number[] | null,
+  campaignTeamMemberId?: number | number[] | null,
+  campaignTagId?: number | number[] | null,
+  campaignClientId?: number | number[] | null,
+  replyTimeBetween?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lead_category_id?: number | null,
+  last_sent_time?: string | null,
+  last_reply_time?: string | null,
+  has_new_unread_email?: boolean | null,
+  email_account_id?: number | null,
+  revenue?: string | null,
+  is_pushed_to_sub_sequence?: boolean | null,
+  lead_first_name?: string | null,
+  lead_last_name?: string | null,
+  lead_email?: string | null,
+  email_lead_id?: string | null,
+  email_lead_map_id?: string | null,
+  lead_status?: string | null,
+  current_sequence_number?: number | null,
+  sub_sequence_id?: any | null,
+  old_replaced_lead_data?: any | null,
+  lead_next_timestamp_to_send?: string | null,
+  email_campaign_seq_id?: number | null,
+  is_important?: boolean | null,
+  is_archived?: boolean | null,
+  is_snoozed?: boolean | null,
+  team_member_id?: any | null,
+  is_ooo_automated_push_lead?: boolean | null,
+  email_campaign_id?: number | null,
+  email_campaign_name?: string | null,
+  client_id?: any | null,
+  belongs_to_sub_sequence?: boolean | null,
+  campaign_sending_schedule?: {
+    tz?: string | null,
+    days?: number[] | null,
+    startHour?: string | null,
+    endHour?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMessages
+
+`inbox.getMessages`
+
+Retrieve all lead replies across all campaigns in your unified inbox.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.inbox.getMessages({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fetch_message_history` | `boolean` | No | Include full email thread history. - `true`: Returns complete conversation thread (slower, more data) - `false`: Returns only latest message (faster, recommended for list views) **Performance tip**: Use `false` for list views, `true` only when viewing individual conversations. |
+| `offset` | `number` | No | Number of records to skip for pagination. Must be non-negative. |
+| `limit` | `number` | No | Number of records to return per page. Must be between 1 and 20. |
+| `filters` | `object` | No | Advanced filtering options |
+| `sortBy` | `REPLY_TIME_DESC \| SENT_TIME_DESC \| null` | No | Sort order for results - `REPLY_TIME_DESC`: Most recent replies first (default) - `SENT_TIME_DESC`: Most recently sent emails first |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  search?: string | null,
+  leadCategories?: {
+    unassigned?: boolean | null,
+    isAssigned?: boolean | null,
+    categoryIdsNotIn?: number[] | null,
+    categoryIdsIn?: number[] | null
+  } | null,
+  emailStatus?: Opened | Clicked | Replied | Unsubscribed | Bounced | Accepted | Not Replied | (Opened | Clicked | Replied | Unsubscribed | Bounced | Accepted | Not Replied)[] | "" | null,
+  campaignId?: number | number[] | null,
+  emailAccountId?: number | number[] | null,
+  campaignTeamMemberId?: number | number[] | null,
+  campaignTagId?: number | number[] | null,
+  campaignClientId?: number | number[] | null,
+  replyTimeBetween?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok?: boolean | null,
+  data?: {
+    lead_category_id?: number | null,
+    last_sent_time?: string | null,
+    last_reply_time?: string | null,
+    has_new_unread_email?: boolean | null,
+    email_account_id?: number | null,
+    revenue?: string | null,
+    is_pushed_to_sub_sequence?: boolean | null,
+    lead_first_name?: string | null,
+    lead_last_name?: string | null,
+    lead_email?: string | null,
+    email_lead_id?: string | null,
+    email_lead_map_id?: string | null,
+    lead_status?: string | null,
+    current_sequence_number?: number | null,
+    sub_sequence_id?: any | null,
+    old_replaced_lead_data?: any | null,
+    lead_next_timestamp_to_send?: string | null,
+    email_campaign_seq_id?: number | null,
+    is_important?: boolean | null,
+    is_archived?: boolean | null,
+    is_snoozed?: boolean | null,
+    team_member_id?: any | null,
+    is_ooo_automated_push_lead?: boolean | null,
+    email_campaign_id?: number | null,
+    email_campaign_name?: string | null,
+    client_id?: any | null,
+    belongs_to_sub_sequence?: boolean | null,
+    campaign_sending_schedule?: {
+      tz?: string | null,
+      days?: number[] | null,
+      startHour?: string | null,
+      endHour?: string | null
+    } | null
+  }[] | null,
+  offset?: number | null,
+  limit?: number | null
+} | {
+  ok?: boolean | null,
+  data?: {
+    lead_category_id?: number | null,
+    last_sent_time?: string | null,
+    last_reply_time?: string | null,
+    has_new_unread_email?: boolean | null,
+    email_account_id?: number | null,
+    revenue?: string | null,
+    is_pushed_to_sub_sequence?: boolean | null,
+    lead_first_name?: string | null,
+    lead_last_name?: string | null,
+    lead_email?: string | null,
+    email_lead_id?: string | null,
+    email_lead_map_id?: string | null,
+    lead_status?: string | null,
+    current_sequence_number?: number | null,
+    sub_sequence_id?: any | null,
+    old_replaced_lead_data?: any | null,
+    lead_next_timestamp_to_send?: string | null,
+    email_campaign_seq_id?: number | null,
+    is_important?: boolean | null,
+    is_archived?: boolean | null,
+    is_snoozed?: boolean | null,
+    team_member_id?: any | null,
+    is_ooo_automated_push_lead?: boolean | null,
+    email_campaign_id?: number | null,
+    email_campaign_name?: string | null,
+    client_id?: any | null,
+    belongs_to_sub_sequence?: boolean | null,
+    campaign_sending_schedule?: {
+      tz?: string | null,
+      days?: number[] | null,
+      startHour?: string | null,
+      endHour?: string | null
+    } | null,
+    email_history?: {
+      stats_id?: string | null,
+      from?: string | null,
+      to?: string | null,
+      type?: string | null,
+      message_id?: string | null,
+      time?: string | null,
+      email_body?: string | null,
+      subject?: string | null,
+      email_seq_number?: string | null,
+      open_count?: number | null,
+      click_count?: number | null,
+      click_details?: {
+      } | null,
+      cc?: any | null,
+      attachments?: any[] | null
+    }[] | null
+  }[] | null,
+  offset?: number | null,
+  limit?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getReminders
+
+`inbox.getReminders`
+
+Retrieve emails with active reminders sorted by reminder time.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.inbox.getReminders({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Pagination offset |
+| `limit` | `number` | No | Records per page (1-20) |
+| `filters` | `object` | No | Filter object with the following optional fields: `search` (string), `campaignId` (number or array, max 5), `emailAccountId` (number or array, max 10), `emailStatus` (string or array — valid values: `Opened`, `Clicked`, `Replied`, `Unsubscribed`, `Bounced`, `Accepted`, `Not Replied`), `leadCategories` (object with `categoryIdsIn`, `categoryIdsNotIn`, `unassigned`, `isAssigned`), `campaignTeamMemberId` (number or array, max 10), `campaignTagId` (number or array, max 10), `campaignClientId` (number or array, max 10), `replyTimeBetween` (array of 2 date strings). |
+| `sortBy` | `REMINDER_TIME_DESC \| REMINDER_TIME_ASC \| null` | No | **Unique Sort Options:** - `REMINDER_TIME_ASC`: Earliest reminders first (overdue → upcoming) - `REMINDER_TIME_DESC`: Latest reminders first (upcoming → overdue) |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  search?: string | null,
+  leadCategories?: {
+    unassigned?: boolean | null,
+    isAssigned?: boolean | null,
+    categoryIdsNotIn?: number[] | null,
+    categoryIdsIn?: number[] | null
+  } | null,
+  emailStatus?: Opened | Clicked | Replied | Unsubscribed | Bounced | Accepted | Not Replied | (Opened | Clicked | Replied | Unsubscribed | Bounced | Accepted | Not Replied)[] | "" | null,
+  campaignId?: number | number[] | null,
+  emailAccountId?: number | number[] | null,
+  campaignTeamMemberId?: number | number[] | null,
+  campaignTagId?: number | number[] | null,
+  campaignClientId?: number | number[] | null,
+  replyTimeBetween?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lead_category_id?: number | null,
+  last_sent_time?: string | null,
+  last_reply_time?: string | null,
+  has_new_unread_email?: boolean | null,
+  email_account_id?: number | null,
+  revenue?: string | null,
+  is_pushed_to_sub_sequence?: boolean | null,
+  lead_first_name?: string | null,
+  lead_last_name?: string | null,
+  lead_email?: string | null,
+  email_lead_id?: string | null,
+  email_lead_map_id?: string | null,
+  lead_status?: string | null,
+  current_sequence_number?: number | null,
+  sub_sequence_id?: any | null,
+  old_replaced_lead_data?: any | null,
+  lead_next_timestamp_to_send?: string | null,
+  email_campaign_seq_id?: number | null,
+  is_important?: boolean | null,
+  is_archived?: boolean | null,
+  is_snoozed?: boolean | null,
+  team_member_id?: any | null,
+  is_ooo_automated_push_lead?: boolean | null,
+  email_campaign_id?: number | null,
+  email_campaign_name?: string | null,
+  client_id?: any | null,
+  belongs_to_sub_sequence?: boolean | null,
+  campaign_sending_schedule?: {
+    tz?: string | null,
+    days?: number[] | null,
+    startHour?: string | null,
+    endHour?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getScheduled
+
+`inbox.getScheduled`
+
+Retrieve emails queued for future sending with schedule time sorting.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.inbox.getScheduled({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fetch_message_history` | `boolean` | No | Include full thread history |
+| `offset` | `number` | No | Pagination offset |
+| `limit` | `number` | No | Records per page (1-20) |
+| `filters` | `object` | No | Standard inbox filters - campaignId max 5, emailAccountId max 10 |
+| `sortBy` | `SCHEDULED_TIME_DESC \| SCHEDULED_TIME_ASC \| null` | No | **Unique Options**: `SCHEDULED_TIME_ASC` or `SCHEDULED_TIME_DESC` |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  search?: string | null,
+  leadCategories?: {
+    unassigned?: boolean | null,
+    isAssigned?: boolean | null,
+    categoryIdsNotIn?: number[] | null,
+    categoryIdsIn?: number[] | null
+  } | null,
+  emailStatus?: Opened | Clicked | Replied | Unsubscribed | Bounced | Accepted | Not Replied | (Opened | Clicked | Replied | Unsubscribed | Bounced | Accepted | Not Replied)[] | "" | null,
+  campaignId?: number | number[] | null,
+  emailAccountId?: number | number[] | null,
+  campaignTeamMemberId?: number | number[] | null,
+  campaignTagId?: number | number[] | null,
+  campaignClientId?: number | number[] | null,
+  replyTimeBetween?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lead_category_id?: number | null,
+  last_sent_time?: string | null,
+  last_reply_time?: string | null,
+  has_new_unread_email?: boolean | null,
+  email_account_id?: number | null,
+  revenue?: string | null,
+  is_pushed_to_sub_sequence?: boolean | null,
+  lead_first_name?: string | null,
+  lead_last_name?: string | null,
+  lead_email?: string | null,
+  email_lead_id?: string | null,
+  email_lead_map_id?: string | null,
+  lead_status?: string | null,
+  current_sequence_number?: number | null,
+  sub_sequence_id?: any | null,
+  old_replaced_lead_data?: any | null,
+  lead_next_timestamp_to_send?: string | null,
+  email_campaign_seq_id?: number | null,
+  is_important?: boolean | null,
+  is_archived?: boolean | null,
+  is_snoozed?: boolean | null,
+  team_member_id?: any | null,
+  is_ooo_automated_push_lead?: boolean | null,
+  email_campaign_id?: number | null,
+  email_campaign_name?: string | null,
+  client_id?: any | null,
+  belongs_to_sub_sequence?: boolean | null,
+  campaign_sending_schedule?: {
+    tz?: string | null,
+    days?: number[] | null,
+    startHour?: string | null,
+    endHour?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSent
+
+`inbox.getSent`
+
+Retrieve all sent emails across campaigns with comprehensive filtering and pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.inbox.getSent({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Number of records to skip for pagination. Must be non-negative. |
+| `limit` | `number` | No | Number of records to return per page. Must be between 1 and 20. |
+| `filters` | `object` | No | Advanced filtering options to segment your sent emails |
+| `sortBy` | `REPLY_TIME_DESC \| SENT_TIME_DESC \| null` | No | Sort order for results - `REPLY_TIME_DESC`: Most recent replies first (default, best for active conversations) - `SENT_TIME_DESC`: Most recently sent emails first (best for tracking recent outreach) |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  search?: string | null,
+  leadCategories?: {
+    unassigned?: boolean | null,
+    isAssigned?: boolean | null,
+    categoryIdsNotIn?: number[] | null,
+    categoryIdsIn?: number[] | null
+  } | null,
+  emailStatus?: Opened | Clicked | Replied | Unsubscribed | Bounced | Accepted | Not Replied | (Opened | Clicked | Replied | Unsubscribed | Bounced | Accepted | Not Replied)[] | "" | null,
+  campaignId?: number | number[] | null,
+  emailAccountId?: number | number[] | null,
+  campaignTeamMemberId?: number | number[] | null,
+  campaignTagId?: number | number[] | null,
+  campaignClientId?: number | number[] | null,
+  replyTimeBetween?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lead_category_id?: number | null,
+  last_sent_time?: string | null,
+  last_reply_time?: string | null,
+  has_new_unread_email?: boolean | null,
+  email_account_id?: number | null,
+  revenue?: string | null,
+  is_pushed_to_sub_sequence?: boolean | null,
+  lead_first_name?: string | null,
+  lead_last_name?: string | null,
+  lead_email?: string | null,
+  email_lead_id?: string | null,
+  email_lead_map_id?: string | null,
+  lead_status?: string | null,
+  current_sequence_number?: number | null,
+  sub_sequence_id?: any | null,
+  old_replaced_lead_data?: any | null,
+  lead_next_timestamp_to_send?: string | null,
+  email_campaign_seq_id?: number | null,
+  is_important?: boolean | null,
+  is_archived?: boolean | null,
+  is_snoozed?: boolean | null,
+  team_member_id?: any | null,
+  is_ooo_automated_push_lead?: boolean | null,
+  email_campaign_id?: number | null,
+  email_campaign_name?: string | null,
+  client_id?: any | null,
+  belongs_to_sub_sequence?: boolean | null,
+  campaign_sending_schedule?: {
+    tz?: string | null,
+    days?: number[] | null,
+    startHour?: string | null,
+    endHour?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSnoozed
+
+`inbox.getSnoozed`
+
+Retrieve emails temporarily snoozed for later follow-up.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.inbox.getSnoozed({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fetch_message_history` | `boolean` | No | Include full email thread history |
+| `offset` | `number` | No | Pagination offset |
+| `limit` | `number` | No | Records per page (1-20) |
+| `filters` | `object` | No | Filter object with the following optional fields: `search` (string), `campaignId` (number or array, max 5), `emailAccountId` (number or array, max 10), `emailStatus` (string or array — valid values: `Opened`, `Clicked`, `Replied`, `Unsubscribed`, `Bounced`, `Accepted`, `Not Replied`), `leadCategories` (object with `categoryIdsIn`, `categoryIdsNotIn`, `unassigned`, `isAssigned`), `campaignTeamMemberId` (number or array, max 10), `campaignTagId` (number or array, max 10), `campaignClientId` (number or array, max 10), `replyTimeBetween` (array of 2 date strings). |
+| `sortBy` | `REPLY_TIME_DESC \| SENT_TIME_DESC \| null` | No | `REPLY_TIME_DESC` or `SENT_TIME_DESC` |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  search?: string | null,
+  leadCategories?: {
+    unassigned?: boolean | null,
+    isAssigned?: boolean | null,
+    categoryIdsNotIn?: number[] | null,
+    categoryIdsIn?: number[] | null
+  } | null,
+  emailStatus?: Opened | Clicked | Replied | Unsubscribed | Bounced | Accepted | Not Replied | (Opened | Clicked | Replied | Unsubscribed | Bounced | Accepted | Not Replied)[] | "" | null,
+  campaignId?: number | number[] | null,
+  emailAccountId?: number | number[] | null,
+  campaignTeamMemberId?: number | number[] | null,
+  campaignTagId?: number | number[] | null,
+  campaignClientId?: number | number[] | null,
+  replyTimeBetween?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lead_category_id?: number | null,
+  last_sent_time?: string | null,
+  last_reply_time?: string | null,
+  has_new_unread_email?: boolean | null,
+  email_account_id?: number | null,
+  revenue?: string | null,
+  is_pushed_to_sub_sequence?: boolean | null,
+  lead_first_name?: string | null,
+  lead_last_name?: string | null,
+  lead_email?: string | null,
+  email_lead_id?: string | null,
+  email_lead_map_id?: string | null,
+  lead_status?: string | null,
+  current_sequence_number?: number | null,
+  sub_sequence_id?: any | null,
+  old_replaced_lead_data?: any | null,
+  lead_next_timestamp_to_send?: string | null,
+  email_campaign_seq_id?: number | null,
+  is_important?: boolean | null,
+  is_archived?: boolean | null,
+  is_snoozed?: boolean | null,
+  team_member_id?: any | null,
+  is_ooo_automated_push_lead?: boolean | null,
+  email_campaign_id?: number | null,
+  email_campaign_name?: string | null,
+  client_id?: any | null,
+  belongs_to_sub_sequence?: boolean | null,
+  campaign_sending_schedule?: {
+    tz?: string | null,
+    days?: number[] | null,
+    startHour?: string | null,
+    endHour?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUnread
+
+`inbox.getUnread`
+
+Retrieve all unread replies from leads to ensure no important responses are missed.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.inbox.getUnread({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fetch_message_history` | `boolean` | No | Include full email thread history - `false`: Only latest message (recommended for list views) - `true`: Complete conversation thread (use for detail views) |
+| `offset` | `number` | No | Number of records to skip for pagination. Must be non-negative. |
+| `limit` | `number` | No | Number of records to return per page. Must be between 1 and 20. |
+| `filters` | `object` | No | Advanced filtering options to segment unread replies |
+| `sortBy` | `REPLY_TIME_DESC \| SENT_TIME_DESC \| null` | No | Sort order for results - `REPLY_TIME_DESC`: Most recent replies first (default, recommended) - `SENT_TIME_DESC`: Most recently sent emails first |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  search?: string | null,
+  leadCategories?: {
+    unassigned?: boolean | null,
+    isAssigned?: boolean | null,
+    categoryIdsNotIn?: number[] | null,
+    categoryIdsIn?: number[] | null
+  } | null,
+  emailStatus?: Opened | Clicked | Replied | Unsubscribed | Bounced | Accepted | Not Replied | (Opened | Clicked | Replied | Unsubscribed | Bounced | Accepted | Not Replied)[] | "" | null,
+  campaignId?: number | number[] | null,
+  emailAccountId?: number | number[] | null,
+  campaignTeamMemberId?: number | number[] | null,
+  campaignTagId?: number | number[] | null,
+  campaignClientId?: number | number[] | null,
+  replyTimeBetween?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lead_category_id?: number | null,
+  last_sent_time?: string | null,
+  last_reply_time?: string | null,
+  has_new_unread_email?: boolean | null,
+  email_account_id?: number | null,
+  revenue?: string | null,
+  is_pushed_to_sub_sequence?: boolean | null,
+  lead_first_name?: string | null,
+  lead_last_name?: string | null,
+  lead_email?: string | null,
+  email_lead_id?: string | null,
+  email_lead_map_id?: string | null,
+  lead_status?: string | null,
+  current_sequence_number?: number | null,
+  sub_sequence_id?: any | null,
+  old_replaced_lead_data?: any | null,
+  lead_next_timestamp_to_send?: string | null,
+  email_campaign_seq_id?: number | null,
+  is_important?: boolean | null,
+  is_archived?: boolean | null,
+  is_snoozed?: boolean | null,
+  team_member_id?: any | null,
+  is_ooo_automated_push_lead?: boolean | null,
+  email_campaign_id?: number | null,
+  email_campaign_name?: string | null,
+  client_id?: any | null,
+  belongs_to_sub_sequence?: boolean | null,
+  campaign_sending_schedule?: {
+    tz?: string | null,
+    days?: number[] | null,
+    startHour?: string | null,
+    endHour?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUnreadCount
+
+`inbox.getUnreadCount`
+
+Count unread replies in the master inbox without fetching the messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.inbox.getUnreadCount({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object` | No | Optional. Send `{}` (or no `filters`) to count every unread reply you can see. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  leadCategories?: {
+    unassigned?: boolean | null,
+    isAssigned?: boolean | null,
+    categoryIdsIn?: number[] | null,
+    categoryIdsNotIn?: number[] | null
+  } | null,
+  emailStatus?: Opened | Clicked | Replied | Unsubscribed | Bounced | Accepted | Not Replied | "" | null | (Opened | Clicked | Replied | Unsubscribed | Bounced | Accepted | Not Replied)[],
+  campaignId?: number | null | number[],
+  emailAccountId?: number | null | number[],
+  campaignTeamMemberId?: number | null | number[],
+  campaignTagId?: number | null | number[],
+  campaignClientId?: number | null | number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `count` | `number \| null` | No | — |
+
+
+
+---
+
+## getUntracked
+
+`inbox.getUntracked`
+
+Retrieve replies not tracked by SmartLead campaigns.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.inbox.getUntracked({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Results per page (1-100) |
+| `offset` | `number` | No | Pagination offset |
+| `fetchAttachments` | `boolean` | No | Include attachment metadata. **Performance tip**: Keep false for list views |
+| `fetchBody` | `boolean` | No | Include full email body. **Performance tip**: Keep false for list views |
+| `from_email` | `string` | No | Filter by sender email address |
+| `to_email` | `string` | No | Filter by recipient email address |
+| `subject_line` | `string` | No | Filter by email subject line (partial match) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null,
+  data?: {
+    replies?: {
+      id?: string | null,
+      account_id?: number | null,
+      message_id?: string | null,
+      uid?: string | null,
+      sender_detail?: string | null,
+      recipient_detail?: string | null,
+      cc?: any | null,
+      bcc?: any | null,
+      subject?: string | null,
+      visible_text?: string | null,
+      reply_picked_time?: string | null,
+      is_read?: boolean | null,
+      has_attachment?: boolean | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      body?: string | null,
+      attachments?: {
+        id?: string | null,
+        file_type?: string | null,
+        file_size?: number | null,
+        file_name?: string | null,
+        charset?: any | null,
+        file_url?: string | null,
+        is_download_skipped?: boolean | null,
+        created_at?: string | null
+      }[] | null
+    }[] | null,
+    totalCount?: number | null,
+    pagination?: {
+      limit?: number | null,
+      offset?: number | null,
+      totalCount?: number | null,
+      hasMore?: boolean | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getViews
+
+`inbox.getViews`
+
+Retrieve emails based on saved custom filter views.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.inbox.getViews({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fetch_message_history` | `boolean` | No | Include full email thread history |
+| `offset` | `number` | No | Number of records to skip for pagination |
+| `limit` | `number` | No | Number of records per page (1-20) |
+| `filters` | `object` | No | Custom view filter configuration |
+| `sortBy` | `REPLY_TIME_DESC \| SENT_TIME_DESC \| null` | No | Sort order: `REPLY_TIME_DESC` or `SENT_TIME_DESC` |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  search?: string | null,
+  leadCategories?: {
+    unassigned?: boolean | null,
+    isAssigned?: boolean | null,
+    categoryIdsNotIn?: number[] | null,
+    categoryIdsIn?: number[] | null
+  } | null,
+  emailStatus?: Opened | Clicked | Replied | Unsubscribed | Bounced | Accepted | Not Replied | "" | null,
+  campaignId?: number | null,
+  emailAccountId?: number | null,
+  campaignTeamMemberId?: number | null,
+  campaignTagId?: number | null,
+  campaignClientId?: number | null,
+  subSequenceId?: number | null,
+  replyTimeBetween?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lead_category_id?: number | null,
+  last_sent_time?: string | null,
+  last_reply_time?: string | null,
+  has_new_unread_email?: boolean | null,
+  email_account_id?: number | null,
+  revenue?: string | null,
+  is_pushed_to_sub_sequence?: boolean | null,
+  lead_first_name?: string | null,
+  lead_last_name?: string | null,
+  lead_email?: string | null,
+  email_lead_id?: string | null,
+  email_lead_map_id?: string | null,
+  lead_status?: string | null,
+  current_sequence_number?: number | null,
+  sub_sequence_id?: any | null,
+  old_replaced_lead_data?: any | null,
+  lead_next_timestamp_to_send?: string | null,
+  email_campaign_seq_id?: number | null,
+  is_important?: boolean | null,
+  is_archived?: boolean | null,
+  is_snoozed?: boolean | null,
+  team_member_id?: any | null,
+  is_ooo_automated_push_lead?: boolean | null,
+  email_campaign_id?: number | null,
+  email_campaign_name?: string | null,
+  client_id?: any | null,
+  belongs_to_sub_sequence?: boolean | null,
+  campaign_sending_schedule?: {
+    tz?: string | null,
+    days?: number[] | null,
+    startHour?: string | null,
+    endHour?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ignoreReply
+
+`inbox.ignoreReply`
+
+Mark a reply as ignored (not counted as a reply), or count it again.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.inbox.ignoreReply({ id: 'doc_8f2k1x9q', ignore_reply: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The reply's email stats ID (UUID), for example the `stats_id` from [Get Lead Message History](/api-reference/campaigns/get-lead-history) |
+| `ignore_reply` | `boolean` | Yes | `true` to ignore the reply, `false` to count it again |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | null,
+  updated?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markRead
+
+`inbox.markRead`
+
+Mark emails as read or unread.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.inbox.markRead({ email_lead_map_id: '123', read_status: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_lead_map_id` | `string \| number` | Yes | The ID of the lead-campaign mapping. This is the `campaign_lead_map_id` from inbox endpoints. |
+| `read_status` | `boolean` | Yes | Target read status: - `true`: Mark as read - `false`: Mark as unread |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | null,
+  updated?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pushToSubsequence
+
+`inbox.pushToSubsequence`
+
+Move a lead to a subsequence (child campaign) for targeted follow-up.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartlead.api.inbox.pushToSubsequence({ email_lead_map_id: '123', sub_sequence_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_lead_map_id` | `string \| number` | Yes | Lead-campaign mapping ID from parent campaign |
+| `sub_sequence_id` | `number` | Yes | Target subsequence (child campaign) ID |
+| `sub_sequence_delay_time` | `number` | No | Delay in seconds before starting subsequence (min 0, default: immediate) |
+| `stop_lead_on_parent_campaign_reply` | `boolean` | No | If `true`, stop subsequence if lead replies to parent campaign |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | null,
+  sub_sequence_id?: number | null,
+  delay_days?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replyStatus
+
+`inbox.replyStatus`
+
+Check the delivery status of a sent reply from the unified inbox.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.inbox.replyStatus({ message_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | The email Message-ID header value of the reply you want to check. This is the RFC 5322 Message-ID assigned to the email, typically in angle bracket format: `` Example: `` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message_id?: string | null,
+  status?: string | null,
+  status_message?: string | null,
+  event_time?: string | null,
+  scheduled_time?: any | null,
+  email_stats_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resumeLead
+
+`inbox.resumeLead`
+
+Resume a paused lead in a campaign with optional delay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartlead.api.inbox.resumeLead({ campaign_id: 123, email_lead_map_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | Campaign ID to resume lead in |
+| `email_lead_map_id` | `string \| number` | Yes | Lead-campaign mapping ID |
+| `resume_delay_days` | `number \| null` | No | Optional delay in days before resuming (min 0, default immediate) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null,
+  nextSeqId?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setReminder
+
+`inbox.setReminder`
+
+Set a reminder for a specific lead conversation.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.inbox.setReminder({
+	email_lead_map_id: '123',
+	email_stats_id: 'jane.doe@northwind.test',
+	message: 'Can we confirm the project schedule?',
+	reminder_time: '2026-09-15T10:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_lead_map_id` | `string \| number` | Yes | Lead-campaign mapping ID |
+| `email_stats_id` | `string` | Yes | Specific email/message ID to set reminder for |
+| `message` | `string` | Yes | Reminder note/description |
+| `reminder_time` | `string` | Yes | Reminder timestamp in ISO 8601 format |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | null,
+  reminder?: {
+    id?: number | null,
+    reminder_time?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCategory
+
+`inbox.updateCategory`
+
+Update the name, sentiment, or colour of a custom lead category.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.inbox.updateCategory({ email_lead_map_id: '123', category_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_lead_map_id` | `string \| number` | Yes | The ID of the lead-campaign mapping to update. This is the `campaign_lead_map_id` from inbox or campaign leads endpoints. |
+| `category_id` | `number \| null` | Yes | The category ID to assign. Use `null` to remove category assignment. **Common Categories**: - `1` - Interested - `2` - Meeting Request - `3` - Not Interested - `4` - Do Not Contact - `5` - Information Request - Custom categories (your defined IDs) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | null,
+  updated?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateRevenue
+
+`inbox.updateRevenue`
+
+Update the revenue value associated with a lead for ROI tracking.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.inbox.updateRevenue({ email_lead_map_id: '123', revenue: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_lead_map_id` | `string \| number` | Yes | Lead-campaign mapping ID |
+| `revenue` | `number` | Yes | Revenue amount (must be non-negative). Currency based on account settings. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | null,
+  updated?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateTeamMember
+
+`inbox.updateTeamMember`
+
+Assign or reassign a lead to a specific team member.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.inbox.updateTeamMember({ email_lead_map_id: '123', team_member_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_lead_map_id` | `string \| number` | Yes | The ID of the lead-campaign mapping to update. This is the `campaign_lead_map_id` from inbox or campaign leads endpoints. |
+| `team_member_id` | `number` | Yes | The ID of the team member to assign this lead to. Get team member IDs from your team management settings. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | null,
+  updated?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

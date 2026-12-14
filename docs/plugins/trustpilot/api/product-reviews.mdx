@@ -1,0 +1,1025 @@
+---
+title: "Trustpilot API: Product Reviews"
+sidebarTitle: "Product Reviews"
+description: "Trustpilot API reference for Product Reviews: 16 `trustpilot.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Trustpilot API reference](/plugins/trustpilot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## attributeSummaries
+
+`productReviews.attributeSummaries`
+
+Get aggregated product attribute ratings for SKUs
+
+**Risk:** `read`
+
+```ts
+await corsair.trustpilot.api.productReviews.attributeSummaries({
+	businessUnitId: '507f191e810c19729de860ea',
+	skus: ['SKU-123'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessUnitId` | `string` | Yes | — |
+| `skus` | `string[]` | Yes | — |
+| `locale` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summaries` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="summaries full type">
+
+```text
+{
+  sku: string | null,
+  attributes: {
+    id: string,
+    name: string,
+    type: string,
+    options?: (string | null)[],
+    totalOccurrences: number,
+    occurrences: {
+      one: number,
+      two: number,
+      three: number,
+      four: number,
+      five: number
+    },
+    average: number
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## batchSummaries
+
+`productReviews.batchSummaries`
+
+Get public product review summaries for several SKUs
+
+**Risk:** `read`
+
+```ts
+await corsair.trustpilot.api.productReviews.batchSummaries({
+	businessUnitId: '507f191e810c19729de860ea',
+	skus: ['SKU-123'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessUnitId` | `string` | Yes | — |
+| `skus` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summaries` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="summaries full type">
+
+```text
+{
+  sku?: string | null,
+  starsAverage?: number | null,
+  numberOfReviews?: {
+    total: number,
+    usedForTrustScoreCalculation?: number,
+    oneStar?: number,
+    twoStars?: number,
+    threeStars?: number,
+    fourStars?: number,
+    fiveStars?: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createComment
+
+`productReviews.createComment`
+
+Publish a business comment on a product review conversation (public, seen by the reviewer)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.trustpilot.api.productReviews.createComment({ conversationId: '507f191e810c19729de860ea', content: 'Thank you', integrationId: 'corsair' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+| `content` | `string` | Yes | — |
+| `integrationId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commentId` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `author` | `object` | Yes | — |
+| `content` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="author full type">
+
+```text
+{
+  id: string,
+  type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createConversation
+
+`productReviews.createConversation`
+
+Create a conversation for a product review
+
+**Risk:** `write`
+
+```ts
+await corsair.trustpilot.api.productReviews.createConversation({ reviewId: '507f191e810c19729de860ea' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reviewId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+
+
+
+---
+
+## getComment
+
+`productReviews.getComment`
+
+Get one comment from a product review conversation
+
+**Risk:** `read`
+
+```ts
+await corsair.trustpilot.api.productReviews.getComment({ conversationId: '507f191e810c19729de860ea', commentId: '507f191e810c19729de860ea' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+| `commentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commentId` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `author` | `object` | Yes | — |
+| `content` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="author full type">
+
+```text
+{
+  id: string,
+  type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConversation
+
+`productReviews.getConversation`
+
+Get a private product review conversation and comments
+
+**Risk:** `read`
+
+```ts
+await corsair.trustpilot.api.productReviews.getConversation({ conversationId: '507f191e810c19729de860ea' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `businessUnitId` | `string` | Yes | — |
+| `consumerId` | `string` | Yes | — |
+| `source` | `string` | Yes | — |
+| `sourceId` | `string` | Yes | — |
+| `state` | `string` | Yes | — |
+| `comments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  commentId: string,
+  createdAt: string,
+  author: {
+    id: string,
+    type: string
+  },
+  content: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importedReviews
+
+`productReviews.importedReviews`
+
+List imported product reviews for one or more SKUs
+
+**Risk:** `read`
+
+```ts
+await corsair.trustpilot.api.productReviews.importedReviews({
+	businessUnitId: '507f191e810c19729de860ea',
+	sku: ['SKU-123'],
+	page: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessUnitId` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `perPage` | `number` | No | — |
+| `sku` | `string[]` | Yes | — |
+| `stars` | `number[]` | No | — |
+| `language` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productReviews` | `object[]` | Yes | — |
+| `links` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="productReviews full type">
+
+```text
+{
+  createdAt: string | null,
+  stars: number,
+  content: string | null,
+  consumer: {
+    name: string | null
+  },
+  source: {
+    name: string | null
+  },
+  language: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href: string | null,
+  method: string | null,
+  rel: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importedSummary
+
+`productReviews.importedSummary`
+
+Get rating counts for imported product reviews
+
+**Risk:** `read`
+
+```ts
+await corsair.trustpilot.api.productReviews.importedSummary({
+	businessUnitId: '507f191e810c19729de860ea',
+	sku: ['SKU-123'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessUnitId` | `string` | Yes | — |
+| `sku` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `numberOfReviews` | `object` | Yes | — |
+| `starsAverage` | `number` | Yes | — |
+| `links` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="numberOfReviews full type">
+
+```text
+{
+  total: number,
+  usedForTrustScoreCalculation?: number,
+  oneStar?: number,
+  twoStars?: number,
+  threeStars?: number,
+  fourStars?: number,
+  fiveStars?: number
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href: string | null,
+  method: string | null,
+  rel: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invitationLink
+
+`productReviews.invitationLink`
+
+Create a product review invitation link and consume invitation allowance
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.trustpilot.api.productReviews.invitationLink({
+	businessUnitId: '507f191e810c19729de860ea',
+	consumer: { email: 'reviewer@example.com', name: 'Example Reviewer' },
+	products: [{ productUrl: 'https://shop.example/item', name: 'Item' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessUnitId` | `string` | Yes | — |
+| `consumer` | `object` | Yes | — |
+| `referenceId` | `string` | No | — |
+| `locale` | `string` | No | — |
+| `redirectUri` | `string` | No | — |
+| `products` | `object[]` | No | — |
+| `productIds` | `string[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="consumer full type">
+
+```text
+{
+  email: string,
+  name: string
+}
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+{
+  productUrl: string,
+  imageUrl?: string,
+  name: string,
+  sku?: string,
+  gtin?: string,
+  mpn?: string,
+  brand?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reviewLinkId` | `string` | Yes | — |
+| `reviewUrl` | `string` | Yes | — |
+
+
+
+---
+
+## list
+
+`productReviews.list`
+
+List public product reviews by SKU or product URL
+
+**Risk:** `read`
+
+```ts
+await corsair.trustpilot.api.productReviews.list({
+	businessUnitId: '507f191e810c19729de860ea',
+	sku: ['SKU-123'],
+	page: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessUnitId` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `perPage` | `number` | No | — |
+| `productUrl` | `string[]` | No | — |
+| `sku` | `string[]` | No | — |
+| `customerProductId` | `string` | No | — |
+| `language` | `string` | No | — |
+| `stars` | `number[]` | No | — |
+| `locale` | `string` | No | — |
+| `attributeIds` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productReviews` | `object[]` | Yes | — |
+| `links` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="productReviews full type">
+
+```text
+{
+  id?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  stars?: number | null,
+  content?: string | null,
+  language?: string | null,
+  consumer?: {
+    id?: string | null,
+    displayName?: string | null,
+    displayLocation?: string | null,
+    numberOfReviews?: number | null,
+    links?: {
+      href: string | null,
+      method: string | null,
+      rel: string | null
+    }[]
+  },
+  attributeRatings?: {
+    attributeId: string,
+    attributeName: string,
+    rating: number
+  }[],
+  links?: {
+    href: string | null,
+    method: string | null,
+    rel: string | null
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href: string | null,
+  method: string | null,
+  rel: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## privateGet
+
+`productReviews.privateGet`
+
+Get one private product review and customer details
+
+**Risk:** `read`
+
+```ts
+await corsair.trustpilot.api.productReviews.privateGet({ reviewId: '507f191e810c19729de860ea' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reviewId` | `string` | Yes | — |
+| `locale` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `stars` | `number \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `consumer` | `object` | No | — |
+| `attributeRatings` | `object[]` | No | — |
+| `links` | `object[]` | No | — |
+| `businessUnitId` | `string \| null` | No | — |
+| `product` | `object` | No | — |
+| `referenceId` | `string \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `redirectUri` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `hasModerationHistory` | `boolean` | No | — |
+| `conversationId` | `string \| null` | No | — |
+| `total` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="consumer full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  name?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="attributeRatings full type">
+
+```text
+{
+  attributeId: string,
+  attributeName: string,
+  rating: number
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href: string | null,
+  method: string | null,
+  rel: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="product full type">
+
+```text
+{
+  id?: string | null,
+  productUrl?: string | null,
+  productImages?: {
+    type: string,
+    url: string
+  }[],
+  name?: string | null,
+  sku?: string | null,
+  gtin?: string | null,
+  mpn?: string | null,
+  brand?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## privateList
+
+`productReviews.privateList`
+
+List private product reviews including customer details
+
+**Risk:** `read`
+
+```ts
+await corsair.trustpilot.api.productReviews.privateList({ businessUnitId: '507f191e810c19729de860ea', page: 1, perPage: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessUnitId` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `perPage` | `number` | No | — |
+| `sku` | `string[]` | No | — |
+| `customerProductId` | `string` | No | — |
+| `language` | `string` | No | — |
+| `state` | `string[]` | No | — |
+| `locale` | `string` | No | — |
+
+Private product reviews include consumer email and reference ID fields. Treat returned personal data as sensitive; the plugin omits it from logs and sanitized HTTP errors.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productReviews` | `object[]` | Yes | — |
+| `total` | `number` | No | — |
+| `links` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="productReviews full type">
+
+```text
+{
+  id?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  stars?: number | null,
+  content?: string | null,
+  language?: string | null,
+  consumer?: {
+    id?: string | null,
+    email?: string | null,
+    name?: string | null
+  },
+  attributeRatings?: {
+    attributeId: string,
+    attributeName: string,
+    rating: number
+  }[],
+  links?: {
+    href: string | null,
+    method: string | null,
+    rel: string | null
+  }[],
+  businessUnitId?: string | null,
+  product?: {
+    id?: string | null,
+    productUrl?: string | null,
+    productImages?: {
+      type: string,
+      url: string
+    }[],
+    name?: string | null,
+    sku?: string | null,
+    gtin?: string | null,
+    mpn?: string | null,
+    brand?: string | null
+  },
+  referenceId?: string | null,
+  locale?: string | null,
+  redirectUri?: string | null,
+  state?: string | null,
+  hasModerationHistory?: boolean,
+  conversationId?: string | null,
+  total?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href: string | null,
+  method: string | null,
+  rel: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publicConversation
+
+`productReviews.publicConversation`
+
+Get a public product review conversation and comments
+
+**Risk:** `read`
+
+```ts
+await corsair.trustpilot.api.productReviews.publicConversation({ conversationId: '507f191e810c19729de860ea' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `businessUnitId` | `string` | Yes | — |
+| `consumerId` | `string` | Yes | — |
+| `comments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  commentId: string,
+  createdAt: string,
+  author: {
+    id: string,
+    type: string
+  },
+  content: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## summaries
+
+`productReviews.summaries`
+
+List private product review summaries for a business unit
+
+**Risk:** `read`
+
+```ts
+await corsair.trustpilot.api.productReviews.summaries({ businessUnitId: '507f191e810c19729de860ea', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessUnitId` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `perPage` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summaries` | `object[]` | Yes | — |
+| `links` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="summaries full type">
+
+```text
+{
+  sku?: string | null,
+  starsAverage?: number | null,
+  numberOfReviews?: {
+    total: number,
+    usedForTrustScoreCalculation?: number,
+    oneStar?: number,
+    twoStars?: number,
+    threeStars?: number,
+    fourStars?: number,
+    fiveStars?: number
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href: string | null,
+  method: string | null,
+  rel: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## summary
+
+`productReviews.summary`
+
+Get product review rating counts and average stars
+
+**Risk:** `read`
+
+```ts
+await corsair.trustpilot.api.productReviews.summary({
+	businessUnitId: '507f191e810c19729de860ea',
+	sku: ['SKU-123'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessUnitId` | `string` | Yes | — |
+| `sku` | `string[]` | No | — |
+| `customerProductId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string \| null` | No | — |
+| `starsAverage` | `number \| null` | No | — |
+| `numberOfReviews` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="numberOfReviews full type">
+
+```text
+{
+  total: number,
+  usedForTrustScoreCalculation?: number,
+  oneStar?: number,
+  twoStars?: number,
+  threeStars?: number,
+  fourStars?: number,
+  fiveStars?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateComment
+
+`productReviews.updateComment`
+
+Replace the text of a published business comment on a product review conversation
+
+**Risk:** `destructive`
+
+```ts
+await corsair.trustpilot.api.productReviews.updateComment({
+	conversationId: '507f191e810c19729de860ea',
+	commentId: '507f191e810c19729de860ea',
+	content: 'Updated reply',
+	integrationId: 'corsair',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+| `commentId` | `string` | Yes | — |
+| `content` | `string` | Yes | — |
+| `integrationId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commentId` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `author` | `object` | Yes | — |
+| `content` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="author full type">
+
+```text
+{
+  id: string,
+  type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

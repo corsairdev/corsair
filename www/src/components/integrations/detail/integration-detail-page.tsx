@@ -6,6 +6,8 @@ import { IntegrationMcpSetup } from '@/components/integrations/detail/integratio
 import { IntegrationToolsSection } from '@/components/integrations/detail/integration-tools-section';
 import { IntegrationUseCasesSection } from '@/components/integrations/detail/integration-use-cases-section';
 import {
+	countActions,
+	limitCapabilityGroups,
 	orderCapabilityGroups,
 	visibleTriggerGroups,
 } from '@/lib/integration-capabilities';
@@ -17,6 +19,10 @@ import {
 	integrationMcpFaqs,
 } from '@/lib/integration-seo';
 import { featuredOperationIds } from '@/lib/use-cases';
+
+// Covers all but the ~3% of apps with the largest APIs; those link to their docs
+// for the rest, so no page grows with its operation count.
+const MAX_TOOLS_ON_PAGE = 300;
 
 // Order: what the app can do (prompts, then every tool), then how to connect,
 // then related apps and questions. The Connect card near the top links down to
@@ -38,10 +44,11 @@ export function IntegrationDetailPage({
 		displayName: integration.displayName,
 		faqs,
 	});
-	const operations = orderCapabilityGroups(
+	const allOperations = orderCapabilityGroups(
 		integration.operations,
 		featuredOperationIds(integration.id),
 	);
+	const operations = limitCapabilityGroups(allOperations, MAX_TOOLS_ON_PAGE);
 	const triggers = orderCapabilityGroups(
 		visibleTriggerGroups(integration.triggers),
 	);
@@ -60,7 +67,7 @@ export function IntegrationDetailPage({
 					// Match the Triggers tab, which leaves out webhook plumbing.
 					counts: {
 						...integration.counts,
-						webhooks: triggers.reduce((n, g) => n + g.actions.length, 0),
+						webhooks: countActions(triggers),
 					},
 				}}
 			/>
@@ -73,8 +80,10 @@ export function IntegrationDetailPage({
 				displayName={integration.displayName}
 			/>
 			<IntegrationToolsSection
+				pluginId={integration.id}
 				displayName={integration.displayName}
 				operations={operations}
+				toolTotal={countActions(allOperations)}
 				triggers={triggers}
 			/>
 			<IntegrationMcpSetup integration={integration} />

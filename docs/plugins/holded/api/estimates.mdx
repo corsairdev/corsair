@@ -1,0 +1,814 @@
+---
+title: "Holded API: Estimates"
+sidebarTitle: "Estimates"
+description: "Holded API reference for Estimates: 14 `holded.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Holded API reference](/plugins/holded/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## accept
+
+`estimates.accept`
+
+Required permission: `sales:estimates.write` Marks the estimate as accepted. This changes the estimate status to accepted and records who accepted it. Once accepted, the estimate can be converted into an invoice, sales order, or other document. A signed-in user with limited access to estimates only reaches the estimates assigned to them or created by them; any other is reported as not found. API keys still need the scope of this endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.estimates.accept({ estimateId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimateId` | `string` | Yes | Estimate ID (24-char hex ObjectId) |
+| `name` | `string \| null` | No | Name of the person accepting the estimate |
+| `comment` | `string \| null` | No | Optional comment from the client |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## approve
+
+`estimates.approve`
+
+Required permission: `sales:estimates.write` Approves the estimate by setting the approval date. A signed-in user with limited access to estimates only reaches the estimates assigned to them or created by them; any other is reported as not found. API keys still need the scope of this endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.estimates.approve({ estimateId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimateId` | `string` | Yes | Estimate ID (24-char hex ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## attachEstimateFile
+
+`estimates.attachEstimateFile`
+
+Required permission: `sales:estimates.write` Attaches a file to an estimate. Send the file as `multipart/form-data`. Maximum file size is 10 MB. Attached files are visible in the estimate detail view. A signed-in user with limited access to estimates only reaches the estimates assigned to them or created by them; any other is reported as not found. API keys still need the scope of this endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.estimates.attachEstimateFile({
+	estimateId: '507f1f77bcf86cd799439011',
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimateId` | `string` | Yes | Estimate ID (24-char hex ObjectId) |
+| `file` | `string \| object \| custom` | Yes | The file to attach |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`estimates.create`
+
+Required permission: `sales:estimates.write` Creates a new estimate (quote) for a contact. Estimates are proposals you send to clients before confirming a sale. They can later be converted into invoices or sales orders. You must provide a `contact_id` referring to an existing contact. Include line items in the `items` array. The response returns the new estimate `id`. A signed-in user with limited access to estimates can create one, and it is assigned to them. API keys still need the scope of this endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.estimates.create({
+	contact_id: '507f1f77bcf86cd799439011',
+	items: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | Identifier of an existing contact |
+| `contact_name` | `string` | No | Name of the contact |
+| `description` | `string \| null` | No | Free-text description |
+| `date` | `string` | No | Issue date in ISO 8601 format. Accepts date (YYYY-MM-DD) or datetime (e.g. 2026-01-15T00:00:00+00:00) |
+| `due_date` | `string \| null` | No | Expiry date in ISO 8601 format. Accepts date (YYYY-MM-DD) or datetime (e.g. 2026-01-15T00:00:00+00:00) |
+| `notes` | `string \| null` | No | Internal notes visible only to your team |
+| `default_taxes` | `boolean` | No | When true, a line with no taxes of its own, not linked to a catalog product or service, for a contact without default taxes takes the account's default taxes: its sales taxes on a sales document, its purchases taxes on a purchase document. When false or omitted, such a line is created untaxed. |
+| `body` | `string \| null` | No | Rich-text content printed on the estimate |
+| `language` | `string \| null` | No | ISO 639-1 language code |
+| `currency` | `string \| null` | No | ISO 4217 currency code |
+| `currency_change` | `number \| null` | No | Exchange rate |
+| `items` | `object[]` | Yes | Line items to include |
+| `tags` | `string[]` | No | Tags to attach |
+| `custom_fields` | `object[]` | No | Custom field values |
+| `number` | `string \| null` | No | Custom document number. Use only if you do not want to assign the number via one of the numbering series created in Holded (e.g. to replicate exactly the number from another platform). The value is saved as-is, without correlativity validation. If this field is sent, number_line_id is ignored. Warning: do not use a value that matches the format of an existing numbering series. The series keeps its own counter regardless of manually assigned numbers -- e.g. if a series is at number 24 and you manually create a document with 27, the series will keep issuing 25, 26, and when it reaches 27 it will try to create a number that already exists: the request will fail and the series will have lost its correlativity and order. If you need custom numbering, use a prefix or format that does not match any active series, or manage every document in that series with number_line_id. |
+| `number_line_id` | `string \| null` | No | Identifier of the numbering series used to automatically assign the next correlative number. This is the recommended option, as it preserves the document order and correlativity. If both fields are sent, number takes priority and number_line_id is ignored. |
+| `sales_channel_id` | `string \| null` | No | Identifier of the sales channel |
+| `discount` | `number \| null` | No | Global discount percentage |
+| `payment_method_id` | `string \| null` | No | Identifier of the default payment method |
+| `design_id` | `string \| null` | No | Identifier of the design template to apply to the document |
+| `show_total` | `boolean \| null` | No | Whether to show the total row in the PDF |
+| `tax_included` | `boolean \| null` | No | Whether prices are tax-included |
+| `show_discount` | `boolean \| null` | No | Whether to show the discount rows in the PDF, including the per-item discount summary |
+| `shipping_address` | `object \| null` | No | Structured shipping address. Omit to leave unchanged (update) or unset (create). Pass null to clear it. The address fields (name, address_line_1, city, ...) are only used with type=manual; with billing, hidden or contact they are ignored. Use type=contact with contact_address_id to point to an address saved on the contact. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string,
+  type?: product | title | service | null,
+  description?: string | null,
+  product_id?: string | null,
+  variant_id?: string | null,
+  service_id?: string | null,
+  units?: number | null,
+  price?: number | string | null,
+  discount?: number | null,
+  taxes?: string[] | null,
+  sku?: string | null,
+  account?: string | null,
+  project_id?: string | null,
+  unit_type?: string | null,
+  supplied?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  field?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="shipping_address full type">
+
+```text
+{
+  type: billing | hidden | manual | contact,
+  name?: string | null,
+  family_name?: string | null,
+  organization?: string | null,
+  address_line_1?: string | null,
+  address_line_2?: string | null,
+  city?: string | null,
+  postal_code?: string | null,
+  province?: string | null,
+  country?: string | null,
+  country_code?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  mobile?: string | null,
+  contact_address_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`estimates.delete`
+
+Required permission: `sales:estimates.write` Permanently deletes an estimate. This action cannot be undone. The document number will not be reused by the numbering series. Deleting needs write access to estimates: a signed-in user with limited access cannot delete one, even their own, as in the app.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.estimates.delete({ estimateId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimateId` | `string` | Yes | Estimate ID (24-char hex ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`estimates.get`
+
+Required permission: `sales:estimates.read` Retrieves the full details of a single estimate by its unique identifier. The response includes line items, custom fields, pipeline stage, and the source document if the estimate was converted from another document. A signed-in user with limited access to estimates only reaches the estimates assigned to them or created by them; any other is reported as not found. API keys still need the scope of this endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.estimates.get({ estimateId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimateId` | `string` | Yes | Estimate ID (24-char hex ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  document_number?: string | null | null,
+  contact_id?: string | null | null,
+  contact_name?: string | null | null,
+  description?: string | null | null,
+  date?: string | null | null,
+  due_date?: string | null | null,
+  subtotal?: string | null,
+  discount?: string | null,
+  total?: string | null,
+  tax?: string | null,
+  currency?: string | null,
+  currency_change?: string | null,
+  status?: string | null,
+  tags?: string[] | null,
+  pipeline_id?: string | null | null,
+  lines?: {
+    line_id?: string | null | null,
+    name?: string | null,
+    description?: string | null,
+    price?: string | null,
+    units?: string | null,
+    discount?: string | null,
+    tax?: string | null,
+    taxes?: string[] | null,
+    tags?: string[] | null,
+    product_id?: string | null | null,
+    variant_id?: string | null | null,
+    service_id?: string | null | null,
+    sku?: string | null | null,
+    weight?: string | null,
+    cost_price?: string | null | null,
+    account?: string | null | null,
+    project_id?: string | null | null,
+    retention?: string | null,
+    unit_type?: string | null | null,
+    supplied?: boolean | null
+  }[] | null,
+  notes?: string | null | null,
+  language?: string | null | null,
+  accounting_date?: string | null | null,
+  approved_at?: string | null | null,
+  draft?: boolean | null | null,
+  custom_fields?: {
+    field?: string | null,
+    value?: string | null
+  }[] | null,
+  projects_summary?: {
+    project_id?: string | null,
+    amount?: string | null
+  }[] | null,
+  warehouse_id?: string | null | null,
+  shipping?: string | null | null,
+  shipping_data?: string | null | null,
+  shipping_address?: {
+    type?: string | null,
+    name?: string | null | null,
+    family_name?: string | null | null,
+    organization?: string | null | null,
+    address_line_1?: string | null | null,
+    address_line_2?: string | null | null,
+    city?: string | null | null,
+    postal_code?: string | null | null,
+    province?: string | null | null,
+    country?: string | null | null,
+    country_code?: string | null | null,
+    email?: string | null | null,
+    phone?: string | null | null,
+    mobile?: string | null | null,
+    contact_address_id?: string | null | null,
+    full_address?: string | null | null
+  } | null | null,
+  from?: {
+    id?: string | null,
+    doc_type?: string | null
+  } | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getEstimateAttachment
+
+`estimates.getEstimateAttachment`
+
+Required permission: `sales:estimates.read` Downloads a specific attachment from an estimate. The response contains the raw binary content of the file. A signed-in user with limited access to estimates only reaches the estimates assigned to them or created by them; any other is reported as not found. API keys still need the scope of this endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.estimates.getEstimateAttachment({ estimateId: '507f1f77bcf86cd799439011', attachmentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimateId` | `string` | Yes | Estimate ID (24-char hex ObjectId) |
+| `attachmentId` | `string` | Yes | Attachment identifier (filename) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getEstimatePdf
+
+`estimates.getEstimatePdf`
+
+Required permission: `sales:estimates.read` Downloads the estimate as a PDF file. The response Content-Type is `application/pdf`. The PDF is generated using the template configured in your account settings and reflects the current state of the estimate. A signed-in user with limited access to estimates only reaches the estimates assigned to them or created by them; any other is reported as not found. API keys still need the scope of this endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.estimates.getEstimatePdf({ estimateId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimateId` | `string` | Yes | Estimate ID (24-char hex ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## list
+
+`estimates.list`
+
+Required permission: `sales:estimates.read` Returns a paginated list of estimates in your account. Results are cursor-paginated: the response includes a `cursor` value and a `has_more` boolean. Pass the `cursor` to the next request to fetch the following page. A signed-in user with limited access to estimates gets only the estimates assigned to them. API keys still need the scope of this endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.estimates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of estimates to return per page. Defaults to 50, maximum 200. |
+| `cursor` | `string` | No | Pagination cursor returned by the previous response. Omit to start from the first page. |
+| `contact_id` | `string` | No | Filter estimates by contact identifier |
+| `status` | `pending \| completed \| partial \| cancelled \| failed \| overdue` | No | Filter estimates by the customer's decision on the quote: "completed" is shown as **Accepted** in the app, "failed" as **Rejected**, "pending" as awaiting an answer. Independent of `billing_status`. |
+| `billing_status` | `pending \| paid \| partial` | No | Filter estimates by their invoicing status (the **Billed** column in Sales &gt; Quotes). Independent of `status`. |
+| `start_date` | `string` | No | Filter from this date. Accepts ISO 8601 datetime or date only (YYYY-MM-DD) |
+| `end_date` | `string` | No | Filter up to this date. Accepts ISO 8601 datetime or date only (YYYY-MM-DD). A date without a time (YYYY-MM-DD) includes that whole day; a value with a time is applied exactly as sent. |
+| `sort` | `date \| -date \| dueDate \| -dueDate \| total \| -total` | No | Sort order for results. Prefix with - for descending. |
+| `approval_status` | `draft \| approved` | No | Filter by approval status. Use "draft" for unapproved estimates, "approved" for approved ones. |
+| `convert_to_account_currency` | `boolean` | No | Internal. `true` answers every amount as stored, in the account base currency, instead of in each document's own currency (aggregates then return ONE bucket under the account currency). Default `false`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    document_number?: string | null | null,
+    contact_id?: string | null | null,
+    contact_name?: string | null | null,
+    description?: string | null | null,
+    date?: string | null | null,
+    due_date?: string | null | null,
+    subtotal?: string | null,
+    discount?: string | null,
+    total?: string | null,
+    tax?: string | null,
+    currency?: string | null,
+    currency_change?: string | null,
+    status?: string | null,
+    tags?: string[] | null,
+    pipeline_id?: string | null | null,
+    lines?: {
+      line_id?: string | null | null,
+      name?: string | null,
+      description?: string | null,
+      price?: string | null,
+      units?: string | null,
+      discount?: string | null,
+      tax?: string | null,
+      taxes?: string[] | null,
+      tags?: string[] | null,
+      product_id?: string | null | null,
+      variant_id?: string | null | null,
+      service_id?: string | null | null,
+      sku?: string | null | null,
+      weight?: string | null,
+      cost_price?: string | null | null,
+      account?: string | null | null,
+      project_id?: string | null | null,
+      retention?: string | null,
+      unit_type?: string | null | null,
+      supplied?: boolean | null
+    }[] | null
+  }[] | null,
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEstimateAttachments
+
+`estimates.listEstimateAttachments`
+
+Required permission: `sales:estimates.read` Returns the list of files attached to an estimate. Each attachment includes its identifier, file name, and size. A signed-in user with limited access to estimates only reaches the estimates assigned to them or created by them; any other is reported as not found. API keys still need the scope of this endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.estimates.listEstimateAttachments({ estimateId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimateId` | `string` | Yes | Estimate ID (24-char hex ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+  }[] | null,
+  cursor?: string | null | null,
+  has_more?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## reject
+
+`estimates.reject`
+
+Required permission: `sales:estimates.write` Marks the estimate as rejected. This changes the estimate status to rejected and records who rejected it. Rejected estimates remain in your account for reference but are excluded from active pipeline views. A signed-in user with limited access to estimates only reaches the estimates assigned to them or created by them; any other is reported as not found. API keys still need the scope of this endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.estimates.reject({ estimateId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimateId` | `string` | Yes | Estimate ID (24-char hex ObjectId) |
+| `name` | `string \| null` | No | Name of the person rejecting the estimate |
+| `comment` | `string \| null` | No | Optional comment from the client |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## send
+
+`estimates.send`
+
+Required permission: `sales:estimates.write` Sends the estimate by email to the contact, with an optional custom subject and message; without them, the template configured in your account settings is used. Leave `emails` out to send it to the addresses on the document's contact, as the app's send dialog fills them in; if the contact has none, the request is refused. A signed-in user with limited access to estimates only reaches the estimates assigned to them or created by them; any other is reported as not found. API keys still need the scope of this endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.estimates.send({ estimateId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimateId` | `string` | Yes | Estimate ID (24-char hex ObjectId) |
+| `emails` | `string[] \| null` | No | List of recipient email addresses. Leave it out to send to the email addresses on the document's contact; an empty list is refused. |
+| `subject` | `string \| null` | No | Custom email subject line |
+| `message` | `string \| null` | No | Custom email body message |
+| `mail_template_id` | `string \| null` | No | Identifier of the email template to use |
+| `cc` | `string[] \| null` | No | List of CC email addresses |
+| `bcc` | `string[] \| null` | No | List of BCC email addresses |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## setEstimatePipeline
+
+`estimates.setEstimatePipeline`
+
+Required permission: `sales:estimates.write` Moves the estimate to a specific pipeline stage. Pipelines let you track estimates through custom workflows (e.g. Draft → Sent → Accepted). You must provide the `pipeline_id` of the target stage. A signed-in user with limited access to estimates only reaches the estimates assigned to them or created by them; any other is reported as not found. API keys still need the scope of this endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.estimates.setEstimatePipeline({ estimateId: '507f1f77bcf86cd799439011', pipeline_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimateId` | `string` | Yes | Estimate ID (24-char hex ObjectId) |
+| `pipeline_id` | `string` | Yes | Identifier of the target pipeline stage |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## update
+
+`estimates.update`
+
+Required permission: `sales:estimates.write` Replaces all mutable fields of an existing estimate. This is a full replacement — any field you omit will be reset to its default value. To avoid accidentally clearing data, first fetch the estimate with GET, modify the fields you need, and send back the full object. A signed-in user with limited access to estimates only reaches the estimates assigned to them or created by them; any other is reported as not found. API keys still need the scope of this endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.estimates.update({ estimateId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimateId` | `string` | Yes | Estimate ID (24-char hex ObjectId) |
+| `date` | `string` | No | Issue date in ISO 8601 format. Accepts date (YYYY-MM-DD) or datetime (e.g. 2026-01-15T00:00:00+00:00) |
+| `due_date` | `string \| null` | No | Payment due date in ISO 8601 format. Accepts date (YYYY-MM-DD) or datetime (e.g. 2026-01-15T00:00:00+00:00) |
+| `show_total` | `boolean \| null` | No | Whether to show the total row in the PDF |
+| `tax_included` | `boolean \| null` | No | Whether prices are tax-included |
+| `show_discount` | `boolean \| null` | No | Whether to show the discount rows in the PDF, including the per-item discount summary |
+| `body` | `string \| null` | No | Rich-text content printed on the estimate |
+| `items` | `object[]` | No | Line items to include |
+| `design_id` | `string \| null` | No | Identifier of the design template to apply to the document |
+| `shipping_address` | `object \| null` | No | Structured shipping address. Omit to leave unchanged (update) or unset (create). Pass null to clear it. The address fields (name, address_line_1, city, ...) are only used with type=manual; with billing, hidden or contact they are ignored. Use type=contact with contact_address_id to point to an address saved on the contact. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string,
+  type?: product | shipping | title | rounding | refund | ecotax | wrapping | service | null,
+  description?: string | null,
+  product_id?: string | null,
+  variant_id?: string | null,
+  units?: number | null,
+  price?: number | string | null,
+  discount?: number | null,
+  taxes?: string[] | null,
+  sku?: string | null,
+  account?: string | null,
+  project_id?: string | null,
+  unit_type?: string | null,
+  supplied?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="shipping_address full type">
+
+```text
+{
+  type: billing | hidden | manual | contact,
+  name?: string | null,
+  family_name?: string | null,
+  organization?: string | null,
+  address_line_1?: string | null,
+  address_line_2?: string | null,
+  city?: string | null,
+  postal_code?: string | null,
+  province?: string | null,
+  country?: string | null,
+  country_code?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  mobile?: string | null,
+  contact_address_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

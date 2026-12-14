@@ -1,0 +1,279 @@
+---
+title: "Lark API: Base Forms"
+sidebarTitle: "Base Forms"
+description: "Lark API reference for Base Forms: 5 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`baseForms.get`
+
+List form. Give form according to app_token, table_id and form_id. Scopes (any one): `bitable:app`, `bitable:app:readonly`. Rate limit: 20 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.baseForms.get({ app_token: 'bascnv1jIEppJdTCn3jOosabcef', table_id: 'tblz8nadEUdxNMt5', form_id: 'vew6oMbAa4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_token` | `string` | Yes | base app token |
+| `table_id` | `string` | Yes | table id |
+| `form_id` | `string` | Yes | form id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form` | `object \| null` | No | Form information |
+
+<AccordionGroup>
+<Accordion title="form full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  shared?: boolean | null,
+  shared_limit?: string | null,
+  submit_limit_once?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFields
+
+`baseForms.listFields`
+
+List form fields. Give all form fields according to app_token, table_id and form_id. Scopes (any one): `bitable:app`, `bitable:app:readonly`. Rate limit: 20 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.baseForms.listFields({ app_token: 'appbcbWCzen6D8dezhoCH2RpMAh', table_id: 'tblsRc9GRRXKqhvW', form_id: 'vewTpR1urY' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `app_token` | `string` | Yes | Base unique device identifier app_token description |
+| `table_id` | `string` | Yes | table id |
+| `form_id` | `string` | Yes | form id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Form field information |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+| `total` | `number \| null` | No | Total |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  field_id?: string | null,
+  title?: string | null,
+  description?: string | null,
+  required?: boolean | null,
+  visible?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`baseForms.update`
+
+Patch form. Update a form. `shared` and `shared_limit` open the form to people outside the base. Scopes (any one): `bitable:app`. Rate limit: 10 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.baseForms.update({
+	app_token: 'bascnv1jIEppJdTCn3jOosabcef',
+	table_id: 'tblz8nadEUdxNMt5',
+	form_id: 'vew6oMbAa4',
+	name: 'Form',
+	description: 'Form description',
+	shared: true,
+	shared_limit: 'tenant_editable',
+	submit_limit_once: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_token` | `string` | Yes | Base unique device identifier app_token description |
+| `table_id` | `string` | Yes | table id |
+| `form_id` | `string` | Yes | form id |
+| `name` | `string` | No | Form name |
+| `description` | `string` | No | Form description |
+| `shared` | `boolean` | No | Whether to enable sharing |
+| `shared_limit` | `off \| tenant_editable \| anyone_editable` | No | Share scope restrictions Values: `off`: Only invited people can fill in; `tenant_editable`: People who get the link within the organization can fill in; `anyone_editable`: People who get the link on the Internet can fill in |
+| `submit_limit_once` | `boolean` | No | Fill in the number of times limit once |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form` | `object \| null` | No | Form description |
+
+<AccordionGroup>
+<Accordion title="form full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  shared?: boolean | null,
+  shared_limit?: string | null,
+  submit_limit_once?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateField
+
+`baseForms.updateField`
+
+Patch form fields. Update a form field. Scopes (any one): `bitable:app`. Rate limit: 10 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.baseForms.updateField({
+	app_token: 'bascnCMII2ORej2RItqpZZUNMIe',
+	table_id: 'tblsRc9GRRXKqhvW',
+	form_id: 'vewTpR1urY',
+	field_id: 'fldjX7dUj5',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_token` | `string` | Yes | Base unique device identifier app_token description |
+| `table_id` | `string` | Yes | table id |
+| `form_id` | `string` | Yes | form id |
+| `field_id` | `string` | Yes | field id |
+| `pre_field_id` | `string` | No | The previous form field ID is used to support adjusting the order of form fields, and the position is determined by the field_id of the previous form field; if the pre_field_id is an empty string, it means that it should be ranked first |
+| `title` | `string` | No | Form field title |
+| `description` | `string` | No | Form field description |
+| `required` | `boolean` | No | Required |
+| `visible` | `boolean` | No | Visible |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field` | `object \| null` | No | Updated form field |
+
+<AccordionGroup>
+<Accordion title="field full type">
+
+```text
+{
+  pre_field_id?: string | null,
+  title?: string | null,
+  description?: string | null,
+  required?: boolean | null,
+  visible?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upgrade
+
+`baseForms.upgrade`
+
+Upgrade form. Scopes (any one): `base:form:update`. Rate limit: 20 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.baseForms.upgrade({
+	app_token: 'bascnv1jIEppJdTCn3jOosabcef',
+	table_id: 'tblz8nadEUdxNMt5',
+	form_id: 'vew6oMbAa4',
+	form_name: 'Feedback on Documentation',
+	display_mode: 'one_question_per_page',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_token` | `string` | Yes | Base unique device identifier app_token description |
+| `table_id` | `string` | Yes | Base data table unique device identifier table_id description |
+| `form_id` | `string` | Yes | The unique identifier of a form in a Bitable. A form is also a type of view and is obtained in the same way as a view_id: - In the URL address bar of Bitable, form_id is the highlighted part in the image below: !view_id.png - Obtained through the List View interface. Temporarily unable to get Bitable's form_id embedded in cloud documents |
+| `form_name` | `string` | Yes | Upgraded form name |
+| `display_mode` | `traditional \| one_question_per_page` | Yes | Form layout mode. Values: `traditional`: traditional layout; `one_question_per_page`: one page layout |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form` | `object \| null` | No | Upgraded form |
+
+<AccordionGroup>
+<Accordion title="form full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

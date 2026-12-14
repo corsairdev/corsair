@@ -1,0 +1,445 @@
+---
+title: "MailerSend API: Inbound Routes"
+sidebarTitle: "Inbound Routes"
+description: "MailerSend API reference for Inbound Routes: 5 `mailersend.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MailerSend API reference](/plugins/mailersend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`inboundRoutes.create`
+
+Add a new inbound route to a domain. Requires `domain_id`, `name`, `domain_enabled`, `match_filter`, `forwards` in the body; returns the record: `id`, `name`, `address`, `domain`, `dns_checked_at`, `enabled` and more.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailersend.api.inboundRoutes.create({
+	domain_id: '7nxe3yjmeq28vp0k',
+	name: 'corsair-plugin-test',
+	domain_enabled: false,
+	match_filter: { type: 'match_all' },
+	forwards: [{ type: 'email', value: 'john@mailersend.com' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+| `name` | `string` | Yes | Limits: `Max` 191 characters. |
+| `domain_enabled` | `boolean` | Yes | — |
+| `inbound_domain` | `string` | No | Limits: `Max` 191 characters and must end with the current domain name. |
+| `inbound_priority` | `number` | No | Limits: `Min` 0 and `Max` 100. Priority weight is ordered in a descending order, `0` has more importance than `100`. Must be unique per domain when `domain_enabled` is `true`. |
+| `catch_filter` | `object` | No | — |
+| `catch_type` | `all \| one` | No | — |
+| `match_filter` | `object` | Yes | — |
+| `match_type` | `all \| one` | No | — |
+| `include_attachments` | `boolean` | No | Limits: Default: `true`. When `false`, attachments are dropped before the message is forwarded. |
+| `forwards` | `object[]` | Yes | Limits: `Min` 1 and `max` 5. |
+
+<AccordionGroup>
+<Accordion title="catch_filter full type">
+
+```text
+{
+  type: catch_all | catch_recipient,
+  filters?: {
+    comparer: equal | not-equal | contains | not-contains | starts-with | ends-with | not-starts-with | not-ends-with,
+    value: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="match_filter full type">
+
+```text
+{
+  type: match_all | match_sender | match_domain | match_header,
+  filters?: {
+    comparer: equal | not-equal | contains | not-contains | starts-with | ends-with | not-starts-with | not-ends-with,
+    value: string,
+    key?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="forwards full type">
+
+```text
+{
+  type: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `signing_secret_stored` | `boolean \| null` | No | True when MailerSend's answer carried the signing secret it generated and Corsair stored it on this tenant, where the webhook check reads it; the secret itself is never returned. False when no secret came back or it could not be stored: copy it from the MailerSend dashboard into `keys.set_webhook_signature`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  address?: string | null,
+  domain?: string | null,
+  dns_checked_at?: any | null,
+  enabled?: boolean | null,
+  filters?: {
+    type?: string | null,
+    key?: any | null,
+    comparer?: string | null,
+    value?: string | null
+  }[] | null,
+  forwards?: {
+    type?: string | null,
+    value?: string | null
+  }[] | null,
+  priority?: number | null,
+  mxValues?: {
+    priority?: number | string | null,
+    target?: string | null
+  } | null,
+  catch_type?: string | null,
+  match_type?: string | null,
+  include_attachments?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`inboundRoutes.delete`
+
+Delete an inbound route. Answers 204 with no body.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailersend.api.inboundRoutes.delete({ inbound_id: 'pq3enl6rjqw2vwrz' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbound_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MailerSend accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`inboundRoutes.get`
+
+Retrieve a single inbound route. Returns the record: `id`, `name`, `address`, `domain`, `dns_checked_at`, `enabled` and more.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.inboundRoutes.get({ inbound_id: 'pq3enl6rjqw2vwrz' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbound_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  address?: string | null,
+  domain?: string | null,
+  dns_checked_at?: any | null,
+  enabled?: boolean | null,
+  filters?: {
+    type?: string | null,
+    key?: any | null,
+    comparer?: string | null,
+    value?: string | null
+  }[] | null,
+  forwards?: {
+    type?: string | null,
+    value?: string | null
+  }[] | null,
+  priority?: number | null,
+  mxValues?: {
+    priority?: number | string | null,
+    target?: string | null
+  } | null,
+  catch_type?: string | null,
+  match_type?: string | null,
+  include_attachments?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`inboundRoutes.list`
+
+Retrieve information about multiple inbound routes.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.inboundRoutes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | No | — |
+| `page` | `number` | No | Limits: Min: `1` |
+| `limit` | `number` | No | Default: `10` Limits: Min: `10`, Max: `100` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  address?: string | null,
+  domain?: string | null,
+  dns_checked_at?: any | null,
+  enabled?: boolean | null,
+  filters?: {
+    type?: string | null,
+    key?: any | null,
+    comparer?: string | null,
+    value?: string | null
+  }[] | null,
+  forwards?: {
+    type?: string | null,
+    value?: string | null
+  }[] | null,
+  priority?: number | null,
+  mxValues?: {
+    priority?: number | string | null,
+    target?: string | null
+  } | null,
+  catch_type?: string | null,
+  match_type?: string | null,
+  include_attachments?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: any | null,
+  next?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  from?: number | null,
+  last_page?: number | null,
+  links?: {
+    url?: string | null,
+    label?: string | null,
+    page?: number | null,
+    active?: boolean | null
+  }[] | null,
+  path?: string | null,
+  per_page?: number | null,
+  to?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`inboundRoutes.update`
+
+Update the information of an existing inbound route. Requires `name`, `domain_enabled`, `match_filter`, `forwards` in the body; returns the record: `id`, `name`, `address`, `domain`, `dns_checked_at`, `enabled` and more.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailersend.api.inboundRoutes.update({
+	inbound_id: 'pq3enl6rjqw2vwrz',
+	name: 'corsair-plugin-test',
+	domain_enabled: false,
+	match_filter: { type: 'match_all' },
+	forwards: [{ type: 'webhook', value: 'https://example.com/webhooks/mailersend' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbound_id` | `string` | Yes | — |
+| `name` | `string` | Yes | Limits: `Max` 191 characters. |
+| `domain_enabled` | `boolean` | Yes | — |
+| `inbound_domain` | `string` | No | Limits: `Max` 191 characters. Must end with the current domain name. |
+| `inbound_priority` | `number` | No | Limits: `Min` 0 `Max` 100. Priority weight is ordered in a descending order, `0` has more importance than `100`. Must be unique per domain when `domain_enabled` is `true`. |
+| `catch_filter` | `object` | No | — |
+| `catch_type` | `all \| one` | No | — |
+| `match_filter` | `object` | Yes | — |
+| `match_type` | `all \| one` | No | — |
+| `include_attachments` | `boolean` | No | Limits: Default: `true`. When `false`, attachments are dropped before the message is forwarded. Omitting it keeps the route's current value. |
+| `forwards` | `object[]` | Yes | Limits: `Min` 1 and `max` 5. |
+
+<AccordionGroup>
+<Accordion title="catch_filter full type">
+
+```text
+{
+  type: catch_all | catch_recipient,
+  filters?: {
+    comparer: equal | not-equal | contains | not-contains | starts-with | ends-with | not-starts-with | not-ends-with,
+    value: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="match_filter full type">
+
+```text
+{
+  type: match_all | match_sender | match_domain | match_header,
+  filters?: {
+    comparer: equal | not-equal | contains | not-contains | starts-with | ends-with | not-starts-with | not-ends-with,
+    value: string,
+    key?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="forwards full type">
+
+```text
+{
+  type: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `signing_secret_stored` | `boolean \| null` | No | True when MailerSend's answer carried the signing secret it generated and Corsair stored it on this tenant, where the webhook check reads it; the secret itself is never returned. False when no secret came back or it could not be stored: copy it from the MailerSend dashboard into `keys.set_webhook_signature`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  address?: string | null,
+  domain?: string | null,
+  dns_checked_at?: any | null,
+  enabled?: boolean | null,
+  filters?: {
+    type?: string | null,
+    key?: any | null,
+    comparer?: string | null,
+    value?: string | null
+  }[] | null,
+  forwards?: {
+    type?: string | null,
+    value?: string | null
+  }[] | null,
+  priority?: number | null,
+  mxValues?: {
+    priority?: number | string | null,
+    target?: string | null
+  } | null,
+  catch_type?: string | null,
+  match_type?: string | null,
+  include_attachments?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,326 @@
+---
+title: "Chargebee API: Recorded Purchases"
+sidebarTitle: "Recorded Purchases"
+description: "Chargebee API reference for Recorded Purchases: 2 `chargebee.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`recordedPurchases.create`
+
+Record a purchase. Records an in-app purchase from Apple App Store or Google Play Store in Chargebee. The API starts an asynchronous verification job and returns a recorded_purchase resource. Track progress with status: in_process, completed, failed, or ignored. Handle the synchronous API response first.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.recordedPurchases.create({ app_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `app_id` | `string` | Yes | App Identifier in Chargebee. This is the handle created by Chargebee for your app. To get the `app_id`: * For **Apple** , follow [these steps](https://www.chargebee.com/docs/billing/2.0/mobile-subscriptions/omnichannel-app-store#create-an-omnichannel-subscription-for-in-app-purchases). * For **Google** , follow [these steps](https://www.chargebee.com/docs/billing/2.0/mobile-subscriptions/omnichannel-play-store#connect-google-app-to-chargebee-to-generate-unique-app-id-and-notifications-url). |
+| `customer` | `object` | No | Customer parameters for associating (or creating) the Chargebee customer for this purchase. |
+| `apple_app_store` | `object` | No | Apple App Store--specific payload used to record the purchase. Provide parameters as `apple_app_store[...]`. **Google Play Store**: Not applicable. Do not send this object for Google purchases. |
+| `google_play_store` | `object` | No | Google Play Store--specific payload used to record the purchase. Provide parameters as `google_play_store[...]`. **Apple App Store**: Not applicable. Do not send this object for Apple purchases. |
+| `omnichannel_subscription` | `object` | No | Optional parameters for the omnichannel subscription created from this purchase. |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id: string,
+  email?: string,
+  first_name?: string,
+  last_name?: string
+}
+```
+</Accordion>
+
+<Accordion title="apple_app_store full type">
+
+```text
+{
+  transaction_id?: string,
+  receipt?: string,
+  product_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="google_play_store full type">
+
+```text
+{
+  purchase_token?: string,
+  product_id?: string,
+  order_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="omnichannel_subscription full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recorded_purchase` | `object \| null` | No | **Important** * Handle the **synchronous** API response first. Record a Purchase can fail immediately (for example, an incorrect `app_id`, a malformed URL or request, or recording a purchase that already belongs to a different customer) before a job is created---treat these as standard API errors (`4xx`). To reassign an existing omnichannel subscription to another customer, use [Move an omnichannel subscription](/docs/api/omnichannel_subscriptions/move-an-omnichannel-subscription) instead of re-recording the purchase. * After the call is accepted, purchase validation with Apple or Google is **asynchronous** . Track the job with `status` (`in_process` → `completed`, `failed`, or `ignored`). Omnichannel subscription or one-time order creation happens only after successful async completion. * This resource is applicable for Apple App Store and Google Play Store. The recorded purchase resource represents a background job that syncs in-app purchases made through Apple App Store and Google Play Store with Chargebee. The [status](/docs/api/recorded_purchases/recorded_purchase-object#status) (`in_process`, `completed`, `failed`, and `ignored`) attribute represents the current status of the background job. ### Record Apple and Google in-app purchases and retrieve linked omnichannel resources You can record subscription and one-time-order purchases made on Apple App Store or Google Play Store, then retrieve the resulting omnichannel resources. To record a purchase and retrieve details, follow these steps: 1. Use the [Record a Purchase API](/docs/api/recorded_purchases/record-a-purchase) with `app_id`, `customer[id]`, and exactly one store payload: * **Apple App Store (preferred)** : `apple_app_store[transaction_id]` for a new subscription, expired re-purchase, or one-time product. * **Apple App Store (receipt path)** : `apple_app_store[receipt]` and `apple_app_store[product_id]`. * **Google Play Store (preferred)** : `google_play_store[order_id]` for a subscription or one-time order. * **Google Play Store (subscription token path)** : `google_play_store[purchase_token]`. * **Google Play Store (one-time order token path)** : `google_play_store[purchase_token]` and `google_play_store[product_id]`. 2. The API response includes a `recorded_purchase` object with the [status](/docs/api/recorded_purchases/recorded_purchase-object#status) of the job. 3. When recording completes successfully, `status` updates from `in_process` to `completed` and Chargebee sets `omnichannel_transaction_id` plus either: * **Subscription** : `linked_omnichannel_subscriptions`, with webhook [`omnichannel_subscription_created`](/docs/api/events/webhook/omnichannel_subscription_created) (or [`omnichannel_subscription_imported`](/docs/api/events/webhook/omnichannel_subscription_imported)). * **One-time order** : `linked_omnichannel_one_time_orders`, with webhook [`omnichannel_one_time_order_created`](/docs/api/events/webhook/omnichannel_one_time_order_created). 4. In addition to webhooks, retrieve the job by the `recorded_purchase` [id](/docs/api/recorded_purchases/recorded_purchase-object#id) returned when you record the purchase. If `status` is `failed`, review [error_detail](/docs/api/recorded_purchases/recorded_purchase-object#error_detail) and see [`record_purchase_failed`](/docs/api/events/webhook/record_purchase_failed). If `status` is `ignored`, the purchase was already recorded in Chargebee as an omnichannel subscription or one-time order. Chargebee does not create a new linked resource for this job---use the existing omnichannel subscription or one-time order. Linked IDs and `omnichannel_transaction_id` are populated when `status` is `completed`, not for `ignored`. See also [omnichannel events](/docs/api/omnichannel_events). |
+| `customer` | `object \| null` | No | Represents a customer, which can be an individual or organization that subscribes to your products or services. The customer resource associates with [subscriptions](/docs/api/subscriptions/subscription-object), [card information](/docs/api/cards/card-object), and billing addresses. The customer details include their ID, name, contact information, and any [custom attributes](/docs/api/advanced-features) you'd like to associate with them. **Breaking Change**: * [**Sites**](https://www.chargebee.com/docs/2.0/sites-intro.html) **created before March 1, 2014** : [updating the card](/docs/api/cards/update-card-for-a-customer) deletes the customer's `billing_address` and `vat_number` and replaces them with values from the request. * **Sites created on or after March 1, 2014** : updating the card doesn't change the `billing_address` and `vat_number`. |
+
+<AccordionGroup>
+<Accordion title="recorded_purchase full type">
+
+```text
+{
+  id?: string | null,
+  customer_id?: string | null,
+  app_id?: string | null,
+  source?: string | null,
+  status?: string | null,
+  omnichannel_transaction_id?: string | null,
+  created_at?: number | null,
+  resource_version?: number | null,
+  linked_omnichannel_subscriptions?: {
+    omnichannel_subscription_id?: string | null
+  }[] | null,
+  linked_omnichannel_one_time_orders?: {
+    omnichannel_one_time_order_id?: string | null
+  }[] | null,
+  error_detail?: {
+    error_message?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  company?: string | null,
+  vat_number?: string | null,
+  auto_collection?: string | null,
+  offline_payment_method?: string | null,
+  net_term_days?: number | null,
+  vat_number_validated_time?: number | null,
+  vat_number_status?: string | null,
+  allow_direct_debit?: boolean | null,
+  is_location_valid?: boolean | null,
+  created_at?: number | null,
+  created_from_ip?: string | null,
+  exemption_details?: any[] | null,
+  taxability?: string | null,
+  entity_code?: string | null,
+  exempt_number?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  locale?: string | null,
+  billing_date?: number | null,
+  billing_month?: number | null,
+  billing_date_mode?: string | null,
+  billing_day_of_week?: string | null,
+  billing_day_of_week_mode?: string | null,
+  pii_cleared?: string | null,
+  auto_close_invoices?: boolean | null,
+  channel?: string | null,
+  active_id?: string | null,
+  fraud_flag?: string | null,
+  primary_payment_source_id?: string | null,
+  backup_payment_source_id?: string | null,
+  invoice_notes?: string | null,
+  business_entity_id?: string | null,
+  preferred_currency_code?: string | null,
+  promotional_credits?: number | null,
+  unbilled_charges?: number | null,
+  refundable_credits?: number | null,
+  excess_payments?: number | null,
+  is_einvoice_enabled?: boolean | null,
+  einvoicing_method?: string | null,
+  meta_data?: {
+  } | null,
+  deleted?: boolean | null,
+  registered_for_gst?: boolean | null,
+  consolidated_invoicing?: boolean | null,
+  customer_type?: string | null,
+  business_customer_without_vat_number?: boolean | null,
+  client_profile_id?: string | null,
+  use_default_hierarchy_settings?: boolean | null,
+  vat_number_prefix?: string | null,
+  entity_identifier_scheme?: string | null,
+  entity_identifier_standard?: string | null,
+  brand_id?: string | null,
+  billing_address?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company?: string | null,
+    phone?: string | null,
+    line1?: string | null,
+    line2?: string | null,
+    line3?: string | null,
+    city?: string | null,
+    state_code?: string | null,
+    state?: string | null,
+    country?: string | null,
+    zip?: string | null,
+    validation_status?: string | null
+  } | null,
+  referral_urls?: {
+    external_customer_id?: string | null,
+    referral_sharing_url?: string | null,
+    created_at?: number | null,
+    updated_at?: number | null,
+    referral_campaign_id?: string | null,
+    referral_account_id?: string | null,
+    referral_external_campaign_id?: string | null,
+    referral_system?: string | null
+  }[] | null,
+  contacts?: {
+    id?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    label?: string | null,
+    enabled?: boolean | null,
+    send_account_email?: boolean | null,
+    send_billing_email?: boolean | null
+  }[] | null,
+  payment_method?: {
+    type?: string | null,
+    gateway?: string | null,
+    gateway_account_id?: string | null,
+    status?: string | null,
+    reference_id?: string | null
+  } | null,
+  balances?: {
+    promotional_credits?: number | null,
+    excess_payments?: number | null,
+    refundable_credits?: number | null,
+    unbilled_charges?: number | null,
+    currency_code?: string | null,
+    business_entity_id?: string | null
+  }[] | null,
+  entity_identifiers?: {
+    id?: string | null,
+    value?: string | null,
+    scheme?: string | null,
+    standard?: string | null
+  }[] | null,
+  tax_providers_fields?: {
+    provider_name?: string | null,
+    field_id?: string | null,
+    field_value?: string | null
+  }[] | null,
+  relationship?: {
+    parent_id?: string | null,
+    payment_owner_id?: string | null,
+    invoice_owner_id?: string | null
+  } | null,
+  parent_account_access?: {
+    portal_edit_child_subscriptions?: string | null,
+    portal_download_child_invoices?: string | null,
+    send_subscription_emails?: boolean | null,
+    send_invoice_emails?: boolean | null,
+    send_payment_emails?: boolean | null
+  } | null,
+  child_account_access?: {
+    portal_edit_subscriptions?: string | null,
+    portal_download_invoices?: string | null,
+    send_subscription_emails?: boolean | null,
+    send_invoice_emails?: boolean | null,
+    send_payment_emails?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`recordedPurchases.get`
+
+Retrieve a recorded purchase. Retrieves a recorded_purchase object using the recorded_purchase.id returned by the Record a Purchase API.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.recordedPurchases.get({ recordedPurchaseId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `recordedPurchaseId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recorded_purchase` | `object \| null` | No | **Important** * Handle the **synchronous** API response first. Record a Purchase can fail immediately (for example, an incorrect `app_id`, a malformed URL or request, or recording a purchase that already belongs to a different customer) before a job is created---treat these as standard API errors (`4xx`). To reassign an existing omnichannel subscription to another customer, use [Move an omnichannel subscription](/docs/api/omnichannel_subscriptions/move-an-omnichannel-subscription) instead of re-recording the purchase. * After the call is accepted, purchase validation with Apple or Google is **asynchronous** . Track the job with `status` (`in_process` → `completed`, `failed`, or `ignored`). Omnichannel subscription or one-time order creation happens only after successful async completion. * This resource is applicable for Apple App Store and Google Play Store. The recorded purchase resource represents a background job that syncs in-app purchases made through Apple App Store and Google Play Store with Chargebee. The [status](/docs/api/recorded_purchases/recorded_purchase-object#status) (`in_process`, `completed`, `failed`, and `ignored`) attribute represents the current status of the background job. ### Record Apple and Google in-app purchases and retrieve linked omnichannel resources You can record subscription and one-time-order purchases made on Apple App Store or Google Play Store, then retrieve the resulting omnichannel resources. To record a purchase and retrieve details, follow these steps: 1. Use the [Record a Purchase API](/docs/api/recorded_purchases/record-a-purchase) with `app_id`, `customer[id]`, and exactly one store payload: * **Apple App Store (preferred)** : `apple_app_store[transaction_id]` for a new subscription, expired re-purchase, or one-time product. * **Apple App Store (receipt path)** : `apple_app_store[receipt]` and `apple_app_store[product_id]`. * **Google Play Store (preferred)** : `google_play_store[order_id]` for a subscription or one-time order. * **Google Play Store (subscription token path)** : `google_play_store[purchase_token]`. * **Google Play Store (one-time order token path)** : `google_play_store[purchase_token]` and `google_play_store[product_id]`. 2. The API response includes a `recorded_purchase` object with the [status](/docs/api/recorded_purchases/recorded_purchase-object#status) of the job. 3. When recording completes successfully, `status` updates from `in_process` to `completed` and Chargebee sets `omnichannel_transaction_id` plus either: * **Subscription** : `linked_omnichannel_subscriptions`, with webhook [`omnichannel_subscription_created`](/docs/api/events/webhook/omnichannel_subscription_created) (or [`omnichannel_subscription_imported`](/docs/api/events/webhook/omnichannel_subscription_imported)). * **One-time order** : `linked_omnichannel_one_time_orders`, with webhook [`omnichannel_one_time_order_created`](/docs/api/events/webhook/omnichannel_one_time_order_created). 4. In addition to webhooks, retrieve the job by the `recorded_purchase` [id](/docs/api/recorded_purchases/recorded_purchase-object#id) returned when you record the purchase. If `status` is `failed`, review [error_detail](/docs/api/recorded_purchases/recorded_purchase-object#error_detail) and see [`record_purchase_failed`](/docs/api/events/webhook/record_purchase_failed). If `status` is `ignored`, the purchase was already recorded in Chargebee as an omnichannel subscription or one-time order. Chargebee does not create a new linked resource for this job---use the existing omnichannel subscription or one-time order. Linked IDs and `omnichannel_transaction_id` are populated when `status` is `completed`, not for `ignored`. See also [omnichannel events](/docs/api/omnichannel_events). |
+
+<AccordionGroup>
+<Accordion title="recorded_purchase full type">
+
+```text
+{
+  id?: string | null,
+  customer_id?: string | null,
+  app_id?: string | null,
+  source?: string | null,
+  status?: string | null,
+  omnichannel_transaction_id?: string | null,
+  created_at?: number | null,
+  resource_version?: number | null,
+  linked_omnichannel_subscriptions?: {
+    omnichannel_subscription_id?: string | null
+  }[] | null,
+  linked_omnichannel_one_time_orders?: {
+    omnichannel_one_time_order_id?: string | null
+  }[] | null,
+  error_detail?: {
+    error_message?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

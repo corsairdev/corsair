@@ -1,0 +1,814 @@
+---
+title: "Firstbase API: People"
+sidebarTitle: "People"
+description: "Firstbase API reference for People: 8 `firstbase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Firstbase API reference](/plugins/firstbase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`people.create`
+
+Creates a new person record in Firstbase using the SCIM 2.0 protocol. Triggers automatic equipment ordering if the person is assigned to an active package. The `userName` field must be a unique email address. Returns 409 if a user with the same `userName` already exists.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firstbase.api.people.create({
+	addresses: [{ country: 'example' }],
+	emails: [{ value: 'example' }],
+	name: { familyName: 'example', givenName: 'example' },
+	schemas: ['example'],
+	'urn:ietf:params:scim:schemas:extension:firstbase:1.0:User': { skipUserActivation: true },
+	userName: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributes` | `string` | No | Comma-separated SCIM defined attributes to be returned. Required attributes are always returned |
+| `excludedAttributes` | `string` | No | Comma-separated SCIM defined attributes to be excluded. Required attributes cannot be excluded |
+| `addresses` | `object[]` | Yes | A physical mailing address for this user. If multiple addresses are present, the element that will be used as the user's Firstbase address will be selected by the following precedence: type `home` marked as `primary`, the first `home` address, the `primary` address, otherwise the first provided address. |
+| `userName` | `string` | Yes | The userName must match the `primary` email address. |
+| `emails` | `object[]` | Yes | Email addresses for the user. If multiple addresses are present, the `primary` will be used, otherwise the first element will be the user's Firstbase primary email AND userName. |
+| `name` | `object` | Yes | — |
+| `phoneNumbers` | `object[]` | No | Phone numbers for the user. The value SHOULD be specified according to the format defined in [RFC3966], e.g., 'tel:+1-201-555-0123' If multiple phone numbers are present, the `primary` otherwise the first element will be the user's Firstbase phone number. |
+| `urn:ietf:params:scim:schemas:extension:firstbase:1.0:User` | `object` | Yes | Firstbase SCIM user extension attributes. |
+| `schemas` | `string[]` | Yes | The schemas defining the attributes of the resources. |
+
+<AccordionGroup>
+<Accordion title="addresses full type">
+
+```text
+{
+  country: string,
+  locality?: string,
+  postalCode?: string,
+  region?: string,
+  streetAddress?: string,
+  primary?: boolean,
+  type?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="emails full type">
+
+```text
+{
+  value: string,
+  primary?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="name full type">
+
+```text
+{
+  familyName: string,
+  givenName: string
+}
+```
+</Accordion>
+
+<Accordion title="phoneNumbers full type">
+
+```text
+{
+  value: string,
+  primary?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="urn:ietf:params:scim:schemas:extension:firstbase:1.0:User full type">
+
+```text
+{
+  packageId?: string,
+  startDate?: string,
+  status?: INVITED | ACTIVE | INACTIVE | DELETED | OFFBOARDING | CANNOT_REACTIVATE,
+  skipUserActivation: boolean,
+  cpfNumber?: string,
+  notificationType?: IDENTITY | COMPANY | BOTH
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | SCIM id of the person (Firstbase person UUID). Read-only on responses. |
+| `addresses` | `object[] \| null` | No | A physical mailing address for this user. If multiple addresses are present, the element that will be used as the user's Firstbase address will be selected by the following precedence: type `home` marked as `primary`, the first `home` address, the `primary` address, otherwise the first provided address. |
+| `userName` | `string \| null` | No | The userName must match the `primary` email address. |
+| `emails` | `object[] \| null` | No | Email addresses for the user. If multiple addresses are present, the `primary` will be used, otherwise the first element will be the user's Firstbase primary email AND userName. |
+| `name` | `object \| null` | No | — |
+| `phoneNumbers` | `object[] \| null` | No | Phone numbers for the user. The value SHOULD be specified according to the format defined in [RFC3966], e.g., 'tel:+1-201-555-0123' If multiple phone numbers are present, the `primary` otherwise the first element will be the user's Firstbase phone number. |
+| `urn:ietf:params:scim:schemas:extension:firstbase:1.0:User` | `object \| null` | No | Firstbase SCIM user extension attributes. |
+| `schemas` | `string[] \| null` | No | The schemas defining the attributes of the resources. |
+
+<AccordionGroup>
+<Accordion title="addresses full type">
+
+```text
+{
+  country?: string | null,
+  locality?: string | null,
+  postalCode?: string | null,
+  region?: string | null,
+  streetAddress?: string | null,
+  primary?: boolean | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="emails full type">
+
+```text
+{
+  value?: string | null,
+  primary?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="name full type">
+
+```text
+{
+  familyName?: string | null,
+  givenName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="phoneNumbers full type">
+
+```text
+{
+  value?: string | null,
+  primary?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="urn:ietf:params:scim:schemas:extension:firstbase:1.0:User full type">
+
+```text
+{
+  packageId?: string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  status?: string | null,
+  skipUserActivation?: boolean | null,
+  cpfNumber?: string | null,
+  accessLevel?: string | null,
+  notificationType?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`people.delete`
+
+Deleting a User will start the Offboarding process for the user. This is a SOFT delete, in which the user will still have access to the Firstbase platform until offboarding has completed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firstbase.api.people.delete({ id: '9c3efafb-101b-4279-a080-74d9ca231598' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique id of the user |
+| `addressValidationNeeded` | `boolean` | No | When true (default), the user must confirm their shipping address before the return is fulfilled. Set to false to skip address confirmation and proceed with offboarding immediately. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Firstbase accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`people.get`
+
+Retrieves a person's SCIM representation by their internal Firstbase ID. Use the `attributes` or `excludedAttributes` query parameters to control which SCIM fields are included in the response.
+
+**Risk:** `read`
+
+```ts
+await corsair.firstbase.api.people.get({ id: '9c3efafb-101b-4279-a080-74d9ca231598' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique id of the user |
+| `attributes` | `string` | No | Comma-separated SCIM defined attributes to be returned. Required attributes are always returned |
+| `excludedAttributes` | `string` | No | Comma-separated SCIM defined attributes to be excluded. Required attributes cannot be excluded |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | SCIM id of the person (Firstbase person UUID). Read-only on responses. |
+| `addresses` | `object[] \| null` | No | A physical mailing address for this user. If multiple addresses are present, the element that will be used as the user's Firstbase address will be selected by the following precedence: type `home` marked as `primary`, the first `home` address, the `primary` address, otherwise the first provided address. |
+| `userName` | `string \| null` | No | The userName must match the `primary` email address. |
+| `emails` | `object[] \| null` | No | Email addresses for the user. If multiple addresses are present, the `primary` will be used, otherwise the first element will be the user's Firstbase primary email AND userName. |
+| `name` | `object \| null` | No | — |
+| `phoneNumbers` | `object[] \| null` | No | Phone numbers for the user. The value SHOULD be specified according to the format defined in [RFC3966], e.g., 'tel:+1-201-555-0123' If multiple phone numbers are present, the `primary` otherwise the first element will be the user's Firstbase phone number. |
+| `urn:ietf:params:scim:schemas:extension:firstbase:1.0:User` | `object \| null` | No | Firstbase SCIM user extension attributes. |
+| `schemas` | `string[] \| null` | No | The schemas defining the attributes of the resources. |
+
+<AccordionGroup>
+<Accordion title="addresses full type">
+
+```text
+{
+  country?: string | null,
+  locality?: string | null,
+  postalCode?: string | null,
+  region?: string | null,
+  streetAddress?: string | null,
+  primary?: boolean | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="emails full type">
+
+```text
+{
+  value?: string | null,
+  primary?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="name full type">
+
+```text
+{
+  familyName?: string | null,
+  givenName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="phoneNumbers full type">
+
+```text
+{
+  value?: string | null,
+  primary?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="urn:ietf:params:scim:schemas:extension:firstbase:1.0:User full type">
+
+```text
+{
+  packageId?: string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  status?: string | null,
+  skipUserActivation?: boolean | null,
+  cpfNumber?: string | null,
+  accessLevel?: string | null,
+  notificationType?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`people.list`
+
+Returns a paginated SCIM ListResponse of people in the caller's organization. Filter by email address or name using SCIM filter expressions. Maximum of 50 users per page.
+
+**Risk:** `read`
+
+```ts
+await corsair.firstbase.api.people.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Fetch user with a given name or email address using SCIM operators Examples: emails.value eq "test@email.com" name.givenName eq "James" and name.familyName eq "Bond" |
+| `startIndex` | `number` | No | The 1-based start index of the first user to be returned |
+| `count` | `number` | No | The number of users to be returned. A maximum of 50 users will be returned in a page. |
+| `attributes` | `string` | No | Comma-separated SCIM defined attributes to be returned. Required attributes are always returned |
+| `excludedAttributes` | `string` | No | Comma-separated SCIM defined attributes to be excluded. Required attributes cannot be excluded |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalResults` | `number \| null` | No | The total number of users available |
+| `itemsPerPage` | `number \| null` | No | The number of users in the returned page |
+| `startIndex` | `number \| null` | No | The 1-based index of the first user in the returned page |
+| `Resources` | `object[] \| null` | No | A page of users |
+| `schemas` | `string[] \| null` | No | The schemas defining the attributes of the user resources list. |
+
+<AccordionGroup>
+<Accordion title="Resources full type">
+
+```text
+{
+  id?: string | null,
+  addresses?: {
+    country?: string | null,
+    locality?: string | null,
+    postalCode?: string | null,
+    region?: string | null,
+    streetAddress?: string | null,
+    primary?: boolean | null,
+    type?: string | null
+  }[] | null,
+  userName?: string | null,
+  emails?: {
+    value?: string | null,
+    primary?: boolean | null
+  }[] | null,
+  name?: {
+    familyName?: string | null,
+    givenName?: string | null
+  } | null,
+  phoneNumbers?: {
+    value?: string | null,
+    primary?: boolean | null
+  }[] | null,
+  urn:ietf:params:scim:schemas:extension:firstbase:1.0:User?: {
+    packageId?: string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    status?: string | null,
+    skipUserActivation?: boolean | null,
+    cpfNumber?: string | null,
+    accessLevel?: string | null,
+    notificationType?: string | null
+  } | null,
+  schemas?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## offboard
+
+`people.offboard`
+
+Offboard a person. for the connected Firstbase organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firstbase.api.people.offboard({ personId: '9c3efafb-101b-4279-a080-74d9ca231598', personLastDate: 'example', returnType: 'SHIP_TO_FIRSTBASE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personId` | `string` | Yes | — |
+| `personLastDate` | `string` | Yes | Employee's last working date. |
+| `returnType` | `SHIP_TO_FIRSTBASE \| SHIP_TO_OFFICE \| DROPPED_TO_OFFICE` | Yes | How the equipment will be returned. |
+| `officeId` | `string \| null` | No | Office ID. Required for SHIP_TO_OFFICE and DROPPED_TO_OFFICE return types. |
+| `itemsToReturn` | `object[] \| null` | No | Equipment to be returned or dropped off at the office. Behavior depends on returnType: ship paths create a return order; DROPPED_TO_OFFICE assigns inventory to officeId. Every eligible inventory item must appear in exactly one of itemsToReturn or itemsToNotReturn. Must-return (Firstbase-supplied HaaS) items must be listed here. |
+| `itemsToNotReturn` | `object[] \| null` | No | Equipment NOT being returned (with deploy reasons). Every eligible inventory item must appear in exactly one of itemsToReturn or itemsToNotReturn. |
+| `address` | `object` | No | — |
+| `addressValidationNeeded` | `boolean` | No | When true (default), employee confirms shipping address before the return kit is sent. When false, the return order is auto-confirmed using the admin-supplied address; if there are no items to return, the person transitions directly to INACTIVE. |
+
+<AccordionGroup>
+<Accordion title="itemsToReturn full type">
+
+```text
+{
+  inventoryId: string,
+  returnReasonComment?: string | null,
+  itad?: boolean | null,
+  holdRequested?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="itemsToNotReturn full type">
+
+```text
+{
+  inventoryId: string,
+  deployReason: ASSIGNED_TO_ADMIN | AWAITING_INFORMATION | BOUGHT_OUT | CANCELLED_BY_FIRSTBASE | CANCELLED_BY_VENDOR | CHURNED_CUSTOMER | DATA_ERROR | DATA_HOLD | DECOMMISSIONED_BY_EMPLOYER | DECOMMISSIONED_BY_FIRSTBASE | END_OF_USEFUL_LIFE_DESTROYED | END_OF_USEFUL_LIFE_DONATED | PENDING_FULFILLMENT | GIFTED_BY_EMPLOYER | GIFTED_BY_FIRSTBASE | IN_TRANSIT | LOCKED_APPLE_ACTIVATION | LOCKED_FMD_REPORTED_LOST_STOLEN | LOCKED_MDM | LOCKED_PIN | LOST_BY_FIRSTBASE | LOST_IN_TRANSIT | LOST_BY_WORKER | MARKED_FOR_DESTRUCTION | NA | NEVER_RECEIVED_BY_WORKER | NEVER_RETURNED_BY_WORKER | OTHER | OUT_FOR_DESTRUCTION | OUT_FOR_REPAIR | PENDING_BUY_OUT | PENDING_HOLD_RELEASE | RECYCLING_REQUESTED | REQUIRES_CLEANING | REQUIRES_REPAIR | RETURN_IN_PROGRESS | SENT_TO_OFFICE | STAGED_FOR_3RD_PARTY | STOLEN | UNRESPONSIVE_WORKER | UNSUPPORTED_REGION | PERSONAL_DEVICE,
+  deployReasonDetail?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="address full type">
+
+```text
+{
+  addressLine1?: string,
+  addressLine2?: string,
+  administrativeArea?: string,
+  countryCode: string,
+  locality?: string,
+  postalCode?: string,
+  phoneNumber?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for this person |
+| `role` | `string \| null` | No | Role of this person within the organization (BASIC = standard employee, ADMIN = org admin) |
+| `firstName` | `string \| null` | No | First name of the person |
+| `lastName` | `string \| null` | No | Last name of the person |
+| `identityEmail` | `string \| null` | No | Identity email address, used for platform login and notifications |
+| `email` | `string \| null` | No | Primary email address, used for platform login and notifications |
+| `secondaryEmail` | `string \| null` | No | Secondary email address; null when not provided |
+| `phoneNumber` | `string \| null` | No | Phone number from the person's home address; null when not provided |
+| `startDate` | `string \| null` | No | Employment start date, used to trigger onboarding timelines |
+| `homeAddress` | `object \| null` | No | — |
+| `package` | `object \| null` | No | An equipment package (onboarding bundle) that can be assigned to a person |
+| `status` | `string \| null` | No | Current lifecycle status of the person in Firstbase (e.g. INVITED, ACTIVE, OFFBOARDING) |
+| `cpfNumber` | `string \| null` | No | Brazilian CPF tax number; null for non-Brazilian employees |
+| `accessLevel` | `string \| null` | No | Platform access level. BASIC is a standard employee, ADMIN is a full org admin, ADMIN_READ_ONLY is a read-only org admin. Omitted when the person has no access level. |
+| `lastDay` | `string \| null` | No | Last working day recorded at offboarding (platform "Last Day"), ISO 8601 date. Omitted when the person has no Last Day. |
+
+<AccordionGroup>
+<Accordion title="homeAddress full type">
+
+```text
+{
+  addressLine1?: string | null,
+  addressLine2?: string | null,
+  administrativeArea?: string | null,
+  countryCode?: string | null,
+  locality?: string | null,
+  postalCode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="package full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  slug?: string | null,
+  automaticOrder?: boolean | null,
+  approvalRequired?: boolean | null,
+  requireJustification?: boolean | null,
+  active?: boolean | null,
+  skuIds?: string[] | null,
+  assignedTo?: {
+    people?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reactivate
+
+`people.reactivate`
+
+Reactivate a person. for the connected Firstbase organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firstbase.api.people.reactivate({ personId: '9c3efafb-101b-4279-a080-74d9ca231598' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for this person |
+| `role` | `string \| null` | No | Role of this person within the organization (BASIC = standard employee, ADMIN = org admin) |
+| `firstName` | `string \| null` | No | First name of the person |
+| `lastName` | `string \| null` | No | Last name of the person |
+| `identityEmail` | `string \| null` | No | Identity email address, used for platform login and notifications |
+| `email` | `string \| null` | No | Primary email address, used for platform login and notifications |
+| `secondaryEmail` | `string \| null` | No | Secondary email address; null when not provided |
+| `phoneNumber` | `string \| null` | No | Phone number from the person's home address; null when not provided |
+| `startDate` | `string \| null` | No | Employment start date, used to trigger onboarding timelines |
+| `homeAddress` | `object \| null` | No | — |
+| `package` | `object \| null` | No | An equipment package (onboarding bundle) that can be assigned to a person |
+| `status` | `string \| null` | No | Current lifecycle status of the person in Firstbase (e.g. INVITED, ACTIVE, OFFBOARDING) |
+| `cpfNumber` | `string \| null` | No | Brazilian CPF tax number; null for non-Brazilian employees |
+| `accessLevel` | `string \| null` | No | Platform access level. BASIC is a standard employee, ADMIN is a full org admin, ADMIN_READ_ONLY is a read-only org admin. Omitted when the person has no access level. |
+| `lastDay` | `string \| null` | No | Last working day recorded at offboarding (platform "Last Day"), ISO 8601 date. Omitted when the person has no Last Day. |
+
+<AccordionGroup>
+<Accordion title="homeAddress full type">
+
+```text
+{
+  addressLine1?: string | null,
+  addressLine2?: string | null,
+  administrativeArea?: string | null,
+  countryCode?: string | null,
+  locality?: string | null,
+  postalCode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="package full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  slug?: string | null,
+  automaticOrder?: boolean | null,
+  approvalRequired?: boolean | null,
+  requireJustification?: boolean | null,
+  active?: boolean | null,
+  skuIds?: string[] | null,
+  assignedTo?: {
+    people?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`people.replace`
+
+Performs a full replacement (PUT) of a person's SCIM attributes. All writable fields in the request body overwrite the existing values. Used by identity providers (IdPs) to keep person data in sync. Returns 409 if the updated `userName` conflicts with another existing user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firstbase.api.people.replace({
+	id: '9c3efafb-101b-4279-a080-74d9ca231598',
+	addresses: [{ country: 'example' }],
+	emails: [{ value: 'example' }],
+	name: { familyName: 'example', givenName: 'example' },
+	schemas: ['example'],
+	'urn:ietf:params:scim:schemas:extension:firstbase:1.0:User': { skipUserActivation: true },
+	userName: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributes` | `string` | No | Comma-separated SCIM defined attributes to be returned. Required attributes are always returned |
+| `excludedAttributes` | `string` | No | Comma-separated SCIM defined attributes to be excluded. Required attributes cannot be excluded |
+| `id` | `string` | Yes | — |
+| `addresses` | `object[]` | Yes | A physical mailing address for this user. If multiple addresses are present, the element that will be used as the user's Firstbase address will be selected by the following precedence: type `home` marked as `primary`, the first `home` address, the `primary` address, otherwise the first provided address. |
+| `userName` | `string` | Yes | The userName must match the `primary` email address. |
+| `emails` | `object[]` | Yes | Email addresses for the user. If multiple addresses are present, the `primary` will be used, otherwise the first element will be the user's Firstbase primary email AND userName. |
+| `name` | `object` | Yes | — |
+| `phoneNumbers` | `object[]` | No | Phone numbers for the user. The value SHOULD be specified according to the format defined in [RFC3966], e.g., 'tel:+1-201-555-0123' If multiple phone numbers are present, the `primary` otherwise the first element will be the user's Firstbase phone number. |
+| `urn:ietf:params:scim:schemas:extension:firstbase:1.0:User` | `object` | Yes | Firstbase SCIM user extension attributes. |
+| `schemas` | `string[]` | Yes | The schemas defining the attributes of the resources. |
+
+<AccordionGroup>
+<Accordion title="addresses full type">
+
+```text
+{
+  country: string,
+  locality?: string,
+  postalCode?: string,
+  region?: string,
+  streetAddress?: string,
+  primary?: boolean,
+  type?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="emails full type">
+
+```text
+{
+  value: string,
+  primary?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="name full type">
+
+```text
+{
+  familyName: string,
+  givenName: string
+}
+```
+</Accordion>
+
+<Accordion title="phoneNumbers full type">
+
+```text
+{
+  value: string,
+  primary?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="urn:ietf:params:scim:schemas:extension:firstbase:1.0:User full type">
+
+```text
+{
+  packageId?: string,
+  startDate?: string,
+  status?: INVITED | ACTIVE | INACTIVE | DELETED | OFFBOARDING | CANNOT_REACTIVATE,
+  skipUserActivation: boolean,
+  cpfNumber?: string,
+  notificationType?: IDENTITY | COMPANY | BOTH
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | SCIM id of the person (Firstbase person UUID). Read-only on responses. |
+| `addresses` | `object[] \| null` | No | A physical mailing address for this user. If multiple addresses are present, the element that will be used as the user's Firstbase address will be selected by the following precedence: type `home` marked as `primary`, the first `home` address, the `primary` address, otherwise the first provided address. |
+| `userName` | `string \| null` | No | The userName must match the `primary` email address. |
+| `emails` | `object[] \| null` | No | Email addresses for the user. If multiple addresses are present, the `primary` will be used, otherwise the first element will be the user's Firstbase primary email AND userName. |
+| `name` | `object \| null` | No | — |
+| `phoneNumbers` | `object[] \| null` | No | Phone numbers for the user. The value SHOULD be specified according to the format defined in [RFC3966], e.g., 'tel:+1-201-555-0123' If multiple phone numbers are present, the `primary` otherwise the first element will be the user's Firstbase phone number. |
+| `urn:ietf:params:scim:schemas:extension:firstbase:1.0:User` | `object \| null` | No | Firstbase SCIM user extension attributes. |
+| `schemas` | `string[] \| null` | No | The schemas defining the attributes of the resources. |
+
+<AccordionGroup>
+<Accordion title="addresses full type">
+
+```text
+{
+  country?: string | null,
+  locality?: string | null,
+  postalCode?: string | null,
+  region?: string | null,
+  streetAddress?: string | null,
+  primary?: boolean | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="emails full type">
+
+```text
+{
+  value?: string | null,
+  primary?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="name full type">
+
+```text
+{
+  familyName?: string | null,
+  givenName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="phoneNumbers full type">
+
+```text
+{
+  value?: string | null,
+  primary?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="urn:ietf:params:scim:schemas:extension:firstbase:1.0:User full type">
+
+```text
+{
+  packageId?: string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  status?: string | null,
+  skipUserActivation?: boolean | null,
+  cpfNumber?: string | null,
+  accessLevel?: string | null,
+  notificationType?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendEmail
+
+`people.sendEmail`
+
+Triggers an admin email action for the specified person. The `emailType` determines the action: - RESEND_ACTIVATION — Resends the activation email to a person with INVITED status who has a platform account. - RESEND_OFFBOARDING — Resends the arrange-return / offboarding email to a person who is currently being offboarded (OFFBOARDING status). - SEND_PLATFORM_INVITE — Sends a platform access invite email to an ACTIVE person who does not yet have platform access. Creates a platform account and sets the person's status to INVITED.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firstbase.api.people.sendEmail({ personId: '9c3efafb-101b-4279-a080-74d9ca231598', emailType: 'RESEND_ACTIVATION' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personId` | `string` | Yes | — |
+| `emailType` | `RESEND_ACTIVATION \| RESEND_OFFBOARDING \| SEND_PLATFORM_INVITE` | Yes | The type of email action to trigger. RESEND_ACTIVATION: resend activation email to an INVITED person. RESEND_OFFBOARDING: resend the arrange-return email to a person in OFFBOARDING status. SEND_PLATFORM_INVITE: send a platform access invite to an ACTIVE person without a platform account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Firstbase accepted the call; it answered with no body. |
+
+
+
+---

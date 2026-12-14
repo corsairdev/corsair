@@ -1,0 +1,108 @@
+---
+title: "Baserow API: Chat Runs"
+sidebarTitle: "Chat Runs"
+description: "Baserow API reference for Chat Runs: 3 `baserow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Baserow API reference](/plugins/baserow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`chatRuns.cancel`
+
+Request Stop for this run. Active tools drain before it ends.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.chatRuns.cancel({ run_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`chatRuns.get`
+
+Read durable run status and its saved outcome, including after replay expires.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.chatRuns.get({ run_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `run_type` | `string \| null` | No | — |
+| `chat_id` | `number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `error_code` | `string \| null` | No | — |
+| `cancel_requested_at` | `string \| null \| null` | No | — |
+| `message` | `any \| null \| null` | No | — |
+
+
+
+---
+
+## stream
+
+`chatRuns.stream`
+
+Follow a run's output as JSON records separated by blank lines, ending with run.finished. While no output arrives, a run.heartbeat record is sent every few seconds. Pass the last received cursor to resume.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.chatRuns.stream({ run_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The cursor of the last record received, to resume after it. |
+| `run_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The response body as text. |
+| `contentType` | `string \| null` | Yes | The content type Baserow answered with. |
+
+
+
+---
+

@@ -1,0 +1,383 @@
+---
+title: "GitLab API: Releases"
+sidebarTitle: "Releases"
+description: "GitLab API reference for Releases: 5 `gitlab.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GitLab API reference](/plugins/gitlab/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`releases.create`
+
+Create a new release
+
+**Risk:** `write`
+
+```ts
+await corsair.gitlab.api.releases.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number \| string` | Yes | — |
+| `tag_name` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `ref` | `string` | No | — |
+| `released_at` | `string` | No | — |
+| `milestones` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_name` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `created_at` | `string` | No | — |
+| `released_at` | `string` | No | — |
+| `upcoming_release` | `boolean` | No | — |
+| `author` | `object` | No | — |
+| `commit` | `object` | No | — |
+| `milestones` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="author full type">
+
+```text
+{
+  id: number,
+  username: string,
+  name?: string | null,
+  state?: string,
+  avatar_url?: string | null,
+  web_url?: string
+}
+```
+</Accordion>
+
+<Accordion title="commit full type">
+
+```text
+{
+  id: string,
+  short_id?: string,
+  title?: string,
+  message?: string,
+  author_name?: string,
+  author_email?: string,
+  authored_date?: string,
+  committed_date?: string,
+  committer_name?: string,
+  committer_email?: string,
+  parent_ids?: string[],
+  web_url?: string
+}
+```
+</Accordion>
+
+<Accordion title="milestones full type">
+
+```text
+{
+  id: number,
+  iid?: number,
+  title: string,
+  state?: string,
+  due_date?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`releases.delete`
+
+Delete a release
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gitlab.api.releases.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number \| string` | Yes | — |
+| `tag_name` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`releases.get`
+
+Get a specific release
+
+**Risk:** `read`
+
+```ts
+await corsair.gitlab.api.releases.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number \| string` | Yes | — |
+| `tag_name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_name` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `created_at` | `string` | No | — |
+| `released_at` | `string` | No | — |
+| `upcoming_release` | `boolean` | No | — |
+| `author` | `object` | No | — |
+| `commit` | `object` | No | — |
+| `milestones` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="author full type">
+
+```text
+{
+  id: number,
+  username: string,
+  name?: string | null,
+  state?: string,
+  avatar_url?: string | null,
+  web_url?: string
+}
+```
+</Accordion>
+
+<Accordion title="commit full type">
+
+```text
+{
+  id: string,
+  short_id?: string,
+  title?: string,
+  message?: string,
+  author_name?: string,
+  author_email?: string,
+  authored_date?: string,
+  committed_date?: string,
+  committer_name?: string,
+  committer_email?: string,
+  parent_ids?: string[],
+  web_url?: string
+}
+```
+</Accordion>
+
+<Accordion title="milestones full type">
+
+```text
+{
+  id: number,
+  iid?: number,
+  title: string,
+  state?: string,
+  due_date?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`releases.list`
+
+List releases in a project
+
+**Risk:** `read`
+
+```ts
+await corsair.gitlab.api.releases.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `project_id` | `number \| string` | Yes | — |
+| `order_by` | `string` | No | — |
+| `sort` | `asc \| desc` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  tag_name: string,
+  name?: string | null,
+  description?: string | null,
+  created_at?: string,
+  released_at?: string,
+  upcoming_release?: boolean,
+  author?: {
+    id: number,
+    username: string,
+    name?: string | null,
+    state?: string,
+    avatar_url?: string | null,
+    web_url?: string
+  },
+  commit?: {
+    id: string,
+    short_id?: string,
+    title?: string,
+    message?: string,
+    author_name?: string,
+    author_email?: string,
+    authored_date?: string,
+    committed_date?: string,
+    committer_name?: string,
+    committer_email?: string,
+    parent_ids?: string[],
+    web_url?: string
+  },
+  milestones?: {
+    id: number,
+    iid?: number,
+    title: string,
+    state?: string,
+    due_date?: string | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`releases.update`
+
+Update a release
+
+**Risk:** `write`
+
+```ts
+await corsair.gitlab.api.releases.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number \| string` | Yes | — |
+| `tag_name` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `released_at` | `string` | No | — |
+| `milestones` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_name` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `created_at` | `string` | No | — |
+| `released_at` | `string` | No | — |
+| `upcoming_release` | `boolean` | No | — |
+| `author` | `object` | No | — |
+| `commit` | `object` | No | — |
+| `milestones` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="author full type">
+
+```text
+{
+  id: number,
+  username: string,
+  name?: string | null,
+  state?: string,
+  avatar_url?: string | null,
+  web_url?: string
+}
+```
+</Accordion>
+
+<Accordion title="commit full type">
+
+```text
+{
+  id: string,
+  short_id?: string,
+  title?: string,
+  message?: string,
+  author_name?: string,
+  author_email?: string,
+  authored_date?: string,
+  committed_date?: string,
+  committer_name?: string,
+  committer_email?: string,
+  parent_ids?: string[],
+  web_url?: string
+}
+```
+</Accordion>
+
+<Accordion title="milestones full type">
+
+```text
+{
+  id: number,
+  iid?: number,
+  title: string,
+  state?: string,
+  due_date?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

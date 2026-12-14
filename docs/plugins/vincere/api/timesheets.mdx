@@ -1,0 +1,99 @@
+---
+title: "Vincere API: Timesheets"
+sidebarTitle: "Timesheets"
+description: "Vincere API reference for Timesheets: 1 `vincere.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Vincere API reference](/plugins/vincere/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## filter.search
+
+`timesheets.filter.search`
+
+Search timesheets by the given filter. Each call returns a slice of maximum 25 timesheets. Each slice has its index and a field to indicate if it is the last slice. To get the next slice, repeat the call with the index of the next slice.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.timesheets.filter.search({
+	timesheet_id: 12345,
+	candidate_id: 9999,
+	position_id: 5555,
+	application_id: 7777,
+	offer_id: 8888,
+	timesheet_start_date_from: '2023-01-01T00:00:00.000Z',
+	timesheet_start_date_to: '2023-12-31T00:00:00.000Z',
+	timesheet_status: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `number` | No | Index of the slice to get, start at 0 and increase by 1. Default to 0. |
+| `size` | `number` | No | Number of records to return per slice. Default to 25. |
+| `timesheet_id` | `number \| null` | No | Filters timesheets by the provided timesheet id |
+| `candidate_id` | `number \| null` | No | Candidate id |
+| `position_id` | `number \| null` | No | Job id |
+| `application_id` | `number \| null` | No | Application id |
+| `offer_id` | `number \| null` | No | Offer ID |
+| `timesheet_start_date_from` | `string \| null` | No | Filters timesheets whose start date is on or after the provided date, must be in format &lt;code&gt;yyyy-MM-dd'T'HH:mm:ss.SSS'Z'&lt;/code&gt; |
+| `timesheet_start_date_to` | `string \| null` | No | Filters timesheets whose start date is on or before the provided date, must be in format &lt;code&gt;yyyy-MM-dd'T'HH:mm:ss.SSS'Z'&lt;/code&gt; |
+| `timesheet_status` | `number \| null` | No | Filters timesheets by the provided status value. 1 = UNSUBMITTED, 2 = SUBMITTED, 3 = APPROVED, 4 = REJECTED, 5 = UNAPPROVED. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slice_index` | `number \| null \| null` | No | Index of the slice, start at 0 and increase by 1 |
+| `num_of_elements` | `number \| null \| null` | No | The number of elements of the slice |
+| `last` | `boolean \| null \| null` | No | Indicate that this slice is latest or not |
+| `content` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id?: number | null | null,
+  application_id?: number | null | null,
+  timezone?: string | null | null,
+  start_date?: string | null | null,
+  end_date?: string | null | null,
+  timesheet_status?: string | null | null,
+  insert_timestamp?: string | null | null,
+  approved_date?: string | null | null,
+  rejected_date?: string | null | null,
+  candidate_id?: number | null | null,
+  position_id?: number | null | null,
+  offer_id?: number | null | null,
+  timesheet_items?: {
+    id?: number | null | null,
+    timesheet_id?: number | null | null,
+    day?: string | null | null,
+    start_time?: string | null | null,
+    end_time?: string | null | null,
+    break_time?: number | null | null,
+    worked_time?: number | null | null,
+    shift?: string | null | null,
+    day_type?: string | null | null,
+    approver_name?: string | null | null,
+    approver_user_type?: string | null | null,
+    approved_date?: string | null | null,
+    insert_timestamp?: string | null | null,
+    external_map?: {
+    } | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,0 +1,115 @@
+---
+title: "Odoo API: Models"
+sidebarTitle: "Models"
+description: "Odoo API reference for Models: 2 `odoo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Odoo API reference](/plugins/odoo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getFields
+
+`models.getFields`
+
+Returns the definition of each field of `model`, keyed by field name (`fields_get`): its `type`, label (`string`), `help`, `required`, `readonly`, `selection` keys and the `relation` model of relational fields. Use `attributes` to keep the answer small.
+
+**Risk:** `read`
+
+```ts
+await corsair.odoo.api.models.getFields({
+	model: 'res.partner',
+	attributes: ['string', 'type', 'required', 'relation'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | The technical model name, such as `res.partner`, `sale.order` or a custom `x_vendor_ledger` (models.list lists them). |
+| `allfields` | `string[]` | No | Only these fields (default: all). |
+| `attributes` | `string[]` | No | Only these attributes of each field, such as `string`, `type`, `required`, `relation`, `selection`. |
+| `context` | `object` | No | Values for the call's context, such as `{"lang": "fr_FR"}`, `{"tz": "Europe/Brussels"}` or `{"active_test": false}` to include archived records. |
+
+<AccordionGroup>
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`models.list`
+
+Lists the models of this database (`ir.model`, read with `search_read`): technical name (`model`), label (`name`) and the apps that define them (`modules`). The models and fields depend on the apps installed.
+
+**Risk:** `read`
+
+```ts
+await corsair.odoo.api.models.list({
+	domain: [['model', 'like', 'sale.']],
+	fields: ['model', 'name'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `(& \| \| \| ! \| JsonValue[])[]` | No | A search domain (Odoo ORM docs, "Search domains"): a list of conditions `[field, operator, value]`, joined by "and" unless a prefix operator `&` (and), `\|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record. |
+| `fields` | `string[]` | No | The field names to return, such as `model`, `name`, `modules`, `transient`. |
+| `limit` | `number` | No | Maximum number of records to return (Odoo's default: all). |
+| `offset` | `number` | No | Number of records to skip. |
+| `order` | `string` | No | Sort string, such as `name asc, id desc`. |
+| `context` | `object` | No | Values for the call's context, such as `{"lang": "fr_FR"}`, `{"tz": "Europe/Brussels"}` or `{"active_test": false}` to include archived records. |
+
+<AccordionGroup>
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

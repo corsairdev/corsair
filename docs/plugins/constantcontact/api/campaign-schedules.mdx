@@ -1,0 +1,227 @@
+---
+title: "Constant Contact API: Campaign Schedules"
+sidebarTitle: "Campaign Schedules"
+description: "Constant Contact API reference for Campaign Schedules: 6 `constantcontact.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Constant Contact API reference](/plugins/constantcontact/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getPreview
+
+`campaignSchedules.getPreview`
+
+GET the HTML Preview of an Email Campaign Activity.
+
+**Risk:** `read`
+
+```ts
+await corsair.constantcontact.api.campaignSchedules.getPreview({ campaign_activity_id: '31bb0c22-1c72-4841-9d2c-8bd41ed526bc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_activity_id` | `string` | Yes | The unique ID for an email campaign activity. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_activity_id` | `string \| null` | No | The unique ID for an email campaign activity. |
+| `from_email` | `string \| null` | No | The "from email" email header for the email campaign activity. |
+| `from_name` | `string \| null` | No | The "from name" email header for the email campaign activity. |
+| `preheader` | `string \| null` | No | The email preheader for the email campaign activity. Only &lt;code&gt;format_type&lt;/code&gt; 3, 4, and 5 email campaign activities use the preheader property. |
+| `preview_html_content` | `string \| null` | No | An HTML preview of the email campaign activity. |
+| `preview_text_content` | `string \| null` | No | A plain text preview of the email campaign activity. |
+| `reply_to_email` | `string \| null` | No | The email "Reply To Email" field for the email campaign activity. |
+| `subject` | `string \| null` | No | The email "Subject" field for the email campaign activity. |
+
+
+
+---
+
+## list
+
+`campaignSchedules.list`
+
+GET an Email Campaign Activity Schedule.
+
+**Risk:** `read`
+
+```ts
+await corsair.constantcontact.api.campaignSchedules.list({ campaign_activity_id: '31bb0c22-1c72-4841-9d2c-8bd41ed526bc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_activity_id` | `string` | Yes | The unique ID for an email campaign activity. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  scheduled_date?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSendHistory
+
+`campaignSchedules.listSendHistory`
+
+GET the Send History of an Email Campaign Activity.
+
+**Risk:** `read`
+
+```ts
+await corsair.constantcontact.api.campaignSchedules.listSendHistory({ campaign_activity_id: '31bb0c22-1c72-4841-9d2c-8bd41ed526bc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_activity_id` | `string` | Yes | The unique ID for an email campaign activity. You can return the send history for `primary_email` and `resend` role email campaign activities. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  send_id?: number | null,
+  contact_list_ids?: string[] | null,
+  segment_ids?: number[] | null,
+  count?: number | null,
+  run_date?: string | null,
+  send_status?: string | null,
+  reason_code?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## schedule
+
+`campaignSchedules.schedule`
+
+POST (Create) an Email Campaign Activity Schedule.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.constantcontact.api.campaignSchedules.schedule({ campaign_activity_id: '31bb0c22-1c72-4841-9d2c-8bd41ed526bc', scheduled_date: '2026-04-10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_activity_id` | `string` | Yes | The unique ID for an email campaign activity. You can only schedule email campaign activities that have the `primary_email` role. |
+| `scheduled_date` | `string` | Yes | The date when Constant Contact will send the email campaign activity to contacts in ISO-8601 format. For example, &lt;code&gt;2022-05-17&lt;/code&gt; and &lt;code&gt;2022-05-17T16:37:59.091Z&lt;/code&gt; are valid dates. Use &lt;code&gt;"0"&lt;/code&gt; as the date to have Constant Contact immediately send the email campaign activity to contacts. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  scheduled_date?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sendTest
+
+`campaignSchedules.sendTest`
+
+POST Test Send an Email Campaign Activity.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.constantcontact.api.campaignSchedules.sendTest({
+	campaign_activity_id: '31bb0c22-1c72-4841-9d2c-8bd41ed526bc',
+	email_addresses: ['ada@example.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_activity_id` | `string` | Yes | The unique ID for an email campaign activity. You can only test send email campaign activities that have the `primary_email` role. |
+| `email_addresses` | `string[]` | Yes | The recipients of the test email as an array of email address strings. You can send a test email to up to 5 different email addresses at a time. |
+| `personal_message` | `string` | No | A personal message for the recipients of the test email. Constant Contact displays this message before the email campaign activity content. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ConstantContact accepted the call; it answered with no body. |
+
+
+
+---
+
+## unschedule
+
+`campaignSchedules.unschedule`
+
+DELETE an Email Campaign Activity Schedule.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.constantcontact.api.campaignSchedules.unschedule({ campaign_activity_id: '31bb0c22-1c72-4841-9d2c-8bd41ed526bc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_activity_id` | `string` | Yes | The unique ID for an email campaign activity. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ConstantContact accepted the call; it answered with no body. |
+
+
+
+---
+

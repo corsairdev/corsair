@@ -1,0 +1,271 @@
+---
+title: "Finmo API: Wallet Transfers"
+sidebarTitle: "Wallet Transfers"
+description: "Finmo API reference for Wallet Transfers: 3 `finmo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Finmo API reference](/plugins/finmo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`walletTransfers.create`
+
+Facilitates the transfer of funds between different wallets (within the organization wallets and between the customer wallets).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.finmo.api.walletTransfers.create({
+	amount: 5,
+	currency: 'AUD',
+	debit_wallet_id: 'wallet_7809673ed81842479dc9e50889b21db3',
+	credit_wallet_id: 'wallet_f74d37789fd14e71b32d80b80961edf6',
+	description: 'test wallet fund transfer',
+	organization_reference_id: 'some-org-ref-2211',
+	webhook_url: 'https://finmo.net',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `debit_wallet_id` | `string` | Yes | Wallet ID, from where the funds are to be debited. |
+| `credit_wallet_id` | `string` | No | Wallet ID, where the funds are to be credited. |
+| `credit_wallet_alias_id` | `string` | No | Alias of wallet where the funds are to be credited. |
+| `amount` | `number` | Yes | Transaction amount. The number of decimal place will be different for each currency according to ISO 4217. |
+| `currency` | `string` | Yes | Transaction Currency |
+| `description` | `string` | No | Transaction Description |
+| `organization_reference_id` | `string` | No | A reference you can later use to identify this payment, such as an order number. Can only be alphanumeric and must be unique for Benefit. |
+| `webhook_url` | `string` | No | Dynamic webhook URL of the transaction otherwise the one configured on the dashboard would be used. |
+| `metadata` | `object` | No | Custom Data |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  additional_data?: string | null,
+  amount?: number | null,
+  created_at?: string | null,
+  credit_customer_id?: string | null | null,
+  credit_org_id?: string | null,
+  credit_transaction_id?: string | null,
+  credit_wallet_alias_id?: string | null,
+  credit_wallet_id?: string | null,
+  credit_wallet_transaction_id?: string | null,
+  currency?: string | null,
+  debit_customer_id?: string | null | null,
+  debit_org_id?: string | null,
+  debit_transaction_id?: string | null,
+  debit_wallet_alias_id?: string | null,
+  debit_wallet_id?: string | null,
+  debit_wallet_transaction_id?: string | null,
+  description?: string | null,
+  fees_currency?: string | null | null,
+  fees_including_tax?: string | null | null,
+  fees_wallet_id?: string | null | null,
+  fees_wallet_transaction_id?: string | null | null,
+  fees_without_tax?: string | null | null,
+  invoice_id?: string | null,
+  metadata?: string | null | null,
+  organization_reference_id?: string | null,
+  status?: string | null,
+  tax_on_fees?: string | null | null,
+  updated_at?: string | null,
+  wallet_fund_transfer_id?: string | null,
+  webhook_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`walletTransfers.get`
+
+Retrieve the details of a specific Wallet Fund Transfer using the wallet-fund-transfer reference ID (```wft_*```).
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.walletTransfers.get({ wallet_fund_transfer_id: 'wft_90bc27d346ec4a9ea2a3aec6e3d7895c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `wallet_fund_transfer_id` | `string` | Yes | Wallet Fund transfer Id (wtf_*) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  additional_data?: string | null,
+  amount?: number | null,
+  created_at?: string | null,
+  credit_customer_id?: string | null | null,
+  credit_org_id?: string | null,
+  credit_transaction_id?: string | null,
+  credit_wallet_alias_id?: string | null,
+  credit_wallet_id?: string | null,
+  credit_wallet_transaction_id?: string | null,
+  currency?: string | null,
+  debit_customer_id?: string | null | null,
+  debit_org_id?: string | null,
+  debit_transaction_id?: string | null,
+  debit_wallet_alias_id?: string | null,
+  debit_wallet_id?: string | null,
+  debit_wallet_transaction_id?: string | null,
+  description?: string | null,
+  fees_currency?: string | null | null,
+  fees_including_tax?: number | null | null,
+  fees_wallet_id?: string | null | null,
+  fees_wallet_transaction_id?: string | null | null,
+  fees_without_tax?: number | null | null,
+  invoice_id?: string | null,
+  metadata?: string | null | null,
+  organization_reference_id?: string | null,
+  status?: string | null,
+  tax_on_fees?: number | null | null,
+  updated_at?: string | null,
+  wallet_fund_transfer_id?: string | null,
+  webhook_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`walletTransfers.list`
+
+Retrieve a list of all the Wallet Transfer. You can filter the list with query parameters. This API comes with Pagination support, you can customize ```limit``` and ```page``` query parameters as per the requirements. Use page and limit to paginate the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.walletTransfers.list({ page: 1, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `wallet_fund_transfer_id` | `string` | No | List wallet fund transfer for a specific transaction using reference ID (wft_*) |
+| `debit_wallet_id` | `string` | No | List wallet fund transfer for a specific wallet where the funds are to be credited. |
+| `credit_wallet_id` | `string` | No | List wallet fund transfer for a specific wallet from where the funds are to be debited. |
+| `debit_customer_id` | `string` | No | List wallet fund transfer for a specific customer where the funds are to be debited. |
+| `credit_customer_id` | `string` | No | List wallet fund transfer for a specific customer where the funds are to be credited. |
+| `amount` | `number` | No | List wallet fund transfer for a specific amount. |
+| `currency` | `string` | No | List wallet fund transfer for a specific currency. |
+| `created_at` | `string` | No | YYYY-MM-DD (UTC date). If you wish to search based on local time then use start_time and end_time fields |
+| `start_time` | `number` | No | EPOCH timestamp |
+| `end_time` | `number` | No | EPOCH timestamp |
+| `limit` | `number` | No | Max number of transactions per page. Default is 10 transactions per page |
+| `page` | `number` | No | The page number to return. If unspecified, the first page is returned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  additional_data?: string | null,
+  amount?: number | null,
+  created_at?: string | null,
+  credit_customer_id?: string | null,
+  credit_org_id?: string | null,
+  credit_transaction_id?: string | null,
+  credit_wallet_alias_id?: string | null,
+  credit_wallet_id?: string | null,
+  credit_wallet_transaction_id?: string | null,
+  currency?: string | null,
+  debit_customer_id?: string | null | null,
+  debit_org_id?: string | null,
+  debit_transaction_id?: string | null,
+  debit_wallet_alias_id?: string | null,
+  debit_wallet_id?: string | null,
+  debit_wallet_transaction_id?: string | null,
+  description?: string | null,
+  fees_currency?: string | null | null,
+  fees_including_tax?: number | null | null,
+  fees_wallet_id?: string | null | null,
+  fees_wallet_transaction_id?: string | null | null,
+  fees_without_tax?: number | null | null,
+  invoice_id?: string | null,
+  metadata?: string | null | null,
+  organization_reference_id?: string | null,
+  status?: string | null,
+  tax_on_fees?: number | null | null,
+  updated_at?: string | null,
+  wallet_fund_transfer_id?: string | null,
+  webhook_url?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

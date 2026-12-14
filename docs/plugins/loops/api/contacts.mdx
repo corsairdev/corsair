@@ -1,0 +1,344 @@
+---
+title: "Loops API: Contacts"
+sidebarTitle: "Contacts"
+description: "Loops API reference for Contacts: 8 `loops.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Loops API reference](/plugins/loops/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`contacts.create`
+
+Create a contact with fixed and custom properties; answers 409 when the email or userId already exists
+
+**Risk:** `write`
+
+```ts
+await corsair.loops.api.contacts.create({ email: 'jordan@acme-logistics.com', firstName: 'Jordan', customProperties: { planName: 'Pro' } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | — |
+| `firstName` | `string` | No | — |
+| `lastName` | `string` | No | — |
+| `source` | `string` | No | — |
+| `subscribed` | `boolean` | No | — |
+| `userGroup` | `string` | No | — |
+| `userId` | `string` | No | — |
+| `mailingLists` | `Record<string, boolean>` | No | — |
+| `customProperties` | `Record<string, string \| number \| boolean>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+## createProperty
+
+`contacts.createProperty`
+
+Create a custom contact property.
+
+**Risk:** `write`
+
+```ts
+await corsair.loops.api.contacts.createProperty({ name: 'planName', type: 'string' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the property. This should be in camelCase, like `planName` or `importDate`. |
+| `type` | `string \| number \| boolean \| date` | Yes | The type of property. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`contacts.delete`
+
+Permanently delete a contact by email or userId; the contact and its subscriptions cannot be restored
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.loops.api.contacts.delete({ userId: 'usr_7f8e9d0c1b2a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | — |
+| `userId` | `string` | No | — |
+
+Permanent. Loops answers 404 when the contact does not exist.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## find
+
+`contacts.find`
+
+Find contacts by email or user ID; answers an empty array when none match
+
+**Risk:** `read`
+
+```ts
+await corsair.loops.api.contacts.find({ email: 'alex@company.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | — |
+| `userId` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  email: string,
+  firstName?: string | null,
+  lastName?: string | null,
+  source?: string | null,
+  subscribed?: boolean | null,
+  userGroup?: string | null,
+  userId?: string | null,
+  mailingLists?: Record<string, boolean>,
+  optInStatus?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSuppression
+
+`contacts.getSuppression`
+
+Read whether a contact is suppressed from emails and the quota left for removing suppressions
+
+**Risk:** `read`
+
+```ts
+await corsair.loops.api.contacts.getSuppression({ email: 'alex@company.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | — |
+| `userId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object` | Yes | — |
+| `isSuppressed` | `boolean` | Yes | — |
+| `removalQuota` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id: string,
+  email: string,
+  userId?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="removalQuota full type">
+
+```text
+{
+  limit: number,
+  remaining: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProperties
+
+`contacts.listProperties`
+
+List the contact property definitions, all of them or only the custom ones
+
+**Risk:** `read`
+
+```ts
+await corsair.loops.api.contacts.listProperties({ list: 'custom' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `all \| custom` | No | — |
+
+Pass list: 'all' or list: 'custom'; the answer is a bare array, not a paginated envelope.
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  key: string,
+  label: string,
+  type: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeSuppression
+
+`contacts.removeSuppression`
+
+Remove a suppressed contact from the suppression list by `email` or `userId`. Include only one query parameter. Uses one of a small rolling 30-day removal quota; the address can receive email again.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.loops.api.contacts.removeSuppression({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | Email address |
+| `userId` | `string` | No | — |
+
+Uses one of a small rolling 30-day removal quota (see contacts.getSuppression).
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `removalQuota` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="removalQuota full type">
+
+```text
+{
+  limit?: number | null,
+  remaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`contacts.update`
+
+Update a contact found by email or userId, creating it when no match exists (upsert)
+
+**Risk:** `write`
+
+```ts
+await corsair.loops.api.contacts.update({ userId: 'usr_7f8e9d0c1b2a', lastName: 'Rivera' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | — |
+| `firstName` | `string` | No | — |
+| `lastName` | `string` | No | — |
+| `source` | `string` | No | — |
+| `subscribed` | `boolean` | No | — |
+| `userGroup` | `string` | No | — |
+| `userId` | `string` | No | — |
+| `mailingLists` | `Record<string, boolean>` | No | — |
+| `customProperties` | `Record<string, string \| number \| boolean>` | No | — |
+
+Updates by email or userId and upserts when no match exists, so a typo in the selector silently creates a new contact.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+---
+

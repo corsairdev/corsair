@@ -1,0 +1,121 @@
+---
+title: "Phrase Strings webhooks: Comments"
+sidebarTitle: "Comments"
+description: "Phrase Strings webhooks for Comments: 1 event with payload and response types."
+---
+
+<Info>
+Part of the [Phrase Strings webhooks reference](/plugins/phrase/webhooks), which has the map of every event and the HTTP handler setup. **New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Created
+
+`comments.created`
+
+comments:create: A comment on a translation key was added.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object \| null` | No | — |
+| `comment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id: string,
+  username: string,
+  name: string | null,
+  gravatar_uid: string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id: string,
+  name: string,
+  main_format: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```text
+{
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="comment full type">
+
+```text
+{
+  id: string,
+  message: string,
+  user: {
+    id: string,
+    username: string,
+    name: string | null,
+    gravatar_uid: string | null
+  } | null,
+  created_at: string,
+  updated_at: string,
+  mentioned_users: {
+    id: string,
+    username: string,
+    name: string | null,
+    gravatar_uid: string | null
+  }[],
+  key?: {
+    id: string,
+    name: string,
+    description: string | null,
+    name_hash: string | null,
+    plural: boolean,
+    max_characters_allowed: number | null,
+    tags: string[],
+    created_at: string,
+    updated_at: string
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        comments: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

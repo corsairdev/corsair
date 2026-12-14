@@ -1,0 +1,164 @@
+---
+title: "HeyReach API: Voice Clips"
+sidebarTitle: "Voice Clips"
+description: "HeyReach API reference for Voice Clips: 3 `heyreach.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HeyReach API reference](/plugins/heyreach/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`voiceClips.get`
+
+Read back a static voice clip by the `clipId` **UploadStaticClip** returned: its duration, its transcript and why a transcript is absent. Metadata only; the audio is not available through the API.
+
+**Risk:** `read`
+
+```ts
+await corsair.heyreach.api.voiceClips.get({ clipId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clipId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clipId` | `number \| null` | No | — |
+| `durationMs` | `number \| null` | No | — |
+| `transcript` | `string \| null \| null` | No | Best-effort transcript. Null is normal and never means the clip is unusable. |
+| `transcriptStatus` | `string \| null` | No | — |
+| `transcriptFailureReason` | `string \| null \| null` | No | Set only when `transcriptStatus` is FAILED. |
+| `contentType` | `string \| null` | No | — |
+| `creationTime` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`voiceClips.list`
+
+List the workspace's uploaded static voice clips, newest first, so you can pick a `clipId` for a `STATIC` voice step without uploading one. Each item has the shape **GetStaticClip** returns; metadata only, never audio.
+
+**Risk:** `read`
+
+```ts
+await corsair.heyreach.api.voiceClips.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | How many clips to skip, newest first. 0 or more; defaults to 0. |
+| `limit` | `number` | No | How many clips to return, 1 to 100; defaults to 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  clipId?: number | null,
+  durationMs?: number | null,
+  transcript?: string | null | null,
+  transcriptStatus?: string | null,
+  transcriptFailureReason?: string | null | null,
+  contentType?: string | null,
+  creationTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`voiceClips.upload`
+
+Upload a static voice clip (your own recording, sent as is) for a `STATIC` voice step, as a multipart `file` part whose own `Content-Type` is the audio's MIME type. The clip may be at most **50 seconds** long and 25 MiB large. Returns the `clipId` to use in the sequence step, the measured duration and a best-effort transcript. Never clones a voice. The optional `name` part is not stored yet; identify a clip by its `clipId`.
+
+**Risk:** `write`
+
+```ts
+await corsair.heyreach.api.voiceClips.upload({
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ignoreSoftWarnings` | `boolean` | No | Set to true to store the clip despite the warnings a previous call returned for the same audio. Defaults to false. |
+| `file` | `string \| object \| custom` | Yes | The clip, at most 50 seconds and 25 MiB. The part's own `Content-Type` must be the audio's MIME type. |
+| `name` | `string` | No | Not stored yet. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clipId` | `number \| null \| null` | No | The stored clip's id, for `staticClipId` in a sequence step. Null on a warning response. |
+| `s3Key` | `string \| null \| null` | No | Storage key. Null on a warning response; never needed by API callers. |
+| `durationMs` | `number \| null` | No | — |
+| `transcript` | `string \| null \| null` | No | — |
+| `transcriptStatus` | `string \| null` | No | DONE, NO_SPEECH or FAILED for a stored clip; NONE on a warning response. |
+| `transcriptFailureReason` | `string \| null \| null` | No | Set only when `transcriptStatus` is FAILED: `PROVIDER_ERROR`, `NOT_CONFIGURED`, `OUT_OF_CREDITS`, `TEMPORARILY_UNAVAILABLE` or `AUDIO_REJECTED`. |
+| `warnings` | `object[] \| null` | No | Soft findings: `NO_SPEECH` or `LOW_QUALITY`. |
+
+<AccordionGroup>
+<Accordion title="warnings full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,203 @@
+---
+title: "Chargebee API: Events"
+sidebarTitle: "Events"
+description: "Chargebee API reference for Events: 2 `chargebee.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`events.get`
+
+Retrieve an event. Retrieves a specific event identified by a unique event identifier. Note: Only events that are less than 90 days old will be retrieved.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.events.get({ eventId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `eventId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `object \| null` | No | ### Introduction When important changes occur on your Chargebee site, they are recorded as events. An event contains data about the affected resources and metadata, such as the timestamp of the change. For example, when a subscription is canceled due to non-payment, an event such as `subscription_cancelled` is recorded. ### Webhooks If webhooks are [configured](https://www.chargebee.com/docs/webhook_settings.html#configure-webhooks) in Chargebee, events trigger those webhooks. If multiple webhooks are configured, Chargebee calls each webhook sequentially for every event. If a webhook call fails or times out, it is retried based on a [fixed schedule](https://www.chargebee.com/docs/webhook_settings.html#automatic-retries). The webhook call is an HTTP POST with the content type `application/json`. #### Retries and Duplicate Handling To mark a webhook notification successful, the webhook must return an [HTTP status code](http://en.wikipedia.org/wiki/List_of_HTTP_status_codes) in the `2XX` range. If a `2XX` response is not received, Chargebee [retries](https://www.chargebee.com/docs/webhook_settings.html#automatic-retries) the webhook call with increasing delays for up to 2 days. You can also [resend](https://www.chargebee.com/docs/webhook_settings.html#automatic-retries) webhook calls manually from the web console. Due to webhook retries, it is possible that your application receives the same webhook more than once. Detect such duplicates within your application to ensure the idempotency of the webhook call. This can be done by examining the [id](/docs/api/events/event-object#id) parameter since its value uniquely identifies an event. For example, your application can do the following for each webhook notification: 1. Get the event `id` and keep it in a persistent store such as a relational database or redis. 2. Check whether the event `id` is already processed. 3. If the event has not been processed, process it; otherwise, it is a duplicate event, so it can be ignored. 4. Also, since the last retry for a webhook happens around 3 days and 7 hours after the original event trigger, keep the idempotency window at 3 days and 7 hours. In other words, you can purge stored event IDs that are older than 3 days and 7 hours. #### Out-of-order Delivery Webhooks can also arrive at your application out-of-order. This can be due to issues such as network delays or webhook failures. However, you can order the events by examining the `resource_version` attribute of the resource sent by the webhook. For every change made to the resource, `resource_version` is updated with a new timestamp in milliseconds. For example, if you wish to sync resource changes from Chargebee to your application, you can: 1. Get the value `rv1` of the `resource_version` attribute from the resource in the webhook. 2. Get the value `rv2` of `resource_version` from the resource stored on your side. 3. If `rv1` \\&gt; `rv2`, process the resource; otherwise, ignore. **API Version** Chargebee supports multiple API versions now. The [`api_version`](/docs/api/events/event-object#api_version) attribute indicates the API version based on which the event content is structured. While processing webhooks, ensure that `api_version` is the same as the API version used by your webhook server's client library. #### Securing Your Webhook URL You can have **basic authentication** for the webhook URL. 1. On the Webhook Settings page (**Settings \\&gt; Configure Chargebee \\&gt; Webhooks** ), select the webhook tab and check the option **My webhook URL is protected by basic authentication.** 2. Enter **Username** and **Password** and click **Update Webhook.** **OR** Generate a random key and have it as part of your webhook URL *eg, http://yourapp.com/chargebee-webhook/cuktqaem0i2fkd5jt9cdtojcn9cvb3Y* In addition to securing your webhook, you can ensure the integrity of the event data by fetching it again using the [Retrieve an Event](/docs/api/events/retrieve-an-event) API call. #### About Webhook IP Addresses Webhooks from Chargebee originate from a [specific set of IP addresses](/docs/api/webhooks). |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id?: string | null,
+  occurred_at?: number | null,
+  source?: string | null,
+  user?: string | null,
+  event_type?: string | null,
+  site_id?: string | null,
+  api_version?: string | null,
+  content?: {
+  } | null,
+  origin_user?: string | null,
+  webhooks?: {
+    id?: string | null,
+    webhook_status?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`events.list`
+
+List events. Retrieves list of events. (GET /events)
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.events.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `limit` | `number` | No | The number of resources to be returned. |
+| `offset` | `string` | No | Determines your position in the list for pagination. To ensure that the next page is retrieved correctly, always set `offset` to the value of `next_offset` obtained in the previous iteration of the API call. |
+| `id` | `object` | No | optional, string filter Uniquely identifies a event. **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *id\\[is\\] = "8ndk0hbKm"* |
+| `webhook_status` | `object` | No | optional, enumerated string filter Returns the events (occurred in the past 6 days) which has this status in any of the events' webhooks. **Note**: To retrieve events which have occurred before the 6 day period, use the occurred_at(start_time/end_time) attribute. Possible values are : not_configured, scheduled, succeeded, re_scheduled, failed, skipped, not_applicable. **Supported operators :** is, is_not, in, not_in **Example →** *webhook_status\\[is\\] = "succeeded"* |
+| `event_type` | `object` | No | optional, enumerated string filter Specify it if you need to fetch events of a particular type. Possible values are : coupon_created, coupon_updated, coupon_deleted, coupon_set_created, coupon_set_updated, coupon_set_deleted, coupon_codes_added, coupon_codes_deleted, coupon_codes_updated, customer_created, customer_changed, customer_deleted, customer_moved_out, customer_moved_in, promotional_credits_added, promotional_credits_deducted, subscription_created, subscription_created_with_backdating, subscription_started, subscription_trial_end_reminder, subscription_activated, subscription_activated_with_backdating, subscription_changed, mrr_updated, subscription_changed_with_backdating, subscription_cancellation_scheduled, subscription_cancellation_reminder, subscription_cancelled, subscription_canceled_with_backdating, subscription_reactivated, subscription_reactivated_with_backdating, subscription_renewed, subscription_scheduled_cancellation_removed, subscription_changes_scheduled, subscription_scheduled_changes_removed, subscription_shipping_address_updated, subscription_deleted, subscription_paused, subscription_pause_scheduled, subscription_scheduled_pause_removed, subscription_resumed, subscription_resumption_scheduled, subscription_scheduled_resumption_removed, subscription_advance_invoice_schedule_added, subscription_advance_invoice_schedule_updated, subscription_advance_invoice_schedule_removed, pending_invoice_created, pending_invoice_updated, invoice_generated, invoice_generated_with_backdating, invoice_updated, invoice_deleted, credit_note_created, credit_note_created_with_backdating, credit_note_updated, credit_note_deleted, subscription_renewal_reminder, add_usages_reminder, transaction_created, transaction_updated, transaction_deleted, payment_succeeded, payment_failed, payment_refunded, payment_initiated, refund_initiated, authorization_succeeded, authorization_voided, card_added, card_updated, card_expiry_reminder, card_expired, card_deleted, payment_source_added, payment_source_updated, payment_source_deleted, payment_source_expiring, payment_source_expired, virtual_bank_account_added, virtual_bank_account_updated, virtual_bank_account_deleted, token_created, token_consumed, token_expired, unbilled_charges_created, unbilled_charges_voided, unbilled_charges_deleted, unbilled_charges_invoiced, order_created, order_updated, order_cancelled, order_delivered, order_returned, order_ready_to_process, order_ready_to_ship, order_deleted, order_resent, quote_created, quote_updated, quote_deleted, tax_withheld_recorded, tax_withheld_deleted, tax_withheld_refunded, gift_scheduled, gift_unclaimed, gift_claimed, gift_expired, gift_cancelled, gift_updated, hierarchy_created, hierarchy_deleted, payment_intent_created, payment_intent_updated, contract_term_created, contract_term_renewed, contract_term_terminated, contract_term_completed, contract_term_cancelled, item_family_created, item_family_updated, item_family_deleted, item_created, item_updated, item_deleted, item_price_created, item_price_updated, item_price_deleted, attached_item_created, attached_item_updated, attached_item_deleted, differential_price_created, differential_price_updated, differential_price_deleted, feature_created, feature_updated, feature_deleted, feature_activated, feature_reactivated, feature_archived, item_entitlements_updated, entitlement_overrides_updated, entitlement_overrides_removed, item_entitlements_removed, entitlement_overrides_auto_removed, business_entity_created, business_entity_updated, business_entity_deleted, purchase_created. **Supported operators :** is, is_not, in, not_in **Example →** *event_type\\[is\\] = "customer_created"* |
+| `source` | `object` | No | optional, enumerated string filter Source of the event. Possible values are : admin_console, api, scheduled_job, hosted_page, portal, system, none, js_api, migration, bulk_operation, external_service. **Supported operators :** is, is_not, in, not_in **Example →** *source\\[is_not\\] = "hosted_page"* |
+| `occurred_at` | `object` | No | optional, timestamp(UTC) in seconds filter Timestamp indicating when this event had occurred. **Supported operators :** after, before, on, between **Example →** *occurred_at\\[after\\] = "1349116200"* |
+| `sort_by` | `object` | No | optional, string filter Sorts based on the specified attribute. **Supported attributes :** occurred_at **Supported sort-orders :** asc, desc **Example →** *sort_by\\[asc\\] = "occurred_at"* This will sort the result based on the 'occurred_at' attribute in ascending(earliest first) order. |
+
+<AccordionGroup>
+<Accordion title="id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="webhook_status full type">
+
+```text
+{
+  is?: not_configured | scheduled | succeeded | re_scheduled | failed | skipped | not_applicable | disabled | rate_limited,
+  is_not?: not_configured | scheduled | succeeded | re_scheduled | failed | skipped | not_applicable | disabled | rate_limited,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="event_type full type">
+
+```text
+{
+  is?: coupon_created | coupon_updated | coupon_deleted | coupon_set_created | coupon_set_updated | coupon_set_deleted | coupon_codes_added | coupon_codes_deleted | coupon_codes_updated | customer_created | customer_changed | customer_deleted | customer_moved_out | customer_moved_in | promotional_credits_added | promotional_credits_deducted | subscription_created | subscription_created_with_backdating | subscription_started | subscription_trial_end_reminder | subscription_activated | subscription_activated_with_backdating | subscription_changed | subscription_trial_extended | mrr_updated | subscription_changed_with_backdating | subscription_cancellation_scheduled | subscription_cancellation_reminder | subscription_cancelled | subscription_canceled_with_backdating | subscription_reactivated | subscription_reactivated_with_backdating | subscription_renewed | subscription_items_renewed | subscription_scheduled_cancellation_removed | subscription_changes_scheduled | subscription_scheduled_changes_removed | subscription_shipping_address_updated | subscription_deleted | subscription_paused | subscription_pause_scheduled | subscription_scheduled_pause_removed | subscription_resumed | subscription_resumption_scheduled | subscription_scheduled_resumption_removed | subscription_advance_invoice_schedule_added | subscription_advance_invoice_schedule_updated | subscription_advance_invoice_schedule_removed | pending_invoice_created | pending_invoice_updated | invoice_generated | invoice_generated_with_backdating | invoice_updated | invoice_deleted | credit_note_created | credit_note_created_with_backdating | credit_note_updated | credit_note_deleted | einvoice_created | einvoice_updated | payment_schedules_created | payment_schedules_updated | payment_schedule_scheme_created | payment_schedule_scheme_deleted | payment_schedules_cancelled | subscription_renewal_reminder | add_usages_reminder | payment_due_reminder | transaction_created | transaction_updated | transaction_deleted | payment_succeeded | payment_failed | dunning_updated | payment_refunded | refund_failed | payment_initiated | refund_initiated | authorization_succeeded | authorization_voided | card_added | card_updated | card_expiry_reminder | card_expired | card_deleted | payment_source_added | payment_source_updated | payment_source_deleted | payment_source_expiring | payment_source_expired | payment_source_locally_deleted | virtual_bank_account_added | virtual_bank_account_updated | virtual_bank_account_deleted | token_created | token_consumed | token_expired | unbilled_charges_created | unbilled_charges_voided | unbilled_charges_deleted | unbilled_charges_invoiced | order_created | order_updated | order_cancelled | order_delivered | order_returned | order_ready_to_process | order_ready_to_ship | order_deleted | order_resent | quote_created | quote_updated | quote_deleted | tax_withheld_recorded | tax_withheld_deleted | tax_withheld_refunded | gift_scheduled | gift_unclaimed | gift_claimed | gift_expired | gift_cancelled | gift_updated | hierarchy_created | hierarchy_deleted | payment_intent_created | payment_intent_updated | contract_term_created | contract_term_renewed | contract_term_terminated | contract_term_completed | contract_term_cancelled | item_family_created | item_family_updated | item_family_deleted | item_created | item_updated | item_deleted | item_price_created | item_price_updated | item_price_deleted | attached_item_created | attached_item_updated | attached_item_deleted | differential_price_created | differential_price_updated | differential_price_deleted | feature_created | feature_updated | feature_deleted | feature_activated | feature_reactivated | feature_archived | item_entitlements_updated | entitlement_overrides_updated | entitlement_overrides_removed | item_entitlements_removed | entitlement_overrides_auto_removed | subscription_entitlements_created | subscription_entitlements_updated | business_entity_created | business_entity_updated | business_entity_deleted | customer_business_entity_changed | subscription_business_entity_changed | payment_source_business_entity_changed | organization_details_created | organization_details_updated | purchase_created | voucher_created | voucher_expired | voucher_create_failed | item_price_entitlements_updated | item_price_entitlements_removed | subscription_ramp_created | subscription_ramp_deleted | subscription_ramp_applied | subscription_ramp_drafted | subscription_ramp_updated | price_variant_created | price_variant_updated | price_variant_deleted | customer_entitlements_updated | subscription_moved_in | subscription_moved_out | subscription_movement_failed | omnichannel_subscription_created | omnichannel_subscription_item_renewed | omnichannel_subscription_item_downgraded | omnichannel_subscription_item_expired | omnichannel_subscription_item_cancellation_scheduled | omnichannel_subscription_item_scheduled_cancellation_removed | omnichannel_subscription_item_resubscribed | omnichannel_subscription_item_upgraded | omnichannel_subscription_item_cancelled | omnichannel_subscription_imported | omnichannel_subscription_item_grace_period_started | omnichannel_subscription_item_grace_period_expired | omnichannel_subscription_item_dunning_started | omnichannel_subscription_item_dunning_expired | rule_created | rule_updated | rule_deleted | record_purchase_failed | omnichannel_subscription_item_change_scheduled | omnichannel_subscription_item_scheduled_change_removed | omnichannel_subscription_item_reactivated | sales_order_created | sales_order_updated | omnichannel_subscription_item_changed | omnichannel_subscription_item_paused | omnichannel_subscription_item_resumed | omnichannel_one_time_order_created | omnichannel_one_time_order_item_cancelled | usage_file_ingested | omnichannel_subscription_item_pause_scheduled | omnichannel_subscription_moved_in | omnichannel_transaction_created | alert_status_changed | omnichannel_subscription_item_updated | omnichannel_subscription_item_recovered | price_ramp_created | price_ramp_updated | price_ramp_deleted | omnichannel_subscription_item_mrr_updated | ledger_account_balance_updated | grant_blocks_created | grant_blocks_updated | ledger_updated | business_rule_created | business_rule_updated | business_rule_activated | business_rule_deactivated | business_rule_deleted | business_rule_released | vault_token_created | vault_token_updated | vault_token_deleted | chargeback_initiated | chargeback_won | chargeback_lost | business_ruleset_created | business_ruleset_updated | business_ruleset_activated | business_ruleset_deactivated | business_ruleset_deleted | collections_reminder_sequence_created | collections_reminder_sequence_paused | collections_reminder_sequence_resumed | collections_reminder_sequence_completed | collections_payment_promise_created | collections_payment_promise_updated | collections_payment_promise_fulfilled | collections_payment_promise_cancelled | collections_payment_promise_broken | collections_dispute_created | collections_dispute_updated | collections_dispute_resolved | collections_dispute_withdrawn | email_message_received | private_note_added,
+  is_not?: coupon_created | coupon_updated | coupon_deleted | coupon_set_created | coupon_set_updated | coupon_set_deleted | coupon_codes_added | coupon_codes_deleted | coupon_codes_updated | customer_created | customer_changed | customer_deleted | customer_moved_out | customer_moved_in | promotional_credits_added | promotional_credits_deducted | subscription_created | subscription_created_with_backdating | subscription_started | subscription_trial_end_reminder | subscription_activated | subscription_activated_with_backdating | subscription_changed | subscription_trial_extended | mrr_updated | subscription_changed_with_backdating | subscription_cancellation_scheduled | subscription_cancellation_reminder | subscription_cancelled | subscription_canceled_with_backdating | subscription_reactivated | subscription_reactivated_with_backdating | subscription_renewed | subscription_items_renewed | subscription_scheduled_cancellation_removed | subscription_changes_scheduled | subscription_scheduled_changes_removed | subscription_shipping_address_updated | subscription_deleted | subscription_paused | subscription_pause_scheduled | subscription_scheduled_pause_removed | subscription_resumed | subscription_resumption_scheduled | subscription_scheduled_resumption_removed | subscription_advance_invoice_schedule_added | subscription_advance_invoice_schedule_updated | subscription_advance_invoice_schedule_removed | pending_invoice_created | pending_invoice_updated | invoice_generated | invoice_generated_with_backdating | invoice_updated | invoice_deleted | credit_note_created | credit_note_created_with_backdating | credit_note_updated | credit_note_deleted | einvoice_created | einvoice_updated | payment_schedules_created | payment_schedules_updated | payment_schedule_scheme_created | payment_schedule_scheme_deleted | payment_schedules_cancelled | subscription_renewal_reminder | add_usages_reminder | payment_due_reminder | transaction_created | transaction_updated | transaction_deleted | payment_succeeded | payment_failed | dunning_updated | payment_refunded | refund_failed | payment_initiated | refund_initiated | authorization_succeeded | authorization_voided | card_added | card_updated | card_expiry_reminder | card_expired | card_deleted | payment_source_added | payment_source_updated | payment_source_deleted | payment_source_expiring | payment_source_expired | payment_source_locally_deleted | virtual_bank_account_added | virtual_bank_account_updated | virtual_bank_account_deleted | token_created | token_consumed | token_expired | unbilled_charges_created | unbilled_charges_voided | unbilled_charges_deleted | unbilled_charges_invoiced | order_created | order_updated | order_cancelled | order_delivered | order_returned | order_ready_to_process | order_ready_to_ship | order_deleted | order_resent | quote_created | quote_updated | quote_deleted | tax_withheld_recorded | tax_withheld_deleted | tax_withheld_refunded | gift_scheduled | gift_unclaimed | gift_claimed | gift_expired | gift_cancelled | gift_updated | hierarchy_created | hierarchy_deleted | payment_intent_created | payment_intent_updated | contract_term_created | contract_term_renewed | contract_term_terminated | contract_term_completed | contract_term_cancelled | item_family_created | item_family_updated | item_family_deleted | item_created | item_updated | item_deleted | item_price_created | item_price_updated | item_price_deleted | attached_item_created | attached_item_updated | attached_item_deleted | differential_price_created | differential_price_updated | differential_price_deleted | feature_created | feature_updated | feature_deleted | feature_activated | feature_reactivated | feature_archived | item_entitlements_updated | entitlement_overrides_updated | entitlement_overrides_removed | item_entitlements_removed | entitlement_overrides_auto_removed | subscription_entitlements_created | subscription_entitlements_updated | business_entity_created | business_entity_updated | business_entity_deleted | customer_business_entity_changed | subscription_business_entity_changed | payment_source_business_entity_changed | organization_details_created | organization_details_updated | purchase_created | voucher_created | voucher_expired | voucher_create_failed | item_price_entitlements_updated | item_price_entitlements_removed | subscription_ramp_created | subscription_ramp_deleted | subscription_ramp_applied | subscription_ramp_drafted | subscription_ramp_updated | price_variant_created | price_variant_updated | price_variant_deleted | customer_entitlements_updated | subscription_moved_in | subscription_moved_out | subscription_movement_failed | omnichannel_subscription_created | omnichannel_subscription_item_renewed | omnichannel_subscription_item_downgraded | omnichannel_subscription_item_expired | omnichannel_subscription_item_cancellation_scheduled | omnichannel_subscription_item_scheduled_cancellation_removed | omnichannel_subscription_item_resubscribed | omnichannel_subscription_item_upgraded | omnichannel_subscription_item_cancelled | omnichannel_subscription_imported | omnichannel_subscription_item_grace_period_started | omnichannel_subscription_item_grace_period_expired | omnichannel_subscription_item_dunning_started | omnichannel_subscription_item_dunning_expired | rule_created | rule_updated | rule_deleted | record_purchase_failed | omnichannel_subscription_item_change_scheduled | omnichannel_subscription_item_scheduled_change_removed | omnichannel_subscription_item_reactivated | sales_order_created | sales_order_updated | omnichannel_subscription_item_changed | omnichannel_subscription_item_paused | omnichannel_subscription_item_resumed | omnichannel_one_time_order_created | omnichannel_one_time_order_item_cancelled | usage_file_ingested | omnichannel_subscription_item_pause_scheduled | omnichannel_subscription_moved_in | omnichannel_transaction_created | alert_status_changed | omnichannel_subscription_item_updated | omnichannel_subscription_item_recovered | price_ramp_created | price_ramp_updated | price_ramp_deleted | omnichannel_subscription_item_mrr_updated | ledger_account_balance_updated | grant_blocks_created | grant_blocks_updated | ledger_updated | business_rule_created | business_rule_updated | business_rule_activated | business_rule_deactivated | business_rule_deleted | business_rule_released | vault_token_created | vault_token_updated | vault_token_deleted | chargeback_initiated | chargeback_won | chargeback_lost | business_ruleset_created | business_ruleset_updated | business_ruleset_activated | business_ruleset_deactivated | business_ruleset_deleted | collections_reminder_sequence_created | collections_reminder_sequence_paused | collections_reminder_sequence_resumed | collections_reminder_sequence_completed | collections_payment_promise_created | collections_payment_promise_updated | collections_payment_promise_fulfilled | collections_payment_promise_cancelled | collections_payment_promise_broken | collections_dispute_created | collections_dispute_updated | collections_dispute_resolved | collections_dispute_withdrawn | email_message_received | private_note_added,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  is?: admin_console | api | scheduled_job | hosted_page | portal | system | none | js_api | migration | bulk_operation | external_service | mcp | copilot | agent,
+  is_not?: admin_console | api | scheduled_job | hosted_page | portal | system | none | js_api | migration | bulk_operation | external_service | mcp | copilot | agent,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="occurred_at full type">
+
+```text
+{
+  after?: string,
+  before?: string,
+  on?: string,
+  between?: string
+}
+```
+</Accordion>
+
+<Accordion title="sort_by full type">
+
+```text
+{
+  asc?: occurred_at,
+  desc?: occurred_at
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | — |
+| `next_offset` | `string \| null` | No | This attribute is returned only if more resources are present. To fetch the next set of resources use this value for the input parameter `offset`. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  event?: {
+    id?: string | null,
+    occurred_at?: number | null,
+    source?: string | null,
+    user?: string | null,
+    event_type?: string | null,
+    site_id?: string | null,
+    api_version?: string | null,
+    content?: {
+    } | null,
+    origin_user?: string | null,
+    webhooks?: {
+      id?: string | null,
+      webhook_status?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,156 @@
+---
+title: "Deputy API: Schedule Templates"
+sidebarTitle: "Schedule Templates"
+description: "Deputy API reference for Schedule Templates: 3 `deputy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deputy API reference](/plugins/deputy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`scheduleTemplates.create`
+
+Save a schedule template from a week of shifts.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.scheduleTemplates.create({
+	name: 'Christmas week',
+	locationIds: [1],
+	start: '2026-12-21',
+	end: '2026-12-27',
+	viewType: 'WEEKLY',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationIds` | `number[]` | No | — |
+| `shiftIds` | `number[]` | No | — |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `viewType` | `DAILY \| DAILY_EMP \| WEEKLY \| WEEKLY_EMPLOYEE \| FORTNIGHTLY \| FORTNIGHTLY_EMP \| MONTHLY_EMPLOYEE \| FOURWEEKLY_EMP \| MONTHLY` | No | — |
+| `start` | `string` | No | — |
+| `end` | `string` | No | — |
+| `override` | `boolean` | No | — |
+| `areaIds` | `number[]` | No | — |
+| `employeeIds` | `number[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## deleteMany
+
+`scheduleTemplates.deleteMany`
+
+bulk delete templates.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deputy.api.scheduleTemplates.deleteMany({
+	templateIds: [14],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateIds` | `number[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  deletedCount?: number | null,
+  deletedIds?: number[] | null,
+  failedIds?: number[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## load
+
+`scheduleTemplates.load`
+
+Load a schedule template into a week: creates its shifts.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.scheduleTemplates.load({
+	templateIds: [14],
+	viewType: 'DAILY',
+	locationIds: [1],
+	targetDate: '2026-12-08',
+	areaIds: [3],
+	employeeIds: [7],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateIds` | `number[]` | No | — |
+| `viewType` | `DAILY \| DAILY_EMP \| WEEKLY \| WEEKLY_EMPLOYEE \| FORTNIGHTLY \| FORTNIGHTLY_EMP \| MONTHLY_EMPLOYEE \| FOURWEEKLY_EMP \| MONTHLY` | No | — |
+| `locationIds` | `number[]` | No | — |
+| `targetDate` | `string` | No | — |
+| `areaIds` | `number[]` | No | — |
+| `employeeIds` | `number[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  correlationId?: string | null,
+  jobId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

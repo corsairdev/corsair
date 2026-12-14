@@ -1,0 +1,317 @@
+---
+title: "Rebrandly API: Link Rules"
+sidebarTitle: "Link Rules"
+description: "Rebrandly API reference for Link Rules: 6 `rebrandly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Rebrandly API reference](/plugins/rebrandly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`linkRules.count`
+
+Get the total number of routing rules for a link. Blocked by: Link deleted (status=3).
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.linkRules.count({ link_id: 'a1ec86bf91bfe763ad02f602259ea0a9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `link_id` | `string` | Yes | Link public ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+
+
+
+---
+
+## create
+
+`linkRules.create`
+
+Add a routing rule to a link for conditional redirects. Feature: `links.rules`. Blocked by: Link deleted (status=3); Revoked workspace; Revoked domain. Sends the live link's visitors that match the rule to the rule's destination.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rebrandly.api.linkRules.create({
+	link_id: 'a1ec86bf91bfe763ad02f602259ea0a9',
+	destination: 'https://www.contoso.com/app',
+	conditions: [{ type: 'device', value: 'mobile' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `link_id` | `string` | Yes | Link public ID |
+| `destination` | `string` | Yes | Redirect destination when conditions match |
+| `conditions` | `object[]` | Yes | Conditions that must match for rule to apply |
+| `rank` | `number` | No | Rule priority (lower numbers evaluated first) |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  type?: device | location | time | platform,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Rule public ID |
+| `rank` | `number \| null` | No | — |
+| `destination` | `string \| null` | No | — |
+| `conditions` | `object[] \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`linkRules.delete`
+
+Delete a routing rule from a link. Requires: Blocked by: Link deleted (status=3); Revoked workspace; Revoked domain.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.rebrandly.api.linkRules.delete({ link_id: 'a1ec86bf91bfe763ad02f602259ea0a9', rule_id: 'e75d3e3fab4b4c8dafa1ab9c4d5e6f7a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `link_id` | `string` | Yes | Link public ID |
+| `rule_id` | `string` | Yes | Rule public ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Rule public ID |
+| `rank` | `number \| null` | No | — |
+| `destination` | `string \| null` | No | — |
+| `conditions` | `object[] \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`linkRules.get`
+
+Get a single routing rule for a link by its public ID. Blocked by: Link deleted (status=3).
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.linkRules.get({ link_id: 'a1ec86bf91bfe763ad02f602259ea0a9', rule_id: 'e75d3e3fab4b4c8dafa1ab9c4d5e6f7a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `link_id` | `string` | Yes | Link public ID |
+| `rule_id` | `string` | Yes | Rule public ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Rule public ID |
+| `rank` | `number \| null` | No | — |
+| `destination` | `string \| null` | No | — |
+| `conditions` | `object[] \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`linkRules.list`
+
+List all routing rules for a link. Rules determine conditional redirects based on device type, location, time, or platform. Blocked by: Link deleted (status=3).
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.linkRules.list({ link_id: 'a1ec86bf91bfe763ad02f602259ea0a9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `limit` | `number` | No | Maximum number of results (default 25, max 25) |
+| `link_id` | `string` | Yes | Link public ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  rank?: number | null,
+  destination?: string | null,
+  conditions?: {
+    type?: string | null,
+    value?: string | null
+  }[] | null,
+  createdAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`linkRules.update`
+
+Update an existing routing rule on a link. Requires: Blocked by: Link deleted (status=3); Revoked workspace; Revoked domain. Changes where the live link's visitors that match the rule go.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rebrandly.api.linkRules.update({
+	link_id: 'a1ec86bf91bfe763ad02f602259ea0a9',
+	rule_id: 'e75d3e3fab4b4c8dafa1ab9c4d5e6f7a',
+	destination: 'https://www.contoso.com/app',
+	conditions: [{ type: 'platform', value: 'ios' }],
+	rank: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `link_id` | `string` | Yes | Link public ID |
+| `rule_id` | `string` | Yes | Rule public ID |
+| `destination` | `string` | No | Redirect destination when conditions match |
+| `conditions` | `object[]` | No | Conditions that must match for rule to apply |
+| `rank` | `number` | No | Rule priority (lower numbers evaluated first) |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  type?: device | location | time | platform,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Rule public ID |
+| `rank` | `number \| null` | No | — |
+| `destination` | `string \| null` | No | — |
+| `conditions` | `object[] \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,207 @@
+---
+title: "Follow Up Boss API: Ponds"
+sidebarTitle: "Ponds"
+description: "Follow Up Boss API reference for Ponds: 5 `followupboss.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Follow Up Boss API reference](/plugins/followupboss/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`ponds.create`
+
+Create a pond with the users whose leads land in it
+
+**Risk:** `write`
+
+```ts
+await corsair.followupboss.api.ponds.create({ name: 'Buyer pond', userId: 1, userIds: [1, 4] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the pond to create. |
+| `userId` | `number` | Yes | The Pond Lead Agent. |
+| `userIds` | `number[]` | Yes | IDs of all users to add as members of the pond. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `userId` | `number \| null` | No | — |
+| `userIds` | `number[] \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`ponds.delete`
+
+Permanently delete a pond
+
+**Risk:** `destructive`
+
+```ts
+await corsair.followupboss.api.ponds.delete({ id: 6, assignTo: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The pond ID to delete. |
+| `assignTo` | `number` | Yes | Agent who receives the contacts currently in this pond after it is deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `resource` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## get
+
+`ponds.get`
+
+Get one pond by ID with its assigned users
+
+**Risk:** `read`
+
+```ts
+await corsair.followupboss.api.ponds.get({ id: 6 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The pond ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `userId` | `number \| null` | No | — |
+| `userIds` | `number[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`ponds.list`
+
+List the ponds, the lead pools that distribute new contacts to agents
+
+**Risk:** `read`
+
+```ts
+await corsair.followupboss.api.ponds.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string` | No | Keyset cursor from the _metadata.next field; FUB enforces it for deep pagination. |
+| `limit` | `number` | No | Number of results to return, 1-100; FUB defaults to 10. |
+| `offset` | `number` | No | Number of rows to skip before returning results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ponds` | `object[]` | Yes | — |
+| `_metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ponds full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  userId?: number | null,
+  userIds?: number[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="_metadata full type">
+
+```text
+{
+  collection?: string | null,
+  offset?: number | string | null,
+  limit?: number | string | null,
+  total?: number | string | null,
+  next?: string | null,
+  nextLink?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`ponds.update`
+
+Update a pond's name or assigned users
+
+**Risk:** `write`
+
+```ts
+await corsair.followupboss.api.ponds.update({ id: 6, name: 'Buyer pond 2026' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The pond ID. |
+| `name` | `string` | No | — |
+| `userId` | `number \| string` | No | — |
+| `userIds` | `(number \| string)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `userId` | `number \| null` | No | — |
+| `userIds` | `number[] \| null` | No | — |
+
+
+
+---
+

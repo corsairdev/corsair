@@ -1,0 +1,68 @@
+---
+title: "Procore API: Requisition Line Item Payment Application Associations"
+sidebarTitle: "Requisition Line Item Payment Application Associations"
+description: "Procore API reference for Requisition Line Item Payment Application Associations: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`requisitionLineItemPaymentApplicationAssociations.list`
+
+List Requisition Line Item Payment Application Associations. Returns the owner Payment Applications that each line item of a requisition (subcontractor invoice) was prefilled into. Prefill v2 associations are line-item-exact: `line_item_id` is the requisition line item (Billings Progress) id. Legacy (prefill_version != 2) associations are only known at the requisition level and are returned with a `null` `line_item_id`, one row per associated Payment Application. Access mirrors the requisition line items permission: a user without commitment view receives a 403. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.requisitionLineItemPaymentApplicationAssociations.list({ company_id: '8', project_id: '6778', invoice_id: '534750' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `invoice_id` | `string` | Yes | ID of the requisition (subcontractor invoice) |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `line_item_ids` | `number[]` | No | Optional list of requisition line item (Billings Progress) ids to filter the associations by. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    line_item_id?: string | number | null | null,
+    item_type?: string | null | null,
+    item_id?: string | number | null | null,
+    payment_application?: {
+      id?: string | number | null,
+      number?: number | string | null | null,
+      url?: string | number | null | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

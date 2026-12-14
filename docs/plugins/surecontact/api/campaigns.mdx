@@ -1,0 +1,867 @@
+---
+title: "SureContact API: Campaigns"
+sidebarTitle: "Campaigns"
+description: "SureContact API reference for Campaigns: 13 `surecontact.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SureContact API reference](/plugins/surecontact/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## countRecipients
+
+`campaigns.countRecipients`
+
+Get the total number of contacts that match the campaign's recipient filters. Faster than listing recipients when you only need the count.
+
+**Risk:** `read`
+
+```ts
+await corsair.surecontact.api.campaigns.countRecipients({ campaign_uuid: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_uuid` | `string` | Yes | The UUID of the campaign. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  data?: {
+    count?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`campaigns.create`
+
+Create a new campaign as a draft. Only the name is required up front; all other fields (subject, content, recipients, schedule) can be filled in via subsequent updates. Created campaigns always start in `draft` status; sending happens from the UI.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surecontact.api.campaigns.create({ name: 'Spring Sale 2025' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Campaign name. Max 255 characters. |
+| `channel` | `string \| null` | No | The campaign channel to size the audience for: email (default) or sms. SMS only counts contacts who are subscribed to SMS and have a valid phone number. |
+| `subject` | `string \| null` | No | Email subject line. Inherited from `template_uuid` when omitted. |
+| `preview_text` | `string \| null` | No | Inbox preview text shown after the subject. Inherited from `template_uuid` when omitted. |
+| `html_content` | `string \| null` | No | The HTML body of the email. Inherited from `template_uuid` when omitted. |
+| `from_name` | `string \| null` | No | Sender display name. |
+| `from_email` | `string \| null` | No | Sender email address. |
+| `reply_to` | `string \| null` | No | Reply-to email address. |
+| `smtp_configuration_uuid` | `string \| null` | No | UUID of the SMTP configuration to use. Falls back to the workspace default when omitted. Must be a valid UUID. The `uuid` of an existing record in the smtp_configurations table. |
+| `sms_body` | `string \| null` | No | SMS message body. Required when creating a non-draft SMS campaign. Supports merge tags like @&#123;&#123;first_name&#125;&#125;. Must not be greater than 1600 characters. |
+| `sms_provider_configuration_uuid` | `string \| null` | No | UUID of the SMS provider configuration to use. Falls back to the workspace default when omitted. Must be a valid UUID. The `uuid` of an existing record in the sms_provider_configurations table. |
+| `sms_sender_uuid` | `string \| null` | No | UUID of the SMS phone number to send from. Falls back to the provider's Messaging Service or default number when omitted. Must be a valid UUID. The `uuid` of an existing record in the sms_phone_numbers table. |
+| `filters` | `object \| null` | No | Recipient filters (lists, tags, engagement, dates, custom fields). |
+| `folder_uuid` | `string \| null` | No | Must be a valid UUID. The `uuid` of an existing record in the resource_folders table. |
+| `campaign_category_uuid` | `string \| null` | No | Must be a valid UUID. The `uuid` of an existing record in the campaign_categories table. |
+| `send_at` | `string \| null` | No | ISO-8601 datetime when to send. Used only when triggering a send from the UI. |
+| `timezone` | `string \| null` | No | Timezone for scheduled sends. |
+| `throttle_limit` | `number \| null` | No | Maximum emails per minute to send. 1–6000. Defaults to 720 (= 12/sec). Must be at least 1. Must not be greater than 6000. |
+| `track_opens` | `boolean \| null` | No | Whether to track open rates. Default: true. |
+| `track_clicks` | `boolean \| null` | No | Whether to track link clicks. Default: true. |
+| `hide_workspace_footer` | `boolean \| null` | No | Do not add the workspace email footer to this campaign. Default: false. |
+| `utm_source` | `string \| null` | No | UTM source for tracked links. |
+| `utm_medium` | `string \| null` | No | UTM medium for tracked links. |
+| `utm_campaign` | `string \| null` | No | UTM campaign for tracked links. |
+| `utm_term` | `string \| null` | No | UTM term appended to tracked links. Must not be greater than 100 characters. |
+| `utm_content` | `string \| null` | No | UTM content appended to tracked links. Must not be greater than 100 characters. |
+| `template_uuid` | `string \| null` | No | UUID of an email template in this workspace. When supplied, the template's subject, HTML, and preview text seed the campaign. Caller-supplied subject/html_content/preview_text take precedence as overrides. Public API only. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  include_lists?: string[],
+  exclude_lists?: string[],
+  include_tags?: string[],
+  exclude_tags?: string[],
+  include_no_list?: boolean | null,
+  include_no_tag?: boolean | null,
+  exclude_no_list?: boolean | null,
+  exclude_no_tag?: boolean | null,
+  status?: (pending | active | unsubscribed | bounced | invalid | complained)[],
+  company?: string | null,
+  source?: (wordpress | api | manual | import | form | webhook)[],
+  has_phone?: boolean | null,
+  engagement?: {
+    opened?: boolean | null,
+    clicked?: boolean | null,
+    not_opened_in_days?: number | null,
+    not_clicked_in_days?: number | null,
+    opened_in_days?: number | null,
+    clicked_in_days?: number | null,
+    opened_campaign_ids?: string[],
+    clicked_campaign_ids?: string[],
+    not_opened_campaign_ids?: string[],
+    not_clicked_campaign_ids?: string[],
+    included_in_campaign_ids?: string[],
+    not_included_in_campaign_ids?: string[]
+  } | null,
+  dates?: {
+    created_after?: string | null,
+    created_before?: string | null,
+    last_activity_after?: string | null,
+    last_activity_before?: string | null,
+    inactive_for_days?: number | null,
+    active_in_days?: number | null
+  } | null,
+  custom_fields?: (
+    {
+      field_uuid?: string,
+      operator?: equals | not_equals | contains | not_contains | greater_than | less_than | is_empty | is_not_empty | null,
+      value?: string | null
+    } | null
+  )[],
+  filter_groups?: {
+    logic?: AND | OR | null,
+    conditions?: {
+      field: string,
+      operator?: string | null,
+      value?: string | null
+    }[]
+  }[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    uuid?: string | null,
+    name?: string | null,
+    subject?: string | null | null,
+    status?: {
+      value?: string | null,
+      label?: string | null,
+      color?: string | null
+    } | null,
+    recipient_count?: number | null,
+    created_at?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`campaigns.delete`
+
+Soft-delete a campaign. Drafts, cancelled, and completed campaigns can be deleted. In-progress (sending) campaigns must be cancelled first. This operation removes the selected record or association.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surecontact.api.campaigns.delete({ campaign_uuid: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_uuid` | `string` | Yes | The UUID of the campaign. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteMany
+
+`campaigns.deleteMany`
+
+Delete campaigns by explicit UUID. This permanently removes the selected campaigns.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surecontact.api.campaigns.deleteMany({
+	uuids: ['550e8400-e29b-41d4-a716-446655440000'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuids` | `string[]` | Yes | Array of campaign UUIDs to delete. Required unless `delete_all` is true. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: string | null,
+  deleted_count?: number | null,
+  skipped_count?: number | null,
+  skipped_uuids?: string[] | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## duplicate
+
+`campaigns.duplicate`
+
+Create a copy of an existing campaign. The new campaign is always created as a draft regardless of the original's status, so you can edit and re-send a previously-sent campaign.
+
+**Risk:** `write`
+
+```ts
+await corsair.surecontact.api.campaigns.duplicate({ campaign_uuid: '550e8400-e29b-41d4-a716-446655440000', name: 'Spring Sale 2025 — Resend' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_uuid` | `string` | Yes | The UUID of the campaign to duplicate. |
+| `name` | `string \| null` | No | Name for the duplicated campaign. Defaults to "&#123;original&#125; (Copy)" if not provided. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    uuid?: string | null,
+    name?: string | null,
+    status?: {
+      value?: string | null,
+      label?: string | null,
+      color?: string | null
+    } | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## estimateRecipients
+
+`campaigns.estimateRecipients`
+
+Get the number of contacts that would be targeted by a given set of recipient filters, without creating a campaign. Useful for sizing an audience before building out the campaign content.
+
+**Risk:** `read`
+
+```ts
+await corsair.surecontact.api.campaigns.estimateRecipients({ channel: 'email' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `email \| sms \| null` | No | — |
+| `filters` | `object \| null` | No | Recipient filters (lists, tags, engagement, dates, custom fields). |
+| `campaign_category_uuid` | `string \| null` | No | Must be a valid UUID. The `uuid` of an existing record in the campaign_categories table. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  include_lists?: string[],
+  exclude_lists?: string[],
+  include_tags?: string[],
+  exclude_tags?: string[],
+  status?: string[],
+  company?: string | null,
+  source?: (wordpress | api | manual | import | form | webhook)[],
+  has_phone?: boolean | null,
+  engagement?: {
+    opened?: boolean | null,
+    clicked?: boolean | null,
+    not_opened_in_days?: number | null,
+    not_clicked_in_days?: number | null,
+    opened_in_days?: number | null,
+    clicked_in_days?: number | null,
+    opened_campaign_ids?: string[],
+    clicked_campaign_ids?: string[],
+    not_opened_campaign_ids?: string[],
+    not_clicked_campaign_ids?: string[],
+    included_in_campaign_ids?: string[],
+    not_included_in_campaign_ids?: string[]
+  } | null,
+  dates?: {
+    created_after?: string | null,
+    created_before?: string | null,
+    last_activity_after?: string | null,
+    last_activity_before?: string | null,
+    inactive_for_days?: number | null,
+    active_in_days?: number | null
+  } | null,
+  custom_fields?: (
+    {
+      field_uuid?: string,
+      operator?: equals | not_equals | contains | not_contains | greater_than | less_than | is_empty | is_not_empty | null,
+      value?: string | null
+    } | null
+  )[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  data?: {
+    count?: number | null,
+    lists_selected?: number | null,
+    filters_applied?: boolean | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`campaigns.get`
+
+Get full details of a specific campaign including content, recipients, and stats.
+
+**Risk:** `read`
+
+```ts
+await corsair.surecontact.api.campaigns.get({ campaign_uuid: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_uuid` | `string` | Yes | The UUID of the campaign. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    uuid?: string | null,
+    name?: string | null,
+    subject?: string | null,
+    from_name?: string | null,
+    from_email?: string | null,
+    status?: {
+      value?: string | null,
+      label?: string | null,
+      color?: string | null
+    } | null,
+    recipient_count?: number | null,
+    created_at?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getProgress
+
+`campaigns.getProgress`
+
+Get live sending progress for a campaign currently in `sending` status. Returns 400 for campaigns in any other status. Poll this endpoint to watch a send in real time.
+
+**Risk:** `read`
+
+```ts
+await corsair.surecontact.api.campaigns.getProgress({ campaign_uuid: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_uuid` | `string` | Yes | The UUID of the campaign. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  data?: {
+    uuid?: string | null,
+    name?: string | null,
+    status?: {
+      value?: string | null,
+      label?: string | null,
+      color?: string | null
+    } | null,
+    progress?: {
+      total?: number | null,
+      sent?: number | null,
+      failed?: number | null,
+      remaining?: number | null,
+      percentage?: number | null
+    } | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`campaigns.list`
+
+Get all campaigns for the current workspace with optional filtering and pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.surecontact.api.campaigns.list({ status: 'draft', per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Search campaigns by name or subject. |
+| `status` | `string` | No | Filter by campaign status (draft, scheduled, sending, sent, paused, cancelled, failed). |
+| `sort_by[].column` | `string` | No | Sort column. Allowed: name, status, send_at, scheduled_at, completed_at, created_at, updated_at. |
+| `sort_by[].order` | `string` | No | Sort order: asc or desc. Default: desc. |
+| `per_page` | `number` | No | Number of items per page. Default: 15. |
+| `page` | `number` | No | Page number. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    uuid?: string | null,
+    name?: string | null,
+    subject?: string | null,
+    from_name?: string | null,
+    from_email?: string | null,
+    status?: {
+      value?: string | null,
+      label?: string | null,
+      color?: string | null
+    } | null,
+    recipient_count?: number | null,
+    created_at?: string | null
+  }[] | null,
+  meta?: {
+    current_page?: number | null,
+    per_page?: number | null,
+    total?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listContacts
+
+`campaigns.listContacts`
+
+Get the contacts a campaign was sent to, including per-contact engagement data (sent, delivered, opened, clicked, bounced, etc.). Paginated.
+
+**Risk:** `read`
+
+```ts
+await corsair.surecontact.api.campaigns.listContacts({ campaign_uuid: '550e8400-e29b-41d4-a716-446655440000', status: 'delivered', per_page: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_uuid` | `string` | Yes | The UUID of the campaign. |
+| `status` | `string` | No | Filter by send status. One of: pending, queued, sent, delivered, failed, bounced. "sent" includes contacts that have since progressed to "delivered" (delivered is a later state of sent, not a separate outcome). |
+| `opened` | `boolean` | No | Filter to contacts that opened (true) or did not open (false) the email. |
+| `clicked` | `boolean` | No | Filter to contacts that clicked (true) or did not click (false) any link. |
+| `search` | `string` | No | Search contacts by email, first name, last name, or company. |
+| `per_page` | `number` | No | Number of items per page. Default: 15. |
+| `page` | `number` | No | Page number. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    uuid?: string | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    sent_at?: string | null,
+    opened_at?: string | null,
+    clicked_at?: string | null | null,
+    status?: string | null
+  }[] | null,
+  meta?: {
+    current_page?: number | null,
+    per_page?: number | null,
+    total?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRecipients
+
+`campaigns.listRecipients`
+
+Get a sample of contacts that match the campaign's recipient filters. Useful for confirming the audience before sending. Returns up to 100 recipients per call.
+
+**Risk:** `read`
+
+```ts
+await corsair.surecontact.api.campaigns.listRecipients({ campaign_uuid: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_uuid` | `string` | Yes | The UUID of the campaign. |
+| `limit` | `number` | No | Maximum number of recipients to return. Max 100. Default: 50. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    uuid?: string | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## preview
+
+`campaigns.preview`
+
+Render the campaign's HTML and text content with merge tags resolved against a real contact in the workspace. Pass a `contact_uuid` to preview as a specific contact, or omit it to use the first matching recipient.
+
+**Risk:** `read`
+
+```ts
+await corsair.surecontact.api.campaigns.preview({ campaign_uuid: '550e8400-e29b-41d4-a716-446655440000', contact_uuid: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_uuid` | `string` | Yes | The UUID of the campaign. |
+| `contact_uuid` | `string \| null` | No | UUID of the contact to render the preview for. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  data?: {
+    html?: string | null,
+    text?: string | null,
+    subject?: string | null,
+    from_name?: string | null,
+    from_email?: string | null,
+    preview_contact?: {
+      uuid?: string | null,
+      email?: string | null,
+      name?: string | null
+    } | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`campaigns.update`
+
+Update fields on an existing draft campaign. All body fields are optional — only the fields you supply will be changed. Drafts can be progressively built up across multiple update calls.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surecontact.api.campaigns.update({ campaign_uuid: '550e8400-e29b-41d4-a716-446655440000', name: 'Spring Sale 2025 — v2', channel: 'email' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_uuid` | `string` | Yes | The UUID of the campaign. |
+| `name` | `string` | No | Campaign name. |
+| `channel` | `email \| sms` | No | Campaign channel: "email" or "sms". Determines which fields below are required. |
+| `subject` | `string \| null` | No | Email subject line. |
+| `preview_text` | `string \| null` | No | Inbox preview text. |
+| `html_content` | `string \| null` | No | The HTML body of the email. |
+| `from_name` | `string \| null` | No | Sender display name. |
+| `from_email` | `string \| null` | No | Sender email address. |
+| `reply_to` | `string \| null` | No | Reply-to email address. |
+| `smtp_configuration_uuid` | `string \| null` | No | UUID of the SMTP configuration to use. Falls back to the workspace default when omitted. Must be a valid UUID. The `uuid` of an existing record in the smtp_configurations table. |
+| `sms_body` | `string \| null` | No | SMS message body. Supports merge tags like @&#123;&#123;first_name&#125;&#125;. Must not be greater than 1600 characters. |
+| `sms_provider_configuration_uuid` | `string \| null` | No | UUID of the SMS provider configuration to use. Falls back to the workspace default when omitted. Must be a valid UUID. The `uuid` of an existing record in the sms_provider_configurations table. |
+| `sms_sender_uuid` | `string \| null` | No | UUID of the SMS phone number to send from. Must be a valid UUID. The `uuid` of an existing record in the sms_phone_numbers table. |
+| `filters` | `object` | No | Recipient filters (lists, tags, engagement, dates, custom fields). |
+| `send_at` | `string \| null` | No | Schedule the campaign to send at this time (ISO 8601). Must be a valid date. |
+| `timezone` | `string \| null` | No | Timezone used to interpret send_at. Defaults to the workspace timezone. Must be a valid time zone, such as `Africa/Accra`. |
+| `throttle_limit` | `number \| null` | No | Maximum emails per minute to send. 1–6000. Must be at least 1. Must not be greater than 6000. |
+| `track_opens` | `boolean \| null` | No | Whether to track open rates. |
+| `track_clicks` | `boolean \| null` | No | Whether to track link clicks. |
+| `hide_workspace_footer` | `boolean \| null` | No | Do not add the workspace email footer to this campaign. |
+| `utm_source` | `string \| null` | No | UTM source appended to tracked links. Must not be greater than 100 characters. |
+| `utm_medium` | `string \| null` | No | UTM medium appended to tracked links. Must not be greater than 100 characters. |
+| `utm_campaign` | `string \| null` | No | UTM campaign appended to tracked links. Must not be greater than 100 characters. |
+| `utm_term` | `string \| null` | No | UTM term appended to tracked links. Must not be greater than 100 characters. |
+| `utm_content` | `string \| null` | No | UTM content appended to tracked links. Must not be greater than 100 characters. |
+| `folder_uuid` | `string \| null` | No | Must be a valid UUID. The `uuid` of an existing record in the resource_folders table. |
+| `campaign_category_uuid` | `string \| null` | No | Must be a valid UUID. The `uuid` of an existing record in the campaign_categories table. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  include_lists?: string[],
+  exclude_lists?: string[],
+  include_tags?: string[],
+  exclude_tags?: string[],
+  include_no_list?: boolean | null,
+  include_no_tag?: boolean | null,
+  exclude_no_list?: boolean | null,
+  exclude_no_tag?: boolean | null,
+  status?: (pending | active | unsubscribed | bounced | invalid | complained)[],
+  company?: string | null,
+  source?: (wordpress | api | manual | import | form | webhook)[],
+  has_phone?: boolean | null,
+  engagement?: {
+    opened?: boolean | null,
+    clicked?: boolean | null,
+    not_opened_in_days?: number | null,
+    not_clicked_in_days?: number | null,
+    opened_in_days?: number | null,
+    clicked_in_days?: number | null,
+    opened_campaign_ids?: string[],
+    clicked_campaign_ids?: string[],
+    not_opened_campaign_ids?: string[],
+    not_clicked_campaign_ids?: string[],
+    included_in_campaign_ids?: string[],
+    not_included_in_campaign_ids?: string[]
+  } | null,
+  dates?: {
+    created_after?: string | null,
+    created_before?: string | null,
+    last_activity_after?: string | null,
+    last_activity_before?: string | null,
+    inactive_for_days?: number | null,
+    active_in_days?: number | null
+  } | null,
+  custom_fields?: (
+    {
+      field_uuid?: string,
+      operator?: equals | not_equals | contains | not_contains | greater_than | less_than | is_empty | is_not_empty | null,
+      value?: string | null
+    } | null
+  )[],
+  filter_groups?: {
+    logic?: AND | OR | null,
+    conditions?: {
+      field: string,
+      operator?: string | null,
+      value?: string | null
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    uuid?: string | null,
+    name?: string | null,
+    subject?: string | null,
+    status?: {
+      value?: string | null,
+      label?: string | null,
+      color?: string | null
+    } | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

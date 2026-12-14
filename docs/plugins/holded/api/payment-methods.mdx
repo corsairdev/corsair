@@ -1,0 +1,225 @@
+---
+title: "Holded API: Payment Methods"
+sidebarTitle: "Payment Methods"
+description: "Holded API reference for Payment Methods: 5 `holded.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Holded API reference](/plugins/holded/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`paymentMethods.create`
+
+Required permission: `sales:invoicing-settings.write` Creates a new manual payment method.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.paymentMethods.create({ name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Display name for the payment method |
+| `dueDays` | `number \| null` | No | Number of days until due |
+| `bankingAccountId` | `string \| null` | No | Associated banking account ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`paymentMethods.delete`
+
+Required permission: `sales:invoicing-settings.write` Deletes a manual payment method.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.paymentMethods.delete({ paymentMethodId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentMethodId` | `string` | Yes | Payment method identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`paymentMethods.get`
+
+Required permission: `sales:invoicing-settings.read` Returns a single configured payment method by its ID. The ID comes from the 'id' field in the list endpoint response. Note: this returns a configured payment method (manual or connected gateway such as Stripe, PayPal, GoCardless, Square, Monei, or Wallet) — not an individual transaction. Use /api/v2/payments/&#123;id&#125; to fetch a specific payment transaction.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.paymentMethods.get({ paymentMethodId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentMethodId` | `string` | Yes | Payment method identifier |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  status?: string | null,
+  isDefault?: boolean | null,
+  bankingAccountId?: string | null | null,
+  dueDays?: number | null | null,
+  connectionId?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`paymentMethods.list`
+
+Required permission: `sales:invoicing-settings.read` Returns all payment methods configured for the account, including both manual methods (bank transfer, cash on delivery, cheque) and online connected providers (Stripe, PayPal, GoCardless, Square, Monei, Wallet). Use when the user asks which payment methods they have set up or how they collect payments from customers. Different from the payments endpoint which returns individual transactions — this returns the configured methods themselves. A signed-in user who can write estimates reads them too, as the estimate editor shows them every payment method. API keys still need the scope of this endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.paymentMethods.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Opaque cursor for pagination. Pass the value returned in the previous response to fetch the next page. |
+| `limit` | `number` | No | Maximum number of payment methods to return per page. Defaults to 50, maximum 200. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    status?: string | null,
+    isDefault?: boolean | null,
+    bankingAccountId?: string | null | null,
+    dueDays?: number | null | null,
+    connectionId?: string | null | null
+  }[] | null,
+  cursor?: string | null | null,
+  has_more?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`paymentMethods.update`
+
+Required permission: `sales:invoicing-settings.write` Updates an existing manual payment method.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.paymentMethods.update({ paymentMethodId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentMethodId` | `string` | Yes | Payment method identifier |
+| `name` | `string` | No | Display name for the payment method |
+| `dueDays` | `number \| null` | No | Number of days until due |
+| `bankingAccountId` | `string \| null` | No | Associated banking account ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

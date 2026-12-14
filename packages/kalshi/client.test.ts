@@ -1,7 +1,9 @@
 import crypto from 'node:crypto';
 import { ApiError } from 'corsair/http';
 import {
+	hasKalshiKey,
 	KALSHI_API_BASES,
+	kalshiEnvironmentOf,
 	makeKalshiRequest,
 	parseKalshiCredentials,
 	serializeKalshiCredentials,
@@ -142,7 +144,7 @@ describe('makeKalshiRequest', () => {
 		expect(lastCall().config.BASE).toBe(KALSHI_API_BASES.production);
 	});
 
-	it('only sends a body on POST, PUT and PATCH', async () => {
+	it('sends the body it is given, also on DELETE (batch cancel takes one)', async () => {
 		await makeKalshiRequest('/portfolio/events/orders', credentials(), {
 			method: 'POST',
 			body: { ticker: 'T' },
@@ -150,11 +152,32 @@ describe('makeKalshiRequest', () => {
 		expect(lastCall().options.body).toEqual({ ticker: 'T' });
 
 		jest.clearAllMocks();
-		await makeKalshiRequest('/portfolio/events/orders/abc', credentials(), {
+		await makeKalshiRequest('/portfolio/events/orders/batched', credentials(), {
 			method: 'DELETE',
-			body: { ignored: true },
+			body: { orders: [{ order_id: 'a' }] },
 		});
+		expect(lastCall().options.body).toEqual({ orders: [{ order_id: 'a' }] });
+
+		jest.clearAllMocks();
+		await makeKalshiRequest('/exchange/status', credentials());
 		expect(lastCall().options.body).toBeUndefined();
+	});
+
+	it('sends public calls without the signature headers, to the environment the key names', async () => {
+		await makeKalshiRequest(
+			'/markets',
+			JSON.stringify({ environment: 'demo' }),
+			{
+				signed: false,
+			},
+		);
+		const { config } = lastCall();
+		expect(config.BASE).toBe(KALSHI_API_BASES.demo);
+		expect(config.HEADERS).toEqual({ 'Content-Type': 'application/json' });
+
+		jest.clearAllMocks();
+		await makeKalshiRequest('/markets', undefined, { signed: false });
+		expect(lastCall().config.BASE).toBe(KALSHI_API_BASES.production);
 	});
 
 	it('produces a fresh signature for every call', async () => {
@@ -186,6 +209,18 @@ describe('makeKalshiRequest', () => {
 			.catch((e: unknown) => e);
 		expect(error).toBe(apiError);
 		expect((error as { status: number }).status).toBe(429);
+	});
+});
+
+describe('hasKalshiKey and kalshiEnvironmentOf', () => {
+	it('tells a full key from an environment-only one', () => {
+		expect(hasKalshiKey(credentials())).toBe(true);
+		expect(hasKalshiKey(JSON.stringify({ environment: 'demo' }))).toBe(false);
+		expect(hasKalshiKey(undefined)).toBe(false);
+		expect(kalshiEnvironmentOf(JSON.stringify({ environment: 'demo' }))).toBe(
+			'demo',
+		);
+		expect(kalshiEnvironmentOf('not json')).toBe('production');
 	});
 });
 

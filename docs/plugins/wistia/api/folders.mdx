@@ -1,0 +1,345 @@
+---
+title: "Wistia API: Folders"
+sidebarTitle: "Folders"
+description: "Wistia API reference for Folders: 6 `wistia.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Wistia API reference](/plugins/wistia/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## copy
+
+`folders.copy`
+
+This copies a folder (previously called project) and all its media and subfolders asynchronously in a background job.
+
+**Risk:** `write`
+
+```ts
+await corsair.wistia.api.folders.copy({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Folder Hashed ID |
+| `adminEmail` | `string` | No | The email address of the account Manager that will be the owner of the new folder. Defaults to the Account Owner if invalid or omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the background job that's been queued for the request. |
+| `hashed_id` | `string \| null` | No | The unguessable hashed ID of the background job. Prefer this over the numeric ID when polling for status. |
+| `status` | `string \| null` | No | The status of the background job that's been queued for the request. |
+
+
+
+---
+
+## create
+
+`folders.create`
+
+Creates a new folder (previously called project).
+
+**Risk:** `write`
+
+```ts
+await corsair.wistia.api.folders.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | The name of the folder you want to create. |
+| `adminEmail` | `string` | No | The email address of the person you want to set as the owner of this folder. Defaults to the Wistia Account Owner. |
+| `description` | `string` | No | The folder’s description. |
+| `anonymousCanUpload` | `boolean` | No | Whether anonymous users can upload media to the folder. |
+| `anonymousCanDownload` | `boolean` | No | Whether anonymous users can download media from the folder. |
+| `public` | `boolean` | No | A flag indicating whether or not the folder is enabled for public access. |
+| `personalLibrary` | `boolean` | No | When true, creates the folder inside the requesting user's personal "My Library" (owned by them) instead of a shared account folder. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | A unique numeric identifier for the folder within the system. |
+| `name` | `string \| null` | No | The folder’s display name. |
+| `description` | `string \| null \| null` | No | The folder’s description. |
+| `media_count` | `number \| null` | No | The number of different medias that have been uploaded to the folder. |
+| `medias` | `object \| null` | No | A link to where you can fetch the medias for this folder. |
+| `created` | `string \| null` | No | The date that the folder was originally created. |
+| `updated` | `string \| null` | No | The date that the folder was last updated. |
+| `hashed_id` | `string \| null` | No | A private hashed id, uniquely identifying the folder within the system. |
+| `public` | `boolean \| null` | No | A boolean indicating whether the folder is available for public (anonymous) viewing. |
+| `public_id` | `string \| null \| null` | No | If the folder is public, this field contains a string representing the ID used for referencing the folder in public URLs. |
+| `anonymous_can_upload` | `boolean \| null` | No | — |
+| `anonymous_can_download` | `boolean \| null` | No | — |
+| `kind` | `string \| null` | No | Indicates the folder's access scope, relative to the requesting user. One of: - `library`: a library the requester owns. Libraries can still be shared with specific contacts or contact groups; the only restriction is that they cannot be shared with the whole account. - `shared`: a folder the requester has access to via a Contact or ContactGroup sharing — this includes both shared folders and another contact's library that the requester has been granted access to. - `account`: a folder shared with the whole account (everyone in the company can see it). |
+| `personal_library` | `boolean \| null` | No | Whether this folder is someone's personal library ("My Library"). Unlike `kind`, this is a property of the folder itself and does not depend on who is requesting — it is `true` for a personal library even when that library has been shared with you (where `kind` would read `shared`). Use this, not `kind`, to tell whether a folder is a personal library. |
+| `cursor` | `string \| null \| null` | No | A cursor for stable pagination based on current `sort_by` order. You can pass this to `cursor[before]` or `cursor[after]` as a parameter to fetch the records before or after this record in the same sort order. This is only populated if records were fetched with `cursor[enabled]`, or `cursor[before]` or `cursor[after]`. |
+
+<AccordionGroup>
+<Accordion title="medias full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`folders.delete`
+
+Deletes a folder (previously called project) and the media inside it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wistia.api.folders.delete({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Folder Hashed ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | A unique numeric identifier for the folder within the system. |
+| `name` | `string \| null` | No | The folder’s display name. |
+| `description` | `string \| null \| null` | No | The folder’s description. |
+| `media_count` | `number \| null` | No | The number of different medias that have been uploaded to the folder. |
+| `medias` | `object \| null` | No | A link to where you can fetch the medias for this folder. |
+| `created` | `string \| null` | No | The date that the folder was originally created. |
+| `updated` | `string \| null` | No | The date that the folder was last updated. |
+| `hashed_id` | `string \| null` | No | A private hashed id, uniquely identifying the folder within the system. |
+| `public` | `boolean \| null` | No | A boolean indicating whether the folder is available for public (anonymous) viewing. |
+| `public_id` | `string \| null \| null` | No | If the folder is public, this field contains a string representing the ID used for referencing the folder in public URLs. |
+| `anonymous_can_upload` | `boolean \| null` | No | — |
+| `anonymous_can_download` | `boolean \| null` | No | — |
+| `kind` | `string \| null` | No | Indicates the folder's access scope, relative to the requesting user. One of: - `library`: a library the requester owns. Libraries can still be shared with specific contacts or contact groups; the only restriction is that they cannot be shared with the whole account. - `shared`: a folder the requester has access to via a Contact or ContactGroup sharing — this includes both shared folders and another contact's library that the requester has been granted access to. - `account`: a folder shared with the whole account (everyone in the company can see it). |
+| `personal_library` | `boolean \| null` | No | Whether this folder is someone's personal library ("My Library"). Unlike `kind`, this is a property of the folder itself and does not depend on who is requesting — it is `true` for a personal library even when that library has been shared with you (where `kind` would read `shared`). Use this, not `kind`, to tell whether a folder is a personal library. |
+| `cursor` | `string \| null \| null` | No | A cursor for stable pagination based on current `sort_by` order. You can pass this to `cursor[before]` or `cursor[after]` as a parameter to fetch the records before or after this record in the same sort order. This is only populated if records were fetched with `cursor[enabled]`, or `cursor[before]` or `cursor[after]`. |
+
+<AccordionGroup>
+<Accordion title="medias full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`folders.get`
+
+Retrieves a single folder (previously called project).
+
+**Risk:** `read`
+
+```ts
+await corsair.wistia.api.folders.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Folder Hashed ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | A unique numeric identifier for the folder within the system. |
+| `name` | `string \| null` | No | The folder’s display name. |
+| `description` | `string \| null \| null` | No | The folder’s description. |
+| `media_count` | `number \| null` | No | The number of different medias that have been uploaded to the folder. |
+| `medias` | `object \| null` | No | A link to where you can fetch the medias for this folder. |
+| `created` | `string \| null` | No | The date that the folder was originally created. |
+| `updated` | `string \| null` | No | The date that the folder was last updated. |
+| `hashed_id` | `string \| null` | No | A private hashed id, uniquely identifying the folder within the system. |
+| `public` | `boolean \| null` | No | A boolean indicating whether the folder is available for public (anonymous) viewing. |
+| `public_id` | `string \| null \| null` | No | If the folder is public, this field contains a string representing the ID used for referencing the folder in public URLs. |
+| `anonymous_can_upload` | `boolean \| null` | No | — |
+| `anonymous_can_download` | `boolean \| null` | No | — |
+| `kind` | `string \| null` | No | Indicates the folder's access scope, relative to the requesting user. One of: - `library`: a library the requester owns. Libraries can still be shared with specific contacts or contact groups; the only restriction is that they cannot be shared with the whole account. - `shared`: a folder the requester has access to via a Contact or ContactGroup sharing — this includes both shared folders and another contact's library that the requester has been granted access to. - `account`: a folder shared with the whole account (everyone in the company can see it). |
+| `personal_library` | `boolean \| null` | No | Whether this folder is someone's personal library ("My Library"). Unlike `kind`, this is a property of the folder itself and does not depend on who is requesting — it is `true` for a personal library even when that library has been shared with you (where `kind` would read `shared`). Use this, not `kind`, to tell whether a folder is a personal library. |
+| `cursor` | `string \| null \| null` | No | A cursor for stable pagination based on current `sort_by` order. You can pass this to `cursor[before]` or `cursor[after]` as a parameter to fetch the records before or after this record in the same sort order. This is only populated if records were fetched with `cursor[enabled]`, or `cursor[before]` or `cursor[after]`. |
+
+<AccordionGroup>
+<Accordion title="medias full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`folders.list`
+
+Lists folders (previously called projects) belonging to the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.wistia.api.folders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page number to retrieve. This cannot be combined with `cursor`, pagination. |
+| `per_page` | `number` | No | The number of medias per page. Use this for both offset pagination and cursor pagination. |
+| `cursor` | `object` | No | Cursor pagination. When cursor pagination is enabled, each record returned has a `cursor`: pass the last one as `cursor[after]` for the next page, or the first one as `cursor[before]` for the previous page. A cursor only works with the `sort_by` it was fetched with. For example, you cannot fetch using `sort_by` id and then pass that cursor value to a `sort_by` name. Setting `cursor[enabled]` to 1 fetches the first page with cursor pagination on, up to `per_page` records. Setting `cursor[before]` or `cursor[after]` turns it on too. |
+| `sort_by` | `name \| created \| updated \| mediaCount \| id` | No | Ordering. When using cursor pagination (see cursor param), only `id`, `updated` and `created` are supported. All other sort_by options require offset pagination. |
+| `sort_direction` | `0 \| 1` | No | Ordering Sort Direction (0 = desc, 1 = asc; default is 1) |
+| `hashed_ids[]` | `string[]` | No | A collection of hashed ids belonging to folders to fetch |
+| `personal_library` | `boolean` | No | When true, list only the token user's own My Library folders, instead of the content library folders. Account tokens act as the account owner, so they list the owner's My Library folders. |
+
+<AccordionGroup>
+<Accordion title="cursor full type">
+
+```text
+{
+  enabled?: 0 | 1,
+  before?: string,
+  after?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null | null,
+  media_count?: number | null,
+  medias?: {
+    url?: string | null
+  } | null,
+  created?: string | null,
+  updated?: string | null,
+  hashed_id?: string | null,
+  public?: boolean | null,
+  public_id?: string | null | null,
+  anonymous_can_upload?: boolean | null,
+  anonymous_can_download?: boolean | null,
+  kind?: string | null,
+  personal_library?: boolean | null,
+  cursor?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`folders.update`
+
+Update Folder in Wistia.
+
+**Risk:** `write`
+
+```ts
+await corsair.wistia.api.folders.update({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Folder Hashed ID |
+| `name` | `string` | No | The folder’s new name. |
+| `description` | `string` | No | The folder’s new description. |
+| `anonymousCanUpload` | `boolean` | No | Whether anonymous users can upload media to the folder. |
+| `anonymousCanDownload` | `boolean` | No | Whether anonymous users can download media from the folder. |
+| `public` | `boolean` | No | A flag indicating whether or not the folder is enabled for public access. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | A unique numeric identifier for the folder within the system. |
+| `name` | `string \| null` | No | The folder’s display name. |
+| `description` | `string \| null \| null` | No | The folder’s description. |
+| `media_count` | `number \| null` | No | The number of different medias that have been uploaded to the folder. |
+| `medias` | `object \| null` | No | A link to where you can fetch the medias for this folder. |
+| `created` | `string \| null` | No | The date that the folder was originally created. |
+| `updated` | `string \| null` | No | The date that the folder was last updated. |
+| `hashed_id` | `string \| null` | No | A private hashed id, uniquely identifying the folder within the system. |
+| `public` | `boolean \| null` | No | A boolean indicating whether the folder is available for public (anonymous) viewing. |
+| `public_id` | `string \| null \| null` | No | If the folder is public, this field contains a string representing the ID used for referencing the folder in public URLs. |
+| `anonymous_can_upload` | `boolean \| null` | No | — |
+| `anonymous_can_download` | `boolean \| null` | No | — |
+| `kind` | `string \| null` | No | Indicates the folder's access scope, relative to the requesting user. One of: - `library`: a library the requester owns. Libraries can still be shared with specific contacts or contact groups; the only restriction is that they cannot be shared with the whole account. - `shared`: a folder the requester has access to via a Contact or ContactGroup sharing — this includes both shared folders and another contact's library that the requester has been granted access to. - `account`: a folder shared with the whole account (everyone in the company can see it). |
+| `personal_library` | `boolean \| null` | No | Whether this folder is someone's personal library ("My Library"). Unlike `kind`, this is a property of the folder itself and does not depend on who is requesting — it is `true` for a personal library even when that library has been shared with you (where `kind` would read `shared`). Use this, not `kind`, to tell whether a folder is a personal library. |
+| `cursor` | `string \| null \| null` | No | A cursor for stable pagination based on current `sort_by` order. You can pass this to `cursor[before]` or `cursor[after]` as a parameter to fetch the records before or after this record in the same sort order. This is only populated if records were fetched with `cursor[enabled]`, or `cursor[before]` or `cursor[after]`. |
+
+<AccordionGroup>
+<Accordion title="medias full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

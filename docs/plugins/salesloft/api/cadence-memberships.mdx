@@ -1,0 +1,448 @@
+---
+title: "Salesloft API: Cadence Memberships"
+sidebarTitle: "Cadence Memberships"
+description: "Salesloft API reference for Cadence Memberships: 5 `salesloft.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Salesloft API reference](/plugins/salesloft/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkCreate
+
+`cadenceMemberships.bulkCreate`
+
+Adds multiple people to a cadence. The people are specified in the form of a listing filter. Any person record that matches the specified filter must be allowed to be added to the cadence, otherwise, it will be ignored on the request execution. The requirements for the cadence are the same as for the "Create a cadence membership" operation. The people filter uses the same parameters and options as in the "List people" operation. Please refer to the corresponding documentation for the details. Adds every person the filter matches to the cadence, which starts its automated emails and steps.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesloft.api.cadenceMemberships.bulkCreate({
+	cadence_id: 1,
+	people_filter: {
+		ids: [1, 2, 3],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `people_filter` | `object` | Yes | Which people to add: the filters `people.list` takes (`ids`, `email_addresses`, `account_id`, `tag_id`, `updated_at`, ...), at least one. Salesloft ignores a filter name it does not know, which would match every person, so any other key is refused. |
+| `cadence_id` | `number` | Yes | ID of the cadence to create a cadence membership for |
+| `step_id` | `number` | No | ID of the step on which the people should start the cadence. Start on first step is the default behavior without this parameter. |
+| `user_id` | `number \| null` | No | ID of the user to create a cadence membership for. The associated cadence must be owned by the user, or it must be a team cadence. If null is passed, it defaults to the current owner of the person record. |
+| `task_id` | `number` | No | ID of the task that causes the requested action. The task will be completed automatically upon success. |
+
+<AccordionGroup>
+<Accordion title="people_filter full type">
+
+```text
+{
+  ids?: number[],
+  email_addresses?: string[],
+  first_name?: string[],
+  last_name?: string[],
+  company?: string[],
+  last_contacted_type?: string[],
+  owned_by_guid?: string[],
+  person_stage_id?: (number | _is_null)[],
+  crm_id?: string[],
+  owner_crm_id?: string[] | {
+    _not_in?: string[]
+  },
+  do_not_contact?: boolean,
+  can_email?: boolean,
+  can_call?: boolean,
+  can_text?: boolean,
+  account_id?: number[],
+  custom_fields?: Record<string, string>,
+  import_id?: (number | _is_null)[],
+  job_seniority?: string[],
+  tag_id?: (number | _is_not_null | _is_null)[] | {
+    _not_in?: (number | _is_not_null | _is_null)[]
+  },
+  owner_is_active?: boolean,
+  cadence_id?: (number | _is_null)[],
+  active_cadences?: boolean,
+  starred_by_guid?: string[],
+  replied?: boolean,
+  bounced?: boolean,
+  success?: boolean,
+  eu_resident?: boolean,
+  title?: string[] | {
+    _starts_with?: string
+  },
+  country?: string[] | {
+    _starts_with?: string
+  },
+  state?: string[] | {
+    _starts_with?: string
+  },
+  city?: string[] | {
+    _starts_with?: string
+  },
+  new?: boolean,
+  phone_number?: boolean,
+  locales?: string[],
+  owner_id?: number[],
+  updated_at?: {
+    gt?: string,
+    gte?: string,
+    lt?: string,
+    lte?: string
+  },
+  last_contacted?: {
+    gt?: string,
+    gte?: string,
+    lt?: string,
+    lte?: string
+  },
+  created_at?: {
+    gt?: string,
+    gte?: string,
+    lt?: string,
+    lte?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  people_filter?: {
+  } | null,
+  people_found?: number | null,
+  cadence?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  user?: {
+    id?: number | null,
+    _href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`cadenceMemberships.create`
+
+Adds a person to a cadence. person_id and cadence_id are required, and must be visible to the authenticated user. user_id will default to the authenticated user, but can be set to any visible user on the authenticated team. A person cannot be added to a cadence on behalf of a teammate unless the cadence is a team cadence, the cadence is owned by the teammate, or the teammate has the Personal Cadence Admin permission. Adding a person to a cadence starts its automated emails and steps.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesloft.api.cadenceMemberships.create({ person_id: 1, cadence_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `person_id` | `number` | Yes | ID of the person to create a cadence membership for |
+| `cadence_id` | `number` | Yes | ID of the cadence to create a cadence membership for |
+| `user_id` | `number` | No | ID of the user to create a cadence membership for. The associated cadence must be owned by the user, or it must be a team cadence |
+| `step_id` | `number` | No | ID of the step on which the person should start the cadence. Start on first step is the default behavior without this parameter. |
+| `task_id` | `number` | No | ID of the task that causes the requested action. The task will be completed automatically upon success |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  added_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  person_deleted?: boolean | null,
+  currently_on_cadence?: boolean | null,
+  current_state?: string | null,
+  cadence?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  step?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  person?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  user?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  latest_action?: {
+    id?: number | null
+  } | null,
+  counts?: {
+    views?: number | null,
+    clicks?: number | null,
+    replies?: number | null,
+    calls?: number | null,
+    sent_emails?: number | null,
+    bounces?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`cadenceMemberships.delete`
+
+Removes a person from a cadence (the cadence membership): the cadence sends them no further steps.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.salesloft.api.cadenceMemberships.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | CadenceMembership ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Salesloft accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`cadenceMemberships.get`
+
+Fetches a cadence membership, by ID only.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.cadenceMemberships.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | CadenceMembership ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  added_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  person_deleted?: boolean | null,
+  currently_on_cadence?: boolean | null,
+  current_state?: string | null,
+  cadence?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  step?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  person?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  user?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  latest_action?: {
+    id?: number | null
+  } | null,
+  counts?: {
+    views?: number | null,
+    clicks?: number | null,
+    replies?: number | null,
+    calls?: number | null,
+    sent_emails?: number | null,
+    bounces?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`cadenceMemberships.list`
+
+Fetches multiple cadence membership records. A cadence membership is the association between a person and their current and historical time on a cadence. Cadence membership records are mutable and change over time. If a person is added to a cadence and re-added to the same cadence in the future, there is a single membership record.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.cadenceMemberships.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | No | IDs of cadence memberships to fetch. If a record can't be found, that record won't be returned and your request will be successful |
+| `person_id` | `number` | No | ID of the person to find cadence memberships for |
+| `cadence_id` | `number` | No | ID of the cadence to find cadence memberships for |
+| `currently_on_cadence` | `boolean` | No | If true, return only cadence memberships for people currently on cadences. If false, return cadence memberships for people who have been removed from or have completed a cadence. |
+| `sort_by` | `added_at \| updated_at` | No | Key to sort on, must be one of: added_at, updated_at. Defaults to updated_at |
+| `sort_direction` | `ASC \| DESC` | No | Direction to sort in, must be one of: ASC, DESC. Defaults to DESC |
+| `per_page` | `number` | No | How many records to show per page in the range [1, 100]. Defaults to 25 |
+| `page` | `number` | No | The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. |
+| `include_paging_counts` | `boolean` | No | Whether to include total_pages and total_count in the metadata. Defaults to false |
+| `limit_paging_counts` | `boolean` | No | Specifies whether the max limit of 10k records should be applied to pagination counts. Affects the total_count and total_pages data |
+| `updated_at` | `object` | No | Range filter on updated_at: any of `gt`, `gte`, `lt`, `lte` with an ISO 8601 timestamp (sent as `updated_at[gt]=...`). |
+
+<AccordionGroup>
+<Accordion title="updated_at full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | Filters, page and sort the answer used (filtering-paging-sorting). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  added_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  person_deleted?: boolean | null,
+  currently_on_cadence?: boolean | null,
+  current_state?: string | null,
+  cadence?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  step?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  person?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  user?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  latest_action?: {
+    id?: number | null
+  } | null,
+  counts?: {
+    views?: number | null,
+    clicks?: number | null,
+    replies?: number | null,
+    calls?: number | null,
+    sent_emails?: number | null,
+    bounces?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  filtering?: {
+  } | null,
+  paging?: {
+    per_page?: number | null,
+    current_page?: number | null,
+    next_page?: number | null | null,
+    prev_page?: number | null | null,
+    total_pages?: number | null | null,
+    total_count?: number | null | null
+  } | null,
+  sorting?: {
+    sort_by?: string | null,
+    sort_direction?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

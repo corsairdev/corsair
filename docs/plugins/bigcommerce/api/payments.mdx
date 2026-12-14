@@ -1,0 +1,142 @@
+---
+title: "BigCommerce API: Payments"
+sidebarTitle: "Payments"
+description: "BigCommerce API reference for Payments: 2 `bigcommerce.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BigCommerce API reference](/plugins/bigcommerce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createAccessToken
+
+`payments.createAccessToken`
+
+Create Payment Access Token. BigCommerce POST /v3/payments/access_tokens.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.payments.createAccessToken({
+	order: { id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id: number,
+  is_recurring?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMethods
+
+`payments.listMethods`
+
+List Accepted Payment Methods. BigCommerce GET /v3/payments/methods.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.payments.listMethods({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number` | No | The ID of the subject order. |
+| `checkout_id` | `string` | No | The ID of the subject checkout; identical to the cart ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  stored_instruments?: {
+    brand?: string | null,
+    expiry_month?: number | null,
+    expiry_year?: number | null,
+    issuer_identification_number?: string | null,
+    last_4?: string | null,
+    token?: string | null,
+    is_default?: boolean | null,
+    type?: string | null
+  }[] | null,
+  supported_instruments?: {
+    instrument_type?: string | null,
+    verification_value_required?: boolean | null
+  }[] | null,
+  test_mode?: boolean | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

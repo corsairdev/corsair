@@ -1,0 +1,333 @@
+---
+title: "Okta API: Webauthn Preregistrations"
+sidebarTitle: "Webauthn Preregistrations"
+description: "Okta API reference for Webauthn Preregistrations: 7 `okta.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Okta API reference](/plugins/okta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`webauthnPreregistrations.activate`
+
+Activate a preregistered WebAuthn factor.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.webauthnPreregistrations.activate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credResponses` | `object[]` | No | List of credential responses from the fulfillment provider |
+| `fulfillmentProvider` | `yubico` | No | Name of the fulfillment provider for the WebAuthn preregistration factor |
+| `pinResponseJwe` | `string` | No | Encrypted JWE of the PIN response from the fulfillment provider |
+| `serial` | `string` | No | Serial number of the YubiKey |
+| `userId` | `string` | No | ID of an existing Okta user |
+| `version` | `string` | No | Firmware version of the YubiKey |
+| `yubicoSigningJwks` | `object[]` | No | List of usable signing keys from Yubico (in JSON Web Key Sets (JWKS) format). The signing keys are used to verify the JSON Web Signature (JWS) inside the JWE. |
+
+<AccordionGroup>
+<Accordion title="credResponses full type">
+
+```text
+{
+  authenticatorEnrollmentId?: string,
+  credResponseJwe?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="yubicoSigningJwks full type">
+
+```text
+{
+  crv: P-384,
+  kid: string,
+  kty: EC,
+  use: enc | sig,
+  x: string,
+  y: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authenticatorEnrollmentIds` | `string[] \| null` | No | List of IDs for preregistered WebAuthn factors in Okta |
+| `fulfillmentProvider` | `string \| null` | No | Name of the fulfillment provider for the WebAuthn preregistration factor |
+| `userId` | `string \| null` | No | ID of an existing Okta user |
+
+
+
+---
+
+## delete
+
+`webauthnPreregistrations.delete`
+
+Delete a WebAuthn preregistration factor.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.okta.api.webauthnPreregistrations.delete({ userId: '00ub0oNGTSWTBKOLGLNR', authenticatorEnrollmentId: 'fwf5ajzJEWqknX6lk0g4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | ID of an existing Okta user |
+| `authenticatorEnrollmentId` | `string` | Yes | ID for a WebAuthn preregistration factor in Okta |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Okta accepted the call; it answered with no body. |
+
+
+
+---
+
+## enroll
+
+`webauthnPreregistrations.enroll`
+
+Enroll a preregistered WebAuthn factor.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.webauthnPreregistrations.enroll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enrollmentRpIds` | `string[]` | No | List of relying party hostnames to register on the YubiKey |
+| `fulfillmentProvider` | `yubico` | No | Name of the fulfillment provider for the WebAuthn preregistration factor |
+| `userId` | `string` | No | ID of an existing Okta user |
+| `yubicoTransportKeyJWK` | `object` | No | Elliptic curve key in JSON Web Key (JWK) format. It's used during enrollment to encrypt fulfillment requests to Yubico, or during activation to verify Yubico's JWS (JSON Web Signature) objects in fulfillment responses. The currently agreed protocol uses P-384. |
+
+<AccordionGroup>
+<Accordion title="yubicoTransportKeyJWK full type">
+
+```text
+{
+  crv: P-384,
+  kid: string,
+  kty: EC,
+  use: enc | sig,
+  x: string,
+  y: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credRequests` | `object[] \| null` | No | List of credential requests for the fulfillment provider |
+| `fulfillmentProvider` | `string \| null` | No | Name of the fulfillment provider for the WebAuthn preregistration factor |
+| `pinRequestJwe` | `string \| null` | No | Encrypted JWE of PIN request for the fulfillment provider |
+| `userId` | `string \| null` | No | ID of an existing Okta user |
+
+<AccordionGroup>
+<Accordion title="credRequests full type">
+
+```text
+{
+  authenticatorEnrollmentId?: string | null,
+  credRequestJwe?: string | null,
+  keyId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webauthnPreregistrations.list`
+
+List all WebAuthn preregistration factors.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.webauthnPreregistrations.list({ userId: '00ub0oNGTSWTBKOLGLNR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | ID of an existing Okta user |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  created?: string | null,
+  factorType?: string | null,
+  id?: string | null,
+  lastUpdated?: string | null,
+  profile?: {
+  } | null,
+  provider?: string | null,
+  status?: string | null,
+  vendorName?: string | null,
+  _links?: {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## markError
+
+`webauthnPreregistrations.markError`
+
+Assign the fulfillment error status to a WebAuthn preregistration factor.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.webauthnPreregistrations.markError({ userId: '00ub0oNGTSWTBKOLGLNR', authenticatorEnrollmentId: 'fwf5ajzJEWqknX6lk0g4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | ID of an existing Okta user |
+| `authenticatorEnrollmentId` | `string` | Yes | ID for a WebAuthn preregistration factor in Okta |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Okta accepted the call; it answered with no body. |
+
+
+
+---
+
+## sendPin
+
+`webauthnPreregistrations.sendPin`
+
+Send a PIN to user (POST /webauthn-registration/api/v1/send-pin).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.webauthnPreregistrations.sendPin({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authenticatorEnrollmentId` | `string` | No | ID for a WebAuthn preregistration factor in Okta |
+| `fulfillmentProvider` | `yubico` | No | Name of the fulfillment provider for the WebAuthn preregistration factor |
+| `userId` | `string` | No | ID of an existing Okta user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Okta accepted the call; it answered with no body. |
+
+
+
+---
+
+## startFulfillment
+
+`webauthnPreregistrations.startFulfillment`
+
+Generate a fulfillment request.
+
+**Risk:** `write`
+
+```ts
+await corsair.okta.api.webauthnPreregistrations.startFulfillment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fulfillmentData` | `object[]` | No | List of fulfillment order details |
+| `fulfillmentProvider` | `yubico` | No | Name of the fulfillment provider for the WebAuthn preregistration factor |
+| `userId` | `string` | No | ID of an existing Okta user |
+
+<AccordionGroup>
+<Accordion title="fulfillmentData full type">
+
+```text
+{
+  customizationId?: string,
+  inventoryProductId?: string,
+  productId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Okta accepted the call; it answered with no body. |
+
+
+
+---
+

@@ -1,0 +1,305 @@
+---
+title: "EODHD API: Calendars"
+sidebarTitle: "Calendars"
+description: "EODHD API reference for Calendars: 5 `eodhd.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [EODHD API reference](/plugins/eodhd/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getEarningsTrends
+
+`calendars.getEarningsTrends`
+
+Retrieve earnings trends data.
+
+**Risk:** `read`
+
+```ts
+await corsair.eodhd.api.calendars.getEarningsTrends({ symbols: 'AAPL.US,MSFT.US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbols` | `string` | Yes | Comma-separated list of stock symbols to retrieve trends data for (e.g., 'AAPL.US,MSFT.US'). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | Response type, here 'Trends'. |
+| `description` | `string \| null` | No | Description of the response data. |
+| `symbols` | `string \| null` | No | Symbols for which data is returned. |
+| `trends` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="trends full type">
+
+```text
+{
+  code?: string | null,
+  date?: string | null,
+  period?: string | null,
+  growth?: string | null,
+  earningsEstimateAvg?: string | null,
+  earningsEstimateLow?: string | null,
+  earningsEstimateHigh?: string | null,
+  earningsEstimateYearAgoEps?: string | null,
+  earningsEstimateNumberOfAnalysts?: string | null,
+  earningsEstimateGrowth?: string | null,
+  revenueEstimateAvg?: string | null,
+  revenueEstimateLow?: string | null,
+  revenueEstimateHigh?: string | null,
+  revenueEstimateYearAgoEps?: string | null,
+  revenueEstimateNumberOfAnalysts?: string | null,
+  revenueEstimateGrowth?: string | null,
+  epsTrendCurrent?: string | null,
+  epsTrend7daysAgo?: string | null,
+  epsTrend30daysAgo?: string | null,
+  epsTrend60daysAgo?: string | null,
+  epsTrend90daysAgo?: string | null,
+  epsRevisionsUpLast7days?: string | null,
+  epsRevisionsUpLast30days?: string | null,
+  epsRevisionsDownLast7days?: string | null,
+  epsRevisionsDownLast30days?: string | null
+}[][] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUpcomingDividends
+
+`calendars.getUpcomingDividends`
+
+Retrieve upcoming dividends calendar.
+
+**Risk:** `read`
+
+```ts
+await corsair.eodhd.api.calendars.getUpcomingDividends({ filterSymbol: 'AAPL.US', pageLimit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filterDateEq` | `string` | No | Exact date in 'YYYY-MM-DD' format. Required if `filter[symbol]` is not present. |
+| `filterDateFrom` | `string` | No | Start date in 'YYYY-MM-DD' format. |
+| `filterDateTo` | `string` | No | End date in 'YYYY-MM-DD' format. |
+| `filterSymbol` | `string` | No | Ticker symbol (e.g., 'AAPL.US'). When provided, `filter[date_eq]` may be omitted. |
+| `pageLimit` | `number` | No | Number of records per page (1-10000). |
+| `pageOffset` | `number` | No | Pagination offset (0-1000000). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | Pagination and request metadata. |
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | JSON:API pagination links. |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  date?: string | null,
+  symbol?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUpcomingEarnings
+
+`calendars.getUpcomingEarnings`
+
+Retrieve upcoming earnings data.
+
+**Risk:** `read`
+
+```ts
+await corsair.eodhd.api.calendars.getUpcomingEarnings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Start date for earnings data, in 'YYYY-MM-DD' format. Defaults to today if not provided. |
+| `to` | `string` | No | End date for earnings data, in 'YYYY-MM-DD' format. Defaults to 7 days from today if not provided. |
+| `symbols` | `string` | No | Specific symbols to retrieve earnings data for, separated by commas (e.g., 'AAPL.US,MSFT.US'). Overrides the 'from' and 'to' parameters if used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | Type of data, e.g., 'Earnings'. |
+| `description` | `string \| null` | No | Description of the data, e.g., 'Historical and upcoming Earnings'. |
+| `from` | `string \| null` | No | Start date for the earnings data. |
+| `to` | `string \| null` | No | End date for the earnings data. |
+| `earnings` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="earnings full type">
+
+```text
+{
+  code?: string | null,
+  report_date?: string | null,
+  date?: string | null,
+  before_after_market?: string | null,
+  currency?: string | null,
+  actual?: number | null,
+  estimate?: number | null,
+  difference?: number | null,
+  percent?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUpcomingIPOs
+
+`calendars.getUpcomingIPOs`
+
+Retrieve upcoming IPO data.
+
+**Risk:** `read`
+
+```ts
+await corsair.eodhd.api.calendars.getUpcomingIPOs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Start date for IPO data in 'YYYY-MM-DD' format. Defaults to today if not provided. |
+| `to` | `string` | No | End date for IPO data in 'YYYY-MM-DD' format. Defaults to 7 days from today if not provided. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | Response type, here 'IPOs'. |
+| `description` | `string \| null` | No | Description of the response data. |
+| `from` | `string \| null` | No | The start date for the IPO data. |
+| `to` | `string \| null` | No | The end date for the IPO data. |
+| `ipos` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ipos full type">
+
+```text
+{
+  code?: string | null,
+  name?: string | null,
+  exchange?: string | null,
+  currency?: string | null,
+  start_date?: string | null,
+  filing_date?: string | null,
+  amended_date?: string | null,
+  price_from?: number | null,
+  price_to?: number | null,
+  offer_price?: number | null,
+  shares?: number | null,
+  deal_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUpcomingSplits
+
+`calendars.getUpcomingSplits`
+
+Retrieve upcoming and historical stock splits.
+
+**Risk:** `read`
+
+```ts
+await corsair.eodhd.api.calendars.getUpcomingSplits({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Start date for split data in 'YYYY-MM-DD' format. Defaults to today if not provided. |
+| `to` | `string` | No | End date for split data in 'YYYY-MM-DD' format. Defaults to 7 days from today if not provided. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | Response type, here 'Splits'. |
+| `description` | `string \| null` | No | Description of the response data. |
+| `from` | `string \| null` | No | The start date for the split data. |
+| `to` | `string \| null` | No | The end date for the split data. |
+| `splits` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="splits full type">
+
+```text
+{
+  code?: string | null,
+  split_date?: string | null,
+  optionable?: string | null,
+  old_shares?: number | null,
+  new_shares?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

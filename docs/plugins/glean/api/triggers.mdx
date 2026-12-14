@@ -1,0 +1,239 @@
+---
+title: "Glean API: Triggers"
+sidebarTitle: "Triggers"
+description: "Glean API reference for Triggers: 4 `glean.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Glean API reference](/plugins/glean/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`triggers.delete`
+
+Delete a trigger. for the connected Glean workspace. This operation uses the Glean Platform beta API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glean.api.triggers.delete({ trigger_id: 'trigger_test_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trigger_id` | `string` | Yes | ID of the trigger to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number` | Yes | — |
+| `success` | `true` | Yes | Glean accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`triggers.get`
+
+Retrieve a trigger owned by the authenticated caller. This operation uses the Glean Platform beta API.
+
+**Risk:** `read`
+
+```ts
+await corsair.glean.api.triggers.get({ trigger_id: 'trigger_test_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trigger_id` | `string` | Yes | ID of the trigger to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trigger` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | Platform-generated request ID for support correlation. |
+
+<AccordionGroup>
+<Accordion title="trigger full type">
+
+```text
+{
+  trigger_id?: string | null,
+  preset_id?: string | null,
+  description?: string | null,
+  status?: string | null,
+  inputs?: {
+  } | null,
+  delivery?: {
+    webhook_url?: string | null,
+    auth?: {
+      type?: string | null
+    } | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`triggers.list`
+
+List triggers owned by the authenticated caller. This operation uses the Glean Platform beta API.
+
+**Risk:** `read`
+
+```ts
+await corsair.glean.api.triggers.list({ page_size: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Maximum number of triggers to return. |
+| `cursor` | `string` | No | Opaque pagination cursor from a previous response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | Triggers owned by the caller. |
+| `has_more` | `boolean \| null` | No | Whether additional results are available. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page, or null when no more results are available. |
+| `request_id` | `string \| null` | No | Platform-generated request ID for support correlation. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  trigger_id?: string | null,
+  preset_id?: string | null,
+  description?: string | null,
+  status?: string | null,
+  inputs?: {
+  } | null,
+  delivery?: {
+    webhook_url?: string | null,
+    auth?: {
+      type?: string | null
+    } | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`triggers.update`
+
+Update a trigger. for the connected Glean workspace. This operation uses the Glean Platform beta API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glean.api.triggers.update({
+	inputs: { repository: 'acme/payments-api' },
+	delivery: { webhook_url: 'https://example.com/webhook' },
+	trigger_id: 'trigger_test_123',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trigger_id` | `string` | Yes | ID of the trigger to update. |
+| `status` | `ENABLED \| DISABLED` | No | Current trigger lifecycle state. |
+| `description` | `string` | No | Optional note describing this trigger. |
+| `inputs` | `object` | No | Values for the preset's inputs. |
+| `delivery` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="inputs full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="delivery full type">
+
+```text
+{
+  webhook_url: string,
+  auth?: {
+    type: BEARER
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trigger` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | Platform-generated request ID for support correlation. |
+
+<AccordionGroup>
+<Accordion title="trigger full type">
+
+```text
+{
+  trigger_id?: string | null,
+  preset_id?: string | null,
+  description?: string | null,
+  status?: string | null,
+  inputs?: {
+  } | null,
+  delivery?: {
+    webhook_url?: string | null,
+    auth?: {
+      type?: string | null
+    } | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

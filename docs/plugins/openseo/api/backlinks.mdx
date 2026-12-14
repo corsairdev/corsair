@@ -1,0 +1,179 @@
+---
+title: "OpenSEO API: Backlinks"
+sidebarTitle: "Backlinks"
+description: "OpenSEO API reference for Backlinks: 2 `openseo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [OpenSEO API reference](/plugins/openseo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`backlinks.list`
+
+List a domain's or page's individual backlinks with anchors and authority, paginated
+
+**Risk:** `read`
+
+```ts
+await corsair.openseo.api.backlinks.list({
+	projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31',
+	target: 'bluebottlecoffee.com',
+	pageSize: 50,
+	sortField: 'rank',
+	sortOrder: 'desc',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Required. The OpenSEO project ID to scope this call to. Get one from list_projects. |
+| `target` | `string` | Yes | Domain or URL to analyze (e.g. 'example.com' or 'https://example.com/blog'). |
+| `scope` | `exact_url \| subfolder \| domain \| subdomains \| page` | No | Research scope: 'domain' (hostname without subdomains), 'subdomains' (hostname plus all subdomains), 'subfolder' (path and its children), or 'exact_url' (one page). Defaults to 'subdomains' for root inputs and 'subfolder' when the input has a path. 'page' is a deprecated alias of 'exact_url'. Subfolder counts are computed from filtered backlink totals; rank, trends, and the referring-domains breakdown are unavailable for subfolders. |
+| `page` | `number` | No | 1-indexed results page. Defaults to 1. |
+| `pageSize` | `number` | No | Rows per page. Allowed values: 50, 100, or 200. |
+| `sortField` | `rank \| domainRank \| spamScore \| firstSeen` | No | Backlink row sort field. |
+| `sortOrder` | `asc \| desc` | No | Sort direction. |
+| `filters` | `object` | No | Backlink row filters: include/exclude source URL terms, authority/spam ranges, dofollow/nofollow, lost/broken visibility, or exact domainFrom. |
+| `mode` | `one_per_domain \| as_is` | No | DataForSEO backlink grouping: one_per_domain returns each referring domain's strongest link; as_is returns individual backlink rows. |
+| `hideSpam` | `boolean` | No | Hide backlinks with Spam scores of 40 or higher. Defaults to true. Unknown scores remain visible. This is a heuristic, not a judgment about a link. Set false to inspect all matching links. True leaves six user filter conditions (two for subfolders); false allows eight (four for subfolders). Each include/exclude term and numeric bound counts separately. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  include?: string,
+  exclude?: string,
+  minDomainRank?: number | string,
+  maxDomainRank?: number | string,
+  minLinkAuthority?: number | string,
+  maxLinkAuthority?: number | string,
+  minSpamScore?: number | string,
+  maxSpamScore?: number | string,
+  linkType?: dofollow | nofollow,
+  hideLost?: boolean,
+  hideBroken?: boolean,
+  domainFrom?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string \| null` | No | — |
+| `scope` | `string \| null` | No | — |
+| `backlinks` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="backlinks full type">
+
+```text
+{
+  rows?: {
+  }[] | null,
+  totalCount?: number | null | null,
+  hasMore?: boolean | null,
+  page?: number | null,
+  pageSize?: number | null,
+  fetchedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## overview
+
+`backlinks.overview`
+
+Summarize a domain's or page's backlinks, referring domains and authority
+
+**Risk:** `read`
+
+```ts
+await corsair.openseo.api.backlinks.overview({ projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31', target: 'bluebottlecoffee.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Required. The OpenSEO project ID to scope this call to. Get one from list_projects. |
+| `target` | `string` | Yes | Domain or URL to analyze (e.g. 'example.com' or 'https://example.com/blog'). |
+| `scope` | `exact_url \| subfolder \| domain \| subdomains \| page` | No | Research scope: 'domain' (hostname without subdomains), 'subdomains' (hostname plus all subdomains), 'subfolder' (path and its children), or 'exact_url' (one page). Defaults to 'subdomains' for root inputs and 'subfolder' when the input has a path. 'page' is a deprecated alias of 'exact_url'. Subfolder counts are computed from filtered backlink totals; rank, trends, and the referring-domains breakdown are unavailable for subfolders. |
+| `hideSpam` | `boolean` | No | Filter out spammy referring domains. Defaults to true. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string \| null` | No | — |
+| `scope` | `string \| null` | No | — |
+| `scopeNote` | `string \| null` | No | — |
+| `overview` | `object \| null` | No | — |
+| `referringDomains` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="overview full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="referringDomains full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

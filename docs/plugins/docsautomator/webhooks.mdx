@@ -1,0 +1,119 @@
+---
+title: "DocsAutomator webhooks"
+sidebarTitle: "Webhooks"
+description: "DocsAutomator incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The DocsAutomator plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/docsautomator/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `events`
+  - `notification` (`events.notification`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Events
+
+### Notification
+
+`events.notification`
+
+A document or signing session changed in DocsAutomator. Webhook parameters include recognized record and row identifiers for correlation.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `document.created \| document.approval_rejected \| esign.session_created \| esign.session_completed \| esign.session_expired \| esign.session_declined \| esign.email_sent \| esign.email_failed \| esign.signer_signed \| esign.approval_requested \| esign.approval_approved \| esign.approval_rejected` | Yes | — |
+| `documentName` | `string` | No | — |
+| `pdfUrl` | `string \| null` | No | — |
+| `googleDocUrl` | `string \| null` | No | — |
+| `signedPdfUrl` | `string \| null` | No | — |
+| `status` | `string` | No | — |
+| `sessionId` | `string` | No | — |
+| `logId` | `string` | No | — |
+| `webhookParams` | `object` | Yes | — |
+| `additionalParams` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhookParams full type">
+
+```text
+{
+  recId: string,
+  pageId: string,
+  taskId: string,
+  recordId: string,
+  rowNumber: number
+}
+```
+</Accordion>
+
+<Accordion title="additionalParams full type">
+
+```text
+{
+  recId: string,
+  pageId: string,
+  taskId: string,
+  recordId: string,
+  rowNumber: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+docsautomator({
+    webhookHooks: {
+        events: {
+            notification: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

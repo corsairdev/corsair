@@ -1,0 +1,895 @@
+---
+title: "Gitea API: Releases"
+sidebarTitle: "Releases"
+description: "Gitea API reference for Releases: 13 `gitea.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gitea API reference](/plugins/gitea/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assets.create
+
+`releases.assets.create`
+
+Create a release attachment
+
+**Risk:** `write`
+
+```ts
+await corsair.gitea.api.releases.assets.create({
+	owner: 'ada',
+	repo: 'website',
+	id: 12,
+	attachment: { base64: 'iVBORw0KGgo=', filename: 'screenshot.png', contentType: 'image/png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `id` | `number` | Yes | id of the release |
+| `name` | `string` | No | name of the attachment |
+| `attachment` | `string \| object \| custom` | No | attachment to upload |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `browser_download_url` | `string \| null` | No | DownloadURL is the URL to download the attachment |
+| `created_at` | `string \| null` | No | Created is the time when the attachment was uploaded |
+| `download_count` | `number \| null` | No | DownloadCount is the number of times the attachment has been downloaded |
+| `id` | `number \| null` | No | ID is the unique identifier for the attachment |
+| `name` | `string \| null` | No | Name is the filename of the attachment |
+| `size` | `number \| null` | No | Size is the file size in bytes |
+| `uuid` | `string \| null` | No | UUID is the unique identifier for the attachment file |
+
+
+
+---
+
+## assets.delete
+
+`releases.assets.delete`
+
+Delete a release attachment
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gitea.api.releases.assets.delete({
+	owner: 'ada',
+	repo: 'website',
+	id: 12,
+	attachment_id: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `id` | `number` | Yes | id of the release |
+| `attachment_id` | `number` | Yes | id of the attachment to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Gitea accepted the call; it answered with no body. |
+
+
+
+---
+
+## assets.get
+
+`releases.assets.get`
+
+Get a release attachment
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.releases.assets.get({
+	owner: 'ada',
+	repo: 'website',
+	id: 12,
+	attachment_id: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `id` | `number` | Yes | id of the release |
+| `attachment_id` | `number` | Yes | id of the attachment to get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `browser_download_url` | `string \| null` | No | DownloadURL is the URL to download the attachment |
+| `created_at` | `string \| null` | No | Created is the time when the attachment was uploaded |
+| `download_count` | `number \| null` | No | DownloadCount is the number of times the attachment has been downloaded |
+| `id` | `number \| null` | No | ID is the unique identifier for the attachment |
+| `name` | `string \| null` | No | Name is the filename of the attachment |
+| `size` | `number \| null` | No | Size is the file size in bytes |
+| `uuid` | `string \| null` | No | UUID is the unique identifier for the attachment file |
+
+
+
+---
+
+## assets.list
+
+`releases.assets.list`
+
+List release's attachments
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.releases.assets.list({ owner: 'ada', repo: 'website', id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `id` | `number` | Yes | id of the release |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  browser_download_url?: string | null,
+  created_at?: string | null,
+  download_count?: number | null,
+  id?: number | null,
+  name?: string | null,
+  size?: number | null,
+  uuid?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## assets.update
+
+`releases.assets.update`
+
+Edit a release attachment
+
+**Risk:** `write`
+
+```ts
+await corsair.gitea.api.releases.assets.update({
+	owner: 'ada',
+	repo: 'website',
+	id: 12,
+	attachment_id: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `id` | `number` | Yes | id of the release |
+| `attachment_id` | `number` | Yes | id of the attachment to edit |
+| `name` | `string` | No | Name is the new filename for the attachment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `browser_download_url` | `string \| null` | No | DownloadURL is the URL to download the attachment |
+| `created_at` | `string \| null` | No | Created is the time when the attachment was uploaded |
+| `download_count` | `number \| null` | No | DownloadCount is the number of times the attachment has been downloaded |
+| `id` | `number \| null` | No | ID is the unique identifier for the attachment |
+| `name` | `string \| null` | No | Name is the filename of the attachment |
+| `size` | `number \| null` | No | Size is the file size in bytes |
+| `uuid` | `string \| null` | No | UUID is the unique identifier for the attachment file |
+
+
+
+---
+
+## create
+
+`releases.create`
+
+Create a release for a tag, creating the tag on the target commit when it does not exist yet; a tag that already has a release answers 409
+
+**Risk:** `write`
+
+```ts
+await corsair.gitea.api.releases.create({
+	owner: 'ada',
+	repo: 'website',
+	tag_name: 'v1.0.0',
+	name: 'v1.0.0',
+	target_commitish: 'main',
+	body: 'First release',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `body` | `string` | No | The release notes or description |
+| `draft` | `boolean` | No | Whether to create the release as a draft |
+| `name` | `string` | No | The display title of the release |
+| `prerelease` | `boolean` | No | Whether to mark the release as a prerelease |
+| `tag_message` | `string` | No | The message for the git tag |
+| `tag_name` | `string` | Yes | — |
+| `target_commitish` | `string` | No | The target commitish for the release |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assets` | `object[] \| null` | No | The files attached to the release |
+| `author` | `object \| null` | No | User represents a user |
+| `body` | `string \| null` | No | The release notes or description |
+| `created_at` | `string \| null` | No | — |
+| `draft` | `boolean \| null` | No | Whether the release is a draft |
+| `html_url` | `string \| null` | No | The HTML URL to view the release |
+| `id` | `number \| null` | No | The unique identifier of the release |
+| `name` | `string \| null` | No | The display title of the release |
+| `prerelease` | `boolean \| null` | No | Whether the release is a prerelease |
+| `published_at` | `string \| null` | No | — |
+| `tag_name` | `string \| null` | No | The name of the git tag associated with the release |
+| `tarball_url` | `string \| null` | No | The URL to download the tarball archive |
+| `target_commitish` | `string \| null` | No | The target commitish for the release |
+| `upload_url` | `string \| null` | No | The URL template for uploading release assets |
+| `url` | `string \| null` | No | The API URL of the release |
+| `zipball_url` | `string \| null` | No | The URL to download the zip archive |
+
+<AccordionGroup>
+<Accordion title="assets full type">
+
+```text
+{
+  browser_download_url?: string | null,
+  created_at?: string | null,
+  download_count?: number | null,
+  id?: number | null,
+  name?: string | null,
+  size?: number | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="author full type">
+
+```text
+{
+  active?: boolean | null,
+  avatar_url?: string | null,
+  created?: string | null,
+  description?: string | null,
+  email?: string | null,
+  followers_count?: number | null,
+  following_count?: number | null,
+  full_name?: string | null,
+  html_url?: string | null,
+  id?: number | null,
+  is_admin?: boolean | null,
+  language?: string | null,
+  last_login?: string | null,
+  location?: string | null,
+  login?: string | null,
+  login_name?: string | null,
+  prohibit_login?: boolean | null,
+  restricted?: boolean | null,
+  source_id?: number | null,
+  starred_repos_count?: number | null,
+  type?: string | null,
+  visibility?: string | null,
+  website?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`releases.delete`
+
+Delete a release
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gitea.api.releases.delete({ owner: 'ada', repo: 'website', id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `id` | `number` | Yes | id of the release to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Gitea accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteByTag
+
+`releases.deleteByTag`
+
+Delete a release by tag name
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gitea.api.releases.deleteByTag({ owner: 'ada', repo: 'website', tag: 'v1.0.0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `tag` | `string` | Yes | tag name of the release to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Gitea accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`releases.get`
+
+Get a release
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.releases.get({ owner: 'ada', repo: 'website', id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `id` | `number` | Yes | id of the release to get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assets` | `object[] \| null` | No | The files attached to the release |
+| `author` | `object \| null` | No | User represents a user |
+| `body` | `string \| null` | No | The release notes or description |
+| `created_at` | `string \| null` | No | — |
+| `draft` | `boolean \| null` | No | Whether the release is a draft |
+| `html_url` | `string \| null` | No | The HTML URL to view the release |
+| `id` | `number \| null` | No | The unique identifier of the release |
+| `name` | `string \| null` | No | The display title of the release |
+| `prerelease` | `boolean \| null` | No | Whether the release is a prerelease |
+| `published_at` | `string \| null` | No | — |
+| `tag_name` | `string \| null` | No | The name of the git tag associated with the release |
+| `tarball_url` | `string \| null` | No | The URL to download the tarball archive |
+| `target_commitish` | `string \| null` | No | The target commitish for the release |
+| `upload_url` | `string \| null` | No | The URL template for uploading release assets |
+| `url` | `string \| null` | No | The API URL of the release |
+| `zipball_url` | `string \| null` | No | The URL to download the zip archive |
+
+<AccordionGroup>
+<Accordion title="assets full type">
+
+```text
+{
+  browser_download_url?: string | null,
+  created_at?: string | null,
+  download_count?: number | null,
+  id?: number | null,
+  name?: string | null,
+  size?: number | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="author full type">
+
+```text
+{
+  active?: boolean | null,
+  avatar_url?: string | null,
+  created?: string | null,
+  description?: string | null,
+  email?: string | null,
+  followers_count?: number | null,
+  following_count?: number | null,
+  full_name?: string | null,
+  html_url?: string | null,
+  id?: number | null,
+  is_admin?: boolean | null,
+  language?: string | null,
+  last_login?: string | null,
+  location?: string | null,
+  login?: string | null,
+  login_name?: string | null,
+  prohibit_login?: boolean | null,
+  restricted?: boolean | null,
+  source_id?: number | null,
+  starred_repos_count?: number | null,
+  type?: string | null,
+  visibility?: string | null,
+  website?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByTag
+
+`releases.getByTag`
+
+Get a release by tag name
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.releases.getByTag({ owner: 'ada', repo: 'website', tag: 'v1.0.0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `tag` | `string` | Yes | tag name of the release to get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assets` | `object[] \| null` | No | The files attached to the release |
+| `author` | `object \| null` | No | User represents a user |
+| `body` | `string \| null` | No | The release notes or description |
+| `created_at` | `string \| null` | No | — |
+| `draft` | `boolean \| null` | No | Whether the release is a draft |
+| `html_url` | `string \| null` | No | The HTML URL to view the release |
+| `id` | `number \| null` | No | The unique identifier of the release |
+| `name` | `string \| null` | No | The display title of the release |
+| `prerelease` | `boolean \| null` | No | Whether the release is a prerelease |
+| `published_at` | `string \| null` | No | — |
+| `tag_name` | `string \| null` | No | The name of the git tag associated with the release |
+| `tarball_url` | `string \| null` | No | The URL to download the tarball archive |
+| `target_commitish` | `string \| null` | No | The target commitish for the release |
+| `upload_url` | `string \| null` | No | The URL template for uploading release assets |
+| `url` | `string \| null` | No | The API URL of the release |
+| `zipball_url` | `string \| null` | No | The URL to download the zip archive |
+
+<AccordionGroup>
+<Accordion title="assets full type">
+
+```text
+{
+  browser_download_url?: string | null,
+  created_at?: string | null,
+  download_count?: number | null,
+  id?: number | null,
+  name?: string | null,
+  size?: number | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="author full type">
+
+```text
+{
+  active?: boolean | null,
+  avatar_url?: string | null,
+  created?: string | null,
+  description?: string | null,
+  email?: string | null,
+  followers_count?: number | null,
+  following_count?: number | null,
+  full_name?: string | null,
+  html_url?: string | null,
+  id?: number | null,
+  is_admin?: boolean | null,
+  language?: string | null,
+  last_login?: string | null,
+  location?: string | null,
+  login?: string | null,
+  login_name?: string | null,
+  prohibit_login?: boolean | null,
+  restricted?: boolean | null,
+  source_id?: number | null,
+  starred_repos_count?: number | null,
+  type?: string | null,
+  visibility?: string | null,
+  website?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLatest
+
+`releases.getLatest`
+
+Gets the most recent non-prerelease, non-draft release of a repository, sorted by created_at
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.releases.getLatest({ owner: 'ada', repo: 'website' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assets` | `object[] \| null` | No | The files attached to the release |
+| `author` | `object \| null` | No | User represents a user |
+| `body` | `string \| null` | No | The release notes or description |
+| `created_at` | `string \| null` | No | — |
+| `draft` | `boolean \| null` | No | Whether the release is a draft |
+| `html_url` | `string \| null` | No | The HTML URL to view the release |
+| `id` | `number \| null` | No | The unique identifier of the release |
+| `name` | `string \| null` | No | The display title of the release |
+| `prerelease` | `boolean \| null` | No | Whether the release is a prerelease |
+| `published_at` | `string \| null` | No | — |
+| `tag_name` | `string \| null` | No | The name of the git tag associated with the release |
+| `tarball_url` | `string \| null` | No | The URL to download the tarball archive |
+| `target_commitish` | `string \| null` | No | The target commitish for the release |
+| `upload_url` | `string \| null` | No | The URL template for uploading release assets |
+| `url` | `string \| null` | No | The API URL of the release |
+| `zipball_url` | `string \| null` | No | The URL to download the zip archive |
+
+<AccordionGroup>
+<Accordion title="assets full type">
+
+```text
+{
+  browser_download_url?: string | null,
+  created_at?: string | null,
+  download_count?: number | null,
+  id?: number | null,
+  name?: string | null,
+  size?: number | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="author full type">
+
+```text
+{
+  active?: boolean | null,
+  avatar_url?: string | null,
+  created?: string | null,
+  description?: string | null,
+  email?: string | null,
+  followers_count?: number | null,
+  following_count?: number | null,
+  full_name?: string | null,
+  html_url?: string | null,
+  id?: number | null,
+  is_admin?: boolean | null,
+  language?: string | null,
+  last_login?: string | null,
+  location?: string | null,
+  login?: string | null,
+  login_name?: string | null,
+  prohibit_login?: boolean | null,
+  restricted?: boolean | null,
+  source_id?: number | null,
+  starred_repos_count?: number | null,
+  type?: string | null,
+  visibility?: string | null,
+  website?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`releases.list`
+
+List a repository's releases with their assets, filterable by draft and prerelease, one page at a time
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.releases.list({ owner: 'ada', repo: 'website' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `draft` | `boolean` | No | filter (exclude / include) drafts, if you don't have repo write access none will show |
+| `pre-release` | `boolean` | No | filter (exclude / include) pre-releases |
+| `tag_filter` | `string` | No | filter releases by tag. supports "*" as a wildcard (for example: v1*, *beta, *rc*). |
+| `page` | `number` | No | page number of results to return (1-based) |
+| `limit` | `number` | No | page size of results |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set while a page has entries (a short page does not prove the end, since Gitea may cap pages below the limit asked), null once a page comes back empty. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  assets?: {
+    browser_download_url?: string | null,
+    created_at?: string | null,
+    download_count?: number | null,
+    id?: number | null,
+    name?: string | null,
+    size?: number | null,
+    uuid?: string | null
+  }[] | null,
+  author?: {
+    active?: boolean | null,
+    avatar_url?: string | null,
+    created?: string | null,
+    description?: string | null,
+    email?: string | null,
+    followers_count?: number | null,
+    following_count?: number | null,
+    full_name?: string | null,
+    html_url?: string | null,
+    id?: number | null,
+    is_admin?: boolean | null,
+    language?: string | null,
+    last_login?: string | null,
+    location?: string | null,
+    login?: string | null,
+    login_name?: string | null,
+    prohibit_login?: boolean | null,
+    restricted?: boolean | null,
+    source_id?: number | null,
+    starred_repos_count?: number | null,
+    type?: string | null,
+    visibility?: string | null,
+    website?: string | null
+  } | null,
+  body?: string | null,
+  created_at?: string | null,
+  draft?: boolean | null,
+  html_url?: string | null,
+  id?: number | null,
+  name?: string | null,
+  prerelease?: boolean | null,
+  published_at?: string | null,
+  tag_name?: string | null,
+  tarball_url?: string | null,
+  target_commitish?: string | null,
+  upload_url?: string | null,
+  url?: string | null,
+  zipball_url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`releases.update`
+
+Update a release
+
+**Risk:** `write`
+
+```ts
+await corsair.gitea.api.releases.update({ owner: 'ada', repo: 'website', id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `id` | `number` | Yes | id of the release to edit |
+| `body` | `string` | No | The new release notes or description |
+| `draft` | `boolean` | No | Whether to change the draft status |
+| `name` | `string` | No | The new display title of the release |
+| `prerelease` | `boolean` | No | Whether to change the prerelease status |
+| `tag_name` | `string` | No | The new name of the git tag |
+| `target_commitish` | `string` | No | The new target commitish for the release |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assets` | `object[] \| null` | No | The files attached to the release |
+| `author` | `object \| null` | No | User represents a user |
+| `body` | `string \| null` | No | The release notes or description |
+| `created_at` | `string \| null` | No | — |
+| `draft` | `boolean \| null` | No | Whether the release is a draft |
+| `html_url` | `string \| null` | No | The HTML URL to view the release |
+| `id` | `number \| null` | No | The unique identifier of the release |
+| `name` | `string \| null` | No | The display title of the release |
+| `prerelease` | `boolean \| null` | No | Whether the release is a prerelease |
+| `published_at` | `string \| null` | No | — |
+| `tag_name` | `string \| null` | No | The name of the git tag associated with the release |
+| `tarball_url` | `string \| null` | No | The URL to download the tarball archive |
+| `target_commitish` | `string \| null` | No | The target commitish for the release |
+| `upload_url` | `string \| null` | No | The URL template for uploading release assets |
+| `url` | `string \| null` | No | The API URL of the release |
+| `zipball_url` | `string \| null` | No | The URL to download the zip archive |
+
+<AccordionGroup>
+<Accordion title="assets full type">
+
+```text
+{
+  browser_download_url?: string | null,
+  created_at?: string | null,
+  download_count?: number | null,
+  id?: number | null,
+  name?: string | null,
+  size?: number | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="author full type">
+
+```text
+{
+  active?: boolean | null,
+  avatar_url?: string | null,
+  created?: string | null,
+  description?: string | null,
+  email?: string | null,
+  followers_count?: number | null,
+  following_count?: number | null,
+  full_name?: string | null,
+  html_url?: string | null,
+  id?: number | null,
+  is_admin?: boolean | null,
+  language?: string | null,
+  last_login?: string | null,
+  location?: string | null,
+  login?: string | null,
+  login_name?: string | null,
+  prohibit_login?: boolean | null,
+  restricted?: boolean | null,
+  source_id?: number | null,
+  starred_repos_count?: number | null,
+  type?: string | null,
+  visibility?: string | null,
+  website?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

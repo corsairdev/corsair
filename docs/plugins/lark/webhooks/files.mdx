@@ -1,0 +1,971 @@
+---
+title: "Lark webhooks: Files"
+sidebarTitle: "Files"
+description: "Lark webhooks for Files: 12 events with payload and response types."
+---
+
+<Info>
+Part of the [Lark webhooks reference](/plugins/lark/webhooks), which has the map of every event and the HTTP handler setup. **New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Base Field Changed
+
+`files.baseFieldChanged`
+
+Base app field changed (`drive.file.bitable_field_changed_v1`). This event is triggered when a subscribed Base app field changes. To understand the configuration process and usage scenarios for event subscriptions, refer to Event Overview. Needs one of these scopes: `bitable:app`, `drive:drive`. Checked against the app's Verification Token (`header.token`), which is left out of the payload. With an Encrypt Key set, Lark encrypts every delivery and it arrives as `events.encrypted` instead. An event that names users (`user_id_list`, `subscriber_id_list`) reaches only the tenant whose signed-in user it names (the `open_id` stored at `oauth_2` sign-in), with those lists cut to that user; one that names no tenant's user is acknowledged and dropped.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema` | `2.0` | Yes | — |
+| `header` | `object` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="header full type">
+
+```text
+{
+  event_id: string,
+  event_type: string,
+  create_time?: string | null,
+  app_id?: string | null,
+  tenant_key?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  file_type?: string | null,
+  file_token?: string | null,
+  table_id?: string | null,
+  operator_id?: {
+    union_id?: string | null,
+    user_id?: string | null,
+    open_id?: string | null
+  } | null,
+  action_list?: {
+    action?: string | null,
+    field_id?: string | null,
+    before_value?: {
+      id?: string | null,
+      name?: string | null,
+      type?: number | null,
+      description?: string | null,
+      property?: {
+        formatter?: string | null,
+        date_formatter?: string | null,
+        auto_fill?: boolean | null,
+        multiple?: boolean | null,
+        table_id?: string | null,
+        table_name?: string | null,
+        back_field_name?: string | null,
+        input_type?: string | null,
+        back_field_id?: string | null,
+        auto_serial?: {
+          type?: string | null,
+          options?: {
+            type?: string | null,
+            value?: string | null
+          }[] | null
+        } | null,
+        options?: {
+          name?: string | null,
+          id?: string | null,
+          color?: number | null
+        }[] | null,
+        formula_expression?: string | null
+      } | null
+    } | null,
+    after_value?: {
+      id?: string | null,
+      name?: string | null,
+      type?: number | null,
+      description?: string | null,
+      property?: {
+        formatter?: string | null,
+        date_formatter?: string | null,
+        auto_fill?: boolean | null,
+        multiple?: boolean | null,
+        table_id?: string | null,
+        table_name?: string | null,
+        back_field_name?: string | null,
+        input_type?: string | null,
+        back_field_id?: string | null,
+        auto_serial?: {
+          type?: string | null,
+          options?: {
+            type?: string | null,
+            value?: string | null
+          }[] | null
+        } | null,
+        options?: {
+          name?: string | null,
+          id?: string | null,
+          color?: number | null
+        }[] | null,
+        formula_expression?: string | null
+      } | null
+    } | null
+  }[] | null,
+  revision?: number | null,
+  subscriber_id_list?: {
+    union_id?: string | null,
+    user_id?: string | null,
+    open_id?: string | null
+  }[] | null,
+  update_time?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+lark({
+    webhookHooks: {
+        files: {
+            baseFieldChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Base Record Changed
+
+`files.baseRecordChanged`
+
+Base app record changed (`drive.file.bitable_record_changed_v1`). Base record change event. This event is triggered when a subscribed multi-dimensional table record changes. To understand the configuration process and usage scenarios for event subscriptions, refer to Event Overview. Needs one of these scopes: `bitable:app`, `drive:drive`. Checked against the app's Verification Token (`header.token`), which is left out of the payload. With an Encrypt Key set, Lark encrypts every delivery and it arrives as `events.encrypted` instead. An event that names users (`user_id_list`, `subscriber_id_list`) reaches only the tenant whose signed-in user it names (the `open_id` stored at `oauth_2` sign-in), with those lists cut to that user; one that names no tenant's user is acknowledged and dropped.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema` | `2.0` | Yes | — |
+| `header` | `object` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="header full type">
+
+```text
+{
+  event_id: string,
+  event_type: string,
+  create_time?: string | null,
+  app_id?: string | null,
+  tenant_key?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  file_type?: string | null,
+  file_token?: string | null,
+  table_id?: string | null,
+  revision?: number | null,
+  operator_id?: {
+    union_id?: string | null,
+    user_id?: string | null,
+    open_id?: string | null
+  } | null,
+  action_list?: {
+    record_id?: string | null,
+    action?: string | null,
+    before_value?: {
+      field_id?: string | null,
+      field_value?: string | null,
+      field_identity_value?: {
+        users?: {
+          user_id?: {
+            union_id?: string | null,
+            user_id?: string | null,
+            open_id?: string | null
+          } | null,
+          name?: string | null,
+          en_name?: string | null,
+          avatar_url?: string | null
+        }[] | null
+      } | null
+    }[] | null,
+    after_value?: {
+      field_id?: string | null,
+      field_value?: string | null,
+      field_identity_value?: {
+        users?: {
+          user_id?: {
+            union_id?: string | null,
+            user_id?: string | null,
+            open_id?: string | null
+          } | null,
+          name?: string | null,
+          en_name?: string | null,
+          avatar_url?: string | null
+        }[] | null
+      } | null
+    }[] | null
+  }[] | null,
+  subscriber_id_list?: {
+    union_id?: string | null,
+    user_id?: string | null,
+    open_id?: string | null
+  }[] | null,
+  update_time?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+lark({
+    webhookHooks: {
+        files: {
+            baseRecordChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Comment Added
+
+`files.commentAdded`
+
+Comment event (`drive.notice.comment_add_v1`). This event will be triggered when the user receives a comment or reply notification for a new document. Needs one of these scopes: `docs:document.comment:read`. Checked against the app's Verification Token (`header.token`), which is left out of the payload. With an Encrypt Key set, Lark encrypts every delivery and it arrives as `events.encrypted` instead. An event that names users (`user_id_list`, `subscriber_id_list`) reaches only the tenant whose signed-in user it names (the `open_id` stored at `oauth_2` sign-in), with those lists cut to that user; one that names no tenant's user is acknowledged and dropped.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema` | `2.0` | Yes | — |
+| `header` | `object` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="header full type">
+
+```text
+{
+  event_id: string,
+  event_type: string,
+  create_time?: string | null,
+  app_id?: string | null,
+  tenant_key?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  notice_meta?: {
+    file_type?: string | null,
+    file_token?: string | null,
+    from_user_id?: {
+      union_id?: string | null,
+      user_id?: string | null,
+      open_id?: string | null
+    } | null,
+    to_user_id?: {
+      union_id?: string | null,
+      user_id?: string | null,
+      open_id?: string | null
+    } | null,
+    notice_type?: string | null
+  } | null,
+  comment_id?: string | null,
+  reply_id?: string | null,
+  is_mentioned?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+lark({
+    webhookHooks: {
+        files: {
+            commentAdded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Created In Folder
+
+`files.createdInFolder`
+
+File created in folder (`drive.file.created_in_folder_v1`). This event will be triggered when a new file is created in the folder that the user has subscribed to. Needs one of these scopes: `space:document.event:read`. Checked against the app's Verification Token (`header.token`), which is left out of the payload. With an Encrypt Key set, Lark encrypts every delivery and it arrives as `events.encrypted` instead. An event that names users (`user_id_list`, `subscriber_id_list`) reaches only the tenant whose signed-in user it names (the `open_id` stored at `oauth_2` sign-in), with those lists cut to that user; one that names no tenant's user is acknowledged and dropped.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema` | `2.0` | Yes | — |
+| `header` | `object` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="header full type">
+
+```text
+{
+  event_id: string,
+  event_type: string,
+  create_time?: string | null,
+  app_id?: string | null,
+  tenant_key?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  file_type?: string | null,
+  file_token?: string | null,
+  folder_token?: string | null,
+  operator_id?: {
+    union_id?: string | null,
+    user_id?: string | null,
+    open_id?: string | null
+  } | null,
+  subscriber_ids?: {
+    union_id?: string | null,
+    user_id?: string | null,
+    open_id?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+lark({
+    webhookHooks: {
+        files: {
+            createdInFolder: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Deleted
+
+`files.deleted`
+
+File deleted completely (`drive.file.deleted_v1`). When a subscribed file is permanently deleted, this event is triggered. Needs one of these scopes: `drive:drive`, `docs:doc`, `sheets:spreadsheet`, `docs:event.document_deleted:read`. Checked against the app's Verification Token (`header.token`), which is left out of the payload. With an Encrypt Key set, Lark encrypts every delivery and it arrives as `events.encrypted` instead. An event that names users (`user_id_list`, `subscriber_id_list`) reaches only the tenant whose signed-in user it names (the `open_id` stored at `oauth_2` sign-in), with those lists cut to that user; one that names no tenant's user is acknowledged and dropped.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema` | `2.0` | Yes | — |
+| `header` | `object` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="header full type">
+
+```text
+{
+  event_id: string,
+  event_type: string,
+  create_time?: string | null,
+  app_id?: string | null,
+  tenant_key?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  file_type?: string | null,
+  file_token?: string | null,
+  operator_id?: {
+    union_id?: string | null,
+    user_id?: string | null,
+    open_id?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+lark({
+    webhookHooks: {
+        files: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Edited
+
+`files.edited`
+
+File edited (`drive.file.edit_v1`). This event is triggered when a file is edited, including base app record or field changes. Subscribing to this event allows for notifications when cloud documents are edited. Needs one of these scopes: `drive:drive`, `docs:doc`, `sheets:spreadsheet`, `docs:event.document_edited:read`. Checked against the app's Verification Token (`header.token`), which is left out of the payload. With an Encrypt Key set, Lark encrypts every delivery and it arrives as `events.encrypted` instead. An event that names users (`user_id_list`, `subscriber_id_list`) reaches only the tenant whose signed-in user it names (the `open_id` stored at `oauth_2` sign-in), with those lists cut to that user; one that names no tenant's user is acknowledged and dropped.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema` | `2.0` | Yes | — |
+| `header` | `object` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="header full type">
+
+```text
+{
+  event_id: string,
+  event_type: string,
+  create_time?: string | null,
+  app_id?: string | null,
+  tenant_key?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  file_type?: string | null,
+  file_token?: string | null,
+  operator_id_list?: {
+    union_id?: string | null,
+    user_id?: string | null,
+    open_id?: string | null
+  }[] | null,
+  subscriber_id_list?: {
+    union_id?: string | null,
+    user_id?: string | null,
+    open_id?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+lark({
+    webhookHooks: {
+        files: {
+            edited: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Permission Member Added
+
+`files.permissionMemberAdded`
+
+File collaborator added (`drive.file.permission_member_added_v1`). This event is triggered when a user or group is added as a collaborator to a file. Needs one of these scopes: `drive:drive`, `docs:doc`, `sheets:spreadsheet`, `docs:permission.member:retrieve`. Checked against the app's Verification Token (`header.token`), which is left out of the payload. With an Encrypt Key set, Lark encrypts every delivery and it arrives as `events.encrypted` instead. An event that names users (`user_id_list`, `subscriber_id_list`) reaches only the tenant whose signed-in user it names (the `open_id` stored at `oauth_2` sign-in), with those lists cut to that user; one that names no tenant's user is acknowledged and dropped.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema` | `2.0` | Yes | — |
+| `header` | `object` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="header full type">
+
+```text
+{
+  event_id: string,
+  event_type: string,
+  create_time?: string | null,
+  app_id?: string | null,
+  tenant_key?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  chat_list?: any[] | null,
+  file_type?: string | null,
+  file_token?: string | null,
+  operator_id?: {
+    union_id?: string | null,
+    user_id?: string | null,
+    open_id?: string | null
+  } | null,
+  user_list?: {
+    union_id?: string | null,
+    user_id?: string | null,
+    open_id?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+lark({
+    webhookHooks: {
+        files: {
+            permissionMemberAdded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Permission Member Removed
+
+`files.permissionMemberRemoved`
+
+File collaborator removed (`drive.file.permission_member_removed_v1`). This event is triggered when a user or group is removed as a collaborator to a file. Needs one of these scopes: `drive:drive`, `docs:doc`, `sheets:spreadsheet`, `docs:permission.member:retrieve`. Checked against the app's Verification Token (`header.token`), which is left out of the payload. With an Encrypt Key set, Lark encrypts every delivery and it arrives as `events.encrypted` instead. An event that names users (`user_id_list`, `subscriber_id_list`) reaches only the tenant whose signed-in user it names (the `open_id` stored at `oauth_2` sign-in), with those lists cut to that user; one that names no tenant's user is acknowledged and dropped.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema` | `2.0` | Yes | — |
+| `header` | `object` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="header full type">
+
+```text
+{
+  event_id: string,
+  event_type: string,
+  create_time?: string | null,
+  app_id?: string | null,
+  tenant_key?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  chat_list?: any[] | null,
+  file_type?: string | null,
+  file_token?: string | null,
+  operator_id?: {
+    union_id?: string | null,
+    user_id?: string | null,
+    open_id?: string | null
+  } | null,
+  user_list?: {
+    union_id?: string | null,
+    user_id?: string | null,
+    open_id?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+lark({
+    webhookHooks: {
+        files: {
+            permissionMemberRemoved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Permission Requested
+
+`files.permissionRequested`
+
+File collaborator permission application (`drive.file.permission_member_applied_v1`). This event will be triggered when the user initiates a request for file collaborator permissions. Needs one of these scopes: `docs:permission.member:create`, `docs:permission.member:retrieve`. Checked against the app's Verification Token (`header.token`), which is left out of the payload. With an Encrypt Key set, Lark encrypts every delivery and it arrives as `events.encrypted` instead. An event that names users (`user_id_list`, `subscriber_id_list`) reaches only the tenant whose signed-in user it names (the `open_id` stored at `oauth_2` sign-in), with those lists cut to that user; one that names no tenant's user is acknowledged and dropped.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema` | `2.0` | Yes | — |
+| `header` | `object` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="header full type">
+
+```text
+{
+  event_id: string,
+  event_type: string,
+  create_time?: string | null,
+  app_id?: string | null,
+  tenant_key?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  file_type?: string | null,
+  file_token?: string | null,
+  operator_id?: {
+    union_id?: string | null,
+    user_id?: string | null,
+    open_id?: string | null
+  } | null,
+  approver_id?: {
+    union_id?: string | null,
+    user_id?: string | null,
+    open_id?: string | null
+  } | null,
+  application_user_list?: {
+    union_id?: string | null,
+    user_id?: string | null,
+    open_id?: string | null
+  }[] | null,
+  application_chat_list?: string[] | null,
+  application_department_list?: string[] | null,
+  application_remark?: string | null,
+  permission?: string | null,
+  subscriber_ids?: {
+    union_id?: string | null,
+    user_id?: string | null,
+    open_id?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+lark({
+    webhookHooks: {
+        files: {
+            permissionRequested: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Read
+
+`files.read`
+
+File read (`drive.file.read_v1`). File read event. This event is triggered when a cloud document is opened. Needs one of these scopes: `drive:drive`, `docs:doc`, `sheets:spreadsheet`, `docs:event.document_opened:read`. Checked against the app's Verification Token (`header.token`), which is left out of the payload. With an Encrypt Key set, Lark encrypts every delivery and it arrives as `events.encrypted` instead. An event that names users (`user_id_list`, `subscriber_id_list`) reaches only the tenant whose signed-in user it names (the `open_id` stored at `oauth_2` sign-in), with those lists cut to that user; one that names no tenant's user is acknowledged and dropped.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema` | `2.0` | Yes | — |
+| `header` | `object` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="header full type">
+
+```text
+{
+  event_id: string,
+  event_type: string,
+  create_time?: string | null,
+  app_id?: string | null,
+  tenant_key?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  file_type?: string | null,
+  file_token?: string | null,
+  operator_id?: {
+    union_id?: string | null,
+    user_id?: string | null,
+    open_id?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+lark({
+    webhookHooks: {
+        files: {
+            read: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Title Updated
+
+`files.titleUpdated`
+
+File title updated (`drive.file.title_updated_v1`). The cloud document title change event. This event is triggered when the subscribed cloud document title changes. Needs one of these scopes: `drive:drive`, `docs:doc`, `sheets:spreadsheet`, `docs:event.document_edited:read`. Checked against the app's Verification Token (`header.token`), which is left out of the payload. With an Encrypt Key set, Lark encrypts every delivery and it arrives as `events.encrypted` instead. An event that names users (`user_id_list`, `subscriber_id_list`) reaches only the tenant whose signed-in user it names (the `open_id` stored at `oauth_2` sign-in), with those lists cut to that user; one that names no tenant's user is acknowledged and dropped.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema` | `2.0` | Yes | — |
+| `header` | `object` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="header full type">
+
+```text
+{
+  event_id: string,
+  event_type: string,
+  create_time?: string | null,
+  app_id?: string | null,
+  tenant_key?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  file_type?: string | null,
+  file_token?: string | null,
+  operator_id?: {
+    union_id?: string | null,
+    user_id?: string | null,
+    open_id?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+lark({
+    webhookHooks: {
+        files: {
+            titleUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Trashed
+
+`files.trashed`
+
+File deleted to trash can (`drive.file.trashed_v1`). This event is triggered when a subscribed file is deleted to the recycle bin. Needs one of these scopes: `drive:drive`, `docs:doc`, `sheets:spreadsheet`, `docs:event.document_deleted:read`. Checked against the app's Verification Token (`header.token`), which is left out of the payload. With an Encrypt Key set, Lark encrypts every delivery and it arrives as `events.encrypted` instead. An event that names users (`user_id_list`, `subscriber_id_list`) reaches only the tenant whose signed-in user it names (the `open_id` stored at `oauth_2` sign-in), with those lists cut to that user; one that names no tenant's user is acknowledged and dropped.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema` | `2.0` | Yes | — |
+| `header` | `object` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="header full type">
+
+```text
+{
+  event_id: string,
+  event_type: string,
+  create_time?: string | null,
+  app_id?: string | null,
+  tenant_key?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  file_type?: string | null,
+  file_token?: string | null,
+  operator_id?: {
+    union_id?: string | null,
+    user_id?: string | null,
+    open_id?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+lark({
+    webhookHooks: {
+        files: {
+            trashed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

@@ -1,0 +1,291 @@
+---
+title: "Snyk API: Exports"
+sidebarTitle: "Exports"
+description: "Snyk API reference for Exports: 3 `snyk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Snyk API reference](/plugins/snyk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`exports.create`
+
+Create and start an export for an org.
+
+**Risk:** `write`
+
+```ts
+await corsair.snyk.api.exports.create({
+	org_id: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	data: {
+		type: 'resource',
+		attributes: {
+			columns: ['ISSUE_SEVERITY_RANK', 'ISSUE_SEVERITY', 'SCORE', 'PROBLEM_TITLE', 'CVE', 'CWE', 'PROJECT_NAME', 'PROJECT_URL', 'EXPLOIT_MATURITY', 'AUTOFIXABLE', 'FIRST_INTRODUCED', 'PRODUCT_NAME', 'ISSUE_URL', 'ISSUE_STATUS', 'ISSUE_TYPE'],
+			dataset: 'issues',
+			filters: {
+				empty_project_tags: 'include',
+				environment: ['BACKEND', 'EXTERNAL'],
+				introduced: { from: '2024-01-01T00:00:00Z', to: '2024-01-31T00:00:00Z' },
+				lifecycle: ['PRODUCTION'],
+				product_name: ['Snyk Code', 'Snyk Open Source', 'Snyk IaC', 'Snyk Container'],
+				project_tags: ['scanType: CSS', 'user: CLI-user'],
+				project_type: ['npm', 'pip', 'golang'],
+			},
+			formats: ['csv'],
+			url_expiration_seconds: 3600,
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Org ID |
+| `include_deleted` | `string` | No | Optional parameter to include deleted issues in results |
+| `include_deactivated` | `string` | No | Optional parameter to include disabled issues in results |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes: {
+    columns?: string[],
+    dataset: string,
+    filters?: {
+      cve?: string[],
+      effective_severity?: (CRITICAL | HIGH | MEDIUM | LOW)[],
+      empty_project_tags?: include | exclude | only,
+      environment?: string[],
+      event?: {
+        from?: string,
+        to?: string
+      },
+      event_type?: (new | persisting | fixed)[],
+      git_branch?: string[],
+      git_repo?: string[],
+      introduced?: {
+        from?: string,
+        to?: string
+      },
+      is_suppressed?: boolean,
+      issue_status?: string[],
+      issue_type?: string[],
+      lifecycle?: string[],
+      nvd_severity?: string[],
+      product_name?: string[],
+      project_origin?: string[],
+      project_tags?: string[],
+      project_target_display_name?: string[],
+      project_target_ref?: string[],
+      project_type?: string[],
+      reachability?: string[],
+      sdlc_stage?: (IDE | CLI | MCP | OTHER)[],
+      test_user_email?: string[],
+      updated?: {
+        from?: string,
+        to?: string
+      }
+    },
+    formats: csv[],
+    url_expiration_seconds?: number
+  },
+  type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | export resource object |
+| `jsonapi` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    created?: string | null
+  } | null,
+  id?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getResult
+
+`exports.getResult`
+
+Get export results. Get an export results. Needs approval: Returns signed download URLs that anyone holding them can open until they expire.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snyk.api.exports.getResult({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed', export_id: '303a7752-08fa-5bbb-8630-910f2cdbb872' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Org ID |
+| `export_id` | `string` | Yes | Unique export identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | export resource object |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    created?: string | null,
+    finished?: string | null,
+    formats?: string[] | null,
+    introduced_date_range?: {
+      from?: string | null,
+      to?: string | null
+    } | null,
+    results?: {
+    }[] | null,
+    row_count?: number | null,
+    status?: string | null,
+    updated_date_range?: {
+      from?: string | null,
+      to?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatus
+
+`exports.getStatus`
+
+Get export status. Get an export job status.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.exports.getStatus({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed', export_id: '303a7752-08fa-5bbb-8630-910f2cdbb872' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Org ID |
+| `export_id` | `string` | Yes | Unique export identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | export resource object |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    created?: string | null,
+    formats?: string[] | null,
+    status?: string | null
+  } | null,
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

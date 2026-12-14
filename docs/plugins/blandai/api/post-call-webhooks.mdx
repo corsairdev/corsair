@@ -1,0 +1,206 @@
+---
+title: "Bland AI API: Post Call Webhooks"
+sidebarTitle: "Post Call Webhooks"
+description: "Bland AI API reference for Post Call Webhooks: 3 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`postCallWebhooks.create`
+
+Create and send post call webhooks for specified calls. Sends the post-call webhook for the given calls now, to the webhook URL in the request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.postCallWebhooks.create({
+	call_ids: ['95330a0e-d441-4586-96f8-28ea60677296'],
+	webhook_url: 'https://example.com/callback',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_ids` | `string[]` | Yes | Array of call IDs to create and send webhooks for. Each call ID must be unique within the array. |
+| `webhook_url` | `string` | Yes | The URL where the webhook payloads should be sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of webhook objects for each created webhook. |
+| `errors` | `object[] \| null` | No | Array of error objects if any errors occurred. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  call_id?: string | null,
+  payload?: {
+  } | null,
+  url?: string | null,
+  user_id?: string | null,
+  created_at?: string | null,
+  metadata?: {
+    sent_at?: string | null,
+    response_code?: number | null,
+    response_time?: string | null,
+    send_type?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`postCallWebhooks.get`
+
+Get the post call webhook data for a specific call.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.postCallWebhooks.get({ call_id: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `string` | Yes | The unique identifier of the call to get the webhook data for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The post call webhook and send history for this call. |
+| `errors` | `object[] \| null` | No | Array of error objects if returned. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  payload?: {
+  } | null,
+  url?: string | null,
+  created_at?: string | null,
+  call_id?: string | null,
+  user_id?: string | null,
+  metadata?: {
+    sent_at?: string | null,
+    response_code?: number | null,
+    response_time?: string | null,
+    send_type?: string | null,
+    error_message?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resend
+
+`postCallWebhooks.resend`
+
+Resend post call webhooks for specified calls. Sends the post-call webhook for the given calls again, to the URL each call has.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.postCallWebhooks.resend({
+	call_ids: ['95330a0e-d441-4586-96f8-28ea60677296'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_ids` | `string[]` | Yes | Array of call IDs to resend webhooks for. Each call ID must be unique within the array. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of webhook log objects for each resent webhook. |
+| `errors` | `object[] \| null` | No | Array of error objects if any errors occurred. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  call_id?: string | null,
+  payload?: {
+  } | null,
+  url?: string | null,
+  user_id?: string | null,
+  created_at?: string | null,
+  metadata?: {
+    sent_at?: string | null,
+    response_code?: number | null,
+    response_time?: string | null,
+    send_type?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

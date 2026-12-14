@@ -1,0 +1,182 @@
+---
+title: "Railway API: Volume Instance Backups"
+sidebarTitle: "Volume Instance Backups"
+description: "Railway API reference for Volume Instance Backups: 5 `railway.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Railway API reference](/plugins/railway/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`volumeInstanceBackups.create`
+
+Create backup of a volume instance
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.volumeInstanceBackups.create({ volumeInstanceId: '00000008-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Optional name/label for the backup. Defaults to 'Manual' if not provided. |
+| `volumeInstanceId` | `string` | Yes | The id of the volume instance to create a backup of |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archiveContinuityUnverifiedReason` | `string \| null` | No | Why MySQL archive continuity could not be verified. The restore remains allowed and its image performs the authoritative replay check. |
+| `archiveContinuityVerified` | `boolean \| null` | No | For MySQL PITR restores, whether archive continuity was verified before the workflow started. |
+| `workflowId` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`volumeInstanceBackups.delete`
+
+Deletes volume instance backup
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.railway.api.volumeInstanceBackups.delete({ volumeInstanceBackupId: 'example', volumeInstanceId: '00000008-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volumeInstanceBackupId` | `string` | Yes | The volume instance's backup id |
+| `volumeInstanceId` | `string` | Yes | The volume instance's id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archiveContinuityUnverifiedReason` | `string \| null` | No | Why MySQL archive continuity could not be verified. The restore remains allowed and its image performs the authoritative replay check. |
+| `archiveContinuityVerified` | `boolean \| null` | No | For MySQL PITR restores, whether archive continuity was verified before the workflow started. |
+| `workflowId` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`volumeInstanceBackups.list`
+
+List backups of a volume instance
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.volumeInstanceBackups.list({ volumeInstanceId: '00000008-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volumeInstanceId` | `string` | Yes | The id of the volume instance to list the backups of |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  createdAt?: string | null,
+  creatorId?: string | null,
+  expiresAt?: string | null,
+  externalId?: string | null,
+  id?: string | null,
+  name?: string | null,
+  referencedMB?: number | null,
+  scheduleId?: string | null,
+  usedMB?: number | null,
+  volumeInstanceSizeMB?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## lock
+
+`volumeInstanceBackups.lock`
+
+Removes backup expiration date
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.volumeInstanceBackups.lock({ volumeInstanceBackupId: 'example', volumeInstanceId: '00000008-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volumeInstanceBackupId` | `string` | Yes | The id of the backup to lock |
+| `volumeInstanceId` | `string` | Yes | The id of the volume instance to be restored from |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## restore
+
+`volumeInstanceBackups.restore`
+
+Restore a volume instance from a backup
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.railway.api.volumeInstanceBackups.restore({ volumeInstanceBackupId: 'example', volumeInstanceId: '00000008-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replicaServiceIds` | `string[]` | No | Optional: for HA cluster restores, service IDs of replicas that should also receive the backup |
+| `volumeInstanceBackupId` | `string` | Yes | The id of the backup to be restored from |
+| `volumeInstanceId` | `string` | Yes | The id of the volume instance to be restored from |
+| `wipeServiceIds` | `string[]` | No | Service IDs whose volumes should be wiped (replaced with fresh empty volumes) as part of this restore |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archiveContinuityUnverifiedReason` | `string \| null` | No | Why MySQL archive continuity could not be verified. The restore remains allowed and its image performs the authoritative replay check. |
+| `archiveContinuityVerified` | `boolean \| null` | No | For MySQL PITR restores, whether archive continuity was verified before the workflow started. |
+| `workflowId` | `string \| null` | No | — |
+
+
+
+---
+

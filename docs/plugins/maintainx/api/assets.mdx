@@ -1,0 +1,1191 @@
+---
+title: "MaintainX API: Assets"
+sidebarTitle: "Assets"
+description: "MaintainX API reference for Assets: 12 `maintainx.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MaintainX API reference](/plugins/maintainx/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`assets.create`
+
+Create new asset
+
+**Risk:** `write`
+
+```ts
+await corsair.maintainx.api.assets.create({
+	body: { name: 'x' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string | null,
+  barcode?: string | null,
+  criticalityId?: number | null,
+  parentId?: number | null,
+  locationId?: number | null,
+  teamIds?: number[],
+  assetTypes?: string[],
+  extraFields?: Record<string, string>,
+  vendorIds?: number[],
+  serialNumber?: string | null,
+  depreciation?: {
+    id?: number,
+    accumulatedDepreciation?: number | null,
+    annualDepreciation?: number | null,
+    depreciationStartDate?: string | null,
+    currentBookValue?: number | null,
+    purchasePrice?: number | null,
+    purchaseDate?: string | null,
+    salvageValue?: number | null,
+    usefulLifeYears?: number | null,
+    yearsDepreciated?: number | null,
+    createdAt?: string | null,
+    archivedAt?: string | null
+  } | null,
+  externalId?: string | null,
+  manufacturer?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  model?: {
+    id?: number | null,
+    name?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Global ID of the asset |
+
+
+
+---
+
+## createStatus
+
+`assets.createStatus`
+
+Create a new asset status
+
+**Risk:** `write`
+
+```ts
+await corsair.maintainx.api.assets.createStatus({
+	path: { assetId: 1 },
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  assetId: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  status?: IGNORE | OFFLINE | ONLINE,
+  customStatusId?: number | null,
+  downtimeType?: PLANNED | UNPLANNED | null,
+  startedAt?: string,
+  endedAt?: string | null,
+  description?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetStatus` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="assetStatus full type">
+
+```text
+{
+  id: number,
+  downtimeType?: PLANNED | UNPLANNED | null,
+  status: IGNORE | OFFLINE | ONLINE,
+  startedAt: string,
+  customStatusId?: number | null,
+  updatedAt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`assets.delete`
+
+Delete asset
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maintainx.api.assets.delete({
+	path: { id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## deleteByExternalId
+
+`assets.deleteByExternalId`
+
+Delete asset by external ID
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maintainx.api.assets.deleteByExternalId({
+	path: { externalId: 'x' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  externalId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## get
+
+`assets.get`
+
+Get asset
+
+**Risk:** `read`
+
+```ts
+await corsair.maintainx.api.assets.get({
+	path: { id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="asset full type">
+
+```text
+{
+  id: number,
+  name: string,
+  globalUuid?: string | null,
+  currentOwnerId?: number,
+  barcode?: string | null,
+  description?: string | null,
+  criticalityId?: number | null,
+  teamIds?: number[],
+  assetTypes?: string[],
+  parentId?: number | null,
+  childrenIds?: number[] | null,
+  locationId?: number | null,
+  serialNumber?: string | null,
+  thumbnail?: {
+    id: number,
+    mimeType: string,
+    fileName: string,
+    url: string,
+    createdAt: string,
+    width?: number | null,
+    height?: number | null
+  } | null,
+  attachments?: {
+    id: number,
+    mimeType: string,
+    fileName: string,
+    url: string,
+    createdAt: string,
+    width?: number | null,
+    height?: number | null
+  }[],
+  extraFields?: Record<string, string>,
+  vendorIds?: number[],
+  createdAt?: string,
+  updatedAt?: string,
+  deletedAt?: string | null,
+  creatorId?: number | null,
+  depreciation?: {
+    id?: number,
+    accumulatedDepreciation?: number | null,
+    annualDepreciation?: number | null,
+    depreciationStartDate?: string | null,
+    currentBookValue?: number | null,
+    purchasePrice?: number | null,
+    purchaseDate?: string | null,
+    salvageValue?: number | null,
+    usefulLifeYears?: number | null,
+    yearsDepreciated?: number | null,
+    createdAt?: string | null,
+    archivedAt?: string | null
+  } | null,
+  manufacturer?: string | null,
+  model?: string | null,
+  externalId?: string | null,
+  status?: {
+    id?: number,
+    status?: IGNORE | OFFLINE | ONLINE,
+    downtimeType?: PLANNED | UNPLANNED | null,
+    startedAt?: string,
+    endedAt?: string | null,
+    description?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    customStatus?: {
+      id?: number,
+      label: string,
+      createdAt?: string,
+      updatedAt?: string,
+      deletedAt?: string | null,
+      downtimeType?: PLANNED | UNPLANNED | null
+    } | null,
+    customStatusId?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByExternalId
+
+`assets.getByExternalId`
+
+Get asset by external ID
+
+**Risk:** `read`
+
+```ts
+await corsair.maintainx.api.assets.getByExternalId({
+	path: { externalId: 'x' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  externalId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="asset full type">
+
+```text
+{
+  id: number,
+  name: string,
+  globalUuid?: string | null,
+  currentOwnerId?: number,
+  barcode?: string | null,
+  description?: string | null,
+  criticalityId?: number | null,
+  teamIds?: number[],
+  assetTypes?: string[],
+  parentId?: number | null,
+  childrenIds?: number[] | null,
+  locationId?: number | null,
+  serialNumber?: string | null,
+  thumbnail?: {
+    id: number,
+    mimeType: string,
+    fileName: string,
+    url: string,
+    createdAt: string,
+    width?: number | null,
+    height?: number | null
+  } | null,
+  attachments?: {
+    id: number,
+    mimeType: string,
+    fileName: string,
+    url: string,
+    createdAt: string,
+    width?: number | null,
+    height?: number | null
+  }[],
+  extraFields?: Record<string, string>,
+  vendorIds?: number[],
+  createdAt?: string,
+  updatedAt?: string,
+  deletedAt?: string | null,
+  creatorId?: number | null,
+  depreciation?: {
+    id?: number,
+    accumulatedDepreciation?: number | null,
+    annualDepreciation?: number | null,
+    depreciationStartDate?: string | null,
+    currentBookValue?: number | null,
+    purchasePrice?: number | null,
+    purchaseDate?: string | null,
+    salvageValue?: number | null,
+    usefulLifeYears?: number | null,
+    yearsDepreciated?: number | null,
+    createdAt?: string | null,
+    archivedAt?: string | null
+  } | null,
+  manufacturer?: string | null,
+  model?: string | null,
+  externalId?: string | null,
+  status?: {
+    id?: number,
+    status?: IGNORE | OFFLINE | ONLINE,
+    downtimeType?: PLANNED | UNPLANNED | null,
+    startedAt?: string,
+    endedAt?: string | null,
+    description?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    customStatus?: {
+      id?: number,
+      label: string,
+      createdAt?: string,
+      updatedAt?: string,
+      deletedAt?: string | null,
+      downtimeType?: PLANNED | UNPLANNED | null
+    } | null,
+    customStatusId?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`assets.list`
+
+List assets
+
+**Risk:** `read`
+
+```ts
+await corsair.maintainx.api.assets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+| `organizationId` | `number` | No | — |
+| `organizationIds` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  cursor?: string,
+  limit?: number,
+  locationId?: number,
+  manufacturer?: string[],
+  model?: string[],
+  updatedAt[
+    gte
+  ]?: string,
+  updatedAt[
+    lte
+  ]?: string,
+  createdAt[
+    gte
+  ]?: string,
+  createdAt[
+    lte
+  ]?: string,
+  customFields?: Record<string, (string | number)[]>,
+  sort?: id | createdAt | updatedAt | -id | -createdAt | -updatedAt,
+  expand?: (barcode | team_ids | asset_types | extra_fields | vendor_ids | depreciation | status | manufacturer | model)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assets` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | The cursor to retrieve the next page of Assets. |
+| `nextPageUrl` | `string \| null` | Yes | Path with query parameters that can be used to retrieve the next page of Assets. |
+
+<AccordionGroup>
+<Accordion title="assets full type">
+
+```text
+{
+  id: number,
+  name: string,
+  description: string | null,
+  parentId: number | null,
+  criticalityId: number | null,
+  locationId: number | null,
+  serialNumber: string | null,
+  createdAt: string,
+  updatedAt: string,
+  creatorId: number | null,
+  organizationId?: number,
+  externalId?: string | null,
+  barcode?: string,
+  teamIds?: number[],
+  assetTypes?: string[],
+  extraFields?: Record<string, string>,
+  vendorIds?: number[],
+  depreciation?: {
+    id?: number,
+    accumulatedDepreciation?: number | null,
+    annualDepreciation?: number | null,
+    depreciationStartDate?: string | null,
+    currentBookValue?: number | null,
+    purchasePrice?: number | null,
+    purchaseDate?: string | null,
+    salvageValue?: number | null,
+    usefulLifeYears?: number | null,
+    yearsDepreciated?: number | null,
+    createdAt?: string | null,
+    archivedAt?: string | null
+  },
+  status?: {
+    id?: number,
+    status?: IGNORE | OFFLINE | ONLINE,
+    downtimeType?: PLANNED | UNPLANNED | null,
+    startedAt?: string,
+    endedAt?: string | null,
+    description?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    customStatus?: {
+      id?: number,
+      label: string,
+      createdAt?: string,
+      updatedAt?: string,
+      deletedAt?: string | null
+    } | null
+  },
+  manufacturer?: string,
+  model?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeAttachment
+
+`assets.removeAttachment`
+
+Remove asset attachment
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maintainx.api.assets.removeAttachment({
+	path: { id: 1, filename: 'x' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number,
+  filename: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## update
+
+`assets.update`
+
+Update asset
+
+**Risk:** `write`
+
+```ts
+await corsair.maintainx.api.assets.update({
+	path: { id: 1 },
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string | null,
+  barcode?: string | null,
+  criticalityId?: number | null,
+  parentId?: number | null,
+  locationId?: number | null,
+  teamIds?: number[],
+  assetTypes?: string[],
+  extraFields?: Record<string, string>,
+  vendorIds?: number[],
+  serialNumber?: string | null,
+  depreciation?: {
+    id?: number,
+    accumulatedDepreciation?: number | null,
+    annualDepreciation?: number | null,
+    depreciationStartDate?: string | null,
+    currentBookValue?: number | null,
+    purchasePrice?: number | null,
+    purchaseDate?: string | null,
+    salvageValue?: number | null,
+    usefulLifeYears?: number | null,
+    yearsDepreciated?: number | null,
+    createdAt?: string | null,
+    archivedAt?: string | null
+  } | null,
+  externalId?: string | null,
+  manufacturer?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  model?: {
+    id?: number | null,
+    name?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="asset full type">
+
+```text
+{
+  id: number,
+  name: string,
+  globalUuid?: string | null,
+  currentOwnerId?: number,
+  barcode?: string | null,
+  description?: string | null,
+  criticalityId?: number | null,
+  teamIds?: number[],
+  assetTypes?: string[],
+  parentId?: number | null,
+  childrenIds?: number[] | null,
+  locationId?: number | null,
+  serialNumber?: string | null,
+  thumbnail?: {
+    id: number,
+    mimeType: string,
+    fileName: string,
+    url: string,
+    createdAt: string,
+    width?: number | null,
+    height?: number | null
+  } | null,
+  attachments?: {
+    id: number,
+    mimeType: string,
+    fileName: string,
+    url: string,
+    createdAt: string,
+    width?: number | null,
+    height?: number | null
+  }[],
+  extraFields?: Record<string, string>,
+  vendorIds?: number[],
+  createdAt?: string,
+  updatedAt?: string,
+  deletedAt?: string | null,
+  creatorId?: number | null,
+  depreciation?: {
+    id?: number,
+    accumulatedDepreciation?: number | null,
+    annualDepreciation?: number | null,
+    depreciationStartDate?: string | null,
+    currentBookValue?: number | null,
+    purchasePrice?: number | null,
+    purchaseDate?: string | null,
+    salvageValue?: number | null,
+    usefulLifeYears?: number | null,
+    yearsDepreciated?: number | null,
+    createdAt?: string | null,
+    archivedAt?: string | null
+  } | null,
+  manufacturer?: string | null,
+  model?: string | null,
+  externalId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAttachment
+
+`assets.updateAttachment`
+
+Update asset attachment
+
+**Risk:** `write`
+
+```ts
+await corsair.maintainx.api.assets.updateAttachment({
+	path: { id: 1, filename: 'x' },
+	body: {
+		file: { base64: 'Zg==', filename: 'maintainx-fixture.bin', contentType: 'application/octet-stream' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number,
+  filename: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  file: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicUrl` | `string` | No | — |
+| `filename` | `string` | No | — |
+| `fileKey` | `string` | No | — |
+
+
+
+---
+
+## updateThumbnail
+
+`assets.updateThumbnail`
+
+Update asset's thumbnail
+
+**Risk:** `write`
+
+```ts
+await corsair.maintainx.api.assets.updateThumbnail({
+	path: { id: 1, filename: 'x' },
+	body: {
+		file: { base64: 'Zg==', filename: 'maintainx-fixture.bin', contentType: 'application/octet-stream' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number,
+  filename: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  file: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicUrl` | `string` | No | — |
+| `filename` | `string` | No | — |
+| `fileKey` | `string` | No | — |
+
+
+
+---
+
+## upsertByExternalId
+
+`assets.upsertByExternalId`
+
+Create or update asset by external ID
+
+**Risk:** `write`
+
+```ts
+await corsair.maintainx.api.assets.upsertByExternalId({
+	path: { externalId: 'x' },
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  externalId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string | null,
+  barcode?: string | null,
+  criticalityId?: number | null,
+  parentId?: number | null,
+  locationId?: number | null,
+  teamIds?: number[],
+  assetTypes?: string[],
+  extraFields?: Record<string, string>,
+  vendorIds?: number[],
+  serialNumber?: string | null,
+  depreciation?: {
+    id?: number,
+    accumulatedDepreciation?: number | null,
+    annualDepreciation?: number | null,
+    depreciationStartDate?: string | null,
+    currentBookValue?: number | null,
+    purchasePrice?: number | null,
+    purchaseDate?: string | null,
+    salvageValue?: number | null,
+    usefulLifeYears?: number | null,
+    yearsDepreciated?: number | null,
+    createdAt?: string | null,
+    archivedAt?: string | null
+  } | null,
+  manufacturer?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  model?: {
+    id?: number | null,
+    name?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="asset full type">
+
+```text
+{
+  id: number,
+  name: string,
+  globalUuid?: string | null,
+  currentOwnerId?: number,
+  barcode?: string | null,
+  description?: string | null,
+  criticalityId?: number | null,
+  teamIds?: number[],
+  assetTypes?: string[],
+  parentId?: number | null,
+  childrenIds?: number[] | null,
+  locationId?: number | null,
+  serialNumber?: string | null,
+  thumbnail?: {
+    id: number,
+    mimeType: string,
+    fileName: string,
+    url: string,
+    createdAt: string,
+    width?: number | null,
+    height?: number | null
+  } | null,
+  attachments?: {
+    id: number,
+    mimeType: string,
+    fileName: string,
+    url: string,
+    createdAt: string,
+    width?: number | null,
+    height?: number | null
+  }[],
+  extraFields?: Record<string, string>,
+  vendorIds?: number[],
+  createdAt?: string,
+  updatedAt?: string,
+  deletedAt?: string | null,
+  creatorId?: number | null,
+  depreciation?: {
+    id?: number,
+    accumulatedDepreciation?: number | null,
+    annualDepreciation?: number | null,
+    depreciationStartDate?: string | null,
+    currentBookValue?: number | null,
+    purchasePrice?: number | null,
+    purchaseDate?: string | null,
+    salvageValue?: number | null,
+    usefulLifeYears?: number | null,
+    yearsDepreciated?: number | null,
+    createdAt?: string | null,
+    archivedAt?: string | null
+  } | null,
+  manufacturer?: string | null,
+  model?: string | null,
+  externalId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

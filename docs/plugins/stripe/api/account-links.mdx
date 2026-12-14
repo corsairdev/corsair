@@ -1,0 +1,61 @@
+---
+title: "Stripe API: Account Links"
+sidebarTitle: "Account Links"
+description: "Stripe API reference for Account Links: 1 `stripe.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Stripe API reference](/plugins/stripe/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`accountLinks.create`
+
+Create an account link. Creates an AccountLink object that includes a single-use Stripe URL that the platform can redirect their user to in order to take them through the Connect Onboarding flow.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.accountLinks.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `string` | Yes | The identifier of the account to create an account link for. |
+| `collect` | `currently_due \| eventually_due` | No | The collect parameter is deprecated. Use `collection_options` instead. |
+| `collection_options` | `object` | No | Specifies the requirements that Stripe collects from connected accounts in the Connect Onboarding flow. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `refresh_url` | `string` | No | The URL the user will be redirected to if the account link is expired, has been previously-visited, or is otherwise invalid. The URL you specify should attempt to generate a new account link with the same parameters used to create the original account link, then redirect the user to the new account link's URL so they can continue with Connect Onboarding. If a new account link cannot be generated or the redirect fails you should display a useful error to the user. |
+| `return_url` | `string` | No | The URL that the user will be redirected to upon leaving or completing the linked flow. |
+| `type` | `account_onboarding \| account_update` | Yes | The type of account link the user is requesting. You can create Account Links of type `account_update` only for connected accounts where your platform is responsible for collecting requirements, including Custom accounts. You can't create them for accounts that have access to a Stripe-hosted Dashboard. If you use [Connect embedded components](https://docs.stripe.com/connect/get-started-connect-embedded-components), you can include components that allow your connected accounts to update their own information. For an account without Stripe-hosted Dashboard access where Stripe is liable for... |
+
+<AccordionGroup>
+<Accordion title="collection_options full type">
+
+```text
+{
+  fields?: currently_due | eventually_due,
+  future_requirements?: include | omit
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `expires_at` | `number \| null` | No | The timestamp at which this account link will expire. |
+| `object` | `account_link \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `url` | `string \| null` | No | The URL for the account link. |
+
+
+
+---
+

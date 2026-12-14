@@ -1,0 +1,409 @@
+---
+title: "Loops API: Email Messages"
+sidebarTitle: "Email Messages"
+description: "Loops API reference for Email Messages: 5 `loops.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Loops API reference](/plugins/loops/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`emailMessages.get`
+
+Retrieve an email message, including its compiled LMX content.
+
+**Risk:** `read`
+
+```ts
+await corsair.loops.api.emailMessages.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailMessageId` | `string` | Yes | The ID of the email message. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `campaignId` | `string \| null` | No | — |
+| `transactionalId` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `previewText` | `string \| null` | No | — |
+| `fromName` | `string \| null` | No | — |
+| `fromEmail` | `string \| null` | No | — |
+| `replyToEmail` | `string \| null` | No | — |
+| `ccEmail` | `string \| null` | No | — |
+| `bccEmail` | `string \| null` | No | — |
+| `languageCode` | `string \| null` | No | — |
+| `emailFormat` | `string \| null` | No | — |
+| `lmx` | `string \| null` | No | — |
+| `footerId` | `string \| null \| null` | No | — |
+| `contentRevisionId` | `string \| null \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `contactPropertiesFallbacks` | `object \| null` | No | — |
+| `eventPropertiesFallbacks` | `object \| null` | No | — |
+| `dataVariablesFallbacks` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contactPropertiesFallbacks full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="eventPropertiesFallbacks full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="dataVariablesFallbacks full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  rule?: string | null,
+  severity?: string | null,
+  message?: string | null,
+  path?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## render
+
+`emailMessages.render`
+
+Render the HTML of an email message the way its preview email is rendered. Nothing is sent.
+
+**Risk:** `read`
+
+```ts
+await corsair.loops.api.emailMessages.render({ emailMessageId: 'cle5f7g9h1i3j5k7l9m1n3p5', contactProperties: { firstName: 'Alex' } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailMessageId` | `string` | Yes | The ID of the email message. |
+| `contactProperties` | `object` | No | Contact property values to render. Accepted for campaign and workflow emails. |
+| `eventProperties` | `object` | No | Event property values to render. Accepted for workflow emails only. |
+| `dataVariables` | `object` | No | Transactional data variables to render. Accepted for transactional emails only. |
+
+<AccordionGroup>
+<Accordion title="contactProperties full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="eventProperties full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="dataVariables full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `html` | `string \| null` | No | — |
+
+
+
+---
+
+## runGuardian
+
+`emailMessages.runGuardian`
+
+Validate an email message's content against Guardian rules and return any errors and warnings. Errors must be resolved before the email can be published, warnings are advisory.
+
+**Risk:** `read`
+
+```ts
+await corsair.loops.api.emailMessages.runGuardian({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailMessageId` | `string` | Yes | The ID of the email message. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `warnings` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  rule?: string | null,
+  title?: string | null,
+  description?: string | null,
+  items?: {
+    label?: string | null,
+    codeName?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  rule?: string | null,
+  title?: string | null,
+  description?: string | null,
+  items?: {
+    label?: string | null,
+    codeName?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendPreview
+
+`emailMessages.sendPreview`
+
+Send a test preview of an email message to one or more addresses. Sends real preview emails to every listed address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.loops.api.emailMessages.sendPreview({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailMessageId` | `string` | Yes | The ID of the email message. |
+| `emails` | `string[]` | Yes | One or more addresses to send the preview to. |
+| `contactProperties` | `object` | No | Contact property values to render. Accepted for campaign and workflow previews. |
+| `eventProperties` | `object` | No | Event property values to render. Accepted for workflow previews only. |
+| `dataVariables` | `object` | No | Transactional data variables to render. Accepted for transactional previews only. |
+
+Sends real preview emails to every address in emails. Campaign previews take contactProperties, workflow previews also eventProperties, transactional previews dataVariables.
+
+<AccordionGroup>
+<Accordion title="contactProperties full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="eventProperties full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="dataVariables full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`emailMessages.update`
+
+Update fields on an email message (subject, preview text, sender, LMX content). A campaign must be in draft status. You can only edit the draft email message of a transactional email. A workflow must not be sending.
+
+**Risk:** `write`
+
+```ts
+await corsair.loops.api.emailMessages.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailMessageId` | `string` | Yes | The ID of the email message. |
+| `expectedRevisionId` | `string` | No | The `contentRevisionId` you last fetched, or the `emailMessageContentRevisionId` you received when creating the campaign. |
+| `subject` | `string` | No | — |
+| `previewText` | `string` | No | — |
+| `fromName` | `string` | No | — |
+| `fromEmail` | `string` | No | The email sender email address, without the team's sending domain. |
+| `replyToEmail` | `string` | No | Reply-to email. Must be empty or a valid email address. |
+| `ccEmail` | `string` | No | CC email address. Requires the team to have CC/BCC enabled. Not supported for campaign emails. |
+| `bccEmail` | `string` | No | BCC email address. Requires the team to have CC/BCC enabled. Not supported for campaign emails. |
+| `languageCode` | `string` | No | ISO 639-1 language code for the email, e.g. `en` or `fr`. |
+| `emailFormat` | `styled \| plain` | No | The rendering format of the email. |
+| `footerId` | `string \| null` | No | Apply a specific footer to this email message. Use `null` for the system default footer. Omit it to keep the current footer. Only for teams with footers enabled, and only for campaign and workflow emails. Transactional emails and critical notices have no footer. |
+| `lmx` | `string` | No | The email body serialized as LMX. Styles must be embedded in the LMX `<Style />` tag. |
+| `contactPropertiesFallbacks` | `object` | No | Fallback values for contact properties, keyed by property name. Per-key merge: a string value sets the fallback, a null value deletes it, and keys omitted from the map are left unchanged. |
+| `eventPropertiesFallbacks` | `object` | No | Fallback values for event properties, keyed by property name. Per-key merge: a string value sets the fallback, a null value deletes it, and keys omitted from the map are left unchanged. |
+| `dataVariablesFallbacks` | `object` | No | Fallback values for data variables, keyed by variable name. Per-key merge: a string value sets the fallback, a null value deletes it, and keys omitted from the map are left unchanged. |
+
+<AccordionGroup>
+<Accordion title="contactPropertiesFallbacks full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="eventPropertiesFallbacks full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="dataVariablesFallbacks full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `campaignId` | `string \| null` | No | — |
+| `transactionalId` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `previewText` | `string \| null` | No | — |
+| `fromName` | `string \| null` | No | — |
+| `fromEmail` | `string \| null` | No | — |
+| `replyToEmail` | `string \| null` | No | — |
+| `ccEmail` | `string \| null` | No | — |
+| `bccEmail` | `string \| null` | No | — |
+| `languageCode` | `string \| null` | No | — |
+| `emailFormat` | `string \| null` | No | — |
+| `lmx` | `string \| null` | No | — |
+| `footerId` | `string \| null \| null` | No | — |
+| `contentRevisionId` | `string \| null \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `contactPropertiesFallbacks` | `object \| null` | No | — |
+| `eventPropertiesFallbacks` | `object \| null` | No | — |
+| `dataVariablesFallbacks` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contactPropertiesFallbacks full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="eventPropertiesFallbacks full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="dataVariablesFallbacks full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  rule?: string | null,
+  severity?: string | null,
+  message?: string | null,
+  path?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

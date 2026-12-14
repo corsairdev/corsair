@@ -1,0 +1,468 @@
+---
+title: "Finmo API: Checkouts"
+sidebarTitle: "Checkouts"
+description: "Finmo API reference for Checkouts: 4 `finmo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Finmo API reference](/plugins/finmo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`checkouts.cancel`
+
+Cancel a checkout session and any existing Payins that are in ```PENDING``` status. Upon successful execution of the API, the Checkout status updates to ```CANCELLED```, and a ```CHECKOUT_CANCELLED``` webhook is triggered. If the Payin is cancelled, a ```PAYIN_CANCELLED``` webhook will also be triggered.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.finmo.api.checkouts.cancel({ checkout_id: 'xo_4bc1e8609e8d45ceaf4dda483690f6fd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkout_id` | `string` | Yes | Checkout Id (xo_*) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  advanced_redirect_url?: string | null | null,
+  amount?: number | null,
+  amount_breakdown?: string | null | null,
+  associated_payin_id?: string[] | null,
+  cancelled_at?: string | null | null,
+  checkout_id?: string | null,
+  checkout_token?: string | null,
+  checkout_url?: string | null,
+  country?: string | null,
+  created_at?: string | null,
+  credit_wallet_id?: string | null,
+  currency?: string | null,
+  customer_id?: string | null | null,
+  description?: string | null | null,
+  expire_at?: string | null,
+  expired_at?: string | null | null,
+  is_cancelled?: boolean | null,
+  is_expired?: boolean | null,
+  metadata?: string | null | null,
+  notification_email?: string | null | null,
+  notification_phone_country_code?: string | null | null,
+  notification_phone_number?: string | null | null,
+  notification_phone_number_e164?: string | null | null,
+  org_id?: string | null,
+  organization_reference_id?: string | null | null,
+  payin_id?: string | null | null,
+  receipt_email?: string | null,
+  redirect_url?: string | null,
+  status?: string | null,
+  updated_at?: string | null,
+  webhook_url?: string | null | null,
+  tnc_and_policies_url?: {
+    tnc_url?: string | null | null,
+    refund_policy_url?: string | null | null,
+    return_policy_url?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`checkouts.create`
+
+Checkout generates a secure, Finmo-hosted payment page that facilitates the collection of payments via local methods such as bank transfers, cards, direct debit, and wallets swiftly. It functions seamlessly across devices, potentially boosting your conversion rates. Checkout simplifies the process of creating an optimal payment experience: * Designed to minimize friction * Mobile-ready * Supports multiple global payment methods * White Label – Customize by adding logo, support details, and payment instructions specific to the payment method * Customizabl.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.finmo.api.checkouts.create({
+	amount: 22,
+	country: 'AU',
+	currency: 'AUD',
+	redirect_url: 'https://finmo.net',
+	advanced_redirect_url: {
+		cancelled_url: 'finmo.net/canceled.com',
+		completed_url: 'finmo.net/completed.com',
+		expired_url: 'finmo.net/expired.com',
+		failed_url: 'finmo.net/failed.com',
+		succeeded_url: 'finmo.net/succeeded.com',
+		awaiting_funds_url: 'finmo.net/awaiting.com',
+	},
+	description: '22 AUD @ Ecommerce Store',
+	include_category: ['BANK'],
+	organization_reference_id: 'org_reference123',
+	notification_email: 'email@finmo.net',
+	expire_at: 1700000000,
+	metadata: { 'any-custom-ref': 'INV_123' },
+	receipt_email: 'example@finmo.net',
+	webhook_url: 'https://finmo.net',
+	payin_method_name: 'au_bank_npp',
+	payin_method_param: { payid_reference: 'invoice_123' },
+	payin_type: 'DIRECT_PAYIN',
+	recurring_payin: { frequency: 'MONTHLY', start_at: '2024-01-01T00:00:00Z', is_recurring_amount_fixed: true },
+	capture_config: { capture_delay: 2, capture_type: 'DELAYED' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number` | Yes | Transaction amount. The number of decimal place will be different for each currency according to ISO 4217 |
+| `amount_breakdown` | `object` | No | List of items that sum up together to match 'amount'. Example: &#123; 'laptop': 2000, 'taxes': 100 &#125; |
+| `currency` | `string` | Yes | Transaction currency |
+| `country` | `string` | Yes | Merchant country code. ISO 3166-1, 2-char alphabetic code |
+| `redirect_url` | `string` | Yes | The link that the page will be redirected to after transaction. Either advanced_redirect_url or redirect_url should be present |
+| `advanced_redirect_url` | `object` | No | The link that the page will be redirected in the different cases. Either advanced_redirect_url or redirect_url should be present |
+| `description` | `string` | No | Transaction Description |
+| `include_category` | `string[]` | No | Category to include for the transaction (For e.g. BANK, EWALLET, CARD etc) Currently only 'BANK' and 'EWALLET' are supported |
+| `exclude_category` | `string[]` | No | Category to exclude for the transaction (For e.g. BANK, EWALLET, CARD etc) Currently only 'BANK' and 'EWALLET' are supported If the include_category parameter is present then this parameter will not be considered |
+| `include_payin_method` | `string[]` | No | Payin-Method to be included for the transaction |
+| `exclude_payin_method` | `string[]` | No | Payin-Method to be excluded for the transaction If the include_payin_method parameter is present then this parameter will not be considered |
+| `credit_wallet_id` | `string` | No | Provide the Wallet ID where the funds are to be credited. If no wallet id is provided, we assume its the Organization Payin wallet |
+| `customer_id` | `string` | No | Customer reference (customer_*) |
+| `fees_wallet_id` | `string` | No | Fees Wallet ID (wallet_*) |
+| `organization_reference_id` | `string` | No | A reference you can later use to identify this payment, such as an order number. Can only be alphanumeric and must be unique for Benefit. |
+| `notification_email` | `string` | No | Email to recieve the checkout link |
+| `notification_phone_country_code` | `string` | No | Country code of the mobile number to receive the checkout link |
+| `notification_phone_number` | `string` | No | Mobile Number to receive the checkout link without the country code |
+| `expire_at` | `number` | No | Epoch timestamp at which the payment expires |
+| `metadata` | `object` | No | Custom Data |
+| `receipt_email` | `string` | No | Provide an email if you would like to send a receipt to your customer or yourself after the payin or refund is successfully completed |
+| `webhook_url` | `string` | No | Dynamic webhook URL of the transaction otherwise the one configured on the dashboard would be used |
+| `payin_method_name` | `string` | No | Name of payin method |
+| `payin_method_param` | `object` | No | Required parameters of payin method |
+| `payin_type` | `string` | No | Type of payin |
+| `recurring_payin` | `object` | No | Configuration for recurring payments |
+| `capture_config` | `object` | No | Configuration for payment capture |
+| `tnc_and_policies_url` | `object` | No | Configure links to your legal policies so customers can review them before completing the payment. |
+
+<AccordionGroup>
+<Accordion title="amount_breakdown full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="advanced_redirect_url full type">
+
+```text
+{
+  cancelled_url?: string,
+  completed_url?: string,
+  expired_url?: string,
+  failed_url?: string,
+  succeeded_url?: string,
+  awaiting_funds_url?: string
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  any-custom-ref?: string
+}
+```
+</Accordion>
+
+<Accordion title="payin_method_param full type">
+
+```text
+{
+  payid_reference?: string
+}
+```
+</Accordion>
+
+<Accordion title="recurring_payin full type">
+
+```text
+{
+  frequency?: WEEKLY | MONTHLY | QUARTERLY | YEARLY,
+  start_at?: string,
+  is_recurring_amount_fixed?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="capture_config full type">
+
+```text
+{
+  capture_delay?: number,
+  capture_type?: IMMEDIATE | DELAYED | MANUAL
+}
+```
+</Accordion>
+
+<Accordion title="tnc_and_policies_url full type">
+
+```text
+{
+  tnc_url?: string,
+  refund_policy_url?: string,
+  return_policy_url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  advanced_redirect_url?: string | null | null,
+  amount?: number | null,
+  amount_breakdown?: string | null | null,
+  associated_payin_id?: string[] | null,
+  cancelled_at?: string | null | null,
+  checkout_id?: string | null,
+  checkout_token?: string | null,
+  checkout_url?: string | null,
+  country?: string | null,
+  created_at?: string | null,
+  credit_wallet_id?: string | null,
+  currency?: string | null,
+  customer_id?: string | null | null,
+  description?: string | null | null,
+  expire_at?: string | null,
+  expired_at?: string | null | null,
+  is_cancelled?: boolean | null,
+  is_expired?: boolean | null,
+  metadata?: string | null | null,
+  notification_email?: string | null | null,
+  notification_phone_country_code?: string | null | null,
+  notification_phone_number?: string | null | null,
+  notification_phone_number_e164?: string | null | null,
+  org_id?: string | null,
+  organization_reference_id?: string | null | null,
+  payin_id?: string | null | null,
+  receipt_email?: string | null,
+  redirect_url?: string | null,
+  status?: string | null,
+  updated_at?: string | null,
+  webhook_url?: string | null | null,
+  tnc_and_policies_url?: {
+    tnc_url?: string | null | null,
+    refund_policy_url?: string | null | null,
+    return_policy_url?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`checkouts.get`
+
+Retrieve the details of a specific Checkout by using the Checkout reference id (```xo_*```). In case a Payin is created or completed, Finmo will return the payin reference (```Payin_id```) in the API response. Use this reference to retrieve more details about the Payin transaction.
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.checkouts.get({ checkout_id: 'xo_4bc1e8609e8d45ceaf4dda483690f6fd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkout_id` | `string` | Yes | Checkout Reference Id (xo_*) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  advanced_redirect_url?: string | null | null,
+  amount?: number | null,
+  amount_breakdown?: string | null | null,
+  associated_payin_id?: string[] | null,
+  cancelled_at?: string | null | null,
+  checkout_id?: string | null,
+  checkout_token?: string | null,
+  checkout_url?: string | null,
+  country?: string | null,
+  created_at?: string | null,
+  credit_wallet_id?: string | null,
+  currency?: string | null,
+  customer_id?: string | null | null,
+  description?: string | null | null,
+  expire_at?: string | null,
+  expired_at?: string | null | null,
+  is_cancelled?: boolean | null,
+  is_expired?: boolean | null,
+  metadata?: string | null | null,
+  notification_email?: string | null | null,
+  notification_phone_country_code?: string | null | null,
+  notification_phone_number?: string | null | null,
+  notification_phone_number_e164?: string | null | null,
+  org_id?: string | null,
+  organization_reference_id?: string | null | null,
+  payin_id?: string | null | null,
+  receipt_email?: string | null,
+  redirect_url?: string | null,
+  status?: string | null,
+  updated_at?: string | null,
+  webhook_url?: string | null | null,
+  tnc_and_policies_url?: {
+    tnc_url?: string | null | null,
+    refund_policy_url?: string | null | null,
+    return_policy_url?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`checkouts.list`
+
+Retrieve a list of all the Checkout Pages. You can filter the list with query parameters. This API comes with Pagination support, you can customize ```limit``` and ```page``` query parameters as per the requirements. Use page and limit to paginate the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.checkouts.list({ page: 1, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `CREATED \| PENDING \| COMPLETED \| EXPIRED \| CANCELLED` | No | List checkout session by checkout status (CREATED, COMPLETED, EXPIRED, CANCELLED) |
+| `created_at` | `string` | No | YYYY-MM-DD (UTC date). If you wish to search based on local time then use start_time and end_time fields |
+| `customer_id` | `string` | No | List checkout session for a specific customer_id |
+| `credit_wallet_id` | `string` | No | List checkout sessions for a specific wallet_id. If you donot provide the wallet_id, it will fetch all transaction from the Organization Payin wallet |
+| `start_time` | `number` | No | EPOCH timestamp |
+| `end_time` | `number` | No | EPOCH timestamp |
+| `limit` | `number` | No | Max number of transactions per page. Default is 10 transactions per page |
+| `page` | `number` | No | The page number to return. If unspecified, the first page is returned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  advanced_redirect_url?: string | null | null,
+  amount?: number | null,
+  amount_breakdown?: string | null | null,
+  associated_payin_id?: string[] | null,
+  cancelled_at?: string | null | null,
+  checkout_id?: string | null,
+  checkout_token?: string | null,
+  checkout_url?: string | null,
+  country?: string | null,
+  created_at?: string | null,
+  credit_wallet_id?: string | null,
+  currency?: string | null,
+  customer_id?: string | null | null,
+  description?: string | null | null,
+  expire_at?: string | null,
+  expired_at?: string | null | null,
+  is_cancelled?: boolean | null,
+  is_expired?: boolean | null,
+  metadata?: string | null | {
+  } | null,
+  notification_email?: string | null | null,
+  notification_phone_country_code?: string | null | null,
+  notification_phone_number?: string | null | null,
+  notification_phone_number_e164?: string | null | null,
+  org_id?: string | null,
+  organization_reference_id?: string | null | null,
+  payin_id?: string | null | null,
+  receipt_email?: string | null,
+  redirect_url?: string | null,
+  status?: string | null,
+  updated_at?: string | null,
+  webhook_url?: string | null | null,
+  tnc_and_policies_url?: {
+    tnc_url?: string | null | null,
+    refund_policy_url?: string | null | null,
+    return_policy_url?: string | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

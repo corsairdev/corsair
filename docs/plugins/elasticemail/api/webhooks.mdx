@@ -1,0 +1,987 @@
+---
+title: "Elastic Email API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Elastic Email API reference for Webhooks: 6 `elasticemail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Elastic Email API reference](/plugins/elasticemail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Adds a webhook. Elastic Email first sends the URL a test notification with sample data, the way the webhook will send, and adds the webhook only if the endpoint answers with a 2xx status; for a signed webhook 401 and 403 are accepted too, because the endpoint cannot know the secret yet. A signed webhook's secret is returned in this response and never again. Signing and the delivery method cannot be changed later. Notifications: one request per event, with flat string fields, in the query string (Get) or as a JSON object body (PostJson, Content-Type application/json). Fields: transaction, to, from, date, status (the event's name as in Events: Sent, Opened, Clicked, Unsubscribed, AbuseReport or Error), channel, account, category, subject, messageid; target for a click; ip, country, state, city and useragent for opens and clicks when known; postback and the message's custom postback headers when set. In a JSON body, to, from, channel, subject and messageid may be null. Answer any notification with a 2xx status; anything else is retried with backoff for up to 24 hours. PostJson and signed webhooks do not follow redirects. Verifying a signed request: it carries X-ElasticEmail-Timestamp (Unix seconds), X-ElasticEmail-Webhook-Id and X-ElasticEmail-Signature, a comma-separated list of v1=&lt;hex&gt; entries. Read the raw body before parsing it. Join with line feeds the timestamp, the method (GET or POST), the request target (path and query exactly as received, still URL-encoded) and the raw body (empty for GET): "&#123;timestamp&#125;\n&#123;METHOD&#125;\n&#123;target&#125;\n&#123;body&#125;". Compute HMAC-SHA256 over it, keyed with the UTF-8 bytes of the signing secret, as lowercase hex. Accept the request when any v1= entry matches in a constant-time comparison and the timestamp is within 5 minutes of your clock; otherwise answer 401, and the notification is retried. Every retry is signed again. Required Access Level: ModifyWebNotifications.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticemail.api.webhooks.create({ Name: 'October newsletter', Url: 'https://northwind.test/callback' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `impersonateAs` | `string` | No | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. |
+| `Name` | `string` | Yes | Name to list the webhook under, at most 150 characters. |
+| `Url` | `string` | Yes | Absolute http or https URL of the endpoint to notify, at most 200 characters, as final (redirects are not followed for PostJson or signed webhooks). It must lead to a public internet address, not a private, loopback or other internal one. It must answer a test notification with a 2xx status before the webhook is added (401 or 403 also, for a signed webhook), and no other webhook on the account may use it. |
+| `Events` | `object` | No | The events to notify a new webhook of. Each event left out, or sent as null, is off. |
+| `NotifyOncePerEmail` | `boolean \| null` | No | Whether to send only the first occurrence of each event for an email, rather than every occurrence. Defaults to false. |
+| `SigningEnabled` | `boolean \| null` | No | Whether to sign every request with HMAC-SHA256, so the endpoint can check that it came from Elastic Email; Add Webhook describes how to verify it. The secret is returned once, in this operation's response. Defaults to false. Cannot be changed after the webhook is added. |
+| `DeliveryMethod` | `Get \| PostJson` | No | How a webhook's notifications are sent. Get: an HTTP GET with the event's fields in the query string. PostJson: an HTTP POST with the event's fields as a JSON object body. Prefer PostJson for a signed webhook, because proxies and frameworks that re-encode a URL can break the signature of a GET. |
+
+<AccordionGroup>
+<Accordion title="Events full type">
+
+```text
+{
+  Sent?: boolean | null,
+  Opened?: boolean | null,
+  Clicked?: boolean | null,
+  Unsubscribed?: boolean | null,
+  AbuseReport?: boolean | null,
+  Error?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | — |
+| `data` | `object \| null` | No | A webhook: the endpoint Elastic Email notifies, and the events it is notified of. |
+| `blockers` | `object[] \| null` | No | — |
+| `next_steps` | `object[] \| null` | No | — |
+| `agent_notes` | `object[] \| null` | No | — |
+| `poll` | `object \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  Id?: string | null,
+  Name?: string | null,
+  Url?: string | null,
+  IsEnabled?: boolean | null,
+  Events?: {
+    Sent?: boolean | null,
+    Opened?: boolean | null,
+    Clicked?: boolean | null,
+    Unsubscribed?: boolean | null,
+    AbuseReport?: boolean | null,
+    Error?: boolean | null
+  } | null,
+  NotifyOncePerEmail?: boolean | null,
+  SigningEnabled?: boolean | null,
+  DeliveryMethod?: string | null,
+  SigningSecret?: string | null,
+  CreatedAt?: string | null | null,
+  UpdatedAt?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="blockers full type">
+
+```text
+{
+  code?: string | null,
+  title?: string | null,
+  detail?: string | null,
+  actor?: string | null,
+  subject?: string | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next_steps full type">
+
+```text
+{
+  id?: string | null,
+  actor?: string | null,
+  title?: string | null,
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  dns_record?: {
+    type?: string | null,
+    name?: string | null,
+    value?: string | null
+  } | null,
+  request_body?: {
+    content_type?: string | null,
+    parts?: {
+      name?: string | null,
+      content_type?: string | null,
+      required?: boolean | null,
+      repeatable?: boolean | null
+    }[] | null
+  } | null,
+  clears?: string[] | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="agent_notes full type">
+
+```text
+{
+  code?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="poll full type">
+
+```text
+{
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  after_seconds?: number | null,
+  max_attempts?: number | null,
+  until_state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  limit?: number | null,
+  offset?: number | null,
+  has_more?: boolean | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Deletes a webhook. Notifications already queued for it may still be delivered. Required Access Level: ModifyWebNotifications.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.elasticemail.api.webhooks.delete({ webhookId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | Identifier of the webhook (a UUID), as returned when it was added. |
+| `impersonateAs` | `string` | No | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | — |
+| `data` | `any \| null` | No | — |
+| `blockers` | `object[] \| null` | No | — |
+| `next_steps` | `object[] \| null` | No | — |
+| `agent_notes` | `object[] \| null` | No | — |
+| `poll` | `object \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="blockers full type">
+
+```text
+{
+  code?: string | null,
+  title?: string | null,
+  detail?: string | null,
+  actor?: string | null,
+  subject?: string | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next_steps full type">
+
+```text
+{
+  id?: string | null,
+  actor?: string | null,
+  title?: string | null,
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  dns_record?: {
+    type?: string | null,
+    name?: string | null,
+    value?: string | null
+  } | null,
+  request_body?: {
+    content_type?: string | null,
+    parts?: {
+      name?: string | null,
+      content_type?: string | null,
+      required?: boolean | null,
+      repeatable?: boolean | null
+    }[] | null
+  } | null,
+  clears?: string[] | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="agent_notes full type">
+
+```text
+{
+  code?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="poll full type">
+
+```text
+{
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  after_seconds?: number | null,
+  max_attempts?: number | null,
+  until_state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  limit?: number | null,
+  offset?: number | null,
+  has_more?: boolean | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Returns a webhook, including whether anything stops it from being notified. Its signing secret is never included. Required Access Level: ViewWebNotifications.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticemail.api.webhooks.get({ webhookId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | Identifier of the webhook (a UUID), as returned when it was added. |
+| `impersonateAs` | `string` | No | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | — |
+| `data` | `object \| null` | No | A webhook: the endpoint Elastic Email notifies, and the events it is notified of. |
+| `blockers` | `object[] \| null` | No | — |
+| `next_steps` | `object[] \| null` | No | — |
+| `agent_notes` | `object[] \| null` | No | — |
+| `poll` | `object \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  Id?: string | null,
+  Name?: string | null,
+  Url?: string | null,
+  IsEnabled?: boolean | null,
+  Events?: {
+    Sent?: boolean | null,
+    Opened?: boolean | null,
+    Clicked?: boolean | null,
+    Unsubscribed?: boolean | null,
+    AbuseReport?: boolean | null,
+    Error?: boolean | null
+  } | null,
+  NotifyOncePerEmail?: boolean | null,
+  SigningEnabled?: boolean | null,
+  DeliveryMethod?: string | null,
+  SigningSecret?: string | null,
+  CreatedAt?: string | null | null,
+  UpdatedAt?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="blockers full type">
+
+```text
+{
+  code?: string | null,
+  title?: string | null,
+  detail?: string | null,
+  actor?: string | null,
+  subject?: string | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next_steps full type">
+
+```text
+{
+  id?: string | null,
+  actor?: string | null,
+  title?: string | null,
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  dns_record?: {
+    type?: string | null,
+    name?: string | null,
+    value?: string | null
+  } | null,
+  request_body?: {
+    content_type?: string | null,
+    parts?: {
+      name?: string | null,
+      content_type?: string | null,
+      required?: boolean | null,
+      repeatable?: boolean | null
+    }[] | null
+  } | null,
+  clears?: string[] | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="agent_notes full type">
+
+```text
+{
+  code?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="poll full type">
+
+```text
+{
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  after_seconds?: number | null,
+  max_attempts?: number | null,
+  until_state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  limit?: number | null,
+  offset?: number | null,
+  has_more?: boolean | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+Returns the account's webhooks. Signing secrets are never included. Required Access Level: ViewWebNotifications.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticemail.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | How many webhooks to return. |
+| `offset` | `number` | No | How many webhooks to skip. |
+| `impersonateAs` | `string` | No | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `blockers` | `object[] \| null` | No | — |
+| `next_steps` | `object[] \| null` | No | — |
+| `agent_notes` | `object[] \| null` | No | — |
+| `poll` | `object \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  Id?: string | null,
+  Name?: string | null,
+  Url?: string | null,
+  IsEnabled?: boolean | null,
+  Events?: {
+    Sent?: boolean | null,
+    Opened?: boolean | null,
+    Clicked?: boolean | null,
+    Unsubscribed?: boolean | null,
+    AbuseReport?: boolean | null,
+    Error?: boolean | null
+  } | null,
+  NotifyOncePerEmail?: boolean | null,
+  SigningEnabled?: boolean | null,
+  DeliveryMethod?: string | null,
+  SigningSecret?: string | null,
+  CreatedAt?: string | null | null,
+  UpdatedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="blockers full type">
+
+```text
+{
+  code?: string | null,
+  title?: string | null,
+  detail?: string | null,
+  actor?: string | null,
+  subject?: string | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next_steps full type">
+
+```text
+{
+  id?: string | null,
+  actor?: string | null,
+  title?: string | null,
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  dns_record?: {
+    type?: string | null,
+    name?: string | null,
+    value?: string | null
+  } | null,
+  request_body?: {
+    content_type?: string | null,
+    parts?: {
+      name?: string | null,
+      content_type?: string | null,
+      required?: boolean | null,
+      repeatable?: boolean | null
+    }[] | null
+  } | null,
+  clears?: string[] | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="agent_notes full type">
+
+```text
+{
+  code?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="poll full type">
+
+```text
+{
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  after_seconds?: number | null,
+  max_attempts?: number | null,
+  until_state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  limit?: number | null,
+  offset?: number | null,
+  has_more?: boolean | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rotateSecret
+
+`webhooks.rotateSecret`
+
+Replaces the signing secret of a webhook added with signing, and returns the new secret in this response only. The previous secret is not kept, so update the endpoint promptly: a notification it rejects meanwhile is retried and signed with the new secret. Signatures are verified as Add Webhook describes. A webhook added without signing has no secret to rotate. Required Access Level: ModifyWebNotifications.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.elasticemail.api.webhooks.rotateSecret({ webhookId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | Identifier of the webhook (a UUID), as returned when it was added. |
+| `impersonateAs` | `string` | No | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | — |
+| `data` | `object \| null` | No | A webhook: the endpoint Elastic Email notifies, and the events it is notified of. |
+| `blockers` | `object[] \| null` | No | — |
+| `next_steps` | `object[] \| null` | No | — |
+| `agent_notes` | `object[] \| null` | No | — |
+| `poll` | `object \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  Id?: string | null,
+  Name?: string | null,
+  Url?: string | null,
+  IsEnabled?: boolean | null,
+  Events?: {
+    Sent?: boolean | null,
+    Opened?: boolean | null,
+    Clicked?: boolean | null,
+    Unsubscribed?: boolean | null,
+    AbuseReport?: boolean | null,
+    Error?: boolean | null
+  } | null,
+  NotifyOncePerEmail?: boolean | null,
+  SigningEnabled?: boolean | null,
+  DeliveryMethod?: string | null,
+  SigningSecret?: string | null,
+  CreatedAt?: string | null | null,
+  UpdatedAt?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="blockers full type">
+
+```text
+{
+  code?: string | null,
+  title?: string | null,
+  detail?: string | null,
+  actor?: string | null,
+  subject?: string | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next_steps full type">
+
+```text
+{
+  id?: string | null,
+  actor?: string | null,
+  title?: string | null,
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  dns_record?: {
+    type?: string | null,
+    name?: string | null,
+    value?: string | null
+  } | null,
+  request_body?: {
+    content_type?: string | null,
+    parts?: {
+      name?: string | null,
+      content_type?: string | null,
+      required?: boolean | null,
+      repeatable?: boolean | null
+    }[] | null
+  } | null,
+  clears?: string[] | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="agent_notes full type">
+
+```text
+{
+  code?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="poll full type">
+
+```text
+{
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  after_seconds?: number | null,
+  max_attempts?: number | null,
+  until_state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  limit?: number | null,
+  offset?: number | null,
+  has_more?: boolean | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Changes a webhook. Only the fields in the body change: a field left out, or sent as null, keeps its current value, while false is a value and turns the setting off, so send only what should change. Events change one at a time the same way. A URL other than the current one is sent a test notification first, sent and signed the way the webhook sends, and saved only if it answers with a 2xx status; a signed webhook's endpoint already has the secret, so 401 and 403 are refused here. The current URL sent back unchanged is not tested again, so a webhook whose endpoint fails can still be disabled with the object read from Load Webhook. Signing and the delivery method cannot be changed: add a new webhook under a different URL for that, then delete this one. Required Access Level: ModifyWebNotifications.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticemail.api.webhooks.update({ webhookId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | Identifier of the webhook (a UUID), as returned when it was added. |
+| `impersonateAs` | `string` | No | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. |
+| `Name` | `string` | No | New name, at most 150 characters. Left out or null keeps the current one; a blank name is refused. |
+| `Url` | `string` | No | New absolute http or https URL, at most 200 characters, that leads to a public internet address, not a private, loopback or other internal one. A URL other than the current one must answer a test notification, sent and signed the way the webhook sends, with a 2xx status before it is saved; the current URL sent back unchanged is not tested again. Left out or null keeps the current one; an empty URL is refused. |
+| `IsEnabled` | `boolean \| null` | No | True to send notifications, false to stop sending them. Left out or null keeps the current state. |
+| `Events` | `object` | No | Events to turn on or off. Each event left out, or sent as null, keeps its current setting; false turns it off. |
+| `NotifyOncePerEmail` | `boolean \| null` | No | True to send only the first occurrence of each event for an email, false to send every occurrence. Left out or null keeps the current setting. |
+
+<AccordionGroup>
+<Accordion title="Events full type">
+
+```text
+{
+  Sent?: boolean | null,
+  Opened?: boolean | null,
+  Clicked?: boolean | null,
+  Unsubscribed?: boolean | null,
+  AbuseReport?: boolean | null,
+  Error?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | — |
+| `data` | `object \| null` | No | A webhook: the endpoint Elastic Email notifies, and the events it is notified of. |
+| `blockers` | `object[] \| null` | No | — |
+| `next_steps` | `object[] \| null` | No | — |
+| `agent_notes` | `object[] \| null` | No | — |
+| `poll` | `object \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  Id?: string | null,
+  Name?: string | null,
+  Url?: string | null,
+  IsEnabled?: boolean | null,
+  Events?: {
+    Sent?: boolean | null,
+    Opened?: boolean | null,
+    Clicked?: boolean | null,
+    Unsubscribed?: boolean | null,
+    AbuseReport?: boolean | null,
+    Error?: boolean | null
+  } | null,
+  NotifyOncePerEmail?: boolean | null,
+  SigningEnabled?: boolean | null,
+  DeliveryMethod?: string | null,
+  SigningSecret?: string | null,
+  CreatedAt?: string | null | null,
+  UpdatedAt?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="blockers full type">
+
+```text
+{
+  code?: string | null,
+  title?: string | null,
+  detail?: string | null,
+  actor?: string | null,
+  subject?: string | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next_steps full type">
+
+```text
+{
+  id?: string | null,
+  actor?: string | null,
+  title?: string | null,
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  dns_record?: {
+    type?: string | null,
+    name?: string | null,
+    value?: string | null
+  } | null,
+  request_body?: {
+    content_type?: string | null,
+    parts?: {
+      name?: string | null,
+      content_type?: string | null,
+      required?: boolean | null,
+      repeatable?: boolean | null
+    }[] | null
+  } | null,
+  clears?: string[] | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="agent_notes full type">
+
+```text
+{
+  code?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="poll full type">
+
+```text
+{
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  after_seconds?: number | null,
+  max_attempts?: number | null,
+  until_state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  limit?: number | null,
+  offset?: number | null,
+  has_more?: boolean | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

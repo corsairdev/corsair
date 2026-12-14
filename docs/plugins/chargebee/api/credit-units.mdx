@@ -1,0 +1,316 @@
+---
+title: "Chargebee API: Credit Units"
+sidebarTitle: "Credit Units"
+description: "Chargebee API reference for Credit Units: 5 `chargebee.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`creditUnits.archive`
+
+Archive a credit unit. Archives an active credit unit. Once archived, the credit unit can no longer be used to create grant configurations for items and grant configuration overrides for subscriptions. Any grants that were already configured for this credit unit will continue to be effective.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chargebee.api.creditUnits.archive({ creditUnitId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `creditUnitId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credit_unit` | `object \| null` | No | Credit units power credit-based billing for usage-based products, letting you get paid upfront while customers spend credits as they use your product's features. Each credit unit is a customizable consumption unit, such as AI credits or API calls, that you define beyond Chargebee's built-in pricing dimensions. When should you use credit units? --------------------------------- Credit units are a good fit when: * Customers have widely varying usage patterns * Business costs scale with consumption * Upfront cash flow is preferred How does it work? ----------------- 1. Create a credit unit (say, "AI Credits") 2. Configure credit grants on your plans (e.g., a Pro Plan priced at $20 USD includes 100 AI Credits) 3. Track customer usage in real time 4. Bill for actual consumption **What happens when credits are exhausted?** Once the provisioned credits are exhausted, further consumption draws from the overdraft balance up to its configured limit. Configure overdraft behavior for a credit unit using [**is_unlimited**](#is_unlimited) and [**overdraft_amount**](#overdraft_amount), so customers can continue consuming, purchase more, or pay for overage depending on your setup. |
+
+<AccordionGroup>
+<Accordion title="credit_unit full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  external_name?: string | null,
+  status?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  created_at?: number | null,
+  created_by?: string | null,
+  updated_by?: string | null,
+  is_unlimited?: boolean | null,
+  overdraft_amount?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`creditUnits.create`
+
+Create a credit unit. Creates a new credit unit in the active status.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.creditUnits.create({ id: 'cust_8gsnbYfsMLds', is_unlimited: true, name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `id` | `string` | Yes | Unique identifier for the credit unit. Must be unique across the site. |
+| `name` | `string` | Yes | Internal display name for the credit unit. Must be unique across the site. |
+| `is_unlimited` | `boolean` | Yes | Indicates whether the credit unit allows unlimited overdraft consumption. When `true`, grace consumption continues without a cap after the allocated grants are exhausted. When `false`, provide `overdraft_amount` to cap the grace consumption. |
+| `overdraft_amount` | `string` | No | The amount up to which grace consumption is allowed after the allocated grants are exhausted. A non-negative decimal value that applies only when `is_unlimited` is `false`; zero is accepted. |
+| `external_name` | `string` | No | Customer-facing display name for the credit unit. Must be unique across the site. Defaults to `name` when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credit_unit` | `object \| null` | No | Credit units power credit-based billing for usage-based products, letting you get paid upfront while customers spend credits as they use your product's features. Each credit unit is a customizable consumption unit, such as AI credits or API calls, that you define beyond Chargebee's built-in pricing dimensions. When should you use credit units? --------------------------------- Credit units are a good fit when: * Customers have widely varying usage patterns * Business costs scale with consumption * Upfront cash flow is preferred How does it work? ----------------- 1. Create a credit unit (say, "AI Credits") 2. Configure credit grants on your plans (e.g., a Pro Plan priced at $20 USD includes 100 AI Credits) 3. Track customer usage in real time 4. Bill for actual consumption **What happens when credits are exhausted?** Once the provisioned credits are exhausted, further consumption draws from the overdraft balance up to its configured limit. Configure overdraft behavior for a credit unit using [**is_unlimited**](#is_unlimited) and [**overdraft_amount**](#overdraft_amount), so customers can continue consuming, purchase more, or pay for overage depending on your setup. |
+
+<AccordionGroup>
+<Accordion title="credit_unit full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  external_name?: string | null,
+  status?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  created_at?: number | null,
+  created_by?: string | null,
+  updated_by?: string | null,
+  is_unlimited?: boolean | null,
+  overdraft_amount?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`creditUnits.list`
+
+List credit units. Retrieves a paginated list of credit units meeting all the conditions specified in the filter parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.creditUnits.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `limit` | `number` | No | The number of resources to be returned. |
+| `offset` | `string` | No | Determines your position in the list for pagination. To ensure that the next page is retrieved correctly, always set `offset` to the value of `next_offset` obtained in the previous iteration of the API call. |
+| `status` | `object` | No | optional, enumerated string filter The current lifecycle status of the credit unit. Possible values are : active, archived. **Supported operators :** is, in **Example →** *status\\[is\\] = "active"* |
+| `id` | `object` | No | optional, string filter The unique identifier of the credit unit. **Supported operators :** is, in **Example →** *id\\[is\\] = "ai_tokens_001"* |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  is?: active | archived,
+  in?: string
+}
+```
+</Accordion>
+
+<Accordion title="id full type">
+
+```text
+{
+  is?: string,
+  in?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | — |
+| `next_offset` | `string \| null` | No | This attribute is returned only if more resources are present. To fetch the next set of resources use this value for the input parameter `offset`. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  credit_unit?: {
+    id?: string | null,
+    name?: string | null,
+    external_name?: string | null,
+    status?: string | null,
+    resource_version?: number | null,
+    updated_at?: number | null,
+    created_at?: number | null,
+    created_by?: string | null,
+    updated_by?: string | null,
+    is_unlimited?: boolean | null,
+    overdraft_amount?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reactivate
+
+`creditUnits.reactivate`
+
+Reactivate a credit unit. Reactivates an archived credit unit. Once reactivated, the credit unit can be used to configure grants for plans, add-ons, and charges, as well as grant configuration overrides for subscriptions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chargebee.api.creditUnits.reactivate({ creditUnitId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `creditUnitId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credit_unit` | `object \| null` | No | Credit units power credit-based billing for usage-based products, letting you get paid upfront while customers spend credits as they use your product's features. Each credit unit is a customizable consumption unit, such as AI credits or API calls, that you define beyond Chargebee's built-in pricing dimensions. When should you use credit units? --------------------------------- Credit units are a good fit when: * Customers have widely varying usage patterns * Business costs scale with consumption * Upfront cash flow is preferred How does it work? ----------------- 1. Create a credit unit (say, "AI Credits") 2. Configure credit grants on your plans (e.g., a Pro Plan priced at $20 USD includes 100 AI Credits) 3. Track customer usage in real time 4. Bill for actual consumption **What happens when credits are exhausted?** Once the provisioned credits are exhausted, further consumption draws from the overdraft balance up to its configured limit. Configure overdraft behavior for a credit unit using [**is_unlimited**](#is_unlimited) and [**overdraft_amount**](#overdraft_amount), so customers can continue consuming, purchase more, or pay for overage depending on your setup. |
+
+<AccordionGroup>
+<Accordion title="credit_unit full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  external_name?: string | null,
+  status?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  created_at?: number | null,
+  created_by?: string | null,
+  updated_by?: string | null,
+  is_unlimited?: boolean | null,
+  overdraft_amount?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`creditUnits.update`
+
+Update a credit unit. Updates an existing credit unit.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.creditUnits.update({ creditUnitId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `creditUnitId` | `string` | Yes | — |
+| `name` | `string` | No | Updated internal display name for the credit unit. Must be unique across the site. |
+| `external_name` | `string` | No | Updated customer-facing display name for the credit unit. Must be unique across the site. At least one of `name` or `external_name` should be provided. Only credit units with the `active` status can be updated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credit_unit` | `object \| null` | No | Credit units power credit-based billing for usage-based products, letting you get paid upfront while customers spend credits as they use your product's features. Each credit unit is a customizable consumption unit, such as AI credits or API calls, that you define beyond Chargebee's built-in pricing dimensions. When should you use credit units? --------------------------------- Credit units are a good fit when: * Customers have widely varying usage patterns * Business costs scale with consumption * Upfront cash flow is preferred How does it work? ----------------- 1. Create a credit unit (say, "AI Credits") 2. Configure credit grants on your plans (e.g., a Pro Plan priced at $20 USD includes 100 AI Credits) 3. Track customer usage in real time 4. Bill for actual consumption **What happens when credits are exhausted?** Once the provisioned credits are exhausted, further consumption draws from the overdraft balance up to its configured limit. Configure overdraft behavior for a credit unit using [**is_unlimited**](#is_unlimited) and [**overdraft_amount**](#overdraft_amount), so customers can continue consuming, purchase more, or pay for overage depending on your setup. |
+
+<AccordionGroup>
+<Accordion title="credit_unit full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  external_name?: string | null,
+  status?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  created_at?: number | null,
+  created_by?: string | null,
+  updated_by?: string | null,
+  is_unlimited?: boolean | null,
+  overdraft_amount?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

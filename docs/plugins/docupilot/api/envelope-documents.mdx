@@ -1,0 +1,257 @@
+---
+title: "Docupilot API: Envelope Documents"
+sidebarTitle: "Envelope Documents"
+description: "Docupilot API reference for Envelope Documents: 6 `docupilot.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Docupilot API reference](/plugins/docupilot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`envelopeDocuments.add`
+
+Add documents to an envelope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.docupilot.api.envelopeDocuments.add({
+	id: '1',
+	attachments: [{ base64: 'JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSA+PgplbmRvYmoKeHJlZgowIDQKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTggMDAwMDAgbiAKMDAwMDAwMDExNSAwMDAwMCBuIAp0cmFpbGVyCjw8IC9TaXplIDQgL1Jvb3QgMSAwIFIgPj4Kc3RhcnR4cmVmCjE4NgolJUVPRgo=', filename: 'supplier-agreement.pdf', contentType: 'application/pdf' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+| `id` | `string` | Yes | — |
+| `attachments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Docupilot accepted the call; it answered with no body. |
+
+
+
+---
+
+## delete
+
+`envelopeDocuments.delete`
+
+Delete an envelope document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.docupilot.api.envelopeDocuments.delete({ envelope_id: '1', id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+| `envelope_id` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Docupilot accepted the call; it answered with no body. |
+
+
+
+---
+
+## download
+
+`envelopeDocuments.download`
+
+Download envelope file.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.docupilot.api.envelopeDocuments.download({ document_id: '1', id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+| `document_id` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `response_type` | `stream \| url` | No | If stream, returns the document as a downloadable file. If url, returns JSON with file_url and file_name. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  file_url?: string | null,
+  file_name?: string | null
+} | {
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## downloadAttachment
+
+`envelopeDocuments.downloadAttachment`
+
+Download an individual attachment.
+
+**Risk:** `read`
+
+```ts
+await corsair.docupilot.api.envelopeDocuments.downloadAttachment({ attachment_id: '1', id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+| `attachment_id` | `string` | Yes | — |
+| `format` | `json \| octet-stream` | No | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## preview
+
+`envelopeDocuments.preview`
+
+Download the preview bytes for a document in an eSignature envelope.
+
+**Risk:** `read`
+
+```ts
+await corsair.docupilot.api.envelopeDocuments.preview({ document_id: '1', id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+| `document_id` | `string` | Yes | — |
+| `format` | `json \| pdf` | No | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## update
+
+`envelopeDocuments.update`
+
+Update envelope document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.docupilot.api.envelopeDocuments.update({ envelope_id: '1', id: '2', order: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+| `envelope_id` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `fields_meta` | `Record<string, any> \| null` | No | — |
+| `order` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `document_name` | `string \| null` | No | — |
+| `fields_meta` | `Record<string, any> \| null \| null` | No | — |
+| `order` | `number \| null` | No | — |
+
+
+
+---
+

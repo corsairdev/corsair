@@ -1,0 +1,127 @@
+---
+title: "AssemblyAI API: Sync"
+sidebarTitle: "Sync"
+description: "AssemblyAI API reference for Sync: 2 `assemblyai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [AssemblyAI API reference](/plugins/assemblyai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## transcribe
+
+`sync.transcribe`
+
+Transcribe a short audio file.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.assemblyai.api.sync.transcribe({
+	audio: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `X-AAI-Model` | `universal-3-6-pro \| universal-3-5-pro` | No | Model identifier used for request routing. Use `universal-3-6-pro`. `universal-3-5-pro` is retired: requests that set it, or its legacy aliases `u3-sync-pro` and `u3-pro`, are routed to `universal-3-6-pro`. See [Speech model versions and deprecations](https://www.assemblyai.com/docs/getting-started/model-versions-and-deprecations). |
+| `token` | `string` | No | API key alternative for clients that cannot set the `Authorization` header. The header wins when both are present. |
+| `audio` | `string \| object \| custom` | Yes | Raw audio bytes. Set the part's Content-Type to `audio/wav` for WAV files or `audio/pcm` for raw S16LE little-endian PCM. Compressed audio is also accepted: `audio/aac`, `audio/mpeg` (MP3), `audio/mp4` (M4A), `audio/ogg` (Ogg/Opus), `audio/flac`, or `audio/webm`. |
+| `config` | `object` | No | Optional transcription configuration. |
+
+<AccordionGroup>
+<Accordion title="audio full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+  sample_rate?: 8000 | 16000 | 22050 | 24000 | 32000 | 44100 | 48000,
+  channels?: 1 | 2,
+  prompt?: string,
+  keyterms_prompt?: string[],
+  conversation_context?: string | string[],
+  language_codes?: en | es | de | fr | it | pt | tr | nl | sv | no | da | fi | hi | vi | ar | he | ja | ur | zh | ko | ca | gl | ru | ro | et | fa | yue | af | mr | zu | xh | nn | en_au | en_uk | (en | es | de | fr | it | pt | tr | nl | sv | no | da | fi | hi | vi | ar | he | ja | ur | zh | ko | ca | gl | ru | ro | et | fa | yue | af | mr | zu | xh | nn | en_au | en_uk)[],
+  timestamps?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string \| null` | No | Full transcript of the audio. |
+| `words` | `object[] \| null` | No | Per-word confidence scores, plus `start`/`end` timestamps when the request sets `timestamps` to `true`. |
+| `confidence` | `number \| null` | No | Overall transcript confidence (0–1). |
+| `audio_duration_ms` | `number \| null` | No | Duration of the submitted audio in milliseconds. |
+| `session_id` | `string \| null` | No | Server-generated request identifier. Include this in support requests. |
+| `request_time_ms` | `number \| null` | No | End-to-end server-side processing time for the request in milliseconds, covering queue wait, decoding, and inference. |
+| `post_speech_ms` | `number \| null` | No | `/v1/transcribe/live` only: milliseconds from the last audio byte the server received to the finished transcript, the wait after the caller stops sending. `request_time_ms` on that endpoint includes the upload, so compare latency across the two endpoints with this field. Omitted on `/v1/transcribe`. |
+
+<AccordionGroup>
+<Accordion title="words full type">
+
+```text
+{
+  text?: string | null,
+  start?: number | null,
+  end?: number | null,
+  confidence?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## warm
+
+`sync.warm`
+
+Pre-warm a connection.
+
+**Risk:** `read`
+
+```ts
+await corsair.assemblyai.api.sync.warm({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `X-AAI-Model` | `universal-3-6-pro \| universal-3-5-pro` | No | Model identifier used for request routing. Use the same value as your `/v1/transcribe` request so the warmed connection matches the path the transcription will take. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `warm` | `string \| null` | No | — |
+
+
+
+---
+

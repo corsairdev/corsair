@@ -1,0 +1,174 @@
+---
+title: "Okta API: Roles"
+sidebarTitle: "Roles"
+description: "Okta API reference for Roles: 4 `okta.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Okta API reference](/plugins/okta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## subscriptions.get
+
+`roles.subscriptions.get`
+
+Retrieve a subscription for a role.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.roles.subscriptions.get({ roleRef: 'ACCESS_CERTIFICATIONS_ADMIN', notificationType: 'AD_AGENT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleRef` | `ACCESS_CERTIFICATIONS_ADMIN \| ACCESS_REQUESTS_ADMIN \| API_ACCESS_MANAGEMENT_ADMIN \| APP_ADMIN \| CUSTOM \| GROUP_MEMBERSHIP_ADMIN \| HELP_DESK_ADMIN \| ORG_ADMIN \| READ_ONLY_ADMIN \| REPORT_ADMIN \| SUPER_ADMIN \| USER_ADMIN \| WORKFLOWS_ADMIN \| string` | Yes | A reference to an existing role. Standard roles require a `roleType`, while Custom Roles require a `roleId`. See [Standard roles](/openapi/okta-management/guides/roles/#standard-roles). |
+| `notificationType` | `AD_AGENT \| AGENT_AUTO_UPDATE_NOTIFICATION \| AGENT_AUTO_UPDATE_NOTIFICATION_LDAP \| APP_IMPORT \| CONNECTOR_AGENT \| IWA_AGENT \| LDAP_AGENT \| OKTA_ANNOUNCEMENT \| OKTA_UPDATE \| RATELIMIT_NOTIFICATION \| REPORT_SUSPICIOUS_ACTIVITY \| USER_DEPROVISION \| USER_LOCKED_OUT` | Yes | The type of notification |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channels` | `string[] \| null` | No | An array of sources send notifications to users. &gt; **Note**: Currently, Okta only allows `email` channels. |
+| `notificationType` | `string \| null` | No | The type of notification |
+| `status` | `string \| null` | No | The status of the subscription |
+| `_links` | `object \| null` | No | Discoverable resources related to the subscription |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscriptions.list
+
+`roles.subscriptions.list`
+
+List all subscriptions for a role.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.roles.subscriptions.list({ roleRef: 'ACCESS_CERTIFICATIONS_ADMIN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleRef` | `ACCESS_CERTIFICATIONS_ADMIN \| ACCESS_REQUESTS_ADMIN \| API_ACCESS_MANAGEMENT_ADMIN \| APP_ADMIN \| CUSTOM \| GROUP_MEMBERSHIP_ADMIN \| HELP_DESK_ADMIN \| ORG_ADMIN \| READ_ONLY_ADMIN \| REPORT_ADMIN \| SUPER_ADMIN \| USER_ADMIN \| WORKFLOWS_ADMIN \| string` | Yes | A reference to an existing role. Standard roles require a `roleType`, while Custom Roles require a `roleId`. See [Standard roles](/openapi/okta-management/guides/roles/#standard-roles). |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  channels?: string[] | null,
+  notificationType?: string | null,
+  status?: string | null,
+  _links?: {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## subscriptions.subscribe
+
+`roles.subscriptions.subscribe`
+
+Subscribe a role to a specific notification type.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.roles.subscriptions.subscribe({ roleRef: 'ACCESS_CERTIFICATIONS_ADMIN', notificationType: 'AD_AGENT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleRef` | `ACCESS_CERTIFICATIONS_ADMIN \| ACCESS_REQUESTS_ADMIN \| API_ACCESS_MANAGEMENT_ADMIN \| APP_ADMIN \| CUSTOM \| GROUP_MEMBERSHIP_ADMIN \| HELP_DESK_ADMIN \| ORG_ADMIN \| READ_ONLY_ADMIN \| REPORT_ADMIN \| SUPER_ADMIN \| USER_ADMIN \| WORKFLOWS_ADMIN \| string` | Yes | A reference to an existing role. Standard roles require a `roleType`, while Custom Roles require a `roleId`. See [Standard roles](/openapi/okta-management/guides/roles/#standard-roles). |
+| `notificationType` | `AD_AGENT \| AGENT_AUTO_UPDATE_NOTIFICATION \| AGENT_AUTO_UPDATE_NOTIFICATION_LDAP \| APP_IMPORT \| CONNECTOR_AGENT \| IWA_AGENT \| LDAP_AGENT \| OKTA_ANNOUNCEMENT \| OKTA_UPDATE \| RATELIMIT_NOTIFICATION \| REPORT_SUSPICIOUS_ACTIVITY \| USER_DEPROVISION \| USER_LOCKED_OUT` | Yes | The type of notification |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Okta accepted the call; it answered with no body. |
+
+
+
+---
+
+## subscriptions.unsubscribe
+
+`roles.subscriptions.unsubscribe`
+
+Unsubscribe a role from a specific notification type.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.roles.subscriptions.unsubscribe({ roleRef: 'ACCESS_CERTIFICATIONS_ADMIN', notificationType: 'AD_AGENT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleRef` | `ACCESS_CERTIFICATIONS_ADMIN \| ACCESS_REQUESTS_ADMIN \| API_ACCESS_MANAGEMENT_ADMIN \| APP_ADMIN \| CUSTOM \| GROUP_MEMBERSHIP_ADMIN \| HELP_DESK_ADMIN \| ORG_ADMIN \| READ_ONLY_ADMIN \| REPORT_ADMIN \| SUPER_ADMIN \| USER_ADMIN \| WORKFLOWS_ADMIN \| string` | Yes | A reference to an existing role. Standard roles require a `roleType`, while Custom Roles require a `roleId`. See [Standard roles](/openapi/okta-management/guides/roles/#standard-roles). |
+| `notificationType` | `AD_AGENT \| AGENT_AUTO_UPDATE_NOTIFICATION \| AGENT_AUTO_UPDATE_NOTIFICATION_LDAP \| APP_IMPORT \| CONNECTOR_AGENT \| IWA_AGENT \| LDAP_AGENT \| OKTA_ANNOUNCEMENT \| OKTA_UPDATE \| RATELIMIT_NOTIFICATION \| REPORT_SUSPICIOUS_ACTIVITY \| USER_DEPROVISION \| USER_LOCKED_OUT` | Yes | The type of notification |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Okta accepted the call; it answered with no body. |
+
+
+
+---
+

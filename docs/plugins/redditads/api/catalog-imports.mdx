@@ -1,0 +1,197 @@
+---
+title: "Reddit Ads API: Catalog Imports"
+sidebarTitle: "Catalog Imports"
+description: "Reddit Ads API reference for Catalog Imports: 3 `redditads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Reddit Ads API reference](/plugins/redditads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getReport
+
+`catalogImports.getReport`
+
+Fetches a catalog import's report: the plugin reads the report link Reddit returns (it expires at `expires_at`) and returns the report file itself in `report`, with details on each product's processing status and issues. The link is not returned. When Reddit skipped the import because the feed contents did not change (HTTP 204), the answer is `{ noData: true, reason }`.
+
+**Risk:** `read`
+
+```ts
+await corsair.redditads.api.catalogImports.getReport({ import_id: '00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `import_id` | `string` | Yes | The catalog import ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    expires_at?: string | null
+  } | null,
+  report?: {
+    contentBase64?: string | null,
+    text?: string | null,
+    contentType?: string | null,
+    byteLength?: number | null,
+    filename?: string | null,
+    contentOmitted?: string | null,
+    fileId?: string | null
+  } | null
+} | {
+  noData: true,
+  reason?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`catalogImports.list`
+
+Retrieve all imports for a catalog.
+
+**Risk:** `read`
+
+```ts
+await corsair.redditads.api.catalogImports.list({ catalog_id: '00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string` | Yes | The product catalog ID. |
+| `feed_ids` | `string[]` | No | Filter by product feed IDs. |
+| `statuses` | `(PENDING \| PROCESSING \| COMPLETED \| FAILED \| SKIPPED)[]` | No | Filter by catalog import statuses. |
+| `page_token` | `string` | No | The token for the page to retrieve. |
+| `page_size` | `number` | No | The number of items to be returned by page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `next_page_token` | `string \| null \| null` | No | The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  catalog_id?: string | null,
+  feed_id?: string | null,
+  filename?: string | null,
+  status?: string | null,
+  summary?: {
+    added_products_count?: number | null | null,
+    modified_products_count?: number | null | null,
+    deleted_products_count?: number | null | null,
+    invalid_products_count?: number | null | null,
+    issues?: {
+      critical?: Record<string, number> | null | null,
+      warning?: Record<string, number> | null | null
+    } | null | null
+  } | null | null,
+  created_at?: string | null,
+  modified_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_url?: string | null | null,
+  previous_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIssues
+
+`catalogImports.listIssues`
+
+Retrieve a list of the catalog's import issues. See [troubleshooting](https://business.reddithelp.com/s/article/troubleshoot-catalogs) and [catalog requirements](https://business.reddithelp.com/s/article/catalog-requirements) for more details.
+
+**Risk:** `read`
+
+```ts
+await corsair.redditads.api.catalogImports.listIssues({ import_id: '00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `import_id` | `string` | Yes | The catalog import ID. |
+| `code` | `INTERNAL_ERROR \| FETCH_ERROR \| FILE_NOT_FOUND \| INVALID_FEED_URL \| UNAUTHORIZED_ERROR \| INVALID_FILE_FORMAT \| INVALID_FILE_ENCODING \| INVALID_FILE_HEADER \| INVALID_LINE_FORMAT \| INVALID_DELIMITER \| INCORRECT_PRODUCTS_COUNT \| MISSING_PRODUCT_ID \| MISSING_TITLE \| MISSING_DESCRIPTION \| MISSING_LINK \| MISSING_IMAGE_LINK \| MISSING_PRICE \| INVALID_PRODUCT_ID \| INVALID_TITLE \| INVALID_DESCRIPTION \| INVALID_LINK \| INVALID_IMAGE_LINK \| INVALID_PRICE \| INVALID_ITEM_GROUP_ID \| INVALID_ADDITIONAL_IMAGE_LINKS \| INVALID_MOBILE_LINK \| INVALID_SALE_PRICE \| INVALID_PRODUCT_TYPE \| INVALID_COLOR \| INVALID_CUSTOM_LABEL_0 \| INVALID_CUSTOM_LABEL_1 \| INVALID_CUSTOM_LABEL_2 \| INVALID_CUSTOM_LABEL_3 \| INVALID_CUSTOM_LABEL_4 \| INVALID_SALE_PRICE_EFFECTIVE_DATE \| INVALID_EXPIRATION_DATE \| INVALID_ADULT \| INVALID_AGE_GROUP \| INVALID_GENDER \| INVALID_MATERIAL \| INVALID_PATTERN \| INVALID_SIZE \| INVALID_SIZE_TYPE \| INVALID_BRAND \| INVALID_CONDITION \| INVALID_GTIN \| INVALID_MPN \| INVALID_AVAILABILITY \| INVALID_AVERAGE_REVIEW_RATING \| INVALID_COST_OF_GOODS_SOLD \| INVALID_CUSTOM_NUMBER_0 \| INVALID_CUSTOM_NUMBER_1 \| INVALID_CUSTOM_NUMBER_2 \| INVALID_CUSTOM_NUMBER_3 \| INVALID_CUSTOM_NUMBER_4 \| INVALID_GOOGLE_PRODUCT_CATEGORY \| INVALID_IS_BUNDLE \| INVALID_LIFESTYLE_IMAGE_LINK \| INVALID_NUMBER_OF_RATINGS \| INVALID_PLATFORM_SPECIFIC_LINK \| INVALID_PRODUCT_DETAIL \| INVALID_PRODUCT_HIGHLIGHT \| INCOMPATIBLE_WITH_FUTURE_RELEASE` | No | The issue code encountered in the catalog import. |
+| `page_token` | `string` | No | The token for the page to retrieve. |
+| `page_size` | `number` | No | The number of items to be returned by page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `next_page_token` | `string \| null \| null` | No | The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  import_id?: string | null,
+  severity?: string | null,
+  code?: string | null,
+  message?: string | null,
+  line?: number | null | null,
+  field?: string | null | null,
+  product_id?: string | null | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_url?: string | null | null,
+  previous_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

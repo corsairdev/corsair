@@ -1,0 +1,147 @@
+---
+title: "Procore API: Specifications User Permissions"
+sidebarTitle: "Specifications User Permissions"
+description: "Procore API reference for Specifications User Permissions: 2 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`specificationsUserPermissions.list`
+
+Get the Specifications User Permissions. Returns the Specifications User Permissions.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.specificationsUserPermissions.list({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `name \| company` | No | Direction (asc/desc) can be controlled by the presence or absence of '-' before the sort parameter |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  query?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    company_directory_admin?: boolean | null,
+    project_directory_admin?: boolean | null,
+    has_permission_template?: boolean | null,
+    contact_id?: string | number | null,
+    name?: string | number | null,
+    user_access_level?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    vendor?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`specificationsUserPermissions.update`
+
+Update the Specifications User Permissions. Project-level: takes the project id. Needs approval: it changes who can see or work in a project or company (X38).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.specificationsUserPermissions.update({
+	company_id: '8',
+	project_id: '6778',
+	user_id: '5447',
+	user_access_level_id: '4',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `user_id` | `string` | Yes | User ID |
+| `user_access_level_id` | `1 \| 2 \| 3 \| 4` | Yes | User Access Level ID - '1' for None, '2' for Read-Only, '3' for Standard, '4' for Admin |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  company_directory_admin?: boolean | null,
+  project_directory_admin?: boolean | null,
+  has_permission_template?: boolean | null,
+  contact_id?: string | number | null,
+  name?: string | number | null,
+  user_access_level?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  vendor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

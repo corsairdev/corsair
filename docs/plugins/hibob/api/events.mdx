@@ -1,0 +1,98 @@
+---
+title: "HiBob API: Events"
+sidebarTitle: "Events"
+description: "HiBob API reference for Events: 1 `hibob.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## search
+
+`events.search`
+
+Calendar events are company-wide holidays and closures (and similar events) that affect work schedules and time off. Use this API to read those events and keep Bob's external calendars in sync. Each event is tied to a `calendarId` and `siteId`. To see which calendars and sites exist in your company (and their IDs), call the [Get a specific company list by name](https://apidocs.hibob.com/reference/get_company-named-lists-listname) endpoint with `listName = calendar` or `site`. **Events for a specific employee** To get the events that apply to a specific employee, you need to find out the calendar linked to the employee. The employee uses their site's default holiday calendar unless a calendar is set on the employment table. Read the following fields with the [Search employee by ID](https://apidocs.hibob.com/reference/post_people-identifier) endpoint (`POST /v1/people/{identifier}`): `payroll.employment.calendarId` and `work.siteId`. Then fetch the employee's assigned calendar events: -
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.events.search({
+	filters: [{
+		fieldId: '/calendarEvent/startDate',
+		operator: 'equals',
+		values: ['Engineering'],
+	}, {
+		fieldId: '/calendarEvent/startDate',
+		operator: 'equals',
+		values: ['Engineering'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `(/calendarEvent/id \| /calendarEvent/name \| /calendarEvent/startDate \| /calendarEvent/endDate \| /calendarEvent/datePortion \| /calendarEvent/eventSource \| /calendarEvent/eventType \| /calendarEvent/isWorkingDay \| /calendarEvent/siteId \| /calendarEvent/calendarId \| /calendarEvent/coverImage \| /calendarEvent/visibility)[] \| null` | No | List of field IDs to include in each result item (see `CalendarEventFieldId` for the available field IDs — they match the keys on each item in the response). When omitted, all available fields are returned. |
+| `filters` | `object[]` | Yes | Filters to apply to the search results. You MUST always provide a date range as exactly two filters on `/calendarEvent/startDate` — one with operator `from` and one with operator `to`. Both are mandatory; requests without this pair are rejected with `400 Bad Request`. The inclusive number of days from the `from` date through the `to` date must be between **1** and **366**; otherwise you receive **400** with `exception.calendar.publicApi.invalidDateRange` (empty or inverted range) or `exception.calendar.publicApi.dateRangeTooLong` (more than 366 days). On top of the mandatory date range you may add more optional filters. Any other `fieldId` under `filters` (for example `/calendarEvent/visibility`) is rejected with **400** and `exception.calendar.publicApi.unsupportedFilterField`. Example minimal payload: [&#123;"fieldId":"/calendarEvent/startDate","operator":"from","values":["2024-01-01"]&#125;, &#123;"fieldId":"/calendarEvent/startDate","operator":"to","values":["2024-01-31"]&#125;] |
+| `limit` | `number \| null` | No | Maximum number of results per page (allowed range 1–500). When omitted, the server applies its own default (often 50). |
+| `cursor` | `string \| null` | No | Opaque cursor from a previous response's `response_metadata.next_cursor`. Omit on the first request; when present it must be a non-empty opaque token (empty string is not valid). |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  fieldId: /calendarEvent/startDate | /calendarEvent/calendarId | /calendarEvent/eventType | /calendarEvent/siteId,
+  operator: string,
+  values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Page of matching calendar events. Each item is keyed by field ID (e.g. `/calendarEvent/id`, `/calendarEvent/name`); only the fields requested in `fields` are populated. Empty when there are no matches. |
+| `response_metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  /calendarEvent/id?: string | null | null,
+  /calendarEvent/name?: string | null | null,
+  /calendarEvent/startDate?: string | null | null,
+  /calendarEvent/endDate?: string | null | null,
+  /calendarEvent/datePortion?: string | null | null,
+  /calendarEvent/eventSource?: string | null | null,
+  /calendarEvent/eventType?: string | null | null,
+  /calendarEvent/isWorkingDay?: boolean | null | null,
+  /calendarEvent/siteId?: string | null | null,
+  /calendarEvent/calendarId?: string | null | null,
+  /calendarEvent/coverImage?: string | null | null,
+  /calendarEvent/visibility?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

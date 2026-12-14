@@ -1,0 +1,1341 @@
+---
+title: "Deputy API: Timesheets"
+sidebarTitle: "Timesheets"
+description: "Deputy API reference for Timesheets: 11 `deputy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deputy API reference](/plugins/deputy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## autoEnd
+
+`timesheets.autoEnd`
+
+End a timesheet without children, automatically calculates children from roster Only requires timesheet ID. All other data (start, end, children, meal breaks) are calculated automatically.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.timesheets.autoEnd({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  managerNotified?: boolean | null,
+  id?: number | null,
+  employeeId?: number | null,
+  start?: string | null,
+  end?: string | null,
+  mealBreakSlots?: {
+    type?: string | null,
+    start?: string | null,
+    end?: string | null,
+    state?: string | null
+  }[] | null,
+  totalTime?: number | null,
+  shiftId?: number | null,
+  employeeComment?: string | null,
+  disputed?: boolean | null,
+  timeApproved?: boolean | null,
+  area?: {
+    id?: number | null,
+    name?: string | null,
+    locationId?: number | null,
+    locationName?: string | null
+  } | null,
+  inProgress?: boolean | null,
+  autoRounded?: boolean | null,
+  fileId?: number | null,
+  children?: {
+    start?: string | null,
+    end?: string | null,
+    areaId?: number | null,
+    id?: number | null,
+    areaName?: string | null,
+    locationId?: number | null,
+    locationName?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`timesheets.create`
+
+Create a new timesheets. It can approve the timesheet's time and pay (isTimeApproved, isPayRuleApproved), which sends it to payroll.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deputy.api.timesheets.create({
+	employeeId: 7,
+	start: '2026-12-08T09:00:00Z',
+	end: '2026-12-08T17:00:00Z',
+	mealBreak: 30,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | No | — |
+| `employeeId` | `number` | No | — |
+| `employeeHistoryId` | `number` | No | — |
+| `employeeAgreementId` | `number` | No | — |
+| `start` | `string` | No | — |
+| `end` | `string` | No | — |
+| `mealBreak` | `number` | No | — |
+| `mealBreakSlots` | `object[]` | No | — |
+| `slots` | `string` | No | — |
+| `totalTime` | `number` | No | — |
+| `totalTimeInvoiced` | `number` | No | — |
+| `cost` | `number` | No | — |
+| `shiftId` | `number` | No | — |
+| `comments` | `string[]` | No | — |
+| `isDisputed` | `boolean` | No | — |
+| `isTimeApproved` | `boolean` | No | — |
+| `approvedById` | `number` | No | — |
+| `isDiscarded` | `boolean` | No | — |
+| `validationFlag` | `VALIDATION_FLAG_NONE \| VALIDATION_FLAG_GENERIC_ERROR \| VALIDATION_FLAG_DIFFERS_FROM_ROSTER \| VALIDATION_FLAG_SHORTER_THAN_ROSTER \| VALIDATION_FLAG_LONGER_THAN_ROSTER \| VALIDATION_FLAG_NO_MEALBREAK \| VALIDATION_FLAG_SHORTER_MEALBREAK \| VALIDATION_FLAG_LONGER_MEALBREAK \| VALIDATION_FLAG_LATE_MEALBREAK \| VALIDATION_FLAG_INSUFFICIENT_MEALBREAK \| VALIDATION_FLAG_OUTSIDE_GEO_BOUNDARIES \| VALIDATION_FLAG_SHIFT_PLAN_ISSUES \| VALIDATION_FLAG_NO_START_PHOTO \| VALIDATION_FLAG_NO_END_PHOTO \| VALIDATION_FLAG_PHOTO_DOES_NOT_MATCH \| VALIDATION_FLAG_CLOSED_BY_SYSTEM \| VALIDATION_FLAG_SHORTER_REST_BREAK \| VALIDATION_FLAG_SHORTER_MEAL_BREAK \| VALIDATION_FLAG_MISSED_SCHEDULE_BREAK \| VALIDATION_FLAG_ATTESTATION_PREVENT_CLOCK_IN \| VALIDATION_FLAG_ATTESTATION_NOTIFY_MANAGER` | No | — |
+| `areaId` | `number` | No | — |
+| `isInProgress` | `boolean` | No | — |
+| `isLeave` | `boolean` | No | — |
+| `leaveId` | `number` | No | — |
+| `leaveRuleId` | `number` | No | — |
+| `isInvoiced` | `boolean` | No | — |
+| `invoiceComment` | `string` | No | — |
+| `isPayRuleApproved` | `boolean` | No | — |
+| `isExported` | `boolean` | No | — |
+| `stagingId` | `number` | No | — |
+| `isPayStaged` | `boolean` | No | — |
+| `payCycleId` | `number` | No | — |
+| `fileId` | `number` | No | — |
+| `customFieldDataId` | `number` | No | — |
+| `isRealTime` | `boolean` | No | — |
+| `isAutoProcessed` | `boolean` | No | — |
+| `isAutoRounded` | `boolean` | No | — |
+| `isAutoTimeApproved` | `boolean` | No | — |
+| `isAutoPayRuleApproved` | `boolean` | No | — |
+| `parentId` | `number` | No | — |
+| `children` | `object[]` | No | — |
+| `employeeComment` | `string` | No | — |
+| `areaName` | `string` | No | — |
+| `locationId` | `number` | No | — |
+| `locationName` | `string` | No | — |
+| `createdById` | `number` | No | — |
+| `createdAt` | `string` | No | — |
+| `modifiedAt` | `string` | No | — |
+| `payReturns` | `object[]` | No | — |
+| `startTimeLocalized` | `string` | No | — |
+| `endTimeLocalized` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="mealBreakSlots full type">
+
+```text
+{
+  slotType?: BREAK | WORK | CUSTOM,
+  start?: number,
+  end?: number,
+  state?: NOT_START | IN_PROGRESS | FINISHED | DURATION_ONLY | DURATION_FINISHED,
+  canStartEarly?: boolean,
+  canEndEarly?: boolean,
+  isMandatory?: boolean,
+  type?: MEAL_BREAK | REST_BREAK,
+  typeLabel?: string,
+  startDateTime?: string,
+  endDateTime?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="children full type">
+
+```text
+{
+  start?: string,
+  end?: string,
+  areaId?: number,
+  id?: number,
+  areaName?: string,
+  locationId?: number,
+  locationName?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="payReturns full type">
+
+```text
+{
+  id?: number,
+  payRuleId?: number,
+  value?: number,
+  cost?: number,
+  overridden?: boolean,
+  overrideComment?: string,
+  toilValue?: number,
+  toilMultiplier?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  employeeId?: number | null,
+  employeeHistoryId?: number | null,
+  employeeAgreementId?: number | null,
+  start?: string | null,
+  end?: string | null,
+  mealBreak?: number | null,
+  mealBreakSlots?: {
+    slotType?: string | null,
+    start?: number | null,
+    end?: number | null,
+    state?: string | null,
+    canStartEarly?: boolean | null,
+    canEndEarly?: boolean | null,
+    isMandatory?: boolean | null,
+    type?: string | null,
+    typeLabel?: string | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null
+  }[] | null,
+  slots?: string | null,
+  totalTime?: number | null,
+  totalTimeInvoiced?: number | null,
+  cost?: number | null,
+  shiftId?: number | null,
+  comments?: string[] | null,
+  isDisputed?: boolean | null,
+  isTimeApproved?: boolean | null,
+  approvedById?: number | null,
+  isDiscarded?: boolean | null,
+  validationFlag?: string | null,
+  areaId?: number | null,
+  isInProgress?: boolean | null,
+  isLeave?: boolean | null,
+  leaveId?: number | null,
+  leaveRuleId?: number | null,
+  isInvoiced?: boolean | null,
+  invoiceComment?: string | null,
+  isPayRuleApproved?: boolean | null,
+  isExported?: boolean | null,
+  stagingId?: number | null,
+  isPayStaged?: boolean | null,
+  payCycleId?: number | null,
+  fileId?: number | null,
+  customFieldDataId?: number | null,
+  isRealTime?: boolean | null,
+  isAutoProcessed?: boolean | null,
+  isAutoRounded?: boolean | null,
+  isAutoTimeApproved?: boolean | null,
+  isAutoPayRuleApproved?: boolean | null,
+  parentId?: number | null,
+  children?: {
+    start?: string | null,
+    end?: string | null,
+    areaId?: number | null,
+    id?: number | null,
+    areaName?: string | null,
+    locationId?: number | null,
+    locationName?: string | null
+  }[] | null,
+  employeeComment?: string | null,
+  areaName?: string | null,
+  locationId?: number | null,
+  locationName?: string | null,
+  createdById?: number | null,
+  createdAt?: string | null,
+  modifiedAt?: string | null,
+  payReturns?: {
+    id?: number | null,
+    payRuleId?: number | null,
+    value?: number | null,
+    cost?: number | null,
+    overridden?: boolean | null,
+    overrideComment?: string | null,
+    toilValue?: number | null,
+    toilMultiplier?: number | null
+  }[] | null,
+  startTimeLocalized?: string | null,
+  endTimeLocalized?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`timesheets.delete`
+
+Delete an existing timesheets.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deputy.api.timesheets.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## end
+
+`timesheets.end`
+
+End a running timesheet by id (clock the employee off).
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.timesheets.end({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `recordIP` | `boolean` | No | — |
+| `start` | `string` | No | — |
+| `end` | `string` | No | — |
+| `employeeComment` | `string` | No | — |
+| `children` | `object[]` | No | — |
+| `mealBreakSlots` | `object[]` | No | — |
+| `customFields` | `object[]` | No | — |
+| `geoLocation` | `object` | No | — |
+| `fileId` | `number` | No | — |
+| `areaId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="children full type">
+
+```text
+{
+  start?: string,
+  end?: string,
+  areaId?: number,
+  id?: number,
+  areaName?: string,
+  locationId?: number,
+  locationName?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="mealBreakSlots full type">
+
+```text
+{
+  type?: MEAL_BREAK | REST_BREAK,
+  start?: string,
+  end?: string,
+  state?: NOT_START | IN_PROGRESS | FINISHED | DURATION_ONLY | DURATION_FINISHED
+}[]
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  id?: string,
+  booleanField?: {
+    value?: boolean
+  },
+  stringField?: {
+    value?: string
+  },
+  listField?: {
+    value?: string
+  },
+  multiListField?: {
+    value?: string[]
+  },
+  fileField?: {
+    value?: number
+  },
+  employeeVisible?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="geoLocation full type">
+
+```text
+{
+  latitude?: number,
+  longitude?: number,
+  accuracy?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  managerNotified?: boolean | null,
+  id?: number | null,
+  employeeId?: number | null,
+  start?: string | null,
+  end?: string | null,
+  mealBreakSlots?: {
+    type?: string | null,
+    start?: string | null,
+    end?: string | null,
+    state?: string | null
+  }[] | null,
+  totalTime?: number | null,
+  shiftId?: number | null,
+  employeeComment?: string | null,
+  disputed?: boolean | null,
+  timeApproved?: boolean | null,
+  area?: {
+    id?: number | null,
+    name?: string | null,
+    locationId?: number | null,
+    locationName?: string | null
+  } | null,
+  inProgress?: boolean | null,
+  autoRounded?: boolean | null,
+  fileId?: number | null,
+  children?: {
+    start?: string | null,
+    end?: string | null,
+    areaId?: number | null,
+    id?: number | null,
+    areaName?: string | null,
+    locationId?: number | null,
+    locationName?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## export
+
+`timesheets.export`
+
+Export timesheets that match the body to payroll; the answer carries the export id. It exports the timesheets to payroll, and markAsPaid marks them paid.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deputy.api.timesheets.export({
+	locationId: 1,
+	start: '2026-12-01',
+	end: '2026-12-14',
+	markAsPaid: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `number` | No | — |
+| `start` | `string` | No | — |
+| `end` | `string` | No | — |
+| `markAsPaid` | `boolean` | No | — |
+| `label` | `string` | No | — |
+| `isAllLocations` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`timesheets.get`
+
+Retrieve timesheets data by given Id.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.timesheets.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  employeeId?: number | null,
+  employeeHistoryId?: number | null,
+  employeeAgreementId?: number | null,
+  start?: string | null,
+  end?: string | null,
+  mealBreak?: number | null,
+  mealBreakSlots?: {
+    slotType?: string | null,
+    start?: number | null,
+    end?: number | null,
+    state?: string | null,
+    canStartEarly?: boolean | null,
+    canEndEarly?: boolean | null,
+    isMandatory?: boolean | null,
+    type?: string | null,
+    typeLabel?: string | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null
+  }[] | null,
+  slots?: string | null,
+  totalTime?: number | null,
+  totalTimeInvoiced?: number | null,
+  cost?: number | null,
+  shiftId?: number | null,
+  comments?: string[] | null,
+  isDisputed?: boolean | null,
+  isTimeApproved?: boolean | null,
+  approvedById?: number | null,
+  isDiscarded?: boolean | null,
+  validationFlag?: string | null,
+  areaId?: number | null,
+  isInProgress?: boolean | null,
+  isLeave?: boolean | null,
+  leaveId?: number | null,
+  leaveRuleId?: number | null,
+  isInvoiced?: boolean | null,
+  invoiceComment?: string | null,
+  isPayRuleApproved?: boolean | null,
+  isExported?: boolean | null,
+  stagingId?: number | null,
+  isPayStaged?: boolean | null,
+  payCycleId?: number | null,
+  fileId?: number | null,
+  customFieldDataId?: number | null,
+  isRealTime?: boolean | null,
+  isAutoProcessed?: boolean | null,
+  isAutoRounded?: boolean | null,
+  isAutoTimeApproved?: boolean | null,
+  isAutoPayRuleApproved?: boolean | null,
+  parentId?: number | null,
+  children?: {
+    start?: string | null,
+    end?: string | null,
+    areaId?: number | null,
+    id?: number | null,
+    areaName?: string | null,
+    locationId?: number | null,
+    locationName?: string | null
+  }[] | null,
+  employeeComment?: string | null,
+  areaName?: string | null,
+  locationId?: number | null,
+  locationName?: string | null,
+  createdById?: number | null,
+  createdAt?: string | null,
+  modifiedAt?: string | null,
+  payReturns?: {
+    id?: number | null,
+    payRuleId?: number | null,
+    value?: number | null,
+    cost?: number | null,
+    overridden?: boolean | null,
+    overrideComment?: string | null,
+    toilValue?: number | null,
+    toilMultiplier?: number | null
+  }[] | null,
+  startTimeLocalized?: string | null,
+  endTimeLocalized?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`timesheets.list`
+
+Retrieve list of timesheets.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.timesheets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | No | format ISO8601 eg 2024-06-25T13:45:00+01:00. |
+| `end` | `string` | No | format ISO8601 eg 2024-06-25T13:45:00+01:00. |
+| `employeeId` | `string` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `locationIds` | `string` | No | — |
+| `inProgress` | `boolean` | No | — |
+| `orderBy` | `string` | No | Sort by field with direction, e.g., "start DESC", "id ASC", "createdAt DESC" Currently supporting id, start, end, createdAt. |
+| `excludeLeave` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  employeeId?: number | null,
+  employeeHistoryId?: number | null,
+  employeeAgreementId?: number | null,
+  start?: string | null,
+  end?: string | null,
+  mealBreak?: number | null,
+  mealBreakSlots?: {
+    slotType?: string | null,
+    start?: number | null,
+    end?: number | null,
+    state?: string | null,
+    canStartEarly?: boolean | null,
+    canEndEarly?: boolean | null,
+    isMandatory?: boolean | null,
+    type?: string | null,
+    typeLabel?: string | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null
+  }[] | null,
+  slots?: string | null,
+  totalTime?: number | null,
+  totalTimeInvoiced?: number | null,
+  cost?: number | null,
+  shiftId?: number | null,
+  comments?: string[] | null,
+  isDisputed?: boolean | null,
+  isTimeApproved?: boolean | null,
+  approvedById?: number | null,
+  isDiscarded?: boolean | null,
+  validationFlag?: string | null,
+  areaId?: number | null,
+  isInProgress?: boolean | null,
+  isLeave?: boolean | null,
+  leaveId?: number | null,
+  leaveRuleId?: number | null,
+  isInvoiced?: boolean | null,
+  invoiceComment?: string | null,
+  isPayRuleApproved?: boolean | null,
+  isExported?: boolean | null,
+  stagingId?: number | null,
+  isPayStaged?: boolean | null,
+  payCycleId?: number | null,
+  fileId?: number | null,
+  customFieldDataId?: number | null,
+  isRealTime?: boolean | null,
+  isAutoProcessed?: boolean | null,
+  isAutoRounded?: boolean | null,
+  isAutoTimeApproved?: boolean | null,
+  isAutoPayRuleApproved?: boolean | null,
+  parentId?: number | null,
+  children?: {
+    start?: string | null,
+    end?: string | null,
+    areaId?: number | null,
+    id?: number | null,
+    areaName?: string | null,
+    locationId?: number | null,
+    locationName?: string | null
+  }[] | null,
+  employeeComment?: string | null,
+  areaName?: string | null,
+  locationId?: number | null,
+  locationName?: string | null,
+  createdById?: number | null,
+  createdAt?: string | null,
+  modifiedAt?: string | null,
+  payReturns?: {
+    id?: number | null,
+    payRuleId?: number | null,
+    value?: number | null,
+    cost?: number | null,
+    overridden?: boolean | null,
+    overrideComment?: string | null,
+    toilValue?: number | null,
+    toilMultiplier?: number | null
+  }[] | null,
+  startTimeLocalized?: string | null,
+  endTimeLocalized?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForExport
+
+`timesheets.listForExport`
+
+Retrieve list of timesheets by export id.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.timesheets.listForExport({ exportId: '41' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exportId` | `string` | Yes | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `payRules` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  employeeId?: number | null,
+  employeeHistoryId?: number | null,
+  employeeAgreementId?: number | null,
+  start?: string | null,
+  end?: string | null,
+  mealBreak?: number | null,
+  mealBreakSlots?: {
+    slotType?: string | null,
+    start?: number | null,
+    end?: number | null,
+    state?: string | null,
+    canStartEarly?: boolean | null,
+    canEndEarly?: boolean | null,
+    isMandatory?: boolean | null,
+    type?: string | null,
+    typeLabel?: string | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null
+  }[] | null,
+  slots?: string | null,
+  totalTime?: number | null,
+  totalTimeInvoiced?: number | null,
+  cost?: number | null,
+  shiftId?: number | null,
+  comments?: string[] | null,
+  isDisputed?: boolean | null,
+  isTimeApproved?: boolean | null,
+  approvedById?: number | null,
+  isDiscarded?: boolean | null,
+  validationFlag?: string | null,
+  areaId?: number | null,
+  isInProgress?: boolean | null,
+  isLeave?: boolean | null,
+  leaveId?: number | null,
+  leaveRuleId?: number | null,
+  isInvoiced?: boolean | null,
+  invoiceComment?: string | null,
+  isPayRuleApproved?: boolean | null,
+  isExported?: boolean | null,
+  stagingId?: number | null,
+  isPayStaged?: boolean | null,
+  payCycleId?: number | null,
+  fileId?: number | null,
+  customFieldDataId?: number | null,
+  isRealTime?: boolean | null,
+  isAutoProcessed?: boolean | null,
+  isAutoRounded?: boolean | null,
+  isAutoTimeApproved?: boolean | null,
+  isAutoPayRuleApproved?: boolean | null,
+  parentId?: number | null,
+  children?: {
+    start?: string | null,
+    end?: string | null,
+    areaId?: number | null,
+    id?: number | null,
+    areaName?: string | null,
+    locationId?: number | null,
+    locationName?: string | null
+  }[] | null,
+  employeeComment?: string | null,
+  areaName?: string | null,
+  locationId?: number | null,
+  locationName?: string | null,
+  createdById?: number | null,
+  createdAt?: string | null,
+  modifiedAt?: string | null,
+  payReturns?: {
+    id?: number | null,
+    payRuleId?: number | null,
+    value?: number | null,
+    cost?: number | null,
+    overridden?: boolean | null,
+    overrideComment?: string | null,
+    toilValue?: number | null,
+    toilMultiplier?: number | null
+  }[] | null,
+  startTimeLocalized?: string | null,
+  endTimeLocalized?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payRules full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null,
+  value?: number | null,
+  remunerationBy?: string | null,
+  remunerationType?: string | null,
+  isExported?: boolean | null,
+  payrollCategory?: string | null,
+  payPortionRule?: string | null,
+  rateType?: string | null,
+  comment?: string | null,
+  operationalUnitIds?: number[] | null,
+  calculationRuleId?: string | null,
+  calculationTypeId?: string | null,
+  filter?: {
+    customFieldAnswers?: {
+      identifier?: string | null,
+      system?: string | null,
+      configs?: {
+        operation?: string | null,
+        values?: string[] | null
+      }[] | null,
+      type?: string | null,
+      action?: string | null
+    }[] | null,
+    recurrenceRule?: string | null,
+    shiftSchedulingType?: string | null,
+    shiftStartTimeRange?: string | null,
+    shiftEndTimeRange?: string | null,
+    rRulePublicHolidayInclusion?: string | null,
+    particularDate?: string | null,
+    applyOncePerDay?: boolean | null,
+    areaNames?: string[] | null,
+    trainingRequirements?: {
+      module?: string | null
+    }[] | null
+  } | null,
+  localContext?: string | null,
+  rateTag?: string | null,
+  payConfig?: {
+    roundUpHours?: boolean | null,
+    loadingLimit?: {
+      limitType?: string | null,
+      limitPer?: string | null,
+      customPeriod?: string | null,
+      minValue?: number | null,
+      maxValue?: number | null
+    } | null,
+    classificationReference?: string | null
+  } | null,
+  levelIds?: number[] | null,
+  levelAssnType?: number | null,
+  stpClass?: string | null,
+  stpCode?: string | null,
+  toilMultiplier?: number | null,
+  leaveRuleId?: number | null,
+  payrollTaxCode?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  nextCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pause
+
+`timesheets.pause`
+
+Pause or unpause running timesheets (start or end a break).
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.timesheets.pause({ employeeId: 7, breakAction: 'M' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `breakId` | `number` | No | — |
+| `breakAction` | `M \| R \| E` | No | — |
+| `employeeId` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  employeeId?: number | null,
+  employeeHistoryId?: number | null,
+  employeeAgreementId?: number | null,
+  start?: string | null,
+  end?: string | null,
+  mealBreak?: number | null,
+  mealBreakSlots?: {
+    slotType?: string | null,
+    start?: number | null,
+    end?: number | null,
+    state?: string | null,
+    canStartEarly?: boolean | null,
+    canEndEarly?: boolean | null,
+    isMandatory?: boolean | null,
+    type?: string | null,
+    typeLabel?: string | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null
+  }[] | null,
+  slots?: string | null,
+  totalTime?: number | null,
+  totalTimeInvoiced?: number | null,
+  cost?: number | null,
+  shiftId?: number | null,
+  comments?: string[] | null,
+  isDisputed?: boolean | null,
+  isTimeApproved?: boolean | null,
+  approvedById?: number | null,
+  isDiscarded?: boolean | null,
+  validationFlag?: string | null,
+  areaId?: number | null,
+  isInProgress?: boolean | null,
+  isLeave?: boolean | null,
+  leaveId?: number | null,
+  leaveRuleId?: number | null,
+  isInvoiced?: boolean | null,
+  invoiceComment?: string | null,
+  isPayRuleApproved?: boolean | null,
+  isExported?: boolean | null,
+  stagingId?: number | null,
+  isPayStaged?: boolean | null,
+  payCycleId?: number | null,
+  fileId?: number | null,
+  customFieldDataId?: number | null,
+  isRealTime?: boolean | null,
+  isAutoProcessed?: boolean | null,
+  isAutoRounded?: boolean | null,
+  isAutoTimeApproved?: boolean | null,
+  isAutoPayRuleApproved?: boolean | null,
+  parentId?: number | null,
+  children?: {
+    start?: string | null,
+    end?: string | null,
+    areaId?: number | null,
+    id?: number | null,
+    areaName?: string | null,
+    locationId?: number | null,
+    locationName?: string | null
+  }[] | null,
+  employeeComment?: string | null,
+  areaName?: string | null,
+  locationId?: number | null,
+  locationName?: string | null,
+  createdById?: number | null,
+  createdAt?: string | null,
+  modifiedAt?: string | null,
+  payReturns?: {
+    id?: number | null,
+    payRuleId?: number | null,
+    value?: number | null,
+    cost?: number | null,
+    overridden?: boolean | null,
+    overrideComment?: string | null,
+    toilValue?: number | null,
+    toilMultiplier?: number | null
+  }[] | null,
+  startTimeLocalized?: string | null,
+  endTimeLocalized?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## start
+
+`timesheets.start`
+
+Start a timesheet (clock an employee on) at a location and area.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.timesheets.start({ employeeId: 7, areaId: 3, employeeComment: 'Opening the cafe.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `recordIP` | `boolean` | No | — |
+| `areaId` | `number` | No | — |
+| `employeeComment` | `string` | No | — |
+| `customFields` | `object[]` | No | — |
+| `fileId` | `number` | No | — |
+| `employeeId` | `number` | No | — |
+| `geoLocation` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="customFields full type">
+
+```text
+{
+  id?: string,
+  booleanField?: {
+    value?: boolean
+  },
+  stringField?: {
+    value?: string
+  },
+  listField?: {
+    value?: string
+  },
+  multiListField?: {
+    value?: string[]
+  },
+  fileField?: {
+    value?: number
+  },
+  employeeVisible?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="geoLocation full type">
+
+```text
+{
+  latitude?: number,
+  longitude?: number,
+  accuracy?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  managerNotified?: boolean | null,
+  id?: number | null,
+  employeeId?: number | null,
+  start?: string | null,
+  end?: string | null,
+  mealBreakSlots?: {
+    type?: string | null,
+    start?: string | null,
+    end?: string | null,
+    state?: string | null
+  }[] | null,
+  totalTime?: number | null,
+  shiftId?: number | null,
+  employeeComment?: string | null,
+  disputed?: boolean | null,
+  timeApproved?: boolean | null,
+  area?: {
+    id?: number | null,
+    name?: string | null,
+    locationId?: number | null,
+    locationName?: string | null
+  } | null,
+  inProgress?: boolean | null,
+  autoRounded?: boolean | null,
+  fileId?: number | null,
+  children?: {
+    start?: string | null,
+    end?: string | null,
+    areaId?: number | null,
+    id?: number | null,
+    areaName?: string | null,
+    locationId?: number | null,
+    locationName?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`timesheets.update`
+
+Update an existing in progress timesheets.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.timesheets.update({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `recordIP` | `boolean` | No | — |
+| `employeeComment` | `string` | No | — |
+| `start` | `string` | No | — |
+| `customFields` | `object[]` | No | — |
+| `mealBreakMinute` | `number` | No | — |
+| `areaId` | `number` | No | — |
+| `mealBreakSlots` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="customFields full type">
+
+```text
+{
+  id?: string,
+  booleanField?: {
+    value?: boolean
+  },
+  stringField?: {
+    value?: string
+  },
+  listField?: {
+    value?: string
+  },
+  multiListField?: {
+    value?: string[]
+  },
+  fileField?: {
+    value?: number
+  },
+  employeeVisible?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="mealBreakSlots full type">
+
+```text
+{
+  slots?: {
+    type?: MEAL_BREAK | REST_BREAK,
+    start?: string,
+    end?: string,
+    state?: NOT_START | IN_PROGRESS | FINISHED | DURATION_ONLY | DURATION_FINISHED
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  managerNotified?: boolean | null,
+  id?: number | null,
+  employeeId?: number | null,
+  start?: string | null,
+  end?: string | null,
+  mealBreakSlots?: {
+    type?: string | null,
+    start?: string | null,
+    end?: string | null,
+    state?: string | null
+  }[] | null,
+  totalTime?: number | null,
+  shiftId?: number | null,
+  employeeComment?: string | null,
+  disputed?: boolean | null,
+  timeApproved?: boolean | null,
+  area?: {
+    id?: number | null,
+    name?: string | null,
+    locationId?: number | null,
+    locationName?: string | null
+  } | null,
+  inProgress?: boolean | null,
+  autoRounded?: boolean | null,
+  fileId?: number | null,
+  children?: {
+    start?: string | null,
+    end?: string | null,
+    areaId?: number | null,
+    id?: number | null,
+    areaName?: string | null,
+    locationId?: number | null,
+    locationName?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

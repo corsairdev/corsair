@@ -1,0 +1,157 @@
+---
+title: "Wistia API: Webinar Registrations"
+sidebarTitle: "Webinar Registrations"
+description: "Wistia API reference for Webinar Registrations: 2 `wistia.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Wistia API reference](/plugins/wistia/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webinarRegistrations.create`
+
+Create Webinar Registration.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wistia.api.webinarRegistrations.create({
+	webinarId: '0c0a809f-5d88-54e2-8196-843be21aa9ff',
+	email: 'ada@example.com',
+	first_name: 'John',
+	last_name: 'Doe',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webinarId` | `string` | Yes | Hashed ID of the webinar |
+| `email` | `string` | Yes | Email address of the registrant |
+| `first_name` | `string` | Yes | First name of the registrant |
+| `last_name` | `string` | Yes | Last name of the registrant |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `visitor_key` | `string \| null` | No | Unique visitor key generated for the registrant |
+| `personalized_event_url` | `string \| null` | No | Personalized URL for the registrant to access the webinar |
+
+
+
+---
+
+## list
+
+`webinarRegistrations.list`
+
+List Webinar Registrations.
+
+**Risk:** `read`
+
+```ts
+await corsair.wistia.api.webinarRegistrations.list({ webinarId: '0c0a809f-5d88-54e2-8196-843be21aa9ff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webinarId` | `string` | Yes | Hashed ID of the webinar. |
+| `per_page` | `number` | No | Number of results to return per page (max 100). |
+| `cursor` | `string` | No | Cursor for pagination. Use the value from the previous response's `page_info.end_cursor` or `page_info.start_cursor`. |
+| `sort_direction` | `0 \| 1` | No | Sort direction (0 = desc/previous page, 1 = asc/next page; default is 1) |
+| `attendance` | `all \| attendees \| non_attendees` | No | Filter registrations by attendance status. |
+| `restriction` | `all \| restricted \| allowed` | No | Filter registrations by restriction status. |
+| `emails[]` | `string[]` | No | Filter registrations by email addresses. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registrations` | `object[] \| null` | No | — |
+| `page_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="registrations full type">
+
+```text
+{
+  visitor_key?: string | null | null,
+  email?: string | null | null,
+  first_name?: string | null | null,
+  last_name?: string | null | null,
+  phone_number?: string | null | null,
+  company?: string | null | null,
+  job_title?: string | null | null,
+  country?: string | null | null,
+  registered_at?: string | null | null,
+  attended_at?: string | null | null,
+  restriction_status?: string | null | null,
+  origin_method?: string | null | null,
+  form_field_data?: {
+    value?: string | null,
+    label?: string | null
+  }[] | null,
+  utm_campaign?: string | null | null,
+  utm_source?: string | null | null,
+  utm_medium?: string | null | null,
+  utm_content?: string | null | null,
+  utm_term?: string | null | null,
+  referrer_domain?: string | null | null,
+  ip_region?: string | null | null,
+  ip_country?: string | null | null,
+  ip_city?: string | null | null,
+  engagement_rate?: number | null | null,
+  focused_rate?: number | null | null,
+  played_time?: number | null | null,
+  focused_played_time?: number | null | null,
+  chat_count?: number | null | null,
+  chats?: {
+    rounded_player_position?: number | null,
+    chats?: string[] | null
+  }[] | null,
+  qa_questions?: {
+    rounded_player_position?: number | null,
+    qa_questions?: {
+      question_text?: string | null
+    }[] | null
+  }[] | null,
+  qa_answers?: number | null | null,
+  poll_responses?: {
+    poll_question_text?: string | null | null,
+    poll_option_text?: string | null | null
+  }[] | null,
+  poll_responses_count?: number | null | null,
+  annotation_click_count?: number | null | null,
+  attendee_histogram?: (number | null)[] | null | null,
+  focused_attendee_histogram?: (number | null)[] | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  has_next_page?: boolean | null,
+  has_previous_page?: boolean | null,
+  end_cursor?: string | null | null,
+  start_cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

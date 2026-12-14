@@ -1,0 +1,58 @@
+---
+title: "Lumos API: Inline Webhooks"
+sidebarTitle: "Inline Webhooks"
+description: "Lumos API reference for Inline Webhooks: 1 `lumos.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Lumos API reference](/plugins/lumos/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listInlineWebhooks
+
+`inlineWebhooks.listInlineWebhooks`
+
+List the inline webhooks configured for your organization. An app's or entitlement's AppStore settings reference a request-validation webhook in `eligibility_condition`, as `webhook.responses["<webhook ID>"]`, or by the deprecated `request_validation_webhook_uuid`, the only one available without request eligibility enabled for your organization. A workflow's `provisioning_webhook` step takes a `provisioning` webhook's ID as its `provisioning_webhook_id` input, and a `deprovisioning_webhook` step takes a `deprovisioning` webhook's ID as its `deprovisioning_webhook_id` input. A later step can reference a field in the provisioning webhook's `returned_fields` as `steps.<step label>.<field>`, or as `steps.provisioningWebhook.<field>` while the step has no label. Paginated via opaque cursor: pass the `next_page_token` value from the previous response back as the `page_token` query parameter to fetch the next page. When `next_page_token` is `null`, the current page is the last one.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.inlineWebhooks.listInlineWebhooks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_token` | `string \| null` | No | Opaque cursor from a previous response's `next_page_token`. Omit to fetch the first page. Treat as opaque: do not decode, construct, or interpret it. |
+| `page_size` | `number` | No | Maximum number of items to return per page. Values above 1000 are clamped to 1000 rather than rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null \| null` | No | Token for the next page, or null when this is the last page. An absent token is the only end-of-results signal. A page holding fewer than `page_size` items does not mean the results are exhausted. Treat the value as opaque: do not decode, construct, or interpret it. |
+| `inline_webhooks` | `object[] \| null` | No | Inline webhooks returned in this page. |
+
+<AccordionGroup>
+<Accordion title="inline_webhooks full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  returned_fields?: {
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

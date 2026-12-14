@@ -1,0 +1,61 @@
+---
+title: "Mixpanel API: Export"
+sidebarTitle: "Export"
+description: "Mixpanel API reference for Export: 1 `mixpanel.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Mixpanel API reference](/plugins/mixpanel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## events
+
+`export.events`
+
+Export raw events for a date range as parsed objects, with optional event-name filter, expression filter and limit
+
+**Risk:** `read`
+
+```ts
+await corsair.mixpanel.api.export.events({ from_date: '2026-04-01', to_date: '2026-04-02', event_names: ['Signed up'], limit: 1000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_date` | `string` | Yes | Inclusive, in the project timezone. |
+| `to_date` | `string` | Yes | Inclusive. |
+| `event_names` | `string[]` | No | Only these events; omit for all of them. |
+| `where` | `string` | No | An expression to filter events by. |
+| `limit` | `number` | No | At most 100000. |
+| `time_in_ms` | `boolean` | No | True for millisecond timestamps; default is seconds. |
+
+`GET /export` on the data host. The body is newline-delimited JSON; the
+plugin parses each line and fails, naming only the line number, on one it
+cannot parse. One request covers one date range, capped by `limit`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  event?: string | null,
+  properties?: Record<string, any> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

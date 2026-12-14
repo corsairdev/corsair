@@ -1,0 +1,1217 @@
+---
+title: "PingOne API: Api Servers"
+sidebarTitle: "Api Servers"
+description: "PingOne API reference for Api Servers: 12 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`apiServers.create`
+
+Creates a new API service endpoint resource associated with the environment specified in the request URL. The request body specifies the `name`, `baseUrls`, and `authorizationServer.resource.id` value that specifies the UUID for a custom resource defined in PingOne. Needs the PingOne permission `authz:create:apiServer`.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.apiServers.create({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	name: 'Banking API-Advanced',
+	baseUrls: ['https://api.pingidentity.com/advbanking/v1', 'https://example-api.cdn/advbanking/v1'],
+	authorizationServer: {
+		resource: { id: '40d0d49c-c51a-50e9-b836-cf53d56d9fa6' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `accessControl` | `object` | No | — |
+| `authorizationServer` | `object` | Yes | A container object for properties related to the authorization server that will issue access tokens used to access the APIs. |
+| `baseUrls` | `string[]` | Yes | An array of string that specifies the possible base URLs that an end-user will use to access the APIs hosted on the customer's API server. Multiple base URLs may be specified to support cases where the same API may be available from multiple URLs (for example, from a user-friendly domain URL and an internal domain URL). Base URLs must be valid absolute URLs with the https or http scheme. If the path component is non-empty, it must not end in a trailing slash. The path must not contain empty backslash, dot, or double-dot segments. It must not have a query or fragment present, and the host portion of the authority must be a DNS hostname or valid IP (IPv4 or IPv6). The length must be less than or equal to 256 characters. |
+| `directory` | `object` | No | A container object for fields related to the user directory used to issue access tokens for accessing the APIs. If not provided, the `directory.type` will default to `PINGONE_SSO`. |
+| `name` | `string` | Yes | A string that specifies the API server resource name. The name value must be unique among all API servers, and it must be a valid resource name. |
+| `policy` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="accessControl full type">
+
+```text
+{
+  custom?: {
+    enabled?: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="authorizationServer full type">
+
+```text
+{
+  resource?: {
+    id: string
+  },
+  type?: PINGONE_SSO | EXTERNAL
+}
+```
+</Accordion>
+
+<Accordion title="directory full type">
+
+```text
+{
+  type: PINGONE_SSO | EXTERNAL
+}
+```
+</Accordion>
+
+<Accordion title="policy full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `accessControl` | `object \| null` | No | — |
+| `authorizationServer` | `object \| null` | No | A container object for properties related to the authorization server that will issue access tokens used to access the APIs. |
+| `baseUrls` | `string[] \| null` | No | An array of string that specifies the possible base URLs that an end-user will use to access the APIs hosted on the customer's API server. Multiple base URLs may be specified to support cases where the same API may be available from multiple URLs (for example, from a user-friendly domain URL and an internal domain URL). Base URLs must be valid absolute URLs with the https or http scheme. If the path component is non-empty, it must not end in a trailing slash. The path must not contain empty backslash, dot, or double-dot segments. It must not have a query or fragment present, and the host portion of the authority must be a DNS hostname or valid IP (IPv4 or IPv6). The length must be less than or equal to 256 characters. |
+| `directory` | `object \| null` | No | A container object for fields related to the user directory used to issue access tokens for accessing the APIs. If not provided, the `directory.type` will default to `PINGONE_SSO`. |
+| `id` | `string \| null` | No | A string that specifies the resource's unique identifier. |
+| `name` | `string \| null` | No | A string that specifies the API server resource name. The name value must be unique among all API servers, and it must be a valid resource name. |
+| `policy` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="accessControl full type">
+
+```text
+{
+  custom?: {
+    enabled?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="authorizationServer full type">
+
+```text
+{
+  resource?: {
+    id?: string | null
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="directory full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="policy full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`apiServers.delete`
+
+Deletes the API service endpoint specified by its ID in the request URL. When successful, the `DELETE` request returns a code `204 No Content` message. Needs the PingOne permission `authz:delete:apiServer`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.apiServers.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', apiServerID: '1107ea66-e390-5f78-bc03-528b7d7edd91' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `apiServerID` | `string` | Yes | The ID of the API server. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## deploy
+
+`apiServers.deploy`
+
+Deploys an API service's managed policies. Needs the PingOne permission `authz:deploy:apiServerDeployment`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.apiServers.deploy({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', apiServerID: '1107ea66-e390-5f78-bc03-528b7d7edd91' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `apiServerID` | `string` | Yes | The ID of the API server. |
+| `decisionEndpoint` | `object` | No | — |
+| `status` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="decisionEndpoint full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code: string,
+  error?: {
+    id: string,
+    code: string,
+    message: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `deployedAt` | `string \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `decisionEndpoint` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null,
+  apiServer?: {
+    href?: string | null
+  } | null,
+  decisionEndpoint?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="decisionEndpoint full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`apiServers.get`
+
+Returns data for the API service endpoint resource identified by its ID in the request URL. Needs the PingOne permission `authz:read:apiServer`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.apiServers.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', apiServerID: '1107ea66-e390-5f78-bc03-528b7d7edd91' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `apiServerID` | `string` | Yes | The ID of the API server. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `accessControl` | `object \| null` | No | — |
+| `authorizationServer` | `object \| null` | No | A container object for properties related to the authorization server that will issue access tokens used to access the APIs. |
+| `baseUrls` | `string[] \| null` | No | An array of string that specifies the possible base URLs that an end-user will use to access the APIs hosted on the customer's API server. Multiple base URLs may be specified to support cases where the same API may be available from multiple URLs (for example, from a user-friendly domain URL and an internal domain URL). Base URLs must be valid absolute URLs with the https or http scheme. If the path component is non-empty, it must not end in a trailing slash. The path must not contain empty backslash, dot, or double-dot segments. It must not have a query or fragment present, and the host portion of the authority must be a DNS hostname or valid IP (IPv4 or IPv6). The length must be less than or equal to 256 characters. |
+| `directory` | `object \| null` | No | A container object for fields related to the user directory used to issue access tokens for accessing the APIs. If not provided, the `directory.type` will default to `PINGONE_SSO`. |
+| `id` | `string \| null` | No | A string that specifies the resource's unique identifier. |
+| `name` | `string \| null` | No | A string that specifies the API server resource name. The name value must be unique among all API servers, and it must be a valid resource name. |
+| `policy` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="accessControl full type">
+
+```text
+{
+  custom?: {
+    enabled?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="authorizationServer full type">
+
+```text
+{
+  resource?: {
+    id?: string | null
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="directory full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="policy full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDeployment
+
+`apiServers.getDeployment`
+
+Retrieves an API service's current deployment status. Refer to Deployment status codes. Needs the PingOne permission `authz:read:apiServerDeployment`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.apiServers.getDeployment({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', apiServerID: '1107ea66-e390-5f78-bc03-528b7d7edd91' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `apiServerID` | `string` | Yes | The ID of the API server. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `accessControl` | `object \| null` | No | — |
+| `authorizationVersion` | `object \| null` | No | — |
+| `decisionEndpoint` | `object \| null` | No | — |
+| `deployedAt` | `string \| null` | No | The time of most recent successful deployment. Null if the API service has never been successfully deployed. |
+| `policy` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="accessControl full type">
+
+```text
+{
+  custom?: {
+    enabled?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="authorizationVersion full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="decisionEndpoint full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="policy full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: string | null,
+  error?: {
+    id?: string | null,
+    code?: string | null,
+    message?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`apiServers.list`
+
+Returns all API service endpoint resources associated with the environment. This request supports the `limit` query parameter. For more information, refer to Paging and ordering collections. Needs the PingOne permission `authz:read:apiServer`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.apiServers.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `filter` | `string` | No | Supports filtering the `authorizationServer.externalOAuthServer.id` attribute using the `eq` operator. See Limiting and filtering data for more information. |
+| `limit` | `string` | No | (1-25) |
+| `expand` | `string` | No | `groups`, `scopes` |
+| `order` | `string` | No | N/A |
+| `cursor` | `string` | No | The page to return: the `cursor` value from the `_links.next` (or `_links.prev`) href of the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  apiServers?: {
+    _links?: Record<string, {
+      href?: string | null
+    }> | null,
+    accessControl?: {
+      custom?: {
+        enabled?: boolean | null
+      } | null
+    } | null,
+    authorizationServer?: {
+      resource?: {
+        id?: string | null
+      } | null,
+      type?: string | null
+    } | null,
+    baseUrls?: string[] | null,
+    directory?: {
+      type?: string | null
+    } | null,
+    id?: string | null,
+    name?: string | null,
+    policy?: {
+      id?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## operations.create
+
+`apiServers.operations.create`
+
+Creates a new API service operation associated with the environment and API service specified in the request URL.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.apiServers.operations.create({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	apiServerID: '1107ea66-e390-5f78-bc03-528b7d7edd91',
+	name: 'AccountsPayable',
+	paths: [{ type: 'EXACT', pattern: '/accountsPayable' }],
+	methods: ['POST', 'PUT'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `apiServerID` | `string` | Yes | The ID of the API server. |
+| `name` | `string` | Yes | The name of the API service operation. |
+| `accessControl` | `object` | No | The access control configuration for the operation. |
+| `methods` | `(GET \| POST \| PUT \| PATCH \| DELETE \| OPTIONS)[] \| null` | No | The methods that define the operation. No duplicates are allowed. Each element must be a valid HTTP token, according to [RFC 7230](https://datatracker.ietf.org/doc/html/rfc7230), and cannot exceed 64 characters. An empty array is not valid. To indicate that an operation is defined for every method, the `methods` array should be set to null. The `methods` array is limited to 10 entries. |
+| `paths` | `object[]` | Yes | The paths that define the operation. The same literal pattern is not allowed within the same operation (the pattern of a `paths` element must be unique as compared to all other patterns in the same `paths` array). However, the same literal pattern is allowed in different operations (for example, OperationA, `/path1`, OperationB, `/path1` is valid). The `paths` array is limited to 10 entries. |
+| `policy` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="accessControl full type">
+
+```text
+{
+  group?: {
+    groups: {
+      id: string
+    }[]
+  },
+  permission?: {
+    id: string
+  },
+  scope?: {
+    matchType?: ANY | ALL,
+    scopes: {
+      id: string
+    }[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="paths full type">
+
+```text
+{
+  pattern: string,
+  type: EXACT | PARAMETER
+}[]
+```
+</Accordion>
+
+<Accordion title="policy full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | The ID of the API service operation. This is randomly generated when the operation is created. |
+| `name` | `string \| null` | No | The name of the API service operation. |
+| `accessControl` | `object \| null` | No | The access control configuration for the operation. |
+| `methods` | `string[] \| null` | No | The methods that define the operation. No duplicates are allowed. Each element must be a valid HTTP token, according to [RFC 7230](https://datatracker.ietf.org/doc/html/rfc7230), and cannot exceed 64 characters. An empty array is not valid. To indicate that an operation is defined for every method, the `methods` array should be set to null. The `methods` array is limited to 10 entries. |
+| `paths` | `object[] \| null` | No | The paths that define the operation. The same literal pattern is not allowed within the same operation (the pattern of a `paths` element must be unique as compared to all other patterns in the same `paths` array). However, the same literal pattern is allowed in different operations (for example, OperationA, `/path1`, OperationB, `/path1` is valid). The `paths` array is limited to 10 entries. |
+| `policy` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="accessControl full type">
+
+```text
+{
+  group?: {
+    groups?: {
+      id?: string | null
+    }[] | null
+  } | null,
+  permission?: {
+    id?: string | null
+  } | null,
+  scope?: {
+    matchType?: string | null,
+    scopes?: {
+      id?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paths full type">
+
+```text
+{
+  pattern?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="policy full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## operations.delete
+
+`apiServers.operations.delete`
+
+Deletes the API service endpoint specified by its ID in the request URL. When successful, the `DELETE` request returns a code `204 No Content` message.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.apiServers.operations.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', apiServerID: '1107ea66-e390-5f78-bc03-528b7d7edd91', apiServerOperationID: '86ef8e36-0e4a-5248-a7f7-b071140948db' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `apiServerID` | `string` | Yes | The ID of the API server. |
+| `apiServerOperationID` | `string` | Yes | The ID of the API server operation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## operations.get
+
+`apiServers.operations.get`
+
+Returns data for the API service operation resource, identified by its ID in the request URL. This operation supports the use of the `expand` query parameter. If the service operation defines group, scope, or authentication policy requirements, the `expand` query parameter can be used to obtain information about the related resources. When used, additional data is included in the response's `_embedded` field. If the service operation defines application permission access requirements, a single HAL link labeled `permission` is included in the response's `_links` field.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.apiServers.operations.get({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	apiServerID: '1107ea66-e390-5f78-bc03-528b7d7edd91',
+	apiServerOperationID: '86ef8e36-0e4a-5248-a7f7-b071140948db',
+	expand: 'groups,scopes',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `apiServerID` | `string` | Yes | The ID of the API server. |
+| `apiServerOperationID` | `string` | Yes | The ID of the API server operation. |
+| `expand` | `string` | No | Shows additional information from related resources in the response data. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | The ID of the API service operation. This is randomly generated when the operation is created. |
+| `name` | `string \| null` | No | The name of the API service operation. |
+| `accessControl` | `object \| null` | No | The access control configuration for the operation. |
+| `methods` | `string[] \| null` | No | The methods that define the operation. No duplicates are allowed. Each element must be a valid HTTP token, according to [RFC 7230](https://datatracker.ietf.org/doc/html/rfc7230), and cannot exceed 64 characters. An empty array is not valid. To indicate that an operation is defined for every method, the `methods` array should be set to null. The `methods` array is limited to 10 entries. |
+| `paths` | `object[] \| null` | No | The paths that define the operation. The same literal pattern is not allowed within the same operation (the pattern of a `paths` element must be unique as compared to all other patterns in the same `paths` array). However, the same literal pattern is allowed in different operations (for example, OperationA, `/path1`, OperationB, `/path1` is valid). The `paths` array is limited to 10 entries. |
+| `policy` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="accessControl full type">
+
+```text
+{
+  group?: {
+    groups?: {
+      id?: string | null
+    }[] | null
+  } | null,
+  permission?: {
+    id?: string | null
+  } | null,
+  scope?: {
+    matchType?: string | null,
+    scopes?: {
+      id?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paths full type">
+
+```text
+{
+  pattern?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="policy full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## operations.list
+
+`apiServers.operations.list`
+
+Returns all API service endpoint resources associated with the environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.apiServers.operations.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', apiServerID: '1107ea66-e390-5f78-bc03-528b7d7edd91' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `apiServerID` | `string` | Yes | The ID of the API server. |
+| `limit` | `string` | No | Sets the number of records returned per page. |
+| `cursor` | `string` | No | The page to return: the `cursor` value from the `_links.next` (or `_links.prev`) href of the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  operations?: {
+    _links?: Record<string, {
+      href?: string | null
+    }> | null,
+    id?: string | null,
+    name?: string | null,
+    accessControl?: {
+      group?: {
+        groups?: {
+          id?: string | null
+        }[] | null
+      } | null,
+      permission?: {
+        id?: string | null
+      } | null,
+      scope?: {
+        matchType?: string | null,
+        scopes?: {
+          id?: string | null
+        }[] | null
+      } | null
+    } | null,
+    methods?: string[] | null,
+    paths?: {
+      pattern?: string | null,
+      type?: string | null
+    }[] | null,
+    policy?: {
+      id?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## operations.update
+
+`apiServers.operations.update`
+
+Updates an API service operation associated with the environment and API service specified in the request URL.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.apiServers.operations.update({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	apiServerID: '1107ea66-e390-5f78-bc03-528b7d7edd91',
+	apiServerOperationID: '86ef8e36-0e4a-5248-a7f7-b071140948db',
+	name: 'Accounts',
+	paths: [{ type: 'EXACT', pattern: '/accounts' }],
+	methods: ['POST', 'PUT'],
+	accessControl: {
+		group: {
+			groups: [{ id: '{endUserGroupId}' }],
+		},
+		scope: {
+			matchType: 'ANY',
+			scopes: [{ id: '{scopeID}' }, { id: '{secondScopeId}' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `apiServerID` | `string` | Yes | The ID of the API server. |
+| `apiServerOperationID` | `string` | Yes | The ID of the API server operation. |
+| `name` | `string` | Yes | The name of the API service operation. |
+| `accessControl` | `object` | No | The access control configuration for the operation. |
+| `methods` | `(GET \| POST \| PUT \| PATCH \| DELETE \| OPTIONS)[] \| null` | No | The methods that define the operation. No duplicates are allowed. Each element must be a valid HTTP token, according to [RFC 7230](https://datatracker.ietf.org/doc/html/rfc7230), and cannot exceed 64 characters. An empty array is not valid. To indicate that an operation is defined for every method, the `methods` array should be set to null. The `methods` array is limited to 10 entries. |
+| `paths` | `object[]` | Yes | The paths that define the operation. The same literal pattern is not allowed within the same operation (the pattern of a `paths` element must be unique as compared to all other patterns in the same `paths` array). However, the same literal pattern is allowed in different operations (for example, OperationA, `/path1`, OperationB, `/path1` is valid). The `paths` array is limited to 10 entries. |
+| `policy` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="accessControl full type">
+
+```text
+{
+  group?: {
+    groups: {
+      id: string
+    }[]
+  },
+  permission?: {
+    id: string
+  },
+  scope?: {
+    matchType?: ANY | ALL,
+    scopes: {
+      id: string
+    }[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="paths full type">
+
+```text
+{
+  pattern: string,
+  type: EXACT | PARAMETER
+}[]
+```
+</Accordion>
+
+<Accordion title="policy full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | The ID of the API service operation. This is randomly generated when the operation is created. |
+| `name` | `string \| null` | No | The name of the API service operation. |
+| `accessControl` | `object \| null` | No | The access control configuration for the operation. |
+| `methods` | `string[] \| null` | No | The methods that define the operation. No duplicates are allowed. Each element must be a valid HTTP token, according to [RFC 7230](https://datatracker.ietf.org/doc/html/rfc7230), and cannot exceed 64 characters. An empty array is not valid. To indicate that an operation is defined for every method, the `methods` array should be set to null. The `methods` array is limited to 10 entries. |
+| `paths` | `object[] \| null` | No | The paths that define the operation. The same literal pattern is not allowed within the same operation (the pattern of a `paths` element must be unique as compared to all other patterns in the same `paths` array). However, the same literal pattern is allowed in different operations (for example, OperationA, `/path1`, OperationB, `/path1` is valid). The `paths` array is limited to 10 entries. |
+| `policy` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="accessControl full type">
+
+```text
+{
+  group?: {
+    groups?: {
+      id?: string | null
+    }[] | null
+  } | null,
+  permission?: {
+    id?: string | null
+  } | null,
+  scope?: {
+    matchType?: string | null,
+    scopes?: {
+      id?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paths full type">
+
+```text
+{
+  pattern?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="policy full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`apiServers.update`
+
+Modifies the attributes of the specified API service endpoint resource. Needs the PingOne permission `authz:update:apiServer`.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.apiServers.update({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	apiServerID: '1107ea66-e390-5f78-bc03-528b7d7edd91',
+	name: 'Updated Banking API',
+	baseUrls: ['https://api.pingidentity.com/atmbanking/v1', 'https://example-api.cdn/atmbanking/v1'],
+	authorizationServer: {
+		resource: { id: '40d0d49c-c51a-50e9-b836-cf53d56d9fa6' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `apiServerID` | `string` | Yes | The ID of the API server. |
+| `accessControl` | `object` | No | — |
+| `authorizationServer` | `object` | Yes | A container object for properties related to the authorization server that will issue access tokens used to access the APIs. |
+| `baseUrls` | `string[]` | Yes | An array of string that specifies the possible base URLs that an end-user will use to access the APIs hosted on the customer's API server. Multiple base URLs may be specified to support cases where the same API may be available from multiple URLs (for example, from a user-friendly domain URL and an internal domain URL). Base URLs must be valid absolute URLs with the https or http scheme. If the path component is non-empty, it must not end in a trailing slash. The path must not contain empty backslash, dot, or double-dot segments. It must not have a query or fragment present, and the host portion of the authority must be a DNS hostname or valid IP (IPv4 or IPv6). The length must be less than or equal to 256 characters. |
+| `directory` | `object` | No | A container object for fields related to the user directory used to issue access tokens for accessing the APIs. If not provided, the `directory.type` will default to `PINGONE_SSO`. |
+| `name` | `string` | Yes | A string that specifies the API server resource name. The name value must be unique among all API servers, and it must be a valid resource name. |
+| `policy` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="accessControl full type">
+
+```text
+{
+  custom?: {
+    enabled?: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="authorizationServer full type">
+
+```text
+{
+  resource?: {
+    id: string
+  },
+  type?: PINGONE_SSO | EXTERNAL
+}
+```
+</Accordion>
+
+<Accordion title="directory full type">
+
+```text
+{
+  type: PINGONE_SSO | EXTERNAL
+}
+```
+</Accordion>
+
+<Accordion title="policy full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `accessControl` | `object \| null` | No | — |
+| `authorizationServer` | `object \| null` | No | A container object for properties related to the authorization server that will issue access tokens used to access the APIs. |
+| `baseUrls` | `string[] \| null` | No | An array of string that specifies the possible base URLs that an end-user will use to access the APIs hosted on the customer's API server. Multiple base URLs may be specified to support cases where the same API may be available from multiple URLs (for example, from a user-friendly domain URL and an internal domain URL). Base URLs must be valid absolute URLs with the https or http scheme. If the path component is non-empty, it must not end in a trailing slash. The path must not contain empty backslash, dot, or double-dot segments. It must not have a query or fragment present, and the host portion of the authority must be a DNS hostname or valid IP (IPv4 or IPv6). The length must be less than or equal to 256 characters. |
+| `directory` | `object \| null` | No | A container object for fields related to the user directory used to issue access tokens for accessing the APIs. If not provided, the `directory.type` will default to `PINGONE_SSO`. |
+| `id` | `string \| null` | No | A string that specifies the resource's unique identifier. |
+| `name` | `string \| null` | No | A string that specifies the API server resource name. The name value must be unique among all API servers, and it must be a valid resource name. |
+| `policy` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="accessControl full type">
+
+```text
+{
+  custom?: {
+    enabled?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="authorizationServer full type">
+
+```text
+{
+  resource?: {
+    id?: string | null
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="directory full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="policy full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

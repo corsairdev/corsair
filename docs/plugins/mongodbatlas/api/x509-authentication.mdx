@@ -1,0 +1,185 @@
+---
+title: "MongoDB Atlas API: X509Authentication"
+sidebarTitle: "X509Authentication"
+description: "MongoDB Atlas API reference for X509Authentication: 3 `mongodbatlas.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MongoDB Atlas API reference](/plugins/mongodbatlas/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createDatabaseUserCert
+
+`x509Authentication.createDatabaseUserCert`
+
+Create One X.509 Certificate for One Database User: generates one X.509 certificate for the specified MongoDB user
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.x509Authentication.createDatabaseUserCert({ groupId: '5f43e7f0a1b2c3d4e5f60718', username: 'app-user' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `username` | `string` | Yes | Human-readable label that represents the MongoDB database user account for whom to create a certificate. |
+| `monthsUntilExpiration` | `number` | No | Number of months that the certificate remains valid until it expires. |
+
+
+
+**Output:** `string`
+
+
+---
+
+## disableSecurityCustomerX509
+
+`x509Authentication.disableSecurityCustomerX509`
+
+Disable Customer-Managed X.509: clears the customer-managed X.509 settings on a project, including the uploaded Certificate Authority, which disables self-managed X.509
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.x509Authentication.disableSecurityCustomerX509({ groupId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerX509` | `object \| null` | No | Settings to configure TLS Certificates for database users. |
+| `ldap` | `object \| null` | No | Lightweight Directory Access Protocol (LDAP) over Transport Layer Security (TLS) configuration details that apply to the specified project. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+
+<AccordionGroup>
+<Accordion title="customerX509 full type">
+
+```text
+{
+  cas?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ldap full type">
+
+```text
+{
+  authenticationEnabled?: boolean | null,
+  authorizationEnabled?: boolean | null,
+  authzQueryTemplate?: string | null,
+  bindPassword?: string | null,
+  bindUsername?: string | null,
+  caCertificate?: string | null,
+  hostname?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  port?: number | null,
+  userToDNMapping?: {
+    ldapQuery?: string | null,
+    match?: string | null,
+    substitution?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDatabaseUserCerts
+
+`x509Authentication.listDatabaseUserCerts`
+
+Return All X.509 Certificates Assigned to One Database User: returns all unexpired X.509 certificates for the specified MongoDB user (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.x509Authentication.listDatabaseUserCerts({ groupId: '5f43e7f0a1b2c3d4e5f60718', username: 'app-user' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+| `username` | `string` | Yes | Human-readable label that represents the MongoDB database user account whose certificates you want to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  _id?: number | null,
+  createdAt?: string | null,
+  groupId?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  monthsUntilExpiration?: number | null,
+  notAfter?: string | null,
+  subject?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

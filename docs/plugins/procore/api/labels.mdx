@@ -1,0 +1,209 @@
+---
+title: "Procore API: Labels"
+sidebarTitle: "Labels"
+description: "Procore API reference for Labels: 4 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addExistingToSpecifiedResources
+
+`labels.addExistingToSpecifiedResources`
+
+Adds existing labels to specified resources. Associates one or more existing labels with one or more resources (materials or documents). Labels must already exist within the company and project scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.labels.addExistingToSpecifiedResources({
+	company_id: '8',
+	project_id: '6778',
+	label_guids: ['00000000-0000-0000-4000-0000825b2f63'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `label_guids` | `string[]` | Yes | — |
+| `resource_guids` | `string[] \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## createNewInSpecifiedCompanyFor
+
+`labels.createNewInSpecifiedCompanyFor`
+
+Creates new labels in the specified company and project. Labels are used to categorize and filter materials and documents within a project. Label names must be unique within the company and project scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.labels.createNewInSpecifiedCompanyFor({
+	company_id: '8',
+	project_id: '6778',
+	labels: [{ label_name: 'Label label name' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `labels` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  label_name?: string | null,
+  label_description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  label_id?: string | number | null,
+  name?: string | number | null | null,
+  description?: string | number | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPaginatedListForSpecifiedCompany
+
+`labels.getPaginatedListForSpecifiedCompany`
+
+Returns a paginated list of labels for the specified company and project. Returns a list of labels available for the project and company. Supports filtering to show only labels shared across resources and searching labels by name.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.labels.getPaginatedListForSpecifiedCompany({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Base64-encoded JSON cursor token for pagination. Example: "eyJjcmVhdGVkX2RhdGUiOiIyMDI0LTAxLTE1IiwiaWQiOjEyM30=" Decodes to: &#123;"created_date":"2024-01-15","id":123&#125; |
+| `per_page` | `number` | No | Number of elements per page. Must be between 1 and 100. Defaults to 20. |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  common_labels?: string,
+  search?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    label_id?: string | number | null,
+    name?: string | number | null | null,
+    description?: string | number | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeExistingToSpecifiedResources
+
+`labels.removeExistingToSpecifiedResources`
+
+Remove existing labels to specified resources. Removes the association between one or more labels and the specified resources. The labels themselves are not deleted; only the association with the resources is removed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.labels.removeExistingToSpecifiedResources({
+	company_id: '8',
+	project_id: '6778',
+	label_guids: ['00000000-0000-0000-4000-0000825b2f63'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `label_guids` | `string[]` | Yes | — |
+| `resource_guids` | `string[] \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+

@@ -1,0 +1,145 @@
+---
+title: "HiBob API: Project Clients"
+sidebarTitle: "Project Clients"
+description: "HiBob API reference for Project Clients: 2 `hibob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listMetadata
+
+`projectClients.listMetadata`
+
+Returns the project client fields (out-of-the-box only) fields and custom fields. Use the field ID in fields and filters when calling the &lt;a href="/reference/post_attendance-project-clients-search" target="_blank"&gt;project client search endpoint&lt;/a&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.projectClients.listMetadata({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  fields?: {
+    id?: string | null,
+    type?: {
+      dataType?: string | null,
+      typeData?: {
+        referenceId?: string | null
+      } | null
+    } | null,
+    propertiesValues?: {
+      displayName?: {
+        value?: string | null
+      } | null,
+      description?: {
+        value?: string | null
+      } | null,
+      isRequired?: {
+        value?: boolean | null
+      } | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`projectClients.search`
+
+This endpoint allows you to retrieve project client data based on specified filters. Please note that this endpoint requires body parameters, which is why it utilizes a POST request for a read operation. &lt;p&gt;&lt;b&gt;Before using this endpoint:&lt;/b&gt;&lt;/p&gt; &lt;ul&gt; &lt;li&gt;Explore the &lt;a href="/docs/explore-attendance-api" target="_blank"&gt;Attendance API&lt;/a&gt; for more details on usage, rate limits, permissions, and more.&lt;/li&gt; &lt;li&gt;Only project client fields mentioned in the `fields` parameter are returned. Use &lt;a href="/reference/get_attendance-project-clients-metadata" target="_blank"&gt;project client metadata endpoint&lt;/a&gt; to get the field IDs.&lt;/li&gt; &lt;li&gt;&lt;b&gt;Pagination note:&lt;/b&gt; Pagination parameters are currently accepted but not enforced. The response includes all matching results regardless of the `limit` or `cursor` values. Pagination will be implemented in a future version to limit results per page. To learn more, see &lt;a href="https://apidocs.hibob.com/docs/pagination" target="_blank"&gt; Pagination in Bob’s
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.projectClients.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string[]` | No | — |
+| `filters` | `object[]` | No | List of filters to apply |
+| `limit` | `number` | No | Specifies the number of entries to include on each page of the results. Defaults to 50 if not supplied. Currently ignored for this endpoint. |
+| `cursor` | `string` | No | A marker representing the first item on the next page to read. Do not provide it in the first call. Currently ignored for this endpoint. To learn more, see &lt;a href="https://apidocs.hibob.com/reference/pagination-1" target="_blank"&gt; Pagination in Bob's API&lt;/a&gt;. |
+| `includeHumanReadable` | `boolean` | No | Whether to include human-readable values in the response |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  fieldId: string,
+  operator: equals | notEqual,
+  values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Array of project client objects matching the search criteria |
+| `response_metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  objectType?: string | null,
+  fields?: {
+    /projectClient/id?: {
+      value?: number | null,
+      humanReadable?: string | null
+    } | null,
+    /projectClient/name?: {
+      value?: string | null,
+      humanReadable?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

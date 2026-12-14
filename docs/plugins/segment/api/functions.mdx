@@ -1,0 +1,869 @@
+---
+title: "Segment API: Functions"
+sidebarTitle: "Functions"
+description: "Segment API reference for Functions: 14 `segment.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Segment API reference](/plugins/segment/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`functions.create`
+
+Create Function. Creates a Function. In order to successfully call this endpoint, the specified Workspace needs to have the Functions feature enabled.
+
+**Risk:** `write`
+
+```ts
+await corsair.segment.api.functions.create({ code: 'example', displayName: 'example', resourceType: 'DESTINATION' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | The Function code. |
+| `settings` | `object[]` | No | The list of settings for this Function. |
+| `displayName` | `string` | Yes | A display name for this Function. Note that Destination Functions append the Workspace to the display name. |
+| `logoUrl` | `string` | No | The URL of the logo for this Function. |
+| `resourceType` | `DESTINATION \| INSERT_DESTINATION \| INSERT_SOURCE \| INSERT_TRANSFORMATION \| SOURCE` | Yes | The Function type. Config API note: equal to `type`. |
+| `description` | `string` | No | A description for this Function. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  name: string,
+  label: string,
+  description: string,
+  type: ARRAY | BOOLEAN | STRING | TEXT_MAP,
+  required: boolean,
+  sensitive: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Create a Function. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  function?: {
+    id?: string | null,
+    resourceType?: string | null,
+    createdAt?: string | null,
+    createdBy?: string | null,
+    code?: string | null,
+    deployedAt?: string | null | null,
+    settings?: {
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      type?: string | null,
+      required?: boolean | null,
+      sensitive?: boolean | null
+    }[] | null,
+    displayName?: string | null,
+    description?: string | null,
+    logoUrl?: string | null,
+    previewWebhookUrl?: string | null,
+    batchMaxCount?: number | null,
+    catalogId?: string | null,
+    isLatestVersion?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`functions.delete`
+
+Delete Function. Deletes a Function. In order to successfully call this endpoint, the specified Workspace needs to have the Functions feature enabled. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.segment.api.functions.delete({ functionId: 'dfn_6ffd4c5d4bc87dc4d8e5d8f2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `functionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Delete a single Function. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deploy
+
+`functions.deploy`
+
+Create Function Deployment. Deploys a Function. Only applicable to Source Function instances. In order to successfully call this endpoint, the specified Workspace needs to have the Functions feature enabled. Deploys the function code: it starts running on live events.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.segment.api.functions.deploy({ functionId: 'dfn_6ffd4c5d4bc87dc4d8e5d8f2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `functionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Updates the deployment for a Source Function instance. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  functionDeployment?: {
+    status?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`functions.get`
+
+Get Function. Gets a Function. In order to successfully call this endpoint, the specified Workspace needs to have the Functions feature enabled.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.functions.get({ functionId: 'dfn_6ffd4c5d4bc87dc4d8e5d8f2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `functionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Gets a single Function. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  function?: {
+    id?: string | null,
+    resourceType?: string | null,
+    createdAt?: string | null,
+    createdBy?: string | null,
+    code?: string | null,
+    deployedAt?: string | null | null,
+    settings?: {
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      type?: string | null,
+      required?: boolean | null,
+      sensitive?: boolean | null
+    }[] | null,
+    displayName?: string | null,
+    description?: string | null,
+    logoUrl?: string | null,
+    previewWebhookUrl?: string | null,
+    batchMaxCount?: number | null,
+    catalogId?: string | null,
+    isLatestVersion?: boolean | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVersion
+
+`functions.getVersion`
+
+Get Function Version. Gets a Function version. In order to successfully call this endpoint, the specified Workspace needs to have the Functions feature enabled. Alpha in Segment's API: it may change.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.functions.getVersion({ functionId: 'dfn_6ffd4c5d4bc87dc4d8e5d8f2', versionId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `functionId` | `string` | Yes | — |
+| `versionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Get Function version output. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  version?: {
+    id?: string | null,
+    author?: string | null,
+    code?: string | null,
+    isDeployed?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    deployedAt?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## insertInstances.create
+
+`functions.insertInstances.create`
+
+Create Insert Function Instance. Creates an insert Function instance connected to the given Destination. In order to successfully call this endpoint, the specified Workspace needs to have the Functions feature enabled. Alpha in Segment's API: it may change.
+
+**Risk:** `write`
+
+```ts
+await corsair.segment.api.functions.insertInstances.create({
+	functionId: 'dfn_6ffd4c5d4bc87dc4d8e5d8f2',
+	integrationId: 'example',
+	name: 'example',
+	settings: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `functionId` | `string` | Yes | Insert Function id to which this instance is associated. Note: Remove the ifnd_/ifns_ prefix from the id. |
+| `integrationId` | `string` | Yes | The Source or Destination id to be connected. |
+| `enabled` | `boolean` | No | Whether this insert Function instance should be enabled for the Destination. |
+| `name` | `string` | Yes | Defines the display name of the insert Function instance. |
+| `settings` | `object` | Yes | An object that contains settings for this insert Function instance based on the settings present in the insert Function class. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Creates an insert Function instance. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  insertFunctionInstance?: {
+    id?: string | null,
+    name?: string | null,
+    integrationId?: string | null,
+    classId?: string | null,
+    enabled?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    settings?: {
+    } | null,
+    encryptedSettings?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## insertInstances.delete
+
+`functions.insertInstances.delete`
+
+Delete Insert Function Instance. Deletes an insert Function instance. In order to successfully call this endpoint, the specified Workspace needs to have the Functions feature enabled. Alpha in Segment's API: it may change. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.segment.api.functions.insertInstances.delete({ instanceId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instanceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Delete an insert Function instance. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## insertInstances.get
+
+`functions.insertInstances.get`
+
+Get Insert Function Instance. Gets an insert Function instance. In order to successfully call this endpoint, the specified Workspace needs to have the Functions feature enabled. Alpha in Segment's API: it may change.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.functions.insertInstances.get({ instanceId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instanceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Returns the insert Function instance. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  insertFunctionInstance?: {
+    id?: string | null,
+    name?: string | null,
+    integrationId?: string | null,
+    classId?: string | null,
+    enabled?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    settings?: {
+    } | null,
+    encryptedSettings?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## insertInstances.list
+
+`functions.insertInstances.list`
+
+List Insert Function Instances. Lists all insert Function instances connected to the given insert Function. In order to successfully call this endpoint, the specified Workspace needs to have the Functions feature enabled. Alpha in Segment's API: it may change.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.functions.insertInstances.list({ functionId: 'dfn_6ffd4c5d4bc87dc4d8e5d8f2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object` | No | Pagination parameters. Every resource that returns a list of items in its `Output` object may contain a `PaginationInput` in its `Input` object. Required, though some of its fields are optional. |
+| `functionId` | `string` | Yes | The insert Function class id to lookup. This parameter exists in alpha. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string,
+  count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Returns a list of insert Function instances connected to the insert Function. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  instances?: {
+    id?: string | null,
+    name?: string | null,
+    integrationId?: string | null,
+    classId?: string | null,
+    enabled?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    settings?: {
+    } | null,
+    encryptedSettings?: {
+    } | null
+  }[] | null,
+  pagination?: {
+    current?: string | null,
+    next?: string | null | null,
+    previous?: string | null | null,
+    totalEntries?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## insertInstances.update
+
+`functions.insertInstances.update`
+
+Update Insert Function Instance. Updates an insert Function instance connected to the given Destination. In order to successfully call this endpoint, the specified Workspace needs to have the Functions feature enabled. Alpha in Segment's API: it may change.
+
+**Risk:** `write`
+
+```ts
+await corsair.segment.api.functions.insertInstances.update({
+	instanceId: 'example',
+	settings: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instanceId` | `string` | Yes | — |
+| `enabled` | `boolean` | No | Whether this insert Function instance should be enabled for the Destination. |
+| `name` | `string` | No | Defines the display name of the insert Function instance. |
+| `settings` | `object` | Yes | An object that contains settings for this insert Function instance based on the settings present in the insert Function class. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Returns the updated insert Function instance. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  insertFunctionInstance?: {
+    id?: string | null,
+    name?: string | null,
+    integrationId?: string | null,
+    classId?: string | null,
+    enabled?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    settings?: {
+    } | null,
+    encryptedSettings?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`functions.list`
+
+List Functions. Lists all Functions in a Workspace. In order to successfully call this endpoint, the specified Workspace needs to have the Functions feature enabled.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.functions.list({ resourceType: 'DESTINATION' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object` | No | Pagination parameters. Every resource that returns a list of items in its `Output` object may contain a `PaginationInput` in its `Input` object. Required, though some of its fields are optional. |
+| `resourceType` | `DESTINATION \| INSERT_DESTINATION \| INSERT_SOURCE \| INSERT_TRANSFORMATION \| SOURCE` | Yes | The Function type. Config API note: equal to `type`. This parameter exists in v1. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string,
+  count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Lists Functions in a Workspace. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  functions?: {
+    id?: string | null,
+    resourceType?: string | null,
+    createdAt?: string | null,
+    createdBy?: string | null,
+    displayName?: string | null,
+    description?: string | null,
+    logoUrl?: string | null,
+    catalogId?: string | null
+  }[] | null,
+  pagination?: {
+    current?: string | null,
+    next?: string | null | null,
+    previous?: string | null | null,
+    totalEntries?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVersions
+
+`functions.listVersions`
+
+List Function Versions. Lists versions for a Function in a Workspace. In order to successfully call this endpoint, the specified Workspace needs to have the Functions feature enabled. Alpha in Segment's API: it may change.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.functions.listVersions({ functionId: 'dfn_6ffd4c5d4bc87dc4d8e5d8f2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `functionId` | `string` | Yes | — |
+| `pagination` | `object` | No | Pagination parameters. Every resource that returns a list of items in its `Output` object may contain a `PaginationInput` in its `Input` object. Required, though some of its fields are optional. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string,
+  count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Lists Versions of a Function. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  versions?: {
+    id?: string | null,
+    author?: string | null,
+    code?: string | null,
+    isDeployed?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    deployedAt?: string | null
+  }[] | null,
+  pagination?: {
+    current?: string | null,
+    next?: string | null | null,
+    previous?: string | null | null,
+    totalEntries?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restoreVersion
+
+`functions.restoreVersion`
+
+Restore Function Version. Restore an old Function version as the latest version. In order to successfully call this endpoint, the specified Workspace needs to have the Functions feature enabled. Alpha in Segment's API: it may change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.segment.api.functions.restoreVersion({ functionId: 'dfn_6ffd4c5d4bc87dc4d8e5d8f2', versionId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `functionId` | `string` | Yes | — |
+| `versionId` | `string` | Yes | An identifier for this version. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Restore version output. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  version?: {
+    id?: string | null,
+    author?: string | null,
+    code?: string | null,
+    isDeployed?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    deployedAt?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`functions.update`
+
+Update Function. Updates a Function. In order to successfully call this endpoint, the specified Workspace needs to have the Functions feature enabled. Config API omitted fields:. - updateMask.
+
+**Risk:** `write`
+
+```ts
+await corsair.segment.api.functions.update({ functionId: 'dfn_6ffd4c5d4bc87dc4d8e5d8f2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `functionId` | `string` | Yes | — |
+| `code` | `string` | No | The Function code. |
+| `settings` | `object[]` | No | The list of settings for this Function. |
+| `displayName` | `string` | No | A display name for this Function. |
+| `logoUrl` | `string` | No | A logo for this Function. |
+| `description` | `string` | No | A description for this Function. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  name: string,
+  label: string,
+  description: string,
+  type: ARRAY | BOOLEAN | STRING | TEXT_MAP,
+  required: boolean,
+  sensitive: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Create a Function. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  function?: {
+    id?: string | null,
+    resourceType?: string | null,
+    createdAt?: string | null,
+    createdBy?: string | null,
+    code?: string | null,
+    deployedAt?: string | null | null,
+    settings?: {
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      type?: string | null,
+      required?: boolean | null,
+      sensitive?: boolean | null
+    }[] | null,
+    displayName?: string | null,
+    description?: string | null,
+    logoUrl?: string | null,
+    previewWebhookUrl?: string | null,
+    batchMaxCount?: number | null,
+    catalogId?: string | null,
+    isLatestVersion?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

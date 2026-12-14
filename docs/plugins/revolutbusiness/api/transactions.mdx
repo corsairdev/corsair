@@ -1,0 +1,197 @@
+---
+title: "Revolut Business API: Transactions"
+sidebarTitle: "Transactions"
+description: "Revolut Business API reference for Transactions: 2 `revolutbusiness.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Revolut Business API reference](/plugins/revolutbusiness/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`transactions.get`
+
+Retrieve the details of a specific transaction by the transaction's ID. The details can include, for example, cardholder details for card payments. Alternatively, you can retrieve a transaction by the request ID that was provided for this transaction at the time of its creation, for example, when you created a payment (https://developer.revolut.com/docs/api/business#create-payment). To do that, use the `GET /transactions` endpoint to retrieve a list of transactions (https://developer.revolut.com/docs/api/business#get-transactions) and provide the `request_id` and appropriate `from`/`to` values as filters. For more details, see the guides: Retrieve transactions (https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/retrieve-transactions).
+
+**Risk:** `read`
+
+```ts
+await corsair.revolutbusiness.api.transactions.get({ id: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique ID of the transaction. :::warning [Request ID deprecation] If `id_type=request_id` is provided, set this field to the request ID from payment creation instead of the transaction ID. This behavior is deprecated and will be removed in a future release. Use [`GET /transactions`](https://developer.revolut.com/docs/api/business#get-transactions) to retrieve transactions by request ID. ::: |
+| `id_type` | `request_id` | No | The type of ID to retrieve the transaction by. :::warning [Deprecated] This field is now deprecated and will be removed in a future release. To retrieve transactions by their unique transaction ID, use this endpoint. To retrieve transactions by request ID, use the [`GET /transactions`](https://developer.revolut.com/docs/api/business#get-transactions) endpoint instead. ::: |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the transaction. |
+| `type` | `string \| null` | No | Indicates the transaction type. |
+| `request_id` | `string \| null` | No | The request ID that you provided previously. |
+| `state` | `string \| null` | No | Indicates the transaction state. Possible values: \| Value \| Description \| \| --- \| --- \| \| **`created`** \| The transaction has been created and is either processed asynchronously or scheduled for a later time. \| \| **`pending`** \| The transaction is pending until it's being processed. If the transfer is made between Revolut accounts, this state is skipped and the transaction is executed instantly. \| \| **`completed`** \| The transaction was successful. \| \| **`declined`** \| The transaction was unsuccessful. This can happen for a variety of reasons, for example, insufficient account balance, wrong receiver information, etc. \| \| **`failed`** \| The transaction was unsuccessful. This can happen for a variety of reasons, for example, invalid API calls, blocked payments, etc. \| \| **`reverted`** \| The transaction was reverted. This can happen for a variety of reasons, for example, the receiver being inaccessible. \| |
+| `reason_code` | `string \| null` | No | The reason code when the transaction `state` is `declined` or `failed`. |
+| `created_at` | `string \| null` | No | The date and time the transaction was created in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `updated_at` | `string \| null` | No | The date and time the transaction was last updated in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `completed_at` | `string \| null` | No | The date and time the transaction was completed in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. This is required when the transaction `state` is `completed`. |
+| `scheduled_for` | `string \| null` | No | The scheduled date of the payment, if applicable. Provided in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `related_transaction_id` | `string \| null` | No | The ID of the original transaction to which this transaction is related. Returned, for example, when this transaction is a refund of the related transaction, or for transactions related to cashback. |
+| `merchant` | `object \| null` | No | The information about the merchant (only for card transactions). |
+| `reference` | `string \| null` | No | The payment reference. |
+| `legs` | `object[] \| null` | No | The legs of the transaction: - For transactions between your Revolut accounts, there can be 2 legs, for example, an internal transfer made out of the GBP account and into the EUR account. - For transactions in other cases, there is only 1 leg. |
+| `card` | `object \| null` | No | The details of the card associated with the transaction. |
+| `auth_code` | `string \| null` | No | The authorization code from the card network. Returned for card transactions when the authorization code is available. |
+
+<AccordionGroup>
+<Accordion title="merchant full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  full_name?: string | null,
+  city?: string | null,
+  category_code?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="legs full type">
+
+```text
+{
+  leg_id?: string | null,
+  amount?: number | null,
+  fee?: number | null,
+  currency?: string | null,
+  bill_amount?: number | null,
+  bill_currency?: string | null,
+  account_id?: string | null,
+  counterparty?: {
+    account_id?: string | null,
+    account_type?: string | null,
+    id?: string | null
+  } | null,
+  description?: string | null,
+  balance?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="card full type">
+
+```text
+{
+  id?: string | null,
+  card_number?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  phone?: string | null,
+  references?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`transactions.list`
+
+Retrieve the historical transactions based on the provided query criteria. The transactions are sorted by the `created_at` date in reverse chronological order, and they're paginated. The maximum number of transactions returned per page is specified by the `count` parameter. To get the next page of results, make a new request and use the `created_at` date from the last item of the previous page as the value for the `to` parameter. The API returns a maximum of 1,000 transactions per request. For more details, see the guides: Retrieve transactions (https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/retrieve-transactions).
+
+**Risk:** `read`
+
+```ts
+await corsair.revolutbusiness.api.transactions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string \| string` | No | The date and time you retrieve the historical transactions from, including this date-time. Corresponds to the `created_at` value of the transaction. Accepts a full date-time, for example `2026-01-01T09:15:15.406Z`, or a date, for example `2026-01-01`. Used also for pagination. To get back to the previous page of results, make a new request and use the `created_at` date from the first item of the current page as the value for the `from` parameter. |
+| `to` | `string \| string` | No | The date and time you retrieve the historical transactions to, excluding this date-time. Corresponds to the `created_at` value of the transaction. Accepts a full date-time, for example `2026-01-01T09:15:15.406Z`, or a date, for example `2026-01-01`. The default value is the date and time at which you're calling the endpoint. Used also for pagination. To get the next page of results, make a new request and use the `created_at` date from the last item of the previous (current) page as the value for the `to` parameter. |
+| `account` | `string` | No | The ID of the account |
+| `count` | `number` | No | The maximum number of the historical transactions to retrieve per page. To get the next page of results, make a new request and use the `created_at` date from the last item of the previous page as the value for the `to` parameter. |
+| `type` | `atm \| card_payment \| card_refund \| card_chargeback \| card_credit \| charge \| charge_refund \| exchange \| transfer \| loan \| fee \| refund \| topup \| topup_return \| tax \| tax_refund \| rev_payment` | No | Indicates the transaction type. |
+| `request_id` | `string` | No | The request ID provided when the transaction was created. Lets you filter transactions related to that ID. When provided, the `from` query parameter is also required, and the search interval must not exceed 14 days. For older transactions, adjust the `to` parameter as well. |
+| `state` | `(created \| pending \| completed \| declined \| failed \| reverted)[]` | No | The transaction [state(s)](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/retrieve-transactions#transaction-states) to filter by. To specify multiple values, follow this pattern: `state={VALUE1}&state={VALUE2}`. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  request_id?: string | null,
+  state?: string | null,
+  reason_code?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  completed_at?: string | null,
+  scheduled_for?: string | null,
+  related_transaction_id?: string | null,
+  merchant?: {
+    id?: string | null,
+    name?: string | null,
+    full_name?: string | null,
+    city?: string | null,
+    category_code?: string | null,
+    country?: string | null
+  } | null,
+  reference?: string | null,
+  legs?: {
+    leg_id?: string | null,
+    amount?: number | null,
+    fee?: number | null,
+    currency?: string | null,
+    bill_amount?: number | null,
+    bill_currency?: string | null,
+    account_id?: string | null,
+    counterparty?: {
+      account_id?: string | null,
+      account_type?: string | null,
+      id?: string | null
+    } | null,
+    description?: string | null,
+    balance?: number | null
+  }[] | null,
+  card?: {
+    id?: string | null,
+    card_number?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    phone?: string | null,
+    references?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null
+  } | null,
+  auth_code?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

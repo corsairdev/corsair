@@ -1,0 +1,80 @@
+---
+title: "Pinterest API: Leads Exports"
+sidebarTitle: "Leads Exports"
+description: "Pinterest API reference for Leads Exports: 2 `pinterest.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pinterest API reference](/plugins/pinterest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`leadsExports.create`
+
+This feature is currently in beta and not available to all apps. If you're interested in joining the beta, please reach out to your Pinterest account manager. Create an export of leads collected from a lead ad. This returns a `leads_export_id` token that you can use to download the export when it is ready. Note: Lead ad data will be available up to 30 days after the lead has been submitted. For more, see Lead ads.
+
+**Risk:** `write`
+
+```ts
+await corsair.pinterest.api.leadsExports.create({
+	ad_account_id: '549755885175',
+	ad_id: '687201361754',
+	start_date: '2026-11-01',
+	end_date: '2026-11-30',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+| `ad_id` | `string` | Yes | ID for the ad collecting leads. |
+| `end_date` | `string` | Yes | Export leads collected on and before end date (UTC). Format: YYYY-MM-DD. |
+| `start_date` | `string` | Yes | Export leads collected on and after start date (UTC). Format: YYYY-MM-DD. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leads_export_id` | `string \| null` | No | ID for the leads export job. |
+
+
+
+---
+
+## get
+
+`leadsExports.get`
+
+This feature is currently in beta and not available to all apps. If you're interested in joining the beta, please reach out to your Pinterest account manager. Get the export of leads collected from a lead ad. This returns a URL to a list of lead export given a lead_export_id token returned from the create a lead export call. You can use the URL to download the report. Note: Lead ad data will be available up to 30 days after the lead has been submitted. For more, see Lead ads.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.leadsExports.get({ ad_account_id: '549755885175', leads_export_id: '123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+| `leads_export_id` | `string` | Yes | lead_export_id token returned from the create a lead export endpoint |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `download_url` | `string \| null \| null` | No | — |
+| `export_status` | `string \| null` | No | Status of a leads export job |
+
+
+
+---
+

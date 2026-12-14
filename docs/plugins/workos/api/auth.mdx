@@ -1,0 +1,249 @@
+---
+title: "WorkOS API: Auth"
+sidebarTitle: "Auth"
+description: "WorkOS API reference for Auth: 5 `workos.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [WorkOS API reference](/plugins/workos/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## challenges.verify
+
+`auth.challenges.verify`
+
+Verify Challenge (POST /auth/challenges/&#123;id&#125;/verify).
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.auth.challenges.verify({ id: 'doc_8f2k1x9q', code: '123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique ID of the Authentication Challenge. |
+| `code` | `string` | Yes | The one-time code to verify. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `challenge` | `object \| null` | No | — |
+| `valid` | `boolean \| null` | No | Whether the code was valid. |
+
+<AccordionGroup>
+<Accordion title="challenge full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  expires_at?: string | null,
+  code?: string | null,
+  authentication_factor_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## factors.delete
+
+`auth.factors.delete`
+
+Delete Factor (DELETE /auth/factors/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.workos.api.auth.factors.delete({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique ID of the Factor. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | WorkOS accepted the call; it answered with no body. |
+
+
+
+---
+
+## factors.get
+
+`auth.factors.get`
+
+Get Factor (GET /auth/factors/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.auth.factors.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique ID of the Factor. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the authentication factor object. |
+| `id` | `string \| null` | No | The unique ID of the factor. |
+| `type` | `string \| null` | No | The type of the factor to enroll. |
+| `user_id` | `string \| null` | No | The ID of the [user](/reference/authkit/user). |
+| `sms` | `object \| null` | No | SMS-based authentication factor details. |
+| `totp` | `object \| null` | No | TOTP-based authentication factor details. |
+| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
+| `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
+
+<AccordionGroup>
+<Accordion title="sms full type">
+
+```text
+{
+  phone_number?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="totp full type">
+
+```text
+{
+  issuer?: string | null,
+  user?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## factorsChallenge.create
+
+`auth.factorsChallenge.create`
+
+Challenge Factor (POST /auth/factors/&#123;id&#125;/challenge).
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.auth.factorsChallenge.create({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique ID of the Authentication Factor to be challenged. |
+| `sms_template` | `string` | No | A custom template for the SMS message. Use the &#123;&#123;code&#125;&#125; placeholder to include the verification code. Must not contain URLs or domain names. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the authentication challenge object. |
+| `id` | `string \| null` | No | The unique ID of the authentication challenge. |
+| `expires_at` | `string \| null` | No | The timestamp when the challenge will expire. Does not apply to TOTP factors. |
+| `code` | `string \| null` | No | The one-time code for the challenge. |
+| `authentication_factor_id` | `string \| null` | No | The unique ID of the authentication factor the challenge belongs to. |
+| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
+| `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
+
+
+
+---
+
+## factorsEnroll.create
+
+`auth.factorsEnroll.create`
+
+Enroll Factor (POST /auth/factors/enroll).
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.auth.factorsEnroll.create({ type: 'generic_otp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `generic_otp \| sms \| totp` | Yes | The type of factor to enroll. |
+| `phone_number` | `string` | No | Required when type is 'sms'. |
+| `totp_issuer` | `string` | No | Required when type is 'totp'. |
+| `totp_user` | `string` | No | Required when type is 'totp'. |
+| `user_id` | `string` | No | The ID of the user to associate the factor with. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the authentication factor object. |
+| `id` | `string \| null` | No | The unique ID of the factor. |
+| `type` | `string \| null` | No | The type of the factor to enroll. |
+| `user_id` | `string \| null` | No | The ID of the [user](/reference/authkit/user). |
+| `sms` | `object \| null` | No | SMS-based authentication factor details. |
+| `totp` | `object \| null` | No | TOTP-based authentication factor details. Includes enrollment secrets only available at creation time. |
+| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
+| `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
+
+<AccordionGroup>
+<Accordion title="sms full type">
+
+```text
+{
+  phone_number?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="totp full type">
+
+```text
+{
+  issuer?: string | null,
+  user?: string | null,
+  secret?: string | null,
+  qr_code?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

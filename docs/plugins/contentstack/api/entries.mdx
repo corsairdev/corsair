@@ -1,0 +1,638 @@
+---
+title: "Contentstack API: Entries"
+sidebarTitle: "Entries"
+description: "Contentstack API reference for Entries: 10 `contentstack.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Contentstack API reference](/plugins/contentstack/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`entries.create`
+
+Create an entry. Supply fields defined on the selected content type.
+
+**Risk:** `write`
+
+```ts
+await corsair.contentstack.api.entries.create({
+	content_type_uid: 'article',
+	locale: 'en-us',
+	entry: {
+		title: 'Entry title',
+		url: 'Entry URL',
+		reference_field_uid: [{ uid: 'blt111000d1e110b001', _content_type_uid: 'referred_content_type_uid' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content_type_uid` | `string` | Yes | — |
+| `include_branch` | `boolean` | No | — |
+| `branch` | `string` | No | — |
+| `locale` | `string` | Yes | — |
+| `copy_to_master` | `boolean` | No | — |
+| `entry` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  entry?: {
+    uid?: string | null,
+    title?: string | null,
+    _version?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`entries.delete`
+
+Delete the master entry, a specific locale, or the requested set of localized entries.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstack.api.entries.delete({ content_type_uid: 'article', entry_uid: 'blt8c734851da83deb2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content_type_uid` | `string` | Yes | — |
+| `entry_uid` | `string` | Yes | — |
+| `locale` | `string` | No | — |
+| `delete_all_localized` | `boolean` | No | — |
+| `branch` | `string` | No | — |
+| `entry` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="entry full type">
+
+```text
+{
+  locales: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  notice?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`entries.get`
+
+Fetch one entry by UID, optionally pinned to a locale or a version.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstack.api.entries.get({ content_type_uid: 'article', entry_uid: 'blt8c734851da83deb2', locale: 'en-us' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content_type_uid` | `string` | Yes | — |
+| `entry_uid` | `string` | Yes | — |
+| `include_embedded_items[]` | `string[]` | No | — |
+| `embedded_items_depth` | `number` | No | — |
+| `include_branch` | `boolean` | No | — |
+| `branch` | `string` | No | — |
+| `version` | `number` | No | — |
+| `locale` | `string` | No | — |
+| `include_workflow` | `boolean` | No | — |
+| `include_publish_details` | `boolean` | No | — |
+| `include_metadata` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  entry?: {
+    uid?: string | null,
+    title?: string | null,
+    _version?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`entries.list`
+
+List entries of a content type. Use skip and limit to navigate the collection.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstack.api.entries.list({
+	content_type_uid: 'article',
+	locale: 'en-us',
+	include_publish_details: true,
+	limit: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content_type_uid` | `string` | Yes | — |
+| `apply_draft` | `boolean` | No | — |
+| `locale` | `string` | No | — |
+| `include_workflow` | `boolean` | No | — |
+| `include_publish_details` | `boolean` | No | — |
+| `include_branch` | `boolean` | No | — |
+| `branch` | `string` | No | — |
+| `skip` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `query` | `Record<string, JsonValue>` | No | — |
+| `environment` | `string` | No | — |
+| `include_metadata` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  entries?: {
+    uid?: string | null,
+    title?: string | null,
+    _version?: number | null
+  }[] | null,
+  count?: number | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listLocales
+
+`entries.listLocales`
+
+List the locales available for an entry.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstack.api.entries.listLocales({ content_type_uid: 'article', entry_uid: 'blt8c734851da83deb2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content_type_uid` | `string` | Yes | — |
+| `entry_uid` | `string` | Yes | — |
+| `branch` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  locales?: (string | {
+    uid?: string | null,
+    title?: string | null,
+    _version?: number | null
+  })[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listReferences
+
+`entries.listReferences`
+
+List entries that reference the given entry.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstack.api.entries.listReferences({
+	content_type_uid: 'article',
+	entry_uid: 'blt8c734851da83deb2',
+	locale: 'en-us',
+	include_count: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content_type_uid` | `string` | Yes | — |
+| `entry_uid` | `string` | Yes | — |
+| `include_count` | `boolean` | No | — |
+| `locale` | `string` | No | — |
+| `deleted` | `boolean` | No | — |
+| `include_branch` | `boolean` | No | — |
+| `include_publish_details` | `boolean` | No | — |
+| `branch` | `string` | No | — |
+| `skip` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  references?: {
+    uid?: string | null,
+    title?: string | null,
+    _version?: number | null
+  }[] | null,
+  count?: number | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listVersions
+
+`entries.listVersions`
+
+List revisions of an entry, including named revisions when requested.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstack.api.entries.listVersions({
+	content_type_uid: 'article',
+	entry_uid: 'blt8c734851da83deb2',
+	locale: 'en-us',
+	include_count: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content_type_uid` | `string` | Yes | — |
+| `entry_uid` | `string` | Yes | — |
+| `named` | `boolean` | No | — |
+| `include_count` | `boolean` | No | — |
+| `locale` | `string` | No | — |
+| `include_updated_at` | `boolean` | No | — |
+| `include_updated_by` | `boolean` | No | — |
+| `branch` | `string` | No | — |
+| `skip` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  versions?: {
+    uid?: string | null,
+    title?: string | null,
+    _version?: number | null
+  }[] | null,
+  count?: number | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## publish
+
+`entries.publish`
+
+Publish the entry version to the selected environments and locales. A scheduled time defers the change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstack.api.entries.publish({
+	content_type_uid: 'article',
+	entry_uid: 'blt8c734851da83deb2',
+	entry: {
+		environments: ['development'],
+		locales: ['en-us'],
+	},
+	locale: 'en-us',
+	version: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content_type_uid` | `string` | Yes | — |
+| `entry_uid` | `string` | Yes | — |
+| `branch` | `string` | No | — |
+| `publish_all_localized` | `boolean` | No | — |
+| `entry` | `object` | Yes | — |
+| `locale` | `string` | No | — |
+| `version` | `number` | No | — |
+| `scheduled_at` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="entry full type">
+
+```text
+{
+  environments: string[],
+  locales: string[],
+  variants?: {
+    uid: string,
+    version?: number
+  }[],
+  variant_rules?: {
+    publish_latest_base?: boolean,
+    publish_latest_base_conditionally?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  notice?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unpublish
+
+`entries.unpublish`
+
+Remove the entry version from the selected publishing environments and locales. A scheduled time defers the change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstack.api.entries.unpublish({
+	content_type_uid: 'article',
+	entry_uid: 'blt8c734851da83deb2',
+	entry: {
+		environments: ['development'],
+		locales: ['en-us'],
+	},
+	locale: 'en-us',
+	version: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content_type_uid` | `string` | Yes | — |
+| `entry_uid` | `string` | Yes | — |
+| `branch` | `string` | No | — |
+| `publish_all_localized` | `boolean` | No | — |
+| `entry` | `object` | Yes | — |
+| `locale` | `string` | No | — |
+| `version` | `number` | No | — |
+| `scheduled_at` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="entry full type">
+
+```text
+{
+  environments: string[],
+  locales: string[],
+  variants?: {
+    uid: string,
+    version?: number
+  }[],
+  variant_rules?: {
+    publish_latest_base?: boolean,
+    publish_latest_base_conditionally?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  notice?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`entries.update`
+
+Update fields on one entry. Pass locale to edit or create the localized version.
+
+**Risk:** `write`
+
+```ts
+await corsair.contentstack.api.entries.update({
+	content_type_uid: 'article',
+	entry_uid: 'blt8c734851da83deb2',
+	entry: {
+		taxonomies: [{ taxonomy_uid: 'color', term_uid: 'blue' }, { taxonomy_uid: 'color', term_uid: 'yellow' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content_type_uid` | `string` | Yes | — |
+| `entry_uid` | `string` | Yes | — |
+| `include_branch` | `boolean` | No | — |
+| `branch` | `string` | No | — |
+| `locale` | `string` | No | — |
+| `entry` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  entry?: {
+    uid?: string | null,
+    title?: string | null,
+    _version?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

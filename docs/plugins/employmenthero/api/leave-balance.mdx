@@ -1,0 +1,203 @@
+---
+title: "Employment Hero API: Leave Balance"
+sidebarTitle: "Leave Balance"
+description: "Employment Hero API reference for Leave Balance: 3 `employmenthero.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Employment Hero API reference](/plugins/employmenthero/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulk
+
+`leaveBalance.bulk`
+
+Bulk.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.leaveBalance.bulk({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	updates: [{
+		employee_id: 'a98000b5-d27f-4dc2-adf8-e5ddaefc33be',
+		leave_balance_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+		accrued_amount: 12.5,
+		reason: 'Annual policy adjustment',
+	}, {
+		employee_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+		leave_balance_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+		accrued_amount: 8,
+		reason: 'Year-end payout',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `updates` | `object[]` | Yes | List of &#123;&#123;leaveBalance.name \| lower&#125;&#125; updates to apply. Maximum 30 items per request. |
+
+<AccordionGroup>
+<Accordion title="updates full type">
+
+```text
+{
+  employee_id: string,
+  leave_balance_id: string,
+  accrued_amount: number,
+  reason: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    items?: {
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`leaveBalance.list`
+
+Leave Balances. Use page_index and item_per_page to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.leaveBalance.list({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', employee_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation to retrieve |
+| `employee_id` | `string` | Yes | The ID of the employee whose &#123;&#123;leaveBalance.namePlural \| lower&#125;&#125; to retrieve |
+| `leave_category_ids` | `string[]` | No | Only return &#123;&#123;leaveBalance.namePlural \| lower&#125;&#125; in these leave categories. Up to 100 IDs; more than 100 returns `422`. |
+| `page_index` | `number` | No | Current page index |
+| `item_per_page` | `number` | No | Number of items per page |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    items?: {
+      id?: string | null,
+      leave_category_id?: string | null,
+      leave_category_name?: string | null,
+      unit_type?: string | null,
+      accrued_amount?: number | null,
+      approved_leave?: number | null,
+      pending_leave?: number | null,
+      available_balance?: number | null,
+      employee_id?: string | null,
+      employee_name?: string | null | null,
+      updated_at?: string | null,
+      projected_accrual?: number | null | null,
+      projection_as_at_date?: string | null | null
+    }[] | null,
+    page_index?: any | null,
+    item_per_page?: any | null,
+    total_items?: number | null,
+    total_pages?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`leaveBalance.update`
+
+Update leave balance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.leaveBalance.update({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	employee_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	accrued_amount: 22.5,
+	reason: 'Manual adjustment approved by HR',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation |
+| `employee_id` | `string` | Yes | The ID of the employee whose &#123;&#123;leaveBalance.name \| lower&#125;&#125; to update |
+| `id` | `string` | Yes | The ID of the &#123;&#123;leaveBalance.name \| lower&#125;&#125; to update |
+| `accrued_amount` | `number` | Yes | The new accrued leave balance amount to set. |
+| `reason` | `string` | Yes | The reason for this adjustment (used for audit trail). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: any | null,
+    leave_category_id?: any | null,
+    leave_category_name?: any | null,
+    unit_type?: any | null,
+    accrued_amount?: any | null,
+    approved_leave?: any | null,
+    pending_leave?: any | null,
+    available_balance?: any | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

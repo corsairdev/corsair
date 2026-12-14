@@ -1,0 +1,270 @@
+---
+title: "MongoDB Atlas API: Project Ip Access List"
+sidebarTitle: "Project Ip Access List"
+description: "MongoDB Atlas API reference for Project Ip Access List: 5 `mongodbatlas.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MongoDB Atlas API reference](/plugins/mongodbatlas/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createAccessListEntry
+
+`projectIpAccessList.createAccessListEntry`
+
+Add Entries to Project IP Access List: adds one or more access list entries to the specified project (paged with pageNum / itemsPerPage)
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.projectIpAccessList.createAccessListEntry({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	body: [{ cidrBlock: '203.0.113.0/24', comment: 'Office' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  awsSecurityGroup?: string,
+  cidrBlock?: string,
+  comment?: string,
+  deleteAfterDate?: string,
+  ipAddress?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  awsSecurityGroup?: string | null,
+  cidrBlock?: string | null,
+  comment?: string | null,
+  deleteAfterDate?: string | null,
+  groupId?: string | null,
+  ipAddress?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteAccessListEntry
+
+`projectIpAccessList.deleteAccessListEntry`
+
+Remove One Entry from One Project IP Access List: removes one access list entry from the specified project's IP access list
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.projectIpAccessList.deleteAccessListEntry({ groupId: '5f43e7f0a1b2c3d4e5f60718', entryValue: '203.0.113.0/24' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `entryValue` | `string` | Yes | Access list entry that you want to remove from the project's IP access list. This value can use one of the following: one AWS security group ID, one IP address, or one CIDR block of addresses. For CIDR blocks that use a subnet mask, replace the forward slash (`/`) with its URL-encoded value (`%2F`). When you remove an entry from the IP access list, existing connections from the removed address or addresses may remain open for a variable amount of time. The amount of time it takes MongoDB Cloud t |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## getAccessListEntry
+
+`projectIpAccessList.getAccessListEntry`
+
+Return One Project IP Access List Entry: returns one access list entry from the specified project's IP access list
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.projectIpAccessList.getAccessListEntry({ groupId: '5f43e7f0a1b2c3d4e5f60718', entryValue: '203.0.113.0/24' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `entryValue` | `string` | Yes | Access list entry that you want to return from the project's IP access list. This value can use one of the following: one AWS security group ID, one IP address, or one CIDR block of addresses. For CIDR blocks that use a subnet mask, replace the forward slash (`/`) with its URL-encoded value (`%2F`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `awsSecurityGroup` | `string \| null` | No | Unique string of the Amazon Web Services (AWS) security group that you want to add to the project's IP access list. Your IP access list entry can be one `awsSecurityGroup`, one `cidrBlock`, or one `ipAddress`. You must configure Virtual Private Connection (VPC) peering for your project before you can add an AWS security group to an IP access list. You cannot set AWS security groups as temporary access list entries. Don't set this parameter if you set `cidrBlock` or `ipAddress`. |
+| `cidrBlock` | `string \| null` | No | Range of IP addresses in Classless Inter-Domain Routing (CIDR) notation that you want to add to the project's IP access list. Your IP access list entry can be one `awsSecurityGroup`, one `cidrBlock`, or one `ipAddress`. Don't set this parameter if you set `awsSecurityGroup` or `ipAddress`. |
+| `comment` | `string \| null` | No | Remark that explains the purpose or scope of this IP access list entry. |
+| `deleteAfterDate` | `string \| null` | No | Date and time after which MongoDB Cloud deletes the temporary access list entry. This parameter expresses its value in the ISO 8601 timestamp format in UTC and can include the time zone designation. The date must be later than the current date but no later than one week after you submit this request. The resource returns this parameter if you specified an expiration date when creating this IP access list entry. |
+| `groupId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the project that contains the IP access list to which you want to add one or more entries. |
+| `ipAddress` | `string \| null` | No | IP address that you want to add to the project's IP access list. Your IP access list entry can be one `awsSecurityGroup`, one `cidrBlock`, or one `ipAddress`. Don't set this parameter if you set `awsSecurityGroup` or `cidrBlock`. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAccessListStatus
+
+`projectIpAccessList.getAccessListStatus`
+
+Return Status of One Project IP Access List Entry: returns the status of one project IP access list entry
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.projectIpAccessList.getAccessListStatus({ groupId: '5f43e7f0a1b2c3d4e5f60718', entryValue: '203.0.113.0/24' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `entryValue` | `string` | Yes | Network address or cloud provider security construct that identifies which project access list entry to be verified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `STATUS` | `string \| null` | No | State of the access list entry when MongoDB Cloud made this request. `ACTIVE`: This access list entry applies to all relevant cloud providers. `PENDING`: MongoDB Cloud has started to add access list entry. This access list entry may not apply to all cloud providers at the time of this request. `FAILED`: MongoDB Cloud didn't succeed in adding this access list entry. |
+
+
+
+---
+
+## listAccessListEntries
+
+`projectIpAccessList.listAccessListEntries`
+
+Return All Project IP Access List Entries: returns all access list entries from the specified project's IP access list (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.projectIpAccessList.listAccessListEntries({ groupId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  awsSecurityGroup?: string | null,
+  cidrBlock?: string | null,
+  comment?: string | null,
+  deleteAfterDate?: string | null,
+  groupId?: string | null,
+  ipAddress?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,229 @@
+---
+title: "Zoho Projects API: Record Audit"
+sidebarTitle: "Record Audit"
+description: "Zoho Projects API reference for Record Audit: 5 `zohoprojects.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Projects API reference](/plugins/zohoprojects/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## exportRecordStatusTimeline
+
+`recordAudit.exportRecordStatusTimeline`
+
+Exports status timeline of a record.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.recordAudit.exportRecordStatusTimeline({ portal_id: '123456789', module_id: '3888833000000114027', entity_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `module_id` | `string` | Yes | Identifier of the module. You can obtain it from the [Get Modules API](module_meta/modules#module_meta-modules-get_modules) (the "id" field in the response). |
+| `entity_id` | `string` | Yes | Identifier of an entity. Obtained from the [Get Entities API](custom_module_records#custom_module_records-get_entities_list) - the "id" field in the response corresponds to entity_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`recordAudit.get`
+
+Retrieve edits made to a record using a specific audit ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.recordAudit.get({
+	portal_id: '123456789',
+	module_id: '3888833000000114027',
+	entity_id: '123456789',
+	edit_id: '123456789',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `module_id` | `string` | Yes | Identifier of the module. You can obtain it from the [Get Modules API](module_meta/modules#module_meta-modules-get_modules) (the "id" field in the response). |
+| `entity_id` | `string` | Yes | Identifier of an entity. Obtained from the [Get Entities API](custom_module_records#custom_module_records-get_entities_list) - the "id" field in the response corresponds to entity_id. |
+| `edit_id` | `string` | Yes | Identifier of an edit. Obtained from the [Get All Edits of a Record API](custom_module_records/record_audit#custom_module_records-record_audit-get_all_edits_of_a_record) - the "id" field in the response corresponds to edit_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activities` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="activities full type">
+
+```text
+{
+  action_time?: string | null,
+  activity?: string | null,
+  extra_data?: string | null,
+  edits?: {
+    old_value?: string | null,
+    field_type?: string | null,
+    new_value?: string | null,
+    field_name?: string | null
+  }[] | null,
+  name?: string | null,
+  id?: string | null,
+  entity_id?: string | null,
+  user?: {
+    name?: string | null,
+    id?: number | null
+  } | null,
+  activity_state?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRecordEditCount
+
+`recordAudit.getRecordEditCount`
+
+Retrieve the total number of edits made to a record within a module.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.recordAudit.getRecordEditCount({ portal_id: '123456789', module_id: '3888833000000114027', entity_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `module_id` | `string` | Yes | Identifier of the module. You can obtain it from the [Get Modules API](module_meta/modules#module_meta-modules-get_modules) (the "id" field in the response). |
+| `entity_id` | `string` | Yes | Identifier of an entity. Obtained from the [Get Entities API](custom_module_records#custom_module_records-get_entities_list) - the "id" field in the response corresponds to entity_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`recordAudit.list`
+
+Retrieve all changes made to a record.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.recordAudit.list({ portal_id: '123456789', module_id: '3888833000000114027', entity_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `module_id` | `string` | Yes | Identifier of the module. You can obtain it from the [Get Modules API](module_meta/modules#module_meta-modules-get_modules) (the "id" field in the response). |
+| `entity_id` | `string` | Yes | Identifier of an entity. Obtained from the [Get Entities API](custom_module_records#custom_module_records-get_entities_list) - the "id" field in the response corresponds to entity_id. |
+| `index` | `number` | No | Enter the index of the record. |
+| `range` | `number` | No | Enter the range of the record. |
+| `page` | `number` | No | Enter the page number. |
+| `per_page` | `number` | No | Enter the number of entries to be displayed per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activities` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="activities full type">
+
+```text
+{
+  action_time?: string | null,
+  activity?: string | null,
+  extra_data?: string | null,
+  edits?: {
+    old_value?: string | null,
+    field_type?: string | null,
+    new_value?: string | null,
+    field_name?: string | null
+  }[] | null,
+  name?: string | null,
+  id?: string | null,
+  entity_id?: string | null,
+  user?: {
+    name?: string | null,
+    id?: number | null
+  } | null,
+  activity_state?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recordStatusTimeline
+
+`recordAudit.recordStatusTimeline`
+
+Retrieve the status timeline of a record.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.recordAudit.recordStatusTimeline({ portal_id: '123456789', module_id: '3888833000000114027', entity_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `module_id` | `string` | Yes | Identifier of the module. You can obtain it from the [Get Modules API](module_meta/modules#module_meta-modules-get_modules) (the "id" field in the response). |
+| `entity_id` | `string` | Yes | Identifier of an entity. Obtained from the [Get Entities API](custom_module_records#custom_module_records-get_entities_list) - the "id" field in the response corresponds to entity_id. |
+
+
+
+**Output:** `any`
+
+
+---
+

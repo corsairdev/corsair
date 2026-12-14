@@ -1,0 +1,220 @@
+---
+title: "Daily API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Daily API reference for Webhooks: 5 `daily.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Daily API reference](/plugins/daily/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+/webhooks through the Daily API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daily.api.webhooks.create({ url: 'https://northwind.test/hooks/daily?tenantId=acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | No | The webhook server endpoint that was provided. |
+| `basicAuth` | `string` | No | The basic auth credentials that will be used to POST to the webhook URL. |
+| `retryType` | `circuit-breaker \| exponential` | No | The retry configuration for this webhook endpoint to use. The default is circuit-breaker. |
+| `eventTypes` | `(recording.ready-to-download \| recording.started \| recording.error \| streaming.started \| streaming.updated \| streaming.ended \| streaming.error \| streaming.warning \| meeting.started \| meeting.ended \| participant.joined \| participant.left \| waiting-participant.joined \| waiting-participant.left \| batch-processor.job-finished \| batch-processor.error \| dialout.connected \| dialout.error \| dialout.stopped \| dialout.warning \| dialout.answered \| dialin.ready \| dialin.connected \| dialin.error \| dialin.stopped \| dialin.warning \| transcript.ready-to-download \| transcript.started \| transcript.error \| calltransfer.triggered \| calltransfer.initiated \| calltransfer.answered \| calltransfer.completed)[]` | No | The set of event types this webhook is subscribed to. Deliveries can be duplicated, and in rare cases a duplicate `participant.joined` or `participant.left` delivery carries a different `id` than the original. Deduplicate those two events on the event `type` plus the payload's `session_id` rather than on `id`. See the [webhooks overview](/reference/rest-api/webhooks) for details. |
+| `hmac` | `string` | No | A secret that can be used to verify the signature of the webhook. If not provided, an hmac will be provisioned for you and returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | The unique identifier for this webhook. |
+| `url` | `string \| null` | No | The webhook server endpoint that was provided. |
+| `hmac` | `string \| null` | No | A secret that can be used to verify the signature of the webhook. |
+| `basicAuth` | `string \| null` | No | The basic auth credentials that will be used to POST to the webhook URL. |
+| `retryType` | `string \| null` | No | The retry configuration for this webhook endpoint to use. The default is circuit-breaker. |
+| `eventTypes` | `string[] \| null` | No | The set of event types this webhook is subscribed to. Deliveries can be duplicated, and in rare cases a duplicate `participant.joined` or `participant.left` delivery carries a different `id` than the original. Deduplicate those two events on the event `type` plus the payload's `session_id` rather than on `id`. See the [webhooks overview](/reference/rest-api/webhooks) for details. |
+| `state` | `string \| null` | No | The current state of the webhook. "FAILED" \| "ACTIVE" |
+| `failedCount` | `number \| null` | No | The number of consecutive failures this webhook has made. |
+| `lastMomentPushed` | `string \| null` | No | The ISO 8601 time of the last moment an event was pushed to the webhook server. |
+| `domainId` | `string \| null` | No | The domain ID this webhook is associated with. |
+| `createdAt` | `string \| null` | No | The ISO 8601 time of when this webhook was created. |
+| `updatedAt` | `string \| null` | No | The ISO 8601 time of when this webhook was last updated. |
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+webhooks/:id through the Daily API.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.daily.api.webhooks.delete({ id: '0b4e4c7c-5eaf-46fe-990b-a3752f5684f5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Daily accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+webhooks/:id through the Daily API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daily.api.webhooks.get({ id: '0b4e4c7c-5eaf-46fe-990b-a3752f5684f5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid?: string | null,
+  url?: string | null,
+  hmac?: string | null,
+  basicAuth?: string | null,
+  retryType?: string | null,
+  eventTypes?: string[] | null,
+  state?: string | null,
+  failedCount?: number | null,
+  lastMomentPushed?: string | null,
+  domainId?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`webhooks.list`
+
+/webhooks through the Daily API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daily.api.webhooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid?: string | null,
+  url?: string | null,
+  hmac?: string | null,
+  basicAuth?: string | null,
+  retryType?: string | null,
+  eventTypes?: string[] | null,
+  state?: string | null,
+  failedCount?: number | null,
+  lastMomentPushed?: string | null,
+  domainId?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`webhooks.update`
+
+webhooks/:id through the Daily API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daily.api.webhooks.update({ id: '0b4e4c7c-5eaf-46fe-990b-a3752f5684f5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `url` | `string` | No | The webhook server endpoint that was provided. |
+| `basicAuth` | `string` | No | The basic auth credentials that will be used to POST to the webhook URL. |
+| `retryType` | `circuit-breaker \| exponential` | No | The retry configuration for this webhook endpoint to use. The default is circuit-breaker. |
+| `eventTypes` | `(recording.ready-to-download \| recording.started \| recording.error \| streaming.started \| streaming.updated \| streaming.ended \| streaming.error \| streaming.warning \| meeting.started \| meeting.ended \| participant.joined \| participant.left \| waiting-participant.joined \| waiting-participant.left \| batch-processor.job-finished \| batch-processor.error \| dialout.connected \| dialout.error \| dialout.stopped \| dialout.warning \| dialout.answered \| dialin.ready \| dialin.connected \| dialin.error \| dialin.stopped \| dialin.warning \| transcript.ready-to-download \| transcript.started \| transcript.error \| calltransfer.triggered \| calltransfer.initiated \| calltransfer.answered \| calltransfer.completed)[]` | No | The set of event types this webhook is subscribed to. Deliveries can be duplicated, and in rare cases a duplicate `participant.joined` or `participant.left` delivery carries a different `id` than the original. Deduplicate those two events on the event `type` plus the payload's `session_id` rather than on `id`. See the [webhooks overview](/reference/rest-api/webhooks) for details. |
+| `hmac` | `string` | No | A secret that can be used to verify the signature of the webhook. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | The unique identifier for this webhook. |
+| `url` | `string \| null` | No | The webhook server endpoint that was provided. |
+| `hmac` | `string \| null` | No | A secret that can be used to verify the signature of the webhook. |
+| `basicAuth` | `string \| null` | No | The basic auth credentials that will be used to POST to the webhook URL. |
+| `retryType` | `string \| null` | No | The retry configuration for this webhook endpoint to use. The default is circuit-breaker. |
+| `eventTypes` | `string[] \| null` | No | The set of event types this webhook is subscribed to. Deliveries can be duplicated, and in rare cases a duplicate `participant.joined` or `participant.left` delivery carries a different `id` than the original. Deduplicate those two events on the event `type` plus the payload's `session_id` rather than on `id`. See the [webhooks overview](/reference/rest-api/webhooks) for details. |
+| `state` | `string \| null` | No | The current state of the webhook. "FAILED" \| "ACTIVE" |
+| `failedCount` | `number \| null` | No | The number of consecutive failures this webhook has made. |
+| `lastMomentPushed` | `string \| null` | No | The ISO 8601 time of the last moment an event was pushed to the webhook server. |
+| `domainId` | `string \| null` | No | The domain ID this webhook is associated with. |
+| `createdAt` | `string \| null` | No | The ISO 8601 time of when this webhook was created. |
+| `updatedAt` | `string \| null` | No | The ISO 8601 time of when this webhook was last updated. |
+
+
+
+---
+

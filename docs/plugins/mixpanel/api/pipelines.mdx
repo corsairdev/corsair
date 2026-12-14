@@ -1,0 +1,332 @@
+---
+title: "Mixpanel API: Pipelines"
+sidebarTitle: "Pipelines"
+description: "Mixpanel API reference for Pipelines: 8 `mixpanel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mixpanel API reference](/plugins/mixpanel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`pipelines.create`
+
+Create a data pipeline that exports project data to a bucket or warehouse (a paid add-on that bills while it runs)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mixpanel.api.pipelines.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `gcs-raw \| s3-raw \| azure-raw \| bigquery \| snowflake \| aws \| azure-blob \| gcs-schema` | Yes | Where to export: raw to a bucket, or schematized to a warehouse. |
+| `from_date` | `string` | No | Start of the export window (at most six months back); required unless trial is true. |
+| `to_date` | `string` | No | End of the window; omit to keep exporting. |
+| `trial` | `boolean` | No | A free 30-day trial pipeline. |
+| `data_source` | `events \| people` | No | — |
+| `frequency` | `daily \| hourly` | No | — |
+| `events` | `string[]` | No | Only these events. |
+| `where` | `string` | No | — |
+| `data_format` | `string` | No | — |
+| `settings` | `Record<string, string \| number \| boolean \| string[]>` | No | Destination fields for this type, e.g. gcs_bucket and gcs_region, s3_bucket, s3_region and s3_role, bq_region, snowflake_*, azure_*. |
+
+
+
+**Output:** `object \| any[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | any[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`pipelines.delete`
+
+Delete (cancel) a data pipeline
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mixpanel.api.pipelines.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The pipeline name, from pipelines.list. |
+
+
+
+**Output:** `object \| any[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | any[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## edit
+
+`pipelines.edit`
+
+Change a pipeline's event filter or settings
+
+**Risk:** `write`
+
+```ts
+await corsair.mixpanel.api.pipelines.edit({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The pipeline name, from pipelines.list. |
+| `events` | `string[]` | No | — |
+| `where` | `string` | No | — |
+| `settings` | `Record<string, string \| number \| boolean \| string[]>` | No | Other fields the pipeline type allows editing. |
+
+
+
+**Output:** `object \| any[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | any[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`pipelines.list`
+
+List the data pipelines of the project
+
+**Risk:** `read`
+
+```ts
+await corsair.mixpanel.api.pipelines.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipelines` | `object \| any[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pipelines full type">
+
+```text
+{
+} | any[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pause
+
+`pipelines.pause`
+
+Pause a data pipeline
+
+**Risk:** `write`
+
+```ts
+await corsair.mixpanel.api.pipelines.pause({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The pipeline name, from pipelines.list. |
+
+
+
+**Output:** `object \| any[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | any[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resume
+
+`pipelines.resume`
+
+Resume a paused data pipeline
+
+**Risk:** `write`
+
+```ts
+await corsair.mixpanel.api.pipelines.resume({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The pipeline name, from pipelines.list. |
+
+
+
+**Output:** `object \| any[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | any[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## status
+
+`pipelines.status`
+
+Get a pipeline's export jobs by status
+
+**Risk:** `read`
+
+```ts
+await corsair.mixpanel.api.pipelines.status({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The pipeline name, from pipelines.list. |
+| `summary` | `boolean` | No | True for counts only. |
+| `status` | `(pending \| running \| retried \| failed \| canceled \| timed_out \| succeeded)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canceled` | `object[] \| null` | No | — |
+| `retried` | `object[] \| null` | No | — |
+| `succeeded` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="canceled full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="retried full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="succeeded full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## timeline
+
+`pipelines.timeline`
+
+List the dates a pipeline has synced
+
+**Risk:** `read`
+
+```ts
+await corsair.mixpanel.api.pipelines.timeline({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | The pipeline name, from pipelines.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timeline` | `object \| any[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="timeline full type">
+
+```text
+{
+} | any[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

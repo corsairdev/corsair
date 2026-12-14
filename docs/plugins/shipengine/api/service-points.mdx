@@ -1,0 +1,258 @@
+---
+title: "ShipStation API (formerly ShipEngine) API: Service Points"
+sidebarTitle: "Service Points"
+description: "ShipStation API (formerly ShipEngine) API reference for Service Points: 2 `shipengine.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ShipStation API (formerly ShipEngine) API reference](/plugins/shipengine/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## servicePointsGetById
+
+`servicePoints.servicePointsGetById`
+
+Get Service Point By ID
+
+**Risk:** `read`
+
+```ts
+await corsair.shipengine.api.servicePoints.servicePointsGetById({
+	path: { carrier_code: 'x', country_code: 'US', service_point_id: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  carrier_code: string,
+  country_code: string,
+  service_point_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service_point` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="service_point full type">
+
+```text
+{
+  carrier_code?: string,
+  service_codes?: string[],
+  service_point_id?: string,
+  company_name?: string,
+  address_line1?: string,
+  city_locality?: string,
+  state_province?: string,
+  postal_code?: string,
+  country_code?: string,
+  phone_number?: string,
+  lat?: number,
+  long?: number,
+  hours_of_operation?: {
+    monday?: {
+      open?: string,
+      close?: string
+    }[],
+    tuesday?: {
+      open?: string,
+      close?: string
+    }[],
+    wednesday?: {
+      open?: string,
+      close?: string
+    }[],
+    thursday?: {
+      open?: string,
+      close?: string
+    }[],
+    friday?: {
+      open?: string,
+      close?: string
+    }[],
+    saturday?: {
+      open?: string,
+      close?: string
+    }[],
+    sunday?: {
+      open?: string,
+      close?: string
+    }[]
+  },
+  features?: (drop_off_point | pickup_point | print_services | after_hours_locker | after_hours_dropbox)[],
+  type?: pudo | locker
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## servicePointsList
+
+`servicePoints.servicePointsList`
+
+List Service Points
+
+**Risk:** `read`
+
+```ts
+await corsair.shipengine.api.servicePoints.servicePointsList({
+	body: {
+		providers: [{}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  address_query?: string,
+  address?: {
+    address_line1?: string,
+    address_line2?: string,
+    address_line3?: string,
+    city_locality?: string,
+    state_province?: string,
+    postal_code?: string,
+    country_code: string
+  },
+  providers: {
+    carrier_id?: string,
+    service_code?: string[]
+  }[],
+  lat?: number,
+  long?: number,
+  radius?: number,
+  max_results?: number,
+  shipment?: {
+    total_weight?: {
+      value: number,
+      unit: pound | ounce | gram | kilogram
+    },
+    packages?: {
+      dimensions?: {
+        unit: inch | centimeter,
+        length: number,
+        width: number,
+        height: number
+      }
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lat` | `number` | No | — |
+| `long` | `number` | No | — |
+| `service_points` | `object[]` | No | — |
+| `errors` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="service_points full type">
+
+```text
+{
+  carrier_code?: string,
+  service_codes?: string[],
+  service_point_id?: string,
+  company_name?: string,
+  address_line1?: string,
+  city_locality?: string,
+  state_province?: string,
+  postal_code?: string,
+  country_code?: string,
+  phone_number?: string,
+  lat?: number,
+  long?: number,
+  distance_in_meters?: number,
+  hours_of_operation?: {
+    monday?: {
+      open?: string,
+      close?: string
+    }[],
+    tuesday?: {
+      open?: string,
+      close?: string
+    }[],
+    wednesday?: {
+      open?: string,
+      close?: string
+    }[],
+    thursday?: {
+      open?: string,
+      close?: string
+    }[],
+    friday?: {
+      open?: string,
+      close?: string
+    }[],
+    saturday?: {
+      open?: string,
+      close?: string
+    }[],
+    sunday?: {
+      open?: string,
+      close?: string
+    }[]
+  },
+  features?: (drop_off_point | pickup_point | print_services | after_hours_locker | after_hours_dropbox)[],
+  type?: pudo | locker
+}[]
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  error_source: carrier | order_source | shipengine,
+  error_type: account_status | business_rules | validation | security | system | integrations,
+  error_code: auto_fund_not_supported | batch_cannot_be_modified | carrier_conflict | carrier_disconnected | carrier_not_connected | carrier_not_supported | confirmation_not_supported | default_warehouse_cannot_be_deleted | field_conflict | field_value_required | forbidden | identifier_conflict | identifiers_must_match | insufficient_funds | invalid_address | invalid_billing_plan | invalid_field_value | invalid_identifier | invalid_status | invalid_string_length | label_images_not_supported | meter_failure | order_source_not_active | rate_limit_exceeded | refresh_not_supported | request_body_required | return_label_not_supported | settings_not_supported | subscription_inactive | terms_not_accepted | tracking_not_supported | trial_expired | unauthorized | unknown | unspecified | verification_failure | warehouse_conflict | webhook_event_type_conflict | customs_items_required | incompatible_paired_labels | invalid_charge_event | invalid_object | no_rates_returned | file_not_found | shipping_rule_not_found | service_not_determined | funding_source_registration_in_progress | insurance_failure | funding_source_missing_configuration | funding_source_error,
+  message: string,
+  carrier_id?: string,
+  carrier_code?: string,
+  field_name?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

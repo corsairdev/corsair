@@ -1,0 +1,267 @@
+---
+title: "Procore API: Budget Detail Rows"
+sidebarTitle: "Budget Detail Rows"
+description: "Procore API reference for Budget Detail Rows: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listForProjectS
+
+`budgetDetailRows.listForProjectS`
+
+Get detail rows for a project's budget view. To restrict or reorder which columns are returned, pass `column_ids` with the desired column `id` values, in the desired order. A column's `id` (used for `column_ids`) is different from its `attribute` (the key used for that column's value in each row below) — see Get a Budget View (https://developers.procore.com/reference/rest/budget-view?version=latest) for the `columns` array, which has both plus display metadata (`label`, `type`, `format`, `display_rules`). To read rows from a snapshot instead of the live budget, pass `source_snapshot_id` — this query parameter is shared across this endpoint, Summary Rows, and the Budget View endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.budgetDetailRows.listForProjectS({ company_id: '8', project_id: '6778', budget_view_id: '750754' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `budget_view_id` | `string` | Yes | Unique identifier for the Budget View (also known as Budget Template). |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object[]` | No | Structure to filter budget detail rows. An array of object is expected. Each object is expected to contain id(optional based on type), tier (optional), type (expected values segment, attribute, budget_row_note_status, date_range_for_actuals, forecast_start_date, wbs_code), values. |
+| `comparison` | `object` | No | Structure to compare details |
+| `source_snapshot_id` | `string` | No | Unique identifier for a budget snapshot. If provided, the response reflects that snapshot instead of the live budget. If omitted, the response reflects the live budget. This single query parameter is shared across the Budget View, Detail Rows, and Summary Rows v2.0 endpoints. |
+| `column_ids` | `string[]` | No | Array of Column IDs ordered by desired position. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  id?: string,
+  tier?: number,
+  type: attribute | budget_row_note_status | date_range_for_actuals | forecast_start_date | segment | wbs_code,
+  values: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="comparison full type">
+
+```text
+{
+  snapshot_id: string,
+  column_ids?: string[],
+  modes?: comparison | variance
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    currency_configuration?: {
+      currency_iso_code?: string | number | null | null
+    } | null,
+    detail_rows?: {
+      budget_forecast?: {
+        id?: string | number | null | null,
+        amount?: number | string | null,
+        automatic_amount?: number | string | null,
+        automatically_calculated?: boolean | null,
+        calculation_strategy?: string | number | null,
+        notes?: string | number | null
+      } | null,
+      budget_line_item?: {
+        id?: string | number | null | null,
+        non_deletable_reason?: string | number | null | null,
+        unbudgeted_reason?: string | number | null | null,
+        budgetable?: boolean | null,
+        original_budget_amount?: string | number | null | null,
+        calculation_strategy?: string | number | null | null,
+        quantity?: string | number | null | null,
+        uom?: string | number | null | null,
+        unit_cost?: string | number | null | null
+      } | null,
+      wbs_code?: {
+        description?: string | number | null,
+        flat_code?: string | number | null,
+        flat_name?: string | number | null,
+        id?: string | number | null,
+        segment_items?: {
+          segment_id?: string | number | null,
+          segment_item_id?: string | number | null,
+          path_ids?: (string | number)[] | null
+        }[] | null,
+        attribute_items?: {
+          attribute_id?: string | number | null,
+          item_id?: string | number | null
+        }[] | null
+      } | null,
+      __attribute_key_from_columns_api__?: {
+        reference?: string | number | number | string | boolean | null | null,
+        comparison?: string | number | number | string | boolean | null | null,
+        variance?: string | number | number | string | boolean | null | null,
+        comparison_uom?: string | number | null | null,
+        variance_uom?: string | number | null | null,
+        automatic_value?: {
+          reference?: string | number | number | string | boolean | null | null,
+          option_column_id?: string | number | null | null,
+          option_column_status?: string | null | null
+        } | null | null,
+        option_column_id?: string | number | null | null,
+        option_column_status?: string | null | null
+      } | null,
+      advanced_forecasting?: {
+        start_date?: {
+          reference?: string | number | null | null,
+          errors?: {
+            code?: string | number | null
+          }[] | null
+        } | null | null,
+        end_date?: {
+          reference?: string | number | null | null,
+          errors?: {
+            code?: string | number | null
+          }[] | null
+        } | null | null,
+        curve?: {
+          reference?: string | null | null,
+          errors?: {
+            code?: string | number | null
+          }[] | null
+        } | null | null,
+        forecast_remainder?: {
+          reference?: string | number | null | null,
+          errors?: {
+            code?: string | number | null
+          }[] | null
+        } | null | null,
+        spread_{
+          month
+        }_{
+          year
+        }?: {
+          reference?: string | number | null | null,
+          errors?: {
+            code?: string | number | null
+          }[] | null
+        } | null
+      } | null | null
+    }[] | null
+  } | {
+    currency_configuration?: {
+      currency_iso_code?: string | number | null | null
+    } | null,
+    detail_rows?: {
+      budget_forecast?: {
+        id?: string | number | null | null,
+        amount?: number | string | null,
+        automatic_amount?: number | string | null,
+        automatically_calculated?: boolean | null,
+        calculation_strategy?: string | number | null,
+        notes?: string | number | null
+      } | null,
+      budget_line_item?: {
+        id?: string | number | null | null,
+        non_deletable_reason?: string | number | null | null,
+        unbudgeted_reason?: string | number | null | null,
+        budgetable?: boolean | null,
+        original_budget_amount?: string | number | null | null,
+        calculation_strategy?: string | number | null | null,
+        quantity?: string | number | null | null,
+        uom?: string | number | null | null,
+        unit_cost?: string | number | null | null
+      } | null,
+      wbs_code?: {
+        description?: string | number | null,
+        flat_code?: string | number | null,
+        flat_name?: string | number | null,
+        id?: string | number | null,
+        segment_items?: {
+          segment_id?: string | number | null,
+          segment_item_id?: string | number | null,
+          path_ids?: (string | number)[] | null
+        }[] | null,
+        attribute_items?: {
+          attribute_id?: string | number | null,
+          item_id?: string | number | null
+        }[] | null
+      } | null,
+      __attribute_key_from_columns_api__?: {
+        reference?: string | number | number | string | boolean | null | null,
+        comparison?: string | number | number | string | boolean | null | null,
+        variance?: string | number | number | string | boolean | null | null,
+        comparison_uom?: string | number | null | null,
+        variance_uom?: string | number | null | null,
+        automatic_value?: {
+          reference?: string | number | number | string | boolean | null | null,
+          option_column_id?: string | number | null | null,
+          option_column_status?: string | null | null
+        } | null | null,
+        option_column_id?: string | number | null | null,
+        option_column_status?: string | null | null
+      } | null,
+      advanced_forecasting?: {
+        start_date?: {
+          reference?: string | number | null | null,
+          errors?: {
+            code?: string | number | null
+          }[] | null
+        } | null | null,
+        end_date?: {
+          reference?: string | number | null | null,
+          errors?: {
+            code?: string | number | null
+          }[] | null
+        } | null | null,
+        curve?: {
+          reference?: string | null | null,
+          errors?: {
+            code?: string | number | null
+          }[] | null
+        } | null | null,
+        forecast_remainder?: {
+          reference?: string | number | null | null,
+          errors?: {
+            code?: string | number | null
+          }[] | null
+        } | null | null,
+        spread_{
+          month
+        }_{
+          year
+        }?: {
+          reference?: string | number | null | null,
+          errors?: {
+            code?: string | number | null
+          }[] | null
+        } | null
+      } | null | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

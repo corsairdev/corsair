@@ -1,0 +1,1471 @@
+---
+title: "Elasticsearch API: Component Templates"
+sidebarTitle: "Component Templates"
+description: "Elasticsearch API reference for Component Templates: 3 `elasticsearch.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Elasticsearch API reference](/plugins/elasticsearch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`componentTemplates.delete`
+
+Delete component templates.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.elasticsearch.api.componentTemplates.delete({ name: 'checkout-alias' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| string[]` | Yes | — |
+| `master_timeout` | `string \| -1 \| 0` | No | Period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. |
+| `timeout` | `string \| -1 \| 0` | No | Period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## list
+
+`componentTemplates.list`
+
+Get component templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.componentTemplates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flat_settings` | `boolean` | No | If `true`, returns settings in flat format. |
+| `settings_filter` | `string \| string[]` | No | Filter out results, for example to filter out sensitive information. Supports wildcards or full settings keys |
+| `include_defaults` | `boolean` | No | Return all default configurations for the component template |
+| `local` | `boolean` | No | If `true`, the request retrieves information from the local node only. If `false`, information is retrieved from the master node. |
+| `master_timeout` | `string \| -1 \| 0` | No | Period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `component_templates` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="component_templates full type">
+
+```text
+{
+  name?: string | null,
+  component_template?: {
+    template?: {
+      lifecycle?: {
+        data_retention?: string | string | string | null,
+        effective_retention?: string | string | string | null,
+        retention_determined_by?: string | null,
+        downsampling?: {
+          after?: string | string | string | null,
+          fixed_interval?: string | null
+        }[] | null,
+        downsampling_method?: string | null,
+        enabled?: boolean | null,
+        frozen_after?: string | string | string | null
+      }& {
+        rollover?: {
+          min_age?: string | string | string | null,
+          max_age?: string | null,
+          min_docs?: number | null,
+          max_docs?: number | null,
+          min_size?: number | string | null,
+          max_size?: number | string | null,
+          min_primary_shard_size?: number | string | null,
+          max_primary_shard_size?: number | string | null,
+          min_primary_shard_docs?: number | null,
+          max_primary_shard_docs?: number | null
+        } | null
+      } | null,
+      _meta?: Record<string, {
+      }> | null,
+      version?: number | null,
+      settings?: Record<string, {
+        index?: (recursive) | null,
+        mode?: string | null,
+        routing_path?: string | string[] | null,
+        soft_deletes?: {
+          enabled?: boolean | null,
+          retention_lease?: {
+            period?: string | string | string | null
+          } | null
+        } | null,
+        sort?: {
+          field?: string | string[] | null,
+          order?: string | string[] | null,
+          mode?: string | string[] | null,
+          missing?: string | string[] | null
+        } | null,
+        number_of_shards?: number | string | null,
+        number_of_replicas?: number | string | null,
+        number_of_routing_shards?: number | null,
+        check_on_startup?: string | null,
+        codec?: string | null,
+        routing_partition_size?: number | string | null,
+        load_fixed_bitset_filters_eagerly?: boolean | null,
+        hidden?: boolean | string | null,
+        auto_expand_replicas?: string | string | null | null,
+        merge?: {
+          scheduler?: {
+            max_thread_count?: number | string | null,
+            max_merge_count?: number | string | null
+          } | null
+        } | null,
+        search?: {
+          idle?: {
+            after?: string | string | string | null
+          } | null,
+          slowlog?: {
+            level?: string | null,
+            source?: number | null,
+            reformat?: boolean | null,
+            threshold?: {
+              query?: {
+                warn?: string | string | string | null,
+                info?: string | string | string | null,
+                debug?: string | string | string | null,
+                trace?: string | string | string | null
+              } | null,
+              fetch?: {
+                warn?: string | string | string | null,
+                info?: string | string | string | null,
+                debug?: string | string | string | null,
+                trace?: string | string | string | null
+              } | null
+            } | null
+          } | null
+        } | null,
+        refresh_interval?: string | string | string | null,
+        max_result_window?: number | string | null,
+        max_inner_result_window?: number | null,
+        max_rescore_window?: number | null,
+        max_docvalue_fields_search?: number | null,
+        max_script_fields?: number | null,
+        max_ngram_diff?: number | null,
+        max_shingle_diff?: number | null,
+        blocks?: {
+          read_only?: boolean | string | null,
+          read_only_allow_delete?: boolean | string | null,
+          read?: boolean | string | null,
+          write?: boolean | string | null,
+          metadata?: boolean | string | null
+        } | null,
+        max_refresh_listeners?: number | null,
+        analyze?: {
+          max_token_count?: number | string | null
+        } | null,
+        highlight?: {
+          max_analyzed_offset?: number | null
+        } | null,
+        max_terms_count?: number | null,
+        max_regex_length?: number | null,
+        routing?: {
+          allocation?: {
+            enable?: string | null,
+            include?: {
+              _tier_preference?: string | null,
+              _id?: string | null
+            } | null,
+            require?: Record<string, string | string[]> | null,
+            initial_recovery?: {
+              _id?: string | null
+            } | null,
+            disk?: {
+              threshold_enabled?: boolean | string | null
+            } | null
+          } | null,
+          rebalance?: {
+            enable?: string | null
+          } | null
+        } | null,
+        unassigned?: {
+          node_left?: {
+            delayed_timeout?: string | string | string | null
+          } | null
+        } | null,
+        gc_deletes?: string | string | string | null,
+        default_pipeline?: string | null,
+        final_pipeline?: string | null,
+        lifecycle?: {
+          name?: string | null,
+          indexing_complete?: boolean | string | null,
+          origination_date?: number | null,
+          parse_origination_date?: boolean | null,
+          step?: {
+            wait_time_threshold?: string | string | string | null
+          } | null,
+          rollover_alias?: string | null,
+          prefer_ilm?: boolean | string | null
+        } | null,
+        provided_name?: string | null,
+        creation_date?: number | string | null,
+        creation_date_string?: string | number | null,
+        uuid?: string | null,
+        version?: {
+          created?: string | null,
+          created_string?: string | null
+        } | null,
+        verified_before_close?: boolean | string | null,
+        format?: string | number | null,
+        max_slices_per_scroll?: number | null,
+        translog?: {
+          sync_interval?: string | string | string | null,
+          durability?: string | null,
+          flush_threshold_size?: number | string | null,
+          retention?: {
+            size?: number | string | null,
+            age?: string | string | string | null
+          } | null
+        } | null,
+        query_string?: {
+          lenient?: boolean | string | null
+        } | null,
+        priority?: number | string | null,
+        top_metrics_max_size?: number | null,
+        analysis?: {
+          analyzer?: Record<string, {
+            type?: string | null,
+            char_filter?: string | string[] | null,
+            filter?: string | string[] | null,
+            position_increment_gap?: number | null,
+            position_offset_gap?: number | null,
+            tokenizer?: string | null
+          } | {
+            type?: string | null,
+            version?: string | null,
+            max_output_size?: number | null,
+            separator?: string | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null,
+            stopwords_case?: boolean | null
+          } | {
+            type?: string | null,
+            version?: string | null
+          } | {
+            type?: string | null,
+            version?: string | null,
+            decompound_mode?: string | null,
+            stoptags?: string[] | null,
+            user_dictionary?: string | null
+          } | {
+            type?: string | null,
+            version?: string | null,
+            flags?: string | null,
+            lowercase?: boolean | null,
+            pattern?: string | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null,
+            stopwords_case?: boolean | null
+          } | {
+            type?: string | null,
+            version?: string | null
+          } | {
+            type?: string | null,
+            max_token_length?: number | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null,
+            stopwords_case?: boolean | null
+          } | {
+            type?: string | null,
+            version?: string | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null,
+            stopwords_case?: boolean | null
+          } | {
+            type?: string | null,
+            version?: string | null
+          } | {
+            type?: string | null,
+            method?: string | null,
+            mode?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null,
+            user_dictionary_rules?: string[] | null,
+            lenient?: boolean | null,
+            mode?: string | null,
+            user_dictionary?: string | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null,
+            stopwords_case?: boolean | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null,
+            version?: string | null,
+            language?: string | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_case?: boolean | null
+          } | {
+            type?: string | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null,
+            stopwords_case?: boolean | null,
+            stem_exclusion?: string[] | null
+          } | {
+            type?: string | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null,
+            stopwords_case?: boolean | null,
+            stem_exclusion?: string[] | null
+          } | {
+            type?: string | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null,
+            stopwords_case?: boolean | null,
+            stem_exclusion?: string[] | null
+          } | {
+            type?: string | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null,
+            stopwords_case?: boolean | null,
+            stem_exclusion?: string[] | null
+          } | {
+            type?: string | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null,
+            stopwords_case?: boolean | null
+          } | {
+            type?: string | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null,
+            stopwords_case?: boolean | null,
+            stem_exclusion?: string[] | null
+          } | {
+            type?: string | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null,
+            stopwords_case?: boolean | null,
+            stem_exclusion?: string[] | null
+          } | {
+            type?: string | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null
+          } | {
+            type?: string | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null,
+            stopwords_case?: boolean | null
+          } | {
+            type?: string | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null,
+            stopwords_case?: boolean | null,
+            stem_exclusion?: string[] | null
+          } | {
+            type?: string | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null,
+            stopwords_case?: boolean | null
+          } | {
+            type?: string | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null,
+            stopwords_case?: boolean | null,
+            stem_exclusion?: string[] | null
+          } | {
+            type?: string | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null,
+            stopwords_case?: boolean | null,
+            stem_exclusion?: string[] | null
+          } | {
+            type?: string | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null,
+            stopwords_case?: boolean | null
+          } | {
+            type?: string | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null,
+            stopwords_case?: boolean | null,
+            stem_exclusion?: string[] | null
+          } | {
+            type?: string | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null,
+            stopwords_case?: boolean | null,
+            stem_exclusion?: string[] | null
+          } | {
+            type?: string | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null,
+            stopwords_case?: boolean | null,
+            stem_exclusion?: string[] | null
+          } | {
+            type?: string | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null,
+            stopwords_case?: boolean | null,
+            stem_exclusion?: string[] | null
+          } | {
+            type?: string | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null,
+            stopwords_case?: boolean | null
+          } | {
+            type?: string | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null,
+            stopwords_case?: boolean | null,
+            stem_exclusion?: string[] | null
+          } | {
+            type?: string | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null,
+            stopwords_case?: boolean | null,
+            stem_exclusion?: string[] | null
+          } | {
+            type?: string | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null,
+            stopwords_case?: boolean | null,
+            stem_exclusion?: string[] | null
+          } | {
+            type?: string | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null,
+            stopwords_case?: boolean | null,
+            stem_exclusion?: string[] | null
+          } | {
+            type?: string | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null,
+            stopwords_case?: boolean | null,
+            stem_exclusion?: string[] | null
+          } | {
+            type?: string | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null,
+            stopwords_case?: boolean | null,
+            stem_exclusion?: string[] | null
+          } | {
+            type?: string | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null,
+            stopwords_case?: boolean | null,
+            stem_exclusion?: string[] | null
+          } | {
+            type?: string | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null,
+            stopwords_case?: boolean | null,
+            stem_exclusion?: string[] | null
+          } | {
+            type?: string | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null,
+            stopwords_case?: boolean | null
+          } | {
+            type?: string | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null,
+            stopwords_case?: boolean | null,
+            stem_exclusion?: string[] | null
+          } | {
+            type?: string | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null,
+            stopwords_case?: boolean | null,
+            stem_exclusion?: string[] | null
+          } | {
+            type?: string | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null,
+            stopwords_case?: boolean | null,
+            stem_exclusion?: string[] | null
+          } | {
+            type?: string | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null,
+            stopwords_case?: boolean | null,
+            stem_exclusion?: string[] | null
+          } | {
+            type?: string | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null,
+            stopwords_case?: boolean | null,
+            stem_exclusion?: string[] | null
+          } | {
+            type?: string | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null,
+            stopwords_case?: boolean | null,
+            stem_exclusion?: string[] | null
+          } | {
+            type?: string | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null,
+            stopwords_case?: boolean | null,
+            stem_exclusion?: string[] | null
+          } | {
+            type?: string | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null,
+            stopwords_case?: boolean | null,
+            stem_exclusion?: string[] | null
+          } | {
+            type?: string | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null,
+            stopwords_case?: boolean | null
+          } | {
+            type?: string | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null,
+            stopwords_case?: boolean | null,
+            stem_exclusion?: string[] | null
+          }> | null,
+          char_filter?: Record<string, string | {
+            version?: string | null
+          }& {
+            type?: string | null,
+            escaped_tags?: string[] | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null,
+            mappings?: string[] | null,
+            mappings_path?: string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null,
+            flags?: string | null,
+            pattern?: string | null,
+            replacement?: string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null,
+            mode?: string | null,
+            name?: string | null,
+            unicode_set_filter?: string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null,
+            normalize_kana?: boolean | null,
+            normalize_kanji?: boolean | null
+          }> | null,
+          filter?: Record<string, string | {
+            version?: string | null
+          }& {
+            type?: string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null,
+            preserve_original?: boolean | string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null,
+            ignored_scripts?: string[] | null,
+            output_unigrams?: boolean | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null,
+            common_words?: string | string[] | null,
+            common_words_path?: string | null,
+            ignore_case?: boolean | null,
+            query_mode?: boolean | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null,
+            filter?: string[] | null,
+            script?: any | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null,
+            delimiter?: string | null,
+            encoding?: string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null,
+            max_gram?: number | null,
+            min_gram?: number | null,
+            side?: string | null,
+            preserve_original?: boolean | string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null,
+            articles?: string | string[] | null,
+            articles_path?: string | null,
+            articles_case?: boolean | string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null,
+            max_output_size?: number | null,
+            separator?: string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null,
+            dedup?: boolean | null,
+            dictionary?: string | null,
+            locale?: string | null,
+            longest_only?: boolean | null
+          } | (
+            {
+              version?: string | null
+            }& {
+              max_subword_size?: number | null,
+              min_subword_size?: number | null,
+              min_word_size?: number | null,
+              only_longest_match?: boolean | null,
+              word_list?: string[] | null,
+              word_list_path?: string | null
+            }
+          )& {
+            type?: string | null,
+            hyphenation_patterns_path?: string | null,
+            no_sub_matches?: boolean | null,
+            no_overlapping_matches?: boolean | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null,
+            mode?: string | null,
+            types?: string[] | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null,
+            keep_words?: string[] | null,
+            keep_words_case?: boolean | null,
+            keep_words_path?: string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null,
+            ignore_case?: boolean | null,
+            keywords?: string | string[] | null,
+            keywords_path?: string | null,
+            keywords_pattern?: string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null,
+            max?: number | null,
+            min?: number | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null,
+            consume_all_tokens?: boolean | null,
+            max_token_count?: number | string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null,
+            language?: string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null,
+            bucket_count?: number | null,
+            hash_count?: number | null,
+            hash_set_size?: number | null,
+            with_rotation?: boolean | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null,
+            filters?: string[] | null,
+            preserve_original?: boolean | string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null,
+            max_gram?: number | null,
+            min_gram?: number | null,
+            preserve_original?: boolean | string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null,
+            stoptags?: string[] | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null,
+            patterns?: string[] | null,
+            preserve_original?: boolean | string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null,
+            all?: boolean | null,
+            flags?: string | null,
+            pattern?: string | null,
+            replacement?: string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null,
+            script?: any | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null,
+            filler_token?: string | null,
+            max_shingle_size?: number | string | null,
+            min_shingle_size?: number | string | null,
+            output_unigrams?: boolean | null,
+            output_unigrams_if_no_shingles?: boolean | null,
+            token_separator?: string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null,
+            language?: string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null,
+            rules?: string[] | null,
+            rules_path?: string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null,
+            language?: string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null,
+            ignore_case?: boolean | null,
+            remove_trailing?: boolean | null,
+            stopwords?: string | string | string[] | null,
+            stopwords_path?: string | null
+          } | (
+            {
+              version?: string | null
+            }& {
+              expand?: boolean | null,
+              format?: string | null,
+              lenient?: boolean | null,
+              synonyms?: string[] | null,
+              synonyms_path?: string | null,
+              synonyms_set?: string | string[] | null,
+              tokenizer?: string | null,
+              updateable?: boolean | null
+            }
+          )& {
+            type?: string | null
+          } | (
+            {
+              version?: string | null
+            }& {
+              expand?: boolean | null,
+              format?: string | null,
+              lenient?: boolean | null,
+              synonyms?: string[] | null,
+              synonyms_path?: string | null,
+              synonyms_set?: string | string[] | null,
+              tokenizer?: string | null,
+              updateable?: boolean | null
+            }
+          )& {
+            type?: string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null,
+            length?: number | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null,
+            only_on_same_position?: boolean | null
+          } | {
+            version?: string | null
+          }& {
+            type?: string | null
+          } | (
+            {
+              version?: string | null
+            }& {
+              catenate_all?: boolean | null,
+              catenate_numbers?: boolean | null,
+              catenate_words?: boolean | null,
+              generate_number_parts?: boolean | null,
+              generate_word_parts?: boolean | null,
+              preserve_original?: boolean | string | null,
+              protected_words?: string[] | null,
+… 440 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`componentTemplates.replace`
+
+Create or update a component template.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.componentTemplates.replace({
+	name: 'checkout-alias',
+	template: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `create` | `boolean` | No | If `true`, this request cannot replace or update existing component templates. |
+| `cause` | `string` | No | User defined reason for create the component template. |
+| `master_timeout` | `string \| -1 \| 0` | No | Period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. |
+| `template` | `object` | Yes | The template to be applied which includes mappings, settings, or aliases configuration. |
+| `version` | `number` | No | Version number used to manage component templates externally. This number isn't automatically generated or incremented by Elasticsearch. To unset a version, replace the template without specifying a version. |
+| `_meta` | `object` | No | Optional user metadata about the component template. It may have any contents. This map is not automatically generated by Elasticsearch. This information is stored in the cluster state, so keeping it short is preferable. To unset `_meta`, replace the template without specifying this information. |
+| `deprecated` | `boolean` | No | Marks this index template as deprecated. When creating or updating a non-deprecated index template that uses deprecated components, Elasticsearch will emit a deprecation warning. |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  aliases?: Record<string, {
+    filter?: any,
+    index_routing?: string,
+    is_hidden?: boolean,
+    is_write_index?: boolean,
+    routing?: string,
+    search_routing?: string
+  }>,
+  mappings?: {
+    all_field?: {
+      analyzer: string,
+      enabled: boolean,
+      omit_norms: boolean,
+      search_analyzer: string,
+      similarity: string,
+      store: boolean,
+      store_term_vector_offsets: boolean,
+      store_term_vector_payloads: boolean,
+      store_term_vector_positions: boolean,
+      store_term_vectors: boolean
+    },
+    date_detection?: boolean,
+    dynamic?: strict | runtime | true | false,
+    dynamic_date_formats?: string[],
+    dynamic_templates?: Record<string, {
+      match?: string | string[],
+      path_match?: string | string[],
+      unmatch?: string | string[],
+      path_unmatch?: string | string[],
+      match_mapping_type?: string | string[],
+      unmatch_mapping_type?: string | string[],
+      match_pattern?: simple | regex
+    }& {
+      mapping?: any,
+      runtime?: any
+    }>[],
+    _field_names?: {
+      enabled: boolean
+    },
+    index_field?: {
+      enabled: boolean
+    },
+    _meta?: Record<string, {
+    }>,
+    numeric_detection?: boolean,
+    properties?: Record<string, any>,
+    _routing?: {
+      required: boolean
+    },
+    _size?: {
+      enabled: boolean
+    },
+    _source?: {
+      enabled?: boolean,
+      excludes?: string[],
+      includes?: string[],
+      mode?: disabled | stored | columnar_stored | synthetic
+    },
+    runtime?: Record<string, any>,
+    enabled?: boolean,
+    subobjects?: true | false,
+    _data_stream_timestamp?: {
+      enabled: boolean
+    }
+  },
+  settings?: {
+    index?: {
+      index?: (recursive),
+      mode?: string,
+      routing_path?: string | string[],
+      soft_deletes?: {
+        enabled?: boolean,
+        retention_lease?: {
+          period: string | -1 | 0
+        }
+      },
+      sort?: {
+        field?: string | string[],
+        order?: asc | ASC | desc | DESC | (asc | ASC | desc | DESC)[],
+        mode?: min | MIN | max | MAX | (min | MIN | max | MAX)[],
+        missing?: _last | _first | (_last | _first)[]
+      },
+      number_of_shards?: number | string,
+      number_of_replicas?: number | string,
+      number_of_routing_shards?: number,
+      check_on_startup?: true | false | checksum,
+      codec?: string,
+      routing_partition_size?: number | string,
+      load_fixed_bitset_filters_eagerly?: boolean,
+      hidden?: boolean | string,
+      auto_expand_replicas?: string | string | null,
+      merge?: {
+        scheduler?: {
+          max_thread_count?: number | string,
+          max_merge_count?: number | string
+        }
+      },
+      search?: {
+        idle?: {
+          after?: string | -1 | 0
+        },
+        slowlog?: {
+          level?: string,
+          source?: number,
+          reformat?: boolean,
+          threshold?: {
+            query?: {
+              warn?: string | -1 | 0,
+              info?: string | -1 | 0,
+              debug?: string | -1 | 0,
+              trace?: string | -1 | 0
+            },
+            fetch?: {
+              warn?: string | -1 | 0,
+              info?: string | -1 | 0,
+              debug?: string | -1 | 0,
+              trace?: string | -1 | 0
+            }
+          }
+        }
+      },
+      refresh_interval?: string | -1 | 0,
+      max_result_window?: number | string,
+      max_inner_result_window?: number,
+      max_rescore_window?: number,
+      max_docvalue_fields_search?: number,
+      max_script_fields?: number,
+      max_ngram_diff?: number,
+      max_shingle_diff?: number,
+      blocks?: {
+        read_only?: boolean | string,
+        read_only_allow_delete?: boolean | string,
+        read?: boolean | string,
+        write?: boolean | string,
+        metadata?: boolean | string
+      },
+      max_refresh_listeners?: number,
+      analyze?: {
+        max_token_count?: number | string
+      },
+      highlight?: {
+        max_analyzed_offset?: number
+      },
+      max_terms_count?: number,
+      max_regex_length?: number,
+      routing?: {
+        allocation?: {
+          enable?: all | primaries | new_primaries | none,
+          include?: {
+            _tier_preference?: string,
+            _id?: string
+          },
+          require?: Record<string, string | string[]>,
+          initial_recovery?: {
+            _id?: string
+          },
+          disk?: {
+            threshold_enabled?: boolean | string
+          }
+        },
+        rebalance?: {
+          enable: all | primaries | replicas | none
+        }
+      },
+      unassigned?: {
+        node_left?: {
+          delayed_timeout?: string | -1 | 0
+        }
+      },
+      gc_deletes?: string | -1 | 0,
+      default_pipeline?: string,
+      final_pipeline?: string,
+      lifecycle?: {
+        name?: string,
+        indexing_complete?: boolean | string,
+        origination_date?: number,
+        parse_origination_date?: boolean,
+        step?: {
+          wait_time_threshold?: string | -1 | 0
+        },
+        rollover_alias?: string,
+        prefer_ilm?: boolean | string
+      },
+      provided_name?: string,
+      creation_date?: number | string,
+      creation_date_string?: string | number,
+      uuid?: string,
+      version?: {
+        created?: string,
+        created_string?: string
+      },
+      verified_before_close?: boolean | string,
+      format?: string | number,
+      max_slices_per_scroll?: number,
+      translog?: {
+        sync_interval?: string | -1 | 0,
+        durability?: request | REQUEST | async | ASYNC,
+        flush_threshold_size?: number | string,
+        retention?: {
+          size?: number | string,
+          age?: string | -1 | 0
+        }
+      },
+      query_string?: {
+        lenient: boolean | string
+      },
+      priority?: number | string,
+      top_metrics_max_size?: number,
+      analysis?: {
+        analyzer?: Record<string, {
+          type: custom,
+          char_filter?: string | string[],
+          filter?: string | string[],
+          position_increment_gap?: number,
+          position_offset_gap?: number,
+          tokenizer: string
+        } | {
+          type: fingerprint,
+          version?: string,
+          max_output_size?: number,
+          separator?: string,
+          stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+          stopwords_path?: string,
+          stopwords_case?: boolean
+        } | {
+          type: keyword,
+          version?: string
+        } | {
+          type: nori,
+          version?: string,
+          decompound_mode?: discard | none | mixed,
+          stoptags?: string[],
+          user_dictionary?: string
+        } | {
+          type: pattern,
+          version?: string,
+          flags?: string,
+          lowercase?: boolean,
+          pattern?: string,
+          stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+          stopwords_path?: string,
+          stopwords_case?: boolean
+        } | {
+          type: simple,
+          version?: string
+        } | {
+          type: standard,
+          max_token_length?: number,
+          stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+          stopwords_path?: string,
+          stopwords_case?: boolean
+        } | {
+          type: stop,
+          version?: string,
+          stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+          stopwords_path?: string,
+          stopwords_case?: boolean
+        } | {
+          type: whitespace,
+          version?: string
+        } | {
+          type: icu_analyzer,
+          method: nfc | nfkc | nfkc_cf,
+          mode: decompose | compose
+        } | {
+          type: polish
+        } | {
+          type: kuromoji,
+          user_dictionary_rules?: string[],
+          lenient?: boolean,
+          mode?: normal | search | extended,
+          user_dictionary?: string,
+          stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+          stopwords_path?: string,
+          stopwords_case?: boolean
+        } | {
+          type: smartcn
+        } | {
+          type: snowball,
+          version?: string,
+          language: Arabic | Armenian | Basque | Catalan | Danish | Dutch | English | Estonian | Finnish | French | German | German2 | Hungarian | Italian | Irish | Kp | Lithuanian | Lovins | Norwegian | Porter | Portuguese | Romanian | Russian | Serbian | Spanish | Swedish | Turkish,
+          stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+          stopwords_case?: boolean
+        } | {
+          type: arabic,
+          stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+          stopwords_path?: string,
+          stopwords_case?: boolean,
+          stem_exclusion?: string[]
+        } | {
+          type: armenian,
+          stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+          stopwords_path?: string,
+          stopwords_case?: boolean,
+          stem_exclusion?: string[]
+        } | {
+          type: basque,
+          stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+          stopwords_path?: string,
+          stopwords_case?: boolean,
+          stem_exclusion?: string[]
+        } | {
+          type: bengali,
+          stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+          stopwords_path?: string,
+          stopwords_case?: boolean,
+          stem_exclusion?: string[]
+        } | {
+          type: brazilian,
+          stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+          stopwords_path?: string,
+          stopwords_case?: boolean
+        } | {
+          type: bulgarian,
+          stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+          stopwords_path?: string,
+          stopwords_case?: boolean,
+          stem_exclusion?: string[]
+        } | {
+          type: catalan,
+          stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+          stopwords_path?: string,
+          stopwords_case?: boolean,
+          stem_exclusion?: string[]
+        } | {
+          type: chinese,
+          stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+          stopwords_path?: string
+        } | {
+          type: cjk,
+          stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+          stopwords_path?: string,
+          stopwords_case?: boolean
+        } | {
+          type: czech,
+          stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+          stopwords_path?: string,
+          stopwords_case?: boolean,
+          stem_exclusion?: string[]
+        } | {
+          type: danish,
+          stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+          stopwords_path?: string,
+          stopwords_case?: boolean
+        } | {
+          type: dutch,
+          stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+          stopwords_path?: string,
+          stopwords_case?: boolean,
+          stem_exclusion?: string[]
+        } | {
+          type: english,
+          stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+          stopwords_path?: string,
+          stopwords_case?: boolean,
+          stem_exclusion?: string[]
+        } | {
+          type: estonian,
+          stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+          stopwords_path?: string,
+          stopwords_case?: boolean
+        } | {
+          type: finnish,
+          stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+          stopwords_path?: string,
+          stopwords_case?: boolean,
+          stem_exclusion?: string[]
+        } | {
+          type: french,
+          stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+          stopwords_path?: string,
+          stopwords_case?: boolean,
+          stem_exclusion?: string[]
+        } | {
+          type: galician,
+          stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+          stopwords_path?: string,
+          stopwords_case?: boolean,
+          stem_exclusion?: string[]
+        } | {
+          type: german,
+          stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+          stopwords_path?: string,
+          stopwords_case?: boolean,
+          stem_exclusion?: string[]
+        } | {
+          type: greek,
+          stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+          stopwords_path?: string,
+          stopwords_case?: boolean
+        } | {
+          type: hindi,
+          stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+          stopwords_path?: string,
+          stopwords_case?: boolean,
+          stem_exclusion?: string[]
+        } | {
+          type: hungarian,
+          stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+          stopwords_path?: string,
+          stopwords_case?: boolean,
+          stem_exclusion?: string[]
+        } | {
+          type: indonesian,
+          stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+          stopwords_path?: string,
+          stopwords_case?: boolean,
+          stem_exclusion?: string[]
+        } | {
+          type: irish,
+          stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+          stopwords_path?: string,
+          stopwords_case?: boolean,
+          stem_exclusion?: string[]
+        } | {
+          type: italian,
+          stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+          stopwords_path?: string,
+          stopwords_case?: boolean,
+          stem_exclusion?: string[]
+        } | {
+          type: latvian,
+          stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+          stopwords_path?: string,
+          stopwords_case?: boolean,
+          stem_exclusion?: string[]
+        } | {
+          type: lithuanian,
+          stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+          stopwords_path?: string,
+          stopwords_case?: boolean,
+          stem_exclusion?: string[]
+        } | {
+          type: norwegian,
+          stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+          stopwords_path?: string,
+          stopwords_case?: boolean,
+          stem_exclusion?: string[]
+        } | {
+          type: persian,
+          stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+          stopwords_path?: string,
+          stopwords_case?: boolean
+        } | {
+          type: portuguese,
+          stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+          stopwords_path?: string,
+          stopwords_case?: boolean,
+          stem_exclusion?: string[]
+        } | {
+          type: romanian,
+          stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+          stopwords_path?: string,
+          stopwords_case?: boolean,
+          stem_exclusion?: string[]
+        } | {
+          type: russian,
+          stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+          stopwords_path?: string,
+          stopwords_case?: boolean,
+          stem_exclusion?: string[]
+        } | {
+          type: serbian,
+… 3,186 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+Record<string, {
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+

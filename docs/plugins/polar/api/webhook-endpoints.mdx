@@ -1,0 +1,280 @@
+---
+title: "Polar API: Webhook Endpoints"
+sidebarTitle: "Webhook Endpoints"
+description: "Polar API reference for Webhook Endpoints: 6 `polar.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Polar API reference](/plugins/polar/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhookEndpoints.create`
+
+Create a webhook endpoint. Body: url (required), name, api_version, format (required), events (required), organization_id. Scope: webhooks:write. Polar sends every chosen event, with customer data, to this URL from then on. The answer leaves out the endpoint's signing secret: copy it from the dashboard into the tenant's webhook_signature.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polar.api.webhookEndpoints.create({
+	url: 'https://app.example.com/api/polar/webhooks',
+	format: 'raw',
+	api_version: '2026-10',
+	events: ['order.paid', 'subscription.updated', 'customer.state_changed'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | The URL where the webhook events will be sent. |
+| `name` | `string \| null` | No | An optional name for the webhook endpoint to help organize and identify it. |
+| `api_version` | `2026-04 \| 2026-10` | No | The API version that'll be used in event payloads. |
+| `format` | `raw \| discord \| slack` | Yes | The format of the webhook payload. |
+| `events` | `(checkout.created \| checkout.updated \| checkout.expired \| customer.created \| customer.updated \| customer.deleted \| customer.state_changed \| customer_seat.assigned \| customer_seat.claimed \| customer_seat.revoked \| member.created \| member.updated \| member.deleted \| order.created \| order.updated \| order.paid \| order.refunded \| subscription.created \| subscription.updated \| subscription.active \| subscription.canceled \| subscription.uncanceled \| subscription.cycled \| subscription.revoked \| subscription.past_due \| subscription.paused \| subscription.resumed \| subscription.migrated \| refund.created \| refund.updated \| dispute.created \| dispute.updated \| product.created \| product.updated \| discount.created \| discount.updated \| discount.deleted \| benefit.created \| benefit.updated \| benefit_grant.created \| benefit_grant.cycled \| benefit_grant.updated \| benefit_grant.revoked \| organization.updated)[]` | Yes | The events that will trigger the webhook. |
+| `organization_id` | `string \| null` | No | The organization ID associated with the webhook endpoint. **Required unless you use an organization token.** |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | Creation timestamp of the object. |
+| `modified_at` | `string \| null \| null` | No | Last modification timestamp of the object. |
+| `id` | `string \| null` | No | The ID of the object. |
+| `url` | `string \| null` | No | The URL where the webhook events will be sent. |
+| `name` | `string \| null \| null` | No | An optional name for the webhook endpoint to help organize and identify it. |
+| `api_version` | `string \| null` | No | The API version that'll be used in event payloads. |
+| `format` | `string \| null` | No | — |
+| `organization_id` | `string \| null` | No | The organization ID associated with the webhook endpoint. |
+| `events` | `string[] \| null` | No | The events that will trigger the webhook. |
+| `enabled` | `boolean \| null` | No | Whether the webhook endpoint is enabled and will receive events. |
+| `uses_standard_webhook_signature` | `boolean \| null` | No | Whether Polar signs deliveries to this endpoint with Standard Webhooks. False means Polar's original HMAC over the UTF-8 bytes of the full secret. |
+
+
+
+---
+
+## delete
+
+`webhookEndpoints.delete`
+
+Delete a webhook endpoint. Scope: webhooks:write. Polar stops sending events to its URL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polar.api.webhookEndpoints.delete({ id: 'e1d2c3b4-a5f6-4e7d-8c9b-0a1f2e3d4c22' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The webhook endpoint ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Polar accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`webhookEndpoints.get`
+
+Get a webhook endpoint by ID. Returns created_at, modified_at, id, url, name, api_version, format, organization_id, events, enabled, uses_standard_webhook_signature. Scope: webhooks:read or webhooks:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.polar.api.webhookEndpoints.get({ id: 'e1d2c3b4-a5f6-4e7d-8c9b-0a1f2e3d4c22' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The webhook endpoint ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | Creation timestamp of the object. |
+| `modified_at` | `string \| null \| null` | No | Last modification timestamp of the object. |
+| `id` | `string \| null` | No | The ID of the object. |
+| `url` | `string \| null` | No | The URL where the webhook events will be sent. |
+| `name` | `string \| null \| null` | No | An optional name for the webhook endpoint to help organize and identify it. |
+| `api_version` | `string \| null` | No | The API version that'll be used in event payloads. |
+| `format` | `string \| null` | No | — |
+| `organization_id` | `string \| null` | No | The organization ID associated with the webhook endpoint. |
+| `events` | `string[] \| null` | No | The events that will trigger the webhook. |
+| `enabled` | `boolean \| null` | No | Whether the webhook endpoint is enabled and will receive events. |
+| `uses_standard_webhook_signature` | `boolean \| null` | No | Whether Polar signs deliveries to this endpoint with Standard Webhooks. False means Polar's original HMAC over the UTF-8 bytes of the full secret. |
+
+
+
+---
+
+## list
+
+`webhookEndpoints.list`
+
+List webhook endpoints. Filters: organization_id. Scope: webhooks:read or webhooks:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.polar.api.webhookEndpoints.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string \| string[] \| null` | No | Filter by organization ID. |
+| `page` | `number` | No | Page number, defaults to 1. |
+| `limit` | `number` | No | Size of a page, defaults to 10. Maximum is 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  url?: string | null,
+  name?: string | null | null,
+  api_version?: string | null,
+  format?: string | null,
+  organization_id?: string | null,
+  events?: string[] | null,
+  enabled?: boolean | null,
+  uses_standard_webhook_signature?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total_count?: number | null,
+  max_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resetSecret
+
+`webhookEndpoints.resetSecret`
+
+Regenerate a webhook endpoint secret. Scope: webhooks:write. The old secret stops working at once: deliveries fail verification until the new one (shown in the dashboard; left out of the answer) is stored.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polar.api.webhookEndpoints.resetSecret({ id: 'e1d2c3b4-a5f6-4e7d-8c9b-0a1f2e3d4c22' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The webhook endpoint ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | Creation timestamp of the object. |
+| `modified_at` | `string \| null \| null` | No | Last modification timestamp of the object. |
+| `id` | `string \| null` | No | The ID of the object. |
+| `url` | `string \| null` | No | The URL where the webhook events will be sent. |
+| `name` | `string \| null \| null` | No | An optional name for the webhook endpoint to help organize and identify it. |
+| `api_version` | `string \| null` | No | The API version that'll be used in event payloads. |
+| `format` | `string \| null` | No | — |
+| `organization_id` | `string \| null` | No | The organization ID associated with the webhook endpoint. |
+| `events` | `string[] \| null` | No | The events that will trigger the webhook. |
+| `enabled` | `boolean \| null` | No | Whether the webhook endpoint is enabled and will receive events. |
+| `uses_standard_webhook_signature` | `boolean \| null` | No | Whether Polar signs deliveries to this endpoint with Standard Webhooks. False means Polar's original HMAC over the UTF-8 bytes of the full secret. |
+
+
+
+---
+
+## update
+
+`webhookEndpoints.update`
+
+Update a webhook endpoint. Body: url, name, api_version, format, events, enabled. Scope: webhooks:write. Can point the endpoint at another URL or change its events (a list sent replaces them): Polar sends them there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polar.api.webhookEndpoints.update({ id: 'e1d2c3b4-a5f6-4e7d-8c9b-0a1f2e3d4c22', enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The webhook endpoint ID. |
+| `url` | `string \| null` | No | The URL where the webhook events will be sent. |
+| `name` | `string \| null` | No | An optional name for the webhook endpoint. Set to `null` to clear it. |
+| `api_version` | `2026-04 \| 2026-10 \| null` | No | The API version that'll be used in event payloads. |
+| `format` | `raw \| discord \| slack \| null` | No | The format of the webhook payload. |
+| `events` | `(checkout.created \| checkout.updated \| checkout.expired \| customer.created \| customer.updated \| customer.deleted \| customer.state_changed \| customer_seat.assigned \| customer_seat.claimed \| customer_seat.revoked \| member.created \| member.updated \| member.deleted \| order.created \| order.updated \| order.paid \| order.refunded \| subscription.created \| subscription.updated \| subscription.active \| subscription.canceled \| subscription.uncanceled \| subscription.cycled \| subscription.revoked \| subscription.past_due \| subscription.paused \| subscription.resumed \| subscription.migrated \| refund.created \| refund.updated \| dispute.created \| dispute.updated \| product.created \| product.updated \| discount.created \| discount.updated \| discount.deleted \| benefit.created \| benefit.updated \| benefit_grant.created \| benefit_grant.cycled \| benefit_grant.updated \| benefit_grant.revoked \| organization.updated)[] \| null` | No | The events that will trigger the webhook. |
+| `enabled` | `boolean \| null` | No | Whether the webhook endpoint is enabled. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | Creation timestamp of the object. |
+| `modified_at` | `string \| null \| null` | No | Last modification timestamp of the object. |
+| `id` | `string \| null` | No | The ID of the object. |
+| `url` | `string \| null` | No | The URL where the webhook events will be sent. |
+| `name` | `string \| null \| null` | No | An optional name for the webhook endpoint to help organize and identify it. |
+| `api_version` | `string \| null` | No | The API version that'll be used in event payloads. |
+| `format` | `string \| null` | No | — |
+| `organization_id` | `string \| null` | No | The organization ID associated with the webhook endpoint. |
+| `events` | `string[] \| null` | No | The events that will trigger the webhook. |
+| `enabled` | `boolean \| null` | No | Whether the webhook endpoint is enabled and will receive events. |
+| `uses_standard_webhook_signature` | `boolean \| null` | No | Whether Polar signs deliveries to this endpoint with Standard Webhooks. False means Polar's original HMAC over the UTF-8 bytes of the full secret. |
+
+
+
+---
+

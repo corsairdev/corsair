@@ -1,0 +1,998 @@
+---
+title: "AccuWeather API: Storms"
+sidebarTitle: "Storms"
+description: "AccuWeather API reference for Storms: 11 `accuweather.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [AccuWeather API reference](/plugins/accuweather/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getActive
+
+`storms.getActive`
+
+Active government-issued storms by basin and government Id.
+
+**Risk:** `read`
+
+```ts
+await corsair.accuweather.api.storms.getActive({ basin: 'AL', govId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `basin` | `string` | Yes | A unique ID that designates a specific basin (NP, CP, SP, EP, NI, SI, AL). |
+| `govId` | `number` | Yes | A numerical ID that matches the depression ID. |
+| `format` | `string` | No | A string value that specifies what type of format to provide the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `year` | `number \| null` | No | The year of origination. |
+| `basinId` | `string \| null` | No | Basin identifier (AL, EP, SI, NI, CP, NP, SP). |
+| `depressionNumber` | `number \| null` | No | Government depression number. May be NULL. |
+| `name` | `string \| null` | No | The name of the depression. |
+| `isActive` | `boolean \| null` | No | A boolean flag indicating if the storm has been updated recently. |
+| `isRetired` | `boolean \| null` | No | A boolean flag indicating if the storm name had been retired and false if it has not been retired. |
+| `isSubtropical` | `boolean \| null` | No | A boolean flag indicating when the depression is classified as a subtropical cyclone. |
+| `govId` | `number \| null \| null` | No | The unique depression number associated with a tropical cyclone. Equivalent to depressionId. |
+| `accuId` | `number \| null \| null` | No | AccuWeather storm ID. May be NULL. If NULL, this parameter will not be displayed. |
+| `atcfId` | `number \| null \| null` | No | ATCF storm ID. May be NULL. If NULL, this parameter will not be displayed. |
+| `hurdatId` | `number \| null \| null` | No | Hurdat (hurricane database) storm ID. May be NULL. If NULL, this parameter will not be displayed. |
+| `eventKey` | `string \| null \| null` | No | A unique identifier in the format BBDDYYYY where BB is the basin code, DD is the depression number, and YYYY is the year. |
+| `govBaseLink` | `string \| null \| null` | No | Link to the specific government storm URL. May be NULL. If NULL, this parameter will not be displayed. |
+| `accuBaseLink` | `string \| null \| null` | No | Link to the specific AccuWeather storm URL. May be NULL. If NULL, this parameter will not be displayed. |
+| `atcfBaseLink` | `string \| null \| null` | No | Link to the specific ATCF storm URL. May be NULL. If NULL, this parameter will not be displayed. |
+
+
+
+---
+
+## getCurrentPosition
+
+`storms.getCurrentPosition`
+
+Current position of government-issued storm by year, basin, and government Id.
+
+**Risk:** `read`
+
+```ts
+await corsair.accuweather.api.storms.getCurrentPosition({ year: 2025, basin: 'AL', govId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `year` | `number` | Yes | A numerical value indicating the four digit year. |
+| `basin` | `string` | Yes | A unique ID that designates a specific basin (NP, CP, SP, EP, NI, SI, AL). |
+| `govId` | `number` | Yes | A numerical ID that matches the depression ID. |
+| `includeLandmarks` | `boolean` | No | A boolean value that specifies whether or not to include landmark-specific information. |
+| `details` | `boolean` | No | A boolean value that specifies whether or not to include extended information. |
+| `radiiGeometry` | `boolean` | No | A boolean value that specifies whether or not to include wind radii summary data. |
+| `format` | `string` | No | A string value that specifies what type of format to provide the response. |
+| `language` | `string` | No | A string that indicates the language in which to return the response. More information can be found &lt;a href="/documentation/languages-localizations"&gt;here&lt;/a&gt;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `validDateTime` | `string \| null` | No | The date and time at which the forecast is valid, displayed in ISO 8601 format (yyyy-mm-ddThh:mm:ss±hh:mm). |
+| `validEpochDateTime` | `number \| null` | No | The date and time at which the forecast is valid, displayed as the number of seconds that have elapsed since midnight UTC/GMT on January 1, 1970. |
+| `position` | `object \| null` | No | An object containing the location details. |
+| `maxWindGust` | `object \| null` | No | An object containing information about the maximum short-burst wind speed with a rounded value for Miles per hour and Kilometer per hour. The object may be NULL. |
+| `sustainedWind` | `object \| null` | No | An object containing information about the maximum sustained wind speed with a rounded value for Miles per hour and Kilometer per hour. The object may be NULL. |
+| `minimumPressure` | `object \| null` | No | An object containing information about the measured air pressure at ground level with a rounded value for Inches of Mercury and Millibar. The object may be NULL. |
+| `movement` | `object \| null` | No | An object containing information about the depression movement. |
+| `status` | `string \| null` | No | Storm status, in English, including category values of hurricanes and tropical cyclones. Some examples are: Hurricane – Category 3, Tropical Depression, Tropical Cyclone - Category 1, Depression, and Typhoon. |
+| `localizedStatus` | `string \| null` | No | The storm status in the requested language. |
+| `isSubtropical` | `boolean \| null \| null` | No | A boolean flag indicating when the depression is classified as a subtropical cyclone. |
+| `name` | `string \| null \| null` | No | The name of the depression. |
+| `hasTropicalPotential` | `boolean \| null` | No | A boolean value determining if the storm could be tropical. |
+| `isPostTropical` | `boolean \| null` | No | A boolean value describing if the storm is post tropical. |
+| `landmarkReferences` | `object[] \| null` | No | A list of objects containing details of surrounding landmarks. |
+| `windRadiiSummary` | `object[] \| null` | No | A list of objects containing containing wind radii information. |
+
+<AccordionGroup>
+<Accordion title="position full type">
+
+```text
+{
+  Latitude?: number | null,
+  Longitude?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="maxWindGust full type">
+
+```text
+{
+  metric?: {
+    value?: number | null,
+    unit?: string | null,
+    unitType?: number | null
+  } | null,
+  imperial?: {
+    value?: number | null,
+    unit?: string | null,
+    unitType?: number | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="sustainedWind full type">
+
+```text
+{
+  metric?: {
+    value?: number | null,
+    unit?: string | null,
+    unitType?: number | null
+  } | null,
+  imperial?: {
+    value?: number | null,
+    unit?: string | null,
+    unitType?: number | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="minimumPressure full type">
+
+```text
+{
+  Metric?: {
+    UnitType?: number | null,
+    Value?: number | null,
+    Unit?: string | null
+  } | null,
+  Imperial?: {
+    UnitType?: number | null,
+    Value?: number | null,
+    Unit?: string | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="movement full type">
+
+```text
+{
+  Speed?: {
+    metric?: {
+      value?: number | null,
+      unit?: string | null,
+      unitType?: number | null
+    } | null,
+    imperial?: {
+      value?: number | null,
+      unit?: string | null,
+      unitType?: number | null
+    } | null
+  } | null | null,
+  Direction?: {
+    Degrees?: number | null,
+    Localized?: string | null,
+    English?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="landmarkReferences full type">
+
+```text
+{
+  landmark?: string | null,
+  direction?: {
+    degrees?: number | null,
+    english?: string | null
+  } | null | null,
+  range?: {
+    metric?: {
+      value?: number | null,
+      unit?: string | null,
+      unitType?: number | null
+    } | null,
+    imperial?: {
+      value?: number | null,
+      unit?: string | null,
+      unitType?: number | null
+    } | null
+  } | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="windRadiiSummary full type">
+
+```text
+{
+  validDateTime?: string | null,
+  validEpochDateTime?: number | null,
+  windSpeed?: {
+    metric?: {
+      value?: number | null,
+      unit?: string | null,
+      unitType?: number | null
+    } | null,
+    imperial?: {
+      value?: number | null,
+      unit?: string | null,
+      unitType?: number | null
+    } | null
+  } | null | null,
+  radiusSectorData?: {
+    beginBearing?: number | null,
+    endBearing?: number | null,
+    range?: number | null
+  }[] | null,
+  radiiGeometry?: any | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHistorical
+
+`storms.getHistorical`
+
+Government-issued storms by year, basin, and government Id.
+
+**Risk:** `read`
+
+```ts
+await corsair.accuweather.api.storms.getHistorical({ year: 2025, basin: 'AL', govId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `year` | `number` | Yes | A numerical value indicating the four digit year. |
+| `basin` | `string` | Yes | A unique ID that designates a specific basin (NP, CP, SP, EP, NI, SI, AL). |
+| `govId` | `number` | Yes | A numerical ID that matches the depression ID. |
+| `details` | `boolean` | No | A boolean value that specifies whether or not to include extended information. |
+| `format` | `string` | No | A string value that specifies what type of format to provide the response. |
+| `language` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accuId` | `number \| null \| null` | No | AccuWeather storm ID. May be NULL. If NULL, this parameter will not be displayed. |
+| `atcfId` | `number \| null \| null` | No | Automated Tropical Cyclone Forecasting (ATCF) storm ID. May be NULL. If NULL, this parameter will not be displayed. |
+| `duration` | `object \| null` | No | An object containing information about the total length of time the storm lasted. Only available after the storm has ended. |
+| `peakIntensity` | `object \| null` | No | An object containing information about the storm's maximum strength. |
+| `ImpactPolygonTypes` | `string[] \| null \| null` | No | The list of impact polygon types. |
+| `accuBaseLink` | `string \| null \| null` | No | Link to the specific AccuWeather storm URL. May be NULL. If NULL, this parameter will not be displayed. |
+| `year` | `number \| null` | No | The year of origination. |
+| `basinId` | `string \| null` | No | Basin identifier (AL, EP, SI, NI, CP, NP, SP). |
+| `depressionNumber` | `number \| null` | No | Government depression number. May be NULL. |
+| `name` | `string \| null` | No | The name of the depression. |
+| `isActive` | `boolean \| null` | No | A boolean flag indicating if the storm has been updated recently. |
+| `isRetired` | `boolean \| null` | No | A boolean flag indicating if the storm name had been retired and false if it has not been retired. |
+| `isSubtropical` | `boolean \| null` | No | A boolean flag indicating when the depression is classified as a subtropical cyclone. |
+| `govId` | `number \| null \| null` | No | The unique depression number associated with a tropical cyclone. Equivalent to depressionId. |
+| `hurdatId` | `number \| null \| null` | No | Hurdat (hurricane database) storm ID. May be NULL. If NULL, this parameter will not be displayed. |
+| `eventKey` | `string \| null \| null` | No | A unique identifier in the format BBDDYYYY where BB is the basin code, DD is the depression number, and YYYY is the year. |
+| `govBaseLink` | `string \| null \| null` | No | Link to the specific government storm URL. May be NULL. If NULL, this parameter will not be displayed. |
+| `atcfBaseLink` | `string \| null \| null` | No | Link to the specific ATCF storm URL. May be NULL. If NULL, this parameter will not be displayed. |
+
+<AccordionGroup>
+<Accordion title="duration full type">
+
+```text
+{
+  startDateTime?: string | null | null,
+  startEpochDateTime?: number | null | null,
+  endDateTime?: string | null | null,
+  endEpochDateTime?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="peakIntensity full type">
+
+```text
+{
+  validDateTime?: string | null | null,
+  validEpochDateTime?: number | null | null,
+  status?: string | null | null,
+  localizedStatus?: string | null | null,
+  position?: {
+    Latitude?: number | null,
+    Longitude?: number | null
+  } | null | null,
+  sustainedWind?: {
+    metric?: {
+      value?: number | null,
+      unit?: string | null,
+      unitType?: number | null
+    } | null,
+    imperial?: {
+      value?: number | null,
+      unit?: string | null,
+      unitType?: number | null
+    } | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActive
+
+`storms.listActive`
+
+Active government-issued storms.
+
+**Risk:** `read`
+
+```ts
+await corsair.accuweather.api.storms.listActive({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `format` | `string` | No | A string value that specifies what type of format to provide the response. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  year?: number | null,
+  basinId?: string | null,
+  depressionNumber?: number | null,
+  name?: string | null,
+  isActive?: boolean | null,
+  isRetired?: boolean | null,
+  isSubtropical?: boolean | null,
+  govId?: number | null | null,
+  accuId?: number | null | null,
+  atcfId?: number | null | null,
+  hurdatId?: number | null | null,
+  eventKey?: string | null | null,
+  govBaseLink?: string | null | null,
+  accuBaseLink?: string | null | null,
+  atcfBaseLink?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listActiveByBasin
+
+`storms.listActiveByBasin`
+
+Active government-issued storms by basin.
+
+**Risk:** `read`
+
+```ts
+await corsair.accuweather.api.storms.listActiveByBasin({ basin: 'AL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `basin` | `string` | Yes | A unique ID that designates a specific basin (NP, CP, SP, EP, NI, SI, AL). |
+| `format` | `string` | No | A string value that specifies what type of format to provide the response. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  year?: number | null,
+  basinId?: string | null,
+  depressionNumber?: number | null,
+  name?: string | null,
+  isActive?: boolean | null,
+  isRetired?: boolean | null,
+  isSubtropical?: boolean | null,
+  govId?: number | null | null,
+  accuId?: number | null | null,
+  atcfId?: number | null | null,
+  hurdatId?: number | null | null,
+  eventKey?: string | null | null,
+  govBaseLink?: string | null | null,
+  accuBaseLink?: string | null | null,
+  atcfBaseLink?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForecasts
+
+`storms.listForecasts`
+
+Forecasts of government-issued storm by year, basin, and government Id.
+
+**Risk:** `read`
+
+```ts
+await corsair.accuweather.api.storms.listForecasts({ year: 2025, basin: 'AL', govId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `year` | `number` | Yes | A numerical value indicating the four digit year. |
+| `basin` | `string` | Yes | A unique ID that designates a specific basin (NP, CP, SP, EP, NI, SI, AL). |
+| `govId` | `number` | Yes | A numerical ID that matches the depression ID. |
+| `details` | `boolean` | No | A boolean value that specifies whether or not to include extended information. |
+| `windowGeometry` | `boolean` | No | A boolean value that specifies whether or not to include window geometry data. |
+| `radiiGeometry` | `boolean` | No | A boolean value that specifies whether or not to include wind radii summary data. |
+| `format` | `string` | No | A string value that specifies what type of format to provide the response. |
+| `language` | `string` | No | A string that indicates the language in which to return the response. More information can be found &lt;a href="/documentation/languages-localizations"&gt;here&lt;/a&gt;. |
+
+
+
+**Output:** `object[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  validDateTime?: string | null,
+  validEpochDateTime?: number | null,
+  initializedDateTime?: string | null,
+  epochInitializedDateTime?: number | null,
+  position?: {
+    Latitude?: number | null,
+    Longitude?: number | null
+  } | null,
+  maxWindGust?: {
+    metric?: {
+      value?: number | null,
+      unit?: string | null,
+      unitType?: number | null
+    } | null,
+    imperial?: {
+      value?: number | null,
+      unit?: string | null,
+      unitType?: number | null
+    } | null
+  } | null,
+  sustainedWind?: {
+    metric?: {
+      value?: number | null,
+      unit?: string | null,
+      unitType?: number | null
+    } | null,
+    imperial?: {
+      value?: number | null,
+      unit?: string | null,
+      unitType?: number | null
+    } | null
+  } | null,
+  status?: string | null,
+  localizedStatus?: string | null,
+  window?: {
+    left?: {
+      Latitude?: number | null,
+      Longitude?: number | null
+    } | null,
+    right?: {
+      Latitude?: number | null,
+      Longitude?: number | null
+    } | null
+  } | null | null,
+  windRadiiSummary?: {
+    validDateTime?: string | null,
+    validEpochDateTime?: number | null,
+    windSpeed?: {
+      metric?: {
+        value?: number | null,
+        unit?: string | null,
+        unitType?: number | null
+      } | null,
+      imperial?: {
+        value?: number | null,
+        unit?: string | null,
+        unitType?: number | null
+      } | null
+    } | null | null,
+    radiusSectorData?: {
+      beginBearing?: number | null,
+      endBearing?: number | null,
+      range?: number | null
+    }[] | null,
+    radiiGeometry?: any | null | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listHistorical
+
+`storms.listHistorical`
+
+Government-issued storms by year.
+
+**Risk:** `read`
+
+```ts
+await corsair.accuweather.api.storms.listHistorical({ year: 2025 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `year` | `number` | Yes | A numerical value indicating the four digit year. |
+| `details` | `boolean` | No | A boolean value that specifies whether or not to include extended information. |
+| `format` | `string` | No | A string value that specifies what type of format to provide the response. |
+| `language` | `string` | No | A string that indicates the language in which to return the response. More information can be found &lt;a href="/documentation/languages-localizations"&gt;here&lt;/a&gt;. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  accuId?: number | null | null,
+  atcfId?: number | null | null,
+  duration?: {
+    startDateTime?: string | null | null,
+    startEpochDateTime?: number | null | null,
+    endDateTime?: string | null | null,
+    endEpochDateTime?: number | null | null
+  } | null | null,
+  peakIntensity?: {
+    validDateTime?: string | null | null,
+    validEpochDateTime?: number | null | null,
+    status?: string | null | null,
+    localizedStatus?: string | null | null,
+    position?: {
+      Latitude?: number | null,
+      Longitude?: number | null
+    } | null | null,
+    sustainedWind?: {
+      metric?: {
+        value?: number | null,
+        unit?: string | null,
+        unitType?: number | null
+      } | null,
+      imperial?: {
+        value?: number | null,
+        unit?: string | null,
+        unitType?: number | null
+      } | null
+    } | null | null
+  } | null | null,
+  ImpactPolygonTypes?: string[] | null | null,
+  accuBaseLink?: string | null | null,
+  year?: number | null,
+  basinId?: string | null,
+  depressionNumber?: number | null,
+  name?: string | null,
+  isActive?: boolean | null,
+  isRetired?: boolean | null,
+  isSubtropical?: boolean | null,
+  govId?: number | null | null,
+  hurdatId?: number | null | null,
+  eventKey?: string | null | null,
+  govBaseLink?: string | null | null,
+  atcfBaseLink?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listHistoricalByBasin
+
+`storms.listHistoricalByBasin`
+
+Government-issued storms by year and basin.
+
+**Risk:** `read`
+
+```ts
+await corsair.accuweather.api.storms.listHistoricalByBasin({ year: 2025, basin: 'AL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `year` | `number` | Yes | A numerical value indicating the four digit year. |
+| `basin` | `string` | Yes | A unique ID that designates a specific basin (NP, CP, SP, EP, NI, SI, AL). |
+| `details` | `boolean` | No | A boolean value that specifies whether or not to include extended information. |
+| `format` | `string` | No | A string value that specifies what type of format to provide the response. |
+| `language` | `string` | No | A string that indicates the language in which to return the response. More information can be found &lt;a href="/documentation/languages-localizations"&gt;here&lt;/a&gt;. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  accuId?: number | null | null,
+  atcfId?: number | null | null,
+  duration?: {
+    startDateTime?: string | null | null,
+    startEpochDateTime?: number | null | null,
+    endDateTime?: string | null | null,
+    endEpochDateTime?: number | null | null
+  } | null | null,
+  peakIntensity?: {
+    validDateTime?: string | null | null,
+    validEpochDateTime?: number | null | null,
+    status?: string | null | null,
+    localizedStatus?: string | null | null,
+    position?: {
+      Latitude?: number | null,
+      Longitude?: number | null
+    } | null | null,
+    sustainedWind?: {
+      metric?: {
+        value?: number | null,
+        unit?: string | null,
+        unitType?: number | null
+      } | null,
+      imperial?: {
+        value?: number | null,
+        unit?: string | null,
+        unitType?: number | null
+      } | null
+    } | null | null
+  } | null | null,
+  ImpactPolygonTypes?: string[] | null | null,
+  accuBaseLink?: string | null | null,
+  year?: number | null,
+  basinId?: string | null,
+  depressionNumber?: number | null,
+  name?: string | null,
+  isActive?: boolean | null,
+  isRetired?: boolean | null,
+  isSubtropical?: boolean | null,
+  govId?: number | null | null,
+  hurdatId?: number | null | null,
+  eventKey?: string | null | null,
+  govBaseLink?: string | null | null,
+  atcfBaseLink?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPositions
+
+`storms.listPositions`
+
+Positions of government-issued storm by year, basin, and government Id.
+
+**Risk:** `read`
+
+```ts
+await corsair.accuweather.api.storms.listPositions({ year: 2025, basin: 'AL', govId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `year` | `number` | Yes | A numerical value indicating the four digit year. |
+| `basin` | `string` | Yes | A unique ID that designates a specific basin (NP, CP, SP, EP, NI, SI, AL). |
+| `govId` | `number` | Yes | A numerical ID that matches the depression ID. |
+| `details` | `boolean` | No | A boolean value that specifies whether or not to include extended information. |
+| `includeLandmarks` | `boolean` | No | A boolean value that specifies whether or not to include landmark-specific information. |
+| `radiiGeometry` | `boolean` | No | A boolean value that specifies whether or not to include wind radii summary data. |
+| `format` | `string` | No | A string value that specifies what type of format to provide the response. |
+| `language` | `string` | No | A string that indicates the language in which to return the response. More information can be found &lt;a href="/documentation/languages-localizations"&gt;here&lt;/a&gt;. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  validDateTime?: string | null,
+  validEpochDateTime?: number | null,
+  position?: {
+    Latitude?: number | null,
+    Longitude?: number | null
+  } | null | null,
+  maxWindGust?: {
+    metric?: {
+      value?: number | null,
+      unit?: string | null,
+      unitType?: number | null
+    } | null,
+    imperial?: {
+      value?: number | null,
+      unit?: string | null,
+      unitType?: number | null
+    } | null
+  } | null | null,
+  sustainedWind?: {
+    metric?: {
+      value?: number | null,
+      unit?: string | null,
+      unitType?: number | null
+    } | null,
+    imperial?: {
+      value?: number | null,
+      unit?: string | null,
+      unitType?: number | null
+    } | null
+  } | null | null,
+  minimumPressure?: {
+    Metric?: {
+      UnitType?: number | null,
+      Value?: number | null,
+      Unit?: string | null
+    } | null,
+    Imperial?: {
+      UnitType?: number | null,
+      Value?: number | null,
+      Unit?: string | null
+    } | null
+  } | null | null,
+  movement?: {
+    Speed?: {
+      metric?: {
+        value?: number | null,
+        unit?: string | null,
+        unitType?: number | null
+      } | null,
+      imperial?: {
+        value?: number | null,
+        unit?: string | null,
+        unitType?: number | null
+      } | null
+    } | null | null,
+    Direction?: {
+      Degrees?: number | null,
+      Localized?: string | null,
+      English?: string | null
+    } | null | null
+  } | null | null,
+  status?: string | null,
+  localizedStatus?: string | null,
+  isSubtropical?: boolean | null | null,
+  name?: string | null | null,
+  hasTropicalPotential?: boolean | null,
+  isPostTropical?: boolean | null,
+  landmarkReferences?: {
+    landmark?: string | null,
+    direction?: {
+      degrees?: number | null,
+      english?: string | null
+    } | null | null,
+    range?: {
+      metric?: {
+        value?: number | null,
+        unit?: string | null,
+        unitType?: number | null
+      } | null,
+      imperial?: {
+        value?: number | null,
+        unit?: string | null,
+        unitType?: number | null
+      } | null
+    } | null | null
+  }[] | null | null,
+  windRadiiSummary?: {
+    validDateTime?: string | null,
+    validEpochDateTime?: number | null,
+    windSpeed?: {
+      metric?: {
+        value?: number | null,
+        unit?: string | null,
+        unitType?: number | null
+      } | null,
+      imperial?: {
+        value?: number | null,
+        unit?: string | null,
+        unitType?: number | null
+      } | null
+    } | null | null,
+    radiusSectorData?: {
+      beginBearing?: number | null,
+      endBearing?: number | null,
+      range?: number | null
+    }[] | null,
+    radiiGeometry?: any | null | null
+  }[] | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listStatuses
+
+`storms.listStatuses`
+
+Statuses for government-issued storms.
+
+**Risk:** `read`
+
+```ts
+await corsair.accuweather.api.storms.listStatuses({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `format` | `string` | No | A string value that specifies what type of format to provide the response. |
+| `details` | `boolean` | No | A boolean value that specifies whether or not to include extended information. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  basin?: string | null | null,
+  status?: string | null | null,
+  sustainedWinds?: {
+    minimum?: {
+      metric?: {
+        value?: number | null,
+        unit?: string | null,
+        unitType?: number | null
+      } | null,
+      imperial?: {
+        value?: number | null,
+        unit?: string | null,
+        unitType?: number | null
+      } | null
+    } | null,
+    maximum?: {
+      metric?: {
+        value?: number | null,
+        unit?: string | null,
+        unitType?: number | null
+      } | null,
+      imperial?: {
+        value?: number | null,
+        unit?: string | null,
+        unitType?: number | null
+      } | null
+    } | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listStatusesByBasin
+
+`storms.listStatusesByBasin`
+
+Statuses for government-issued storms by basin.
+
+**Risk:** `read`
+
+```ts
+await corsair.accuweather.api.storms.listStatusesByBasin({ basin: 'AL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `basin` | `string` | Yes | A unique ID that designates a specific basin (NP, CP, SP, EP, NI, SI, AL). |
+| `format` | `string` | No | A string value that specifies what type of format to provide the response. |
+| `details` | `boolean` | No | A boolean value that specifies whether or not to include extended information. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  basin?: string | null | null,
+  status?: string | null | null,
+  sustainedWinds?: {
+    minimum?: {
+      metric?: {
+        value?: number | null,
+        unit?: string | null,
+        unitType?: number | null
+      } | null,
+      imperial?: {
+        value?: number | null,
+        unit?: string | null,
+        unitType?: number | null
+      } | null
+    } | null,
+    maximum?: {
+      metric?: {
+        value?: number | null,
+        unit?: string | null,
+        unitType?: number | null
+      } | null,
+      imperial?: {
+        value?: number | null,
+        unit?: string | null,
+        unitType?: number | null
+      } | null
+    } | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

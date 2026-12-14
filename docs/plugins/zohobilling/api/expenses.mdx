@@ -1,0 +1,681 @@
+---
+title: "Zoho Billing API: Expenses"
+sidebarTitle: "Expenses"
+description: "Zoho Billing API reference for Expenses: 5 `zohobilling.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Billing API reference](/plugins/zohobilling/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`expenses.create`
+
+Create an Expense in Zoho Billing.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.expenses.create({ amount: 1, account_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `receipt` | `string \| object \| custom` | No | Expense receipt file to attach. Allowed Extensions: &lt;code&gt;gif&lt;/code&gt;, &lt;code&gt;png&lt;/code&gt;, &lt;code&gt;jpeg&lt;/code&gt;, &lt;code&gt;jpg&lt;/code&gt;, &lt;code&gt;bmp&lt;/code&gt; and &lt;code&gt;pdf&lt;/code&gt;. It should be sent in multipart/formdata. |
+| `account_id` | `string` | Yes | ID of the expense account. |
+| `date` | `string` | No | Date of the expense |
+| `amount` | `number` | Yes | Total expense value |
+| `tax_id` | `string` | No | Tax ID applied |
+| `is_inclusive_tax` | `boolean` | No | Check if amount is inclusive of tax |
+| `source_of_supply` | `string` | No | Place from where the goods/services are supplied. (If not given, &lt;code&gt;place of contact&lt;/code&gt; given for the contact will be taken) |
+| `destination_of_supply` | `string` | No | Place where the goods/services are supplied to. (If not given, organisation's home state will be taken) |
+| `hsn_or_sac` | `string` | No | Add HSN/SAC code for your goods/services |
+| `gst_no` | `string` | No | 15 digit GST identification number of the vendor. |
+| `reverse_charge_tax_id` | `string` | No | ID of the reverse charge tax |
+| `custom_fields` | `object[]` | No | Custom fields for an expense. |
+| `line_items` | `object[]` | No | Line items for the expense. |
+| `taxes` | `object[]` | No | List of taxes applied to the expense |
+| `is_billable` | `boolean` | No | Check if an expense is billable |
+| `reference_number` | `string` | No | Reference number of the expense. &lt;code&gt;Maximum length [100]&lt;/code&gt; |
+| `description` | `string` | No | Description of the expense. &lt;code&gt;Maximum length [100]&lt;/code&gt; |
+| `customer_id` | `string` | No | ID of the expense account. |
+| `currency_id` | `string` | No | Unique ID of the currency |
+| `exchange_rate` | `number` | No | Foreign currency exchange rate |
+| `project_id` | `string` | No | ID of the project associated with the customer. |
+| `mileage_type` | `string` | No | Milage expense type |
+| `vat_treatment` | `string` | No | VAT treatment for the expense. VAT treatment denotes the location of the vendor, if the vendor resides in UK then the VAT treatment is &lt;code&gt;uk&lt;/code&gt;. If the vendor is in an EU country & VAT registered, you are resides in Northen Ireland and purchasing Goods then his VAT treatment is &lt;code&gt;eu_vat_registered&lt;/code&gt; and if he resides outside the UK then his VAT treatment is &lt;code&gt;overseas&lt;/code&gt; (For Pre Brexit, this can be split as &lt;code&gt;eu_vat_registered&lt;/code&gt;, &lt;code&gt;eu_vat_not_registered&lt;/code&gt; and &lt;code&gt;non_eu&lt;/code&gt;). |
+| `product_type` | `string` | No | Type of the expense. This denotes whether the expense is to be treated as a goods or service purchase. Allowed Values: &lt;code&gt;goods&lt;/code&gt; and &lt;code&gt;service&lt;/code&gt;. |
+| `acquisition_vat_id` | `string` | No | This is the ID of the tax applied in case this is an EU - goods expense and acquisition VAT needs to be reported. |
+| `reverse_charge_vat_id` | `string` | No | This is the ID of the tax applied in case this is a non UK - service expense and reverse charge VAT needs to be reported. |
+| `start_reading` | `number` | No | Start reading of odometer when creating a mileage expense where &lt;code&gt;mileage_type&lt;/code&gt; is &lt;code&gt;odometer&lt;/code&gt;. |
+| `end_reading` | `number` | No | End reading of odometer when creating a mileage expense where &lt;code&gt;mileage_type&lt;/code&gt; is &lt;code&gt;odometer&lt;/code&gt;. |
+| `distance` | `string` | No | Distance travelled for a particular mileage expense where &lt;code&gt;mileage_type&lt;/code&gt; is &lt;code&gt;manual&lt;/code&gt; |
+| `mileage_unit` | `string` | No | Unit of the distance travelled. Allowed Values: &lt;code&gt;km&lt;/code&gt; and &lt;code&gt;mile&lt;/code&gt; |
+| `mileage_rate` | `number` | No | Mileage rate for a particular mileage expense. |
+| `employee_id` | `string` | No | ID of the employee who has submitted this mileage expense. |
+| `vehicle_type` | `string` | No | Vehicle type for a particular mileage expense. Allowed Values: &lt;code&gt;car&lt;/code&gt;, &lt;code&gt;van&lt;/code&gt;, &lt;code&gt;motorcycle&lt;/code&gt; and &lt;code&gt;bike&lt;/code&gt; |
+| `can_reclaim_vat_on_mileage` | `string` | No | To specify if tax can be reclaimed for this mileage expense. |
+| `fuel_type` | `string` | No | Fuel type for a particular mileage expense. Allowed Values: &lt;code&gt;petrol&lt;/code&gt;, &lt;code&gt;lpg&lt;/code&gt; and &lt;code&gt;diesel&lt;/code&gt; |
+| `engine_capacity_range` | `string` | No | Engine capacity range for a particular mileage expense. Allowed Values: &lt;code&gt;less_than_1400cc&lt;/code&gt;, &lt;code&gt;between_1400cc_and_1600cc&lt;/code&gt;, &lt;code&gt;between_1600cc_and_2000cc&lt;/code&gt; and &lt;code&gt;more_than_2000cc&lt;/code&gt; |
+
+<AccordionGroup>
+<Accordion title="receipt full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  customfield_id?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  line_item_id?: string,
+  account_id?: string,
+  description?: string,
+  amount?: number,
+  tax_id?: string,
+  item_order?: string,
+  product_type?: string,
+  acquisition_vat_id?: string,
+  reverse_charge_vat_id?: string,
+  reverse_charge_tax_id?: string,
+  tax_exemption_code?: string,
+  tax_exemption_id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="taxes full type">
+
+```text
+{
+  tax_id?: string,
+  tax_amount?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `expense` | `object \| null` | No | A cost for the company |
+
+<AccordionGroup>
+<Accordion title="expense full type">
+
+```text
+{
+  expense_id?: string | null,
+  transaction_id?: string | null,
+  transaction_type?: string | null,
+  expense_item_id?: string | null,
+  gst_no?: string | null,
+  gst_treatment?: string | null,
+  destination_of_supply?: string | null,
+  destination_of_supply_state?: string | null,
+  hsn_or_sac?: string | null,
+  source_of_supply?: string | null,
+  paid_through_account_name?: string | null,
+  vat_reg_no?: string | null,
+  reverse_charge_tax_id?: string | null,
+  reverse_charge_tax_name?: string | null,
+  reverse_charge_tax_percentage?: number | null,
+  reverse_charge_tax_amount?: number | null,
+  tax_amount?: number | null,
+  is_itemized_expense?: boolean | null,
+  is_pre_gst?: string | null,
+  trip_id?: string | null,
+  trip_number?: string | null,
+  reverse_charge_vat_total?: number | null,
+  acquisition_vat_total?: number | null,
+  acquisition_vat_summary?: {
+    tax?: {
+      tax_name?: string | null,
+      tax_amount?: number | null
+    } | null
+  }[] | null,
+  reverse_charge_vat_summary?: {
+    tax?: {
+      tax_name?: string | null,
+      tax_amount?: number | null
+    } | null
+  }[] | null,
+  account_id?: string | null,
+  account_name?: string | null,
+  date?: string | null,
+  tax_id?: string | null,
+  tax_name?: string | null,
+  tax_percentage?: number | null,
+  currency_id?: string | null,
+  currency_code?: string | null,
+  exchange_rate?: number | null,
+  sub_total?: number | null,
+  total?: number | null,
+  bcy_total?: number | null,
+  amount?: number | null,
+  is_inclusive_tax?: boolean | null,
+  reference_number?: string | null,
+  description?: string | null,
+  is_billable?: boolean | null,
+  is_personal?: boolean | null,
+  customer_id?: string | null,
+  customer_name?: string | null,
+  expense_receipt_name?: string | null,
+  expense_receipt_type?: string | null,
+  last_modified_time?: string | null,
+  status?: string | null,
+  custom_fields?: {
+    customfield_id?: string | null,
+    value?: string | null
+  }[] | null,
+  invoice_id?: string | null,
+  invoice_number?: string | null,
+  project_id?: string | null,
+  project_name?: string | null,
+  mileage_rate?: number | null,
+  mileage_type?: string | null,
+  expense_type?: string | null,
+  start_reading?: number | null,
+  end_reading?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`expenses.delete`
+
+Delete an Expense in Zoho Billing.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohobilling.api.expenses.delete({ expense_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_id` | `string` | Yes | Unique identifier of the expense. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`expenses.get`
+
+Retrieve an Expense.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.expenses.get({ expense_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_id` | `string` | Yes | Unique identifier of the expense. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `expense` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="expense full type">
+
+```text
+{
+  expense_id?: string | null,
+  transaction_id?: string | null,
+  transaction_type?: string | null,
+  expense_item_id?: string | null,
+  gst_no?: string | null,
+  gst_treatment?: string | null,
+  destination_of_supply?: string | null,
+  destination_of_supply_state?: string | null,
+  hsn_or_sac?: string | null,
+  source_of_supply?: string | null,
+  paid_through_account_name?: string | null,
+  vat_reg_no?: string | null,
+  reverse_charge_tax_id?: string | null,
+  reverse_charge_tax_name?: string | null,
+  reverse_charge_tax_percentage?: number | null,
+  reverse_charge_tax_amount?: number | null,
+  tax_amount?: number | null,
+  is_itemized_expense?: boolean | null,
+  is_pre_gst?: string | null,
+  trip_id?: string | null,
+  trip_number?: string | null,
+  reverse_charge_vat_total?: number | null,
+  acquisition_vat_total?: number | null,
+  acquisition_vat_summary?: {
+    tax?: {
+      tax_name?: string | null,
+      tax_amount?: number | null
+    } | null
+  }[] | null,
+  reverse_charge_vat_summary?: {
+    tax?: {
+      tax_name?: string | null,
+      tax_amount?: number | null
+    } | null
+  }[] | null,
+  account_id?: string | null,
+  account_name?: string | null,
+  date?: string | null,
+  tax_id?: string | null,
+  tax_name?: string | null,
+  tax_percentage?: number | null,
+  currency_id?: string | null,
+  currency_code?: string | null,
+  exchange_rate?: number | null,
+  sub_total?: number | null,
+  total?: number | null,
+  bcy_total?: number | null,
+  amount?: number | null,
+  is_inclusive_tax?: boolean | null,
+  reference_number?: string | null,
+  description?: string | null,
+  is_billable?: boolean | null,
+  is_personal?: boolean | null,
+  customer_id?: string | null,
+  customer_name?: string | null,
+  expense_receipt_name?: string | null,
+  expense_receipt_type?: string | null,
+  last_modified_time?: string | null,
+  status?: string | null,
+  invoice_id?: string | null,
+  invoice_number?: string | null,
+  project_id?: string | null,
+  project_name?: string | null,
+  mileage_rate?: number | null,
+  mileage_type?: string | null,
+  expense_type?: string | null,
+  start_reading?: number | null,
+  end_reading?: number | null,
+  custom_fields?: {
+    customfield_id?: string | null,
+    value?: string | null
+  }[] | null,
+  line_item?: {
+    line_item_id?: string | null,
+    account_id?: string | null,
+    account_name?: string | null,
+    description?: string | null,
+    tax_amount?: number | null,
+    tax_id?: string | null,
+    tax_name?: string | null,
+    tax_type?: string | null,
+    tax_percentage?: number | null,
+    item_total?: string | null,
+    item_order?: string | null,
+    amount?: number | null,
+    hsn_or_sac?: string | null,
+    reverse_charge_tax_id?: string | null,
+    reverse_charge_tax_name?: string | null,
+    reverse_charge_tax_percentage?: number | null,
+    reverse_charge_tax_amount?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`expenses.list`
+
+List Expenses in Zoho Billing.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.expenses.list({ organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `description` | `string` | No | Search expenses by description.Variants &lt;code&gt;description_startswith&lt;/code&gt; and &lt;code&gt;description_contains&lt;/code&gt;. &lt;code&gt;Maximum length [100]&lt;/code&gt; |
+| `reference_number` | `string` | No | Search expenses by reference number. Variants &lt;code&gt;reference_number_startswith&lt;/code&gt; and &lt;code&gt;reference_number_contains&lt;/code&gt;. &lt;code&gt;Maximum length [100]&lt;/code&gt; |
+| `date` | `string` | No | Search expenses by expense date. Variants &lt;code&gt;date_start&lt;/code&gt;, &lt;code&gt;date_end&lt;/code&gt;, &lt;code&gt;date_before&lt;/code&gt; and &lt;code&gt;date_after&lt;/code&gt;. &lt;code&gt;Date Format [yyyy-mm-dd]&lt;/code&gt; |
+| `status` | `string` | No | Search expenses by expense status. Allowed Values &lt;code&gt;unbilled&lt;/code&gt;, &lt;code&gt;invoiced&lt;/code&gt;, &lt;code&gt;reimbursed&lt;/code&gt;, &lt;code&gt;non-billable&lt;/code&gt; and &lt;code&gt;billable&lt;/code&gt; |
+| `amount` | `number` | No | Search expenses by amount. Variants: &lt;code&gt;amount_less_than&lt;/code&gt;, &lt;code&gt;amount_less_equals&lt;/code&gt;, &lt;code&gt;amount_greater_than&lt;/code&gt; and &lt;code&gt;amount_greater_than&lt;/code&gt; |
+| `account_name` | `string` | No | Search expenses by expense account name. Variants &lt;code&gt;account_name_startswith&lt;/code&gt; and &lt;code&gt;account_name_contains&lt;/code&gt;. &lt;code&gt;Maximum length [100]&lt;/code&gt; |
+| `customer_name` | `string` | No | Search expenses by customer name. Variants: &lt;code&gt;customer_name_startswith&lt;/code&gt; and &lt;code&gt;customer_name_contains&lt;/code&gt;. &lt;code&gt;Maximum length [100]&lt;/code&gt; |
+| `customer_id` | `string` | No | Search expenses by customer ID. |
+| `recurring_expense_id` | `string` | No | Search expenses by recurring expense ID. |
+| `project_id` | `string` | No | Search expenses by specific project ID. Accepts the unique identifier for a project to retrieve all expenses associated with that particular project. |
+| `search_text` | `string` | No | Search expenses by account name or description or &lt;code&gt;customer name&lt;/code&gt; or &lt;code&gt;vendor name&lt;/code&gt;. &lt;code&gt;Maximum length [100]&lt;/code&gt; |
+| `sort_column` | `string` | No | Sort expenses.Allowed Values &lt;code&gt;date&lt;/code&gt;, &lt;code&gt;account_name&lt;/code&gt;, &lt;code&gt;total&lt;/code&gt;, &lt;code&gt;bcy_total&lt;/code&gt;, &lt;code&gt;reference_number&lt;/code&gt;, &lt;code&gt;customer_name&lt;/code&gt; and &lt;code&gt;created_time&lt;/code&gt; |
+| `filter_by` | `string` | No | Filter expenses by expense status. Allowed Values &lt;code&gt;Status.All&lt;/code&gt;, &lt;code&gt;Status.Billable&lt;/code&gt;, &lt;code&gt;Status.Nonbillable&lt;/code&gt;, &lt;code&gt;Status.Reimbursed&lt;/code&gt;, &lt;code&gt;Status.Invoiced&lt;/code&gt; and &lt;code&gt;Status.Unbilled&lt;/code&gt; |
+| `page` | `number` | No | Page number to be fetched. Default value is 1. |
+| `per_page` | `number` | No | Number of records to be fetched per page. Default value is 200. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `expenses` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="expenses full type">
+
+```text
+{
+  expense_id?: string | null,
+  date?: string | null,
+  account_name?: string | null,
+  description?: string | null,
+  currency_id?: string | null,
+  currency_code?: string | null,
+  bcy_total?: number | null,
+  bcy_total_without_tax?: number | null,
+  total?: number | null,
+  total_without_tax?: number | null,
+  is_billable?: boolean | null,
+  reference_number?: string | null,
+  customer_id?: string | null,
+  customer_name?: string | null,
+  status?: string | null,
+  custom_fields?: {
+    customfield_id?: string | null,
+    value?: string | null
+  }[] | null,
+  created_time?: string | null,
+  last_modified_time?: string | null,
+  expense_receipt_name?: string | null,
+  mileage_rate?: number | null,
+  mileage_unit?: string | null,
+  expense_type?: string | null,
+  start_reading?: number | null,
+  end_reading?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`expenses.update`
+
+Update an Expense in Zoho Billing.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.expenses.update({
+	expense_id: '3888833000000114027',
+	amount: 1,
+	account_id: '3888833000000114027',
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_id` | `string` | Yes | Unique identifier of the expense. |
+| `organization_id` | `string` | Yes | — |
+| `receipt` | `string \| object \| custom` | No | Expense receipt file to attach. Allowed Extensions: &lt;code&gt;gif&lt;/code&gt;, &lt;code&gt;png&lt;/code&gt;, &lt;code&gt;jpeg&lt;/code&gt;, &lt;code&gt;jpg&lt;/code&gt;, &lt;code&gt;bmp&lt;/code&gt; and &lt;code&gt;pdf&lt;/code&gt;. It should be sent in multipart/formdata. |
+| `delete_receipt` | `boolean` | No | A historic receipt |
+| `account_id` | `string` | Yes | ID of the expense account. |
+| `date` | `string` | No | Date of the expense |
+| `amount` | `number` | Yes | Total expense value |
+| `tax_id` | `string` | No | Tax ID applied |
+| `source_of_supply` | `string` | No | Place from where the goods/services are supplied. (If not given, &lt;code&gt;place of contact&lt;/code&gt; given for the contact will be taken) |
+| `destination_of_supply` | `string` | No | Place where the goods/services are supplied to. (If not given, organisation's home state will be taken) |
+| `hsn_or_sac` | `string` | No | Add HSN/SAC code for your goods/services |
+| `gst_no` | `string` | No | 15 digit GST identification number of the vendor. |
+| `reverse_charge_tax_id` | `string` | No | ID of the reverse charge tax |
+| `line_items` | `object[]` | No | Line items for the expense. |
+| `taxes` | `object[]` | No | List of taxes applied to the expense |
+| `is_inclusive_tax` | `boolean` | No | Check if amount is inclusive of tax |
+| `is_billable` | `boolean` | No | Check if an expense is billable |
+| `reference_number` | `string` | No | Reference number of the expense. &lt;code&gt;Maximum length [100]&lt;/code&gt; |
+| `description` | `string` | No | Description of the expense. &lt;code&gt;Maximum length [100]&lt;/code&gt; |
+| `custom_fields` | `object[]` | No | Custom fields for an expense. |
+| `customer_id` | `string` | No | ID of the expense account. |
+| `currency_id` | `string` | No | Unique ID of the currency |
+| `exchange_rate` | `number` | No | Foreign currency exchange rate |
+| `project_id` | `string` | No | ID of the project associated with the customer. |
+| `mileage_type` | `string` | No | Milage expense type |
+| `vat_treatment` | `string` | No | VAT treatment for the expense. VAT treatment denotes the location of the vendor, if the vendor resides in UK then the VAT treatment is &lt;code&gt;uk&lt;/code&gt;. If the vendor is in an EU country & VAT registered, you are resides in Northen Ireland and purchasing Goods then his VAT treatment is &lt;code&gt;eu_vat_registered&lt;/code&gt; and if he resides outside the UK then his VAT treatment is &lt;code&gt;overseas&lt;/code&gt; (For Pre Brexit, this can be split as &lt;code&gt;eu_vat_registered&lt;/code&gt;, &lt;code&gt;eu_vat_not_registered&lt;/code&gt; and &lt;code&gt;non_eu&lt;/code&gt;). |
+| `product_type` | `string` | No | Type of the expense. This denotes whether the expense is to be treated as a goods or service purchase. Allowed Values: &lt;code&gt;goods&lt;/code&gt; and &lt;code&gt;service&lt;/code&gt;. |
+| `acquisition_vat_id` | `string` | No | This is the ID of the tax applied in case this is an EU - goods expense and acquisition VAT needs to be reported. |
+| `reverse_charge_vat_id` | `string` | No | This is the ID of the tax applied in case this is a non UK - service expense and reverse charge VAT needs to be reported. |
+| `start_reading` | `number` | No | Start reading of odometer when creating a mileage expense where &lt;code&gt;mileage_type&lt;/code&gt; is &lt;code&gt;odometer&lt;/code&gt;. |
+| `end_reading` | `number` | No | End reading of odometer when creating a mileage expense where &lt;code&gt;mileage_type&lt;/code&gt; is &lt;code&gt;odometer&lt;/code&gt;. |
+| `distance` | `string` | No | Distance travelled for a particular mileage expense where &lt;code&gt;mileage_type&lt;/code&gt; is &lt;code&gt;manual&lt;/code&gt; |
+| `mileage_unit` | `string` | No | Unit of the distance travelled. Allowed Values: &lt;code&gt;km&lt;/code&gt; and &lt;code&gt;mile&lt;/code&gt; |
+| `mileage_rate` | `number` | No | Mileage rate for a particular mileage expense. |
+| `employee_id` | `string` | No | ID of the employee who has submitted this mileage expense. |
+| `vehicle_type` | `string` | No | Vehicle type for a particular mileage expense. Allowed Values: &lt;code&gt;car&lt;/code&gt;, &lt;code&gt;van&lt;/code&gt;, &lt;code&gt;motorcycle&lt;/code&gt; and &lt;code&gt;bike&lt;/code&gt; |
+| `can_reclaim_vat_on_mileage` | `string` | No | To specify if tax can be reclaimed for this mileage expense. |
+| `fuel_type` | `string` | No | Fuel type for a particular mileage expense. Allowed Values: &lt;code&gt;petrol&lt;/code&gt;, &lt;code&gt;lpg&lt;/code&gt; and &lt;code&gt;diesel&lt;/code&gt; |
+| `engine_capacity_range` | `string` | No | Engine capacity range for a particular mileage expense. Allowed Values: &lt;code&gt;less_than_1400cc&lt;/code&gt;, &lt;code&gt;between_1400cc_and_1600cc&lt;/code&gt;, &lt;code&gt;between_1600cc_and_2000cc&lt;/code&gt; and &lt;code&gt;more_than_2000cc&lt;/code&gt; |
+
+<AccordionGroup>
+<Accordion title="receipt full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  line_item_id?: string,
+  account_id?: string,
+  description?: string,
+  amount?: number,
+  tax_id?: string,
+  item_order?: string,
+  product_type?: string,
+  acquisition_vat_id?: string,
+  reverse_charge_vat_id?: string,
+  reverse_charge_tax_id?: string,
+  tax_exemption_code?: string,
+  tax_exemption_id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="taxes full type">
+
+```text
+{
+  tax_id?: string,
+  tax_amount?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  customfield_id?: string,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `expense` | `object \| null` | No | A cost spent by the company |
+
+<AccordionGroup>
+<Accordion title="expense full type">
+
+```text
+{
+  expense_id?: string | null,
+  transaction_id?: string | null,
+  transaction_type?: string | null,
+  expense_item_id?: string | null,
+  gst_no?: string | null,
+  gst_treatment?: string | null,
+  destination_of_supply?: string | null,
+  destination_of_supply_state?: string | null,
+  hsn_or_sac?: string | null,
+  source_of_supply?: string | null,
+  paid_through_account_name?: string | null,
+  vat_reg_no?: string | null,
+  reverse_charge_tax_id?: string | null,
+  reverse_charge_tax_name?: string | null,
+  reverse_charge_tax_percentage?: number | null,
+  reverse_charge_tax_amount?: number | null,
+  tax_amount?: number | null,
+  is_itemized_expense?: boolean | null,
+  is_pre_gst?: string | null,
+  trip_id?: string | null,
+  trip_number?: string | null,
+  reverse_charge_vat_total?: number | null,
+  acquisition_vat_total?: number | null,
+  acquisition_vat_summary?: {
+    tax?: {
+      tax_name?: string | null,
+      tax_amount?: number | null
+    } | null
+  }[] | null,
+  reverse_charge_vat_summary?: {
+    tax?: {
+      tax_name?: string | null,
+      tax_amount?: number | null
+    } | null
+  }[] | null,
+  account_id?: string | null,
+  account_name?: string | null,
+  date?: string | null,
+  tax_id?: string | null,
+  tax_name?: string | null,
+  tax_percentage?: number | null,
+  currency_id?: string | null,
+  currency_code?: string | null,
+  exchange_rate?: number | null,
+  sub_total?: number | null,
+  total?: number | null,
+  bcy_total?: number | null,
+  amount?: number | null,
+  is_inclusive_tax?: boolean | null,
+  reference_number?: string | null,
+  description?: string | null,
+  is_billable?: boolean | null,
+  is_personal?: boolean | null,
+  customer_id?: string | null,
+  customer_name?: string | null,
+  expense_receipt_name?: string | null,
+  expense_receipt_type?: string | null,
+  last_modified_time?: string | null,
+  status?: string | null,
+  custom_fields?: {
+    customfield_id?: string | null,
+    value?: string | null
+  }[] | null,
+  invoice_id?: string | null,
+  invoice_number?: string | null,
+  project_id?: string | null,
+  project_name?: string | null,
+  mileage_rate?: number | null,
+  mileage_type?: string | null,
+  expense_type?: string | null,
+  start_reading?: number | null,
+  end_reading?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

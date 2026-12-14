@@ -1,0 +1,1299 @@
+---
+title: "WorkOS API: Data Integrations"
+sidebarTitle: "Data Integrations"
+description: "WorkOS API reference for Data Integrations: 16 `workos.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [WorkOS API reference](/plugins/workos/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## apiKey.create
+
+`dataIntegrations.apiKey.create`
+
+Create another API key connected account.
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.dataIntegrations.apiKey.create({
+	slug: 'github',
+	user_id: 'user_01EHZNVPK3SFK441A1RGBFSHRT',
+	secret: 'sk-1234567890abcdef',
+	connection_intent: 'add',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | The identifier of the integration. |
+| `idempotencyKey` | `string` | No | Makes retries of this explicit add return the connection the first attempt created instead of creating another. Reuse the same key for every retry of one request. A matching retry within 24 hours returns the existing connection; reusing the key for a different owner, integration, or authentication method, or after 24 hours while that connection exists, returns 409 `idempotency_key_conflict`. If that connection was deleted, the key creates a new one. Requests without a key are not retry-safe. |
+| `account_display_name` | `string \| null` | No | A mutable, non-unique label. Omit to preserve an existing label; null clears it. Labels are never account identifiers. |
+| `account_identifier` | `string \| null` | No | A developer-attested provider account identifier, never inferred from a label or credential. Omit to preserve an existing identifier; null clears it. |
+| `user_id` | `string` | Yes | A [User](/reference/authkit/user) identifier. |
+| `organization_id` | `string` | No | An [Organization](/reference/organization) identifier. Optional parameter to scope the connection to a specific organization. Required when `connection_owner` is `organization`. |
+| `connection_owner` | `user \| organization` | No | Whose connection to create or rotate. `user` (the default) addresses the connection owned by `user_id`. `organization` addresses the connection shared by every member of `organization_id`; `user_id` then identifies the member performing the request and must be an active member of the organization. |
+| `secret` | `string` | Yes | The API key secret to store for this integration. |
+| `connection_intent` | `add` | Yes | Must be `add`: this endpoint only creates another connection. The first connection for an owner shape fills the compatibility slot; later connections are standard. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the connected account object. |
+| `id` | `string \| null` | No | The unique identifier of the connected account. |
+| `connection_role` | `string \| null` | No | Whether this row is the compatibility connection visible to undeclared clients or a standard peer for plural-aware clients. The role does not indicate preference or creation order. |
+| `account_identifier` | `string \| null \| null` | No | A best-effort identifier for the provider account this connection points at. It is correlation metadata, not the connection identifier or a selector. |
+| `account_display_name` | `string \| null \| null` | No | A mutable, non-unique display name for the provider account connection. |
+| `user_id` | `string \| null \| null` | No | The [User](/reference/authkit/user) identifier associated with this connection. |
+| `organization_id` | `string \| null \| null` | No | The [Organization](/reference/organization) identifier associated with this connection, or `null` if not scoped to an organization. |
+| `scopes` | `string[] \| null` | No | The OAuth scopes granted for this connection. |
+| `auth_method` | `string \| null` | No | The authentication method used for this connection (`oauth`, `api_key`, or `client_credentials`). Defaults to `oauth` if absent. |
+| `api_key_last_4` | `string \| null \| null` | No | The last four characters of the API key, or `null` for OAuth connections. |
+| `client_id` | `string \| null \| null` | No | The client ID supplied for this connection. Only present when `auth_method` is `client_credentials`. |
+| `client_secret_last_4` | `string \| null \| null` | No | The last four characters of the client secret supplied for this connection, or `null` when it can't be read. Only present when `auth_method` is `client_credentials`. |
+| `config` | `Record<string, string> \| null` | No | The connection-level configuration values stored for this connection — the fields the provider declares at `installation` scope, excluding secret and undeclared fields. Returned for every authentication method; empty when no stored values can be disclosed. |
+| `state` | `string \| null` | No | The state of the connected account: - `connected`: The connection is active and tokens are valid. - `needs_reauthorization`: The user needs to reauthorize the connection, typically because required scopes have changed. `state_reason` explains why when WorkOS invalidated the connection itself. - `disconnected`: The connection has been disconnected. |
+| `established_by_user_id` | `string \| null \| null` | No | The [User](/reference/authkit/user) whose authorization established this connection. `null` when the connection is developer-managed or its establisher is unknown, and when the establishing member lost access to the organization — in which case `state_reason` is `establishing_member_membership_ended`. |
+| `state_reason` | `string \| null \| null` | No | Why WorkOS put the connection in its current `state`, or `null` when there is no WorkOS-recorded reason: - `establishing_member_membership_ended`: The member who established this organization-owned connection is no longer an active member of the organization, so its credentials were cleared. An organization admin must provide new credentials. Additional values may be added; treat an unrecognized value as an unknown reason. |
+| `created_at` | `string \| null` | No | The timestamp when the connection was created. |
+| `updated_at` | `string \| null` | No | The timestamp when the connection was last updated. |
+| `warnings` | `object[] \| null` | No | Non-blocking warnings about an explicitly supplied label. Only writes return it, and only when another connection already uses the label; reads omit it. |
+
+<AccordionGroup>
+<Accordion title="warnings full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## apiKey.replace
+
+`dataIntegrations.apiKey.replace`
+
+Upsert an API key for a connected account.
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.dataIntegrations.apiKey.replace({ slug: 'github', user_id: 'user_01EHZNVPK3SFK441A1RGBFSHRT', secret: 'sk-1234567890abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | The identifier of the integration. |
+| `account_display_name` | `string \| null` | No | A mutable, non-unique label. Omit to preserve an existing label; null clears it. Labels are never account identifiers. |
+| `account_identifier` | `string \| null` | No | A developer-attested provider account identifier, never inferred from a label or credential. Omit to preserve an existing identifier; null clears it. |
+| `user_id` | `string` | Yes | A [User](/reference/authkit/user) identifier. |
+| `organization_id` | `string` | No | An [Organization](/reference/organization) identifier. Optional parameter to scope the connection to a specific organization. Required when `connection_owner` is `organization`. |
+| `connection_owner` | `user \| organization` | No | Whose connection to create or rotate. `user` (the default) addresses the connection owned by `user_id`. `organization` addresses the connection shared by every member of `organization_id`; `user_id` then identifies the member performing the request and must be an active member of the organization. |
+| `secret` | `string` | Yes | The API key secret to store for this integration. |
+| `connection_intent` | `reauthorize` | No | Send `reauthorize` with `connected_account_id` to reauthorize one exact connection. Omit it to use the compatibility connection; creating another connection lives on the POST route. |
+| `connected_account_id` | `string` | No | The exact connected account to reauthorize. Required with `connection_intent: reauthorize`; it may also be sent on its own to reauthorize that connection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the connected account object. |
+| `id` | `string \| null` | No | The unique identifier of the connected account. |
+| `connection_role` | `string \| null` | No | Whether this row is the compatibility connection visible to undeclared clients or a standard peer for plural-aware clients. The role does not indicate preference or creation order. |
+| `account_identifier` | `string \| null \| null` | No | A best-effort identifier for the provider account this connection points at. It is correlation metadata, not the connection identifier or a selector. |
+| `account_display_name` | `string \| null \| null` | No | A mutable, non-unique display name for the provider account connection. |
+| `user_id` | `string \| null \| null` | No | The [User](/reference/authkit/user) identifier associated with this connection. |
+| `organization_id` | `string \| null \| null` | No | The [Organization](/reference/organization) identifier associated with this connection, or `null` if not scoped to an organization. |
+| `scopes` | `string[] \| null` | No | The OAuth scopes granted for this connection. |
+| `auth_method` | `string \| null` | No | The authentication method used for this connection (`oauth`, `api_key`, or `client_credentials`). Defaults to `oauth` if absent. |
+| `api_key_last_4` | `string \| null \| null` | No | The last four characters of the API key, or `null` for OAuth connections. |
+| `client_id` | `string \| null \| null` | No | The client ID supplied for this connection. Only present when `auth_method` is `client_credentials`. |
+| `client_secret_last_4` | `string \| null \| null` | No | The last four characters of the client secret supplied for this connection, or `null` when it can't be read. Only present when `auth_method` is `client_credentials`. |
+| `config` | `Record<string, string> \| null` | No | The connection-level configuration values stored for this connection — the fields the provider declares at `installation` scope, excluding secret and undeclared fields. Returned for every authentication method; empty when no stored values can be disclosed. |
+| `state` | `string \| null` | No | The state of the connected account: - `connected`: The connection is active and tokens are valid. - `needs_reauthorization`: The user needs to reauthorize the connection, typically because required scopes have changed. `state_reason` explains why when WorkOS invalidated the connection itself. - `disconnected`: The connection has been disconnected. |
+| `established_by_user_id` | `string \| null \| null` | No | The [User](/reference/authkit/user) whose authorization established this connection. `null` when the connection is developer-managed or its establisher is unknown, and when the establishing member lost access to the organization — in which case `state_reason` is `establishing_member_membership_ended`. |
+| `state_reason` | `string \| null \| null` | No | Why WorkOS put the connection in its current `state`, or `null` when there is no WorkOS-recorded reason: - `establishing_member_membership_ended`: The member who established this organization-owned connection is no longer an active member of the organization, so its credentials were cleared. An organization admin must provide new credentials. Additional values may be added; treat an unrecognized value as an unknown reason. |
+| `created_at` | `string \| null` | No | The timestamp when the connection was created. |
+| `updated_at` | `string \| null` | No | The timestamp when the connection was last updated. |
+| `warnings` | `object[] \| null` | No | Non-blocking warnings about an explicitly supplied label. Only writes return it, and only when another connection already uses the label; reads omit it. |
+
+<AccordionGroup>
+<Accordion title="warnings full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## authorize.create
+
+`dataIntegrations.authorize.create`
+
+Get authorization URL.
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.dataIntegrations.authorize.create({ slug: 'github', user_id: 'user_01EHZNVPK3SFK441A1RGBFSHRT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | The slug identifier of the provider (e.g., `github`, `slack`, `notion`). |
+| `account_display_name` | `string \| null` | No | A mutable, non-unique label. Omit to preserve an existing label; null clears it. Labels are never account identifiers. |
+| `user_id` | `string` | Yes | The ID of the user to authorize. When `connection_owner` is `organization`, this is the user authorizing on behalf of the organization; they must be an active member of the organization and do not become the owner of the resulting connected account. |
+| `organization_id` | `string` | No | An organization ID to scope the authorization to a specific organization. Required when `connection_owner` is `organization`. |
+| `connection_owner` | `user \| organization` | No | Who will own the connected account. `user` (the default) connects the user's own account. `organization` connects the organization's shared account and requires `organization_id`. |
+| `return_to` | `string` | No | The URL to redirect the user to after authorization. Required with `code_challenge`, and must then exactly match a redirect URI registered on one of the environment's applications. Loopback URLs match on any port; wildcard redirect URIs are not honored, and a `return_to` with a query string or fragment never matches. |
+| `code_challenge` | `string` | No | A PKCE-style code challenge: the base64url-encoded SHA-256 of a `code_verifier` your app keeps. When set, the connection isn't saved when the user finishes authorizing. Instead, the user is redirected to `return_to` with a `connect_code` and `state`, and your app must call [Finish connection](/reference/pipes/connected-account/finish-connection) with the `connect_code` and `code_verifier` within 90 seconds to save it. |
+| `code_challenge_method` | `S256` | No | The method used to derive `code_challenge`. Only `S256` is supported, and it is the default. Requires `code_challenge`. |
+| `config` | `Record<string, string>` | No | Connect-time config values for the provider-declared `installation`-scope fields (e.g. a Zendesk `subdomain`), keyed by the config field. Only fields the provider declares may be supplied, and required fields must be provided unless already pinned on the integration. |
+| `connection_intent` | `add \| reauthorize` | No | Which connection the request targets. Omit it to use the compatibility connection. Send `add` to create another connection: the first connection for an owner shape fills the compatibility slot, and later connections are standard. Send `reauthorize` with `connected_account_id` to reauthorize one exact connection. |
+| `connected_account_id` | `string` | No | The exact connected account to reauthorize. Required with `connection_intent: reauthorize` and not accepted otherwise. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | The OAuth authorization URL to redirect the user to. |
+| `state` | `string \| null` | No | Identifies this authorization. WorkOS adds it to `return_to` alongside `connect_code` or `error`. Store it in the user's session with the `code_verifier` and compare it when the user returns. |
+| `completion` | `string \| null` | No | `finish_required` when the request included `code_challenge`: the connection will be held until your app finishes it. Omitted otherwise. If you sent `code_challenge` and this is missing, don't redirect the user. |
+
+
+
+---
+
+## clientCredentials.create
+
+`dataIntegrations.clientCredentials.create`
+
+Create another client credentials connected account.
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.dataIntegrations.clientCredentials.create({
+	slug: 'salesforce',
+	user_id: 'user_01EHZNVPK3SFK441A1RGBFSHRT',
+	client_id: '3MVG9...',
+	client_secret: 'shhh-secret',
+	connection_intent: 'add',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | The identifier of the integration. |
+| `idempotencyKey` | `string` | No | Makes retries of this explicit add return the connection the first attempt created instead of creating another. Reuse the same key for every retry of one request. A matching retry within 24 hours returns the existing connection; reusing the key for a different owner, integration, or authentication method, or after 24 hours while that connection exists, returns 409 `idempotency_key_conflict`. If that connection was deleted, the key creates a new one. Requests without a key are not retry-safe. |
+| `account_display_name` | `string \| null` | No | A mutable, non-unique label. Omit to preserve an existing label; null clears it. Labels are never account identifiers. |
+| `account_identifier` | `string \| null` | No | A developer-attested provider account identifier, never inferred from a label or credential. Omit to preserve an existing identifier; null clears it. |
+| `user_id` | `string` | Yes | A [User](/reference/authkit/user) identifier. |
+| `organization_id` | `string` | No | An [Organization](/reference/organization) identifier. Optional parameter to scope the connection to a specific organization. Required when `connection_owner` is `organization`. |
+| `connection_owner` | `user \| organization` | No | Whose connection to create or rotate. `user` (the default) addresses the connection owned by `user_id`. `organization` addresses the connection shared by every member of `organization_id`; `user_id` then identifies the member performing the request and must be an active member of the organization. |
+| `client_id` | `string` | Yes | The OAuth client ID to store for this integration. |
+| `client_secret` | `string` | Yes | The OAuth client secret to store for this integration. |
+| `config` | `Record<string, string>` | No | Provider-specific configuration values collected for this installation, keyed by the provider's config field descriptors. |
+| `connection_intent` | `add` | Yes | Must be `add`: this endpoint only creates another connection. The first connection for an owner shape fills the compatibility slot; later connections are standard. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the connected account object. |
+| `id` | `string \| null` | No | The unique identifier of the connected account. |
+| `connection_role` | `string \| null` | No | Whether this row is the compatibility connection visible to undeclared clients or a standard peer for plural-aware clients. The role does not indicate preference or creation order. |
+| `account_identifier` | `string \| null \| null` | No | A best-effort identifier for the provider account this connection points at. It is correlation metadata, not the connection identifier or a selector. |
+| `account_display_name` | `string \| null \| null` | No | A mutable, non-unique display name for the provider account connection. |
+| `user_id` | `string \| null \| null` | No | The [User](/reference/authkit/user) identifier associated with this connection. |
+| `organization_id` | `string \| null \| null` | No | The [Organization](/reference/organization) identifier associated with this connection, or `null` if not scoped to an organization. |
+| `scopes` | `string[] \| null` | No | The OAuth scopes granted for this connection. |
+| `auth_method` | `string \| null` | No | The authentication method used for this connection (`oauth`, `api_key`, or `client_credentials`). Defaults to `oauth` if absent. |
+| `api_key_last_4` | `string \| null \| null` | No | The last four characters of the API key, or `null` for OAuth connections. |
+| `client_id` | `string \| null \| null` | No | The client ID supplied for this connection. Only present when `auth_method` is `client_credentials`. |
+| `client_secret_last_4` | `string \| null \| null` | No | The last four characters of the client secret supplied for this connection, or `null` when it can't be read. Only present when `auth_method` is `client_credentials`. |
+| `config` | `Record<string, string> \| null` | No | The connection-level configuration values stored for this connection — the fields the provider declares at `installation` scope, excluding secret and undeclared fields. Returned for every authentication method; empty when no stored values can be disclosed. |
+| `state` | `string \| null` | No | The state of the connected account: - `connected`: The connection is active and tokens are valid. - `needs_reauthorization`: The user needs to reauthorize the connection, typically because required scopes have changed. `state_reason` explains why when WorkOS invalidated the connection itself. - `disconnected`: The connection has been disconnected. |
+| `established_by_user_id` | `string \| null \| null` | No | The [User](/reference/authkit/user) whose authorization established this connection. `null` when the connection is developer-managed or its establisher is unknown, and when the establishing member lost access to the organization — in which case `state_reason` is `establishing_member_membership_ended`. |
+| `state_reason` | `string \| null \| null` | No | Why WorkOS put the connection in its current `state`, or `null` when there is no WorkOS-recorded reason: - `establishing_member_membership_ended`: The member who established this organization-owned connection is no longer an active member of the organization, so its credentials were cleared. An organization admin must provide new credentials. Additional values may be added; treat an unrecognized value as an unknown reason. |
+| `created_at` | `string \| null` | No | The timestamp when the connection was created. |
+| `updated_at` | `string \| null` | No | The timestamp when the connection was last updated. |
+| `warnings` | `object[] \| null` | No | Non-blocking warnings about an explicitly supplied label. Only writes return it, and only when another connection already uses the label; reads omit it. |
+
+<AccordionGroup>
+<Accordion title="warnings full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## clientCredentials.replace
+
+`dataIntegrations.clientCredentials.replace`
+
+Upsert client credentials for a connected account.
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.dataIntegrations.clientCredentials.replace({
+	slug: 'salesforce',
+	user_id: 'user_01EHZNVPK3SFK441A1RGBFSHRT',
+	client_id: '3MVG9...',
+	client_secret: 'shhh-secret',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | The identifier of the integration. |
+| `account_display_name` | `string \| null` | No | A mutable, non-unique label. Omit to preserve an existing label; null clears it. Labels are never account identifiers. |
+| `account_identifier` | `string \| null` | No | A developer-attested provider account identifier, never inferred from a label or credential. Omit to preserve an existing identifier; null clears it. |
+| `user_id` | `string` | Yes | A [User](/reference/authkit/user) identifier. |
+| `organization_id` | `string` | No | An [Organization](/reference/organization) identifier. Optional parameter to scope the connection to a specific organization. Required when `connection_owner` is `organization`. |
+| `connection_owner` | `user \| organization` | No | Whose connection to create or rotate. `user` (the default) addresses the connection owned by `user_id`. `organization` addresses the connection shared by every member of `organization_id`; `user_id` then identifies the member performing the request and must be an active member of the organization. |
+| `client_id` | `string` | Yes | The OAuth client ID to store for this integration. |
+| `client_secret` | `string` | Yes | The OAuth client secret to store for this integration. |
+| `config` | `Record<string, string>` | No | Provider-specific configuration values collected for this installation, keyed by the provider's config field descriptors. |
+| `connection_intent` | `reauthorize` | No | Send `reauthorize` with `connected_account_id` to reauthorize one exact connection. Omit it to use the compatibility connection; creating another connection lives on the POST route. |
+| `connected_account_id` | `string` | No | The exact connected account to reauthorize. Required with `connection_intent: reauthorize`; it may also be sent on its own to reauthorize that connection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the connected account object. |
+| `id` | `string \| null` | No | The unique identifier of the connected account. |
+| `connection_role` | `string \| null` | No | Whether this row is the compatibility connection visible to undeclared clients or a standard peer for plural-aware clients. The role does not indicate preference or creation order. |
+| `account_identifier` | `string \| null \| null` | No | A best-effort identifier for the provider account this connection points at. It is correlation metadata, not the connection identifier or a selector. |
+| `account_display_name` | `string \| null \| null` | No | A mutable, non-unique display name for the provider account connection. |
+| `user_id` | `string \| null \| null` | No | The [User](/reference/authkit/user) identifier associated with this connection. |
+| `organization_id` | `string \| null \| null` | No | The [Organization](/reference/organization) identifier associated with this connection, or `null` if not scoped to an organization. |
+| `scopes` | `string[] \| null` | No | The OAuth scopes granted for this connection. |
+| `auth_method` | `string \| null` | No | The authentication method used for this connection (`oauth`, `api_key`, or `client_credentials`). Defaults to `oauth` if absent. |
+| `api_key_last_4` | `string \| null \| null` | No | The last four characters of the API key, or `null` for OAuth connections. |
+| `client_id` | `string \| null \| null` | No | The client ID supplied for this connection. Only present when `auth_method` is `client_credentials`. |
+| `client_secret_last_4` | `string \| null \| null` | No | The last four characters of the client secret supplied for this connection, or `null` when it can't be read. Only present when `auth_method` is `client_credentials`. |
+| `config` | `Record<string, string> \| null` | No | The connection-level configuration values stored for this connection — the fields the provider declares at `installation` scope, excluding secret and undeclared fields. Returned for every authentication method; empty when no stored values can be disclosed. |
+| `state` | `string \| null` | No | The state of the connected account: - `connected`: The connection is active and tokens are valid. - `needs_reauthorization`: The user needs to reauthorize the connection, typically because required scopes have changed. `state_reason` explains why when WorkOS invalidated the connection itself. - `disconnected`: The connection has been disconnected. |
+| `established_by_user_id` | `string \| null \| null` | No | The [User](/reference/authkit/user) whose authorization established this connection. `null` when the connection is developer-managed or its establisher is unknown, and when the establishing member lost access to the organization — in which case `state_reason` is `establishing_member_membership_ended`. |
+| `state_reason` | `string \| null \| null` | No | Why WorkOS put the connection in its current `state`, or `null` when there is no WorkOS-recorded reason: - `establishing_member_membership_ended`: The member who established this organization-owned connection is no longer an active member of the organization, so its credentials were cleared. An organization admin must provide new credentials. Additional values may be added; treat an unrecognized value as an unknown reason. |
+| `created_at` | `string \| null` | No | The timestamp when the connection was created. |
+| `updated_at` | `string \| null` | No | The timestamp when the connection was last updated. |
+| `warnings` | `object[] \| null` | No | Non-blocking warnings about an explicitly supplied label. Only writes return it, and only when another connection already uses the label; reads omit it. |
+
+<AccordionGroup>
+<Accordion title="warnings full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`dataIntegrations.create`
+
+Create a data integration.
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.dataIntegrations.create({ provider: 'github' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `string` | Yes | The provider to create a Data Integration for. For a built-in provider use its slug (e.g. `github`, `slack`). For a custom provider, this is the new provider slug and `custom_provider` must be supplied. A custom provider slug cannot shadow an existing global provider slug. |
+| `ownership` | `user \| organization` | No | Who owns the Data Integration. `user` (the default) creates the integration users connect their own accounts to; `organization` creates the root organizations connect to. Ownership is fixed at creation, and one integration of each ownership may exist per provider. Independent of `credentials.type`. |
+| `description` | `string \| null` | No | An optional description of the Data Integration. |
+| `enabled` | `boolean` | No | Whether the Data Integration is enabled. Defaults to `false`. |
+| `scopes` | `string[] \| null` | No | The OAuth scopes to request for the Data Integration. Defaults to the provider's configured scopes when omitted. |
+| `auth_methods` | `(oauth \| api_key \| client_credentials)[]` | No | How accounts authenticate with the provider. Defaults to `["oauth"]`. Use `["api_key"]` to declare an API key integration; `credentials` is then not required and keys are supplied per-tenant (optionally via `api_key` on this request). Use `["client_credentials"]` to declare a client-credentials integration; `credentials` is likewise not required and client credentials are supplied per-tenant. |
+| `config` | `Record<string, string>` | No | Provider-specific config values (e.g. a Snowflake `account`), keyed by the config field. Only fields the built-in provider declares are accepted. |
+| `credentials` | `object` | No | — |
+| `api_key` | `object` | No | — |
+| `custom_provider` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="credentials full type">
+
+```text
+{
+  type: custom | organization,
+  client_id?: string,
+  client_secret?: string
+}
+```
+</Accordion>
+
+<Accordion title="api_key full type">
+
+```text
+{
+  secret: string,
+  user_id: string,
+  organization_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="custom_provider full type">
+
+```text
+{
+  name: string,
+  authorization_url?: string,
+  token_url?: string,
+  refresh_token_url?: string | null,
+  pkce_enabled?: boolean,
+  request_scope_separator?: string,
+  scopes_required?: boolean,
+  client_secret_required?: boolean,
+  additional_authorization_parameters?: Record<string, string>,
+  token_body_content_type?: string,
+  authenticate_via?: request_body | basic_auth_header | none
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the Data Integration object. |
+| `id` | `string \| null` | No | Unique identifier of the Data Integration. |
+| `slug` | `string \| null` | No | The provider slug for this Data Integration. |
+| `integration_type` | `string \| null` | No | The integration type derived from the provider. |
+| `ownership` | `string \| null` | No | Who owns the Data Integration: `user` when users connect their own accounts, `organization` when organizations connect. Fixed at creation. |
+| `description` | `string \| null \| null` | No | An optional description of the Data Integration. |
+| `enabled` | `boolean \| null` | No | Whether the Data Integration is enabled. |
+| `state` | `string \| null` | No | The state of the Data Integration. |
+| `scopes` | `string[] \| null \| null` | No | The OAuth scopes configured for the Data Integration. `null` when the provider's configured scopes are used. |
+| `redirect_uri` | `string \| null` | No | The OAuth redirect URI to register with the provider when configuring the custom application. Empty for `api_key` and `client_credentials` integrations, which run no authorization redirect. |
+| `auth_methods` | `string[] \| null` | No | How accounts authenticate with the provider for this Data Integration. |
+| `credentials` | `object \| null` | No | The integration-level OAuth app credentials. `null` for `api_key` and `client_credentials` integrations, which hold no integration-level credentials (secrets are installed per-tenant). |
+| `installation` | `object \| null` | No | The tenant installation created when an API key was supplied at creation time; `null` otherwise. Not populated on list/get responses. |
+| `config` | `Record<string, string> \| null` | No | Provider-specific config values set on the Data Integration (e.g. a Snowflake `account`), keyed by config field. Only fields the provider declares are accepted. |
+| `custom_provider` | `object \| null` | No | The OAuth definition when this is a custom provider; `null` for built-in providers. |
+| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
+| `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
+
+<AccordionGroup>
+<Accordion title="credentials full type">
+
+```text
+{
+  type?: string | null,
+  client_id?: string | null | null,
+  redacted_client_secret?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="installation full type">
+
+```text
+{
+  id?: string | null,
+  connection_role?: string | null,
+  account_identifier?: string | null | null,
+  account_display_name?: string | null | null,
+  user_id?: string | null | null,
+  organization_id?: string | null | null,
+  api_key_last_4?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="custom_provider full type">
+
+```text
+{
+  name?: string | null,
+  authorization_url?: string | null | null,
+  token_url?: string | null | null,
+  refresh_token_url?: string | null | null,
+  pkce_enabled?: boolean | null,
+  request_scope_separator?: string | null,
+  scopes_required?: boolean | null,
+  client_secret_required?: boolean | null,
+  additional_authorization_parameters?: Record<string, string> | null,
+  token_body_content_type?: string | null,
+  authenticate_via?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## credentials.create
+
+`dataIntegrations.credentials.create`
+
+Vend credentials for a connected account.
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.dataIntegrations.credentials.create({ slug: 'github', user_id: 'user_01EHZNVPK3SFK441A1RGBFSHRT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | The identifier of the integration. |
+| `user_id` | `string` | Yes | A [User](/reference/authkit/user) identifier. When `connection_owner` is `organization`, this is the user the credentials are vended on behalf of; they must be an active member of the organization. |
+| `organization_id` | `string` | No | An [Organization](/reference/organization) identifier. Optional parameter to scope the connection to a specific organization. Required when `connection_owner` is `organization`. |
+| `connected_account_id` | `string` | No | A [connected account](/reference/pipes/connected-account) identifier. Use this to select a specific connection when the user has several for this provider. |
+| `connection_owner` | `user \| organization` | No | Which connection to vend from. `user` (the default) vends the user's own connection and requires `user_id`. `organization` vends the organization's shared connection and requires `organization_id`. |
+| `supports_multiple_connections` | `boolean` | No | Set to `true` to use the plural connection contract. If no `connected_account_id` is supplied and several connections match, the request returns `account_selection_required`. When omitted or `false`, only the compatibility connection is considered. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  active?: boolean | null,
+  credential?: {
+    object?: string | null,
+    auth_method?: string | null,
+    value?: string | null,
+    expires_at?: string | null | null,
+    scopes?: string[] | null,
+    missing_scopes?: string[] | null,
+    metadata?: Record<string, any> | null,
+    config?: Record<string, string> | null
+  } | {
+    object?: string | null,
+    auth_method?: string | null,
+    value?: string | null,
+    config?: Record<string, string> | null
+  } | {
+    object?: string | null,
+    auth_method?: string | null,
+    value?: string | null,
+    expires_at?: string | null | null,
+    scopes?: string[] | null,
+    missing_scopes?: string[] | null,
+    metadata?: Record<string, any> | null,
+    config?: Record<string, string> | null
+  } | null
+} | {
+  active?: boolean | null,
+  error?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`dataIntegrations.delete`
+
+Delete a data integration.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.workos.api.dataIntegrations.delete({ slug: 'github' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | The slug identifier of the data integration. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | WorkOS accepted the call; it answered with no body. |
+
+
+
+---
+
+## finish.create
+
+`dataIntegrations.finish.create`
+
+Finish connection (POST /data-integrations/finish).
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.dataIntegrations.finish.create({ connect_code: 'ccccccccccccccccccccccccccccccccccccccccccc', code_verifier: 'vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connect_code` | `string` | Yes | The `connect_code` WorkOS added to `return_to` when the user finished authorizing. It can be used once and expires 90 seconds after the redirect. |
+| `code_verifier` | `string` | Yes | The code verifier `code_challenge` was derived from: 43 to 128 characters from `A-Z`, `a-z`, `0-9`, `-`, `.`, `_` and `~`. A wrong verifier uses up the `connect_code`, and the user has to connect again. |
+| `state` | `string` | No | The `state` WorkOS added to `return_to` alongside `connect_code`. Optional; it is only used to correlate the request in logs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connected_account` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="connected_account full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  connection_role?: string | null,
+  account_identifier?: string | null | null,
+  account_display_name?: string | null | null,
+  user_id?: string | null | null,
+  organization_id?: string | null | null,
+  scopes?: string[] | null,
+  auth_method?: string | null,
+  api_key_last_4?: string | null | null,
+  client_id?: string | null | null,
+  client_secret_last_4?: string | null | null,
+  config?: Record<string, string> | null,
+  state?: string | null,
+  established_by_user_id?: string | null | null,
+  state_reason?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  warnings?: {
+    code?: string | null,
+    message?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`dataIntegrations.get`
+
+Get a data integration.
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.dataIntegrations.get({ slug: 'github' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | The slug identifier of the data integration. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the Data Integration object. |
+| `id` | `string \| null` | No | Unique identifier of the Data Integration. |
+| `slug` | `string \| null` | No | The provider slug for this Data Integration. |
+| `integration_type` | `string \| null` | No | The integration type derived from the provider. |
+| `ownership` | `string \| null` | No | Who owns the Data Integration: `user` when users connect their own accounts, `organization` when organizations connect. Fixed at creation. |
+| `description` | `string \| null \| null` | No | An optional description of the Data Integration. |
+| `enabled` | `boolean \| null` | No | Whether the Data Integration is enabled. |
+| `state` | `string \| null` | No | The state of the Data Integration. |
+| `scopes` | `string[] \| null \| null` | No | The OAuth scopes configured for the Data Integration. `null` when the provider's configured scopes are used. |
+| `redirect_uri` | `string \| null` | No | The OAuth redirect URI to register with the provider when configuring the custom application. Empty for `api_key` and `client_credentials` integrations, which run no authorization redirect. |
+| `auth_methods` | `string[] \| null` | No | How accounts authenticate with the provider for this Data Integration. |
+| `credentials` | `object \| null` | No | The integration-level OAuth app credentials. `null` for `api_key` and `client_credentials` integrations, which hold no integration-level credentials (secrets are installed per-tenant). |
+| `installation` | `object \| null` | No | The tenant installation created when an API key was supplied at creation time; `null` otherwise. Not populated on list/get responses. |
+| `config` | `Record<string, string> \| null` | No | Provider-specific config values set on the Data Integration (e.g. a Snowflake `account`), keyed by config field. Only fields the provider declares are accepted. |
+| `custom_provider` | `object \| null` | No | The OAuth definition when this is a custom provider; `null` for built-in providers. |
+| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
+| `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
+
+<AccordionGroup>
+<Accordion title="credentials full type">
+
+```text
+{
+  type?: string | null,
+  client_id?: string | null | null,
+  redacted_client_secret?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="installation full type">
+
+```text
+{
+  id?: string | null,
+  connection_role?: string | null,
+  account_identifier?: string | null | null,
+  account_display_name?: string | null | null,
+  user_id?: string | null | null,
+  organization_id?: string | null | null,
+  api_key_last_4?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="custom_provider full type">
+
+```text
+{
+  name?: string | null,
+  authorization_url?: string | null | null,
+  token_url?: string | null | null,
+  refresh_token_url?: string | null | null,
+  pkce_enabled?: boolean | null,
+  request_scope_separator?: string | null,
+  scopes_required?: boolean | null,
+  client_secret_required?: boolean | null,
+  additional_authorization_parameters?: Record<string, string> | null,
+  token_body_content_type?: string | null,
+  authenticate_via?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`dataIntegrations.list`
+
+List data integrations.
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.dataIntegrations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `before` | `string` | No | An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `before="obj_123"` to fetch a new batch of objects before `"obj_123"`. |
+| `after` | `string` | No | An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `after="obj_123"` to fetch a new batch of objects after `"obj_123"`. |
+| `limit` | `number` | No | Upper limit on the number of objects to return, between `1` and `100`. |
+| `order` | `normal \| desc \| asc` | No | — |
+| `ownership` | `user \| organization` | No | Only return Data Integrations with this ownership: `user` for the integrations users connect their own accounts to, or `organization` for the roots organizations connect to. Omit to return both. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Indicates this is a list response. |
+| `data` | `object[] \| null` | No | The list of records for the current page. |
+| `list_metadata` | `object \| null` | No | Pagination cursors for navigating between pages of results. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  slug?: string | null,
+  integration_type?: string | null,
+  ownership?: string | null,
+  description?: string | null | null,
+  enabled?: boolean | null,
+  state?: string | null,
+  scopes?: string[] | null | null,
+  redirect_uri?: string | null,
+  auth_methods?: string[] | null,
+  credentials?: {
+    type?: string | null,
+    client_id?: string | null | null,
+    redacted_client_secret?: string | null | null
+  } | null | null,
+  installation?: {
+    id?: string | null,
+    connection_role?: string | null,
+    account_identifier?: string | null | null,
+    account_display_name?: string | null | null,
+    user_id?: string | null | null,
+    organization_id?: string | null | null,
+    api_key_last_4?: string | null | null
+  } | null | null,
+  config?: Record<string, string> | null,
+  custom_provider?: {
+    name?: string | null,
+    authorization_url?: string | null | null,
+    token_url?: string | null | null,
+    refresh_token_url?: string | null | null,
+    pkce_enabled?: boolean | null,
+    request_scope_separator?: string | null,
+    scopes_required?: boolean | null,
+    client_secret_required?: boolean | null,
+    additional_authorization_parameters?: Record<string, string> | null,
+    token_body_content_type?: string | null,
+    authenticate_via?: string | null
+  } | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="list_metadata full type">
+
+```text
+{
+  before?: string | null | null,
+  after?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## organization.delete
+
+`dataIntegrations.organization.delete`
+
+Delete an organization-owned data integration.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.workos.api.dataIntegrations.organization.delete({ slug: 'github' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | The slug identifier of the data integration. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | WorkOS accepted the call; it answered with no body. |
+
+
+
+---
+
+## organization.get
+
+`dataIntegrations.organization.get`
+
+Get an organization-owned data integration.
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.dataIntegrations.organization.get({ slug: 'github' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | The slug identifier of the data integration. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the Data Integration object. |
+| `id` | `string \| null` | No | Unique identifier of the Data Integration. |
+| `slug` | `string \| null` | No | The provider slug for this Data Integration. |
+| `integration_type` | `string \| null` | No | The integration type derived from the provider. |
+| `ownership` | `string \| null` | No | Who owns the Data Integration: `user` when users connect their own accounts, `organization` when organizations connect. Fixed at creation. |
+| `description` | `string \| null \| null` | No | An optional description of the Data Integration. |
+| `enabled` | `boolean \| null` | No | Whether the Data Integration is enabled. |
+| `state` | `string \| null` | No | The state of the Data Integration. |
+| `scopes` | `string[] \| null \| null` | No | The OAuth scopes configured for the Data Integration. `null` when the provider's configured scopes are used. |
+| `redirect_uri` | `string \| null` | No | The OAuth redirect URI to register with the provider when configuring the custom application. Empty for `api_key` and `client_credentials` integrations, which run no authorization redirect. |
+| `auth_methods` | `string[] \| null` | No | How accounts authenticate with the provider for this Data Integration. |
+| `credentials` | `object \| null` | No | The integration-level OAuth app credentials. `null` for `api_key` and `client_credentials` integrations, which hold no integration-level credentials (secrets are installed per-tenant). |
+| `installation` | `object \| null` | No | The tenant installation created when an API key was supplied at creation time; `null` otherwise. Not populated on list/get responses. |
+| `config` | `Record<string, string> \| null` | No | Provider-specific config values set on the Data Integration (e.g. a Snowflake `account`), keyed by config field. Only fields the provider declares are accepted. |
+| `custom_provider` | `object \| null` | No | The OAuth definition when this is a custom provider; `null` for built-in providers. |
+| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
+| `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
+
+<AccordionGroup>
+<Accordion title="credentials full type">
+
+```text
+{
+  type?: string | null,
+  client_id?: string | null | null,
+  redacted_client_secret?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="installation full type">
+
+```text
+{
+  id?: string | null,
+  connection_role?: string | null,
+  account_identifier?: string | null | null,
+  account_display_name?: string | null | null,
+  user_id?: string | null | null,
+  organization_id?: string | null | null,
+  api_key_last_4?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="custom_provider full type">
+
+```text
+{
+  name?: string | null,
+  authorization_url?: string | null | null,
+  token_url?: string | null | null,
+  refresh_token_url?: string | null | null,
+  pkce_enabled?: boolean | null,
+  request_scope_separator?: string | null,
+  scopes_required?: boolean | null,
+  client_secret_required?: boolean | null,
+  additional_authorization_parameters?: Record<string, string> | null,
+  token_body_content_type?: string | null,
+  authenticate_via?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## organization.replace
+
+`dataIntegrations.organization.replace`
+
+Update an organization-owned data integration.
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.dataIntegrations.organization.replace({ slug: 'github' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | The slug identifier of the data integration. |
+| `description` | `string \| null` | No | An optional description of the Data Integration. |
+| `enabled` | `boolean` | No | Whether the Data Integration is enabled. |
+| `scopes` | `string[] \| null` | No | The OAuth scopes to request for the Data Integration. Pass `null` to reset to the provider's configured scopes. |
+| `credentials` | `object` | No | — |
+| `api_key` | `object` | No | — |
+| `custom_provider` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="credentials full type">
+
+```text
+{
+  type: custom | organization,
+  client_id?: string,
+  client_secret?: string
+}
+```
+</Accordion>
+
+<Accordion title="api_key full type">
+
+```text
+{
+  secret: string,
+  user_id: string,
+  organization_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="custom_provider full type">
+
+```text
+{
+  name?: string,
+  authorization_url?: string,
+  token_url?: string,
+  refresh_token_url?: string | null,
+  pkce_enabled?: boolean,
+  request_scope_separator?: string,
+  scopes_required?: boolean,
+  client_secret_required?: boolean,
+  additional_authorization_parameters?: Record<string, string>,
+  token_body_content_type?: string,
+  authenticate_via?: request_body | basic_auth_header | none
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the Data Integration object. |
+| `id` | `string \| null` | No | Unique identifier of the Data Integration. |
+| `slug` | `string \| null` | No | The provider slug for this Data Integration. |
+| `integration_type` | `string \| null` | No | The integration type derived from the provider. |
+| `ownership` | `string \| null` | No | Who owns the Data Integration: `user` when users connect their own accounts, `organization` when organizations connect. Fixed at creation. |
+| `description` | `string \| null \| null` | No | An optional description of the Data Integration. |
+| `enabled` | `boolean \| null` | No | Whether the Data Integration is enabled. |
+| `state` | `string \| null` | No | The state of the Data Integration. |
+| `scopes` | `string[] \| null \| null` | No | The OAuth scopes configured for the Data Integration. `null` when the provider's configured scopes are used. |
+| `redirect_uri` | `string \| null` | No | The OAuth redirect URI to register with the provider when configuring the custom application. Empty for `api_key` and `client_credentials` integrations, which run no authorization redirect. |
+| `auth_methods` | `string[] \| null` | No | How accounts authenticate with the provider for this Data Integration. |
+| `credentials` | `object \| null` | No | The integration-level OAuth app credentials. `null` for `api_key` and `client_credentials` integrations, which hold no integration-level credentials (secrets are installed per-tenant). |
+| `installation` | `object \| null` | No | The tenant installation created when an API key was supplied at creation time; `null` otherwise. Not populated on list/get responses. |
+| `config` | `Record<string, string> \| null` | No | Provider-specific config values set on the Data Integration (e.g. a Snowflake `account`), keyed by config field. Only fields the provider declares are accepted. |
+| `custom_provider` | `object \| null` | No | The OAuth definition when this is a custom provider; `null` for built-in providers. |
+| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
+| `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
+
+<AccordionGroup>
+<Accordion title="credentials full type">
+
+```text
+{
+  type?: string | null,
+  client_id?: string | null | null,
+  redacted_client_secret?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="installation full type">
+
+```text
+{
+  id?: string | null,
+  connection_role?: string | null,
+  account_identifier?: string | null | null,
+  account_display_name?: string | null | null,
+  user_id?: string | null | null,
+  organization_id?: string | null | null,
+  api_key_last_4?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="custom_provider full type">
+
+```text
+{
+  name?: string | null,
+  authorization_url?: string | null | null,
+  token_url?: string | null | null,
+  refresh_token_url?: string | null | null,
+  pkce_enabled?: boolean | null,
+  request_scope_separator?: string | null,
+  scopes_required?: boolean | null,
+  client_secret_required?: boolean | null,
+  additional_authorization_parameters?: Record<string, string> | null,
+  token_body_content_type?: string | null,
+  authenticate_via?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`dataIntegrations.replace`
+
+Update a data integration.
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.dataIntegrations.replace({ slug: 'github' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | The slug identifier of the data integration. |
+| `description` | `string \| null` | No | An optional description of the Data Integration. |
+| `enabled` | `boolean` | No | Whether the Data Integration is enabled. |
+| `scopes` | `string[] \| null` | No | The OAuth scopes to request for the Data Integration. Pass `null` to reset to the provider's configured scopes. |
+| `credentials` | `object` | No | — |
+| `api_key` | `object` | No | — |
+| `custom_provider` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="credentials full type">
+
+```text
+{
+  type: custom | organization,
+  client_id?: string,
+  client_secret?: string
+}
+```
+</Accordion>
+
+<Accordion title="api_key full type">
+
+```text
+{
+  secret: string,
+  user_id: string,
+  organization_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="custom_provider full type">
+
+```text
+{
+  name?: string,
+  authorization_url?: string,
+  token_url?: string,
+  refresh_token_url?: string | null,
+  pkce_enabled?: boolean,
+  request_scope_separator?: string,
+  scopes_required?: boolean,
+  client_secret_required?: boolean,
+  additional_authorization_parameters?: Record<string, string>,
+  token_body_content_type?: string,
+  authenticate_via?: request_body | basic_auth_header | none
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the Data Integration object. |
+| `id` | `string \| null` | No | Unique identifier of the Data Integration. |
+| `slug` | `string \| null` | No | The provider slug for this Data Integration. |
+| `integration_type` | `string \| null` | No | The integration type derived from the provider. |
+| `ownership` | `string \| null` | No | Who owns the Data Integration: `user` when users connect their own accounts, `organization` when organizations connect. Fixed at creation. |
+| `description` | `string \| null \| null` | No | An optional description of the Data Integration. |
+| `enabled` | `boolean \| null` | No | Whether the Data Integration is enabled. |
+| `state` | `string \| null` | No | The state of the Data Integration. |
+| `scopes` | `string[] \| null \| null` | No | The OAuth scopes configured for the Data Integration. `null` when the provider's configured scopes are used. |
+| `redirect_uri` | `string \| null` | No | The OAuth redirect URI to register with the provider when configuring the custom application. Empty for `api_key` and `client_credentials` integrations, which run no authorization redirect. |
+| `auth_methods` | `string[] \| null` | No | How accounts authenticate with the provider for this Data Integration. |
+| `credentials` | `object \| null` | No | The integration-level OAuth app credentials. `null` for `api_key` and `client_credentials` integrations, which hold no integration-level credentials (secrets are installed per-tenant). |
+| `installation` | `object \| null` | No | The tenant installation created when an API key was supplied at creation time; `null` otherwise. Not populated on list/get responses. |
+| `config` | `Record<string, string> \| null` | No | Provider-specific config values set on the Data Integration (e.g. a Snowflake `account`), keyed by config field. Only fields the provider declares are accepted. |
+| `custom_provider` | `object \| null` | No | The OAuth definition when this is a custom provider; `null` for built-in providers. |
+| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
+| `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
+
+<AccordionGroup>
+<Accordion title="credentials full type">
+
+```text
+{
+  type?: string | null,
+  client_id?: string | null | null,
+  redacted_client_secret?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="installation full type">
+
+```text
+{
+  id?: string | null,
+  connection_role?: string | null,
+  account_identifier?: string | null | null,
+  account_display_name?: string | null | null,
+  user_id?: string | null | null,
+  organization_id?: string | null | null,
+  api_key_last_4?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="custom_provider full type">
+
+```text
+{
+  name?: string | null,
+  authorization_url?: string | null | null,
+  token_url?: string | null | null,
+  refresh_token_url?: string | null | null,
+  pkce_enabled?: boolean | null,
+  request_scope_separator?: string | null,
+  scopes_required?: boolean | null,
+  client_secret_required?: boolean | null,
+  additional_authorization_parameters?: Record<string, string> | null,
+  token_body_content_type?: string | null,
+  authenticate_via?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## token.create
+
+`dataIntegrations.token.create`
+
+Get an access token for a connected account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workos.api.dataIntegrations.token.create({ slug: 'github', user_id: 'user_01EHZNVPK3SFK441A1RGBFSHRT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | The identifier of the integration. |
+| `user_id` | `string` | Yes | A [User](/reference/authkit/user) identifier. When `connection_owner` is `organization`, this is the user the credentials are vended on behalf of; they must be an active member of the organization. |
+| `organization_id` | `string` | No | An [Organization](/reference/organization) identifier. Optional parameter to scope the connection to a specific organization. Required when `connection_owner` is `organization`. |
+| `connected_account_id` | `string` | No | A [connected account](/reference/pipes/connected-account) identifier. Use this to select a specific connection when the user has several for this provider. |
+| `connection_owner` | `user \| organization` | No | Which connection to vend from. `user` (the default) vends the user's own connection and requires `user_id`. `organization` vends the organization's shared connection and requires `organization_id`. |
+| `supports_multiple_connections` | `boolean` | No | Set to `true` to use the plural connection contract. If no `connected_account_id` is supplied and several connections match, the request returns `account_selection_required`. When omitted or `false`, only the compatibility connection is considered. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  active?: boolean | null,
+  access_token?: {
+    object?: string | null,
+    access_token?: string | null,
+    expires_at?: string | null | null,
+    scopes?: string[] | null,
+    missing_scopes?: string[] | null
+  } | null
+} | {
+  active?: boolean | null,
+  error?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

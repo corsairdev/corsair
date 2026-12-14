@@ -1,0 +1,1140 @@
+---
+title: "Aimfox API: Campaigns"
+sidebarTitle: "Campaigns"
+description: "Aimfox API reference for Campaigns: 17 `aimfox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Aimfox API reference](/plugins/aimfox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAccount
+
+`campaigns.addAccount`
+
+This POST request adds one of your workspace's LinkedIn accounts to a campaign, so it starts sending for it alongside the campaign's other accounts. The campaign's accounts are its `account_ids` in Get Campaign. A drip campaign has exactly one account, so you can't add another (`400 CannotAddDrip`). Archived campaigns can't be changed (`400 CampaignArchived`).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aimfox.api.campaigns.addAccount({ campaign_id: '5c9098ed-d7df-402f-85e0-f7a635c35c86', account_id: 981207544 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | — |
+| `account_id` | `number` | Yes | The LinkedIn account to add. It must belong to your workspace. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addTargets
+
+`campaigns.addTargets`
+
+This POST request adds one or more LinkedIn profiles as targets to an Aimfox campaign, each with its own custom variables. `type` (required) selects how each profile is identified: `profile_url`, `public_identifier` or `urn`. Every entry in `profiles` needs that field plus `custom_variables` (use `{}` when there are none). To add a single profile, send a `profiles` array with one entry. Newly added profiles are returned in `profiles`. Profiles that were already in the campaign's list are returned in `already_in_list`, as you sent them. Profiles that could not be parsed or added are returned in `failed`. The request still succeeds in every case. Targets are added to the campaign's list. They appear there as manually added leads (not tied to any source), count toward the list's lead total, and are enrolled into the campaign on its next sync, so they may not show as campaign targets immediately. Their custom variables are saved on the list. Blacklisted profiles are still added to the list, flagged as blacklisted, and are not contacted. A profile that is already in the list is not added again and keeps its place in the campaign, but the custom variables you send for it are saved: they are merged into the ones it already has, and a variable with the same name is overwritten. - Applicable campaign states: `ACTIVE`, `PAUSED`, `DONE`, `CREATED`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aimfox.api.campaigns.addTargets({
+	campaign_id: '5c9098ed-d7df-402f-85e0-f7a635c35c86',
+	type: 'profile_url',
+	profiles: [{
+		profile_url: 'https://www.linkedin.com/in/marta-kowalczyk/',
+		custom_variables: { 'first name': 'Marta', 'last name': 'Kowalczyk' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | — |
+| `type` | `string` | Yes | How each profile is identified: `profile_url`, `public_identifier` or `urn`. |
+| `profiles` | `object[]` | Yes | Profiles to add, at least one. |
+
+<AccordionGroup>
+<Accordion title="profiles full type">
+
+```text
+{
+  profile_url?: string,
+  custom_variables: Record<string, string>,
+  public_identifier?: string,
+  urn?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  profiles?: {
+    id?: string | null,
+    full_name?: string | null,
+    public_identifier?: string | null,
+    picture_url?: string | null,
+    occupation?: string | null,
+    urn?: string | null,
+    headless?: boolean | null,
+    location?: {
+      name?: string | null,
+      urn?: string | null
+    } | null,
+    custom_variables?: {
+      first name?: string | null,
+      last name?: string | null
+    } | null
+  }[] | null,
+  already_in_list?: {
+    profile_url?: string | null,
+    custom_variables?: {
+      favorite topic?: string | null
+    } | null
+  }[] | null,
+  failed?: {
+    profile_url?: string | null,
+    custom_variables?: {
+    } | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`campaigns.create`
+
+This POST request creates a new Aimfox campaign in the `INIT` state. A campaign's targets come from a list. Pass `list_id` to run the campaign on an existing list; leave it out and a new, empty list named `<campaign name> (list)` is created for the campaign. To add targets afterwards, use Add Targets to Campaign, or fill the campaign's list with Create List Source. Note that this request only creates the campaign itself — the schedule and the campaign's flow need to be configured separately through the Aimfox dashboard.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aimfox.api.campaigns.create({
+	name: 'Q4 Connection Campaign',
+	account_ids: ['885983605'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Campaign name. Must not be empty; at most 255 characters. Spaces at the start and end are removed, and a name of only spaces or invisible characters (such as a zero-width space) is rejected like an empty one. |
+| `account_ids` | `string[]` | Yes | IDs of the LinkedIn accounts that run the campaign. Targets are spread across them. An ID that isn't an account of your workspace returns `400` `account_id does not belong to workspace`, and no campaign is created. |
+| `outreach_type` | `string` | No | *Ignored.* Was how the campaign engages its targets — see below. |
+| `list_id` | `string` | No | ID of an existing list the campaign runs on. Omit it to create a new, empty list named `<campaign name> (list)`. A `list_id` that isn't a list of your workspace, or a list that was deleted, returns `404` `ListNotFound`. |
+| `inmail_optimization` | `boolean` | No | *Ignored.* Was: send InMails in the most credit-efficient way. Set this up in the campaign's flow instead. |
+| `no_pfp` | `boolean` | No | *Ignored.* Was: exclude targets that don't have a profile picture. Set this up in the campaign's flow instead (a profile picture filter). |
+| `exclude_active_targets` | `boolean` | No | Exclude profiles currently being targeted by another active campaign. Defaults to `true`. |
+| `exclude_previous_targets` | `boolean` | No | Exclude profiles you've already targeted in previous campaigns. Defaults to `true`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  campaign?: {
+    id?: string | null,
+    list_id?: string | null,
+    state?: string | null,
+    completed?: boolean | null,
+    schedule?: {
+      timezone?: {
+        name?: any | null | null,
+        offset?: any | null | null
+      } | null,
+      sunday?: {
+        intervals?: {
+          start?: number | string | null,
+          end?: number | string | null
+        }[] | null
+      } | null,
+      monday?: {
+        intervals?: {
+          start?: number | string | null,
+          end?: number | string | null
+        }[] | null
+      } | null,
+      tuesday?: {
+        intervals?: {
+          start?: number | string | null,
+          end?: number | string | null
+        }[] | null
+      } | null,
+      wednesday?: {
+        intervals?: {
+          start?: number | string | null,
+          end?: number | string | null
+        }[] | null
+      } | null,
+      thursday?: {
+        intervals?: {
+          start?: number | string | null,
+          end?: number | string | null
+        }[] | null
+      } | null,
+      friday?: {
+        intervals?: {
+          start?: number | string | null,
+          end?: number | string | null
+        }[] | null
+      } | null,
+      saturday?: {
+        intervals?: {
+          start?: number | string | null,
+          end?: number | string | null
+        }[] | null
+      } | null
+    } | null,
+    name?: string | null,
+    outreach_type?: any | null | null,
+    inmail_optimization?: any | null | null,
+    created_at?: string | null,
+    completion?: number | string | null,
+    owners?: string[] | null,
+    template_variables?: {
+      custom?: any[] | null,
+      source?: any[] | null
+    } | null,
+    autolabel_ids?: any | null | null,
+    start_date?: any | null | null,
+    labels?: any[] | null,
+    no_pfp?: any | null | null,
+    exclude_active_targets?: boolean | null,
+    exclude_previous_targets?: boolean | null,
+    uses_connection_note?: any | null | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`campaigns.delete`
+
+This DELETE request deletes a campaign from your workspace and cancels all of its targets. It can't be undone through the API; the campaign's list is kept. To stop a campaign but keep it, set its `state` to `ARCHIVED` with Update Campaign instead.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aimfox.api.campaigns.delete({ campaign_id: '5c9098ed-d7df-402f-85e0-f7a635c35c86' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteTargets
+
+`campaigns.deleteTargets`
+
+This POST request removes targets from an Aimfox campaign, either by an explicit list of URNs or by filter. Send either `urns` (at least one) or filters: ``` { "states": ["init"], "owner": "", "keyword": "" } ``` When filtering, at least one of `states`, `owner`, `cancel_transitions` or `keyword` is required — an empty filter is rejected so a request can't remove every target by accident.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aimfox.api.campaigns.deleteTargets({
+	campaign_id: '5c9098ed-d7df-402f-85e0-f7a635c35c86',
+	urns: ['ACoAACLJ24MBzmiDMnvfLfdTJgMutVzE2bTVppk'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | — |
+| `urns` | `string[]` | No | URNs of the targets to remove, at least one. When sent, the filter fields below are ignored. |
+| `states` | `string[]` | No | Target states to match, as in each target's `state` (for example `init`, `done` or `cancelled`). |
+| `owner` | `string` | No | ID of the sending account the target is assigned to, or `NO_OWNER` for targets with no account yet. An empty string doesn't filter. |
+| `cancel_transitions` | `string[]` | No | Cancel reasons to match, as in each target's `cancel_transition`. Only cancelled targets match; `UNKNOWN` matches cancellations with no recorded reason. |
+| `keyword` | `string` | No | Case-insensitive match on the target's full name or occupation. Default `""` (no filter). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  cancelled?: string[] | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## exportTargets
+
+`campaigns.exportTargets`
+
+Export campaign targets as CSV. The plugin fetches the result file immediately and returns its contents.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aimfox.api.campaigns.exportTargets({
+	campaign_id: '5c9098ed-d7df-402f-85e0-f7a635c35c86',
+	states: ['init'],
+	keyword: '',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | — |
+| `states` | `string[]` | No | Target states to match, as in each target's `state` (for example `init`, `done` or `cancelled`). |
+| `keyword` | `string` | No | Case-insensitive match on the target's full name or occupation. Default `""` (no filter). |
+| `urns` | `string[]` | No | URNs of the targets to export, at least one. When sent, the filter fields below are ignored. |
+| `owner` | `string` | No | ID of the sending account the target is assigned to, or `NO_OWNER` for targets with no account yet. An empty string doesn't filter. |
+| `cancel_transitions` | `string[]` | No | Cancel reasons to match, as in each target's `cancel_transition`. Only cancelled targets match; `UNKNOWN` matches cancellations with no recorded reason. |
+| `locations` | `string[]` | No | Location URNs, as in `facets.locations` of **Search Campaign Targets**. `NO_LOCATION` matches targets without a location. |
+| `current_companies` | `string[]` | No | Company URNs of the target's current positions. |
+| `past_companies` | `string[]` | No | Company URNs of the target's past positions. |
+| `schools` | `string[]` | No | School names. `NO_SCHOOL` matches targets without education. |
+| `languages` | `string[]` | No | Language names. `NO_LANGUAGE` matches targets without languages. |
+| `premium` | `boolean` | No | `true` matches only Premium profiles, `false` only non-Premium ones. Leave it out to match both. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`campaigns.get`
+
+This GET request retrieves detailed information about a specific campaign, including its attributes, current status, and associated data. `created_at` is a Unix timestamp in milliseconds, and `autolabel_ids` and `autolabels` are empty lists when the campaign has no auto-labels.
+
+**Risk:** `read`
+
+```ts
+await corsair.aimfox.api.campaigns.get({ campaign_id: '5c9098ed-d7df-402f-85e0-f7a635c35c86' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  campaign?: {
+    id?: string | null,
+    list_id?: string | null,
+    state?: string | null,
+    completed?: boolean | null,
+    schedule?: {
+      timezone?: {
+        name?: any | null | null,
+        offset?: any | null | null
+      } | null,
+      sunday?: {
+        intervals?: {
+          start?: number | string | null,
+          end?: number | string | null
+        }[] | null
+      } | null,
+      monday?: {
+        intervals?: {
+          start?: number | string | null,
+          end?: number | string | null
+        }[] | null
+      } | null,
+      tuesday?: {
+        intervals?: {
+          start?: number | string | null,
+          end?: number | string | null
+        }[] | null
+      } | null,
+      wednesday?: {
+        intervals?: {
+          start?: number | string | null,
+          end?: number | string | null
+        }[] | null
+      } | null,
+      thursday?: {
+        intervals?: {
+          start?: number | string | null,
+          end?: number | string | null
+        }[] | null
+      } | null,
+      friday?: {
+        intervals?: {
+          start?: number | string | null,
+          end?: number | string | null
+        }[] | null
+      } | null,
+      saturday?: {
+        intervals?: {
+          start?: number | string | null,
+          end?: number | string | null
+        }[] | null
+      } | null
+    } | null,
+    name?: string | null,
+    outreach_type?: string | null,
+    inmail_optimization?: boolean | null,
+    created_at?: number | string | null,
+    completion?: number | string | null,
+    owners?: string[] | null,
+    template_variables?: {
+      custom?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null,
+      source?: any[] | null
+    } | null,
+    autolabel_ids?: any[] | null,
+    autolabels?: any[] | null,
+    start_date?: any | null | null,
+    labels?: any[] | null,
+    no_pfp?: boolean | null,
+    exclude_active_targets?: boolean | null,
+    exclude_previous_targets?: boolean | null,
+    uses_connection_note?: boolean | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getMetrics
+
+`campaigns.getMetrics`
+
+This POST request retrieves the interaction metrics for a specific campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.aimfox.api.campaigns.getMetrics({
+	campaign_id: '5c9098ed-d7df-402f-85e0-f7a635c35c86',
+	account_ids: ['1033744867'],
+	splits: { 'c5e7a9b1-3d5f-4a6c-8e0b-3c5e7a9b1d4e': 'split_a' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | — |
+| `account_ids` | `string[]` | No | IDs of LinkedIn accounts in your workspace to count activity for. Defaults to all of the workspace's accounts. An ID from another workspace returns `400`. |
+| `splits` | `Record<string, string \| string[]>` | No | Only count activity of leads that took these A/B branches: `{ "<split step id>": "split_a" }`, or several branches of one step as an array (`["split_a", "split_c"]`). With several steps a lead has to match all of them (a path through nested splits). The step ids are the keys of `splits` on each target from **Search Campaign Targets**; `split_a` is a split's first branch, `split_b` the second, and so on. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  metrics?: {
+    sent_connections?: number | string | null,
+    accepted_connections?: number | string | null,
+    sent_messages?: number | string | null,
+    replies?: number | string | null,
+    inmail_replies?: number | string | null,
+    sent_inmails?: number | string | null,
+    sent_endorsements?: number | string | null,
+    views?: number | string | null,
+    sent_likes?: number | string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTargetVariables
+
+`campaigns.getTargetVariables`
+
+This GET request retrieves all custom variables associated with a specific target within an Aimfox campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.aimfox.api.campaigns.getTargetVariables({ campaign_id: '5c9098ed-d7df-402f-85e0-f7a635c35c86', urn: 'ACoAAAK-hCcB6RvA71OCuRk-JHYpV6FFKIjbxpY' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | — |
+| `urn` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  custom_variable_keys?: string[] | null,
+  custom_variables?: {
+    target_urn?: string | null,
+    variables?: Record<string, string | null> | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`campaigns.list`
+
+This POST request retrieves all campaigns in your workspace, including each campaign's details and current status. `created_at` is a Unix timestamp in milliseconds. All query parameters are optional — if omitted, all campaigns are returned. - outreach_type — *Ignored.* This filter no longer filters: every campaign is returned whatever value you send.
+
+**Risk:** `read`
+
+```ts
+await corsair.aimfox.api.campaigns.list({
+	outreach_type: 'inbound',
+	account_ids: ['1033744867'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `outreach_type` | `string` | No | Ignored — no longer filters (flow builder). |
+| `account_ids` | `string[]` | No | IDs of LinkedIn accounts in your workspace. Narrows each campaign's `owners` to these accounts; the campaigns themselves aren't filtered. Defaults to all of the workspace's accounts. An ID from another workspace returns `400`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  campaigns?: {
+    id?: string | null,
+    list_id?: string | null,
+    name?: string | null,
+    state?: string | null,
+    completed?: boolean | null,
+    created_at?: number | string | null,
+    outreach_type?: any | null | null,
+    owners?: string[] | null,
+    start_date?: any | null | null,
+    uses_connection_note?: any | null | null,
+    labels?: any[] | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCancelledTargets
+
+`campaigns.listCancelledTargets`
+
+This GET request lists the targets that were cancelled in a campaign and why, oldest first. Each target has the `transition` that cancelled it, for example `manual_cancel`, `removed` (the lead was removed from the campaign's list), `blacklisted` (the lead was blacklisted, at any step of the flow), `doesnt_match_filters`, `missing_variables`, `message_too_long`, `already_connected` or `blocked`. `timestamp` is in milliseconds. `metadata` adds detail for some transitions (the missing variables, or why the target didn't match the filters) and is `null` otherwise.
+
+**Risk:** `read`
+
+```ts
+await corsair.aimfox.api.campaigns.listCancelledTargets({ campaign_id: '5c9098ed-d7df-402f-85e0-f7a635c35c86' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  targets?: (
+    {
+      timestamp?: number | string | null,
+      target_id?: string | null,
+      target_urn?: string | null,
+      metadata?: {
+        variables?: string[] | null
+      } | null,
+      transition?: string | null
+    } | {
+      timestamp?: number | string | null,
+      target_id?: string | null,
+      target_urn?: string | null,
+      metadata?: any | null | null,
+      transition?: string | null
+    }
+  )[] | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCustomVariables
+
+`campaigns.listCustomVariables`
+
+This GET request retrieves all custom variables associated with a specific campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.aimfox.api.campaigns.listCustomVariables({ campaign_id: '5c9098ed-d7df-402f-85e0-f7a635c35c86' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  custom_variable_keys?: string[] | null,
+  custom_variables?: {
+    target_urn?: string | null,
+    variables?: {
+      FIRST_NAME?: string | null,
+      FULL_NAME?: string | null,
+      LAST_NAME?: string | null,
+      GENERATED_MESSAGE?: string | null
+    } | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeAccount
+
+`campaigns.removeAccount`
+
+This DELETE request takes a LinkedIn account off a campaign, so it stops sending for it. The campaign's other accounts keep running. Every target the account was working on in this campaign is then cancelled in the background, wherever it was in the flow. Leads on the campaign's list that hadn't started yet are picked up by the remaining accounts as usual. The campaign's accounts are its `account_ids` in Get Campaign. The route doesn't stop you from removing the last one; a campaign with no accounts sends nothing until you add one with Add Account to Campaign. Archived campaigns can't be changed (`400 CampaignArchived`).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aimfox.api.campaigns.removeAccount({ campaign_id: '5c9098ed-d7df-402f-85e0-f7a635c35c86', account_id: '964178669' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | — |
+| `account_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeTarget
+
+`campaigns.removeTarget`
+
+This DELETE request removes a specific target from an Aimfox campaign using their Public Identifier. The Public Identifier can be extracted from the profile's LinkedIn URL: `https://www.linkedin.com/in/ognjen-bjeletic-bb1869208/` → `ognjen-bjeletic-bb1869208` To remove targets by URN, or several at once, use Delete Campaign Targets (`POST /campaigns/:campaign_id/targets:delete`).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aimfox.api.campaigns.removeTarget({ campaign_id: '5c9098ed-d7df-402f-85e0-f7a635c35c86', public_identifier: 'marta-kowalczyk-4b1a2c93' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | — |
+| `public_identifier` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  profile?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## searchTargets
+
+`campaigns.searchTargets`
+
+This POST request searches the targets of an Aimfox campaign and returns a page of matching targets together with facet counts. All body fields are optional; send an empty body (`{}`) to list every target. An empty array doesn't filter. `page` starts at `0` and `size` defaults to `20` (maximum `100`).
+
+**Risk:** `read`
+
+```ts
+await corsair.aimfox.api.campaigns.searchTargets({
+	campaign_id: '5c9098ed-d7df-402f-85e0-f7a635c35c86',
+	page: '0',
+	size: '20',
+	states: ['init'],
+	keyword: '',
+	locations: [],
+	current_companies: [],
+	past_companies: [],
+	schools: [],
+	languages: [],
+	premium: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | — |
+| `page` | `string` | No | Page number, starting at `0`. Defaults to `0`. |
+| `size` | `string` | No | Targets per page, 1–100. Defaults to `20`. |
+| `states` | `string[]` | No | Target states to match, as in each target's `state` (for example `init`, `done` or `cancelled`). |
+| `keyword` | `string` | No | Case-insensitive match on the target's full name or occupation. Default `""` (no filter). |
+| `locations` | `string[]` | No | Location URNs, as in `facets.locations` of the response. `NO_LOCATION` matches targets without a location. |
+| `current_companies` | `string[]` | No | Company URNs of the target's current positions. |
+| `past_companies` | `string[]` | No | Company URNs of the target's past positions. |
+| `schools` | `string[]` | No | School names. `NO_SCHOOL` matches targets without education. |
+| `languages` | `string[]` | No | Language names. `NO_LANGUAGE` matches targets without languages. |
+| `premium` | `boolean` | No | `true` matches only Premium profiles, `false` only non-Premium ones. Leave it out to match both. |
+| `owner` | `string` | No | ID of the sending account the target is assigned to, or `NO_OWNER` for targets with no account yet. An empty string doesn't filter. |
+| `cancel_transitions` | `string[]` | No | Cancel reasons to match, as in each target's `cancel_transition`. Only cancelled targets match; `UNKNOWN` matches cancellations with no recorded reason. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  targets?: {
+    id?: string | null,
+    full_name?: string | null,
+    public_identifier?: string | null,
+    picture_url?: string | null,
+    occupation?: string | null,
+    urn?: string | null,
+    headless?: boolean | null,
+    location?: {
+      name?: string | null,
+      urn?: string | null
+    } | null,
+    state?: string | null,
+    owner?: any | null | null,
+    flow_version_id?: string | null,
+    splits?: Record<string, string> | null,
+    company?: string | null,
+    premium?: boolean | null,
+    custom_variables?: {
+    } | null,
+    source_variables?: {
+    } | null
+  }[] | null,
+  custom_variable_keys?: any[] | null,
+  total?: number | string | null,
+  page?: number | string | null,
+  size?: number | string | null,
+  facets?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setTargetVariables
+
+`campaigns.setTargetVariables`
+
+This POST request adds custom variables to a specific target within an Aimfox campaign.
+
+**Risk:** `write`
+
+```ts
+await corsair.aimfox.api.campaigns.setTargetVariables({
+	campaign_id: '5c9098ed-d7df-402f-85e0-f7a635c35c86',
+	custom_variables: [{
+		target_urn: 'ACoAAALFnSUBDfSrz2kO3C8PelRi1DHIPNWuOlo',
+		variables: { CUSTOM_MESSAGE: 'Hello there' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | — |
+| `custom_variables` | `object[]` | Yes | One entry per target. |
+
+<AccordionGroup>
+<Accordion title="custom_variables full type">
+
+```text
+{
+  target_urn: string,
+  variables: Record<string, string>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  response?: {
+    custom_variable_keys?: string[] | null,
+    custom_variables?: {
+      target_urn?: string | null,
+      variables?: {
+        CUSTOM_MESSAGE?: string | null
+      } | null
+    } | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`campaigns.update`
+
+This PATCH request updates a campaign's settings or changes its state. Send only the fields you want to change; the response is the updated campaign (as in Get Campaign). Its `created_at` is a Unix timestamp in milliseconds, and `autolabel_ids` and `autolabels` are empty lists when the campaign has no auto-labels.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aimfox.api.campaigns.update({
+	campaign_id: '5c9098ed-d7df-402f-85e0-f7a635c35c86',
+	name: 'Q4 Connection Campaign',
+	state: 'PAUSED',
+	exclude_active_targets: false,
+	exclude_previous_targets: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | — |
+| `name` | `string` | No | Campaign name. Must not be empty; at most 255 characters. Spaces at the start and end are removed, and a name of only spaces or invisible characters (such as a zero-width space) is rejected like an empty one. |
+| `state` | `ACTIVE \| PAUSED \| STOP_ENROLLING \| ARCHIVED` | No | New state: `ACTIVE`, `PAUSED`, `STOP_ENROLLING` or `ARCHIVED`. See the state changes below. |
+| `exclude_active_targets` | `boolean` | No | Exclude profiles currently being targeted by another active campaign. |
+| `exclude_previous_targets` | `boolean` | No | Exclude profiles you've already targeted in previous campaigns. |
+| `autolabel_ids` | `string[]` | No | IDs of workspace labels added to a lead when the target accepts the connection request or replies. Replaces the current list. |
+| `inmail_optimization` | `boolean` | No | *Ignored* — no longer has any effect. |
+| `no_pfp` | `boolean` | No | *Ignored* — no longer has any effect. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  campaign?: {
+    id?: string | null,
+    list_id?: string | null,
+    state?: string | null,
+    completed?: boolean | null,
+    schedule?: {
+      timezone?: {
+        name?: any | null | null,
+        offset?: any | null | null
+      } | null,
+      sunday?: {
+        intervals?: {
+          start?: number | string | null,
+          end?: number | string | null
+        }[] | null
+      } | null,
+      monday?: {
+        intervals?: {
+          start?: number | string | null,
+          end?: number | string | null
+        }[] | null
+      } | null,
+      tuesday?: {
+        intervals?: {
+          start?: number | string | null,
+          end?: number | string | null
+        }[] | null
+      } | null,
+      wednesday?: {
+        intervals?: {
+          start?: number | string | null,
+          end?: number | string | null
+        }[] | null
+      } | null,
+      thursday?: {
+        intervals?: {
+          start?: number | string | null,
+          end?: number | string | null
+        }[] | null
+      } | null,
+      friday?: {
+        intervals?: {
+          start?: number | string | null,
+          end?: number | string | null
+        }[] | null
+      } | null,
+      saturday?: {
+        intervals?: {
+          start?: number | string | null,
+          end?: number | string | null
+        }[] | null
+      } | null
+    } | null,
+    name?: string | null,
+    outreach_type?: string | null,
+    inmail_optimization?: boolean | null,
+    created_at?: number | string | null,
+    completion?: number | string | null,
+    owners?: string[] | null,
+    template_variables?: {
+      custom?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null,
+      source?: any[] | null
+    } | null,
+    autolabel_ids?: any[] | null,
+    autolabels?: any[] | null,
+    start_date?: any | null | null,
+    labels?: any[] | null,
+    no_pfp?: boolean | null,
+    exclude_active_targets?: boolean | null,
+    exclude_previous_targets?: boolean | null,
+    uses_connection_note?: boolean | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

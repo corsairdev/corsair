@@ -1,0 +1,333 @@
+---
+title: "Filtrat API: Workspaces"
+sidebarTitle: "Workspaces"
+description: "Filtrat API reference for Workspaces: 8 `filtrat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Filtrat API reference](/plugins/filtrat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`workspaces.archive`
+
+Its monitors and watchers pause; its lists, signals and exclusion lists are kept. Archived workspaces don't count toward your plan's limit. The default workspace can't be archived.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.workspaces.archive({ workspace_id: '393332b6-94c8-5df9-8f01-37105b681bf2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | Workspace ID (from `GET /workspaces`). |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Workspace ID: pass it as the `X-Workspace-Id` header or `workspace` parameter. |
+| `name` | `string \| null` | No | The client's name. Also accepted as the `workspace` parameter (any letter case). |
+| `site` | `string \| null` | No | The client's website, e.g. `acme.com`. Empty when created without one. |
+| `color` | `string \| null` | No | The workspace's color in the app, a hex code. |
+| `is_default` | `boolean \| null` | No | The default workspace: the one requests without a workspace work in. |
+| `archived` | `boolean \| null` | No | Archived: its monitors and watchers are paused; its lists and signals are kept. |
+| `persona_id` | `string \| null \| null` | No | The workspace's company profile (`GET /persona`), which its ICPs belong to. |
+| `lists` | `number \| null` | No | Lead and company lists in the workspace. |
+| `monitors` | `number \| null` | No | Monitors and watchers in the workspace. |
+| `credits_month` | `number \| null` | No | Credits spent in the workspace this calendar month (UTC). |
+
+
+
+---
+
+## create
+
+`workspaces.create`
+
+A new client from its website: the name is taken from the site unless you give one, and its company profile (what it sells, to whom, suggested ICPs) is read from the website in the background, in a minute or two. Without a website, an empty profile to fill in. Refused with `WORKSPACE_LIMIT` beyond your plan's workspaces.
+
+**Risk:** `write`
+
+```ts
+await corsair.filtrat.api.workspaces.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `website` | `string` | No | The client's website, e.g. `acme.com`: its company profile is read from it in the background. Empty for an empty profile to fill in yourself. |
+| `name` | `string` | No | The client's name. Defaults to one taken from the website. |
+| `color` | `string \| null` | No | A hex color for the app, e.g. `#0e7490`. Defaults to the next unused one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Workspace ID: pass it as the `X-Workspace-Id` header or `workspace` parameter. |
+| `name` | `string \| null` | No | The client's name. Also accepted as the `workspace` parameter (any letter case). |
+| `site` | `string \| null` | No | The client's website, e.g. `acme.com`. Empty when created without one. |
+| `color` | `string \| null` | No | The workspace's color in the app, a hex code. |
+| `is_default` | `boolean \| null` | No | The default workspace: the one requests without a workspace work in. |
+| `archived` | `boolean \| null` | No | Archived: its monitors and watchers are paused; its lists and signals are kept. |
+| `persona_id` | `string \| null \| null` | No | The workspace's company profile (`GET /persona`), which its ICPs belong to. |
+| `lists` | `number \| null` | No | Lead and company lists in the workspace. |
+| `monitors` | `number \| null` | No | Monitors and watchers in the workspace. |
+| `credits_month` | `number \| null` | No | Credits spent in the workspace this calendar month (UTC). |
+
+
+
+---
+
+## getSpend
+
+`workspaces.getSpend`
+
+Credits spent per workspace in a month (default: this month), archived ones included. Spending from before workspaces existed shows as `unassigned`.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.workspaces.getSpend({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `month` | `string \| null` | No | The month as `YYYY-MM`. Defaults to this month (UTC). |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## list
+
+`workspaces.list`
+
+Your active workspaces (default first) and archived ones, each with its lists, monitors and credits spent this month; your plan's limit; and the workspace this request works in.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.workspaces.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `current` | `string \| null \| null` | No | ID of the workspace this request works in. Null with `workspace=all`. |
+| `all_clients` | `boolean \| null` | No | True when the request reads across every workspace (`workspace=all`). |
+| `workspaces` | `object[] \| null` | No | Your active workspaces, the default first, then by name. |
+| `archived` | `object[] \| null` | No | Your archived workspaces. |
+| `limit` | `number \| null \| null` | No | How many active workspaces your plan includes. Null: unlimited. |
+| `used` | `number \| null` | No | How many active workspaces you have. |
+
+<AccordionGroup>
+<Accordion title="workspaces full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  site?: string | null,
+  color?: string | null,
+  is_default?: boolean | null,
+  archived?: boolean | null,
+  persona_id?: string | null | null,
+  lists?: number | null,
+  monitors?: number | null,
+  credits_month?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="archived full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  site?: string | null,
+  color?: string | null,
+  is_default?: boolean | null,
+  archived?: boolean | null,
+  persona_id?: string | null | null,
+  lists?: number | null,
+  monitors?: number | null,
+  credits_month?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`workspaces.move`
+
+Moves a lead or company list, a monitor or watcher (with its signals), or an exclusion list to another workspace. An exclusion list can also apply to every workspace (`to`: null).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.workspaces.move({ kind: 'lead_list', id: '0c600093-0817-523b-8387-fc66c8fedc85' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `kind` | `string` | Yes | What to move: `lead_list`, `company_list`, `monitor`, `post_watcher`, `event_watcher`, `group_watcher`, `activity_watcher` or `exclusion_list`. |
+| `id` | `string` | Yes | ID of the list, monitor or watcher. |
+| `to` | `string \| null` | No | Workspace to move it to. Null only for an exclusion list: it then applies in every workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Filtrat accepted the call; it answered with no body. |
+
+
+
+---
+
+## restore
+
+`workspaces.restore`
+
+Back among your active workspaces (within your plan's limit). Paused monitors stay paused: resume the ones you want.
+
+**Risk:** `write`
+
+```ts
+await corsair.filtrat.api.workspaces.restore({ workspace_id: '393332b6-94c8-5df9-8f01-37105b681bf2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | Workspace ID (from `GET /workspaces`). |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Workspace ID: pass it as the `X-Workspace-Id` header or `workspace` parameter. |
+| `name` | `string \| null` | No | The client's name. Also accepted as the `workspace` parameter (any letter case). |
+| `site` | `string \| null` | No | The client's website, e.g. `acme.com`. Empty when created without one. |
+| `color` | `string \| null` | No | The workspace's color in the app, a hex code. |
+| `is_default` | `boolean \| null` | No | The default workspace: the one requests without a workspace work in. |
+| `archived` | `boolean \| null` | No | Archived: its monitors and watchers are paused; its lists and signals are kept. |
+| `persona_id` | `string \| null \| null` | No | The workspace's company profile (`GET /persona`), which its ICPs belong to. |
+| `lists` | `number \| null` | No | Lead and company lists in the workspace. |
+| `monitors` | `number \| null` | No | Monitors and watchers in the workspace. |
+| `credits_month` | `number \| null` | No | Credits spent in the workspace this calendar month (UTC). |
+
+
+
+---
+
+## scopeLinkedinAccounts
+
+`workspaces.scopeLinkedinAccounts`
+
+Which workspaces may use a connected LinkedIn account (`workspace_ids`: null for all of them). Its daily LinkedIn limits stay one budget, shared by those workspaces.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.workspaces.scopeLinkedinAccounts({ account_id: '519ca764-95e5-544b-9f49-f4445ae5d3af' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Connected LinkedIn account ID (`GET /linkedin/accounts`). |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `workspace_ids` | `string[] \| null` | No | Workspaces that may use the LinkedIn account. Null: every workspace. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## update
+
+`workspaces.update`
+
+Rename it, change its color, or make it the default: the workspace requests without a workspace work in.
+
+**Risk:** `write`
+
+```ts
+await corsair.filtrat.api.workspaces.update({ workspace_id: '393332b6-94c8-5df9-8f01-37105b681bf2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | Workspace ID (from `GET /workspaces`). |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `name` | `string \| null` | No | New name. |
+| `color` | `string \| null` | No | New hex color. |
+| `is_default` | `boolean \| null` | No | `true` makes this the default workspace (not an archived one). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Workspace ID: pass it as the `X-Workspace-Id` header or `workspace` parameter. |
+| `name` | `string \| null` | No | The client's name. Also accepted as the `workspace` parameter (any letter case). |
+| `site` | `string \| null` | No | The client's website, e.g. `acme.com`. Empty when created without one. |
+| `color` | `string \| null` | No | The workspace's color in the app, a hex code. |
+| `is_default` | `boolean \| null` | No | The default workspace: the one requests without a workspace work in. |
+| `archived` | `boolean \| null` | No | Archived: its monitors and watchers are paused; its lists and signals are kept. |
+| `persona_id` | `string \| null \| null` | No | The workspace's company profile (`GET /persona`), which its ICPs belong to. |
+| `lists` | `number \| null` | No | Lead and company lists in the workspace. |
+| `monitors` | `number \| null` | No | Monitors and watchers in the workspace. |
+| `credits_month` | `number \| null` | No | Credits spent in the workspace this calendar month (UTC). |
+
+
+
+---

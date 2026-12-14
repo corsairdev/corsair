@@ -1,0 +1,97 @@
+---
+title: "Moco API: Recurring Expenses"
+sidebarTitle: "Recurring Expenses"
+description: "Moco API reference for Recurring Expenses: 1 `moco.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Moco API reference](/plugins/moco/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`recurringExpenses.list`
+
+List recurring expenses, one page at a time
+
+**Risk:** `read`
+
+```ts
+await corsair.moco.api.recurringExpenses.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, starting at 1. |
+| `per_page` | `number` | No | Page size. |
+| `sort_by` | `string` | No | Field and optional direction, e.g. `title desc`. |
+| `ids` | `number \| string` | No | Comma-separated IDs. |
+| `updated_after` | `string` | No | ISO 8601 UTC timestamp (e.g. `2026-01-31T14:30:00Z`). Returns entities created or updated after this timestamp and is intended for incremental synchronization. Combine with delete webhooks for full synchronization. |
+| `custom_properties` | `Record<string, string \| boolean \| string[]>` | No | Filter by custom field values. Unknown custom field names return an empty result set. For MultiSelect fields, pass multiple values using `custom_properties[Field][]=A&custom_properties[Field][]=B`. Boolean fields should be queried with `true` or `false`. |
+| `project_id` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set while this page came back full (per_page, default 100), null once it came back short. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  start_date?: string | null,
+  finish_date?: string | null | null,
+  recur_next_date?: string | null,
+  period?: string | null,
+  title?: string | null,
+  description?: string | null | null,
+  quantity?: number | null,
+  unit?: string | null | null,
+  unit_price?: number | null,
+  unit_cost?: number | null,
+  price?: number | null,
+  cost?: number | null,
+  currency?: string | null,
+  budget_relevant?: boolean | null,
+  billable?: boolean | null,
+  purchase_assignment_locked?: boolean | null,
+  service_period_direction?: string | null,
+  custom_properties?: {
+  } | null,
+  project?: {
+    id?: number | null,
+    identifier?: string | null | null,
+    name?: string | null,
+    billable?: boolean | null | null
+  } | null,
+  user?: {
+    id?: number | null,
+    firstname?: string | null,
+    lastname?: string | null
+  } | null | null,
+  revenue_category?: {
+    id?: number | null,
+    name?: string | null,
+    revenue_account?: number | null | null,
+    cost_category?: string | null | null,
+    assignment_kind?: string | null
+  } | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

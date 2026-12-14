@@ -1,0 +1,65 @@
+---
+title: "Mindbody webhooks: Client Profile Merger"
+sidebarTitle: "Client Profile Merger"
+description: "Mindbody webhooks for Client Profile Merger: 1 event with payload and response types."
+---
+
+<Info>
+Part of the [Mindbody webhooks reference](/plugins/mindbody/webhooks), which has the map of every event and the HTTP handler setup. **New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Created
+
+`clientProfileMerger.created`
+
+Mindbody sends this event when a business merges one client into another. The body names the business (eventData.siteId) and the ids to read the rest with the Public API.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | — |
+| `eventId` | `clientProfileMerger.created` | Yes | — |
+| `eventSchemaVersion` | `number` | Yes | — |
+| `eventInstanceOriginationDateTime` | `string` | Yes | — |
+| `transactionKey` | `string` | No | — |
+| `eventData` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="eventData full type">
+
+```text
+{
+  siteId: number,
+  mergeDateTime?: string | null,
+  mergedByStaffId?: number | null,
+  keptClientId?: string | null,
+  keptClientUniqueId?: number | null,
+  removedClientUniqueId?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+mindbody({
+    webhookHooks: {
+        clientProfileMerger: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

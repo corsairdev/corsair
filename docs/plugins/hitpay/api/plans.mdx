@@ -1,0 +1,299 @@
+---
+title: "HitPay API: Plans"
+sidebarTitle: "Plans"
+description: "HitPay API reference for Plans: 5 `hitpay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HitPay API reference](/plugins/hitpay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`plans.create`
+
+A subscription plan consists of basic information like plan name, amount, and frequency. An example of a subscription plan could be “Spotify Premium Membership” which is SGD 9.90 monthly.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hitpay.api.plans.create({ name: 'Example Customer', cycle: 'weekly', amount: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Plan name. It's required field |
+| `description` | `string` | No | The description of subscription plan |
+| `cycle` | `weekly \| monthly \| yearly \| custom` | Yes | Billing frequency (weekly / monthly / yearly / custom). If cycle = custom then the user has to send the fields cycle_repeat and cycle_frequency |
+| `cycle_frequency` | `day \| week \| month \| year` | No | [This field is only applicable when cycle = custom] It's the frequency of the cycle [day / week / month / year] |
+| `cycle_repeat` | `number` | No | [This field is only applicable when cycle = custom] It's the number of times the cycle will repeat. |
+| `currency` | `string` | No | — |
+| `amount` | `number` | Yes | Min: Depend on the currency, Max: 999999.99. It's required field |
+| `reference` | `string` | No | Arbitrary reference number that you can map to your internal reference number. This value cannot be edited by the customer |
+| `redirect_url` | `string` | No | The redirected URL after the payment |
+| `start_date_method` | `sign_up_date \| customer_select_date \| fixed_date` | No | — |
+| `fixed_date` | `number` | No | it's required if start_date_method = fixed_date |
+| `times_to_be_charged` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  cycle?: string | null,
+  cycle_repeat?: any | null,
+  cycle_frequency?: any | null,
+  currency?: string | null,
+  amount?: number | null,
+  reference?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`plans.delete`
+
+Delete the Subscription plan.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hitpay.api.plans.delete({ plan_id: '9a12fab4-d112-48af-9d6b-050d650b0a25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan_id` | `string` | Yes | The subscription id |
+
+
+
+**Output:** `number \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+number | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`plans.get`
+
+Use this API to get the subscription plan details, if you need to make any changes use the Update a Subscription Plan API.
+
+**Risk:** `read`
+
+```ts
+await corsair.hitpay.api.plans.get({ plan_id: '9a12fab4-d112-48af-9d6b-050d650b0a25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  cycle?: string | null,
+  cycle_repeat?: any | null,
+  cycle_frequency?: any | null,
+  currency?: string | null,
+  amount?: number | null,
+  reference?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`plans.list`
+
+Use this API to get all subscription plans details.
+
+**Risk:** `read`
+
+```ts
+await corsair.hitpay.api.plans.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | The number of per page |
+| `page` | `number` | No | The page index |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    cycle?: string | null,
+    cycle_repeat?: number | null,
+    cycle_frequency?: string | null,
+    currency?: string | null,
+    price?: number | null,
+    amount?: number | null,
+    reference?: any | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  links?: {
+    first?: string | null,
+    last?: string | null,
+    prev?: any | null,
+    next?: any | null
+  } | null,
+  meta?: {
+    current_page?: number | null,
+    from?: number | null,
+    last_page?: number | null,
+    links?: {
+      url?: any | null,
+      label?: string | null,
+      active?: boolean | null
+    }[] | null,
+    path?: string | null,
+    per_page?: number | null,
+    to?: number | null,
+    total?: number | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`plans.update`
+
+Use this API to update the subscription plan, changes made to the plan will not affect current subscription. If you would like to make changes to the current subscriptions use the Update Recurring Billing API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hitpay.api.plans.update({
+	plan_id: '9a12fab4-d112-48af-9d6b-050d650b0a25',
+	name: 'Example Customer',
+	cycle: 'weekly',
+	amount: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan_id` | `string` | Yes | — |
+| `name` | `string` | Yes | Plan name. It's required field |
+| `amount` | `number` | Yes | Min: Depend on the currency, Max: 999999.99. It's required field |
+| `description` | `string` | No | The description of subscription plan |
+| `cycle` | `weekly \| monthly \| yearly \| custom \| save_card` | Yes | Billing frequency (weekly / monthly / yearly / custom / save_card). If cycle = custom then the user has to send the fields cycle_repeat and cycle_frequency |
+| `cycle_frequency` | `day \| week \| month \| year` | No | [This field is only applicable when cycle = custom] It's the frequency of the cycle [day / week / month / year] |
+| `cycle_repeat` | `number` | No | [This field is only applicable when cycle = custom] It's the number of times the cycle will repeat. |
+| `currency` | `string` | No | — |
+| `reference` | `string` | No | Arbitrary reference number that you can map to your internal reference number. This value cannot be edited by the customer |
+| `redirect_url` | `string` | No | The redirected URL after the payment |
+| `start_date_method` | `sign_up_date \| customer_select_date \| fixed_date` | No | — |
+| `fixed_date` | `number` | No | it's required if start_date_method = fixed_date |
+| `times_to_be_charged` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  cycle?: string | null,
+  cycle_repeat?: any | null,
+  cycle_frequency?: any | null,
+  currency?: string | null,
+  amount?: number | null,
+  reference?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,118 @@
+---
+title: "Factorial API: Company Holidays"
+sidebarTitle: "Company Holidays"
+description: "Factorial API reference for Company Holidays: 2 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`companyHolidays.get`
+
+Retrieves company holidays.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.companyHolidays.get({ id: '56' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Return only the company holidays with these ids. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  location_id?: string | null,
+  summary?: string | null,
+  description?: string | null,
+  date?: string | null,
+  half_day?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`companyHolidays.list`
+
+Retrieves company holidays. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.companyHolidays.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Return only the company holidays with these ids. |
+| `location_ids` | `string[]` | No | Return only the holidays declared for these locations. A company holiday always belongs to exactly one location. |
+| `team_ids` | `string[]` | No | Return only the holidays of the locations that are the default workplace of somebody in these teams. It reaches teams through employees, not directly. |
+| `employee_ids` | `string[]` | No | Filter by the default location of these employees |
+| `start_at` | `string` | No | Return only the holidays falling on or after this date. Usable on its own, as an open-ended lower bound. |
+| `end_at` | `string` | No | Return only the holidays falling on or before this date. Usable on its own, as an open-ended upper bound. |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    location_id?: string | null,
+    summary?: string | null,
+    description?: string | null,
+    date?: string | null,
+    half_day?: string | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,934 @@
+---
+title: "Chili Piper API: Users"
+sidebarTitle: "Users"
+description: "Chili Piper API reference for Users: 10 `chilipiper.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chili Piper API reference](/plugins/chilipiper/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createLicenses
+
+`users.createLicenses`
+
+[operation: user-update-licenses] MUTATING — DESTRUCTIVE, IDEMPOTENT Bulk-assign or revoke CP product licenses for users. Bulk-updates CP product licenses for one or more users. Unlisted users are unaffected. - update (req): &#123;userId: &#123;distro, chiliCalOrg, concierge, conciergeLive, chat, handoff (booleans, omitted = false); tier (opt): RoutingAndScheduling|Experiences|ChiliDataPlatform&#125;&#125;; use user-find for userIds → &#123;&#125; ⚠ downgrade takes effect immediately (disables gated features) ⚠ each listed user's licenses are fully REPLACED, not patched: every omitted flag becomes false and an omitted tier is cleared. If this leaves the user with no license at all, their workspace membership is also cleared. Read current licenses first (user-read) and send back every license you want to keep. ⚠ a grant (product flag or tier) only takes effect if the org has an available seat for it; with no seat that license silently keeps its previous value and no error is returned. Always read back with user-read/user-find to confirm what actually applied. see: user-find/find-by-ids (resolve userIds and verify after).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.users.createLicenses({
+	update: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `update` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="update full type">
+
+```text
+Record<string, {
+  type: ExternalCalendarIntegrationFailure
+} | {
+  type: NoTimezone
+} | {
+  type: Other
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChiliPiper accepted the call; it answered with no body. |
+
+
+
+---
+
+## invitesInvite
+
+`users.invitesInvite`
+
+[operation: user-invite] MUTATING — has external side effects Create a new user account, optionally emailing them an invitation. Onboards a new person: creates their CP account. By default (sendInvite omitted or false) the account is created in the not-yet-invited state and no email is sent — send it later in bulk with user-send-invites. Set sendInvite=true to also email the invitation immediately. The email must not already belong to a user in the org. Optionally set roles (User|Admin|WorkspaceManager|TeamManager, default User), initial licenses (an array of license-type strings, e.g. ["Distro","ChiliCalOrg"] — valid values: Distro, ChiliCalOrg, Concierge, ConciergeLive, Chat, Handoff), a salesforceId link (see warning below), and workspaces to join at invite time. → &#123;userId&#125; ⚠ non-idempotent — a duplicate email fails with 409 edge.user.already-exists; with sendInvite=true the invitation email is sent immediately and cannot be unsent; fails if org lacks seats ⚠ salesforceId is currently NOT persisted (the invite-time Salesforce mapping was removed; CRM mapping is now handled by Salesforce sync) — do not rely on it sticking; verify via user-read if you need the mapping. see: user-send-invites (email the invitation later), user-find (check email doesn't exist first), user-read (verify after), workspace-list (resolve workspaces), team-add-users (add to team).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.users.invitesInvite({ email: 'lead@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `name` | `string` | No | Display name for the new user. Defaults to the email local-part if omitted. |
+| `salesforceId` | `string` | No | — |
+| `roles` | `object[]` | No | Roles to grant the new user. Defaults to a standard User role if omitted. |
+| `licenses` | `(Chat \| ChiliCalOrg \| Concierge \| ConciergeLive \| Distro \| Handoff)[]` | No | Product licenses to assign the new user. Omit to invite without any licenses. |
+| `workspaces` | `string[]` | No | Workspaces to add the new user to. Omit to use the tenant default. |
+| `sendInvite` | `boolean` | No | Whether to email the invitation immediately. Defaults to false: the account is created in the not-yet-invited state and no email is sent. Set true to also dispatch the invite email now (equivalent to a follow-up user-send-invites call). |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+(
+  {
+    type: Admin
+  } | {
+    teamId: string,
+    type: TeamManager
+  } | {
+    type: User
+  } | {
+    workspaceId: string,
+    type: WorkspaceManager
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  userId?: string | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFind
+
+`users.listFind`
+
+[operation: user-find] READ-ONLY Resolve an email or name to a userId. Resolves an email or name to the userId that team, workspace, distribution, and license calls all reference. Matches the free-text query against email and name (partial matches). Paginated (default pageSize 200). → paginated list of users, each with: &#123;id, name, email, isSuperAdmin, licenses, workspaces, salesforce (opt), hubspot (opt), slug (opt), managedWorkspaces, managedTeams&#125; see: user-read (full profile by id), user-find-by-ids (batch by id), user-find-by-filter (structured multi-field filtering).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.users.listFind({ query: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Search by email or name |
+| `page` | `number` | No | Page number. First page has index 0. |
+| `pageSize` | `number` | No | Number of items per page. Maximum is 50 |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  results?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null,
+    isSuperAdmin?: boolean | null,
+    managedWorkspaces?: string[] | null,
+    managedTeams?: string[] | null,
+    licenses?: {
+      distro?: boolean | null,
+      chiliCalOrg?: boolean | null,
+      concierge?: boolean | null,
+      conciergeLive?: boolean | null,
+      chat?: boolean | null,
+      handoff?: boolean | null,
+      tier?: string | null
+    } | null,
+    salesforce?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      active?: boolean | null
+    } | null,
+    hubspot?: {
+      email?: string | null,
+      id?: number | null
+    } | null,
+    slug?: string | null,
+    workspaces?: string[] | null,
+    personalWorkspaceId?: string | null,
+    personalDetails?: {
+      email?: string | null,
+      firstName?: string | null,
+      lastName?: string | null,
+      jobTitle?: string | null,
+      conferenceDetails?: string | null,
+      location?: string | null,
+      phoneNumber?: string | null,
+      imageUrl?: string | null,
+      customCompanyLogoUrl?: string | null
+    } | null,
+    workingHours?: {
+      monday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      tuesday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      wednesday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      thursday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      friday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      saturday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      sunday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null
+    } | null,
+    timezone?: string | null
+  }[] | null,
+  total?: number | null,
+  page?: number | null,
+  pageSize?: number | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFindByFilter
+
+`users.listFindByFilter`
+
+[operation: user-find-by-filter] READ-ONLY Search users with a structured filter (text, ids, admin, workspace). Searches users with a structured UserFilterRequest — combine free-text search, an exact userIds list, isAdmin, a single workspace, and ordering when user-find's plain query is too coarse. Paginated (default pageSize 200). Note: field names are exact and unforgiving — searchEmails (not "emails"), workspace (not "workspaceId"), excludedUsers (not "excludeUserIds"), and ordering as a nested object &#123;column: "Name"|"Email", direction: "Asc"|"Desc"&#125; (not "orderBy"/"orderDirection"). A wrong name is silently ignored and returns unfiltered results with no error. → paginated list of users, each with: &#123;id, name, email, isSuperAdmin, licenses, workspaces, salesforce (opt), hubspot (opt), slug (opt), managedWorkspaces, managedTeams&#125; see: workspace-list (find workspaceId), user-find (simpler name/email search), user-update-licenses/team-add-users/workspace-add-users (act on results).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.users.listFindByFilter({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number. First page has index 0. |
+| `pageSize` | `number` | No | Number of items per page. Maximum is 50 |
+| `search` | `string` | No | Free-text term matched against user name and email. Omit to match all users. |
+| `searchEmails` | `string[]` | No | Restrict results to users whose email is one of these exact addresses. |
+| `userIds` | `string[]` | No | Restrict results to these specific user ids. |
+| `workspace` | `string` | No | Restrict results to members of this workspace. |
+| `isAdmin` | `boolean` | No | Filter by admin status: true for admins only, false for non-admins only. |
+| `excludedUsers` | `string[]` | No | User ids to exclude from the results. |
+| `ordering` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="ordering full type">
+
+```text
+{
+  column: {
+    type: Email
+  } | {
+    type: Name
+  },
+  direction: {
+    type: Asc
+  } | {
+    type: Desc
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  results?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null,
+    isSuperAdmin?: boolean | null,
+    managedWorkspaces?: string[] | null,
+    managedTeams?: string[] | null,
+    licenses?: {
+      distro?: boolean | null,
+      chiliCalOrg?: boolean | null,
+      concierge?: boolean | null,
+      conciergeLive?: boolean | null,
+      chat?: boolean | null,
+      handoff?: boolean | null,
+      tier?: string | null
+    } | null,
+    workspaces?: string[] | null,
+    connections?: Record<string, string> | null,
+    mappings?: Record<string, string> | null,
+    invitedAt?: string | null,
+    inviteSentAt?: string | null,
+    onboardingStatus?: string | null,
+    firstLogin?: string | null,
+    lastLogin?: string | null,
+    extensionDownloadStatus?: string | null,
+    teams?: {
+      id?: string | null,
+      workspaceId?: string | null,
+      name?: string | null,
+      members?: string[] | null
+    }[] | null,
+    slugs?: string | null,
+    notifiedAt?: {
+      integrationType?: string | null,
+      notifiedAt?: string | null
+    }[] | null,
+    personalDetails?: {
+      email?: string | null,
+      firstName?: string | null,
+      lastName?: string | null,
+      jobTitle?: string | null,
+      conferenceDetails?: string | null,
+      location?: string | null,
+      phoneNumber?: string | null,
+      imageUrl?: string | null,
+      customCompanyLogoUrl?: string | null
+    } | null,
+    metadata?: {
+      createdAt?: string | null,
+      createdBy?: string | null,
+      updatedAt?: string | null,
+      updatedBy?: string | null,
+      revision?: number | null
+    } | null,
+    userProvisioningAutomationInfluence?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  }[] | null,
+  total?: number | null,
+  page?: number | null,
+  pageSize?: number | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFindById
+
+`users.listFindById`
+
+[operation: user-find-by-ids] READ-ONLY Batch-fetch full profiles for a set of userIds. Batch-fetches full profiles for a known set of userIds in one request — the id-list counterpart to user-read. The body is a bare JSON array of userId UUIDs (e.g. ["uuid1", "uuid2"]), not wrapped in an object. → paginated list of users, each with: &#123;id, name, email, isSuperAdmin, licenses, workspaces, salesforce: &#123;email, id&#125; (opt), hubspot: &#123;email, id&#125; (opt), slug (opt), managedWorkspaces, managedTeams&#125; see: user-find/find-by-filter (look up userIds), user-update-licenses/team-add-users/workspace-add-users (act on results).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.users.listFindById({
+	body: ['demo-user'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number. First page has index 0. |
+| `pageSize` | `number` | No | Number of items per page. Maximum is 50 |
+| `body` | `string[]` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  results?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null,
+    isSuperAdmin?: boolean | null,
+    managedWorkspaces?: string[] | null,
+    managedTeams?: string[] | null,
+    licenses?: {
+      distro?: boolean | null,
+      chiliCalOrg?: boolean | null,
+      concierge?: boolean | null,
+      conciergeLive?: boolean | null,
+      chat?: boolean | null,
+      handoff?: boolean | null,
+      tier?: string | null
+    } | null,
+    salesforce?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      active?: boolean | null
+    } | null,
+    hubspot?: {
+      email?: string | null,
+      id?: number | null
+    } | null,
+    slug?: string | null,
+    workspaces?: string[] | null,
+    personalWorkspaceId?: string | null,
+    personalDetails?: {
+      email?: string | null,
+      firstName?: string | null,
+      lastName?: string | null,
+      jobTitle?: string | null,
+      conferenceDetails?: string | null,
+      location?: string | null,
+      phoneNumber?: string | null,
+      imageUrl?: string | null,
+      customCompanyLogoUrl?: string | null
+    } | null,
+    workingHours?: {
+      monday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      tuesday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      wednesday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      thursday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      friday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      saturday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      sunday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null
+    } | null,
+    timezone?: string | null
+  }[] | null,
+  total?: number | null,
+  page?: number | null,
+  pageSize?: number | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMe
+
+`users.listMe`
+
+[operation: user-me] READ-ONLY Tell who is calling: your own userId, email and personal workspace. Tells who is calling, with no inputs. In a signed-in (OAuth) session it returns your own userId, so call it first whenever a tool needs your userId (e.g. scheduling-link-list-personal-v2, scheduling-link-init, availability-toggle-set). An API key is not a user, so an API-key call returns only the key's name. → &#123;tenantId, caller: &#123;type: "User", userId, email, name, personalWorkspaceId?&#125; | &#123;type: "ApiKey", keyName&#125;&#125; Note: personalWorkspaceId is where the caller's personal meeting types live (personal-meeting-type-list) see: user-read (full profile for the returned userId), scheduling-link-list-personal-v2 (your booking links).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.users.listMe({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  tenantId?: string | null,
+  caller?: {
+    keyName?: string | null,
+    type?: string | null
+  } | {
+    userId?: string | null,
+    email?: string | null,
+    name?: string | null,
+    personalWorkspaceId?: string | null,
+    type?: string | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRead
+
+`users.listRead`
+
+[operation: user-read] READ-ONLY Fetch the full profile for one user by userId. Fetches the full profile for one user once you already hold their userId. To go the other way — email or name to userId — use user-find first. Unlike the list endpoints, this returns the full profile including personal details, working hours, and timezone. → &#123;id, name, email, isSuperAdmin, licenses, workspaces (set of workspaceIds), salesforce: &#123;email, id&#125; (opt), hubspot: &#123;email, id&#125; (opt), slug (opt), managedWorkspaces, managedTeams, personalDetails (opt): &#123;firstName, lastName, jobTitle, conferenceDetails, location, phoneNumber, imageUrl, customCompanyLogoUrl&#125;, workingHours (opt): &#123;monday..sunday: [&#123;start, end&#125;]&#125;, timezone (opt)&#125; Note: top-level field is id (not userId); workspaces (not workspaceMemberships); salesforce is an object &#123;email, id&#125; (not a string salesforceId); personalDetails/workingHours/timezone are populated here but null on the list endpoints see: user-find (look up userId by email/name), user-find-by-ids (batch fetch), user-update (edit profile), user-update-licenses/workspace-add-users/team-add-users (act on user).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.users.listRead({ userId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  email?: string | null,
+  isSuperAdmin?: boolean | null,
+  managedWorkspaces?: string[] | null,
+  managedTeams?: string[] | null,
+  licenses?: {
+    distro?: boolean | null,
+    chiliCalOrg?: boolean | null,
+    concierge?: boolean | null,
+    conciergeLive?: boolean | null,
+    chat?: boolean | null,
+    handoff?: boolean | null,
+    tier?: string | null
+  } | null,
+  salesforce?: {
+    email?: string | null,
+    id?: string | null,
+    name?: string | null,
+    active?: boolean | null
+  } | null,
+  hubspot?: {
+    email?: string | null,
+    id?: number | null
+  } | null,
+  slug?: string | null,
+  workspaces?: string[] | null,
+  personalWorkspaceId?: string | null,
+  personalDetails?: {
+    email?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    jobTitle?: string | null,
+    conferenceDetails?: string | null,
+    location?: string | null,
+    phoneNumber?: string | null,
+    imageUrl?: string | null,
+    customCompanyLogoUrl?: string | null
+  } | null,
+  workingHours?: {
+    monday?: {
+      start?: string | null,
+      end?: string | null
+    }[] | null,
+    tuesday?: {
+      start?: string | null,
+      end?: string | null
+    }[] | null,
+    wednesday?: {
+      start?: string | null,
+      end?: string | null
+    }[] | null,
+    thursday?: {
+      start?: string | null,
+      end?: string | null
+    }[] | null,
+    friday?: {
+      start?: string | null,
+      end?: string | null
+    }[] | null,
+    saturday?: {
+      start?: string | null,
+      end?: string | null
+    }[] | null,
+    sunday?: {
+      start?: string | null,
+      end?: string | null
+    }[] | null
+  } | null,
+  timezone?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sendsSendInvites
+
+`users.sendsSendInvites`
+
+[operation: user-send-invites] MUTATING — has external side effects Send invitation emails to existing users in bulk. Sends invitation emails to existing users who have not yet been invited, or whose last invite is past the re-invite cooldown. - userIds (opt): list of user IDs to notify; omit to send to all eligible users in the org → &#123;&#125; ⚠ non-idempotent — triggers emails; users within the cooldown window are silently skipped; unknown userIds fail with 404 edge.invite-users-not-found listing them, and no email is sent see: user-invite (create a new user account, optionally sending the invite in one step), user-find (look up user IDs).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.users.sendsSendInvites({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userIds` | `string[]` | No | Users to send (or resend) invite emails to. Omit to send invites to all not-yet-onboarded users. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChiliPiper accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`users.update`
+
+[operation: user-update] MUTATING — DESTRUCTIVE, IDEMPOTENT Update a user's profile: name, title, phone, conference details, booking slug, working hours, timezone. Updates any subset of a user's profile in a single call. Each scalar field is tri-state: OMIT it to leave it unchanged, send null to CLEAR it, or send a value to SET it. Requires the userId (use user-find first). For managing licenses, roles, or workspace membership use user-update-licenses / workspace-add-users / team-add-users instead. - firstName / lastName (opt, nullable): the user's name; either can be set independently - jobTitle (opt, nullable): the user's title - conferenceDetails (opt, nullable): free-text conferencing / video-meeting details shown on their meetings - location (opt, nullable): the user's location - phoneNumber (opt, nullable): the user's phone number - slug (opt, nullable): the user's personal booking-page slug; must be unique in the tenant — a clash returns 409. null removes the slug (deletes the booking link); changing it retires the old slug (existing links stop working) - timezone (opt, nullable): IANA timezone id (e.g. "America/New_York") to pin the scheduling timezone; null reverts to syncing from the connected calendar - workingHours (opt): full weekly working hours (&#123;monday..sunday: [&#123;start:"09:00", end:"17:00"&#125;]&#125;); replaces the user's current hours. Empty day list = unavailable. Not nullable — omit to leave unchanged → updated user profile (same shape as user-read) ⚠ working hours is a full replacement; scalar fields are a tri-state patch (omit=keep, null=clear, value=set) see: user-read (verify), user-find (resolve userId), user-update-licenses (licenses).
+
+**Risk:** `write`
+
+```ts
+await corsair.chilipiper.api.users.update({ userId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+| `firstName` | `string \| null` | No | First name. Omit to leave unchanged; send null to clear. |
+| `lastName` | `string \| null` | No | Last name. Omit to leave unchanged; send null to clear. |
+| `jobTitle` | `string \| null` | No | Job title. Omit to leave unchanged; send null to clear. |
+| `conferenceDetails` | `string \| null` | No | Free-text conferencing / video-meeting details. Omit to leave unchanged; send null to clear. |
+| `location` | `string \| null` | No | Location. Omit to leave unchanged; send null to clear. |
+| `phoneNumber` | `string \| null` | No | Phone number. Omit to leave unchanged; send null to clear. |
+| `slug` | `string \| null` | No | Personal booking-page slug; must be unique in the tenant (a clash returns 409). Omit to leave unchanged; send null to remove the slug (deletes the booking link). Changing it retires the old slug. |
+| `timezone` | `string \| null` | No | IANA timezone id to pin the user's scheduling timezone (e.g. "America/New_York"). Omit to leave unchanged; send null to revert to syncing from the connected calendar. |
+| `workingHours` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="workingHours full type">
+
+```text
+{
+  monday?: {
+    start: string,
+    end: string
+  }[],
+  tuesday?: {
+    start: string,
+    end: string
+  }[],
+  wednesday?: {
+    start: string,
+    end: string
+  }[],
+  thursday?: {
+    start: string,
+    end: string
+  }[],
+  friday?: {
+    start: string,
+    end: string
+  }[],
+  saturday?: {
+    start: string,
+    end: string
+  }[],
+  sunday?: {
+    start: string,
+    end: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  email?: string | null,
+  isSuperAdmin?: boolean | null,
+  managedWorkspaces?: string[] | null,
+  managedTeams?: string[] | null,
+  licenses?: {
+    distro?: boolean | null,
+    chiliCalOrg?: boolean | null,
+    concierge?: boolean | null,
+    conciergeLive?: boolean | null,
+    chat?: boolean | null,
+    handoff?: boolean | null,
+    tier?: string | null
+  } | null,
+  salesforce?: {
+    email?: string | null,
+    id?: string | null,
+    name?: string | null,
+    active?: boolean | null
+  } | null,
+  hubspot?: {
+    email?: string | null,
+    id?: number | null
+  } | null,
+  slug?: string | null,
+  workspaces?: string[] | null,
+  personalWorkspaceId?: string | null,
+  personalDetails?: {
+    email?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    jobTitle?: string | null,
+    conferenceDetails?: string | null,
+    location?: string | null,
+    phoneNumber?: string | null,
+    imageUrl?: string | null,
+    customCompanyLogoUrl?: string | null
+  } | null,
+  workingHours?: {
+    monday?: {
+      start?: string | null,
+      end?: string | null
+    }[] | null,
+    tuesday?: {
+      start?: string | null,
+      end?: string | null
+    }[] | null,
+    wednesday?: {
+      start?: string | null,
+      end?: string | null
+    }[] | null,
+    thursday?: {
+      start?: string | null,
+      end?: string | null
+    }[] | null,
+    friday?: {
+      start?: string | null,
+      end?: string | null
+    }[] | null,
+    saturday?: {
+      start?: string | null,
+      end?: string | null
+    }[] | null,
+    sunday?: {
+      start?: string | null,
+      end?: string | null
+    }[] | null
+  } | null,
+  timezone?: string | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateRoles
+
+`users.updateRoles`
+
+[operation: user-update-roles] MUTATING — DESTRUCTIVE, IDEMPOTENT Change an existing user's roles: Super Admin, Workspace Manager, Team Manager. Changes the roles of one existing user. Each field is optional: OMIT it to keep the user's current value, or send it to REPLACE that value. Requires the userId (use user-find first). To set roles for a brand-new user, use user-invite instead. - isSuperAdmin (opt): true makes the user a Super Admin; false removes it - managedWorkspaces (opt): the full set of workspaceIds the user manages (Workspace Manager role); [] removes every Workspace Manager role. The user must be a member of each workspace: add them with workspace-add-users first - managedTeams (opt): the full set of teamIds the user manages (Team Manager role); [] removes every Team Manager role → updated user (same shape as user-read), incl. isSuperAdmin, managedWorkspaces, managedTeams ⚠ managedWorkspaces and managedTeams are full replacements, not additions. To add one workspace, read the user first (user-read) and send the current managedWorkspaces plus the new id. ⚠ the last Super Admin of the org cannot lose the Super Admin role; such a request leaves all of that user's roles unchanged. Check the returned user. see: user-read (current roles), user-find (resolve userId), workspace-add-users (membership), workspace-list (workspaceIds), team-list-put (teamIds).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.users.updateRoles({ userId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+| `isSuperAdmin` | `boolean` | No | true grants the Super Admin role, false removes it. Omit to keep the current value. |
+| `managedWorkspaces` | `string[]` | No | Full set of workspace ids the user manages (Workspace Manager role); replaces the current set, [] removes all. The user must be a member of each workspace. Omit to keep the current set. |
+| `managedTeams` | `string[]` | No | Full set of team ids the user manages (Team Manager role); replaces the current set, [] removes all. Omit to keep the current set. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  email?: string | null,
+  isSuperAdmin?: boolean | null,
+  managedWorkspaces?: string[] | null,
+  managedTeams?: string[] | null,
+  licenses?: {
+    distro?: boolean | null,
+    chiliCalOrg?: boolean | null,
+    concierge?: boolean | null,
+    conciergeLive?: boolean | null,
+    chat?: boolean | null,
+    handoff?: boolean | null,
+    tier?: string | null
+  } | null,
+  salesforce?: {
+    email?: string | null,
+    id?: string | null,
+    name?: string | null,
+    active?: boolean | null
+  } | null,
+  hubspot?: {
+    email?: string | null,
+    id?: number | null
+  } | null,
+  slug?: string | null,
+  workspaces?: string[] | null,
+  personalWorkspaceId?: string | null,
+  personalDetails?: {
+    email?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    jobTitle?: string | null,
+    conferenceDetails?: string | null,
+    location?: string | null,
+    phoneNumber?: string | null,
+    imageUrl?: string | null,
+    customCompanyLogoUrl?: string | null
+  } | null,
+  workingHours?: {
+    monday?: {
+      start?: string | null,
+      end?: string | null
+    }[] | null,
+    tuesday?: {
+      start?: string | null,
+      end?: string | null
+    }[] | null,
+    wednesday?: {
+      start?: string | null,
+      end?: string | null
+    }[] | null,
+    thursday?: {
+      start?: string | null,
+      end?: string | null
+    }[] | null,
+    friday?: {
+      start?: string | null,
+      end?: string | null
+    }[] | null,
+    saturday?: {
+      start?: string | null,
+      end?: string | null
+    }[] | null,
+    sunday?: {
+      start?: string | null,
+      end?: string | null
+    }[] | null
+  } | null,
+  timezone?: string | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

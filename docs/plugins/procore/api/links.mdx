@@ -1,0 +1,312 @@
+---
+title: "Procore API: Links"
+sidebarTitle: "Links"
+description: "Procore API reference for Links: 6 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkUpdate
+
+`links.bulkUpdate`
+
+Bulk update links. Creates or updates Home Links for the project. Entries with an id update existing links; entries without an id create new ones. Request order becomes each link's position.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.links.bulkUpdate({
+	company_id: '8',
+	project_id: '6778',
+	items: [{ title: 'Site cam', url: 'https://developers.procore.com/reference/authentication' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string,
+  title: string,
+  url: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  url?: string | number | null,
+  position?: number | string | null,
+  project_id?: string | number | null,
+  created_at?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`links.delete`
+
+Delete a link. Soft-deletes the Home Link (moves it to the recycle bin).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.links.delete({ company_id: '8', project_id: '6778', id: '727949' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `id` | `string` | Yes | Unique identifier of the Home Link to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`links.get`
+
+Show link. Returns detailed information for a specific Project Home Link.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.links.get({ project_id: 6778, id: 727949 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Unique identifier for the Project Home Link. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_by` | `object \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `project_id` | `number \| string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForProject
+
+`links.listForProject`
+
+List project links. Returns Home Links for the project, ordered by position.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.links.listForProject({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `view` | `normal \| extended` | No | Response shape. `extended` includes project_id, position, and created_at; default `normal` returns id, title, and url. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    title?: string | number | null,
+    url?: string | number | null,
+    position?: number | string | null,
+    project_id?: string | number | null,
+    created_at?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecycled
+
+`links.listRecycled`
+
+List recycled links. Returns Project Home Links in the recycle bin for the project. Requires Company Admin or Project Home Admin permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.links.listRecycled({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  deleted_at?: string | number | null,
+  id?: number | string | null,
+  title?: string | number | null,
+  url?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`links.restore`
+
+Retrieve recycled link. Restores a specific Project Home Link from the recycle bin. Requires Company Admin or Project Home Admin permission.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.links.restore({ project_id: 6778, id: 727949 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Unique identifier for the Project Home Link. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_by` | `object \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `project_id` | `number \| string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

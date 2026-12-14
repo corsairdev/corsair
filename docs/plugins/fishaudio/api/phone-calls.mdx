@@ -1,0 +1,93 @@
+---
+title: "Fish Audio API: Phone Calls"
+sidebarTitle: "Phone Calls"
+description: "Fish Audio API reference for Phone Calls: 1 `fishaudio.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Fish Audio API reference](/plugins/fishaudio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## place
+
+`phoneCalls.place`
+
+Create Phone Call on the Fish Audio account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fishaudio.api.phoneCalls.place({ agent_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90', phone_number_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90', to_number: '+14155550100' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string \| null` | No | Retry-safe replay key: the same key with the same body returns the call already placed instead of dialing again (24h window). |
+| `agent_id` | `string` | Yes | — |
+| `phone_number_id` | `string` | Yes | The team-owned number to dial from (twilio provider only). |
+| `to_number` | `string` | Yes | Destination in E.164, e.g. +14155550123. |
+| `dynamic_variables` | `Record<string, string \| number \| number \| boolean> \| null` | No | — |
+| `overrides` | `object \| null` | No | Wire twin of @fishaudio/agent-protocol `SessionOverrides` (session.ts). Every field must be allow-listed in Agent.overrides_allowed; unauthorized fields fail session creation loudly rather than being silently dropped. |
+| `metadata` | `Record<string, any> \| null` | No | — |
+| `llm_extra_body` | `Record<string, any> \| null` | No | — |
+| `sip_headers` | `Record<string, string> \| null` | No | Custom SIP headers for this call's INVITE, imported SIP numbers only. Same rules as the number's termination_headers, and merged over them. |
+
+<AccordionGroup>
+<Accordion title="overrides full type">
+
+```text
+{
+  first_message?: string | null,
+  first_message_prompt?: string | null,
+  first_message_start?: agent_first | wait_for_caller | null,
+  first_message_max_wait_ms?: number | null,
+  first_message_interruptible?: boolean | null,
+  system_prompt?: string | null,
+  voice_id?: string | null,
+  language?: en | ja | zh | ko | es | fr | de | pt | it | nl | ar | hi | id | tr | ru | bg | sr | hr | cs | sk | pl | uk | ro | hu | el | sv | da | no | fi | et | lv | lt | ca | he | fa | ur | kk | ka | hy | bn | ta | te | kn | mr | gu | pa | ne | th | vi | ms | tl | af | null,
+  asr?: {
+    model?: deepgram:nova-3 | elevenlabs:scribe_v2_realtime | elevenlabs:scribe_v2_medical | fish_audio:transcribe-stream-1 | fish_audio:transcribe-stream-2 | fish_audio:transcribe-stream-1-dev | null
+  } | null,
+  llm?: {
+    fallback?: {
+      mode: platform | manual | off,
+      models?: {
+        model?: google/gemini-3.5-flash-lite | google/gemini-3.6-flash | google/gemini-3.8-flash | google/gemini-3.6-flash-priority | google/gemini-3.8-flash-priority | google/gemini-3.5-flash-lite-priority | google/gemini-4-hydrogen | google/gemini-4-neon | google/gemini-4-hydrogen-priority | google/gemini-4-neon-priority | google/gemini-2.5-flash | google/gemma-4-26b-a4b-it | anthropic/claude-haiku-4.5 | anthropic/claude-sonnet-4.6 | anthropic/claude-sonnet-5.5 | anthropic/claude-opus-5.5 | anthropic/claude-fable-5.1 | anthropic/claude-fable-5.2 | openai/gpt-5.6-luna | openai/gpt-6-luna | openai/gpt-5 | openai/gpt-6.1-sol | openai/gpt-6.1-terra | openai/gpt-6-astra | openai/gpt-6.2-sol | openai/gpt-4o | openai/gpt-4.1 | openai/gpt-5.6-luna-fast | openai/gpt-6-luna-fast | openai/gpt-6.1-terra-fast | openai/gpt-6.1-sol-fast | openai/gpt-6-astra-fast | openai/gpt-6.2-sol-fast | openai/gpt-4o-fast | openai/gpt-4.1-fast | null,
+        custom?: {
+          base_url: string,
+          model: string,
+          api_key?: string | null,
+          headers?: Record<string, string> | null
+        } | null,
+        ttft_timeout_ms?: number | null,
+        total_timeout_ms?: number | null,
+        parallel?: {
+          kick_in_ms?: number
+        } | null
+      }[] | null,
+      primary?: {
+        ttft_timeout_ms?: number | null,
+        total_timeout_ms?: number | null
+      } | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+

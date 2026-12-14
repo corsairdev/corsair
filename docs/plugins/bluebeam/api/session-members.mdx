@@ -1,0 +1,192 @@
+---
+title: "Bluebeam API: Session Members"
+sidebarTitle: "Session Members"
+description: "Bluebeam API reference for Session Members: 5 `bluebeam.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bluebeam API reference](/plugins/bluebeam/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`sessionMembers.add`
+
+Add user to a Studio Session. Select the relevant Studio region on the connection before sending this request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bluebeam.api.sessionMembers.add({ sessionId: 'example', Email: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `Email` | `string` | Yes | — |
+| `SendEmail` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bluebeam accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`sessionMembers.get`
+
+Get a single user in a Studio Session. Select the relevant Studio region on the connection before sending this request.
+
+**Risk:** `read`
+
+```ts
+await corsair.bluebeam.api.sessionMembers.get({ sessionId: 'example', id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Email` | `string \| null` | No | — |
+| `Id` | `number \| null` | No | — |
+| `IsSessionOwner` | `boolean \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `RestrictedStatus` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `StatusMessage` | `string \| null` | No | — |
+
+
+
+---
+
+## invite
+
+`sessionMembers.invite`
+
+Invite user to Studio Session by email. Select the relevant Studio region on the connection before sending this request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bluebeam.api.sessionMembers.invite({ sessionId: 'example', Email: 'reviewer@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `Email` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bluebeam accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`sessionMembers.list`
+
+Get all users in a Studio Session. Select the relevant Studio region on the connection before sending this request.
+
+**Risk:** `read`
+
+```ts
+await corsair.bluebeam.api.sessionMembers.list({ sessionId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SessionUsers` | `object[] \| null` | No | — |
+| `TotalCount` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="SessionUsers full type">
+
+```text
+{
+  Email?: string | null,
+  Id?: number | null,
+  IsSessionOwner?: boolean | null,
+  Name?: string | null,
+  RestrictedStatus?: string | null,
+  Status?: string | null,
+  StatusMessage?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`sessionMembers.update`
+
+Pending status will ask the Session owner to decide on their next login.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bluebeam.api.sessionMembers.update({ sessionId: 'example', id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `id` | `number` | Yes | To update current user, specify id 0 |
+| `RestrictedStatus` | `string` | No | — |
+| `StatusMessage` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bluebeam accepted the call; it answered with no body. |
+
+
+
+---

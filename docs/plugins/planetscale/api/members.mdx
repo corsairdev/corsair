@@ -1,0 +1,251 @@
+---
+title: "PlanetScale API: Members"
+sidebarTitle: "Members"
+description: "PlanetScale API reference for Members: 4 `planetscale.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PlanetScale API reference](/plugins/planetscale/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`members.get`
+
+Get an organization member.
+
+**Risk:** `read`
+
+```ts
+await corsair.planetscale.api.members.get({ organization: 'myorg', id: '34rbgzmvgb9m' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | The name of the organization |
+| `id` | `string` | Yes | The ID of the user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the membership |
+| `user` | `object \| null` | No | — |
+| `role` | `string \| null` | No | The role of the user in the organization. A built-in name (admin, member, analyst) or a custom role slug. |
+| `created_at` | `string \| null` | No | When the membership was created |
+| `updated_at` | `string \| null` | No | When the membership was last updated |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | null,
+  display_name?: string | null,
+  name?: string | null | null,
+  email?: string | null,
+  avatar_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  two_factor_auth_configured?: boolean | null,
+  default_organization?: {
+    id?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    deleted_at?: string | null | null
+  } | null | null,
+  sso?: boolean | null | null,
+  managed?: boolean | null | null,
+  directory_managed?: boolean | null | null,
+  email_verified?: boolean | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`members.list`
+
+List organization members.
+
+**Risk:** `read`
+
+```ts
+await corsair.planetscale.api.members.list({ organization: 'myorg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | The name of the organization |
+| `q` | `string` | No | Search term to filter members by name or email |
+| `mfa_configured` | `boolean` | No | Filter members by whether they have configured multi-factor authentication |
+| `role` | `string[]` | No | Filter members by built-in role names or custom role slugs |
+| `page` | `number` | No | If provided, specifies the page offset of returned results |
+| `per_page` | `number` | No | If provided, specifies the number of returned results |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | The response type. Always "list" for paginated responses. |
+| `current_page` | `number \| null` | No | The current page number |
+| `per_page` | `number \| null` | No | The maximum number of results per page |
+| `next_page` | `number \| null \| null` | No | The next page number, or null when this is the last page |
+| `next_page_url` | `string \| null \| null` | No | The next page of results, or null when this is the last page |
+| `prev_page` | `number \| null \| null` | No | The previous page number, or null when this is the first page |
+| `prev_page_url` | `string \| null \| null` | No | The previous page of results, or null when this is the first page |
+| `total_count` | `number \| null` | No | The total number of matching results |
+| `total_pages` | `number \| null` | No | The total number of pages of matching results |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  user?: {
+    id?: string | null,
+    display_name?: string | null,
+    name?: string | null | null,
+    email?: string | null,
+    avatar_url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    two_factor_auth_configured?: boolean | null,
+    default_organization?: {
+      id?: string | null,
+      name?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      deleted_at?: string | null | null
+    } | null | null,
+    sso?: boolean | null | null,
+    managed?: boolean | null | null,
+    directory_managed?: boolean | null | null,
+    email_verified?: boolean | null | null
+  } | null,
+  role?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeOrganizationMember
+
+`members.removeOrganizationMember`
+
+Remove a member from an organization.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.planetscale.api.members.removeOrganizationMember({ organization: 'myorg', id: '34rbgzmvgb9m' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | The name of the organization |
+| `id` | `string` | Yes | The ID of the user |
+| `delete_passwords` | `boolean` | No | Whether to delete all passwords associated with the member. Only available when removing other members (not yourself). |
+| `delete_service_tokens` | `boolean` | No | Whether to delete all service tokens associated with the member. Only available when removing other members (not yourself). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PlanetScale accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`members.update`
+
+Update organization member role.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planetscale.api.members.update({ organization: 'myorg', id: '34rbgzmvgb9m', role: 'read_only' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | The name of the organization |
+| `id` | `string` | Yes | The ID of the user |
+| `role` | `string` | Yes | The role to assign: a built-in name (admin, member, analyst) or a custom role slug. Cannot update your own role. Roles managed by IdP cannot be updated via API. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the membership |
+| `user` | `object \| null` | No | — |
+| `role` | `string \| null` | No | The role of the user in the organization. A built-in name (admin, member, analyst) or a custom role slug. |
+| `created_at` | `string \| null` | No | When the membership was created |
+| `updated_at` | `string \| null` | No | When the membership was last updated |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | null,
+  display_name?: string | null,
+  name?: string | null | null,
+  email?: string | null,
+  avatar_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  two_factor_auth_configured?: boolean | null,
+  default_organization?: {
+    id?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    deleted_at?: string | null | null
+  } | null | null,
+  sso?: boolean | null | null,
+  managed?: boolean | null | null,
+  directory_managed?: boolean | null | null,
+  email_verified?: boolean | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

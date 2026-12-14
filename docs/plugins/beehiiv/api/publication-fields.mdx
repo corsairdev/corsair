@@ -1,0 +1,382 @@
+---
+title: "beehiiv API: Publication Fields"
+sidebarTitle: "Publication Fields"
+description: "beehiiv API reference for Publication Fields: 6 `beehiiv.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [beehiiv API reference](/plugins/beehiiv/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`publicationFields.create`
+
+Create publication field &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: publication_fields:write&lt;/Badge&gt;.
+
+**Risk:** `write`
+
+```ts
+await corsair.beehiiv.api.publicationFields.create({ display: 'Display', kind: 'text' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `display` | `string` | Yes | The human readable label for the field. |
+| `kind` | `text \| number \| boolean \| date \| color \| url \| image_url \| rss_feed_url \| json` | Yes | The type of value the publication field holds. |
+| `name` | `string \| null` | No | The merge tag key for the field, unique within the workspace. Derived from `display` when omitted. Normalized to start with a letter and contain only lowercase letters, numbers and underscores, so `Support Email` is stored as `support_email`. A `date` or `number` field also claims its format variants, so `launch_date_mdy` is rejected with `NAME_CLASHES` while a `date` field named `launch_date` exists, and the other way around. |
+| `value_source` | `static \| fetched \| null` | No | Where the value for each publication comes from. |
+| `default_value` | `string \| null` | No | The value used for publications that have not set one of their own. Required for every kind except `json` and `rss_feed_url`. |
+| `endpoint_url` | `string \| null` | No | The URL the value is retrieved from. Required when `value_source` is `fetched` and rejected otherwise. May contain merge tags that resolve per publication. |
+| `response_keys` | `object[] \| null` | No | The keys declared within the fetched JSON response body. Required when `kind` is `json` and rejected otherwise. A `number` or `date` key also claims its format variants, so a key `temp_round2` is rejected with `RESPONSE_KEYS_CLASHES` beside a `number` key named `temp`. |
+
+<AccordionGroup>
+<Accordion title="response_keys full type">
+
+```text
+{
+  key: string,
+  kind: text | number | date | url | image_url
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  display?: string | null,
+  kind?: string | null,
+  value_source?: string | null,
+  default_value?: string | null | null,
+  endpoint_url?: string | null | null,
+  response_keys?: {
+    key?: string | null,
+    kind?: string | null
+  }[] | null,
+  status?: string | null,
+  created?: number | null,
+  updated?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`publicationFields.get`
+
+Get publication field &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: publication_fields:read&lt;/Badge&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.beehiiv.api.publicationFields.get({ publicationFieldId: 'pub_field_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationFieldId` | `string` | Yes | The prefixed ID of the publication field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  display?: string | null,
+  kind?: string | null,
+  value_source?: string | null,
+  default_value?: string | null | null,
+  endpoint_url?: string | null | null,
+  response_keys?: {
+    key?: string | null,
+    kind?: string | null
+  }[] | null,
+  status?: string | null,
+  created?: number | null,
+  updated?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`publicationFields.list`
+
+List publication fields &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: publication_fields:read&lt;/Badge&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.beehiiv.api.publicationFields.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number \| null` | No | A limit on the number of objects to be returned. The limit can range between 1 and 100, and the default is 10. |
+| `cursor` | `string \| null` | No | **Cursor-based pagination (recommended)**: Use this opaque cursor token to fetch the next page of results. When provided, pagination will use cursor-based method which is more efficient and consistent than offset-based pagination. |
+| `page` | `number \| null` | No | **Offset-based pagination (deprecated)**: Page number for offset-based pagination. Please migrate to cursor-based pagination using the `cursor` parameter. If not specified, results 1-10 from page 1 will be returned. |
+| `status` | `active \| archived \| all \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of publication fields. |
+| `limit` | `number \| null \| null` | No | The limit placed on the results. If no limit was specified in the request, this defaults to 10. |
+| `has_more` | `boolean \| null \| null` | No | **Cursor pagination only**: Indicates whether there are more results available after the current page. Only present when using cursor-based pagination. |
+| `next_cursor` | `string \| null \| null` | No | **Cursor pagination only**: The cursor token to use for fetching the next page of results. This will be null if has_more is false. Only present when using cursor-based pagination. |
+| `page` | `number \| null \| null` | No | **Offset pagination only**: The page of results returned. Only present when using the deprecated `page` parameter. |
+| `total_results` | `number \| null \| null` | No | The total number of results from all pages. |
+| `total_pages` | `number \| null \| null` | No | **Offset pagination only**: The total number of pages. Only present when using the deprecated `page` parameter. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  display?: string | null,
+  kind?: string | null,
+  value_source?: string | null,
+  default_value?: string | null | null,
+  endpoint_url?: string | null | null,
+  response_keys?: {
+    key?: string | null,
+    kind?: string | null
+  }[] | null,
+  status?: string | null,
+  created?: number | null,
+  updated?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listValues
+
+`publicationFields.listValues`
+
+List publication field values &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: publication_fields:read&lt;/Badge&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.beehiiv.api.publicationFields.listValues({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publication_id` | `string \| null` | No | The prefixed ID of the publication. |
+| `publication_field_id` | `string \| null` | No | The prefixed ID of the publication field. |
+| `status` | `active \| archived \| all \| null` | No | — |
+| `limit` | `number \| null` | No | A limit on the number of objects to be returned. The limit can range between 1 and 100, and the default is 10. |
+| `cursor` | `string \| null` | No | **Cursor-based pagination (recommended)**: Use this opaque cursor token to fetch the next page of results. When provided, pagination will use cursor-based method which is more efficient and consistent than offset-based pagination. |
+| `page` | `number \| null` | No | **Offset-based pagination (deprecated)**: Page number for offset-based pagination. Please migrate to cursor-based pagination using the `cursor` parameter. If not specified, results 1-10 from page 1 will be returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of publication field values. |
+| `limit` | `number \| null \| null` | No | The limit placed on the results. If no limit was specified in the request, this defaults to 10. |
+| `has_more` | `boolean \| null \| null` | No | **Cursor pagination only**: Indicates whether there are more results available after the current page. Only present when using cursor-based pagination. |
+| `next_cursor` | `string \| null \| null` | No | **Cursor pagination only**: The cursor token to use for fetching the next page of results. This will be null if has_more is false. Only present when using cursor-based pagination. |
+| `page` | `number \| null \| null` | No | **Offset pagination only**: The page of results returned. Only present when using the deprecated `page` parameter. |
+| `total_results` | `number \| null \| null` | No | The total number of results from all pages. |
+| `total_pages` | `number \| null \| null` | No | **Offset pagination only**: The total number of pages. Only present when using the deprecated `page` parameter. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  publication_field_id?: string | null,
+  publication_field_name?: string | null,
+  publication_id?: string | null,
+  publication_name?: string | null,
+  value?: string | null | null,
+  status?: string | null,
+  fetched_at?: number | null | null,
+  key_values?: {
+    key?: string | null,
+    value?: string | null | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`publicationFields.update`
+
+Update publication field &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: publication_fields:write&lt;/Badge&gt;.
+
+**Risk:** `write`
+
+```ts
+await corsair.beehiiv.api.publicationFields.update({ publicationFieldId: 'pub_field_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationFieldId` | `string` | Yes | The prefixed ID of the publication field. |
+| `display` | `string \| null` | No | The human readable label for the field. |
+| `default_value` | `string \| null` | No | The value used for publications that have not set one of their own. |
+| `endpoint_url` | `string \| null` | No | The URL the value is retrieved from. Only supported for fetched fields. May contain merge tags that resolve per publication. |
+| `response_keys` | `object[] \| null` | No | The keys declared within the fetched JSON response body. Replaces the existing list. Only supported for `json` fields. A `number` or `date` key also claims its format variants, so a key `temp_round2` is rejected with `RESPONSE_KEYS_CLASHES` beside a `number` key named `temp`. |
+| `status` | `active \| archived \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="response_keys full type">
+
+```text
+{
+  key: string,
+  kind: text | number | date | url | image_url
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  display?: string | null,
+  kind?: string | null,
+  value_source?: string | null,
+  default_value?: string | null | null,
+  endpoint_url?: string | null | null,
+  response_keys?: {
+    key?: string | null,
+    kind?: string | null
+  }[] | null,
+  status?: string | null,
+  created?: number | null,
+  updated?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateValues
+
+`publicationFields.updateValues`
+
+Assign publication field values &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: publication_fields:write&lt;/Badge&gt;.
+
+**Risk:** `write`
+
+```ts
+await corsair.beehiiv.api.publicationFields.updateValues({
+	publicationFieldId: 'pub_field_00000000-0000-0000-0000-000000000000',
+	values: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationFieldId` | `string` | Yes | The prefixed ID of the publication field. |
+| `values` | `Record<string, string \| null>` | Yes | The value each publication should resolve to, keyed by prefixed publication ID. A null or empty value clears the publication's own value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  assigned?: number | null,
+  cleared?: number | null,
+  errors?: {
+    publication_id?: string | null,
+    errors?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

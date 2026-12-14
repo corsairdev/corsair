@@ -1,0 +1,136 @@
+---
+title: "Plaid API: Bank Transfer"
+sidebarTitle: "Bank Transfer"
+description: "Plaid API reference for Bank Transfer: 2 `plaid.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Plaid API reference](/plugins/plaid/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## event.list
+
+`bankTransfer.event.list`
+
+List bank transfer events.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.bankTransfer.event.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string \| null` | No | The start datetime of bank transfers to list. This should be in RFC 3339 format (i.e. `2019-12-06T22:35:49Z`) |
+| `end_date` | `string \| null` | No | The end datetime of bank transfers to list. This should be in RFC 3339 format (i.e. `2019-12-06T22:35:49Z`) |
+| `bank_transfer_id` | `string \| null` | No | Plaid's unique identifier for a bank transfer. |
+| `account_id` | `string \| null` | No | The account ID to get events for all transactions to/from an account. |
+| `bank_transfer_type` | `debit \| credit \| null` | No | The type of bank transfer. This will be either `debit` or `credit`. A `debit` indicates a transfer of money into your origination account; a `credit` indicates a transfer of money out of your origination account. |
+| `event_types` | `(pending \| cancelled \| failed \| posted \| reversed)[]` | No | Filter events by event type. |
+| `count` | `number \| null` | No | The maximum number of bank transfer events to return. If the number of events matching the above parameters is greater than `count`, the most recent events will be returned. |
+| `offset` | `number \| null` | No | The offset into the list of bank transfer events. When `count`=25 and `offset`=0, the first 25 events will be returned. When `count`=25 and `offset`=25, the next 25 bank transfer events will be returned. |
+| `origination_account_id` | `string \| null` | No | The origination account ID to get events for transfers from a specific origination account. |
+| `direction` | `inbound \| outbound \| null` | No | Indicates the direction of the transfer: `outbound`: for API-initiated transfers `inbound`: for payments received by the FBO account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bank_transfer_events` | `object[] \| null` | No | — |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="bank_transfer_events full type">
+
+```text
+{
+  event_id?: number | null,
+  timestamp?: string | null,
+  event_type?: string | null,
+  account_id?: string | null,
+  bank_transfer_id?: string | null,
+  origination_account_id?: string | null | null,
+  bank_transfer_type?: string | null,
+  bank_transfer_amount?: string | null,
+  bank_transfer_iso_currency_code?: string | null,
+  failure_reason?: {
+    ach_return_code?: string | null | null,
+    description?: string | null | null
+  } | null | null,
+  direction?: string | null | null,
+  receiver_details?: {
+    available_balance?: string | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## event.sync
+
+`bankTransfer.event.sync`
+
+Sync bank transfer events.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.bankTransfer.event.sync({ after_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after_id` | `number` | Yes | The latest (largest) `event_id` fetched via the sync endpoint, or 0 initially. |
+| `count` | `number \| null` | No | The maximum number of bank transfer events to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bank_transfer_events` | `object[] \| null` | No | — |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="bank_transfer_events full type">
+
+```text
+{
+  event_id?: number | null,
+  timestamp?: string | null,
+  event_type?: string | null,
+  account_id?: string | null,
+  bank_transfer_id?: string | null,
+  origination_account_id?: string | null | null,
+  bank_transfer_type?: string | null,
+  bank_transfer_amount?: string | null,
+  bank_transfer_iso_currency_code?: string | null,
+  failure_reason?: {
+    ach_return_code?: string | null | null,
+    description?: string | null | null
+  } | null | null,
+  direction?: string | null | null,
+  receiver_details?: {
+    available_balance?: string | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

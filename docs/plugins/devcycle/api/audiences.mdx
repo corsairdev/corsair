@@ -1,0 +1,577 @@
+---
+title: "DevCycle API: Audiences"
+sidebarTitle: "Audiences"
+description: "DevCycle API reference for Audiences: 7 `devcycle.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [DevCycle API reference](/plugins/devcycle/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`audiences.create`
+
+Creates a reusable audience in a project: a set of filters on user properties (user ID, email, country, platform, app version, custom properties, other audiences) that feature targeting rules can reference. Returns the audience.
+
+**Risk:** `write`
+
+```ts
+await corsair.devcycle.api.audiences.create({
+	project: 'checkout-web',
+	name: 'Beta testers',
+	key: 'beta-testers',
+	filters: {
+		filters: [{
+			type: 'user',
+			subType: 'email',
+			comparator: 'contain',
+			values: ['@devcycle.com'],
+		}],
+		operator: 'and',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | A Project key or ID |
+| `name` | `string` | No | Audience display name, must be set for project-level audiences. |
+| `key` | `string` | No | Audience unique project-level key, must be set for project-level audiences. Must only contain lower-case characters and `_`, `-` or `.`. |
+| `description` | `string` | No | Audience description. |
+| `filters` | `object` | Yes | Audience filters, describing logic for segmenting users |
+| `tags` | `string[]` | No | Tags to organize project-level audiences on the dashboard |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  filters: (
+    {
+      type: all
+    } | {
+      subType: user_id | email | platform | deviceModel,
+      comparator: = | != | exist | !exist | contain | !contain | startWith | !startWith | endWith | !endWith,
+      values?: string[],
+      type: user
+    } | {
+      subType: country,
+      comparator: = | != | exist | !exist | contain | !contain | startWith | !startWith | endWith | !endWith,
+      values?: string[],
+      type: user
+    } | {
+      comparator: = | != |
+    > |
+  >= | < | <= | exist | !exist, values?: string[], type: user, subType: appVersion} | {
+    comparator: = | != |
+  > |>= | < | <= | exist | !exist, values?: string[], type: user, subType: appVersion} | {
+    comparator: = | != |
+  > |>= | < | <= | exist | !exist | contain | !contain | startWith | !startWith | endWith | !endWith, dataKey: string, dataKeyType: String | Boolean | Number, values?: (string | number | boolean)[], type: user, subType: customData})[],
+  operator: and | or
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Audience display name, must be set for project-level audiences. |
+| `key` | `string \| null` | No | Audience unique project-level key, must be set for project-level audiences. Must only contain lower-case characters and `_`, `-` or `.`. |
+| `description` | `string \| null` | No | Audience description. |
+| `_id` | `string \| null` | No | A unique Audience ID |
+| `_project` | `string \| null` | No | The Project owning the Audience |
+| `filters` | `object \| null` | No | Audience filters, describing logic for segmenting users |
+| `source` | `string \| null` | No | Source that created the Audience |
+| `_createdBy` | `string \| null` | No | User who created the Audience |
+| `createdAt` | `string \| null` | No | The date the feature was created |
+| `updatedAt` | `string \| null` | No | The date the feature was last updated |
+| `tags` | `string[] \| null` | No | Tags to organize project-level audiences on the dashboard |
+| `readonly` | `boolean \| null` | No | Readonly state based on the Users Permission to modify the Audience |
+| `hasUsage` | `boolean \| null` | No | Whether the audience is in use by a feature |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  filters?: (
+    {
+      type?: string | null
+    } | {
+      subType?: string | null,
+      comparator?: string | null,
+      values?: string[] | null,
+      type?: string | null
+    } | {
+      subType?: string | null,
+      comparator?: string | null,
+      values?: string[] | null,
+      type?: string | null
+    } | {
+      comparator?: string | null,
+      values?: string[] | null,
+      type?: string | null,
+      subType?: string | null
+    } | {
+      comparator?: string | null,
+      values?: string[] | null,
+      type?: string | null,
+      subType?: string | null
+    } | {
+      comparator?: string | null,
+      dataKey?: string | null,
+      dataKeyType?: string | null,
+      values?: (string | number | boolean)[] | null,
+      type?: string | null,
+      subType?: string | null
+    }
+  )[] | null,
+  operator?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`audiences.delete`
+
+Deletes a reusable audience by key or ID. An audience still used by a feature or another audience cannot be deleted (412).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.devcycle.api.audiences.delete({ key: 'new-checkout-flow', project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | A Audience key or ID |
+| `project` | `string` | Yes | A Project key or ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | DevCycle accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`audiences.get`
+
+Returns a reusable audience by key or ID, with its filters and tags.
+
+**Risk:** `read`
+
+```ts
+await corsair.devcycle.api.audiences.get({ key: 'new-checkout-flow', project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | A Audience key or ID |
+| `project` | `string` | Yes | A Project key or ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Audience display name, must be set for project-level audiences. |
+| `key` | `string \| null` | No | Audience unique project-level key, must be set for project-level audiences. Must only contain lower-case characters and `_`, `-` or `.`. |
+| `description` | `string \| null` | No | Audience description. |
+| `_id` | `string \| null` | No | A unique Audience ID |
+| `_project` | `string \| null` | No | The Project owning the Audience |
+| `filters` | `object \| null` | No | Audience filters, describing logic for segmenting users |
+| `source` | `string \| null` | No | Source that created the Audience |
+| `_createdBy` | `string \| null` | No | User who created the Audience |
+| `createdAt` | `string \| null` | No | The date the feature was created |
+| `updatedAt` | `string \| null` | No | The date the feature was last updated |
+| `tags` | `string[] \| null` | No | Tags to organize project-level audiences on the dashboard |
+| `readonly` | `boolean \| null` | No | Readonly state based on the Users Permission to modify the Audience |
+| `hasUsage` | `boolean \| null` | No | Whether the audience is in use by a feature |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  filters?: (
+    {
+      type?: string | null
+    } | {
+      subType?: string | null,
+      comparator?: string | null,
+      values?: string[] | null,
+      type?: string | null
+    } | {
+      subType?: string | null,
+      comparator?: string | null,
+      values?: string[] | null,
+      type?: string | null
+    } | {
+      comparator?: string | null,
+      values?: string[] | null,
+      type?: string | null,
+      subType?: string | null
+    } | {
+      comparator?: string | null,
+      values?: string[] | null,
+      type?: string | null,
+      subType?: string | null
+    } | {
+      comparator?: string | null,
+      dataKey?: string | null,
+      dataKeyType?: string | null,
+      values?: (string | number | boolean)[] | null,
+      type?: string | null,
+      subType?: string | null
+    }
+  )[] | null,
+  operator?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUsage
+
+`audiences.getUsage`
+
+Lists the features (with the environments and targeting rules) and other audiences that directly use an audience.
+
+**Risk:** `read`
+
+```ts
+await corsair.devcycle.api.audiences.getUsage({ key: 'new-checkout-flow', project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | A Audience key or ID |
+| `project` | `string` | Yes | A Project key or ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `features` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="features full type">
+
+```text
+{
+  key?: string | null,
+  name?: string | null,
+  id?: string | null,
+  environments?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`audiences.list`
+
+Lists a project's reusable audiences with their filters. includeUsage adds the features and audiences that use each one. Paged with page (from 1) and perPage, sorted with sortBy and sortOrder.
+
+**Risk:** `read`
+
+```ts
+await corsair.devcycle.api.audiences.list({ project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `perPage` | `number` | No | — |
+| `sortBy` | `createdAt \| updatedAt \| name \| key \| propertyKey` | No | — |
+| `sortOrder` | `asc \| desc` | No | — |
+| `search` | `string` | No | — |
+| `createdBy` | `string` | No | — |
+| `includeUsage` | `boolean` | No | — |
+| `project` | `string` | Yes | A Project key or ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  key?: string | null,
+  description?: string | null,
+  _id?: string | null,
+  _project?: string | null,
+  filters?: {
+    filters?: (
+      {
+        type?: string | null
+      } | {
+        subType?: string | null,
+        comparator?: string | null,
+        values?: string[] | null,
+        type?: string | null
+      } | {
+        subType?: string | null,
+        comparator?: string | null,
+        values?: string[] | null,
+        type?: string | null
+      } | {
+        comparator?: string | null,
+        values?: string[] | null,
+        type?: string | null,
+        subType?: string | null
+      } | {
+        comparator?: string | null,
+        values?: string[] | null,
+        type?: string | null,
+        subType?: string | null
+      } | {
+        comparator?: string | null,
+        dataKey?: string | null,
+        dataKeyType?: string | null,
+        values?: (string | number | boolean)[] | null,
+        type?: string | null,
+        subType?: string | null
+      }
+    )[] | null,
+    operator?: string | null
+  } | null,
+  source?: string | null,
+  _createdBy?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  tags?: string[] | null,
+  readonly?: boolean | null,
+  hasUsage?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## patchFilters
+
+`audiences.patchFilters`
+
+Beta. Adds or removes values in one filter of an audience (instructions: op addFilterValues or removeFilterValues; action.filterIndex is the filter's position as a string, "0" for the first, and action.values a list of values), without resending the whole filter tree. Features that target the audience serve by the new filters at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.devcycle.api.audiences.patchFilters({
+	project: 'checkout-web',
+	key: 'beta-testers',
+	instructions: [{
+		op: 'addFilterValues',
+		action: {
+			filterIndex: '0',
+			values: ['ana@devcycle.com', 'li@devcycle.com'],
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | A Audience key or ID |
+| `project` | `string` | Yes | A Project key or ID |
+| `instructions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="instructions full type">
+
+```text
+{
+  op: addFilterValues | removeFilterValues,
+  action: {
+    values: (string | number | boolean)[],
+    filterIndex: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | DevCycle accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`audiences.update`
+
+Updates an audience's name, description, filters or tags by key or ID (key), and renames it with newKey. To rename, pass the audience's ID as key: by key, DevCycle answers 404 to a rename and changes nothing (live 2026-12-08). Features that target the audience serve by the new filters at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.devcycle.api.audiences.update({ key: 'new-checkout-flow', project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | A Audience key or ID |
+| `project` | `string` | Yes | A Project key or ID |
+| `name` | `string` | No | Audience display name, must be set for project-level audiences. |
+| `newKey` | `string` | No | A new key for the audience (renames it); key names the audience to update. |
+| `description` | `string` | No | Audience description. |
+| `filters` | `object` | No | Audience filters, describing logic for segmenting users |
+| `tags` | `string[]` | No | Tags to organize project-level audiences on the dashboard |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  filters: (
+    {
+      type: all
+    } | {
+      subType: user_id | email | platform | deviceModel,
+      comparator: = | != | exist | !exist | contain | !contain | startWith | !startWith | endWith | !endWith,
+      values?: string[],
+      type: user
+    } | {
+      subType: country,
+      comparator: = | != | exist | !exist | contain | !contain | startWith | !startWith | endWith | !endWith,
+      values?: string[],
+      type: user
+    } | {
+      comparator: = | != |
+    > |
+  >= | < | <= | exist | !exist, values?: string[], type: user, subType: appVersion} | {
+    comparator: = | != |
+  > |>= | < | <= | exist | !exist, values?: string[], type: user, subType: appVersion} | {
+    comparator: = | != |
+  > |>= | < | <= | exist | !exist | contain | !contain | startWith | !startWith | endWith | !endWith, dataKey: string, dataKeyType: String | Boolean | Number, values?: (string | number | boolean)[], type: user, subType: customData})[],
+  operator: and | or
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Audience display name, must be set for project-level audiences. |
+| `key` | `string \| null` | No | Audience unique project-level key, must be set for project-level audiences. Must only contain lower-case characters and `_`, `-` or `.`. |
+| `description` | `string \| null` | No | Audience description. |
+| `_id` | `string \| null` | No | A unique Audience ID |
+| `_project` | `string \| null` | No | The Project owning the Audience |
+| `filters` | `object \| null` | No | Audience filters, describing logic for segmenting users |
+| `source` | `string \| null` | No | Source that created the Audience |
+| `_createdBy` | `string \| null` | No | User who created the Audience |
+| `createdAt` | `string \| null` | No | The date the feature was created |
+| `updatedAt` | `string \| null` | No | The date the feature was last updated |
+| `tags` | `string[] \| null` | No | Tags to organize project-level audiences on the dashboard |
+| `readonly` | `boolean \| null` | No | Readonly state based on the Users Permission to modify the Audience |
+| `hasUsage` | `boolean \| null` | No | Whether the audience is in use by a feature |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  filters?: (
+    {
+      type?: string | null
+    } | {
+      subType?: string | null,
+      comparator?: string | null,
+      values?: string[] | null,
+      type?: string | null
+    } | {
+      subType?: string | null,
+      comparator?: string | null,
+      values?: string[] | null,
+      type?: string | null
+    } | {
+      comparator?: string | null,
+      values?: string[] | null,
+      type?: string | null,
+      subType?: string | null
+    } | {
+      comparator?: string | null,
+      values?: string[] | null,
+      type?: string | null,
+      subType?: string | null
+    } | {
+      comparator?: string | null,
+      dataKey?: string | null,
+      dataKeyType?: string | null,
+      values?: (string | number | boolean)[] | null,
+      type?: string | null,
+      subType?: string | null
+    }
+  )[] | null,
+  operator?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

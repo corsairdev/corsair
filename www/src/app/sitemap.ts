@@ -22,7 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 			priority: 1.0,
 		},
 		// The MCP gateway pages, moved here from lug.dev.
-		...['/pricing', '/mcp-gateway', '/connect', '/skills', '/compare'].map(
+		...['/mcp-gateway', '/pricing', '/connect', '/skills', '/compare'].map(
 			(path) => ({
 				url: `https://corsair.dev${path}`,
 				changeFrequency: 'weekly' as const,
@@ -48,6 +48,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 			url: 'https://corsair.dev/security',
 			changeFrequency: 'monthly',
 			priority: 0.5,
+		},
+		{
+			url: 'https://corsair.dev/partners',
+			changeFrequency: 'monthly',
+			priority: 0.5,
+		},
+		{
+			url: 'https://corsair.dev/brand',
+			changeFrequency: 'monthly',
+			priority: 0.4,
 		},
 		...COMPARE_SLUGS.map((slug) => ({
 			url: `https://corsair.dev/compare/${slug}`,

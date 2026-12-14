@@ -1,0 +1,199 @@
+---
+title: "Garmin API: Weight"
+sidebarTitle: "Weight"
+description: "Garmin API reference for Weight: 2 `garmin.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Garmin API reference](/plugins/garmin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listEntries
+
+`weight.listEntries`
+
+Retrieve all weight entries for a specified date range up to a maximum of 364 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.garmin.api.weight.listEntries({ startDate: '2026-08-20', endDate: '2026-08-24' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | Yes | The start date (user's local calendar) of the range, inclusive. Format yyyy-MM-dd. |
+| `endDate` | `string` | Yes | The end date (user's local calendar) of the range, inclusive. Format yyyy-MM-dd. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  date?: number | null,
+  calendarDate?: string | null,
+  weight?: number | null,
+  bmi?: number | null,
+  bodyFat?: number | null,
+  bodyWater?: number | null,
+  boneMass?: number | null,
+  muscleMass?: number | null,
+  physiqueRating?: number | null,
+  visceralFat?: number | null,
+  metabolicAge?: number | null,
+  timestampGMT?: number | null,
+  weightDelta?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSummaries
+
+`weight.listSummaries`
+
+Retrieve weight summaries for a date range, including daily latest weights, the range average, and adjacent weights.
+
+**Risk:** `read`
+
+```ts
+await corsair.garmin.api.weight.listSummaries({ startDate: '2026-08-20', endDate: '2026-08-24' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | Yes | The start date (user's local calendar) of the range, inclusive. Format yyyy-MM-dd. |
+| `endDate` | `string` | Yes | The end date (user's local calendar) of the range, inclusive. Format yyyy-MM-dd. |
+| `includeAll` | `boolean` | No | If true, include all weight entries for each day in the range. If false, only include the latest weight entry for each day. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dailyWeightSummaries` | `object[] \| null` | No | Daily weight summaries within the requested date range. |
+| `totalAverage` | `object \| null` | No | Average measurements calculated over the requested date range. |
+| `previousDateWeight` | `object \| null` | No | Latest weight measurement before the requested date range, for graph context. |
+| `nextDateWeight` | `object \| null` | No | Earliest weight measurement after the requested date range, for graph context. |
+
+<AccordionGroup>
+<Accordion title="dailyWeightSummaries full type">
+
+```text
+{
+  summaryDate?: string | null,
+  numOfWeightEntries?: number | null,
+  minWeight?: number | null,
+  maxWeight?: number | null,
+  latestWeight?: {
+    date?: number | null,
+    calendarDate?: string | null,
+    weight?: number | null,
+    bmi?: number | null,
+    bodyFat?: number | null,
+    bodyWater?: number | null,
+    boneMass?: number | null,
+    muscleMass?: number | null,
+    physiqueRating?: number | null,
+    visceralFat?: number | null,
+    metabolicAge?: number | null,
+    timestampGMT?: number | null,
+    weightDelta?: number | null
+  } | null,
+  allWeightMetrics?: {
+    date?: number | null,
+    calendarDate?: string | null,
+    weight?: number | null,
+    bmi?: number | null,
+    bodyFat?: number | null,
+    bodyWater?: number | null,
+    boneMass?: number | null,
+    muscleMass?: number | null,
+    physiqueRating?: number | null,
+    visceralFat?: number | null,
+    metabolicAge?: number | null,
+    timestampGMT?: number | null,
+    weightDelta?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="totalAverage full type">
+
+```text
+{
+  from?: number | null,
+  until?: number | null,
+  weight?: number | null,
+  bmi?: number | null,
+  bodyFat?: number | null,
+  bodyWater?: number | null,
+  boneMass?: number | null,
+  muscleMass?: number | null,
+  physiqueRating?: number | null,
+  visceralFat?: number | null,
+  metabolicAge?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="previousDateWeight full type">
+
+```text
+{
+  date?: number | null,
+  calendarDate?: string | null,
+  weight?: number | null,
+  bmi?: number | null,
+  bodyFat?: number | null,
+  bodyWater?: number | null,
+  boneMass?: number | null,
+  muscleMass?: number | null,
+  physiqueRating?: number | null,
+  visceralFat?: number | null,
+  metabolicAge?: number | null,
+  timestampGMT?: number | null,
+  weightDelta?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="nextDateWeight full type">
+
+```text
+{
+  date?: number | null,
+  calendarDate?: string | null,
+  weight?: number | null,
+  bmi?: number | null,
+  bodyFat?: number | null,
+  bodyWater?: number | null,
+  boneMass?: number | null,
+  muscleMass?: number | null,
+  physiqueRating?: number | null,
+  visceralFat?: number | null,
+  metabolicAge?: number | null,
+  timestampGMT?: number | null,
+  weightDelta?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

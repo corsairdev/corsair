@@ -1,0 +1,88 @@
+---
+title: "Paycor webhooks"
+sidebarTitle: "Webhooks"
+description: "Paycor incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Paycor plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/paycor/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `notifications`
+  - `received` (`notifications.received`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Notifications
+
+### Received
+
+`notifications.received`
+
+A documented Paycor application event. Inspect EventType to distinguish employee, legal entity, payroll, ledger, tax and time events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EventType` | `Department.Created \| Department.Modified \| Employee.Activation \| Employee.BenefitClassification.Created \| Employee.BenefitClassification.Modified \| Employee.Certification.Modified \| Employee.Created \| Employee.CustomField.Modified \| Employee.Deactivation \| Employee.Deduction.Created \| Employee.Deduction.Modified \| Employee.Deleted \| Employee.DirectDeposit.Created \| Employee.DirectDeposit.Modified \| Employee.Distributed.Update \| Employee.Earning.Created \| Employee.Earning.Modified \| Employee.HSAAccount.Created \| Employee.HSAAccount.Modified \| Employee.Modified \| Employee.Onboarding.Created \| Employee.Onboarding.Deleted \| Employee.Onboarding.Hired \| Employee.Onboarding.HiredV2 \| Employee.Onboarding.Modified \| Employee.PayRate.Created \| Employee.PayRate.Deleted \| Employee.PayRate.Modified \| Employee.Schedule.Created \| Employee.Schedule.Modified \| Employee.TimeOffRequest.Created \| Employee.TimeOffRequest.Modified \| Employee.Transferred \| Employee.Unpaid.PayRate.Created \| Employee.Unpaid.PayRate.Deleted \| Employee.Unpaid.PayRate.Modified \| Employee.WorkersCompensation.Created \| Employee.WorkersCompensation.Modified \| GeneralLedger.Published \| GeneralLedgerJobCosting.Published \| LegalEntity.Activation \| LegalEntity.Created \| LegalEntity.Deactivation \| LegalEntity.Deduction.Created \| LegalEntity.Deduction.Modified \| LegalEntity.Department.Modified.V2 \| LegalEntity.Modified \| LegalEntity.Offboarding \| LegalEntity.Onboarding \| LegalEntity.Paygroup.Created \| LegalEntity.Paygroup.Modified \| LegalEntity.WorkCompensation.AdjustmentReady \| LegalEntity.WorkLocation.Created \| LegalEntity.WorkLocation.Deactivated \| LegalEntity.WorkLocation.Modified \| LegalEntity.WorkLocation.Modified.V2 \| Payroll.LegalEntity.Suspension.Modified \| Payroll.Payrun.Distributed \| Person.Created \| Person.Modified \| Tax.W2C.Published \| Tenant.LegalEntity.Lost \| Time.Punch.Data \| Time.SimplePunch.Data` | Yes | — |
+| `EventId` | `string` | Yes | — |
+| `TenantId` | `number` | Yes | — |
+| `LegalEntityId` | `number \| null` | No | — |
+| `ItemId` | `string \| null` | No | — |
+| `Url` | `string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+paycor({
+    webhookHooks: {
+        notifications: {
+            received: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

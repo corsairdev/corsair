@@ -1,0 +1,378 @@
+---
+title: "Tremendous API: Campaigns"
+sidebarTitle: "Campaigns"
+description: "Tremendous API reference for Campaigns: 4 `tremendous.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Tremendous API reference](/plugins/tremendous/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`campaigns.create`
+
+Create campaign. Use the Tremendous identifier for the resource you want to act on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tremendous.api.campaigns.create({
+	name: 'example',
+	description: 'example',
+	products: ['OKMHM2X2OHYV'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the campaign |
+| `description` | `string \| null` | Yes | Description of the campaign |
+| `products` | `(string \| ALL_FEE_FREE)[]` | Yes | List of IDs of products (different gift cards, charity, etc.) that are available in this campaign. On write, the special value `ALL_FEE_FREE` stands for every product in your catalog that carries no fee at the time of the call. |
+| `fee_charged_to` | `SENDER \| RECIPIENT \| null` | No | Determines whether fees for premium products are added to the order total (`SENDER`) or deducted from the recipient's reward amount (`RECIPIENT`). Campaigns with `RECIPIENT` must include at least one fee-free product. |
+| `auto_add_product_rule` | `object \| null` | No | When enabled, newly activated gift card products that match the optional country and currency filters are added to this campaign automatically. Applies to gift cards only — premium options, prepaid cards, and merchant cards with vendor fees are excluded. Affects future rewards only and does not retroactively add products to unredeemed rewards. On read, `enabled` is `true` whenever a rule is configured; `countries` and `currencies` are only present when the rule actually filters on them — an absent filter matches all values. On write: * Omit the field on `PUT` to leave the existing rule unchanged. * Send `null` or `{ "enabled": false }` to clear any existing rule. * Send `{ "enabled": true, ... }` to upsert. `countries` and `currencies` are optional; when present they must contain at least one entry. To match all countries (or all currencies), simply omit the key. * An empty object (`{}`) is rejected because `enabled` is required — use `{ "enabled": false }` or `null` to clear the rule. |
+| `webpage_style` | `object` | No | Definition of the webpage style |
+| `email_style` | `object` | No | Definition of the email style |
+
+<AccordionGroup>
+<Accordion title="auto_add_product_rule full type">
+
+```text
+{
+  enabled: boolean,
+  countries?: string[],
+  currencies?: string[]
+} | null
+```
+</Accordion>
+
+<Accordion title="webpage_style full type">
+
+```text
+{
+  headline?: string | null,
+  message?: string | null,
+  logo_image_url?: string | null,
+  logo_image_height_px?: number | null,
+  logo_background_color?: string | null,
+  background_color?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="email_style full type">
+
+```text
+{
+  sender_name?: string | null,
+  subject_line?: string | null,
+  logo_image_url?: string | null,
+  logo_image_height_px?: number | null,
+  logo_background_color?: string | null,
+  button_color?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  campaign?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    products?: (string | string)[] | null,
+    fee_charged_to?: string | null | null,
+    auto_add_product_rule?: {
+      enabled?: boolean | null,
+      countries?: string[] | null,
+      currencies?: string[] | null
+    } | null | null,
+    webpage_style?: {
+      headline?: string | null | null,
+      message?: string | null | null,
+      logo_image_url?: string | null | null,
+      logo_image_height_px?: number | null | null,
+      logo_background_color?: string | null | null,
+      background_color?: string | null | null
+    } | null,
+    email_style?: {
+      sender_name?: string | null | null,
+      subject_line?: string | null | null,
+      logo_image_url?: string | null | null,
+      logo_image_height_px?: number | null | null,
+      logo_background_color?: string | null | null,
+      button_color?: string | null | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`campaigns.get`
+
+Retrieve a campaign, identified by the given `id` in the URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.tremendous.api.campaigns.get({ id: '2V3PCCL7QXDA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the campaign that should be retrieved |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  campaign?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    products?: (string | string)[] | null,
+    fee_charged_to?: string | null | null,
+    auto_add_product_rule?: {
+      enabled?: boolean | null,
+      countries?: string[] | null,
+      currencies?: string[] | null
+    } | null | null,
+    webpage_style?: {
+      headline?: string | null | null,
+      message?: string | null | null,
+      logo_image_url?: string | null | null,
+      logo_image_height_px?: number | null | null,
+      logo_background_color?: string | null | null,
+      background_color?: string | null | null
+    } | null,
+    email_style?: {
+      sender_name?: string | null | null,
+      subject_line?: string | null | null,
+      logo_image_url?: string | null | null,
+      logo_image_height_px?: number | null | null,
+      logo_background_color?: string | null | null,
+      button_color?: string | null | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`campaigns.list`
+
+Retrieve a list of all campaigns created in your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.tremendous.api.campaigns.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Limits the number of campaigns listed. The maximum value is 500. Without a limit, every campaign is returned. |
+| `offset` | `number` | No | Offsets the returned list by the given number of campaigns. Campaigns come back in the same order on every page. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  campaigns?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    products?: (string | string)[] | null,
+    fee_charged_to?: string | null | null,
+    auto_add_product_rule?: {
+      enabled?: boolean | null,
+      countries?: string[] | null,
+      currencies?: string[] | null
+    } | null | null,
+    webpage_style?: {
+      headline?: string | null | null,
+      message?: string | null | null,
+      logo_image_url?: string | null | null,
+      logo_image_height_px?: number | null | null,
+      logo_background_color?: string | null | null,
+      background_color?: string | null | null
+    } | null,
+    email_style?: {
+      sender_name?: string | null | null,
+      subject_line?: string | null | null,
+      logo_image_url?: string | null | null,
+      logo_image_height_px?: number | null | null,
+      logo_background_color?: string | null | null,
+      button_color?: string | null | null
+    } | null
+  }[] | null,
+  total_count?: number | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`campaigns.update`
+
+Update campaign. Use the Tremendous identifier for the resource you want to act on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tremendous.api.campaigns.update({ id: '2V3PCCL7QXDA', name: 'Customer incentives' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the campaign that should be updated |
+| `name` | `string` | No | Name of the campaign |
+| `description` | `string \| null` | No | Description of the campaign |
+| `products` | `(string \| ALL_FEE_FREE)[]` | No | List of IDs of products (different gift cards, charity, etc.) that are available in this campaign. On write, the special value `ALL_FEE_FREE` stands for every product in your catalog that carries no fee at the time of the call. |
+| `fee_charged_to` | `SENDER \| RECIPIENT \| null` | No | Determines whether fees for premium products are added to the order total (`SENDER`) or deducted from the recipient's reward amount (`RECIPIENT`). Campaigns with `RECIPIENT` must include at least one fee-free product. |
+| `auto_add_product_rule` | `object \| null` | No | When enabled, newly activated gift card products that match the optional country and currency filters are added to this campaign automatically. Applies to gift cards only — premium options, prepaid cards, and merchant cards with vendor fees are excluded. Affects future rewards only and does not retroactively add products to unredeemed rewards. On read, `enabled` is `true` whenever a rule is configured; `countries` and `currencies` are only present when the rule actually filters on them — an absent filter matches all values. On write: * Omit the field on `PUT` to leave the existing rule unchanged. * Send `null` or `{ "enabled": false }` to clear any existing rule. * Send `{ "enabled": true, ... }` to upsert. `countries` and `currencies` are optional; when present they must contain at least one entry. To match all countries (or all currencies), simply omit the key. * An empty object (`{}`) is rejected because `enabled` is required — use `{ "enabled": false }` or `null` to clear the rule. |
+| `webpage_style` | `object` | No | Definition of the webpage style |
+| `email_style` | `object` | No | Definition of the email style |
+
+<AccordionGroup>
+<Accordion title="auto_add_product_rule full type">
+
+```text
+{
+  enabled: boolean,
+  countries?: string[],
+  currencies?: string[]
+} | null
+```
+</Accordion>
+
+<Accordion title="webpage_style full type">
+
+```text
+{
+  headline?: string | null,
+  message?: string | null,
+  logo_image_url?: string | null,
+  logo_image_height_px?: number | null,
+  logo_background_color?: string | null,
+  background_color?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="email_style full type">
+
+```text
+{
+  sender_name?: string | null,
+  subject_line?: string | null,
+  logo_image_url?: string | null,
+  logo_image_height_px?: number | null,
+  logo_background_color?: string | null,
+  button_color?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  campaign?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    products?: (string | string)[] | null,
+    fee_charged_to?: string | null | null,
+    auto_add_product_rule?: {
+      enabled?: boolean | null,
+      countries?: string[] | null,
+      currencies?: string[] | null
+    } | null | null,
+    webpage_style?: {
+      headline?: string | null | null,
+      message?: string | null | null,
+      logo_image_url?: string | null | null,
+      logo_image_height_px?: number | null | null,
+      logo_background_color?: string | null | null,
+      background_color?: string | null | null
+    } | null,
+    email_style?: {
+      sender_name?: string | null | null,
+      subject_line?: string | null | null,
+      logo_image_url?: string | null | null,
+      logo_image_height_px?: number | null | null,
+      logo_background_color?: string | null | null,
+      button_color?: string | null | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

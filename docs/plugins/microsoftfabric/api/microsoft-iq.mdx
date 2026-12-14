@@ -1,0 +1,173 @@
+---
+title: "Microsoft Fabric API: Microsoft Iq"
+sidebarTitle: "Microsoft Iq"
+description: "Microsoft Fabric API reference for Microsoft Iq: 2 `microsoftfabric.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## amIInScope
+
+`microsoftIq.amIInScope`
+
+Checks whether Microsoft IQ holds organizational context that the caller is entitled to see (preview). Returns whether Microsoft IQ holds at least one piece of organizational context that the caller is entitled to see. Callers can use this answer to skip a Retrieve call that would return no context. Here, "in scope" refers to Microsoft IQ context the caller can see, not to the OAuth scopes on the caller's token. The check names no Playbook and takes no input other than the caller's identity. It covers context from every Playbook in the tenant, counting only context in sections where the caller holds an effective Microsoft IQ section role (User or Curator). `inScope` is `true` when at least one such piece of context exists, and `false` when none exists. A caller with no section role anywhere, or a tenant with no Playbooks, gets `false`, not an error. A `true` answer doesn't guarantee that a particular query will match anything. The amount of context is not exposed. The check is fail-closed: if the answer can't be determined, the API returns an error, never `false`.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.microsoftIq.amIInScope({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  inScope?: boolean | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## retrieve
+
+`microsoftIq.retrieve`
+
+Retrieves organizational context relevant to a natural-language query (preview). Submits a natural-language query and returns the organization's Microsoft IQ context most relevant to it, ranked by relevance, for grounding applications and agents. Retrieval names no Playbook; it searches across all of the caller's Microsoft IQ context and returns only the items the caller is entitled to. Each result is included only when the caller holds an effective Microsoft IQ section role on the section from which it was drawn. The operation is synchronous and read-only. When no relevant, permitted context is found, the response is `200 OK` with an empty `results` array.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.microsoftIq.retrieve({
+	query: { text: 'How should I onboard a new employee to the finance team?' },
+	tokenBudget: 2048,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | Yes | The natural-language query used to retrieve organizational context. |
+| `tokenBudget` | `number` | No | The maximum total token count of the returned summaries. Only results that fit within the budget are returned. The minimum is 1 and the default is 2048. |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  text: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  results?: {
+    identifier?: string | null,
+    type?: string | null,
+    score?: number | null | null,
+    tokenCount?: number | null,
+    rank?: number | null,
+    lexicalMatch?: boolean | null | null,
+    data?: {
+      summary?: string | null,
+      uri?: {
+        $type?: string & string | null,
+        url?: string | null
+      } | {
+        $type?: string & string | null,
+        workspaceId?: string | null,
+        itemId?: string | null
+      } | {
+        $type?: string & string | null,
+        workspaceId?: string | null,
+        itemId?: string | null
+      } | {
+        $type?: string & string | null,
+        workspaceId?: string | null,
+        itemId?: string | null
+      } | {
+        $type?: string & string | null,
+        workspaceId?: string | null,
+        itemId?: string | null
+      } | {
+        $type?: string & string | null,
+        foundryIQService?: string | null,
+        knowledgeBaseName?: string | null,
+        apiVersion?: string | null
+      } | {
+        $type?: string & string | null,
+        itemId?: string | null
+      } | {
+        $type?: string & string | null,
+        internetMessageId?: string | null
+      } | {
+        $type?: string & string | null,
+        iCalUId?: string | null,
+        isSeries?: boolean | null
+      } | {
+        $type?: string & string | null,
+        personId?: string | null
+      } | {
+        $type?: string & string | null,
+        chatId?: string | null
+      } | {
+        $type?: string & string | null,
+        channelId?: string | null
+      } | {
+        $type?: string & string | null,
+        siteId?: string | null
+      } | {
+        $type?: string & string | null,
+        pluginName?: string | null
+      } | {
+        $type?: string & string | null,
+        webUrl?: string | null
+      } | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

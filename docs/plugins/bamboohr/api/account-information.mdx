@@ -1,0 +1,249 @@
+---
+title: "BambooHR API: Account Information"
+sidebarTitle: "Account Information"
+description: "BambooHR API reference for Account Information: 5 `bamboohr.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BambooHR API reference](/plugins/bamboohr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listCountries
+
+`accountInformation.listCountries`
+
+Returns a JSON array of every country in the catalog, or a single country object when `isoCode` is supplied. Each element has `id` (Country ID), `name` (Country Name), and `isoCode` (ISO 3166-1 alpha-2 code or null when unset). OAuth Scopes: field, meta
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.accountInformation.listCountries({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isoCode` | `string` | No | ISO 3166-1 alpha-2 country code (exactly two letters). When present, returns the matching country as a single object instead of the full array. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  isoCode?: string | null | null
+}[] | {
+  id?: string | null,
+  name?: string | null,
+  isoCode?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCurrencyTypes
+
+`accountInformation.listCurrencyTypes`
+
+Returns a JSON array of supported currency catalog entries. Each object includes `id`, `code`, `name`, `symbol` (display symbol), and `symbolPosition`—an integer discriminator: `0` = symbol before the amount (prefix) and `1` = after the amount (postfix), matching the values returned in the JSON body.
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.accountInformation.listCurrencyTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  code?: string | null,
+  name?: string | null,
+  symbol?: string | null,
+  symbolPosition?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listStates
+
+`accountInformation.listStates`
+
+Returns the list of states or provinces for the specified country, sorted alphabetically by abbreviation (`options[].label`). Each item follows StateProvinceSchema: `label` is the subdivision abbreviation (e.g. "UT"), not the full name; `name` is the full subdivision name; `iso` is the ISO 3166-2 code (e.g. "US-UT"). Use a `countryId` from `GET /api/v1/meta/countries/options` (the `id` field on the row for the country) so it matches the countries list. OAuth Scopes: field
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.accountInformation.listStates({ countryId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `countryId` | `number` | Yes | Numeric id of the country, taken from the countries options list. Use the `id` of the target country from `GET /api/v1/meta/countries/options`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `options` | `object[] \| null` | No | Subdivisions for the requested `countryId`. Each object matches StateProvinceSchema; `label` is the subdivision abbreviation, `name` the full name, `iso` the ISO 3166-2 code. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null,
+  iso?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTimezones
+
+`accountInformation.listTimezones`
+
+Retrieves a paginated list of timezones. Supports pagination, filtering, sorting, and field projection via OData query parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.accountInformation.listTimezones({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | The number of items to return per page. |
+| `page` | `number` | No | The page number to retrieve. |
+| `sort` | `string` | No | Ordering by OData (Open Data Protocol) v4 specification |
+| `select` | `string` | No | Projection (field selection) by OData specification |
+| `filter` | `string` | No | Filter by an OData (Open Data Protocol) v4 specification |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | A response object that contains pagination metadata. |
+| `_links` | `object \| null` | No | Hypermedia links for collection navigation (next, prev) and available collection actions (e.g., create). Actions are permission-based and may vary. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}[]& {
+  id?: string | null,
+  gmtOffset?: string | null,
+  name?: string | null,
+  utcName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | null,
+  pageSize?: number | null,
+  totalPages?: number | null,
+  totalItems?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null,
+  fields?: {
+  }[] | null | null,
+  method?: string | null | null
+}> | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUsers
+
+`accountInformation.listUsers`
+
+Returns all users for the company, optionally filtered by status. Each user entry includes a user ID, associated employee ID, name, email address (resolved in priority order: work, home, account), account status, and last login time when available. Pass a comma-separated list of status values via the `status` query parameter to filter results. Valid values are `enabled` and `disabled`. If the parameter is omitted or contains only unrecognized values, users of all statuses are returned. Support admin accounts are always excluded from the response. The response format is determined by the `Accept` request header. Send `Accept: application/json` to receive JSON; omit the header or send any other value to receive XML. OAuth Scopes: user, user:management
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.accountInformation.listUsers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acceptHeaderParameter` | `application/xml \| application/json` | No | This endpoint can produce either JSON or XML. |
+| `status` | `string` | No | Comma-separated list of statuses to filter by. Valid values: `enabled`, `disabled`. Defaults to returning users of all statuses when omitted or when no recognized value is provided. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  id?: number | null,
+  employeeId?: number | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null,
+  status?: string | null,
+  lastLogin?: string | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

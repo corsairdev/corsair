@@ -1,0 +1,125 @@
+---
+title: "Follow Up Boss API: Em Events"
+sidebarTitle: "Em Events"
+description: "Follow Up Boss API reference for Em Events: 2 `followupboss.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Follow Up Boss API reference](/plugins/followupboss/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`emEvents.create`
+
+Record email marketing events against subscriber email addresses
+
+**Risk:** `write`
+
+```ts
+await corsair.followupboss.api.emEvents.create({ emEvents: [{ type: 'open', email: 'jordan@acme-logistics.com' }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emEvents` | `object[]` | No | The email marketing events to notify FUB about. |
+
+<AccordionGroup>
+<Accordion title="emEvents full type">
+
+```text
+{
+  type?: string,
+  occurred?: string,
+  recipient?: string,
+  personId?: number,
+  campaignId?: string | number,
+  userId?: number,
+  url?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emEventIds` | `number[] \| null` | No | — |
+| `recipientsNotFound` | `string[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`emEvents.list`
+
+List email marketing events such as sends, opens and clicks
+
+**Risk:** `read`
+
+```ts
+await corsair.followupboss.api.emEvents.list({ limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string` | No | Keyset cursor from the _metadata.next field; FUB enforces it for deep pagination. |
+| `limit` | `number` | No | Number of results to return, 1-100; FUB defaults to 10. |
+| `offset` | `number` | No | Number of rows to skip before returning results. |
+| `type` | `string` | No | Event type: `delivered`, `open`, `click`, `bounced`, `soft-bounce`, `hard-bounce`, `unsubscribe`, `spamreport` or `dropped`. |
+| `personId` | `number` | No | — |
+| `updatedAfter` | `string` | No | Only events created or updated after this time, e.g. 2017-01-01T00:00:00Z. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emEvents` | `object[]` | Yes | — |
+| `_metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="emEvents full type">
+
+```text
+{
+  count?: number | null,
+  type?: string | null,
+  personId?: number | null,
+  campaignId?: number | null,
+  campaignName?: string | null,
+  created?: string | null,
+  updated?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="_metadata full type">
+
+```text
+{
+  collection?: string | null,
+  offset?: number | string | null,
+  limit?: number | string | null,
+  total?: number | string | null,
+  next?: string | null,
+  nextLink?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

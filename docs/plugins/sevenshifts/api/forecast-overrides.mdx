@@ -1,0 +1,178 @@
+---
+title: "7shifts API: Forecast Overrides"
+sidebarTitle: "Forecast Overrides"
+description: "7shifts API reference for Forecast Overrides: 3 `sevenshifts.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [7shifts API reference](/plugins/sevenshifts/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`forecastOverrides.create`
+
+Create Daily Projected Forecast Override for the specified company. Minimum plan: The Works.
+
+**Risk:** `write`
+
+```ts
+await corsair.sevenshifts.api.forecastOverrides.create({
+	company_id: 1,
+	location_id: 1,
+	date: '2025-06-01',
+	value: 1,
+	report_type: 'sales',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `location_id` | `number` | Yes | Location ID |
+| `department_id` | `number \| null` | No | Department ID. Optional |
+| `date` | `string` | Yes | The date of the daily report data to override. Format YYYY-MM-DD |
+| `value` | `number` | Yes | Override value. Currency values in cents |
+| `report_type` | `sales` | Yes | Type of value to override. Default is sales |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `object` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  location_id?: number | null,
+  department_id?: number | null | null,
+  date?: string | null,
+  value?: number | null,
+  report_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`forecastOverrides.createMany`
+
+Create Daily Projected Forecast Overrides for the specified company. Minimum plan: The Works.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sevenshifts.api.forecastOverrides.createMany({
+	company_id: 1,
+	location_id: 1,
+	data: [{ date: '2025-06-01', value: 1, report_type: 'sales' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `location_id` | `number` | Yes | Location ID |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  department_id?: number | null,
+  date: string,
+  value: number,
+  report_type: sales
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `object` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  forecast_overrides?: {
+    location_id?: number | null,
+    department_id?: number | null | null,
+    date?: string | null,
+    value?: number | null,
+    report_type?: string | null
+  }[] | null,
+  exceptions?: {
+    date?: string | null,
+    department_id?: number | null | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`forecastOverrides.delete`
+
+Sync Daily Projected Forecast Override for the specified company. Minimum plan: The Works.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sevenshifts.api.forecastOverrides.delete({
+	company_id: 1,
+	location_id: 1,
+	start_date: '2025-06-01',
+	report_type: 'sales',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `location_id` | `number` | Yes | Location ID |
+| `start_date` | `string` | Yes | The start date of the date range of override data to remove. Override data will be removed from only this date if no end date is provided. Format YYYY-MM-DD |
+| `end_date` | `string \| null` | No | The ending date of a date range of override data to remove. Optional. Format YYYY-MM-DD |
+| `report_type` | `sales` | Yes | Type of override data to remove |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sevenshifts accepted the call; it answered with no body. |
+
+
+
+---

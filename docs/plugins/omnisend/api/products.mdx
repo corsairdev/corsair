@@ -1,0 +1,328 @@
+---
+title: "Omnisend API: Products"
+sidebarTitle: "Products"
+description: "Omnisend API reference for Products: 5 `omnisend.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Omnisend API reference](/plugins/omnisend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`products.create`
+
+Create a catalog product with at least one variant; prices are floats in the store currency.
+
+**Risk:** `write`
+
+```ts
+await corsair.omnisend.api.products.create({
+	currency: 'USD',
+	id: '6650a1b2c3d4e5f6a7b8c9d0',
+	status: 'inStock',
+	title: 'Canvas sneaker',
+	url: 'https://example.com/article',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryIDs` | `string[]` | No | — |
+| `createdAt` | `string` | No | — |
+| `currency` | `string` | Yes | — |
+| `defaultImageUrl` | `string` | No | DefaultImageUrl is recommended if more than one image is needed. Other product images should be added to the Images array. |
+| `description` | `string` | No | Description is a short description of the product. It can be used in the email body. |
+| `id` | `string` | Yes | — |
+| `images` | `string[]` | No | — |
+| `status` | `inStock \| outOfStock \| notAvailable` | Yes | Status can be inStock, outOfStock, or notAvailable. We recommended to keep it in sync with your shop product to ensure that Omnisend can avoid sending out-of-stock products to your customers. |
+| `tags` | `string[]` | No | Tags can be used to categorize products. |
+| `title` | `string` | Yes | — |
+| `type` | `string` | No | Product type can be used to categorize products. |
+| `updatedAt` | `string` | No | — |
+| `url` | `string` | Yes | Url should point to the product page on the website. |
+| `variants` | `object[]` | No | Product variants are different versions of the same product. For example, a T-shirt can have different sizes and colors. |
+| `vendor` | `string` | No | Vendor is the manufacturer or the brand of the product. |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```text
+{
+  defaultImageUrl?: string,
+  description?: string,
+  id: string,
+  images?: string[],
+  price: number,
+  sku?: string,
+  status?: inStock | outOfStock | notAvailable,
+  strikeThroughPrice?: number,
+  title: string,
+  url: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`products.delete`
+
+Delete a product from the catalog.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.omnisend.api.products.delete({ productID: 'prod-1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productID` | `string` | Yes | Product ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Omnisend accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`products.get`
+
+Read one product by your own product ID, with its variants and prices.
+
+**Risk:** `read`
+
+```ts
+await corsair.omnisend.api.products.get({ productID: 'prod-1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productID` | `string` | Yes | Product ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryIDs` | `string[] \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `defaultImageUrl` | `string \| null` | No | DefaultImageUrl is recommended if more than one image is needed. Other product images should be added to the Images array. |
+| `description` | `string \| null` | No | Description is a short description of the product. It can be used in the email body. |
+| `id` | `string \| null` | No | — |
+| `images` | `string[] \| null` | No | — |
+| `status` | `string \| null` | No | Status can be inStock, outOfStock, or notAvailable. We recommended to keep it in sync with your shop product to ensure that Omnisend can avoid sending out-of-stock products to your customers. |
+| `tags` | `string[] \| null` | No | Tags can be used to categorize products. |
+| `title` | `string \| null` | No | — |
+| `type` | `string \| null` | No | Product type can be used to categorize products. |
+| `updatedAt` | `string \| null` | No | — |
+| `url` | `string \| null` | No | Url should point to the product page on the website. |
+| `variants` | `object[] \| null` | No | Product variants are different versions of the same product. For example, a T-shirt can have different sizes and colors. |
+| `vendor` | `string \| null` | No | Vendor is the manufacturer or the brand of the product. |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```text
+{
+  defaultImageUrl?: string | null,
+  description?: string | null,
+  id?: string | null,
+  images?: string[] | null,
+  price?: number | null,
+  sku?: string | null,
+  status?: string | null,
+  strikeThroughPrice?: number | null,
+  title?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`products.list`
+
+Page the catalog products, filtered by title or dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.omnisend.api.products.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Offset |
+| `limit` | `number` | No | Limit |
+| `sort` | `date \| updatedAt \| createdAt` | No | Sort by |
+| `titleContains` | `string` | No | Filter by products whose title contains this value (case-insensitive) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `products` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  limit?: number | null,
+  next?: string | null,
+  offset?: number | null,
+  previous?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+{
+  categoryIDs?: string[] | null,
+  createdAt?: string | null,
+  currency?: string | null,
+  defaultImageUrl?: string | null,
+  description?: string | null,
+  id?: string | null,
+  images?: string[] | null,
+  status?: string | null,
+  tags?: string[] | null,
+  title?: string | null,
+  type?: string | null,
+  updatedAt?: string | null,
+  url?: string | null,
+  variants?: {
+    defaultImageUrl?: string | null,
+    description?: string | null,
+    id?: string | null,
+    images?: string[] | null,
+    price?: number | null,
+    sku?: string | null,
+    status?: string | null,
+    strikeThroughPrice?: number | null,
+    title?: string | null,
+    url?: string | null
+  }[] | null,
+  vendor?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`products.replace`
+
+Replace a product in full; omitted fields drop to their defaults.
+
+**Risk:** `write`
+
+```ts
+await corsair.omnisend.api.products.replace({
+	productID: 'prod-1001',
+	currency: 'USD',
+	id: '6650a1b2c3d4e5f6a7b8c9d0',
+	status: 'inStock',
+	title: 'Canvas sneaker',
+	url: 'https://example.com/article',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productID` | `string` | Yes | Product ID |
+| `categoryIDs` | `string[]` | No | — |
+| `createdAt` | `string` | No | — |
+| `currency` | `string` | Yes | — |
+| `defaultImageUrl` | `string` | No | DefaultImageUrl is recommended if more than one image is needed. Other product images should be added to the Images array. |
+| `description` | `string` | No | Description is a short description of the product. It can be used in the email body. |
+| `id` | `string` | Yes | — |
+| `images` | `string[]` | No | — |
+| `status` | `inStock \| outOfStock \| notAvailable` | Yes | Status can be inStock, outOfStock, or notAvailable. We recommended to keep it in sync with your shop product to ensure that Omnisend can avoid sending out-of-stock products to your customers. |
+| `tags` | `string[]` | No | Tags can be used to categorize products. |
+| `title` | `string` | Yes | — |
+| `type` | `string` | No | Product type can be used to categorize products. |
+| `updatedAt` | `string` | No | — |
+| `url` | `string` | Yes | Url should point to the product page on the website. |
+| `variants` | `object[]` | No | Product variants are different versions of the same product. For example, a T-shirt can have different sizes and colors. |
+| `vendor` | `string` | No | Vendor is the manufacturer or the brand of the product. |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```text
+{
+  defaultImageUrl?: string,
+  description?: string,
+  id: string,
+  images?: string[],
+  price: number,
+  sku?: string,
+  status?: inStock | outOfStock | notAvailable,
+  strikeThroughPrice?: number,
+  title: string,
+  url: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+

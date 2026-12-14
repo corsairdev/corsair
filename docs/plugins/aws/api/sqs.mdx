@@ -1,0 +1,960 @@
+---
+title: "AWS API: Sqs"
+sidebarTitle: "Sqs"
+description: "AWS API reference for Sqs: 23 `aws.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [AWS API reference](/plugins/aws/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addPermission
+
+`sqs.addPermission`
+
+Adds a permission to a queue for a specific principal. This allows sharing access to the queue. When you create a queue, you have full control access rights for the queue. Only you, the owner of the queue, can grant or deny permissions to the queue.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.sqs.addPermission({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `QueueUrl` | `string` | Yes | The URL of the Amazon SQS queue to which permissions are added. Queue URLs and names are case-sensitive. |
+| `Label` | `string` | Yes | The unique identification of the permission you're setting (for example, AliceSendMessage). Maximum 80 characters. |
+| `AWSAccountIds` | `string[]` | Yes | The Amazon Web Services account numbers of the principals who are to receive permission. |
+| `Actions` | `string[]` | Yes | The action the client wants to allow for the specified principal. Valid values: the name of any action or *. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## cancelMessageMoveTask
+
+`sqs.cancelMessageMoveTask`
+
+Cancels a specified message movement task. A message movement can only be cancelled when the current status is RUNNING. Cancelling a message movement task does not revert the messages that have already been moved. It can only stop the messages that have not been moved yet.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.sqs.cancelMessageMoveTask({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskHandle` | `string` | Yes | An identifier associated with a message movement task. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ApproximateNumberOfMessagesMoved` | `number \| null` | No | The approximate number of messages already moved to the destination queue. |
+
+
+
+---
+
+## changeMessageVisibility
+
+`sqs.changeMessageVisibility`
+
+Changes the visibility timeout of a specified message in a queue to a new value. The default visibility timeout for a message is 30 seconds. The minimum is 0 seconds. The maximum is 12 hours. For more information, see Visibility Timeout in the Amazon SQS Developer Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sqs.changeMessageVisibility({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `QueueUrl` | `string` | Yes | The URL of the Amazon SQS queue whose message's visibility is changed. Queue URLs and names are case-sensitive. |
+| `ReceiptHandle` | `string` | Yes | The receipt handle associated with the message, whose visibility timeout is changed. This parameter is returned by the ReceiveMessage action. |
+| `VisibilityTimeout` | `number` | Yes | The new value for the message's visibility timeout (in seconds). Values range: 0 to 43200. Maximum: 12 hours. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## changeMessageVisibilityBatch
+
+`sqs.changeMessageVisibilityBatch`
+
+Changes the visibility timeout of multiple messages. This is a batch version of ChangeMessageVisibility . The result of the action on each message is reported individually in the response. You can send up to 10 ChangeMessageVisibility requests with each ChangeMessageVisibilityBatch action.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sqs.changeMessageVisibilityBatch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `QueueUrl` | `string` | Yes | The URL of the Amazon SQS queue whose messages' visibility is changed. Queue URLs and names are case-sensitive. |
+| `Entries` | `object[]` | Yes | Lists the receipt handles of the messages for which the visibility timeout must be changed. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Entries full type">
+
+```text
+{
+  Id: string,
+  ReceiptHandle: string,
+  VisibilityTimeout?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Successful` | `object[] \| null` | No | A list of ChangeMessageVisibilityBatchResultEntry items. |
+| `Failed` | `object[] \| null` | No | A list of BatchResultErrorEntry items. |
+
+<AccordionGroup>
+<Accordion title="Successful full type">
+
+```text
+(
+  {
+    Id?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="Failed full type">
+
+```text
+(
+  {
+    Id?: string | null,
+    SenderFault?: boolean | null,
+    Code?: string | null,
+    Message?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createQueue
+
+`sqs.createQueue`
+
+Creates a new standard or FIFO queue. You can pass one or more attributes in the request. Keep the following in mind: If you don't specify the FifoQueue attribute, Amazon SQS creates a standard queue.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sqs.createQueue({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `QueueName` | `string` | Yes | The name of the new queue. The following limits apply to this name: A queue name can have up to 80 characters. |
+| `Attributes` | `Record<string, string>` | No | A map of attributes with their corresponding values. The following lists the names, descriptions, and values of the special request parameters that th… |
+| `tags` | `Record<string, string>` | No | Add cost allocation tags to the specified Amazon SQS queue. For an overview, see Tagging Your Amazon SQS Queues in the Amazon SQS Developer Guide . |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `QueueUrl` | `string \| null` | No | The URL of the created Amazon SQS queue. |
+
+
+
+---
+
+## deleteMessage
+
+`sqs.deleteMessage`
+
+Deletes the specified message from the specified queue. To select the message to delete, use the ReceiptHandle of the message ( not the MessageId which you receive when you send the message).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.sqs.deleteMessage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `QueueUrl` | `string` | Yes | The URL of the Amazon SQS queue from which messages are deleted. Queue URLs and names are case-sensitive. |
+| `ReceiptHandle` | `string` | Yes | The receipt handle associated with the message to delete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteMessageBatch
+
+`sqs.deleteMessageBatch`
+
+Deletes up to ten messages from the specified queue. This is a batch version of DeleteMessage . The result of the action on each message is reported individually in the response.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.sqs.deleteMessageBatch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `QueueUrl` | `string` | Yes | The URL of the Amazon SQS queue from which messages are deleted. Queue URLs and names are case-sensitive. |
+| `Entries` | `object[]` | Yes | Lists the receipt handles for the messages to be deleted. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Entries full type">
+
+```text
+{
+  Id: string,
+  ReceiptHandle: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Successful` | `object[] \| null` | No | A list of DeleteMessageBatchResultEntry items. |
+| `Failed` | `object[] \| null` | No | A list of BatchResultErrorEntry items. |
+
+<AccordionGroup>
+<Accordion title="Successful full type">
+
+```text
+(
+  {
+    Id?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="Failed full type">
+
+```text
+(
+  {
+    Id?: string | null,
+    SenderFault?: boolean | null,
+    Code?: string | null,
+    Message?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteQueue
+
+`sqs.deleteQueue`
+
+Deletes the queue specified by the QueueUrl, regardless of the queue's contents. Be careful with the DeleteQueue action: When you delete a queue, any messages in the queue are no longer available. When you delete a queue, the deletion process takes up to 60 seconds.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.sqs.deleteQueue({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `QueueUrl` | `string` | Yes | The URL of the Amazon SQS queue to delete. Queue URLs and names are case-sensitive. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getQueueAttributes
+
+`sqs.getQueueAttributes`
+
+Gets attributes for the specified queue. To determine whether a queue is FIFO, you can check whether QueueName ends with the .fifo suffix.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sqs.getQueueAttributes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `QueueUrl` | `string` | Yes | The URL of the Amazon SQS queue whose attribute information is retrieved. Queue URLs and names are case-sensitive. |
+| `AttributeNames` | `string[]` | No | A list of attributes for which to retrieve information. The AttributeNames parameter is optional, but if you don't specify values for this parameter,… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Attributes` | `Record<string, string \| null> \| null` | No | A map of attributes to their respective values. |
+
+
+
+---
+
+## getQueueUrl
+
+`sqs.getQueueUrl`
+
+The GetQueueUrl API returns the URL of an existing Amazon SQS queue. This is useful when you know the queue's name but need to retrieve its URL for further operations.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sqs.getQueueUrl({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `QueueName` | `string` | Yes | (Required) The name of the queue for which you want to fetch the URL. |
+| `QueueOwnerAWSAccountId` | `string` | No | (Optional) The Amazon Web Services account ID of the account that created the queue. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `QueueUrl` | `string \| null` | No | The URL of the queue. |
+
+
+
+---
+
+## listDeadLetterSourceQueues
+
+`sqs.listDeadLetterSourceQueues`
+
+Returns a list of your queues that have the RedrivePolicy queue attribute configured with a dead-letter queue. The ListDeadLetterSourceQueues methods supports pagination. Set parameter MaxResults in the request to specify the maximum number of results to be returned in the response.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sqs.listDeadLetterSourceQueues({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `QueueUrl` | `string` | Yes | The URL of a dead-letter queue. Queue URLs and names are case-sensitive. |
+| `NextToken` | `string` | No | Pagination token to request the next set of results. |
+| `MaxResults` | `number` | No | Maximum number of results to include in the response. Value range is 1 to 1000. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queueUrls` | `(string \| null)[] \| null` | No | A list of source queue URLs that have the RedrivePolicy queue attribute configured with a dead-letter queue. |
+| `NextToken` | `string \| null` | No | Pagination token to include in the next request. Token value is null if there are no additional results to request, or if you did not set MaxResults i… |
+
+
+
+---
+
+## listMessageMoveTasks
+
+`sqs.listMessageMoveTasks`
+
+Gets the most recent message movement tasks (up to 10) under a specific source queue. This action is currently limited to supporting message redrive from dead-letter queues (DLQs) only.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sqs.listMessageMoveTasks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SourceArn` | `string` | Yes | The ARN of the queue whose message movement tasks are to be listed. |
+| `MaxResults` | `number` | No | The maximum number of results to include in the response. The default is 1, which provides the most recent message movement task. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Results` | `object[] \| null` | No | A list of message movement tasks and their attributes. |
+
+<AccordionGroup>
+<Accordion title="Results full type">
+
+```text
+(
+  {
+    TaskHandle?: string | null,
+    Status?: string | null,
+    SourceArn?: string | null,
+    DestinationArn?: string | null,
+    MaxNumberOfMessagesPerSecond?: number | null,
+    ApproximateNumberOfMessagesMoved?: number | null,
+    ApproximateNumberOfMessagesToMove?: number | null,
+    FailureReason?: string | null,
+    StartedTimestamp?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listQueues
+
+`sqs.listQueues`
+
+Returns a list of your queues in the current region. The response includes a maximum of 1,000 results. If you specify a value for the optional QueueNamePrefix parameter, only queues with a name that begins with the specified value are returned. The listQueues methods supports pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sqs.listQueues({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `QueueNamePrefix` | `string` | No | A string to use for filtering the list results. Only those queues whose name begins with the specified string are returned. |
+| `NextToken` | `string` | No | Pagination token to request the next set of results. |
+| `MaxResults` | `number` | No | Maximum number of results to include in the response. Value range is 1 to 1000. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `QueueUrls` | `(string \| null)[] \| null` | No | A list of queue URLs, up to 1,000 entries, or the value of MaxResults that you sent in the request. |
+| `NextToken` | `string \| null` | No | Pagination token to include in the next request. Token value is null if there are no additional results to request, or if you did not set MaxResults i… |
+
+
+
+---
+
+## listQueueTags
+
+`sqs.listQueueTags`
+
+List all cost allocation tags added to the specified Amazon SQS queue. For an overview, see Tagging Your Amazon SQS Queues in the Amazon SQS Developer Guide . Cross-account permissions don't apply to this action.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sqs.listQueueTags({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `QueueUrl` | `string` | Yes | The URL of the queue. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Tags` | `Record<string, string \| null> \| null` | No | The list of all tags added to the specified queue. |
+
+
+
+---
+
+## purgeQueue
+
+`sqs.purgeQueue`
+
+Deletes available messages in a queue (including in-flight messages) specified by the QueueURL parameter. When you use the PurgeQueue action, you can't retrieve any messages deleted from a queue. The message deletion process takes up to 60 seconds.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.sqs.purgeQueue({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `QueueUrl` | `string` | Yes | The URL of the queue from which the PurgeQueue action deletes messages. Queue URLs and names are case-sensitive. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## receiveMessage
+
+`sqs.receiveMessage`
+
+Retrieves one or more messages (up to 10), from the specified queue. Using the WaitTimeSeconds parameter enables long-poll support. For more information, see Amazon SQS Long Polling in the Amazon SQS Developer Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sqs.receiveMessage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `QueueUrl` | `string` | Yes | The URL of the Amazon SQS queue from which messages are received. Queue URLs and names are case-sensitive. |
+| `AttributeNames` | `string[]` | No | This parameter has been discontinued but will be supported for backward compatibility. |
+| `MessageSystemAttributeNames` | `string[]` | No | A list of attributes that need to be returned along with each message. These attributes include: All – Returns all values. |
+| `MessageAttributeNames` | `string[]` | No | The name of the message attribute, where N is the index. The name can contain alphanumeric characters and the underscore (_), hyphen (-), and period (… |
+| `MaxNumberOfMessages` | `number` | No | The maximum number of messages to return. Amazon SQS never returns more messages than this value (however, fewer messages might be returned). |
+| `VisibilityTimeout` | `number` | No | The duration (in seconds) that the received messages are hidden from subsequent retrieve requests after being retrieved by a ReceiveMessage request. |
+| `WaitTimeSeconds` | `number` | No | The duration (in seconds) for which the call waits for a message to arrive in the queue before returning. |
+| `ReceiveRequestAttemptId` | `string` | No | This parameter applies only to FIFO (first-in-first-out) queues. The token used for deduplication of ReceiveMessage calls. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Messages` | `object[] \| null` | No | A list of messages. |
+
+<AccordionGroup>
+<Accordion title="Messages full type">
+
+```text
+(
+  {
+    MessageId?: string | null,
+    ReceiptHandle?: string | null,
+    MD5OfBody?: string | null,
+    Body?: string | null,
+    Attributes?: Record<string, string | null> | null,
+    MD5OfMessageAttributes?: string | null,
+    MessageAttributes?: Record<string, {
+      StringValue?: string | null,
+      BinaryValue?: {
+        base64: string
+      } | null,
+      StringListValues?: (string | null)[] | null,
+      BinaryListValues?: (
+        {
+          base64: string
+        } | null
+      )[] | null,
+      DataType?: string | null
+    } | null> | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removePermission
+
+`sqs.removePermission`
+
+Revokes any permissions in the queue policy that matches the specified Label parameter. Only the owner of a queue can remove permissions from it. Cross-account permissions don't apply to this action.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.sqs.removePermission({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `QueueUrl` | `string` | Yes | The URL of the Amazon SQS queue from which permissions are removed. Queue URLs and names are case-sensitive. |
+| `Label` | `string` | Yes | The identification of the permission to remove. This is the label added using the AddPermission action. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## sendMessage
+
+`sqs.sendMessage`
+
+Delivers a message to the specified queue. A message can include only XML, JSON, and unformatted text. The following Unicode characters are allowed. For more information, see the W3C specification for characters.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.sqs.sendMessage({ QueueUrl: 'https://sqs.us-east-1.amazonaws.com/123456789012/my-queue', MessageBody: '{"job":"resize"}' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `QueueUrl` | `string` | Yes | The URL of the Amazon SQS queue to which a message is sent. Queue URLs and names are case-sensitive. |
+| `MessageBody` | `string` | Yes | The message to send. The minimum size is one character. The maximum size is 1 MiB or 1,048,576 bytes A message can include only XML, JSON, and unforma… |
+| `DelaySeconds` | `number` | No | The length of time, in seconds, for which to delay a specific message. Valid values: 0 to 900. Maximum: 15 minutes. |
+| `MessageAttributes` | `object` | No | Each message attribute consists of a Name, Type, and Value. For more information, see Amazon SQS message attributes in the Amazon SQS Developer Guide… |
+| `MessageSystemAttributes` | `object` | No | The message system attribute to send. Each message system attribute consists of a Name, Type, and Value. |
+| `MessageDeduplicationId` | `string` | No | This parameter applies only to FIFO (first-in-first-out) queues. The token used for deduplication of sent messages. |
+| `MessageGroupId` | `string` | No | MessageGroupId is an attribute used in Amazon SQS FIFO (First-In-First-Out) and standard queues. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="MessageAttributes full type">
+
+```text
+Record<string, {
+  StringValue?: string,
+  BinaryValue?: string | {
+    base64: string
+  } | custom,
+  StringListValues?: string[],
+  BinaryListValues?: (string | {
+    base64: string
+  } | custom)[],
+  DataType: string
+}>
+```
+</Accordion>
+
+<Accordion title="MessageSystemAttributes full type">
+
+```text
+Record<string, {
+  StringValue?: string,
+  BinaryValue?: string | {
+    base64: string
+  } | custom,
+  StringListValues?: string[],
+  BinaryListValues?: (string | {
+    base64: string
+  } | custom)[],
+  DataType: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MD5OfMessageBody` | `string \| null` | No | An MD5 digest of the non-URL-encoded message body string. You can use this attribute to verify that Amazon SQS received the message correctly. |
+| `MD5OfMessageAttributes` | `string \| null` | No | An MD5 digest of the non-URL-encoded message attribute string. You can use this attribute to verify that Amazon SQS received the message correctly. |
+| `MD5OfMessageSystemAttributes` | `string \| null` | No | An MD5 digest of the non-URL-encoded message system attribute string. |
+| `MessageId` | `string \| null` | No | An attribute containing the MessageId of the message sent to the queue. |
+| `SequenceNumber` | `string \| null` | No | This parameter applies only to FIFO (first-in-first-out) queues. The large, non-consecutive number that Amazon SQS assigns to each message. |
+
+
+
+---
+
+## sendMessageBatch
+
+`sqs.sendMessageBatch`
+
+You can use SendMessageBatch to send up to 10 messages to the specified queue by assigning either identical or different values to each message (or by not assigning values at all). This is a batch version of SendMessage .
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.sqs.sendMessageBatch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `QueueUrl` | `string` | Yes | The URL of the Amazon SQS queue to which batched messages are sent. Queue URLs and names are case-sensitive. |
+| `Entries` | `object[]` | Yes | A list of SendMessageBatchRequestEntry items. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Entries full type">
+
+```text
+{
+  Id: string,
+  MessageBody: string,
+  DelaySeconds?: number,
+  MessageAttributes?: Record<string, {
+    StringValue?: string,
+    BinaryValue?: string | {
+      base64: string
+    } | custom,
+    StringListValues?: string[],
+    BinaryListValues?: (string | {
+      base64: string
+    } | custom)[],
+    DataType: string
+  }>,
+  MessageSystemAttributes?: Record<string, {
+    StringValue?: string,
+    BinaryValue?: string | {
+      base64: string
+    } | custom,
+    StringListValues?: string[],
+    BinaryListValues?: (string | {
+      base64: string
+    } | custom)[],
+    DataType: string
+  }>,
+  MessageDeduplicationId?: string,
+  MessageGroupId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Successful` | `object[] \| null` | No | A list of SendMessageBatchResultEntry items. |
+| `Failed` | `object[] \| null` | No | A list of BatchResultErrorEntry items with error details about each message that can't be enqueued. |
+
+<AccordionGroup>
+<Accordion title="Successful full type">
+
+```text
+(
+  {
+    Id?: string | null,
+    MessageId?: string | null,
+    MD5OfMessageBody?: string | null,
+    MD5OfMessageAttributes?: string | null,
+    MD5OfMessageSystemAttributes?: string | null,
+    SequenceNumber?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="Failed full type">
+
+```text
+(
+  {
+    Id?: string | null,
+    SenderFault?: boolean | null,
+    Code?: string | null,
+    Message?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setQueueAttributes
+
+`sqs.setQueueAttributes`
+
+Sets the value of one or more queue attributes, like a policy. When you change a queue's attributes, the change can take up to 60 seconds for most of the attributes to propagate throughout the Amazon SQS system.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.sqs.setQueueAttributes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `QueueUrl` | `string` | Yes | The URL of the Amazon SQS queue whose attributes are set. Queue URLs and names are case-sensitive. |
+| `Attributes` | `Record<string, string>` | Yes | A map of attributes to set. The following lists the names, descriptions, and values of the special request parameters that the SetQueueAttributes acti… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## startMessageMoveTask
+
+`sqs.startMessageMoveTask`
+
+Starts an asynchronous task to move messages from a specified source queue to a specified destination queue. This action is currently limited to supporting message redrive from queues that are configured as dead-letter queues (DLQs) of other Amazon SQS queues only.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.sqs.startMessageMoveTask({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SourceArn` | `string` | Yes | The ARN of the queue that contains the messages to be moved to another queue. |
+| `DestinationArn` | `string` | No | The ARN of the queue that receives the moved messages. You can use this field to specify the destination queue where you would like to redrive message… |
+| `MaxNumberOfMessagesPerSecond` | `number` | No | The number of messages to be moved per second (the message movement rate). You can use this field to define a fixed message movement rate. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskHandle` | `string \| null` | No | An identifier associated with a message movement task. You can use this identifier to cancel a specified message movement task using the CancelMessage… |
+
+
+
+---
+
+## tagQueue
+
+`sqs.tagQueue`
+
+Add cost allocation tags to the specified Amazon SQS queue. For an overview, see Tagging Your Amazon SQS Queues in the Amazon SQS Developer Guide . When you use queue tags, keep the following guidelines in mind: Adding more than 50 tags to a queue isn't recommended.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sqs.tagQueue({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `QueueUrl` | `string` | Yes | The URL of the queue. |
+| `Tags` | `Record<string, string>` | Yes | The list of tags to be added to the specified queue. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## untagQueue
+
+`sqs.untagQueue`
+
+Remove cost allocation tags from the specified Amazon SQS queue. For an overview, see Tagging Your Amazon SQS Queues in the Amazon SQS Developer Guide . Cross-account permissions don't apply to this action.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sqs.untagQueue({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `QueueUrl` | `string` | Yes | The URL of the queue. |
+| `TagKeys` | `string[]` | Yes | The list of tags to be removed from the specified queue. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+

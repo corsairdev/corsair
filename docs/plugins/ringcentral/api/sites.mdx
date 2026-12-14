@@ -1,0 +1,1195 @@
+---
+title: "RingCentral API: Sites"
+sidebarTitle: "Sites"
+description: "RingCentral API reference for Sites: 11 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assignMembers
+
+`sites.assignMembers`
+
+Edit Sites. Assigns multiple sites to an account specified in path. It moves users and devices between sites (their site settings apply). App permission: EditExtensions. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.sites.assignMembers({
+	accountId: '~',
+	siteId: '872781797006',
+	addedExtensionIds: ['62264425016'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `siteId` | `string` | Yes | Internal identifier of a site. *Please note* that `siteId` cannot take the 'main-site' value |
+| `removedExtensionIds` | `string[]` | No | List of removed extensions |
+| `addedExtensionIds` | `string[]` | No | List of added extensions |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`sites.create`
+
+Create Site. Creates a site for the specified account. App permission: EditAccounts. Rate limit group: Medium.
+
+**Risk:** `write`
+
+```ts
+await corsair.ringcentral.api.sites.create({
+	accountId: '~',
+	name: 'Belmont office',
+	extensionNumber: '300',
+	businessAddress: {
+		street: '20 Davis Dr',
+		city: 'Belmont',
+		state: 'CA',
+		zip: '94002',
+		country: 'US',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `name` | `string` | No | Extension user first name |
+| `extensionNumber` | `string` | No | Extension number |
+| `callerIdName` | `string` | No | Custom name of a caller. Max number of characters is 15 (only alphabetical symbols, numbers and commas are supported) |
+| `email` | `string` | No | Extension user email |
+| `businessAddress` | `object` | No | User's business address. The default is Company (Auto-Receptionist) settings |
+| `regionalSettings` | `object` | No | Regional data (timezone, home country, language) of an extension/account. The default is Company (Auto-Receptionist) settings |
+| `operator` | `object` | No | Site Fax/SMS recipient (operator) reference. Multi-level IVR should be enabled |
+| `code` | `string` | No | Site code value |
+
+<AccordionGroup>
+<Accordion title="businessAddress full type">
+
+```text
+{
+  country?: string,
+  state?: string,
+  city?: string,
+  street?: string,
+  zip?: string
+}
+```
+</Accordion>
+
+<Accordion title="regionalSettings full type">
+
+```text
+{
+  homeCountry?: {
+    id?: string,
+    uri?: string,
+    name?: string,
+    isoCode?: string,
+    callingCode?: string
+  },
+  timezone?: {
+    id?: string,
+    uri?: string,
+    name?: string,
+    description?: string,
+    bias?: string
+  },
+  language?: {
+    id?: string,
+    localeCode?: string,
+    name?: string
+  },
+  greetingLanguage?: {
+    id?: string,
+    localeCode?: string,
+    name?: string
+  },
+  formattingLocale?: {
+    id?: string,
+    localeCode?: string,
+    name?: string
+  },
+  timeFormat?: 12h | 24h
+}
+```
+</Accordion>
+
+<Accordion title="operator full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a site extension |
+| `uri` | `string \| null` | No | Link to a site resource |
+| `name` | `string \| null` | No | Extension user first name |
+| `extensionNumber` | `string \| null` | No | Extension number |
+| `callerIdName` | `string \| null` | No | Custom name of a caller. Max number of characters is 15 (only alphabetical symbols, numbers and commas are supported) |
+| `email` | `string \| null` | No | Site extension contact email |
+| `businessAddress` | `object \| null` | No | User's business address. The default is Company (Auto-Receptionist) settings |
+| `regionalSettings` | `object \| null` | No | Regional data (timezone, home country, language) of an extension/account. The default is Company (Auto-Receptionist) settings |
+| `operator` | `object \| null` | No | Site Fax/SMS recipient (operator) reference. Multi-level IVR should be enabled |
+| `code` | `string \| null` | No | Site code value. Returned only if specified |
+
+<AccordionGroup>
+<Accordion title="businessAddress full type">
+
+```text
+{
+  country?: string | null,
+  state?: string | null,
+  city?: string | null,
+  street?: string | null,
+  zip?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="regionalSettings full type">
+
+```text
+{
+  homeCountry?: {
+    id?: string | null,
+    uri?: string | null,
+    name?: string | null,
+    isoCode?: string | null,
+    callingCode?: string | null
+  } | null,
+  timezone?: {
+    id?: string | null,
+    uri?: string | null,
+    name?: string | null,
+    description?: string | null,
+    bias?: string | null
+  } | null,
+  language?: {
+    id?: string | null,
+    localeCode?: string | null,
+    name?: string | null
+  } | null,
+  greetingLanguage?: {
+    id?: string | null,
+    localeCode?: string | null,
+    name?: string | null
+  } | null,
+  formattingLocale?: {
+    id?: string | null,
+    localeCode?: string | null,
+    name?: string | null
+  } | null,
+  timeFormat?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="operator full type">
+
+```text
+{
+  id?: string | null,
+  uri?: string | null,
+  extensionNumber?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`sites.delete`
+
+Delete Site. Deletes a site specified in path. App permission: EditAccounts. Rate limit group: Light.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.sites.delete({ accountId: '~', siteId: '872781797006' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `siteId` | `string` | Yes | Internal identifier of a site. *Please note* that `siteId` cannot take the 'main-site' value |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`sites.get`
+
+Get Site. Returns a site by ID. App permission: ReadAccounts. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.sites.get({ accountId: '~', siteId: '872781797006' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `siteId` | `string` | Yes | Internal identifier of a site. *Please note* that `siteId` cannot take the 'main-site' value |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a site extension |
+| `uri` | `string \| null` | No | Link to a site resource |
+| `name` | `string \| null` | No | Extension user first name |
+| `extensionNumber` | `string \| null` | No | Extension number |
+| `callerIdName` | `string \| null` | No | Custom name of a caller. Max number of characters is 15 (only alphabetical symbols, numbers and commas are supported) |
+| `email` | `string \| null` | No | Site extension contact email |
+| `businessAddress` | `object \| null` | No | User's business address. The default is Company (Auto-Receptionist) settings |
+| `regionalSettings` | `object \| null` | No | Regional data (timezone, home country, language) of an extension/account. The default is Company (Auto-Receptionist) settings |
+| `operator` | `object \| null` | No | Site Fax/SMS recipient (operator) reference. Multi-level IVR should be enabled |
+| `code` | `string \| null` | No | Site code value. Returned only if specified |
+
+<AccordionGroup>
+<Accordion title="businessAddress full type">
+
+```text
+{
+  country?: string | null,
+  state?: string | null,
+  city?: string | null,
+  street?: string | null,
+  zip?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="regionalSettings full type">
+
+```text
+{
+  homeCountry?: {
+    id?: string | null,
+    uri?: string | null,
+    name?: string | null,
+    isoCode?: string | null,
+    callingCode?: string | null
+  } | null,
+  timezone?: {
+    id?: string | null,
+    uri?: string | null,
+    name?: string | null,
+    description?: string | null,
+    bias?: string | null
+  } | null,
+  language?: {
+    id?: string | null,
+    localeCode?: string | null,
+    name?: string | null
+  } | null,
+  greetingLanguage?: {
+    id?: string | null,
+    localeCode?: string | null,
+    name?: string | null
+  } | null,
+  formattingLocale?: {
+    id?: string | null,
+    localeCode?: string | null,
+    name?: string | null
+  } | null,
+  timeFormat?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="operator full type">
+
+```text
+{
+  id?: string | null,
+  uri?: string | null,
+  extensionNumber?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getIvrSettings
+
+`sites.getIvrSettings`
+
+Get Site IVR Settings. Returns IVR settings for a site specified in path. App permission: ReadAccounts. Rate limit group: Medium.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.sites.getIvrSettings({ accountId: '~', siteId: '872781797006' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `siteId` | `string` | Yes | Internal identifier of a site. *Please note* that `siteId` cannot take the 'main-site' value |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topMenu` | `object \| null` | No | Top IVR Menu extension. Mandatory for MultiLevel mode |
+| `actions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="topMenu full type">
+
+```text
+{
+  id?: string | null,
+  uri?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  input?: string | null,
+  action?: string | null,
+  extension?: {
+    id?: string | null,
+    uri?: string | null,
+    name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sites.list`
+
+List Sites. Returns a list of sites for the specified account. App permission: ReadAccounts. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.sites.list({ accountId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Link to a sites resource |
+| `records` | `object[] \| null` | No | — |
+| `navigation` | `object \| null` | No | Links to other pages of the current result set |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | null,
+  uri?: string | null,
+  name?: string | null,
+  extensionNumber?: string | null,
+  callerIdName?: string | null,
+  email?: string | null,
+  businessAddress?: {
+    country?: string | null,
+    state?: string | null,
+    city?: string | null,
+    street?: string | null,
+    zip?: string | null
+  } | null,
+  regionalSettings?: {
+    homeCountry?: {
+      id?: string | null,
+      uri?: string | null,
+      name?: string | null,
+      isoCode?: string | null,
+      callingCode?: string | null
+    } | null,
+    timezone?: {
+      id?: string | null,
+      uri?: string | null,
+      name?: string | null,
+      description?: string | null,
+      bias?: string | null
+    } | null,
+    language?: {
+      id?: string | null,
+      localeCode?: string | null,
+      name?: string | null
+    } | null,
+    greetingLanguage?: {
+      id?: string | null,
+      localeCode?: string | null,
+      name?: string | null
+    } | null,
+    formattingLocale?: {
+      id?: string | null,
+      localeCode?: string | null,
+      name?: string | null
+    } | null,
+    timeFormat?: string | null
+  } | null,
+  operator?: {
+    id?: string | null,
+    uri?: string | null,
+    extensionNumber?: string | null,
+    name?: string | null
+  } | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="navigation full type">
+
+```text
+{
+  firstPage?: {
+    uri?: string | null
+  } | null,
+  nextPage?: {
+    uri?: string | null
+  } | null,
+  previousPage?: {
+    uri?: string | null
+  } | null,
+  lastPage?: {
+    uri?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | null,
+  page?: number | null,
+  pageStart?: number | null,
+  pageEnd?: number | null,
+  totalPages?: number | null,
+  totalElements?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAdministered
+
+`sites.listAdministered`
+
+List User Administered Sites. Returns a list of sites administered by the current user. App permission: ReadAccounts. Rate limit group: Medium.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.sites.listAdministered({ accountId: '~', extensionId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | — |
+| `records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  uri?: string | null,
+  id?: string | null,
+  email?: string | null,
+  code?: string | null,
+  name?: string | null,
+  extensionNumber?: string | null,
+  callerIdName?: string | null,
+  operator?: {
+    id?: string | null,
+    name?: string | null,
+    extensionNumber?: string | null
+  } | null,
+  regionalSettings?: {
+    timezone?: {
+      uri?: string | null,
+      id?: string | null,
+      name?: string | null,
+      description?: string | null,
+      bias?: string | null
+    } | null,
+    homeCountry?: {
+      uri?: string | null,
+      id?: string | null,
+      name?: string | null,
+      isoCode?: string | null,
+      callingCode?: string | null,
+      emergencyCalling?: boolean | null,
+      numberSelling?: boolean | null,
+      loginAllowed?: boolean | null,
+      freeSoftphoneLine?: boolean | null,
+      signupAllowed?: boolean | null
+    } | null,
+    language?: {
+      id?: string | null,
+      name?: string | null,
+      localeCode?: string | null
+    } | null,
+    greetingLanguage?: {
+      id?: string | null,
+      name?: string | null,
+      localeCode?: string | null
+    } | null,
+    formattingLocale?: {
+      id?: string | null,
+      name?: string | null,
+      localeCode?: string | null
+    } | null,
+    timeFormat?: string | null,
+    currency?: {
+      id?: string | null,
+      code?: string | null,
+      name?: string | null,
+      symbol?: string | null,
+      minorSymbol?: string | null
+    } | null
+  } | null,
+  businessAddress?: {
+    street?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMembers
+
+`sites.listMembers`
+
+List Site Members. Returns members of a site specified in path. App permission: ReadAccounts. Rate limit group: Medium.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.sites.listMembers({ accountId: '~', siteId: '872781797006' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `siteId` | `string` | Yes | Internal identifier of a site. *Please note* that `siteId` cannot take the 'main-site' value |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Link to a site members list resource |
+| `records` | `object[] \| null` | No | — |
+| `navigation` | `object \| null` | No | Links to other pages of the current result set |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: number | null,
+  uri?: string | null,
+  extensionNumber?: string | null,
+  type?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="navigation full type">
+
+```text
+{
+  firstPage?: {
+    uri?: string | null
+  } | null,
+  nextPage?: {
+    uri?: string | null
+  } | null,
+  previousPage?: {
+    uri?: string | null
+  } | null,
+  lastPage?: {
+    uri?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | null,
+  page?: number | null,
+  pageStart?: number | null,
+  pageEnd?: number | null,
+  totalPages?: number | null,
+  totalElements?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`sites.update`
+
+Update Site. Updates a site specified in path. It can change the site's caller ID, hours and routing. App permission: EditExtensions. Rate limit group: Light.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.sites.update({ accountId: '~', siteId: '872781797006', name: 'Belmont HQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `siteId` | `string` | Yes | Internal identifier of a site. *Please note* that `siteId` cannot take the 'main-site' value |
+| `name` | `string` | Yes | Extension user first name |
+| `extensionNumber` | `string` | No | Extension number |
+| `callerIdName` | `string` | No | Custom name of a caller. Max number of characters is 15 (only alphabetical symbols, numbers and commas are supported) |
+| `email` | `string` | No | Site extension contact email |
+| `businessAddress` | `object` | No | User's business address. The default is Company (Auto-Receptionist) settings |
+| `regionalSettings` | `object` | No | Regional data (timezone, home country, language) of an extension/account. The default is Company (Auto-Receptionist) settings |
+| `operator` | `object` | No | Site Fax/SMS recipient (operator) reference. Multi-level IVR should be enabled |
+
+<AccordionGroup>
+<Accordion title="businessAddress full type">
+
+```text
+{
+  country?: string,
+  state?: string,
+  city?: string,
+  street?: string,
+  zip?: string
+}
+```
+</Accordion>
+
+<Accordion title="regionalSettings full type">
+
+```text
+{
+  homeCountry?: {
+    id?: string,
+    uri?: string,
+    name?: string,
+    isoCode?: string,
+    callingCode?: string
+  },
+  timezone?: {
+    id?: string,
+    uri?: string,
+    name?: string,
+    description?: string,
+    bias?: string
+  },
+  language?: {
+    id?: string,
+    localeCode?: string,
+    name?: string
+  },
+  greetingLanguage?: {
+    id?: string,
+    localeCode?: string,
+    name?: string
+  },
+  formattingLocale?: {
+    id?: string,
+    localeCode?: string,
+    name?: string
+  },
+  timeFormat?: 12h | 24h
+}
+```
+</Accordion>
+
+<Accordion title="operator full type">
+
+```text
+{
+  id?: string,
+  uri?: string,
+  extensionNumber?: string,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a site extension |
+| `uri` | `string \| null` | No | Link to a site resource |
+| `name` | `string \| null` | No | Extension user first name |
+| `extensionNumber` | `string \| null` | No | Extension number |
+| `callerIdName` | `string \| null` | No | Custom name of a caller. Max number of characters is 15 (only alphabetical symbols, numbers and commas are supported) |
+| `email` | `string \| null` | No | Site extension contact email |
+| `businessAddress` | `object \| null` | No | User's business address. The default is Company (Auto-Receptionist) settings |
+| `regionalSettings` | `object \| null` | No | Regional data (timezone, home country, language) of an extension/account. The default is Company (Auto-Receptionist) settings |
+| `operator` | `object \| null` | No | Site Fax/SMS recipient (operator) reference. Multi-level IVR should be enabled |
+| `code` | `string \| null` | No | Site code value. Returned only if specified |
+
+<AccordionGroup>
+<Accordion title="businessAddress full type">
+
+```text
+{
+  country?: string | null,
+  state?: string | null,
+  city?: string | null,
+  street?: string | null,
+  zip?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="regionalSettings full type">
+
+```text
+{
+  homeCountry?: {
+    id?: string | null,
+    uri?: string | null,
+    name?: string | null,
+    isoCode?: string | null,
+    callingCode?: string | null
+  } | null,
+  timezone?: {
+    id?: string | null,
+    uri?: string | null,
+    name?: string | null,
+    description?: string | null,
+    bias?: string | null
+  } | null,
+  language?: {
+    id?: string | null,
+    localeCode?: string | null,
+    name?: string | null
+  } | null,
+  greetingLanguage?: {
+    id?: string | null,
+    localeCode?: string | null,
+    name?: string | null
+  } | null,
+  formattingLocale?: {
+    id?: string | null,
+    localeCode?: string | null,
+    name?: string | null
+  } | null,
+  timeFormat?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="operator full type">
+
+```text
+{
+  id?: string | null,
+  uri?: string | null,
+  extensionNumber?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAdministered
+
+`sites.updateAdministered`
+
+Update User Administered Sites. Updates the sites administered by the current user. Please note: Only IDs of records are used for update. It changes which sites the user can administer. App permission: EditAccounts. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.sites.updateAdministered({
+	accountId: '~',
+	extensionId: '~',
+	records: [{ id: '872781797006' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `records` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  uri?: string,
+  id: string,
+  email?: string,
+  code?: string,
+  name?: string,
+  extensionNumber?: string,
+  callerIdName?: string,
+  operator?: {
+    id?: string,
+    name?: string,
+    extensionNumber?: string
+  },
+  regionalSettings?: {
+    timezone?: {
+      uri?: string,
+      id?: string,
+      name?: string,
+      description?: string,
+      bias?: string
+    },
+    homeCountry?: {
+      uri?: string,
+      id?: string,
+      name?: string,
+      isoCode?: string,
+      callingCode?: string,
+      emergencyCalling?: boolean,
+      numberSelling?: boolean,
+      loginAllowed?: boolean,
+      freeSoftphoneLine?: boolean,
+      signupAllowed?: boolean
+    },
+    language?: {
+      id?: string,
+      name?: string,
+      localeCode?: string
+    },
+    greetingLanguage?: {
+      id?: string,
+      name?: string,
+      localeCode?: string
+    },
+    formattingLocale?: {
+      id?: string,
+      name?: string,
+      localeCode?: string
+    },
+    timeFormat?: 12h | 24h,
+    currency?: {
+      id?: string,
+      code?: string,
+      name?: string,
+      symbol?: string,
+      minorSymbol?: string
+    }
+  },
+  businessAddress?: {
+    street?: string,
+    city?: string,
+    state?: string,
+    zip?: string,
+    country?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | — |
+| `records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  uri?: string | null,
+  id?: string | null,
+  email?: string | null,
+  code?: string | null,
+  name?: string | null,
+  extensionNumber?: string | null,
+  callerIdName?: string | null,
+  operator?: {
+    id?: string | null,
+    name?: string | null,
+    extensionNumber?: string | null
+  } | null,
+  regionalSettings?: {
+    timezone?: {
+      uri?: string | null,
+      id?: string | null,
+      name?: string | null,
+      description?: string | null,
+      bias?: string | null
+    } | null,
+    homeCountry?: {
+      uri?: string | null,
+      id?: string | null,
+      name?: string | null,
+      isoCode?: string | null,
+      callingCode?: string | null,
+      emergencyCalling?: boolean | null,
+      numberSelling?: boolean | null,
+      loginAllowed?: boolean | null,
+      freeSoftphoneLine?: boolean | null,
+      signupAllowed?: boolean | null
+    } | null,
+    language?: {
+      id?: string | null,
+      name?: string | null,
+      localeCode?: string | null
+    } | null,
+    greetingLanguage?: {
+      id?: string | null,
+      name?: string | null,
+      localeCode?: string | null
+    } | null,
+    formattingLocale?: {
+      id?: string | null,
+      name?: string | null,
+      localeCode?: string | null
+    } | null,
+    timeFormat?: string | null,
+    currency?: {
+      id?: string | null,
+      code?: string | null,
+      name?: string | null,
+      symbol?: string | null,
+      minorSymbol?: string | null
+    } | null
+  } | null,
+  businessAddress?: {
+    street?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateIvrSettings
+
+`sites.updateIvrSettings`
+
+Update Site IVR Settings. Updates IVR settings for a site specified in path. It changes where the site's calls go. App permission: EditAccounts. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.sites.updateIvrSettings({
+	accountId: '~',
+	siteId: '872781797006',
+	topMenu: { id: '1394806004' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `siteId` | `string` | Yes | Internal identifier of a site. *Please note* that `siteId` cannot take the 'main-site' value |
+| `topMenu` | `object` | No | Top IVR Menu extension |
+| `actions` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="topMenu full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  input?: 0 | Star | Hash | NoInput,
+  action?: Repeat | ReturnToRoot | ReturnToPrevious | ReturnToTopLevelMenu | Connect | ConnectToOperator | Disconnect | DoNothing,
+  extension?: {
+    id?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topMenu` | `object \| null` | No | Top IVR Menu extension. Mandatory for MultiLevel mode |
+| `actions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="topMenu full type">
+
+```text
+{
+  id?: string | null,
+  uri?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  input?: string | null,
+  action?: string | null,
+  extension?: {
+    id?: string | null,
+    uri?: string | null,
+    name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

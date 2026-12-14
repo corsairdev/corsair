@@ -1,0 +1,203 @@
+---
+title: "Parallel API: Flights"
+sidebarTitle: "Flights"
+description: "Parallel API reference for Flights: 1 `parallel.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Parallel API reference](/plugins/parallel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## search
+
+`flights.search`
+
+Search one-way or round-trip flights with where to book them
+
+**Risk:** `read`
+
+```ts
+await corsair.parallel.api.flights.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `origins` | `string[]` | Yes | — |
+| `destinations` | `string[]` | Yes | — |
+| `departure_date` | `string` | Yes | — |
+| `return_date` | `string \| null` | No | — |
+| `adults` | `number` | No | — |
+| `children` | `number` | No | — |
+| `infants_in_seat` | `number` | No | — |
+| `infants_on_lap` | `number` | No | — |
+| `cabin` | `economy \| premium_economy \| business \| first` | No | — |
+| `max_stops` | `number \| null` | No | — |
+| `max_price` | `number \| null` | No | — |
+| `currency` | `string` | No | — |
+| `max_duration_minutes` | `number \| null` | No | — |
+| `include_airlines` | `string[]` | No | — |
+| `exclude_airlines` | `string[]` | No | — |
+| `departure_hours` | `object \| null` | No | — |
+| `arrival_hours` | `object \| null` | No | — |
+| `return_hours` | `object \| null` | No | — |
+| `return_arrival_hours` | `object \| null` | No | — |
+| `sort` | `best \| price \| duration \| departure_time \| arrival_time` | No | — |
+| `advanced_settings` | `object \| null` | No | — |
+| `mode` | `advanced \| null` | No | — |
+| `session_id` | `string \| null` | No | — |
+| `client_model` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="departure_hours full type">
+
+```text
+{
+  earliest: number,
+  latest: number
+} | null
+```
+</Accordion>
+
+<Accordion title="arrival_hours full type">
+
+```text
+{
+  earliest: number,
+  latest: number
+} | null
+```
+</Accordion>
+
+<Accordion title="return_hours full type">
+
+```text
+{
+  earliest: number,
+  latest: number
+} | null
+```
+</Accordion>
+
+<Accordion title="return_arrival_hours full type">
+
+```text
+{
+  earliest: number,
+  latest: number
+} | null
+```
+</Accordion>
+
+<Accordion title="advanced_settings full type">
+
+```text
+{
+  max_results?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_id` | `string` | Yes | — |
+| `warnings` | `object[] \| null` | No | — |
+| `usage` | `object[] \| null` | No | — |
+| `session_id` | `string` | Yes | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="warnings full type">
+
+```text
+{
+  type: string,
+  message: string,
+  detail?: Record<string, any> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  name: string,
+  count: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  url: string,
+  price?: number | null,
+  outbound: {
+    departure_airport: string,
+    departure_time: string,
+    arrival_airport: string,
+    arrival_time: string,
+    duration_minutes?: number | null,
+    stops: number,
+    segments: {
+      airline: string,
+      flight_number: string,
+      departure_airport: string,
+      departure_time: string,
+      arrival_airport: string,
+      arrival_time: string,
+      duration_minutes?: number | null,
+      aircraft?: string | null,
+      cabin?: string | null,
+      legroom?: string | null,
+      overnight?: boolean
+    }[],
+    layovers?: {
+      airport: string,
+      duration_minutes?: number | null,
+      overnight?: boolean
+    }[]
+  },
+  inbound?: {
+    departure_airport: string,
+    departure_time: string,
+    arrival_airport: string,
+    arrival_time: string,
+    duration_minutes?: number | null,
+    stops: number,
+    segments: {
+      airline: string,
+      flight_number: string,
+      departure_airport: string,
+      departure_time: string,
+      arrival_airport: string,
+      arrival_time: string,
+      duration_minutes?: number | null,
+      aircraft?: string | null,
+      cabin?: string | null,
+      legroom?: string | null,
+      overnight?: boolean
+    }[],
+    layovers?: {
+      airport: string,
+      duration_minutes?: number | null,
+      overnight?: boolean
+    }[]
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

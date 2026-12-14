@@ -1,0 +1,283 @@
+---
+title: "Clio API: Custom Actions"
+sidebarTitle: "Custom Actions"
+description: "Clio API reference for Custom Actions: 5 `clio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clio API reference](/plugins/clio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customActions.create`
+
+Create a new CustomAction. Creates it from `data`. Clio returns only `id` and `etag` unless `fields` names more: id, etag, created_at, updated_at, label, target_url, ui_reference.
+
+**Risk:** `write`
+
+```ts
+await corsair.clio.api.customActions.create({
+	data: { label: 'Custom action label', target_url: 'https://www.acme.com/procore', ui_reference: 'activities/show' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  label: string,
+  target_url: string,
+  ui_reference: activities/show | documents/show | contacts/show | matters/show | folders/show
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  label?: string | number | null,
+  target_url?: string | number | null,
+  ui_reference?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`customActions.delete`
+
+Delete a single CustomAction. Removes the record with this `id` from Clio.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.customActions.delete({ id: 403980 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier for the CustomAction. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clio accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`customActions.get`
+
+Return the data for a single CustomAction. Clio returns only `id` and `etag` unless `fields` names more: id, etag, created_at, updated_at, label, target_url, ui_reference.
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.customActions.get({ id: 403980, fields: 'id,created_at,updated_at,label' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `id` | `number` | Yes | The unique identifier for the CustomAction. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  label?: string | number | null,
+  target_url?: string | number | null,
+  ui_reference?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customActions.list`
+
+Return the data for all CustomActions. Returns what Clio holds for it. Clio returns only `id` and `etag` unless `fields` names more: id, etag, created_at, updated_at, label, target_url, ui_reference.
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.customActions.list({ fields: 'id,created_at,updated_at,label' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_since` | `string` | No | Filter CustomAction records to those having the `created_at` field after a specific time. (Expects an ISO-8601 timestamp). |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `ids` | `number[]` | No | Filter CustomAction records to those having the specified unique identifiers. |
+| `limit` | `number` | No | A limit on the number of CustomAction records to be returned. Limit can range between 1 and 200. Default: `200`. |
+| `page_token` | `string` | No | A token specifying which page to return. |
+| `updated_since` | `string` | No | Filter CustomAction records to those having the `updated_at` field after a specific time. (Expects an ISO-8601 timestamp). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | CustomAction List Response |
+| `meta` | `object \| null` | No | Paging: follow `paging.next` (or pass its `page_token`) for the next page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  label?: string | number | null,
+  target_url?: string | number | null,
+  ui_reference?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  paging?: {
+    previous?: string | number | null,
+    next?: string | number | null
+  } | null,
+  records?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customActions.update`
+
+Update a single CustomAction. Changes only the fields given in `data`. Clio returns only `id` and `etag` unless `fields` names more: id, etag, created_at, updated_at, label, target_url, ui_reference.
+
+**Risk:** `write`
+
+```ts
+await corsair.clio.api.customActions.update({
+	id: 403980,
+	data: { label: 'Custom action label' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `if_match` | `string` | No | The server will update the requested resource and send back a 200 status, but only if value in the header matches the existing resource's [ETag](#section/ETags). |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `id` | `number` | Yes | The unique identifier for the CustomAction. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  label?: string,
+  target_url?: string,
+  ui_reference?: activities/show | documents/show | contacts/show | matters/show | folders/show
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  label?: string | number | null,
+  target_url?: string | number | null,
+  ui_reference?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

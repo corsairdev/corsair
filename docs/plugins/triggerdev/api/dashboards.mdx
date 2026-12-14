@@ -1,0 +1,539 @@
+---
+title: "Trigger.dev API: Dashboards"
+sidebarTitle: "Dashboards"
+description: "Trigger.dev API reference for Dashboards: 6 `triggerdev.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Trigger.dev API reference](/plugins/triggerdev/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`dashboards.create`
+
+Create a dashboard in Trigger.dev.
+
+**Risk:** `write`
+
+```ts
+await corsair.triggerdev.api.dashboards.create({ title: 'Customer kickoff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `widgets` | `object[]` | No | Widgets without a position are stacked full width below the positioned ones, in order. |
+
+<AccordionGroup>
+<Accordion title="widgets full type">
+
+```text
+{
+  id?: string,
+  title: string,
+  query?: string,
+  display: {
+    type: table,
+    prettyFormatting?: boolean,
+    sorting?: {
+      id?: string,
+      desc?: boolean
+    }[]
+  } | {
+    type: chart,
+    chartType: bar | line,
+    xAxisColumn: string | null,
+    yAxisColumns: string[],
+    groupByColumn: string | null,
+    stacked: boolean,
+    sortByColumn: string | null,
+    sortDirection: asc | desc,
+    aggregation: sum | avg | count | min | max,
+    seriesColors?: Record<string, string>
+  } | {
+    type: bignumber,
+    column: string,
+    aggregation: sum | avg | count | min | max | first | last,
+    sortDirection?: asc | desc,
+    abbreviate?: boolean,
+    prefix?: string,
+    suffix?: string
+  } | {
+    type: title
+  },
+  fillGaps?: boolean,
+  position?: {
+    x: number,
+    y: number,
+    w: number,
+    h: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The dashboard id, starting with `dashboard_` |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `revision` | `string \| null` | No | The `revision` from the dashboard you last read. Send it to reject the write with a 409 if someone else changed the dashboard in the meantime. |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `widgets` | `object[] \| null` | No | Widgets in grid order, top to bottom then left to right. |
+
+<AccordionGroup>
+<Accordion title="widgets full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  query?: string | null,
+  display?: {
+    type?: string | null,
+    prettyFormatting?: boolean | null,
+    sorting?: {
+      id?: string | null,
+      desc?: boolean | null
+    }[] | null
+  } | {
+    type?: string | null,
+    chartType?: string | null,
+    xAxisColumn?: string | null | null,
+    yAxisColumns?: string[] | null,
+    groupByColumn?: string | null | null,
+    stacked?: boolean | null,
+    sortByColumn?: string | null | null,
+    sortDirection?: string | null,
+    aggregation?: string | null,
+    seriesColors?: Record<string, string> | null
+  } | {
+    type?: string | null,
+    column?: string | null,
+    aggregation?: string | null,
+    sortDirection?: string | null,
+    abbreviate?: boolean | null,
+    prefix?: string | null,
+    suffix?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  fillGaps?: boolean | null,
+  position?: {
+    x?: number | null,
+    y?: number | null,
+    w?: number | null,
+    h?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`dashboards.delete`
+
+Delete a dashboard in Trigger.dev.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.triggerdev.api.dashboards.delete({ dashboardId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboardId` | `string` | Yes | The custom dashboard id, starting with `dashboard_` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`dashboards.get`
+
+Retrieve a dashboard.
+
+**Risk:** `read`
+
+```ts
+await corsair.triggerdev.api.dashboards.get({ dashboardId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboardId` | `string` | Yes | The custom dashboard id, starting with `dashboard_` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The dashboard id, starting with `dashboard_` |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `revision` | `string \| null` | No | The `revision` from the dashboard you last read. Send it to reject the write with a 409 if someone else changed the dashboard in the meantime. |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `widgets` | `object[] \| null` | No | Widgets in grid order, top to bottom then left to right. |
+
+<AccordionGroup>
+<Accordion title="widgets full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  query?: string | null,
+  display?: {
+    type?: string | null,
+    prettyFormatting?: boolean | null,
+    sorting?: {
+      id?: string | null,
+      desc?: boolean | null
+    }[] | null
+  } | {
+    type?: string | null,
+    chartType?: string | null,
+    xAxisColumn?: string | null | null,
+    yAxisColumns?: string[] | null,
+    groupByColumn?: string | null | null,
+    stacked?: boolean | null,
+    sortByColumn?: string | null | null,
+    sortDirection?: string | null,
+    aggregation?: string | null,
+    seriesColors?: Record<string, string> | null
+  } | {
+    type?: string | null,
+    column?: string | null,
+    aggregation?: string | null,
+    sortDirection?: string | null,
+    abbreviate?: boolean | null,
+    prefix?: string | null,
+    suffix?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  fillGaps?: boolean | null,
+  position?: {
+    x?: number | null,
+    y?: number | null,
+    w?: number | null,
+    h?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`dashboards.list`
+
+List dashboards in Trigger.dev.
+
+**Risk:** `read`
+
+```ts
+await corsair.triggerdev.api.dashboards.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboards` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dashboards full type">
+
+```text
+{
+  key?: string | null,
+  title?: string | null,
+  type?: string | null,
+  description?: string | null,
+  widgets?: {
+    id?: string | null,
+    title?: string | null,
+    query?: string | null,
+    type?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`dashboards.replace`
+
+Replace a dashboard's widgets.
+
+**Risk:** `write`
+
+```ts
+await corsair.triggerdev.api.dashboards.replace({
+	dashboardId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d',
+	widgets: [{
+		title: 'Customer kickoff',
+		display: { type: 'table' },
+		query: 'SELECT run_id, status FROM runs LIMIT 10',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboardId` | `string` | Yes | The custom dashboard id, starting with `dashboard_` |
+| `title` | `string` | No | — |
+| `description` | `string` | No | — |
+| `widgets` | `object[]` | Yes | — |
+| `revision` | `string` | No | The `revision` from the dashboard you last read. Send it to reject the write with a 409 if someone else changed the dashboard in the meantime. |
+
+<AccordionGroup>
+<Accordion title="widgets full type">
+
+```text
+{
+  id?: string,
+  title: string,
+  query?: string,
+  display: {
+    type: table,
+    prettyFormatting?: boolean,
+    sorting?: {
+      id?: string,
+      desc?: boolean
+    }[]
+  } | {
+    type: chart,
+    chartType: bar | line,
+    xAxisColumn: string | null,
+    yAxisColumns: string[],
+    groupByColumn: string | null,
+    stacked: boolean,
+    sortByColumn: string | null,
+    sortDirection: asc | desc,
+    aggregation: sum | avg | count | min | max,
+    seriesColors?: Record<string, string>
+  } | {
+    type: bignumber,
+    column: string,
+    aggregation: sum | avg | count | min | max | first | last,
+    sortDirection?: asc | desc,
+    abbreviate?: boolean,
+    prefix?: string,
+    suffix?: string
+  } | {
+    type: title
+  },
+  fillGaps?: boolean,
+  position?: {
+    x: number,
+    y: number,
+    w: number,
+    h: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The dashboard id, starting with `dashboard_` |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `revision` | `string \| null` | No | The `revision` from the dashboard you last read. Send it to reject the write with a 409 if someone else changed the dashboard in the meantime. |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `widgets` | `object[] \| null` | No | Widgets in grid order, top to bottom then left to right. |
+
+<AccordionGroup>
+<Accordion title="widgets full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  query?: string | null,
+  display?: {
+    type?: string | null,
+    prettyFormatting?: boolean | null,
+    sorting?: {
+      id?: string | null,
+      desc?: boolean | null
+    }[] | null
+  } | {
+    type?: string | null,
+    chartType?: string | null,
+    xAxisColumn?: string | null | null,
+    yAxisColumns?: string[] | null,
+    groupByColumn?: string | null | null,
+    stacked?: boolean | null,
+    sortByColumn?: string | null | null,
+    sortDirection?: string | null,
+    aggregation?: string | null,
+    seriesColors?: Record<string, string> | null
+  } | {
+    type?: string | null,
+    column?: string | null,
+    aggregation?: string | null,
+    sortDirection?: string | null,
+    abbreviate?: boolean | null,
+    prefix?: string | null,
+    suffix?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  fillGaps?: boolean | null,
+  position?: {
+    x?: number | null,
+    y?: number | null,
+    w?: number | null,
+    h?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`dashboards.update`
+
+Update a dashboard in Trigger.dev.
+
+**Risk:** `write`
+
+```ts
+await corsair.triggerdev.api.dashboards.update({ dashboardId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboardId` | `string` | Yes | The custom dashboard id, starting with `dashboard_` |
+| `title` | `string` | No | — |
+| `description` | `string` | No | — |
+| `revision` | `string` | No | The `revision` from the dashboard you last read. Send it to reject the write with a 409 if someone else changed the dashboard in the meantime. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The dashboard id, starting with `dashboard_` |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `revision` | `string \| null` | No | The `revision` from the dashboard you last read. Send it to reject the write with a 409 if someone else changed the dashboard in the meantime. |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `widgets` | `object[] \| null` | No | Widgets in grid order, top to bottom then left to right. |
+
+<AccordionGroup>
+<Accordion title="widgets full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  query?: string | null,
+  display?: {
+    type?: string | null,
+    prettyFormatting?: boolean | null,
+    sorting?: {
+      id?: string | null,
+      desc?: boolean | null
+    }[] | null
+  } | {
+    type?: string | null,
+    chartType?: string | null,
+    xAxisColumn?: string | null | null,
+    yAxisColumns?: string[] | null,
+    groupByColumn?: string | null | null,
+    stacked?: boolean | null,
+    sortByColumn?: string | null | null,
+    sortDirection?: string | null,
+    aggregation?: string | null,
+    seriesColors?: Record<string, string> | null
+  } | {
+    type?: string | null,
+    column?: string | null,
+    aggregation?: string | null,
+    sortDirection?: string | null,
+    abbreviate?: boolean | null,
+    prefix?: string | null,
+    suffix?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  fillGaps?: boolean | null,
+  position?: {
+    x?: number | null,
+    y?: number | null,
+    w?: number | null,
+    h?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

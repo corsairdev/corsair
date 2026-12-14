@@ -1,0 +1,207 @@
+---
+title: "Follow Up Boss API: Teams"
+sidebarTitle: "Teams"
+description: "Follow Up Boss API reference for Teams: 5 `followupboss.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Follow Up Boss API reference](/plugins/followupboss/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`teams.create`
+
+Create a team with members and leaders
+
+**Risk:** `write`
+
+```ts
+await corsair.followupboss.api.teams.create({ name: 'Downtown crew', userIds: [1, 4], leaderIds: [1] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the team. |
+| `userIds` | `number[]` | Yes | User IDs that will be members of this team. |
+| `leaderIds` | `number[]` | No | The complete list of team leaders. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `userIds` | `number[] \| null` | No | — |
+| `leaderIds` | `number[] \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`teams.delete`
+
+Permanently delete a team
+
+**Risk:** `destructive`
+
+```ts
+await corsair.followupboss.api.teams.delete({ id: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The team ID to delete. |
+| `moveToTeamId` | `number` | No | Merge before deleting: all members of this team join the target team first. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `resource` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## get
+
+`teams.get`
+
+Get one team by ID with its members and leaders
+
+**Risk:** `read`
+
+```ts
+await corsair.followupboss.api.teams.get({ id: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The team ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `userIds` | `number[] \| null` | No | — |
+| `leaderIds` | `number[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`teams.list`
+
+List the teams in the account with their members
+
+**Risk:** `read`
+
+```ts
+await corsair.followupboss.api.teams.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string` | No | Keyset cursor from the _metadata.next field; FUB enforces it for deep pagination. |
+| `limit` | `number` | No | Number of results to return, 1-100; FUB defaults to 10. |
+| `offset` | `number` | No | Number of rows to skip before returning results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teams` | `object[]` | Yes | — |
+| `_metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="teams full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  userIds?: number[] | null,
+  leaderIds?: number[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="_metadata full type">
+
+```text
+{
+  collection?: string | null,
+  offset?: number | string | null,
+  limit?: number | string | null,
+  total?: number | string | null,
+  next?: string | null,
+  nextLink?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`teams.update`
+
+Update a team's name, members or leaders
+
+**Risk:** `write`
+
+```ts
+await corsair.followupboss.api.teams.update({ id: 3, name: 'Downtown team' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The team ID. |
+| `name` | `string` | No | — |
+| `userIds` | `number[]` | No | The complete list of members of this team. |
+| `leaderIds` | `number[]` | No | The complete list of team leaders. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `userIds` | `number[] \| null` | No | — |
+| `leaderIds` | `number[] \| null` | No | — |
+
+
+
+---
+

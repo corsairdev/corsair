@@ -1,0 +1,556 @@
+---
+title: "PromptLayer API: Scorecards"
+sidebarTitle: "Scorecards"
+description: "PromptLayer API reference for Scorecards: 6 `promptlayer.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PromptLayer API reference](/plugins/promptlayer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`scorecards.cancel`
+
+Cancel active queued or running scorecard work for a table sheet.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.promptlayer.api.scorecards.cancel({ table_id: 'f2c10645-bc08-4e15-9f43-88f05a27130c', sheet_id: '26cfe80b-dc63-4fe1-a5a4-5aed2fdcc452' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | Table ID. |
+| `sheet_id` | `string` | Yes | Table sheet ID. |
+| `row_indices` | `number[]` | No | — |
+| `step_ids` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `scorecard` | `object \| null` | No | — |
+| `cancelled_count` | `number \| null` | No | — |
+| `execution_ids` | `string[] \| null` | No | — |
+| `calculation_id` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="scorecard full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## configure
+
+`scorecards.configure`
+
+Create or update the active scorecard for a table sheet.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.promptlayer.api.scorecards.configure({
+	table_id: 'f2c10645-bc08-4e15-9f43-88f05a27130c',
+	sheet_id: '26cfe80b-dc63-4fe1-a5a4-5aed2fdcc452',
+	name: 'Regression score',
+	aggregation: { type: 'mean' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | Table ID. |
+| `sheet_id` | `string` | Yes | Table sheet ID. |
+| `name` | `string` | Yes | — |
+| `evaluated_column_ids` | `string[]` | No | — |
+| `steps` | `object[]` | No | — |
+| `aggregation` | `object` | Yes | — |
+| `display_config` | `object \| null` | No | — |
+| `baseline_config` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  id?: string | null,
+  title: string,
+  primitive_type: COLUMN_AGGREGATE | CONTAINS | REGEX | ASSERT_VALID | COMPARE | LLM_ASSERTION | TOOL_EVALUATOR | CODE_EXECUTION | STRUCTURE | MAX_TOOL_CALLS | NO_INVALID_TOOL_CALLS,
+  source_column_ids?: string[],
+  weight?: number,
+  required?: boolean,
+  thresholds?: Record<string, number>,
+  primitive_config?: {
+  },
+  score_adapter?: {
+  } | null,
+  description?: string | null,
+  target_column_id?: string | null,
+  evidence_mode?: summary | raw | hidden | null,
+  order_index?: number,
+  backing_column_id?: string | null,
+  config_hash?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="aggregation full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="display_config full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="baseline_config full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `scorecard` | `object \| null` | No | — |
+| `version` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="scorecard full type">
+
+```text
+{
+  id?: string | null,
+  workspace_id?: number | null,
+  smart_table_id?: string | null,
+  sheet_id?: string | null,
+  name?: string | null,
+  evaluated_column_ids?: string[] | null,
+  aggregation?: {
+    method?: string | null,
+    required_step_failure_behavior?: string | null,
+    pass_threshold?: number | null,
+    warn_threshold?: number | null
+  } | null,
+  display_config?: {
+  } | null | null,
+  baseline_config?: {
+  } | null | null,
+  status?: string | null,
+  stale_state?: {
+    is_stale?: boolean | null,
+    reasons?: string[] | null,
+    stale_step_ids?: string[] | null,
+    stale_row_indices?: number[] | null
+  } | null | null,
+  latest_calculation_id?: string | null | null,
+  config_hash?: string | null | null,
+  steps?: {
+    id?: string | null | null,
+    title?: string | null,
+    primitive_type?: string | null,
+    source_column_ids?: string[] | null,
+    weight?: number | null,
+    required?: boolean | null,
+    thresholds?: Record<string, number> | null,
+    primitive_config?: {
+    } | null,
+    score_adapter?: {
+    } | null | null,
+    description?: string | null | null,
+    target_column_id?: string | null | null,
+    evidence_mode?: string | null | null,
+    order_index?: number | null,
+    backing_column_id?: string | null | null,
+    config_hash?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`scorecards.delete`
+
+Soft-delete the active scorecard for a table sheet.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.promptlayer.api.scorecards.delete({ table_id: 'f2c10645-bc08-4e15-9f43-88f05a27130c', sheet_id: '26cfe80b-dc63-4fe1-a5a4-5aed2fdcc452' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | Table ID. |
+| `sheet_id` | `string` | Yes | Table sheet ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`scorecards.get`
+
+Get the active scorecard for a table sheet, including latest and display calculation metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.promptlayer.api.scorecards.get({ table_id: 'f2c10645-bc08-4e15-9f43-88f05a27130c', sheet_id: '26cfe80b-dc63-4fe1-a5a4-5aed2fdcc452' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | Table ID. |
+| `sheet_id` | `string` | Yes | Table sheet ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `scorecard` | `object \| null` | No | — |
+| `latest_calculation` | `object \| null` | No | — |
+| `display_calculation` | `object \| null` | No | — |
+| `criterion_summaries` | `object \| null` | No | — |
+| `drift_summary` | `object \| null` | No | — |
+| `progress` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="scorecard full type">
+
+```text
+{
+  id?: string | null,
+  workspace_id?: number | null,
+  smart_table_id?: string | null,
+  sheet_id?: string | null,
+  name?: string | null,
+  evaluated_column_ids?: string[] | null,
+  aggregation?: {
+    method?: string | null,
+    required_step_failure_behavior?: string | null,
+    pass_threshold?: number | null,
+    warn_threshold?: number | null
+  } | null,
+  display_config?: {
+  } | null | null,
+  baseline_config?: {
+  } | null | null,
+  status?: string | null,
+  stale_state?: {
+    is_stale?: boolean | null,
+    reasons?: string[] | null,
+    stale_step_ids?: string[] | null,
+    stale_row_indices?: number[] | null
+  } | null | null,
+  latest_calculation_id?: string | null | null,
+  config_hash?: string | null | null,
+  steps?: {
+    id?: string | null | null,
+    title?: string | null,
+    primitive_type?: string | null,
+    source_column_ids?: string[] | null,
+    weight?: number | null,
+    required?: boolean | null,
+    thresholds?: Record<string, number> | null,
+    primitive_config?: {
+    } | null,
+    score_adapter?: {
+    } | null | null,
+    description?: string | null | null,
+    target_column_id?: string | null | null,
+    evidence_mode?: string | null | null,
+    order_index?: number | null,
+    backing_column_id?: string | null | null,
+    config_hash?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="latest_calculation full type">
+
+```text
+{
+  id?: string | null,
+  scorecard_id?: string | null,
+  workspace_id?: number | null,
+  sheet_id?: string | null,
+  sheet_revision?: string | null,
+  status?: string | null,
+  aggregate_score?: number | null | null,
+  aggregate_verdict?: string | null | null,
+  criterion_summaries?: {
+  } | null,
+  drift_summary?: {
+  } | null | null,
+  config_hash?: string | null | null,
+  started_at?: string | null | null,
+  completed_at?: string | null | null,
+  error_summary?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="display_calculation full type">
+
+```text
+{
+  id?: string | null,
+  scorecard_id?: string | null,
+  workspace_id?: number | null,
+  sheet_id?: string | null,
+  sheet_revision?: string | null,
+  status?: string | null,
+  aggregate_score?: number | null | null,
+  aggregate_verdict?: string | null | null,
+  criterion_summaries?: {
+  } | null,
+  drift_summary?: {
+  } | null | null,
+  config_hash?: string | null | null,
+  started_at?: string | null | null,
+  completed_at?: string | null | null,
+  error_summary?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="criterion_summaries full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="drift_summary full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="progress full type">
+
+```text
+{
+  scored_rows?: number | null,
+  total_rows?: number | null,
+  partial_score?: number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## migrate
+
+`scorecards.migrate`
+
+Convert legacy sheet score configuration into scorecard criteria.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.promptlayer.api.scorecards.migrate({ table_id: 'f2c10645-bc08-4e15-9f43-88f05a27130c', sheet_id: '26cfe80b-dc63-4fe1-a5a4-5aed2fdcc452' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | Table ID. |
+| `sheet_id` | `string` | Yes | Table sheet ID. |
+| `delete_legacy_score` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `scorecard` | `object \| null` | No | — |
+| `converted_count` | `number \| null` | No | — |
+| `skipped` | `object[] \| null` | No | — |
+| `legacy_score_deleted` | `boolean \| null` | No | — |
+| `version` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="scorecard full type">
+
+```text
+{
+  id?: string | null,
+  workspace_id?: number | null,
+  smart_table_id?: string | null,
+  sheet_id?: string | null,
+  name?: string | null,
+  evaluated_column_ids?: string[] | null,
+  aggregation?: {
+    method?: string | null,
+    required_step_failure_behavior?: string | null,
+    pass_threshold?: number | null,
+    warn_threshold?: number | null
+  } | null,
+  display_config?: {
+  } | null | null,
+  baseline_config?: {
+  } | null | null,
+  status?: string | null,
+  stale_state?: {
+    is_stale?: boolean | null,
+    reasons?: string[] | null,
+    stale_step_ids?: string[] | null,
+    stale_row_indices?: number[] | null
+  } | null | null,
+  latest_calculation_id?: string | null | null,
+  config_hash?: string | null | null,
+  steps?: {
+    id?: string | null | null,
+    title?: string | null,
+    primitive_type?: string | null,
+    source_column_ids?: string[] | null,
+    weight?: number | null,
+    required?: boolean | null,
+    thresholds?: Record<string, number> | null,
+    primitive_config?: {
+    } | null,
+    score_adapter?: {
+    } | null | null,
+    description?: string | null | null,
+    target_column_id?: string | null | null,
+    evidence_mode?: string | null | null,
+    order_index?: number | null,
+    backing_column_id?: string | null | null,
+    config_hash?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="skipped full type">
+
+```text
+{
+  reason?: string | null,
+  score_type?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recalculate
+
+`scorecards.recalculate`
+
+Queue scorecard recalculation for a table sheet.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.promptlayer.api.scorecards.recalculate({ table_id: 'f2c10645-bc08-4e15-9f43-88f05a27130c', sheet_id: '26cfe80b-dc63-4fe1-a5a4-5aed2fdcc452' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | Table ID. |
+| `sheet_id` | `string` | Yes | Table sheet ID. |
+| `row_indices` | `number[]` | No | — |
+| `step_ids` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `calculation_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `version` | `number \| null` | No | — |
+
+
+
+---
+

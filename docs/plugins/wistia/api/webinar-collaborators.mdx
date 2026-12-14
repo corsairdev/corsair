@@ -1,0 +1,171 @@
+---
+title: "Wistia API: Webinar Collaborators"
+sidebarTitle: "Webinar Collaborators"
+description: "Wistia API reference for Webinar Collaborators: 3 `wistia.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Wistia API reference](/plugins/wistia/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webinarCollaborators.create`
+
+Create Webinar Collaborator.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wistia.api.webinarCollaborators.create({ webinarId: '0c0a809f-5d88-54e2-8196-843be21aa9ff', email: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webinarId` | `string` | Yes | Hashed ID of the webinar |
+| `email` | `string` | Yes | Email address of the contact to invite. Creates a new contact if one doesn't exist. Note that viewers cannot be webinar collaborators. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier of the webinar role. |
+| `role` | `string \| null` | No | The role of the collaborator on the webinar. Only "admin" is supported. |
+| `created_at` | `string \| null` | No | The timestamp when this collaborator was added. |
+| `share` | `object \| null` | No | The contact or contact group being granted access. |
+| `cursor` | `string \| null \| null` | No | A cursor for stable pagination based on current `sort_by` order. You can pass this to `cursor[before]` or `cursor[after]` as a parameter to fetch the records before or after this record in the same sort order. This is only populated if records were fetched with `cursor[enabled]`, or `cursor[before]` or `cursor[after]`. |
+
+<AccordionGroup>
+<Accordion title="share full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  type?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webinarCollaborators.delete`
+
+Delete Webinar Collaborator.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wistia.api.webinarCollaborators.delete({ webinarId: '0c0a809f-5d88-54e2-8196-843be21aa9ff', id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webinarId` | `string` | Yes | Webinar Hashed ID |
+| `id` | `number` | Yes | Collaborator ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier of the webinar role. |
+| `role` | `string \| null` | No | The role of the collaborator on the webinar. Only "admin" is supported. |
+| `created_at` | `string \| null` | No | The timestamp when this collaborator was added. |
+| `share` | `object \| null` | No | The contact or contact group being granted access. |
+| `cursor` | `string \| null \| null` | No | A cursor for stable pagination based on current `sort_by` order. You can pass this to `cursor[before]` or `cursor[after]` as a parameter to fetch the records before or after this record in the same sort order. This is only populated if records were fetched with `cursor[enabled]`, or `cursor[before]` or `cursor[after]`. |
+
+<AccordionGroup>
+<Accordion title="share full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  type?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webinarCollaborators.list`
+
+List Webinar Collaborators.
+
+**Risk:** `read`
+
+```ts
+await corsair.wistia.api.webinarCollaborators.list({ webinarId: '0c0a809f-5d88-54e2-8196-843be21aa9ff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webinarId` | `string` | Yes | Webinar Hashed ID |
+| `page` | `number` | No | The page number to retrieve. This cannot be combined with `cursor`, pagination. |
+| `per_page` | `number` | No | The number of medias per page. Use this for both offset pagination and cursor pagination. |
+| `cursor` | `object` | No | Cursor pagination. When cursor pagination is enabled, each record returned has a `cursor`: pass the last one as `cursor[after]` for the next page, or the first one as `cursor[before]` for the previous page. A cursor only works with the `sort_by` it was fetched with. For example, you cannot fetch using `sort_by` id and then pass that cursor value to a `sort_by` name. Setting `cursor[enabled]` to 1 fetches the first page with cursor pagination on, up to `per_page` records. Setting `cursor[before]` or `cursor[after]` turns it on too. |
+| `sort_by` | `created \| updated \| id` | No | Ordering. When using cursor pagination (see cursor param), only `id` is supported. |
+| `sort_direction` | `0 \| 1` | No | Ordering Sort Direction (0 = desc, 1 = asc; default is 1) |
+
+<AccordionGroup>
+<Accordion title="cursor full type">
+
+```text
+{
+  enabled?: 0 | 1,
+  before?: string,
+  after?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  role?: string | null,
+  created_at?: string | null,
+  share?: {
+    id?: number | null,
+    name?: string | null,
+    type?: string | null,
+    email?: string | null
+  } | null,
+  cursor?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

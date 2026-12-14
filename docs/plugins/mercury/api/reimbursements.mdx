@@ -1,0 +1,396 @@
+---
+title: "Mercury API: Reimbursements"
+sidebarTitle: "Reimbursements"
+description: "Mercury API reference for Reimbursements: 9 `mercury.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mercury API reference](/plugins/mercury/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approve
+
+`reimbursements.approve`
+
+Approve a reimbursement. Mercury POST /api/v1/spend/reimbursements/&#123;reimbursementId&#125;/approve.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mercury.api.reimbursements.approve({ reimbursementId: 'efff67ba-42b0-53bb-b921-389d577a1e17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reimbursementId` | `string` | Yes | ID for the expense |
+| `idempotency-key` | `string` | No | — |
+| `requireApproval` | `boolean \| null` | No | Return an approval request that a person confirms in Mercury, instead of approving. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  actionType?: string | null,
+  dashboardLink?: string | null,
+  failure?: {
+    code?: string | null,
+    message?: string | null | null
+  } | null | null,
+  id?: string | null,
+  input?: {
+  } | null | null,
+  requirement?: string | null,
+  resourceType?: string | null,
+  result?: {
+    resourceId?: string | null
+  } | null | null,
+  status?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## cancel
+
+`reimbursements.cancel`
+
+Cancel a reimbursement. Mercury POST /api/v1/spend/reimbursements/&#123;reimbursementId&#125;/cancel.
+
+**Risk:** `write`
+
+```ts
+await corsair.mercury.api.reimbursements.cancel({ reimbursementId: 'efff67ba-42b0-53bb-b921-389d577a1e17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reimbursementId` | `string` | Yes | ID for the expense |
+| `idempotency-key` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mercury accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`reimbursements.create`
+
+Create a reimbursement. Mercury POST /api/v1/spend/reimbursements.
+
+**Risk:** `write`
+
+```ts
+await corsair.mercury.api.reimbursements.create({
+	amount: 1,
+	currency: 'USD',
+	datePaidFor: '2026-04-15',
+	merchantName: 'Northwind Office Supply',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency-key` | `string` | No | — |
+| `amount` | `number` | Yes | The positive amount spent. |
+| `categoryId` | `string \| null` | No | ID for the category |
+| `currency` | `string` | Yes | — |
+| `datePaidFor` | `string` | Yes | — |
+| `merchantName` | `string` | Yes | Where the money was spent, e.g. "Starbucks". |
+| `notes` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID for the expense |
+
+
+
+---
+
+## deny
+
+`reimbursements.deny`
+
+Deny a reimbursement. Mercury POST /api/v1/spend/reimbursements/&#123;reimbursementId&#125;/deny.
+
+**Risk:** `write`
+
+```ts
+await corsair.mercury.api.reimbursements.deny({ reimbursementId: 'efff67ba-42b0-53bb-b921-389d577a1e17', reason: 'Duplicate expense' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reimbursementId` | `string` | Yes | ID for the expense |
+| `idempotency-key` | `string` | No | — |
+| `reason` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mercury accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`reimbursements.get`
+
+Get a reimbursement. Mercury GET /api/v1/spend/reimbursements/&#123;reimbursementId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.reimbursements.get({ reimbursementId: 'efff67ba-42b0-53bb-b921-389d577a1e17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reimbursementId` | `string` | Yes | ID for the expense |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number \| null` | No | The positive amount spent in the submitted currency. |
+| `attachments` | `object[] \| null` | No | — |
+| `categoryId` | `string \| null \| null` | No | ID for the category |
+| `currency` | `string \| null` | No | — |
+| `datePaidFor` | `string \| null` | No | — |
+| `id` | `string \| null` | No | ID for the expense |
+| `merchantName` | `string \| null \| null` | No | — |
+| `notes` | `string \| null \| null` | No | — |
+| `paymentStatus` | `string \| null` | No | Payout state, separate from review. - `pending`: no payout in progress. The reimbursement isn't approved yet, or it's approved and waiting for a payout batch. A canceled payout, or one Mercury retries automatically, also returns to `pending`. - `initiated`: the payout is in progress. - `paid`: the payout completed. - `failed`: the payout failed. Mercury retries in a later batch once the submitter fixes their payout account, unless they've left the organization. - `paidOutsideMercury`: an approver recorded that the submitter was paid outside Mercury, so Mercury won't pay it. Its review status is `approved`. |
+| `reviewStatus` | `string \| null` | No | Review state, separate from payment. - `submitted`: waiting for review. - `updatesRequested`: a reviewer asked the submitter for changes. - `approved`: a reviewer approved it. `paymentStatus` shows the payout. - `denied`: a reviewer denied it. - `canceled`: the submitter canceled it. |
+| `submittedAt` | `string \| null` | No | — |
+| `submitterUserId` | `string \| null` | No | ID for the user |
+| `transactionId` | `string \| null \| null` | No | ID for this transaction |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  fileName?: string | null,
+  id?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`reimbursements.list`
+
+List reimbursements. Mercury GET /api/v1/spend/reimbursements.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.reimbursements.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
+| `start_at` | `string` | No | The ID of the reimbursement to start the page at (inclusive). Cannot be combined with start_after or end_before. |
+| `start_after` | `string` | No | The ID of the reimbursement to start the page after (exclusive). When provided, results will begin with the reimbursement immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
+| `end_before` | `string` | No | The ID of the reimbursement to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
+| `order` | `asc \| desc` | No | Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `reimbursements` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  nextPage?: string | null,
+  previousPage?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reimbursements full type">
+
+```text
+{
+  amount?: number | null,
+  attachments?: {
+    fileName?: string | null,
+    id?: string | null,
+    url?: string | null
+  }[] | null,
+  currency?: string | null,
+  id?: string | null,
+  paymentStatus?: string | null,
+  reviewStatus?: string | null,
+  submittedAt?: string | null,
+  submitterUserId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markPaid
+
+`reimbursements.markPaid`
+
+Mark a reimbursement as paid outside Mercury. Mercury POST /api/v1/spend/reimbursements/&#123;reimbursementId&#125;/mark-paid.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mercury.api.reimbursements.markPaid({ reimbursementId: 'efff67ba-42b0-53bb-b921-389d577a1e17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reimbursementId` | `string` | Yes | ID for the expense |
+| `idempotency-key` | `string` | No | — |
+| `note` | `string \| null` | No | Recorded as a reviewer comment, e.g. how and when the submitter was paid. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mercury accepted the call; it answered with no body. |
+
+
+
+---
+
+## unmarkPaid
+
+`reimbursements.unmarkPaid`
+
+Unmark a reimbursement as paid outside Mercury. Mercury POST /api/v1/spend/reimbursements/&#123;reimbursementId&#125;/unmark-paid.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mercury.api.reimbursements.unmarkPaid({ reimbursementId: 'efff67ba-42b0-53bb-b921-389d577a1e17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reimbursementId` | `string` | Yes | ID for the expense |
+| `idempotency-key` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mercury accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`reimbursements.update`
+
+Update a reimbursement. Mercury PUT /api/v1/spend/reimbursements/&#123;reimbursementId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.mercury.api.reimbursements.update({
+	reimbursementId: 'efff67ba-42b0-53bb-b921-389d577a1e17',
+	amount: 1,
+	currency: 'USD',
+	datePaidFor: '2026-04-15',
+	merchantName: 'Northwind Office Supply',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reimbursementId` | `string` | Yes | ID for the expense |
+| `idempotency-key` | `string` | No | — |
+| `amount` | `number` | Yes | The positive amount spent. |
+| `categoryId` | `string \| null` | No | ID for the category |
+| `currency` | `string` | Yes | — |
+| `datePaidFor` | `string` | Yes | — |
+| `merchantName` | `string` | Yes | Where the money was spent, e.g. "Starbucks". |
+| `notes` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID for the expense |
+
+
+
+---
+

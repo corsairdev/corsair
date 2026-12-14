@@ -1,0 +1,1472 @@
+---
+title: "Microsoft Entra ID API: Applications"
+sidebarTitle: "Applications"
+description: "Microsoft Entra ID API reference for Applications: 9 `microsoftentraid.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Entra ID API reference](/plugins/microsoftentraid/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addOwner
+
+`applications.addOwner`
+
+Add owner in Microsoft Entra ID using the documented API.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftentraid.api.applications.addOwner({ applicationId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', '@odata.id': 'https://graph.microsoft.com/v1.0/directoryObjects/15c1a2d5-9101-44b2-83ab-885db8a647ca' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationId` | `string` | Yes | The unique identifier of application |
+| `@odata.id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MicrosoftEntraId accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`applications.create`
+
+Create application in Microsoft Entra ID using the documented API.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftentraid.api.applications.create({ displayName: 'Operations' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api` | `object \| null` | No | Specifies settings for an application that implements a web API. |
+| `appRoles` | `object[]` | No | The collection of roles defined for the application. With app role assignments, these roles can be assigned to users, groups, or service principals associated with other applications. Not nullable. App roles and exposed delegated permission scopes (api.oauth2PermissionScopes) share a default limit of 700 permission definitions per application. Enabled and disabled definitions both count. This limit is separate from the aggregate 1,200-entry application manifest limit and from app role assignment limits. For counting rules, behavior for existing objects above the limit, and design guidance, see App role limits. |
+| `description` | `string \| null` | No | Free text field to provide a description of the application object to end users. The maximum allowed size is 1,024 characters. Supports $filter (eq, ne, not, ge, le, startsWith) and $search. |
+| `displayName` | `string \| null` | Yes | The display name for the application. Maximum length is 256 characters. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values), $search, and $orderby. |
+| `groupMembershipClaims` | `string \| null` | No | Configures the groups claim issued in a user or OAuth 2.0 access token that the application expects. To set this attribute, use one of the following valid string values: None, SecurityGroup (for security groups and Microsoft Entra roles), All (this gets all of the security groups, distribution groups, and Microsoft Entra directory roles that the signed-in user is a member of). |
+| `identifierUris` | `string[]` | No | Also known as App ID URI, this value is set when an application is used as a resource app. The identifierUris acts as the prefix for the scopes you reference in your API's code, and it must be globally unique across Microsoft Entra ID. For more information on valid identifierUris patterns and best practices, see Microsoft Entra application registration security best practices. Not nullable. Supports $filter (eq, ne, ge, le, startsWith). |
+| `info` | `object \| null` | No | Basic profile information of the application such as app's marketing, support, terms of service and privacy statement URLs. The terms of service and privacy statement are surfaced to users through the user consent experience. For more info, see How to: Add Terms of service and privacy statement for registered Microsoft Entra apps. Supports $filter (eq, ne, not, ge, le, and eq on null values). |
+| `isFallbackPublicClient` | `boolean \| null` | No | Specifies the fallback application type as public client, such as an installed application running on a mobile device. The default value is false, which means the fallback application type is confidential client such as a web app. There are certain scenarios where Microsoft Entra ID can't determine the client application type. For example, the ROPC flow where it's configured without specifying a redirect URI. In those cases, Microsoft Entra ID interprets the application type based on the value of this property. |
+| `optionalClaims` | `object \| null` | No | Application developers can configure optional claims in their Microsoft Entra applications to specify the claims that are sent to their application by the Microsoft security token service. For more information, see How to: Provide optional claims to your app. |
+| `publicClient` | `object \| null` | No | Specifies settings for installed clients such as desktop or mobile devices. |
+| `requiredResourceAccess` | `object[]` | No | Specifies the resources that the application needs to access. This property also specifies the set of delegated permissions and application roles that it needs for each of those resources. This configuration of access to the required resources drives the consent experience. No more than 50 resource services (APIs) can be configured. Beginning mid-October 2021, the total number of required permissions must not exceed 400. For more information, see Limits on requested permissions per app. Not nullable. Supports $filter (eq, not, ge, le). |
+| `signInAudience` | `string \| null` | No | Specifies the Microsoft accounts that are supported for the current application. The possible values are: AzureADMyOrg (default), AzureADMultipleOrgs, AzureADandPersonalMicrosoftAccount, and PersonalMicrosoftAccount. See more in the table. The value of this object also limits the number of permissions an app can request. For more information, see Limits on requested permissions per app. The value for this property has implications on other app object properties. As a result, if you change this property, you might need to change other properties first. For more information, see Validation differences for signInAudience.Supports $filter (eq, ne, not). |
+| `spa` | `object \| null` | No | Specifies settings for a single-page application, including sign out URLs and redirect URIs for authorization codes and access tokens. |
+| `tags` | `string[]` | No | Custom strings that can be used to categorize and identify the application. Not nullable. Strings added here will also appear in the tags property of any associated service principals.Supports $filter (eq, not, ge, le, startsWith) and $search. |
+| `web` | `object \| null` | No | Specifies settings for a web application. |
+
+<AccordionGroup>
+<Accordion title="api full type">
+
+```text
+{
+  acceptMappedClaims?: boolean | null,
+  knownClientApplications?: (string | null)[],
+  oauth2PermissionScopes?: {
+    adminConsentDescription?: string | null,
+    adminConsentDisplayName?: string | null,
+    id?: string,
+    isEnabled?: boolean,
+    origin?: string | null,
+    type?: string | null,
+    userConsentDescription?: string | null,
+    userConsentDisplayName?: string | null,
+    value?: string | null,
+    @odata.type?: string
+  }[],
+  preAuthorizedApplications?: {
+    appId?: string | null,
+    delegatedPermissionIds?: string[],
+    @odata.type?: string
+  }[],
+  requestedAccessTokenVersion?: number | null,
+  @odata.type?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="appRoles full type">
+
+```text
+{
+  allowedMemberTypes?: string[],
+  description?: string | null,
+  displayName?: string | null,
+  id?: string,
+  isEnabled?: boolean,
+  origin?: string | null,
+  value?: string | null,
+  @odata.type?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="info full type">
+
+```text
+{
+  logoUrl?: string | null,
+  marketingUrl?: string | null,
+  privacyStatementUrl?: string | null,
+  supportUrl?: string | null,
+  termsOfServiceUrl?: string | null,
+  @odata.type?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="optionalClaims full type">
+
+```text
+{
+  accessToken?: {
+    additionalProperties?: (string | null)[],
+    essential?: boolean,
+    name?: string,
+    source?: string | null,
+    @odata.type?: string
+  }[],
+  idToken?: {
+    additionalProperties?: (string | null)[],
+    essential?: boolean,
+    name?: string,
+    source?: string | null,
+    @odata.type?: string
+  }[],
+  kerberosTicket?: {
+    additionalProperties?: (string | null)[],
+    essential?: boolean,
+    name?: string,
+    source?: string | null,
+    @odata.type?: string
+  }[],
+  saml2Token?: {
+    additionalProperties?: (string | null)[],
+    essential?: boolean,
+    name?: string,
+    source?: string | null,
+    @odata.type?: string
+  }[],
+  @odata.type?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="publicClient full type">
+
+```text
+{
+  redirectUris?: string[],
+  @odata.type?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="requiredResourceAccess full type">
+
+```text
+{
+  resourceAccess?: {
+    id?: string,
+    type?: string | null,
+    @odata.type?: string
+  }[],
+  resourceAppId?: string,
+  @odata.type?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="spa full type">
+
+```text
+{
+  redirectUris?: string[],
+  @odata.type?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="web full type">
+
+```text
+{
+  homePageUrl?: string | null,
+  implicitGrantSettings?: {
+    enableAccessTokenIssuance?: boolean | null,
+    enableIdTokenIssuance?: boolean | null,
+    @odata.type?: string
+  } | null,
+  logoutUrl?: string | null,
+  redirectUris?: string[],
+  redirectUriSettings?: {
+    index?: number | null,
+    uri?: string | null,
+    @odata.type?: string
+  }[],
+  @odata.type?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for an entity. Read-only. |
+| `@odata.type` | `(string & string) & string \| null` | No | — |
+| `deletedDateTime` | `string \| null \| null` | No | Date and time when this object was deleted. Always null when the object hasn't been deleted. |
+| `api` | `object \| null` | No | Specifies settings for an application that implements a web API. |
+| `appId` | `string \| null \| null` | No | The unique identifier for the application that is assigned to an application by Microsoft Entra ID. Not nullable. Read-only. Alternate key. Supports $filter (eq). |
+| `applicationTemplateId` | `string \| null \| null` | No | Unique identifier of the applicationTemplate. Supports $filter (eq, not, ne). Read-only. null if the app wasn't created from an application template. |
+| `appRoles` | `object[] \| null` | No | The collection of roles defined for the application. With app role assignments, these roles can be assigned to users, groups, or service principals associated with other applications. Not nullable. App roles and exposed delegated permission scopes (api.oauth2PermissionScopes) share a default limit of 700 permission definitions per application. Enabled and disabled definitions both count. This limit is separate from the aggregate 1,200-entry application manifest limit and from app role assignment limits. For counting rules, behavior for existing objects above the limit, and design guidance, see App role limits. |
+| `createdByAppId` | `string \| null \| null` | No | The appId of the application that created this application. Set internally by Microsoft Entra ID. Read-only. |
+| `createdDateTime` | `string \| null \| null` | No | The date and time the application was registered. The DateTimeOffset type represents date and time information using ISO 8601 format and is always in UTC time. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z. Read-only. Supports $filter (eq, ne, not, ge, le, in, and eq on null values) and $orderby. |
+| `defaultRedirectUri` | `string \| null \| null` | No | — |
+| `description` | `string \| null \| null` | No | Free text field to provide a description of the application object to end users. The maximum allowed size is 1,024 characters. Supports $filter (eq, ne, not, ge, le, startsWith) and $search. |
+| `disabledByMicrosoftStatus` | `string \| null \| null` | No | Specifies whether Microsoft has disabled the registered application. The possible values are: null (default value), NotDisabled, and DisabledDueToViolationOfServicesAgreement (reasons include suspicious, abusive, or malicious activity, or a violation of the Microsoft Services Agreement). Supports $filter (eq, ne, not). |
+| `displayName` | `string \| null \| null` | No | The display name for the application. Maximum length is 256 characters. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values), $search, and $orderby. |
+| `groupMembershipClaims` | `string \| null \| null` | No | Configures the groups claim issued in a user or OAuth 2.0 access token that the application expects. To set this attribute, use one of the following valid string values: None, SecurityGroup (for security groups and Microsoft Entra roles), All (this gets all of the security groups, distribution groups, and Microsoft Entra directory roles that the signed-in user is a member of). |
+| `identifierUris` | `string[] \| null` | No | Also known as App ID URI, this value is set when an application is used as a resource app. The identifierUris acts as the prefix for the scopes you reference in your API's code, and it must be globally unique across Microsoft Entra ID. For more information on valid identifierUris patterns and best practices, see Microsoft Entra application registration security best practices. Not nullable. Supports $filter (eq, ne, ge, le, startsWith). |
+| `info` | `object \| null` | No | Basic profile information of the application such as app's marketing, support, terms of service and privacy statement URLs. The terms of service and privacy statement are surfaced to users through the user consent experience. For more info, see How to: Add Terms of service and privacy statement for registered Microsoft Entra apps. Supports $filter (eq, ne, not, ge, le, and eq on null values). |
+| `isDeviceOnlyAuthSupported` | `boolean \| null \| null` | No | Specifies whether this application supports device authentication without a user. The default is false. |
+| `isDisabled` | `boolean \| null \| null` | No | — |
+| `isFallbackPublicClient` | `boolean \| null \| null` | No | Specifies the fallback application type as public client, such as an installed application running on a mobile device. The default value is false, which means the fallback application type is confidential client such as a web app. There are certain scenarios where Microsoft Entra ID can't determine the client application type. For example, the ROPC flow where it's configured without specifying a redirect URI. In those cases, Microsoft Entra ID interprets the application type based on the value of this property. |
+| `logo` | `string \| null` | No | The main logo for the application. Not nullable. |
+| `managerApplications` | `string[] \| null` | No | A collection of application IDs for Microsoft first-party applications designated as managers. Manager applications can create service principals, agent identities, and agent users for managed agent blueprints. Limited to a maximum of 10 entries. Not nullable. Only supported on agentIdentityBlueprint objects; attempts to set this property on non-agent-blueprint applications return an error. Not returned by default; must be explicitly requested via $select. |
+| `notes` | `string \| null \| null` | No | Notes relevant for the management of the application. |
+| `oauth2RequirePostResponse` | `boolean \| null` | No | — |
+| `optionalClaims` | `object \| null` | No | Application developers can configure optional claims in their Microsoft Entra applications to specify the claims that are sent to their application by the Microsoft security token service. For more information, see How to: Provide optional claims to your app. |
+| `publicClient` | `object \| null` | No | Specifies settings for installed clients such as desktop or mobile devices. |
+| `publisherDomain` | `string \| null \| null` | No | The verified publisher domain for the application. Read-only. For more information, see How to: Configure an application's publisher domain. Supports $filter (eq, ne, ge, le, startsWith). |
+| `requiredResourceAccess` | `object[] \| null` | No | Specifies the resources that the application needs to access. This property also specifies the set of delegated permissions and application roles that it needs for each of those resources. This configuration of access to the required resources drives the consent experience. No more than 50 resource services (APIs) can be configured. Beginning mid-October 2021, the total number of required permissions must not exceed 400. For more information, see Limits on requested permissions per app. Not nullable. Supports $filter (eq, not, ge, le). |
+| `samlMetadataUrl` | `string \| null \| null` | No | The URL where the service exposes SAML metadata for federation. This property is valid only for single-tenant applications. Nullable. |
+| `serviceManagementReference` | `string \| null \| null` | No | References application or service contact information from a Service or Asset Management database. Nullable. |
+| `signInAudience` | `string \| null \| null` | No | Specifies the Microsoft accounts that are supported for the current application. The possible values are: AzureADMyOrg (default), AzureADMultipleOrgs, AzureADandPersonalMicrosoftAccount, and PersonalMicrosoftAccount. See more in the table. The value of this object also limits the number of permissions an app can request. For more information, see Limits on requested permissions per app. The value for this property has implications on other app object properties. As a result, if you change this property, you might need to change other properties first. For more information, see Validation differences for signInAudience.Supports $filter (eq, ne, not). |
+| `spa` | `object \| null` | No | Specifies settings for a single-page application, including sign out URLs and redirect URIs for authorization codes and access tokens. |
+| `tags` | `string[] \| null` | No | Custom strings that can be used to categorize and identify the application. Not nullable. Strings added here will also appear in the tags property of any associated service principals.Supports $filter (eq, not, ge, le, startsWith) and $search. |
+| `tokenEncryptionKeyId` | `string \| null \| null` | No | Specifies the keyId of a public key from the keyCredentials collection. When configured, Microsoft Entra ID encrypts all the tokens it emits by using the key this property points to. The application code that receives the encrypted token must use the matching private key to decrypt the token before it can be used for the signed-in user. |
+| `uniqueName` | `string \| null \| null` | No | The unique identifier that can be assigned to an application and used as an alternate key. Immutable. Read-only. |
+| `web` | `object \| null` | No | Specifies settings for a web application. |
+
+<AccordionGroup>
+<Accordion title="api full type">
+
+```text
+{
+  acceptMappedClaims?: boolean | null | null,
+  knownClientApplications?: (string | null)[] | null,
+  oauth2PermissionScopes?: {
+    adminConsentDescription?: string | null | null,
+    adminConsentDisplayName?: string | null | null,
+    id?: string | null,
+    isEnabled?: boolean | null,
+    origin?: string | null | null,
+    type?: string | null | null,
+    userConsentDescription?: string | null | null,
+    userConsentDisplayName?: string | null | null,
+    value?: string | null | null,
+    @odata.type?: string | null
+  }[] | null,
+  preAuthorizedApplications?: {
+    appId?: string | null | null,
+    delegatedPermissionIds?: string[] | null,
+    @odata.type?: string | null
+  }[] | null,
+  requestedAccessTokenVersion?: number | null | null,
+  @odata.type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="appRoles full type">
+
+```text
+{
+  allowedMemberTypes?: string[] | null,
+  description?: string | null | null,
+  displayName?: string | null | null,
+  id?: string | null,
+  isEnabled?: boolean | null,
+  origin?: string | null | null,
+  value?: string | null | null,
+  @odata.type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="info full type">
+
+```text
+{
+  logoUrl?: string | null | null,
+  marketingUrl?: string | null | null,
+  privacyStatementUrl?: string | null | null,
+  supportUrl?: string | null | null,
+  termsOfServiceUrl?: string | null | null,
+  @odata.type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="optionalClaims full type">
+
+```text
+{
+  accessToken?: {
+    additionalProperties?: (string | null)[] | null,
+    essential?: boolean | null,
+    name?: string | null,
+    source?: string | null | null,
+    @odata.type?: string | null
+  }[] | null,
+  idToken?: {
+    additionalProperties?: (string | null)[] | null,
+    essential?: boolean | null,
+    name?: string | null,
+    source?: string | null | null,
+    @odata.type?: string | null
+  }[] | null,
+  kerberosTicket?: {
+    additionalProperties?: (string | null)[] | null,
+    essential?: boolean | null,
+    name?: string | null,
+    source?: string | null | null,
+    @odata.type?: string | null
+  }[] | null,
+  saml2Token?: {
+    additionalProperties?: (string | null)[] | null,
+    essential?: boolean | null,
+    name?: string | null,
+    source?: string | null | null,
+    @odata.type?: string | null
+  }[] | null,
+  @odata.type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="publicClient full type">
+
+```text
+{
+  redirectUris?: string[] | null,
+  @odata.type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="requiredResourceAccess full type">
+
+```text
+{
+  resourceAccess?: {
+    id?: string | null,
+    type?: string | null | null,
+    @odata.type?: string | null
+  }[] | null,
+  resourceAppId?: string | null,
+  @odata.type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="spa full type">
+
+```text
+{
+  redirectUris?: string[] | null,
+  @odata.type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="web full type">
+
+```text
+{
+  homePageUrl?: string | null | null,
+  implicitGrantSettings?: {
+    enableAccessTokenIssuance?: boolean | null | null,
+    enableIdTokenIssuance?: boolean | null | null,
+    @odata.type?: string | null
+  } | null | null,
+  logoutUrl?: string | null | null,
+  redirectUris?: string[] | null,
+  redirectUriSettings?: {
+    index?: number | null | null,
+    uri?: string | null | null,
+    @odata.type?: string | null
+  }[] | null,
+  @odata.type?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`applications.delete`
+
+Delete application in Microsoft Entra ID using the documented API.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftentraid.api.applications.delete({ applicationId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationId` | `string` | Yes | The unique identifier of application |
+| `ifMatch` | `string` | No | ETag |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MicrosoftEntraId accepted the call; it answered with no body. |
+
+
+
+---
+
+## delta
+
+`applications.delta`
+
+Invoke function delta.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftentraid.api.applications.delta({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `top` | `number` | No | Show only the first n items |
+| `skip` | `number` | No | Skip the first n items |
+| `search` | `string` | No | Search items by search phrases |
+| `filter` | `string` | No | Filter items by property values |
+| `count` | `boolean` | No | Include count of items |
+| `select` | `string[]` | No | Select properties to be returned |
+| `orderby` | `string[]` | No | Order items by property values |
+| `expand` | `string[]` | No | Expand related entities |
+| `nextLink` | `string` | No | Pass the @odata.nextLink returned by this collection to continue the same request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.nextLink` | `string \| null \| null` | No | — |
+| `@odata.deltaLink` | `string \| null \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  @odata.type?: (string & string)& string | null,
+  deletedDateTime?: string | null | null,
+  api?: {
+    acceptMappedClaims?: boolean | null | null,
+    knownClientApplications?: (string | null)[] | null,
+    oauth2PermissionScopes?: {
+      adminConsentDescription?: string | null | null,
+      adminConsentDisplayName?: string | null | null,
+      id?: string | null,
+      isEnabled?: boolean | null,
+      origin?: string | null | null,
+      type?: string | null | null,
+      userConsentDescription?: string | null | null,
+      userConsentDisplayName?: string | null | null,
+      value?: string | null | null,
+      @odata.type?: string | null
+    }[] | null,
+    preAuthorizedApplications?: {
+      appId?: string | null | null,
+      delegatedPermissionIds?: string[] | null,
+      @odata.type?: string | null
+    }[] | null,
+    requestedAccessTokenVersion?: number | null | null,
+    @odata.type?: string | null
+  } | null | null,
+  appId?: string | null | null,
+  applicationTemplateId?: string | null | null,
+  appRoles?: {
+    allowedMemberTypes?: string[] | null,
+    description?: string | null | null,
+    displayName?: string | null | null,
+    id?: string | null,
+    isEnabled?: boolean | null,
+    origin?: string | null | null,
+    value?: string | null | null,
+    @odata.type?: string | null
+  }[] | null,
+  createdByAppId?: string | null | null,
+  createdDateTime?: string | null | null,
+  defaultRedirectUri?: string | null | null,
+  description?: string | null | null,
+  disabledByMicrosoftStatus?: string | null | null,
+  displayName?: string | null | null,
+  groupMembershipClaims?: string | null | null,
+  identifierUris?: string[] | null,
+  info?: {
+    logoUrl?: string | null | null,
+    marketingUrl?: string | null | null,
+    privacyStatementUrl?: string | null | null,
+    supportUrl?: string | null | null,
+    termsOfServiceUrl?: string | null | null,
+    @odata.type?: string | null
+  } | null | null,
+  isDeviceOnlyAuthSupported?: boolean | null | null,
+  isDisabled?: boolean | null | null,
+  isFallbackPublicClient?: boolean | null | null,
+  logo?: string | null,
+  managerApplications?: string[] | null,
+  notes?: string | null | null,
+  oauth2RequirePostResponse?: boolean | null,
+  optionalClaims?: {
+    accessToken?: {
+      additionalProperties?: (string | null)[] | null,
+      essential?: boolean | null,
+      name?: string | null,
+      source?: string | null | null,
+      @odata.type?: string | null
+    }[] | null,
+    idToken?: {
+      additionalProperties?: (string | null)[] | null,
+      essential?: boolean | null,
+      name?: string | null,
+      source?: string | null | null,
+      @odata.type?: string | null
+    }[] | null,
+    kerberosTicket?: {
+      additionalProperties?: (string | null)[] | null,
+      essential?: boolean | null,
+      name?: string | null,
+      source?: string | null | null,
+      @odata.type?: string | null
+    }[] | null,
+    saml2Token?: {
+      additionalProperties?: (string | null)[] | null,
+      essential?: boolean | null,
+      name?: string | null,
+      source?: string | null | null,
+      @odata.type?: string | null
+    }[] | null,
+    @odata.type?: string | null
+  } | null | null,
+  publicClient?: {
+    redirectUris?: string[] | null,
+    @odata.type?: string | null
+  } | null | null,
+  publisherDomain?: string | null | null,
+  requiredResourceAccess?: {
+    resourceAccess?: {
+      id?: string | null,
+      type?: string | null | null,
+      @odata.type?: string | null
+    }[] | null,
+    resourceAppId?: string | null,
+    @odata.type?: string | null
+  }[] | null,
+  samlMetadataUrl?: string | null | null,
+  serviceManagementReference?: string | null | null,
+  signInAudience?: string | null | null,
+  spa?: {
+    redirectUris?: string[] | null,
+    @odata.type?: string | null
+  } | null | null,
+  tags?: string[] | null,
+  tokenEncryptionKeyId?: string | null | null,
+  uniqueName?: string | null | null,
+  web?: {
+    homePageUrl?: string | null | null,
+    implicitGrantSettings?: {
+      enableAccessTokenIssuance?: boolean | null | null,
+      enableIdTokenIssuance?: boolean | null | null,
+      @odata.type?: string | null
+    } | null | null,
+    logoutUrl?: string | null | null,
+    redirectUris?: string[] | null,
+    redirectUriSettings?: {
+      index?: number | null | null,
+      uri?: string | null | null,
+      @odata.type?: string | null
+    }[] | null,
+    @odata.type?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`applications.get`
+
+Get application in Microsoft Entra ID using the documented API.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftentraid.api.applications.get({ applicationId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationId` | `string` | Yes | The unique identifier of application |
+| `select` | `string[]` | No | Select properties to be returned |
+| `expand` | `string[]` | No | Expand related entities |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for an entity. Read-only. |
+| `@odata.type` | `(string & string) & string \| null` | No | — |
+| `deletedDateTime` | `string \| null \| null` | No | Date and time when this object was deleted. Always null when the object hasn't been deleted. |
+| `api` | `object \| null` | No | Specifies settings for an application that implements a web API. |
+| `appId` | `string \| null \| null` | No | The unique identifier for the application that is assigned to an application by Microsoft Entra ID. Not nullable. Read-only. Alternate key. Supports $filter (eq). |
+| `applicationTemplateId` | `string \| null \| null` | No | Unique identifier of the applicationTemplate. Supports $filter (eq, not, ne). Read-only. null if the app wasn't created from an application template. |
+| `appRoles` | `object[] \| null` | No | The collection of roles defined for the application. With app role assignments, these roles can be assigned to users, groups, or service principals associated with other applications. Not nullable. App roles and exposed delegated permission scopes (api.oauth2PermissionScopes) share a default limit of 700 permission definitions per application. Enabled and disabled definitions both count. This limit is separate from the aggregate 1,200-entry application manifest limit and from app role assignment limits. For counting rules, behavior for existing objects above the limit, and design guidance, see App role limits. |
+| `createdByAppId` | `string \| null \| null` | No | The appId of the application that created this application. Set internally by Microsoft Entra ID. Read-only. |
+| `createdDateTime` | `string \| null \| null` | No | The date and time the application was registered. The DateTimeOffset type represents date and time information using ISO 8601 format and is always in UTC time. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z. Read-only. Supports $filter (eq, ne, not, ge, le, in, and eq on null values) and $orderby. |
+| `defaultRedirectUri` | `string \| null \| null` | No | — |
+| `description` | `string \| null \| null` | No | Free text field to provide a description of the application object to end users. The maximum allowed size is 1,024 characters. Supports $filter (eq, ne, not, ge, le, startsWith) and $search. |
+| `disabledByMicrosoftStatus` | `string \| null \| null` | No | Specifies whether Microsoft has disabled the registered application. The possible values are: null (default value), NotDisabled, and DisabledDueToViolationOfServicesAgreement (reasons include suspicious, abusive, or malicious activity, or a violation of the Microsoft Services Agreement). Supports $filter (eq, ne, not). |
+| `displayName` | `string \| null \| null` | No | The display name for the application. Maximum length is 256 characters. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values), $search, and $orderby. |
+| `groupMembershipClaims` | `string \| null \| null` | No | Configures the groups claim issued in a user or OAuth 2.0 access token that the application expects. To set this attribute, use one of the following valid string values: None, SecurityGroup (for security groups and Microsoft Entra roles), All (this gets all of the security groups, distribution groups, and Microsoft Entra directory roles that the signed-in user is a member of). |
+| `identifierUris` | `string[] \| null` | No | Also known as App ID URI, this value is set when an application is used as a resource app. The identifierUris acts as the prefix for the scopes you reference in your API's code, and it must be globally unique across Microsoft Entra ID. For more information on valid identifierUris patterns and best practices, see Microsoft Entra application registration security best practices. Not nullable. Supports $filter (eq, ne, ge, le, startsWith). |
+| `info` | `object \| null` | No | Basic profile information of the application such as app's marketing, support, terms of service and privacy statement URLs. The terms of service and privacy statement are surfaced to users through the user consent experience. For more info, see How to: Add Terms of service and privacy statement for registered Microsoft Entra apps. Supports $filter (eq, ne, not, ge, le, and eq on null values). |
+| `isDeviceOnlyAuthSupported` | `boolean \| null \| null` | No | Specifies whether this application supports device authentication without a user. The default is false. |
+| `isDisabled` | `boolean \| null \| null` | No | — |
+| `isFallbackPublicClient` | `boolean \| null \| null` | No | Specifies the fallback application type as public client, such as an installed application running on a mobile device. The default value is false, which means the fallback application type is confidential client such as a web app. There are certain scenarios where Microsoft Entra ID can't determine the client application type. For example, the ROPC flow where it's configured without specifying a redirect URI. In those cases, Microsoft Entra ID interprets the application type based on the value of this property. |
+| `logo` | `string \| null` | No | The main logo for the application. Not nullable. |
+| `managerApplications` | `string[] \| null` | No | A collection of application IDs for Microsoft first-party applications designated as managers. Manager applications can create service principals, agent identities, and agent users for managed agent blueprints. Limited to a maximum of 10 entries. Not nullable. Only supported on agentIdentityBlueprint objects; attempts to set this property on non-agent-blueprint applications return an error. Not returned by default; must be explicitly requested via $select. |
+| `notes` | `string \| null \| null` | No | Notes relevant for the management of the application. |
+| `oauth2RequirePostResponse` | `boolean \| null` | No | — |
+| `optionalClaims` | `object \| null` | No | Application developers can configure optional claims in their Microsoft Entra applications to specify the claims that are sent to their application by the Microsoft security token service. For more information, see How to: Provide optional claims to your app. |
+| `publicClient` | `object \| null` | No | Specifies settings for installed clients such as desktop or mobile devices. |
+| `publisherDomain` | `string \| null \| null` | No | The verified publisher domain for the application. Read-only. For more information, see How to: Configure an application's publisher domain. Supports $filter (eq, ne, ge, le, startsWith). |
+| `requiredResourceAccess` | `object[] \| null` | No | Specifies the resources that the application needs to access. This property also specifies the set of delegated permissions and application roles that it needs for each of those resources. This configuration of access to the required resources drives the consent experience. No more than 50 resource services (APIs) can be configured. Beginning mid-October 2021, the total number of required permissions must not exceed 400. For more information, see Limits on requested permissions per app. Not nullable. Supports $filter (eq, not, ge, le). |
+| `samlMetadataUrl` | `string \| null \| null` | No | The URL where the service exposes SAML metadata for federation. This property is valid only for single-tenant applications. Nullable. |
+| `serviceManagementReference` | `string \| null \| null` | No | References application or service contact information from a Service or Asset Management database. Nullable. |
+| `signInAudience` | `string \| null \| null` | No | Specifies the Microsoft accounts that are supported for the current application. The possible values are: AzureADMyOrg (default), AzureADMultipleOrgs, AzureADandPersonalMicrosoftAccount, and PersonalMicrosoftAccount. See more in the table. The value of this object also limits the number of permissions an app can request. For more information, see Limits on requested permissions per app. The value for this property has implications on other app object properties. As a result, if you change this property, you might need to change other properties first. For more information, see Validation differences for signInAudience.Supports $filter (eq, ne, not). |
+| `spa` | `object \| null` | No | Specifies settings for a single-page application, including sign out URLs and redirect URIs for authorization codes and access tokens. |
+| `tags` | `string[] \| null` | No | Custom strings that can be used to categorize and identify the application. Not nullable. Strings added here will also appear in the tags property of any associated service principals.Supports $filter (eq, not, ge, le, startsWith) and $search. |
+| `tokenEncryptionKeyId` | `string \| null \| null` | No | Specifies the keyId of a public key from the keyCredentials collection. When configured, Microsoft Entra ID encrypts all the tokens it emits by using the key this property points to. The application code that receives the encrypted token must use the matching private key to decrypt the token before it can be used for the signed-in user. |
+| `uniqueName` | `string \| null \| null` | No | The unique identifier that can be assigned to an application and used as an alternate key. Immutable. Read-only. |
+| `web` | `object \| null` | No | Specifies settings for a web application. |
+
+<AccordionGroup>
+<Accordion title="api full type">
+
+```text
+{
+  acceptMappedClaims?: boolean | null | null,
+  knownClientApplications?: (string | null)[] | null,
+  oauth2PermissionScopes?: {
+    adminConsentDescription?: string | null | null,
+    adminConsentDisplayName?: string | null | null,
+    id?: string | null,
+    isEnabled?: boolean | null,
+    origin?: string | null | null,
+    type?: string | null | null,
+    userConsentDescription?: string | null | null,
+    userConsentDisplayName?: string | null | null,
+    value?: string | null | null,
+    @odata.type?: string | null
+  }[] | null,
+  preAuthorizedApplications?: {
+    appId?: string | null | null,
+    delegatedPermissionIds?: string[] | null,
+    @odata.type?: string | null
+  }[] | null,
+  requestedAccessTokenVersion?: number | null | null,
+  @odata.type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="appRoles full type">
+
+```text
+{
+  allowedMemberTypes?: string[] | null,
+  description?: string | null | null,
+  displayName?: string | null | null,
+  id?: string | null,
+  isEnabled?: boolean | null,
+  origin?: string | null | null,
+  value?: string | null | null,
+  @odata.type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="info full type">
+
+```text
+{
+  logoUrl?: string | null | null,
+  marketingUrl?: string | null | null,
+  privacyStatementUrl?: string | null | null,
+  supportUrl?: string | null | null,
+  termsOfServiceUrl?: string | null | null,
+  @odata.type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="optionalClaims full type">
+
+```text
+{
+  accessToken?: {
+    additionalProperties?: (string | null)[] | null,
+    essential?: boolean | null,
+    name?: string | null,
+    source?: string | null | null,
+    @odata.type?: string | null
+  }[] | null,
+  idToken?: {
+    additionalProperties?: (string | null)[] | null,
+    essential?: boolean | null,
+    name?: string | null,
+    source?: string | null | null,
+    @odata.type?: string | null
+  }[] | null,
+  kerberosTicket?: {
+    additionalProperties?: (string | null)[] | null,
+    essential?: boolean | null,
+    name?: string | null,
+    source?: string | null | null,
+    @odata.type?: string | null
+  }[] | null,
+  saml2Token?: {
+    additionalProperties?: (string | null)[] | null,
+    essential?: boolean | null,
+    name?: string | null,
+    source?: string | null | null,
+    @odata.type?: string | null
+  }[] | null,
+  @odata.type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="publicClient full type">
+
+```text
+{
+  redirectUris?: string[] | null,
+  @odata.type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="requiredResourceAccess full type">
+
+```text
+{
+  resourceAccess?: {
+    id?: string | null,
+    type?: string | null | null,
+    @odata.type?: string | null
+  }[] | null,
+  resourceAppId?: string | null,
+  @odata.type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="spa full type">
+
+```text
+{
+  redirectUris?: string[] | null,
+  @odata.type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="web full type">
+
+```text
+{
+  homePageUrl?: string | null | null,
+  implicitGrantSettings?: {
+    enableAccessTokenIssuance?: boolean | null | null,
+    enableIdTokenIssuance?: boolean | null | null,
+    @odata.type?: string | null
+  } | null | null,
+  logoutUrl?: string | null | null,
+  redirectUris?: string[] | null,
+  redirectUriSettings?: {
+    index?: number | null | null,
+    uri?: string | null | null,
+    @odata.type?: string | null
+  }[] | null,
+  @odata.type?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`applications.list`
+
+List applications in Microsoft Entra ID using the documented API.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftentraid.api.applications.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `consistencyLevel` | `string` | No | Indicates the requested consistency level. Documentation URL: https://docs.microsoft.com/graph/aad-advanced-queries |
+| `top` | `number` | No | Show only the first n items |
+| `skip` | `number` | No | Skip the first n items |
+| `search` | `string` | No | Search items by search phrases |
+| `filter` | `string` | No | Filter items by property values |
+| `count` | `boolean` | No | Include count of items |
+| `orderby` | `string[]` | No | Order items by property values |
+| `select` | `string[]` | No | Select properties to be returned |
+| `expand` | `string[]` | No | Expand related entities |
+| `nextLink` | `string` | No | Pass the @odata.nextLink returned by this collection to continue the same request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.count` | `number \| null \| null` | No | — |
+| `@odata.nextLink` | `string \| null \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  @odata.type?: (string & string)& string | null,
+  deletedDateTime?: string | null | null,
+  api?: {
+    acceptMappedClaims?: boolean | null | null,
+    knownClientApplications?: (string | null)[] | null,
+    oauth2PermissionScopes?: {
+      adminConsentDescription?: string | null | null,
+      adminConsentDisplayName?: string | null | null,
+      id?: string | null,
+      isEnabled?: boolean | null,
+      origin?: string | null | null,
+      type?: string | null | null,
+      userConsentDescription?: string | null | null,
+      userConsentDisplayName?: string | null | null,
+      value?: string | null | null,
+      @odata.type?: string | null
+    }[] | null,
+    preAuthorizedApplications?: {
+      appId?: string | null | null,
+      delegatedPermissionIds?: string[] | null,
+      @odata.type?: string | null
+    }[] | null,
+    requestedAccessTokenVersion?: number | null | null,
+    @odata.type?: string | null
+  } | null | null,
+  appId?: string | null | null,
+  applicationTemplateId?: string | null | null,
+  appRoles?: {
+    allowedMemberTypes?: string[] | null,
+    description?: string | null | null,
+    displayName?: string | null | null,
+    id?: string | null,
+    isEnabled?: boolean | null,
+    origin?: string | null | null,
+    value?: string | null | null,
+    @odata.type?: string | null
+  }[] | null,
+  createdByAppId?: string | null | null,
+  createdDateTime?: string | null | null,
+  defaultRedirectUri?: string | null | null,
+  description?: string | null | null,
+  disabledByMicrosoftStatus?: string | null | null,
+  displayName?: string | null | null,
+  groupMembershipClaims?: string | null | null,
+  identifierUris?: string[] | null,
+  info?: {
+    logoUrl?: string | null | null,
+    marketingUrl?: string | null | null,
+    privacyStatementUrl?: string | null | null,
+    supportUrl?: string | null | null,
+    termsOfServiceUrl?: string | null | null,
+    @odata.type?: string | null
+  } | null | null,
+  isDeviceOnlyAuthSupported?: boolean | null | null,
+  isDisabled?: boolean | null | null,
+  isFallbackPublicClient?: boolean | null | null,
+  logo?: string | null,
+  managerApplications?: string[] | null,
+  notes?: string | null | null,
+  oauth2RequirePostResponse?: boolean | null,
+  optionalClaims?: {
+    accessToken?: {
+      additionalProperties?: (string | null)[] | null,
+      essential?: boolean | null,
+      name?: string | null,
+      source?: string | null | null,
+      @odata.type?: string | null
+    }[] | null,
+    idToken?: {
+      additionalProperties?: (string | null)[] | null,
+      essential?: boolean | null,
+      name?: string | null,
+      source?: string | null | null,
+      @odata.type?: string | null
+    }[] | null,
+    kerberosTicket?: {
+      additionalProperties?: (string | null)[] | null,
+      essential?: boolean | null,
+      name?: string | null,
+      source?: string | null | null,
+      @odata.type?: string | null
+    }[] | null,
+    saml2Token?: {
+      additionalProperties?: (string | null)[] | null,
+      essential?: boolean | null,
+      name?: string | null,
+      source?: string | null | null,
+      @odata.type?: string | null
+    }[] | null,
+    @odata.type?: string | null
+  } | null | null,
+  publicClient?: {
+    redirectUris?: string[] | null,
+    @odata.type?: string | null
+  } | null | null,
+  publisherDomain?: string | null | null,
+  requiredResourceAccess?: {
+    resourceAccess?: {
+      id?: string | null,
+      type?: string | null | null,
+      @odata.type?: string | null
+    }[] | null,
+    resourceAppId?: string | null,
+    @odata.type?: string | null
+  }[] | null,
+  samlMetadataUrl?: string | null | null,
+  serviceManagementReference?: string | null | null,
+  signInAudience?: string | null | null,
+  spa?: {
+    redirectUris?: string[] | null,
+    @odata.type?: string | null
+  } | null | null,
+  tags?: string[] | null,
+  tokenEncryptionKeyId?: string | null | null,
+  uniqueName?: string | null | null,
+  web?: {
+    homePageUrl?: string | null | null,
+    implicitGrantSettings?: {
+      enableAccessTokenIssuance?: boolean | null | null,
+      enableIdTokenIssuance?: boolean | null | null,
+      @odata.type?: string | null
+    } | null | null,
+    logoutUrl?: string | null | null,
+    redirectUris?: string[] | null,
+    redirectUriSettings?: {
+      index?: number | null | null,
+      uri?: string | null | null,
+      @odata.type?: string | null
+    }[] | null,
+    @odata.type?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOwners
+
+`applications.listOwners`
+
+List owners of an application.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftentraid.api.applications.listOwners({ applicationId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationId` | `string` | Yes | The unique identifier of application |
+| `consistencyLevel` | `string` | No | Indicates the requested consistency level. Documentation URL: https://docs.microsoft.com/graph/aad-advanced-queries |
+| `top` | `number` | No | Show only the first n items |
+| `skip` | `number` | No | Skip the first n items |
+| `search` | `string` | No | Search items by search phrases |
+| `filter` | `string` | No | Filter items by property values |
+| `count` | `boolean` | No | Include count of items |
+| `orderby` | `string[]` | No | Order items by property values |
+| `select` | `string[]` | No | Select properties to be returned |
+| `expand` | `string[]` | No | Expand related entities |
+| `nextLink` | `string` | No | Pass the @odata.nextLink returned by this collection to continue the same request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.count` | `number \| null \| null` | No | — |
+| `@odata.nextLink` | `string \| null \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  @odata.type?: string & string | null,
+  deletedDateTime?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeOwner
+
+`applications.removeOwner`
+
+Remove application owner.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftentraid.api.applications.removeOwner({ applicationId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', directoryObjectId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationId` | `string` | Yes | The unique identifier of application |
+| `directoryObjectId` | `string` | Yes | The unique identifier of directoryObject |
+| `ifMatch` | `string` | No | ETag |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MicrosoftEntraId accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`applications.update`
+
+Upsert application in Microsoft Entra ID using the documented API.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftentraid.api.applications.update({ applicationId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationId` | `string` | Yes | The unique identifier of application |
+| `api` | `object \| null` | No | Specifies settings for an application that implements a web API. |
+| `appRoles` | `object[]` | No | The collection of roles defined for the application. With app role assignments, these roles can be assigned to users, groups, or service principals associated with other applications. Not nullable. App roles and exposed delegated permission scopes (api.oauth2PermissionScopes) share a default limit of 700 permission definitions per application. Enabled and disabled definitions both count. This limit is separate from the aggregate 1,200-entry application manifest limit and from app role assignment limits. For counting rules, behavior for existing objects above the limit, and design guidance, see App role limits. |
+| `description` | `string \| null` | No | Free text field to provide a description of the application object to end users. The maximum allowed size is 1,024 characters. Supports $filter (eq, ne, not, ge, le, startsWith) and $search. |
+| `displayName` | `string \| null` | No | The display name for the application. Maximum length is 256 characters. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values), $search, and $orderby. |
+| `groupMembershipClaims` | `string \| null` | No | Configures the groups claim issued in a user or OAuth 2.0 access token that the application expects. To set this attribute, use one of the following valid string values: None, SecurityGroup (for security groups and Microsoft Entra roles), All (this gets all of the security groups, distribution groups, and Microsoft Entra directory roles that the signed-in user is a member of). |
+| `identifierUris` | `string[]` | No | Also known as App ID URI, this value is set when an application is used as a resource app. The identifierUris acts as the prefix for the scopes you reference in your API's code, and it must be globally unique across Microsoft Entra ID. For more information on valid identifierUris patterns and best practices, see Microsoft Entra application registration security best practices. Not nullable. Supports $filter (eq, ne, ge, le, startsWith). |
+| `info` | `object \| null` | No | Basic profile information of the application such as app's marketing, support, terms of service and privacy statement URLs. The terms of service and privacy statement are surfaced to users through the user consent experience. For more info, see How to: Add Terms of service and privacy statement for registered Microsoft Entra apps. Supports $filter (eq, ne, not, ge, le, and eq on null values). |
+| `isFallbackPublicClient` | `boolean \| null` | No | Specifies the fallback application type as public client, such as an installed application running on a mobile device. The default value is false, which means the fallback application type is confidential client such as a web app. There are certain scenarios where Microsoft Entra ID can't determine the client application type. For example, the ROPC flow where it's configured without specifying a redirect URI. In those cases, Microsoft Entra ID interprets the application type based on the value of this property. |
+| `optionalClaims` | `object \| null` | No | Application developers can configure optional claims in their Microsoft Entra applications to specify the claims that are sent to their application by the Microsoft security token service. For more information, see How to: Provide optional claims to your app. |
+| `publicClient` | `object \| null` | No | Specifies settings for installed clients such as desktop or mobile devices. |
+| `requiredResourceAccess` | `object[]` | No | Specifies the resources that the application needs to access. This property also specifies the set of delegated permissions and application roles that it needs for each of those resources. This configuration of access to the required resources drives the consent experience. No more than 50 resource services (APIs) can be configured. Beginning mid-October 2021, the total number of required permissions must not exceed 400. For more information, see Limits on requested permissions per app. Not nullable. Supports $filter (eq, not, ge, le). |
+| `signInAudience` | `string \| null` | No | Specifies the Microsoft accounts that are supported for the current application. The possible values are: AzureADMyOrg (default), AzureADMultipleOrgs, AzureADandPersonalMicrosoftAccount, and PersonalMicrosoftAccount. See more in the table. The value of this object also limits the number of permissions an app can request. For more information, see Limits on requested permissions per app. The value for this property has implications on other app object properties. As a result, if you change this property, you might need to change other properties first. For more information, see Validation differences for signInAudience.Supports $filter (eq, ne, not). |
+| `spa` | `object \| null` | No | Specifies settings for a single-page application, including sign out URLs and redirect URIs for authorization codes and access tokens. |
+| `tags` | `string[]` | No | Custom strings that can be used to categorize and identify the application. Not nullable. Strings added here will also appear in the tags property of any associated service principals.Supports $filter (eq, not, ge, le, startsWith) and $search. |
+| `web` | `object \| null` | No | Specifies settings for a web application. |
+
+<AccordionGroup>
+<Accordion title="api full type">
+
+```text
+{
+  acceptMappedClaims?: boolean | null,
+  knownClientApplications?: (string | null)[],
+  oauth2PermissionScopes?: {
+    adminConsentDescription?: string | null,
+    adminConsentDisplayName?: string | null,
+    id?: string,
+    isEnabled?: boolean,
+    origin?: string | null,
+    type?: string | null,
+    userConsentDescription?: string | null,
+    userConsentDisplayName?: string | null,
+    value?: string | null,
+    @odata.type?: string
+  }[],
+  preAuthorizedApplications?: {
+    appId?: string | null,
+    delegatedPermissionIds?: string[],
+    @odata.type?: string
+  }[],
+  requestedAccessTokenVersion?: number | null,
+  @odata.type?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="appRoles full type">
+
+```text
+{
+  allowedMemberTypes?: string[],
+  description?: string | null,
+  displayName?: string | null,
+  id?: string,
+  isEnabled?: boolean,
+  origin?: string | null,
+  value?: string | null,
+  @odata.type?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="info full type">
+
+```text
+{
+  logoUrl?: string | null,
+  marketingUrl?: string | null,
+  privacyStatementUrl?: string | null,
+  supportUrl?: string | null,
+  termsOfServiceUrl?: string | null,
+  @odata.type?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="optionalClaims full type">
+
+```text
+{
+  accessToken?: {
+    additionalProperties?: (string | null)[],
+    essential?: boolean,
+    name?: string,
+    source?: string | null,
+    @odata.type?: string
+  }[],
+  idToken?: {
+    additionalProperties?: (string | null)[],
+    essential?: boolean,
+    name?: string,
+    source?: string | null,
+    @odata.type?: string
+  }[],
+  kerberosTicket?: {
+    additionalProperties?: (string | null)[],
+    essential?: boolean,
+    name?: string,
+    source?: string | null,
+    @odata.type?: string
+  }[],
+  saml2Token?: {
+    additionalProperties?: (string | null)[],
+    essential?: boolean,
+    name?: string,
+    source?: string | null,
+    @odata.type?: string
+  }[],
+  @odata.type?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="publicClient full type">
+
+```text
+{
+  redirectUris?: string[],
+  @odata.type?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="requiredResourceAccess full type">
+
+```text
+{
+  resourceAccess?: {
+    id?: string,
+    type?: string | null,
+    @odata.type?: string
+  }[],
+  resourceAppId?: string,
+  @odata.type?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="spa full type">
+
+```text
+{
+  redirectUris?: string[],
+  @odata.type?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="web full type">
+
+```text
+{
+  homePageUrl?: string | null,
+  implicitGrantSettings?: {
+    enableAccessTokenIssuance?: boolean | null,
+    enableIdTokenIssuance?: boolean | null,
+    @odata.type?: string
+  } | null,
+  logoutUrl?: string | null,
+  redirectUris?: string[],
+  redirectUriSettings?: {
+    index?: number | null,
+    uri?: string | null,
+    @odata.type?: string
+  }[],
+  @odata.type?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  @odata.type?: (string & string)& string | null,
+  deletedDateTime?: string | null | null,
+  api?: {
+    acceptMappedClaims?: boolean | null | null,
+    knownClientApplications?: (string | null)[] | null,
+    oauth2PermissionScopes?: {
+      adminConsentDescription?: string | null | null,
+      adminConsentDisplayName?: string | null | null,
+      id?: string | null,
+      isEnabled?: boolean | null,
+      origin?: string | null | null,
+      type?: string | null | null,
+      userConsentDescription?: string | null | null,
+      userConsentDisplayName?: string | null | null,
+      value?: string | null | null,
+      @odata.type?: string | null
+    }[] | null,
+    preAuthorizedApplications?: {
+      appId?: string | null | null,
+      delegatedPermissionIds?: string[] | null,
+      @odata.type?: string | null
+    }[] | null,
+    requestedAccessTokenVersion?: number | null | null,
+    @odata.type?: string | null
+  } | null | null,
+  appId?: string | null | null,
+  applicationTemplateId?: string | null | null,
+  appRoles?: {
+    allowedMemberTypes?: string[] | null,
+    description?: string | null | null,
+    displayName?: string | null | null,
+    id?: string | null,
+    isEnabled?: boolean | null,
+    origin?: string | null | null,
+    value?: string | null | null,
+    @odata.type?: string | null
+  }[] | null,
+  createdByAppId?: string | null | null,
+  createdDateTime?: string | null | null,
+  defaultRedirectUri?: string | null | null,
+  description?: string | null | null,
+  disabledByMicrosoftStatus?: string | null | null,
+  displayName?: string | null | null,
+  groupMembershipClaims?: string | null | null,
+  identifierUris?: string[] | null,
+  info?: {
+    logoUrl?: string | null | null,
+    marketingUrl?: string | null | null,
+    privacyStatementUrl?: string | null | null,
+    supportUrl?: string | null | null,
+    termsOfServiceUrl?: string | null | null,
+    @odata.type?: string | null
+  } | null | null,
+  isDeviceOnlyAuthSupported?: boolean | null | null,
+  isDisabled?: boolean | null | null,
+  isFallbackPublicClient?: boolean | null | null,
+  logo?: string | null,
+  managerApplications?: string[] | null,
+  notes?: string | null | null,
+  oauth2RequirePostResponse?: boolean | null,
+  optionalClaims?: {
+    accessToken?: {
+      additionalProperties?: (string | null)[] | null,
+      essential?: boolean | null,
+      name?: string | null,
+      source?: string | null | null,
+      @odata.type?: string | null
+    }[] | null,
+    idToken?: {
+      additionalProperties?: (string | null)[] | null,
+      essential?: boolean | null,
+      name?: string | null,
+      source?: string | null | null,
+      @odata.type?: string | null
+    }[] | null,
+    kerberosTicket?: {
+      additionalProperties?: (string | null)[] | null,
+      essential?: boolean | null,
+      name?: string | null,
+      source?: string | null | null,
+      @odata.type?: string | null
+    }[] | null,
+    saml2Token?: {
+      additionalProperties?: (string | null)[] | null,
+      essential?: boolean | null,
+      name?: string | null,
+      source?: string | null | null,
+      @odata.type?: string | null
+    }[] | null,
+    @odata.type?: string | null
+  } | null | null,
+  publicClient?: {
+    redirectUris?: string[] | null,
+    @odata.type?: string | null
+  } | null | null,
+  publisherDomain?: string | null | null,
+  requiredResourceAccess?: {
+    resourceAccess?: {
+      id?: string | null,
+      type?: string | null | null,
+      @odata.type?: string | null
+    }[] | null,
+    resourceAppId?: string | null,
+    @odata.type?: string | null
+  }[] | null,
+  samlMetadataUrl?: string | null | null,
+  serviceManagementReference?: string | null | null,
+  signInAudience?: string | null | null,
+  spa?: {
+    redirectUris?: string[] | null,
+    @odata.type?: string | null
+  } | null | null,
+  tags?: string[] | null,
+  tokenEncryptionKeyId?: string | null | null,
+  uniqueName?: string | null | null,
+  web?: {
+    homePageUrl?: string | null | null,
+    implicitGrantSettings?: {
+      enableAccessTokenIssuance?: boolean | null | null,
+      enableIdTokenIssuance?: boolean | null | null,
+      @odata.type?: string | null
+    } | null | null,
+    logoutUrl?: string | null | null,
+    redirectUris?: string[] | null,
+    redirectUriSettings?: {
+      index?: number | null | null,
+      uri?: string | null | null,
+      @odata.type?: string | null
+    }[] | null,
+    @odata.type?: string | null
+  } | null | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,396 @@
+---
+title: "Kernel API: Invocations"
+sidebarTitle: "Invocations"
+description: "Kernel API reference for Invocations: 6 `kernel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Kernel API reference](/plugins/kernel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`invocations.create`
+
+Run an action of a deployed Kernel app (billed per second). async: true returns at once; poll invocations.get for the result.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kernel.api.invocations.create({ app_name: 'my-app', version: '1', action_name: 'run' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action_name` | `string` | Yes | Name of the action to invoke |
+| `app_name` | `string` | Yes | Name of the application |
+| `async` | `boolean` | No | If true, invoke asynchronously. When set, the API responds 202 Accepted with status "queued". |
+| `async_timeout_seconds` | `number` | No | Timeout in seconds for async invocations (min 10, max 3600). Only applies when async is true. |
+| `payload` | `string` | No | Input data for the action, sent as a JSON string. |
+| `version` | `string` | Yes | Version of the application |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action_name` | `string \| null` | No | Name of the action invoked |
+| `id` | `string \| null` | No | ID of the invocation |
+| `output` | `string \| null` | No | The action result or detailed failure output. Often a JSON-encoded value, but failures may contain plain text. May contain sensitive application data. |
+| `status` | `string \| null` | No | Status of the invocation |
+| `status_reason` | `string \| null` | No | A nonempty, customer-safe summary of the recorded failure output, always present when status is failed and omitted otherwise. Recognized messages receive a specific summary; other failures receive a generic summary. Message matching does not establish whether the failure originated in the platform or action code. Does not include raw action output or internal error details. Human-readable text, not a stable identifier for retry logic. |
+
+
+
+---
+
+## deleteBrowsers
+
+`invocations.deleteBrowsers`
+
+Delete every browser an invocation started. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kernel.api.invocations.deleteBrowsers({ id: 'invocation_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Invocation ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kernel accepted the call; it answers with no body. |
+
+
+
+---
+
+## get
+
+`invocations.get`
+
+Get an invocation: status, output and timing. Poll this instead of the event stream.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.invocations.get({ id: 'invocation_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The invocation ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action_name` | `string \| null` | No | Name of the action invoked |
+| `app_name` | `string \| null` | No | Name of the application |
+| `finished_at` | `string \| null \| null` | No | RFC 3339 Nanoseconds timestamp when the invocation finished (null if still running) |
+| `id` | `string \| null` | No | ID of the invocation |
+| `output` | `string \| null` | No | The action result or detailed failure output. Often a JSON-encoded value, but failures may contain plain text. May contain sensitive application data. |
+| `payload` | `string \| null` | No | Payload provided to the invocation. This is a string that can be parsed as JSON. |
+| `started_at` | `string \| null` | No | RFC 3339 Nanoseconds timestamp when the invocation started |
+| `status` | `string \| null` | No | Status of the invocation |
+| `status_reason` | `string \| null` | No | A nonempty, customer-safe summary of the recorded failure output, always present when status is failed and omitted otherwise, including in the first failed invocation_state event. Recognized messages receive a specific summary; other failures receive a generic summary. Message matching does not establish whether the failure originated in the platform or action code. Does not include raw action output or internal error details. Available for historical invocations as well. Human-readable text, not a stable identifier for retry logic. |
+| `version` | `string \| null` | No | Version label for the application |
+
+
+
+---
+
+## list
+
+`invocations.list`
+
+List app action invocations, filtered by app, action, status or time.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.invocations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_name` | `string` | No | Filter results by application name. |
+| `version` | `string` | No | Filter results by application version. |
+| `action_name` | `string` | No | Filter results by action name. |
+| `deployment_id` | `string` | No | Filter results by deployment ID. |
+| `status` | `queued \| running \| succeeded \| failed` | No | Filter results by invocation status. |
+| `since` | `string` | No | Show invocations that have started since the given time (RFC timestamps or durations like 5m). |
+| `limit` | `number` | No | Limit the number of invocations to return. |
+| `offset` | `number` | No | Offset the number of invocations to return. |
+| `query` | `string` | No | Search invocations by ID, app name, or action name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `has_more` | `boolean` | Yes | True when more results follow; pass next_offset as offset to read them. |
+| `next_offset` | `number \| null` | Yes | Value for `offset` that reads the next page, or null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  action_name?: string | null,
+  app_name?: string | null,
+  finished_at?: string | null | null,
+  id?: string | null,
+  output?: string | null,
+  payload?: string | null,
+  started_at?: string | null,
+  status?: string | null,
+  status_reason?: string | null,
+  version?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBrowsers
+
+`invocations.listBrowsers`
+
+List the browsers an invocation started.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.invocations.listBrowsers({ id: 'invocation_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Invocation ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `browsers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="browsers full type">
+
+```text
+{
+  base_url?: string | null,
+  browser_live_view_url?: string | null,
+  captcha_solver?: {
+    enabled?: boolean | null
+  } | null,
+  cdp_ws_url?: string | null,
+  chrome_policy?: {
+  } | null,
+  cost?: {
+    as_of?: string | null,
+    estimated_usage_spend_usd?: string | null,
+    status?: string | null
+  } | null,
+  created_at?: string | null,
+  deleted_at?: string | null,
+  fingerprint?: {
+    os?: string | null
+  } | null,
+  gpu?: boolean | null,
+  headless?: boolean | null,
+  kiosk_mode?: boolean | null,
+  leased_at?: string | null,
+  location?: {
+    locale?: string | null,
+    locale_source?: string | null,
+    timezone?: string | null,
+    timezone_source?: string | null
+  } | null,
+  memory?: string | null,
+  name?: string | null,
+  network?: {
+    allowed_hosts?: string[] | null,
+    allowlist_state?: {
+      base_revision?: string | null,
+      mutation_id?: string | null,
+      revision?: string | null
+    } | null,
+    private_hosts?: string[] | null,
+    proxy_routes?: {
+      hosts?: string[] | null,
+      proxy?: {
+        id?: string | null,
+        name?: string | null
+      } | null
+    }[] | null
+  } | null,
+  pool?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  profile?: {
+    created_at?: string | null,
+    id?: string | null,
+    last_used_at?: string | null,
+    name?: string | null | null,
+    updated_at?: string | null
+  } | null,
+  profile_save_changes?: boolean | null,
+  proxy?: {
+    id?: string | null,
+    mode?: string | null,
+    name?: string | null
+  } | null,
+  proxy_id?: string | null,
+  region?: string | null,
+  replay?: {
+    finished_at?: string | null | null,
+    replay_id?: string | null,
+    replay_view_url?: string | null,
+    started_at?: string | null | null
+  } | null,
+  session_id?: string | null,
+  start_url?: string | null,
+  stealth?: boolean | null,
+  tags?: Record<string, string> | null,
+  telemetry?: {
+    browser?: {
+      captcha?: {
+        enabled?: boolean | null
+      } | null,
+      connection?: {
+        enabled?: boolean | null
+      } | null,
+      console?: {
+        enabled?: boolean | null
+      } | null,
+      control?: {
+        cdp?: {
+          excluded_methods?: string[] | null
+        } | null,
+        enabled?: boolean | null
+      } | null,
+      interaction?: {
+        enabled?: boolean | null
+      } | null,
+      network?: {
+        enabled?: boolean | null
+      } | null,
+      page?: {
+        enabled?: boolean | null
+      } | null,
+      platform?: {
+        enabled?: boolean | null
+      } | null,
+      screenshot?: {
+        enabled?: boolean | null
+      } | null,
+      system?: {
+        enabled?: boolean | null
+      } | null
+    } | null,
+    export?: {
+      otlp?: {
+        destination?: string | null,
+        enabled?: boolean | null
+      } | null
+    } | null,
+    storage?: {
+      enabled?: boolean | null
+    } | null
+  } | null | null,
+  timeout_seconds?: number | null,
+  usage?: {
+    uptime_ms?: number | null
+  } | null,
+  usage_status?: string | null,
+  vaults?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  video_memory?: string | null,
+  viewport?: {
+    height?: number | null,
+    refresh_rate?: number | null,
+    width?: number | null
+  } | null,
+  webdriver_ws_url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`invocations.update`
+
+Change an invocation's status, for example mark it succeeded or failed with output.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.invocations.update({ id: 'invocation_123', status: 'succeeded' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Invocation ID |
+| `output` | `string` | No | Updated output of the invocation rendered as JSON string. |
+| `status` | `succeeded \| failed` | Yes | New status for the invocation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action_name` | `string \| null` | No | Name of the action invoked |
+| `app_name` | `string \| null` | No | Name of the application |
+| `finished_at` | `string \| null \| null` | No | RFC 3339 Nanoseconds timestamp when the invocation finished (null if still running) |
+| `id` | `string \| null` | No | ID of the invocation |
+| `output` | `string \| null` | No | The action result or detailed failure output. Often a JSON-encoded value, but failures may contain plain text. May contain sensitive application data. |
+| `payload` | `string \| null` | No | Payload provided to the invocation. This is a string that can be parsed as JSON. |
+| `started_at` | `string \| null` | No | RFC 3339 Nanoseconds timestamp when the invocation started |
+| `status` | `string \| null` | No | Status of the invocation |
+| `status_reason` | `string \| null` | No | A nonempty, customer-safe summary of the recorded failure output, always present when status is failed and omitted otherwise, including in the first failed invocation_state event. Recognized messages receive a specific summary; other failures receive a generic summary. Message matching does not establish whether the failure originated in the platform or action code. Does not include raw action output or internal error details. Available for historical invocations as well. Human-readable text, not a stable identifier for retry logic. |
+| `version` | `string \| null` | No | Version label for the application |
+
+
+
+---
+

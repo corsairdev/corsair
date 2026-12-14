@@ -1,0 +1,173 @@
+---
+title: "Mercury API: Receipts"
+sidebarTitle: "Receipts"
+description: "Mercury API reference for Receipts: 4 `mercury.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mercury API reference](/plugins/mercury/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`receipts.create`
+
+Request a receipt upload URL. Mercury POST /api/v1/spend/receipts.
+
+**Risk:** `write`
+
+```ts
+await corsair.mercury.api.receipts.create({ fileName: 'invoice-1042.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency-key` | `string` | No | — |
+| `fileName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID for the receipt |
+| `upload` | `string \| null` | No | The presigned URL to upload the receipt file to. |
+
+
+
+---
+
+## get
+
+`receipts.get`
+
+Get a receipt. Mercury GET /api/v1/spend/receipts/&#123;receiptId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.receipts.get({ receiptId: 'c4d11606-6e56-5dbd-985b-c27babb853ec' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `receiptId` | `string` | Yes | ID for the receipt |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | — |
+| `failureReason` | `string \| null \| null` | No | — |
+| `fileName` | `string \| null` | No | — |
+| `id` | `string \| null` | No | ID for the receipt |
+| `matchedAttachmentId` | `string \| null \| null` | No | ID for the attachment. |
+| `matchedTransactionId` | `string \| null \| null` | No | ID for this transaction |
+| `status` | `string \| null` | No | — |
+| `uploadedAt` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## list
+
+`receipts.list`
+
+List receipts. Mercury GET /api/v1/spend/receipts.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.receipts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
+| `start_at` | `string` | No | The ID of the receipt to start the page at (inclusive). Cannot be combined with start_after or end_before. |
+| `start_after` | `string` | No | The ID of the receipt to start the page after (exclusive). When provided, results will begin with the receipt immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
+| `end_before` | `string` | No | The ID of the receipt to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
+| `order` | `asc \| desc` | No | Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `receipts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  nextPage?: string | null,
+  previousPage?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="receipts full type">
+
+```text
+{
+  createdAt?: string | null,
+  failureReason?: string | null | null,
+  fileName?: string | null,
+  id?: string | null,
+  matchedAttachmentId?: string | null | null,
+  matchedTransactionId?: string | null | null,
+  status?: string | null,
+  uploadedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## match
+
+`receipts.match`
+
+Match a receipt. Mercury POST /api/v1/spend/receipts/&#123;receiptId&#125;/match.
+
+**Risk:** `write`
+
+```ts
+await corsair.mercury.api.receipts.match({ receiptId: 'c4d11606-6e56-5dbd-985b-c27babb853ec' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `receiptId` | `string` | Yes | ID for the receipt |
+| `idempotency-key` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mercury accepted the call; it answered with no body. |
+
+
+
+---
+

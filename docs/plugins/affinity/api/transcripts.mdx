@@ -1,0 +1,340 @@
+---
+title: "Affinity API: Transcripts"
+sidebarTitle: "Transcripts"
+description: "Affinity API reference for Transcripts: 4 `affinity.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Affinity API reference](/plugins/affinity/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`transcripts.delete`
+
+(Beta) Delete a transcript. The AI Notetaker summary note the transcript belongs to is kept. You can only delete transcripts of notes you created.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.affinity.api.transcripts.delete({ transcriptId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transcriptId` | `number` | Yes | The id of the Transcript to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Affinity accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`transcripts.get`
+
+Get a transcript with a given id with the first 100 fragments of the transcript. Use the /fragments endpoint to fetch all fragments of the transcript.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.transcripts.get({ transcriptId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transcriptId` | `number` | Yes | The id of the Transcript |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The transcript's unique identifier |
+| `note` | `object \| null` | No | Note associated with the transcript |
+| `createdAt` | `string \| null` | No | The date and time the transcript was created |
+| `languageCode` | `string \| null` | No | The language code of the transcript |
+| `fragmentsPreview` | `object \| null` | No | A preview for dialogue fragments on a transcript |
+
+<AccordionGroup>
+<Accordion title="note full type">
+
+```text
+{
+  id?: number | null,
+  content?: {
+    html?: string | null | null
+  } | null,
+  creator?: {
+    id?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    primaryEmailAddress?: string | null | null,
+    type?: string | null
+  } | null,
+  mentions?: {
+    id?: number | null,
+    type?: string | null,
+    person?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  type?: string | null,
+  interaction?: {
+    id?: number | null,
+    type?: string | null
+  } | null,
+  transcriptId?: number | null | null
+} | {
+  id?: number | null,
+  content?: {
+    html?: string | null | null
+  } | null,
+  creator?: {
+    id?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    primaryEmailAddress?: string | null | null,
+    type?: string | null
+  } | null,
+  mentions?: {
+    id?: number | null,
+    type?: string | null,
+    person?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  type?: string | null,
+  interaction?: {
+    id?: number | null,
+    type?: string | null
+  } | null,
+  transcriptId?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fragmentsPreview full type">
+
+```text
+{
+  data?: {
+    content?: string | null,
+    speaker?: string | null,
+    startTimestamp?: string | null,
+    endTimestamp?: string | null
+  }[] | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`transcripts.list`
+
+Paginate through all transcripts and return basic metadata only. Use the single transcript endpoint to fetch the entire transcript data. Will only return transcripts that the current authenticated user has permission to see. You can filter transcripts using the `filter` query parameter. The filter parameter is a string that you can specify conditions based on the following properties. | **Property Name** | **Type** | **Allowed Operators** | **Examples** | |---|---|---|---| | `id` | `int32` | `=` | `id=1` | | `createdAt` | `datetime` | `>`, `<`, `>=`, `<=` | `createdAt<2025-02-04T10:48:24Z` |
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.transcripts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `boolean` | No | Include total count of the collection in the pagination response |
+| `cursor` | `string` | No | Cursor for the next or previous page |
+| `limit` | `number` | No | Number of items to include in the page |
+| `filter` | `string` | No | Filter options |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | A page of Transcript results |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  note?: {
+    id?: number | null,
+    content?: {
+      html?: string | null | null
+    } | null,
+    creator?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | null,
+    mentions?: {
+      id?: number | null,
+      type?: string | null,
+      person?: {
+        id?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        primaryEmailAddress?: string | null | null,
+        type?: string | null
+      } | null
+    }[] | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null,
+    type?: string | null,
+    interaction?: {
+      id?: number | null,
+      type?: string | null
+    } | null,
+    transcriptId?: number | null | null
+  } | {
+    id?: number | null,
+    content?: {
+      html?: string | null | null
+    } | null,
+    creator?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | null,
+    mentions?: {
+      id?: number | null,
+      type?: string | null,
+      person?: {
+        id?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        primaryEmailAddress?: string | null | null,
+        type?: string | null
+      } | null
+    }[] | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null,
+    type?: string | null,
+    interaction?: {
+      id?: number | null,
+      type?: string | null
+    } | null,
+    transcriptId?: number | null | null
+  } | null,
+  createdAt?: string | null,
+  languageCode?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  prevUrl?: string | null | null,
+  nextUrl?: string | null | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFragments
+
+`transcripts.listFragments`
+
+Get fragments of a transcript given a transcript id.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.transcripts.listFragments({ transcriptId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transcriptId` | `number` | Yes | The id of the Transcript |
+| `cursor` | `string` | No | Cursor for the next or previous page |
+| `limit` | `number` | No | Number of items to include in the page |
+| `totalCount` | `boolean` | No | Include total count of the collection in the pagination response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | A page of Fragments for a transcript |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  content?: string | null,
+  speaker?: string | null,
+  startTimestamp?: string | null,
+  endTimestamp?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  prevUrl?: string | null | null,
+  nextUrl?: string | null | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

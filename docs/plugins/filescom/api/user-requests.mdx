@@ -1,0 +1,158 @@
+---
+title: "Files.com API: User Requests"
+sidebarTitle: "User Requests"
+description: "Files.com API reference for User Requests: 4 `filescom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Files.com API reference](/plugins/filescom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`userRequests.create`
+
+Create User Request.
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.userRequests.create({ name: 'Project Alpha', email: 'ada@northwind.test', details: 'Quarterly planning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of user requested |
+| `email` | `string` | Yes | Email of user requested |
+| `details` | `string` | Yes | Details of the user request |
+| `company` | `string` | No | Company of the user requested |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | ID |
+| `name` | `string \| null` | No | User's full name |
+| `email` | `string \| null` | No | User email address |
+| `details` | `string \| null` | No | Details of the user's request |
+| `company` | `string \| null` | No | User's company name |
+
+
+
+---
+
+## delete
+
+`userRequests.delete`
+
+Delete User Request.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.filescom.api.userRequests.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | User Request ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`userRequests.get`
+
+Show User Request (GET /api/rest/v1/user_requests/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.userRequests.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | User Request ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | ID |
+| `name` | `string \| null` | No | User's full name |
+| `email` | `string \| null` | No | User email address |
+| `details` | `string \| null` | No | Details of the user's request |
+| `company` | `string \| null` | No | User's company name |
+
+
+
+---
+
+## list
+
+`userRequests.list`
+
+List User Requests (GET /api/rest/v1/user_requests).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.userRequests.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  email?: string | null,
+  details?: string | null,
+  company?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

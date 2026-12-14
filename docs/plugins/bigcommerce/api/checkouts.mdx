@@ -1,0 +1,4427 @@
+---
+title: "BigCommerce API: Checkouts"
+sidebarTitle: "Checkouts"
+description: "BigCommerce API reference for Checkouts: 19 `bigcommerce.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BigCommerce API reference](/plugins/bigcommerce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addBillingAddress
+
+`checkouts.addBillingAddress`
+
+Add Checkout Billing Address. BigCommerce POST /v3/checkouts/&#123;checkoutId&#125;/billing-address.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.checkouts.addBillingAddress({ checkoutId: '303987c5-beb7-5300-8b89-9dc4ac120cec', email: 'ada@example.com', country_code: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkoutId` | `string` | Yes | ID of the checkout; the same as the cart ID. |
+| `first_name` | `string` | No | — |
+| `last_name` | `string` | No | — |
+| `email` | `string` | Yes | — |
+| `company` | `string` | No | — |
+| `address1` | `string` | No | — |
+| `address2` | `string` | No | — |
+| `city` | `string` | No | — |
+| `state_or_province` | `string` | No | Represents state or province. |
+| `state_or_province_code` | `string` | No | — |
+| `country_code` | `string` | Yes | — |
+| `postal_code` | `string` | No | — |
+| `phone` | `string` | No | — |
+| `custom_fields` | `object[]` | No | You can retrieve custom fields from the [Get Form Fields](/developer/api-reference/rest/storefront/form-fields/get-form-fields) endpoint. |
+| `version` | `number` | No | The cart version that you expect to apply the updates. If the provided version doesn't match the current cart version, you will receive a conflict error. This field is optional; if not provided, optimistic concurrency control will not apply. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  field_id?: string,
+  field_value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  cart?: {
+    id?: string | null,
+    customer_id?: number | null,
+    email?: string | null,
+    currency?: {
+      code?: string | null
+    } | null,
+    tax_included?: boolean | null,
+    base_amount?: number | null,
+    channel_id?: number | null,
+    discount_amount?: number | null,
+    cart_amount_inc_tax?: number | null,
+    cart_amount_ex_tax?: number | null,
+    coupons?: {
+      code?: string | null,
+      id?: number | null,
+      coupon_type?: string | null,
+      discounted_amount?: number | null,
+      display_name?: string | null
+    }[] | null,
+    discounts?: {
+      id?: string | null,
+      discounted_amount?: number | null
+    }[] | null,
+    line_items?: {
+      physical_items?: {
+        quantity?: number | null,
+        id?: string | null,
+        variant_id?: number | null,
+        product_id?: number | null,
+        sku?: string | null,
+        name?: string | null,
+        url?: string | null,
+        is_taxable?: boolean | null,
+        image_url?: string | null,
+        discounts?: {
+          id?: string | number | null,
+          discounted_amount?: number | null
+        }[] | null,
+        discount_amount?: number | null,
+        coupon_amount?: number | null,
+        original_price?: number | null,
+        list_price?: number | null,
+        sale_price?: number | null,
+        extended_list_price?: number | null,
+        extended_sale_price?: number | null,
+        comparison_price?: number | null,
+        extended_comparison_price?: number | null,
+        is_require_shipping?: boolean | null,
+        is_mutable?: boolean | null,
+        added_by_promotion?: boolean | null,
+        parent_id?: number | null | null,
+        gift_wrapping?: {
+          name?: string | null,
+          message?: string | null,
+          amount?: number | null,
+          amount_as_integer?: number | null
+        } | null | null,
+        stock_position?: {
+          quantity_on_hand?: number | null,
+          quantity_backordered?: number | null,
+          quantity_out_of_stock?: number | null,
+          backorder_message?: string | null | null
+        } | null
+      }[] | null,
+      digital_items?: {
+        quantity?: number | null,
+        id?: string | null,
+        variant_id?: number | null,
+        parent_id?: number | null | null,
+        product_id?: number | null,
+        sku?: string | null,
+        name?: string | null,
+        url?: string | null,
+        is_mutable?: boolean | null,
+        is_require_shipping?: boolean | null,
+        added_by_promotion?: boolean | null,
+        is_taxable?: boolean | null,
+        image_url?: string | null,
+        discounts?: {
+          id?: string | null,
+          discounted_amount?: number | null
+        }[] | null,
+        discount_amount?: number | null,
+        coupon_amount?: number | null,
+        original_price?: number | null,
+        list_price?: number | null,
+        sale_price?: number | null,
+        extended_list_price?: number | null,
+        extended_sale_price?: number | null,
+        comparison_price?: number | null,
+        extended_comparison_price?: number | null
+      }[] | null,
+      gift_certificates?: {
+        theme?: string | null,
+        amount?: number | null,
+        sender?: {
+          name?: string | null,
+          email?: string | null
+        } | null,
+        recipient?: {
+          name?: string | null,
+          email?: string | null
+        } | null,
+        id?: string | null,
+        name?: string | null,
+        taxable?: boolean | null,
+        message?: string | null
+      }[] | null,
+      custom_items?: {
+        quantity?: number | null,
+        id?: string | null,
+        extended_list_price?: number | null,
+        list_price?: number | null,
+        sku?: string | null,
+        name?: string | null,
+        image_url?: string | null
+      }[] | null
+    } | null,
+    created_time?: string | null,
+    updated_time?: string | null
+  } | null,
+  billing_address?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company?: string | null,
+    address1?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    state_or_province?: string | null,
+    state_or_province_code?: string | null,
+    country_code?: string | null,
+    postal_code?: string | null,
+    phone?: string | null,
+    custom_fields?: {
+      field_id?: string | null,
+      field_value?: string | null
+    }[] | null,
+    id?: string | null
+  } | null,
+  consignments?: {
+    id?: string | null,
+    shippingAddress?: {
+    } | null,
+    address?: {
+      first_name?: string | null,
+      last_name?: string | null,
+      email?: string | null,
+      company?: string | null,
+      address1?: string | null,
+      address2?: string | null,
+      city?: string | null,
+      state_or_province?: string | null,
+      state_or_province_code?: string | null,
+      country_code?: string | null,
+      postal_code?: string | null,
+      phone?: string | null,
+      custom_fields?: {
+        field_id?: string | null,
+        field_value?: string | null
+      }[] | null,
+      id?: string | null
+    } | null,
+    available_shipping_options?: {
+      description?: string | null,
+      id?: string | null,
+      type?: string | null,
+      image_url?: string | null,
+      cost?: number | null,
+      transit_time?: string | null,
+      additional_description?: string | null
+    }[] | null,
+    selected_shipping_option?: {
+      description?: string | null,
+      id?: string | null,
+      type?: string | null,
+      image_url?: string | null,
+      cost?: number | null,
+      transit_time?: string | null,
+      additional_description?: string | null
+    } | null,
+    coupon_discounts?: {
+      code?: string | null,
+      amount?: number | null
+    }[] | null,
+    discounts?: {
+      id?: number | null
+    }[] | null,
+    shipping_cost_inc_tax?: number | null,
+    shipping_cost_ex_tax?: number | null,
+    handling_cost_inc_tax?: number | null,
+    handling_cost_ex_tax?: number | null,
+    line_item_ids?: string[] | null,
+    selected_pickup_option?: {
+      pickup_method_id?: number | null
+    } | null
+  }[] | null,
+  taxes?: {
+    name?: string | null,
+    amount?: number | null
+  }[] | null,
+  coupons?: {
+    code?: string | null,
+    id?: number | null,
+    coupon_type?: string | null,
+    display_name?: string | null,
+    discounted_amount?: number | null
+  }[] | null,
+  fees?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    display_name?: string | null,
+    cost_inc_tax?: number | null,
+    cost_ex_tax?: number | null,
+    source?: string | null,
+    tax_class_id?: number | null | null
+  }[] | null,
+  order_id?: string | null | null,
+  shipping_cost_total_inc_tax?: number | null,
+  shipping_cost_total_ex_tax?: number | null,
+  handling_cost_total_inc_tax?: number | null,
+  handling_cost_total_ex_tax?: number | null,
+  tax_total?: number | null,
+  subtotal_inc_tax?: number | null,
+  subtotal_ex_tax?: number | null,
+  grand_total?: number | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  customer_message?: string | null,
+  promotions?: {
+    banners?: {
+      id?: string | null,
+      type?: string | null,
+      page?: string[] | null,
+      text?: string | null
+    }[] | null
+  }[] | null,
+  version?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addConsignment
+
+`checkouts.addConsignment`
+
+Add Consignment to Checkout. BigCommerce POST /v3/checkouts/&#123;checkoutId&#125;/consignments.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.checkouts.addConsignment({
+	checkoutId: '303987c5-beb7-5300-8b89-9dc4ac120cec',
+	body: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkoutId` | `string` | Yes | ID of the checkout; the same as the cart ID. |
+| `include` | `consignments.available_shipping_options` | No | Include the shipping options available to this checkout. |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  address?: {
+    first_name?: string,
+    last_name?: string,
+    email: string,
+    company?: string,
+    address1?: string,
+    address2?: string,
+    city?: string,
+    state_or_province: string,
+    state_or_province_code?: string,
+    country_code: string,
+    postal_code: string,
+    phone?: string,
+    custom_fields?: {
+      field_id: string,
+      field_value?: string
+    }[]
+  },
+  line_items?: {
+    item_id: string,
+    quantity: number
+  }[],
+  pickup_option?: {
+    pickup_method_id?: number
+  },
+  version?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  cart?: {
+    id?: string | null,
+    customer_id?: number | null,
+    email?: string | null,
+    currency?: {
+      code?: string | null
+    } | null,
+    tax_included?: boolean | null,
+    base_amount?: number | null,
+    channel_id?: number | null,
+    discount_amount?: number | null,
+    cart_amount_inc_tax?: number | null,
+    cart_amount_ex_tax?: number | null,
+    coupons?: {
+      code?: string | null,
+      id?: number | null,
+      coupon_type?: string | null,
+      discounted_amount?: number | null,
+      display_name?: string | null
+    }[] | null,
+    discounts?: {
+      id?: string | null,
+      discounted_amount?: number | null
+    }[] | null,
+    line_items?: {
+      physical_items?: {
+        quantity?: number | null,
+        id?: string | null,
+        variant_id?: number | null,
+        product_id?: number | null,
+        sku?: string | null,
+        name?: string | null,
+        url?: string | null,
+        is_taxable?: boolean | null,
+        image_url?: string | null,
+        discounts?: {
+          id?: string | number | null,
+          discounted_amount?: number | null
+        }[] | null,
+        discount_amount?: number | null,
+        coupon_amount?: number | null,
+        original_price?: number | null,
+        list_price?: number | null,
+        sale_price?: number | null,
+        extended_list_price?: number | null,
+        extended_sale_price?: number | null,
+        comparison_price?: number | null,
+        extended_comparison_price?: number | null,
+        is_require_shipping?: boolean | null,
+        is_mutable?: boolean | null,
+        added_by_promotion?: boolean | null,
+        parent_id?: number | null | null,
+        gift_wrapping?: {
+          name?: string | null,
+          message?: string | null,
+          amount?: number | null,
+          amount_as_integer?: number | null
+        } | null | null,
+        stock_position?: {
+          quantity_on_hand?: number | null,
+          quantity_backordered?: number | null,
+          quantity_out_of_stock?: number | null,
+          backorder_message?: string | null | null
+        } | null
+      }[] | null,
+      digital_items?: {
+        quantity?: number | null,
+        id?: string | null,
+        variant_id?: number | null,
+        parent_id?: number | null | null,
+        product_id?: number | null,
+        sku?: string | null,
+        name?: string | null,
+        url?: string | null,
+        is_mutable?: boolean | null,
+        is_require_shipping?: boolean | null,
+        added_by_promotion?: boolean | null,
+        is_taxable?: boolean | null,
+        image_url?: string | null,
+        discounts?: {
+          id?: string | null,
+          discounted_amount?: number | null
+        }[] | null,
+        discount_amount?: number | null,
+        coupon_amount?: number | null,
+        original_price?: number | null,
+        list_price?: number | null,
+        sale_price?: number | null,
+        extended_list_price?: number | null,
+        extended_sale_price?: number | null,
+        comparison_price?: number | null,
+        extended_comparison_price?: number | null
+      }[] | null,
+      gift_certificates?: {
+        theme?: string | null,
+        amount?: number | null,
+        sender?: {
+          name?: string | null,
+          email?: string | null
+        } | null,
+        recipient?: {
+          name?: string | null,
+          email?: string | null
+        } | null,
+        id?: string | null,
+        name?: string | null,
+        taxable?: boolean | null,
+        message?: string | null
+      }[] | null,
+      custom_items?: {
+        quantity?: number | null,
+        id?: string | null,
+        extended_list_price?: number | null,
+        list_price?: number | null,
+        sku?: string | null,
+        name?: string | null,
+        image_url?: string | null
+      }[] | null
+    } | null,
+    created_time?: string | null,
+    updated_time?: string | null
+  } | null,
+  billing_address?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company?: string | null,
+    address1?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    state_or_province?: string | null,
+    state_or_province_code?: string | null,
+    country_code?: string | null,
+    postal_code?: string | null,
+    phone?: string | null,
+    custom_fields?: {
+      field_id?: string | null,
+      field_value?: string | null
+    }[] | null,
+    id?: string | null
+  } | null,
+  consignments?: {
+    id?: string | null,
+    shippingAddress?: {
+    } | null,
+    address?: {
+      first_name?: string | null,
+      last_name?: string | null,
+      email?: string | null,
+      company?: string | null,
+      address1?: string | null,
+      address2?: string | null,
+      city?: string | null,
+      state_or_province?: string | null,
+      state_or_province_code?: string | null,
+      country_code?: string | null,
+      postal_code?: string | null,
+      phone?: string | null,
+      custom_fields?: {
+        field_id?: string | null,
+        field_value?: string | null
+      }[] | null,
+      id?: string | null
+    } | null,
+    available_shipping_options?: {
+      description?: string | null,
+      id?: string | null,
+      type?: string | null,
+      image_url?: string | null,
+      cost?: number | null,
+      transit_time?: string | null,
+      additional_description?: string | null
+    }[] | null,
+    selected_shipping_option?: {
+      description?: string | null,
+      id?: string | null,
+      type?: string | null,
+      image_url?: string | null,
+      cost?: number | null,
+      transit_time?: string | null,
+      additional_description?: string | null
+    } | null,
+    coupon_discounts?: {
+      code?: string | null,
+      amount?: number | null
+    }[] | null,
+    discounts?: {
+      id?: number | null
+    }[] | null,
+    shipping_cost_inc_tax?: number | null,
+    shipping_cost_ex_tax?: number | null,
+    handling_cost_inc_tax?: number | null,
+    handling_cost_ex_tax?: number | null,
+    line_item_ids?: string[] | null,
+    selected_pickup_option?: {
+      pickup_method_id?: number | null
+    } | null
+  }[] | null,
+  taxes?: {
+    name?: string | null,
+    amount?: number | null
+  }[] | null,
+  coupons?: {
+    code?: string | null,
+    id?: number | null,
+    coupon_type?: string | null,
+    display_name?: string | null,
+    discounted_amount?: number | null
+  }[] | null,
+  fees?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    display_name?: string | null,
+    cost_inc_tax?: number | null,
+    cost_ex_tax?: number | null,
+    source?: string | null,
+    tax_class_id?: number | null | null
+  }[] | null,
+  order_id?: string | null | null,
+  shipping_cost_total_inc_tax?: number | null,
+  shipping_cost_total_ex_tax?: number | null,
+  handling_cost_total_inc_tax?: number | null,
+  handling_cost_total_ex_tax?: number | null,
+  tax_total?: number | null,
+  subtotal_inc_tax?: number | null,
+  subtotal_ex_tax?: number | null,
+  grand_total?: number | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  customer_message?: string | null,
+  promotions?: {
+    banners?: {
+      id?: string | null,
+      type?: string | null,
+      page?: string[] | null,
+      text?: string | null
+    }[] | null
+  }[] | null,
+  version?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addCoupon
+
+`checkouts.addCoupon`
+
+Add Coupon to Checkout. BigCommerce POST /v3/checkouts/&#123;checkoutId&#125;/coupons.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.checkouts.addCoupon({ checkoutId: '303987c5-beb7-5300-8b89-9dc4ac120cec' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkoutId` | `string` | Yes | ID of the checkout; the same as the cart ID. |
+| `coupon_code` | `string` | No | Coupon codes have a 50-character limit. |
+| `version` | `number` | No | The cart version that you expect to apply the updates. If the provided version doesn't match the current cart version, you will receive a conflict error. This field is optional; if not provided, optimistic concurrency control will not apply. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  cart?: {
+    id?: string | null,
+    customer_id?: number | null,
+    email?: string | null,
+    currency?: {
+      code?: string | null
+    } | null,
+    tax_included?: boolean | null,
+    base_amount?: number | null,
+    channel_id?: number | null,
+    discount_amount?: number | null,
+    cart_amount_inc_tax?: number | null,
+    cart_amount_ex_tax?: number | null,
+    coupons?: {
+      code?: string | null,
+      id?: number | null,
+      coupon_type?: string | null,
+      discounted_amount?: number | null,
+      display_name?: string | null
+    }[] | null,
+    discounts?: {
+      id?: string | null,
+      discounted_amount?: number | null
+    }[] | null,
+    line_items?: {
+      physical_items?: {
+        quantity?: number | null,
+        id?: string | null,
+        variant_id?: number | null,
+        product_id?: number | null,
+        sku?: string | null,
+        name?: string | null,
+        url?: string | null,
+        is_taxable?: boolean | null,
+        image_url?: string | null,
+        discounts?: {
+          id?: string | number | null,
+          discounted_amount?: number | null
+        }[] | null,
+        discount_amount?: number | null,
+        coupon_amount?: number | null,
+        original_price?: number | null,
+        list_price?: number | null,
+        sale_price?: number | null,
+        extended_list_price?: number | null,
+        extended_sale_price?: number | null,
+        comparison_price?: number | null,
+        extended_comparison_price?: number | null,
+        is_require_shipping?: boolean | null,
+        is_mutable?: boolean | null,
+        added_by_promotion?: boolean | null,
+        parent_id?: number | null | null,
+        gift_wrapping?: {
+          name?: string | null,
+          message?: string | null,
+          amount?: number | null,
+          amount_as_integer?: number | null
+        } | null | null,
+        stock_position?: {
+          quantity_on_hand?: number | null,
+          quantity_backordered?: number | null,
+          quantity_out_of_stock?: number | null,
+          backorder_message?: string | null | null
+        } | null
+      }[] | null,
+      digital_items?: {
+        quantity?: number | null,
+        id?: string | null,
+        variant_id?: number | null,
+        parent_id?: number | null | null,
+        product_id?: number | null,
+        sku?: string | null,
+        name?: string | null,
+        url?: string | null,
+        is_mutable?: boolean | null,
+        is_require_shipping?: boolean | null,
+        added_by_promotion?: boolean | null,
+        is_taxable?: boolean | null,
+        image_url?: string | null,
+        discounts?: {
+          id?: string | null,
+          discounted_amount?: number | null
+        }[] | null,
+        discount_amount?: number | null,
+        coupon_amount?: number | null,
+        original_price?: number | null,
+        list_price?: number | null,
+        sale_price?: number | null,
+        extended_list_price?: number | null,
+        extended_sale_price?: number | null,
+        comparison_price?: number | null,
+        extended_comparison_price?: number | null
+      }[] | null,
+      gift_certificates?: {
+        theme?: string | null,
+        amount?: number | null,
+        sender?: {
+          name?: string | null,
+          email?: string | null
+        } | null,
+        recipient?: {
+          name?: string | null,
+          email?: string | null
+        } | null,
+        id?: string | null,
+        name?: string | null,
+        taxable?: boolean | null,
+        message?: string | null
+      }[] | null,
+      custom_items?: {
+        quantity?: number | null,
+        id?: string | null,
+        extended_list_price?: number | null,
+        list_price?: number | null,
+        sku?: string | null,
+        name?: string | null,
+        image_url?: string | null
+      }[] | null
+    } | null,
+    created_time?: string | null,
+    updated_time?: string | null
+  } | null,
+  billing_address?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company?: string | null,
+    address1?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    state_or_province?: string | null,
+    state_or_province_code?: string | null,
+    country_code?: string | null,
+    postal_code?: string | null,
+    phone?: string | null,
+    custom_fields?: {
+      field_id?: string | null,
+      field_value?: string | null
+    }[] | null,
+    id?: string | null
+  } | null,
+  consignments?: {
+    id?: string | null,
+    shippingAddress?: {
+    } | null,
+    address?: {
+      first_name?: string | null,
+      last_name?: string | null,
+      email?: string | null,
+      company?: string | null,
+      address1?: string | null,
+      address2?: string | null,
+      city?: string | null,
+      state_or_province?: string | null,
+      state_or_province_code?: string | null,
+      country_code?: string | null,
+      postal_code?: string | null,
+      phone?: string | null,
+      custom_fields?: {
+        field_id?: string | null,
+        field_value?: string | null
+      }[] | null,
+      id?: string | null
+    } | null,
+    available_shipping_options?: {
+      description?: string | null,
+      id?: string | null,
+      type?: string | null,
+      image_url?: string | null,
+      cost?: number | null,
+      transit_time?: string | null,
+      additional_description?: string | null
+    }[] | null,
+    selected_shipping_option?: {
+      description?: string | null,
+      id?: string | null,
+      type?: string | null,
+      image_url?: string | null,
+      cost?: number | null,
+      transit_time?: string | null,
+      additional_description?: string | null
+    } | null,
+    coupon_discounts?: {
+      code?: string | null,
+      amount?: number | null
+    }[] | null,
+    discounts?: {
+      id?: number | null
+    }[] | null,
+    shipping_cost_inc_tax?: number | null,
+    shipping_cost_ex_tax?: number | null,
+    handling_cost_inc_tax?: number | null,
+    handling_cost_ex_tax?: number | null,
+    line_item_ids?: string[] | null,
+    selected_pickup_option?: {
+      pickup_method_id?: number | null
+    } | null
+  }[] | null,
+  taxes?: {
+    name?: string | null,
+    amount?: number | null
+  }[] | null,
+  coupons?: {
+    code?: string | null,
+    id?: number | null,
+    coupon_type?: string | null,
+    display_name?: string | null,
+    discounted_amount?: number | null
+  }[] | null,
+  fees?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    display_name?: string | null,
+    cost_inc_tax?: number | null,
+    cost_ex_tax?: number | null,
+    source?: string | null,
+    tax_class_id?: number | null | null
+  }[] | null,
+  order_id?: string | null | null,
+  shipping_cost_total_inc_tax?: number | null,
+  shipping_cost_total_ex_tax?: number | null,
+  handling_cost_total_inc_tax?: number | null,
+  handling_cost_total_ex_tax?: number | null,
+  tax_total?: number | null,
+  subtotal_inc_tax?: number | null,
+  subtotal_ex_tax?: number | null,
+  grand_total?: number | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  customer_message?: string | null,
+  promotions?: {
+    banners?: {
+      id?: string | null,
+      type?: string | null,
+      page?: string[] | null,
+      text?: string | null
+    }[] | null
+  }[] | null,
+  version?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addDiscount
+
+`checkouts.addDiscount`
+
+Add Discount to Checkout. BigCommerce POST /v3/checkouts/&#123;checkoutId&#125;/discounts.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.checkouts.addDiscount({ checkoutId: '303987c5-beb7-5300-8b89-9dc4ac120cec' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkoutId` | `string` | Yes | ID of the checkout; the same as the cart ID. |
+| `cart` | `object` | No | The complete manual-discount state to apply to the checkout. |
+
+<AccordionGroup>
+<Accordion title="cart full type">
+
+```text
+{
+  discounts?: {
+    discounted_amount: number
+  }[],
+  line_items?: {
+    id?: string,
+    discounted_amount?: number
+  }[],
+  version?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  cart?: {
+    id?: string | null,
+    customer_id?: number | null,
+    email?: string | null,
+    currency?: {
+      code?: string | null
+    } | null,
+    tax_included?: boolean | null,
+    base_amount?: number | null,
+    channel_id?: number | null,
+    discount_amount?: number | null,
+    cart_amount_inc_tax?: number | null,
+    cart_amount_ex_tax?: number | null,
+    coupons?: {
+      code?: string | null,
+      id?: number | null,
+      coupon_type?: string | null,
+      discounted_amount?: number | null,
+      display_name?: string | null
+    }[] | null,
+    discounts?: {
+      id?: string | null,
+      discounted_amount?: number | null
+    }[] | null,
+    line_items?: {
+      physical_items?: {
+        quantity?: number | null,
+        id?: string | null,
+        variant_id?: number | null,
+        product_id?: number | null,
+        sku?: string | null,
+        name?: string | null,
+        url?: string | null,
+        is_taxable?: boolean | null,
+        image_url?: string | null,
+        discounts?: {
+          id?: string | number | null,
+          discounted_amount?: number | null
+        }[] | null,
+        discount_amount?: number | null,
+        coupon_amount?: number | null,
+        original_price?: number | null,
+        list_price?: number | null,
+        sale_price?: number | null,
+        extended_list_price?: number | null,
+        extended_sale_price?: number | null,
+        comparison_price?: number | null,
+        extended_comparison_price?: number | null,
+        is_require_shipping?: boolean | null,
+        is_mutable?: boolean | null,
+        added_by_promotion?: boolean | null,
+        parent_id?: number | null | null,
+        gift_wrapping?: {
+          name?: string | null,
+          message?: string | null,
+          amount?: number | null,
+          amount_as_integer?: number | null
+        } | null | null,
+        stock_position?: {
+          quantity_on_hand?: number | null,
+          quantity_backordered?: number | null,
+          quantity_out_of_stock?: number | null,
+          backorder_message?: string | null | null
+        } | null
+      }[] | null,
+      digital_items?: {
+        quantity?: number | null,
+        id?: string | null,
+        variant_id?: number | null,
+        parent_id?: number | null | null,
+        product_id?: number | null,
+        sku?: string | null,
+        name?: string | null,
+        url?: string | null,
+        is_mutable?: boolean | null,
+        is_require_shipping?: boolean | null,
+        added_by_promotion?: boolean | null,
+        is_taxable?: boolean | null,
+        image_url?: string | null,
+        discounts?: {
+          id?: string | null,
+          discounted_amount?: number | null
+        }[] | null,
+        discount_amount?: number | null,
+        coupon_amount?: number | null,
+        original_price?: number | null,
+        list_price?: number | null,
+        sale_price?: number | null,
+        extended_list_price?: number | null,
+        extended_sale_price?: number | null,
+        comparison_price?: number | null,
+        extended_comparison_price?: number | null
+      }[] | null,
+      gift_certificates?: {
+        theme?: string | null,
+        amount?: number | null,
+        sender?: {
+          name?: string | null,
+          email?: string | null
+        } | null,
+        recipient?: {
+          name?: string | null,
+          email?: string | null
+        } | null,
+        id?: string | null,
+        name?: string | null,
+        taxable?: boolean | null,
+        message?: string | null
+      }[] | null,
+      custom_items?: {
+        quantity?: number | null,
+        id?: string | null,
+        extended_list_price?: number | null,
+        list_price?: number | null,
+        sku?: string | null,
+        name?: string | null,
+        image_url?: string | null
+      }[] | null
+    } | null,
+    created_time?: string | null,
+    updated_time?: string | null
+  } | null,
+  billing_address?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company?: string | null,
+    address1?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    state_or_province?: string | null,
+    state_or_province_code?: string | null,
+    country_code?: string | null,
+    postal_code?: string | null,
+    phone?: string | null,
+    custom_fields?: {
+      field_id?: string | null,
+      field_value?: string | null
+    }[] | null,
+    id?: string | null
+  } | null,
+  consignments?: {
+    id?: string | null,
+    shippingAddress?: {
+    } | null,
+    address?: {
+      first_name?: string | null,
+      last_name?: string | null,
+      email?: string | null,
+      company?: string | null,
+      address1?: string | null,
+      address2?: string | null,
+      city?: string | null,
+      state_or_province?: string | null,
+      state_or_province_code?: string | null,
+      country_code?: string | null,
+      postal_code?: string | null,
+      phone?: string | null,
+      custom_fields?: {
+        field_id?: string | null,
+        field_value?: string | null
+      }[] | null,
+      id?: string | null
+    } | null,
+    available_shipping_options?: {
+      description?: string | null,
+      id?: string | null,
+      type?: string | null,
+      image_url?: string | null,
+      cost?: number | null,
+      transit_time?: string | null,
+      additional_description?: string | null
+    }[] | null,
+    selected_shipping_option?: {
+      description?: string | null,
+      id?: string | null,
+      type?: string | null,
+      image_url?: string | null,
+      cost?: number | null,
+      transit_time?: string | null,
+      additional_description?: string | null
+    } | null,
+    coupon_discounts?: {
+      code?: string | null,
+      amount?: number | null
+    }[] | null,
+    discounts?: {
+      id?: number | null
+    }[] | null,
+    shipping_cost_inc_tax?: number | null,
+    shipping_cost_ex_tax?: number | null,
+    handling_cost_inc_tax?: number | null,
+    handling_cost_ex_tax?: number | null,
+    line_item_ids?: string[] | null,
+    selected_pickup_option?: {
+      pickup_method_id?: number | null
+    } | null
+  }[] | null,
+  taxes?: {
+    name?: string | null,
+    amount?: number | null
+  }[] | null,
+  coupons?: {
+    code?: string | null,
+    id?: number | null,
+    coupon_type?: string | null,
+    display_name?: string | null,
+    discounted_amount?: number | null
+  }[] | null,
+  fees?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    display_name?: string | null,
+    cost_inc_tax?: number | null,
+    cost_ex_tax?: number | null,
+    source?: string | null,
+    tax_class_id?: number | null | null
+  }[] | null,
+  order_id?: string | null | null,
+  shipping_cost_total_inc_tax?: number | null,
+  shipping_cost_total_ex_tax?: number | null,
+  handling_cost_total_inc_tax?: number | null,
+  handling_cost_total_ex_tax?: number | null,
+  tax_total?: number | null,
+  subtotal_inc_tax?: number | null,
+  subtotal_ex_tax?: number | null,
+  grand_total?: number | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  customer_message?: string | null,
+  promotions?: {
+    banners?: {
+      id?: string | null,
+      type?: string | null,
+      page?: string[] | null,
+      text?: string | null
+    }[] | null
+  }[] | null,
+  version?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addFees
+
+`checkouts.addFees`
+
+Add Order Level Fees to Checkout. BigCommerce POST /v3/checkouts/&#123;checkoutId&#125;/fees.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.checkouts.addFees({
+	checkoutId: '303987c5-beb7-5300-8b89-9dc4ac120cec',
+	fees: [{
+		type: 'custom_fee',
+		name: 'Northwind Canvas Tote',
+		display_name: 'Northwind Storefront',
+		cost: 1,
+		source: 'storefront',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkoutId` | `string` | Yes | ID of the checkout; the same as the cart ID. |
+| `fees` | `object[]` | Yes | The fees to be added to a checkout. |
+
+<AccordionGroup>
+<Accordion title="fees full type">
+
+```text
+{
+  type: custom_fee,
+  name: string,
+  display_name: string,
+  cost: number,
+  source: string,
+  tax_class_id?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  cart?: {
+    id?: string | null,
+    customer_id?: number | null,
+    email?: string | null,
+    currency?: {
+      code?: string | null
+    } | null,
+    tax_included?: boolean | null,
+    base_amount?: number | null,
+    channel_id?: number | null,
+    discount_amount?: number | null,
+    cart_amount_inc_tax?: number | null,
+    cart_amount_ex_tax?: number | null,
+    coupons?: {
+      code?: string | null,
+      id?: number | null,
+      coupon_type?: string | null,
+      discounted_amount?: number | null,
+      display_name?: string | null
+    }[] | null,
+    discounts?: {
+      id?: string | null,
+      discounted_amount?: number | null
+    }[] | null,
+    line_items?: {
+      physical_items?: {
+        quantity?: number | null,
+        id?: string | null,
+        variant_id?: number | null,
+        product_id?: number | null,
+        sku?: string | null,
+        name?: string | null,
+        url?: string | null,
+        is_taxable?: boolean | null,
+        image_url?: string | null,
+        discounts?: {
+          id?: string | number | null,
+          discounted_amount?: number | null
+        }[] | null,
+        discount_amount?: number | null,
+        coupon_amount?: number | null,
+        original_price?: number | null,
+        list_price?: number | null,
+        sale_price?: number | null,
+        extended_list_price?: number | null,
+        extended_sale_price?: number | null,
+        comparison_price?: number | null,
+        extended_comparison_price?: number | null,
+        is_require_shipping?: boolean | null,
+        is_mutable?: boolean | null,
+        added_by_promotion?: boolean | null,
+        parent_id?: number | null | null,
+        gift_wrapping?: {
+          name?: string | null,
+          message?: string | null,
+          amount?: number | null,
+          amount_as_integer?: number | null
+        } | null | null,
+        stock_position?: {
+          quantity_on_hand?: number | null,
+          quantity_backordered?: number | null,
+          quantity_out_of_stock?: number | null,
+          backorder_message?: string | null | null
+        } | null
+      }[] | null,
+      digital_items?: {
+        quantity?: number | null,
+        id?: string | null,
+        variant_id?: number | null,
+        parent_id?: number | null | null,
+        product_id?: number | null,
+        sku?: string | null,
+        name?: string | null,
+        url?: string | null,
+        is_mutable?: boolean | null,
+        is_require_shipping?: boolean | null,
+        added_by_promotion?: boolean | null,
+        is_taxable?: boolean | null,
+        image_url?: string | null,
+        discounts?: {
+          id?: string | null,
+          discounted_amount?: number | null
+        }[] | null,
+        discount_amount?: number | null,
+        coupon_amount?: number | null,
+        original_price?: number | null,
+        list_price?: number | null,
+        sale_price?: number | null,
+        extended_list_price?: number | null,
+        extended_sale_price?: number | null,
+        comparison_price?: number | null,
+        extended_comparison_price?: number | null
+      }[] | null,
+      gift_certificates?: {
+        theme?: string | null,
+        amount?: number | null,
+        sender?: {
+          name?: string | null,
+          email?: string | null
+        } | null,
+        recipient?: {
+          name?: string | null,
+          email?: string | null
+        } | null,
+        id?: string | null,
+        name?: string | null,
+        taxable?: boolean | null,
+        message?: string | null
+      }[] | null,
+      custom_items?: {
+        quantity?: number | null,
+        id?: string | null,
+        extended_list_price?: number | null,
+        list_price?: number | null,
+        sku?: string | null,
+        name?: string | null,
+        image_url?: string | null
+      }[] | null
+    } | null,
+    created_time?: string | null,
+    updated_time?: string | null
+  } | null,
+  billing_address?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company?: string | null,
+    address1?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    state_or_province?: string | null,
+    state_or_province_code?: string | null,
+    country_code?: string | null,
+    postal_code?: string | null,
+    phone?: string | null,
+    custom_fields?: {
+      field_id?: string | null,
+      field_value?: string | null
+    }[] | null,
+    id?: string | null
+  } | null,
+  consignments?: {
+    id?: string | null,
+    shippingAddress?: {
+    } | null,
+    address?: {
+      first_name?: string | null,
+      last_name?: string | null,
+      email?: string | null,
+      company?: string | null,
+      address1?: string | null,
+      address2?: string | null,
+      city?: string | null,
+      state_or_province?: string | null,
+      state_or_province_code?: string | null,
+      country_code?: string | null,
+      postal_code?: string | null,
+      phone?: string | null,
+      custom_fields?: {
+        field_id?: string | null,
+        field_value?: string | null
+      }[] | null,
+      id?: string | null
+    } | null,
+    available_shipping_options?: {
+      description?: string | null,
+      id?: string | null,
+      type?: string | null,
+      image_url?: string | null,
+      cost?: number | null,
+      transit_time?: string | null,
+      additional_description?: string | null
+    }[] | null,
+    selected_shipping_option?: {
+      description?: string | null,
+      id?: string | null,
+      type?: string | null,
+      image_url?: string | null,
+      cost?: number | null,
+      transit_time?: string | null,
+      additional_description?: string | null
+    } | null,
+    coupon_discounts?: {
+      code?: string | null,
+      amount?: number | null
+    }[] | null,
+    discounts?: {
+      id?: number | null
+    }[] | null,
+    shipping_cost_inc_tax?: number | null,
+    shipping_cost_ex_tax?: number | null,
+    handling_cost_inc_tax?: number | null,
+    handling_cost_ex_tax?: number | null,
+    line_item_ids?: string[] | null,
+    selected_pickup_option?: {
+      pickup_method_id?: number | null
+    } | null
+  }[] | null,
+  taxes?: {
+    name?: string | null,
+    amount?: number | null
+  }[] | null,
+  coupons?: {
+    code?: string | null,
+    id?: number | null,
+    coupon_type?: string | null,
+    display_name?: string | null,
+    discounted_amount?: number | null
+  }[] | null,
+  fees?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    display_name?: string | null,
+    cost_inc_tax?: number | null,
+    cost_ex_tax?: number | null,
+    source?: string | null,
+    tax_class_id?: number | null | null
+  }[] | null,
+  order_id?: string | null | null,
+  shipping_cost_total_inc_tax?: number | null,
+  shipping_cost_total_ex_tax?: number | null,
+  handling_cost_total_inc_tax?: number | null,
+  handling_cost_total_ex_tax?: number | null,
+  tax_total?: number | null,
+  subtotal_inc_tax?: number | null,
+  subtotal_ex_tax?: number | null,
+  grand_total?: number | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  customer_message?: string | null,
+  promotions?: {
+    banners?: {
+      id?: string | null,
+      type?: string | null,
+      page?: string[] | null,
+      text?: string | null
+    }[] | null
+  }[] | null,
+  version?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createOrder
+
+`checkouts.createOrder`
+
+Create Order. BigCommerce POST /v3/checkouts/&#123;checkoutId&#125;/orders.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.checkouts.createOrder({ checkoutId: '303987c5-beb7-5300-8b89-9dc4ac120cec' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkoutId` | `string` | Yes | ID of the checkout; the same as the cart ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createToken
+
+`checkouts.createToken`
+
+Create Checkout Token. BigCommerce POST /v3/checkouts/&#123;checkoutId&#125;/token.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.checkouts.createToken({ checkoutId: '303987c5-beb7-5300-8b89-9dc4ac120cec' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkoutId` | `string` | Yes | ID of the checkout; the same as the cart ID. |
+| `maxUses` | `number` | No | — |
+| `ttl` | `number` | No | Time-to-live (TTL) is the number of seconds the token is set to exist before being discarded. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkoutToken` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteConsignment
+
+`checkouts.deleteConsignment`
+
+Delete Checkout Consignment. BigCommerce DELETE /v3/checkouts/&#123;checkoutId&#125;/consignments/&#123;consignmentId&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.checkouts.deleteConsignment({ checkoutId: '303987c5-beb7-5300-8b89-9dc4ac120cec', consignmentId: '25c81747-f026-5bce-96dd-7781a8f6736a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkoutId` | `string` | Yes | ID of the checkout; the same as the cart ID. |
+| `consignmentId` | `string` | Yes | The ID of the consignment. |
+| `version` | `number` | No | The cart version that you expect to apply the updates. If the provided version doesn't match the current cart version, you will receive a conflict error. This field is optional; if not provided, optimistic concurrency control will not apply. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  cart?: {
+    id?: string | null,
+    customer_id?: number | null,
+    email?: string | null,
+    currency?: {
+      code?: string | null
+    } | null,
+    tax_included?: boolean | null,
+    base_amount?: number | null,
+    channel_id?: number | null,
+    discount_amount?: number | null,
+    cart_amount_inc_tax?: number | null,
+    cart_amount_ex_tax?: number | null,
+    coupons?: {
+      code?: string | null,
+      id?: number | null,
+      coupon_type?: string | null,
+      discounted_amount?: number | null,
+      display_name?: string | null
+    }[] | null,
+    discounts?: {
+      id?: string | null,
+      discounted_amount?: number | null
+    }[] | null,
+    line_items?: {
+      physical_items?: {
+        quantity?: number | null,
+        id?: string | null,
+        variant_id?: number | null,
+        product_id?: number | null,
+        sku?: string | null,
+        name?: string | null,
+        url?: string | null,
+        is_taxable?: boolean | null,
+        image_url?: string | null,
+        discounts?: {
+          id?: string | number | null,
+          discounted_amount?: number | null
+        }[] | null,
+        discount_amount?: number | null,
+        coupon_amount?: number | null,
+        original_price?: number | null,
+        list_price?: number | null,
+        sale_price?: number | null,
+        extended_list_price?: number | null,
+        extended_sale_price?: number | null,
+        comparison_price?: number | null,
+        extended_comparison_price?: number | null,
+        is_require_shipping?: boolean | null,
+        is_mutable?: boolean | null,
+        added_by_promotion?: boolean | null,
+        parent_id?: number | null | null,
+        gift_wrapping?: {
+          name?: string | null,
+          message?: string | null,
+          amount?: number | null,
+          amount_as_integer?: number | null
+        } | null | null,
+        stock_position?: {
+          quantity_on_hand?: number | null,
+          quantity_backordered?: number | null,
+          quantity_out_of_stock?: number | null,
+          backorder_message?: string | null | null
+        } | null
+      }[] | null,
+      digital_items?: {
+        quantity?: number | null,
+        id?: string | null,
+        variant_id?: number | null,
+        parent_id?: number | null | null,
+        product_id?: number | null,
+        sku?: string | null,
+        name?: string | null,
+        url?: string | null,
+        is_mutable?: boolean | null,
+        is_require_shipping?: boolean | null,
+        added_by_promotion?: boolean | null,
+        is_taxable?: boolean | null,
+        image_url?: string | null,
+        discounts?: {
+          id?: string | null,
+          discounted_amount?: number | null
+        }[] | null,
+        discount_amount?: number | null,
+        coupon_amount?: number | null,
+        original_price?: number | null,
+        list_price?: number | null,
+        sale_price?: number | null,
+        extended_list_price?: number | null,
+        extended_sale_price?: number | null,
+        comparison_price?: number | null,
+        extended_comparison_price?: number | null
+      }[] | null,
+      gift_certificates?: {
+        theme?: string | null,
+        amount?: number | null,
+        sender?: {
+          name?: string | null,
+          email?: string | null
+        } | null,
+        recipient?: {
+          name?: string | null,
+          email?: string | null
+        } | null,
+        id?: string | null,
+        name?: string | null,
+        taxable?: boolean | null,
+        message?: string | null
+      }[] | null,
+      custom_items?: {
+        quantity?: number | null,
+        id?: string | null,
+        extended_list_price?: number | null,
+        list_price?: number | null,
+        sku?: string | null,
+        name?: string | null,
+        image_url?: string | null
+      }[] | null
+    } | null,
+    created_time?: string | null,
+    updated_time?: string | null
+  } | null,
+  billing_address?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company?: string | null,
+    address1?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    state_or_province?: string | null,
+    state_or_province_code?: string | null,
+    country_code?: string | null,
+    postal_code?: string | null,
+    phone?: string | null,
+    custom_fields?: {
+      field_id?: string | null,
+      field_value?: string | null
+    }[] | null,
+    id?: string | null
+  } | null,
+  consignments?: {
+    id?: string | null,
+    shippingAddress?: {
+    } | null,
+    address?: {
+      first_name?: string | null,
+      last_name?: string | null,
+      email?: string | null,
+      company?: string | null,
+      address1?: string | null,
+      address2?: string | null,
+      city?: string | null,
+      state_or_province?: string | null,
+      state_or_province_code?: string | null,
+      country_code?: string | null,
+      postal_code?: string | null,
+      phone?: string | null,
+      custom_fields?: {
+        field_id?: string | null,
+        field_value?: string | null
+      }[] | null,
+      id?: string | null
+    } | null,
+    available_shipping_options?: {
+      description?: string | null,
+      id?: string | null,
+      type?: string | null,
+      image_url?: string | null,
+      cost?: number | null,
+      transit_time?: string | null,
+      additional_description?: string | null
+    }[] | null,
+    selected_shipping_option?: {
+      description?: string | null,
+      id?: string | null,
+      type?: string | null,
+      image_url?: string | null,
+      cost?: number | null,
+      transit_time?: string | null,
+      additional_description?: string | null
+    } | null,
+    coupon_discounts?: {
+      code?: string | null,
+      amount?: number | null
+    }[] | null,
+    discounts?: {
+      id?: number | null
+    }[] | null,
+    shipping_cost_inc_tax?: number | null,
+    shipping_cost_ex_tax?: number | null,
+    handling_cost_inc_tax?: number | null,
+    handling_cost_ex_tax?: number | null,
+    line_item_ids?: string[] | null,
+    selected_pickup_option?: {
+      pickup_method_id?: number | null
+    } | null
+  }[] | null,
+  taxes?: {
+    name?: string | null,
+    amount?: number | null
+  }[] | null,
+  coupons?: {
+    code?: string | null,
+    id?: number | null,
+    coupon_type?: string | null,
+    display_name?: string | null,
+    discounted_amount?: number | null
+  }[] | null,
+  fees?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    display_name?: string | null,
+    cost_inc_tax?: number | null,
+    cost_ex_tax?: number | null,
+    source?: string | null,
+    tax_class_id?: number | null | null
+  }[] | null,
+  order_id?: string | null | null,
+  shipping_cost_total_inc_tax?: number | null,
+  shipping_cost_total_ex_tax?: number | null,
+  handling_cost_total_inc_tax?: number | null,
+  handling_cost_total_ex_tax?: number | null,
+  tax_total?: number | null,
+  subtotal_inc_tax?: number | null,
+  subtotal_ex_tax?: number | null,
+  grand_total?: number | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  customer_message?: string | null,
+  promotions?: {
+    banners?: {
+      id?: string | null,
+      type?: string | null,
+      page?: string[] | null,
+      text?: string | null
+    }[] | null
+  }[] | null,
+  version?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteCoupon
+
+`checkouts.deleteCoupon`
+
+Delete Checkout Coupon. BigCommerce DELETE /v3/checkouts/&#123;checkoutId&#125;/coupons/&#123;couponCode&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.checkouts.deleteCoupon({ checkoutId: '303987c5-beb7-5300-8b89-9dc4ac120cec', couponCode: 'SPRING15' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkoutId` | `string` | Yes | ID of the checkout; the same as the cart ID. |
+| `couponCode` | `string` | Yes | The actual coupon code value, not the coupon ID. |
+| `version` | `number` | No | The cart version that you expect to apply the updates. If the provided version doesn't match the current cart version, you will receive a conflict error. This field is optional; if not provided, optimistic concurrency control will not apply. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  cart?: {
+    id?: string | null,
+    customer_id?: number | null,
+    email?: string | null,
+    currency?: {
+      code?: string | null
+    } | null,
+    tax_included?: boolean | null,
+    base_amount?: number | null,
+    channel_id?: number | null,
+    discount_amount?: number | null,
+    cart_amount_inc_tax?: number | null,
+    cart_amount_ex_tax?: number | null,
+    coupons?: {
+      code?: string | null,
+      id?: number | null,
+      coupon_type?: string | null,
+      discounted_amount?: number | null,
+      display_name?: string | null
+    }[] | null,
+    discounts?: {
+      id?: string | null,
+      discounted_amount?: number | null
+    }[] | null,
+    line_items?: {
+      physical_items?: {
+        quantity?: number | null,
+        id?: string | null,
+        variant_id?: number | null,
+        product_id?: number | null,
+        sku?: string | null,
+        name?: string | null,
+        url?: string | null,
+        is_taxable?: boolean | null,
+        image_url?: string | null,
+        discounts?: {
+          id?: string | number | null,
+          discounted_amount?: number | null
+        }[] | null,
+        discount_amount?: number | null,
+        coupon_amount?: number | null,
+        original_price?: number | null,
+        list_price?: number | null,
+        sale_price?: number | null,
+        extended_list_price?: number | null,
+        extended_sale_price?: number | null,
+        comparison_price?: number | null,
+        extended_comparison_price?: number | null,
+        is_require_shipping?: boolean | null,
+        is_mutable?: boolean | null,
+        added_by_promotion?: boolean | null,
+        parent_id?: number | null | null,
+        gift_wrapping?: {
+          name?: string | null,
+          message?: string | null,
+          amount?: number | null,
+          amount_as_integer?: number | null
+        } | null | null,
+        stock_position?: {
+          quantity_on_hand?: number | null,
+          quantity_backordered?: number | null,
+          quantity_out_of_stock?: number | null,
+          backorder_message?: string | null | null
+        } | null
+      }[] | null,
+      digital_items?: {
+        quantity?: number | null,
+        id?: string | null,
+        variant_id?: number | null,
+        parent_id?: number | null | null,
+        product_id?: number | null,
+        sku?: string | null,
+        name?: string | null,
+        url?: string | null,
+        is_mutable?: boolean | null,
+        is_require_shipping?: boolean | null,
+        added_by_promotion?: boolean | null,
+        is_taxable?: boolean | null,
+        image_url?: string | null,
+        discounts?: {
+          id?: string | null,
+          discounted_amount?: number | null
+        }[] | null,
+        discount_amount?: number | null,
+        coupon_amount?: number | null,
+        original_price?: number | null,
+        list_price?: number | null,
+        sale_price?: number | null,
+        extended_list_price?: number | null,
+        extended_sale_price?: number | null,
+        comparison_price?: number | null,
+        extended_comparison_price?: number | null
+      }[] | null,
+      gift_certificates?: {
+        theme?: string | null,
+        amount?: number | null,
+        sender?: {
+          name?: string | null,
+          email?: string | null
+        } | null,
+        recipient?: {
+          name?: string | null,
+          email?: string | null
+        } | null,
+        id?: string | null,
+        name?: string | null,
+        taxable?: boolean | null,
+        message?: string | null
+      }[] | null,
+      custom_items?: {
+        quantity?: number | null,
+        id?: string | null,
+        extended_list_price?: number | null,
+        list_price?: number | null,
+        sku?: string | null,
+        name?: string | null,
+        image_url?: string | null
+      }[] | null
+    } | null,
+    created_time?: string | null,
+    updated_time?: string | null
+  } | null,
+  billing_address?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company?: string | null,
+    address1?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    state_or_province?: string | null,
+    state_or_province_code?: string | null,
+    country_code?: string | null,
+    postal_code?: string | null,
+    phone?: string | null,
+    custom_fields?: {
+      field_id?: string | null,
+      field_value?: string | null
+    }[] | null,
+    id?: string | null
+  } | null,
+  consignments?: {
+    id?: string | null,
+    shippingAddress?: {
+    } | null,
+    address?: {
+      first_name?: string | null,
+      last_name?: string | null,
+      email?: string | null,
+      company?: string | null,
+      address1?: string | null,
+      address2?: string | null,
+      city?: string | null,
+      state_or_province?: string | null,
+      state_or_province_code?: string | null,
+      country_code?: string | null,
+      postal_code?: string | null,
+      phone?: string | null,
+      custom_fields?: {
+        field_id?: string | null,
+        field_value?: string | null
+      }[] | null,
+      id?: string | null
+    } | null,
+    available_shipping_options?: {
+      description?: string | null,
+      id?: string | null,
+      type?: string | null,
+      image_url?: string | null,
+      cost?: number | null,
+      transit_time?: string | null,
+      additional_description?: string | null
+    }[] | null,
+    selected_shipping_option?: {
+      description?: string | null,
+      id?: string | null,
+      type?: string | null,
+      image_url?: string | null,
+      cost?: number | null,
+      transit_time?: string | null,
+      additional_description?: string | null
+    } | null,
+    coupon_discounts?: {
+      code?: string | null,
+      amount?: number | null
+    }[] | null,
+    discounts?: {
+      id?: number | null
+    }[] | null,
+    shipping_cost_inc_tax?: number | null,
+    shipping_cost_ex_tax?: number | null,
+    handling_cost_inc_tax?: number | null,
+    handling_cost_ex_tax?: number | null,
+    line_item_ids?: string[] | null,
+    selected_pickup_option?: {
+      pickup_method_id?: number | null
+    } | null
+  }[] | null,
+  taxes?: {
+    name?: string | null,
+    amount?: number | null
+  }[] | null,
+  coupons?: {
+    code?: string | null,
+    id?: number | null,
+    coupon_type?: string | null,
+    display_name?: string | null,
+    discounted_amount?: number | null
+  }[] | null,
+  fees?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    display_name?: string | null,
+    cost_inc_tax?: number | null,
+    cost_ex_tax?: number | null,
+    source?: string | null,
+    tax_class_id?: number | null | null
+  }[] | null,
+  order_id?: string | null | null,
+  shipping_cost_total_inc_tax?: number | null,
+  shipping_cost_total_ex_tax?: number | null,
+  handling_cost_total_inc_tax?: number | null,
+  handling_cost_total_ex_tax?: number | null,
+  tax_total?: number | null,
+  subtotal_inc_tax?: number | null,
+  subtotal_ex_tax?: number | null,
+  grand_total?: number | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  customer_message?: string | null,
+  promotions?: {
+    banners?: {
+      id?: string | null,
+      type?: string | null,
+      page?: string[] | null,
+      text?: string | null
+    }[] | null
+  }[] | null,
+  version?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteManyFees
+
+`checkouts.deleteManyFees`
+
+Delete Order Level Fees from Checkout. BigCommerce DELETE /v3/checkouts/&#123;checkoutId&#125;/fees.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.checkouts.deleteManyFees({
+	checkoutId: '303987c5-beb7-5300-8b89-9dc4ac120cec',
+	ids: ['9775d028-ea70-5d14-b55d-ea0647270dff'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkoutId` | `string` | Yes | ID of the checkout; the same as the cart ID. |
+| `ids` | `string[]` | Yes | The IDs of the fees to be deleted from a checkout. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  cart?: {
+    id?: string | null,
+    customer_id?: number | null,
+    email?: string | null,
+    currency?: {
+      code?: string | null
+    } | null,
+    tax_included?: boolean | null,
+    base_amount?: number | null,
+    channel_id?: number | null,
+    discount_amount?: number | null,
+    cart_amount_inc_tax?: number | null,
+    cart_amount_ex_tax?: number | null,
+    coupons?: {
+      code?: string | null,
+      id?: number | null,
+      coupon_type?: string | null,
+      discounted_amount?: number | null,
+      display_name?: string | null
+    }[] | null,
+    discounts?: {
+      id?: string | null,
+      discounted_amount?: number | null
+    }[] | null,
+    line_items?: {
+      physical_items?: {
+        quantity?: number | null,
+        id?: string | null,
+        variant_id?: number | null,
+        product_id?: number | null,
+        sku?: string | null,
+        name?: string | null,
+        url?: string | null,
+        is_taxable?: boolean | null,
+        image_url?: string | null,
+        discounts?: {
+          id?: string | number | null,
+          discounted_amount?: number | null
+        }[] | null,
+        discount_amount?: number | null,
+        coupon_amount?: number | null,
+        original_price?: number | null,
+        list_price?: number | null,
+        sale_price?: number | null,
+        extended_list_price?: number | null,
+        extended_sale_price?: number | null,
+        comparison_price?: number | null,
+        extended_comparison_price?: number | null,
+        is_require_shipping?: boolean | null,
+        is_mutable?: boolean | null,
+        added_by_promotion?: boolean | null,
+        parent_id?: number | null | null,
+        gift_wrapping?: {
+          name?: string | null,
+          message?: string | null,
+          amount?: number | null,
+          amount_as_integer?: number | null
+        } | null | null,
+        stock_position?: {
+          quantity_on_hand?: number | null,
+          quantity_backordered?: number | null,
+          quantity_out_of_stock?: number | null,
+          backorder_message?: string | null | null
+        } | null
+      }[] | null,
+      digital_items?: {
+        quantity?: number | null,
+        id?: string | null,
+        variant_id?: number | null,
+        parent_id?: number | null | null,
+        product_id?: number | null,
+        sku?: string | null,
+        name?: string | null,
+        url?: string | null,
+        is_mutable?: boolean | null,
+        is_require_shipping?: boolean | null,
+        added_by_promotion?: boolean | null,
+        is_taxable?: boolean | null,
+        image_url?: string | null,
+        discounts?: {
+          id?: string | null,
+          discounted_amount?: number | null
+        }[] | null,
+        discount_amount?: number | null,
+        coupon_amount?: number | null,
+        original_price?: number | null,
+        list_price?: number | null,
+        sale_price?: number | null,
+        extended_list_price?: number | null,
+        extended_sale_price?: number | null,
+        comparison_price?: number | null,
+        extended_comparison_price?: number | null
+      }[] | null,
+      gift_certificates?: {
+        theme?: string | null,
+        amount?: number | null,
+        sender?: {
+          name?: string | null,
+          email?: string | null
+        } | null,
+        recipient?: {
+          name?: string | null,
+          email?: string | null
+        } | null,
+        id?: string | null,
+        name?: string | null,
+        taxable?: boolean | null,
+        message?: string | null
+      }[] | null,
+      custom_items?: {
+        quantity?: number | null,
+        id?: string | null,
+        extended_list_price?: number | null,
+        list_price?: number | null,
+        sku?: string | null,
+        name?: string | null,
+        image_url?: string | null
+      }[] | null
+    } | null,
+    created_time?: string | null,
+    updated_time?: string | null
+  } | null,
+  billing_address?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company?: string | null,
+    address1?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    state_or_province?: string | null,
+    state_or_province_code?: string | null,
+    country_code?: string | null,
+    postal_code?: string | null,
+    phone?: string | null,
+    custom_fields?: {
+      field_id?: string | null,
+      field_value?: string | null
+    }[] | null,
+    id?: string | null
+  } | null,
+  consignments?: {
+    id?: string | null,
+    shippingAddress?: {
+    } | null,
+    address?: {
+      first_name?: string | null,
+      last_name?: string | null,
+      email?: string | null,
+      company?: string | null,
+      address1?: string | null,
+      address2?: string | null,
+      city?: string | null,
+      state_or_province?: string | null,
+      state_or_province_code?: string | null,
+      country_code?: string | null,
+      postal_code?: string | null,
+      phone?: string | null,
+      custom_fields?: {
+        field_id?: string | null,
+        field_value?: string | null
+      }[] | null,
+      id?: string | null
+    } | null,
+    available_shipping_options?: {
+      description?: string | null,
+      id?: string | null,
+      type?: string | null,
+      image_url?: string | null,
+      cost?: number | null,
+      transit_time?: string | null,
+      additional_description?: string | null
+    }[] | null,
+    selected_shipping_option?: {
+      description?: string | null,
+      id?: string | null,
+      type?: string | null,
+      image_url?: string | null,
+      cost?: number | null,
+      transit_time?: string | null,
+      additional_description?: string | null
+    } | null,
+    coupon_discounts?: {
+      code?: string | null,
+      amount?: number | null
+    }[] | null,
+    discounts?: {
+      id?: number | null
+    }[] | null,
+    shipping_cost_inc_tax?: number | null,
+    shipping_cost_ex_tax?: number | null,
+    handling_cost_inc_tax?: number | null,
+    handling_cost_ex_tax?: number | null,
+    line_item_ids?: string[] | null,
+    selected_pickup_option?: {
+      pickup_method_id?: number | null
+    } | null
+  }[] | null,
+  taxes?: {
+    name?: string | null,
+    amount?: number | null
+  }[] | null,
+  coupons?: {
+    code?: string | null,
+    id?: number | null,
+    coupon_type?: string | null,
+    display_name?: string | null,
+    discounted_amount?: number | null
+  }[] | null,
+  fees?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    display_name?: string | null,
+    cost_inc_tax?: number | null,
+    cost_ex_tax?: number | null,
+    source?: string | null,
+    tax_class_id?: number | null | null
+  }[] | null,
+  order_id?: string | null | null,
+  shipping_cost_total_inc_tax?: number | null,
+  shipping_cost_total_ex_tax?: number | null,
+  handling_cost_total_inc_tax?: number | null,
+  handling_cost_total_ex_tax?: number | null,
+  tax_total?: number | null,
+  subtotal_inc_tax?: number | null,
+  subtotal_ex_tax?: number | null,
+  grand_total?: number | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  customer_message?: string | null,
+  promotions?: {
+    banners?: {
+      id?: string | null,
+      type?: string | null,
+      page?: string[] | null,
+      text?: string | null
+    }[] | null
+  }[] | null,
+  version?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`checkouts.get`
+
+Get Checkout. BigCommerce GET /v3/checkouts/&#123;checkoutId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.checkouts.get({ checkoutId: '303987c5-beb7-5300-8b89-9dc4ac120cec' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkoutId` | `string` | Yes | ID of the checkout; the same as the cart ID. |
+| `include` | `(cart.line_items.physical_items.options \| cart.line_items.digital_items.options \| cart.line_items.physical_items.stock_position \| cart.line_items.digital_items.stock_position \| consignments.available_shipping_options \| promotions.banners)[]` | No | Comma-separated list of sub-resources to add to the response. The default response omits all of them. * `cart.line_items.physical_items.options` - product options on physical line items * `cart.line_items.digital_items.options` - product options on digital line items * `cart.line_items.physical_items.stock_position` - backorder and stock availability for physical items * `cart.line_items.digital_items.stock_position` - backorder and stock availability for digital items (backorder values are always zero because digital products cannot be backordered) * `consignments.available_shipping_options` - shipping options available to each consignment * `promotions.banners` - eligible promotion banners Example: `include=consignments.available_shipping_options,promotions.banners` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  cart?: {
+    id?: string | null,
+    customer_id?: number | null,
+    email?: string | null,
+    currency?: {
+      code?: string | null
+    } | null,
+    tax_included?: boolean | null,
+    base_amount?: number | null,
+    channel_id?: number | null,
+    discount_amount?: number | null,
+    cart_amount_inc_tax?: number | null,
+    cart_amount_ex_tax?: number | null,
+    coupons?: {
+      code?: string | null,
+      id?: number | null,
+      coupon_type?: string | null,
+      discounted_amount?: number | null,
+      display_name?: string | null
+    }[] | null,
+    discounts?: {
+      id?: string | null,
+      discounted_amount?: number | null
+    }[] | null,
+    line_items?: {
+      physical_items?: {
+        quantity?: number | null,
+        id?: string | null,
+        variant_id?: number | null,
+        product_id?: number | null,
+        sku?: string | null,
+        name?: string | null,
+        url?: string | null,
+        is_taxable?: boolean | null,
+        image_url?: string | null,
+        discounts?: {
+          id?: string | number | null,
+          discounted_amount?: number | null
+        }[] | null,
+        discount_amount?: number | null,
+        coupon_amount?: number | null,
+        original_price?: number | null,
+        list_price?: number | null,
+        sale_price?: number | null,
+        extended_list_price?: number | null,
+        extended_sale_price?: number | null,
+        comparison_price?: number | null,
+        extended_comparison_price?: number | null,
+        is_require_shipping?: boolean | null,
+        is_mutable?: boolean | null,
+        added_by_promotion?: boolean | null,
+        parent_id?: number | null | null,
+        gift_wrapping?: {
+          name?: string | null,
+          message?: string | null,
+          amount?: number | null,
+          amount_as_integer?: number | null
+        } | null | null,
+        stock_position?: {
+          quantity_on_hand?: number | null,
+          quantity_backordered?: number | null,
+          quantity_out_of_stock?: number | null,
+          backorder_message?: string | null | null
+        } | null
+      }[] | null,
+      digital_items?: {
+        quantity?: number | null,
+        id?: string | null,
+        variant_id?: number | null,
+        parent_id?: number | null | null,
+        product_id?: number | null,
+        sku?: string | null,
+        name?: string | null,
+        url?: string | null,
+        is_mutable?: boolean | null,
+        is_require_shipping?: boolean | null,
+        added_by_promotion?: boolean | null,
+        is_taxable?: boolean | null,
+        image_url?: string | null,
+        discounts?: {
+          id?: string | null,
+          discounted_amount?: number | null
+        }[] | null,
+        discount_amount?: number | null,
+        coupon_amount?: number | null,
+        original_price?: number | null,
+        list_price?: number | null,
+        sale_price?: number | null,
+        extended_list_price?: number | null,
+        extended_sale_price?: number | null,
+        comparison_price?: number | null,
+        extended_comparison_price?: number | null
+      }[] | null,
+      gift_certificates?: {
+        theme?: string | null,
+        amount?: number | null,
+        sender?: {
+          name?: string | null,
+          email?: string | null
+        } | null,
+        recipient?: {
+          name?: string | null,
+          email?: string | null
+        } | null,
+        id?: string | null,
+        name?: string | null,
+        taxable?: boolean | null,
+        message?: string | null
+      }[] | null,
+      custom_items?: {
+        quantity?: number | null,
+        id?: string | null,
+        extended_list_price?: number | null,
+        list_price?: number | null,
+        sku?: string | null,
+        name?: string | null,
+        image_url?: string | null
+      }[] | null
+    } | null,
+    created_time?: string | null,
+    updated_time?: string | null
+  } | null,
+  billing_address?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company?: string | null,
+    address1?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    state_or_province?: string | null,
+    state_or_province_code?: string | null,
+    country_code?: string | null,
+    postal_code?: string | null,
+    phone?: string | null,
+    custom_fields?: {
+      field_id?: string | null,
+      field_value?: string | null
+    }[] | null,
+    id?: string | null
+  } | null,
+  consignments?: {
+    id?: string | null,
+    shippingAddress?: {
+    } | null,
+    address?: {
+      first_name?: string | null,
+      last_name?: string | null,
+      email?: string | null,
+      company?: string | null,
+      address1?: string | null,
+      address2?: string | null,
+      city?: string | null,
+      state_or_province?: string | null,
+      state_or_province_code?: string | null,
+      country_code?: string | null,
+      postal_code?: string | null,
+      phone?: string | null,
+      custom_fields?: {
+        field_id?: string | null,
+        field_value?: string | null
+      }[] | null,
+      id?: string | null
+    } | null,
+    available_shipping_options?: {
+      description?: string | null,
+      id?: string | null,
+      type?: string | null,
+      image_url?: string | null,
+      cost?: number | null,
+      transit_time?: string | null,
+      additional_description?: string | null
+    }[] | null,
+    selected_shipping_option?: {
+      description?: string | null,
+      id?: string | null,
+      type?: string | null,
+      image_url?: string | null,
+      cost?: number | null,
+      transit_time?: string | null,
+      additional_description?: string | null
+    } | null,
+    coupon_discounts?: {
+      code?: string | null,
+      amount?: number | null
+    }[] | null,
+    discounts?: {
+      id?: number | null
+    }[] | null,
+    shipping_cost_inc_tax?: number | null,
+    shipping_cost_ex_tax?: number | null,
+    handling_cost_inc_tax?: number | null,
+    handling_cost_ex_tax?: number | null,
+    line_item_ids?: string[] | null,
+    selected_pickup_option?: {
+      pickup_method_id?: number | null
+    } | null
+  }[] | null,
+  taxes?: {
+    name?: string | null,
+    amount?: number | null
+  }[] | null,
+  coupons?: {
+    code?: string | null,
+    id?: number | null,
+    coupon_type?: string | null,
+    display_name?: string | null,
+    discounted_amount?: number | null
+  }[] | null,
+  fees?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    display_name?: string | null,
+    cost_inc_tax?: number | null,
+    cost_ex_tax?: number | null,
+    source?: string | null,
+    tax_class_id?: number | null | null
+  }[] | null,
+  order_id?: string | null | null,
+  shipping_cost_total_inc_tax?: number | null,
+  shipping_cost_total_ex_tax?: number | null,
+  handling_cost_total_inc_tax?: number | null,
+  handling_cost_total_ex_tax?: number | null,
+  tax_total?: number | null,
+  subtotal_inc_tax?: number | null,
+  subtotal_ex_tax?: number | null,
+  grand_total?: number | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  customer_message?: string | null,
+  promotions?: {
+    banners?: {
+      id?: string | null,
+      type?: string | null,
+      page?: string[] | null,
+      text?: string | null
+    }[] | null
+  }[] | null,
+  version?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getChannelSettings
+
+`checkouts.getChannelSettings`
+
+Get Channel-Specific Checkout Settings. BigCommerce GET /v3/checkouts/settings/channels/&#123;channelId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.checkouts.getChannelSettings({ channelId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channelId` | `number` | Yes | The ID of the channel. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Checkout settings that override the store-level settings for one channel. Every field is nullable. A `null` value means the channel has no override and uses the store-level value. Channel settings do not include `checkout_style_override`, `checkout_style_override_sri_hash`, or `enhanced_checkout_experience`. |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  checkout_type?: string | null | null,
+  guest_checkout_type?: string | null | null,
+  guest_checkout_for_existing_accounts?: string | null | null,
+  custom_checkout_script_url?: string | null | null,
+  policy_consent?: string | null | null,
+  order_confirmation_contact_email?: string | null | null,
+  order_confirmation_use_custom_checkout_script?: boolean | null | null,
+  custom_order_confirmation_script_url?: string | null | null,
+  is_order_terms_and_conditions_enabled?: boolean | null | null,
+  order_terms_and_conditions_type?: string | null | null,
+  order_terms_and_conditions_link?: string | null | null,
+  order_terms_and_conditions_textarea?: string | null | null,
+  custom_checkout_supports_uco_settings?: boolean | null | null,
+  custom_checkout_supports_data_hydration?: boolean | null | null,
+  should_redirect_to_storefront_for_auth?: boolean | null | null,
+  support_b2b_settings?: boolean | null | null,
+  custom_checkout_sri_hash?: string | null | null,
+  custom_order_confirmation_sri_hash?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSettings
+
+`checkouts.getSettings`
+
+Get Checkout Settings. BigCommerce GET /v3/checkouts/settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.checkouts.getSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The store-level checkout settings. |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  checkout_type?: string | null,
+  guest_checkout_type?: string | null,
+  guest_checkout_for_existing_accounts?: string | null,
+  custom_checkout_script_url?: string | null,
+  policy_consent?: string | null,
+  order_confirmation_contact_email?: string | null,
+  order_confirmation_use_custom_checkout_script?: boolean | null,
+  custom_order_confirmation_script_url?: string | null,
+  is_order_terms_and_conditions_enabled?: boolean | null,
+  order_terms_and_conditions_type?: string | null,
+  order_terms_and_conditions_link?: string | null,
+  order_terms_and_conditions_textarea?: string | null,
+  custom_checkout_supports_uco_settings?: boolean | null | null,
+  custom_checkout_supports_data_hydration?: boolean | null,
+  should_redirect_to_storefront_for_auth?: boolean | null,
+  support_b2b_settings?: boolean | null,
+  custom_checkout_sri_hash?: string | null,
+  custom_order_confirmation_sri_hash?: string | null,
+  checkout_style_override?: string | null | null,
+  checkout_style_override_sri_hash?: string | null,
+  enhanced_checkout_experience?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`checkouts.update`
+
+Update Customer Messages. BigCommerce PUT /v3/checkouts/&#123;checkoutId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.checkouts.update({ checkoutId: '303987c5-beb7-5300-8b89-9dc4ac120cec', customer_message: 'Thanks for your order.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkoutId` | `string` | Yes | ID of the checkout; the same as the cart ID. |
+| `customer_message` | `string` | Yes | — |
+| `version` | `number` | No | The cart version that you expect to apply the updates. If the provided version doesn't match the current cart version, you will receive a conflict error. This field is optional; if not provided, optimistic concurrency control will not apply. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  cart?: {
+    id?: string | null,
+    customer_id?: number | null,
+    email?: string | null,
+    currency?: {
+      code?: string | null
+    } | null,
+    tax_included?: boolean | null,
+    base_amount?: number | null,
+    channel_id?: number | null,
+    discount_amount?: number | null,
+    cart_amount_inc_tax?: number | null,
+    cart_amount_ex_tax?: number | null,
+    coupons?: {
+      code?: string | null,
+      id?: number | null,
+      coupon_type?: string | null,
+      discounted_amount?: number | null,
+      display_name?: string | null
+    }[] | null,
+    discounts?: {
+      id?: string | null,
+      discounted_amount?: number | null
+    }[] | null,
+    line_items?: {
+      physical_items?: {
+        quantity?: number | null,
+        id?: string | null,
+        variant_id?: number | null,
+        product_id?: number | null,
+        sku?: string | null,
+        name?: string | null,
+        url?: string | null,
+        is_taxable?: boolean | null,
+        image_url?: string | null,
+        discounts?: {
+          id?: string | number | null,
+          discounted_amount?: number | null
+        }[] | null,
+        discount_amount?: number | null,
+        coupon_amount?: number | null,
+        original_price?: number | null,
+        list_price?: number | null,
+        sale_price?: number | null,
+        extended_list_price?: number | null,
+        extended_sale_price?: number | null,
+        comparison_price?: number | null,
+        extended_comparison_price?: number | null,
+        is_require_shipping?: boolean | null,
+        is_mutable?: boolean | null,
+        added_by_promotion?: boolean | null,
+        parent_id?: number | null | null,
+        gift_wrapping?: {
+          name?: string | null,
+          message?: string | null,
+          amount?: number | null,
+          amount_as_integer?: number | null
+        } | null | null,
+        stock_position?: {
+          quantity_on_hand?: number | null,
+          quantity_backordered?: number | null,
+          quantity_out_of_stock?: number | null,
+          backorder_message?: string | null | null
+        } | null
+      }[] | null,
+      digital_items?: {
+        quantity?: number | null,
+        id?: string | null,
+        variant_id?: number | null,
+        parent_id?: number | null | null,
+        product_id?: number | null,
+        sku?: string | null,
+        name?: string | null,
+        url?: string | null,
+        is_mutable?: boolean | null,
+        is_require_shipping?: boolean | null,
+        added_by_promotion?: boolean | null,
+        is_taxable?: boolean | null,
+        image_url?: string | null,
+        discounts?: {
+          id?: string | null,
+          discounted_amount?: number | null
+        }[] | null,
+        discount_amount?: number | null,
+        coupon_amount?: number | null,
+        original_price?: number | null,
+        list_price?: number | null,
+        sale_price?: number | null,
+        extended_list_price?: number | null,
+        extended_sale_price?: number | null,
+        comparison_price?: number | null,
+        extended_comparison_price?: number | null
+      }[] | null,
+      gift_certificates?: {
+        theme?: string | null,
+        amount?: number | null,
+        sender?: {
+          name?: string | null,
+          email?: string | null
+        } | null,
+        recipient?: {
+          name?: string | null,
+          email?: string | null
+        } | null,
+        id?: string | null,
+        name?: string | null,
+        taxable?: boolean | null,
+        message?: string | null
+      }[] | null,
+      custom_items?: {
+        quantity?: number | null,
+        id?: string | null,
+        extended_list_price?: number | null,
+        list_price?: number | null,
+        sku?: string | null,
+        name?: string | null,
+        image_url?: string | null
+      }[] | null
+    } | null,
+    created_time?: string | null,
+    updated_time?: string | null
+  } | null,
+  billing_address?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company?: string | null,
+    address1?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    state_or_province?: string | null,
+    state_or_province_code?: string | null,
+    country_code?: string | null,
+    postal_code?: string | null,
+    phone?: string | null,
+    custom_fields?: {
+      field_id?: string | null,
+      field_value?: string | null
+    }[] | null,
+    id?: string | null
+  } | null,
+  consignments?: {
+    id?: string | null,
+    shippingAddress?: {
+    } | null,
+    address?: {
+      first_name?: string | null,
+      last_name?: string | null,
+      email?: string | null,
+      company?: string | null,
+      address1?: string | null,
+      address2?: string | null,
+      city?: string | null,
+      state_or_province?: string | null,
+      state_or_province_code?: string | null,
+      country_code?: string | null,
+      postal_code?: string | null,
+      phone?: string | null,
+      custom_fields?: {
+        field_id?: string | null,
+        field_value?: string | null
+      }[] | null,
+      id?: string | null
+    } | null,
+    available_shipping_options?: {
+      description?: string | null,
+      id?: string | null,
+      type?: string | null,
+      image_url?: string | null,
+      cost?: number | null,
+      transit_time?: string | null,
+      additional_description?: string | null
+    }[] | null,
+    selected_shipping_option?: {
+      description?: string | null,
+      id?: string | null,
+      type?: string | null,
+      image_url?: string | null,
+      cost?: number | null,
+      transit_time?: string | null,
+      additional_description?: string | null
+    } | null,
+    coupon_discounts?: {
+      code?: string | null,
+      amount?: number | null
+    }[] | null,
+    discounts?: {
+      id?: number | null
+    }[] | null,
+    shipping_cost_inc_tax?: number | null,
+    shipping_cost_ex_tax?: number | null,
+    handling_cost_inc_tax?: number | null,
+    handling_cost_ex_tax?: number | null,
+    line_item_ids?: string[] | null,
+    selected_pickup_option?: {
+      pickup_method_id?: number | null
+    } | null
+  }[] | null,
+  taxes?: {
+    name?: string | null,
+    amount?: number | null
+  }[] | null,
+  coupons?: {
+    code?: string | null,
+    id?: number | null,
+    coupon_type?: string | null,
+    display_name?: string | null,
+    discounted_amount?: number | null
+  }[] | null,
+  fees?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    display_name?: string | null,
+    cost_inc_tax?: number | null,
+    cost_ex_tax?: number | null,
+    source?: string | null,
+    tax_class_id?: number | null | null
+  }[] | null,
+  order_id?: string | null | null,
+  shipping_cost_total_inc_tax?: number | null,
+  shipping_cost_total_ex_tax?: number | null,
+  handling_cost_total_inc_tax?: number | null,
+  handling_cost_total_ex_tax?: number | null,
+  tax_total?: number | null,
+  subtotal_inc_tax?: number | null,
+  subtotal_ex_tax?: number | null,
+  grand_total?: number | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  customer_message?: string | null,
+  promotions?: {
+    banners?: {
+      id?: string | null,
+      type?: string | null,
+      page?: string[] | null,
+      text?: string | null
+    }[] | null
+  }[] | null,
+  version?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateBillingAddress
+
+`checkouts.updateBillingAddress`
+
+Update Checkout Billing Address. BigCommerce PUT /v3/checkouts/&#123;checkoutId&#125;/billing-address/&#123;addressId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.checkouts.updateBillingAddress({
+	checkoutId: '303987c5-beb7-5300-8b89-9dc4ac120cec',
+	addressId: 'b33a55c4-d9d4-586d-9ff3-d5182058fc50',
+	email: 'ada@example.com',
+	country_code: 'US',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkoutId` | `string` | Yes | ID of the checkout; the same as the cart ID. |
+| `addressId` | `string` | Yes | The ID of the address. |
+| `first_name` | `string` | No | — |
+| `last_name` | `string` | No | — |
+| `email` | `string` | Yes | — |
+| `company` | `string` | No | — |
+| `address1` | `string` | No | — |
+| `address2` | `string` | No | — |
+| `city` | `string` | No | — |
+| `state_or_province` | `string` | No | Represents state or province. |
+| `state_or_province_code` | `string` | No | — |
+| `country_code` | `string` | Yes | — |
+| `postal_code` | `string` | No | — |
+| `phone` | `string` | No | — |
+| `custom_fields` | `object[]` | No | You can retrieve custom fields from the [Get Form Fields](/developer/api-reference/rest/storefront/form-fields/get-form-fields) endpoint. |
+| `version` | `number` | No | The cart version that you expect to apply the updates. If the provided version doesn't match the current cart version, you will receive a conflict error. This field is optional; if not provided, optimistic concurrency control will not apply. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  field_id?: string,
+  field_value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  cart?: {
+    id?: string | null,
+    customer_id?: number | null,
+    email?: string | null,
+    currency?: {
+      code?: string | null
+    } | null,
+    tax_included?: boolean | null,
+    base_amount?: number | null,
+    channel_id?: number | null,
+    discount_amount?: number | null,
+    cart_amount_inc_tax?: number | null,
+    cart_amount_ex_tax?: number | null,
+    coupons?: {
+      code?: string | null,
+      id?: number | null,
+      coupon_type?: string | null,
+      discounted_amount?: number | null,
+      display_name?: string | null
+    }[] | null,
+    discounts?: {
+      id?: string | null,
+      discounted_amount?: number | null
+    }[] | null,
+    line_items?: {
+      physical_items?: {
+        quantity?: number | null,
+        id?: string | null,
+        variant_id?: number | null,
+        product_id?: number | null,
+        sku?: string | null,
+        name?: string | null,
+        url?: string | null,
+        is_taxable?: boolean | null,
+        image_url?: string | null,
+        discounts?: {
+          id?: string | number | null,
+          discounted_amount?: number | null
+        }[] | null,
+        discount_amount?: number | null,
+        coupon_amount?: number | null,
+        original_price?: number | null,
+        list_price?: number | null,
+        sale_price?: number | null,
+        extended_list_price?: number | null,
+        extended_sale_price?: number | null,
+        comparison_price?: number | null,
+        extended_comparison_price?: number | null,
+        is_require_shipping?: boolean | null,
+        is_mutable?: boolean | null,
+        added_by_promotion?: boolean | null,
+        parent_id?: number | null | null,
+        gift_wrapping?: {
+          name?: string | null,
+          message?: string | null,
+          amount?: number | null,
+          amount_as_integer?: number | null
+        } | null | null,
+        stock_position?: {
+          quantity_on_hand?: number | null,
+          quantity_backordered?: number | null,
+          quantity_out_of_stock?: number | null,
+          backorder_message?: string | null | null
+        } | null
+      }[] | null,
+      digital_items?: {
+        quantity?: number | null,
+        id?: string | null,
+        variant_id?: number | null,
+        parent_id?: number | null | null,
+        product_id?: number | null,
+        sku?: string | null,
+        name?: string | null,
+        url?: string | null,
+        is_mutable?: boolean | null,
+        is_require_shipping?: boolean | null,
+        added_by_promotion?: boolean | null,
+        is_taxable?: boolean | null,
+        image_url?: string | null,
+        discounts?: {
+          id?: string | null,
+          discounted_amount?: number | null
+        }[] | null,
+        discount_amount?: number | null,
+        coupon_amount?: number | null,
+        original_price?: number | null,
+        list_price?: number | null,
+        sale_price?: number | null,
+        extended_list_price?: number | null,
+        extended_sale_price?: number | null,
+        comparison_price?: number | null,
+        extended_comparison_price?: number | null
+      }[] | null,
+      gift_certificates?: {
+        theme?: string | null,
+        amount?: number | null,
+        sender?: {
+          name?: string | null,
+          email?: string | null
+        } | null,
+        recipient?: {
+          name?: string | null,
+          email?: string | null
+        } | null,
+        id?: string | null,
+        name?: string | null,
+        taxable?: boolean | null,
+        message?: string | null
+      }[] | null,
+      custom_items?: {
+        quantity?: number | null,
+        id?: string | null,
+        extended_list_price?: number | null,
+        list_price?: number | null,
+        sku?: string | null,
+        name?: string | null,
+        image_url?: string | null
+      }[] | null
+    } | null,
+    created_time?: string | null,
+    updated_time?: string | null
+  } | null,
+  billing_address?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company?: string | null,
+    address1?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    state_or_province?: string | null,
+    state_or_province_code?: string | null,
+    country_code?: string | null,
+    postal_code?: string | null,
+    phone?: string | null,
+    custom_fields?: {
+      field_id?: string | null,
+      field_value?: string | null
+    }[] | null,
+    id?: string | null
+  } | null,
+  consignments?: {
+    id?: string | null,
+    shippingAddress?: {
+    } | null,
+    address?: {
+      first_name?: string | null,
+      last_name?: string | null,
+      email?: string | null,
+      company?: string | null,
+      address1?: string | null,
+      address2?: string | null,
+      city?: string | null,
+      state_or_province?: string | null,
+      state_or_province_code?: string | null,
+      country_code?: string | null,
+      postal_code?: string | null,
+      phone?: string | null,
+      custom_fields?: {
+        field_id?: string | null,
+        field_value?: string | null
+      }[] | null,
+      id?: string | null
+    } | null,
+    available_shipping_options?: {
+      description?: string | null,
+      id?: string | null,
+      type?: string | null,
+      image_url?: string | null,
+      cost?: number | null,
+      transit_time?: string | null,
+      additional_description?: string | null
+    }[] | null,
+    selected_shipping_option?: {
+      description?: string | null,
+      id?: string | null,
+      type?: string | null,
+      image_url?: string | null,
+      cost?: number | null,
+      transit_time?: string | null,
+      additional_description?: string | null
+    } | null,
+    coupon_discounts?: {
+      code?: string | null,
+      amount?: number | null
+    }[] | null,
+    discounts?: {
+      id?: number | null
+    }[] | null,
+    shipping_cost_inc_tax?: number | null,
+    shipping_cost_ex_tax?: number | null,
+    handling_cost_inc_tax?: number | null,
+    handling_cost_ex_tax?: number | null,
+    line_item_ids?: string[] | null,
+    selected_pickup_option?: {
+      pickup_method_id?: number | null
+    } | null
+  }[] | null,
+  taxes?: {
+    name?: string | null,
+    amount?: number | null
+  }[] | null,
+  coupons?: {
+    code?: string | null,
+    id?: number | null,
+    coupon_type?: string | null,
+    display_name?: string | null,
+    discounted_amount?: number | null
+  }[] | null,
+  fees?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    display_name?: string | null,
+    cost_inc_tax?: number | null,
+    cost_ex_tax?: number | null,
+    source?: string | null,
+    tax_class_id?: number | null | null
+  }[] | null,
+  order_id?: string | null | null,
+  shipping_cost_total_inc_tax?: number | null,
+  shipping_cost_total_ex_tax?: number | null,
+  handling_cost_total_inc_tax?: number | null,
+  handling_cost_total_ex_tax?: number | null,
+  tax_total?: number | null,
+  subtotal_inc_tax?: number | null,
+  subtotal_ex_tax?: number | null,
+  grand_total?: number | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  customer_message?: string | null,
+  promotions?: {
+    banners?: {
+      id?: string | null,
+      type?: string | null,
+      page?: string[] | null,
+      text?: string | null
+    }[] | null
+  }[] | null,
+  version?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateChannelSettings
+
+`checkouts.updateChannelSettings`
+
+Update Channel-Specific Checkout Settings. BigCommerce PUT /v3/checkouts/settings/channels/&#123;channelId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.checkouts.updateChannelSettings({ channelId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channelId` | `number` | Yes | The ID of the channel. |
+| `checkout_type` | `optimized \| custom \| null` | No | The checkout type. `optimized` uses Optimized One-Page Checkout. `custom` loads the script at `custom_checkout_script_url`, which must be set when the type is `custom`. Setting a non-empty `custom_checkout_script_url` while the type is `optimized` returns a 422. |
+| `guest_checkout_type` | `guest_checkout \| guest_checkout_account \| no_guest_checkout \| null` | No | How guest shoppers can check out. `guest_checkout` allows guest checkout. `guest_checkout_account` allows guest checkout and creates a customer account when the order completes. `no_guest_checkout` requires shoppers to sign in. |
+| `guest_checkout_for_existing_accounts` | `allow_guest \| require_login \| encourage_login \| null` | No | How checkout treats a guest whose email matches an existing customer account. `allow_guest` lets them continue as a guest. `require_login` makes them sign in. `encourage_login` prompts them to sign in but lets them continue as a guest. When `guest_checkout_type` is `no_guest_checkout`, the channel-level value is set to `require_login`. |
+| `custom_checkout_script_url` | `string \| null` | No | Custom checkout script URL to replace the default checkout. Accepts an `https` URL or a `webdav:` path to a file uploaded with WebDAV. To reset a store to Optimized One-Page Checkout, pass an empty string for `custom_checkout_script_url` and `custom_order_confirmation_script_url`. |
+| `policy_consent` | `none \| standard \| express \| null` | No | How checkout collects privacy policy consent. `none` does not show a privacy policy. `standard` shows the privacy policy. `express` requires the shopper to actively consent before placing the order. |
+| `order_confirmation_contact_email` | `string \| null` | No | The contact email address shown on the order confirmation page. |
+| `order_confirmation_use_custom_checkout_script` | `boolean \| null` | No | Whether the order confirmation page loads the same script as the custom checkout. When `true`, `custom_order_confirmation_script_url` defaults to an empty string. |
+| `custom_order_confirmation_script_url` | `string \| null` | No | Custom order confirmation script URL to replace the default order confirmation page. Accepts an `https` URL or a `webdav:` path. To reset a store to Optimized One-Page Checkout, pass an empty string for `custom_checkout_script_url` and `custom_order_confirmation_script_url`. |
+| `is_order_terms_and_conditions_enabled` | `boolean \| null` | No | Whether shoppers must accept order terms and conditions before placing an order. When `true`, `order_terms_and_conditions_type` is required, and the matching `order_terms_and_conditions_link` or `order_terms_and_conditions_textarea` must not be empty. |
+| `order_terms_and_conditions_type` | `link \| textarea \| "" \| null` | No | How the terms and conditions display at checkout. `link` links to the page at `order_terms_and_conditions_link`. `textarea` shows the text in `order_terms_and_conditions_textarea`. Returns an empty string when terms and conditions are not configured. |
+| `order_terms_and_conditions_link` | `string \| null` | No | The URL of the terms and conditions page. Used when `order_terms_and_conditions_type` is `link`. |
+| `order_terms_and_conditions_textarea` | `string \| null` | No | The terms and conditions text shown at checkout. Used when `order_terms_and_conditions_type` is `textarea`. |
+| `custom_checkout_supports_uco_settings` | `boolean \| null` | No | Whether the custom checkout supports Optimized One-Page Checkout settings from the control panel. |
+| `custom_checkout_supports_data_hydration` | `boolean \| null` | No | Whether the custom checkout receives the checkout's initial state when it loads, instead of fetching it after load. Takes effect only when initial-state hydration for custom checkouts is enabled for the store. |
+| `should_redirect_to_storefront_for_auth` | `boolean \| null` | No | Whether checkout redirects shoppers to the storefront to sign in, so a headless storefront keeps the customer session in sync. Set to `true` for Catalyst and other headless storefronts that manage customer authentication. |
+| `support_b2b_settings` | `boolean \| null` | No | Whether checkout applies B2B Edition settings, such as company account rules. Returned only for stores where B2B checkout settings are enabled. |
+| `custom_checkout_sri_hash` | `string \| null` | No | The Subresource Integrity (SRI) hash for the custom checkout script. Accepts a `sha256-`, `sha384-`, or `sha512-` hash, or an empty string to remove the hash. |
+| `custom_order_confirmation_sri_hash` | `string \| null` | No | The Subresource Integrity (SRI) hash for the custom order confirmation script. Accepts a `sha256-`, `sha384-`, or `sha512-` hash, or an empty string to remove the hash. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Checkout settings that override the store-level settings for one channel. Every field is nullable. A `null` value means the channel has no override and uses the store-level value. Channel settings do not include `checkout_style_override`, `checkout_style_override_sri_hash`, or `enhanced_checkout_experience`. |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  checkout_type?: string | null | null,
+  guest_checkout_type?: string | null | null,
+  guest_checkout_for_existing_accounts?: string | null | null,
+  custom_checkout_script_url?: string | null | null,
+  policy_consent?: string | null | null,
+  order_confirmation_contact_email?: string | null | null,
+  order_confirmation_use_custom_checkout_script?: boolean | null | null,
+  custom_order_confirmation_script_url?: string | null | null,
+  is_order_terms_and_conditions_enabled?: boolean | null | null,
+  order_terms_and_conditions_type?: string | null | null,
+  order_terms_and_conditions_link?: string | null | null,
+  order_terms_and_conditions_textarea?: string | null | null,
+  custom_checkout_supports_uco_settings?: boolean | null | null,
+  custom_checkout_supports_data_hydration?: boolean | null | null,
+  should_redirect_to_storefront_for_auth?: boolean | null | null,
+  support_b2b_settings?: boolean | null | null,
+  custom_checkout_sri_hash?: string | null | null,
+  custom_order_confirmation_sri_hash?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateConsignment
+
+`checkouts.updateConsignment`
+
+Update Checkout Consignment. BigCommerce PUT /v3/checkouts/&#123;checkoutId&#125;/consignments/&#123;consignmentId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.checkouts.updateConsignment({ checkoutId: '303987c5-beb7-5300-8b89-9dc4ac120cec', consignmentId: '25c81747-f026-5bce-96dd-7781a8f6736a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkoutId` | `string` | Yes | ID of the checkout; the same as the cart ID. |
+| `consignmentId` | `string` | Yes | The ID of the consignment. |
+| `include` | `consignments.available_shipping_options` | No | Include the shipping options available to this checkout. |
+| `address` | `object` | No | — |
+| `line_items` | `object[]` | No | — |
+| `shipping_option_id` | `string` | No | — |
+| `pickup_option` | `object` | No | — |
+| `custom_shipping` | `object` | No | — |
+| `version` | `number` | No | The cart version that you expect to apply the updates. If the provided version doesn't match the current cart version, you will receive a conflict error. This field is optional; if not provided, optimistic concurrency control will not apply. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  email: string,
+  company?: string,
+  address1?: string,
+  address2?: string,
+  city?: string,
+  state_or_province?: string,
+  state_or_province_code?: string,
+  country_code: string,
+  postal_code?: string,
+  phone?: string,
+  custom_fields?: {
+    field_id?: string,
+    field_value?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  item_id: string,
+  quantity: number
+}[]
+```
+</Accordion>
+
+<Accordion title="pickup_option full type">
+
+```text
+{
+  pickup_method_id?: number
+}
+```
+</Accordion>
+
+<Accordion title="custom_shipping full type">
+
+```text
+{
+  price?: number,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  cart?: {
+    id?: string | null,
+    customer_id?: number | null,
+    email?: string | null,
+    currency?: {
+      code?: string | null
+    } | null,
+    tax_included?: boolean | null,
+    base_amount?: number | null,
+    channel_id?: number | null,
+    discount_amount?: number | null,
+    cart_amount_inc_tax?: number | null,
+    cart_amount_ex_tax?: number | null,
+    coupons?: {
+      code?: string | null,
+      id?: number | null,
+      coupon_type?: string | null,
+      discounted_amount?: number | null,
+      display_name?: string | null
+    }[] | null,
+    discounts?: {
+      id?: string | null,
+      discounted_amount?: number | null
+    }[] | null,
+    line_items?: {
+      physical_items?: {
+        quantity?: number | null,
+        id?: string | null,
+        variant_id?: number | null,
+        product_id?: number | null,
+        sku?: string | null,
+        name?: string | null,
+        url?: string | null,
+        is_taxable?: boolean | null,
+        image_url?: string | null,
+        discounts?: {
+          id?: string | number | null,
+          discounted_amount?: number | null
+        }[] | null,
+        discount_amount?: number | null,
+        coupon_amount?: number | null,
+        original_price?: number | null,
+        list_price?: number | null,
+        sale_price?: number | null,
+        extended_list_price?: number | null,
+        extended_sale_price?: number | null,
+        comparison_price?: number | null,
+        extended_comparison_price?: number | null,
+        is_require_shipping?: boolean | null,
+        is_mutable?: boolean | null,
+        added_by_promotion?: boolean | null,
+        parent_id?: number | null | null,
+        gift_wrapping?: {
+          name?: string | null,
+          message?: string | null,
+          amount?: number | null,
+          amount_as_integer?: number | null
+        } | null | null,
+        stock_position?: {
+          quantity_on_hand?: number | null,
+          quantity_backordered?: number | null,
+          quantity_out_of_stock?: number | null,
+          backorder_message?: string | null | null
+        } | null
+      }[] | null,
+      digital_items?: {
+        quantity?: number | null,
+        id?: string | null,
+        variant_id?: number | null,
+        parent_id?: number | null | null,
+        product_id?: number | null,
+        sku?: string | null,
+        name?: string | null,
+        url?: string | null,
+        is_mutable?: boolean | null,
+        is_require_shipping?: boolean | null,
+        added_by_promotion?: boolean | null,
+        is_taxable?: boolean | null,
+        image_url?: string | null,
+        discounts?: {
+          id?: string | null,
+          discounted_amount?: number | null
+        }[] | null,
+        discount_amount?: number | null,
+        coupon_amount?: number | null,
+        original_price?: number | null,
+        list_price?: number | null,
+        sale_price?: number | null,
+        extended_list_price?: number | null,
+        extended_sale_price?: number | null,
+        comparison_price?: number | null,
+        extended_comparison_price?: number | null
+      }[] | null,
+      gift_certificates?: {
+        theme?: string | null,
+        amount?: number | null,
+        sender?: {
+          name?: string | null,
+          email?: string | null
+        } | null,
+        recipient?: {
+          name?: string | null,
+          email?: string | null
+        } | null,
+        id?: string | null,
+        name?: string | null,
+        taxable?: boolean | null,
+        message?: string | null
+      }[] | null,
+      custom_items?: {
+        quantity?: number | null,
+        id?: string | null,
+        extended_list_price?: number | null,
+        list_price?: number | null,
+        sku?: string | null,
+        name?: string | null,
+        image_url?: string | null
+      }[] | null
+    } | null,
+    created_time?: string | null,
+    updated_time?: string | null
+  } | null,
+  billing_address?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company?: string | null,
+    address1?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    state_or_province?: string | null,
+    state_or_province_code?: string | null,
+    country_code?: string | null,
+    postal_code?: string | null,
+    phone?: string | null,
+    custom_fields?: {
+      field_id?: string | null,
+      field_value?: string | null
+    }[] | null,
+    id?: string | null
+  } | null,
+  consignments?: {
+    id?: string | null,
+    shippingAddress?: {
+    } | null,
+    address?: {
+      first_name?: string | null,
+      last_name?: string | null,
+      email?: string | null,
+      company?: string | null,
+      address1?: string | null,
+      address2?: string | null,
+      city?: string | null,
+      state_or_province?: string | null,
+      state_or_province_code?: string | null,
+      country_code?: string | null,
+      postal_code?: string | null,
+      phone?: string | null,
+      custom_fields?: {
+        field_id?: string | null,
+        field_value?: string | null
+      }[] | null,
+      id?: string | null
+    } | null,
+    available_shipping_options?: {
+      description?: string | null,
+      id?: string | null,
+      type?: string | null,
+      image_url?: string | null,
+      cost?: number | null,
+      transit_time?: string | null,
+      additional_description?: string | null
+    }[] | null,
+    selected_shipping_option?: {
+      description?: string | null,
+      id?: string | null,
+      type?: string | null,
+      image_url?: string | null,
+      cost?: number | null,
+      transit_time?: string | null,
+      additional_description?: string | null
+    } | null,
+    coupon_discounts?: {
+      code?: string | null,
+      amount?: number | null
+    }[] | null,
+    discounts?: {
+      id?: number | null
+    }[] | null,
+    shipping_cost_inc_tax?: number | null,
+    shipping_cost_ex_tax?: number | null,
+    handling_cost_inc_tax?: number | null,
+    handling_cost_ex_tax?: number | null,
+    line_item_ids?: string[] | null,
+    selected_pickup_option?: {
+      pickup_method_id?: number | null
+    } | null
+  }[] | null,
+  taxes?: {
+    name?: string | null,
+    amount?: number | null
+  }[] | null,
+  coupons?: {
+    code?: string | null,
+    id?: number | null,
+    coupon_type?: string | null,
+    display_name?: string | null,
+    discounted_amount?: number | null
+  }[] | null,
+  fees?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    display_name?: string | null,
+    cost_inc_tax?: number | null,
+    cost_ex_tax?: number | null,
+    source?: string | null,
+    tax_class_id?: number | null | null
+  }[] | null,
+  order_id?: string | null | null,
+  shipping_cost_total_inc_tax?: number | null,
+  shipping_cost_total_ex_tax?: number | null,
+  handling_cost_total_inc_tax?: number | null,
+  handling_cost_total_ex_tax?: number | null,
+  tax_total?: number | null,
+  subtotal_inc_tax?: number | null,
+  subtotal_ex_tax?: number | null,
+  grand_total?: number | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  customer_message?: string | null,
+  promotions?: {
+    banners?: {
+      id?: string | null,
+      type?: string | null,
+      page?: string[] | null,
+      text?: string | null
+    }[] | null
+  }[] | null,
+  version?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateFees
+
+`checkouts.updateFees`
+
+Update Order Level Fees in Checkout. BigCommerce PUT /v3/checkouts/&#123;checkoutId&#125;/fees.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.checkouts.updateFees({
+	checkoutId: '303987c5-beb7-5300-8b89-9dc4ac120cec',
+	fees: [{
+		type: 'custom_fee',
+		name: 'Northwind Canvas Tote',
+		display_name: 'Northwind Storefront',
+		cost: 1,
+		source: 'storefront',
+		id: '23d91fb0-716b-5560-9200-da629770ad94',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkoutId` | `string` | Yes | ID of the checkout; the same as the cart ID. |
+| `fees` | `object[]` | Yes | The fees to be updated in a checkout. |
+
+<AccordionGroup>
+<Accordion title="fees full type">
+
+```text
+{
+  type: custom_fee,
+  name: string,
+  display_name: string,
+  cost: number,
+  source: string,
+  tax_class_id?: number,
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  cart?: {
+    id?: string | null,
+    customer_id?: number | null,
+    email?: string | null,
+    currency?: {
+      code?: string | null
+    } | null,
+    tax_included?: boolean | null,
+    base_amount?: number | null,
+    channel_id?: number | null,
+    discount_amount?: number | null,
+    cart_amount_inc_tax?: number | null,
+    cart_amount_ex_tax?: number | null,
+    coupons?: {
+      code?: string | null,
+      id?: number | null,
+      coupon_type?: string | null,
+      discounted_amount?: number | null,
+      display_name?: string | null
+    }[] | null,
+    discounts?: {
+      id?: string | null,
+      discounted_amount?: number | null
+    }[] | null,
+    line_items?: {
+      physical_items?: {
+        quantity?: number | null,
+        id?: string | null,
+        variant_id?: number | null,
+        product_id?: number | null,
+        sku?: string | null,
+        name?: string | null,
+        url?: string | null,
+        is_taxable?: boolean | null,
+        image_url?: string | null,
+        discounts?: {
+          id?: string | number | null,
+          discounted_amount?: number | null
+        }[] | null,
+        discount_amount?: number | null,
+        coupon_amount?: number | null,
+        original_price?: number | null,
+        list_price?: number | null,
+        sale_price?: number | null,
+        extended_list_price?: number | null,
+        extended_sale_price?: number | null,
+        comparison_price?: number | null,
+        extended_comparison_price?: number | null,
+        is_require_shipping?: boolean | null,
+        is_mutable?: boolean | null,
+        added_by_promotion?: boolean | null,
+        parent_id?: number | null | null,
+        gift_wrapping?: {
+          name?: string | null,
+          message?: string | null,
+          amount?: number | null,
+          amount_as_integer?: number | null
+        } | null | null,
+        stock_position?: {
+          quantity_on_hand?: number | null,
+          quantity_backordered?: number | null,
+          quantity_out_of_stock?: number | null,
+          backorder_message?: string | null | null
+        } | null
+      }[] | null,
+      digital_items?: {
+        quantity?: number | null,
+        id?: string | null,
+        variant_id?: number | null,
+        parent_id?: number | null | null,
+        product_id?: number | null,
+        sku?: string | null,
+        name?: string | null,
+        url?: string | null,
+        is_mutable?: boolean | null,
+        is_require_shipping?: boolean | null,
+        added_by_promotion?: boolean | null,
+        is_taxable?: boolean | null,
+        image_url?: string | null,
+        discounts?: {
+          id?: string | null,
+          discounted_amount?: number | null
+        }[] | null,
+        discount_amount?: number | null,
+        coupon_amount?: number | null,
+        original_price?: number | null,
+        list_price?: number | null,
+        sale_price?: number | null,
+        extended_list_price?: number | null,
+        extended_sale_price?: number | null,
+        comparison_price?: number | null,
+        extended_comparison_price?: number | null
+      }[] | null,
+      gift_certificates?: {
+        theme?: string | null,
+        amount?: number | null,
+        sender?: {
+          name?: string | null,
+          email?: string | null
+        } | null,
+        recipient?: {
+          name?: string | null,
+          email?: string | null
+        } | null,
+        id?: string | null,
+        name?: string | null,
+        taxable?: boolean | null,
+        message?: string | null
+      }[] | null,
+      custom_items?: {
+        quantity?: number | null,
+        id?: string | null,
+        extended_list_price?: number | null,
+        list_price?: number | null,
+        sku?: string | null,
+        name?: string | null,
+        image_url?: string | null
+      }[] | null
+    } | null,
+    created_time?: string | null,
+    updated_time?: string | null
+  } | null,
+  billing_address?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company?: string | null,
+    address1?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    state_or_province?: string | null,
+    state_or_province_code?: string | null,
+    country_code?: string | null,
+    postal_code?: string | null,
+    phone?: string | null,
+    custom_fields?: {
+      field_id?: string | null,
+      field_value?: string | null
+    }[] | null,
+    id?: string | null
+  } | null,
+  consignments?: {
+    id?: string | null,
+    shippingAddress?: {
+    } | null,
+    address?: {
+      first_name?: string | null,
+      last_name?: string | null,
+      email?: string | null,
+      company?: string | null,
+      address1?: string | null,
+      address2?: string | null,
+      city?: string | null,
+      state_or_province?: string | null,
+      state_or_province_code?: string | null,
+      country_code?: string | null,
+      postal_code?: string | null,
+      phone?: string | null,
+      custom_fields?: {
+        field_id?: string | null,
+        field_value?: string | null
+      }[] | null,
+      id?: string | null
+    } | null,
+    available_shipping_options?: {
+      description?: string | null,
+      id?: string | null,
+      type?: string | null,
+      image_url?: string | null,
+      cost?: number | null,
+      transit_time?: string | null,
+      additional_description?: string | null
+    }[] | null,
+    selected_shipping_option?: {
+      description?: string | null,
+      id?: string | null,
+      type?: string | null,
+      image_url?: string | null,
+      cost?: number | null,
+      transit_time?: string | null,
+      additional_description?: string | null
+    } | null,
+    coupon_discounts?: {
+      code?: string | null,
+      amount?: number | null
+    }[] | null,
+    discounts?: {
+      id?: number | null
+    }[] | null,
+    shipping_cost_inc_tax?: number | null,
+    shipping_cost_ex_tax?: number | null,
+    handling_cost_inc_tax?: number | null,
+    handling_cost_ex_tax?: number | null,
+    line_item_ids?: string[] | null,
+    selected_pickup_option?: {
+      pickup_method_id?: number | null
+    } | null
+  }[] | null,
+  taxes?: {
+    name?: string | null,
+    amount?: number | null
+  }[] | null,
+  coupons?: {
+    code?: string | null,
+    id?: number | null,
+    coupon_type?: string | null,
+    display_name?: string | null,
+    discounted_amount?: number | null
+  }[] | null,
+  fees?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    display_name?: string | null,
+    cost_inc_tax?: number | null,
+    cost_ex_tax?: number | null,
+    source?: string | null,
+    tax_class_id?: number | null | null
+  }[] | null,
+  order_id?: string | null | null,
+  shipping_cost_total_inc_tax?: number | null,
+  shipping_cost_total_ex_tax?: number | null,
+  handling_cost_total_inc_tax?: number | null,
+  handling_cost_total_ex_tax?: number | null,
+  tax_total?: number | null,
+  subtotal_inc_tax?: number | null,
+  subtotal_ex_tax?: number | null,
+  grand_total?: number | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  customer_message?: string | null,
+  promotions?: {
+    banners?: {
+      id?: string | null,
+      type?: string | null,
+      page?: string[] | null,
+      text?: string | null
+    }[] | null
+  }[] | null,
+  version?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSettings
+
+`checkouts.updateSettings`
+
+Update Checkout Settings. BigCommerce PUT /v3/checkouts/settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.checkouts.updateSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkout_type` | `optimized \| custom` | No | The checkout type. `optimized` uses Optimized One-Page Checkout. `custom` loads the script at `custom_checkout_script_url`, which must be set when the type is `custom`. Setting a non-empty `custom_checkout_script_url` while the type is `optimized` returns a 422. |
+| `guest_checkout_type` | `guest_checkout \| guest_checkout_account \| no_guest_checkout` | No | How guest shoppers can check out. `guest_checkout` allows guest checkout. `guest_checkout_account` allows guest checkout and creates a customer account when the order completes. `no_guest_checkout` requires shoppers to sign in. |
+| `guest_checkout_for_existing_accounts` | `allow_guest \| require_login \| encourage_login` | No | How checkout treats a guest whose email matches an existing customer account. `allow_guest` lets them continue as a guest. `require_login` makes them sign in. `encourage_login` prompts them to sign in but lets them continue as a guest. When `guest_checkout_type` is `no_guest_checkout`, the channel-level value is set to `require_login`. |
+| `custom_checkout_script_url` | `string` | No | Custom checkout script URL to replace the default checkout. Accepts an `https` URL or a `webdav:` path to a file uploaded with WebDAV. To reset a store to Optimized One-Page Checkout, pass an empty string for `custom_checkout_script_url` and `custom_order_confirmation_script_url`. |
+| `policy_consent` | `none \| standard \| express` | No | How checkout collects privacy policy consent. `none` does not show a privacy policy. `standard` shows the privacy policy. `express` requires the shopper to actively consent before placing the order. |
+| `order_confirmation_contact_email` | `string` | No | The contact email address shown on the order confirmation page. |
+| `order_confirmation_use_custom_checkout_script` | `boolean` | No | Whether the order confirmation page loads the same script as the custom checkout. When `true`, `custom_order_confirmation_script_url` defaults to an empty string. |
+| `custom_order_confirmation_script_url` | `string` | No | Custom order confirmation script URL to replace the default order confirmation page. Accepts an `https` URL or a `webdav:` path. To reset a store to Optimized One-Page Checkout, pass an empty string for `custom_checkout_script_url` and `custom_order_confirmation_script_url`. |
+| `is_order_terms_and_conditions_enabled` | `boolean` | No | Whether shoppers must accept order terms and conditions before placing an order. When `true`, `order_terms_and_conditions_type` is required, and the matching `order_terms_and_conditions_link` or `order_terms_and_conditions_textarea` must not be empty. |
+| `order_terms_and_conditions_type` | `link \| textarea \| ""` | No | How the terms and conditions display at checkout. `link` links to the page at `order_terms_and_conditions_link`. `textarea` shows the text in `order_terms_and_conditions_textarea`. Returns an empty string when terms and conditions are not configured. |
+| `order_terms_and_conditions_link` | `string` | No | The URL of the terms and conditions page. Used when `order_terms_and_conditions_type` is `link`. |
+| `order_terms_and_conditions_textarea` | `string` | No | The terms and conditions text shown at checkout. Used when `order_terms_and_conditions_type` is `textarea`. |
+| `custom_checkout_supports_uco_settings` | `boolean \| null` | No | Whether the custom checkout supports Optimized One-Page Checkout settings from the control panel. |
+| `custom_checkout_supports_data_hydration` | `boolean` | No | Whether the custom checkout receives the checkout's initial state when it loads, instead of fetching it after load. Takes effect only when initial-state hydration for custom checkouts is enabled for the store. |
+| `should_redirect_to_storefront_for_auth` | `boolean` | No | Whether checkout redirects shoppers to the storefront to sign in, so a headless storefront keeps the customer session in sync. Set to `true` for Catalyst and other headless storefronts that manage customer authentication. |
+| `support_b2b_settings` | `boolean` | No | Whether checkout applies B2B Edition settings, such as company account rules. Returned only for stores where B2B checkout settings are enabled. |
+| `custom_checkout_sri_hash` | `string` | No | The Subresource Integrity (SRI) hash for the custom checkout script. Accepts a `sha256-`, `sha384-`, or `sha512-` hash, or an empty string to remove the hash. |
+| `custom_order_confirmation_sri_hash` | `string` | No | The Subresource Integrity (SRI) hash for the custom order confirmation script. Accepts a `sha256-`, `sha384-`, or `sha512-` hash, or an empty string to remove the hash. |
+| `checkout_style_override` | `string \| null` | No | URL of a CSS file that overrides the Optimized One-Page Checkout styles. Accepts an `https` URL or a `webdav:` path that ends in `.css`. Pass an empty string to remove the override. |
+| `checkout_style_override_sri_hash` | `string` | No | The Subresource Integrity (SRI) hash for the stylesheet at `checkout_style_override`. Accepts a `sha256-`, `sha384-`, or `sha512-` hash, or an empty string when no hash is set. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The store-level checkout settings. |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  checkout_type?: string | null,
+  guest_checkout_type?: string | null,
+  guest_checkout_for_existing_accounts?: string | null,
+  custom_checkout_script_url?: string | null,
+  policy_consent?: string | null,
+  order_confirmation_contact_email?: string | null,
+  order_confirmation_use_custom_checkout_script?: boolean | null,
+  custom_order_confirmation_script_url?: string | null,
+  is_order_terms_and_conditions_enabled?: boolean | null,
+  order_terms_and_conditions_type?: string | null,
+  order_terms_and_conditions_link?: string | null,
+  order_terms_and_conditions_textarea?: string | null,
+  custom_checkout_supports_uco_settings?: boolean | null | null,
+  custom_checkout_supports_data_hydration?: boolean | null,
+  should_redirect_to_storefront_for_auth?: boolean | null,
+  support_b2b_settings?: boolean | null,
+  custom_checkout_sri_hash?: string | null,
+  custom_order_confirmation_sri_hash?: string | null,
+  checkout_style_override?: string | null | null,
+  checkout_style_override_sri_hash?: string | null,
+  enhanced_checkout_experience?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

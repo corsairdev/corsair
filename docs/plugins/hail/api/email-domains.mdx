@@ -1,0 +1,503 @@
+---
+title: "Hail API: Email Domains"
+sidebarTitle: "Email Domains"
+description: "Hail API reference for Email Domains: 8 `hail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hail API reference](/plugins/hail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkDns
+
+`emailDomains.checkDns`
+
+Guided DNS check: detect the tenant's DNS host and confirm published records. Read-only — runs live lookups against public DNS (no resolver dependency) and never touches verification_status; SES stays the authority for that (see POST /&#123;domain_id&#125;/verify). Org-scoped: returns 404 for a domain belonging to a different organization. kind='hail_mail' rows do no DNS lookups at all — the shared hail-mail domain has nothing for the tenant to publish.
+
+**Risk:** `read`
+
+```ts
+await corsair.hail.api.emailDomains.checkDns({ domain_id: '31559560-5f99-404d-86c3-e66399e5d83f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  kind?: string | null,
+  dns_provider?: {
+    id?: string | null,
+    name?: string | null,
+    dns_url?: string | null,
+    note?: string | null | null
+  } | null | null,
+  zone?: string | null | null,
+  records?: {
+    name?: string | null,
+    value?: string | null,
+    type?: string | null,
+    priority?: number | null | null,
+    observed?: boolean | null | null
+  }[] | null,
+  dmarc?: {
+    present?: boolean | null,
+    suggested?: {
+      name?: string | null,
+      value?: string | null,
+      type?: string | null,
+      priority?: number | null | null
+    } | null | null
+  } | null,
+  lookup_ok?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## checkDomain
+
+`emailDomains.checkDomain`
+
+Does this domain already receive mail? Drives apex-vs-prefix onboarding.
+
+**Risk:** `read`
+
+```ts
+await corsair.hail.api.emailDomains.checkDomain({ domain: 'yourorg.hail.so' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  domain?: string | null,
+  in_use?: boolean | null,
+  existing_mx?: string[] | null,
+  suggested_domain?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`emailDomains.create`
+
+Register a sender identity to send outbound email through. kind="hail_mail" mints an address on the shared hail-mail domain and is immediately verified — no DNS work needed. kind="custom" registers your own domain with SES and returns DKIM records; the domain stays unverified (POST /v1/email-domains/&#123;domain_id&#125;/verify) until you publish those DNS records and Hail confirms them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hail.api.emailDomains.create({ kind: 'hail_mail' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `hail_mail \| custom` | Yes | 'hail_mail' for a Hail-hosted address (domain omitted, composed from the prefix fields), or 'custom' to send from your own domain (domain required, prefix fields omitted). |
+| `domain` | `string \| null` | No | DNS domain to send from (e.g. 'acme.com'). Required for kind='custom'; must be omitted for kind='hail_mail'. |
+| `local_prefix_workspace` | `string \| null` | No | Workspace prefix of a hail_mail address: the part before the '+'. It names the workspace, and one workspace only may hold it. A taken prefix returns 409. Only valid for kind='hail_mail'. Falls back to HAIL_MAIL_DEFAULT_USER_PREFIX plus a per-organization token if omitted. |
+| `local_prefix_name` | `string \| null` | No | Name prefix of a hail_mail address: the part after the '+'. An optional free name inside the workspace, such as a person or team. Without one the address is &lt;workspace&gt;@&lt;base&gt;. Only valid for kind='hail_mail'. Null or empty: no name. Omitted: the name part of HAIL_MAIL_FROM if set, else a prefix derived from the organization id. |
+| `local_prefix_user` | `string \| null` | No | Deprecated: use local_prefix_workspace. Same meaning. |
+| `local_prefix_org` | `string \| null` | No | Deprecated: use local_prefix_name. Same meaning. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  organization_id?: string | null,
+  kind?: string | null,
+  domain?: string | null,
+  local_prefix_workspace?: string | null | null,
+  local_prefix_name?: string | null | null,
+  verification_status?: string | null,
+  dns_records?: {
+    name?: string | null,
+    value?: string | null,
+    type?: string | null,
+    priority?: number | null | null
+  }[] | null,
+  mail_from_domain?: string | null | null,
+  mail_from_status?: string | null | null,
+  provider?: string | null,
+  verified_at?: string | null | null,
+  inbound_enabled?: boolean | null,
+  sends_enabled?: boolean | null,
+  forward_to?: string[] | null | null,
+  forward_rate_per_hour?: number | null | null,
+  email_agent_id?: string | null | null,
+  email_agent_scope?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  receive_ready?: boolean | null | null,
+  local_prefix_user?: string | null | null,
+  local_prefix_org?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`emailDomains.delete`
+
+Permanently remove a sender domain/identity. Irreversible — for a custom domain, also deletes the SES identity, so the domain can no longer send until re-registered and re-verified. Fails with 409 if any Email rows still reference this domain; delete or wait for those to age out first.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hail.api.emailDomains.delete({ domain_id: '31559560-5f99-404d-86c3-e66399e5d83f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`emailDomains.get`
+
+Fetch one sender domain/identity by id, including its DNS records. Org-scoped: returns 404 for a domain belonging to a different organization. For a pending custom domain, dns_records lists the DKIM records still to publish.
+
+**Risk:** `read`
+
+```ts
+await corsair.hail.api.emailDomains.get({ domain_id: '31559560-5f99-404d-86c3-e66399e5d83f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  organization_id?: string | null,
+  kind?: string | null,
+  domain?: string | null,
+  local_prefix_workspace?: string | null | null,
+  local_prefix_name?: string | null | null,
+  verification_status?: string | null,
+  dns_records?: {
+    name?: string | null,
+    value?: string | null,
+    type?: string | null,
+    priority?: number | null | null
+  }[] | null,
+  mail_from_domain?: string | null | null,
+  mail_from_status?: string | null | null,
+  provider?: string | null,
+  verified_at?: string | null | null,
+  inbound_enabled?: boolean | null,
+  sends_enabled?: boolean | null,
+  forward_to?: string[] | null | null,
+  forward_rate_per_hour?: number | null | null,
+  email_agent_id?: string | null | null,
+  email_agent_scope?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  receive_ready?: boolean | null | null,
+  local_prefix_user?: string | null | null,
+  local_prefix_org?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`emailDomains.list`
+
+List sender domains/identities for the caller's organization. Cursor-paginated, newest first. The response also includes default_from — the address a from-less POST /v1/emails would use right now given the org's current verified senders.
+
+**Risk:** `read`
+
+```ts
+await corsair.hail.api.emailDomains.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  items?: {
+    id?: string | null,
+    organization_id?: string | null,
+    kind?: string | null,
+    domain?: string | null,
+    local_prefix_workspace?: string | null | null,
+    local_prefix_name?: string | null | null,
+    verification_status?: string | null,
+    dns_records?: {
+      name?: string | null,
+      value?: string | null,
+      type?: string | null,
+      priority?: number | null | null
+    }[] | null,
+    mail_from_domain?: string | null | null,
+    mail_from_status?: string | null | null,
+    provider?: string | null,
+    verified_at?: string | null | null,
+    inbound_enabled?: boolean | null,
+    sends_enabled?: boolean | null,
+    forward_to?: string[] | null | null,
+    forward_rate_per_hour?: number | null | null,
+    email_agent_id?: string | null | null,
+    email_agent_scope?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    receive_ready?: boolean | null | null,
+    local_prefix_user?: string | null | null,
+    local_prefix_org?: string | null | null
+  }[] | null,
+  next_cursor?: string | null | null,
+  default_from?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`emailDomains.update`
+
+Edit hail-mail prefixes, the send switch, and/or inbound action. Four modes, mutually compatible: * **Prefix edit** (local_prefix_workspace / local_prefix_name): hail_mail rows only. The managed-cloud console writes here when an org admin changes the visible hail-mail address. * **Send switch** (sends_enabled): custom rows only. false stops the domain from sending at all — it is skipped by sender selection and a send that names it explicitly is refused with 422. * **Inbound action edit** (inbound_enabled / forward_to / forward_rate_per_hour): any row kind. * **Agent route** (email_agent_id / email_agent_scope): any row kind. The agent must be in the organization and live; its first address turns on its Email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hail.api.emailDomains.update({ local_prefix_workspace: 'appointment', domain_id: '31559560-5f99-404d-86c3-e66399e5d83f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+| `local_prefix_workspace` | `string \| null` | No | New workspace prefix: the part before the '+'. It names the workspace, and one workspace only may hold it. A taken prefix returns 409. Only valid on kind='hail_mail' rows. Omit to leave unchanged. |
+| `local_prefix_name` | `string \| null` | No | New name prefix: the part after the '+'. An optional free name inside the workspace, such as a person or team. Without one the address is &lt;workspace&gt;@&lt;base&gt;. Only valid on kind='hail_mail' rows. Null or empty removes the name. Omit to leave unchanged. |
+| `local_prefix_user` | `string \| null` | No | Deprecated: use local_prefix_workspace. Same meaning. |
+| `local_prefix_org` | `string \| null` | No | Deprecated: use local_prefix_name. Same meaning. |
+| `inbound_enabled` | `boolean \| null` | No | Whether to accept inbound mail on this domain. Forward addresses are optional. Omit to leave unchanged. |
+| `forward_to` | `string[] \| null` | No | Email addresses to forward inbound mail to (at most 10). A new address that is not a verified member's login email gets a confirm link and receives nothing until it is clicked — see GET /forward-targets. Omit to leave unchanged. |
+| `forward_rate_per_hour` | `number \| null` | No | Cap on forwarded messages per hour. Omit to leave unchanged. |
+| `sends_enabled` | `boolean \| null` | No | Send switch for kind='custom' rows. False stops the domain from sending at all: skipped by default sender selection and a send naming it explicitly returns 422. Only allowed on custom rows; Omit to leave unchanged. |
+| `email_agent_id` | `string \| null` | No | The agent that answers mail to this address. The agent must be live; its first address turns on its email_enabled. A custom domain must be verified with inbound and sending on. Null stops agent replies. Omit to leave unchanged. |
+| `email_agent_scope` | `members \| anyone \| null` | No | Who the agent answers. 'members': verified members of the organization whose mail passes DMARC, and a caller answering the email their call sent them, who gets the same tools the agent has on calls. 'anyone': every sender whose mail passes DMARC and the spam and header rules; such a sender can make the agent use its tools. Mail without a DMARC pass gets no reply. Omit to leave unchanged, except that a new agent starts at 'members'. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  organization_id?: string | null,
+  kind?: string | null,
+  domain?: string | null,
+  local_prefix_workspace?: string | null | null,
+  local_prefix_name?: string | null | null,
+  verification_status?: string | null,
+  dns_records?: {
+    name?: string | null,
+    value?: string | null,
+    type?: string | null,
+    priority?: number | null | null
+  }[] | null,
+  mail_from_domain?: string | null | null,
+  mail_from_status?: string | null | null,
+  provider?: string | null,
+  verified_at?: string | null | null,
+  inbound_enabled?: boolean | null,
+  sends_enabled?: boolean | null,
+  forward_to?: string[] | null | null,
+  forward_rate_per_hour?: number | null | null,
+  email_agent_id?: string | null | null,
+  email_agent_scope?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  receive_ready?: boolean | null | null,
+  local_prefix_user?: string | null | null,
+  local_prefix_org?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## verify
+
+`emailDomains.verify`
+
+Re-poll the email provider for the current verification status. On-demand only — there is no background poller in v1. Operators / tenants hit this after publishing DNS to flip the row to verified. Hail-mail rows are no-ops (they're already verified by construction).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hail.api.emailDomains.verify({ domain_id: '31559560-5f99-404d-86c3-e66399e5d83f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  organization_id?: string | null,
+  kind?: string | null,
+  domain?: string | null,
+  local_prefix_workspace?: string | null | null,
+  local_prefix_name?: string | null | null,
+  verification_status?: string | null,
+  dns_records?: {
+    name?: string | null,
+    value?: string | null,
+    type?: string | null,
+    priority?: number | null | null
+  }[] | null,
+  mail_from_domain?: string | null | null,
+  mail_from_status?: string | null | null,
+  provider?: string | null,
+  verified_at?: string | null | null,
+  inbound_enabled?: boolean | null,
+  sends_enabled?: boolean | null,
+  forward_to?: string[] | null | null,
+  forward_rate_per_hour?: number | null | null,
+  email_agent_id?: string | null | null,
+  email_agent_scope?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  receive_ready?: boolean | null | null,
+  local_prefix_user?: string | null | null,
+  local_prefix_org?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

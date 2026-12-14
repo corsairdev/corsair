@@ -1,5 +1,6 @@
 import { logEventFromContext } from 'corsair/core';
-import { makeZohoBooksRequest } from '../client';
+import type { ZohoBooksApiDomainKeys } from '../client';
+import { makeZohoBooksRequest, resolveZohoBooksRegion } from '../client';
 import type { ZohoBooksContext } from '../index';
 import { zohoBooksOperationContracts, zohoBooksOperations } from '../openapi';
 import type {
@@ -23,7 +24,21 @@ import { zohoBooksOperationId } from '../schema/operation-types';
 export type ZohoBooksOperationContext = Pick<
 	ZohoBooksContext,
 	'key' | 'options' | '$getAccountId'
-> & { database?: ZohoBooksContext['database'] };
+> & {
+	database?: ZohoBooksContext['database'];
+	/** The account's keys; calls read its stored `api_domain` (data center). */
+	keys?: ZohoBooksApiDomainKeys;
+};
+
+/** The same context with the account's data center in `options.region`. */
+async function requestContext(
+	ctx: ZohoBooksOperationContext,
+): Promise<ZohoBooksOperationContext> {
+	return {
+		...ctx,
+		options: { ...ctx.options, region: await resolveZohoBooksRegion(ctx) },
+	};
+}
 
 export type ZohoBooksOperationEndpoint<
 	Id extends ZohoBooksOperationId = ZohoBooksOperationId,
@@ -51,7 +66,11 @@ export function createZohoBooksRuntimeOperationEndpoint(
 
 	return async (ctx, input) => {
 		const parsedInput = parseZohoBooksInput(operation, input);
-		const response = await makeZohoBooksRequest(ctx, operation, parsedInput);
+		const response = await makeZohoBooksRequest(
+			await requestContext(ctx),
+			operation,
+			parsedInput,
+		);
 		const parsedOutput = parseZohoBooksOutput(operation, response);
 		await logEventFromContext(
 			ctx,
@@ -90,7 +109,11 @@ export function createZohoBooksOperationEndpoint<
 		input: ZohoBooksOperationInputFor<Id>,
 	) => {
 		const parsedInput = parseZohoBooksTypedInput(operation, input);
-		const response = await makeZohoBooksRequest(ctx, operation, parsedInput);
+		const response = await makeZohoBooksRequest(
+			await requestContext(ctx),
+			operation,
+			parsedInput,
+		);
 		const parsedOutput = parseZohoBooksTypedOutput(operation, response);
 		await logEventFromContext(
 			ctx,

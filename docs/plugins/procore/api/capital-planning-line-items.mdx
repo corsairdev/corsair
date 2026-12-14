@@ -1,0 +1,238 @@
+---
+title: "Procore API: Capital Planning Line Items"
+sidebarTitle: "Capital Planning Line Items"
+description: "Procore API reference for Capital Planning Line Items: 4 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`capitalPlanningLineItems.create`
+
+Create a line item. Creates a new line item for a capital planning project.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.capitalPlanningLineItems.create({
+	company_id: '8',
+	procore_project_id: '353133',
+	name: 'Permits',
+	amount_type: 'flat',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Procore company identifier |
+| `procore_project_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `amount_type` | `flat \| unit_quantity \| percentage` | Yes | — |
+| `amount` | `string \| null` | No | Used when amount_type is flat. Omitted or null calculates to 0.00. At most 13 digits before the decimal point. |
+| `quantity` | `string \| null` | No | Used when amount_type is unit_quantity. Omitted or null calculates to 0.00. At most 11 digits before the decimal point. |
+| `unit_cost` | `string \| null` | No | Used when amount_type is unit_quantity. Omitted or null calculates to 0.00. At most 13 digits before the decimal point. |
+| `unit_type` | `string \| null` | No | — |
+| `percentage` | `string \| null` | No | Used when amount_type is percentage — "10.0000" means 10%. Must be between 0 and 100. Omitted or null calculates to 0.00. |
+| `position` | `number` | No | Display order. Items at or after this position shift down. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `parent_planned_amount` | `string \| number \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  amount_type?: string | null,
+  amount?: string | number | null | null,
+  quantity?: string | number | null | null,
+  unit_cost?: string | number | null | null,
+  unit_type?: string | number | null | null,
+  percentage?: string | number | null | null,
+  calculated_total?: string | number | null,
+  position?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`capitalPlanningLineItems.delete`
+
+Delete a line item. Deletes a line item and recomputes the parent planned_amount.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.capitalPlanningLineItems.delete({ company_id: '8', procore_project_id: '353133', line_item_id: '403236' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Procore company identifier |
+| `procore_project_id` | `string` | Yes | — |
+| `line_item_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`capitalPlanningLineItems.list`
+
+List line items. Returns all line items for a capital planning project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.capitalPlanningLineItems.list({ company_id: '8', procore_project_id: '353133' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Procore company identifier |
+| `procore_project_id` | `string` | Yes | — |
+| `snapshot_id` | `string` | No | When set, returns the stored data from the given completed snapshot instead of the live plan. The response shape is identical to the live plan. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+| `parent_remaining` | `string \| number \| null \| null` | No | — |
+| `parent_monthly_forecasts` | `Record<string, string \| number> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  amount_type?: string | null,
+  amount?: string | number | null | null,
+  quantity?: string | number | null | null,
+  unit_cost?: string | number | null | null,
+  unit_type?: string | number | null | null,
+  percentage?: string | number | null | null,
+  calculated_total?: string | number | null,
+  position?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  total?: string | number | null,
+  count?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`capitalPlanningLineItems.update`
+
+Update a line item. Updates a line item and recomputes the parent planned_amount.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.capitalPlanningLineItems.update({
+	company_id: '8',
+	procore_project_id: '353133',
+	line_item_id: '403236',
+	name: 'Permits',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Procore company identifier |
+| `procore_project_id` | `string` | Yes | — |
+| `line_item_id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `amount_type` | `flat \| unit_quantity \| percentage` | No | — |
+| `amount` | `string \| null` | No | Used when amount_type is flat. Send null to clear it. At most 13 digits before the decimal point. |
+| `quantity` | `string \| null` | No | Used when amount_type is unit_quantity. Send null to clear it. At most 11 digits before the decimal point. |
+| `unit_cost` | `string \| null` | No | Used when amount_type is unit_quantity. Send null to clear it. At most 13 digits before the decimal point. |
+| `unit_type` | `string \| null` | No | — |
+| `percentage` | `string \| null` | No | Used when amount_type is percentage — "10.0000" means 10%. Must be between 0 and 100. Send null to clear it. |
+| `position` | `number` | No | New display order. Neighboring items are rebalanced automatically. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `parent_planned_amount` | `string \| number \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  amount_type?: string | null,
+  amount?: string | number | null | null,
+  quantity?: string | number | null | null,
+  unit_cost?: string | number | null | null,
+  unit_type?: string | number | null | null,
+  percentage?: string | number | null | null,
+  calculated_total?: string | number | null,
+  position?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

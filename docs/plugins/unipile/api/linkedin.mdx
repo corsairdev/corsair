@@ -1,0 +1,1060 @@
+---
+title: "Unipile API: Linkedin"
+sidebarTitle: "Linkedin"
+description: "Unipile API reference for Linkedin: 16 `unipile.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Unipile API reference](/plugins/unipile/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## endorseSkill
+
+`linkedin.endorseSkill`
+
+Endorse a skill of a 1st-degree connection (skill_id from users.getProfile with linkedin_skills). The member is notified and it shows on their profile
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.linkedin.endorseSkill({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `member_id` | `string` | Yes | The ID of the member for which to endorse the skill. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `skill_id` | `string` | Yes | The endorsement ID for the selected skill. Use Get a User Profile with `linkedin_skills` in param `with_sections` to retrieve the skills you can endorse for the given member. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+
+
+
+---
+
+## getCompany
+
+`linkedin.getCompany`
+
+Get a LinkedIn company page by numeric ID or URL slug: description, industry, size, locations, website. LinkedIn advises at most 80 a day (150 with Premium), so this is not retried after a timeout or 5xx
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.linkedin.getCompany({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | The ID of the company to retrieve the profile of. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the Company for the provider. |
+| `name` | `string` | Yes | The name of the Company. |
+| `profile_url` | `string \| null` | No | The public profile URL of the Company. |
+| `public_picture_url` | `string \| null` | No | The public picture URL of the Company. |
+| `public_identifier` | `string \| null` | No | The public identifier of the Company. |
+| `followers_count` | `number \| null` | No | The number of followers of the Company. |
+| `is_following` | `boolean \| null` | No | Whether the current user is following the Company. |
+| `object` | `string` | Yes | — |
+| `description` | `string \| null` | No | The description of the Company. |
+| `tagline` | `string \| null` | No | The tagline of the Company. |
+| `is_school` | `boolean` | Yes | Whether the Company is a school. |
+| `is_active` | `boolean` | Yes | Whether the Company is currently in activity. |
+| `is_archived` | `boolean` | Yes | Whether the Company has been archived. |
+| `is_employee` | `boolean` | Yes | Whether the current user is an employee of the Company. |
+| `is_verified` | `boolean` | Yes | Whether the Company has been verified. |
+| `is_claimable` | `boolean` | Yes | Whether the Company can be claimed. |
+| `is_claimable_by_viewer` | `boolean` | Yes | Whether the Company can be claimed by the current user. |
+| `verified_at` | `string \| null` | No | The date on which the Company was verified. Uses ISO 8601 UTC datetime (YYYY-MM-DDTHH:MM:SS.sssZ). |
+| `mailbox` | `object` | Yes | The mailbox informations of the Company. |
+| `viewer_roles` | `object[]` | Yes | The list of roles the current user may have in the Company. |
+| `locations` | `object[]` | Yes | The list of locations related to the Company. |
+| `industry` | `string[]` | Yes | A list of industries associated with the the Company. |
+| `activities` | `string[] \| null` | No | The list of activities of the Company. |
+| `website` | `string \| null` | No | The website URL of the Company. |
+| `establishment_year` | `number \| null` | No | The year the Company was established. |
+| `phone` | `string \| null` | No | The phone number of the Company. |
+| `fields_of_expertise` | `string[] \| null` | No | The list of fields of expertise of the Company. |
+| `acquired_by` | `object \| null` | No | The acquirer company. |
+| `insights` | `object` | Yes | Insights about the company. |
+| `funding` | `object \| null` | No | Company funding information. |
+| `hashtags` | `string[]` | Yes | The list of hashtags related to the Company. |
+
+<AccordionGroup>
+<Accordion title="mailbox full type">
+
+```text
+{
+  id: string,
+  enabled: boolean
+}
+```
+</Accordion>
+
+<Accordion title="viewer_roles full type">
+
+```text
+{
+  type: string,
+  description: string
+}[]
+```
+</Accordion>
+
+<Accordion title="locations full type">
+
+```text
+{
+  is_headquarter: boolean,
+  country_code: string,
+  city?: string | null,
+  area?: string | null,
+  postal_code?: string | null,
+  street?: string | null,
+  description?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="acquired_by full type">
+
+```text
+{
+  object: string,
+  id: string,
+  name: string,
+  profile_url?: string | null,
+  public_picture_url?: string | null,
+  public_identifier?: string | null,
+  followers_count?: number | null,
+  is_following?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="insights full type">
+
+```text
+{
+  headcount?: number | null,
+  headcount_range?: {
+    from?: number | null,
+    to?: number | null
+  } | null,
+  heacount_growth?: any[] | null,
+  growth_periods?: any[] | null,
+  average_tenure?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="funding full type">
+
+```text
+{
+  crunchbase?: {
+    rounds_url: string,
+    rounds_count: number,
+    company_url: string,
+    last_round: Record<string, any>
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCompanyFollowCredits
+
+`linkedin.getCompanyFollowCredits`
+
+Get a company page's remaining follow-invitation credits and when they reset
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.linkedin.getCompanyFollowCredits({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | The numeric LinkedIn company ID. The owner of the account must be an administrator of the page. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+| `remaining_credit` | `number` | Yes | The remaining credit for inviting members to follow the company page. |
+| `credit_grant` | `number` | Yes | The credit that is granted to you on each reset. |
+| `resets_on` | `string` | Yes | The next reset date of the credits. Uses ISO 8601 UTC datetime (YYYY-MM-DDTHH:MM:SS.sssZ). |
+
+
+
+---
+
+## getInmailCredits
+
+`linkedin.getInmailCredits`
+
+Get how many InMail credits the LinkedIn account has left (classic, sales_navigator or recruiter; all when omitted). Check before an InMail with inboxes.startChat
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.linkedin.getInmailCredits({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `service` | `classic \| recruiter \| sales_navigator` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+| `credits` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="credits full type">
+
+```text
+{
+  classic?: number | null,
+  recruiter?: number | null,
+  sales_navigator?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSearchParameters
+
+`linkedin.getSearchParameters`
+
+Look up the IDs LinkedIn searches need (type LOCATION, COMPANY, INDUSTRY, SCHOOL, JOB_TITLE, SKILL… plus keywords; up to 100). Searches, profile views and profile updates take these IDs, not text
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.linkedin.getSearchParameters({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `type` | `LOCATION \| COMPANY \| RELATION \| PEOPLE \| SCHOOL \| INDUSTRY \| SERVICE \| JOB_FUNCTION \| JOB_TITLE \| EMPLOYMENT_TYPE \| SKILL` | Yes | — |
+| `keywords` | `string` | Yes | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| null` | No | Total number of results if supported by the provider. |
+| `next_cursor` | `string \| null` | No | Cursor to get the next page of results if supported. Else use `offset`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object: string,
+  id: string,
+  name: string,
+  metadata?: Record<string, any> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## inviteToFollowCompany
+
+`linkedin.inviteToFollowCompany`
+
+Invite 1st-degree connections (ACo… IDs) to follow a company page the account administers. Spends the page's monthly credits; success can be partial (invitations_count), so never resend the whole batch
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.linkedin.inviteToFollowCompany({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | The numeric LinkedIn company ID. The owner of the account must be an administrator of the page. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `member_ids` | `string[]` | Yes | A list of member profile IDs (ACo...) identifying the members to invite to follow the company page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  invitations_ids: string[],
+  invitations_count: {
+    success: number,
+    failed: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listContracts
+
+`linkedin.listContracts`
+
+List the Sales Navigator or Recruiter contracts (seats) the account can use (403 unless that product was activated when the account was linked)
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.linkedin.listContracts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+| `contracts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contracts full type">
+
+```text
+{
+  object: string,
+  product: string,
+  selected: boolean,
+  id: string,
+  name: string,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listManagedCompanyPages
+
+`linkedin.listManagedCompanyPages`
+
+List the LinkedIn company pages the account administers; their IDs work as post_as, comment_as, react_as and for follow invitations
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.linkedin.listManagedCompanyPages({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| null` | No | Total number of results if supported by the provider. |
+| `next_cursor` | `string \| null` | No | Cursor to get the next page of results if supported. Else use `offset`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object: string,
+  id: string,
+  mailbox_id: string,
+  name: string,
+  messaging_enabled?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProfileViews
+
+`linkedin.listProfileViews`
+
+List who viewed the account's LinkedIn profile, with offset paging and filters (date range, industry, company, location). Without Premium the data is limited and filters are ignored
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.linkedin.listProfileViews({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `sort_by` | `DATE \| RELEVANCE` | No | — |
+| `date_range` | `number` | No | — |
+| `industry` | `string[]` | No | — |
+| `company` | `string[]` | No | — |
+| `location` | `string[]` | No | — |
+| `details_sections` | `(COMPANIES \| INDUSTRIES \| LOCATIONS)[]` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+| `entities` | `object[]` | Yes | A collection of profile view entities. |
+| `analytics` | `object \| null` | No | Profile views analytics will only be present in the first request of a series of paginated requests. |
+
+<AccordionGroup>
+<Accordion title="entities full type">
+
+```text
+{
+  object: string,
+  id: string | null,
+  public_identifier: string,
+  name: string,
+  picture_url?: string | null,
+  network_distance?: string | null,
+  premium?: boolean | null,
+  verified?: boolean | null,
+  last_visited: Record<string, any> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="analytics full type">
+
+```text
+{
+  object: string,
+  views_count: number,
+  highlights?: {
+    top_location?: string | null,
+    top_company?: string | null,
+    top_industry?: string | null
+  } | null,
+  details?: {
+    locations?: Record<string, any> | null,
+    companies?: Record<string, any> | null,
+    industries?: Record<string, any> | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## request
+
+`linkedin.request`
+
+Advanced: send a raw request to any LinkedIn endpoint through the account's session and get LinkedIn's response as is. Can read or change anything the account can; prefer the typed operations. Never retried after a timeout or 5xx
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.linkedin.request({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `url` | `string` | Yes | The specific LinkedIn public API endpoint you need to call. Path variables can be declared with the `:VARIABLE_NAME` syntax. |
+| `method` | `GET \| POST \| PUT \| PATCH \| DELETE` | Yes | The HTTP method to use when performing the request. |
+| `body` | `Record<string, any>` | No | A body object to send in the request. |
+| `binary_body` | `string` | No | Binary content in base64 to be sent with POST/PUT/PATCH requests. Overrides `body` param. |
+| `headers` | `Record<string, string \| null>` | No | A headers object to include in the request. Null value may be used in order to remove a specific header from the default set. |
+| `path_variables` | `Record<string, string>` | No | The Path variables that have been declared in the URL. Each variable must have a corresponding VARIABLE_NAME key to be injected in the URL. |
+| `query_params` | `Record<string, string>` | No | Query parameters to include in the request URL. |
+| `bypass_url_encoding` | `boolean` | No | Whether to bypass URL encoding for query parameters or form-urlencoded body, so you can handle encoding yourself. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## searchCompanies
+
+`linkedin.searchCompanies`
+
+Search LinkedIn companies by keywords, location, industry and headcount (IDs from linkedin.getSearchParameters); cursor paging. Counts toward LinkedIn's daily search limit
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.linkedin.searchCompanies({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `cursor` | `string` | No | — |
+| `keywords` | `string` | No | A keyword or group of keywords. |
+| `location` | `string[]` | No | A list of parameter IDs. Use List Search Parameters with `LOCATION` type to find out the possible values. Native filter : Locations |
+| `industry` | `string[]` | No | A list of parameter IDs. Use List Search Parameters with `INDUSTRY` type to find out the possible values. Native filter : Industry |
+| `headcount` | `object[]` | No | A list of company headcount ranges. |
+| `has_job_postings` | `boolean` | No | Whether the companies should have active job postings on LinkedIn. Native filter : Job listings on LinkedIn |
+| `is_employing_relations` | `boolean` | No | Whether the companies should have first degree relations among employees. Native filter : Relations |
+
+<AccordionGroup>
+<Accordion title="headcount full type">
+
+```text
+{
+  min?: number,
+  max?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| null` | No | Total number of results if supported by the provider. |
+| `next_cursor` | `string \| null` | No | Cursor to get the next page of results if supported. Else use `offset`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object: string,
+  id: string,
+  display_name: string,
+  public_identifier?: string | null,
+  profile_url?: string | null,
+  public_picture_url?: string | null,
+  public_picture_url_large?: string | null,
+  location?: string | null,
+  industry?: string | null,
+  summary?: string | null,
+  relations_count?: number | null,
+  product: string,
+  job_postings_count?: number | null,
+  followers_count?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchFromUrl
+
+`linkedin.searchFromUrl`
+
+Run a LinkedIn search from a linkedin.com/search/results/people, /companies or /content URL; page with next_cursor and the same URL. Counts toward LinkedIn's daily search limit (about 1,000 profiles)
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.linkedin.searchFromUrl({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `url` | `string` | Yes | The URL to perform the search from. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `total_count` | `number \| null` | No | Total number of results if supported by the provider. |
+| `next_cursor` | `string \| null` | No | Cursor to get the next page of results if supported. Else use `offset`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object: string,
+  id: string,
+  member_id?: string | null,
+  display_name: string,
+  public_identifier?: string | null,
+  profile_url?: string | null,
+  public_picture_url?: string | null,
+  public_picture_url_large?: string | null,
+  relations_count?: number | null,
+  location?: string | null,
+  headline?: string | null,
+  network_distance: string,
+  can_send_inmail?: boolean | null,
+  product: string,
+  followers_count?: number | null,
+  industry?: string | null,
+  is_verified?: boolean | null,
+  keywords_match?: string | null,
+  is_premium?: boolean | null,
+  is_open_profile?: boolean | null,
+  shared_relations_count?: number | null,
+  website_url?: string | null,
+  portfolio_url?: string | null,
+  services_page_url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchJobs
+
+`linkedin.searchJobs`
+
+Search LinkedIn job postings by keywords, company, location, function and title (IDs from linkedin.getSearchParameters); offset paging, up to 100 per page
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.linkedin.searchJobs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `keywords` | `string` | No | A keyword or group of keywords. |
+| `sort_by` | `RELEVANCE \| DATE` | No | The sort method. Native filter : Sort by |
+| `date_posted` | `PAST_DAY \| PAST_WEEK \| PAST_MONTH` | No | The time period when the jobs should have been published. Native filter : Date posted |
+| `workplace_type` | `(ON_SITE \| REMOTE \| HYBRID)[]` | No | A list of workplace types. Native filter : Remote |
+| `seniority` | `(INTERNSHIP \| ENTRY_LEVEL \| ASSOCIATE \| MID_SENIOR_LEVEL \| DIRECTOR \| EXECUTIVE)[]` | No | A list of experience levels required by the jobs. Native filter : Experience level |
+| `employment_status` | `(FULL_TIME \| PART_TIME \| CONTRACT \| TEMPORARY \| VOLUNTEER \| INTERNSHIP \| OTHER)[]` | No | A list of employment statuses. Native filter : Job type |
+| `company` | `string[]` | No | A list of parameter IDs. Use List Search Parameters with `COMPANY` type to find out the possible values. Native filter : Company |
+| `primary_location` | `string` | No | A parameter ID. Use List Search Parameters with `LOCATION` type to find out the possible values. Native filter : Primary location |
+| `location` | `string[]` | No | A list of parameter IDs. Use List Search Parameters with `LOCATION` type to find out the possible values. Native filter : Location |
+| `location_radius` | `number` | No | The distance radius around the location in kilometers. Native filter : Distance |
+| `industry` | `string[]` | No | A list of parameter IDs. Use List Search Parameters with `INDUSTRY` type to find out the possible values. Native filter : Industry |
+| `function` | `string[]` | No | A list of parameter IDs. Use List Search Parameters with `JOB_FUNCTION` type to find out the possible values. Native filter : Job function |
+| `job_title` | `string[]` | No | A list of parameter IDs. Use List Search Parameters with `JOB_TITLE` type to find out the possible values. Native filter : Job title |
+| `easy_apply` | `boolean` | No | Whether the application can me made directly on LinkedIn. Native filter : Easy apply |
+| `has_verifications` | `boolean` | No | Whether the jobs have a verification badge. Native filter : Has verifications |
+| `under_10_applicants` | `boolean` | No | Whether the jobs didn't receive more than 10 applications. Native filter : Under 10 applicants |
+| `in_your_network` | `boolean` | No | Whether the jobs have been published by relations of you. Native filter : In your network |
+| `fair_chance_employer` | `boolean` | No | Whether the jobs accept applicants with criminal records. Native filter : Fair chance employer |
+| `salary` | `object` | No | The minimum salary. Native filter : Salary |
+| `benefits` | `(MEDICAL_INSURANCE \| VISION_INSURANCE \| DENTAL_INSURANCE \| DISABILITY_INSURANCE \| 401(K) \| PENSION_PLAN \| PAID_MATERNITY_LEAVE \| PAID_PATERNITY_LEAVE \| COMMUTER_BENEFITS \| STUDENT_LOAN_ASSISTANCE \| TUITION_ASSISTANCE)[]` | No | A list of benefits. |
+| `commitments` | `(CAREER_GROWTH_AND_LEARNING \| DIVERSITY_EQUITY_AND_INCLUSION \| ENVIRONMENTAL_SUSTAINABILITY \| SOCIAL_IMPACT \| WORK_LIFE_BALANCE)[]` | No | A list of commitments. |
+
+<AccordionGroup>
+<Accordion title="salary full type">
+
+```text
+{
+  currency: USD,
+  starting_from: number
+} | {
+  currency: AUD,
+  starting_from: number
+} | {
+  currency: GBP,
+  starting_from: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| null` | No | Total number of results if supported by the provider. |
+| `next_cursor` | `string \| null` | No | Cursor to get the next page of results if supported. Else use `offset`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object: string,
+  id: string,
+  title: string,
+  location?: string | null,
+  listed_at?: string | null,
+  workplace_type?: string | null,
+  url: string,
+  is_repost: boolean,
+  is_promoted: boolean,
+  easy_apply: boolean,
+  few_applicants: boolean,
+  company: Record<string, any>,
+  insights: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchPeople
+
+`linkedin.searchPeople`
+
+Search LinkedIn people by keywords, location, company, school, industry and network distance (IDs from linkedin.getSearchParameters); 10 per page, cursor paging. LinkedIn advises at most 1,000 profiles a day
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.linkedin.searchPeople({ account_id: 'acc_9f2c1d7e', keywords: 'head of engineering', network_distance: [2] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `cursor` | `string` | No | — |
+| `keywords` | `string` | No | A keyword or group of keywords. |
+| `network_distance` | `number[]` | No | A list of connection degrees (1 for First, 2 for Second and 3 for Third+). Native filter : Connections |
+| `location` | `string[]` | No | A list of parameter IDs. Use List Search Parameters with `LOCATION` type to find out the possible values. Native filter : Locations |
+| `current_company` | `string[]` | No | A list of parameter IDs. Use List Search Parameters with `COMPANY` type to find out the possible values. Native filter : Current company |
+| `past_company` | `string[]` | No | A list of parameter IDs. Use List Search Parameters with `COMPANY` type to find out the possible values. Native filter : Past company |
+| `school` | `string[]` | No | A list of parameter IDs. Use List Search Parameters with `SCHOOL` type to find out the possible values. Native filter : School |
+| `connections_of` | `string` | No | A parameter ID. Use List Search Parameters with `RELATION` type to find out the possible values. Native filter : Connections of |
+| `followers_of` | `string` | No | A parameter ID. Use List Search Parameters with `PEOPLE` type to find out the possible values. Native filter : Followers of |
+| `industry` | `string[]` | No | A list of parameter IDs. Use List Search Parameters with `INDUSTRY` type to find out the possible values. Native filter : Industry |
+| `service` | `string[]` | No | A list of parameter IDs. Use List Search Parameters with `SERVICE` type to find out the possible values. Native filter : Service categories |
+| `profile_language` | `string[]` | No | A list of ISO 639-1 language codes. Native filter : Profile language |
+| `open_to_volunteering` | `boolean` | No | Whether the users should be open to volunteering. Native filter : Open to Volunteering |
+| `advanced_keywords` | `object` | No | A set of advanced keywords based filters. Native filter : Keywords |
+
+<AccordionGroup>
+<Accordion title="advanced_keywords full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  title?: string,
+  company?: string,
+  school?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| null` | No | Total number of results if supported by the provider. |
+| `next_cursor` | `string \| null` | No | Cursor to get the next page of results if supported. Else use `offset`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object: string,
+  id: string,
+  member_id?: string | null,
+  display_name: string,
+  public_identifier?: string | null,
+  profile_url?: string | null,
+  public_picture_url?: string | null,
+  public_picture_url_large?: string | null,
+  relations_count?: number | null,
+  location?: string | null,
+  headline?: string | null,
+  network_distance: string,
+  can_send_inmail?: boolean | null,
+  product: string,
+  followers_count?: number | null,
+  industry?: string | null,
+  is_verified?: boolean | null,
+  keywords_match?: string | null,
+  is_premium?: boolean | null,
+  is_open_profile?: boolean | null,
+  shared_relations_count?: number | null,
+  website_url?: string | null,
+  portfolio_url?: string | null,
+  services_page_url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchPosts
+
+`linkedin.searchPosts`
+
+Search LinkedIn posts by keywords, author or mention (IDs from linkedin.getSearchParameters), to find people engaging with a topic; cursor paging, up to 49 per page. Counts toward the daily search limit
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.linkedin.searchPosts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `keywords` | `string` | No | A keyword or group of keywords. |
+| `sort_by` | `RELEVANCE \| DATE` | No | The sort method. Native filter : Sort by |
+| `date_posted` | `PAST_DAY \| PAST_WEEK \| PAST_MONTH` | No | The time period when the posts should have been published. Native filter : Date posted |
+| `content_type` | `VIDEOS \| IMAGES \| JOB_POSTS \| LIVE_VIDEOS \| DOCUMENTS \| COLLABORATIVE_ARTICLES` | No | Any media or non text-only resource that should be included in the posts. Native filter : Content type |
+| `posted_by` | `object` | No | The users/companies who published the posts. |
+| `mentioning` | `object` | No | The users/companies mentionned in the posts. |
+| `author` | `object` | No | Advanced filters on post authors. |
+
+<AccordionGroup>
+<Accordion title="posted_by full type">
+
+```text
+{
+  member?: string[],
+  company?: string[],
+  me?: boolean,
+  relations?: boolean,
+  people_you_follow?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="mentioning full type">
+
+```text
+{
+  member?: string[],
+  company?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="author full type">
+
+```text
+{
+  keywords?: string,
+  company?: string[],
+  industry?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| null` | No | Total number of results if supported by the provider. |
+| `next_cursor` | `string \| null` | No | Cursor to get the next page of results if supported. Else use `offset`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object: string,
+  id: string,
+  share_url: string,
+  created_at: string,
+  title?: string | null,
+  text: string,
+  author: Record<string, any>,
+  user_reacted: boolean | string,
+  permissions: Record<string, any>,
+  reactions_counter: any[] | null,
+  comments_counter: number | null,
+  reposts_counter: number | null,
+  poll?: Record<string, any> | null,
+  event?: Record<string, any> | null,
+  attachments: any[],
+  analytics?: Record<string, any> | null,
+  specifics?: any | null,
+  is_repost: boolean,
+  reposted_by?: Record<string, any> | null,
+  quoted_post?: Record<string, any> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## selectContract
+
+`linkedin.selectContract`
+
+Switch to another Sales Navigator or Recruiter contract; later calls and webhooks for that product use it
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.linkedin.selectContract({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | The ID of the contract to be activated on the account. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+| `contract` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contract full type">
+
+```text
+{
+  object: string,
+  product: string,
+  selected: boolean,
+  id: string,
+  name: string,
+  description?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

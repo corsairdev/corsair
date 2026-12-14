@@ -1,0 +1,2294 @@
+---
+title: "Bidsketch API reference"
+sidebarTitle: "API"
+description: "API reference for the Bidsketch plugin in Corsair: every `bidsketch.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Clients
+
+### create
+
+`clients.create`
+
+Will create a client using the provided data.
+
+**Risk:** `write`
+
+```ts
+await corsair.bidsketch.api.clients.create({ first_name: 'Ferris', last_name: 'Bueller', email: 'ferris@saveferris.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `first_name` | `string` | Yes | The client's first name if they are a person |
+| `last_name` | `string` | Yes | The client's last name if they are a person |
+| `email` | `string` | Yes | The client's primary email address |
+| `name` | `string` | No | The client's full name or company name |
+| `phone` | `string` | No | The client's primary phone number |
+| `alt_phone` | `string` | No | The client's alternate phone number |
+| `website` | `string` | No | The client's website |
+| `address_field_one` | `string` | No | The first field in a client's address |
+| `address_field_two` | `string` | No | The second field in a client's address |
+| `city` | `string` | No | The city in a client's address |
+| `state` | `string` | No | The state in a client's address |
+| `postal_zip` | `string` | No | The postal code for a client's address |
+| `country` | `string` | No | The country in a client's address |
+| `notes` | `string` | No | Notes about the client. Will return with quotes escaped, but does not need to be submitted escaped. |
+| `other_contact` | `object` | No | A hash containing secondary contact information |
+
+<AccordionGroup>
+<Accordion title="other_contact full type">
+
+```text
+{
+  first_name: string,
+  last_name: string,
+  email: string,
+  phone?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  app_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  name?: string | null,
+  phone?: string | null,
+  email?: string | null,
+  alt_phone?: string | null,
+  website?: string | null,
+  address_field_one?: string | null,
+  address_field_two?: string | null,
+  city?: string | null,
+  state?: string | null,
+  postal_zip?: string | null,
+  country?: string | null,
+  notes?: string | null,
+  other_contact?: {
+    phone?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`clients.delete`
+
+Will delete a client and return 204 No Content.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bidsketch.api.clients.delete({ client_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+
+
+
+---
+
+### get
+
+`clients.get`
+
+Will get the client whose id is 1.
+
+**Risk:** `read`
+
+```ts
+await corsair.bidsketch.api.clients.get({ client_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  app_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  name?: string | null,
+  phone?: string | null,
+  email?: string | null,
+  alt_phone?: string | null,
+  website?: string | null,
+  address_field_one?: string | null,
+  address_field_two?: string | null,
+  city?: string | null,
+  state?: string | null,
+  postal_zip?: string | null,
+  country?: string | null,
+  notes?: string | null,
+  other_contact?: {
+    phone?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`clients.list`
+
+Will return all the clients on the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.bidsketch.api.clients.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number. Defaults to 1. |
+| `per_page` | `number` | No | Items per page. Defaults to 100. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  app_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  name?: string | null,
+  phone?: string | null,
+  email?: string | null
+}[] | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`clients.update`
+
+Will update a client using the provided data.
+
+**Risk:** `write`
+
+```ts
+await corsair.bidsketch.api.clients.update({ client_id: 1, first_name: 'Jimmy', last_name: 'Bond' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_id` | `number` | Yes | — |
+| `first_name` | `string` | No | The client's first name if they are a person |
+| `last_name` | `string` | No | The client's last name if they are a person |
+| `email` | `string` | No | The client's primary email address |
+| `name` | `string` | No | The client's full name or company name |
+| `phone` | `string` | No | The client's primary phone number |
+| `alt_phone` | `string` | No | The client's alternate phone number |
+| `website` | `string` | No | The client's website |
+| `address_field_one` | `string` | No | The first field in a client's address |
+| `address_field_two` | `string` | No | The second field in a client's address |
+| `city` | `string` | No | The city in a client's address |
+| `state` | `string` | No | The state in a client's address |
+| `postal_zip` | `string` | No | The postal code for a client's address |
+| `country` | `string` | No | The country in a client's address |
+| `notes` | `string` | No | Notes about the client. Will return with quotes escaped, but does not need to be submitted escaped. |
+| `other_contact` | `object` | No | A hash containing secondary contact information |
+
+<AccordionGroup>
+<Accordion title="other_contact full type">
+
+```text
+{
+  first_name: string,
+  last_name: string,
+  email: string,
+  phone?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  app_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  name?: string | null,
+  phone?: string | null,
+  email?: string | null,
+  alt_phone?: string | null,
+  website?: string | null,
+  address_field_one?: string | null,
+  address_field_two?: string | null,
+  city?: string | null,
+  state?: string | null,
+  postal_zip?: string | null,
+  country?: string | null,
+  notes?: string | null,
+  other_contact?: {
+    phone?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Fees
+
+### create
+
+`fees.create`
+
+Will create a fee with the provided data.
+
+**Risk:** `write`
+
+```ts
+await corsair.bidsketch.api.fees.create({
+	name: 'Labor',
+	feetype: 'hourly',
+	amount: 50,
+	quantity: 4,
+	description: '<p>We are not working for free.</p>',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of a fee |
+| `amount` | `number` | Yes | The amount of a fee. For fixed fees, this is a total. For calculated fees, this is the amount per unit. |
+| `feetype` | `fixed \| hourly \| monthly \| yearly \| custom` | Yes | Specifies the type of fee. Must be one of `fixed`, `hourly`, `monthly`, `yearly`, or `custom` |
+| `unit` | `string` | No | The unit used when labeling custom fees. Only settable with `custom` fees. Will be `Hour` for `hourly`, `Month` for `monthly`, and `Year` for `yearly`. |
+| `quantity` | `number` | No | The quantity used for calculated fees. |
+| `category` | `string` | No | A fee category to group fees together. Can be any string. |
+| `description` | `string` | No | HTML formatted content |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  url?: string | null,
+  app_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  category?: string | null,
+  quantity?: number | null,
+  total?: number | null,
+  currency?: string | null,
+  amount?: number | null,
+  unit?: string | null,
+  details?: string | null,
+  feetype?: string | null,
+  description?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`fees.delete`
+
+Will delete that fee for the selected Bidsketch fees.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bidsketch.api.fees.delete({ fee_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fee_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+
+
+
+---
+
+### get
+
+`fees.get`
+
+To get a single fee for the selected Bidsketch fees.
+
+**Risk:** `read`
+
+```ts
+await corsair.bidsketch.api.fees.get({ fee_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fee_id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  url?: string | null,
+  app_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  category?: string | null,
+  quantity?: number | null,
+  total?: number | null,
+  currency?: string | null,
+  amount?: number | null,
+  unit?: string | null,
+  details?: string | null,
+  feetype?: string | null,
+  description?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`fees.list`
+
+Will list all the fees saved to the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.bidsketch.api.fees.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number. Defaults to 1. |
+| `per_page` | `number` | No | Items per page. Defaults to 100. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  url?: string | null,
+  app_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  category?: string | null,
+  total?: number | null,
+  feetype?: string | null,
+  details?: string | null
+}[] | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`fees.update`
+
+Will update a fee with the provided data.
+
+**Risk:** `write`
+
+```ts
+await corsair.bidsketch.api.fees.update({
+	fee_id: 1,
+	feetype: 'custom',
+	amount: 8000,
+	quantity: 4,
+	unit: 'Plutonium Stick',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fee_id` | `number` | Yes | — |
+| `name` | `string` | No | The name of a fee |
+| `amount` | `number` | No | The amount of a fee. For fixed fees, this is a total. For calculated fees, this is the amount per unit. |
+| `feetype` | `fixed \| hourly \| monthly \| yearly \| custom` | No | Specifies the type of fee. Must be one of `fixed`, `hourly`, `monthly`, `yearly`, or `custom` |
+| `unit` | `string` | No | The unit used when labeling custom fees. Only settable with `custom` fees. Will be `Hour` for `hourly`, `Month` for `monthly`, and `Year` for `yearly`. |
+| `quantity` | `number` | No | The quantity used for calculated fees. |
+| `category` | `string` | No | A fee category to group fees together. Can be any string. |
+| `description` | `string` | No | HTML formatted content |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  url?: string | null,
+  app_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  category?: string | null,
+  quantity?: number | null,
+  total?: number | null,
+  currency?: string | null,
+  amount?: number | null,
+  unit?: string | null,
+  details?: string | null,
+  feetype?: string | null,
+  description?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Proposal Fees
+
+### create
+
+`proposalFees.create`
+
+Will create a proposal fee with the provided data.
+
+**Risk:** `write`
+
+```ts
+await corsair.bidsketch.api.proposalFees.create({
+	proposal_id: 1,
+	name: 'Labor',
+	feetype: 'hourly',
+	optional: false,
+	amount: 50,
+	quantity: 4,
+	description: '<p>We are not working for free.</p>',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proposal_id` | `number` | Yes | — |
+| `name` | `string` | Yes | The name of a fee |
+| `amount` | `number` | Yes | The amount of a fee. For fixed fees, this is a total. For calculated fees, this is the amount per unit. |
+| `feetype` | `fixed \| hourly \| monthly \| yearly \| custom` | Yes | Specifies the type of fee. Must be one of `fixed`, `hourly`, `monthly`, `yearly`, or `custom` |
+| `unit` | `string` | No | The unit used when labeling custom fees. Only settable with `custom` fees. Will be `Hour` for `hourly`, `Month` for `monthly`, and `Year` for `yearly`. |
+| `quantity` | `number` | No | The quantity used for calculated fees. |
+| `category` | `string` | No | A fee category to group fees together. Can be any string. |
+| `description` | `string` | Yes | HTML formatted content |
+| `optional` | `boolean` | No | Whether the fee is optional. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  name?: string | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  feetype?: string | null,
+  optional?: boolean | null,
+  currency?: string | null,
+  total?: number | null,
+  unit_amount?: number | null,
+  details?: string | null,
+  quantity?: any | null | null,
+  unit?: any | null | null,
+  description?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`proposalFees.delete`
+
+Will delete that proposal fee.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bidsketch.api.proposalFees.delete({ proposal_id: 1, fee_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proposal_id` | `number` | Yes | — |
+| `fee_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+
+
+
+---
+
+### get
+
+`proposalFees.get`
+
+To get a single fee for a proposal.
+
+**Risk:** `read`
+
+```ts
+await corsair.bidsketch.api.proposalFees.get({ proposal_id: 1, fee_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proposal_id` | `number` | Yes | — |
+| `fee_id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  name?: string | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  feetype?: string | null,
+  optional?: boolean | null,
+  currency?: string | null,
+  total?: number | null,
+  unit_amount?: number | null,
+  details?: string | null,
+  quantity?: any | null | null,
+  unit?: any | null | null,
+  description?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`proposalFees.list`
+
+Will list all the fees for a proposal.
+
+**Risk:** `read`
+
+```ts
+await corsair.bidsketch.api.proposalFees.list({ proposal_id: 1, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proposal_id` | `number` | Yes | — |
+| `page` | `number` | No | Page number. Defaults to 1. |
+| `per_page` | `number` | No | Items per page. Defaults to 100. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  total?: number | null,
+  optional?: boolean | null,
+  feetype?: string | null
+}[] | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`proposalFees.update`
+
+Will update a proposal fee with the provided data.
+
+**Risk:** `write`
+
+```ts
+await corsair.bidsketch.api.proposalFees.update({
+	proposal_id: 1,
+	fee_id: 1,
+	feetype: 'custom',
+	amount: 8000,
+	quantity: 4,
+	unit: 'Plutonium Stick',
+	description: '<p>Time travel and materials.</p>',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proposal_id` | `number` | Yes | — |
+| `fee_id` | `number` | Yes | — |
+| `name` | `string` | No | The name of a fee |
+| `amount` | `number` | No | The amount of a fee. For fixed fees, this is a total. For calculated fees, this is the amount per unit. |
+| `feetype` | `fixed \| hourly \| monthly \| yearly \| custom` | No | Specifies the type of fee. Must be one of `fixed`, `hourly`, `monthly`, `yearly`, or `custom` |
+| `unit` | `string` | No | The unit used when labeling custom fees. Only settable with `custom` fees. Will be `Hour` for `hourly`, `Month` for `monthly`, and `Year` for `yearly`. |
+| `quantity` | `number` | No | The quantity used for calculated fees. |
+| `category` | `string` | No | A fee category to group fees together. Can be any string. |
+| `description` | `string` | No | HTML formatted content |
+| `optional` | `boolean` | No | Whether the fee is optional. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  name?: string | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  feetype?: string | null,
+  optional?: boolean | null,
+  currency?: string | null,
+  total?: number | null,
+  unit_amount?: number | null,
+  details?: string | null,
+  quantity?: any | null | null,
+  unit?: any | null | null,
+  description?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Proposals
+
+### create
+
+`proposals.create`
+
+Will create a proposal with the provided data.
+
+**Risk:** `write`
+
+```ts
+await corsair.bidsketch.api.proposals.create({ name: 'Auto Detailing for Mr. McFly', description: 'A wash and a coat of wax for a BMW 733i', client_id: 163452 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The proposal's name |
+| `client_id` | `number` | Yes | The id for this proposal's client. Note: This is returned in the client hash, but needs to be passed as `client_id` when creating or updating a proposal. |
+| `currency` | `string` | No | An [ISO currency code](http://en.wikipedia.org/wiki/ISO_4217) that represents the proposal currency |
+| `description` | `string` | Yes | A summary of the proposal |
+| `proposal_date` | `string` | No | An optional attribute to set a specific date for the proposal. Returns a datetime string, but accepts '11/5/1955' when being set |
+| `tax` | `number` | No | When reading, this value is the calculated tax amount. When setting, this should be a decimal that represents a percent. |
+| `tax2` | `number` | No | When reading, this value is the calculated secondary tax amount. When setting, this should be a decimal that represents a percent. |
+| `discount` | `number` | No | When reading, this value is the calculated discount amount. When setting, this should be a decimal that represents a percent. |
+| `settings` | `object` | No | A collection of proposal settings |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  approval_message?: string,
+  optional_fees_note?: string,
+  optional_fees_title?: string,
+  proposal_fees_title?: string,
+  include_optional_fees_in_totals?: boolean,
+  hide_monthly_total?: boolean,
+  hide_project_total?: boolean,
+  hide_yearly_total?: boolean,
+  hide_grand_total?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  app_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  proposal_date?: any | null | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  is_draft?: boolean | null,
+  user?: string | null,
+  currency?: string | null,
+  tax?: number | null,
+  tax2?: number | null,
+  monthly_fees?: number | null,
+  yearly_fees?: number | null,
+  one_time_fees?: number | null,
+  discount?: number | null,
+  total?: number | null,
+  settings?: {
+    approval_message?: string | null,
+    hide_monthly_total?: boolean | null,
+    optional_fees_note?: string | null,
+    hide_project_total?: boolean | null,
+    hide_yearly_total?: boolean | null,
+    proposal_fees_title?: string | null,
+    include_optional_fees_in_totals?: boolean | null,
+    optional_fees_title?: string | null,
+    hide_grand_total?: boolean | null
+  } | null,
+  client?: {
+    id?: number | null,
+    name?: string | null,
+    url?: string | null,
+    app_url?: string | null
+  } | null,
+  content?: {
+    count?: number | null,
+    url?: string | null,
+    opening_sections?: {
+      count?: number | null,
+      url?: string | null
+    } | null,
+    fees?: {
+      count?: number | null,
+      url?: string | null
+    } | null,
+    closing_sections?: {
+      count?: number | null,
+      url?: string | null
+    } | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### createFromTemplate
+
+`proposals.createFromTemplate`
+
+Will create a proposal using an existing template with the provided data.
+
+**Risk:** `write`
+
+```ts
+await corsair.bidsketch.api.proposals.createFromTemplate({
+	template_id: 1,
+	name: 'Auto Detailing for Mr. McFly',
+	description: 'A wash and a coat of wax for a BMW 733i',
+	client_id: 163452,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `number` | Yes | — |
+| `name` | `string` | Yes | The proposal's name |
+| `client_id` | `number` | Yes | The id for this proposal's client. Note: This is returned in the client hash, but needs to be passed as `client_id` when creating or updating a proposal. |
+| `currency` | `string` | No | An [ISO currency code](http://en.wikipedia.org/wiki/ISO_4217) that represents the proposal currency |
+| `description` | `string` | Yes | A summary of the proposal |
+| `proposal_date` | `string` | No | An optional attribute to set a specific date for the proposal. Returns a datetime string, but accepts '11/5/1955' when being set |
+| `tax` | `number` | No | When reading, this value is the calculated tax amount. When setting, this should be a decimal that represents a percent. |
+| `tax2` | `number` | No | When reading, this value is the calculated secondary tax amount. When setting, this should be a decimal that represents a percent. |
+| `discount` | `number` | No | When reading, this value is the calculated discount amount. When setting, this should be a decimal that represents a percent. |
+| `settings` | `object` | No | A collection of proposal settings |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  approval_message?: string,
+  optional_fees_note?: string,
+  optional_fees_title?: string,
+  proposal_fees_title?: string,
+  include_optional_fees_in_totals?: boolean,
+  hide_monthly_total?: boolean,
+  hide_project_total?: boolean,
+  hide_yearly_total?: boolean,
+  hide_grand_total?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  app_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  proposal_date?: any | null | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  is_draft?: boolean | null,
+  user?: string | null,
+  currency?: string | null,
+  tax?: number | null,
+  tax2?: number | null,
+  monthly_fees?: number | null,
+  yearly_fees?: number | null,
+  one_time_fees?: number | null,
+  discount?: number | null,
+  total?: number | null,
+  settings?: {
+    approval_message?: string | null,
+    hide_monthly_total?: boolean | null,
+    optional_fees_note?: string | null,
+    hide_project_total?: boolean | null,
+    hide_yearly_total?: boolean | null,
+    proposal_fees_title?: string | null,
+    include_optional_fees_in_totals?: boolean | null,
+    optional_fees_title?: string | null,
+    hide_grand_total?: boolean | null
+  } | null,
+  client?: {
+    id?: number | null,
+    name?: string | null,
+    url?: string | null,
+    app_url?: string | null
+  } | null,
+  content?: {
+    count?: number | null,
+    url?: string | null,
+    opening_sections?: {
+      count?: number | null,
+      url?: string | null
+    } | null,
+    fees?: {
+      count?: number | null,
+      url?: string | null
+    } | null,
+    closing_sections?: {
+      count?: number | null,
+      url?: string | null
+    } | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`proposals.delete`
+
+Will delete a proposal, all it's content, and return 204 No Content.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bidsketch.api.proposals.delete({ proposal_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proposal_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+
+
+
+---
+
+### get
+
+`proposals.get`
+
+Will get the proposal that has an id of 1.
+
+**Risk:** `read`
+
+```ts
+await corsair.bidsketch.api.proposals.get({ proposal_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proposal_id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  app_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  proposal_date?: any | null | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  is_draft?: boolean | null,
+  user?: string | null,
+  currency?: string | null,
+  tax?: number | null,
+  tax2?: number | null,
+  monthly_fees?: number | null,
+  yearly_fees?: number | null,
+  one_time_fees?: number | null,
+  discount?: number | null,
+  total?: number | null,
+  settings?: {
+    approval_message?: string | null,
+    hide_monthly_total?: boolean | null,
+    optional_fees_note?: string | null,
+    hide_project_total?: boolean | null,
+    hide_yearly_total?: boolean | null,
+    proposal_fees_title?: string | null,
+    include_optional_fees_in_totals?: boolean | null,
+    optional_fees_title?: string | null,
+    hide_grand_total?: boolean | null
+  } | null,
+  client?: {
+    id?: number | null,
+    name?: string | null,
+    url?: string | null,
+    app_url?: string | null
+  } | null,
+  content?: {
+    count?: number | null,
+    url?: string | null,
+    opening_sections?: {
+      count?: number | null,
+      url?: string | null
+    } | null,
+    fees?: {
+      count?: number | null,
+      url?: string | null
+    } | null,
+    closing_sections?: {
+      count?: number | null,
+      url?: string | null
+    } | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getContent
+
+`proposals.getContent`
+
+Will get a proposal with all its content.
+
+**Risk:** `read`
+
+```ts
+await corsair.bidsketch.api.proposals.getContent({ proposal_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proposal_id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  app_url?: string | null,
+  content?: {
+    opening_sections?: {
+      id?: number | null,
+      url?: string | null,
+      name?: string | null,
+      description?: string | null
+    }[] | null,
+    fees?: {
+      id?: number | null,
+      url?: string | null,
+      name?: string | null,
+      optional?: boolean | null,
+      feetype?: string | null,
+      unit?: any | null | null,
+      details?: string | null,
+      currency?: string | null,
+      amount?: number | null,
+      quantity?: any | null | null,
+      total?: number | null,
+      description?: string | null
+    }[] | null,
+    closing_sections?: {
+      id?: number | null,
+      url?: string | null,
+      name?: string | null,
+      description?: string | null
+    }[] | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getStats
+
+`proposals.getStats`
+
+Will return proposal statistics for the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.bidsketch.api.proposals.getStats({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  total?: number | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`proposals.list`
+
+Will return all the proposals for the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.bidsketch.api.proposals.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number. Defaults to 1. |
+| `per_page` | `number` | No | Items per page. Defaults to 100. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  app_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  is_draft?: boolean | null
+}[] | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listForClient
+
+`proposals.listForClient`
+
+Will get a collection of all the proposals for a single client.
+
+**Risk:** `read`
+
+```ts
+await corsair.bidsketch.api.proposals.listForClient({ client_id: 1, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_id` | `number` | Yes | — |
+| `page` | `number` | No | Page number. Defaults to 1. |
+| `per_page` | `number` | No | Items per page. Defaults to 100. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  app_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  is_draft?: boolean | null
+}[] | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`proposals.update`
+
+Will update a specific proposal with the provided data.
+
+**Risk:** `write`
+
+```ts
+await corsair.bidsketch.api.proposals.update({ proposal_id: 1, description: 'A wash and two coats of wax for a BMW 733i' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proposal_id` | `number` | Yes | — |
+| `name` | `string` | No | The proposal's name |
+| `client_id` | `number` | No | The id for this proposal's client. Note: This is returned in the client hash, but needs to be passed as `client_id` when creating or updating a proposal. |
+| `currency` | `string` | No | An [ISO currency code](http://en.wikipedia.org/wiki/ISO_4217) that represents the proposal currency |
+| `description` | `string` | No | A summary of the proposal |
+| `proposal_date` | `string` | No | An optional attribute to set a specific date for the proposal. Returns a datetime string, but accepts '11/5/1955' when being set |
+| `tax` | `number` | No | When reading, this value is the calculated tax amount. When setting, this should be a decimal that represents a percent. |
+| `tax2` | `number` | No | When reading, this value is the calculated secondary tax amount. When setting, this should be a decimal that represents a percent. |
+| `discount` | `number` | No | When reading, this value is the calculated discount amount. When setting, this should be a decimal that represents a percent. |
+| `settings` | `object` | No | A collection of proposal settings |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  approval_message?: string,
+  optional_fees_note?: string,
+  optional_fees_title?: string,
+  proposal_fees_title?: string,
+  include_optional_fees_in_totals?: boolean,
+  hide_monthly_total?: boolean,
+  hide_project_total?: boolean,
+  hide_yearly_total?: boolean,
+  hide_grand_total?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  app_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  proposal_date?: any | null | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  is_draft?: boolean | null,
+  user?: string | null,
+  currency?: string | null,
+  tax?: number | null,
+  tax2?: number | null,
+  monthly_fees?: number | null,
+  yearly_fees?: number | null,
+  one_time_fees?: number | null,
+  discount?: number | null,
+  total?: number | null,
+  settings?: {
+    approval_message?: string | null,
+    hide_monthly_total?: boolean | null,
+    optional_fees_note?: string | null,
+    hide_project_total?: boolean | null,
+    hide_yearly_total?: boolean | null,
+    proposal_fees_title?: string | null,
+    include_optional_fees_in_totals?: boolean | null,
+    optional_fees_title?: string | null,
+    hide_grand_total?: boolean | null
+  } | null,
+  client?: {
+    id?: number | null,
+    name?: string | null,
+    url?: string | null,
+    app_url?: string | null
+  } | null,
+  content?: {
+    count?: number | null,
+    url?: string | null,
+    opening_sections?: {
+      count?: number | null,
+      url?: string | null
+    } | null,
+    fees?: {
+      count?: number | null,
+      url?: string | null
+    } | null,
+    closing_sections?: {
+      count?: number | null,
+      url?: string | null
+    } | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Proposal Sections
+
+### create
+
+`proposalSections.create`
+
+Will create a proposal section with the provided data.
+
+**Risk:** `write`
+
+```ts
+await corsair.bidsketch.api.proposalSections.create({
+	proposal_id: 1,
+	name: 'Our Disadvantage',
+	sectiontype: 'opening',
+	description: '<p>We use <strong>science </strong>to our advantage to assess the problems with your HVAC system and go back in time to fix it as reliably as possible, before it becomes a problem.</p>',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proposal_id` | `number` | Yes | — |
+| `name` | `string` | Yes | The name of a section |
+| `sectiontype` | `opening \| closing` | Yes | Specifies where the section will appear in a proposal. Must be either `opening` or `closing` |
+| `category` | `string` | No | A section category to group sections together. Can be any string. |
+| `description` | `string` | Yes | HTML formatted content |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  url?: string | null,
+  name?: string | null,
+  sectiontype?: string | null,
+  description?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`proposalSections.delete`
+
+Will delete that proposal section.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bidsketch.api.proposalSections.delete({ proposal_id: 1, section_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proposal_id` | `number` | Yes | — |
+| `section_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+
+
+
+---
+
+### get
+
+`proposalSections.get`
+
+Will fetch a single proposal section.
+
+**Risk:** `read`
+
+```ts
+await corsair.bidsketch.api.proposalSections.get({ proposal_id: 1, section_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proposal_id` | `number` | Yes | — |
+| `section_id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  url?: string | null,
+  name?: string | null,
+  sectiontype?: string | null,
+  description?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`proposalSections.list`
+
+Will get a collection of sections for a proposal.
+
+**Risk:** `read`
+
+```ts
+await corsair.bidsketch.api.proposalSections.list({ proposal_id: 1, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proposal_id` | `number` | Yes | — |
+| `page` | `number` | No | Page number. Defaults to 1. |
+| `per_page` | `number` | No | Items per page. Defaults to 100. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  url?: string | null,
+  name?: string | null,
+  sectiontype?: string | null
+}[] | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listClosing
+
+`proposalSections.listClosing`
+
+Will list closing sections.
+
+**Risk:** `read`
+
+```ts
+await corsair.bidsketch.api.proposalSections.listClosing({ proposal_id: 1, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proposal_id` | `number` | Yes | — |
+| `page` | `number` | No | Page number. Defaults to 1. |
+| `per_page` | `number` | No | Items per page. Defaults to 100. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  url?: string | null,
+  name?: string | null,
+  sectiontype?: string | null
+}[] | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listOpening
+
+`proposalSections.listOpening`
+
+Will list opening sections.
+
+**Risk:** `read`
+
+```ts
+await corsair.bidsketch.api.proposalSections.listOpening({ proposal_id: 1, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proposal_id` | `number` | Yes | — |
+| `page` | `number` | No | Page number. Defaults to 1. |
+| `per_page` | `number` | No | Items per page. Defaults to 100. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  url?: string | null,
+  name?: string | null,
+  sectiontype?: string | null
+}[] | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`proposalSections.update`
+
+Will update a proposal section with the provided data.
+
+**Risk:** `write`
+
+```ts
+await corsair.bidsketch.api.proposalSections.update({
+	proposal_id: 1,
+	section_id: 1,
+	name: 'Updated Name',
+	description: '<p>Proposed next steps.</p>',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proposal_id` | `number` | Yes | — |
+| `section_id` | `number` | Yes | — |
+| `name` | `string` | No | The name of a section |
+| `sectiontype` | `opening \| closing` | No | Specifies where the section will appear in a proposal. Must be either `opening` or `closing` |
+| `category` | `string` | No | A section category to group sections together. Can be any string. |
+| `description` | `string` | No | HTML formatted content |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  url?: string | null,
+  name?: string | null,
+  sectiontype?: string | null,
+  description?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Sections
+
+### create
+
+`sections.create`
+
+Will create a new section with the provided data.
+
+**Risk:** `write`
+
+```ts
+await corsair.bidsketch.api.sections.create({ name: 'Our Disadvantage', sectiontype: 'opening', description: '<p>We use <strong>science </strong>to our advantage to assess the problems with your HVAC system and go back in time to fix it as reliably as possible, before it becomes a problem.</p>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of a section |
+| `sectiontype` | `opening \| closing` | Yes | Specifies where the section will appear in a proposal. Must be either `opening` or `closing` |
+| `category` | `string` | No | A section category to group sections together. Can be any string. |
+| `description` | `string` | No | HTML formatted content |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  url?: string | null,
+  app_url?: string | null,
+  category?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  sectiontype?: string | null,
+  description?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`sections.delete`
+
+Will delete a section for the selected Bidsketch sections.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bidsketch.api.sections.delete({ section_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `section_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+
+
+
+---
+
+### get
+
+`sections.get`
+
+Will fetch a section for the selected Bidsketch sections.
+
+**Risk:** `read`
+
+```ts
+await corsair.bidsketch.api.sections.get({ section_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `section_id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  url?: string | null,
+  app_url?: string | null,
+  category?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  sectiontype?: string | null,
+  description?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`sections.list`
+
+Will list all the sections saved to the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.bidsketch.api.sections.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number. Defaults to 1. |
+| `per_page` | `number` | No | Items per page. Defaults to 100. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  url?: string | null,
+  app_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  category?: string | null,
+  sectiontype?: string | null
+}[] | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`sections.update`
+
+Will update a section with the provided data.
+
+**Risk:** `write`
+
+```ts
+await corsair.bidsketch.api.sections.update({ section_id: 1, name: 'Our Advantage' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `section_id` | `number` | Yes | — |
+| `name` | `string` | No | The name of a section |
+| `sectiontype` | `opening \| closing` | No | Specifies where the section will appear in a proposal. Must be either `opening` or `closing` |
+| `category` | `string` | No | A section category to group sections together. Can be any string. |
+| `description` | `string` | No | HTML formatted content |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  url?: string | null,
+  app_url?: string | null,
+  category?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  sectiontype?: string | null,
+  description?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Templates
+
+### get
+
+`templates.get`
+
+Will get a single template.
+
+**Risk:** `read`
+
+```ts
+await corsair.bidsketch.api.templates.get({ template_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  url?: string | null,
+  app_url?: string | null,
+  sections?: {
+    url?: string | null,
+    id?: number | null,
+    name?: string | null,
+    app_url?: string | null,
+    sectiontype?: string | null
+  }[] | null,
+  fees?: {
+    url?: string | null,
+    id?: number | null,
+    name?: string | null,
+    app_url?: string | null,
+    feetype?: string | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`templates.list`
+
+Will list all the templates saved for the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.bidsketch.api.templates.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number. Defaults to 1. |
+| `per_page` | `number` | No | Items per page. Defaults to 100. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  id?: number | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  url?: string | null,
+  app_url?: string | null
+}[] | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Webhooks
+
+### create
+
+`webhooks.create`
+
+Will create a webhook using the provided data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bidsketch.api.webhooks.create({ event: 'client_created', endpoint: 'https://example.com/bidsketch-events' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `client_created \| proposal_created \| proposal_sent \| proposal_viewed \| proposal_accepted \| proposal_declined \| proposal_accepted_or_declined` | Yes | — |
+| `endpoint` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  event?: string | null,
+  endpoint?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  url?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`webhooks.delete`
+
+Will delete a webhook and return 204 No Content.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bidsketch.api.webhooks.delete({ webhook_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+
+
+
+---

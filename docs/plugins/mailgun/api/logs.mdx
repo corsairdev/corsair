@@ -1,0 +1,236 @@
+---
+title: "Mailgun API: Logs"
+sidebarTitle: "Logs"
+description: "Mailgun API reference for Logs: 1 `mailgun.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Mailgun API reference](/plugins/mailgun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`logs.create`
+
+List logs (POST /v1/analytics/logs).
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.logs.create({ duration: '1m' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | No | The start date (default: 1 day before current time). Must be in RFC 2822 format: https://datatracker.ietf.org/doc/html/rfc2822.html#page-14 |
+| `end` | `string` | No | The end date (default: current time). Must be in RFC 2822 format: https://datatracker.ietf.org/doc/html/rfc2822.html#page-14 |
+| `duration` | `string` | Yes | A duration in the format of '1d' '2h'. If duration is provided then it is calculated from the end date and overwrites the start date. |
+| `events` | `(accepted \| delivered \| failed \| opened \| unique_opened \| clicked \| unique_clicked \| unsubscribed \| complained \| rejected \| stored \| email_validation \| list_uploaded \| list_member_uploaded \| list_member_upload_error \| trapped)[]` | No | The set of events to include. |
+| `metric_events` | `(accepted_incoming \| accepted_outgoing \| accepted \| delivered_smtp \| delivered_http \| delivered_optimized \| delivered \| stored \| opened \| clicked \| unique_opened \| unique_clicked \| complained \| unsubscribed \| failed \| processed \| sent \| temporary_failed \| permanent_failed \| esp_block \| temporary_failed_esp_block \| permanent_failed_esp_block \| webhook_failure \| permanent_failed_optimized \| permanent_failed_old \| bounced \| hard_bounces \| soft_bounces \| delayed_bounce \| suppressed_bounces \| suppressed_unsubscribed \| suppressed_complaints \| delivered_first_attempt \| delivered_subsequent \| delivered_two_plus_attempts \| delayed_first_attempt)[]` | No | Optional set of analytics metric events. Will be converted into corresponding events. |
+| `filter` | `object` | No | Filters to apply to the query. |
+| `include_subaccounts` | `boolean` | No | Include logs from all subaccounts. |
+| `include_totals` | `boolean` | No | Include total number of log entries. |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  AND: {
+    attribute: id | domain | ip | ip_pool | recipient_domain | recipient_provider | country | bot | device | subaccount | event | attachment_filename | from | message_id | subject | mailing_list_address | to | size | recipient | tag | severity | user_variables | delivered_at | delivery_status_code | delivery_status_bounce_type | delivery_status_message | is_routed | i_classification_rule_id | i_classification_group_id | recipients,
+    comparator: string,
+    values: {
+      label: string,
+      value: string
+    }[]
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  sort?: string,
+  token?: string,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string \| null` | No | — |
+| `end` | `string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `aggregates` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  event?: string | null,
+  @timestamp?: string | null,
+  account?: {
+    parent-id?: string | null,
+    id?: string | null
+  } | null | null,
+  campaigns?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  tags?: string[] | null,
+  method?: string | null,
+  originating-ip?: string | null,
+  api-key-id?: string | null,
+  delivered-at?: string | null,
+  delivery-status?: {
+    message?: string | null,
+    attempt-no?: number | null,
+    code?: number | null,
+    bounce-type?: string | null,
+    description?: string | null,
+    session-seconds?: number | null,
+    retry-seconds?: number | null,
+    enhanced-code?: string | null,
+    mx-host?: string | null,
+    certificate-verified?: boolean | null,
+    tls?: boolean | null,
+    utf8?: boolean | null,
+    first-delivery-attempt-seconds?: number | null,
+    last-code?: number | null,
+    last-message?: string | null
+  } | null | null,
+  i-delivery-optimizer?: string | null,
+  domain?: {
+    name?: string | null
+  } | null | null,
+  recipient?: string | null,
+  recipient-domain?: string | null,
+  recipient-provider?: string | null,
+  envelope?: {
+    sender?: string | null,
+    transport?: string | null,
+    sending-ip?: string | null,
+    targets?: string | null,
+    i-ip-pool-id?: string | null
+  } | null | null,
+  storage?: {
+    region?: string | null,
+    env?: string | null,
+    key?: string | null,
+    url?: string[] | null
+  } | null | null,
+  template?: {
+    name?: string | null,
+    version?: string | null,
+    is-text?: boolean | null
+  } | null | null,
+  log-level?: string | null,
+  user-variables?: string | null,
+  message?: {
+    headers?: {
+      to?: string | null,
+      message-id?: string | null,
+      from?: string | null,
+      subject?: string | null
+    } | null | null,
+    attachments?: {
+      filename?: string | null,
+      content-type?: string | null,
+      size?: number | null
+    }[] | null,
+    recipients?: string[] | null,
+    size?: number | null,
+    scheduled-for?: number | null
+  } | null | null,
+  flags?: {
+    is-authenticated?: boolean | null,
+    is-system-test?: boolean | null,
+    is-routed?: boolean | null,
+    is-amp?: boolean | null,
+    is-test-mode?: boolean | null,
+    is-delayed-bounce?: boolean | null,
+    is-callback?: boolean | null,
+    is-encrypted?: boolean | null,
+    is-webhook?: boolean | null
+  } | null | null,
+  primary-dkim?: string | null,
+  ip?: string | null,
+  geolocation?: {
+    city?: string | null,
+    country?: string | null,
+    region?: string | null,
+    timezone?: string | null
+  } | null | null,
+  client-info?: {
+    client-name?: string | null,
+    client-os?: string | null,
+    client-type?: string | null,
+    device-type?: string | null,
+    user-agent?: string | null,
+    ip?: string | null,
+    bot?: string | null
+  } | null | null,
+  severity?: string | null,
+  reason?: string | null,
+  routes?: {
+    actions?: string | null,
+    description?: string | null,
+    expression?: string | null,
+    id?: string | null,
+    priority?: number | null,
+    match?: {
+      recipient?: string | null
+    } | null | null
+  } | null | null,
+  mailing-list?: {
+    address?: string | null,
+    list-id?: string | null,
+    sid?: string | null
+  } | null | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  previous?: string | null,
+  next?: string | null,
+  first?: string | null,
+  last?: string | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="aggregates full type">
+
+```text
+{
+  all?: number | null,
+  metrics?: Record<string, number> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

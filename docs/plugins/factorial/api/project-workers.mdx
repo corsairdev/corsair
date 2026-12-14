@@ -1,0 +1,327 @@
+---
+title: "Factorial API: Project Workers"
+sidebarTitle: "Project Workers"
+description: "Factorial API reference for Project Workers: 6 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkAssign
+
+`projectWorkers.bulkAssign`
+
+###### **What does it do?** This method is used to specify a set of employees that should be assigned as a result of the execution. All the employees in the list will be assigned and all others will be unassigned. ###### **Who can use it?** Only companies who have enabled the `projects_management` feature and users with a role in the given project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.projectWorkers.bulkAssign({
+	project_id: '314159',
+	project_ids: ['REG'],
+	employee_ids: ['REG'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | No | **DEPRECATED** in favor of `project_ids`. Please use `project_ids` instead |
+| `project_ids` | `string[]` | No | Set of project_ids to assign to the employees specified in the next param. |
+| `employee_ids` | `string[]` | Yes | Set of a employee_ids that must be **assigned** after execution. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  project_id?: string | null,
+  employee_id?: string | null,
+  assigned?: boolean | null,
+  inputed_minutes?: number | null,
+  labor_cost_cents?: number | null,
+  company_labor_cost_cents?: number | null,
+  spending_cost_cents?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## bulkCreate
+
+`projectWorkers.bulkCreate`
+
+Bulk creates a Project worker.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.projectWorkers.bulkCreate({
+	project_id: '314159',
+	employee_ids: ['REG'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The id of the project to assign the given employees. |
+| `employee_ids` | `string[]` | Yes | The id of the employee to be assigned to the projects. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  project_id?: string | null,
+  employee_id?: string | null,
+  assigned?: boolean | null,
+  inputed_minutes?: number | null,
+  labor_cost_cents?: number | null,
+  company_labor_cost_cents?: number | null,
+  spending_cost_cents?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`projectWorkers.create`
+
+###### **What does it do?** This creates a new project worker. By default, the project worker will be created with the status `assigned`. ###### **Who can use it?** Only companies who have enabled the `projects_management` feature and users with a role in the given project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.projectWorkers.create({ project_id: '314159', employee_id: '21' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The id of the project to assign the employee project worker. |
+| `employee_id` | `string` | Yes | The id of the employee to be assigned to the project. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  project_id?: string | null,
+  employee_id?: string | null,
+  assigned?: boolean | null,
+  inputed_minutes?: number | null,
+  labor_cost_cents?: number | null,
+  company_labor_cost_cents?: number | null,
+  spending_cost_cents?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`projectWorkers.get`
+
+###### **What does it do?** This endpoint reads and retrieves a list of project workers. You can utilize URL parameters to filter the results. ###### **Is it related to other entities?** A project_worker is always related to a project and a employee. Only a `project worker` is able to add time to a project using the `time_record` entity. ###### **Who can use it?** Only companies who have enabled the `projects_management` feature and users with the permission to read project workers.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.projectWorkers.get({ id: '92732' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Retrieve only the project workers that matches the ids provided in the request. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  project_id?: string | null,
+  employee_id?: string | null,
+  assigned?: boolean | null,
+  inputed_minutes?: number | null,
+  labor_cost_cents?: number | null,
+  company_labor_cost_cents?: number | null,
+  spending_cost_cents?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`projectWorkers.list`
+
+###### **What does it do?** This endpoint reads and retrieves a list of project workers. You can utilize URL parameters to filter the results. ###### **Is it related to other entities?** A project_worker is always related to a project and a employee. Only a `project worker` is able to add time to a project using the `time_record` entity. ###### **Who can use it?** Only companies who have enabled the `projects_management` feature and users with the permission to read project workers. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.projectWorkers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Retrieve only the project workers that matches the ids provided in the request. |
+| `project_ids` | `string[]` | No | Retrieve only the project workers that matches the project_ids provided in the request. |
+| `subproject_ids` | `string[]` | No | Retrieve only the project workers that matches the subproject_ids provided in the request. |
+| `no_subproject` | `boolean` | No | Retrieve the project workers that are not assigned to any subproject (can be combined with subproject_ids). |
+| `employee_ids` | `string[]` | No | Retrieve only the project workers that are related to the employee_ids provided in the request. |
+| `assigned` | `boolean` | No | Retrieve project workers that are assigned if true or in not-assigned status if false. |
+| `project_active` | `boolean` | No | Retrieve the project workers that are assigned to active projects if turew or closed projects if false. |
+| `employee_name` | `string` | No | Retrieve only the project workers that matches the given employee's name provided in the request. |
+| `include_inputed_minutes` | `boolean` | No | If true we will perform the minutes calculations and will be return the total inputed_minutes. If false, 0 will be returned and no minutes calculations will be performed. |
+| `include_cost` | `boolean` | No | If true, costs of the project worker will be included to the response. |
+| `updated_after` | `string` | No | Retrieve only the project workers that were created or updated after the date provided in the request. |
+| `include_labor_cost` | `boolean` | No | — |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    project_id?: string | null,
+    employee_id?: string | null,
+    assigned?: boolean | null,
+    inputed_minutes?: number | null,
+    labor_cost_cents?: number | null,
+    company_labor_cost_cents?: number | null,
+    spending_cost_cents?: number | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unassign
+
+`projectWorkers.unassign`
+
+Unassigns a Project worker.
+
+**Risk:** `write`
+
+```ts
+await corsair.factorial.api.projectWorkers.unassign({ id: '92732' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the project worker to be unassigned. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  project_id?: string | null,
+  employee_id?: string | null,
+  assigned?: boolean | null,
+  inputed_minutes?: number | null,
+  labor_cost_cents?: number | null,
+  company_labor_cost_cents?: number | null,
+  spending_cost_cents?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

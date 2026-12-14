@@ -1,0 +1,452 @@
+---
+title: "Linear API: Release Stages"
+sidebarTitle: "Release Stages"
+description: "Linear API reference for Release Stages: 6 `linear.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Linear API reference](/plugins/linear/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`releaseStages.archive`
+
+Archives a release stage. Only started-type stages can be archived, and only if they have no active releases and at least one other stage of the same type remains. Cannot archive the last non-frozen started stage.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.releaseStages.archive({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the release stage to archive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `object \| null` | No | The resource after the operation, when returned. This can be null when the mutation does not return a resource, including after deletion. Check `success` for the operation's result. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  archivedAt?: string | null,
+  color?: string | null,
+  createdAt?: string | null,
+  frozen?: boolean | null,
+  id?: string | null,
+  name?: string | null,
+  pipeline?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  position?: number | null,
+  type?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`releaseStages.create`
+
+Creates a new release stage in a pipeline. Non-started stages must use default names and colors and are unique by type; creating a canonical duplicate returns the existing stage. Started stages can optionally be frozen, but at least one non-frozen started stage must remain.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.releaseStages.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | The ReleaseStage object to create. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  color: string,
+  frozen?: boolean | null,
+  id?: string | null,
+  name: string,
+  pipelineId: string,
+  position: number,
+  type: canceled | completed | planned | started
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `releaseStage` | `object \| null` | No | The release stage that was created or updated. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="releaseStage full type">
+
+```text
+{
+  archivedAt?: string | null,
+  color?: string | null,
+  createdAt?: string | null,
+  frozen?: boolean | null,
+  id?: string | null,
+  name?: string | null,
+  pipeline?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  position?: number | null,
+  type?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`releaseStages.get`
+
+Fetch a single release stage by its UUID.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.releaseStages.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The UUID of the release stage. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archivedAt` | `string \| null` | No | When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true. |
+| `color` | `string \| null` | No | The display color of the stage as a HEX string (e.g., '#0f783c'), used for visual representation in the UI. |
+| `createdAt` | `string \| null` | No | The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time. |
+| `frozen` | `boolean \| null` | No | Whether sync skips this stage when choosing a release without an explicit version. A sync that specifies a version can still target its release. Only started stages can be frozen, and at least one started stage must remain unfrozen. |
+| `id` | `string \| null` | No | The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations. |
+| `name` | `string \| null` | No | The name of the stage. |
+| `pipeline` | `object \| null` | No | The release pipeline that this stage belongs to. A stage always belongs to exactly one pipeline. |
+| `position` | `number \| null` | No | The position of the stage within its pipeline, used for ordering stages in the UI. Lower values appear first. |
+| `type` | `string \| null` | No | The lifecycle type of the stage (planned, started, completed, or canceled). The type determines what lifecycle timestamps are set on a release when it enters this stage. |
+| `updatedAt` | `string \| null` | No | When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp. |
+
+<AccordionGroup>
+<Accordion title="pipeline full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`releaseStages.list`
+
+All release stages in the workspace, with optional filtering. Returns &#123; nodes, pageInfo &#125;; page with first/after.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.releaseStages.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string \| null` | No | Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. |
+| `before` | `string \| null` | No | Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. |
+| `filter` | `object \| null` | No | Filter returned release stages. |
+| `first` | `number \| null` | No | The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. |
+| `includeArchived` | `boolean \| null` | No | Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. |
+| `last` | `number \| null` | No | The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. |
+| `orderBy` | `createdAt \| updatedAt \| null` | No | Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  and?: Record<string, any>[] | null,
+  createdAt?: {
+    eq?: string | null,
+    gt?: string | null,
+    gte?: string | null,
+    in?: string[] | null,
+    lt?: string | null,
+    lte?: string | null,
+    neq?: string | null,
+    nin?: string[] | null,
+    timezone?: string | null,
+    today?: boolean | null
+  } | null,
+  id?: {
+    eq?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    nin?: string[] | null
+  } | null,
+  name?: {
+    contains?: string | null,
+    containsIgnoreCase?: string | null,
+    containsIgnoreCaseAndAccent?: string | null,
+    endsWith?: string | null,
+    eq?: string | null,
+    eqIgnoreCase?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    neqIgnoreCase?: string | null,
+    nin?: string[] | null,
+    notContains?: string | null,
+    notContainsIgnoreCase?: string | null,
+    notEndsWith?: string | null,
+    notStartsWith?: string | null,
+    startsWith?: string | null,
+    startsWithIgnoreCase?: string | null
+  } | null,
+  or?: Record<string, any>[] | null,
+  type?: {
+    eq?: canceled | completed | planned | started | null,
+    in?: (canceled | completed | planned | started)[] | null,
+    neq?: canceled | completed | planned | started | null,
+    nin?: (canceled | completed | planned | started)[] | null,
+    null?: boolean | null
+  } | null,
+  updatedAt?: {
+    eq?: string | null,
+    gt?: string | null,
+    gte?: string | null,
+    in?: string[] | null,
+    lt?: string | null,
+    lte?: string | null,
+    neq?: string | null,
+    nin?: string[] | null,
+    timezone?: string | null,
+    today?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | The resources on this page, in the same order as `edges`. Empty when no results match or no more results remain in the requested direction. |
+| `pageInfo` | `object \| null` | No | Cursors and availability of pages before and after this one. |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  archivedAt?: string | null,
+  color?: string | null,
+  createdAt?: string | null,
+  frozen?: boolean | null,
+  id?: string | null,
+  name?: string | null,
+  pipeline?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  position?: number | null,
+  type?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unarchive
+
+`releaseStages.unarchive`
+
+Unarchives a release stage.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.releaseStages.unarchive({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the release stage to unarchive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `object \| null` | No | The resource after the operation, when returned. This can be null when the mutation does not return a resource, including after deletion. Check `success` for the operation's result. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  archivedAt?: string | null,
+  color?: string | null,
+  createdAt?: string | null,
+  frozen?: boolean | null,
+  id?: string | null,
+  name?: string | null,
+  pipeline?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  position?: number | null,
+  type?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`releaseStages.update`
+
+Updates an existing release stage. Only started-type stages can be edited. Supports updating name, color, position, and frozen status.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.releaseStages.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the release stage to update. |
+| `input` | `object` | Yes | A partial ReleaseStage object to update the ReleaseStage with. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  color?: string | null,
+  frozen?: boolean | null,
+  name?: string | null,
+  position?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `releaseStage` | `object \| null` | No | The release stage that was created or updated. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="releaseStage full type">
+
+```text
+{
+  archivedAt?: string | null,
+  color?: string | null,
+  createdAt?: string | null,
+  frozen?: boolean | null,
+  id?: string | null,
+  name?: string | null,
+  pipeline?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  position?: number | null,
+  type?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,662 @@
+---
+title: "HeyGen API: Assets"
+sidebarTitle: "Assets"
+description: "HeyGen API reference for Assets: 16 `heygen.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HeyGen API reference](/plugins/heygen/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## completeUpload
+
+`assets.completeUpload`
+
+Finalize a presigned direct-upload session into a usable asset
+
+**Risk:** `write`
+
+```ts
+await corsair.heygen.api.assets.completeUpload({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_id` | `string` | Yes | — |
+| `checksum_sha256` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  asset_id: string,
+  url: string,
+  mime_type: string,
+  size_bytes: number,
+  status: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createFolder
+
+`assets.createFolder`
+
+Create a new folder to organize videos and assets
+
+**Risk:** `write`
+
+```ts
+await corsair.heygen.api.assets.createFolder({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `parent_folder_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `any \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  folder_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createUploadSession
+
+`assets.createUploadSession`
+
+Create a presigned direct-upload session for a large asset
+
+**Risk:** `write`
+
+```ts
+await corsair.heygen.api.assets.createUploadSession({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filename` | `string` | Yes | — |
+| `content_type` | `string` | Yes | — |
+| `size_bytes` | `number` | Yes | — |
+| `checksum_sha256` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  asset_id: string,
+  upload_url: string,
+  upload_headers: Record<string, any>,
+  expires_in_seconds: number,
+  max_bytes: number,
+  status: pending_upload
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteAsset
+
+`assets.deleteAsset`
+
+Permanently delete a specific media asset by ID
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.heygen.api.assets.deleteAsset({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `any \| null` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+---
+
+## deleteAssetV3
+
+`assets.deleteAssetV3`
+
+Permanently delete an asset via the v3 API
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.heygen.api.assets.deleteAssetV3({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAsset
+
+`assets.getAsset`
+
+Retrieve metadata for an asset via the v3 API
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.assets.getAsset({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  type: string,
+  owner: string,
+  space_id: string,
+  folder_id?: string | null,
+  uploaded_at: number,
+  url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTemplate
+
+`assets.getTemplate`
+
+Retrieve structure, placeholders, and avatar settings of a specific template
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.assets.getTemplate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `any \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  template_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAssets
+
+`assets.listAssets`
+
+Retrieve a paginated list of assets with type/folder filtering
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.assets.listAssets({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_type` | `string` | No | — |
+| `folder_id` | `string` | No | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `any \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  assets: Record<string, any>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAssets2
+
+`assets.listAssets2`
+
+Retrieve a list of uploaded assets with cursor/page pagination
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.assets.listAssets2({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `any \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  assets: Record<string, any>[],
+  next_cursor?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFolders
+
+`assets.listFolders`
+
+Retrieve a paginated list of folders in the account
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.assets.listFolders({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `any \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  folders: Record<string, any>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTemplates
+
+`assets.listTemplates`
+
+Retrieve a list of pre-designed avatar templates
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.assets.listTemplates({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `any \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  templates: Record<string, any>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restoreFolder
+
+`assets.restoreFolder`
+
+Recover a previously trashed folder
+
+**Risk:** `write`
+
+```ts
+await corsair.heygen.api.assets.restoreFolder({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `any \| null` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+---
+
+## trashFolder
+
+`assets.trashFolder`
+
+Soft-delete a folder by moving it to trash (recoverable via restoreFolder)
+
+**Risk:** `write`
+
+```ts
+await corsair.heygen.api.assets.trashFolder({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `any \| null` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+---
+
+## updateFolder
+
+`assets.updateFolder`
+
+Rename an existing folder by ID
+
+**Risk:** `write`
+
+```ts
+await corsair.heygen.api.assets.updateFolder({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `any \| null` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+---
+
+## uploadAsset
+
+`assets.uploadAsset`
+
+Upload an image, video, or audio file asset to the platform
+
+**Risk:** `write`
+
+```ts
+await corsair.heygen.api.assets.uploadAsset({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileBase64` | `string` | Yes | — |
+| `contentType` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `any \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadAssetV3
+
+`assets.uploadAssetV3`
+
+Upload an image, video, audio, or PDF asset via the v3 API
+
+**Risk:** `write`
+
+```ts
+await corsair.heygen.api.assets.uploadAssetV3({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileBase64` | `string` | Yes | — |
+| `contentType` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  asset_id: string,
+  url: string,
+  mime_type: string,
+  size_bytes: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

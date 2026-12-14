@@ -1,0 +1,544 @@
+---
+title: "Clover API: Plans"
+sidebarTitle: "Plans"
+description: "Clover API reference for Plans: 7 `clover.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clover API reference](/plugins/clover/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`plans.create`
+
+Create a plan. Clover POST /recurring/v1/plans.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.plans.create({
+	name: '',
+	amount: 1,
+	interval: 'DAY',
+	intervalCount: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchantId` | `string` | No | Clover merchant identifier (mId). |
+| `name` | `string` | Yes | Plan name. Cannot be null or blank. Length: Minimum 3 characters; Maximum 127 characters |
+| `amount` | `number` | Yes | Plan amount. |
+| `note` | `string` | No | Additional information or note related to the plan. |
+| `taxRateUuids` | `string[]` | No | Tax rate universally unique identifier (UUID). Use the Get all tax rates endpoint to retrieve merchant tax UUID information. Length: Maximum length of combined UUIDs is 255 characters. |
+| `tipAmount` | `number` | No | Amount paid in tips. |
+| `interval` | `DAY \| WEEK \| MONTH \| YEAR` | Yes | Interval of the plan. Values: - Day - Week - Month - Year |
+| `intervalCount` | `number` | Yes | Number of intervals in the plan. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Plan identifier. |
+| `name` | `string \| null` | No | Plan name. |
+| `merchantId` | `string \| null` | No | Merchant identifier. |
+| `taxRateUuids` | `string[] \| null` | No | Tax rate universally unique identifiers (UUIDs). |
+| `tipAmount` | `string \| null` | No | Tip amount. |
+| `amount` | `string \| null` | No | Plan amount. |
+| `active` | `boolean \| null` | No | Indicates whether the plan is active. Values: - True - False |
+| `interval` | `string \| null` | No | Plan interval. Example: Daily, weekly, semi-monthly, monthly, quarterly, yearly. See [Interval Matrix table]( https://docs.clover.com/docs/working-with-recurring-payments-and-subscriptions#interval-matrix) for details. |
+| `intervalCount` | `number \| null` | No | Number of times the plan interval occurs. |
+| `productUuid` | `string \| null` | No | Product universally unique identifier (UUID). |
+| `note` | `string \| null` | No | Additional information or note related to the plan. |
+| `createdTime` | `string \| null` | No | Time when the plan was created. |
+| `modifiedTime` | `string \| null` | No | Time when the plan was modified. |
+| `deletedTime` | `string \| null` | No | Time when the plan was deleted. |
+| `subscriptionCount` | `number \| null` | No | Number of subscriptions in the plan. |
+| `subscriptionPaidTotalAmount` | `number \| null` | No | Total paid amount for subscriptions in the plan. |
+| `lastRunDate` | `string \| null` | No | Last run date for the plan. |
+| `object` | `string \| null` | No | — |
+
+
+
+---
+
+## createSubscriptions
+
+`plans.createSubscriptions`
+
+Create a subscription under a plan. Clover POST /recurring/v1/plans/&#123;planId&#125;/subscriptions.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.clover.api.plans.createSubscriptions({ planId: '7811dfe8-56ec-58d7-b3da-16e377f15da1', collectionMethod: 'CHARGE_AUTOMATICALLY', customerId: '7ec4897e-82fb-5ee2-ae25-4e60101fa5d6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchantId` | `string` | No | Clover merchant identifier (mId). |
+| `planId` | `string` | Yes | Universally unique identifier (UUID) of the plan with subscriptions. |
+| `startDate` | `string` | No | Start date of the subscription plan in ISO-8601 format. For example, September 7, 2023 displays as 20230907 or with delimiters as 2023-09-07. Time displays in hours, minutes, and seconds, as 12:07:22. |
+| `collectionMethod` | `CHARGE_AUTOMATICALLY \| AUTHORIZE_AUTOMATICALLY \| SEND_INVOICE` | Yes | Method of collecting the subscription. Values: - Charge_automatically - Authorize_automatically - Send_invoice |
+| `endDate` | `string` | No | End date of the subscription plan in ISO-8601 format. For example, September 7, 2023 displays as 20230907 or with delimiters as 2023-09-07. Time displays in hours, minutes, and seconds, as 12:07:22. |
+| `softDescriptor` | `object` | No | Information about the business that processed the charge. |
+| `level2` | `object` | No | — |
+| `note` | `string` | No | Additional information or note related to the subscription. If available, it overrides the plan's subscription. |
+| `tipAmount` | `number` | No | Tip amount. If available, it overrides the plan's amount. |
+| `amount` | `number` | No | Amount of the subscription. If available, it overrides the plan's amount. |
+| `active` | `boolean` | No | Indicates whether the subscription is currently active. Values: - True - False |
+| `taxRateUuids` | `string[]` | No | Universally unique identifiers (UUIDs) of the tax rate. If available, it overrides the plan's subscription. Length: Maximum length of combined UUIDs is more than 255 characters. |
+| `customerId` | `string` | Yes | Customer identifier (ID). |
+
+<AccordionGroup>
+<Accordion title="softDescriptor full type">
+
+```text
+{
+  dbaName?: string,
+  street?: string,
+  city?: string,
+  region?: string,
+  postalCode?: string,
+  countryCode?: string,
+  merchantContactInfo?: string
+}
+```
+</Accordion>
+
+<Accordion title="level2 full type">
+
+```text
+{
+  taxAmount?: number,
+  taxIndicator?: UNKNOWN | TAXABLE | NON_TAXABLE,
+  vatTaxAmount?: number,
+  vatTaxRate?: number,
+  purchaseIdentifier?: string,
+  pcOrderNumber?: string,
+  discountAmount?: number,
+  freightAmount?: number,
+  dutyAmount?: number,
+  destinationPostalCode?: string,
+  shipFromPostalCode?: string,
+  destinationCountryCode?: string,
+  merchantTaxId?: string,
+  productDescription?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Subscription object. |
+| `id` | `string \| null` | No | Subscription identifier. |
+| `customerUuid` | `string \| null` | No | Customer universally unique identifier (UUID). |
+| `collectionMethod` | `string \| null` | No | Method for collecting payment. Currently, `charge_automatically` is the only method allowed. |
+| `plan` | `object \| null` | No | — |
+| `merchantId` | `string \| null` | No | Merchant identifier (ID) who applied for the subscription plan. |
+| `active` | `boolean \| null` | No | Indicates whether the merchant business is active or not. Values: - True - False |
+| `tipAmount` | `number \| null` | No | Tip amount. |
+| `amount` | `number \| null` | No | Amount of subscription. |
+| `startDate` | `string \| null` | No | Start date of the subscription plan in ISO-8601 format. For example, September 7, 2019 displays as 20190907 or expressed with delimiters as 2019-09-07. Time displays in hours, minutes, and seconds, as 12:07:22. |
+| `endDate` | `string \| null` | No | End date of the subscription plan in ISO-8601 format. For example, September 7, 2019 displays as 20190907 or expressed with delimiters as 2019-09-07. Time displays in hours, minutes, and seconds, as 12:07:22. |
+| `note` | `string \| null` | No | Subscription note, if any. |
+| `lastRunDate` | `string \| null` | No | Last run date of subscription. |
+| `createdTime` | `string \| null` | No | Time when subscription was created. |
+| `modifiedTime` | `string \| null` | No | Time when subscription was modified. |
+| `deletedTime` | `string \| null` | No | Time when subscription was deleted. |
+| `softDescriptor` | `object \| null` | No | — |
+| `level2` | `object \| null` | No | — |
+| `taxRateUuids` | `string[] \| null` | No | Tax rate universally unique identifier (UUID) for the plan. |
+
+<AccordionGroup>
+<Accordion title="plan full type">
+
+```text
+{
+  id?: string | null,
+  uuid?: string | null,
+  name?: string | null,
+  merchantId?: string | null,
+  taxRateUuids?: string[] | null,
+  tipAmount?: number | null,
+  amount?: number | null,
+  active?: boolean | null,
+  interval?: string | null,
+  intervalCount?: number | null,
+  productUuid?: string | null,
+  note?: string | null,
+  createdTime?: string | null,
+  modifiedTime?: string | null,
+  deletedTime?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="softDescriptor full type">
+
+```text
+{
+  dbaName?: string | null,
+  street?: string | null,
+  city?: string | null,
+  region?: string | null,
+  postalCode?: string | null,
+  countryCode?: string | null,
+  merchantContactInfo?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="level2 full type">
+
+```text
+{
+  taxAmount?: number | null,
+  taxIndicator?: string | null,
+  vatTaxAmount?: number | null,
+  vatTaxRate?: number | null,
+  purchaseIdentifier?: string | null,
+  pcOrderNumber?: string | null,
+  discountAmount?: number | null,
+  freightAmount?: number | null,
+  dutyAmount?: number | null,
+  destinationPostalCode?: string | null,
+  shipFromPostalCode?: string | null,
+  destinationCountryCode?: string | null,
+  merchantTaxId?: string | null,
+  productDescription?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`plans.delete`
+
+Delete a plan. Clover DELETE /recurring/v1/plans/&#123;planId&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.clover.api.plans.delete({ planId: '7811dfe8-56ec-58d7-b3da-16e377f15da1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchantId` | `string` | No | Clover merchant identifier (mId). |
+| `planId` | `string` | Yes | Universally unique identifier (UUID) of a plan. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Plan identifier. |
+| `name` | `string \| null` | No | Plan name. |
+| `merchantId` | `string \| null` | No | Merchant identifier. |
+| `taxRateUuids` | `string[] \| null` | No | Tax rate universally unique identifiers (UUIDs). |
+| `tipAmount` | `string \| null` | No | Tip amount. |
+| `amount` | `string \| null` | No | Plan amount. |
+| `active` | `boolean \| null` | No | Indicates whether the plan is active. Values: - True - False |
+| `interval` | `string \| null` | No | Plan interval. Example: Daily, weekly, semi-monthly, monthly, quarterly, yearly. See Interval Matrix table for details. |
+| `intervalCount` | `number \| null` | No | Number of times the plan interval occurs. |
+| `productUuid` | `string \| null` | No | Product universally unique identifier (UUID). |
+| `note` | `string \| null` | No | Additional information or note related to the plan. |
+| `createdTime` | `string \| null` | No | Time when the plan was created. |
+| `modifiedTime` | `string \| null` | No | Time when the plan was modified. |
+| `deletedTime` | `string \| null` | No | Time when the plan was deleted. |
+| `subscriptionCount` | `number \| null` | No | Number of subscriptions in the plan. |
+| `subscriptionPaidTotalAmount` | `number \| null` | No | Total paid amount for subscriptions in the plan. |
+| `lastRunDate` | `string \| null` | No | Last run date for the plan. |
+| `object` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`plans.get`
+
+Get a plan. Clover GET /recurring/v1/plans/&#123;planId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.plans.get({ planId: '7811dfe8-56ec-58d7-b3da-16e377f15da1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchantId` | `string` | No | Clover merchant identifier (mId). |
+| `planId` | `string` | Yes | Universally unique identifier (UUID) of a plan. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Plan identifier. |
+| `name` | `string \| null` | No | Plan name. |
+| `merchantId` | `string \| null` | No | Merchant identifier. |
+| `taxRateUuids` | `string[] \| null` | No | Tax rate universally unique identifiers (UUIDs). |
+| `tipAmount` | `string \| null` | No | Tip amount. |
+| `amount` | `string \| null` | No | Plan amount. |
+| `active` | `boolean \| null` | No | Indicates whether the plan is active. Values: - True - False |
+| `interval` | `string \| null` | No | Plan interval. Example: Daily, weekly, semi-monthly, monthly, quarterly, yearly. See [Interval Matrix table]( https://docs.clover.com/docs/working-with-recurring-payments-and-subscriptions#interval-matrix) for details. |
+| `intervalCount` | `number \| null` | No | Number of times the plan interval occurs. |
+| `productUuid` | `string \| null` | No | Product universally unique identifier (UUID). |
+| `note` | `string \| null` | No | Additional information or note related to the plan. |
+| `createdTime` | `string \| null` | No | Time when the plan was created. |
+| `modifiedTime` | `string \| null` | No | Time when the plan was modified. |
+| `deletedTime` | `string \| null` | No | Time when the plan was deleted. |
+| `subscriptionCount` | `number \| null` | No | Number of subscriptions in the plan. |
+| `subscriptionPaidTotalAmount` | `number \| null` | No | Total paid amount for subscriptions in the plan. |
+| `lastRunDate` | `string \| null` | No | Last run date for the plan. |
+| `object` | `string \| null` | No | — |
+
+
+
+---
+
+## getSubscriptions
+
+`plans.getSubscriptions`
+
+Get subscriptions under a plan. Clover GET /recurring/v1/plans/&#123;planId&#125;/subscriptions.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.plans.getSubscriptions({ planId: '7811dfe8-56ec-58d7-b3da-16e377f15da1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchantId` | `string` | No | Clover merchant identifier (mId). |
+| `planId` | `string` | Yes | Universally unique identifier (UUID) of the plan with subscriptions. |
+| `customerUuids` | `string[]` | No | Universally unique identifier (UUID) of the customer. |
+| `startDateGt` | `number` | No | Subscription start date greater than value. Must be in the future. Default: Next day. |
+| `startDateLt` | `number` | No | Subscription start date less than value. |
+| `endDateGt` | `number` | No | Subscription end date greater than value. |
+| `endDateLt` | `number` | No | Subscription end date less than value. |
+| `active` | `boolean` | No | Indicates whether the subscription is currently active. Values: True False |
+| `sort` | `string` | No | Indicates sort order value for the subscription. Default: Name |
+| `limit` | `number` | No | Plan limit. Minimum value: 10 |
+| `offset` | `number` | No | Plan offset value. Default: 0 |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  customerUuid?: string | null,
+  collectionMethod?: string | null,
+  plan?: {
+    id?: string | null,
+    uuid?: string | null,
+    name?: string | null,
+    merchantId?: string | null,
+    taxRateUuids?: string[] | null,
+    tipAmount?: number | null,
+    amount?: number | null,
+    active?: boolean | null,
+    interval?: string | null,
+    intervalCount?: number | null,
+    productUuid?: string | null,
+    note?: string | null,
+    createdTime?: string | null,
+    modifiedTime?: string | null,
+    deletedTime?: string | null
+  } | null,
+  merchantId?: string | null,
+  active?: boolean | null,
+  tipAmount?: number | null,
+  amount?: number | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  note?: string | null,
+  lastRunDate?: string | null,
+  createdTime?: string | null,
+  modifiedTime?: string | null,
+  deletedTime?: string | null,
+  softDescriptor?: {
+    dbaName?: string | null,
+    street?: string | null,
+    city?: string | null,
+    region?: string | null,
+    postalCode?: string | null,
+    countryCode?: string | null,
+    merchantContactInfo?: string | null
+  } | null,
+  level2?: {
+    taxAmount?: number | null,
+    taxIndicator?: string | null,
+    vatTaxAmount?: number | null,
+    vatTaxRate?: number | null,
+    purchaseIdentifier?: string | null,
+    pcOrderNumber?: string | null,
+    discountAmount?: number | null,
+    freightAmount?: number | null,
+    dutyAmount?: number | null,
+    destinationPostalCode?: string | null,
+    shipFromPostalCode?: string | null,
+    destinationCountryCode?: string | null,
+    merchantTaxId?: string | null,
+    productDescription?: string | null
+  } | null,
+  taxRateUuids?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`plans.list`
+
+Get all plans. Clover GET /recurring/v1/plans.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.plans.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchantId` | `string` | No | Clover merchant identifier (mId). |
+| `active` | `boolean` | No | Indicates whether the plan is currently active. Values: - True - False |
+| `name` | `string` | No | Plan name. Length: Minimum 3 characters; Maximum 127 characters |
+| `interval` | `string` | No | Plan interval. Example: Daily, weekly, semi-monthly, monthly, quarterly, yearly. See Interval Matrix table for details. |
+| `intervalCount` | `number` | No | Number of plan intervals. |
+| `sort` | `string` | No | Indicates sort order value for the plans. Default: Name |
+| `limit` | `number` | No | Plan limit. Minimum value: 10 |
+| `offset` | `number` | No | Plan offset value. Default: 0 |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  merchantId?: string | null,
+  taxRateUuids?: string[] | null,
+  tipAmount?: string | null,
+  amount?: string | null,
+  active?: boolean | null,
+  interval?: string | null,
+  intervalCount?: number | null,
+  productUuid?: string | null,
+  note?: string | null,
+  createdTime?: string | null,
+  modifiedTime?: string | null,
+  deletedTime?: string | null,
+  subscriptionCount?: number | null,
+  subscriptionPaidTotalAmount?: number | null,
+  lastRunDate?: string | null,
+  object?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`plans.update`
+
+Update a plan. Clover PUT /recurring/v1/plans/&#123;planId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.plans.update({ planId: '7811dfe8-56ec-58d7-b3da-16e377f15da1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchantId` | `string` | No | Clover merchant identifier (mId). |
+| `planId` | `string` | Yes | Universally unique identifier (UUID) of a plan. |
+| `name` | `string` | No | Plan name. Cannot be null or blank. Length: Minimum 3 characters; Maximum 127 characters |
+| `amount` | `number` | No | Plan amount. |
+| `note` | `string` | No | Additional information or note related to the plan. |
+| `customerUuid` | `string` | No | Universally unique identifier (UUID) of the customer. |
+| `taxRateUuids` | `string[]` | No | Tax rate universally unique identifiers (UUIDs). Use the Get all tax rates endpoint to retrieve merchant tax UUID information. Length: Maximum length of combined UUIDs is more than 255 characters. |
+| `tipAmount` | `number` | No | Amount paid in tips. |
+| `active` | `boolean` | No | Indicates whether the plan is currently active. Values: - True - False |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Plan identifier. |
+| `name` | `string \| null` | No | Plan name. |
+| `merchantId` | `string \| null` | No | Merchant identifier. |
+| `taxRateUuids` | `string[] \| null` | No | Tax rate universally unique identifiers (UUIDs). |
+| `tipAmount` | `string \| null` | No | Tip amount. |
+| `amount` | `string \| null` | No | Plan amount. |
+| `active` | `boolean \| null` | No | Indicates whether the plan is active. Values: - True - False |
+| `interval` | `string \| null` | No | Plan interval. Example: Daily, weekly, semi-monthly, monthly, quarterly, yearly. See Interval Matrix table for details. |
+| `intervalCount` | `number \| null` | No | Number of times the plan interval occurs. |
+| `productUuid` | `string \| null` | No | Product universally unique identifier (UUID). |
+| `note` | `string \| null` | No | Additional information or note related to the plan. |
+| `createdTime` | `string \| null` | No | Time when the plan was created. |
+| `modifiedTime` | `string \| null` | No | Time when the plan was modified. |
+| `deletedTime` | `string \| null` | No | Time when the plan was deleted. |
+| `subscriptionCount` | `number \| null` | No | Number of subscriptions in the plan. |
+| `subscriptionPaidTotalAmount` | `number \| null` | No | Total paid amount for subscriptions in the plan. |
+| `lastRunDate` | `string \| null` | No | Last run date for the plan. |
+| `object` | `string \| null` | No | — |
+
+
+
+---
+

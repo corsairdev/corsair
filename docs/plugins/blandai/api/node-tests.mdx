@@ -1,0 +1,160 @@
+---
+title: "Bland AI API: Node Tests"
+sidebarTitle: "Node Tests"
+description: "Bland AI API reference for Node Tests: 2 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`nodeTests.get`
+
+Retrieve a node test run.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.nodeTests.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the node test run to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_id?: string | null,
+  created_at?: string | null,
+  finished_at?: string | null,
+  status?: string | null,
+  pathway_id?: string | null,
+  node_id?: string | null,
+  input?: {
+    prompt?: string | null,
+    conversations?: {
+      id?: string | null,
+      type?: string | null
+    }[] | null
+  } | null,
+  result?: {
+    conversation_id?: string | null,
+    total_generations?: number | null,
+    data?: {
+      is_original?: boolean | null,
+      is_permutation?: boolean | null,
+      output?: {
+        role?: string | null,
+        node_id?: string | null,
+        content?: string | null,
+        nodeId?: string | null
+      }[] | null
+    }[] | null,
+    generating_new_prompt?: boolean | null,
+    generating_permutations?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## run
+
+`nodeTests.run`
+
+Start a node test run for a given node and pathway with a new prompt and sample conversations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.nodeTests.run({
+	conversations: [{ id: 'doc_8f2k1x9q', type: 'string' }],
+	node_id: 'a7bbd409-504b-4ba3-a9d1-12f6bc270f58',
+	pathway_id: '05f4b269-e79a-4825-b4cd-7778f782bfad',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `new_prompt` | `string` | No | The new prompt to test for this node. This will be used to simulate the agent's responses against the pinned and auto-selected conversations. Either `new_prompt` or `static_text` can be provided, but not both. |
+| `static_text` | `string` | No | Static text that the agent will always reply with. Either `static_text` or `new_prompt` can be provided, but not both. This is useful to test variable extractions on static text nodes. |
+| `judge_prompt` | `string` | No | The judge prompt to evaluate the test results. If not provided, the default judge prompt will be used. The default judge prompt will evaluate the agent responses against the node prompt. |
+| `loop_prompt` | `string` | No | The prompt for the node loop condition. |
+| `extract_variables` | `object[]` | No | Array of variables to extract from the conversation. |
+| `conversations` | `object[]` | Yes | Array of conversation references to include in the test. The system may automatically add up to 4 additional recent completed calls for the same node and pathway. |
+| `node_id` | `string` | Yes | Identifier of the node to test within the specified pathway. |
+| `pathway_id` | `string` | Yes | Identifier of the pathway that the node and conversations belong to. |
+| `pathway_version` | `string` | No | The version of the pathway to test against. |
+| `n_permutations` | `number` | No | Optional number of permutations to generate for each conversation. If omitted, this defaults to &lt;code&gt;5&lt;/code&gt;. The total generations per conversation will be &lt;code&gt;n_permutations + 1&lt;/code&gt; (one for the original user messages plus one per permutation). |
+
+<AccordionGroup>
+<Accordion title="extract_variables full type">
+
+```text
+{
+  name: string,
+  type: string,
+  description: string,
+  spelling_precision: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="conversations full type">
+
+```text
+{
+  id: string,
+  type: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  run_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

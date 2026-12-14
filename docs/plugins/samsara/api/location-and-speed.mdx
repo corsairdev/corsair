@@ -1,0 +1,99 @@
+---
+title: "Samsara API: Location And Speed"
+sidebarTitle: "Location And Speed"
+description: "Samsara API reference for Location And Speed: 1 `samsara.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`locationAndSpeed.get`
+
+List asset location and speed data in an organization. This endpoint will return asset locations and speed data that has been collected for your organization based on the time parameters passed in. Results are paginated. If you include an endTime, the endpoint will return data up until that point. If you don’t include an endTime, you can continue to poll the API real-time with the pagination cursor that gets returned on every call. The endpoint will only return data up until the endTime that has been processed by the server at the time of the original request. You will need to request the same [startTime, endTime) range again to receive data for assets processed after the original request time. This endpoint sorts the time-series data by device. Rate limit: 10 requests/sec. Token scope: Read Vehicles (Vehicles).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.locationAndSpeed.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `limit` | `number` | No | The limit for how many objects will be in the response. Default and max for this value is 512 objects. |
+| `startTime` | `string` | No | A start time in RFC 3339 format. Defaults to now if not provided. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `endTime` | `string` | No | An end time in RFC 3339 format. Defaults to never if not provided; if not provided then pagination will not cease, and a valid pagination cursor will always be returned. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `ids` | `string[]` | No | Comma-separated list of asset IDs. |
+| `includeSpeed` | `boolean` | No | Optional boolean indicating whether or not to return the 'speed' object |
+| `includeReverseGeo` | `boolean` | No | Optional boolean indicating whether or not to return the 'address' object. Address information won't be returned for high-frequency locations. |
+| `includeGeofenceLookup` | `boolean` | No | Optional boolean indicating whether or not to return the 'geofence' object |
+| `includeHighFrequencyLocations` | `boolean` | No | Optional boolean indicating whether or not to return high-frequency location data (up to 1Hz). Cannot be used with includeGeofenceLookup. |
+| `includeExternalIds` | `boolean` | No | Optional boolean indicating whether to return external IDs on supported entities |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of location and speed objects. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  asset?: {
+    externalIds?: Record<string, string | number> | null,
+    id?: string | number | null
+  } | null,
+  happenedAtTime?: string | number | null,
+  location?: {
+    accuracyMeters?: number | string | null,
+    address?: {
+      city?: string | number | null,
+      country?: string | number | null,
+      neighborhood?: string | number | null,
+      pointOfInterest?: string | number | null,
+      postalCode?: string | number | null,
+      state?: string | number | null,
+      street?: string | number | null,
+      streetNumber?: string | number | null
+    } | null,
+    geofence?: {
+      externalIds?: Record<string, string | number> | null,
+      id?: string | number | null
+    } | null,
+    headingDegrees?: number | string | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null
+  } | null,
+  speed?: {
+    ecuSpeedMetersPerSecond?: number | string | null,
+    gpsSpeedMetersPerSecond?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

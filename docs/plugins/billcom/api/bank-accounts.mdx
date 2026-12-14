@@ -1,0 +1,366 @@
+---
+title: "BILL API: Bank Accounts"
+sidebarTitle: "Bank Accounts"
+description: "BILL API reference for Bank Accounts: 6 `billcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BILL API reference](/plugins/billcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`bankAccounts.archive`
+
+Archive an existing bank account. Archiving a bank account at BILL has a set of requirements. * **Bank account status**: The bank account `status` must be set as `VERIFIED`. You can verify the bank account with `POST /v3/funding-accounts/banks/{bankAccountId}/verify`. * **Bank account user status**: The bank account user `verificationStatus` must be set as `VERIFIED`. To begin the verification process, nominate a bank account user with `POST /v3/funding-accounts/banks/users`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.bankAccounts.archive({ bankAccountId: 'bac01JZQWKXRTLPM4h8d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bankAccountId` | `string` | Yes | BILL-generated ID of the bank account. The value begins with `bac`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the bank account. The value begins with `bac`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the bank account is archived |
+| `status` | `string \| null` | No | Bank account status. |
+| `verificationLevel` | `string \| null` | No | How strongly the bank account is verified. |
+| `createdBy` | `string \| null` | No | BILL-generated ID of the user that created the bank account. The value begins with `006`. |
+| `routingNumber` | `string \| null` | No | Bank routing number |
+| `accountNumber` | `string \| null` | No | Bank account number |
+| `nameOnAccount` | `string \| null` | No | Full name on bank account |
+| `type` | `string \| null` | No | Bank account type |
+| `ownerType` | `string \| null` | No | Bank account owner type |
+| `bankName` | `string \| null` | No | Bank name |
+| `accessToAdmins` | `boolean \| null` | No | Set as `true` to enable access to all users with the `ADMINISTRATOR` user role |
+| `default` | `object \| null` | No | Bank account default values for BILL AP and AR operations |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+| `chartOfAccountId` | `string \| null` | No | BILL-generated ID of the chart of accounts for the bank account. The value begins with `0ca`. |
+
+<AccordionGroup>
+<Accordion title="default full type">
+
+```text
+{
+  payables?: boolean | null,
+  receivables?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`bankAccounts.create`
+
+Create a new bank account. The currently signed-in user must have the `ADMINISTRATOR` user role in the BILL organization to perform this operation. BILL sends an email notification for informing you about changes to your funding accounts. When you create a bank account, BILL sends a test ACH payment to confirm whether the account details are accurate. In the response, three fields are set to their default values. * The bank account `status` is set as `PENDING`. You can verify the bank account with `POST /v3/funding-accounts/banks/{bankAccountId}/verify`. * The `payables` and `receivables` values are set as `false`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.bankAccounts.create({
+	nameOnAccount: 'Agatha Ffringe',
+	routingNumber: '074000010',
+	accountNumber: '111222333',
+	type: 'CHECKING',
+	ownerType: 'BUSINESS',
+	bankName: 'Chase',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nameOnAccount` | `string` | Yes | Full name on bank account |
+| `routingNumber` | `string` | No | Bank routing number. This field is required. |
+| `accountNumber` | `string` | No | Bank account number. This field is required. |
+| `type` | `CHECKING \| SAVINGS` | Yes | Bank account type |
+| `ownerType` | `BUSINESS \| PERSONAL` | Yes | Bank account owner type |
+| `bankName` | `string` | Yes | Bank name. Set this field as a nickname for your bank account. |
+| `accessToAdmins` | `boolean` | No | Set as `true` to enable access to all users with the `ADMINISTRATOR` user role |
+| `chartOfAccountId` | `string` | No | BILL-generated ID of the chart of accounts for the bank account. The value begins with `0ca`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the bank account. The value begins with `bac`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the bank account is archived |
+| `status` | `string \| null` | No | Bank account status. |
+| `verificationLevel` | `string \| null` | No | How strongly the bank account is verified. |
+| `createdBy` | `string \| null` | No | BILL-generated ID of the user that created the bank account. The value begins with `006`. |
+| `routingNumber` | `string \| null` | No | Bank routing number |
+| `accountNumber` | `string \| null` | No | Bank account number |
+| `nameOnAccount` | `string \| null` | No | Full name on bank account |
+| `type` | `string \| null` | No | Bank account type |
+| `ownerType` | `string \| null` | No | Bank account owner type |
+| `bankName` | `string \| null` | No | Bank name |
+| `accessToAdmins` | `boolean \| null` | No | Set as `true` to enable access to all users with the `ADMINISTRATOR` user role |
+| `default` | `object \| null` | No | Bank account default values for BILL AP and AR operations |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+| `chartOfAccountId` | `string \| null` | No | BILL-generated ID of the chart of accounts for the bank account. The value begins with `0ca`. |
+
+<AccordionGroup>
+<Accordion title="default full type">
+
+```text
+{
+  payables?: boolean | null,
+  receivables?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`bankAccounts.get`
+
+Get details about an existing bank account.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.bankAccounts.get({ bankAccountId: 'bac01JZQWKXRTLPM4h8d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bankAccountId` | `string` | Yes | BILL-generated ID of the bank account. The value begins with `bac`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the bank account. The value begins with `bac`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the bank account is archived |
+| `status` | `string \| null` | No | Bank account status. |
+| `verificationLevel` | `string \| null` | No | How strongly the bank account is verified. |
+| `createdBy` | `string \| null` | No | BILL-generated ID of the user that created the bank account. The value begins with `006`. |
+| `routingNumber` | `string \| null` | No | Bank routing number |
+| `accountNumber` | `string \| null` | No | Bank account number |
+| `nameOnAccount` | `string \| null` | No | Full name on bank account |
+| `type` | `string \| null` | No | Bank account type |
+| `ownerType` | `string \| null` | No | Bank account owner type |
+| `bankName` | `string \| null` | No | Bank name |
+| `accessToAdmins` | `boolean \| null` | No | Set as `true` to enable access to all users with the `ADMINISTRATOR` user role |
+| `default` | `object \| null` | No | Bank account default values for BILL AP and AR operations |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+| `chartOfAccountId` | `string \| null` | No | BILL-generated ID of the chart of accounts for the bank account. The value begins with `0ca`. |
+
+<AccordionGroup>
+<Accordion title="default full type">
+
+```text
+{
+  payables?: boolean | null,
+  receivables?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`bankAccounts.list`
+
+Get a list of bank account objects.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.bankAccounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max` | `number \| null` | No | Maximum number of results |
+| `sort` | `string \| null` | No | Field name and sort order. Both simple and compound sorting is available. The format is `sort={field_01}:{sort_order},{field_02}:{sort_order}`. **NOTE**: Sorting occurs in the specified order. |
+| `filters` | `string \| null` | No | Field name, operator, and value. Both simple and compound filtering is available. The format is `filters={field_01}:{op}:{value},{field_02}:{op}:{value}`. |
+| `page` | `string \| null` | No | Next page of results. When a list has multiple pages, the `nextPage` and `prevPage` values in the response enable you to navigate between the pages of results. Set `page` as the `nextPage` or `prevPage` value for navigation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPage` | `string \| null` | No | — |
+| `prevPage` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | Total number of bank accounts matching the list request, across all pages of results. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  archived?: boolean | null,
+  status?: string | null,
+  verificationLevel?: string | null,
+  createdBy?: string | null,
+  routingNumber?: string | null,
+  accountNumber?: string | null,
+  nameOnAccount?: string | null,
+  type?: string | null,
+  ownerType?: string | null,
+  bankName?: string | null,
+  accessToAdmins?: boolean | null,
+  default?: {
+    payables?: boolean | null,
+    receivables?: boolean | null
+  } | null,
+  createdTime?: string | null,
+  updatedTime?: string | null,
+  chartOfAccountId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`bankAccounts.update`
+
+Update details about an existing bank account. This operation follows a set of rules. * **Bank account `status` requirement**: The bank account `status` must be set as `VERIFIED` before you can update any details about the bank account. You can verify the bank account with `POST /v3/funding-accounts/banks/{bankAccountId}/verify`. * **Update field restrictions**: You cannot update the `routingNumber`, `accountNumber`, and account `type` values for a bank account. If you want to update any of these values, create a new bank account with `POST /v3/funding-accounts/banks`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.bankAccounts.update({ bankAccountId: 'bac01JZQWKXRTLPM4h8d', ownerType: 'PERSONAL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bankAccountId` | `string` | Yes | BILL-generated ID of the bank account. The value begins with `bac`. |
+| `nameOnAccount` | `string` | No | Full name on bank account |
+| `ownerType` | `BUSINESS \| PERSONAL` | No | Bank account owner type |
+| `bankName` | `string` | No | Bank name. Set this field as a nickname for your bank account. |
+| `accessToAdmins` | `boolean` | No | Set as `true` to enable access to all users with the `ADMINISTRATOR` user role |
+| `default` | `object` | No | Bank account default values for BILL AP and AR operations |
+| `chartOfAccountId` | `string` | No | BILL-generated ID of the chart of accounts for the organization bank account. The value begins with `0ca`. |
+
+<AccordionGroup>
+<Accordion title="default full type">
+
+```text
+{
+  payables?: boolean,
+  receivables?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the bank account. The value begins with `bac`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the bank account is archived |
+| `status` | `string \| null` | No | Bank account status. |
+| `verificationLevel` | `string \| null` | No | How strongly the bank account is verified. |
+| `createdBy` | `string \| null` | No | BILL-generated ID of the user that created the bank account. The value begins with `006`. |
+| `routingNumber` | `string \| null` | No | Bank routing number |
+| `accountNumber` | `string \| null` | No | Bank account number |
+| `nameOnAccount` | `string \| null` | No | Full name on bank account |
+| `type` | `string \| null` | No | Bank account type |
+| `ownerType` | `string \| null` | No | Bank account owner type |
+| `bankName` | `string \| null` | No | Bank name |
+| `accessToAdmins` | `boolean \| null` | No | Set as `true` to enable access to all users with the `ADMINISTRATOR` user role |
+| `default` | `object \| null` | No | Bank account default values for BILL AP and AR operations |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+| `chartOfAccountId` | `string \| null` | No | BILL-generated ID of the chart of accounts for the bank account. The value begins with `0ca`. |
+
+<AccordionGroup>
+<Accordion title="default full type">
+
+```text
+{
+  payables?: boolean | null,
+  receivables?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verify
+
+`bankAccounts.verify`
+
+Verify an existing bank account. When you create a bank account, BILL sends a test ACH payment to the bank account to confirm whether the account details are accurate. Enter the test amount as the `depositAmount` value in your `POST /v3/funding-accounts/banks/{bankAccountId}/verify` request. **Note**: Bank account verification is required in the production environment before the account can be used for other BILL operations. In the sandbox environment, set `depositAmount` as `0.50` to complete bank account verification. The bank account `status` is set as `VERIFIED` when BILL is able to verify the `depositAmount` value. BILL sends an email notification for confirming a test transaction.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.bankAccounts.verify({ bankAccountId: 'bac01JZQWKXRTLPM4h8d', depositAmount: 0.5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bankAccountId` | `string` | Yes | BILL-generated ID of the bank account. The value begins with `bac`. |
+| `depositAmount` | `number` | Yes | Verify deposit amount. Enter an amount between `0.01` and `0.99`. In the sandbox environment, set this field as `0.50` to complete bank account verification. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `verified` | `boolean \| null` | No | Set as `true` if the bank account is verified |
+
+
+
+---
+

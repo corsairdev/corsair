@@ -1,0 +1,790 @@
+---
+title: "HTML/CSS to Image API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "HTML/CSS to Image API reference for Webhooks: 7 `htmlcsstoimage.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HTML/CSS to Image API reference](/plugins/htmlcsstoimage/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Create a webhook and choose its events and destination. Reveal the per-webhook signing secret in the dashboard and save it as a tenant webhook signature. The plugin omits it from the response.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.htmlcsstoimage.api.webhooks.create({
+	name: 'Image publishing',
+	url: 'https://hooks.example.com/hcti',
+	disabled: true,
+	events: ['image_stored', 'image_deleted'],
+	signing_enabled: true,
+	parameters: [{
+		location: 'header',
+		key: 'Authorization',
+		secret: true,
+		value: 'receiver-token-placeholder',
+	}, { location: 'query_parameter', key: 'environment', value: 'production' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Display name for the webhook, up to 255 characters. Leading and trailing whitespace is removed. |
+| `url` | `string` | Yes | HTTPS endpoint that receives deliveries, up to 2048 characters, for example https://hooks.example.com/hcti. https:// is assumed when no scheme is given. Must use a DNS host name on the default HTTPS port, without credentials, a query string, or a fragment. Add query parameters through parameters. |
+| `disabled` | `boolean` | No | Whether the webhook is disabled. Disabled webhooks receive no deliveries, and queued deliveries are not sent. Defaults to false. |
+| `events` | `(webhook_test \| template_created \| template_updated \| template_deleted \| image_deleted \| image_stored \| proxy_created \| proxy_updated \| proxy_deleted \| storage_destination_created \| storage_destination_updated \| storage_destination_deleted \| og_config_created \| og_config_updated \| og_config_deleted \| api_key_created \| api_key_updated \| api_key_deleted \| organization_plan_changed \| organization_usage_reset \| organization_usage_alert \| recording_stored \| recording_deleted \| recording_failed)[]` | Yes | Complete list of event types to deliver. Subscribing to an event requires read access to its resource, for example templates:read for template events. webhook_test cannot be subscribed to. An empty array delivers only test events. |
+| `parameters` | `object[] \| null` | No | Up to 20 headers and query parameters added to every delivery, in any order. Header names and values may total at most 8 KiB in UTF-8, and the URL with its encoded query parameters at most 8192 characters. Replaces the complete list; omitted, null, or [] removes them. |
+| `signing_enabled` | `boolean` | No | Whether to sign deliveries with this webhook's signing secret. The secret is generated when the webhook is created, returned only in the REST API create response, and can also be copied from the dashboard. Defaults to false. |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  location: header | query_parameter,
+  key: string,
+  secret?: boolean,
+  value?: string | null,
+  retain_value?: boolean
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Webhook ID. |
+| `name` | `string \| null` | No | Display name for the webhook. |
+| `enabled` | `boolean \| null` | No | Whether the webhook is enabled. Disabled webhooks receive no deliveries. |
+| `url` | `string \| null` | No | HTTPS endpoint that receives deliveries, without query parameters. |
+| `events` | `string[] \| null` | No | Event types delivered to this webhook. |
+| `parameters` | `object[] \| null` | No | Headers and query parameters added to every delivery. Secret values are omitted. |
+| `signing_enabled` | `boolean \| null` | No | Whether deliveries are signed with this webhook's signing secret. |
+| `signing_secret` | `string \| null \| null` | No | Signing secret for verifying deliveries. Returned only in the REST API create response, even when signing is disabled. Store it securely; updates, reads, lists, and MCP responses omit this field. |
+| `config_version` | `number \| string \| null` | No | Version of the delivery settings (URL, parameters, and signing). It increases when any of them change, and each delivery attempt records the version it used. |
+| `created_at` | `string \| null` | No | UTC timestamp when the webhook was created. |
+| `updated_at` | `string \| null` | No | UTC timestamp when the webhook was last updated. |
+| `test_event_id` | `string \| null \| null` | No | Event ID of the webhook_test delivery this create or update queued, matching the event_id the endpoint receives. Null when no test was queued, and always null outside create and update responses. |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  location?: string | null,
+  key?: string | null,
+  secret?: boolean | null,
+  value?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Deletes the webhook. Deliveries that have not been sent yet are not sent. Repeated deletion succeeds.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.htmlcsstoimage.api.webhooks.delete({ id: 'example_webhook_id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HtmlCssToImage accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get the event subscriptions, enabled state and delivery parameters of a webhook.
+
+**Risk:** `read`
+
+```ts
+await corsair.htmlcsstoimage.api.webhooks.get({ id: 'example_webhook_id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Webhook ID. |
+| `name` | `string \| null` | No | Display name for the webhook. |
+| `enabled` | `boolean \| null` | No | Whether the webhook is enabled. Disabled webhooks receive no deliveries. |
+| `url` | `string \| null` | No | HTTPS endpoint that receives deliveries, without query parameters. |
+| `events` | `string[] \| null` | No | Event types delivered to this webhook. |
+| `parameters` | `object[] \| null` | No | Headers and query parameters added to every delivery. Secret values are omitted. |
+| `signing_enabled` | `boolean \| null` | No | Whether deliveries are signed with this webhook's signing secret. |
+| `signing_secret` | `string \| null \| null` | No | Signing secret for verifying deliveries. Returned only in the REST API create response, even when signing is disabled. Store it securely; updates, reads, lists, and MCP responses omit this field. |
+| `config_version` | `number \| string \| null` | No | Version of the delivery settings (URL, parameters, and signing). It increases when any of them change, and each delivery attempt records the version it used. |
+| `created_at` | `string \| null` | No | UTC timestamp when the webhook was created. |
+| `updated_at` | `string \| null` | No | UTC timestamp when the webhook was last updated. |
+| `test_event_id` | `string \| null \| null` | No | Event ID of the webhook_test delivery this create or update queued, matching the event_id the endpoint receives. Null when no test was queued, and always null outside create and update responses. |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  location?: string | null,
+  key?: string | null,
+  secret?: boolean | null,
+  value?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEvent
+
+`webhooks.getEvent`
+
+Returns one event's payload and each destination's delivery status and attempts. data is null, and payload_withheld is true, when the key can't read the event's resource, for example templates:read for template events.
+
+**Risk:** `read`
+
+```ts
+await corsair.htmlcsstoimage.api.webhooks.getEvent({ id: 'example_event_id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Event-specific details; the event's type determines which shape is used. |
+| `payload_withheld` | `boolean \| null` | No | True when your key can't read this event type's resources, so data is left out. Its destinations are still listed. |
+| `destinations` | `object[] \| null` | No | Each webhook the event was sent to, with its status and send attempts. |
+| `event_id` | `string \| null` | No | Unique ID of this event. It is the same for every webhook that receives the event, and on every retry. |
+| `type` | `string \| null` | No | An event type a webhook can receive. webhook_test deliveries are sent automatically and cannot be subscribed to. |
+| `schema_version` | `number \| string \| null` | No | Version of this event type's data shape. Increases only for breaking changes. |
+| `occurred_at` | `string \| null` | No | UTC time the event happened. |
+| `source` | `object \| null` | No | What made the call that caused an event. channel identifies the shape. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webhook_id?: string | null,
+  config_version?: number | string | null
+} | {
+  image_id?: string | null,
+  width?: number | string | null | null,
+  height?: number | string | null | null,
+  file_size_bytes?: number | string | null | null,
+  location?: string | null,
+  location_details?: {
+    storage_destination_id?: string | null,
+    bucket?: string | null,
+    path?: string | null
+  } | null | null
+} | {
+  recording_id?: string | null,
+  format?: string | null | null,
+  duration_ms?: number | string | null | null,
+  file_size_bytes?: number | string | null,
+  location?: string | null,
+  location_details?: {
+    storage_destination_id?: string | null,
+    bucket?: string | null,
+    path?: string | null
+  } | null | null
+} | {
+  recording_ids?: string[] | null
+} | {
+  recording_id?: string | null,
+  attempt_count?: number | string | null,
+  error?: {
+    code?: string | null,
+    message?: string | null,
+    occurred_at?: string | null,
+    retryable?: boolean | null,
+    action_path?: string | null | null
+  } | null
+} | {
+  image_ids?: string[] | null
+} | {
+  entity?: {
+    type?: string | null,
+    id?: string | null
+  } | null,
+  properties?: {
+    template_type?: string | null,
+    css?: {
+      value?: string | null,
+      truncated?: boolean | null,
+      length?: number | string | null,
+      ender?: string | null | null
+    } | null | null,
+    html?: {
+      value?: string | null,
+      truncated?: boolean | null,
+      length?: number | string | null,
+      ender?: string | null | null
+    } | null | null,
+    google_fonts?: string | null | null,
+    version?: number | string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    device_scale?: number | string | null | null,
+    max_wait_ms?: number | string | null | null,
+    ms_delay?: number | string | null | null,
+    render_when_ready?: boolean | null | null,
+    selector?: string | null | null,
+    viewport_height?: number | string | null | null,
+    viewport_width?: number | string | null | null,
+    disable_twemoji?: boolean | null | null,
+    color_scheme?: string | null | null | null,
+    timezone?: string | null | null,
+    viewport_mobile?: boolean | null | null,
+    viewport_landscape?: boolean | null | null,
+    viewport_touch?: boolean | null | null,
+    media_type?: string | null | null | null,
+    proxy_id?: string | null | null,
+    storage_destination_id?: string | null | null,
+    jumbo_max_height?: number | string | null | null,
+    jumbo_max_width?: number | string | null | null,
+    transparent_background?: boolean | null | null,
+    request_overrides?: {
+      action?: string | null,
+      url?: string | null | null,
+      resource_types?: string[] | null | null
+    }[] | null | null
+  } | {
+    template_type?: string | null,
+    block_counts?: Record<string, number | string> | null,
+    variables?: {
+      mode?: string | null,
+      key?: string | null,
+      fallback_value?: any | null | null,
+      kind_hint?: string | null,
+      helper_kind?: string | null
+    }[] | null,
+    version?: number | string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    device_scale?: number | string | null | null,
+    max_wait_ms?: number | string | null | null,
+    ms_delay?: number | string | null | null,
+    render_when_ready?: boolean | null | null,
+    selector?: string | null | null,
+    viewport_height?: number | string | null | null,
+    viewport_width?: number | string | null | null,
+    disable_twemoji?: boolean | null | null,
+    color_scheme?: string | null | null | null,
+    timezone?: string | null | null,
+    viewport_mobile?: boolean | null | null,
+    viewport_landscape?: boolean | null | null,
+    viewport_touch?: boolean | null | null,
+    media_type?: string | null | null | null,
+    proxy_id?: string | null | null,
+    storage_destination_id?: string | null | null,
+    jumbo_max_height?: number | string | null | null,
+    jumbo_max_width?: number | string | null | null,
+    transparent_background?: boolean | null | null,
+    request_overrides?: {
+      action?: string | null,
+      url?: string | null | null,
+      resource_types?: string[] | null | null
+    }[] | null | null
+  } | null
+} | {
+  entity?: {
+    type?: string | null,
+    id?: string | null
+  } | null,
+  properties?: {
+    name?: string | null,
+    url?: string | null,
+    port?: number | string | null | null,
+    bypass_hosts?: string[] | null,
+    username?: string | null | null,
+    password_assigned?: boolean | null,
+    enabled?: boolean | null
+  } | null
+} | {
+  entity?: {
+    type?: string | null,
+    id?: string | null
+  } | null,
+  properties?: {
+    name?: string | null,
+    enabled?: boolean | null,
+    hcti_storage_disabled?: boolean | null,
+    connection_info?: {
+      provider?: string | null,
+      region?: string | null,
+      role_arn?: string | null,
+      bucket?: string | null,
+      key_prefix?: string | null | null
+    } | {
+      provider?: string | null,
+      cloudflare_account_id?: string | null,
+      cloudflare_jurisdiction?: string | null | null | null,
+      access_key_id?: string | null,
+      bucket?: string | null,
+      key_prefix?: string | null | null
+    } | {
+      provider?: string | null,
+      region?: string | null,
+      access_key_id?: string | null,
+      bucket?: string | null,
+      key_prefix?: string | null | null
+    } | {
+      provider?: string | null,
+      region?: string | null,
+      access_key_id?: string | null,
+      bucket?: string | null,
+      key_prefix?: string | null | null
+    } | {
+      provider?: string | null,
+      region?: string | null,
+      access_key_id?: string | null,
+      bucket?: string | null,
+      key_prefix?: string | null | null
+    } | {
+      provider?: string | null,
+      access_key_id?: string | null,
+      bucket?: string | null,
+      key_prefix?: string | null | null
+    } | {
+      provider?: string | null,
+      endpoint?: string | null,
+      region?: string | null | null,
+      force_path_style?: boolean | null | null,
+      access_key_id?: string | null,
+      bucket?: string | null,
+      key_prefix?: string | null | null
+    } | null,
+    secret_access_key_assigned?: boolean | null
+  } | null
+} | {
+  entity?: {
+    type?: string | null,
+    id?: string | null
+  } | null,
+  properties?: {
+    config_type?: string | null,
+    default_options?: {
+      css?: string | null | null,
+      device_scale?: number | string | null | null,
+      max_wait_ms?: number | string | null | null,
+      ms_delay?: number | string | null | null,
+      render_when_ready?: boolean | null | null,
+      selector?: string | null | null,
+      viewport_height?: number | string | null | null,
+      viewport_width?: number | string | null | null,
+      disable_twemoji?: boolean | null | null,
+      color_scheme?: string | null | null | null,
+      timezone?: string | null | null,
+      block_consent_banners?: boolean | null | null,
+      identify_as_hcti?: boolean | null | null,
+      headers?: Record<string, string> | null | null,
+      additional_header_origins?: string[] | null | null,
+      include_headers_on_subrequests?: boolean | null | null,
+      viewport_mobile?: boolean | null | null,
+      viewport_landscape?: boolean | null | null,
+      viewport_touch?: boolean | null | null,
+      media_type?: string | null | null | null,
+      proxy_id?: string | null | null,
+      storage_destination_id?: string | null | null,
+      transparent_background?: boolean | null | null,
+      request_overrides?: {
+        action?: string | null,
+        url?: string | null | null,
+        resource_types?: string[] | null | null
+      }[] | null | null
+    } | null | null,
+    css?: {
+      value?: string | null,
+      truncated?: boolean | null,
+      length?: number | string | null,
+      ender?: string | null | null
+    } | null | null,
+    extract_values?: boolean | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    base_url?: string | null,
+    optimization_mode?: string | null,
+    enabled?: boolean | null,
+    refresh_interval_s?: number | string | null
+  } | {
+    config_type?: string | null,
+    template_id?: string | null,
+    template_version?: number | string | null | null,
+    template_values_mapping?: {
+      template_key?: string | null,
+      meta_key?: string | null | null,
+      fallback?: string | null | null | null
+    }[] | null | null,
+    headers?: Record<string, string> | null | null,
+    additional_header_origins?: string[] | null | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    base_url?: string | null,
+    optimization_mode?: string | null,
+    enabled?: boolean | null,
+    refresh_interval_s?: number | string | null
+  } | null
+} | {
+  entity?: {
+    type?: string | null,
+    id?: string | null
+  } | null,
+  properties?: {
+    api_id?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    enabled?: boolean | null,
+    all_future_permissions?: boolean | null,
+    permissions?: string[] | null
+  } | null
+} | {
+  entity?: {
+    type?: string | null,
+    id?: string | null
+  } | null,
+  changes?: Record<string, {
+    kind?: string | null,
+    previous_value?: any | null | null,
+    new_value?: any | null | null
+  } | {
+    kind?: string | null,
+    previous_assigned?: boolean | null,
+    new_assigned?: boolean | null
+  } | {
+    kind?: string | null
+  }> | null
+} | {
+  entity?: {
+    type?: string | null,
+    id?: string | null
+  } | null
+} | {
+  previous_plan?: string | null | null,
+  previous_credits_allowed?: number | string | null | null,
+  new_plan?: string | null | null,
+  new_credits_allowed?: number | string | null | null,
+  changed_at?: string | null
+} | {
+  previous_period_credits_used?: number | string | null | null,
+  period_start?: string | null,
+  period_end?: string | null | null,
+  plan?: string | null | null,
+  credits_allowed?: number | string | null | null
+} | {
+  threshold_percent?: number | string | null,
+  credits_used?: number | string | null,
+  credits_allowed?: number | string | null,
+  period_start?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="destinations full type">
+
+```text
+{
+  webhook_id?: string | null,
+  webhook_name?: string | null,
+  status?: string | null,
+  invalidation_reason?: string | null | null | null,
+  next_attempt_at?: string | null | null,
+  completed_at?: string | null | null,
+  attempts?: {
+    attempt?: number | string | null,
+    url?: string | null,
+    started_at?: string | null,
+    completed_at?: string | null,
+    http_status?: number | string | null | null,
+    error?: string | null | null | null,
+    manual_retry?: boolean | null,
+    config?: {
+      version?: number | string | null,
+      signing_enabled?: boolean | null,
+      parameters?: {
+        location?: string | null,
+        key?: string | null,
+        secret?: boolean | null,
+        value?: string | null | null
+      }[] | null
+    } | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  channel?: string | null,
+  api_id?: string | null | null,
+  ip?: string | null | null,
+  user_agent?: string | null | null
+} | {
+  channel?: string | null,
+  user_id?: string | null,
+  ip?: string | null | null,
+  user_agent?: string | null | null
+} | {
+  channel?: string | null,
+  client_name?: string | null | null,
+  tool_name?: string | null | null,
+  ip?: string | null | null,
+  user_agent?: string | null | null
+} | {
+  channel?: string | null,
+  ip?: string | null | null,
+  user_agent?: string | null | null
+} | {
+  channel?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+Returns webhooks in descending creation order, including disabled webhooks. Pass pagination.next_page_start as page_start to continue; null indicates the final page. Secret parameter values and signing secrets are never returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.htmlcsstoimage.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string` | No | Maximum number of webhooks to return, from 1 to 100. Defaults to 10. |
+| `page_start` | `string` | No | pagination.next_page_start from the previous response. Omit for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  enabled?: boolean | null,
+  url?: string | null,
+  events?: string[] | null,
+  parameters?: {
+    location?: string | null,
+    key?: string | null,
+    secret?: boolean | null,
+    value?: string | null | null
+  }[] | null,
+  signing_enabled?: boolean | null,
+  signing_secret?: string | null | null,
+  config_version?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  test_event_id?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_page_start?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendTest
+
+`webhooks.sendTest`
+
+Queues a webhook_test delivery to an enabled webhook, signed and with its parameters like any other delivery. Each webhook accepts one test every 30 seconds, including the test sent when it is created or its delivery settings change; sooner requests return 429. Disabled webhooks return 400. Returns the event ID; get the delivery's status from the webhook event endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.htmlcsstoimage.api.webhooks.sendTest({ id: 'example_webhook_id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| null` | No | ID of the queued webhook_test event. Get its delivery status with the webhook event endpoint. |
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Replaces the webhook's configuration. Omitted parameters are removed; resend secret values or keep them with retain_value: true. Changing the URL, parameters, or signing setting, or enabling the webhook, requires read access to every subscribed event. Disabling, renaming, or removing subscriptions only requires webhooks:create_update. Secrets cannot be kept when the URL changes. Changing the URL, parameters, or signing setting of an enabled webhook, or enabling it, queues a webhook_test delivery, identified by test_event_id in the response. Returns 409 when another request changed the webhook concurrently.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.htmlcsstoimage.api.webhooks.update({
+	name: 'Image publishing',
+	url: 'https://hooks.example.com/hcti',
+	disabled: false,
+	events: ['image_stored'],
+	signing_enabled: true,
+	parameters: [{
+		location: 'header',
+		key: 'Authorization',
+		secret: true,
+		retain_value: true,
+	}],
+	id: 'example_webhook_id',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | Display name for the webhook, up to 255 characters. Leading and trailing whitespace is removed. |
+| `url` | `string` | Yes | HTTPS endpoint that receives deliveries, up to 2048 characters, for example https://hooks.example.com/hcti. https:// is assumed when no scheme is given. Must use a DNS host name on the default HTTPS port, without credentials, a query string, or a fragment. Add query parameters through parameters. |
+| `disabled` | `boolean` | No | Whether the webhook is disabled. Disabled webhooks receive no deliveries, and queued deliveries are not sent. Defaults to false. |
+| `events` | `(webhook_test \| template_created \| template_updated \| template_deleted \| image_deleted \| image_stored \| proxy_created \| proxy_updated \| proxy_deleted \| storage_destination_created \| storage_destination_updated \| storage_destination_deleted \| og_config_created \| og_config_updated \| og_config_deleted \| api_key_created \| api_key_updated \| api_key_deleted \| organization_plan_changed \| organization_usage_reset \| organization_usage_alert \| recording_stored \| recording_deleted \| recording_failed)[]` | Yes | Complete list of event types to deliver. Subscribing to an event requires read access to its resource, for example templates:read for template events. webhook_test cannot be subscribed to. An empty array delivers only test events. |
+| `parameters` | `object[] \| null` | No | Up to 20 headers and query parameters added to every delivery, in any order. Header names and values may total at most 8 KiB in UTF-8, and the URL with its encoded query parameters at most 8192 characters. Replaces the complete list; omitted, null, or [] removes them. |
+| `signing_enabled` | `boolean` | No | Whether to sign deliveries with this webhook's signing secret. The secret is generated when the webhook is created, returned only in the REST API create response, and can also be copied from the dashboard. Defaults to false. |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  location: header | query_parameter,
+  key: string,
+  secret?: boolean,
+  value?: string | null,
+  retain_value?: boolean
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Webhook ID. |
+| `name` | `string \| null` | No | Display name for the webhook. |
+| `enabled` | `boolean \| null` | No | Whether the webhook is enabled. Disabled webhooks receive no deliveries. |
+| `url` | `string \| null` | No | HTTPS endpoint that receives deliveries, without query parameters. |
+| `events` | `string[] \| null` | No | Event types delivered to this webhook. |
+| `parameters` | `object[] \| null` | No | Headers and query parameters added to every delivery. Secret values are omitted. |
+| `signing_enabled` | `boolean \| null` | No | Whether deliveries are signed with this webhook's signing secret. |
+| `signing_secret` | `string \| null \| null` | No | Signing secret for verifying deliveries. Returned only in the REST API create response, even when signing is disabled. Store it securely; updates, reads, lists, and MCP responses omit this field. |
+| `config_version` | `number \| string \| null` | No | Version of the delivery settings (URL, parameters, and signing). It increases when any of them change, and each delivery attempt records the version it used. |
+| `created_at` | `string \| null` | No | UTC timestamp when the webhook was created. |
+| `updated_at` | `string \| null` | No | UTC timestamp when the webhook was last updated. |
+| `test_event_id` | `string \| null \| null` | No | Event ID of the webhook_test delivery this create or update queued, matching the event_id the endpoint receives. Null when no test was queued, and always null outside create and update responses. |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  location?: string | null,
+  key?: string | null,
+  secret?: boolean | null,
+  value?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

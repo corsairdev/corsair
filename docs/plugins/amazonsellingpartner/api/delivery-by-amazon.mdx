@@ -1,0 +1,128 @@
+---
+title: "Amazon Selling Partner API: Delivery By Amazon"
+sidebarTitle: "Delivery By Amazon"
+description: "Amazon Selling Partner API reference for Delivery By Amazon: 2 `amazonsellingpartner.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getInvoiceStatus
+
+`deliveryByAmazon.getInvoiceStatus`
+
+Returns the invoice status for the order or shipment you specify. You must specify either an `orderId`, `shipmentId`, or `invoiceId` as a query parameter. If multiple parameters are supplied, `orderId` takes precedence over `shipmentId`, which takes precedence over `invoiceId`. Query: orderId, shipmentId, invoiceId, marketplaceId (required), invoiceType (required), programType (required). Amazon allows getInvoiceStatus 1.133 calls a second (burst 25).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.deliveryByAmazon.getInvoiceStatus({ marketplaceId: 'ATVPDKIKX0DER', invoiceType: 'Outbound', programType: 'EasyShip' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string` | No | The order identifier. |
+| `shipmentId` | `string` | No | The shipment identifier. |
+| `invoiceId` | `string` | No | The invoice access key (NF-e access key for Brazilian invoices). Use this to retrieve the status of a specific invoice. |
+| `marketplaceId` | `string` | Yes | The Amazon store identifier. |
+| `invoiceType` | `Outbound` | Yes | The invoice's type. |
+| `programType` | `EasyShip \| FbaOnSite \| SelfShip` | Yes | The Amazon program that seller is currently enrolled. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amazonOrderId` | `string \| null` | No | The Amazon-defined order identifier. |
+| `amazonShipmentId` | `string \| null` | No | The Amazon-defined shipment identifier. |
+| `invoiceStatus` | `string \| null` | No | The current processing status of a shipment invoice. |
+| `orderInvoicingStatus` | `string \| null` | No | The invoicing status of the order, considering the aggregated results of all invoices sent. |
+| `invoices` | `object[] \| null` | No | List of individual invoice statuses for the order. |
+| `errors` | `object[] \| null` | No | A list of errors returned by this API. |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submitInvoice
+
+`deliveryByAmazon.submitInvoice`
+
+Submits a shipment invoice for a given order or shipment. You must specify either an `orderId` or `shipmentId` as query parameter. If both parameters are supplied, `orderId` takes precedence over `shipmentId`. Query: orderId, shipmentId. Body: invoiceContent (required), marketplaceId (required), contentMD5Value (required), invoiceType (required), programType (required). Submits the tax invoice Amazon gives the buyer with the delivery. Amazon allows submitInvoice 1.133 calls a second (burst 25).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.deliveryByAmazon.submitInvoice({
+	invoiceContent: 'SGF2ZSB0byBkZWFsIHdpdGggQmFzZTY0IGZvcm1hdD8=',
+	contentMD5Value: '9906bd8f227f6a43f1e27db4b9258ad4',
+	invoiceType: 'Outbound',
+	programType: 'EasyShip',
+	marketplaceId: 'A2Q3Y263D00KWC',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string` | No | The identifier for the order. |
+| `shipmentId` | `string` | No | The identifier for the shipment. |
+| `invoiceContent` | `string` | Yes | The binary object representing an invoice's content. |
+| `marketplaceId` | `string` | Yes | An Amazon store identifier. |
+| `contentMD5Value` | `string` | Yes | MD5 sum for validating the invoice data. For more information about calculating this value, see Working with Content-MD5 Checksums. |
+| `invoiceType` | `Outbound` | Yes | The type of an invoice. |
+| `programType` | `EasyShip \| FbaOnSite \| SelfShip` | Yes | The Amazon program that the seller is currently enrolled. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | A list of errors returned by this API. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

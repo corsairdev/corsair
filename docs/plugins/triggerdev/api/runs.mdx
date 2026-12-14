@@ -1,0 +1,1072 @@
+---
+title: "Trigger.dev API: Runs"
+sidebarTitle: "Runs"
+description: "Trigger.dev API reference for Runs: 11 `triggerdev.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Trigger.dev API reference](/plugins/triggerdev/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addTags
+
+`runs.addTags`
+
+Add tags to a run in Trigger.dev.
+
+**Risk:** `write`
+
+```ts
+await corsair.triggerdev.api.runs.addTags({ runId: 'run_abc123', tags: 'Customer kickoff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | The ID of an run, starts with `run_`. The run ID will be returned when you trigger a run on a task. |
+| `tags` | `string \| string[]` | Yes | One or more tags to attach to a run. Runs can have a maximum of 10 tags. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## cancel
+
+`runs.cancel`
+
+Cancel a run in Trigger.dev.
+
+**Risk:** `write`
+
+```ts
+await corsair.triggerdev.api.runs.cancel({ runId: 'run_abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | The ID of an run, starts with `run_`. The run ID will be returned when you trigger a run on a task. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the run that was canceled. |
+
+
+
+---
+
+## get
+
+`runs.get`
+
+Retrieve a run in Trigger.dev.
+
+**Risk:** `read`
+
+```ts
+await corsair.triggerdev.api.runs.get({ runId: 'run_abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | The ID of an run, starts with `run_`. The run ID will be returned when you trigger a run on a task. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique ID of the run, prefixed with `run_` |
+| `status` | `string \| null` | No | The status of the run |
+| `taskIdentifier` | `string \| null` | No | The identifier of the task that was run |
+| `version` | `string \| null` | No | The version of the worker that executed the run |
+| `idempotencyKey` | `string \| null` | No | The idempotency key used to prevent creating duplicate runs, if provided |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `isTest` | `boolean \| null` | No | Whether the run is a test run or not |
+| `startedAt` | `string \| null` | No | The time the run started |
+| `finishedAt` | `string \| null` | No | The time the run finished |
+| `delayedUntil` | `string \| null` | No | If the run was triggered with a delay, this will be the time the run will be enqueued to execute |
+| `ttl` | `string \| number \| null` | No | The time-to-live for this run. If the run is not executed within this time, it will be removed from the queue and never execute. You can use a string in this format: `1h`, `1m`, `1h42m` or a number of seconds (min. 1). |
+| `expiredAt` | `string \| null` | No | If the run had a TTL and that time has passed, when the run "expired". |
+| `tags` | `string[] \| null` | No | Tags can be attached to a run to make it easy to find runs (in the dashboard or using SDK functions like `runs.list`) |
+| `metadata` | `object \| null` | No | The metadata of the run. See [Metadata](/runs/metadata) for more information. |
+| `costInCents` | `number \| null` | No | The compute cost of the run (so far) in cents. This cost does not apply to DEV runs. |
+| `baseCostInCents` | `number \| null` | No | The invocation cost of the run in cents. This cost does not apply to DEV runs. |
+| `durationMs` | `number \| null` | No | The duration of compute (so far) in milliseconds. This does not include waits. |
+| `depth` | `number \| null` | No | The depth of the run in the task run hierarchy. The root run has a depth of 0. |
+| `batchId` | `string \| null` | No | The ID of the batch that this run belongs to |
+| `triggerFunction` | `string \| null` | No | The name of the function that triggered the run |
+| `payload` | `any \| null` | No | The payload that was sent to the task. Will be omitted if the request was made with a Public API key |
+| `payloadPresignedUrl` | `string \| null` | No | The presigned URL to download the payload. Will only be included if the payload is too large to be included in the response. Expires in 5 minutes. |
+| `output` | `any \| null` | No | The output of the run. Will be omitted if the request was made with a Public API key |
+| `outputPresignedUrl` | `string \| null` | No | The presigned URL to download the output. Will only be included if the output is too large to be included in the response. Expires in 5 minutes. |
+| `relatedRuns` | `object \| null` | No | — |
+| `schedule` | `object \| null` | No | The schedule that triggered the run. Will be omitted if the run was not triggered by a schedule |
+| `attempts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="relatedRuns full type">
+
+```text
+{
+  root?: {
+    id?: string | null,
+    status?: string | null,
+    taskIdentifier?: string | null,
+    version?: string | null,
+    idempotencyKey?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    isTest?: boolean | null,
+    startedAt?: string | null,
+    finishedAt?: string | null,
+    delayedUntil?: string | null,
+    ttl?: string | number | null,
+    expiredAt?: string | null,
+    tags?: string[] | null,
+    metadata?: {
+    } | null,
+    costInCents?: number | null,
+    baseCostInCents?: number | null,
+    durationMs?: number | null,
+    depth?: number | null,
+    batchId?: string | null,
+    triggerFunction?: string | null
+  } | null,
+  parent?: {
+    id?: string | null,
+    status?: string | null,
+    taskIdentifier?: string | null,
+    version?: string | null,
+    idempotencyKey?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    isTest?: boolean | null,
+    startedAt?: string | null,
+    finishedAt?: string | null,
+    delayedUntil?: string | null,
+    ttl?: string | number | null,
+    expiredAt?: string | null,
+    tags?: string[] | null,
+    metadata?: {
+    } | null,
+    costInCents?: number | null,
+    baseCostInCents?: number | null,
+    durationMs?: number | null,
+    depth?: number | null,
+    batchId?: string | null,
+    triggerFunction?: string | null
+  } | null,
+  children?: {
+    id?: string | null,
+    status?: string | null,
+    taskIdentifier?: string | null,
+    version?: string | null,
+    idempotencyKey?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    isTest?: boolean | null,
+    startedAt?: string | null,
+    finishedAt?: string | null,
+    delayedUntil?: string | null,
+    ttl?: string | number | null,
+    expiredAt?: string | null,
+    tags?: string[] | null,
+    metadata?: {
+    } | null,
+    costInCents?: number | null,
+    baseCostInCents?: number | null,
+    durationMs?: number | null,
+    depth?: number | null,
+    batchId?: string | null,
+    triggerFunction?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  id?: string | null,
+  externalId?: string | null,
+  deduplicationKey?: string | null,
+  generator?: {
+    type?: string | null,
+    expression?: string | null,
+    description?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attempts full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  error?: {
+    message?: string | null,
+    name?: string | null,
+    stackTrace?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null,
+  completedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEvents
+
+`runs.getEvents`
+
+Retrieve run events in Trigger.dev.
+
+**Risk:** `read`
+
+```ts
+await corsair.triggerdev.api.runs.getEvents({ runId: 'run_abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | The ID of an run, starts with `run_`. The run ID will be returned when you trigger a run on a task. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  spanId?: string | null,
+  parentId?: string | null | null,
+  runId?: string | null | null,
+  message?: string | null,
+  startTime?: string | null,
+  duration?: number | null,
+  isError?: boolean | null,
+  isPartial?: boolean | null,
+  isCancelled?: boolean | null,
+  level?: string | null,
+  kind?: string | null,
+  attemptNumber?: number | null | null,
+  taskSlug?: string | null,
+  events?: {
+    name?: string | null,
+    time?: string | null,
+    properties?: {
+    } | null
+  }[] | null,
+  style?: {
+    icon?: string | null,
+    variant?: string | null,
+    accessory?: {
+      text?: string | null,
+      style?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getResult
+
+`runs.getResult`
+
+Retrieve run result in Trigger.dev.
+
+**Risk:** `read`
+
+```ts
+await corsair.triggerdev.api.runs.getResult({ runId: 'run_abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | The ID of an run, starts with `run_`. The run ID will be returned when you trigger a run on a task. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | Whether the run completed successfully. |
+| `id` | `string \| null` | No | The run ID. |
+| `output` | `string \| null` | No | The serialized output as a string (present when ok is true). Use outputType to determine how to parse it — for "application/json" use JSON.parse(). |
+| `outputType` | `string \| null` | No | The content type of the serialized output, e.g. "application/json". |
+| `error` | `object \| null` | No | Error details (present when ok is false). |
+| `usage` | `object \| null` | No | Execution usage stats. |
+| `taskIdentifier` | `string \| null` | No | The task identifier. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  durationMs?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTrace
+
+`runs.getTrace`
+
+Retrieve run trace in Trigger.dev.
+
+**Risk:** `read`
+
+```ts
+await corsair.triggerdev.api.runs.getTrace({ runId: 'run_abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | The ID of an run, starts with `run_`. The run ID will be returned when you trigger a run on a task. |
+| `page[size]` | `number` | No | Turns on paging. Spans per page; values are clamped to 1,000–10,000. Defaults to 10,000 when only `page[after]` is sent. |
+| `page[after]` | `string` | No | Turns on paging. The `pagination.next` cursor from the previous page, passed back unchanged. Omit it for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trace` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | Spans on this page, in start-time order. A span can appear on two pages (in progress, then finished); keep the finished one. |
+| `attemptFailures` | `object[] \| null` | No | Failed-attempt records on this page. A span still in progress under a failed attempt of its run counts as errored. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="trace full type">
+
+```text
+{
+  traceId?: string | null,
+  rootSpan?: {
+    id?: string | null,
+    parentId?: string | null | null,
+    runId?: string | null,
+    data?: {
+      message?: string | null,
+      taskSlug?: string | null,
+      startTime?: string | null,
+      duration?: number | null,
+      isError?: boolean | null,
+      isPartial?: boolean | null,
+      isCancelled?: boolean | null,
+      level?: string | null,
+      attemptNumber?: number | null | null,
+      properties?: {
+      } | null,
+      events?: {
+        name?: string | null,
+        time?: string | null,
+        properties?: {
+        } | null
+      }[] | null
+    } | null,
+    children?: {
+      id?: string | null,
+      parentId?: string | null | null,
+      runId?: string | null,
+      data?: {
+        message?: string | null,
+        taskSlug?: string | null,
+        startTime?: string | null,
+        duration?: number | null,
+        isError?: boolean | null,
+        isPartial?: boolean | null,
+        isCancelled?: boolean | null,
+        level?: string | null,
+        attemptNumber?: number | null | null,
+        properties?: {
+        } | null,
+        events?: {
+          name?: string | null,
+          time?: string | null,
+          properties?: {
+          } | null
+        }[] | null
+      } | null,
+      children?: {
+        id?: string | null,
+        parentId?: string | null | null,
+        runId?: string | null,
+        data?: {
+          message?: string | null,
+          taskSlug?: string | null,
+          startTime?: string | null,
+          duration?: number | null,
+          isError?: boolean | null,
+          isPartial?: boolean | null,
+          isCancelled?: boolean | null,
+          level?: string | null,
+          attemptNumber?: number | null | null,
+          properties?: {
+          } | null,
+          events?: {
+            name?: string | null,
+            time?: string | null,
+            properties?: {
+            } | null
+          }[] | null
+        } | null,
+        children?: (recursive)[] | null
+      }[] | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  parentId?: string | null,
+  runId?: string | null,
+  message?: string | null,
+  startTime?: string | null,
+  duration?: number | null,
+  isError?: boolean | null,
+  isPartial?: boolean | null,
+  isCancelled?: boolean | null,
+  level?: string | null,
+  attemptNumber?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attemptFailures full type">
+
+```text
+{
+  spanId?: string | null,
+  attemptNumber?: number | null,
+  runId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next?: string | null,
+  truncated?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`runs.list`
+
+List runs in Trigger.dev.
+
+**Risk:** `read`
+
+```ts
+await corsair.triggerdev.api.runs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object` | No | Use this parameter to paginate the results. You can specify the number of runs per page, and the ID of the run to start the page after or before. For object fields like `page`, you should use the "form" encoding style. For example, to get the next page of runs, you can use `page[after]=run_1234`. |
+| `filter` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  size?: number,
+  after?: string,
+  before?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+  createdAt?: {
+    from?: string,
+    to?: string,
+    period?: string
+  },
+  status?: (PENDING_VERSION | QUEUED | EXECUTING | REATTEMPTING | FROZEN | COMPLETED | CANCELED | FAILED | CRASHED | INTERRUPTED | SYSTEM_FAILURE)[],
+  taskIdentifier?: string[],
+  version?: string[],
+  bulkAction?: string,
+  schedule?: string,
+  isTest?: boolean,
+  tag?: string[],
+  error?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `appliedFilters` | `object \| null` | No | The filters the list was run with, including defaults the request didn't set. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  taskIdentifier?: string | null,
+  version?: string | null,
+  env?: {
+    id?: string | null,
+    name?: string | null,
+    user?: string | null
+  } | null,
+  idempotencyKey?: string | null,
+  isTest?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null,
+  finishedAt?: string | null,
+  delayedUntil?: string | null,
+  ttl?: string | number | null,
+  expiredAt?: string | null,
+  tags?: string[] | null,
+  costInCents?: number | null,
+  baseCostInCents?: number | null,
+  durationMs?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next?: string | null,
+  previous?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="appliedFilters full type">
+
+```text
+{
+  createdAt?: {
+    period?: string | null,
+    from?: string | null,
+    to?: string | null,
+    isDefault?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByProject
+
+`runs.listByProject`
+
+List project runs in Trigger.dev.
+
+**Risk:** `read`
+
+```ts
+await corsair.triggerdev.api.runs.listByProject({ projectRef: 'proj_1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectRef` | `string` | Yes | The external ref of the project. You can find this in the project settings. Starts with `proj_`. |
+| `page` | `object` | No | Use this parameter to paginate the results. You can specify the number of runs per page, and the ID of the run to start the page after or before. For object fields like `page`, you should use the "form" encoding style. For example, to get the next page of runs, you can use `page[after]=run_1234`. |
+| `filter` | `object` | No | Use this parameter to filter the runs. You can filter by created at, environment, status, task identifier, and version. For array fields, you can provide multiple values to filter by using a comma-separated list. For example, to get QUEUED and EXECUTING runs, you can use `filter[status]=QUEUED,EXECUTING`. For object fields, you should use the "form" encoding style. For example, to filter by the period, you can use `filter[createdAt][period]=1d`. |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  size?: number,
+  after?: string,
+  before?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+  createdAt?: {
+    from?: string,
+    to?: string,
+    period?: string
+  },
+  status?: (PENDING_VERSION | QUEUED | EXECUTING | REATTEMPTING | FROZEN | COMPLETED | CANCELED | FAILED | CRASHED | INTERRUPTED | SYSTEM_FAILURE)[],
+  taskIdentifier?: string[],
+  version?: string[],
+  bulkAction?: string,
+  schedule?: string,
+  isTest?: boolean,
+  tag?: string[],
+  error?: string,
+  env?: (dev | staging | prod)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `appliedFilters` | `object \| null` | No | The filters the list was run with, including defaults the request didn't set. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  taskIdentifier?: string | null,
+  version?: string | null,
+  env?: {
+    id?: string | null,
+    name?: string | null,
+    user?: string | null
+  } | null,
+  idempotencyKey?: string | null,
+  isTest?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null,
+  finishedAt?: string | null,
+  delayedUntil?: string | null,
+  ttl?: string | number | null,
+  expiredAt?: string | null,
+  tags?: string[] | null,
+  costInCents?: number | null,
+  baseCostInCents?: number | null,
+  durationMs?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next?: string | null,
+  previous?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="appliedFilters full type">
+
+```text
+{
+  createdAt?: {
+    period?: string | null,
+    from?: string | null,
+    to?: string | null,
+    isDefault?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replay
+
+`runs.replay`
+
+Replay a run in Trigger.dev.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.triggerdev.api.runs.replay({ runId: 'run_abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | The ID of an run, starts with `run_`. The run ID will be returned when you trigger a run on a task. |
+| `payload` | `any` | No | The payload for the new run. Omit it to reuse the original run's payload. |
+| `payloadType` | `application/json \| application/super+json` | No | How `payload` is encoded. Defaults to `application/json`. With `application/super+json`, `payload` must be a SuperJSON string, which keeps types like `Date` and `BigInt`. The SDK sends this automatically. |
+| `metadata` | `object` | No | Metadata for the new run. Omit it to reuse the original run's metadata. |
+| `tags` | `string \| string[]` | No | Tags for the new run. Replaces the original run's tags. |
+| `queue` | `string` | No | The name of an existing queue in the environment to run on. |
+| `concurrencyKey` | `string` | No | The concurrency key for the new run. |
+| `machine` | `micro \| small-1x \| small-2x \| medium-1x \| medium-2x \| large-1x \| large-2x` | No | The machine preset for the new run. |
+| `version` | `string` | No | Lock the new run to this deployed version, for example `20250101.1`. Defaults to the current version. |
+| `region` | `string` | No | The region to run in. Defaults to the original run's region. |
+| `delay` | `string` | No | Delay the new run, as a duration (`1h30m`) or an ISO 8601 date. |
+| `ttl` | `string \| number` | No | How long the new run can stay queued before it expires, as a duration string (`10m`) or a number of seconds. |
+| `idempotencyKey` | `string` | No | An idempotency key for the new run. A repeated request with the same key returns the same run. |
+| `idempotencyKeyTTL` | `string` | No | How long the idempotency key is valid, as a duration (`1h`). |
+| `maxAttempts` | `number` | No | The maximum number of attempts for the new run. |
+| `maxDuration` | `number` | No | The maximum duration of the new run in seconds. |
+| `priority` | `number` | No | Priority offset in seconds. Higher values are dequeued sooner. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the new run. |
+
+
+
+---
+
+## reschedule
+
+`runs.reschedule`
+
+Rescheduled a delayed run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.triggerdev.api.runs.reschedule({ runId: 'run_abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | The ID of an run, starts with `run_`. The run ID will be returned when you trigger a run on a task. |
+| `delay` | `string \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique ID of the run, prefixed with `run_` |
+| `status` | `string \| null` | No | The status of the run |
+| `taskIdentifier` | `string \| null` | No | The identifier of the task that was run |
+| `version` | `string \| null` | No | The version of the worker that executed the run |
+| `idempotencyKey` | `string \| null` | No | The idempotency key used to prevent creating duplicate runs, if provided |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `isTest` | `boolean \| null` | No | Whether the run is a test run or not |
+| `startedAt` | `string \| null` | No | The time the run started |
+| `finishedAt` | `string \| null` | No | The time the run finished |
+| `delayedUntil` | `string \| null` | No | If the run was triggered with a delay, this will be the time the run will be enqueued to execute |
+| `ttl` | `string \| number \| null` | No | The time-to-live for this run. If the run is not executed within this time, it will be removed from the queue and never execute. You can use a string in this format: `1h`, `1m`, `1h42m` or a number of seconds (min. 1). |
+| `expiredAt` | `string \| null` | No | If the run had a TTL and that time has passed, when the run "expired". |
+| `tags` | `string[] \| null` | No | Tags can be attached to a run to make it easy to find runs (in the dashboard or using SDK functions like `runs.list`) |
+| `metadata` | `object \| null` | No | The metadata of the run. See [Metadata](/runs/metadata) for more information. |
+| `costInCents` | `number \| null` | No | The compute cost of the run (so far) in cents. This cost does not apply to DEV runs. |
+| `baseCostInCents` | `number \| null` | No | The invocation cost of the run in cents. This cost does not apply to DEV runs. |
+| `durationMs` | `number \| null` | No | The duration of compute (so far) in milliseconds. This does not include waits. |
+| `depth` | `number \| null` | No | The depth of the run in the task run hierarchy. The root run has a depth of 0. |
+| `batchId` | `string \| null` | No | The ID of the batch that this run belongs to |
+| `triggerFunction` | `string \| null` | No | The name of the function that triggered the run |
+| `payload` | `any \| null` | No | The payload that was sent to the task. Will be omitted if the request was made with a Public API key |
+| `payloadPresignedUrl` | `string \| null` | No | The presigned URL to download the payload. Will only be included if the payload is too large to be included in the response. Expires in 5 minutes. |
+| `output` | `any \| null` | No | The output of the run. Will be omitted if the request was made with a Public API key |
+| `outputPresignedUrl` | `string \| null` | No | The presigned URL to download the output. Will only be included if the output is too large to be included in the response. Expires in 5 minutes. |
+| `relatedRuns` | `object \| null` | No | — |
+| `schedule` | `object \| null` | No | The schedule that triggered the run. Will be omitted if the run was not triggered by a schedule |
+| `attempts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="relatedRuns full type">
+
+```text
+{
+  root?: {
+    id?: string | null,
+    status?: string | null,
+    taskIdentifier?: string | null,
+    version?: string | null,
+    idempotencyKey?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    isTest?: boolean | null,
+    startedAt?: string | null,
+    finishedAt?: string | null,
+    delayedUntil?: string | null,
+    ttl?: string | number | null,
+    expiredAt?: string | null,
+    tags?: string[] | null,
+    metadata?: {
+    } | null,
+    costInCents?: number | null,
+    baseCostInCents?: number | null,
+    durationMs?: number | null,
+    depth?: number | null,
+    batchId?: string | null,
+    triggerFunction?: string | null
+  } | null,
+  parent?: {
+    id?: string | null,
+    status?: string | null,
+    taskIdentifier?: string | null,
+    version?: string | null,
+    idempotencyKey?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    isTest?: boolean | null,
+    startedAt?: string | null,
+    finishedAt?: string | null,
+    delayedUntil?: string | null,
+    ttl?: string | number | null,
+    expiredAt?: string | null,
+    tags?: string[] | null,
+    metadata?: {
+    } | null,
+    costInCents?: number | null,
+    baseCostInCents?: number | null,
+    durationMs?: number | null,
+    depth?: number | null,
+    batchId?: string | null,
+    triggerFunction?: string | null
+  } | null,
+  children?: {
+    id?: string | null,
+    status?: string | null,
+    taskIdentifier?: string | null,
+    version?: string | null,
+    idempotencyKey?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    isTest?: boolean | null,
+    startedAt?: string | null,
+    finishedAt?: string | null,
+    delayedUntil?: string | null,
+    ttl?: string | number | null,
+    expiredAt?: string | null,
+    tags?: string[] | null,
+    metadata?: {
+    } | null,
+    costInCents?: number | null,
+    baseCostInCents?: number | null,
+    durationMs?: number | null,
+    depth?: number | null,
+    batchId?: string | null,
+    triggerFunction?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  id?: string | null,
+  externalId?: string | null,
+  deduplicationKey?: string | null,
+  generator?: {
+    type?: string | null,
+    expression?: string | null,
+    description?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attempts full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  error?: {
+    message?: string | null,
+    name?: string | null,
+    stackTrace?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null,
+  completedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMetadata
+
+`runs.updateMetadata`
+
+Update run metadata in Trigger.dev.
+
+**Risk:** `write`
+
+```ts
+await corsair.triggerdev.api.runs.updateMetadata({ runId: 'run_abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | The ID of an run, starts with `run_`. The run ID will be returned when you trigger a run on a task. |
+| `metadata` | `object` | No | The new metadata to set on the run. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | The updated metadata of the run. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

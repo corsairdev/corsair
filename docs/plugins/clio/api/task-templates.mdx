@@ -1,0 +1,620 @@
+---
+title: "Clio API: Task Templates"
+sidebarTitle: "Task Templates"
+description: "Clio API reference for Task Templates: 5 `clio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clio API reference](/plugins/clio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`taskTemplates.create`
+
+Create a new TaskTemplate. Creates it from `data`. Clio returns only `id` and `etag` unless `fields` names more: id, etag, name, description, description_text_type, priority, private, created_at, updated_at, cascading_source, assignee, task_template_list, task_type, template_creator, reminder_templates.
+
+**Risk:** `write`
+
+```ts
+await corsair.clio.api.taskTemplates.create({
+	data: { name: 'Task template A' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cascading?: boolean,
+  cascading_offset?: number,
+  cascading_offset_polarity?: Before | After,
+  cascading_offset_type?: CalendarDays | CalendarWeeks | CalendarMonths | CalendarYears | BusinessDays,
+  cascading_source?: {
+    id?: number
+  },
+  description?: string,
+  description_text_type?: plain_text | rich_text,
+  name: string,
+  priority?: High | Normal | Low,
+  private?: boolean,
+  reminder_templates?: {
+    duration_value: number,
+    duration_unit: string,
+    notification_type: Email | Popup
+  }[],
+  task_template_list?: {
+    id?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  description_text_type?: string | null,
+  priority?: string | null,
+  private?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  cascading_source?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  assignee?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    created_at?: string | number | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    first_name?: string | number | null,
+    id?: number | string | null,
+    initials?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    roles?: (string | number)[] | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    updated_at?: string | number | null,
+    locale?: string | number | null
+  } | null,
+  task_template_list?: {
+    created_at?: string | number | null,
+    description?: string | number | null,
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    templates_count?: number | string | null,
+    updated_at?: string | number | null
+  } | null,
+  task_type?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    deleted_at?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  template_creator?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    created_at?: string | number | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    first_name?: string | number | null,
+    id?: number | string | null,
+    initials?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    roles?: (string | number)[] | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    updated_at?: string | number | null,
+    locale?: string | number | null
+  } | null,
+  reminder_templates?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    duration?: number | string | null,
+    notification_type?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`taskTemplates.delete`
+
+Delete a single TaskTemplate. Removes the record with this `id` from Clio.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.taskTemplates.delete({ id: 530486 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier for the TaskTemplate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clio accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`taskTemplates.get`
+
+Return the data for a single TaskTemplate. Clio returns only `id` and `etag` unless `fields` names more: id, etag, name, description, description_text_type, priority, private, created_at, updated_at, cascading_source, assignee, task_template_list, task_type, template_creator, reminder_templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.taskTemplates.get({ id: 530486, fields: 'id,name,description,description_text_type' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `id` | `number` | Yes | The unique identifier for the TaskTemplate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  description_text_type?: string | null,
+  priority?: string | null,
+  private?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  cascading_source?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  assignee?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    created_at?: string | number | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    first_name?: string | number | null,
+    id?: number | string | null,
+    initials?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    roles?: (string | number)[] | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    updated_at?: string | number | null,
+    locale?: string | number | null
+  } | null,
+  task_template_list?: {
+    created_at?: string | number | null,
+    description?: string | number | null,
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    templates_count?: number | string | null,
+    updated_at?: string | number | null
+  } | null,
+  task_type?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    deleted_at?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  template_creator?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    created_at?: string | number | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    first_name?: string | number | null,
+    id?: number | string | null,
+    initials?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    roles?: (string | number)[] | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    updated_at?: string | number | null,
+    locale?: string | number | null
+  } | null,
+  reminder_templates?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    duration?: number | string | null,
+    notification_type?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`taskTemplates.list`
+
+Return the data for all TaskTemplates. Returns what Clio holds for it. Clio returns only `id` and `etag` unless `fields` names more: id, etag, name, description, description_text_type, priority, private, created_at, updated_at, cascading_source, assignee, task_template_list, task_type, template_creator, reminder_templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.taskTemplates.list({ fields: 'id,name,description,description_text_type' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_since` | `string` | No | Filter TaskTemplate records to those having the `created_at` field after a specific time. (Expects an ISO-8601 timestamp). |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `ids` | `number[]` | No | Filter TaskTemplate records to those having the specified unique identifiers. |
+| `limit` | `number` | No | A limit on the number of TaskTemplate records to be returned. Limit can range between 1 and 200. Default: `200`. |
+| `order` | `assignee.name(asc) \| assignee.name(desc) \| days_from_assignment(asc) \| days_from_assignment(desc) \| id(asc) \| id(desc) \| name(asc) \| name(desc) \| permission(asc) \| permission(desc) \| priority(asc) \| priority(desc)` | No | Orders the TaskTemplate records by the given field. Default: `id(asc)`. |
+| `page_token` | `string` | No | A token specifying which page to return. |
+| `priority` | `high \| normal \| low` | No | Filter TaskTemplate records to those with the given priority. |
+| `query` | `string` | No | Wildcard search for `name` matching a given string. |
+| `task_template_list_id` | `number` | No | The unique identifier for a single TaskTemplateList. The keyword `null` is not valid for this field. The list will be filtered to include only the TaskTemplate records with the matching property. |
+| `updated_since` | `string` | No | Filter TaskTemplate records to those having the `updated_at` field after a specific time. (Expects an ISO-8601 timestamp). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | TaskTemplate List Response |
+| `meta` | `object \| null` | No | Paging: follow `paging.next` (or pass its `page_token`) for the next page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  description_text_type?: string | null,
+  priority?: string | null,
+  private?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  cascading_source?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  assignee?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    created_at?: string | number | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    first_name?: string | number | null,
+    id?: number | string | null,
+    initials?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    roles?: (string | number)[] | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    updated_at?: string | number | null,
+    locale?: string | number | null
+  } | null,
+  task_template_list?: {
+    created_at?: string | number | null,
+    description?: string | number | null,
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    templates_count?: number | string | null,
+    updated_at?: string | number | null
+  } | null,
+  task_type?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    deleted_at?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  template_creator?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    created_at?: string | number | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    first_name?: string | number | null,
+    id?: number | string | null,
+    initials?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    roles?: (string | number)[] | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    updated_at?: string | number | null,
+    locale?: string | number | null
+  } | null,
+  reminder_templates?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    duration?: number | string | null,
+    notification_type?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  paging?: {
+    previous?: string | number | null,
+    next?: string | number | null
+  } | null,
+  records?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`taskTemplates.update`
+
+Update a single TaskTemplate. Changes only the fields given in `data`. Clio returns only `id` and `etag` unless `fields` names more: id, etag, name, description, description_text_type, priority, private, created_at, updated_at, cascading_source, assignee, task_template_list, task_type, template_creator, reminder_templates. Needs approval: it can delete nested records (`_deleted`).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.taskTemplates.update({
+	id: 530486,
+	data: { cascading: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `if_match` | `string` | No | The server will update the requested resource and send back a 200 status, but only if value in the header matches the existing resource's [ETag](#section/ETags). |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `id` | `number` | Yes | The unique identifier for the TaskTemplate. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cascading?: boolean,
+  cascading_offset?: number,
+  cascading_offset_polarity?: Before | After,
+  cascading_offset_type?: CalendarDays | CalendarWeeks | CalendarMonths | CalendarYears | BusinessDays,
+  cascading_source?: {
+    id?: number
+  },
+  description?: string,
+  description_text_type?: plain_text | rich_text,
+  name?: string,
+  priority?: High | Normal | Low,
+  private?: boolean,
+  reminder_templates?: {
+    duration_value?: number,
+    duration_unit?: string,
+    notification_type?: Email | Popup,
+    id?: number,
+    _destroy?: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  description_text_type?: string | null,
+  priority?: string | null,
+  private?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  cascading_source?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  assignee?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    created_at?: string | number | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    first_name?: string | number | null,
+    id?: number | string | null,
+    initials?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    roles?: (string | number)[] | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    updated_at?: string | number | null,
+    locale?: string | number | null
+  } | null,
+  task_template_list?: {
+    created_at?: string | number | null,
+    description?: string | number | null,
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    templates_count?: number | string | null,
+    updated_at?: string | number | null
+  } | null,
+  task_type?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    deleted_at?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  template_creator?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    created_at?: string | number | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    first_name?: string | number | null,
+    id?: number | string | null,
+    initials?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    roles?: (string | number)[] | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    updated_at?: string | number | null,
+    locale?: string | number | null
+  } | null,
+  reminder_templates?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    duration?: number | string | null,
+    notification_type?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

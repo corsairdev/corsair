@@ -1,0 +1,811 @@
+---
+title: "Mixmax API: Rules"
+sidebarTitle: "Rules"
+description: "Mixmax API reference for Rules: 12 `mixmax.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mixmax API reference](/plugins/mixmax/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## actions.create
+
+`rules.actions.create`
+
+Add an action to a Mixmax rule.
+
+**Risk:** `write`
+
+```ts
+await corsair.mixmax.api.rules.actions.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `isPaused` | `boolean` | No | — |
+| `webhookUrl` | `string` | No | — |
+| `httpHeaders` | `[string, string][]` | No | — |
+| `signingSecret` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | No | — |
+| `ruleId` | `string` | No | — |
+| `type` | `string` | No | — |
+| `isPaused` | `boolean` | No | — |
+| `webhookUrl` | `string` | No | — |
+| `httpHeaders` | `[string, string][]` | No | — |
+| `signingSecret` | `string` | No | — |
+| `signingSecretLastFour` | `string` | No | — |
+| `signingSecretCreatedAt` | `string` | No | — |
+| `createdAt` | `string` | No | — |
+| `modifiedAt` | `string` | No | — |
+
+
+
+---
+
+## actions.delete
+
+`rules.actions.delete`
+
+Remove one action from a Mixmax rule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mixmax.api.rules.actions.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `actionId` | `string` | Yes | — |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## actions.list
+
+`rules.actions.list`
+
+List the actions of one Mixmax rule.
+
+**Risk:** `read`
+
+```ts
+await corsair.mixmax.api.rules.actions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `next` | `string` | No | — |
+| `previous` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `next` | `string` | No | — |
+| `hasNext` | `boolean` | No | — |
+| `previous` | `string` | No | — |
+| `hasPrevious` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  _id?: string,
+  ruleId?: string,
+  type?: string,
+  isPaused?: boolean,
+  webhookUrl?: string,
+  httpHeaders?: [
+    string,
+    string
+  ][],
+  signingSecret?: string,
+  signingSecretLastFour?: string,
+  signingSecretCreatedAt?: string,
+  createdAt?: string,
+  modifiedAt?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## actions.update
+
+`rules.actions.update`
+
+Update one action of a Mixmax rule.
+
+**Risk:** `write`
+
+```ts
+await corsair.mixmax.api.rules.actions.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `actionId` | `string` | Yes | — |
+| `type` | `string` | No | — |
+| `isPaused` | `boolean` | No | — |
+| `webhookUrl` | `string` | No | — |
+| `httpHeaders` | `[string, string][]` | No | — |
+| `rotateSigningSecret` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | No | — |
+| `ruleId` | `string` | No | — |
+| `type` | `string` | No | — |
+| `isPaused` | `boolean` | No | — |
+| `webhookUrl` | `string` | No | — |
+| `httpHeaders` | `[string, string][]` | No | — |
+| `signingSecret` | `string` | No | — |
+| `signingSecretLastFour` | `string` | No | — |
+| `signingSecretCreatedAt` | `string` | No | — |
+| `createdAt` | `string` | No | — |
+| `modifiedAt` | `string` | No | — |
+
+
+
+---
+
+## create
+
+`rules.create`
+
+Create a Mixmax rule with a trigger and actions.
+
+**Risk:** `write`
+
+```ts
+await corsair.mixmax.api.rules.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `trigger` | `object` | Yes | — |
+| `filter` | `string` | No | — |
+| `isPaused` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="trigger full type">
+
+```text
+{
+  type: event,
+  eventName: string,
+  objectType?: string,
+  relationshipField?: string
+} | {
+  type: recurring,
+  rrule: string,
+  subtype?: string | null,
+  entity?: string,
+  interval?: {
+  }
+} | {
+  type: webhook,
+  webhookId: string,
+  transforms?: [
+    string,
+    string
+  ][],
+  options?: {
+    preserveDots?: boolean
+  },
+  transformConfig?: string,
+  webhookSecret?: string
+} | {
+  type: salesforceDateInterval,
+  objectType: string,
+  relationshipField?: string,
+  interval: {
+    value: number,
+    before: boolean,
+    field: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | No | — |
+| `userId` | `string` | No | — |
+| `orgId` | `string` | No | — |
+| `name` | `string` | No | — |
+| `trigger` | `object \| null` | No | — |
+| `filter` | `string` | No | — |
+| `isPaused` | `boolean` | No | — |
+| `createdAt` | `string` | No | — |
+| `modifiedAt` | `string` | No | — |
+| `actions` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="trigger full type">
+
+```text
+{
+  type: event,
+  eventName: string,
+  objectType?: string,
+  relationshipField?: string
+} | {
+  type: recurring,
+  rrule: string,
+  subtype?: string | null,
+  entity?: string,
+  interval?: {
+  }
+} | {
+  type: webhook,
+  webhookId: string,
+  transforms?: [
+    string,
+    string
+  ][],
+  options?: {
+    preserveDots?: boolean
+  },
+  transformConfig?: string,
+  webhookSecret?: string
+} | {
+  type: salesforceDateInterval,
+  objectType: string,
+  relationshipField?: string,
+  interval: {
+    value: number,
+    before: boolean,
+    field: string
+  }
+} | null | {
+}
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  _id?: string,
+  ruleId?: string,
+  type?: string,
+  isPaused?: boolean,
+  webhookUrl?: string,
+  httpHeaders?: [
+    string,
+    string
+  ][],
+  signingSecret?: string,
+  signingSecretLastFour?: string,
+  signingSecretCreatedAt?: string,
+  createdAt?: string,
+  modifiedAt?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`rules.delete`
+
+Delete a Mixmax rule permanently.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mixmax.api.rules.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## deleteBulk
+
+`rules.deleteBulk`
+
+Delete several Mixmax rules at once by their ids.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mixmax.api.rules.deleteBulk({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | — |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## events.get
+
+`rules.events.get`
+
+Retrieve one Mixmax rule event by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.mixmax.api.rules.events.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `date` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | No | — |
+| `date` | `string` | No | — |
+| `type` | `string` | No | — |
+| `userId` | `string` | No | — |
+| `email` | `string` | No | — |
+| `status` | `string` | No | — |
+| `message` | `string` | No | — |
+| `payload` | `object` | No | — |
+| `metadata` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  ruleId?: string,
+  ruleName?: string,
+  hidden?: boolean,
+  actionType?: string,
+  recipientEmail?: string,
+  recipientName?: string,
+  orgId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## events.list
+
+`rules.events.list`
+
+List Mixmax rule events with their status, filterable by rule and outcome.
+
+**Risk:** `read`
+
+```ts
+await corsair.mixmax.api.rules.events.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | No | — |
+| `getWorkspaceEvents` | `boolean \| true \| false` | No | — |
+| `ruleId` | `string` | No | — |
+| `status` | `success \| filtered \| pending \| error` | No | — |
+| `text` | `string` | No | — |
+| `aggregate` | `boolean \| true \| false` | No | — |
+| `fields` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+| `hasNext` | `boolean` | No | — |
+| `next` | `number \| null` | No | — |
+| `since` | `string` | No | — |
+| `statuses` | `Record<string, number>` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  _id?: string,
+  date?: string,
+  type?: string,
+  userId?: string,
+  email?: string,
+  status?: string,
+  message?: string,
+  payload?: {
+  },
+  metadata?: {
+    ruleId?: string,
+    ruleName?: string,
+    hidden?: boolean,
+    actionType?: string,
+    recipientEmail?: string,
+    recipientName?: string,
+    orgId?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`rules.get`
+
+Retrieve one Mixmax rule by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.mixmax.api.rules.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `expand` | `actions` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | No | — |
+| `userId` | `string` | No | — |
+| `orgId` | `string` | No | — |
+| `name` | `string` | No | — |
+| `trigger` | `object \| null` | No | — |
+| `filter` | `string` | No | — |
+| `isPaused` | `boolean` | No | — |
+| `createdAt` | `string` | No | — |
+| `modifiedAt` | `string` | No | — |
+| `actions` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="trigger full type">
+
+```text
+{
+  type: event,
+  eventName: string,
+  objectType?: string,
+  relationshipField?: string
+} | {
+  type: recurring,
+  rrule: string,
+  subtype?: string | null,
+  entity?: string,
+  interval?: {
+  }
+} | {
+  type: webhook,
+  webhookId: string,
+  transforms?: [
+    string,
+    string
+  ][],
+  options?: {
+    preserveDots?: boolean
+  },
+  transformConfig?: string,
+  webhookSecret?: string
+} | {
+  type: salesforceDateInterval,
+  objectType: string,
+  relationshipField?: string,
+  interval: {
+    value: number,
+    before: boolean,
+    field: string
+  }
+} | null | {
+}
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  _id?: string,
+  ruleId?: string,
+  type?: string,
+  isPaused?: boolean,
+  webhookUrl?: string,
+  httpHeaders?: [
+    string,
+    string
+  ][],
+  signingSecret?: string,
+  signingSecretLastFour?: string,
+  signingSecretCreatedAt?: string,
+  createdAt?: string,
+  modifiedAt?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`rules.list`
+
+List the user’s Mixmax rules, optionally with their actions.
+
+**Risk:** `read`
+
+```ts
+await corsair.mixmax.api.rules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `actions` | No | — |
+| `owner` | `string` | No | — |
+| `hidden` | `boolean \| true \| false` | No | — |
+| `limit` | `number` | No | — |
+| `next` | `string` | No | — |
+| `previous` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `next` | `string` | No | — |
+| `hasNext` | `boolean` | No | — |
+| `previous` | `string` | No | — |
+| `hasPrevious` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  _id?: string,
+  userId?: string,
+  orgId?: string,
+  name?: string,
+  trigger?: {
+    type: event,
+    eventName: string,
+    objectType?: string,
+    relationshipField?: string
+  } | {
+    type: recurring,
+    rrule: string,
+    subtype?: string | null,
+    entity?: string,
+    interval?: {
+    }
+  } | {
+    type: webhook,
+    webhookId: string,
+    transforms?: [
+      string,
+      string
+    ][],
+    options?: {
+      preserveDots?: boolean
+    },
+    transformConfig?: string,
+    webhookSecret?: string
+  } | {
+    type: salesforceDateInterval,
+    objectType: string,
+    relationshipField?: string,
+    interval: {
+      value: number,
+      before: boolean,
+      field: string
+    }
+  } | null | {
+  },
+  filter?: string,
+  isPaused?: boolean,
+  createdAt?: string,
+  modifiedAt?: string,
+  actions?: {
+    _id?: string,
+    ruleId?: string,
+    type?: string,
+    isPaused?: boolean,
+    webhookUrl?: string,
+    httpHeaders?: [
+      string,
+      string
+    ][],
+    signingSecret?: string,
+    signingSecretLastFour?: string,
+    signingSecretCreatedAt?: string,
+    createdAt?: string,
+    modifiedAt?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`rules.update`
+
+Update the trigger or fields of a Mixmax rule.
+
+**Risk:** `write`
+
+```ts
+await corsair.mixmax.api.rules.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `trigger` | `object` | No | — |
+| `filter` | `string` | No | — |
+| `isPaused` | `boolean` | No | — |
+| `id` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="trigger full type">
+
+```text
+{
+  type: event,
+  eventName: string,
+  objectType?: string,
+  relationshipField?: string
+} | {
+  type: recurring,
+  rrule: string,
+  subtype?: string | null,
+  entity?: string,
+  interval?: {
+  }
+} | {
+  type: webhook,
+  webhookId: string,
+  transforms?: [
+    string,
+    string
+  ][],
+  options?: {
+    preserveDots?: boolean
+  },
+  transformConfig?: string,
+  webhookSecret?: string
+} | {
+  type: salesforceDateInterval,
+  objectType: string,
+  relationshipField?: string,
+  interval: {
+    value: number,
+    before: boolean,
+    field: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | No | — |
+| `modifiedAt` | `string` | No | — |
+
+
+
+---
+

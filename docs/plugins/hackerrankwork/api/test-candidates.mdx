@@ -1,0 +1,660 @@
+---
+title: "HackerRank Work API: Test Candidates"
+sidebarTitle: "Test Candidates"
+description: "HackerRank Work API reference for Test Candidates: 7 `hackerrankwork.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HackerRank Work API reference](/plugins/hackerrankwork/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelInvite
+
+`testCandidates.cancelInvite`
+
+Cancel an assessment invitation for a candidate.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hackerrankwork.api.testCandidates.cancelInvite({ testId: 'example', candidateId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `testId` | `string` | Yes | ID of the test |
+| `candidateId` | `string \| number` | Yes | ID of the candidate |
+
+
+
+**Output:** `object \| any`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteReport
+
+`testCandidates.deleteReport`
+
+Permanently delete the assessment report for a candidate.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hackerrankwork.api.testCandidates.deleteReport({ testId: 'example', candidateId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `testId` | `string` | Yes | ID of the test |
+| `candidateId` | `string \| number` | Yes | ID of the candidate |
+
+
+
+**Output:** `object \| any`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`testCandidates.get`
+
+Show candidate.
+
+**Risk:** `read`
+
+```ts
+await corsair.hackerrankwork.api.testCandidates.get({ testId: 'example', candidateId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `testId` | `string` | Yes | ID of the test |
+| `candidateId` | `string \| number` | Yes | ID of the candidate |
+| `additionalFields` | `string` | No | Supported test candidate fields to get detailed info on those fields (Comma separated field names). For eg: 'questions,scores_sections_split'. This is used to get detailed information on the supported test candidate fields. Some supported fields are : 'questions' to get score details on each question, 'scores_sections_split' to get info on each test section, 'user' to get user details, 'test' to get test details, etc |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  full_name?: string | null,
+  email?: string | null,
+  score?: number | null,
+  test?: string | null,
+  user?: string | null,
+  attempt_starttime?: string | null,
+  attempt_endtime?: string | null,
+  attempt_events?: string[] | null,
+  status?: number | null,
+  ats_state?: number | null,
+  integrity_status?: string | null,
+  integrity_summary?: string | null,
+  invite_email_done?: boolean | null,
+  invite_valid?: boolean | null,
+  invited_on?: string | null,
+  invite_valid_from?: string | null,
+  invite_valid_to?: string | null,
+  invite_metadata?: {
+  } | null,
+  evaluator_email?: string | null,
+  test_finish_url?: string | null,
+  accept_result_updates?: boolean | null,
+  tags?: string[] | null,
+  scores_tags_split?: {
+  } | null,
+  scores_skills_split?: {
+  } | null,
+  added_time?: string | null,
+  unclaimed_added_time?: number | null,
+  comments?: {
+  } | null,
+  performance_summary?: string | null,
+  ai_interviewer_overall_summary?: string | null,
+  ai_interviewer_sections_split?: string[] | null,
+  questions?: {
+    score?: number | null,
+    answered?: boolean | null,
+    answer?: string | null,
+    name?: string | null,
+    preview?: string | null,
+    metrics?: {
+      type?: string | null,
+      status?: string | null,
+      metric_data?: {
+      } | null
+    }[] | null
+  } | null,
+  plagiarism?: {
+  } | null,
+  plagiarism_status?: boolean | null,
+  max_code_similarity?: {
+  } | null,
+  feedback?: string | null,
+  percentage_score?: number | null,
+  attempt_metrics?: {
+    type?: string | null,
+    status?: string | null,
+    metric_data?: {
+    } | null
+  }[] | null,
+  out_of_window_events?: number | null,
+  out_of_window_duration?: number | null,
+  secure_mode_exit_count?: number | null,
+  secure_mode_exit_duration?: number | null,
+  editor_paste_count?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## invite
+
+`testCandidates.invite`
+
+Create an assessment invitation for one candidate. Enable send_email to send it. A result callback requires webhook authentication.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hackerrankwork.api.testCandidates.invite({ testId: 'example', email: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `testId` | `string` | Yes | ID of the test |
+| `full_name` | `string` | No | Full name of the candidate. |
+| `email` | `string` | Yes | Email address of the candidate. |
+| `ats_state` | `number` | No | This indicates the current state of the candidate application. Value can be from 0 to 22. |
+| `invite_valid_from` | `string` | No | Time from when invite for this test candidate is valid. Null value in this field indicates that invite is permanently valid. |
+| `invite_valid_to` | `string` | No | Time till when invite for this test candidate is valid. Null value in this field indicates that invite is permanently valid. |
+| `invite_metadata` | `object` | No | Customizable metadata that can be set for a candidate. This must be a valid JSON object. |
+| `subject` | `string \| null` | No | Subject of the candidate invite mail. |
+| `message` | `string \| null` | No | Custom message that will be prepended to the candidate invite mail body. |
+| `template` | `string \| null` | No | ID of the template to be used for inviting candidate. |
+| `evaluator_email` | `string \| null` | No | Email address of the evaluator, if different from the test admins and owner. |
+| `test_finish_url` | `string \| null` | No | Candidate will be redirected to this URL when the test gets over. By default, they are sent to the feedback page. |
+| `test_result_url` | `string \| null` | No | Webhook URL for candidate report. When the report is processed the report data will be sent to this URL as a webhook. By default, the inviter will get the report by email. |
+| `webhook_authentication` | `object` | No | — |
+| `accept_result_updates` | `boolean` | No | Flag to send score and status updates to the test_result_url. Please set to "true" if you accept updates. Default is "false". |
+| `send_email` | `boolean` | No | Flag to send the invite email to the candidate. Defaults to "false"; the invite is recorded but no email is sent. Pass "true" to send the invitation email. |
+| `tags` | `string[]` | No | List of tags associated with this candidate. |
+| `force` | `boolean \| null` | No | Flag which forces sending an email even when the candidate has already been invited. |
+| `force_reattempt` | `boolean \| null` | No | Force re-invite even when the candidate has already attempted the test. |
+| `accommodations` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="invite_metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="webhook_authentication full type">
+
+```text
+{
+  type: bearer_token,
+  data: {
+    token: string
+  }
+} | {
+  type: basic_auth,
+  data: {
+    username: string,
+    password: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="accommodations full type">
+
+```text
+{
+  additional_time_percent?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  email?: string | null,
+  id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`testCandidates.list`
+
+List all candidates.
+
+**Risk:** `read`
+
+```ts
+await corsair.hackerrankwork.api.testCandidates.list({ testId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `testId` | `string` | Yes | ID of the test |
+| `limit` | `number` | No | Number of records to fetch |
+| `offset` | `number` | No | Offset of records |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    full_name?: string | null,
+    email?: string | null,
+    score?: number | null,
+    test?: string | null,
+    user?: string | null,
+    attempt_starttime?: string | null,
+    attempt_endtime?: string | null,
+    attempt_events?: string[] | null,
+    status?: number | null,
+    ats_state?: number | null,
+    integrity_status?: string | null,
+    integrity_summary?: string | null,
+    invite_email_done?: boolean | null,
+    invite_valid?: boolean | null,
+    invited_on?: string | null,
+    invite_valid_from?: string | null,
+    invite_valid_to?: string | null,
+    invite_metadata?: {
+    } | null,
+    evaluator_email?: string | null,
+    test_finish_url?: string | null,
+    accept_result_updates?: boolean | null,
+    tags?: string[] | null,
+    scores_tags_split?: {
+    } | null,
+    scores_skills_split?: {
+    } | null,
+    added_time?: string | null,
+    unclaimed_added_time?: number | null,
+    comments?: {
+    } | null,
+    performance_summary?: string | null,
+    ai_interviewer_overall_summary?: string | null,
+    ai_interviewer_sections_split?: string[] | null,
+    questions?: {
+    } | null,
+    plagiarism?: {
+    } | null,
+    plagiarism_status?: boolean | null,
+    max_code_similarity?: {
+    } | null,
+    feedback?: string | null,
+    percentage_score?: number | null,
+    attempt_metrics?: {
+      type?: string | null,
+      status?: string | null,
+      metric_data?: {
+      } | null
+    }[] | null,
+    out_of_window_events?: number | null,
+    out_of_window_duration?: number | null,
+    secure_mode_exit_count?: number | null,
+    secure_mode_exit_duration?: number | null,
+    editor_paste_count?: number | null
+  }[] | null,
+  page_total?: number | null,
+  offset?: number | null,
+  previous?: string | null,
+  next?: string | null,
+  first?: string | null,
+  last?: string | null,
+  total?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`testCandidates.search`
+
+Search candidates.
+
+**Risk:** `read`
+
+```ts
+await corsair.hackerrankwork.api.testCandidates.search({ testId: 'example', search: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `testId` | `string` | Yes | ID of the test |
+| `search` | `string` | Yes | Name or email |
+| `limit` | `number` | No | Number of records to fetch |
+| `offset` | `number` | No | Offset of records |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    full_name?: string | null,
+    email?: string | null,
+    score?: number | null,
+    test?: string | null,
+    user?: string | null,
+    attempt_starttime?: string | null,
+    attempt_endtime?: string | null,
+    attempt_events?: string[] | null,
+    status?: number | null,
+    ats_state?: number | null,
+    integrity_status?: string | null,
+    integrity_summary?: string | null,
+    invite_email_done?: boolean | null,
+    invite_valid?: boolean | null,
+    invited_on?: string | null,
+    invite_valid_from?: string | null,
+    invite_valid_to?: string | null,
+    invite_metadata?: {
+    } | null,
+    evaluator_email?: string | null,
+    test_finish_url?: string | null,
+    accept_result_updates?: boolean | null,
+    tags?: string[] | null,
+    scores_tags_split?: {
+    } | null,
+    scores_skills_split?: {
+    } | null,
+    added_time?: string | null,
+    unclaimed_added_time?: number | null,
+    comments?: {
+    } | null,
+    performance_summary?: string | null,
+    ai_interviewer_overall_summary?: string | null,
+    ai_interviewer_sections_split?: string[] | null,
+    questions?: {
+    } | null,
+    plagiarism?: {
+    } | null,
+    plagiarism_status?: boolean | null,
+    max_code_similarity?: {
+    } | null,
+    feedback?: string | null,
+    percentage_score?: number | null,
+    attempt_metrics?: {
+      type?: string | null,
+      status?: string | null,
+      metric_data?: {
+      } | null
+    }[] | null,
+    out_of_window_events?: number | null,
+    out_of_window_duration?: number | null,
+    secure_mode_exit_count?: number | null,
+    secure_mode_exit_duration?: number | null,
+    editor_paste_count?: number | null
+  }[] | null,
+  page_total?: number | null,
+  offset?: number | null,
+  previous?: string | null,
+  next?: string | null,
+  first?: string | null,
+  last?: string | null,
+  total?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`testCandidates.update`
+
+Update one assessment invitation, including its application status or availability. A result callback requires webhook authentication.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hackerrankwork.api.testCandidates.update({
+	testId: 'assessment-id',
+	candidateId: 'candidate-id',
+	tags: ['backend'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `testId` | `string` | Yes | ID of the test |
+| `candidateId` | `string \| number` | Yes | ID of the candidate |
+| `full_name` | `string` | No | Full name of the candidate. |
+| `ats_state` | `number` | No | This indicates the current state of the candidate application. Value can be from 0 to 22. |
+| `invite_valid_from` | `string` | No | Time from when invite for this test candidate is valid. Null value in this field indicates that invite is permanently valid. |
+| `invite_valid_to` | `string` | No | Time till when invite for this test candidate is valid. Null value in this field indicates that invite is permanently valid. |
+| `invite_metadata` | `object` | No | Customizable metadata that can be set for a candidate. This must be a valid JSON object. |
+| `evaluator_email` | `string \| null` | No | Email address of the evaluator, if different from the test admins and owner. |
+| `test_finish_url` | `string \| null` | No | Candidate will be redirected to this URL when the test gets over. By default, they are sent to the feedback page. |
+| `test_result_url` | `string \| null` | No | Webhook URL for candidate report. When the report is processed the report data will be sent to this URL as a webhook. By default, the inviter will get the report by email. |
+| `webhook_authentication` | `object` | No | — |
+| `accept_result_updates` | `boolean` | No | Flag to send score and status updates to the test_result_url. Please set to "true" if you accept updates. Default is "false". |
+| `tags` | `string[]` | No | List of tags associated with this candidate. |
+| `accommodations` | `object \| null` | No | Object containing candidate accommodations. |
+
+<AccordionGroup>
+<Accordion title="invite_metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="webhook_authentication full type">
+
+```text
+{
+  type: bearer_token,
+  data: {
+    token: string
+  }
+} | {
+  type: basic_auth,
+  data: {
+    username: string,
+    password: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="accommodations full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  full_name?: string | null,
+  email?: string | null,
+  score?: number | null,
+  test?: string | null,
+  user?: string | null,
+  attempt_starttime?: string | null,
+  attempt_endtime?: string | null,
+  attempt_events?: string[] | null,
+  status?: number | null,
+  ats_state?: number | null,
+  integrity_status?: string | null,
+  integrity_summary?: string | null,
+  invite_email_done?: boolean | null,
+  invite_valid?: boolean | null,
+  invited_on?: string | null,
+  invite_valid_from?: string | null,
+  invite_valid_to?: string | null,
+  invite_metadata?: {
+  } | null,
+  evaluator_email?: string | null,
+  test_finish_url?: string | null,
+  accept_result_updates?: boolean | null,
+  tags?: string[] | null,
+  scores_tags_split?: {
+  } | null,
+  scores_skills_split?: {
+  } | null,
+  added_time?: string | null,
+  unclaimed_added_time?: number | null,
+  comments?: {
+  } | null,
+  performance_summary?: string | null,
+  ai_interviewer_overall_summary?: string | null,
+  ai_interviewer_sections_split?: string[] | null,
+  questions?: {
+    score?: number | null,
+    answered?: boolean | null,
+    answer?: string | null,
+    name?: string | null,
+    preview?: string | null,
+    metrics?: {
+      type?: string | null,
+      status?: string | null,
+      metric_data?: {
+      } | null
+    }[] | null
+  } | null,
+  plagiarism?: {
+  } | null,
+  plagiarism_status?: boolean | null,
+  max_code_similarity?: {
+  } | null,
+  feedback?: string | null,
+  percentage_score?: number | null,
+  attempt_metrics?: {
+    type?: string | null,
+    status?: string | null,
+    metric_data?: {
+    } | null
+  }[] | null,
+  out_of_window_events?: number | null,
+  out_of_window_duration?: number | null,
+  secure_mode_exit_count?: number | null,
+  secure_mode_exit_duration?: number | null,
+  editor_paste_count?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,2580 @@
+---
+title: "incident.io API: Escalation Paths"
+sidebarTitle: "Escalation Paths"
+description: "incident.io API reference for Escalation Paths: 5 `incidentio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [incident.io API reference](/plugins/incidentio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`escalationPaths.create`
+
+Create Escalation Paths V3.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.incidentio.api.escalationPaths.create({
+	name: 'Checkout API',
+	path: [{ id: '01FCNDV6P870EA6S7TK1DSYDG0', type: 'if_else' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `standalone \| templated` | No | Whether this path carries its own nodes, or is built from an escalation path template. |
+| `name` | `string` | Yes | The name of this escalation path, for the user's reference. |
+| `param_bindings` | `object` | No | For a templated path, the values to bind to the template's declared parameters, keyed by parameter name. |
+| `path` | `object[]` | Yes | The nodes that form the levels and branches of this escalation path. |
+| `repeat_config` | `object` | No | — |
+| `team_ids` | `string[]` | No | IDs of the teams that own this escalation path. This will automatically sync escalation paths with the right teams in Catalog. If you have an escalation paths attribute on your Teams, this attribute is required. |
+| `template_id` | `string` | No | For a templated path, the template to build it from. Required when kind is templated. |
+| `working_hours` | `object[]` | No | The working hours for this escalation path. |
+
+<AccordionGroup>
+<Accordion title="param_bindings full type">
+
+```text
+Record<string, {
+  array_value?: {
+    literal?: string,
+    reference?: string
+  }[],
+  value?: {
+    literal?: string,
+    reference?: string
+  }
+}>
+```
+</Accordion>
+
+<Accordion title="path full type">
+
+```text
+{
+  delay?: {
+    delay_interval_condition?: active | inactive,
+    delay_seconds?: number,
+    delay_weekday_interval_config_id?: string
+  },
+  escalation_path?: {
+    escalation_path_id: string
+  },
+  id: string,
+  if_else?: {
+    conditions?: {
+      operation: string,
+      param_bindings: {
+        array_value?: {
+          literal?: string,
+          reference?: string
+        }[],
+        value?: {
+          literal?: string,
+          reference?: string
+        }
+      }[],
+      subject: string
+    }[],
+    else_path: {
+      delay?: {
+        delay_interval_condition?: active | inactive,
+        delay_seconds?: number,
+        delay_weekday_interval_config_id?: string
+      },
+      escalation_path?: {
+        escalation_path_id: string
+      },
+      id: string,
+      if_else?: {
+        conditions?: {
+          operation: string,
+          param_bindings: {
+            array_value?: {
+              literal?: string,
+              reference?: string
+            }[],
+            value?: {
+              literal?: string,
+              reference?: string
+            }
+          }[],
+          subject: string
+        }[],
+        else_path: (recursive)[],
+        then_path: {
+          delay?: {
+            delay_interval_condition?: active | inactive,
+            delay_seconds?: number,
+            delay_weekday_interval_config_id?: string
+          },
+          escalation_path?: {
+            escalation_path_id: string
+          },
+          id: string,
+          if_else?: {
+            conditions?: {
+              operation: string,
+              param_bindings: {
+                array_value?: {
+                  literal?: string,
+                  reference?: string
+                }[],
+                value?: {
+                  literal?: string,
+                  reference?: string
+                }
+              }[],
+              subject: string
+            }[],
+            else_path: (recursive)[],
+            then_path: (recursive)[]
+          },
+          level?: {
+            ack_mode?: all | first,
+            retry_config?: {
+              attempts: number,
+              interval_seconds: number
+            },
+            round_robin_config?: {
+              enabled: boolean,
+              rotate_after_seconds?: number
+            },
+            targets: {
+              id: string,
+              interruption_level: high | low,
+              schedule_mode?: currently_on_call | all_users_for_rota | all_users | currently_on_call_for_rota | next_on_call_for_rota | next_on_call | "",
+              selected_rota_id?: string,
+              type: schedule | user | slack_channel | msteams_channel
+            }[],
+            time_to_ack_interval_condition?: active | inactive,
+            time_to_ack_seconds?: number,
+            time_to_ack_weekday_interval_config_id?: string
+          },
+          notify_channel?: {
+            targets: {
+              id: string,
+              interruption_level: high | low,
+              schedule_mode?: currently_on_call | all_users_for_rota | all_users | currently_on_call_for_rota | next_on_call_for_rota | next_on_call | "",
+              selected_rota_id?: string,
+              type: schedule | user | slack_channel | msteams_channel
+            }[],
+            time_to_ack_interval_condition?: active | inactive,
+            time_to_ack_seconds?: number,
+            time_to_ack_weekday_interval_config_id?: string
+          },
+          repeat?: {
+            repeat_times: number,
+            to_node: string
+          },
+          type: if_else | repeat | level | notify_channel | delay | voicemail | escalation_path
+        }[]
+      },
+      level?: {
+        ack_mode?: all | first,
+        retry_config?: {
+          attempts: number,
+          interval_seconds: number
+        },
+        round_robin_config?: {
+          enabled: boolean,
+          rotate_after_seconds?: number
+        },
+        targets: {
+          id: string,
+          interruption_level: high | low,
+          schedule_mode?: currently_on_call | all_users_for_rota | all_users | currently_on_call_for_rota | next_on_call_for_rota | next_on_call | "",
+          selected_rota_id?: string,
+          type: schedule | user | slack_channel | msteams_channel
+        }[],
+        time_to_ack_interval_condition?: active | inactive,
+        time_to_ack_seconds?: number,
+        time_to_ack_weekday_interval_config_id?: string
+      },
+      notify_channel?: {
+        targets: {
+          id: string,
+          interruption_level: high | low,
+          schedule_mode?: currently_on_call | all_users_for_rota | all_users | currently_on_call_for_rota | next_on_call_for_rota | next_on_call | "",
+          selected_rota_id?: string,
+          type: schedule | user | slack_channel | msteams_channel
+        }[],
+        time_to_ack_interval_condition?: active | inactive,
+        time_to_ack_seconds?: number,
+        time_to_ack_weekday_interval_config_id?: string
+      },
+      repeat?: {
+        repeat_times: number,
+        to_node: string
+      },
+      type: if_else | repeat | level | notify_channel | delay | voicemail | escalation_path
+    }[],
+    then_path: {
+      delay?: {
+        delay_interval_condition?: active | inactive,
+        delay_seconds?: number,
+        delay_weekday_interval_config_id?: string
+      },
+      escalation_path?: {
+        escalation_path_id: string
+      },
+      id: string,
+      if_else?: {
+        conditions?: {
+          operation: string,
+          param_bindings: {
+            array_value?: {
+              literal?: string,
+              reference?: string
+            }[],
+            value?: {
+              literal?: string,
+              reference?: string
+            }
+          }[],
+          subject: string
+        }[],
+        else_path: {
+          delay?: {
+            delay_interval_condition?: active | inactive,
+            delay_seconds?: number,
+            delay_weekday_interval_config_id?: string
+          },
+          escalation_path?: {
+            escalation_path_id: string
+          },
+          id: string,
+          if_else?: {
+            conditions?: {
+              operation: string,
+              param_bindings: {
+                array_value?: {
+                  literal?: string,
+                  reference?: string
+                }[],
+                value?: {
+                  literal?: string,
+                  reference?: string
+                }
+              }[],
+              subject: string
+            }[],
+            else_path: (recursive)[],
+            then_path: (recursive)[]
+          },
+          level?: {
+            ack_mode?: all | first,
+            retry_config?: {
+              attempts: number,
+              interval_seconds: number
+            },
+            round_robin_config?: {
+              enabled: boolean,
+              rotate_after_seconds?: number
+            },
+            targets: {
+              id: string,
+              interruption_level: high | low,
+              schedule_mode?: currently_on_call | all_users_for_rota | all_users | currently_on_call_for_rota | next_on_call_for_rota | next_on_call | "",
+              selected_rota_id?: string,
+              type: schedule | user | slack_channel | msteams_channel
+            }[],
+            time_to_ack_interval_condition?: active | inactive,
+            time_to_ack_seconds?: number,
+            time_to_ack_weekday_interval_config_id?: string
+          },
+          notify_channel?: {
+            targets: {
+              id: string,
+              interruption_level: high | low,
+              schedule_mode?: currently_on_call | all_users_for_rota | all_users | currently_on_call_for_rota | next_on_call_for_rota | next_on_call | "",
+              selected_rota_id?: string,
+              type: schedule | user | slack_channel | msteams_channel
+            }[],
+            time_to_ack_interval_condition?: active | inactive,
+            time_to_ack_seconds?: number,
+            time_to_ack_weekday_interval_config_id?: string
+          },
+          repeat?: {
+            repeat_times: number,
+            to_node: string
+          },
+          type: if_else | repeat | level | notify_channel | delay | voicemail | escalation_path
+        }[],
+        then_path: (recursive)[]
+      },
+      level?: {
+        ack_mode?: all | first,
+        retry_config?: {
+          attempts: number,
+          interval_seconds: number
+        },
+        round_robin_config?: {
+          enabled: boolean,
+          rotate_after_seconds?: number
+        },
+        targets: {
+          id: string,
+          interruption_level: high | low,
+          schedule_mode?: currently_on_call | all_users_for_rota | all_users | currently_on_call_for_rota | next_on_call_for_rota | next_on_call | "",
+          selected_rota_id?: string,
+          type: schedule | user | slack_channel | msteams_channel
+        }[],
+        time_to_ack_interval_condition?: active | inactive,
+        time_to_ack_seconds?: number,
+        time_to_ack_weekday_interval_config_id?: string
+      },
+      notify_channel?: {
+        targets: {
+          id: string,
+          interruption_level: high | low,
+          schedule_mode?: currently_on_call | all_users_for_rota | all_users | currently_on_call_for_rota | next_on_call_for_rota | next_on_call | "",
+          selected_rota_id?: string,
+          type: schedule | user | slack_channel | msteams_channel
+        }[],
+        time_to_ack_interval_condition?: active | inactive,
+        time_to_ack_seconds?: number,
+        time_to_ack_weekday_interval_config_id?: string
+      },
+      repeat?: {
+        repeat_times: number,
+        to_node: string
+      },
+      type: if_else | repeat | level | notify_channel | delay | voicemail | escalation_path
+    }[]
+  },
+  level?: {
+    ack_mode?: all | first,
+    retry_config?: {
+      attempts: number,
+      interval_seconds: number
+    },
+    round_robin_config?: {
+      enabled: boolean,
+      rotate_after_seconds?: number
+    },
+    targets: {
+      id: string,
+      interruption_level: high | low,
+      schedule_mode?: currently_on_call | all_users_for_rota | all_users | currently_on_call_for_rota | next_on_call_for_rota | next_on_call | "",
+      selected_rota_id?: string,
+      type: schedule | user | slack_channel | msteams_channel
+    }[],
+    time_to_ack_interval_condition?: active | inactive,
+    time_to_ack_seconds?: number,
+    time_to_ack_weekday_interval_config_id?: string
+  },
+  notify_channel?: {
+    targets: {
+      id: string,
+      interruption_level: high | low,
+      schedule_mode?: currently_on_call | all_users_for_rota | all_users | currently_on_call_for_rota | next_on_call_for_rota | next_on_call | "",
+      selected_rota_id?: string,
+      type: schedule | user | slack_channel | msteams_channel
+    }[],
+    time_to_ack_interval_condition?: active | inactive,
+    time_to_ack_seconds?: number,
+    time_to_ack_weekday_interval_config_id?: string
+  },
+  repeat?: {
+    repeat_times: number,
+    to_node: string
+  },
+  type: if_else | repeat | level | notify_channel | delay | voicemail | escalation_path
+}[]
+```
+</Accordion>
+
+<Accordion title="repeat_config full type">
+
+```text
+{
+  delay_repeat_on_activity: boolean,
+  repeat_after_seconds: number
+}
+```
+</Accordion>
+
+<Accordion title="working_hours full type">
+
+```text
+{
+  id: string,
+  name: string,
+  timezone: string,
+  weekday_intervals: {
+    end_time: string,
+    start_time: string,
+    weekday: monday | tuesday | wednesday | thursday | friday | saturday | sunday
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `escalation_path` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="escalation_path full type">
+
+```text
+{
+  current_responders?: {
+    email?: string | null,
+    id?: string | null,
+    name?: string | null,
+    slack_user_id?: string | null
+  }[] | null,
+  id?: string | null,
+  kind?: string | null,
+  name?: string | null,
+  param_bindings?: Record<string, {
+    array_value?: {
+      literal?: string | null,
+      reference?: string | null
+    }[] | null,
+    value?: {
+      literal?: string | null,
+      reference?: string | null
+    } | null
+  }> | null,
+  path?: {
+    delay?: {
+      delay_interval_condition?: string | null,
+      delay_seconds?: number | null,
+      delay_weekday_interval_config_id?: string | null
+    } | null,
+    escalation_path?: {
+      escalation_path_id?: string | null
+    } | null,
+    id?: string | null,
+    if_else?: {
+      conditions?: {
+        operation?: {
+          label?: string | null,
+          value?: string | null
+        } | null,
+        param_bindings?: {
+          array_value?: {
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        }[] | null,
+        subject?: {
+          label?: string | null,
+          reference?: string | null
+        } | null
+      }[] | null,
+      else_path?: {
+        delay?: {
+          delay_interval_condition?: string | null,
+          delay_seconds?: number | null,
+          delay_weekday_interval_config_id?: string | null
+        } | null,
+        escalation_path?: {
+          escalation_path_id?: string | null
+        } | null,
+        id?: string | null,
+        if_else?: {
+          conditions?: {
+            operation?: {
+              label?: string | null,
+              value?: string | null
+            } | null,
+            param_bindings?: {
+              array_value?: {
+                literal?: string | null,
+                reference?: string | null
+              }[] | null,
+              value?: {
+                literal?: string | null,
+                reference?: string | null
+              } | null
+            }[] | null,
+            subject?: {
+              label?: string | null,
+              reference?: string | null
+            } | null
+          }[] | null,
+          else_path?: (recursive)[] | null,
+          then_path?: {
+            delay?: {
+              delay_interval_condition?: string | null,
+              delay_seconds?: number | null,
+              delay_weekday_interval_config_id?: string | null
+            } | null,
+            escalation_path?: {
+              escalation_path_id?: string | null
+            } | null,
+            id?: string | null,
+            if_else?: {
+              conditions?: {
+                operation?: {
+                  label?: string | null,
+                  value?: string | null
+                } | null,
+                param_bindings?: {
+                  array_value?: {
+                    literal?: string | null,
+                    reference?: string | null
+                  }[] | null,
+                  value?: {
+                    literal?: string | null,
+                    reference?: string | null
+                  } | null
+                }[] | null,
+                subject?: {
+                  label?: string | null,
+                  reference?: string | null
+                } | null
+              }[] | null,
+              else_path?: (recursive)[] | null,
+              then_path?: (recursive)[] | null
+            } | null,
+            level?: {
+              ack_mode?: string | null,
+              retry_config?: {
+                attempts?: number | null,
+                interval_seconds?: number | null
+              } | null,
+              round_robin_config?: {
+                enabled?: boolean | null,
+                rotate_after_seconds?: number | null
+              } | null,
+              targets?: {
+                id?: string | null,
+                interruption_level?: string | null,
+                schedule_mode?: string | null,
+                selected_rota_id?: string | null,
+                type?: string | null
+              }[] | null,
+              time_to_ack_interval_condition?: string | null,
+              time_to_ack_seconds?: number | null,
+              time_to_ack_weekday_interval_config_id?: string | null
+            } | null,
+            notify_channel?: {
+              targets?: {
+                id?: string | null,
+                interruption_level?: string | null,
+                schedule_mode?: string | null,
+                selected_rota_id?: string | null,
+                type?: string | null
+              }[] | null,
+              time_to_ack_interval_condition?: string | null,
+              time_to_ack_seconds?: number | null,
+              time_to_ack_weekday_interval_config_id?: string | null
+            } | null,
+            repeat?: {
+              repeat_times?: number | null,
+              to_node?: string | null
+            } | null,
+            type?: string | null
+          }[] | null
+        } | null,
+        level?: {
+          ack_mode?: string | null,
+          retry_config?: {
+            attempts?: number | null,
+            interval_seconds?: number | null
+          } | null,
+          round_robin_config?: {
+            enabled?: boolean | null,
+            rotate_after_seconds?: number | null
+          } | null,
+          targets?: {
+            id?: string | null,
+            interruption_level?: string | null,
+            schedule_mode?: string | null,
+            selected_rota_id?: string | null,
+            type?: string | null
+          }[] | null,
+          time_to_ack_interval_condition?: string | null,
+          time_to_ack_seconds?: number | null,
+          time_to_ack_weekday_interval_config_id?: string | null
+        } | null,
+        notify_channel?: {
+          targets?: {
+            id?: string | null,
+            interruption_level?: string | null,
+            schedule_mode?: string | null,
+            selected_rota_id?: string | null,
+            type?: string | null
+          }[] | null,
+          time_to_ack_interval_condition?: string | null,
+          time_to_ack_seconds?: number | null,
+          time_to_ack_weekday_interval_config_id?: string | null
+        } | null,
+        repeat?: {
+          repeat_times?: number | null,
+          to_node?: string | null
+        } | null,
+        type?: string | null
+      }[] | null,
+      then_path?: {
+        delay?: {
+          delay_interval_condition?: string | null,
+          delay_seconds?: number | null,
+          delay_weekday_interval_config_id?: string | null
+        } | null,
+        escalation_path?: {
+          escalation_path_id?: string | null
+        } | null,
+        id?: string | null,
+        if_else?: {
+          conditions?: {
+            operation?: {
+              label?: string | null,
+              value?: string | null
+            } | null,
+            param_bindings?: {
+              array_value?: {
+                literal?: string | null,
+                reference?: string | null
+              }[] | null,
+              value?: {
+                literal?: string | null,
+                reference?: string | null
+              } | null
+            }[] | null,
+            subject?: {
+              label?: string | null,
+              reference?: string | null
+            } | null
+          }[] | null,
+          else_path?: {
+            delay?: {
+              delay_interval_condition?: string | null,
+              delay_seconds?: number | null,
+              delay_weekday_interval_config_id?: string | null
+            } | null,
+            escalation_path?: {
+              escalation_path_id?: string | null
+            } | null,
+            id?: string | null,
+            if_else?: {
+              conditions?: {
+                operation?: {
+                  label?: string | null,
+                  value?: string | null
+                } | null,
+                param_bindings?: {
+                  array_value?: {
+                    literal?: string | null,
+                    reference?: string | null
+                  }[] | null,
+                  value?: {
+                    literal?: string | null,
+                    reference?: string | null
+                  } | null
+                }[] | null,
+                subject?: {
+                  label?: string | null,
+                  reference?: string | null
+                } | null
+              }[] | null,
+              else_path?: (recursive)[] | null,
+              then_path?: (recursive)[] | null
+            } | null,
+            level?: {
+              ack_mode?: string | null,
+              retry_config?: {
+                attempts?: number | null,
+                interval_seconds?: number | null
+              } | null,
+              round_robin_config?: {
+                enabled?: boolean | null,
+                rotate_after_seconds?: number | null
+              } | null,
+              targets?: {
+                id?: string | null,
+                interruption_level?: string | null,
+                schedule_mode?: string | null,
+                selected_rota_id?: string | null,
+                type?: string | null
+              }[] | null,
+              time_to_ack_interval_condition?: string | null,
+              time_to_ack_seconds?: number | null,
+              time_to_ack_weekday_interval_config_id?: string | null
+            } | null,
+            notify_channel?: {
+              targets?: {
+                id?: string | null,
+                interruption_level?: string | null,
+                schedule_mode?: string | null,
+                selected_rota_id?: string | null,
+                type?: string | null
+              }[] | null,
+              time_to_ack_interval_condition?: string | null,
+              time_to_ack_seconds?: number | null,
+              time_to_ack_weekday_interval_config_id?: string | null
+            } | null,
+            repeat?: {
+              repeat_times?: number | null,
+              to_node?: string | null
+            } | null,
+            type?: string | null
+          }[] | null,
+          then_path?: (recursive)[] | null
+        } | null,
+        level?: {
+          ack_mode?: string | null,
+          retry_config?: {
+            attempts?: number | null,
+            interval_seconds?: number | null
+          } | null,
+          round_robin_config?: {
+            enabled?: boolean | null,
+            rotate_after_seconds?: number | null
+          } | null,
+          targets?: {
+            id?: string | null,
+            interruption_level?: string | null,
+            schedule_mode?: string | null,
+            selected_rota_id?: string | null,
+            type?: string | null
+          }[] | null,
+          time_to_ack_interval_condition?: string | null,
+          time_to_ack_seconds?: number | null,
+          time_to_ack_weekday_interval_config_id?: string | null
+        } | null,
+        notify_channel?: {
+          targets?: {
+            id?: string | null,
+            interruption_level?: string | null,
+            schedule_mode?: string | null,
+            selected_rota_id?: string | null,
+            type?: string | null
+          }[] | null,
+          time_to_ack_interval_condition?: string | null,
+          time_to_ack_seconds?: number | null,
+          time_to_ack_weekday_interval_config_id?: string | null
+        } | null,
+        repeat?: {
+          repeat_times?: number | null,
+          to_node?: string | null
+        } | null,
+        type?: string | null
+      }[] | null
+    } | null,
+    level?: {
+      ack_mode?: string | null,
+      retry_config?: {
+        attempts?: number | null,
+        interval_seconds?: number | null
+      } | null,
+      round_robin_config?: {
+        enabled?: boolean | null,
+        rotate_after_seconds?: number | null
+      } | null,
+      targets?: {
+        id?: string | null,
+        interruption_level?: string | null,
+        schedule_mode?: string | null,
+        selected_rota_id?: string | null,
+        type?: string | null
+      }[] | null,
+      time_to_ack_interval_condition?: string | null,
+      time_to_ack_seconds?: number | null,
+      time_to_ack_weekday_interval_config_id?: string | null
+    } | null,
+    notify_channel?: {
+      targets?: {
+        id?: string | null,
+        interruption_level?: string | null,
+        schedule_mode?: string | null,
+        selected_rota_id?: string | null,
+        type?: string | null
+      }[] | null,
+      time_to_ack_interval_condition?: string | null,
+      time_to_ack_seconds?: number | null,
+      time_to_ack_weekday_interval_config_id?: string | null
+    } | null,
+    repeat?: {
+      repeat_times?: number | null,
+      to_node?: string | null
+    } | null,
+    type?: string | null
+  }[] | null,
+  repeat_config?: {
+    delay_repeat_on_activity?: boolean | null,
+    repeat_after_seconds?: number | null
+  } | null,
+  team_ids?: string[] | null,
+  template_id?: string | null,
+  working_hours?: {
+    id?: string | null,
+    name?: string | null,
+    timezone?: string | null,
+    weekday_intervals?: {
+      end_time?: string | null,
+      start_time?: string | null,
+      weekday?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`escalationPaths.delete`
+
+Destroy Escalation Paths V3.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.incidentio.api.escalationPaths.delete({ id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for this escalation path. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | incident.io accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`escalationPaths.get`
+
+Show Escalation Paths V3.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.escalationPaths.get({ id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for this escalation path. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `escalation_path` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="escalation_path full type">
+
+```text
+{
+  current_responders?: {
+    email?: string | null,
+    id?: string | null,
+    name?: string | null,
+    slack_user_id?: string | null
+  }[] | null,
+  id?: string | null,
+  kind?: string | null,
+  name?: string | null,
+  param_bindings?: Record<string, {
+    array_value?: {
+      literal?: string | null,
+      reference?: string | null
+    }[] | null,
+    value?: {
+      literal?: string | null,
+      reference?: string | null
+    } | null
+  }> | null,
+  path?: {
+    delay?: {
+      delay_interval_condition?: string | null,
+      delay_seconds?: number | null,
+      delay_weekday_interval_config_id?: string | null
+    } | null,
+    escalation_path?: {
+      escalation_path_id?: string | null
+    } | null,
+    id?: string | null,
+    if_else?: {
+      conditions?: {
+        operation?: {
+          label?: string | null,
+          value?: string | null
+        } | null,
+        param_bindings?: {
+          array_value?: {
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        }[] | null,
+        subject?: {
+          label?: string | null,
+          reference?: string | null
+        } | null
+      }[] | null,
+      else_path?: {
+        delay?: {
+          delay_interval_condition?: string | null,
+          delay_seconds?: number | null,
+          delay_weekday_interval_config_id?: string | null
+        } | null,
+        escalation_path?: {
+          escalation_path_id?: string | null
+        } | null,
+        id?: string | null,
+        if_else?: {
+          conditions?: {
+            operation?: {
+              label?: string | null,
+              value?: string | null
+            } | null,
+            param_bindings?: {
+              array_value?: {
+                literal?: string | null,
+                reference?: string | null
+              }[] | null,
+              value?: {
+                literal?: string | null,
+                reference?: string | null
+              } | null
+            }[] | null,
+            subject?: {
+              label?: string | null,
+              reference?: string | null
+            } | null
+          }[] | null,
+          else_path?: (recursive)[] | null,
+          then_path?: {
+            delay?: {
+              delay_interval_condition?: string | null,
+              delay_seconds?: number | null,
+              delay_weekday_interval_config_id?: string | null
+            } | null,
+            escalation_path?: {
+              escalation_path_id?: string | null
+            } | null,
+            id?: string | null,
+            if_else?: {
+              conditions?: {
+                operation?: {
+                  label?: string | null,
+                  value?: string | null
+                } | null,
+                param_bindings?: {
+                  array_value?: {
+                    literal?: string | null,
+                    reference?: string | null
+                  }[] | null,
+                  value?: {
+                    literal?: string | null,
+                    reference?: string | null
+                  } | null
+                }[] | null,
+                subject?: {
+                  label?: string | null,
+                  reference?: string | null
+                } | null
+              }[] | null,
+              else_path?: (recursive)[] | null,
+              then_path?: (recursive)[] | null
+            } | null,
+            level?: {
+              ack_mode?: string | null,
+              retry_config?: {
+                attempts?: number | null,
+                interval_seconds?: number | null
+              } | null,
+              round_robin_config?: {
+                enabled?: boolean | null,
+                rotate_after_seconds?: number | null
+              } | null,
+              targets?: {
+                id?: string | null,
+                interruption_level?: string | null,
+                schedule_mode?: string | null,
+                selected_rota_id?: string | null,
+                type?: string | null
+              }[] | null,
+              time_to_ack_interval_condition?: string | null,
+              time_to_ack_seconds?: number | null,
+              time_to_ack_weekday_interval_config_id?: string | null
+            } | null,
+            notify_channel?: {
+              targets?: {
+                id?: string | null,
+                interruption_level?: string | null,
+                schedule_mode?: string | null,
+                selected_rota_id?: string | null,
+                type?: string | null
+              }[] | null,
+              time_to_ack_interval_condition?: string | null,
+              time_to_ack_seconds?: number | null,
+              time_to_ack_weekday_interval_config_id?: string | null
+            } | null,
+            repeat?: {
+              repeat_times?: number | null,
+              to_node?: string | null
+            } | null,
+            type?: string | null
+          }[] | null
+        } | null,
+        level?: {
+          ack_mode?: string | null,
+          retry_config?: {
+            attempts?: number | null,
+            interval_seconds?: number | null
+          } | null,
+          round_robin_config?: {
+            enabled?: boolean | null,
+            rotate_after_seconds?: number | null
+          } | null,
+          targets?: {
+            id?: string | null,
+            interruption_level?: string | null,
+            schedule_mode?: string | null,
+            selected_rota_id?: string | null,
+            type?: string | null
+          }[] | null,
+          time_to_ack_interval_condition?: string | null,
+          time_to_ack_seconds?: number | null,
+          time_to_ack_weekday_interval_config_id?: string | null
+        } | null,
+        notify_channel?: {
+          targets?: {
+            id?: string | null,
+            interruption_level?: string | null,
+            schedule_mode?: string | null,
+            selected_rota_id?: string | null,
+            type?: string | null
+          }[] | null,
+          time_to_ack_interval_condition?: string | null,
+          time_to_ack_seconds?: number | null,
+          time_to_ack_weekday_interval_config_id?: string | null
+        } | null,
+        repeat?: {
+          repeat_times?: number | null,
+          to_node?: string | null
+        } | null,
+        type?: string | null
+      }[] | null,
+      then_path?: {
+        delay?: {
+          delay_interval_condition?: string | null,
+          delay_seconds?: number | null,
+          delay_weekday_interval_config_id?: string | null
+        } | null,
+        escalation_path?: {
+          escalation_path_id?: string | null
+        } | null,
+        id?: string | null,
+        if_else?: {
+          conditions?: {
+            operation?: {
+              label?: string | null,
+              value?: string | null
+            } | null,
+            param_bindings?: {
+              array_value?: {
+                literal?: string | null,
+                reference?: string | null
+              }[] | null,
+              value?: {
+                literal?: string | null,
+                reference?: string | null
+              } | null
+            }[] | null,
+            subject?: {
+              label?: string | null,
+              reference?: string | null
+            } | null
+          }[] | null,
+          else_path?: {
+            delay?: {
+              delay_interval_condition?: string | null,
+              delay_seconds?: number | null,
+              delay_weekday_interval_config_id?: string | null
+            } | null,
+            escalation_path?: {
+              escalation_path_id?: string | null
+            } | null,
+            id?: string | null,
+            if_else?: {
+              conditions?: {
+                operation?: {
+                  label?: string | null,
+                  value?: string | null
+                } | null,
+                param_bindings?: {
+                  array_value?: {
+                    literal?: string | null,
+                    reference?: string | null
+                  }[] | null,
+                  value?: {
+                    literal?: string | null,
+                    reference?: string | null
+                  } | null
+                }[] | null,
+                subject?: {
+                  label?: string | null,
+                  reference?: string | null
+                } | null
+              }[] | null,
+              else_path?: (recursive)[] | null,
+              then_path?: (recursive)[] | null
+            } | null,
+            level?: {
+              ack_mode?: string | null,
+              retry_config?: {
+                attempts?: number | null,
+                interval_seconds?: number | null
+              } | null,
+              round_robin_config?: {
+                enabled?: boolean | null,
+                rotate_after_seconds?: number | null
+              } | null,
+              targets?: {
+                id?: string | null,
+                interruption_level?: string | null,
+                schedule_mode?: string | null,
+                selected_rota_id?: string | null,
+                type?: string | null
+              }[] | null,
+              time_to_ack_interval_condition?: string | null,
+              time_to_ack_seconds?: number | null,
+              time_to_ack_weekday_interval_config_id?: string | null
+            } | null,
+            notify_channel?: {
+              targets?: {
+                id?: string | null,
+                interruption_level?: string | null,
+                schedule_mode?: string | null,
+                selected_rota_id?: string | null,
+                type?: string | null
+              }[] | null,
+              time_to_ack_interval_condition?: string | null,
+              time_to_ack_seconds?: number | null,
+              time_to_ack_weekday_interval_config_id?: string | null
+            } | null,
+            repeat?: {
+              repeat_times?: number | null,
+              to_node?: string | null
+            } | null,
+            type?: string | null
+          }[] | null,
+          then_path?: (recursive)[] | null
+        } | null,
+        level?: {
+          ack_mode?: string | null,
+          retry_config?: {
+            attempts?: number | null,
+            interval_seconds?: number | null
+          } | null,
+          round_robin_config?: {
+            enabled?: boolean | null,
+            rotate_after_seconds?: number | null
+          } | null,
+          targets?: {
+            id?: string | null,
+            interruption_level?: string | null,
+            schedule_mode?: string | null,
+            selected_rota_id?: string | null,
+            type?: string | null
+          }[] | null,
+          time_to_ack_interval_condition?: string | null,
+          time_to_ack_seconds?: number | null,
+          time_to_ack_weekday_interval_config_id?: string | null
+        } | null,
+        notify_channel?: {
+          targets?: {
+            id?: string | null,
+            interruption_level?: string | null,
+            schedule_mode?: string | null,
+            selected_rota_id?: string | null,
+            type?: string | null
+          }[] | null,
+          time_to_ack_interval_condition?: string | null,
+          time_to_ack_seconds?: number | null,
+          time_to_ack_weekday_interval_config_id?: string | null
+        } | null,
+        repeat?: {
+          repeat_times?: number | null,
+          to_node?: string | null
+        } | null,
+        type?: string | null
+      }[] | null
+    } | null,
+    level?: {
+      ack_mode?: string | null,
+      retry_config?: {
+        attempts?: number | null,
+        interval_seconds?: number | null
+      } | null,
+      round_robin_config?: {
+        enabled?: boolean | null,
+        rotate_after_seconds?: number | null
+      } | null,
+      targets?: {
+        id?: string | null,
+        interruption_level?: string | null,
+        schedule_mode?: string | null,
+        selected_rota_id?: string | null,
+        type?: string | null
+      }[] | null,
+      time_to_ack_interval_condition?: string | null,
+      time_to_ack_seconds?: number | null,
+      time_to_ack_weekday_interval_config_id?: string | null
+    } | null,
+    notify_channel?: {
+      targets?: {
+        id?: string | null,
+        interruption_level?: string | null,
+        schedule_mode?: string | null,
+        selected_rota_id?: string | null,
+        type?: string | null
+      }[] | null,
+      time_to_ack_interval_condition?: string | null,
+      time_to_ack_seconds?: number | null,
+      time_to_ack_weekday_interval_config_id?: string | null
+    } | null,
+    repeat?: {
+      repeat_times?: number | null,
+      to_node?: string | null
+    } | null,
+    type?: string | null
+  }[] | null,
+  repeat_config?: {
+    delay_repeat_on_activity?: boolean | null,
+    repeat_after_seconds?: number | null
+  } | null,
+  team_ids?: string[] | null,
+  template_id?: string | null,
+  working_hours?: {
+    id?: string | null,
+    name?: string | null,
+    timezone?: string | null,
+    weekday_intervals?: {
+      end_time?: string | null,
+      start_time?: string | null,
+      weekday?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`escalationPaths.list`
+
+List Escalation Paths V3.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.escalationPaths.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Integer number of records to return |
+| `after` | `string` | No | An record's ID. This endpoint will return a list of records after this ID in relation to the API response order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `escalation_paths` | `object[] \| null` | No | — |
+| `pagination_meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="escalation_paths full type">
+
+```text
+{
+  current_responders?: {
+    email?: string | null,
+    id?: string | null,
+    name?: string | null,
+    slack_user_id?: string | null
+  }[] | null,
+  id?: string | null,
+  kind?: string | null,
+  name?: string | null,
+  param_bindings?: Record<string, {
+    array_value?: {
+      literal?: string | null,
+      reference?: string | null
+    }[] | null,
+    value?: {
+      literal?: string | null,
+      reference?: string | null
+    } | null
+  }> | null,
+  path?: {
+    delay?: {
+      delay_interval_condition?: string | null,
+      delay_seconds?: number | null,
+      delay_weekday_interval_config_id?: string | null
+    } | null,
+    escalation_path?: {
+      escalation_path_id?: string | null
+    } | null,
+    id?: string | null,
+    if_else?: {
+      conditions?: {
+        operation?: {
+          label?: string | null,
+          value?: string | null
+        } | null,
+        param_bindings?: {
+          array_value?: {
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        }[] | null,
+        subject?: {
+          label?: string | null,
+          reference?: string | null
+        } | null
+      }[] | null,
+      else_path?: {
+        delay?: {
+          delay_interval_condition?: string | null,
+          delay_seconds?: number | null,
+          delay_weekday_interval_config_id?: string | null
+        } | null,
+        escalation_path?: {
+          escalation_path_id?: string | null
+        } | null,
+        id?: string | null,
+        if_else?: {
+          conditions?: {
+            operation?: {
+              label?: string | null,
+              value?: string | null
+            } | null,
+            param_bindings?: {
+              array_value?: {
+                literal?: string | null,
+                reference?: string | null
+              }[] | null,
+              value?: {
+                literal?: string | null,
+                reference?: string | null
+              } | null
+            }[] | null,
+            subject?: {
+              label?: string | null,
+              reference?: string | null
+            } | null
+          }[] | null,
+          else_path?: (recursive)[] | null,
+          then_path?: {
+            delay?: {
+              delay_interval_condition?: string | null,
+              delay_seconds?: number | null,
+              delay_weekday_interval_config_id?: string | null
+            } | null,
+            escalation_path?: {
+              escalation_path_id?: string | null
+            } | null,
+            id?: string | null,
+            if_else?: {
+              conditions?: {
+                operation?: {
+                  label?: string | null,
+                  value?: string | null
+                } | null,
+                param_bindings?: {
+                  array_value?: {
+                    literal?: string | null,
+                    reference?: string | null
+                  }[] | null,
+                  value?: {
+                    literal?: string | null,
+                    reference?: string | null
+                  } | null
+                }[] | null,
+                subject?: {
+                  label?: string | null,
+                  reference?: string | null
+                } | null
+              }[] | null,
+              else_path?: (recursive)[] | null,
+              then_path?: (recursive)[] | null
+            } | null,
+            level?: {
+              ack_mode?: string | null,
+              retry_config?: {
+                attempts?: number | null,
+                interval_seconds?: number | null
+              } | null,
+              round_robin_config?: {
+                enabled?: boolean | null,
+                rotate_after_seconds?: number | null
+              } | null,
+              targets?: {
+                id?: string | null,
+                interruption_level?: string | null,
+                schedule_mode?: string | null,
+                selected_rota_id?: string | null,
+                type?: string | null
+              }[] | null,
+              time_to_ack_interval_condition?: string | null,
+              time_to_ack_seconds?: number | null,
+              time_to_ack_weekday_interval_config_id?: string | null
+            } | null,
+            notify_channel?: {
+              targets?: {
+                id?: string | null,
+                interruption_level?: string | null,
+                schedule_mode?: string | null,
+                selected_rota_id?: string | null,
+                type?: string | null
+              }[] | null,
+              time_to_ack_interval_condition?: string | null,
+              time_to_ack_seconds?: number | null,
+              time_to_ack_weekday_interval_config_id?: string | null
+            } | null,
+            repeat?: {
+              repeat_times?: number | null,
+              to_node?: string | null
+            } | null,
+            type?: string | null
+          }[] | null
+        } | null,
+        level?: {
+          ack_mode?: string | null,
+          retry_config?: {
+            attempts?: number | null,
+            interval_seconds?: number | null
+          } | null,
+          round_robin_config?: {
+            enabled?: boolean | null,
+            rotate_after_seconds?: number | null
+          } | null,
+          targets?: {
+            id?: string | null,
+            interruption_level?: string | null,
+            schedule_mode?: string | null,
+            selected_rota_id?: string | null,
+            type?: string | null
+          }[] | null,
+          time_to_ack_interval_condition?: string | null,
+          time_to_ack_seconds?: number | null,
+          time_to_ack_weekday_interval_config_id?: string | null
+        } | null,
+        notify_channel?: {
+          targets?: {
+            id?: string | null,
+            interruption_level?: string | null,
+            schedule_mode?: string | null,
+            selected_rota_id?: string | null,
+            type?: string | null
+          }[] | null,
+          time_to_ack_interval_condition?: string | null,
+          time_to_ack_seconds?: number | null,
+          time_to_ack_weekday_interval_config_id?: string | null
+        } | null,
+        repeat?: {
+          repeat_times?: number | null,
+          to_node?: string | null
+        } | null,
+        type?: string | null
+      }[] | null,
+      then_path?: {
+        delay?: {
+          delay_interval_condition?: string | null,
+          delay_seconds?: number | null,
+          delay_weekday_interval_config_id?: string | null
+        } | null,
+        escalation_path?: {
+          escalation_path_id?: string | null
+        } | null,
+        id?: string | null,
+        if_else?: {
+          conditions?: {
+            operation?: {
+              label?: string | null,
+              value?: string | null
+            } | null,
+            param_bindings?: {
+              array_value?: {
+                literal?: string | null,
+                reference?: string | null
+              }[] | null,
+              value?: {
+                literal?: string | null,
+                reference?: string | null
+              } | null
+            }[] | null,
+            subject?: {
+              label?: string | null,
+              reference?: string | null
+            } | null
+          }[] | null,
+          else_path?: {
+            delay?: {
+              delay_interval_condition?: string | null,
+              delay_seconds?: number | null,
+              delay_weekday_interval_config_id?: string | null
+            } | null,
+            escalation_path?: {
+              escalation_path_id?: string | null
+            } | null,
+            id?: string | null,
+            if_else?: {
+              conditions?: {
+                operation?: {
+                  label?: string | null,
+                  value?: string | null
+                } | null,
+                param_bindings?: {
+                  array_value?: {
+                    literal?: string | null,
+                    reference?: string | null
+                  }[] | null,
+                  value?: {
+                    literal?: string | null,
+                    reference?: string | null
+                  } | null
+                }[] | null,
+                subject?: {
+                  label?: string | null,
+                  reference?: string | null
+                } | null
+              }[] | null,
+              else_path?: (recursive)[] | null,
+              then_path?: (recursive)[] | null
+            } | null,
+            level?: {
+              ack_mode?: string | null,
+              retry_config?: {
+                attempts?: number | null,
+                interval_seconds?: number | null
+              } | null,
+              round_robin_config?: {
+                enabled?: boolean | null,
+                rotate_after_seconds?: number | null
+              } | null,
+              targets?: {
+                id?: string | null,
+                interruption_level?: string | null,
+                schedule_mode?: string | null,
+                selected_rota_id?: string | null,
+                type?: string | null
+              }[] | null,
+              time_to_ack_interval_condition?: string | null,
+              time_to_ack_seconds?: number | null,
+              time_to_ack_weekday_interval_config_id?: string | null
+            } | null,
+            notify_channel?: {
+              targets?: {
+                id?: string | null,
+                interruption_level?: string | null,
+                schedule_mode?: string | null,
+                selected_rota_id?: string | null,
+                type?: string | null
+              }[] | null,
+              time_to_ack_interval_condition?: string | null,
+              time_to_ack_seconds?: number | null,
+              time_to_ack_weekday_interval_config_id?: string | null
+            } | null,
+            repeat?: {
+              repeat_times?: number | null,
+              to_node?: string | null
+            } | null,
+            type?: string | null
+          }[] | null,
+          then_path?: (recursive)[] | null
+        } | null,
+        level?: {
+          ack_mode?: string | null,
+          retry_config?: {
+            attempts?: number | null,
+            interval_seconds?: number | null
+          } | null,
+          round_robin_config?: {
+            enabled?: boolean | null,
+            rotate_after_seconds?: number | null
+          } | null,
+          targets?: {
+            id?: string | null,
+            interruption_level?: string | null,
+            schedule_mode?: string | null,
+            selected_rota_id?: string | null,
+            type?: string | null
+          }[] | null,
+          time_to_ack_interval_condition?: string | null,
+          time_to_ack_seconds?: number | null,
+          time_to_ack_weekday_interval_config_id?: string | null
+        } | null,
+        notify_channel?: {
+          targets?: {
+            id?: string | null,
+            interruption_level?: string | null,
+            schedule_mode?: string | null,
+            selected_rota_id?: string | null,
+            type?: string | null
+          }[] | null,
+          time_to_ack_interval_condition?: string | null,
+          time_to_ack_seconds?: number | null,
+          time_to_ack_weekday_interval_config_id?: string | null
+        } | null,
+        repeat?: {
+          repeat_times?: number | null,
+          to_node?: string | null
+        } | null,
+        type?: string | null
+      }[] | null
+    } | null,
+    level?: {
+      ack_mode?: string | null,
+      retry_config?: {
+        attempts?: number | null,
+        interval_seconds?: number | null
+      } | null,
+      round_robin_config?: {
+        enabled?: boolean | null,
+        rotate_after_seconds?: number | null
+      } | null,
+      targets?: {
+        id?: string | null,
+        interruption_level?: string | null,
+        schedule_mode?: string | null,
+        selected_rota_id?: string | null,
+        type?: string | null
+      }[] | null,
+      time_to_ack_interval_condition?: string | null,
+      time_to_ack_seconds?: number | null,
+      time_to_ack_weekday_interval_config_id?: string | null
+    } | null,
+    notify_channel?: {
+      targets?: {
+        id?: string | null,
+        interruption_level?: string | null,
+        schedule_mode?: string | null,
+        selected_rota_id?: string | null,
+        type?: string | null
+      }[] | null,
+      time_to_ack_interval_condition?: string | null,
+      time_to_ack_seconds?: number | null,
+      time_to_ack_weekday_interval_config_id?: string | null
+    } | null,
+    repeat?: {
+      repeat_times?: number | null,
+      to_node?: string | null
+    } | null,
+    type?: string | null
+  }[] | null,
+  repeat_config?: {
+    delay_repeat_on_activity?: boolean | null,
+    repeat_after_seconds?: number | null
+  } | null,
+  team_ids?: string[] | null,
+  template_id?: string | null,
+  working_hours?: {
+    id?: string | null,
+    name?: string | null,
+    timezone?: string | null,
+    weekday_intervals?: {
+      end_time?: string | null,
+      start_time?: string | null,
+      weekday?: string | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination_meta full type">
+
+```text
+{
+  after?: string | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`escalationPaths.replace`
+
+Update Escalation Paths V3.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.incidentio.api.escalationPaths.replace({
+	id: '01FCNDV6P870EA6S7TK1DSYDG0',
+	name: 'Checkout API',
+	path: [{ id: '01FCNDV6P870EA6S7TK1DSYDG0', type: 'if_else' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for this escalation path. |
+| `kind` | `standalone \| templated` | No | Whether this path carries its own nodes, or is built from an escalation path template. |
+| `name` | `string` | Yes | The name of this escalation path, for the user's reference. |
+| `param_bindings` | `object` | No | For a templated path, the values to bind to the template's declared parameters, keyed by parameter name. |
+| `path` | `object[]` | Yes | The nodes that form the levels and branches of this escalation path. |
+| `repeat_config` | `object` | No | — |
+| `team_ids` | `string[]` | No | IDs of the teams that own this escalation path. This will automatically sync escalation paths with the right teams in Catalog. If you have an escalation paths attribute on your Teams, this attribute is required. |
+| `template_id` | `string` | No | For a templated path, the template to build it from. Required when kind is templated. |
+| `working_hours` | `object[]` | No | The working hours for this escalation path. |
+
+<AccordionGroup>
+<Accordion title="param_bindings full type">
+
+```text
+Record<string, {
+  array_value?: {
+    literal?: string,
+    reference?: string
+  }[],
+  value?: {
+    literal?: string,
+    reference?: string
+  }
+}>
+```
+</Accordion>
+
+<Accordion title="path full type">
+
+```text
+{
+  delay?: {
+    delay_interval_condition?: active | inactive,
+    delay_seconds?: number,
+    delay_weekday_interval_config_id?: string
+  },
+  escalation_path?: {
+    escalation_path_id: string
+  },
+  id: string,
+  if_else?: {
+    conditions?: {
+      operation: string,
+      param_bindings: {
+        array_value?: {
+          literal?: string,
+          reference?: string
+        }[],
+        value?: {
+          literal?: string,
+          reference?: string
+        }
+      }[],
+      subject: string
+    }[],
+    else_path: {
+      delay?: {
+        delay_interval_condition?: active | inactive,
+        delay_seconds?: number,
+        delay_weekday_interval_config_id?: string
+      },
+      escalation_path?: {
+        escalation_path_id: string
+      },
+      id: string,
+      if_else?: {
+        conditions?: {
+          operation: string,
+          param_bindings: {
+            array_value?: {
+              literal?: string,
+              reference?: string
+            }[],
+            value?: {
+              literal?: string,
+              reference?: string
+            }
+          }[],
+          subject: string
+        }[],
+        else_path: (recursive)[],
+        then_path: {
+          delay?: {
+            delay_interval_condition?: active | inactive,
+            delay_seconds?: number,
+            delay_weekday_interval_config_id?: string
+          },
+          escalation_path?: {
+            escalation_path_id: string
+          },
+          id: string,
+          if_else?: {
+            conditions?: {
+              operation: string,
+              param_bindings: {
+                array_value?: {
+                  literal?: string,
+                  reference?: string
+                }[],
+                value?: {
+                  literal?: string,
+                  reference?: string
+                }
+              }[],
+              subject: string
+            }[],
+            else_path: (recursive)[],
+            then_path: (recursive)[]
+          },
+          level?: {
+            ack_mode?: all | first,
+            retry_config?: {
+              attempts: number,
+              interval_seconds: number
+            },
+            round_robin_config?: {
+              enabled: boolean,
+              rotate_after_seconds?: number
+            },
+            targets: {
+              id: string,
+              interruption_level: high | low,
+              schedule_mode?: currently_on_call | all_users_for_rota | all_users | currently_on_call_for_rota | next_on_call_for_rota | next_on_call | "",
+              selected_rota_id?: string,
+              type: schedule | user | slack_channel | msteams_channel
+            }[],
+            time_to_ack_interval_condition?: active | inactive,
+            time_to_ack_seconds?: number,
+            time_to_ack_weekday_interval_config_id?: string
+          },
+          notify_channel?: {
+            targets: {
+              id: string,
+              interruption_level: high | low,
+              schedule_mode?: currently_on_call | all_users_for_rota | all_users | currently_on_call_for_rota | next_on_call_for_rota | next_on_call | "",
+              selected_rota_id?: string,
+              type: schedule | user | slack_channel | msteams_channel
+            }[],
+            time_to_ack_interval_condition?: active | inactive,
+            time_to_ack_seconds?: number,
+            time_to_ack_weekday_interval_config_id?: string
+          },
+          repeat?: {
+            repeat_times: number,
+            to_node: string
+          },
+          type: if_else | repeat | level | notify_channel | delay | voicemail | escalation_path
+        }[]
+      },
+      level?: {
+        ack_mode?: all | first,
+        retry_config?: {
+          attempts: number,
+          interval_seconds: number
+        },
+        round_robin_config?: {
+          enabled: boolean,
+          rotate_after_seconds?: number
+        },
+        targets: {
+          id: string,
+          interruption_level: high | low,
+          schedule_mode?: currently_on_call | all_users_for_rota | all_users | currently_on_call_for_rota | next_on_call_for_rota | next_on_call | "",
+          selected_rota_id?: string,
+          type: schedule | user | slack_channel | msteams_channel
+        }[],
+        time_to_ack_interval_condition?: active | inactive,
+        time_to_ack_seconds?: number,
+        time_to_ack_weekday_interval_config_id?: string
+      },
+      notify_channel?: {
+        targets: {
+          id: string,
+          interruption_level: high | low,
+          schedule_mode?: currently_on_call | all_users_for_rota | all_users | currently_on_call_for_rota | next_on_call_for_rota | next_on_call | "",
+          selected_rota_id?: string,
+          type: schedule | user | slack_channel | msteams_channel
+        }[],
+        time_to_ack_interval_condition?: active | inactive,
+        time_to_ack_seconds?: number,
+        time_to_ack_weekday_interval_config_id?: string
+      },
+      repeat?: {
+        repeat_times: number,
+        to_node: string
+      },
+      type: if_else | repeat | level | notify_channel | delay | voicemail | escalation_path
+    }[],
+    then_path: {
+      delay?: {
+        delay_interval_condition?: active | inactive,
+        delay_seconds?: number,
+        delay_weekday_interval_config_id?: string
+      },
+      escalation_path?: {
+        escalation_path_id: string
+      },
+      id: string,
+      if_else?: {
+        conditions?: {
+          operation: string,
+          param_bindings: {
+            array_value?: {
+              literal?: string,
+              reference?: string
+            }[],
+            value?: {
+              literal?: string,
+              reference?: string
+            }
+          }[],
+          subject: string
+        }[],
+        else_path: {
+          delay?: {
+            delay_interval_condition?: active | inactive,
+            delay_seconds?: number,
+            delay_weekday_interval_config_id?: string
+          },
+          escalation_path?: {
+            escalation_path_id: string
+          },
+          id: string,
+          if_else?: {
+            conditions?: {
+              operation: string,
+              param_bindings: {
+                array_value?: {
+                  literal?: string,
+                  reference?: string
+                }[],
+                value?: {
+                  literal?: string,
+                  reference?: string
+                }
+              }[],
+              subject: string
+            }[],
+            else_path: (recursive)[],
+            then_path: (recursive)[]
+          },
+          level?: {
+            ack_mode?: all | first,
+            retry_config?: {
+              attempts: number,
+              interval_seconds: number
+            },
+            round_robin_config?: {
+              enabled: boolean,
+              rotate_after_seconds?: number
+            },
+            targets: {
+              id: string,
+              interruption_level: high | low,
+              schedule_mode?: currently_on_call | all_users_for_rota | all_users | currently_on_call_for_rota | next_on_call_for_rota | next_on_call | "",
+              selected_rota_id?: string,
+              type: schedule | user | slack_channel | msteams_channel
+            }[],
+            time_to_ack_interval_condition?: active | inactive,
+            time_to_ack_seconds?: number,
+            time_to_ack_weekday_interval_config_id?: string
+          },
+          notify_channel?: {
+            targets: {
+              id: string,
+              interruption_level: high | low,
+              schedule_mode?: currently_on_call | all_users_for_rota | all_users | currently_on_call_for_rota | next_on_call_for_rota | next_on_call | "",
+              selected_rota_id?: string,
+              type: schedule | user | slack_channel | msteams_channel
+            }[],
+            time_to_ack_interval_condition?: active | inactive,
+            time_to_ack_seconds?: number,
+            time_to_ack_weekday_interval_config_id?: string
+          },
+          repeat?: {
+            repeat_times: number,
+            to_node: string
+          },
+          type: if_else | repeat | level | notify_channel | delay | voicemail | escalation_path
+        }[],
+        then_path: (recursive)[]
+      },
+      level?: {
+        ack_mode?: all | first,
+        retry_config?: {
+          attempts: number,
+          interval_seconds: number
+        },
+        round_robin_config?: {
+          enabled: boolean,
+          rotate_after_seconds?: number
+        },
+        targets: {
+          id: string,
+          interruption_level: high | low,
+          schedule_mode?: currently_on_call | all_users_for_rota | all_users | currently_on_call_for_rota | next_on_call_for_rota | next_on_call | "",
+          selected_rota_id?: string,
+          type: schedule | user | slack_channel | msteams_channel
+        }[],
+        time_to_ack_interval_condition?: active | inactive,
+        time_to_ack_seconds?: number,
+        time_to_ack_weekday_interval_config_id?: string
+      },
+      notify_channel?: {
+        targets: {
+          id: string,
+          interruption_level: high | low,
+          schedule_mode?: currently_on_call | all_users_for_rota | all_users | currently_on_call_for_rota | next_on_call_for_rota | next_on_call | "",
+          selected_rota_id?: string,
+          type: schedule | user | slack_channel | msteams_channel
+        }[],
+        time_to_ack_interval_condition?: active | inactive,
+        time_to_ack_seconds?: number,
+        time_to_ack_weekday_interval_config_id?: string
+      },
+      repeat?: {
+        repeat_times: number,
+        to_node: string
+      },
+      type: if_else | repeat | level | notify_channel | delay | voicemail | escalation_path
+    }[]
+  },
+  level?: {
+    ack_mode?: all | first,
+    retry_config?: {
+      attempts: number,
+      interval_seconds: number
+    },
+    round_robin_config?: {
+      enabled: boolean,
+      rotate_after_seconds?: number
+    },
+    targets: {
+      id: string,
+      interruption_level: high | low,
+      schedule_mode?: currently_on_call | all_users_for_rota | all_users | currently_on_call_for_rota | next_on_call_for_rota | next_on_call | "",
+      selected_rota_id?: string,
+      type: schedule | user | slack_channel | msteams_channel
+    }[],
+    time_to_ack_interval_condition?: active | inactive,
+    time_to_ack_seconds?: number,
+    time_to_ack_weekday_interval_config_id?: string
+  },
+  notify_channel?: {
+    targets: {
+      id: string,
+      interruption_level: high | low,
+      schedule_mode?: currently_on_call | all_users_for_rota | all_users | currently_on_call_for_rota | next_on_call_for_rota | next_on_call | "",
+      selected_rota_id?: string,
+      type: schedule | user | slack_channel | msteams_channel
+    }[],
+    time_to_ack_interval_condition?: active | inactive,
+    time_to_ack_seconds?: number,
+    time_to_ack_weekday_interval_config_id?: string
+  },
+  repeat?: {
+    repeat_times: number,
+    to_node: string
+  },
+  type: if_else | repeat | level | notify_channel | delay | voicemail | escalation_path
+}[]
+```
+</Accordion>
+
+<Accordion title="repeat_config full type">
+
+```text
+{
+  delay_repeat_on_activity: boolean,
+  repeat_after_seconds: number
+}
+```
+</Accordion>
+
+<Accordion title="working_hours full type">
+
+```text
+{
+  id: string,
+  name: string,
+  timezone: string,
+  weekday_intervals: {
+    end_time: string,
+    start_time: string,
+    weekday: monday | tuesday | wednesday | thursday | friday | saturday | sunday
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `escalation_path` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="escalation_path full type">
+
+```text
+{
+  current_responders?: {
+    email?: string | null,
+    id?: string | null,
+    name?: string | null,
+    slack_user_id?: string | null
+  }[] | null,
+  id?: string | null,
+  kind?: string | null,
+  name?: string | null,
+  param_bindings?: Record<string, {
+    array_value?: {
+      literal?: string | null,
+      reference?: string | null
+    }[] | null,
+    value?: {
+      literal?: string | null,
+      reference?: string | null
+    } | null
+  }> | null,
+  path?: {
+    delay?: {
+      delay_interval_condition?: string | null,
+      delay_seconds?: number | null,
+      delay_weekday_interval_config_id?: string | null
+    } | null,
+    escalation_path?: {
+      escalation_path_id?: string | null
+    } | null,
+    id?: string | null,
+    if_else?: {
+      conditions?: {
+        operation?: {
+          label?: string | null,
+          value?: string | null
+        } | null,
+        param_bindings?: {
+          array_value?: {
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        }[] | null,
+        subject?: {
+          label?: string | null,
+          reference?: string | null
+        } | null
+      }[] | null,
+      else_path?: {
+        delay?: {
+          delay_interval_condition?: string | null,
+          delay_seconds?: number | null,
+          delay_weekday_interval_config_id?: string | null
+        } | null,
+        escalation_path?: {
+          escalation_path_id?: string | null
+        } | null,
+        id?: string | null,
+        if_else?: {
+          conditions?: {
+            operation?: {
+              label?: string | null,
+              value?: string | null
+            } | null,
+            param_bindings?: {
+              array_value?: {
+                literal?: string | null,
+                reference?: string | null
+              }[] | null,
+              value?: {
+                literal?: string | null,
+                reference?: string | null
+              } | null
+            }[] | null,
+            subject?: {
+              label?: string | null,
+              reference?: string | null
+            } | null
+          }[] | null,
+          else_path?: (recursive)[] | null,
+          then_path?: {
+            delay?: {
+              delay_interval_condition?: string | null,
+              delay_seconds?: number | null,
+              delay_weekday_interval_config_id?: string | null
+            } | null,
+            escalation_path?: {
+              escalation_path_id?: string | null
+            } | null,
+            id?: string | null,
+            if_else?: {
+              conditions?: {
+                operation?: {
+                  label?: string | null,
+                  value?: string | null
+                } | null,
+                param_bindings?: {
+                  array_value?: {
+                    literal?: string | null,
+                    reference?: string | null
+                  }[] | null,
+                  value?: {
+                    literal?: string | null,
+                    reference?: string | null
+                  } | null
+                }[] | null,
+                subject?: {
+                  label?: string | null,
+                  reference?: string | null
+                } | null
+              }[] | null,
+              else_path?: (recursive)[] | null,
+              then_path?: (recursive)[] | null
+            } | null,
+            level?: {
+              ack_mode?: string | null,
+              retry_config?: {
+                attempts?: number | null,
+                interval_seconds?: number | null
+              } | null,
+              round_robin_config?: {
+                enabled?: boolean | null,
+                rotate_after_seconds?: number | null
+              } | null,
+              targets?: {
+                id?: string | null,
+                interruption_level?: string | null,
+                schedule_mode?: string | null,
+                selected_rota_id?: string | null,
+                type?: string | null
+              }[] | null,
+              time_to_ack_interval_condition?: string | null,
+              time_to_ack_seconds?: number | null,
+              time_to_ack_weekday_interval_config_id?: string | null
+            } | null,
+            notify_channel?: {
+              targets?: {
+                id?: string | null,
+                interruption_level?: string | null,
+                schedule_mode?: string | null,
+                selected_rota_id?: string | null,
+                type?: string | null
+              }[] | null,
+              time_to_ack_interval_condition?: string | null,
+              time_to_ack_seconds?: number | null,
+              time_to_ack_weekday_interval_config_id?: string | null
+            } | null,
+            repeat?: {
+              repeat_times?: number | null,
+              to_node?: string | null
+            } | null,
+            type?: string | null
+          }[] | null
+        } | null,
+        level?: {
+          ack_mode?: string | null,
+          retry_config?: {
+            attempts?: number | null,
+            interval_seconds?: number | null
+          } | null,
+          round_robin_config?: {
+            enabled?: boolean | null,
+            rotate_after_seconds?: number | null
+          } | null,
+          targets?: {
+            id?: string | null,
+            interruption_level?: string | null,
+            schedule_mode?: string | null,
+            selected_rota_id?: string | null,
+            type?: string | null
+          }[] | null,
+          time_to_ack_interval_condition?: string | null,
+          time_to_ack_seconds?: number | null,
+          time_to_ack_weekday_interval_config_id?: string | null
+        } | null,
+        notify_channel?: {
+          targets?: {
+            id?: string | null,
+            interruption_level?: string | null,
+            schedule_mode?: string | null,
+            selected_rota_id?: string | null,
+            type?: string | null
+          }[] | null,
+          time_to_ack_interval_condition?: string | null,
+          time_to_ack_seconds?: number | null,
+          time_to_ack_weekday_interval_config_id?: string | null
+        } | null,
+        repeat?: {
+          repeat_times?: number | null,
+          to_node?: string | null
+        } | null,
+        type?: string | null
+      }[] | null,
+      then_path?: {
+        delay?: {
+          delay_interval_condition?: string | null,
+          delay_seconds?: number | null,
+          delay_weekday_interval_config_id?: string | null
+        } | null,
+        escalation_path?: {
+          escalation_path_id?: string | null
+        } | null,
+        id?: string | null,
+        if_else?: {
+          conditions?: {
+            operation?: {
+              label?: string | null,
+              value?: string | null
+            } | null,
+            param_bindings?: {
+              array_value?: {
+                literal?: string | null,
+                reference?: string | null
+              }[] | null,
+              value?: {
+                literal?: string | null,
+                reference?: string | null
+              } | null
+            }[] | null,
+            subject?: {
+              label?: string | null,
+              reference?: string | null
+            } | null
+          }[] | null,
+          else_path?: {
+            delay?: {
+              delay_interval_condition?: string | null,
+              delay_seconds?: number | null,
+              delay_weekday_interval_config_id?: string | null
+            } | null,
+            escalation_path?: {
+              escalation_path_id?: string | null
+            } | null,
+            id?: string | null,
+            if_else?: {
+              conditions?: {
+                operation?: {
+                  label?: string | null,
+                  value?: string | null
+                } | null,
+                param_bindings?: {
+                  array_value?: {
+                    literal?: string | null,
+                    reference?: string | null
+                  }[] | null,
+                  value?: {
+                    literal?: string | null,
+                    reference?: string | null
+                  } | null
+                }[] | null,
+                subject?: {
+                  label?: string | null,
+                  reference?: string | null
+                } | null
+              }[] | null,
+              else_path?: (recursive)[] | null,
+              then_path?: (recursive)[] | null
+            } | null,
+            level?: {
+              ack_mode?: string | null,
+              retry_config?: {
+                attempts?: number | null,
+                interval_seconds?: number | null
+              } | null,
+              round_robin_config?: {
+                enabled?: boolean | null,
+                rotate_after_seconds?: number | null
+              } | null,
+              targets?: {
+                id?: string | null,
+                interruption_level?: string | null,
+                schedule_mode?: string | null,
+                selected_rota_id?: string | null,
+                type?: string | null
+              }[] | null,
+              time_to_ack_interval_condition?: string | null,
+              time_to_ack_seconds?: number | null,
+              time_to_ack_weekday_interval_config_id?: string | null
+            } | null,
+            notify_channel?: {
+              targets?: {
+                id?: string | null,
+                interruption_level?: string | null,
+                schedule_mode?: string | null,
+                selected_rota_id?: string | null,
+                type?: string | null
+              }[] | null,
+              time_to_ack_interval_condition?: string | null,
+              time_to_ack_seconds?: number | null,
+              time_to_ack_weekday_interval_config_id?: string | null
+            } | null,
+            repeat?: {
+              repeat_times?: number | null,
+              to_node?: string | null
+            } | null,
+            type?: string | null
+          }[] | null,
+          then_path?: (recursive)[] | null
+        } | null,
+        level?: {
+          ack_mode?: string | null,
+          retry_config?: {
+            attempts?: number | null,
+            interval_seconds?: number | null
+          } | null,
+          round_robin_config?: {
+            enabled?: boolean | null,
+            rotate_after_seconds?: number | null
+          } | null,
+          targets?: {
+            id?: string | null,
+            interruption_level?: string | null,
+            schedule_mode?: string | null,
+            selected_rota_id?: string | null,
+            type?: string | null
+          }[] | null,
+          time_to_ack_interval_condition?: string | null,
+          time_to_ack_seconds?: number | null,
+          time_to_ack_weekday_interval_config_id?: string | null
+        } | null,
+        notify_channel?: {
+          targets?: {
+            id?: string | null,
+            interruption_level?: string | null,
+            schedule_mode?: string | null,
+            selected_rota_id?: string | null,
+            type?: string | null
+          }[] | null,
+          time_to_ack_interval_condition?: string | null,
+          time_to_ack_seconds?: number | null,
+          time_to_ack_weekday_interval_config_id?: string | null
+        } | null,
+        repeat?: {
+          repeat_times?: number | null,
+          to_node?: string | null
+        } | null,
+        type?: string | null
+      }[] | null
+    } | null,
+    level?: {
+      ack_mode?: string | null,
+      retry_config?: {
+        attempts?: number | null,
+        interval_seconds?: number | null
+      } | null,
+      round_robin_config?: {
+        enabled?: boolean | null,
+        rotate_after_seconds?: number | null
+      } | null,
+      targets?: {
+        id?: string | null,
+        interruption_level?: string | null,
+        schedule_mode?: string | null,
+        selected_rota_id?: string | null,
+        type?: string | null
+      }[] | null,
+      time_to_ack_interval_condition?: string | null,
+      time_to_ack_seconds?: number | null,
+      time_to_ack_weekday_interval_config_id?: string | null
+    } | null,
+    notify_channel?: {
+      targets?: {
+        id?: string | null,
+        interruption_level?: string | null,
+        schedule_mode?: string | null,
+        selected_rota_id?: string | null,
+        type?: string | null
+      }[] | null,
+      time_to_ack_interval_condition?: string | null,
+      time_to_ack_seconds?: number | null,
+      time_to_ack_weekday_interval_config_id?: string | null
+    } | null,
+    repeat?: {
+      repeat_times?: number | null,
+      to_node?: string | null
+    } | null,
+    type?: string | null
+  }[] | null,
+  repeat_config?: {
+    delay_repeat_on_activity?: boolean | null,
+    repeat_after_seconds?: number | null
+  } | null,
+  team_ids?: string[] | null,
+  template_id?: string | null,
+  working_hours?: {
+    id?: string | null,
+    name?: string | null,
+    timezone?: string | null,
+    weekday_intervals?: {
+      end_time?: string | null,
+      start_time?: string | null,
+      weekday?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

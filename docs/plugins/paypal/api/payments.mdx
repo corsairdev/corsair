@@ -1,0 +1,1935 @@
+---
+title: "PayPal API: Payments"
+sidebarTitle: "Payments"
+description: "PayPal API reference for Payments: 8 `paypal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PayPal API reference](/plugins/paypal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## authorizations.capture
+
+`payments.authorizations.capture`
+
+Capture an authorized payment, in full or for an amount
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paypal.api.payments.authorizations.capture({ authorization_id: '0VF52814937998046' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authorization_id` | `string` | Yes | The PayPal-generated ID for the authorized payment to capture. |
+| `paypal_request_id` | `string` | No | A unique ID identifying the request header for idempotency purposes. |
+| `prefer` | `string` | No | The preferred server response upon successful completion of the request. Value is:return=minimal. The server returns a minimal response to optimize communication between the API caller and the server. A minimal response includes the id, status and HATEOAS links.return=representation. The server returns a complete resource representation, including the current state of the resource. |
+| `paypal_auth_assertion` | `string` | No | Header for an API client-provided JWT assertion that identifies the merchant. Establishing the consent to act-on-behalf of a merchant is a prerequisite for using this header. |
+| `invoice_id` | `string` | No | The API caller-provided external invoice number for this order. Appears in both the payer's transaction history and the emails that the payer receives. |
+| `note_to_payer` | `string` | No | An informational note about this settlement. Appears in both the payer's transaction history and the emails that the payer receives. |
+| `amount` | `object` | No | — |
+| `final_capture` | `boolean` | No | Indicates whether you can make additional captures against the authorized payment. Set to `true` if you do not intend to capture additional payments against the authorization. Set to `false` if you intend to capture additional payments against the authorization. |
+| `payment_instruction` | `object` | No | — |
+| `soft_descriptor` | `string` | No | The payment descriptor on the payer's account statement. |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency_code: string,
+  value: string
+}& any
+```
+</Accordion>
+
+<Accordion title="payment_instruction full type">
+
+```text
+{
+  platform_fees?: (
+    {
+      amount: {
+        currency_code: string,
+        value: string
+      }& any,
+      payee?: {
+        email_address?: string & any,
+        merchant_id?: string & any
+      }& any
+    }& any
+  )[],
+  disbursement_mode?: (INSTANT | DELAYED)& any,
+  payee_pricing_tier_id?: string,
+  payee_receivable_fx_rate_id?: string
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | The status of the captured payment. |
+| `status_details` | `object \| null` | No | — |
+| `id` | `string \| null` | No | The PayPal-generated ID for the captured payment. |
+| `amount` | `object \| null` | No | — |
+| `invoice_id` | `string \| null` | No | The API caller-provided external invoice number for this order. Appears in both the payer's transaction history and the emails that the payer receives. |
+| `custom_id` | `string \| null` | No | The API caller-provided external ID. Used to reconcile API caller-initiated transactions with PayPal transactions. Appears in transaction and settlement reports. |
+| `network_transaction_reference` | `object \| null` | No | — |
+| `seller_protection` | `object \| null` | No | — |
+| `final_capture` | `boolean \| null` | No | Indicates whether you can make additional captures against the authorized payment. Set to `true` if you do not intend to capture additional payments against the authorization. Set to `false` if you intend to capture additional payments against the authorization. |
+| `seller_receivable_breakdown` | `object \| null` | No | — |
+| `disbursement_mode` | `string \| null` | No | The funds that are held on behalf of the merchant. |
+| `links` | `object[] \| null` | No | An array of related [HATEOAS links](/docs/api/reference/api-responses/#hateoas-links). |
+| `processor_response` | `object \| null` | No | — |
+| `create_time` | `string & any \| null` | No | — |
+| `update_time` | `string & any \| null` | No | — |
+| `supplementary_data` | `object \| null` | No | — |
+| `payee` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status_details full type">
+
+```text
+{
+  reason?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="amount full type">
+
+```text
+{
+  currency_code?: string | null,
+  value?: string | null,
+  breakdown?: {
+    item_total?: {
+      currency_code?: string | null,
+      value?: string | null
+    }& any | null,
+    shipping?: {
+      currency_code?: string | null,
+      value?: string | null
+    }& any | null,
+    handling?: {
+      currency_code?: string | null,
+      value?: string | null
+    }& any | null,
+    tax_total?: {
+      currency_code?: string | null,
+      value?: string | null
+    }& any | null,
+    insurance?: {
+      currency_code?: string | null,
+      value?: string | null
+    }& any | null,
+    shipping_discount?: {
+      currency_code?: string | null,
+      value?: string | null
+    }& any | null,
+    discount?: {
+      currency_code?: string | null,
+      value?: string | null
+    }& any | null
+  } | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="network_transaction_reference full type">
+
+```text
+{
+  id?: string | null,
+  date?: string | null,
+  network?: string & any | null,
+  acquirer_reference_number?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="seller_protection full type">
+
+```text
+{
+  status?: string | null,
+  dispute_categories?: string[] | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="seller_receivable_breakdown full type">
+
+```text
+{
+  gross_amount?: {
+    currency_code?: string | null,
+    value?: string | null
+  }& any | null,
+  paypal_fee?: {
+    currency_code?: string | null,
+    value?: string | null
+  }& any | null,
+  paypal_fee_in_receivable_currency?: {
+    currency_code?: string | null,
+    value?: string | null
+  }& any | null,
+  net_amount?: {
+    currency_code?: string | null,
+    value?: string | null
+  }& any | null,
+  receivable_amount?: {
+    currency_code?: string | null,
+    value?: string | null
+  }& any | null,
+  exchange_rate?: {
+    source_currency?: string & any | null,
+    target_currency?: string & any | null,
+    value?: string | null
+  }& any | null,
+  platform_fees?: (
+    {
+      amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      }& any | null,
+      payee?: {
+        email_address?: string & any | null,
+        merchant_id?: string & any | null
+      }& any | null
+    }& any
+  )[] | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+(
+  {
+    href?: string | null,
+    rel?: string | null,
+    method?: string | null,
+    title?: string | null,
+    mediaType?: string | null,
+    encType?: string | null,
+    schema?: {
+      additionalItems?: {
+      } | null,
+      dependencies?: {
+      } | null,
+      items?: {
+      } | null,
+      definitions?: {
+      } | null,
+      patternProperties?: {
+      } | null,
+      properties?: {
+      } | null,
+      allOf?: {
+      }[] | null,
+      anyOf?: {
+      }[] | null,
+      oneOf?: {
+      }[] | null,
+      not?: {
+      } | null,
+      links?: {
+      }[] | null,
+      fragmentResolution?: string | null,
+      media?: {
+        type?: string | null,
+        binaryEncoding?: string | null
+      } | null,
+      pathStart?: string | null
+    }& any | null,
+    targetSchema?: {
+      additionalItems?: {
+      } | null,
+      dependencies?: {
+      } | null,
+      items?: {
+      } | null,
+      definitions?: {
+      } | null,
+      patternProperties?: {
+      } | null,
+      properties?: {
+      } | null,
+      allOf?: {
+      }[] | null,
+      anyOf?: {
+      }[] | null,
+      oneOf?: {
+      }[] | null,
+      not?: {
+      } | null,
+      links?: {
+      }[] | null,
+      fragmentResolution?: string | null,
+      media?: {
+        type?: string | null,
+        binaryEncoding?: string | null
+      } | null,
+      pathStart?: string | null
+    }& any | null
+  }& any
+)[] | null
+```
+</Accordion>
+
+<Accordion title="processor_response full type">
+
+```text
+{
+  avs_code?: string | null,
+  cvv_code?: string | null,
+  response_code?: string | null,
+  payment_advice_code?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="supplementary_data full type">
+
+```text
+{
+  related_ids?: {
+    order_id?: string | null,
+    authorization_id?: string | null,
+    capture_id?: string | null
+  }& any | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="payee full type">
+
+```text
+{
+  email_address?: string & any | null,
+  merchant_id?: string & any | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## authorizations.get
+
+`payments.authorizations.get`
+
+Show details for authorized payment
+
+**Risk:** `read`
+
+```ts
+await corsair.paypal.api.payments.authorizations.get({ authorization_id: '0VF52814937998046' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authorization_id` | `string` | Yes | The ID of the authorized payment for which to show details. |
+| `paypal_auth_assertion` | `string` | No | Header for an API client-provided JWT assertion that identifies the merchant. Establishing the consent to act-on-behalf of a merchant is a prerequisite for using this header. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | The status for the authorized payment. |
+| `status_details` | `object \| null` | No | — |
+| `id` | `string \| null` | No | The PayPal-generated ID for the authorized payment. |
+| `amount` | `object \| null` | No | — |
+| `invoice_id` | `string \| null` | No | The API caller-provided external invoice number for this order. Appears in both the payer's transaction history and the emails that the payer receives. |
+| `custom_id` | `string \| null` | No | The API caller-provided external ID. Used to reconcile API caller-initiated transactions with PayPal transactions. Appears in transaction and settlement reports. |
+| `network_transaction_reference` | `object \| null` | No | — |
+| `seller_protection` | `object \| null` | No | — |
+| `expiration_time` | `string & any \| null` | No | — |
+| `links` | `object[] \| null` | No | An array of related [HATEOAS links](/docs/api/reference/api-responses/#hateoas-links). |
+| `create_time` | `string & any \| null` | No | — |
+| `update_time` | `string & any \| null` | No | — |
+| `supplementary_data` | `object \| null` | No | — |
+| `payee` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status_details full type">
+
+```text
+{
+  reason?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="amount full type">
+
+```text
+{
+  currency_code?: string | null,
+  value?: string | null,
+  breakdown?: {
+    item_total?: {
+      currency_code?: string | null,
+      value?: string | null
+    }& any | null,
+    shipping?: {
+      currency_code?: string | null,
+      value?: string | null
+    }& any | null,
+    handling?: {
+      currency_code?: string | null,
+      value?: string | null
+    }& any | null,
+    tax_total?: {
+      currency_code?: string | null,
+      value?: string | null
+    }& any | null,
+    insurance?: {
+      currency_code?: string | null,
+      value?: string | null
+    }& any | null,
+    shipping_discount?: {
+      currency_code?: string | null,
+      value?: string | null
+    }& any | null,
+    discount?: {
+      currency_code?: string | null,
+      value?: string | null
+    }& any | null
+  } | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="network_transaction_reference full type">
+
+```text
+{
+  id?: string | null,
+  date?: string | null,
+  network?: string & any | null,
+  acquirer_reference_number?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="seller_protection full type">
+
+```text
+{
+  status?: string | null,
+  dispute_categories?: string[] | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+(
+  {
+    href?: string | null,
+    rel?: string | null,
+    method?: string | null,
+    title?: string | null,
+    mediaType?: string | null,
+    encType?: string | null,
+    schema?: {
+      additionalItems?: {
+      } | null,
+      dependencies?: {
+      } | null,
+      items?: {
+      } | null,
+      definitions?: {
+      } | null,
+      patternProperties?: {
+      } | null,
+      properties?: {
+      } | null,
+      allOf?: {
+      }[] | null,
+      anyOf?: {
+      }[] | null,
+      oneOf?: {
+      }[] | null,
+      not?: {
+      } | null,
+      links?: {
+      }[] | null,
+      fragmentResolution?: string | null,
+      media?: {
+        type?: string | null,
+        binaryEncoding?: string | null
+      } | null,
+      pathStart?: string | null
+    }& any | null,
+    targetSchema?: {
+      additionalItems?: {
+      } | null,
+      dependencies?: {
+      } | null,
+      items?: {
+      } | null,
+      definitions?: {
+      } | null,
+      patternProperties?: {
+      } | null,
+      properties?: {
+      } | null,
+      allOf?: {
+      }[] | null,
+      anyOf?: {
+      }[] | null,
+      oneOf?: {
+      }[] | null,
+      not?: {
+      } | null,
+      links?: {
+      }[] | null,
+      fragmentResolution?: string | null,
+      media?: {
+        type?: string | null,
+        binaryEncoding?: string | null
+      } | null,
+      pathStart?: string | null
+    }& any | null
+  }& any
+)[] | null
+```
+</Accordion>
+
+<Accordion title="supplementary_data full type">
+
+```text
+{
+  related_ids?: {
+    order_id?: string | null,
+    authorization_id?: string | null,
+    capture_id?: string | null
+  }& any | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="payee full type">
+
+```text
+{
+  email_address?: string & any | null,
+  merchant_id?: string & any | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## authorizations.reauthorize
+
+`payments.authorizations.reauthorize`
+
+Reauthorize authorized payment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paypal.api.payments.authorizations.reauthorize({ authorization_id: '0VF52814937998046' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authorization_id` | `string` | Yes | The PayPal-generated ID for the authorized payment to reauthorize. |
+| `paypal_request_id` | `string` | No | A unique ID identifying the request header for idempotency purposes. |
+| `prefer` | `string` | No | The preferred server response upon successful completion of the request. Value is:return=minimal. The server returns a minimal response to optimize communication between the API caller and the server. A minimal response includes the id, status and HATEOAS links.return=representation. The server returns a complete resource representation, including the current state of the resource. |
+| `paypal_auth_assertion` | `string` | No | Header for an API client-provided JWT assertion that identifies the merchant. Establishing the consent to act-on-behalf of a merchant is a prerequisite for using this header. |
+| `amount` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency_code: string,
+  value: string
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | The status for the authorized payment. |
+| `status_details` | `object \| null` | No | — |
+| `id` | `string \| null` | No | The PayPal-generated ID for the authorized payment. |
+| `amount` | `object \| null` | No | — |
+| `invoice_id` | `string \| null` | No | The API caller-provided external invoice number for this order. Appears in both the payer's transaction history and the emails that the payer receives. |
+| `custom_id` | `string \| null` | No | The API caller-provided external ID. Used to reconcile API caller-initiated transactions with PayPal transactions. Appears in transaction and settlement reports. |
+| `network_transaction_reference` | `object \| null` | No | — |
+| `seller_protection` | `object \| null` | No | — |
+| `expiration_time` | `string & any \| null` | No | — |
+| `links` | `object[] \| null` | No | An array of related [HATEOAS links](/docs/api/reference/api-responses/#hateoas-links). |
+| `create_time` | `string & any \| null` | No | — |
+| `update_time` | `string & any \| null` | No | — |
+| `supplementary_data` | `object \| null` | No | — |
+| `payee` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status_details full type">
+
+```text
+{
+  reason?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="amount full type">
+
+```text
+{
+  currency_code?: string | null,
+  value?: string | null,
+  breakdown?: {
+    item_total?: {
+      currency_code?: string | null,
+      value?: string | null
+    }& any | null,
+    shipping?: {
+      currency_code?: string | null,
+      value?: string | null
+    }& any | null,
+    handling?: {
+      currency_code?: string | null,
+      value?: string | null
+    }& any | null,
+    tax_total?: {
+      currency_code?: string | null,
+      value?: string | null
+    }& any | null,
+    insurance?: {
+      currency_code?: string | null,
+      value?: string | null
+    }& any | null,
+    shipping_discount?: {
+      currency_code?: string | null,
+      value?: string | null
+    }& any | null,
+    discount?: {
+      currency_code?: string | null,
+      value?: string | null
+    }& any | null
+  } | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="network_transaction_reference full type">
+
+```text
+{
+  id?: string | null,
+  date?: string | null,
+  network?: string & any | null,
+  acquirer_reference_number?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="seller_protection full type">
+
+```text
+{
+  status?: string | null,
+  dispute_categories?: string[] | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+(
+  {
+    href?: string | null,
+    rel?: string | null,
+    method?: string | null,
+    title?: string | null,
+    mediaType?: string | null,
+    encType?: string | null,
+    schema?: {
+      additionalItems?: {
+      } | null,
+      dependencies?: {
+      } | null,
+      items?: {
+      } | null,
+      definitions?: {
+      } | null,
+      patternProperties?: {
+      } | null,
+      properties?: {
+      } | null,
+      allOf?: {
+      }[] | null,
+      anyOf?: {
+      }[] | null,
+      oneOf?: {
+      }[] | null,
+      not?: {
+      } | null,
+      links?: {
+      }[] | null,
+      fragmentResolution?: string | null,
+      media?: {
+        type?: string | null,
+        binaryEncoding?: string | null
+      } | null,
+      pathStart?: string | null
+    }& any | null,
+    targetSchema?: {
+      additionalItems?: {
+      } | null,
+      dependencies?: {
+      } | null,
+      items?: {
+      } | null,
+      definitions?: {
+      } | null,
+      patternProperties?: {
+      } | null,
+      properties?: {
+      } | null,
+      allOf?: {
+      }[] | null,
+      anyOf?: {
+      }[] | null,
+      oneOf?: {
+      }[] | null,
+      not?: {
+      } | null,
+      links?: {
+      }[] | null,
+      fragmentResolution?: string | null,
+      media?: {
+        type?: string | null,
+        binaryEncoding?: string | null
+      } | null,
+      pathStart?: string | null
+    }& any | null
+  }& any
+)[] | null
+```
+</Accordion>
+
+<Accordion title="supplementary_data full type">
+
+```text
+{
+  related_ids?: {
+    order_id?: string | null,
+    authorization_id?: string | null,
+    capture_id?: string | null
+  }& any | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="payee full type">
+
+```text
+{
+  email_address?: string & any | null,
+  merchant_id?: string & any | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## authorizations.void
+
+`payments.authorizations.void`
+
+Void an authorization so it can no longer be captured
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paypal.api.payments.authorizations.void({ authorization_id: '0VF52814937998046' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authorization_id` | `string` | Yes | The PayPal-generated ID for the authorized payment to void. |
+| `paypal_auth_assertion` | `string` | No | Header for an API client-provided JWT assertion that identifies the merchant. Establishing the consent to act-on-behalf of a merchant is a prerequisite for using this header. |
+| `paypal_request_id` | `string` | No | A unique ID identifying the request header for idempotency purposes. |
+| `prefer` | `string` | No | The preferred server response upon successful completion of the request. Value is:return=minimal. The server returns a minimal response to optimize communication between the API caller and the server. A minimal response includes the id, status and HATEOAS links.return=representation. The server returns a complete resource representation, including the current state of the resource. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  status_details?: {
+    reason?: string | null
+  }& any | null,
+  id?: string | null,
+  amount?: {
+    currency_code?: string | null,
+    value?: string | null,
+    breakdown?: {
+      item_total?: {
+        currency_code?: string | null,
+        value?: string | null
+      }& any | null,
+      shipping?: {
+        currency_code?: string | null,
+        value?: string | null
+      }& any | null,
+      handling?: {
+        currency_code?: string | null,
+        value?: string | null
+      }& any | null,
+      tax_total?: {
+        currency_code?: string | null,
+        value?: string | null
+      }& any | null,
+      insurance?: {
+        currency_code?: string | null,
+        value?: string | null
+      }& any | null,
+      shipping_discount?: {
+        currency_code?: string | null,
+        value?: string | null
+      }& any | null,
+      discount?: {
+        currency_code?: string | null,
+        value?: string | null
+      }& any | null
+    } | null
+  }& any | null,
+  invoice_id?: string | null,
+  custom_id?: string | null,
+  network_transaction_reference?: {
+    id?: string | null,
+    date?: string | null,
+    network?: string & any | null,
+    acquirer_reference_number?: string | null
+  } | null,
+  seller_protection?: {
+    status?: string | null,
+    dispute_categories?: string[] | null
+  }& any | null,
+  expiration_time?: string & any | null,
+  links?: (
+    {
+      href?: string | null,
+      rel?: string | null,
+      method?: string | null,
+      title?: string | null,
+      mediaType?: string | null,
+      encType?: string | null,
+      schema?: {
+        additionalItems?: {
+        } | null,
+        dependencies?: {
+        } | null,
+        items?: {
+        } | null,
+        definitions?: {
+        } | null,
+        patternProperties?: {
+        } | null,
+        properties?: {
+        } | null,
+        allOf?: {
+        }[] | null,
+        anyOf?: {
+        }[] | null,
+        oneOf?: {
+        }[] | null,
+        not?: {
+        } | null,
+        links?: {
+        }[] | null,
+        fragmentResolution?: string | null,
+        media?: {
+          type?: string | null,
+          binaryEncoding?: string | null
+        } | null,
+        pathStart?: string | null
+      }& any | null,
+      targetSchema?: {
+        additionalItems?: {
+        } | null,
+        dependencies?: {
+        } | null,
+        items?: {
+        } | null,
+        definitions?: {
+        } | null,
+        patternProperties?: {
+        } | null,
+        properties?: {
+        } | null,
+        allOf?: {
+        }[] | null,
+        anyOf?: {
+        }[] | null,
+        oneOf?: {
+        }[] | null,
+        not?: {
+        } | null,
+        links?: {
+        }[] | null,
+        fragmentResolution?: string | null,
+        media?: {
+          type?: string | null,
+          binaryEncoding?: string | null
+        } | null,
+        pathStart?: string | null
+      }& any | null
+    }& any
+  )[] | null,
+  create_time?: string & any | null,
+  update_time?: string & any | null,
+  supplementary_data?: {
+    related_ids?: {
+      order_id?: string | null,
+      authorization_id?: string | null,
+      capture_id?: string | null
+    }& any | null
+  }& any | null,
+  payee?: {
+    email_address?: string & any | null,
+    merchant_id?: string & any | null
+  }& any | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## captures.get
+
+`payments.captures.get`
+
+Show captured payment details
+
+**Risk:** `read`
+
+```ts
+await corsair.paypal.api.payments.captures.get({ capture_id: '2GG279541U471931P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `capture_id` | `string` | Yes | The PayPal-generated ID for the captured payment for which to show details. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | The status of the captured payment. |
+| `status_details` | `object \| null` | No | — |
+| `id` | `string \| null` | No | The PayPal-generated ID for the captured payment. |
+| `amount` | `object \| null` | No | — |
+| `invoice_id` | `string \| null` | No | The API caller-provided external invoice number for this order. Appears in both the payer's transaction history and the emails that the payer receives. |
+| `custom_id` | `string \| null` | No | The API caller-provided external ID. Used to reconcile API caller-initiated transactions with PayPal transactions. Appears in transaction and settlement reports. |
+| `network_transaction_reference` | `object \| null` | No | — |
+| `seller_protection` | `object \| null` | No | — |
+| `final_capture` | `boolean \| null` | No | Indicates whether you can make additional captures against the authorized payment. Set to `true` if you do not intend to capture additional payments against the authorization. Set to `false` if you intend to capture additional payments against the authorization. |
+| `seller_receivable_breakdown` | `object \| null` | No | — |
+| `disbursement_mode` | `string \| null` | No | The funds that are held on behalf of the merchant. |
+| `links` | `object[] \| null` | No | An array of related [HATEOAS links](/docs/api/reference/api-responses/#hateoas-links). |
+| `processor_response` | `object \| null` | No | — |
+| `create_time` | `string & any \| null` | No | — |
+| `update_time` | `string & any \| null` | No | — |
+| `supplementary_data` | `object \| null` | No | — |
+| `payee` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status_details full type">
+
+```text
+{
+  reason?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="amount full type">
+
+```text
+{
+  currency_code?: string | null,
+  value?: string | null,
+  breakdown?: {
+    item_total?: {
+      currency_code?: string | null,
+      value?: string | null
+    }& any | null,
+    shipping?: {
+      currency_code?: string | null,
+      value?: string | null
+    }& any | null,
+    handling?: {
+      currency_code?: string | null,
+      value?: string | null
+    }& any | null,
+    tax_total?: {
+      currency_code?: string | null,
+      value?: string | null
+    }& any | null,
+    insurance?: {
+      currency_code?: string | null,
+      value?: string | null
+    }& any | null,
+    shipping_discount?: {
+      currency_code?: string | null,
+      value?: string | null
+    }& any | null,
+    discount?: {
+      currency_code?: string | null,
+      value?: string | null
+    }& any | null
+  } | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="network_transaction_reference full type">
+
+```text
+{
+  id?: string | null,
+  date?: string | null,
+  network?: string & any | null,
+  acquirer_reference_number?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="seller_protection full type">
+
+```text
+{
+  status?: string | null,
+  dispute_categories?: string[] | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="seller_receivable_breakdown full type">
+
+```text
+{
+  gross_amount?: {
+    currency_code?: string | null,
+    value?: string | null
+  }& any | null,
+  paypal_fee?: {
+    currency_code?: string | null,
+    value?: string | null
+  }& any | null,
+  paypal_fee_in_receivable_currency?: {
+    currency_code?: string | null,
+    value?: string | null
+  }& any | null,
+  net_amount?: {
+    currency_code?: string | null,
+    value?: string | null
+  }& any | null,
+  receivable_amount?: {
+    currency_code?: string | null,
+    value?: string | null
+  }& any | null,
+  exchange_rate?: {
+    source_currency?: string & any | null,
+    target_currency?: string & any | null,
+    value?: string | null
+  }& any | null,
+  platform_fees?: (
+    {
+      amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      }& any | null,
+      payee?: {
+        email_address?: string & any | null,
+        merchant_id?: string & any | null
+      }& any | null
+    }& any
+  )[] | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+(
+  {
+    href?: string | null,
+    rel?: string | null,
+    method?: string | null,
+    title?: string | null,
+    mediaType?: string | null,
+    encType?: string | null,
+    schema?: {
+      additionalItems?: {
+      } | null,
+      dependencies?: {
+      } | null,
+      items?: {
+      } | null,
+      definitions?: {
+      } | null,
+      patternProperties?: {
+      } | null,
+      properties?: {
+      } | null,
+      allOf?: {
+      }[] | null,
+      anyOf?: {
+      }[] | null,
+      oneOf?: {
+      }[] | null,
+      not?: {
+      } | null,
+      links?: {
+      }[] | null,
+      fragmentResolution?: string | null,
+      media?: {
+        type?: string | null,
+        binaryEncoding?: string | null
+      } | null,
+      pathStart?: string | null
+    }& any | null,
+    targetSchema?: {
+      additionalItems?: {
+      } | null,
+      dependencies?: {
+      } | null,
+      items?: {
+      } | null,
+      definitions?: {
+      } | null,
+      patternProperties?: {
+      } | null,
+      properties?: {
+      } | null,
+      allOf?: {
+      }[] | null,
+      anyOf?: {
+      }[] | null,
+      oneOf?: {
+      }[] | null,
+      not?: {
+      } | null,
+      links?: {
+      }[] | null,
+      fragmentResolution?: string | null,
+      media?: {
+        type?: string | null,
+        binaryEncoding?: string | null
+      } | null,
+      pathStart?: string | null
+    }& any | null
+  }& any
+)[] | null
+```
+</Accordion>
+
+<Accordion title="processor_response full type">
+
+```text
+{
+  avs_code?: string | null,
+  cvv_code?: string | null,
+  response_code?: string | null,
+  payment_advice_code?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="supplementary_data full type">
+
+```text
+{
+  related_ids?: {
+    order_id?: string | null,
+    authorization_id?: string | null,
+    capture_id?: string | null
+  }& any | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="payee full type">
+
+```text
+{
+  email_address?: string & any | null,
+  merchant_id?: string & any | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## captures.refund
+
+`payments.captures.refund`
+
+Refund a captured payment, in full or for an amount: the money goes back to the buyer
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paypal.api.payments.captures.refund({
+	capture_id: '2GG279541U471931P',
+	amount: { currency_code: 'USD', value: '10.00' },
+	note_to_payer: 'Partial refund for a late delivery',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `capture_id` | `string` | Yes | The PayPal-generated ID for the captured payment to refund. |
+| `paypal_request_id` | `string` | No | A unique ID identifying the request header for idempotency purposes. |
+| `prefer` | `string` | No | The preferred server response upon successful completion of the request. Value is:return=minimal. The server returns a minimal response to optimize communication between the API caller and the server. A minimal response includes the id, status and HATEOAS links.return=representation. The server returns a complete resource representation, including the current state of the resource. |
+| `paypal_auth_assertion` | `string` | No | Header for an API client-provided JWT assertion that identifies the merchant. Establishing the consent to act-on-behalf of a merchant is a prerequisite for using this header. |
+| `amount` | `object` | No | — |
+| `custom_id` | `string` | No | The API caller-provided external ID. Used to reconcile API caller-initiated transactions with PayPal transactions. Appears in transaction and settlement reports. The pattern is defined by an external party and supports Unicode. |
+| `invoice_id` | `string` | No | The API caller-provided external invoice ID for this order. The pattern is defined by an external party and supports Unicode. |
+| `note_to_payer` | `string` | No | The reason for the refund. Appears in both the payer's transaction history and the emails that the payer receives. The pattern is defined by an external party and supports Unicode. |
+| `payment_instruction` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency_code: string,
+  value: string
+}& any
+```
+</Accordion>
+
+<Accordion title="payment_instruction full type">
+
+```text
+{
+  platform_fees?: (
+    {
+      amount: {
+        currency_code: string,
+        value: string
+      }& any,
+      payee?: {
+        email_address?: string & any,
+        merchant_id?: string & any
+      }& any
+    }& any
+  )[]
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | The status of the refund. |
+| `status_details` | `object \| null` | No | — |
+| `id` | `string \| null` | No | The PayPal-generated ID for the refund. |
+| `amount` | `object \| null` | No | — |
+| `invoice_id` | `string \| null` | No | The API caller-provided external invoice number for this order. Appears in both the payer's transaction history and the emails that the payer receives. |
+| `custom_id` | `string \| null` | No | The API caller-provided external ID. Used to reconcile API caller-initiated transactions with PayPal transactions. Appears in transaction and settlement reports. |
+| `acquirer_reference_number` | `string \| null` | No | Reference ID issued for the card transaction. This ID can be used to track the transaction across processors, card brands and issuing banks. |
+| `note_to_payer` | `string \| null` | No | The reason for the refund. Appears in both the payer's transaction history and the emails that the payer receives. |
+| `seller_payable_breakdown` | `object \| null` | No | The breakdown of the refund. |
+| `payer` | `object \| null` | No | — |
+| `links` | `object[] \| null` | No | An array of related [HATEOAS links](/docs/api/reference/api-responses/#hateoas-links). |
+| `create_time` | `string & any \| null` | No | — |
+| `update_time` | `string & any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status_details full type">
+
+```text
+{
+  reason?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="amount full type">
+
+```text
+{
+  currency_code?: string | null,
+  value?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="seller_payable_breakdown full type">
+
+```text
+{
+  gross_amount?: {
+    currency_code?: string | null,
+    value?: string | null
+  }& any | null,
+  paypal_fee?: {
+    currency_code?: string | null,
+    value?: string | null
+  }& any | null,
+  paypal_fee_in_receivable_currency?: {
+    currency_code?: string | null,
+    value?: string | null
+  }& any | null,
+  net_amount?: {
+    currency_code?: string | null,
+    value?: string | null
+  }& any | null,
+  net_amount_in_receivable_currency?: {
+    currency_code?: string | null,
+    value?: string | null
+  }& any | null,
+  platform_fees?: (
+    {
+      amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      }& any | null,
+      payee?: {
+        email_address?: string & any | null,
+        merchant_id?: string & any | null
+      }& any | null
+    }& any
+  )[] | null,
+  net_amount_breakdown?: (
+    {
+      payable_amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      }& any | null,
+      converted_amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      }& any | null,
+      exchange_rate?: {
+        source_currency?: string & any | null,
+        target_currency?: string & any | null,
+        value?: string | null
+      }& any | null
+    }& any
+  )[] | null,
+  total_refunded_amount?: {
+    currency_code?: string | null,
+    value?: string | null
+  }& any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payer full type">
+
+```text
+{
+  email_address?: string & any | null,
+  merchant_id?: string & any | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+(
+  {
+    href?: string | null,
+    rel?: string | null,
+    method?: string | null,
+    title?: string | null,
+    mediaType?: string | null,
+    encType?: string | null,
+    schema?: {
+      additionalItems?: {
+      } | null,
+      dependencies?: {
+      } | null,
+      items?: {
+      } | null,
+      definitions?: {
+      } | null,
+      patternProperties?: {
+      } | null,
+      properties?: {
+      } | null,
+      allOf?: {
+      }[] | null,
+      anyOf?: {
+      }[] | null,
+      oneOf?: {
+      }[] | null,
+      not?: {
+      } | null,
+      links?: {
+      }[] | null,
+      fragmentResolution?: string | null,
+      media?: {
+        type?: string | null,
+        binaryEncoding?: string | null
+      } | null,
+      pathStart?: string | null
+    }& any | null,
+    targetSchema?: {
+      additionalItems?: {
+      } | null,
+      dependencies?: {
+      } | null,
+      items?: {
+      } | null,
+      definitions?: {
+      } | null,
+      patternProperties?: {
+      } | null,
+      properties?: {
+      } | null,
+      allOf?: {
+      }[] | null,
+      anyOf?: {
+      }[] | null,
+      oneOf?: {
+      }[] | null,
+      not?: {
+      } | null,
+      links?: {
+      }[] | null,
+      fragmentResolution?: string | null,
+      media?: {
+        type?: string | null,
+        binaryEncoding?: string | null
+      } | null,
+      pathStart?: string | null
+    }& any | null
+  }& any
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## findEligibleMethods
+
+`payments.findEligibleMethods`
+
+Find a list of eligible payment methods
+
+**Risk:** `read`
+
+```ts
+await corsair.paypal.api.payments.findEligibleMethods({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paypal_auth_assertion` | `string` | No | Header for an API client-provided JWT assertion that identifies the merchant. Establishing the consent to act-on-behalf of a merchant is a prerequisite for using this header. |
+| `user_agent` | `string` | No | Standard headers are generally less restrictive in structure due to historical precedent across browsers, etc. This is a common schema for use in defining most standard headers. |
+| `paypal_client_metadata_id` | `string` | No | A Globally Unique Identifier (GUID) value. |
+| `customer` | `object` | No | Customer who is making a purchase from the merchant/partner. |
+| `purchase_units` | `object[]` | No | Array of purchase units. |
+| `preferences` | `object` | No | Preferences of merchant/partner consuming the API. |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  country_code?: string & any,
+  channel?: {
+    browser_type?: string,
+    client_os?: string,
+    device_type?: string
+  }& any,
+  id?: string,
+  email?: string,
+  phone?: {
+    country_code: string,
+    national_number: string,
+    extension_number?: string
+  }& any
+}
+```
+</Accordion>
+
+<Accordion title="purchase_units full type">
+
+```text
+{
+  amount?: {
+    currency_code: string,
+    value: string,
+    breakdown?: {
+      item_total?: {
+        currency_code: string,
+        value: string
+      }& any,
+      shipping?: {
+        currency_code: string,
+        value: string
+      }& any,
+      handling?: {
+        currency_code: string,
+        value: string
+      }& any,
+      tax_total?: {
+        currency_code: string,
+        value: string
+      }& any,
+      insurance?: {
+        currency_code: string,
+        value: string
+      }& any,
+      shipping_discount?: {
+        currency_code: string,
+        value: string
+      }& any,
+      discount?: {
+        currency_code: string,
+        value: string
+      }& any
+    }
+  },
+  payee?: {
+    email_address?: string & any,
+    merchant_id?: string & any
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="preferences full type">
+
+```text
+{
+  payment_flow?: ONE_TIME_PAYMENT | RECURRING_PAYMENT | VAULT_WITH_PAYMENT | VAULT_WITHOUT_PAYMENT,
+  include_account_details?: boolean,
+  include_vault_tokens?: boolean,
+  payment_source_constraint?: {
+    constraint_type: INCLUDE | EXCLUDE,
+    payment_sources: (PAYPAL | VENMO | PAYPAL_CREDIT | PAYPAL_PAY_LATER)[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eligible_methods` | `object \| null` | No | — |
+| `payment_tokens` | `object[] \| null` | No | Payment tokens for vaulted instruments, if available. This object will be included only if include_vault_tokens is set to true in the request. |
+
+<AccordionGroup>
+<Accordion title="eligible_methods full type">
+
+```text
+{
+  paypal?: {
+    can_be_vaulted?: boolean | null,
+    country_code?: string & any | null,
+    product_code?: string & any | null,
+    eligible_in_paypal_network?: boolean | null,
+    recommended?: boolean | null,
+    recommended_priority?: number | null
+  }& any | null,
+  venmo?: {
+    can_be_vaulted?: boolean | null,
+    country_code?: string & any | null,
+    product_code?: string & any | null,
+    eligible_in_paypal_network?: boolean | null,
+    recommended?: boolean | null,
+    recommended_priority?: number | null
+  }& any | null,
+  paypal_credit?: {
+    can_be_vaulted?: boolean | null,
+    country_code?: string & any | null,
+    product_code?: string & any | null
+  }& any | null,
+  paypal_pay_later?: {
+    can_be_vaulted?: boolean | null,
+    country_code?: string & any | null,
+    product_code?: string & any | null
+  }& any | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="payment_tokens full type">
+
+```text
+(
+  {
+    id?: string | null,
+    payment_source?: {
+      paypal?: {
+        email_address?: string & any | null,
+        payer_id?: string & any | null
+      }& any | null,
+      venmo?: {
+        user_name?: string | null
+      } | null
+    } | null,
+    links?: {
+      href?: string | null,
+      rel?: string | null,
+      method?: string | null,
+      title?: string | null,
+      mediaType?: string | null,
+      encType?: string | null,
+      schema?: {
+        additionalItems?: {
+        } | null,
+        dependencies?: {
+        } | null,
+        items?: {
+        } | null,
+        definitions?: {
+        } | null,
+        patternProperties?: {
+        } | null,
+        properties?: {
+        } | null,
+        allOf?: {
+        }[] | null,
+        anyOf?: {
+        }[] | null,
+        oneOf?: {
+        }[] | null,
+        not?: {
+        } | null,
+        links?: {
+        }[] | null,
+        fragmentResolution?: string | null,
+        media?: {
+          type?: string | null,
+          binaryEncoding?: string | null
+        } | null,
+        pathStart?: string | null
+      }& any | null,
+      targetSchema?: {
+        additionalItems?: {
+        } | null,
+        dependencies?: {
+        } | null,
+        items?: {
+        } | null,
+        definitions?: {
+        } | null,
+        patternProperties?: {
+        } | null,
+        properties?: {
+        } | null,
+        allOf?: {
+        }[] | null,
+        anyOf?: {
+        }[] | null,
+        oneOf?: {
+        }[] | null,
+        not?: {
+        } | null,
+        links?: {
+        }[] | null,
+        fragmentResolution?: string | null,
+        media?: {
+          type?: string | null,
+          binaryEncoding?: string | null
+        } | null,
+        pathStart?: string | null
+      }& any | null
+    }[] | null
+  }& any
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refunds.get
+
+`payments.refunds.get`
+
+Show refund details
+
+**Risk:** `read`
+
+```ts
+await corsair.paypal.api.payments.refunds.get({ refund_id: '1JU08902781691411' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `refund_id` | `string` | Yes | The PayPal-generated ID for the refund for which to show details. |
+| `paypal_auth_assertion` | `string` | No | Header for an API client-provided JWT assertion that identifies the merchant. Establishing the consent to act-on-behalf of a merchant is a prerequisite for using this header. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | The status of the refund. |
+| `status_details` | `object \| null` | No | — |
+| `id` | `string \| null` | No | The PayPal-generated ID for the refund. |
+| `amount` | `object \| null` | No | — |
+| `invoice_id` | `string \| null` | No | The API caller-provided external invoice number for this order. Appears in both the payer's transaction history and the emails that the payer receives. |
+| `custom_id` | `string \| null` | No | The API caller-provided external ID. Used to reconcile API caller-initiated transactions with PayPal transactions. Appears in transaction and settlement reports. |
+| `acquirer_reference_number` | `string \| null` | No | Reference ID issued for the card transaction. This ID can be used to track the transaction across processors, card brands and issuing banks. |
+| `note_to_payer` | `string \| null` | No | The reason for the refund. Appears in both the payer's transaction history and the emails that the payer receives. |
+| `seller_payable_breakdown` | `object \| null` | No | The breakdown of the refund. |
+| `payer` | `object \| null` | No | — |
+| `links` | `object[] \| null` | No | An array of related [HATEOAS links](/docs/api/reference/api-responses/#hateoas-links). |
+| `create_time` | `string & any \| null` | No | — |
+| `update_time` | `string & any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status_details full type">
+
+```text
+{
+  reason?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="amount full type">
+
+```text
+{
+  currency_code?: string | null,
+  value?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="seller_payable_breakdown full type">
+
+```text
+{
+  gross_amount?: {
+    currency_code?: string | null,
+    value?: string | null
+  }& any | null,
+  paypal_fee?: {
+    currency_code?: string | null,
+    value?: string | null
+  }& any | null,
+  paypal_fee_in_receivable_currency?: {
+    currency_code?: string | null,
+    value?: string | null
+  }& any | null,
+  net_amount?: {
+    currency_code?: string | null,
+    value?: string | null
+  }& any | null,
+  net_amount_in_receivable_currency?: {
+    currency_code?: string | null,
+    value?: string | null
+  }& any | null,
+  platform_fees?: (
+    {
+      amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      }& any | null,
+      payee?: {
+        email_address?: string & any | null,
+        merchant_id?: string & any | null
+      }& any | null
+    }& any
+  )[] | null,
+  net_amount_breakdown?: (
+    {
+      payable_amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      }& any | null,
+      converted_amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      }& any | null,
+      exchange_rate?: {
+        source_currency?: string & any | null,
+        target_currency?: string & any | null,
+        value?: string | null
+      }& any | null
+    }& any
+  )[] | null,
+  total_refunded_amount?: {
+    currency_code?: string | null,
+    value?: string | null
+  }& any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payer full type">
+
+```text
+{
+  email_address?: string & any | null,
+  merchant_id?: string & any | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+(
+  {
+    href?: string | null,
+    rel?: string | null,
+    method?: string | null,
+    title?: string | null,
+    mediaType?: string | null,
+    encType?: string | null,
+    schema?: {
+      additionalItems?: {
+      } | null,
+      dependencies?: {
+      } | null,
+      items?: {
+      } | null,
+      definitions?: {
+      } | null,
+      patternProperties?: {
+      } | null,
+      properties?: {
+      } | null,
+      allOf?: {
+      }[] | null,
+      anyOf?: {
+      }[] | null,
+      oneOf?: {
+      }[] | null,
+      not?: {
+      } | null,
+      links?: {
+      }[] | null,
+      fragmentResolution?: string | null,
+      media?: {
+        type?: string | null,
+        binaryEncoding?: string | null
+      } | null,
+      pathStart?: string | null
+    }& any | null,
+    targetSchema?: {
+      additionalItems?: {
+      } | null,
+      dependencies?: {
+      } | null,
+      items?: {
+      } | null,
+      definitions?: {
+      } | null,
+      patternProperties?: {
+      } | null,
+      properties?: {
+      } | null,
+      allOf?: {
+      }[] | null,
+      anyOf?: {
+      }[] | null,
+      oneOf?: {
+      }[] | null,
+      not?: {
+      } | null,
+      links?: {
+      }[] | null,
+      fragmentResolution?: string | null,
+      media?: {
+        type?: string | null,
+        binaryEncoding?: string | null
+      } | null,
+      pathStart?: string | null
+    }& any | null
+  }& any
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

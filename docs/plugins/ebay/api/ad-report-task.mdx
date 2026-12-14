@@ -1,0 +1,292 @@
+---
+title: "eBay API: Ad Report Task"
+sidebarTitle: "Ad Report Task"
+description: "eBay API reference for Ad Report Task: 4 `ebay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [eBay API reference](/plugins/ebay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`adReportTask.create`
+
+adReportTask.create. eBay POST /sell/marketing/v1/ad_report_task.
+
+**Risk:** `write`
+
+```ts
+await corsair.ebay.api.adReportTask.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `additionalRecords` | `string[]` | No | A list of additional records that shall be included in the report, such as non-performing data.&lt;br /&gt;&lt;br /&gt;&lt;span class="tablenote"&gt;&lt;span style="color:#004680"&gt;&lt;strong&gt;Note:&lt;/strong&gt;&lt;/span&gt; Additional records are only applicable to Promoted Listings priority strategy campaigns that use the Cost Per Click (CPC) funding model.&lt;/span&gt;&lt;br /&gt;&lt;b&gt;Valid Value:&lt;/b&gt; &lt;code&gt;NON_PERFORMING_DATA&lt;/code&gt; |
+| `campaignIds` | `string[]` | No | A list of campaign IDs to be included in the report task. Use the &lt;a href="/api-docs/sell/marketing/resources/campaign/methods/getCampaigns" target="_blank"&gt;getCampaigns&lt;/a&gt; method to retrieve a list of the current campaign IDs for a seller.&lt;br /&gt;&lt;br /&gt;For general campaign strategy sellers, this field is required if the &lt;b&gt;reportType&lt;/b&gt; is set to &lt;code&gt;CAMPAIGN_PERFORMANCE_REPORT&lt;/code&gt; or &lt;code&gt;CAMPAIGN_PERFORMANCE_SUMMARY_REPORT&lt;/code&gt;.&lt;br /&gt;&lt;br /&gt;For priority strategy campaign sellers, leave this request field blank to retrieve the details for all campaigns associated with your account, or specify the campaign IDs for which you would like to retrieve the campaign-specific details.&lt;br /&gt;&lt;br /&gt;&lt;span class="tablenote"&gt;&lt;span style="color:#004680"&gt;&lt;strong&gt;Note:&lt;/strong&gt;&lt;/span&gt; There is a maximum data limit that cannot be exceeded when generating reports. If this threshold is exceeded, the report will fail. Refer to &lt;a href="/api-docs/sell/static/marketing/pl-reports.html#creation"&gt;Promoted Listings reporting&lt;/a&gt; in the Selling Integration Guide for details.&lt;/span&gt;&lt;br /&gt;&lt;br /&gt;&lt;b&gt;Maximum:&lt;/b&gt; 1,000 IDs&lt;/li&gt;&lt;/ul&gt; |
+| `channels` | `string[]` | No | The channel for the advertising campaign that will be included in the report task. This value indicates whether the data included in the report task is for an Onsite or Offsite advertising campaign.&lt;br&gt;&lt;br&gt;If no value is entered, this field will default to &lt;code&gt;ON_SITE&lt;/code&gt;. Multiple channels are not supported.&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; Channels are only applicable for campaigns that use the Cost Per Click (CPC) funding model.&lt;/span&gt;&lt;br&gt;&lt;b&gt;Valid Values&lt;/b&gt;:&lt;ul&gt;&lt;li&gt; &lt;code&gt;ON_SITE&lt;/code&gt;&lt;/li&gt;&lt;li&gt;&lt;code&gt;OFF_SITE&lt;/code&gt;&lt;/li&gt;&lt;/ul&gt;This field is required and must be set to &lt;code&gt;OFF_SITE&lt;/code&gt; if the report is for a Offsite Ads campaign. |
+| `dateFrom` | `string` | No | The date defining the start of the timespan covered by the report.&lt;br /&gt;&lt;br /&gt;Format the timestamp as an &lt;a href="https://www.iso.org/iso-8601-date-and-time-format.html" title="https://www.iso.org" target="_blank"&gt;ISO 8601&lt;/a&gt; string, which is based on the 24-hour Coordinated Universal Time (UTC) clock with local offset.&lt;br /&gt;&lt;br /&gt;&lt;span class="tablenote"&gt;&lt;span style="color:#004680"&gt;&lt;strong&gt;Note:&lt;/strong&gt;&lt;/span&gt; The date specified cannot be a future date.&lt;/span&gt;&lt;br /&gt;&lt;br /&gt;&lt;b&gt;Format:&lt;/b&gt; &lt;code&gt;[YYYY]-[MM]-[DD]T[hh]:[mm]:[ss].[sss]Z&lt;/code&gt;&lt;br /&gt;&lt;br /&gt;&lt;b&gt;Example:&lt;/b&gt; &lt;code&gt;2021-03-15T13:00:00-07:00&lt;/code&gt; |
+| `dateTo` | `string` | No | The date defining the end of the timespan covered by the report.&lt;br /&gt;&lt;br /&gt;As with the &lt;b&gt;dateFrom&lt;/b&gt; field, format the timestamp as an &lt;a href="https://www.iso.org/iso-8601-date-and-time-format.html" title="https://www.iso.org" target="_blank"&gt;ISO 8601&lt;/a&gt; string.&lt;br /&gt;&lt;br /&gt;&lt;span class="tablenote"&gt;&lt;span style="color:#004680"&gt;&lt;strong&gt;Note:&lt;/strong&gt;&lt;/span&gt; The date specified cannot be a future date. Additionally, the time specified must be a later time than that specified in the &lt;b&gt;dateFrom&lt;/b&gt; field.&lt;/span&gt;&lt;br /&gt;&lt;br /&gt;&lt;b&gt;Format:&lt;/b&gt; &lt;code&gt;[YYYY]-[MM]-[DD]T[hh]:[mm]:[ss].[sss]Z&lt;/code&gt;&lt;br /&gt;&lt;br /&gt;&lt;b&gt;Example:&lt;/b&gt; &lt;code&gt;2021-03-17T13:00:00-07:00&lt;/code&gt; |
+| `dimensions` | `object[]` | No | The list of the dimensions applied to the report. &lt;p&gt;A dimension is an attribute to which the report data applies. For example, if you set &lt;b&gt;dimensionKey&lt;/b&gt; to &lt;code&gt;campaign_id&lt;/code&gt; in a Campaign Performance Report, the data will apply to the entire ad campaign. For information on the dimensions and how to specify them, see &lt;a href="/api-docs/sell/static/marketing/pl-reports.html"&gt;Promoted Listings reporting&lt;/a&gt;.&lt;/p&gt; |
+| `fundingModels` | `string[]` | No | The funding model for the campaign that shall be included in the report.&lt;br /&gt;&lt;br /&gt;&lt;span class="tablenote"&gt;&lt;span style="color:#004680"&gt;&lt;strong&gt;Note:&lt;/strong&gt;&lt;/span&gt; The default funding model for Promoted Listings reports is &lt;code&gt;COST_PER_SALE&lt;/code&gt;.&lt;/span&gt;&lt;br /&gt;&lt;br /&gt;&lt;span class="tablenote"&gt;&lt;span style="color:#004680"&gt;&lt;strong&gt;Note:&lt;/strong&gt;&lt;/span&gt; Multiple value support for the &lt;b&gt;fundingModels&lt;/b&gt; array has been deprecated. See &lt;a href ="/develop/apis/api-deprecation-status "&gt;API&nbsp;Deprecation&nbsp;Status&lt;/a&gt; for information.&lt;/span&gt;&lt;br /&gt;&lt;br /&gt;&lt;b&gt;Valid Values:&lt;/b&gt;&lt;ul&gt;&lt;li&gt;&lt;code&gt;COST_PER_SALE&lt;/code&gt;&lt;/li&gt;&lt;li&gt;&lt;code&gt;COST_PER_CLICK&lt;/code&gt;&lt;/li&gt;&lt;/ul&gt;&lt;i&gt;Required if&lt;/i&gt; the campaign funding model is Cost Per Click (CPC). |
+| `inventoryReferences` | `object[]` | No | You can use this field to supply an array of items to include in the report if you manage your inventory with the &lt;a href="/api-docs/sell/inventory/resources/methods"&gt;Inventory API&lt;/a&gt;. &lt;br&gt;&lt;br&gt;This field is mutually exclusive with the &lt;b&gt;listingIds&lt;/b&gt; field; if you populate this field, &lt;i&gt;do not&lt;/i&gt; populate the &lt;b&gt;listingIds&lt;/b&gt; field. &lt;br&gt;&lt;br&gt;An inventory reference identifies an item in your inventory using a pair of values, where the &lt;b&gt;inventoryReferenceId&lt;/b&gt; can be either a seller-defined &lt;b&gt;SKU&lt;/b&gt; value or an &lt;b&gt;inventoryItemGroupKey&lt;/b&gt;, where an &lt;b&gt;inventoryItemGroupKey&lt;/b&gt; is seller-defined ID for an inventory item group (a multiple-variation listing). &lt;br&gt;&lt;br&gt;Couple the &lt;b&gt;inventoryReferenceId&lt;/b&gt; with an &lt;b&gt;inventoryReferenceType&lt;/b&gt; identifier to fully identify an item in your inventory. &lt;br&gt;&lt;br&gt;&lt;b&gt;Maximum: &lt;/b&gt; 500 items &lt;br&gt;&lt;br&gt;&lt;i&gt;Required if &lt;/i&gt; you do not supply an array of &lt;b&gt;listingId&lt;/b&gt; values or if you set &lt;b&gt;reportType&lt;/b&gt; to &lt;code&gt;INVENTORY_PERFORMANCE_REPORT&lt;/code&gt;. |
+| `listingIds` | `string[]` | No | Use this field to supply an array of eBay listing IDs you want to include in the report.&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;span style="color:#FF0000"&gt;&lt;strong&gt;Important:&lt;/strong&gt;&lt;/span&gt; This field is mutually exclusive with the &lt;b&gt;inventoryReferences&lt;/b&gt; field; if you populate this field, &lt;i&gt;do not&lt;/i&gt; populate the &lt;b&gt;inventoryReferences&lt;/b&gt; field.&lt;/span&gt;&lt;br /&gt;For general campaign strategy sellers, this field is required if you do not supply an array of &lt;b&gt;inventoryReferences&lt;/b&gt; values or if you set the &lt;b&gt;reportType&lt;/b&gt; to &lt;code&gt;LISTING_PERFORMANCE_REPORT&lt;/code&gt;.&lt;br /&gt;&lt;br /&gt;For priority strategy campaign sellers, leave this field blank to retrieve the details for all listings associated with the specified campaign IDs (or all campaigns associated with your account, if no campaign IDs are specified), or specify the listing IDs for which you would like to retrieve the listing-specific details.&lt;br /&gt;&lt;br /&gt;&lt;span class="tablenote"&gt;&lt;span style="color:#004680"&gt;&lt;strong&gt;Note:&lt;/strong&gt;&lt;/span&gt; There is a maximum data limit that cannot be exceeded when generating reports. If this threshold is exceeded, the report will fail. Refer to &lt;a href="/api-docs/sell/static/marketing/pl-reports.html#creation"&gt;Promoted Listings reporting&lt;/a&gt; in the Selling Integration Guide for details.&lt;/span&gt;&lt;br /&gt;&lt;br /&gt;&lt;b&gt;Maximum:&lt;/b&gt; 500 listings |
+| `marketplaceId` | `string` | No | The unique identifier for the eBay marketplace on which the report is based. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/marketing/types/ba:MarketplaceIdEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `metricKeys` | `string[]` | No | The list of metrics to be included in the report. &lt;p&gt;Metrics are the quantitative measurements compiled into the report and the data returned is based on the specified dimension of the report. For example, if the dimension is &lt;code&gt;campaign&lt;/code&gt;, the metrics for &lt;b&gt;number of sales&lt;/b&gt; would be the number of sales in the campaign. However, if the dimension is &lt;code&gt;listing&lt;/code&gt;, the &lt;b&gt;number of sales&lt;/b&gt; represents the number of items sold in that listing.&lt;/p&gt; &lt;p&gt;For information on metric keys and how to set them, see &lt;a href="/api-docs/sell/static/marketing/pl-reports.html"&gt;Promoted Listings reporting&lt;/a&gt;.&lt;/p&gt;&lt;b&gt;Minimum: &lt;/b&gt; 1 |
+| `reportFormat` | `string` | No | The file format of the report. Currently, the only supported format is &lt;code&gt;TSV_GZIP&lt;/code&gt;, which is a gzip file with tab separated values. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/marketing/types/plr:ReportFormatEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `reportType` | `string` | No | The type of report to be generated, such as &lt;code&gt;ACCOUNT_PERFORMANCE_REPORT&lt;/code&gt; or &lt;code&gt;CAMPAIGN_PERFORMANCE_REPORT&lt;/code&gt;.&lt;br/&gt;&lt;br/&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; INVENTORY_PERFORMANCE_REPORT is not currently available; availability date is pending.&lt;/span&gt;&lt;br /&gt;&lt;br /&gt;&lt;b&gt;Maximum:&lt;/b&gt; 1 For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/marketing/types/plr:ReportTypeEnum'&gt;eBay API documentation&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="dimensions full type">
+
+```text
+{
+  annotationKeys?: string[],
+  dimensionKey?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="inventoryReferences full type">
+
+```text
+{
+  inventoryReferenceId?: string,
+  inventoryReferenceType?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `string \| null` | No | The category type for this error or warning. It takes an ErrorCategory object which can have one of three values:&lt;ul&gt;&lt;li&gt;&lt;code&gt;Application&lt;/code&gt;: Indicates an exception or error occurred in the application code or at runtime. Examples include catching an exception in a service's business logic, system failures, or request errors from a dependency.&lt;/li&gt;&lt;li&gt;&lt;code&gt;Business&lt;/code&gt;: Used when your service or a dependent service refused to continue processing on the resource because of a business rule violation such as "Seller does not ship item to Antarctica" or "Buyer ineligible to purchase an alcoholic item". Business errors are not syntactical input errors.&lt;/li&gt;&lt;li&gt;&lt;code&gt;Request&lt;/code&gt;: Used when there is anything wrong with the request, such as authentication, syntactical errors, rate limiting or missing headers, bad HTTP header values, and so on.&lt;/li&gt;&lt;/ul&gt; |
+| `domain` | `string \| null` | No | Name of the domain containing the service or application. |
+| `errorId` | `number \| null` | No | A positive integer that uniquely identifies the specific error condition that occurred. Your application can use error codes as identifiers in your customized error-handling algorithms. |
+| `inputRefIds` | `string[] \| null` | No | Identifies specific request elements associated with the error, if any. inputRefId's response is format specific. For JSON, use &lt;i&gt;JSONPath&lt;/i&gt; notation. |
+| `longMessage` | `string \| null` | No | An expanded version of message that should be around 100-200 characters long, but is not required to be such. |
+| `message` | `string \| null` | No | An end user and app developer friendly device agnostic message. It explains what the error or warning is, and how to fix it (in a general sense). Its value is at most 50 characters long. If applicable, the value is localized in the end user's requested locale. |
+| `outputRefIds` | `string[] \| null` | No | Identifies specific response elements associated with the error, if any. Path format is the same as &lt;code&gt;inputRefId&lt;/code&gt;. |
+| `parameters` | `object[] \| null` | No | This optional complex field type contains a list of one or more context-specific &lt;code&gt;ErrorParameter&lt;/code&gt; objects, with each item in the list entry being a parameter (or input field name) that caused an error condition. Each &lt;code&gt;ErrorParameter&lt;/code&gt; object consists of two fields, a &lt;code&gt;name&lt;/code&gt; and a &lt;code&gt;value&lt;/code&gt;. |
+| `subdomain` | `string \| null` | No | Name of the domain's subsystem or subdivision. For example, checkout is a subdomain in the buying domain. |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`adReportTask.delete`
+
+adReportTask.delete. eBay DELETE /sell/marketing/v1/ad_report_task/&#123;report_task_id&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ebay.api.adReportTask.delete({ report_task_id: 'c1347c30-9e15-5f1b-9188-2f99f5f895cb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report_task_id` | `string` | Yes | This path parameter specifies the unique identifier of the report task being deleted.&lt;br&gt;&lt;br&gt; Use the &lt;a href="/api-docs/sell/marketing/resources/ad_report_task/methods/getReportTasks" target="_blank"&gt;getReportTasks&lt;/a&gt; method to retrieve report task Ids. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  category?: string | null,
+  domain?: string | null,
+  errorId?: number | null,
+  inputRefIds?: string[] | null,
+  longMessage?: string | null,
+  message?: string | null,
+  outputRefIds?: string[] | null,
+  parameters?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  subdomain?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`adReportTask.get`
+
+adReportTask.get. eBay GET /sell/marketing/v1/ad_report_task/&#123;report_task_id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.adReportTask.get({ report_task_id: 'c1347c30-9e15-5f1b-9188-2f99f5f895cb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report_task_id` | `string` | Yes | This path parameter specifies the unique identifier of the report task being retrieved.&lt;br&gt;&lt;br&gt; Use the &lt;a href="/api-docs/sell/marketing/resources/ad_report_task/methods/getReportTasks" target="_blank"&gt;getReportTasks&lt;/a&gt; method to retrieve report task Ids. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignIds` | `string[] \| null` | No | A list of IDs for the campaigns that are included in the report. A campaign ID is a unique eBay-assigned identifier of the campaign that's generated when the campaign is created.&lt;br /&gt;&lt;br /&gt;Call &lt;b&gt;getCampaigns&lt;/b&gt; to return the current campaign IDs for a seller. |
+| `channels` | `string[] \| null` | No | The channel for the advertising campaign that will be included in the report task. This value indicates whether the data included in the report task is for an Onsite or Offsite advertising campaign. |
+| `dateFrom` | `string \| null` | No | The date defining the start of the timespan covered by the report, formatted as an &lt;a href="https://www.iso.org/iso-8601-date-and-time-format.html " title="https://www.iso.org " target="_blank"&gt;ISO 8601&lt;/a&gt; timestamp. |
+| `dateTo` | `string \| null` | No | The date defining the end of the timespan covered by the report, formatted as an &lt;a href="https://www.iso.org/iso-8601-date-and-time-format.html " title="https://www.iso.org " target="_blank"&gt;ISO 8601&lt;/a&gt; timestamp. |
+| `dimensions` | `object[] \| null` | No | A list containing the dimension in the report. |
+| `fundingModels` | `string[] \| null` | No | The funding model for the campaign that shall be included in the report.&lt;br /&gt;&lt;br /&gt;&lt;span class="tablenote"&gt;&lt;span style="color:#004680"&gt;&lt;strong&gt;Note:&lt;/strong&gt;&lt;/span&gt; The default funding model for Promoted Listings reports is &lt;code&gt;COST_PER_SALE&lt;/code&gt;.&lt;/span&gt;&lt;br /&gt;&lt;br /&gt;&lt;b&gt;Valid Values:&lt;/b&gt;&lt;ul&gt;&lt;li&gt;&lt;code&gt;COST_PER_SALE&lt;/code&gt;&lt;/li&gt;&lt;li&gt;&lt;code&gt;COST_PER_CLICK&lt;/code&gt;&lt;/li&gt;&lt;/ul&gt; |
+| `inventoryReferences` | `object[] \| null` | No | If supplied in the request, this field returns a list of the seller's inventory reference IDs included in the report. &lt;p&gt;Each item is referenced by a pair of &lt;b&gt;inventoryRefernceID&lt;/b&gt; and &lt;b&gt;inventoryReferenceType&lt;/b&gt; values, where an inventory reference ID can be either a seller-defined &lt;b&gt;SKU&lt;/b&gt; value or an &lt;b&gt;inventoryItemGroupKey&lt;/b&gt;. An &lt;b&gt;inventoryItemGroupKey&lt;/b&gt; is seller-defined ID for an inventory item group (a multiple-variation listing), and is created and used by the &lt;a href="/api-docs/sell/inventory/resources/methods"&gt;Inventory API&lt;/a&gt;.&lt;/p&gt; |
+| `listingIds` | `string[] \| null` | No | If supplied in the request, this field returns a list of the listing IDs included in the report. A listing ID is an eBay-assigned ID that's generated when a listing is created. |
+| `marketplaceId` | `string \| null` | No | The ID of the eBay marketplace used by the report task. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/marketing/types/ba:MarketplaceIdEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `metricKeys` | `string[] \| null` | No | A list of metrics for the report task. |
+| `reportExpirationDate` | `string \| null` | No | The date after which the report is no longer be available. Reports are available for 30 days and you cannot download a report after it has expired. &lt;br&gt;&lt;br&gt;&lt;b&gt;Format (UTC): &lt;/b&gt; yyyy-MM-ddThh:mm:ss.sssZ |
+| `reportFormat` | `string \| null` | No | Indicates the format of the report. Currently, only &lt;code&gt;TSV_GZIP&lt;/code&gt; is supported. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/marketing/types/plr:ReportFormatEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `reportHref` | `string \| null` | No | The URL of the generated report, which can be used to download the report once it has been generated. |
+| `reportId` | `string \| null` | No | A unique eBay-assigned ID for the report. |
+| `reportName` | `string \| null` | No | An eBay-assigned name for the report that's created by the &lt;b&gt;createReportTask&lt;/b&gt; call. This name is unique for the seller. |
+| `reportTaskCompletionDate` | `string \| null` | No | The date the report task completed the report generation. &lt;br&gt;&lt;br&gt;&lt;b&gt;Format (UTC): &lt;/b&gt; yyyy-MM-ddThh:mm:ss.sssZ |
+| `reportTaskCreationDate` | `string \| null` | No | The date the report task was created. &lt;br&gt;&lt;br&gt;&lt;b&gt;Format (UTC): &lt;/b&gt; yyyy-MM-ddThh:mm:ss.sssZ |
+| `reportTaskExpectedCompletionDate` | `string \| null` | No | The date the report task is expected to complete the report generation. &lt;br&gt;&lt;br&gt;&lt;b&gt;Format (UTC): &lt;/b&gt; yyyy-MM-ddThh:mm:ss.sssZ |
+| `reportTaskId` | `string \| null` | No | The unique eBay-assigned ID of the report task. This value is generated when the report task is created with a call to &lt;b&gt;createReportTask&lt;/b&gt;. |
+| `reportTaskStatus` | `string \| null` | No | Indicates the current state of the report task. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/marketing/types/plr:TaskStatusEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `reportTaskStatusMessage` | `string \| null` | No | A status message with additional information about the report task. |
+| `reportType` | `string \| null` | No | Indicates type of report associated with the report task.&lt;br/&gt;&lt;br/&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; INVENTORY_PERFORMANCE_REPORT is not currently available; availability date is pending.&lt;/span&gt; For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/marketing/types/plr:ReportTypeEnum'&gt;eBay API documentation&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="dimensions full type">
+
+```text
+{
+  annotationKeys?: string[] | null,
+  dimensionKey?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="inventoryReferences full type">
+
+```text
+{
+  inventoryReferenceId?: string | null,
+  inventoryReferenceType?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`adReportTask.list`
+
+adReportTask.list. eBay GET /sell/marketing/v1/ad_report_task.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.adReportTask.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `string` | No | Specifies the maximum number of report tasks to return on a page in the paginated response.&lt;br&gt;&lt;br&gt;&lt;b&gt;Default:&lt;/b&gt; 10&lt;br&gt;&lt;b&gt;Maximum:&lt;/b&gt; 500 |
+| `offset` | `string` | No | Specifies the number of report tasks to skip in the result set before returning the first report in the paginated response. &lt;p&gt;Combine &lt;b&gt;offset&lt;/b&gt; with the &lt;b&gt;limit&lt;/b&gt; query parameter to control the reports returned in the response. For example, if you supply an &lt;b&gt;offset&lt;/b&gt; of &lt;code&gt;0&lt;/code&gt; and a &lt;b&gt;limit&lt;/b&gt; of &lt;code&gt;10&lt;/code&gt;, the response contains the first 10 reports from the complete list of report tasks retrieved by the call. If &lt;b&gt;offset&lt;/b&gt; is &lt;code&gt;10&lt;/code&gt; and &lt;b&gt;limit&lt;/b&gt; is &lt;code&gt;10&lt;/code&gt;, the first page of the response contains reports 11-20 from the complete result set.&lt;/p&gt; &lt;b&gt;Default:&lt;/b&gt; 0 |
+| `report_task_statuses` | `string` | No | This query parameter filters the returned report tasks by their status. Supply a comma-separated list of the report statuses you want returned. The results are filtered to include only the report statuses you specify.&lt;br /&gt;&lt;br /&gt;&lt;span class="tablenote"&gt;&lt;span style="color:#004680"&gt;&lt;strong&gt;Note:&lt;/strong&gt;&lt;/span&gt; The results might not include some report tasks if other search conditions exclude them.&lt;/span&gt;&lt;br /&gt;See &lt;a href="/api-docs/sell/marketing/types/plr:TaskStatusEnum" target="_blank"&gt;TaskStatusEnum&lt;/a&gt; for supported values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `href` | `string \| null` | No | The URI of the current page of results from the result set. |
+| `limit` | `number \| null` | No | The number of items returned on a single page from the result set. This value can be set in the request with the &lt;b&gt;limit&lt;/b&gt; query parameter. |
+| `next` | `string \| null` | No | The URI for the following page of results. This value is returned only if there is an additional page of results to display from the result set. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 2048 |
+| `offset` | `number \| null` | No | The number of results skipped in the result set before listing the first returned result. This value can be set in the request with the &lt;b&gt;offset&lt;/b&gt; query parameter.&lt;br /&gt;&lt;br /&gt;&lt;span class="tablenote"&gt;&lt;span style="color:#004680"&gt;&lt;strong&gt;Note:&lt;/strong&gt;&lt;/span&gt; The items in a paginated result set use a zero-based list where the first item in the list has an offset of &lt;code&gt;0&lt;/code&gt;.&lt;/span&gt; |
+| `prev` | `string \| null` | No | The URI for the preceding page of results. This value is returned only if there is a previous page of results to display from the result set. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 2048 |
+| `total` | `number \| null` | No | The total number of items retrieved in the result set. &lt;br&gt;&lt;br&gt;If no items are found, this field is returned with a value of &lt;code&gt;0&lt;/code&gt;. |
+| `reportTasks` | `object[] \| null` | No | A list of report tasks contained on this page from the paginated response. |
+
+<AccordionGroup>
+<Accordion title="reportTasks full type">
+
+```text
+{
+  campaignIds?: string[] | null,
+  channels?: string[] | null,
+  dateFrom?: string | null,
+  dateTo?: string | null,
+  dimensions?: {
+    annotationKeys?: string[] | null,
+    dimensionKey?: string | null
+  }[] | null,
+  fundingModels?: string[] | null,
+  inventoryReferences?: {
+    inventoryReferenceId?: string | null,
+    inventoryReferenceType?: string | null
+  }[] | null,
+  listingIds?: string[] | null,
+  marketplaceId?: string | null,
+  metricKeys?: string[] | null,
+  reportExpirationDate?: string | null,
+  reportFormat?: string | null,
+  reportHref?: string | null,
+  reportId?: string | null,
+  reportName?: string | null,
+  reportTaskCompletionDate?: string | null,
+  reportTaskCreationDate?: string | null,
+  reportTaskExpectedCompletionDate?: string | null,
+  reportTaskId?: string | null,
+  reportTaskStatus?: string | null,
+  reportTaskStatusMessage?: string | null,
+  reportType?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,612 @@
+---
+title: "Firebase API: Rules"
+sidebarTitle: "Rules"
+description: "Firebase API reference for Rules: 11 `firebase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Firebase API reference](/plugins/firebase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## projects.test
+
+`rules.projects.test`
+
+Test `Source` for syntactic and semantic correctness. Issues present, if any, will be returned to the caller with a description, severity, and source location
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.rules.projects.test({ name: 'projects/ada' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. Tests may either provide `source` or a `Ruleset` resource name. For tests against `source`, the resource name must refer to the project: Format: `projects/{project_id}` For tests against a `Ruleset`, this must be the `Ruleset` resource name: Format: `projects/{project_id}/rulesets/{ruleset_id}` Format: `projects/<path>`. |
+| `testSuite` | `object` | No | `TestSuite` is a collection of `TestCase` instances that validate the logical correctness of a `Ruleset`. The `TestSuite` may be referenced in-line within a `TestRuleset` invocation or as part of a `Release` object as a pre-release check. |
+| `source` | `object` | No | `Source` is one or more `File` messages comprising a logical set of rules. |
+
+<AccordionGroup>
+<Accordion title="testSuite full type">
+
+```text
+{
+  testCases?: {
+    expectation?: EXPECTATION_UNSPECIFIED | ALLOW | DENY,
+    request?: any,
+    pathEncoding?: ENCODING_UNSPECIFIED | URL_ENCODED | PLAIN,
+    resource?: any,
+    functionMocks?: {
+      args?: {
+        exactValue?: any,
+        anyValue?: {
+        }
+      }[],
+      function?: string,
+      result?: {
+        undefined?: {
+        },
+        value?: any
+      }
+    }[],
+    expressionReportLevel?: LEVEL_UNSPECIFIED | NONE | FULL | VISITED
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  files?: {
+    name?: string,
+    content?: string,
+    fingerprint?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `testResults` | `object[] \| null` | No | The set of test results given the test cases in the `TestSuite`. The results will appear in the same order as the test cases appear in the `TestSuite`. |
+| `issues` | `object[] \| null` | No | Syntactic and semantic `Source` issues of varying severity. Issues of `ERROR` severity will prevent tests from executing. |
+
+<AccordionGroup>
+<Accordion title="testResults full type">
+
+```text
+{
+  errorPosition?: {
+    currentOffset?: number | null,
+    fileName?: string | null,
+    line?: number | null,
+    endOffset?: number | null,
+    column?: number | null
+  } | null,
+  functionCalls?: {
+    args?: any[] | null,
+    function?: string | null
+  }[] | null,
+  debugMessages?: string[] | null,
+  visitedExpressions?: {
+    sourcePosition?: {
+      currentOffset?: number | null,
+      fileName?: string | null,
+      line?: number | null,
+      endOffset?: number | null,
+      column?: number | null
+    } | null,
+    value?: any | null
+  }[] | null,
+  state?: string | null,
+  expressionReports?: {
+    values?: {
+      value?: any | null,
+      count?: number | null
+    }[] | null,
+    sourcePosition?: {
+      currentOffset?: number | null,
+      fileName?: string | null,
+      line?: number | null,
+      endOffset?: number | null,
+      column?: number | null
+    } | null,
+    children?: {
+      values?: {
+        value?: any | null,
+        count?: number | null
+      }[] | null,
+      sourcePosition?: {
+        currentOffset?: number | null,
+        fileName?: string | null,
+        line?: number | null,
+        endOffset?: number | null,
+        column?: number | null
+      } | null,
+      children?: (recursive)[] | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="issues full type">
+
+```text
+{
+  severity?: string | null,
+  sourcePosition?: {
+    currentOffset?: number | null,
+    fileName?: string | null,
+    line?: number | null,
+    endOffset?: number | null,
+    column?: number | null
+  } | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## releases.create
+
+`rules.releases.create`
+
+Create a `Release`. Release names should reflect the developer's deployment practices
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firebase.api.rules.releases.create({ name: 'projects/demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. Resource name for the project which owns this `Release`. Format: `projects/{project_id}` Format: `projects/<id>`. |
+| `body_name` | `string` | No | Required. Format: `projects/{project_id}/releases/{release_id}` |
+| `rulesetName` | `string` | No | Required. Name of the `Ruleset` referred to by this `Release`. The `Ruleset` must exist for the `Release` to be created. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Required. Format: `projects/{project_id}/releases/{release_id}` |
+| `createTime` | `string \| null` | No | Output only. Time the release was created. |
+| `updateTime` | `string \| null` | No | Output only. Time the release was updated. |
+| `rulesetName` | `string \| null` | No | Required. Name of the `Ruleset` referred to by this `Release`. The `Ruleset` must exist for the `Release` to be created. |
+
+
+
+---
+
+## releases.delete
+
+`rules.releases.delete`
+
+Delete a `Release` by resource name
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.firebase.api.rules.releases.delete({ name: 'projects/demo-project/releases/ada' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. Resource name for the `Release` to delete. Format: `projects/{project_id}/releases/{release_id}` Format: `projects/<id>/releases/<path>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Firebase accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## releases.get
+
+`rules.releases.get`
+
+Get a `Release` by name
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.rules.releases.get({ name: 'projects/demo-project/releases/ada' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. Resource name of the `Release`. Format: `projects/{project_id}/releases/{release_id}` Format: `projects/<id>/releases/<path>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Required. Format: `projects/{project_id}/releases/{release_id}` |
+| `createTime` | `string \| null` | No | Output only. Time the release was created. |
+| `updateTime` | `string \| null` | No | Output only. Time the release was updated. |
+| `rulesetName` | `string \| null` | No | Required. Name of the `Ruleset` referred to by this `Release`. The `Ruleset` must exist for the `Release` to be created. |
+
+
+
+---
+
+## releases.getExecutable
+
+`rules.releases.getExecutable`
+
+Get the `Release` executable to use when enforcing rules
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.rules.releases.getExecutable({ name: 'projects/demo-project/releases/ada' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. Resource name of the `Release`. Format: `projects/{project_id}/releases/{release_id}` Format: `projects/<id>/releases/<path>`. |
+| `executableVersion` | `RELEASE_EXECUTABLE_VERSION_UNSPECIFIED \| FIREBASE_RULES_EXECUTABLE_V1 \| FIREBASE_RULES_EXECUTABLE_V2` | No | Optional. The requested runtime executable version. Defaults to FIREBASE_RULES_EXECUTABLE_V1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `executable` | `string \| null` | No | Executable view of the `Ruleset` referenced by the `Release`. (base64) |
+| `language` | `string \| null` | No | `Language` used to generate the executable bytes. |
+| `updateTime` | `string \| null` | No | Timestamp for the most recent `Release.update_time`. |
+| `rulesetName` | `string \| null` | No | `Ruleset` name associated with the `Release` executable. |
+| `syncTime` | `string \| null` | No | Optional, indicates the freshness of the result. The response is guaranteed to be the latest within an interval up to the sync_time (inclusive). |
+| `executableVersion` | `string \| null` | No | The Rules runtime version of the executable. |
+
+
+
+---
+
+## releases.list
+
+`rules.releases.list`
+
+List the `Release` values for a project. This list may optionally be filtered by `Release` name, `Ruleset` name, `TestSuite` name, or any combination thereof (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.rules.releases.list({ name: 'projects/demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Optional. `Release` filter. The list method supports filters with restrictions on the `Release.name`, and `Release.ruleset_name`. Example 1: A filter of 'name=prod*' might return `Release`s with names within 'projects/foo' prefixed with 'prod': Name -&gt; Ruleset Name: * projects/foo/releases/prod -&gt; projects/foo/rulesets/uuid1234 * projects/foo/releases/prod/v1 -&gt; projects/foo/rulesets/uuid1234 * projects/foo/releases/prod/v2 -&gt; projects/foo/rulesets/uuid8888 Example 2: A filter of `name=prod* ruleset_name=uuid1234` would return only `Release` instances for 'projects/foo' with names prefixed… |
+| `pageSize` | `number` | No | Optional. Page size to load. Maximum of 100. Defaults to 10. Note: `page_size` is just a hint and the service may choose to load fewer than `page_size` results due to the size of the output. To traverse all of the releases, the caller should iterate until the `page_token` on the response is empty. |
+| `pageToken` | `string` | No | Optional. Next page token for the next batch of `Release` instances. |
+| `name` | `string` | Yes | Required. Resource name for the project. Format: `projects/{project_id}` Format: `projects/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `releases` | `object[] \| null` | No | List of `Release` instances. |
+| `nextPageToken` | `string \| null` | No | The pagination token to retrieve the next page of results. If the value is empty, no further results remain. |
+
+<AccordionGroup>
+<Accordion title="releases full type">
+
+```text
+{
+  name?: string | null,
+  createTime?: string | null,
+  updateTime?: string | null,
+  rulesetName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## releases.patch
+
+`rules.releases.patch`
+
+Update a `Release` via PATCH. Only updates to `ruleset_name` will be honored. `Release` rename is not supported
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firebase.api.rules.releases.patch({ name: 'projects/demo-project/releases/ada' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. Resource name for the project which owns this `Release`. Format: `projects/{project_id}` Format: `projects/<id>/releases/<path>`. |
+| `release` | `object` | No | `Release` is a named reference to a `Ruleset`. Once a `Release` refers to a `Ruleset`, rules-enabled services will be able to enforce the `Ruleset`. |
+| `updateMask` | `string` | No | Optional. Specifies which fields to update. |
+
+<AccordionGroup>
+<Accordion title="release full type">
+
+```text
+{
+  name?: string,
+  rulesetName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Required. Format: `projects/{project_id}/releases/{release_id}` |
+| `createTime` | `string \| null` | No | Output only. Time the release was created. |
+| `updateTime` | `string \| null` | No | Output only. Time the release was updated. |
+| `rulesetName` | `string \| null` | No | Required. Name of the `Ruleset` referred to by this `Release`. The `Ruleset` must exist for the `Release` to be created. |
+
+
+
+---
+
+## rulesets.create
+
+`rules.rulesets.create`
+
+Create a `Ruleset` from `Source`. The `Ruleset` is given a unique generated name which is returned to the caller. `Source` containing syntactic or semantics errors will result in an error response indicating the first error encountered
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.rules.rulesets.create({ name: 'projects/demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. Resource name for Project which owns this `Ruleset`. Format: `projects/{project_id}` Format: `projects/<id>`. |
+| `source` | `object` | No | `Source` is one or more `File` messages comprising a logical set of rules. |
+| `attachmentPoint` | `string` | No | Immutable. Intended resource to which this Ruleset should be released. May be left blank to signify the resource associated with the default release. Expected format: firestore.googleapis.com/projects//databases/ |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  files?: {
+    name?: string,
+    content?: string,
+    fingerprint?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | Metadata for a Ruleset. |
+| `source` | `object \| null` | No | `Source` is one or more `File` messages comprising a logical set of rules. |
+| `createTime` | `string \| null` | No | Output only. Time the `Ruleset` was created. |
+| `attachmentPoint` | `string \| null` | No | Immutable. Intended resource to which this Ruleset should be released. May be left blank to signify the resource associated with the default release. Expected format: firestore.googleapis.com/projects//databases/ |
+| `name` | `string \| null` | No | Output only. Name of the `Ruleset`. The ruleset_id is auto generated by the service. Format: `projects/{project_id}/rulesets/{ruleset_id}` |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  services?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  files?: {
+    name?: string | null,
+    content?: string | null,
+    fingerprint?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rulesets.delete
+
+`rules.rulesets.delete`
+
+Delete a `Ruleset` by resource name. If the `Ruleset` is referenced by a `Release` the operation will fail
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.firebase.api.rules.rulesets.delete({ name: 'projects/demo-project/rulesets/ruleset-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. Resource name for the ruleset to delete. Format: `projects/{project_id}/rulesets/{ruleset_id}` Format: `projects/<id>/rulesets/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Firebase accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## rulesets.get
+
+`rules.rulesets.get`
+
+Get a `Ruleset` by name including the full `Source` contents
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.rules.rulesets.get({ name: 'projects/demo-project/rulesets/ruleset-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. Resource name for the ruleset to get. Format: `projects/{project_id}/rulesets/{ruleset_id}` Format: `projects/<id>/rulesets/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | Metadata for a Ruleset. |
+| `source` | `object \| null` | No | `Source` is one or more `File` messages comprising a logical set of rules. |
+| `createTime` | `string \| null` | No | Output only. Time the `Ruleset` was created. |
+| `attachmentPoint` | `string \| null` | No | Immutable. Intended resource to which this Ruleset should be released. May be left blank to signify the resource associated with the default release. Expected format: firestore.googleapis.com/projects//databases/ |
+| `name` | `string \| null` | No | Output only. Name of the `Ruleset`. The ruleset_id is auto generated by the service. Format: `projects/{project_id}/rulesets/{ruleset_id}` |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  services?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  files?: {
+    name?: string | null,
+    content?: string | null,
+    fingerprint?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rulesets.list
+
+`rules.rulesets.list`
+
+List `Ruleset` metadata only and optionally filter the results by `Ruleset` name. The full `Source` contents of a `Ruleset` may be retrieved with GetRuleset (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.rules.rulesets.list({ name: 'projects/demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageToken` | `string` | No | Optional. Next page token for loading the next batch of `Ruleset` instances. |
+| `pageSize` | `number` | No | Optional. Page size to load. Maximum of 100. Defaults to 10. Note: `page_size` is just a hint and the service may choose to load less than `page_size` due to the size of the output. To traverse all of the releases, caller should iterate until the `page_token` is empty. |
+| `filter` | `string` | No | Optional. `Ruleset` filter. The list method supports filters with restrictions on `Ruleset.name`. Filters on `Ruleset.create_time` should use the `date` function which parses strings that conform to the RFC 3339 date/time specifications. Example: `create_time > date("2017-01-01T00:00:00Z") AND name=UUID-*` |
+| `name` | `string` | Yes | Required. Resource name for the project. Format: `projects/{project_id}` Format: `projects/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | The pagination token to retrieve the next page of results. If the value is empty, no further results remain. |
+| `rulesets` | `object[] \| null` | No | List of `Ruleset` instances. |
+
+<AccordionGroup>
+<Accordion title="rulesets full type">
+
+```text
+{
+  metadata?: {
+    services?: string[] | null
+  } | null,
+  source?: {
+    files?: {
+      name?: string | null,
+      content?: string | null,
+      fingerprint?: string | null
+    }[] | null
+  } | null,
+  createTime?: string | null,
+  attachmentPoint?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

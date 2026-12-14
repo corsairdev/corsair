@@ -1,0 +1,825 @@
+---
+title: "Baserow API: Rows"
+sidebarTitle: "Rows"
+description: "Baserow API reference for Rows: 17 `baserow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Baserow API reference](/plugins/baserow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## batchCreate
+
+`rows.batchCreate`
+
+Creates new rows in the table if the user has access to the related table's workspace. The accepted body fields are depending on the fields that the table has. For a complete overview of fields use the list_database_table_fields to list them all. None of the fields are required, if they are not…. Takes a database token or a signed-in user.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.rows.batchCreate({
+	table_id: 1001,
+	items: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `clientUndoRedoActionGroupId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular action group.Then calling the undo/redo endpoint with the same ClientSessionId header, all the actions belonging to the same action group can be undone/redone together in a single API call. |
+| `before` | `number` | No | If provided then the newly created rows will be positioned before the row with the provided id. |
+| `include_metadata` | `boolean` | No | if provided, this will include `metadata` key containing operation metadata information in the response. Metadata will include a list of field ids, that were changed during the operation. The list will be stored in `update_field_ids` key in `metadata` object. Also, metadata object will include `cascade_update` key with a list of rows updated in cascade, and a list of field ids that were updated in cascade update. |
+| `send_webhook_events` | `boolean` | No | A flag query parameter that triggers webhooks after the operation, if set to `y`, `yes`, `true`, `t`, `on`, `1`, or left empty. Defaults to `true` |
+| `table_id` | `number \| string` | Yes | Creates the rows in the table. |
+| `user_field_names` | `boolean` | No | A flag query parameter that, if provided with one of the following values: `y`, `yes`, `true`, `t`, `on`, `1`, or an empty value, will cause this endpoint to expect and return the user-specified field names instead of the internal Baserow field names (e.g., field_123). |
+| `view` | `number` | No | Provide if the rows are created in a view. This can result in different permission checking and default values. |
+| `items` | `Record<string, any>[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `Record<string, any>[] \| null` | No | — |
+
+
+
+---
+
+## batchDelete
+
+`rows.batchDelete`
+
+Deletes existing rows in the table if the user has access to the table's workspace. WARNING: This endpoint doesn't yet work with row deleted webhooks. Takes a database token or a signed-in user.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.rows.batchDelete({
+	table_id: 1001,
+	items: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `clientUndoRedoActionGroupId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular action group.Then calling the undo/redo endpoint with the same ClientSessionId header, all the actions belonging to the same action group can be undone/redone together in a single API call. |
+| `send_webhook_events` | `boolean` | No | A flag query parameter that triggers webhooks after the operation, if set to `y`, `yes`, `true`, `t`, `on`, `1`, or left empty. Defaults to `true` |
+| `table_id` | `number \| string` | Yes | Deletes the rows in the table related to the value. |
+| `view` | `number` | No | Provide if the rows are deleted in a view. This can result in different permission checking and default values. |
+| `items` | `number[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## batchUpdate
+
+`rows.batchUpdate`
+
+Updates existing rows in the table if the user has access to the related table's workspace. The accepted body fields are depending on the fields that the table has. For a complete overview of fields use the list_database_table_fields endpoint to list them all. None of the fields are required, if…. Takes a database token or a signed-in user.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.rows.batchUpdate({ table_id: 1001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `clientUndoRedoActionGroupId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular action group.Then calling the undo/redo endpoint with the same ClientSessionId header, all the actions belonging to the same action group can be undone/redone together in a single API call. |
+| `include_metadata` | `boolean` | No | if provided, this will include `metadata` key containing operation metadata information in the response. Metadata will include a list of field ids, that were changed during the operation. The list will be stored in `update_field_ids` key in `metadata` object. Also, metadata object will include `cascade_update` key with a list of rows updated in cascade, and a list of field ids that were updated in cascade update. |
+| `send_webhook_events` | `boolean` | No | A flag query parameter that triggers webhooks after the operation, if set to `y`, `yes`, `true`, `t`, `on`, `1`, or left empty. Defaults to `true` |
+| `table_id` | `number \| string` | Yes | Updates the rows in the table. |
+| `user_field_names` | `boolean` | No | A flag query parameter that, if provided with one of the following values: `y`, `yes`, `true`, `t`, `on`, `1`, or an empty value, will cause this endpoint to expect and return the user-specified field names instead of the internal Baserow field names (e.g., field_123). |
+| `view` | `number` | No | Provide if the rows are updated in a view. This can result in different permission checking and default values. |
+| `items` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | An optional object containing metadata information about the operation |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  updated_field_ids?: number[] | null,
+  cascade_update?: {
+    rows?: {
+      id?: number | null
+    }[] | null,
+    field_ids?: number[] | null
+  } | null,
+  hidden_row_ids?: number[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`rows.create`
+
+Creates a new row in the table if the user has access to the related table's workspace. The accepted body fields are depending on the fields that the table has. For a complete overview of fields use the list_database_table_fields to list them all. None of the fields are required, if they are not…. Takes a database token or a signed-in user. Pass the row's field values next to table_id, keyed field_&lt;id&gt; or (with user_field_names: true) by name, e.g. &#123; table_id, user_field_names: true, Name: "Ada" &#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.rows.create({ table_id: 1001, user_field_names: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `clientUndoRedoActionGroupId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular action group.Then calling the undo/redo endpoint with the same ClientSessionId header, all the actions belonging to the same action group can be undone/redone together in a single API call. |
+| `before` | `number` | No | If provided then the newly created row will be positioned before the row with the provided id. |
+| `send_webhook_events` | `boolean` | No | A flag query parameter that triggers webhooks after the operation, if set to `y`, `yes`, `true`, `t`, `on`, `1`, or left empty. Defaults to `true` |
+| `table_id` | `number \| string` | Yes | Creates a row in the table related to the provided value. |
+| `user_field_names` | `boolean` | No | A flag query parameter that, if provided with one of the following values: `y`, `yes`, `true`, `t`, `on`, `1`, or an empty value, will cause this endpoint to expect and return the user-specified field names instead of the internal Baserow field names (e.g., field_123). |
+| `view` | `number` | No | Provide if the row is created in a view. This can result in different permission checking and default values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier of the row in the table. |
+| `order` | `string \| null` | No | Indicates the position of the row, lowest first and highest last. |
+| `metadata` | `object \| null` | No | Additional metadata for the row, if `include=metadata' is provided as query parameter. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  row_comment_count?: number | null,
+  row_comments_notification_mode?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createComment
+
+`rows.createComment`
+
+Creates a comment on the specified row. This is a premium feature.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.rows.createComment({ row_id: 1, table_id: 1001, message: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `row_id` | `number \| string` | Yes | The row to create a comment for. |
+| `table_id` | `number \| string` | Yes | The table to find the row to comment on in. |
+| `view` | `number` | No | Optionally provide a view id. If the user doesn't have table-level permissions, the system will check if the user has view-level permissions as a fallback. |
+| `message` | `any` | Yes | The rich text comment content. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `user_id` | `number \| null \| null` | No | The user who made the comment. |
+| `user_type` | `any \| null \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `table_id` | `number \| null` | No | The table the row this comment is for is found in. |
+| `row_id` | `number \| null` | No | The id of the row the comment is for. |
+| `message` | `any \| null` | No | — |
+| `created_on` | `string \| null` | No | — |
+| `updated_on` | `string \| null` | No | — |
+| `edited` | `any \| null` | No | — |
+| `trashed` | `boolean \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`rows.delete`
+
+Deletes an existing row in the table if the user has access to the table's workspace. Takes a database token or a signed-in user.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.rows.delete({ row_id: 1, table_id: 1001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `clientUndoRedoActionGroupId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular action group.Then calling the undo/redo endpoint with the same ClientSessionId header, all the actions belonging to the same action group can be undone/redone together in a single API call. |
+| `row_id` | `number \| string` | Yes | Deletes the row related to the value. |
+| `send_webhook_events` | `boolean` | No | A flag query parameter that triggers webhooks after the operation, if set to `y`, `yes`, `true`, `t`, `on`, `1`, or left empty. Defaults to `true` |
+| `table_id` | `number \| string` | Yes | Deletes the row in the table related to the value. |
+| `view` | `number` | No | Provide if the row is deleted in a view. This can result in different permission checking and default values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteComment
+
+`rows.deleteComment`
+
+Delete a row comment. This is a premium feature.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.rows.deleteComment({ comment_id: 1, table_id: 1001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment_id` | `number \| string` | Yes | The row comment to delete. |
+| `table_id` | `number \| string` | Yes | The table the row is in. |
+| `view` | `number` | No | Optionally provide a view id. If the user doesn't have table-level permissions, the system will check if the user has view-level permissions as a fallback. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `user_id` | `number \| null \| null` | No | The user who made the comment. |
+| `user_type` | `any \| null \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `table_id` | `number \| null` | No | The table the row this comment is for is found in. |
+| `row_id` | `number \| null` | No | The id of the row the comment is for. |
+| `message` | `any \| null` | No | — |
+| `created_on` | `string \| null` | No | — |
+| `updated_on` | `string \| null` | No | — |
+| `edited` | `any \| null` | No | — |
+| `trashed` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`rows.get`
+
+Fetches an existing row from the table if the user has access to the related table's workspace. The properties of the returned row depend on which fields the table has. For a complete overview of fields use the list_database_table_fields endpoint to list them all. In the example all field types…. Takes a database token or a signed-in user.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.rows.get({ row_id: 1, table_id: 1001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `string` | No | Optionally include row's `metadata` in the response. The `metadata` object includes extra row specific data like the 'row_comments_notification_mode' settings, if available. |
+| `row_id` | `number \| string` | Yes | Returns the row related the provided value. |
+| `table_id` | `number \| string` | Yes | Returns the row of the table related to the provided value. |
+| `user_field_names` | `boolean` | No | A flag query parameter that, if provided with one of the following values: `y`, `yes`, `true`, `t`, `on`, `1`, or an empty value, will cause the returned JSON to use the user-specified field names instead of the internal Baserow field names (e.g., field_123). |
+| `view` | `number` | No | Provide if the row if fetched in a view. This can result in different permission checking and default values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier of the row in the table. |
+| `order` | `string \| null` | No | Indicates the position of the row, lowest first and highest last. |
+| `metadata` | `object \| null` | No | Additional metadata for the row, if `include=metadata' is provided as query parameter. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  row_comment_count?: number | null,
+  row_comments_notification_mode?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAdjacent
+
+`rows.getAdjacent`
+
+Fetches the adjacent row to a given row_id in the table with the given table_id. If the previous flag is set it will return the previous row, otherwise it will return the next row. You can specifya view_id and it will apply the filters and sorts of the provided view.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.rows.getAdjacent({ row_id: 1, table_id: 1001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `previous` | `boolean` | No | A flag query parameter which if provided returns theprevious row to the specified row_id. If it's not setit will return the next row. |
+| `row_id` | `number \| string` | Yes | Returns the row adjacent the provided value. |
+| `search` | `string` | No | If provided, the adjacent row will be one that matchesthe search query. |
+| `search_mode` | `string` | No | If provided, allows API consumers to determine what kind of search experience they wish to have. If the default `SearchMode.FT_WITH_COUNT` is used, then Postgres full-text search is used. If `SearchMode.COMPAT` is provided then the search term will be exactly searched for including whitespace on each cell. This is the Baserow legacy search behaviour. |
+| `table_id` | `number \| string` | Yes | Returns the row of the table related to the provided value. |
+| `user_field_names` | `boolean` | No | A flag query parameter that, if provided with one of the following values: `y`, `yes`, `true`, `t`, `on`, `1`, or an empty value, will cause the returned JSON to use the user-specified field names instead of the internal Baserow field names (e.g., field_123). |
+| `view_id` | `number \| string` | No | Applies the filters and sorts of the provided view. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  order?: string | null,
+  metadata?: {
+    row_comment_count?: number | null,
+    row_comments_notification_mode?: string | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getComments
+
+`rows.getComments`
+
+Returns all row comments for the specified table and row. This is a premium feature.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.rows.getComments({ row_id: 1, table_id: 1001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Defines how many rows should be returned. |
+| `offset` | `number` | No | Can only be used in combination with the `limit` parameter and defines from which offset the rows should be returned. |
+| `page` | `number` | No | Defines which page of rows should be returned. Either the `page` or `limit` can be provided, not both. |
+| `row_id` | `number \| string` | Yes | The row to get row comments for. |
+| `size` | `number` | No | Can only be used in combination with the `page` parameter and defines how many rows should be returned. |
+| `table_id` | `number \| string` | Yes | The table the row is in. |
+| `view` | `number` | No | Optionally provide a view id. If the user doesn't have table-level permissions, the system will check if the user has view-level permissions as a fallback. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The total amount of results. |
+| `next` | `string \| null \| null` | No | URL to the next page. |
+| `previous` | `string \| null \| null` | No | URL to the previous page. |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | null,
+  user_id?: number | null | null,
+  user_type?: any | null | null,
+  first_name?: string | null,
+  table_id?: number | null,
+  row_id?: number | null,
+  message?: any | null,
+  created_on?: string | null,
+  updated_on?: string | null,
+  edited?: any | null,
+  trashed?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHistory
+
+`rows.getHistory`
+
+Fetches the row change history of a given row_id in the table with the given table_id. The row change history is paginated and can be limited with the limit and offset query parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.rows.getHistory({ row_id: 1, table_id: 1001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The maximum number of row change history entries to return. |
+| `offset` | `number` | No | The offset of the row change history entries to return. |
+| `row_id` | `number \| string` | Yes | The id of the row to fetch the change history from. |
+| `table_id` | `number \| string` | Yes | The id of the table to fetch the row change history from. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  count?: number | null,
+  next?: string | null | null,
+  previous?: string | null | null,
+  results?: {
+    id?: number | null,
+    action_type?: string | null,
+    action_command_type?: string | null,
+    user?: any | null,
+    actor?: {
+      id?: number | null | null,
+      type?: string | null,
+      name?: string | null,
+      user_type?: string | null | null
+    } | null,
+    timestamp?: string | null,
+    before?: any | null,
+    after?: any | null,
+    fields_metadata?: any | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`rows.list`
+
+Lists all the rows of the table related to the provided parameter if the user has access to the related database's workspace. The response is paginated by a page/size style. It is also possible to provide an optional search query, only rows where the data matches the search query are going to be…. Takes a database token or a signed-in user. Set user_field_names to true to read and write fields by name instead of field_&lt;id&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.rows.list({ table_id: 1001, user_field_names: true, size: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exclude` | `string` | No | All the fields are included in the response by default. You can select a subset of fields by providing the exclude query parameter. If you for example provide the following GET parameter `exclude=field_1,field_2` then the fields with id `1` and id `2` are going to be excluded from the selection and response. If the `user_field_names` parameter is provided then instead exclude should be a comma separated list of the actual field names. For field names with commas you should surround the name with quotes like so: `exclude=My Field,"Field With , "`. A backslash can be used to escape field names which contain double quotes like so: `exclude=My Field,Field with \\"`. |
+| `filter_type` | `string` | No | `AND`: Indicates that the rows must match all the provided filters. `OR`: Indicates that the rows only have to match one of the filters. This works only if two or more filters are provided. **Please note that if the `filters` parameter is provided, this parameter will be ignored.** |
+| `filters` | `string` | No | A JSON serialized string containing the filter tree to apply to this view. The filter tree is a nested structure containing the filters that need to be applied. An example of a valid filter tree is the following:`{"filter_type": "AND", "filters": [{"field": 1, "type": "equal", "value": "test"}]}`. The `field` value must be the ID of the field to filter on, or the name of the field if `user_field_names` is true. The following filters are available: equal, not_equal, filename_contains, files_lower_than, has_file_type, contains, contains_not, contains_word, doesnt_contain_word, starts_with, length_is_lower_than, higher_than, higher_than_or_equal, lower_than, lower_than_or_equal, is_even_and_whole, date_equal, date_before, date_before_or_equal, date_after_days_ago, date_after, date_after_or_equal, date_not_equal, date_equals_today, date_before_today, date_after_today, date_within_days, date_within_weeks, date_within_months, date_equals_days_ago, date_equals_months_ago, date_equals_years_ago, date_equals_week, date_equals_month, date_equals_day_of_month, date_equals_year, date_is, date_is_not, date_is_before, date_is_on_or_before, date_is_after, date_is_on_or_after, date_is_within, single_select_equal, single_select_not_equal, single_select_is_any_of, single_select_is_none_of, link_row_has, link_row_has_not, link_row_contains, link_row_not_contains, boolean, empty, not_empty, multiple_select_has, multiple_select_has_not, multiple_collaborators_has, multiple_collaborators_has_not, user_is, user_is_not, has_value_equal, has_not_value_equal, has_value_contains, has_not_value_contains, has_value_contains_word, has_not_value_contains_word, has_value_length_is_lower_than, has_all_values_equal, has_empty_value, has_not_empty_value, has_any_select_option_equal, has_none_select_option_equal, has_value_lower, has_value_lower_or_equal, has_value_higher, has_value_higher_or_equal, has_not_value_higher_or_equal, has_not_value_higher, has_not_value_lower_or_equal, has_not_value_lower, has_date_equal, has_not_date_equal, has_date_before, has_not_date_before, has_date_on_or_before, has_not_date_on_or_before, has_date_on_or_after, has_not_date_on_or_after, has_date_after, has_not_date_after, has_date_within, has_not_date_within. **Please note that if this parameter is provided, all other `filter__{field}__{filter}` will be ignored, as well as the `filter_type` parameter.** |
+| `include` | `string` | No | All the fields are included in the response by default. You can select a subset of fields by providing the include query parameter. If you for example provide the following GET parameter `include=field_1,field_2` then only the fields withid `1` and id `2` are going to be selected and included in the response. If the `user_field_names` parameter is provided then instead include should be a comma separated list of the actual field names. For field names with commas you should surround the name with quotes like so: `include=My Field,"Field With , "`. A backslash can be used to escape field names which contain double quotes like so: `include=My Field,Field with \\"`. |
+| `order_by` | `string` | No | Optionally the rows can be ordered by provided field ids separated by comma. By default a field is ordered in ascending (A-Z) order, but by prepending the field with a '-' it can be ordered descending (Z-A). If the `user_field_names` parameter is provided then instead order_by should be a comma separated list of the actual field names. For field names with commas you should surround the name with quotes like so: `order_by=My Field,"Field With , "`. A backslash can be used to escape field names which contain double quotes like so: `order_by=My Field,Field with \\"`. |
+| `page` | `number` | No | Defines which page of rows should be returned. |
+| `search` | `string` | No | If provided only rows with data that matches the search query are going to be returned. |
+| `search_mode` | `string` | No | If provided, allows API consumers to determine what kind of search experience they wish to have. If the default `SearchMode.FT_WITH_COUNT` is used, then Postgres full-text search is used. If `SearchMode.COMPAT` is provided then the search term will be exactly searched for including whitespace on each cell. This is the Baserow legacy search behaviour. |
+| `size` | `number` | No | Defines how many rows should be returned per page. |
+| `table_id` | `number \| string` | Yes | Returns the rows of the table related to the provided value. |
+| `user_field_names` | `boolean` | No | A flag query parameter that, if provided with one of the following values: `y`, `yes`, `true`, `t`, `on`, `1`, or an empty value, will cause the returned JSON to use the user-specified field names instead of the internal Baserow field names (e.g., field_123). |
+| `view_id` | `number \| string` | No | Includes all the filters and sorts of the provided view. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The total amount of results. |
+| `next` | `string \| null \| null` | No | URL to the next page. |
+| `previous` | `string \| null \| null` | No | URL to the previous page. |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | null,
+  order?: string | null,
+  metadata?: {
+    row_comment_count?: number | null,
+    row_comments_notification_mode?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNames
+
+`rows.listNames`
+
+Returns the names of the given row of the given tables. The nameof a row is the primary field value for this row. The result can be usedfor example, when you want to display the name of a linked row from another table. Takes a database token or a signed-in user.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.rows.listNames({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `{table_id}*` | `object \| null` | No | An object containing the row names of table `table_id`. |
+
+<AccordionGroup>
+<Accordion title="{table_id}* full type">
+
+```text
+{
+  {
+    row_id
+  }*?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`rows.move`
+
+Moves the row related to given row_id parameter to another position. It is only possible to move the row before another existing row or to the end. If the before_id is provided then the row related to the row_id parameter is moved before that row. If the before_id parameter is not provided, then…. Takes a database token or a signed-in user.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.rows.move({ row_id: 1, table_id: 1001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `clientUndoRedoActionGroupId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular action group.Then calling the undo/redo endpoint with the same ClientSessionId header, all the actions belonging to the same action group can be undone/redone together in a single API call. |
+| `before_id` | `number \| string` | No | Moves the row related to the given `row_id` before the row related to the provided value. If not provided, then the row will be moved to the end. |
+| `row_id` | `number \| string` | Yes | Moves the row related to the value. |
+| `send_webhook_events` | `boolean` | No | A flag query parameter that triggers webhooks after the operation, if set to `y`, `yes`, `true`, `t`, `on`, `1`, or left empty. Defaults to `true` |
+| `table_id` | `number \| string` | Yes | Moves the row in the table related to the value. |
+| `user_field_names` | `boolean` | No | A flag query parameter that, if provided with one of the following values: `y`, `yes`, `true`, `t`, `on`, `1`, or an empty value, will cause the returned JSON to use the user-specified field names instead of the internal Baserow field names (e.g., field_123). |
+| `view` | `number` | No | Provide if the row is moved in a view. This can result in different permission checking. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier of the row in the table. |
+| `order` | `string \| null` | No | Indicates the position of the row, lowest first and highest last. |
+| `metadata` | `object \| null` | No | Additional metadata for the row, if `include=metadata' is provided as query parameter. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  row_comment_count?: number | null,
+  row_comments_notification_mode?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`rows.update`
+
+Updates an existing row in the table if the user has access to the related table's workspace. The accepted body fields are depending on the fields that the table has. For a complete overview of fields use the list_database_table_fields endpoint to list them all. None of the fields are required,…. Takes a database token or a signed-in user. Pass the changed field values next to table_id and row_id, keyed field_&lt;id&gt; or (with user_field_names: true) by name.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.rows.update({ row_id: 1, table_id: 1001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `clientUndoRedoActionGroupId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular action group.Then calling the undo/redo endpoint with the same ClientSessionId header, all the actions belonging to the same action group can be undone/redone together in a single API call. |
+| `row_id` | `number \| string` | Yes | Updates the row related to the value. |
+| `send_webhook_events` | `boolean` | No | A flag query parameter that triggers webhooks after the operation, if set to `y`, `yes`, `true`, `t`, `on`, `1`, or left empty. Defaults to `true` |
+| `table_id` | `number \| string` | Yes | Updates the row in the table related to the value. |
+| `user_field_names` | `boolean` | No | A flag query parameter that, if provided with one of the following values: `y`, `yes`, `true`, `t`, `on`, `1`, or an empty value, will cause this endpoint to expect and return the user-specified field names instead of the internal Baserow field names (e.g., field_123). |
+| `view` | `number` | No | Provide if the row is updated in a view. This can result in different permission checking and default values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier of the row in the table. |
+| `order` | `string \| null` | No | Indicates the position of the row, lowest first and highest last. |
+| `metadata` | `object \| null` | No | Additional metadata for the row, if `include=metadata' is provided as query parameter. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  row_comment_count?: number | null,
+  row_comments_notification_mode?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateComment
+
+`rows.updateComment`
+
+Update a row comment. This is a premium feature.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.rows.updateComment({ comment_id: 1, table_id: 1001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment_id` | `number \| string` | Yes | The row comment to update. |
+| `table_id` | `number \| string` | Yes | The table the row is in. |
+| `view` | `number` | No | Optionally provide a view id. If the user doesn't have table-level permissions, the system will check if the user has view-level permissions as a fallback. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `user_id` | `number \| null \| null` | No | The user who made the comment. |
+| `user_type` | `any \| null \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `table_id` | `number \| null` | No | The table the row this comment is for is found in. |
+| `row_id` | `number \| null` | No | The id of the row the comment is for. |
+| `message` | `any \| null` | No | — |
+| `created_on` | `string \| null` | No | — |
+| `updated_on` | `string \| null` | No | — |
+| `edited` | `any \| null` | No | — |
+| `trashed` | `boolean \| null` | No | — |
+
+
+
+---
+
+## updateCommentNotificationMode
+
+`rows.updateCommentNotificationMode`
+
+Updates the user's notification preferences for comments made on a specified table row. This is a premium feature.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.rows.updateCommentNotificationMode({ row_id: 1, table_id: 1001, mode: 'all' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `row_id` | `number \| string` | Yes | The row on which to manage the comment subscription. |
+| `table_id` | `number \| string` | Yes | The table id where the row is in. |
+| `view` | `number` | No | Optionally provide a view id. If the user doesn't have table-level permissions, the system will check if the user has view-level permissions as a fallback. |
+| `mode` | `all \| mentions` | Yes | The mode to use to receive notifications for new comments on a table row. * `all` - all * `mentions` - mentions |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+

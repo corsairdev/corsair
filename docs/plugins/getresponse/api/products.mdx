@@ -1,0 +1,780 @@
+---
+title: "GetResponse API: Products"
+sidebarTitle: "Products"
+description: "GetResponse API reference for Products: 7 `getresponse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GetResponse API reference](/plugins/getresponse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`products.create`
+
+Sending a POST request to this URL will create a new product resource. In order to create a new product, you need to send the product resource in the body of the request (remember that you need to serialize the body into a JSON string) You don't need a separate endpoint for each element (e.g. variant, category, meta-field). You can create them all with this method. Please note that categories aren't required, but if a product has at least one category, then one of those categories must be marked as default. This can be set by field `isDefault`. If none of the elements contains isDefault=true, then the system picks the first one from the collection by default.
+
+**Risk:** `write`
+
+```ts
+await corsair.getresponse.api.products.create({
+	shopId: 'pf3',
+	name: 'Monster Cap',
+	type: 'Headwear',
+	vendor: 'GetResponse',
+	variants: [{
+		name: 'Monster Cap - red',
+		sku: 'CAP-RED-01',
+		price: 20,
+		priceTax: 24.6,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shopId` | `string` | Yes | The shop ID |
+| `name` | `string` | Yes | The product name |
+| `type` | `string` | No | The product type |
+| `url` | `string` | No | The external URL for the product |
+| `vendor` | `string` | No | The product vendor |
+| `externalId` | `string` | No | The external ID is the identifying string or number of the product given by another software |
+| `categories` | `object[]` | No | — |
+| `variants` | `object[]` | Yes | — |
+| `metaFields` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```text
+{
+  name?: string,
+  parentId?: string,
+  isDefault?: boolean,
+  url?: string,
+  externalId?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="variants full type">
+
+```text
+{
+  name?: string,
+  url?: string,
+  sku?: string,
+  price?: number,
+  priceTax?: number,
+  previousPrice?: number | null,
+  previousPriceTax?: number | null,
+  quantity?: number,
+  position?: number,
+  barcode?: string,
+  externalId?: string,
+  description?: string,
+  images?: {
+    src: string,
+    position: number
+  }[],
+  metaFields?: {
+    name?: string,
+    value?: string,
+    valueType?: string | integer,
+    description?: string
+  }[],
+  taxes?: {
+    name?: string,
+    rate?: number
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="metaFields full type">
+
+```text
+{
+  name?: string,
+  value?: string,
+  valueType?: string | integer,
+  description?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string \| null` | No | The product ID |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `name` | `string \| null` | No | The product name |
+| `type` | `string \| null` | No | The product type |
+| `url` | `string \| null` | No | The external URL for the product |
+| `vendor` | `string \| null` | No | The product vendor |
+| `externalId` | `string \| null` | No | The external ID is the identifying string or number of the product given by another software |
+| `categories` | `object[] \| null` | No | — |
+| `variants` | `object[] \| null` | No | — |
+| `metaFields` | `object[] \| null` | No | — |
+| `createdOn` | `string \| null` | No | The creation date |
+| `updatedOn` | `string \| null` | No | The date of the last update |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```text
+{
+  categoryId?: string | null,
+  href?: string | null,
+  name?: string | null,
+  parentId?: string | null,
+  isDefault?: boolean | null,
+  url?: string | null,
+  externalId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="variants full type">
+
+```text
+{
+  variantId?: string | null,
+  href?: string | null,
+  name?: string | null,
+  url?: string | null,
+  sku?: string | null,
+  price?: number | null,
+  priceTax?: number | null,
+  previousPrice?: number | null | null,
+  previousPriceTax?: number | null | null,
+  quantity?: number | null,
+  position?: number | null,
+  barcode?: string | null,
+  externalId?: string | null,
+  description?: string | null,
+  images?: {
+    imageId?: string | null,
+    href?: string | null,
+    src?: string | null,
+    position?: number | null
+  }[] | null,
+  metaFields?: {
+    href?: string | null,
+    metaFieldId?: string | null,
+    name?: string | null,
+    value?: string | null,
+    valueType?: string | null,
+    description?: string | null
+  }[] | null,
+  taxes?: {
+    taxId?: string | null,
+    href?: string | null,
+    name?: string | null,
+    rate?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metaFields full type">
+
+```text
+{
+  href?: string | null,
+  metaFieldId?: string | null,
+  name?: string | null,
+  value?: string | null,
+  valueType?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`products.delete`
+
+Delete product. Takes `shopId`, `productId`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.getresponse.api.products.delete({ shopId: 'pf3', productId: '9I' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shopId` | `string` | Yes | The shop ID |
+| `productId` | `string` | Yes | The product ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | GetResponse accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`products.get`
+
+This method returns product according to the given `productId` in the context of a given `shopId`.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.products.get({ shopId: 'pf3', productId: '9I' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `shopId` | `string` | Yes | The shop ID |
+| `productId` | `string` | Yes | The product ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string \| null` | No | The product ID |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `name` | `string \| null` | No | The product name |
+| `type` | `string \| null` | No | The product type |
+| `url` | `string \| null` | No | The external URL for the product |
+| `vendor` | `string \| null` | No | The product vendor |
+| `externalId` | `string \| null` | No | The external ID is the identifying string or number of the product given by another software |
+| `categories` | `object[] \| null` | No | — |
+| `variants` | `object[] \| null` | No | — |
+| `metaFields` | `object[] \| null` | No | — |
+| `createdOn` | `string \| null` | No | The creation date |
+| `updatedOn` | `string \| null` | No | The date of the last update |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```text
+{
+  categoryId?: string | null,
+  href?: string | null,
+  name?: string | null,
+  parentId?: string | null,
+  isDefault?: boolean | null,
+  url?: string | null,
+  externalId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="variants full type">
+
+```text
+{
+  variantId?: string | null,
+  href?: string | null,
+  name?: string | null,
+  url?: string | null,
+  sku?: string | null,
+  price?: number | null,
+  priceTax?: number | null,
+  previousPrice?: number | null | null,
+  previousPriceTax?: number | null | null,
+  quantity?: number | null,
+  position?: number | null,
+  barcode?: string | null,
+  externalId?: string | null,
+  description?: string | null,
+  images?: {
+    imageId?: string | null,
+    href?: string | null,
+    src?: string | null,
+    position?: number | null
+  }[] | null,
+  metaFields?: {
+    href?: string | null,
+    metaFieldId?: string | null,
+    name?: string | null,
+    value?: string | null,
+    valueType?: string | null,
+    description?: string | null
+  }[] | null,
+  taxes?: {
+    taxId?: string | null,
+    href?: string | null,
+    name?: string | null,
+    rate?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metaFields full type">
+
+```text
+{
+  href?: string | null,
+  metaFieldId?: string | null,
+  name?: string | null,
+  value?: string | null,
+  valueType?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`products.list`
+
+Sending a GET request to this URL returns a collection of product resources that belong to the given shop. You can basically search by: * name * vendor * category * categoryId * externalId * variantName * metaFieldNames * metaFieldValues * createdOn The `metaFieldNames` and `metaFieldValues` fields can be a list of values separated by a comma [,].
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.products.list({ shopId: 'pf3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query[name]` | `string` | No | Search products by name |
+| `query[vendor]` | `string` | No | Search products by vendor |
+| `query[category]` | `string` | No | Search products by category name |
+| `query[categoryId]` | `string` | No | Search products by category ID |
+| `query[externalId]` | `string` | No | Search products by external ID |
+| `query[variantName]` | `string` | No | Search products by product variant name |
+| `query[metaFieldNames]` | `string` | No | Search products by meta field name (the list of names must be separated by a comma [,]) |
+| `query[metaFieldValues]` | `string` | No | Search products by meta field value (the list of values must be separated by a comma [,]) |
+| `query[createdOn][from]` | `string \| string` | No | — |
+| `query[createdOn][to]` | `string \| string` | No | — |
+| `sort[name]` | `ASC \| DESC` | No | — |
+| `sort[createdOn]` | `ASC \| DESC` | No | — |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `perPage` | `number` | No | Requested number of results per page |
+| `page` | `number` | No | Page number |
+| `shopId` | `string` | Yes | The shop ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of the list. |
+| `currentPage` | `number` | No | The page this is (GetResponse's `CurrentPage` header). |
+| `totalPages` | `number` | No | How many pages the list has at this `perPage` (`TotalPages` header). |
+| `totalCount` | `number` | No | How many items the list holds in all (`TotalCount` header). |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  productId?: string | null,
+  href?: string | null,
+  name?: string | null,
+  type?: string | null,
+  url?: string | null,
+  vendor?: string | null,
+  externalId?: string | null,
+  categories?: {
+    categoryId?: string | null,
+    href?: string | null,
+    name?: string | null,
+    parentId?: string | null,
+    isDefault?: boolean | null,
+    url?: string | null,
+    externalId?: string | null
+  }[] | null,
+  variants?: {
+    variantId?: string | null,
+    href?: string | null,
+    name?: string | null,
+    url?: string | null,
+    sku?: string | null,
+    price?: number | null,
+    priceTax?: number | null,
+    previousPrice?: number | null | null,
+    previousPriceTax?: number | null | null,
+    quantity?: number | null,
+    position?: number | null,
+    barcode?: string | null,
+    externalId?: string | null,
+    description?: string | null,
+    images?: {
+      imageId?: string | null,
+      href?: string | null,
+      src?: string | null,
+      position?: number | null
+    }[] | null,
+    metaFields?: {
+      href?: string | null,
+      metaFieldId?: string | null,
+      name?: string | null,
+      value?: string | null,
+      valueType?: string | null,
+      description?: string | null
+    }[] | null,
+    taxes?: {
+      taxId?: string | null,
+      href?: string | null,
+      name?: string | null,
+      rate?: number | null
+    }[] | null
+  }[] | null,
+  metaFields?: {
+    href?: string | null,
+    metaFieldId?: string | null,
+    name?: string | null,
+    value?: string | null,
+    valueType?: string | null,
+    description?: string | null
+  }[] | null,
+  createdOn?: string | null,
+  updatedOn?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`products.update`
+
+Update the properties of a shop's product. You should only send those fields that need to be changed. The remaining properties will stay the same. However, when updating variants, categories, and meta fields, you need to send entire collections. Individual fields can't be updated. If you want to update particular fields, you can do so using their specific endpoints, i.e.: * categories - `POST /v3/shops/{shopId}/categories/{categoryId}` * variants - POST `/v3/shops/{shopId}/products/{productId}/variants/{variantId}` * metaFields - `POST /v3/shops/{shopId}/meta-fields/{metaFieldId}`
+
+**Risk:** `write`
+
+```ts
+await corsair.getresponse.api.products.update({
+	shopId: 'pf3',
+	productId: '9I',
+	name: 'Monster Cap',
+	type: 'Headwear',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shopId` | `string` | Yes | The shop ID |
+| `productId` | `string` | Yes | The product ID |
+| `name` | `string` | No | The product name |
+| `type` | `string` | No | The product type |
+| `url` | `string` | No | The external URL for the product |
+| `vendor` | `string` | No | The product vendor |
+| `externalId` | `string` | No | The external ID is the identifying string or number of the product given by another software |
+| `categories` | `object[]` | No | — |
+| `variants` | `object[]` | No | — |
+| `metaFields` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```text
+{
+  name?: string,
+  parentId?: string,
+  isDefault?: boolean,
+  url?: string,
+  externalId?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="variants full type">
+
+```text
+{
+  name?: string,
+  url?: string,
+  sku?: string,
+  price?: number,
+  priceTax?: number,
+  previousPrice?: number | null,
+  previousPriceTax?: number | null,
+  quantity?: number,
+  position?: number,
+  barcode?: string,
+  externalId?: string,
+  description?: string,
+  images?: {
+    src: string,
+    position: number
+  }[],
+  metaFields?: {
+    name?: string,
+    value?: string,
+    valueType?: string | integer,
+    description?: string
+  }[],
+  taxes?: {
+    name?: string,
+    rate?: number
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="metaFields full type">
+
+```text
+{
+  name?: string,
+  value?: string,
+  valueType?: string | integer,
+  description?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string \| null` | No | The product ID |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `name` | `string \| null` | No | The product name |
+| `type` | `string \| null` | No | The product type |
+| `url` | `string \| null` | No | The external URL for the product |
+| `vendor` | `string \| null` | No | The product vendor |
+| `externalId` | `string \| null` | No | The external ID is the identifying string or number of the product given by another software |
+| `categories` | `object[] \| null` | No | — |
+| `variants` | `object[] \| null` | No | — |
+| `metaFields` | `object[] \| null` | No | — |
+| `createdOn` | `string \| null` | No | The creation date |
+| `updatedOn` | `string \| null` | No | The date of the last update |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```text
+{
+  categoryId?: string | null,
+  href?: string | null,
+  name?: string | null,
+  parentId?: string | null,
+  isDefault?: boolean | null,
+  url?: string | null,
+  externalId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="variants full type">
+
+```text
+{
+  variantId?: string | null,
+  href?: string | null,
+  name?: string | null,
+  url?: string | null,
+  sku?: string | null,
+  price?: number | null,
+  priceTax?: number | null,
+  previousPrice?: number | null | null,
+  previousPriceTax?: number | null | null,
+  quantity?: number | null,
+  position?: number | null,
+  barcode?: string | null,
+  externalId?: string | null,
+  description?: string | null,
+  images?: {
+    imageId?: string | null,
+    href?: string | null,
+    src?: string | null,
+    position?: number | null
+  }[] | null,
+  metaFields?: {
+    href?: string | null,
+    metaFieldId?: string | null,
+    name?: string | null,
+    value?: string | null,
+    valueType?: string | null,
+    description?: string | null
+  }[] | null,
+  taxes?: {
+    taxId?: string | null,
+    href?: string | null,
+    name?: string | null,
+    rate?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metaFields full type">
+
+```text
+{
+  href?: string | null,
+  metaFieldId?: string | null,
+  name?: string | null,
+  value?: string | null,
+  valueType?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsertCategories
+
+`products.upsertCategories`
+
+This method makes it possible to assign product categories, and to set a default product category. This method doesn't remove or unassign product categories. It returns a list of product categories. Please note that if you assign only one category to a given product, that category is marked as default. If you try to remove the default mark, your change won't be executed.
+
+**Risk:** `write`
+
+```ts
+await corsair.getresponse.api.products.upsertCategories({
+	shopId: 'pf3',
+	productId: '9I',
+	categories: [{ categoryId: 'C3s' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shopId` | `string` | Yes | The shop ID |
+| `productId` | `string` | Yes | The product ID |
+| `categories` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```text
+{
+  categoryId: string,
+  isDefault?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  categoryId?: string | null,
+  href?: string | null,
+  name?: string | null,
+  parentId?: string | null,
+  isDefault?: boolean | null,
+  url?: string | null,
+  externalId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## upsertMetaFields
+
+`products.upsertMetaFields`
+
+This method makes it possible to assign meta fields. It doesn't remove or unassign meta fields. It returns a list of product meta fields.
+
+**Risk:** `write`
+
+```ts
+await corsair.getresponse.api.products.upsertMetaFields({
+	shopId: 'pf3',
+	productId: '9I',
+	metaFields: [{ metaFieldId: 'hgF' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shopId` | `string` | Yes | The shop ID |
+| `productId` | `string` | Yes | The product ID |
+| `metaFields` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metaFields full type">
+
+```text
+{
+  metaFieldId: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  href?: string | null,
+  metaFieldId?: string | null,
+  name?: string | null,
+  value?: string | null,
+  valueType?: string | null,
+  description?: string | null,
+  createdOn?: string | null,
+  updatedOn?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,5180 @@
+---
+title: "AWS API: Cloudformation"
+sidebarTitle: "Cloudformation"
+description: "AWS API reference for Cloudformation: 92 `aws.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [AWS API reference](/plugins/aws/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activateOrganizationsAccess
+
+`cloudformation.activateOrganizationsAccess`
+
+Activate trusted access with Organizations. With trusted access between StackSets and Organizations activated, the management account has permissions to create and manage StackSets for your organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudformation.activateOrganizationsAccess({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## activateType
+
+`cloudformation.activateType`
+
+Activates a public third-party extension, such as a resource or module, to make it available for use in stack templates in your current account and Region. It can also create CloudFormation Hooks, which allow you to evaluate resource configurations before CloudFormation provisions them.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudformation.activateType({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Type` | `string` | No | The extension type. Conditional: You must specify PublicTypeArn, or TypeName, Type, and PublisherId. One of: RESOURCE, MODULE, HOOK. |
+| `PublicTypeArn` | `string` | No | The Amazon Resource Name (ARN) of the public extension. Conditional: You must specify PublicTypeArn, or TypeName, Type, and PublisherId. |
+| `PublisherId` | `string` | No | The ID of the extension publisher. Conditional: You must specify PublicTypeArn, or TypeName, Type, and PublisherId. |
+| `TypeName` | `string` | No | The name of the extension. Conditional: You must specify PublicTypeArn, or TypeName, Type, and PublisherId. |
+| `TypeNameAlias` | `string` | No | An alias to assign to the public extension in this account and Region. |
+| `AutoUpdate` | `boolean` | No | Whether to automatically update the extension in this account and Region when a new minor version is published by the extension publisher. |
+| `LoggingConfig` | `object` | No | Contains logging configuration information for an extension. |
+| `ExecutionRoleArn` | `string` | No | The name of the IAM execution role to use to activate the extension. |
+| `VersionBump` | `string` | No | Manually updates a previously-activated type to a new major or minor version, if available. One of: MAJOR, MINOR. |
+| `MajorVersion` | `number` | No | The major version of this extension you want to activate, if multiple major versions are available. The default is the latest major version. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="LoggingConfig full type">
+
+```text
+{
+  LogRoleArn: string,
+  LogGroupName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Arn` | `string \| null` | No | The Amazon Resource Name (ARN) of the activated extension in this account and Region. |
+
+
+
+---
+
+## batchDescribeTypeConfigurations
+
+`cloudformation.batchDescribeTypeConfigurations`
+
+Returns configuration data for the specified CloudFormation extensions, from the CloudFormation registry in your current account and Region. For more information, see Edit configuration data for extensions in your account in the CloudFormation User Guide .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.batchDescribeTypeConfigurations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TypeConfigurationIdentifiers` | `object[]` | Yes | The list of identifiers for the desired extension configurations. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="TypeConfigurationIdentifiers full type">
+
+```text
+{
+  TypeArn?: string,
+  TypeConfigurationAlias?: string,
+  TypeConfigurationArn?: string,
+  Type?: string,
+  TypeName?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Errors` | `object[] \| null` | No | A list of information concerning any errors generated during the setting of the specified configurations. |
+| `UnprocessedTypeConfigurations` | `object[] \| null` | No | A list of any of the specified extension configurations that CloudFormation could not process for any reason. |
+| `TypeConfigurations` | `object[] \| null` | No | A list of any of the specified extension configurations from the CloudFormation registry. |
+
+<AccordionGroup>
+<Accordion title="Errors full type">
+
+```text
+(
+  {
+    ErrorCode?: string | null,
+    ErrorMessage?: string | null,
+    TypeConfigurationIdentifier?: {
+      TypeArn?: string | null,
+      TypeConfigurationAlias?: string | null,
+      TypeConfigurationArn?: string | null,
+      Type?: string | null,
+      TypeName?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="UnprocessedTypeConfigurations full type">
+
+```text
+(
+  {
+    TypeArn?: string | null,
+    TypeConfigurationAlias?: string | null,
+    TypeConfigurationArn?: string | null,
+    Type?: string | null,
+    TypeName?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="TypeConfigurations full type">
+
+```text
+(
+  {
+    Arn?: string | null,
+    Alias?: string | null,
+    Configuration?: string | null,
+    LastUpdated?: string | null,
+    TypeArn?: string | null,
+    TypeName?: string | null,
+    IsDefaultConfiguration?: boolean | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancelUpdateStack
+
+`cloudformation.cancelUpdateStack`
+
+Cancels an update on the specified stack. If the call completes successfully, the stack rolls back the update and reverts to the previous stack configuration. You can cancel only stacks that are in the UPDATE_IN_PROGRESS state.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.cloudformation.cancelUpdateStack({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackName` | `string` | Yes | If you don't pass a parameter to StackName, the API returns a response that describes all resources in the account. |
+| `ClientRequestToken` | `string` | No | A unique identifier for this CancelUpdateStack request. Specify this token if you plan to retry requests so that CloudFormation knows that you're not… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## continueUpdateRollback
+
+`cloudformation.continueUpdateRollback`
+
+Continues rolling back a stack from UPDATE_ROLLBACK_FAILED to UPDATE_ROLLBACK_COMPLETE state. Depending on the cause of the failure, you can manually fix the error and continue the rollback.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.cloudformation.continueUpdateRollback({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackName` | `string` | Yes | The name or the unique ID of the stack that you want to continue rolling back. |
+| `RoleARN` | `string` | No | The Amazon Resource Name (ARN) of an IAM role that CloudFormation assumes to roll back the stack. |
+| `ResourcesToSkip` | `string[]` | No | A list of the logical IDs of the resources that CloudFormation skips during the continue update rollback operation. |
+| `ClientRequestToken` | `string` | No | A unique identifier for this ContinueUpdateRollback request. Specify this token if you plan to retry requests so that CloudFormation knows that you're… |
+| `ForceRollback` | `boolean` | No | Specifies whether CloudFormation forces the rollback to continue by skipping resources currently in the UPDATE_FAILED state. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## createChangeSet
+
+`cloudformation.createChangeSet`
+
+Creates a list of changes that will be applied to a stack so that you can review the changes before executing them. You can create a change set for a stack that doesn't exist or an existing stack.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudformation.createChangeSet({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackName` | `string` | Yes | The name or the unique ID of the stack for which you are creating a change set. |
+| `TemplateBody` | `string` | No | A structure that contains the body of the revised template, with a minimum length of 1 byte and a maximum length of 51,200 bytes. |
+| `TemplateURL` | `string` | No | The URL of the file that contains the revised template. The URL must point to a template (max size: 1 MB) that's located in an Amazon S3 bucket or a S… |
+| `UsePreviousTemplate` | `boolean` | No | Whether to reuse the template that's associated with the stack to create the change set. |
+| `Parameters` | `object[]` | No | A list of Parameter structures that specify input parameters for the change set. For more information, see the Parameter data type. |
+| `Capabilities` | `string[]` | No | In some cases, you must explicitly acknowledge that your stack template contains certain capabilities in order for CloudFormation to create the stack.… |
+| `ResourceTypes` | `string[]` | No | Specifies which resource types you can work with, such as AWS::EC2::Instance or Custom::MyCustomInstance. |
+| `RoleARN` | `string` | No | The Amazon Resource Name (ARN) of an IAM role that CloudFormation assumes when executing the change set. |
+| `RollbackConfiguration` | `object` | No | The rollback triggers for CloudFormation to monitor during stack creation and updating operations, and for the specified monitoring period afterwards. |
+| `NotificationARNs` | `string[]` | No | The Amazon Resource Names (ARNs) of Amazon SNS topics that CloudFormation associates with the stack. |
+| `Tags` | `object[]` | No | Key-value pairs to associate with this stack. CloudFormation also propagates these tags to resources in the stack. |
+| `ChangeSetName` | `string` | Yes | The name of the change set. The name must be unique among all change sets that are associated with the specified stack. |
+| `ClientToken` | `string` | No | A unique identifier for this CreateChangeSet request. Specify this token if you plan to retry requests so that CloudFormation knows that you're not at… |
+| `Description` | `string` | No | A description to help you identify this change set. |
+| `ChangeSetType` | `string` | No | The type of change set operation. To create a change set for a new stack, specify CREATE. One of: CREATE, UPDATE, IMPORT. |
+| `ResourcesToImport` | `object[]` | No | The resources to import into your stack. |
+| `IncludeNestedStacks` | `boolean` | No | Creates a change set for the all nested stacks specified in the template. The default behavior of this action is set to False. |
+| `OnStackFailure` | `string` | No | Determines what action will be taken if stack creation fails. If this parameter is specified, the DisableRollback parameter to the ExecuteChangeSet AP… One of: DO_NOTHING, ROLLBACK, DELETE. |
+| `ImportExistingResources` | `boolean` | No | Indicates if the change set auto-imports resources that already exist. |
+| `DeploymentMode` | `string` | No | Determines how CloudFormation handles configuration drift during deployment. One of: REVERT_DRIFT. |
+| `DeploymentConfig` | `object` | No | The deployment configuration for this stack operation, including the deployment mode. |
+| `DisableValidation` | `boolean` | No | Set to true to disable pre-deployment validations in changeset or stack operations. Default: false |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Parameters full type">
+
+```text
+{
+  ParameterKey?: string,
+  ParameterValue?: string,
+  UsePreviousValue?: boolean,
+  ResolvedValue?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="RollbackConfiguration full type">
+
+```text
+{
+  RollbackTriggers?: {
+    Arn: string,
+    Type: string
+  }[],
+  MonitoringTimeInMinutes?: number
+}
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="ResourcesToImport full type">
+
+```text
+{
+  ResourceType: string,
+  LogicalResourceId: string,
+  ResourceIdentifier: Record<string, string>
+}[]
+```
+</Accordion>
+
+<Accordion title="DeploymentConfig full type">
+
+```text
+{
+  Mode?: string,
+  DisableRollback?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string \| null` | No | The Amazon Resource Name (ARN) of the change set. |
+| `StackId` | `string \| null` | No | The unique ID of the stack. |
+
+
+
+---
+
+## createGeneratedTemplate
+
+`cloudformation.createGeneratedTemplate`
+
+Creates a template from existing resources that are not already managed with CloudFormation. You can check the status of the template generation using the DescribeGeneratedTemplate API action.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudformation.createGeneratedTemplate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Resources` | `object[]` | No | An optional list of resources to be included in the generated template. |
+| `GeneratedTemplateName` | `string` | Yes | The name assigned to the generated template. |
+| `StackName` | `string` | No | An optional name or ARN of a stack to use as the base stack for the generated template. |
+| `TemplateConfiguration` | `object` | No | The configuration details of the generated template, including the DeletionPolicy and UpdateReplacePolicy. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Resources full type">
+
+```text
+{
+  ResourceType: string,
+  LogicalResourceId?: string,
+  ResourceIdentifier: Record<string, string>
+}[]
+```
+</Accordion>
+
+<Accordion title="TemplateConfiguration full type">
+
+```text
+{
+  DeletionPolicy?: string,
+  UpdateReplacePolicy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GeneratedTemplateId` | `string \| null` | No | The ID of the generated template. |
+
+
+
+---
+
+## createStack
+
+`cloudformation.createStack`
+
+Creates a stack as specified in the template. After the call completes successfully, the stack creation starts. You can check the status of the stack through the DescribeStacks operation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.cloudformation.createStack({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackName` | `string` | Yes | The name that's associated with the stack. The name must be unique in the Region in which you are creating the stack. |
+| `TemplateBody` | `string` | No | Structure that contains the template body with a minimum length of 1 byte and a maximum length of 51,200 bytes. |
+| `TemplateURL` | `string` | No | The URL of a file that contains the template body. The URL must point to a template (max size: 1 MB) that's located in an Amazon S3 bucket or a System… |
+| `Parameters` | `object[]` | No | A list of Parameter structures that specify input parameters for the stack. For more information, see the Parameter data type. |
+| `DisableRollback` | `boolean` | No | Set to true to disable rollback of the stack if stack creation failed. You can specify either DisableRollback or OnFailure, but not both. |
+| `RollbackConfiguration` | `object` | No | The rollback triggers for CloudFormation to monitor during stack creation and updating operations, and for the specified monitoring period afterwards. |
+| `TimeoutInMinutes` | `number` | No | The amount of time that can pass before the stack status becomes CREATE_FAILED; if DisableRollback is not set or is set to false, the stack will be ro… |
+| `NotificationARNs` | `string[]` | No | The Amazon SNS topic ARNs to publish stack related events. You can find your Amazon SNS topic ARNs using the Amazon SNS console or your Command Line I… |
+| `Capabilities` | `string[]` | No | In some cases, you must explicitly acknowledge that your stack template contains certain capabilities in order for CloudFormation to create the stack.… |
+| `ResourceTypes` | `string[]` | No | Specifies which resource types you can work with, such as AWS::EC2::Instance or Custom::MyCustomInstance. |
+| `RoleARN` | `string` | No | The Amazon Resource Name (ARN) of an IAM role that CloudFormation assumes to create the stack. |
+| `OnFailure` | `string` | No | Determines what action will be taken if stack creation fails. This must be one of: DO_NOTHING, ROLLBACK, or DELETE. One of: DO_NOTHING, ROLLBACK, DELETE. |
+| `StackPolicyBody` | `string` | No | Structure that contains the stack policy body. For more information, see Prevent updates to stack resources in the CloudFormation User Guide . |
+| `StackPolicyURL` | `string` | No | Location of a file that contains the stack policy. The URL must point to a policy (maximum size: 16 KB) located in an S3 bucket in the same Region as… |
+| `Tags` | `object[]` | No | Key-value pairs to associate with this stack. CloudFormation also propagates these tags to the resources created in the stack. |
+| `ClientRequestToken` | `string` | No | A unique identifier for this CreateStack request. Specify this token if you plan to retry requests so that CloudFormation knows that you're not attemp… |
+| `EnableTerminationProtection` | `boolean` | No | Whether to enable termination protection on the specified stack. |
+| `RetainExceptOnCreate` | `boolean` | No | When set to true, newly created resources are deleted when the operation rolls back. |
+| `DeploymentConfig` | `object` | No | The deployment configuration for this stack operation, including the deployment mode. |
+| `DisableValidation` | `boolean` | No | Set to true to disable pre-deployment validations in changeset or stack operations. Default: false |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Parameters full type">
+
+```text
+{
+  ParameterKey?: string,
+  ParameterValue?: string,
+  UsePreviousValue?: boolean,
+  ResolvedValue?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="RollbackConfiguration full type">
+
+```text
+{
+  RollbackTriggers?: {
+    Arn: string,
+    Type: string
+  }[],
+  MonitoringTimeInMinutes?: number
+}
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="DeploymentConfig full type">
+
+```text
+{
+  Mode?: string,
+  DisableRollback?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackId` | `string \| null` | No | Unique identifier of the stack. |
+| `OperationId` | `string \| null` | No | A unique identifier for this stack operation that can be used to track the operation's progress and events. |
+
+
+
+---
+
+## createStackInstances
+
+`cloudformation.createStackInstances`
+
+Creates stack instances for the specified accounts, within the specified Amazon Web Services Regions. A stack instance refers to a stack in a specific account and Region.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.cloudformation.createStackInstances({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackSetName` | `string` | Yes | The name or unique ID of the StackSet that you want to create stack instances from. |
+| `Accounts` | `string[]` | No | [Self-managed permissions] The account IDs of one or more Amazon Web Services accounts that you want to create stack instances in the specified Region… |
+| `DeploymentTargets` | `object` | No | [Service-managed permissions] The Organizations accounts in which to create stack instances in the specified Amazon Web Services Regions. |
+| `Regions` | `string[]` | Yes | The names of one or more Amazon Web Services Regions where you want to create stack instances using the specified Amazon Web Services accounts. |
+| `ParameterOverrides` | `object[]` | No | A list of StackSet parameters whose values you want to override in the selected stack instances. |
+| `OperationPreferences` | `object` | No | Preferences for how CloudFormation performs this StackSet operation. |
+| `OperationId` | `string` | No | The unique identifier for this StackSet operation. The operation ID also functions as an idempotency token, to ensure that CloudFormation performs the… |
+| `CallAs` | `string` | No | [Service-managed permissions] Specifies whether you are acting as an account administrator in the organization's management account or as a delegated… One of: SELF, DELEGATED_ADMIN. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="DeploymentTargets full type">
+
+```text
+{
+  Accounts?: string[],
+  AccountsUrl?: string,
+  OrganizationalUnitIds?: string[],
+  AccountFilterType?: string
+}
+```
+</Accordion>
+
+<Accordion title="ParameterOverrides full type">
+
+```text
+{
+  ParameterKey?: string,
+  ParameterValue?: string,
+  UsePreviousValue?: boolean,
+  ResolvedValue?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="OperationPreferences full type">
+
+```text
+{
+  RegionConcurrencyType?: string,
+  RegionOrder?: string[],
+  FailureToleranceCount?: number,
+  FailureTolerancePercentage?: number,
+  MaxConcurrentCount?: number,
+  MaxConcurrentPercentage?: number,
+  ConcurrencyMode?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OperationId` | `string \| null` | No | The unique identifier for this StackSet operation. |
+
+
+
+---
+
+## createStackRefactor
+
+`cloudformation.createStackRefactor`
+
+Creates a refactor across multiple stacks, with the list of stacks and resources that are affected.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudformation.createStackRefactor({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Description` | `string` | No | A description to help you identify the stack refactor. |
+| `EnableStackCreation` | `boolean` | No | Determines if a new stack is created with the refactor. |
+| `ResourceMappings` | `object[]` | No | The mappings for the stack resource Source and stack resource Destination. |
+| `StackDefinitions` | `object[]` | Yes | The stacks being refactored. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="ResourceMappings full type">
+
+```text
+{
+  Source: {
+    StackName: string,
+    LogicalResourceId: string
+  },
+  Destination: {
+    StackName: string,
+    LogicalResourceId: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="StackDefinitions full type">
+
+```text
+{
+  StackName?: string,
+  TemplateBody?: string,
+  TemplateURL?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackRefactorId` | `string \| null` | No | The ID associated with the stack refactor created from the CreateStackRefactor action. |
+
+
+
+---
+
+## createStackSet
+
+`cloudformation.createStackSet`
+
+Creates a StackSet.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.cloudformation.createStackSet({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackSetName` | `string` | Yes | The name to associate with the StackSet. The name must be unique in the Region where you create your StackSet. |
+| `Description` | `string` | No | A description of the StackSet. You can use the description to identify the StackSet's purpose or other important information. |
+| `TemplateBody` | `string` | No | The structure that contains the template body, with a minimum length of 1 byte and a maximum length of 51,200 bytes. |
+| `TemplateURL` | `string` | No | The URL of a file that contains the template body. The URL must point to a template (maximum size: 1 MB) that's located in an Amazon S3 bucket or a Sy… |
+| `StackId` | `string` | No | The stack ID you are importing into a new StackSet. Specify the Amazon Resource Name (ARN) of the stack. |
+| `Parameters` | `object[]` | No | The input parameters for the StackSet template. |
+| `Capabilities` | `string[]` | No | In some cases, you must explicitly acknowledge that your StackSet template contains certain capabilities in order for CloudFormation to create the Sta… |
+| `Tags` | `object[]` | No | The key-value pairs to associate with this StackSet and the stacks created from it. |
+| `AdministrationRoleARN` | `string` | No | The Amazon Resource Name (ARN) of the IAM role to use to create this StackSet. |
+| `ExecutionRoleName` | `string` | No | The name of the IAM execution role that CloudFormation uses for StackSet operations in your target accounts. |
+| `PermissionModel` | `string` | No | Describes how the IAM roles required for StackSet operations are created. By default, SELF-MANAGED is specified. One of: SERVICE_MANAGED, SELF_MANAGED. |
+| `AutoDeployment` | `object` | No | Describes whether StackSets automatically deploys to Organizations accounts that are added to the target organization or organizational unit (OU). |
+| `CallAs` | `string` | No | Specifies whether you are acting as an account administrator in the organization's management account or as a delegated administrator in a member acco… One of: SELF, DELEGATED_ADMIN. |
+| `ClientRequestToken` | `string` | No | A unique identifier for this CreateStackSet request. Specify this token if you plan to retry requests so that CloudFormation knows that you're not att… |
+| `ManagedExecution` | `object` | No | Describes whether CloudFormation performs non-conflicting operations concurrently and queues conflicting operations. |
+| `ExecutionRoleTemplateBody` | `string` | No | The body of the template that creates a custom execution role in target accounts. |
+| `ExecutionRoleTemplateUrl` | `string` | No | The URL of an Amazon S3 object that contains the template that creates a custom execution role in target accounts. |
+| `StackSetOutputBucket` | `string` | No | The name of the Amazon S3 bucket that stores the execution role stack template body. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Parameters full type">
+
+```text
+{
+  ParameterKey?: string,
+  ParameterValue?: string,
+  UsePreviousValue?: boolean,
+  ResolvedValue?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="AutoDeployment full type">
+
+```text
+{
+  Enabled?: boolean,
+  RetainStacksOnAccountRemoval?: boolean,
+  DependsOn?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="ManagedExecution full type">
+
+```text
+{
+  Active?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackSetId` | `string \| null` | No | The ID of the StackSet that you're creating. |
+
+
+
+---
+
+## deactivateOrganizationsAccess
+
+`cloudformation.deactivateOrganizationsAccess`
+
+Deactivates trusted access with Organizations. If trusted access is deactivated, the management account does not have permissions to create and manage service-managed StackSets for your organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudformation.deactivateOrganizationsAccess({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deactivateType
+
+`cloudformation.deactivateType`
+
+Deactivates a public third-party extension, such as a resource or module, or a CloudFormation Hook when you no longer use it. Deactivating an extension deletes the configuration details that are associated with it.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudformation.deactivateType({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TypeName` | `string` | No | The type name of the extension in this account and Region. If you specified a type name alias when enabling the extension, use the type name alias. |
+| `Type` | `string` | No | The extension type. Conditional: You must specify either Arn, or TypeName and Type. One of: RESOURCE, MODULE, HOOK. |
+| `Arn` | `string` | No | The Amazon Resource Name (ARN) for the extension in this account and Region. Conditional: You must specify either Arn, or TypeName and Type. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteChangeSet
+
+`cloudformation.deleteChangeSet`
+
+Deletes the specified change set. Deleting change sets ensures that no one executes the wrong change set. If the call successfully completes, CloudFormation successfully deleted the change set.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.cloudformation.deleteChangeSet({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ChangeSetName` | `string` | Yes | The name or Amazon Resource Name (ARN) of the change set that you want to delete. |
+| `StackName` | `string` | No | If you specified the name of a change set to delete, specify the stack name or Amazon Resource Name (ARN) that's associated with it. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteGeneratedTemplate
+
+`cloudformation.deleteGeneratedTemplate`
+
+Deleted a generated template.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.cloudformation.deleteGeneratedTemplate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GeneratedTemplateName` | `string` | Yes | The name or Amazon Resource Name (ARN) of a generated template. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteStack
+
+`cloudformation.deleteStack`
+
+Deletes a specified stack. Once the call completes successfully, stack deletion starts. Deleted stacks don't show up in the DescribeStacks operation if the deletion has been completed successfully.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.cloudformation.deleteStack({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackName` | `string` | Yes | The name or the unique stack ID that's associated with the stack. |
+| `RetainResources` | `string[]` | No | For stacks in the DELETE_FAILED state, a list of resource logical IDs that are associated with the resources you want to retain. |
+| `RoleARN` | `string` | No | The Amazon Resource Name (ARN) of an IAM role that CloudFormation assumes to delete the stack. |
+| `ClientRequestToken` | `string` | No | A unique identifier for this DeleteStack request. Specify this token if you plan to retry requests so that CloudFormation knows that you're not attemp… |
+| `DeletionMode` | `string` | No | Specifies the deletion mode for the stack. Possible values are: STANDARD - Use the standard behavior. One of: STANDARD, FORCE_DELETE_STACK. |
+| `DeploymentConfig` | `object` | No | The deployment configuration for this stack operation, including the deployment mode. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="DeploymentConfig full type">
+
+```text
+{
+  Mode?: string,
+  DisableRollback?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteStackInstances
+
+`cloudformation.deleteStackInstances`
+
+Deletes stack instances for the specified accounts, in the specified Amazon Web Services Regions. The maximum number of organizational unit (OUs) supported by a DeleteStackInstances operation is 50.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.cloudformation.deleteStackInstances({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackSetName` | `string` | Yes | The name or unique ID of the StackSet that you want to delete stack instances for. |
+| `Accounts` | `string[]` | No | [Self-managed permissions] The account IDs of the Amazon Web Services accounts that you want to delete stack instances for. |
+| `DeploymentTargets` | `object` | No | [Service-managed permissions] The Organizations accounts from which to delete stack instances. |
+| `Regions` | `string[]` | Yes | The Amazon Web Services Regions where you want to delete StackSet instances. |
+| `OperationPreferences` | `object` | No | Preferences for how CloudFormation performs this StackSet operation. |
+| `RetainStacks` | `boolean` | Yes | Removes the stack instances from the specified StackSet, but doesn't delete the stacks. |
+| `OperationId` | `string` | No | The unique identifier for this StackSet operation. If you don't specify an operation ID, the SDK generates one automatically. |
+| `CallAs` | `string` | No | [Service-managed permissions] Specifies whether you are acting as an account administrator in the organization's management account or as a delegated… One of: SELF, DELEGATED_ADMIN. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="DeploymentTargets full type">
+
+```text
+{
+  Accounts?: string[],
+  AccountsUrl?: string,
+  OrganizationalUnitIds?: string[],
+  AccountFilterType?: string
+}
+```
+</Accordion>
+
+<Accordion title="OperationPreferences full type">
+
+```text
+{
+  RegionConcurrencyType?: string,
+  RegionOrder?: string[],
+  FailureToleranceCount?: number,
+  FailureTolerancePercentage?: number,
+  MaxConcurrentCount?: number,
+  MaxConcurrentPercentage?: number,
+  ConcurrencyMode?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OperationId` | `string \| null` | No | The unique identifier for this StackSet operation. |
+
+
+
+---
+
+## deleteStackSet
+
+`cloudformation.deleteStackSet`
+
+Deletes a StackSet. Before you can delete a StackSet, all its member stack instances must be deleted. For more information about how to complete this, see DeleteStackInstances .
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.cloudformation.deleteStackSet({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackSetName` | `string` | Yes | The name or unique ID of the StackSet that you're deleting. You can obtain this value by running ListStackSets . |
+| `CallAs` | `string` | No | [Service-managed permissions] Specifies whether you are acting as an account administrator in the organization's management account or as a delegated… One of: SELF, DELEGATED_ADMIN. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deregisterType
+
+`cloudformation.deregisterType`
+
+Marks an extension or extension version as DEPRECATED in the CloudFormation registry, removing it from active use. Deprecated extensions or extension versions cannot be used in CloudFormation operations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.cloudformation.deregisterType({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Arn` | `string` | No | The Amazon Resource Name (ARN) of the extension. Conditional: You must specify either TypeName and Type, or Arn. |
+| `Type` | `string` | No | The kind of extension. Conditional: You must specify either TypeName and Type, or Arn. One of: RESOURCE, MODULE, HOOK. |
+| `TypeName` | `string` | No | The name of the extension. Conditional: You must specify either TypeName and Type, or Arn. |
+| `VersionId` | `string` | No | The ID of a specific version of the extension. The version ID is the value at the end of the Amazon Resource Name (ARN) assigned to the extension vers… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## describeAccountLimits
+
+`cloudformation.describeAccountLimits`
+
+Retrieves your account's CloudFormation limits, such as the maximum number of stacks that you can create in your account. For more information about account limits, see Understand CloudFormation quotas in the CloudFormation User Guide .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.describeAccountLimits({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AccountLimits` | `object[] \| null` | No | An account limit structure that contain a list of CloudFormation account limits and their values. |
+| `NextToken` | `string \| null` | No | If the output exceeds 1 MB in size, a string that identifies the next page of limits. If no additional page exists, this value is null. |
+
+<AccordionGroup>
+<Accordion title="AccountLimits full type">
+
+```text
+(
+  {
+    Name?: string | null,
+    Value?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeChangeSet
+
+`cloudformation.describeChangeSet`
+
+Returns the inputs for the change set and a list of changes that CloudFormation will make if you execute the change set. For more information, see Update CloudFormation stacks using change sets in the CloudFormation User Guide .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.describeChangeSet({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ChangeSetName` | `string` | Yes | The name or Amazon Resource Name (ARN) of the change set that you want to describe. |
+| `StackName` | `string` | No | If you specified the name of a change set, specify the stack name or ID (ARN) of the change set you want to describe. |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `IncludePropertyValues` | `boolean` | No | If true, the returned changes include detailed changes in the property values. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ChangeSetName` | `string \| null` | No | The name of the change set. |
+| `ChangeSetId` | `string \| null` | No | The Amazon Resource Name (ARN) of the change set. |
+| `StackId` | `string \| null` | No | The Amazon Resource Name (ARN) of the stack that's associated with the change set. |
+| `StackName` | `string \| null` | No | The name of the stack that's associated with the change set. |
+| `Description` | `string \| null` | No | Information about the change set. |
+| `Parameters` | `object[] \| null` | No | A list of Parameter structures that describes the input parameters and their values used to create the change set. |
+| `CreationTime` | `string \| null` | No | The start time when the change set was created, in UTC. ISO 8601 date-time. |
+| `ExecutionStatus` | `string \| null` | No | If the change set execution status is AVAILABLE, you can execute the change set. If you can't execute the change set, the status indicates why. One of: UNAVAILABLE, AVAILABLE, EXECUTE_IN_PROGRESS, EXECUTE_COMPLETE, EXECUTE_FAILED, OBSOLETE. |
+| `Status` | `string \| null` | No | The current status of the change set, such as CREATE_PENDING, CREATE_COMPLETE, or FAILED. One of: CREATE_PENDING, CREATE_IN_PROGRESS, CREATE_COMPLETE, DELETE_PENDING, DELETE_IN_PROGRESS, DELETE_COMPLETE, DELETE_FAILED, FAILED. |
+| `StatusReason` | `string \| null` | No | A description of the change set's status. For example, if your attempt to create a change set failed, CloudFormation shows the error message. |
+| `StackDriftStatus` | `string \| null` | No | The drift status of the stack when the change set was created. Valid values: DRIFTED – The stack has drifted from its last deployment. One of: DRIFTED, IN_SYNC, UNKNOWN, NOT_CHECKED. |
+| `NotificationARNs` | `(string \| null)[] \| null` | No | The ARNs of the Amazon SNS topics that will be associated with the stack if you execute the change set. |
+| `RollbackConfiguration` | `object \| null` | No | The rollback triggers for CloudFormation to monitor during stack creation and updating operations, and for the specified monitoring period afterwards. |
+| `Capabilities` | `(string \| null)[] \| null` | No | If you execute the change set, the list of capabilities that were explicitly acknowledged when the change set was created. |
+| `Tags` | `object[] \| null` | No | If you execute the change set, the tags that will be associated with the stack. |
+| `Changes` | `object[] \| null` | No | A list of Change structures that describes the resources CloudFormation changes if you execute the change set. |
+| `NextToken` | `string \| null` | No | If the output exceeds 1 MB, a string that identifies the next page of changes. If there is no additional page, this value is null. |
+| `IncludeNestedStacks` | `boolean \| null` | No | Verifies if IncludeNestedStacks is set to True. |
+| `ParentChangeSetId` | `string \| null` | No | Specifies the change set ID of the parent change set in the current nested change set hierarchy. |
+| `RootChangeSetId` | `string \| null` | No | Specifies the change set ID of the root change set in the current nested change set hierarchy. |
+| `OnStackFailure` | `string \| null` | No | Determines what action will be taken if stack creation fails. When this parameter is specified, the DisableRollback parameter to the ExecuteChangeSet… One of: DO_NOTHING, ROLLBACK, DELETE. |
+| `ImportExistingResources` | `boolean \| null` | No | Indicates if the change set imports resources that already exist. This parameter can only import resources that have custom names in templates. |
+| `DeploymentMode` | `string \| null` | No | The deployment mode specified when the change set was created. Valid value is REVERT_DRIFT. Only present for drift-aware change sets. One of: REVERT_DRIFT. |
+| `DeploymentConfig` | `object \| null` | No | The deployment configuration specified when the change set was created. |
+
+<AccordionGroup>
+<Accordion title="Parameters full type">
+
+```text
+(
+  {
+    ParameterKey?: string | null,
+    ParameterValue?: string | null,
+    UsePreviousValue?: boolean | null,
+    ResolvedValue?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="RollbackConfiguration full type">
+
+```text
+{
+  RollbackTriggers?: (
+    {
+      Arn?: string | null,
+      Type?: string | null
+    } | null
+  )[] | null,
+  MonitoringTimeInMinutes?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+(
+  {
+    Key?: string | null,
+    Value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="Changes full type">
+
+```text
+(
+  {
+    Type?: string | null,
+    HookInvocationCount?: number | null,
+    ResourceChange?: {
+      PolicyAction?: string | null,
+      Action?: string | null,
+      LogicalResourceId?: string | null,
+      PhysicalResourceId?: string | null,
+      ResourceType?: string | null,
+      Replacement?: string | null,
+      Scope?: (string | null)[] | null,
+      ResourceDriftStatus?: string | null,
+      ResourceDriftIgnoredAttributes?: (
+        {
+          Path?: string | null,
+          Reason?: string | null
+        } | null
+      )[] | null,
+      Details?: (
+        {
+          Target?: {
+            Attribute?: string | null,
+            Name?: string | null,
+            RequiresRecreation?: string | null,
+            Path?: string | null,
+            BeforeValue?: string | null,
+            AfterValue?: string | null,
+            BeforeValueFrom?: string | null,
+            AfterValueFrom?: string | null,
+            Drift?: {
+              PreviousValue?: string | null,
+              ActualValue?: string | null,
+              DriftDetectionTimestamp?: string | null
+            } | null,
+            AttributeChangeType?: string | null
+          } | null,
+          Evaluation?: string | null,
+          ChangeSource?: string | null,
+          CausingEntity?: string | null
+        } | null
+      )[] | null,
+      ChangeSetId?: string | null,
+      ModuleInfo?: {
+        TypeHierarchy?: string | null,
+        LogicalIdHierarchy?: string | null
+      } | null,
+      BeforeContext?: string | null,
+      AfterContext?: string | null,
+      PreviousDeploymentContext?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="DeploymentConfig full type">
+
+```text
+{
+  Mode?: string | null,
+  DisableRollback?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeChangeSetHooks
+
+`cloudformation.describeChangeSetHooks`
+
+Returns Hook-related information for the change set and a list of changes that CloudFormation makes when you run the change set.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.describeChangeSetHooks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ChangeSetName` | `string` | Yes | The name or Amazon Resource Name (ARN) of the change set that you want to describe. |
+| `StackName` | `string` | No | If you specified the name of a change set, specify the stack name or stack ID (ARN) of the change set you want to describe. |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `LogicalResourceId` | `string` | No | If specified, lists only the Hooks related to the specified LogicalResourceId. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ChangeSetId` | `string \| null` | No | The change set identifier (stack ID). |
+| `ChangeSetName` | `string \| null` | No | The change set name. |
+| `Hooks` | `object[] \| null` | No | List of Hook objects. |
+| `Status` | `string \| null` | No | Provides the status of the change set Hook. One of: PLANNING, PLANNED, UNAVAILABLE. |
+| `NextToken` | `string \| null` | No | Pagination token, null or empty if no more results. |
+| `StackId` | `string \| null` | No | The stack identifier (stack ID). |
+| `StackName` | `string \| null` | No | The stack name. |
+
+<AccordionGroup>
+<Accordion title="Hooks full type">
+
+```text
+(
+  {
+    InvocationPoint?: string | null,
+    FailureMode?: string | null,
+    TypeName?: string | null,
+    TypeVersionId?: string | null,
+    TypeConfigurationVersionId?: string | null,
+    TargetDetails?: {
+      TargetType?: string | null,
+      ResourceTargetDetails?: {
+        LogicalResourceId?: string | null,
+        ResourceType?: string | null,
+        ResourceAction?: string | null
+      } | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeEvents
+
+`cloudformation.describeEvents`
+
+Returns CloudFormation events based on flexible query criteria. Groups events by operation ID, enabling you to focus on individual stack operations during deployment.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.describeEvents({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackName` | `string` | No | The name or unique stack ID for which you want to retrieve events. |
+| `ChangeSetName` | `string` | No | The name or Amazon Resource Name (ARN) of the change set for which you want to retrieve events. |
+| `OperationId` | `string` | No | The unique identifier of the operation for which you want to retrieve events. |
+| `Filters` | `object` | No | Filters to apply when retrieving events. |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  FailedEvents?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OperationEvents` | `object[] \| null` | No | A list of operation events that match the specified criteria. |
+| `NextToken` | `string \| null` | No | If the request doesn't return all the remaining results, NextToken is set to a token. |
+
+<AccordionGroup>
+<Accordion title="OperationEvents full type">
+
+```text
+(
+  {
+    EventId?: string | null,
+    StackId?: string | null,
+    OperationId?: string | null,
+    OperationType?: string | null,
+    OperationStatus?: string | null,
+    EventType?: string | null,
+    LogicalResourceId?: string | null,
+    PhysicalResourceId?: string | null,
+    ResourceType?: string | null,
+    Timestamp?: string | null,
+    StartTime?: string | null,
+    EndTime?: string | null,
+    ResourceStatus?: string | null,
+    ResourceStatusReason?: string | null,
+    ResourceProperties?: string | null,
+    ClientRequestToken?: string | null,
+    HookType?: string | null,
+    HookStatus?: string | null,
+    HookStatusReason?: string | null,
+    HookInvocationPoint?: string | null,
+    HookFailureMode?: string | null,
+    DetailedStatus?: string | null,
+    ValidationFailureMode?: string | null,
+    ValidationName?: string | null,
+    ValidationStatus?: string | null,
+    ValidationStatusReason?: string | null,
+    ValidationPath?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeGeneratedTemplate
+
+`cloudformation.describeGeneratedTemplate`
+
+Describes a generated template. The output includes details about the progress of the creation of a generated template started by a CreateGeneratedTemplate API action or the update of a generated template started with an UpdateGeneratedTemplate API action.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.describeGeneratedTemplate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GeneratedTemplateName` | `string` | Yes | The name or Amazon Resource Name (ARN) of a generated template. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GeneratedTemplateId` | `string \| null` | No | The Amazon Resource Name (ARN) of the generated template. The format is arn:$&#123;Partition&#125;:cloudformation:$&#123;Region&#125;:$&#123;Account&#125;:generatedtemplate/$&#123;Id&#125;. |
+| `GeneratedTemplateName` | `string \| null` | No | The name of the generated template. |
+| `Resources` | `object[] \| null` | No | A list of objects describing the details of the resources in the template generation. |
+| `Status` | `string \| null` | No | The status of the template generation. Supported values are: CreatePending - the creation of the template is pending. One of: CREATE_PENDING, UPDATE_PENDING, DELETE_PENDING, CREATE_IN_PROGRESS, UPDATE_IN_PROGRESS, DELETE_IN_PROGRESS, FAILED, COMPLETE. |
+| `StatusReason` | `string \| null` | No | The reason for the current template generation status. This will provide more details if a failure happened. |
+| `CreationTime` | `string \| null` | No | The time the generated template was created. ISO 8601 date-time. |
+| `LastUpdatedTime` | `string \| null` | No | The time the generated template was last updated. ISO 8601 date-time. |
+| `Progress` | `object \| null` | No | An object describing the progress of the template generation. |
+| `StackId` | `string \| null` | No | The stack ARN of the base stack if a base stack was provided when generating the template. |
+| `TemplateConfiguration` | `object \| null` | No | The configuration details of the generated template, including the DeletionPolicy and UpdateReplacePolicy. |
+| `TotalWarnings` | `number \| null` | No | The number of warnings generated for this template. The warnings are found in the details of each of the resources in the template. |
+
+<AccordionGroup>
+<Accordion title="Resources full type">
+
+```text
+(
+  {
+    ResourceType?: string | null,
+    LogicalResourceId?: string | null,
+    ResourceIdentifier?: Record<string, string | null> | null,
+    ResourceStatus?: string | null,
+    ResourceStatusReason?: string | null,
+    Warnings?: (
+      {
+        Type?: string | null,
+        Properties?: (
+          {
+            PropertyPath?: string | null,
+            Required?: boolean | null,
+            Description?: string | null
+          } | null
+        )[] | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="Progress full type">
+
+```text
+{
+  ResourcesSucceeded?: number | null,
+  ResourcesFailed?: number | null,
+  ResourcesProcessing?: number | null,
+  ResourcesPending?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="TemplateConfiguration full type">
+
+```text
+{
+  DeletionPolicy?: string | null,
+  UpdateReplacePolicy?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeOrganizationsAccess
+
+`cloudformation.describeOrganizationsAccess`
+
+Retrieves information about the account's OrganizationAccess status. This API can be called either by the management account or the delegated administrator by using the CallAs parameter. This API can also be called without the CallAs parameter by the management account.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.describeOrganizationsAccess({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CallAs` | `string` | No | [Service-managed permissions] Specifies whether you are acting as an account administrator in the organization's management account or as a delegated… One of: SELF, DELEGATED_ADMIN. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `string \| null` | No | Presents the status of the OrganizationAccess. One of: ENABLED, DISABLED, DISABLED_PERMANENTLY. |
+
+
+
+---
+
+## describePublisher
+
+`cloudformation.describePublisher`
+
+Returns information about a CloudFormation extension publisher. If you don't supply a PublisherId, and you have registered as an extension publisher, DescribePublisher returns information about your own publisher account.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.describePublisher({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PublisherId` | `string` | No | The ID of the extension publisher. If you don't supply a PublisherId, and you have registered as an extension publisher, DescribePublisher returns inf… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PublisherId` | `string \| null` | No | The ID of the extension publisher. |
+| `PublisherStatus` | `string \| null` | No | Whether the publisher is verified. Currently, all registered publishers are verified. One of: VERIFIED, UNVERIFIED. |
+| `IdentityProvider` | `string \| null` | No | The type of account used as the identity provider when registering this publisher with CloudFormation. One of: AWS_Marketplace, GitHub, Bitbucket. |
+| `PublisherProfile` | `string \| null` | No | The URL to the publisher's profile with the identity provider. |
+
+
+
+---
+
+## describeResourceScan
+
+`cloudformation.describeResourceScan`
+
+Describes details of a resource scan.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.describeResourceScan({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceScanId` | `string` | Yes | The Amazon Resource Name (ARN) of the resource scan. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceScanId` | `string \| null` | No | The Amazon Resource Name (ARN) of the resource scan. The format is arn:$&#123;Partition&#125;:cloudformation:$&#123;Region&#125;:$&#123;Account&#125;:resourceScan/$&#123;Id&#125;. |
+| `Status` | `string \| null` | No | Status of the resource scan. IN_PROGRESS The resource scan is still in progress. COMPLETE The resource scan is complete. One of: IN_PROGRESS, FAILED, COMPLETE, EXPIRED. |
+| `StatusReason` | `string \| null` | No | The reason for the resource scan status, providing more information if a failure happened. |
+| `StartTime` | `string \| null` | No | The time that the resource scan was started. ISO 8601 date-time. |
+| `EndTime` | `string \| null` | No | The time that the resource scan was finished. ISO 8601 date-time. |
+| `PercentageCompleted` | `number \| null` | No | The percentage of the resource scan that has been completed. |
+| `ResourceTypes` | `(string \| null)[] \| null` | No | The list of resource types for the specified scan. Resource types are only available for scans with a Status set to COMPLETE or FAILED . |
+| `ResourcesScanned` | `number \| null` | No | The number of resources that were listed. This is only available for scans with a Status set to COMPLETE, EXPIRED, or FAILED . |
+| `ResourcesRead` | `number \| null` | No | The number of resources that were read. This is only available for scans with a Status set to COMPLETE, EXPIRED, or FAILED. |
+| `ScanFilters` | `object[] \| null` | No | The scan filters that were used. |
+
+<AccordionGroup>
+<Accordion title="ScanFilters full type">
+
+```text
+(
+  {
+    Types?: (string | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeStackDriftDetectionStatus
+
+`cloudformation.describeStackDriftDetectionStatus`
+
+Returns information about a stack drift detection operation. A stack drift detection operation detects whether a stack's actual configuration differs, or has drifted , from its expected configuration, as defined in the stack template and any values specified as template parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.describeStackDriftDetectionStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackDriftDetectionId` | `string` | Yes | The ID of the drift detection results of this operation. CloudFormation generates new results, with a new drift detection ID, each time this operation… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackId` | `string \| null` | No | The ID of the stack. |
+| `StackDriftDetectionId` | `string \| null` | No | The ID of the drift detection results of this operation. CloudFormation generates new results, with a new drift detection ID, each time this operation… |
+| `StackDriftStatus` | `string \| null` | No | Status of the stack's actual configuration compared to its expected configuration. One of: DRIFTED, IN_SYNC, UNKNOWN, NOT_CHECKED. |
+| `DetectionStatus` | `string \| null` | No | The status of the stack drift detection operation. DETECTION_COMPLETE: The stack drift detection operation has successfully completed for all resource… One of: DETECTION_IN_PROGRESS, DETECTION_FAILED, DETECTION_COMPLETE. |
+| `DetectionStatusReason` | `string \| null` | No | The reason the stack drift detection operation has its current status. |
+| `DriftedStackResourceCount` | `number \| null` | No | Total number of stack resources that have drifted. This is NULL until the drift detection operation reaches a status of DETECTION_COMPLETE. |
+| `Timestamp` | `string \| null` | No | Time at which the stack drift detection operation was initiated. ISO 8601 date-time. |
+
+
+
+---
+
+## describeStackEvents
+
+`cloudformation.describeStackEvents`
+
+Returns all stack related events for a specified stack in reverse chronological order. For more information about a stack's event history, see Understand CloudFormation stack creation events in the CloudFormation User Guide .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.describeStackEvents({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackName` | `string` | Yes | The name or the unique stack ID that's associated with the stack, which aren't always interchangeable: Running stacks: You can specify either the stac… |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackEvents` | `object[] \| null` | No | A list of StackEvents structures. |
+| `NextToken` | `string \| null` | No | If the output exceeds 1 MB in size, a string that identifies the next page of events. If no additional page exists, this value is null. |
+
+<AccordionGroup>
+<Accordion title="StackEvents full type">
+
+```text
+(
+  {
+    StackId?: string | null,
+    EventId?: string | null,
+    StackName?: string | null,
+    OperationId?: string | null,
+    LogicalResourceId?: string | null,
+    PhysicalResourceId?: string | null,
+    ResourceType?: string | null,
+    Timestamp?: string | null,
+    ResourceStatus?: string | null,
+    ResourceStatusReason?: string | null,
+    ResourceProperties?: string | null,
+    ClientRequestToken?: string | null,
+    HookType?: string | null,
+    HookStatus?: string | null,
+    HookStatusReason?: string | null,
+    HookInvocationPoint?: string | null,
+    HookInvocationId?: string | null,
+    HookFailureMode?: string | null,
+    DetailedStatus?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeStackInstance
+
+`cloudformation.describeStackInstance`
+
+Returns the stack instance that's associated with the specified StackSet, Amazon Web Services account, and Amazon Web Services Region. For a list of stack instances that are associated with a specific StackSet, use ListStackInstances .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.describeStackInstance({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackSetName` | `string` | Yes | The name or the unique stack ID of the StackSet that you want to get stack instance information for. |
+| `StackInstanceAccount` | `string` | Yes | The ID of an Amazon Web Services account that's associated with this stack instance. |
+| `StackInstanceRegion` | `string` | Yes | The name of a Region that's associated with this stack instance. |
+| `CallAs` | `string` | No | [Service-managed permissions] Specifies whether you are acting as an account administrator in the organization's management account or as a delegated… One of: SELF, DELEGATED_ADMIN. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackInstance` | `object \| null` | No | The stack instance that matches the specified request parameters. |
+
+<AccordionGroup>
+<Accordion title="StackInstance full type">
+
+```text
+{
+  StackSetId?: string | null,
+  Region?: string | null,
+  Account?: string | null,
+  StackId?: string | null,
+  ParameterOverrides?: (
+    {
+      ParameterKey?: string | null,
+      ParameterValue?: string | null,
+      UsePreviousValue?: boolean | null,
+      ResolvedValue?: string | null
+    } | null
+  )[] | null,
+  Status?: string | null,
+  StackInstanceStatus?: {
+    DetailedStatus?: string | null
+  } | null,
+  StatusReason?: string | null,
+  OrganizationalUnitId?: string | null,
+  DriftStatus?: string | null,
+  LastDriftCheckTimestamp?: string | null,
+  LastOperationId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeStackRefactor
+
+`cloudformation.describeStackRefactor`
+
+Describes the stack refactor status.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.describeStackRefactor({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackRefactorId` | `string` | Yes | The ID associated with the stack refactor created from the CreateStackRefactor action. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Description` | `string \| null` | No | A description to help you identify the refactor. |
+| `StackRefactorId` | `string \| null` | No | The ID associated with the stack refactor created from the CreateStackRefactor action. |
+| `StackIds` | `(string \| null)[] \| null` | No | The unique ID for each stack. |
+| `ExecutionStatus` | `string \| null` | No | The stack refactor execution operation status that's provided after calling the ExecuteStackRefactor action. One of: UNAVAILABLE, AVAILABLE, OBSOLETE, EXECUTE_IN_PROGRESS, EXECUTE_COMPLETE, EXECUTE_FAILED, ROLLBACK_IN_PROGRESS, ROLLBACK_COMPLETE, ROLLBACK_FAILED. |
+| `ExecutionStatusReason` | `string \| null` | No | A detailed explanation for the stack refactor ExecutionStatus. |
+| `Status` | `string \| null` | No | The stack refactor operation status that's provided after calling the CreateStackRefactor action. One of: CREATE_IN_PROGRESS, CREATE_COMPLETE, CREATE_FAILED, DELETE_IN_PROGRESS, DELETE_COMPLETE, DELETE_FAILED. |
+| `StatusReason` | `string \| null` | No | A detailed explanation for the stack refactor operation Status. |
+
+
+
+---
+
+## describeStackResource
+
+`cloudformation.describeStackResource`
+
+Returns a description of the specified resource in the specified stack. For deleted stacks, DescribeStackResource returns resource information for up to 90 days after the stack has been deleted.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.describeStackResource({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackName` | `string` | Yes | The name or the unique stack ID that's associated with the stack, which aren't always interchangeable: Running stacks: You can specify either the stac… |
+| `LogicalResourceId` | `string` | Yes | The logical name of the resource as specified in the template. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackResourceDetail` | `object \| null` | No | A StackResourceDetail structure that contains the description of the specified resource in the specified stack. |
+
+<AccordionGroup>
+<Accordion title="StackResourceDetail full type">
+
+```text
+{
+  StackName?: string | null,
+  StackId?: string | null,
+  LogicalResourceId?: string | null,
+  PhysicalResourceId?: string | null,
+  ResourceType?: string | null,
+  LastUpdatedTimestamp?: string | null,
+  ResourceStatus?: string | null,
+  ResourceStatusReason?: string | null,
+  Description?: string | null,
+  Metadata?: string | null,
+  DriftInformation?: {
+    StackResourceDriftStatus?: string | null,
+    LastCheckTimestamp?: string | null
+  } | null,
+  ModuleInfo?: {
+    TypeHierarchy?: string | null,
+    LogicalIdHierarchy?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeStackResourceDrifts
+
+`cloudformation.describeStackResourceDrifts`
+
+Returns drift information for the resources that have been checked for drift in the specified stack. This includes actual and expected configuration values for resources where CloudFormation detects configuration drift.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.describeStackResourceDrifts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackName` | `string` | Yes | The name of the stack for which you want drift information. |
+| `StackResourceDriftStatusFilters` | `string[]` | No | The resource drift status values to use as filters for the resource drift results returned. |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `MaxResults` | `number` | No | The maximum number of results to be returned with a single call. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackResourceDrifts` | `object[] \| null` | No | Drift information for the resources that have been checked for drift in the specified stack. |
+| `NextToken` | `string \| null` | No | If the request doesn't return all the remaining results, NextToken is set to a token. |
+
+<AccordionGroup>
+<Accordion title="StackResourceDrifts full type">
+
+```text
+(
+  {
+    StackId?: string | null,
+    LogicalResourceId?: string | null,
+    PhysicalResourceId?: string | null,
+    PhysicalResourceIdContext?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    ResourceType?: string | null,
+    ExpectedProperties?: string | null,
+    ActualProperties?: string | null,
+    PropertyDifferences?: (
+      {
+        PropertyPath?: string | null,
+        ExpectedValue?: string | null,
+        ActualValue?: string | null,
+        DifferenceType?: string | null
+      } | null
+    )[] | null,
+    StackResourceDriftStatus?: string | null,
+    Timestamp?: string | null,
+    ModuleInfo?: {
+      TypeHierarchy?: string | null,
+      LogicalIdHierarchy?: string | null
+    } | null,
+    DriftStatusReason?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeStackResources
+
+`cloudformation.describeStackResources`
+
+Returns Amazon Web Services resource descriptions for running and deleted stacks. If StackName is specified, all the associated resources that are part of the stack are returned. If PhysicalResourceId is specified, the associated resources of the stack that the resource belongs to are returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.describeStackResources({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackName` | `string` | No | The name or the unique stack ID that is associated with the stack, which aren't always interchangeable: Running stacks: You can specify either the sta… |
+| `LogicalResourceId` | `string` | No | The logical name of the resource as specified in the template. |
+| `PhysicalResourceId` | `string` | No | The name or unique identifier that corresponds to a physical instance ID of a resource supported by CloudFormation. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackResources` | `object[] \| null` | No | A list of StackResource structures. |
+
+<AccordionGroup>
+<Accordion title="StackResources full type">
+
+```text
+(
+  {
+    StackName?: string | null,
+    StackId?: string | null,
+    LogicalResourceId?: string | null,
+    PhysicalResourceId?: string | null,
+    ResourceType?: string | null,
+    Timestamp?: string | null,
+    ResourceStatus?: string | null,
+    ResourceStatusReason?: string | null,
+    Description?: string | null,
+    DriftInformation?: {
+      StackResourceDriftStatus?: string | null,
+      LastCheckTimestamp?: string | null
+    } | null,
+    ModuleInfo?: {
+      TypeHierarchy?: string | null,
+      LogicalIdHierarchy?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeStacks
+
+`cloudformation.describeStacks`
+
+Returns the description for the specified stack; if no stack name was specified, then it returns the description for all the stacks created. For more information about a stack's event history, see Understand CloudFormation stack creation events in the CloudFormation User Guide .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.describeStacks({ StackName: 'my-stack' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackName` | `string` | No | If you don't pass a parameter to StackName, the API returns a response that describes all resources in the account, which can impact performance. |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Stacks` | `object[] \| null` | No | A list of stack structures. |
+| `NextToken` | `string \| null` | No | If the output exceeds 1 MB in size, a string that identifies the next page of stacks. If no additional page exists, this value is null. |
+
+<AccordionGroup>
+<Accordion title="Stacks full type">
+
+```text
+(
+  {
+    StackId?: string | null,
+    StackName?: string | null,
+    ChangeSetId?: string | null,
+    Description?: string | null,
+    Parameters?: (
+      {
+        ParameterKey?: string | null,
+        ParameterValue?: string | null,
+        UsePreviousValue?: boolean | null,
+        ResolvedValue?: string | null
+      } | null
+    )[] | null,
+    CreationTime?: string | null,
+    DeletionTime?: string | null,
+    LastUpdatedTime?: string | null,
+    RollbackConfiguration?: {
+      RollbackTriggers?: (
+        {
+          Arn?: string | null,
+          Type?: string | null
+        } | null
+      )[] | null,
+      MonitoringTimeInMinutes?: number | null
+    } | null,
+    StackStatus?: string | null,
+    StackStatusReason?: string | null,
+    DisableRollback?: boolean | null,
+    DeploymentConfig?: {
+      Mode?: string | null,
+      DisableRollback?: boolean | null
+    } | null,
+    NotificationARNs?: (string | null)[] | null,
+    TimeoutInMinutes?: number | null,
+    Capabilities?: (string | null)[] | null,
+    Outputs?: (
+      {
+        OutputKey?: string | null,
+        OutputValue?: string | null,
+        Description?: string | null,
+        ExportName?: string | null
+      } | null
+    )[] | null,
+    RoleARN?: string | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    EnableTerminationProtection?: boolean | null,
+    ParentId?: string | null,
+    RootId?: string | null,
+    DriftInformation?: {
+      StackDriftStatus?: string | null,
+      LastCheckTimestamp?: string | null
+    } | null,
+    RetainExceptOnCreate?: boolean | null,
+    DeletionMode?: string | null,
+    DetailedStatus?: string | null,
+    LastOperations?: (
+      {
+        OperationType?: string | null,
+        OperationId?: string | null
+      } | null
+    )[] | null,
+    AliasName?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeStackSet
+
+`cloudformation.describeStackSet`
+
+Returns the description of the specified StackSet. This API provides strongly consistent reads meaning it will always return the most up-to-date data.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.describeStackSet({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackSetName` | `string` | Yes | The name or unique ID of the StackSet whose description you want. |
+| `CallAs` | `string` | No | [Service-managed permissions] Specifies whether you are acting as an account administrator in the organization's management account or as a delegated… One of: SELF, DELEGATED_ADMIN. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackSet` | `object \| null` | No | The specified StackSet. |
+
+<AccordionGroup>
+<Accordion title="StackSet full type">
+
+```text
+{
+  StackSetName?: string | null,
+  StackSetId?: string | null,
+  Description?: string | null,
+  Status?: string | null,
+  TemplateBody?: string | null,
+  Parameters?: (
+    {
+      ParameterKey?: string | null,
+      ParameterValue?: string | null,
+      UsePreviousValue?: boolean | null,
+      ResolvedValue?: string | null
+    } | null
+  )[] | null,
+  Capabilities?: (string | null)[] | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  StackSetARN?: string | null,
+  AdministrationRoleARN?: string | null,
+  ExecutionRoleName?: string | null,
+  StackSetDriftDetectionDetails?: {
+    DriftStatus?: string | null,
+    DriftDetectionStatus?: string | null,
+    LastDriftCheckTimestamp?: string | null,
+    TotalStackInstancesCount?: number | null,
+    DriftedStackInstancesCount?: number | null,
+    InSyncStackInstancesCount?: number | null,
+    InProgressStackInstancesCount?: number | null,
+    FailedStackInstancesCount?: number | null
+  } | null,
+  AutoDeployment?: {
+    Enabled?: boolean | null,
+    RetainStacksOnAccountRemoval?: boolean | null,
+    DependsOn?: (string | null)[] | null
+  } | null,
+  PermissionModel?: string | null,
+  OrganizationalUnitIds?: (string | null)[] | null,
+  ManagedExecution?: {
+    Active?: boolean | null
+  } | null,
+  Regions?: (string | null)[] | null,
+  StackSetOutputBucketPath?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeStackSetOperation
+
+`cloudformation.describeStackSetOperation`
+
+Returns the description of the specified StackSet operation. Reports role provisioning and stack instances deployment progress in StatusDetails.Stages. A breakdown for each Amazon Web Services Region is available in RegionalStatusDetails.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.describeStackSetOperation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackSetName` | `string` | Yes | The name or the unique stack ID of the StackSet for the stack operation. |
+| `OperationId` | `string` | Yes | The unique ID of the StackSet operation. |
+| `CallAs` | `string` | No | [Service-managed permissions] Specifies whether you are acting as an account administrator in the organization's management account or as a delegated… One of: SELF, DELEGATED_ADMIN. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackSetOperation` | `object \| null` | No | The specified StackSet operation. |
+
+<AccordionGroup>
+<Accordion title="StackSetOperation full type">
+
+```text
+{
+  OperationId?: string | null,
+  StackSetId?: string | null,
+  Action?: string | null,
+  Status?: string | null,
+  OperationPreferences?: {
+    RegionConcurrencyType?: string | null,
+    RegionOrder?: (string | null)[] | null,
+    FailureToleranceCount?: number | null,
+    FailureTolerancePercentage?: number | null,
+    MaxConcurrentCount?: number | null,
+    MaxConcurrentPercentage?: number | null,
+    ConcurrencyMode?: string | null
+  } | null,
+  RetainStacks?: boolean | null,
+  AdministrationRoleARN?: string | null,
+  ExecutionRoleName?: string | null,
+  CreationTimestamp?: string | null,
+  EndTimestamp?: string | null,
+  DeploymentTargets?: {
+    Accounts?: (string | null)[] | null,
+    AccountsUrl?: string | null,
+    OrganizationalUnitIds?: (string | null)[] | null,
+    AccountFilterType?: string | null
+  } | null,
+  StackSetDriftDetectionDetails?: {
+    DriftStatus?: string | null,
+    DriftDetectionStatus?: string | null,
+    LastDriftCheckTimestamp?: string | null,
+    TotalStackInstancesCount?: number | null,
+    DriftedStackInstancesCount?: number | null,
+    InSyncStackInstancesCount?: number | null,
+    InProgressStackInstancesCount?: number | null,
+    FailedStackInstancesCount?: number | null
+  } | null,
+  StatusReason?: string | null,
+  StatusDetails?: {
+    Stages?: {
+      RoleProvisioning?: {
+        Status?: string | null,
+        SucceededAccountsCount?: number | null,
+        FailedAccountsCount?: number | null,
+        CompletedAccountsCount?: number | null,
+        PendingAccountsCount?: number | null,
+        PercentageCompleted?: number | null
+      } | null,
+      StackInstancesDeployment?: {
+        Status?: string | null,
+        SucceededStackInstancesCount?: number | null,
+        FailedStackInstancesCount?: number | null,
+        CompletedStackInstancesCount?: number | null,
+        PendingStackInstancesCount?: number | null,
+        CancelledStackInstancesCount?: number | null,
+        SkippedStackInstancesCount?: number | null,
+        PercentageCompleted?: number | null
+      } | null
+    } | null,
+    TotalAccountsCount?: number | null,
+    TotalStackInstancesCount?: number | null,
+    FailedStackInstancesCount?: number | null
+  } | null,
+  RegionalStatusDetails?: Record<string, {
+    Stages?: {
+      RegionalStackInstancesDeployment?: {
+        Status?: string | null,
+        SucceededStackInstancesCount?: number | null,
+        FailedStackInstancesCount?: number | null,
+        CompletedStackInstancesCount?: number | null,
+        PendingStackInstancesCount?: number | null,
+        CancelledStackInstancesCount?: number | null,
+        SkippedStackInstancesCount?: number | null,
+        TotalStackInstancesCount?: number | null,
+        PercentageCompleted?: number | null
+      } | null
+    } | null
+  } | null> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeType
+
+`cloudformation.describeType`
+
+Returns detailed information about an extension from the CloudFormation registry in your current account and Region. If you specify a VersionId, DescribeType returns information about that specific extension version. Otherwise, it returns information about the default extension version.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.describeType({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Type` | `string` | No | The kind of extension. Conditional: You must specify either TypeName and Type, or Arn. One of: RESOURCE, MODULE, HOOK. |
+| `TypeName` | `string` | No | The name of the extension. Conditional: You must specify either TypeName and Type, or Arn. |
+| `Arn` | `string` | No | The Amazon Resource Name (ARN) of the extension. Conditional: You must specify either TypeName and Type, or Arn. |
+| `VersionId` | `string` | No | The ID of a specific version of the extension. The version ID is the value at the end of the Amazon Resource Name (ARN) assigned to the extension vers… |
+| `PublisherId` | `string` | No | The publisher ID of the extension publisher. Extensions provided by Amazon Web Services are not assigned a publisher ID. |
+| `PublicVersionNumber` | `string` | No | The version number of a public third-party extension. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Arn` | `string \| null` | No | The Amazon Resource Name (ARN) of the extension. |
+| `Type` | `string \| null` | No | The kind of extension. One of: RESOURCE, MODULE, HOOK. |
+| `TypeName` | `string \| null` | No | The name of the extension. If the extension is a public third-party type you have activated with a type name alias, CloudFormation returns the type na… |
+| `DefaultVersionId` | `string \| null` | No | The ID of the default version of the extension. The default version is used when the extension version isn't specified. |
+| `IsDefaultVersion` | `boolean \| null` | No | Whether the specified extension version is set as the default version. |
+| `TypeTestsStatus` | `string \| null` | No | The contract test status of the registered extension version. To return the extension test status of a specific extension version, you must specify Ve… One of: PASSED, FAILED, IN_PROGRESS, NOT_TESTED. |
+| `TypeTestsStatusDescription` | `string \| null` | No | The description of the test status. To return the extension test status of a specific extension version, you must specify VersionId. |
+| `Description` | `string \| null` | No | The description of the extension. |
+| `Schema` | `string \| null` | No | The schema that defines the extension. For more information, see Resource type schema in the CloudFormation Command Line Interface (CLI) User Guide an… |
+| `ProvisioningType` | `string \| null` | No | For resource type extensions, the provisioning behavior of the resource type. One of: NON_PROVISIONABLE, IMMUTABLE, FULLY_MUTABLE. |
+| `DeprecatedStatus` | `string \| null` | No | The deprecation status of the extension version. Valid values include: LIVE: The extension is activated or registered and can be used in CloudFormatio… One of: LIVE, DEPRECATED. |
+| `LoggingConfig` | `object \| null` | No | Contains logging configuration information for private extensions. This applies only to private extensions you have registered in your account. |
+| `RequiredActivatedTypes` | `object[] \| null` | No | For extensions that are modules, the public third-party extensions that must be activated in your account in order for the module itself to be activat… |
+| `ExecutionRoleArn` | `string \| null` | No | The Amazon Resource Name (ARN) of the IAM execution role used to register the extension. |
+| `Visibility` | `string \| null` | No | The scope at which the extension is visible and usable in CloudFormation operations. One of: PUBLIC, PRIVATE. |
+| `SourceUrl` | `string \| null` | No | The URL of the source code for the extension. |
+| `DocumentationUrl` | `string \| null` | No | The URL of a page providing detailed documentation for this extension. |
+| `LastUpdated` | `string \| null` | No | When the specified extension version was registered. This applies only to: Private extensions you have registered in your account. ISO 8601 date-time. |
+| `TimeCreated` | `string \| null` | No | When the specified private extension version was registered or activated in your account. ISO 8601 date-time. |
+| `ConfigurationSchema` | `string \| null` | No | A JSON string that represent the current configuration data for the extension in this account and Region. |
+| `PublisherId` | `string \| null` | No | The publisher ID of the extension publisher. This applies only to public third-party extensions. |
+| `OriginalTypeName` | `string \| null` | No | For public extensions that have been activated for this account and Region, the type name of the public extension. |
+| `OriginalTypeArn` | `string \| null` | No | For public extensions that have been activated for this account and Region, the Amazon Resource Name (ARN) of the public extension. |
+| `PublicVersionNumber` | `string \| null` | No | The version number of a public third-party extension. This applies only if you specify a public extension you have activated in your account, or speci… |
+| `LatestPublicVersion` | `string \| null` | No | The latest version of a public extension that is available for use. |
+| `IsActivated` | `boolean \| null` | No | Whether the extension is activated in the account and Region. This only applies to public third-party extensions. |
+| `AutoUpdate` | `boolean \| null` | No | Whether CloudFormation automatically updates the extension in this account and Region when a new minor version is published by the extension publisher… |
+
+<AccordionGroup>
+<Accordion title="LoggingConfig full type">
+
+```text
+{
+  LogRoleArn?: string | null,
+  LogGroupName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="RequiredActivatedTypes full type">
+
+```text
+(
+  {
+    TypeNameAlias?: string | null,
+    OriginalTypeName?: string | null,
+    PublisherId?: string | null,
+    SupportedMajorVersions?: (number | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeTypeRegistration
+
+`cloudformation.describeTypeRegistration`
+
+Returns information about an extension's registration, including its current status and type and version identifiers. When you initiate a registration request using RegisterType , you can then use DescribeTypeRegistration to monitor the progress of that registration request.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.describeTypeRegistration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RegistrationToken` | `string` | Yes | The identifier for this registration request. This registration token is generated by CloudFormation when you initiate a registration request using Re… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ProgressStatus` | `string \| null` | No | The current status of the extension registration request. One of: COMPLETE, IN_PROGRESS, FAILED. |
+| `Description` | `string \| null` | No | The description of the extension registration request. |
+| `TypeArn` | `string \| null` | No | The Amazon Resource Name (ARN) of the extension being registered. |
+| `TypeVersionArn` | `string \| null` | No | The Amazon Resource Name (ARN) of this specific version of the extension being registered. |
+
+
+
+---
+
+## detectStackDrift
+
+`cloudformation.detectStackDrift`
+
+Detects whether a stack's actual configuration differs, or has drifted , from its expected configuration, as defined in the stack template and any values specified as template parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.detectStackDrift({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackName` | `string` | Yes | The name of the stack for which you want to detect drift. |
+| `LogicalResourceIds` | `string[]` | No | The logical names of any resources you want to use as filters. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackDriftDetectionId` | `string \| null` | No | The ID of the drift detection results of this operation. CloudFormation generates new results, with a new drift detection ID, each time this operation… |
+
+
+
+---
+
+## detectStackResourceDrift
+
+`cloudformation.detectStackResourceDrift`
+
+Returns information about whether a resource's actual configuration differs, or has drifted , from its expected configuration, as defined in the stack template and any values specified as template parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.detectStackResourceDrift({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackName` | `string` | Yes | The name of the stack to which the resource belongs. |
+| `LogicalResourceId` | `string` | Yes | The logical name of the resource for which to return drift information. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackResourceDrift` | `object \| null` | No | Information about whether the resource's actual configuration has drifted from its expected template configuration, including actual and expected prop… |
+
+<AccordionGroup>
+<Accordion title="StackResourceDrift full type">
+
+```text
+{
+  StackId?: string | null,
+  LogicalResourceId?: string | null,
+  PhysicalResourceId?: string | null,
+  PhysicalResourceIdContext?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  ResourceType?: string | null,
+  ExpectedProperties?: string | null,
+  ActualProperties?: string | null,
+  PropertyDifferences?: (
+    {
+      PropertyPath?: string | null,
+      ExpectedValue?: string | null,
+      ActualValue?: string | null,
+      DifferenceType?: string | null
+    } | null
+  )[] | null,
+  StackResourceDriftStatus?: string | null,
+  Timestamp?: string | null,
+  ModuleInfo?: {
+    TypeHierarchy?: string | null,
+    LogicalIdHierarchy?: string | null
+  } | null,
+  DriftStatusReason?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## detectStackSetDrift
+
+`cloudformation.detectStackSetDrift`
+
+Detect drift on a StackSet. When CloudFormation performs drift detection on a StackSet, it performs drift detection on the stack associated with each stack instance in the StackSet. For more information, see Performing drift detection on CloudFormation StackSets.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.detectStackSetDrift({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackSetName` | `string` | Yes | The name of the StackSet on which to perform the drift detection operation. |
+| `OperationPreferences` | `object` | No | The user-specified preferences for how CloudFormation performs a StackSet operation. |
+| `OperationId` | `string` | No | The ID of the StackSet operation. |
+| `CallAs` | `string` | No | [Service-managed permissions] Specifies whether you are acting as an account administrator in the organization's management account or as a delegated… One of: SELF, DELEGATED_ADMIN. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="OperationPreferences full type">
+
+```text
+{
+  RegionConcurrencyType?: string,
+  RegionOrder?: string[],
+  FailureToleranceCount?: number,
+  FailureTolerancePercentage?: number,
+  MaxConcurrentCount?: number,
+  MaxConcurrentPercentage?: number,
+  ConcurrencyMode?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OperationId` | `string \| null` | No | The ID of the drift detection StackSet operation. You can use this operation ID with DescribeStackSetOperation to monitor the progress of the drift de… |
+
+
+
+---
+
+## estimateTemplateCost
+
+`cloudformation.estimateTemplateCost`
+
+Returns the estimated monthly cost of a template. The return value is an Amazon Web Services Simple Monthly Calculator URL with a query string that describes the resources required to run the template.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.estimateTemplateCost({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TemplateBody` | `string` | No | Structure that contains the template body with a minimum length of 1 byte and a maximum length of 51,200 bytes. |
+| `TemplateURL` | `string` | No | The URL of a file that contains the template body. The URL must point to a template that's located in an Amazon S3 bucket or a Systems Manager documen… |
+| `Parameters` | `object[]` | No | A list of Parameter structures that specify input parameters. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Parameters full type">
+
+```text
+{
+  ParameterKey?: string,
+  ParameterValue?: string,
+  UsePreviousValue?: boolean,
+  ResolvedValue?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Url` | `string \| null` | No | An Amazon Web Services Simple Monthly Calculator URL with a query string that describes the resources required to run the template. |
+
+
+
+---
+
+## executeChangeSet
+
+`cloudformation.executeChangeSet`
+
+Updates a stack using the input information that was provided when the specified change set was created. After the call successfully completes, CloudFormation starts updating the stack. Use the DescribeStacks action to view the status of the update.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.cloudformation.executeChangeSet({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ChangeSetName` | `string` | Yes | The name or Amazon Resource Name (ARN) of the change set that you want use to update the specified stack. |
+| `StackName` | `string` | No | If you specified the name of a change set, specify the stack name or Amazon Resource Name (ARN) that's associated with the change set you want to exec… |
+| `ClientRequestToken` | `string` | No | A unique identifier for this ExecuteChangeSet request. Specify this token if you plan to retry requests so that CloudFormation knows that you're not a… |
+| `DisableRollback` | `boolean` | No | Preserves the state of previously provisioned resources when an operation fails. |
+| `RetainExceptOnCreate` | `boolean` | No | When set to true, newly created resources are deleted when the operation rolls back. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## executeStackRefactor
+
+`cloudformation.executeStackRefactor`
+
+Executes the stack refactor operation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.cloudformation.executeStackRefactor({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackRefactorId` | `string` | Yes | The ID associated with the stack refactor created from the CreateStackRefactor action. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getGeneratedTemplate
+
+`cloudformation.getGeneratedTemplate`
+
+Retrieves a generated template. If the template is in an InProgress or Pending status then the template returned will be the template when the template was last in a Complete status. If the template has not yet been in a Complete status then an empty template will be returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.getGeneratedTemplate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Format` | `string` | No | The language to use to retrieve for the generated template. Supported values are: JSON YAML One of: JSON, YAML. |
+| `GeneratedTemplateName` | `string` | Yes | The name or Amazon Resource Name (ARN) of the generated template. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `string \| null` | No | The status of the template generation. Supported values are: CreatePending - the creation of the template is pending. One of: CREATE_PENDING, UPDATE_PENDING, DELETE_PENDING, CREATE_IN_PROGRESS, UPDATE_IN_PROGRESS, DELETE_IN_PROGRESS, FAILED, COMPLETE. |
+| `TemplateBody` | `string \| null` | No | The template body of the generated template, in the language specified by the Language parameter. |
+
+
+
+---
+
+## getHookResult
+
+`cloudformation.getHookResult`
+
+Retrieves detailed information and remediation guidance for a Hook invocation result. If the Hook uses a KMS key to encrypt annotations, callers of the GetHookResult operation must have kms:Decrypt permissions.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.getHookResult({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HookResultId` | `string` | No | The unique identifier (ID) of the Hook invocation result that you want details about. You can get the ID from the ListHookResults operation. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HookResultId` | `string \| null` | No | The unique identifier of the Hook result. |
+| `InvocationPoint` | `string \| null` | No | The specific point in the provisioning process where the Hook is invoked. One of: PRE_PROVISION. |
+| `FailureMode` | `string \| null` | No | The failure mode of the invocation. One of: FAIL, WARN. |
+| `TypeName` | `string \| null` | No | The name of the Hook that was invoked. |
+| `OriginalTypeName` | `string \| null` | No | The original public type name of the Hook when an alias is used. |
+| `TypeVersionId` | `string \| null` | No | The version identifier of the Hook that was invoked. |
+| `TypeConfigurationVersionId` | `string \| null` | No | The version identifier of the Hook configuration data that was used during invocation. |
+| `TypeArn` | `string \| null` | No | The Amazon Resource Name (ARN) of the Hook. |
+| `Status` | `string \| null` | No | The status of the Hook invocation. The following statuses are possible: HOOK_IN_PROGRESS: The Hook is currently running. One of: HOOK_IN_PROGRESS, HOOK_COMPLETE_SUCCEEDED, HOOK_COMPLETE_FAILED, HOOK_FAILED. |
+| `HookStatusReason` | `string \| null` | No | A message that provides additional details about the Hook invocation status. |
+| `InvokedAt` | `string \| null` | No | The timestamp when the Hook was invoked. ISO 8601 date-time. |
+| `Target` | `object \| null` | No | Information about the target of the Hook invocation. |
+| `Annotations` | `object[] \| null` | No | A list of objects with additional information and guidance that can help you resolve a failed Hook invocation. |
+
+<AccordionGroup>
+<Accordion title="Target full type">
+
+```text
+{
+  TargetType?: string | null,
+  TargetTypeName?: string | null,
+  TargetId?: string | null,
+  Action?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Annotations full type">
+
+```text
+(
+  {
+    AnnotationName?: string | null,
+    Status?: string | null,
+    StatusMessage?: string | null,
+    RemediationMessage?: string | null,
+    RemediationLink?: string | null,
+    SeverityLevel?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStackPolicy
+
+`cloudformation.getStackPolicy`
+
+Returns the stack policy for a specified stack. If a stack doesn't have a policy, a null value is returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.getStackPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackName` | `string` | Yes | The name or unique stack ID that's associated with the stack whose policy you want to get. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackPolicyBody` | `string \| null` | No | Structure that contains the stack policy body. For more information, see Prevent updates to stack resources in the CloudFormation User Guide . |
+
+
+
+---
+
+## getTemplate
+
+`cloudformation.getTemplate`
+
+Returns the template body for a specified stack. You can get the template for running or deleted stacks. For deleted stacks, GetTemplate returns the template for up to 90 days after the stack has been deleted. If the template doesn't exist, a ValidationError is returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.getTemplate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackName` | `string` | No | The name or the unique stack ID that's associated with the stack, which aren't always interchangeable: Running stacks: You can specify either the stac… |
+| `ChangeSetName` | `string` | No | The name or Amazon Resource Name (ARN) of a change set for which CloudFormation returns the associated template. |
+| `TemplateStage` | `string` | No | For templates that include transforms, the stage of the template that CloudFormation returns. To get the user-submitted template, specify Original. One of: Original, Processed. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TemplateBody` | `string \| null` | No | Structure that contains the template body. CloudFormation returns the same template that was used when the stack was created. |
+| `StagesAvailable` | `(string \| null)[] \| null` | No | The stage of the template that you can retrieve. For stacks, the Original and Processed templates are always available. |
+
+
+
+---
+
+## getTemplateSummary
+
+`cloudformation.getTemplateSummary`
+
+Returns information about a new or existing template. The GetTemplateSummary action is useful for viewing parameter information, such as default parameter values and parameter types, before you create or update a stack or StackSet.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.getTemplateSummary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TemplateBody` | `string` | No | Structure that contains the template body with a minimum length of 1 byte and a maximum length of 51,200 bytes. |
+| `TemplateURL` | `string` | No | The URL of a file that contains the template body. The URL must point to a template (max size: 1 MB) that's located in an Amazon S3 bucket or a System… |
+| `StackName` | `string` | No | The name or the stack ID that's associated with the stack, which aren't always interchangeable. |
+| `StackSetName` | `string` | No | The name or unique ID of the StackSet from which the stack was created. |
+| `CallAs` | `string` | No | [Service-managed permissions] Specifies whether you are acting as an account administrator in the organization's management account or as a delegated… One of: SELF, DELEGATED_ADMIN. |
+| `TemplateSummaryConfig` | `object` | No | Specifies options for the GetTemplateSummary API action. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="TemplateSummaryConfig full type">
+
+```text
+{
+  TreatUnrecognizedResourceTypesAsWarnings?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Parameters` | `object[] \| null` | No | A list of parameter declarations that describe various properties for each parameter. |
+| `Description` | `string \| null` | No | The value that's defined in the Description property of the template. |
+| `Capabilities` | `(string \| null)[] \| null` | No | The capabilities found within the template. If your template contains IAM resources, you must specify the CAPABILITY_IAM or CAPABILITY_NAMED_IAM value… |
+| `CapabilitiesReason` | `string \| null` | No | The list of resources that generated the values in the Capabilities response element. |
+| `ResourceTypes` | `(string \| null)[] \| null` | No | A list of all the template resource types that are defined in the template, such as AWS::EC2::Instance, AWS::Dynamo::Table, and Custom::MyCustomInstan… |
+| `Version` | `string \| null` | No | The Amazon Web Services template format version, which identifies the capabilities of the template. |
+| `Metadata` | `string \| null` | No | The value that's defined for the Metadata property of the template. |
+| `DeclaredTransforms` | `(string \| null)[] \| null` | No | A list of the transforms that are declared in the template. |
+| `ResourceIdentifierSummaries` | `object[] \| null` | No | A list of resource identifier summaries that describe the target resources of an import operation and the properties you can provide during the import… |
+| `Warnings` | `object \| null` | No | An object that contains any warnings returned. |
+
+<AccordionGroup>
+<Accordion title="Parameters full type">
+
+```text
+(
+  {
+    ParameterKey?: string | null,
+    DefaultValue?: string | null,
+    ParameterType?: string | null,
+    NoEcho?: boolean | null,
+    Description?: string | null,
+    ParameterConstraints?: {
+      AllowedValues?: (string | null)[] | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="ResourceIdentifierSummaries full type">
+
+```text
+(
+  {
+    ResourceType?: string | null,
+    LogicalResourceIds?: (string | null)[] | null,
+    ResourceIdentifiers?: (string | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="Warnings full type">
+
+```text
+{
+  UnrecognizedResourceTypes?: (string | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importStacksToStackSet
+
+`cloudformation.importStacksToStackSet`
+
+Import existing stacks into a new StackSets. Use the stack import operation to import up to 10 stacks into a new StackSet in the same account as the source stack or in a different administrator account and Region, by specifying the stack ID of the stack you intend to import.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.cloudformation.importStacksToStackSet({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackSetName` | `string` | Yes | The name of the StackSet. The name must be unique in the Region where you create your StackSet. |
+| `StackIds` | `string[]` | No | The IDs of the stacks you are importing into a StackSet. You import up to 10 stacks per StackSet at a time. Specify either StackIds or StackIdsUrl. |
+| `StackIdsUrl` | `string` | No | The Amazon S3 URL which contains list of stack ids to be inputted. Specify either StackIds or StackIdsUrl. |
+| `OrganizationalUnitIds` | `string[]` | No | The list of OU ID's to which the imported stacks must be mapped as deployment targets. |
+| `OperationPreferences` | `object` | No | The user-specified preferences for how CloudFormation performs a StackSet operation. |
+| `OperationId` | `string` | No | A unique, user defined, identifier for the StackSet operation. |
+| `CallAs` | `string` | No | By default, SELF is specified. Use SELF for StackSets with self-managed permissions. If you are signed in to the management account, specify SELF. One of: SELF, DELEGATED_ADMIN. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="OperationPreferences full type">
+
+```text
+{
+  RegionConcurrencyType?: string,
+  RegionOrder?: string[],
+  FailureToleranceCount?: number,
+  FailureTolerancePercentage?: number,
+  MaxConcurrentCount?: number,
+  MaxConcurrentPercentage?: number,
+  ConcurrencyMode?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OperationId` | `string \| null` | No | The unique identifier for the StackSet operation. |
+
+
+
+---
+
+## listChangeSets
+
+`cloudformation.listChangeSets`
+
+Returns the ID and status of each active change set for a stack. For example, CloudFormation lists change sets that are in the CREATE_IN_PROGRESS or CREATE_PENDING state.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.listChangeSets({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackName` | `string` | Yes | The name or the Amazon Resource Name (ARN) of the stack for which you want to list change sets. |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Summaries` | `object[] \| null` | No | A list of ChangeSetSummary structures that provides the ID and status of each change set for the specified stack. |
+| `NextToken` | `string \| null` | No | If the output exceeds 1 MB, a string that identifies the next page of change sets. If there is no additional page, this value is null. |
+
+<AccordionGroup>
+<Accordion title="Summaries full type">
+
+```text
+(
+  {
+    StackId?: string | null,
+    StackName?: string | null,
+    ChangeSetId?: string | null,
+    ChangeSetName?: string | null,
+    ExecutionStatus?: string | null,
+    Status?: string | null,
+    StatusReason?: string | null,
+    CreationTime?: string | null,
+    Description?: string | null,
+    IncludeNestedStacks?: boolean | null,
+    ParentChangeSetId?: string | null,
+    RootChangeSetId?: string | null,
+    ImportExistingResources?: boolean | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listExports
+
+`cloudformation.listExports`
+
+Lists all exported output values in the account and Region in which you call this action. Use this action to see the exported output values that you can import into other stacks. To import values, use the Fn::ImportValue function.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.listExports({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Exports` | `object[] \| null` | No | The output for the ListExports action. |
+| `NextToken` | `string \| null` | No | If the output exceeds 100 exported output values, a string that identifies the next page of exports. |
+
+<AccordionGroup>
+<Accordion title="Exports full type">
+
+```text
+(
+  {
+    ExportingStackId?: string | null,
+    Name?: string | null,
+    Value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGeneratedTemplates
+
+`cloudformation.listGeneratedTemplates`
+
+Lists your generated templates in this Region.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.listGeneratedTemplates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `MaxResults` | `number` | No | If the number of available results exceeds this maximum, the response includes a NextToken value that you can use for the NextToken parameter to get t… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Summaries` | `object[] \| null` | No | A list of summaries of the generated templates. |
+| `NextToken` | `string \| null` | No | If the request doesn't return all the remaining results, NextToken is set to a token. |
+
+<AccordionGroup>
+<Accordion title="Summaries full type">
+
+```text
+(
+  {
+    GeneratedTemplateId?: string | null,
+    GeneratedTemplateName?: string | null,
+    Status?: string | null,
+    StatusReason?: string | null,
+    CreationTime?: string | null,
+    LastUpdatedTime?: string | null,
+    NumberOfResources?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHookResults
+
+`cloudformation.listHookResults`
+
+Returns summaries of invoked Hooks. For more information, see View invocation summaries for CloudFormation Hooks in the CloudFormation Hooks User Guide . This operation supports the following parameter combinations: No parameters: Returns all Hook invocation summaries.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.listHookResults({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TargetType` | `string` | No | Filters results by target type. Currently, only CHANGE_SET and CLOUD_CONTROL are supported filter options. One of: CHANGE_SET, STACK, RESOURCE, CLOUD_CONTROL. |
+| `TargetId` | `string` | No | Filters results by the unique identifier of the target the Hook was invoked against. For change sets, this is the change set ARN. |
+| `TypeArn` | `string` | No | Filters results by the ARN of the Hook. Can be used alone or in combination with Status. |
+| `Status` | `string` | No | Filters results by the status of Hook invocations. Can only be used in combination with TypeArn. One of: HOOK_IN_PROGRESS, HOOK_COMPLETE_SUCCEEDED, HOOK_COMPLETE_FAILED, HOOK_FAILED. |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `HookCategory` | `string` | No | Filters results by Hook category. Can be used alone or with a CHANGE_SET target. Can't be used with TypeArn or Status. One of: MANAGED, CUSTOM. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TargetType` | `string \| null` | No | The target type. One of: CHANGE_SET, STACK, RESOURCE, CLOUD_CONTROL. |
+| `TargetId` | `string \| null` | No | The unique identifier of the Hook invocation target. |
+| `HookResults` | `object[] \| null` | No | A list of HookResultSummary structures that provides the status and Hook status reason for each Hook invocation for the specified target. |
+| `NextToken` | `string \| null` | No | Pagination token, null or empty if no more results. |
+
+<AccordionGroup>
+<Accordion title="HookResults full type">
+
+```text
+(
+  {
+    HookResultId?: string | null,
+    InvocationPoint?: string | null,
+    FailureMode?: string | null,
+    TypeName?: string | null,
+    TypeVersionId?: string | null,
+    TypeConfigurationVersionId?: string | null,
+    Status?: string | null,
+    HookStatusReason?: string | null,
+    InvokedAt?: string | null,
+    TargetType?: string | null,
+    TargetId?: string | null,
+    TypeArn?: string | null,
+    HookExecutionTarget?: string | null,
+    HookCategory?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listImports
+
+`cloudformation.listImports`
+
+Lists all stacks that are importing an exported output value. To modify or remove an exported output value, first use this action to see which stacks are using it. To see the exported output values in your account, see ListExports .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.listImports({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ExportName` | `string` | Yes | The name of the exported output value. CloudFormation returns the stack names that are importing this value. |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Imports` | `(string \| null)[] \| null` | No | A list of stack names that are importing the specified exported output value. |
+| `NextToken` | `string \| null` | No | A string that identifies the next page of exports. If there is no additional page, this value is null. |
+
+
+
+---
+
+## listResourceScanRelatedResources
+
+`cloudformation.listResourceScanRelatedResources`
+
+Lists the related resources for a list of resources from a resource scan. The response indicates whether each returned resource is already managed by CloudFormation.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.listResourceScanRelatedResources({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceScanId` | `string` | Yes | The Amazon Resource Name (ARN) of the resource scan. |
+| `Resources` | `object[]` | Yes | The list of resources for which you want to get the related resources. Up to 100 resources can be provided. |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `MaxResults` | `number` | No | If the number of available results exceeds this maximum, the response includes a NextToken value that you can use for the NextToken parameter to get t… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Resources full type">
+
+```text
+{
+  ResourceType: string,
+  ResourceIdentifier: Record<string, string>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RelatedResources` | `object[] \| null` | No | List of up to MaxResults resources in the specified resource scan related to the specified resources. |
+| `NextToken` | `string \| null` | No | If the request doesn't return all the remaining results, NextToken is set to a token. |
+
+<AccordionGroup>
+<Accordion title="RelatedResources full type">
+
+```text
+(
+  {
+    ResourceType?: string | null,
+    ResourceIdentifier?: Record<string, string | null> | null,
+    ManagedByStack?: boolean | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listResourceScanResources
+
+`cloudformation.listResourceScanResources`
+
+Lists the resources from a resource scan. The results can be filtered by resource identifier, resource type prefix, tag key, and tag value. Only resources that match all specified filters are returned. The response indicates whether each returned resource is already managed by CloudFormation.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.listResourceScanResources({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceScanId` | `string` | Yes | The Amazon Resource Name (ARN) of the resource scan. |
+| `ResourceIdentifier` | `string` | No | If specified, the returned resources will have the specified resource identifier (or one of them in the case where the resource has multiple identifie… |
+| `ResourceTypePrefix` | `string` | No | If specified, the returned resources will be of any of the resource types with the specified prefix. |
+| `TagKey` | `string` | No | If specified, the returned resources will have a matching tag key. |
+| `TagValue` | `string` | No | If specified, the returned resources will have a matching tag value. |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `MaxResults` | `number` | No | If the number of available results exceeds this maximum, the response includes a NextToken value that you can use for the NextToken parameter to get t… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Resources` | `object[] \| null` | No | List of up to MaxResults resources in the specified resource scan that match all of the specified filters. |
+| `NextToken` | `string \| null` | No | If the request doesn't return all the remaining results, NextToken is set to a token. |
+
+<AccordionGroup>
+<Accordion title="Resources full type">
+
+```text
+(
+  {
+    ResourceType?: string | null,
+    ResourceIdentifier?: Record<string, string | null> | null,
+    ManagedByStack?: boolean | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listResourceScans
+
+`cloudformation.listResourceScans`
+
+List the resource scans from newest to oldest. By default it will return up to 10 resource scans.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.listResourceScans({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `MaxResults` | `number` | No | If the number of available results exceeds this maximum, the response includes a NextToken value that you can use for the NextToken parameter to get t… |
+| `ScanTypeFilter` | `string` | No | The scan type that you want to get summary information about. The default is FULL. One of: FULL, PARTIAL. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceScanSummaries` | `object[] \| null` | No | The list of scans returned. |
+| `NextToken` | `string \| null` | No | If the request doesn't return all the remaining results, NextToken is set to a token. |
+
+<AccordionGroup>
+<Accordion title="ResourceScanSummaries full type">
+
+```text
+(
+  {
+    ResourceScanId?: string | null,
+    Status?: string | null,
+    StatusReason?: string | null,
+    StartTime?: string | null,
+    EndTime?: string | null,
+    PercentageCompleted?: number | null,
+    ScanType?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStackInstanceResourceDrifts
+
+`cloudformation.listStackInstanceResourceDrifts`
+
+Returns drift information for resources in a stack instance. ListStackInstanceResourceDrifts returns drift information for the most recent drift detection operation. If an operation is in progress, it may only return partial results.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.listStackInstanceResourceDrifts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackSetName` | `string` | Yes | The name or unique ID of the StackSet that you want to list drifted resources for. |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `MaxResults` | `number` | No | The maximum number of results to be returned with a single call. |
+| `StackInstanceResourceDriftStatuses` | `string[]` | No | The resource drift status of the stack instance. DELETED: The resource differs from its expected template configuration in that the resource has been… |
+| `StackInstanceAccount` | `string` | Yes | The name of the Amazon Web Services account that you want to list resource drifts for. |
+| `StackInstanceRegion` | `string` | Yes | The name of the Region where you want to list resource drifts. |
+| `OperationId` | `string` | Yes | The unique ID of the drift operation. |
+| `CallAs` | `string` | No | [Service-managed permissions] Specifies whether you are acting as an account administrator in the organization's management account or as a delegated… One of: SELF, DELEGATED_ADMIN. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Summaries` | `object[] \| null` | No | A list of StackInstanceResourceDriftsSummary structures that contain information about the specified stack instances. |
+| `NextToken` | `string \| null` | No | If the previous paginated request didn't return all of the remaining results, the response object's NextToken parameter value is set to a token. |
+
+<AccordionGroup>
+<Accordion title="Summaries full type">
+
+```text
+(
+  {
+    StackId?: string | null,
+    LogicalResourceId?: string | null,
+    PhysicalResourceId?: string | null,
+    PhysicalResourceIdContext?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    ResourceType?: string | null,
+    PropertyDifferences?: (
+      {
+        PropertyPath?: string | null,
+        ExpectedValue?: string | null,
+        ActualValue?: string | null,
+        DifferenceType?: string | null
+      } | null
+    )[] | null,
+    StackResourceDriftStatus?: string | null,
+    Timestamp?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStackInstances
+
+`cloudformation.listStackInstances`
+
+Returns summary information about stack instances that are associated with the specified StackSet. You can filter for stack instances that are associated with a specific Amazon Web Services account name or Region, or that have a specific status.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.listStackInstances({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackSetName` | `string` | Yes | The name or unique ID of the StackSet that you want to list stack instances for. |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `MaxResults` | `number` | No | The maximum number of results to be returned with a single call. |
+| `Filters` | `object[]` | No | The filter to apply to stack instances |
+| `StackInstanceAccount` | `string` | No | The name of the Amazon Web Services account that you want to list stack instances for. |
+| `StackInstanceRegion` | `string` | No | The name of the Region where you want to list stack instances. |
+| `CallAs` | `string` | No | [Service-managed permissions] Specifies whether you are acting as an account administrator in the organization's management account or as a delegated… One of: SELF, DELEGATED_ADMIN. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Summaries` | `object[] \| null` | No | A list of StackInstanceSummary structures that contain information about the specified stack instances. |
+| `NextToken` | `string \| null` | No | If the request doesn't return all the remaining results, NextToken is set to a token. |
+
+<AccordionGroup>
+<Accordion title="Summaries full type">
+
+```text
+(
+  {
+    StackSetId?: string | null,
+    Region?: string | null,
+    Account?: string | null,
+    StackId?: string | null,
+    Status?: string | null,
+    StatusReason?: string | null,
+    StackInstanceStatus?: {
+      DetailedStatus?: string | null
+    } | null,
+    OrganizationalUnitId?: string | null,
+    DriftStatus?: string | null,
+    LastDriftCheckTimestamp?: string | null,
+    LastOperationId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStackRefactorActions
+
+`cloudformation.listStackRefactorActions`
+
+Lists the stack refactor actions that will be taken after calling the ExecuteStackRefactor action.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.listStackRefactorActions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackRefactorId` | `string` | Yes | The ID associated with the stack refactor created from the CreateStackRefactor action. |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `MaxResults` | `number` | No | The maximum number of results to be returned with a single call. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackRefactorActions` | `object[] \| null` | No | The stack refactor actions. |
+| `NextToken` | `string \| null` | No | If the request doesn't return all the remaining results, NextToken is set to a token. |
+
+<AccordionGroup>
+<Accordion title="StackRefactorActions full type">
+
+```text
+(
+  {
+    Action?: string | null,
+    Entity?: string | null,
+    PhysicalResourceId?: string | null,
+    ResourceIdentifier?: string | null,
+    Description?: string | null,
+    Detection?: string | null,
+    DetectionReason?: string | null,
+    TagResources?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    UntagResources?: (string | null)[] | null,
+    ResourceMapping?: {
+      Source?: {
+        StackName?: string | null,
+        LogicalResourceId?: string | null
+      } | null,
+      Destination?: {
+        StackName?: string | null,
+        LogicalResourceId?: string | null
+      } | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStackRefactors
+
+`cloudformation.listStackRefactors`
+
+Lists all account stack refactor operations and their statuses.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.listStackRefactors({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ExecutionStatusFilter` | `string[]` | No | Execution status to use as a filter. Specify one or more execution status codes to list only stack refactors with the specified execution status codes… |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `MaxResults` | `number` | No | The maximum number of results to be returned with a single call. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackRefactorSummaries` | `object[] \| null` | No | Provides a summary of a stack refactor, including the following: StackRefactorId Status StatusReason ExecutionStatus ExecutionStatusReason Description |
+| `NextToken` | `string \| null` | No | If the request doesn't return all the remaining results, NextToken is set to a token. |
+
+<AccordionGroup>
+<Accordion title="StackRefactorSummaries full type">
+
+```text
+(
+  {
+    StackRefactorId?: string | null,
+    Description?: string | null,
+    ExecutionStatus?: string | null,
+    ExecutionStatusReason?: string | null,
+    Status?: string | null,
+    StatusReason?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStackResources
+
+`cloudformation.listStackResources`
+
+Returns descriptions of all resources of the specified stack. For deleted stacks, ListStackResources returns resource information for up to 90 days after the stack has been deleted.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.listStackResources({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackName` | `string` | Yes | The name or the unique stack ID that is associated with the stack, which aren't always interchangeable: Running stacks: You can specify either the sta… |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackResourceSummaries` | `object[] \| null` | No | A list of StackResourceSummary structures. |
+| `NextToken` | `string \| null` | No | If the output exceeds 1 MB, a string that identifies the next page of stack resources. If no additional page exists, this value is null. |
+
+<AccordionGroup>
+<Accordion title="StackResourceSummaries full type">
+
+```text
+(
+  {
+    LogicalResourceId?: string | null,
+    PhysicalResourceId?: string | null,
+    ResourceType?: string | null,
+    LastUpdatedTimestamp?: string | null,
+    ResourceStatus?: string | null,
+    ResourceStatusReason?: string | null,
+    DriftInformation?: {
+      StackResourceDriftStatus?: string | null,
+      LastCheckTimestamp?: string | null
+    } | null,
+    ModuleInfo?: {
+      TypeHierarchy?: string | null,
+      LogicalIdHierarchy?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStacks
+
+`cloudformation.listStacks`
+
+Returns the summary information for stacks whose status matches the specified StackStatusFilter. Summary information for stacks that have been deleted is kept for 90 days after the stack is deleted.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.listStacks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `StackStatusFilter` | `string[]` | No | Stack status to use as a filter. Specify one or more stack status codes to list only stacks with the specified status codes. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackSummaries` | `object[] \| null` | No | A list of StackSummary structures that contains information about the specified stacks. |
+| `NextToken` | `string \| null` | No | If the output exceeds 1 MB in size, a string that identifies the next page of stacks. If no additional page exists, this value is null. |
+
+<AccordionGroup>
+<Accordion title="StackSummaries full type">
+
+```text
+(
+  {
+    StackId?: string | null,
+    StackName?: string | null,
+    TemplateDescription?: string | null,
+    CreationTime?: string | null,
+    LastUpdatedTime?: string | null,
+    DeletionTime?: string | null,
+    StackStatus?: string | null,
+    StackStatusReason?: string | null,
+    ParentId?: string | null,
+    RootId?: string | null,
+    DriftInformation?: {
+      StackDriftStatus?: string | null,
+      LastCheckTimestamp?: string | null
+    } | null,
+    LastOperations?: (
+      {
+        OperationType?: string | null,
+        OperationId?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStackSetAutoDeploymentTargets
+
+`cloudformation.listStackSetAutoDeploymentTargets`
+
+Returns summary information about deployment targets for a StackSet.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.listStackSetAutoDeploymentTargets({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackSetName` | `string` | Yes | The name or unique ID of the StackSet that you want to get automatic deployment targets for. |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `MaxResults` | `number` | No | The maximum number of results to be returned with a single call. |
+| `CallAs` | `string` | No | Specifies whether you are acting as an account administrator in the organization's management account or as a delegated administrator in a member acco… One of: SELF, DELEGATED_ADMIN. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Summaries` | `object[] \| null` | No | An array of summaries of the deployment targets for the StackSet. |
+| `NextToken` | `string \| null` | No | If the request doesn't return all the remaining results, NextToken is set to a token. |
+
+<AccordionGroup>
+<Accordion title="Summaries full type">
+
+```text
+(
+  {
+    OrganizationalUnitId?: string | null,
+    Regions?: (string | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStackSetOperationResults
+
+`cloudformation.listStackSetOperationResults`
+
+Returns summary information about the results of a StackSet operation. This API provides eventually consistent reads meaning it may take some time but will eventually return the most up-to-date data.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.listStackSetOperationResults({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackSetName` | `string` | Yes | The name or unique ID of the StackSet that you want to get operation results for. |
+| `OperationId` | `string` | Yes | The ID of the StackSet operation. |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `MaxResults` | `number` | No | The maximum number of results to be returned with a single call. |
+| `CallAs` | `string` | No | [Service-managed permissions] Specifies whether you are acting as an account administrator in the organization's management account or as a delegated… One of: SELF, DELEGATED_ADMIN. |
+| `Filters` | `object[]` | No | The filter to apply to operation results. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Summaries` | `object[] \| null` | No | A list of StackSetOperationResultSummary structures that contain information about the specified operation results, for accounts and Amazon Web Servic… |
+| `NextToken` | `string \| null` | No | If the request doesn't return all results, NextToken is set to a token. |
+
+<AccordionGroup>
+<Accordion title="Summaries full type">
+
+```text
+(
+  {
+    Account?: string | null,
+    Region?: string | null,
+    Status?: string | null,
+    StatusReason?: string | null,
+    AccountGateResult?: {
+      Status?: string | null,
+      StatusReason?: string | null
+    } | null,
+    OrganizationalUnitId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStackSetOperations
+
+`cloudformation.listStackSetOperations`
+
+Returns summary information about operations performed on a StackSet. Reports role provisioning and stack instances deployment progress in StatusDetails.Stages. The breakdown for each Amazon Web Services Region is available only from DescribeStackSetOperation .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.listStackSetOperations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackSetName` | `string` | Yes | The name or unique ID of the StackSet that you want to get operation summaries for. |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `MaxResults` | `number` | No | The maximum number of results to be returned with a single call. |
+| `CallAs` | `string` | No | [Service-managed permissions] Specifies whether you are acting as an account administrator in the organization's management account or as a delegated… One of: SELF, DELEGATED_ADMIN. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Summaries` | `object[] \| null` | No | A list of StackSetOperationSummary structures that contain summary information about operations for the specified StackSet. |
+| `NextToken` | `string \| null` | No | If the request doesn't return all results, NextToken is set to a token. |
+
+<AccordionGroup>
+<Accordion title="Summaries full type">
+
+```text
+(
+  {
+    OperationId?: string | null,
+    Action?: string | null,
+    Status?: string | null,
+    CreationTimestamp?: string | null,
+    EndTimestamp?: string | null,
+    StatusReason?: string | null,
+    StatusDetails?: {
+      Stages?: {
+        RoleProvisioning?: {
+          Status?: string | null,
+          SucceededAccountsCount?: number | null,
+          FailedAccountsCount?: number | null,
+          CompletedAccountsCount?: number | null,
+          PendingAccountsCount?: number | null,
+          PercentageCompleted?: number | null
+        } | null,
+        StackInstancesDeployment?: {
+          Status?: string | null,
+          SucceededStackInstancesCount?: number | null,
+          FailedStackInstancesCount?: number | null,
+          CompletedStackInstancesCount?: number | null,
+          PendingStackInstancesCount?: number | null,
+          CancelledStackInstancesCount?: number | null,
+          SkippedStackInstancesCount?: number | null,
+          PercentageCompleted?: number | null
+        } | null
+      } | null,
+      TotalAccountsCount?: number | null,
+      TotalStackInstancesCount?: number | null,
+      FailedStackInstancesCount?: number | null
+    } | null,
+    OperationPreferences?: {
+      RegionConcurrencyType?: string | null,
+      RegionOrder?: (string | null)[] | null,
+      FailureToleranceCount?: number | null,
+      FailureTolerancePercentage?: number | null,
+      MaxConcurrentCount?: number | null,
+      MaxConcurrentPercentage?: number | null,
+      ConcurrencyMode?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStackSets
+
+`cloudformation.listStackSets`
+
+Returns summary information about StackSets that are associated with the user. This API provides strongly consistent reads meaning it will always return the most up-to-date data.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.listStackSets({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `MaxResults` | `number` | No | The maximum number of results to be returned with a single call. |
+| `Status` | `string` | No | The status of the StackSets that you want to get summary information about. One of: ACTIVE, DELETED. |
+| `CallAs` | `string` | No | [Service-managed permissions] Specifies whether you are acting as an account administrator in the management account or as a delegated administrator i… One of: SELF, DELEGATED_ADMIN. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Summaries` | `object[] \| null` | No | A list of StackSetSummary structures that contain information about the user's StackSets. |
+| `NextToken` | `string \| null` | No | If the request doesn't return all of the remaining results, NextToken is set to a token. |
+
+<AccordionGroup>
+<Accordion title="Summaries full type">
+
+```text
+(
+  {
+    StackSetName?: string | null,
+    StackSetId?: string | null,
+    Description?: string | null,
+    Status?: string | null,
+    AutoDeployment?: {
+      Enabled?: boolean | null,
+      RetainStacksOnAccountRemoval?: boolean | null,
+      DependsOn?: (string | null)[] | null
+    } | null,
+    PermissionModel?: string | null,
+    DriftStatus?: string | null,
+    LastDriftCheckTimestamp?: string | null,
+    ManagedExecution?: {
+      Active?: boolean | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTypeRegistrations
+
+`cloudformation.listTypeRegistrations`
+
+Returns a list of registration tokens for the specified extension(s).
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.listTypeRegistrations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Type` | `string` | No | The kind of extension. Conditional: You must specify either TypeName and Type, or Arn. One of: RESOURCE, MODULE, HOOK. |
+| `TypeName` | `string` | No | The name of the extension. Conditional: You must specify either TypeName and Type, or Arn. |
+| `TypeArn` | `string` | No | The Amazon Resource Name (ARN) of the extension. Conditional: You must specify either TypeName and Type, or Arn. |
+| `RegistrationStatusFilter` | `string` | No | The current status of the extension registration request. The default is IN_PROGRESS. One of: COMPLETE, IN_PROGRESS, FAILED. |
+| `MaxResults` | `number` | No | The maximum number of results to be returned with a single call. |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RegistrationTokenList` | `(string \| null)[] \| null` | No | A list of extension registration tokens. Use DescribeTypeRegistration to return detailed information about a type registration request. |
+| `NextToken` | `string \| null` | No | If the request doesn't return all the remaining results, NextToken is set to a token. |
+
+
+
+---
+
+## listTypes
+
+`cloudformation.listTypes`
+
+Returns summary information about all extensions, including your private resource types, modules, and Hooks as well as all public extensions from Amazon Web Services and third-party publishers.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.listTypes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Visibility` | `string` | No | The scope at which the extensions are visible and usable in CloudFormation operations. One of: PUBLIC, PRIVATE. |
+| `ProvisioningType` | `string` | No | For resource types, the provisioning behavior of the resource type. One of: NON_PROVISIONABLE, IMMUTABLE, FULLY_MUTABLE. |
+| `DeprecatedStatus` | `string` | No | The deprecation status of the extension that you want to get summary information about. One of: LIVE, DEPRECATED. |
+| `Type` | `string` | No | The type of extension. One of: RESOURCE, MODULE, HOOK. |
+| `Filters` | `object` | No | Filter criteria to use in determining which extensions to return. Filters must be compatible with Visibility to return valid results. |
+| `MaxResults` | `number` | No | The maximum number of results to be returned with a single call. |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Category?: string,
+  PublisherId?: string,
+  TypeNamePrefix?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TypeSummaries` | `object[] \| null` | No | A list of TypeSummary structures that contain information about the specified extensions. |
+| `NextToken` | `string \| null` | No | If the request doesn't return all the remaining results, NextToken is set to a token. |
+
+<AccordionGroup>
+<Accordion title="TypeSummaries full type">
+
+```text
+(
+  {
+    Type?: string | null,
+    TypeName?: string | null,
+    DefaultVersionId?: string | null,
+    TypeArn?: string | null,
+    LastUpdated?: string | null,
+    Description?: string | null,
+    PublisherId?: string | null,
+    OriginalTypeName?: string | null,
+    PublicVersionNumber?: string | null,
+    LatestPublicVersion?: string | null,
+    PublisherIdentity?: string | null,
+    PublisherName?: string | null,
+    IsActivated?: boolean | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTypeVersions
+
+`cloudformation.listTypeVersions`
+
+Returns summary information about the versions of an extension.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.listTypeVersions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Type` | `string` | No | The kind of the extension. Conditional: You must specify either TypeName and Type, or Arn. One of: RESOURCE, MODULE, HOOK. |
+| `TypeName` | `string` | No | The name of the extension for which you want version summary information. Conditional: You must specify either TypeName and Type, or Arn. |
+| `Arn` | `string` | No | The Amazon Resource Name (ARN) of the extension for which you want version summary information. |
+| `MaxResults` | `number` | No | The maximum number of results to be returned with a single call. |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `DeprecatedStatus` | `string` | No | The deprecation status of the extension versions that you want to get summary information about. One of: LIVE, DEPRECATED. |
+| `PublisherId` | `string` | No | The publisher ID of the extension publisher. Extensions published by Amazon aren't assigned a publisher ID. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TypeVersionSummaries` | `object[] \| null` | No | A list of TypeVersionSummary structures that contain information about the specified extension's versions. |
+| `NextToken` | `string \| null` | No | If the request doesn't return all of the remaining results, NextToken is set to a token. |
+
+<AccordionGroup>
+<Accordion title="TypeVersionSummaries full type">
+
+```text
+(
+  {
+    Type?: string | null,
+    TypeName?: string | null,
+    VersionId?: string | null,
+    IsDefaultVersion?: boolean | null,
+    Arn?: string | null,
+    TimeCreated?: string | null,
+    Description?: string | null,
+    PublicVersionNumber?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publishType
+
+`cloudformation.publishType`
+
+Publishes the specified extension to the CloudFormation registry as a public extension in this Region. Public extensions are available for use by all CloudFormation users.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.cloudformation.publishType({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Type` | `string` | No | The type of the extension. Conditional: You must specify Arn, or TypeName and Type. One of: RESOURCE, MODULE, HOOK. |
+| `Arn` | `string` | No | The Amazon Resource Name (ARN) of the extension. Conditional: You must specify Arn, or TypeName and Type. |
+| `TypeName` | `string` | No | The name of the extension. Conditional: You must specify Arn, or TypeName and Type. |
+| `PublicVersionNumber` | `string` | No | The version number to assign to this version of the extension. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PublicTypeArn` | `string \| null` | No | The Amazon Resource Name (ARN) assigned to the public extension upon publication. |
+
+
+
+---
+
+## recordHandlerProgress
+
+`cloudformation.recordHandlerProgress`
+
+Reports progress of a resource handler to CloudFormation. Reserved for use by the CloudFormation CLI. Don't use this API in your code.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudformation.recordHandlerProgress({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BearerToken` | `string` | Yes | Reserved for use by the CloudFormation CLI. |
+| `OperationStatus` | `string` | Yes | Reserved for use by the CloudFormation CLI. One of: PENDING, IN_PROGRESS, SUCCESS, FAILED. |
+| `CurrentOperationStatus` | `string` | No | Reserved for use by the CloudFormation CLI. One of: PENDING, IN_PROGRESS, SUCCESS, FAILED. |
+| `StatusMessage` | `string` | No | Reserved for use by the CloudFormation CLI. |
+| `ErrorCode` | `string` | No | Reserved for use by the CloudFormation CLI. One of: NotUpdatable, InvalidRequest, AccessDenied, InvalidCredentials, AlreadyExists, NotFound, ResourceConflict, Throttling, ServiceLimitExceeded, NotStabilized, GeneralServiceException, ServiceInternalError, NetworkFailure, InternalFailure, InvalidTypeConfiguration, HandlerInternalFailure, NonCompliant, Unknown, UnsupportedTarget. |
+| `ResourceModel` | `string` | No | Reserved for use by the CloudFormation CLI. |
+| `ClientRequestToken` | `string` | No | Reserved for use by the CloudFormation CLI. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## registerPublisher
+
+`cloudformation.registerPublisher`
+
+Registers your account as a publisher of public extensions in the CloudFormation registry. Public extensions are available for use by all CloudFormation users. This publisher ID applies to your account in all Amazon Web Services Regions.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudformation.registerPublisher({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AcceptTermsAndConditions` | `boolean` | No | Whether you accept the Terms and Conditions for publishing extensions in the CloudFormation registry. |
+| `ConnectionArn` | `string` | No | If you are using a Bitbucket or GitHub account for identity verification, the Amazon Resource Name (ARN) for your connection to that account. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PublisherId` | `string \| null` | No | The ID assigned this account by CloudFormation for publishing extensions. |
+
+
+
+---
+
+## registerType
+
+`cloudformation.registerType`
+
+Registers an extension with the CloudFormation service. Registering an extension makes it available for use in CloudFormation templates in your Amazon Web Services account, and includes: Validating the extension schema. Determining which handlers, if any, have been specified for the extension.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudformation.registerType({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Type` | `string` | No | The kind of extension. One of: RESOURCE, MODULE, HOOK. |
+| `TypeName` | `string` | Yes | The name of the extension being registered. We suggest that extension names adhere to the following patterns: For resource types, company_or_organizat… |
+| `SchemaHandlerPackage` | `string` | Yes | A URL to the S3 bucket that contains the extension project package that contains the necessary files for the extension you want to register. |
+| `LoggingConfig` | `object` | No | Specifies logging configuration information for an extension. |
+| `ExecutionRoleArn` | `string` | No | The Amazon Resource Name (ARN) of the IAM role for CloudFormation to assume when invoking the extension. |
+| `ClientRequestToken` | `string` | No | A unique identifier that acts as an idempotency key for this registration request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="LoggingConfig full type">
+
+```text
+{
+  LogRoleArn: string,
+  LogGroupName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RegistrationToken` | `string \| null` | No | The identifier for this registration request. Use this registration token when calling DescribeTypeRegistration , which returns information about the… |
+
+
+
+---
+
+## removeAlias
+
+`cloudformation.removeAlias`
+
+Removes an alias from a stack. After the alias is removed successfully, it can no longer be used to reference the stack in API calls.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.cloudformation.removeAlias({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AliasName` | `string` | Yes | The alias name to remove. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## rollbackStack
+
+`cloudformation.rollbackStack`
+
+When specifying RollbackStack, you preserve the state of previously provisioned resources when an operation fails. You can check the status of the stack through the DescribeStacks operation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.cloudformation.rollbackStack({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackName` | `string` | Yes | The name that's associated with the stack. |
+| `RoleARN` | `string` | No | The Amazon Resource Name (ARN) of an IAM role that CloudFormation assumes to rollback the stack. |
+| `ClientRequestToken` | `string` | No | A unique identifier for this RollbackStack request. |
+| `RetainExceptOnCreate` | `boolean` | No | When set to true, newly created resources are deleted when the operation rolls back. |
+| `DeploymentConfig` | `object` | No | The deployment configuration for this stack operation, including the deployment mode. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="DeploymentConfig full type">
+
+```text
+{
+  Mode?: string,
+  DisableRollback?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackId` | `string \| null` | No | Unique identifier of the stack. |
+| `OperationId` | `string \| null` | No | A unique identifier for this rollback operation that can be used to track the operation's progress and events. |
+
+
+
+---
+
+## setAlias
+
+`cloudformation.setAlias`
+
+Assigns an alias to an existing stack. An alias is an alternative name for a stack that can be used in place of the stack name in any CloudFormation API call that accepts the StackName parameter. This enables you to effectively rename a stack without recreating it.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudformation.setAlias({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackName` | `string` | Yes | The name or unique stack ID of the stack to assign an alias to. |
+| `AliasName` | `string` | Yes | The alias to assign to the stack. The alias can then be used in place of the stack name in any API call that accepts StackName. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## setStackPolicy
+
+`cloudformation.setStackPolicy`
+
+Sets a stack policy for a specified stack.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.cloudformation.setStackPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackName` | `string` | Yes | The name or unique stack ID that you want to associate a policy with. |
+| `StackPolicyBody` | `string` | No | Structure that contains the stack policy body. For more information, see Prevent updates to stack resources in the CloudFormation User Guide . |
+| `StackPolicyURL` | `string` | No | Location of a file that contains the stack policy. The URL must point to a policy (maximum size: 16 KB) located in an Amazon S3 bucket in the same Ama… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## setTypeConfiguration
+
+`cloudformation.setTypeConfiguration`
+
+Specifies the configuration data for a CloudFormation extension, such as a resource or Hook, in the given account and Region. For more information, see Edit configuration data for extensions in your account in the CloudFormation User Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudformation.setTypeConfiguration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TypeArn` | `string` | No | The Amazon Resource Name (ARN) for the extension in this account and Region. |
+| `Configuration` | `string` | Yes | The configuration data for the extension in this account and Region. |
+| `ConfigurationAlias` | `string` | No | An alias by which to refer to this extension configuration data. |
+| `TypeName` | `string` | No | The name of the extension. Conditional: You must specify ConfigurationArn, or Type and TypeName. |
+| `Type` | `string` | No | The type of extension. Conditional: You must specify ConfigurationArn, or Type and TypeName. One of: RESOURCE, MODULE, HOOK. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ConfigurationArn` | `string \| null` | No | The Amazon Resource Name (ARN) for the configuration data in this account and Region. |
+
+
+
+---
+
+## setTypeDefaultVersion
+
+`cloudformation.setTypeDefaultVersion`
+
+Specify the default version of an extension. The default version of an extension will be used in CloudFormation operations.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudformation.setTypeDefaultVersion({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Arn` | `string` | No | The Amazon Resource Name (ARN) of the extension for which you want version summary information. |
+| `Type` | `string` | No | The kind of extension. Conditional: You must specify either TypeName and Type, or Arn. One of: RESOURCE, MODULE, HOOK. |
+| `TypeName` | `string` | No | The name of the extension. Conditional: You must specify either TypeName and Type, or Arn. |
+| `VersionId` | `string` | No | The ID of a specific version of the extension. The version ID is the value at the end of the Amazon Resource Name (ARN) assigned to the extension vers… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## signalResource
+
+`cloudformation.signalResource`
+
+Sends a signal to the specified resource with a success or failure status. You can use the SignalResource operation in conjunction with a creation policy or update policy.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudformation.signalResource({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackName` | `string` | Yes | The stack name or unique stack ID that includes the resource that you want to signal. |
+| `LogicalResourceId` | `string` | Yes | The logical ID of the resource that you want to signal. The logical ID is the name of the resource that given in the template. |
+| `UniqueId` | `string` | Yes | A unique ID of the signal. When you signal Amazon EC2 instances or Auto Scaling groups, specify the instance ID that you are signaling as the unique I… |
+| `Status` | `string` | Yes | The status of the signal, which is either success or failure. A failure signal causes CloudFormation to immediately fail the stack creation or update. One of: SUCCESS, FAILURE. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## startResourceScan
+
+`cloudformation.startResourceScan`
+
+Starts a scan of the resources in this account in this Region. You can the status of a scan using the ListResourceScans API action.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.cloudformation.startResourceScan({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ClientRequestToken` | `string` | No | A unique identifier for this StartResourceScan request. Specify this token if you plan to retry requests so that CloudFormation knows that you're not… |
+| `ScanFilters` | `object[]` | No | The scan filters to use. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="ScanFilters full type">
+
+```text
+{
+  Types?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceScanId` | `string \| null` | No | The Amazon Resource Name (ARN) of the resource scan. The format is arn:$&#123;Partition&#125;:cloudformation:$&#123;Region&#125;:$&#123;Account&#125;:resourceScan/$&#123;Id&#125;. |
+
+
+
+---
+
+## stopStackSetOperation
+
+`cloudformation.stopStackSetOperation`
+
+Stops an in-progress operation on a StackSet and its associated stack instances. StackSets will cancel all the unstarted stack instance deployments and wait for those are in-progress to complete.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.cloudformation.stopStackSetOperation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackSetName` | `string` | Yes | The name or unique ID of the StackSet that you want to stop the operation for. |
+| `OperationId` | `string` | Yes | The ID of the stack operation. |
+| `CallAs` | `string` | No | Specifies whether you are acting as an account administrator in the organization's management account or as a delegated administrator in a member acco… One of: SELF, DELEGATED_ADMIN. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## testType
+
+`cloudformation.testType`
+
+Tests a registered extension to make sure it meets all necessary requirements for being published in the CloudFormation registry. For resource types, this includes passing all contracts tests defined for the type.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.testType({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Arn` | `string` | No | The Amazon Resource Name (ARN) of the extension. Conditional: You must specify Arn, or TypeName and Type. |
+| `Type` | `string` | No | The type of the extension to test. Conditional: You must specify Arn, or TypeName and Type. One of: RESOURCE, MODULE, HOOK. |
+| `TypeName` | `string` | No | The name of the extension to test. Conditional: You must specify Arn, or TypeName and Type. |
+| `VersionId` | `string` | No | The version of the extension to test. You can specify the version id with either Arn, or with TypeName and Type. |
+| `LogDeliveryBucket` | `string` | No | The S3 bucket to which CloudFormation delivers the contract test execution logs. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TypeVersionArn` | `string \| null` | No | The Amazon Resource Name (ARN) of the extension. |
+
+
+
+---
+
+## updateGeneratedTemplate
+
+`cloudformation.updateGeneratedTemplate`
+
+Updates a generated template. This can be used to change the name, add and remove resources, refresh resources, and change the DeletionPolicy and UpdateReplacePolicy settings. You can check the status of the update to the generated template using the DescribeGeneratedTemplate API action.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudformation.updateGeneratedTemplate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GeneratedTemplateName` | `string` | Yes | The name or Amazon Resource Name (ARN) of a generated template. |
+| `NewGeneratedTemplateName` | `string` | No | An optional new name to assign to the generated template. |
+| `AddResources` | `object[]` | No | An optional list of resources to be added to the generated template. |
+| `RemoveResources` | `string[]` | No | A list of logical ids for resources to remove from the generated template. |
+| `RefreshAllResources` | `boolean` | No | If true, update the resource properties in the generated template with their current live state. |
+| `TemplateConfiguration` | `object` | No | The configuration details of the generated template, including the DeletionPolicy and UpdateReplacePolicy. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="AddResources full type">
+
+```text
+{
+  ResourceType: string,
+  LogicalResourceId?: string,
+  ResourceIdentifier: Record<string, string>
+}[]
+```
+</Accordion>
+
+<Accordion title="TemplateConfiguration full type">
+
+```text
+{
+  DeletionPolicy?: string,
+  UpdateReplacePolicy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GeneratedTemplateId` | `string \| null` | No | The Amazon Resource Name (ARN) of the generated template. The format is arn:$&#123;Partition&#125;:cloudformation:$&#123;Region&#125;:$&#123;Account&#125;:generatedtemplate/$&#123;Id&#125;. |
+
+
+
+---
+
+## updateStack
+
+`cloudformation.updateStack`
+
+Updates a stack as specified in the template. After the call completes successfully, the stack update starts. You can check the status of the stack through the DescribeStacks action. To get a copy of the template for an existing stack, you can use the GetTemplate action.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.cloudformation.updateStack({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackName` | `string` | Yes | The name or unique stack ID of the stack to update. |
+| `TemplateBody` | `string` | No | Structure that contains the template body with a minimum length of 1 byte and a maximum length of 51,200 bytes. |
+| `TemplateURL` | `string` | No | The URL of a file that contains the template body. The URL must point to a template that's located in an Amazon S3 bucket or a Systems Manager documen… |
+| `UsePreviousTemplate` | `boolean` | No | Reuse the existing template that is associated with the stack that you are updating. |
+| `StackPolicyDuringUpdateBody` | `string` | No | Structure that contains the temporary overriding stack policy body. |
+| `StackPolicyDuringUpdateURL` | `string` | No | Location of a file that contains the temporary overriding stack policy. |
+| `Parameters` | `object[]` | No | A list of Parameter structures that specify input parameters for the stack. For more information, see the Parameter data type. |
+| `Capabilities` | `string[]` | No | In some cases, you must explicitly acknowledge that your stack template contains certain capabilities in order for CloudFormation to update the stack.… |
+| `ResourceTypes` | `string[]` | No | Specifies which resource types you can work with, such as AWS::EC2::Instance or Custom::MyCustomInstance. |
+| `RoleARN` | `string` | No | The Amazon Resource Name (ARN) of an IAM role that CloudFormation assumes to update the stack. |
+| `RollbackConfiguration` | `object` | No | The rollback triggers for CloudFormation to monitor during stack creation and updating operations, and for the specified monitoring period afterwards. |
+| `StackPolicyBody` | `string` | No | Structure that contains a new stack policy body. You can specify either the StackPolicyBody or the StackPolicyURL parameter, but not both. |
+| `StackPolicyURL` | `string` | No | Location of a file that contains the updated stack policy. The URL must point to a policy (max size: 16KB) located in an S3 bucket in the same Region… |
+| `NotificationARNs` | `string[]` | No | Amazon Simple Notification Service topic Amazon Resource Names (ARNs) that CloudFormation associates with the stack. |
+| `Tags` | `object[]` | No | Key-value pairs to associate with this stack. CloudFormation also propagates these tags to supported resources in the stack. |
+| `DisableRollback` | `boolean` | No | Preserve the state of previously provisioned resources when an operation fails. Default: False |
+| `ClientRequestToken` | `string` | No | A unique identifier for this UpdateStack request. Specify this token if you plan to retry requests so that CloudFormation knows that you're not attemp… |
+| `RetainExceptOnCreate` | `boolean` | No | When set to true, newly created resources are deleted when the operation rolls back. |
+| `DeploymentConfig` | `object` | No | The deployment configuration for this stack operation, including the deployment mode. |
+| `DisableValidation` | `boolean` | No | Set to true to disable pre-deployment validations in changeset or stack operations. Default: false |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Parameters full type">
+
+```text
+{
+  ParameterKey?: string,
+  ParameterValue?: string,
+  UsePreviousValue?: boolean,
+  ResolvedValue?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="RollbackConfiguration full type">
+
+```text
+{
+  RollbackTriggers?: {
+    Arn: string,
+    Type: string
+  }[],
+  MonitoringTimeInMinutes?: number
+}
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="DeploymentConfig full type">
+
+```text
+{
+  Mode?: string,
+  DisableRollback?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackId` | `string \| null` | No | Unique identifier of the stack. |
+| `OperationId` | `string \| null` | No | A unique identifier for this update operation that can be used to track the operation's progress and events. |
+
+
+
+---
+
+## updateStackInstances
+
+`cloudformation.updateStackInstances`
+
+Updates the parameter values for stack instances for the specified accounts, within the specified Amazon Web Services Regions. A stack instance refers to a stack in a specific account and Region.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.cloudformation.updateStackInstances({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackSetName` | `string` | Yes | The name or unique ID of the StackSet associated with the stack instances. |
+| `Accounts` | `string[]` | No | [Self-managed permissions] The account IDs of one or more Amazon Web Services accounts in which you want to update parameter values for stack instance… |
+| `DeploymentTargets` | `object` | No | [Service-managed permissions] The Organizations accounts in which you want to update parameter values for stack instances. |
+| `Regions` | `string[]` | Yes | The names of one or more Amazon Web Services Regions in which you want to update parameter values for stack instances. |
+| `ParameterOverrides` | `object[]` | No | A list of input parameters whose values you want to update for the specified stack instances. |
+| `OperationPreferences` | `object` | No | Preferences for how CloudFormation performs this StackSet operation. |
+| `OperationId` | `string` | No | The unique identifier for this StackSet operation. The operation ID also functions as an idempotency token, to ensure that CloudFormation performs the… |
+| `CallAs` | `string` | No | [Service-managed permissions] Specifies whether you are acting as an account administrator in the organization's management account or as a delegated… One of: SELF, DELEGATED_ADMIN. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="DeploymentTargets full type">
+
+```text
+{
+  Accounts?: string[],
+  AccountsUrl?: string,
+  OrganizationalUnitIds?: string[],
+  AccountFilterType?: string
+}
+```
+</Accordion>
+
+<Accordion title="ParameterOverrides full type">
+
+```text
+{
+  ParameterKey?: string,
+  ParameterValue?: string,
+  UsePreviousValue?: boolean,
+  ResolvedValue?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="OperationPreferences full type">
+
+```text
+{
+  RegionConcurrencyType?: string,
+  RegionOrder?: string[],
+  FailureToleranceCount?: number,
+  FailureTolerancePercentage?: number,
+  MaxConcurrentCount?: number,
+  MaxConcurrentPercentage?: number,
+  ConcurrencyMode?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OperationId` | `string \| null` | No | The unique identifier for this StackSet operation. |
+
+
+
+---
+
+## updateStackSet
+
+`cloudformation.updateStackSet`
+
+Updates the StackSet and associated stack instances in the specified accounts and Amazon Web Services Regions. Even if the StackSet operation created by updating the StackSet fails (completely or partially, below or above a specified failure tolerance), the StackSet is updated with your changes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.cloudformation.updateStackSet({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackSetName` | `string` | Yes | The name or unique ID of the StackSet that you want to update. |
+| `Description` | `string` | No | A brief description of updates that you are making. |
+| `TemplateBody` | `string` | No | The structure that contains the template body, with a minimum length of 1 byte and a maximum length of 51,200 bytes. |
+| `TemplateURL` | `string` | No | The URL of a file that contains the template body. The URL must point to a template (maximum size: 1 MB) that is located in an Amazon S3 bucket or a S… |
+| `UsePreviousTemplate` | `boolean` | No | Use the existing template that's associated with the StackSet that you're updating. |
+| `Parameters` | `object[]` | No | A list of input parameters for the StackSet template. |
+| `Capabilities` | `string[]` | No | In some cases, you must explicitly acknowledge that your stack template contains certain capabilities in order for CloudFormation to update the StackS… |
+| `Tags` | `object[]` | No | The key-value pairs to associate with this StackSet and the stacks created from it. |
+| `OperationPreferences` | `object` | No | Preferences for how CloudFormation performs this StackSet operation. |
+| `AdministrationRoleARN` | `string` | No | [Self-managed permissions] The Amazon Resource Name (ARN) of the IAM role to use to update this StackSet. |
+| `ExecutionRoleName` | `string` | No | The name of the IAM execution role that CloudFormation uses for StackSet operations in your target accounts. |
+| `DeploymentTargets` | `object` | No | [Service-managed permissions] The Organizations accounts in which to update associated stack instances. |
+| `PermissionModel` | `string` | No | Describes how the IAM roles required for StackSet operations are created. One of: SERVICE_MANAGED, SELF_MANAGED. |
+| `AutoDeployment` | `object` | No | [Service-managed permissions] Describes whether StackSets automatically deploys to Organizations accounts that are added to a target organization or o… |
+| `OperationId` | `string` | No | The unique ID for this StackSet operation. The operation ID also functions as an idempotency token, to ensure that CloudFormation performs the StackSe… |
+| `Accounts` | `string[]` | No | [Self-managed permissions] The accounts in which to update associated stack instances. |
+| `Regions` | `string[]` | No | The Amazon Web Services Regions in which to update associated stack instances. |
+| `CallAs` | `string` | No | [Service-managed permissions] Specifies whether you are acting as an account administrator in the organization's management account or as a delegated… One of: SELF, DELEGATED_ADMIN. |
+| `ManagedExecution` | `object` | No | Describes whether CloudFormation performs non-conflicting operations concurrently and queues conflicting operations. |
+| `ExecutionRoleTemplateBody` | `string` | No | The body of the template that creates or updates a custom execution role in target accounts. |
+| `ExecutionRoleTemplateUrl` | `string` | No | The URL of an Amazon S3 object that contains the template that creates or updates a custom execution role in target accounts. |
+| `UseAdminExecutionRole` | `boolean` | No | Specifies whether CloudFormation uses the default service-managed execution role instead of a custom execution role in target accounts. |
+| `StackSetOutputBucket` | `string` | No | The name of the Amazon S3 bucket that stores the execution role stack template body. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Parameters full type">
+
+```text
+{
+  ParameterKey?: string,
+  ParameterValue?: string,
+  UsePreviousValue?: boolean,
+  ResolvedValue?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="OperationPreferences full type">
+
+```text
+{
+  RegionConcurrencyType?: string,
+  RegionOrder?: string[],
+  FailureToleranceCount?: number,
+  FailureTolerancePercentage?: number,
+  MaxConcurrentCount?: number,
+  MaxConcurrentPercentage?: number,
+  ConcurrencyMode?: string
+}
+```
+</Accordion>
+
+<Accordion title="DeploymentTargets full type">
+
+```text
+{
+  Accounts?: string[],
+  AccountsUrl?: string,
+  OrganizationalUnitIds?: string[],
+  AccountFilterType?: string
+}
+```
+</Accordion>
+
+<Accordion title="AutoDeployment full type">
+
+```text
+{
+  Enabled?: boolean,
+  RetainStacksOnAccountRemoval?: boolean,
+  DependsOn?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="ManagedExecution full type">
+
+```text
+{
+  Active?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OperationId` | `string \| null` | No | The unique ID for this StackSet operation. |
+
+
+
+---
+
+## updateTerminationProtection
+
+`cloudformation.updateTerminationProtection`
+
+Updates termination protection for the specified stack. If a user attempts to delete a stack with termination protection enabled, the operation fails and the stack remains unchanged. For more information, see Protect a CloudFormation stack from being deleted in the CloudFormation User Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudformation.updateTerminationProtection({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EnableTerminationProtection` | `boolean` | Yes | Whether to enable termination protection on the specified stack. |
+| `StackName` | `string` | Yes | The name or unique ID of the stack for which you want to set termination protection. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StackId` | `string \| null` | No | The unique ID of the stack. |
+
+
+
+---
+
+## validateTemplate
+
+`cloudformation.validateTemplate`
+
+Validates a specified template. CloudFormation first checks if the template is valid JSON. If it isn't, CloudFormation checks if the template is valid YAML. If both these checks fail, CloudFormation returns a template validation error.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.validateTemplate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TemplateBody` | `string` | No | Structure that contains the template body with a minimum length of 1 byte and a maximum length of 51,200 bytes. |
+| `TemplateURL` | `string` | No | The URL of a file that contains the template body. The URL must point to a template (max size: 1 MB) that is located in an Amazon S3 bucket or a Syste… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Parameters` | `object[] \| null` | No | A list of TemplateParameter structures. |
+| `Description` | `string \| null` | No | The description found within the template. |
+| `Capabilities` | `(string \| null)[] \| null` | No | The capabilities found within the template. If your template contains IAM resources, you must specify the CAPABILITY_IAM or CAPABILITY_NAMED_IAM value… |
+| `CapabilitiesReason` | `string \| null` | No | The list of resources that generated the values in the Capabilities response element. |
+| `DeclaredTransforms` | `(string \| null)[] \| null` | No | A list of the transforms that are declared in the template. |
+
+<AccordionGroup>
+<Accordion title="Parameters full type">
+
+```text
+(
+  {
+    ParameterKey?: string | null,
+    DefaultValue?: string | null,
+    NoEcho?: boolean | null,
+    Description?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

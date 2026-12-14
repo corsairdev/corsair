@@ -1,0 +1,445 @@
+---
+title: "Chargebee API: Price Variants"
+sidebarTitle: "Price Variants"
+description: "Chargebee API reference for Price Variants: 5 `chargebee.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`priceVariants.create`
+
+Create a price variant. This endpoint allows the creation of a new price variant that can be attached to item prices.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.priceVariants.create({ id: 'cust_8gsnbYfsMLds', name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `id` | `string` | Yes | The unique and immutable identifier of the price variant. |
+| `name` | `string` | Yes | A unique name of the price variant. |
+| `external_name` | `string` | No | A unique display name for the price variant. |
+| `description` | `string` | No | Description of the price variant. |
+| `variant_group` | `string` | No | The `variant_group` organizes similar [price_variants](/docs/api/price_variants) to optimize strategies such as bundling, geo-based pricing experiments, and campaign-specific pricing like `cb-atomic-pricing-` for effective grouping. The `variant_group` provides greater flexibility and precision in your pricing models. |
+| `business_entity_id` | `string` | No | The unique ID of the [business entity](/docs/api/business_entities) for this `price_variant`. This is applicable only when multiple business entities have been created for the site. When provided, the operation will read or write data associated with the specified business entity. If not provided, the resource will be created at the site level, and the `business_entity_id` will not be included in the API response. **Note** An alternative way of passing this parameter is by means of a [custom HTTP header](/docs/api/advanced-features#mbe-header-main). |
+| `attributes` | `object` | No | The list of price variant attribute values. Attributes can be used to store additional information about the price variant. For example, for a price variant called 'Germany', the attributes can be 'Country':'Germany', 'City':'Berlin' and so on. |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  name: string[],
+  value: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `price_variant` | `object \| null` | No | Price variant resource offers businesses the flexibility to manage pricing for multiple variations of an [item](/docs/api/items) (plan, addon, or charge) in the Product Catalog. It enables the creation of diverse pricing structures based on variables such as geography, partners, versions, and more. **See also:** For a more detailed understanding of Price Variants, including how to enable, configure, and manage them, as well as their impact on other features, follow these resources: * [Price Variant Overview](https://www.chargebee.com/docs/2.0/variant-pricing-overview.html) * [Enabling Price Variant](https://www.chargebee.com/docs/2.0/variant-pricing-enable.html) * [Configuring Price Variant](https://www.chargebee.com/docs/2.0/variant-pricing-config.html) * [Impacted Features by Price Variant](https://www.chargebee.com/docs/2.0/variant-pricing-impacted-features.html) |
+
+<AccordionGroup>
+<Accordion title="price_variant full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  external_name?: string | null,
+  variant_group?: string | null,
+  description?: string | null,
+  status?: string | null,
+  created_at?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  archived_at?: number | null,
+  business_entity_id?: string | null,
+  deleted?: boolean | null,
+  attributes?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`priceVariants.delete`
+
+Delete a price variant. Deletes the price variant. This is not allowed if price variant is attached to any item price. Once deleted, the id and name of the price variant can be reused.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chargebee.api.priceVariants.delete({ priceVariantId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `priceVariantId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `price_variant` | `object \| null` | No | Price variant resource offers businesses the flexibility to manage pricing for multiple variations of an [item](/docs/api/items) (plan, addon, or charge) in the Product Catalog. It enables the creation of diverse pricing structures based on variables such as geography, partners, versions, and more. **See also:** For a more detailed understanding of Price Variants, including how to enable, configure, and manage them, as well as their impact on other features, follow these resources: * [Price Variant Overview](https://www.chargebee.com/docs/2.0/variant-pricing-overview.html) * [Enabling Price Variant](https://www.chargebee.com/docs/2.0/variant-pricing-enable.html) * [Configuring Price Variant](https://www.chargebee.com/docs/2.0/variant-pricing-config.html) * [Impacted Features by Price Variant](https://www.chargebee.com/docs/2.0/variant-pricing-impacted-features.html) |
+
+<AccordionGroup>
+<Accordion title="price_variant full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  external_name?: string | null,
+  variant_group?: string | null,
+  description?: string | null,
+  status?: string | null,
+  created_at?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  archived_at?: number | null,
+  business_entity_id?: string | null,
+  deleted?: boolean | null,
+  attributes?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`priceVariants.get`
+
+Retrieve a price variant. This endpoint retrieves the details of a specific price variant using its unique identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.priceVariants.get({ priceVariantId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `priceVariantId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `price_variant` | `object \| null` | No | Price variant resource offers businesses the flexibility to manage pricing for multiple variations of an [item](/docs/api/items) (plan, addon, or charge) in the Product Catalog. It enables the creation of diverse pricing structures based on variables such as geography, partners, versions, and more. **See also:** For a more detailed understanding of Price Variants, including how to enable, configure, and manage them, as well as their impact on other features, follow these resources: * [Price Variant Overview](https://www.chargebee.com/docs/2.0/variant-pricing-overview.html) * [Enabling Price Variant](https://www.chargebee.com/docs/2.0/variant-pricing-enable.html) * [Configuring Price Variant](https://www.chargebee.com/docs/2.0/variant-pricing-config.html) * [Impacted Features by Price Variant](https://www.chargebee.com/docs/2.0/variant-pricing-impacted-features.html) |
+
+<AccordionGroup>
+<Accordion title="price_variant full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  external_name?: string | null,
+  variant_group?: string | null,
+  description?: string | null,
+  status?: string | null,
+  created_at?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  archived_at?: number | null,
+  business_entity_id?: string | null,
+  deleted?: boolean | null,
+  attributes?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`priceVariants.list`
+
+List price variants. This endpoint is used to retrieve a list of price variants.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.priceVariants.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `limit` | `number` | No | The number of resources to be returned. |
+| `offset` | `string` | No | Determines your position in the list for pagination. To ensure that the next page is retrieved correctly, always set `offset` to the value of `next_offset` obtained in the previous iteration of the API call. |
+| `id` | `object` | No | optional, string filter Filter variant based on their [id](/docs/api/price_variants) . **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *id\\[is\\] = "basic"* |
+| `name` | `object` | No | optional, string filter Filter variant based on their `name` s. **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *name\\[is\\] = "basic"* |
+| `status` | `object` | No | optional, enumerated string filter Filter variant based on their `status`. Possible values are : active, archived. **Supported operators :** is, is_not, in, not_in **Example →** *status\\[is\\] = "active"* |
+| `updated_at` | `object` | No | optional, timestamp(UTC) in seconds filter Filter product based on their `updated time` . **Supported operators :** after, before, on, between **Example →** *updated_at\\[on\\] = "1243545465"* |
+| `created_at` | `object` | No | optional, timestamp(UTC) in seconds filter Filter product based on their `created time` . **Supported operators :** after, before, on, between **Example →** *created_at\\[before\\] = "1243545465"* |
+| `business_entity_id` | `object` | No | optional, string filter The unique ID of the [business entity](/docs/api/business_entities) of this `price_variant`. [Learn more](/docs/api/using_business_entity_filters_in_product_catalog_list_apis) about all the scenarios before using this filter. **Supported operators :** is, is_present **Example →** *business_entity_id\\[is_present\\] = "true"* |
+| `include_site_level_resources` | `object` | No | optional, boolean filter Default value is `true` . To exclude site-level resources in [specific cases](), set this parameter to `false`. Possible values are : *true, false* **Supported operators :** is **Example →** *include_site_level_resources\\[is\\] = "null"* |
+| `sort_by` | `object` | No | optional, string filter Sorts based on the specified attribute. **Supported attributes :** name, id, status, created_at, updated_at **Supported sort-orders :** asc, desc **Example →** *sort_by\\[asc\\] = "name"* This will sort the result based on the 'name' attribute in ascending(earliest first) order. |
+
+<AccordionGroup>
+<Accordion title="id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="name full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  is?: active | archived,
+  is_not?: active | archived,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  after?: string,
+  before?: string,
+  on?: string,
+  between?: string
+}
+```
+</Accordion>
+
+<Accordion title="created_at full type">
+
+```text
+{
+  after?: string,
+  before?: string,
+  on?: string,
+  between?: string
+}
+```
+</Accordion>
+
+<Accordion title="business_entity_id full type">
+
+```text
+{
+  is?: string,
+  is_present?: true | false
+}
+```
+</Accordion>
+
+<Accordion title="include_site_level_resources full type">
+
+```text
+{
+  is?: true | false
+}
+```
+</Accordion>
+
+<Accordion title="sort_by full type">
+
+```text
+{
+  asc?: name | id | status | created_at | updated_at,
+  desc?: name | id | status | created_at | updated_at
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | — |
+| `next_offset` | `string \| null` | No | This attribute is returned only if more resources are present. To fetch the next set of resources use this value for the input parameter `offset`. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  price_variant?: {
+    id?: string | null,
+    name?: string | null,
+    external_name?: string | null,
+    variant_group?: string | null,
+    description?: string | null,
+    status?: string | null,
+    created_at?: number | null,
+    resource_version?: number | null,
+    updated_at?: number | null,
+    archived_at?: number | null,
+    business_entity_id?: string | null,
+    deleted?: boolean | null,
+    attributes?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`priceVariants.update`
+
+Update a price variant. This endpoint modifies the details of an existing price variant.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.priceVariants.update({ priceVariantId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `priceVariantId` | `string` | Yes | — |
+| `name` | `string` | No | A unique name of the price variant. |
+| `external_name` | `string` | No | A unique display name for the price variant. |
+| `description` | `string` | No | Description of the price variant. |
+| `variant_group` | `string` | No | The `variant_group` organizes similar [price_variants](/docs/api/price_variants) to optimize strategies such as bundling, geo-based pricing experiments, and campaign-specific pricing like `cb-atomic-pricing-` for effective grouping. The `variant_group` provides greater flexibility and precision in your pricing models. |
+| `status` | `active \| archived` | No | Status of a price variant. * active - Active price variant. This price variant can be attached to [item prices](/docs/api/item_prices) . * archived - Archived price variant. This price variant is no longer `active` and cannot be attached to new [item prices](/docs/api/item_prices). Existing item prices that already have this price variant attached will continue to remain as is. |
+| `attributes` | `object` | No | The list of price variant attribute values. Attributes can be used to store additional information about the price variant. For example, for a price variant called 'Germany', the attributes can be 'Country':'Germany', 'City':'Berlin' and so on. |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  name: string[],
+  value: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `price_variant` | `object \| null` | No | Price variant resource offers businesses the flexibility to manage pricing for multiple variations of an [item](/docs/api/items) (plan, addon, or charge) in the Product Catalog. It enables the creation of diverse pricing structures based on variables such as geography, partners, versions, and more. **See also:** For a more detailed understanding of Price Variants, including how to enable, configure, and manage them, as well as their impact on other features, follow these resources: * [Price Variant Overview](https://www.chargebee.com/docs/2.0/variant-pricing-overview.html) * [Enabling Price Variant](https://www.chargebee.com/docs/2.0/variant-pricing-enable.html) * [Configuring Price Variant](https://www.chargebee.com/docs/2.0/variant-pricing-config.html) * [Impacted Features by Price Variant](https://www.chargebee.com/docs/2.0/variant-pricing-impacted-features.html) |
+
+<AccordionGroup>
+<Accordion title="price_variant full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  external_name?: string | null,
+  variant_group?: string | null,
+  description?: string | null,
+  status?: string | null,
+  created_at?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  archived_at?: number | null,
+  business_entity_id?: string | null,
+  deleted?: boolean | null,
+  attributes?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

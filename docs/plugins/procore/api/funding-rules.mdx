@@ -1,0 +1,364 @@
+---
+title: "Procore API: Funding Rules"
+sidebarTitle: "Funding Rules"
+description: "Procore API reference for Funding Rules: 4 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`fundingRules.create`
+
+Create Funding Rule. Creates a funding rule for a project. The rule number is automatically assigned and returned in the response. Requires the `create_funding_rules` granular permission on the Prime Contract tool.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.fundingRules.create({
+	company_id: '8',
+	project_id: '6778',
+	name: 'Three-Way Split',
+	items: [{ funding_source_id: '1', percentage: 33.34 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `name` | `string` | Yes | Display name of the rule. |
+| `description` | `string \| null` | No | Free-text description of the rule. |
+| `items` | `object[]` | Yes | Funding source allocations. Each percentage must be exact at two decimal places, and the items must sum to exactly 100.00. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  funding_source_id: string,
+  percentage: number,
+  rule_priority?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  rule_id?: string | number | null,
+  project_id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null | null,
+  status?: string | null,
+  version?: number | string | null,
+  created_at?: string | number | null,
+  updated_by_id?: string | number | null,
+  updated_at?: string | number | null,
+  items?: {
+    id?: string | number | null,
+    funding_source?: {
+      id?: string | number | null,
+      number?: string | number | null,
+      name?: string | number | null,
+      description?: string | number | null | null,
+      currency_configuration?: {
+        currency_iso_code?: string | number | null | null
+      } | null,
+      status?: string | null,
+      version?: number | string | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null
+    } | null,
+    percentage?: number | string | null,
+    rule_priority?: number | string | null,
+    position?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`fundingRules.get`
+
+Show Funding Rule. Returns a funding rule for a project. Use the optional `include` query parameter to embed related resources (e.g. `include=items` for rule allocation items with funding source details). Requires the `view_funding_rules` granular permission on the Prime Contract tool.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.fundingRules.get({ company_id: '8', project_id: '6778', rule_id: '559163' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `rule_id` | `string` | Yes | Stable logical identifier of the rule, shared across versions. Use in GET and PATCH `/rest/v2.0/companies/{company_id}/projects/{project_id}/funding_sources/rules/{rule_id}`. Do not pass the version-instance `id`. |
+| `include` | `items` | No | Comma-separated list of related resources to embed. Use `items` to include rule allocation items with funding source details. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  rule_id?: string | number | null,
+  project_id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null | null,
+  status?: string | null,
+  version?: number | string | null,
+  created_at?: string | number | null,
+  updated_by_id?: string | number | null,
+  updated_at?: string | number | null,
+  items?: {
+    id?: string | number | null,
+    funding_source?: {
+      id?: string | number | null,
+      number?: string | number | null,
+      name?: string | number | null,
+      description?: string | number | null | null,
+      currency_configuration?: {
+        currency_iso_code?: string | number | null | null
+      } | null,
+      status?: string | null,
+      version?: number | string | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null
+    } | null,
+    percentage?: number | string | null,
+    rule_priority?: number | string | null,
+    position?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`fundingRules.list`
+
+List Funding Rules. Returns funding rules for a project. Use the optional `include` query parameter to embed related resources (e.g. `include=items` for rule allocation items with funding source details). Requires the `view_funding_rules` granular permission on the Prime Contract tool.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.fundingRules.list({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `include` | `items` | No | Comma-separated list of related resources to embed. Use `items` to include rule allocation items with funding source details. |
+| `sort` | `number \| name \| description \| status \| created_at \| updated_at \| -number \| -name \| -description \| -status \| -created_at \| -updated_at` | No | Field to sort by. Prefix with '-' for descending. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  status?: ((ACTIVE | INACTIVE)[] | ACTIVE | INACTIVE)[],
+  rule_id?: string[],
+  number?: string[],
+  currency_iso_code?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    rule_id?: string | number | null,
+    project_id?: string | number | null,
+    number?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null | null,
+    status?: string | null,
+    version?: number | string | null,
+    created_at?: string | number | null,
+    updated_by_id?: string | number | null,
+    updated_at?: string | number | null,
+    items?: {
+      id?: string | number | null,
+      funding_source?: {
+        id?: string | number | null,
+        number?: string | number | null,
+        name?: string | number | null,
+        description?: string | number | null | null,
+        currency_configuration?: {
+          currency_iso_code?: string | number | null | null
+        } | null,
+        status?: string | null,
+        version?: number | string | null,
+        created_at?: string | number | null,
+        updated_at?: string | number | null
+      } | null,
+      percentage?: number | string | null,
+      rule_priority?: number | string | null,
+      position?: number | string | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`fundingRules.update`
+
+Update Funding Rule. Updates a funding rule for a project by creating a new immutable version when name, description, status, or items change. Items are compared by funding source and percentage in order; `rule_priority` is ignored and does not create a new version. An identical payload returns the current version unchanged — no new row, `id`, `version`, or `updated_at` change, change-history row, or `updated` integration event. When `items` is omitted, the current rule items are carried forward. When `status` is provided, it must be the only field in the request body. Requires the `update_funding_rules` granular permission on the Prime Contract tool.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.fundingRules.update({
+	company_id: '8',
+	project_id: '6778',
+	rule_id: '559163',
+	name: 'Updated Three-Way Split',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `rule_id` | `string` | Yes | Stable logical identifier of the rule, shared across versions. Use in GET and PATCH `/rest/v2.0/companies/{company_id}/projects/{project_id}/funding_sources/rules/{rule_id}`. Do not pass the version-instance `id`. |
+| `name` | `string` | No | Display name of the rule. |
+| `description` | `string \| null` | No | Free-text description of the rule. |
+| `status` | `ACTIVE \| INACTIVE` | No | Lifecycle state of the rule. When provided, it must be the only field in the request body. |
+| `items` | `object[]` | No | Full replacement of funding source allocations. Each percentage must be exact at two decimal places, and the items must sum to exactly 100.00. When omitted, current items are carried forward. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  funding_source_id: string,
+  percentage: number,
+  rule_priority?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  rule_id?: string | number | null,
+  project_id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null | null,
+  status?: string | null,
+  version?: number | string | null,
+  created_at?: string | number | null,
+  updated_by_id?: string | number | null,
+  updated_at?: string | number | null,
+  items?: {
+    id?: string | number | null,
+    funding_source?: {
+      id?: string | number | null,
+      number?: string | number | null,
+      name?: string | number | null,
+      description?: string | number | null | null,
+      currency_configuration?: {
+        currency_iso_code?: string | number | null | null
+      } | null,
+      status?: string | null,
+      version?: number | string | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null
+    } | null,
+    percentage?: number | string | null,
+    rule_priority?: number | string | null,
+    position?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,243 @@
+---
+title: "Ahrefs API: Site Audit"
+sidebarTitle: "Site Audit"
+description: "Ahrefs API reference for Site Audit: 4 `ahrefs.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Ahrefs API reference](/plugins/ahrefs/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## issues
+
+`siteAudit.issues`
+
+List Site Audit issues for a project with affected URL counts
+
+**Risk:** `read`
+
+```ts
+await corsair.ahrefs.api.siteAudit.issues({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number` | Yes | The unique identifier of the project. |
+| `date` | `string` | No | A timestamp in YYYY-MM-DDThh:mm:ss format specifying the crawl date to retrieve metrics from. |
+| `date_compared` | `string` | No | A timestamp in YYYY-MM-DDThh:mm:ss format specifying the crawl date to compare metrics with. |
+| `output` | `json` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issues` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="issues full type">
+
+```text
+{
+  added?: number | null,
+  category?: string | null,
+  change?: number | null,
+  crawled?: number | null,
+  importance?: string | null,
+  is_indexable?: boolean | null,
+  issue_id?: string | null,
+  missing?: number | null,
+  name?: string | null,
+  new?: number | null,
+  removed?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pageContent
+
+`siteAudit.pageContent`
+
+Get the crawled content of one page from a Site Audit project
+
+**Risk:** `read`
+
+```ts
+await corsair.ahrefs.api.siteAudit.pageContent({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `select` | `string` | Yes | A comma-separated list of fields to return. |
+| `project_id` | `number` | Yes | The unique identifier of the project. |
+| `target_url` | `string` | Yes | The URL of the page to retrieve content for. |
+| `date` | `string` | No | A timestamp in YYYY-MM-DDThh:mm:ss format specifying the crawl date to retrieve metrics from. |
+| `output` | `json` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page-content` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page-content full type">
+
+```text
+{
+  crawl_datetime?: string | null,
+  page_text?: string | null,
+  page_text_md?: string | null,
+  raw_html?: string | null,
+  rendered_html?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pageExplorer
+
+`siteAudit.pageExplorer`
+
+List crawled pages from a Site Audit project, optionally only those with a given issue
+
+**Risk:** `read`
+
+```ts
+await corsair.ahrefs.api.siteAudit.pageExplorer({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `select` | `string` | No | A comma-separated list of fields to return. |
+| `where` | `string` | No | Filter expression as a JSON string; see the Ahrefs API docs for the fields this endpoint accepts. |
+| `order_by` | `string` | No | A field to order the results by, with optional direction. |
+| `project_id` | `number` | Yes | The unique identifier of the project. |
+| `date` | `string` | No | A timestamp in YYYY-MM-DDThh:mm:ss format specifying the crawl date to retrieve metrics from. |
+| `date_compared` | `string` | No | A timestamp in YYYY-MM-DDThh:mm:ss format specifying the crawl date to compare metrics with. |
+| `issue_id` | `string` | No | The unique identifier of an issue. |
+| `filter_mode` | `added \| new \| removed \| missing \| no_change` | No | Indicates which pages to return compared to the previous crawl. |
+| `offset` | `number` | No | The number of results to skip. |
+| `limit` | `number` | No | The number of results to return. |
+| `timeout` | `number` | No | A manual timeout duration in seconds. |
+| `output` | `json` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pages` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pages full type">
+
+```text
+{
+  backlinks?: number | null,
+  canonical?: string | null,
+  compliant?: boolean | null,
+  content_type?: string | null,
+  depth?: number | null,
+  h1?: string[] | null,
+  http_code?: number | null,
+  incoming_all_links?: number | null,
+  incoming_links?: number | null,
+  is_html?: boolean | null,
+  is_valid_internal_html?: boolean | null,
+  keywords?: string[] | null,
+  loading_time?: number | null,
+  meta_description?: string[] | null,
+  origin?: string | null,
+  page_rating?: number | null,
+  redirect?: string | null,
+  scheme?: string | null,
+  size?: number | null,
+  time_to_first_byte?: number | null,
+  title?: string[] | null,
+  traffic?: number | null,
+  url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## projects
+
+`siteAudit.projects`
+
+List Site Audit projects with health scores and issue counts
+
+**Risk:** `read`
+
+```ts
+await corsair.ahrefs.api.siteAudit.projects({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number` | No | The unique identifier of the project. |
+| `date` | `string` | No | A timestamp in YYYY-MM-DDThh:mm:ss format specifying the crawl date to retrieve metrics from. |
+| `project_name` | `string` | No | Filters projects by name. |
+| `project_url` | `string` | No | Filters projects by target URL (ignores protocol and trailing slash). |
+| `output` | `json` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `healthscores` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="healthscores full type">
+
+```text
+{
+  date?: string | null,
+  health_score?: number | null,
+  project_id?: string | null,
+  project_name?: string | null,
+  status?: string | null,
+  target_mode?: string | null,
+  target_protocol?: string | null,
+  target_url?: string | null,
+  total?: number | null,
+  urls_with_errors?: number | null,
+  urls_with_notices?: number | null,
+  urls_with_warnings?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

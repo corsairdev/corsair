@@ -1,0 +1,1371 @@
+---
+title: "Zoho Billing API: Projects"
+sidebarTitle: "Projects"
+description: "Zoho Billing API reference for Projects: 23 `zohobilling.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Billing API reference](/plugins/zohobilling/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assignUsersTo
+
+`projects.assignUsersTo`
+
+Assign users in Zoho Billing.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.projects.assignUsersTo({ project_id: '460000000026049', user_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Unique identifier of the project. |
+| `organization_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | ID of the user to be added to the project. |
+| `rate` | `number` | No | Total project cost |
+| `budget_hours` | `string` | No | Planned hours for completion of project |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `users` | `object[] \| null` | No | Users of a project |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  user_id?: string | null,
+  is_current_user?: boolean | null,
+  user_name?: string | null,
+  email?: string | null,
+  user_role?: string | null,
+  status?: string | null,
+  rate?: number | null,
+  budget_hours?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## clone
+
+`projects.clone`
+
+Clone a project in Zoho Billing.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.projects.clone({ project_id: '460000000026049', project_name: 'Warehouse rollout', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Unique identifier of the project. |
+| `organization_id` | `string` | Yes | — |
+| `project_name` | `string` | Yes | Name of the project. &lt;code&gt;Maximum length [100]&lt;/code&gt; |
+| `description` | `string` | No | Project description. &lt;code&gt;Maximum length [500]&lt;/code&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `project` | `object \| null` | No | Name of the project |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  project_id?: string | null,
+  project_name?: string | null,
+  customer_id?: string | null,
+  customer_name?: string | null,
+  currency_code?: string | null,
+  description?: string | null,
+  status?: string | null,
+  billing_type?: string | null,
+  rate?: number | null,
+  budget_type?: string | null,
+  total_hours?: string | null,
+  total_amount?: number | null,
+  billed_hours?: string | null,
+  billed_amount?: number | null,
+  un_billed_hours?: string | null,
+  un_billed_amount?: number | null,
+  billable_hours?: string | null,
+  billable_amount?: number | null,
+  non_billable_hours?: string | null,
+  non_billable_amount?: number | null,
+  created_time?: string | null,
+  show_in_dashboard?: boolean | null,
+  tasks?: {
+    task_id?: string | null,
+    task_name?: string | null,
+    description?: string | null,
+    rate?: number | null,
+    budget_hours?: string | null,
+    total_hours?: string | null,
+    billed_hours?: string | null,
+    un_billed_hours?: string | null,
+    non_billable_hours?: string | null,
+    status?: string | null,
+    is_billable?: boolean | null,
+    task_custom_fields?: string | null
+  }[] | null,
+  users?: {
+    user_id?: string | null,
+    is_current_user?: boolean | null,
+    user_name?: string | null,
+    email?: string | null,
+    user_role?: string | null,
+    status?: string | null,
+    rate?: number | null,
+    budget_hours?: string | null,
+    total_hours?: string | null,
+    billed_hours?: string | null,
+    un_billed_hours?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`projects.create`
+
+Create a project in Zoho Billing.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.projects.create({
+	project_name: 'Warehouse rollout',
+	customer_id: '460000000026049',
+	billing_type: 'Zylker Orders',
+	users: [{}],
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `project_name` | `string` | Yes | Name of the project. &lt;code&gt;Maximum length [100]&lt;/code&gt; |
+| `customer_id` | `string` | Yes | ID of the customer. |
+| `description` | `string` | No | Project description. &lt;code&gt;Maximu length [500]&lt;/code&gt; |
+| `billing_type` | `string` | Yes | The way you bill your customer. Allowed Values: &lt;code&gt;fixed_cost_for_project&lt;/code&gt;, &lt;code&gt;based_on_project_hours&lt;/code&gt;, &lt;code&gt;based_on_staff_hours&lt;/code&gt; and &lt;code&gt;based_on_task_hours&lt;/code&gt; |
+| `rate` | `string` | No | Rate of the Project. &lt;br&gt;Mandatory for projects whose billing_type is either &lt;code&gt;fixed_cost_for_project&lt;/code&gt; or &lt;code&gt;based_on_project_hours&lt;/code&gt; |
+| `budget_type` | `string` | No | The way you budget. Allowed Values: &lt;code&gt;total_project_cost&lt;/code&gt;, &lt;code&gt;total_project_hours&lt;/code&gt;, &lt;code&gt;hours_per_task&lt;/code&gt; and &lt;code&gt;hours_per_staff&lt;/code&gt; |
+| `budget_hours` | `string` | No | Task budget hours |
+| `budget_amount` | `string` | No | Give value, if you are estimating total project cost. |
+| `tasks` | `object[]` | No | Tasks comprising a project |
+| `users` | `object[]` | Yes | Users of a project |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  task_name: string,
+  description?: string,
+  rate?: string,
+  budget_hours?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="users full type">
+
+```text
+{
+  user_id?: string,
+  is_current_user?: boolean,
+  user_name?: string,
+  email?: string,
+  user_role?: string,
+  status?: string,
+  rate?: string,
+  budget_hours?: string,
+  total_hours?: string,
+  billed_hours?: string,
+  un_billed_hours?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `project` | `object \| null` | No | Name of the project |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  project_id?: string | null,
+  project_name?: string | null,
+  customer_id?: string | null,
+  customer_name?: string | null,
+  currency_code?: string | null,
+  description?: string | null,
+  status?: string | null,
+  billing_type?: string | null,
+  rate?: number | null,
+  budget_type?: string | null,
+  total_hours?: string | null,
+  total_amount?: number | null,
+  billed_hours?: string | null,
+  billed_amount?: number | null,
+  un_billed_hours?: string | null,
+  un_billed_amount?: number | null,
+  billable_hours?: string | null,
+  billable_amount?: number | null,
+  non_billable_hours?: string | null,
+  non_billable_amount?: number | null,
+  created_time?: string | null,
+  show_in_dashboard?: boolean | null,
+  tasks?: {
+    task_id?: string | null,
+    task_name?: string | null,
+    description?: string | null,
+    rate?: number | null,
+    budget_hours?: string | null,
+    total_hours?: string | null,
+    billed_hours?: string | null,
+    un_billed_hours?: string | null,
+    non_billable_hours?: string | null,
+    status?: string | null,
+    is_billable?: boolean | null,
+    task_custom_fields?: string | null
+  }[] | null,
+  users?: {
+    user_id?: string | null,
+    is_current_user?: boolean | null,
+    user_name?: string | null,
+    email?: string | null,
+    user_role?: string | null,
+    status?: string | null,
+    rate?: number | null,
+    budget_hours?: string | null,
+    total_hours?: string | null,
+    billed_hours?: string | null,
+    un_billed_hours?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTaskIn
+
+`projects.createTaskIn`
+
+Add a project task in Zoho Billing.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.projects.createTaskIn({ project_id: '460000000026049', task_name: 'Zylker Orders', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Unique identifier of the project. |
+| `organization_id` | `string` | Yes | — |
+| `task_name` | `string` | Yes | Name of the task performed in a project |
+| `description` | `string` | No | Project Description - A short note on the project details |
+| `rate` | `number` | No | Total project cost |
+| `budget_hours` | `string` | No | Planned hours for completion of project |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `task` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  project_id?: string | null,
+  task_id?: string | null,
+  currency_id?: string | null,
+  customer_id?: string | null,
+  task_name?: string | null,
+  project_name?: string | null,
+  customer_name?: string | null,
+  billed_hours?: string | null,
+  log_time?: number | null,
+  un_billed_hours?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`projects.delete`
+
+Delete project in Zoho Billing.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohobilling.api.projects.delete({ project_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Unique identifier of the project. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteComment
+
+`projects.deleteComment`
+
+Delete comment in Zoho Billing.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohobilling.api.projects.deleteComment({ project_id: '460000000026049', comment_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Unique identifier of the project. |
+| `comment_id` | `string` | Yes | Unique identifier of the comment. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteTask
+
+`projects.deleteTask`
+
+Delete a project Task.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohobilling.api.projects.deleteTask({ project_id: '460000000026049', task_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Unique identifier of the project. |
+| `organization_id` | `string` | Yes | — |
+| `task_id` | `string` | Yes | Unique identifier of the project task. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`projects.get`
+
+Get a project in Zoho Billing.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.projects.get({ project_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Unique identifier of the project. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `project` | `object \| null` | No | Name of the project |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  project_id?: string | null,
+  project_name?: string | null,
+  customer_id?: string | null,
+  customer_name?: string | null,
+  currency_code?: string | null,
+  description?: string | null,
+  status?: string | null,
+  billing_type?: string | null,
+  rate?: number | null,
+  budget_type?: string | null,
+  total_hours?: string | null,
+  total_amount?: number | null,
+  billed_hours?: string | null,
+  billed_amount?: number | null,
+  un_billed_hours?: string | null,
+  un_billed_amount?: number | null,
+  billable_hours?: string | null,
+  billable_amount?: number | null,
+  non_billable_hours?: string | null,
+  non_billable_amount?: number | null,
+  created_time?: string | null,
+  show_in_dashboard?: boolean | null,
+  tasks?: {
+    task_id?: string | null,
+    task_name?: string | null,
+    description?: string | null,
+    rate?: number | null,
+    budget_hours?: string | null,
+    total_hours?: string | null,
+    billed_hours?: string | null,
+    un_billed_hours?: string | null,
+    non_billable_hours?: string | null,
+    status?: string | null,
+    is_billable?: boolean | null,
+    task_custom_fields?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTask
+
+`projects.getTask`
+
+Get a project task in Zoho Billing.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.projects.getTask({ project_id: '460000000026049', task_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Unique identifier of the project. |
+| `organization_id` | `string` | Yes | — |
+| `task_id` | `string` | Yes | Unique identifier of the project task. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `task` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  project_id?: string | null,
+  project_name?: string | null,
+  task_id?: string | null,
+  task_name?: string | null,
+  description?: string | null,
+  rate?: number | null,
+  status?: string | null,
+  is_billable?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUser
+
+`projects.getUser`
+
+Get a User in Zoho Billing.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.projects.getUser({ project_id: '460000000026049', user_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Unique identifier of the project. |
+| `organization_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | Unique identifier of the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `users` | `object \| null` | No | Users of a project |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  user_id?: string | null,
+  is_current_user?: boolean | null,
+  user_name?: string | null,
+  email?: string | null,
+  user_role?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## inviteUserTo
+
+`projects.inviteUserTo`
+
+Invite user in Zoho Billing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobilling.api.projects.inviteUserTo({
+	project_id: '460000000026049',
+	user_name: 'jason18',
+	email: 'billing@example.test',
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Unique identifier of the project. |
+| `organization_id` | `string` | Yes | — |
+| `user_name` | `string` | Yes | Name of the user. &lt;code&gt;Maximum length [200]&lt;/code&gt; |
+| `email` | `string` | Yes | Email of the user. &lt;code&gt;Maximum length [100]&lt;/code&gt; |
+| `user_role` | `string` | No | Role to be assigned. Allowed Values: &lt;code&gt;staff&lt;/code&gt;, &lt;code&gt;admin&lt;/code&gt; and &lt;code&gt;timesheetstaff&lt;/code&gt; |
+| `rate` | `string` | No | Hourly rate for a task. |
+| `budget_hours` | `string` | No | Planned hours for completion of project |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `users` | `object[] \| null` | No | Users of a project |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  user_id?: string | null,
+  user_name?: string | null,
+  email?: string | null,
+  user_role?: string | null,
+  is_current_user?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`projects.list`
+
+List projects in Zoho Billing.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.projects.list({ organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `filter_by` | `string` | No | Filter projects by any status. Allowed Values: &lt;code&gt;Status.All&lt;/code&gt;, &lt;code&gt;Status.Active&lt;/code&gt; and &lt;code&gt;Status.Inactive&lt;/code&gt; |
+| `customer_id` | `string` | No | Unique ID of the customer. |
+| `sort_column` | `string` | No | Sort projects. Allowed Values: &lt;code&gt;project_name&lt;/code&gt;, &lt;code&gt;customer_name&lt;/code&gt;, &lt;code&gt;rate&lt;/code&gt; and &lt;code&gt;created_time&lt;/code&gt; |
+| `page` | `number` | No | Page number to be fetched. Default value is 1. |
+| `per_page` | `number` | No | Number of records to be fetched per page. Default value is 200. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `projects` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="projects full type">
+
+```text
+{
+  project_id?: string | null,
+  project_name?: string | null,
+  customer_id?: string | null,
+  customer_name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  billing_type?: string | null,
+  rate?: number | null,
+  created_time?: string | null,
+  has_attachment?: boolean | null,
+  total_hours?: string | null,
+  billable_hours?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listComments
+
+`projects.listComments`
+
+List comments in Zoho Billing.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.projects.listComments({ project_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Unique identifier of the project. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  comment_id?: string | null,
+  project_id?: string | null,
+  description?: string | null,
+  commented_by_id?: string | null,
+  commented_by?: string | null,
+  is_current_user?: boolean | null,
+  date?: string | null,
+  date_description?: string | null,
+  time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInvoices
+
+`projects.listInvoices`
+
+List invoices in Zoho Billing.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.projects.listInvoices({ project_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Unique identifier of the project. |
+| `organization_id` | `string` | Yes | — |
+| `sort_column` | `string` | No | Sort invoices raised. Allowed Values: &lt;code&gt;invoice_number&lt;/code&gt;, &lt;code&gt;date&lt;/code&gt;, &lt;code&gt;total&lt;/code&gt;, &lt;code&gt;balance&lt;/code&gt; and &lt;code&gt;created_time&lt;/code&gt; |
+| `page` | `number` | No | Page number to be fetched. Default value is 1. |
+| `per_page` | `number` | No | Number of records to be fetched per page. Default value is 200. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `invoices` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```text
+{
+  invoice_id?: string | null,
+  customer_name?: string | null,
+  status?: string | null,
+  invoice_number?: string | null,
+  reference_number?: string | null,
+  date?: string | null,
+  due_date?: string | null,
+  total?: string | null,
+  balance?: string | null,
+  created_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTasks
+
+`projects.listTasks`
+
+List project tasks in Zoho Billing.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.projects.listTasks({ project_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Unique identifier of the project. |
+| `organization_id` | `string` | Yes | — |
+| `page` | `number` | No | Page number to be fetched. Default value is 1. |
+| `per_page` | `number` | No | Number of records to be fetched per page. Default value is 200. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `tasks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  project_id?: string | null,
+  task_id?: string | null,
+  currency_id?: string | null,
+  customer_id?: string | null,
+  task_name?: string | null,
+  project_name?: string | null,
+  customer_name?: string | null,
+  billed_hours?: string | null,
+  log_time?: number | null,
+  un_billed_hours?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUsers
+
+`projects.listUsers`
+
+List Users in Zoho Billing.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.projects.listUsers({ project_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Unique identifier of the project. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `users` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  user_id?: string | null,
+  is_current_user?: boolean | null,
+  user_name?: string | null,
+  email?: string | null,
+  user_role?: string | null,
+  status?: string | null,
+  rate?: number | null,
+  budget_hours?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markAsActive
+
+`projects.markAsActive`
+
+Activate a project in Zoho Billing.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.projects.markAsActive({ project_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Unique identifier of the project. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## markAsInactive
+
+`projects.markAsInactive`
+
+Deactivate a project.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.projects.markAsInactive({ project_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Unique identifier of the project. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## postCommentOn
+
+`projects.postCommentOn`
+
+Post comment in Zoho Billing.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.projects.postCommentOn({ project_id: '460000000026049', description: 'Quarterly inventory and order review', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Unique identifier of the project. |
+| `organization_id` | `string` | Yes | — |
+| `description` | `string` | Yes | Project description. &lt;code&gt;Maximum length [500]&lt;/code&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `comments` | `object[] \| null` | No | A short noteon the project |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  project_id?: string | null,
+  comment_id?: string | null,
+  description?: string | null,
+  commented_by_id?: string | null,
+  commented_by?: string | null,
+  date?: string | null,
+  date_description?: string | null,
+  time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeUserFrom
+
+`projects.removeUserFrom`
+
+Delete user in Zoho Billing.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohobilling.api.projects.removeUserFrom({ project_id: '460000000026049', user_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Unique identifier of the project. |
+| `organization_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | Unique identifier of the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`projects.update`
+
+Update a project in Zoho Billing.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.projects.update({
+	project_id: '460000000026049',
+	project_name: 'Warehouse rollout',
+	customer_id: '460000000026049',
+	billing_type: 'Zylker Orders',
+	users: [{}],
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Unique identifier of the project. |
+| `organization_id` | `string` | Yes | — |
+| `project_name` | `string` | Yes | Name of the project. &lt;code&gt;Maximum length [100]&lt;/code&gt; |
+| `customer_id` | `string` | Yes | ID of the customer. |
+| `description` | `string` | No | Project description. &lt;code&gt;Maximum length [500]&lt;/code&gt; |
+| `billing_type` | `string` | Yes | The way you bill your customer. Allowed Values: &lt;code&gt;fixed_cost_for_project&lt;/code&gt;, &lt;code&gt;based_on_project_hours&lt;/code&gt;, &lt;code&gt;based_on_staff_hours&lt;/code&gt; and &lt;code&gt;based_on_task_hours&lt;/code&gt; |
+| `rate` | `string` | No | Hourly rate for a task. Mandatory for projects whose billing_type is either &lt;code&gt;fixed_cost_for_project"&lt;/code&gt; or &lt;code&gt;"based_on_project_hours"&lt;/code&gt; |
+| `budget_type` | `string` | No | The way you budget. Allowed Values: &lt;code&gt;total_project_cost&lt;/code&gt;, &lt;code&gt;total_project_hours&lt;/code&gt;, &lt;code&gt;hours_per_task&lt;/code&gt; and &lt;code&gt;hours_per_staff&lt;/code&gt; |
+| `budget_hours` | `string` | No | Task budget hours |
+| `budget_amount` | `string` | No | Give value, if you are estimating total project cost. |
+| `tasks` | `object[]` | No | Tasks comprising a project |
+| `users` | `object[]` | Yes | Users of a project |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  task_name: string,
+  description?: string,
+  rate?: string,
+  budget_hours?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="users full type">
+
+```text
+{
+  user_id?: string,
+  is_current_user?: boolean,
+  user_name?: string,
+  email?: string,
+  user_role?: string,
+  status?: string,
+  rate?: string,
+  budget_hours?: string,
+  total_hours?: string,
+  billed_hours?: string,
+  un_billed_hours?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `project` | `object \| null` | No | Name of the project |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  project_id?: string | null,
+  project_name?: string | null,
+  customer_id?: string | null,
+  customer_name?: string | null,
+  currency_code?: string | null,
+  description?: string | null,
+  status?: string | null,
+  billing_type?: string | null,
+  rate?: number | null,
+  budget_type?: string | null,
+  total_hours?: string | null,
+  total_amount?: number | null,
+  billed_hours?: string | null,
+  billed_amount?: number | null,
+  un_billed_hours?: string | null,
+  un_billed_amount?: number | null,
+  billable_hours?: string | null,
+  billable_amount?: number | null,
+  non_billable_hours?: string | null,
+  non_billable_amount?: number | null,
+  created_time?: string | null,
+  show_in_dashboard?: boolean | null,
+  tasks?: {
+    task_id?: string | null,
+    task_name?: string | null,
+    description?: string | null,
+    rate?: number | null,
+    budget_hours?: string | null,
+    total_hours?: string | null,
+    billed_hours?: string | null,
+    un_billed_hours?: string | null,
+    non_billable_hours?: string | null,
+    status?: string | null,
+    is_billable?: boolean | null,
+    task_custom_fields?: string | null
+  }[] | null,
+  users?: {
+    user_id?: string | null,
+    is_current_user?: boolean | null,
+    user_name?: string | null,
+    email?: string | null,
+    user_role?: string | null,
+    status?: string | null,
+    rate?: number | null,
+    budget_hours?: string | null,
+    total_hours?: string | null,
+    billed_hours?: string | null,
+    un_billed_hours?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateTask
+
+`projects.updateTask`
+
+Update a project task.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.projects.updateTask({
+	project_id: '460000000026049',
+	task_id: '3888833000000114027',
+	task_name: 'Zylker Orders',
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Unique identifier of the project. |
+| `organization_id` | `string` | Yes | — |
+| `task_id` | `string` | Yes | Unique identifier of the project task. |
+| `task_name` | `string` | Yes | Name of the task performed in a project |
+| `description` | `string` | No | Project Description - A short note on the project details |
+| `rate` | `number` | No | Total project cost |
+| `budget_hours` | `string` | No | Planned hours for completion of project |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `task` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  project_id?: string | null,
+  task_id?: string | null,
+  currency_id?: string | null,
+  customer_id?: string | null,
+  task_name?: string | null,
+  project_name?: string | null,
+  customer_name?: string | null,
+  billed_hours?: string | null,
+  log_time?: number | null,
+  un_billed_hours?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateUser
+
+`projects.updateUser`
+
+Update user in Zoho Billing.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.projects.updateUser({ project_id: '460000000026049', user_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Unique identifier of the project. |
+| `organization_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | Unique identifier of the user. |
+| `user_name` | `string` | No | Name of the user. &lt;code&gt;Maximum length [200]&lt;/code&gt; |
+| `user_role` | `string` | No | Role to be assigned. Allowed Values: &lt;code&gt;staff&lt;/code&gt;, &lt;code&gt;admin&lt;/code&gt; and &lt;code&gt;timesheetstaff&lt;/code&gt; |
+| `rate` | `number` | No | Total project cost |
+| `budget_hours` | `string` | No | Planned hours for completion of project |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `users` | `object[] \| null` | No | Users of a project |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  user_id?: string | null,
+  user_name?: string | null,
+  email?: string | null,
+  user_role?: string | null,
+  is_current_user?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

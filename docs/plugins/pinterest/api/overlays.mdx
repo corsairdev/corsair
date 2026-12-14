@@ -1,0 +1,342 @@
+---
+title: "Pinterest API: Overlays"
+sidebarTitle: "Overlays"
+description: "Pinterest API reference for Overlays: 5 `pinterest.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pinterest API reference](/plugins/pinterest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`overlays.create`
+
+Create a new overlay. Overlays are transparent PNG images that Pinterest draws on product images in shopping ads during specific time periods. To use an overlay in an ad account's ad groups, create it with the ad account owner's access token.
+
+**Risk:** `write`
+
+```ts
+await corsair.pinterest.api.overlays.create({
+	name: 'Summer Sale 2026',
+	start_time: 1782000000,
+	user_overlay_id: 'summer-sale-01',
+	images_input: {
+		source_type: 'image_url',
+		items: [{ ratio: 'ONE_TO_ONE', url: 'https://www.northwind-outfitters.com/overlays/summer-sale-1x1.png' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `end_time` | `number` | No | End time of the overlay as a Unix timestamp. In requests, use seconds since epoch. Responses return milliseconds since epoch. Must be greater than start_time when set. |
+| `images_input` | `object` | Yes | Overlay images input for create/update requests. Accepts either base64-encoded image data or image URLs with aspect ratios. |
+| `name` | `string` | Yes | Name of the overlay. Max length 100 characters. |
+| `start_time` | `number` | Yes | Start time of the overlay as a Unix timestamp. In requests, use seconds since epoch. Responses return milliseconds since epoch. |
+| `user_overlay_id` | `string` | No | Merchant-provided overlay ID for external reference. Max length 50 characters when provided. |
+
+<AccordionGroup>
+<Accordion title="images_input full type">
+
+```text
+{
+  items: {
+    data: string,
+    ratio: ONE_TO_ONE | TWO_TO_THREE | THREE_TO_FOUR | FOUR_TO_FIVE
+  }[],
+  source_type: image_base64
+} | {
+  items: {
+    ratio: ONE_TO_ONE | TWO_TO_THREE | THREE_TO_FOUR | FOUR_TO_FIVE,
+    url: string
+  }[],
+  source_type: image_url
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `number \| null` | No | Creation timestamp. Unix timestamp in milliseconds since epoch. |
+| `end_time` | `number \| null` | No | End time of the overlay as a Unix timestamp. In requests, use seconds since epoch. Responses return milliseconds since epoch. Must be greater than start_time when set. |
+| `id` | `string \| null` | No | The unique identifier of the overlay. |
+| `images` | `object[] \| null` | No | Overlay images in responses with generated URLs and signatures. |
+| `merchant_id` | `string \| null` | No | The ID of the merchant that the overlay is associated with. |
+| `name` | `string \| null` | No | Name of the overlay. Max length 100 characters. |
+| `start_time` | `number \| null` | No | Start time of the overlay as a Unix timestamp. In requests, use seconds since epoch. Responses return milliseconds since epoch. |
+| `updated_at` | `number \| null` | No | Last update timestamp. Unix timestamp in milliseconds since epoch. |
+| `user_id` | `string \| null` | No | The ID of the user that the overlay is associated with. |
+| `user_overlay_id` | `string \| null` | No | Merchant-provided overlay ID for external reference. Max length 50 characters when provided. |
+
+<AccordionGroup>
+<Accordion title="images full type">
+
+```text
+{
+  height?: number | null,
+  image_ratio?: string | null,
+  image_signature?: string | null,
+  image_url?: string | null,
+  width?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`overlays.delete`
+
+Delete an overlay by ID. Overlays are transparent PNG images that Pinterest draws on product images in shopping ads during specific time periods.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.overlays.delete({ id: '1106385754497' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the overlay. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  created_at?: number | null,
+  end_time?: number | null,
+  id?: string | null,
+  images?: {
+    height?: number | null,
+    image_ratio?: string | null,
+    image_signature?: string | null,
+    image_url?: string | null,
+    width?: number | null
+  }[] | null,
+  merchant_id?: string | null,
+  name?: string | null,
+  start_time?: number | null,
+  updated_at?: number | null,
+  user_id?: string | null,
+  user_overlay_id?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`overlays.get`
+
+Get an overlay by ID. Overlays are transparent PNG images that Pinterest draws on product images in shopping ads during specific time periods.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.overlays.get({ id: '1106385754497' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the overlay. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `number \| null` | No | Creation timestamp. Unix timestamp in milliseconds since epoch. |
+| `end_time` | `number \| null` | No | End time of the overlay as a Unix timestamp. In requests, use seconds since epoch. Responses return milliseconds since epoch. Must be greater than start_time when set. |
+| `id` | `string \| null` | No | The unique identifier of the overlay. |
+| `images` | `object[] \| null` | No | Overlay images in responses with generated URLs and signatures. |
+| `merchant_id` | `string \| null` | No | The ID of the merchant that the overlay is associated with. |
+| `name` | `string \| null` | No | Name of the overlay. Max length 100 characters. |
+| `start_time` | `number \| null` | No | Start time of the overlay as a Unix timestamp. In requests, use seconds since epoch. Responses return milliseconds since epoch. |
+| `updated_at` | `number \| null` | No | Last update timestamp. Unix timestamp in milliseconds since epoch. |
+| `user_id` | `string \| null` | No | The ID of the user that the overlay is associated with. |
+| `user_overlay_id` | `string \| null` | No | Merchant-provided overlay ID for external reference. Max length 50 characters when provided. |
+
+<AccordionGroup>
+<Accordion title="images full type">
+
+```text
+{
+  height?: number | null,
+  image_ratio?: string | null,
+  image_signature?: string | null,
+  image_url?: string | null,
+  width?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`overlays.list`
+
+Get a list of overlays. Overlays are transparent PNG images that Pinterest draws on product images in shopping ads during specific time periods.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.overlays.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string` | No | Cursor used to fetch the next page of items |
+| `page_size` | `number` | No | Maximum number of items to include in a single page. See documentation on [Pagination](/docs/reference/pagination/) for more information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created_at?: number | null,
+  end_time?: number | null,
+  id?: string | null,
+  images?: {
+    height?: number | null,
+    image_ratio?: string | null,
+    image_signature?: string | null,
+    image_url?: string | null,
+    width?: number | null
+  }[] | null,
+  merchant_id?: string | null,
+  name?: string | null,
+  start_time?: number | null,
+  updated_at?: number | null,
+  user_id?: string | null,
+  user_overlay_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`overlays.update`
+
+Update an overlay by ID. Overlays are transparent PNG images that Pinterest draws on product images in shopping ads during specific time periods.
+
+**Risk:** `write`
+
+```ts
+await corsair.pinterest.api.overlays.update({ id: '1106385754497' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the overlay. |
+| `end_time` | `number` | No | End time of the overlay as a Unix timestamp. In requests, use seconds since epoch. Responses return milliseconds since epoch. Must be greater than start_time when set. |
+| `images_input` | `object` | No | Overlay images input for create/update requests. Accepts either base64-encoded image data or image URLs with aspect ratios. |
+| `name` | `string` | No | Name of the overlay. Max length 100 characters. |
+| `start_time` | `number` | No | Start time of the overlay as a Unix timestamp. In requests, use seconds since epoch. Responses return milliseconds since epoch. |
+| `user_overlay_id` | `string` | No | Merchant-provided overlay ID for external reference. Max length 50 characters when provided. |
+
+<AccordionGroup>
+<Accordion title="images_input full type">
+
+```text
+{
+  items?: {
+    data: string,
+    ratio: ONE_TO_ONE | TWO_TO_THREE | THREE_TO_FOUR | FOUR_TO_FIVE
+  }[],
+  source_type?: image_base64
+} | {
+  items?: {
+    ratio: ONE_TO_ONE | TWO_TO_THREE | THREE_TO_FOUR | FOUR_TO_FIVE,
+    url: string
+  }[],
+  source_type?: image_url
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `number \| null` | No | Creation timestamp. Unix timestamp in milliseconds since epoch. |
+| `end_time` | `number \| null` | No | End time of the overlay as a Unix timestamp. In requests, use seconds since epoch. Responses return milliseconds since epoch. Must be greater than start_time when set. |
+| `id` | `string \| null` | No | The unique identifier of the overlay. |
+| `images` | `object[] \| null` | No | Overlay images in responses with generated URLs and signatures. |
+| `merchant_id` | `string \| null` | No | The ID of the merchant that the overlay is associated with. |
+| `name` | `string \| null` | No | Name of the overlay. Max length 100 characters. |
+| `start_time` | `number \| null` | No | Start time of the overlay as a Unix timestamp. In requests, use seconds since epoch. Responses return milliseconds since epoch. |
+| `updated_at` | `number \| null` | No | Last update timestamp. Unix timestamp in milliseconds since epoch. |
+| `user_id` | `string \| null` | No | The ID of the user that the overlay is associated with. |
+| `user_overlay_id` | `string \| null` | No | Merchant-provided overlay ID for external reference. Max length 50 characters when provided. |
+
+<AccordionGroup>
+<Accordion title="images full type">
+
+```text
+{
+  height?: number | null,
+  image_ratio?: string | null,
+  image_signature?: string | null,
+  image_url?: string | null,
+  width?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

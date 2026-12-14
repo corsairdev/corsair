@@ -1,0 +1,274 @@
+---
+title: "Lemon Squeezy API: Usage Records"
+sidebarTitle: "Usage Records"
+description: "Lemon Squeezy API reference for Usage Records: 3 `lemonsqueezy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lemon Squeezy API reference](/plugins/lemonsqueezy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`usageRecords.create`
+
+Record metered usage against a subscription item: add to the period total, or replace it
+
+**Risk:** `write`
+
+```ts
+await corsair.lemonsqueezy.api.usageRecords.create({ subscriptionItemId: 1, quantity: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionItemId` | `number` | Yes | The usage-based subscription item to record usage against. |
+| `quantity` | `number` | Yes | The usage to report: added to the period total with `increment`, or the new total with `set`. |
+| `action` | `increment \| set` | No | `increment` (the default) adds the quantity to the period total and is for a price with "sum of usage" aggregation. `set` makes the quantity the period total and only works with "most recent usage" aggregation; under "sum of usage" a `set` record is added like an increment. |
+
+The default `increment` adds `quantity` to the period total and suits a "sum of usage" price. `action: "set"` makes `quantity` the total only on a "most recent usage" price; on a sum price it is added like an increment. Only a usage-based subscription item accepts records.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `links` | `object` | No | — |
+| `meta` | `Record<string, JsonValue>` | No | — |
+| `jsonapi` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  id: string,
+  attributes: {
+    subscription_item_id?: number | null,
+    quantity?: number | null,
+    action?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  },
+  relationships?: Record<string, {
+    links?: {
+      related?: string | null,
+      self?: string | null
+    } | null
+  }>,
+  links?: {
+    self?: string | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`usageRecords.get`
+
+Read one usage record, with its quantity and action
+
+**Risk:** `read`
+
+```ts
+await corsair.lemonsqueezy.api.usageRecords.get({ usageRecordId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `usageRecordId` | `string` | Yes | The usage record id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `links` | `object` | No | — |
+| `meta` | `Record<string, JsonValue>` | No | — |
+| `jsonapi` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  id: string,
+  attributes: {
+    subscription_item_id?: number | null,
+    quantity?: number | null,
+    action?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  },
+  relationships?: Record<string, {
+    links?: {
+      related?: string | null,
+      self?: string | null
+    } | null
+  }>,
+  links?: {
+    self?: string | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`usageRecords.list`
+
+List metered usage records, optionally for one subscription item
+
+**Risk:** `read`
+
+```ts
+await corsair.lemonsqueezy.api.usageRecords.list({ subscriptionItemId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageNumber` | `number` | No | The page to read, starting at 1. |
+| `pageSize` | `number` | No | Items per page. Lemon Squeezy caps this at 100. |
+| `sort` | `string` | No | Field to sort by, prefixed with `-` for descending, such as `-createdAt`. The allowed fields differ per resource; an unsupported one answers 400. |
+| `include` | `string[]` | No | Related resources to embed, such as ["subscription-items"]. They arrive in the answer's `included` array. |
+| `subscriptionItemId` | `number` | No | Only usage records of this subscription item. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object` | No | — |
+| `meta` | `object` | Yes | — |
+| `jsonapi` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  id: string,
+  attributes: {
+    subscription_item_id?: number | null,
+    quantity?: number | null,
+    action?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  },
+  relationships?: Record<string, {
+    links?: {
+      related?: string | null,
+      self?: string | null
+    } | null
+  }>,
+  links?: {
+    self?: string | null
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page: {
+    currentPage: number,
+    from?: number | null,
+    lastPage: number,
+    perPage: number,
+    to?: number | null,
+    total?: number | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

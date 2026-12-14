@@ -1,0 +1,500 @@
+---
+title: "PingOne API: Populations"
+sidebarTitle: "Populations"
+description: "PingOne API reference for Populations: 7 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`populations.create`
+
+Creates a new population resource in the specified environment. In the request body, the population `name` is a required property. The `description` property is optional. An optional `default` property can be used to assign the population as the default for the environment. When new users are created in an environment, they are assigned to the environment's default population, unless otherwise specified. When `default` is set to `true`, all other populations within the environment are set to `false`. Populations, by default, use the default password policy and default theme for the environment. However, you've the option to: Assign a password policy specific to this population with the `passwordPolicy.id` property in the request body.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.populations.create({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', name: 'New Policy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `alternativeIdentifiers` | `string[]` | No | Alternative identifiers that can be used to search for populations besides `name`. |
+| `default` | `boolean` | No | The population to use as the default population for the environment. Only one population per environment can be the default. New users are assigned to the default population if it exists, and the Population ID is not provided in the [Create User](https://apidocs.pingidentity.com/pingone/platform/v1/api/#post-create-user) request. |
+| `description` | `string` | No | A string that specifies the description of the population. |
+| `environment` | `object` | No | — |
+| `name` | `string` | Yes | A string that specifies the population name, which must be provided and must be unique within an environment. |
+| `preferredLanguage` | `string` | No | The language locale for the population. If absent, the environment default is used. |
+| `passwordPolicy` | `object` | No | The object reference to the password policy resource. This is an optional property. |
+| `theme` | `object` | No | The object reference to the theme resource. |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="passwordPolicy full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="theme full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `alternativeIdentifiers` | `string[] \| null` | No | Alternative identifiers that can be used to search for populations besides `name`. |
+| `createdAt` | `string \| null` | No | The time the resource was created. |
+| `default` | `boolean \| null` | No | The population to use as the default population for the environment. Only one population per environment can be the default. New users are assigned to the default population if it exists, and the Population ID is not provided in the [Create User](https://apidocs.pingidentity.com/pingone/platform/v1/api/#post-create-user) request. |
+| `description` | `string \| null` | No | A string that specifies the description of the population. |
+| `environment` | `object \| null` | No | — |
+| `id` | `string \| null` | No | A string that specifies the resource’s unique identifier. |
+| `name` | `string \| null` | No | A string that specifies the population name, which must be provided and must be unique within an environment. |
+| `preferredLanguage` | `string \| null` | No | The language locale for the population. If absent, the environment default is used. |
+| `passwordPolicy` | `object \| null` | No | The object reference to the password policy resource. This is an optional property. |
+| `updatedAt` | `string \| null` | No | The time the resource was last updated. |
+| `userCount` | `number \| null` | No | The number of users that belong to the population |
+| `theme` | `object \| null` | No | The object reference to the theme resource. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="passwordPolicy full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="theme full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`populations.delete`
+
+You can perform a `DELETE` operation on the population resource to remove it from the environment. A population can only be deleted if it does not have any associated users and it is not the default population. You can verify that the population resource is empty and not set as the default environment by calling this call to view the `userCount` and `default` values. When successful, the `DELETE` request returns a code `204 No Content` message. Needs the PingOne permission `dir:delete:population`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.populations.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', populationID: '33ac316a-fd67-5e7b-96a5-7f0bae2868a8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `populationID` | `string` | Yes | The ID of the population. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`populations.get`
+
+Views a population in the specified environment. The population ID is specified in the request URL. Needs the PingOne permission `dir:read:population`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.populations.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', populationID: '33ac316a-fd67-5e7b-96a5-7f0bae2868a8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `populationID` | `string` | Yes | The ID of the population. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `alternativeIdentifiers` | `string[] \| null` | No | Alternative identifiers that can be used to search for populations besides `name`. |
+| `createdAt` | `string \| null` | No | The time the resource was created. |
+| `default` | `boolean \| null` | No | The population to use as the default population for the environment. Only one population per environment can be the default. New users are assigned to the default population if it exists, and the Population ID is not provided in the [Create User](https://apidocs.pingidentity.com/pingone/platform/v1/api/#post-create-user) request. |
+| `description` | `string \| null` | No | A string that specifies the description of the population. |
+| `environment` | `object \| null` | No | — |
+| `id` | `string \| null` | No | A string that specifies the resource’s unique identifier. |
+| `name` | `string \| null` | No | A string that specifies the population name, which must be provided and must be unique within an environment. |
+| `preferredLanguage` | `string \| null` | No | The language locale for the population. If absent, the environment default is used. |
+| `passwordPolicy` | `object \| null` | No | The object reference to the password policy resource. This is an optional property. |
+| `updatedAt` | `string \| null` | No | The time the resource was last updated. |
+| `userCount` | `number \| null` | No | The number of users that belong to the population |
+| `theme` | `object \| null` | No | The object reference to the theme resource. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="passwordPolicy full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="theme full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDefaultIdentityProvider
+
+`populations.getDefaultIdentityProvider`
+
+Returns the default identity provider for the specified population in the environment. Needs the PingOne permission `dir:read:population`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.populations.getDefaultIdentityProvider({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', populationID: '33ac316a-fd67-5e7b-96a5-7f0bae2868a8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `populationID` | `string` | Yes | The ID of the population. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the default IdP for the population. |
+| `type` | `string \| null` | No | The type of the default IdP for the population. |
+
+
+
+---
+
+## list
+
+`populations.list`
+
+Returns the complete list of population resources associated with the specified environment. The returned data includes the `id`, which is the population ID required for many user-related API calls. It also shows the `userCount` attribute, which identifies the number of users associated with the population. You can extend the request by: Adding a paging value to limit the number of resources displayed per page. For example: `populations.list?limit=100`.; Adding a SCIM filter for a population ID or population name to display only those resources associated with the specified population. Only the `id` and `name` parameters are supported. For example: `populations.list?filter=id eq "60971d3b-cc5a-4601-9c44-2be541f91bf1"` or `populations.list?filter=name sw "dev"`.; Adding both of the above.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.populations.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `limit` | `number` | No | Adding a paging value to limit the number of resources displayed per page |
+| `filter` | `string` | No | Adding a SCIM filter for a population ID or population name to display only those resources associated with the specified population. Only the id and name parameters are supported |
+| `cursor` | `string` | No | Adding a cursor value to retrieve the next page of results, used with the `limit` parameter. The cursor value is returned in the `_links.next.href` link in the response payload. |
+| `expand` | `string` | No | N/A |
+| `order` | `string` | No | N/A |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  populations?: {
+    _links?: Record<string, {
+      href?: string | null
+    }> | null,
+    alternativeIdentifiers?: string[] | null,
+    createdAt?: string | null,
+    default?: boolean | null,
+    description?: string | null,
+    environment?: {
+      id?: string | null
+    } | null,
+    id?: string | null,
+    name?: string | null,
+    preferredLanguage?: string | null,
+    passwordPolicy?: {
+      id?: string | null
+    } | null,
+    updatedAt?: string | null,
+    userCount?: number | null,
+    theme?: {
+      id?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`populations.update`
+
+To update a population resource, you must know the environment ID and the ID of the population to modify. Use this call to update the attribute values for a population in the specified environment. An optional `default` property can be used to assign the population as the default for the environment. When new users are created, they are assigned to the environment's default population, unless otherwise specified. When `default` is set to `true`, all other populations within the environment are set to `false`. Populations, by default, use the default password policy and default theme for the environment. However, you've the option to: Assign a password policy specific to this population with the `passwordPolicy.id` property in the request body.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.populations.update({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', populationID: '33ac316a-fd67-5e7b-96a5-7f0bae2868a8', name: 'New Policy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `populationID` | `string` | Yes | The ID of the population. |
+| `alternativeIdentifiers` | `string[]` | No | Alternative identifiers that can be used to search for populations besides `name`. |
+| `default` | `boolean` | No | The population to use as the default population for the environment. Only one population per environment can be the default. New users are assigned to the default population if it exists, and the Population ID is not provided in the [Create User](https://apidocs.pingidentity.com/pingone/platform/v1/api/#post-create-user) request. |
+| `description` | `string` | No | A string that specifies the description of the population. |
+| `environment` | `object` | No | — |
+| `name` | `string` | Yes | A string that specifies the population name, which must be provided and must be unique within an environment. |
+| `preferredLanguage` | `string` | No | The language locale for the population. If absent, the environment default is used. |
+| `passwordPolicy` | `object` | No | The object reference to the password policy resource. This is an optional property. |
+| `theme` | `object` | No | The object reference to the theme resource. |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="passwordPolicy full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="theme full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `alternativeIdentifiers` | `string[] \| null` | No | Alternative identifiers that can be used to search for populations besides `name`. |
+| `createdAt` | `string \| null` | No | The time the resource was created. |
+| `default` | `boolean \| null` | No | The population to use as the default population for the environment. Only one population per environment can be the default. New users are assigned to the default population if it exists, and the Population ID is not provided in the [Create User](https://apidocs.pingidentity.com/pingone/platform/v1/api/#post-create-user) request. |
+| `description` | `string \| null` | No | A string that specifies the description of the population. |
+| `environment` | `object \| null` | No | — |
+| `id` | `string \| null` | No | A string that specifies the resource’s unique identifier. |
+| `name` | `string \| null` | No | A string that specifies the population name, which must be provided and must be unique within an environment. |
+| `preferredLanguage` | `string \| null` | No | The language locale for the population. If absent, the environment default is used. |
+| `passwordPolicy` | `object \| null` | No | The object reference to the password policy resource. This is an optional property. |
+| `updatedAt` | `string \| null` | No | The time the resource was last updated. |
+| `userCount` | `number \| null` | No | The number of users that belong to the population |
+| `theme` | `object \| null` | No | The object reference to the theme resource. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="passwordPolicy full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="theme full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDefaultIdentityProvider
+
+`populations.updateDefaultIdentityProvider`
+
+Updates the default identity provider for a population in the specified environment. To specify PingOne as the default identity provider, assign `id` to null, or specify the empty set ("&#123; &#125;"). Needs the PingOne permission `dir:update:population`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.populations.updateDefaultIdentityProvider({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', populationID: '33ac316a-fd67-5e7b-96a5-7f0bae2868a8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `populationID` | `string` | Yes | The ID of the population. |
+| `id` | `string` | No | The ID of the default IdP for the population. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the default IdP for the population. |
+| `type` | `string \| null` | No | The type of the default IdP for the population. |
+
+
+
+---
+

@@ -1,0 +1,168 @@
+---
+title: "noCRM API: Post Sales Tasks"
+sidebarTitle: "Post Sales Tasks"
+description: "noCRM API reference for Post Sales Tasks: 3 `nocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [noCRM API reference](/plugins/nocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createFromTemplate
+
+`postSalesTasks.createFromTemplate`
+
+Create a post-sales process on a lead from a template
+
+**Risk:** `write`
+
+```ts
+await corsair.nocrm.api.postSalesTasks.createFromTemplate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `number` | Yes | Lead's id. The identifier of the lead. |
+| `postSalesTemplateId` | `number` | Yes | The identifier of the post-sales process template. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `tags` | `(string \| null)[] \| null` | No | — |
+| `tasks_count` | `number \| string \| null` | No | — |
+| `tasks_done_count` | `number \| string \| null` | No | — |
+| `next_action_at` | `string \| null` | No | — |
+| `lead_id` | `number \| string \| null` | No | — |
+| `user_id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `tasks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  id?: number | string | null,
+  content?: string | null,
+  position?: number | string | null,
+  status?: string | null,
+  done_at?: any | null,
+  next_action_at?: string | null,
+  follow_up_id?: number | string | null,
+  user_id?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`postSalesTasks.list`
+
+Get list of post-sales tasks
+
+**Risk:** `read`
+
+```ts
+await corsair.nocrm.api.postSalesTasks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `number` | No | Lead's id. Give leadId or userId. |
+| `userId` | `number \| string` | No | User id or email. Give leadId or userId. |
+| `status` | `string[]` | No | Array of status names separated by a comma. Return the post-sales tasks with the specified statuses. The status could be one of these values: todo, standby, done |
+
+GET /api/v2/follow_ups. noCRM requires leadId or userId.
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | null,
+  description?: string | null,
+  status?: string | null,
+  tags?: (string | null)[] | null,
+  tasks_count?: number | string | null,
+  tasks_done_count?: number | string | null,
+  next_action_at?: string | null,
+  lead_id?: number | string | null,
+  user_id?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateTask
+
+`postSalesTasks.updateTask`
+
+Update task
+
+**Risk:** `write`
+
+```ts
+await corsair.nocrm.api.postSalesTasks.updateTask({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `followUpId` | `number` | Yes | The identifier of the post sales task |
+| `taskId` | `number` | Yes | The identifier of the task |
+| `status` | `string` | No | The status could be one of these values: todo, standby, done |
+| `remindDate` | `string` | No | Date of the reminder with the following format: YYYY-MM-DD in the time zone of the account. If the status is changed to standby, this parameter is mandatory, otherwise an error 400 is returned. |
+| `remindTime` | `string` | No | When a reminder date is added, a time can also be set. The format of the time is HH:MM and in 24h. The time can be set every 15 min. It is not mandatory, only the remind_date is mandatory in case of status changed to standby. |
+| `reminderDuration` | `number` | No | When a reminder date and time are added, the duration time can be updated. The duration is a positive integer in minutes and should be one of these values: 0, 15, 30, 45, 60, 90, 120, 150, 180, 240, 480, 720. It is not mandatory, if no duration is set, the default duration time is 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `done_at` | `any \| null` | No | — |
+| `next_action_at` | `string \| null` | No | — |
+| `follow_up_id` | `number \| string \| null` | No | — |
+| `user_id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+

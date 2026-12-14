@@ -1,0 +1,2138 @@
+{
+  "id": "jobber",
+  "displayName": "Jobber",
+  "description": "Manage clients, jobs, quotes, requests, appointments, and invoices in Jobber.",
+  "npmPackageName": "@corsair-dev/jobber",
+  "authTypes": ["api_key", "oauth_2"],
+  "defaultAuthType": "oauth_2",
+  "counts": {
+    "api": 37,
+    "webhooks": 33,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "jobber_account_id"]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature",
+        "jobber_account_id"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "jobber.api.accounts.get",
+      "shortPath": "accounts.get",
+      "description": "The account the authenticated user belongs to.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jobber.api.clients.archive",
+      "shortPath": "clients.archive",
+      "description": "Archives a client in the Jobber GraphQL API.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "clientId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the client"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "client",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, firstName?: string | null, lastName?: string | null, companyName?: string | null, isCompany?: boolean | null, isArchived?: boolean | null } | null"
+          },
+          {
+            "key": "userErrors",
+            "optional": true,
+            "type": "{ message?: string | null, path?: string[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jobber.api.clients.create",
+      "shortPath": "clients.create",
+      "description": "Create a client in the Jobber GraphQL API.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ title?: MR | MS | MRS | MISS | DR, firstName?: string, lastName?: string, companyName?: string, isCompany?: boolean, phones?: { description?: MAIN | WORK | MOBILE | HOME | FAX | OTHER, number?: string, smsAllowed?: boolean, primary?: boolean }[], emails?: { description?: MAIN | WORK | PERSONAL | OTHER, address?: string, primary?: boolean }[], properties?: { address?: { street1?: string, street2?: string, city?: string, country?: string, province?: string, postalCode?: string } }[], billingAddress?: { street1?: string, street2?: string, city?: string, country?: string, province?: string, postalCode?: string }, customFields?: { id?: string, valueBoolean?: boolean, valueNumber?: number, valueSelect?: string, valueText?: string, valueUrl?: string, valueAreaLength?: number, valueAreaWidth?: number }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "client",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, firstName?: string | null, lastName?: string | null, companyName?: string | null, isCompany?: boolean | null, isArchived?: boolean | null } | null"
+          },
+          {
+            "key": "userErrors",
+            "optional": true,
+            "type": "{ message?: string | null, path?: string[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jobber.api.clients.get",
+      "shortPath": "clients.get",
+      "description": "Single client by unique identifier belonging to the account of the authenticated in Service Provider.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the client"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "companyName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "isCompany",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isArchived",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jobber.api.clients.list",
+      "shortPath": "clients.list",
+      "description": "List of 100 recently updated clients satisfying a filter, belonging to the account of the authenticated in Service Provider.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "searchTerm",
+            "optional": true,
+            "type": "string",
+            "description": "Text to match on clients search"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "Returns the elements in the list that come after the specified cursor."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "Returns the elements in the list that come before the specified cursor."
+          },
+          {
+            "key": "first",
+            "optional": true,
+            "type": "number",
+            "description": "Returns the first _n_ elements from the list."
+          },
+          {
+            "key": "last",
+            "optional": true,
+            "type": "number",
+            "description": "Returns the last _n_ elements from the list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nodes",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, firstName?: string | null, lastName?: string | null, companyName?: string | null, isCompany?: boolean | null, isArchived?: boolean | null }[] | null"
+          },
+          {
+            "key": "pageInfo",
+            "optional": true,
+            "type": "{ endCursor?: string | null, startCursor?: string | null, hasNextPage?: boolean | null, hasPreviousPage?: boolean | null } | null"
+          },
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jobber.api.clients.update",
+      "shortPath": "clients.update",
+      "description": "Update a client based on the provided ID.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "clientId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the client"
+          },
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ title?: MR | MS | MRS | MISS | DR, firstName?: string, lastName?: string, companyName?: string, isCompany?: boolean, phonesToAdd?: { description?: MAIN | WORK | MOBILE | HOME | FAX | OTHER, number?: string, smsAllowed?: boolean, primary?: boolean }[], phonesToEdit?: { description?: MAIN | WORK | MOBILE | HOME | FAX | OTHER, number?: string, smsAllowed?: boolean, primary?: boolean, id: string }[], phonesToDelete?: string[], emailsToAdd?: { description?: MAIN | WORK | PERSONAL | OTHER, address?: string, primary?: boolean }[], emailsToEdit?: { description?: MAIN | WORK | PERSONAL | OTHER, address?: string, primary?: boolean, id: string }[], emailsToDelete?: string[], billingAddress?: { street1?: string, street2?: string, city?: string, country?: string, province?: string, postalCode?: string }, customFields?: { id?: string, valueBoolean?: boolean, valueNumber?: number, valueSelect?: string, valueText?: string, valueUrl?: string, valueAreaLength?: number, valueAreaWidth?: number }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "client",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, firstName?: string | null, lastName?: string | null, companyName?: string | null, isCompany?: boolean | null, isArchived?: boolean | null } | null"
+          },
+          {
+            "key": "userErrors",
+            "optional": true,
+            "type": "{ message?: string | null, path?: string[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jobber.api.invoices.create",
+      "shortPath": "invoices.create",
+      "description": "Create a new invoice.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ message?: string, subject?: string, allowClientHubCreditCardPayments?: boolean, allowClientHubAchPayments?: boolean, issuedDate?: string, discount?: { discountRate?: number, discountType?: Percent | Unit }, origin: NEW_MOBILE | NEW_JOBBER_ONLINE | JOB_CLOSE_MOBILE | JOB_CLOSE_JOBBER_ONLINE | VISIT_CLOSE_MOBILE | VISIT_CLOSE_JOBBER_ONLINE | BATCH_INVOICE | AUTOMATIC_PAYMENT | WISETACK | QUOTE_CONVERT_MOBILE, dueDetails: { dueDate?: string, invoiceNet?: number }, jobId?: string, visitIds?: string[], clientId: string, tax: { taxRateId?: string, taxCalculationMethod: EXCLUSIVE | INCLUSIVE }, depositIds?: string[], lineItems: { name: string, category?: Product | Service | Package, cost?: number, description?: string, quantity?: number, date?: string, taxable?: boolean, jobLineItemId?: string }[], customFields?: { customFieldTemplateId: string, value?: string, dimension1?: string, dimension2?: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "invoice",
+            "optional": true,
+            "type": "{ id?: string | null, invoiceNumber?: string | null, invoiceStatus?: string | null, subject?: string | null, dueDate?: string | null, createdAt?: string | null } | null"
+          },
+          {
+            "key": "userErrors",
+            "optional": true,
+            "type": "{ message?: string | null, path?: string[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jobber.api.invoices.delete",
+      "shortPath": "invoices.delete",
+      "description": "Delete an Invoice in the Jobber GraphQL API.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "invoiceId",
+            "optional": false,
+            "type": "string",
+            "description": "The invoice to delete"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deletedInvoice",
+            "optional": true,
+            "type": "{ id?: string | null, invoiceNumber?: string | null, invoiceStatus?: string | null, subject?: string | null, dueDate?: string | null, createdAt?: string | null } | null"
+          },
+          {
+            "key": "userErrors",
+            "optional": true,
+            "type": "{ message?: string | null, path?: string[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jobber.api.invoices.get",
+      "shortPath": "invoices.get",
+      "description": "Single invoice by unique identifier belonging to the account of the authenticated in Service Provider.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the invoice to find"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "invoiceNumber",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "invoiceStatus",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dueDate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jobber.api.invoices.list",
+      "shortPath": "invoices.list",
+      "description": "List of 100 recently updated invoices satisfying a filter, belonging to the account of the authenticated in Service Provider.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "searchTerm",
+            "optional": true,
+            "type": "string",
+            "description": "Text to match on invoice search"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "Returns the elements in the list that come after the specified cursor."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "Returns the elements in the list that come before the specified cursor."
+          },
+          {
+            "key": "first",
+            "optional": true,
+            "type": "number",
+            "description": "Returns the first _n_ elements from the list."
+          },
+          {
+            "key": "last",
+            "optional": true,
+            "type": "number",
+            "description": "Returns the last _n_ elements from the list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nodes",
+            "optional": true,
+            "type": "{ id?: string | null, invoiceNumber?: string | null, invoiceStatus?: string | null, subject?: string | null, dueDate?: string | null, createdAt?: string | null }[] | null"
+          },
+          {
+            "key": "pageInfo",
+            "optional": true,
+            "type": "{ endCursor?: string | null, startCursor?: string | null, hasNextPage?: boolean | null, hasPreviousPage?: boolean | null } | null"
+          },
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jobber.api.invoices.update",
+      "shortPath": "invoices.update",
+      "description": "Edit an invoice in the Jobber GraphQL API.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "invoiceId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the invoice"
+          },
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ message?: string, taxRateId?: string, discount?: { discountRate?: number, discountType?: Percent | Unit }, allowClientHubCreditCardPayments?: boolean, allowClientHubAchPayments?: boolean, invoiceNumber?: string, issuedDate?: string, dueDetails?: { dueDate?: string, invoiceNet?: number }, subject?: string, customFields?: { id?: string, customFieldTemplateId?: string, value?: string, dimension1?: string, dimension2?: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "invoice",
+            "optional": true,
+            "type": "{ id?: string | null, invoiceNumber?: string | null, invoiceStatus?: string | null, subject?: string | null, dueDate?: string | null, createdAt?: string | null } | null"
+          },
+          {
+            "key": "userErrors",
+            "optional": true,
+            "type": "{ message?: string | null, path?: string[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jobber.api.jobs.create",
+      "shortPath": "jobs.create",
+      "description": "Create a job in the Jobber GraphQL API.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ propertyId: string, quoteId?: string, requestId?: string, jobFormIds?: string[], title?: string, jobNumber?: number, instructions?: string, timeframe?: { startAt?: string, durationUnits?: DAYS | WEEKS | MONTHS | YEARS, durationValue?: number }, scheduling: { createVisits: boolean, notifyTeam: boolean, assignedTo?: string[], startTime?: string, endTime?: string, recurrence?: string }, invoicing: { invoicingType: FIXED_PRICE | VISIT_BASED, invoicingSchedule: ON_COMPLETION | PERIODIC | PER_VISIT | NEVER, recurrence?: string }, lineItems?: { name: string, description?: string, category?: Product | Service | Package, unitPrice: number, quantity: number, taxable?: boolean, saveToProductsAndServices: boolean, quoteLineItemId?: string }[], customFields?: { customFieldTemplateId: string, value?: string, dimension1?: string, dimension2?: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job",
+            "optional": true,
+            "type": "{ id?: string | null, jobNumber?: number | null, jobStatus?: string | null, title?: string | null, startAt?: string | null, endAt?: string | null } | null"
+          },
+          {
+            "key": "userErrors",
+            "optional": true,
+            "type": "{ message?: string | null, path?: string[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jobber.api.jobs.deleteMany",
+      "shortPath": "jobs.deleteMany",
+      "description": "Delete a Job in the Jobber GraphQL API.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobIds",
+            "optional": false,
+            "type": "string[]",
+            "description": "IDs of the jobs being deleted"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deletedJobs",
+            "optional": true,
+            "type": "{ id?: string | null, jobNumber?: number | null, jobStatus?: string | null, title?: string | null, startAt?: string | null, endAt?: string | null }[] | null"
+          },
+          {
+            "key": "userErrors",
+            "optional": true,
+            "type": "{ message?: string | null, path?: string[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jobber.api.jobs.get",
+      "shortPath": "jobs.get",
+      "description": "Single job by unique identifier belonging to the account of the authenticated in Service Provider.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the job to find"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "jobNumber",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "jobStatus",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "startAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "endAt",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jobber.api.jobs.list",
+      "shortPath": "jobs.list",
+      "description": "100 recently updated jobs of the logged in account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "searchTerm",
+            "optional": true,
+            "type": "string",
+            "description": "Text to match on job search"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "Returns the elements in the list that come after the specified cursor."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "Returns the elements in the list that come before the specified cursor."
+          },
+          {
+            "key": "first",
+            "optional": true,
+            "type": "number",
+            "description": "Returns the first _n_ elements from the list."
+          },
+          {
+            "key": "last",
+            "optional": true,
+            "type": "number",
+            "description": "Returns the last _n_ elements from the list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nodes",
+            "optional": true,
+            "type": "{ id?: string | null, jobNumber?: number | null, jobStatus?: string | null, title?: string | null, startAt?: string | null, endAt?: string | null }[] | null"
+          },
+          {
+            "key": "pageInfo",
+            "optional": true,
+            "type": "{ endCursor?: string | null, startCursor?: string | null, hasNextPage?: boolean | null, hasPreviousPage?: boolean | null } | null"
+          },
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jobber.api.jobs.update",
+      "shortPath": "jobs.update",
+      "description": "Update a job based on the provided ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the job"
+          },
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ jobNumber?: number, title?: string, instructions?: string, signature?: { rawImage: string }, timeframe?: { startAt?: string, durationUnits?: DAYS | WEEKS | MONTHS | YEARS, durationValue?: number }, scheduling?: { createVisits: boolean, notifyTeam: boolean, assignedTo?: string[], startTime?: string, endTime?: string, recurrence?: string }, invoicing?: { invoicingType: FIXED_PRICE | VISIT_BASED, invoicingSchedule: ON_COMPLETION | PERIODIC | PER_VISIT | NEVER, recurrence?: string }, customFields?: { id?: string, customFieldTemplateId?: string, value?: string, dimension1?: string, dimension2?: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job",
+            "optional": true,
+            "type": "{ id?: string | null, jobNumber?: number | null, jobStatus?: string | null, title?: string | null, startAt?: string | null, endAt?: string | null } | null"
+          },
+          {
+            "key": "userErrors",
+            "optional": true,
+            "type": "{ message?: string | null, path?: string[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jobber.api.productsAndServices.get",
+      "shortPath": "productsAndServices.get",
+      "description": "Retrieve one product or service by its Jobber ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the product or service"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jobber.api.properties.create",
+      "shortPath": "properties.create",
+      "description": "Creates a new Property for an existing client.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "clientId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the client"
+          },
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ properties?: { address?: { street1?: string, street2?: string, city?: string, country?: string, province?: string, postalCode?: string } }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{ id?: string | null, street?: string | null, city?: string | null, province?: string | null, postalCode?: string | null, country?: string | null }[] | null"
+          },
+          {
+            "key": "userErrors",
+            "optional": true,
+            "type": "{ message?: string | null, path?: string[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jobber.api.properties.delete",
+      "shortPath": "properties.delete",
+      "description": "Delete a property in the Jobber GraphQL API.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "propertyId",
+            "optional": false,
+            "type": "string",
+            "description": "The property to delete"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deletedProperty",
+            "optional": true,
+            "type": "{ id?: string | null, street?: string | null, city?: string | null, province?: string | null, postalCode?: string | null, country?: string | null } | null"
+          },
+          {
+            "key": "userErrors",
+            "optional": true,
+            "type": "{ message?: string | null, path?: string[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jobber.api.properties.get",
+      "shortPath": "properties.get",
+      "description": "Single property by unique identifier belonging to the account of the authenticated Service Provider.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the property to find"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "street",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "province",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "postalCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jobber.api.properties.list",
+      "shortPath": "properties.list",
+      "description": "List of 100 recently updated properties, belonging to the account of the authenticated Service Provider.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "searchTerm",
+            "optional": true,
+            "type": "string",
+            "description": "Text to match properties against"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "Returns the elements in the list that come after the specified cursor."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "Returns the elements in the list that come before the specified cursor."
+          },
+          {
+            "key": "first",
+            "optional": true,
+            "type": "number",
+            "description": "Returns the first _n_ elements from the list."
+          },
+          {
+            "key": "last",
+            "optional": true,
+            "type": "number",
+            "description": "Returns the last _n_ elements from the list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nodes",
+            "optional": true,
+            "type": "{ id?: string | null, street?: string | null, city?: string | null, province?: string | null, postalCode?: string | null, country?: string | null }[] | null"
+          },
+          {
+            "key": "pageInfo",
+            "optional": true,
+            "type": "{ endCursor?: string | null, startCursor?: string | null, hasNextPage?: boolean | null, hasPreviousPage?: boolean | null } | null"
+          },
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jobber.api.properties.update",
+      "shortPath": "properties.update",
+      "description": "Modify an existing property.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "propertyId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the property"
+          },
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ address?: { street1?: string, street2?: string, city?: string, country?: string, province?: string, postalCode?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "property",
+            "optional": true,
+            "type": "{ id?: string | null, street?: string | null, city?: string | null, province?: string | null, postalCode?: string | null, country?: string | null } | null"
+          },
+          {
+            "key": "userErrors",
+            "optional": true,
+            "type": "{ message?: string | null, path?: string[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jobber.api.quotes.archive",
+      "shortPath": "quotes.archive",
+      "description": "Archive a Quote in the Jobber GraphQL API.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the quote"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "quote",
+            "optional": true,
+            "type": "{ id?: string | null, quoteNumber?: string | null, quoteStatus?: string | null, title?: string | null, createdAt?: string | null } | null"
+          },
+          {
+            "key": "userErrors",
+            "optional": true,
+            "type": "{ message?: string | null, path?: string[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jobber.api.quotes.create",
+      "shortPath": "quotes.create",
+      "description": "Create a new Quote in the Jobber GraphQL API.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attributes",
+            "optional": false,
+            "type": "{ title?: string, message?: string, quoteNumber?: number, allowClientHubCreditCardPayments?: boolean, allowClientHubAchPayments?: boolean, deposit?: { rate: number, type: Percent | Unit }, discount?: { rate: number, type: Percent | Unit }, clientId: string, propertyId: string, requestId?: string, taxRateId?: string, lineItems: { name: string, description?: string, category?: Product | Service | Package, unitPrice: number, quantity: number, taxable?: boolean, saveToProductsAndServices: boolean, unitCost?: number, optional?: boolean, recommended?: boolean, image?: { id?: string, fileName: string, contentType: string, fileSize: number, fileableType: string, fileableId?: string, s3Key: string } }[], customFields?: { customFieldTemplateId: string, value?: string, dimension1?: string, dimension2?: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "quote",
+            "optional": true,
+            "type": "{ id?: string | null, quoteNumber?: string | null, quoteStatus?: string | null, title?: string | null, createdAt?: string | null } | null"
+          },
+          {
+            "key": "userErrors",
+            "optional": true,
+            "type": "{ message?: string | null, path?: string[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jobber.api.quotes.delete",
+      "shortPath": "quotes.delete",
+      "description": "Delete a Quote in the Jobber GraphQL API.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "quoteId",
+            "optional": false,
+            "type": "string",
+            "description": "The quote to delete"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deletedQuote",
+            "optional": true,
+            "type": "{ id?: string | null, quoteNumber?: string | null, quoteStatus?: string | null, title?: string | null, createdAt?: string | null } | null"
+          },
+          {
+            "key": "userErrors",
+            "optional": true,
+            "type": "{ message?: string | null, path?: string[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jobber.api.quotes.get",
+      "shortPath": "quotes.get",
+      "description": "Single quote by unique identifier belonging to the account of the authenticated in Service Provider.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the quote to find"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "quoteNumber",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "quoteStatus",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jobber.api.quotes.list",
+      "shortPath": "quotes.list",
+      "description": "List of 100 recently updated quotes satisfying a filter, belonging to the account of the authenticated in Service Provider.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "searchTerm",
+            "optional": true,
+            "type": "string",
+            "description": "Text to match on quotes search"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "Returns the elements in the list that come after the specified cursor."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "Returns the elements in the list that come before the specified cursor."
+          },
+          {
+            "key": "first",
+            "optional": true,
+            "type": "number",
+            "description": "Returns the first _n_ elements from the list."
+          },
+          {
+            "key": "last",
+            "optional": true,
+            "type": "number",
+            "description": "Returns the last _n_ elements from the list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nodes",
+            "optional": true,
+            "type": "{ id?: string | null, quoteNumber?: string | null, quoteStatus?: string | null, title?: string | null, createdAt?: string | null }[] | null"
+          },
+          {
+            "key": "pageInfo",
+            "optional": true,
+            "type": "{ endCursor?: string | null, startCursor?: string | null, hasNextPage?: boolean | null, hasPreviousPage?: boolean | null } | null"
+          },
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jobber.api.quotes.update",
+      "shortPath": "quotes.update",
+      "description": "Edit a quote in the Jobber GraphQL API.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "quoteId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the quote"
+          },
+          {
+            "key": "attributes",
+            "optional": false,
+            "type": "{ title?: string, message?: string, quoteNumber?: string, discount?: { rate: number, type: Percent | Unit }, deposit?: { rate: number, type: Percent | Unit }, taxRateId?: string, customFields?: { id?: string, customFieldTemplateId?: string, value?: string, dimension1?: string, dimension2?: string }[], allowClientHubCreditCardPayments?: boolean, allowClientHubAchPayments?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "quote",
+            "optional": true,
+            "type": "{ id?: string | null, quoteNumber?: string | null, quoteStatus?: string | null, title?: string | null, createdAt?: string | null } | null"
+          },
+          {
+            "key": "userErrors",
+            "optional": true,
+            "type": "{ message?: string | null, path?: string[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jobber.api.requests.create",
+      "shortPath": "requests.create",
+      "description": "Create a request in the Jobber GraphQL API.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ clientId: string, propertyId?: string, customFormInput: { formId: string, items?: { answer?: { textAnswer?: string, dateAnswer?: string, checkboxAnswer?: boolean, dropdownAnswer?: string, checkboxGroupAnswer?: string[] }, id?: string }[] }, assessment?: { instructions?: string, schedule?: { notifyTeam?: boolean, startAt?: { date: string, time?: string, timezone: string }, endAt?: { date: string, time?: string, timezone: string }, teamMemberIdsToAssign?: string[] } }, title?: string, source?: SOCIAL_MEDIA | INTERNAL | EXTERNAL }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request",
+            "optional": true,
+            "type": "{ id?: string | null, requestStatus?: string | null, title?: string | null, createdAt?: string | null } | null"
+          },
+          {
+            "key": "userErrors",
+            "optional": true,
+            "type": "{ message?: string | null, path?: string[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jobber.api.requests.delete",
+      "shortPath": "requests.delete",
+      "description": "Delete a Request in the Jobber GraphQL API.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": false,
+            "type": "string",
+            "description": "The identifier of request to be deleted"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deletedRequest",
+            "optional": true,
+            "type": "{ id?: string | null, requestStatus?: string | null, title?: string | null, createdAt?: string | null } | null"
+          },
+          {
+            "key": "userErrors",
+            "optional": true,
+            "type": "{ message?: string | null, path?: string[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jobber.api.requests.get",
+      "shortPath": "requests.get",
+      "description": "Single request by unique identifier belonging to the account of the authenticated in Service Provider.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the request to find"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "requestStatus",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jobber.api.requests.list",
+      "shortPath": "requests.list",
+      "description": "100 recently updated work requests of the logged in account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "searchTerm",
+            "optional": true,
+            "type": "string",
+            "description": "Text to match on request search"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "Returns the elements in the list that come after the specified cursor."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "Returns the elements in the list that come before the specified cursor."
+          },
+          {
+            "key": "first",
+            "optional": true,
+            "type": "number",
+            "description": "Returns the first _n_ elements from the list."
+          },
+          {
+            "key": "last",
+            "optional": true,
+            "type": "number",
+            "description": "Returns the last _n_ elements from the list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nodes",
+            "optional": true,
+            "type": "{ id?: string | null, requestStatus?: string | null, title?: string | null, createdAt?: string | null }[] | null"
+          },
+          {
+            "key": "pageInfo",
+            "optional": true,
+            "type": "{ endCursor?: string | null, startCursor?: string | null, hasNextPage?: boolean | null, hasPreviousPage?: boolean | null } | null"
+          },
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jobber.api.requests.update",
+      "shortPath": "requests.update",
+      "description": "Edit a request in the Jobber GraphQL API.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the request"
+          },
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ title?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request",
+            "optional": true,
+            "type": "{ id?: string | null, requestStatus?: string | null, title?: string | null, createdAt?: string | null } | null"
+          },
+          {
+            "key": "userErrors",
+            "optional": true,
+            "type": "{ message?: string | null, path?: string[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jobber.api.users.get",
+      "shortPath": "users.get",
+      "description": "Single user by unique identifier belonging to the account of the authenticated Service Provider. When a unique identifier is not supplied, the current user is returned.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string",
+            "description": "The unique identifier of the user to find"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "{ full?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jobber.api.users.list",
+      "shortPath": "users.list",
+      "description": "List of 10,000 users satisfying a filter, belonging to the account of the authenticated Service Provider, with admin users being sorted first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "Returns the elements in the list that come after the specified cursor."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "Returns the elements in the list that come before the specified cursor."
+          },
+          {
+            "key": "first",
+            "optional": true,
+            "type": "number",
+            "description": "Returns the first _n_ elements from the list."
+          },
+          {
+            "key": "last",
+            "optional": true,
+            "type": "number",
+            "description": "Returns the last _n_ elements from the list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nodes",
+            "optional": true,
+            "type": "{ id?: string | null, name?: { full?: string | null } | null, status?: string | null }[] | null"
+          },
+          {
+            "key": "pageInfo",
+            "optional": true,
+            "type": "{ endCursor?: string | null, startCursor?: string | null, hasNextPage?: boolean | null, hasPreviousPage?: boolean | null } | null"
+          },
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jobber.api.visits.get",
+      "shortPath": "visits.get",
+      "description": "Single visit by unique identifier associated with a Job, belonging to the account of the authenticated Service Provider.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the visit to find"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "startAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "endAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "isComplete",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jobber.api.visits.list",
+      "shortPath": "visits.list",
+      "description": "A collection of sortable visits. Default sorting order is on `START_AT`, by `ASCENDING`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "Returns the elements in the list that come after the specified cursor."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "Returns the elements in the list that come before the specified cursor."
+          },
+          {
+            "key": "first",
+            "optional": true,
+            "type": "number",
+            "description": "Returns the first _n_ elements from the list."
+          },
+          {
+            "key": "last",
+            "optional": true,
+            "type": "number",
+            "description": "Returns the last _n_ elements from the list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nodes",
+            "optional": true,
+            "type": "{ id?: string | null, title?: string | null, startAt?: string | null, endAt?: string | null, isComplete?: boolean | null }[] | null"
+          },
+          {
+            "key": "pageInfo",
+            "optional": true,
+            "type": "{ endCursor?: string | null, startCursor?: string | null, hasNextPage?: boolean | null, hasPreviousPage?: boolean | null } | null"
+          },
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "jobber.webhooks.appConnect",
+      "shortPath": "appConnect",
+      "description": "Jobber APP_CONNECT events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ webHookEvent: { topic: APP_CONNECT, appId?: string | null, accountId: string, itemId?: string | null, occurredAt?: string | null } }"
+          }
+        ]
+      },
+      "usageExample": "jobber({\n    webhookHooks: {\n        appConnect: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "jobber.webhooks.appDisconnect",
+      "shortPath": "appDisconnect",
+      "description": "Jobber APP_DISCONNECT events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ webHookEvent: { topic: APP_DISCONNECT, appId?: string | null, accountId: string, itemId?: string | null, occurredAt?: string | null } }"
+          }
+        ]
+      },
+      "usageExample": "jobber({\n    webhookHooks: {\n        appDisconnect: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "jobber.webhooks.clientCreate",
+      "shortPath": "clientCreate",
+      "description": "Jobber CLIENT_CREATE events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ webHookEvent: { topic: CLIENT_CREATE, appId?: string | null, accountId: string, itemId?: string | null, occurredAt?: string | null } }"
+          }
+        ]
+      },
+      "usageExample": "jobber({\n    webhookHooks: {\n        clientCreate: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "jobber.webhooks.clientDestroy",
+      "shortPath": "clientDestroy",
+      "description": "Jobber CLIENT_DESTROY events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ webHookEvent: { topic: CLIENT_DESTROY, appId?: string | null, accountId: string, itemId?: string | null, occurredAt?: string | null } }"
+          }
+        ]
+      },
+      "usageExample": "jobber({\n    webhookHooks: {\n        clientDestroy: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "jobber.webhooks.clientUpdate",
+      "shortPath": "clientUpdate",
+      "description": "Jobber CLIENT_UPDATE events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ webHookEvent: { topic: CLIENT_UPDATE, appId?: string | null, accountId: string, itemId?: string | null, occurredAt?: string | null } }"
+          }
+        ]
+      },
+      "usageExample": "jobber({\n    webhookHooks: {\n        clientUpdate: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "jobber.webhooks.invoiceCreate",
+      "shortPath": "invoiceCreate",
+      "description": "Jobber INVOICE_CREATE events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ webHookEvent: { topic: INVOICE_CREATE, appId?: string | null, accountId: string, itemId?: string | null, occurredAt?: string | null } }"
+          }
+        ]
+      },
+      "usageExample": "jobber({\n    webhookHooks: {\n        invoiceCreate: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "jobber.webhooks.invoiceDestroy",
+      "shortPath": "invoiceDestroy",
+      "description": "Jobber INVOICE_DESTROY events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ webHookEvent: { topic: INVOICE_DESTROY, appId?: string | null, accountId: string, itemId?: string | null, occurredAt?: string | null } }"
+          }
+        ]
+      },
+      "usageExample": "jobber({\n    webhookHooks: {\n        invoiceDestroy: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "jobber.webhooks.invoiceUpdate",
+      "shortPath": "invoiceUpdate",
+      "description": "Jobber INVOICE_UPDATE events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ webHookEvent: { topic: INVOICE_UPDATE, appId?: string | null, accountId: string, itemId?: string | null, occurredAt?: string | null } }"
+          }
+        ]
+      },
+      "usageExample": "jobber({\n    webhookHooks: {\n        invoiceUpdate: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "jobber.webhooks.jobCreate",
+      "shortPath": "jobCreate",
+      "description": "Jobber JOB_CREATE events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ webHookEvent: { topic: JOB_CREATE, appId?: string | null, accountId: string, itemId?: string | null, occurredAt?: string | null } }"
+          }
+        ]
+      },
+      "usageExample": "jobber({\n    webhookHooks: {\n        jobCreate: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "jobber.webhooks.jobDestroy",
+      "shortPath": "jobDestroy",
+      "description": "Jobber JOB_DESTROY events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ webHookEvent: { topic: JOB_DESTROY, appId?: string | null, accountId: string, itemId?: string | null, occurredAt?: string | null } }"
+          }
+        ]
+      },
+      "usageExample": "jobber({\n    webhookHooks: {\n        jobDestroy: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "jobber.webhooks.jobUpdate",
+      "shortPath": "jobUpdate",
+      "description": "Jobber JOB_UPDATE events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ webHookEvent: { topic: JOB_UPDATE, appId?: string | null, accountId: string, itemId?: string | null, occurredAt?: string | null } }"
+          }
+        ]
+      },
+      "usageExample": "jobber({\n    webhookHooks: {\n        jobUpdate: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "jobber.webhooks.paymentCreate",
+      "shortPath": "paymentCreate",
+      "description": "Jobber PAYMENT_CREATE events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ webHookEvent: { topic: PAYMENT_CREATE, appId?: string | null, accountId: string, itemId?: string | null, occurredAt?: string | null } }"
+          }
+        ]
+      },
+      "usageExample": "jobber({\n    webhookHooks: {\n        paymentCreate: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "jobber.webhooks.paymentDestroy",
+      "shortPath": "paymentDestroy",
+      "description": "Jobber PAYMENT_DESTROY events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ webHookEvent: { topic: PAYMENT_DESTROY, appId?: string | null, accountId: string, itemId?: string | null, occurredAt?: string | null } }"
+          }
+        ]
+      },
+      "usageExample": "jobber({\n    webhookHooks: {\n        paymentDestroy: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "jobber.webhooks.paymentUpdate",
+      "shortPath": "paymentUpdate",
+      "description": "Jobber PAYMENT_UPDATE events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ webHookEvent: { topic: PAYMENT_UPDATE, appId?: string | null, accountId: string, itemId?: string | null, occurredAt?: string | null } }"
+          }
+        ]
+      },
+      "usageExample": "jobber({\n    webhookHooks: {\n        paymentUpdate: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "jobber.webhooks.payoutCreate",
+      "shortPath": "payoutCreate",
+      "description": "Jobber PAYOUT_CREATE events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ webHookEvent: { topic: PAYOUT_CREATE, appId?: string | null, accountId: string, itemId?: string | null, occurredAt?: string | null } }"
+          }
+        ]
+      },
+      "usageExample": "jobber({\n    webhookHooks: {\n        payoutCreate: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "jobber.webhooks.payoutDestroy",
+      "shortPath": "payoutDestroy",
+      "description": "Jobber PAYOUT_DESTROY events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ webHookEvent: { topic: PAYOUT_DESTROY, appId?: string | null, accountId: string, itemId?: string | null, occurredAt?: string | null } }"
+          }
+        ]
+      },
+      "usageExample": "jobber({\n    webhookHooks: {\n        payoutDestroy: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "jobber.webhooks.payoutUpdate",
+      "shortPath": "payoutUpdate",
+      "description": "Jobber PAYOUT_UPDATE events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ webHookEvent: { topic: PAYOUT_UPDATE, appId?: string | null, accountId: string, itemId?: string | null, occurredAt?: string | null } }"
+          }
+        ]
+      },
+      "usageExample": "jobber({\n    webhookHooks: {\n        payoutUpdate: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "jobber.webhooks.productOrServiceCreate",
+      "shortPath": "productOrServiceCreate",
+      "description": "Jobber PRODUCT_OR_SERVICE_CREATE events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ webHookEvent: { topic: PRODUCT_OR_SERVICE_CREATE, appId?: string | null, accountId: string, itemId?: string | null, occurredAt?: string | null } }"
+          }
+        ]
+      },
+      "usageExample": "jobber({\n    webhookHooks: {\n        productOrServiceCreate: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "jobber.webhooks.productOrServiceDestroy",
+      "shortPath": "productOrServiceDestroy",
+      "description": "Jobber PRODUCT_OR_SERVICE_DESTROY events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ webHookEvent: { topic: PRODUCT_OR_SERVICE_DESTROY, appId?: string | null, accountId: string, itemId?: string | null, occurredAt?: string | null } }"
+          }
+        ]
+      },
+      "usageExample": "jobber({\n    webhookHooks: {\n        productOrServiceDestroy: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "jobber.webhooks.productOrServiceUpdate",
+      "shortPath": "productOrServiceUpdate",
+      "description": "Jobber PRODUCT_OR_SERVICE_UPDATE events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ webHookEvent: { topic: PRODUCT_OR_SERVICE_UPDATE, appId?: string | null, accountId: string, itemId?: string | null, occurredAt?: string | null } }"
+          }
+        ]
+      },
+      "usageExample": "jobber({\n    webhookHooks: {\n        productOrServiceUpdate: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "jobber.webhooks.propertyCreate",
+      "shortPath": "propertyCreate",
+      "description": "Jobber PROPERTY_CREATE events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ webHookEvent: { topic: PROPERTY_CREATE, appId?: string | null, accountId: string, itemId?: string | null, occurredAt?: string | null } }"
+          }
+        ]
+      },
+      "usageExample": "jobber({\n    webhookHooks: {\n        propertyCreate: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "jobber.webhooks.propertyDestroy",
+      "shortPath": "propertyDestroy",
+      "description": "Jobber PROPERTY_DESTROY events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ webHookEvent: { topic: PROPERTY_DESTROY, appId?: string | null, accountId: string, itemId?: string | null, occurredAt?: string | null } }"
+          }
+        ]
+      },
+      "usageExample": "jobber({\n    webhookHooks: {\n        propertyDestroy: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "jobber.webhooks.propertyUpdate",
+      "shortPath": "propertyUpdate",
+      "description": "Jobber PROPERTY_UPDATE events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ webHookEvent: { topic: PROPERTY_UPDATE, appId?: string | null, accountId: string, itemId?: string | null, occurredAt?: string | null } }"
+          }
+        ]
+      },
+      "usageExample": "jobber({\n    webhookHooks: {\n        propertyUpdate: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "jobber.webhooks.quoteCreate",
+      "shortPath": "quoteCreate",
+      "description": "Jobber QUOTE_CREATE events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ webHookEvent: { topic: QUOTE_CREATE, appId?: string | null, accountId: string, itemId?: string | null, occurredAt?: string | null } }"
+          }
+        ]
+      },
+      "usageExample": "jobber({\n    webhookHooks: {\n        quoteCreate: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "jobber.webhooks.quoteDestroy",
+      "shortPath": "quoteDestroy",
+      "description": "Jobber QUOTE_DESTROY events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ webHookEvent: { topic: QUOTE_DESTROY, appId?: string | null, accountId: string, itemId?: string | null, occurredAt?: string | null } }"
+          }
+        ]
+      },
+      "usageExample": "jobber({\n    webhookHooks: {\n        quoteDestroy: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "jobber.webhooks.quoteUpdate",
+      "shortPath": "quoteUpdate",
+      "description": "Jobber QUOTE_UPDATE events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ webHookEvent: { topic: QUOTE_UPDATE, appId?: string | null, accountId: string, itemId?: string | null, occurredAt?: string | null } }"
+          }
+        ]
+      },
+      "usageExample": "jobber({\n    webhookHooks: {\n        quoteUpdate: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "jobber.webhooks.requestCreate",
+      "shortPath": "requestCreate",
+      "description": "Jobber REQUEST_CREATE events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ webHookEvent: { topic: REQUEST_CREATE, appId?: string | null, accountId: string, itemId?: string | null, occurredAt?: string | null } }"
+          }
+        ]
+      },
+      "usageExample": "jobber({\n    webhookHooks: {\n        requestCreate: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "jobber.webhooks.requestDestroy",
+      "shortPath": "requestDestroy",
+      "description": "Jobber REQUEST_DESTROY events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ webHookEvent: { topic: REQUEST_DESTROY, appId?: string | null, accountId: string, itemId?: string | null, occurredAt?: string | null } }"
+          }
+        ]
+      },
+      "usageExample": "jobber({\n    webhookHooks: {\n        requestDestroy: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "jobber.webhooks.requestUpdate",
+      "shortPath": "requestUpdate",
+      "description": "Jobber REQUEST_UPDATE events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ webHookEvent: { topic: REQUEST_UPDATE, appId?: string | null, accountId: string, itemId?: string | null, occurredAt?: string | null } }"
+          }
+        ]
+      },
+      "usageExample": "jobber({\n    webhookHooks: {\n        requestUpdate: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "jobber.webhooks.visitComplete",
+      "shortPath": "visitComplete",
+      "description": "Jobber VISIT_COMPLETE events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ webHookEvent: { topic: VISIT_COMPLETE, appId?: string | null, accountId: string, itemId?: string | null, occurredAt?: string | null } }"
+          }
+        ]
+      },
+      "usageExample": "jobber({\n    webhookHooks: {\n        visitComplete: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "jobber.webhooks.visitCreate",
+      "shortPath": "visitCreate",
+      "description": "Jobber VISIT_CREATE events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ webHookEvent: { topic: VISIT_CREATE, appId?: string | null, accountId: string, itemId?: string | null, occurredAt?: string | null } }"
+          }
+        ]
+      },
+      "usageExample": "jobber({\n    webhookHooks: {\n        visitCreate: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "jobber.webhooks.visitDestroy",
+      "shortPath": "visitDestroy",
+      "description": "Jobber VISIT_DESTROY events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ webHookEvent: { topic: VISIT_DESTROY, appId?: string | null, accountId: string, itemId?: string | null, occurredAt?: string | null } }"
+          }
+        ]
+      },
+      "usageExample": "jobber({\n    webhookHooks: {\n        visitDestroy: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "jobber.webhooks.visitUpdate",
+      "shortPath": "visitUpdate",
+      "description": "Jobber VISIT_UPDATE events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ webHookEvent: { topic: VISIT_UPDATE, appId?: string | null, accountId: string, itemId?: string | null, occurredAt?: string | null } }"
+          }
+        ]
+      },
+      "usageExample": "jobber({\n    webhookHooks: {\n        visitUpdate: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": [],
+  "category": "crm"
+}

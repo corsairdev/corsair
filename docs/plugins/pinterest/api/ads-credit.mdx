@@ -1,0 +1,94 @@
+---
+title: "Pinterest API: Ads Credit"
+sidebarTitle: "Ads Credit"
+description: "Pinterest API reference for Ads Credit: 2 `pinterest.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pinterest API reference](/plugins/pinterest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listDiscounts
+
+`adsCredit.listDiscounts`
+
+Returns the list of discounts applied to the account. This endpoint might not be available to all apps.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.adsCredit.listDiscounts({ ad_account_id: '549755885175' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+| `bookmark` | `string` | No | Cursor used to fetch the next page of items |
+| `page_size` | `number` | No | Maximum number of items to include in a single page. See documentation on [Pagination](/docs/reference/pagination/) for more information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  active?: boolean | null,
+  advertiser_id?: string | null,
+  discountCurrency?: string | null | null,
+  discountInMicroCurrency?: number | null | null,
+  discountType?: string | null | null | null,
+  remainingDiscountInMicroCurrency?: number | null | null,
+  title?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## redeem
+
+`adsCredit.redeem`
+
+Redeem ads credit on behalf of the ad account id and apply it towards billing. This endpoint might not be available to all apps.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.adsCredit.redeem({ ad_account_id: '549755885175', offerCodeHash: '138e9e0ff7e38cf511b880975eb574c09aa9d5e1657590ab0431040da68caa67', validateOnly: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+| `offerCodeHash` | `string` | Yes | Takes in a SHA256 hash of the offerCode. |
+| `validateOnly` | `boolean` | Yes | If true, only validate if we can redeem offer code. Otherwise it will actually apply the offer code to the account |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errorCode` | `number \| null \| null` | No | Error code type if error occurs |
+| `errorMessage` | `string \| null \| null` | No | Reason for failure |
+| `success` | `boolean \| null` | No | Returns true if the offer code was successfully applied(validateOnly=false) or can be applied(validateOnly=true). |
+
+
+
+---
+

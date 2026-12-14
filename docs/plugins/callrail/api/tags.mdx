@@ -1,0 +1,182 @@
+---
+title: "CallRail API: Tags"
+sidebarTitle: "Tags"
+description: "CallRail API reference for Tags: 4 `callrail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CallRail API reference](/plugins/callrail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tags.create`
+
+Creating a Tag in CallRail.
+
+**Risk:** `write`
+
+```ts
+await corsair.callrail.api.tags.create({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', name: 'Follow up' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `name` | `string` | Yes | The name of the tag formatted for display. |
+| `company_id` | `string` | No | Unique identifier for the company. Required if `tag_level=company` or if `tag_level` is left blank. |
+| `color` | `string` | No | The name reference from the available colors. See [Available Colors](https://apidocs.callrail.com/v3/available-colors.md). |
+| `tag_level` | `string` | No | If `tag_level=account`, creates a tag that applies to all companies in the target account. These tags can only be created and edited by administrators since these tag settings apply to all companies. If left blank, a company-level tag will be created. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `tag_level` | `string \| null` | No | — |
+| `color` | `string \| null` | No | — |
+| `background_color` | `string \| null` | No | — |
+| `company_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`tags.delete`
+
+Removing a Tag in CallRail.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.callrail.api.tags.delete({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', tag_id: '1234569' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `tag_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | CallRail accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`tags.list`
+
+Retrieving All Tags in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.tags.list({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `company_id` | `string` | No | If provided, only return tags belonging to this company. |
+| `status` | `string` | No | If provided, only return tags that are `enabled` or `disabled`. |
+| `tag_level` | `string` | No | If provided, only return tags at the specified level (`company` or `account`). You cannot use a filter of `tag_level=account` and a `company_id` filter in the same request. |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `sort` | `string` | No | — |
+| `order` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+| `total_records` | `number \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  tag_level?: string | null,
+  color?: string | null,
+  background_color?: string | null,
+  company_id?: string | null,
+  status?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tags.update`
+
+Updating a Tag in CallRail.
+
+**Risk:** `write`
+
+```ts
+await corsair.callrail.api.tags.update({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', tag_id: '1234569' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `tag_id` | `string` | Yes | — |
+| `name` | `string` | No | The name of the tag formatted for display. Editing a tag will change the tag in every place it’s currently assigned. |
+| `color` | `string` | No | The name reference from the available colors. See [Available Colors](https://apidocs.callrail.com/v3/available-colors.md). |
+| `disabled` | `string` | No | Indicates whether the tag should be available for use (`false`) or not (`true`). Once you disable a tag, it can't be applied to any new interactions. It will not be removed from any interactions it's already been applied to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `tag_level` | `string \| null` | No | — |
+| `color` | `string \| null` | No | — |
+| `background_color` | `string \| null` | No | — |
+| `company_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+

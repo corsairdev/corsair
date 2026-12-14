@@ -1,0 +1,563 @@
+---
+title: "Mailgun API: Alerts"
+sidebarTitle: "Alerts"
+description: "Mailgun API reference for Alerts: 14 `mailgun.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mailgun API reference](/plugins/mailgun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## email.test
+
+`alerts.email.test`
+
+Test message (POST /v1/alerts/email/test).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailgun.api.alerts.email.test({
+	event_type: 'ip_listed',
+	emails: ['johndoe@example.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | Yes | — |
+| `emails` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+
+
+
+---
+
+## events.list
+
+`alerts.events.list`
+
+List events (GET /v1/alerts/events).
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.alerts.events.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `string[] \| null` | No | — |
+
+
+
+---
+
+## settings.list
+
+`alerts.settings.list`
+
+List Alerts (GET /v1/alerts/settings).
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.alerts.settings.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[] \| null` | No | — |
+| `webhooks` | `object \| null` | No | — |
+| `slack` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  id?: string | null,
+  event_type?: string | null,
+  channel?: string | null,
+  settings?: {
+    url?: string | null,
+    emails?: string[] | null,
+    channel_ids?: string[] | null,
+    disabled_channel_ids?: Record<string, {
+      disabled_at?: string | null,
+      reason?: string | null
+    }> | null
+  } | null,
+  disabled_at?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="webhooks full type">
+
+```text
+{
+  signing_key?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="slack full type">
+
+```text
+{
+  token?: string | null,
+  team_id?: string | null | null,
+  team_name?: string | null | null,
+  scope?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## settingsEvents.add
+
+`alerts.settingsEvents.add`
+
+Add Alert (POST /v1/alerts/settings/events).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailgun.api.alerts.settingsEvents.add({
+	event_type: 'ip_listed',
+	channel: 'email',
+	settings: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | Yes | The type of event for which you would like to receive alerts. |
+| `channel` | `email \| webhook \| slack` | Yes | The delivery method for the alert. |
+| `settings` | `object` | Yes | The details pertaining to the specified channel. Please note that the contents of this object differ per channel type. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  url?: string,
+  emails?: string[],
+  channel_ids?: string[],
+  disabled_channel_ids?: Record<string, {
+    disabled_at: string,
+    reason: string
+  }>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for the alert settings record. |
+| `event_type` | `string \| null` | No | The event type that is alerted on. Check GET /v1/alerts/events for possible values. |
+| `channel` | `string \| null` | No | The delivery channel for the alert. |
+| `settings` | `object \| null` | No | This object contains channel-specific settings. |
+| `disabled_at` | `string \| null \| null` | No | When present, the timestamp indicating when a webhook endpoint was disabled. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  url?: string | null,
+  emails?: string[] | null,
+  channel_ids?: string[] | null,
+  disabled_channel_ids?: Record<string, {
+    disabled_at?: string | null,
+    reason?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## settingsEvents.delete
+
+`alerts.settingsEvents.delete`
+
+Remove Alert (DELETE /v1/alerts/settings/events/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailgun.api.alerts.settingsEvents.delete({ id: 'message-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The settings ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+
+
+
+---
+
+## settingsEvents.update
+
+`alerts.settingsEvents.update`
+
+Update Alert (PUT /v1/alerts/settings/events/&#123;id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.alerts.settingsEvents.update({
+	id: 'message-id',
+	event_type: 'ip_listed',
+	channel: 'email',
+	settings: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The settings ID. |
+| `event_type` | `string` | Yes | The type of event for which you would like to receive alerts. |
+| `channel` | `email \| webhook \| slack` | Yes | The delivery method for the alert. |
+| `settings` | `object` | Yes | The details pertaining to the specified channel. Please note that the contents of this object differ per channel type. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  url?: string,
+  emails?: string[],
+  channel_ids?: string[],
+  disabled_channel_ids?: Record<string, {
+    disabled_at: string,
+    reason: string
+  }>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+
+
+
+---
+
+## settingsSlack.delete
+
+`alerts.settingsSlack.delete`
+
+Delete Slack settings.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailgun.api.alerts.settingsSlack.delete({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mailgun accepted the call; it answered with no body. |
+
+
+
+---
+
+## settingsSlack.update
+
+`alerts.settingsSlack.update`
+
+Update Slack settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.alerts.settingsSlack.update({
+	token: '<verification token>',
+	team_id: '5c1a3e7671d81c04c017d5c7',
+	team_name: 'Delivery Operations',
+	scope: 'domain',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | — |
+| `team_id` | `string \| null` | Yes | — |
+| `team_name` | `string \| null` | Yes | — |
+| `scope` | `string \| null` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mailgun accepted the call; it answered with no body. |
+
+
+
+---
+
+## settingsWebhooksSigningKey.update
+
+`alerts.settingsWebhooksSigningKey.update`
+
+Reset Webhook Signing Key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailgun.api.alerts.settingsWebhooksSigningKey.update({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signing_key` | `string \| null` | No | — |
+
+
+
+---
+
+## slack.test
+
+`alerts.slack.test`
+
+Test message (POST /v1/alerts/slack/test).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailgun.api.alerts.slack.test({ event_type: 'ip_listed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | Yes | — |
+| `channel_ids` | `string[]` | No | If omitted would be taken from the event settings |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+
+
+
+---
+
+## slackChannels.get
+
+`alerts.slackChannels.get`
+
+Get Slack channel (GET /v1/alerts/slack/channels/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.alerts.slackChannels.get({ id: 'message-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Slack channel ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `is_archived` | `boolean \| null` | No | — |
+
+
+
+---
+
+## slackChannels.list
+
+`alerts.slackChannels.list`
+
+List Slack channels (GET /v1/alerts/slack/channels).
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.alerts.slackChannels.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `string` | No | Encoded paging information, provided via 'next', 'first' links |
+| `limit` | `number` | No | Limits the number of items returned in a request |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  is_archived?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  previous?: string | null,
+  first?: string | null,
+  next?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## slackOauth.delete
+
+`alerts.slackOauth.delete`
+
+Revoke Slack access token.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailgun.api.alerts.slackOauth.delete({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mailgun accepted the call; it answered with no body. |
+
+
+
+---
+
+## webhooks.test
+
+`alerts.webhooks.test`
+
+Test webhook (POST /v1/alerts/webhooks/test).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailgun.api.alerts.webhooks.test({ event_type: 'ip_listed', url: 'https://api.example.com/webhooks/mailgun' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+
+
+
+---
+

@@ -1,0 +1,148 @@
+---
+title: "Zendesk Sell API: Text Messages"
+sidebarTitle: "Text Messages"
+description: "Zendesk Sell API reference for Text Messages: 2 `zendesksell.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zendesk Sell API reference](/plugins/zendesksell/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`textMessages.get`
+
+Returns a single text message available to the user, according to the unique text message ID provided. If the specified text message does not exist, this query returns an error.
+
+**Risk:** `read`
+
+```ts
+await corsair.zendesksell.api.textMessages.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier of the text message. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  associated_deal_ids?: number[] | null,
+  content?: string | null,
+  created_at?: string | null,
+  id?: number | null,
+  incoming?: boolean | null,
+  resource_id?: number | null,
+  resource_phone_number?: string | null,
+  resource_type?: string | null,
+  send_at?: string | null,
+  updated_at?: string | null,
+  user_id?: number | null,
+  user_phone_number?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`textMessages.list`
+
+Returns Text Messages, according to the parameters provided.
+
+**Risk:** `read`
+
+```ts
+await corsair.zendesksell.api.textMessages.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number to start from. Page numbering starts at 1 and omitting the `page` parameter will return the first page. Maximum page that can be returned is _1000_. |
+| `per_page` | `number` | No | Number of records to return per page. The default limit is _25_ and the maximum number that can be returned is _100_. |
+| `ids` | `string` | No | Comma-separated list of text message IDs to be returned in request. |
+| `resource_type` | `lead \| contact` | No | Name of the type of a resource text messages are attached to. Requires also `resource_id` to be specified. Possible values: `lead`, `contact` |
+| `resource_id` | `number` | No | Unique identifier of a resource text messages are attached to. Requires also resource_type to be specified |
+| `sort_by` | `string` | No | A field to sort by. Default ordering is descending. If you want to change the sort ordering to ascending, append `:asc` to the field e.g. `sort_by=id:desc`. Possible values: `id` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  data?: {
+    associated_deal_ids?: number[] | null,
+    content?: string | null,
+    created_at?: string | null,
+    id?: number | null,
+    incoming?: boolean | null,
+    resource_id?: number | null,
+    resource_phone_number?: string | null,
+    resource_type?: string | null,
+    send_at?: string | null,
+    updated_at?: string | null,
+    user_id?: number | null,
+    user_phone_number?: string | null
+  } | null,
+  meta?: {
+    type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  count?: number | null,
+  links?: {
+    self?: string | null,
+    next?: string | null
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

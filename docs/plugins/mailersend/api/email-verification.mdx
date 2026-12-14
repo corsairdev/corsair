@@ -1,0 +1,504 @@
+---
+title: "MailerSend API: Email Verification"
+sidebarTitle: "Email Verification"
+description: "MailerSend API reference for Email Verification: 8 `mailersend.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MailerSend API reference](/plugins/mailersend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createList
+
+`emailVerification.createList`
+
+Add a new email verification list. Takes 1 to 10,000 addresses per call; with `verify: true` it also starts verification at once, spending one credit per address (up to 10,000 credits).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailersend.api.emailVerification.createList({
+	emails: ['test@example.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Limits: Max: `191` |
+| `list_id` | `string` | No | ID of an existing verification list to append emails to. Limits: List can't be `verifying`, `paused` or `canceled`. |
+| `emails` | `string[]` | Yes | Limits: Min: `1`, Max: `10000` |
+| `verify` | `boolean` | No | If true, immediately starts verification after upload. Requires enough credits for every email in the list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  total?: number | null,
+  verification_started?: any | null,
+  verification_ended?: any | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  status?: {
+    name?: string | null,
+    count?: number | null
+  } | null,
+  source?: string | null,
+  statistics?: {
+    valid?: number | null,
+    catch_all?: number | null,
+    mailbox_full?: number | null,
+    role_based?: number | null,
+    unknown?: number | null,
+    syntax_error?: number | null,
+    typo?: number | null,
+    mailbox_not_found?: number | null,
+    disposable?: number | null,
+    mailbox_blocked?: number | null,
+    failed?: number | null,
+    not_verified?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAsyncStatus
+
+`emailVerification.getAsyncStatus`
+
+Retrieve information about an async email verification status.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.emailVerification.getAsyncStatus({ email_verification_id: 'ynrw7gy1r0jgk02x' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_verification_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  address?: string | null,
+  status?: string | null,
+  result?: string | null,
+  error?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getList
+
+`emailVerification.getList`
+
+Retrieve information about a single email verification list.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.emailVerification.getList({ email_verification_id: 'ynrw7gy1r0jgk02x' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_verification_id` | `string` | Yes | — |
+| `detailed` | `boolean` | No | When true, response includes an `emails` object with paginated email results. |
+| `page` | `number` | No | Only relevant when `detailed=true`. Limits: Min: `1` |
+| `limit` | `number` | No | Only relevant when `detailed=true`. Limits: Min: `1`, Max: `100` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  total?: number | null,
+  verification_started?: any | null,
+  verification_ended?: any | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  status?: {
+    name?: string | null,
+    count?: number | null
+  } | null,
+  source?: string | null,
+  statistics?: {
+    valid?: number | null,
+    catch_all?: number | null,
+    mailbox_full?: number | null,
+    role_based?: number | null,
+    unknown?: number | null,
+    syntax_error?: number | null,
+    typo?: number | null,
+    mailbox_not_found?: number | null,
+    disposable?: number | null,
+    mailbox_blocked?: number | null,
+    failed?: number | null,
+    not_verified?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getListResults
+
+`emailVerification.getListResults`
+
+Get the result for each individual email of an email verification list.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.emailVerification.getListResults({ email_verification_id: 'ynrw7gy1r0jgk02x' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_verification_id` | `string` | Yes | — |
+| `page` | `number` | No | Limits: Min: `1` |
+| `limit` | `number` | No | Default: `25` Limits: Min: `10`, Max: `500` |
+| `results` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  address?: string | null,
+  result?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: any | null,
+  prev?: any | null,
+  next?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  current_page_url?: string | null,
+  from?: number | null,
+  path?: string | null,
+  per_page?: number | null,
+  to?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLists
+
+`emailVerification.listLists`
+
+Get all email verifications lists. Returns a list of items (`id`, `name`, `total`, `verification_started`, `verification_ended`, `created_at` and more) with `links` and `meta` for paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.emailVerification.listLists({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Limits: Min: `1` |
+| `limit` | `number` | No | Default: `25` Limits: Min: `10`, Max: `100` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  total?: number | null,
+  verification_started?: any | null,
+  verification_ended?: any | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  status?: {
+    name?: string | null,
+    count?: number | null
+  } | null,
+  source?: string | null,
+  statistics?: {
+    valid?: number | null,
+    catch_all?: number | null,
+    mailbox_full?: number | null,
+    role_based?: number | null,
+    unknown?: number | null,
+    syntax_error?: number | null,
+    typo?: number | null,
+    mailbox_not_found?: number | null,
+    disposable?: number | null,
+    mailbox_blocked?: number | null,
+    failed?: number | null,
+    not_verified?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: any | null,
+  prev?: any | null,
+  next?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  current_page_url?: string | null,
+  from?: number | null,
+  path?: string | null,
+  per_page?: number | null,
+  to?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verify
+
+`emailVerification.verify`
+
+Verify a single email. Requires `email` in the body; returns `status`. Spends one email verification credit per call.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailersend.api.emailVerification.verify({ email: 'test@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Limits: Max: `320`, valid email address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## verifyAsync
+
+`emailVerification.verifyAsync`
+
+Check a single email and receive the result asynchronously to avoid delays and timeouts. Spends one email verification credit per call.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailersend.api.emailVerification.verifyAsync({ email: 'test@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Limits: Max: `320`, valid email address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  address?: string | null,
+  status?: string | null,
+  result?: any | null,
+  error?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verifyList
+
+`emailVerification.verifyList`
+
+Verify an email verification list. Returns the record: `id`, `name`, `total`, `verification_started`, `verification_ended`, `created_at` and more. Spends one email verification credit for every address in the list, and running it again on a verified list verifies (and spends) again.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailersend.api.emailVerification.verifyList({ email_verification_id: 'ynrw7gy1r0jgk02x' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_verification_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  total?: number | null,
+  verification_started?: string | null,
+  verification_ended?: any | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  status?: {
+    name?: string | null,
+    count?: number | null
+  } | null,
+  source?: string | null,
+  statistics?: {
+    valid?: number | null,
+    catch_all?: number | null,
+    mailbox_full?: number | null,
+    role_based?: number | null,
+    unknown?: number | null,
+    syntax_error?: number | null,
+    typo?: number | null,
+    mailbox_not_found?: number | null,
+    disposable?: number | null,
+    mailbox_blocked?: number | null,
+    failed?: number | null,
+    not_verified?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

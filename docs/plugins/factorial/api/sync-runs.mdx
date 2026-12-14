@@ -1,0 +1,173 @@
+---
+title: "Factorial API: Sync Runs"
+sidebarTitle: "Sync Runs"
+description: "Factorial API reference for Sync Runs: 3 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`syncRuns.create`
+
+Creates a Sync run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.syncRuns.create({ company_id: '1', marketplace_integration_uuid: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | No | Identifier of the company the sync run belongs to. Optional: defaults to the company the credential is scoped to. |
+| `marketplace_integration_uuid` | `string` | No | UUID of the marketplace integration to create a sync run for. Optional: defaults to the integration the OAuth credential belongs to. Sending a different one is rejected. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  status?: string | null,
+  started_at?: string | null,
+  finished_at?: string | null,
+  context?: {
+    from?: string | null,
+    to?: string | null
+  } | null,
+  company_id?: string | null,
+  integration_uuid?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`syncRuns.get`
+
+Reads a single Sync run.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.syncRuns.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | identifier of sync run |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  status?: string | null,
+  started_at?: string | null,
+  finished_at?: string | null,
+  context?: {
+    from?: string | null,
+    to?: string | null
+  } | null,
+  company_id?: string | null,
+  integration_uuid?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`syncRuns.list`
+
+Reads all Sync runs. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.syncRuns.list({ marketplace_integration_uuid: '123e4567-e89b-12d3-a456-426614174000', created_at_gteq: '2026-07-01T00:00:00.000Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | identifier of sync run |
+| `marketplace_integration_uuid` | `string` | Yes | UUID of the marketplace integration to filter sync runs by. |
+| `created_at_gteq` | `string` | Yes | Filter sync runs by their creation timestamp (`created_at`), on or after this timestamp (inclusive). |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    status?: string | null,
+    started_at?: string | null,
+    finished_at?: string | null,
+    context?: {
+      from?: string | null,
+      to?: string | null
+    } | null,
+    company_id?: string | null,
+    integration_uuid?: string | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

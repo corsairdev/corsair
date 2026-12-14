@@ -1,0 +1,121 @@
+---
+title: "Ironclad API: Workflow Roles"
+sidebarTitle: "Workflow Roles"
+description: "Ironclad API reference for Workflow Roles: 2 `ironclad.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Ironclad API reference](/plugins/ironclad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listEligibleAssignees
+
+`workflowRoles.listEligibleAssignees`
+
+Returns a paginated list of users eligible to be assigned to the specified role on the workflow along with the user ID of current assignee if a user is already assigned to the role. OAuth Scope required: `public.workflows.readRoleAssignees`.
+
+**Risk:** `read`
+
+```ts
+await corsair.ironclad.api.workflowRoles.listEligibleAssignees({ id: '611fbd699f4a33b41d9f8295', roleName: 'Legal Approver' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `id` | `string` | Yes | The unique identifier or Ironclad ID of a workflow. |
+| `roleName` | `string` | Yes | The display name of the role, URL-encoded (e.g. `Legal%20Approver`). |
+| `page` | `number` | No | The page number used when paginating through a list of results. |
+| `pageSize` | `number` | No | A limit of the number of results to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | The zero-based page number for paginating through results. |
+| `pageSize` | `number \| null` | No | The number of items to return per page |
+| `count` | `number \| null` | No | The total number of items available across all pages |
+| `list` | `object[] \| null` | No | The list of users eligible to be assigned to the role |
+| `defaultAssignee` | `object \| null` | No | The user assigned to the role by default. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  userId?: string | null,
+  email?: string | null,
+  displayName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="defaultAssignee full type">
+
+```text
+{
+  userId?: string | null,
+  email?: string | null,
+  displayName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAssignment
+
+`workflowRoles.updateAssignment`
+
+Updates the assignment of the specified role (e.g. Archiver, Signature Coordinator, etc.) on the workflow to a new user. The new assignee must be eligible to be assigned to the role per the workflow definition configured in workflow designer. Note: If a role is assigned to another role in the workflow configuration, the new assignee will be assigned to both roles. OAuth Scope required: `public.workflows.updateRoleAssignment`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ironclad.api.workflowRoles.updateAssignment({ id: '611fbd699f4a33b41d9f8295', roleName: 'Legal%20Approver', userId: '61968ae4945dcecf4a78cc83' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `id` | `string` | Yes | The unique identifier or Ironclad ID of a workflow. |
+| `roleName` | `string` | Yes | The display name of the role, URL-encoded (e.g. `Legal%20Approver`). |
+| `userId` | `string` | Yes | The id of the Ironclad user to assign to the role. Must be eligible to be assigned to the role. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  roleName?: string | null,
+  assignee?: {
+    userId?: string | null,
+    displayName?: string | null,
+    email?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

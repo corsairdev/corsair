@@ -1,0 +1,212 @@
+---
+title: "PingOne API: Admin Config"
+sidebarTitle: "Admin Config"
+description: "PingOne API reference for Admin Config: 2 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`adminConfig.get`
+
+Returns the administrator sign-on configuration associated with the specified environment. Needs the PingOne permission `admin:read:config`. The reference documents these request shapes: populations.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.adminConfig.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `allowedMethods` | `object \| null` | No | Indicates the methods to enable or disable for admin sign-on. Required properties are `TOTP` (temporary one-time password), `FIDO2`, or `EMAIL`. |
+| `authenticationMethod` | `string \| null` | No | Indicates whether to use PingOne MFA, an external IdP, or a combination of both for admin sign-on. Possible values are `PINGONE`, `EXTERNAL`, or `HYBRID`. The default is `PINGONE`. |
+| `createdAt` | `string \| null` | No | The timestamp the resource was created. |
+| `environment` | `object \| null` | No | — |
+| `hasFido2Capabilities` | `boolean \| null` | No | Indicates whether the environment supports FIDO2 passkeys for MFA. |
+| `isPingIDInBOM` | `boolean \| null` | No | Indicates whether the environment supports PingID for MFA. |
+| `mfaStatus` | `string \| null` | No | This property must be set to `ENFORCE` as MFA is required for administrator sign-ons. This property applies only to the specified environment. |
+| `provider` | `object \| null` | No | — |
+| `recovery` | `boolean \| null` | No | Indicates whether to allow account recovery within the admin policy. |
+| `updatedAt` | `string \| null` | No | The timestamp the resource was last updated. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="allowedMethods full type">
+
+```text
+{
+  EMAIL?: string | null,
+  FIDO2?: string | null,
+  TOTP?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="provider full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`adminConfig.update`
+
+This call updates the administrator sign-on configuration for the environment to *require* PingOne MFA for administrator sign-ons. Needs the PingOne permission `admin:update:config`. The reference documents these request shapes: enhanced; external IdP; populations (hybrid).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.adminConfig.update({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	authenticationMethod: 'PINGONE',
+	recovery: true,
+	mfaStatus: 'ENFORCE',
+	allowedMethods: { TOTP: '{"enabled":true}', FIDO2: '{"enabled":true}', EMAIL: '{"enabled":true}' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `allowedMethods` | `object` | No | Indicates the methods to enable or disable for admin sign-on. Required properties are `TOTP` (temporary one-time password), `FIDO2`, or `EMAIL`. |
+| `authenticationMethod` | `PINGONE \| EXTERNAL \| HYBRID` | Yes | Indicates whether to use PingOne MFA, an external IdP, or a combination of both for admin sign-on. Possible values are `PINGONE`, `EXTERNAL`, or `HYBRID`. The default is `PINGONE`. |
+| `environment` | `object` | No | — |
+| `mfaStatus` | `ENFORCE` | Yes | This property must be set to `ENFORCE` as MFA is required for administrator sign-ons. This property applies only to the specified environment. |
+| `provider` | `object` | No | — |
+| `recovery` | `boolean` | Yes | Indicates whether to allow account recovery within the admin policy. |
+
+<AccordionGroup>
+<Accordion title="allowedMethods full type">
+
+```text
+{
+  EMAIL: string,
+  FIDO2: string,
+  TOTP: string
+}
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="provider full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `allowedMethods` | `object \| null` | No | Indicates the methods to enable or disable for admin sign-on. Required properties are `TOTP` (temporary one-time password), `FIDO2`, or `EMAIL`. |
+| `authenticationMethod` | `string \| null` | No | Indicates whether to use PingOne MFA, an external IdP, or a combination of both for admin sign-on. Possible values are `PINGONE`, `EXTERNAL`, or `HYBRID`. The default is `PINGONE`. |
+| `createdAt` | `string \| null` | No | The timestamp the resource was created. |
+| `environment` | `object \| null` | No | — |
+| `hasFido2Capabilities` | `boolean \| null` | No | Indicates whether the environment supports FIDO2 passkeys for MFA. |
+| `isPingIDInBOM` | `boolean \| null` | No | Indicates whether the environment supports PingID for MFA. |
+| `mfaStatus` | `string \| null` | No | This property must be set to `ENFORCE` as MFA is required for administrator sign-ons. This property applies only to the specified environment. |
+| `provider` | `object \| null` | No | — |
+| `recovery` | `boolean \| null` | No | Indicates whether to allow account recovery within the admin policy. |
+| `updatedAt` | `string \| null` | No | The timestamp the resource was last updated. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="allowedMethods full type">
+
+```text
+{
+  EMAIL?: string | null,
+  FIDO2?: string | null,
+  TOTP?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="provider full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

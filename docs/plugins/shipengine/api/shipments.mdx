@@ -1,0 +1,2952 @@
+---
+title: "ShipStation API (formerly ShipEngine) API: Shipments"
+sidebarTitle: "Shipments"
+description: "ShipStation API (formerly ShipEngine) API reference for Shipments: 10 `shipengine.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ShipStation API (formerly ShipEngine) API reference](/plugins/shipengine/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelShipments
+
+`shipments.cancelShipments`
+
+Cancel a Shipment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shipengine.api.shipments.cancelShipments({
+	path: { shipment_id: 'se-28529731' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+Cancel a Shipment deletes, disconnects, cancels, or otherwise changes an account resource in a way that may be difficult to reverse. Verify the target before calling.
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  shipment_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| undefined`
+
+
+---
+
+## createShipments
+
+`shipments.createShipments`
+
+Create Shipments
+
+**Risk:** `write`
+
+```ts
+await corsair.shipengine.api.shipments.createShipments({
+	body: {
+		shipments: [{
+			carrier_id: 'se-28529731',
+			service_code: 'usps_first_class_mail',
+			ship_to: {
+				name: 'example',
+				address_line1: '123 Example St',
+				city_locality: 'Example City',
+				state_province: 'CA',
+				postal_code: '94000',
+			},
+			ship_from: {
+				name: 'example',
+				address_line1: '123 Example St',
+				city_locality: 'Example City',
+				state_province: 'CA',
+				postal_code: '94000',
+			},
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  shipments: {
+    validate_address?: no_validation | validate_only | validate_and_clean,
+    carrier_id?: string,
+    service_code?: string,
+    shipping_rule_id?: string,
+    external_order_id?: string | null,
+    items?: {
+      name?: string,
+      sales_order_id?: string | null,
+      sales_order_item_id?: string | null,
+      quantity?: number,
+      sku?: string | null,
+      external_order_id?: string | null,
+      external_order_item_id?: string | null,
+      asin?: string | null,
+      order_source_code?: amazon_ca | amazon_us | brightpearl | channel_advisor | cratejoy | ebay | etsy | jane | groupon_goods | magento | paypal | seller_active | shopify | stitch_labs | squarespace | three_dcart | tophatter | walmart | woo_commerce | volusion
+    }[],
+    tax_identifiers?: {
+      taxable_entity_type: shipper | recipient | ior,
+      identifier_type: vat | eori | ssn | ein | tin | ioss | pan | voec | pccc | oss | passport | abn | ukims,
+      issuing_authority: string,
+      value: string
+    }[] | null,
+    external_shipment_id?: string | null,
+    shipment_number?: string | null,
+    ship_date?: string,
+    ship_to: {
+      name: string,
+      phone?: string,
+      email?: string | null,
+      company_name?: string | null,
+      address_line1: string,
+      address_line2?: string | null,
+      address_line3?: string | null,
+      city_locality: string,
+      state_province: string,
+      postal_code: string,
+      country_code?: string,
+      address_residential_indicator?: unknown | yes | no,
+      instructions?: string | null,
+      geolocation?: {
+        type?: what3words,
+        value?: string
+      }[]
+    },
+    ship_from?: {
+      name: string,
+      phone?: string,
+      email?: string | null,
+      company_name?: string | null,
+      address_line1: string,
+      address_line2?: string | null,
+      address_line3?: string | null,
+      city_locality: string,
+      state_province: string,
+      postal_code: string,
+      country_code?: string,
+      address_residential_indicator?: unknown | yes | no,
+      instructions?: string | null
+    },
+    warehouse_id?: string | null,
+    return_to?: {
+      name: string,
+      phone?: string,
+      email?: string | null,
+      company_name?: string | null,
+      address_line1: string,
+      address_line2?: string | null,
+      address_line3?: string | null,
+      city_locality: string,
+      state_province: string,
+      postal_code: string,
+      country_code?: string,
+      address_residential_indicator?: unknown | yes | no,
+      instructions?: string | null
+    },
+    is_return?: boolean | null,
+    confirmation?: none | delivery | signature | adult_signature | direct_signature | delivery_mailed | verbal_confirmation | delivery_code | age_verification_16_plus,
+    customs?: {
+      contents: merchandise | documents | gift | returned_goods | sample | other,
+      contents_explanation?: string,
+      non_delivery: return_to_sender | treat_as_abandoned,
+      terms_of_trade_code?: exw | fca | cpt | cip | dpu | dap | ddp | fas | fob | cfr | cif | ddu | daf | deq | des,
+      declaration?: string,
+      invoice_additional_details?: {
+        freight_charge?: {
+          currency: string,
+          amount: number
+        },
+        insurance_charge?: {
+          currency: string,
+          amount: number
+        },
+        discount?: {
+          currency: string,
+          amount: number
+        },
+        estimated_import_charges?: {
+          taxes?: {
+            currency: string,
+            amount: number
+          },
+          duties?: {
+            currency: string,
+            amount: number
+          }
+        },
+        other_charge?: {
+          currency: string,
+          amount: number
+        },
+        other_charge_description?: string,
+        invoice_number?: string
+      },
+      importer_of_record?: {
+        name: string,
+        phone?: string,
+        email?: string | null,
+        company_name?: string | null,
+        address_line1: string,
+        address_line2?: string | null,
+        address_line3?: string | null,
+        city_locality: string,
+        state_province?: string,
+        postal_code: string,
+        country_code: string
+      },
+      license_number?: string,
+      certificate_number?: string,
+      customs_items?: {
+        description?: string | null,
+        quantity?: number,
+        value?: number,
+        value_currency?: string,
+        weight?: {
+          value: number,
+          unit: pound | ounce | gram | kilogram
+        },
+        harmonized_tariff_code?: string | null,
+        country_of_origin?: string | null,
+        unit_of_measure?: string | null,
+        sku?: string | null,
+        sku_description?: string | null
+      }[]
+    } | null,
+    advanced_options?: {
+      bill_to_account?: string | null,
+      bill_to_country_code?: string | null,
+      bill_to_party?: recipient | third_party | null,
+      bill_to_postal_code?: string | null,
+      contains_alcohol?: boolean,
+      delivered_duty_paid?: boolean,
+      dry_ice?: boolean,
+      dry_ice_weight?: {
+        value: number,
+        unit: pound | ounce | gram | kilogram
+      } | null,
+      non_machinable?: boolean,
+      saturday_delivery?: boolean,
+      fedex_freight?: {
+        shipper_load_and_count?: string,
+        booking_confirmation?: string
+      },
+      use_ups_ground_freight_pricing?: boolean | null,
+      freight_class?: string | null,
+      custom_field1?: string | null,
+      custom_field2?: string | null,
+      custom_field3?: string | null,
+      origin_type?: pickup | drop_off | null,
+      additional_handling?: boolean | null,
+      shipper_release?: boolean | null,
+      collect_on_delivery?: {
+        payment_type?: any | cash | cash_equivalent | none,
+        payment_amount?: {
+          currency?: string,
+          amount?: number
+        }
+      },
+      third_party_consignee?: boolean,
+      dangerous_goods?: boolean,
+      dangerous_goods_contact?: {
+        name?: string,
+        phone?: string
+      },
+      windsor_framework_details?: {
+        movement_indicator?: c2c | b2c | c2b | b2b,
+        not_at_risk?: boolean
+      },
+      license_number?: string | null,
+      invoice_number?: string | null,
+      certificate_number?: string | null,
+      fragile?: boolean,
+      delivery-as-addressed?: boolean,
+      return-after-first-attempt?: boolean,
+      regulated_content_type?: day_old_poultry | other_live_animal | null
+    },
+    insurance_provider?: none | shipsurance | carrier | third_party,
+    order_source_code?: amazon_ca | amazon_us | brightpearl | channel_advisor | cratejoy | ebay | etsy | jane | groupon_goods | magento | paypal | seller_active | shopify | stitch_labs | squarespace | three_dcart | tophatter | walmart | woo_commerce | volusion,
+    packages?: {
+      package_id?: string,
+      package_code?: string,
+      package_name?: string,
+      weight: {
+        value: number,
+        unit: pound | ounce | gram | kilogram
+      },
+      dimensions?: {
+        unit: inch | centimeter,
+        length: number,
+        width: number,
+        height: number
+      },
+      insured_value?: {
+        currency: string,
+        amount: number
+      },
+      label_messages?: {
+        reference1?: string | null,
+        reference2?: string | null,
+        reference3?: string | null
+      },
+      external_package_id?: string,
+      content_description?: string | null,
+      products?: {
+        description?: string | null,
+        quantity?: number,
+        value?: {
+          currency: string,
+          amount: number
+        },
+        weight?: {
+          value: number,
+          unit: pound | ounce | gram | kilogram
+        },
+        harmonized_tariff_code?: string | null,
+        country_of_origin?: string | null,
+        unit_of_measure?: string | null,
+        sku?: string | null,
+        sku_description?: string | null,
+        mid_code?: string | null,
+        product_url?: string | null,
+        vat_rate?: number | null,
+        dangerous_goods?: {
+          id_number?: string | null,
+          shipping_name?: string | null,
+          technical_name?: string | null,
+          product_class?: string | null,
+          product_class_subsidiary?: string | null,
+          packaging_group?: i | ii | iii,
+          dangerous_amount?: {
+            amount?: number,
+            unit?: string | null
+          },
+          quantity?: number,
+          packaging_instruction?: string | null,
+          packaging_instruction_section?: section_1 | section_2 | section_1a | section_1b,
+          packaging_type?: string | null,
+          transport_mean?: ground | water | cargo_aircraft_only | passenger_aircraft,
+          transport_category?: string | null,
+          regulation_authority?: string | null,
+          regulation_level?: lightly_regulated | fully_regulated | limited_quantities | excepted_quantity,
+          radioactive?: boolean | null,
+          reportable_quantity?: boolean | null,
+          tunnel_code?: string | null,
+          additional_description?: string | null
+        }[],
+        extended_details?: Record<string, JsonValue>
+      }[]
+    }[],
+    comparison_rate_type?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_errors` | `boolean` | Yes | — |
+| `shipments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="shipments full type">
+
+```text
+{
+  shipment_id?: string,
+  carrier_id?: string,
+  service_code?: string,
+  shipping_rule_id?: string,
+  external_order_id?: string | null,
+  items?: {
+    name?: string,
+    sales_order_id?: string | null,
+    sales_order_item_id?: string | null,
+    quantity?: number,
+    sku?: string | null,
+    bundle_sku?: string | null,
+    external_order_id?: string | null,
+    external_order_item_id?: string | null,
+    asin?: string | null,
+    order_source_code?: amazon_ca | amazon_us | brightpearl | channel_advisor | cratejoy | ebay | etsy | jane | groupon_goods | magento | paypal | seller_active | shopify | stitch_labs | squarespace | three_dcart | tophatter | walmart | woo_commerce | volusion
+  }[],
+  tax_identifiers?: {
+    taxable_entity_type: shipper | recipient | ior,
+    identifier_type: vat | eori | ssn | ein | tin | ioss | pan | voec | pccc | oss | passport | abn | ukims,
+    issuing_authority: string,
+    value: string
+  }[] | null,
+  external_shipment_id?: string | null,
+  shipment_number?: string | null,
+  ship_date?: string,
+  created_at?: string,
+  modified_at?: string,
+  shipment_status?: pending | processing | label_purchased | cancelled,
+  ship_to?: {
+    name: string,
+    phone?: string,
+    email?: string | null,
+    company_name?: string | null,
+    address_line1: string,
+    address_line2?: string | null,
+    address_line3?: string | null,
+    city_locality: string,
+    state_province: string,
+    postal_code: string,
+    country_code?: string,
+    address_residential_indicator?: unknown | yes | no,
+    instructions?: string | null,
+    geolocation?: {
+      type?: what3words,
+      value?: string
+    }[]
+  },
+  ship_from?: {
+    name: string,
+    phone?: string,
+    email?: string | null,
+    company_name?: string | null,
+    address_line1: string,
+    address_line2?: string | null,
+    address_line3?: string | null,
+    city_locality: string,
+    state_province: string,
+    postal_code: string,
+    country_code?: string,
+    address_residential_indicator?: unknown | yes | no,
+    instructions?: string | null
+  },
+  warehouse_id?: string | null,
+  return_to?: {
+    name: string,
+    phone?: string,
+    email?: string | null,
+    company_name?: string | null,
+    address_line1: string,
+    address_line2?: string | null,
+    address_line3?: string | null,
+    city_locality: string,
+    state_province: string,
+    postal_code: string,
+    country_code?: string,
+    address_residential_indicator?: unknown | yes | no,
+    instructions?: string | null
+  },
+  is_return?: boolean | null,
+  confirmation?: none | delivery | signature | adult_signature | direct_signature | delivery_mailed | verbal_confirmation | delivery_code | age_verification_16_plus,
+  customs?: {
+    contents: merchandise | documents | gift | returned_goods | sample | other,
+    contents_explanation?: string,
+    non_delivery: return_to_sender | treat_as_abandoned,
+    terms_of_trade_code?: exw | fca | cpt | cip | dpu | dap | ddp | fas | fob | cfr | cif | ddu | daf | deq | des,
+    declaration?: string,
+    invoice_additional_details?: {
+      freight_charge?: {
+        currency: string,
+        amount: number
+      },
+      insurance_charge?: {
+        currency: string,
+        amount: number
+      },
+      discount?: {
+        currency: string,
+        amount: number
+      },
+      estimated_import_charges?: {
+        taxes?: {
+          currency: string,
+          amount: number
+        },
+        duties?: {
+          currency: string,
+          amount: number
+        }
+      },
+      other_charge?: {
+        currency: string,
+        amount: number
+      },
+      other_charge_description?: string,
+      invoice_number?: string
+    },
+    importer_of_record?: {
+      name: string,
+      phone?: string,
+      email?: string | null,
+      company_name?: string | null,
+      address_line1: string,
+      address_line2?: string | null,
+      address_line3?: string | null,
+      city_locality: string,
+      state_province?: string,
+      postal_code: string,
+      country_code: string
+    },
+    license_number?: string,
+    certificate_number?: string,
+    customs_items?: {
+      description?: string | null,
+      customs_item_id: string,
+      quantity?: number,
+      value?: number,
+      value_currency?: string,
+      weight?: {
+        value: number,
+        unit: pound | ounce | gram | kilogram
+      },
+      harmonized_tariff_code?: string | null,
+      country_of_origin?: string | null,
+      unit_of_measure?: string | null,
+      sku?: string | null,
+      sku_description?: string | null
+    }[]
+  } | null,
+  advanced_options?: {
+    bill_to_account?: string | null,
+    bill_to_country_code?: string | null,
+    bill_to_party?: recipient | third_party | null,
+    bill_to_postal_code?: string | null,
+    contains_alcohol?: boolean,
+    delivered_duty_paid?: boolean,
+    dry_ice?: boolean,
+    dry_ice_weight?: {
+      value: number,
+      unit: pound | ounce | gram | kilogram
+    } | null,
+    non_machinable?: boolean,
+    saturday_delivery?: boolean,
+    fedex_freight?: {
+      shipper_load_and_count?: string,
+      booking_confirmation?: string
+    },
+    use_ups_ground_freight_pricing?: boolean | null,
+    freight_class?: string | null,
+    custom_field1?: string | null,
+    custom_field2?: string | null,
+    custom_field3?: string | null,
+    origin_type?: pickup | drop_off | null,
+    additional_handling?: boolean | null,
+    shipper_release?: boolean | null,
+    collect_on_delivery?: {
+      payment_type?: any | cash | cash_equivalent | none,
+      payment_amount?: {
+        currency?: string,
+        amount?: number
+      }
+    },
+    third_party_consignee?: boolean,
+    dangerous_goods?: boolean,
+    dangerous_goods_contact?: {
+      name?: string,
+      phone?: string
+    },
+    windsor_framework_details?: {
+      movement_indicator?: c2c | b2c | c2b | b2b,
+      not_at_risk?: boolean
+    },
+    license_number?: string | null,
+    invoice_number?: string | null,
+    certificate_number?: string | null,
+    fragile?: boolean,
+    delivery-as-addressed?: boolean,
+    return-after-first-attempt?: boolean,
+    regulated_content_type?: day_old_poultry | other_live_animal | null
+  },
+  insurance_provider?: none | shipsurance | carrier | third_party,
+  tags?: {
+    tag_id?: number,
+    name: string,
+    color?: string
+  }[],
+  order_source_code?: amazon_ca | amazon_us | brightpearl | channel_advisor | cratejoy | ebay | etsy | jane | groupon_goods | magento | paypal | seller_active | shopify | stitch_labs | squarespace | three_dcart | tophatter | walmart | woo_commerce | volusion,
+  packages?: {
+    shipment_package_id?: string,
+    package_id?: string,
+    package_code?: string,
+    package_name?: string,
+    weight: {
+      value: number,
+      unit: pound | ounce | gram | kilogram
+    },
+    dimensions?: {
+      unit: inch | centimeter,
+      length: number,
+      width: number,
+      height: number
+    },
+    insured_value?: {
+      currency: string,
+      amount: number
+    },
+    label_messages?: {
+      reference1: string | null,
+      reference2: string | null,
+      reference3: string | null
+    },
+    external_package_id?: string,
+    tracking_number?: string,
+    content_description?: string | null,
+    products?: {
+      description?: string | null,
+      quantity?: number,
+      value?: {
+        currency: string,
+        amount: number
+      },
+      weight?: {
+        value: number,
+        unit: pound | ounce | gram | kilogram
+      },
+      harmonized_tariff_code?: string | null,
+      country_of_origin?: string | null,
+      unit_of_measure?: string | null,
+      sku?: string | null,
+      sku_description?: string | null,
+      mid_code?: string | null,
+      product_url?: string | null,
+      vat_rate?: number | null,
+      dangerous_goods?: {
+        id_number?: string | null,
+        shipping_name?: string | null,
+        technical_name?: string | null,
+        product_class?: string | null,
+        product_class_subsidiary?: string | null,
+        packaging_group?: i | ii | iii,
+        dangerous_amount?: {
+          amount?: number,
+          unit?: string | null
+        },
+        quantity?: number,
+        packaging_instruction?: string | null,
+        packaging_instruction_section?: section_1 | section_2 | section_1a | section_1b,
+        packaging_type?: string | null,
+        transport_mean?: ground | water | cargo_aircraft_only | passenger_aircraft,
+        transport_category?: string | null,
+        regulation_authority?: string | null,
+        regulation_level?: lightly_regulated | fully_regulated | limited_quantities | excepted_quantity,
+        radioactive?: boolean | null,
+        reportable_quantity?: boolean | null,
+        tunnel_code?: string | null,
+        additional_description?: string | null
+      }[],
+      extended_details?: Record<string, JsonValue>
+    }[]
+  }[],
+  total_weight?: {
+    value: number,
+    unit: pound | ounce | gram | kilogram
+  },
+  comparison_rate_type?: string | null,
+  zone?: number | null,
+  errors?: string[],
+  address_validation?: {
+    status: unverified | verified | warning | error,
+    original_address: {
+      name: string,
+      phone?: string,
+      email?: string | null,
+      company_name?: string | null,
+      address_line1: string,
+      address_line2?: string | null,
+      address_line3?: string | null,
+      city_locality: string,
+      state_province: string,
+      postal_code: string,
+      country_code?: string,
+      address_residential_indicator?: unknown | yes | no
+    },
+    matched_address: {
+      name: string,
+      phone?: string,
+      email?: string | null,
+      company_name?: string | null,
+      address_line1: string,
+      address_line2?: string | null,
+      address_line3?: string | null,
+      city_locality: string,
+      state_province: string,
+      postal_code: string,
+      country_code?: string,
+      address_residential_indicator?: unknown | yes | no
+    } | null,
+    messages: {
+      code: a1000 | a1001 | a1002 | a1003 | a1004 | a1005 | a1006 | a1007 | a1008 | r1000 | r1001 | r1002 | r1003,
+      message: string,
+      type: error | warning | info,
+      detail_code: unsupported_country | non_supported_country | minimum_postal_code_verification_failed | street_does_not_match_unique_street_name | multiple_directionals | multiple_matches | suite_not_valid | suite_missing | incompatible_paired_labels | invalid_house_number | missing_house_number | invalid_box_number | invalid_charge_event | missing_box_number | missing_cmra_or_private_mail_box_number | suite_has_no_secondaries | postal_code_changed_or_added | state_province_changed_or_added | city_locality_changed_or_added | urbanization_changed | street_name_spelling_changed_or_added | street_name_type_changed_or_added | street_direction_changed_or_added | suite_type_changed_or_added | suite_unit_number_changed_or_added | double_dependent_locality_changed_or_added | subadministrative_area_changed_or_added | subnational_area_changed_or_added | po_box_changed_or_added | premise_type_changed_or_added | house_number_changed | organization_changed_or_added | partially_verified_to_state_level | partially_verified_to_city_level | partially_verified_to_street_level | partially_verified_to_premise_level | verified_to_state_level | verified_to_city_level | verified_to_street_level | verified_to_premise_level | verified_to_suite_level | coded_to_street_lavel | coded_to_neighborhood_level | coded_to_community_level | coded_to_state_level | coded_to_rooftop_level | coded_to_rooftop_interpolation_level | name_max_length_exceeded | phone_max_length_exceeded | company_name_max_length_exceeded | line1_min_max_length | line2_max_length_exceeded | line3_max_length_exceeded | city_locality_max_length_exceeded | state_province_max_length_exceeded | invalid_postal_code | country_invalid_length | address_not_found | null
+    }[]
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getShipmentByExternalId
+
+`shipments.getShipmentByExternalId`
+
+Get Shipment By External ID
+
+**Risk:** `read`
+
+```ts
+await corsair.shipengine.api.shipments.getShipmentByExternalId({
+	path: { external_shipment_id: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  external_shipment_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipment_id` | `string` | Yes | — |
+| `carrier_id` | `string` | Yes | — |
+| `service_code` | `string` | Yes | — |
+| `shipping_rule_id` | `string` | No | — |
+| `external_order_id` | `string \| null` | No | — |
+| `items` | `object[]` | No | — |
+| `tax_identifiers` | `object[] \| null` | No | — |
+| `external_shipment_id` | `string \| null` | No | — |
+| `shipment_number` | `string \| null` | No | — |
+| `ship_date` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `modified_at` | `string` | Yes | — |
+| `shipment_status` | `pending \| processing \| label_purchased \| cancelled` | Yes | — |
+| `ship_to` | `object` | Yes | — |
+| `ship_from` | `object` | Yes | — |
+| `warehouse_id` | `string \| null` | Yes | — |
+| `return_to` | `object` | Yes | — |
+| `is_return` | `boolean \| null` | No | — |
+| `confirmation` | `none \| delivery \| signature \| adult_signature \| direct_signature \| delivery_mailed \| verbal_confirmation \| delivery_code \| age_verification_16_plus` | Yes | — |
+| `customs` | `object \| null` | Yes | — |
+| `advanced_options` | `object` | Yes | — |
+| `insurance_provider` | `none \| shipsurance \| carrier \| third_party` | Yes | — |
+| `tags` | `object[]` | Yes | — |
+| `order_source_code` | `amazon_ca \| amazon_us \| brightpearl \| channel_advisor \| cratejoy \| ebay \| etsy \| jane \| groupon_goods \| magento \| paypal \| seller_active \| shopify \| stitch_labs \| squarespace \| three_dcart \| tophatter \| walmart \| woo_commerce \| volusion` | No | — |
+| `packages` | `object[]` | Yes | — |
+| `total_weight` | `object` | Yes | — |
+| `comparison_rate_type` | `string \| null` | No | — |
+| `zone` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string,
+  sales_order_id?: string | null,
+  sales_order_item_id?: string | null,
+  quantity?: number,
+  sku?: string | null,
+  bundle_sku?: string | null,
+  external_order_id?: string | null,
+  external_order_item_id?: string | null,
+  asin?: string | null,
+  order_source_code?: amazon_ca | amazon_us | brightpearl | channel_advisor | cratejoy | ebay | etsy | jane | groupon_goods | magento | paypal | seller_active | shopify | stitch_labs | squarespace | three_dcart | tophatter | walmart | woo_commerce | volusion
+}[]
+```
+</Accordion>
+
+<Accordion title="tax_identifiers full type">
+
+```text
+{
+  taxable_entity_type: shipper | recipient | ior,
+  identifier_type: vat | eori | ssn | ein | tin | ioss | pan | voec | pccc | oss | passport | abn | ukims,
+  issuing_authority: string,
+  value: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ship_to full type">
+
+```text
+{
+  name: string,
+  phone?: string,
+  email?: string | null,
+  company_name?: string | null,
+  address_line1: string,
+  address_line2?: string | null,
+  address_line3?: string | null,
+  city_locality: string,
+  state_province: string,
+  postal_code: string,
+  country_code?: string,
+  address_residential_indicator?: unknown | yes | no,
+  instructions?: string | null,
+  geolocation?: {
+    type?: what3words,
+    value?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="ship_from full type">
+
+```text
+{
+  name: string,
+  phone?: string,
+  email?: string | null,
+  company_name?: string | null,
+  address_line1: string,
+  address_line2?: string | null,
+  address_line3?: string | null,
+  city_locality: string,
+  state_province: string,
+  postal_code: string,
+  country_code?: string,
+  address_residential_indicator?: unknown | yes | no,
+  instructions?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="return_to full type">
+
+```text
+{
+  name: string,
+  phone?: string,
+  email?: string | null,
+  company_name?: string | null,
+  address_line1: string,
+  address_line2?: string | null,
+  address_line3?: string | null,
+  city_locality: string,
+  state_province: string,
+  postal_code: string,
+  country_code?: string,
+  address_residential_indicator?: unknown | yes | no,
+  instructions?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="customs full type">
+
+```text
+{
+  contents: merchandise | documents | gift | returned_goods | sample | other,
+  contents_explanation?: string,
+  non_delivery: return_to_sender | treat_as_abandoned,
+  terms_of_trade_code?: exw | fca | cpt | cip | dpu | dap | ddp | fas | fob | cfr | cif | ddu | daf | deq | des,
+  declaration?: string,
+  invoice_additional_details?: {
+    freight_charge?: {
+      currency: string,
+      amount: number
+    },
+    insurance_charge?: {
+      currency: string,
+      amount: number
+    },
+    discount?: {
+      currency: string,
+      amount: number
+    },
+    estimated_import_charges?: {
+      taxes?: {
+        currency: string,
+        amount: number
+      },
+      duties?: {
+        currency: string,
+        amount: number
+      }
+    },
+    other_charge?: {
+      currency: string,
+      amount: number
+    },
+    other_charge_description?: string,
+    invoice_number?: string
+  },
+  importer_of_record?: {
+    name: string,
+    phone?: string,
+    email?: string | null,
+    company_name?: string | null,
+    address_line1: string,
+    address_line2?: string | null,
+    address_line3?: string | null,
+    city_locality: string,
+    state_province?: string,
+    postal_code: string,
+    country_code: string
+  },
+  license_number?: string,
+  certificate_number?: string,
+  customs_items?: {
+    description?: string | null,
+    customs_item_id: string,
+    quantity?: number,
+    value?: number,
+    value_currency?: string,
+    weight?: {
+      value: number,
+      unit: pound | ounce | gram | kilogram
+    },
+    harmonized_tariff_code?: string | null,
+    country_of_origin?: string | null,
+    unit_of_measure?: string | null,
+    sku?: string | null,
+    sku_description?: string | null
+  }[]
+} | null
+```
+</Accordion>
+
+<Accordion title="advanced_options full type">
+
+```text
+{
+  bill_to_account?: string | null,
+  bill_to_country_code?: string | null,
+  bill_to_party?: recipient | third_party | null,
+  bill_to_postal_code?: string | null,
+  contains_alcohol?: boolean,
+  delivered_duty_paid?: boolean,
+  dry_ice?: boolean,
+  dry_ice_weight?: {
+    value: number,
+    unit: pound | ounce | gram | kilogram
+  } | null,
+  non_machinable?: boolean,
+  saturday_delivery?: boolean,
+  fedex_freight?: {
+    shipper_load_and_count?: string,
+    booking_confirmation?: string
+  },
+  use_ups_ground_freight_pricing?: boolean | null,
+  freight_class?: string | null,
+  custom_field1?: string | null,
+  custom_field2?: string | null,
+  custom_field3?: string | null,
+  origin_type?: pickup | drop_off | null,
+  additional_handling?: boolean | null,
+  shipper_release?: boolean | null,
+  collect_on_delivery?: {
+    payment_type?: any | cash | cash_equivalent | none,
+    payment_amount?: {
+      currency?: string,
+      amount?: number
+    }
+  },
+  third_party_consignee?: boolean,
+  dangerous_goods?: boolean,
+  dangerous_goods_contact?: {
+    name?: string,
+    phone?: string
+  },
+  windsor_framework_details?: {
+    movement_indicator?: c2c | b2c | c2b | b2b,
+    not_at_risk?: boolean
+  },
+  license_number?: string | null,
+  invoice_number?: string | null,
+  certificate_number?: string | null,
+  fragile?: boolean,
+  delivery-as-addressed?: boolean,
+  return-after-first-attempt?: boolean,
+  regulated_content_type?: day_old_poultry | other_live_animal | null
+}
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  tag_id?: number,
+  name: string,
+  color?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="packages full type">
+
+```text
+{
+  shipment_package_id?: string,
+  package_id?: string,
+  package_code?: string,
+  package_name?: string,
+  weight: {
+    value: number,
+    unit: pound | ounce | gram | kilogram
+  },
+  dimensions?: {
+    unit: inch | centimeter,
+    length: number,
+    width: number,
+    height: number
+  },
+  insured_value?: {
+    currency: string,
+    amount: number
+  },
+  label_messages?: {
+    reference1: string | null,
+    reference2: string | null,
+    reference3: string | null
+  },
+  external_package_id?: string,
+  tracking_number?: string,
+  content_description?: string | null,
+  products?: {
+    description?: string | null,
+    quantity?: number,
+    value?: {
+      currency: string,
+      amount: number
+    },
+    weight?: {
+      value: number,
+      unit: pound | ounce | gram | kilogram
+    },
+    harmonized_tariff_code?: string | null,
+    country_of_origin?: string | null,
+    unit_of_measure?: string | null,
+    sku?: string | null,
+    sku_description?: string | null,
+    mid_code?: string | null,
+    product_url?: string | null,
+    vat_rate?: number | null,
+    dangerous_goods?: {
+      id_number?: string | null,
+      shipping_name?: string | null,
+      technical_name?: string | null,
+      product_class?: string | null,
+      product_class_subsidiary?: string | null,
+      packaging_group?: i | ii | iii,
+      dangerous_amount?: {
+        amount?: number,
+        unit?: string | null
+      },
+      quantity?: number,
+      packaging_instruction?: string | null,
+      packaging_instruction_section?: section_1 | section_2 | section_1a | section_1b,
+      packaging_type?: string | null,
+      transport_mean?: ground | water | cargo_aircraft_only | passenger_aircraft,
+      transport_category?: string | null,
+      regulation_authority?: string | null,
+      regulation_level?: lightly_regulated | fully_regulated | limited_quantities | excepted_quantity,
+      radioactive?: boolean | null,
+      reportable_quantity?: boolean | null,
+      tunnel_code?: string | null,
+      additional_description?: string | null
+    }[],
+    extended_details?: Record<string, JsonValue>
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="total_weight full type">
+
+```text
+{
+  value: number,
+  unit: pound | ounce | gram | kilogram
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getShipmentById
+
+`shipments.getShipmentById`
+
+Get Shipment By ID
+
+**Risk:** `read`
+
+```ts
+await corsair.shipengine.api.shipments.getShipmentById({
+	path: { shipment_id: 'se-28529731' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  shipment_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipment_id` | `string` | Yes | — |
+| `carrier_id` | `string` | Yes | — |
+| `service_code` | `string` | Yes | — |
+| `shipping_rule_id` | `string` | No | — |
+| `external_order_id` | `string \| null` | No | — |
+| `items` | `object[]` | No | — |
+| `tax_identifiers` | `object[] \| null` | No | — |
+| `external_shipment_id` | `string \| null` | No | — |
+| `shipment_number` | `string \| null` | No | — |
+| `ship_date` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `modified_at` | `string` | Yes | — |
+| `shipment_status` | `pending \| processing \| label_purchased \| cancelled` | Yes | — |
+| `ship_to` | `object` | Yes | — |
+| `ship_from` | `object` | Yes | — |
+| `warehouse_id` | `string \| null` | Yes | — |
+| `return_to` | `object` | Yes | — |
+| `is_return` | `boolean \| null` | No | — |
+| `confirmation` | `none \| delivery \| signature \| adult_signature \| direct_signature \| delivery_mailed \| verbal_confirmation \| delivery_code \| age_verification_16_plus` | Yes | — |
+| `customs` | `object \| null` | Yes | — |
+| `advanced_options` | `object` | Yes | — |
+| `insurance_provider` | `none \| shipsurance \| carrier \| third_party` | Yes | — |
+| `tags` | `object[]` | Yes | — |
+| `order_source_code` | `amazon_ca \| amazon_us \| brightpearl \| channel_advisor \| cratejoy \| ebay \| etsy \| jane \| groupon_goods \| magento \| paypal \| seller_active \| shopify \| stitch_labs \| squarespace \| three_dcart \| tophatter \| walmart \| woo_commerce \| volusion` | No | — |
+| `packages` | `object[]` | Yes | — |
+| `total_weight` | `object` | Yes | — |
+| `comparison_rate_type` | `string \| null` | No | — |
+| `zone` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string,
+  sales_order_id?: string | null,
+  sales_order_item_id?: string | null,
+  quantity?: number,
+  sku?: string | null,
+  bundle_sku?: string | null,
+  external_order_id?: string | null,
+  external_order_item_id?: string | null,
+  asin?: string | null,
+  order_source_code?: amazon_ca | amazon_us | brightpearl | channel_advisor | cratejoy | ebay | etsy | jane | groupon_goods | magento | paypal | seller_active | shopify | stitch_labs | squarespace | three_dcart | tophatter | walmart | woo_commerce | volusion
+}[]
+```
+</Accordion>
+
+<Accordion title="tax_identifiers full type">
+
+```text
+{
+  taxable_entity_type: shipper | recipient | ior,
+  identifier_type: vat | eori | ssn | ein | tin | ioss | pan | voec | pccc | oss | passport | abn | ukims,
+  issuing_authority: string,
+  value: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ship_to full type">
+
+```text
+{
+  name: string,
+  phone?: string,
+  email?: string | null,
+  company_name?: string | null,
+  address_line1: string,
+  address_line2?: string | null,
+  address_line3?: string | null,
+  city_locality: string,
+  state_province: string,
+  postal_code: string,
+  country_code?: string,
+  address_residential_indicator?: unknown | yes | no,
+  instructions?: string | null,
+  geolocation?: {
+    type?: what3words,
+    value?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="ship_from full type">
+
+```text
+{
+  name: string,
+  phone?: string,
+  email?: string | null,
+  company_name?: string | null,
+  address_line1: string,
+  address_line2?: string | null,
+  address_line3?: string | null,
+  city_locality: string,
+  state_province: string,
+  postal_code: string,
+  country_code?: string,
+  address_residential_indicator?: unknown | yes | no,
+  instructions?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="return_to full type">
+
+```text
+{
+  name: string,
+  phone?: string,
+  email?: string | null,
+  company_name?: string | null,
+  address_line1: string,
+  address_line2?: string | null,
+  address_line3?: string | null,
+  city_locality: string,
+  state_province: string,
+  postal_code: string,
+  country_code?: string,
+  address_residential_indicator?: unknown | yes | no,
+  instructions?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="customs full type">
+
+```text
+{
+  contents: merchandise | documents | gift | returned_goods | sample | other,
+  contents_explanation?: string,
+  non_delivery: return_to_sender | treat_as_abandoned,
+  terms_of_trade_code?: exw | fca | cpt | cip | dpu | dap | ddp | fas | fob | cfr | cif | ddu | daf | deq | des,
+  declaration?: string,
+  invoice_additional_details?: {
+    freight_charge?: {
+      currency: string,
+      amount: number
+    },
+    insurance_charge?: {
+      currency: string,
+      amount: number
+    },
+    discount?: {
+      currency: string,
+      amount: number
+    },
+    estimated_import_charges?: {
+      taxes?: {
+        currency: string,
+        amount: number
+      },
+      duties?: {
+        currency: string,
+        amount: number
+      }
+    },
+    other_charge?: {
+      currency: string,
+      amount: number
+    },
+    other_charge_description?: string,
+    invoice_number?: string
+  },
+  importer_of_record?: {
+    name: string,
+    phone?: string,
+    email?: string | null,
+    company_name?: string | null,
+    address_line1: string,
+    address_line2?: string | null,
+    address_line3?: string | null,
+    city_locality: string,
+    state_province?: string,
+    postal_code: string,
+    country_code: string
+  },
+  license_number?: string,
+  certificate_number?: string,
+  customs_items?: {
+    description?: string | null,
+    customs_item_id: string,
+    quantity?: number,
+    value?: number,
+    value_currency?: string,
+    weight?: {
+      value: number,
+      unit: pound | ounce | gram | kilogram
+    },
+    harmonized_tariff_code?: string | null,
+    country_of_origin?: string | null,
+    unit_of_measure?: string | null,
+    sku?: string | null,
+    sku_description?: string | null
+  }[]
+} | null
+```
+</Accordion>
+
+<Accordion title="advanced_options full type">
+
+```text
+{
+  bill_to_account?: string | null,
+  bill_to_country_code?: string | null,
+  bill_to_party?: recipient | third_party | null,
+  bill_to_postal_code?: string | null,
+  contains_alcohol?: boolean,
+  delivered_duty_paid?: boolean,
+  dry_ice?: boolean,
+  dry_ice_weight?: {
+    value: number,
+    unit: pound | ounce | gram | kilogram
+  } | null,
+  non_machinable?: boolean,
+  saturday_delivery?: boolean,
+  fedex_freight?: {
+    shipper_load_and_count?: string,
+    booking_confirmation?: string
+  },
+  use_ups_ground_freight_pricing?: boolean | null,
+  freight_class?: string | null,
+  custom_field1?: string | null,
+  custom_field2?: string | null,
+  custom_field3?: string | null,
+  origin_type?: pickup | drop_off | null,
+  additional_handling?: boolean | null,
+  shipper_release?: boolean | null,
+  collect_on_delivery?: {
+    payment_type?: any | cash | cash_equivalent | none,
+    payment_amount?: {
+      currency?: string,
+      amount?: number
+    }
+  },
+  third_party_consignee?: boolean,
+  dangerous_goods?: boolean,
+  dangerous_goods_contact?: {
+    name?: string,
+    phone?: string
+  },
+  windsor_framework_details?: {
+    movement_indicator?: c2c | b2c | c2b | b2b,
+    not_at_risk?: boolean
+  },
+  license_number?: string | null,
+  invoice_number?: string | null,
+  certificate_number?: string | null,
+  fragile?: boolean,
+  delivery-as-addressed?: boolean,
+  return-after-first-attempt?: boolean,
+  regulated_content_type?: day_old_poultry | other_live_animal | null
+}
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  tag_id?: number,
+  name: string,
+  color?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="packages full type">
+
+```text
+{
+  shipment_package_id?: string,
+  package_id?: string,
+  package_code?: string,
+  package_name?: string,
+  weight: {
+    value: number,
+    unit: pound | ounce | gram | kilogram
+  },
+  dimensions?: {
+    unit: inch | centimeter,
+    length: number,
+    width: number,
+    height: number
+  },
+  insured_value?: {
+    currency: string,
+    amount: number
+  },
+  label_messages?: {
+    reference1: string | null,
+    reference2: string | null,
+    reference3: string | null
+  },
+  external_package_id?: string,
+  tracking_number?: string,
+  content_description?: string | null,
+  products?: {
+    description?: string | null,
+    quantity?: number,
+    value?: {
+      currency: string,
+      amount: number
+    },
+    weight?: {
+      value: number,
+      unit: pound | ounce | gram | kilogram
+    },
+    harmonized_tariff_code?: string | null,
+    country_of_origin?: string | null,
+    unit_of_measure?: string | null,
+    sku?: string | null,
+    sku_description?: string | null,
+    mid_code?: string | null,
+    product_url?: string | null,
+    vat_rate?: number | null,
+    dangerous_goods?: {
+      id_number?: string | null,
+      shipping_name?: string | null,
+      technical_name?: string | null,
+      product_class?: string | null,
+      product_class_subsidiary?: string | null,
+      packaging_group?: i | ii | iii,
+      dangerous_amount?: {
+        amount?: number,
+        unit?: string | null
+      },
+      quantity?: number,
+      packaging_instruction?: string | null,
+      packaging_instruction_section?: section_1 | section_2 | section_1a | section_1b,
+      packaging_type?: string | null,
+      transport_mean?: ground | water | cargo_aircraft_only | passenger_aircraft,
+      transport_category?: string | null,
+      regulation_authority?: string | null,
+      regulation_level?: lightly_regulated | fully_regulated | limited_quantities | excepted_quantity,
+      radioactive?: boolean | null,
+      reportable_quantity?: boolean | null,
+      tunnel_code?: string | null,
+      additional_description?: string | null
+    }[],
+    extended_details?: Record<string, JsonValue>
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="total_weight full type">
+
+```text
+{
+  value: number,
+  unit: pound | ounce | gram | kilogram
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listShipmentRates
+
+`shipments.listShipmentRates`
+
+Get Shipment Rates
+
+**Risk:** `read`
+
+```ts
+await corsair.shipengine.api.shipments.listShipmentRates({
+	path: { shipment_id: 'se-28529731' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  shipment_id: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  created_at_start?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  rates: {
+    rate_id: string,
+    rate_type: check | shipment,
+    carrier_id: string,
+    shipping_amount: {
+      currency: string,
+      amount: number
+    },
+    insurance_amount: {
+      currency: string,
+      amount: number
+    },
+    confirmation_amount: {
+      currency: string,
+      amount: number
+    },
+    other_amount: {
+      currency: string,
+      amount: number
+    },
+    requested_comparison_amount?: {
+      currency: string,
+      amount: number
+    },
+    tax_amount?: {
+      currency: string,
+      amount: number
+    },
+    rate_details?: {
+      rate_detail_type?: uncategorized | shipping | insurance | confirmation | discount | fuel_charge | additional_fees | tariff | tax | delivery | handling | special_goods | pickup | location_fee | oversize | returns | notifications | tip | duties_and_taxes | brokerage_fee | admin_fee | adjustment,
+      carrier_description?: string,
+      carrier_billing_code?: string,
+      carrier_memo?: string,
+      amount?: {
+        currency: string,
+        amount: number
+      },
+      rate_detail_attributes?: {
+        tax_type?: vat,
+        tax_percentage?: number
+      },
+      billing_source?: string
+    }[],
+    zone: number | null,
+    package_type: string | null,
+    delivery_days?: number,
+    guaranteed_service: boolean,
+    estimated_delivery_date?: string | null,
+    carrier_delivery_days?: string,
+    ship_date?: string,
+    negotiated_rate: boolean,
+    service_type: string,
+    service_code: string,
+    trackable: boolean,
+    carrier_code: string,
+    carrier_nickname: string,
+    carrier_friendly_name: string,
+    validation_status: valid | invalid | has_warnings | unknown,
+    warning_messages: string[],
+    error_messages: string[],
+    rate_attributes?: (best_value | cheapest | fastest)[]
+  }[],
+  invalid_rates: {
+    rate_id: string,
+    rate_type: check | shipment,
+    carrier_id: string,
+    shipping_amount: {
+      currency: string,
+      amount: number
+    },
+    insurance_amount: {
+      currency: string,
+      amount: number
+    },
+    confirmation_amount: {
+      currency: string,
+      amount: number
+    },
+    other_amount: {
+      currency: string,
+      amount: number
+    },
+    requested_comparison_amount?: {
+      currency: string,
+      amount: number
+    },
+    tax_amount?: {
+      currency: string,
+      amount: number
+    },
+    rate_details?: {
+      rate_detail_type?: uncategorized | shipping | insurance | confirmation | discount | fuel_charge | additional_fees | tariff | tax | delivery | handling | special_goods | pickup | location_fee | oversize | returns | notifications | tip | duties_and_taxes | brokerage_fee | admin_fee | adjustment,
+      carrier_description?: string,
+      carrier_billing_code?: string,
+      carrier_memo?: string,
+      amount?: {
+        currency: string,
+        amount: number
+      },
+      rate_detail_attributes?: {
+        tax_type?: vat,
+        tax_percentage?: number
+      },
+      billing_source?: string
+    }[],
+    zone: number | null,
+    package_type: string | null,
+    delivery_days?: number,
+    guaranteed_service: boolean,
+    estimated_delivery_date?: string | null,
+    carrier_delivery_days?: string,
+    ship_date?: string,
+    negotiated_rate: boolean,
+    service_type: string,
+    service_code: string,
+    trackable: boolean,
+    carrier_code: string,
+    carrier_nickname: string,
+    carrier_friendly_name: string,
+    validation_status: valid | invalid | has_warnings | unknown,
+    warning_messages: string[],
+    error_messages: string[]
+  }[],
+  rate_request_id: string,
+  shipment_id: string,
+  created_at: string,
+  status: working | completed | partial | error,
+  errors: {
+    error_source: carrier | order_source | shipengine,
+    error_type: account_status | business_rules | validation | security | system | integrations,
+    error_code: auto_fund_not_supported | batch_cannot_be_modified | carrier_conflict | carrier_disconnected | carrier_not_connected | carrier_not_supported | confirmation_not_supported | default_warehouse_cannot_be_deleted | field_conflict | field_value_required | forbidden | identifier_conflict | identifiers_must_match | insufficient_funds | invalid_address | invalid_billing_plan | invalid_field_value | invalid_identifier | invalid_status | invalid_string_length | label_images_not_supported | meter_failure | order_source_not_active | rate_limit_exceeded | refresh_not_supported | request_body_required | return_label_not_supported | settings_not_supported | subscription_inactive | terms_not_accepted | tracking_not_supported | trial_expired | unauthorized | unknown | unspecified | verification_failure | warehouse_conflict | webhook_event_type_conflict | customs_items_required | incompatible_paired_labels | invalid_charge_event | invalid_object | no_rates_returned | file_not_found | shipping_rule_not_found | service_not_determined | funding_source_registration_in_progress | insurance_failure | funding_source_missing_configuration | funding_source_error,
+    message: string,
+    carrier_id?: string,
+    carrier_code?: string,
+    field_name?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listShipments
+
+`shipments.listShipments`
+
+List Shipments
+
+**Risk:** `read`
+
+```ts
+await corsair.shipengine.api.shipments.listShipments({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  shipment_status?: pending | processing | label_purchased | cancelled,
+  batch_id?: string,
+  tag?: string,
+  created_at_start?: string,
+  created_at_end?: string,
+  modified_at_start?: string,
+  modified_at_end?: string,
+  page?: number,
+  page_size?: number,
+  sales_order_id?: string,
+  sort_dir?: asc | desc,
+  sort_by?: modified_at | created_at
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipments` | `object[]` | Yes | — |
+| `total` | `number` | Yes | — |
+| `page` | `number` | Yes | — |
+| `pages` | `number` | Yes | — |
+| `links` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="shipments full type">
+
+```text
+{
+  shipment_id: string,
+  carrier_id: string,
+  service_code: string,
+  shipping_rule_id?: string,
+  external_order_id?: string | null,
+  items?: {
+    name?: string,
+    sales_order_id?: string | null,
+    sales_order_item_id?: string | null,
+    quantity?: number,
+    sku?: string | null,
+    bundle_sku?: string | null,
+    external_order_id?: string | null,
+    external_order_item_id?: string | null,
+    asin?: string | null,
+    order_source_code?: amazon_ca | amazon_us | brightpearl | channel_advisor | cratejoy | ebay | etsy | jane | groupon_goods | magento | paypal | seller_active | shopify | stitch_labs | squarespace | three_dcart | tophatter | walmart | woo_commerce | volusion
+  }[],
+  tax_identifiers?: {
+    taxable_entity_type: shipper | recipient | ior,
+    identifier_type: vat | eori | ssn | ein | tin | ioss | pan | voec | pccc | oss | passport | abn | ukims,
+    issuing_authority: string,
+    value: string
+  }[] | null,
+  external_shipment_id?: string | null,
+  shipment_number?: string | null,
+  ship_date: string,
+  created_at: string,
+  modified_at: string,
+  shipment_status: pending | processing | label_purchased | cancelled,
+  ship_to: {
+    name: string,
+    phone?: string,
+    email?: string | null,
+    company_name?: string | null,
+    address_line1: string,
+    address_line2?: string | null,
+    address_line3?: string | null,
+    city_locality: string,
+    state_province: string,
+    postal_code: string,
+    country_code?: string,
+    address_residential_indicator?: unknown | yes | no,
+    instructions?: string | null,
+    geolocation?: {
+      type?: what3words,
+      value?: string
+    }[]
+  },
+  ship_from: {
+    name: string,
+    phone?: string,
+    email?: string | null,
+    company_name?: string | null,
+    address_line1: string,
+    address_line2?: string | null,
+    address_line3?: string | null,
+    city_locality: string,
+    state_province: string,
+    postal_code: string,
+    country_code?: string,
+    address_residential_indicator?: unknown | yes | no,
+    instructions?: string | null
+  },
+  warehouse_id: string | null,
+  return_to: {
+    name: string,
+    phone?: string,
+    email?: string | null,
+    company_name?: string | null,
+    address_line1: string,
+    address_line2?: string | null,
+    address_line3?: string | null,
+    city_locality: string,
+    state_province: string,
+    postal_code: string,
+    country_code?: string,
+    address_residential_indicator?: unknown | yes | no,
+    instructions?: string | null
+  },
+  is_return?: boolean | null,
+  confirmation: none | delivery | signature | adult_signature | direct_signature | delivery_mailed | verbal_confirmation | delivery_code | age_verification_16_plus,
+  customs: {
+    contents: merchandise | documents | gift | returned_goods | sample | other,
+    contents_explanation?: string,
+    non_delivery: return_to_sender | treat_as_abandoned,
+    terms_of_trade_code?: exw | fca | cpt | cip | dpu | dap | ddp | fas | fob | cfr | cif | ddu | daf | deq | des,
+    declaration?: string,
+    invoice_additional_details?: {
+      freight_charge?: {
+        currency: string,
+        amount: number
+      },
+      insurance_charge?: {
+        currency: string,
+        amount: number
+      },
+      discount?: {
+        currency: string,
+        amount: number
+      },
+      estimated_import_charges?: {
+        taxes?: {
+          currency: string,
+          amount: number
+        },
+        duties?: {
+          currency: string,
+          amount: number
+        }
+      },
+      other_charge?: {
+        currency: string,
+        amount: number
+      },
+      other_charge_description?: string,
+      invoice_number?: string
+    },
+    importer_of_record?: {
+      name: string,
+      phone?: string,
+      email?: string | null,
+      company_name?: string | null,
+      address_line1: string,
+      address_line2?: string | null,
+      address_line3?: string | null,
+      city_locality: string,
+      state_province?: string,
+      postal_code: string,
+      country_code: string
+    },
+    license_number?: string,
+    certificate_number?: string,
+    customs_items?: {
+      description?: string | null,
+      customs_item_id: string,
+      quantity?: number,
+      value?: number,
+      value_currency?: string,
+      weight?: {
+        value: number,
+        unit: pound | ounce | gram | kilogram
+      },
+      harmonized_tariff_code?: string | null,
+      country_of_origin?: string | null,
+      unit_of_measure?: string | null,
+      sku?: string | null,
+      sku_description?: string | null
+    }[]
+  } | null,
+  advanced_options: {
+    bill_to_account?: string | null,
+    bill_to_country_code?: string | null,
+    bill_to_party?: recipient | third_party | null,
+    bill_to_postal_code?: string | null,
+    contains_alcohol?: boolean,
+    delivered_duty_paid?: boolean,
+    dry_ice?: boolean,
+    dry_ice_weight?: {
+      value: number,
+      unit: pound | ounce | gram | kilogram
+    } | null,
+    non_machinable?: boolean,
+    saturday_delivery?: boolean,
+    fedex_freight?: {
+      shipper_load_and_count?: string,
+      booking_confirmation?: string
+    },
+    use_ups_ground_freight_pricing?: boolean | null,
+    freight_class?: string | null,
+    custom_field1?: string | null,
+    custom_field2?: string | null,
+    custom_field3?: string | null,
+    origin_type?: pickup | drop_off | null,
+    additional_handling?: boolean | null,
+    shipper_release?: boolean | null,
+    collect_on_delivery?: {
+      payment_type?: any | cash | cash_equivalent | none,
+      payment_amount?: {
+        currency?: string,
+        amount?: number
+      }
+    },
+    third_party_consignee?: boolean,
+    dangerous_goods?: boolean,
+    dangerous_goods_contact?: {
+      name?: string,
+      phone?: string
+    },
+    windsor_framework_details?: {
+      movement_indicator?: c2c | b2c | c2b | b2b,
+      not_at_risk?: boolean
+    },
+    license_number?: string | null,
+    invoice_number?: string | null,
+    certificate_number?: string | null,
+    fragile?: boolean,
+    delivery-as-addressed?: boolean,
+    return-after-first-attempt?: boolean,
+    regulated_content_type?: day_old_poultry | other_live_animal | null
+  },
+  insurance_provider: none | shipsurance | carrier | third_party,
+  tags: {
+    tag_id?: number,
+    name: string,
+    color?: string
+  }[],
+  order_source_code?: amazon_ca | amazon_us | brightpearl | channel_advisor | cratejoy | ebay | etsy | jane | groupon_goods | magento | paypal | seller_active | shopify | stitch_labs | squarespace | three_dcart | tophatter | walmart | woo_commerce | volusion,
+  packages: {
+    shipment_package_id?: string,
+    package_id?: string,
+    package_code?: string,
+    package_name?: string,
+    weight: {
+      value: number,
+      unit: pound | ounce | gram | kilogram
+    },
+    dimensions?: {
+      unit: inch | centimeter,
+      length: number,
+      width: number,
+      height: number
+    },
+    insured_value?: {
+      currency: string,
+      amount: number
+    },
+    label_messages?: {
+      reference1: string | null,
+      reference2: string | null,
+      reference3: string | null
+    },
+    external_package_id?: string,
+    tracking_number?: string,
+    content_description?: string | null,
+    products?: {
+      description?: string | null,
+      quantity?: number,
+      value?: {
+        currency: string,
+        amount: number
+      },
+      weight?: {
+        value: number,
+        unit: pound | ounce | gram | kilogram
+      },
+      harmonized_tariff_code?: string | null,
+      country_of_origin?: string | null,
+      unit_of_measure?: string | null,
+      sku?: string | null,
+      sku_description?: string | null,
+      mid_code?: string | null,
+      product_url?: string | null,
+      vat_rate?: number | null,
+      dangerous_goods?: {
+        id_number?: string | null,
+        shipping_name?: string | null,
+        technical_name?: string | null,
+        product_class?: string | null,
+        product_class_subsidiary?: string | null,
+        packaging_group?: i | ii | iii,
+        dangerous_amount?: {
+          amount?: number,
+          unit?: string | null
+        },
+        quantity?: number,
+        packaging_instruction?: string | null,
+        packaging_instruction_section?: section_1 | section_2 | section_1a | section_1b,
+        packaging_type?: string | null,
+        transport_mean?: ground | water | cargo_aircraft_only | passenger_aircraft,
+        transport_category?: string | null,
+        regulation_authority?: string | null,
+        regulation_level?: lightly_regulated | fully_regulated | limited_quantities | excepted_quantity,
+        radioactive?: boolean | null,
+        reportable_quantity?: boolean | null,
+        tunnel_code?: string | null,
+        additional_description?: string | null
+      }[],
+      extended_details?: Record<string, JsonValue>
+    }[]
+  }[],
+  total_weight: {
+    value: number,
+    unit: pound | ounce | gram | kilogram
+  },
+  comparison_rate_type?: string | null,
+  zone?: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first: {
+    href: string,
+    type?: string
+  },
+  last: {
+    href: string,
+    type?: string
+  },
+  prev: {
+    href?: string,
+    type?: string
+  },
+  next: {
+    href?: string,
+    type?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## shipmentsUpdateTags
+
+`shipments.shipmentsUpdateTags`
+
+Update Shipments Tags
+
+**Risk:** `write`
+
+```ts
+await corsair.shipengine.api.shipments.shipmentsUpdateTags({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  shipments_tags?: {
+    shipment_id?: string,
+    tags?: string[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## tagShipment
+
+`shipments.tagShipment`
+
+Add Tag to Shipment
+
+**Risk:** `write`
+
+```ts
+await corsair.shipengine.api.shipments.tagShipment({
+	path: { shipment_id: 'se-28529731', tag_name: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  shipment_id: string,
+  tag_name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `string[]` | Yes | — |
+
+
+
+---
+
+## untagShipment
+
+`shipments.untagShipment`
+
+Remove Tag from Shipment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shipengine.api.shipments.untagShipment({
+	path: { shipment_id: 'se-28529731', tag_name: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+Remove Tag from Shipment deletes, disconnects, cancels, or otherwise changes an account resource in a way that may be difficult to reverse. Verify the target before calling.
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  shipment_id: string,
+  tag_name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| undefined`
+
+
+---
+
+## updateShipment
+
+`shipments.updateShipment`
+
+Update Shipment By ID
+
+**Risk:** `write`
+
+```ts
+await corsair.shipengine.api.shipments.updateShipment({
+	path: { shipment_id: 'se-28529731' },
+	body: {
+		ship_to: {
+			name: 'example',
+			address_line1: '123 Example St',
+			city_locality: 'Example City',
+			state_province: 'CA',
+			postal_code: '94000',
+		},
+		ship_from: {
+			name: 'example',
+			address_line1: '123 Example St',
+			city_locality: 'Example City',
+			state_province: 'CA',
+			postal_code: '94000',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  shipment_id: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  carrier_id?: string,
+  service_code?: string,
+  shipping_rule_id?: string,
+  external_order_id?: string | null,
+  items?: {
+    name?: string,
+    sales_order_id?: string | null,
+    sales_order_item_id?: string | null,
+    quantity?: number,
+    sku?: string | null,
+    external_order_id?: string | null,
+    external_order_item_id?: string | null,
+    asin?: string | null,
+    order_source_code?: amazon_ca | amazon_us | brightpearl | channel_advisor | cratejoy | ebay | etsy | jane | groupon_goods | magento | paypal | seller_active | shopify | stitch_labs | squarespace | three_dcart | tophatter | walmart | woo_commerce | volusion
+  }[],
+  tax_identifiers?: {
+    taxable_entity_type: shipper | recipient | ior,
+    identifier_type: vat | eori | ssn | ein | tin | ioss | pan | voec | pccc | oss | passport | abn | ukims,
+    issuing_authority: string,
+    value: string
+  }[] | null,
+  external_shipment_id?: string | null,
+  shipment_number?: string | null,
+  ship_date?: string,
+  ship_to: {
+    name: string,
+    phone?: string,
+    email?: string | null,
+    company_name?: string | null,
+    address_line1: string,
+    address_line2?: string | null,
+    address_line3?: string | null,
+    city_locality: string,
+    state_province: string,
+    postal_code: string,
+    country_code?: string,
+    address_residential_indicator?: unknown | yes | no,
+    instructions?: string | null,
+    geolocation?: {
+      type?: what3words,
+      value?: string
+    }[]
+  },
+  ship_from: {
+    name: string,
+    phone?: string,
+    email?: string | null,
+    company_name?: string | null,
+    address_line1: string,
+    address_line2?: string | null,
+    address_line3?: string | null,
+    city_locality: string,
+    state_province: string,
+    postal_code: string,
+    country_code?: string,
+    address_residential_indicator?: unknown | yes | no,
+    instructions?: string | null
+  },
+  warehouse_id?: string | null,
+  return_to?: {
+    name: string,
+    phone?: string,
+    email?: string | null,
+    company_name?: string | null,
+    address_line1: string,
+    address_line2?: string | null,
+    address_line3?: string | null,
+    city_locality: string,
+    state_province: string,
+    postal_code: string,
+    country_code?: string,
+    address_residential_indicator?: unknown | yes | no,
+    instructions?: string | null
+  },
+  is_return?: boolean | null,
+  confirmation?: none | delivery | signature | adult_signature | direct_signature | delivery_mailed | verbal_confirmation | delivery_code | age_verification_16_plus,
+  customs?: {
+    contents: merchandise | documents | gift | returned_goods | sample | other,
+    contents_explanation?: string,
+    non_delivery: return_to_sender | treat_as_abandoned,
+    terms_of_trade_code?: exw | fca | cpt | cip | dpu | dap | ddp | fas | fob | cfr | cif | ddu | daf | deq | des,
+    declaration?: string,
+    invoice_additional_details?: {
+      freight_charge?: {
+        currency: string,
+        amount: number
+      },
+      insurance_charge?: {
+        currency: string,
+        amount: number
+      },
+      discount?: {
+        currency: string,
+        amount: number
+      },
+      estimated_import_charges?: {
+        taxes?: {
+          currency: string,
+          amount: number
+        },
+        duties?: {
+          currency: string,
+          amount: number
+        }
+      },
+      other_charge?: {
+        currency: string,
+        amount: number
+      },
+      other_charge_description?: string,
+      invoice_number?: string
+    },
+    importer_of_record?: {
+      name: string,
+      phone?: string,
+      email?: string | null,
+      company_name?: string | null,
+      address_line1: string,
+      address_line2?: string | null,
+      address_line3?: string | null,
+      city_locality: string,
+      state_province?: string,
+      postal_code: string,
+      country_code: string
+    },
+    license_number?: string,
+    certificate_number?: string,
+    customs_items?: {
+      description?: string | null,
+      quantity?: number,
+      value?: number,
+      value_currency?: string,
+      weight?: {
+        value: number,
+        unit: pound | ounce | gram | kilogram
+      },
+      harmonized_tariff_code?: string | null,
+      country_of_origin?: string | null,
+      unit_of_measure?: string | null,
+      sku?: string | null,
+      sku_description?: string | null
+    }[]
+  } | null,
+  advanced_options?: {
+    bill_to_account?: string | null,
+    bill_to_country_code?: string | null,
+    bill_to_party?: recipient | third_party | null,
+    bill_to_postal_code?: string | null,
+    contains_alcohol?: boolean,
+    delivered_duty_paid?: boolean,
+    dry_ice?: boolean,
+    dry_ice_weight?: {
+      value: number,
+      unit: pound | ounce | gram | kilogram
+    } | null,
+    non_machinable?: boolean,
+    saturday_delivery?: boolean,
+    fedex_freight?: {
+      shipper_load_and_count?: string,
+      booking_confirmation?: string
+    },
+    use_ups_ground_freight_pricing?: boolean | null,
+    freight_class?: string | null,
+    custom_field1?: string | null,
+    custom_field2?: string | null,
+    custom_field3?: string | null,
+    origin_type?: pickup | drop_off | null,
+    additional_handling?: boolean | null,
+    shipper_release?: boolean | null,
+    collect_on_delivery?: {
+      payment_type?: any | cash | cash_equivalent | none,
+      payment_amount?: {
+        currency?: string,
+        amount?: number
+      }
+    },
+    third_party_consignee?: boolean,
+    dangerous_goods?: boolean,
+    dangerous_goods_contact?: {
+      name?: string,
+      phone?: string
+    },
+    windsor_framework_details?: {
+      movement_indicator?: c2c | b2c | c2b | b2b,
+      not_at_risk?: boolean
+    },
+    license_number?: string | null,
+    invoice_number?: string | null,
+    certificate_number?: string | null,
+    fragile?: boolean,
+    delivery-as-addressed?: boolean,
+    return-after-first-attempt?: boolean,
+    regulated_content_type?: day_old_poultry | other_live_animal | null
+  },
+  insurance_provider?: none | shipsurance | carrier | third_party,
+  order_source_code?: amazon_ca | amazon_us | brightpearl | channel_advisor | cratejoy | ebay | etsy | jane | groupon_goods | magento | paypal | seller_active | shopify | stitch_labs | squarespace | three_dcart | tophatter | walmart | woo_commerce | volusion,
+  packages?: {
+    package_id?: string,
+    package_code?: string,
+    package_name?: string,
+    weight: {
+      value: number,
+      unit: pound | ounce | gram | kilogram
+    },
+    dimensions?: {
+      unit: inch | centimeter,
+      length: number,
+      width: number,
+      height: number
+    },
+    insured_value?: {
+      currency: string,
+      amount: number
+    },
+    label_messages?: {
+      reference1?: string | null,
+      reference2?: string | null,
+      reference3?: string | null
+    },
+    external_package_id?: string,
+    content_description?: string | null,
+    products?: {
+      description?: string | null,
+      quantity?: number,
+      value?: {
+        currency: string,
+        amount: number
+      },
+      weight?: {
+        value: number,
+        unit: pound | ounce | gram | kilogram
+      },
+      harmonized_tariff_code?: string | null,
+      country_of_origin?: string | null,
+      unit_of_measure?: string | null,
+      sku?: string | null,
+      sku_description?: string | null,
+      mid_code?: string | null,
+      product_url?: string | null,
+      vat_rate?: number | null,
+      dangerous_goods?: {
+        id_number?: string | null,
+        shipping_name?: string | null,
+        technical_name?: string | null,
+        product_class?: string | null,
+        product_class_subsidiary?: string | null,
+        packaging_group?: i | ii | iii,
+        dangerous_amount?: {
+          amount?: number,
+          unit?: string | null
+        },
+        quantity?: number,
+        packaging_instruction?: string | null,
+        packaging_instruction_section?: section_1 | section_2 | section_1a | section_1b,
+        packaging_type?: string | null,
+        transport_mean?: ground | water | cargo_aircraft_only | passenger_aircraft,
+        transport_category?: string | null,
+        regulation_authority?: string | null,
+        regulation_level?: lightly_regulated | fully_regulated | limited_quantities | excepted_quantity,
+        radioactive?: boolean | null,
+        reportable_quantity?: boolean | null,
+        tunnel_code?: string | null,
+        additional_description?: string | null
+      }[],
+      extended_details?: Record<string, JsonValue>
+    }[]
+  }[],
+  comparison_rate_type?: string | null,
+  validate_address?: no_validation | validate_only | validate_and_clean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipment_id` | `string` | Yes | — |
+| `carrier_id` | `string` | Yes | — |
+| `service_code` | `string` | Yes | — |
+| `shipping_rule_id` | `string` | No | — |
+| `external_order_id` | `string \| null` | No | — |
+| `items` | `object[]` | No | — |
+| `tax_identifiers` | `object[] \| null` | No | — |
+| `external_shipment_id` | `string \| null` | No | — |
+| `shipment_number` | `string \| null` | No | — |
+| `ship_date` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `modified_at` | `string` | No | — |
+| `shipment_status` | `pending \| processing \| label_purchased \| cancelled` | Yes | — |
+| `ship_to` | `object` | Yes | — |
+| `ship_from` | `object` | Yes | — |
+| `warehouse_id` | `string \| null` | No | — |
+| `return_to` | `object` | Yes | — |
+| `is_return` | `boolean \| null` | No | — |
+| `confirmation` | `none \| delivery \| signature \| adult_signature \| direct_signature \| delivery_mailed \| verbal_confirmation \| delivery_code \| age_verification_16_plus` | Yes | — |
+| `customs` | `object \| null` | Yes | — |
+| `advanced_options` | `object` | Yes | — |
+| `insurance_provider` | `none \| shipsurance \| carrier \| third_party` | Yes | — |
+| `tags` | `object[]` | Yes | — |
+| `order_source_code` | `amazon_ca \| amazon_us \| brightpearl \| channel_advisor \| cratejoy \| ebay \| etsy \| jane \| groupon_goods \| magento \| paypal \| seller_active \| shopify \| stitch_labs \| squarespace \| three_dcart \| tophatter \| walmart \| woo_commerce \| volusion` | No | — |
+| `packages` | `object[]` | Yes | — |
+| `total_weight` | `object` | Yes | — |
+| `comparison_rate_type` | `string \| null` | No | — |
+| `zone` | `number \| null` | No | — |
+| `errors` | `string[]` | Yes | — |
+| `address_validation` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string,
+  sales_order_id?: string | null,
+  sales_order_item_id?: string | null,
+  quantity?: number,
+  sku?: string | null,
+  bundle_sku?: string | null,
+  external_order_id?: string | null,
+  external_order_item_id?: string | null,
+  asin?: string | null,
+  order_source_code?: amazon_ca | amazon_us | brightpearl | channel_advisor | cratejoy | ebay | etsy | jane | groupon_goods | magento | paypal | seller_active | shopify | stitch_labs | squarespace | three_dcart | tophatter | walmart | woo_commerce | volusion
+}[]
+```
+</Accordion>
+
+<Accordion title="tax_identifiers full type">
+
+```text
+{
+  taxable_entity_type: shipper | recipient | ior,
+  identifier_type: vat | eori | ssn | ein | tin | ioss | pan | voec | pccc | oss | passport | abn | ukims,
+  issuing_authority: string,
+  value: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ship_to full type">
+
+```text
+{
+  name: string,
+  phone?: string,
+  email?: string | null,
+  company_name?: string | null,
+  address_line1: string,
+  address_line2?: string | null,
+  address_line3?: string | null,
+  city_locality: string,
+  state_province: string,
+  postal_code: string,
+  country_code?: string,
+  address_residential_indicator?: unknown | yes | no,
+  instructions?: string | null,
+  geolocation?: {
+    type?: what3words,
+    value?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="ship_from full type">
+
+```text
+{
+  name: string,
+  phone?: string,
+  email?: string | null,
+  company_name?: string | null,
+  address_line1: string,
+  address_line2?: string | null,
+  address_line3?: string | null,
+  city_locality: string,
+  state_province: string,
+  postal_code: string,
+  country_code?: string,
+  address_residential_indicator?: unknown | yes | no,
+  instructions?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="return_to full type">
+
+```text
+{
+  name: string,
+  phone?: string,
+  email?: string | null,
+  company_name?: string | null,
+  address_line1: string,
+  address_line2?: string | null,
+  address_line3?: string | null,
+  city_locality: string,
+  state_province: string,
+  postal_code: string,
+  country_code?: string,
+  address_residential_indicator?: unknown | yes | no,
+  instructions?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="customs full type">
+
+```text
+{
+  contents: merchandise | documents | gift | returned_goods | sample | other,
+  contents_explanation?: string,
+  non_delivery: return_to_sender | treat_as_abandoned,
+  terms_of_trade_code?: exw | fca | cpt | cip | dpu | dap | ddp | fas | fob | cfr | cif | ddu | daf | deq | des,
+  declaration?: string,
+  invoice_additional_details?: {
+    freight_charge?: {
+      currency: string,
+      amount: number
+    },
+    insurance_charge?: {
+      currency: string,
+      amount: number
+    },
+    discount?: {
+      currency: string,
+      amount: number
+    },
+    estimated_import_charges?: {
+      taxes?: {
+        currency: string,
+        amount: number
+      },
+      duties?: {
+        currency: string,
+        amount: number
+      }
+    },
+    other_charge?: {
+      currency: string,
+      amount: number
+    },
+    other_charge_description?: string,
+    invoice_number?: string
+  },
+  importer_of_record?: {
+    name: string,
+    phone?: string,
+    email?: string | null,
+    company_name?: string | null,
+    address_line1: string,
+    address_line2?: string | null,
+    address_line3?: string | null,
+    city_locality: string,
+    state_province?: string,
+    postal_code: string,
+    country_code: string
+  },
+  license_number?: string,
+  certificate_number?: string,
+  customs_items?: {
+    description?: string | null,
+    customs_item_id: string,
+    quantity?: number,
+    value?: number,
+    value_currency?: string,
+    weight?: {
+      value: number,
+      unit: pound | ounce | gram | kilogram
+    },
+    harmonized_tariff_code?: string | null,
+    country_of_origin?: string | null,
+    unit_of_measure?: string | null,
+    sku?: string | null,
+    sku_description?: string | null
+  }[]
+} | null
+```
+</Accordion>
+
+<Accordion title="advanced_options full type">
+
+```text
+{
+  bill_to_account?: string | null,
+  bill_to_country_code?: string | null,
+  bill_to_party?: recipient | third_party | null,
+  bill_to_postal_code?: string | null,
+  contains_alcohol?: boolean,
+  delivered_duty_paid?: boolean,
+  dry_ice?: boolean,
+  dry_ice_weight?: {
+    value: number,
+    unit: pound | ounce | gram | kilogram
+  } | null,
+  non_machinable?: boolean,
+  saturday_delivery?: boolean,
+  fedex_freight?: {
+    shipper_load_and_count?: string,
+    booking_confirmation?: string
+  },
+  use_ups_ground_freight_pricing?: boolean | null,
+  freight_class?: string | null,
+  custom_field1?: string | null,
+  custom_field2?: string | null,
+  custom_field3?: string | null,
+  origin_type?: pickup | drop_off | null,
+  additional_handling?: boolean | null,
+  shipper_release?: boolean | null,
+  collect_on_delivery?: {
+    payment_type?: any | cash | cash_equivalent | none,
+    payment_amount?: {
+      currency?: string,
+      amount?: number
+    }
+  },
+  third_party_consignee?: boolean,
+  dangerous_goods?: boolean,
+  dangerous_goods_contact?: {
+    name?: string,
+    phone?: string
+  },
+  windsor_framework_details?: {
+    movement_indicator?: c2c | b2c | c2b | b2b,
+    not_at_risk?: boolean
+  },
+  license_number?: string | null,
+  invoice_number?: string | null,
+  certificate_number?: string | null,
+  fragile?: boolean,
+  delivery-as-addressed?: boolean,
+  return-after-first-attempt?: boolean,
+  regulated_content_type?: day_old_poultry | other_live_animal | null
+}
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  tag_id?: number,
+  name: string,
+  color?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="packages full type">
+
+```text
+{
+  shipment_package_id?: string,
+  package_id?: string,
+  package_code?: string,
+  package_name?: string,
+  weight: {
+    value: number,
+    unit: pound | ounce | gram | kilogram
+  },
+  dimensions?: {
+    unit: inch | centimeter,
+    length: number,
+    width: number,
+    height: number
+  },
+  insured_value?: {
+    currency: string,
+    amount: number
+  },
+  label_messages?: {
+    reference1: string | null,
+    reference2: string | null,
+    reference3: string | null
+  },
+  external_package_id?: string,
+  tracking_number?: string,
+  content_description?: string | null,
+  products?: {
+    description?: string | null,
+    quantity?: number,
+    value?: {
+      currency: string,
+      amount: number
+    },
+    weight?: {
+      value: number,
+      unit: pound | ounce | gram | kilogram
+    },
+    harmonized_tariff_code?: string | null,
+    country_of_origin?: string | null,
+    unit_of_measure?: string | null,
+    sku?: string | null,
+    sku_description?: string | null,
+    mid_code?: string | null,
+    product_url?: string | null,
+    vat_rate?: number | null,
+    dangerous_goods?: {
+      id_number?: string | null,
+      shipping_name?: string | null,
+      technical_name?: string | null,
+      product_class?: string | null,
+      product_class_subsidiary?: string | null,
+      packaging_group?: i | ii | iii,
+      dangerous_amount?: {
+        amount?: number,
+        unit?: string | null
+      },
+      quantity?: number,
+      packaging_instruction?: string | null,
+      packaging_instruction_section?: section_1 | section_2 | section_1a | section_1b,
+      packaging_type?: string | null,
+      transport_mean?: ground | water | cargo_aircraft_only | passenger_aircraft,
+      transport_category?: string | null,
+      regulation_authority?: string | null,
+      regulation_level?: lightly_regulated | fully_regulated | limited_quantities | excepted_quantity,
+      radioactive?: boolean | null,
+      reportable_quantity?: boolean | null,
+      tunnel_code?: string | null,
+      additional_description?: string | null
+    }[],
+    extended_details?: Record<string, JsonValue>
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="total_weight full type">
+
+```text
+{
+  value: number,
+  unit: pound | ounce | gram | kilogram
+}
+```
+</Accordion>
+
+<Accordion title="address_validation full type">
+
+```text
+{
+  status: unverified | verified | warning | error,
+  original_address: {
+    name: string,
+    phone?: string,
+    email?: string | null,
+    company_name?: string | null,
+    address_line1: string,
+    address_line2?: string | null,
+    address_line3?: string | null,
+    city_locality: string,
+    state_province: string,
+    postal_code: string,
+    country_code?: string,
+    address_residential_indicator?: unknown | yes | no
+  },
+  matched_address: {
+    name: string,
+    phone?: string,
+    email?: string | null,
+    company_name?: string | null,
+    address_line1: string,
+    address_line2?: string | null,
+    address_line3?: string | null,
+    city_locality: string,
+    state_province: string,
+    postal_code: string,
+    country_code?: string,
+    address_residential_indicator?: unknown | yes | no
+  } | null,
+  messages: {
+    code: a1000 | a1001 | a1002 | a1003 | a1004 | a1005 | a1006 | a1007 | a1008 | r1000 | r1001 | r1002 | r1003,
+    message: string,
+    type: error | warning | info,
+    detail_code: unsupported_country | non_supported_country | minimum_postal_code_verification_failed | street_does_not_match_unique_street_name | multiple_directionals | multiple_matches | suite_not_valid | suite_missing | incompatible_paired_labels | invalid_house_number | missing_house_number | invalid_box_number | invalid_charge_event | missing_box_number | missing_cmra_or_private_mail_box_number | suite_has_no_secondaries | postal_code_changed_or_added | state_province_changed_or_added | city_locality_changed_or_added | urbanization_changed | street_name_spelling_changed_or_added | street_name_type_changed_or_added | street_direction_changed_or_added | suite_type_changed_or_added | suite_unit_number_changed_or_added | double_dependent_locality_changed_or_added | subadministrative_area_changed_or_added | subnational_area_changed_or_added | po_box_changed_or_added | premise_type_changed_or_added | house_number_changed | organization_changed_or_added | partially_verified_to_state_level | partially_verified_to_city_level | partially_verified_to_street_level | partially_verified_to_premise_level | verified_to_state_level | verified_to_city_level | verified_to_street_level | verified_to_premise_level | verified_to_suite_level | coded_to_street_lavel | coded_to_neighborhood_level | coded_to_community_level | coded_to_state_level | coded_to_rooftop_level | coded_to_rooftop_interpolation_level | name_max_length_exceeded | phone_max_length_exceeded | company_name_max_length_exceeded | line1_min_max_length | line2_max_length_exceeded | line3_max_length_exceeded | city_locality_max_length_exceeded | state_province_max_length_exceeded | invalid_postal_code | country_invalid_length | address_not_found | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

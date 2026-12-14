@@ -1,0 +1,164 @@
+---
+title: "Employment Hero API: Employee Certification Detail"
+sidebarTitle: "Employee Certification Detail"
+description: "Employment Hero API reference for Employee Certification Detail: 2 `employmenthero.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Employment Hero API reference](/plugins/employmenthero/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`employeeCertificationDetail.list`
+
+Certifications. Use page_index and item_per_page to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.employeeCertificationDetail.list({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', employee_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation to retrieve |
+| `employee_id` | `string` | Yes | The ID of the employee to retrieve |
+| `page_index` | `number` | No | Current page index |
+| `item_per_page` | `number` | No | Number of items per page |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    items?: {
+      id?: string | null,
+      name?: string | null,
+      certification_id?: string | null,
+      type?: string | null,
+      expiry_date?: string | null | null,
+      completion_date?: string | null | null,
+      driver_problem?: boolean | null | null,
+      driver_details?: string | null | null,
+      status?: string | null,
+      reason?: string | null | null,
+      certification_number?: string | null | null,
+      previous_status?: string | null | null,
+      due_date?: string | null | null,
+      assigned_at?: string | null | null,
+      document_signature_id?: number | null | null,
+      acknowledger?: {
+        acknowledger?: string | null,
+        acknowledged_at?: string | null
+      } | null | null,
+      documents?: {
+        id?: string | null,
+        created_at?: string | null,
+        remote_url?: string | null,
+        identifier?: string | null
+      }[] | null,
+      source_badge?: string | null | null,
+      area_type?: string | null | null,
+      permissions?: {
+        approve?: boolean | null,
+        decline?: boolean | null,
+        delete_documents?: boolean | null
+      } | null | null,
+      licence?: {
+        id?: string | null,
+        name?: string | null,
+        confirm_driving_offenses?: boolean | null,
+        use_expiry_date?: boolean | null,
+        supporting_documentation?: boolean | null,
+        additional_info_files?: string[] | null,
+        state?: string | null | null,
+        territory?: string | null | null,
+        county?: string | null | null,
+        description?: string | null | null,
+        certification_number_allowed?: boolean | null,
+        mandatory?: boolean | null
+      } | null
+    }[] | null,
+    page_index?: any | null,
+    item_per_page?: any | null,
+    total_items?: number | null,
+    total_pages?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`employeeCertificationDetail.update`
+
+Update employee certification detail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.employeeCertificationDetail.update({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	employee_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	completion_date: '2024-06-15',
+	expiry_date: '2026-06-15',
+	certification_number: 'WWCC-123456',
+	documents_to_keep: ['ba967883-a3db-44a0-b807-bfac746599f7'],
+	documents_to_add: ['a1b2c3d4-e5f6-7890-abcd-ef1234567890'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation |
+| `employee_id` | `string` | Yes | The ID of the employee |
+| `id` | `string` | Yes | The ID of the employee's certification record. Obtain from [Get All Employee Certification Details](#get-employee-certification-details) |
+| `completion_date` | `string` | Yes | The date the employee completed or obtained this certification |
+| `expiry_date` | `string` | No | The date the certification expires. Required when `licence.use_expiry_date` is `true` |
+| `certification_number` | `string` | No | The employee's certificate number. Required when `licence.certification_number_allowed` is `true` |
+| `documents_to_keep` | `string[]` | No | IDs of existing certification document records to retain. Documents not included in this list will be removed. Both `documents_to_keep` and `documents_to_add` are required when `licence.supporting_documentation` is `true`, and at least one must be non-empty. All provided IDs must belong to this certification record. |
+| `documents_to_add` | `string[]` | No | File IDs obtained from [Upload Employee Certification Files](#upload-employee-certification-files) to attach as new documents. Both `documents_to_keep` and `documents_to_add` are required when `licence.supporting_documentation` is `true`, and at least one must be non-empty. If duplicate IDs are provided, only one document will be added per unique ID. |
+| `driver_problem` | `boolean` | No | Whether the employee declares previous driving offences, accidents, or licence cancellations. Required when `licence.confirm_driving_offenses` is `true` |
+| `driver_details` | `string` | No | Details of the offences, accidents, or cancellations. Required when `driver_problem` is `true` |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

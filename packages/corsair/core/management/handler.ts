@@ -44,11 +44,13 @@ import {
 	listTenants,
 	ok,
 	resolveConnect,
+	updateAccount,
 } from './operations';
 import type {
 	CreateConnectLinkInput,
 	DisconnectInput,
 	OAuthCallbackInput,
+	UpdateAccountInput,
 } from './types';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -350,6 +352,15 @@ const ROUTES: Route[] = [
 		},
 	},
 	{
+		method: 'POST',
+		pattern: '/accounts/update',
+		handler: async ({ internal, body, scopedTenant }) => {
+			const input = (body ?? {}) as UpdateAccountInput;
+			const tenantId = resolveScopedTenant(scopedTenant, input.tenantId);
+			return json(200, await updateAccount(internal, { ...input, tenantId }));
+		},
+	},
+	{
 		method: 'GET',
 		pattern: '/call',
 		handler: async ({ internal, allowCall }) => {
@@ -535,7 +546,7 @@ function requestMode(raw: unknown): PermissionMode {
 }
 
 // x-corsair-mode-scopes: the caller's open scopes, outermost first, each a
-// mode or { mode?, accounts?: { plugin: { account: mode } } }.
+// mode or { mode?, plugins?: { plugin: mode }, accounts?: { plugin: { account: mode } } }.
 function parseScopes(raw: string): ModeScope[] {
 	let parsed: unknown;
 	try {
@@ -554,21 +565,22 @@ function parseScopes(raw: string): ModeScope[] {
 	};
 	return parsed.map((scope): ModeScope => {
 		if (typeof scope === 'string') return requestMode(scope);
-		const { mode, accounts } = object(scope, 'a scope');
-		const out: Record<string, Record<string, PermissionMode>> = {};
-		for (const [plugin, byAccount] of Object.entries(
-			accounts === undefined ? {} : object(accounts, 'accounts'),
-		)) {
-			out[plugin] = {};
-			for (const [account, m] of Object.entries(
-				object(byAccount, 'an account map'),
-			)) {
-				out[plugin][account] = requestMode(m);
-			}
-		}
+		const { mode, plugins, accounts } = object(scope, 'a scope');
+		const modes = (raw: unknown, what: string) =>
+			Object.fromEntries(
+				Object.entries(object(raw, what)).map(([k, m]) => [k, requestMode(m)]),
+			);
 		return {
 			...(mode === undefined ? {} : { mode: requestMode(mode) }),
-			accounts: out,
+			plugins: plugins === undefined ? {} : modes(plugins, 'plugins'),
+			accounts: Object.fromEntries(
+				Object.entries(
+					accounts === undefined ? {} : object(accounts, 'accounts'),
+				).map(([plugin, byAccount]) => [
+					plugin,
+					modes(byAccount, 'an account map'),
+				]),
+			),
 		};
 	});
 }

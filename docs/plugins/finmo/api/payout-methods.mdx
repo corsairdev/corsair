@@ -1,0 +1,181 @@
+---
+title: "Finmo API: Payout Methods"
+sidebarTitle: "Payout Methods"
+description: "Finmo API reference for Payout Methods: 2 `finmo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Finmo API reference](/plugins/finmo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getRequiredFields
+
+`payoutMethods.getRequiredFields`
+
+Retrieve the required parameters for a specific Payout-Method. The parameters returned could be both ```SENDER``` and ```BENEFICIARY``` objects. These parameters returned within these objects can be used to create a ```SENDER``` and ```BENEFICIARY``` token so you don't need to provide all these details while making multiple Payouts via Finmo. For example, if you pass Payout-Method for local bank transfers in Australia (Payin-Method name: ```au_bank_acct```), the beneficiary object parameters returned will be ```bsb``` and ```account number```. This impli.
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.payoutMethods.getRequiredFields({ payout_method_name: 'au_bank_acct' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payout_method_name` | `string` | Yes | Payout Method Name (For e.g. au_bank_acct) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  beneficiary_country?: string | null,
+  beneficiary_currency?: string | null,
+  currency?: string | null,
+  is_contract_required?: boolean | string | null,
+  is_returnable?: boolean | string | null,
+  max_amount?: number | null,
+  min_amount?: number | null,
+  payout_beneficiary_param?: {
+    base_param?: {
+      field_description?: string | null,
+      mandatory?: boolean | null,
+      name?: string | null,
+      regex?: string | null,
+      regex_description?: string | null,
+      type?: string | null
+    }[] | null,
+    company?: {
+      field_description?: string | null,
+      mandatory?: boolean | null,
+      name?: string | null,
+      regex?: string | null,
+      regex_description?: string | null,
+      type?: string | null
+    }[] | null,
+    individual?: {
+      field_description?: string | null,
+      mandatory?: boolean | null,
+      name?: string | null,
+      regex?: string | null,
+      regex_description?: string | null,
+      type?: string | null
+    }[] | null
+  } | null,
+  payout_method_category?: string | null,
+  payout_method_class?: string | null,
+  payout_method_description?: string | null,
+  payout_method_group?: string | null,
+  payout_method_id?: string | null,
+  payout_method_logo?: string | null,
+  payout_method_name?: string | null,
+  payout_method_param?: {
+  } | null,
+  payout_sender_param?: {
+    type?: string | null,
+    company?: {
+      name?: string | null,
+      incorporation_country?: string | null,
+      registration_number?: string | null,
+      address_line1?: string | null,
+      address_city?: string | null
+    } | null | null
+  } | null,
+  sender_country?: string | null,
+  sender_currency?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`payoutMethods.list`
+
+Retrieve a list of Payout-Methods available. The parameters will be ```SENDER``` and ```BENEFICIARY``` objects and other required fields to be provided for both parties. Filter the results by specifying the ```currency``` and ```country``` query parameters. For certain jurisdictions such as Malaysia, Taiwan, etc., while performing inbound cross-border Payouts, some additional pieces of extra information may be required for both sender (source of funds) & beneficiary (receiver of funds) due to local regulatory reporting. This API will assist you in ensuri.
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.payoutMethods.list({
+	sender_country: 'AU',
+	sender_currency: 'AUD',
+	beneficiary_country: 'AU',
+	beneficiary_currency: 'AUD',
+	page: 1,
+	limit: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sender_country` | `string` | Yes | Country Code (ISO 3166-1, 2-char alphabetic code) |
+| `sender_currency` | `string` | Yes | Currency Code (ISO 4217, 3-char alphabetic code) |
+| `beneficiary_country` | `string` | Yes | Country Code (ISO 3166-1, 2-char alphabetic code) |
+| `beneficiary_currency` | `string` | Yes | Currency Code (ISO 4217, 3-char alphabetic code) |
+| `payout_method_class` | `DOMESTIC \| GCA` | No | DOMESTIC or GCA |
+| `limit` | `number` | No | Max number of transactions per page. Default is 10 transactions per page |
+| `page` | `number` | No | The page number to return. If unspecified, the first page is returned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  beneficiary_country?: string | null,
+  beneficiary_currency?: string | null,
+  is_enabled?: boolean | null,
+  is_returnable?: boolean | string | null,
+  max_amount?: number | null,
+  min_amount?: number | null,
+  payout_method_category?: string | null,
+  payout_method_class?: string | null,
+  payout_method_description?: string | null,
+  payout_method_group?: string | null,
+  payout_method_id?: string | null,
+  payout_method_logo?: string | null,
+  payout_method_name?: string | null,
+  sender_country?: string | null,
+  sender_currency?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

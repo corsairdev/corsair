@@ -1,0 +1,605 @@
+---
+title: "Pinterest API: User Account"
+sidebarTitle: "User Account"
+description: "Pinterest API reference for User Account: 13 `pinterest.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pinterest API reference](/plugins/pinterest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## follow
+
+`userAccount.follow`
+
+Use this request, as a signed-in user, to follow another user.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.userAccount.follow({ username: 'carpmedia' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | A valid username |
+| `auto_follow` | `boolean` | No | Whether this request comes as result of auto-follow after clicking on a link. Follow links can be used by partners on their site or in emails. Only selected partners can be followed this way. We verify that partner can be auto-followed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | Always 'user' |
+| `username` | `string \| null` | No | Username |
+
+
+
+---
+
+## get
+
+`userAccount.get`
+
+Get account information for the "operation user_account" - By default, the "operation user_account" is the token user_account. If using Business Access: Specify an ad_account_id to use the owner of that ad_account as the "operation user_account". See Understanding Business Access for more information.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.userAccount.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `about` | `string \| null` | No | Profile about description. |
+| `account_type` | `string \| null` | No | Type of account |
+| `board_count` | `number \| null \| null` | No | User account board count. **Note**: Board count on user account level may differ from counts found elsewhere due to attribution of collaborative Boards. |
+| `business_name` | `string \| null \| null` | No | — |
+| `follower_count` | `number \| null \| null` | No | User account follower count. |
+| `following_count` | `number \| null \| null` | No | User account following count. |
+| `id` | `string \| null` | No | User account ID. |
+| `monthly_views` | `number \| null \| null` | No | User account monthly views. |
+| `pin_count` | `number \| null \| null` | No | User account pin count. This includes both created and saved pins. |
+| `profile_image` | `string \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `website_url` | `string \| null` | No | — |
+
+
+
+---
+
+## getAnalytics
+
+`userAccount.getAnalytics`
+
+Get analytics for the "operation user_account" - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an ad_account_id to use the owner of that ad_account as the "operation user_account".
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.userAccount.getAnalytics({ start_date: '2026-11-01', end_date: '2026-11-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | Yes | Metric report start date (UTC). Format: YYYY-MM-DD. Cannot be more than 90 days back from today. |
+| `end_date` | `string` | Yes | Metric report end date (UTC). Format: YYYY-MM-DD. Cannot be more than 90 days past start_date. |
+| `from_claimed_content` | `OTHER \| CLAIMED \| BOTH` | No | Filter on Pins that match your claimed domain. |
+| `pin_format` | `ALL \| ORGANIC_IMAGE \| ORGANIC_PRODUCT \| ORGANIC_VIDEO \| ADS_STANDARD \| ADS_PRODUCT \| ADS_VIDEO \| ADS_IDEA` | No | Pin formats to get data for, default is all. |
+| `app_types` | `ALL \| MOBILE \| TABLET \| WEB` | No | Apps or devices to get data for, default is all. |
+| `content_type` | `ALL \| PAID \| ORGANIC` | No | Filter to paid or organic data. Default is all. |
+| `source` | `ALL \| YOUR_PINS \| OTHER_PINS` | No | Filter to activity from Pins created and saved by your, or activity created and saved by others from your claimed accounts |
+| `metric_types` | `(ENGAGEMENT \| ENGAGEMENT_RATE \| IMPRESSION \| OUTBOUND_CLICK \| OUTBOUND_CLICK_RATE \| PIN_CLICK \| PIN_CLICK_RATE \| SAVE \| SAVE_RATE)[]` | No | Metric types to get data for, default is all. |
+| `split_field` | `NO_SPLIT \| APP_TYPE \| OWNED_CONTENT \| SOURCE \| PIN_FORMAT` | No | How to split the data into groups. Not including this param means data won't be split. |
+| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  daily_metrics?: {
+    data_status?: string | null,
+    date?: string | null,
+    metrics?: Record<string, number> | null
+  }[] | null,
+  summary_metrics?: Record<string, number> | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTopPins
+
+`userAccount.getTopPins`
+
+Gets analytics data about a user's top pins (limited to the top 50). - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an ad_account_id to use the owner of that ad_account as the "operation user_account".
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.userAccount.getTopPins({ start_date: '2026-11-01', end_date: '2026-11-30', sort_by: 'ENGAGEMENT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | Yes | Metric report start date (UTC). Format: YYYY-MM-DD. Cannot be more than 90 days back from today. |
+| `end_date` | `string` | Yes | Metric report end date (UTC). Format: YYYY-MM-DD. Cannot be more than 90 days past start_date. |
+| `sort_by` | `ENGAGEMENT \| SAVE \| IMPRESSION \| OUTBOUND_CLICK \| PIN_CLICK` | Yes | Sort metric for top pins analytics. |
+| `from_claimed_content` | `OTHER \| CLAIMED \| BOTH` | No | Filter on Pins that match your claimed domain. |
+| `pin_format` | `ALL \| ORGANIC_IMAGE \| ORGANIC_PRODUCT \| ORGANIC_VIDEO \| ADS_STANDARD \| ADS_PRODUCT \| ADS_VIDEO \| ADS_IDEA` | No | Pin formats to get data for, default is all. |
+| `app_types` | `ALL \| MOBILE \| TABLET \| WEB` | No | Apps or devices to get data for, default is all. |
+| `content_type` | `ALL \| PAID \| ORGANIC` | No | Filter to paid or organic data. Default is all. |
+| `source` | `ALL \| YOUR_PINS \| OTHER_PINS` | No | Filter to activity from Pins created and saved by your, or activity created and saved by others from your claimed accounts |
+| `metric_types` | `(ENGAGEMENT \| ENGAGEMENT_RATE \| IMPRESSION \| OUTBOUND_CLICK \| OUTBOUND_CLICK_RATE \| PIN_CLICK \| PIN_CLICK_RATE \| SAVE \| SAVE_RATE)[]` | No | Metric types to get data for, default is all. |
+| `num_of_pins` | `number` | No | Number of pins to include, default is 10. Max is 50. |
+| `created_in_last_n_days` | `30` | No | Get metrics for pins created in the last "n" days. |
+| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_availability` | `object \| null` | No | — |
+| `pins` | `object[] \| null` | No | — |
+| `sort_by` | `string \| null` | No | Sort metric for top pins analytics. |
+
+<AccordionGroup>
+<Accordion title="date_availability full type">
+
+```text
+{
+  is_realtime?: boolean | null,
+  latest_available_timestamp?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pins full type">
+
+```text
+{
+  data_status?: Record<string, string> | null,
+  metrics?: Record<string, number> | null,
+  pin_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTopVideoPins
+
+`userAccount.getTopVideoPins`
+
+Gets analytics data about a user's top video pins (limited to the top 50). - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an ad_account_id to use the owner of that ad_account as the "operation user_account".
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.userAccount.getTopVideoPins({ start_date: '2026-11-01', end_date: '2026-11-30', sort_by: 'SAVE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | Yes | Metric report start date (UTC). Format: YYYY-MM-DD. Cannot be more than 90 days back from today. |
+| `end_date` | `string` | Yes | Metric report end date (UTC). Format: YYYY-MM-DD. Cannot be more than 90 days past start_date. |
+| `sort_by` | `SAVE \| IMPRESSION \| OUTBOUND_CLICK \| VIDEO_MRC_VIEW \| VIDEO_AVG_WATCH_TIME \| VIDEO_V50_WATCH_TIME \| QUARTILE_95_PERCENT_VIEW \| VIDEO_10S_VIEW \| VIDEO_START` | Yes | Sort metric for top video pins analytics. |
+| `from_claimed_content` | `OTHER \| CLAIMED \| BOTH` | No | Filter on Pins that match your claimed domain. |
+| `pin_format` | `ALL \| ORGANIC_IMAGE \| ORGANIC_PRODUCT \| ORGANIC_VIDEO \| ADS_STANDARD \| ADS_PRODUCT \| ADS_VIDEO \| ADS_IDEA` | No | Pin formats to get data for, default is all. |
+| `app_types` | `ALL \| MOBILE \| TABLET \| WEB` | No | Apps or devices to get data for, default is all. |
+| `content_type` | `ALL \| PAID \| ORGANIC` | No | Filter to paid or organic data. Default is all. |
+| `source` | `ALL \| YOUR_PINS \| OTHER_PINS` | No | Filter to activity from Pins created and saved by your, or activity created and saved by others from your claimed accounts |
+| `metric_types` | `(IMPRESSION \| SAVE \| VIDEO_MRC_VIEW \| VIDEO_AVG_WATCH_TIME \| VIDEO_V50_WATCH_TIME \| QUARTILE_95_PERCENT_VIEW \| VIDEO_10S_VIEW \| VIDEO_START \| OUTBOUND_CLICK)[]` | No | Metric types to get video data for, default is all. |
+| `num_of_pins` | `number` | No | Number of pins to include, default is 10. Max is 50. |
+| `created_in_last_n_days` | `30` | No | Get metrics for pins created in the last "n" days. |
+| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_availability` | `object \| null` | No | — |
+| `pins` | `object[] \| null` | No | — |
+| `sort_by` | `string \| null` | No | Sort metric for top video pins analytics. |
+
+<AccordionGroup>
+<Accordion title="date_availability full type">
+
+```text
+{
+  is_realtime?: boolean | null,
+  latest_available_timestamp?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pins full type">
+
+```text
+{
+  data_status?: Record<string, string> | null,
+  metrics?: Record<string, number> | null,
+  pin_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getWebsiteVerificationCode
+
+`userAccount.getWebsiteVerificationCode`
+
+Get verification code for user to install on the website to claim it.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.userAccount.getWebsiteVerificationCode({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dns_txt_record` | `string \| null` | No | DNS TXT record to check against for the website to be claimed |
+| `file_content` | `string \| null` | No | A full html file to upload to the website in order for it to be claimed |
+| `filename` | `string \| null` | No | File expected to find on the website being claimed |
+| `metatag` | `string \| null` | No | Metatag the verification process searchs for the website to be claimed |
+| `verification_code` | `string \| null` | No | Code to check against the user claiming the website |
+
+
+
+---
+
+## listBusinesses
+
+`userAccount.listBusinesses`
+
+Get a list of your linked business accounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.userAccount.listBusinesses({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  image_large_url?: string | null,
+  image_medium_url?: string | null,
+  image_small_url?: string | null,
+  image_xlarge_url?: string | null,
+  username?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFollowedBoards
+
+`userAccount.listFollowedBoards`
+
+Get a list of the boards a user follows. The request returns a board summary object array.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.userAccount.listFollowedBoards({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
+| `explicit_following` | `boolean` | No | Whether or not to include implicit user follows, which means followees with board follows. When explicit_following is True, it means we only want explicit user follows. |
+| `bookmark` | `string` | No | Cursor used to fetch the next page of items |
+| `page_size` | `number` | No | Maximum number of items to include in a single page. See documentation on [Pagination](/docs/reference/pagination/) for more information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  board_pins_modified_at?: string | null,
+  collaborator_count?: number | null,
+  created_at?: string | null,
+  description?: string | null | null,
+  follower_count?: number | null,
+  id?: string | null,
+  is_ads_only?: boolean | null,
+  media?: {
+    image_cover_url?: string | null | null,
+    pin_thumbnail_urls?: string[] | null
+  } | null,
+  name?: string | null,
+  owner?: {
+    username?: string | null
+  } | null,
+  pin_count?: number | null,
+  privacy?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFollowers
+
+`userAccount.listFollowers`
+
+Lists the usernames of the connected user's followers, with bookmark paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.userAccount.listFollowers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string` | No | Cursor used to fetch the next page of items |
+| `page_size` | `number` | No | Maximum number of items to include in a single page. See documentation on [Pagination](/docs/reference/pagination/) for more information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  type?: string | null,
+  username?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFollowing
+
+`userAccount.listFollowing`
+
+Get a list of who a certain user follows.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.userAccount.listFollowing({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
+| `explicit_following` | `boolean` | No | Whether or not to include implicit user follows, which means followees with board follows. When explicit_following is True, it means we only want explicit user follows. |
+| `feed_type` | `ALL \| RANKED \| CREATOR_ONLY \| RANKED_CREATOR_ONLY` | No | Specifies the type of followees to be kept when filtering them. |
+| `bookmark` | `string` | No | Cursor used to fetch the next page of items |
+| `page_size` | `number` | No | Maximum number of items to include in a single page. See documentation on [Pagination](/docs/reference/pagination/) for more information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  type?: string | null,
+  username?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWebsites
+
+`userAccount.listWebsites`
+
+Lists the websites on the connected user's account, claimed or not, each with its verification status and when it was verified, with bookmark paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.userAccount.listWebsites({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string` | No | Cursor used to fetch the next page of items |
+| `page_size` | `number` | No | Maximum number of items to include in a single page. See documentation on [Pagination](/docs/reference/pagination/) for more information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  status?: string | null,
+  verified_at?: string | null,
+  website?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unverifyWebsite
+
+`userAccount.unverifyWebsite`
+
+Unverify a website verified by the signed-in user.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.userAccount.unverifyWebsite({ website: 'northwind-website' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website` | `string` | Yes | Website with path or domain only |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  verified_at?: string | null,
+  website?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## verifyWebsite
+
+`userAccount.verifyWebsite`
+
+Verify a website as a signed-in user.
+
+**Risk:** `write`
+
+```ts
+await corsair.pinterest.api.userAccount.verifyWebsite({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
+| `verification_method` | `FILENAME \| METATAG \| DNSTXT` | No | Method used to verify website ownership. |
+| `website` | `string` | No | Website with path or domain only |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the verification process |
+| `verified_at` | `string \| null` | No | UTC timestamp when the verification happened - sometimes missing |
+| `website` | `string \| null` | No | Website with path or domain only |
+
+
+
+---
+

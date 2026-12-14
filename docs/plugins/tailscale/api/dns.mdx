@@ -1,0 +1,450 @@
+---
+title: "Tailscale API: Dns"
+sidebarTitle: "Dns"
+description: "Tailscale API reference for Dns: 11 `tailscale.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Tailscale API reference](/plugins/tailscale/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## configuration.get
+
+`dns.configuration.get`
+
+Get the tailnet's whole DNS configuration in one object: nameservers, split DNS, search paths and preferences.
+
+**Risk:** `read`
+
+```ts
+await corsair.tailscale.api.dns.configuration.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nameservers` | `object[] \| null` | No | Global DNS resolvers to use. If `preferences.overrideLocalDNS` is true, these override the local OS configuration; otherwise they are used as fallback resolvers. |
+| `splitDNS` | `object \| null` | No | Map of DNS name suffixes (domains) to lists of resolvers for Split DNS and advanced routing overlays. |
+| `searchPaths` | `string[] \| null` | No | Search domain paths to apply. |
+| `preferences` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nameservers full type">
+
+```text
+{
+  address?: string | null,
+  useWithExitNode?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="splitDNS full type">
+
+```text
+Record<string, {
+  address?: string | null,
+  useWithExitNode?: boolean | null
+}[] | null> | null
+```
+</Accordion>
+
+<Accordion title="preferences full type">
+
+```text
+{
+  overrideLocalDNS?: boolean | null,
+  magicDNS?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## configuration.set
+
+`dns.configuration.set`
+
+Replace the tailnet's whole DNS configuration in one call (nameservers, split DNS, search paths, preferences).
+
+**Risk:** `write`
+
+```ts
+await corsair.tailscale.api.dns.configuration.set({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+| `nameservers` | `object[]` | No | Global DNS resolvers to use. If `preferences.overrideLocalDNS` is true, these override the local OS configuration; otherwise they are used as fallback resolvers. |
+| `splitDNS` | `object` | No | Map of DNS name suffixes (domains) to lists of resolvers for Split DNS and advanced routing overlays. |
+| `searchPaths` | `string[]` | No | Search domain paths to apply. |
+| `preferences` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="nameservers full type">
+
+```text
+{
+  address?: string,
+  useWithExitNode?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="splitDNS full type">
+
+```text
+Record<string, {
+  address?: string,
+  useWithExitNode?: boolean
+}[] | null>
+```
+</Accordion>
+
+<Accordion title="preferences full type">
+
+```text
+{
+  overrideLocalDNS?: boolean,
+  magicDNS?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nameservers` | `object[] \| null` | No | Global DNS resolvers to use. If `preferences.overrideLocalDNS` is true, these override the local OS configuration; otherwise they are used as fallback resolvers. |
+| `splitDNS` | `object \| null` | No | Map of DNS name suffixes (domains) to lists of resolvers for Split DNS and advanced routing overlays. |
+| `searchPaths` | `string[] \| null` | No | Search domain paths to apply. |
+| `preferences` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nameservers full type">
+
+```text
+{
+  address?: string | null,
+  useWithExitNode?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="splitDNS full type">
+
+```text
+Record<string, {
+  address?: string | null,
+  useWithExitNode?: boolean | null
+}[] | null> | null
+```
+</Accordion>
+
+<Accordion title="preferences full type">
+
+```text
+{
+  overrideLocalDNS?: boolean | null,
+  magicDNS?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## nameservers.list
+
+`dns.nameservers.list`
+
+List the global DNS nameservers devices use.
+
+**Risk:** `read`
+
+```ts
+await corsair.tailscale.api.dns.nameservers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dns` | `string[] \| null` | No | DNS nameservers. |
+
+
+
+---
+
+## nameservers.set
+
+`dns.nameservers.set`
+
+Replace the global DNS nameservers (IP addresses). An empty list removes them all and turns MagicDNS off.
+
+**Risk:** `write`
+
+```ts
+await corsair.tailscale.api.dns.nameservers.set({
+	dns: ['1.1.1.1', '1.0.0.1'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+| `dns` | `string[]` | No | DNS nameservers. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dns` | `string[] \| null` | No | DNS nameservers. |
+| `magicDNS` | `boolean \| null` | No | Whether MagicDNS is active for this tailnet. |
+
+
+
+---
+
+## preferences.get
+
+`dns.preferences.get`
+
+Get whether MagicDNS is on.
+
+**Risk:** `read`
+
+```ts
+await corsair.tailscale.api.dns.preferences.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `magicDNS` | `boolean \| null` | No | Whether MagicDNS is active for this tailnet. |
+
+
+
+---
+
+## preferences.set
+
+`dns.preferences.set`
+
+Turn MagicDNS on or off. Turning it on needs at least one nameserver; turning it off breaks &lt;name&gt;.ts.net lookups.
+
+**Risk:** `write`
+
+```ts
+await corsair.tailscale.api.dns.preferences.set({ magicDNS: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+| `magicDNS` | `boolean` | Yes | Whether MagicDNS is active for this tailnet. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `magicDNS` | `boolean \| null` | No | Whether MagicDNS is active for this tailnet. |
+
+
+
+---
+
+## searchPaths.list
+
+`dns.searchPaths.list`
+
+List the DNS search domains pushed to devices.
+
+**Risk:** `read`
+
+```ts
+await corsair.tailscale.api.dns.searchPaths.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `searchPaths` | `string[] \| null` | No | The search domains for the given tailnet. |
+
+
+
+---
+
+## searchPaths.set
+
+`dns.searchPaths.set`
+
+Replace the DNS search domains pushed to devices.
+
+**Risk:** `write`
+
+```ts
+await corsair.tailscale.api.dns.searchPaths.set({
+	searchPaths: ['corp.example.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+| `searchPaths` | `string[]` | Yes | The search domains for the given tailnet. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `searchPaths` | `string[] \| null` | No | The search domains for the given tailnet. |
+
+
+
+---
+
+## splitDns.get
+
+`dns.splitDns.get`
+
+Get split DNS: which nameservers answer for which domains.
+
+**Risk:** `read`
+
+```ts
+await corsair.tailscale.api.dns.splitDns.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+
+
+
+**Output:** `Record<string, string[] \| null>`
+
+
+---
+
+## splitDns.set
+
+`dns.splitDns.set`
+
+Replace the whole split DNS map (domain to nameservers). Domains left out are removed.
+
+**Risk:** `write`
+
+```ts
+await corsair.tailscale.api.dns.splitDns.set({
+	domains: {
+		'corp.example.com': ['10.0.0.53'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+| `domains` | `Record<string, string[] \| null>` | Yes | — |
+
+
+
+**Output:** `Record<string, string[] \| null>`
+
+
+---
+
+## splitDns.update
+
+`dns.splitDns.update`
+
+Change split DNS for the given domains only; a domain set to null is removed, others are kept.
+
+**Risk:** `write`
+
+```ts
+await corsair.tailscale.api.dns.splitDns.update({
+	domains: {
+		'corp.example.com': ['10.0.0.53'],
+		'old.example.com': null,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+| `domains` | `Record<string, string[] \| null>` | Yes | — |
+
+
+
+**Output:** `Record<string, string[] \| null>`
+
+
+---
+

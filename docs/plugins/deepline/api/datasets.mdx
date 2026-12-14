@@ -1,0 +1,169 @@
+---
+title: "Deepline API: Datasets"
+sidebarTitle: "Datasets"
+description: "Deepline API reference for Datasets: 2 `deepline.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deepline API reference](/plugins/deepline/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## history
+
+`datasets.history`
+
+Read immutable run row history with coverage and continuation cursor
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.datasets.history({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playName` | `string` | Yes | — |
+| `runId` | `string` | Yes | — |
+| `tableNamespace` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+Follow nextCursor. Read coverage before concluding that history is complete.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | — |
+| `coverage` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  runId: string,
+  datasetId: string,
+  rowKey: string,
+  phase: string,
+  generation: string,
+  attemptSeq: number | null,
+  rowVersion: number | null,
+  inputIndex: number | null,
+  inputDigest: string,
+  status: string,
+  data: Record<string, any>,
+  source: Record<string, any>,
+  recordedAt: string
+}[]
+```
+</Accordion>
+
+<Accordion title="coverage full type">
+
+```text
+{
+  complete: boolean,
+  expectedRows: number | null,
+  captureStartedAt: string | null,
+  captureCompletedAt: string | null,
+  reason: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rows
+
+`datasets.rows`
+
+Read a page of saved dataset rows, optionally scoped to a run
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.datasets.rows({ playName: 'prebuilt/person-linkedin-to-email', tableNamespace: 'result.rows', runId: '<run.id>', limit: 100, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playName` | `string` | Yes | — |
+| `tableNamespace` | `string` | Yes | — |
+| `runId` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `rowMode` | `output \| all \| live` | No | — |
+| `summary` | `full \| counts` | No | — |
+
+Pass runId to require rows from that run. Use the exact dataset namespace reported by the run and advance offset to retrieve further pages.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `object[]` | Yes | — |
+| `scope` | `object` | No | — |
+| `summaryMode` | `string` | No | — |
+| `summary` | `object` | No | — |
+| `customerDbUrl` | `string` | No | — |
+| `deltaCursor` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  key?: string,
+  status?: string,
+  runId?: string | null,
+  data?: Record<string, any>
+}[]
+```
+</Accordion>
+
+<Accordion title="scope full type">
+
+```text
+{
+  kind: database
+} | {
+  kind: run,
+  runId: string
+}
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  stats?: {
+    total?: number,
+    queued?: number,
+    running?: number,
+    completed?: number,
+    failed?: number
+  },
+  columns?: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

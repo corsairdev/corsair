@@ -1,0 +1,687 @@
+---
+title: "Procore API: Bid Board Projects"
+sidebarTitle: "Bid Board Projects"
+description: "Procore API reference for Bid Board Projects: 8 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clone
+
+`bidBoardProjects.clone`
+
+Clone Bid Board project. Company-level: takes the company id.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.bidBoardProjects.clone({ bid_board_project_id: '354897', company_id: '8', as_template: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bid_board_project_id` | `string` | Yes | Unique BidBoard project identifier |
+| `company_id` | `string` | Yes | Unique company identifier associated with the Procore User Account. |
+| `name` | `string \| null` | No | The name of the new Bid Board project. |
+| `as_template` | `boolean` | Yes | Indicates whether the new Bid Board project should be created as a template. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  use_hip_and_valley?: boolean | null,
+  deleted?: boolean | null,
+  use_unit_labor_cost?: boolean | null,
+  wbs_validation_enabled?: boolean | null | null,
+  disable_ea_parts_rounding?: boolean | null,
+  estimator_user_id?: string | number | null | null,
+  office_id?: string | number | null | null,
+  customer_company?: {
+    id?: string | number | null | null,
+    name?: string | number | null | null
+  } | null | null,
+  id?: string | number | null | null,
+  name?: string | number | null | null,
+  description?: string | number | null | null,
+  created_on?: string | number | null | null,
+  due_date?: string | number | null | null,
+  last_status_change?: string | number | null | null,
+  status?: string | null,
+  archived?: boolean | null,
+  use_metric_units?: boolean | null,
+  use_tax_from_cost?: boolean | null,
+  individual_labor_rates?: boolean | null,
+  stats?: {
+    total?: number | string | null,
+    completed_tasks?: number | string | null,
+    total_tasks?: number | string | null,
+    total_notes?: number | string | null
+  } | null | null,
+  project_number?: string | number | null | null,
+  square_footage?: number | string | null | null,
+  pricing_locked?: boolean | null,
+  address?: {
+    street?: string | number | null | null,
+    city?: string | number | null | null,
+    state?: string | number | null | null,
+    zip?: string | number | null | null,
+    country?: string | number | null | null
+  } | null | null,
+  is_template?: boolean | null,
+  updated_at?: string | number | null | null,
+  project_id?: string | number | null | null,
+  primary_contact?: {
+    id?: string | number | null | null,
+    name?: string | number | null | null,
+    email?: string | number | null | null,
+    phone?: string | number | null | null,
+    address?: {
+      street?: string | number | null | null,
+      city?: string | number | null | null,
+      state?: string | number | null | null,
+      zip?: string | number | null | null,
+      country?: string | number | null | null
+    } | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`bidBoardProjects.create`
+
+Create Bid Board project. Company-level: takes the company id.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.bidBoardProjects.create({ company_id: '8', name: 'Bid board project A', status: 'ESTIMATING' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique company identifier associated with the Procore User Account. |
+| `name` | `string` | Yes | The name of the Bid Board project. |
+| `description` | `string \| null` | No | The description of the Bid Board project. |
+| `due_date` | `string \| null` | No | The due date of the Bid Board project. |
+| `status` | `ESTIMATING \| BID_SUBMITTED \| ACCEPTED \| DELAYED \| LOST \| IN_PROGRESS \| COMPLETE \| INVITATION \| TO_DO \| CUSTOM_STAGE1 \| CUSTOM_STAGE2 \| CUSTOM_STAGE3 \| CUSTOM_STAGE4 \| CUSTOM_STAGE5 \| CUSTOM_STAGE6 \| CUSTOM_STAGE7` | Yes | The current status of the project. |
+| `use_metric_units` | `boolean` | No | Indicates whether the Bid Board project uses metric units. |
+| `use_tax_from_cost` | `boolean` | No | Indicates whether the Bid Board project uses tax calculations based on cost. |
+| `individual_labor_rates` | `boolean` | No | Indicates whether the Bid Board project uses individual labor rates. |
+| `project_number` | `string \| null` | No | The Bid Board project number. |
+| `square_footage` | `number \| null` | No | The square footage of the Bid Board project. |
+| `address` | `object \| null` | No | The address associated with the Bid Board project. |
+| `is_template` | `boolean` | No | Indicates whether the Bid Board project is a template. |
+| `use_unit_labor_cost` | `boolean` | No | Indicates whether the Bid Board project uses unit labor cost. |
+| `wbs_validation_enabled` | `boolean \| null` | No | Indicates whether WBS validation is enabled for the Bid Board project. |
+| `disable_ea_parts_rounding` | `boolean` | No | Indicates whether EA parts rounding is disabled for the Bid Board project. |
+| `office_id` | `string \| null` | No | The unique identifier for the Procore office associated with the project. Use the Procore Company Offices endpoint to retrieve office IDs. |
+| `customer_company_id` | `string \| null` | No | The Procore vendor identifier of the customer company. Look up vendor ids via the Procore "List company vendors" endpoint (GET /rest/v1.0/vendors?company_id=&#123;companyId&#125;). If the vendor is not yet linked as a customer, it will be imported from the Procore directory on write. Estimating-only customer companies are not supported. |
+| `primary_contact_id` | `string \| null` | No | The Procore user identifier for the primary contact of the project's customer company. Look up user ids via the Procore "List company users" endpoint (GET /rest/v1.1/companies/&#123;companyId&#125;/users?filters[vendor_id]=&#123;customer_company_id&#125;). Must reference a user of the customer company vendor ("0" references its default primary contact). Requires customer_company_id to be provided. |
+| `estimator_user_id` | `string \| null` | No | The unique identifier for the estimator assigned to the project. Use the "Company Users" endpoint to retrieve valid user ids. When omitted, the authenticating user is assigned. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  street?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  use_hip_and_valley?: boolean | null,
+  deleted?: boolean | null,
+  use_unit_labor_cost?: boolean | null,
+  wbs_validation_enabled?: boolean | null | null,
+  disable_ea_parts_rounding?: boolean | null,
+  estimator_user_id?: string | number | null | null,
+  office_id?: string | number | null | null,
+  customer_company?: {
+    id?: string | number | null | null,
+    name?: string | number | null | null
+  } | null | null,
+  id?: string | number | null | null,
+  name?: string | number | null | null,
+  description?: string | number | null | null,
+  created_on?: string | number | null | null,
+  due_date?: string | number | null | null,
+  last_status_change?: string | number | null | null,
+  status?: string | null,
+  archived?: boolean | null,
+  use_metric_units?: boolean | null,
+  use_tax_from_cost?: boolean | null,
+  individual_labor_rates?: boolean | null,
+  stats?: {
+    total?: number | string | null,
+    completed_tasks?: number | string | null,
+    total_tasks?: number | string | null,
+    total_notes?: number | string | null
+  } | null | null,
+  project_number?: string | number | null | null,
+  square_footage?: number | string | null | null,
+  pricing_locked?: boolean | null,
+  address?: {
+    street?: string | number | null | null,
+    city?: string | number | null | null,
+    state?: string | number | null | null,
+    zip?: string | number | null | null,
+    country?: string | number | null | null
+  } | null | null,
+  is_template?: boolean | null,
+  updated_at?: string | number | null | null,
+  project_id?: string | number | null | null,
+  primary_contact?: {
+    id?: string | number | null | null,
+    name?: string | number | null | null,
+    email?: string | number | null | null,
+    phone?: string | number | null | null,
+    address?: {
+      street?: string | number | null | null,
+      city?: string | number | null | null,
+      state?: string | number | null | null,
+      zip?: string | number | null | null,
+      country?: string | number | null | null
+    } | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`bidBoardProjects.delete`
+
+Delete Bid Board project. Company-level: takes the company id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.bidBoardProjects.delete({ bid_board_project_id: '354897', company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bid_board_project_id` | `string` | Yes | Unique BidBoard project identifier |
+| `company_id` | `string` | Yes | Unique company identifier associated with the Procore User Account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## getById
+
+`bidBoardProjects.getById`
+
+Get Bid Board project by id. Company-level: takes the company id.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.bidBoardProjects.getById({ bid_board_project_id: '354897', company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bid_board_project_id` | `string` | Yes | Unique BidBoard project identifier |
+| `company_id` | `string` | Yes | Unique company identifier associated with the Procore User Account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  use_hip_and_valley?: boolean | null,
+  deleted?: boolean | null,
+  use_unit_labor_cost?: boolean | null,
+  wbs_validation_enabled?: boolean | null | null,
+  disable_ea_parts_rounding?: boolean | null,
+  estimator_user_id?: string | number | null | null,
+  office_id?: string | number | null | null,
+  customer_company?: {
+    id?: string | number | null | null,
+    name?: string | number | null | null
+  } | null | null,
+  id?: string | number | null | null,
+  name?: string | number | null | null,
+  description?: string | number | null | null,
+  created_on?: string | number | null | null,
+  due_date?: string | number | null | null,
+  last_status_change?: string | number | null | null,
+  status?: string | null,
+  archived?: boolean | null,
+  use_metric_units?: boolean | null,
+  use_tax_from_cost?: boolean | null,
+  individual_labor_rates?: boolean | null,
+  stats?: {
+    total?: number | string | null,
+    completed_tasks?: number | string | null,
+    total_tasks?: number | string | null,
+    total_notes?: number | string | null
+  } | null | null,
+  project_number?: string | number | null | null,
+  square_footage?: number | string | null | null,
+  pricing_locked?: boolean | null,
+  address?: {
+    street?: string | number | null | null,
+    city?: string | number | null | null,
+    state?: string | number | null | null,
+    zip?: string | number | null | null,
+    country?: string | number | null | null
+  } | null | null,
+  is_template?: boolean | null,
+  updated_at?: string | number | null | null,
+  project_id?: string | number | null | null,
+  primary_contact?: {
+    id?: string | number | null | null,
+    name?: string | number | null | null,
+    email?: string | number | null | null,
+    phone?: string | number | null | null,
+    address?: {
+      street?: string | number | null | null,
+      city?: string | number | null | null,
+      state?: string | number | null | null,
+      zip?: string | number | null | null,
+      country?: string | number | null | null
+    } | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`bidBoardProjects.list`
+
+Get all Bid Board projects. Company-level: takes the company id.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.bidBoardProjects.list({ company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Items per page |
+| `company_id` | `string` | Yes | Unique company identifier associated with the Procore User Account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null | null,
+    name?: string | number | null | null,
+    description?: string | number | null | null,
+    created_on?: string | number | null | null,
+    due_date?: string | number | null | null,
+    last_status_change?: string | number | null | null,
+    status?: string | null,
+    archived?: boolean | null,
+    use_metric_units?: boolean | null,
+    use_tax_from_cost?: boolean | null,
+    individual_labor_rates?: boolean | null,
+    stats?: {
+      total?: number | string | null,
+      completed_tasks?: number | string | null,
+      total_tasks?: number | string | null,
+      total_notes?: number | string | null
+    } | null | null,
+    project_number?: string | number | null | null,
+    square_footage?: number | string | null | null,
+    pricing_locked?: boolean | null,
+    address?: {
+      street?: string | number | null | null,
+      city?: string | number | null | null,
+      state?: string | number | null | null,
+      zip?: string | number | null | null,
+      country?: string | number | null | null
+    } | null | null,
+    is_template?: boolean | null,
+    updated_at?: string | number | null | null,
+    project_id?: string | number | null | null,
+    use_hip_and_valley?: boolean | null,
+    deleted?: boolean | null,
+    use_unit_labor_cost?: boolean | null,
+    wbs_validation_enabled?: boolean | null | null,
+    disable_ea_parts_rounding?: boolean | null,
+    estimator_user_id?: string | number | null | null,
+    office_id?: string | number | null | null,
+    customer_company?: {
+      id?: string | number | null | null,
+      name?: string | number | null | null
+    } | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomFields
+
+`bidBoardProjects.listCustomFields`
+
+Get Bid Board project custom fields. Company-level: takes the company id.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.bidBoardProjects.listCustomFields({ bid_board_project_id: '354897', company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bid_board_project_id` | `string` | Yes | Unique BidBoard project identifier |
+| `company_id` | `string` | Yes | Unique company identifier associated with the Procore User Account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null \| object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  custom_fields?: {
+    id?: string | number | null | null,
+    name?: string | number | null | null,
+    data_type?: string | null,
+    value?: string | number | null | null
+  }[] | null | null
+} | null | (
+  {
+    custom_fields?: {
+      id?: string | number | null | null,
+      name?: string | number | null | null,
+      data_type?: string | null,
+      value?: string | number | null | null
+    }[] | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`bidBoardProjects.update`
+
+Update Bid Board project. Company-level: takes the company id.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.bidBoardProjects.update({ bid_board_project_id: '354897', company_id: '8', due_date: '2025-01-22T16:40:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bid_board_project_id` | `string` | Yes | Unique BidBoard project identifier |
+| `company_id` | `string` | Yes | Unique company identifier associated with the Procore User Account. |
+| `name` | `string` | No | The name of the Bid Board project. |
+| `description` | `string` | No | The description of the Bid Board project. |
+| `due_date` | `string` | No | The due date of the Bid Board project. |
+| `status` | `string` | No | The current status of the Bid Board project. |
+| `archived` | `boolean` | No | Indicates whether the Bid Board project is archived. |
+| `use_metric_units` | `boolean` | No | Indicates whether the Bid Board project uses metric units. |
+| `use_tax_from_cost` | `boolean` | No | Indicates whether the Bid Board project uses tax calculations based on cost. |
+| `individual_labor_rates` | `boolean` | No | Indicates whether the Bid Board project uses individual labor rates. |
+| `project_number` | `string` | No | The Bid Board project number. |
+| `square_footage` | `number` | No | The square footage of the Bid Board project. |
+| `pricing_locked` | `boolean` | No | Indicates whether the Bid Board project pricing is locked. |
+| `deleted` | `boolean` | No | Indicates whether the Bid Board project is deleted. |
+| `address` | `object` | No | The address associated with the Bid Board project. |
+| `is_template` | `boolean` | No | Indicates whether the Bid Board project is a template. |
+| `use_unit_labor_cost` | `boolean` | No | Indicates whether the Bid Board project uses unit labor cost. |
+| `wbs_validation_enabled` | `boolean` | No | Indicates whether WBS validation is enabled for the Bid Board project. |
+| `disable_ea_parts_rounding` | `boolean` | No | Indicates whether EA parts rounding is disabled for the Bid Board project. |
+| `office_id` | `string` | No | The unique identifier for the Procore office associated with the project. Use the Procore Company Offices endpoint to retrieve office IDs. |
+| `customer_company_id` | `string \| null` | No | The Procore vendor identifier of the customer company. Look up vendor ids via the Procore "List company vendors" endpoint (GET /rest/v1.0/vendors?company_id=&#123;companyId&#125;). If the vendor is not yet linked as a customer, it will be imported from the Procore directory on write. Estimating-only customer companies are not supported. Set to null to remove the customer company (this also clears the primary contact). |
+| `primary_contact_id` | `string \| null` | No | The Procore user identifier for the primary contact of the project's customer company. Look up user ids via the Procore "List company users" endpoint (GET /rest/v1.1/companies/&#123;companyId&#125;/users?filters[vendor_id]=&#123;customer_company.id&#125;). Must reference a user of the customer company vendor ("0" references its default primary contact). Requires the customer company to be a Procore directory vendor (Estimating-only customer companies are not supported). Set to null to remove the primary contact. |
+| `estimator_user_id` | `string \| null` | No | The unique identifier for the estimator assigned to the project. Use the "Company Users" endpoint to retrieve valid user ids. Set to null to remove the estimator. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  street?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  use_hip_and_valley?: boolean | null,
+  deleted?: boolean | null,
+  use_unit_labor_cost?: boolean | null,
+  wbs_validation_enabled?: boolean | null | null,
+  disable_ea_parts_rounding?: boolean | null,
+  estimator_user_id?: string | number | null | null,
+  office_id?: string | number | null | null,
+  customer_company?: {
+    id?: string | number | null | null,
+    name?: string | number | null | null
+  } | null | null,
+  id?: string | number | null | null,
+  name?: string | number | null | null,
+  description?: string | number | null | null,
+  created_on?: string | number | null | null,
+  due_date?: string | number | null | null,
+  last_status_change?: string | number | null | null,
+  status?: string | null,
+  archived?: boolean | null,
+  use_metric_units?: boolean | null,
+  use_tax_from_cost?: boolean | null,
+  individual_labor_rates?: boolean | null,
+  stats?: {
+    total?: number | string | null,
+    completed_tasks?: number | string | null,
+    total_tasks?: number | string | null,
+    total_notes?: number | string | null
+  } | null | null,
+  project_number?: string | number | null | null,
+  square_footage?: number | string | null | null,
+  pricing_locked?: boolean | null,
+  address?: {
+    street?: string | number | null | null,
+    city?: string | number | null | null,
+    state?: string | number | null | null,
+    zip?: string | number | null | null,
+    country?: string | number | null | null
+  } | null | null,
+  is_template?: boolean | null,
+  updated_at?: string | number | null | null,
+  project_id?: string | number | null | null,
+  primary_contact?: {
+    id?: string | number | null | null,
+    name?: string | number | null | null,
+    email?: string | number | null | null,
+    phone?: string | number | null | null,
+    address?: {
+      street?: string | number | null | null,
+      city?: string | number | null | null,
+      state?: string | number | null | null,
+      zip?: string | number | null | null,
+      country?: string | number | null | null
+    } | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCustomField
+
+`bidBoardProjects.updateCustomField`
+
+Update Bid Board project custom field. Company-level: takes the company id.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.bidBoardProjects.updateCustomField({
+	bid_board_project_id: '354897',
+	custom_field_id: '504365',
+	company_id: '8',
+	value: 'Bid board project: checked on site 2026-04-09',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bid_board_project_id` | `string` | Yes | Unique BidBoard project identifier |
+| `custom_field_id` | `string` | Yes | Custom field Id |
+| `company_id` | `string` | Yes | Unique company identifier associated with the Procore User Account. |
+| `value` | `string \| null` | No | The new value for the custom field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null | null,
+  name?: string | number | null | null,
+  data_type?: string | null,
+  value?: string | number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

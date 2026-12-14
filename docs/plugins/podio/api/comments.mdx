@@ -1,0 +1,211 @@
+---
+title: "Podio API: Comments"
+sidebarTitle: "Comments"
+description: "Podio API reference for Comments: 6 `podio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Podio API reference](/plugins/podio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`comments.create`
+
+Add comment to object. Adds a new comment to the object of the given type and id, f.ex. item 1. It posts where other people see it, and Podio notifies them. Works with app authentication.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podio.api.comments.create({ type: 'item', id: 2148306524, value: 'Contract signed, sending the invoice today.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | Yes | — |
+| `id` | `number` | Yes | — |
+| `alert_invite` | `boolean` | No | True if any mentioned user should be automatically invited to the workspace if the user does not have access to the object and access cannot be granted to the object. |
+| `hook` | `boolean` | No | True if hooks should be executed for the change, false otherwise. |
+| `silent` | `boolean` | No | If set to true, the object will not be bumped up in the stream and notifications will not be generated. |
+| `value` | `any` | No | The comment to be made |
+| `external_id` | `string` | No | The external id of the comment, if any |
+| `file_ids` | `number[]` | No | Temporary files that have been uploaded and should be attached to this comment |
+| `embed_id` | `number` | No | [OPTIONAL] The id of an embedded link that has been created with the Add an mebed operation in the Embed area |
+| `embed_url` | `string` | No | The url to be attached |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## delete
+
+`comments.delete`
+
+Delete a comment. Deletes a comment made by a user. This can be used to retract a comment that was made and which the user regrets. Podio's API has no way to restore it. Works with app authentication.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.podio.api.comments.delete({ comment_id: 1528730415 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment_id` | `number` | Yes | — |
+| `hook` | `boolean` | No | True if hooks should be executed for the change, false otherwise. |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`comments.get`
+
+Get a comment. Returns the contents of a comment. It is not possible to see where the comment was made, only the comment itself. Works with app authentication.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.comments.get({ comment_id: 1528730415 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment_id` | `number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`comments.list`
+
+Get comments on object. Used to retrieve the comments that have been made on an object of the given type and with the given id. It returns a list of the comments sorted in ascending order by time created. Works with app authentication.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.comments.list({ type: 'item', id: 2148306524 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | Yes | — |
+| `id` | `number` | Yes | — |
+| `limit` | `number` | No | The maximum number of comments to return |
+| `offset` | `number` | No | The offset into the comments |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## listRevisions
+
+`comments.listRevisions`
+
+Get comment revisions. Returns all the revisions on the given comment, including the current revision. Revisions are returned with the oldest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.comments.listRevisions({ comment_id: 1528730415 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment_id` | `number` | Yes | — |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`comments.update`
+
+Update a comment. Updates an already created comment. This should only be used to correct spelling and grammatical mistakes in the comment. Works with app authentication.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.comments.update({ comment_id: 1528730415 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment_id` | `number` | Yes | — |
+| `value` | `any` | No | The updated comment |
+| `external_id` | `string` | No | The external id of the comment, if any |
+| `file_ids` | `number[]` | No | Temporary files that have been uploaded and should be attached to this comment |
+| `embed_id` | `number` | No | The id of an embedded link that has been created with the Add an mebed operation in the Embed area (if omitted any existing link will be removed) |
+| `embed_url` | `string` | No | The url to be attached |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

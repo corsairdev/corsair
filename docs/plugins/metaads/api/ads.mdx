@@ -1,0 +1,601 @@
+---
+title: "Meta Ads API: Ads"
+sidebarTitle: "Ads"
+description: "Meta Ads API reference for Ads: 11 `metaads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Meta Ads API reference](/plugins/metaads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## adCreativesList
+
+`ads.adCreativesList`
+
+List creatives attached to an ad
+
+**Risk:** `read`
+
+```ts
+await corsair.metaads.api.ads.adCreativesList({ adId: '120000000000003' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+Lists creatives attached to the ad and forwards standard Graph cursors.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  account_id?: string,
+  name?: string | null,
+  status?: string | null,
+  configured_status?: string | null,
+  effective_status?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    before?: string,
+    after?: string
+  },
+  hasNextPage: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## adRulesGovernedList
+
+`ads.adRulesGovernedList`
+
+List rules that govern an ad
+
+**Risk:** `read`
+
+```ts
+await corsair.metaads.api.ads.adRulesGovernedList({ adId: '120000000000003', passEvaluation: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adId` | `string` | Yes | — |
+| `passEvaluation` | `boolean` | No | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+Lists rules that govern the ad; passEvaluation is an optional documented filter.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  account_id?: string,
+  created_by?: {
+    id: string,
+    name?: string
+  },
+  created_time?: string,
+  disable_error_code?: number,
+  name?: string,
+  status?: string,
+  updated_time?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    before?: string,
+    after?: string
+  },
+  hasNextPage: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## copiesList
+
+`ads.copiesList`
+
+List copies of an ad
+
+**Risk:** `read`
+
+```ts
+await corsair.metaads.api.ads.copiesList({ adId: '120000000000003' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adId` | `string` | Yes | — |
+| `fields` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+Lists the documented ad copies edge and supports Graph cursor pagination.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  account_id?: string,
+  name?: string | null,
+  status?: string | null,
+  configured_status?: string | null,
+  effective_status?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    before?: string,
+    after?: string
+  },
+  hasNextPage: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## copy
+
+`ads.copy`
+
+Create a paused copy of an ad
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metaads.api.ads.copy({ adId: '120000000000003' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adId` | `string` | Yes | — |
+| `adSetId` | `string` | No | — |
+| `renameOptions` | `object` | No | — |
+
+Creates a copy with status_option fixed to PAUSED. Creative overrides are not exposed; optionally pass adSetId to choose a parent ad set. The non-idempotent write is not retried.
+
+<AccordionGroup>
+<Accordion title="renameOptions full type">
+
+```text
+{
+  renameStrategy?: DEEP_RENAME | ONLY_TOP_LEVEL_RENAME | NO_RENAME,
+  renamePrefix?: string,
+  renameSuffix?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `copied_ad_id` | `string` | Yes | — |
+
+
+
+---
+
+## create
+
+`ads.create`
+
+Create an ad that may be delivered after review
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metaads.api.ads.create({
+	accountId: '1234567890',
+	adSetId: '120000000000002',
+	name: 'Sample ad',
+	creativeId: '120000000000004',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `adSetId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `conversionDomain` | `string` | No | — |
+| `creativeId` | `string` | No | — |
+| `creativeSpec` | `object` | No | — |
+| `status` | `ACTIVE \| PAUSED` | No | — |
+| `idempotencyKey` | `string` | No | — |
+
+Use an existing creative ID or an inline creativeSpec; the creative form field carries name and object_story_spec directly, as in Meta's ad-creation examples. Optionally pass a bare conversionDomain for campaigns that share data with a pixel; Meta requires it only for those campaigns. New ads enter review and can deliver after approval; this consequential write isn't automatically retried.
+
+<AccordionGroup>
+<Accordion title="creativeSpec full type">
+
+```text
+{
+  name: string,
+  objectStorySpec: {
+    page_id: string,
+    link_data?: Record<string, any>,
+    photo_data?: Record<string, any>,
+    video_data?: Record<string, any>,
+    text_data?: Record<string, any>,
+    template_data?: Record<string, any>
+  },
+  authorizationCategory?: POLITICAL | POLITICAL_WITH_DIGITALLY_CREATED_MEDIA
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `success` | `boolean` | No | — |
+
+
+
+---
+
+## delete
+
+`ads.delete`
+
+Delete an ad
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metaads.api.ads.delete({ adId: '120000000000003' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## get
+
+`ads.get`
+
+Retrieve an ad by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.metaads.api.ads.get({ adId: '120000000000003' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adId` | `string` | Yes | — |
+| `fields` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `account_id` | `string` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `configured_status` | `string \| null` | No | — |
+| `effective_status` | `string \| null` | No | — |
+
+
+
+---
+
+## labelsAdd
+
+`ads.labelsAdd`
+
+Associate documented ad labels with an ad
+
+**Risk:** `write`
+
+```ts
+await corsair.metaads.api.ads.labelsAdd({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adId` | `string` | Yes | — |
+| `adlabels` | `object[]` | Yes | — |
+| `executionOptions` | `validate_only[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="adlabels full type">
+
+```text
+(
+  {
+    id: string
+  } | {
+    name: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## list
+
+`ads.list`
+
+List ads in an ad account
+
+**Risk:** `read`
+
+```ts
+await corsair.metaads.api.ads.list({ accountId: '1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `fields` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  account_id?: string,
+  name?: string | null,
+  status?: string | null,
+  configured_status?: string | null,
+  effective_status?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    before?: string,
+    after?: string
+  },
+  hasNextPage: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewsList
+
+`ads.previewsList`
+
+Generate an ad preview in a supported placement format
+
+**Risk:** `read`
+
+```ts
+await corsair.metaads.api.ads.previewsList({ adId: "120000000000003", adFormat: "DESKTOP_FEED_STANDARD" });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adId` | `string` | Yes | — |
+| `adFormat` | `DESKTOP_FEED_STANDARD \| MOBILE_FEED_STANDARD \| RIGHT_COLUMN_STANDARD \| INSTAGRAM_STANDARD \| INSTAGRAM_STORY \| FACEBOOK_STORY_MOBILE \| INSTAGRAM_REELS` | Yes | — |
+| `creativeFeature` | `ig_video_native_subtitle \| image_animation \| product_browsing \| product_metadata_automation \| profile_card \| standard_enhancements_catalog \| text_overlay_translation` | No | — |
+| `dynamicAssetLabel` | `string` | No | — |
+| `productItemIds` | `string[]` | No | — |
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+| `width` | `number` | No | — |
+| `height` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+Returns provider HTML in the body field. Only seven common formats are accepted here; treat preview HTML as untrusted text and note Meta says the iframe is valid for 24 hours.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  body: string
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    before?: string,
+    after?: string
+  },
+  hasNextPage: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`ads.update`
+
+Change an ad name or delivery status
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metaads.api.ads.update({ adId: '120000000000003', name: 'Updated ad' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adId` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `status` | `ACTIVE \| PAUSED \| DELETED \| ARCHIVED` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+

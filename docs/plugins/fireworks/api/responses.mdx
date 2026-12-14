@@ -1,0 +1,515 @@
+---
+title: "Fireworks AI API: Responses"
+sidebarTitle: "Responses"
+description: "Fireworks AI API reference for Responses: 4 `fireworks.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fireworks AI API reference](/plugins/fireworks/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`responses.create`
+
+Create Response through the Fireworks API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireworks.api.responses.create({ model: 'accounts/fireworks/models/llama-v3p1-8b-instruct', input: 'The capital of France is Paris.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | The model to use for generating the response. Example: `accounts/<ACCOUNT_ID>/models/<MODEL_ID>`. |
+| `input` | `string \| object[]` | Yes | The input to the model. Can be a simple text string or a list of message objects for complex inputs with multiple content types. |
+| `previous_response_id` | `string \| null` | No | The ID of a previous response to continue the conversation from. When provided, the conversation history from that response will be automatically loaded. |
+| `instructions` | `string \| null` | No | System instructions that guide the model's behavior throughout the conversation. Similar to a system message. |
+| `max_output_tokens` | `number \| null` | No | The maximum number of tokens that can be generated in the response. Must be at least 1. If not specified, the model will generate up to its maximum context length. |
+| `max_tool_calls` | `number \| null` | No | The maximum number of tool calls allowed in a single response. Useful for controlling costs and limiting tool execution. Must be at least 1. |
+| `metadata` | `object \| null` | No | Set of up to 16 key-value pairs that can be attached to the response. Useful for storing additional information in a structured format. |
+| `parallel_tool_calls` | `boolean \| null` | No | Whether to enable parallel function calling during tool use. When true, the model can call multiple tools simultaneously. Default is True. |
+| `reasoning` | `object \| null` | No | Configuration for reasoning output. When enabled, the model will return its reasoning process along with the response. |
+| `store` | `boolean \| null` | No | Whether to store the response. When set to false, the response will not be stored and will not be retrievable via the API. This is useful for ephemeral or sensitive data. Default is True. |
+| `stream` | `false` | No | — |
+| `temperature` | `number \| null` | No | The sampling temperature to use, between 0 and 2. Higher values like 0.8 make output more random, while lower values like 0.2 make it more focused and deterministic. Default is 1.0. |
+| `text` | `object \| null` | No | Text generation configuration parameters. Used for advanced text generation settings. |
+| `tool_choice` | `string \| object \| null` | No | Controls which (if any) tool the model should use. Can be 'none' (never call tools), 'auto' (model decides), 'required' (must call at least one tool), or an object specifying a particular tool to call. Default is 'auto'. |
+| `tools` | `object[] \| null` | No | A list of MCP tools the model may call. |
+| `top_p` | `number \| null` | No | An alternative to temperature sampling, called nucleus sampling, where the model considers the results of tokens with top_p probability mass. So 0.1 means only tokens comprising the top 10% probability mass are considered. Default is 1.0. We generally recommend altering this or temperature but not both. |
+| `truncation` | `string \| null` | No | The truncation strategy to use for the context when it exceeds the model's maximum length. Can be 'auto' (automatically truncate) or 'disabled' (return error if context too long). Default is 'disabled'. |
+| `user` | `string \| null` | No | A unique identifier representing your end-user, which can help Fireworks to monitor and detect abuse. This can be a username, email, or any other unique identifier. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+string | {
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="reasoning full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="text full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="tool_choice full type">
+
+```text
+string | {
+} | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null \| null` | No | The unique identifier of the response. Will be None if store=False. |
+| `object` | `string \| null` | No | The object type, which is always 'response'. |
+| `created_at` | `number \| null` | No | The Unix timestamp (in seconds) when the response was created. |
+| `status` | `string \| null` | No | The status of the response. Can be 'completed', 'in_progress', 'incomplete', 'failed', or 'cancelled'. |
+| `model` | `string \| null` | No | The model used to generate the response (e.g., `accounts/<ACCOUNT_ID>/models/<MODEL_ID>`). |
+| `output` | `object[] \| null` | No | An array of output items produced by the model. Can contain messages, tool calls, and tool outputs. |
+| `previous_response_id` | `string \| null \| null` | No | The ID of the previous response in the conversation, if this response continues a conversation. |
+| `usage` | `object \| null` | No | Token usage information for the request. Contains 'prompt_tokens', 'completion_tokens', and 'total_tokens'. |
+| `error` | `object \| null` | No | Error information if the response failed. Contains 'type', 'code', and 'message' fields. |
+| `incomplete_details` | `object \| null` | No | Details about why the response is incomplete, if status is 'incomplete'. Contains 'reason' field which can be 'max_output_tokens', 'max_tool_calls', or 'content_filter'. |
+| `instructions` | `string \| null \| null` | No | System instructions that guide the model's behavior. Similar to a system message. |
+| `max_output_tokens` | `number \| null \| null` | No | The maximum number of tokens that can be generated in the response. Must be at least 1. |
+| `max_tool_calls` | `number \| null \| null` | No | The maximum number of tool calls allowed in a single response. Must be at least 1. |
+| `parallel_tool_calls` | `boolean \| null` | No | Whether to enable parallel function calling during tool use. Default is True. |
+| `reasoning` | `object \| null` | No | Reasoning output from the model, if reasoning is enabled. Contains 'content' and 'type' fields. |
+| `store` | `boolean \| null \| null` | No | Whether to store this response for future retrieval. If False, the response will not be persisted and previous_response_id cannot reference it. Default is True. |
+| `temperature` | `number \| null` | No | The sampling temperature to use, between 0 and 2. Higher values like 0.8 make output more random, while lower values like 0.2 make it more focused and deterministic. Default is 1.0. |
+| `text` | `object \| null` | No | Text generation configuration parameters, if applicable. |
+| `tool_choice` | `string \| object \| null` | No | Controls which (if any) tool the model should use. Can be 'none', 'auto', 'required', or an object specifying a particular tool. Default is 'auto'. |
+| `tools` | `object[] \| null` | No | A list of tools the model may call. Each tool is defined with a type and function specification following the OpenAI tool format. Supports 'function', 'mcp', 'sse', and 'python' tool types. |
+| `top_p` | `number \| null` | No | An alternative to temperature sampling, called nucleus sampling, where the model considers the results of tokens with top_p probability mass. So 0.1 means only tokens comprising the top 10% probability mass are considered. Default is 1.0. |
+| `truncation` | `string \| null` | No | The truncation strategy to use for the context. Can be 'auto' or 'disabled'. Default is 'disabled'. |
+| `user` | `string \| null \| null` | No | A unique identifier representing your end-user, which can help Fireworks to monitor and detect abuse. |
+| `metadata` | `object \| null` | No | Set of up to 16 key-value pairs that can be attached to the response. Useful for storing additional information about the response in a structured format. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+(
+  {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null,
+    content?: {
+      type?: string | null,
+      text?: string | null | null
+    }[] | null,
+    status?: string | null
+  } | {
+    id?: string | null,
+    type?: string | null,
+    call_id?: string | null | null,
+    name?: string | null | null,
+    arguments?: string | null | null,
+    status?: string | null | null,
+    function?: {
+    } | null | null,
+    mcp?: {
+    } | null | null
+  } | {
+    type?: string | null,
+    tool_call_id?: string | null,
+    output?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="incomplete_details full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="reasoning full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="text full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tool_choice full type">
+
+```text
+string | {
+} | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`responses.delete`
+
+Delete Response through the Fireworks API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireworks.api.responses.delete({ response_id: 'resp_abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response_id` | `string` | Yes | The ID of the response to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Confirmation message |
+
+
+
+---
+
+## get
+
+`responses.get`
+
+Get Response through the Fireworks API.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireworks.api.responses.get({ response_id: 'resp_abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null \| null` | No | The unique identifier of the response. Will be None if store=False. |
+| `object` | `string \| null` | No | The object type, which is always 'response'. |
+| `created_at` | `number \| null` | No | The Unix timestamp (in seconds) when the response was created. |
+| `status` | `string \| null` | No | The status of the response. Can be 'completed', 'in_progress', 'incomplete', 'failed', or 'cancelled'. |
+| `model` | `string \| null` | No | The model used to generate the response (e.g., `accounts/<ACCOUNT_ID>/models/<MODEL_ID>`). |
+| `output` | `object[] \| null` | No | An array of output items produced by the model. Can contain messages, tool calls, and tool outputs. |
+| `previous_response_id` | `string \| null \| null` | No | The ID of the previous response in the conversation, if this response continues a conversation. |
+| `usage` | `object \| null` | No | Token usage information for the request. Contains 'prompt_tokens', 'completion_tokens', and 'total_tokens'. |
+| `error` | `object \| null` | No | Error information if the response failed. Contains 'type', 'code', and 'message' fields. |
+| `incomplete_details` | `object \| null` | No | Details about why the response is incomplete, if status is 'incomplete'. Contains 'reason' field which can be 'max_output_tokens', 'max_tool_calls', or 'content_filter'. |
+| `instructions` | `string \| null \| null` | No | System instructions that guide the model's behavior. Similar to a system message. |
+| `max_output_tokens` | `number \| null \| null` | No | The maximum number of tokens that can be generated in the response. Must be at least 1. |
+| `max_tool_calls` | `number \| null \| null` | No | The maximum number of tool calls allowed in a single response. Must be at least 1. |
+| `parallel_tool_calls` | `boolean \| null` | No | Whether to enable parallel function calling during tool use. Default is True. |
+| `reasoning` | `object \| null` | No | Reasoning output from the model, if reasoning is enabled. Contains 'content' and 'type' fields. |
+| `store` | `boolean \| null \| null` | No | Whether to store this response for future retrieval. If False, the response will not be persisted and previous_response_id cannot reference it. Default is True. |
+| `temperature` | `number \| null` | No | The sampling temperature to use, between 0 and 2. Higher values like 0.8 make output more random, while lower values like 0.2 make it more focused and deterministic. Default is 1.0. |
+| `text` | `object \| null` | No | Text generation configuration parameters, if applicable. |
+| `tool_choice` | `string \| object \| null` | No | Controls which (if any) tool the model should use. Can be 'none', 'auto', 'required', or an object specifying a particular tool. Default is 'auto'. |
+| `tools` | `object[] \| null` | No | A list of tools the model may call. Each tool is defined with a type and function specification following the OpenAI tool format. Supports 'function', 'mcp', 'sse', and 'python' tool types. |
+| `top_p` | `number \| null` | No | An alternative to temperature sampling, called nucleus sampling, where the model considers the results of tokens with top_p probability mass. So 0.1 means only tokens comprising the top 10% probability mass are considered. Default is 1.0. |
+| `truncation` | `string \| null` | No | The truncation strategy to use for the context. Can be 'auto' or 'disabled'. Default is 'disabled'. |
+| `user` | `string \| null \| null` | No | A unique identifier representing your end-user, which can help Fireworks to monitor and detect abuse. |
+| `metadata` | `object \| null` | No | Set of up to 16 key-value pairs that can be attached to the response. Useful for storing additional information about the response in a structured format. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+(
+  {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null,
+    content?: {
+      type?: string | null,
+      text?: string | null | null
+    }[] | null,
+    status?: string | null
+  } | {
+    id?: string | null,
+    type?: string | null,
+    call_id?: string | null | null,
+    name?: string | null | null,
+    arguments?: string | null | null,
+    status?: string | null | null,
+    function?: {
+    } | null | null,
+    mcp?: {
+    } | null | null
+  } | {
+    type?: string | null,
+    tool_call_id?: string | null,
+    output?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="incomplete_details full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="reasoning full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="text full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tool_choice full type">
+
+```text
+string | {
+} | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`responses.list`
+
+List Responses through the Fireworks API.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireworks.api.responses.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `after` | `string \| null` | No | — |
+| `before` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | The object type, which is always 'list'. |
+| `data` | `object[] \| null` | No | An array of response objects, sorted by creation time in descending order (most recent first). |
+| `has_more` | `boolean \| null` | No | Indicates whether there are more responses available beyond this page. If true, use the 'last_id' value as the 'after' cursor to fetch the next page. |
+| `first_id` | `string \| null \| null` | No | The ID of the first response in the current page. Used for pagination. |
+| `last_id` | `string \| null \| null` | No | The ID of the last response in the current page. Use this as the 'after' cursor to fetch the next page if has_more is true. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null | null,
+  object?: string | null,
+  created_at?: number | null,
+  status?: string | null,
+  model?: string | null,
+  output?: (
+    {
+      id?: string | null,
+      type?: string | null,
+      role?: string | null,
+      content?: {
+        type?: string | null,
+        text?: string | null | null
+      }[] | null,
+      status?: string | null
+    } | {
+      id?: string | null,
+      type?: string | null,
+      call_id?: string | null | null,
+      name?: string | null | null,
+      arguments?: string | null | null,
+      status?: string | null | null,
+      function?: {
+      } | null | null,
+      mcp?: {
+      } | null | null
+    } | {
+      type?: string | null,
+      tool_call_id?: string | null,
+      output?: string | null
+    }
+  )[] | null,
+  previous_response_id?: string | null | null,
+  usage?: {
+  } | null | null,
+  error?: {
+  } | null | null,
+  incomplete_details?: {
+  } | null | null,
+  instructions?: string | null | null,
+  max_output_tokens?: number | null | null,
+  max_tool_calls?: number | null | null,
+  parallel_tool_calls?: boolean | null,
+  reasoning?: {
+  } | null | null,
+  store?: boolean | null | null,
+  temperature?: number | null,
+  text?: {
+  } | null | null,
+  tool_choice?: string | {
+  } | null,
+  tools?: {
+  }[] | null,
+  top_p?: number | null,
+  truncation?: string | null,
+  user?: string | null | null,
+  metadata?: {
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

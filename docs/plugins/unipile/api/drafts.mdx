@@ -1,0 +1,711 @@
+---
+title: "Unipile API: Drafts"
+sidebarTitle: "Drafts"
+description: "Unipile API reference for Drafts: 6 `unipile.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Unipile API reference](/plugins/unipile/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`drafts.create`
+
+Save an email draft without sending it; reply drafts use reply_to_message_id. Outlook attachments must be under 3 MB each
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.drafts.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `html` | `string` | No | The HTML content of the draft. Required for tracking. |
+| `plain_text` | `string` | No | The plain text content of the draft. |
+| `subject` | `string` | No | Subject of the draft. |
+| `from` | `object` | No | — |
+| `to` | `object[]` | Yes | List of attendees to set in `to` header. An empty list clears the header. |
+| `cc` | `object[]` | No | List of attendees to set in `cc` header. An empty list clears the header. |
+| `bcc` | `object[]` | No | List of attendees to set in `bcc` header. An empty list clears the header. |
+| `reply_to` | `object[]` | No | List of attendees to set in the standard `Reply-To` header. Recipients answering the email will reply to these addresses instead of `from`. To reply inside an existing conversation, use `reply_to_message_id` instead. |
+| `reply_to_message_id` | `string` | No | The ID of the email message that you're replying to. For Gmail and Outlook, use the provider message ID. For IMAP, use the RFC822 Message-ID header. |
+| `attachments` | `object[]` | No | The list of file attachments to the draft. For Outlook, each attachment must be smaller than 3 MB. |
+| `tracking_options` | `object` | No | Configuration of tracking for this email. |
+
+<AccordionGroup>
+<Accordion title="from full type">
+
+```text
+{
+  email: string,
+  display_name?: string
+}
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  email: string,
+  display_name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="cc full type">
+
+```text
+{
+  email: string,
+  display_name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="bcc full type">
+
+```text
+{
+  email: string,
+  display_name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="reply_to full type">
+
+```text
+{
+  email: string,
+  display_name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  content: string,
+  content_type: string,
+  filename: string,
+  metadata?: {
+    duration?: number
+  },
+  content_id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="tracking_options full type">
+
+```text
+{
+  opens?: boolean,
+  clicks?: boolean,
+  label?: string,
+  custom_domain?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+| `id` | `string` | Yes | The ID of the draft. |
+| `thread_id` | `string \| null` | No | The ID of the thread the draft belongs to. For IMAP drafts, this field is present only when the server provides a native thread ID. |
+| `body` | `string` | Yes | The body of the draft. |
+| `snippet` | `string` | Yes | The snippet (preview) of the draft. |
+| `subject` | `string` | Yes | The subject of the draft. |
+| `from` | `object[] \| null` | No | The list of attendees that the email should be sent from. |
+| `to` | `object[] \| null` | No | The list of attendees that the email should be sent to. |
+| `cc` | `object[] \| null` | No | The list of attendees that the email should be CC'd to. |
+| `bcc` | `object[] \| null` | No | The list of attendees that the email should be BCC'd to. |
+| `reply_to` | `object[] \| null` | No | The list of attendees that the replies should be sent to. |
+| `attachments` | `object[]` | Yes | The attachments of the draft. |
+| `folders` | `string[]` | Yes | The folder the draft is in. For Gmail, the labels assigned to the draft. |
+| `categories` | `string[] \| null` | No | List of categories assigned to the draft. |
+
+<AccordionGroup>
+<Accordion title="from full type">
+
+```text
+{
+  email: string,
+  display_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  email: string,
+  display_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cc full type">
+
+```text
+{
+  email: string,
+  display_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bcc full type">
+
+```text
+{
+  email: string,
+  display_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="reply_to full type">
+
+```text
+{
+  email: string,
+  display_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  file_size?: number | null,
+  is_inline?: boolean | null,
+  content_id?: string | null,
+  is_unavailable?: boolean | null,
+  mimetype?: string | null,
+  url?: string | null,
+  url_expires_at?: string | null,
+  content?: string | null,
+  type?: string | null,
+  duration?: number | null,
+  voice_note?: boolean | null,
+  size?: Record<string, any> | null,
+  sticker?: boolean | null,
+  gif?: boolean | null,
+  filename?: string | null,
+  media_type?: string | null,
+  author?: string | null,
+  description?: string | null,
+  display_name?: string | null,
+  organization?: string | null,
+  phones?: any[] | null,
+  emails?: any[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`drafts.delete`
+
+Delete an email draft permanently
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.unipile.api.drafts.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `draft_id` | `string` | Yes | — |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## get
+
+`drafts.get`
+
+Get one email draft with its recipients, subject, body and attachment metadata
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.drafts.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `draft_id` | `string` | Yes | — |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+| `id` | `string` | Yes | The ID of the draft. |
+| `thread_id` | `string \| null` | No | The ID of the thread the draft belongs to. For IMAP drafts, this field is present only when the server provides a native thread ID. |
+| `body` | `string` | Yes | The body of the draft. |
+| `snippet` | `string` | Yes | The snippet (preview) of the draft. |
+| `subject` | `string` | Yes | The subject of the draft. |
+| `from` | `object[] \| null` | No | The list of attendees that the email should be sent from. |
+| `to` | `object[] \| null` | No | The list of attendees that the email should be sent to. |
+| `cc` | `object[] \| null` | No | The list of attendees that the email should be CC'd to. |
+| `bcc` | `object[] \| null` | No | The list of attendees that the email should be BCC'd to. |
+| `reply_to` | `object[] \| null` | No | The list of attendees that the replies should be sent to. |
+| `attachments` | `object[]` | Yes | The attachments of the draft. |
+| `folders` | `string[]` | Yes | The folder the draft is in. For Gmail, the labels assigned to the draft. |
+| `categories` | `string[] \| null` | No | List of categories assigned to the draft. |
+
+<AccordionGroup>
+<Accordion title="from full type">
+
+```text
+{
+  email: string,
+  display_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  email: string,
+  display_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cc full type">
+
+```text
+{
+  email: string,
+  display_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bcc full type">
+
+```text
+{
+  email: string,
+  display_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="reply_to full type">
+
+```text
+{
+  email: string,
+  display_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  file_size?: number | null,
+  is_inline?: boolean | null,
+  content_id?: string | null,
+  is_unavailable?: boolean | null,
+  mimetype?: string | null,
+  url?: string | null,
+  url_expires_at?: string | null,
+  content?: string | null,
+  type?: string | null,
+  duration?: number | null,
+  voice_note?: boolean | null,
+  size?: Record<string, any> | null,
+  sticker?: boolean | null,
+  gif?: boolean | null,
+  filename?: string | null,
+  media_type?: string | null,
+  author?: string | null,
+  description?: string | null,
+  display_name?: string | null,
+  organization?: string | null,
+  phones?: any[] | null,
+  emails?: any[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`drafts.list`
+
+List email drafts, newest first (Gmail and Outlook; IMAP answers 501)
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.drafts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `to` | `string` | No | — |
+| `from` | `string` | No | — |
+| `any_email` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| null` | No | Total number of results if supported by the provider. |
+| `next_cursor` | `string \| null` | No | Cursor to get the next page of results if supported. Else use `offset`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object: string,
+  id: string,
+  thread_id?: string | null,
+  body: string,
+  snippet: string,
+  subject: string,
+  from?: any[] | null,
+  to?: any[] | null,
+  cc?: any[] | null,
+  bcc?: any[] | null,
+  reply_to?: any[] | null,
+  attachments: any[],
+  folders: string[],
+  categories?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`drafts.send`
+
+Send an existing draft; the draft is deleted afterwards. Never retried after a timeout or 5xx
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.drafts.send({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `draft_id` | `string` | Yes | ID of the draft to send. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+| `id` | `string` | Yes | The ID of the email. |
+| `message_id` | `string \| null` | No | The Message-ID header value of the email. Use `id` in Unipile requests. May be absent when the header could not be retrieved after sending (the email has been s… |
+
+
+
+---
+
+## update
+
+`drafts.update`
+
+Change an email draft; fields left out stay, but attachments replaces the whole list. Outlook attachments must be under 3 MB each
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.drafts.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `draft_id` | `string` | Yes | — |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `html` | `string` | No | The HTML content of the draft. Required for tracking. |
+| `plain_text` | `string` | No | The plain text content of the draft. |
+| `subject` | `string` | No | Subject of the draft. |
+| `from` | `object` | No | — |
+| `to` | `object[]` | No | List of attendees to set in `to` header. |
+| `cc` | `object[]` | No | List of attendees to set in `cc` header. |
+| `bcc` | `object[]` | No | List of attendees to set in `bcc` header. |
+| `reply_to` | `object[]` | No | List of attendees to set in the standard `Reply-To` header. Recipients answering the email will reply to these addresses instead of `from`. To reply inside an existing conversation, use `reply_to_message_id` instead. |
+| `reply_to_message_id` | `string` | No | The ID of the email message that you're replying to. For Gmail, use the provider message ID. For IMAP, use the RFC822 Message-ID header. |
+| `attachments` | `object[]` | No | The list of file attachments to the draft. Any attachment already existing will be removed and replaced by the new ones. For Outlook, each attachment must be smaller than 3 MB. |
+| `tracking_options` | `object` | No | Configuration of tracking for this email. |
+| `specifics` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="from full type">
+
+```text
+{
+  email: string,
+  display_name?: string
+}
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  email: string,
+  display_name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="cc full type">
+
+```text
+{
+  email: string,
+  display_name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="bcc full type">
+
+```text
+{
+  email: string,
+  display_name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="reply_to full type">
+
+```text
+{
+  email: string,
+  display_name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  content: string,
+  content_type: string,
+  filename: string,
+  metadata?: {
+    duration?: number
+  },
+  content_id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="tracking_options full type">
+
+```text
+{
+  opens?: boolean,
+  clicks?: boolean,
+  label?: string,
+  custom_domain?: string
+}
+```
+</Accordion>
+
+<Accordion title="specifics full type">
+
+```text
+{
+  outlook?: {
+    categories?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+| `id` | `string` | Yes | The ID of the draft. |
+| `thread_id` | `string \| null` | No | The ID of the thread the draft belongs to. For IMAP drafts, this field is present only when the server provides a native thread ID. |
+| `body` | `string` | Yes | The body of the draft. |
+| `snippet` | `string` | Yes | The snippet (preview) of the draft. |
+| `subject` | `string` | Yes | The subject of the draft. |
+| `from` | `object[] \| null` | No | The list of attendees that the email should be sent from. |
+| `to` | `object[] \| null` | No | The list of attendees that the email should be sent to. |
+| `cc` | `object[] \| null` | No | The list of attendees that the email should be CC'd to. |
+| `bcc` | `object[] \| null` | No | The list of attendees that the email should be BCC'd to. |
+| `reply_to` | `object[] \| null` | No | The list of attendees that the replies should be sent to. |
+| `attachments` | `object[]` | Yes | The attachments of the draft. |
+| `folders` | `string[]` | Yes | The folder the draft is in. For Gmail, the labels assigned to the draft. |
+| `categories` | `string[] \| null` | No | List of categories assigned to the draft. |
+
+<AccordionGroup>
+<Accordion title="from full type">
+
+```text
+{
+  email: string,
+  display_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  email: string,
+  display_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cc full type">
+
+```text
+{
+  email: string,
+  display_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bcc full type">
+
+```text
+{
+  email: string,
+  display_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="reply_to full type">
+
+```text
+{
+  email: string,
+  display_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  file_size?: number | null,
+  is_inline?: boolean | null,
+  content_id?: string | null,
+  is_unavailable?: boolean | null,
+  mimetype?: string | null,
+  url?: string | null,
+  url_expires_at?: string | null,
+  content?: string | null,
+  type?: string | null,
+  duration?: number | null,
+  voice_note?: boolean | null,
+  size?: Record<string, any> | null,
+  sticker?: boolean | null,
+  gif?: boolean | null,
+  filename?: string | null,
+  media_type?: string | null,
+  author?: string | null,
+  description?: string | null,
+  display_name?: string | null,
+  organization?: string | null,
+  phones?: any[] | null,
+  emails?: any[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

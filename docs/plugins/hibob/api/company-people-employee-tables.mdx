@@ -1,0 +1,64 @@
+---
+title: "HiBob API: Company People Employee Tables"
+sidebarTitle: "Company People Employee Tables"
+description: "HiBob API reference for Company People Employee Tables: 1 `hibob.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listMetadataMetadata
+
+`companyPeopleEmployeeTables.listMetadataMetadata`
+
+Returns the schema of a single built-in (out-of-the-box) employee table that has a data endpoint. The response includes the table ID, its category, whether it is effective-dated, and all of its columns, including the custom columns added by the company. To get the table IDs, use `/company/people/employee-tables/metadata`, which lists all the built-in employee tables. The table `id` is the resource name used in the URL to access the table data, both in the per-employee form and in the bulk form. For example, `work` is used in `/people/{id}/work` and in `/bulk/people/work`, and `equities` is used in `/people/{id}/equities` and in `/bulk/people/equities`. Custom tables are not included. For those, see `/people/custom-tables/metadata/{custom_table_id}`.
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.companyPeopleEmployeeTables.listMetadataMetadata({ table_id: 'work' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | The ID of the out-of-the-box employee table. Use `/company/people/employee-tables/metadata` to fetch all table IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The table ID is the resource name used in the URL to access the table data, in both the per-employee and the bulk forms. For example, `work` in `/people/{id}/work` and `/bulk/people/work` |
+| `name` | `string \| null` | No | The display name of the table as it appears in Bob. |
+| `description` | `string \| null \| null` | No | The description of the table |
+| `categoryId` | `string \| null` | No | The ID of the category to which the table belongs |
+| `categoryDisplayName` | `string \| null` | No | The display name of the category to which the table belongs |
+| `historical` | `boolean \| null` | No | True if the table is effective-dated: each row has an effective date, and the entries form a history |
+| `columns` | `object[] \| null` | No | All the columns of the table, including the out-of-the-box columns and the custom columns defined for the table |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  mandatory?: boolean | null,
+  type?: string | null,
+  typeData?: {
+    listId?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

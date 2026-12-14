@@ -1,0 +1,136 @@
+---
+title: "Ordinal API: Linkedin Leads"
+sidebarTitle: "Linkedin Leads"
+description: "Ordinal API reference for Linkedin Leads: 2 `ordinal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Ordinal API reference](/plugins/ordinal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listByPost
+
+`linkedinLeads.listByPost`
+
+Returns leads (reactions, comments, reshares) for a specific LinkedIn post. Supports filtering by engagement type and minimum follower count.
+
+**Risk:** `read`
+
+```ts
+await corsair.ordinal.api.linkedinLeads.listByPost({ profileId: '497f6eca-6276-4993-bfeb-53cbbbba6f08', postId: '497f6eca-6276-4993-bfeb-53cbbbba6f08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | — |
+| `postId` | `string` | Yes | — |
+| `types` | `string` | No | — |
+| `minFollowerCount` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  leads?: {
+    author?: {
+      currentJob?: any | null,
+      firstName?: any | null,
+      followerCount?: any | null,
+      headline?: any | null,
+      lastName?: any | null,
+      profileImageUrl?: any | null,
+      profileUrl?: any | null,
+      vanityName?: any | null
+    } | null,
+    createdAt?: string | null,
+    id?: string | null,
+    text?: string | null,
+    type?: string | null
+  }[] | null,
+  nextCursor?: string | null,
+  hasMore?: boolean | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPosts
+
+`linkedinLeads.listPosts`
+
+Returns all LinkedIn posts for a profile with scraped lead counts (reactions, comments, reshares). Supports pagination and filtering by date range. Requires leads scraping to be enabled for the profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.ordinal.api.linkedinLeads.listPosts({ profileId: '497f6eca-6276-4993-bfeb-53cbbbba6f08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | — |
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  posts?: {
+    commentCount?: number | null,
+    commentary?: string | null,
+    id?: string | null,
+    likeCount?: number | null,
+    publishedAt?: string | null,
+    scrapedLeadsCount?: {
+      comments?: any | null,
+      reactions?: any | null,
+      reshares?: any | null
+    } | null,
+    shareCount?: number | null,
+    url?: string | null
+  }[] | null,
+  nextCursor?: string | null,
+  hasMore?: boolean | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

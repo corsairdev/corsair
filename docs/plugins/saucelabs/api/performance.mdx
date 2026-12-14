@@ -1,0 +1,611 @@
+---
+title: "Sauce Labs API: Performance"
+sidebarTitle: "Performance"
+description: "Sauce Labs API reference for Performance: 11 `saucelabs.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sauce Labs API reference](/plugins/saucelabs/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## acknowledgeRegimes
+
+`performance.acknowledgeRegimes`
+
+Confirm values in a new regime (point at which a consecutive number of jobs with an unchanged result posts a different result) are acceptable.
+
+**Risk:** `write`
+
+```ts
+await corsair.saucelabs.api.performance.acknowledgeRegimes({ job_id: '4ac8b7c2e9d54d2c9c6b2a1f3e7d8c90', order_index: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | The unique identifier of the relevant test. |
+| `order_index` | `number` | Yes | Limit results to those beginning with this record number. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## discardOutliers
+
+`performance.discardOutliers`
+
+Discards the outlier results of a performance test as flaky, so they are left out of future baseline calculations.
+
+**Risk:** `write`
+
+```ts
+await corsair.saucelabs.api.performance.discardOutliers({ job_id: '4ac8b7c2e9d54d2c9c6b2a1f3e7d8c90', order_index: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | Identifies the test for which outliers will be discarded. |
+| `order_index` | `number` | Yes | Discard outlier tests beginning with this record number. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`performance.get`
+
+Returns the performance metrics (speed index, first contentful paint, time to interactive, ...) of one performance test; full adds every captured value.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.performance.get({ job_id: '4ac8b7c2e9d54d2c9c6b2a1f3e7d8c90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | The unique identifier of the requested test results. |
+| `full` | `boolean` | No | Set to false to return only basic job data, excluding metric values. Defaults to true. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  job_id?: string | null,
+  job_owner?: string | null,
+  job_name_hash?: string | null,
+  metric_data?: {
+    rtt?: number | null,
+    load?: number | null,
+    score?: number | null,
+    maxRtt?: number | null,
+    numFonts?: number | null,
+    numTasks?: number | null,
+    xhr_size?: number | null,
+    font_size?: number | null,
+    xhr_count?: number | null,
+    firstPaint?: number | null,
+    font_count?: number | null,
+    image_size?: number | null,
+    numScripts?: number | null,
+    other_size?: number | null,
+    speedIndex?: number | null,
+    throughput?: number | null,
+    image_count?: number | null,
+    numRequests?: number | null,
+    other_count?: number | null,
+    script_size?: number | null,
+    firstCPUIdle?: number | null,
+    requestsSize?: number | null,
+    script_count?: number | null,
+    document_size?: number | null,
+    requestsCount?: number | null,
+    totalTaskTime?: number | null,
+    document_count?: number | null,
+    numStylesheets?: number | null,
+    stylesheet_size?: number | null,
+    timeToFirstByte?: number | null,
+    totalByteWeight?: number | null,
+    domContentLoaded?: number | null,
+    firstInteractive?: number | null,
+    lastVisualChange?: number | null,
+    maxServerLatency?: number | null,
+    numTasksOver10ms?: number | null,
+    numTasksOver25ms?: number | null,
+    numTasksOver50ms?: number | null,
+    stylesheet_count?: number | null,
+    firstVisualChange?: number | null,
+    numTasksOver100ms?: number | null,
+    numTasksOver500ms?: number | null,
+    totalBlockingTime?: number | null,
+    serverResponseTime?: number | null,
+    firstContentfulPaint?: number | null,
+    firstMeaningfulPaint?: number | null,
+    cumulativeLayoutShift?: number | null,
+    estimatedInputLatency?: number | null,
+    largestContentfulPaint?: number | null,
+    mainDocumentTransferSize?: number | null
+  } | null,
+  page_url?: string | null,
+  order_index?: number | null,
+  job_creation_time?: string | null,
+  load_id?: string | null,
+  loader_id?: string | null,
+  error?: any | null,
+  links?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAssertions
+
+`performance.getAssertions`
+
+Returns, per metric, whether a performance test's values fall outside the baseline range (outliers).
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.performance.getAssertions({
+	job_id: '4ac8b7c2e9d54d2c9c6b2a1f3e7d8c90',
+	metric_names: ['speedIndex'],
+	order_index: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | The unique identifier of the relevant test. |
+| `metric_names` | `string[]` | Yes | Provide a list of specific metric values to return. See Performance Metric Values for a list of supported metrics. |
+| `order_index` | `number` | Yes | Return results beginning with this record number. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `speedIndex` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="speedIndex full type">
+
+```text
+{
+  baseline?: number | null,
+  lower_boundary?: number | null,
+  upper_boundary?: number | null,
+  real_value?: number | null,
+  job_id?: string | null,
+  datetime?: string | null,
+  order_index?: number | null,
+  outlier?: {
+    status?: boolean | null,
+    reason?: any | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBaseline
+
+`performance.getBaseline`
+
+Returns acceptable upper and lower border values for specified metrics as determined by the baseline used for the test.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.performance.getBaseline({
+	job_id: '4ac8b7c2e9d54d2c9c6b2a1f3e7d8c90',
+	metric_names: ['speedIndex'],
+	order_index: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | The unique identifier of the relevant test. |
+| `metric_names` | `string[]` | Yes | Provide a list of specific metric values to return. If omitted, the result includes all metrics. See Performance Metric Values for a list of supported metrics. |
+| `order_index` | `number` | Yes | Return results beginning with this record number. |
+| `regime_start` | `number` | No | Filter results to those occurring on or after this regime. |
+| `regime_end` | `number` | No | Filter results to those occurring on or before this regime. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `speedIndex` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="speedIndex full type">
+
+```text
+{
+  upper_boundary?: number | null,
+  lower_boundary?: number | null,
+  baseline?: number | null,
+  values?: {
+    real_value?: number | null,
+    datetime?: string | null,
+    job_id?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBaselineResets
+
+`performance.getBaselineResets`
+
+Indicates whether the baseline has been reset for the specified job (`true`) or not (`false`).
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.performance.getBaselineResets({ job_id: '4ac8b7c2e9d54d2c9c6b2a1f3e7d8c90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | The unique identifier of the relevant test. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+
+
+
+---
+
+## getHistory
+
+`performance.getHistory`
+
+Returns the history of a performance test: its earlier runs with their metric values; limit sets how many.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.performance.getHistory({ job_id: '4ac8b7c2e9d54d2c9c6b2a1f3e7d8c90', order_index: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | Identifies the test for which outliers will be discarded. |
+| `order_index` | `number` | Yes | Discard outlier tests beginning with this record number. |
+| `limit` | `number` | No | The maximum number of results to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  job_id?: string | null,
+  job_owner?: string | null,
+  job_name_hash?: string | null,
+  metric_data?: {
+    rtt?: number | null,
+    load?: number | null,
+    score?: number | null,
+    maxRtt?: number | null,
+    numFonts?: number | null,
+    numTasks?: number | null,
+    xhr_size?: number | null,
+    font_size?: number | null,
+    xhr_count?: number | null,
+    firstPaint?: number | null,
+    font_count?: number | null,
+    image_size?: number | null,
+    numScripts?: number | null,
+    other_size?: number | null,
+    speedIndex?: number | null,
+    throughput?: number | null,
+    image_count?: number | null,
+    numRequests?: number | null,
+    other_count?: number | null,
+    script_size?: number | null,
+    firstCPUIdle?: number | null,
+    requestsSize?: number | null,
+    script_count?: number | null,
+    document_size?: number | null,
+    requestsCount?: number | null,
+    totalTaskTime?: number | null,
+    document_count?: number | null,
+    numStylesheets?: number | null,
+    stylesheet_size?: number | null,
+    timeToFirstByte?: number | null,
+    totalByteWeight?: number | null,
+    domContentLoaded?: number | null,
+    firstInteractive?: number | null,
+    lastVisualChange?: number | null,
+    maxServerLatency?: number | null,
+    numTasksOver10ms?: number | null,
+    numTasksOver25ms?: number | null,
+    numTasksOver50ms?: number | null,
+    stylesheet_count?: number | null,
+    firstVisualChange?: number | null,
+    numTasksOver100ms?: number | null,
+    numTasksOver500ms?: number | null,
+    totalBlockingTime?: number | null,
+    serverResponseTime?: number | null,
+    firstContentfulPaint?: number | null,
+    firstMeaningfulPaint?: number | null,
+    cumulativeLayoutShift?: number | null,
+    estimatedInputLatency?: number | null,
+    largestContentfulPaint?: number | null,
+    mainDocumentTransferSize?: number | null
+  } | null,
+  page_url?: string | null,
+  order_index?: number | null,
+  job_creation_time?: string | null,
+  load_id?: string | null,
+  loader_id?: string | null,
+  error?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRegimes
+
+`performance.getRegimes`
+
+Returns the starting and ending job counts in the current regime (a set of consecutive tests where the results are unchanged) for each specified metric.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.performance.getRegimes({
+	job_id: '4ac8b7c2e9d54d2c9c6b2a1f3e7d8c90',
+	metric_names: ['speedIndex,domContentLoaded,lastVisualChange'],
+	order_index: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | The unique identifier of the relevant test. |
+| `metric_names` | `string[]` | Yes | A list of specific metrics values for which you want regime info. See Performance Metric Values for a list of supported metrics. |
+| `order_index` | `number` | Yes | Limit results to those beginning with this record number. |
+| `include_baseline` | `boolean` | No | Specifies whether the regime should include baseline values. Default value is false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `speedIndex` | `object[] \| null` | No | — |
+| `domContentLoaded` | `object[] \| null` | No | — |
+| `lastVisualChange` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="speedIndex full type">
+
+```text
+{
+  regime_start?: number | null,
+  regime_end?: number | null,
+  baseline_url?: string | null,
+  active?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="domContentLoaded full type">
+
+```text
+{
+  regime_start?: number | null,
+  regime_end?: number | null,
+  baseline_url?: string | null,
+  active?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="lastVisualChange full type">
+
+```text
+{
+  regime_start?: number | null,
+  regime_end?: number | null,
+  baseline_url?: string | null,
+  active?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`performance.list`
+
+Retrieves the results of performance tests run by the requesting account and returns the metric values for those tests.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.performance.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_url` | `string` | No | Filter results to return only tests run on a specific URL. |
+| `metric_names` | `string[]` | No | Provide a list of specific metric values to return. If omitted, the result includes all metrics. See Performance Metric Values for a list of supported metrics. |
+| `start_date` | `string` | No | Filter results based on tests run on or after this date. |
+| `end_date` | `string` | No | Filter results based on tests run on or before this date. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  job_id?: string | null,
+  job_owner?: string | null,
+  job_name_hash?: string | null,
+  metric_data?: {
+    speedIndex?: number | null
+  } | null,
+  page_url?: string | null,
+  order_index?: number | null,
+  job_creation_time?: string | null,
+  load_id?: string | null,
+  loader_id?: string | null,
+  error?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: any | null,
+  previous?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDiscarded
+
+`performance.listDiscarded`
+
+Returns a list of tests that have been discarded from the baseline calculation as outliers.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.performance.listDiscarded({ job_id: '4ac8b7c2e9d54d2c9c6b2a1f3e7d8c90', order_index: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | The unique identifier of the relevant test. |
+| `order_index` | `number` | Yes | Return results beginning with this record number. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_ids` | `any[] \| null` | No | — |
+
+
+
+---
+
+## resetBaseline
+
+`performance.resetBaseline`
+
+Resets the point from which the baseline for the specified job is calculated. Any tests prior to the reset point are ignored.
+
+**Risk:** `write`
+
+```ts
+await corsair.saucelabs.api.performance.resetBaseline({ job_id: '4ac8b7c2e9d54d2c9c6b2a1f3e7d8c90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | The unique identifier of the relevant test. |
+
+
+
+**Output:** _empty object_
+
+
+---
+

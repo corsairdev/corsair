@@ -1,0 +1,348 @@
+---
+title: "Mailgun API: Send Alerts"
+sidebarTitle: "Send Alerts"
+description: "Mailgun API reference for Send Alerts: 6 `mailgun.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mailgun API reference](/plugins/mailgun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## alertsSend.create
+
+`sendAlerts.alertsSend.create`
+
+Create a send alert for an account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailgun.api.sendAlerts.alertsSend.create({
+	name: 'hard bounce rate',
+	metric: 'hard_bounce_rate',
+	comparator: '=',
+	limit: '.99',
+	dimension: 'domain',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | A user-friendly name for the alert. |
+| `metric` | `hard_bounce_rate \| temporary_fail_rate \| delivered_rate \| complained_rate` | Yes | The metric being monitored. |
+| `comparator` | `= \| != \| < \| <= \| > \| >=` | Yes | The comparison operator. |
+| `limit` | `string` | Yes | The threshold limit for the alert. |
+| `dimension` | `domain \| ip \| ip_pool \| recipient_provider \| subaccount` | Yes | The dimension to apply to the metric. |
+| `period` | `string` | No | The time period for the metric aggregation in the format of '1h' '1d'. |
+| `description` | `string` | No | A description of what the alert does. |
+| `alert_channels` | `(email \| slack \| webhook)[]` | No | A list of alert channels to notify. |
+| `filters` | `object[]` | No | A list of filters to apply to the alert. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  dimension: domain | ip | ip_pool | recipient_provider | subaccount,
+  comparator: = | != | contains | not contains | < | <= |> |>=,
+  values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | Timestamp of when the alert was created. |
+| `last_checked` | `string \| null` | No | Timestamp of the alert was last checked. |
+| `updated_at` | `string \| null` | No | Timestamp of when the alert was last updated. |
+| `description` | `string \| null` | No | A description of what the alert does. |
+| `name` | `string \| null` | No | A user-friendly name for the alert. |
+| `account_group` | `string \| null` | No | The group this account belongs to. |
+| `subaccount_id` | `string \| null` | No | The subaccount ID this alert belongs to. |
+| `parent_account_id` | `string \| null` | No | The parent account ID. |
+| `id` | `string \| null` | No | The unique identifier for the alert. |
+| `metric` | `string \| null` | No | The metric being monitored. |
+| `comparator` | `string \| null` | No | The comparison operator. |
+| `limit` | `string \| null` | No | The threshold limit for the alert. |
+| `dimension` | `string \| null` | No | The dimension to apply to the metric. |
+| `period` | `string \| null` | No | The time period for the metric aggregation in the format of '1h' '1d'. |
+| `alert_channels` | `string[] \| null` | No | A list of alert channels to notify. |
+| `filters` | `object[] \| null` | No | A list of filters to apply to the alert. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  dimension?: string | null,
+  comparator?: string | null,
+  values?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## alertsSend.delete
+
+`sendAlerts.alertsSend.delete`
+
+Delete a send alert (DELETE /v1/thresholds/alerts/send/&#123;name&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailgun.api.sendAlerts.alertsSend.delete({ name: 'hard bounce rate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Threshold name that identifies this threshold |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+
+
+
+---
+
+## alertsSend.get
+
+`sendAlerts.alertsSend.get`
+
+Get a send alert (GET /v1/thresholds/alerts/send/&#123;name&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.sendAlerts.alertsSend.get({ name: 'hard bounce rate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Threshold name that identifies this threshold |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | Timestamp of when the alert was created. |
+| `last_checked` | `string \| null` | No | Timestamp of the alert was last checked. |
+| `updated_at` | `string \| null` | No | Timestamp of when the alert was last updated. |
+| `description` | `string \| null` | No | A description of what the alert does. |
+| `name` | `string \| null` | No | A user-friendly name for the alert. |
+| `account_group` | `string \| null` | No | The group this account belongs to. |
+| `subaccount_id` | `string \| null` | No | The subaccount ID this alert belongs to. |
+| `parent_account_id` | `string \| null` | No | The parent account ID. |
+| `id` | `string \| null` | No | The unique identifier for the alert. |
+| `metric` | `string \| null` | No | The metric being monitored. |
+| `comparator` | `string \| null` | No | The comparison operator. |
+| `limit` | `string \| null` | No | The threshold limit for the alert. |
+| `dimension` | `string \| null` | No | The dimension to apply to the metric. |
+| `period` | `string \| null` | No | The time period for the metric aggregation in the format of '1h' '1d'. |
+| `alert_channels` | `string[] \| null` | No | A list of alert channels to notify. |
+| `filters` | `object[] \| null` | No | A list of filters to apply to the alert. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  dimension?: string | null,
+  comparator?: string | null,
+  values?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## alertsSend.list
+
+`sendAlerts.alertsSend.list`
+
+List send alerts (GET /v1/thresholds/alerts/send).
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.sendAlerts.alertsSend.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | List of send alerts. |
+| `total` | `number \| null` | No | Total number of send alerts. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created_at?: string | null,
+  last_checked?: string | null,
+  updated_at?: string | null,
+  description?: string | null,
+  name?: string | null,
+  account_group?: string | null,
+  subaccount_id?: string | null,
+  parent_account_id?: string | null,
+  id?: string | null,
+  metric?: string | null,
+  comparator?: string | null,
+  limit?: string | null,
+  dimension?: string | null,
+  period?: string | null,
+  alert_channels?: string[] | null,
+  filters?: {
+    dimension?: string | null,
+    comparator?: string | null,
+    values?: string[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## alertsSend.update
+
+`sendAlerts.alertsSend.update`
+
+Update a send alert (PUT /v1/thresholds/alerts/send/&#123;name&#125;).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailgun.api.sendAlerts.alertsSend.update({
+	name: 'hard bounce rate',
+	metric: 'hard_bounce_rate',
+	comparator: '=',
+	limit: '.99',
+	dimension: 'domain',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Threshold name that identifies this threshold |
+| `metric` | `hard_bounce_rate \| temporary_fail_rate \| delivered_rate \| complained_rate` | Yes | The metric being monitored. |
+| `comparator` | `= \| != \| < \| <= \| > \| >=` | Yes | The comparison operator. |
+| `limit` | `string` | Yes | The threshold limit for the alert. |
+| `dimension` | `domain \| ip \| ip_pool \| recipient_provider \| subaccount` | Yes | The dimension to apply to the metric. |
+| `period` | `string` | No | The time period for the metric aggregation in the format of '1h' '1d'. |
+| `description` | `string` | No | A description of what the alert does. |
+| `alert_channels` | `(email \| slack \| webhook)[]` | No | A list of alert channels to notify. |
+| `filters` | `object[]` | No | A list of filters to apply to the alert. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  dimension: domain | ip | ip_pool | recipient_provider | subaccount,
+  comparator: = | != | contains | not contains | < | <= |> |>=,
+  values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+
+
+
+---
+
+## hits.list
+
+`sendAlerts.hits.list`
+
+List account hits (GET /v1/thresholds/hits).
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.sendAlerts.hits.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  updated_at?: string | null,
+  expires_at?: string | null,
+  created_at?: string | null,
+  latest_value?: string | null,
+  name?: string | null,
+  id?: string | null,
+  metric?: string | null,
+  comparator?: string | null,
+  limit?: string | null,
+  parent_account_id?: string | null,
+  subaccount_id?: string | null,
+  dimension?: string | null,
+  dimension_value?: string | null,
+  warning_percent?: number | null,
+  warning_level?: number | null,
+  triggered?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,420 @@
+---
+title: "Segment API: Users"
+sidebarTitle: "Users"
+description: "Segment API reference for Users: 6 `segment.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Segment API reference](/plugins/segment/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addPermissions
+
+`users.addPermissions`
+
+Add Permissions to User. Adds a list of access permissions to a user. When called, this endpoint may generate one or more of the following audit trail events:* Policy Created. * User Policy Updated.
+
+**Risk:** `write`
+
+```ts
+await corsair.segment.api.users.addPermissions({
+	userId: 'user-1234',
+	permissions: [{
+		resources: [{ id: 'doc_8f2k1x9q', type: 'FUNCTION' }],
+		roleId: 'example',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+| `permissions` | `object[]` | Yes | The permissions to add. |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  roleId: string,
+  resources: {
+    id: string,
+    type: FUNCTION | SOURCE | SPACE | WAREHOUSE | WORKSPACE,
+    labels?: {
+      key: string,
+      value: string,
+      description?: string
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Returns the user's permissions, including the added permissions. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  permissions?: {
+    roleId?: string | null,
+    roleName?: string | null,
+    resources?: {
+      id?: string | null,
+      type?: string | null,
+      labels?: {
+        key?: string | null,
+        value?: string | null,
+        description?: string | null
+      }[] | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`users.delete`
+
+Delete Users. Removes one or multiple users. Removes the users from the workspace. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.segment.api.users.delete({
+	userIds: ['user-1234'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userIds` | `string[]` | Yes | The ids of the users to remove. This parameter exists in v1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Returns the status of the removal operation. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`users.get`
+
+Get User. Returns a user given their id.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.users.get({ userId: 'user-1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Returns the user. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null,
+    permissions?: {
+      roleName?: string | null,
+      roleId?: string | null,
+      resources?: {
+        id?: string | null,
+        type?: string | null,
+        labels?: {
+          key?: string | null,
+          value?: string | null,
+          description?: string | null
+        }[] | null
+      }[] | null,
+      labels?: {
+        key?: string | null,
+        value?: string | null,
+        description?: string | null
+      }[] | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`users.list`
+
+List Users. Returns a list of users with access to the Workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object` | No | Pagination parameters. Every resource that returns a list of items in its `Output` object may contain a `PaginationInput` in its `Input` object. Required, though some of its fields are optional. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string,
+  count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Returns the list of users. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  users?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null,
+    permissions?: {
+      roleName?: string | null,
+      roleId?: string | null,
+      resources?: {
+        id?: string | null,
+        type?: string | null,
+        labels?: {
+          key?: string | null,
+          value?: string | null,
+          description?: string | null
+        }[] | null
+      }[] | null,
+      labels?: {
+        key?: string | null,
+        value?: string | null,
+        description?: string | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  pagination?: {
+    current?: string | null,
+    next?: string | null | null,
+    previous?: string | null | null,
+    totalEntries?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGroups
+
+`users.listGroups`
+
+List User Groups from User. Returns all groups a user belongs to.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.users.listGroups({ userId: 'user-1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+| `pagination` | `object` | No | Pagination parameters. Every resource that returns a list of items in its `Output` object may contain a `PaginationInput` in its `Input` object. Required, though some of its fields are optional. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string,
+  count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Returns all user groups the user belongs to. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  groups?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  pagination?: {
+    current?: string | null,
+    next?: string | null | null,
+    previous?: string | null | null,
+    totalEntries?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replacePermissions
+
+`users.replacePermissions`
+
+Replace Permissions for User. Updates the list of access permissions for a user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.segment.api.users.replacePermissions({
+	userId: 'user-1234',
+	permissions: [{
+		resources: [{ id: 'doc_8f2k1x9q', type: 'FUNCTION' }],
+		roleId: 'example',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+| `permissions` | `object[]` | Yes | The permissions to add. |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  roleId: string,
+  resources: {
+    id: string,
+    type: FUNCTION | SOURCE | SPACE | WAREHOUSE | WORKSPACE,
+    labels?: {
+      key: string,
+      value: string,
+      description?: string
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Returns the user's permissions, including the updated permissions. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  permissions?: {
+    roleId?: string | null,
+    roleName?: string | null,
+    resources?: {
+      id?: string | null,
+      type?: string | null,
+      labels?: {
+        key?: string | null,
+        value?: string | null,
+        description?: string | null
+      }[] | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

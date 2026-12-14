@@ -1,0 +1,351 @@
+---
+title: "InfluxDB API: Authorizations"
+sidebarTitle: "Authorizations"
+description: "InfluxDB API reference for Authorizations: 5 `influxdb.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [InfluxDB API reference](/plugins/influxdb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`authorizations.create`
+
+Create an authorization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.authorizations.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `active \| inactive` | No | Status of the token. If `inactive`, InfluxDB rejects requests that use the token. |
+| `description` | `string` | No | A description of the token. |
+| `orgID` | `string` | No | An organization ID. Specifies the organization that owns the authorization. |
+| `userID` | `string` | No | A user ID. Specifies the user that the authorization is scoped to. When a user authenticates with username and password, InfluxDB generates a _user session_ with all the permissions specified by all the user's authorizations. |
+| `permissions` | `object[]` | No | A list of permissions for an authorization. In the list, provide at least one `permission` object. In a `permission`, the `resource.type` property grants access to all resources of the specified type. To grant access to only a specific resource, specify the `resource.id` property. |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  action: read | write,
+  resource: {
+    type: authorizations | buckets | dashboards | orgs | tasks | telegrafs | users | variables | secrets | labels | views | documents | notificationRules | notificationEndpoints | checks | dbrp | annotations | sources | scrapers | notebooks | remotes | replications | instance | flows | functions | subscriptions,
+    id?: string,
+    name?: string,
+    orgID?: string,
+    org?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the token. If `inactive`, InfluxDB rejects requests that use the token. |
+| `description` | `string \| null` | No | A description of the token. |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `orgID` | `string \| null` | No | The organization ID. Specifies the [organization](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#organization) that the authorization is scoped to. |
+| `permissions` | `object[] \| null` | No | The list of permissions. An authorization must have at least one permission. |
+| `id` | `string \| null` | No | The authorization ID. |
+| `token` | `string \| null` | No | The API token. The token value is unique to the authorization. [API tokens](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#token) are used to authenticate and authorize InfluxDB API requests and `influx` CLI commands--after receiving the request, InfluxDB checks that the token is valid and that the `permissions` allow the requested action(s). |
+| `userID` | `string \| null` | No | The user ID. Specifies the [user](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#user) that owns the authorization. If _scoped_, the user that the authorization is scoped to; otherwise, the creator of the authorization. |
+| `user` | `string \| null` | No | The user name. Specifies the [user](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#user) that owns the authorization. If the authorization is _scoped_ to a user, the user; otherwise, the creator of the authorization. |
+| `org` | `string \| null` | No | The organization name. Specifies the [organization](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#organization) that the token is scoped to. |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  action?: string | null,
+  resource?: {
+    type?: string | null,
+    id?: string | null,
+    name?: string | null,
+    orgID?: string | null,
+    org?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  user?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`authorizations.delete`
+
+Delete an authorization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.authorizations.delete({ authID: '09cfb87051cbe000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authID` | `string` | Yes | An authorization ID. Specifies the authorization to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | InfluxDB accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`authorizations.get`
+
+Retrieve an authorization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.authorizations.get({ authID: '09cfb87051cbe000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authID` | `string` | Yes | An authorization ID. Specifies the authorization to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the token. If `inactive`, InfluxDB rejects requests that use the token. |
+| `description` | `string \| null` | No | A description of the token. |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `orgID` | `string \| null` | No | The organization ID. Specifies the [organization](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#organization) that the authorization is scoped to. |
+| `permissions` | `object[] \| null` | No | The list of permissions. An authorization must have at least one permission. |
+| `id` | `string \| null` | No | The authorization ID. |
+| `token` | `string \| null` | No | The API token. The token value is unique to the authorization. [API tokens](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#token) are used to authenticate and authorize InfluxDB API requests and `influx` CLI commands--after receiving the request, InfluxDB checks that the token is valid and that the `permissions` allow the requested action(s). |
+| `userID` | `string \| null` | No | The user ID. Specifies the [user](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#user) that owns the authorization. If _scoped_, the user that the authorization is scoped to; otherwise, the creator of the authorization. |
+| `user` | `string \| null` | No | The user name. Specifies the [user](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#user) that owns the authorization. If the authorization is _scoped_ to a user, the user; otherwise, the creator of the authorization. |
+| `org` | `string \| null` | No | The organization name. Specifies the [organization](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#organization) that the token is scoped to. |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  action?: string | null,
+  resource?: {
+    type?: string | null,
+    id?: string | null,
+    name?: string | null,
+    orgID?: string | null,
+    org?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  user?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`authorizations.list`
+
+List authorizations in the connected InfluxDB instance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.authorizations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userID` | `string` | No | A user ID. Only returns authorizations scoped to the specified [user](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#user). |
+| `user` | `string` | No | A user name. Only returns authorizations scoped to the specified [user](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#user). |
+| `orgID` | `string` | No | An organization ID. Only returns authorizations that belong to the specified [organization](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#organization). |
+| `org` | `string` | No | An organization name. Only returns authorizations that belong to the specified [organization](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#organization). |
+| `token` | `string` | No | An API [token](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#token) value. Specifies an authorization by its `token` property value and returns the authorization. #### InfluxDB OSS - Doesn't support this parameter. InfluxDB OSS ignores the `token=` parameter, applies other parameters, and then returns the result. #### Limitations - The parameter is non-repeatable. If you specify more than one, only the first one is used. If a resource with the specified property value doesn't exist, then the response body contains an empty list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | URI pointers for additional paged results. |
+| `authorizations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null,
+  self?: string | null,
+  prev?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="authorizations full type">
+
+```text
+{
+  status?: string | null,
+  description?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  orgID?: string | null,
+  permissions?: {
+    action?: string | null,
+    resource?: {
+      type?: string | null,
+      id?: string | null,
+      name?: string | null,
+      orgID?: string | null,
+      org?: string | null
+    } | null
+  }[] | null,
+  id?: string | null,
+  token?: string | null,
+  userID?: string | null,
+  user?: string | null,
+  org?: string | null,
+  links?: {
+    self?: string | null,
+    user?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`authorizations.update`
+
+Update an API token to be active or inactive.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.authorizations.update({ authID: '09cfb87051cbe000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authID` | `string` | Yes | An authorization ID. Specifies the authorization to update. |
+| `status` | `active \| inactive` | No | Status of the token. If `inactive`, InfluxDB rejects requests that use the token. |
+| `description` | `string` | No | A description of the token. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the token. If `inactive`, InfluxDB rejects requests that use the token. |
+| `description` | `string \| null` | No | A description of the token. |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `orgID` | `string \| null` | No | The organization ID. Specifies the [organization](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#organization) that the authorization is scoped to. |
+| `permissions` | `object[] \| null` | No | The list of permissions. An authorization must have at least one permission. |
+| `id` | `string \| null` | No | The authorization ID. |
+| `token` | `string \| null` | No | The API token. The token value is unique to the authorization. [API tokens](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#token) are used to authenticate and authorize InfluxDB API requests and `influx` CLI commands--after receiving the request, InfluxDB checks that the token is valid and that the `permissions` allow the requested action(s). |
+| `userID` | `string \| null` | No | The user ID. Specifies the [user](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#user) that owns the authorization. If _scoped_, the user that the authorization is scoped to; otherwise, the creator of the authorization. |
+| `user` | `string \| null` | No | The user name. Specifies the [user](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#user) that owns the authorization. If the authorization is _scoped_ to a user, the user; otherwise, the creator of the authorization. |
+| `org` | `string \| null` | No | The organization name. Specifies the [organization](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#organization) that the token is scoped to. |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  action?: string | null,
+  resource?: {
+    type?: string | null,
+    id?: string | null,
+    name?: string | null,
+    orgID?: string | null,
+    org?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  user?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

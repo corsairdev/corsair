@@ -1,0 +1,148 @@
+---
+title: "Serpstat API: Categories"
+sidebarTitle: "Categories"
+description: "Serpstat API reference for Categories: 2 `serpstat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Serpstat API reference](/plugins/serpstat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`categories.list`
+
+The `SerpstatDomainProcedure.getMarketCategories` method returns a complete list of available market research categories used for domain classification. This method provides programmatic access to the [Market Research](https://serpstat.com/market-research/) report categories available in the Serpstat interface. &gt; **Credits**: This method does not consume any credits. &gt; **Use Case**: Use this method to retrieve all available category IDs that can be used with the `getCategoryTopDomains` method.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstat.api.categories.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of market categories |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  category_id?: any | null,
+  category_name?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTopDomains
+
+`categories.listTopDomains`
+
+The `SerpstatDomainProcedure.getCategoryTopDomains` method returns top-performing domains in a specific market category with their SEO metrics. This method provides programmatic access to the [Market Research](https://serpstat.com/market-research/) report data available in the Serpstat interface. &gt; **Credits**: 1 credit per row in response. &gt; **Use Case**: Analyze competitive landscape within a specific market category. Filter and sort domains by various SEO metrics.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstat.api.categories.listTopDomains({
+	category_id: '.2.3.4.',
+	se: 'g_us',
+	size: 20,
+	sort: 'traffic',
+	order: 'desc',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category_id` | `string` | Yes | Category identifier in format .X.Y.Z. (must match regex pattern ^\\.(\\d+\\.)*$) |
+| `se` | `g_af \| g_al \| g_dz \| g_as \| g_ad \| g_ao \| g_ai \| g_ag \| g_ar \| g_am \| g_aw \| g_au \| g_at \| g_az \| g_bh \| g_bd \| g_bb \| g_by \| g_be \| g_bz \| g_bj \| g_bm \| g_bt \| g_bo \| g_ba \| g_bw \| g_br \| g_io \| g_vg \| g_bn \| g_bg \| g_bf \| g_bi \| g_kh \| g_cm \| g_ca \| g_cv \| g_ky \| g_cf \| g_td \| g_cl \| g_cn \| g_cx \| g_сс \| g_co \| g_km \| g_ck \| g_cr \| g_ci \| g_hr \| g_cw \| g_cy \| g_cz \| g_cd \| g_dk \| g_dj \| g_dm \| g_do \| g_ec \| g_eg \| g_sv \| g_gq \| g_er \| g_ee \| g_et \| g_fk \| g_fo \| g_fm \| g_fj \| g_fi \| g_fr \| g_gf \| g_pf \| g_ga \| g_ge \| g_de \| g_gh \| g_gi \| g_gr \| g_gl \| g_gd \| g_gp \| g_gu \| g_gt \| g_gn \| g_gw \| g_gy \| g_ht \| g_hn \| g_hk \| g_hu \| g_is \| g_in \| g_id \| g_iq \| g_ie \| g_im \| g_il \| g_it \| g_jm \| g_jp \| g_jo \| g_kz \| g_ke \| g_ki \| g_kw \| g_kg \| g_la \| g_lv \| g_lb \| g_ls \| g_lr \| g_ly \| g_li \| g_lt \| g_lu \| g_mo \| g_mk \| g_mg \| g_mw \| g_my \| g_mv \| g_ml \| g_mt \| g_mh \| g_mq \| g_mr \| g_mu \| g_yt \| g_mx \| g_md \| g_mc \| g_mn \| g_me \| g_ms \| g_ma \| g_mz \| g_mm \| g_na \| g_nr \| g_np \| g_nl \| g_nc \| g_nz \| g_ni \| g_ne \| g_ng \| g_nu \| g_nf \| g_mp \| g_no \| g_om \| g_pk \| g_pw \| g_ps \| g_pa \| g_pg \| g_py \| g_pe \| g_ph \| g_pn \| g_pl \| g_pt \| g_pr \| g_qa \| g_cg \| g_re \| g_ro \| g_ru \| g_rw \| g_sh \| g_kn \| g_lc \| g_pm \| g_vc \| g_ws \| g_sm \| g_st \| g_sa \| g_sn \| g_rs \| g_sc \| g_sl \| g_sg \| g_sx \| g_sk \| g_si \| g_sb \| g_so \| g_za \| g_kr \| g_es \| g_lk \| g_sr \| g_sz \| g_se \| g_ch \| g_tw \| g_tj \| g_tz \| g_th \| g_bs \| g_gm \| g_tl \| g_tg \| g_tk \| g_to \| g_tt \| g_tn \| g_tr \| g_tm \| g_tc \| g_tv \| g_vi \| g_ug \| g_ua \| g_ae \| g_uk \| g_us \| g_uy \| g_uz \| g_vu \| g_va \| g_ve \| g_vn \| g_wf \| g_ye \| g_zm \| g_zw \| bing_us` | Yes | Example `"se":"g_us"`. Reffer to full list of [search engines](https://api-docs.serpstat.com/docs/serpstat-public-api/ba97ni814ao9p-search-engine-short-names) |
+| `filters` | `object` | No | Filtering options. All filters support three variants: exact value, min threshold, and max threshold. |
+| `sort` | `global_rank \| traffic \| visibility \| keywords \| referring_domains \| backlinks \| sdr` | No | Sort field name |
+| `order` | `asc \| desc` | No | Sort order |
+| `page` | `number` | No | Page number |
+| `size` | `20 \| 50 \| 100 \| 200 \| 500` | No | Number of results per page |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  visibility?: number,
+  visibility_min?: number,
+  visibility_max?: number,
+  traffic?: number,
+  traffic_min?: number,
+  traffic_max?: number,
+  keywords?: number,
+  keywords_min?: number,
+  keywords_max?: number,
+  referring_domains?: number,
+  referring_domains_min?: number,
+  referring_domains_max?: number,
+  backlinks?: number,
+  backlinks_min?: number,
+  backlinks_max?: number,
+  sdr?: number,
+  sdr_min?: number,
+  sdr_max?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `any \| null` | No | Current page number |
+| `total` | `any \| null` | No | Total number of results |
+| `data` | `object[] \| null` | No | Array of top domains in the category |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  domain?: any | null,
+  category_id?: any | null,
+  category_name?: any | null,
+  category_rank?: any | null,
+  global_rank?: any | null,
+  traffic?: any | null,
+  visibility?: any | null,
+  keywords?: any | null,
+  referring_domains?: any | null,
+  backlinks?: any | null,
+  sdr?: any | null,
+  traffic_ai?: any | null,
+  traffic_ai_dynamics?: any | null,
+  aio_keywords?: any | null,
+  aio_keywords_dynamics?: any | null,
+  aio_citations?: any | null,
+  aio_citations_dynamics?: any | null,
+  aio_score?: any | null,
+  aio_score_dynamics?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

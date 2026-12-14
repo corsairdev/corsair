@@ -1,0 +1,1154 @@
+---
+title: "ScrapeCreators API: Tiktok"
+sidebarTitle: "Tiktok"
+description: "ScrapeCreators API reference for Tiktok: 28 `scrapecreators.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ScrapeCreators API reference](/plugins/scrapecreators/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## adLibraryAd
+
+`tiktok.adLibraryAd`
+
+Fetches one TikTok ad by ID or URL
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.tiktok.adLibraryAd({ ad_id: '1881490645213233' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_id` | `string` | Yes | Creative Center Top Ads material ID or URL, or a public Ads Library ad ID or library.tiktok.com detail URL. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `ad_title` | `string \| number \| null` | No | — |
+| `brand_name` | `string \| number \| null` | No | — |
+| `comment` | `string \| number \| null` | No | — |
+| `cost` | `string \| number \| null` | No | — |
+| `country_code` | `any[] \| null` | No | — |
+| `ctr` | `string \| number \| null` | No | — |
+| `favorite` | `boolean \| null` | No | — |
+| `has_summary` | `boolean \| null` | No | — |
+| `highlight_text` | `string \| number \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `industry_key` | `string \| number \| null` | No | — |
+| `is_search` | `boolean \| null` | No | — |
+| `keyword_list` | `any` | No | — |
+| `landing_page` | `string \| number \| null` | No | — |
+| `like` | `string \| number \| null` | No | — |
+| `objective_key` | `string \| number \| null` | No | — |
+| `objectives` | `any[] \| null` | No | — |
+| `pattern_label` | `any[] \| null` | No | — |
+| `share` | `string \| number \| null` | No | — |
+| `source` | `string \| number \| null` | No | — |
+| `source_key` | `string \| number \| null` | No | — |
+| `video_info` | `Record<string, any> \| null` | No | — |
+| `voice_over` | `boolean \| null` | No | — |
+| `creative_center_url` | `string \| number \| null` | No | — |
+| `detail_analysis` | `any` | No | — |
+| `interactive_time_analysis` | `Record<string, any> \| null` | No | — |
+| `recommended_for_you` | `any[] \| null` | No | — |
+
+
+
+---
+
+## adLibrarySearch
+
+`tiktok.adLibrarySearch`
+
+Searches TikTok's public Ads Library using either query for a general search or advertiser_name for advertiser-specific results
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.tiktok.adLibrarySearch({ query: 'nike' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | General ad search. Provide either query or advertiser_name, not both. |
+| `advertiser_name` | `string` | No | Advertiser name to resolve through TikTok's typeahead and search by advertiser entity. Falls back to TikTok's name search when no entity matches. Provide either advertiser_name or query, not both. |
+| `adv_biz_ids` | `string` | No | TikTok advertiser business ID from a See all ads link. Use it with advertiser_name to pin the exact advertiser. Required companion: advertiser_name; ID-only searches return 400 because TikTok ignores the ID without the name. |
+| `start_time` | `number` | No | Inclusive lower bound for the ad's last shown date; end_time is the inclusive upper bound. Supply start_time and end_time together as positive base-10 safe integers, no greater than 9007199254740991, in Unix seconds (preferred) or milliseconds. Values greater than 9999999999 are interpreted as milliseconds, divided by 1000 and rounded down to seconds. start_time must be less than or equal to end_time after normalization; equal bounds are accepted. If both are omitted, the last-shown date window defaults to the rolling 30 days ending at the time of each request. A missing companion, empty value, sign, fraction, scientific notation, whitespace, date string, unsafe integer or reversed interval returns 400 bad_request. |
+| `end_time` | `number` | No | Inclusive upper bound for the ad's last shown date; start_time is the inclusive lower bound. Supply start_time and end_time together as positive base-10 safe integers, no greater than 9007199254740991, in Unix seconds (preferred) or milliseconds. Values greater than 9999999999 are interpreted as milliseconds, divided by 1000 and rounded down to seconds. start_time must be less than or equal to end_time after normalization; equal bounds are accepted. If both are omitted, the last-shown date window defaults to the rolling 30 days ending at the time of each request. A missing companion, empty value, sign, fraction, scientific notation, whitespace, date string, unsafe integer or reversed interval returns 400 bad_request. |
+| `region` | `all \| AT \| BE \| BG \| BR \| CH \| CY \| CZ \| DE \| DK \| EE \| ES \| FI \| FR \| GB \| GR \| HR \| HU \| IE \| IS \| IT \| LI \| LT \| LU \| LV \| MT \| NL \| NO \| PL \| PT \| RO \| SE \| SI \| SK \| TR` | No | Filter by the ad's targeting/delivery country, not the advertiser's registration country. Omitted region defaults to all supported countries, not every country worldwide. Values are case-insensitive; choose all or one of the listed country codes. US is not supported. Empty values, unsupported countries and multiple countries return 400 bad_request. |
+| `cursor` | `string \| number` | No | Opaque cursor returned from the previous response. Repeat the same query or advertiser_name, adv_biz_ids when used, and any explicit start_time, end_time and region filters with every returned cursor. Pass the cursor unchanged; it does not replace the search inputs or filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `source` | `string \| number \| null` | No | — |
+| `advertiser_name` | `string \| number \| null` | No | — |
+| `resolved_advertiser_name` | `string \| number \| null` | No | — |
+| `advertiser_matches` | `any[] \| null` | No | — |
+| `ads` | `any[] \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+| `cursor` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## collectionVideos
+
+`tiktok.collectionVideos`
+
+Fetches the videos saved in a public TikTok collection, which TikTok also calls a playlist
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.tiktok.collectionVideos({ url: 'https://www.tiktok.com/@kibblemaster808/collection/Want-to-go-7665668414573546258' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Public TikTok collection URL |
+| `cursor` | `string \| number` | No | Cursor to get more videos. Use max_cursor from the previous response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `collection_id` | `string \| number \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+| `max_cursor` | `string \| number \| null` | No | — |
+| `status_code` | `string \| number \| null` | No | — |
+| `status_msg` | `string \| number \| null` | No | — |
+| `videos` | `any[] \| null` | No | — |
+
+
+
+---
+
+## live
+
+`tiktok.live`
+
+Gets curated room-level info for a TikTok live from TikTok's public live-room source
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.tiktok.live({ room_id: '7523685855395842871', user_id: '6742945285876515845' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room_id` | `string` | Yes | TikTok live room id. Get this from `/v1/tiktok/user/live` in `liveRoomUserInfo.roomId` or `liveRoom.id` when the user is live. |
+| `user_id` | `string` | Yes | TikTok numeric user id for the live owner. Get this from `/v1/tiktok/profile` in `user.id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `room_id` | `string \| number \| null` | No | — |
+| `like_count` | `string \| number \| null` | No | — |
+| `viewer_count` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `cover_url` | `string \| number \| null` | No | — |
+| `owner` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## product
+
+`tiktok.product`
+
+Fetches full details for a specific US TikTok Shop product by its URL, including stock levels and affiliate videos
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.tiktok.product({ url: 'https://www.tiktok.com/shop/pdp/goli-ashwagandha-gummies-with-vitamin-d-ksm-66-vegan-non-gmo/1729587769570529799' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | The URL of the product to get details for. |
+| `region` | `string` | No | Region for the product details request. US is the reliable region right now; non-US regions should not be considered reliable and may return `bad_request` or missing product data. Sorry for the inconvenience. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `categories` | `any[] \| null` | No | — |
+| `sale_region` | `string \| number \| null` | No | — |
+| `error_code` | `string \| number \| null` | No | — |
+| `error_message` | `string \| number \| null` | No | — |
+| `product_info` | `Record<string, any> \| null` | No | — |
+| `shop_info` | `Record<string, any> \| null` | No | — |
+| `shop_performance` | `any[] \| null` | No | — |
+| `related_videos` | `any[] \| null` | No | — |
+
+
+
+---
+
+## profile
+
+`tiktok.profile`
+
+Fetches public profile data for a TikTok user by their handle or user_id
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.tiktok.profile({ handle: 'nasa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | No | TikTok handle. You can pass handle or user_id. |
+| `user_id` | `string` | No | TikTok user id. |
+| `cache_max_age` | `1d \| 3d \| 7d \| 14d \| 30d` | No | If we have a response in the cache that is this many days old or newer, return the cached response (0 credits, with "cached": true and a "cached_at" timestamp). Otherwise, scrape a live result (1 credit). [See the Caching page for details.](https://docs.scrapecreators.com/caching) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `user` | `Record<string, any> \| null` | No | — |
+| `stats` | `Record<string, any> \| null` | No | — |
+| `itemList` | `any[] \| null` | No | — |
+
+
+
+---
+
+## profileRegion
+
+`tiktok.profileRegion`
+
+Returns the TikTok region code for a public profile, like `US` for United States or `MX` for Mexico
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.tiktok.profileRegion({ handle: 'nasa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | TikTok handle |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `credits` | `string \| number \| null` | No | — |
+| `handle` | `string \| number \| null` | No | — |
+| `profile_url` | `string \| number \| null` | No | — |
+| `region` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## profileVideos
+
+`tiktok.profileVideos`
+
+Fetches videos posted by a TikTok user, sortable by latest or most popular
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.tiktok.profileVideos({ handle: 'nasa', trim: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | TikTok handle |
+| `user_id` | `string` | No | TikTok user id. Use this for faster responses. |
+| `sort_by` | `latest \| popular` | No | What to sort by |
+| `region` | `string` | No | Country code passed to the profile-feed source. Defaults to US. If a profile should have videos but returns none, try another relevant two-letter country code. Changing this value does not guarantee that region-restricted posts will appear. |
+| `include_pinned` | `boolean` | No | Whether to include pinned posts. Defaults to true. Set to false to exclude posts marked as pinned, including with trim=true. Keep this value unchanged while paginating. Filtering can produce shorter or empty pages; follow has_more and max_cursor. Successful pages still cost 1 credit, including empty results. |
+| `trim` | `boolean` | No | Set to true for a trimmed down version of the response |
+| `max_cursor` | `string \| number` | No | Cursor to get more videos. Get 'max_cursor' from previous response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `aweme_list` | `any[] \| null` | No | — |
+| `max_cursor` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## searchHashtag
+
+`tiktok.searchHashtag`
+
+Searches for TikTok videos under a specific hashtag
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.tiktok.searchHashtag({ hashtag: 'space', trim: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hashtag` | `string` | Yes | Hashtag to search for (without #) |
+| `region` | `string` | No | Region the proxy will be set to. Note: this isn't going to grab you all tiktoks from this region, you're just setting the proxy there. |
+| `trim` | `boolean` | No | Set to true to get a trimmed response |
+| `cursor` | `number` | No | Cursor to get more videos. Get 'cursor' from previous response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `aweme_list` | `any[] \| null` | No | — |
+| `cursor` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## searchKeyword
+
+`tiktok.searchKeyword`
+
+Searches for TikTok videos by keyword or phrase
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.tiktok.searchKeyword({ query: 'artemis launch', trim: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Keyword to search for |
+| `date_posted` | `yesterday \| this-week \| this-month \| last-3-months \| last-6-months \| all-time` | No | Time Frame |
+| `sort_by` | `relevance \| most-liked \| date-posted` | No | Sort by |
+| `region` | `string` | No | Note, this doesn't filter the tiktoks only in a specfic region, it puts the proxy there. Use it in case you want to scrape posts only available for some country. Use 2 letter country codes like US, GB, FR, etc |
+| `trim` | `boolean` | No | Set to true to get a trimmed response |
+| `cursor` | `number` | No | Cursor to get more videos. Get 'cursor' from previous response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `search_item_list` | `any[] \| null` | No | — |
+| `cursor` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## searchSuggestions
+
+`tiktok.searchSuggestions`
+
+Gets the autocomplete suggestions TikTok shows while someone is typing in search
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.tiktok.searchSuggestions({ query: 'nasa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Search query to get suggestions for |
+| `region` | `string` | No | Region code for suggestions |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `suggestions` | `any[] \| null` | No | — |
+
+
+
+---
+
+## searchTop
+
+`tiktok.searchTop`
+
+Searches TikTok's 'Top' results by query
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.tiktok.searchTop({ query: 'nasa', trim: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Keyword to search for |
+| `publish_time` | `yesterday \| this-week \| this-month \| last-3-months \| last-6-months \| all-time` | No | Time Frame TikTok was posted |
+| `sort_by` | `relevance \| most-liked \| date-posted` | No | Sort by |
+| `region` | `string` | No | Note, this doesn't filter the tiktoks only in a specfic region, it puts the proxy there. Use it in case you want to scrape posts only available for some country. Use 2 letter country codes like US, GB, FR, etc |
+| `trim` | `boolean` | No | Set to true to get a trimmed response |
+| `cursor` | `number` | No | Cursor to get more videos. Get 'cursor' from previous response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `items` | `any[] \| null` | No | — |
+| `cursor` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## searchUsers
+
+`tiktok.searchUsers`
+
+Searches for TikTok users by keyword or name
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.tiktok.searchUsers({ query: 'nasa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Search query for users |
+| `trim` | `boolean` | No | Set to true to get a trimmed response |
+| `cursor` | `number` | No | Cursor to get more users. Get 'cursor' from previous response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `users` | `any[] \| null` | No | — |
+| `cursor` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## shopProductReviews
+
+`tiktok.shopProductReviews`
+
+Fetches customer reviews for a TikTok Shop product by URL or product_id
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.tiktok.shopProductReviews({ url: 'https://www.tiktok.com/shop/pdp/cat-nail-clipper-by-potaroma-adjustable-sizes-built-in-file-safe-for-kittens-cats/1731578642912612516' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | No | The URL of the product (required if product_id is not provided) |
+| `product_id` | `string` | No | The ID of the product (required if url is not provided) |
+| `region` | `string` | No | The region of the product. US is the reliable region right now; non-US regions should not be considered reliable and may return limited or inconsistent review data. Sorry for the inconvenience. |
+| `page` | `number` | No | The page number of the reviews |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+| `total_reviews` | `string \| number \| null` | No | — |
+| `product_reviews` | `any[] \| null` | No | — |
+| `review_ratings` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## shopProducts
+
+`tiktok.shopProducts`
+
+Lists all products from a specific TikTok Shop store by its URL
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.tiktok.shopProducts({ url: 'https://www.tiktok.com/shop/store/goli-nutrition/7495794203056835079' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | The TikTok Shop store URL. |
+| `sort_by` | `top \| new_releases` | No | Sort products by best-selling items (`top`) or newest products (`new_releases`). Defaults to `top`. |
+| `region` | `US \| GB \| DE \| FR \| IT \| ID \| MY \| MX \| PH \| SG \| ES \| TH \| VN \| BR \| JP \| IE` | No | Region to get shop products from. Defaults to US if not provided. Non-US regions are not reliable right now and may return `not_found` or limited catalog data even when the shop appears in search. Sorry for the inconvenience. |
+| `cursor` | `string \| number` | No | Cursor parameter from the previous response to retrieve the next page of products. Omit for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `shopInfo` | `Record<string, any> \| null` | No | — |
+| `products` | `any[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+| `cursor` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## shopSearch
+
+`tiktok.shopSearch`
+
+Searches TikTok Shop for products matching a keyword query
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.tiktok.shopSearch({ query: 'running shoes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Term you want to search for |
+| `region` | `US \| GB \| DE \| FR \| IT \| ID \| MY \| MX \| PH \| SG \| ES \| TH \| VN \| BR \| JP \| IE` | No | Region to search shop products in. Non-US TikTok Shop regions are not reliable right now and may return limited or inconsistent results. Sorry for the inconvenience. |
+| `page` | `number` | No | Page number to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `query` | `string \| number \| null` | No | — |
+| `total_products` | `string \| number \| null` | No | — |
+| `products` | `any[] \| null` | No | — |
+
+
+
+---
+
+## song
+
+`tiktok.song`
+
+Fetches detailed metadata for a specific TikTok sound or song by its clipId
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.tiktok.song({ clipId: '7665075815390645006' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clipId` | `string` | Yes | This is a little confusing because this isn't songId like you'd think. It is the clipId. I guess because you can clip different portions of a song 🤷‍♂️ |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `music_info` | `Record<string, any> \| null` | No | — |
+| `rec_list` | `any[] \| null` | No | — |
+| `similar_music` | `any[] \| null` | No | — |
+| `similar_music_ids` | `any` | No | — |
+| `status_code` | `string \| number \| null` | No | — |
+| `status_msg` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## songVideos
+
+`tiktok.songVideos`
+
+Fetches TikTok videos that use a specific sound or song, identified by its clipId
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.tiktok.songVideos({ clipId: '7665075815390645006' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clipId` | `string` | No | This is clipId. Can be found on a url like so: https://www.tiktok.com/music/That%27s-Who-I-Praise-7370375686554782506, where 7370375686554782506 is the clipId |
+| `cursor` | `number` | No | The cursor to get the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `aweme_list` | `any[] \| null` | No | — |
+| `can_pin_video` | `boolean \| null` | No | — |
+| `cursor` | `string \| number \| null` | No | — |
+| `extra` | `Record<string, any> \| null` | No | — |
+| `has_more` | `string \| number \| null` | No | — |
+| `log_pb` | `Record<string, any> \| null` | No | — |
+| `need_lazy_loading` | `boolean \| null` | No | — |
+| `status_code` | `string \| number \| null` | No | — |
+| `status_msg` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## trendingFeed
+
+`tiktok.trendingFeed`
+
+Fetches TikTok's trending/For You feed for a given region
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.tiktok.trendingFeed({ region: 'US', trim: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | Yes | Where you want the proxy to be. This doesn't mean that you will only see TikToks from this region, you will just see the content that isn't banned in that region. |
+| `trim` | `boolean` | No | Set to true to get a trimmed response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `aweme_list` | `any[] \| null` | No | — |
+
+
+
+---
+
+## userAudience
+
+`tiktok.userAudience`
+
+Retrieves audience demographic data for a TikTok user, showing where their followers are located by country
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.tiktok.userAudience({ handle: 'nasa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | TikTok handle |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `audienceLocations` | `any[] \| null` | No | — |
+
+
+
+---
+
+## userFollowers
+
+`tiktok.userFollowers`
+
+Retrieves the follower list of a TikTok account by handle or user_id
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.tiktok.userFollowers({ handle: 'nasa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | No | TikTok handle |
+| `user_id` | `string` | No | User id. Use this for faster response times. |
+| `trim` | `boolean` | No | Set to true to get a trimmed response |
+| `min_time` | `number` | No | Used to paginate. Get 'min_time' from previous response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `followers` | `any[] \| null` | No | — |
+| `min_time` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## userFollowing
+
+`tiktok.userFollowing`
+
+Retrieves the following list
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.tiktok.userFollowing({ handle: 'nasa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | TikTok handle |
+| `trim` | `boolean` | No | Set to true to get a trimmed response |
+| `min_time` | `number` | No | Used to paginate. Get 'min_time' from previous response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `followings` | `any[] \| null` | No | — |
+| `min_time` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## userLive
+
+`tiktok.userLive`
+
+Checks a TikTok user's live status and retrieves available live room details
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.tiktok.userLive({ handle: 'nasa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | TikTok handle |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `is_live` | `boolean \| null` | No | — |
+| `liveRoomUserInfo` | `Record<string, any> \| null` | No | — |
+| `liveRoom` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## userShowcase
+
+`tiktok.userShowcase`
+
+Fetches products featured in a TikTok user's public showcase
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.tiktok.userShowcase({ handle: 'nasa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | The handle of the user |
+| `region` | `string` | No | Region to put the proxy in. Non-US TikTok Shop regions are not reliable right now and may return limited or inconsistent showcase data. Sorry for the inconvenience. |
+| `cursor` | `string \| number` | No | The cursor to the next page of products |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `products` | `any[] \| null` | No | — |
+| `cursor` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## video
+
+`tiktok.video`
+
+Fetches detailed data for a single TikTok video by URL, including its metadata, engagement stats, and optionally its transcript/captions
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.tiktok.video({ url: 'https://www.tiktok.com/@nasa/video/7665075736742530317', trim: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | TikTok video or photo/slideshow URL |
+| `region` | `string` | No | Two-letter country code passed to the primary post source. Defaults to US. Try the creator's country if a post is unavailable. This does not guarantee a matching browser/proxy country or complete retrieval; the fallback source does not receive this parameter. |
+| `get_transcript` | `boolean` | No | Native captions are opt-in via get_transcript=true and are included in the existing base endpoint price. This detail endpoint does not use AI transcription or an AI fallback; missing captions return no transcript. For AI fallback, use /v1/tiktok/video/transcript. |
+| `trim` | `boolean` | No | Set to true to get a trimmed response |
+| `download_media` | `boolean` | No | Set to true to download the video/images and get back permanent Supabase URLs. Costs 10 credits if media is found, 1 credit otherwise. |
+| `cache_max_age` | `1d \| 3d \| 7d \| 14d \| 30d` | No | If we have a response in the cache that is this many days old or newer, return the cached response (0 credits, with "cached": true and a "cached_at" timestamp). Otherwise, scrape a live result (1 credit). [See the Caching page for details.](https://docs.scrapecreators.com/caching) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `aweme_detail` | `Record<string, any> \| null` | No | — |
+| `transcript` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## videoCommentReplies
+
+`tiktok.videoCommentReplies`
+
+Fetches replies to a specific TikTok comment by its ID
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.tiktok.videoCommentReplies({ url: 'https://www.tiktok.com/@nasa/video/7665075736742530317', comment_id: '7665712337038607126' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment_id` | `string` | Yes | TikTok comment ID. This is the cid from the comments endpoint. |
+| `url` | `string` | Yes | TikTok video URL. This is the url from the comments endpoint. |
+| `cursor` | `number` | No | Cursor to get more replies. Get 'cursor' from previous response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `comments` | `any[] \| null` | No | — |
+| `cursor` | `string \| number \| null` | No | — |
+| `extra` | `Record<string, any> \| null` | No | — |
+| `has_more` | `string \| number \| null` | No | — |
+| `log_pb` | `Record<string, any> \| null` | No | — |
+| `status_code` | `string \| number \| null` | No | — |
+| `status_msg` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## videoComments
+
+`tiktok.videoComments`
+
+Fetches comments on a TikTok video by URL
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.tiktok.videoComments({ url: 'https://www.tiktok.com/@nasa/video/7665075736742530317', trim: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | TikTok video URL |
+| `trim` | `boolean` | No | Set to true to get a trimmed response |
+| `cursor` | `number` | No | Cursor to get more comments. Get 'cursor' from previous response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `comments` | `any[] \| null` | No | — |
+| `cursor` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## videoTranscript
+
+`tiktok.videoTranscript`
+
+Extracts existing transcripts, captions, or subtitles from a TikTok video by URL
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.tiktok.videoTranscript({ url: 'https://www.tiktok.com/@nasa/video/7665075736742530317' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | TikTok video URL |
+| `language` | `string` | No | Language of the transcript. 2 letter language code, ie 'en', 'es', 'fr', 'de', 'it', 'ja', 'ko', 'zh' |
+| `allow_long_transcription` | `boolean` | No | Paid opt-in, enabled only by the literal query value 'true' (allow_long_transcription=true). Defaults to false when omitted; other values do not enable paid mode. By default, successful AI transcription of videos up to 120 seconds (two minutes, inclusive) costs a flat 1 credit per request. Over 120 seconds, videos cannot be AI-transcribed by default. Set allow_long_transcription=true to opt into paid AI with no fixed duration cap: ALL successful AI transcriptions in this mode cost 10 credits per started minute, including short videos: 10 * ceil(duration_seconds / 60). For example, 177 seconds costs 30 credits and an opted-in 60 seconds costs 10 credits. Empty AI results and errors cost 0 credits for AI transcription. This flag does not force AI and does not enable transcription or AI fallback by itself. Keep get_transcript=true or use_ai_as_fallback=true where required by the endpoint. Returned native captions still cost 1 credit on dedicated transcript routes, even for long videos with this flag; on detail routes they leave the base price unchanged. These routes remain synchronous. Allow at least 30 seconds on your client. Paid long transcription can exceed resource limits or timeouts, so successful transcription of long videos is not guaranteed. |
+| `use_ai_as_fallback` | `string` | No | Set to 'true' to use paid AI only when existing captions are unavailable. Defaults to false. By default, successful AI transcription of videos up to 120 seconds (two minutes, inclusive) costs a flat 1 credit per request. Over 120 seconds, videos cannot be AI-transcribed by default. Set allow_long_transcription=true to opt into paid AI with no fixed duration cap: ALL successful AI transcriptions in this mode cost 10 credits per started minute, including short videos: 10 * ceil(duration_seconds / 60). For example, 177 seconds costs 30 credits and an opted-in 60 seconds costs 10 credits. Empty AI results and errors cost 0 credits for AI transcription. These routes remain synchronous. Allow at least 30 seconds on your client. Paid long transcription can exceed resource limits or timeouts, so successful transcription of long videos is not guaranteed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `transcript_with_timestamp` | `any` | No | — |
+| `transcript` | `string \| number \| null` | No | — |
+
+
+
+---
+

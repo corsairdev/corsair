@@ -1,0 +1,343 @@
+---
+title: "Semrush API: Projects"
+sidebarTitle: "Projects"
+description: "Semrush API reference for Projects: 5 `semrush.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Semrush API reference](/plugins/semrush/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projects.create`
+
+Create a new Semrush project for a domain
+
+**Risk:** `write`
+
+```ts
+await corsair.semrush.api.projects.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `project_name` | `string` | Yes | — |
+
+`domain` must not include a protocol (use `example.com`). `project_name` cannot contain `~`, `` ` ``, `!`, `#`, `%`, `'`, `^`, `&`, `*`, `=`, `[`, `]`, `\`, `/`, `{`, `}`, `|`, `"`, `:`, `<`, `>`, or `?`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  project_id?: number | null,
+  project_name?: string | null,
+  domain?: string | null,
+  domain_unicode?: string | null,
+  owner_id?: number | null,
+  permissions?: {
+    read?: boolean | null,
+    edit?: boolean | null,
+    delete?: boolean | null,
+    share?: boolean | null,
+    downgraded?: boolean | null
+  } | null,
+  tools?: {
+    name?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`projects.delete`
+
+Permanently delete a Semrush project and all associated tools, settings, and history
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.semrush.api.projects.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number \| string` | Yes | — |
+
+Returns HTTP 200 with `{ meta, data: { project_id } }` and permanently deletes the project along with its tools, settings, and history.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  project_id?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`projects.get`
+
+Get details for a single Semrush project by project ID
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.projects.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  project_id?: number | null,
+  project_name?: string | null,
+  domain?: string | null,
+  domain_unicode?: string | null,
+  owner_id?: number | null,
+  permissions?: {
+    read?: boolean | null,
+    edit?: boolean | null,
+    delete?: boolean | null,
+    share?: boolean | null,
+    downgraded?: boolean | null
+  } | null,
+  tools?: {
+    name?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`projects.list`
+
+List accessible Semrush projects with optional scope, limit, and offset pagination
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.projects.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope` | `OWN \| ALL \| SHARED \| CORPORATE` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null,
+  scope?: string | null,
+  limit?: number | null,
+  offset?: number | null,
+  total_count?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  project_id?: number | null,
+  project_name?: string | null,
+  domain?: string | null,
+  domain_unicode?: string | null,
+  owner_id?: number | null,
+  permissions?: {
+    read?: boolean | null,
+    edit?: boolean | null,
+    delete?: boolean | null,
+    share?: boolean | null,
+    downgraded?: boolean | null
+  } | null,
+  tools?: {
+    name?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`projects.update`
+
+Rename an existing Semrush project by project ID
+
+**Risk:** `write`
+
+```ts
+await corsair.semrush.api.projects.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number \| string` | Yes | — |
+| `project_name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  project_id?: number | null,
+  project_name?: string | null,
+  domain?: string | null,
+  domain_unicode?: string | null,
+  owner_id?: number | null,
+  permissions?: {
+    read?: boolean | null,
+    edit?: boolean | null,
+    delete?: boolean | null,
+    share?: boolean | null,
+    downgraded?: boolean | null
+  } | null,
+  tools?: {
+    name?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

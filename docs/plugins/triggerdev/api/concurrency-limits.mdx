@@ -1,0 +1,338 @@
+---
+title: "Trigger.dev API: Concurrency Limits"
+sidebarTitle: "Concurrency Limits"
+description: "Trigger.dev API reference for Concurrency Limits: 5 `triggerdev.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Trigger.dev API reference](/plugins/triggerdev/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getConcurrencyLimit
+
+`concurrencyLimits.getConcurrencyLimit`
+
+Retrieve concurrency limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.triggerdev.api.concurrencyLimits.getConcurrencyLimit({ name: 'Customer kickoff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The limit's name, as declared with `concurrencyLimit()` |
+| `concurrencyKey` | `string` | No | Return the view for this concurrencyKey instead of the limit itself. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  perKey?: {
+    current?: number | null | null,
+    base?: number | null | null,
+    override?: number | null | null,
+    overriddenAt?: string | null | null
+  } | null,
+  total?: {
+    current?: number | null | null,
+    base?: number | null | null,
+    override?: number | null | null,
+    overriddenAt?: string | null | null
+  } | null,
+  running?: number | null,
+  queued?: number | null,
+  paused?: boolean | null
+} | {
+  name?: string | null,
+  concurrencyKey?: string | null,
+  perKey?: {
+    current?: number | null | null,
+    base?: number | null | null,
+    override?: number | null | null,
+    expiresAt?: string | null | null
+  } | null,
+  running?: number | null,
+  paused?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listConcurrencyLimits
+
+`concurrencyLimits.listConcurrencyLimits`
+
+List concurrency limits.
+
+**Risk:** `read`
+
+```ts
+await corsair.triggerdev.api.concurrencyLimits.listConcurrencyLimits({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `perPage` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  perKey?: {
+    current?: number | null | null,
+    base?: number | null | null,
+    override?: number | null | null,
+    overriddenAt?: string | null | null
+  } | null,
+  total?: {
+    current?: number | null | null,
+    base?: number | null | null,
+    override?: number | null | null,
+    overriddenAt?: string | null | null
+  } | null,
+  running?: number | null,
+  queued?: number | null,
+  paused?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  currentPage?: number | null,
+  totalPages?: number | null,
+  count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## overrideConcurrencyLimit
+
+`concurrencyLimits.overrideConcurrencyLimit`
+
+Override concurrency limit.
+
+**Risk:** `write`
+
+```ts
+await corsair.triggerdev.api.concurrencyLimits.overrideConcurrencyLimit({ name: 'Customer kickoff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The limit's name |
+| `perKey` | `number \| number` | No | — |
+| `total` | `number` | No | Caps every run holding this limit, keys or not. May not exceed the environment concurrency limit. |
+| `concurrencyKey` | `string` | No | The concurrencyKey whose cap is overridden. |
+| `ttl` | `string \| number` | No | How long the override lasts, as a duration such as "7d" or a number of seconds. Default 7 days, maximum 30 days. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  perKey?: {
+    current?: number | null | null,
+    base?: number | null | null,
+    override?: number | null | null,
+    overriddenAt?: string | null | null
+  } | null,
+  total?: {
+    current?: number | null | null,
+    base?: number | null | null,
+    override?: number | null | null,
+    overriddenAt?: string | null | null
+  } | null,
+  running?: number | null,
+  queued?: number | null,
+  paused?: boolean | null
+} | {
+  name?: string | null,
+  concurrencyKey?: string | null,
+  perKey?: {
+    current?: number | null | null,
+    base?: number | null | null,
+    override?: number | null | null,
+    expiresAt?: string | null | null
+  } | null,
+  running?: number | null,
+  paused?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## pauseConcurrencyLimit
+
+`concurrencyLimits.pauseConcurrencyLimit`
+
+Pause or resume a concurrency limit.
+
+**Risk:** `write`
+
+```ts
+await corsair.triggerdev.api.concurrencyLimits.pauseConcurrencyLimit({ name: 'Customer kickoff', action: 'pause' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The limit's name |
+| `action` | `pause \| resume` | Yes | Whether to pause or resume the limit |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The limit's id, starting with `climit_` |
+| `name` | `string \| null` | No | The limit's name, as declared with `concurrencyLimit()` |
+| `perKey` | `object \| null` | No | Caps each concurrencyKey pool; runs without a key share one pool |
+| `total` | `object \| null` | No | Caps every run holding this limit, keys or not |
+| `running` | `number \| null` | No | Runs executing that hold this limit |
+| `queued` | `number \| null` | No | Runs that are queued and must clear this limit to execute |
+| `paused` | `boolean \| null` | No | Whether the limit is paused. A paused limit admits no runs until resumed; its configured bounds are kept. |
+
+<AccordionGroup>
+<Accordion title="perKey full type">
+
+```text
+{
+  current?: number | null | null,
+  base?: number | null | null,
+  override?: number | null | null,
+  overriddenAt?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total full type">
+
+```text
+{
+  current?: number | null | null,
+  base?: number | null | null,
+  override?: number | null | null,
+  overriddenAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resetConcurrencyLimit
+
+`concurrencyLimits.resetConcurrencyLimit`
+
+Reset concurrency limit.
+
+**Risk:** `write`
+
+```ts
+await corsair.triggerdev.api.concurrencyLimits.resetConcurrencyLimit({ name: 'Customer kickoff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The limit's name |
+| `concurrencyKey` | `string` | No | Clear the per-key override for this concurrencyKey only. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  perKey?: {
+    current?: number | null | null,
+    base?: number | null | null,
+    override?: number | null | null,
+    overriddenAt?: string | null | null
+  } | null,
+  total?: {
+    current?: number | null | null,
+    base?: number | null | null,
+    override?: number | null | null,
+    overriddenAt?: string | null | null
+  } | null,
+  running?: number | null,
+  queued?: number | null,
+  paused?: boolean | null
+} | {
+  name?: string | null,
+  concurrencyKey?: string | null,
+  perKey?: {
+    current?: number | null | null,
+    base?: number | null | null,
+    override?: number | null | null,
+    expiresAt?: string | null | null
+  } | null,
+  running?: number | null,
+  paused?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

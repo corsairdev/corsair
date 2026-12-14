@@ -1,0 +1,92 @@
+---
+title: "Greenhouse API: Pay Input Ranges"
+sidebarTitle: "Pay Input Ranges"
+description: "Greenhouse API reference for Pay Input Ranges: 1 `greenhouse.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`payInputRanges.list`
+
+Lists the minimum and maximum amount of each pay component on each job post. A `min_cents` and `max_cents` of `0` mean the range is not filled in yet, not zero pay. For the components themselves, use `GET /v3/pay_inputs`. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:pay_input_ranges:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.payInputRanges.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `pay_input_ids` | `number[]` | No | Return only pay input ranges belonging to these pay input ids, from `GET /v3/pay_inputs`. |
+| `job_post_ids` | `number[]` | No | Return only pay input ranges on these job post ids. A job post has one range per pay input. |
+| `fields` | `(created_at \| currency_type \| id \| job_post_id \| max_cents \| min_cents \| pay_input_id \| updated_at)[]` | No | Comma separated list of fields to return |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  pay_input_id?: number | null,
+  currency_type?: string | null,
+  min_cents?: number | null,
+  max_cents?: number | null,
+  job_post_id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

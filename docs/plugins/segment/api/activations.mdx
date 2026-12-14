@@ -1,0 +1,533 @@
+---
+title: "Segment API: Activations"
+sidebarTitle: "Activations"
+description: "Segment API reference for Activations: 6 `segment.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Segment API reference](/plugins/segment/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## batchQuery
+
+`activations.batchQuery`
+
+Batch Query Activations for Space. Lists Activations in bulk across many Audiences in one call. Intended for bulk reads, for example pulling activation metadata for hundreds of audiences on a schedule, so callers don't need one listActivationsFromAudience call per audience. Alpha in Segment's API: it may change.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.activations.batchQuery({ spaceId: 'spa_9aQ1Lj62S4bomZKLF4DPqW' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `audienceIds` | `string[]` | No | Audience IDs to list activations for. Max 100 IDs per call. Duplicates are de-duplicated server-side but still count toward the cap. Omit (or pass an empty array) to scan every audience in the space instead - see the `pagination` doc below for how that changes what a "page" means. Omitting this list is materially higher latency per call than a scoped batch, since each page has to enumerate audiences before it can look up their activations. |
+| `pagination` | `object` | No | Optional pagination. When `audienceIds` is provided, this paginates the combined activation result set across those audiences (`count` = activations per page). When `audienceIds` is omitted, this paginates the space's *audiences* instead, fully expanding each page's activations (`count` = audiences per page, not activations per page) - so response size per page is not directly bounded by `count` in that mode. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string,
+  count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Output for listing activations in bulk across many audiences. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  activations?: {
+    id?: string | null,
+    enabled?: boolean | null,
+    workspaceId?: string | null,
+    spaceId?: string | null,
+    audienceId?: string | null,
+    connectionId?: string | null,
+    activationType?: string | null,
+    activationName?: string | null,
+    displayName?: string | null | null,
+    personalization?: {
+      profile?: {
+        properties?: string[] | null,
+        mapping?: Record<string, string> | null
+      } | null,
+      entities?: {
+        properties?: string[] | null,
+        relationshipSlug?: string | null
+      }[] | null,
+      syncEntityPropertyChanges?: boolean | null
+    } | null,
+    destinationMapping?: {
+      actionId?: string | null,
+      settings?: {
+      } | null
+    } | null,
+    performResync?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  errors?: {
+    audienceId?: string | null,
+    message?: string | null
+  }[] | null,
+  pagination?: {
+    current?: string | null,
+    next?: string | null | null,
+    previous?: string | null | null,
+    totalEntries?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`activations.create`
+
+Add Activation to Audience. Defines how audience data is sent to a Destination. This step enables the data sync. You must establish a connection (Add Destination to Audience) for this audience before an Activation can be created. Alpha in Segment's API: it may change. Starts sending the audience to the destination once the activation is enabled.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.segment.api.activations.create({
+	spaceId: 'spa_9aQ1Lj62S4bomZKLF4DPqW',
+	audienceId: 'example',
+	connectionId: 'example',
+	performResync: true,
+	activationType: 'example',
+	activationName: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `audienceId` | `string` | Yes | — |
+| `connectionId` | `string` | Yes | — |
+| `enabled` | `boolean` | No | Determines whether an activation is enabled. |
+| `performResync` | `boolean` | Yes | Determines whether to perform a full resync upon creation. If true, the entire audience is resent to the Destination from scratch. If false, only future changes will be synced. |
+| `activationType` | `string` | Yes | Determines when an event is sent to the Destination. Possible values: - **Audience Entered**: Sends an event when a profile or entity enters the audience. - **Audience Exited**: Sends an event when a profile or entity exits the audience. - **Audience Membership Changed**: Sends an event for both entries and exits. This does not apply to entities. - **Entity Added**: Sends an event when an entity is added to the audience. - **Entity Removed**: Sends an event when an entity is removed from the audience. - **Entity Values Changed**: Sends an event when an entity's property values change. Restricted to freshness-enabled Destinations. - **All Events**: Sends events for all trigger conditions (enters, exits, and entity value changes for freshness Destinations; enters and exits only for non-freshness Destinations). Note that events are sent for the profile, unless the audience is a Linked Audience. In that case, events are sent for the target entity defined for that audience. Activations on Warehouse Destinations support only track-based activation types. **Audience Membership Changed** is identify-based, so requests using it for a Warehouse Destination are rejected. Use **Audience Entered** or **Audience Exited** instead. |
+| `activationName` | `string` | Yes | Activation name. For Warehouse Destinations, this is used as the table name. |
+| `displayName` | `string` | No | Optional human-readable label for the activation. Only supported for Warehouse Destinations. When omitted, the activationName is used as the label. |
+| `personalization` | `object` | No | The data points used to enrich the event. Defines which profile traits and/or entity properties are included in the event sent to the Destination. For Action Destinations, any traits or properties specified here must also be included in the destinationMapping to define which Destination fields should be populated. May be omitted to create an activation without personalization, in which case the created activation is returned with no profile properties and no entities. |
+| `destinationMapping` | `object` | No | Defines the specific action and data mapping for the Destination. Only applicable for Action Destinations. Action id: Specifies which action to perform on the Destination (for example: add contact, update list). Settings/Mapping: Defines how event data (including personalization traits) populates specific fields in the Destination. Use the List Supported Destinations from Audience endpoint to find available action ids and the specific Destination fields you can map. |
+
+<AccordionGroup>
+<Accordion title="personalization full type">
+
+```text
+{
+  profile?: {
+    properties?: string[],
+    mapping?: Record<string, string>
+  },
+  entities?: {
+    properties: string[],
+    relationshipSlug: string
+  }[],
+  syncEntityPropertyChanges?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="destinationMapping full type">
+
+```text
+{
+  actionId: string,
+  settings?: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Activation output for create. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  activation?: {
+    id?: string | null,
+    enabled?: boolean | null,
+    workspaceId?: string | null,
+    spaceId?: string | null,
+    audienceId?: string | null,
+    connectionId?: string | null,
+    activationType?: string | null,
+    activationName?: string | null,
+    displayName?: string | null | null,
+    personalization?: {
+      profile?: {
+        properties?: string[] | null,
+        mapping?: Record<string, string> | null
+      } | null,
+      entities?: {
+        properties?: string[] | null,
+        relationshipSlug?: string | null
+      }[] | null,
+      syncEntityPropertyChanges?: boolean | null
+    } | null,
+    destinationMapping?: {
+      actionId?: string | null,
+      settings?: {
+      } | null
+    } | null,
+    performResync?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`activations.delete`
+
+Remove Activation from Audience. Deletes an Activation. Alpha in Segment's API: it may change. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.segment.api.activations.delete({ spaceId: 'spa_9aQ1Lj62S4bomZKLF4DPqW', audienceId: 'example', id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `audienceId` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Output for removing an activation from audience. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`activations.get`
+
+Get Activation from Audience. Gets a single Activation by id. Alpha in Segment's API: it may change.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.activations.get({ spaceId: 'spa_9aQ1Lj62S4bomZKLF4DPqW', audienceId: 'example', id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `audienceId` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Output for getting an activation from space and audience. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  activation?: {
+    id?: string | null,
+    enabled?: boolean | null,
+    workspaceId?: string | null,
+    spaceId?: string | null,
+    audienceId?: string | null,
+    connectionId?: string | null,
+    activationType?: string | null,
+    activationName?: string | null,
+    displayName?: string | null | null,
+    personalization?: {
+      profile?: {
+        properties?: string[] | null,
+        mapping?: Record<string, string> | null
+      } | null,
+      entities?: {
+        properties?: string[] | null,
+        relationshipSlug?: string | null
+      }[] | null,
+      syncEntityPropertyChanges?: boolean | null
+    } | null,
+    destinationMapping?: {
+      actionId?: string | null,
+      settings?: {
+      } | null
+    } | null,
+    performResync?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`activations.list`
+
+List Activations from Audience. Lists all Activations. Alpha in Segment's API: it may change.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.activations.list({ spaceId: 'spa_9aQ1Lj62S4bomZKLF4DPqW', audienceId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `audienceId` | `string` | Yes | — |
+| `pagination` | `object` | No | Pagination parameters. Every resource that returns a list of items in its `Output` object may contain a `PaginationInput` in its `Input` object. Required, though some of its fields are optional. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string,
+  count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Output for listing activations from space and audience. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  activations?: {
+    id?: string | null,
+    enabled?: boolean | null,
+    workspaceId?: string | null,
+    spaceId?: string | null,
+    audienceId?: string | null,
+    connectionId?: string | null,
+    activationType?: string | null,
+    activationName?: string | null,
+    displayName?: string | null | null,
+    personalization?: {
+      profile?: {
+        properties?: string[] | null,
+        mapping?: Record<string, string> | null
+      } | null,
+      entities?: {
+        properties?: string[] | null,
+        relationshipSlug?: string | null
+      }[] | null,
+      syncEntityPropertyChanges?: boolean | null
+    } | null,
+    destinationMapping?: {
+      actionId?: string | null,
+      settings?: {
+      } | null
+    } | null,
+    performResync?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  pagination?: {
+    current?: string | null,
+    next?: string | null | null,
+    previous?: string | null | null,
+    totalEntries?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`activations.update`
+
+Update Activation for Audience. Updates an Activation. Alpha in Segment's API: it may change. With performResync true, Segment sends the whole audience to the destination again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.segment.api.activations.update({ spaceId: 'spa_9aQ1Lj62S4bomZKLF4DPqW', audienceId: 'example', id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `audienceId` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `enabled` | `boolean` | No | Determines whether an activation is enabled. |
+| `activationName` | `string` | No | Activation name. For Warehouse Destinations, this is used as the table name. Omit this field to leave the name unchanged. An empty string is ignored rather than applied. |
+| `displayName` | `string \| null` | No | Optional human-readable label for the activation. Only supported for Warehouse Destinations. Send null to clear. When omitted, the activationName is used as the label. |
+| `personalization` | `object` | No | The data points used to enrich the event. Defines which profile traits and/or entity properties are included in the event sent to the Destination. For Action Destinations, any traits or properties specified here must also be included in the destinationMapping to define which Destination fields should be populated. On update, profile and entities are evaluated separately. Omit either one to leave it unchanged. A value that is supplied replaces the stored value outright instead of being combined with it, so include every trait or property that should remain. Supplying an empty entities array removes all entities. |
+| `destinationMapping` | `object` | No | Defines the specific action and data mapping for the Destination. Only applicable for Action Destinations. Action id: Specifies which action to perform on the Destination (for example: add contact, update list). Settings/Mapping: Defines how event data (including personalization traits) populates specific fields in the Destination. Use the List Supported Destinations from Audience endpoint to find available action ids and the specific Destination fields you can map. On update, settings are applied one field at a time. A field that is not supplied keeps its stored value, and a field that is supplied has its value replaced outright. |
+| `performResync` | `boolean` | No | Determines whether to perform a full resync after the update. If true, the entire audience is resent to the Destination using the updated configuration. If false, the update applies only to future syncs. |
+
+<AccordionGroup>
+<Accordion title="personalization full type">
+
+```text
+{
+  profile?: {
+    properties?: string[],
+    mapping?: Record<string, string>
+  },
+  entities?: {
+    properties: string[],
+    relationshipSlug: string
+  }[],
+  syncEntityPropertyChanges?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="destinationMapping full type">
+
+```text
+{
+  actionId: string,
+  settings?: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Output for updating an activation for audience. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  activation?: {
+    id?: string | null,
+    enabled?: boolean | null,
+    workspaceId?: string | null,
+    spaceId?: string | null,
+    audienceId?: string | null,
+    connectionId?: string | null,
+    activationType?: string | null,
+    activationName?: string | null,
+    displayName?: string | null | null,
+    personalization?: {
+      profile?: {
+        properties?: string[] | null,
+        mapping?: Record<string, string> | null
+      } | null,
+      entities?: {
+        properties?: string[] | null,
+        relationshipSlug?: string | null
+      }[] | null,
+      syncEntityPropertyChanges?: boolean | null
+    } | null,
+    destinationMapping?: {
+      actionId?: string | null,
+      settings?: {
+      } | null
+    } | null,
+    performResync?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

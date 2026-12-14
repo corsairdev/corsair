@@ -1,0 +1,508 @@
+---
+title: "Hireflix webhooks"
+sidebarTitle: "Webhooks"
+description: "Hireflix incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Hireflix plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/hireflix/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `interview`
+  - `created` (`interview.created`)
+  - `deleted` (`interview.deleted`)
+  - `finished` (`interview.finished`)
+  - `resubmitted` (`interview.resubmitted`)
+  - `scoreUpdated` (`interview.scoreUpdated`)
+  - `statusChanged` (`interview.statusChanged`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Interview
+
+### Created
+
+`interview.created`
+
+Receive a verified Hireflix interview.create event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `interview.create` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  position?: {
+    id: string
+  } | null,
+  stage?: string | null,
+  completedAtISO?: string | null,
+  shortlistedAtISO?: string | null,
+  discardedAtISO?: string | null,
+  deletedAtISO?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: interview.create,
+  data: {
+    id: string,
+    position?: {
+      id: string
+    } | null,
+    stage?: string | null,
+    completedAtISO?: string | null,
+    shortlistedAtISO?: string | null,
+    discardedAtISO?: string | null,
+    deletedAtISO?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hireflix({
+    webhookHooks: {
+        interview: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`interview.deleted`
+
+Receive a verified Hireflix interview.delete event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `interview.delete` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  position?: {
+    id: string
+  } | null,
+  stage?: string | null,
+  completedAtISO?: string | null,
+  shortlistedAtISO?: string | null,
+  discardedAtISO?: string | null,
+  deletedAtISO?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: interview.delete,
+  data: {
+    id: string,
+    position?: {
+      id: string
+    } | null,
+    stage?: string | null,
+    completedAtISO?: string | null,
+    shortlistedAtISO?: string | null,
+    discardedAtISO?: string | null,
+    deletedAtISO?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hireflix({
+    webhookHooks: {
+        interview: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Finished
+
+`interview.finished`
+
+Receive a verified Hireflix interview.finish event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `interview.finish` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  position?: {
+    id: string
+  } | null,
+  stage?: string | null,
+  completedAtISO?: string | null,
+  shortlistedAtISO?: string | null,
+  discardedAtISO?: string | null,
+  deletedAtISO?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: interview.finish,
+  data: {
+    id: string,
+    position?: {
+      id: string
+    } | null,
+    stage?: string | null,
+    completedAtISO?: string | null,
+    shortlistedAtISO?: string | null,
+    discardedAtISO?: string | null,
+    deletedAtISO?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hireflix({
+    webhookHooks: {
+        interview: {
+            finished: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Resubmitted
+
+`interview.resubmitted`
+
+Receive a verified Hireflix interview.resubmitted event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `interview.resubmitted` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  position?: {
+    id: string
+  } | null,
+  stage?: string | null,
+  completedAtISO?: string | null,
+  shortlistedAtISO?: string | null,
+  discardedAtISO?: string | null,
+  deletedAtISO?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: interview.resubmitted,
+  data: {
+    id: string,
+    position?: {
+      id: string
+    } | null,
+    stage?: string | null,
+    completedAtISO?: string | null,
+    shortlistedAtISO?: string | null,
+    discardedAtISO?: string | null,
+    deletedAtISO?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hireflix({
+    webhookHooks: {
+        interview: {
+            resubmitted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Score Updated
+
+`interview.scoreUpdated`
+
+Receive a verified Hireflix interview.score-updated event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `interview.score-updated` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  position?: {
+    id: string
+  } | null,
+  stage?: string | null,
+  completedAtISO?: string | null,
+  shortlistedAtISO?: string | null,
+  discardedAtISO?: string | null,
+  deletedAtISO?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: interview.score-updated,
+  data: {
+    id: string,
+    position?: {
+      id: string
+    } | null,
+    stage?: string | null,
+    completedAtISO?: string | null,
+    shortlistedAtISO?: string | null,
+    discardedAtISO?: string | null,
+    deletedAtISO?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hireflix({
+    webhookHooks: {
+        interview: {
+            scoreUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Status Changed
+
+`interview.statusChanged`
+
+Receive a verified Hireflix interview.status-change event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `interview.status-change` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  position?: {
+    id: string
+  } | null,
+  stage?: string | null,
+  completedAtISO?: string | null,
+  shortlistedAtISO?: string | null,
+  discardedAtISO?: string | null,
+  deletedAtISO?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: interview.status-change,
+  data: {
+    id: string,
+    position?: {
+      id: string
+    } | null,
+    stage?: string | null,
+    completedAtISO?: string | null,
+    shortlistedAtISO?: string | null,
+    discardedAtISO?: string | null,
+    deletedAtISO?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hireflix({
+    webhookHooks: {
+        interview: {
+            statusChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

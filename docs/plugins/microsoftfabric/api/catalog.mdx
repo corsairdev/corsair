@@ -1,0 +1,100 @@
+---
+title: "Microsoft Fabric API: Catalog"
+sidebarTitle: "Catalog"
+description: "Microsoft Fabric API reference for Catalog: 1 `microsoftfabric.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## search
+
+`catalog.search`
+
+The Catalog Search API enables programmatic discovery of OneLake catalog entries across workspaces. It supports cross-workspace search over catalog metadata and returns results filtered to entries the calling principal is authorized to access. Search results include stable identifiers that are intended to be used with complementary Fabric APIs to retrieve additional details or perform supported actions (preview). A CatalogEntry is a discoverable metadata representation of a Microsoft Fabric entity. Catalog entries are intended for metadata discovery only and do not grant access to underlying data or item content.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.catalog.search({ search: 'sales', pageSize: 4, filter: 'Type eq \'Report\' or Type eq \'Lakehouse\' or Type eq \'Workspace\' or Type eq \'Table\'' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | The text query for the search. This field supports searching across the display name, workspace display name, and description of the CatalogEntry.<br /><br />The search field supports the following operators:<br /><br />* " " : Double quotes; match the enclosed words as an exact phrase.<br /><br />* \\* : Asterisk; wildcard matching zero or more characters.<br /><br />* ? : Question mark; wildcard matching a single character.<br /><br />* && : Double ampersands; require every search term.<br /><br />* Underscores are treated as part of a search term; no escaping is required.<br /><br />* Other special characters are ignored and treated as separators. |
+| `pageSize` | `number` | No | The page size that needs to be returned. Page size must be between 1 and 1000. Defaults to 50. |
+| `filter` | `string` | No | The filter for the search. Additional filter options may be added over time.<br /><br />The filter parameter supports the following properties:<br /><br />* **Type**: Matches the `type` property of a catalog entry, for example `Report`, `Lakehouse`, or `Workspace`. A single filter can specify at most 500 Type values, each up to 50 characters long.<br /><br />* **WorkspaceId**: The ID of the workspace that contains the catalog entry. A single filter can specify at most 12 WorkspaceId values, each of which must be a valid GUID.<br /><br />The filter parameter supports the following operators to refine results:<br /><br />* eq: Equals; matches the exact value.<br /><br />* ne: Not Equals; excludes the specified value.<br /><br />* and: Logical AND; matches only if all of the conditions are true.<br /><br />* or: Logical OR; matches if any of the conditions are true.<br /><br />* ( ): Parentheses; groups expressions to define logical hierarchy. |
+| `continuationToken` | `string` | No | The continuation token for the next page.<br /><br />A continuation token carries forward the `search`, `filter`, and `pageSize` of the original request, so it may be sent on its own. It must not be combined with `search` or `filter` in the same request; doing so returns an error. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  value?: (
+    {
+      displayName?: string | null,
+      catalogEntryType?: string & string | null,
+      description?: string | null,
+      id?: string | null,
+      type?: string | null,
+      hierarchy?: {
+        workspace?: {
+          displayName?: string | null,
+          id?: string | null
+        } | null
+      } | null
+    } | {
+      displayName?: string | null,
+      catalogEntryType?: string & string | null,
+      description?: string | null,
+      id?: string | null,
+      type?: string | null,
+      hierarchy?: {
+        workspace?: {
+          displayName?: string | null,
+          id?: string | null
+        } | null,
+        item?: {
+          id?: string | null,
+          type?: string | null
+        } | null,
+        object?: {
+          displayName?: string | null,
+          id?: string | null,
+          type?: string | null
+        } | null
+      } | null
+    } | {
+      displayName?: string | null,
+      catalogEntryType?: string & string | null,
+      description?: string | null,
+      id?: string | null,
+      type?: string | null
+    }
+  )[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

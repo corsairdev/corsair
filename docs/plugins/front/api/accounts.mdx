@@ -1,0 +1,386 @@
+---
+title: "Front API: Accounts"
+sidebarTitle: "Accounts"
+description: "Front API reference for Accounts: 6 `front.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Front API reference](/plugins/front/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`accounts.create`
+
+Create a new account. Required scope: `accounts:write`
+
+**Risk:** `write`
+
+```ts
+await corsair.front.api.accounts.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Name of the Account |
+| `description` | `string` | No | Account description |
+| `domains` | `string[]` | No | List of domains associated with the Account |
+| `external_id` | `string` | No | ID of the Account in an external system |
+| `custom_fields` | `object` | No | An object whose key is the `name` property defined for the custom field in the Front UI. The value of the key must use the same `type` specified for the custom field, as described in https://dev.frontapp.com/reference/custom-fields |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier of the account |
+| `name` | `string \| null` | No | Account name |
+| `logo_url` | `string \| null \| null` | No | URL of the Account's logo |
+| `description` | `string \| null \| null` | No | Account Description |
+| `domains` | `string[] \| null` | No | List of domains associated to the Account |
+| `external_id` | `string \| null \| null` | No | ID of the Account in an External system, such as your backoffice system or CRM |
+| `custom_fields` | `object \| null` | No | An object whose key is the `name` property defined for the custom field in the Front UI. The value of the key must use the same `type` specified for the custom field, as described in https://dev.frontapp.com/reference/custom-fields |
+| `created_at` | `number \| null` | No | Timestamp when the account was created |
+| `updated_at` | `number \| null` | No | Timestamp when the account was updated |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null,
+  related?: {
+    contacts?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`accounts.delete`
+
+Deletes an account Required scope: `accounts:delete`
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.front.api.accounts.delete({ account_id: 'acc_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | The Account ID. Alternatively, you can supply the account domain or external ID as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Front accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`accounts.get`
+
+Fetches an account Required scope: `accounts:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.accounts.get({ account_id: 'acc_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | The Account ID. Alternatively, you can supply the account domain or external ID as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier of the account |
+| `name` | `string \| null` | No | Account name |
+| `logo_url` | `string \| null \| null` | No | URL of the Account's logo |
+| `description` | `string \| null \| null` | No | Account Description |
+| `domains` | `string[] \| null` | No | List of domains associated to the Account |
+| `external_id` | `string \| null \| null` | No | ID of the Account in an External system, such as your backoffice system or CRM |
+| `custom_fields` | `object \| null` | No | An object whose key is the `name` property defined for the custom field in the Front UI. The value of the key must use the same `type` specified for the custom field, as described in https://dev.frontapp.com/reference/custom-fields |
+| `created_at` | `number \| null` | No | Timestamp when the account was created |
+| `updated_at` | `number \| null` | No | Timestamp when the account was updated |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null,
+  related?: {
+    contacts?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`accounts.list`
+
+List the accounts of the company. Required scope: `accounts:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.accounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Max number of results per [page](https://dev.frontapp.com/docs/pagination) |
+| `page_token` | `string` | No | Token to use to request the [next page](https://dev.frontapp.com/docs/pagination) |
+| `sort_by` | `string` | No | Field used to sort the accounts. Either `created_at` or `updated_at`. |
+| `sort_order` | `asc \| desc` | No | Order by which results should be sorted |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_pagination` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_pagination full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_results full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      contacts?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  logo_url?: string | null | null,
+  description?: string | null | null,
+  domains?: string[] | null,
+  external_id?: string | null | null,
+  custom_fields?: {
+  } | null,
+  created_at?: number | null,
+  updated_at?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomFields
+
+`accounts.listCustomFields`
+
+Lists the custom fields that can be attached to an Account. Required scope: `custom_fields:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.accounts.listCustomFields({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_results full type">
+
+```text
+{
+  _links?: {
+    self?: string | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  type?: string | null,
+  values?: {
+    value?: string | null,
+    label?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`accounts.update`
+
+Updates an account. Required scope: `accounts:write`
+
+**Risk:** `write`
+
+```ts
+await corsair.front.api.accounts.update({ account_id: 'acc_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | The Account ID. Alternatively, you can supply the account domain or external ID as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). |
+| `name` | `string` | No | Name of the Account |
+| `description` | `string` | No | Account description |
+| `domains` | `string[]` | No | List of domains associated with the Account |
+| `custom_fields` | `object` | No | An object whose key is the `name` property defined for the custom field in the Front UI. The value of the key must use the same `type` specified for the custom field, as described in https://dev.frontapp.com/reference/custom-fields |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier of the account |
+| `name` | `string \| null` | No | Account name |
+| `logo_url` | `string \| null \| null` | No | URL of the Account's logo |
+| `description` | `string \| null \| null` | No | Account Description |
+| `domains` | `string[] \| null` | No | List of domains associated to the Account |
+| `external_id` | `string \| null \| null` | No | ID of the Account in an External system, such as your backoffice system or CRM |
+| `custom_fields` | `object \| null` | No | An object whose key is the `name` property defined for the custom field in the Front UI. The value of the key must use the same `type` specified for the custom field, as described in https://dev.frontapp.com/reference/custom-fields |
+| `created_at` | `number \| null` | No | Timestamp when the account was created |
+| `updated_at` | `number \| null` | No | Timestamp when the account was updated |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null,
+  related?: {
+    contacts?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

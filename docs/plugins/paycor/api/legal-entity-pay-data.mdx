@@ -1,0 +1,71 @@
+---
+title: "Paycor API: Legal Entity Pay Data"
+sidebarTitle: "Legal Entity Pay Data"
+description: "Paycor API reference for Legal Entity Pay Data: 1 `paycor.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Paycor API reference](/plugins/paycor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`legalEntityPayData.list`
+
+This endpoint returns the dates that particular employees were actually paid. * You can retrieve all employees by not passing EmployeeId, or you can pass EmployeeId to filter. * The returned values (Check Date or Process Date) can be used as an input for GET Employee Pay Stubs. * Only dates from provided fromCheckDate and toCheckDate are used. * Requires exactly one filtering parameter to be passed in. Choose *one* of these three: * Check Date range: parameters fromCheckDate and toCheckDate * Process Date: the single date the payrun was processed. * PlannerID: You can retrieve your Planner ID by using the Legal Entity Payroll Processing Data endpoint. * Returns one object per pay date, even if there were multiple paychecks on that same date. * Does include Additional Payruns, which don't have to follow the schedule and can be used for bonuses. Data Access: View Paydata Information. Pass the response continuationToken to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.legalEntityPayData.list({ legalEntityId: 501123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | ID of the Legal Entity for which you want to get the Pay Data |
+| `employeeId` | `string \| null` | No | ID of an Employee, if you want to filter to paydata from a specific Employee |
+| `fromCheckDate` | `string \| null` | No | Filter Option 1: Date Range, From Check Date of Payrun |
+| `toCheckDate` | `string \| null` | No | Filter Option 1: Date Range, To Check Date of Payrun |
+| `processDate` | `string \| null` | No | Filter Option 2: Process Date of Payrun |
+| `plannerId` | `string \| null` | No | Filter Option 3: ID of the Planner for which you want to get the Pay Data. |
+| `continuationToken` | `string \| null` | No | Token to get the next set of Legal Entity Pay Data |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  hasMoreResults?: boolean | null,
+  continuationToken?: string | null | null,
+  additionalResultsUrl?: string | null | null,
+  records?: {
+    employeeId?: string | null,
+    checkDate?: string | null | null,
+    processDate?: string | null | null,
+    legalEntity?: {
+      id?: string | null | null,
+      url?: string | null | null
+    } | null | null,
+    employeePaystub?: {
+      id?: string | null | null,
+      url?: string | null | null
+    } | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

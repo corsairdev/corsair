@@ -1,0 +1,346 @@
+---
+title: "7shifts API: Roles"
+sidebarTitle: "Roles"
+description: "7shifts API reference for Roles: 5 `sevenshifts.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [7shifts API reference](/plugins/sevenshifts/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`roles.create`
+
+Create Role for the specified company. Minimum plan: Entrée.
+
+**Risk:** `write`
+
+```ts
+await corsair.sevenshifts.api.roles.create({
+	company_id: 1,
+	name: 'Line Cook',
+	color: '#4B8F8C',
+	location_id: 1,
+	department_id: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | The company id |
+| `name` | `string` | Yes | Role name |
+| `color` | `string` | Yes | A hex number representing the color |
+| `location_id` | `number` | Yes | Location ID |
+| `department_id` | `number` | Yes | Department ID. If this role is not assigned to a department, this value will be zero |
+| `sort` | `number` | No | The order in which the roles will be listed in the web app |
+| `job_code` | `string` | No | Job code |
+| `stations` | `object[]` | No | Stations this role contains |
+| `is_tipped_role` | `boolean` | No | When true, role is tipped. Otherwise the role is non tipped |
+
+<AccordionGroup>
+<Accordion title="stations full type">
+
+```text
+{
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  company_id?: number | null,
+  location_id?: number | null,
+  department_id?: number | null,
+  color?: string | null | null,
+  num_stations?: number | null,
+  name?: string | null,
+  job_code?: string | null | null,
+  sort?: number | null | null,
+  stations?: {
+    id?: number | null,
+    station_number?: number | null,
+    name?: string | null
+  }[] | null,
+  created?: string | null | null,
+  modified?: string | null | null,
+  is_tipped_role?: boolean | null,
+  color_code?: string | null | null,
+  color_dark?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`roles.delete`
+
+Delete Role for the specified company. Minimum plan: Entrée.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sevenshifts.api.roles.delete({ company_id: 1, role_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `role_id` | `number` | Yes | Role ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sevenshifts accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`roles.get`
+
+Retrieve Role for the specified company. Minimum plan: Entrée.
+
+**Risk:** `read`
+
+```ts
+await corsair.sevenshifts.api.roles.get({ company_id: 1, role_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `role_id` | `number` | Yes | Role ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  company_id?: number | null,
+  location_id?: number | null,
+  department_id?: number | null,
+  color?: string | null | null,
+  num_stations?: number | null,
+  name?: string | null,
+  job_code?: string | null | null,
+  sort?: number | null | null,
+  stations?: {
+    id?: number | null,
+    station_number?: number | null,
+    name?: string | null
+  }[] | null,
+  created?: string | null | null,
+  modified?: string | null | null,
+  is_tipped_role?: boolean | null,
+  color_code?: string | null | null,
+  color_dark?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`roles.list`
+
+List Roles for the specified company. Minimum plan: Entrée.
+
+**Risk:** `read`
+
+```ts
+await corsair.sevenshifts.api.roles.list({ company_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `location_id` | `number` | No | Location ID - if provided all roles from this location will be included in the response |
+| `department_id` | `number` | No | Department ID - if provided all roles from this Department will be included in the response |
+| `ids` | `number[]` | No | Role IDs |
+| `modified_since` | `string` | No | Return roles that have been modified since the specified date. Format YYYY-MM-DD |
+| `cursor` | `string` | No | Cursor for the next or previous page of results. |
+| `limit` | `number` | No | The number of results desired per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  company_id?: number | null,
+  location_id?: number | null,
+  department_id?: number | null,
+  color?: string | null | null,
+  num_stations?: number | null,
+  name?: string | null,
+  job_code?: string | null | null,
+  sort?: number | null | null,
+  stations?: {
+    id?: number | null,
+    station_number?: number | null,
+    name?: string | null
+  }[] | null,
+  created?: string | null | null,
+  modified?: string | null | null,
+  is_tipped_role?: boolean | null,
+  color_code?: string | null | null,
+  color_dark?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cursor?: {
+    current?: string | null | null,
+    prev?: string | null | null,
+    next?: string | null | null,
+    count?: number | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`roles.update`
+
+Update Role for the specified company. Minimum plan: Entrée.
+
+**Risk:** `write`
+
+```ts
+await corsair.sevenshifts.api.roles.update({ company_id: 1, role_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `role_id` | `number` | Yes | Role ID |
+| `department_id` | `number` | No | Department ID. If this role is not assigned to a department, this value will be zero |
+| `sort` | `number` | No | The order in which the roles will be listed in the web app |
+| `color` | `string` | No | A hex number representing the color |
+| `name` | `string` | No | Role name |
+| `job_code` | `string` | No | Job code |
+| `stations` | `object[]` | No | Stations this role contains |
+| `is_tipped_role` | `boolean` | No | When zero, role is a non tipped role, when one, role is tipped role |
+
+<AccordionGroup>
+<Accordion title="stations full type">
+
+```text
+{
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  company_id?: number | null,
+  location_id?: number | null,
+  department_id?: number | null,
+  color?: string | null | null,
+  num_stations?: number | null,
+  name?: string | null,
+  job_code?: string | null | null,
+  sort?: number | null | null,
+  stations?: {
+    id?: number | null,
+    station_number?: number | null,
+    name?: string | null
+  }[] | null,
+  created?: string | null | null,
+  modified?: string | null | null,
+  is_tipped_role?: boolean | null,
+  color_code?: string | null | null,
+  color_dark?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

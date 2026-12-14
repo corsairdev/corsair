@@ -1,0 +1,252 @@
+---
+title: "Factorial API: Syncable Sync Runs"
+sidebarTitle: "Syncable Sync Runs"
+description: "Factorial API reference for Syncable Sync Runs: 4 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkUpsert
+
+`syncableSyncRuns.bulkUpsert`
+
+Bulk upserts a Syncable sync run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.syncableSyncRuns.bulkUpsert({
+	sync_run_id: '1',
+	items: [{ external_identifier: 'REG', syncable_type: 'compensations/compensation', status: 'running' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sync_run_id` | `string` | Yes | Identifier of the sync run the reported items belong to |
+| `items` | `object[]` | Yes | Outcome of each item the external system discovered/processed for this run. Rows are matched by (sync_run_id, external_identifier, syncable_type). |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  external_identifier: string,
+  syncable_type: compensations/compensation | expenses/expense | employee_updates/contract_change | employee_updates/leave | employee_updates/new_hire | employee_updates/personal_change_id | employee_updates/personal_change_name | employee_updates/personal_change_irpf | employee_updates/personal_change_bank | employee_updates/personal_change_gender | employee_updates/personal_change_health_insurance | employee_updates/personal_change_address | employee_updates/personal_change_residence | employee_updates/personal_change_workplace | employee_updates/personal_change_nationality | employee_updates/personal_change_email | employee_updates/personal_change_phone_number | employee_updates/personal_change_permits_and_certificates | employee_updates/personal_change_taxes_and_deductions | employee_updates/personal_change_work_activity | employee_updates/personal_change_birth_name | employee_updates/personal_change_academic_title | employee_updates/personal_change_country_of_birth | employee_updates/personal_change_place_of_birth | employee_updates/termination | employee_updates/worked_time | finance/vendor,
+  status: running | success | failed | invalid,
+  syncable_id?: string,
+  error_messages?: {
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  status?: string | null,
+  error_messages?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  sync_run_id?: string | null,
+  syncable_state_id?: string | null,
+  company_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`syncableSyncRuns.get`
+
+Reads a single Syncable sync run.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.syncableSyncRuns.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Filter syncable sync runs by their identifiers |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  status?: string | null,
+  error_messages?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  sync_run_id?: string | null,
+  syncable_state_id?: string | null,
+  company_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`syncableSyncRuns.list`
+
+Reads all Syncable sync runs. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.syncableSyncRuns.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Filter syncable sync runs by their identifiers |
+| `sync_run_ids` | `string[]` | No | Filter syncable sync runs by the sync runs they belong to |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    status?: string | null,
+    error_messages?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
+    sync_run_id?: string | null,
+    syncable_state_id?: string | null,
+    company_id?: string | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`syncableSyncRuns.update`
+
+Updates a Syncable sync run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.syncableSyncRuns.update({
+	id: '1',
+	status: 'failed',
+	error_messages: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Identifier of the syncable sync run |
+| `status` | `success \| failed \| invalid` | Yes | Status of the syncable sync run |
+| `error_messages` | `object` | No | Error or validation messages of the syncable sync run |
+
+<AccordionGroup>
+<Accordion title="error_messages full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  status?: string | null,
+  error_messages?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  sync_run_id?: string | null,
+  syncable_state_id?: string | null,
+  company_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

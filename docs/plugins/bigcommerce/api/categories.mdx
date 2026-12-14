@@ -1,0 +1,864 @@
+---
+title: "BigCommerce API: Categories"
+sidebarTitle: "Categories"
+description: "BigCommerce API reference for Categories: 13 `bigcommerce.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BigCommerce API reference](/plugins/bigcommerce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createImage
+
+`categories.createImage`
+
+Create Category Image. BigCommerce POST /v3/catalog/categories/&#123;category_id&#125;/image.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.categories.createImage({ category_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category_id` | `number` | Yes | The ID of the `Category` to which the resource belongs. |
+| `image_file` | `string \| object \| custom` | No | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="image_file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  image_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMetafield
+
+`categories.createMetafield`
+
+Create Category Metafield. BigCommerce POST /v3/catalog/categories/&#123;category_id&#125;/metafields.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.categories.createMetafield({
+	category_id: 1,
+	key: 'material',
+	value: 'organic cotton',
+	namespace: 'catalog_specs',
+	permission_set: 'app_only',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category_id` | `number` | Yes | The ID of the `Category` to which the resource belongs. |
+| `key` | `string` | Yes | The name of the field, for example: `location_id`, `color`. Required for POST. |
+| `value` | `string` | Yes | The value of the field, for example: `1`, `blue`. Required for POST. |
+| `namespace` | `string` | Yes | Namespace for the metafield, for organizational purposes. This is set by the developer. Required for POST. |
+| `permission_set` | `app_only \| read \| write \| read_and_sf_access \| write_and_sf_access` | Yes | Determines the visibility and writeability of the field by other API consumers. \|Value\|Description \|-\|-\| \|`app_only`\|Private to the app that owns the field\| \|`read`\|Visible to other API consumers\| \|`write`\|Open for reading and writing by other API consumers\| \|`read_and_sf_access`\|Visible to other API consumers, including on storefront\| \|`write_and_sf_access`\|Open for reading and writing by other API consumers, including on storefront\| |
+| `description` | `string` | No | Description for the metafields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  key?: string | null,
+  value?: string | null,
+  namespace?: string | null,
+  permission_set?: string | null,
+  description?: string | null,
+  resource_type?: string | null,
+  resource_id?: number | null,
+  date_created?: string | null,
+  date_modified?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMetafields
+
+`categories.createMetafields`
+
+Create Multiple Metafields. BigCommerce POST /v3/catalog/categories/metafields.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.categories.createMetafields({
+	body: [{
+		permission_set: 'app_only',
+		namespace: 'catalog_specs',
+		key: 'material',
+		value: 'organic cotton',
+		resource_id: 1,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  permission_set: app_only | read | write | read_and_sf_access | write_and_sf_access,
+  namespace: string,
+  key: string,
+  value: string,
+  description?: string,
+  resource_id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `errors` | `any[] \| null` | No | Empty for 200 responses. |
+| `meta` | `object \| null` | No | Data about the response, including pagination and collection totals. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  permission_set?: string | null,
+  namespace?: string | null,
+  key?: string | null,
+  value?: string | null,
+  description?: string | null,
+  resource_type?: string | null,
+  resource_id?: number | null,
+  id?: number | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  owner_client_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | null,
+    count?: number | null,
+    per_page?: number | null,
+    current_page?: number | null,
+    total_pages?: number | null,
+    links?: {
+      previous?: string | null,
+      current?: string | null,
+      next?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteImage
+
+`categories.deleteImage`
+
+Delete Category Image. BigCommerce DELETE /v3/catalog/categories/&#123;category_id&#125;/image.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.categories.deleteImage({ category_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category_id` | `number` | Yes | The ID of the `Category` to which the resource belongs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BigCommerce accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteManyMetafields
+
+`categories.deleteManyMetafields`
+
+Delete Multiple Metafields. BigCommerce DELETE /v3/catalog/categories/metafields.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.categories.deleteManyMetafields({
+	body: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `number[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `number[] \| null` | No | — |
+| `errors` | `any[] \| null` | No | Empty for 200 responses. |
+| `meta` | `object \| null` | No | Additional data about the response. |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | null,
+  success?: number | null,
+  failed?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMetafield
+
+`categories.deleteMetafield`
+
+Delete Category Metafield. BigCommerce DELETE /v3/catalog/categories/&#123;category_id&#125;/metafields/&#123;metafield_id&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.categories.deleteMetafield({ category_id: 1, metafield_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category_id` | `number` | Yes | The ID of the `Category` to which the resource belongs. |
+| `metafield_id` | `number` | Yes | The ID of the `Metafield`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BigCommerce accepted the call; it answered with no body. |
+
+
+
+---
+
+## getMetafield
+
+`categories.getMetafield`
+
+Get Category Metafield. BigCommerce GET /v3/catalog/categories/&#123;category_id&#125;/metafields/&#123;metafield_id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.categories.getMetafield({ category_id: 1, metafield_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category_id` | `number` | Yes | The ID of the `Category` to which the resource belongs. |
+| `metafield_id` | `number` | Yes | The ID of the `Metafield`. |
+| `include_fields` | `string[]` | No | Fields to include, in a comma-separated list. The ID and the specified fields will be returned. |
+| `exclude_fields` | `string[]` | No | Fields to exclude, in a comma-separated list. The specified fields will be excluded from a response. The ID cannot be excluded. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  key?: string | null,
+  value?: string | null,
+  namespace?: string | null,
+  permission_set?: string | null,
+  description?: string | null,
+  resource_type?: string | null,
+  resource_id?: number | null,
+  date_created?: string | null,
+  date_modified?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAllMetafields
+
+`categories.listAllMetafields`
+
+List Multiple Category Metafields. BigCommerce GET /v3/catalog/categories/metafields.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.categories.listAllMetafields({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id:in` | `string` | No | A comma-separated list of entity ID values that filter results to metafields that belong to one of the matching entities. |
+| `page` | `number` | No | Specifies the page number in a limited (paginated) list of results. |
+| `limit` | `number` | No | Controls the number of items per page in a limited (paginated) list of results. |
+| `key` | `string` | No | Filter based on a metafieldʼs key. |
+| `key:in` | `string[]` | No | Filter based on comma-separated metafieldʼs keys. Could be used with vanilla `key` query parameter. |
+| `namespace` | `string` | No | Filter based on a metafieldʼs namespaces. |
+| `namespace:in` | `string[]` | No | Filter based on comma-separated metafieldʼs namespaces. Could be used with vanilla `namespace` query parameter. |
+| `direction` | `asc \| desc` | No | Sort direction. Acceptable values are: `asc`, `desc`. |
+| `include_fields` | `(resource_id \| key \| value \| namespace \| permission_set \| resource_type \| description \| owner_client_id \| date_created \| date_modified)[]` | No | Fields to include, in a comma-separated list. The ID and the specified fields will be returned. |
+| `date_modified:min` | `string` | No | 'Query parameter that lets you filter by the minimum date modified created, for example, `2024-05-14T09:34:00` or `2024-05-14`. Returns metafields modified after this date.' |
+| `date_modified:max` | `string` | No | 'Query parameter that lets you filter by the maximum date modified created, for example, `2024-05-14T09:34:00` or `2024-05-14`. Returns metafields modified before this date.' |
+| `date_created:min` | `string` | No | 'Query parameter that lets you filter by the minimum date created, for example, `2024-05-14T09:34:00` or `2024-05-14`. Returns metafields created after this date.' |
+| `date_created:max` | `string` | No | 'Query parameter that lets you filter by the maximum date created, for example, `2024-05-14T09:34:00` or `2024-05-14`. Returns metafields created before this date.' |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Data about the response, including pagination and collection totals. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  permission_set?: string | null,
+  namespace?: string | null,
+  key?: string | null,
+  value?: string | null,
+  description?: string | null,
+  resource_type?: string | null,
+  resource_id?: number | null,
+  id?: number | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  owner_client_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | null,
+    count?: number | null,
+    per_page?: number | null,
+    current_page?: number | null,
+    total_pages?: number | null,
+    links?: {
+      previous?: string | null,
+      current?: string | null,
+      next?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMetafields
+
+`categories.listMetafields`
+
+List Category Metafields. BigCommerce GET /v3/catalog/categories/&#123;category_id&#125;/metafields.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.categories.listMetafields({ category_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category_id` | `number` | Yes | The ID of the `Category` to which the resource belongs. |
+| `id` | `number` | No | Filter items by metafield ID. |
+| `id:in` | `number[]` | No | Explicitly include objects by passing a comma-separated list of IDs. |
+| `id:not_in` | `number[]` | No | Exclude objects by passing a comma-separated list of IDs. |
+| `id:min` | `number` | No | Filter results to those whose ID is greater than or equal to this value. |
+| `id:max` | `number` | No | Filter results to those whose ID is less than or equal to this value. |
+| `id:greater` | `number` | No | Filter results to those whose ID is greater than this value. |
+| `id:less` | `number` | No | Filter results to those whose ID is less than this value. |
+| `key` | `string` | No | Filter based on a metafieldʼs key. |
+| `namespace` | `string` | No | Filter based on a metafieldʼs namespaces. |
+| `page` | `number` | No | Specifies the page number in a limited (paginated) list of results. |
+| `limit` | `number` | No | Controls the number of items per page in a limited (paginated) list of results. |
+| `include_fields` | `string[]` | No | Fields to include, in a comma-separated list. The ID and the specified fields will be returned. |
+| `exclude_fields` | `string[]` | No | Fields to exclude, in a comma-separated list. The specified fields will be excluded from a response. The ID cannot be excluded. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Data about the response, including pagination and collection totals. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  key?: string | null,
+  value?: string | null,
+  namespace?: string | null,
+  permission_set?: string | null,
+  description?: string | null,
+  resource_type?: string | null,
+  resource_id?: number | null,
+  date_created?: string | null,
+  date_modified?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | null,
+    count?: number | null,
+    per_page?: number | null,
+    current_page?: number | null,
+    total_pages?: number | null,
+    links?: {
+      previous?: string | null,
+      current?: string | null,
+      next?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSortOrders
+
+`categories.listSortOrders`
+
+Get Product Sort Order. BigCommerce GET /v3/catalog/categories/&#123;category_id&#125;/products/sort-order.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.categories.listSortOrders({ category_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category_id` | `number` | Yes | The ID of the `Category` to which the resource belongs. |
+| `page` | `number` | No | Specifies the page number in a limited (paginated) list of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Data about the response, including pagination and collection totals. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  product_id?: number | null,
+  sort_order?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | null,
+    count?: number | null,
+    per_page?: number | null,
+    current_page?: number | null,
+    total_pages?: number | null,
+    links?: {
+      previous?: string | null,
+      current?: string | null,
+      next?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMetafield
+
+`categories.updateMetafield`
+
+Update Category Metafield. BigCommerce PUT /v3/catalog/categories/&#123;category_id&#125;/metafields/&#123;metafield_id&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.categories.updateMetafield({
+	category_id: 1,
+	metafield_id: 1,
+	key: 'material',
+	value: 'organic cotton',
+	namespace: 'catalog_specs',
+	permission_set: 'app_only',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category_id` | `number` | Yes | The ID of the `Category` to which the resource belongs. |
+| `metafield_id` | `number` | Yes | The ID of the `Metafield`. |
+| `key` | `string` | Yes | The name of the field, for example: `location_id`, `color`. Required for POST. |
+| `value` | `string` | Yes | The value of the field, for example: `1`, `blue`. Required for POST. |
+| `namespace` | `string` | Yes | Namespace for the metafield, for organizational purposes. This is set by the developer. Required for POST. |
+| `permission_set` | `app_only \| read \| write \| read_and_sf_access \| write_and_sf_access` | Yes | Determines the visibility and writeability of the field by other API consumers. \|Value\|Description \|-\|-\| \|`app_only`\|Private to the app that owns the field\| \|`read`\|Visible to other API consumers\| \|`write`\|Open for reading and writing by other API consumers\| \|`read_and_sf_access`\|Visible to other API consumers, including on storefront\| \|`write_and_sf_access`\|Open for reading and writing by other API consumers, including on storefront\| |
+| `description` | `string` | No | Description for the metafields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  key?: string | null,
+  value?: string | null,
+  namespace?: string | null,
+  permission_set?: string | null,
+  description?: string | null,
+  resource_type?: string | null,
+  resource_id?: number | null,
+  date_created?: string | null,
+  date_modified?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMetafields
+
+`categories.updateMetafields`
+
+Update Multiple Metafields. BigCommerce PUT /v3/catalog/categories/metafields.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.categories.updateMetafields({
+	body: [{ id: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  permission_set?: app_only | read | write | read_and_sf_access | write_and_sf_access,
+  namespace?: string,
+  key?: string,
+  value?: string,
+  description?: string,
+  id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `errors` | `any[] \| null` | No | Empty for 200 responses. |
+| `meta` | `object \| null` | No | Data about the response, including pagination and collection totals. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  permission_set?: string | null,
+  namespace?: string | null,
+  key?: string | null,
+  value?: string | null,
+  description?: string | null,
+  resource_type?: string | null,
+  resource_id?: number | null,
+  id?: number | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  owner_client_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | null,
+    count?: number | null,
+    per_page?: number | null,
+    current_page?: number | null,
+    total_pages?: number | null,
+    links?: {
+      previous?: string | null,
+      current?: string | null,
+      next?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSortOrders
+
+`categories.updateSortOrders`
+
+Update Product Sort Order. BigCommerce PUT /v3/catalog/categories/&#123;category_id&#125;/products/sort-order.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.categories.updateSortOrders({
+	category_id: 1,
+	body: [{ product_id: 1, sort_order: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category_id` | `number` | Yes | The ID of the `Category` to which the resource belongs. |
+| `page` | `number` | No | Specifies the page number in a limited (paginated) list of results. |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  product_id: number,
+  sort_order: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  product_id?: number | null,
+  sort_order?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,174 @@
+---
+title: "HubRise API: Loyalty Operations"
+sidebarTitle: "Loyalty Operations"
+description: "HubRise API reference for Loyalty Operations: 3 `hubrise.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HubRise API reference](/plugins/hubrise/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`loyaltyOperations.create`
+
+Record a positive or negative loyalty points adjustment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hubrise.api.loyaltyOperations.create({
+	customer_list_id: 'list123',
+	loyalty_card_id: 'abc123',
+	body: { delta: '4.2', reason: 'Test points' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_list_id` | `string` | Yes | — |
+| `loyalty_card_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  order_id?: string,
+  reason?: string,
+  delta: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string,
+  customer_id?: string,
+  delta?: string,
+  new_balance?: string
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`loyaltyOperations.get`
+
+Read a loyalty balance operation.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubrise.api.loyaltyOperations.get({ customer_list_id: 'list123', loyalty_card_id: 'abc123', operation_id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_list_id` | `string` | Yes | — |
+| `loyalty_card_id` | `string` | Yes | — |
+| `operation_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string,
+  customer_id?: string,
+  delta?: string,
+  new_balance?: string
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`loyaltyOperations.list`
+
+List a loyalty card’s balance operations.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubrise.api.loyaltyOperations.list({ customer_list_id: 'list123', loyalty_card_id: 'abc123', count: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_list_id` | `string` | Yes | — |
+| `loyalty_card_id` | `string` | Yes | — |
+| `count` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items: {
+    id?: string,
+    customer_id?: string,
+    delta?: string,
+    new_balance?: string
+  }[],
+  nextCursor?: string
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

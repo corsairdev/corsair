@@ -1,0 +1,1198 @@
+---
+title: "n8n API: Agents"
+sidebarTitle: "Agents"
+description: "n8n API reference for Agents: 14 `n8n.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [n8n API reference](/plugins/n8n/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`agents.archive`
+
+Archive an agent. Soft-deletes an agent by archiving it. Idempotent: archiving an already archived agent returns 200 with the current agent. Requires the agent:delete API key scope. Added in n8n 2.50; older instances answer 404.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.agents.archive({ agentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | The ID of the agent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `availableInMCP` | `boolean \| null` | No | — |
+| `isArchived` | `boolean \| null` | No | — |
+| `versionId` | `string \| null \| null` | No | — |
+| `activeVersionId` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `config` | `object \| null` | No | — |
+| `configHash` | `string \| null \| null` | No | — |
+| `tools` | `object \| null` | No | — |
+| `activeVersion` | `object \| null` | No | — |
+| `parentFolder` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+Record<string, {
+  code?: string | null,
+  descriptor?: {
+    name?: string | null
+  } | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="activeVersion full type">
+
+```text
+{
+  versionId?: string | null,
+  integrations?: {
+    type?: string | null,
+    credentialId?: string | null,
+    settings?: {
+    } | null,
+    approval?: {
+    } | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="parentFolder full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  parentFolderId?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`agents.create`
+
+Create an agent. Create an agent in your personal project or a team project you have access to. Requires the agent:create API key scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.agents.create({ name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Safe retry key for this POST. Use 1 to 128 visible ASCII characters. The same key and the same request return the first successful response. A different request with this key returns 422. A retry while the first request is in progress returns 409. |
+| `name` | `string` | Yes | — |
+| `projectId` | `string` | No | — |
+| `config` | `object` | No | Agent configuration. Set name, model, and instructions. An empty model creates an unconfigured draft. |
+| `tools` | `object` | No | — |
+| `availableInMCP` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+Record<string, {
+  code: string,
+  descriptor: {
+    name: string
+  }
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `availableInMCP` | `boolean \| null` | No | — |
+| `isArchived` | `boolean \| null` | No | — |
+| `versionId` | `string \| null \| null` | No | — |
+| `activeVersionId` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `config` | `object \| null` | No | — |
+| `configHash` | `string \| null \| null` | No | — |
+| `tools` | `object \| null` | No | — |
+| `activeVersion` | `object \| null` | No | — |
+| `parentFolder` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+Record<string, {
+  code?: string | null,
+  descriptor?: {
+    name?: string | null
+  } | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="activeVersion full type">
+
+```text
+{
+  versionId?: string | null,
+  integrations?: {
+    type?: string | null,
+    credentialId?: string | null,
+    settings?: {
+    } | null,
+    approval?: {
+    } | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="parentFolder full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  parentFolderId?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`agents.delete`
+
+Delete an agent. Delete an agent and its associated resources. The agent is deleted right away: it does not need to be archived first, and a published agent with live channels is deleted too. This matches the workflow delete endpoint. Requires the agent:delete API key scope. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.n8n.api.agents.delete({ agentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | The ID of the agent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `availableInMCP` | `boolean \| null` | No | — |
+| `versionId` | `string \| null \| null` | No | — |
+| `activeVersionId` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## executions.list
+
+`agents.executions.list`
+
+List agent executions. List the runs of one agent that you can see, newest first. Project sessions are visible to every project member, private sessions only to their owner. The response is one cursor page: read the next page with the cursor query parameter. Added in n8n 2.50; older instances answer 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.agents.executions.list({ agentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Paginate by setting the cursor parameter to the nextCursor attribute returned by the previous request's response. Default value fetches the first "page" of the collection. See pagination for more detail. |
+| `limit` | `number` | No | The maximum number of items to return. |
+| `agentId` | `string` | Yes | The ID of the agent. |
+| `sessionId` | `string` | No | — |
+| `status` | `running \| success \| error \| cancelled \| interrupted \| awaiting` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  executionId?: string | null,
+  sessionId?: string | null,
+  status?: string | null,
+  source?: string | null | null,
+  createdAt?: string | null,
+  startedAt?: string | null | null,
+  stoppedAt?: string | null | null,
+  usage?: {
+    promptTokens?: number | null | null,
+    completionTokens?: number | null | null,
+    totalTokens?: number | null | null,
+    cost?: number | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## executions.stop
+
+`agents.executions.stop`
+
+Stop an agent run. Stop a run of this agent. A finished run returns its status. An unknown execution returns 404. Requires the agent:execute API key scope. Added in n8n 2.50; older instances answer 404.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.n8n.api.agents.executions.stop({ agentId: 'agt_6TfR2kLm', executionId: 'aexec_9QwE3rTy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Safe retry key for this POST. Use 1 to 128 visible ASCII characters. The same key and the same request return the first successful response. A different request with this key returns 422. A retry while the first request is in progress returns 409. |
+| `agentId` | `string` | Yes | The ID of the agent. |
+| `executionId` | `string` | Yes | The ID of the agent execution. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `executionId` | `string \| null` | No | — |
+| `status` | `string \| string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`agents.get`
+
+Retrieve an agent. Retrieve one agent by ID. The response carries the agent configuration that the update endpoint writes back. Requires the agent:read API key scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.agents.get({ agentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | The ID of the agent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `availableInMCP` | `boolean \| null` | No | — |
+| `isArchived` | `boolean \| null` | No | — |
+| `versionId` | `string \| null \| null` | No | — |
+| `activeVersionId` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `config` | `object \| null` | No | — |
+| `configHash` | `string \| null \| null` | No | — |
+| `tools` | `object \| null` | No | — |
+| `activeVersion` | `object \| null` | No | — |
+| `parentFolder` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+Record<string, {
+  code?: string | null,
+  descriptor?: {
+    name?: string | null
+  } | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="activeVersion full type">
+
+```text
+{
+  versionId?: string | null,
+  integrations?: {
+    type?: string | null,
+    credentialId?: string | null,
+    settings?: {
+    } | null,
+    approval?: {
+    } | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="parentFolder full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  parentFolderId?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`agents.list`
+
+List agents. List the agents in the projects where you hold the agent:list permission. The response is one cursor page: read the next page with the cursor query parameter. Narrow the list to one project with projectId. Requires the agent:list API key scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.agents.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Paginate by setting the cursor parameter to the nextCursor attribute returned by the previous request's response. Default value fetches the first "page" of the collection. See pagination for more detail. |
+| `limit` | `number` | No | The maximum number of items to return. |
+| `projectId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  projectId?: string | null,
+  availableInMCP?: boolean | null,
+  isArchived?: boolean | null,
+  versionId?: string | null | null,
+  activeVersionId?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publish
+
+`agents.publish`
+
+Publish an agent. Publish an agent. Omit versionId to publish the current draft. Send versionId to publish a saved version. Requires the agent:publish API key scope. Added in n8n 2.50; older instances answer 404.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.n8n.api.agents.publish({ agentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | The ID of the agent. |
+| `versionId` | `string` | No | The saved version to publish. Omit this field to publish the current draft. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `availableInMCP` | `boolean \| null` | No | — |
+| `isArchived` | `boolean \| null` | No | — |
+| `versionId` | `string \| null \| null` | No | — |
+| `activeVersionId` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `config` | `object \| null` | No | — |
+| `configHash` | `string \| null \| null` | No | — |
+| `tools` | `object \| null` | No | — |
+| `activeVersion` | `object \| null` | No | — |
+| `parentFolder` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+Record<string, {
+  code?: string | null,
+  descriptor?: {
+    name?: string | null
+  } | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="activeVersion full type">
+
+```text
+{
+  versionId?: string | null,
+  integrations?: {
+    type?: string | null,
+    credentialId?: string | null,
+    settings?: {
+    } | null,
+    approval?: {
+    } | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="parentFolder full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  parentFolderId?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## run
+
+`agents.run`
+
+Run an agent. Run the latest published version of an agent and wait for the final response. Omit sessionId to start a session. Send the same sessionId to continue that session. The Public API rejects an agent that has no published version, and an agent whose published version uses a tool that needs approval. Runs the agent: its model calls spend the connected model account's tokens. Added in n8n 2.50; older instances answer 404.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.n8n.api.agents.run({ agentId: 'example', message: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Safe retry key for this POST. Use 1 to 128 visible ASCII characters. The same key and the same request return the first successful response. A different request with this key returns 422. A retry while the first request is in progress returns 409. |
+| `agentId` | `string` | Yes | The ID of the agent. |
+| `message` | `string` | Yes | The message to send to the agent. |
+| `sessionId` | `string` | No | The session to continue. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `string \| null` | No | The final text of the run. |
+| `sessionId` | `string \| null` | No | The session this run belongs to. |
+| `executionId` | `string \| null` | No | The execution id of this run. |
+| `status` | `string \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+| `error` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="usage full type">
+
+```text
+{
+  promptTokens?: number | null | null,
+  completionTokens?: number | null | null,
+  totalTokens?: number | null | null,
+  cost?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unarchive
+
+`agents.unarchive`
+
+Unarchive an agent. Restores an archived agent. Requires the agent:delete API key scope. Added in n8n 2.50; older instances answer 404.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.agents.unarchive({ agentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | The ID of the agent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `availableInMCP` | `boolean \| null` | No | — |
+| `isArchived` | `boolean \| null` | No | — |
+| `versionId` | `string \| null \| null` | No | — |
+| `activeVersionId` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `config` | `object \| null` | No | — |
+| `configHash` | `string \| null \| null` | No | — |
+| `tools` | `object \| null` | No | — |
+| `activeVersion` | `object \| null` | No | — |
+| `parentFolder` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+Record<string, {
+  code?: string | null,
+  descriptor?: {
+    name?: string | null
+  } | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="activeVersion full type">
+
+```text
+{
+  versionId?: string | null,
+  integrations?: {
+    type?: string | null,
+    credentialId?: string | null,
+    settings?: {
+    } | null,
+    approval?: {
+    } | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="parentFolder full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  parentFolderId?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unpublish
+
+`agents.unpublish`
+
+Unpublish an agent. Unpublish an agent. This stops the published version and disconnects its live channels. Requires the agent:unpublish API key scope. Added in n8n 2.50; older instances answer 404.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.agents.unpublish({ agentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | The ID of the agent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `availableInMCP` | `boolean \| null` | No | — |
+| `isArchived` | `boolean \| null` | No | — |
+| `versionId` | `string \| null \| null` | No | — |
+| `activeVersionId` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `config` | `object \| null` | No | — |
+| `configHash` | `string \| null \| null` | No | — |
+| `tools` | `object \| null` | No | — |
+| `activeVersion` | `object \| null` | No | — |
+| `parentFolder` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+Record<string, {
+  code?: string | null,
+  descriptor?: {
+    name?: string | null
+  } | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="activeVersion full type">
+
+```text
+{
+  versionId?: string | null,
+  integrations?: {
+    type?: string | null,
+    credentialId?: string | null,
+    settings?: {
+    } | null,
+    approval?: {
+    } | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="parentFolder full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  parentFolderId?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`agents.update`
+
+Update an agent. Replace the configuration of an agent. Send the configuration and the concurrency token you read from the retrieve endpoint: a stale token returns a conflict. Fields the server manages are ignored, not rejected. Added in n8n 2.50; older instances answer 404.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.agents.update({
+	agentId: 'example',
+	config: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | The ID of the agent. |
+| `config` | `object \| null` | Yes | — |
+| `baseConfigHash` | `string \| null` | No | — |
+| `configHash` | `string \| null` | No | — |
+| `id` | `any` | No | — |
+| `name` | `any` | No | — |
+| `projectId` | `any` | No | — |
+| `project` | `any` | No | — |
+| `availableInMCP` | `any` | No | — |
+| `isArchived` | `any` | No | — |
+| `versionId` | `any` | No | — |
+| `activeVersionId` | `any` | No | — |
+| `createdAt` | `any` | No | — |
+| `updatedAt` | `any` | No | — |
+| `tools` | `any` | No | — |
+| `activeVersion` | `any` | No | — |
+| `parentFolder` | `any` | No | — |
+| `parentFolderId` | `any` | No | — |
+| `isRunnable` | `any` | No | — |
+| `hasPublishHistory` | `any` | No | — |
+| `hasVersionHistory` | `any` | No | — |
+| `skills` | `any` | No | — |
+| `skillHashes` | `any` | No | — |
+| `outdatedSkillIds` | `any` | No | — |
+| `skillVersions` | `any` | No | — |
+| `adopted` | `any` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `availableInMCP` | `boolean \| null` | No | — |
+| `isArchived` | `boolean \| null` | No | — |
+| `versionId` | `string \| null \| null` | No | — |
+| `activeVersionId` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `config` | `object \| null` | No | — |
+| `configHash` | `string \| null \| null` | No | — |
+| `tools` | `object \| null` | No | — |
+| `activeVersion` | `object \| null` | No | — |
+| `parentFolder` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+Record<string, {
+  code?: string | null,
+  descriptor?: {
+    name?: string | null
+  } | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="activeVersion full type">
+
+```text
+{
+  versionId?: string | null,
+  integrations?: {
+    type?: string | null,
+    credentialId?: string | null,
+    settings?: {
+    } | null,
+    approval?: {
+    } | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="parentFolder full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  parentFolderId?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versions.get
+
+`agents.versions.get`
+
+Retrieve an agent version. Retrieve one saved version of an agent, including its configuration, tools, and skills. Requires the agent:read API key scope. Added in n8n 2.50; older instances answer 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.agents.versions.get({ agentId: 'example', versionId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | The ID of the agent. |
+| `versionId` | `string` | Yes | The ID of the agent version. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `versionId` | `string \| null` | No | — |
+| `agentId` | `string \| null` | No | — |
+| `name` | `string \| null \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `author` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `isActive` | `boolean \| null` | No | — |
+| `isCurrent` | `boolean \| null` | No | — |
+| `lastPublished` | `object \| null` | No | — |
+| `config` | `object \| null` | No | — |
+| `tools` | `object \| null` | No | — |
+| `skills` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lastPublished full type">
+
+```text
+{
+  author?: string | null,
+  createdAt?: string | null,
+  isLegacy?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+Record<string, {
+  code?: string | null,
+  descriptor?: {
+    name?: string | null
+  } | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="skills full type">
+
+```text
+Record<string, {
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versions.list
+
+`agents.versions.list`
+
+Retrieve agent version history. Returns a paginated list of saved agent versions for an agent. The response is one cursor page: read the next page with the cursor query parameter. Requires the agent:read API key scope. Added in n8n 2.50; older instances answer 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.agents.versions.list({ agentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Paginate by setting the cursor parameter to the nextCursor attribute returned by the previous request's response. Default value fetches the first "page" of the collection. See pagination for more detail. |
+| `limit` | `number` | No | The maximum number of items to return. |
+| `agentId` | `string` | Yes | The ID of the agent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  versionId?: string | null,
+  agentId?: string | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  author?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  isActive?: boolean | null,
+  isCurrent?: boolean | null,
+  lastPublished?: {
+    author?: string | null,
+    createdAt?: string | null,
+    isLegacy?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

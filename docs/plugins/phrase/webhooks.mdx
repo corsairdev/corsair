@@ -1,0 +1,127 @@
+---
+title: "Phrase Strings webhooks"
+sidebarTitle: "Webhooks"
+description: "Phrase Strings incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Phrase Strings plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/phrase/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `branches`
+  - [`created`](/plugins/phrase/webhooks/branches#created) (`branches.created`)
+  - [`mergeConflict`](/plugins/phrase/webhooks/branches#merge-conflict) (`branches.mergeConflict`)
+  - [`merged`](/plugins/phrase/webhooks/branches#merged) (`branches.merged`)
+  - [`mergeError`](/plugins/phrase/webhooks/branches#merge-error) (`branches.mergeError`)
+  - [`synced`](/plugins/phrase/webhooks/branches#synced) (`branches.synced`)
+- `comments`
+  - [`created`](/plugins/phrase/webhooks/comments#created) (`comments.created`)
+- `customMetadataValues`
+  - [`batchUpdated`](/plugins/phrase/webhooks/custom-metadata-values#batch-updated) (`customMetadataValues.batchUpdated`)
+  - [`updated`](/plugins/phrase/webhooks/custom-metadata-values#updated) (`customMetadataValues.updated`)
+- `jobs`
+  - [`completed`](/plugins/phrase/webhooks/jobs#completed) (`jobs.completed`)
+  - [`created`](/plugins/phrase/webhooks/jobs#created) (`jobs.created`)
+  - [`localeCompleted`](/plugins/phrase/webhooks/jobs#locale-completed) (`jobs.localeCompleted`)
+  - [`localeReopened`](/plugins/phrase/webhooks/jobs#locale-reopened) (`jobs.localeReopened`)
+  - [`localeReviewCompleted`](/plugins/phrase/webhooks/jobs#locale-review-completed) (`jobs.localeReviewCompleted`)
+  - [`localeReviewReopened`](/plugins/phrase/webhooks/jobs#locale-review-reopened) (`jobs.localeReviewReopened`)
+  - [`reopened`](/plugins/phrase/webhooks/jobs#reopened) (`jobs.reopened`)
+  - [`started`](/plugins/phrase/webhooks/jobs#started) (`jobs.started`)
+  - [`updated`](/plugins/phrase/webhooks/jobs#updated) (`jobs.updated`)
+- `keyLinks`
+  - [`created`](/plugins/phrase/webhooks/key-links#created) (`keyLinks.created`)
+  - [`deleted`](/plugins/phrase/webhooks/key-links#deleted) (`keyLinks.deleted`)
+- `keys`
+  - [`batchDeleted`](/plugins/phrase/webhooks/keys#batch-deleted) (`keys.batchDeleted`)
+  - [`created`](/plugins/phrase/webhooks/keys#created) (`keys.created`)
+  - [`deleted`](/plugins/phrase/webhooks/keys#deleted) (`keys.deleted`)
+  - [`tagsAdded`](/plugins/phrase/webhooks/keys#tags-added) (`keys.tagsAdded`)
+  - [`tagsBatchAdded`](/plugins/phrase/webhooks/keys#tags-batch-added) (`keys.tagsBatchAdded`)
+  - [`updated`](/plugins/phrase/webhooks/keys#updated) (`keys.updated`)
+- `locales`
+  - [`created`](/plugins/phrase/webhooks/locales#created) (`locales.created`)
+  - [`deleted`](/plugins/phrase/webhooks/locales#deleted) (`locales.deleted`)
+  - [`updated`](/plugins/phrase/webhooks/locales#updated) (`locales.updated`)
+- `projects`
+  - [`updated`](/plugins/phrase/webhooks/projects#updated) (`projects.updated`)
+- `releases`
+  - [`created`](/plugins/phrase/webhooks/releases#created) (`releases.created`)
+  - [`deleted`](/plugins/phrase/webhooks/releases#deleted) (`releases.deleted`)
+- `screenshots`
+  - [`created`](/plugins/phrase/webhooks/screenshots#created) (`screenshots.created`)
+  - [`deleted`](/plugins/phrase/webhooks/screenshots#deleted) (`screenshots.deleted`)
+  - [`updated`](/plugins/phrase/webhooks/screenshots#updated) (`screenshots.updated`)
+- `translations`
+  - [`batchDeleted`](/plugins/phrase/webhooks/translations#batch-deleted) (`translations.batchDeleted`)
+  - [`batchIncluded`](/plugins/phrase/webhooks/translations#batch-included) (`translations.batchIncluded`)
+  - [`batchReviewed`](/plugins/phrase/webhooks/translations#batch-reviewed) (`translations.batchReviewed`)
+  - [`batchUnreviewed`](/plugins/phrase/webhooks/translations#batch-unreviewed) (`translations.batchUnreviewed`)
+  - [`batchUnverified`](/plugins/phrase/webhooks/translations#batch-unverified) (`translations.batchUnverified`)
+  - [`batchVerified`](/plugins/phrase/webhooks/translations#batch-verified) (`translations.batchVerified`)
+  - [`created`](/plugins/phrase/webhooks/translations#created) (`translations.created`)
+  - [`delivered`](/plugins/phrase/webhooks/translations#delivered) (`translations.delivered`)
+  - [`excluded`](/plugins/phrase/webhooks/translations#excluded) (`translations.excluded`)
+  - [`included`](/plugins/phrase/webhooks/translations#included) (`translations.included`)
+  - [`reviewed`](/plugins/phrase/webhooks/translations#reviewed) (`translations.reviewed`)
+  - [`unreviewed`](/plugins/phrase/webhooks/translations#unreviewed) (`translations.unreviewed`)
+  - [`unverified`](/plugins/phrase/webhooks/translations#unverified) (`translations.unverified`)
+  - [`updated`](/plugins/phrase/webhooks/translations#updated) (`translations.updated`)
+  - [`verified`](/plugins/phrase/webhooks/translations#verified) (`translations.verified`)
+- `uploads`
+  - [`created`](/plugins/phrase/webhooks/uploads#created) (`uploads.created`)
+  - [`processing`](/plugins/phrase/webhooks/uploads#processing) (`uploads.processing`)
+- `webhooks`
+  - [`tested`](/plugins/phrase/webhooks/webhooks#tested) (`webhooks.tested`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+Phrase Strings has 52 webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.
+
+| Group | Events | Reference |
+|-------|-------:|-----------|
+| Branches | 5 | [Branches](/plugins/phrase/webhooks/branches) |
+| Comments | 1 | [Comments](/plugins/phrase/webhooks/comments) |
+| Custom Metadata Values | 2 | [Custom Metadata Values](/plugins/phrase/webhooks/custom-metadata-values) |
+| Jobs | 9 | [Jobs](/plugins/phrase/webhooks/jobs) |
+| Key Links | 2 | [Key Links](/plugins/phrase/webhooks/key-links) |
+| Keys | 6 | [Keys](/plugins/phrase/webhooks/keys) |
+| Locales | 3 | [Locales](/plugins/phrase/webhooks/locales) |
+| Projects | 1 | [Projects](/plugins/phrase/webhooks/projects) |
+| Releases | 2 | [Releases](/plugins/phrase/webhooks/releases) |
+| Screenshots | 3 | [Screenshots](/plugins/phrase/webhooks/screenshots) |
+| Translations | 15 | [Translations](/plugins/phrase/webhooks/translations) |
+| Uploads | 2 | [Uploads](/plugins/phrase/webhooks/uploads) |
+| Webhooks | 1 | [Webhooks](/plugins/phrase/webhooks/webhooks) |

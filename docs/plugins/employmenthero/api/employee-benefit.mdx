@@ -1,0 +1,279 @@
+---
+title: "Employment Hero API: Employee Benefit"
+sidebarTitle: "Employee Benefit"
+description: "Employment Hero API reference for Employee Benefit: 5 `employmenthero.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Employment Hero API reference](/plugins/employmenthero/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`employeeBenefit.create`
+
+Employee Benefits.
+
+**Risk:** `write`
+
+```ts
+await corsair.employmenthero.api.employeeBenefit.create({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	employee_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	benefit_id: 'bc89b487-ba67-42ed-820f-556825e34c3d',
+	effective_from: '2026-06-19',
+	effective_until: '2026-12-31',
+	amount: 50,
+	comment: 'Phone allowance for H2 2026.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `employee_id` | `string` | Yes | The ID of the employee to assign the benefit to. |
+| `benefit_id` | `string` | Yes | The ID of the benefit definition to assign. Must belong to the same organisation. |
+| `effective_from` | `string` | Yes | The date the benefit assignment takes effect (`YYYY-MM-DD` format). |
+| `effective_until` | `string \| null` | No | The date the benefit assignment ends (`YYYY-MM-DD` format). |
+| `amount` | `number \| null` | No | The monetary amount for this benefit assignment. |
+| `comment` | `string \| null` | No | An optional note about this benefit assignment. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    benefit_id?: string | null,
+    effective_from?: string | null,
+    effective_until?: string | null | null,
+    amount?: number | null | null,
+    comment?: string | null | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`employeeBenefit.delete`
+
+Delete employee benefit.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.employmenthero.api.employeeBenefit.delete({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', employee_id: 'ba967883-a3db-44a0-b807-bfac746599f7', employee_benefit_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `employee_id` | `string` | Yes | The ID of the employee. |
+| `employee_benefit_id` | `string` | Yes | The ID of the employee benefit assignment to remove. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    message?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`employeeBenefit.list`
+
+Employee Benefits.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.employeeBenefit.list({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', employee_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `employee_id` | `string` | Yes | The ID of the employee to retrieve benefit assignments for. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    items?: {
+      id?: string | null,
+      benefit_id?: string | null,
+      benefit_name?: string | null,
+      frequency?: string | null,
+      effective_from?: string | null,
+      effective_until?: string | null | null,
+      amount?: number | null | null,
+      comment?: string | null | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByEmployeeBenefits
+
+`employeeBenefit.listByEmployeeBenefits`
+
+Employee Benefits. Use page_index and item_per_page to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.employeeBenefit.listByEmployeeBenefits({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `page_index` | `number` | No | Page number (must be a positive integer). |
+| `item_per_page` | `number` | No | Number of items per page (1–100). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    items?: {
+      employee_id?: string | null,
+      id?: any | null,
+      benefit_id?: any | null,
+      benefit_name?: any | null,
+      frequency?: any | null,
+      effective_from?: any | null,
+      effective_until?: any | null,
+      amount?: any | null,
+      comment?: any | null
+    }[] | null,
+    page?: number | null,
+    per_page?: number | null,
+    total_count?: number | null,
+    total_pages?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`employeeBenefit.update`
+
+Update employee benefit.
+
+**Risk:** `write`
+
+```ts
+await corsair.employmenthero.api.employeeBenefit.update({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	employee_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	employee_benefit_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	effective_from: '2027-06-19',
+	effective_until: '2027-06-20',
+	amount: 199.99,
+	comment: 'Updated phone allowance for FY2027.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `employee_id` | `string` | Yes | The ID of the employee. |
+| `employee_benefit_id` | `string` | Yes | The ID of the employee benefit assignment to update. |
+| `effective_from` | `string` | No | The date the benefit assignment takes effect (`YYYY-MM-DD` format). |
+| `effective_until` | `string \| null` | No | The date the benefit assignment ends (`YYYY-MM-DD` format). |
+| `amount` | `number \| null` | No | The monetary amount for this benefit assignment. |
+| `comment` | `string \| null` | No | An optional note about this benefit assignment. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

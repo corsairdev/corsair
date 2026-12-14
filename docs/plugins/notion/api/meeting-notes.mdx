@@ -1,0 +1,889 @@
+---
+title: "Notion API: Meeting Notes"
+sidebarTitle: "Meeting Notes"
+description: "Notion API reference for Meeting Notes: 4 `notion.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Notion API reference](/plugins/notion/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`meetingNotes.create`
+
+Create AI meeting notes (a transcription block) from an uploaded audio or video file. Needs a plan with Notetaker (AI meeting notes).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.notion.api.meetingNotes.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | No | Title for the meeting note. |
+| `language` | `auto \| en \| zh-CN \| zh-TW \| es \| fr \| de \| ja \| ko \| pt \| ru \| th \| vi \| id \| da \| fi \| no \| nl \| it \| sv \| ar \| he \| pl` | No | Language hint for transcription. Defaults to automatic detection. |
+| `options` | `object` | No | Optional processing settings. |
+| `source` | `object` | Yes | — |
+| `parent` | `object \| any` | No | — |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  kickoff_summary?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  type: file_upload,
+  file_upload_id: string
+} | {
+  type: block,
+  block_id: string
+}
+```
+</Accordion>
+
+<Accordion title="parent full type">
+
+```text
+{
+  type: page_id,
+  page_id: string
+} | any
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  object?: block | null,
+  id?: string | null
+} | {
+  object?: block | null,
+  id?: string | null,
+  type?: meeting_notes | null,
+  meeting_notes?: {
+    is_full_page?: boolean | null,
+    title?: (
+      {
+        plain_text?: string | null,
+        href?: string | null | null,
+        annotations?: {
+          bold?: boolean | null,
+          italic?: boolean | null,
+          strikethrough?: boolean | null,
+          underline?: boolean | null,
+          code?: boolean | null,
+          color?: default | gray | brown | orange | yellow | green | blue | purple | pink | red | default_background | gray_background | brown_background | orange_background | yellow_background | green_background | blue_background | purple_background | pink_background | red_background | string | null
+        } | null
+      }& (
+        {
+          type?: text | null,
+          text?: {
+            content?: string | null,
+            link?: {
+              url?: string | null
+            } | null | null
+          } | null
+        } | {
+          type?: mention | null,
+          mention?: {
+            type?: user | null,
+            user?: any | any | null
+          } | {
+            type?: date | null,
+            date?: {
+              start?: string | null,
+              end?: string | null | null,
+              time_zone?: string | null | null
+            } | null
+          } | {
+            type?: link_preview | null,
+            link_preview?: {
+              url?: string | null
+            } | null
+          } | {
+            type?: link_mention | null,
+            link_mention?: {
+              href?: string | null,
+              title?: string | null,
+              description?: string | null,
+              link_author?: string | null,
+              link_provider?: string | null,
+              thumbnail_url?: string | null,
+              icon_url?: string | null,
+              iframe_url?: string | null,
+              height?: number | null,
+              padding?: number | null,
+              padding_top?: number | null
+            } | null
+          } | {
+            type?: page | null,
+            page?: {
+              id?: string | null
+            } | null
+          } | {
+            type?: database | null,
+            database?: {
+              id?: string | null
+            } | null
+          } | {
+            type?: template_mention | null,
+            template_mention?: any | any | null
+          } | {
+            type?: custom_emoji | null,
+            custom_emoji?: {
+              id?: string | null,
+              name?: string | null,
+              url?: string | null
+            } | null
+          } | null
+        } | {
+          type?: equation | null,
+          equation?: {
+            expression?: string | null
+          } | null
+        }
+      ) | null
+    )[] | null,
+    status?: transcription_not_started | transcription_paused | transcription_in_progress | transcription_failed | summary_in_progress | notes_ready | string | null,
+    children?: {
+      summary_block_id?: string | null,
+      notes_block_id?: string | null,
+      transcript_block_id?: string | null
+    } | null,
+    calendar_event?: {
+      start_time?: string | null,
+      end_time?: string | null,
+      event_id?: string | null,
+      attendees?: (string | null)[] | null
+    } | null,
+    recording?: {
+      start_time?: string | null,
+      end_time?: string | null
+    } | null
+  } | null,
+  created_time?: string | null,
+  last_edited_time?: string | null,
+  created_by?: {
+    id?: string | null,
+    object?: user | null
+  } | null,
+  last_edited_by?: {
+    id?: string | null,
+    object?: user | null
+  } | null,
+  has_children?: boolean | null,
+  in_trash?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createPage
+
+`meetingNotes.createPage`
+
+Create a full-page meeting note, or get or create the one for a calendar event. Needs a personal access token or a Worker; a connection token gets 403.
+
+**Risk:** `write`
+
+```ts
+await corsair.notion.api.meetingNotes.createPage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `object` | No | Page or data source to create the meeting note in. Defaults to the user's meeting notes database, which is created if they don't have one. Not accepted with calendar_event. |
+| `title` | `string` | No | Title for the meeting note. Not accepted with calendar_event. |
+| `markdown` | `string` | No | Content for the meeting note's Notes tab, as Markdown. Not accepted with calendar_event. |
+| `calendar_event` | `object` | No | Calendar event to get or create the meeting note for. The meeting note is filed and titled like the event's other meeting notes. Add content to it afterwards. |
+| `markdown_version` | `v1 \| v2` | No | The Markdown syntax to use. `v2` is [Notion-flavored Markdown](https://developers.notion.com/guides/data-apis/notion-flavored-markdown) and is recommended. `v1` is enhanced markdown. It's deprecated. It's the default on `2026-03-11` and older. On `2026-12-01`, `v2` is the default and `v1`... |
+
+<AccordionGroup>
+<Accordion title="parent full type">
+
+```text
+{
+  type: page_id,
+  page_id: string
+} | {
+  type: data_source_id,
+  data_source_id: string
+}
+```
+</Accordion>
+
+<Accordion title="calendar_event full type">
+
+```text
+{
+  calendar: {
+    account_id: string,
+    calendar_id: string
+  },
+  event_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `meeting_note_page_result \| null` | No | Always "meeting_note_page_result". |
+| `meeting_note` | `object \| null` | No | The full-page meeting note, as a meeting_notes block. |
+| `created` | `boolean \| null` | No | Whether the meeting note was created, rather than an existing meeting note for the event returned. |
+
+<AccordionGroup>
+<Accordion title="meeting_note full type">
+
+```text
+{
+  object?: block | null,
+  id?: string | null,
+  type?: meeting_notes | null,
+  meeting_notes?: {
+    is_full_page?: boolean | null,
+    title?: (
+      {
+        plain_text?: string | null,
+        href?: string | null | null,
+        annotations?: {
+          bold?: boolean | null,
+          italic?: boolean | null,
+          strikethrough?: boolean | null,
+          underline?: boolean | null,
+          code?: boolean | null,
+          color?: default | gray | brown | orange | yellow | green | blue | purple | pink | red | default_background | gray_background | brown_background | orange_background | yellow_background | green_background | blue_background | purple_background | pink_background | red_background | string | null
+        } | null
+      }& (
+        {
+          type?: text | null,
+          text?: {
+            content?: string | null,
+            link?: {
+              url?: string | null
+            } | null | null
+          } | null
+        } | {
+          type?: mention | null,
+          mention?: {
+            type?: user | null,
+            user?: any | any | null
+          } | {
+            type?: date | null,
+            date?: {
+              start?: string | null,
+              end?: string | null | null,
+              time_zone?: string | null | null
+            } | null
+          } | {
+            type?: link_preview | null,
+            link_preview?: {
+              url?: string | null
+            } | null
+          } | {
+            type?: link_mention | null,
+            link_mention?: {
+              href?: string | null,
+              title?: string | null,
+              description?: string | null,
+              link_author?: string | null,
+              link_provider?: string | null,
+              thumbnail_url?: string | null,
+              icon_url?: string | null,
+              iframe_url?: string | null,
+              height?: number | null,
+              padding?: number | null,
+              padding_top?: number | null
+            } | null
+          } | {
+            type?: page | null,
+            page?: {
+              id?: string | null
+            } | null
+          } | {
+            type?: database | null,
+            database?: {
+              id?: string | null
+            } | null
+          } | {
+            type?: template_mention | null,
+            template_mention?: any | any | null
+          } | {
+            type?: custom_emoji | null,
+            custom_emoji?: {
+              id?: string | null,
+              name?: string | null,
+              url?: string | null
+            } | null
+          } | null
+        } | {
+          type?: equation | null,
+          equation?: {
+            expression?: string | null
+          } | null
+        }
+      ) | null
+    )[] | null,
+    status?: transcription_not_started | transcription_paused | transcription_in_progress | transcription_failed | summary_in_progress | notes_ready | string | null,
+    children?: {
+      summary_block_id?: string | null,
+      notes_block_id?: string | null,
+      transcript_block_id?: string | null
+    } | null,
+    calendar_event?: {
+      start_time?: string | null,
+      end_time?: string | null,
+      event_id?: string | null,
+      attendees?: (string | null)[] | null
+    } | null,
+    recording?: {
+      start_time?: string | null,
+      end_time?: string | null
+    } | null
+  } | null,
+  created_time?: string | null,
+  last_edited_time?: string | null,
+  created_by?: {
+    id?: string | null,
+    object?: user | null
+  } | null,
+  last_edited_by?: {
+    id?: string | null,
+    object?: user | null
+  } | null,
+  has_children?: boolean | null,
+  in_trash?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## query
+
+`meetingNotes.query`
+
+Find AI meeting notes in the workspace with filters, sorts and a limit. Needs a plan with Notetaker (AI meeting notes).
+
+**Risk:** `read`
+
+```ts
+await corsair.notion.api.meetingNotes.query({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | Optional filter for querying meeting notes. Supports combinator (and/or) and property filters on title, attendees, created_time, created_by, last_edited_time, last_edited_by. |
+| `sort` | `object[]` | No | Optional sort order for the results. Each entry specifies a property name and direction. |
+| `limit` | `number` | No | Maximum number of results to return. Defaults to 50. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  operator: and | or,
+  filters?: (
+    {
+      property: title | attendees | created_time | created_by | last_edited_time | last_edited_by | notion://meeting_notes/attendees,
+      filter: {
+        operator: string_is | string_is_not | string_contains | string_does_not_contain | string_starts_with | string_ends_with,
+        value: {
+          type: exact,
+          value: string
+        }
+      } | {
+        operator: person_contains | person_does_not_contain,
+        value: (
+          {
+            type: exact,
+            value: {
+              table: notion_user,
+              id: string
+            }
+          } | {
+            type: relative,
+            value: me
+          }
+        )[]
+      } | {
+        operator: date_is | date_is_before | date_is_after | date_is_on_or_before | date_is_on_or_after,
+        value: {
+          type: relative,
+          value: today | tomorrow | yesterday | one_week_ago | one_week_from_now | one_month_ago | one_month_from_now
+        } | {
+          type: exact,
+          value: {
+            type: date,
+            start_date: string
+          } | {
+            type: datetime,
+            start_date: string,
+            start_time: string,
+            time_zone: string
+          }
+        },
+        use_end?: boolean
+      } | {
+        operator: date_is_within | date_is_relative_to,
+        value: {
+          type: relative,
+          value: custom,
+          direction: past | future,
+          unit: year | month | week | day,
+          count: number
+        } | {
+          type: relative,
+          value: surrounding,
+          unit: year | month | week | day
+        } | {
+          type: relative,
+          value: this_week | the_past_week | the_past_month | the_past_year | the_next_week | the_next_month | the_next_year
+        } | {
+          type: exact,
+          value: {
+            type: daterange,
+            start_date?: string,
+            end_date?: string
+          }
+        },
+        use_end?: boolean
+      } | {
+        operator: is_empty | is_not_empty
+      }
+    } | {
+      operator: and | or,
+      filters: {
+        property: title | attendees | created_time | created_by | last_edited_time | last_edited_by | notion://meeting_notes/attendees,
+        filter: {
+          operator: string_is | string_is_not | string_contains | string_does_not_contain | string_starts_with | string_ends_with,
+          value: {
+            type: exact,
+            value: string
+          }
+        } | {
+          operator: person_contains | person_does_not_contain,
+          value: (
+            {
+              type: exact,
+              value: {
+                table: notion_user,
+                id: string
+              }
+            } | {
+              type: relative,
+              value: me
+            }
+          )[]
+        } | {
+          operator: date_is | date_is_before | date_is_after | date_is_on_or_before | date_is_on_or_after,
+          value: {
+            type: relative,
+            value: today | tomorrow | yesterday | one_week_ago | one_week_from_now | one_month_ago | one_month_from_now
+          } | {
+            type: exact,
+            value: {
+              type: date,
+              start_date: string
+            } | {
+              type: datetime,
+              start_date: string,
+              start_time: string,
+              time_zone: string
+            }
+          },
+          use_end?: boolean
+        } | {
+          operator: date_is_within | date_is_relative_to,
+          value: {
+            type: relative,
+            value: custom,
+            direction: past | future,
+            unit: year | month | week | day,
+            count: number
+          } | {
+            type: relative,
+            value: surrounding,
+            unit: year | month | week | day
+          } | {
+            type: relative,
+            value: this_week | the_past_week | the_past_month | the_past_year | the_next_week | the_next_month | the_next_year
+          } | {
+            type: exact,
+            value: {
+              type: daterange,
+              start_date?: string,
+              end_date?: string
+            }
+          },
+          use_end?: boolean
+        } | {
+          operator: is_empty | is_not_empty
+        }
+      }[]
+    }
+  )[]
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  property: title | attendees | created_time | created_by | last_edited_time | last_edited_by,
+  direction: ascending | descending
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | Meeting note block objects. |
+| `has_more` | `boolean \| null` | No | Whether additional results exist beyond the returned limit. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+(
+  {
+    object?: block | null,
+    id?: string | null,
+    type?: meeting_notes | null,
+    meeting_notes?: {
+      is_full_page?: boolean | null,
+      title?: (
+        {
+          plain_text?: string | null,
+          href?: string | null | null,
+          annotations?: {
+            bold?: boolean | null,
+            italic?: boolean | null,
+            strikethrough?: boolean | null,
+            underline?: boolean | null,
+            code?: boolean | null,
+            color?: default | gray | brown | orange | yellow | green | blue | purple | pink | red | default_background | gray_background | brown_background | orange_background | yellow_background | green_background | blue_background | purple_background | pink_background | red_background | string | null
+          } | null
+        }& (
+          {
+            type?: text | null,
+            text?: {
+              content?: string | null,
+              link?: {
+                url?: string | null
+              } | null | null
+            } | null
+          } | {
+            type?: mention | null,
+            mention?: {
+              type?: user | null,
+              user?: any | any | null
+            } | {
+              type?: date | null,
+              date?: {
+                start?: string | null,
+                end?: string | null | null,
+                time_zone?: string | null | null
+              } | null
+            } | {
+              type?: link_preview | null,
+              link_preview?: {
+                url?: string | null
+              } | null
+            } | {
+              type?: link_mention | null,
+              link_mention?: {
+                href?: string | null,
+                title?: string | null,
+                description?: string | null,
+                link_author?: string | null,
+                link_provider?: string | null,
+                thumbnail_url?: string | null,
+                icon_url?: string | null,
+                iframe_url?: string | null,
+                height?: number | null,
+                padding?: number | null,
+                padding_top?: number | null
+              } | null
+            } | {
+              type?: page | null,
+              page?: {
+                id?: string | null
+              } | null
+            } | {
+              type?: database | null,
+              database?: {
+                id?: string | null
+              } | null
+            } | {
+              type?: template_mention | null,
+              template_mention?: any | any | null
+            } | {
+              type?: custom_emoji | null,
+              custom_emoji?: {
+                id?: string | null,
+                name?: string | null,
+                url?: string | null
+              } | null
+            } | null
+          } | {
+            type?: equation | null,
+            equation?: {
+              expression?: string | null
+            } | null
+          }
+        ) | null
+      )[] | null,
+      status?: transcription_not_started | transcription_paused | transcription_in_progress | transcription_failed | summary_in_progress | notes_ready | string | null,
+      children?: {
+        summary_block_id?: string | null,
+        notes_block_id?: string | null,
+        transcript_block_id?: string | null
+      } | null,
+      calendar_event?: {
+        start_time?: string | null,
+        end_time?: string | null,
+        event_id?: string | null,
+        attendees?: (string | null)[] | null
+      } | null,
+      recording?: {
+        start_time?: string | null,
+        end_time?: string | null
+      } | null
+    } | null,
+    created_time?: string | null,
+    last_edited_time?: string | null,
+    created_by?: {
+      id?: string | null,
+      object?: user | null
+    } | null,
+    last_edited_by?: {
+      id?: string | null,
+      object?: user | null
+    } | null,
+    has_children?: boolean | null,
+    in_trash?: boolean | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePage
+
+`meetingNotes.updatePage`
+
+Link a full-page meeting note to a calendar event. Needs a personal access token or a Worker; a connection token gets 403.
+
+**Risk:** `write`
+
+```ts
+await corsair.notion.api.meetingNotes.updatePage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meeting_note_id` | `string` | Yes | ID of the full-page meeting note. |
+| `calendar_event` | `object` | Yes | Calendar event to link the meeting note to. Replaces any event it is already linked to. |
+| `allow_other_meeting_notes` | `boolean` | No | Link even when other meeting notes are linked to the same event. Defaults to false, which returns a 409 listing them instead. |
+
+<AccordionGroup>
+<Accordion title="calendar_event full type">
+
+```text
+{
+  calendar: {
+    account_id: string,
+    calendar_id: string
+  },
+  event_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `meeting_note_page_result \| null` | No | Always "meeting_note_page_result". |
+| `meeting_note` | `object \| null` | No | The full-page meeting note, as a meeting_notes block. |
+| `other_meeting_note_ids` | `(string \| null)[] \| null` | No | IDs of other meeting notes you can read that are linked to the same event. For a meeting note inside a page, this is the page's ID. Only the first 50 meeting notes found are checked. |
+
+<AccordionGroup>
+<Accordion title="meeting_note full type">
+
+```text
+{
+  object?: block | null,
+  id?: string | null,
+  type?: meeting_notes | null,
+  meeting_notes?: {
+    is_full_page?: boolean | null,
+    title?: (
+      {
+        plain_text?: string | null,
+        href?: string | null | null,
+        annotations?: {
+          bold?: boolean | null,
+          italic?: boolean | null,
+          strikethrough?: boolean | null,
+          underline?: boolean | null,
+          code?: boolean | null,
+          color?: default | gray | brown | orange | yellow | green | blue | purple | pink | red | default_background | gray_background | brown_background | orange_background | yellow_background | green_background | blue_background | purple_background | pink_background | red_background | string | null
+        } | null
+      }& (
+        {
+          type?: text | null,
+          text?: {
+            content?: string | null,
+            link?: {
+              url?: string | null
+            } | null | null
+          } | null
+        } | {
+          type?: mention | null,
+          mention?: {
+            type?: user | null,
+            user?: any | any | null
+          } | {
+            type?: date | null,
+            date?: {
+              start?: string | null,
+              end?: string | null | null,
+              time_zone?: string | null | null
+            } | null
+          } | {
+            type?: link_preview | null,
+            link_preview?: {
+              url?: string | null
+            } | null
+          } | {
+            type?: link_mention | null,
+            link_mention?: {
+              href?: string | null,
+              title?: string | null,
+              description?: string | null,
+              link_author?: string | null,
+              link_provider?: string | null,
+              thumbnail_url?: string | null,
+              icon_url?: string | null,
+              iframe_url?: string | null,
+              height?: number | null,
+              padding?: number | null,
+              padding_top?: number | null
+            } | null
+          } | {
+            type?: page | null,
+            page?: {
+              id?: string | null
+            } | null
+          } | {
+            type?: database | null,
+            database?: {
+              id?: string | null
+            } | null
+          } | {
+            type?: template_mention | null,
+            template_mention?: any | any | null
+          } | {
+            type?: custom_emoji | null,
+            custom_emoji?: {
+              id?: string | null,
+              name?: string | null,
+              url?: string | null
+            } | null
+          } | null
+        } | {
+          type?: equation | null,
+          equation?: {
+            expression?: string | null
+          } | null
+        }
+      ) | null
+    )[] | null,
+    status?: transcription_not_started | transcription_paused | transcription_in_progress | transcription_failed | summary_in_progress | notes_ready | string | null,
+    children?: {
+      summary_block_id?: string | null,
+      notes_block_id?: string | null,
+      transcript_block_id?: string | null
+    } | null,
+    calendar_event?: {
+      start_time?: string | null,
+      end_time?: string | null,
+      event_id?: string | null,
+      attendees?: (string | null)[] | null
+    } | null,
+    recording?: {
+      start_time?: string | null,
+      end_time?: string | null
+    } | null
+  } | null,
+  created_time?: string | null,
+  last_edited_time?: string | null,
+  created_by?: {
+    id?: string | null,
+    object?: user | null
+  } | null,
+  last_edited_by?: {
+    id?: string | null,
+    object?: user | null
+  } | null,
+  has_children?: boolean | null,
+  in_trash?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

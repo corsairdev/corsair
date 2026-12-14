@@ -1,0 +1,541 @@
+---
+title: "Simla.com API: Files"
+sidebarTitle: "Files"
+description: "Simla.com API reference for Files: 6 `simlacom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Simla.com API reference](/plugins/simlacom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## byIdDelete.post
+
+`files.byIdDelete.post`
+
+Deleting the file
+
+**Risk:** `destructive`
+
+```ts
+await corsair.simlacom.api.files.byIdDelete.post({
+	path: { id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | Query result (successful/unsuccessful) |
+
+
+
+---
+
+## byIdDownload.get
+
+`files.byIdDownload.get`
+
+File downloading
+
+**Risk:** `read`
+
+```ts
+await corsair.simlacom.api.files.byIdDownload.get({
+	path: { id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `never` | No | — |
+
+Returns the file bytes in a base64 envelope; maximum response size is capped by the client at 20 MiB.
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `binary` | Yes | — |
+| `contentType` | `string` | Yes | — |
+| `base64` | `string` | Yes | — |
+
+
+
+---
+
+## byIdEdit.post
+
+`files.byIdEdit.post`
+
+Editing the file
+
+**Risk:** `write`
+
+```ts
+await corsair.simlacom.api.files.byIdEdit.post({
+	path: { id: 1 },
+	body: {
+		file: { filename: 'demo' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  file?: {
+    filename?: string,
+    attachment?: {
+      customer?: {
+        id?: number,
+        externalId?: string,
+        browserId?: string,
+        site?: string
+      } | null,
+      order?: {
+        id?: number,
+        externalId?: string,
+        number?: string,
+        site?: string
+      } | null,
+      ticket?: {
+        id?: number,
+        externalId?: string,
+        number?: string,
+        site?: string
+      },
+      knowledgeBaseDocument?: {
+        id?: number
+      }
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | Query result (successful/unsuccessful) |
+| `file` | `object` | No | File |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getById.get
+
+`files.getById.get`
+
+Getting information about the file
+
+**Risk:** `read`
+
+```ts
+await corsair.simlacom.api.files.getById.get({
+	path: { id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | Query result (successful/unsuccessful) |
+| `file` | `object` | No | File |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  id?: number,
+  filename?: string,
+  type?: string,
+  createdAt?: string,
+  size?: number,
+  attachment?: {
+    customer?: {
+      id?: number,
+      externalId?: string,
+      site?: string
+    } | {
+      id?: number,
+      externalId?: string,
+      site?: string
+    } | {
+      id?: number,
+      externalId?: string,
+      site?: string
+    },
+    order?: {
+      id?: number,
+      number?: string,
+      externalId?: string,
+      site?: string
+    },
+    ticket?: {
+      id?: number,
+      number?: string,
+      externalId?: string,
+      site?: string
+    },
+    knowledgeBaseDocument?: {
+      id?: number
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list.get
+
+`files.list.get`
+
+Getting the list of files according to the selected filter
+
+**Risk:** `read`
+
+```ts
+await corsair.simlacom.api.files.list.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | No | — |
+| `query` | `object` | No | — |
+| `body` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  limit?: custom,
+  page?: number,
+  filter[
+    ids
+  ][]?: number[],
+  filter[
+    orderIds
+  ][]?: number[],
+  filter[
+    orderExternalIds
+  ][]?: string[],
+  filter[
+    ticketIds
+  ][]?: number[],
+  filter[
+    ticketExternalIds
+  ][]?: string[],
+  filter[
+    customerIds
+  ][]?: number[],
+  filter[
+    customerExternalIds
+  ][]?: string[],
+  filter[
+    sites
+  ][]?: string[],
+  filter[
+    type
+  ][]?: string[],
+  filter[
+    filename
+  ]?: string,
+  filter[
+    isAttached
+  ]?: boolean,
+  filter[
+    createdAtFrom
+  ]?: string,
+  filter[
+    createdAtTo
+  ]?: string,
+  filter[
+    sizeFrom
+  ]?: number,
+  filter[
+    sizeTo
+  ]?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | Query result (successful/unsuccessful) |
+| `pagination` | `object` | No | Pagination |
+| `files` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number,
+  totalCount?: number,
+  currentPage?: number,
+  totalPageCount?: number
+}
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  id?: number,
+  filename?: string,
+  type?: string,
+  createdAt?: string,
+  size?: number,
+  attachment?: {
+    customer?: {
+      id?: number,
+      externalId?: string,
+      site?: string
+    } | {
+      id?: number,
+      externalId?: string,
+      site?: string
+    } | {
+      id?: number,
+      externalId?: string,
+      site?: string
+    },
+    order?: {
+      id?: number,
+      number?: string,
+      externalId?: string,
+      site?: string
+    },
+    ticket?: {
+      id?: number,
+      number?: string,
+      externalId?: string,
+      site?: string
+    },
+    knowledgeBaseDocument?: {
+      id?: number
+    }
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload.post
+
+`files.upload.post`
+
+Uploading the file to server
+
+**Risk:** `write`
+
+```ts
+await corsair.simlacom.api.files.upload.post({ body: 'QQ==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | No | — |
+| `query` | `object` | No | — |
+| `body` | `string` | Yes | — |
+
+Pass a base64-encoded string in `body`; the provider documents this request as `application/octet-stream`.
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | Query result (successful/unsuccessful) |
+| `file` | `object` | No | File |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

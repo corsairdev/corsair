@@ -1,0 +1,218 @@
+---
+title: "Unipile API: Webhook Endpoints"
+sidebarTitle: "Webhook Endpoints"
+description: "Unipile API reference for Webhook Endpoints: 5 `unipile.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Unipile API reference](/plugins/unipile/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhookEndpoints.create`
+
+Register a URL to receive Unipile events such as relation.new and message.new. Returns the signing secret once, and only here: store it as the plugin webhookSecret right away. Needs a Service API Key
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.webhookEndpoints.create({ url: 'https://your-app.example.com/api/webhook', trigger_events: ['relation.new', 'message.new', 'account.status.disconnected'] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | HTTPS URL that receives event POSTs |
+| `trigger_events` | `(account.status.disconnected \| account.status.running \| account.status.errored \| account.status.degraded \| account.status.partial \| account.locked \| account.unlocked \| account.add \| account.reconnect \| account.remove \| account.initial_sync.running \| account.initial_sync.failed \| account.initial_sync.completed \| message.new \| message.update \| message.delete \| message.receipt.read \| message.receipt.delivery \| message.reaction.new \| message.reaction.delete \| chat.delete \| chat.update \| email.new \| email.new.bounce \| email.delete \| email.draft.new \| email.draft.delete \| email.folder.create \| email.folder.update \| email.folder.delete \| calendar.create \| calendar.update \| calendar.delete \| calendar.event.new \| calendar.event.update \| calendar.event.delete \| tracking.open \| tracking.click \| relation.new \| follower.new)[]` | Yes | Events to send, e.g. relation.new, message.new |
+| `account_ids` | `string[]` | No | Only send events from these accounts. Omit for all accounts |
+| `description` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+| `enabled` | `boolean \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `trigger_events` | `string[]` | Yes | — |
+| `application_id` | `string \| null` | No | — |
+| `account_ids` | `string[] \| null` | No | — |
+| `account_targets` | `any[] \| null` | No | — |
+| `secret` | `string \| null` | No | Signing secret for the unipile-signature header. Shown only once, here: store it now as the plugin webhookSecret (or the stored webhook signature). list, get and update never return it |
+
+
+
+---
+
+## delete
+
+`webhookEndpoints.delete`
+
+Delete a Unipile webhook endpoint; its events stop. Needs a Service API Key
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.unipile.api.webhookEndpoints.delete({ id: 'whe_42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Webhook endpoint ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## get
+
+`webhookEndpoints.get`
+
+Get one Unipile webhook endpoint: URL, events, accounts and whether it has a signing secret (the secret is never returned). Needs a Service API Key
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.webhookEndpoints.get({ id: 'whe_42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Webhook endpoint ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+| `enabled` | `boolean \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `trigger_events` | `string[]` | Yes | — |
+| `application_id` | `string \| null` | No | — |
+| `account_ids` | `string[] \| null` | No | — |
+| `account_targets` | `any[] \| null` | No | — |
+| `secret_set` | `boolean` | Yes | Whether the endpoint has a signing secret. Only webhookEndpoints.create returns the secret itself |
+
+
+
+---
+
+## list
+
+`webhookEndpoints.list`
+
+List the Unipile webhook endpoints, their URLs, events and accounts (signing secrets are never returned). Needs a Service API Key
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.webhookEndpoints.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Number of items to skip |
+| `limit` | `number` | No | Number of items to return |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id: string,
+  url: string,
+  enabled?: boolean | null,
+  description?: string | null,
+  trigger_events: string[],
+  application_id?: string | null,
+  account_ids?: string[] | null,
+  account_targets?: any[] | null,
+  secret_set: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhookEndpoints.update`
+
+Change a webhook endpoint's URL, events, accounts or description, or enable or disable it. Keeps the signing secret, which is not returned. Needs a Service API Key
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.webhookEndpoints.update({ id: 'whe_42', enabled: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Webhook endpoint ID |
+| `url` | `string` | No | — |
+| `trigger_events` | `(account.status.disconnected \| account.status.running \| account.status.errored \| account.status.degraded \| account.status.partial \| account.locked \| account.unlocked \| account.add \| account.reconnect \| account.remove \| account.initial_sync.running \| account.initial_sync.failed \| account.initial_sync.completed \| message.new \| message.update \| message.delete \| message.receipt.read \| message.receipt.delivery \| message.reaction.new \| message.reaction.delete \| chat.delete \| chat.update \| email.new \| email.new.bounce \| email.delete \| email.draft.new \| email.draft.delete \| email.folder.create \| email.folder.update \| email.folder.delete \| calendar.create \| calendar.update \| calendar.delete \| calendar.event.new \| calendar.event.update \| calendar.event.delete \| tracking.open \| tracking.click \| relation.new \| follower.new)[]` | No | — |
+| `account_ids` | `string[]` | No | — |
+| `description` | `string` | No | — |
+| `enabled` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+| `enabled` | `boolean \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `trigger_events` | `string[]` | Yes | — |
+| `application_id` | `string \| null` | No | — |
+| `account_ids` | `string[] \| null` | No | — |
+| `account_targets` | `any[] \| null` | No | — |
+| `secret_set` | `boolean` | Yes | Whether the endpoint has a signing secret. Only webhookEndpoints.create returns the secret itself |
+
+
+
+---
+

@@ -1,0 +1,158 @@
+---
+title: "Auth0 API: User Blocks"
+sidebarTitle: "User Blocks"
+description: "Auth0 API reference for User Blocks: 4 `auth0.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Auth0 API reference](/plugins/auth0/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`userBlocks.delete`
+
+Unblock a user (DELETE /user-blocks/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.userBlocks.delete({ id: 'auth0|507f1f77bcf86cd799439020' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The user_id of the user to update. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteByIdentifier
+
+`userBlocks.deleteByIdentifier`
+
+Unblock by identifier.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.userBlocks.deleteByIdentifier({ identifier: 'https://mycompany.org/api' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | Should be any of a username, phone number, or email. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`userBlocks.get`
+
+Get a user's blocks (GET /user-blocks/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.userBlocks.get({ id: 'auth0|507f1f77bcf86cd799439020' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | user_id of the user blocks to retrieve. |
+| `consider_brute_force_enablement` | `boolean` | No | If true, returns only blocks that are currently enforced (e.g. subject to protection status, IP allowlist, etc.). If false or omitted, returns all blocks regardless of enforcement state. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blocked_for` | `object[] \| null` | No | Array of identifier + IP address pairs. IP address is optional, and may be omitted in certain circumstances (such as Account Lockout mode). |
+
+<AccordionGroup>
+<Accordion title="blocked_for full type">
+
+```text
+{
+  identifier?: string | null,
+  ip?: string | null,
+  connection?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`userBlocks.list`
+
+Get blocks by identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.userBlocks.list({ identifier: 'https://mycompany.org/api' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | Should be any of a username, phone number, or email. |
+| `consider_brute_force_enablement` | `boolean` | No | If true, returns only blocks that are currently enforced (e.g. subject to protection status, IP allowlist, etc.). If false or omitted, returns all blocks regardless of enforcement state. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blocked_for` | `object[] \| null` | No | Array of identifier + IP address pairs. IP address is optional, and may be omitted in certain circumstances (such as Account Lockout mode). |
+
+<AccordionGroup>
+<Accordion title="blocked_for full type">
+
+```text
+{
+  identifier?: string | null,
+  ip?: string | null,
+  connection?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

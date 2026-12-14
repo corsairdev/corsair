@@ -1,0 +1,635 @@
+---
+title: "Spendesk API: Accounts"
+sidebarTitle: "Accounts"
+description: "Spendesk API reference for Accounts: 10 `spendesk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Spendesk API reference](/plugins/spendesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`accounts.archive`
+
+Allowed Scopes: `experimental:chart-of-accounts:write` Archives an existing account. Neither the account lookup used before archiving nor the archive call is cached.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spendesk.api.accounts.archive({ accountId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Spendesk accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## assignCreditors
+
+`accounts.assignCreditors`
+
+Allowed Scopes: `experimental:chart-of-accounts:write` Assigns creditors to accounts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spendesk.api.accounts.assignCreditors({
+	accounts: [{ accountId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf', creditorId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+| `accounts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+{
+  accountId: string,
+  creditorId: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`accounts.create`
+
+Allowed Scopes: `experimental:chart-of-accounts:write` Creates a new account for the selected account type. If the account has a code, is not archived, and a non-archived account of the same type has the same code, purpose, auxiliaryCode and taxRate (for reverseCharge: the same name, code and creditCode), that account is updated instead: every field you omit is cleared to null.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spendesk.api.accounts.create({ type: 'bank', name: 'Marketing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `bank \| expense \| tax \| supplier \| employee \| reverseCharge` | Yes | — |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+| `auxiliaryCode` | `string \| null` | No | — |
+| `code` | `string \| null` | No | Required unless externalId is set. |
+| `creditCode` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `externalId` | `string \| null` | No | Required unless code is set. |
+| `isArchived` | `boolean` | No | — |
+| `isAvailable` | `boolean` | No | Ignored: new accounts are always available, and writes never change availability. |
+| `name` | `string` | Yes | — |
+| `purpose` | `company \| spendesk \| bankFees \| null` | No | — |
+| `taxRate` | `number \| null` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  item?: {
+    auxiliaryCode?: string | null | null,
+    code?: string | null | null,
+    companyId?: string | null,
+    createdAt?: string | null,
+    creditCode?: string | null | null,
+    currency?: string | null | null,
+    description?: string | null | null,
+    externalId?: string | null | null,
+    id?: string | null,
+    isArchived?: boolean | null,
+    isAvailable?: boolean | null,
+    name?: string | null,
+    purpose?: string | null | null,
+    taxRate?: number | null | null,
+    type?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`accounts.get`
+
+Allowed Scopes: `experimental:chart-of-accounts:read` Returns a single account by id. Account data is cached for up to 24 hours. Changes made through the API are returned by subsequent reads; changes made in Spendesk can take up to 24 hours to appear.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.accounts.get({ accountId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  auxiliaryCode?: string | null | null,
+  code?: string | null | null,
+  companyId?: string | null,
+  createdAt?: string | null,
+  creditCode?: string | null | null,
+  currency?: string | null | null,
+  description?: string | null | null,
+  externalId?: string | null | null,
+  id?: string | null,
+  isArchived?: boolean | null,
+  isAvailable?: boolean | null,
+  name?: string | null,
+  purpose?: string | null | null,
+  taxRate?: number | null | null,
+  type?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`accounts.list`
+
+Allowed Scopes: `experimental:chart-of-accounts:read` Returns accounts from accounting integrations. Account data is cached for up to 24 hours. Changes made through the API are returned by subsequent reads; changes made in Spendesk can take up to 24 hours to appear.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.accounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `bank \| expense \| tax \| supplier \| employee \| reverseCharge \| (bank \| expense \| tax \| supplier \| employee \| reverseCharge)[]` | No | — |
+| `includeArchived` | `boolean` | No | — |
+| `searchTerm` | `string` | No | — |
+| `code` | `string` | No | Deprecated. Use searchTerm instead. |
+| `offset` | `number` | No | — |
+| `after` | `string` | No | — |
+| `fetch` | `number` | No | — |
+| `limit` | `number` | No | Deprecated. Use fetch instead. |
+| `taxRate` | `number` | No | — |
+| `purpose` | `company \| spendesk \| bankFees \| (company \| spendesk \| bankFees)[]` | No | — |
+| `isAvailable` | `boolean` | No | — |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  currentFetch?: number | null,
+  currentOffset?: number | null,
+  data?: {
+    auxiliaryCode?: string | null | null,
+    code?: string | null | null,
+    companyId?: string | null,
+    createdAt?: string | null,
+    creditCode?: string | null | null,
+    currency?: string | null | null,
+    defaultFor?: string | null | null,
+    description?: string | null | null,
+    externalId?: string | null | null,
+    id?: string | null,
+    isArchived?: boolean | null,
+    isAvailable?: boolean | null,
+    name?: string | null,
+    purpose?: string | null | null,
+    taxRate?: number | null | null,
+    type?: string | null
+  }[] | null,
+  totalResults?: number | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## patchMany
+
+`accounts.patchMany`
+
+Allowed Scopes: `experimental:chart-of-accounts:write` Partially updates one or more existing accounts by id. Validation is all-or-nothing: if any item has no field to update or any id appears more than once (400), or any id is not found (404), the request fails and nothing is written. Once validated, each account is patched independently: successful updates are returned in `accounts`, and per-item failures are returned in `failed` so callers can retry only the failed ids. Use PUT /v1/experimental/accounts for bulk upsert by type and PUT /v1/experimental/accounts/set-purpose to assign account purposes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spendesk.api.accounts.patchMany({
+	accounts: [{ id: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+| `accounts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+{
+  auxiliaryCode?: string | null,
+  code?: string | null,
+  creditCode?: string | null,
+  currency?: string | null,
+  description?: string | null,
+  externalId?: string | null,
+  id: string,
+  isArchived?: boolean,
+  name?: string,
+  taxRate?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  accounts?: {
+    auxiliaryCode?: string | null | null,
+    code?: string | null | null,
+    companyId?: string | null,
+    createdAt?: string | null,
+    creditCode?: string | null | null,
+    currency?: string | null | null,
+    description?: string | null | null,
+    externalId?: string | null | null,
+    id?: string | null,
+    isArchived?: boolean | null,
+    isAvailable?: boolean | null,
+    name?: string | null,
+    purpose?: string | null | null,
+    taxRate?: number | null | null,
+    type?: string | null
+  }[] | null,
+  failed?: {
+    id?: string | null,
+    reason?: string | null,
+    statusCode?: number | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeCreditors
+
+`accounts.removeCreditors`
+
+Allowed Scopes: `experimental:chart-of-accounts:write` Removes creditor assignments from accounts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spendesk.api.accounts.removeCreditors({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+| `accountIds` | `string[]` | No | — |
+| `accounts` | `string[]` | No | — |
+| `creditorIds` | `string[]` | No | — |
+| `creditors` | `string[]` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## searchCreditors
+
+`accounts.searchCreditors`
+
+Allowed Scopes: `experimental:chart-of-accounts:read` Searches creditor to account assignments. Creditor account assignment data is cached for up to 24 hours. Changes made through the API are returned by subsequent reads; changes made in Spendesk can take up to 24 hours to appear.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.accounts.searchCreditors({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+| `accountIds` | `string[]` | No | — |
+| `accounts` | `string[]` | No | — |
+| `creditorIds` | `string[]` | No | — |
+| `creditors` | `string[]` | No | — |
+| `filter` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  includeArchived?: boolean,
+  isAvailable?: boolean,
+  purpose?: company | spendesk | bankFees,
+  searchTerm?: string,
+  taxRate?: number,
+  type?: bank | expense | tax | supplier | employee | reverseCharge
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  accountId?: string | null,
+  creditorId?: string | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setPurpose
+
+`accounts.setPurpose`
+
+Allowed Scopes: `experimental:chart-of-accounts:write` Sets the purpose for one or more accounts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spendesk.api.accounts.setPurpose({
+	accounts: [{ accountId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf', purpose: 'company' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+| `accounts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+{
+  accountId: string,
+  purpose: company | spendesk | bankFees
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    auxiliaryCode?: string | null | null,
+    code?: string | null | null,
+    companyId?: string | null,
+    createdAt?: string | null,
+    creditCode?: string | null | null,
+    currency?: string | null | null,
+    description?: string | null | null,
+    externalId?: string | null | null,
+    id?: string | null,
+    isArchived?: boolean | null,
+    isAvailable?: boolean | null,
+    name?: string | null,
+    purpose?: string | null | null,
+    taxRate?: number | null | null,
+    type?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateMany
+
+`accounts.updateMany`
+
+Allowed Scopes: `experimental:chart-of-accounts:write` Bulk syncs (creates or upserts) accounts for the selected account type. Each item replaces the stored account: an omitted description, code, creditCode, auxiliaryCode, externalId, purpose, taxRate or currency is cleared to null (an omitted externalId removes the ERP link). An item that carries the id of an archived account un-archives it unless it sets isArchived to true. An item without id that has a code and does not set isArchived to true updates the non-archived account of the same type with the same code, purpose, auxiliaryCode and taxRate (for reverseCharge: the same name, code and creditCode), if there is one. Items without id never match an archived account. For partial updates to existing accounts, use PATCH /v1/experimental/accounts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spendesk.api.accounts.updateMany({
+	type: 'bank',
+	accounts: [{ name: 'Marketing' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `bank \| expense \| tax \| supplier \| employee \| reverseCharge` | Yes | — |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+| `accounts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+{
+  auxiliaryCode?: string | null,
+  code?: string | null,
+  creditCode?: string | null,
+  currency?: string | null,
+  description?: string | null,
+  externalId?: string | null,
+  id?: string,
+  isArchived?: boolean,
+  isAvailable?: boolean,
+  name: string,
+  purpose?: company | spendesk | bankFees | null,
+  taxRate?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    auxiliaryCode?: string | null | null,
+    code?: string | null | null,
+    companyId?: string | null,
+    createdAt?: string | null,
+    creditCode?: string | null | null,
+    currency?: string | null | null,
+    description?: string | null | null,
+    externalId?: string | null | null,
+    id?: string | null,
+    isArchived?: boolean | null,
+    isAvailable?: boolean | null,
+    name?: string | null,
+    purpose?: string | null | null,
+    taxRate?: number | null | null,
+    type?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

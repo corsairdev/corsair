@@ -1,0 +1,569 @@
+---
+title: "SHOPLINE API: Flash Sales"
+sidebarTitle: "Flash Sales"
+description: "SHOPLINE API reference for Flash Sales: 9 `shopline.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SHOPLINE API reference](/plugins/shopline/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createAFlashSaleActivity
+
+`flashSales.createAFlashSaleActivity`
+
+Create a flash sale activity. This API is only used to create the activity and configure its basic rules; it does not support setting activity SKU data. Activity SKUs must be maintained separately via the Update SKUs for a flash sale activity (https://developer.shopline.com/docs/admin-rest-api/app-open-api/flash-sales/update-flash-sale-activity-sk-us.md) API. Required access scope * `write_flash_sales`.
+
+**Risk:** `write`
+
+```ts
+await corsair.shopline.api.flashSales.createAFlashSaleActivity({ starts_at: '2026-04-09T10:00:00Z', title: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promotion_restrictions_type` | `number` | No | The purchase limit type. Required when `has_promotion_restrictions` is `true`. Valid values are: - `1`: Activity-level. Limits the total purchase quantity per buyer across the entire activity, regardless of the products. - `2`: SKU-level. Limits the purchase quantity per buyer for a specific SKU. - `3`: Product-level. Limits the purchase quantity per buyer for a specific product (including all of its SKUs). |
+| `sale_channels` | `string[]` | No | A list of applicable sales channel handles for the activity. Required when `applies_to_all_channels` is `false`. You can obtain available sales channel handles via the [Query store information](https://developer.shopline.com/docs/admin-rest-api/store/query-store-information.md) API. Maximum size: 100 |
+| `starts_at` | `string` | Yes | The date and time when the activity starts. Format: [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html). |
+| `title` | `string` | Yes | The activity title displayed in the SHOPLINE Admin. Maximum length: 255 |
+| `applies_to_all_channels` | `boolean` | No | Whether the activity applies to all sales channels. - `true`: Applies to all sales channels. - `false`: Only applies to specified sales channels, which are determined by `sales_channels`. Default value: `true` |
+| `combined_with_discounts` | `boolean` | No | Whether the activity can be combined with other discounts. - `true`: Combinable - `false`: Not combinable Default value: `false` |
+| `ends_at` | `string` | No | The date and time when the activity ends. Required when `has_ends_at` is `true`, and must be later than `starts_at`. Format: [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html). |
+| `oversold_allow` | `boolean` | No | Whether to allow overselling. - `true`: Allow - `false`: Not allow Default value: `false` |
+| `promotion_restrictions_quantity` | `number` | No | The purchase limit quantity. Required when `has_promotion_restrictions` is `true`. The specific tracking dimension for this limit is determined by `promotion_restrictions_type`. Value range: 1-2147483647 |
+| `sale_markets` | `string[]` | No | A list of applicable market IDs for the activity. Required when `applies_to_all_markets` is `false`. You can obtain available market IDs via the [Query market list](https://developer.shopline.com/docs/admin-rest-api/market/query-market-list.md) API. Maximum size: 100 |
+| `applies_to_all_markets` | `boolean` | No | Whether the activity applies to all markets. - `true`: Applies to all markets. - `false`: Only applies to specified markets, which are determined by `sales_markets`. Default value: `true` |
+| `has_ends_at` | `boolean` | No | Whether there is an end time for the activity. - `true`: There is an end time, determined by `ends_at`. - `false`: The activity is permanently valid. Default value: `false` |
+| `has_promotion_restrictions` | `boolean` | No | Whether to enable the purchase limit. - `true`: Enable - `false`: Disable Default value: `false` |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  promotion_restrictions_quantity?: number | null,
+  applies_to_all_channels?: boolean | null,
+  applies_to_all_markets?: boolean | null,
+  created_at?: string | null,
+  ends_at?: string | null,
+  starts_at?: string | null,
+  status?: number | null,
+  event_id?: string | null,
+  has_promotion_restrictions?: boolean | null,
+  oversold_allow?: boolean | null,
+  sale_channels?: string[] | null,
+  sale_markets?: string[] | null,
+  title?: string | null,
+  combined_with_discounts?: boolean | null,
+  has_ends_at?: boolean | null,
+  promotion_restrictions_type?: number | null,
+  updated_at?: string | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteAFlashSaleActivity
+
+`flashSales.deleteAFlashSaleActivity`
+
+Delete a specific flash sale activity. Once deleted, the activity and its associated SKU data cannot be recovered. Required access scope * `write_flash_sales`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shopline.api.flashSales.deleteAFlashSaleActivity({ event_id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | The ID of the flash sale activity. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result?: boolean | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getAFlashSaleActivityDetail
+
+`flashSales.getAFlashSaleActivityDetail`
+
+Get the details of a specific flash sale activity. Required access scope * `read_flash_sales`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.flashSales.getAFlashSaleActivityDetail({ event_id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | The ID of the flash sale activity. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  promotion_restrictions_type?: number | null,
+  sale_channels?: string[] | null,
+  created_at?: string | null,
+  ends_at?: string | null,
+  oversold_allow?: boolean | null,
+  starts_at?: string | null,
+  sale_markets?: string[] | null,
+  applies_to_all_channels?: boolean | null,
+  applies_to_all_markets?: boolean | null,
+  combined_with_discounts?: boolean | null,
+  status?: number | null,
+  promotion_restrictions_quantity?: number | null,
+  title?: string | null,
+  updated_at?: string | null,
+  event_id?: string | null,
+  has_ends_at?: boolean | null,
+  has_promotion_restrictions?: boolean | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getAsynchronousTaskFailureRecords
+
+`flashSales.getAsynchronousTaskFailureRecords`
+
+Get a paginated list of detailed records for SKUs that failed to update during the execution of an asynchronous SKU update task for a flash sale activity. Required access scope * `read_flash_sales`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.flashSales.getAsynchronousTaskFailureRecords({ task_id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | The ID of the asynchronous update task. This is returned by the [Update SKUs for a flash sale activity](https://developer.shopline.com/docs/admin-rest-api/app-open-api/flash-sales/update-flash-sale-activity-sk-us.md) API when an asynchronous task is triggered. |
+| `created_at_max` | `string` | No | Specify the latest creation date and time for SKUs to query. SKUs created at and before this time are returned. Format: [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html). |
+| `fields` | `string` | No | Specify the fields to be returned, with multiple fields separated by commas. For available fields, refer to the top-level child parameters under the `records` object in the response. Example: `created_at,error_code,id` |
+| `limit` | `string` | No | Specify the maximum number of SKUs to return. Value range: 1-250 Default value: `50` |
+| `page_info` | `string` | No | The unique identifier for pagination queries, used to locate a specific page. This parameter value is obtained from the `link` value in the response header of this API after you have queried the pagination information. For example, if the `link` value you obtained is ` ; rel="next"` , the value of `page_info` is `eyJzaW5jZUlkIjoiMTYwNTc1OTAxNTM4OTA4Mjk1MjExMTI3ODgiLCJkaXJlY3Rpb24iOiJuZXh0IiwibGltaXQiOjF9` . For more information on how to use pagination, refer to [Paging Mechanism](https://developer.shopline.com/docs/apps/api-instructions-for-use/paging-mechanism.md). |
+| `since_id` | `string` | No | The SKU ID. Start querying SKUs from this specified ID (excluding this ID). |
+| `created_at_min` | `string` | No | Specify the earliest creation date and time for SKUs to query. SKUs created at and after this time are returned. Format: [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  has_more?: boolean | null,
+  limit?: number | null,
+  records?: {
+    created_at?: string | null,
+    error_code?: string | null,
+    error_message?: string | null,
+    id?: string | null,
+    product_id?: string | null,
+    promotion_inventory?: number | null,
+    promotion_price?: string | null,
+    variant_id?: string | null
+  }[] | null,
+  task_id?: string | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getFlashSaleActivities
+
+`flashSales.getFlashSaleActivities`
+
+Get a list of flash sale activities. Required access scope * `read_flash_sales`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.flashSales.getFlashSaleActivities({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `string` | No | Specify the maximum number of flash sale activities to return. Value range: 1-250 Default value: `50` |
+| `page_info` | `string` | No | The unique identifier for pagination queries, used to locate a specific page. This parameter value is obtained from the `link` value in the response header of this API after you have queried the pagination information. For example, if the `link` value you obtained is ` ; rel="next"` , the value of `page_info` is `eyJzaW5jZUlkIjoiMTYwNTc1OTAxNTM4OTA4Mjk1MjExMTI3ODgiLCJkaXJlY3Rpb24iOiJuZXh0IiwibGltaXQiOjF9` . For more information on how to use pagination, refer to [Paging Mechanism](https://developer.shopline.com/docs/apps/api-instructions-for-use/paging-mechanism.md). |
+| `status` | `string` | No | The activity status. Valid values are: - `0`: Scheduled - `1`: Active - `2`: Expired |
+| `updated_at_max` | `string` | No | Specify the latest update date and time for activities to query. Activities updated at and before this time are returned. Format: [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html). |
+| `updated_at_min` | `string` | No | Specify the earliest update date and time for activities to query. Activities updated at and after this time are returned. Format: [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html). |
+| `created_at_max` | `string` | No | Specify the latest creation date and time for activities to query. Activities created at and before this time are returned. Format: [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html). |
+| `created_at_min` | `string` | No | Specify the earliest creation date and time for activities to query. Activities created at and after this time are returned. Format: [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html). |
+| `since_id` | `string` | No | The ID of the flash sale activity. Start querying activities from this specified ID (excluding this ID). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  activities?: {
+    oversold_allow?: boolean | null,
+    sale_channels?: string[] | null,
+    status?: number | null,
+    title?: string | null,
+    promotion_restrictions_quantity?: number | null,
+    promotion_restrictions_type?: number | null,
+    sale_markets?: string[] | null,
+    applies_to_all_markets?: boolean | null,
+    combined_with_discounts?: boolean | null,
+    ends_at?: string | null,
+    event_id?: string | null,
+    has_promotion_restrictions?: boolean | null,
+    updated_at?: string | null,
+    applies_to_all_channels?: boolean | null,
+    has_ends_at?: boolean | null,
+    starts_at?: string | null,
+    created_at?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getFlashSaleActivitySkUs
+
+`flashSales.getFlashSaleActivitySkUs`
+
+Get a paginated list of SKU data for a specific flash sale activity. Required access scope * `read_flash_sales`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.flashSales.getFlashSaleActivitySkUs({ event_id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at_max` | `string` | No | Specify the latest creation date and time for SKUs to query. SKUs created at and before this time are returned. Format: [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html). |
+| `event_id` | `string` | Yes | The ID of the flash sale activity. |
+| `limit` | `string` | No | Specify the maximum number of SKUs to return. Value range: 1-250 Default value: `50` |
+| `page_info` | `string` | No | The unique identifier for pagination queries, used to locate a specific page. This parameter value is obtained from the `link` value in the response header of this API after you have queried the pagination information. For example, if the `link` value you obtained is ` ; rel="next"` , the value of `page_info` is `eyJzaW5jZUlkIjoiMTYwNTc1OTAxNTM4OTA4Mjk1MjExMTI3ODgiLCJkaXJlY3Rpb24iOiJuZXh0IiwibGltaXQiOjF9` . For more information on how to use pagination, refer to [Paging Mechanism](https://developer.shopline.com/docs/apps/api-instructions-for-use/paging-mechanism.md). |
+| `created_at_min` | `string` | No | Specify the earliest creation date and time for SKUs to query. SKUs created at and after this time are returned. Format: [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html). |
+| `fields` | `string` | No | Specify the fields to be returned, with multiple fields separated by commas. For available fields, refer to the top-level child parameters under the `activity_variants` object in the response. Example: `created_at,product_id,promotion_price` |
+| `since_id` | `string` | No | The SKU ID. Start querying SKUs from this specified ID (excluding this ID). |
+| `updated_at_max` | `string` | No | Specify the latest update date and time for SKUs to query. SKUs updated at and before this time are returned. Format: [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html). |
+| `updated_at_min` | `string` | No | Specify the earliest update date and time for SKUs to query. SKUs updated at and after this time are returned. Format: [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  activity_variants?: {
+    product_id?: string | null,
+    promotion_inventory?: number | null,
+    promotion_price?: string | null,
+    updated_at?: string | null,
+    variant_id?: string | null,
+    created_at?: string | null
+  }[] | null,
+  event_id?: string | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getFlashSaleSkuUpdateTaskResult
+
+`flashSales.getFlashSaleSkuUpdateTaskResult`
+
+Get the execution progress and result of an asynchronous SKU update task for a flash sale activity. Required access scope * `read_flash_sales`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.flashSales.getFlashSaleSkuUpdateTaskResult({ task_id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | The ID of the asynchronous update task. This is returned by the [Update SKUs for a flash sale activity](https://developer.shopline.com/docs/admin-rest-api/app-open-api/flash-sales/update-flash-sale-activity-sk-us.md) API when an asynchronous task is triggered. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  task_status?: string | null,
+  task_id?: string | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateAFlashSaleActivity
+
+`flashSales.updateAFlashSaleActivity`
+
+Update the basic configuration of a specific flash sale activity. This API does not support updating SKU data. To update SKUs, call the Update SKUs for a flash sale activity (https://developer.shopline.com/docs/admin-rest-api/app-open-api/flash-sales/update-flash-sale-activity-sk-us.md) API. If you pass optional fields as `null` or omit them, the system will retain the existing data without making any updates. If you set optional fields to an empty string (`""`) or an empty array (`[]`), the system will clear the corresponding data. Required access scope * `write_flash_sales`.
+
+**Risk:** `write`
+
+```ts
+await corsair.shopline.api.flashSales.updateAFlashSaleActivity({ event_id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | The ID of the flash sale activity. |
+| `promotion_restrictions_type` | `number` | No | The purchase limit type. Required when `has_promotion_restrictions` is `true`. Valid values are: - `1`: Activity-level. Limits the total purchase quantity per buyer across the entire activity, regardless of the products. - `2`: SKU-level. Limits the purchase quantity per buyer for a specific SKU. - `3`: Product-level. Limits the purchase quantity per buyer for a specific product (including all of its SKUs). |
+| `sale_channels` | `string[]` | No | A list of applicable sales channel handles for the activity. Required when `applies_to_all_channels` is `false`. You can obtain available sales channel handles via the [Query store information](https://developer.shopline.com/docs/admin-rest-api/store/query-store-information.md) API. Maximum size: 100 |
+| `starts_at` | `string` | No | The date and time when the activity starts. Format: [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html). |
+| `applies_to_all_markets` | `boolean` | No | Whether the activity applies to all markets. - `true`: Applies to all markets. - `false`: Only applies to specified markets, which are determined by `sales_markets`. |
+| `combined_with_discounts` | `boolean` | No | Whether the activity can be combined with other discounts. - `true`: Combinable - `false`: Not combinable |
+| `oversold_allow` | `boolean` | No | Whether to allow overselling. - `true`: Allow - `false`: Not allow |
+| `sale_markets` | `string[]` | No | A list of applicable market IDs for the activity. Required when `applies_to_all_markets` is `false`. You can obtain available market IDs via the [Query market list](https://developer.shopline.com/docs/admin-rest-api/market/query-market-list.md) API. Maximum size: 100 |
+| `title` | `string` | No | The activity title displayed in the SHOPLINE Admin. Maximum length: 255 |
+| `applies_to_all_channels` | `boolean` | No | Whether the activity applies to all sales channels. - `true`: Applies to all sales channels. - `false`: Only applies to specified sales channels, which are determined by `sales_channels`. |
+| `ends_at` | `string` | No | The date and time when the activity ends. Required when `has_ends_at` is `true`, and must be later than `starts_at`. Format: [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html). |
+| `has_ends_at` | `boolean` | No | Whether there is an end time for the activity. - `true`: There is an end time, determined by `ends_at`. - `false`: The activity is permanently valid. |
+| `has_promotion_restrictions` | `boolean` | No | Whether to enable the purchase limit. - `true`: Enable. - `false`: Disable. |
+| `promotion_restrictions_quantity` | `number` | No | The purchase limit quantity. Required when `has_promotion_restrictions` is `true`. The specific tracking dimension for this limit is determined by `promotion_restrictions_type`. Value range: 1-2147483647 |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  sale_channels?: string[] | null,
+  combined_with_discounts?: boolean | null,
+  ends_at?: string | null,
+  promotion_restrictions_type?: number | null,
+  sale_markets?: string[] | null,
+  starts_at?: string | null,
+  applies_to_all_markets?: boolean | null,
+  event_id?: string | null,
+  has_ends_at?: boolean | null,
+  has_promotion_restrictions?: boolean | null,
+  status?: number | null,
+  title?: string | null,
+  updated_at?: string | null,
+  applies_to_all_channels?: boolean | null,
+  created_at?: string | null,
+  oversold_allow?: boolean | null,
+  promotion_restrictions_quantity?: number | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateFlashSaleActivitySkUs
+
+`flashSales.updateFlashSaleActivitySkUs`
+
+Update the SKUs for a specific flash sale activity. This API operates in full overwrite mode: among the provided SKUs, existing ones will be updated, and non-existing ones will be added; omitted SKUs will be removed (while the activity's own configuration remains unchanged). We recommend that you call the Get SKUs for a flash sale activity (https://developer.shopline.com/docs/admin-rest-api/app-open-api/flash-sales/get-flash-sale-activity-sk-us.md) API to retrieve and save the current SKU data before making updates. Required access scope * `write_flash_sales`.
+
+**Risk:** `write`
+
+```ts
+await corsair.shopline.api.flashSales.updateFlashSaleActivitySkUs({
+	enable_promotion_inventory: true,
+	event_id: '5703943240925324252',
+	activity_variants: [{
+		product_id: '5703943240925324252',
+		promotion_inventory: 1,
+		promotion_price: 'example',
+		variant_id: '5703943240925324252',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activity_variants` | `object[]` | Yes | A list of SKUs for the activity. Maximum size: 5000 |
+| `enable_promotion_inventory` | `boolean` | Yes | Whether to enable inventory control for the activity. - `true`: Enable - `false`: Disable When `enable_promotion_inventory` is `false`, `promotion_inventory` is ignored, and the system treats all SKUs as having unlimited inventory. |
+| `event_id` | `string` | Yes | The ID of the flash sale activity. |
+
+<AccordionGroup>
+<Accordion title="activity_variants full type">
+
+```text
+{
+  product_id: string,
+  promotion_inventory: number,
+  promotion_price: string,
+  variant_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  failed_records?: {
+    error_code?: string | null,
+    error_message?: string | null,
+    variant_id?: string | null
+  }[] | null,
+  task_id?: string | null,
+  task_status?: string | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

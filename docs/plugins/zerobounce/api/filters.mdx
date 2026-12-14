@@ -1,0 +1,113 @@
+---
+title: "ZeroBounce API: Filters"
+sidebarTitle: "Filters"
+description: "ZeroBounce API reference for Filters: 3 `zerobounce.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ZeroBounce API reference](/plugins/zerobounce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`filters.add`
+
+Add an allow or block rule for an email, domain, MX host or TLD, or flip an existing rule by sending the same target and value with the other rule. Matching addresses then validate as valid/allowed or do_not_mail/blocked, still at one credit each. Takes up to a minute to apply.
+
+**Risk:** `write`
+
+```ts
+await corsair.zerobounce.api.filters.add({ rule: 'allow', target: 'email', value: 'test@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule` | `allow \| block` | Yes | `allow` makes matches validate as valid/allowed; `block` as do_not_mail/blocked. |
+| `target` | `email \| domain \| mx \| tld` | Yes | What the value matches: an `email`, `domain`, `mx` or `tld`. |
+| `value` | `string` | Yes | The address, domain, MX host (may start with `*`) or TLD such as `.com`. |
+
+Send an existing rule's target and value with the other `rule` to flip it. `success` is false when the rule already existed.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | False when nothing changed: the rule already existed, or there was no rule to delete. |
+| `message` | `string` | Yes | ZeroBounce’s answer, such as "Filter successfully added" or "Filter already exists". |
+
+
+
+---
+
+## delete
+
+`filters.delete`
+
+Delete an allow or block rule. Give the same rule, target and value it was added with. Answers success: false when there was no such rule.
+
+**Risk:** `write`
+
+```ts
+await corsair.zerobounce.api.filters.delete({ rule: 'allow', target: 'email', value: 'test@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule` | `allow \| block` | Yes | `allow` makes matches validate as valid/allowed; `block` as do_not_mail/blocked. |
+| `target` | `email \| domain \| mx \| tld` | Yes | What the value matches: an `email`, `domain`, `mx` or `tld`. |
+| `value` | `string` | Yes | The address, domain, MX host (may start with `*`) or TLD such as `.com`. |
+
+`success` is false when there was no such rule.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | False when nothing changed: the rule already existed, or there was no rule to delete. |
+| `message` | `string` | Yes | ZeroBounce’s answer, such as "Filter successfully added" or "Filter already exists". |
+
+
+
+---
+
+## list
+
+`filters.list`
+
+List the account’s allow and block rules: each rule (allow or block), what it matches (email, domain, mx or tld) and the value.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.filters.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  rule: allow | block | string,
+  target: email | domain | mx | tld | string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

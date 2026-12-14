@@ -1,0 +1,134 @@
+---
+title: "Zeplin API: Project Colors"
+sidebarTitle: "Project Colors"
+description: "Zeplin API reference for Project Colors: 2 `zeplin.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zeplin API reference](/plugins/zeplin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projectColors.create`
+
+Create a color in the project's local styleguide.
+
+**Risk:** `write`
+
+```ts
+await corsair.zeplin.api.projectColors.create({
+	project_id: '5db81e73e1e36ee19f138c1a',
+	name: 'Design System',
+	r: 0,
+	g: 0,
+	b: 0,
+	a: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project id |
+| `name` | `string` | Yes | Name of the color |
+| `source_id` | `string` | No | Color's identifier in the design tool |
+| `r` | `number` | Yes | Red component of the color |
+| `g` | `number` | Yes | Green component of the color |
+| `b` | `number` | Yes | Blue component of the color |
+| `a` | `number` | Yes | Alpha component of the color |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`projectColors.list`
+
+This endpoint returns all of the colors in a project. You need to be a member of the project or a member of the organization that owns the project. Returns `Not Found` response otherwise.
+
+**Risk:** `read`
+
+```ts
+await corsair.zeplin.api.projectColors.list({ project_id: '5db81e73e1e36ee19f138c1a', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project id |
+| `limit` | `number` | No | Pagination limit |
+| `offset` | `number` | No | Pagination offset |
+| `include_linked_styleguides` | `boolean` | No | Whether to include linked styleguides or not |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  created?: number | null,
+  source_id?: string | null,
+  name?: string | null,
+  r?: number | null,
+  g?: number | null,
+  b?: number | null,
+  a?: number | null,
+  source?: {
+    project?: {
+      id?: string | null,
+      name?: string | null,
+      platform?: string | null,
+      linked_styleguide?: {
+        id?: string | null
+      } | null
+    } | null,
+    styleguide?: {
+      id?: string | null,
+      name?: string | null,
+      platform?: string | null,
+      parent?: {
+        id?: string | null
+      } | null
+    } | null
+  } | null,
+  variable_info?: {
+    source_id?: string | null,
+    collection_source_id?: string | null
+  } | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

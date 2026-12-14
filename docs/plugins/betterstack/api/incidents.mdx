@@ -1,0 +1,441 @@
+---
+title: "Better Stack API: Incidents"
+sidebarTitle: "Incidents"
+description: "Better Stack API reference for Incidents: 8 `betterstack.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Better Stack API reference](/plugins/betterstack/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## acknowledge
+
+`incidents.acknowledge`
+
+Acknowledge an ongoing incident
+
+**Risk:** `write`
+
+```ts
+await corsair.betterstack.api.incidents.acknowledge({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incident_id` | `string \| number` | Yes | incident_id (path parameter) |
+| `acknowledged_by` | `string` | No | User e-mail or a custom identifier of the entity that acknowledged the incident |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`incidents.create`
+
+Create a new incident and alert the on-call person
+
+**Risk:** `write`
+
+```ts
+await corsair.betterstack.api.incidents.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_name` | `string` | No | Required if using global API token to specify the team which should own the resource |
+| `requester_email` | `string` | Yes | E-mail of the user who requested the incident. Not required when authenticating with an OAuth token |
+| `name` | `string` | No | Short name of the incident |
+| `summary` | `string` | Yes | Brief summary of the incident |
+| `description` | `string` | No | Full description of the incident |
+| `call` | `boolean` | No | Should we call the on-call person? |
+| `sms` | `boolean` | No | Should we send an SMS to the on-call person? |
+| `email` | `boolean` | No | Should we send an e-mail to the on-call person? |
+| `push` | `boolean` | No | Should we send a push notification to the on-call person? Defaults to false. |
+| `critical_alert` | `boolean` | No | Should we send a critical push notification that ignores the mute switch and Do not Disturb mode? |
+| `team_wait` | `number` | No | How long to wait before escalating the incident alert to the team. Leave blank to disable escalating to the entire team. In seconds. |
+| `policy_id` | `string` | No | The ID of the escalation policy with which you'd like to escalate this incident |
+| `metadata` | `object` | No | An object with metadata keys as the object keys and arrays of metadata values as object values. See the metadata API response params page for details about metadata value attribute |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## escalate
+
+`incidents.escalate`
+
+Escalate an ongoing incident to a user, team, schedule, policy, or organization
+
+**Risk:** `write`
+
+```ts
+await corsair.betterstack.api.incidents.escalate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incident_id` | `string \| number` | Yes | incident_id (path parameter) |
+| `escalation_type` | `string` | Yes | Who should we escalate this incident to? \\nPossible values: User, Team, Schedule, Policy, and Organization |
+| `user_email` | `string` | No | Define which team member to escalate to. \\nEither user_email or user_id required when escalating to User. |
+| `user_id` | `number` | No | Define which team member to escalate to. \\nEither user_email or user_id required when escalating to User. |
+| `team_name` | `string` | No | Define which team to escalate to. \\nEither team_name or team_id required when escalating to Team. |
+| `team_id` | `number` | No | Define which team to escalate to. \\nEither team_name or team_id required when escalating to Team. |
+| `schedule_id` | `number` | No | Define which on-call calendar to escalate to. Required when escalating to Schedule. |
+| `policy_id` | `number` | No | Define which escalation policy to escalate to. Required when escalating to Policy. |
+| `call` | `boolean` | No | Should we call? \\nCan be used when escalating to User, Team, Schedule, or Organization. |
+| `sms` | `boolean` | No | Should we send an SMS? \\nCan be used when escalating to User, Team, Schedule, or Organization. |
+| `email` | `boolean` | No | Should we send an email? \\nCan be used when escalating to User, Team, Schedule, or Organization. |
+| `push` | `boolean` | No | Should we send a push notification? \\nCan be used when escalating to User, Team, Schedule, or Organization. |
+| `critical_alert` | `boolean` | No | Should we send a critical push notification that ignores the mute switch and Do not Disturb mode? \\nCan be used when escalating to User, Team, Schedule, or Organization. |
+| `metadata` | `object` | No | An object with metadata keys as the object keys and arrays of metadata values as object values. See the metadata API response params page for details about metadata value attribute |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`incidents.get`
+
+Retrieve detailed information about a single incident by its ID
+
+**Risk:** `read`
+
+```ts
+await corsair.betterstack.api.incidents.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incident_id` | `string \| number` | Yes | incident_id (path parameter) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`incidents.list`
+
+List all incidents with optional filtering by monitor, heartbeat, date range, or resolution status
+
+**Risk:** `read`
+
+```ts
+await corsair.betterstack.api.incidents.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page of results to return. Defaults to the first page. |
+| `per_page` | `number` | No | Records per page. Values above the provider maximum are silently clamped. |
+| `team_name` | `string` | No | Filter incidents belonging to a specified team when using global API token. |
+| `from` | `string` | No | Return only incidents from a certain date (format YYYY-MM-DD). |
+| `to` | `string` | No | Return incidents until a certain date (format YYYY-MM-DD). |
+| `monitor_id` | `number` | No | Filter incidents belonging to a specified monitor. |
+| `heartbeat_id` | `number` | No | Filter incidents belonging to a specified heartbeat. |
+| `resolved` | `boolean` | No | List only resolved or unresolved incidents. When omitted both resolved and unresolved incidents are listed. Example: Use ?resolved=false to list active incidents. |
+| `acknowledged` | `boolean` | No | List only acknowledged or unacknowledged incidents. When omitted both acknowledged or unacknowledged incidents are listed. |
+| `metadata` | `string` | No | List incidents with matching metadata. Pass the metadata as nested query parameter. Example: Use ?metadata[key][][value]=value or ?metadata[key][][type]=User&metadata[key][][email] |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`incidents.remove`
+
+Permanently delete an existing incident by ID
+
+**Risk:** `destructive`
+
+```ts
+await corsair.betterstack.api.incidents.remove({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incident_id` | `string \| number` | Yes | incident_id (path parameter) |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## resolve
+
+`incidents.resolve`
+
+Resolve an ongoing incident
+
+**Risk:** `write`
+
+```ts
+await corsair.betterstack.api.incidents.resolve({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incident_id` | `string \| number` | Yes | incident_id (path parameter) |
+| `resolved_by` | `string` | No | User e-mail or a custom identifier of the entity that resolved the incident |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## timeline
+
+`incidents.timeline`
+
+Retrieve all timeline events for an incident
+
+**Risk:** `read`
+
+```ts
+await corsair.betterstack.api.incidents.timeline({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page of results to return. Defaults to the first page. |
+| `per_page` | `number` | No | Records per page. Values above the provider maximum are silently clamped. |
+| `incident_id` | `string \| number` | Yes | incident_id (path parameter) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

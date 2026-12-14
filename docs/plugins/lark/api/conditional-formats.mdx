@@ -1,0 +1,325 @@
+---
+title: "Lark API: Conditional Formats"
+sidebarTitle: "Conditional Formats"
+description: "Lark API reference for Conditional Formats: 4 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createMany
+
+`conditionalFormats.createMany`
+
+Create Conditional Formatting Rules. This API can be used to create new conditional formatting rules, and supports up to 10 conditional formats in one request. The creation status will be returned in each request. The failed request may be caused by the verification of the request parameters. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.conditionalFormats.createMany({
+	spreadsheetToken: 'shtcngNygNfuqhxTBf588jwgWbJ',
+	sheet_condition_formats: [{
+		sheet_id: '40a7b0',
+		condition_format: {
+			ranges: ['40a7b0!C3:C3'],
+			rule_type: 'timePeriod',
+			attrs: [{
+				operator: 'is',
+				time_period: 'today',
+				formula: [],
+				text: '',
+			}],
+			style: {
+				font: { bold: true, italic: true },
+				fore_color: '#faf1d1',
+				back_color: '#d9f5d6',
+				text_decoration: 3,
+			},
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetToken` | `string` | Yes | spreadsheet , see Sheets Developer's Guide |
+| `sheet_condition_formats` | `object[]` | Yes | Spreadsheet conditional formatting information |
+
+<AccordionGroup>
+<Accordion title="sheet_condition_formats full type">
+
+```text
+{
+  sheet_id: string,
+  condition_format: {
+    ranges?: string[],
+    rule_type: string,
+    attrs: {
+      operator?: string,
+      time_period?: string,
+      formula?: string[],
+      text?: string
+    }[],
+    style?: {
+      font?: {
+        bold?: boolean,
+        italic?: boolean
+      },
+      text_decoration?: number,
+      fore_color?: string,
+      back_color?: string
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `responses` | `object[] \| null` | No | Response |
+
+<AccordionGroup>
+<Accordion title="responses full type">
+
+```text
+{
+  sheet_id?: string | null,
+  cf_id?: string | null,
+  res_code?: number | null,
+  res_msg?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMany
+
+`conditionalFormats.deleteMany`
+
+Remove Conditional Formatting Rules. This API can be used to remove the existing conditional formatting rules, and one request supports up to 10 deletions. The deletion status will be returned. The failed request may be caused by the verification of the request parameters. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.conditionalFormats.deleteMany({
+	spreadsheetToken: 'shtcngNygNfuqhxTBf588jwgWbJ',
+	sheet_cf_ids: [{ sheet_id: '40a7b0', cf_id: '6hP6Dj6gsd' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetToken` | `string` | Yes | token of the sheet , to obtain the token see the Sheets Developer's Guide |
+| `sheet_cf_ids` | `object[]` | No | Spreadsheet conditional formatting ID |
+
+<AccordionGroup>
+<Accordion title="sheet_cf_ids full type">
+
+```text
+{
+  sheet_id?: string,
+  cf_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `responses` | `object[] \| null` | No | Response |
+
+<AccordionGroup>
+<Accordion title="responses full type">
+
+```text
+{
+  sheet_id?: string | null,
+  cf_id?: string | null,
+  res_code?: number | null,
+  res_msg?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`conditionalFormats.list`
+
+Obtain Conditional Formatting Rules. This API can be used to get detailed conditional formatting information based on sheetId. One request supports up to 10 queries. Scopes (any one): `drive:drive`, `drive:drive:readonly`, `sheets:spreadsheet`, `sheets:spreadsheet:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.conditionalFormats.list({
+	spreadsheetToken: 'shtcngNygNfuqhxTBf588jwgWbJ',
+	sheet_ids: ['Q7PlXT'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetToken` | `string` | Yes | Spreadsheet token. For more information about how to obtain the token, see Sheets Developer's Guide |
+| `sheet_ids` | `string[]` | Yes | Sheet ID, can be obtained through the Obtain sheet metadata API, separate multiple IDs with commas, for example: xxxID1,xxxID2 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheet_condition_formats` | `object[] \| null` | No | Spreadsheet conditional formatting information |
+
+<AccordionGroup>
+<Accordion title="sheet_condition_formats full type">
+
+```text
+{
+  sheet_id?: string | null,
+  condition_format?: {
+    cf_id?: string | null,
+    ranges?: string[] | null,
+    rule_type?: string | null,
+    attrs?: {
+    } | null,
+    style?: {
+      font?: {
+        bold?: boolean | null,
+        italic?: boolean | null
+      } | null,
+      text_decoration?: number | null,
+      fore_color?: string | null,
+      back_color?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`conditionalFormats.updateMany`
+
+Update Conditional Formatting Rules. This API can be used to update existing conditional formatting rules, and one request supports up to 10 updates. Each update status will be returned. The failed request may be caused by the verification of the request parameters. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.conditionalFormats.updateMany({
+	spreadsheetToken: 'shtcngNygNfuqhxTBf588jwgWbJ',
+	sheet_condition_formats: [{
+		sheet_id: '40a7b0',
+		condition_format: {
+			cf_id: 'r9sYuhgAl6',
+			rule_type: 'timePeriod',
+			attrs: [{
+				operator: 'is',
+				time_period: 'today',
+				formula: [],
+				text: '',
+			}],
+			ranges: ['40a7b0!C3:C3'],
+			style: {
+				font: { bold: true, italic: true },
+				fore_color: '#faf1d1',
+				back_color: '#d9f5d6',
+				text_decoration: 3,
+			},
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetToken` | `string` | Yes | Token of the sheet, to obtain the token see the Sheets Developer's Guide |
+| `sheet_condition_formats` | `object[]` | Yes | Spreadsheet conditional formatting information |
+
+<AccordionGroup>
+<Accordion title="sheet_condition_formats full type">
+
+```text
+{
+  sheet_id: string,
+  condition_format: {
+    cf_id: string,
+    ranges: string[],
+    rule_type: string,
+    attrs: {
+      operator?: string,
+      time_period?: string,
+      formula?: string[],
+      text?: string
+    }[],
+    style?: {
+      font?: {
+        bold?: boolean,
+        italic?: boolean
+      },
+      text_decoration?: number,
+      fore_color?: string,
+      back_color?: string
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `responses` | `object[] \| null` | No | Response |
+
+<AccordionGroup>
+<Accordion title="responses full type">
+
+```text
+{
+  sheet_id?: string | null,
+  cf_id?: string | null,
+  res_code?: number | null,
+  res_msg?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

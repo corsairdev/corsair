@@ -1,0 +1,2492 @@
+---
+title: "Commerce Layer API: Fixed Amount Promotions"
+sidebarTitle: "Fixed Amount Promotions"
+description: "Commerce Layer API reference for Fixed Amount Promotions: 17 `commercelayer.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Commerce Layer API reference](/plugins/commercelayer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`fixedAmountPromotions.create`
+
+Create a fixed amount promotion. Attributes: name (required), currency_code, exclusive, priority, starts_at (required), expires_at (required), total_usage_limit, reference, reference_origin, metadata, fixed_amount_cents (required). Actions (send true): _disable (mark this resource as disabled); _enable (mark this resource as enabled). Relationships: market, sku_list, tags. Changes the discounts customers get: a promotion, rule or coupon takes money off matching orders for whoever meets it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.commercelayer.api.fixedAmountPromotions.create({
+	attributes: {
+		name: 'Personal promotion',
+		starts_at: '2018-01-01T12:00:00.000Z',
+		expires_at: '2018-01-02T12:00:00.000Z',
+		fixed_amount_cents: 1000,
+	},
+	relationships: {
+		market: {
+			data: { type: 'markets', id: 'EBUHnYNTrk' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributes` | `object` | Yes | — |
+| `relationships` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  name: string,
+  currency_code?: string,
+  exclusive?: boolean,
+  priority?: number,
+  starts_at: string,
+  expires_at: string,
+  total_usage_limit?: number,
+  _disable?: boolean,
+  _enable?: boolean,
+  reference?: string,
+  reference_origin?: string,
+  metadata?: Record<string, any>,
+  fixed_amount_cents: number
+}
+```
+</Accordion>
+
+<Accordion title="relationships full type">
+
+```text
+{
+  market?: {
+    data: {
+      type: markets,
+      id: string
+    }
+  },
+  sku_list?: {
+    data: {
+      type: sku_lists,
+      id: string
+    }
+  },
+  tags?: {
+    data: {
+      type: tags,
+      id: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Document meta: the API version answered (api_version), the versions the resource exists on, mode, organization_id, trace_id and any deprecations on this version. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: {
+    name?: string | null,
+    type?: string | null,
+    currency_code?: string | null | null,
+    exclusive?: boolean | null | null,
+    priority?: number | null | null,
+    starts_at?: string | null,
+    expires_at?: string | null,
+    total_usage_limit?: number | null | null,
+    total_usage_count?: number | null | null,
+    total_usage_reached?: boolean | null | null,
+    active?: boolean | null | null,
+    status?: string | null | null,
+    weight?: number | null | null,
+    coupons_count?: number | null | null,
+    disabled_at?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    reference?: string | null | null,
+    reference_origin?: string | null | null,
+    metadata?: {
+    } | null | null,
+    fixed_amount_cents?: number | null,
+    fixed_amount_float?: number | null | null,
+    formatted_fixed_amount?: string | null | null
+  } | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: Record<string, any> | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  api_version?: string | null,
+  api_versions?: string[] | null,
+  mode?: string | null,
+  organization_id?: string | null,
+  trace_id?: string | null,
+  deprecations?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`fixedAmountPromotions.delete`
+
+Delete a fixed amount promotion: Commerce Layer removes it for good (there is no undo).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.commercelayer.api.fixedAmountPromotions.delete({ fixedAmountPromotionId: 'BNTdewGvfe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fixedAmountPromotionId` | `string` | Yes | The fixedAmountPromotion id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Commerce Layer accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`fixedAmountPromotions.get`
+
+Retrieve a fixed amount promotion. Returns name, type, currency_code, exclusive, priority, starts_at, expires_at, total_usage_limit, total_usage_count, total_usage_reached, active, status, weight, coupons_count and 4 more; include any of market, promotion_rules, order_amount_promotion_rule, sku_list_promotion_rule, coupon_codes_promotion_rule, custom_promotion_rule, sku_list, coupons, attachments, events, tags, event_stores, skus.
+
+**Risk:** `read`
+
+```ts
+await corsair.commercelayer.api.fixedAmountPromotions.get({ fixedAmountPromotionId: 'BNTdewGvfe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fixedAmountPromotionId` | `string` | Yes | The fixedAmountPromotion id. |
+| `include` | `string` | No | Comma-separated relationships (named in the description) to return in `included`; dot paths reach further (`line_items.item`). |
+| `fields` | `Record<string, string>` | No | Sparse fieldsets: resource type to comma-separated fields (`{"orders": "number,status"}`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Document meta: the API version answered (api_version), the versions the resource exists on, mode, organization_id, trace_id and any deprecations on this version. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: {
+    name?: string | null,
+    type?: string | null,
+    currency_code?: string | null | null,
+    exclusive?: boolean | null | null,
+    priority?: number | null | null,
+    starts_at?: string | null,
+    expires_at?: string | null,
+    total_usage_limit?: number | null | null,
+    total_usage_count?: number | null | null,
+    total_usage_reached?: boolean | null | null,
+    active?: boolean | null | null,
+    status?: string | null | null,
+    weight?: number | null | null,
+    coupons_count?: number | null | null,
+    disabled_at?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    reference?: string | null | null,
+    reference_origin?: string | null | null,
+    metadata?: {
+    } | null | null,
+    fixed_amount_cents?: number | null,
+    fixed_amount_float?: number | null | null,
+    formatted_fixed_amount?: string | null | null
+  } | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: Record<string, any> | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  api_version?: string | null,
+  api_versions?: string[] | null,
+  mode?: string | null,
+  organization_id?: string | null,
+  trace_id?: string | null,
+  deprecations?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCouponCodesPromotionRule
+
+`fixedAmountPromotions.getCouponCodesPromotionRule`
+
+Retrieve the coupon codes promotion rule associated to the fixed amount promotion. The coupon codes promotion rule of a fixed amount promotion, as one coupon codes promotion rule record (include and fields as couponCodesPromotionRules.get takes them).
+
+**Risk:** `read`
+
+```ts
+await corsair.commercelayer.api.fixedAmountPromotions.getCouponCodesPromotionRule({ fixedAmountPromotionId: 'BNTdewGvfe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fixedAmountPromotionId` | `string` | Yes | The fixedAmountPromotion id. |
+| `include` | `string` | No | Comma-separated relationships (named in the description) to return in `included`; dot paths reach further (`line_items.item`). |
+| `fields` | `Record<string, string>` | No | Sparse fieldsets: resource type to comma-separated fields (`{"orders": "number,status"}`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Document meta: the API version answered (api_version), the versions the resource exists on, mode, organization_id, trace_id and any deprecations on this version. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: {
+    type?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    reference?: string | null | null,
+    reference_origin?: string | null | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: Record<string, any> | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  api_version?: string | null,
+  api_versions?: string[] | null,
+  mode?: string | null,
+  organization_id?: string | null,
+  trace_id?: string | null,
+  deprecations?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCustomPromotionRule
+
+`fixedAmountPromotions.getCustomPromotionRule`
+
+Retrieve the custom promotion rule associated to the fixed amount promotion. The custom promotion rule of a fixed amount promotion, as one custom promotion rule record (include and fields as customPromotionRules.get takes them).
+
+**Risk:** `read`
+
+```ts
+await corsair.commercelayer.api.fixedAmountPromotions.getCustomPromotionRule({ fixedAmountPromotionId: 'BNTdewGvfe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fixedAmountPromotionId` | `string` | Yes | The fixedAmountPromotion id. |
+| `include` | `string` | No | Comma-separated relationships (named in the description) to return in `included`; dot paths reach further (`line_items.item`). |
+| `fields` | `Record<string, string>` | No | Sparse fieldsets: resource type to comma-separated fields (`{"orders": "number,status"}`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Document meta: the API version answered (api_version), the versions the resource exists on, mode, organization_id, trace_id and any deprecations on this version. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: {
+    type?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    reference?: string | null | null,
+    reference_origin?: string | null | null,
+    metadata?: {
+    } | null | null,
+    filters?: {
+    } | null | null
+  } | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: Record<string, any> | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  api_version?: string | null,
+  api_versions?: string[] | null,
+  mode?: string | null,
+  organization_id?: string | null,
+  trace_id?: string | null,
+  deprecations?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMarket
+
+`fixedAmountPromotions.getMarket`
+
+Retrieve the market associated to the fixed amount promotion. The market of a fixed amount promotion, as one market record (include and fields as markets.get takes them).
+
+**Risk:** `read`
+
+```ts
+await corsair.commercelayer.api.fixedAmountPromotions.getMarket({ fixedAmountPromotionId: 'BNTdewGvfe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fixedAmountPromotionId` | `string` | Yes | The fixedAmountPromotion id. |
+| `include` | `string` | No | Comma-separated relationships (named in the description) to return in `included`; dot paths reach further (`line_items.item`). |
+| `fields` | `Record<string, string>` | No | Sparse fieldsets: resource type to comma-separated fields (`{"orders": "number,status"}`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Document meta: the API version answered (api_version), the versions the resource exists on, mode, organization_id, trace_id and any deprecations on this version. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: {
+    number?: number | null | null,
+    name?: string | null,
+    code?: string | null | null,
+    payment_setting_ids?: string[] | null | null,
+    facebook_pixel_id?: string | null | null,
+    checkout_url?: string | null | null,
+    external_prices_url?: string | null | null,
+    external_order_validation_url?: string | null | null,
+    private?: boolean | null | null,
+    shipping_cost_cutoff?: number | null | null,
+    disabled_at?: string | null | null,
+    external_includes?: string[] | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    reference?: string | null | null,
+    reference_origin?: string | null | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: Record<string, any> | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  api_version?: string | null,
+  api_versions?: string[] | null,
+  mode?: string | null,
+  organization_id?: string | null,
+  trace_id?: string | null,
+  deprecations?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOrderAmountPromotionRule
+
+`fixedAmountPromotions.getOrderAmountPromotionRule`
+
+Retrieve the order amount promotion rule associated to the fixed amount promotion. The order amount promotion rule of a fixed amount promotion, as one order amount promotion rule record (include and fields as orderAmountPromotionRules.get takes them).
+
+**Risk:** `read`
+
+```ts
+await corsair.commercelayer.api.fixedAmountPromotions.getOrderAmountPromotionRule({ fixedAmountPromotionId: 'BNTdewGvfe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fixedAmountPromotionId` | `string` | Yes | The fixedAmountPromotion id. |
+| `include` | `string` | No | Comma-separated relationships (named in the description) to return in `included`; dot paths reach further (`line_items.item`). |
+| `fields` | `Record<string, string>` | No | Sparse fieldsets: resource type to comma-separated fields (`{"orders": "number,status"}`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Document meta: the API version answered (api_version), the versions the resource exists on, mode, organization_id, trace_id and any deprecations on this version. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: {
+    type?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    reference?: string | null | null,
+    reference_origin?: string | null | null,
+    metadata?: {
+    } | null | null,
+    order_amount_cents?: number | null | null,
+    order_amount_float?: number | null | null,
+    formatted_order_amount?: string | null | null,
+    use_subtotal?: boolean | null | null
+  } | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: Record<string, any> | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  api_version?: string | null,
+  api_versions?: string[] | null,
+  mode?: string | null,
+  organization_id?: string | null,
+  trace_id?: string | null,
+  deprecations?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSkuList
+
+`fixedAmountPromotions.getSkuList`
+
+Retrieve the sku list associated to the fixed amount promotion. The sku list of a fixed amount promotion, as one sku list record (include and fields as skuLists.get takes them).
+
+**Risk:** `read`
+
+```ts
+await corsair.commercelayer.api.fixedAmountPromotions.getSkuList({ fixedAmountPromotionId: 'BNTdewGvfe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fixedAmountPromotionId` | `string` | Yes | The fixedAmountPromotion id. |
+| `include` | `string` | No | Comma-separated relationships (named in the description) to return in `included`; dot paths reach further (`line_items.item`). |
+| `fields` | `Record<string, string>` | No | Sparse fieldsets: resource type to comma-separated fields (`{"orders": "number,status"}`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Document meta: the API version answered (api_version), the versions the resource exists on, mode, organization_id, trace_id and any deprecations on this version. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: {
+    name?: string | null,
+    slug?: string | null,
+    description?: string | null | null,
+    image_url?: string | null | null,
+    manual?: boolean | null | null,
+    sku_code_regex?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    reference?: string | null | null,
+    reference_origin?: string | null | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: Record<string, any> | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  api_version?: string | null,
+  api_versions?: string[] | null,
+  mode?: string | null,
+  organization_id?: string | null,
+  trace_id?: string | null,
+  deprecations?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSkuListPromotionRule
+
+`fixedAmountPromotions.getSkuListPromotionRule`
+
+Retrieve the sku list promotion rule associated to the fixed amount promotion. The sku list promotion rule of a fixed amount promotion, as one sku list promotion rule record (include and fields as skuListPromotionRules.get takes them).
+
+**Risk:** `read`
+
+```ts
+await corsair.commercelayer.api.fixedAmountPromotions.getSkuListPromotionRule({ fixedAmountPromotionId: 'BNTdewGvfe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fixedAmountPromotionId` | `string` | Yes | The fixedAmountPromotion id. |
+| `include` | `string` | No | Comma-separated relationships (named in the description) to return in `included`; dot paths reach further (`line_items.item`). |
+| `fields` | `Record<string, string>` | No | Sparse fieldsets: resource type to comma-separated fields (`{"orders": "number,status"}`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Document meta: the API version answered (api_version), the versions the resource exists on, mode, organization_id, trace_id and any deprecations on this version. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: {
+    type?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    reference?: string | null | null,
+    reference_origin?: string | null | null,
+    metadata?: {
+    } | null | null,
+    all_skus?: boolean | null | null,
+    min_quantity?: number | null | null
+  } | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: Record<string, any> | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  api_version?: string | null,
+  api_versions?: string[] | null,
+  mode?: string | null,
+  organization_id?: string | null,
+  trace_id?: string | null,
+  deprecations?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`fixedAmountPromotions.list`
+
+List all fixed amount promotions. Each fixed amount promotion has name, type, currency_code, exclusive, priority, starts_at, expires_at, total_usage_limit, total_usage_count, total_usage_reached, active, status, weight, coupons_count and 4 more. Relationships to include: market, promotion_rules, order_amount_promotion_rule, sku_list_promotion_rule, coupon_codes_promotion_rule, custom_promotion_rule, sku_list, coupons, attachments, events, tags, event_stores, skus. Sorts by any attribute above (`-created_at`).
+
+**Risk:** `read`
+
+```ts
+await corsair.commercelayer.api.fixedAmountPromotions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `Record<string, string \| number \| boolean \| (string \| number)[]>` | No | Predicate to value, sent as `filter[q][<predicate>]`: an attribute or relationship path plus a matcher (eq, not_eq, cont, i_cont, start, end, matches, lt, lteq, gt, gteq, in, not_in, null, not_null, present, blank, jcont, with _any/_all/_or_null forms), e.g. `{"email_cont": "acme", "created_at_gt": "2026-11-01"}`; a list is sent comma-separated. |
+| `sort` | `string` | No | Comma-separated attributes, `-` for descending (`-created_at`). |
+| `include` | `string` | No | Comma-separated relationships (named in the description) to return in `included`; dot paths reach further (`line_items.item`). |
+| `fields` | `Record<string, string>` | No | Sparse fieldsets: resource type to comma-separated fields (`{"orders": "number,status"}`). |
+| `pageNumber` | `number` | No | The page to read, from 1. |
+| `pageSize` | `number` | No | Records per page, 1 to 25 (10 by default). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Paging totals: record_count (all matching records) and page_count (pages at this page size); both are approximate above 10,000 records. Also the document meta fields (api_version, mode, organization_id, trace_id, deprecations). |
+| `links` | `object \| null` | No | Page links (first, prev, next, last) with the same filters; next is absent on the last page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: {
+    name?: string | null,
+    type?: string | null,
+    currency_code?: string | null | null,
+    exclusive?: boolean | null | null,
+    priority?: number | null | null,
+    starts_at?: string | null,
+    expires_at?: string | null,
+    total_usage_limit?: number | null | null,
+    total_usage_count?: number | null | null,
+    total_usage_reached?: boolean | null | null,
+    active?: boolean | null | null,
+    status?: string | null | null,
+    weight?: number | null | null,
+    coupons_count?: number | null | null,
+    disabled_at?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    reference?: string | null | null,
+    reference_origin?: string | null | null,
+    metadata?: {
+    } | null | null,
+    fixed_amount_cents?: number | null,
+    fixed_amount_float?: number | null | null,
+    formatted_fixed_amount?: string | null | null
+  } | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: Record<string, any> | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  record_count?: number | null,
+  page_count?: number | null,
+  api_version?: string | null,
+  api_versions?: string[] | null,
+  mode?: string | null,
+  organization_id?: string | null,
+  trace_id?: string | null,
+  deprecations?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  prev?: string | null,
+  next?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAttachments
+
+`fixedAmountPromotions.listAttachments`
+
+Retrieve the attachments associated to the fixed amount promotion. The attachments of a fixed amount promotion, as attachment records: page, filter and sort them as attachments.list does.
+
+**Risk:** `read`
+
+```ts
+await corsair.commercelayer.api.fixedAmountPromotions.listAttachments({ fixedAmountPromotionId: 'BNTdewGvfe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fixedAmountPromotionId` | `string` | Yes | The fixedAmountPromotion id. |
+| `filter` | `Record<string, string \| number \| boolean \| (string \| number)[]>` | No | Predicate to value, sent as `filter[q][<predicate>]`: an attribute or relationship path plus a matcher (eq, not_eq, cont, i_cont, start, end, matches, lt, lteq, gt, gteq, in, not_in, null, not_null, present, blank, jcont, with _any/_all/_or_null forms), e.g. `{"email_cont": "acme", "created_at_gt": "2026-11-01"}`; a list is sent comma-separated. |
+| `sort` | `string` | No | Comma-separated attributes, `-` for descending (`-created_at`). |
+| `include` | `string` | No | Comma-separated relationships (named in the description) to return in `included`; dot paths reach further (`line_items.item`). |
+| `fields` | `Record<string, string>` | No | Sparse fieldsets: resource type to comma-separated fields (`{"orders": "number,status"}`). |
+| `pageNumber` | `number` | No | The page to read, from 1. |
+| `pageSize` | `number` | No | Records per page, 1 to 25 (10 by default). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Paging totals: record_count (all matching records) and page_count (pages at this page size); both are approximate above 10,000 records. Also the document meta fields (api_version, mode, organization_id, trace_id, deprecations). |
+| `links` | `object \| null` | No | Page links (first, prev, next, last) with the same filters; next is absent on the last page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: {
+    name?: string | null,
+    description?: string | null | null,
+    url?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    reference?: string | null | null,
+    reference_origin?: string | null | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: Record<string, any> | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  record_count?: number | null,
+  page_count?: number | null,
+  api_version?: string | null,
+  api_versions?: string[] | null,
+  mode?: string | null,
+  organization_id?: string | null,
+  trace_id?: string | null,
+  deprecations?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  prev?: string | null,
+  next?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCoupons
+
+`fixedAmountPromotions.listCoupons`
+
+Retrieve the coupons associated to the fixed amount promotion. The coupons of a fixed amount promotion, as coupon records: page, filter and sort them as coupons.list does.
+
+**Risk:** `read`
+
+```ts
+await corsair.commercelayer.api.fixedAmountPromotions.listCoupons({ fixedAmountPromotionId: 'BNTdewGvfe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fixedAmountPromotionId` | `string` | Yes | The fixedAmountPromotion id. |
+| `filter` | `Record<string, string \| number \| boolean \| (string \| number)[]>` | No | Predicate to value, sent as `filter[q][<predicate>]`: an attribute or relationship path plus a matcher (eq, not_eq, cont, i_cont, start, end, matches, lt, lteq, gt, gteq, in, not_in, null, not_null, present, blank, jcont, with _any/_all/_or_null forms), e.g. `{"email_cont": "acme", "created_at_gt": "2026-11-01"}`; a list is sent comma-separated. |
+| `sort` | `string` | No | Comma-separated attributes, `-` for descending (`-created_at`). |
+| `include` | `string` | No | Comma-separated relationships (named in the description) to return in `included`; dot paths reach further (`line_items.item`). |
+| `fields` | `Record<string, string>` | No | Sparse fieldsets: resource type to comma-separated fields (`{"orders": "number,status"}`). |
+| `pageNumber` | `number` | No | The page to read, from 1. |
+| `pageSize` | `number` | No | Records per page, 1 to 25 (10 by default). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Paging totals: record_count (all matching records) and page_count (pages at this page size); both are approximate above 10,000 records. Also the document meta fields (api_version, mode, organization_id, trace_id, deprecations). |
+| `links` | `object \| null` | No | Page links (first, prev, next, last) with the same filters; next is absent on the last page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: {
+    code?: string | null,
+    customer_single_use?: boolean | null | null,
+    usage_limit?: number | null | null,
+    usage_count?: number | null | null,
+    recipient_email?: string | null | null,
+    expires_at?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    reference?: string | null | null,
+    reference_origin?: string | null | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: Record<string, any> | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  record_count?: number | null,
+  page_count?: number | null,
+  api_version?: string | null,
+  api_versions?: string[] | null,
+  mode?: string | null,
+  organization_id?: string | null,
+  trace_id?: string | null,
+  deprecations?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  prev?: string | null,
+  next?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEvents
+
+`fixedAmountPromotions.listEvents`
+
+Retrieve the events associated to the fixed amount promotion. The events of a fixed amount promotion, as event records: page, filter and sort them as events.list does.
+
+**Risk:** `read`
+
+```ts
+await corsair.commercelayer.api.fixedAmountPromotions.listEvents({ fixedAmountPromotionId: 'BNTdewGvfe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fixedAmountPromotionId` | `string` | Yes | The fixedAmountPromotion id. |
+| `filter` | `Record<string, string \| number \| boolean \| (string \| number)[]>` | No | Predicate to value, sent as `filter[q][<predicate>]`: an attribute or relationship path plus a matcher (eq, not_eq, cont, i_cont, start, end, matches, lt, lteq, gt, gteq, in, not_in, null, not_null, present, blank, jcont, with _any/_all/_or_null forms), e.g. `{"email_cont": "acme", "created_at_gt": "2026-11-01"}`; a list is sent comma-separated. |
+| `sort` | `string` | No | Comma-separated attributes, `-` for descending (`-created_at`). |
+| `include` | `string` | No | Comma-separated relationships (named in the description) to return in `included`; dot paths reach further (`line_items.item`). |
+| `fields` | `Record<string, string>` | No | Sparse fieldsets: resource type to comma-separated fields (`{"orders": "number,status"}`). |
+| `pageNumber` | `number` | No | The page to read, from 1. |
+| `pageSize` | `number` | No | Records per page, 1 to 25 (10 by default). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Paging totals: record_count (all matching records) and page_count (pages at this page size); both are approximate above 10,000 records. Also the document meta fields (api_version, mode, organization_id, trace_id, deprecations). |
+| `links` | `object \| null` | No | Page links (first, prev, next, last) with the same filters; next is absent on the last page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: {
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    reference?: string | null | null,
+    reference_origin?: string | null | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: Record<string, any> | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  record_count?: number | null,
+  page_count?: number | null,
+  api_version?: string | null,
+  api_versions?: string[] | null,
+  mode?: string | null,
+  organization_id?: string | null,
+  trace_id?: string | null,
+  deprecations?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  prev?: string | null,
+  next?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEventStores
+
+`fixedAmountPromotions.listEventStores`
+
+Retrieve the event stores associated to the fixed amount promotion. The event stores of a fixed amount promotion, as event store records: page, filter and sort them as eventStores.list does.
+
+**Risk:** `read`
+
+```ts
+await corsair.commercelayer.api.fixedAmountPromotions.listEventStores({ fixedAmountPromotionId: 'BNTdewGvfe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fixedAmountPromotionId` | `string` | Yes | The fixedAmountPromotion id. |
+| `filter` | `Record<string, string \| number \| boolean \| (string \| number)[]>` | No | Predicate to value, sent as `filter[q][<predicate>]`: an attribute or relationship path plus a matcher (eq, not_eq, cont, i_cont, start, end, matches, lt, lteq, gt, gteq, in, not_in, null, not_null, present, blank, jcont, with _any/_all/_or_null forms), e.g. `{"email_cont": "acme", "created_at_gt": "2026-11-01"}`; a list is sent comma-separated. |
+| `sort` | `string` | No | Comma-separated attributes, `-` for descending (`-created_at`). |
+| `include` | `string` | No | Comma-separated relationships (named in the description) to return in `included`; dot paths reach further (`line_items.item`). |
+| `fields` | `Record<string, string>` | No | Sparse fieldsets: resource type to comma-separated fields (`{"orders": "number,status"}`). |
+| `pageNumber` | `number` | No | The page to read, from 1. |
+| `pageSize` | `number` | No | Records per page, 1 to 25 (10 by default). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Paging totals: record_count (all matching records) and page_count (pages at this page size); both are approximate above 10,000 records. Also the document meta fields (api_version, mode, organization_id, trace_id, deprecations). |
+| `links` | `object \| null` | No | Page links (first, prev, next, last) with the same filters; next is absent on the last page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: {
+    resource_type?: string | null | null,
+    resource_id?: string | null | null,
+    event?: string | null | null,
+    payload?: {
+    } | null | null,
+    who?: {
+    } | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    reference?: string | null | null,
+    reference_origin?: string | null | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: Record<string, any> | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  record_count?: number | null,
+  page_count?: number | null,
+  api_version?: string | null,
+  api_versions?: string[] | null,
+  mode?: string | null,
+  organization_id?: string | null,
+  trace_id?: string | null,
+  deprecations?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  prev?: string | null,
+  next?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSkus
+
+`fixedAmountPromotions.listSkus`
+
+Retrieve the skus associated to the fixed amount promotion. The skus of a fixed amount promotion, as sku records: page, filter and sort them as skus.list does.
+
+**Risk:** `read`
+
+```ts
+await corsair.commercelayer.api.fixedAmountPromotions.listSkus({ fixedAmountPromotionId: 'BNTdewGvfe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fixedAmountPromotionId` | `string` | Yes | The fixedAmountPromotion id. |
+| `filter` | `Record<string, string \| number \| boolean \| (string \| number)[]>` | No | Predicate to value, sent as `filter[q][<predicate>]`: an attribute or relationship path plus a matcher (eq, not_eq, cont, i_cont, start, end, matches, lt, lteq, gt, gteq, in, not_in, null, not_null, present, blank, jcont, with _any/_all/_or_null forms), e.g. `{"email_cont": "acme", "created_at_gt": "2026-11-01"}`; a list is sent comma-separated. |
+| `sort` | `string` | No | Comma-separated attributes, `-` for descending (`-created_at`). |
+| `include` | `string` | No | Comma-separated relationships (named in the description) to return in `included`; dot paths reach further (`line_items.item`). |
+| `fields` | `Record<string, string>` | No | Sparse fieldsets: resource type to comma-separated fields (`{"orders": "number,status"}`). |
+| `pageNumber` | `number` | No | The page to read, from 1. |
+| `pageSize` | `number` | No | Records per page, 1 to 25 (10 by default). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Paging totals: record_count (all matching records) and page_count (pages at this page size); both are approximate above 10,000 records. Also the document meta fields (api_version, mode, organization_id, trace_id, deprecations). |
+| `links` | `object \| null` | No | Page links (first, prev, next, last) with the same filters; next is absent on the last page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: {
+    code?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    image_url?: string | null | null,
+    pieces_per_pack?: number | null | null,
+    weight?: number | null | null,
+    unit_of_weight?: string | null | null,
+    hs_tariff_number?: string | null | null,
+    do_not_ship?: boolean | null | null,
+    do_not_track?: boolean | null | null,
+    inventory?: {
+    } | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    reference?: string | null | null,
+    reference_origin?: string | null | null,
+    jwt_custom_claim?: {
+    } | null | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: Record<string, any> | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  record_count?: number | null,
+  page_count?: number | null,
+  api_version?: string | null,
+  api_versions?: string[] | null,
+  mode?: string | null,
+  organization_id?: string | null,
+  trace_id?: string | null,
+  deprecations?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  prev?: string | null,
+  next?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTags
+
+`fixedAmountPromotions.listTags`
+
+Retrieve the tags associated to the fixed amount promotion. The tags of a fixed amount promotion, as tag records: page, filter and sort them as tags.list does.
+
+**Risk:** `read`
+
+```ts
+await corsair.commercelayer.api.fixedAmountPromotions.listTags({ fixedAmountPromotionId: 'BNTdewGvfe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fixedAmountPromotionId` | `string` | Yes | The fixedAmountPromotion id. |
+| `filter` | `Record<string, string \| number \| boolean \| (string \| number)[]>` | No | Predicate to value, sent as `filter[q][<predicate>]`: an attribute or relationship path plus a matcher (eq, not_eq, cont, i_cont, start, end, matches, lt, lteq, gt, gteq, in, not_in, null, not_null, present, blank, jcont, with _any/_all/_or_null forms), e.g. `{"email_cont": "acme", "created_at_gt": "2026-11-01"}`; a list is sent comma-separated. |
+| `sort` | `string` | No | Comma-separated attributes, `-` for descending (`-created_at`). |
+| `include` | `string` | No | Comma-separated relationships (named in the description) to return in `included`; dot paths reach further (`line_items.item`). |
+| `fields` | `Record<string, string>` | No | Sparse fieldsets: resource type to comma-separated fields (`{"orders": "number,status"}`). |
+| `pageNumber` | `number` | No | The page to read, from 1. |
+| `pageSize` | `number` | No | Records per page, 1 to 25 (10 by default). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Paging totals: record_count (all matching records) and page_count (pages at this page size); both are approximate above 10,000 records. Also the document meta fields (api_version, mode, organization_id, trace_id, deprecations). |
+| `links` | `object \| null` | No | Page links (first, prev, next, last) with the same filters; next is absent on the last page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: {
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    reference?: string | null | null,
+    reference_origin?: string | null | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: Record<string, any> | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  record_count?: number | null,
+  page_count?: number | null,
+  api_version?: string | null,
+  api_versions?: string[] | null,
+  mode?: string | null,
+  organization_id?: string | null,
+  trace_id?: string | null,
+  deprecations?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  prev?: string | null,
+  next?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`fixedAmountPromotions.update`
+
+Update a fixed amount promotion. Attributes: name, currency_code, exclusive, priority, starts_at, expires_at, total_usage_limit, reference, reference_origin, metadata, fixed_amount_cents. Actions (send true): _disable (mark this resource as disabled); _enable (mark this resource as enabled). Tags: _add_tags and _remove_tags take comma-separated tag names. Relationships: market, order_amount_promotion_rule, sku_list_promotion_rule, coupon_codes_promotion_rule, custom_promotion_rule, sku_list, tags. Changes the discounts customers get: a promotion, rule or coupon takes money off matching orders for whoever meets it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.commercelayer.api.fixedAmountPromotions.update({
+	fixedAmountPromotionId: 'BNTdewGvfe',
+	attributes: { name: 'Personal promotion' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fixedAmountPromotionId` | `string` | Yes | The fixedAmountPromotion id. |
+| `attributes` | `object` | No | — |
+| `relationships` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  name?: string,
+  currency_code?: string | null,
+  exclusive?: boolean,
+  priority?: number | null,
+  starts_at?: string,
+  expires_at?: string,
+  total_usage_limit?: number | null,
+  _disable?: boolean,
+  _enable?: boolean,
+  _add_tags?: string,
+  _remove_tags?: string,
+  reference?: string | null,
+  reference_origin?: string | null,
+  metadata?: Record<string, any> | null,
+  fixed_amount_cents?: number
+}
+```
+</Accordion>
+
+<Accordion title="relationships full type">
+
+```text
+{
+  market?: {
+    data: {
+      type: markets,
+      id: string
+    }
+  },
+  order_amount_promotion_rule?: {
+    data: {
+      type: order_amount_promotion_rules,
+      id: string
+    }
+  },
+  sku_list_promotion_rule?: {
+    data: {
+      type: sku_list_promotion_rules,
+      id: string
+    }
+  },
+  coupon_codes_promotion_rule?: {
+    data: {
+      type: coupon_codes_promotion_rules,
+      id: string
+    }
+  },
+  custom_promotion_rule?: {
+    data: {
+      type: custom_promotion_rules,
+      id: string
+    }
+  },
+  sku_list?: {
+    data: {
+      type: sku_lists,
+      id: string
+    }
+  },
+  tags?: {
+    data: {
+      type: tags,
+      id: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Document meta: the API version answered (api_version), the versions the resource exists on, mode, organization_id, trace_id and any deprecations on this version. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: {
+    name?: string | null,
+    type?: string | null,
+    currency_code?: string | null | null,
+    exclusive?: boolean | null | null,
+    priority?: number | null | null,
+    starts_at?: string | null,
+    expires_at?: string | null,
+    total_usage_limit?: number | null | null,
+    total_usage_count?: number | null | null,
+    total_usage_reached?: boolean | null | null,
+    active?: boolean | null | null,
+    status?: string | null | null,
+    weight?: number | null | null,
+    coupons_count?: number | null | null,
+    disabled_at?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    reference?: string | null | null,
+    reference_origin?: string | null | null,
+    metadata?: {
+    } | null | null,
+    fixed_amount_cents?: number | null,
+    fixed_amount_float?: number | null | null,
+    formatted_fixed_amount?: string | null | null
+  } | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: Record<string, any> | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  api_version?: string | null,
+  api_versions?: string[] | null,
+  mode?: string | null,
+  organization_id?: string | null,
+  trace_id?: string | null,
+  deprecations?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

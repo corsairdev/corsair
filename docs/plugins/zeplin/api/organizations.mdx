@@ -1,0 +1,107 @@
+---
+title: "Zeplin API: Organizations"
+sidebarTitle: "Organizations"
+description: "Zeplin API reference for Organizations: 2 `zeplin.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zeplin API reference](/plugins/zeplin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`organizations.get`
+
+Get details of the organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zeplin.api.organizations.get({ organization_id: '5db981b14ce405d079b376f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization id |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  logo?: string | null,
+  members?: {
+    user?: {
+      id?: string | null,
+      email?: string | null,
+      username?: string | null,
+      emotar?: string | null,
+      avatar?: string | null,
+      last_seen?: number | null
+    } | null,
+    tags?: string[] | null,
+    role?: string | null,
+    restricted?: boolean | null,
+    invited?: number | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`organizations.list`
+
+List all organizations that user is a member of.
+
+**Risk:** `read`
+
+```ts
+await corsair.zeplin.api.organizations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role` | `(owner \| admin \| editor \| member \| alien)[]` | No | Filter by role ☝️Note that the Developer role maps to `member` and the Reviewer role maps to `alien` in the API. Example: `?role=owner&role=admin` |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  logo?: string | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,492 @@
+---
+title: "Railway API: Databases"
+sidebarTitle: "Databases"
+description: "Railway API reference for Databases: 10 `railway.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Railway API reference](/plugins/railway/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelPitrHaWorkflow
+
+`databases.cancelPitrHaWorkflow`
+
+Cancels an in-progress PITR enable/disable rollout on an HA database cluster and resets its progress so the UI re-reads from the live cluster. No-ops when nothing is running
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.databases.cancelPitrHaWorkflow({ environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', rootServiceId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+| `rootServiceId` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## clearPitrHaWorkflowProgress
+
+`databases.clearPitrHaWorkflowProgress`
+
+Clears the recorded progress of a finished PITR enable/disable rollout so the Backups page starts fresh. A rollout still in progress cannot be cleared
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.databases.clearPitrHaWorkflowProgress({ environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', rootServiceId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+| `rootServiceId` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## disablePitrForHaCluster
+
+`databases.disablePitrForHaCluster`
+
+Disables point-in-time recovery on an HA database cluster with the same rolling rollout as enable. The backup bucket is left intact, so existing backup history is preserved
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.databases.disablePitrForHaCluster({
+	input: { environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', projectId: '00000002-5c1e-4d8a-9f43-2b6e1c0a9d17', rootServiceId: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  environmentId: string,
+  projectId: string,
+  rootServiceId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operationId` | `string \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `workflowId` | `string \| null` | No | — |
+
+
+
+---
+
+## enablePitrForHaCluster
+
+`databases.enablePitrForHaCluster`
+
+Enables point-in-time recovery on an HA database cluster (Postgres HA, MySQL HA) with a rolling, near-zero-downtime rollout across its members. Safe to retry
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.databases.enablePitrForHaCluster({
+	input: { environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', projectId: '00000002-5c1e-4d8a-9f43-2b6e1c0a9d17', rootServiceId: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  environmentId: string,
+  projectId: string,
+  rootServiceId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operationId` | `string \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `workflowId` | `string \| null` | No | — |
+
+
+
+---
+
+## mysqlPitrRestorableWindow
+
+`databases.mysqlPitrRestorableWindow`
+
+The point-in-time window a MySQL service's binlog archive can restore to, resolved from the archive bucket: the oldest full backup (floor), the newest shipped binlog (ceiling) and every full backup's timestamp. archiveConfigured is false when the service carries no complete BINLOG_ARCHIVE_* contract
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.databases.mysqlPitrRestorableWindow({ environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', serviceId: '00000004-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+| `serviceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archiveConfigured` | `boolean \| null` | No | — |
+| `ceilingAt` | `string \| null` | No | — |
+| `fetchedAt` | `string \| null` | No | — |
+| `floorAt` | `string \| null` | No | — |
+| `fullBackupCount` | `number \| null` | No | — |
+| `fullBackupsTakenAt` | `string[] \| null` | No | — |
+| `lineageCount` | `number \| null` | No | — |
+| `listingTruncated` | `boolean \| null` | No | — |
+
+
+
+---
+
+## passwordRotationProgress
+
+`databases.passwordRotationProgress`
+
+Progress of the HA password rotation running for a cluster, or null when none is
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.databases.passwordRotationProgress({ environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', serviceId: '00000004-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+| `serviceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `completedMembers` | `string[] \| null` | No | — |
+| `error` | `string \| null` | No | — |
+| `memberServiceId` | `string \| null` | No | — |
+| `memberServiceName` | `string \| null` | No | — |
+| `phase` | `string \| null` | No | — |
+
+
+
+---
+
+## pitrHaClusterReplicationHealth
+
+`databases.pitrHaClusterReplicationHealth`
+
+Live replication health for an HA database cluster (Postgres HA, MySQL HA). Use it to gate the Enable/Disable PITR buttons so a rollout can't start while a member is too far behind to rejoin. Returns null when the service isn't an HA root
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.databases.pitrHaClusterReplicationHealth({ environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', rootServiceId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+| `rootServiceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allHealthy` | `boolean \| null` | No | — |
+| `checkedAt` | `string \| null` | No | — |
+| `environmentId` | `string \| null` | No | — |
+| `members` | `object[] \| null` | No | — |
+| `reachable` | `boolean \| null` | No | — |
+| `rootServiceId` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  healthy?: boolean | null,
+  isLeader?: boolean | null,
+  lagMb?: number | null,
+  patroniName?: string | null,
+  serviceId?: string | null,
+  serviceName?: string | null,
+  state?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pitrHaWorkflowProgress
+
+`databases.pitrHaWorkflowProgress`
+
+One-shot read of the current progress of a PITR enable/disable rollout on an HA database cluster. Use it to rehydrate state on page load, then poll this field for updates. Returns null when no rollout has run recently
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.databases.pitrHaWorkflowProgress({ environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', rootServiceId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+| `rootServiceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clusterMutated` | `boolean \| null` | No | — |
+| `completedAt` | `string \| null` | No | — |
+| `currentMemberServiceId` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `engine` | `string \| null` | No | — |
+| `environmentId` | `string \| null` | No | — |
+| `errorMessage` | `string \| null` | No | — |
+| `failedAtPhase` | `string \| null` | No | — |
+| `members` | `object[] \| null` | No | — |
+| `newLeaderServiceId` | `string \| null` | No | — |
+| `phase` | `string \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `rootServiceId` | `string \| null` | No | — |
+| `startedAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `workflowId` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  isLeader?: boolean | null,
+  serviceId?: string | null,
+  serviceName?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## postgresHaClusterUptime
+
+`databases.postgresHaClusterUptime`
+
+One Postgres HA cluster's uptime SLI over the last N days: its row, its windows, its daily rollups. The cluster is named by any of its member services, since an environment can hold more than one. Errors when the service is not part of a Postgres HA cluster
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.databases.postgresHaClusterUptime({ environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', serviceId: '00000004-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `days` | `number` | No | — |
+| `environmentId` | `string` | Yes | — |
+| `serviceId` | `string` | Yes | Any member service of the cluster. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster` | `object \| null` | No | — |
+| `daily` | `object[] \| null` | No | — |
+| `windows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cluster full type">
+
+```text
+{
+  availability?: number | null,
+  degradedMinutes?: number | null,
+  downMinutes?: number | null,
+  environmentId?: string | null,
+  environmentName?: string | null,
+  excludedMinutes?: number | null,
+  lastRedundancyRound?: string | null,
+  measuredMinutes?: number | null,
+  platformDownMinutes?: number | null,
+  projectId?: string | null,
+  projectName?: string | null,
+  recent?: string | null,
+  redundancy?: number | null,
+  redundancyMeasuredMinutes?: number | null,
+  region?: string | null,
+  rootServiceId?: string | null,
+  rootServiceName?: string | null,
+  unknownMinutes?: number | null,
+  upMinutes?: number | null,
+  windows?: number | null,
+  workspaceName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="daily full type">
+
+```text
+{
+  day?: string | null,
+  degradedMinutes?: number | null,
+  downMinutes?: number | null,
+  excludedMinutes?: number | null,
+  measuredMinutes?: number | null,
+  redundancyMeasuredMinutes?: number | null,
+  unknownMinutes?: number | null,
+  upMinutes?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="windows full type">
+
+```text
+{
+  customerInitiated?: boolean | null,
+  endedAt?: string | null,
+  environmentId?: string | null,
+  environmentName?: string | null,
+  evidence?: string | null,
+  failureClass?: string | null,
+  id?: string | null,
+  minutes?: number | null,
+  projectId?: string | null,
+  projectName?: string | null,
+  redundancyClass?: string | null,
+  rootServiceId?: string | null,
+  sli?: string | null,
+  startedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resetPassword
+
+`databases.resetPassword`
+
+Reset database credentials, coordinating all members for an HA cluster. On an HA cluster the rotation keeps running after this returns (`rotationInProgress`); follow `databasePasswordRotationProgress` until it reports DONE
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.railway.api.databases.resetPassword({
+	input: { databaseType: 'example', environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', serviceId: '00000004-5c1e-4d8a-9f43-2b6e1c0a9d17' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  databaseType: string,
+  environmentId: string,
+  serviceId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `newPassword` | `string \| null` | No | — |
+| `rotationInProgress` | `boolean \| null` | No | True when an HA cluster's rotation is still running: `newPassword` is live only once `databasePasswordRotationProgress` reports DONE, and `updatedVariables` is empty until then. |
+| `updatedVariables` | `any \| null` | No | — |
+
+
+
+---
+

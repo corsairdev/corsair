@@ -1,0 +1,371 @@
+---
+title: "Zoho CRM API: Map Dependencies"
+sidebarTitle: "Map Dependencies"
+description: "Zoho CRM API reference for Map Dependencies: 5 `zohocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho CRM API reference](/plugins/zohocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`mapDependencies.create`
+
+Create a field dependency for a layout. To create a field dependency between a parent picklist field and a child picklist field for a specific layout in your Zoho CRM organization. Prerequisites - The selected layout must contain at least two option-based fields.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.mapDependencies.create({
+	module: 'Leads',
+	layoutId: '4876876000000333001',
+	map_dependency: [{
+		parent: { id: '4876876000000333001' },
+		child: { id: '4876876000000333001' },
+		pick_list_values: [{
+			id: '4876876000000333001',
+			maps: [{ id: '4876876000000333001' }],
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | Specify the API name of the module. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to get the valid API names. |
+| `layoutId` | `string` | Yes | Specify the unique identifier of the layout. Use the [Get Layouts API](layouts.yaml#$./settings/layouts.get) to get the ID of the layout. |
+| `csrfToken` | `string` | No | Specify the CSRF token for additional request validation in server-side integrations. |
+| `map_dependency` | `object[]` | Yes | Specify the field dependency configuration to create. |
+
+<AccordionGroup>
+<Accordion title="map_dependency full type">
+
+```text
+{
+  parent: {
+    id: string,
+    api_name?: string
+  },
+  child: {
+    id: string,
+    api_name?: string
+  },
+  pick_list_values: {
+    id: string,
+    actual_value?: string,
+    display_value?: string,
+    maps: {
+      id: string,
+      actual_value?: string,
+      display_value?: string
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `map_dependency` | `object[] \| null` | No | Contains the result of the create operation. |
+
+<AccordionGroup>
+<Accordion title="map_dependency full type">
+
+```text
+{
+  status?: string | null,
+  code?: string | null,
+  message?: string | null,
+  details?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`mapDependencies.delete`
+
+Delete a field dependency. To delete a specific field dependency from a layout in your Zoho CRM organization. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.mapDependencies.delete({ module: 'Leads', layoutId: '4876876000000333001', dependencyId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | Specify the API name of the module. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to get the valid API names. |
+| `layoutId` | `string` | Yes | Specify the unique identifier of the layout. Use the [Get Layouts API](layouts.yaml#$./settings/layouts.get) to get the ID of the layout. |
+| `dependencyId` | `string` | Yes | Specify the unique identifier of the map dependency to retrieve, update, or delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `map_dependency` | `object[] \| null` | No | Contains the result of the delete operation. |
+
+<AccordionGroup>
+<Accordion title="map_dependency full type">
+
+```text
+{
+  status?: string | null,
+  code?: string | null,
+  message?: string | null,
+  details?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`mapDependencies.get`
+
+Get a field dependency by ID. To retrieve the complete details of a specific field dependency from a layout in your Zoho CRM organization, including all picklist value mappings.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.mapDependencies.get({ module: 'Leads', layoutId: '4876876000000333001', dependencyId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | Specify the API name of the module. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to get the valid API names. |
+| `layoutId` | `string` | Yes | Specify the unique identifier of the layout. Use the [Get Layouts API](layouts.yaml#$./settings/layouts.get) to get the ID of the layout. |
+| `dependencyId` | `string` | Yes | Specify the unique identifier of the map dependency to retrieve, update, or delete. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  map_dependency?: {
+    parent?: {
+      id?: string | null,
+      api_name?: string | null
+    } | null,
+    child?: {
+      id?: string | null,
+      api_name?: string | null
+    } | null,
+    pick_list_values?: {
+      id?: string | null,
+      actual_value?: string | null,
+      display_value?: string | null,
+      maps?: {
+        id?: string | null,
+        actual_value?: string | null,
+        display_value?: string | null
+      }[] | null
+    }[] | null,
+    internal?: boolean | null,
+    active?: boolean | null,
+    id?: string | null,
+    source?: number | null,
+    category?: number | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`mapDependencies.list`
+
+Get field dependencies for a layout. To retrieve the list of field dependencies configured for a specific layout in your Zoho CRM organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.mapDependencies.list({ layoutId: '4876876000000333001', module: 'Leads' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `layoutId` | `string` | Yes | Specify the unique identifier of the layout. Use the [Get Layouts API](layouts.yaml#$./settings/layouts.get) to get the ID of the layout. |
+| `module` | `string` | Yes | Specify the API name of the module. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to get the valid API names. |
+| `page` | `number \| string` | No | Specify the page number to retrieve in the paginated response. |
+| `per_page` | `number \| string` | No | Specify the number of records to include on each page of the response. |
+| `filters` | `string` | No | Specify the filter criteria for field dependencies in JSON format. Supported filters allow narrowing results by specific field attributes using **comparator** and **field** attributes. Supported comparator values: **equal**, **in**. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  map_dependency?: {
+    parent?: {
+      id?: string | null,
+      api_name?: string | null
+    } | null,
+    child?: {
+      id?: string | null,
+      api_name?: string | null
+    } | null,
+    sub_module?: {
+      id?: string | null,
+      api_name?: string | null
+    } | null | null,
+    internal?: boolean | null,
+    active?: boolean | null,
+    id?: string | null,
+    source?: number | null,
+    category?: number | null
+  }[] | null,
+  info?: {
+    page?: number | null,
+    per_page?: number | null,
+    count?: number | null,
+    more_records?: boolean | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`mapDependencies.update`
+
+Update an existing field dependency. Updates the picklist value mappings for an existing field dependency. Use \"_delete\": null to remove specific mappings.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.mapDependencies.update({
+	module: 'Leads',
+	layoutId: '4876876000000333001',
+	dependencyId: 'example',
+	map_dependency: [{
+		parent: { id: '4876876000000333001' },
+		child: { id: '4876876000000333001' },
+		pick_list_values: [{
+			id: '4876876000000333001',
+			maps: [{ id: '4876876000000333001' }],
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | Specify the API name of the module. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to get the valid API names. |
+| `layoutId` | `string` | Yes | Specify the unique identifier of the layout. Use the [Get Layouts API](layouts.yaml#$./settings/layouts.get) to get the ID of the layout. |
+| `dependencyId` | `string` | Yes | Specify the unique identifier of the map dependency to retrieve, update, or delete. |
+| `map_dependency` | `object[]` | Yes | Specify the field dependency configuration to update. |
+
+<AccordionGroup>
+<Accordion title="map_dependency full type">
+
+```text
+{
+  parent: {
+    id: string,
+    api_name?: string
+  },
+  child: {
+    id: string,
+    api_name?: string
+  },
+  pick_list_values: {
+    id: string,
+    actual_value?: string,
+    display_value?: string,
+    maps: {
+      id: string,
+      actual_value?: string,
+      display_value?: string,
+      _delete?: null
+    }[]
+  }[],
+  internal?: boolean,
+  active?: boolean,
+  id?: string,
+  source?: number | string,
+  category?: number | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `map_dependency` | `object[] \| null` | No | Contains the result of the update operation. |
+
+<AccordionGroup>
+<Accordion title="map_dependency full type">
+
+```text
+{
+  status?: string | null,
+  code?: string | null,
+  message?: string | null,
+  details?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

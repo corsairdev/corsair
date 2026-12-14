@@ -1,0 +1,132 @@
+---
+title: "Buddy API: Actions"
+sidebarTitle: "Actions"
+description: "Buddy API reference for Actions: 2 `buddyworks.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Buddy API reference](/plugins/buddyworks/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`actions.get`
+
+Read a single configured action by numeric ID in a pipeline.
+
+**Risk:** `read`
+
+```ts
+await corsair.buddyworks.api.actions.get({
+	workspace_domain: 'my-company',
+	project_name: 'my-project',
+	pipeline_id: 123,
+	id: 456,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_domain` | `string` | Yes | The human-readable ID of the workspace |
+| `project_name` | `string` | Yes | The human-readable ID of the project |
+| `pipeline_id` | `number` | Yes | The ID of the pipeline |
+| `id` | `number` | Yes | The ID of the action |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  url?: string | null,
+  html_url?: string | null,
+  id?: number | null,
+  name?: string | null,
+  type?: string | null,
+  current_revision?: string | null,
+  trigger_time?: string | null,
+  run_next?: string | null,
+  run_only_on_first_failure?: boolean | null,
+  disabled?: boolean | null,
+  timeout?: number | null,
+  ignore_errors?: boolean | null,
+  retry_count?: number | null,
+  retry_interval?: number | null,
+  last_execution_status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`actions.list`
+
+List the actions configured on a pipeline, optionally filtered by trigger time.
+
+**Risk:** `read`
+
+```ts
+await corsair.buddyworks.api.actions.list({ workspace_domain: 'my-company', project_name: 'my-project', pipeline_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_domain` | `string` | Yes | The human-readable ID of the workspace |
+| `project_name` | `string` | Yes | The human-readable ID of the project |
+| `pipeline_id` | `number` | Yes | The ID of the pipeline |
+| `trigger_time` | `ON_EVERY_EXECUTION \| ON_SUCCESS \| ON_FAILURE \| ON_BACK_TO_SUCCESS \| ON_WARNING \| ON_WAIT_FOR_APPROVE \| ON_TERMINATE` | No | Filter actions by trigger time |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  url?: string | null,
+  html_url?: string | null,
+  actions?: {
+    url?: string | null,
+    html_url?: string | null,
+    id?: number | null,
+    name?: string | null,
+    type?: string | null,
+    current_revision?: string | null,
+    trigger_time?: string | null,
+    run_next?: string | null,
+    run_only_on_first_failure?: boolean | null,
+    disabled?: boolean | null,
+    timeout?: number | null,
+    ignore_errors?: boolean | null,
+    retry_count?: number | null,
+    retry_interval?: number | null,
+    last_execution_status?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,142 @@
+---
+title: "Carta API: Open Cap Tables"
+sidebarTitle: "Open Cap Tables"
+description: "Carta API reference for Open Cap Tables: 2 `carta.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Carta API reference](/plugins/carta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getOpenCapTable
+
+`openCapTables.getOpenCapTable`
+
+Get an Open Cap Table record related to a previously uploaded OCF package. This endpoint will return a record detailing the status of the processing of an Open Cap Table that was previously uploaded.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.openCapTables.getOpenCapTable({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The open cap table's id |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  openCapTable?: {
+    id?: string | null,
+    createTime?: {
+      value?: string | null
+    } | null,
+    completeTime?: {
+      value?: string | null
+    } | null,
+    state?: string | null,
+    details?: {
+      id?: string | null,
+      createTime?: {
+        value?: string | null
+      } | null,
+      metadata?: any | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## uploadOpenCapTable
+
+`openCapTables.uploadOpenCapTable`
+
+Upload an Open Cap Table Format (OCF) package in binary format to be processed. If the OCF package is successfully uploaded, the `OpenCapTablesService` will begin processing the data with the goal of onboarding the Issuer and its related data on to the Carta platform. Supplying an OCF package to this endpoint will result in the creation of an Open Cap Table record to track the progress of processing the data from the OCF package. This record will be returned in the case of a successful response. This record can also be queried via the `GetCapTable` endpoint. Submits an Open Cap Table package for Carta to onboard the issuer's cap table from. Scope: readwrite_opencaptables.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.carta.api.openCapTables.uploadOpenCapTable({
+	contentType: 'string',
+	data: 'string',
+	extensions: [{ '@type': 'string' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `string` | No | The HTTP Content-Type header value specifying the content type of the body. |
+| `data` | `string` | No | The HTTP request/response body as raw binary. |
+| `extensions` | `object[]` | No | Application specific response metadata. Must be set in the first response<br />for streaming APIs. |
+
+<AccordionGroup>
+<Accordion title="extensions full type">
+
+```text
+{
+  @type?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  openCapTable?: {
+    id?: string | null,
+    createTime?: {
+      value?: string | null
+    } | null,
+    completeTime?: {
+      value?: string | null
+    } | null,
+    state?: string | null,
+    details?: {
+      id?: string | null,
+      createTime?: {
+        value?: string | null
+      } | null,
+      metadata?: any | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

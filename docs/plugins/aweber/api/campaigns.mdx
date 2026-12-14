@@ -1,0 +1,235 @@
+---
+title: "AWeber API: Campaigns"
+sidebarTitle: "Campaigns"
+description: "AWeber API reference for Campaigns: 4 `aweber.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [AWeber API reference](/plugins/aweber/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`campaigns.count`
+
+Returns how many campaigns match the same campaign type as campaigns.find, as a bare integer (AWeber `ws.show=total_size`).
+
+**Risk:** `read`
+
+```ts
+await corsair.aweber.api.campaigns.count({ accountId: 123, listId: 456, campaign_type: 'b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | The account ID |
+| `listId` | `number` | Yes | The list ID |
+| `campaign_type` | `b \| f` | Yes | The campaign type (b - broadcast, f - followup) |
+
+
+
+**Output:** `number`
+
+
+---
+
+## find
+
+`campaigns.find`
+
+Find a collection of either followup("f") or broadcast("b") Campaigns. The collection is ordered with followups messages followed by broadcast messages. The followup messages are sorted by `id` ascending and the broadcast messages are sorted by `sent_at` descending. Returns one page of `entries`; `start` is the zero-based offset of the first entry and `size` takes up to 100 (100 by default).
+
+**Risk:** `read`
+
+```ts
+await corsair.aweber.api.campaigns.find({ accountId: 123, listId: 456, campaign_type: 'b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | The account ID |
+| `listId` | `number` | Yes | The list ID |
+| `campaign_type` | `b \| f` | Yes | The campaign type (b - broadcast, f - followup) |
+| `start` | `number` | No | The pagination starting offset |
+| `size` | `number` | No | The pagination total entries to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | A list of campaign entries |
+| `next_collection_link` | `string \| null` | No | A link to the next page of entries if more entries exist. This attribute is omitted from the collection if there are no more entries. |
+| `prev_collection_link` | `string \| null` | No | A link to the previous page of entries if any exist. This attribute is omitted from the collection if ws.start is 0. |
+| `start` | `number \| null` | No | The starting offset for the page of entries to retrieve |
+| `total_size_link` | `string \| null` | No | Link to the total number of entries |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  campaign_type?: string | null,
+  click_tracking_enabled?: boolean | null,
+  content_type?: string | null,
+  id?: number | null,
+  is_archived?: boolean | null,
+  links_collection_link?: string | null,
+  message_interval?: number | null,
+  message_number?: number | null,
+  resource_type_link?: string | null,
+  scheduled_at?: string | null,
+  self_link?: string | null,
+  sent_at?: string | null,
+  spam_assassin_score?: number | null,
+  stats_collection_link?: string | null,
+  subject?: string | null,
+  total_clicks?: number | null,
+  total_opens?: number | null,
+  total_sent?: number | null,
+  total_spam_complaints?: number | null,
+  total_undelivered?: number | null,
+  total_unsubscribes?: number | null,
+  twitter_account_link?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`campaigns.get`
+
+A followup or broadcast campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.aweber.api.campaigns.get({
+	accountId: 123,
+	listId: 456,
+	campaignType: 'b',
+	campaignId: 789,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | The account ID |
+| `listId` | `number` | Yes | The list ID |
+| `campaignType` | `b \| f` | Yes | The campaign type (b - broadcast, f - followup) |
+| `campaignId` | `number` | Yes | The campaign ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_type` | `string \| null` | No | Type of campaign. (f: followup, b: broadcast) |
+| `click_tracking_enabled` | `boolean \| null` | No | Whether click tracking is enabled |
+| `content_type` | `string \| null` | No | Type of message |
+| `id` | `number \| null` | No | Unique campaign ID for followup or broadcast |
+| `is_archived` | `boolean \| null` | No | Is the campaign in the campaign archive (broadcast only) |
+| `links_collection_link` | `string \| null` | No | A URL to retrieve the Links for this campaign |
+| `message_interval` | `number \| null` | No | Message interval (followup only) |
+| `message_number` | `number \| null` | No | Followup sequence number (followup only) |
+| `resource_type_link` | `string \| null` | No | A link that identifies the type of resource that this collection represents |
+| `scheduled_at` | `string \| null` | No | When broadcast is scheduled to send (broadcast only) |
+| `self_link` | `string \| null` | No | The link to this resource |
+| `sent_at` | `string \| null` | No | Date/Time campaign was sent (broadcast only) |
+| `spam_assassin_score` | `number \| null` | No | SpamAssassin score. Read SpamAssassin's Tips on Deliverability for more detail. |
+| `stats_collection_link` | `string \| null` | No | A link to the statistics collection for this campaign |
+| `subject` | `string \| null` | No | Subject of message |
+| `total_clicks` | `number \| null` | No | Total clicks of this message |
+| `total_opens` | `number \| null` | No | Total number of messages opened |
+| `total_sent` | `number \| null` | No | Total number of messages sent |
+| `total_spam_complaints` | `number \| null` | No | Total number of spam complaints received |
+| `total_undelivered` | `number \| null` | No | Total number of undeliverable messages |
+| `total_unsubscribes` | `number \| null` | No | Total number of unsubscribes from this campaign |
+| `twitter_account_link` | `string \| null` | No | Twitter account where broadcast was tweeted (broadcasts only). Links to Integration. |
+
+
+
+---
+
+## list
+
+`campaigns.list`
+
+The collection of followup ("f") or broadcast ("b") campaigns for the list. The collection is ordered with followups messages followed by broadcast messages. The followup messages are sorted by `id` ascending and the broadcast messages are sorted by `sent_at` descending. Returns one page of `entries`; `start` is the zero-based offset of the first entry and `size` takes up to 100 (100 by default).
+
+**Risk:** `read`
+
+```ts
+await corsair.aweber.api.campaigns.list({ accountId: 123, listId: 456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | The account ID |
+| `listId` | `number` | Yes | The list ID |
+| `start` | `number` | No | The pagination starting offset |
+| `size` | `number` | No | The pagination total entries to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | A list of campaign entries |
+| `next_collection_link` | `string \| null` | No | A link to the next page of entries if more entries exist. This attribute is omitted from the collection if there are no more entries. |
+| `prev_collection_link` | `string \| null` | No | A link to the previous page of entries if any exist. This attribute is omitted from the collection if ws.start is 0. |
+| `start` | `number \| null` | No | The starting offset for the page of entries to retrieve |
+| `total_size` | `number \| null` | No | The total number of entries |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  campaign_type?: string | null,
+  click_tracking_enabled?: boolean | null,
+  content_type?: string | null,
+  id?: number | null,
+  is_archived?: boolean | null,
+  links_collection_link?: string | null,
+  message_interval?: number | null,
+  message_number?: number | null,
+  resource_type_link?: string | null,
+  scheduled_at?: string | null,
+  self_link?: string | null,
+  sent_at?: string | null,
+  spam_assassin_score?: number | null,
+  stats_collection_link?: string | null,
+  subject?: string | null,
+  total_clicks?: number | null,
+  total_opens?: number | null,
+  total_sent?: number | null,
+  total_spam_complaints?: number | null,
+  total_undelivered?: number | null,
+  total_unsubscribes?: number | null,
+  twitter_account_link?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

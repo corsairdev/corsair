@@ -1,0 +1,169 @@
+---
+title: "Shipday plugin"
+sidebarTitle: "Overview"
+description: "Shipday delivery management API integration covering active delivery orders, takeout pickup orders, carriers, on-demand third-party dispatch, partner reporting, and real-time status and driver location webhooks."
+---
+
+Use **Shipday** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Shipday authenticates requests with `Authorization: Basic <API_KEY>` using your raw Shipday API key (not base64-encoded).
+
+Use a company API key for dispatch operations. The three `partners.*` operations require a separate partner API key. Put that key in the API key slot of a separate connection. Corsair sends it as `PARTNER-API-KEY` for those routes.
+
+`orders.query` and `partners.queryOrders` accept inclusive `startCursor` and `endCursor` row positions. Shipday returns the newest matching orders first.
+
+Key integration notes:
+- **`orders.progress`** (`/order/progress/{trackingId}`) requires a premium Shipday plan and is rate-limited to 3 requests per minute per `trackingId`.
+- **Delivery vs. pickup orders**: Delivery orders use `orderNo`, `orderItems`, `tip`, and `totalCost` on `orders.update`, whereas `orders.create` uses `orderNumber`, `orderItem`, `tips`, and `totalOrderCost`. Pickup (takeout) orders live under `/pickup-orders` and return HTTP 204 No Content on `pickupOrders.delete`.
+- **Webhooks**: Shipday sends `orders.statusUpdated` (`POST` on order lifecycle changes, including `ORDER_PIKEDUP` with Shipday's wire spelling) and `carriers.locationUpdated` (Beta `LOCATION_UPDATE` events). Configure an optional validation token (up to 32 characters) via `webhookSecret` or `keys.set_webhook_signature` to verify the `token` header in constant time.
+
+**What you get:**
+
+- 27 typed API operations
+- 2 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/shipday better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/shipday better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/shipday better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/shipday better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { shipday } from '@corsair-dev/shipday';
+
+export const corsair = createCorsair({
+	plugins: [
+		shipday(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Shipday API key before the first call: `pnpm corsair setup --plugin=shipday --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+shipday()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'shipday',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Retrieve active delivery orders**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.shipday.api.orders.list({});
+```
+
+
+**Insert a delivery order**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.shipday.api.orders.create({
+	orderNumber: '99qT5A',
+	customerName: 'John Mason',
+	customerAddress: '556 Crestlake Dr, San Francisco, CA 94132, USA',
+	customerPhoneNumber: '+14152392212',
+	restaurantName: 'Popeyes Louisiana Kitchen',
+	restaurantAddress: '890 Geneva Ave, San Francisco, CA 94112, United States',
+});
+```
+
+
+See the full list on the [API](/plugins/shipday/api) page.
+
+## Webhooks
+
+Fires when an order is assigned, started, picked up, delivered, failed, or has POD uploaded.
+
+```ts
+shipday({
+    webhookHooks: {
+        orders: {
+            statusUpdated: {
+                after: async (ctx, result) => {
+                    console.log('Order event:', result.data?.event, result.data?.order_status);
+                }
+            },
+        },
+    },
+})
+```
+
+Mount your framework handler once (see [Frameworks](/frameworks/next)), then point the provider at that URL. Full event list: [Webhooks](/plugins/shipday/webhooks). Concepts: [Webhooks](/concepts/webhooks), [Hooks](/concepts/hooks).
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/shipday/api">
+    Every `shipday.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/shipday/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

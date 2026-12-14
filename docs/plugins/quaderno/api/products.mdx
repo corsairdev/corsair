@@ -1,0 +1,300 @@
+---
+title: "Quaderno API: Products"
+sidebarTitle: "Products"
+description: "Quaderno API reference for Products: 5 `quaderno.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Quaderno API reference](/plugins/quaderno/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`products.create`
+
+Adds a product. `name`, `code` and `unit_cost` are required, and `kind` is `one_off` or `subscription`, not the value the spec’s example suggests.
+
+**Risk:** `write`
+
+```ts
+await corsair.quaderno.api.products.create({ name: "Consulting hour", code: "CONSULT-1", unit_cost: "150.00", kind: "one_off" });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Product name. |
+| `code` | `string` | Yes | Your own SKU or code. |
+| `unit_cost` | `string \| number` | Yes | Price in major units, such as `10.00` or `10`. |
+| `currency` | `string` | No | Three-letter ISO currency code. Defaults to the account currency. |
+| `description` | `string` | No | — |
+| `product_type` | `good \| service` | No | `good` for a tangible item, `service` otherwise. Defaults to `service`. |
+| `kind` | `one_off \| subscription` | No | `one_off` or `subscription`. Defaults to `one_off`. |
+| `tax_class` | `consulting \| eservice \| ebook \| saas \| standard \| reduced` | No | — |
+| `tax_type` | `included \| excluded` | No | Whether `unit_cost` includes tax. Defaults to `included`. |
+| `tax_based_on` | `customer_country \| country` | No | — |
+| `stock` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  id: number,
+  name?: string | null,
+  code?: string | null,
+  description?: string | null,
+  unit_cost?: string | null,
+  currency?: string | null,
+  product_type?: string | null,
+  kind?: string | null,
+  tax_class?: string | null,
+  tax_type?: string | null,
+  tax_based_on?: string | null,
+  country?: string | null,
+  stock?: string | number | null,
+  url?: string | null,
+  created_at?: number | null,
+  paypal_interval_duration?: number | null,
+  paypal_interval_frequency?: number | null,
+  paypal_interval_unit?: string | null,
+  stripe_plan_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`products.delete`
+
+Removes a product. Existing documents keep the line they were issued with, so past invoices are unaffected.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.quaderno.api.products.delete({ id: 321034 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`products.get`
+
+One product by id, with its price, tax class and the currency it is sold in.
+
+**Risk:** `read`
+
+```ts
+await corsair.quaderno.api.products.get({ id: 321034 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  id: number,
+  name?: string | null,
+  code?: string | null,
+  description?: string | null,
+  unit_cost?: string | null,
+  currency?: string | null,
+  product_type?: string | null,
+  kind?: string | null,
+  tax_class?: string | null,
+  tax_type?: string | null,
+  tax_based_on?: string | null,
+  country?: string | null,
+  stock?: string | number | null,
+  url?: string | null,
+  created_at?: number | null,
+  paypal_interval_duration?: number | null,
+  paypal_interval_frequency?: number | null,
+  paypal_interval_unit?: string | null,
+  stripe_plan_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`products.list`
+
+Your product catalogue, newest first, from the `/items` route. A bare array; page with `created_before`.
+
+**Risk:** `read`
+
+```ts
+await corsair.quaderno.api.products.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | Free-text search. |
+| `limit` | `number` | No | Records to return. Defaults to 25, maximum 100. |
+| `created_before` | `number` | No | Return records created before this object id, newest first. Pass the previous page’s last `id`; the response’s `next_created_before` carries it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `products` | `object[]` | Yes | — |
+| `next_created_before` | `number \| null` | Yes | The id to pass as `created_before` for the next page, or null when this is the last page. |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  id: number,
+  name?: string | null,
+  code?: string | null,
+  description?: string | null,
+  unit_cost?: string | null,
+  currency?: string | null,
+  product_type?: string | null,
+  kind?: string | null,
+  tax_class?: string | null,
+  tax_type?: string | null,
+  tax_based_on?: string | null,
+  country?: string | null,
+  stock?: string | number | null,
+  url?: string | null,
+  created_at?: number | null,
+  paypal_interval_duration?: number | null,
+  paypal_interval_frequency?: number | null,
+  paypal_interval_unit?: string | null,
+  stripe_plan_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`products.update`
+
+Changes a product. Existing documents keep the line they were issued with, so past invoices are unaffected.
+
+**Risk:** `write`
+
+```ts
+await corsair.quaderno.api.products.update({ id: 321034, name: "Consulting hour", code: "CONSULT-1", unit_cost: "175.00" });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | No | Product name. |
+| `code` | `string` | No | Your own SKU or code. |
+| `unit_cost` | `string \| number` | No | Price in major units, such as `10.00` or `10`. |
+| `currency` | `string` | No | Three-letter ISO currency code. Defaults to the account currency. |
+| `description` | `string` | No | — |
+| `product_type` | `good \| service` | No | `good` for a tangible item, `service` otherwise. Defaults to `service`. |
+| `kind` | `one_off \| subscription` | No | `one_off` or `subscription`. Defaults to `one_off`. |
+| `tax_class` | `consulting \| eservice \| ebook \| saas \| standard \| reduced` | No | — |
+| `tax_type` | `included \| excluded` | No | Whether `unit_cost` includes tax. Defaults to `included`. |
+| `tax_based_on` | `customer_country \| country` | No | — |
+| `stock` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  id: number,
+  name?: string | null,
+  code?: string | null,
+  description?: string | null,
+  unit_cost?: string | null,
+  currency?: string | null,
+  product_type?: string | null,
+  kind?: string | null,
+  tax_class?: string | null,
+  tax_type?: string | null,
+  tax_based_on?: string | null,
+  country?: string | null,
+  stock?: string | number | null,
+  url?: string | null,
+  created_at?: number | null,
+  paypal_interval_duration?: number | null,
+  paypal_interval_frequency?: number | null,
+  paypal_interval_unit?: string | null,
+  stripe_plan_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

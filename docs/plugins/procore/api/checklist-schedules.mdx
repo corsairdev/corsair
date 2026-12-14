@@ -1,0 +1,426 @@
+---
+title: "Procore API: Checklist Schedules"
+sidebarTitle: "Checklist Schedules"
+description: "Procore API reference for Checklist Schedules: 5 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createInspection
+
+`checklistSchedules.createInspection`
+
+Create a Checklist (Inspection) Schedule. Creates a Checklist Schedule from a Checklist (Inspection) Template on the Project. Needs approval: it can email the people named in distribution_member_ids.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.checklistSchedules.createInspection({
+	project_id: 6778,
+	schedule: { name: 'New Checklist Schedule' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `schedule` | `object` | Yes | Checklist Schedule object |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  name?: string,
+  private?: boolean,
+  days_created_before_due_date?: number,
+  inspection_template_id?: number,
+  first_inspection_due_at?: string,
+  ends_at?: string,
+  frequency?: once | once_every_two_weeks | daily | weekly | monthly | quarterly | twice_yearly | yearly,
+  location_id?: number,
+  point_of_contact_id?: number,
+  responsible_contractor_id?: number,
+  specification_section_id?: number,
+  assignee_ids?: number[],
+  distribution_member_ids?: number[],
+  equipment_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `first_inspection_due_at` | `string \| number \| null` | No | — |
+| `ends_at` | `string \| number \| null` | No | — |
+| `next_due_at` | `string \| number \| null` | No | — |
+| `frequency` | `string \| number \| null` | No | — |
+| `inspections_created` | `number \| string \| null` | No | — |
+| `total_inspections_scheduled` | `number \| string \| null` | No | — |
+| `inspection_template` | `object \| null` | No | — |
+| `location_id` | `number \| string \| null` | No | — |
+| `assignee_ids` | `(number \| string)[] \| null` | No | — |
+| `point_of_contact_id` | `number \| string \| null` | No | — |
+| `responsible_contractor_id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `equipment_id` | `string \| number \| null` | No | — |
+| `days_created_before_due_date` | `number \| string \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="inspection_template full type">
+
+```text
+{
+  id?: number | string | null,
+  attachment_ids?: (number | string)[] | null,
+  description?: string | number | null,
+  inspection_type?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  name?: string | number | null,
+  trade_id?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`checklistSchedules.delete`
+
+Delete Checklist Schedule. Delete a Checklist Schedule in a specified Project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.checklistSchedules.delete({ project_id: 6778, id: 217354 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Checklist Schedule ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`checklistSchedules.get`
+
+Show Checklist Schedule. Retrieves Checklist Schedule in a specified Project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.checklistSchedules.get({ project_id: 6778, id: 217354 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Checklist Schedule ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `first_inspection_due_at` | `string \| number \| null` | No | — |
+| `ends_at` | `string \| number \| null` | No | — |
+| `next_due_at` | `string \| number \| null` | No | — |
+| `frequency` | `string \| number \| null` | No | — |
+| `inspections_created` | `number \| string \| null` | No | — |
+| `total_inspections_scheduled` | `number \| string \| null` | No | — |
+| `inspection_template` | `object \| null` | No | — |
+| `location_id` | `number \| string \| null` | No | — |
+| `assignee_ids` | `(number \| string)[] \| null` | No | — |
+| `point_of_contact_id` | `number \| string \| null` | No | — |
+| `responsible_contractor_id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `equipment_id` | `string \| number \| null` | No | — |
+| `days_created_before_due_date` | `number \| string \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="inspection_template full type">
+
+```text
+{
+  id?: number | string | null,
+  attachment_ids?: (number | string)[] | null,
+  description?: string | number | null,
+  inspection_type?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  name?: string | number | null,
+  trade_id?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInspection
+
+`checklistSchedules.listInspection`
+
+List Checklist (Inspection) Schedules. Returns the Checklist Schedules from Checklists (Inspections) on the Project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.checklistSchedules.listInspection({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `sort` | `name \| location_id \| first_inspection_due_at \| ends_at \| frequency \| inspections_created \| inspection_template_name \| inspection_type_name \| location_name \| inspection_type_then_name` | No | Sort schedule(s) by the chosen param; check below for a list of options. The direction of sorting is ascending by default; for descending sort, insert the - symbol before the param. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  updated_at?: string,
+  inspection_type_id?: number[],
+  frequency?: string[],
+  location_id?: number[],
+  list_template_id?: number[],
+  assignee_id?: number[],
+  first_inspection_due_at?: string[],
+  ends_at?: string[],
+  ended?: boolean,
+  equipment_id?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  first_inspection_due_at?: string | number | null,
+  ends_at?: string | number | null,
+  next_due_at?: string | number | null,
+  frequency?: string | number | null,
+  inspections_created?: number | string | null,
+  total_inspections_scheduled?: number | string | null,
+  inspection_template?: {
+    id?: number | string | null,
+    attachment_ids?: (number | string)[] | null,
+    description?: string | number | null,
+    inspection_type?: {
+      id?: number | string | null,
+      name?: string | number | null
+    } | null,
+    name?: string | number | null,
+    trade_id?: number | string | null
+  } | null,
+  location_id?: number | string | null,
+  assignee_ids?: (number | string)[] | null,
+  point_of_contact_id?: number | string | null,
+  responsible_contractor_id?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  equipment_id?: string | number | null,
+  days_created_before_due_date?: number | string | null,
+  private?: boolean | null,
+  custom_fields?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateInspection
+
+`checklistSchedules.updateInspection`
+
+Update a Checklist (Inspection) Schedule. Updates a Checklist (Inspection) Schedule in a specified Project. Needs approval: it can email the people named in distribution_member_ids.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.checklistSchedules.updateInspection({
+	project_id: 6778,
+	id: 217354,
+	schedule: { name: 'New Checklist Schedule' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Checklist Schedule ID |
+| `schedule` | `object` | Yes | Checklist Schedule object |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  name?: string,
+  days_created_before_due_date?: number,
+  private?: boolean,
+  first_inspection_due_at?: string,
+  ends_at?: string,
+  frequency?: once | daily | once_every_two_weeks | weekly | monthly | quarterly | twice_yearly | yearly,
+  location_id?: number,
+  point_of_contact_id?: number,
+  responsible_contractor_id?: number,
+  specification_section_id?: number,
+  assignee_ids?: number[],
+  distribution_member_ids?: number[],
+  equipment_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `first_inspection_due_at` | `string \| number \| null` | No | — |
+| `ends_at` | `string \| number \| null` | No | — |
+| `next_due_at` | `string \| number \| null` | No | — |
+| `frequency` | `string \| number \| null` | No | — |
+| `inspections_created` | `number \| string \| null` | No | — |
+| `total_inspections_scheduled` | `number \| string \| null` | No | — |
+| `inspection_template` | `object \| null` | No | — |
+| `location_id` | `number \| string \| null` | No | — |
+| `assignee_ids` | `(number \| string)[] \| null` | No | — |
+| `point_of_contact_id` | `number \| string \| null` | No | — |
+| `responsible_contractor_id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `equipment_id` | `string \| number \| null` | No | — |
+| `days_created_before_due_date` | `number \| string \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="inspection_template full type">
+
+```text
+{
+  id?: number | string | null,
+  attachment_ids?: (number | string)[] | null,
+  description?: string | number | null,
+  inspection_type?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  name?: string | number | null,
+  trade_id?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,471 @@
+---
+title: "Klaviyo API: Segments"
+sidebarTitle: "Segments"
+description: "Klaviyo API reference for Segments: 6 `klaviyo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Klaviyo API reference](/plugins/klaviyo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`segments.create`
+
+Create a segment from a condition group; Klaviyo evaluates it server-side, so the segment is not immediately populated
+
+**Risk:** `write`
+
+```ts
+await corsair.klaviyo.api.segments.create({ name: 'Engaged 30 days', definition: { condition_groups: [] } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The segment name. |
+| `definition` | `Record<string, any>` | Yes | The segment definition, a JSON:API condition group such as &#123; condition_groups: [...] &#125;. Klaviyo evaluates it server-side. |
+
+`definition` is a JSON:API condition group, not the filter string the list routes take. Klaviyo evaluates it asynchronously.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | Related resources requested through `include`. |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: segment,
+  id: string,
+  attributes?: {
+    name?: string | null,
+    created?: string | null,
+    updated?: string | null,
+    is_active?: boolean | null
+  } | null,
+  links?: {
+    self?: string | null,
+    next?: string | null,
+    prev?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  type: string,
+  id: string,
+  attributes?: Record<string, JsonValue> | null,
+  relationships?: Record<string, JsonValue> | null,
+  links?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  prev?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`segments.get`
+
+Read one segment by id, with its active flag
+
+**Risk:** `read`
+
+```ts
+await corsair.klaviyo.api.segments.get({ id: 'SgXy12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | Related resources requested through `include`. |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: segment,
+  id: string,
+  attributes?: {
+    name?: string | null,
+    created?: string | null,
+    updated?: string | null,
+    is_active?: boolean | null
+  } | null,
+  links?: {
+    self?: string | null,
+    next?: string | null,
+    prev?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  type: string,
+  id: string,
+  attributes?: Record<string, JsonValue> | null,
+  relationships?: Record<string, JsonValue> | null,
+  links?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  prev?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`segments.list`
+
+List the segments on the account, filtered and cursor-paged
+
+**Risk:** `read`
+
+```ts
+await corsair.klaviyo.api.segments.list({ pageSize: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | A filter expression such as "equals(email,\\"a@b.com\\")", combined with and()/or(). Field names and operators differ per resource; see Klaviyo filter syntax. |
+| `sort` | `string` | No | Sort field, prefixed with `-` for descending, such as `-created`. |
+| `fields` | `string[]` | No | Return only these fields, as a sparse fieldset. |
+| `cursor` | `string` | No | The `page[cursor]` value, taken from the previous response `links.next`. Omit for the first page. |
+| `pageSize` | `number` | No | Rows per page, 1 to 10. Defaults to 10. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `included` | `object[] \| null` | No | Related resources requested through `include`. |
+| `nextCursor` | `string \| null` | No | Pass as `cursor` to read the next page; absent on the last one. |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: segment,
+  id: string,
+  attributes?: {
+    name?: string | null,
+    created?: string | null,
+    updated?: string | null,
+    is_active?: boolean | null
+  } | null,
+  links?: {
+    self?: string | null,
+    next?: string | null,
+    prev?: string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  type: string,
+  id: string,
+  attributes?: Record<string, JsonValue> | null,
+  relationships?: Record<string, JsonValue> | null,
+  links?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  prev?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## profiles
+
+`segments.profiles`
+
+Page the profiles that currently match a segment
+
+**Risk:** `read`
+
+```ts
+await corsair.klaviyo.api.segments.profiles({ id: 'SgXy12', pageSize: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `filter` | `string` | No | A filter expression such as "equals(email,\\"a@b.com\\")", combined with and()/or(). Field names and operators differ per resource; see Klaviyo filter syntax. |
+| `cursor` | `string` | No | The `page[cursor]` value, taken from the previous response `links.next`. Omit for the first page. |
+| `pageSize` | `number` | No | Rows per page, 1 to 100. Defaults to 20. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `included` | `object[] \| null` | No | Related resources requested through `include`. |
+| `nextCursor` | `string \| null` | No | Pass as `cursor` to read the next page; absent on the last one. |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: profile,
+  id: string,
+  attributes?: {
+    email?: string | null,
+    phone_number?: string | null,
+    external_id?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    organization?: string | null,
+    locale?: string | null,
+    title?: string | null,
+    image?: string | null,
+    location?: {
+      address1?: string | null,
+      address2?: string | null,
+      city?: string | null,
+      country?: string | null,
+      latitude?: string | number | null,
+      longitude?: string | number | null,
+      region?: string | null,
+      zip?: string | null,
+      timezone?: string | null
+    } | null,
+    properties?: Record<string, JsonValue> | null,
+    created?: string | null,
+    updated?: string | null,
+    last_event_date?: string | null,
+    subscriptions?: Record<string, JsonValue> | null,
+    predictive_analytics?: Record<string, JsonValue> | null
+  } | null,
+  links?: {
+    self?: string | null,
+    next?: string | null,
+    prev?: string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  type: string,
+  id: string,
+  attributes?: Record<string, JsonValue> | null,
+  relationships?: Record<string, JsonValue> | null,
+  links?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  prev?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`segments.remove`
+
+Delete a segment; its definition is lost and cannot be restored
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.klaviyo.api.segments.remove({ id: 'SgXy12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## update
+
+`segments.update`
+
+Change a segment name or its condition group
+
+**Risk:** `write`
+
+```ts
+await corsair.klaviyo.api.segments.update({ id: 'SgXy12', name: 'Engaged 60 days' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `definition` | `Record<string, JsonValue>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | Related resources requested through `include`. |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: segment,
+  id: string,
+  attributes?: {
+    name?: string | null,
+    created?: string | null,
+    updated?: string | null,
+    is_active?: boolean | null
+  } | null,
+  links?: {
+    self?: string | null,
+    next?: string | null,
+    prev?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  type: string,
+  id: string,
+  attributes?: Record<string, JsonValue> | null,
+  relationships?: Record<string, JsonValue> | null,
+  links?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  prev?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

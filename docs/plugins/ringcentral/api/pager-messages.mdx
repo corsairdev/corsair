@@ -1,0 +1,148 @@
+---
+title: "RingCentral API: Pager Messages"
+sidebarTitle: "Pager Messages"
+description: "RingCentral API reference for Pager Messages: 1 `ringcentral.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## send
+
+`pagerMessages.send`
+
+Create Internal Text Message. Creates and sends an internal text message (company pager message). RingCentral delivers the pager message to the other extensions. App permission: InternalMessages. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.pagerMessages.send({
+	accountId: '~',
+	extensionId: '~',
+	from: { extensionNumber: '101' },
+	text: 'Server room temperature alarm, please check.',
+	to: [{ extensionNumber: '214' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `from` | `object` | No | Sender of a pager message. |
+| `replyOn` | `number` | No | Internal identifier of a message this message replies to |
+| `text` | `string` | Yes | Text of a pager message. Max length is 1024 symbols (2-byte UTF-16 encoded). If a character is encoded in 4 bytes in UTF-16 it is treated as 2 characters, thus restricting the maximum message length to 512 symbols |
+| `to` | `object[]` | No | Optional if `replyOn` parameter is specified. Receiver of a pager message. |
+
+<AccordionGroup>
+<Accordion title="from full type">
+
+```text
+{
+  extensionId?: string,
+  extensionNumber?: string
+}
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  extensionId?: string,
+  extensionNumber?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Internal identifier of a message |
+| `uri` | `string \| null` | No | Canonical URI of a message |
+| `attachments` | `object[] \| null` | No | The list of message attachments |
+| `availability` | `string \| null` | No | Message availability status. Message in 'Deleted' state is still preserved with all its attachments and can be restored. 'Purged' means that all attachments are already deleted and the message itself is about to be physically deleted shortly |
+| `conversationId` | `number \| null` | No | SMS and Pager only. Identifier of a conversation that the message belongs to |
+| `conversation` | `object \| null` | No | SMS and Pager only. Information about a conversation the message belongs to |
+| `creationTime` | `string \| null` | No | Message creation date/time in ISO 8601 format including timezone, for example 2016-03-10T18:07:52.534Z |
+| `direction` | `string \| null` | No | Text message direction. Note that for some message types not all directions are allowed. For example voicemail messages can be only inbound |
+| `from` | `object \| null` | No | Sender information |
+| `lastModifiedTime` | `string \| null` | No | Date/time when the message was modified on server in ISO 8601 format including timezone, for example 2016-03-10T18:07:52.534Z |
+| `messageStatus` | `string \| null` | No | Message status. Different message types may have different allowed status values. For outbound faxes the aggregated message status is returned. If, for outbound message, a status for at least one recipient is 'Queued', then the 'Queued' value is returned. If a status for at least one recipient is 'SendingFailed', then the 'SendingFailed' value is returned. In other cases the 'Sent' status is returned |
+| `pgToDepartment` | `boolean \| null` | No | Pager only. `true` if at least one of a message recipients is 'Department' extension |
+| `priority` | `string \| null` | No | Message priority |
+| `readStatus` | `string \| null` | No | Message read status |
+| `subject` | `string \| null` | No | Message subject. For SMS and Pager messages it replicates message text which is also returned as an attachment |
+| `to` | `object[] \| null` | No | Recipient information |
+| `type` | `string \| null` | No | Message type |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  uri?: string | null,
+  type?: string | null,
+  contentType?: string | null,
+  vmDuration?: number | null,
+  fileName?: string | null,
+  size?: number | null,
+  height?: number | null,
+  width?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="conversation full type">
+
+```text
+{
+  id?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="from full type">
+
+```text
+{
+  extensionNumber?: string | null,
+  extensionId?: string | null,
+  location?: string | null,
+  name?: string | null,
+  phoneNumber?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  extensionNumber?: string | null,
+  extensionId?: string | null,
+  location?: string | null,
+  target?: boolean | null,
+  messageStatus?: string | null,
+  faxErrorCode?: string | null,
+  name?: string | null,
+  phoneNumber?: string | null,
+  recipientId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

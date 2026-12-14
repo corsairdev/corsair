@@ -1,0 +1,178 @@
+---
+title: "Squarespace API: Inventory"
+sidebarTitle: "Inventory"
+description: "Squarespace API reference for Inventory: 3 `squarespace.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Squarespace API reference](/plugins/squarespace/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## adjust
+
+`inventory.adjust`
+
+Adjust stock quantities. Squarespace POST /1.0/commerce/inventory/adjustments.
+
+**Risk:** `write`
+
+```ts
+await corsair.squarespace.api.inventory.adjust({ idempotencyKey: 'northwind-idempotencykey' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | Yes | Required for idempotent requests. Refer to the idempotency key guide for requirements. |
+| `decrementOperations` | `object[]` | No | Optional; array of objects. Subtracts stock quantity for InventoryItems. |
+| `incrementOperations` | `object[]` | No | Optional; array of objects. Increments stock quantity for InventoryItems. |
+| `setFiniteOperations` | `object[]` | No | Optional; array of objects. Sets the exact stock quantity for InventoryItems. |
+| `setUnlimitedOperations` | `string[]` | No | Optional; array of InventoryItem ids. Marks stock quantity as "unlimited" for the given InventoryItems. |
+
+<AccordionGroup>
+<Accordion title="decrementOperations full type">
+
+```text
+{
+  quantity?: number,
+  variantId?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="incrementOperations full type">
+
+```text
+{
+  quantity?: number,
+  variantId?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="setFiniteOperations full type">
+
+```text
+{
+  quantity?: number,
+  variantId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Squarespace accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`inventory.get`
+
+Get inventory. Squarespace GET /1.0/commerce/inventory/&#123;variantIdCsvs&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.squarespace.api.inventory.get({ variantIdCsvs: 'northwind-variantidcsvs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variantIdCsvs` | `string` | Yes | Specifies the InventoryItems to retrieve. Multiple InventoryItems can be retrieved by providing a comma-separated list: &#123;id1&#125;,&#123;id2&#125;..., though the same sequence is not guaranteed in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inventory` | `object[] \| null` | No | Array of InventoryItem resources. If the merchant site doesn't have any physical or service products, this array is empty. |
+
+<AccordionGroup>
+<Accordion title="inventory full type">
+
+```text
+{
+  descriptor?: string | null,
+  isUnlimited?: boolean | null,
+  quantity?: number | null,
+  sku?: string | null,
+  variantId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`inventory.list`
+
+List inventory. Squarespace GET /1.0/commerce/inventory.
+
+**Risk:** `read`
+
+```ts
+await corsair.squarespace.api.inventory.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Identifies where the next page of results should begin. Should be the value of pagination.nextPageCursor from a previous response. If not present or empty, the endpoint returns up to 50 InventoryItems. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inventory` | `object[] \| null` | No | Array of InventoryItem resources. If the merchant site doesn't have any physical or service product variants, this array is empty. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="inventory full type">
+
+```text
+{
+  descriptor?: string | null,
+  isUnlimited?: boolean | null,
+  quantity?: number | null,
+  sku?: string | null,
+  variantId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  hasNextPage?: boolean | null,
+  nextPageCursor?: string | null,
+  nextPageUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,475 @@
+---
+title: "Front API: Channels"
+sidebarTitle: "Channels"
+description: "Front API reference for Channels: 8 `front.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Front API reference](/plugins/front/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createByInboxes
+
+`channels.createByInboxes`
+
+Create a channel in an inbox. Required scope: `channels:write`
+
+**Risk:** `destructive`
+
+```ts
+await corsair.front.api.channels.createByInboxes({ inbox_id: 'inb_123', type: 'custom' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The Inbox ID |
+| `name` | `string` | No | Name of the channel |
+| `settings` | `object` | No | Settings of the channel |
+| `type` | `custom \| smtp \| twilio` | Yes | Type of the channel |
+| `send_as` | `string` | No | Sending address of your channel. Required for SMTP and Twilio channels. |
+| `application_uid` | `string` | No | The UID of a developer app that defines a channel. When provided, an application channel bound to that app is created (the channel `type` must be "custom"). |
+| `credentials` | `object` | No | Credentials used to authenticate requests to the application's service. Only used with `application_uid`, and its shape depends on the application server's authentication type: - `none`: omit. - `api_key`: `{ "api_key": string }`. - `basic`: `{ "username": string, "password": string }`. - `bearer`: `{ "access_token": string }`. - OAuth2 `client_credentials`: `{ "client_id": string, "client_secret": string }` - OAuth2 `password`: `{ "username": string, "password": string }` - OAuth2 `authorization_code`: omit. The channel is created unauthenticated and the OAuth flow must be completed interactively afterwards. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  undo_send_time?: 0 | 5 | 10 | 15 | 30 | 60,
+  all_teammates_can_reply?: boolean,
+  webhook_url?: string,
+  sid?: string,
+  auth_token?: string
+}
+```
+</Accordion>
+
+<Accordion title="credentials full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Front accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`channels.get`
+
+Fetch a channel. Required scope: `channels:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.channels.get({ channel_id: 'cha_3qhl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | The Channel ID. Alternatively, you can supply the channel address as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier for the channel |
+| `name` | `string \| null` | No | The name of the channel |
+| `address` | `string \| null` | No | Address receiving the messages |
+| `type` | `string \| null` | No | Type of the channel |
+| `send_as` | `string \| null` | No | Address which appears as the sender for messages sent from Front |
+| `settings` | `object \| null` | No | Channel settings |
+| `is_private` | `boolean \| null` | No | Whether or not the channel is individual |
+| `is_valid` | `boolean \| null` | No | Whether or not the channel configuration is valid |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null,
+  related?: {
+    inbox?: string | null | null,
+    owner?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  undo_send_time?: number | null,
+  all_teammates_can_reply?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`channels.list`
+
+List the channels of the company. Required scope: `channels:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.channels.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_results full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      inbox?: string | null | null,
+      owner?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  address?: string | null,
+  type?: string | null,
+  send_as?: string | null,
+  settings?: {
+    undo_send_time?: number | null,
+    all_teammates_can_reply?: boolean | null
+  } | null,
+  is_private?: boolean | null,
+  is_valid?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByInboxes
+
+`channels.listByInboxes`
+
+List the channels in an inbox. Required scope: `channels:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.channels.listByInboxes({ inbox_id: 'inb_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The Inbox ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_results full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      inbox?: string | null | null,
+      owner?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  address?: string | null,
+  type?: string | null,
+  send_as?: string | null,
+  settings?: {
+    undo_send_time?: number | null,
+    all_teammates_can_reply?: boolean | null
+  } | null,
+  is_private?: boolean | null,
+  is_valid?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByTeammates
+
+`channels.listByTeammates`
+
+List the channels of a teammate. Required scope: `channels:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.channels.listByTeammates({ teammate_id: 'tea_37j' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teammate_id` | `string` | Yes | The teammate ID. Alternatively, you can supply an email as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_results full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      inbox?: string | null | null,
+      owner?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  address?: string | null,
+  type?: string | null,
+  send_as?: string | null,
+  settings?: {
+    undo_send_time?: number | null,
+    all_teammates_can_reply?: boolean | null
+  } | null,
+  is_private?: boolean | null,
+  is_valid?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByTeams
+
+`channels.listByTeams`
+
+List the channels of a team (workspace). Required scope: `channels:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.channels.listByTeams({ team_id: 'tim_3qhl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | The team ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_results full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      inbox?: string | null | null,
+      owner?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  address?: string | null,
+  type?: string | null,
+  send_as?: string | null,
+  settings?: {
+    undo_send_time?: number | null,
+    all_teammates_can_reply?: boolean | null
+  } | null,
+  is_private?: boolean | null,
+  is_valid?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`channels.update`
+
+Update a channel. Required scope: `channels:write`
+
+**Risk:** `write`
+
+```ts
+await corsair.front.api.channels.update({ channel_id: 'cha_3qhl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | The Channel ID. Alternatively, you can supply the channel address as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). |
+| `name` | `string` | No | Name of the channel |
+| `inbox_id` | `string` | No | ID of the inbox to move this channel to. Will also move corresponding conversations. |
+| `settings` | `object` | No | Settings to replace. For custom channels, all settings may be replaced. For all other channels, only `undo_send_time` and `all_teammates_can_reply` may be replaced. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  undo_send_time?: 0 | 5 | 10 | 15 | 30 | 60,
+  all_teammates_can_reply?: boolean,
+  webhook_url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Front accepted the call; it answered with no body. |
+
+
+
+---
+
+## validate
+
+`channels.validate`
+
+Asynchronously validate an SMTP channel (this endpoint is irrelevant to other channel types). When you create an SMTP channel via the API, [create a channel](https://dev.frontapp.com/reference/post_inboxes-inbox-id-channels) with type smtp and the send_as set to the needed email address. You then [configure the email provider](https://help.front.com/en/articles/2081), after which you use this endpoint to asynchronously validate the SMTP settings. Required scope: `channels:write`
+
+**Risk:** `write`
+
+```ts
+await corsair.front.api.channels.validate({ channel_id: 'cha_3qhl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | The Channel ID. Alternatively, you can supply the channel address as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+
+
+
+---
+

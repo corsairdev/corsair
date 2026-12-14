@@ -1,0 +1,396 @@
+---
+title: "Elasticsearch API: Reindex"
+sidebarTitle: "Reindex"
+description: "Elasticsearch API reference for Reindex: 3 `elasticsearch.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Elasticsearch API reference](/plugins/elasticsearch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## reindex.cancel
+
+`reindex.reindex.cancel`
+
+Cancel an ongoing reindex task.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticsearch.api.reindex.reindex.cancel({ task_id: 'oT-SB43nQgmge6zPwi6KYw:285' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | — |
+| `wait_for_completion` | `boolean` | No | If `true` (the default), the request blocks until the cancellation is complete and returns the final task state. If `false`, the request returns immediately with `acknowledged: true`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | Present and `true` when `wait_for_completion=false`. |
+| `completed` | `boolean \| null` | No | Whether the reindex task has completed. Present when `wait_for_completion=true`. |
+| `id` | `string \| null` | No | The ID of the reindex task. The value is the ID assigned when the task was first created and remains stable across node-shutdown relocations. Present when `wait_for_completion=true`. |
+| `description` | `string \| null` | No | A sanitized description of the reindex operation. |
+| `start_time_in_millis` | `number \| null` | No | The time at which the reindex task started, in milliseconds since the Unix epoch. |
+| `start_time` | `string \| null` | No | The time at which the reindex task started, as an ISO 8601 formatted string. |
+| `running_time` | `string \| string \| string \| null` | No | The elapsed running time of the reindex task, in a human-readable format. Only present when the request includes the `?human=true` query parameter. |
+| `running_time_in_nanos` | `number \| null` | No | The elapsed running time of the reindex task, in nanoseconds. |
+| `cancelled` | `boolean \| null` | No | Whether the reindex task has been cancelled. |
+| `status` | `object \| null` | No | The status of the reindex operation at the time of cancellation. |
+| `error` | `object \| null` | No | The error that caused the reindex task to fail, if any. |
+| `response` | `object \| null` | No | The final result of the reindex operation, if it completed before being cancelled. |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  slice_id?: number | null,
+  batches?: number | null,
+  created?: number | null,
+  deleted?: number | null,
+  noops?: number | null,
+  requests_per_second?: number | null,
+  retries?: {
+    bulk?: number | null,
+    search?: number | null
+  } | null,
+  throttled?: string | string | string | null,
+  throttled_millis?: number | null,
+  throttled_until?: string | string | string | null,
+  throttled_until_millis?: number | null,
+  total?: number | null,
+  updated?: number | null,
+  version_conflicts?: number | null,
+  cancelled?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  type?: string | null,
+  reason?: string | string | null | null,
+  stack_trace?: string | null,
+  caused_by?: {
+    type?: string | null,
+    reason?: string | string | null | null,
+    stack_trace?: string | null,
+    caused_by?: (recursive) | null,
+    root_cause?: (recursive)[] | null,
+    suppressed?: (recursive)[] | null
+  } | null,
+  root_cause?: {
+    type?: string | null,
+    reason?: string | string | null | null,
+    stack_trace?: string | null,
+    caused_by?: (recursive) | null,
+    root_cause?: (recursive)[] | null,
+    suppressed?: (recursive)[] | null
+  }[] | null,
+  suppressed?: {
+    type?: string | null,
+    reason?: string | string | null | null,
+    stack_trace?: string | null,
+    caused_by?: (recursive) | null,
+    root_cause?: (recursive)[] | null,
+    suppressed?: (recursive)[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="response full type">
+
+```text
+{
+  batches?: number | null,
+  created?: number | null,
+  deleted?: number | null,
+  failures?: {
+    cause?: {
+      type?: string | null,
+      reason?: string | string | null | null,
+      stack_trace?: string | null,
+      caused_by?: (recursive) | null,
+      root_cause?: (recursive)[] | null,
+      suppressed?: (recursive)[] | null
+    } | null,
+    id?: string | null,
+    index?: string | null,
+    status?: number | null
+  }[] | null,
+  noops?: number | null,
+  requests_per_second?: number | null,
+  retries?: {
+    bulk?: number | null,
+    search?: number | null
+  } | null,
+  throttled_millis?: number | null,
+  throttled_until_millis?: number | null,
+  timed_out?: boolean | null,
+  took?: number | null,
+  total?: number | null,
+  updated?: number | null,
+  version_conflicts?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reindex.get
+
+`reindex.reindex.get`
+
+Get the status and progress of a specific reindex task.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.reindex.reindex.get({ task_id: 'oT-SB43nQgmge6zPwi6KYw:285' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | — |
+| `wait_for_completion` | `boolean` | No | If `true`, the request blocks until the reindex task completes, then returns the result. |
+| `timeout` | `string \| -1 \| 0` | No | The period to wait for the reindex task to complete when `wait_for_completion` is `true`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `completed` | `boolean \| null` | No | Whether the reindex task has completed. |
+| `id` | `string \| null` | No | The ID of the reindex task. The value is the ID assigned when the task was first created and remains stable across node-shutdown relocations. |
+| `description` | `string \| null` | No | A sanitized description of the reindex operation (source and destination indices, and optionally remote host info). |
+| `start_time_in_millis` | `number \| null` | No | The time at which the reindex task started, in milliseconds since the Unix epoch. |
+| `start_time` | `string \| null` | No | The time at which the reindex task started, as an ISO 8601 formatted string. Only present when the request includes the `?human=true` query parameter. |
+| `running_time` | `string \| string \| string \| null` | No | The elapsed running time of the reindex task, in a human-readable format. Only present when the request includes the `?human=true` query parameter. |
+| `running_time_in_nanos` | `number \| null` | No | The elapsed running time of the reindex task, in nanoseconds. |
+| `cancelled` | `boolean \| null` | No | Whether the reindex task has been cancelled. |
+| `status` | `object \| null` | No | The current progress of the reindex operation. |
+| `error` | `object \| null` | No | The error that caused the reindex task to fail, if any. |
+| `response` | `object \| null` | No | The final result of the completed reindex operation, if the task has finished successfully. |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  slice_id?: number | null,
+  batches?: number | null,
+  created?: number | null,
+  deleted?: number | null,
+  noops?: number | null,
+  requests_per_second?: number | null,
+  retries?: {
+    bulk?: number | null,
+    search?: number | null
+  } | null,
+  throttled?: string | string | string | null,
+  throttled_millis?: number | null,
+  throttled_until?: string | string | string | null,
+  throttled_until_millis?: number | null,
+  total?: number | null,
+  updated?: number | null,
+  version_conflicts?: number | null,
+  cancelled?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  type?: string | null,
+  reason?: string | string | null | null,
+  stack_trace?: string | null,
+  caused_by?: {
+    type?: string | null,
+    reason?: string | string | null | null,
+    stack_trace?: string | null,
+    caused_by?: (recursive) | null,
+    root_cause?: (recursive)[] | null,
+    suppressed?: (recursive)[] | null
+  } | null,
+  root_cause?: {
+    type?: string | null,
+    reason?: string | string | null | null,
+    stack_trace?: string | null,
+    caused_by?: (recursive) | null,
+    root_cause?: (recursive)[] | null,
+    suppressed?: (recursive)[] | null
+  }[] | null,
+  suppressed?: {
+    type?: string | null,
+    reason?: string | string | null | null,
+    stack_trace?: string | null,
+    caused_by?: (recursive) | null,
+    root_cause?: (recursive)[] | null,
+    suppressed?: (recursive)[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="response full type">
+
+```text
+{
+  batches?: number | null,
+  created?: number | null,
+  deleted?: number | null,
+  failures?: {
+    cause?: {
+      type?: string | null,
+      reason?: string | string | null | null,
+      stack_trace?: string | null,
+      caused_by?: (recursive) | null,
+      root_cause?: (recursive)[] | null,
+      suppressed?: (recursive)[] | null
+    } | null,
+    id?: string | null,
+    index?: string | null,
+    status?: number | null
+  }[] | null,
+  noops?: number | null,
+  requests_per_second?: number | null,
+  retries?: {
+    bulk?: number | null,
+    search?: number | null
+  } | null,
+  throttled_millis?: number | null,
+  throttled_until_millis?: number | null,
+  timed_out?: boolean | null,
+  took?: number | null,
+  total?: number | null,
+  updated?: number | null,
+  version_conflicts?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reindex.list
+
+`reindex.reindex.list`
+
+Get information about all currently running reindex tasks.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.reindex.reindex.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `detailed` | `boolean` | No | If `true`, include detailed task status information in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reindex` | `object[] \| null` | No | The list of currently running reindex tasks. |
+| `task_failures` | `object[] \| null` | No | Per-task failures encountered while listing reindex tasks. Tasks that failed are not included in the `reindex` array. |
+| `node_failures` | `object[] \| null` | No | Node-level failures encountered while listing reindex tasks. Typically populated when a node disconnects or stops responding mid-request, reindex tasks running on such nodes will be missing from the `reindex` array for the duration of the disruption. |
+
+<AccordionGroup>
+<Accordion title="reindex full type">
+
+```text
+{
+  id?: string | null,
+  description?: string | null,
+  start_time_in_millis?: number | null,
+  start_time?: string | null,
+  running_time?: string | string | string | null,
+  running_time_in_nanos?: number | null,
+  cancelled?: boolean | null,
+  status?: {
+    slice_id?: number | null,
+    batches?: number | null,
+    created?: number | null,
+    deleted?: number | null,
+    noops?: number | null,
+    requests_per_second?: number | null,
+    retries?: {
+      bulk?: number | null,
+      search?: number | null
+    } | null,
+    throttled?: string | string | string | null,
+    throttled_millis?: number | null,
+    throttled_until?: string | string | string | null,
+    throttled_until_millis?: number | null,
+    total?: number | null,
+    updated?: number | null,
+    version_conflicts?: number | null,
+    cancelled?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="task_failures full type">
+
+```text
+{
+  task_id?: number | null,
+  node_id?: string | null,
+  status?: string | null,
+  reason?: {
+    type?: string | null,
+    reason?: string | string | null | null,
+    stack_trace?: string | null,
+    caused_by?: (recursive) | null,
+    root_cause?: (recursive)[] | null,
+    suppressed?: (recursive)[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="node_failures full type">
+
+```text
+{
+  type?: string | null,
+  reason?: string | string | null | null,
+  stack_trace?: string | null,
+  caused_by?: (recursive) | null,
+  root_cause?: (recursive)[] | null,
+  suppressed?: (recursive)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

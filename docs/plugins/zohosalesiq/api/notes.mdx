@@ -1,0 +1,298 @@
+---
+title: "Zoho SalesIQ API: Notes"
+sidebarTitle: "Notes"
+description: "Zoho SalesIQ API reference for Notes: 5 `zohosalesiq.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho SalesIQ API reference](/plugins/zohosalesiq/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addConversations
+
+`notes.addConversations`
+
+Add a note to a conversation.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosalesiq.api.notes.addConversations({ portalid: '3888833000000114027', id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portalid` | `string` | Yes | Validation pattern for SalesIQ portal identifiers |
+| `id` | `string` | Yes | Validation pattern for numeric resource identifiers |
+| `notes` | `string` | No | Content of the note to be added |
+| `message_id` | `string` | No | Identifier of the chat message associated with the note |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | The API endpoint URL that was called. |
+| `object` | `string \| null` | No | The type of the response object. |
+| `data` | `object \| null` | No | Response data payload. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  creator?: {
+    name?: string | null,
+    id?: string | null
+  } | null,
+  note?: string | null,
+  created_time?: string | null,
+  chat_message?: {
+    sequence_id?: string | null,
+    sender?: {
+      name?: string | null,
+      type?: string | null,
+      id?: string | null
+    } | null,
+    type?: string | null,
+    message?: {
+      text?: string | null
+    } | null,
+    time?: string | null,
+    last_message_time?: string | null,
+    id?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## conversations.delete
+
+`notes.conversations.delete`
+
+Delete a note.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohosalesiq.api.notes.conversations.delete({ portalid: '3888833000000114027', noteid: '4876876000000333001', id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portalid` | `string` | Yes | Validation pattern for SalesIQ portal identifiers |
+| `noteid` | `string` | Yes | Validation pattern for note identifiers |
+| `id` | `string` | Yes | Validation pattern for numeric resource identifiers |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoSalesIQ accepted the call; it answered with no body. |
+
+
+
+---
+
+## getConversations
+
+`notes.getConversations`
+
+Get a specific note.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosalesiq.api.notes.getConversations({ portalid: '3888833000000114027', noteid: '4876876000000333001', id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portalid` | `string` | Yes | Validation pattern for SalesIQ portal identifiers |
+| `noteid` | `string` | Yes | Validation pattern for note identifiers |
+| `id` | `string` | Yes | Validation pattern for numeric resource identifiers |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | The API endpoint URL that was called. |
+| `object` | `string \| null` | No | The type of the response object. |
+| `data` | `object \| null` | No | Response data payload. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  note?: string | null,
+  type?: string | null,
+  creator?: {
+    name?: string | null,
+    id?: string | null
+  } | null,
+  hasEditAccess?: boolean | null,
+  created_time?: string | null,
+  action?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listConversations
+
+`notes.listConversations`
+
+List all notes in a conversation.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosalesiq.api.notes.listConversations({ portalid: '3888833000000114027', id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portalid` | `string` | Yes | Validation pattern for SalesIQ portal identifiers |
+| `sortby` | `string` | No | Specifies the sort order for notes by creation time. Use 'asc' for oldest-first or 'desc' for newest-first. |
+| `id` | `string` | Yes | Validation pattern for numeric resource identifiers |
+| `to_time` | `number \| string` | No | Unix timestamp in milliseconds specifying the upper bound of the time range. Only notes created on or before this time will be returned. |
+| `from_time` | `number \| string` | No | Unix timestamp in milliseconds specifying the lower bound of the time range. Only notes created on or after this time will be returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | API endpoint URL for the notes request |
+| `object` | `string \| null` | No | Type of the parent resource |
+| `data` | `object[] \| null` | No | List of conversation notes |
+| `more_data_available` | `boolean \| null` | No | Indicates whether more notes are available for pagination |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  modified_by?: {
+    name?: string | null,
+    time?: string | null,
+    id?: string | null
+  } | null,
+  note?: string | null,
+  type?: string | null,
+  creator?: {
+    name?: string | null,
+    id?: string | null
+  } | null,
+  hasEditAccess?: boolean | null,
+  created_time?: string | null,
+  action?: string | null,
+  chat_message?: {
+    sequence_id?: string | null,
+    sender?: {
+      name?: string | null,
+      type?: string | null,
+      id?: string | null
+    } | null,
+    type?: string | null,
+    message?: {
+      text?: string | null
+    } | null,
+    time?: string | null,
+    last_message_time?: string | null,
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateConversations
+
+`notes.updateConversations`
+
+Update a note.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosalesiq.api.notes.updateConversations({ portalid: '3888833000000114027', noteid: '4876876000000333001', id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portalid` | `string` | Yes | Validation pattern for SalesIQ portal identifiers |
+| `noteid` | `string` | Yes | Validation pattern for note identifiers |
+| `id` | `string` | Yes | Validation pattern for numeric resource identifiers |
+| `notes` | `string` | No | Updated content of the note |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | The API endpoint URL that was called. |
+| `object` | `string \| null` | No | The type of the response object. |
+| `data` | `object \| null` | No | Response data payload. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  modified_by?: {
+    name?: string | null,
+    time?: string | null,
+    id?: string | null
+  } | null,
+  note?: string | null,
+  type?: string | null,
+  creator?: {
+    name?: string | null,
+    id?: string | null
+  } | null,
+  hasEditAccess?: boolean | null,
+  created_time?: string | null,
+  action?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

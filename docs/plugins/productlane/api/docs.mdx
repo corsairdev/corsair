@@ -1,0 +1,1113 @@
+---
+title: "Productlane API: Docs"
+sidebarTitle: "Docs"
+description: "Productlane API reference for Docs: 24 `productlane.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Productlane API reference](/plugins/productlane/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## acceptDocsDraft
+
+`docs.acceptDocsDraft`
+
+Merge the draft. EDIT writes a new version of the article; CREATE materializes a new (unpublished) article; DELETE soft-deletes the article. Returns `superseded` instead of `accepted` when the draft no longer applies cleanly.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productlane.api.docs.acceptDocsDraft({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `draft \| open \| accepted \| rejected \| superseded` | Yes | — |
+| `article_id` | `string \| null` | Yes | — |
+| `applied_version_id` | `string \| null` | Yes | — |
+
+
+
+---
+
+## createDocsArticle
+
+`docs.createDocsArticle`
+
+Create a help-center article. Pass `language` to fill a translation row instead of the base row. Pass `translate: true` to queue AI translations once it exists. Requires the docs:write scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.docs.createDocsArticle({ title: 'content', content: 'content', group_id: 'group_sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `content` | `string` | Yes | — |
+| `summary` | `string` | No | — |
+| `group_id` | `string` | No | — |
+| `parent_article_id` | `string` | No | — |
+| `portal_instance_id` | `string \| null` | No | — |
+| `order` | `number` | No | — |
+| `published` | `boolean` | No | — |
+| `visibility` | `public \| shared_link \| agent \| internal \| unlisted` | No | — |
+| `icon` | `string` | No | — |
+| `image_url` | `string \| null` | No | — |
+| `language` | `string` | No | — |
+| `translate` | `boolean` | No | — |
+
+Provide group_id unless parent_article_id is set; a child article inherits its parent group.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `summary` | `string` | Yes | — |
+| `content` | `string` | Yes | — |
+| `icon` | `string` | Yes | — |
+| `url_name` | `string` | Yes | — |
+| `published` | `boolean` | Yes | — |
+| `visibility` | `public \| unlisted` | Yes | — |
+| `visibility_tier` | `public \| shared_link \| agent \| internal` | Yes | — |
+| `kind` | `doc \| link` | Yes | — |
+| `external_url` | `string \| null` | Yes | — |
+| `archived` | `boolean` | Yes | — |
+| `show_on_home_page` | `boolean` | Yes | — |
+| `image_url` | `string \| null` | Yes | — |
+| `group_id` | `string \| null` | Yes | — |
+| `parent_article_id` | `string \| null` | Yes | — |
+| `order` | `number` | Yes | — |
+| `portal_instance_id` | `string \| null` | Yes | — |
+
+
+
+---
+
+## createDocsDraft
+
+`docs.createDocsDraft`
+
+Propose an article change for review. `kind: edit` edits an existing article, `kind: create` proposes a new article, `kind: delete` proposes removal.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.docs.createDocsDraft({ kind: 'edit' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `edit \| create \| delete` | Yes | — |
+| `article_id` | `string` | No | — |
+| `title` | `string` | No | — |
+| `content` | `string` | No | — |
+| `allow_image_removal` | `boolean` | No | — |
+| `group_id` | `string` | No | — |
+| `submit_for_review` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `kind` | `edit \| create \| delete` | Yes | — |
+| `status` | `draft \| open \| accepted \| rejected \| superseded` | Yes | — |
+| `article_id` | `string \| null` | Yes | — |
+| `group_id` | `string \| null` | Yes | — |
+| `portal_instance_id` | `string \| null` | Yes | — |
+| `content` | `string` | Yes | — |
+| `title` | `string \| null` | Yes | — |
+| `created_by_user_id` | `string \| null` | Yes | — |
+| `closed_at` | `string \| null` | Yes | — |
+
+
+
+---
+
+## createDocsGroup
+
+`docs.createDocsGroup`
+
+Create a help-center group. Requires the docs:write scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.docs.createDocsGroup({ name: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `portal_instance_id` | `string \| null` | No | — |
+| `tab_id` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `order` | `number` | Yes | — |
+| `portal_instance_id` | `string \| null` | Yes | — |
+| `tab_id` | `string \| null` | Yes | — |
+
+
+
+---
+
+## createDocsTab
+
+`docs.createDocsTab`
+
+Add a docs tab after the portal's other tabs. Put groups in it with `tab_id` on POST or PATCH /docs/groups. Refused while the tab style is the header link.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.docs.createDocsTab({ name: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `icon` | `string` | No | — |
+| `portal_instance_id` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `icon` | `string` | Yes | — |
+| `kind` | `docs \| api_reference` | Yes | — |
+| `order` | `number` | Yes | — |
+| `slug` | `string \| null` | Yes | — |
+| `published` | `boolean` | Yes | — |
+| `portal_instance_id` | `string \| null` | Yes | — |
+
+
+
+---
+
+## declineDocsDraft
+
+`docs.declineDocsDraft`
+
+Reject the draft. Keeps the row for audit but marks it as REJECTED so it stops appearing in the open queue.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.docs.declineDocsDraft({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `kind` | `edit \| create \| delete` | Yes | — |
+| `status` | `draft \| open \| accepted \| rejected \| superseded` | Yes | — |
+| `article_id` | `string \| null` | Yes | — |
+| `group_id` | `string \| null` | Yes | — |
+| `portal_instance_id` | `string \| null` | Yes | — |
+| `content` | `string` | Yes | — |
+| `title` | `string \| null` | Yes | — |
+| `created_by_user_id` | `string \| null` | Yes | — |
+| `closed_at` | `string \| null` | Yes | — |
+
+
+
+---
+
+## deleteDocsArticle
+
+`docs.deleteDocsArticle`
+
+Soft-delete a help-center article. Requires the docs:write scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productlane.api.docs.deleteDocsArticle({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## deleteDocsGroup
+
+`docs.deleteDocsGroup`
+
+Hard-delete a help-center group. Articles in the group are detached, not deleted. Requires the docs:write scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productlane.api.docs.deleteDocsGroup({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## deleteDocsTab
+
+`docs.deleteDocsTab`
+
+Delete a docs tab. Its groups and articles move back to Documentation. An API reference can only be deleted from the dashboard.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productlane.api.docs.deleteDocsTab({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## getDocsArticle
+
+`docs.getDocsArticle`
+
+Fetch a help-center article by id. Requires the docs:read scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.docs.getDocsArticle({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `language` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `summary` | `string` | Yes | — |
+| `content` | `string` | Yes | — |
+| `icon` | `string` | Yes | — |
+| `url_name` | `string` | Yes | — |
+| `published` | `boolean` | Yes | — |
+| `visibility` | `public \| unlisted` | Yes | — |
+| `visibility_tier` | `public \| shared_link \| agent \| internal` | Yes | — |
+| `kind` | `doc \| link` | Yes | — |
+| `external_url` | `string \| null` | Yes | — |
+| `archived` | `boolean` | Yes | — |
+| `show_on_home_page` | `boolean` | Yes | — |
+| `image_url` | `string \| null` | Yes | — |
+| `group_id` | `string \| null` | Yes | — |
+| `parent_article_id` | `string \| null` | Yes | — |
+| `order` | `number` | Yes | — |
+| `portal_instance_id` | `string \| null` | Yes | — |
+
+
+
+---
+
+## getDocsDraft
+
+`docs.getDocsDraft`
+
+Fetch a single article draft by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.docs.getDocsDraft({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `kind` | `edit \| create \| delete` | Yes | — |
+| `status` | `draft \| open \| accepted \| rejected \| superseded` | Yes | — |
+| `article_id` | `string \| null` | Yes | — |
+| `group_id` | `string \| null` | Yes | — |
+| `portal_instance_id` | `string \| null` | Yes | — |
+| `content` | `string` | Yes | — |
+| `title` | `string \| null` | Yes | — |
+| `created_by_user_id` | `string \| null` | Yes | — |
+| `closed_at` | `string \| null` | Yes | — |
+
+
+
+---
+
+## getDocsGroup
+
+`docs.getDocsGroup`
+
+Fetch a help-center group by id. Requires the docs:read scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.docs.getDocsGroup({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `language` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `order` | `number` | Yes | — |
+| `portal_instance_id` | `string \| null` | Yes | — |
+| `tab_id` | `string \| null` | Yes | — |
+
+
+
+---
+
+## getDocsTab
+
+`docs.getDocsTab`
+
+Fetch a docs tab by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.docs.getDocsTab({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `icon` | `string` | Yes | — |
+| `kind` | `docs \| api_reference` | Yes | — |
+| `order` | `number` | Yes | — |
+| `slug` | `string \| null` | Yes | — |
+| `published` | `boolean` | Yes | — |
+| `portal_instance_id` | `string \| null` | Yes | — |
+
+
+
+---
+
+## listDocsArticles
+
+`docs.listDocsArticles`
+
+List help-center articles in the workspace. Pass sort=order to read them in the order the docs site renders. Cursor-paginated. Requires the docs:read scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.docs.listDocsArticles({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `group_id` | `string` | No | — |
+| `tab_id` | `string` | No | — |
+| `parent_article_id` | `string` | No | — |
+| `published` | `0 \| 1 \| true \| false \| yes \| no \| on \| off` | No | — |
+| `archived` | `0 \| 1 \| true \| false \| yes \| no \| on \| off` | No | — |
+| `visibility` | `public \| shared_link \| agent \| internal \| unlisted \| all` | No | — |
+| `kind` | `doc \| link \| all` | No | — |
+| `title_contains` | `string` | No | — |
+| `portal_instance_id` | `string` | No | — |
+| `sort` | `created_at \| order` | No | — |
+| `created_after` | `string` | No | — |
+| `created_before` | `string` | No | — |
+| `updated_after` | `string` | No | — |
+| `updated_before` | `string` | No | — |
+| `language` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `page` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  created_at: string,
+  updated_at: string,
+  title: string,
+  summary: string,
+  content: string,
+  icon: string,
+  url_name: string,
+  published: boolean,
+  visibility: public | unlisted,
+  visibility_tier: public | shared_link | agent | internal,
+  kind: doc | link,
+  external_url: string | null,
+  archived: boolean,
+  show_on_home_page: boolean,
+  image_url: string | null,
+  group_id: string | null,
+  parent_article_id: string | null,
+  order: number,
+  portal_instance_id: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  cursor: string | null,
+  has_more: boolean,
+  limit: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDocsDrafts
+
+`docs.listDocsDrafts`
+
+List article drafts (proposed edits, new articles, or deletions) awaiting review. Cursor-paginated.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.docs.listDocsDrafts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `kind` | `edit \| create \| delete` | No | — |
+| `status` | `draft \| open \| accepted \| rejected \| superseded` | No | — |
+| `article_id` | `string` | No | — |
+| `group_id` | `string` | No | — |
+| `portal_instance_id` | `string` | No | — |
+| `created_after` | `string` | No | — |
+| `created_before` | `string` | No | — |
+| `updated_after` | `string` | No | — |
+| `updated_before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `page` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  created_at: string,
+  updated_at: string,
+  kind: edit | create | delete,
+  status: draft | open | accepted | rejected | superseded,
+  article_id: string | null,
+  group_id: string | null,
+  portal_instance_id: string | null,
+  content: string,
+  title: string | null,
+  created_by_user_id: string | null,
+  closed_at: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  cursor: string | null,
+  has_more: boolean,
+  limit: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDocsGroups
+
+`docs.listDocsGroups`
+
+List help-center groups. Filter by portal with portal_instance_id. Requires the docs:read scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.docs.listDocsGroups({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_instance_id` | `string` | No | — |
+| `tab_id` | `string` | No | — |
+| `language` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  order: number,
+  portal_instance_id: string | null,
+  tab_id: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDocsTabs
+
+`docs.listDocsTabs`
+
+List the docs tabs in display order. Each portal also has a first tab, Documentation, which holds every group without a `tab_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.docs.listDocsTabs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_instance_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  created_at: string,
+  updated_at: string,
+  name: string,
+  icon: string,
+  kind: docs | api_reference,
+  order: number,
+  slug: string | null,
+  published: boolean,
+  portal_instance_id: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## moveArticlesToAGroup
+
+`docs.moveArticlesToAGroup`
+
+Reassign articles to a group. Requires the docs:write scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.docs.moveArticlesToAGroup({
+	article_ids: ['sample-id'],
+	group_id: 'sample-id',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `article_ids` | `string[]` | Yes | — |
+| `group_id` | `string \| null` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updated_count` | `number` | Yes | — |
+
+
+
+---
+
+## searchDocsArticles
+
+`docs.searchDocsArticles`
+
+Full-text search across published help-center articles, ranked by relevance. Each result carries the article plus a snippet around the match. Requires the docs:read scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.docs.searchDocsArticles({ query: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `query` | `string` | Yes | — |
+| `visibility` | `public \| shared_link \| agent \| internal \| unlisted \| all` | No | — |
+| `portal_instance_id` | `string` | No | — |
+| `language` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `page` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  created_at: string,
+  updated_at: string,
+  title: string,
+  summary: string,
+  content: string,
+  icon: string,
+  url_name: string,
+  published: boolean,
+  visibility: public | unlisted,
+  visibility_tier: public | shared_link | agent | internal,
+  kind: doc | link,
+  external_url: string | null,
+  archived: boolean,
+  show_on_home_page: boolean,
+  image_url: string | null,
+  group_id: string | null,
+  parent_article_id: string | null,
+  order: number,
+  portal_instance_id: string | null,
+  snippet: string
+}[]
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  cursor: string | null,
+  has_more: boolean,
+  limit: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## syncApiReference
+
+`docs.syncApiReference`
+
+Fetch an API reference's OpenAPI spec from its URL now, for sample from a release pipeline. Breaking changes are held for review like the daily check.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.docs.syncApiReference({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `published \| held \| unchanged` | Yes | — |
+| `summary` | `string \| null` | Yes | — |
+| `breaking_change_count` | `number \| null` | Yes | — |
+
+
+
+---
+
+## translateAHelpCenterArticle
+
+`docs.translateAHelpCenterArticle`
+
+Queue AI translations of an article for one language or all enabled ones. Each translation counts against the workspace's AI budget. Requires the Pro plan and the docs:write scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productlane.api.docs.translateAHelpCenterArticle({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `target_language` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `queued` | Yes | — |
+| `target_language` | `string` | No | — |
+| `target_languages` | `string[]` | Yes | — |
+
+
+
+---
+
+## updateDocsArticle
+
+`docs.updateDocsArticle`
+
+Update a help-center article. `content` replaces the whole body and is rejected when it leaves out an image the article still has. Pass `language` to upsert a translation row; non-translatable fields always apply to the base. Requires the docs:write scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.docs.updateDocsArticle({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string` | No | — |
+| `content` | `string` | No | — |
+| `allow_image_removal` | `boolean` | No | — |
+| `summary` | `string` | No | — |
+| `published` | `boolean` | No | — |
+| `visibility` | `public \| shared_link \| agent \| internal \| unlisted` | No | — |
+| `archived` | `boolean` | No | — |
+| `show_on_home_page` | `boolean` | No | — |
+| `group_id` | `string \| null` | No | — |
+| `order` | `number` | No | — |
+| `parent_article_id` | `string \| null` | No | — |
+| `portal_instance_id` | `string \| null` | No | — |
+| `icon` | `string` | No | — |
+| `url_name` | `string` | No | — |
+| `image_url` | `string \| null` | No | — |
+| `language` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `summary` | `string` | Yes | — |
+| `content` | `string` | Yes | — |
+| `icon` | `string` | Yes | — |
+| `url_name` | `string` | Yes | — |
+| `published` | `boolean` | Yes | — |
+| `visibility` | `public \| unlisted` | Yes | — |
+| `visibility_tier` | `public \| shared_link \| agent \| internal` | Yes | — |
+| `kind` | `doc \| link` | Yes | — |
+| `external_url` | `string \| null` | Yes | — |
+| `archived` | `boolean` | Yes | — |
+| `show_on_home_page` | `boolean` | Yes | — |
+| `image_url` | `string \| null` | Yes | — |
+| `group_id` | `string \| null` | Yes | — |
+| `parent_article_id` | `string \| null` | Yes | — |
+| `order` | `number` | Yes | — |
+| `portal_instance_id` | `string \| null` | Yes | — |
+
+
+
+---
+
+## updateDocsGroup
+
+`docs.updateDocsGroup`
+
+Update a help-center group. Requires the docs:write scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.docs.updateDocsGroup({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `order` | `number` | No | — |
+| `portal_instance_id` | `string \| null` | No | — |
+| `tab_id` | `string \| null` | No | — |
+| `language` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `order` | `number` | Yes | — |
+| `portal_instance_id` | `string \| null` | Yes | — |
+| `tab_id` | `string \| null` | Yes | — |
+
+
+
+---
+
+## updateDocsTab
+
+`docs.updateDocsTab`
+
+Rename, change the icon of, or reorder a docs tab or an API reference.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.docs.updateDocsTab({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `icon` | `string` | No | — |
+| `order` | `number` | No | — |
+| `published` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `icon` | `string` | Yes | — |
+| `kind` | `docs \| api_reference` | Yes | — |
+| `order` | `number` | Yes | — |
+| `slug` | `string \| null` | Yes | — |
+| `published` | `boolean` | Yes | — |
+| `portal_instance_id` | `string \| null` | Yes | — |
+
+
+
+---
+

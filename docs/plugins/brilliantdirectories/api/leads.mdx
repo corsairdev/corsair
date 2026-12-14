@@ -1,0 +1,477 @@
+---
+title: "Brilliant Directories API: Leads"
+sidebarTitle: "Leads"
+description: "Brilliant Directories API reference for Leads: 8 `brilliantdirectories.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Brilliant Directories API reference](/plugins/brilliantdirectories/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`leads.count`
+
+Count matching leads records using the same filters as the list operation.
+
+**Risk:** `read`
+
+```ts
+await corsair.brilliantdirectories.api.leads.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `property` | `string \| string[]` | No | Column or columns to filter. Pass an array for multiple clauses. |
+| `property_value` | `string \| string[]` | No | Value or values to compare. Supply an array for multiple clauses. |
+| `property_logic` | `string \| string[]` | No | Comparison operator or operators. |
+| `property_connector` | `AND \| OR \| and \| or` | No | — |
+| `since_days` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  message?: {
+  }[] | {
+  } | string | number | null,
+  total?: number | null,
+  current_page?: number | null,
+  total_pages?: number | null,
+  next_page?: string | null,
+  prev_page?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`leads.create`
+
+Creates a new lead. A lead created through the API is silent by default: it is not matched to any member and no email is sent unless you pass the options below.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.brilliantdirectories.api.leads.create({
+	lead_name: 'Bob Johnson',
+	lead_email: 'bob@example.com',
+	lead_phone: '555-123-4567',
+	lead_message: 'I need a plumber for a leak',
+	lead_location: 'Chicago, IL',
+	top_id: 12,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_name` | `string` | Yes | Contact name of the lead submitter |
+| `lead_email` | `string` | No | Email address of the lead submitter |
+| `lead_phone` | `string` | No | Phone number of the lead submitter |
+| `lead_message` | `string` | No | Full message/description of the lead request |
+| `lead_notes` | `string` | No | Internal notes about this lead |
+| `lead_location` | `string` | No | Formatted location address for this lead |
+| `top_id` | `number` | No | Top-level category ID for matching |
+| `sub_id` | `number` | No | Sub-category ID for matching |
+| `lat` | `string` | No | Latitude coordinate |
+| `lng` | `string` | No | Longitude coordinate |
+| `status` | `string` | No | Lead status |
+| `lead_price` | `number` | No | Price associated with this lead |
+| `date_added` | `string` | No | Date lead was created (format: YYYYMMDDHHmmss ) |
+| `formname` | `string` | No | Name of the form used to submit this lead |
+| `url_from` | `string` | No | URL of the page where lead was submitted |
+| `CONTACT_TYPE` | `string` | No | Type of contact/inquiry |
+| `origin_ip` | `string` | No | IP address of the submitter |
+| `flow_source` | `string` | No | Source of the lead flow |
+| `additional_replies` | `string` | No | 1 to allow additional replies, 0 otherwise |
+| `lead_more` | `number` | No | Flag indicating additional lead information is available |
+| `swlat` | `string` | No | Southwest boundary latitude (geocoded bounding box) |
+| `swlng` | `string` | No | Southwest boundary longitude (geocoded bounding box) |
+| `nelat` | `string` | No | Northeast boundary latitude (geocoded bounding box) |
+| `nelng` | `string` | No | Northeast boundary longitude (geocoded bounding box) |
+| `location_type` | `string` | No | Geocode precision level (e.g. ROOFTOP , APPROXIMATE , postal_code ) |
+| `country_sn` | `string` | No | Country short name/code from geocoding (e.g. US ) |
+| `adm_lvl_1_sn` | `string` | No | Administrative level 1 short name from geocoding (e.g. state code CA ) |
+| `DATE` | `string` | No | Lead submission date |
+| `user_consent` | `string` | No | Record of user consent (GDPR/privacy compliance) |
+| `revision_timestamp` | `string` | No | Last revision timestamp |
+| `lead_preferred_day` | `string` | No | Preferred day for lead contact |
+| `lead_preferred_time` | `string` | No | Preferred time for lead contact |
+| `sub_sub_id` | `number` | No | Sub-sub category ID. Saved only when a valid sub_id is sent in the same request. |
+| `lead_submission_location` | `string` | No | Location from which lead was submitted |
+| `auto_geocode_result` | `string` | No | Automatic geocode result |
+| `lead_matches` | `string` | No | Nested lead matches data (included on single-record GET responses) |
+| `list_profession` | `number` | No | Category lookup: has profession listing (0 or 1) |
+| `list_services_sub` | `number` | No | Category lookup: has sub-service listing (0 or 1) |
+| `list_services_sub_sub` | `number` | No | Category lookup: has sub-sub-service listing (0 or 1) |
+| `auto_match` | `number` | No | 1 matches the lead to members by category and location while it is created, and emails each matched member. Requires: the Lead System add-on with auto-match enabled on the lead form; members on searchable plans; lead coordinates - lat , lng and location_type (a Google address type such as locality , postal_code , administrative_area_level_1 or country ; bounds searches, always used for country , also need nelat , nelng , swlat and swlng ), or lead_location text alone when the site has the google_maps_server_side_api_key Advanced Setting (geocoded automatically). A missing requirement still returns success with no matches. This is the only way to auto-match a lead through the API. |
+| `users_to_match` | `string` | No | Comma-separated member IDs or member emails, e.g. 6099,6100 . Matches the lead to exactly these members and emails each of them, with or without auto_match or send_lead_email_notification . Skips automatic matching. |
+| `send_lead_email_notification` | `number` | No | 1 sends the admin, submitter and third-party emails set on the lead form, and adds the submitter to the mailing list. It does not control member emails. Default 0 : none of these are sent. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  message?: {
+  }[] | {
+  } | string | number | null,
+  total?: number | null,
+  current_page?: number | null,
+  total_pages?: number | null,
+  next_page?: string | null,
+  prev_page?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`leads.delete`
+
+Delete a Lead using the directory’s leads resource.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.brilliantdirectories.api.leads.delete({ lead_id: 201 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_id` | `number` | Yes | Unique lead ID (primary key, read-only) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  message?: {
+  }[] | {
+  } | string | number | null,
+  total?: number | null,
+  current_page?: number | null,
+  total_pages?: number | null,
+  next_page?: string | null,
+  prev_page?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`leads.get`
+
+Retrieve a Lead using the directory’s leads resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.brilliantdirectories.api.leads.get({ id: 55 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  message?: {
+  }[] | {
+  } | string | number | null,
+  total?: number | null,
+  current_page?: number | null,
+  total_pages?: number | null,
+  next_page?: string | null,
+  prev_page?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`leads.list`
+
+List Leads using the directory’s leads resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.brilliantdirectories.api.leads.list({ limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records per page. Defaults to 25. |
+| `page` | `string` | No | The next_page or prev_page cursor returned by the API. |
+| `property` | `string \| string[]` | No | Column or columns to filter. Pass an array for multiple clauses. |
+| `property_value` | `string \| string[]` | No | Value or values to compare. Supply an array for multiple clauses. |
+| `property_logic` | `string \| string[]` | No | Comparison operator or operators. |
+| `property_connector` | `AND \| OR \| and \| or` | No | — |
+| `since_days` | `number` | No | — |
+| `order_column` | `string` | No | Comma-separated sort columns. |
+| `group_by` | `string` | No | Column or comma-separated columns to aggregate. |
+| `property_operator` | `AND \| OR \| and \| or \| = \| eq \| equals \| != \| <> \| ne \| neq \| not_equals \| > \| gt \| >= \| gte \| < \| lt \| <= \| lte \| like \| not like \| not_like \| in \| not in \| not_in \| is null \| is_null \| is not null \| is_not_null \| is set \| is_set \| is not set \| is_not_set \| between \| starts with \| starts_with \| not starts with \| not_starts_with \| ends with \| ends_with \| not ends with \| not_ends_with \| contains \| not contains \| not_contains \| since days \| since_days \| until days \| until_days \| since date \| since_date \| until date \| until_date \| between dates \| between_dates \| year eq \| year_eq \| not year eq \| not_year_eq \| month eq \| month_eq \| not month eq \| not_month_eq \| day eq \| day_eq \| not day eq \| not_day_eq \| length eq \| length_eq \| length lt \| length_lt \| length gt \| length_gt \| length between \| length_between \| (AND \| OR \| and \| or \| = \| eq \| equals \| != \| <> \| ne \| neq \| not_equals \| > \| gt \| >= \| gte \| < \| lt \| <= \| lte \| like \| not like \| not_like \| in \| not in \| not_in \| is null \| is_null \| is not null \| is_not_null \| is set \| is_set \| is not set \| is_not_set \| between \| starts with \| starts_with \| not starts with \| not_starts_with \| ends with \| ends_with \| not ends with \| not_ends_with \| contains \| not contains \| not_contains \| since days \| since_days \| until days \| until_days \| since date \| since_date \| until date \| until_date \| between dates \| between_dates \| year eq \| year_eq \| not year eq \| not_year_eq \| month eq \| month_eq \| not month eq \| not_month_eq \| day eq \| day_eq \| not day eq \| not_day_eq \| length eq \| length_eq \| length lt \| length_lt \| length gt \| length_gt \| length between \| length_between)[]` | No | AND or OR per filter clause. A legacy comparison operator is accepted when property_logic is omitted. |
+| `order_type` | `string` | No | Sort direction or comma-separated directions. |
+| `seed` | `number` | No | Random sort seed. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  message?: {
+  }[] | {
+  } | string | number | null,
+  total?: number | null,
+  current_page?: number | null,
+  total_pages?: number | null,
+  next_page?: string | null,
+  prev_page?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFields
+
+`leads.listFields`
+
+List writable fields and their metadata for the leads resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.brilliantdirectories.api.leads.listFields({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+}[] | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## match
+
+`leads.match`
+
+Matches an existing lead to the members you list in users_to_match . Only those members are matched; this endpoint does not search by category, location or service area. To auto-match by those criteria, pass auto_match=1 when you create the lead .
+
+**Risk:** `destructive`
+
+```ts
+await corsair.brilliantdirectories.api.leads.match({ lead_id: 201, users_to_match: '6099,6100' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_id` | `number` | Yes | Required — ID of the lead to match |
+| `users_to_match` | `string` | Yes | Required — comma-separated member IDs or member emails, e.g. 6099,6100 |
+| `send_lead_email_notification` | `number` | No | 1 emails each matched member. Default 0 : matches are recorded, no email is sent. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  message?: {
+  }[] | {
+  } | string | number | null,
+  total?: number | null,
+  current_page?: number | null,
+  total_pages?: number | null,
+  next_page?: string | null,
+  prev_page?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`leads.update`
+
+A top_id , sub_id or sub_sub_id that does not exist, or is not under the parent sent with it, is not saved: the lead keeps its current value, the rest of the update is saved, and the response notices names each skipped ID. A valid sub_id sent without a valid top_id sets top_id to that sub category's top category.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.brilliantdirectories.api.leads.update({ lead_id: 201, lead_name: 'Bob Johnson Updated', lead_notes: 'Resolved by member #42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_name` | `string` | No | Contact name of the lead submitter |
+| `lead_email` | `string` | No | Email address of the lead submitter |
+| `lead_phone` | `string` | No | Phone number of the lead submitter |
+| `lead_message` | `string` | No | Full message/description of the lead request |
+| `lead_notes` | `string` | No | Internal notes about this lead |
+| `lead_location` | `string` | No | Formatted location address for this lead |
+| `top_id` | `number` | No | Top-level category ID for matching |
+| `sub_id` | `number` | No | Sub-category ID for matching |
+| `lat` | `string` | No | Latitude coordinate |
+| `lng` | `string` | No | Longitude coordinate |
+| `status` | `string` | No | Lead status |
+| `lead_price` | `number` | No | Price associated with this lead |
+| `date_added` | `string` | No | Date lead was created (format: YYYYMMDDHHmmss ) |
+| `formname` | `string` | No | Name of the form used to submit this lead |
+| `url_from` | `string` | No | URL of the page where lead was submitted |
+| `CONTACT_TYPE` | `string` | No | Type of contact/inquiry |
+| `origin_ip` | `string` | No | IP address of the submitter |
+| `flow_source` | `string` | No | Source of the lead flow |
+| `additional_replies` | `string` | No | 1 to allow additional replies, 0 otherwise |
+| `lead_more` | `number` | No | Flag indicating additional lead information is available |
+| `swlat` | `string` | No | Southwest boundary latitude (geocoded bounding box) |
+| `swlng` | `string` | No | Southwest boundary longitude (geocoded bounding box) |
+| `nelat` | `string` | No | Northeast boundary latitude (geocoded bounding box) |
+| `nelng` | `string` | No | Northeast boundary longitude (geocoded bounding box) |
+| `location_type` | `string` | No | Geocode precision level (e.g. ROOFTOP , APPROXIMATE , postal_code ) |
+| `country_sn` | `string` | No | Country short name/code from geocoding (e.g. US ) |
+| `adm_lvl_1_sn` | `string` | No | Administrative level 1 short name from geocoding (e.g. state code CA ) |
+| `DATE` | `string` | No | Lead submission date |
+| `user_consent` | `string` | No | Record of user consent (GDPR/privacy compliance) |
+| `revision_timestamp` | `string` | No | Last revision timestamp |
+| `lead_preferred_day` | `string` | No | Preferred day for lead contact |
+| `lead_preferred_time` | `string` | No | Preferred time for lead contact |
+| `sub_sub_id` | `number` | No | Sub-sub category ID. Saved only when a valid sub_id is sent in the same request. |
+| `lead_submission_location` | `string` | No | Location from which lead was submitted |
+| `auto_geocode_result` | `string` | No | Automatic geocode result |
+| `lead_matches` | `string` | No | Nested lead matches data (included on single-record GET responses) |
+| `list_profession` | `number` | No | Category lookup: has profession listing (0 or 1) |
+| `list_services_sub` | `number` | No | Category lookup: has sub-service listing (0 or 1) |
+| `list_services_sub_sub` | `number` | No | Category lookup: has sub-sub-service listing (0 or 1) |
+| `__clear_fields` | `string` | No | Comma-separated base fields to clear. |
+| `lead_id` | `number` | Yes | Unique lead ID (primary key, read-only) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  message?: {
+  }[] | {
+  } | string | number | null,
+  total?: number | null,
+  current_page?: number | null,
+  total_pages?: number | null,
+  next_page?: string | null,
+  prev_page?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

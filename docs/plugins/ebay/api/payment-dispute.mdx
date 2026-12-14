@@ -1,0 +1,531 @@
+---
+title: "eBay API: Payment Dispute"
+sidebarTitle: "Payment Dispute"
+description: "eBay API reference for Payment Dispute: 8 `ebay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [eBay API reference](/plugins/ebay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## acceptPaymentDispute
+
+`paymentDispute.acceptPaymentDispute`
+
+Accept Payment Dispute. eBay POST /sell/fulfillment/v1/payment_dispute/&#123;payment_dispute_id&#125;/accept.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ebay.api.paymentDispute.acceptPaymentDispute({ payment_dispute_id: '62708302-a428-5796-ac88-21ecdf341ca8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_dispute_id` | `string` | Yes | This parameter is used to specify the unique identifier of the payment dispute being accepted. &lt;br&gt;&lt;br&gt; Use the &lt;a href="/api-docs/sell/fulfillment/resources/payment_dispute/methods/getPaymentDisputeSummaries" target="_blank "&gt;getPaymentDisputeSummaries&lt;/a&gt; method to retrieve payment dispute IDs. |
+| `returnAddress` | `object` | No | This type is used by the payment dispute methods, and is relevant if the buyer will be returning the item to the seller. |
+| `revision` | `number` | No | This integer value indicates the revision number of the payment dispute. This field is required. The current &lt;strong&gt;revision&lt;/strong&gt; number for a payment dispute can be retrieved with the &lt;strong&gt;getPaymentDispute&lt;/strong&gt; method. Each time an action is taken against a payment dispute, this integer value increases by 1. |
+
+<AccordionGroup>
+<Accordion title="returnAddress full type">
+
+```text
+{
+  addressLine1?: string,
+  addressLine2?: string,
+  city?: string,
+  country?: string,
+  county?: string,
+  fullName?: string,
+  postalCode?: string,
+  primaryPhone?: {
+    countryCode?: string,
+    number?: string
+  },
+  stateOrProvince?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | eBay accepted the call; it answered with no body. |
+
+
+
+---
+
+## addEvidence
+
+`paymentDispute.addEvidence`
+
+Add an Evidence File. eBay POST /sell/fulfillment/v1/payment_dispute/&#123;payment_dispute_id&#125;/add_evidence.
+
+**Risk:** `write`
+
+```ts
+await corsair.ebay.api.paymentDispute.addEvidence({ payment_dispute_id: '62708302-a428-5796-ac88-21ecdf341ca8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_dispute_id` | `string` | Yes | This parameter is used to specify the unique identifier of the contested payment dispute for which the seller wishes to add evidence files. &lt;br&gt;&lt;br&gt; Use the &lt;a href="/api-docs/sell/fulfillment/resources/payment_dispute/methods/getPaymentDisputeSummaries" target="_blank "&gt;getPaymentDisputeSummaries&lt;/a&gt; method to retrieve payment dispute IDs. |
+| `evidenceType` | `string` | No | This field is used to indicate the type of evidence being provided through one or more evidence files. All evidence files (if more than one) should be associated with the evidence type passed in this field.&lt;br&gt;&lt;br&gt;See the &lt;a href="/api-docs/sell/fulfillment/types/api:EvidenceTypeEnum" target="_blank "&gt;EvidenceTypeEnum&lt;/a&gt; type for the supported evidence types. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/fulfillment/types/api:EvidenceTypeEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `files` | `object[]` | No | This array is used to specify one or more evidence files that will become part of a new evidence set associated with a payment dispute. At least one evidence file must be specified in the &lt;strong&gt;files&lt;/strong&gt; array. |
+| `lineItems` | `object[]` | No | This array identifies the order line item(s) for which the evidence file(s) will be applicable.&lt;br&gt;&lt;Br&gt;These values are returned under the &lt;strong&gt;evidenceRequests.lineItems&lt;/strong&gt; array in the &lt;a href="/api-docs/sell/fulfillment/resources/payment_dispute/methods/getPaymentDispute" target="_blank "&gt;getPaymentDispute&lt;/a&gt; response. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  fileId?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="lineItems full type">
+
+```text
+{
+  itemId?: string,
+  lineItemId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `evidenceId` | `string \| null` | No | The value returned in this field is the unique identifier of the newly-created evidence set. Upon a successful call, this value is automatically genererated. This new evidence set for the payment dispute includes the evidence file(s) that were passed in to the &lt;strong&gt;fileId&lt;/strong&gt; array in the request payload. The &lt;strong&gt;evidenceId&lt;/strong&gt; value will be needed if the seller wishes to add to the evidence set by using the &lt;strong&gt;updateEvidence&lt;/strong&gt; method, or if they want to retrieve a specific evidence file within the evidence set by using the &lt;strong&gt;fetchEvidenceContent&lt;/strong&gt; method. |
+
+
+
+---
+
+## contestPaymentDispute
+
+`paymentDispute.contestPaymentDispute`
+
+Contest Payment Dispute. eBay POST /sell/fulfillment/v1/payment_dispute/&#123;payment_dispute_id&#125;/contest.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ebay.api.paymentDispute.contestPaymentDispute({ payment_dispute_id: '62708302-a428-5796-ac88-21ecdf341ca8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_dispute_id` | `string` | Yes | This parameter is used to specify the unique identifier of the payment dispute being contested. &lt;br&gt;&lt;br&gt; Use the &lt;a href="/api-docs/sell/fulfillment/resources/payment_dispute/methods/getPaymentDisputeSummaries" target="_blank "&gt;getPaymentDisputeSummaries&lt;/a&gt; method to retrieve payment dispute IDs. |
+| `note` | `string` | No | This field shows information that the seller provides about the dispute, such as the basis for the dispute, any relevant evidence, tracking numbers, and so forth.&lt;br&gt;&lt;br&gt;&lt;b&gt;Max Length:&lt;/b&gt; 1000 characters. |
+| `returnAddress` | `object` | No | This type is used by the payment dispute methods, and is relevant if the buyer will be returning the item to the seller. |
+| `revision` | `number` | No | This integer value indicates the revision number of the payment dispute. This field is required. The current &lt;strong&gt;revision&lt;/strong&gt; number for a payment dispute can be retrieved with the &lt;strong&gt;getPaymentDispute&lt;/strong&gt; method. Each time an action is taken against a payment dispute, this integer value increases by 1. |
+
+<AccordionGroup>
+<Accordion title="returnAddress full type">
+
+```text
+{
+  addressLine1?: string,
+  addressLine2?: string,
+  city?: string,
+  country?: string,
+  county?: string,
+  fullName?: string,
+  postalCode?: string,
+  primaryPhone?: {
+    countryCode?: string,
+    number?: string
+  },
+  stateOrProvince?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | eBay accepted the call; it answered with no body. |
+
+
+
+---
+
+## fetchEvidenceContent
+
+`paymentDispute.fetchEvidenceContent`
+
+Get Payment Dispute Evidence File. eBay GET /sell/fulfillment/v1/payment_dispute/&#123;payment_dispute_id&#125;/fetch_evidence_content.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.paymentDispute.fetchEvidenceContent({ payment_dispute_id: '62708302-a428-5796-ac88-21ecdf341ca8', evidence_id: '6a5ee443-809f-5131-bc0c-55da9a6ae31f', file_id: '21d21a5c-98d9-59c7-9a58-f653e7ab7b75' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_dispute_id` | `string` | Yes | This path parameter is used to specify the unique identifier of the payment dispute associated with the evidence file being retrieved.&lt;br&gt;&lt;br&gt; Use the &lt;a href="/api-docs/sell/fulfillment/resources/payment_dispute/methods/getPaymentDisputeSummaries" target="_blank "&gt;getPaymentDisputeSummaries&lt;/a&gt; method to retrieve payment dispute IDs. |
+| `evidence_id` | `string` | Yes | This query parameter is used to specify the unique identifier of the evidential file set.&lt;br&gt;&lt;br&gt;The identifier of an evidential file set for a payment dispute is returned under the &lt;strong&gt;evidence&lt;/strong&gt; array in the &lt;a href="/api-docs/sell/fulfillment/resources/payment_dispute/methods/getPaymentDispute" target="_blank "&gt;getPaymentDispute&lt;/a&gt; response. |
+| `file_id` | `string` | Yes | This query parameter is used to specify the unique identifier of an evidential file. This file must belong to the evidential file set identified through the &lt;strong&gt;evidence_id&lt;/strong&gt; query parameter.&lt;br&gt;&lt;br&gt;The identifier of each evidential file is returned under the &lt;strong&gt;evidence.files&lt;/strong&gt; array in the &lt;a href="/api-docs/sell/fulfillment/resources/payment_dispute/methods/getPaymentDispute" target="_blank "&gt;getPaymentDispute&lt;/a&gt; response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`paymentDispute.get`
+
+Get Payment Dispute Details. eBay GET /sell/fulfillment/v1/payment_dispute/&#123;payment_dispute_id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.paymentDispute.get({ payment_dispute_id: '62708302-a428-5796-ac88-21ecdf341ca8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_dispute_id` | `string` | Yes | This parameter is used to specify the unique identifier of the payment dispute being retrieved.&lt;br&gt;&lt;br&gt; Use the &lt;a href="/api-docs/sell/fulfillment/resources/payment_dispute/methods/getPaymentDisputeSummaries" target="_blank "&gt;getPaymentDisputeSummaries&lt;/a&gt; method to retrieve payment dispute IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `object \| null` | No | This type defines the monetary value of the payment dispute, and the currency used. |
+| `availableChoices` | `string[] \| null` | No | The value(s) returned in this array indicate the choices that the seller has when responding to the payment dispute. Once the seller has responded to the payment dispute, this field will no longer be shown, and instead, the &lt;strong&gt;sellerResponse&lt;/strong&gt; field will show the decision that the seller made. |
+| `buyerProvided` | `object \| null` | No | This container is returned if the buyer is returning one or more line items in an order that is associated with the payment dispute, and that buyer has provided return shipping tracking information and/or a note about the return. |
+| `buyerUsername` | `string \| null` | No | This is the eBay user ID of the buyer that initiated the payment dispute. |
+| `closedDate` | `string \| null` | No | The timestamp in this field shows the date/time when the payment dispute was closed, so this field is only returned for payment disputes in the &lt;code&gt;CLOSED&lt;/code&gt; state.&lt;br&gt;&lt;br&gt;The timestamps returned here use the ISO-8601 24-hour date and time format, and the time zone used is Universal Coordinated Time (UTC), also known as Greenwich Mean Time (GMT), or Zulu. The ISO-8601 format looks like this: &lt;em&gt;yyyy-MM-ddThh:mm.ss.sssZ&lt;/em&gt;. An example would be &lt;code&gt;2019-08-04T19:09:02.768Z&lt;/code&gt;. |
+| `evidence` | `object[] \| null` | No | This container shows any evidence that has been provided by the seller to contest the payment dispute. Evidence may include shipment tracking information, proof of authentication documentation, image(s) to proof that an item is as described, or financial documentation/invoice.&lt;br&gt;&lt;br&gt;This container is only returned if the seller has provided at least one document used as evidence against the payment dispute. |
+| `evidenceRequests` | `object[] \| null` | No | This container is returned if one or more evidence documents are being requested from the seller. |
+| `lineItems` | `object[] \| null` | No | This array is used to identify one or more order line items associated with the payment dispute. There will always be at least one &lt;b&gt;itemId&lt;/b&gt;/&lt;b&gt;lineItemId&lt;/b&gt; pair returned in this array. |
+| `monetaryTransactions` | `object[] \| null` | No | This array provide details about one or more monetary transactions that occur as part of a payment dispute. This array is only returned once one or more monetary transacations occur with a payment dispute. |
+| `note` | `string \| null` | No | This field shows information that the seller provides about the dispute, such as the basis for the dispute, any relevant evidence, tracking numbers, and so forth.&lt;br&gt;&lt;br&gt;This field is limited to 1000 characters. |
+| `openDate` | `string \| null` | No | The timestamp in this field shows the date/time when the payment dispute was opened. This field is returned for payment disputes in all states.&lt;br&gt;&lt;br&gt;The timestamps returned here use the ISO-8601 24-hour date and time format, and the time zone used is Universal Coordinated Time (UTC), also known as Greenwich Mean Time (GMT), or Zulu. The ISO-8601 format looks like this: &lt;em&gt;yyyy-MM-ddThh:mm.ss.sssZ&lt;/em&gt;. An example would be &lt;code&gt;2019-08-04T19:09:02.768Z&lt;/code&gt;. |
+| `orderId` | `string \| null` | No | This is the unique identifier of the order involved in the payment dispute. |
+| `paymentDisputeId` | `string \| null` | No | This is the unique identifier of the payment dispute. This is the same identifier that is passed in to the call URI. This identifier is automatically created by eBay once the payment dispute comes into the eBay system. |
+| `paymentDisputeStatus` | `string \| null` | No | The enumeration value in this field gives the current status of the payment dispute. The status of a payment dispute partially determines other fields that are returned in the response. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/fulfillment/types/api:DisputeStateEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `reason` | `string \| null` | No | The enumeration value in this field gives the reason why the buyer initiated the payment dispute. See &lt;strong&gt;DisputeReasonEnum&lt;/strong&gt; type for a description of the supported reasons that buyers can give for initiating a payment dispute. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/fulfillment/types/api:DisputeReasonEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `resolution` | `object \| null` | No | This type is used by the &lt;strong&gt;resolution&lt;/strong&gt; container that is returned for payment disputes that have been resolved. |
+| `respondByDate` | `string \| null` | No | The timestamp in this field shows the date/time when the seller must response to a payment dispute, so this field is only returned for payment disputes in the &lt;code&gt;ACTION_NEEDED&lt;/code&gt; state. For payment disputes that currently require action by the seller, that same seller should look at the &lt;strong&gt;availableChoices&lt;/strong&gt; array to see the available actions.&lt;br&gt;&lt;br&gt;The timestamps returned here use the ISO-8601 24-hour date and time format, and the time zone used is Universal Coordinated Time (UTC), also known as Greenwich Mean Time (GMT), or Zulu. The ISO-8601 format looks like this: &lt;em&gt;yyyy-MM-ddThh:mm.ss.sssZ&lt;/em&gt;. An example would be &lt;code&gt;2019-08-04T19:09:02.768Z&lt;/code&gt;. |
+| `returnAddress` | `object \| null` | No | This type is used by the payment dispute methods, and is relevant if the buyer will be returning the item to the seller. |
+| `revision` | `number \| null` | No | This integer value indicates the revision number of the payment dispute. Each time an action is taken against a payment dispute, this integer value increases by 1. |
+| `sellerResponse` | `string \| null` | No | The enumeration value returned in this field indicates how the seller has responded to the payment dispute. The seller has the option of accepting the payment dispute and agreeing to issue a refund, accepting the payment dispute and agreeing to issue a refund as long as the buyer returns the item, or contesting the payment dispute. This field is returned as soon as the seller makes an initial decision on the payment dispute. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/fulfillment/types/api:SellerResponseEnum'&gt;eBay API documentation&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="buyerProvided full type">
+
+```text
+{
+  contentOnHold?: boolean | null,
+  note?: string | null,
+  returnShipmentTracking?: {
+    shipmentTrackingNumber?: string | null,
+    shippingCarrierCode?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="evidence full type">
+
+```text
+{
+  evidenceId?: string | null,
+  evidenceType?: string | null,
+  files?: {
+    fileId?: string | null,
+    fileType?: string | null,
+    name?: string | null,
+    uploadedDate?: string | null
+  }[] | null,
+  lineItems?: {
+    itemId?: string | null,
+    lineItemId?: string | null
+  }[] | null,
+  providedDate?: string | null,
+  requestDate?: string | null,
+  respondByDate?: string | null,
+  shipmentTracking?: {
+    shipmentTrackingNumber?: string | null,
+    shippingCarrierCode?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="evidenceRequests full type">
+
+```text
+{
+  evidenceId?: string | null,
+  evidenceType?: string | null,
+  lineItems?: {
+    itemId?: string | null,
+    lineItemId?: string | null
+  }[] | null,
+  requestDate?: string | null,
+  respondByDate?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="lineItems full type">
+
+```text
+{
+  itemId?: string | null,
+  lineItemId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="monetaryTransactions full type">
+
+```text
+{
+  date?: string | null,
+  type?: string | null,
+  reason?: string | null,
+  amount?: {
+    convertedFromCurrency?: string | null,
+    convertedFromValue?: string | null,
+    currency?: string | null,
+    exchangeRate?: string | null,
+    value?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="resolution full type">
+
+```text
+{
+  fees?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  protectedAmount?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  protectionStatus?: string | null,
+  reasonForClosure?: string | null,
+  recoupAmount?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  totalFeeCredit?: {
+    currency?: string | null,
+    value?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="returnAddress full type">
+
+```text
+{
+  addressLine1?: string | null,
+  addressLine2?: string | null,
+  city?: string | null,
+  country?: string | null,
+  county?: string | null,
+  fullName?: string | null,
+  postalCode?: string | null,
+  primaryPhone?: {
+    countryCode?: string | null,
+    number?: string | null
+  } | null,
+  stateOrProvince?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getActivities
+
+`paymentDispute.getActivities`
+
+Get Payment Dispute Activity. eBay GET /sell/fulfillment/v1/payment_dispute/&#123;payment_dispute_id&#125;/activity.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.paymentDispute.getActivities({ payment_dispute_id: '62708302-a428-5796-ac88-21ecdf341ca8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_dispute_id` | `string` | Yes | This parameter is used to specify the unique identifier of the payment dispute associated with the activity log being retrieved.&lt;br&gt;&lt;br&gt; Use the &lt;a href="/api-docs/sell/fulfillment/resources/payment_dispute/methods/getPaymentDisputeSummaries" target="_blank "&gt;getPaymentDisputeSummaries&lt;/a&gt; method to retrieve payment dispute IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activity` | `object[] \| null` | No | This array holds all activities of a payment dispute, from creation to resolution. For each activity, the activity type, the actor, and a timestamp is shown. The &lt;strong&gt;getActivities&lt;/strong&gt; response is dynamic, and grows with each recorded activity. |
+
+<AccordionGroup>
+<Accordion title="activity full type">
+
+```text
+{
+  activityDate?: string | null,
+  activityType?: string | null,
+  actor?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateEvidence
+
+`paymentDispute.updateEvidence`
+
+Update evidence. eBay POST /sell/fulfillment/v1/payment_dispute/&#123;payment_dispute_id&#125;/update_evidence.
+
+**Risk:** `write`
+
+```ts
+await corsair.ebay.api.paymentDispute.updateEvidence({ payment_dispute_id: '62708302-a428-5796-ac88-21ecdf341ca8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_dispute_id` | `string` | Yes | This parameter is used to specify the unique identifier of the contested payment dispute for which the user plans to update the evidence set.&lt;br&gt;&lt;br&gt; Use the &lt;a href="/api-docs/sell/fulfillment/resources/payment_dispute/methods/getPaymentDisputeSummaries" target="_blank "&gt;getPaymentDisputeSummaries&lt;/a&gt; method to retrieve payment dispute IDs. |
+| `evidenceId` | `string` | No | The unique identifier of the evidence set that is being updated with new evidence files.&lt;br&gt;&lt;br&gt; This ID is returned under the &lt;strong&gt;evidence&lt;/strong&gt; array in the &lt;a href="/api-docs/sell/fulfillment/resources/payment_dispute/methods/getPaymentDispute" target="_blank "&gt;getPaymentDispute&lt;/a&gt; response. |
+| `evidenceType` | `string` | No | This field is used to indicate the type of evidence being provided through one or more evidence files. All evidence files (if more than one) should be associated with the evidence type passed in this field.&lt;br&gt;&lt;br&gt;See the &lt;a href="/api-docs/sell/fulfillment/types/api:EvidenceTypeEnum" target="_blank "&gt;EvidenceTypeEnum&lt;/a&gt; type for the supported evidence types. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/fulfillment/types/api:EvidenceTypeEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `files` | `object[]` | No | This array is used to specify one or more evidence files that will be added to the evidence set associated with a payment dispute. At least one evidence file must be specified in the &lt;strong&gt;files&lt;/strong&gt; array.&lt;br&gt;&lt;br&gt; The unique identifier of an evidence file is returned in the response payload of the &lt;strong&gt;uploadEvidence&lt;/strong&gt; method. |
+| `lineItems` | `object[]` | No | This required array identifies the order line item(s) for which the evidence file(s) will be applicable. &lt;br&gt;&lt;Br&gt;These values are returned under the &lt;strong&gt;evidenceRequests.lineItems&lt;/strong&gt; array in the &lt;a href="/api-docs/sell/fulfillment/resources/payment_dispute/methods/getPaymentDispute" target="_blank "&gt;getPaymentDispute&lt;/a&gt; response. &lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; Both the &lt;strong&gt;itemId&lt;/strong&gt; and &lt;strong&gt;lineItemID&lt;/strong&gt; fields are needed to identify each order line item.&lt;/span&gt; |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  fileId?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="lineItems full type">
+
+```text
+{
+  itemId?: string,
+  lineItemId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | eBay accepted the call; it answered with no body. |
+
+
+
+---
+
+## uploadEvidenceFile
+
+`paymentDispute.uploadEvidenceFile`
+
+Upload an Evidence File. eBay POST /sell/fulfillment/v1/payment_dispute/&#123;payment_dispute_id&#125;/upload_evidence_file.
+
+**Risk:** `write`
+
+```ts
+await corsair.ebay.api.paymentDispute.uploadEvidenceFile({ payment_dispute_id: '62708302-a428-5796-ac88-21ecdf341ca8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_dispute_id` | `string` | Yes | This parameter is used to specify the unique identifier of the contested payment dispute for which the user intends to upload an evidence file.&lt;br&gt;&lt;br&gt; Use the &lt;a href="/api-docs/sell/fulfillment/resources/payment_dispute/methods/getPaymentDisputeSummaries" target="_blank "&gt;getPaymentDisputeSummaries&lt;/a&gt; method to retrieve payment dispute IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileId` | `string \| null` | No | This field is used to identify the evidence file to be uploaded to the evidence set.&lt;br&gt;&lt;br&gt; This file is created with the &lt;a href="/api-docs/sell/fulfillment/resources/payment_dispute/methods/uploadEvidenceFile" target="_blank "&gt;uploadEvidenceFile&lt;/a&gt; method and can be retrieved using the &lt;a href="/api-docs/sell/fulfillment/resources/payment_dispute/methods/getPaymentDisputes" target="_blank "&gt;getPaymentDisputes&lt;/a&gt; method. |
+
+
+
+---
+

@@ -1,0 +1,1901 @@
+---
+title: "PingOne API: Identity Providers"
+sidebarTitle: "Identity Providers"
+description: "PingOne API reference for Identity Providers: 11 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## attributes.create
+
+`identityProviders.attributes.create`
+
+Adds a new identity provider attribute mapping resource for the specified identity provider. Needs the PingOne permission `identityProviders:create:identityProvider`. The reference documents these request shapes: Amazon; Apple; Facebook; GitHub; Google; LinkedIn OIDC; Microsoft; OpenID Connect; PayPal; SAML; X; Yahoo.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.identityProviders.attributes.create({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	providerID: '4abf7bf5-a673-5e61-b792-dbf41b1c0505',
+	name: 'email',
+	update: 'EMPTY_ONLY',
+	value: '${providerAttributes.email}',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `providerID` | `string` | Yes | The ID of the identity provider. |
+| `mappingType` | `CORE \| CUSTOM` | No | The mapping type. Options are CORE (This attribute is required by the schema and cannot be removed. The name and update properties cannot be changed.) or CUSTOM (All user-created attributes are of this type.) |
+| `name` | `string` | Yes | The user attribute, which is unique per provider. The attribute must not be defined as read only from the user schema or of type COMPLEX based on the user schema. Valid examples username, and name.first. The following attributes may not be used account, id, created, updated, lifecycle, mfaEnabled, and enabled. |
+| `value` | `string` | Yes | A placeholder referring to the attribute (or attributes) from the provider. Placeholders must be valid for the attributes returned by the IdP type and use the $&#123;&#125; syntax (for example, username=`${email}`). For SAML, any placeholder is acceptable, and it is mapped against the attributes available in the SAML assertion after authentication. The $&#123;samlAssertion.subject&#125; placeholder is a special reserved placeholder used to refer to the subject name ID in the SAML assertion response. |
+| `update` | `EMPTY_ONLY \| ALWAYS` | Yes | Indicates whether to update the user attribute in the directory with the non-empty mapped value from the IdP. Options are EMPTY_ONLY (only update the user attribute if it has an empty value); ALWAYS (always update the user attribute value). |
+| `environment` | `object` | No | — |
+| `identityProvider` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="identityProvider full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `mappingType` | `string \| null` | No | The mapping type. Options are CORE (This attribute is required by the schema and cannot be removed. The name and update properties cannot be changed.) or CUSTOM (All user-created attributes are of this type.) |
+| `name` | `string \| null` | No | The user attribute, which is unique per provider. The attribute must not be defined as read only from the user schema or of type COMPLEX based on the user schema. Valid examples username, and name.first. The following attributes may not be used account, id, created, updated, lifecycle, mfaEnabled, and enabled. |
+| `value` | `string \| null` | No | A placeholder referring to the attribute (or attributes) from the provider. Placeholders must be valid for the attributes returned by the IdP type and use the $&#123;&#125; syntax (for example, username=`${email}`). For SAML, any placeholder is acceptable, and it is mapped against the attributes available in the SAML assertion after authentication. The $&#123;samlAssertion.subject&#125; placeholder is a special reserved placeholder used to refer to the subject name ID in the SAML assertion response. |
+| `update` | `string \| null` | No | Indicates whether to update the user attribute in the directory with the non-empty mapped value from the IdP. Options are EMPTY_ONLY (only update the user attribute if it has an empty value); ALWAYS (always update the user attribute value). |
+| `id` | `string \| null` | No | The unique identifier for the resource. |
+| `environment` | `object \| null` | No | — |
+| `identityProvider` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | The time the resource was created. |
+| `updatedAt` | `string \| null` | No | The time the resource was last updated. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="identityProvider full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## attributes.delete
+
+`identityProviders.attributes.delete`
+
+To delete an identity provider attribute resource, you need to specify the environment ID, the identity provider resource ID, and the attribute ID in the request URL. This call deletes the identified identity provider attribute resource. For successful delete operations, a `204 NO CONTENT` message is returned by the request. Needs the PingOne permission `identityProviders:delete:identityProvider`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.identityProviders.attributes.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', providerID: '4abf7bf5-a673-5e61-b792-dbf41b1c0505', providerAttributeID: 'e74bb485-c50b-59aa-97cd-fb856bd9927e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `providerID` | `string` | Yes | The ID of the identity provider. |
+| `providerAttributeID` | `string` | Yes | The ID of the provider attribute. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## attributes.get
+
+`identityProviders.attributes.get`
+
+To get data for a single identity provider attribute resource, this call returns data only for the identity provider attribute resource with the specified ID. Needs the PingOne permission `identityProviders:read:identityProvider`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.identityProviders.attributes.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', providerID: '4abf7bf5-a673-5e61-b792-dbf41b1c0505', providerAttributeID: 'e74bb485-c50b-59aa-97cd-fb856bd9927e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `providerID` | `string` | Yes | The ID of the identity provider. |
+| `providerAttributeID` | `string` | Yes | The ID of the provider attribute. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `mappingType` | `string \| null` | No | The mapping type. Options are CORE (This attribute is required by the schema and cannot be removed. The name and update properties cannot be changed.) or CUSTOM (All user-created attributes are of this type.) |
+| `name` | `string \| null` | No | The user attribute, which is unique per provider. The attribute must not be defined as read only from the user schema or of type COMPLEX based on the user schema. Valid examples username, and name.first. The following attributes may not be used account, id, created, updated, lifecycle, mfaEnabled, and enabled. |
+| `value` | `string \| null` | No | A placeholder referring to the attribute (or attributes) from the provider. Placeholders must be valid for the attributes returned by the IdP type and use the $&#123;&#125; syntax (for example, username=`${email}`). For SAML, any placeholder is acceptable, and it is mapped against the attributes available in the SAML assertion after authentication. The $&#123;samlAssertion.subject&#125; placeholder is a special reserved placeholder used to refer to the subject name ID in the SAML assertion response. |
+| `update` | `string \| null` | No | Indicates whether to update the user attribute in the directory with the non-empty mapped value from the IdP. Options are EMPTY_ONLY (only update the user attribute if it has an empty value); ALWAYS (always update the user attribute value). |
+| `id` | `string \| null` | No | The unique identifier for the resource. |
+| `environment` | `object \| null` | No | — |
+| `identityProvider` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | The time the resource was created. |
+| `updatedAt` | `string \| null` | No | The time the resource was last updated. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="identityProvider full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## attributes.list
+
+`identityProviders.attributes.list`
+
+Returns a list of all identity provider attribute resources for the specified identity provider resource. Needs the PingOne permission `identityProviders:read:identityProvider`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.identityProviders.attributes.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', providerID: '4abf7bf5-a673-5e61-b792-dbf41b1c0505' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `providerID` | `string` | Yes | The ID of the identity provider. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  attributes?: (
+    {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      id?: string | null,
+      application?: {
+        id?: string | null
+      } | null,
+      createdAt?: string | null,
+      mappingType?: string | null,
+      name?: string | null,
+      required?: boolean | null,
+      updatedAt?: string | null,
+      value?: string | null,
+      nameFormat?: string | null,
+      idToken?: boolean | null,
+      userInfo?: boolean | null,
+      oidcScopes?: string[] | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      mappingType?: string | null,
+      name?: string | null,
+      value?: string | null,
+      update?: string | null,
+      id?: string | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      identityProvider?: {
+        id?: string | null
+      } | null,
+      createdAt?: string | null,
+      updatedAt?: string | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      description?: string | null,
+      displayName?: string | null,
+      enabled?: boolean | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      id?: string | null,
+      ldapAttribute?: string | null,
+      name?: string | null,
+      required?: boolean | null,
+      schema?: {
+        id?: string | null
+      } | null,
+      schemaType?: string | null,
+      subAttributes?: {
+        _links?: Record<string, {
+          href?: string | null
+        }> | null,
+        description?: string | null,
+        displayName?: string | null,
+        enabled?: boolean | null,
+        environment?: {
+          id?: string | null
+        } | null,
+        id?: string | null,
+        ldapAttribute?: string | null,
+        name?: string | null,
+        required?: boolean | null,
+        schema?: {
+          id?: string | null
+        } | null,
+        schemaType?: string | null,
+        subAttributes?: (recursive)[] | null,
+        type?: string | null,
+        unique?: boolean | null,
+        multiValued?: boolean | null,
+        enumeratedValues?: {
+          value?: string | null,
+          archived?: boolean | null,
+          description?: string | null
+        }[] | null,
+        regexValidation?: {
+          pattern?: string | null,
+          requirements?: string | null,
+          valuesPatternShouldMatch?: string[] | null,
+          valuesPatternShouldNotMatch?: string[] | null
+        } | null
+      }[] | null,
+      type?: string | null,
+      unique?: boolean | null,
+      multiValued?: boolean | null,
+      enumeratedValues?: {
+        value?: string | null,
+        archived?: boolean | null,
+        description?: string | null
+      }[] | null,
+      regexValidation?: {
+        pattern?: string | null,
+        requirements?: string | null,
+        valuesPatternShouldMatch?: string[] | null,
+        valuesPatternShouldNotMatch?: string[] | null
+      } | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      value?: string | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      resource?: {
+        id?: string | null
+      } | null,
+      idToken?: boolean | null,
+      userInfo?: boolean | null
+    } | {
+      id?: string | null,
+      integration?: {
+        id?: string | null
+      } | null,
+      name?: string | null,
+      required?: boolean | null,
+      schema?: {
+      } | null,
+      version?: {
+        id?: string | null
+      } | null
+    }
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## attributes.update
+
+`identityProviders.attributes.update`
+
+To update a property value associated with a selected identity provider attribute resource, use this call to modify the specified attribute values. Needs the PingOne permission `identityProviders:update:identityProvider`.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.identityProviders.attributes.update({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	providerID: '4abf7bf5-a673-5e61-b792-dbf41b1c0505',
+	providerAttributeID: 'e74bb485-c50b-59aa-97cd-fb856bd9927e',
+	name: 'name.given',
+	value: '${providerAttributes.first_name}',
+	update: 'EMPTY_ONLY',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `providerID` | `string` | Yes | The ID of the identity provider. |
+| `providerAttributeID` | `string` | Yes | The ID of the provider attribute. |
+| `mappingType` | `CORE \| CUSTOM` | No | The mapping type. Options are CORE (This attribute is required by the schema and cannot be removed. The name and update properties cannot be changed.) or CUSTOM (All user-created attributes are of this type.) |
+| `name` | `string` | Yes | The user attribute, which is unique per provider. The attribute must not be defined as read only from the user schema or of type COMPLEX based on the user schema. Valid examples username, and name.first. The following attributes may not be used account, id, created, updated, lifecycle, mfaEnabled, and enabled. |
+| `value` | `string` | Yes | A placeholder referring to the attribute (or attributes) from the provider. Placeholders must be valid for the attributes returned by the IdP type and use the $&#123;&#125; syntax (for example, username=`${email}`). For SAML, any placeholder is acceptable, and it is mapped against the attributes available in the SAML assertion after authentication. The $&#123;samlAssertion.subject&#125; placeholder is a special reserved placeholder used to refer to the subject name ID in the SAML assertion response. |
+| `update` | `EMPTY_ONLY \| ALWAYS` | Yes | Indicates whether to update the user attribute in the directory with the non-empty mapped value from the IdP. Options are EMPTY_ONLY (only update the user attribute if it has an empty value); ALWAYS (always update the user attribute value). |
+| `environment` | `object` | No | — |
+| `identityProvider` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="identityProvider full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `mappingType` | `string \| null` | No | The mapping type. Options are CORE (This attribute is required by the schema and cannot be removed. The name and update properties cannot be changed.) or CUSTOM (All user-created attributes are of this type.) |
+| `name` | `string \| null` | No | The user attribute, which is unique per provider. The attribute must not be defined as read only from the user schema or of type COMPLEX based on the user schema. Valid examples username, and name.first. The following attributes may not be used account, id, created, updated, lifecycle, mfaEnabled, and enabled. |
+| `value` | `string \| null` | No | A placeholder referring to the attribute (or attributes) from the provider. Placeholders must be valid for the attributes returned by the IdP type and use the $&#123;&#125; syntax (for example, username=`${email}`). For SAML, any placeholder is acceptable, and it is mapped against the attributes available in the SAML assertion after authentication. The $&#123;samlAssertion.subject&#125; placeholder is a special reserved placeholder used to refer to the subject name ID in the SAML assertion response. |
+| `update` | `string \| null` | No | Indicates whether to update the user attribute in the directory with the non-empty mapped value from the IdP. Options are EMPTY_ONLY (only update the user attribute if it has an empty value); ALWAYS (always update the user attribute value). |
+| `id` | `string \| null` | No | The unique identifier for the resource. |
+| `environment` | `object \| null` | No | — |
+| `identityProvider` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | The time the resource was created. |
+| `updatedAt` | `string \| null` | No | The time the resource was last updated. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="identityProvider full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`identityProviders.create`
+
+Adds a new identity provider resource to the specified environment. Needs the PingOne permission `identityProviders:create:identityProvider`. The reference documents these request shapes: Amazon; Apple; Facebook; GitHub; Google; LinkedIn OIDC; Microsoft; OpenID Connect; PayPal; SAML URL metadata; SAML XML metadata; SAML; X; Yahoo.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.identityProviders.create({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	enabled: true,
+	name: 'New Policy',
+	type: 'FACEBOOK',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `expand` | `string` | No | When equal to `attributes`, shows the details for the core attribute mapping created by the request. |
+| `description` | `string` | No | The description of the IdP. |
+| `enabled` | `boolean` | Yes | The current enabled state of the IdP. |
+| `environment` | `object` | No | — |
+| `icon` | `object` | No | — |
+| `loginButtonIcon` | `object` | No | — |
+| `name` | `string` | Yes | The name of the IdP. |
+| `registration` | `object` | No | — |
+| `type` | `FACEBOOK \| GOOGLE \| LINKEDIN \| LINKEDIN_OIDC \| APPLE \| TWITTER \| AMAZON \| YAHOO \| MICROSOFT \| PAYPAL \| GITHUB \| OPENID_CONNECT \| SAML` | Yes | A string that identifies the type of identity provider used to authenticate the user. |
+| `appId` | `string` | No | A string that specifies the application ID from Facebook. This is a required property. |
+| `appSecret` | `string` | No | A string that specifies the application secret from Facebook. This is a required property. |
+| `clientId` | `string \| string \| string \| string` | No | — |
+| `clientSecret` | `string \| string \| string` | No | — |
+| `authorizationEndpoint` | `string` | No | A string that specifies the the OIDC identity provider's authorization endpoint. This value must be a URL that uses https. This is a required property. |
+| `discoveryEndpoint` | `string` | No | A string that specifies the OIDC identity provider's discovery endpoint. This value must be a URL that uses https. |
+| `issuer` | `string` | No | A string that specifies the issuer to which the authentication is sent for the OIDC identity provider. This value must be a URL that uses https. This is a required property. |
+| `jwksEndpoint` | `string` | No | A string that specifies the OIDC identity provider's jwks endpoint. This value must be a URL that uses https. This is a required property. |
+| `scopes` | `string[]` | No | An array that specifies the scopes to include in the authentication request to the OIDC identity provider. This is a required property. |
+| `tokenEndpoint` | `string` | No | A string that specifies the OIDC identity provider's token endpoint. This is a required property. |
+| `tokenEndpointAuthMethod` | `CLIENT_SECRET_BASIC \| CLIENT_SECRET_POST \| NONE` | No | A string that specifies the OIDC identity provider's token endpoint authentication method. Options are CLIENT_SECRET_BASIC (default), CLIENT_SECRET_POST, and NONE. This is a required property. |
+| `userInfoEndpoint` | `string` | No | A string that specifies the OIDC identity provider's userInfo endpoint. |
+| `pkceMethod` | `S256 \| NONE` | No | The method for PKCE. Options are `NONE` or `S256`. The default is `NONE`. This value auto-populates from a discovery endpoint if the OpenID Provider includes `S256` in its `code_challenge_methods_supported` claim. The plain method is not currently supported. |
+| `externalIdpAccountLinkingAttribute` | `string \| string` | No | — |
+| `clientSecretSigningKey` | `string` | No | A string that specifies the private key that is used to generate a client secret. This is a required property. |
+| `keyId` | `string` | No | A 10-character string that Apple uses to identify an authentication key. This is a required property. |
+| `teamId` | `string` | No | A 10-character string that Apple uses to identify teams. This is a required property. |
+| `clientEnvironment` | `string` | No | A string that specifies the PayPal environment. Options are sandbox, and live. This is a required property. |
+| `tenantId` | `string` | No | A string that specifies the tenant ID from Microsoft Entra ID. This property is required if Entra ID is enabled. |
+| `authnRequestSigned` | `boolean` | No | A boolean that specifies whether the SAML authentication request will be signed when sending to the identity provider. Set this to true if the external IDP is included in an authentication policy to be used by applications that are accessed using a mix of default URLS and custom Domains URLs. |
+| `idpEntityId` | `string` | No | A string that specifies the entity ID URI that is checked against the issuerId tag in the incoming response. |
+| `idpVerification` | `object` | No | — |
+| `spEntityId` | `string` | No | A string that specifies the service provider's entity ID, used to look up the application. |
+| `spSigning` | `object` | No | — |
+| `ssoBinding` | `HTTP_POST \| HTTP_REDIRECT` | No | A string that specifies the binding for the authentication request. Options are HTTP_POST and HTTP_REDIRECT. |
+| `ssoEndpoint` | `string` | No | A string that specifies the SSO endpoint for the authentication request. |
+| `sloBinding` | `HTTP_POST \| HTTP_REDIRECT` | No | The binding protocol to be used for the logout response. Options are `HTTP_REDIRECT` or `HTTP_POST`. The default is `HTTP_POST`; existing configurations with no data default to `HTTP_POST`. This is an optional property. |
+| `sloEndpoint` | `string` | No | The logout endpoint URL. This is an optional property. However, if a `sloEndpoint` logout endpoint URL is not defined, logout actions result in an error. |
+| `sloResponseEndpoint` | `string` | No | The endpoint URL to submit the logout response. If a value is not provided, the `sloEndpoint` property value is used to submit SLO response. |
+| `sloWindow` | `number` | No | Defines how long PingOne can exchange logout messages with the application, specifically a `LogoutRequest` from the application, since the initial request. PingOne can also send a `LogoutRequest` to the application when a single logout is initiated by the user from other session participants, such as an application or identity provider. This setting is per application. The SLO logout is separate from the user session logout that revokes all tokens. |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="icon full type">
+
+```text
+{
+  id?: string,
+  href?: string
+}
+```
+</Accordion>
+
+<Accordion title="loginButtonIcon full type">
+
+```text
+{
+  id?: string,
+  href?: string
+}
+```
+</Accordion>
+
+<Accordion title="registration full type">
+
+```text
+{
+  population?: {
+    id?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="idpVerification full type">
+
+```text
+{
+  certificates: {
+    id: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="spSigning full type">
+
+```text
+{
+  algorithm?: SHA256withRSA | SHA384withRSA | SHA512withRSA | SHA256withECDSA | SHA384withECDSA | SHA512eithEDCSA,
+  key: {
+    id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  icon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  id?: string | null,
+  loginButtonIcon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  name?: string | null,
+  registration?: {
+    population?: {
+      id?: string | null
+    } | null
+  } | null,
+  type?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  appId?: string | null,
+  appSecret?: string | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  icon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  id?: string | null,
+  loginButtonIcon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  name?: string | null,
+  registration?: {
+    population?: {
+      id?: string | null
+    } | null
+  } | null,
+  type?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  clientId?: string | null,
+  clientSecret?: string | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  icon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  id?: string | null,
+  loginButtonIcon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  name?: string | null,
+  registration?: {
+    population?: {
+      id?: string | null
+    } | null
+  } | null,
+  type?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  authorizationEndpoint?: string | null,
+  clientId?: string | null,
+  clientSecret?: string | null,
+  discoveryEndpoint?: string | null,
+  issuer?: string | null,
+  jwksEndpoint?: string | null,
+  scopes?: string[] | null,
+  tokenEndpoint?: string | null,
+  tokenEndpointAuthMethod?: string | null,
+  userInfoEndpoint?: string | null,
+  pkceMethod?: string | null,
+  externalIdpAccountLinkingAttribute?: string | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  icon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  id?: string | null,
+  loginButtonIcon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  name?: string | null,
+  registration?: {
+    population?: {
+      id?: string | null
+    } | null
+  } | null,
+  type?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  clientId?: string | null,
+  clientSecretSigningKey?: string | null,
+  keyId?: string | null,
+  teamId?: string | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  icon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  id?: string | null,
+  loginButtonIcon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  name?: string | null,
+  registration?: {
+    population?: {
+      id?: string | null
+    } | null
+  } | null,
+  type?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  clientId?: string | null,
+  clientSecret?: string | null,
+  clientEnvironment?: string | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  icon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  id?: string | null,
+  loginButtonIcon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  name?: string | null,
+  registration?: {
+    population?: {
+      id?: string | null
+    } | null
+  } | null,
+  type?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  clientId?: string | null,
+  clientSecret?: string | null,
+  tenantId?: string | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  icon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  id?: string | null,
+  loginButtonIcon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  name?: string | null,
+  registration?: {
+    population?: {
+      id?: string | null
+    } | null
+  } | null,
+  type?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  authnRequestSigned?: boolean | null,
+  idpEntityId?: string | null,
+  idpVerification?: {
+    certificates?: {
+      id?: string | null
+    }[] | null
+  } | null,
+  spEntityId?: string | null,
+  spSigning?: {
+    algorithm?: string | null,
+    key?: {
+      id?: string | null
+    } | null
+  } | null,
+  ssoBinding?: string | null,
+  ssoEndpoint?: string | null,
+  sloBinding?: string | null,
+  sloEndpoint?: string | null,
+  sloResponseEndpoint?: string | null,
+  sloWindow?: number | null,
+  externalIdpAccountLinkingAttribute?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`identityProviders.delete`
+
+To delete an identity provider resource, you need to specify the environment ID and the identity provider resource ID in the request URL. This call deletes the identified identity provider resource. For successful delete operations, a `204 NO CONTENT` message is returned by the request. Needs the PingOne permission `identityProviders:delete:identityProvider`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.identityProviders.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', providerID: '4abf7bf5-a673-5e61-b792-dbf41b1c0505' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `providerID` | `string` | Yes | The ID of the identity provider. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## discover
+
+`identityProviders.discover`
+
+The OpenID Connect identity provider discovery endpoint takes an OIDC well-known endpoint URL in the request body and returns identity provider metadata. This call uses the `application/vnd.pingidentity.openid-configuration.discover+json` custom media type as the content type in the request header. Needs the PingOne permission `identityProviders:create:identityProvider`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.identityProviders.discover({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', url: 'https://Identity_Provider_oidc_well_known_endpoint' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `url` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuer` | `string \| null` | No | — |
+| `authorization_endpoint` | `string \| null` | No | — |
+| `claim_types_supported` | `string[] \| null` | No | — |
+| `claims_parameter_supported` | `boolean \| null` | No | — |
+| `claims_supported` | `string[] \| null` | No | — |
+| `end_session_endpoint` | `string \| null` | No | — |
+| `id_token_signing_alg_values_supported` | `string[] \| null` | No | — |
+| `jwks_uri` | `string \| null` | No | — |
+| `request_object_signing_alg_values_supported` | `string[] \| null` | No | — |
+| `response_types_supported` | `string[] \| null` | No | — |
+| `scopes_supported` | `string[] \| null` | No | — |
+| `subject_types_supported` | `string[] \| null` | No | — |
+| `token_endpoint` | `string \| null` | No | — |
+| `token_endpoint_auth_methods_supported` | `string[] \| null` | No | — |
+| `userinfo_endpoint` | `string \| null` | No | — |
+| `userinfo_signing_alg_values_supported` | `string[] \| null` | No | — |
+
+
+
+---
+
+## get
+
+`identityProviders.get`
+
+To get data for a single identity provider resource, this call returns data only for the identity provider resource with the specified ID. Needs the PingOne permission `identityProviders:read:identityProvider`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.identityProviders.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', providerID: '4abf7bf5-a673-5e61-b792-dbf41b1c0505' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `providerID` | `string` | Yes | The ID of the identity provider. |
+| `filter` | `string` | No | N/A |
+| `limit` | `string` | No | N/A |
+| `expand` | `string` | No | `attributes` |
+| `order` | `string` | No | N/A |
+| `cursor` | `string` | No | The page to return: the `cursor` value from the `_links.next` (or `_links.prev`) href of the previous page. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  icon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  id?: string | null,
+  loginButtonIcon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  name?: string | null,
+  registration?: {
+    population?: {
+      id?: string | null
+    } | null
+  } | null,
+  type?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  appId?: string | null,
+  appSecret?: string | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  icon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  id?: string | null,
+  loginButtonIcon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  name?: string | null,
+  registration?: {
+    population?: {
+      id?: string | null
+    } | null
+  } | null,
+  type?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  clientId?: string | null,
+  clientSecret?: string | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  icon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  id?: string | null,
+  loginButtonIcon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  name?: string | null,
+  registration?: {
+    population?: {
+      id?: string | null
+    } | null
+  } | null,
+  type?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  authorizationEndpoint?: string | null,
+  clientId?: string | null,
+  clientSecret?: string | null,
+  discoveryEndpoint?: string | null,
+  issuer?: string | null,
+  jwksEndpoint?: string | null,
+  scopes?: string[] | null,
+  tokenEndpoint?: string | null,
+  tokenEndpointAuthMethod?: string | null,
+  userInfoEndpoint?: string | null,
+  pkceMethod?: string | null,
+  externalIdpAccountLinkingAttribute?: string | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  icon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  id?: string | null,
+  loginButtonIcon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  name?: string | null,
+  registration?: {
+    population?: {
+      id?: string | null
+    } | null
+  } | null,
+  type?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  clientId?: string | null,
+  clientSecretSigningKey?: string | null,
+  keyId?: string | null,
+  teamId?: string | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  icon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  id?: string | null,
+  loginButtonIcon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  name?: string | null,
+  registration?: {
+    population?: {
+      id?: string | null
+    } | null
+  } | null,
+  type?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  clientId?: string | null,
+  clientSecret?: string | null,
+  clientEnvironment?: string | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  icon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  id?: string | null,
+  loginButtonIcon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  name?: string | null,
+  registration?: {
+    population?: {
+      id?: string | null
+    } | null
+  } | null,
+  type?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  clientId?: string | null,
+  clientSecret?: string | null,
+  tenantId?: string | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  icon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  id?: string | null,
+  loginButtonIcon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  name?: string | null,
+  registration?: {
+    population?: {
+      id?: string | null
+    } | null
+  } | null,
+  type?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  authnRequestSigned?: boolean | null,
+  idpEntityId?: string | null,
+  idpVerification?: {
+    certificates?: {
+      id?: string | null
+    }[] | null
+  } | null,
+  spEntityId?: string | null,
+  spSigning?: {
+    algorithm?: string | null,
+    key?: {
+      id?: string | null
+    } | null
+  } | null,
+  ssoBinding?: string | null,
+  ssoEndpoint?: string | null,
+  sloBinding?: string | null,
+  sloEndpoint?: string | null,
+  sloResponseEndpoint?: string | null,
+  sloWindow?: number | null,
+  externalIdpAccountLinkingAttribute?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`identityProviders.list`
+
+Returns all identity providers of the environment. A SCIM filter can match `name` and `id` with `eq` (equal) or `co` (contains), for example `name co "demo idp"`. Needs the PingOne permission `identityProviders:read:identityProvider`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.identityProviders.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `filter` | `string` | No | * `name` (eq, co) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  identityProviders?: (
+    {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      description?: string | null,
+      enabled?: boolean | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      icon?: {
+        id?: string | null,
+        href?: string | null
+      } | null,
+      id?: string | null,
+      loginButtonIcon?: {
+        id?: string | null,
+        href?: string | null
+      } | null,
+      name?: string | null,
+      registration?: {
+        population?: {
+          id?: string | null
+        } | null
+      } | null,
+      type?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      appId?: string | null,
+      appSecret?: string | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      description?: string | null,
+      enabled?: boolean | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      icon?: {
+        id?: string | null,
+        href?: string | null
+      } | null,
+      id?: string | null,
+      loginButtonIcon?: {
+        id?: string | null,
+        href?: string | null
+      } | null,
+      name?: string | null,
+      registration?: {
+        population?: {
+          id?: string | null
+        } | null
+      } | null,
+      type?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      clientId?: string | null,
+      clientSecret?: string | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      description?: string | null,
+      enabled?: boolean | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      icon?: {
+        id?: string | null,
+        href?: string | null
+      } | null,
+      id?: string | null,
+      loginButtonIcon?: {
+        id?: string | null,
+        href?: string | null
+      } | null,
+      name?: string | null,
+      registration?: {
+        population?: {
+          id?: string | null
+        } | null
+      } | null,
+      type?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      authorizationEndpoint?: string | null,
+      clientId?: string | null,
+      clientSecret?: string | null,
+      discoveryEndpoint?: string | null,
+      issuer?: string | null,
+      jwksEndpoint?: string | null,
+      scopes?: string[] | null,
+      tokenEndpoint?: string | null,
+      tokenEndpointAuthMethod?: string | null,
+      userInfoEndpoint?: string | null,
+      pkceMethod?: string | null,
+      externalIdpAccountLinkingAttribute?: string | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      description?: string | null,
+      enabled?: boolean | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      icon?: {
+        id?: string | null,
+        href?: string | null
+      } | null,
+      id?: string | null,
+      loginButtonIcon?: {
+        id?: string | null,
+        href?: string | null
+      } | null,
+      name?: string | null,
+      registration?: {
+        population?: {
+          id?: string | null
+        } | null
+      } | null,
+      type?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      clientId?: string | null,
+      clientSecretSigningKey?: string | null,
+      keyId?: string | null,
+      teamId?: string | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      description?: string | null,
+      enabled?: boolean | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      icon?: {
+        id?: string | null,
+        href?: string | null
+      } | null,
+      id?: string | null,
+      loginButtonIcon?: {
+        id?: string | null,
+        href?: string | null
+      } | null,
+      name?: string | null,
+      registration?: {
+        population?: {
+          id?: string | null
+        } | null
+      } | null,
+      type?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      clientId?: string | null,
+      clientSecret?: string | null,
+      clientEnvironment?: string | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      description?: string | null,
+      enabled?: boolean | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      icon?: {
+        id?: string | null,
+        href?: string | null
+      } | null,
+      id?: string | null,
+      loginButtonIcon?: {
+        id?: string | null,
+        href?: string | null
+      } | null,
+      name?: string | null,
+      registration?: {
+        population?: {
+          id?: string | null
+        } | null
+      } | null,
+      type?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      clientId?: string | null,
+      clientSecret?: string | null,
+      tenantId?: string | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      description?: string | null,
+      enabled?: boolean | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      icon?: {
+        id?: string | null,
+        href?: string | null
+      } | null,
+      id?: string | null,
+      loginButtonIcon?: {
+        id?: string | null,
+        href?: string | null
+      } | null,
+      name?: string | null,
+      registration?: {
+        population?: {
+          id?: string | null
+        } | null
+      } | null,
+      type?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      authnRequestSigned?: boolean | null,
+      idpEntityId?: string | null,
+      idpVerification?: {
+        certificates?: {
+          id?: string | null
+        }[] | null
+      } | null,
+      spEntityId?: string | null,
+      spSigning?: {
+        algorithm?: string | null,
+        key?: {
+          id?: string | null
+        } | null
+      } | null,
+      ssoBinding?: string | null,
+      ssoEndpoint?: string | null,
+      sloBinding?: string | null,
+      sloEndpoint?: string | null,
+      sloResponseEndpoint?: string | null,
+      sloWindow?: number | null,
+      externalIdpAccountLinkingAttribute?: string | null
+    }
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`identityProviders.update`
+
+To update a property value associated with a selected identity provider resource, use this call to modify the specified attribute values. For example, you can change the `description` attribute value of the identity provider. If the client secret has been updated, you must also update the client secret in both the PingOne configuration for the OIDC external identity provider, and the external OpenID provider. Note: For trademarked identity providers such as Facebook, Google, and LinkedIn, updates to the `loginButtonIcon.id` and `loginButtonIcon.href` properties are ignored to preserve the identity provider's branding rules. Needs the PingOne permission `identityProviders:update:identityProvider`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.identityProviders.update({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	providerID: '4abf7bf5-a673-5e61-b792-dbf41b1c0505',
+	enabled: true,
+	name: 'New Policy',
+	type: 'FACEBOOK',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `providerID` | `string` | Yes | The ID of the identity provider. |
+| `description` | `string` | No | The description of the IdP. |
+| `enabled` | `boolean` | Yes | The current enabled state of the IdP. |
+| `environment` | `object` | No | — |
+| `icon` | `object` | No | — |
+| `loginButtonIcon` | `object` | No | — |
+| `name` | `string` | Yes | The name of the IdP. |
+| `registration` | `object` | No | — |
+| `type` | `FACEBOOK \| GOOGLE \| LINKEDIN \| LINKEDIN_OIDC \| APPLE \| TWITTER \| AMAZON \| YAHOO \| MICROSOFT \| PAYPAL \| GITHUB \| OPENID_CONNECT \| SAML` | Yes | A string that identifies the type of identity provider used to authenticate the user. |
+| `appId` | `string` | No | A string that specifies the application ID from Facebook. This is a required property. |
+| `appSecret` | `string` | No | A string that specifies the application secret from Facebook. This is a required property. |
+| `clientId` | `string \| string \| string \| string` | No | — |
+| `clientSecret` | `string \| string \| string` | No | — |
+| `authorizationEndpoint` | `string` | No | A string that specifies the the OIDC identity provider's authorization endpoint. This value must be a URL that uses https. This is a required property. |
+| `discoveryEndpoint` | `string` | No | A string that specifies the OIDC identity provider's discovery endpoint. This value must be a URL that uses https. |
+| `issuer` | `string` | No | A string that specifies the issuer to which the authentication is sent for the OIDC identity provider. This value must be a URL that uses https. This is a required property. |
+| `jwksEndpoint` | `string` | No | A string that specifies the OIDC identity provider's jwks endpoint. This value must be a URL that uses https. This is a required property. |
+| `scopes` | `string[]` | No | An array that specifies the scopes to include in the authentication request to the OIDC identity provider. This is a required property. |
+| `tokenEndpoint` | `string` | No | A string that specifies the OIDC identity provider's token endpoint. This is a required property. |
+| `tokenEndpointAuthMethod` | `CLIENT_SECRET_BASIC \| CLIENT_SECRET_POST \| NONE` | No | A string that specifies the OIDC identity provider's token endpoint authentication method. Options are CLIENT_SECRET_BASIC (default), CLIENT_SECRET_POST, and NONE. This is a required property. |
+| `userInfoEndpoint` | `string` | No | A string that specifies the OIDC identity provider's userInfo endpoint. |
+| `pkceMethod` | `S256 \| NONE` | No | The method for PKCE. Options are `NONE` or `S256`. The default is `NONE`. This value auto-populates from a discovery endpoint if the OpenID Provider includes `S256` in its `code_challenge_methods_supported` claim. The plain method is not currently supported. |
+| `externalIdpAccountLinkingAttribute` | `string \| string` | No | — |
+| `clientSecretSigningKey` | `string` | No | A string that specifies the private key that is used to generate a client secret. This is a required property. |
+| `keyId` | `string` | No | A 10-character string that Apple uses to identify an authentication key. This is a required property. |
+| `teamId` | `string` | No | A 10-character string that Apple uses to identify teams. This is a required property. |
+| `clientEnvironment` | `string` | No | A string that specifies the PayPal environment. Options are sandbox, and live. This is a required property. |
+| `tenantId` | `string` | No | A string that specifies the tenant ID from Microsoft Entra ID. This property is required if Entra ID is enabled. |
+| `authnRequestSigned` | `boolean` | No | A boolean that specifies whether the SAML authentication request will be signed when sending to the identity provider. Set this to true if the external IDP is included in an authentication policy to be used by applications that are accessed using a mix of default URLS and custom Domains URLs. |
+| `idpEntityId` | `string` | No | A string that specifies the entity ID URI that is checked against the issuerId tag in the incoming response. |
+| `idpVerification` | `object` | No | — |
+| `spEntityId` | `string` | No | A string that specifies the service provider's entity ID, used to look up the application. |
+| `spSigning` | `object` | No | — |
+| `ssoBinding` | `HTTP_POST \| HTTP_REDIRECT` | No | A string that specifies the binding for the authentication request. Options are HTTP_POST and HTTP_REDIRECT. |
+| `ssoEndpoint` | `string` | No | A string that specifies the SSO endpoint for the authentication request. |
+| `sloBinding` | `HTTP_POST \| HTTP_REDIRECT` | No | The binding protocol to be used for the logout response. Options are `HTTP_REDIRECT` or `HTTP_POST`. The default is `HTTP_POST`; existing configurations with no data default to `HTTP_POST`. This is an optional property. |
+| `sloEndpoint` | `string` | No | The logout endpoint URL. This is an optional property. However, if a `sloEndpoint` logout endpoint URL is not defined, logout actions result in an error. |
+| `sloResponseEndpoint` | `string` | No | The endpoint URL to submit the logout response. If a value is not provided, the `sloEndpoint` property value is used to submit SLO response. |
+| `sloWindow` | `number` | No | Defines how long PingOne can exchange logout messages with the application, specifically a `LogoutRequest` from the application, since the initial request. PingOne can also send a `LogoutRequest` to the application when a single logout is initiated by the user from other session participants, such as an application or identity provider. This setting is per application. The SLO logout is separate from the user session logout that revokes all tokens. |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="icon full type">
+
+```text
+{
+  id?: string,
+  href?: string
+}
+```
+</Accordion>
+
+<Accordion title="loginButtonIcon full type">
+
+```text
+{
+  id?: string,
+  href?: string
+}
+```
+</Accordion>
+
+<Accordion title="registration full type">
+
+```text
+{
+  population?: {
+    id?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="idpVerification full type">
+
+```text
+{
+  certificates: {
+    id: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="spSigning full type">
+
+```text
+{
+  algorithm?: SHA256withRSA | SHA384withRSA | SHA512withRSA | SHA256withECDSA | SHA384withECDSA | SHA512eithEDCSA,
+  key: {
+    id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  icon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  id?: string | null,
+  loginButtonIcon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  name?: string | null,
+  registration?: {
+    population?: {
+      id?: string | null
+    } | null
+  } | null,
+  type?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  appId?: string | null,
+  appSecret?: string | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  icon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  id?: string | null,
+  loginButtonIcon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  name?: string | null,
+  registration?: {
+    population?: {
+      id?: string | null
+    } | null
+  } | null,
+  type?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  clientId?: string | null,
+  clientSecret?: string | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  icon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  id?: string | null,
+  loginButtonIcon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  name?: string | null,
+  registration?: {
+    population?: {
+      id?: string | null
+    } | null
+  } | null,
+  type?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  authorizationEndpoint?: string | null,
+  clientId?: string | null,
+  clientSecret?: string | null,
+  discoveryEndpoint?: string | null,
+  issuer?: string | null,
+  jwksEndpoint?: string | null,
+  scopes?: string[] | null,
+  tokenEndpoint?: string | null,
+  tokenEndpointAuthMethod?: string | null,
+  userInfoEndpoint?: string | null,
+  pkceMethod?: string | null,
+  externalIdpAccountLinkingAttribute?: string | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  icon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  id?: string | null,
+  loginButtonIcon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  name?: string | null,
+  registration?: {
+    population?: {
+      id?: string | null
+    } | null
+  } | null,
+  type?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  clientId?: string | null,
+  clientSecretSigningKey?: string | null,
+  keyId?: string | null,
+  teamId?: string | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  icon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  id?: string | null,
+  loginButtonIcon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  name?: string | null,
+  registration?: {
+    population?: {
+      id?: string | null
+    } | null
+  } | null,
+  type?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  clientId?: string | null,
+  clientSecret?: string | null,
+  clientEnvironment?: string | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  icon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  id?: string | null,
+  loginButtonIcon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  name?: string | null,
+  registration?: {
+    population?: {
+      id?: string | null
+    } | null
+  } | null,
+  type?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  clientId?: string | null,
+  clientSecret?: string | null,
+  tenantId?: string | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  icon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  id?: string | null,
+  loginButtonIcon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  name?: string | null,
+  registration?: {
+    population?: {
+      id?: string | null
+    } | null
+  } | null,
+  type?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  authnRequestSigned?: boolean | null,
+  idpEntityId?: string | null,
+  idpVerification?: {
+    certificates?: {
+      id?: string | null
+    }[] | null
+  } | null,
+  spEntityId?: string | null,
+  spSigning?: {
+    algorithm?: string | null,
+    key?: {
+      id?: string | null
+    } | null
+  } | null,
+  ssoBinding?: string | null,
+  ssoEndpoint?: string | null,
+  sloBinding?: string | null,
+  sloEndpoint?: string | null,
+  sloResponseEndpoint?: string | null,
+  sloWindow?: number | null,
+  externalIdpAccountLinkingAttribute?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

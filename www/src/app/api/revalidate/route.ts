@@ -42,6 +42,7 @@ export async function POST(request: NextRequest) {
 
 			if (body.slug?.current) {
 				revalidatePath(`/blog/${body.slug.current}`);
+				revalidatePath(`/blog-md/${body.slug.current}`);
 			}
 
 			// Tell Bing and IndexNow engines the post changed, after the response.

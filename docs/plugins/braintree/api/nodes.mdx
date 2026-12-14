@@ -1,0 +1,84 @@
+---
+title: "Braintree API: Nodes"
+sidebarTitle: "Nodes"
+description: "Braintree API reference for Nodes: 2 `braintree.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Braintree API reference](/plugins/braintree/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`nodes.get`
+
+Fetch any object that extends the Node interface using its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.braintree.api.nodes.get({ id: 'Y3VzdG9tZXJfMTIzNDU2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__typename` | `string \| null` | No | — |
+| `id` | `string \| null` | No | Global ID for a given object. |
+
+
+
+---
+
+## resolveLegacyIds
+
+`nodes.resolveLegacyIds`
+
+Get GraphQL IDs from a list of legacy IDs and their types. Does not verify existence except for payment methods; if a payment method cannot be resolved, `null` is returned at that position in the list. Already-global IDs are returned as-is. Min: 1 Max: 50 IDs. When calling this query with an OAuth access token, include a find scope (an `OAuthScope` ending in `_FIND`). Converting `PAYMENT_METHOD` IDs requires `MULTI_USE_PAYMENT_METHOD_FIND`; use this scope if your integration supports every `LegacyIdType`.
+
+**Risk:** `read`
+
+```ts
+await corsair.braintree.api.nodes.resolveLegacyIds({
+	input: {
+		ids: [{ legacyId: '781234', type: 'CUSTOMER' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Input for the idsFromLegacyIds query. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  ids: {
+    legacyId: string,
+    type: CUSTOMER | DISPUTE | MERCHANT_ACCOUNT_APPLICATION | PAYMENT_CONTEXT | PAYMENT_METHOD | RECURRING_BILLING_SUBSCRIPTION | RECURRING_BILLING_SUBSCRIPTION_PLAN | RECURRING_BILLING_SUBSCRIPTION_PLAN_ADD_ON | RECURRING_BILLING_SUBSCRIPTION_PLAN_DISCOUNT | REFUND | TRANSACTION | US_BANK_ACCOUNT_VERIFICATION | VERIFICATION
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string[]`
+
+
+---
+

@@ -1,0 +1,237 @@
+---
+title: "Microsoft Fabric API: Admin Tags"
+sidebarTitle: "Admin Tags"
+description: "Microsoft Fabric API reference for Admin Tags: 4 `microsoftfabric.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkCreate
+
+`adminTags.bulkCreate`
+
+Create new tags.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.adminTags.bulkCreate({
+	createTagsRequest: [{ displayName: 'Finance 2024' }, { displayName: 'HR 2024' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope` | `object` | No | Represents a tag scope |
+| `createTagsRequest` | `object[]` | Yes | An array of createTagRequest |
+
+<AccordionGroup>
+<Accordion title="scope full type">
+
+```text
+{
+  type: (Tenant | Domain)& Tenant
+} | {
+  type: (Tenant | Domain)& Domain,
+  domainId: string
+}
+```
+</Accordion>
+
+<Accordion title="createTagsRequest full type">
+
+```text
+{
+  displayName: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  tags?: {
+    id?: string | null,
+    displayName?: string | null,
+    scope?: {
+      type?: string & string | null
+    } | {
+      type?: string & string | null,
+      domainId?: string | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`adminTags.delete`
+
+Delete the specified tag.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.adminTags.delete({ tagId: '97dd1d38-a4c6-41ed-bc4f-1e383f8ddd0f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagId` | `string` | Yes | The tag ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`adminTags.list`
+
+Returns a list of all the tenant's tags.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.adminTags.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    id?: string | null,
+    displayName?: string | null,
+    scope?: {
+      type?: string & string | null
+    } | {
+      type?: string & string | null,
+      domainId?: string | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`adminTags.update`
+
+Updates the specified tag.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.adminTags.update({ tagId: 'd889df97-7061-45f6-98b8-c53a83c2cf68', displayName: 'Tag\'s new name.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagId` | `string` | Yes | The tag ID. |
+| `displayName` | `string` | Yes | The tag display name.<br />The display name cannot contain more than 40 characters. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  scope?: {
+    type?: string & string | null
+  } | {
+    type?: string & string | null,
+    domainId?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

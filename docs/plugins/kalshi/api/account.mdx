@@ -1,0 +1,178 @@
+---
+title: "Kalshi API: Account"
+sidebarTitle: "Account"
+description: "Kalshi API reference for Account: 4 `kalshi.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Kalshi API reference](/plugins/kalshi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## apiUsageLevelProgress
+
+`account.apiUsageLevelProgress`
+
+Get Account API Usage Level Volume Progress
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.account.apiUsageLevelProgress({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volume_progress` | `object[] \| null` | No | Latest cron-computed trading volume progress toward volume-based API usage tiers for the predictions (event_contract) lane. Volume-based public tiers are Expert, Premier, Paragon, Prime, and Prestige. |
+
+<AccordionGroup>
+<Accordion title="volume_progress full type">
+
+```text
+{
+  computed_ts?: number | null,
+  trailing_30d_volume_fp?: string | null,
+  goals?: {
+    level?: string | null,
+    earn_volume_goal_fp?: string | null,
+    keep_volume_goal_fp?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## endpointCosts
+
+`account.endpointCosts`
+
+List Non-Default Endpoint Costs
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.account.endpointCosts({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `default_cost` | `number \| null` | No | Default token cost applied to endpoints that are not listed in `endpoint_costs`. This is currently 10. |
+| `endpoint_costs` | `object[] \| null` | No | API v2 endpoints whose configured token cost differs from `default_cost`. Endpoints that use the default cost are omitted. |
+
+<AccordionGroup>
+<Accordion title="endpoint_costs full type">
+
+```text
+{
+  method?: string | null,
+  path?: string | null,
+  cost?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## limits
+
+`account.limits`
+
+Get Account API Limits
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.account.limits({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `usage_tier` | `string \| null` | No | User's effective Predictions API usage tier for these limits (for example, basic, advanced, expert, premier, paragon, prime, or prestige). |
+| `read` | `object \| null` | No | Token-bucket budget for one rate-limit bucket. Each request deducts tokens equal to its endpoint cost; the bucket refills at refill_rate tokens per second up to bucket_capacity. A request is allowed if the bucket holds enough tokens to cover its cost; otherwise the request is rejected with HTTP 429. |
+| `write` | `object \| null` | No | Token-bucket budget for one rate-limit bucket. Each request deducts tokens equal to its endpoint cost; the bucket refills at refill_rate tokens per second up to bucket_capacity. A request is allowed if the bucket holds enough tokens to cover its cost; otherwise the request is rejected with HTTP 429. |
+| `grants` | `object[] \| null` | No | The caller's active API usage level grants across exchange lanes, where each grant applies to its exchange_instance and usage_tier reflects the effective tier for the lane reported by this endpoint. |
+
+<AccordionGroup>
+<Accordion title="read full type">
+
+```text
+{
+  refill_rate?: number | null,
+  bucket_capacity?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="write full type">
+
+```text
+{
+  refill_rate?: number | null,
+  bucket_capacity?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="grants full type">
+
+```text
+{
+  exchange_instance?: string | null,
+  level?: string | null,
+  expires_ts?: number | null | null,
+  source?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upgradeApiUsageLevel
+
+`account.upgradeApiUsageLevel`
+
+Upgrade Account API Usage Level
+
+**Risk:** `write`
+
+```ts
+await corsair.kalshi.api.account.upgradeApiUsageLevel({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kalshi accepted the call; it answered with no body. |
+
+
+
+---
+

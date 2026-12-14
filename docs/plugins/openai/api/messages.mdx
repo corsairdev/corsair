@@ -1,0 +1,439 @@
+---
+title: "OpenAI API: Messages"
+sidebarTitle: "Messages"
+description: "OpenAI API reference for Messages: 5 `openai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [OpenAI API reference](/plugins/openai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`messages.create`
+
+Create a message on a thread
+
+**Risk:** `write`
+
+```ts
+await corsair.openai.api.messages.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threadId` | `string` | Yes | — |
+| `role` | `user \| assistant` | Yes | — |
+| `content` | `string \| object[]` | Yes | — |
+| `attachments` | `object[] \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+string | (
+  {
+    type: text,
+    text: {
+      value: string,
+      annotations: Record<string, any>[]
+    }
+  } | {
+    type: image_file,
+    image_file: {
+      file_id: string,
+      detail?: auto | low | high
+    }
+  } | {
+    type: image_url,
+    image_url: {
+      url: string,
+      detail?: auto | low | high
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  file_id?: string,
+  tools?: (
+    {
+      type: code_interpreter
+    } | {
+      type: file_search
+    }
+  )[]
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `thread.message` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `thread_id` | `string` | Yes | — |
+| `status` | `in_progress \| incomplete \| completed` | No | — |
+| `role` | `user \| assistant` | Yes | — |
+| `content` | `object[]` | Yes | — |
+| `assistant_id` | `string \| null` | No | — |
+| `run_id` | `string \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+(
+  {
+    type: text,
+    text: {
+      value: string,
+      annotations: Record<string, any>[]
+    }
+  } | {
+    type: image_file,
+    image_file: {
+      file_id: string,
+      detail?: auto | low | high
+    }
+  } | {
+    type: image_url,
+    image_url: {
+      url: string,
+      detail?: auto | low | high
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  file_id?: string,
+  tools?: (
+    {
+      type: code_interpreter
+    } | {
+      type: file_search
+    }
+  )[]
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`messages.delete`
+
+Delete a message
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openai.api.messages.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threadId` | `string` | Yes | — |
+| `messageId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `thread.message.deleted` | Yes | — |
+| `deleted` | `boolean` | Yes | — |
+
+
+
+---
+
+## list
+
+`messages.list`
+
+List messages on a thread
+
+**Risk:** `read`
+
+```ts
+await corsair.openai.api.messages.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threadId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+| `runId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list` | Yes | — |
+| `data` | `object[]` | Yes | — |
+| `first_id` | `string` | No | — |
+| `last_id` | `string` | No | — |
+| `has_more` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  object: thread.message,
+  created_at: number,
+  thread_id: string,
+  status?: in_progress | incomplete | completed,
+  role: user | assistant,
+  content: (
+    {
+      type: text,
+      text: {
+        value: string,
+        annotations: Record<string, any>[]
+      }
+    } | {
+      type: image_file,
+      image_file: {
+        file_id: string,
+        detail?: auto | low | high
+      }
+    } | {
+      type: image_url,
+      image_url: {
+        url: string,
+        detail?: auto | low | high
+      }
+    }
+  )[],
+  assistant_id?: string | null,
+  run_id?: string | null,
+  attachments?: {
+    file_id?: string,
+    tools?: (
+      {
+        type: code_interpreter
+      } | {
+        type: file_search
+      }
+    )[]
+  }[] | null,
+  metadata?: Record<string, string> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## modify
+
+`messages.modify`
+
+Modify a message
+
+**Risk:** `write`
+
+```ts
+await corsair.openai.api.messages.modify({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threadId` | `string` | Yes | — |
+| `messageId` | `string` | Yes | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `thread.message` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `thread_id` | `string` | Yes | — |
+| `status` | `in_progress \| incomplete \| completed` | No | — |
+| `role` | `user \| assistant` | Yes | — |
+| `content` | `object[]` | Yes | — |
+| `assistant_id` | `string \| null` | No | — |
+| `run_id` | `string \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+(
+  {
+    type: text,
+    text: {
+      value: string,
+      annotations: Record<string, any>[]
+    }
+  } | {
+    type: image_file,
+    image_file: {
+      file_id: string,
+      detail?: auto | low | high
+    }
+  } | {
+    type: image_url,
+    image_url: {
+      url: string,
+      detail?: auto | low | high
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  file_id?: string,
+  tools?: (
+    {
+      type: code_interpreter
+    } | {
+      type: file_search
+    }
+  )[]
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieve
+
+`messages.retrieve`
+
+Retrieve a message
+
+**Risk:** `read`
+
+```ts
+await corsair.openai.api.messages.retrieve({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threadId` | `string` | Yes | — |
+| `messageId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `thread.message` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `thread_id` | `string` | Yes | — |
+| `status` | `in_progress \| incomplete \| completed` | No | — |
+| `role` | `user \| assistant` | Yes | — |
+| `content` | `object[]` | Yes | — |
+| `assistant_id` | `string \| null` | No | — |
+| `run_id` | `string \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+(
+  {
+    type: text,
+    text: {
+      value: string,
+      annotations: Record<string, any>[]
+    }
+  } | {
+    type: image_file,
+    image_file: {
+      file_id: string,
+      detail?: auto | low | high
+    }
+  } | {
+    type: image_url,
+    image_url: {
+      url: string,
+      detail?: auto | low | high
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  file_id?: string,
+  tools?: (
+    {
+      type: code_interpreter
+    } | {
+      type: file_search
+    }
+  )[]
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,67 @@
+---
+title: "Procore API: Company Observation Types"
+sidebarTitle: "Company Observation Types"
+description: "Procore API reference for Company Observation Types: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`companyObservationTypes.list`
+
+List Company Observation Types. Returns every Observation Type defined at the Company level, including deactivated ones. Company types are the pool that individual Projects activate from; use `GET /rest/v1.0/projects/{project_id}/observation_types` to see what is actually selectable on a given Project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.companyObservationTypes.list({ company_id: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  localized_name?: string | number | null,
+  category?: string | number | null,
+  category_key?: string | number | null,
+  category_id?: number | string | null,
+  company_active?: boolean | null,
+  active?: boolean | null,
+  kind?: string | null,
+  parent_inactive?: boolean | null,
+  in_use?: boolean | null,
+  name_translations?: Record<string, string | number> | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,436 @@
+---
+title: "Pleo API: Tags"
+sidebarTitle: "Tags"
+description: "Pleo API reference for Tags: 8 `pleo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pleo API reference](/plugins/pleo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archiveMany
+
+`tags.archiveMany`
+
+Bulk archive or unarchive Tags for a company.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pleo.api.tags.archiveMany({
+	archived: true,
+	companyId: '123e4567-e89b-12d3-a456-426614174006',
+	tagIds: ['123e4567-e89b-12d3-a456-426614174000'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archived` | `boolean` | Yes | — |
+| `companyId` | `string` | Yes | — |
+| `tagIds` | `string[]` | Yes | IDs of tags to update |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    archived?: boolean | null,
+    code?: string | null,
+    createdAt?: string | null,
+    groupId?: string | null,
+    id?: string | null,
+    name?: string | null,
+    updatedAt?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`tags.create`
+
+Create a new tag for a tag group in Pleo.
+
+**Risk:** `write`
+
+```ts
+await corsair.pleo.api.tags.create({ groupId: '123e4567-e89b-12d3-a456-426614174000', archived: true, code: 'MKT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique identifier of the tag group. |
+| `archived` | `boolean` | Yes | Boolean flag used to determine whether the tag is archived. |
+| `code` | `string` | Yes | Code used in the external ERP/accounting system to identify the tag. |
+| `name` | `string` | No | User readable name of the tag. |
+| `otherDimensionValues` | `string[]` | No | Dimension values outside the two main dimensions ordered by display order. Values not provided will be given empty values.Values will be ignored if there is not enough dimensions to add them to. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    archived?: boolean | null,
+    code?: string | null,
+    createdAt?: string | null,
+    groupId?: string | null,
+    id?: string | null,
+    name?: string | null,
+    updatedAt?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`tags.delete`
+
+Delete a tag by its ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pleo.api.tags.delete({ tagId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagId` | `string` | Yes | Unique identifier of the tag to delete. |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteMany
+
+`tags.deleteMany`
+
+Bulk delete tags for a company.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pleo.api.tags.deleteMany({
+	companyId: '123e4567-e89b-12d3-a456-426614174006',
+	tagIds: ['123e4567-e89b-12d3-a456-426614174000'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | — |
+| `tagIds` | `string[]` | Yes | IDs of tags to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pleo accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`tags.get`
+
+Retrieve details of a tag by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.pleo.api.tags.get({ tagId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagId` | `string` | Yes | Unique identifier of the tag to retrieve. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    archived?: boolean | null,
+    code?: string | null,
+    createdAt?: string | null,
+    groupId?: string | null,
+    id?: string | null,
+    name?: string | null,
+    updatedAt?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listInGroup
+
+`tags.listInGroup`
+
+Retrieve a list of tags associated with a tag group.
+
+**Risk:** `read`
+
+```ts
+await corsair.pleo.api.tags.listInGroup({ groupId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique identifier of the tag group. |
+| `before` | `string` | No | Lower bound of the page of data to return (cannot be used together with [after] or [offset]). |
+| `after` | `string` | No | Upper bound of the page of data to return (cannot be used together with [before] or [offset]). |
+| `offset` | `number` | No | Offset of the page of data to return (cannot be used together with [before] or [after]). |
+| `limit` | `number` | No | The maximum amount of items to return. |
+| `sorting_keys` | `string[]` | No | The keys to sort the results by. |
+| `sorting_order` | `(ASC \| ASC_NULLS_FIRST \| ASC_NULLS_LAST \| DESC \| DESC_NULLS_FIRST \| DESC_NULLS_LAST)[]` | No | The order to sort the results by. Must be the same length as [sortingKeys]; one order per key. |
+| `include_archived` | `boolean` | No | Boolean flag to determine whether archived tags should be included. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    archived?: boolean | null,
+    code?: string | null,
+    createdAt?: string | null,
+    groupId?: string | null,
+    id?: string | null,
+    name?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  pagination?: {
+    currentRequestPagination?: {
+      after?: string | null,
+      before?: string | null,
+      limit?: number | null,
+      offset?: number | null,
+      parameters?: Record<string, string[]> | null,
+      sortingKeys?: string[] | null,
+      sortingOrder?: string[] | null
+    } | null,
+    endCursor?: string | null,
+    hasNextPage?: boolean | null,
+    hasPreviousPage?: boolean | null,
+    startCursor?: string | null,
+    total?: number | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`tags.search`
+
+Search tags. The response describes the matching Pleo tags resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.pleo.api.tags.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | No | Unique identifier of the company whose tags you are searching for. |
+| `organization_id` | `string` | No | — |
+| `before` | `string` | No | Lower bound of the page of data to return (cannot be used together with [after] or [offset]). |
+| `after` | `string` | No | Upper bound of the page of data to return (cannot be used together with [before] or [offset]). |
+| `offset` | `number` | No | Offset of the page of data to return (cannot be used together with [before] or [after]). |
+| `limit` | `number` | No | The maximum amount of items to return. |
+| `sorting_keys` | `string[]` | No | The keys to sort the results by. |
+| `sorting_order` | `(ASC \| ASC_NULLS_FIRST \| ASC_NULLS_LAST \| DESC \| DESC_NULLS_FIRST \| DESC_NULLS_LAST)[]` | No | The order to sort the results by. Must be the same length as [sortingKeys]; one order per key. |
+| `archived` | `boolean` | No | True if only archived tags should be returned, False if only non-archived tags should be returned. if provided, includeArchived flag will be ignored. If not provided or null, archived and non-archived tags will be returned depending on the includeArchived flag. |
+| `includeArchived` | `boolean` | No | Boolean flag to determine whether archived tags should be included. If not provided, only non-archived tags will be returned. |
+| `tagGroupIds` | `string[]` | No | List of tag group IDs that you are searching for. |
+| `tagIds` | `string[]` | No | List of tag IDs that you are searching for. |
+| `textSearch` | `string` | No | Free text search for tags by name. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    archived?: boolean | null,
+    code?: string | null,
+    createdAt?: string | null,
+    groupId?: string | null,
+    id?: string | null,
+    name?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  pagination?: {
+    currentRequestPagination?: {
+      after?: string | null,
+      before?: string | null,
+      limit?: number | null,
+      offset?: number | null,
+      parameters?: Record<string, string[]> | null,
+      sortingKeys?: string[] | null,
+      sortingOrder?: string[] | null
+    } | null,
+    endCursor?: string | null,
+    hasNextPage?: boolean | null,
+    hasPreviousPage?: boolean | null,
+    startCursor?: string | null,
+    total?: number | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`tags.update`
+
+Modify details of a tag by its ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pleo.api.tags.update({ tagId: '123e4567-e89b-12d3-a456-426614174000', archived: true, code: 'MKT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagId` | `string` | Yes | Unique identifier of the tag to update. |
+| `archived` | `boolean` | Yes | Boolean flag used to determine whether the tag is archived. |
+| `code` | `string` | Yes | Code used in the external ERP/accounting system to identify the tag. |
+| `name` | `string` | No | User readable name of the tag. |
+| `otherDimensionValues` | `string[]` | No | Dimension values outside the two main dimensions ordered by display order. Values not provided will not be changed.Values will be ignored if there is not enough dimensions to add them to |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    archived?: boolean | null,
+    code?: string | null,
+    createdAt?: string | null,
+    groupId?: string | null,
+    id?: string | null,
+    name?: string | null,
+    updatedAt?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,326 @@
+---
+title: "Chargebee API: Metered Features"
+sidebarTitle: "Metered Features"
+description: "Chargebee API reference for Metered Features: 4 `chargebee.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`meteredFeatures.archive`
+
+Archive a metered feature. Archives a metered feature and its associated meter. The sample responses show metered features with and without group-by attributes. ### Prerequisites \& Constraints * The metered feature must be active.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chargebee.api.meteredFeatures.archive({ meteredFeatureId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `meteredFeatureId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meter` | `object \| null` | No | A **meter** captures the usage measurement configuration of a [metered feature](/docs/api/metered_features). ### Meter configuration examples The following response excerpts show how `query`, `column_definitions`, and `group_by` represent the metering configuration. When `query` includes a `GROUP BY` clause, the response includes `group_by` as an ordered list of the group-by attributes. Their order matches the order in the `GROUP BY` clause. The `group_by` attribute is not returned when the query does not include a `GROUP BY` clause. #### Without group-by attributes ```json { "query": "SELECT SUM(request_count) FROM events WHERE status = 'completed'", "column_definitions": [ { "column_name": "request_count", "data_type": "number" }, { "column_name": "status", "data_type": "string" } ] } ``` #### With group-by attributes ```json { "query": "SELECT SUM(hours) FROM events WHERE status = 'completed' GROUP BY gpu_type, region", "column_definitions": [ { "column_name": "hours", "data_type": "number" }, { "column_name": "status", "data_type": "string" } ], "group_by": [ "gpu_type", "region" ] } ``` Group-by attributes used only in the `GROUP BY` clause are returned in `group_by` and do not require `column_definitions` entries. |
+
+<AccordionGroup>
+<Accordion title="meter full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  type?: string | null,
+  status?: string | null,
+  query?: string | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  group_by?: string[] | null,
+  column_definitions?: {
+    column_name?: string | null,
+    data_type?: string | null
+  }[] | null,
+  features?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    status?: string | null,
+    type?: string | null,
+    unit?: string | null,
+    resource_version?: number | null,
+    updated_at?: number | null,
+    created_at?: number | null,
+    metered?: boolean | null,
+    levels?: {
+      name?: string | null,
+      value?: string | null,
+      level?: number | null,
+      is_unlimited?: boolean | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`meteredFeatures.create`
+
+Create a metered feature. Creates a metered feature. Use query to define how Chargebee measures usage for the metered feature. The result is a single aggregate across all matching usage events. To report grouped usage, include attributes in a GROUP BY clause. Each distinct set of values forms one usage group.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.meteredFeatures.create({ feature_unit: 'example', name: 'example', query: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `name` | `string` | Yes | A case-sensitive name for the metered feature. For example: `API Calls`, `Input Tokens`. |
+| `description` | `string` | No | A brief description of the metered feature. |
+| `feature_unit` | `string` | Yes | Unit of measure for the metered feature, in singular form. It is pluralized automatically as needed. For example, `request` or `token`. |
+| `query` | `string` | Yes | The SQL query used to calculate usage from [`usage_event`](/docs/api/usage_events) properties. For example: `SELECT SUM(api_calls) FROM events WHERE status = 'completed'`. To group usage by attribute values, include a `GROUP BY` clause. Each distinct set of group-by attribute values forms a separate usage group. For example: `SELECT SUM(hours) FROM events WHERE status = 'completed' GROUP BY gpu_type, region`. The response returns the group-by attribute names in [`group_by`](/docs/api/metered_features/metered-feature-object#group_by), in the same order. **Constraints** * Properties used in the aggregate expression or `WHERE` clause must be listed in `column_definitions.column_name`. * A group-by attribute used only in the `GROUP BY` clause does not require a `column_definitions` entry. Its value is treated as a string. * The `GROUP BY` clause can contain up to 5 group-by attributes. * Exact duplicate group-by attribute names are not allowed. Names are case-sensitive, so `region, region` is invalid, while `region, Region` identifies two different attributes. **Usage reporting and subscription billing** For a metered feature whose `query` includes a `GROUP BY` clause, grouped usage is available in [Retrieve usage summary for a subscription](/docs/api/usage_summary/retrieve-usage-summary-for-a-subscription) and [Retrieve usages for an invoice as PDF](/docs/api/usages/retrieve-usages-for-an-invoice-as-pdf). These groups are for reporting only. Subscription billing uses the overall aggregate for the metered feature and does not bill each group separately. For example, a `SUM` query can return 60 hours for `region=us-east` and 40 hours for `region=eu-west`. The reporting operations can display both groups. Subscription billing uses the overall aggregate of 100 hours. |
+| `column_definitions` | `object` | No | Definitions of the columns or properties referenced by the `query`. |
+
+<AccordionGroup>
+<Accordion title="column_definitions full type">
+
+```text
+{
+  column_name: string[],
+  data_type: (number | string)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meter` | `object \| null` | No | A **meter** captures the usage measurement configuration of a [metered feature](/docs/api/metered_features). ### Meter configuration examples The following response excerpts show how `query`, `column_definitions`, and `group_by` represent the metering configuration. When `query` includes a `GROUP BY` clause, the response includes `group_by` as an ordered list of the group-by attributes. Their order matches the order in the `GROUP BY` clause. The `group_by` attribute is not returned when the query does not include a `GROUP BY` clause. #### Without group-by attributes ```json { "query": "SELECT SUM(request_count) FROM events WHERE status = 'completed'", "column_definitions": [ { "column_name": "request_count", "data_type": "number" }, { "column_name": "status", "data_type": "string" } ] } ``` #### With group-by attributes ```json { "query": "SELECT SUM(hours) FROM events WHERE status = 'completed' GROUP BY gpu_type, region", "column_definitions": [ { "column_name": "hours", "data_type": "number" }, { "column_name": "status", "data_type": "string" } ], "group_by": [ "gpu_type", "region" ] } ``` Group-by attributes used only in the `GROUP BY` clause are returned in `group_by` and do not require `column_definitions` entries. |
+
+<AccordionGroup>
+<Accordion title="meter full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  type?: string | null,
+  status?: string | null,
+  query?: string | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  group_by?: string[] | null,
+  column_definitions?: {
+    column_name?: string | null,
+    data_type?: string | null
+  }[] | null,
+  features?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    status?: string | null,
+    type?: string | null,
+    unit?: string | null,
+    resource_version?: number | null,
+    updated_at?: number | null,
+    created_at?: number | null,
+    metered?: boolean | null,
+    levels?: {
+      name?: string | null,
+      value?: string | null,
+      level?: number | null,
+      is_unlimited?: boolean | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`meteredFeatures.delete`
+
+Delete a metered feature. Permanently deletes a metered feature. The sample responses show metered features with and without group-by attributes. ### Prerequisites \& Constraints * The metered feature status must not be active.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chargebee.api.meteredFeatures.delete({ meteredFeatureId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `meteredFeatureId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meter` | `object \| null` | No | A **meter** captures the usage measurement configuration of a [metered feature](/docs/api/metered_features). ### Meter configuration examples The following response excerpts show how `query`, `column_definitions`, and `group_by` represent the metering configuration. When `query` includes a `GROUP BY` clause, the response includes `group_by` as an ordered list of the group-by attributes. Their order matches the order in the `GROUP BY` clause. The `group_by` attribute is not returned when the query does not include a `GROUP BY` clause. #### Without group-by attributes ```json { "query": "SELECT SUM(request_count) FROM events WHERE status = 'completed'", "column_definitions": [ { "column_name": "request_count", "data_type": "number" }, { "column_name": "status", "data_type": "string" } ] } ``` #### With group-by attributes ```json { "query": "SELECT SUM(hours) FROM events WHERE status = 'completed' GROUP BY gpu_type, region", "column_definitions": [ { "column_name": "hours", "data_type": "number" }, { "column_name": "status", "data_type": "string" } ], "group_by": [ "gpu_type", "region" ] } ``` Group-by attributes used only in the `GROUP BY` clause are returned in `group_by` and do not require `column_definitions` entries. |
+
+<AccordionGroup>
+<Accordion title="meter full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  type?: string | null,
+  status?: string | null,
+  query?: string | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  group_by?: string[] | null,
+  column_definitions?: {
+    column_name?: string | null,
+    data_type?: string | null
+  }[] | null,
+  features?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    status?: string | null,
+    type?: string | null,
+    unit?: string | null,
+    resource_version?: number | null,
+    updated_at?: number | null,
+    created_at?: number | null,
+    metered?: boolean | null,
+    levels?: {
+      name?: string | null,
+      value?: string | null,
+      level?: number | null,
+      is_unlimited?: boolean | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reactivate
+
+`meteredFeatures.reactivate`
+
+Reactivate a metered feature. Restores a previously archived metered feature status back to active. The sample responses show metered features with and without group-by attributes. ### Prerequisites \& Constraints * The metered feature status must be archived.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chargebee.api.meteredFeatures.reactivate({ meteredFeatureId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `meteredFeatureId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meter` | `object \| null` | No | A **meter** captures the usage measurement configuration of a [metered feature](/docs/api/metered_features). ### Meter configuration examples The following response excerpts show how `query`, `column_definitions`, and `group_by` represent the metering configuration. When `query` includes a `GROUP BY` clause, the response includes `group_by` as an ordered list of the group-by attributes. Their order matches the order in the `GROUP BY` clause. The `group_by` attribute is not returned when the query does not include a `GROUP BY` clause. #### Without group-by attributes ```json { "query": "SELECT SUM(request_count) FROM events WHERE status = 'completed'", "column_definitions": [ { "column_name": "request_count", "data_type": "number" }, { "column_name": "status", "data_type": "string" } ] } ``` #### With group-by attributes ```json { "query": "SELECT SUM(hours) FROM events WHERE status = 'completed' GROUP BY gpu_type, region", "column_definitions": [ { "column_name": "hours", "data_type": "number" }, { "column_name": "status", "data_type": "string" } ], "group_by": [ "gpu_type", "region" ] } ``` Group-by attributes used only in the `GROUP BY` clause are returned in `group_by` and do not require `column_definitions` entries. |
+
+<AccordionGroup>
+<Accordion title="meter full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  type?: string | null,
+  status?: string | null,
+  query?: string | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  group_by?: string[] | null,
+  column_definitions?: {
+    column_name?: string | null,
+    data_type?: string | null
+  }[] | null,
+  features?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    status?: string | null,
+    type?: string | null,
+    unit?: string | null,
+    resource_version?: number | null,
+    updated_at?: number | null,
+    created_at?: number | null,
+    metered?: boolean | null,
+    levels?: {
+      name?: string | null,
+      value?: string | null,
+      level?: number | null,
+      is_unlimited?: boolean | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,417 @@
+---
+title: "Wise API: Batch Groups"
+sidebarTitle: "Batch Groups"
+description: "Wise API reference for Batch Groups: 6 `wise.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Wise API reference](/plugins/wise/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`batchGroups.create`
+
+Create a batch group. Wise POST /profiles/&#123;profileId&#125;/batch-groups.
+
+**Risk:** `write`
+
+```ts
+await corsair.wise.api.batchGroups.create({ profileId: 1, sourceCurrency: 'GBP', name: 'TransferWise Ltd.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `number` | Yes | The ID of the profile to create the batch group for. |
+| `correlationId` | `string` | No | Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). |
+| `sourceCurrency` | `string` | Yes | Source currency code (ISO 4217 Alphabetic Code). This currency is expected to be used for funding the batch group. |
+| `name` | `string` | Yes | Descriptive name for display purposes. Recommended to use a name that uniquely represents this batch. Maximum length of 100 characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Batch group ID. |
+| `version` | `number \| null` | No | Batch version, used for concurrency control. This number is updated whenever there is a change to the batch group state (its status, the identity of the transfers in the batch, etc). Some API operations require this version in requests, and operations may be rejected when the requested version does not match the server's version. The version is a signed integer and is not ordered with respect to any previous version. |
+| `name` | `string \| null` | No | Descriptive name for the batch group. |
+| `sourceCurrency` | `string \| null` | No | Source currency code (ISO 4217 Alphabetic Code). This currency is expected to be used for funding the batch group. |
+| `status` | `string \| null` | No | Current batch group status: - `NEW` — New batch group with zero or more transfers. Able to have more transfers added to it. Transfers in a `NEW` group cannot yet be funded and paid out. - `COMPLETED` — The batch group has had all desired transfers added and is now closed to further changes. Transfers in the group can now be funded and paid out. Note: `COMPLETED` does not imply payouts have been successfully completed. - `MARKED_FOR_CANCELLATION` — Cancellation of the transfers in the batch group was requested. - `PROCESSING_CANCEL` — Transfers in the group are being cancelled. - `CANCELLED` — Transfers in the group have been cancelled. |
+| `transferIds` | `number[] \| null` | No | The IDs of all transfers successfully added to the group. |
+| `payInDetails` | `object[] \| null` | No | List of pay-in details describing how the batch group can be funded. Provided only when the batch group is in the `COMPLETED` state. Currently supported types: `bank_transfer`. |
+| `payinSessionId` | `string \| null \| null` | No | Optional ID of the payin session. Required if batch group funding is done using [Payin Funding API](https://docs.wise.com/guides/product/send-money/funding/direct-debit/create-payin#create-payin). |
+
+<AccordionGroup>
+<Accordion title="payInDetails full type">
+
+```text
+{
+  type?: string | null,
+  reference?: string | null,
+  amount?: number | null,
+  currency?: string | null,
+  name?: string | null,
+  branchName?: string | null | null,
+  accountNumber?: string | null | null,
+  accountType?: string | null | null,
+  bankCode?: string | null | null,
+  bankAddress?: {
+    name?: string | null,
+    firstLine?: string | null,
+    postCode?: string | null,
+    city?: string | null,
+    stateCode?: string | null | null,
+    country?: string | null
+  } | null | null,
+  transferWiseAddress?: {
+    name?: string | null,
+    firstLine?: string | null,
+    postCode?: string | null,
+    city?: string | null,
+    stateCode?: string | null | null,
+    country?: string | null
+  } | null | null,
+  iban?: string | null | null,
+  bban?: string | null | null,
+  institutionNumber?: string | null | null,
+  transitNumber?: string | null | null,
+  beneficiaryBankBIC?: string | null | null,
+  intermediaryBankBIC?: string | null | null,
+  fpsIdentifier?: string | null | null,
+  clearingNumber?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTransfer
+
+`batchGroups.createTransfer`
+
+Create a batch group transfer. Wise POST /profiles/&#123;profileId&#125;/batch-groups/&#123;batchGroupId&#125;/transfers.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wise.api.batchGroups.createTransfer({
+	profileId: 1,
+	batchGroupId: '54a6bc09-cef9-49a8-9041-f1f0c654cd88',
+	targetAccount: 1,
+	quoteUuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	customerTransactionId: 'a]1b2c3d4-e5f6-7890-abcd-ef1234567890',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `number` | Yes | The ID of the profile that the batch group is associated with. |
+| `batchGroupId` | `string` | Yes | The batch group ID. |
+| `correlationId` | `string` | No | Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). |
+| `targetAccount` | `number` | Yes | Recipient account ID. |
+| `sourceAccount` | `number` | No | Refund recipient account ID. |
+| `quoteUuid` | `string` | Yes | Quote ID. |
+| `customerTransactionId` | `string` | Yes | Unique identifier you generate for this transfer attempt. |
+| `details` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  reference?: string,
+  transferPurpose?: string,
+  transferPurposeSubTransferPurpose?: string,
+  sourceOfFunds?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## fund
+
+`batchGroups.fund`
+
+Fund a batch group via balance. Wise POST /profiles/&#123;profileId&#125;/batch-payments/&#123;batchGroupId&#125;/payments.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wise.api.batchGroups.fund({ profileId: 1, batchGroupId: '54a6bc09-cef9-49a8-9041-f1f0c654cd88', type: 'BALANCE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `number` | Yes | The ID of the profile that the batch group is associated with. |
+| `batchGroupId` | `string` | Yes | The batch group ID. |
+| `correlationId` | `string` | No | Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). |
+| `type` | `BALANCE` | Yes | The method of payment to use. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique batch group ID. |
+| `name` | `string \| null` | No | Descriptive name. |
+| `fileName` | `string \| null \| null` | No | If this batch was submitted as a file, this is the given file name. |
+| `alreadyPaid` | `boolean \| null` | No | Not applicable to this use case. |
+| `shortId` | `number \| null` | No | Not applicable to this use case. |
+| `userId` | `number \| null` | No | The ID of the user who initiated this payment. |
+| `profileId` | `number \| null` | No | The ID of the profile this payment belongs to. |
+| `sourceCurrency` | `string \| null` | No | The source currency of the batch. Note that if there are insufficient funds, an automatic conversion from another currency can occur. |
+| `status` | `string \| null` | No | Current batch group status. |
+| `groupType` | `string \| null` | No | Whether this batch was submitted over the API or as a file. |
+| `transferIds` | `number[] \| null` | No | The IDs of all transfers in the group. |
+
+
+
+---
+
+## get
+
+`batchGroups.get`
+
+Retrieve a batch group. Wise GET /profiles/&#123;profileId&#125;/batch-groups/&#123;batchGroupId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.wise.api.batchGroups.get({ profileId: 1, batchGroupId: '54a6bc09-cef9-49a8-9041-f1f0c654cd88' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `number` | Yes | The ID of the profile that the batch group is associated with. |
+| `batchGroupId` | `string` | Yes | The batch group ID. |
+| `correlationId` | `string` | No | Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Batch group ID. |
+| `version` | `number \| null` | No | Batch version, used for concurrency control. This number is updated whenever there is a change to the batch group state (its status, the identity of the transfers in the batch, etc). Some API operations require this version in requests, and operations may be rejected when the requested version does not match the server's version. The version is a signed integer and is not ordered with respect to any previous version. |
+| `name` | `string \| null` | No | Descriptive name for the batch group. |
+| `sourceCurrency` | `string \| null` | No | Source currency code (ISO 4217 Alphabetic Code). This currency is expected to be used for funding the batch group. |
+| `status` | `string \| null` | No | Current batch group status: - `NEW` — New batch group with zero or more transfers. Able to have more transfers added to it. Transfers in a `NEW` group cannot yet be funded and paid out. - `COMPLETED` — The batch group has had all desired transfers added and is now closed to further changes. Transfers in the group can now be funded and paid out. Note: `COMPLETED` does not imply payouts have been successfully completed. - `MARKED_FOR_CANCELLATION` — Cancellation of the transfers in the batch group was requested. - `PROCESSING_CANCEL` — Transfers in the group are being cancelled. - `CANCELLED` — Transfers in the group have been cancelled. |
+| `transferIds` | `number[] \| null` | No | The IDs of all transfers successfully added to the group. |
+| `payInDetails` | `object[] \| null` | No | List of pay-in details describing how the batch group can be funded. Provided only when the batch group is in the `COMPLETED` state. Currently supported types: `bank_transfer`. |
+| `payinSessionId` | `string \| null \| null` | No | Optional ID of the payin session. Required if batch group funding is done using [Payin Funding API](https://docs.wise.com/guides/product/send-money/funding/direct-debit/create-payin#create-payin). |
+
+<AccordionGroup>
+<Accordion title="payInDetails full type">
+
+```text
+{
+  type?: string | null,
+  reference?: string | null,
+  amount?: number | null,
+  currency?: string | null,
+  name?: string | null,
+  branchName?: string | null | null,
+  accountNumber?: string | null | null,
+  accountType?: string | null | null,
+  bankCode?: string | null | null,
+  bankAddress?: {
+    name?: string | null,
+    firstLine?: string | null,
+    postCode?: string | null,
+    city?: string | null,
+    stateCode?: string | null | null,
+    country?: string | null
+  } | null | null,
+  transferWiseAddress?: {
+    name?: string | null,
+    firstLine?: string | null,
+    postCode?: string | null,
+    city?: string | null,
+    stateCode?: string | null | null,
+    country?: string | null
+  } | null | null,
+  iban?: string | null | null,
+  bban?: string | null | null,
+  institutionNumber?: string | null | null,
+  transitNumber?: string | null | null,
+  beneficiaryBankBIC?: string | null | null,
+  intermediaryBankBIC?: string | null | null,
+  fpsIdentifier?: string | null | null,
+  clearingNumber?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPaymentInitiation
+
+`batchGroups.getPaymentInitiation`
+
+Retrieve a payment initiation. Wise GET /profiles/&#123;profileId&#125;/batch-groups/&#123;batchGroupId&#125;/payment-initiations/&#123;paymentInitiationId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.wise.api.batchGroups.getPaymentInitiation({ profileId: 1, batchGroupId: '54a6bc09-cef9-49a8-9041-f1f0c654cd88', paymentInitiationId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `number` | Yes | The ID of the profile that the batch group is associated with. |
+| `batchGroupId` | `string` | Yes | The batch group ID. |
+| `paymentInitiationId` | `number` | Yes | The payment initiation ID. |
+| `correlationId` | `string` | No | Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  batchGroupId?: string | null,
+  reference?: string | null,
+  userId?: number | null,
+  profileId?: number | null,
+  type?: string | null,
+  status?: string | null,
+  accountId?: number | null,
+  transferId?: number | null | null,
+  createdTime?: string | null
+} | {
+  id?: number | null,
+  batchGroupId?: string | null,
+  reference?: string | null,
+  userId?: number | null,
+  profileId?: number | null,
+  type?: string | null,
+  status?: string | null,
+  payinSessionId?: string | null,
+  createdTime?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`batchGroups.update`
+
+Update batch group status. Wise PATCH /profiles/&#123;profileId&#125;/batch-groups/&#123;batchGroupId&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wise.api.batchGroups.update({
+	profileId: 1,
+	batchGroupId: '54a6bc09-cef9-49a8-9041-f1f0c654cd88',
+	status: 'COMPLETED',
+	version: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `number` | Yes | The ID of the profile that the batch group is associated with. |
+| `batchGroupId` | `string` | Yes | The batch group ID. |
+| `correlationId` | `string` | No | Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). |
+| `status` | `COMPLETED \| CANCELLED` | Yes | Status to update to: - `COMPLETED` — Close the group and allow funding - `CANCELLED` — Cancel the group and all transfers |
+| `version` | `number` | Yes | The expected batch group version for concurrency control. Must match the server's current version. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Batch group ID. |
+| `version` | `number \| null` | No | Batch version, used for concurrency control. This number is updated whenever there is a change to the batch group state (its status, the identity of the transfers in the batch, etc). Some API operations require this version in requests, and operations may be rejected when the requested version does not match the server's version. The version is a signed integer and is not ordered with respect to any previous version. |
+| `name` | `string \| null` | No | Descriptive name for the batch group. |
+| `sourceCurrency` | `string \| null` | No | Source currency code (ISO 4217 Alphabetic Code). This currency is expected to be used for funding the batch group. |
+| `status` | `string \| null` | No | Current batch group status: - `NEW` — New batch group with zero or more transfers. Able to have more transfers added to it. Transfers in a `NEW` group cannot yet be funded and paid out. - `COMPLETED` — The batch group has had all desired transfers added and is now closed to further changes. Transfers in the group can now be funded and paid out. Note: `COMPLETED` does not imply payouts have been successfully completed. - `MARKED_FOR_CANCELLATION` — Cancellation of the transfers in the batch group was requested. - `PROCESSING_CANCEL` — Transfers in the group are being cancelled. - `CANCELLED` — Transfers in the group have been cancelled. |
+| `transferIds` | `number[] \| null` | No | The IDs of all transfers successfully added to the group. |
+| `payInDetails` | `object[] \| null` | No | List of pay-in details describing how the batch group can be funded. Provided only when the batch group is in the `COMPLETED` state. Currently supported types: `bank_transfer`. |
+| `payinSessionId` | `string \| null \| null` | No | Optional ID of the payin session. Required if batch group funding is done using [Payin Funding API](https://docs.wise.com/guides/product/send-money/funding/direct-debit/create-payin#create-payin). |
+
+<AccordionGroup>
+<Accordion title="payInDetails full type">
+
+```text
+{
+  type?: string | null,
+  reference?: string | null,
+  amount?: number | null,
+  currency?: string | null,
+  name?: string | null,
+  branchName?: string | null | null,
+  accountNumber?: string | null | null,
+  accountType?: string | null | null,
+  bankCode?: string | null | null,
+  bankAddress?: {
+    name?: string | null,
+    firstLine?: string | null,
+    postCode?: string | null,
+    city?: string | null,
+    stateCode?: string | null | null,
+    country?: string | null
+  } | null | null,
+  transferWiseAddress?: {
+    name?: string | null,
+    firstLine?: string | null,
+    postCode?: string | null,
+    city?: string | null,
+    stateCode?: string | null | null,
+    country?: string | null
+  } | null | null,
+  iban?: string | null | null,
+  bban?: string | null | null,
+  institutionNumber?: string | null | null,
+  transitNumber?: string | null | null,
+  beneficiaryBankBIC?: string | null | null,
+  intermediaryBankBIC?: string | null | null,
+  fpsIdentifier?: string | null | null,
+  clearingNumber?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

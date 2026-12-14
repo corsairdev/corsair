@@ -12,6 +12,7 @@ import type {
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import {
 	BatchEndpoints,
 	ElementsEndpoints,
@@ -31,7 +32,7 @@ import { errorHandlers, mergeErrorHandlers } from './error-handlers';
 import { GoogleSlidesSchema } from './schema';
 
 export type GoogleSlidesPluginOptions = {
-	authType?: PickAuth<'oauth_2'>;
+	authType?: PickAuth<'oauth_2' | 'managed'>;
 	/** A ready OAuth access token, useful for a short-lived smoke test. */
 	key?: string;
 	hooks?: InternalGoogleSlidesPlugin['hooks'];
@@ -245,12 +246,14 @@ export const googleSlidesEndpointSchemas = {
 const defaultAuthType = 'oauth_2' as const;
 
 /**
- * Google returns the deck on every read, and a write needs the slides scope,
- * so one scope set covers reads and writes. Drive is required for list, copy,
- * export and delete, which are Drive file calls rather than Slides calls.
+ * One scope covers reads and writes: every Slides API method accepts `drive`,
+ * and list, copy, export and delete are Drive file calls that need it anyway.
  */
 export const googleSlidesAuthConfig = {
 	oauth_2: {
+		account: [] as const,
+	},
+	managed: {
 		account: [] as const,
 	},
 } as const satisfies PluginAuthConfig;
@@ -428,9 +431,10 @@ export function googleslides<const T extends GoogleSlidesPluginOptions>(
 			authUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
 			tokenUrl: 'https://oauth2.googleapis.com/token',
 			scopes: [
-				// Batch edits and reads of presentation content.
-				'https://www.googleapis.com/auth/presentations',
-				// list, copy, export and delete are Drive file calls.
+				// Covers both APIs: list, copy, export and delete are Drive file
+				// calls, and every Slides method (presentations.create, get,
+				// batchUpdate, pages.get, pages.getThumbnail) accepts drive, so
+				// the presentations scope would add nothing.
 				'https://www.googleapis.com/auth/drive',
 			],
 			authParams: { access_type: 'offline', prompt: 'consent' },
@@ -454,6 +458,9 @@ export function googleslides<const T extends GoogleSlidesPluginOptions>(
 					plugin: 'googleslides',
 					tokenUrl: 'https://oauth2.googleapis.com/token',
 				});
+			}
+			if (ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'googleslides');
 			}
 			throw new AuthMissingError('googleslides', 'oauth_2');
 		},

@@ -1,0 +1,399 @@
+---
+title: "Smartlead API: Clients"
+sidebarTitle: "Clients"
+description: "Smartlead API reference for Clients: 9 `smartlead.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Smartlead API reference](/plugins/smartlead/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createApiKey
+
+`clients.createApiKey`
+
+Create an API key scoped to one Smartlead client.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.clients.createApiKey({ clientId: 1, keyName: 'Customer kickoff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `number` | Yes | The ID of the client to create the API key for |
+| `keyName` | `string` | Yes | A descriptive name for the API key. Must match pattern: letters, numbers, spaces, hyphens, and underscores only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  key_name?: string | null,
+  client_id?: number | null,
+  user_id?: number | null,
+  api_key?: string | null,
+  status?: string | null,
+  rate_limit_per_minute?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  client?: {
+    id?: number | null,
+    uuid?: string | null,
+    name?: string | null,
+    email?: string | null,
+    logo?: any | null,
+    user_id?: number | null,
+    created_at?: string | null,
+    logo_url?: any | null,
+    is_credit_assigned?: boolean | null,
+    mobile_device_id?: any | null,
+    ga_view_access?: any | null,
+    client_preferences?: any | null,
+    plan_details?: {
+      id?: number | null,
+      plan_type?: string | null,
+      trial_end_date?: any | null,
+      trial_start_date?: any | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCodeIntegration
+
+`clients.createCodeIntegration`
+
+Add a code snippet (whitelabel code integration) to a client.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.clients.createCodeIntegration({ client_id: 1, snippet_name: 'Customer kickoff', snippet_code: 'Customer kickoff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_id` | `number` | Yes | Client ID |
+| `snippet_name` | `string` | Yes | Snippet name (1–255 characters) |
+| `snippet_code` | `string` | Yes | Snippet code (at least 1 character) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`clients.delete`
+
+Permanently delete a client from your account.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smartlead.api.clients.delete({ id: 1, confirm_email: 'jane.doe@northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of the client to delete. Must belong to your account. |
+| `confirm_email` | `string` | Yes | Email address of the client you are deleting. It must match the email of the client with this `id` on your account (case-insensitive). This guards against deleting the wrong client: on a mismatch the request returns `400` and nothing is deleted. |
+| `downgradeClientAddOn` | `boolean` | No | Also reduce your paid client add-on subscription by one seat. Ignored for accounts with grandfathered whitelabel pricing. Rejected with `406` if it would take you below the clients included free in your plan. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `clientId` | `number \| null` | No | — |
+| `apiKeysRevoked` | `number \| null` | No | — |
+
+
+
+---
+
+## deleteApiKey
+
+`clients.deleteApiKey`
+
+Delete Client API Key.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smartlead.api.clients.deleteApiKey({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of the API key to delete |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`clients.get`
+
+Fetch a client, optionally with its permissions, credits, code integrations and whitelabel details.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.clients.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Client ID |
+| `includePermissions` | `boolean` | No | Include `client_permissions` |
+| `includeCredits` | `boolean` | No | Include `user_client_credit` |
+| `includeCodeIntegrations` | `boolean` | No | Include `client_code_integrations` |
+| `includeWhitelabel` | `boolean` | No | Include `user` (your account's whitelabel details) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  uuid?: string | null,
+  name?: string | null,
+  email?: string | null,
+  logo?: any | null,
+  user_id?: number | null,
+  created_at?: string | null,
+  logo_url?: any | null,
+  is_credit_assigned?: boolean | null,
+  mobile_device_id?: any | null,
+  ga_view_access?: boolean | null,
+  client_preferences?: {
+  } | null,
+  client_permissions?: {
+    permission?: string[] | null,
+    retricted_category?: number[] | null
+  }[] | null,
+  client_code_integrations?: {
+    id?: number | null,
+    snippet_name?: string | null,
+    snippet_code?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`clients.list`
+
+Retrieve all client sub-accounts under your main account.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.clients.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  email?: string | null,
+  uuid?: string | null,
+  created_at?: string | null,
+  user_id?: number | null,
+  logo?: any | null,
+  logo_url?: any | null,
+  client_permision?: {
+    permission?: string[] | null,
+    retricted_category?: any[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listApiKeys
+
+`clients.listApiKeys`
+
+List Client API Keys.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartlead.api.clients.listApiKeys({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `number` | No | Filter by client ID |
+| `status` | `active \| inactive` | No | Filter by key status |
+| `keyName` | `string` | No | Filter by key name (partial match) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resetApiKey
+
+`clients.resetApiKey`
+
+Reset Client API Key.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smartlead.api.clients.resetApiKey({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of the API key to reset |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## update
+
+`clients.update`
+
+Update an existing client sub-account by providing the client ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartlead.api.clients.update({ email: 'jane.doe@northwind.test', name: 'Spring outreach' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the client to update. This makes the request an update instead of a create. |
+| `email` | `string` | Yes | Client email address |
+| `name` | `string` | Yes | Client display name |
+| `password` | `string \| null` | No | New login password for the client |
+| `logo` | `string \| null` | No | Base64 encoded logo image |
+| `logo_url` | `string \| null` | No | URL to the client logo image |
+| `uuid` | `string \| null` | No | Unique identifier for the client |
+| `permission` | `string[] \| null` | No | Array of permission strings |
+| `restrictedCategory` | `number[] \| null` | No | Lead category IDs hidden from the client. The saved list is replaced with the value sent; omitting it clears the client's hidden categories (`[]`). |
+| `is_credit_assigned` | `boolean \| null` | No | Whether credits are assigned to this client |
+| `email_credits` | `number \| null` | No | Email credits allocated |
+| `lead_credits` | `number \| null` | No | Lead credits allocated |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `clientId` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,367 @@
+---
+title: "Databuddy API: Alarms"
+sidebarTitle: "Alarms"
+description: "Databuddy API reference for Alarms: 5 `databuddy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Databuddy API reference](/plugins/databuddy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`alarms.create`
+
+Creates a new alarm with destinations.
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.alarms.create({
+	organizationId: 'org_123',
+	name: 'Launch',
+	triggerType: 'uptime',
+	triggerConditions: {
+		monitorIds: ['schedule_123'],
+	},
+	destinations: [{ type: 'webhook', identifier: 'https://example.com' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | — |
+| `websiteId` | `string` | No | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `enabled` | `boolean` | No | — |
+| `triggerType` | `uptime \| error_rate \| traffic_spike \| conversion` | Yes | — |
+| `triggerConditions` | `Record<string, JsonValue>` | Yes | Settings for the trigger type. uptime: &#123; monitorIds: string[] &#125; with at least one monitor ID from this organization (create the monitor first). error_rate: &#123; windowMinutes, measure: error_count\|errors_per_100_pageviews, threshold, minPageviews? &#125;, or &#123; windowMinutes, measure: new_error_group\|error_group_regressed &#125; to be told once per error group that is new to the site's own code (not thrown in 30 days) or that someone resolved and happened again. traffic_spike: &#123; windowMinutes, direction, percentChange, baselineDays?, minBaselineVisitors? &#125;. conversion: &#123; kind: goal\|funnel, definitionId, measure: conversion_rate\|completions, windowMinutes, percentDrop, floor?, minBaselineConversions? &#125; for a goal or funnel on the alert's website. |
+| `destinations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="destinations full type">
+
+```text
+(
+  {
+    type: webhook,
+    identifier: string,
+    config?: {
+      headers?: Record<string, string>,
+      method?: GET | POST | PUT | PATCH
+    }
+  } | {
+    type: pagerduty,
+    identifier: string,
+    config?: {
+      region?: us | eu
+    }
+  } | {
+    type: slack,
+    identifier: string,
+    config?: Record<string, JsonValue>
+  } | {
+    type: email,
+    identifier: string,
+    config?: Record<string, JsonValue>
+  } | {
+    type: discord,
+    identifier: string,
+    config?: Record<string, JsonValue>
+  } | {
+    type: teams,
+    identifier: string,
+    config?: Record<string, JsonValue>
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `organizationId` | `string` | No | — |
+| `websiteId` | `string \| null` | No | — |
+| `name` | `string` | No | — |
+| `description` | `string \| null` | No | — |
+| `enabled` | `boolean` | No | — |
+| `triggerType` | `string` | No | — |
+| `triggerConditions` | `Record<string, any>` | No | — |
+| `state` | `string \| null` | No | — |
+| `stateChangedAt` | `string \| null` | No | — |
+| `lastFiredAt` | `string \| null` | No | — |
+| `createdAt` | `string` | No | — |
+| `updatedAt` | `string` | No | — |
+| `needsSettings` | `boolean` | No | — |
+| `destinations` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="destinations full type">
+
+```text
+{
+  id?: string,
+  alarmId?: string,
+  type?: string,
+  identifier?: string,
+  config?: Record<string, any>,
+  createdAt?: string,
+  updatedAt?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`alarms.delete`
+
+Deletes an alarm and all its destinations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.databuddy.api.alarms.delete({ alarmId: 'alarm_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alarmId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+
+
+
+---
+
+## list
+
+`alarms.list`
+
+Returns alarms for the organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.alarms.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string,
+  organizationId?: string,
+  websiteId?: string | null,
+  name?: string,
+  description?: string | null,
+  enabled?: boolean,
+  triggerType?: string,
+  triggerConditions?: Record<string, any>,
+  state?: string | null,
+  stateChangedAt?: string | null,
+  lastFiredAt?: string | null,
+  createdAt?: string,
+  updatedAt?: string,
+  needsSettings?: boolean,
+  destinations?: {
+    id?: string,
+    alarmId?: string,
+    type?: string,
+    identifier?: string,
+    config?: Record<string, any>,
+    createdAt?: string,
+    updatedAt?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## test
+
+`alarms.test`
+
+Sends a test notification to all configured channels.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.databuddy.api.alarms.test({ alarmId: 'alarm_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alarmId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  success?: boolean,
+  channel?: string,
+  error?: string,
+  permanent?: boolean,
+  incidentLeftOpen?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`alarms.update`
+
+Updates an existing alarm and its destinations.
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.alarms.update({ alarmId: 'alarm_123', enabled: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alarmId` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `description` | `string \| null` | No | — |
+| `enabled` | `boolean` | No | — |
+| `websiteId` | `string \| null` | No | — |
+| `triggerType` | `uptime \| error_rate \| traffic_spike \| conversion` | No | — |
+| `triggerConditions` | `Record<string, JsonValue>` | No | — |
+| `destinations` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="destinations full type">
+
+```text
+(
+  {
+    type: webhook,
+    identifier: string,
+    config?: {
+      headers?: Record<string, string>,
+      method?: GET | POST | PUT | PATCH
+    }
+  } | {
+    type: pagerduty,
+    identifier: string,
+    config?: {
+      region?: us | eu
+    }
+  } | {
+    type: slack,
+    identifier: string,
+    config?: Record<string, JsonValue>
+  } | {
+    type: email,
+    identifier: string,
+    config?: Record<string, JsonValue>
+  } | {
+    type: discord,
+    identifier: string,
+    config?: Record<string, JsonValue>
+  } | {
+    type: teams,
+    identifier: string,
+    config?: Record<string, JsonValue>
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `organizationId` | `string` | No | — |
+| `websiteId` | `string \| null` | No | — |
+| `name` | `string` | No | — |
+| `description` | `string \| null` | No | — |
+| `enabled` | `boolean` | No | — |
+| `triggerType` | `string` | No | — |
+| `triggerConditions` | `Record<string, any>` | No | — |
+| `state` | `string \| null` | No | — |
+| `stateChangedAt` | `string \| null` | No | — |
+| `lastFiredAt` | `string \| null` | No | — |
+| `createdAt` | `string` | No | — |
+| `updatedAt` | `string` | No | — |
+| `needsSettings` | `boolean` | No | — |
+| `destinations` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="destinations full type">
+
+```text
+{
+  id?: string,
+  alarmId?: string,
+  type?: string,
+  identifier?: string,
+  config?: Record<string, any>,
+  createdAt?: string,
+  updatedAt?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

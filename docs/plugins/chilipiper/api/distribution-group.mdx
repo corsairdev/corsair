@@ -1,0 +1,98 @@
+---
+title: "Chili Piper API: Distribution Group"
+sidebarTitle: "Distribution Group"
+description: "Chili Piper API reference for Distribution Group: 2 `chilipiper.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chili Piper API reference](/plugins/chilipiper/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`distributionGroup.get`
+
+[operation: distribution-group-get] READ-ONLY Read one distribution group with its members. Returns one distribution group with the members it combines: round robins (distribution id and name) and ownership teams (team ids). A rep's booking or assignment in one member counts towards the rep's place in the other members too. Read-only. → &#123;id, name, workspaceId, assignmentType, roundRobins: [&#123;distributionId, name&#125;], teams: [teamId]&#125; ⚠ unknown groupId → 404; a group in a workspace you may not read → refused see: distribution-group-list (find groupId), distribution-list-put and distribution-history-list (per-member numbers), team-list-put (team details).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.distributionGroup.get({ groupId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Id of the distribution group. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  workspaceId?: string | null,
+  assignmentType?: string | null,
+  roundRobins?: {
+    distributionId?: string | null,
+    name?: string | null
+  }[] | null,
+  teams?: string[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`distributionGroup.list`
+
+[operation: distribution-group-list] READ-ONLY List the distribution groups of a workspace. Lists the distribution groups of one workspace. A distribution group combines round robins (distributions) and ownership teams: a rep's booking or assignment in one member counts towards the rep's place in the other members too. Pass the target `workspaceId` (from workspace-list). Read-only. → [&#123;id, name, workspaceId, assignmentType ("Record"|"Meeting"|"Conversation"), roundRobinCount, teamCount&#125;] see: distribution-group-get (members), distribution-list-put and distribution-history-list (per-member numbers).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.distributionGroup.list({ workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | Id of the workspace |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  workspaceId?: string | null,
+  assignmentType?: string | null,
+  roundRobinCount?: number | null,
+  teamCount?: number | null
+}[] | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

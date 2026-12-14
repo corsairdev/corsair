@@ -1,0 +1,269 @@
+---
+title: "Bland AI API: Tts"
+sidebarTitle: "Tts"
+description: "Bland AI API reference for Tts: 5 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createSpeech
+
+`tts.createSpeech`
+
+Use Bland voices through the OpenAI text-to-speech request and error shapes. OpenAI-compatible speech endpoint; returns audio, billed per character.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.tts.createSpeech({ model: 'btts-3', input: 'Hello from Bland.', voice: 'coral' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | `btts-3` or `btts-2`. OpenAI model IDs such as `tts-1` and `gpt-4o-mini-tts` are not aliased. Unknown IDs return `400` with code `model_not_found`. The model must match the selected Bland voice. A mismatch returns `400` with code `model_voice_mismatch`. |
+| `input` | `string` | Yes | Non-empty text to speak. Maximum 4,096 characters. |
+| `voice` | `string` | Yes | A recognized OpenAI voice name, mapped to a Bland core voice, or a Bland voice UUID for the full catalog. \| OpenAI name \| Bland voice \| \| --- \| --- \| \| `alloy`, `ash`, `coral`, `fable` \| River \| \| `amber`, `august`, `lily`, `nova`, `shimmer` \| Karen \| \| `ballad`, `blue`, `echo`, `onyx`, `sage`, `verse` \| Matthew \| Names are case-insensitive. An unrecognized name returns `400`. |
+| `response_format` | `string` | No | `mp3`, `opus`, `aac`, `flac`, `wav`, or `pcm`. `pcm` is raw 24 kHz signed 16-bit little-endian mono audio. The other formats use a 48 kHz render and include their normal file or stream framing. |
+| `speed` | `number` | No | Only `1.0` is accepted. Other values return `400` because Bland does not currently expose speed control on this endpoint. |
+| `stream_format` | `string` | No | Only `audio` is supported. `sse` returns `400`. |
+| `instructions` | `string` | No | Accepted and ignored. This OpenAI field has no Bland equivalent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## createStreamInputToken
+
+`tts.createStreamInputToken`
+
+Mint a short-lived JWT for browser clients connecting to the streaming WebSocket.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.tts.createStreamInputToken({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  token?: string | null,
+  expires_in_seconds?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGeneration
+
+`tts.getGeneration`
+
+Retrieve a single stored text-to-speech generation.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.tts.getGeneration({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the generation to retrieve. |
+| `format` | `string` | No | Pass `audio` to receive the raw WAV binary instead of the metadata JSON. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the generation. |
+| `org_id` | `string \| null` | No | The organization that created the generation. |
+| `user_id` | `string \| null` | No | The user that created the generation. |
+| `text` | `string \| null` | No | The text that was synthesized. |
+| `voice_id` | `string \| null` | No | The voice used for synthesis. |
+| `output_format` | `string \| null` | No | The audio format of the generation (e.g. `pcm_44100`). |
+| `audio_data` | `string \| null` | No | Base64-encoded audio data. Only present in the JSON response (not when using `?format=audio`). |
+| `latency_ms` | `number \| null` | No | Time in milliseconds from request to first audio. |
+| `cost` | `number \| null` | No | Cost in USD for this generation. |
+| `created_at` | `string \| null` | No | ISO 8601 timestamp of when the generation was created. |
+| `data` | `object \| null` | No | — |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_id?: string | null,
+  user_id?: string | null,
+  text?: string | null,
+  voice_id?: string | null,
+  output_format?: string | null,
+  audio_data?: string | null,
+  latency_ms?: number | null,
+  cost?: number | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGenerations
+
+`tts.listGenerations`
+
+List your stored text-to-speech generations.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.tts.listGenerations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of generations to return. |
+| `offset` | `number` | No | Number of generations to skip for pagination. |
+| `voice_id` | `string` | No | Filter results to a specific voice. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of stored TTS generation objects. |
+| `total` | `number \| null` | No | Total number of generations matching the query. |
+| `limit` | `number \| null` | No | The limit applied to this request. |
+| `offset` | `number \| null` | No | The offset applied to this request. |
+| `errors` | `any[] \| null \| null` | No | Any errors encountered, or `null` if successful. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_id?: string | null,
+  user_id?: string | null,
+  text?: string | null,
+  voice_id?: string | null,
+  output_format?: string | null,
+  latency_ms?: number | null,
+  cost?: number | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## synthesize
+
+`tts.synthesize`
+
+Generate speech from a complete input string over HTTP. Returns WAV audio (or raw frames with `output: raw`), billed per character.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.tts.synthesize({ text: 'Hello world.', voice: '29158307-9893-4149-8a75-bc9ce313d64e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The text to speak. Maximum 5,000 characters. Insert a pause with `<\|N\|>`, where N is a positive number of seconds: `"Welcome to Bland. <\|0.8\|> How can I help?"` |
+| `voice` | `string` | Yes | Voice UUID. Names are not accepted. Get a UUID from [List Voices](https://docs.bland.ai/api-v1/get/voices). |
+| `audio` | `object` | No | Output format. All fields optional. |
+| `controls` | `object` | No | How the voice performs. Both are optional and range from `0.0` to `1.0`. |
+
+<AccordionGroup>
+<Accordion title="audio full type">
+
+```text
+{
+  encoding?: string,
+  sample_rate?: number,
+  container?: string
+}
+```
+</Accordion>
+
+<Accordion title="controls full type">
+
+```text
+{
+  expressiveness?: number,
+  stability?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+

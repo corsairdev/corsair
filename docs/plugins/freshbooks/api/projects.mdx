@@ -1,0 +1,505 @@
+---
+title: "FreshBooks API: Projects"
+sidebarTitle: "Projects"
+description: "FreshBooks API reference for Projects: 6 `freshbooks.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [FreshBooks API reference](/plugins/freshbooks/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projects.create`
+
+Create a project (title, client, billing method, fixed price or hourly rate). Fields go in `project`.
+
+**Risk:** `write`
+
+```ts
+await corsair.freshbooks.api.projects.create({
+	project: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | No | The numeric business id. Left out, the plugin reads it from users.me (or the businessId option). |
+| `project` | `object` | Yes | The project fields (FreshBooks wraps every body in its resource name). |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  title?: any,
+  client_id?: any,
+  project_type?: any,
+  fixed_price?: any,
+  due_date?: any,
+  services?: {
+    id?: any,
+    billable?: any,
+    vis_state?: any
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id?: any | null,
+  title?: any | null,
+  description?: any | null,
+  due_date?: any | null,
+  client_id?: any | null,
+  internal?: any | null,
+  budget?: any | null,
+  fixed_price?: any | null,
+  rate?: any | null,
+  billing_method?: any | null,
+  project_type?: any | null,
+  active?: any | null,
+  complete?: any | null,
+  sample?: any | null,
+  created_at?: any | null,
+  updated_at?: any | null,
+  logged_duration?: any | null,
+  services?: any[] | null,
+  billed_amount?: any | null,
+  billed_status?: any | null,
+  retainer_id?: any | null,
+  group?: {
+    id?: any | null,
+    members?: {
+      id?: any | null,
+      identity_id?: any | null,
+      role?: any | null,
+      first_name?: any | null,
+      last_name?: any | null,
+      email?: any | null,
+      company?: any | null,
+      active?: any | null
+    }[] | null,
+    pending_invitations?: any | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`projects.delete`
+
+Delete a project and its data. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.freshbooks.api.projects.delete({ projectId: '12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | No | The numeric business id. Left out, the plugin reads it from users.me (or the businessId option). |
+| `projectId` | `string \| number` | Yes | The project id. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`projects.get`
+
+Read one project with its services and group.
+
+**Risk:** `read`
+
+```ts
+await corsair.freshbooks.api.projects.get({ projectId: '12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | No | The numeric business id. Left out, the plugin reads it from users.me (or the businessId option). |
+| `projectId` | `string \| number` | Yes | The project id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `object \| null` | No | — |
+| `abilities` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id?: any | null,
+  title?: any | null,
+  description?: any | null,
+  due_date?: any | null,
+  client_id?: any | null,
+  internal?: any | null,
+  budget?: any | null,
+  fixed_price?: any | null,
+  rate?: any | null,
+  billing_method?: any | null,
+  project_type?: any | null,
+  active?: any | null,
+  complete?: any | null,
+  sample?: any | null,
+  created_at?: any | null,
+  updated_at?: any | null,
+  logged_duration?: any | null,
+  services?: {
+    business_id?: any | null,
+    id?: any | null,
+    name?: any | null,
+    billable?: any | null,
+    vis_state?: any | null
+  }[] | null,
+  billed_amount?: any | null,
+  billed_status?: any | null,
+  retainer_id?: any | null,
+  group?: {
+    id?: any | null,
+    members?: {
+      id?: any | null,
+      identity_id?: any | null,
+      role?: any | null,
+      first_name?: any | null,
+      last_name?: any | null,
+      email?: any | null,
+      company?: any | null,
+      active?: any | null
+    }[] | null,
+    pending_invitations?: any[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="abilities full type">
+
+```text
+{
+  name?: any | null,
+  value?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`projects.list`
+
+List projects with filters and paging. (GET /projects/business/&#123;businessId&#125;/projects)
+
+**Risk:** `read`
+
+```ts
+await corsair.freshbooks.api.projects.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | No | The numeric business id. Left out, the plugin reads it from users.me (or the businessId option). |
+| `page` | `number` | No | Page number. |
+| `per_page` | `number` | No | Results per page (default 15; FreshBooks caps every page at 100). |
+| `active` | `boolean` | No | True marks that the project is still an active project. |
+| `complete` | `boolean` | No | True marks that the project has been completed. |
+| `include_logged_duration` | `boolean` | No | True returns the time logged for a project (in seconds). |
+| `updated_since` | `string` | No | Matches projects that have been updated at or after the specified utc date/time (ISO 8601, UTC). |
+| `skip_group` | `boolean` | No | True returns projects without the group field. |
+| `sort` | `string` | No | Sort field (created_at, due_date, title); prefix with - for descending. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `projects` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  sort?: any[] | null,
+  total?: any | null,
+  per_page?: any | null,
+  page?: any | null,
+  pages?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="projects full type">
+
+```text
+{
+  id?: any | null,
+  title?: any | null,
+  description?: any | null,
+  due_date?: any | null,
+  client_id?: any | null,
+  internal?: any | null,
+  budget?: any | null,
+  fixed_price?: any | null,
+  rate?: any | null,
+  billing_method?: any | null,
+  project_type?: any | null,
+  active?: any | null,
+  complete?: any | null,
+  sample?: any | null,
+  created_at?: any | null,
+  updated_at?: any | null,
+  logged_duration?: any | null,
+  services?: {
+    business_id?: any | null,
+    id?: any | null,
+    name?: any | null,
+    billable?: any | null,
+    vis_state?: any | null
+  }[] | null,
+  billed_amount?: any | null,
+  billed_status?: any | null,
+  group_id?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`projects.update`
+
+Change a project. (PUT /projects/business/&#123;businessId&#125;/project/&#123;projectId&#125;)
+
+**Risk:** `write`
+
+```ts
+await corsair.freshbooks.api.projects.update({
+	projectId: '12345',
+	project: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | No | The numeric business id. Left out, the plugin reads it from users.me (or the businessId option). |
+| `projectId` | `string \| number` | Yes | The project id. |
+| `project` | `object` | Yes | The project fields (FreshBooks wraps every body in its resource name). |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  title?: any,
+  due_date?: any,
+  client_id?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `object \| null` | No | — |
+| `abilities` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id?: any | null,
+  title?: any | null,
+  description?: any | null,
+  due_date?: any | null,
+  client_id?: any | null,
+  internal?: any | null,
+  budget?: any | null,
+  fixed_price?: any | null,
+  rate?: any | null,
+  billing_method?: any | null,
+  project_type?: any | null,
+  active?: any | null,
+  complete?: any | null,
+  sample?: any | null,
+  created_at?: any | null,
+  updated_at?: any | null,
+  logged_duration?: any | null,
+  services?: any[] | null,
+  billed_amount?: any | null,
+  billed_status?: any | null,
+  retainer_id?: any | null,
+  group?: {
+    id?: any | null,
+    members?: {
+      id?: any | null,
+      identity_id?: any | null,
+      role?: any | null,
+      first_name?: any | null,
+      last_name?: any | null,
+      email?: any | null,
+      company?: any | null,
+      active?: any | null
+    }[] | null,
+    pending_invitations?: any[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="abilities full type">
+
+```text
+{
+  name?: any | null,
+  value?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateServiceRate
+
+`projects.updateServiceRate`
+
+Set a service's rate on one project. (PUT /comments/business/&#123;businessId&#125;/project/&#123;projectId&#125;/service/&#123;serviceId&#125;/rate)
+
+**Risk:** `write`
+
+```ts
+await corsair.freshbooks.api.projects.updateServiceRate({
+	projectId: '12345',
+	serviceId: '6011',
+	service_rate: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | No | The numeric business id. Left out, the plugin reads it from users.me (or the businessId option). |
+| `projectId` | `string \| number` | Yes | The project id. |
+| `serviceId` | `string \| number` | Yes | The service id. |
+| `service_rate` | `object` | Yes | The service rate fields (FreshBooks wraps every body in its resource name). |
+| `project_service_rate` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="service_rate full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="project_service_rate full type">
+
+```text
+{
+  rate?: any,
+  service_id?: any,
+  project_id?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_service_rate` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="project_service_rate full type">
+
+```text
+{
+  rate?: any | null,
+  service_id?: any | null,
+  business_id?: any | null,
+  project_id?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

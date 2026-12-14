@@ -1,0 +1,1692 @@
+---
+title: "Commerce Layer API: Parcels"
+sidebarTitle: "Parcels"
+description: "Commerce Layer API reference for Parcels: 11 `commercelayer.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Commerce Layer API reference](/plugins/commercelayer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`parcels.create`
+
+Create a parcel. Attributes: weight (required), unit_of_weight (required), eel_pfc, contents_type, contents_explanation, customs_certify, customs_signer, non_delivery_option, restriction_type, restriction_comments, customs_info_required, shipping_label_url, shipping_label_file_type, shipping_label_size, shipping_label_resolution, tracking_number, tracking_status, tracking_status_detail and 9 more. Relationships: shipment (required), package (required).
+
+**Risk:** `write`
+
+```ts
+await corsair.commercelayer.api.parcels.create({
+	attributes: { weight: 1000, unit_of_weight: 'gr' },
+	relationships: {
+		shipment: {
+			data: { type: 'shipments', id: 'ENZYPGIlaN' },
+		},
+		package: {
+			data: { type: 'packages', id: 'oJXfjZTWsN' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributes` | `object` | Yes | — |
+| `relationships` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  weight: number,
+  unit_of_weight: gr | oz | lb,
+  eel_pfc?: string,
+  contents_type?: string,
+  contents_explanation?: string,
+  customs_certify?: boolean,
+  customs_signer?: string,
+  non_delivery_option?: return | abandon,
+  restriction_type?: none | other | quarantine | sanitary_phytosanitary_inspection,
+  restriction_comments?: string,
+  customs_info_required?: boolean,
+  shipping_label_url?: string,
+  shipping_label_file_type?: application/pdf | application/zpl | application/epl2 | image/png,
+  shipping_label_size?: string,
+  shipping_label_resolution?: string,
+  tracking_number?: string,
+  tracking_status?: string,
+  tracking_status_detail?: string,
+  tracking_status_updated_at?: string,
+  tracking_details?: Record<string, any>[],
+  carrier_weight_oz?: string,
+  signed_by?: string,
+  incoterm?: string,
+  delivery_confirmation?: string,
+  reference?: string,
+  reference_origin?: string,
+  metadata?: Record<string, any>
+}
+```
+</Accordion>
+
+<Accordion title="relationships full type">
+
+```text
+{
+  shipment: {
+    data: {
+      type: shipments,
+      id: string
+    }
+  },
+  package: {
+    data: {
+      type: packages,
+      id: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Document meta: the API version answered (api_version), the versions the resource exists on, mode, organization_id, trace_id and any deprecations on this version. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: {
+    number?: string | null | null,
+    weight?: number | null,
+    unit_of_weight?: string | null,
+    eel_pfc?: string | null | null,
+    contents_type?: string | null | null,
+    contents_explanation?: string | null | null,
+    customs_certify?: boolean | null | null,
+    customs_signer?: string | null | null,
+    non_delivery_option?: string | null | null,
+    restriction_type?: string | null | null,
+    restriction_comments?: string | null | null,
+    customs_info_required?: boolean | null | null,
+    shipping_label_url?: string | null | null,
+    shipping_label_file_type?: string | null | null,
+    shipping_label_size?: string | null | null,
+    shipping_label_resolution?: string | null | null,
+    tracking_number?: string | null | null,
+    tracking_status?: string | null | null,
+    tracking_status_detail?: string | null | null,
+    tracking_status_updated_at?: string | null | null,
+    tracking_details?: {
+    }[] | null | null,
+    carrier_weight_oz?: string | null | null,
+    signed_by?: string | null | null,
+    incoterm?: string | null | null,
+    delivery_confirmation?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    reference?: string | null | null,
+    reference_origin?: string | null | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: Record<string, any> | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  api_version?: string | null,
+  api_versions?: string[] | null,
+  mode?: string | null,
+  organization_id?: string | null,
+  trace_id?: string | null,
+  deprecations?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`parcels.delete`
+
+Delete a parcel: Commerce Layer removes it for good (there is no undo).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.commercelayer.api.parcels.delete({ parcelId: 'cClNbChAqr' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parcelId` | `string` | Yes | The parcel id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Commerce Layer accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`parcels.get`
+
+Retrieve a parcel. Returns number, weight, unit_of_weight, eel_pfc, contents_type, contents_explanation, customs_certify, customs_signer, non_delivery_option, restriction_type, restriction_comments, customs_info_required, shipping_label_url, shipping_label_file_type and 11 more; include any of shipment, package, parcel_line_items, attachments, events, event_stores.
+
+**Risk:** `read`
+
+```ts
+await corsair.commercelayer.api.parcels.get({ parcelId: 'cClNbChAqr' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parcelId` | `string` | Yes | The parcel id. |
+| `include` | `string` | No | Comma-separated relationships (named in the description) to return in `included`; dot paths reach further (`line_items.item`). |
+| `fields` | `Record<string, string>` | No | Sparse fieldsets: resource type to comma-separated fields (`{"orders": "number,status"}`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Document meta: the API version answered (api_version), the versions the resource exists on, mode, organization_id, trace_id and any deprecations on this version. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: {
+    number?: string | null | null,
+    weight?: number | null,
+    unit_of_weight?: string | null,
+    eel_pfc?: string | null | null,
+    contents_type?: string | null | null,
+    contents_explanation?: string | null | null,
+    customs_certify?: boolean | null | null,
+    customs_signer?: string | null | null,
+    non_delivery_option?: string | null | null,
+    restriction_type?: string | null | null,
+    restriction_comments?: string | null | null,
+    customs_info_required?: boolean | null | null,
+    shipping_label_url?: string | null | null,
+    shipping_label_file_type?: string | null | null,
+    shipping_label_size?: string | null | null,
+    shipping_label_resolution?: string | null | null,
+    tracking_number?: string | null | null,
+    tracking_status?: string | null | null,
+    tracking_status_detail?: string | null | null,
+    tracking_status_updated_at?: string | null | null,
+    tracking_details?: {
+    }[] | null | null,
+    carrier_weight_oz?: string | null | null,
+    signed_by?: string | null | null,
+    incoterm?: string | null | null,
+    delivery_confirmation?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    reference?: string | null | null,
+    reference_origin?: string | null | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: Record<string, any> | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  api_version?: string | null,
+  api_versions?: string[] | null,
+  mode?: string | null,
+  organization_id?: string | null,
+  trace_id?: string | null,
+  deprecations?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPackage
+
+`parcels.getPackage`
+
+Retrieve the package associated to the parcel. The package of a parcel, as one package record (include and fields as packages.get takes them).
+
+**Risk:** `read`
+
+```ts
+await corsair.commercelayer.api.parcels.getPackage({ parcelId: 'cClNbChAqr' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parcelId` | `string` | Yes | The parcel id. |
+| `include` | `string` | No | Comma-separated relationships (named in the description) to return in `included`; dot paths reach further (`line_items.item`). |
+| `fields` | `Record<string, string>` | No | Sparse fieldsets: resource type to comma-separated fields (`{"orders": "number,status"}`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Document meta: the API version answered (api_version), the versions the resource exists on, mode, organization_id, trace_id and any deprecations on this version. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: {
+    name?: string | null,
+    code?: string | null | null,
+    length?: number | null,
+    width?: number | null,
+    height?: number | null,
+    unit_of_length?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    reference?: string | null | null,
+    reference_origin?: string | null | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: Record<string, any> | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  api_version?: string | null,
+  api_versions?: string[] | null,
+  mode?: string | null,
+  organization_id?: string | null,
+  trace_id?: string | null,
+  deprecations?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getShipment
+
+`parcels.getShipment`
+
+Retrieve the shipment associated to the parcel. The shipment of a parcel, as one shipment record (include and fields as shipments.get takes them).
+
+**Risk:** `read`
+
+```ts
+await corsair.commercelayer.api.parcels.getShipment({ parcelId: 'cClNbChAqr' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parcelId` | `string` | Yes | The parcel id. |
+| `include` | `string` | No | Comma-separated relationships (named in the description) to return in `included`; dot paths reach further (`line_items.item`). |
+| `fields` | `Record<string, string>` | No | Sparse fieldsets: resource type to comma-separated fields (`{"orders": "number,status"}`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Document meta: the API version answered (api_version), the versions the resource exists on, mode, organization_id, trace_id and any deprecations on this version. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: {
+    number?: string | null,
+    status?: string | null,
+    currency_code?: string | null | null,
+    cost_amount_cents?: number | null | null,
+    cost_amount_float?: number | null | null,
+    formatted_cost_amount?: string | null | null,
+    skus_count?: number | null | null,
+    store_shipment_policy?: string | null | null,
+    selected_rate_id?: string | null | null,
+    rates?: {
+    }[] | null | null,
+    purchase_error_code?: string | null | null,
+    purchase_error_message?: string | null | null,
+    get_rates_errors?: {
+    }[] | null | null,
+    get_rates_started_at?: string | null | null,
+    get_rates_completed_at?: string | null | null,
+    purchase_started_at?: string | null | null,
+    purchase_completed_at?: string | null | null,
+    purchase_failed_at?: string | null | null,
+    on_hold_at?: string | null | null,
+    picking_at?: string | null | null,
+    packing_at?: string | null | null,
+    ready_to_ship_at?: string | null | null,
+    shipped_at?: string | null | null,
+    delivered_at?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    reference?: string | null | null,
+    reference_origin?: string | null | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: Record<string, any> | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  api_version?: string | null,
+  api_versions?: string[] | null,
+  mode?: string | null,
+  organization_id?: string | null,
+  trace_id?: string | null,
+  deprecations?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`parcels.list`
+
+List all parcels. Each parcel has number, weight, unit_of_weight, eel_pfc, contents_type, contents_explanation, customs_certify, customs_signer, non_delivery_option, restriction_type, restriction_comments, customs_info_required, shipping_label_url, shipping_label_file_type and 11 more. Relationships to include: shipment, package, parcel_line_items, attachments, events, event_stores. Sorts by any attribute above (`-created_at`).
+
+**Risk:** `read`
+
+```ts
+await corsair.commercelayer.api.parcels.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `Record<string, string \| number \| boolean \| (string \| number)[]>` | No | Predicate to value, sent as `filter[q][<predicate>]`: an attribute or relationship path plus a matcher (eq, not_eq, cont, i_cont, start, end, matches, lt, lteq, gt, gteq, in, not_in, null, not_null, present, blank, jcont, with _any/_all/_or_null forms), e.g. `{"email_cont": "acme", "created_at_gt": "2026-11-01"}`; a list is sent comma-separated. |
+| `sort` | `string` | No | Comma-separated attributes, `-` for descending (`-created_at`). |
+| `include` | `string` | No | Comma-separated relationships (named in the description) to return in `included`; dot paths reach further (`line_items.item`). |
+| `fields` | `Record<string, string>` | No | Sparse fieldsets: resource type to comma-separated fields (`{"orders": "number,status"}`). |
+| `pageNumber` | `number` | No | The page to read, from 1. |
+| `pageSize` | `number` | No | Records per page, 1 to 25 (10 by default). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Paging totals: record_count (all matching records) and page_count (pages at this page size); both are approximate above 10,000 records. Also the document meta fields (api_version, mode, organization_id, trace_id, deprecations). |
+| `links` | `object \| null` | No | Page links (first, prev, next, last) with the same filters; next is absent on the last page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: {
+    number?: string | null | null,
+    weight?: number | null,
+    unit_of_weight?: string | null,
+    eel_pfc?: string | null | null,
+    contents_type?: string | null | null,
+    contents_explanation?: string | null | null,
+    customs_certify?: boolean | null | null,
+    customs_signer?: string | null | null,
+    non_delivery_option?: string | null | null,
+    restriction_type?: string | null | null,
+    restriction_comments?: string | null | null,
+    customs_info_required?: boolean | null | null,
+    shipping_label_url?: string | null | null,
+    shipping_label_file_type?: string | null | null,
+    shipping_label_size?: string | null | null,
+    shipping_label_resolution?: string | null | null,
+    tracking_number?: string | null | null,
+    tracking_status?: string | null | null,
+    tracking_status_detail?: string | null | null,
+    tracking_status_updated_at?: string | null | null,
+    tracking_details?: {
+    }[] | null | null,
+    carrier_weight_oz?: string | null | null,
+    signed_by?: string | null | null,
+    incoterm?: string | null | null,
+    delivery_confirmation?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    reference?: string | null | null,
+    reference_origin?: string | null | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: Record<string, any> | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  record_count?: number | null,
+  page_count?: number | null,
+  api_version?: string | null,
+  api_versions?: string[] | null,
+  mode?: string | null,
+  organization_id?: string | null,
+  trace_id?: string | null,
+  deprecations?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  prev?: string | null,
+  next?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAttachments
+
+`parcels.listAttachments`
+
+Retrieve the attachments associated to the parcel. The attachments of a parcel, as attachment records: page, filter and sort them as attachments.list does.
+
+**Risk:** `read`
+
+```ts
+await corsair.commercelayer.api.parcels.listAttachments({ parcelId: 'cClNbChAqr' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parcelId` | `string` | Yes | The parcel id. |
+| `filter` | `Record<string, string \| number \| boolean \| (string \| number)[]>` | No | Predicate to value, sent as `filter[q][<predicate>]`: an attribute or relationship path plus a matcher (eq, not_eq, cont, i_cont, start, end, matches, lt, lteq, gt, gteq, in, not_in, null, not_null, present, blank, jcont, with _any/_all/_or_null forms), e.g. `{"email_cont": "acme", "created_at_gt": "2026-11-01"}`; a list is sent comma-separated. |
+| `sort` | `string` | No | Comma-separated attributes, `-` for descending (`-created_at`). |
+| `include` | `string` | No | Comma-separated relationships (named in the description) to return in `included`; dot paths reach further (`line_items.item`). |
+| `fields` | `Record<string, string>` | No | Sparse fieldsets: resource type to comma-separated fields (`{"orders": "number,status"}`). |
+| `pageNumber` | `number` | No | The page to read, from 1. |
+| `pageSize` | `number` | No | Records per page, 1 to 25 (10 by default). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Paging totals: record_count (all matching records) and page_count (pages at this page size); both are approximate above 10,000 records. Also the document meta fields (api_version, mode, organization_id, trace_id, deprecations). |
+| `links` | `object \| null` | No | Page links (first, prev, next, last) with the same filters; next is absent on the last page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: {
+    name?: string | null,
+    description?: string | null | null,
+    url?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    reference?: string | null | null,
+    reference_origin?: string | null | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: Record<string, any> | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  record_count?: number | null,
+  page_count?: number | null,
+  api_version?: string | null,
+  api_versions?: string[] | null,
+  mode?: string | null,
+  organization_id?: string | null,
+  trace_id?: string | null,
+  deprecations?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  prev?: string | null,
+  next?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEvents
+
+`parcels.listEvents`
+
+Retrieve the events associated to the parcel. The events of a parcel, as event records: page, filter and sort them as events.list does.
+
+**Risk:** `read`
+
+```ts
+await corsair.commercelayer.api.parcels.listEvents({ parcelId: 'cClNbChAqr' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parcelId` | `string` | Yes | The parcel id. |
+| `filter` | `Record<string, string \| number \| boolean \| (string \| number)[]>` | No | Predicate to value, sent as `filter[q][<predicate>]`: an attribute or relationship path plus a matcher (eq, not_eq, cont, i_cont, start, end, matches, lt, lteq, gt, gteq, in, not_in, null, not_null, present, blank, jcont, with _any/_all/_or_null forms), e.g. `{"email_cont": "acme", "created_at_gt": "2026-11-01"}`; a list is sent comma-separated. |
+| `sort` | `string` | No | Comma-separated attributes, `-` for descending (`-created_at`). |
+| `include` | `string` | No | Comma-separated relationships (named in the description) to return in `included`; dot paths reach further (`line_items.item`). |
+| `fields` | `Record<string, string>` | No | Sparse fieldsets: resource type to comma-separated fields (`{"orders": "number,status"}`). |
+| `pageNumber` | `number` | No | The page to read, from 1. |
+| `pageSize` | `number` | No | Records per page, 1 to 25 (10 by default). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Paging totals: record_count (all matching records) and page_count (pages at this page size); both are approximate above 10,000 records. Also the document meta fields (api_version, mode, organization_id, trace_id, deprecations). |
+| `links` | `object \| null` | No | Page links (first, prev, next, last) with the same filters; next is absent on the last page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: {
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    reference?: string | null | null,
+    reference_origin?: string | null | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: Record<string, any> | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  record_count?: number | null,
+  page_count?: number | null,
+  api_version?: string | null,
+  api_versions?: string[] | null,
+  mode?: string | null,
+  organization_id?: string | null,
+  trace_id?: string | null,
+  deprecations?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  prev?: string | null,
+  next?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEventStores
+
+`parcels.listEventStores`
+
+Retrieve the event stores associated to the parcel. The event stores of a parcel, as event store records: page, filter and sort them as eventStores.list does.
+
+**Risk:** `read`
+
+```ts
+await corsair.commercelayer.api.parcels.listEventStores({ parcelId: 'cClNbChAqr' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parcelId` | `string` | Yes | The parcel id. |
+| `filter` | `Record<string, string \| number \| boolean \| (string \| number)[]>` | No | Predicate to value, sent as `filter[q][<predicate>]`: an attribute or relationship path plus a matcher (eq, not_eq, cont, i_cont, start, end, matches, lt, lteq, gt, gteq, in, not_in, null, not_null, present, blank, jcont, with _any/_all/_or_null forms), e.g. `{"email_cont": "acme", "created_at_gt": "2026-11-01"}`; a list is sent comma-separated. |
+| `sort` | `string` | No | Comma-separated attributes, `-` for descending (`-created_at`). |
+| `include` | `string` | No | Comma-separated relationships (named in the description) to return in `included`; dot paths reach further (`line_items.item`). |
+| `fields` | `Record<string, string>` | No | Sparse fieldsets: resource type to comma-separated fields (`{"orders": "number,status"}`). |
+| `pageNumber` | `number` | No | The page to read, from 1. |
+| `pageSize` | `number` | No | Records per page, 1 to 25 (10 by default). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Paging totals: record_count (all matching records) and page_count (pages at this page size); both are approximate above 10,000 records. Also the document meta fields (api_version, mode, organization_id, trace_id, deprecations). |
+| `links` | `object \| null` | No | Page links (first, prev, next, last) with the same filters; next is absent on the last page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: {
+    resource_type?: string | null | null,
+    resource_id?: string | null | null,
+    event?: string | null | null,
+    payload?: {
+    } | null | null,
+    who?: {
+    } | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    reference?: string | null | null,
+    reference_origin?: string | null | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: Record<string, any> | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  record_count?: number | null,
+  page_count?: number | null,
+  api_version?: string | null,
+  api_versions?: string[] | null,
+  mode?: string | null,
+  organization_id?: string | null,
+  trace_id?: string | null,
+  deprecations?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  prev?: string | null,
+  next?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listParcelLineItems
+
+`parcels.listParcelLineItems`
+
+Retrieve the parcel line items associated to the parcel. The parcel line items of a parcel, as parcel line item records: page, filter and sort them as parcelLineItems.list does.
+
+**Risk:** `read`
+
+```ts
+await corsair.commercelayer.api.parcels.listParcelLineItems({ parcelId: 'cClNbChAqr' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parcelId` | `string` | Yes | The parcel id. |
+| `filter` | `Record<string, string \| number \| boolean \| (string \| number)[]>` | No | Predicate to value, sent as `filter[q][<predicate>]`: an attribute or relationship path plus a matcher (eq, not_eq, cont, i_cont, start, end, matches, lt, lteq, gt, gteq, in, not_in, null, not_null, present, blank, jcont, with _any/_all/_or_null forms), e.g. `{"email_cont": "acme", "created_at_gt": "2026-11-01"}`; a list is sent comma-separated. |
+| `sort` | `string` | No | Comma-separated attributes, `-` for descending (`-created_at`). |
+| `include` | `string` | No | Comma-separated relationships (named in the description) to return in `included`; dot paths reach further (`line_items.item`). |
+| `fields` | `Record<string, string>` | No | Sparse fieldsets: resource type to comma-separated fields (`{"orders": "number,status"}`). |
+| `pageNumber` | `number` | No | The page to read, from 1. |
+| `pageSize` | `number` | No | Records per page, 1 to 25 (10 by default). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Paging totals: record_count (all matching records) and page_count (pages at this page size); both are approximate above 10,000 records. Also the document meta fields (api_version, mode, organization_id, trace_id, deprecations). |
+| `links` | `object \| null` | No | Page links (first, prev, next, last) with the same filters; next is absent on the last page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: {
+    sku_code?: string | null | null,
+    bundle_code?: string | null | null,
+    quantity?: number | null,
+    name?: string | null | null,
+    image_url?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    reference?: string | null | null,
+    reference_origin?: string | null | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: Record<string, any> | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  record_count?: number | null,
+  page_count?: number | null,
+  api_version?: string | null,
+  api_versions?: string[] | null,
+  mode?: string | null,
+  organization_id?: string | null,
+  trace_id?: string | null,
+  deprecations?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  prev?: string | null,
+  next?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`parcels.update`
+
+Update a parcel. Attributes: weight, unit_of_weight, eel_pfc, contents_type, contents_explanation, customs_certify, customs_signer, non_delivery_option, restriction_type, restriction_comments, customs_info_required, shipping_label_url, shipping_label_file_type, shipping_label_size, shipping_label_resolution, tracking_number, tracking_status, tracking_status_detail and 9 more. Relationships: shipment, package.
+
+**Risk:** `write`
+
+```ts
+await corsair.commercelayer.api.parcels.update({
+	parcelId: 'cClNbChAqr',
+	attributes: { weight: 1000 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parcelId` | `string` | Yes | The parcel id. |
+| `attributes` | `object` | No | — |
+| `relationships` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  weight?: number,
+  unit_of_weight?: gr | oz | lb,
+  eel_pfc?: string | null,
+  contents_type?: string | null,
+  contents_explanation?: string | null,
+  customs_certify?: boolean,
+  customs_signer?: string | null,
+  non_delivery_option?: return | abandon | null,
+  restriction_type?: none | other | quarantine | sanitary_phytosanitary_inspection | null,
+  restriction_comments?: string | null,
+  customs_info_required?: boolean,
+  shipping_label_url?: string | null,
+  shipping_label_file_type?: application/pdf | application/zpl | application/epl2 | image/png | null,
+  shipping_label_size?: string | null,
+  shipping_label_resolution?: string | null,
+  tracking_number?: string | null,
+  tracking_status?: string | null,
+  tracking_status_detail?: string | null,
+  tracking_status_updated_at?: string | null,
+  tracking_details?: Record<string, any>[] | null,
+  carrier_weight_oz?: string | null,
+  signed_by?: string | null,
+  incoterm?: string | null,
+  delivery_confirmation?: string | null,
+  reference?: string | null,
+  reference_origin?: string | null,
+  metadata?: Record<string, any> | null
+}
+```
+</Accordion>
+
+<Accordion title="relationships full type">
+
+```text
+{
+  shipment?: {
+    data: {
+      type: shipments,
+      id: string
+    }
+  },
+  package?: {
+    data: {
+      type: packages,
+      id: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Document meta: the API version answered (api_version), the versions the resource exists on, mode, organization_id, trace_id and any deprecations on this version. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: {
+    number?: string | null | null,
+    weight?: number | null,
+    unit_of_weight?: string | null,
+    eel_pfc?: string | null | null,
+    contents_type?: string | null | null,
+    contents_explanation?: string | null | null,
+    customs_certify?: boolean | null | null,
+    customs_signer?: string | null | null,
+    non_delivery_option?: string | null | null,
+    restriction_type?: string | null | null,
+    restriction_comments?: string | null | null,
+    customs_info_required?: boolean | null | null,
+    shipping_label_url?: string | null | null,
+    shipping_label_file_type?: string | null | null,
+    shipping_label_size?: string | null | null,
+    shipping_label_resolution?: string | null | null,
+    tracking_number?: string | null | null,
+    tracking_status?: string | null | null,
+    tracking_status_detail?: string | null | null,
+    tracking_status_updated_at?: string | null | null,
+    tracking_details?: {
+    }[] | null | null,
+    carrier_weight_oz?: string | null | null,
+    signed_by?: string | null | null,
+    incoterm?: string | null | null,
+    delivery_confirmation?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    reference?: string | null | null,
+    reference_origin?: string | null | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: Record<string, any> | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  api_version?: string | null,
+  api_versions?: string[] | null,
+  mode?: string | null,
+  organization_id?: string | null,
+  trace_id?: string | null,
+  deprecations?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

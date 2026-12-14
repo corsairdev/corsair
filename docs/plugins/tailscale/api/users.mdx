@@ -1,0 +1,256 @@
+---
+title: "Tailscale API: Users"
+sidebarTitle: "Users"
+description: "Tailscale API reference for Users: 7 `tailscale.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Tailscale API reference](/plugins/tailscale/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approve
+
+`users.approve`
+
+Approve a user waiting for approval (when the tailnet requires user approval).
+
+**Risk:** `write`
+
+```ts
+await corsair.tailscale.api.users.approve({ userId: 'uS81iBWpBf11CNTRL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | ID of the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Tailscale accepted the call; it answers with no body. |
+
+
+
+---
+
+## delete
+
+`users.delete`
+
+Delete a user from the tailnet, with their devices. Cannot be undone; users.suspend keeps them restorable. A user's own token can't delete that user.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tailscale.api.users.delete({ userId: 'uS81iBWpBf11CNTRL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | ID of the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Tailscale accepted the call; it answers with no body. |
+
+
+
+---
+
+## get
+
+`users.get`
+
+Get one user: role, status, login name, device count, last seen.
+
+**Risk:** `read`
+
+```ts
+await corsair.tailscale.api.users.get({ userId: 'uS81iBWpBf11CNTRL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | ID of the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for the user. Supply this value wherever &#123;userId&#125; is indicated in an endpoint. |
+| `displayName` | `string \| null` | No | The name of the user. |
+| `loginName` | `string \| null` | No | The emailish login name of the user. |
+| `profilePicUrl` | `string \| null` | No | The profile pic URL for the user. |
+| `tailnetId` | `string \| null` | No | The tailnet that owns the user. |
+| `created` | `string \| null` | No | The time the user joined their tailnet. |
+| `type` | `string \| null` | No | The type of relation this user has to the tailnet associated with the request. |
+| `role` | `string \| null` | No | The role of the user. Learn more about [user roles](https://tailscale.com/docs/reference/user-roles). |
+| `status` | `string \| null` | No | The status of the user. |
+| `deviceCount` | `number \| null` | No | Number of devices the user owns. |
+| `lastSeen` | `string \| null` | No | The later of either: - The last time any of the user's nodes were connected to the network. - The last time the user authenticated to any tailscale service, including the admin panel. |
+| `currentlyConnected` | `boolean \| null` | No | `true` when the user has a node currently connected to the control server. |
+
+
+
+---
+
+## list
+
+`users.list`
+
+List users: role, status (active, idle, suspended, needs-approval), device count, last seen. type and role filter the list.
+
+**Risk:** `read`
+
+```ts
+await corsair.tailscale.api.users.list({ type: 'member', role: 'all' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+| `type` | `member \| shared \| all` | No | Allows for filtering the output by user type. |
+| `role` | `owner \| member \| admin \| it-admin \| network-admin \| billing-admin \| auditor \| all` | No | Allows for filtering the output by user role. Learn more about [user roles](https://tailscale.com/docs/reference/user-roles). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  loginName?: string | null,
+  profilePicUrl?: string | null,
+  tailnetId?: string | null,
+  created?: string | null,
+  type?: string | null,
+  role?: string | null,
+  status?: string | null,
+  deviceCount?: number | null,
+  lastSeen?: string | null,
+  currentlyConnected?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`users.restore`
+
+Restore a suspended user and their access.
+
+**Risk:** `write`
+
+```ts
+await corsair.tailscale.api.users.restore({ userId: 'uS81iBWpBf11CNTRL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | ID of the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Tailscale accepted the call; it answers with no body. |
+
+
+
+---
+
+## suspend
+
+`users.suspend`
+
+Suspend a user: they lose access to the tailnet until restored; their devices and settings are kept. A user's own token can't suspend that user.
+
+**Risk:** `write`
+
+```ts
+await corsair.tailscale.api.users.suspend({ userId: 'uS81iBWpBf11CNTRL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | ID of the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Tailscale accepted the call; it answers with no body. |
+
+
+
+---
+
+## updateRole
+
+`users.updateRole`
+
+Change a user's role (member, admin, it-admin, network-admin, billing-admin, auditor, owner).
+
+**Risk:** `write`
+
+```ts
+await corsair.tailscale.api.users.updateRole({ userId: 'uS81iBWpBf11CNTRL', role: 'auditor' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | ID of the user. |
+| `role` | `owner \| member \| admin \| it-admin \| network-admin \| billing-admin \| auditor` | No | The role of the user. Learn more about [user roles](https://tailscale.com/docs/reference/user-roles). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Tailscale accepted the call; it answers with no body. |
+
+
+
+---
+

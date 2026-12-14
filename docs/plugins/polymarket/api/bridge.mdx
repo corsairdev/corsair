@@ -1,0 +1,275 @@
+---
+title: "Polymarket API: Bridge"
+sidebarTitle: "Bridge"
+description: "Polymarket API reference for Bridge: 5 `polymarket.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Polymarket API reference](/plugins/polymarket/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deposit
+
+`bridge.deposit`
+
+Create bridge addresses
+
+**Risk:** `write`
+
+```ts
+await corsair.polymarket.api.bridge.deposit({ address: '0x56687bf447db6ffa42ffe2204a05edaa20f55839' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x_builder_code` | `string` | No | Optional builder code (bytes32 hex) attributing this request to your integration so transfer issues can be traced to your app. Omitting it still succeeds but returns a `missing_builder_code` warning; a malformed code returns 400. Get your code at https://polymarket.com/settings?tab=builder |
+| `address` | `string` | Yes | Ethereum address (0x-prefixed, 40 hex chars) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `object \| null` | No | Bridge addresses for different blockchain networks |
+| `note` | `string \| null` | No | Additional information about the bridge addresses |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  evm?: string | null,
+  svm?: string | null,
+  btc?: string | null,
+  tron?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## quote
+
+`bridge.quote`
+
+Get a quote
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.bridge.quote({
+	fromAmountBaseUnit: 'example',
+	fromChainId: 'example',
+	fromTokenAddress: 'example',
+	recipientAddress: 'example',
+	toChainId: 'example',
+	toTokenAddress: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fromAmountBaseUnit` | `string` | Yes | Amount of tokens to send |
+| `fromChainId` | `string` | Yes | Source Chain ID |
+| `fromTokenAddress` | `string` | Yes | Source token address |
+| `recipientAddress` | `string` | Yes | Address of the recipient |
+| `toChainId` | `string` | Yes | Destination Chain ID |
+| `toTokenAddress` | `string` | Yes | Destination token address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estCheckoutTimeMs` | `number \| null` | No | Estimated time to complete the checkout in milliseconds |
+| `estFeeBreakdown` | `object \| null` | No | Breakdown of the estimated fees |
+| `estInputUsd` | `number \| null` | No | Estimated token amount received in USD |
+| `estOutputUsd` | `number \| null` | No | Estimated token amount sent in USD |
+| `estToTokenBaseUnit` | `string \| null` | No | Estimated token amount received |
+| `quoteId` | `string \| null` | No | Unique quote id of the request |
+
+<AccordionGroup>
+<Accordion title="estFeeBreakdown full type">
+
+```text
+{
+  appFeeLabel?: string | null,
+  appFeePercent?: number | null,
+  appFeeUsd?: number | null,
+  fillCostPercent?: number | null,
+  fillCostUsd?: number | null,
+  gasUsd?: number | null,
+  maxSlippage?: number | null,
+  minReceived?: number | null,
+  swapImpact?: number | null,
+  swapImpactUsd?: number | null,
+  totalImpact?: number | null,
+  totalImpactUsd?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## status
+
+`bridge.status`
+
+Get transaction status
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.bridge.status({ address: '0x56687bf447db6ffa42ffe2204a05edaa20f55839' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string` | Yes | The bridge address to query for transaction status, taken from the `/deposit` or `/withdraw` response. EVM, Solana, Tron, and Bitcoin address formats are supported. EVM addresses are normalized before the request is forwarded upstream. |
+| `limit` | `number` | No | Maximum number of transactions per page. A page may contain fewer transactions than requested and still have a following page. |
+| `cursor` | `string` | No | Opaque continuation token returned as `nextCursor` by the previous response. Omit it to request the first page. URL-encode it, since cursors can contain characters such as `+`, `/`, and `=`. Invalid, tampered, or cross-address tokens return 400; restart the walk without a cursor when that happens. |
+| `paginate` | `true` | No | Compatibility parameter forwarded upstream for existing integrations. Pagination applies whether or not it is sent, so new integrations should omit it and use `cursor` and `limit` alone. When sent, the only supported value is `true`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactions` | `object[] \| null` | No | One page of transactions for the given address, newest first. This is a page, not the full history for the address. |
+| `nextCursor` | `string \| null \| null` | No | Opaque continuation token for the next page, or null when the pagination walk is complete. Pass it back verbatim as `cursor` on the next request; never parse, modify, construct, or reuse it with a different address. Stop on null rather than on an empty page or a page shorter than `limit`. |
+
+<AccordionGroup>
+<Accordion title="transactions full type">
+
+```text
+{
+  fromChainId?: string | null,
+  fromTokenAddress?: string | null,
+  fromAmountBaseUnit?: string | null,
+  toChainId?: string | null,
+  toTokenAddress?: string | null,
+  status?: string | null,
+  txHash?: string | null,
+  createdTimeMs?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## supportedAssets
+
+`bridge.supportedAssets`
+
+Get supported assets
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.bridge.supportedAssets({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `supportedAssets` | `object[] \| null` | No | List of supported assets with minimum amounts for deposits and withdrawals |
+
+<AccordionGroup>
+<Accordion title="supportedAssets full type">
+
+```text
+{
+  chainId?: string | null,
+  chainName?: string | null,
+  token?: {
+    name?: string | null,
+    symbol?: string | null,
+    address?: string | null,
+    decimals?: number | null
+  } | null,
+  minCheckoutUsd?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## withdraw
+
+`bridge.withdraw`
+
+Create withdrawal addresses
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polymarket.api.bridge.withdraw({
+	address: '0x56687bf447db6ffa42ffe2204a05edaa20f55839',
+	toChainId: 'example',
+	toTokenAddress: 'example',
+	recipientAddr: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x_builder_code` | `string` | No | Optional builder code (bytes32 hex) attributing this request to your integration so transfer issues can be traced to your app. Omitting it still succeeds but returns a `missing_builder_code` warning; a malformed code returns 400. Get your code at https://polymarket.com/settings?tab=builder |
+| `address` | `string` | Yes | Ethereum address (0x-prefixed, 40 hex chars) |
+| `toChainId` | `string` | Yes | Destination chain ID (e.g., "1" for Ethereum, "8453" for Base, "1151111081099710" for Solana) |
+| `toTokenAddress` | `string` | Yes | Destination token contract address |
+| `recipientAddr` | `string` | Yes | Destination wallet address where funds will be sent |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `object \| null` | No | Bridge addresses for different blockchain networks |
+| `note` | `string \| null` | No | Additional information about the bridge addresses |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  evm?: string | null,
+  svm?: string | null,
+  btc?: string | null,
+  tron?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

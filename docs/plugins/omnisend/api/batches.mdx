@@ -1,0 +1,274 @@
+---
+title: "Omnisend API: Batches"
+sidebarTitle: "Batches"
+description: "Omnisend API reference for Batches: 4 `omnisend.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Omnisend API reference](/plugins/omnisend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`batches.create`
+
+Queue up to 100 contact, product, category or event writes that Omnisend applies one by one, and read the batch back with batches.get until it is finished or stopped. An events batch can start automations that message customers, like events.send.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.omnisend.api.batches.create({
+	endpoint: 'products',
+	items: ['example'],
+	method: 'POST',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoint` | `products \| contacts \| events \| categories` | Yes | — |
+| `items` | `any[]` | Yes | — |
+| `method` | `POST \| PUT` | Yes | — |
+| `origin` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batchID` | `string \| null` | No | — |
+| `totalCount` | `number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`batches.get`
+
+Read a batch status and counts; pending and inProgress mean it still runs, finished and stopped mean it ended.
+
+**Risk:** `read`
+
+```ts
+await corsair.omnisend.api.batches.get({ batchID: '6650a1b2c3d4e5f6a7b8c9d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batchID` | `string` | Yes | Batch ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batchID` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `endedAt` | `string \| null` | No | — |
+| `endpoint` | `string \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `errorsCount` | `number \| null` | No | — |
+| `eventID` | `string \| null` | No | — |
+| `finishedCount` | `number \| null` | No | — |
+| `method` | `string \| null` | No | — |
+| `origin` | `string \| null` | No | — |
+| `responses` | `object[] \| null` | No | — |
+| `startedAt` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `totalCount` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  itemID?: string | null,
+  request?: any | null,
+  response?: any | null,
+  responseCode?: number | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="responses full type">
+
+```text
+{
+  itemID?: string | null,
+  request?: any | null,
+  response?: any | null,
+  responseCode?: number | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`batches.list`
+
+Page the batches for one endpoint; categories batches cannot be listed.
+
+**Risk:** `read`
+
+```ts
+await corsair.omnisend.api.batches.list({ endpoint: 'products' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Offset (minimum 0) |
+| `limit` | `number` | No | Limit (1-250) |
+| `status` | `pending \| inProgress \| finished \| stopped` | No | Status |
+| `dateFrom` | `string` | No | Date from (format: yyyy-mm-dd) |
+| `dateTo` | `string` | No | Date to (format: yyyy-mm-dd) |
+| `endpoint` | `products \| contacts \| events` | Yes | Endpoint |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batches` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="batches full type">
+
+```text
+{
+  batchID?: string | null,
+  createdAt?: string | null,
+  endedAt?: string | null,
+  endpoint?: string | null,
+  errors?: {
+    itemID?: string | null,
+    request?: any | null,
+    response?: any | null,
+    responseCode?: number | null,
+    status?: string | null
+  }[] | null,
+  errorsCount?: number | null,
+  eventID?: string | null,
+  finishedCount?: number | null,
+  method?: string | null,
+  origin?: string | null,
+  responses?: {
+    itemID?: string | null,
+    request?: any | null,
+    response?: any | null,
+    responseCode?: number | null,
+    status?: string | null
+  }[] | null,
+  startedAt?: string | null,
+  status?: string | null,
+  totalCount?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  limit?: number | null,
+  next?: string | null,
+  offset?: number | null,
+  previous?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listItems
+
+`batches.listItems`
+
+Read the per-item requests, responses and errors of a batch.
+
+**Risk:** `read`
+
+```ts
+await corsair.omnisend.api.batches.listItems({ batchID: '6650a1b2c3d4e5f6a7b8c9d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batchID` | `string` | Yes | Batch ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batchID` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `endedAt` | `string \| null` | No | — |
+| `endpoint` | `string \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `errorsCount` | `number \| null` | No | — |
+| `eventID` | `string \| null` | No | — |
+| `finishedCount` | `number \| null` | No | — |
+| `method` | `string \| null` | No | — |
+| `origin` | `string \| null` | No | — |
+| `responses` | `object[] \| null` | No | — |
+| `startedAt` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `totalCount` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  itemID?: string | null,
+  request?: any | null,
+  response?: any | null,
+  responseCode?: number | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="responses full type">
+
+```text
+{
+  itemID?: string | null,
+  request?: any | null,
+  response?: any | null,
+  responseCode?: number | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

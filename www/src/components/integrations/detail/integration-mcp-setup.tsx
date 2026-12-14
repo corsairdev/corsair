@@ -54,13 +54,13 @@ const CLIENTS: { name: string; body: ReactNode }[] = [
 					href={CURSOR_INSTALL_URL}
 					target="_blank"
 					rel="noopener noreferrer"
-					className="mt-1 mb-3 flex w-fit items-center rounded-md bg-[#1c1c1c] px-3 py-1.5 text-[13px] font-medium text-white no-underline transition-colors hover:bg-[#333]"
+					className="mt-1 mb-3 flex w-fit items-center rounded-md bg-foreground px-3 py-1.5 text-[13px] font-medium text-background no-underline transition-colors hover:bg-foreground/85"
 				>
 					Add to Cursor / Grok Build
 				</a>
 				Or add this to <code>~/.cursor/mcp.json</code>. It opens Corsair to sign
 				in the first time it connects.
-				<pre className="mt-2 overflow-x-auto rounded-sm border border-[#1c1c1c1a] bg-[#fafafa] px-3 py-2 font-[family-name:var(--landing-font-mono)] text-[12px] leading-relaxed text-[#1c1c1c]">
+				<pre className="mt-2 overflow-x-auto rounded-sm border border-border bg-muted/50 px-3 py-2 font-[family-name:var(--font-code)] text-[12px] leading-relaxed text-foreground">
 					<code>{CURSOR_CONFIG}</code>
 				</pre>
 			</>
@@ -91,12 +91,12 @@ function Step({
 }) {
 	return (
 		<li className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-3">
-			<span className="mt-0.5 flex size-7 items-center justify-center rounded-full border border-[#1c1c1c1a] bg-white font-[family-name:var(--landing-font-mono)] text-xs text-[#1c1c1c99]">
+			<span className="mt-0.5 flex size-7 items-center justify-center rounded-full border border-border bg-card font-[family-name:var(--font-code)] text-xs text-muted-foreground">
 				{number}
 			</span>
 			<div className="min-w-0">
-				<h3 className="text-base font-medium text-[#1c1c1c]">{title}</h3>
-				<div className="mt-1.5 text-[15px] leading-relaxed text-[#1c1c1c99]">
+				<h3 className="text-base font-medium text-foreground">{title}</h3>
+				<div className="mt-1.5 text-[15px] leading-relaxed text-muted-foreground">
 					{children}
 				</div>
 			</div>
@@ -118,7 +118,7 @@ export function IntegrationMcpSetup({
 	return (
 		<section id="connect" className="scroll-mt-24 pt-8 pb-4 md:pt-10 md:pb-5">
 			<div className="mx-auto max-w-[960px] px-4 sm:px-6 md:px-10">
-				<h2 className="font-[family-name:var(--landing-font-serif)] text-[clamp(1.5rem,3vw,2rem)] font-light tracking-[-0.03em] text-[#1c1c1c]">
+				<h2 className="font-[family-name:var(--font-sign)] text-[clamp(1.5rem,3vw,2rem)] tracking-[0.02em] text-foreground">
 					Connect {displayName} to Claude, ChatGPT or Cursor
 				</h2>
 
@@ -130,7 +130,7 @@ export function IntegrationMcpSetup({
 								href={hubMcpConnectUrl(id)}
 								target="_blank"
 								rel="noopener noreferrer"
-								className="font-medium text-[#4a38f5] no-underline hover:underline"
+								className="font-medium text-primary no-underline hover:underline"
 							>
 								Connect {displayName}
 							</a>
@@ -153,7 +153,7 @@ export function IntegrationMcpSetup({
 							and an API key.{' '}
 							<a
 								href={MCP_DOCS_URL}
-								className="font-medium text-[#4a38f5] no-underline hover:underline"
+								className="font-medium text-primary no-underline hover:underline"
 							>
 								Setup for every client
 							</a>

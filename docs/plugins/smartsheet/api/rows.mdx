@@ -1,0 +1,3330 @@
+---
+title: "Smartsheet API: Rows"
+sidebarTitle: "Rows"
+description: "Smartsheet API reference for Rows: 8 `smartsheet.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Smartsheet API reference](/plugins/smartsheet/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`rows.add`
+
+Add rows. Inserts one or more rows into the sheet specified in the URL. If you want to insert the rows in any position but the default, use location-specifiers (that is, `toTop`, `toBottom`, `parentId`, `siblingId`, `above`, `indent`, `outdent`).
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsheet.api.rows.add({
+	sheetId: 4583173393803140,
+	body: [{
+		toBottom: true,
+		cells: [{ columnId: 7960873114331012, value: 'In progress' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `number \| string` | Yes | ID of the sheet being accessed. |
+| `accessApiLevel` | `number` | No | Allows COMMENTER access for inputs and return values. For backwards-compatibility, VIEWER is the default. For example, to see whether a user has COMMENTER access for a sheet, use accessApiLevel=1. |
+| `allowPartialSuccess` | `boolean` | No | When specified with a value of true, enables partial success for this bulk operation. See [Bulk operations &gt; Partial success](/api/smartsheet/guides/advanced-topics/scalability-options) for more information. |
+| `overrideValidation` | `boolean` | No | You may use the query string parameter **overrideValidation** with a value of **true** to allow a cell value outside of the validation limits. You must specify **strict** with a value of **false** to bypass value type checking. |
+| `body` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  siblingId?: number,
+  parentId?: number,
+  toTop?: true,
+  toBottom?: true,
+  above?: true,
+  attachments?: {
+    id?: number,
+    parentId?: number,
+    attachmentType?: BOX_COM | DROPBOX | EGNYTE | EVERNOTE | FILE | GOOGLE_DRIVE | LINK | ONEDRIVE | TRELLO,
+    attachmentSubType?: DOCUMENT | DRAWING | FOLDER | PDF | PRESENTATION | SPREADSHEET,
+    mimeType?: string,
+    parentType?: COMMENT | PROOF | ROW | SHEET,
+    createdAt?: string | number,
+    createdBy?: {
+      email?: string
+    },
+    name?: string,
+    sizeInKb?: number,
+    url?: string,
+    urlExpiresInMillis?: number
+  }[],
+  cells?: {
+    columnId?: number,
+    columnType?: string,
+    conditionalFormat?: string,
+    displayValue?: string,
+    format?: string,
+    formula?: string,
+    hyperlink?: {
+      reportId?: number,
+      sheetId?: number,
+      sightId?: number,
+      url?: string
+    },
+    image?: {
+      altText?: string,
+      height?: number,
+      id?: string,
+      width?: number
+    },
+    linkInFromCell?: {
+      columnId?: number,
+      rowId?: number,
+      sheetId?: number,
+      sheetName?: string,
+      status?: BLOCKED | BROKEN | CIRCULAR | DISABLED | INACCESSIBLE | INVALID | NOT_SHARED | OK
+    },
+    linksOutToCells?: {
+      columnId?: number,
+      rowId?: number,
+      sheetId?: number,
+      sheetName?: string,
+      status?: BLOCKED | BROKEN | CIRCULAR | DISABLED | INACCESSIBLE | INVALID | NOT_SHARED | OK
+    }[],
+    objectValue?: string | number | boolean | {
+      objectType?: ABSTRACT_DATETIME,
+      value?: string
+    } | {
+      objectType?: CONTACT,
+      email?: string,
+      name?: string,
+      imageId?: string,
+      emailId?: string,
+      userId?: string,
+      lookUpName?: boolean
+    } | {
+      objectType?: DATE,
+      value?: string
+    } | {
+      objectType?: DATETIME,
+      value?: string
+    } | {
+      objectType?: DURATION,
+      days?: number
+    } | {
+      objectType?: MULTI_CONTACT,
+      values?: {
+        objectType?: CONTACT,
+        email?: string,
+        name?: string,
+        imageId?: string,
+        emailId?: string,
+        userId?: string,
+        lookUpName?: boolean
+      }[]
+    } | {
+      objectType?: MULTI_PICKLIST,
+      values?: string[]
+    } | {
+      objectType?: PREDECESSOR_LIST,
+      predecessors?: {
+        rowId?: number,
+        type?: FF | FS | SF | SS,
+        lag?: {
+          days?: number,
+          elapsed?: boolean,
+          hours?: number,
+          milliseconds?: number,
+          minutes?: number,
+          negative?: boolean,
+          objectType?: DURATION,
+          seconds?: number,
+          weeks?: number
+        }
+      }[]
+    },
+    overrideValidation?: boolean,
+    strict?: boolean,
+    value?: string | number | boolean
+  }[],
+  conditionalFormat?: string,
+  createdAt?: string | number,
+  discussions?: {
+    accessLevel?: ADMIN | COMMENTER | EDITOR | EDITOR_SHARE | OWNER | VIEWER,
+    id?: number,
+    comments?: {
+      attachments?: {
+        id?: number,
+        parentId?: number,
+        attachmentType?: BOX_COM | DROPBOX | EGNYTE | EVERNOTE | FILE | GOOGLE_DRIVE | LINK | ONEDRIVE | TRELLO,
+        attachmentSubType?: DOCUMENT | DRAWING | FOLDER | PDF | PRESENTATION | SPREADSHEET,
+        mimeType?: string,
+        parentType?: COMMENT | PROOF | ROW | SHEET,
+        createdAt?: string | number,
+        createdBy?: {
+          email?: string
+        },
+        name?: string,
+        sizeInKb?: number,
+        url?: string,
+        urlExpiresInMillis?: number
+      }[],
+      createdAt?: string | number,
+      createdBy?: {
+        email?: string
+      },
+      discussionId?: number,
+      id?: number,
+      modifiedAt?: string | number,
+      text?: string
+    }[],
+    commentAttachments?: {
+      id?: number,
+      parentId?: number,
+      attachmentType?: BOX_COM | DROPBOX | EGNYTE | EVERNOTE | FILE | GOOGLE_DRIVE | LINK | ONEDRIVE | TRELLO,
+      attachmentSubType?: DOCUMENT | DRAWING | FOLDER | PDF | PRESENTATION | SPREADSHEET,
+      mimeType?: string,
+      parentType?: COMMENT | PROOF | ROW | SHEET,
+      createdAt?: string | number,
+      createdBy?: {
+        email?: string
+      },
+      name?: string,
+      sizeInKb?: number,
+      url?: string,
+      urlExpiresInMillis?: number
+    }[],
+    commentCount?: number,
+    createdBy?: {
+      email?: string
+    },
+    lastCommentedAt?: string | number,
+    lastCommentedUser?: {
+      email?: string
+    },
+    parentId?: number,
+    parentType?: ROW | SHEET,
+    readOnly?: boolean
+  }[],
+  proof?: {
+    id?: number,
+    originalId?: number,
+    name?: string,
+    type?: DOCUMENT | IMAGE | MIXED | NONE | VIDEO,
+    documentType?: string,
+    proofRequestUrl?: string,
+    version?: number,
+    lastUpdatedAt?: string | number,
+    lastUpdatedBy?: {
+      email?: string
+    },
+    isCompleted?: boolean,
+    attachments?: {
+      id?: number,
+      parentId?: number,
+      attachmentType?: BOX_COM | DROPBOX | EGNYTE | EVERNOTE | FILE | GOOGLE_DRIVE | LINK | ONEDRIVE | TRELLO,
+      attachmentSubType?: DOCUMENT | DRAWING | FOLDER | PDF | PRESENTATION | SPREADSHEET,
+      mimeType?: string,
+      parentType?: COMMENT | PROOF | ROW | SHEET,
+      createdAt?: string | number,
+      createdBy?: {
+        email?: string
+      },
+      name?: string,
+      sizeInKb?: number,
+      url?: string,
+      urlExpiresInMillis?: number
+    }[],
+    discussions?: {
+      accessLevel?: ADMIN | COMMENTER | EDITOR | EDITOR_SHARE | OWNER | VIEWER,
+      id?: number,
+      comments?: {
+        attachments?: {
+          id?: number,
+          parentId?: number,
+          attachmentType?: BOX_COM | DROPBOX | EGNYTE | EVERNOTE | FILE | GOOGLE_DRIVE | LINK | ONEDRIVE | TRELLO,
+          attachmentSubType?: DOCUMENT | DRAWING | FOLDER | PDF | PRESENTATION | SPREADSHEET,
+          mimeType?: string,
+          parentType?: COMMENT | PROOF | ROW | SHEET,
+          createdAt?: string | number,
+          createdBy?: {
+            email?: string
+          },
+          name?: string,
+          sizeInKb?: number,
+          url?: string,
+          urlExpiresInMillis?: number
+        }[],
+        createdAt?: string | number,
+        createdBy?: {
+          email?: string
+        },
+        discussionId?: number,
+        id?: number,
+        modifiedAt?: string | number,
+        text?: string
+      }[],
+      commentAttachments?: {
+        id?: number,
+        parentId?: number,
+        attachmentType?: BOX_COM | DROPBOX | EGNYTE | EVERNOTE | FILE | GOOGLE_DRIVE | LINK | ONEDRIVE | TRELLO,
+        attachmentSubType?: DOCUMENT | DRAWING | FOLDER | PDF | PRESENTATION | SPREADSHEET,
+        mimeType?: string,
+        parentType?: COMMENT | PROOF | ROW | SHEET,
+        createdAt?: string | number,
+        createdBy?: {
+          email?: string
+        },
+        name?: string,
+        sizeInKb?: number,
+        url?: string,
+        urlExpiresInMillis?: number
+      }[],
+      commentCount?: number,
+      createdBy?: {
+        email?: string
+      },
+      lastCommentedAt?: string | number,
+      lastCommentedUser?: {
+        email?: string
+      },
+      parentId?: number,
+      parentType?: ROW | SHEET,
+      readOnly?: boolean
+    }[]
+  },
+  format?: string,
+  inCriticalPath?: boolean,
+  locked?: boolean,
+  lockedForUser?: boolean,
+  modifiedAt?: string | number
+} | {
+  siblingId?: number,
+  parentId?: number,
+  toTop?: true,
+  toBottom?: true,
+  above?: true,
+  attachments?: {
+    id?: number,
+    parentId?: number,
+    attachmentType?: BOX_COM | DROPBOX | EGNYTE | EVERNOTE | FILE | GOOGLE_DRIVE | LINK | ONEDRIVE | TRELLO,
+    attachmentSubType?: DOCUMENT | DRAWING | FOLDER | PDF | PRESENTATION | SPREADSHEET,
+    mimeType?: string,
+    parentType?: COMMENT | PROOF | ROW | SHEET,
+    createdAt?: string | number,
+    createdBy?: {
+      email?: string
+    },
+    name?: string,
+    sizeInKb?: number,
+    url?: string,
+    urlExpiresInMillis?: number
+  }[],
+  cells?: {
+    columnId?: number,
+    columnType?: string,
+    conditionalFormat?: string,
+    displayValue?: string,
+    format?: string,
+    formula?: string,
+    hyperlink?: {
+      reportId?: number,
+      sheetId?: number,
+      sightId?: number,
+      url?: string
+    },
+    image?: {
+      altText?: string,
+      height?: number,
+      id?: string,
+      width?: number
+    },
+    linkInFromCell?: {
+      columnId?: number,
+      rowId?: number,
+      sheetId?: number,
+      sheetName?: string,
+      status?: BLOCKED | BROKEN | CIRCULAR | DISABLED | INACCESSIBLE | INVALID | NOT_SHARED | OK
+    },
+    linksOutToCells?: {
+      columnId?: number,
+      rowId?: number,
+      sheetId?: number,
+      sheetName?: string,
+      status?: BLOCKED | BROKEN | CIRCULAR | DISABLED | INACCESSIBLE | INVALID | NOT_SHARED | OK
+    }[],
+    objectValue?: string | number | boolean | {
+      objectType?: ABSTRACT_DATETIME,
+      value?: string
+    } | {
+      objectType?: CONTACT,
+      email?: string,
+      name?: string,
+      imageId?: string,
+      emailId?: string,
+      userId?: string,
+      lookUpName?: boolean
+    } | {
+      objectType?: DATE,
+      value?: string
+    } | {
+      objectType?: DATETIME,
+      value?: string
+    } | {
+      objectType?: DURATION,
+      days?: number
+    } | {
+      objectType?: MULTI_CONTACT,
+      values?: {
+        objectType?: CONTACT,
+        email?: string,
+        name?: string,
+        imageId?: string,
+        emailId?: string,
+        userId?: string,
+        lookUpName?: boolean
+      }[]
+    } | {
+      objectType?: MULTI_PICKLIST,
+      values?: string[]
+    } | {
+      objectType?: PREDECESSOR_LIST,
+      predecessors?: {
+        rowId?: number,
+        type?: FF | FS | SF | SS,
+        lag?: {
+          days?: number,
+          elapsed?: boolean,
+          hours?: number,
+          milliseconds?: number,
+          minutes?: number,
+          negative?: boolean,
+          objectType?: DURATION,
+          seconds?: number,
+          weeks?: number
+        }
+      }[]
+    },
+    overrideValidation?: boolean,
+    strict?: boolean,
+    value?: string | number | boolean
+  }[],
+  conditionalFormat?: string,
+  createdAt?: string | number,
+  discussions?: {
+    accessLevel?: ADMIN | COMMENTER | EDITOR | EDITOR_SHARE | OWNER | VIEWER,
+    id?: number,
+    comments?: {
+      attachments?: {
+        id?: number,
+        parentId?: number,
+        attachmentType?: BOX_COM | DROPBOX | EGNYTE | EVERNOTE | FILE | GOOGLE_DRIVE | LINK | ONEDRIVE | TRELLO,
+        attachmentSubType?: DOCUMENT | DRAWING | FOLDER | PDF | PRESENTATION | SPREADSHEET,
+        mimeType?: string,
+        parentType?: COMMENT | PROOF | ROW | SHEET,
+        createdAt?: string | number,
+        createdBy?: {
+          email?: string
+        },
+        name?: string,
+        sizeInKb?: number,
+        url?: string,
+        urlExpiresInMillis?: number
+      }[],
+      createdAt?: string | number,
+      createdBy?: {
+        email?: string
+      },
+      discussionId?: number,
+      id?: number,
+      modifiedAt?: string | number,
+      text?: string
+    }[],
+    commentAttachments?: {
+      id?: number,
+      parentId?: number,
+      attachmentType?: BOX_COM | DROPBOX | EGNYTE | EVERNOTE | FILE | GOOGLE_DRIVE | LINK | ONEDRIVE | TRELLO,
+      attachmentSubType?: DOCUMENT | DRAWING | FOLDER | PDF | PRESENTATION | SPREADSHEET,
+      mimeType?: string,
+      parentType?: COMMENT | PROOF | ROW | SHEET,
+      createdAt?: string | number,
+      createdBy?: {
+        email?: string
+      },
+      name?: string,
+      sizeInKb?: number,
+      url?: string,
+      urlExpiresInMillis?: number
+    }[],
+    commentCount?: number,
+    createdBy?: {
+      email?: string
+    },
+    lastCommentedAt?: string | number,
+    lastCommentedUser?: {
+      email?: string
+    },
+    parentId?: number,
+    parentType?: ROW | SHEET,
+    readOnly?: boolean
+  }[],
+  proof?: {
+    id?: number,
+    originalId?: number,
+    name?: string,
+    type?: DOCUMENT | IMAGE | MIXED | NONE | VIDEO,
+    documentType?: string,
+    proofRequestUrl?: string,
+    version?: number,
+    lastUpdatedAt?: string | number,
+    lastUpdatedBy?: {
+      email?: string
+    },
+    isCompleted?: boolean,
+    attachments?: {
+      id?: number,
+      parentId?: number,
+      attachmentType?: BOX_COM | DROPBOX | EGNYTE | EVERNOTE | FILE | GOOGLE_DRIVE | LINK | ONEDRIVE | TRELLO,
+      attachmentSubType?: DOCUMENT | DRAWING | FOLDER | PDF | PRESENTATION | SPREADSHEET,
+      mimeType?: string,
+      parentType?: COMMENT | PROOF | ROW | SHEET,
+      createdAt?: string | number,
+      createdBy?: {
+        email?: string
+      },
+      name?: string,
+      sizeInKb?: number,
+      url?: string,
+      urlExpiresInMillis?: number
+    }[],
+    discussions?: {
+      accessLevel?: ADMIN | COMMENTER | EDITOR | EDITOR_SHARE | OWNER | VIEWER,
+      id?: number,
+      comments?: {
+        attachments?: {
+          id?: number,
+          parentId?: number,
+          attachmentType?: BOX_COM | DROPBOX | EGNYTE | EVERNOTE | FILE | GOOGLE_DRIVE | LINK | ONEDRIVE | TRELLO,
+          attachmentSubType?: DOCUMENT | DRAWING | FOLDER | PDF | PRESENTATION | SPREADSHEET,
+          mimeType?: string,
+          parentType?: COMMENT | PROOF | ROW | SHEET,
+          createdAt?: string | number,
+          createdBy?: {
+            email?: string
+          },
+          name?: string,
+          sizeInKb?: number,
+          url?: string,
+          urlExpiresInMillis?: number
+        }[],
+        createdAt?: string | number,
+        createdBy?: {
+          email?: string
+        },
+        discussionId?: number,
+        id?: number,
+        modifiedAt?: string | number,
+        text?: string
+      }[],
+      commentAttachments?: {
+        id?: number,
+        parentId?: number,
+        attachmentType?: BOX_COM | DROPBOX | EGNYTE | EVERNOTE | FILE | GOOGLE_DRIVE | LINK | ONEDRIVE | TRELLO,
+        attachmentSubType?: DOCUMENT | DRAWING | FOLDER | PDF | PRESENTATION | SPREADSHEET,
+        mimeType?: string,
+        parentType?: COMMENT | PROOF | ROW | SHEET,
+        createdAt?: string | number,
+        createdBy?: {
+          email?: string
+        },
+        name?: string,
+        sizeInKb?: number,
+        url?: string,
+        urlExpiresInMillis?: number
+      }[],
+      commentCount?: number,
+      createdBy?: {
+        email?: string
+      },
+      lastCommentedAt?: string | number,
+      lastCommentedUser?: {
+        email?: string
+      },
+      parentId?: number,
+      parentType?: ROW | SHEET,
+      readOnly?: boolean
+    }[]
+  },
+  format?: string,
+  inCriticalPath?: boolean,
+  locked?: boolean,
+  lockedForUser?: boolean,
+  modifiedAt?: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+| `result` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: number | null,
+  sheetId?: number | null,
+  rowNumber?: number | null,
+  expanded?: boolean | null,
+  createdAt?: string | number | null,
+  modifiedAt?: string | number | null,
+  cells?: {
+    columnId?: number | null,
+    columnType?: string | null,
+    value?: string | number | boolean | null,
+    displayValue?: string | null
+  }[] | null,
+  version?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## copy
+
+`rows.copy`
+
+Copy rows to another sheet. Copies rows from the sheet specified in the URL to (the bottom of) another sheet.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsheet.api.rows.copy({ sheetId: 4583173393803140 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `number \| string` | Yes | ID of the sheet being accessed. |
+| `include` | `all \| attachments \| children \| discussions` | No | A comma-separated list of row elements to copy in addition to the cell data: * **all** - specify a value of **all** to include everything (attachments, children, and discussions). * **attachments** * **children** - if specified, any child rows of the rows specified in the request are also copied to the destination sheet, and parent-child relationships amongst rows are preserved within the destination sheet; if not specified, only the rows specified in the request are copied. * **discussions** |
+| `ignoreRowsNotFound` | `boolean` | No | **true** or **false**: default is **false**. If set to **true**, specifying row Ids that do not exist within the source sheet does not cause an error response. If omitted or set to **false**, specifying row Ids that do not exist within the source sheet causes an error response (and no rows are copied). |
+| `rowIds` | `number[]` | No | The Ids of the rows to move or copy from the source sheet. |
+| `to` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="to full type">
+
+```text
+{
+  sheetId?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destinationSheetId` | `number \| null` | No | The ID of the destination sheet. |
+| `rowMappings` | `object[] \| null` | No | Array of rowMapping objects. |
+
+<AccordionGroup>
+<Accordion title="rowMappings full type">
+
+```text
+{
+  from?: number | null,
+  to?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMany
+
+`rows.deleteMany`
+
+Delete rows. Deletes one or more rows from the sheet specified in the URL.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smartsheet.api.rows.deleteMany({ sheetId: 4583173393803140, ids: '207098194749316,2361756178769796' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `number \| string` | Yes | ID of the sheet being accessed. |
+| `ids` | `string` | Yes | A comma-separated list of row Ids. |
+| `ignoreRowsNotFound` | `boolean` | No | **true** or **false**. If set to **false** and any of the specified row Ids are not found, no rows are deleted, and the "not found" [error](/api/smartsheet/openapi/schemas/error) is returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+| `result` | `number[] \| null` | No | — |
+
+
+
+---
+
+## get
+
+`rows.get`
+
+Get row. Gets the sheet row specified by the sheet and row IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.rows.get({ sheetId: 4583173393803140, rowId: 2361756178769796 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `number \| string` | Yes | ID of the sheet being accessed. |
+| `rowId` | `number \| string` | Yes | ID of the sheet row being accessed. |
+| `accessApiLevel` | `number` | No | Allows COMMENTER access for inputs and return values. For backwards-compatibility, VIEWER is the default. For example, to see whether a user has COMMENTER access for a sheet, use accessApiLevel=1. |
+| `include` | `attachments \| columns \| columnType \| discussions \| filters \| format \| objectValue \| proofs \| rowPermalink \| writerInfo` | No | A comma-separated list of elements to include in the response as part of the row. Include Flag \| Description \| -------------\|-------\| **attachments** \| Includes row `attachments` array.&lt;br/&gt;To include discussion attachments, both `attachments` and `discussions` must be present in the include list. **columns** \| Includes the row `columns` as an array. **columnType** \| Includes `columnType` attribute in the row's [cells](/api/smartsheet/openapi/cells/cell) indicating the type of the column the cell resides in. **discussions** \| Includes row `discussions` array.&lt;br/&gt;To include discussion attachments, both `attachments` and `discussions` must be present in the include list. **filters** \| Includes `filteredOut` attribute indicating if the row should be displayed or hidden according to the sheet's filters. **format** \| Includes `format` attribute on the row, its cells, or summary fields. See [Cell formatting](/api/smartsheet/guides/advanced-topics/cell-formatting). **objectValue** \| Includes `objectValue` attribute on cells containing values. For more information see [Cell Reference](/api/smartsheet/openapi/cells). **proofs** \| Includes row `proof` object containing proof information associated with the row. For more information see [Proof](/api/smartsheet/openapi/proofs/proof). **rowPermalink** \| Includes `permalink` attribute that represents a direct link to the [row](/api/smartsheet/openapi/rows/row) in the Smartsheet application. **writerInfo** \| Includes `createdBy` and `modifiedBy` attributes on the row or summary fields, indicating the row or summary field's creator, and last modifier. |
+| `exclude` | `filteredOutRows \| linkInFromCellDetails \| linksOutToCellsDetails \| nonexistentCells` | No | A comma-separated list of element types to exclude from the response: * **filteredOutRows** - excludes filtered-out rows from response payload if a sheet filter is applied; includes total number of filtered rows * **linkInFromCellDetails** - excludes the following attributes from the **cell.linkInFromCell** object: `columnId`, `rowId`, `status` * **linksOutToCellsDetails** - excludes the following attributes from the **cell.linksOutToCells** array elements: `columnId`, `rowId`, `status` * **nonexistentCells** - excludes empty cells |
+| `level` | `number` | No | Specifies whether object data types, such as multi-contact data are returned in a backwards-compatible, text format in text/number columns. - Set `level=0` (default) to use text/number columns for multi-contact data and multi-picklist data. - Set `level=1` to use multiple-entry contact list columns for multi-contact data; multi-picklist data is returned in text/number columns. - Set `level=2` to use multiple-entry contact list columns for multi-contact data and use multiple-entry picklist columns for multi-picklist data. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `number \| null` | No | Sheet identifier. |
+| `accessLevel` | `string \| null` | No | Sheet access level. |
+| `version` | `number \| null` | No | Sheet version number; it increments every time a sheet is modified. |
+| `id` | `number \| null` | No | Row ID. |
+| `siblingId` | `number \| null` | No | Identifies the row immediately above this row, if one exists. If you use this property as the only location specifier in a write operation, this row is placed immediately below the `siblingId` row. If you include this property and an `above` property in a write operation, this row is placed immediately above the `siblingId` row. **Note:** In add/update row operations, `siblingId` can't be used with `parentId`. |
+| `parentId` | `number \| null` | No | Identifies a row that is the hierarchical parent of this row, if one exists. If you use this property as the only location specifier in a write operation, this row becomes the child row immediately below the `parentId` row. If you include this property and a `toBottom` property in a write operation, this row becomes the last child below the `parentId` row. **Note:** In add/update row operations, `siblingId` can't be used with `parentId`. |
+| `toTop` | `boolean \| null` | No | Places the row at the top of the sheet. This property can't be used with a `siblingId` property. |
+| `toBottom` | `boolean \| null` | No | Use this property with a `parentId` property to make this row the last child below the `parentId` row. |
+| `above` | `boolean \| null` | No | Use this property with a `siblingId` to place this row immediately above the `siblingId` row. |
+| `attachments` | `object[] \| null` | No | Attachments on row. Only returned if the include query string parameter contains `attachments`. |
+| `cells` | `object[] \| null` | No | Cells belonging to the row. |
+| `columns` | `object[] \| null` | No | Columns of row. Only returned if the include query string parameter contains `columns`. |
+| `conditionalFormat` | `string \| null` | No | Describes this row's conditional format. Only returned if the include query string parameter contains `format` and this row has a conditional format applied. |
+| `createdAt` | `string \| number \| null` | No | — |
+| `createdBy` | `object \| null` | No | User object containing name and email of the creator of this row. |
+| `discussions` | `object[] \| null` | No | Discussions on the row. Only returned if the include query string parameter contains `discussions`. |
+| `proof` | `object \| null` | No | Object containing zero or more media items, including images, videos, and documents, for review, editing, or approval. |
+| `filteredOut` | `boolean \| null` | No | Indicates if the row is filtered out by a column filter. Only returned if the include query string parameter contains `filters`. |
+| `format` | `string \| null` | No | Format descriptor. Only returned if the include query string parameter contains `format` and this row has a non-default format applied. Refer to [Cell formatting](/api/smartsheet/guides/advanced-topics/cell-formatting), for format descriptor details. |
+| `inCriticalPath` | `boolean \| null` | No | Only returned, with a value of true, if the sheet is a project sheet with dependencies enabled and this row is in the critical path. |
+| `locked` | `boolean \| null` | No | Indicates whether the row is locked. |
+| `lockedForUser` | `boolean \| null` | No | Indicates whether the row is locked for the requesting user. |
+| `modifiedAt` | `string \| number \| null` | No | — |
+| `modifiedBy` | `object \| null` | No | User object containing name and email of the last person to modify this row. |
+| `permaLink` | `string \| null` | No | URL that represents a direct link to the row in Smartsheet. Only returned if the include query string parameter contains `rowPermalink`. |
+| `rowNumber` | `number \| null` | No | Row number within the sheet. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  parentId?: number | null,
+  attachmentType?: string | null,
+  attachmentSubType?: string | null,
+  mimeType?: string | null,
+  parentType?: string | null,
+  createdAt?: string | number | null,
+  createdBy?: {
+    email?: string | null,
+    name?: string | null
+  } | null,
+  name?: string | null,
+  sizeInKb?: number | null,
+  url?: string | null,
+  urlExpiresInMillis?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cells full type">
+
+```text
+{
+  columnId?: number | null,
+  columnType?: string | null,
+  conditionalFormat?: string | null,
+  displayValue?: string | null,
+  format?: string | null,
+  formula?: string | null,
+  hyperlink?: {
+    reportId?: number | null,
+    sheetId?: number | null,
+    sightId?: number | null,
+    url?: string | null
+  } | null,
+  image?: {
+    altText?: string | null,
+    height?: number | null,
+    id?: string | null,
+    width?: number | null
+  } | null,
+  linkInFromCell?: {
+    columnId?: number | null,
+    rowId?: number | null,
+    sheetId?: number | null,
+    sheetName?: string | null,
+    status?: string | null
+  } | null,
+  linksOutToCells?: {
+    columnId?: number | null,
+    rowId?: number | null,
+    sheetId?: number | null,
+    sheetName?: string | null,
+    status?: string | null
+  }[] | null,
+  objectValue?: string | number | boolean | {
+    objectType?: string | null,
+    value?: string | null
+  } | {
+    objectType?: string | null,
+    email?: string | null,
+    name?: string | null,
+    imageId?: string | null,
+    emailId?: string | null,
+    userId?: string | null,
+    lookUpName?: boolean | null
+  } | {
+    objectType?: string | null,
+    value?: string | null
+  } | {
+    objectType?: string | null,
+    value?: string | null
+  } | {
+    objectType?: string | null,
+    days?: number | null
+  } | {
+    objectType?: string | null,
+    values?: {
+      objectType?: string | null,
+      email?: string | null,
+      name?: string | null,
+      imageId?: string | null,
+      emailId?: string | null,
+      userId?: string | null,
+      lookUpName?: boolean | null
+    }[] | null
+  } | {
+    objectType?: string | null,
+    values?: string[] | null
+  } | {
+    objectType?: string | null,
+    predecessors?: {
+      rowId?: number | null,
+      type?: string | null,
+      inCriticalPath?: boolean | null,
+      invalid?: boolean | null,
+      lag?: {
+        days?: number | null,
+        elapsed?: boolean | null,
+        hours?: number | null,
+        milliseconds?: number | null,
+        minutes?: number | null,
+        negative?: boolean | null,
+        objectType?: string | null,
+        seconds?: number | null,
+        weeks?: number | null
+      } | null,
+      rowNumber?: number | null
+    }[] | null
+  } | null,
+  overrideValidation?: boolean | null,
+  strict?: boolean | null,
+  value?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="columns full type">
+
+```text
+(
+  {
+  }& (
+    {
+      description?: string | null,
+      format?: string | null,
+      hidden?: boolean | null,
+      id?: number | null,
+      index?: number | null,
+      locked?: boolean | null,
+      lockedForUser?: boolean | null,
+      title?: string | null,
+      width?: number | null,
+      formula?: string | null,
+      primary?: boolean | null,
+      tags?: string[] | null,
+      type?: string | null,
+      validation?: boolean | null,
+      version?: number | null
+    } | {
+      description?: string | null,
+      format?: string | null,
+      hidden?: boolean | null,
+      id?: number | null,
+      index?: number | null,
+      locked?: boolean | null,
+      lockedForUser?: boolean | null,
+      title?: string | null,
+      width?: number | null,
+      autoNumberFormat?: {
+        fill?: string | null,
+        prefix?: string | null,
+        startingNumber?: number | null,
+        suffix?: string | null
+      } | null,
+      systemColumnType?: string | null,
+      type?: string | null,
+      validation?: boolean | null,
+      version?: number | null
+    } | {
+      description?: string | null,
+      format?: string | null,
+      hidden?: boolean | null,
+      id?: number | null,
+      index?: number | null,
+      locked?: boolean | null,
+      lockedForUser?: boolean | null,
+      title?: string | null,
+      width?: number | null,
+      formula?: string | null,
+      symbol?: string | null,
+      tags?: string[] | null,
+      type?: string | null,
+      validation?: boolean | null,
+      version?: number | null
+    } | {
+      description?: string | null,
+      format?: string | null,
+      hidden?: boolean | null,
+      id?: number | null,
+      index?: number | null,
+      locked?: boolean | null,
+      lockedForUser?: boolean | null,
+      title?: string | null,
+      width?: number | null,
+      contactOptions?: {
+        email?: string | null,
+        name?: string | null
+      }[] | null,
+      formula?: string | null,
+      type?: string | null,
+      validation?: boolean | null,
+      version?: number | null
+    } | {
+      description?: string | null,
+      format?: string | null,
+      hidden?: boolean | null,
+      id?: number | null,
+      index?: number | null,
+      locked?: boolean | null,
+      lockedForUser?: boolean | null,
+      title?: string | null,
+      width?: number | null,
+      systemColumnType?: string | null,
+      type?: string | null,
+      validation?: boolean | null,
+      version?: number | null
+    } | {
+      description?: string | null,
+      format?: string | null,
+      hidden?: boolean | null,
+      id?: number | null,
+      index?: number | null,
+      locked?: boolean | null,
+      lockedForUser?: boolean | null,
+      title?: string | null,
+      width?: number | null,
+      systemColumnType?: string | null,
+      type?: string | null,
+      validation?: boolean | null,
+      version?: number | null
+    } | {
+      description?: string | null,
+      format?: string | null,
+      hidden?: boolean | null,
+      id?: number | null,
+      index?: number | null,
+      locked?: boolean | null,
+      lockedForUser?: boolean | null,
+      title?: string | null,
+      width?: number | null,
+      formula?: string | null,
+      type?: string | null,
+      validation?: boolean | null,
+      version?: number | null
+    } | {
+      description?: string | null,
+      format?: string | null,
+      hidden?: boolean | null,
+      id?: number | null,
+      index?: number | null,
+      locked?: boolean | null,
+      lockedForUser?: boolean | null,
+      title?: string | null,
+      width?: number | null,
+      formula?: string | null,
+      tags?: string[] | null,
+      type?: string | null,
+      validation?: boolean | null,
+      version?: number | null
+    } | {
+      description?: string | null,
+      format?: string | null,
+      hidden?: boolean | null,
+      id?: number | null,
+      index?: number | null,
+      locked?: boolean | null,
+      lockedForUser?: boolean | null,
+      title?: string | null,
+      width?: number | null,
+      formula?: string | null,
+      options?: string[] | null,
+      type?: string | null,
+      validation?: boolean | null,
+      version?: number | null
+    } | {
+      description?: string | null,
+      format?: string | null,
+      hidden?: boolean | null,
+      id?: number | null,
+      index?: number | null,
+      locked?: boolean | null,
+      lockedForUser?: boolean | null,
+      title?: string | null,
+      width?: number | null,
+      tags?: string[] | null,
+      type?: string | null,
+      validation?: boolean | null,
+      version?: number | null
+    } | {
+      description?: string | null,
+      format?: string | null,
+      hidden?: boolean | null,
+      id?: number | null,
+      index?: number | null,
+      locked?: boolean | null,
+      lockedForUser?: boolean | null,
+      title?: string | null,
+      width?: number | null,
+      systemColumnType?: string | null,
+      type?: string | null,
+      validation?: boolean | null,
+      version?: number | null
+    } | {
+      description?: string | null,
+      format?: string | null,
+      hidden?: boolean | null,
+      id?: number | null,
+      index?: number | null,
+      locked?: boolean | null,
+      lockedForUser?: boolean | null,
+      title?: string | null,
+      width?: number | null,
+      systemColumnType?: string | null,
+      type?: string | null,
+      validation?: boolean | null,
+      version?: number | null
+    } | {
+      description?: string | null,
+      format?: string | null,
+      hidden?: boolean | null,
+      id?: number | null,
+      index?: number | null,
+      locked?: boolean | null,
+      lockedForUser?: boolean | null,
+      title?: string | null,
+      width?: number | null,
+      contactOptions?: {
+        email?: string | null,
+        name?: string | null
+      }[] | null,
+      type?: string | null,
+      validation?: boolean | null,
+      version?: number | null
+    } | {
+      description?: string | null,
+      format?: string | null,
+      hidden?: boolean | null,
+      id?: number | null,
+      index?: number | null,
+      locked?: boolean | null,
+      lockedForUser?: boolean | null,
+      title?: string | null,
+      width?: number | null,
+      formula?: string | null,
+      options?: string[] | null,
+      type?: string | null,
+      validation?: boolean | null,
+      version?: number | null
+    } | {
+      description?: string | null,
+      format?: string | null,
+      hidden?: boolean | null,
+      id?: number | null,
+      index?: number | null,
+      locked?: boolean | null,
+      lockedForUser?: boolean | null,
+      title?: string | null,
+      width?: number | null,
+      tags?: string[] | null,
+      type?: string | null,
+      validation?: boolean | null,
+      version?: number | null
+    } | {
+      description?: string | null,
+      format?: string | null,
+      hidden?: boolean | null,
+      id?: number | null,
+      index?: number | null,
+      locked?: boolean | null,
+      lockedForUser?: boolean | null,
+      title?: string | null,
+      width?: number | null,
+      tags?: string[] | null,
+      type?: string | null,
+      validation?: boolean | null,
+      version?: number | null
+    } | {
+      description?: string | null,
+      format?: string | null,
+      hidden?: boolean | null,
+      id?: number | null,
+      index?: number | null,
+      locked?: boolean | null,
+      lockedForUser?: boolean | null,
+      title?: string | null,
+      width?: number | null,
+      options?: string[] | null,
+      tags?: string[] | null,
+      type?: string | null,
+      validation?: boolean | null,
+      version?: number | null
+    } | {
+      description?: string | null,
+      format?: string | null,
+      hidden?: boolean | null,
+      id?: number | null,
+      index?: number | null,
+      locked?: boolean | null,
+      lockedForUser?: boolean | null,
+      title?: string | null,
+      width?: number | null,
+      primary?: boolean | null,
+      tags?: string[] | null,
+      type?: string | null,
+      validation?: boolean | null,
+      version?: number | null
+    } | {
+      description?: string | null,
+      format?: string | null,
+      hidden?: boolean | null,
+      id?: number | null,
+      index?: number | null,
+      locked?: boolean | null,
+      lockedForUser?: boolean | null,
+      title?: string | null,
+      width?: number | null,
+      tags?: string[] | null,
+      type?: string | null,
+      validation?: boolean | null,
+      version?: number | null
+    } | {
+      description?: string | null,
+      format?: string | null,
+      hidden?: boolean | null,
+      id?: number | null,
+      index?: number | null,
+      locked?: boolean | null,
+      lockedForUser?: boolean | null,
+      title?: string | null,
+      width?: number | null,
+      formula?: string | null,
+      options?: string[] | null,
+      symbol?: string | null,
+      type?: string | null,
+      validation?: boolean | null,
+      version?: number | null
+    }
+  )
+)[] | null
+```
+</Accordion>
+
+<Accordion title="createdBy full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="discussions full type">
+
+```text
+{
+  accessLevel?: string | null,
+  id?: number | null,
+  comments?: {
+    attachments?: {
+      id?: number | null,
+      parentId?: number | null,
+      attachmentType?: string | null,
+      attachmentSubType?: string | null,
+      mimeType?: string | null,
+      parentType?: string | null,
+      createdAt?: string | number | null,
+      createdBy?: {
+        email?: string | null,
+        name?: string | null
+      } | null,
+      name?: string | null,
+      sizeInKb?: number | null,
+      url?: string | null,
+      urlExpiresInMillis?: number | null
+    }[] | null,
+    createdAt?: string | number | null,
+    createdBy?: {
+      email?: string | null,
+      name?: string | null
+    } | null,
+    discussionId?: number | null,
+    id?: number | null,
+    modifiedAt?: string | number | null,
+    text?: string | null
+  }[] | null,
+  commentAttachments?: {
+    id?: number | null,
+    parentId?: number | null,
+    attachmentType?: string | null,
+    attachmentSubType?: string | null,
+    mimeType?: string | null,
+    parentType?: string | null,
+    createdAt?: string | number | null,
+    createdBy?: {
+      email?: string | null,
+      name?: string | null
+    } | null,
+    name?: string | null,
+    sizeInKb?: number | null,
+    url?: string | null,
+    urlExpiresInMillis?: number | null
+  }[] | null,
+  commentCount?: number | null,
+  createdBy?: {
+    email?: string | null,
+    name?: string | null
+  } | null,
+  lastCommentedAt?: string | number | null,
+  lastCommentedUser?: {
+    email?: string | null,
+    name?: string | null
+  } | null,
+  parentId?: number | null,
+  parentType?: string | null,
+  readOnly?: boolean | null,
+  title?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="proof full type">
+
+```text
+{
+  id?: number | null,
+  originalId?: number | null,
+  name?: string | null,
+  type?: string | null,
+  documentType?: string | null,
+  proofRequestUrl?: string | null,
+  version?: number | null,
+  lastUpdatedAt?: string | number | null,
+  lastUpdatedBy?: {
+    email?: string | null,
+    name?: string | null
+  } | null,
+  isCompleted?: boolean | null,
+  attachments?: {
+    id?: number | null,
+    parentId?: number | null,
+    attachmentType?: string | null,
+    attachmentSubType?: string | null,
+    mimeType?: string | null,
+    parentType?: string | null,
+    createdAt?: string | number | null,
+    createdBy?: {
+      email?: string | null,
+      name?: string | null
+    } | null,
+    name?: string | null,
+    sizeInKb?: number | null,
+    url?: string | null,
+    urlExpiresInMillis?: number | null
+  }[] | null,
+  discussions?: {
+    accessLevel?: string | null,
+    id?: number | null,
+    comments?: {
+      attachments?: {
+        id?: number | null,
+        parentId?: number | null,
+        attachmentType?: string | null,
+        attachmentSubType?: string | null,
+        mimeType?: string | null,
+        parentType?: string | null,
+        createdAt?: string | number | null,
+        createdBy?: {
+          email?: string | null,
+          name?: string | null
+        } | null,
+        name?: string | null,
+        sizeInKb?: number | null,
+        url?: string | null,
+        urlExpiresInMillis?: number | null
+      }[] | null,
+      createdAt?: string | number | null,
+      createdBy?: {
+        email?: string | null,
+        name?: string | null
+      } | null,
+      discussionId?: number | null,
+      id?: number | null,
+      modifiedAt?: string | number | null,
+      text?: string | null
+    }[] | null,
+    commentAttachments?: {
+      id?: number | null,
+      parentId?: number | null,
+      attachmentType?: string | null,
+      attachmentSubType?: string | null,
+      mimeType?: string | null,
+      parentType?: string | null,
+      createdAt?: string | number | null,
+      createdBy?: {
+        email?: string | null,
+        name?: string | null
+      } | null,
+      name?: string | null,
+      sizeInKb?: number | null,
+      url?: string | null,
+      urlExpiresInMillis?: number | null
+    }[] | null,
+    commentCount?: number | null,
+    createdBy?: {
+      email?: string | null,
+      name?: string | null
+    } | null,
+    lastCommentedAt?: string | number | null,
+    lastCommentedUser?: {
+      email?: string | null,
+      name?: string | null
+    } | null,
+    parentId?: number | null,
+    parentType?: string | null,
+    readOnly?: boolean | null,
+    title?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="modifiedBy full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`rows.move`
+
+Move rows to another sheet. Moves rows from the sheet specified in the URL to (the bottom of) another sheet.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsheet.api.rows.move({ sheetId: 4583173393803140 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `number \| string` | Yes | ID of the sheet being accessed. |
+| `include` | `attachments \| discussions` | No | A comma-separate list of row elements to move in addition to the cell data. |
+| `ignoreRowsNotFound` | `boolean` | No | **true** or **false**: default is **false**. If set to **true**, specifying row Ids that do not exist within the source sheet does not cause an error response. If omitted or set to **false**, specifying row Ids that do not exist within the source sheet causes an error response (and no rows are moved). |
+| `rowIds` | `number[]` | No | The Ids of the rows to move or copy from the source sheet. |
+| `to` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="to full type">
+
+```text
+{
+  sheetId?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destinationSheetId` | `number \| null` | No | The ID of the destination sheet. |
+| `rowMappings` | `object[] \| null` | No | Array of rowMapping objects. |
+
+<AccordionGroup>
+<Accordion title="rowMappings full type">
+
+```text
+{
+  from?: number | null,
+  to?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendEmail
+
+`rows.sendEmail`
+
+Send rows via email. Sends one or more rows via email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartsheet.api.rows.sendEmail({ sheetId: 4583173393803140 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `number \| string` | Yes | ID of the sheet being accessed. |
+| `ccMe` | `boolean` | No | Indicates whether to send a copy of the email to the sender. |
+| `message` | `string` | No | The message of the email. |
+| `sendTo` | `object[]` | No | Array of recipients. |
+| `subject` | `string` | No | The subject of the email. |
+| `columnIds` | `number[]` | No | The ID of the columns to be included. |
+| `includeAttachments` | `boolean` | No | Indicates whether to include attachments in the email. |
+| `includeDiscussions` | `boolean` | No | Indicates whether to include discussions in the email. |
+| `layout` | `boolean` | No | One of the following values: **HORIZONTAL** or **VERTICAL**. Optional, defaults to **HORIZONTAL** when multiple rows are being sent and to **VERTICAL** when a single row is being sent. **HORIZONTAL** formats the rows being sent as a grid, whereas **VERTICAL** formats the rows being sent as separate cards. |
+| `rowIds` | `number[]` | No | The Ids of rows to be included. |
+
+<AccordionGroup>
+<Accordion title="sendTo full type">
+
+```text
+(
+  {
+    email?: string
+  } | {
+    groupId?: number
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+
+
+
+---
+
+## sort
+
+`rows.sort`
+
+Sort rows in sheet. Sorts the rows of a sheet, either in ascending or descending order.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsheet.api.rows.sort({ sheetId: 4583173393803140 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `number \| string` | Yes | ID of the sheet being accessed. |
+| `include&exclude` | `string` | No | (Optional) Any of the relevant parameters or query parameters listed for [Get Sheet](/api/smartsheet/openapi/sheets/getsheet). |
+| `sortCriteria` | `object[]` | No | Specifies sort order. Array is in priority order. |
+
+<AccordionGroup>
+<Accordion title="sortCriteria full type">
+
+```text
+{
+  columnId?: number,
+  direction?: ASCENDING | DESCENDING
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Sheet ID. |
+| `fromId` | `number \| null` | No | The ID of the template from which to create the sheet. This attribute can be specified in a request, but is never present in a response. |
+| `ownerId` | `number \| null` | No | User ID of the sheet owner. |
+| `accessLevel` | `string \| null` | No | — |
+| `attachments` | `object[] \| null` | No | Array of Attachment objects. Only returned if the [include](/api/smartsheet/openapi/sheets/getsheet) query string parameter contains **attachments**. |
+| `cellImageUploadEnabled` | `boolean \| null` | No | The sheet is enabled for cell images to be uploaded. |
+| `columns` | `object[] \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `crossSheetReferences` | `object[] \| null` | No | Array of CrossSheetReference objects. Only returned if the [include](/api/smartsheet/openapi/sheets/getsheet) query string parameter contains **crossSheetReferences**. |
+| `dataClassification` | `string \| null` | No | The name of the data classification label currently applied to the sheet, as published in Admin Center for the sheet's plan. Only returned if data classification is enabled for the sheet's plan. |
+| `dependenciesEnabled` | `boolean \| null` | No | Indicates whether dependencies are enabled. |
+| `discussions` | `object[] \| null` | No | Array of Discussion objects Only returned if the [include](/api/smartsheet/openapi/sheets/getsheet) query string parameter contains **discussions**. |
+| `effectiveAttachmentOptions` | `string[] \| null` | No | Array of enum strings (see [Attachment.attachmentType](/api/smartsheet/openapi/attachments) indicating the allowable attachment options for the current user and sheet. |
+| `favorite` | `boolean \| null` | No | **Deprecated** Returned only if the user has marked this sheet as a favorite in their Home tab (value = **true**). |
+| `ganttEnabled` | `boolean \| null` | No | Indicates whether "Gantt View" is enabled. |
+| `hasSummaryFields` | `boolean \| null` | No | Indicates whether a sheet summary is present. |
+| `isMultiPicklistEnabled` | `boolean \| null` | No | Indicates whether multi-select is enabled. |
+| `modifiedAt` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | Sheet name. |
+| `owner` | `string \| null` | No | Email address of the sheet owner. |
+| `permalink` | `string \| null` | No | URL that represents a direct link to the sheet in Smartsheet. |
+| `projectSettings` | `object \| null` | No | Represents the project settings dependencies for a specific sheet. Project settings may be updated on sheets that the user has editor access. |
+| `readOnly` | `boolean \| null` | No | Returned only if the sheet belongs to an expired trial (value = **true**). |
+| `resourceManagementEnabled` | `boolean \| null` | No | Indicates that resource management is enabled. |
+| `resourceManagementType` | `string \| null` | No | Resource Management type. Indicates the type of RM that is enabled. |
+| `rows` | `object[] \| null` | No | — |
+| `showParentRowsForFilters` | `boolean \| null` | No | Returned only if there are column filters on the sheet. Value = **true** if "show parent rows" is enabled for the filters. |
+| `source` | `object \| null` | No | — |
+| `summary` | `object \| null` | No | Represents the entire summary, or a list of defined fields and values, for a specific sheet. |
+| `totalRowCount` | `number \| null` | No | The total number of rows in the sheet. |
+| `userPermissions` | `object \| null` | No | Describes the current user's editing permissions for a specific sheet. |
+| `userSettings` | `object \| null` | No | Represents individual user settings for a specific sheet. User settings may be updated even on sheets where the current user only has read access (for example, viewer permissions or a read-only sheet). |
+| `version` | `number \| null` | No | A number that is incremented every time a sheet is modified. |
+| `workspace` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  parentId?: number | null,
+  attachmentType?: string | null,
+  attachmentSubType?: string | null,
+  mimeType?: string | null,
+  parentType?: string | null,
+  createdAt?: string | number | null,
+  createdBy?: {
+    email?: string | null,
+    name?: string | null
+  } | null,
+  name?: string | null,
+  sizeInKb?: number | null,
+  url?: string | null,
+  urlExpiresInMillis?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="columns full type">
+
+```text
+(
+  {
+  }& (
+    {
+      description?: string | null,
+      format?: string | null,
+      hidden?: boolean | null,
+      id?: number | null,
+      index?: number | null,
+      locked?: boolean | null,
+      lockedForUser?: boolean | null,
+      title?: string | null,
+      width?: number | null,
+      formula?: string | null,
+      primary?: boolean | null,
+      tags?: string[] | null,
+      type?: string | null,
+      validation?: boolean | null,
+      version?: number | null
+    } | {
+      description?: string | null,
+      format?: string | null,
+      hidden?: boolean | null,
+      id?: number | null,
+      index?: number | null,
+      locked?: boolean | null,
+      lockedForUser?: boolean | null,
+      title?: string | null,
+      width?: number | null,
+      autoNumberFormat?: {
+        fill?: string | null,
+        prefix?: string | null,
+        startingNumber?: number | null,
+        suffix?: string | null
+      } | null,
+      systemColumnType?: string | null,
+      type?: string | null,
+      validation?: boolean | null,
+      version?: number | null
+    } | {
+      description?: string | null,
+      format?: string | null,
+      hidden?: boolean | null,
+      id?: number | null,
+      index?: number | null,
+      locked?: boolean | null,
+      lockedForUser?: boolean | null,
+      title?: string | null,
+      width?: number | null,
+      formula?: string | null,
+      symbol?: string | null,
+      tags?: string[] | null,
+      type?: string | null,
+      validation?: boolean | null,
+      version?: number | null
+    } | {
+      description?: string | null,
+      format?: string | null,
+      hidden?: boolean | null,
+      id?: number | null,
+      index?: number | null,
+      locked?: boolean | null,
+      lockedForUser?: boolean | null,
+      title?: string | null,
+      width?: number | null,
+      contactOptions?: {
+        email?: string | null,
+        name?: string | null
+      }[] | null,
+      formula?: string | null,
+      type?: string | null,
+      validation?: boolean | null,
+      version?: number | null
+    } | {
+      description?: string | null,
+      format?: string | null,
+      hidden?: boolean | null,
+      id?: number | null,
+      index?: number | null,
+      locked?: boolean | null,
+      lockedForUser?: boolean | null,
+      title?: string | null,
+      width?: number | null,
+      systemColumnType?: string | null,
+      type?: string | null,
+      validation?: boolean | null,
+      version?: number | null
+    } | {
+      description?: string | null,
+      format?: string | null,
+      hidden?: boolean | null,
+      id?: number | null,
+      index?: number | null,
+      locked?: boolean | null,
+      lockedForUser?: boolean | null,
+      title?: string | null,
+      width?: number | null,
+      systemColumnType?: string | null,
+      type?: string | null,
+      validation?: boolean | null,
+      version?: number | null
+    } | {
+      description?: string | null,
+      format?: string | null,
+      hidden?: boolean | null,
+      id?: number | null,
+      index?: number | null,
+      locked?: boolean | null,
+      lockedForUser?: boolean | null,
+      title?: string | null,
+      width?: number | null,
+      formula?: string | null,
+      type?: string | null,
+      validation?: boolean | null,
+      version?: number | null
+    } | {
+      description?: string | null,
+      format?: string | null,
+      hidden?: boolean | null,
+      id?: number | null,
+      index?: number | null,
+      locked?: boolean | null,
+      lockedForUser?: boolean | null,
+      title?: string | null,
+      width?: number | null,
+      formula?: string | null,
+      tags?: string[] | null,
+      type?: string | null,
+      validation?: boolean | null,
+      version?: number | null
+    } | {
+      description?: string | null,
+      format?: string | null,
+      hidden?: boolean | null,
+      id?: number | null,
+      index?: number | null,
+      locked?: boolean | null,
+      lockedForUser?: boolean | null,
+      title?: string | null,
+      width?: number | null,
+      formula?: string | null,
+      options?: string[] | null,
+      type?: string | null,
+      validation?: boolean | null,
+      version?: number | null
+    } | {
+      description?: string | null,
+      format?: string | null,
+      hidden?: boolean | null,
+      id?: number | null,
+      index?: number | null,
+      locked?: boolean | null,
+      lockedForUser?: boolean | null,
+      title?: string | null,
+      width?: number | null,
+      tags?: string[] | null,
+      type?: string | null,
+      validation?: boolean | null,
+      version?: number | null
+    } | {
+      description?: string | null,
+      format?: string | null,
+      hidden?: boolean | null,
+      id?: number | null,
+      index?: number | null,
+      locked?: boolean | null,
+      lockedForUser?: boolean | null,
+      title?: string | null,
+      width?: number | null,
+      systemColumnType?: string | null,
+      type?: string | null,
+      validation?: boolean | null,
+      version?: number | null
+    } | {
+      description?: string | null,
+      format?: string | null,
+      hidden?: boolean | null,
+      id?: number | null,
+      index?: number | null,
+      locked?: boolean | null,
+      lockedForUser?: boolean | null,
+      title?: string | null,
+      width?: number | null,
+      systemColumnType?: string | null,
+      type?: string | null,
+      validation?: boolean | null,
+      version?: number | null
+    } | {
+      description?: string | null,
+      format?: string | null,
+      hidden?: boolean | null,
+      id?: number | null,
+      index?: number | null,
+      locked?: boolean | null,
+      lockedForUser?: boolean | null,
+      title?: string | null,
+      width?: number | null,
+      contactOptions?: {
+        email?: string | null,
+        name?: string | null
+      }[] | null,
+      type?: string | null,
+      validation?: boolean | null,
+      version?: number | null
+    } | {
+      description?: string | null,
+      format?: string | null,
+      hidden?: boolean | null,
+      id?: number | null,
+      index?: number | null,
+      locked?: boolean | null,
+      lockedForUser?: boolean | null,
+      title?: string | null,
+      width?: number | null,
+      formula?: string | null,
+      options?: string[] | null,
+      type?: string | null,
+      validation?: boolean | null,
+      version?: number | null
+    } | {
+      description?: string | null,
+      format?: string | null,
+      hidden?: boolean | null,
+      id?: number | null,
+      index?: number | null,
+      locked?: boolean | null,
+      lockedForUser?: boolean | null,
+      title?: string | null,
+      width?: number | null,
+      tags?: string[] | null,
+      type?: string | null,
+      validation?: boolean | null,
+      version?: number | null
+    } | {
+      description?: string | null,
+      format?: string | null,
+      hidden?: boolean | null,
+      id?: number | null,
+      index?: number | null,
+      locked?: boolean | null,
+      lockedForUser?: boolean | null,
+      title?: string | null,
+      width?: number | null,
+      tags?: string[] | null,
+      type?: string | null,
+      validation?: boolean | null,
+      version?: number | null
+    } | {
+      description?: string | null,
+      format?: string | null,
+      hidden?: boolean | null,
+      id?: number | null,
+      index?: number | null,
+      locked?: boolean | null,
+      lockedForUser?: boolean | null,
+      title?: string | null,
+      width?: number | null,
+      options?: string[] | null,
+      tags?: string[] | null,
+      type?: string | null,
+      validation?: boolean | null,
+      version?: number | null
+    } | {
+      description?: string | null,
+      format?: string | null,
+      hidden?: boolean | null,
+      id?: number | null,
+      index?: number | null,
+      locked?: boolean | null,
+      lockedForUser?: boolean | null,
+      title?: string | null,
+      width?: number | null,
+      primary?: boolean | null,
+      tags?: string[] | null,
+      type?: string | null,
+      validation?: boolean | null,
+      version?: number | null
+    } | {
+      description?: string | null,
+      format?: string | null,
+      hidden?: boolean | null,
+      id?: number | null,
+      index?: number | null,
+      locked?: boolean | null,
+      lockedForUser?: boolean | null,
+      title?: string | null,
+      width?: number | null,
+      tags?: string[] | null,
+      type?: string | null,
+      validation?: boolean | null,
+      version?: number | null
+    } | {
+      description?: string | null,
+      format?: string | null,
+      hidden?: boolean | null,
+      id?: number | null,
+      index?: number | null,
+      locked?: boolean | null,
+      lockedForUser?: boolean | null,
+      title?: string | null,
+      width?: number | null,
+      formula?: string | null,
+      options?: string[] | null,
+      symbol?: string | null,
+      type?: string | null,
+      validation?: boolean | null,
+      version?: number | null
+    }
+  )
+)[] | null
+```
+</Accordion>
+
+<Accordion title="crossSheetReferences full type">
+
+```text
+{
+  endColumnId?: number | null,
+  endRowId?: number | null,
+  id?: number | null,
+  name?: string | null,
+  startColumnId?: number | null,
+  startRowId?: number | null,
+  status?: string | null,
+  sourceSheetId?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="discussions full type">
+
+```text
+{
+  accessLevel?: string | null,
+  id?: number | null,
+  comments?: {
+    attachments?: {
+      id?: number | null,
+      parentId?: number | null,
+      attachmentType?: string | null,
+      attachmentSubType?: string | null,
+      mimeType?: string | null,
+      parentType?: string | null,
+      createdAt?: string | number | null,
+      createdBy?: {
+        email?: string | null,
+        name?: string | null
+      } | null,
+      name?: string | null,
+      sizeInKb?: number | null,
+      url?: string | null,
+      urlExpiresInMillis?: number | null
+    }[] | null,
+    createdAt?: string | number | null,
+    createdBy?: {
+      email?: string | null,
+      name?: string | null
+    } | null,
+    discussionId?: number | null,
+    id?: number | null,
+    modifiedAt?: string | number | null,
+    text?: string | null
+  }[] | null,
+  commentAttachments?: {
+    id?: number | null,
+    parentId?: number | null,
+    attachmentType?: string | null,
+    attachmentSubType?: string | null,
+    mimeType?: string | null,
+    parentType?: string | null,
+    createdAt?: string | number | null,
+    createdBy?: {
+      email?: string | null,
+      name?: string | null
+    } | null,
+    name?: string | null,
+    sizeInKb?: number | null,
+    url?: string | null,
+    urlExpiresInMillis?: number | null
+  }[] | null,
+  commentCount?: number | null,
+  createdBy?: {
+    email?: string | null,
+    name?: string | null
+  } | null,
+  lastCommentedAt?: string | number | null,
+  lastCommentedUser?: {
+    email?: string | null,
+    name?: string | null
+  } | null,
+  parentId?: number | null,
+  parentType?: string | null,
+  readOnly?: boolean | null,
+  title?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="projectSettings full type">
+
+```text
+{
+  lengthOfDay?: number | null,
+  nonWorkingDays?: string[] | null,
+  workingDays?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  id?: number | null,
+  siblingId?: number | null,
+  parentId?: number | null,
+  toTop?: boolean | null,
+  toBottom?: boolean | null,
+  above?: boolean | null,
+  attachments?: {
+    id?: number | null,
+    parentId?: number | null,
+    attachmentType?: string | null,
+    attachmentSubType?: string | null,
+    mimeType?: string | null,
+    parentType?: string | null,
+    createdAt?: string | number | null,
+    createdBy?: {
+      email?: string | null,
+      name?: string | null
+    } | null,
+    name?: string | null,
+    sizeInKb?: number | null,
+    url?: string | null,
+    urlExpiresInMillis?: number | null
+  }[] | null,
+  cells?: {
+    columnId?: number | null,
+    columnType?: string | null,
+    conditionalFormat?: string | null,
+    displayValue?: string | null,
+    format?: string | null,
+    formula?: string | null,
+    hyperlink?: {
+      reportId?: number | null,
+      sheetId?: number | null,
+      sightId?: number | null,
+      url?: string | null
+    } | null,
+    image?: {
+      altText?: string | null,
+      height?: number | null,
+      id?: string | null,
+      width?: number | null
+    } | null,
+    linkInFromCell?: {
+      columnId?: number | null,
+      rowId?: number | null,
+      sheetId?: number | null,
+      sheetName?: string | null,
+      status?: string | null
+    } | null,
+    linksOutToCells?: {
+      columnId?: number | null,
+      rowId?: number | null,
+      sheetId?: number | null,
+      sheetName?: string | null,
+      status?: string | null
+    }[] | null,
+    objectValue?: string | number | boolean | {
+      objectType?: string | null,
+      value?: string | null
+    } | {
+      objectType?: string | null,
+      email?: string | null,
+      name?: string | null,
+      imageId?: string | null,
+      emailId?: string | null,
+      userId?: string | null,
+      lookUpName?: boolean | null
+    } | {
+      objectType?: string | null,
+      value?: string | null
+    } | {
+      objectType?: string | null,
+      value?: string | null
+    } | {
+      objectType?: string | null,
+      days?: number | null
+    } | {
+      objectType?: string | null,
+      values?: {
+        objectType?: string | null,
+        email?: string | null,
+        name?: string | null,
+        imageId?: string | null,
+        emailId?: string | null,
+        userId?: string | null,
+        lookUpName?: boolean | null
+      }[] | null
+    } | {
+      objectType?: string | null,
+      values?: string[] | null
+    } | {
+      objectType?: string | null,
+      predecessors?: {
+        rowId?: number | null,
+        type?: string | null,
+        inCriticalPath?: boolean | null,
+        invalid?: boolean | null,
+        lag?: {
+          days?: number | null,
+          elapsed?: boolean | null,
+          hours?: number | null,
+          milliseconds?: number | null,
+          minutes?: number | null,
+          negative?: boolean | null,
+          objectType?: string | null,
+          seconds?: number | null,
+          weeks?: number | null
+        } | null,
+        rowNumber?: number | null
+      }[] | null
+    } | null,
+    overrideValidation?: boolean | null,
+    strict?: boolean | null,
+    value?: string | number | boolean | null
+  }[] | null,
+  columns?: (
+    {
+    }& (
+      {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        formula?: string | null,
+        primary?: boolean | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        autoNumberFormat?: {
+          fill?: string | null,
+          prefix?: string | null,
+          startingNumber?: number | null,
+          suffix?: string | null
+        } | null,
+        systemColumnType?: string | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        formula?: string | null,
+        symbol?: string | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        contactOptions?: {
+          email?: string | null,
+          name?: string | null
+        }[] | null,
+        formula?: string | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        systemColumnType?: string | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        systemColumnType?: string | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        formula?: string | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        formula?: string | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        formula?: string | null,
+        options?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        systemColumnType?: string | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        systemColumnType?: string | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        contactOptions?: {
+          email?: string | null,
+          name?: string | null
+        }[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        formula?: string | null,
+        options?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        options?: string[] | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        primary?: boolean | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        tags?: string[] | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      } | {
+        description?: string | null,
+        format?: string | null,
+        hidden?: boolean | null,
+        id?: number | null,
+        index?: number | null,
+        locked?: boolean | null,
+        lockedForUser?: boolean | null,
+        title?: string | null,
+        width?: number | null,
+        formula?: string | null,
+        options?: string[] | null,
+        symbol?: string | null,
+        type?: string | null,
+        validation?: boolean | null,
+        version?: number | null
+      }
+    )
+  )[] | null,
+  conditionalFormat?: string | null,
+  createdAt?: string | number | null,
+  createdBy?: {
+    email?: string | null,
+    name?: string | null
+  } | null,
+  discussions?: {
+    accessLevel?: string | null,
+    id?: number | null,
+    comments?: {
+      attachments?: {
+        id?: number | null,
+        parentId?: number | null,
+        attachmentType?: string | null,
+        attachmentSubType?: string | null,
+        mimeType?: string | null,
+        parentType?: string | null,
+        createdAt?: string | number | null,
+        createdBy?: {
+          email?: string | null,
+          name?: string | null
+        } | null,
+        name?: string | null,
+        sizeInKb?: number | null,
+        url?: string | null,
+        urlExpiresInMillis?: number | null
+      }[] | null,
+      createdAt?: string | number | null,
+      createdBy?: {
+        email?: string | null,
+        name?: string | null
+      } | null,
+      discussionId?: number | null,
+      id?: number | null,
+      modifiedAt?: string | number | null,
+      text?: string | null
+    }[] | null,
+    commentAttachments?: {
+      id?: number | null,
+      parentId?: number | null,
+      attachmentType?: string | null,
+      attachmentSubType?: string | null,
+      mimeType?: string | null,
+      parentType?: string | null,
+      createdAt?: string | number | null,
+      createdBy?: {
+        email?: string | null,
+        name?: string | null
+      } | null,
+      name?: string | null,
+      sizeInKb?: number | null,
+      url?: string | null,
+      urlExpiresInMillis?: number | null
+    }[] | null,
+    commentCount?: number | null,
+    createdBy?: {
+      email?: string | null,
+      name?: string | null
+    } | null,
+    lastCommentedAt?: string | number | null,
+    lastCommentedUser?: {
+      email?: string | null,
+      name?: string | null
+    } | null,
+    parentId?: number | null,
+    parentType?: string | null,
+    readOnly?: boolean | null,
+    title?: string | null
+  }[] | null,
+  proof?: {
+    id?: number | null,
+    originalId?: number | null,
+    name?: string | null,
+    type?: string | null,
+    documentType?: string | null,
+    proofRequestUrl?: string | null,
+    version?: number | null,
+    lastUpdatedAt?: string | number | null,
+    lastUpdatedBy?: {
+      email?: string | null,
+      name?: string | null
+    } | null,
+    isCompleted?: boolean | null,
+    attachments?: {
+      id?: number | null,
+      parentId?: number | null,
+      attachmentType?: string | null,
+      attachmentSubType?: string | null,
+      mimeType?: string | null,
+      parentType?: string | null,
+      createdAt?: string | number | null,
+      createdBy?: {
+        email?: string | null,
+        name?: string | null
+      } | null,
+      name?: string | null,
+      sizeInKb?: number | null,
+      url?: string | null,
+      urlExpiresInMillis?: number | null
+    }[] | null,
+    discussions?: {
+      accessLevel?: string | null,
+      id?: number | null,
+      comments?: {
+        attachments?: {
+          id?: number | null,
+          parentId?: number | null,
+          attachmentType?: string | null,
+          attachmentSubType?: string | null,
+          mimeType?: string | null,
+          parentType?: string | null,
+          createdAt?: string | number | null,
+          createdBy?: {
+            email?: string | null,
+            name?: string | null
+          } | null,
+          name?: string | null,
+          sizeInKb?: number | null,
+          url?: string | null,
+          urlExpiresInMillis?: number | null
+        }[] | null,
+        createdAt?: string | number | null,
+        createdBy?: {
+          email?: string | null,
+          name?: string | null
+        } | null,
+        discussionId?: number | null,
+        id?: number | null,
+        modifiedAt?: string | number | null,
+        text?: string | null
+      }[] | null,
+      commentAttachments?: {
+        id?: number | null,
+        parentId?: number | null,
+        attachmentType?: string | null,
+        attachmentSubType?: string | null,
+        mimeType?: string | null,
+        parentType?: string | null,
+        createdAt?: string | number | null,
+        createdBy?: {
+          email?: string | null,
+          name?: string | null
+        } | null,
+        name?: string | null,
+        sizeInKb?: number | null,
+        url?: string | null,
+        urlExpiresInMillis?: number | null
+      }[] | null,
+      commentCount?: number | null,
+      createdBy?: {
+        email?: string | null,
+        name?: string | null
+      } | null,
+      lastCommentedAt?: string | number | null,
+      lastCommentedUser?: {
+        email?: string | null,
+        name?: string | null
+      } | null,
+      parentId?: number | null,
+      parentType?: string | null,
+      readOnly?: boolean | null,
+      title?: string | null
+    }[] | null
+  } | null,
+  filteredOut?: boolean | null,
+  format?: string | null,
+  inCriticalPath?: boolean | null,
+  locked?: boolean | null,
+  lockedForUser?: boolean | null,
+  modifiedAt?: string | number | null,
+  modifiedBy?: {
+    email?: string | null,
+    name?: string | null
+  } | null,
+  permaLink?: string | null,
+  rowNumber?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  fields?: {
+    id?: number | null,
+    contactOptions?: {
+      email?: string | null,
+      name?: string | null
+    }[] | null,
+    createdAt?: string | number | null,
+    createdBy?: {
+      email?: string | null,
+      name?: string | null
+    } | null,
+    displayValue?: string | null,
+    format?: string | null,
+    formula?: string | null,
+    hyperlink?: {
+      reportId?: number | null,
+      sheetId?: number | null,
+      sightId?: number | null,
+      url?: string | null
+    } | null,
+    image?: {
+      altText?: string | null,
+      height?: number | null,
+      id?: string | null,
+      width?: number | null
+    } | null,
+    index?: number | null,
+    locked?: boolean | null,
+    lockedForUser?: boolean | null,
+    modifiedAt?: string | number | null,
+    modifiedBy?: {
+      email?: string | null,
+      name?: string | null
+    } | null,
+    objectValue?: string | number | boolean | {
+      objectType?: string | null,
+      email?: string | null,
+      name?: string | null,
+      imageId?: string | null,
+      emailId?: string | null,
+      userId?: string | null,
+      lookUpName?: boolean | null
+    } | {
+      objectType?: string | null,
+      value?: string | null
+    } | null,
+    options?: string[] | null,
+    symbol?: string | null,
+    title?: string | null,
+    type?: string | null,
+    validation?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="userPermissions full type">
+
+```text
+{
+  summaryPermissions?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="userSettings full type">
+
+```text
+{
+  criticalPathEnabled?: boolean | null,
+  displaySummaryTasks?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="workspace full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  accessLevel?: string | null,
+  permalink?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`rows.update`
+
+Update rows. Updates cell values in the specified rows, expands/collapses the specified rows, or modifies the position of specified rows (including indenting/outdenting). For detailed information about changing row positions, see location-specifier attributes.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsheet.api.rows.update({
+	sheetId: 4583173393803140,
+	body: [{
+		id: 2361756178769796,
+		cells: [{ columnId: 7960873114331012, value: 'In progress' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `number \| string` | Yes | ID of the sheet being accessed. |
+| `accessApiLevel` | `number` | No | Allows COMMENTER access for inputs and return values. For backwards-compatibility, VIEWER is the default. For example, to see whether a user has COMMENTER access for a sheet, use accessApiLevel=1. |
+| `allowPartialSuccess` | `boolean` | No | When specified with a value of true, enables partial success for this bulk operation. See [Bulk operations &gt; Partial success](/api/smartsheet/guides/advanced-topics/scalability-options) for more information. |
+| `overrideFormat` | `boolean` | No | Clears all existing formatting from the specified rows and their cells. |
+| `overrideValidation` | `boolean` | No | You may use the query string parameter **overrideValidation** with a value of **true** to allow a cell value outside of the validation limits. You must specify **strict** with a value of **false** to bypass value type checking. |
+| `body` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  indent?: 1,
+  outdent?: 1,
+  siblingId?: number,
+  parentId?: number,
+  toTop?: true,
+  toBottom?: true,
+  above?: true,
+  attachments?: {
+    id?: number,
+    parentId?: number,
+    attachmentType?: BOX_COM | DROPBOX | EGNYTE | EVERNOTE | FILE | GOOGLE_DRIVE | LINK | ONEDRIVE | TRELLO,
+    attachmentSubType?: DOCUMENT | DRAWING | FOLDER | PDF | PRESENTATION | SPREADSHEET,
+    mimeType?: string,
+    parentType?: COMMENT | PROOF | ROW | SHEET,
+    createdAt?: string | number,
+    createdBy?: {
+      email?: string
+    },
+    name?: string,
+    sizeInKb?: number,
+    url?: string,
+    urlExpiresInMillis?: number
+  }[],
+  cells?: {
+    columnId?: number,
+    columnType?: string,
+    conditionalFormat?: string,
+    displayValue?: string,
+    format?: string,
+    formula?: string,
+    hyperlink?: {
+      reportId?: number,
+      sheetId?: number,
+      sightId?: number,
+      url?: string
+    },
+    image?: {
+      altText?: string,
+      height?: number,
+      id?: string,
+      width?: number
+    },
+    linkInFromCell?: {
+      columnId?: number,
+      rowId?: number,
+      sheetId?: number,
+      sheetName?: string,
+      status?: BLOCKED | BROKEN | CIRCULAR | DISABLED | INACCESSIBLE | INVALID | NOT_SHARED | OK
+    },
+    linksOutToCells?: {
+      columnId?: number,
+      rowId?: number,
+      sheetId?: number,
+      sheetName?: string,
+      status?: BLOCKED | BROKEN | CIRCULAR | DISABLED | INACCESSIBLE | INVALID | NOT_SHARED | OK
+    }[],
+    objectValue?: string | number | boolean | {
+      objectType?: ABSTRACT_DATETIME,
+      value?: string
+    } | {
+      objectType?: CONTACT,
+      email?: string,
+      name?: string,
+      imageId?: string,
+      emailId?: string,
+      userId?: string,
+      lookUpName?: boolean
+    } | {
+      objectType?: DATE,
+      value?: string
+    } | {
+      objectType?: DATETIME,
+      value?: string
+    } | {
+      objectType?: DURATION,
+      days?: number
+    } | {
+      objectType?: MULTI_CONTACT,
+      values?: {
+        objectType?: CONTACT,
+        email?: string,
+        name?: string,
+        imageId?: string,
+        emailId?: string,
+        userId?: string,
+        lookUpName?: boolean
+      }[]
+    } | {
+      objectType?: MULTI_PICKLIST,
+      values?: string[]
+    } | {
+      objectType?: PREDECESSOR_LIST,
+      predecessors?: {
+        rowId?: number,
+        type?: FF | FS | SF | SS,
+        lag?: {
+          days?: number,
+          elapsed?: boolean,
+          hours?: number,
+          milliseconds?: number,
+          minutes?: number,
+          negative?: boolean,
+          objectType?: DURATION,
+          seconds?: number,
+          weeks?: number
+        }
+      }[]
+    },
+    overrideValidation?: boolean,
+    strict?: boolean,
+    value?: string | number | boolean
+  }[],
+  conditionalFormat?: string,
+  createdAt?: string | number,
+  discussions?: {
+    accessLevel?: ADMIN | COMMENTER | EDITOR | EDITOR_SHARE | OWNER | VIEWER,
+    id?: number,
+    comments?: {
+      attachments?: {
+        id?: number,
+        parentId?: number,
+        attachmentType?: BOX_COM | DROPBOX | EGNYTE | EVERNOTE | FILE | GOOGLE_DRIVE | LINK | ONEDRIVE | TRELLO,
+        attachmentSubType?: DOCUMENT | DRAWING | FOLDER | PDF | PRESENTATION | SPREADSHEET,
+        mimeType?: string,
+        parentType?: COMMENT | PROOF | ROW | SHEET,
+        createdAt?: string | number,
+        createdBy?: {
+          email?: string
+        },
+        name?: string,
+        sizeInKb?: number,
+        url?: string,
+        urlExpiresInMillis?: number
+      }[],
+      createdAt?: string | number,
+      createdBy?: {
+        email?: string
+      },
+      discussionId?: number,
+      id?: number,
+      modifiedAt?: string | number,
+      text?: string
+    }[],
+    commentAttachments?: {
+      id?: number,
+      parentId?: number,
+      attachmentType?: BOX_COM | DROPBOX | EGNYTE | EVERNOTE | FILE | GOOGLE_DRIVE | LINK | ONEDRIVE | TRELLO,
+      attachmentSubType?: DOCUMENT | DRAWING | FOLDER | PDF | PRESENTATION | SPREADSHEET,
+      mimeType?: string,
+      parentType?: COMMENT | PROOF | ROW | SHEET,
+      createdAt?: string | number,
+      createdBy?: {
+        email?: string
+      },
+      name?: string,
+      sizeInKb?: number,
+      url?: string,
+      urlExpiresInMillis?: number
+    }[],
+    commentCount?: number,
+    createdBy?: {
+      email?: string
+    },
+    lastCommentedAt?: string | number,
+    lastCommentedUser?: {
+      email?: string
+    },
+    parentId?: number,
+    parentType?: ROW | SHEET,
+    readOnly?: boolean
+  }[],
+  proof?: {
+    id?: number,
+    originalId?: number,
+    name?: string,
+    type?: DOCUMENT | IMAGE | MIXED | NONE | VIDEO,
+    documentType?: string,
+    proofRequestUrl?: string,
+    version?: number,
+    lastUpdatedAt?: string | number,
+    lastUpdatedBy?: {
+      email?: string
+    },
+    isCompleted?: boolean,
+    attachments?: {
+      id?: number,
+      parentId?: number,
+      attachmentType?: BOX_COM | DROPBOX | EGNYTE | EVERNOTE | FILE | GOOGLE_DRIVE | LINK | ONEDRIVE | TRELLO,
+      attachmentSubType?: DOCUMENT | DRAWING | FOLDER | PDF | PRESENTATION | SPREADSHEET,
+      mimeType?: string,
+      parentType?: COMMENT | PROOF | ROW | SHEET,
+      createdAt?: string | number,
+      createdBy?: {
+        email?: string
+      },
+      name?: string,
+      sizeInKb?: number,
+      url?: string,
+      urlExpiresInMillis?: number
+    }[],
+    discussions?: {
+      accessLevel?: ADMIN | COMMENTER | EDITOR | EDITOR_SHARE | OWNER | VIEWER,
+      id?: number,
+      comments?: {
+        attachments?: {
+          id?: number,
+          parentId?: number,
+          attachmentType?: BOX_COM | DROPBOX | EGNYTE | EVERNOTE | FILE | GOOGLE_DRIVE | LINK | ONEDRIVE | TRELLO,
+          attachmentSubType?: DOCUMENT | DRAWING | FOLDER | PDF | PRESENTATION | SPREADSHEET,
+          mimeType?: string,
+          parentType?: COMMENT | PROOF | ROW | SHEET,
+          createdAt?: string | number,
+          createdBy?: {
+            email?: string
+          },
+          name?: string,
+          sizeInKb?: number,
+          url?: string,
+          urlExpiresInMillis?: number
+        }[],
+        createdAt?: string | number,
+        createdBy?: {
+          email?: string
+        },
+        discussionId?: number,
+        id?: number,
+        modifiedAt?: string | number,
+        text?: string
+      }[],
+      commentAttachments?: {
+        id?: number,
+        parentId?: number,
+        attachmentType?: BOX_COM | DROPBOX | EGNYTE | EVERNOTE | FILE | GOOGLE_DRIVE | LINK | ONEDRIVE | TRELLO,
+        attachmentSubType?: DOCUMENT | DRAWING | FOLDER | PDF | PRESENTATION | SPREADSHEET,
+        mimeType?: string,
+        parentType?: COMMENT | PROOF | ROW | SHEET,
+        createdAt?: string | number,
+        createdBy?: {
+          email?: string
+        },
+        name?: string,
+        sizeInKb?: number,
+        url?: string,
+        urlExpiresInMillis?: number
+      }[],
+      commentCount?: number,
+      createdBy?: {
+        email?: string
+      },
+      lastCommentedAt?: string | number,
+      lastCommentedUser?: {
+        email?: string
+      },
+      parentId?: number,
+      parentType?: ROW | SHEET,
+      readOnly?: boolean
+    }[]
+  },
+  format?: string,
+  inCriticalPath?: boolean,
+  locked?: boolean,
+  lockedForUser?: boolean,
+  modifiedAt?: string | number
+} | {
+  indent?: 1,
+  outdent?: 1,
+  siblingId?: number,
+  parentId?: number,
+  toTop?: true,
+  toBottom?: true,
+  above?: true,
+  attachments?: {
+    id?: number,
+    parentId?: number,
+    attachmentType?: BOX_COM | DROPBOX | EGNYTE | EVERNOTE | FILE | GOOGLE_DRIVE | LINK | ONEDRIVE | TRELLO,
+    attachmentSubType?: DOCUMENT | DRAWING | FOLDER | PDF | PRESENTATION | SPREADSHEET,
+    mimeType?: string,
+    parentType?: COMMENT | PROOF | ROW | SHEET,
+    createdAt?: string | number,
+    createdBy?: {
+      email?: string
+    },
+    name?: string,
+    sizeInKb?: number,
+    url?: string,
+    urlExpiresInMillis?: number
+  }[],
+  cells?: {
+    columnId?: number,
+    columnType?: string,
+    conditionalFormat?: string,
+    displayValue?: string,
+    format?: string,
+    formula?: string,
+    hyperlink?: {
+      reportId?: number,
+      sheetId?: number,
+      sightId?: number,
+      url?: string
+    },
+    image?: {
+      altText?: string,
+      height?: number,
+      id?: string,
+      width?: number
+    },
+    linkInFromCell?: {
+      columnId?: number,
+      rowId?: number,
+      sheetId?: number,
+      sheetName?: string,
+      status?: BLOCKED | BROKEN | CIRCULAR | DISABLED | INACCESSIBLE | INVALID | NOT_SHARED | OK
+    },
+    linksOutToCells?: {
+      columnId?: number,
+      rowId?: number,
+      sheetId?: number,
+      sheetName?: string,
+      status?: BLOCKED | BROKEN | CIRCULAR | DISABLED | INACCESSIBLE | INVALID | NOT_SHARED | OK
+    }[],
+    objectValue?: string | number | boolean | {
+      objectType?: ABSTRACT_DATETIME,
+      value?: string
+    } | {
+      objectType?: CONTACT,
+      email?: string,
+      name?: string,
+      imageId?: string,
+      emailId?: string,
+      userId?: string,
+      lookUpName?: boolean
+    } | {
+      objectType?: DATE,
+      value?: string
+    } | {
+      objectType?: DATETIME,
+      value?: string
+    } | {
+      objectType?: DURATION,
+      days?: number
+    } | {
+      objectType?: MULTI_CONTACT,
+      values?: {
+        objectType?: CONTACT,
+        email?: string,
+        name?: string,
+        imageId?: string,
+        emailId?: string,
+        userId?: string,
+        lookUpName?: boolean
+      }[]
+    } | {
+      objectType?: MULTI_PICKLIST,
+      values?: string[]
+    } | {
+      objectType?: PREDECESSOR_LIST,
+      predecessors?: {
+        rowId?: number,
+        type?: FF | FS | SF | SS,
+        lag?: {
+          days?: number,
+          elapsed?: boolean,
+          hours?: number,
+          milliseconds?: number,
+          minutes?: number,
+          negative?: boolean,
+          objectType?: DURATION,
+          seconds?: number,
+          weeks?: number
+        }
+      }[]
+    },
+    overrideValidation?: boolean,
+    strict?: boolean,
+    value?: string | number | boolean
+  }[],
+  conditionalFormat?: string,
+  createdAt?: string | number,
+  discussions?: {
+    accessLevel?: ADMIN | COMMENTER | EDITOR | EDITOR_SHARE | OWNER | VIEWER,
+    id?: number,
+    comments?: {
+      attachments?: {
+        id?: number,
+        parentId?: number,
+        attachmentType?: BOX_COM | DROPBOX | EGNYTE | EVERNOTE | FILE | GOOGLE_DRIVE | LINK | ONEDRIVE | TRELLO,
+        attachmentSubType?: DOCUMENT | DRAWING | FOLDER | PDF | PRESENTATION | SPREADSHEET,
+        mimeType?: string,
+        parentType?: COMMENT | PROOF | ROW | SHEET,
+        createdAt?: string | number,
+        createdBy?: {
+          email?: string
+        },
+        name?: string,
+        sizeInKb?: number,
+        url?: string,
+        urlExpiresInMillis?: number
+      }[],
+      createdAt?: string | number,
+      createdBy?: {
+        email?: string
+      },
+      discussionId?: number,
+      id?: number,
+      modifiedAt?: string | number,
+      text?: string
+    }[],
+    commentAttachments?: {
+      id?: number,
+      parentId?: number,
+      attachmentType?: BOX_COM | DROPBOX | EGNYTE | EVERNOTE | FILE | GOOGLE_DRIVE | LINK | ONEDRIVE | TRELLO,
+      attachmentSubType?: DOCUMENT | DRAWING | FOLDER | PDF | PRESENTATION | SPREADSHEET,
+      mimeType?: string,
+      parentType?: COMMENT | PROOF | ROW | SHEET,
+      createdAt?: string | number,
+      createdBy?: {
+        email?: string
+      },
+      name?: string,
+      sizeInKb?: number,
+      url?: string,
+      urlExpiresInMillis?: number
+    }[],
+    commentCount?: number,
+    createdBy?: {
+      email?: string
+    },
+    lastCommentedAt?: string | number,
+    lastCommentedUser?: {
+      email?: string
+    },
+    parentId?: number,
+    parentType?: ROW | SHEET,
+    readOnly?: boolean
+  }[],
+  proof?: {
+    id?: number,
+    originalId?: number,
+    name?: string,
+    type?: DOCUMENT | IMAGE | MIXED | NONE | VIDEO,
+    documentType?: string,
+    proofRequestUrl?: string,
+    version?: number,
+    lastUpdatedAt?: string | number,
+    lastUpdatedBy?: {
+      email?: string
+    },
+    isCompleted?: boolean,
+    attachments?: {
+      id?: number,
+      parentId?: number,
+      attachmentType?: BOX_COM | DROPBOX | EGNYTE | EVERNOTE | FILE | GOOGLE_DRIVE | LINK | ONEDRIVE | TRELLO,
+      attachmentSubType?: DOCUMENT | DRAWING | FOLDER | PDF | PRESENTATION | SPREADSHEET,
+      mimeType?: string,
+      parentType?: COMMENT | PROOF | ROW | SHEET,
+      createdAt?: string | number,
+      createdBy?: {
+        email?: string
+      },
+      name?: string,
+      sizeInKb?: number,
+      url?: string,
+      urlExpiresInMillis?: number
+    }[],
+    discussions?: {
+      accessLevel?: ADMIN | COMMENTER | EDITOR | EDITOR_SHARE | OWNER | VIEWER,
+      id?: number,
+      comments?: {
+        attachments?: {
+          id?: number,
+          parentId?: number,
+          attachmentType?: BOX_COM | DROPBOX | EGNYTE | EVERNOTE | FILE | GOOGLE_DRIVE | LINK | ONEDRIVE | TRELLO,
+          attachmentSubType?: DOCUMENT | DRAWING | FOLDER | PDF | PRESENTATION | SPREADSHEET,
+          mimeType?: string,
+          parentType?: COMMENT | PROOF | ROW | SHEET,
+          createdAt?: string | number,
+          createdBy?: {
+            email?: string
+          },
+          name?: string,
+          sizeInKb?: number,
+          url?: string,
+          urlExpiresInMillis?: number
+        }[],
+        createdAt?: string | number,
+        createdBy?: {
+          email?: string
+        },
+        discussionId?: number,
+        id?: number,
+        modifiedAt?: string | number,
+        text?: string
+      }[],
+      commentAttachments?: {
+        id?: number,
+        parentId?: number,
+        attachmentType?: BOX_COM | DROPBOX | EGNYTE | EVERNOTE | FILE | GOOGLE_DRIVE | LINK | ONEDRIVE | TRELLO,
+        attachmentSubType?: DOCUMENT | DRAWING | FOLDER | PDF | PRESENTATION | SPREADSHEET,
+        mimeType?: string,
+        parentType?: COMMENT | PROOF | ROW | SHEET,
+        createdAt?: string | number,
+        createdBy?: {
+          email?: string
+        },
+        name?: string,
+        sizeInKb?: number,
+        url?: string,
+        urlExpiresInMillis?: number
+      }[],
+      commentCount?: number,
+      createdBy?: {
+        email?: string
+      },
+      lastCommentedAt?: string | number,
+      lastCommentedUser?: {
+        email?: string
+      },
+      parentId?: number,
+      parentType?: ROW | SHEET,
+      readOnly?: boolean
+    }[]
+  },
+  format?: string,
+  inCriticalPath?: boolean,
+  locked?: boolean,
+  lockedForUser?: boolean,
+  modifiedAt?: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+| `result` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: number | null,
+  rowNumber?: number | null,
+  parentRowNumber?: number | null,
+  parentId?: number | null,
+  expanded?: boolean | null,
+  createdAt?: string | number | null,
+  modifiedAt?: string | number | null,
+  cells?: {
+    columnId?: number | null,
+    columnType?: string | null,
+    value?: string | number | boolean | null,
+    displayValue?: string | null
+  }[] | null,
+  version?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

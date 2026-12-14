@@ -1,0 +1,90 @@
+---
+title: "eBay API: Customer Service Metric"
+sidebarTitle: "Customer Service Metric"
+description: "eBay API reference for Customer Service Metric: 1 `ebay.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [eBay API reference](/plugins/ebay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`customerServiceMetric.get`
+
+customerServiceMetric.get. eBay GET /sell/analytics/v1/customer_service_metric/&#123;customer_service_metric_type&#125;/&#123;evaluation_type&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.customerServiceMetric.get({ customer_service_metric_type: 'ITEM_NOT_AS_DESCRIBED', evaluation_marketplace_id: 'EBAY_US', evaluation_type: 'CURRENT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_service_metric_type` | `string` | Yes | Use this path parameter to specify the type of customer service metrics and benchmark data you want returned for the seller. Supported types are:&lt;br&gt; &lt;ul&gt;&lt;li&gt;&lt;code&gt;ITEM_NOT_AS_DESCRIBED&lt;/code&gt;&lt;/li&gt;&lt;li&gt;&lt;code&gt;ITEM_NOT_RECEIVED&lt;/code&gt;&lt;/li&gt;&lt;/ul&gt; |
+| `evaluation_marketplace_id` | `string` | Yes | Use this query parameter to specify the Marketplace ID to evaluate for the customer service metrics and benchmark data. &lt;br&gt;&lt;br&gt;For the list of supported marketplaces, see &lt;a href="/api-docs/sell/analytics/static/overview.html#requirements" title="Analytics API Overview" target="_blank"&gt;Analytics API requirements and restrictions&lt;/a&gt;. For implementation help, refer to eBay API documentation at https://developer.ebay.com/api-docs/sell/analytics/types/bas:MarketplaceIdEnum |
+| `evaluation_type` | `string` | Yes | Use this path parameter to specify the evaluation period to use for the performance metrics. See &lt;a href="/api-docs/sell/analytics/types/api:EvaluationTypeEnum" target="_blank"&gt; EvaluationTypeEnum&lt;/a&gt; for more information on the supported values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dimensionMetrics` | `object[] \| null` | No | This container provides a seller's customer service &lt;b&gt;metric&lt;/b&gt; performance for a given &lt;b&gt;dimension&lt;/b&gt;. &lt;br&gt;&lt;br&gt;In the &lt;b&gt;getCustomerServiceMetric&lt;/b&gt; request, specify values for the following request parameters to control the returned dimension and the associated metric values: &lt;ul&gt;&lt;li&gt; &lt;b&gt;customer_service_metric_type&lt;/b&gt;&lt;/li&gt; &lt;li&gt;&lt;b&gt;evaluation_type&lt;/b&gt;&lt;/li&gt; &lt;li&gt;&lt;b&gt;evaluation_marketplace_id&lt;/b&gt;&lt;/li&gt;&lt;/ul&gt; |
+| `evaluationCycle` | `object \| null` | No | This complex type describes the start and end dates of the of the time period over which the associated benchmark is computed. &lt;br&gt;&lt;br&gt;All timestamps are based on Mountain Standard Time (MST). &lt;br&gt;&lt;br&gt;The timestamp is formatted as an &lt;a href="https://www.iso.org/iso-8601-date-and-time-format.html" title="https://www.iso.org" target="_blank"&gt;ISO 8601&lt;/a&gt; string, which is based on the 24-hour Coordinated Universal Time (UTC) clock. |
+| `marketplaceId` | `string \| null` | No | The eBay marketplace ID of the marketplace upon which the customer service metric evaluation is based. &lt;br&gt;&lt;br&gt;The &lt;b&gt;customer_service_metric&lt;/b&gt; resource supports a limited set of marketplaces. For a complete list of the supported marketplaces, please see the &lt;a href="https://www.ebay.com/help/policies/selling-policies/seller-performance-policy/service-metrics-policy?id=4769#section2" title="eBay Help pages"&gt;Service metrics policy&lt;/a&gt; page. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/analytics/types/bas:MarketplaceIdEnum'&gt;eBay API documentation&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="dimensionMetrics full type">
+
+```text
+{
+  dimension?: {
+    dimensionKey?: string | null,
+    name?: string | null,
+    value?: string | null
+  } | null,
+  metrics?: {
+    benchmark?: {
+      adjustment?: string | null,
+      basis?: string | null,
+      metadata?: {
+        average?: string | null
+      } | null,
+      rating?: string | null
+    } | null,
+    distributions?: {
+      basis?: string | null,
+      data?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null
+    }[] | null,
+    metricKey?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="evaluationCycle full type">
+
+```text
+{
+  endDate?: string | null,
+  evaluationDate?: string | null,
+  evaluationType?: string | null,
+  startDate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

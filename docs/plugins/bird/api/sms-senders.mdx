@@ -1,0 +1,348 @@
+---
+title: "Bird API: Sms Senders"
+sidebarTitle: "Sms Senders"
+description: "Bird API reference for Sms Senders: 5 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createWorkspaceSmsSender
+
+`smsSenders.createWorkspaceSmsSender`
+
+Create an SMS sender.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.smsSenders.createWorkspaceSmsSender({ type: 'alpha', sender: 'Northwind' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `type` | `alpha` | Yes | The kind of sender to create. Only `alpha` (an alphanumeric sender string) is customer-creatable. Dedicated numbers become senders when you allocate them from inventory. This endpoint cannot create their senders. |
+| `sender` | `string` | Yes | The alphanumeric sender string to create, for example "BIRD". 3–11 letters, digits, spaces, dashes, underscores, or dots, at least one of them a letter, and no separator at either end. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `sender` | `string \| null` | No | The value messages are sent from: a number in E.164 format, a shortcode, or an alphanumeric sender string. |
+| `source_kind` | `string \| null` | No | What backs an SMS sender: a dedicated number, a shared shortcode, or an alphanumeric sender string. |
+| `sender_type` | `string \| null` | No | The kind of sender identity this is, which decides what each destination country asks of it. It is finer than source_kind: a short code and an ordinary long code are both numbers but follow different rules. |
+| `country_code` | `string \| null \| null` | No | The country of the number this sender sends from. Null for an alphanumeric sender. |
+| `number_id` | `string \| null` | No | The number this sender sends from, as returned in the `id` field of `GET /v1/numbers`. Present only when `source_kind` is `number` or `shared_number`; an alphanumeric sender has no number behind it. Exactly one sender exists per number, so this is also how you go the other way: `GET /v1/sms/senders?number_id={id}` returns this sender. |
+| `status` | `string \| null` | No | Where a sender stands on its own setup: the ownership paperwork its number owes, and whether any destination is active yet. - `active`: at least one destination is active. - `pending_number_ownership`: the paperwork proving you own this sender's number is not in place, either because it has not been supplied or because the country that issued the number has not accepted it yet. Every send from this sender is refused until it does. - `pending_registrations`: no destination is active yet, whether because the sender has not registered where a registration is required, its registration is under review, or it was refused. Follow `next` to the requirements read to see which, country by country. This is not whether a message will be accepted. That is decided per destination country, and [Get sender requirements](/docs/api/reference/list-workspace-sms-sender-requirements) is the only read that answers it. A country that requires a registration, where you have not registered, is in none of the three `destinations` lists. Read `next` for where to go from here. |
+| `next` | `object[] \| null` | No | What to do next about this sender, given the state it is in. Present on reads that compute it: an empty list means there is nothing to do, and the field is absent entirely on responses that do not report next actions. This routes rather than advises. A sender only knows about itself, so where the work is per-country it names the requirements read rather than guessing which country you meant. |
+| `destinations` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="destinations full type">
+
+```text
+{
+  active?: string[] | null,
+  pending?: string[] | null,
+  needs_attention?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createWorkspaceSmsSenderRegistration
+
+`smsSenders.createWorkspaceSmsSenderRegistration`
+
+Create a sender registration for a country.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.smsSenders.createWorkspaceSmsSenderRegistration({ sender_id: 'snd_01krdgeqcxet5s7t44vh8rt9mg', country_code: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sender_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `country_code` | `string` | Yes | ISO 3166-1 alpha-2 country code. |
+| `category` | `transactional \| marketing \| authentication \| service` | No | Message category to register the sender for. Omit to register the sender for all categories. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `country_code` | `string \| null` | No | ISO 3166-1 alpha-2 country code. |
+| `registration_mode` | `string \| null` | No | Current registration policy for this destination and sender type. Omitted if the policy or sender is no longer available. |
+| `sender_id_behavior` | `string \| null` | No | Expected sender ID behavior for this registration's message categories. Optional registration preserves the sender ID once approved. Required registration can still use an overwritten sender ID after approval. Omitted if the policy or sender is no longer available. |
+| `program` | `string \| null \| null` | No | The registration program behind this row. Null for a country that required none, which is the state a row records rather than a program called "none". |
+| `category` | `string \| null \| null` | No | Message category this registration is approved for. Null means the registration is unrestricted and admits any category. |
+| `status` | `string \| null` | No | Country-registration lifecycle state: - `pending`: Registration work has started. - `under_review`: Everything this country requires has been submitted and is being reviewed. Nothing is asked of you while it is. - `bird_approved`: Our review passed and carrier approval is still pending. - `carrier_pending`: Submitted to the approving carrier or registry. - `approved`: Approved for sending. - `rejected`: Registration was refused. - `suspended`: A previously active registration is suspended. - `registration_required`: No required registration has been started. - `not_required`: The country does not require registration. |
+| `program_ref` | `string \| null \| null` | No | The program artifact that decided this registration, null where none produced it. Which resource it names follows from `program`, and its id prefix tells you too: a toll-free verification for `tfn`, or a campaign number link for `10dlc`. The link connects this number to its campaign. Get the campaign from [Get a 10DLC campaign number link](/docs/api/reference/get-tcr-campaign-number-link). Worth following when the status is `under_review`, because that value covers both the carrier still reviewing and the carrier waiting on more information from you, and only the program's own resource tells those apart. |
+| `rejection_reason` | `string \| null \| null` | No | Reason the registration was rejected, shown when the status is `rejected`. Null for registrations that were never rejected. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## getWorkspaceSmsSender
+
+`smsSenders.getWorkspaceSmsSender`
+
+Get an SMS sender using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.smsSenders.getWorkspaceSmsSender({ sender_id: 'snd_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sender_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `sender` | `string \| null` | No | The value messages are sent from: a number in E.164 format, a shortcode, or an alphanumeric sender string. |
+| `source_kind` | `string \| null` | No | What backs an SMS sender: a dedicated number, a shared shortcode, or an alphanumeric sender string. |
+| `sender_type` | `string \| null` | No | The kind of sender identity this is, which decides what each destination country asks of it. It is finer than source_kind: a short code and an ordinary long code are both numbers but follow different rules. |
+| `country_code` | `string \| null \| null` | No | The country of the number this sender sends from. Null for an alphanumeric sender. |
+| `number_id` | `string \| null` | No | The number this sender sends from, as returned in the `id` field of `GET /v1/numbers`. Present only when `source_kind` is `number` or `shared_number`; an alphanumeric sender has no number behind it. Exactly one sender exists per number, so this is also how you go the other way: `GET /v1/sms/senders?number_id={id}` returns this sender. |
+| `status` | `string \| null` | No | Where a sender stands on its own setup: the ownership paperwork its number owes, and whether any destination is active yet. - `active`: at least one destination is active. - `pending_number_ownership`: the paperwork proving you own this sender's number is not in place, either because it has not been supplied or because the country that issued the number has not accepted it yet. Every send from this sender is refused until it does. - `pending_registrations`: no destination is active yet, whether because the sender has not registered where a registration is required, its registration is under review, or it was refused. Follow `next` to the requirements read to see which, country by country. This is not whether a message will be accepted. That is decided per destination country, and [Get sender requirements](/docs/api/reference/list-workspace-sms-sender-requirements) is the only read that answers it. A country that requires a registration, where you have not registered, is in none of the three `destinations` lists. Read `next` for where to go from here. |
+| `next` | `object[] \| null` | No | What to do next about this sender, given the state it is in. Present on reads that compute it: an empty list means there is nothing to do, and the field is absent entirely on responses that do not report next actions. This routes rather than advises. A sender only knows about itself, so where the work is per-country it names the requirements read rather than guessing which country you meant. |
+| `destinations` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="destinations full type">
+
+```text
+{
+  active?: string[] | null,
+  pending?: string[] | null,
+  needs_attention?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWorkspaceSmsSenderRequirements
+
+`smsSenders.listWorkspaceSmsSenderRequirements`
+
+List what a sender needs to send.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.smsSenders.listWorkspaceSmsSenderRequirements({ sender_id: 'snd_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sender_id` | `string` | Yes | — |
+| `country_code` | `string` | No | ISO 3166-1 alpha-2 country code. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | One entry per destination country this sender can reach, which is the level the decision to carry your message is made at. Ask this list whether you can send somewhere, and what it takes first. A country missing from it is one this sender has no route to at all, so no registration would open it. |
+| `programs` | `object[] \| null` | No | The same countries seen as the registrations they belong to, one entry per registration, with the countries each one covers. Ask this list what to do next: an entry whose status is `registration_required` is a registration you still have to make, and its countries are the ones it would open. Every other entry is a registration you have already made, so this list is the whole picture rather than only the part you have finished. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  sender_id?: string | null,
+  country_code?: string | null,
+  registration_mode?: string | null,
+  sender_id_behavior?: string | null,
+  program?: string | null | null,
+  status?: string | null,
+  next?: {
+    kind?: string | null,
+    description?: string | null,
+    operation?: string | null,
+    params?: Record<string, string> | null,
+    url?: string | null
+  }[] | null,
+  destination_enabled?: boolean | null,
+  has_compliance_requirements?: boolean | null,
+  category?: string | null | null,
+  registration_id?: string | null | null,
+  program_entry?: string | null,
+  program_entry_ref?: string | null | null,
+  rejection_reason?: string | null | null,
+  obligation_due_at?: string | null | null,
+  timeline_min_days?: number | null | null,
+  timeline_max_days?: number | null | null,
+  registration_types?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="programs full type">
+
+```text
+{
+  program?: string | null | null,
+  program_ref?: string | null | null,
+  countries?: string[] | null,
+  status?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWorkspaceSmsSenders
+
+`smsSenders.listWorkspaceSmsSenders`
+
+List your SMS senders.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.smsSenders.listWorkspaceSmsSenders({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | No | What backs an SMS sender: a dedicated number, a shared shortcode, or an alphanumeric sender string. |
+| `q` | `string` | No | Matches part of the sender, ignoring case. Phone number matching also ignores formatting such as spaces, parentheses, and hyphens. Characters such as percent and underscore match literally. |
+| `number_id` | `string` | No | Identifier of a number allocated to your workspace, as returned in the id field of `GET /v1/numbers`. |
+| `sort` | `created_at \| sender` | No | — |
+| `order` | `asc \| desc` | No | Sort direction, ascending or descending. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `include_total` | `boolean` | No | When true, the response includes a `total` field with the total number of items matching the request's filters across all pages. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Your workspace's dedicated numbers and alphanumeric senders, newest first. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+| `total` | `number \| null \| null` | No | Total number of items matching the request's filters across all pages. Present only when `include_total=true` was passed, and omitted otherwise. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  sender?: string | null,
+  source_kind?: string | null,
+  sender_type?: string | null,
+  country_code?: string | null | null,
+  number_id?: string | null,
+  status?: string | null,
+  next?: {
+    kind?: string | null,
+    description?: string | null,
+    operation?: string | null,
+    params?: Record<string, string> | null,
+    url?: string | null
+  }[] | null,
+  destinations?: {
+    active?: string[] | null,
+    pending?: string[] | null,
+    needs_attention?: string[] | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,611 @@
+---
+title: "Reddit Ads API: Forecasts"
+sidebarTitle: "Forecasts"
+description: "Reddit Ads API reference for Forecasts: 4 `redditads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Reddit Ads API reference](/plugins/redditads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## estimateAudience
+
+`forecasts.estimateAudience`
+
+Estimate audience size and weekly delivery outcomes for the provided campaign and ad group configurations. Outcomes that don't apply with the selected objective and optimization goal are omitted. Target audience size estimates always use a fixed 30-day period, regardless of `start_time` and `end_time`. Delivery estimates cover a fixed 7-day period. For lifetime budgets, the ad group schedule determines the daily budget. The schedule also determines the seasonality adjustment. Learn about [audience estimates](https://business.reddithelp.com/s/article/Overview-Reddit-Ads-Audience-and-Targeting#audience-estimates). Only calculates; nothing is created.
+
+**Risk:** `read`
+
+```ts
+await corsair.redditads.api.forecasts.estimateAudience({
+	ad_account_id: 'a2_abcdefg',
+	data: {
+		goal_value: 100000000,
+		objective: 'IMPRESSIONS',
+		use_catalog: false,
+		ad_group_configs: [{
+			start_time: '2019-02-18T22:27:10Z',
+			end_time: '2019-02-18T22:27:10Z',
+			shopping_targeting: {
+				conversion_event_types: ['VIEW_CONTENT', 'SEARCH'],
+				excluded_conversion_event_types: ['VIEW_CONTENT'],
+				lookback_window_days: 90,
+				targeting_type: 'PROSPECTING',
+			},
+			shopping_type: 'STATIC',
+			bid_value: 500000,
+			goal_type: 'DAILY_SPEND',
+			bid_type: 'CPC',
+			bid_strategy: 'MAXIMIZE_VOLUME',
+			optimization_goal: 'PAGE_VISIT',
+			targeting: {
+				carriers: ['ATT_WIRELESS_US'],
+				communities: ['aww'],
+				custom_audience_ids: ['67547345732543'],
+				excluded_communities: ['politics'],
+				excluded_custom_audience_ids: ['95423594327534'],
+				excluded_geolocations: ['US', '3852263', 'CA:6167865'],
+				expand_targeting: true,
+				gender: 'MALE',
+				geolocations: ['US', 'CA:6167865'],
+				interests: ['entertainment'],
+				keywords: ['apple', 'computer'],
+				locations: ['FEED'],
+				platforms: ['DESKTOP'],
+				age: { min_age: 18, max_age: 64 },
+				languages: ['EN'],
+			},
+			view_through_conversion_type: 'SEVEN_DAY_CLICKS',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | The ad account ID. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  goal_value: number,
+  objective: APP_INSTALLS | BRAND_AWARENESS | CATALOG_SALES | CLICKS | CONVERSIONS | IMPRESSIONS | LEAD_GENERATION | SALES | VIDEO_VIEWABLE_IMPRESSIONS,
+  use_catalog?: boolean,
+  ad_group_configs: {
+    start_time?: string,
+    end_time?: string,
+    shopping_targeting?: {
+      conversion_event_types?: (ADD_TO_CART | ADD_TO_WISHLIST | PURCHASE | SEARCH | VIEW_CONTENT)[],
+      excluded_conversion_event_types?: (ADD_TO_CART | ADD_TO_WISHLIST | PURCHASE | SEARCH | VIEW_CONTENT)[] | null,
+      lookback_window_days?: number,
+      targeting_type?: PROSPECTING | RETARGETING
+    },
+    shopping_type?: DYNAMIC | STATIC,
+    bid_value?: number,
+    goal_type?: DAILY_SPEND | LIFETIME_SPEND,
+    bid_type?: CPC | CPM | CPV | CPV6 | CPV15,
+    bid_strategy?: BIDLESS | MANUAL_BIDDING | MAXIMIZE_VOLUME | TARGET_CPX,
+    optimization_goal?: ADD_TO_CART | ADD_TO_WISHLIST | CLICKS | LEAD | PAGE_VISIT | PURCHASE | SEARCH | SIGN_UP | UNKNOWN | VIEW_CONTENT | MOBILE_CONVERSION_INSTALL | MOBILE_CONVERSION_SIGN_UP | MOBILE_CONVERSION_ADD_PAYMENT_INFO | MOBILE_CONVERSION_ADD_TO_CART | MOBILE_CONVERSION_PURCHASE | MOBILE_CONVERSION_COMPLETED_TUTORIAL | MOBILE_CONVERSION_LEVEL_ACHIEVED | MOBILE_CONVERSION_SPEND_CREDITS | MOBILE_CONVERSION_REINSTALL | MOBILE_CONVERSION_UNLOCK_ACHIEVEMENT | MOBILE_CONVERSION_START_TRIAL | MOBILE_CONVERSION_SUBSCRIBE | MOBILE_CONVERSION_ONBOARD_STARTED | MOBILE_CONVERSION_FIRST_TIME_PURCHASE | LANDING_PAGE_VISIT | VIDEO_VIEW_6S | VIDEO_VIEW_15S,
+    targeting?: {
+      carriers?: (ATT_WIRELESS_US | SPRINT_US | TMOBILE_US | VERIZON_US | EE_UK | VODAFONE_UK | O2_UK | THREE_UK | SKY_MOBILE_UK | BT_MOBILE_UK | TALKTALK_UK | VIRGIN_MEDIA_UK | ROGERS_WIRELESS_CA | BELL_MOBILITY_CA | VIRGIN_MOBILE_CA | BELL_MTS_CA | TELUS_MOBILITY_CA | SHAW_MOBILE_CA | HI3G_ACCESS_AB_SE | BOUYGUES_TELECOM | FREE_MOBILE_SAS | TELE2_SWEDEN | SWISSCOM | SOUTHERN_PHONE_COMPANY | EXETEL | TDC_DANMARK | ODIDO_NETHERLANDS | TELENOR_SVERIGE | ICE_NORWAY | OPTUS | HI3G_ACCESS_AB_DK | BELONG | ORANGE_BELGIUM | O2_DEUTSCHLAND | BREDBAND2_AB | SFR | TELIA_NORGE_AS | TELIA_FINLAND | ELISA | VODAFONE_AUSTRALIA | ELISA_MOBILE | TELENOR_AS | PROXIMUS | DNA_OYJ | TELENOR_SVERIGE_AB | EWETEL | SPINTEL | AUSSIE_BROADBAND | ZIGGO | VODAFONE_GERMANY | IINET_LIMITED | WILHELMTEL | SUPERLOOP | TELIA_SE | TELSTRA_INTERNET | ORANGE | TELIA_DK | TMOBILE_NETHERLANDS | WIRELINE | TPG_INTERNET | SALT_MOBILE | VOO | TELIA_NORGE | TELENOR_NORGE | TELIA_MOBILE | TELENET | DEUTSCHE_TELEKOM_AG | SUNRISE | KPN | BOOST_MOBILE | COMCAST | US_CELLULAR)[],
+      communities?: string[],
+      custom_audience_ids?: string[],
+      devices?: {
+        label_map?: Record<string, any[]> | null,
+        max_version?: string | null,
+        min_version?: string | null,
+        os?: ANDROID | IOS | null,
+        type?: DESKTOP | MOBILE
+      }[],
+      excluded_communities?: string[],
+      excluded_custom_audience_ids?: string[],
+      excluded_geolocations?: string[],
+      expand_targeting?: boolean,
+      gender?: FEMALE | MALE,
+      geolocations?: string[],
+      interests?: string[],
+      keywords?: string[],
+      locations?: (FEED | COMMENTS_PAGE)[],
+      platforms?: (ALL | DESKTOP | DESKTOP_LEGACY | MOBILE_NATIVE | MOBILE_WEB | MOBILE_WEB_3X | SHREDTOP)[],
+      age?: {
+        min_age?: number,
+        max_age?: number
+      },
+      languages?: (AR | CS | DA | DE | EL | EN | ES | FI | FR | HU | IT | JA | KO | NL | NO | PL | PT | RO | SV | VI | ZH)[]
+    },
+    view_through_conversion_type?: SEVEN_DAY_CLICKS | SEVEN_DAY_CLICKS_ONE_DAY_VIEW
+  }[]
+} | {
+  objective: APP_INSTALLS | BRAND_AWARENESS | CATALOG_SALES | CLICKS | CONVERSIONS | IMPRESSIONS | LEAD_GENERATION | SALES | VIDEO_VIEWABLE_IMPRESSIONS,
+  use_catalog?: boolean,
+  ad_group_configs: {
+    start_time?: string,
+    end_time?: string,
+    shopping_targeting?: {
+      conversion_event_types?: (ADD_TO_CART | ADD_TO_WISHLIST | PURCHASE | SEARCH | VIEW_CONTENT)[],
+      excluded_conversion_event_types?: (ADD_TO_CART | ADD_TO_WISHLIST | PURCHASE | SEARCH | VIEW_CONTENT)[] | null,
+      lookback_window_days?: number,
+      targeting_type?: PROSPECTING | RETARGETING
+    },
+    shopping_type?: DYNAMIC | STATIC,
+    bid_value?: number,
+    goal_value: number,
+    goal_type?: DAILY_SPEND | LIFETIME_SPEND,
+    bid_type?: CPC | CPM | CPV | CPV6 | CPV15,
+    bid_strategy?: BIDLESS | MANUAL_BIDDING | MAXIMIZE_VOLUME | TARGET_CPX,
+    optimization_goal?: ADD_TO_CART | ADD_TO_WISHLIST | CLICKS | LEAD | PAGE_VISIT | PURCHASE | SEARCH | SIGN_UP | UNKNOWN | VIEW_CONTENT | MOBILE_CONVERSION_INSTALL | MOBILE_CONVERSION_SIGN_UP | MOBILE_CONVERSION_ADD_PAYMENT_INFO | MOBILE_CONVERSION_ADD_TO_CART | MOBILE_CONVERSION_PURCHASE | MOBILE_CONVERSION_COMPLETED_TUTORIAL | MOBILE_CONVERSION_LEVEL_ACHIEVED | MOBILE_CONVERSION_SPEND_CREDITS | MOBILE_CONVERSION_REINSTALL | MOBILE_CONVERSION_UNLOCK_ACHIEVEMENT | MOBILE_CONVERSION_START_TRIAL | MOBILE_CONVERSION_SUBSCRIBE | MOBILE_CONVERSION_ONBOARD_STARTED | MOBILE_CONVERSION_FIRST_TIME_PURCHASE | LANDING_PAGE_VISIT | VIDEO_VIEW_6S | VIDEO_VIEW_15S,
+    targeting?: {
+      carriers?: (ATT_WIRELESS_US | SPRINT_US | TMOBILE_US | VERIZON_US | EE_UK | VODAFONE_UK | O2_UK | THREE_UK | SKY_MOBILE_UK | BT_MOBILE_UK | TALKTALK_UK | VIRGIN_MEDIA_UK | ROGERS_WIRELESS_CA | BELL_MOBILITY_CA | VIRGIN_MOBILE_CA | BELL_MTS_CA | TELUS_MOBILITY_CA | SHAW_MOBILE_CA | HI3G_ACCESS_AB_SE | BOUYGUES_TELECOM | FREE_MOBILE_SAS | TELE2_SWEDEN | SWISSCOM | SOUTHERN_PHONE_COMPANY | EXETEL | TDC_DANMARK | ODIDO_NETHERLANDS | TELENOR_SVERIGE | ICE_NORWAY | OPTUS | HI3G_ACCESS_AB_DK | BELONG | ORANGE_BELGIUM | O2_DEUTSCHLAND | BREDBAND2_AB | SFR | TELIA_NORGE_AS | TELIA_FINLAND | ELISA | VODAFONE_AUSTRALIA | ELISA_MOBILE | TELENOR_AS | PROXIMUS | DNA_OYJ | TELENOR_SVERIGE_AB | EWETEL | SPINTEL | AUSSIE_BROADBAND | ZIGGO | VODAFONE_GERMANY | IINET_LIMITED | WILHELMTEL | SUPERLOOP | TELIA_SE | TELSTRA_INTERNET | ORANGE | TELIA_DK | TMOBILE_NETHERLANDS | WIRELINE | TPG_INTERNET | SALT_MOBILE | VOO | TELIA_NORGE | TELENOR_NORGE | TELIA_MOBILE | TELENET | DEUTSCHE_TELEKOM_AG | SUNRISE | KPN | BOOST_MOBILE | COMCAST | US_CELLULAR)[],
+      communities?: string[],
+      custom_audience_ids?: string[],
+      devices?: {
+        label_map?: Record<string, any[]> | null,
+        max_version?: string | null,
+        min_version?: string | null,
+        os?: ANDROID | IOS | null,
+        type?: DESKTOP | MOBILE
+      }[],
+      excluded_communities?: string[],
+      excluded_custom_audience_ids?: string[],
+      excluded_geolocations?: string[],
+      expand_targeting?: boolean,
+      gender?: FEMALE | MALE,
+      geolocations?: string[],
+      interests?: string[],
+      keywords?: string[],
+      locations?: (FEED | COMMENTS_PAGE)[],
+      platforms?: (ALL | DESKTOP | DESKTOP_LEGACY | MOBILE_NATIVE | MOBILE_WEB | MOBILE_WEB_3X | SHREDTOP)[],
+      age?: {
+        min_age?: number,
+        max_age?: number
+      },
+      languages?: (AR | CS | DA | DE | EL | EN | ES | FI | FR | HU | IT | JA | KO | NL | NO | PL | PT | RO | SV | VI | ZH)[]
+    },
+    view_through_conversion_type?: SEVEN_DAY_CLICKS | SEVEN_DAY_CLICKS_ONE_DAY_VIEW
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  total_audience_size?: number | null,
+  target_audience_range?: {
+    min?: number | null,
+    max?: number | null
+  } | null,
+  delivery_estimates?: {
+    impressions?: {
+      min?: number | null,
+      max?: number | null
+    } | null,
+    clicks?: {
+      min?: number | null,
+      max?: number | null
+    } | null,
+    video_views?: {
+      min?: number | null,
+      max?: number | null
+    } | null,
+    conversions?: {
+      min?: number | null,
+      max?: number | null
+    } | null,
+    reach?: {
+      min?: number | null,
+      max?: number | null
+    } | null,
+    installs?: {
+      min?: number | null,
+      max?: number | null
+    } | null,
+    post_installs?: {
+      min?: number | null,
+      max?: number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getChannelReach
+
+`forecasts.getChannelReach`
+
+Retrieve a 10-point reach curve at different impression levels based on targeting.
+
+**Risk:** `read`
+
+```ts
+await corsair.redditads.api.forecasts.getChannelReach({ duration_days: 7, geolocation: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_token` | `string` | No | The token for the page to retrieve. |
+| `page_size` | `number` | No | The number of items to be returned by page. |
+| `duration_days` | `7 \| 28` | Yes | The number of days in the reach prediction window. |
+| `geolocation` | `US \| CA \| GB` | Yes | The targeted country. |
+| `min_age` | `number` | No | The minimum targeted age. Must be less than `max_age`. Defaults to `18`. |
+| `max_age` | `number` | No | The maximum targeted age. Must be greater than `min_age`. Defaults to `99`, representing ages 99 and older. |
+| `gender` | `MALE \| FEMALE \| ALL` | No | The targeted gender. Defaults to `ALL`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of objects, each representing estimated reach at a different impression level. |
+| `pagination` | `object \| null` | No | — |
+| `next_page_token` | `string \| null \| null` | No | The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  impressions?: number | null,
+  reach?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_url?: string | null | null,
+  previous_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## plan
+
+`forecasts.plan`
+
+Retrieve audience and delivery forecasts for a campaign plan configuration. Learn more about [planning campaigns](https://ads-api.reddit.com/docs/v3/guides/programs/forecasts/forecast-campaign-delivery). Only calculates; nothing is created.
+
+**Risk:** `read`
+
+```ts
+await corsair.redditads.api.forecasts.plan({
+	ad_account_id: 'a2_abcdefg',
+	data: {
+		start_time: '2019-02-18T22:27:10Z',
+		end_time: '2019-02-18T22:27:10Z',
+		shopping_targeting: {
+			conversion_event_types: ['VIEW_CONTENT', 'SEARCH'],
+			excluded_conversion_event_types: ['VIEW_CONTENT'],
+			lookback_window_days: 90,
+			targeting_type: 'PROSPECTING',
+		},
+		shopping_type: 'STATIC',
+		bid_value: 500000,
+		goal_value: 75,
+		goal_type: 'DAILY_SPEND',
+		bid_type: 'CPC',
+		bid_strategy: 'MAXIMIZE_VOLUME',
+		optimization_goal: 'PAGE_VISIT',
+		targeting: {
+			carriers: ['ATT_WIRELESS_US'],
+			communities: ['aww'],
+			custom_audience_ids: ['67547345732543'],
+			excluded_communities: ['politics'],
+			excluded_custom_audience_ids: ['95423594327534'],
+			excluded_geolocations: ['US', '3852263', 'CA:6167865'],
+			expand_targeting: true,
+			gender: 'MALE',
+			geolocations: ['US', 'CA:6167865'],
+			interests: ['entertainment'],
+			keywords: ['apple', 'computer'],
+			locations: ['FEED'],
+			platforms: ['DESKTOP'],
+			age: { min_age: 18, max_age: 64 },
+			languages: ['EN'],
+		},
+		view_through_conversion_type: 'SEVEN_DAY_CLICKS',
+		campaign_objective: 'IMPRESSIONS',
+		use_catalog: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | The ad account ID. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  start_time?: string,
+  end_time?: string,
+  shopping_targeting?: {
+    conversion_event_types?: (ADD_TO_CART | ADD_TO_WISHLIST | PURCHASE | SEARCH | VIEW_CONTENT)[],
+    excluded_conversion_event_types?: (ADD_TO_CART | ADD_TO_WISHLIST | PURCHASE | SEARCH | VIEW_CONTENT)[] | null,
+    lookback_window_days?: number,
+    targeting_type?: PROSPECTING | RETARGETING
+  },
+  shopping_type?: DYNAMIC | STATIC,
+  bid_value?: number,
+  goal_value?: number,
+  goal_type?: DAILY_SPEND | LIFETIME_SPEND,
+  bid_type?: CPC | CPM | CPV | CPV6 | CPV15,
+  bid_strategy?: BIDLESS | MANUAL_BIDDING | MAXIMIZE_VOLUME | TARGET_CPX,
+  optimization_goal?: ADD_TO_CART | ADD_TO_WISHLIST | CLICKS | LEAD | PAGE_VISIT | PURCHASE | SEARCH | SIGN_UP | UNKNOWN | VIEW_CONTENT | MOBILE_CONVERSION_INSTALL | MOBILE_CONVERSION_SIGN_UP | MOBILE_CONVERSION_ADD_PAYMENT_INFO | MOBILE_CONVERSION_ADD_TO_CART | MOBILE_CONVERSION_PURCHASE | MOBILE_CONVERSION_COMPLETED_TUTORIAL | MOBILE_CONVERSION_LEVEL_ACHIEVED | MOBILE_CONVERSION_SPEND_CREDITS | MOBILE_CONVERSION_REINSTALL | MOBILE_CONVERSION_UNLOCK_ACHIEVEMENT | MOBILE_CONVERSION_START_TRIAL | MOBILE_CONVERSION_SUBSCRIBE | MOBILE_CONVERSION_ONBOARD_STARTED | MOBILE_CONVERSION_FIRST_TIME_PURCHASE | LANDING_PAGE_VISIT | VIDEO_VIEW_6S | VIDEO_VIEW_15S,
+  targeting?: {
+    carriers?: (ATT_WIRELESS_US | SPRINT_US | TMOBILE_US | VERIZON_US | EE_UK | VODAFONE_UK | O2_UK | THREE_UK | SKY_MOBILE_UK | BT_MOBILE_UK | TALKTALK_UK | VIRGIN_MEDIA_UK | ROGERS_WIRELESS_CA | BELL_MOBILITY_CA | VIRGIN_MOBILE_CA | BELL_MTS_CA | TELUS_MOBILITY_CA | SHAW_MOBILE_CA | HI3G_ACCESS_AB_SE | BOUYGUES_TELECOM | FREE_MOBILE_SAS | TELE2_SWEDEN | SWISSCOM | SOUTHERN_PHONE_COMPANY | EXETEL | TDC_DANMARK | ODIDO_NETHERLANDS | TELENOR_SVERIGE | ICE_NORWAY | OPTUS | HI3G_ACCESS_AB_DK | BELONG | ORANGE_BELGIUM | O2_DEUTSCHLAND | BREDBAND2_AB | SFR | TELIA_NORGE_AS | TELIA_FINLAND | ELISA | VODAFONE_AUSTRALIA | ELISA_MOBILE | TELENOR_AS | PROXIMUS | DNA_OYJ | TELENOR_SVERIGE_AB | EWETEL | SPINTEL | AUSSIE_BROADBAND | ZIGGO | VODAFONE_GERMANY | IINET_LIMITED | WILHELMTEL | SUPERLOOP | TELIA_SE | TELSTRA_INTERNET | ORANGE | TELIA_DK | TMOBILE_NETHERLANDS | WIRELINE | TPG_INTERNET | SALT_MOBILE | VOO | TELIA_NORGE | TELENOR_NORGE | TELIA_MOBILE | TELENET | DEUTSCHE_TELEKOM_AG | SUNRISE | KPN | BOOST_MOBILE | COMCAST | US_CELLULAR)[],
+    communities?: string[],
+    custom_audience_ids?: string[],
+    devices?: {
+      label_map?: Record<string, any[]> | null,
+      max_version?: string | null,
+      min_version?: string | null,
+      os?: ANDROID | IOS | null,
+      type?: DESKTOP | MOBILE
+    }[],
+    excluded_communities?: string[],
+    excluded_custom_audience_ids?: string[],
+    excluded_geolocations?: string[],
+    expand_targeting?: boolean,
+    gender?: FEMALE | MALE,
+    geolocations?: string[],
+    interests?: string[],
+    keywords?: string[],
+    locations?: (FEED | COMMENTS_PAGE)[],
+    platforms?: (ALL | DESKTOP | DESKTOP_LEGACY | MOBILE_NATIVE | MOBILE_WEB | MOBILE_WEB_3X | SHREDTOP)[],
+    age?: {
+      min_age?: number,
+      max_age?: number
+    },
+    languages?: (AR | CS | DA | DE | EL | EN | ES | FI | FR | HU | IT | JA | KO | NL | NO | PL | PT | RO | SV | VI | ZH)[]
+  },
+  view_through_conversion_type?: SEVEN_DAY_CLICKS | SEVEN_DAY_CLICKS_ONE_DAY_VIEW,
+  campaign_objective?: APP_INSTALLS | BRAND_AWARENESS | CATALOG_SALES | CLICKS | CONVERSIONS | IMPRESSIONS | LEAD_GENERATION | SALES | VIDEO_VIEWABLE_IMPRESSIONS,
+  use_catalog?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  audience?: {
+    target_size?: {
+      point_estimate?: number | null,
+      lower_bound?: number | null,
+      upper_bound?: number | null
+    } | null
+  } | null,
+  curves?: {
+    budget?: number | null,
+    reach?: {
+      point_estimate?: number | null,
+      lower_bound?: number | null,
+      upper_bound?: number | null
+    } | null
+  }[] | null,
+  current_plan_projections?: {
+    budget?: number | null,
+    reach_percentage?: {
+      point_estimate?: number | null
+    } | null,
+    impressions?: {
+      point_estimate?: number | null
+    } | null,
+    clicks?: {
+      point_estimate?: number | null
+    } | null,
+    video_views?: {
+      point_estimate?: number | null
+    } | null,
+    reach?: {
+      point_estimate?: number | null
+    } | null,
+    frequency?: {
+      point_estimate?: number | null
+    } | null,
+    cpm?: {
+      point_estimate?: number | null
+    } | null,
+    cpc?: {
+      point_estimate?: number | null
+    } | null,
+    cpv?: {
+      point_estimate?: number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## suggestBid
+
+`forecasts.suggestBid`
+
+Retrieve bid suggestions based on recent auction outcomes for a given set of targeting, budget, and bidding parameters. Use the suggested range to choose a competitive bid. Only calculates; nothing is created.
+
+**Risk:** `read`
+
+```ts
+await corsair.redditads.api.forecasts.suggestBid({
+	data: {
+		bid_type: 'CPC',
+		attribution_type: 'CLICK_THROUGH_CONVERSION',
+		targeting: {
+			carriers: ['ATT_WIRELESS_US'],
+			communities: ['aww'],
+			custom_audience_ids: ['67547345732543'],
+			devices: [{
+				max_version: '9',
+				min_version: '14',
+				os: 'IOS',
+				type: 'DESKTOP',
+			}],
+			excluded_communities: ['politics'],
+			excluded_custom_audience_ids: ['95423594327534'],
+			excluded_geolocations: ['US', '3852263', 'CA:6167865'],
+			excluded_interests: ['entertainment'],
+			excluded_keywords: ['alcohol', 'drugs'],
+			expand_targeting: true,
+			gender: 'MALE',
+			geolocations: ['US', 'CA:6167865'],
+			interests: ['entertainment'],
+			keywords: ['apple', 'computer'],
+			locations: ['FEED'],
+			platforms: ['DESKTOP'],
+			suppression_event_types: ['ALL_FEATURES'],
+			view_modes: ['CARD'],
+			languages: ['EN'],
+		},
+		goal_type: 'IMPRESSIONS',
+		start_time: '2023-11-20T03:00:00Z',
+		end_time: '2023-11-20T03:00:00Z',
+		duration: { start_time: '2023-11-20T03:00:00Z', end_time: '2023-11-21T03:00:00Z' },
+		currency: 'USD',
+		view_through_conversion_type: 'SEVEN_DAY_CLICKS',
+		campaign_objective: 'IMPRESSIONS',
+		use_catalog: false,
+		bid_strategy: 'MAXIMIZE_VOLUME',
+		optimization_goal: 'ADD_TO_CART',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  bid_type?: CPC | CPM | CPV | CPV6 | CPV15,
+  attribution_type?: ALL_CONVERSION | CLICK_THROUGH_CONVERSION | VIEW_THROUGH_CONVERSION,
+  targeting?: {
+    carriers?: (ATT_WIRELESS_US | SPRINT_US | TMOBILE_US | VERIZON_US | EE_UK | VODAFONE_UK | O2_UK | THREE_UK | SKY_MOBILE_UK | BT_MOBILE_UK | TALKTALK_UK | VIRGIN_MEDIA_UK | ROGERS_WIRELESS_CA | BELL_MOBILITY_CA | VIRGIN_MOBILE_CA | BELL_MTS_CA | TELUS_MOBILITY_CA | SHAW_MOBILE_CA | HI3G_ACCESS_AB_SE | BOUYGUES_TELECOM | FREE_MOBILE_SAS | TELE2_SWEDEN | SWISSCOM | SOUTHERN_PHONE_COMPANY | EXETEL | TDC_DANMARK | ODIDO_NETHERLANDS | TELENOR_SVERIGE | ICE_NORWAY | OPTUS | HI3G_ACCESS_AB_DK | BELONG | ORANGE_BELGIUM | O2_DEUTSCHLAND | BREDBAND2_AB | SFR | TELIA_NORGE_AS | TELIA_FINLAND | ELISA | VODAFONE_AUSTRALIA | ELISA_MOBILE | TELENOR_AS | PROXIMUS | DNA_OYJ | TELENOR_SVERIGE_AB | EWETEL | SPINTEL | AUSSIE_BROADBAND | ZIGGO | VODAFONE_GERMANY | IINET_LIMITED | WILHELMTEL | SUPERLOOP | TELIA_SE | TELSTRA_INTERNET | ORANGE | TELIA_DK | TMOBILE_NETHERLANDS | WIRELINE | TPG_INTERNET | SALT_MOBILE | VOO | TELIA_NORGE | TELENOR_NORGE | TELIA_MOBILE | TELENET | DEUTSCHE_TELEKOM_AG | SUNRISE | KPN | BOOST_MOBILE | COMCAST | US_CELLULAR)[] | null,
+    communities?: string[],
+    custom_audience_ids?: string[],
+    devices?: {
+      label_map?: Record<string, any[]> | null,
+      max_version?: string | null,
+      min_version?: string | null,
+      os?: ANDROID | IOS | null,
+      type?: DESKTOP | MOBILE
+    }[],
+    excluded_communities?: string[],
+    excluded_custom_audience_ids?: string[],
+    excluded_geolocations?: string[],
+    excluded_interests?: string[],
+    excluded_keywords?: string[],
+    expand_targeting?: boolean | null,
+    gender?: FEMALE | MALE | null,
+    geolocations?: string[],
+    interests?: string[],
+    keywords?: string[],
+    locations?: (FEED | COMMENTS_PAGE)[],
+    platforms?: (ALL | DESKTOP | DESKTOP_LEGACY | MOBILE_NATIVE | MOBILE_WEB | MOBILE_WEB_3X | SHREDTOP)[],
+    suppression_event_types?: ALL_FEATURES[],
+    view_modes?: (ALL | CARD | CLASSIC | COMPACT | IMMERSIVE)[],
+    languages?: (AR | CS | DA | DE | EL | EN | ES | FI | FR | HU | IT | JA | KO | NL | NO | PL | PT | RO | SV | VI | ZH)[] | null
+  },
+  goal_value?: number,
+  goal_type?: DAILY_SPEND | LIFETIME_SPEND | CLICKS | CONVERSIONS | IMPRESSIONS | PERCENTAGE | VIDEO_VIEWABLE_IMPRESSIONS | null,
+  start_time?: string,
+  end_time?: string,
+  duration: {
+    start_time: string,
+    end_time?: string
+  },
+  currency?: AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYN | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRU | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SOS | SRD | SSP | STN | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | UYI | UYU | UYW | UZS | VES | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XSU | XTS | XUA | XXX | YER | ZAR | ZMW | ZWL,
+  ad_account_id?: string,
+  view_through_conversion_type?: SEVEN_DAY_CLICKS | SEVEN_DAY_CLICKS_ONE_DAY_VIEW | null,
+  campaign_objective?: APP_INSTALLS | BRAND_AWARENESS | CATALOG_SALES | CLICKS | CONVERSIONS | IMPRESSIONS | LEAD_GENERATION | SALES | VIDEO_VIEWABLE_IMPRESSIONS,
+  use_catalog?: boolean,
+  bid_strategy?: BIDLESS | MANUAL_BIDDING | MAXIMIZE_VOLUME | TARGET_CPX | null,
+  optimization_goal?: ADD_TO_CART | ADD_TO_WISHLIST | CLICKS | LEAD | PAGE_VISIT | PURCHASE | SEARCH | SIGN_UP | UNKNOWN | VIEW_CONTENT | MOBILE_CONVERSION_INSTALL | MOBILE_CONVERSION_SIGN_UP | MOBILE_CONVERSION_ADD_PAYMENT_INFO | MOBILE_CONVERSION_ADD_TO_CART | MOBILE_CONVERSION_PURCHASE | MOBILE_CONVERSION_LEVEL_ACHIEVED | MOBILE_CONVERSION_START_TRIAL | MOBILE_CONVERSION_SUBSCRIBE | MOBILE_CONVERSION_FIRST_TIME_PURCHASE | LANDING_PAGE_VISIT | VIDEO_VIEW_6S | VIDEO_VIEW_15S | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  min_bid_value?: number | null,
+  bid_suggestion_median?: number | null,
+  bid_suggestion_min?: number | null,
+  bid_suggestion_max?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

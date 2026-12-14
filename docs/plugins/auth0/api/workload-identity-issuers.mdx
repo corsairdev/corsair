@@ -1,0 +1,267 @@
+---
+title: "Auth0 API: Workload Identity Issuers"
+sidebarTitle: "Workload Identity Issuers"
+description: "Auth0 API reference for Workload Identity Issuers: 5 `auth0.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Auth0 API reference](/plugins/auth0/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workloadIdentityIssuers.create`
+
+Create a workload identity issuer. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.workloadIdentityIssuers.create({ issuer: 'https://login.mycompany.org', jwks_uri: 'https://mycompany.org/callback' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `display_name` | `string` | No | Human-readable name for the issuer. Rejects control characters (C0, DEL, C1). |
+| `issuer` | `string` | Yes | HTTPS URL that identifies the issuer. Unique per tenant. |
+| `jwks_uri` | `string` | Yes | HTTPS URL of the issuer's JWKS. Must resolve to a valid JWKS. |
+| `mappings` | `object[]` | No | Claim mappings. target_claim is unique across mappings. When no mapping has target_claim set to subject, a mapping from sub to subject is added automatically, and it counts toward the 10-mapping limit. |
+
+<AccordionGroup>
+<Accordion title="mappings full type">
+
+```text
+{
+  source_claim: string,
+  target_claim: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Read-only, opaque identifier of the workload identity issuer. Do not parse or rely on how it is derived. |
+| `display_name` | `string \| null` | No | Human-readable name for the issuer. Rejects control characters (C0, DEL, C1). |
+| `issuer` | `string \| null` | No | HTTPS URL that identifies the issuer. Unique per tenant. |
+| `jwks_uri` | `string \| null` | No | HTTPS URL of the issuer's JWKS. Must resolve to a valid JWKS. |
+| `mappings` | `object[] \| null` | No | The issuer's claim mappings. |
+| `created_at` | `string \| null` | No | Timestamp of creation. |
+| `updated_at` | `string \| null` | No | Timestamp of last update. |
+
+<AccordionGroup>
+<Accordion title="mappings full type">
+
+```text
+{
+  source_claim?: string | null,
+  target_claim?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`workloadIdentityIssuers.delete`
+
+Delete a workload identity issuer. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.workloadIdentityIssuers.delete({ issuer_id: 'iss_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuer_id` | `string` | Yes | Read-only, opaque identifier of the workload identity issuer. Do not parse or rely on how it is derived. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`workloadIdentityIssuers.get`
+
+Get a workload identity issuer. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.workloadIdentityIssuers.get({ issuer_id: 'iss_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuer_id` | `string` | Yes | Read-only, opaque identifier of the workload identity issuer. Do not parse or rely on how it is derived. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Read-only, opaque identifier of the workload identity issuer. Do not parse or rely on how it is derived. |
+| `display_name` | `string \| null` | No | Human-readable name for the issuer. Rejects control characters (C0, DEL, C1). |
+| `issuer` | `string \| null` | No | HTTPS URL that identifies the issuer. Unique per tenant. |
+| `jwks_uri` | `string \| null` | No | HTTPS URL of the issuer's JWKS. Must resolve to a valid JWKS. |
+| `mappings` | `object[] \| null` | No | The issuer's claim mappings. |
+| `created_at` | `string \| null` | No | Timestamp of creation. |
+| `updated_at` | `string \| null` | No | Timestamp of last update. |
+
+<AccordionGroup>
+<Accordion title="mappings full type">
+
+```text
+{
+  source_claim?: string | null,
+  target_claim?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`workloadIdentityIssuers.list`
+
+List workload identity issuers. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.workloadIdentityIssuers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Optional Id from which to start selection. |
+| `take` | `number` | No | Number of results per page. Defaults to 50; values that are not a positive integer fall back to 50 and values above 100 are capped at 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string \| null` | No | A cursor to be used as the "from" query parameter for the next page of results. |
+| `workload_identity_issuers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workload_identity_issuers full type">
+
+```text
+{
+  id?: string | null,
+  display_name?: string | null,
+  issuer?: string | null,
+  jwks_uri?: string | null,
+  mappings?: {
+    source_claim?: string | null,
+    target_claim?: string | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`workloadIdentityIssuers.update`
+
+Update a workload identity issuer. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.workloadIdentityIssuers.update({ issuer_id: 'iss_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuer_id` | `string` | Yes | Read-only, opaque identifier of the workload identity issuer. Do not parse or rely on how it is derived. |
+| `display_name` | `string \| null` | No | Human-readable name for the issuer. Rejects control characters (C0, DEL, C1). |
+| `issuer` | `string` | No | HTTPS URL that identifies the issuer. Unique per tenant. |
+| `jwks_uri` | `string` | No | HTTPS URL of the issuer's JWKS. Must resolve to a valid JWKS. |
+| `mappings` | `object[] \| null` | No | Claim mappings. target_claim is unique across mappings. When no mapping has target_claim set to subject, a mapping from sub to subject is added automatically, and it counts toward the 10-mapping limit. |
+
+<AccordionGroup>
+<Accordion title="mappings full type">
+
+```text
+{
+  source_claim: string,
+  target_claim: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Read-only, opaque identifier of the workload identity issuer. Do not parse or rely on how it is derived. |
+| `display_name` | `string \| null` | No | Human-readable name for the issuer. Rejects control characters (C0, DEL, C1). |
+| `issuer` | `string \| null` | No | HTTPS URL that identifies the issuer. Unique per tenant. |
+| `jwks_uri` | `string \| null` | No | HTTPS URL of the issuer's JWKS. Must resolve to a valid JWKS. |
+| `mappings` | `object[] \| null` | No | The issuer's claim mappings. |
+| `created_at` | `string \| null` | No | Timestamp of creation. |
+| `updated_at` | `string \| null` | No | Timestamp of last update. |
+
+<AccordionGroup>
+<Accordion title="mappings full type">
+
+```text
+{
+  source_claim?: string | null,
+  target_claim?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,185 @@
+---
+title: "PredictLeads API: Sec Filings"
+sidebarTitle: "Sec Filings"
+description: "PredictLeads API reference for Sec Filings: 2 `predictleads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PredictLeads API reference](/plugins/predictleads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`secFilings.get`
+
+Get a single SEC Filing by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.predictleads.api.secFilings.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | SECFiling's ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `included` | `object[] \| null` | No | Contains objects referenced in property `relationships`. |
+| `meta` | `object \| null` | No | Meta information about `SECFilingsDataset` object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    form_type?: string | null,
+    filed_at?: string | null,
+    report_date?: string | null | null,
+    source_url?: string | null | null,
+    document?: string | null | null
+  } | null,
+  relationships?: {
+    company?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    domain?: string | null,
+    company_name?: string | null | null,
+    ticker?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  schema_version?: string | null,
+  record_state?: string | null,
+  count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForCompany
+
+`secFilings.listForCompany`
+
+Returns a list of company's SEC Filings, ordered by the `filed_at`, descending.
+
+**Risk:** `read`
+
+```ts
+await corsair.predictleads.api.secFilings.listForCompany({ company_id_or_domain: 'example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id_or_domain` | `string` | Yes | Company's ID or domain. |
+| `form_types` | `(25 \| 6-K \| 8-K \| 10-K \| 10-Q \| 20-F \| 40-F)[]` | No | One or more valid form types. |
+| `filed_at_from` | `string` | No | Only return `SECFilings` filed after given date (ISO 8601). |
+| `filed_at_until` | `string` | No | Only return `SECFilings` filed before given date (ISO 8601). |
+| `page` | `number` | No | Page number of shown items. &lt;br&gt; **NOTE**: If the parameter is not provided, the meta property `count` will be omitted from response for performance reasons. |
+| `limit` | `number` | No | Limit the number of shown items per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `included` | `object[] \| null` | No | Contains objects referenced in property `relationships`. |
+| `meta` | `object \| null` | No | Meta information about `SECFilingsDataset` object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    form_type?: string | null,
+    filed_at?: string | null,
+    report_date?: string | null | null,
+    source_url?: string | null | null,
+    document?: string | null | null
+  } | null,
+  relationships?: {
+    company?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    domain?: string | null,
+    company_name?: string | null | null,
+    ticker?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  schema_version?: string | null,
+  record_state?: string | null,
+  count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

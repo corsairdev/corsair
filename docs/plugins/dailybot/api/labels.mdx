@@ -1,0 +1,373 @@
+---
+title: "Dailybot API: Labels"
+sidebarTitle: "Labels"
+description: "Dailybot API reference for Labels: 8 `dailybot.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dailybot API reference](/plugins/dailybot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`labels.archive`
+
+Archives a Label (sets is_archived=true). Idempotent. Archived labels cannot be newly assigned but may remain on existing items.
+
+**Risk:** `write`
+
+```ts
+await corsair.dailybot.api.labels.archive({ label_uuid: 'd1f3b5c7-9e0a-4c2e-b4d6-8f0a2c4e6b59' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label_uuid` | `string` | Yes | Label UUID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid?: string | null | null,
+  name?: string | null | null,
+  is_archived?: boolean | null | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`labels.create`
+
+Creates an organization Label. Requires Labels entitlement (feature enabled) and can_create permission. Label names are case-insensitive unique per organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.dailybot.api.labels.create({ name: 'Release', color: '#4F46E5', description: 'Release-train check-ins and forms' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Label name, unique per organization (case-insensitive). |
+| `color` | `string` | No | Hex color such as #4F46E5; a system color when left out. |
+| `description` | `string \| null` | No | Label description. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid?: string | null | null,
+  name?: string | null | null,
+  color?: string | null | null,
+  description?: string | null | null,
+  is_archived?: boolean | null | null,
+  usage?: {
+  } | null | null,
+  permissions?: {
+  } | null | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`labels.delete`
+
+Permanently deletes a Label. Elevated role required (can_hard_delete). Returns 409 when the label is still attached to items — archive or detach first. Returns 409 while the label is still on any item.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dailybot.api.labels.delete({ label_uuid: 'd1f3b5c7-9e0a-4c2e-b4d6-8f0a2c4e6b59' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label_uuid` | `string` | Yes | Label UUID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Dailybot accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`labels.get`
+
+Retrieve one organization Label by UUID, including usage counts and per-caller permissions.
+
+**Risk:** `read`
+
+```ts
+await corsair.dailybot.api.labels.get({ label_uuid: 'd1f3b5c7-9e0a-4c2e-b4d6-8f0a2c4e6b59' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label_uuid` | `string` | Yes | Label UUID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null \| null` | No | — |
+| `name` | `string \| null \| null` | No | — |
+| `color` | `string \| null \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `is_archived` | `boolean \| null \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `last_applied_at` | `string \| null \| null` | No | String (ISO 8601) \| null |
+| `permissions` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="usage full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEntitlement
+
+`labels.getEntitlement`
+
+Returns whether the caller is entitled to Labels (feature enabled for the organization and caller is not a guest). Always returns entitlement flags — never gates the response itself. Feature-off and guest users receive entitled=false with reason codes.
+
+**Risk:** `read`
+
+```ts
+await corsair.dailybot.api.labels.getEntitlement({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitled` | `boolean \| null \| null` | No | — |
+| `feature` | `string \| null \| null` | No | — |
+| `reason` | `string \| null \| null` | No | Feature_not_enabled \| guest_not_allowed \| organization_ |
+| `is_guest` | `boolean \| null \| null` | No | — |
+| `can_create` | `boolean \| null \| null` | No | — |
+| `can_manage_all` | `boolean \| null \| null` | No | — |
+| `can_hard_delete` | `boolean \| null \| null` | No | — |
+| `can_manage` | `boolean \| null \| null` | No | Same as can_create when entitled |
+
+
+
+---
+
+## list
+
+`labels.list`
+
+Paginated list of organization Labels for Settings and pickers. Requires Labels entitlement (feature enabled). Each row includes canonical usage: &#123;forms, automations, checkins, total&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.dailybot.api.labels.list({ search: 'release', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Case-insensitive substring on label name. |
+| `owner_user_ids` | `string` | No | Filter by creator UUIDs (max 50). |
+| `is_archived` | `boolean` | No | When true, list archived labels. Default false. |
+| `order` | `name \| usage \| last_applied_at \| created_at` | No | Sort field: name, usage, last_applied_at, created_at. Default name. |
+| `is_ascend` | `boolean` | No | Sort direction. Default ascending for name. |
+| `limit` | `number` | No | Page size. Default 20, min 1, max 100. |
+| `offset` | `number` | No | Pagination offset. Default 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Total number of matching items across all pages. |
+| `next` | `string \| null \| null` | No | URL of the next page, or null on the last page. |
+| `previous` | `string \| null \| null` | No | URL of the previous page, or null on the first page. |
+| `results` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+}[]& (
+  {
+  }[] | null
+) | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listItems
+
+`labels.listItems`
+
+Paginated list of Forms, Automations, and Check-ins associated with a Label. Visibility-aware — only items the caller can see are returned (powers the associated-items modal in Settings).
+
+**Risk:** `read`
+
+```ts
+await corsair.dailybot.api.labels.listItems({ label_uuid: 'd1f3b5c7-9e0a-4c2e-b4d6-8f0a2c4e6b59', type: 'forms' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label_uuid` | `string` | Yes | Label UUID. |
+| `type` | `forms \| automations \| checkins` | No | Filter by item type: forms, automations, checkins. |
+| `search` | `string` | No | Case-insensitive search on item name. |
+| `limit` | `number` | No | Page size. Default 20, max 100. |
+| `offset` | `number` | No | Pagination offset. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Total number of matching items across all pages. |
+| `next` | `string \| null \| null` | No | URL of the next page, or null on the last page. |
+| `previous` | `string \| null \| null` | No | URL of the previous page, or null on the first page. |
+| `results` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+}[]& (
+  {
+  }[] | null
+) | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`labels.update`
+
+Partial update of a Label (name, color, description, is_archived). Requires can_edit on the label.
+
+**Risk:** `write`
+
+```ts
+await corsair.dailybot.api.labels.update({ label_uuid: 'd1f3b5c7-9e0a-4c2e-b4d6-8f0a2c4e6b59', color: '#059669' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label_uuid` | `string` | Yes | Label UUID. |
+| `name` | `string` | No | Label name, unique per organization (case-insensitive). |
+| `color` | `string` | No | Hex color such as #4F46E5; a system color when left out. |
+| `description` | `string \| null` | No | Label description. |
+| `is_archived` | `boolean` | No | Archive or restore the label. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid?: string | null | null,
+  name?: string | null | null,
+  color?: string | null | null,
+  is_archived?: boolean | null | null,
+  usage?: {
+  } | null | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

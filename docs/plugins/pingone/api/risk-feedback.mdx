@@ -1,0 +1,296 @@
+---
+title: "PingOne API: Risk Feedback"
+sidebarTitle: "Risk Feedback"
+description: "PingOne API reference for Risk Feedback: 2 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## send
+
+`riskFeedback.send`
+
+Sends feedback regarding the results of a single risk evaluation that was carried out. The body of the request includes the required `occurredFrom` field but does not include the `occurredTo` field, which is required only when `subject.type` is set to TIME_RANGE. The Content-Type header request is set to `application/vnd.pingidentity.risk.feedback.v2+json`. This instructs PingOne to use risk evaluation feedback v2. The reference documents these request shapes: time range.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.riskFeedback.send({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	subject: { type: 'TIME_RANGE' },
+	occurredFrom: '2026-05-03T08:00:00.000Z',
+	occurredTo: '2026-05-05T08:00:00.000Z',
+	verdict: 'FRAUD',
+	trigger: 'THIRD_PARTY_SIGNAL',
+	flowType: 'TRANSACTION',
+	fraudType: 'account takeover',
+	confirmedAt: '2026-05-15T10:30:00.000Z',
+	reason: 'Third-party fraud notifications identified unauthorized transaction activity during this period.',
+	analyst: 'analyst_1234@pingidentity.com',
+	confidence: 'HIGH',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `subject` | `object` | Yes | — |
+| `verdict` | `string` | Yes | — |
+| `trigger` | `string` | No | — |
+| `flowType` | `string` | No | — |
+| `fraudType` | `string` | No | — |
+| `occurredFrom` | `string` | Yes | — |
+| `confirmedAt` | `string` | No | — |
+| `reason` | `string` | No | — |
+| `analyst` | `string` | No | — |
+| `confidence` | `string` | No | — |
+| `attributes` | `object` | No | — |
+| `occurredTo` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="subject full type">
+
+```text
+{
+  type?: string,
+  value?: string
+}
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+  userPhoneNumber?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `subject` | `object \| null` | No | — |
+| `verdict` | `string \| null` | No | — |
+| `occurredFrom` | `string \| null` | No | — |
+| `trigger` | `string \| null` | No | — |
+| `flowType` | `string \| null` | No | — |
+| `confirmedAt` | `string \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `analyst` | `string \| null` | No | — |
+| `confidence` | `string \| null` | No | — |
+| `fraudType` | `string \| null` | No | — |
+| `attributes` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  environment?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subject full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+  userPhoneNumber?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendBulk
+
+`riskFeedback.sendBulk`
+
+Sends feedback regarding the results of two risk evaluations that were carried out. The body of the request includes the required `occurredFrom` field but does not include the `occurredTo` field, which is required only when `subject.type` is set to TIME_RANGE. The Content-Type header request is set to `application/vnd.pingidentity.risk.feedback.bulk.v2+json`. This instructs PingOne to use risk evaluation feedback v2 and indicates that the request includes multiple feedback items (bulk mode).
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.riskFeedback.sendBulk({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	failOnErrors: 1,
+	items: [{
+		subject: { type: 'RISK_EVALUATION_ID', value: 'd1b638b4-638e-4c56-8fc6-872691c1bab1' },
+		verdict: 'FRAUD',
+		trigger: 'CHARGEBACK',
+		flowType: 'TRANSACTION',
+		fraudType: 'account takeover',
+		occurredFrom: '2026-05-14T10:30:00.000Z',
+		confirmedAt: '2026-05-15T10:30:00.000Z',
+		reason: 'An end user reported unauthorized pay transaction',
+		analyst: 'analyst_1234@pingidentity.com',
+		confidence: 'HIGH',
+		attributes: { userPhoneNumber: '+1.5125551111' },
+	}, {
+		subject: { type: 'RISK_EVALUATION_ID', value: 'd1b638b4-638e-4c56-8fc6-872691c1bab7' },
+		verdict: 'LEGITIMATE',
+		trigger: 'CUSTOMER_COMPLAINT',
+		flowType: 'AUTHENTICATION',
+		confirmedAt: '2026-05-17T10:30:00.000Z',
+		reason: 'Authentication failed for a legitimate user',
+		analyst: 'analyst_1234@pingidentity.com',
+		confidence: 'HIGH',
+		attributes: { userPhoneNumber: '+1.5125551111' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `failOnErrors` | `number` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  subject: {
+    type: string,
+    value: string
+  },
+  verdict: string,
+  trigger?: string,
+  flowType?: string,
+  fraudType?: string,
+  occurredFrom?: string,
+  confirmedAt?: string,
+  reason?: string,
+  analyst?: string,
+  confidence?: string,
+  attributes?: {
+    userPhoneNumber?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summary` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `responses` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  requested?: number | null,
+  errors?: number | null,
+  successful?: number | null,
+  skipped?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  $ref?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="responses full type">
+
+```text
+{
+  status?: string | null,
+  body?: {
+    _links?: {
+      environment?: {
+        href?: string | null
+      } | null
+    } | null,
+    id?: string | null,
+    environment?: {
+      id?: string | null
+    } | null,
+    subject?: {
+      type?: string | null,
+      value?: string | null
+    } | null,
+    verdict?: string | null,
+    occurredFrom?: string | null,
+    trigger?: string | null,
+    flowType?: string | null,
+    confirmedAt?: string | null,
+    reason?: string | null,
+    analyst?: string | null,
+    confidence?: string | null,
+    fraudType?: string | null,
+    attributes?: {
+      userPhoneNumber?: string | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    code?: string | null,
+    message?: string | null,
+    details?: {
+      code?: string | null,
+      target?: string | null,
+      message?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

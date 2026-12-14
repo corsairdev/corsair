@@ -1,0 +1,495 @@
+---
+title: "PromptLayer API: Workflows"
+sidebarTitle: "Workflows"
+description: "PromptLayer API reference for Workflows: 6 `promptlayer.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PromptLayer API reference](/plugins/promptlayer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workflows.create`
+
+Create a new Workflow or create a new version of an existing Workflow programmatically. Use this endpoint when you want to define the full workflow graph, including nodes, edges, input variables, folder placement, release labels, and external IDs. ENDPOINT headers are masked as *** and URLs omit queries and fragments. Sending these values back overwrites stored configuration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.promptlayer.api.workflows.create({
+	name: 'greeting-workflow',
+	commit_message: 'Initial version',
+	nodes: [{
+		name: 'greeting',
+		node_type: 'VARIABLE',
+		is_output_node: true,
+		configuration: {
+			value: { type: 'string', value: 'Hello, World!' },
+		},
+		dependencies: [],
+	}],
+	release_labels: ['production'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name for a new workflow. If not provided, a name will be auto-generated. |
+| `workflow_id` | `number \| null` | No | The ID of an existing workflow to create a new version for. |
+| `workflow_name` | `string \| null` | No | The name of an existing workflow to create a new version for. |
+| `folder_id` | `number \| null` | No | The folder ID to place the workflow in. |
+| `commit_message` | `string \| null` | No | A message describing the changes in this version. |
+| `nodes` | `object[]` | Yes | Complete list of workflow nodes. At least one node must be marked is_output_node=true. |
+| `required_input_variables` | `Record<string, string>` | No | A mapping of variable names to their types. |
+| `edges` | `object[] \| null` | No | Conditional edges between nodes. |
+| `release_labels` | `string[] \| null` | No | Labels to attach to this version. |
+| `external_ids` | `object[]` | No | Identifiers from other systems. |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  name: string,
+  node_type: string,
+  configuration: {
+  },
+  dependencies?: string[],
+  is_output_node: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="edges full type">
+
+```text
+{
+  source_node_name: string,
+  target_node_name: string,
+  is_and: boolean,
+  conditionals: {
+    position: number,
+    operator: = | != | < |> | <= |>= | in | not_in | is_null | is_not_null,
+    left_config: {
+    },
+    right_config: {
+    }
+  }[]
+}[] | null
+```
+</Accordion>
+
+<Accordion title="external_ids full type">
+
+```text
+{
+  source: string,
+  external_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Indicates if the request was successful. |
+| `workflow_id` | `number \| null` | No | The ID of the workflow. |
+| `workflow_name` | `string \| null` | No | The name of the workflow. |
+| `workflow_version_id` | `number \| null` | No | The ID of the created workflow version. |
+| `version_number` | `number \| null` | No | The version number. |
+| `base_version` | `number \| null \| null` | No | The base version this was created from (PATCH only). |
+| `release_labels` | `string[] \| null \| null` | No | Labels attached to this version. |
+| `nodes` | `object[] \| null` | No | Summary of nodes in the workflow. |
+| `required_input_variables` | `Record<string, string> \| null` | No | Required input variables for the workflow. |
+| `external_ids` | `object[] \| null` | No | External ID mappings for the workflow. |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  node_type?: string | null,
+  is_output_node?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="external_ids full type">
+
+```text
+{
+  source?: string | null,
+  external_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`workflows.get`
+
+Retrieve a workflow by ID or name, including full node configuration, edges, and version details. By default, the latest version is returned. ENDPOINT headers are masked as *** and URLs omit queries and fragments. Sending these values back overwrites stored configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.promptlayer.api.workflows.get({ workflow_id_or_name: 'my-workflow', version: 3, label: 'production' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_id_or_name` | `string` | Yes | The agent ID or name. |
+| `version` | `number` | No | Specific version number to retrieve. Mutually exclusive with `label`. |
+| `label` | `string` | No | Release label name to retrieve (e.g. 'prod', 'staging'). Mutually exclusive with `version`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `workflow_id` | `number \| null` | No | Unique identifier for the agent |
+| `workflow_name` | `string \| null` | No | Name of the agent |
+| `version` | `number \| null` | No | Version number |
+| `workflow_version_id` | `number \| null` | No | Unique identifier for this version |
+| `commit_message` | `string \| null \| null` | No | Commit message for this version |
+| `required_input_variables` | `Record<string, string> \| null \| null` | No | Input variable names mapped to their types |
+| `release_labels` | `string[] \| null` | No | Release labels attached to this version |
+| `created_at` | `string \| null \| null` | No | ISO 8601 timestamp of when this version was created |
+| `nodes` | `object[] \| null` | No | Full node definitions including configuration and dependencies |
+| `edges` | `object[] \| null` | No | Connections between nodes with optional conditionals |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | null,
+  workflow_version_id?: number | null,
+  name?: string | null,
+  node_type?: string | null,
+  is_output_node?: boolean | null,
+  configuration?: {
+  } | null,
+  dependencies?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="edges full type">
+
+```text
+{
+  id?: string | null,
+  source_node_name?: string | null,
+  target_node_name?: string | null,
+  is_and?: boolean | null,
+  conditionals?: {
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`workflows.list`
+
+Get one page of workflows. When the response has a next_num, pass it as page to get the next page. ENDPOINT headers are masked as *** and URLs omit queries and fragments. Sending these values back overwrites stored configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.promptlayer.api.workflows.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number for pagination. |
+| `per_page` | `number` | No | Number of items per page. |
+| `created_by_email` | `string` | No | Filter by the creator's email address. |
+| `created_after` | `string` | No | Filter resources created at or after this timestamp. |
+| `created_before` | `string` | No | Filter resources created at or before this timestamp. |
+| `updated_after` | `string` | No | Filter resources updated at or after this timestamp. |
+| `updated_before` | `string` | No | Filter resources updated at or before this timestamp. |
+| `external_source` | `string` | No | External ID source to filter by. Must be provided with external_id. |
+| `external_id` | `string` | No | External ID value to filter by. Must be provided with external_source. |
+| `sort_by` | `created_at \| updated_at \| name \| id` | No | Sort field. |
+| `sort_order` | `asc \| desc` | No | Sort direction. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `page` | `number \| null` | No | Current page number |
+| `per_page` | `number \| null` | No | Number of items per page |
+| `total` | `number \| null \| null` | No | Total number of items |
+| `pages` | `number \| null` | No | Total number of pages |
+| `has_next` | `boolean \| null` | No | Whether there is a next page |
+| `has_prev` | `boolean \| null` | No | Whether there is a previous page |
+| `next_num` | `number \| null \| null` | No | Next page number if available |
+| `prev_num` | `number \| null \| null` | No | Previous page number if available |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  workspace_id?: number | null,
+  user_id?: number | null | null,
+  name?: string | null,
+  is_deleted?: boolean | null,
+  latest_version_number?: number | null | null,
+  release_labels?: string[] | null,
+  external_ids?: {
+    source?: string | null,
+    external_id?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLabels
+
+`workflows.listLabels`
+
+List all release labels for a workflow. Returns each label with its name, ID, and the version it points to.
+
+**Risk:** `read`
+
+```ts
+await corsair.promptlayer.api.workflows.listLabels({ workflow_id_or_name: 'support-workflow' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_id_or_name` | `string` | Yes | The agent ID or name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `release_labels` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="release_labels full type">
+
+```text
+{
+  release_label?: string | null,
+  release_label_id?: number | null,
+  workflow_version_id?: number | null,
+  workflow_version_number?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## run
+
+`workflows.run`
+
+Initiate an execution of a Workflow by name. You can run the latest version, choose a version by label or version number, pass input variables and metadata, and optionally receive results asynchronously with a callback URL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.promptlayer.api.workflows.run({
+	workflow_name: 'support-workflow',
+	input_variables: { user_message: 'I need help with billing' },
+	metadata: { environment: 'production' },
+	return_all_outputs: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_name` | `string` | Yes | The name of the workflow to execute. |
+| `workflow_label_name` | `string \| null` | No | Specify a workflow label name to run a specific labeled version. |
+| `workflow_version_number` | `number \| null` | No | Specify a workflow version number to run a specific version. |
+| `metadata` | `Record<string, string> \| null` | No | A dictionary of metadata key-value pairs. |
+| `input_variables` | `object` | No | A dictionary of input variables required by the workflow. |
+| `return_all_outputs` | `boolean` | No | If set to `true`, all outputs from the workflow execution will be returned. |
+| `callback_url` | `string \| null` | No | HTTP URL where execution results are posted asynchronously. When provided, the API returns 202 Accepted immediately. |
+
+<AccordionGroup>
+<Accordion title="input_variables full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Indicates if the request was successful. |
+| `message` | `string \| null` | No | A message describing the result. |
+| `warning` | `string \| null \| null` | No | Warning about missing or unused input variables, if any. |
+| `workflow_version_execution_id` | `number \| null` | No | The ID of the created workflow execution. |
+
+
+
+---
+
+## update
+
+`workflows.update`
+
+Partially update a Workflow by creating a new version from an existing base version. Use this endpoint when you want to change only selected nodes or version metadata without resending the complete workflow graph. ENDPOINT headers are masked as *** and URLs omit queries and fragments. Sending these values back overwrites stored configuration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.promptlayer.api.workflows.update({
+	workflow_id_or_name: 'support-workflow',
+	commit_message: 'Updated prompt template version',
+	nodes: {
+		response_generator: {
+			configuration: {
+				template: { prompt_name: 'response-v2', label: 'production' },
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_id_or_name` | `string` | Yes | The ID or name of the workflow to update. |
+| `base_version` | `number \| null` | No | The version number to base changes on. Defaults to the latest version. |
+| `commit_message` | `string \| null` | No | A message describing the changes. |
+| `nodes` | `object \| null` | No | Node updates keyed by node name. Provide an object to add/update a node, or null to remove a node. Node configuration is deep-merged; dependencies are replaced. |
+| `required_input_variables` | `Record<string, string> \| null` | No | If provided, replaces the input variables entirely. |
+| `edges` | `object[] \| null` | No | If provided, replaces edges entirely. If omitted, existing edges are copied except edges that reference removed nodes. |
+| `release_labels` | `string[] \| null` | No | Labels to move or attach to the newly created workflow version. |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+Record<string, {
+  node_type?: string | null,
+  configuration?: {
+  } | null,
+  dependencies?: string[] | null,
+  is_output_node?: boolean | null
+} | null> | null
+```
+</Accordion>
+
+<Accordion title="edges full type">
+
+```text
+{
+  source_node_name: string,
+  target_node_name: string,
+  is_and: boolean,
+  conditionals: {
+    position: number,
+    operator: = | != | < |> | <= |>= | in | not_in | is_null | is_not_null,
+    left_config: {
+    },
+    right_config: {
+    }
+  }[]
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Indicates if the request was successful. |
+| `workflow_id` | `number \| null` | No | The ID of the workflow. |
+| `workflow_name` | `string \| null` | No | The name of the workflow. |
+| `workflow_version_id` | `number \| null` | No | The ID of the created workflow version. |
+| `version_number` | `number \| null` | No | The version number. |
+| `base_version` | `number \| null \| null` | No | The base version this was created from (PATCH only). |
+| `release_labels` | `string[] \| null \| null` | No | Labels attached to this version. |
+| `nodes` | `object[] \| null` | No | Summary of nodes in the workflow. |
+| `required_input_variables` | `Record<string, string> \| null` | No | Required input variables for the workflow. |
+| `external_ids` | `object[] \| null` | No | External ID mappings for the workflow. |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  node_type?: string | null,
+  is_output_node?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="external_ids full type">
+
+```text
+{
+  source?: string | null,
+  external_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

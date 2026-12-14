@@ -1,0 +1,409 @@
+---
+title: "Tailscale API: Logging"
+sidebarTitle: "Logging"
+description: "Tailscale API reference for Logging: 8 `tailscale.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Tailscale API reference](/plugins/tailscale/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## awsExternalId.get
+
+`logging.awsExternalId.get`
+
+Get (or create on first use) the AWS external ID to put in an IAM role trust policy before streaming logs to S3.
+
+**Risk:** `write`
+
+```ts
+await corsair.tailscale.api.logging.awsExternalId.get({ reusable: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+| `reusable` | `boolean` | No | If set to true, this same AWS external id will be returned on future calls to this endpoint, if and only if those calls also mark `reusable` as true, and the ID has not yet been linked with an AWS account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string \| null` | No | The external id that Tailscale will supply to AWS when authenticating using role-based authentication. |
+| `tailscaleAwsAccountId` | `string \| null` | No | The AWS account id that Tailscale will supply to AWS when authenticating using role-based authentication. |
+
+
+
+---
+
+## awsExternalId.validate
+
+`logging.awsExternalId.validate`
+
+Check that an IAM role trusts Tailscale with this external ID, before log streaming to S3 is turned on.
+
+**Risk:** `read`
+
+```ts
+await corsair.tailscale.api.logging.awsExternalId.validate({ id: 'ext123', roleArn: 'arn:aws:iam::123456789012:role/tailscale-logs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+| `id` | `string` | Yes | The AWS external ID to validate. |
+| `roleArn` | `string` | No | ARN of the AWS IAM role to validate with this external ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Tailscale accepted the call; it answers with no body. |
+
+
+
+---
+
+## configurationLogs.list
+
+`logging.configurationLogs.list`
+
+Read the configuration audit log between start and end (RFC 3339): who changed the policy file, approved or deleted a device, created a key, changed a setting, with old and new values. Filter by actor, target or event (TAILNET.UPDATE.ACL, NODE.CREATE, NODE.APPROVE, API_KEY.CREATE, USER.UPDATE.USER_ROLE, ...). Use it to answer "who changed what, and when".
+
+**Risk:** `read`
+
+```ts
+await corsair.tailscale.api.logging.configurationLogs.list({
+	start: '2026-11-19T00:00:00Z',
+	end: '2026-11-20T00:00:00Z',
+	event: ['TAILNET.UPDATE.ACL'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+| `start` | `string` | Yes | The start of the time window for which to retrieve logs, in RFC 3339 format. |
+| `end` | `string` | Yes | The end of the time window for which to retrieve logs, in RFC 3339 format. |
+| `actor` | `string[]` | No | List of filters on actors, either exact actor IDs or a wildcard search on login name or display name indicated as `~search`. |
+| `target` | `string[]` | No | List of target elements for which to filter, attempts to match any part of any of the targets to any of the given strings. |
+| `event` | `(ADMIN_CONSOLE.LOGIN \| ADMIN_CONSOLE.LOGOUT \| API_KEY.CREATE \| API_KEY.EXPIRED \| API_KEY.REVOKE \| BILLING.CANCEL.SUBSCRIPTION \| BILLING.CREATE.SUBSCRIPTION \| BILLING.UPDATE.ADDRESS \| BILLING.UPDATE.BILLING_OWNER \| BILLING.UPDATE.EMAIL \| BILLING.UPDATE.PAYMENT_INFO \| BILLING.UPDATE.STRIPE_CUSTOMER_ID \| BILLING.UPDATE.SUBSCRIPTION \| FAILED_REQUEST.UPDATE \| GROUP.PUSH_GROUP.ATTRIBUTES \| GROUP.UPDATE.USER_ROLE \| INVITE.ACCEPT.FEATURE \| INVITE.ACCEPT.NODE_SHARE \| INVITE.ACCEPT.TAILNET_INVITE \| INVITE.CREATE.FEATURE \| INVITE.CREATE.NODE_SHARE \| INVITE.CREATE.TAILNET_INVITE \| INVITE.DELETE.NODE_SHARE \| INVITE.DELETE.TAILNET_INVITE \| INVITE.RESEND.NODE_SHARE \| INVITE.RESEND.TAILNET_INVITE \| NODE.APPROVE \| NODE.CREATE \| NODE.CREATE.ATTRIBUTES \| NODE.DELETE \| NODE.DELETE.ATTRIBUTES \| NODE.DISABLE.KEY_EXPIRY \| NODE.DISCONNECT_NODE.CLIENT_LOG \| NODE.ENABLE.KEY_EXPIRY \| NODE.EXPIRED.KEY_EXPIRY_TIME \| NODE.LOGIN \| NODE.LOGOUT \| NODE.REVOKE \| NODE.UPDATE.ACL_TAGS \| NODE.UPDATE.ALLOWED_IPS \| NODE.UPDATE.ATTRIBUTES \| NODE.UPDATE.AUTO_APPROVED_ROUTES \| NODE.UPDATE.EXIT_NODE \| NODE.UPDATE.KEY_EXPIRY_TIME \| NODE.UPDATE.MACHINE_NAME \| NODE.UPDATE.POSTURE_IDENTITY \| NODE.UPDATE.TKA \| SHARE.CREATE \| SHARE.DELETE \| SHARE.UPDATE \| TAILNET.ACCEPT.FEATURE \| TAILNET.CREATE \| TAILNET.CREATE.LOGSTREAM_ENDPOINT \| TAILNET.CREATE.POSTURE_INTEGRATION \| TAILNET.CREATE.TKA \| TAILNET.DELETE.LOGSTREAM_ENDPOINT \| TAILNET.DELETE.POSTURE_INTEGRATION \| TAILNET.DELETE.TKA \| TAILNET.DISABLE.COLLECT_POSTURE_IDENTITY \| TAILNET.DISABLE.COLLECT_SERVICES \| TAILNET.DISABLE.FILE_SHARING \| TAILNET.DISABLE.GEOSTEERING \| TAILNET.DISABLE.HTTPS \| TAILNET.DISABLE.LOG_EXIT_FLOWS \| TAILNET.DISABLE.MACHINE_APPROVAL_NEEDED \| TAILNET.DISABLE.MAGIC_DNS \| TAILNET.DISABLE.MULLVAD_VPN \| TAILNET.DISABLE.NETWORK_FLOW_LOGGING \| TAILNET.DISABLE.SCIM \| TAILNET.DISABLE.TKA \| TAILNET.DISABLE.USER_APPROVAL_REQUIRED \| TAILNET.ENABLE.COLLECT_POSTURE_IDENTITY \| TAILNET.ENABLE.COLLECT_SERVICES \| TAILNET.ENABLE.FILE_SHARING \| TAILNET.ENABLE.GEOSTEERING \| TAILNET.ENABLE.HTTPS \| TAILNET.ENABLE.LOG_EXIT_FLOWS \| TAILNET.ENABLE.MACHINE_APPROVAL_NEEDED \| TAILNET.ENABLE.MAGIC_DNS \| TAILNET.ENABLE.MULLVAD_VPN \| TAILNET.ENABLE.NETWORK_FLOW_LOGGING \| TAILNET.ENABLE.SCIM \| TAILNET.ENABLE.TKA \| TAILNET.ENABLE.USER_APPROVAL_REQUIRED \| TAILNET.JOIN \| TAILNET.JOIN_WAITLIST.FEATURE \| TAILNET.LEAVE \| TAILNET.UPDATE.ACCOUNT_EMAIL \| TAILNET.UPDATE.ACL \| TAILNET.UPDATE.DNS_CONFIG \| TAILNET.UPDATE.LOGSTREAM_ENDPOINT \| TAILNET.UPDATE.MAX_KEY_DURATION \| TAILNET.UPDATE.POSTURE_INTEGRATION \| TAILNET.UPDATE.ROUTE_SELECTION \| TAILNET.UPDATE.SECURITY_EMAIL \| TAILNET.UPDATE.SUPPORT_EMAIL \| TAILNET.UPDATE.TCD \| TAILNET.UPDATE.TKA \| TAILNET.VERIFY.ACCOUNT_EMAIL \| TAILNET.VERIFY.SECURITY_EMAIL \| TAILNET.VERIFY.SUPPORT_EMAIL \| USER.APPROVE \| USER.CREATE \| USER.DELETE \| USER.INVITE \| USER.PUSH_USER.ATTRIBUTES \| USER.RESEND.TAILNET_INVITE \| USER.RESTORE \| USER.RESTORE_GLOBAL \| USER.SUSPEND \| USER.SUSPEND_GLOBAL \| USER.UPDATE.USER_ROLE \| WEBHOOK_ENDPOINT.CREATE \| WEBHOOK_ENDPOINT.DELETE \| WEBHOOK_ENDPOINT.UPDATE.SECRET \| WEBHOOK_ENDPOINT.UPDATE.SUBSCRIBED_EVENTS \| WEB_INTERFACE.LOGIN \| WEB_INTERFACE.LOGOUT \| PAM_CONNECTOR.CREATE \| PAM_CONNECTOR.CREATE.ACCESS_TOKEN \| PAM_CONNECTOR.DELETE \| PAM_CONNECTOR.DISABLE.ACCESS_TOKEN \| PAM_CONNECTOR.UPDATE \| PAM_SERVICE.CREATE \| PAM_SERVICE.DELETE \| PAM_SERVICE.UPDATE \| PAM_SERVICE_ACCOUNT.CREATE \| PAM_SERVICE_ACCOUNT.CREATE.ACCESS_TOKEN \| PAM_SERVICE_ACCOUNT.DELETE \| PAM_SERVICE_ACCOUNT.UPDATE \| PAM_SETTINGS.CREATE.CUSTOM_DOMAIN \| PAM_SETTINGS.CREATE.NOTIFICATION \| PAM_SETTINGS.CREATE.RECORDING_STORAGE \| PAM_SETTINGS.DELETE.CUSTOM_DOMAIN \| PAM_SETTINGS.DELETE.NOTIFICATION \| PAM_SETTINGS.DELETE.RECORDING_STORAGE \| PAM_SETTINGS.UPDATE \| PAM_SETTINGS.UPDATE.CUSTOM_DOMAIN \| PAM_SETTINGS.UPDATE.NOTIFICATION \| PAM_SETTINGS.UPDATE.SETUP_WIZARD)[]` | No | List of events for which to filter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `string \| null` | No | Version of audit logs response. |
+| `tailnet` | `string \| null` | No | The tailnet on which the logged configuration changes were made. |
+| `logs` | `object[] \| null` | No | Matching log entries, ordered chronologically. |
+
+<AccordionGroup>
+<Accordion title="logs full type">
+
+```text
+{
+  eventTime?: string | null,
+  type?: string | null,
+  deferredAt?: string | null,
+  eventGroupID?: string | null,
+  origin?: string | null,
+  actor?: {
+    id?: string | null,
+    type?: string | null,
+    loginName?: string | null,
+    displayName?: string | null,
+    tags?: string[] | null
+  } | null,
+  target?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    isEphemeral?: boolean | null,
+    property?: string | null
+  } | null,
+  action?: string | null,
+  old?: string | number | number | boolean | any[] | {
+  } | null,
+  new?: string | number | number | boolean | any[] | {
+  } | null,
+  actionDetails?: string | null,
+  error?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## networkLogs.list
+
+`logging.networkLogs.list`
+
+Read network flow logs between start and end (RFC 3339): which device talked to which, over what protocol and ports, and how many bytes. Network flow logging must be turned on (Premium and Enterprise plans).
+
+**Risk:** `read`
+
+```ts
+await corsair.tailscale.api.logging.networkLogs.list({ start: '2026-11-19T00:00:00Z', end: '2026-11-20T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+| `start` | `string` | Yes | The start of the time window for which to retrieve logs, in RFC 3339 format. |
+| `end` | `string` | Yes | The end of the time window for which to retrieve logs, in RFC 3339 format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logs` | `object[] \| null` | No | Matching log entries, ordered chronologically. |
+
+<AccordionGroup>
+<Accordion title="logs full type">
+
+```text
+{
+  logged?: string | null,
+  nodeId?: string | null,
+  start?: string | null,
+  end?: string | null,
+  virtualTraffic?: {
+    proto?: string | null,
+    src?: string | null,
+    dst?: string | null,
+    txPkts?: number | null,
+    txBytes?: number | null,
+    rxPkts?: number | null,
+    rxBytes?: number | null
+  }[] | null,
+  subnetTraffic?: {
+    proto?: string | null,
+    src?: string | null,
+    dst?: string | null,
+    txPkts?: number | null,
+    txBytes?: number | null,
+    rxPkts?: number | null,
+    rxBytes?: number | null
+  }[] | null,
+  exitTraffic?: {
+    proto?: string | null,
+    src?: string | null,
+    dst?: string | null,
+    txPkts?: number | null,
+    txBytes?: number | null,
+    rxPkts?: number | null,
+    rxBytes?: number | null
+  }[] | null,
+  physicalTraffic?: {
+    proto?: string | null,
+    src?: string | null,
+    dst?: string | null,
+    txPkts?: number | null,
+    txBytes?: number | null,
+    rxPkts?: number | null,
+    rxBytes?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## streaming.disable
+
+`logging.streaming.disable`
+
+Stop streaming configuration or network logs; the destination settings are removed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tailscale.api.logging.streaming.disable({ logType: 'configuration' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+| `logType` | `configuration \| network` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Tailscale accepted the call; it answers with no body. |
+
+
+
+---
+
+## streaming.get
+
+`logging.streaming.get`
+
+Get where configuration or network logs are streamed (Splunk, Elastic, Panther, Cribl, CrowdStrike, Datadog, Axiom or S3).
+
+**Risk:** `read`
+
+```ts
+await corsair.tailscale.api.logging.streaming.get({ logType: 'configuration' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+| `logType` | `configuration \| network` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logType` | `string \| null` | No | — |
+| `destinationType` | `string \| null` | No | The type of system to which logs are being streamed. |
+| `url` | `string \| null` | No | The URL to which log streams are being posted. If the DestinationType is `s3`, the URL may be (and often is) empty to use the official Amazon S3 endpoint. |
+| `user` | `string \| null` | No | The username with which log streams to this endpoint are authenticated. |
+| `uploadPeriodMinutes` | `number \| null` | No | An optional number of minutes to wait in between uploading new logs. If the quantity of logs does not fit within a single upload, multiple uploads will be made. |
+| `compressionFormat` | `string \| null` | No | The compression algorithm with which to compress logs. `none` disables compression. Defaults to `none`. |
+| `token` | `string \| null` | No | The token/password with which log streams to this endpoint should be authenticated. |
+| `s3Bucket` | `string \| null` | No | The S3 bucket name. Required if the destinationType is `s3`. |
+| `s3Region` | `string \| null` | No | The region in which the S3 bucket is located. Required if the destinationType is `s3`. |
+| `s3KeyPrefix` | `string \| null` | No | An optional S3 key prefix to prepend to the auto-generated S3 key name. |
+| `s3AuthenticationType` | `string \| null` | No | What type of authentication to use for S3. Required if the destinationType is `s3`. Tailscale recommends using `rolearn`. See [Amazon documentation](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_common-scenarios_third-party.html). |
+| `s3AccessKeyId` | `string \| null` | No | The S3 access key ID. Required if the destinationType is `s3` and `authenticationType` is `accesskey`. |
+| `s3SecretAccessKey` | `string \| null` | No | The S3 secret access key. Required if the destinationType is `s3` and `authenticationType` is `accesskey`. |
+| `s3RoleArn` | `string \| null` | No | The Role ARN that Tailscale should supply to AWS when authenticating using role-based authentication. Required if the destinationType is `s3` and `authenticationType` is `rolearn`. |
+| `s3ExternalId` | `string \| null` | No | The AWS external id that Tailscale supplies when authenticating using role-based authentication. Populated if the destinationType is `s3` and `authenticationType` is `rolearn`. This corresponds to the `externalId` field obtained from [tailnet/&#123;tailnet&#125;/aws-external-id](#tag/logging/POST/tailnet/&#123;tailnet&#125;/aws-external-id). |
+| `gcsBucket` | `string \| null` | No | The GCS bucket name. Required if the destinationType is `gcs`. |
+| `gcsKeyPrefix` | `string \| null` | No | An optional GCS key prefix to append to the GCS bucket name. |
+| `gcsScopes` | `string[] \| null` | No | The GCS scopes needed to be able to write to the GCS bucket. |
+| `gcsCredentials` | `string \| null` | No | The JSON workload identity credentials from GCS needed for accessing the GCS account. |
+
+
+
+---
+
+## streaming.getStatus
+
+`logging.streaming.getStatus`
+
+Get whether log streaming to a SIEM is working for configuration or network logs, and its last errors.
+
+**Risk:** `read`
+
+```ts
+await corsair.tailscale.api.logging.streaming.getStatus({ logType: 'configuration' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+| `logType` | `configuration \| network` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastActivity` | `string \| null` | No | Timestamp of the most recent publishing activity, in RFC 3339 format. |
+| `lastError` | `string \| null` | No | The most recent error (if any). |
+| `maxBodySize` | `number \| null` | No | The size of the largest single request body. |
+| `numBytesSent` | `number \| null` | No | Total bytes published across all requests. |
+| `numEntriesSent` | `number \| null` | No | The total number of entries published. |
+| `numSpoofedEntries` | `number \| null` | No | The number of spoofed entries published. A spoofed entry is one that failed to validate because we did not see receive a matching flow log from the other side of the connection. |
+| `numTotalRequests` | `number \| null` | No | The total number of requests made to the streaming endpoint. |
+| `numFailedRequests` | `number \| null` | No | The total number of requests to the streaming endpoint that have failed. |
+| `rateBytesSent` | `number \| null` | No | The exponentially weighted moving average rate at which data is being streamed to the endpoint, in bytes per second. |
+| `rateEntriesSent` | `number \| null` | No | The exponentially weighted moving average rate at which entries are being sent to the endpoint, in entries per second. |
+| `rateTotalRequests` | `number \| null` | No | The exponentially weighted moving average rate at which requests are being made to the endpoint, in requests per second. |
+| `rateFailedRequests` | `number \| null` | No | The exponentially weighted moving average rate at which requests are failing, in requests per second. |
+
+
+
+---
+
+## streaming.set
+
+`logging.streaming.set`
+
+Start or change streaming of configuration or network logs to a SIEM or bucket. Replaces the current destination.
+
+**Risk:** `write`
+
+```ts
+await corsair.tailscale.api.logging.streaming.set({
+	logType: 'configuration',
+	destinationType: 'splunk',
+	url: 'https://splunk.example.com:8088',
+	user: 'tailscale',
+	token: 'splunk-hec-token',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+| `logType` | `configuration \| network` | Yes | — |
+| `destinationType` | `splunk \| elastic \| panther \| cribl \| crowdstrike \| datadog \| axiom \| s3` | No | The type of system to which logs are being streamed. |
+| `url` | `string` | No | The URL to which log streams are being posted. If the DestinationType is `s3`, the URL may be (and often is) empty to use the official Amazon S3 endpoint. |
+| `user` | `string` | No | The username with which log streams to this endpoint are authenticated. |
+| `uploadPeriodMinutes` | `number` | No | An optional number of minutes to wait in between uploading new logs. If the quantity of logs does not fit within a single upload, multiple uploads will be made. |
+| `compressionFormat` | `zstd \| gzip \| none` | No | The compression algorithm with which to compress logs. `none` disables compression. Defaults to `none`. |
+| `token` | `string` | No | The token/password with which log streams to this endpoint should be authenticated. |
+| `s3Bucket` | `string` | No | The S3 bucket name. Required if the destinationType is `s3`. |
+| `s3Region` | `string` | No | The region in which the S3 bucket is located. Required if the destinationType is `s3`. |
+| `s3KeyPrefix` | `string` | No | An optional S3 key prefix to prepend to the auto-generated S3 key name. |
+| `s3AuthenticationType` | `accesskey \| rolearn` | No | What type of authentication to use for S3. Required if the destinationType is `s3`. Tailscale recommends using `rolearn`. See [Amazon documentation](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_common-scenarios_third-party.html). |
+| `s3AccessKeyId` | `string` | No | The S3 access key ID. Required if the destinationType is `s3` and `authenticationType` is `accesskey`. |
+| `s3SecretAccessKey` | `string` | No | The S3 secret access key. Required if the destinationType is `s3` and `authenticationType` is `accesskey`. |
+| `s3RoleArn` | `string` | No | The Role ARN that Tailscale should supply to AWS when authenticating using role-based authentication. Required if the destinationType is `s3` and `authenticationType` is `rolearn`. |
+| `gcsBucket` | `string` | No | The GCS bucket name. Required if the destinationType is `gcs`. |
+| `gcsKeyPrefix` | `string` | No | An optional GCS key prefix to append to the GCS bucket name. |
+| `gcsScopes` | `string[]` | No | The GCS scopes needed to be able to write to the GCS bucket. |
+| `gcsCredentials` | `string` | No | The JSON workload identity credentials from GCS needed for accessing the GCS account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Tailscale accepted the call; it answers with no body. |
+
+
+
+---
+

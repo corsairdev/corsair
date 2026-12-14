@@ -1,0 +1,611 @@
+---
+title: "Vincere API: Invoices"
+sidebarTitle: "Invoices"
+description: "Vincere API reference for Invoices: 6 `vincere.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Vincere API reference](/plugins/vincere/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## documents.list
+
+`invoices.documents.list`
+
+Get invoice documents for the connected Vincere tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.invoices.documents.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Invoice ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  file_name?: string | null | null,
+  document_type_id?: number | null | null,
+  url?: string | null | null,
+  original_cv?: boolean | null,
+  verify_status?: string | null | null,
+  verify_comment?: string | null | null,
+  verify_date?: string | null | null,
+  uploaded_date?: string | null | null,
+  issued_date?: string | null | null,
+  expiry_date?: string | null | null,
+  compliance_status_id?: number | null | null,
+  compliance_condition_id?: number | null | null,
+  candidate_id?: number | null | null,
+  id?: number | null | null,
+  external_id?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## filter.countCount
+
+`invoices.filter.countCount`
+
+Count total number of invoices by the given filter.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.invoices.filter.countCount({
+	invoice_date_from: '2020-04-05T00:00:00.000Z',
+	invoice_date_to: '2023-04-05T00:00:00.000Z',
+	invoice_type: ['SALE_INVOICE'],
+	invoice_status: ['DRAFT'],
+	payment_status: ['PARTIALLY_PAID'],
+	invoice_id: 'INV-S-0001',
+	job_id: 5555,
+	job_name: 'Regional recruiter',
+	contact_id: 8888,
+	contact_name: 'Tom Hank',
+	candidate_id: 9999,
+	candidate_name: 'Tom Hank',
+	placement_id: 9999,
+	amount_due: 55000,
+	amount_due_from: 0,
+	amount_due_to: 1000,
+	due_date_from: '2018-04-05T00:00:00.000Z',
+	due_date_to: '2018-04-05T00:00:00.000Z',
+	overdue_by: 0,
+	overdue_by_from: 0,
+	overdue_by_to: 365,
+	po_number: 'PO1111',
+	timesheet_id: 'TS73A5ED',
+	text: 'sample text',
+	exclude_consolidated_child_invoices: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `language` | `en \| de \| nl \| ja \| zh_CN \| es` | No | Supported languages in system. |
+| `invoice_date_from` | `string \| null` | No | Filters invoices from the provided invoice date, must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `invoice_date_to` | `string \| null` | No | Filters invoices until the provided invoice date, must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `invoice_type` | `(SALE_INVOICE \| PURCHASE_INVOICE \| CREDIT_INVOICE \| CONSOLIDATED_SALES_INVOICE \| CONSOLIDATED_PURCHASE_INVOICE)[]` | No | Filters invoices from the provided list of invoice types |
+| `invoice_status` | `(DRAFT \| APPROVED_NOT_SENT \| APPROVED \| APPROVED_AND_SENT \| CANCELLED)[]` | No | Filters invoices from the provided list of invoice statuses |
+| `payment_status` | `(PARTIALLY_PAID \| PAID_IN_FULL)[]` | No | Filters invoices from the provided list of invoice payment statuses |
+| `invoice_id` | `string \| null` | No | Invoice string ID |
+| `job_id` | `number \| null` | No | ID of position |
+| `job_name` | `string \| null` | No | Job name |
+| `contact_id` | `number \| null` | No | Contact id |
+| `contact_name` | `string \| null` | No | Contact name |
+| `candidate_id` | `number \| null` | No | Candidate id |
+| `candidate_name` | `string \| null` | No | Candidate name |
+| `placement_id` | `number \| null` | No | Placement id |
+| `amount_due` | `number \| null` | No | Filters invoices with the provided amount due |
+| `amount_due_from` | `number \| null` | No | Filters invoices from the provided amount due |
+| `amount_due_to` | `number \| null` | No | Filters invoices up to the provided amount due |
+| `due_date_from` | `string \| null` | No | Filters invoices from the provided due date, must be in format &lt;code&gt;yyyy-MM-dd'T'HH:mm:ss.SSS'Z'&lt;/code&gt; |
+| `due_date_to` | `string \| null` | No | Filters invoices until the provided due date, must be in format &lt;code&gt;yyyy-MM-dd'T'HH:mm:ss.SSS'Z'&lt;/code&gt; |
+| `overdue_by` | `number \| null` | No | Filters invoices with the provided number of days overdue |
+| `overdue_by_from` | `number \| null` | No | Filters invoices from the provided number of days overdue |
+| `overdue_by_to` | `number \| null` | No | Filters invoices up to the provided number of days overdue |
+| `po_number` | `string \| null` | No | PO number |
+| `timesheet_id` | `string \| null` | No | Timesheet ID of invoices |
+| `text` | `string \| null` | No | Filters invoices with the provided text (case-insensitive) that is included in invoice number or job name or candidate name or PO number or timesheet ID of invoice |
+| `exclude_consolidated_child_invoices` | `boolean \| null` | No | Filters out child invoices that have been consolidated |
+
+
+
+**Output:** `number`
+
+
+---
+
+## filter.search
+
+`invoices.filter.search`
+
+Search invoices by the given filter.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.invoices.filter.search({
+	invoice_date_from: '2020-04-05T00:00:00.000Z',
+	invoice_date_to: '2023-04-05T00:00:00.000Z',
+	updated_date_from: '2020-04-05T00:00:00.000Z',
+	updated_date_to: '2023-04-05T00:00:00.000Z',
+	invoice_type: ['SALE_INVOICE'],
+	invoice_status: ['DRAFT'],
+	payment_status: ['PARTIALLY_PAID'],
+	invoice_id: 'INV-S-0001',
+	job_id: 5555,
+	job_name: 'Regional recruiter',
+	contact_id: 8888,
+	contact_name: 'Tom Hank',
+	candidate_id: 9999,
+	candidate_name: 'Tom Hank',
+	placement_id: 9999,
+	amount_due: 55000,
+	amount_due_from: 0,
+	amount_due_to: 1000,
+	due_date_from: '2018-04-05T00:00:00.000Z',
+	due_date_to: '2018-04-05T00:00:00.000Z',
+	overdue_by: 0,
+	overdue_by_from: 0,
+	overdue_by_to: 365,
+	po_number: 'PO1111',
+	timesheet_id: 'TS73A5ED',
+	text: 'sample text',
+	index: 0,
+	exclude_consolidated_child_invoices: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `language` | `en \| de \| nl \| ja \| zh_CN \| es` | No | Supported languages in system. |
+| `limit` | `number` | No | Limit on the number of records to return. Default to 25, max limit is 100. |
+| `invoice_date_from` | `string \| null` | No | Filters invoices from the provided invoice date, must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `invoice_date_to` | `string \| null` | No | Filters invoices until the provided invoice date, must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `updated_date_from` | `string \| null` | No | Filters invoices from the provided update date, must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `updated_date_to` | `string \| null` | No | Filters invoices until the provided update date, must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `invoice_type` | `(SALE_INVOICE \| PURCHASE_INVOICE \| CREDIT_INVOICE \| CONSOLIDATED_SALES_INVOICE \| CONSOLIDATED_PURCHASE_INVOICE)[]` | No | Filters invoices from the provided list of invoice types |
+| `invoice_status` | `(DRAFT \| APPROVED_NOT_SENT \| APPROVED \| APPROVED_AND_SENT \| CANCELLED)[]` | No | Filters invoices from the provided list of invoice statuses |
+| `payment_status` | `(PARTIALLY_PAID \| PAID_IN_FULL)[]` | No | Filters invoices from the provided list of invoice payment statuses |
+| `invoice_id` | `string \| null` | No | Invoice string ID |
+| `job_id` | `number \| null` | No | ID of position |
+| `job_name` | `string \| null` | No | Job name |
+| `contact_id` | `number \| null` | No | Contact id |
+| `contact_name` | `string \| null` | No | Contact name |
+| `candidate_id` | `number \| null` | No | Candidate id |
+| `candidate_name` | `string \| null` | No | Candidate name |
+| `placement_id` | `number \| null` | No | Placement id |
+| `amount_due` | `number \| null` | No | Filters invoices with the provided amount due |
+| `amount_due_from` | `number \| null` | No | Filters invoices from the provided amount due |
+| `amount_due_to` | `number \| null` | No | Filters invoices up to the provided amount due |
+| `due_date_from` | `string \| null` | No | Filters invoices from the provided due date, must be in format &lt;code&gt;yyyy-MM-dd'T'HH:mm:ss.SSS'Z'&lt;/code&gt; |
+| `due_date_to` | `string \| null` | No | Filters invoices until the provided due date, must be in format &lt;code&gt;yyyy-MM-dd'T'HH:mm:ss.SSS'Z'&lt;/code&gt; |
+| `overdue_by` | `number \| null` | No | Filters invoices with the provided number of days overdue |
+| `overdue_by_from` | `number \| null` | No | Filters invoices from the provided number of days overdue |
+| `overdue_by_to` | `number \| null` | No | Filters invoices up to the provided number of days overdue |
+| `po_number` | `string \| null` | No | PO number |
+| `timesheet_id` | `string \| null` | No | Timesheet ID of invoices |
+| `text` | `string \| null` | No | Filters invoices with the provided text (case-insensitive) that is included in invoice number or job name or candidate name or PO number or timesheet ID of invoice |
+| `index` | `number \| null` | No | Index of the slice to get, start at 0 and increase by 1. |
+| `exclude_consolidated_child_invoices` | `boolean \| null` | No | Filters out child invoices that have been consolidated |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slice_index` | `number \| null \| null` | No | Index of the slice, start at 0 and increase by 1 |
+| `num_of_elements` | `number \| null \| null` | No | The number of elements of the slice |
+| `last` | `boolean \| null \| null` | No | Indicate that this slice is latest or not |
+| `content` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id?: number | null | null,
+  invoice_id?: string | null | null,
+  invoice_type?: string | null,
+  invoice_status?: string | null,
+  payment_status?: string | any | null | null,
+  job_id?: number | null | null,
+  job_name?: string | null | null,
+  contact_id?: number | null | null,
+  contact_firstname?: string | null | null,
+  contact_middlename?: string | null | null,
+  contact_lastname?: string | null | null,
+  contact_firstname_kana?: string | null | null,
+  contact_lastname_kana?: string | null | null,
+  contact_name?: string | null | null,
+  candidate_id?: number | null | null,
+  candidate_firstname?: string | null | null,
+  candidate_middlename?: string | null | null,
+  candidate_lastname?: string | null | null,
+  candidate_firstname_kana?: string | null | null,
+  candidate_lastname_kana?: string | null | null,
+  candidate_name?: string | null | null,
+  company_id?: number | null | null,
+  company_name?: string | null | null,
+  invoice_date?: string | null | null,
+  updated_date?: string | null | null,
+  currency?: string | null | null,
+  amount_due?: number | null | null,
+  formatted_amount_due?: string | null | null,
+  due_date?: string | null | null,
+  overdue_by?: number | null | null,
+  po_number?: string | null | null,
+  timesheet_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`invoices.get`
+
+Get invoice details for the connected Vincere tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.invoices.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Invoice ID |
+| `language` | `en \| de \| nl \| ja \| zh_CN \| es` | No | Supported languages in system. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Invoice ID |
+| `invoice_id` | `string \| null \| null` | No | Invoice string ID |
+| `invoice_type` | `string \| null` | No | Invoice types. Please refer to reference section for Invoice types. |
+| `invoice_status` | `string \| null` | No | Invoice status. Please refer to reference section for Invoice statuses. |
+| `payment_status` | `string \| any \| null \| null` | No | — |
+| `job_id` | `number \| null \| null` | No | ID of position |
+| `job_name` | `string \| null \| null` | No | Job name |
+| `contact_id` | `number \| null \| null` | No | Contact id |
+| `contact_firstname` | `string \| null \| null` | No | First Name |
+| `contact_middlename` | `string \| null \| null` | No | Middle Name |
+| `contact_lastname` | `string \| null \| null` | No | Last Name |
+| `contact_firstname_kana` | `string \| null \| null` | No | First Name Kana |
+| `contact_lastname_kana` | `string \| null \| null` | No | Last Name Kana |
+| `contact_name` | `string \| null \| null` | No | Contact name |
+| `candidate_id` | `number \| null \| null` | No | Candidate id |
+| `candidate_firstname` | `string \| null \| null` | No | First Name |
+| `candidate_middlename` | `string \| null \| null` | No | Middle Name |
+| `candidate_lastname` | `string \| null \| null` | No | Last Name |
+| `candidate_firstname_kana` | `string \| null \| null` | No | First Name Kana |
+| `candidate_lastname_kana` | `string \| null \| null` | No | Last Name Kana |
+| `candidate_name` | `string \| null \| null` | No | Candidate name |
+| `company_id` | `number \| null \| null` | No | Company id |
+| `company_name` | `string \| null \| null` | No | Company Name |
+| `invoice_date` | `string \| null \| null` | No | Invoice fee model date. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `updated_date` | `string \| null \| null` | No | Last update date. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'. |
+| `currency` | `string \| null \| null` | No | Currency. [Please refer to reference list for the currency values.](#operation/getCurrencies). |
+| `amount_due` | `number \| null \| null` | No | An double. |
+| `formatted_amount_due` | `string \| null \| null` | No | A text. |
+| `due_date` | `string \| null \| null` | No | Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `overdue_by` | `number \| null \| null` | No | An integer. |
+| `po_number` | `string \| null \| null` | No | A text. |
+| `timesheet_id` | `string \| null \| null` | No | A text. |
+| `offer_id` | `number \| null \| null` | No | Offer ID |
+| `reference` | `string \| null \| null` | No | Reference |
+| `term` | `number \| null \| null` | No | The invoice term in days. |
+| `tax_inclusive` | `string \| null` | No | Invoice tax type |
+| `discount_amount` | `number \| null \| null` | No | An double. |
+| `total_amount` | `number \| null \| null` | No | An double. |
+| `sub_total_amount` | `number \| null \| null` | No | An double. |
+| `tax_amount` | `number \| null \| null` | No | An double. |
+| `amount_paid` | `number \| null \| null` | No | An double. |
+| `parent_id` | `number \| null \| null` | No | Parent ID |
+| `alloc_amount` | `number \| null \| null` | No | An double. |
+| `location` | `object \| null` | No | — |
+| `invoice_sub_type` | `string \| null \| any \| null \| null` | No | — |
+| `home_currency` | `string \| null \| null` | No | Currency. [Please refer to reference list for the currency values.](#operation/getCurrencies). |
+| `bank_spot_rate` | `number \| null \| null` | No | An integer. |
+| `conversion_total` | `number \| null \| null` | No | An integer. |
+| `profit_split` | `object[] \| null` | No | — |
+| `service_period_start` | `string \| null \| null` | No | Start of the billed service period. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'". For PERM placements this is the job created date when linked to a placement, otherwise null. For Non-PERM placements this is the timesheet start date. |
+| `service_period_end` | `string \| null \| null` | No | End of the billed service period. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'". For PERM placements this is the placement placed date when linked, otherwise the invoice created date. For Non-PERM placements this is the timesheet end date. |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  id?: number | null | null,
+  address?: string | null | null,
+  district?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  location_name?: string | null | null,
+  address_line1?: string | null | null,
+  address_line2?: string | null | null,
+  post_code?: string | null | null,
+  country_code?: string | null | null,
+  country?: string | null | null,
+  nearest_train_station?: string | null | null,
+  longitude?: number | null | null,
+  latitude?: number | null | null,
+  location_types?: (string | null)[] | null,
+  billing_group_name?: string | null | null,
+  trading_name?: string | null | null,
+  general_po_number?: string | null | null,
+  tax_exempt?: boolean | null | null,
+  company_number?: string | null | null,
+  business_number?: string | null | null,
+  company_payment_term?: string | null | null,
+  primary_billing_address?: boolean | null | null,
+  billing_account_code?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="profit_split full type">
+
+```text
+{
+  user_id?: number | null | null,
+  user_firstname?: string | null | null,
+  user_lastname?: string | null | null,
+  profit_value?: number | null | null,
+  profit_amount?: number | null | null,
+  split_mode?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## info.list
+
+`invoices.info.list`
+
+The endpoint will provide the invoice's detail, items and documents.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.invoices.info.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Invoice ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Invoice ID |
+| `invoice_id` | `string \| null \| null` | No | Invoice string ID |
+| `invoice_type` | `string \| null` | No | Invoice types. Please refer to reference section for Invoice types. |
+| `invoice_status` | `string \| null` | No | Invoice status. Please refer to reference section for Invoice statuses. |
+| `payment_status` | `string \| any \| null \| null` | No | — |
+| `job_id` | `number \| null \| null` | No | ID of position |
+| `job_name` | `string \| null \| null` | No | Job name |
+| `contact_id` | `number \| null \| null` | No | Contact id |
+| `contact_firstname` | `string \| null \| null` | No | First Name |
+| `contact_middlename` | `string \| null \| null` | No | Middle Name |
+| `contact_lastname` | `string \| null \| null` | No | Last Name |
+| `contact_firstname_kana` | `string \| null \| null` | No | First Name Kana |
+| `contact_lastname_kana` | `string \| null \| null` | No | Last Name Kana |
+| `contact_name` | `string \| null \| null` | No | Contact name |
+| `candidate_id` | `number \| null \| null` | No | Candidate id |
+| `candidate_firstname` | `string \| null \| null` | No | First Name |
+| `candidate_middlename` | `string \| null \| null` | No | Middle Name |
+| `candidate_lastname` | `string \| null \| null` | No | Last Name |
+| `candidate_firstname_kana` | `string \| null \| null` | No | First Name Kana |
+| `candidate_lastname_kana` | `string \| null \| null` | No | Last Name Kana |
+| `candidate_name` | `string \| null \| null` | No | Candidate name |
+| `company_id` | `number \| null \| null` | No | Company id |
+| `company_name` | `string \| null \| null` | No | Company Name |
+| `invoice_date` | `string \| null \| null` | No | Invoice fee model date. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `updated_date` | `string \| null \| null` | No | Last update date. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'. |
+| `currency` | `string \| null \| null` | No | Currency. [Please refer to reference list for the currency values.](#operation/getCurrencies). |
+| `amount_due` | `number \| null \| null` | No | An double. |
+| `formatted_amount_due` | `string \| null \| null` | No | A text. |
+| `due_date` | `string \| null \| null` | No | Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `overdue_by` | `number \| null \| null` | No | An integer. |
+| `po_number` | `string \| null \| null` | No | A text. |
+| `timesheet_id` | `string \| null \| null` | No | A text. |
+| `offer_id` | `number \| null \| null` | No | Offer ID |
+| `reference` | `string \| null \| null` | No | Reference |
+| `term` | `number \| null \| null` | No | The invoice term in days. |
+| `tax_inclusive` | `string \| null` | No | Invoice tax type |
+| `discount_amount` | `number \| null \| null` | No | An double. |
+| `total_amount` | `number \| null \| null` | No | An double. |
+| `sub_total_amount` | `number \| null \| null` | No | An double. |
+| `tax_amount` | `number \| null \| null` | No | An double. |
+| `amount_paid` | `number \| null \| null` | No | An double. |
+| `parent_id` | `number \| null \| null` | No | Parent ID |
+| `alloc_amount` | `number \| null \| null` | No | An double. |
+| `location` | `object \| null` | No | — |
+| `invoice_sub_type` | `string \| null \| any \| null \| null` | No | — |
+| `home_currency` | `string \| null \| null` | No | Currency. [Please refer to reference list for the currency values.](#operation/getCurrencies). |
+| `bank_spot_rate` | `number \| null \| null` | No | An integer. |
+| `conversion_total` | `number \| null \| null` | No | An integer. |
+| `profit_split` | `object[] \| null` | No | — |
+| `documents` | `object[] \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  id?: number | null | null,
+  address?: string | null | null,
+  district?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  location_name?: string | null | null,
+  address_line1?: string | null | null,
+  address_line2?: string | null | null,
+  post_code?: string | null | null,
+  country_code?: string | null | null,
+  country?: string | null | null,
+  nearest_train_station?: string | null | null,
+  longitude?: number | null | null,
+  latitude?: number | null | null,
+  location_types?: (string | null)[] | null,
+  billing_group_name?: string | null | null,
+  trading_name?: string | null | null,
+  general_po_number?: string | null | null,
+  tax_exempt?: boolean | null | null,
+  company_number?: string | null | null,
+  business_number?: string | null | null,
+  company_payment_term?: string | null | null,
+  primary_billing_address?: boolean | null | null,
+  billing_account_code?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="profit_split full type">
+
+```text
+{
+  user_id?: number | null | null,
+  user_firstname?: string | null | null,
+  user_lastname?: string | null | null,
+  profit_value?: number | null | null,
+  profit_amount?: number | null | null,
+  split_mode?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="documents full type">
+
+```text
+{
+  file_name?: string | null | null,
+  document_type_id?: number | null | null,
+  url?: string | null | null,
+  original_cv?: boolean | null,
+  verify_status?: string | null | null,
+  verify_comment?: string | null | null,
+  verify_date?: string | null | null,
+  uploaded_date?: string | null | null,
+  issued_date?: string | null | null,
+  expiry_date?: string | null | null,
+  compliance_status_id?: number | null | null,
+  compliance_condition_id?: number | null | null,
+  candidate_id?: number | null | null,
+  id?: number | null | null,
+  external_id?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  item_name?: string | null | null,
+  quantity?: number | null | null,
+  rate?: number | null | null,
+  discount?: number | null | null,
+  account_name?: string | null | null,
+  tax_name?: string | null | null,
+  tax?: number | null | null,
+  total_amount?: number | null | null,
+  invoice_id?: string | null | null,
+  ref_id?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## items.list
+
+`invoices.items.list`
+
+Get invoice items for the connected Vincere tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.invoices.items.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Invoice ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  item_name?: string | null | null,
+  quantity?: number | null | null,
+  rate?: number | null | null,
+  discount?: number | null | null,
+  account_name?: string | null | null,
+  tax_name?: string | null | null,
+  tax?: number | null | null,
+  total_amount?: number | null | null,
+  invoice_id?: string | null | null,
+  ref_id?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,342 @@
+---
+title: "Pinterest API: Auto Localization"
+sidebarTitle: "Auto Localization"
+description: "Pinterest API reference for Auto Localization: 5 `pinterest.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pinterest API reference](/plugins/pinterest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`autoLocalization.create`
+
+Create an auto-localization config for a Pinterest international product catalog owned by the "operation user_account". - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account".
+
+**Risk:** `write`
+
+```ts
+await corsair.pinterest.api.autoLocalization.create({
+	catalog_id: '4836859046874',
+	target_country: 'AD',
+	rounding_rule: 'NONE',
+	source_feeds: [{ feed_profile_id: '555', price_include_tax: true }],
+	target_locales: ['af-ZA'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string` | Yes | Unique identifier of a catalog. |
+| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
+| `rounding_rule` | `NONE \| ENDS_IN_99 \| ENDS_IN_95` | Yes | Price rounding rule to apply to converted prices. |
+| `source_feeds` | `object[]` | Yes | Source (PRIMARY) feeds to localize from. The server materializes the full source_feed x target_locale cross-product into locale rows. |
+| `target_country` | `AD \| AE \| AF \| AG \| AI \| AL \| AM \| AO \| AQ \| AR \| AS \| AT \| AU \| AW \| AX \| AZ \| BA \| BB \| BD \| BE \| BF \| BG \| BH \| BI \| BJ \| BL \| BM \| BN \| BO \| BQ \| BR \| BS \| BT \| BV \| BW \| BY \| BZ \| CA \| CC \| CD \| CF \| CG \| CH \| CI \| CK \| CL \| CM \| CN \| CO \| CR \| CU \| CV \| CW \| CX \| CY \| CZ \| DE \| DJ \| DK \| DM \| DO \| DZ \| EC \| EE \| EG \| EH \| ER \| ES \| ET \| FI \| FJ \| FK \| FM \| FO \| FR \| GA \| GB \| GD \| GE \| GF \| GG \| GH \| GI \| GL \| GM \| GN \| GP \| GQ \| GR \| GS \| GT \| GU \| GW \| GY \| HK \| HM \| HN \| HR \| HT \| HU \| ID \| IE \| IL \| IM \| IN \| IO \| IQ \| IR \| IS \| IT \| JE \| JM \| JO \| JP \| KE \| KG \| KH \| KI \| KM \| KN \| KR \| KW \| KY \| KZ \| LA \| LB \| LC \| LI \| LK \| LR \| LS \| LT \| LU \| LV \| LY \| MA \| MC \| MD \| ME \| MF \| MG \| MH \| MK \| ML \| MM \| MN \| MO \| MP \| MQ \| MR \| MS \| MT \| MU \| MV \| MW \| MX \| MY \| MZ \| NA \| NC \| NE \| NF \| NG \| NI \| NL \| NO \| NP \| NR \| NU \| NZ \| OM \| PA \| PE \| PF \| PG \| PH \| PK \| PL \| PM \| PN \| PR \| PS \| PT \| PW \| PY \| QA \| RE \| RO \| RS \| RU \| RW \| SA \| SB \| SC \| SD \| SE \| SG \| SH \| SI \| SJ \| SK \| SL \| SM \| SN \| SO \| SR \| SS \| ST \| SV \| SX \| SY \| SZ \| TC \| TD \| TF \| TG \| TH \| TJ \| TK \| TL \| TM \| TN \| TO \| TR \| TT \| TV \| TW \| TZ \| UA \| UG \| UM \| US \| UY \| UZ \| VA \| VC \| VE \| VG \| VI \| VN \| VU \| WF \| WS \| YE \| YT \| ZA \| ZM \| ZW` | Yes | ISO 3166-1 alpha-2 target country to localize for. Together with the catalog this forms the config identity. |
+| `target_locales` | `(af-ZA \| ar-SA \| bg-BG \| bn-IN \| cs-CZ \| da-DK \| de \| el-GR \| en-AU \| en-CA \| en-GB \| en-IN \| en-US \| es-419 \| es-AR \| es-ES \| es-MX \| fi-FI \| fr \| fr-CA \| he-IL \| hi-IN \| hr-HR \| hu-HU \| id-ID \| it \| ja \| ko-KR \| ms-MY \| nb-NO \| nl \| pl-PL \| pt-BR \| pt-PT \| ro-RO \| ru-RU \| sk-SK \| sv-SE \| te-IN \| th-TH \| tl-PH \| tr \| uk-UA \| vi-VN \| zh-CN \| zh-TW)[]` | Yes | Target locales to generate. Each must be allowed for `target_country`. |
+
+<AccordionGroup>
+<Accordion title="source_feeds full type">
+
+```text
+{
+  feed_profile_id: string,
+  price_include_tax: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auto_localization_config` | `object \| null` | No | The materialized auto-localization config. |
+
+<AccordionGroup>
+<Accordion title="auto_localization_config full type">
+
+```text
+{
+  catalog_id?: string | null,
+  id?: string | null,
+  locales?: {
+    active_status?: string | null,
+    approval_status?: string | null,
+    gbc_feed_profile_id?: string | null,
+    id?: string | null,
+    price_include_tax?: boolean | null,
+    source_feed_profile_id?: string | null,
+    target_locale?: string | null
+  }[] | null,
+  rounding_rule?: string | null,
+  target_country?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`autoLocalization.get`
+
+Get a single auto-localization config owned by the "operation user_account". - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account". In order to do this, the token user_account must have one of the following Business Access roles on the ad_account: Owner, Admin, Catalogs Manager.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.autoLocalization.get({ catalog_id: '4836859046874', auto_localization_config_id: '4836859046874' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string` | Yes | Unique identifier of a catalog. |
+| `auto_localization_config_id` | `string` | Yes | Unique identifier of an auto-localization config. |
+| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auto_localization_config` | `object \| null` | No | The materialized auto-localization config. |
+
+<AccordionGroup>
+<Accordion title="auto_localization_config full type">
+
+```text
+{
+  catalog_id?: string | null,
+  id?: string | null,
+  locales?: {
+    active_status?: string | null,
+    approval_status?: string | null,
+    gbc_feed_profile_id?: string | null,
+    id?: string | null,
+    price_include_tax?: boolean | null,
+    source_feed_profile_id?: string | null,
+    target_locale?: string | null
+  }[] | null,
+  rounding_rule?: string | null,
+  target_country?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTranslations
+
+`autoLocalization.listTranslations`
+
+List translations produced for an auto-localization config owned by the "operation user_account". - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account". In order to do this, the token user_account must have one of the following Business Access roles on the ad_account: Owner, Admin, Catalogs Manager.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.autoLocalization.listTranslations({ catalog_id: '4836859046874', auto_localization_config_id: '4836859046874' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string` | Yes | Unique identifier of a catalog. |
+| `auto_localization_config_id` | `string` | Yes | Unique identifier of an auto-localization config. |
+| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
+| `target_locales` | `(af-ZA \| ar-SA \| bg-BG \| bn-IN \| cs-CZ \| da-DK \| de \| el-GR \| en-AU \| en-CA \| en-GB \| en-IN \| en-US \| es-419 \| es-AR \| es-ES \| es-MX \| fi-FI \| fr \| fr-CA \| he-IL \| hi-IN \| hr-HR \| hu-HU \| id-ID \| it \| ja \| ko-KR \| ms-MY \| nb-NO \| nl \| pl-PL \| pt-BR \| pt-PT \| ro-RO \| ru-RU \| sk-SK \| sv-SE \| te-IN \| th-TH \| tl-PH \| tr \| uk-UA \| vi-VN \| zh-CN \| zh-TW)[]` | No | Filter translations to these target locales. Defaults to all locales in the config when omitted. |
+| `status` | `PENDING_REVIEW \| APPROVED \| REJECTED` | No | Per-item review state of a single translated item within a locale. |
+| `merchant_item_id` | `string` | No | Filter translations by merchant item id. Matches either the exact id or an id prefix. |
+| `bookmark` | `string` | No | Cursor used to fetch the next page of items |
+| `page_size` | `number` | No | Maximum number of items to include in a single page. See documentation on [Pagination](/docs/reference/pagination/) for more information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  last_updated_at?: string | null,
+  market_locale_id?: string | null,
+  merchant_item_id?: string | null,
+  price?: {
+    converted_amount_micros?: string | null,
+    converted_currency?: string | null,
+    source_amount_micros?: string | null,
+    source_currency?: string | null
+  } | null,
+  source_description?: string | null,
+  source_title?: string | null,
+  status?: string | null,
+  target_country?: string | null,
+  target_currency?: string | null,
+  target_locale?: string | null,
+  translated_description?: string | null,
+  translated_title?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reviewTranslations
+
+`autoLocalization.reviewTranslations`
+
+Approve or reject translations for an auto-localization config owned by the "operation user_account". This is a bulk operation scoped by target locales, merchant item ids, and/or current status. - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account".
+
+**Risk:** `write`
+
+```ts
+await corsair.pinterest.api.autoLocalization.reviewTranslations({
+	catalog_id: '4836859046874',
+	auto_localization_config_id: '4836859046874',
+	scope: {},
+	target_status: 'APPROVED',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string` | Yes | Unique identifier of a catalog. |
+| `auto_localization_config_id` | `string` | Yes | Unique identifier of an auto-localization config. |
+| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
+| `scope` | `object` | Yes | Selects which translations the review applies to. |
+| `target_status` | `APPROVED \| REJECTED` | Yes | Desired review decision to apply to the selected translations (approve or reject only). |
+
+<AccordionGroup>
+<Accordion title="scope full type">
+
+```text
+{
+  current_status?: PENDING_REVIEW | APPROVED | REJECTED,
+  merchant_item_ids?: string[],
+  target_locales?: (af-ZA | ar-SA | bg-BG | bn-IN | cs-CZ | da-DK | de | el-GR | en-AU | en-CA | en-GB | en-IN | en-US | es-419 | es-AR | es-ES | es-MX | fi-FI | fr | fr-CA | he-IL | hi-IN | hr-HR | hu-HU | id-ID | it | ja | ko-KR | ms-MY | nb-NO | nl | pl-PL | pt-BR | pt-PT | ro-RO | ru-RU | sk-SK | sv-SE | te-IN | th-TH | tl-PH | tr | uk-UA | vi-VN | zh-CN | zh-TW)[],
+  translation_ids?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `affected_locales` | `object[] \| null` | No | Locales accepted for the review, each with its locale-level approval state. |
+| `feed_generation_triggered` | `boolean \| null` | No | Whether the review will trigger a downstream `gbc_feed_generation` run for any affected locale (an approve, or a reject that removes a previously approved/published set). |
+
+<AccordionGroup>
+<Accordion title="affected_locales full type">
+
+```text
+{
+  approval_status?: string | null,
+  target_locale?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`autoLocalization.update`
+
+Update an auto-localization config owned by the "operation user_account". This is a full-state write (PUT semantics). - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account".
+
+**Risk:** `write`
+
+```ts
+await corsair.pinterest.api.autoLocalization.update({ catalog_id: '4836859046874', auto_localization_config_id: '4836859046874' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string` | Yes | Unique identifier of a catalog. |
+| `auto_localization_config_id` | `string` | Yes | Unique identifier of an auto-localization config. |
+| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
+| `rounding_rule` | `NONE \| ENDS_IN_99 \| ENDS_IN_95` | No | Price rounding rule to apply to converted prices. |
+| `source_feeds` | `object[]` | No | Desired full set of source (PRIMARY) feeds (see model description for upsert semantics). |
+| `target_locales` | `(af-ZA \| ar-SA \| bg-BG \| bn-IN \| cs-CZ \| da-DK \| de \| el-GR \| en-AU \| en-CA \| en-GB \| en-IN \| en-US \| es-419 \| es-AR \| es-ES \| es-MX \| fi-FI \| fr \| fr-CA \| he-IL \| hi-IN \| hr-HR \| hu-HU \| id-ID \| it \| ja \| ko-KR \| ms-MY \| nb-NO \| nl \| pl-PL \| pt-BR \| pt-PT \| ro-RO \| ru-RU \| sk-SK \| sv-SE \| te-IN \| th-TH \| tl-PH \| tr \| uk-UA \| vi-VN \| zh-CN \| zh-TW)[]` | No | Desired full set of target locales (see model description for upsert semantics). |
+
+<AccordionGroup>
+<Accordion title="source_feeds full type">
+
+```text
+{
+  feed_profile_id: string,
+  price_include_tax: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auto_localization_config` | `object \| null` | No | The materialized auto-localization config. |
+
+<AccordionGroup>
+<Accordion title="auto_localization_config full type">
+
+```text
+{
+  catalog_id?: string | null,
+  id?: string | null,
+  locales?: {
+    active_status?: string | null,
+    approval_status?: string | null,
+    gbc_feed_profile_id?: string | null,
+    id?: string | null,
+    price_include_tax?: boolean | null,
+    source_feed_profile_id?: string | null,
+    target_locale?: string | null
+  }[] | null,
+  rounding_rule?: string | null,
+  target_country?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

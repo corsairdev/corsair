@@ -1,0 +1,456 @@
+---
+title: "Maritime API: Billing"
+sidebarTitle: "Billing"
+description: "Maritime API reference for Billing: 17 `maritime.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Maritime API reference](/plugins/maritime/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## agentPay.createLink
+
+`billing.agentPay.createLink`
+
+A short-lived link an agent pays at with an MPP client, for example ``link-cli mpp pay <payUrl> -X POST``
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maritime.api.billing.agentPay.createLink({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan` | `string` | No | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## agents
+
+`billing.agents`
+
+Get this billing period cost per agent
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.billing.agents({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  agentId?: string | null,
+  agentName?: string | null,
+  tier?: string | null,
+  cost?: number | null,
+  invocations?: number | null,
+  computeMinutes?: number | null,
+  computeMinutesThisPeriod?: number | null,
+  invocationsThisPeriod?: number | null,
+  limitMinutes?: number | null | null,
+  usagePercent?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## cancelSwitchToUsage
+
+`billing.cancelSwitchToUsage`
+
+Cancel a pending switch to usage billing
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.billing.cancelSwitchToUsage({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `any`
+
+
+---
+
+## config
+
+`billing.config`
+
+Get the live price list Maritime bills with
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.billing.config({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `v2Enabled` | `boolean \| null` | No | — |
+| `agentFeeCentsPerMonth` | `number \| null` | No | — |
+| `maxConcurrentActive` | `number \| null` | No | — |
+| `bundles` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bundles full type">
+
+```text
+Record<string, {
+  priceCents?: number | null,
+  creditCents?: number | null,
+  concurrent?: number | null | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## machineTypes
+
+`billing.machineTypes`
+
+List machine types with their prices
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.billing.machineTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `any`
+
+
+---
+
+## meteredUsage
+
+`billing.meteredUsage`
+
+Get this billing period: plan credit, cents used, overage, and usage by machine type and machine
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.billing.meteredUsage({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `any`
+
+
+---
+
+## plan.change
+
+`billing.plan.change`
+
+Change the selected plan under the ordinary checkout rules
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maritime.api.billing.plan.change({ plan: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan` | `string` | Yes | — |
+| `returnPath` | `string \| null` | No | — |
+| `confirm` | `boolean` | No | — |
+| `promoCode` | `string \| null` | No | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## plan.changeWithTrial
+
+`billing.plan.changeWithTrial`
+
+Open Starter Checkout only while a trial is still available
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maritime.api.billing.plan.changeWithTrial({ plan: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan` | `string` | Yes | — |
+| `returnPath` | `string \| null` | No | — |
+| `confirm` | `boolean` | No | — |
+| `promoCode` | `string \| null` | No | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## plan.preview
+
+`billing.plan.preview`
+
+What picking ``plan`` would do now: charge today, discount, awake limit and the sentence to show before confirming
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.billing.plan.preview({ plan: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## plan.resume
+
+`billing.plan.resume`
+
+Resume a plan that was set to cancel (charges the plan fee)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maritime.api.billing.plan.resume({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `any`
+
+
+---
+
+## retryPayment
+
+`billing.retryPayment`
+
+Pays a past-due plan's open invoice now with the card on file
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maritime.api.billing.retryPayment({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `any`
+
+
+---
+
+## summary
+
+`billing.summary`
+
+Get the billing summary: agents, cost and compute minutes this period
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.billing.summary({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalAgents` | `number \| null` | No | — |
+| `totalCost` | `number \| null` | No | — |
+| `computeMinutes` | `number \| null` | No | — |
+| `agents` | `object[] \| null` | No | — |
+| `billingPeriod` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="agents full type">
+
+```text
+{
+  agentId?: string | null,
+  agentName?: string | null,
+  tier?: string | null,
+  cost?: number | null,
+  invocations?: number | null,
+  computeMinutes?: number | null,
+  computeMinutesThisPeriod?: number | null,
+  invocationsThisPeriod?: number | null,
+  limitMinutes?: number | null | null,
+  usagePercent?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## switchToUsage
+
+`billing.switchToUsage`
+
+A seat-plan account moves to a usage plan at its seat period end
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maritime.api.billing.switchToUsage({ plan: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## trial.cancel
+
+`billing.trial.cancel`
+
+Cancel the free trial
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.billing.trial.cancel({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `any`
+
+
+---
+
+## trial.get
+
+`billing.trial.get`
+
+Get the free trial state
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.billing.trial.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `any`
+
+
+---
+
+## trial.start
+
+`billing.trial.start`
+
+Start the 7-day free trial (needs a card on file)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maritime.api.billing.trial.start({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `returnPath` | `string \| null` | No | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## usage
+
+`billing.usage`
+
+Get raw usage data for the current billing period
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.billing.usage({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `any`
+
+
+---
+

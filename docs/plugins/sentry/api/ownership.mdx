@@ -1,0 +1,116 @@
+---
+title: "Sentry API: Ownership"
+sidebarTitle: "Ownership"
+description: "Sentry API reference for Ownership: 2 `sentry.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sentry API reference](/plugins/sentry/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`ownership.get`
+
+Read project ownership rules and auto-assignment settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.ownership.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationSlug` | `string` | Yes | — |
+| `projectSlug` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema` | `Record<string, any> \| null` | No | — |
+| `raw` | `string \| null` | Yes | — |
+| `fallthrough` | `boolean` | Yes | — |
+| `dateCreated` | `string \| null` | Yes | — |
+| `lastUpdated` | `string \| null` | Yes | — |
+| `isActive` | `boolean` | Yes | — |
+| `autoAssignment` | `string` | Yes | — |
+| `codeownersAutoSync` | `boolean \| null` | Yes | — |
+
+
+
+---
+
+## update
+
+`ownership.update`
+
+Update Ownership Configuration for a Project. Updates ownership configurations for a project. Note that only the attributes submitted are modified. Token scopes (any one): project:admin, project:read, project:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.ownership.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `raw` | `string` | No | Raw input for ownership configuration. See the [Ownership Rules Documentation](/product/issues/ownership-rules/) to learn more. |
+| `fallthrough` | `boolean` | No | A boolean determining who to assign ownership to when an ownership rule has no match. If set to `True`, all project members are made owners. Otherwise, no owners are set. |
+| `autoAssignment` | `string` | No | Auto-assignment settings. The available options are: - Auto Assign to Issue Owner - Auto Assign to Suspect Commits - Turn off Auto-Assignment |
+| `codeownersAutoSync` | `boolean` | No | Set to `True` to sync issue owners with CODEOWNERS updates in a release. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema` | `object \| null` | No | Parsed ownership rules. Null when there are no rules |
+| `raw` | `string \| null \| null` | No | Ownership rules as text |
+| `fallthrough` | `boolean \| null` | No | Whether issues that match no rule are assigned to all project members |
+| `dateCreated` | `string \| null \| null` | No | When the ownership rules were created (ISO 8601) |
+| `lastUpdated` | `string \| null \| null` | No | When the ownership rules were last updated (ISO 8601) |
+| `isActive` | `boolean \| null` | No | Whether the ownership rules are active |
+| `autoAssignment` | `string \| null` | No | Auto-assignment setting: Auto Assign to Suspect Commits, Auto Assign to Issue Owner or Turn off Auto-Assignment |
+| `codeownersAutoSync` | `boolean \| null \| null` | No | Whether CODEOWNERS files sync automatically when they change |
+
+<AccordionGroup>
+<Accordion title="schema full type">
+
+```text
+{
+  $version?: number | null,
+  rules?: (
+    {
+      matcher?: {
+        type?: string | null,
+        pattern?: string | null
+      } | null,
+      owners?: (
+        {
+          type?: string | null,
+          name?: string | null,
+          id?: string | null
+        } | null
+      )[] | null
+    } | null
+  )[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

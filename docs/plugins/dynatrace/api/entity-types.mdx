@@ -1,0 +1,144 @@
+---
+title: "Dynatrace API: Entity Types"
+sidebarTitle: "Entity Types"
+description: "Dynatrace API reference for Entity Types: 2 `dynatrace.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dynatrace API reference](/plugins/dynatrace/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`entityTypes.get`
+
+Entity type (GET /api/v2/entityTypes/&#123;type&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.dynatrace.api.entityTypes.get({ type: 'HOST' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | Yes | The required entity type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dimensionKey` | `string \| null` | No | The dimension key used within metrics for this monitored entity. |
+| `displayName` | `string \| null` | No | The display name of the monitored entity. |
+| `entityLimitExceeded` | `boolean \| null` | No | Indicates whether the entity creation limit for this type has been exceeded. When true, Dynatrace automatically triggers a cleanup process for this entity type. New entities will still be created, and no action is required. This applies only for builtin-types. For generic types creation and update gets blocked. You can recognize a generic type by containing ':' in the name for example my:type. |
+| `fromRelationships` | `object[] \| null` | No | A list of possible relationships where the monitored entity type occupies the FROM position |
+| `managementZones` | `string \| null` | No | The placeholder for the list of management zones of an actual entity. |
+| `properties` | `object[] \| null` | No | A list of additional properties of the monitored entity type. |
+| `tags` | `string \| null` | No | The placeholder for the list of tags of an actual entity. |
+| `toRelationships` | `object[] \| null` | No | A list of possible relationships where the monitored entity type occupies the TO position. |
+| `type` | `string \| null` | No | The type of the monitored entity. |
+
+<AccordionGroup>
+<Accordion title="fromRelationships full type">
+
+```text
+{
+  id?: string | null,
+  toTypes?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+  displayName?: string | null,
+  id?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="toRelationships full type">
+
+```text
+{
+  fromTypes?: string[] | null,
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`entityTypes.list`
+
+All entity types (GET /api/v2/entityTypes).
+
+**Risk:** `read`
+
+```ts
+await corsair.dynatrace.api.entityTypes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageKey` | `string` | No | The cursor for the next page of results. You can find it in the nextPageKey field of the previous response. The first page is always returned if you don't specify the nextPageKey query parameter. When the nextPageKey is set to obtain subsequent pages, you must omit all other query parameters. |
+| `pageSize` | `number` | No | The amount of entity types in a single response payload. The maximal allowed page size is 500. If not set, 50 is used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageKey` | `string \| null` | No | The cursor for the next page of results. Has the value of null on the last page. Use it in the nextPageKey query parameter to obtain subsequent pages of the result. |
+| `pageSize` | `number \| null` | No | The number of entries per page. |
+| `totalCount` | `number \| null` | No | The total number of entries in the result. |
+| `types` | `object[] \| null` | No | The list of meta information for all available entity-types |
+
+<AccordionGroup>
+<Accordion title="types full type">
+
+```text
+{
+  dimensionKey?: string | null,
+  displayName?: string | null,
+  entityLimitExceeded?: boolean | null,
+  fromRelationships?: {
+    id?: string | null,
+    toTypes?: string[] | null
+  }[] | null,
+  managementZones?: string | null,
+  properties?: {
+    displayName?: string | null,
+    id?: string | null,
+    type?: string | null
+  }[] | null,
+  tags?: string | null,
+  toRelationships?: {
+    fromTypes?: string[] | null,
+    id?: string | null
+  }[] | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

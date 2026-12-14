@@ -1,0 +1,130 @@
+---
+title: "TemplateFox plugin"
+sidebarTitle: "Overview"
+description: "Inspect templates and credits, render documents and images, and merge, extract or rotate PDF pages."
+---
+
+Use **TemplateFox** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Use a team API key from the TemplateFox dashboard. Paid operations return base64 files up to 25 MiB. Check account transactions before repeating an interrupted generation. Job listings omit signed links. S3 and async submission are outside the endpoint set. Store credentials on the account. Factory options apply only to the confirmed default tenant with no selected account. In the TemplateFox dashboard, obtain a team API key. For [async PDF jobs](https://templatefox.com/docs/api-reference/create-pdf-async), generate a separate random secret per account (32 random bytes encoded as hex). Store it with `keys.set_webhook_secret(secret)`. From your server, POST to `https://api.templatefox.com/v1/pdf/create-async` with the team key in `x-api-key` and JSON fields `template_id`, `data`, `webhook_url` and `webhook_secret`. Use the same secret and a fixed HTTPS receiver you control. Never take the callback URL from a caller. Submission costs one credit and runs outside this plugin. Keep the returned job_id for reconciliation with jobs.list. Signed download links and error details are discarded. Use `events.jobResolved`. Receive the job ID, event and status for pdf.completed or pdf.failed. Pass the original UTF-8 JSON string to `processWebhook` with an explicit tenantId (default for single tenancy). Bind the route to the account on your server. For multiple accounts pass accountId and accountRequired in SDK options. Reject duplicate signature and timestamp headers before SDK normalization. Never log the input or the SDK request body. Consume only the verified after-hook data. The plugin allows five minutes of clock skew.
+
+**What you get:**
+
+- 11 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/templatefox better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/templatefox better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/templatefox better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/templatefox better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { templatefox } from '@corsair-dev/templatefox';
+
+export const corsair = createCorsair({
+	plugins: [
+		templatefox(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `templatefox({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'templatefox',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Check the available credit balance.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.templatefox.api.account.get({});
+```
+
+
+**Render a PDF from template data. Costs one credit.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.templatefox.api.pdf.create({
+	template_id: 'HMQywVpZxqAM',
+	data: { order: 'INV-17', note: '' },
+});
+```
+
+
+See the full list on the [API](/plugins/templatefox/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/templatefox/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/templatefox/api">
+    Every `templatefox.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/templatefox/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

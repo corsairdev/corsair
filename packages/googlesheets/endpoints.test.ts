@@ -1,5 +1,5 @@
 import { request } from 'corsair/http';
-import { appendRow } from './endpoints/sheets';
+import { appendRow, getRows } from './endpoints/sheets';
 import { GoogleSheetsEndpointOutputSchemas } from './endpoints/types';
 import type { GoogleSheetsContext } from './index';
 
@@ -213,5 +213,59 @@ describe('googlesheets sheets.appendRow db persistence (issue #1835)', () => {
 		// assert the append-specific fields survive parsing.
 		expect(parsed.tableRange).toBe('Sheet1!A1:Z100');
 		expect(parsed.updates?.updatedRange).toBe('Sheet1!A101:Z101');
+	});
+});
+
+describe('googlesheets sheets.getRows tab names', () => {
+	const tabs = {
+		spreadsheetId: 's1',
+		sheets: [
+			{ properties: { title: 'Sheet1' } },
+			{ properties: { title: 'Segment key' } },
+		],
+	};
+
+	beforeEach(() => {
+		mockRequest.mockReset();
+		jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+	});
+
+	afterEach(() => {
+		jest.restoreAllMocks();
+	});
+
+	it('lists every tab beside the rows when no tab or range was named', async () => {
+		mockRequest
+			.mockResolvedValueOnce({ range: 'Sheet1!A1:Z1', values: [['a']] })
+			.mockResolvedValueOnce(tabs);
+
+		const result = await getRows(makeCtx({}), { spreadsheetId: 's1' });
+
+		expect(result.values).toEqual([['a']]);
+		expect(result.sheetNames).toEqual(['Sheet1', 'Segment key']);
+		GoogleSheetsEndpointOutputSchemas.sheetsGetRows.parse(result);
+	});
+
+	it('reads only the named tab, with no extra call', async () => {
+		mockRequest.mockResolvedValueOnce({ values: [['a']] });
+
+		const result = await getRows(makeCtx({}), {
+			spreadsheetId: 's1',
+			sheetName: 'Segment key',
+		});
+
+		expect(mockRequest).toHaveBeenCalledTimes(1);
+		expect(result.sheetNames).toBeUndefined();
+	});
+
+	it('still returns the rows when the tab list cannot be read', async () => {
+		mockRequest
+			.mockResolvedValueOnce({ values: [['a']] })
+			.mockRejectedValueOnce(new Error('403'));
+
+		const result = await getRows(makeCtx({}), { spreadsheetId: 's1' });
+
+		expect(result.values).toEqual([['a']]);
+		expect(result.sheetNames).toBeUndefined();
 	});
 });

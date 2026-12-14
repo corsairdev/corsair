@@ -1,0 +1,133 @@
+---
+title: "Crustdata API: Developers"
+sidebarTitle: "Developers"
+description: "Crustdata API reference for Developers: 1 `crustdata.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Crustdata API reference](/plugins/crustdata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## enrich
+
+`developers.enrich`
+
+Enrich a person with dev platform profile data.
+
+**Risk:** `read`
+
+```ts
+await corsair.crustdata.api.developers.enrich({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crustdata_person_id` | `number` | No | Crustdata person ID, as Person Search and Person Enrich return it. Mutually exclusive with profile_url and professional_network_profile_url. |
+| `profile_url` | `string` | No | Developer profile URL, for example `https://github.com/username`. A professional network profile URL here returns `400`. Mutually exclusive with crustdata_person_id and professional_network_profile_url. |
+| `professional_network_profile_url` | `string` | No | Professional network profile URL of the person, for example `https://www.linkedin.com/in/username`. The API removes surrounding whitespace and accepts share links with a query string or a language suffix such as `/fr`. Mutually exclusive with crustdata_person_id and profile_url. |
+| `fields` | `string[] \| string` | No | Response paths to return, such as `crustdata_person_id` or `dev_platform_profiles.profile_url`. A section name such as `dev_platform_profiles` returns the whole section. Send a list or a comma-separated string. Leave it out to get the full record. An unknown path returns `400` with `Invalid fields: <path>` and the valid paths in `metadata[0].available_fields`. Sending `return_fields` instead returns `400`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crustdata_person_id` | `number \| null \| null` | No | Crustdata person ID the profiles are linked to. `null` when the profile is not linked to a Crustdata person, for example an organization account. |
+| `dev_platform_profiles` | `object[] \| null` | No | Ordered dev platform profile records for the person. `null` when no profiles are available. |
+
+<AccordionGroup>
+<Accordion title="dev_platform_profiles full type">
+
+```text
+{
+  account_type?: string | null | null,
+  profile_url?: string | null | null,
+  name?: string | null | null,
+  email?: string | null | null,
+  location?: {
+    raw?: string | null | null
+  } | null | null,
+  company_text?: string | null | null,
+  bio?: string | null | null,
+  website_url?: string | null | null,
+  profile_picture_url?: string | null | null,
+  is_hireable?: boolean | null | null,
+  is_site_admin?: boolean | null | null,
+  confidence_score?: number | null | null,
+  public_repo_count?: number | null | null,
+  followers?: number | null | null,
+  following?: number | null | null,
+  repos?: {
+    full_name?: string | null | null,
+    owner?: string | null | null,
+    is_fork?: boolean | null | null,
+    description?: string | null | null,
+    homepage?: string | null | null,
+    primary_language?: string | null | null,
+    topics?: string[] | null | null,
+    license_key?: string | null | null,
+    license_name?: string | null | null,
+    archived?: boolean | null | null,
+    disabled?: boolean | null | null,
+    is_template?: boolean | null | null,
+    has_issues?: boolean | null | null,
+    has_projects?: boolean | null | null,
+    has_wiki?: boolean | null | null,
+    stars?: number | null | null,
+    forks_count?: number | null | null,
+    open_issues_count?: number | null | null,
+    size?: number | null | null,
+    github_created_at?: string | null | null,
+    github_updated_at?: string | null | null,
+    github_pushed_at?: string | null | null,
+    metrics_timeseries?: {
+      as_of_date?: string | null,
+      stargazers_count?: number | null | null,
+      forks_count?: number | null | null,
+      open_issues_count?: number | null | null,
+      size?: number | null | null
+    }[] | null | null
+  }[] | null | null,
+  total_repos?: number | null | null,
+  total_stars?: number | null | null,
+  max_stars?: number | null | null,
+  median_stars?: number | null | null,
+  all_languages?: string[] | null | null,
+  all_topics?: string[] | null | null,
+  metrics_timeseries?: {
+    as_of_date?: string | null,
+    followers_count?: number | null | null,
+    following_count?: number | null | null,
+    public_repo_count?: number | null | null
+  }[] | null | null,
+  declared_handles?: {
+    provider?: string | null | null,
+    url?: string | null | null,
+    created_at?: string | null | null,
+    last_updated?: string | null | null
+  }[] | null | null,
+  org_memberships?: {
+    organization_id?: number | null | null,
+    organization_github_id?: number | null | null,
+    organization_login?: string | null | null,
+    created_at?: string | null | null,
+    last_updated?: string | null | null
+  }[] | null | null,
+  updated_at?: string | null | null,
+  metadata?: {
+    created_at?: string | null | null,
+    last_scraped_source?: string | null | null,
+    last_updated?: string | null | null
+  } | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

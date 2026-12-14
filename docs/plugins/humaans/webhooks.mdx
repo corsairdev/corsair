@@ -1,0 +1,93 @@
+---
+title: "Humaans webhooks"
+sidebarTitle: "Webhooks"
+description: "Humaans incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Humaans plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/humaans/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `bankAccount`
+  - [`created`](/plugins/humaans/webhooks/bank-account#created) (`bankAccount.created`)
+  - [`deleted`](/plugins/humaans/webhooks/bank-account#deleted) (`bankAccount.deleted`)
+  - [`updated`](/plugins/humaans/webhooks/bank-account#updated) (`bankAccount.updated`)
+- `compensation`
+  - [`created`](/plugins/humaans/webhooks/compensation#created) (`compensation.created`)
+  - [`deleted`](/plugins/humaans/webhooks/compensation#deleted) (`compensation.deleted`)
+  - [`updated`](/plugins/humaans/webhooks/compensation#updated) (`compensation.updated`)
+- `emergencyContact`
+  - [`created`](/plugins/humaans/webhooks/emergency-contact#created) (`emergencyContact.created`)
+  - [`deleted`](/plugins/humaans/webhooks/emergency-contact#deleted) (`emergencyContact.deleted`)
+  - [`updated`](/plugins/humaans/webhooks/emergency-contact#updated) (`emergencyContact.updated`)
+- `equipment`
+  - [`created`](/plugins/humaans/webhooks/equipment#created) (`equipment.created`)
+  - [`deleted`](/plugins/humaans/webhooks/equipment#deleted) (`equipment.deleted`)
+  - [`updated`](/plugins/humaans/webhooks/equipment#updated) (`equipment.updated`)
+- `jobRole`
+  - [`created`](/plugins/humaans/webhooks/job-role#created) (`jobRole.created`)
+  - [`deleted`](/plugins/humaans/webhooks/job-role#deleted) (`jobRole.deleted`)
+  - [`updated`](/plugins/humaans/webhooks/job-role#updated) (`jobRole.updated`)
+- `person`
+  - [`created`](/plugins/humaans/webhooks/person#created) (`person.created`)
+  - [`deleted`](/plugins/humaans/webhooks/person#deleted) (`person.deleted`)
+  - [`offboarded`](/plugins/humaans/webhooks/person#offboarded) (`person.offboarded`)
+  - [`reonboarded`](/plugins/humaans/webhooks/person#reonboarded) (`person.reonboarded`)
+  - [`updated`](/plugins/humaans/webhooks/person#updated) (`person.updated`)
+- `timeAway`
+  - [`approved`](/plugins/humaans/webhooks/time-away#approved) (`timeAway.approved`)
+  - [`created`](/plugins/humaans/webhooks/time-away#created) (`timeAway.created`)
+  - [`deleted`](/plugins/humaans/webhooks/time-away#deleted) (`timeAway.deleted`)
+  - [`rejected`](/plugins/humaans/webhooks/time-away#rejected) (`timeAway.rejected`)
+  - [`updated`](/plugins/humaans/webhooks/time-away#updated) (`timeAway.updated`)
+- `timeAwayAdjustment`
+  - [`created`](/plugins/humaans/webhooks/time-away-adjustment#created) (`timeAwayAdjustment.created`)
+  - [`deleted`](/plugins/humaans/webhooks/time-away-adjustment#deleted) (`timeAwayAdjustment.deleted`)
+  - [`updated`](/plugins/humaans/webhooks/time-away-adjustment#updated) (`timeAwayAdjustment.updated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+Humaans has 28 webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.
+
+| Group | Events | Reference |
+|-------|-------:|-----------|
+| Bank Account | 3 | [Bank Account](/plugins/humaans/webhooks/bank-account) |
+| Compensation | 3 | [Compensation](/plugins/humaans/webhooks/compensation) |
+| Emergency Contact | 3 | [Emergency Contact](/plugins/humaans/webhooks/emergency-contact) |
+| Equipment | 3 | [Equipment](/plugins/humaans/webhooks/equipment) |
+| Job Role | 3 | [Job Role](/plugins/humaans/webhooks/job-role) |
+| Person | 5 | [Person](/plugins/humaans/webhooks/person) |
+| Time Away | 5 | [Time Away](/plugins/humaans/webhooks/time-away) |
+| Time Away Adjustment | 3 | [Time Away Adjustment](/plugins/humaans/webhooks/time-away-adjustment) |

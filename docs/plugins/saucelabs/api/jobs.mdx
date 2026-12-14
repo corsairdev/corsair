@@ -1,0 +1,449 @@
+---
+title: "Sauce Labs API: Jobs"
+sidebarTitle: "Jobs"
+description: "Sauce Labs API reference for Jobs: 9 `saucelabs.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sauce Labs API reference](/plugins/saucelabs/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`jobs.delete`
+
+Deletes a job and all of its assets (logs, video, screenshots) from the test history.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saucelabs.api.jobs.delete({ job_id: '4ac8b7c2e9d54d2c9c6b2a1f3e7d8c90', username: 'jsmith' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | The Sauce Labs identifier of the job to delete. You can look up job IDs using the Get Jobs endpoint. |
+| `username` | `string` | Yes | The username. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sauce Labs accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteAssets
+
+`jobs.deleteAssets`
+
+Sauce Labs retains job asset files for 30 days, after which, they are purged, but you can delete the asset files for a job before that, if desired. This request deletes all of the asset files associated with a job. Deleting a single asset file is not supported at this time.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saucelabs.api.jobs.deleteAssets({ username: 'jsmith', job_id: '4ac8b7c2e9d54d2c9c6b2a1f3e7d8c90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The username of the owner of the job. You can look up Sauce Labs users in your organization using the Lookup Users endpoint. |
+| `job_id` | `string` | Yes | The Sauce Labs identifier of the job for which you are retrieving the asset list. You can look up job IDs using the Get Jobs endpoint. |
+
+
+
+**Output:** `any[][]`
+
+
+---
+
+## downloadAsset
+
+`jobs.downloadAsset`
+
+Retrieve one of the asset files associated with a job, such as a log file, video, or screenshot. The response contains the output of the requested file. NOTE To improve performance, some assets can be compressed in transit. This is indicated by the use of `Content-Encoding: gzip` header in the response. In those cases the client needs to decompress the data upon retrieval. For `curl` this is done through the `--compressed` flag.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.jobs.downloadAsset({ username: 'jsmith', job_id: '4ac8b7c2e9d54d2c9c6b2a1f3e7d8c90', file_name: 'log.json' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The username of the owner of the job. You can look up Sauce Labs users in your organization using the Lookup Users endpoint. |
+| `job_id` | `string` | Yes | The Sauce Labs identifier of the job for which you are retrieving the asset list. You can look up job IDs using the Get Jobs endpoint. |
+| `file_name` | `string` | Yes | The name of the asset file you wish to download. You can look up file names using the List Job Assets endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## downloadScreenshots
+
+`jobs.downloadScreenshots`
+
+Retrieves all of the screenshot files for the specified job and downloads them as a single ZIP file. Use the `--output ` cURL flag, as shown in the request samples, to download to a local directory.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.jobs.downloadScreenshots({ username: 'jsmith', job_id: '4ac8b7c2e9d54d2c9c6b2a1f3e7d8c90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The username of the owner of the job. You can look up Sauce Labs users in your organization using the Lookup Users endpoint. |
+| `job_id` | `string` | Yes | The Sauce Labs identifier of the job for which you are retrieving the asset list. You can look up job IDs using the Get Jobs endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`jobs.get`
+
+Returns a job (a test session on a virtual device): name, status, passed, browser and version, operating system, build, tags, owner, creation, start and end times, and the video URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.jobs.get({ username: 'jsmith', job_id: '4ac8b7c2e9d54d2c9c6b2a1f3e7d8c90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The username of the Sauce Labs user whose jobs you are looking up. You can look up Sauce Labs users in your organization using the Lookup Users endpoint. |
+| `job_id` | `string` | Yes | The Sauce Labs identifier of the job you are looking up. You can look up job IDs using the Get Jobs endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `browser_short_version` | `string \| null` | No | — |
+| `video_url` | `string \| null` | No | — |
+| `creation_time` | `number \| null` | No | — |
+| `custom-data` | `any \| null` | No | — |
+| `browser_version` | `string \| null` | No | — |
+| `owner` | `string \| null` | No | — |
+| `automation_backend` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `collects_automator_log` | `boolean \| null` | No | — |
+| `record_screenshots` | `boolean \| null` | No | — |
+| `record_video` | `boolean \| null` | No | — |
+| `build` | `string \| null` | No | — |
+| `passed` | `boolean \| null` | No | — |
+| `public` | `string \| null` | No | — |
+| `assigned_tunnel_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `log_url` | `string \| null` | No | — |
+| `start_time` | `number \| null` | No | — |
+| `proxied` | `boolean \| null` | No | — |
+| `modification_time` | `number \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `commands_not_successful` | `number \| null` | No | — |
+| `consolidated_status` | `string \| null` | No | — |
+| `selenium_version` | `any \| null` | No | — |
+| `manual` | `boolean \| null` | No | — |
+| `end_time` | `number \| null` | No | — |
+| `error` | `any \| null` | No | — |
+| `os` | `string \| null` | No | — |
+| `breakpointed` | `any \| null` | No | — |
+| `browser` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`jobs.list`
+
+Lists the recent jobs (test sessions on virtual devices) of a user, newest first: limit sets how many, skip skips that many, from and to (Unix seconds) set the period.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.jobs.list({ username: 'jsmith' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The username of the Sauce Labs user whose jobs you are looking up. You can look up Sauce Labs users in your organization using the Lookup Users endpoint. |
+| `limit` | `number` | No | The maximum number of jobs to return. |
+| `skip` | `number` | No | Returns only the jobs beginning after this index number. |
+| `from` | `string` | No | Return only jobs that ran on or after this Unix timestamp. |
+| `to` | `string` | No | Return only jobs that ran on or before this Unix timestamp. |
+| `format` | `string` | No | The format in which you want the results. Valid values are json or csv. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  base_config?: {
+    username?: string | null,
+    name?: string | null,
+    platform?: string | null,
+    browserName?: string | null,
+    version?: string | null,
+    extendedDebugging?: boolean | null,
+    capturePerformance?: boolean | null
+  } | null,
+  command_counts?: {
+    All?: number | null,
+    Error?: number | null
+  } | null,
+  deletion_time?: any | null,
+  url?: any | null,
+  org_id?: string | null,
+  creation_time?: number | null,
+  id?: string | null,
+  team_id?: string | null,
+  performance_enabled?: boolean | null,
+  assigned_tunnel_id?: any | null,
+  container?: boolean | null,
+  group_id?: string | null,
+  public?: string | null,
+  breakpointed?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAssets
+
+`jobs.listAssets`
+
+Get a list of files associated with a specific test, such as the logs, video, and screenshots.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.jobs.listAssets({ username: 'jsmith', job_id: '4ac8b7c2e9d54d2c9c6b2a1f3e7d8c90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The username of the owner of the job. You can look up Sauce Labs users in your organization using the Lookup Users endpoint. |
+| `job_id` | `string` | Yes | The Sauce Labs identifier of the job for which you are retrieving the asset list. You can look up job IDs using the Get Jobs endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automator.log` | `string \| null` | No | — |
+| `network.har` | `string \| null` | No | — |
+| `video.mp4` | `string \| null` | No | — |
+| `selenium-log` | `string \| null` | No | — |
+| `performance.json` | `string \| null` | No | — |
+| `sauce-log` | `string \| null` | No | — |
+| `video` | `string \| null` | No | — |
+| `screenshots` | `string[] \| null` | No | — |
+
+
+
+---
+
+## stop
+
+`jobs.stop`
+
+Stops a running job: the test session ends and its device is released. A finished job answers with its current state.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saucelabs.api.jobs.stop({ username: 'jsmith', job_id: '4ac8b7c2e9d54d2c9c6b2a1f3e7d8c90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The username of the owner of the job to stop. You can look up Sauce Labs users in your organization using the Lookup Users endpoint. |
+| `job_id` | `string` | Yes | The Sauce Labs identifier of the job to stop. You can look up job IDs using the Get Jobs endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `browser_short_version` | `string \| null` | No | — |
+| `video_url` | `string \| null` | No | — |
+| `creation_time` | `number \| null` | No | — |
+| `custom-data` | `any \| null` | No | — |
+| `browser_version` | `string \| null` | No | — |
+| `owner` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `record_screenshots` | `boolean \| null` | No | — |
+| `record_video` | `boolean \| null` | No | — |
+| `build` | `any \| null` | No | — |
+| `passed` | `any \| null` | No | — |
+| `public` | `string \| null` | No | — |
+| `assigned_tunnel_id` | `any \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `log_url` | `string \| null` | No | — |
+| `start_time` | `number \| null` | No | — |
+| `proxied` | `boolean \| null` | No | — |
+| `modification_time` | `number \| null` | No | — |
+| `tags` | `any[] \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `commands_not_successful` | `number \| null` | No | — |
+| `consolidated_status` | `string \| null` | No | — |
+| `end_time` | `number \| null` | No | — |
+| `error` | `any \| null` | No | — |
+| `os` | `string \| null` | No | — |
+| `breakpointed` | `any \| null` | No | — |
+| `browser` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`jobs.update`
+
+Changes a job's attributes: name, status (passed), build, tags, visibility (public makes the job and its assets readable by anyone with the link, so this is rated destructive) and custom data. A value given replaces the old one: tags given replace all current tags. Virtual-device jobs only; real-device jobs are updated from the test with the Selenium JavaScript executor.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saucelabs.api.jobs.update({ username: 'jsmith', job_id: '4ac8b7c2e9d54d2c9c6b2a1f3e7d8c90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The username of the owner of the job you are updating. You can look up Sauce Labs users in your organization using the Lookup Users endpoint. |
+| `job_id` | `string` | Yes | The Sauce Labs identifier of the job to be updated. You can look up job IDs using the Get Jobs endpoint. |
+| `name` | `string` | No | A new name for the job. |
+| `tags` | `string[]` | No | The set of distinguishing tags to apply to the job. |
+| `public` | `string` | No | Specifies the level of visibility permitted for the job. Valid values are: - public - Visibility is unrestricted and available to anyone on the internet. - public restricted - Visibility is limited to the results page and video/screenshot assets. Logs and other metadata are hidden from unauthorized viewers. - share - You can share your test using a dedicated link, but it is not listed publicly or indexed by search engines. - team - Only members of the same team as the job owner can view the job. - private - The owner of the job is the only person who is allowed to view it. Specify multiple roles as comma-separated values. |
+| `passed` | `boolean` | No | Asserts whether the job passed (true) or not (false). |
+| `build` | `string` | No | Assign the job to a build. You can specify an existing build name or create a new one. |
+| `custom-data` | `object` | No | Any relevant attributes you wish to add to the job details. |
+
+<AccordionGroup>
+<Accordion title="custom-data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `browser_short_version` | `string \| null` | No | — |
+| `video_url` | `string \| null` | No | — |
+| `creation_time` | `number \| null` | No | — |
+| `custom-data` | `object \| null` | No | — |
+| `browser_version` | `string \| null` | No | — |
+| `owner` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `record_screenshots` | `boolean \| null` | No | — |
+| `record_video` | `boolean \| null` | No | — |
+| `build` | `string \| null` | No | — |
+| `passed` | `boolean \| null` | No | — |
+| `public` | `string \| null` | No | — |
+| `assigned_tunnel_id` | `any \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `log_url` | `string \| null` | No | — |
+| `start_time` | `number \| null` | No | — |
+| `proxied` | `boolean \| null` | No | — |
+| `modification_time` | `number \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `commands_not_successful` | `number \| null` | No | — |
+| `consolidated_status` | `string \| null` | No | — |
+| `end_time` | `number \| null` | No | — |
+| `error` | `string \| null` | No | — |
+| `os` | `string \| null` | No | — |
+| `breakpointed` | `any \| null` | No | — |
+| `browser` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom-data full type">
+
+```text
+{
+  tcd?: string | null,
+  editor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,252 @@
+---
+title: "Mailgun API: Allowlist"
+sidebarTitle: "Allowlist"
+description: "Mailgun API reference for Allowlist: 6 `mailgun.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mailgun API reference](/plugins/mailgun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`allowlist.delete`
+
+Remove entry from allowlist.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailgun.api.allowlist.delete({ domain_name: 'test.com', value: 'alice@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Domain to delete the allowlist entry from |
+| `value` | `string` | Yes | The address to remove |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+| `value` | `string \| null` | No | Domain or address |
+
+
+
+---
+
+## deleteMany
+
+`allowlist.deleteMany`
+
+Clear allowlist (DELETE /v3/&#123;domain_name&#125;/whitelists).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailgun.api.allowlist.deleteMany({ domain_name: 'test.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Domain to delete allowlist entries from |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+
+
+
+---
+
+## import.create
+
+`allowlist.import.create`
+
+Import allowlist (POST /v3/&#123;domain_name&#125;/whitelists/import).
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.allowlist.import.create({
+	domain_name: 'mg.northwind.test',
+	file: { base64: 'YWRkcmVzcwphZGFAbm9ydGh3aW5kLnRlc3QK', filename: 'allowlist.csv', contentType: 'text/csv' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Domain to update allowlist for |
+| `file` | `string \| object \| custom` | Yes | CSV file to upload |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+
+
+
+---
+
+## whitelists.add
+
+`allowlist.whitelists.add`
+
+Add allowlist record.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.allowlist.whitelists.add({ domain_name: 'test.com', address: 'foo@bar.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Domain to add the allowlist entry to |
+| `address` | `string` | Yes | Valid email address if you would like to allowlist email address (prior over 'domain' parameter) |
+| `domain` | `string` | No | Valid domain name if you would like allowlist entire domain name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+| `type` | `string \| null` | No | Type of allowlist |
+| `value` | `string \| null` | No | Domain or address |
+
+
+
+---
+
+## whitelists.get
+
+`allowlist.whitelists.get`
+
+Lookup allowlist record.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.allowlist.whitelists.get({ domain_name: 'test.com', value: 'alice@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Domain to retrieve the allowlist entry from |
+| `value` | `string` | Yes | The address to search for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | Type of allowlist |
+| `value` | `string \| null` | No | Domain or address allowlisted |
+| `createdAt` | `string \| null` | No | Timestamp for when the entry was created in RFC822 format |
+| `reason` | `string \| null` | No | User-provided reason for allowlisting |
+
+
+
+---
+
+## whitelists.list
+
+`allowlist.whitelists.list`
+
+List allowlist records for domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.allowlist.whitelists.list({ domain_name: 'test.com', address: 'foo@bar.com', term: 'Northwind' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Domain to retrieve allowlist entries from |
+| `limit` | `number` | No | Maximum number of records to return (optional, default: 100, max: 1000) |
+| `page` | `string` | No | Page direction relative to the above address, can be `next`, `previous` or `last`, if empty, returns the first page |
+| `address` | `string` | Yes | address serving as a "divider" between pages |
+| `term` | `string` | Yes | Filter records based on addresses that start with the specified substring. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | null,
+  createdAt?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  previous?: string | null,
+  first?: string | null,
+  next?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

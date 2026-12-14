@@ -1,0 +1,275 @@
+---
+title: "Pleo API: Export Items"
+sidebarTitle: "Export Items"
+description: "Pleo API reference for Export Items: 1 `pleo.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Pleo API reference](/plugins/pleo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`exportItems.list`
+
+An export item = an accounting entry transformed into an exportable entry. The accounting and bookkeeping information is collected from an accounting entry to form an export item. • A request to this endpoint retrieves a list of export items selected for export. • Please note that you can retrieve a list of export items only from `pending` and `in_progress` export jobs.
+
+**Risk:** `read`
+
+```ts
+await corsair.pleo.api.exportItems.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | No | The Export Job ID in which the accounting entries have been included for export. |
+| `before` | `string` | No | Lower bound of the page of data to return (cannot be used together with [after] or [offset]). |
+| `after` | `string` | No | Upper bound of the page of data to return (cannot be used together with [before] or [offset]). |
+| `offset` | `number` | No | Offset of the page of data to return (cannot be used together with [before] or [after]). |
+| `limit` | `number` | No | The maximum amount of items to return. |
+| `sorting_keys` | `string[]` | No | The keys to sort the results by. |
+| `sorting_order` | `(ASC \| ASC_NULLS_FIRST \| ASC_NULLS_LAST \| DESC \| DESC_NULLS_FIRST \| DESC_NULLS_LAST)[]` | No | The order to sort the results by. Must be the same length as [sortingKeys]; one order per key. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    _links?: {
+      api?: Record<string, string> | null,
+      mobile?: Record<string, string> | null,
+      web?: Record<string, string> | null
+    } | null,
+    accountingEntryId?: string | null,
+    accountingEntryLines?: {
+      account?: {
+        code?: string | null | null,
+        id?: string | null,
+        identifier?: string | null | null,
+        name?: string | null
+      } | null | null,
+      accountingEntryLineId?: string | null,
+      invoiceLineItem?: {
+        name?: string | null | null,
+        quantity?: number | null | null,
+        unitPrice?: {
+          currency?: string | null,
+          value?: number | null
+        } | null
+      } | null | null,
+      lineAmount?: {
+        inSupplierCurrency?: {
+          currency?: string | null,
+          value?: number | null
+        } | null,
+        inWalletCurrency?: {
+          currency?: string | null,
+          value?: number | null
+        } | null
+      } | null,
+      netAmount?: {
+        inSupplierCurrency?: {
+          currency?: string | null,
+          value?: number | null
+        } | null,
+        inWalletCurrency?: {
+          currency?: string | null,
+          value?: number | null
+        } | null
+      } | null,
+      tags?: (
+        {
+          code?: string | null,
+          groupCode?: string | null,
+          id?: string | null
+        } | null
+      )[] | null | null,
+      tax?: {
+        amount?: {
+          inSupplierCurrency?: {
+            currency?: string | null,
+            value?: number | null
+          } | null,
+          inWalletCurrency?: {
+            currency?: string | null,
+            value?: number | null
+          } | null
+        } | null,
+        code?: string | null | null,
+        id?: string | null,
+        ingoingTaxAccount?: string | null,
+        outgoingTaxAccount?: string | null,
+        rate?: number | null,
+        type?: string | null
+      } | null | null
+    }[] | null,
+    additionalInformation?: {
+      attendees?: (string | null)[] | null | null,
+      attendeesData?: {
+        contacts?: {
+          companyName?: string | null | null,
+          firstName?: string | null,
+          id?: string | null,
+          lastName?: string | null
+        }[] | null,
+        employees?: {
+          companyName?: string | null | null,
+          firstName?: string | null,
+          id?: string | null,
+          lastName?: string | null
+        }[] | null
+      } | null | null,
+      creditNoteInformation?: {
+        allocations?: {
+          allocatedAmount?: {
+            currency?: string | null,
+            value?: number | null
+          } | null,
+          allocatedBy?: string | null,
+          id?: string | null,
+          invoiceId?: string | null,
+          invoiceInformation?: {
+            discountAmount?: {
+              currency?: string | null,
+              value?: number | null
+            } | null,
+            discountPercentage?: number | null | null,
+            dueDate?: string | null | null,
+            invoiceDate?: string | null,
+            invoiceNumber?: string | null,
+            paymentDate?: string | null | null,
+            status?: string | null,
+            supplierBankAccount?: {
+              accountNumber?: string | null | null,
+              bankCode?: string | null | null,
+              bankName?: string | null,
+              bic?: string | null | null,
+              country?: string | null,
+              iban?: string | null | null
+            } | null | null
+          } | null | null
+        }[] | null,
+        creditNoteNumber?: string | null | null,
+        issuingDate?: string | null | null
+      } | null | null,
+      invoiceInformation?: {
+        discountAmount?: {
+          currency?: string | null,
+          value?: number | null
+        } | null,
+        discountPercentage?: number | null | null,
+        dueDate?: string | null | null,
+        invoiceDate?: string | null,
+        invoiceNumber?: string | null,
+        paymentDate?: string | null | null,
+        status?: string | null,
+        supplierBankAccount?: {
+          accountNumber?: string | null | null,
+          bankCode?: string | null | null,
+          bankName?: string | null,
+          bic?: string | null | null,
+          country?: string | null,
+          iban?: string | null | null
+        } | null | null
+      } | null | null,
+      reconciledEntries?: (string | null)[] | null | null,
+      reconciliationId?: string | null
+    } | null,
+    amount?: {
+      inSupplierCurrency?: {
+        currency?: string | null,
+        value?: number | null
+      } | null,
+      inWalletCurrency?: {
+        currency?: string | null,
+        value?: number | null
+      } | null
+    } | null,
+    bookkeeping?: {
+      method?: string | null
+    } | null | null,
+    companyId?: string | null,
+    contraAccount?: {
+      code?: string | null | null,
+      id?: string | null,
+      identifier?: string | null | null,
+      name?: string | null
+    } | null | null,
+    date?: string | null,
+    files?: (
+      {
+        size?: number | null,
+        type?: string | null,
+        url?: string | null
+      } | null
+    )[] | null | null,
+    note?: string | null | null,
+    servicePeriod?: {
+      from?: string | null,
+      to?: string | null
+    } | null | null,
+    subType?: string | null,
+    supplier?: {
+      account?: string | null | null,
+      categoryCode?: string | null | null,
+      code?: string | null | null,
+      country?: string | null | null,
+      name?: string | null | null,
+      taxIdentifier?: string | null | null
+    } | null | null,
+    team?: {
+      code?: string | null | null,
+      id?: string | null,
+      name?: string | null
+    } | null | null,
+    type?: string | null,
+    user?: {
+      code?: string | null | null,
+      id?: string | null,
+      name?: string | null
+    } | null | null,
+    vendor?: {
+      code?: string | null,
+      country?: string | null,
+      defaultCurrency?: string | null,
+      externalId?: string | null,
+      id?: string | null,
+      name?: string | null,
+      registrationNumber?: string | null,
+      taxRegistrationNumber?: string | null
+    } | null | null
+  }[] | null,
+  pagination?: {
+    currentRequestPagination?: {
+      after?: string | null,
+      before?: string | null,
+      limit?: number | null,
+      offset?: number | null,
+      parameters?: Record<string, string[]> | null,
+      sortingKeys?: string[] | null,
+      sortingOrder?: string[] | null
+    } | null,
+    endCursor?: string | null,
+    hasNextPage?: boolean | null,
+    hasPreviousPage?: boolean | null,
+    startCursor?: string | null,
+    total?: number | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

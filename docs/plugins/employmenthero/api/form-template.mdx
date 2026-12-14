@@ -1,0 +1,393 @@
+---
+title: "Employment Hero API: Form Template"
+sidebarTitle: "Form Template"
+description: "Employment Hero API reference for Form Template: 5 `employmenthero.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Employment Hero API reference](/plugins/employmenthero/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`formTemplate.create`
+
+Form Templates.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.formTemplate.create({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	name: 'Employee Onboarding Checklist',
+	description: 'Standard onboarding form template for new employees.',
+	category_id: 'c1d2e3f4-a5b6-7890-abcd-ef1234567890',
+	sections: [{
+		name: 'Personal Details',
+		questions: [{
+			text: 'How many overtime hours did you work this week?',
+			type: 'number',
+			required: true,
+			key: 'q-overtime-hours',
+		}, {
+			text: 'Please provide a reason for your overtime.',
+			type: 'short_text',
+			required: false,
+			key: 'q-overtime-reason',
+			visibility_condition: { source_question_key: 'q-overtime-hours', operator: 'greater_than_or_equal', value: '5' },
+		}, {
+			text: 'What is your employment type?',
+			type: 'multiple_choice',
+			required: false,
+			selection_options: [{ text: 'Full-time' }, { text: 'Part-time' }, { text: 'Casual' }],
+		}, {
+			text: 'Which benefits would you like to enrol in?',
+			type: 'checkboxes',
+			required: false,
+			selection_options: [{ text: 'Health Insurance' }, { text: 'Gym Membership' }],
+		}, {
+			text: 'Code of conduct acknowledgment',
+			type: 'acknowledgment',
+			required: true,
+			statement: 'I confirm that I have read and agree to the company code of conduct.',
+		}],
+	}],
+	submission_policies: ['primary_manager'],
+	employee_file_view_policies: ['affected_employee', 'primary_manager'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `name` | `string` | Yes | The name of the form template. Must be unique within the organisation (max 255 characters). |
+| `description` | `string` | No | An optional description of the form template. |
+| `category_id` | `string` | Yes | The ID of the category to assign to this template. Must belong to the organisation. |
+| `sections` | `object[]` | Yes | The sections of the form template. At least one section is required. |
+| `submission_policies` | `(primary_manager \| secondary_manager)[]` | No | Additional roles allowed to submit the form on behalf of the affected employee. `self` submission is always enabled and does not need to be specified. |
+| `employee_file_view_policies` | `(affected_employee \| primary_manager \| secondary_manager)[]` | No | Who can view submitted responses for this template in the employee file. |
+
+<AccordionGroup>
+<Accordion title="sections full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  questions: {
+    text: string,
+    type: short_text | long_text | number | date | date_time | multiple_choice | dropdown | yes_no | checkboxes | employee_picker | file_upload | acknowledgment | signature,
+    required?: boolean,
+    description?: string,
+    key?: string,
+    visibility_condition?: {
+      source_question_key?: string,
+      operator?: equals | contains | is | includes | is_one_of | greater_than | less_than | greater_than_or_equal | less_than_or_equal | before | after,
+      value?: string
+    },
+    statement?: string,
+    default_to_submitter?: boolean,
+    selection_options?: {
+      text: string
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`formTemplate.delete`
+
+Delete form template.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.employmenthero.api.formTemplate.delete({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', template_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `template_id` | `string` | Yes | The ID of the form template to delete. System templates cannot be deleted. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`formTemplate.get`
+
+Get form template.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.formTemplate.get({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', template_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `template_id` | `string` | Yes | The ID of the form template. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: any | null,
+    name?: any | null,
+    description?: any | null,
+    category_id?: any | null,
+    category_name?: any | null,
+    is_system?: any | null,
+    created_at?: any | null,
+    updated_at?: any | null,
+    submission_policies?: string[] | null,
+    employee_file_view_policies?: string[] | null,
+    sections?: {
+      id?: string | null,
+      name?: string | null,
+      description?: string | null | null,
+      questions?: {
+        id?: string | null,
+        key?: string | null | null,
+        text?: string | null,
+        description?: string | null | null,
+        type?: string | null,
+        required?: boolean | null,
+        visibility_condition?: {
+          source_question_key?: string | null,
+          operator?: string | null,
+          value?: string | null
+        } | null | null,
+        statement?: string | null | null,
+        default_to_submitter?: boolean | null,
+        options?: {
+          id?: string | null,
+          text?: string | null
+        }[] | null
+      }[] | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`formTemplate.list`
+
+Form Templates. Use page_index and item_per_page to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.formTemplate.list({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `page_index` | `number` | No | Current page index |
+| `item_per_page` | `number` | No | Number of items per page |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    items?: {
+      id?: string | null,
+      name?: string | null,
+      description?: string | null | null,
+      category_id?: string | null | null,
+      category_name?: string | null | null,
+      is_system?: boolean | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    }[] | null,
+    page_index?: any | null,
+    item_per_page?: any | null,
+    total_items?: number | null,
+    total_pages?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`formTemplate.update`
+
+Update form template.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.formTemplate.update({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	template_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	name: 'Employee Onboarding Checklist (Revised)',
+	sections: [{
+		name: 'Employment Details',
+		questions: [{
+			text: 'What is your employment type?',
+			type: 'dropdown',
+			required: true,
+			key: 'employment-type',
+			selection_options: [{ text: 'Full-time' }, { text: 'Part-time' }, { text: 'Casual' }],
+		}, {
+			text: 'How many hours per week?',
+			type: 'number',
+			required: true,
+			key: 'weekly-hours',
+			visibility_condition: { source_question_key: 'employment-type', operator: 'equals', value: 'Part-time' },
+		}],
+	}],
+	submission_policies: ['primary_manager'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `template_id` | `string` | Yes | The ID of the form template to update. System templates cannot be updated. |
+| `name` | `string` | No | The name of the form template. Must be unique within the organisation (max 255 characters). |
+| `description` | `string` | No | A description of the form template. |
+| `category_id` | `string` | No | The ID of the category to assign to this template. Must belong to the organisation. |
+| `sections` | `object[]` | No | The sections of the form template. When provided, **replaces all existing sections** entirely. At least one section is required. Omit this field to leave existing sections unchanged. |
+| `submission_policies` | `(primary_manager \| secondary_manager)[]` | No | Additional roles allowed to submit the form on behalf of the affected employee. `self` submission is always enabled and does not need to be specified. Pass an empty array to clear all additional policies. |
+| `employee_file_view_policies` | `(affected_employee \| primary_manager \| secondary_manager)[]` | No | Who can view submitted responses for this template in the employee file. Pass an empty array to clear all policies. |
+
+<AccordionGroup>
+<Accordion title="sections full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  questions: {
+    text: string,
+    type: short_text | long_text | number | date | date_time | multiple_choice | dropdown | yes_no | checkboxes | employee_picker | file_upload | acknowledgment | signature,
+    required?: boolean,
+    description?: string,
+    key?: string,
+    visibility_condition?: {
+      source_question_key?: string,
+      operator?: equals | contains | before | after | greater_than | less_than | greater_than_or_equal | less_than_or_equal | is_one_of | includes | is,
+      value?: string
+    },
+    statement?: string,
+    default_to_submitter?: boolean,
+    selection_options?: {
+      text: string
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

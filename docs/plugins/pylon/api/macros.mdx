@@ -1,0 +1,473 @@
+---
+title: "Pylon API: Macros"
+sidebarTitle: "Macros"
+description: "Pylon API reference for Macros: 5 `pylon.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pylon API reference](/plugins/pylon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`macros.create`
+
+Create a new macro. Creates a new macro within the specified macro group. Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.pylon.api.macros.create({ name: 'Acknowledge bug report', macro_group_id: 'd3f5b7c9-1e2a-4b4d-8f6c-0a2b4c6d8e0f', text_html: '<p>Thanks for reaching out. We are looking into this and will update you shortly.</p>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conditions` | `object` | No | — |
+| `edit_visibility` | `object` | No | — |
+| `macro_group_id` | `string` | Yes | The ID of the macro group this macro belongs to. |
+| `name` | `string` | Yes | The name of the macro. |
+| `text_html` | `string` | Yes | The HTML content of the macro. |
+| `text_type` | `string` | No | The type of text: "reply", "note", or "email". Defaults to "reply". |
+| `visibility` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  field?: string,
+  operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+  related_object?: {
+    custom_field?: string,
+    filter: {
+      field?: string,
+      operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+      related_object?: {
+        custom_field?: string,
+        filter: (recursive),
+        relationship?: string
+      },
+      subfilters?: {
+        field?: string,
+        operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+        related_object?: {
+          custom_field?: string,
+          filter: (recursive),
+          relationship?: string
+        },
+        subfilters?: (recursive)[],
+        value?: string,
+        values?: string[]
+      }[],
+      value?: string,
+      values?: string[]
+    },
+    relationship?: string
+  },
+  subfilters?: {
+    field?: string,
+    operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+    related_object?: {
+      custom_field?: string,
+      filter: {
+        field?: string,
+        operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+        related_object?: {
+          custom_field?: string,
+          filter: (recursive),
+          relationship?: string
+        },
+        subfilters?: (recursive)[],
+        value?: string,
+        values?: string[]
+      },
+      relationship?: string
+    },
+    subfilters?: (recursive)[],
+    value?: string,
+    values?: string[]
+  }[],
+  value?: string,
+  values?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="edit_visibility full type">
+
+```text
+{
+  team_ids?: string[],
+  type: org | user | team | users_and_teams,
+  user_ids?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="visibility full type">
+
+```text
+{
+  team_ids?: string[],
+  type: org | user | team | users_and_teams,
+  user_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  actions?: {
+    type?: string | null
+  }[] | null | null,
+  created_at?: string | null,
+  edit_visibility?: {
+    team_ids?: string[] | null,
+    type?: string | null,
+    user_ids?: string[] | null
+  } | null,
+  has_actions?: boolean | null,
+  id?: string | null,
+  macro_group_id?: string | null,
+  name?: string | null,
+  text_html?: string | null,
+  text_type?: string | null,
+  updated_at?: string | null,
+  visibility?: {
+    team_ids?: string[] | null,
+    type?: string | null,
+    user_ids?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`macros.delete`
+
+Delete an existing macro. Permanently deletes a macro by ID. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pylon.api.macros.delete({ id: '5a7c9e1a-3b4d-4f8b-8d0f-2b4e6a8c0d2f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the macro to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+
+
+---
+
+## get
+
+`macros.get`
+
+Get a macro by its ID. Returns a single macro by ID. Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.macros.get({ id: '5a7c9e1a-3b4d-4f8b-8d0f-2b4e6a8c0d2f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the macro. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  actions?: {
+    type?: string | null
+  }[] | null | null,
+  created_at?: string | null,
+  edit_visibility?: {
+    team_ids?: string[] | null,
+    type?: string | null,
+    user_ids?: string[] | null
+  } | null,
+  has_actions?: boolean | null,
+  id?: string | null,
+  macro_group_id?: string | null,
+  name?: string | null,
+  text_html?: string | null,
+  text_type?: string | null,
+  updated_at?: string | null,
+  visibility?: {
+    team_ids?: string[] | null,
+    type?: string | null,
+    user_ids?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`macros.list`
+
+Get all macros. Returns all macros for the organization. Optionally filter by macro group ID. Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.macros.list({ macro_group_id: 'd3f5b7c9-1e2a-4b4d-8f6c-0a2b4c6d8e0f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `macro_group_id` | `string` | No | Filter macros by macro group ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The data payload of the response. |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  actions?: {
+    type?: string | null
+  }[] | null | null,
+  created_at?: string | null,
+  edit_visibility?: {
+    team_ids?: string[] | null,
+    type?: string | null,
+    user_ids?: string[] | null
+  } | null,
+  has_actions?: boolean | null,
+  id?: string | null,
+  macro_group_id?: string | null,
+  name?: string | null,
+  text_html?: string | null,
+  text_type?: string | null,
+  updated_at?: string | null,
+  visibility?: {
+    team_ids?: string[] | null,
+    type?: string | null,
+    user_ids?: string[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`macros.update`
+
+Update a macro. Updates an existing macro by ID. All fields are optional; only provided fields will be updated. Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.pylon.api.macros.update({ id: '5a7c9e1a-3b4d-4f8b-8d0f-2b4e6a8c0d2f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the macro to update. |
+| `conditions` | `object` | No | — |
+| `edit_visibility` | `object` | No | — |
+| `macro_group_id` | `string` | No | The ID of the macro group this macro belongs to. |
+| `name` | `string` | No | The name of the macro. |
+| `text_html` | `string` | No | The HTML content of the macro. |
+| `text_type` | `string` | No | The type of text: "reply", "note", or "email". |
+| `visibility` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  field?: string,
+  operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+  related_object?: {
+    custom_field?: string,
+    filter: {
+      field?: string,
+      operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+      related_object?: {
+        custom_field?: string,
+        filter: (recursive),
+        relationship?: string
+      },
+      subfilters?: {
+        field?: string,
+        operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+        related_object?: {
+          custom_field?: string,
+          filter: (recursive),
+          relationship?: string
+        },
+        subfilters?: (recursive)[],
+        value?: string,
+        values?: string[]
+      }[],
+      value?: string,
+      values?: string[]
+    },
+    relationship?: string
+  },
+  subfilters?: {
+    field?: string,
+    operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+    related_object?: {
+      custom_field?: string,
+      filter: {
+        field?: string,
+        operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+        related_object?: {
+          custom_field?: string,
+          filter: (recursive),
+          relationship?: string
+        },
+        subfilters?: (recursive)[],
+        value?: string,
+        values?: string[]
+      },
+      relationship?: string
+    },
+    subfilters?: (recursive)[],
+    value?: string,
+    values?: string[]
+  }[],
+  value?: string,
+  values?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="edit_visibility full type">
+
+```text
+{
+  team_ids?: string[],
+  type: org | user | team | users_and_teams,
+  user_ids?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="visibility full type">
+
+```text
+{
+  team_ids?: string[],
+  type: org | user | team | users_and_teams,
+  user_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  actions?: {
+    type?: string | null
+  }[] | null | null,
+  created_at?: string | null,
+  edit_visibility?: {
+    team_ids?: string[] | null,
+    type?: string | null,
+    user_ids?: string[] | null
+  } | null,
+  has_actions?: boolean | null,
+  id?: string | null,
+  macro_group_id?: string | null,
+  name?: string | null,
+  text_html?: string | null,
+  text_type?: string | null,
+  updated_at?: string | null,
+  visibility?: {
+    team_ids?: string[] | null,
+    type?: string | null,
+    user_ids?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

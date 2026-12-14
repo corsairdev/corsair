@@ -1,0 +1,196 @@
+---
+title: "Dub API: Bounties"
+sidebarTitle: "Bounties"
+description: "Dub API reference for Bounties: 3 `dub.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dub API reference](/plugins/dub/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approveSubmission
+
+`bounties.approveSubmission`
+
+Approve a bounty submission: approve a bounty submission. Optionally specify a custom reward amount. (awards the bounty reward)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dub.api.bounties.approveSubmission({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bountyId` | `string` | Yes | The ID of the bounty |
+| `submissionId` | `string` | Yes | The ID of the bounty submission |
+| `rewardAmount` | `number \| null` | No | The reward amount for the performance-based bounty. Applicable if the bounty reward amount is not set. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `bountyId` | `string \| null` | No | — |
+| `partnerId` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `urls` | `string[] \| null` | No | — |
+| `files` | `object[] \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `performanceCount` | `number \| null` | No | — |
+| `socialMetricCount` | `number \| null` | No | — |
+| `socialMetricsLastSyncedAt` | `string \| null` | No | — |
+| `approvedSocialMetricThreshold` | `number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `completedAt` | `string \| null` | No | — |
+| `reviewedAt` | `string \| null` | No | — |
+| `rejectionReason` | `string \| null` | No | — |
+| `rejectionNote` | `string \| null` | No | — |
+| `periodNumber` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  url?: string | null,
+  fileName?: string | null,
+  size?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubmissions
+
+`bounties.listSubmissions`
+
+List bounty submissions: list all submissions for a specific bounty in your partner program.
+
+**Risk:** `read`
+
+```ts
+await corsair.dub.api.bounties.listSubmissions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bountyId` | `string` | Yes | The unique ID of the bounty on Dub. Can be found in the URL of the bounty page, prefixed with `bnty_`. |
+| `status` | `draft \| submitted \| approved \| rejected \| partiallyApproved` | No | The status of the submissions to list. |
+| `groupId` | `string` | No | The ID of the group to list submissions for. |
+| `partnerId` | `string` | No | The ID of the partner to list submissions for. |
+| `sortBy` | `completedAt \| performanceCount \| socialMetricCount` | No | The field to sort the submissions by. |
+| `sortOrder` | `asc \| desc` | No | The order to sort the submissions by. |
+| `page` | `number` | No | The page number for pagination. The first page is `1`. |
+| `pageSize` | `number` | No | The number of items per page. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  bountyId?: string | null,
+  partnerId?: string | null,
+  description?: string | null,
+  urls?: string[] | null,
+  files?: {
+    url?: string | null,
+    fileName?: string | null,
+    size?: number | null
+  }[] | null,
+  status?: string | null,
+  performanceCount?: number | null,
+  socialMetricCount?: number | null,
+  socialMetricsLastSyncedAt?: string | null,
+  approvedSocialMetricThreshold?: number | null,
+  createdAt?: string | null,
+  completedAt?: string | null,
+  reviewedAt?: string | null,
+  rejectionReason?: string | null,
+  rejectionNote?: string | null,
+  periodNumber?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## rejectSubmission
+
+`bounties.rejectSubmission`
+
+Reject a bounty submission: reject a bounty submission with a specified reason and optional note. (notifies the partner)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dub.api.bounties.rejectSubmission({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bountyId` | `string` | Yes | The ID of the bounty |
+| `submissionId` | `string` | Yes | The ID of the bounty submission |
+| `rejectionReason` | `invalidProof \| duplicateSubmission \| outOfTimeWindow \| didNotMeetCriteria \| other` | No | The reason for rejecting the submission. |
+| `rejectionNote` | `string` | No | The note for rejecting the submission. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `bountyId` | `string \| null` | No | — |
+| `partnerId` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `urls` | `string[] \| null` | No | — |
+| `files` | `object[] \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `performanceCount` | `number \| null` | No | — |
+| `socialMetricCount` | `number \| null` | No | — |
+| `socialMetricsLastSyncedAt` | `string \| null` | No | — |
+| `approvedSocialMetricThreshold` | `number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `completedAt` | `string \| null` | No | — |
+| `reviewedAt` | `string \| null` | No | — |
+| `rejectionReason` | `string \| null` | No | — |
+| `rejectionNote` | `string \| null` | No | — |
+| `periodNumber` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  url?: string | null,
+  fileName?: string | null,
+  size?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

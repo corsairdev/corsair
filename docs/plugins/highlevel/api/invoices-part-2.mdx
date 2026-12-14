@@ -1,0 +1,1139 @@
+---
+title: "HighLevel API: Invoices, part 2 of 2"
+sidebarTitle: "Invoices (2/2)"
+description: "HighLevel API reference for Invoices, part 2 of 2: 7 `highlevel.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `invoices.template.list` to `invoices.void`. Part of the [HighLevel API reference](/plugins/highlevel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## template.list
+
+`invoices.template.list`
+
+List templates (GET /invoices/template).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.invoices.template.list({
+	altId: '6578278e879ad2646715ba9c',
+	altType: 'location',
+	limit: '50',
+	offset: '0',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `altId` | `string` | Yes | location Id / company Id based on altType |
+| `altType` | `location` | Yes | Alt Type |
+| `status` | `string` | No | status to be filtered |
+| `startAt` | `string` | No | startAt in YYYY-MM-DD format |
+| `endAt` | `string` | No | endAt in YYYY-MM-DD format |
+| `search` | `string` | No | To search for an invoice by id / name / email / phoneNo |
+| `paymentMode` | `default \| live \| test` | No | payment mode |
+| `limit` | `string` | Yes | Limit the number of items to return |
+| `offset` | `string` | Yes | Number of items to skip |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `totalCount` | `number \| null` | No | Total number of Templates |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | null,
+  altId?: string | null,
+  altType?: string | null,
+  name?: string | null,
+  businessDetails?: {
+    logoUrl?: string | null,
+    name?: string | null,
+    phoneNo?: string | null,
+    address?: {
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      countryCode?: string | null,
+      postalCode?: string | null
+    } | null,
+    website?: string | null,
+    customValues?: string[] | null
+  } | null,
+  currency?: string | null,
+  discount?: {
+    value?: number | null,
+    type?: string | null,
+    validOnProductIds?: string[] | null
+  } | null,
+  items?: string[] | null,
+  invoiceNumberPrefix?: string | null,
+  total?: number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## template.update
+
+`invoices.template.update`
+
+Update template (PUT /invoices/template/&#123;templateId&#125;).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.highlevel.api.invoices.template.update({
+	templateId: 'zYy3YOUuHxgomU1uYJty',
+	altId: '6578278e879ad2646715ba9c',
+	altType: 'location',
+	name: 'Quarterly planning',
+	businessDetails: {},
+	currency: 'USD',
+	items: [{
+		name: 'Quarterly planning',
+		currency: 'USD',
+		amount: 1,
+		qty: 1,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | Template Id |
+| `altId` | `string` | Yes | location Id / company Id based on altType |
+| `altType` | `location` | Yes | Alt Type |
+| `internal` | `boolean` | No | — |
+| `name` | `string` | Yes | Name of the template |
+| `businessDetails` | `object` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `items` | `object[]` | Yes | — |
+| `discount` | `object` | No | — |
+| `termsNotes` | `string` | No | — |
+| `title` | `string` | No | Template title |
+| `miscellaneousCharges` | `object` | No | miscellaneous charges for the invoice |
+
+<AccordionGroup>
+<Accordion title="businessDetails full type">
+
+```text
+{
+  logoUrl?: string,
+  name?: string,
+  phoneNo?: string,
+  address?: {
+    addressLine1?: string,
+    addressLine2?: string,
+    city?: string,
+    state?: string,
+    countryCode?: string,
+    postalCode?: string
+  },
+  website?: string,
+  customValues?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  productId?: string,
+  priceId?: string,
+  currency: string,
+  amount: number,
+  qty: number,
+  taxes?: {
+    _id: string,
+    name: string,
+    rate: number,
+    calculation?: exclusive,
+    description?: string,
+    taxId?: string
+  }[],
+  automaticTaxCategoryId?: string,
+  isSetupFeeItem?: boolean,
+  type?: one_time | recurring,
+  taxInclusive?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="discount full type">
+
+```text
+{
+  value?: number,
+  type: percentage | fixed,
+  validOnProductIds?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="miscellaneousCharges full type">
+
+```text
+{
+  charges: any[][],
+  collectedMiscellaneousCharges?: number,
+  paidCharges?: {
+    name: string,
+    charge: number,
+    amount: number,
+    _id: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | Template Id |
+| `altId` | `string \| null` | No | Location Id or Agency Id |
+| `altType` | `string \| null` | No | — |
+| `name` | `string \| null` | No | Name of the Template |
+| `businessDetails` | `object \| null` | No | Business Details |
+| `currency` | `string \| null` | No | Currency |
+| `discount` | `object \| null` | No | Discount |
+| `items` | `string[] \| null` | No | Invoice Items |
+| `invoiceNumberPrefix` | `string \| null` | No | prefix for invoice number |
+| `total` | `number \| null` | No | Total Amount |
+| `createdAt` | `string \| null` | No | created at |
+| `updatedAt` | `string \| null` | No | updated at |
+
+<AccordionGroup>
+<Accordion title="businessDetails full type">
+
+```text
+{
+  logoUrl?: string | null,
+  name?: string | null,
+  phoneNo?: string | null,
+  address?: {
+    addressLine1?: string | null,
+    addressLine2?: string | null,
+    city?: string | null,
+    state?: string | null,
+    countryCode?: string | null,
+    postalCode?: string | null
+  } | null,
+  website?: string | null,
+  customValues?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="discount full type">
+
+```text
+{
+  value?: number | null,
+  type?: string | null,
+  validOnProductIds?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## templateLateFeesConfiguration.update
+
+`invoices.templateLateFeesConfiguration.update`
+
+Update template late fees configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.invoices.templateLateFeesConfiguration.update({
+	templateId: 'zYy3YOUuHxgomU1uYJty',
+	altId: '6578278e879ad2646715ba9c',
+	altType: 'location',
+	lateFeesConfiguration: {
+		enable: true,
+		value: 1,
+		type: 'fixed',
+		frequency: { intervalCount: 1, interval: 'minute' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | Template Id |
+| `altId` | `string` | Yes | location Id / company Id based on altType |
+| `altType` | `location` | Yes | Alt Type |
+| `lateFeesConfiguration` | `object` | Yes | late fees configuration |
+
+<AccordionGroup>
+<Accordion title="lateFeesConfiguration full type">
+
+```text
+{
+  enable: boolean,
+  value: number,
+  type: fixed | percentage,
+  frequency: {
+    intervalCount: number,
+    interval: minute | hour | day | week | month | one_time
+  },
+  grace?: {
+    intervalCount: number,
+    interval: day
+  },
+  maxLateFees?: {
+    type: fixed,
+    value: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | Template Id |
+| `altId` | `string \| null` | No | Location Id or Agency Id |
+| `altType` | `string \| null` | No | — |
+| `name` | `string \| null` | No | Name of the Template |
+| `businessDetails` | `object \| null` | No | Business Details |
+| `currency` | `string \| null` | No | Currency |
+| `discount` | `object \| null` | No | Discount |
+| `items` | `string[] \| null` | No | Invoice Items |
+| `invoiceNumberPrefix` | `string \| null` | No | prefix for invoice number |
+| `total` | `number \| null` | No | Total Amount |
+| `createdAt` | `string \| null` | No | created at |
+| `updatedAt` | `string \| null` | No | updated at |
+
+<AccordionGroup>
+<Accordion title="businessDetails full type">
+
+```text
+{
+  logoUrl?: string | null,
+  name?: string | null,
+  phoneNo?: string | null,
+  address?: {
+    addressLine1?: string | null,
+    addressLine2?: string | null,
+    city?: string | null,
+    state?: string | null,
+    countryCode?: string | null,
+    postalCode?: string | null
+  } | null,
+  website?: string | null,
+  customValues?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="discount full type">
+
+```text
+{
+  value?: number | null,
+  type?: string | null,
+  validOnProductIds?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## templatePaymentMethodsConfiguration.update
+
+`invoices.templatePaymentMethodsConfiguration.update`
+
+Update template late fees configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.invoices.templatePaymentMethodsConfiguration.update({ templateId: 'zYy3YOUuHxgomU1uYJty', altId: '6578278e879ad2646715ba9c', altType: 'location' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | Template Id |
+| `altId` | `string` | Yes | location Id / company Id based on altType |
+| `altType` | `location` | Yes | Alt Type |
+| `paymentMethods` | `object` | No | Payment Methods for Invoices |
+
+<AccordionGroup>
+<Accordion title="paymentMethods full type">
+
+```text
+{
+  stripe: {
+    enableBankDebitOnly: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | Template Id |
+| `altId` | `string \| null` | No | Location Id or Agency Id |
+| `altType` | `string \| null` | No | — |
+| `name` | `string \| null` | No | Name of the Template |
+| `businessDetails` | `object \| null` | No | Business Details |
+| `currency` | `string \| null` | No | Currency |
+| `discount` | `object \| null` | No | Discount |
+| `items` | `string[] \| null` | No | Invoice Items |
+| `invoiceNumberPrefix` | `string \| null` | No | prefix for invoice number |
+| `total` | `number \| null` | No | Total Amount |
+| `createdAt` | `string \| null` | No | created at |
+| `updatedAt` | `string \| null` | No | updated at |
+
+<AccordionGroup>
+<Accordion title="businessDetails full type">
+
+```text
+{
+  logoUrl?: string | null,
+  name?: string | null,
+  phoneNo?: string | null,
+  address?: {
+    addressLine1?: string | null,
+    addressLine2?: string | null,
+    city?: string | null,
+    state?: string | null,
+    countryCode?: string | null,
+    postalCode?: string | null
+  } | null,
+  website?: string | null,
+  customValues?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="discount full type">
+
+```text
+{
+  value?: number | null,
+  type?: string | null,
+  validOnProductIds?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## text2pay.create
+
+`invoices.text2pay.create`
+
+Create & Send (POST /invoices/text2pay).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.highlevel.api.invoices.text2pay.create({
+	altId: '6578278e879ad2646715ba9c',
+	altType: 'location',
+	name: 'Quarterly planning',
+	currency: 'USD',
+	items: [{
+		name: 'Quarterly planning',
+		currency: 'USD',
+		amount: 1,
+		qty: 1,
+	}],
+	contactDetails: {
+		id: 'doc_8f2k1x9q',
+		name: 'Quarterly planning',
+		phoneNo: '+1-214-559-6993',
+		email: 'ada@northwind.test',
+	},
+	issueDate: '2023-01-01',
+	sentTo: {
+		email: ['ada@northwind.test'],
+	},
+	liveMode: true,
+	action: 'draft',
+	userId: 'CVokAlI8fgw4WYWoCtQz',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `altId` | `string` | Yes | location Id / company Id based on altType |
+| `altType` | `location` | Yes | Alt Type |
+| `name` | `string` | Yes | Invoice Name |
+| `currency` | `string` | Yes | Currency code |
+| `items` | `object[]` | Yes | An array of items for the invoice. |
+| `termsNotes` | `string` | No | Terms notes, Also supports HTML markups |
+| `title` | `string` | No | Title for the invoice |
+| `contactDetails` | `object` | Yes | Contact information to send the invoice to |
+| `invoiceNumber` | `string` | No | Invoice Number |
+| `issueDate` | `string` | Yes | Issue date in YYYY-MM-DD format |
+| `dueDate` | `string` | No | Due date in YYYY-MM-DD format |
+| `sentTo` | `object` | Yes | — |
+| `liveMode` | `boolean` | Yes | — |
+| `automaticTaxesEnabled` | `boolean` | No | Automatic taxes enabled for the Invoice |
+| `paymentSchedule` | `object` | No | split invoice into payment schedule summing up to full invoice amount |
+| `lateFeesConfiguration` | `object` | No | late fees configuration |
+| `tipsConfiguration` | `object` | No | tips configuration for the invoice |
+| `invoiceNumberPrefix` | `string` | No | prefix for invoice number |
+| `paymentMethods` | `object` | No | Payment Methods for Invoices |
+| `attachments` | `object[]` | No | attachments for the invoice |
+| `miscellaneousCharges` | `object` | No | miscellaneous charges for the invoice |
+| `id` | `string` | No | id of invoice to update. If skipped, a new invoice will be created |
+| `includeTermsNote` | `boolean` | No | include terms & notes with receipts |
+| `action` | `draft \| send` | Yes | create invoice in draft mode or send mode |
+| `userId` | `string` | Yes | id of user generating invoice |
+| `discount` | `object` | No | — |
+| `businessDetails` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  productId?: string,
+  priceId?: string,
+  currency: string,
+  amount: number,
+  qty: number,
+  taxes?: {
+    _id: string,
+    name: string,
+    rate: number,
+    calculation?: exclusive,
+    description?: string,
+    taxId?: string
+  }[],
+  automaticTaxCategoryId?: string,
+  isSetupFeeItem?: boolean,
+  type?: one_time | recurring,
+  taxInclusive?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="contactDetails full type">
+
+```text
+{
+  id: string,
+  name: string,
+  phoneNo: string,
+  email: string,
+  additionalEmails?: {
+    email: string
+  }[],
+  companyName?: string,
+  address?: {
+    addressLine1?: string,
+    addressLine2?: string,
+    city?: string,
+    state?: string,
+    countryCode?: string,
+    postalCode?: string
+  },
+  customFields?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="sentTo full type">
+
+```text
+{
+  email: string[],
+  emailCc?: string[],
+  emailBcc?: string[],
+  phoneNo?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="paymentSchedule full type">
+
+```text
+{
+  type: fixed | percentage,
+  schedules: string[]
+}
+```
+</Accordion>
+
+<Accordion title="lateFeesConfiguration full type">
+
+```text
+{
+  enable: boolean,
+  value: number,
+  type: fixed | percentage,
+  frequency: {
+    intervalCount: number,
+    interval: minute | hour | day | week | month | one_time
+  },
+  grace?: {
+    intervalCount: number,
+    interval: day
+  },
+  maxLateFees?: {
+    type: fixed,
+    value: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="tipsConfiguration full type">
+
+```text
+{
+  tipsPercentage: string[],
+  tipsEnabled: boolean
+}
+```
+</Accordion>
+
+<Accordion title="paymentMethods full type">
+
+```text
+{
+  stripe: {
+    enableBankDebitOnly: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id: string,
+  name: string,
+  url: string,
+  type: string,
+  size: number
+}[]
+```
+</Accordion>
+
+<Accordion title="miscellaneousCharges full type">
+
+```text
+{
+  charges: any[][],
+  collectedMiscellaneousCharges?: number,
+  paidCharges?: {
+    name: string,
+    charge: number,
+    amount: number,
+    _id: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="discount full type">
+
+```text
+{
+  value?: number,
+  type: percentage | fixed,
+  validOnProductIds?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="businessDetails full type">
+
+```text
+{
+  logoUrl?: string,
+  name?: string,
+  phoneNo?: string,
+  address?: {
+    addressLine1?: string,
+    addressLine2?: string,
+    city?: string,
+    state?: string,
+    countryCode?: string,
+    postalCode?: string
+  },
+  website?: string,
+  customValues?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice` | `object \| null` | No | — |
+| `invoiceUrl` | `string \| null` | No | preview url of generated invoice |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  _id?: string | null,
+  status?: string | null,
+  liveMode?: boolean | null,
+  amountPaid?: number | null,
+  altId?: string | null,
+  altType?: string | null,
+  name?: string | null,
+  businessDetails?: {
+  } | null,
+  invoiceNumber?: number | null,
+  currency?: string | null,
+  contactDetails?: {
+  } | null,
+  issueDate?: string | null,
+  dueDate?: string | null,
+  discount?: {
+  } | null,
+  invoiceItems?: string[] | null,
+  total?: number | null,
+  title?: string | null,
+  amountDue?: number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  automaticTaxesEnabled?: boolean | null,
+  automaticTaxesCalculated?: boolean | null,
+  paymentSchedule?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`invoices.update`
+
+Update invoice (PUT /invoices/&#123;invoiceId&#125;).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.highlevel.api.invoices.update({
+	invoiceId: '6578278e879ad2646715ba9c',
+	altId: '6578278e879ad2646715ba9c',
+	altType: 'location',
+	name: 'Quarterly planning',
+	currency: 'USD',
+	invoiceItems: [{
+		name: 'Quarterly planning',
+		currency: 'USD',
+		amount: 1,
+		qty: 1,
+	}],
+	issueDate: '2023-01-01',
+	dueDate: '2021-07-08T02:30:00.000Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | Invoice Id |
+| `altId` | `string` | Yes | location Id / company Id based on altType |
+| `altType` | `location` | Yes | Alt Type |
+| `name` | `string` | Yes | Name to be updated |
+| `title` | `string` | No | Title for the invoice |
+| `currency` | `string` | Yes | Currency |
+| `description` | `string` | No | Description |
+| `businessDetails` | `object` | No | Business details which need to be updated |
+| `invoiceNumber` | `string` | No | Invoice Number |
+| `contactId` | `string` | No | Id of the contact which you need to send the invoice |
+| `contactDetails` | `object` | No | — |
+| `termsNotes` | `string` | No | Terms notes, Also supports HTML markups |
+| `discount` | `object` | No | — |
+| `invoiceItems` | `object[]` | Yes | — |
+| `automaticTaxesEnabled` | `boolean` | No | Automatic taxes enabled for the Invoice |
+| `liveMode` | `boolean` | No | Payment mode |
+| `issueDate` | `string` | Yes | Issue date in YYYY-MM-DD format |
+| `dueDate` | `string` | Yes | Due date in YYYY-MM-DD format |
+| `paymentSchedule` | `object` | No | split invoice into payment schedule summing up to full invoice amount |
+| `tipsConfiguration` | `object` | No | tips configuration for the invoice |
+| `xeroDetails` | `object` | No | — |
+| `invoiceNumberPrefix` | `string` | No | prefix for invoice number |
+| `paymentMethods` | `object` | No | Payment Methods for Invoices |
+| `attachments` | `object[]` | No | attachments for the invoice |
+| `miscellaneousCharges` | `object` | No | miscellaneous charges for the invoice |
+
+<AccordionGroup>
+<Accordion title="businessDetails full type">
+
+```text
+{
+  logoUrl?: string,
+  name?: string,
+  phoneNo?: string,
+  address?: {
+    addressLine1?: string,
+    addressLine2?: string,
+    city?: string,
+    state?: string,
+    countryCode?: string,
+    postalCode?: string
+  },
+  website?: string,
+  customValues?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="contactDetails full type">
+
+```text
+{
+  id: string,
+  name: string,
+  phoneNo: string,
+  email: string,
+  additionalEmails?: {
+    email: string
+  }[],
+  companyName?: string,
+  address?: {
+    addressLine1?: string,
+    addressLine2?: string,
+    city?: string,
+    state?: string,
+    countryCode?: string,
+    postalCode?: string
+  },
+  customFields?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="discount full type">
+
+```text
+{
+  value?: number,
+  type: percentage | fixed,
+  validOnProductIds?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="invoiceItems full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  productId?: string,
+  priceId?: string,
+  currency: string,
+  amount: number,
+  qty: number,
+  taxes?: {
+    _id: string,
+    name: string,
+    rate: number,
+    calculation?: exclusive,
+    description?: string,
+    taxId?: string
+  }[],
+  automaticTaxCategoryId?: string,
+  isSetupFeeItem?: boolean,
+  type?: one_time | recurring,
+  taxInclusive?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="paymentSchedule full type">
+
+```text
+{
+  type: fixed | percentage,
+  schedules: string[]
+}
+```
+</Accordion>
+
+<Accordion title="tipsConfiguration full type">
+
+```text
+{
+  tipsPercentage: string[],
+  tipsEnabled: boolean
+}
+```
+</Accordion>
+
+<Accordion title="xeroDetails full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="paymentMethods full type">
+
+```text
+{
+  stripe: {
+    enableBankDebitOnly: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id: string,
+  name: string,
+  url: string,
+  type: string,
+  size: number
+}[]
+```
+</Accordion>
+
+<Accordion title="miscellaneousCharges full type">
+
+```text
+{
+  charges: any[][],
+  collectedMiscellaneousCharges?: number,
+  paidCharges?: {
+    name: string,
+    charge: number,
+    amount: number,
+    _id: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | Invoice Id |
+| `status` | `string \| null` | No | Invoice Status |
+| `liveMode` | `boolean \| null` | No | Live Mode |
+| `amountPaid` | `number \| null` | No | Amount Paid |
+| `altId` | `string \| null` | No | Location Id or Agency Id |
+| `altType` | `string \| null` | No | — |
+| `name` | `string \| null` | No | Name of the invoice |
+| `businessDetails` | `object \| null` | No | Business Details |
+| `invoiceNumber` | `number \| null` | No | Invoice Number |
+| `currency` | `string \| null` | No | Currency |
+| `contactDetails` | `object \| null` | No | Contact Details |
+| `issueDate` | `string \| null` | No | Issue date in YYYY-MM-DD format |
+| `dueDate` | `string \| null` | No | Due date in YYYY-MM-DD format |
+| `discount` | `object \| null` | No | Discount |
+| `invoiceItems` | `string[] \| null` | No | Invoice Items |
+| `total` | `number \| null` | No | Total Amount |
+| `title` | `string \| null` | No | Title |
+| `amountDue` | `number \| null` | No | Total Amount Due |
+| `createdAt` | `string \| null` | No | created at |
+| `updatedAt` | `string \| null` | No | updated at |
+| `automaticTaxesEnabled` | `boolean \| null` | No | Automatic taxes enabled for the Invoice |
+| `automaticTaxesCalculated` | `boolean \| null` | No | Is Automatic taxes calculated for the Invoice items |
+| `paymentSchedule` | `object \| null` | No | split invoice into payment schedule summing up to full invoice amount |
+
+<AccordionGroup>
+<Accordion title="businessDetails full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="contactDetails full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="discount full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="paymentSchedule full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## void
+
+`invoices.void`
+
+Void invoice (POST /invoices/&#123;invoiceId&#125;/void).
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.invoices.void({ invoiceId: '6578278e879ad2646715ba9c', altId: '6578278e879ad2646715ba9c', altType: 'location' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | Invoice Id |
+| `altId` | `string` | Yes | location Id / company Id based on altType |
+| `altType` | `location` | Yes | Alt Type |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | Invoice Id |
+| `status` | `string \| null` | No | Invoice Status |
+| `liveMode` | `boolean \| null` | No | Live Mode |
+| `amountPaid` | `number \| null` | No | Amount Paid |
+| `altId` | `string \| null` | No | Location Id or Agency Id |
+| `altType` | `string \| null` | No | — |
+| `name` | `string \| null` | No | Name of the invoice |
+| `businessDetails` | `object \| null` | No | Business Details |
+| `invoiceNumber` | `number \| null` | No | Invoice Number |
+| `currency` | `string \| null` | No | Currency |
+| `contactDetails` | `object \| null` | No | Contact Details |
+| `issueDate` | `string \| null` | No | Issue date in YYYY-MM-DD format |
+| `dueDate` | `string \| null` | No | Due date in YYYY-MM-DD format |
+| `discount` | `object \| null` | No | Discount |
+| `invoiceItems` | `string[] \| null` | No | Invoice Items |
+| `total` | `number \| null` | No | Total Amount |
+| `title` | `string \| null` | No | Title |
+| `amountDue` | `number \| null` | No | Total Amount Due |
+| `createdAt` | `string \| null` | No | created at |
+| `updatedAt` | `string \| null` | No | updated at |
+| `automaticTaxesEnabled` | `boolean \| null` | No | Automatic taxes enabled for the Invoice |
+| `automaticTaxesCalculated` | `boolean \| null` | No | Is Automatic taxes calculated for the Invoice items |
+| `paymentSchedule` | `object \| null` | No | split invoice into payment schedule summing up to full invoice amount |
+
+<AccordionGroup>
+<Accordion title="businessDetails full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="contactDetails full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="discount full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="paymentSchedule full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

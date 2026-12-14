@@ -1,0 +1,181 @@
+---
+title: "Mercury API: Safes"
+sidebarTitle: "Safes"
+description: "Mercury API reference for Safes: 3 `mercury.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mercury API reference](/plugins/mercury/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## downloadDocument
+
+`safes.downloadDocument`
+
+Download SAFE document. Mercury GET /api/v1/safes/&#123;safeRequestId&#125;/document.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.safes.downloadDocument({ safeRequestId: '82117d25-a444-5536-8e9c-0a86abee171d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `safeRequestId` | `string` | Yes | ID for the SAFE request |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`safes.get`
+
+Get SAFE by ID. Mercury GET /api/v1/safes/&#123;safeRequestId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.safes.get({ safeRequestId: '82117d25-a444-5536-8e9c-0a86abee171d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `safeRequestId` | `string` | Yes | ID for the SAFE request |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canceledAt` | `string \| null \| null` | No | — |
+| `discountRate` | `number \| null \| null` | No | — |
+| `documentUrl` | `string \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+| `governingState` | `string \| null \| null` | No | — |
+| `id` | `string \| null` | No | ID for the SAFE request |
+| `includesMostFavoredNationClause` | `boolean \| null` | No | — |
+| `includesProRataRightsLetter` | `boolean \| null` | No | — |
+| `investmentAmount` | `number \| null` | No | A positive dollar amount with at least 1 cent. |
+| `investmentDate` | `string \| null` | No | — |
+| `investor` | `object \| null` | No | Details about the investor buying the equity. |
+| `organization` | `object \| null` | No | Details about the organization selling the equity |
+| `paidAt` | `string \| null \| null` | No | — |
+| `signedByInvestorAt` | `string \| null \| null` | No | — |
+| `signedByOwnerAt` | `string \| null \| null` | No | — |
+| `valuationCap` | `number \| null \| null` | No | A positive dollar amount with at least 1 cent. |
+| `valuationType` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="investor full type">
+
+```text
+{
+  additionalBylines?: string | null | null,
+  address?: string | null | null,
+  investorType?: string | null,
+  legalEntityName?: string | null,
+  signatoryEmail?: string | null,
+  signatoryName?: string | null,
+  signatoryTitle?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  legalEntityName?: string | null,
+  signatoryEmail?: string | null,
+  signatoryName?: string | null,
+  signatoryTitle?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`safes.list`
+
+Get all SAFEs. Mercury GET /api/v1/safes.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.safes.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  canceledAt?: string | null | null,
+  discountRate?: number | null | null,
+  documentUrl?: string | null,
+  expiresAt?: string | null,
+  governingState?: string | null | null,
+  id?: string | null,
+  includesMostFavoredNationClause?: boolean | null,
+  includesProRataRightsLetter?: boolean | null,
+  investmentAmount?: number | null,
+  investmentDate?: string | null,
+  investor?: {
+    additionalBylines?: string | null | null,
+    address?: string | null | null,
+    investorType?: string | null,
+    legalEntityName?: string | null,
+    signatoryEmail?: string | null,
+    signatoryName?: string | null,
+    signatoryTitle?: string | null | null
+  } | null,
+  organization?: {
+    legalEntityName?: string | null,
+    signatoryEmail?: string | null,
+    signatoryName?: string | null,
+    signatoryTitle?: string | null
+  } | null,
+  paidAt?: string | null | null,
+  signedByInvestorAt?: string | null | null,
+  signedByOwnerAt?: string | null | null,
+  valuationCap?: number | null | null,
+  valuationType?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,288 @@
+---
+title: "Instantly API: Custom Tags"
+sidebarTitle: "Custom Tags"
+description: "Instantly API reference for Custom Tags: 6 `instantly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Instantly API reference](/plugins/instantly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customTags.create`
+
+Create a tag for organizing sending accounts and campaigns
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.customTags.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label` | `string` | Yes | Display label for the custom tag. Must be unique per workspace after trimming whitespace. |
+| `description` | `string \| null` | No | Detailed description of the custom tag purpose |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  timestamp_created?: string | null,
+  timestamp_updated?: string | null,
+  organization_id?: string | null,
+  label?: string | null,
+  description?: string | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`customTags.delete`
+
+Delete a tag; the accounts and campaigns that had it lose it
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.instantly.api.customTags.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the item to delete |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  timestamp_created?: string | null,
+  timestamp_updated?: string | null,
+  organization_id?: string | null,
+  label?: string | null,
+  description?: string | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`customTags.get`
+
+Get one tag by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.customTags.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the requested item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the custom tag |
+| `timestamp_created` | `string \| null` | No | Timestamp when the custom tag was created |
+| `timestamp_updated` | `string \| null` | No | Timestamp when the custom tag was last updated |
+| `organization_id` | `string \| null` | No | Organization ID that owns this custom tag |
+| `label` | `string \| null` | No | Display label for the custom tag. Must be unique per workspace after trimming whitespace. |
+| `description` | `string \| null` | No | Detailed description of the custom tag purpose |
+
+
+
+---
+
+## list
+
+`customTags.list`
+
+List the workspace's tags
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.customTags.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The number of items to return |
+| `starting_after` | `string` | No | The ID of the last item in the previous page - used for pagination. You can use the value of the `next_starting_after` field from the previous response. |
+| `search` | `string` | No | The search query to filter custom tags. |
+| `resource_ids` | `string` | No | The list of resource ids to filter custom tags by. A resource id is the id of an account or a campaign. |
+| `tag_ids` | `string` | No | The list of tag ids to filter custom tags by. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next_starting_after` | `string \| null` | No | Pass as starting_after to get the next page; absent on the last page |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  timestamp_created?: string | null,
+  timestamp_updated?: string | null,
+  organization_id?: string | null,
+  label?: string | null,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## toggleResource
+
+`customTags.toggleResource`
+
+Assign tags to, or remove them from, sending accounts or campaigns (by IDs or all matching a filter)
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.customTags.toggleResource({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_ids` | `string[]` | Yes | The list of tag ids to assign or unassign |
+| `resource_type` | `1 \| 2 \| 3` | Yes | The resource type to assign or unassign the tags to; 1 Account, 2 Campaign, 3 Workspace |
+| `resource_ids` | `string[]` | No | The list of resource ids to assign or unassign. A resource id is the id of an account or a campaign. Required unless `selected_all` is `true`. |
+| `excluded_resource_ids` | `string[]` | No | Optional list of resource ids to exclude when `selected_all` is `true`. |
+| `assign` | `boolean` | Yes | Whether to assign the tags to the resources. |
+| `selected_all` | `boolean` | No | Whether to select all resources. |
+| `filter` | `ACC_FILTER_PAUSED \| ACC_FILTER_ERROR \| ACC_FILTER_NO_CTD \| ACC_FILTER_PW_ACCOUNTS \| ACC_FILTER_DFY \| ACC_FILTER_DFY_SETUP_PENDING \| ACC_FILTER_W_ACTIVE \| ACC_FILTER_W_PAUSED \| ACC_FILTER_W_ERROR \| null \| object` | No | Optional selected-all filter. Accepts the existing account-status string shape and the merged object shape for account status, tag, any-tag, all-tags, and search criteria. |
+| `search` | `string` | No | Optional selected-all search query. If omitted, `filter.search` is used when present. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+ACC_FILTER_PAUSED | ACC_FILTER_ERROR | ACC_FILTER_NO_CTD | ACC_FILTER_PW_ACCOUNTS | ACC_FILTER_DFY | ACC_FILTER_DFY_SETUP_PENDING | ACC_FILTER_W_ACTIVE | ACC_FILTER_W_PAUSED | ACC_FILTER_W_ERROR | null | {
+  tag_id?: string | no-tag,
+  tag_ids?: string[],
+  tag_ids_all?: string[],
+  filter?: ACC_FILTER_PAUSED | ACC_FILTER_ERROR | ACC_FILTER_NO_CTD | ACC_FILTER_PW_ACCOUNTS | ACC_FILTER_DFY | ACC_FILTER_DFY_SETUP_PENDING | ACC_FILTER_W_ACTIVE | ACC_FILTER_W_PAUSED | ACC_FILTER_W_ERROR | null,
+  search?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`customTags.update`
+
+Rename a tag or change its description
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.customTags.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the item to update |
+| `label` | `string` | No | Display label for the custom tag. Must be unique per workspace after trimming whitespace. |
+| `description` | `string \| null` | No | Detailed description of the custom tag purpose |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  timestamp_created?: string | null,
+  timestamp_updated?: string | null,
+  organization_id?: string | null,
+  label?: string | null,
+  description?: string | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

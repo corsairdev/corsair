@@ -1,0 +1,135 @@
+---
+title: "InstaBox API: Me"
+sidebarTitle: "Me"
+description: "InstaBox API reference for Me: 1 `instabox.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [InstaBox API reference](/plugins/instabox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`me.get`
+
+The signed-in user and the sandbox size they get
+
+**Risk:** `read`
+
+```ts
+await corsair.instabox.api.me.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activated` | `boolean \| null` | No | This account passed the invite gate (admins always have). When `inviteRequired` and not `activated`, every route but this one, `POST /v1/invites/redeem` and `POST /v1/auth/logout` answers `403 invite_required`. |
+| `admin` | `boolean \| null` | No | The user is an admin and may use the admin-only endpoints (`/v1/admin`). |
+| `adminUrl` | `string \| null` | No | Admins only: the origin of the admin console when it has its own (the server's `adminUrl`). Absent, the console is `/admin/` on the dashboard's origin. |
+| `allowedSpecs` | `object[] \| null` | No | The sizes your new sandboxes may have in your personal org (no `rootDiskGiB`: the template's). The first is the server's `limits.machineSpec` (4 vCPUs and 8 GiB memory by default), what a create naming no size gets; the others are your plan's (Pro: 2/4, 4/8, 8/16; Builder: 2/4 up to 16/32; Team and Enterprise: 2/4 up to 32/64) and sizes an admin granted you, picked by naming their `vcpus` and `memMiB` on create. Any other size is refused with `spec_not_allowed`, admins included. |
+| `alwaysOnAllowed` | `boolean \| null` | No | Whether 0 (off) is a choice too, on `org`'s plan (the personal org's for a sign-in session). A sandbox in another org follows that org's plan: see its `workspaces` entry's `alwaysOnAllowed`. |
+| `avatarUrl` | `string \| null` | No | — |
+| `billingEnabled` | `boolean \| null` | No | Paid plans can be subscribed: the server has Stripe configured. False: the dashboard offers no plan actions and the billing routes answer 503. |
+| `csrfToken` | `string \| null` | No | Browser sessions only. Send it as `X-Instabox-CSRF` on every request that is not GET or HEAD. |
+| `directSecretRefs` | `boolean \| null` | No | This site takes direct Secret file references and renamed variables (`directSecrets`) and exec `secretEnvs`. Absent: they are refused with 400 (same-name references work); clients should not send them, since a control host from before them would ignore or misread them. |
+| `disabled` | `boolean \| null` | No | An administrator disabled the account. Absent otherwise. |
+| `diskResize` | `string \| null` | No | An admin's override of disk growth (`PATCH /v1/machines/{id}` `persistentDiskGiB`, `rootDiskGiB`): `allow` grows free sandboxes' disks too, `deny` none. Absent: paid sandboxes grow, free ones are fixed. |
+| `email` | `string \| null` | No | The account's email, which an org invite must be sent to for it to join. |
+| `emailInvites` | `boolean \| null` | No | This server emails workspace invites (server.json `email`). Absent: creating or resending an invite answers 503. |
+| `exportOnly` | `boolean \| null` | No | This session can only export the account's own data (docs/data-export.md, "Disabled accounts"): `GET /v1/orgs`, `GET` and `POST /v1/orgs/{id}/exports`, `GET /v1/exports/{id}` and its download. Every other route answers `403 account_disabled`. Absent otherwise. |
+| `fixedAutoSuspendSeconds` | `number \| null` | No | The idle auto-suspend every sandbox of this account gets on a server that offers no choice; absent when the account chooses (`manualLifecycle`, or `idleChoicesSeconds`). |
+| `idleChoicesSeconds` | `number[] \| null` | No | The idle times offered (300 to 1800, 5 to 30 minutes; docs/pricing.md): a request may send any whole minute from the first to the last. 0 (off) is never listed: `alwaysOnAllowed` says whether it is a choice too. Absent with `manualLifecycle`. |
+| `inviteRequired` | `boolean \| null` | No | This server gates new accounts behind an invite code (docs/invites.md). |
+| `login` | `string \| null` | No | GitHub login at last sign-in (display only). |
+| `macQueue` | `boolean \| null` | No | The server's Mac queue is on (`macQueue`): a macOS create or start that sends `queue` waits for a Mac when none is free. Absent: off, and `queue` on such a request is refused. |
+| `machineMetrics` | `boolean \| null` | No | Clients show this account per-sandbox metrics (the dashboard's Metrics tab, `instabox metrics`): admins always, every account once the server sets `machineMetricsForAll`. Absent: hidden. `GET /v1/machines/{id}/metrics` answers either way. |
+| `manualLifecycle` | `boolean \| null` | No | An admin let this account manage its sandboxes' lifecycle (docs/idle-suspend.md): the `autoSuspendAfterSeconds` it sends applies (0: off). Otherwise every sandbox pauses after `fixedAutoSuspendSeconds` idle, whatever a request says. |
+| `movePersonal` | `boolean \| null` | No | This account may move its personal plan into a workspace it owns (`POST /v1/orgs/{id}/billing/move-personal`): admins always, every account once the server sets `movePersonalForAll`. |
+| `name` | `string \| null` | No | — |
+| `networkPolicy` | `boolean \| null` | No | The server offers outbound network policies to this caller: `networkPolicy` is a field of create, fork and `PATCH /v1/machines/{id}`, and clients show the feature. Absent: the field is unknown to the server (`400 unknown_field`). |
+| `oauthPublishing` | `boolean \| null` | No | This account may create and edit OAuth apps (`/v1/orgs/{id}/oauth/apps`): admins always, every account once the server sets `oauth.openPublishing`. Absent: hidden; those routes answer `403`. |
+| `org` | `object \| null` | No | The org `allowedSpecs`, `idleChoicesSeconds` and `alwaysOnAllowed` describe: your personal org, or a workspace key's workspace. Absent from older servers. |
+| `orgId` | `string \| null` | No | Set for a workspace API key: its workspace. The user is then the workspace's owner, whom the key acts as. |
+| `paidActivation` | `boolean \| null` | No | An account the invite gate holds back may buy a workspace (`POST /v1/orgs`) instead, and is activated once its plan takes effect (docs/invites.md). Absent: only an invite code lets it in. |
+| `plans` | `object[] \| null` | No | The paid plans an org can go on (Pro, Builder, Team) as this server sells them, for plan pickers. |
+| `resizeRestart` | `boolean \| null` | No | This server takes `PATCH /v1/machines/{id}` `apply: "restart"` (one stop, resize, start operation). Absent: it answers `400 resize_restart_off`; resize with your own stop, `PATCH`, start. |
+| `termsVersion` | `string \| null` | No | The version of the rules of the road (the Terms of Service's acceptable use) this account last agreed to (`PUT /v1/me/terms`). Absent: none. |
+| `userId` | `number \| null` | No | Instabox user ID. |
+| `waitlist` | `object \| null` | No | The account's place in the line invite codes go out from and its referral link (docs/invites.md, "Referrals"). Absent: not in line (activated, the gate off, or a live code claimed for its email). |
+| `webhooksEnabled` | `boolean \| null` | No | This server offers org webhooks (docs/webhooks.md). False: the dashboard hides them, the CLI says they are off and the webhook routes answer 404. |
+| `workspaces` | `object[] \| null` | No | Your other orgs, each with its own plan and limits (`GET /v1/usage?org=ID`, `GET /v1/orgs/{id}`). Omitted when there are none, and for a workspace API key, which reaches only its own org. |
+
+<AccordionGroup>
+<Accordion title="allowedSpecs full type">
+
+```text
+{
+  gpuType?: string | null,
+  gpus?: number | null,
+  memMiB?: number | null,
+  persistentDiskGiB?: number | null,
+  rootDiskGiB?: number | null,
+  vcpus?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="org full type">
+
+```text
+{
+  alwaysOnAllowed?: boolean | null,
+  id?: string | null,
+  kind?: string | null,
+  name?: string | null,
+  tier?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="plans full type">
+
+```text
+{
+  maxDiskGiB?: number | null,
+  maxMachines?: number | null,
+  maxRunning?: number | null,
+  maxVCPUs?: number | null,
+  monthlyFeeUSD?: number | null,
+  tier?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="waitlist full type">
+
+```text
+{
+  position?: number | null,
+  referralUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="workspaces full type">
+
+```text
+{
+  alwaysOnAllowed?: boolean | null,
+  id?: string | null,
+  kind?: string | null,
+  name?: string | null,
+  tier?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,76 @@
+---
+title: "Scrapfly API: Screenshots"
+sidebarTitle: "Screenshots"
+description: "Scrapfly API reference for Screenshots: 1 `scrapfly.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Scrapfly API reference](/plugins/scrapfly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## capture
+
+`screenshots.capture`
+
+Take a screenshot of a web page (viewport, full page or one element) and return the image.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapfly.api.screenshots.capture({ url: 'https://web-scraping.dev/product/1', format: 'png' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Target url to scrape. Examples: `https://example.com/page`. |
+| `format` | `jpg \| png \| webp \| gif` | No | Format of the screenshot image. Default: jpg. Examples: `jpg`, `png`, `webp`, `gif`. |
+| `capture` | `string` | No | Area to capture: viewport, full page, or CSS selector/XPath for specific element. Default: viewport. Examples: `viewport`, `fullpage`, `#header`, `//div/img`. |
+| `resolution` | `string` | No | Screen resolution (width x height). Default: 1920x1080. Examples: `1920x1080`, `375x812`. |
+| `country` | `string` | No | Proxy country location (ISO 3166 alpha-2). Supports multiple or exclusions. Default: auto. Examples: `us`, `us,ca,mx`, `-gb`. |
+| `timeout` | `number` | No | Maximum time allowed in milliseconds (min: 60000, max: 120000). Default: 60000. Examples: `60000`, `120000`. |
+| `rendering_wait` | `number` | No | Delay in milliseconds to wait after page load. Default: 1000. Examples: `2000`, `5000`. |
+| `wait_for_selector` | `string` | No | Wait until CSS selector or XPath is visible before capturing. Examples: `body`, `#content`, `//button`. |
+| `options` | `(dark_mode \| block_banners \| print_media_format \| load_images)[]` | No | Screenshot flags, sent comma-separated: `dark_mode`, `block_banners`, `print_media_format`, `load_images`. |
+| `auto_scroll` | `boolean` | No | Auto-scroll to bottom to trigger lazy-loaded content. Default: false. Examples: `true`, `false`. |
+| `js` | `string` | No | JavaScript to run in the page once it loads (needs render_js). Pass the plain code; the plugin base64url-encodes it as the API requires. Example: `return navigator.userAgent`. |
+| `cache` | `boolean` | No | Enable caching for repeated screenshots of same URL. Default: false. Examples: `true`, `false`. |
+| `cache_ttl` | `number` | No | Cache time-to-live in seconds. Default: 86400. Examples: `60`, `3600`, `86400`. |
+| `cache_clear` | `boolean` | No | Force cache refresh on this request. Default: false. Examples: `true`, `false`. |
+| `vision_deficiency` | `none \| deuteranopia \| protanopia \| tritanopia \| achromatopsia \| blurred_vision \| reduced_contrast` | No | Simulate vision deficiency for accessibility testing (WCAG compliance). Default: none. Examples: `deuteranopia`, `protanopia`, `tritanopia`. |
+| `webhook_name` | `string` | No | Queue request and redirect response to webhook. Create webhooks in dashboard. Examples: `my-webhook-name`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `string \| null` | Yes | The content type Scrapfly answered with. |
+| `file` | `object` | No | The screenshot image. |
+| `json` | `any` | No | The JSON answer when the screenshot was queued with webhook_name. |
+| `apiCost` | `number \| null` | Yes | API credits the call spent (the X-Scrapfly-Api-Cost header). |
+| `remainingApiCredit` | `number \| null` | Yes | API credits left on the account (the X-Scrapfly-Remaining-Api-Credit header). |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

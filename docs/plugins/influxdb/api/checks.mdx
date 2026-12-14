@@ -1,0 +1,1495 @@
+---
+title: "InfluxDB API: Checks"
+sidebarTitle: "Checks"
+description: "InfluxDB API reference for Checks: 10 `influxdb.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [InfluxDB API reference](/plugins/influxdb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`checks.create`
+
+Add new check in the connected InfluxDB instance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.checks.create({
+	name: 'get-started',
+	orgID: '1a2b3c4d5e6f7a8b',
+	query: {},
+	type: 'deadman',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `orgID` | `string` | Yes | The ID of the organization that owns this check. |
+| `taskID` | `string` | No | The ID of the task associated with this check. |
+| `query` | `object` | Yes | — |
+| `status` | `active \| inactive` | No | `inactive` cancels scheduled runs and prevents manual runs of the task. |
+| `description` | `string` | No | An optional description of the check. |
+| `labels` | `object[]` | No | — |
+| `type` | `deadman \| threshold \| custom` | Yes | — |
+| `timeSince` | `string` | No | String duration before deadman triggers. |
+| `staleTime` | `string` | No | String duration for time that a series is considered stale and should not trigger deadman. |
+| `reportZero` | `boolean` | No | If only zero values reported since time, trigger an alert |
+| `level` | `UNKNOWN \| OK \| INFO \| CRIT \| WARN` | No | The state to record if check matches a criteria. |
+| `every` | `string` | No | Check repetition interval. |
+| `offset` | `string` | No | Duration to delay after the schedule, before executing check. |
+| `tags` | `object[]` | No | List of tags to write to each status. |
+| `statusMessageTemplate` | `string` | No | The template used to generate and write a status message. |
+| `thresholds` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  text?: string,
+  editMode?: builder | advanced,
+  name?: string,
+  builderConfig?: {
+    buckets?: string[],
+    tags?: {
+      key?: string,
+      values?: string[],
+      aggregateFunctionType?: filter | group
+    }[],
+    functions?: {
+      name?: string
+    }[],
+    aggregateWindow?: {
+      period?: string,
+      fillValues?: boolean
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  name?: string,
+  properties?: Record<string, string>
+}[]
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  key?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="thresholds full type">
+
+```text
+(
+  {
+    level?: UNKNOWN | OK | INFO | CRIT | WARN,
+    allValues?: boolean,
+    type: greater,
+    value: number
+  } | {
+    level?: UNKNOWN | OK | INFO | CRIT | WARN,
+    allValues?: boolean,
+    type: lesser,
+    value: number
+  } | {
+    level?: UNKNOWN | OK | INFO | CRIT | WARN,
+    allValues?: boolean,
+    type: range,
+    min: number,
+    max: number,
+    within: boolean
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  orgID?: string | null,
+  taskID?: string | null,
+  ownerID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  query?: {
+    text?: string | null,
+    editMode?: string | null,
+    name?: string | null,
+    builderConfig?: {
+      buckets?: string[] | null,
+      tags?: {
+        key?: string | null,
+        values?: string[] | null,
+        aggregateFunctionType?: string | null
+      }[] | null,
+      functions?: {
+        name?: string | null
+      }[] | null,
+      aggregateWindow?: {
+        period?: string | null,
+        fillValues?: boolean | null
+      } | null
+    } | null
+  } | null,
+  status?: string | null,
+  description?: string | null,
+  latestCompleted?: string | null,
+  lastRunStatus?: string | null,
+  lastRunError?: string | null,
+  labels?: {
+    id?: string | null,
+    orgID?: string | null,
+    name?: string | null,
+    properties?: Record<string, string> | null
+  }[] | null,
+  links?: {
+    self?: string | null,
+    labels?: string | null,
+    members?: string | null,
+    owners?: string | null,
+    query?: string | null
+  } | null,
+  type?: string | null,
+  timeSince?: string | null,
+  staleTime?: string | null,
+  reportZero?: boolean | null,
+  level?: string | null,
+  every?: string | null,
+  offset?: string | null,
+  tags?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  statusMessageTemplate?: string | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  orgID?: string | null,
+  taskID?: string | null,
+  ownerID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  query?: {
+    text?: string | null,
+    editMode?: string | null,
+    name?: string | null,
+    builderConfig?: {
+      buckets?: string[] | null,
+      tags?: {
+        key?: string | null,
+        values?: string[] | null,
+        aggregateFunctionType?: string | null
+      }[] | null,
+      functions?: {
+        name?: string | null
+      }[] | null,
+      aggregateWindow?: {
+        period?: string | null,
+        fillValues?: boolean | null
+      } | null
+    } | null
+  } | null,
+  status?: string | null,
+  description?: string | null,
+  latestCompleted?: string | null,
+  lastRunStatus?: string | null,
+  lastRunError?: string | null,
+  labels?: {
+    id?: string | null,
+    orgID?: string | null,
+    name?: string | null,
+    properties?: Record<string, string> | null
+  }[] | null,
+  links?: {
+    self?: string | null,
+    labels?: string | null,
+    members?: string | null,
+    owners?: string | null,
+    query?: string | null
+  } | null,
+  type?: string | null,
+  thresholds?: (
+    {
+      level?: string | null,
+      allValues?: boolean | null,
+      type?: string | null,
+      value?: number | null
+    } | {
+      level?: string | null,
+      allValues?: boolean | null,
+      type?: string | null,
+      value?: number | null
+    } | {
+      level?: string | null,
+      allValues?: boolean | null,
+      type?: string | null,
+      min?: number | null,
+      max?: number | null,
+      within?: boolean | null
+    }
+  )[] | null,
+  every?: string | null,
+  offset?: string | null,
+  tags?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  statusMessageTemplate?: string | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  orgID?: string | null,
+  taskID?: string | null,
+  ownerID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  query?: {
+    text?: string | null,
+    editMode?: string | null,
+    name?: string | null,
+    builderConfig?: {
+      buckets?: string[] | null,
+      tags?: {
+        key?: string | null,
+        values?: string[] | null,
+        aggregateFunctionType?: string | null
+      }[] | null,
+      functions?: {
+        name?: string | null
+      }[] | null,
+      aggregateWindow?: {
+        period?: string | null,
+        fillValues?: boolean | null
+      } | null
+    } | null
+  } | null,
+  status?: string | null,
+  description?: string | null,
+  latestCompleted?: string | null,
+  lastRunStatus?: string | null,
+  lastRunError?: string | null,
+  labels?: {
+    id?: string | null,
+    orgID?: string | null,
+    name?: string | null,
+    properties?: Record<string, string> | null
+  }[] | null,
+  links?: {
+    self?: string | null,
+    labels?: string | null,
+    members?: string | null,
+    owners?: string | null,
+    query?: string | null
+  } | null,
+  type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`checks.delete`
+
+Delete a check in the connected InfluxDB instance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.checks.delete({ checkID: '09cfb87051cbe000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkID` | `string` | Yes | The check ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | InfluxDB accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`checks.get`
+
+Retrieve a check in the connected InfluxDB instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.influxdb.api.checks.get({ checkID: '09cfb87051cbe000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkID` | `string` | Yes | The check ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  orgID?: string | null,
+  taskID?: string | null,
+  ownerID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  query?: {
+    text?: string | null,
+    editMode?: string | null,
+    name?: string | null,
+    builderConfig?: {
+      buckets?: string[] | null,
+      tags?: {
+        key?: string | null,
+        values?: string[] | null,
+        aggregateFunctionType?: string | null
+      }[] | null,
+      functions?: {
+        name?: string | null
+      }[] | null,
+      aggregateWindow?: {
+        period?: string | null,
+        fillValues?: boolean | null
+      } | null
+    } | null
+  } | null,
+  status?: string | null,
+  description?: string | null,
+  latestCompleted?: string | null,
+  lastRunStatus?: string | null,
+  lastRunError?: string | null,
+  labels?: {
+    id?: string | null,
+    orgID?: string | null,
+    name?: string | null,
+    properties?: Record<string, string> | null
+  }[] | null,
+  links?: {
+    self?: string | null,
+    labels?: string | null,
+    members?: string | null,
+    owners?: string | null,
+    query?: string | null
+  } | null,
+  type?: string | null,
+  timeSince?: string | null,
+  staleTime?: string | null,
+  reportZero?: boolean | null,
+  level?: string | null,
+  every?: string | null,
+  offset?: string | null,
+  tags?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  statusMessageTemplate?: string | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  orgID?: string | null,
+  taskID?: string | null,
+  ownerID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  query?: {
+    text?: string | null,
+    editMode?: string | null,
+    name?: string | null,
+    builderConfig?: {
+      buckets?: string[] | null,
+      tags?: {
+        key?: string | null,
+        values?: string[] | null,
+        aggregateFunctionType?: string | null
+      }[] | null,
+      functions?: {
+        name?: string | null
+      }[] | null,
+      aggregateWindow?: {
+        period?: string | null,
+        fillValues?: boolean | null
+      } | null
+    } | null
+  } | null,
+  status?: string | null,
+  description?: string | null,
+  latestCompleted?: string | null,
+  lastRunStatus?: string | null,
+  lastRunError?: string | null,
+  labels?: {
+    id?: string | null,
+    orgID?: string | null,
+    name?: string | null,
+    properties?: Record<string, string> | null
+  }[] | null,
+  links?: {
+    self?: string | null,
+    labels?: string | null,
+    members?: string | null,
+    owners?: string | null,
+    query?: string | null
+  } | null,
+  type?: string | null,
+  thresholds?: (
+    {
+      level?: string | null,
+      allValues?: boolean | null,
+      type?: string | null,
+      value?: number | null
+    } | {
+      level?: string | null,
+      allValues?: boolean | null,
+      type?: string | null,
+      value?: number | null
+    } | {
+      level?: string | null,
+      allValues?: boolean | null,
+      type?: string | null,
+      min?: number | null,
+      max?: number | null,
+      within?: boolean | null
+    }
+  )[] | null,
+  every?: string | null,
+  offset?: string | null,
+  tags?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  statusMessageTemplate?: string | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  orgID?: string | null,
+  taskID?: string | null,
+  ownerID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  query?: {
+    text?: string | null,
+    editMode?: string | null,
+    name?: string | null,
+    builderConfig?: {
+      buckets?: string[] | null,
+      tags?: {
+        key?: string | null,
+        values?: string[] | null,
+        aggregateFunctionType?: string | null
+      }[] | null,
+      functions?: {
+        name?: string | null
+      }[] | null,
+      aggregateWindow?: {
+        period?: string | null,
+        fillValues?: boolean | null
+      } | null
+    } | null
+  } | null,
+  status?: string | null,
+  description?: string | null,
+  latestCompleted?: string | null,
+  lastRunStatus?: string | null,
+  lastRunError?: string | null,
+  labels?: {
+    id?: string | null,
+    orgID?: string | null,
+    name?: string | null,
+    properties?: Record<string, string> | null
+  }[] | null,
+  links?: {
+    self?: string | null,
+    labels?: string | null,
+    members?: string | null,
+    owners?: string | null,
+    query?: string | null
+  } | null,
+  type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getQuery
+
+`checks.getQuery`
+
+Retrieve a check query.
+
+**Risk:** `read`
+
+```ts
+await corsair.influxdb.api.checks.getQuery({ checkID: '09cfb87051cbe000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkID` | `string` | Yes | The check ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flux` | `string \| null` | No | — |
+
+
+
+---
+
+## labels.add
+
+`checks.labels.add`
+
+Add a label to a check.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.checks.labels.add({ checkID: '09cfb87051cbe000', labelID: '09cfb87051cbe000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkID` | `string` | Yes | The check ID. |
+| `labelID` | `string` | Yes | A label ID. Specifies the label to attach. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label` | `object \| null` | No | — |
+| `links` | `object \| null` | No | URI pointers for additional paged results. |
+
+<AccordionGroup>
+<Accordion title="label full type">
+
+```text
+{
+  id?: string | null,
+  orgID?: string | null,
+  name?: string | null,
+  properties?: Record<string, string> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null,
+  self?: string | null,
+  prev?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## labels.delete
+
+`checks.labels.delete`
+
+Delete label from a check.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.checks.labels.delete({ checkID: '09cfb87051cbe000', labelID: '09cfb87051cbe000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkID` | `string` | Yes | The check ID. |
+| `labelID` | `string` | Yes | The ID of the label to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | InfluxDB accepted the call; it answered with no body. |
+
+
+
+---
+
+## labels.list
+
+`checks.labels.list`
+
+List all labels for a check.
+
+**Risk:** `read`
+
+```ts
+await corsair.influxdb.api.checks.labels.list({ checkID: '09cfb87051cbe000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkID` | `string` | Yes | The check ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `labels` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | URI pointers for additional paged results. |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  id?: string | null,
+  orgID?: string | null,
+  name?: string | null,
+  properties?: Record<string, string> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null,
+  self?: string | null,
+  prev?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`checks.list`
+
+List all checks in the connected InfluxDB instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.influxdb.api.checks.list({ orgID: '1a2b3c4d5e6f7a8b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | The offset for pagination. The number of records to skip. For more information about pagination parameters, see [Pagination](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/api/#tag/Pagination). |
+| `limit` | `number` | No | Limits the number of records returned. Default is `20`. |
+| `orgID` | `string` | Yes | Only show checks that belong to a specific organization ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checks` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | URI pointers for additional paged results. |
+
+<AccordionGroup>
+<Accordion title="checks full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: string | null,
+    orgID?: string | null,
+    taskID?: string | null,
+    ownerID?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    query?: {
+      text?: string | null,
+      editMode?: string | null,
+      name?: string | null,
+      builderConfig?: {
+        buckets?: string[] | null,
+        tags?: {
+          key?: string | null,
+          values?: string[] | null,
+          aggregateFunctionType?: string | null
+        }[] | null,
+        functions?: {
+          name?: string | null
+        }[] | null,
+        aggregateWindow?: {
+          period?: string | null,
+          fillValues?: boolean | null
+        } | null
+      } | null
+    } | null,
+    status?: string | null,
+    description?: string | null,
+    latestCompleted?: string | null,
+    lastRunStatus?: string | null,
+    lastRunError?: string | null,
+    labels?: {
+      id?: string | null,
+      orgID?: string | null,
+      name?: string | null,
+      properties?: Record<string, string> | null
+    }[] | null,
+    links?: {
+      self?: string | null,
+      labels?: string | null,
+      members?: string | null,
+      owners?: string | null,
+      query?: string | null
+    } | null,
+    type?: string | null,
+    timeSince?: string | null,
+    staleTime?: string | null,
+    reportZero?: boolean | null,
+    level?: string | null,
+    every?: string | null,
+    offset?: string | null,
+    tags?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
+    statusMessageTemplate?: string | null
+  } | {
+    id?: string | null,
+    name?: string | null,
+    orgID?: string | null,
+    taskID?: string | null,
+    ownerID?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    query?: {
+      text?: string | null,
+      editMode?: string | null,
+      name?: string | null,
+      builderConfig?: {
+        buckets?: string[] | null,
+        tags?: {
+          key?: string | null,
+          values?: string[] | null,
+          aggregateFunctionType?: string | null
+        }[] | null,
+        functions?: {
+          name?: string | null
+        }[] | null,
+        aggregateWindow?: {
+          period?: string | null,
+          fillValues?: boolean | null
+        } | null
+      } | null
+    } | null,
+    status?: string | null,
+    description?: string | null,
+    latestCompleted?: string | null,
+    lastRunStatus?: string | null,
+    lastRunError?: string | null,
+    labels?: {
+      id?: string | null,
+      orgID?: string | null,
+      name?: string | null,
+      properties?: Record<string, string> | null
+    }[] | null,
+    links?: {
+      self?: string | null,
+      labels?: string | null,
+      members?: string | null,
+      owners?: string | null,
+      query?: string | null
+    } | null,
+    type?: string | null,
+    thresholds?: (
+      {
+        level?: string | null,
+        allValues?: boolean | null,
+        type?: string | null,
+        value?: number | null
+      } | {
+        level?: string | null,
+        allValues?: boolean | null,
+        type?: string | null,
+        value?: number | null
+      } | {
+        level?: string | null,
+        allValues?: boolean | null,
+        type?: string | null,
+        min?: number | null,
+        max?: number | null,
+        within?: boolean | null
+      }
+    )[] | null,
+    every?: string | null,
+    offset?: string | null,
+    tags?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
+    statusMessageTemplate?: string | null
+  } | {
+    id?: string | null,
+    name?: string | null,
+    orgID?: string | null,
+    taskID?: string | null,
+    ownerID?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    query?: {
+      text?: string | null,
+      editMode?: string | null,
+      name?: string | null,
+      builderConfig?: {
+        buckets?: string[] | null,
+        tags?: {
+          key?: string | null,
+          values?: string[] | null,
+          aggregateFunctionType?: string | null
+        }[] | null,
+        functions?: {
+          name?: string | null
+        }[] | null,
+        aggregateWindow?: {
+          period?: string | null,
+          fillValues?: boolean | null
+        } | null
+      } | null
+    } | null,
+    status?: string | null,
+    description?: string | null,
+    latestCompleted?: string | null,
+    lastRunStatus?: string | null,
+    lastRunError?: string | null,
+    labels?: {
+      id?: string | null,
+      orgID?: string | null,
+      name?: string | null,
+      properties?: Record<string, string> | null
+    }[] | null,
+    links?: {
+      self?: string | null,
+      labels?: string | null,
+      members?: string | null,
+      owners?: string | null,
+      query?: string | null
+    } | null,
+    type?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null,
+  self?: string | null,
+  prev?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`checks.replace`
+
+Update a check in the connected InfluxDB instance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.checks.replace({
+	checkID: '09cfb87051cbe000',
+	name: 'get-started',
+	orgID: '1a2b3c4d5e6f7a8b',
+	query: {},
+	type: 'deadman',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkID` | `string` | Yes | The check ID. |
+| `name` | `string` | Yes | — |
+| `orgID` | `string` | Yes | The ID of the organization that owns this check. |
+| `taskID` | `string` | No | The ID of the task associated with this check. |
+| `query` | `object` | Yes | — |
+| `status` | `active \| inactive` | No | `inactive` cancels scheduled runs and prevents manual runs of the task. |
+| `description` | `string` | No | An optional description of the check. |
+| `labels` | `object[]` | No | — |
+| `type` | `deadman \| threshold \| custom` | Yes | — |
+| `timeSince` | `string` | No | String duration before deadman triggers. |
+| `staleTime` | `string` | No | String duration for time that a series is considered stale and should not trigger deadman. |
+| `reportZero` | `boolean` | No | If only zero values reported since time, trigger an alert |
+| `level` | `UNKNOWN \| OK \| INFO \| CRIT \| WARN` | No | The state to record if check matches a criteria. |
+| `every` | `string` | No | Check repetition interval. |
+| `offset` | `string` | No | Duration to delay after the schedule, before executing check. |
+| `tags` | `object[]` | No | List of tags to write to each status. |
+| `statusMessageTemplate` | `string` | No | The template used to generate and write a status message. |
+| `thresholds` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  text?: string,
+  editMode?: builder | advanced,
+  name?: string,
+  builderConfig?: {
+    buckets?: string[],
+    tags?: {
+      key?: string,
+      values?: string[],
+      aggregateFunctionType?: filter | group
+    }[],
+    functions?: {
+      name?: string
+    }[],
+    aggregateWindow?: {
+      period?: string,
+      fillValues?: boolean
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  name?: string,
+  properties?: Record<string, string>
+}[]
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  key?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="thresholds full type">
+
+```text
+(
+  {
+    level?: UNKNOWN | OK | INFO | CRIT | WARN,
+    allValues?: boolean,
+    type: greater,
+    value: number
+  } | {
+    level?: UNKNOWN | OK | INFO | CRIT | WARN,
+    allValues?: boolean,
+    type: lesser,
+    value: number
+  } | {
+    level?: UNKNOWN | OK | INFO | CRIT | WARN,
+    allValues?: boolean,
+    type: range,
+    min: number,
+    max: number,
+    within: boolean
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  orgID?: string | null,
+  taskID?: string | null,
+  ownerID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  query?: {
+    text?: string | null,
+    editMode?: string | null,
+    name?: string | null,
+    builderConfig?: {
+      buckets?: string[] | null,
+      tags?: {
+        key?: string | null,
+        values?: string[] | null,
+        aggregateFunctionType?: string | null
+      }[] | null,
+      functions?: {
+        name?: string | null
+      }[] | null,
+      aggregateWindow?: {
+        period?: string | null,
+        fillValues?: boolean | null
+      } | null
+    } | null
+  } | null,
+  status?: string | null,
+  description?: string | null,
+  latestCompleted?: string | null,
+  lastRunStatus?: string | null,
+  lastRunError?: string | null,
+  labels?: {
+    id?: string | null,
+    orgID?: string | null,
+    name?: string | null,
+    properties?: Record<string, string> | null
+  }[] | null,
+  links?: {
+    self?: string | null,
+    labels?: string | null,
+    members?: string | null,
+    owners?: string | null,
+    query?: string | null
+  } | null,
+  type?: string | null,
+  timeSince?: string | null,
+  staleTime?: string | null,
+  reportZero?: boolean | null,
+  level?: string | null,
+  every?: string | null,
+  offset?: string | null,
+  tags?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  statusMessageTemplate?: string | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  orgID?: string | null,
+  taskID?: string | null,
+  ownerID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  query?: {
+    text?: string | null,
+    editMode?: string | null,
+    name?: string | null,
+    builderConfig?: {
+      buckets?: string[] | null,
+      tags?: {
+        key?: string | null,
+        values?: string[] | null,
+        aggregateFunctionType?: string | null
+      }[] | null,
+      functions?: {
+        name?: string | null
+      }[] | null,
+      aggregateWindow?: {
+        period?: string | null,
+        fillValues?: boolean | null
+      } | null
+    } | null
+  } | null,
+  status?: string | null,
+  description?: string | null,
+  latestCompleted?: string | null,
+  lastRunStatus?: string | null,
+  lastRunError?: string | null,
+  labels?: {
+    id?: string | null,
+    orgID?: string | null,
+    name?: string | null,
+    properties?: Record<string, string> | null
+  }[] | null,
+  links?: {
+    self?: string | null,
+    labels?: string | null,
+    members?: string | null,
+    owners?: string | null,
+    query?: string | null
+  } | null,
+  type?: string | null,
+  thresholds?: (
+    {
+      level?: string | null,
+      allValues?: boolean | null,
+      type?: string | null,
+      value?: number | null
+    } | {
+      level?: string | null,
+      allValues?: boolean | null,
+      type?: string | null,
+      value?: number | null
+    } | {
+      level?: string | null,
+      allValues?: boolean | null,
+      type?: string | null,
+      min?: number | null,
+      max?: number | null,
+      within?: boolean | null
+    }
+  )[] | null,
+  every?: string | null,
+  offset?: string | null,
+  tags?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  statusMessageTemplate?: string | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  orgID?: string | null,
+  taskID?: string | null,
+  ownerID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  query?: {
+    text?: string | null,
+    editMode?: string | null,
+    name?: string | null,
+    builderConfig?: {
+      buckets?: string[] | null,
+      tags?: {
+        key?: string | null,
+        values?: string[] | null,
+        aggregateFunctionType?: string | null
+      }[] | null,
+      functions?: {
+        name?: string | null
+      }[] | null,
+      aggregateWindow?: {
+        period?: string | null,
+        fillValues?: boolean | null
+      } | null
+    } | null
+  } | null,
+  status?: string | null,
+  description?: string | null,
+  latestCompleted?: string | null,
+  lastRunStatus?: string | null,
+  lastRunError?: string | null,
+  labels?: {
+    id?: string | null,
+    orgID?: string | null,
+    name?: string | null,
+    properties?: Record<string, string> | null
+  }[] | null,
+  links?: {
+    self?: string | null,
+    labels?: string | null,
+    members?: string | null,
+    owners?: string | null,
+    query?: string | null
+  } | null,
+  type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`checks.update`
+
+Update a check in the connected InfluxDB instance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.checks.update({ checkID: '09cfb87051cbe000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkID` | `string` | Yes | The check ID. |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `status` | `active \| inactive` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  orgID?: string | null,
+  taskID?: string | null,
+  ownerID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  query?: {
+    text?: string | null,
+    editMode?: string | null,
+    name?: string | null,
+    builderConfig?: {
+      buckets?: string[] | null,
+      tags?: {
+        key?: string | null,
+        values?: string[] | null,
+        aggregateFunctionType?: string | null
+      }[] | null,
+      functions?: {
+        name?: string | null
+      }[] | null,
+      aggregateWindow?: {
+        period?: string | null,
+        fillValues?: boolean | null
+      } | null
+    } | null
+  } | null,
+  status?: string | null,
+  description?: string | null,
+  latestCompleted?: string | null,
+  lastRunStatus?: string | null,
+  lastRunError?: string | null,
+  labels?: {
+    id?: string | null,
+    orgID?: string | null,
+    name?: string | null,
+    properties?: Record<string, string> | null
+  }[] | null,
+  links?: {
+    self?: string | null,
+    labels?: string | null,
+    members?: string | null,
+    owners?: string | null,
+    query?: string | null
+  } | null,
+  type?: string | null,
+  timeSince?: string | null,
+  staleTime?: string | null,
+  reportZero?: boolean | null,
+  level?: string | null,
+  every?: string | null,
+  offset?: string | null,
+  tags?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  statusMessageTemplate?: string | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  orgID?: string | null,
+  taskID?: string | null,
+  ownerID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  query?: {
+    text?: string | null,
+    editMode?: string | null,
+    name?: string | null,
+    builderConfig?: {
+      buckets?: string[] | null,
+      tags?: {
+        key?: string | null,
+        values?: string[] | null,
+        aggregateFunctionType?: string | null
+      }[] | null,
+      functions?: {
+        name?: string | null
+      }[] | null,
+      aggregateWindow?: {
+        period?: string | null,
+        fillValues?: boolean | null
+      } | null
+    } | null
+  } | null,
+  status?: string | null,
+  description?: string | null,
+  latestCompleted?: string | null,
+  lastRunStatus?: string | null,
+  lastRunError?: string | null,
+  labels?: {
+    id?: string | null,
+    orgID?: string | null,
+    name?: string | null,
+    properties?: Record<string, string> | null
+  }[] | null,
+  links?: {
+    self?: string | null,
+    labels?: string | null,
+    members?: string | null,
+    owners?: string | null,
+    query?: string | null
+  } | null,
+  type?: string | null,
+  thresholds?: (
+    {
+      level?: string | null,
+      allValues?: boolean | null,
+      type?: string | null,
+      value?: number | null
+    } | {
+      level?: string | null,
+      allValues?: boolean | null,
+      type?: string | null,
+      value?: number | null
+    } | {
+      level?: string | null,
+      allValues?: boolean | null,
+      type?: string | null,
+      min?: number | null,
+      max?: number | null,
+      within?: boolean | null
+    }
+  )[] | null,
+  every?: string | null,
+  offset?: string | null,
+  tags?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  statusMessageTemplate?: string | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  orgID?: string | null,
+  taskID?: string | null,
+  ownerID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  query?: {
+    text?: string | null,
+    editMode?: string | null,
+    name?: string | null,
+    builderConfig?: {
+      buckets?: string[] | null,
+      tags?: {
+        key?: string | null,
+        values?: string[] | null,
+        aggregateFunctionType?: string | null
+      }[] | null,
+      functions?: {
+        name?: string | null
+      }[] | null,
+      aggregateWindow?: {
+        period?: string | null,
+        fillValues?: boolean | null
+      } | null
+    } | null
+  } | null,
+  status?: string | null,
+  description?: string | null,
+  latestCompleted?: string | null,
+  lastRunStatus?: string | null,
+  lastRunError?: string | null,
+  labels?: {
+    id?: string | null,
+    orgID?: string | null,
+    name?: string | null,
+    properties?: Record<string, string> | null
+  }[] | null,
+  links?: {
+    self?: string | null,
+    labels?: string | null,
+    members?: string | null,
+    owners?: string | null,
+    query?: string | null
+  } | null,
+  type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,189 @@
+---
+title: "Greenhouse API: Scorecard Questions"
+sidebarTitle: "Scorecard Questions"
+description: "Greenhouse API reference for Scorecard Questions: 3 `greenhouse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`scorecardQuestions.create`
+
+Adds a question or instruction line to an interview kit and returns it without its answer options. To edit the kit's Interview Prep instead, use `PATCH /v3/interview_kits/{id}`. The user must be a Site Admin, or a Job Admin who can edit the job's interview plan. Requires harvest:scorecard_questions:create.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.scorecardQuestions.create({ interview_kit_id: 1, question: 'How did the candidate approach the design exercise?', answer_type: 'text' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `interview_kit_id` | `number` | Yes | Id of the interview kit to add the item to. Look up a job's kits with `GET /v3/interview_kits`. |
+| `question` | `string` | Yes | Text of the question, or the body of an instruction line. Basic HTML formatting is allowed. The text is stored exactly as sent. Markup with no visible text, such as `<p></p>`, returns a 422. |
+| `answer_type` | `text \| yes_no \| single_select \| multi_select \| instruction` | Yes | How the interviewer answers. `text` is free-form text. `yes_no` is a yes or no choice. `single_select` and `multi_select` pick from the question's options. Add more options later with `POST /v3/scorecard_question_options`. `instruction` is an instruction line: display-only text with no answer. This value cannot change after creation. |
+| `required` | `boolean` | No | Whether interviewers must answer the question before they submit the scorecard. Defaults to `false`. An instruction line can't be required: `true` with `answer_type` `instruction` returns a 422. |
+| `sort_order` | `number` | No | Position of the item among the kit's active items, starting at 0. Questions and instruction lines share one order within a kit. Leave it out to put the item last. When set, the item takes that position, and items at or after it move one place later. A value past the end puts the item last. Every change renumbers the kit's active items 0, 1, 2, and so on, so read the kit again after a change instead of reusing saved values. |
+| `scorecard_question_options` | `object[]` | No | Answer options for a `single_select` or `multi_select` question, in display order. Required for those answer types. Not allowed for other answer types. |
+
+<AccordionGroup>
+<Accordion title="scorecard_question_options full type">
+
+```text
+{
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `interview_kit_id` | `number \| null` | No | Id of the interview kit this question belongs to. Each `interview_kit` carries its own ordered set of scorecard questions, so the same prompt configured on two kits has two distinct `scorecard_question` rows. |
+| `question` | `string \| null` | No | Text of the scorecard question — or, when `answer_type` is `instruction`, the body of the display-only instruction shown to interviewers. Supports basic HTML formatting (`<p>`, `<ul>`, `<li>`, `<b>`, `<i>`, `<a>`). Render or sanitize as needed. |
+| `sort_order` | `number \| null` | No | Position of this question within its interview kit, ascending. Lower values render first; aliased from the underlying `priority` column. Questions and `instruction` rows share a single ordering. |
+| `active` | `boolean \| null` | No | `true` when the question is in use; `false` after it has been removed from the kit. Inactive questions are returned by default — pass `active=true` to filter to live questions only. Past `scorecard_question_answers` still reference inactive rows so historical scorecards stay readable. |
+| `answer_type` | `string \| null` | No | Shape of the answer the interviewer fills in. `text` is free-form rich text; `yes_no` is a binary choice; `single_select` and `multi_select` pick from the question's `scorecard_question_options`; `instruction` is a display-only guidance row with no answer field and no `required` semantics — instructions exist to script interviewers and do not produce a `scorecard_question_answer`. Immutable after the question is created. |
+| `required` | `boolean \| null` | No | If `true`, an interviewer must answer this question before submitting the scorecard. Ignored when `answer_type` is `instruction`. |
+
+
+
+---
+
+## list
+
+`scorecardQuestions.list`
+
+Lists the questions and instruction lines on interview kits, newest first rather than in kit order. For interviewers' responses, use `GET /v3/scorecard_question_answers`. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:scorecard_questions:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.scorecardQuestions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `interview_kit_ids` | `number[]` | No | Return only scorecard questions attached to these interview kit ids. An interview kit is a stage's interview definition on a job, and its scorecard questions make up the rubric interviewers score against; look up kits for a job via `GET /v3/interview_kits?job_ids=...`. |
+| `fields` | `(active \| answer_type \| created_at \| id \| interview_kit_id \| question \| required \| sort_order \| updated_at)[]` | No | Comma separated list of fields to return |
+| `active` | `boolean` | No | Filter by whether the question is still in use on its interview kit. Defaults to returning both active and removed questions; set `true` for live questions only, `false` for removed only. |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  interview_kit_id?: number | null,
+  question?: string | null,
+  sort_order?: number | null,
+  active?: boolean | null,
+  answer_type?: string | null,
+  required?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`scorecardQuestions.update`
+
+Edits the text, `required` flag or position of a question or instruction line on an interview kit and returns it. Submitted scorecards show the new text, because they reference the question rather than a copy. Change its answer options with `PATCH /v3/scorecard_question_options/{id}` and its linked attributes with `PATCH /v3/scorecard_question_candidate_attributes/{id}`. The user must be a Site Admin, or a Job Admin who can edit the job's interview plan. Requires harvest:scorecard_questions:update.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.scorecardQuestions.update({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `question` | `string` | No | Text of the question, or the body of an instruction line. Basic HTML formatting is allowed. The text is stored exactly as sent. Markup with no visible text, such as `<p></p>`, returns a 422. |
+| `answer_type` | `text \| yes_no \| single_select \| multi_select \| instruction` | No | How the interviewer answers. This value can't change after creation. A different value returns a 422. The current value is accepted and changes nothing. |
+| `required` | `boolean` | No | Whether interviewers must answer the question before they submit the scorecard. An instruction line can't be required. On an instruction line, `true` returns a 422 and `false` changes nothing. A `single_select` or `multi_select` question needs at least one answer option before it can be required. |
+| `sort_order` | `number` | No | Position of the item among the kit's active items, starting at 0. Questions and instruction lines share one order within a kit. Leave it out to keep the item where it is. When set, the item moves to that position, and the items in between shift one place. A value past the end puts the item last. Every change renumbers the kit's active items 0, 1, 2, and so on, so read the kit again after a change instead of reusing saved values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `interview_kit_id` | `number \| null` | No | Id of the interview kit this question belongs to. Each `interview_kit` carries its own ordered set of scorecard questions, so the same prompt configured on two kits has two distinct `scorecard_question` rows. |
+| `question` | `string \| null` | No | Text of the scorecard question — or, when `answer_type` is `instruction`, the body of the display-only instruction shown to interviewers. Supports basic HTML formatting (`<p>`, `<ul>`, `<li>`, `<b>`, `<i>`, `<a>`). Render or sanitize as needed. |
+| `sort_order` | `number \| null` | No | Position of this question within its interview kit, ascending. Lower values render first; aliased from the underlying `priority` column. Questions and `instruction` rows share a single ordering. |
+| `active` | `boolean \| null` | No | `true` when the question is in use; `false` after it has been removed from the kit. Inactive questions are returned by default — pass `active=true` to filter to live questions only. Past `scorecard_question_answers` still reference inactive rows so historical scorecards stay readable. |
+| `answer_type` | `string \| null` | No | Shape of the answer the interviewer fills in. `text` is free-form rich text; `yes_no` is a binary choice; `single_select` and `multi_select` pick from the question's `scorecard_question_options`; `instruction` is a display-only guidance row with no answer field and no `required` semantics — instructions exist to script interviewers and do not produce a `scorecard_question_answer`. Immutable after the question is created. |
+| `required` | `boolean \| null` | No | If `true`, an interviewer must answer this question before submitting the scorecard. Ignored when `answer_type` is `instruction`. |
+
+
+
+---
+

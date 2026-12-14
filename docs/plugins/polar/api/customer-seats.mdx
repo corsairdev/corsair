@@ -1,0 +1,306 @@
+---
+title: "Polar API: Customer Seats"
+sidebarTitle: "Customer Seats"
+description: "Polar API reference for Customer Seats: 4 `polar.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Polar API reference](/plugins/polar/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assign
+
+`customerSeats.assign`
+
+Assign a seat for a subscription or order. Body: subscription_id, order_id, email, external_customer_id, customer_id, external_member_id, member_id, metadata, immediate_claim. Scope: customer_seats:write. Emails an invitation to claim the seat, which grants the product's benefits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polar.api.customerSeats.assign({ subscription_id: 'e5149aae-e521-42b9-b24c-abb3d71eef2e', email: 'member@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string \| null` | No | Subscription ID. Required if neither order_id nor checkout_id is provided. |
+| `order_id` | `string \| null` | No | Order ID for one-time purchases. Required if subscription_id is not provided. |
+| `email` | `string \| null` | No | Email of the customer to assign the seat to |
+| `external_customer_id` | `string \| null` | No | External customer ID for the seat assignment |
+| `customer_id` | `string \| null` | No | Customer ID for the seat assignment |
+| `external_member_id` | `string \| null` | No | External member ID for the seat assignment. Can be used alone (lookup existing member) or with email (create/validate member). |
+| `member_id` | `string \| null` | No | Member ID for the seat assignment. |
+| `metadata` | `object \| null` | No | Additional metadata for the seat (max 10 keys, 1KB total) |
+| `immediate_claim` | `boolean` | No | If true, the seat will be immediately claimed without sending an invitation email. API-only feature. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | Creation timestamp of the object. |
+| `modified_at` | `string \| null \| null` | No | Last modification timestamp of the object. |
+| `id` | `string \| null` | No | The seat ID |
+| `subscription_id` | `string \| null \| null` | No | The subscription ID (for recurring seats) |
+| `order_id` | `string \| null \| null` | No | The order ID (for one-time purchase seats) |
+| `status` | `string \| null` | No | — |
+| `customer_id` | `string \| null \| null` | No | The customer ID. When member_model_enabled is true, this is the billing customer (purchaser). When false, this is the seat member customer. |
+| `member_id` | `string \| null \| null` | No | The member ID of the seat occupant |
+| `member` | `object \| null` | No | The member associated with this seat |
+| `email` | `string \| null \| null` | No | Email of the seat member (set when member_model_enabled is true) |
+| `customer_email` | `string \| null \| null` | No | The assigned customer email |
+| `invitation_token_expires_at` | `string \| null \| null` | No | When the invitation token expires |
+| `claimed_at` | `string \| null \| null` | No | When the seat was claimed |
+| `revoked_at` | `string \| null \| null` | No | When the seat was revoked |
+| `seat_metadata` | `object \| null` | No | Additional metadata for the seat |
+
+<AccordionGroup>
+<Accordion title="member full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  customer_id?: string | null,
+  email?: string | null,
+  name?: string | null | null,
+  external_id?: string | null | null,
+  role?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="seat_metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customerSeats.list`
+
+List seats for a subscription or order. Query: subscription_id, order_id. Returns seats, available_seats, total_seats. Scope: customer_seats:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.polar.api.customerSeats.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string \| null` | No | — |
+| `order_id` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `seats` | `object[] \| null` | No | List of seats |
+| `available_seats` | `number \| null` | No | Number of available seats |
+| `total_seats` | `number \| null` | No | Total number of seats for the subscription |
+
+<AccordionGroup>
+<Accordion title="seats full type">
+
+```text
+{
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  subscription_id?: string | null | null,
+  order_id?: string | null | null,
+  status?: string | null,
+  customer_id?: string | null | null,
+  member_id?: string | null | null,
+  member?: {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    customer_id?: string | null,
+    email?: string | null,
+    name?: string | null | null,
+    external_id?: string | null | null,
+    role?: string | null
+  } | null | null,
+  email?: string | null | null,
+  customer_email?: string | null | null,
+  invitation_token_expires_at?: string | null | null,
+  claimed_at?: string | null | null,
+  revoked_at?: string | null | null,
+  seat_metadata?: {
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resendInvitation
+
+`customerSeats.resendInvitation`
+
+Resend an invitation for a pending customer seat. Scope: customer_seats:write. Emails the invitation again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polar.api.customerSeats.resendInvitation({ seat_id: '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c77' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `seat_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | Creation timestamp of the object. |
+| `modified_at` | `string \| null \| null` | No | Last modification timestamp of the object. |
+| `id` | `string \| null` | No | The seat ID |
+| `subscription_id` | `string \| null \| null` | No | The subscription ID (for recurring seats) |
+| `order_id` | `string \| null \| null` | No | The order ID (for one-time purchase seats) |
+| `status` | `string \| null` | No | — |
+| `customer_id` | `string \| null \| null` | No | The customer ID. When member_model_enabled is true, this is the billing customer (purchaser). When false, this is the seat member customer. |
+| `member_id` | `string \| null \| null` | No | The member ID of the seat occupant |
+| `member` | `object \| null` | No | The member associated with this seat |
+| `email` | `string \| null \| null` | No | Email of the seat member (set when member_model_enabled is true) |
+| `customer_email` | `string \| null \| null` | No | The assigned customer email |
+| `invitation_token_expires_at` | `string \| null \| null` | No | When the invitation token expires |
+| `claimed_at` | `string \| null \| null` | No | When the seat was claimed |
+| `revoked_at` | `string \| null \| null` | No | When the seat was revoked |
+| `seat_metadata` | `object \| null` | No | Additional metadata for the seat |
+
+<AccordionGroup>
+<Accordion title="member full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  customer_id?: string | null,
+  email?: string | null,
+  name?: string | null | null,
+  external_id?: string | null | null,
+  role?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="seat_metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revoke
+
+`customerSeats.revoke`
+
+Revoke a customer seat. Scope: customer_seats:write. The seat holder loses the product's benefits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polar.api.customerSeats.revoke({ seat_id: '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c77' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `seat_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | Creation timestamp of the object. |
+| `modified_at` | `string \| null \| null` | No | Last modification timestamp of the object. |
+| `id` | `string \| null` | No | The seat ID |
+| `subscription_id` | `string \| null \| null` | No | The subscription ID (for recurring seats) |
+| `order_id` | `string \| null \| null` | No | The order ID (for one-time purchase seats) |
+| `status` | `string \| null` | No | — |
+| `customer_id` | `string \| null \| null` | No | The customer ID. When member_model_enabled is true, this is the billing customer (purchaser). When false, this is the seat member customer. |
+| `member_id` | `string \| null \| null` | No | The member ID of the seat occupant |
+| `member` | `object \| null` | No | The member associated with this seat |
+| `email` | `string \| null \| null` | No | Email of the seat member (set when member_model_enabled is true) |
+| `customer_email` | `string \| null \| null` | No | The assigned customer email |
+| `invitation_token_expires_at` | `string \| null \| null` | No | When the invitation token expires |
+| `claimed_at` | `string \| null \| null` | No | When the seat was claimed |
+| `revoked_at` | `string \| null \| null` | No | When the seat was revoked |
+| `seat_metadata` | `object \| null` | No | Additional metadata for the seat |
+
+<AccordionGroup>
+<Accordion title="member full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  customer_id?: string | null,
+  email?: string | null,
+  name?: string | null | null,
+  external_id?: string | null | null,
+  role?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="seat_metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

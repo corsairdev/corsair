@@ -1,0 +1,836 @@
+---
+title: "MYOB API: Service Invoices"
+sidebarTitle: "Service Invoices"
+description: "MYOB API reference for Service Invoices: 5 `myob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MYOB API reference](/plugins/myob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`serviceInvoices.create`
+
+Create a record in service invoices for an online company file.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.myob.api.serviceInvoices.create({
+	companyId: '0c7fc03e-e474-42dc-9a46-2fa91694d984',
+	Number: 'PSMN0001',
+	Date: '2018-09-02T00:00:00',
+	Customer: { UID: 'dde4659b-7bb3-4ef7-9312-c13b2fa02f58' },
+	PromisedDate: '2018-10-02T00:00:00',
+	Status: 'Credit',
+	Lines: [{
+		Type: 'Transaction',
+		Description: 'Postman Sample Update',
+		Total: -1200256,
+		Account: { UID: 'ce84af88-225a-4e85-9674-8c269d78d6ca' },
+		TaxCode: { UID: '56dd406b-0dcc-4110-bedf-b8a7f778450f' },
+	}],
+	ShipToAddress: 'Somewhere Over, The Rainbow',
+	Terms: {
+		PaymentIsDue: 'DayOfMonthAfterEOM',
+		DiscountDate: 1,
+		BalanceDueDate: 30,
+		DiscountForEarlyPayment: 0,
+		MonthlyChargeForLatePayment: 0,
+		DiscountExpiryDate: '2018-10-01T00:00:00',
+		Discount: 0,
+		DueDate: '2018-10-30T00:00:00',
+		FinanceCharge: 0,
+	},
+	IsTaxInclusive: true,
+	Freight: 0,
+	FreightTaxCode: { UID: 'e4b03cbc-a1aa-4fe0-92a2-bc34530e1fc3' },
+	TotalAmount: -1200256,
+	Comment: '',
+	JournalMemo: 'Postman sample service',
+	InvoiceDeliveryStatus: 'Print',
+	OnlinePaymentMethod: 'All',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | — |
+| `Created` | `string \| null` | No | — |
+| `ETag` | `string` | No | — |
+| `Number` | `string` | No | — |
+| `Date` | `string` | Yes | — |
+| `CustomerPurchaseOrderNumber` | `string` | No | — |
+| `Customer` | `object` | Yes | — |
+| `PromisedDate` | `string \| null` | No | — |
+| `BalanceDueAmountForeign` | `number \| null` | No | — |
+| `Status` | `Unknown \| Open \| Closed \| Credit` | No | — |
+| `InvoiceType` | `NoDefault \| Service \| Item \| Professional \| TimeBilling \| Miscellaneous \| PreConversion \| null` | No | — |
+| `ShipToAddress` | `string` | No | — |
+| `Terms` | `object` | No | — |
+| `IsTaxInclusive` | `boolean` | No | — |
+| `SubtotalForeign` | `number \| null` | No | — |
+| `Freight` | `number` | No | — |
+| `FreightForeign` | `number \| null` | No | — |
+| `FreightTaxCode` | `object` | No | — |
+| `TotalTaxForeign` | `number \| null` | No | — |
+| `TotalAmount` | `number` | No | — |
+| `TotalAmountForeign` | `number \| null` | No | — |
+| `Category` | `object` | No | — |
+| `Salesperson` | `object` | No | — |
+| `Comment` | `string` | No | — |
+| `ShippingMethod` | `string` | No | — |
+| `JournalMemo` | `string` | No | — |
+| `ReferralSource` | `string` | No | — |
+| `InvoiceDeliveryStatus` | `Nothing \| Print \| Email \| PrintAndEmail` | No | — |
+| `Order` | `object` | No | — |
+| `ForeignCurrency` | `object` | No | — |
+| `CurrencyExchangeRate` | `number \| null` | No | — |
+| `CanApplySurcharge` | `boolean` | No | — |
+| `CanApplyBPay` | `boolean \| null` | No | — |
+| `OnlinePaymentMethod` | `string` | No | — |
+| `Lines` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Customer full type">
+
+```text
+{
+  UID: string,
+  Name?: string,
+  DisplayID?: string
+}
+```
+</Accordion>
+
+<Accordion title="Terms full type">
+
+```text
+{
+  PaymentIsDue?: CashOnDelivery | Prepaid | InAGivenNumberOfDays | OnADayOfTheMonth | NumberOfDaysAfterEOM | DayOfMonthAfterEOM,
+  DiscountDate?: number,
+  BalanceDueDate?: number,
+  DiscountForEarlyPayment?: number,
+  MonthlyChargeForLatePayment?: number,
+  DiscountExpiryDate?: string | null,
+  Discount?: number | null,
+  DiscountForeign?: number | null,
+  DueDate?: string | null,
+  FinanceCharge?: number | null,
+  FinanceChargeForeign?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="FreightTaxCode full type">
+
+```text
+{
+  UID: string,
+  Code?: string
+}
+```
+</Accordion>
+
+<Accordion title="Category full type">
+
+```text
+{
+  UID: string,
+  DisplayID?: string,
+  Name?: string
+}
+```
+</Accordion>
+
+<Accordion title="Salesperson full type">
+
+```text
+{
+  UID: string,
+  Name?: string,
+  DisplayID?: string
+}
+```
+</Accordion>
+
+<Accordion title="Order full type">
+
+```text
+{
+  UID: string,
+  Number?: string
+}
+```
+</Accordion>
+
+<Accordion title="ForeignCurrency full type">
+
+```text
+{
+  UID: string,
+  Code?: string,
+  Name?: string
+}
+```
+</Accordion>
+
+<Accordion title="Lines full type">
+
+```text
+{
+  RowID?: number,
+  Type?: Transaction | Header | SubTotal,
+  Description?: string,
+  Total?: number,
+  TotalForeign?: number | null,
+  Job?: {
+    UID: string,
+    Number?: string,
+    Name?: string
+  },
+  TaxCode?: {
+    UID: string,
+    Code?: string
+  },
+  RowVersion?: string,
+  Date?: string | null,
+  Account?: {
+    UID: string,
+    Name?: string,
+    DisplayID?: string
+  },
+  UnitOfMeasure?: string,
+  UnitCount?: number | null,
+  UnitPrice?: number | null,
+  UnitPriceForeign?: number | null,
+  DiscountPercent?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Myob accepted the call; it answered with no body. |
+
+
+
+---
+
+## delete
+
+`serviceInvoices.delete`
+
+Delete a record from service invoices by its UID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.myob.api.serviceInvoices.delete({ companyId: '0c7fc03e-e474-42dc-9a46-2fa91694d984', recordId: 'a6a4742a-a091-4f26-be91-341b6bc802a3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | — |
+| `recordId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Myob accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`serviceInvoices.get`
+
+Retrieve one of the service invoices from an online company file by its record UID.
+
+**Risk:** `read`
+
+```ts
+await corsair.myob.api.serviceInvoices.get({ companyId: '0c7fc03e-e474-42dc-9a46-2fa91694d984', recordId: 'a6a4742a-a091-4f26-be91-341b6bc802a3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | — |
+| `recordId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UID` | `string \| null` | No | — |
+| `URI` | `string \| null` | No | — |
+| `RowVersion` | `string \| null` | No | — |
+| `Created` | `string \| null \| null` | No | — |
+| `LastModified` | `string \| null \| null` | No | — |
+| `ETag` | `string \| null` | No | — |
+| `Number` | `string \| null` | No | — |
+| `Date` | `string \| null` | No | — |
+| `CustomerPurchaseOrderNumber` | `string \| null` | No | — |
+| `Customer` | `object \| null` | No | — |
+| `PromisedDate` | `string \| null \| null` | No | — |
+| `BalanceDueAmount` | `number \| null` | No | — |
+| `BalanceDueAmountForeign` | `number \| null \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `InvoiceType` | `string \| null \| null` | No | — |
+| `ShipToAddress` | `string \| null` | No | — |
+| `Terms` | `object \| null` | No | — |
+| `IsTaxInclusive` | `boolean \| null` | No | — |
+| `Subtotal` | `number \| null` | No | — |
+| `SubtotalForeign` | `number \| null \| null` | No | — |
+| `Freight` | `number \| null` | No | — |
+| `FreightForeign` | `number \| null \| null` | No | — |
+| `FreightTaxCode` | `object \| null` | No | — |
+| `TotalTax` | `number \| null` | No | — |
+| `TotalTaxForeign` | `number \| null \| null` | No | — |
+| `TotalAmount` | `number \| null` | No | — |
+| `TotalAmountForeign` | `number \| null \| null` | No | — |
+| `Category` | `object \| null` | No | — |
+| `Salesperson` | `object \| null` | No | — |
+| `Comment` | `string \| null` | No | — |
+| `ShippingMethod` | `string \| null` | No | — |
+| `JournalMemo` | `string \| null` | No | — |
+| `ReferralSource` | `string \| null` | No | — |
+| `LastPaymentDate` | `string \| null \| null` | No | — |
+| `InvoiceDeliveryStatus` | `string \| null` | No | — |
+| `Order` | `object \| null` | No | — |
+| `ForeignCurrency` | `object \| null` | No | — |
+| `CurrencyExchangeRate` | `number \| null \| null` | No | — |
+| `CanApplySurcharge` | `boolean \| null` | No | — |
+| `CanApplyBPay` | `boolean \| null \| null` | No | — |
+| `OnlinePaymentMethod` | `string \| null` | No | — |
+| `Lines` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Customer full type">
+
+```text
+{
+  UID?: string | null,
+  URI?: string | null,
+  Name?: string | null,
+  DisplayID?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Terms full type">
+
+```text
+{
+  PaymentIsDue?: string | null,
+  DiscountDate?: number | null,
+  BalanceDueDate?: number | null,
+  DiscountForEarlyPayment?: number | null,
+  MonthlyChargeForLatePayment?: number | null,
+  DiscountExpiryDate?: string | null | null,
+  Discount?: number | null | null,
+  DiscountForeign?: number | null | null,
+  DueDate?: string | null | null,
+  FinanceCharge?: number | null | null,
+  FinanceChargeForeign?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="FreightTaxCode full type">
+
+```text
+{
+  UID?: string | null,
+  URI?: string | null,
+  Code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Category full type">
+
+```text
+{
+  UID?: string | null,
+  URI?: string | null,
+  DisplayID?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Salesperson full type">
+
+```text
+{
+  UID?: string | null,
+  URI?: string | null,
+  Name?: string | null,
+  DisplayID?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Order full type">
+
+```text
+{
+  UID?: string | null,
+  URI?: string | null,
+  Number?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ForeignCurrency full type">
+
+```text
+{
+  UID?: string | null,
+  URI?: string | null,
+  Code?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Lines full type">
+
+```text
+{
+  RowID?: number | null,
+  Type?: string | null,
+  Description?: string | null,
+  Total?: number | null,
+  TotalForeign?: number | null | null,
+  Job?: {
+    UID?: string | null,
+    URI?: string | null,
+    Number?: string | null,
+    Name?: string | null
+  } | null,
+  TaxCode?: {
+    UID?: string | null,
+    URI?: string | null,
+    Code?: string | null
+  } | null,
+  RowVersion?: string | null,
+  Date?: string | null | null,
+  Account?: {
+    UID?: string | null,
+    URI?: string | null,
+    Name?: string | null,
+    DisplayID?: string | null
+  } | null,
+  UnitOfMeasure?: string | null,
+  UnitCount?: number | null | null,
+  UnitPrice?: number | null | null,
+  UnitPriceForeign?: number | null | null,
+  DiscountPercent?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`serviceInvoices.list`
+
+List the service invoices in an online company file. Follow NextPageLink or advance $skip when the page is full.
+
+**Risk:** `read`
+
+```ts
+await corsair.myob.api.serviceInvoices.list({ companyId: '0c7fc03e-e474-42dc-9a46-2fa91694d984', top: 10, skip: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | — |
+| `top` | `number` | No | — |
+| `skip` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Items` | `object[] \| null` | No | — |
+| `NextPageLink` | `string \| null` | No | — |
+| `Count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Items full type">
+
+```text
+{
+  UID?: string | null,
+  URI?: string | null,
+  RowVersion?: string | null,
+  Created?: string | null | null,
+  LastModified?: string | null | null,
+  ETag?: string | null,
+  Number?: string | null,
+  Date?: string | null,
+  CustomerPurchaseOrderNumber?: string | null,
+  Customer?: {
+    UID?: string | null,
+    URI?: string | null,
+    Name?: string | null,
+    DisplayID?: string | null
+  } | null,
+  PromisedDate?: string | null | null,
+  BalanceDueAmount?: number | null,
+  BalanceDueAmountForeign?: number | null | null,
+  Status?: string | null,
+  InvoiceType?: string | null | null,
+  ShipToAddress?: string | null,
+  Terms?: {
+    PaymentIsDue?: string | null,
+    DiscountDate?: number | null,
+    BalanceDueDate?: number | null,
+    DiscountForEarlyPayment?: number | null,
+    MonthlyChargeForLatePayment?: number | null,
+    DiscountExpiryDate?: string | null | null,
+    Discount?: number | null | null,
+    DiscountForeign?: number | null | null,
+    DueDate?: string | null | null,
+    FinanceCharge?: number | null | null,
+    FinanceChargeForeign?: number | null | null
+  } | null,
+  IsTaxInclusive?: boolean | null,
+  Subtotal?: number | null,
+  SubtotalForeign?: number | null | null,
+  Freight?: number | null,
+  FreightForeign?: number | null | null,
+  FreightTaxCode?: {
+    UID?: string | null,
+    URI?: string | null,
+    Code?: string | null
+  } | null,
+  TotalTax?: number | null,
+  TotalTaxForeign?: number | null | null,
+  TotalAmount?: number | null,
+  TotalAmountForeign?: number | null | null,
+  Category?: {
+    UID?: string | null,
+    URI?: string | null,
+    DisplayID?: string | null,
+    Name?: string | null
+  } | null,
+  Salesperson?: {
+    UID?: string | null,
+    URI?: string | null,
+    Name?: string | null,
+    DisplayID?: string | null
+  } | null,
+  Comment?: string | null,
+  ShippingMethod?: string | null,
+  JournalMemo?: string | null,
+  ReferralSource?: string | null,
+  LastPaymentDate?: string | null | null,
+  InvoiceDeliveryStatus?: string | null,
+  Order?: {
+    UID?: string | null,
+    URI?: string | null,
+    Number?: string | null
+  } | null,
+  ForeignCurrency?: {
+    UID?: string | null,
+    URI?: string | null,
+    Code?: string | null,
+    Name?: string | null
+  } | null,
+  CurrencyExchangeRate?: number | null | null,
+  CanApplySurcharge?: boolean | null,
+  CanApplyBPay?: boolean | null | null,
+  OnlinePaymentMethod?: string | null,
+  Lines?: {
+    RowID?: number | null,
+    Type?: string | null,
+    Description?: string | null,
+    Total?: number | null,
+    TotalForeign?: number | null | null,
+    Job?: {
+      UID?: string | null,
+      URI?: string | null,
+      Number?: string | null,
+      Name?: string | null
+    } | null,
+    TaxCode?: {
+      UID?: string | null,
+      URI?: string | null,
+      Code?: string | null
+    } | null,
+    RowVersion?: string | null,
+    Date?: string | null | null,
+    Account?: {
+      UID?: string | null,
+      URI?: string | null,
+      Name?: string | null,
+      DisplayID?: string | null
+    } | null,
+    UnitOfMeasure?: string | null,
+    UnitCount?: number | null | null,
+    UnitPrice?: number | null | null,
+    UnitPriceForeign?: number | null | null,
+    DiscountPercent?: number | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`serviceInvoices.update`
+
+Replace an existing record in service invoices using its current RowVersion.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.myob.api.serviceInvoices.update({
+	companyId: '0c7fc03e-e474-42dc-9a46-2fa91694d984',
+	recordId: 'a6a4742a-a091-4f26-be91-341b6bc802a3',
+	Number: 'PSMN0001',
+	Date: '2018-09-02T00:00:00',
+	Customer: { UID: 'dde4659b-7bb3-4ef7-9312-c13b2fa02f58' },
+	PromisedDate: '2018-10-02T00:00:00',
+	Status: 'Credit',
+	Lines: [{
+		RowID: 6262,
+		Type: 'Transaction',
+		Description: 'Postman Sample Update',
+		Total: -1200256,
+		Account: { UID: 'ce84af88-225a-4e85-9674-8c269d78d6ca' },
+		TaxCode: { UID: '56dd406b-0dcc-4110-bedf-b8a7f778450f' },
+		RowVersion: '-6570459386240565248',
+	}],
+	ShipToAddress: 'Somewhere Over, The Rainbow',
+	Terms: {
+		PaymentIsDue: 'DayOfMonthAfterEOM',
+		DiscountDate: 1,
+		BalanceDueDate: 30,
+		DiscountForEarlyPayment: 0,
+		MonthlyChargeForLatePayment: 0,
+		DiscountExpiryDate: '2018-10-01T00:00:00',
+		Discount: 0,
+		DueDate: '2018-10-30T00:00:00',
+		FinanceCharge: 0,
+	},
+	IsTaxInclusive: true,
+	Freight: 0,
+	FreightTaxCode: { UID: 'e4b03cbc-a1aa-4fe0-92a2-bc34530e1fc3' },
+	TotalAmount: -1200256,
+	Comment: '',
+	JournalMemo: 'Postman sample service',
+	InvoiceDeliveryStatus: 'Print',
+	OnlinePaymentMethod: 'All',
+	RowVersion: '-6714574574316421120',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | — |
+| `recordId` | `string` | Yes | — |
+| `RowVersion` | `string` | Yes | — |
+| `Created` | `string \| null` | No | — |
+| `ETag` | `string` | No | — |
+| `Number` | `string` | No | — |
+| `Date` | `string` | No | — |
+| `CustomerPurchaseOrderNumber` | `string` | No | — |
+| `Customer` | `object` | No | — |
+| `PromisedDate` | `string \| null` | No | — |
+| `BalanceDueAmountForeign` | `number \| null` | No | — |
+| `Status` | `Unknown \| Open \| Closed \| Credit` | No | — |
+| `InvoiceType` | `NoDefault \| Service \| Item \| Professional \| TimeBilling \| Miscellaneous \| PreConversion \| null` | No | — |
+| `ShipToAddress` | `string` | No | — |
+| `Terms` | `object` | No | — |
+| `IsTaxInclusive` | `boolean` | No | — |
+| `SubtotalForeign` | `number \| null` | No | — |
+| `Freight` | `number` | No | — |
+| `FreightForeign` | `number \| null` | No | — |
+| `FreightTaxCode` | `object` | No | — |
+| `TotalTaxForeign` | `number \| null` | No | — |
+| `TotalAmount` | `number` | No | — |
+| `TotalAmountForeign` | `number \| null` | No | — |
+| `Category` | `object` | No | — |
+| `Salesperson` | `object` | No | — |
+| `Comment` | `string` | No | — |
+| `ShippingMethod` | `string` | No | — |
+| `JournalMemo` | `string` | No | — |
+| `ReferralSource` | `string` | No | — |
+| `InvoiceDeliveryStatus` | `Nothing \| Print \| Email \| PrintAndEmail` | No | — |
+| `Order` | `object` | No | — |
+| `ForeignCurrency` | `object` | No | — |
+| `CurrencyExchangeRate` | `number \| null` | No | — |
+| `CanApplySurcharge` | `boolean` | No | — |
+| `CanApplyBPay` | `boolean \| null` | No | — |
+| `OnlinePaymentMethod` | `string` | No | — |
+| `Lines` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="Customer full type">
+
+```text
+{
+  UID: string,
+  Name?: string,
+  DisplayID?: string
+}
+```
+</Accordion>
+
+<Accordion title="Terms full type">
+
+```text
+{
+  PaymentIsDue?: CashOnDelivery | Prepaid | InAGivenNumberOfDays | OnADayOfTheMonth | NumberOfDaysAfterEOM | DayOfMonthAfterEOM,
+  DiscountDate?: number,
+  BalanceDueDate?: number,
+  DiscountForEarlyPayment?: number,
+  MonthlyChargeForLatePayment?: number,
+  DiscountExpiryDate?: string | null,
+  Discount?: number | null,
+  DiscountForeign?: number | null,
+  DueDate?: string | null,
+  FinanceCharge?: number | null,
+  FinanceChargeForeign?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="FreightTaxCode full type">
+
+```text
+{
+  UID: string,
+  Code?: string
+}
+```
+</Accordion>
+
+<Accordion title="Category full type">
+
+```text
+{
+  UID: string,
+  DisplayID?: string,
+  Name?: string
+}
+```
+</Accordion>
+
+<Accordion title="Salesperson full type">
+
+```text
+{
+  UID: string,
+  Name?: string,
+  DisplayID?: string
+}
+```
+</Accordion>
+
+<Accordion title="Order full type">
+
+```text
+{
+  UID: string,
+  Number?: string
+}
+```
+</Accordion>
+
+<Accordion title="ForeignCurrency full type">
+
+```text
+{
+  UID: string,
+  Code?: string,
+  Name?: string
+}
+```
+</Accordion>
+
+<Accordion title="Lines full type">
+
+```text
+{
+  RowID?: number,
+  Type?: Transaction | Header | SubTotal,
+  Description?: string,
+  Total?: number,
+  TotalForeign?: number | null,
+  Job?: {
+    UID: string,
+    Number?: string,
+    Name?: string
+  },
+  TaxCode?: {
+    UID: string,
+    Code?: string
+  },
+  RowVersion?: string,
+  Date?: string | null,
+  Account?: {
+    UID: string,
+    Name?: string,
+    DisplayID?: string
+  },
+  UnitOfMeasure?: string,
+  UnitCount?: number | null,
+  UnitPrice?: number | null,
+  UnitPriceForeign?: number | null,
+  DiscountPercent?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Myob accepted the call; it answered with no body. |
+
+
+
+---

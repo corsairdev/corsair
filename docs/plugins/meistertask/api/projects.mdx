@@ -1,0 +1,216 @@
+---
+title: "MeisterTask API: Projects"
+sidebarTitle: "Projects"
+description: "MeisterTask API reference for Projects: 5 `meistertask.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MeisterTask API reference](/plugins/meistertask/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projects.create`
+
+Create a project. The share mode controls whether the project is private, public or shared with the team.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meistertask.api.projects.create({ name: 'Getting Started with MeisterTask', notes: 'This is just a demo project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the project. |
+| `notes` | `string` | No | The description of the project. |
+| `share_mode` | `0 \| 1 \| 2` | No | Meistertask Business Plan only! The share mode of the project. Any of: `0` (private), `1` (public), `2` (team shared). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## duplicate
+
+`projects.duplicate`
+
+Duplicate a project. Can copy project access rights and attachments.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meistertask.api.projects.duplicate({ id: 123, name: 'Project X', include_tasks: 'true' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of the project that will be duplicated. |
+| `name` | `string` | No | The name of the new project. Defaults to the name of the original project. |
+| `notes` | `string` | No | The description of the new project. Defaults to the description of the original project. |
+| `include_attachments` | `string` | No | If set to `true` the attachments will be duplicated. |
+| `include_checklists` | `string` | No | If set to `true` the checklists will be duplicated. |
+| `include_labels` | `string` | No | If set to `true` the labels will be duplicated. |
+| `include_project_rights` | `string` | No | If set to `true` the project rights will be duplicated. |
+| `include_tasks` | `string` | No | If set to `true` the tasks will be duplicated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`projects.get`
+
+Get a project. Supply the record identifier to retrieve its current details.
+
+**Risk:** `read`
+
+```ts
+await corsair.meistertask.api.projects.get({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`projects.list`
+
+Get all available projects. The response includes page metadata and the next page number when present.
+
+**Risk:** `read`
+
+```ts
+await corsair.meistertask.api.projects.list({ page: 1, items: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `active \| archived \| all` | No | Filters the projects based on the project status. Any of: `active`, `archived`, `all`. Default: `active`. |
+| `items` | `number` | No | Controls how many items should be shown on each page. See [Pagination](ref:pagination) for more information. |
+| `page` | `number` | No | Controls which page to view. See [Pagination](ref:pagination) for more information. |
+| `sort` | `string` | No | Controls how to sort results. See [Sorting](ref:sorting) for more information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `currentPage` | `number \| null` | No | — |
+| `pageItems` | `number \| null` | No | — |
+| `nextPage` | `number \| null` | No | — |
+| `link` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  notes?: string | null,
+  status?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`projects.update`
+
+Update a project. The share mode controls whether the project is private, public or shared with the team.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meistertask.api.projects.update({ id: 123, name: 'Project X', status: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of the project. |
+| `name` | `string` | No | The name of the project. |
+| `notes` | `string` | No | The description of the project. |
+| `status` | `1 \| 4 \| 5` | No | The status of the project. Any of: `1` (active), `4` (trashed), `5` (archived). |
+| `share_mode` | `0 \| 1 \| 2` | No | Meistertask Business Plan only! The share mode of the project. Any of: `0` (private), `1` (public), `2` (team shared). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+

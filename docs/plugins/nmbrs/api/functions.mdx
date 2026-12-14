@@ -1,0 +1,186 @@
+---
+title: "Nmbrs API: Functions"
+sidebarTitle: "Functions"
+description: "Nmbrs API reference for Functions: 3 `nmbrs.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Nmbrs API reference](/plugins/nmbrs/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listByCompany
+
+`functions.listByCompany`
+
+Get functions from all employees of a company. For each employee, this call returns the mutation history.
+
+**Risk:** `read`
+
+```ts
+await corsair.nmbrs.api.functions.listByCompany({ companyId: 'ad3562fc-b050-4de7-9eb0-1751eefa680c', pageNumber: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Unique identifier of the company |
+| `pageNumber` | `number` | No | Number of the page to be retrieved |
+| `pageSize` | `number` | No | Size of the page. Max 100. |
+| `createdFrom` | `string` | No | Filter for results starting from this createdAt date |
+| `employeeId` | `string` | No | Filter for results for a specific employee |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  pagination?: {
+    pageNumber?: number | null,
+    pageSize?: number | null,
+    firstPage?: string | null,
+    lastPage?: string | null,
+    totalPages?: number | null,
+    totalRecords?: number | null,
+    nextPage?: string | null | null,
+    previousPage?: string | null | null
+  } | null,
+  data?: {
+    employeeId?: string | null,
+    functions?: {
+      functionId?: string | null,
+      code?: number | null,
+      description?: string | null,
+      createdAt?: string | null,
+      period?: {
+        year?: number | null,
+        period?: number | null
+      } | null
+    }[] | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByDebtor
+
+`functions.listByDebtor`
+
+Get list of all functions of a specific debtor.
+
+**Risk:** `read`
+
+```ts
+await corsair.nmbrs.api.functions.listByDebtor({ debtorId: '45d8ad44-ffb8-4691-87d8-7a7a5f4376e9', pageNumber: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `debtorId` | `string` | Yes | Unique identifier of the debtor |
+| `pageNumber` | `number` | No | Number of the page to be retrieved |
+| `pageSize` | `number` | No | Size of the page. Max 100. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  pagination?: {
+    pageNumber?: number | null,
+    pageSize?: number | null,
+    firstPage?: string | null,
+    lastPage?: string | null,
+    totalPages?: number | null,
+    totalRecords?: number | null,
+    nextPage?: string | null | null,
+    previousPage?: string | null | null
+  } | null,
+  data?: {
+    functionId?: string | null,
+    code?: number | null,
+    description?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`functions.update`
+
+Update the function of a specific employee. Each employee can have only one function at a time.
+
+**Risk:** `write`
+
+```ts
+await corsair.nmbrs.api.functions.update({ employeeId: 'ecbf546b-5c94-4eec-8557-32f5b65d30e2', functionId: '462f003c-4c2e-453f-ae01-d971db2071f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Unique identifier of the employee |
+| `functionId` | `string` | Yes | Function unique identifier |
+| `periodDetails` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="periodDetails full type">
+
+```text
+{
+  year?: number,
+  period?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  employeeFunctionId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

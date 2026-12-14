@@ -1,0 +1,167 @@
+---
+title: "Clio API: Outstanding Client Balances"
+sidebarTitle: "Outstanding Client Balances"
+description: "Clio API reference for Outstanding Client Balances: 1 `clio.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Clio API reference](/plugins/clio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`outstandingClientBalances.list`
+
+Return the data for all OutstandingClientBalances. Clio returns only `id` and `etag` unless `fields` names more: associated_matter_ids, etag, id, last_payment_date, last_shared_date, newest_issued_bill_due_date, pending_payments_total, reminders_enabled, total_outstanding_balance, created_at, updated_at, outstanding_bills, contact, currency.
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.outstandingClientBalances.list({ fields: 'associated_matter_ids,id,last_payment_date,last_shared_date' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number` | No | The unique identifier for a single Contact. Use the keyword `null` to match those without a OutstandingClientBalance. The list will be filtered to include only the OutstandingClientBalance records with the matching property. |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `last_paid_end_date` | `string` | No | Filter OutstandingClientBalance records for those whose bills have been paid before the specified date |
+| `last_paid_start_date` | `string` | No | Filter OutstandingClientBalance records for those whose bills have been paid after the specified date |
+| `limit` | `number` | No | A limit on the number of OutstandingClientBalance records to be returned. Limit can range between 1 and 200. Default: `200`. |
+| `newest_bill_due_end_date` | `string` | No | Filter OutstandingClientBalance records for the contact's newest bill due date before the specified date |
+| `newest_bill_due_start_date` | `string` | No | Filter OutstandingClientBalance records for the contact's newest bill due date after the specified date |
+| `originating_attorney_id` | `number` | No | Filters OutstandingClientBalance records to those with matters that have a matching originating attorney. |
+| `page_token` | `string` | No | A token specifying which page to return. |
+| `responsible_attorney_id` | `number` | No | Filter OutstandingClientBalance records to those with matters that have a matching responsible attorney |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | OutstandingClientBalance List Response |
+| `meta` | `object \| null` | No | Paging: follow `paging.next` (or pass its `page_token`) for the next page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  associated_matter_ids?: (number | string)[] | null,
+  etag?: string | number | null,
+  id?: number | string | null,
+  last_payment_date?: string | number | null,
+  last_shared_date?: string | number | null,
+  newest_issued_bill_due_date?: string | number | null,
+  pending_payments_total?: number | string | null,
+  reminders_enabled?: boolean | null,
+  total_outstanding_balance?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  outstanding_bills?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    number?: string | number | null,
+    issued_at?: string | number | null,
+    created_at?: string | number | null,
+    due_at?: string | number | null,
+    tax_rate?: number | string | null,
+    secondary_tax_rate?: number | string | null,
+    updated_at?: string | number | null,
+    subject?: string | number | null,
+    purchase_order?: string | number | null,
+    type?: string | null,
+    memo?: string | number | null,
+    start_at?: string | number | null,
+    end_at?: string | number | null,
+    balance?: number | string | null,
+    state?: string | null,
+    kind?: string | null,
+    total?: number | string | null,
+    paid?: number | string | null,
+    paid_at?: string | number | null,
+    pending?: number | string | null,
+    due?: number | string | null,
+    discount_services_only?: boolean | null,
+    can_update?: boolean | null,
+    credits_issued?: number | string | null,
+    shared?: boolean | null,
+    last_sent_at?: string | number | null,
+    services_secondary_tax?: number | string | null,
+    services_sub_total?: number | string | null,
+    services_tax?: number | string | null,
+    services_taxable_sub_total?: number | string | null,
+    services_secondary_taxable_sub_total?: number | string | null,
+    taxable_sub_total?: number | string | null,
+    secondary_taxable_sub_total?: number | string | null,
+    sub_total?: number | string | null,
+    tax_sum?: number | string | null,
+    secondary_tax_sum?: number | string | null,
+    total_tax?: number | string | null,
+    available_state_transitions?: string[] | null,
+    effective_bill_template_id?: number | string | null
+  }[] | null,
+  contact?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    first_name?: string | number | null,
+    middle_name?: string | number | null,
+    last_name?: string | number | null,
+    date_of_birth?: string | number | null,
+    type?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    prefix?: string | number | null,
+    title?: string | number | null,
+    initials?: string | number | null,
+    clio_connect_email?: string | number | null,
+    locked_clio_connect_email?: boolean | null,
+    client_connect_user_id?: number | string | null,
+    primary_email_address?: string | number | null,
+    secondary_email_address?: string | number | null,
+    primary_phone_number?: string | number | null,
+    secondary_phone_number?: string | number | null,
+    ledes_client_id?: string | number | null,
+    has_clio_for_clients_permission?: boolean | null,
+    is_client?: boolean | null,
+    is_clio_for_client_user?: boolean | null,
+    is_co_counsel?: boolean | null,
+    is_bill_recipient?: boolean | null,
+    sales_tax_number?: string | number | null,
+    currency?: {
+    } | null,
+    require_utbms_codes?: boolean | null
+  } | null,
+  currency?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    code?: string | number | null,
+    sign?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  paging?: {
+    previous?: string | number | null,
+    next?: string | number | null
+  } | null,
+  records?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

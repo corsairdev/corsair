@@ -1,0 +1,506 @@
+---
+title: "QuickNode API: Usage"
+sidebarTitle: "Usage"
+description: "QuickNode API reference for Usage: 9 `quicknode.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [QuickNode API reference](/plugins/quicknode/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getCreditsSummary
+
+`usage.getCreditsSummary`
+
+Returns the account's total API credits used in a time range. Give from and to (ISO 8601), or last (such as 1h or 7d) instead.
+
+**Risk:** `read`
+
+```ts
+await corsair.quicknode.api.usage.getCreditsSummary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | ISO 8601 start time. Required together with to when last is omitted. |
+| `to` | `string` | No | ISO 8601 end time. Required together with from when last is omitted. |
+| `last` | `string` | No | Relative time window instead of from and to; for example, 1h for the last hour. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Response data. Null when the request fails. |
+| `error` | `string \| null \| null` | No | Error message on failure; null on success. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  totals?: {
+    credits?: number | null
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRpc
+
+`usage.getRpc`
+
+Returns the account's RPC usage (credits used and remaining, limit, overages) between start_time and end_time (Unix seconds, up to 32 days per request).
+
+**Risk:** `read`
+
+```ts
+await corsair.quicknode.api.usage.getRpc({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_time` | `number` | No | Start of the usage period as a Unix timestamp in seconds. |
+| `end_time` | `number` | No | End of the usage period as a Unix timestamp in seconds. Each request can cover up to 32 days. Split longer periods into multiple requests of at most 32 days each. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The data object which contains the following fields: |
+| `error` | `string \| null` | No | A string containing an error message, if any issues occur during the request |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  credits_used?: number | null,
+  credits_remaining?: number | null,
+  limit?: number | null,
+  overages?: number | null,
+  start_time?: number | null,
+  end_time?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRpcByChain
+
+`usage.getRpcByChain`
+
+Returns the account's RPC credit usage per chain between start_time and end_time (Unix seconds, up to 32 days per request).
+
+**Risk:** `read`
+
+```ts
+await corsair.quicknode.api.usage.getRpcByChain({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_time` | `number` | No | Start of the usage period as a Unix timestamp in seconds. |
+| `end_time` | `number` | No | End of the usage period as a Unix timestamp in seconds. Each request can cover up to 32 days. Split longer periods into multiple requests of at most 32 days each. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The data object which contains the following fields: |
+| `error` | `string \| null` | No | A field containing an error message if any issue occurs |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  chains?: {
+    name?: string | null,
+    credits_used?: number | null,
+    rpc_credits?: number | null,
+    data_credits?: number | null,
+    bytes?: number | null
+  }[] | null,
+  start_time?: number | null,
+  end_time?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRpcByEndpoint
+
+`usage.getRpcByEndpoint`
+
+Returns the account's RPC credit usage per endpoint between start_time and end_time (Unix seconds, up to 32 days per request).
+
+**Risk:** `read`
+
+```ts
+await corsair.quicknode.api.usage.getRpcByEndpoint({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_time` | `number` | No | Start of the usage period as a Unix timestamp in seconds. For periods longer than a week, times are rounded down to midnight UTC for performance optimization. |
+| `end_time` | `number` | No | End of the usage period as a Unix timestamp in seconds. Each request can cover up to 32 days. Split longer periods into multiple requests of at most 32 days each. For periods longer than a week, times are rounded down to midnight UTC for performance optimization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The data object which contains the following fields: |
+| `error` | `string \| null` | No | A field containing an error message if any issue occurs |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  endpoints?: {
+    name?: string | null,
+    label?: string | null,
+    chain?: string | null,
+    status?: string | null,
+    network?: string | null,
+    credits_used?: number | null,
+    rpc_credits?: number | null,
+    data_credits?: number | null,
+    requests?: number | null,
+    bytes?: number | null,
+    methods_breakdown?: {
+      method_name?: string | null,
+      credits_used?: number | null,
+      bytes?: number | null,
+      archive?: boolean | null
+    }[] | null
+  }[] | null,
+  start_time?: number | null,
+  end_time?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRpcByMethod
+
+`usage.getRpcByMethod`
+
+Returns the account's RPC credit usage per method between start_time and end_time (Unix seconds, up to 32 days per request).
+
+**Risk:** `read`
+
+```ts
+await corsair.quicknode.api.usage.getRpcByMethod({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_time` | `number` | No | Start of the usage period as a Unix timestamp in seconds. For periods longer than a week, times are rounded down to midnight UTC for performance optimization. |
+| `end_time` | `number` | No | End of the usage period as a Unix timestamp in seconds. Each request can cover up to 32 days. Split longer periods into multiple requests of at most 32 days each. For periods longer than a week, times are rounded down to midnight UTC for performance optimization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The data object which contains the following fields: |
+| `error` | `string \| null` | No | A field containing an error message if any issue occurs |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  methods?: {
+    method_name?: string | null,
+    credits_used?: number | null,
+    bytes?: number | null,
+    archive?: boolean | null
+  }[] | null,
+  start_time?: number | null,
+  end_time?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRpcByTag
+
+`usage.getRpcByTag`
+
+Returns the account's RPC credit usage per endpoint tag, with an untagged bucket, between start_time and end_time (Unix seconds, up to 32 days per request).
+
+**Risk:** `read`
+
+```ts
+await corsair.quicknode.api.usage.getRpcByTag({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_time` | `number` | No | Start of the usage period as a Unix timestamp in seconds. |
+| `end_time` | `number` | No | End of the usage period as a Unix timestamp in seconds. Each request can cover up to 32 days. Split longer periods into multiple requests of at most 32 days each. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Contains usage data grouped by tag |
+| `error` | `string \| null` | No | Contains error details if the request failed; null if successful |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  tags?: {
+    tag_id?: number | null,
+    label?: string | null,
+    credits_used?: number | null,
+    rpc_credits?: number | null,
+    data_credits?: number | null,
+    requests?: number | null,
+    bytes?: number | null
+  }[] | null,
+  start_time?: number | null,
+  end_time?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRpcSummary
+
+`usage.getRpcSummary`
+
+Returns the account's RPC requests, transferred bytes and credits in a time range, optionally grouped. Give from and to (ISO 8601), or last (such as 1h or 7d) instead. Pages with limit and cursor (next_cursor from the answer, with the same filters).
+
+**Risk:** `read`
+
+```ts
+await corsair.quicknode.api.usage.getRpcSummary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | ISO 8601 start time. Required together with to when last is omitted. |
+| `to` | `string` | No | ISO 8601 end time. Required together with from when last is omitted. |
+| `last` | `string` | No | Relative time window instead of from and to; for example, 1h for the last hour. |
+| `group_by[]` | `any[]` | No | Repeat this query parameter for grouping dimensions: method, network, endpoint. Omit it to return totals without a breakdown. |
+| `limit` | `number` | No | Positive maximum number of results per page; for example, 2. |
+| `cursor` | `string` | No | Opaque next_cursor from the previous response. Keep the same time range, filters, grouping, and limit when requesting subsequent pages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Response data. Null when the request fails. |
+| `error` | `string \| null \| null` | No | Error message on failure; null on success. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  totals?: {
+    requests?: number | null,
+    bytes?: number | null,
+    rpc_credits?: number | null,
+    data_credits?: number | null,
+    credits?: number | null
+  } | null,
+  breakdown?: {
+    method?: string | null,
+    requests?: number | null,
+    bytes?: number | null,
+    rpc_credits?: number | null,
+    data_credits?: number | null,
+    credits?: number | null,
+    network?: string | null,
+    endpoint?: string | null
+  }[] | null,
+  next_cursor?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStreamsSummary
+
+`usage.getStreamsSummary`
+
+Returns the blocks, transferred bytes and block credits of the account's Streams in a time range, optionally grouped. Give from and to (ISO 8601), or last (such as 1h or 7d) instead. Pages with limit and cursor (next_cursor from the answer, with the same filters).
+
+**Risk:** `read`
+
+```ts
+await corsair.quicknode.api.usage.getStreamsSummary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | ISO 8601 start time. Required together with to when last is omitted. |
+| `to` | `string` | No | ISO 8601 end time. Required together with from when last is omitted. |
+| `last` | `string` | No | Relative time window instead of from and to; for example, 1h for the last hour. |
+| `group_by[]` | `any[]` | No | Repeat this query parameter for grouping dimensions: stream. Omit it to return totals without a breakdown. |
+| `limit` | `number` | No | Positive maximum number of results per page; for example, 2. |
+| `cursor` | `string` | No | Opaque next_cursor from the previous response. Keep the same time range, filters, grouping, and limit when requesting subsequent pages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Response data. Null when the request fails. |
+| `error` | `string \| null \| null` | No | Error message on failure; null on success. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  totals?: {
+    blocks?: number | null,
+    bytes?: number | null,
+    block_credits?: number | null
+  } | null,
+  breakdown?: {
+    stream?: string | null,
+    blocks?: number | null,
+    bytes?: number | null,
+    block_credits?: number | null
+  }[] | null,
+  next_cursor?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getWebhooksSummary
+
+`usage.getWebhooksSummary`
+
+Returns the deliveries and credits of the account's Webhooks in a time range, optionally grouped. Give from and to (ISO 8601), or last (such as 1h or 7d) instead. Pages with limit and cursor (next_cursor from the answer, with the same filters).
+
+**Risk:** `read`
+
+```ts
+await corsair.quicknode.api.usage.getWebhooksSummary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | ISO 8601 start time. Required together with to when last is omitted. |
+| `to` | `string` | No | ISO 8601 end time. Required together with from when last is omitted. |
+| `last` | `string` | No | Relative time window instead of from and to; for example, 1h for the last hour. |
+| `group_by[]` | `any[]` | No | Repeat this query parameter for grouping dimensions: webhook. Omit it to return totals without a breakdown. |
+| `limit` | `number` | No | Positive maximum number of results per page; for example, 2. |
+| `cursor` | `string` | No | Opaque next_cursor from the previous response. Keep the same time range, filters, grouping, and limit when requesting subsequent pages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Response data. Null when the request fails. |
+| `error` | `string \| null \| null` | No | Error message on failure; null on success. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  totals?: {
+    deliveries?: number | null,
+    credits?: number | null
+  } | null,
+  breakdown?: {
+    webhook?: string | null,
+    deliveries?: number | null,
+    credits?: number | null
+  }[] | null,
+  next_cursor?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

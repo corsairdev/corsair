@@ -1,0 +1,230 @@
+---
+title: "Krea API: Jobs"
+sidebarTitle: "Jobs"
+description: "Krea API reference for Jobs: 3 `krea.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Krea API reference](/plugins/krea/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`jobs.delete`
+
+Delete a job by its id. It disappears from jobs.list and its results can no longer be read through the API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.jobs.delete({ id: 'cb4a6ec6-2557-4b48-8dd2-44924f865e2d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A unique identifier for a job |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Krea accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`jobs.get`
+
+Get a job by its id: its status, progress and, once it has completed, the result URLs. Generation calls return a pending job; poll this until `status` is `completed`, `failed` or `cancelled`.
+
+**Risk:** `read`
+
+```ts
+await corsair.krea.api.jobs.get({ id: 'cb4a6ec6-2557-4b48-8dd2-44924f865e2d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A unique identifier for a job |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `string \| null` | No | — |
+| `result` | `object \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  urls?: string[] | {
+    type?: string | null,
+    url?: string | null
+  }[] | Record<string, string> | null,
+  style_id?: string | null,
+  cutout_url?: string | null,
+  layers?: {
+    url?: string | null,
+    width?: number | null,
+    height?: number | null,
+    z_index?: number | null,
+    name?: string | null,
+    description?: string | null,
+    bounding_box?: any[] | null,
+    text_recognition?: any | null
+  }[] | null,
+  transcription?: {
+    text?: string | null,
+    language_code?: string | null,
+    language_probability?: number | null,
+    words?: {
+      text?: string | null,
+      start?: number | null | null,
+      end?: number | null | null,
+      type?: string | null,
+      speaker_id?: string | null | null,
+      logprob?: number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`jobs.list`
+
+List jobs with pagination and filtering. Returns jobs belonging to the authenticated user.
+
+**Risk:** `read`
+
+```ts
+await corsair.krea.api.jobs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | ISO 8601 timestamp cursor for pagination (jobs created before this time) |
+| `limit` | `number` | No | Number of items to return (1-1000, default: 100) |
+| `types` | `string` | No | Comma-separated list of job types to filter (e.g., "flux,k1,externalImage") |
+| `status` | `backlogged \| queued \| scheduled \| processing \| sampling \| intermediate-complete \| finalizing \| completed \| failed \| cancelled` | No | Filter by job status |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  job_id?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  completed_at?: string | null,
+  result?: {
+    urls?: string[] | {
+      type?: string | null,
+      url?: string | null
+    }[] | Record<string, string> | null,
+    style_id?: string | null,
+    cutout_url?: string | null,
+    layers?: {
+      url?: string | null,
+      width?: number | null,
+      height?: number | null,
+      z_index?: number | null,
+      name?: string | null,
+      description?: string | null,
+      bounding_box?: any[] | null,
+      text_recognition?: any | null
+    }[] | null,
+    transcription?: {
+      text?: string | null,
+      language_code?: string | null,
+      language_probability?: number | null,
+      words?: {
+        text?: string | null,
+        start?: number | null | null,
+        end?: number | null | null,
+        type?: string | null,
+        speaker_id?: string | null | null,
+        logprob?: number | null
+      }[] | null
+    } | null
+  } | null,
+  error?: {
+    code?: string | null,
+    message?: string | null,
+    param?: string | null
+  } | null,
+  progress?: number | null | null,
+  export_progress?: {
+    phase?: string | null,
+    done?: number | null,
+    total?: number | null
+  } | null,
+  prompt?: string | null | null,
+  model?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

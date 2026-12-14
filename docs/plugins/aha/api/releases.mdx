@@ -1,0 +1,2553 @@
+---
+title: "Aha! API: Releases"
+sidebarTitle: "Releases"
+description: "Aha! API reference for Releases: 19 `aha.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Aha! API reference](/plugins/aha/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## comments.create
+
+`releases.comments.create`
+
+Create a comment on a release.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aha.api.releases.comments.create({ release_id: 'APP-R-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `release_id` | `string` | Yes | ReleaseId identifier |
+| `disable_mailers` | `boolean` | No | Request suppression of notification emails for record types that support it. |
+| `comment` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="comment full type">
+
+```text
+{
+  body?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comment full type">
+
+```text
+{
+  id?: string | null,
+  body?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  parent_comment_id?: null | null,
+  user?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  attachments?: any[] | null,
+  url?: string | null,
+  resource?: string | null,
+  commentable?: {
+    type?: string | null,
+    id?: string | null,
+    product_id?: string | null,
+    url?: string | null,
+    resource?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## comments.list
+
+`releases.comments.list`
+
+List comments on a release.
+
+**Risk:** `read`
+
+```ts
+await corsair.aha.api.releases.comments.list({ release_id: 'APP-R-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `release_id` | `string` | Yes | ReleaseId identifier |
+| `page` | `string` | No | — |
+| `per_page` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comments` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  id?: string | null,
+  body?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  parent_comment_id?: null | null,
+  user?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  attachments?: any[] | null,
+  url?: string | null,
+  resource?: string | null,
+  commentable?: {
+    type?: string | null,
+    id?: string | null,
+    product_id?: string | null,
+    url?: string | null,
+    resource?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total_records?: number | null,
+  total_pages?: number | null,
+  current_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`releases.create`
+
+Create release (POST /api/v3/releases).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aha.api.releases.create({
+	record: { project_id: '328caaff-08d6-4461-bd52-bb2fbd556420' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | Comma-separated list of fields to include. Use 'default' to include all default fields plus extras. Use dot-notation or brackets for nested fields (e.g., requirements[id,name]). Custom fields: custom_fields.key_name. Collections can only be selected on the top-level resource. |
+| `record` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="record full type">
+
+```text
+{
+  name?: string,
+  start_date?: string,
+  end_date?: string,
+  release_date?: string,
+  released_on?: string,
+  development_started_on?: string,
+  external_release_date?: string,
+  external_date_resolution?: sync | exact | week | month | quarter | half | year,
+  parking_lot?: boolean,
+  position?: number,
+  progress_source?: manual | from_features | from_features_with_dependents | from_release_phases | from_release_phases_with_dependents | from_todos | from_todos_with_dependents | from_remaining_estimate | from_remaining_estimate_with_dependents | from_features_completed | from_features_completed_with_dependents | from_epics | from_epics_with_dependents | from_sub_releases,
+  duration_source?: manual | from_release_phases_features | from_sub_releases,
+  progress?: number,
+  status_id?: string,
+  owner_id?: string,
+  description?: string,
+  parent_id?: string,
+  custom_fields?: Record<string, string | string | string | string | string | boolean | {
+    id?: string,
+    name?: string
+  } | {
+    id: string
+  } | {
+    id?: string,
+    name?: string,
+    _destroy?: boolean
+  }[] | {
+    id?: string,
+    _destroy?: boolean
+  }[] | {
+    id: string
+  } | {
+    id?: string,
+    _destroy?: boolean
+  }[] | {
+    id: string,
+    value: string | number | boolean | null
+  }[] | {
+    score?: number | null,
+    score_facts?: {
+      scoring_system_metric_id?: string,
+      value?: number,
+      _destroy?: boolean
+    }[]
+  } | null>,
+  watchers?: {
+    id?: string,
+    _destroy?: boolean
+  }[],
+  type?: release | rollup_release,
+  project_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record` | `object \| null` | No | Default fields: id, html_url, url, name, reference_num |
+
+<AccordionGroup>
+<Accordion title="record full type">
+
+```text
+{
+  id?: number | null,
+  html_url?: string | null,
+  url?: string | null,
+  name?: string | null,
+  reference_num?: string | null,
+  type?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  release_date?: string | null,
+  released_on?: string | null,
+  development_started_on?: string | null,
+  external_release_date?: string | null,
+  external_date_resolution?: string | null,
+  parking_lot?: boolean | null,
+  position?: number | null,
+  progress_source?: string | null,
+  duration_source?: string | null,
+  progress?: number | null,
+  status?: {
+    id?: number | null,
+    name?: string | null,
+    color?: string | null,
+    category?: {
+    } | null
+  } | null,
+  owner?: {
+    id?: number | null,
+    url?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    name?: string | null,
+    email?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  description?: {
+    id?: number | null,
+    body?: string | null,
+    editor_version?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  project?: {
+    id?: number | null,
+    html_url?: string | null,
+    url?: string | null,
+    name?: string | null,
+    reference_prefix?: string | null,
+    type?: string | null,
+    line?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    custom_fields?: {
+    } | null,
+    description?: {
+    } | null,
+    parent?: {
+    } | null
+  } | null,
+  parent?: {
+    id?: number | null,
+    html_url?: string | null,
+    url?: string | null,
+    name?: string | null,
+    reference_num?: string | null,
+    type?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    start_date?: string | null,
+    end_date?: string | null,
+    release_date?: string | null,
+    released_on?: string | null,
+    development_started_on?: string | null,
+    external_release_date?: string | null,
+    external_date_resolution?: string | null,
+    parking_lot?: boolean | null,
+    position?: number | null,
+    progress_source?: string | null,
+    duration_source?: string | null,
+    progress?: number | null,
+    status?: {
+    } | null,
+    owner?: {
+    } | null,
+    description?: {
+    } | null,
+    project?: {
+    } | null,
+    parent?: {
+    } | null,
+    custom_fields?: {
+    } | null
+  } | null,
+  features?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  release_phases?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  children?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  comments?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  custom_fields?: Record<string, string | string | string | string | string | boolean | {
+  } | {
+  }[] | {
+    id?: string | null,
+    name?: string | null,
+    parents?: {
+    }[] | null
+  } | {
+  }[] | {
+  }[] | {
+  } | {
+  }[] | {
+    id?: string | null,
+    name?: string | null,
+    format?: string | null,
+    computed?: boolean | null,
+    value?: string | boolean | null | null,
+    error?: string | null | null
+  }[] | {
+  }[] | {
+    score?: number | null | null,
+    score_facts?: {
+    }[] | null
+  } | null> | null,
+  watchers?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  workflow_status_times?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`releases.delete`
+
+Delete release (DELETE /api/v3/releases/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aha.api.releases.delete({ id: 'APP-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID or reference number of the release |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Aha! accepted the call; it answered with no body. |
+
+
+
+---
+
+## duplicate.create
+
+`releases.duplicate.create`
+
+Duplicate a release.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aha.api.releases.duplicate.create({ id: 'APP-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Id identifier |
+| `disable_mailers` | `boolean` | No | Request suppression of notification emails for record types that support it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `release` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="release full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## epics.create
+
+`releases.epics.create`
+
+Create an epic (POST /api/v1/releases/&#123;release_id&#125;/epics).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aha.api.releases.epics.create({ release_id: 'APP-R-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `release_id` | `string` | Yes | ReleaseId identifier |
+| `disable_mailers` | `boolean` | No | Request suppression of notification emails for record types that support it. |
+| `epic` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="epic full type">
+
+```text
+{
+  name?: string,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `epic` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="epic full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  reference_num?: string | null,
+  initiative_reference_num?: null | null,
+  position?: number | null,
+  score?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  start_date?: null | null,
+  due_date?: null | null,
+  product_id?: string | null,
+  progress?: number | null,
+  progress_source?: string | null,
+  duration_source?: string | null,
+  status_changed_on?: string | null,
+  created_by_user?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  workflow_status?: {
+    id?: string | null,
+    name?: string | null,
+    position?: number | null,
+    complete?: boolean | null,
+    color?: string | null,
+    workflow_status_category?: null | null
+  } | null,
+  project?: {
+    id?: string | null,
+    reference_prefix?: string | null,
+    name?: string | null,
+    product_line?: boolean | null,
+    created_at?: string | null,
+    url?: string | null,
+    workspace_type?: string | null
+  } | null,
+  description?: {
+    id?: string | null,
+    body?: string | null,
+    notable_id?: string | null,
+    notable_type?: string | null,
+    editor_version?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    attachments?: any[] | null
+  } | null,
+  attachments?: any[] | null,
+  integration_fields?: any[] | null,
+  url?: string | null,
+  resource?: string | null,
+  release?: {
+    id?: string | null,
+    product_id?: string | null,
+    reference_num?: string | null,
+    name?: string | null,
+    start_date?: string | null,
+    release_date?: string | null,
+    parking_lot?: boolean | null,
+    created_at?: string | null,
+    url?: string | null,
+    resource?: string | null,
+    integration_fields?: string[] | null,
+    owner?: {
+      id?: string | null,
+      name?: string | null,
+      email?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null,
+    project?: {
+      id?: string | null,
+      reference_prefix?: string | null,
+      name?: string | null,
+      product_line?: string | null,
+      created_at?: string | null,
+      url?: string | null,
+      workspace_type?: string | null
+    } | null
+  } | null,
+  assigned_to_user?: {
+    default_assignee?: boolean | null,
+    id?: string | null,
+    name?: string | null,
+    email?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  features?: any[] | null,
+  goals?: any[] | null,
+  key_results?: any[] | null,
+  comments_count?: number | null,
+  score_facts?: any[] | null,
+  tags?: any[] | null,
+  full_tags?: any[] | null,
+  custom_fields?: any[] | null,
+  workflow_status_times?: {
+    status_id?: string | null,
+    status_name?: string | null,
+    started_at?: string | null,
+    ended_at?: null | null
+  }[] | null,
+  epic_links?: any[] | null,
+  master_feature_only_original_estimate?: number | null,
+  master_feature_only_remaining_estimate?: number | null,
+  master_feature_only_work_done?: null | null,
+  epic_only_original_estimate?: number | null,
+  epic_only_remaining_estimate?: number | null,
+  epic_only_work_done?: null | null,
+  watchers?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## epics.list
+
+`releases.epics.list`
+
+List epics in a release.
+
+**Risk:** `read`
+
+```ts
+await corsair.aha.api.releases.epics.list({ release_id: 'APP-R-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `release_id` | `string` | Yes | ReleaseId identifier |
+| `page` | `string` | No | — |
+| `per_page` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `epics` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="epics full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  reference_num?: string | null,
+  created_at?: string | null,
+  url?: string | null,
+  resource?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total_records?: number | null,
+  total_pages?: number | null,
+  current_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## features.create
+
+`releases.features.create`
+
+Create a feature (POST /api/v1/releases/&#123;release_id&#125;/features).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aha.api.releases.features.create({ release_id: 'APP-R-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `release_id` | `string` | Yes | ReleaseId identifier |
+| `disable_mailers` | `boolean` | No | Request suppression of notification emails for record types that support it. |
+| `feature` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="feature full type">
+
+```text
+{
+  name?: string,
+  workflow_kind?: string,
+  workflow_status?: {
+    name?: string
+  },
+  description?: string,
+  assigned_to_user?: {
+    email?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feature` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="feature full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  reference_num?: string | null,
+  initiative_reference_num?: null | null,
+  release_reference_num?: string | null,
+  epic_reference_num?: null | null,
+  position?: number | null,
+  score?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  start_date?: null | null,
+  due_date?: null | null,
+  product_id?: string | null,
+  progress?: number | null,
+  progress_source?: string | null,
+  status_changed_on?: string | null,
+  created_by_user?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  workflow_kind?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  workflow_status?: {
+    id?: string | null,
+    name?: string | null,
+    position?: number | null,
+    complete?: boolean | null,
+    color?: string | null,
+    workflow_status_category?: null | null
+  } | null,
+  project?: {
+    id?: string | null,
+    reference_prefix?: string | null,
+    name?: string | null,
+    product_line?: boolean | null,
+    created_at?: string | null,
+    url?: string | null,
+    workspace_type?: string | null
+  } | null,
+  description?: {
+    id?: string | null,
+    body?: string | null,
+    notable_id?: string | null,
+    notable_type?: string | null,
+    editor_version?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    attachments?: any[] | null
+  } | null,
+  attachments?: any[] | null,
+  integration_fields?: any[] | null,
+  url?: string | null,
+  resource?: string | null,
+  release?: {
+    id?: string | null,
+    product_id?: string | null,
+    reference_num?: string | null,
+    name?: string | null,
+    start_date?: string | null,
+    release_date?: string | null,
+    parking_lot?: boolean | null,
+    created_at?: string | null,
+    url?: string | null,
+    resource?: string | null,
+    integration_fields?: string[] | null,
+    owner?: {
+      id?: string | null,
+      name?: string | null,
+      email?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null,
+    project?: {
+      id?: string | null,
+      reference_prefix?: string | null,
+      name?: string | null,
+      product_line?: string | null,
+      created_at?: string | null,
+      url?: string | null,
+      workspace_type?: string | null
+    } | null
+  } | null,
+  assigned_to_user?: {
+    default_assignee?: boolean | null,
+    id?: string | null,
+    name?: string | null,
+    email?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  requirements?: any[] | null,
+  goals?: any[] | null,
+  key_results?: any[] | null,
+  comments_count?: number | null,
+  score_facts?: any[] | null,
+  tags?: any[] | null,
+  full_tags?: any[] | null,
+  custom_fields?: any[] | null,
+  feature_links?: any[] | null,
+  workflow_status_times?: {
+    status_id?: string | null,
+    status_name?: string | null,
+    started_at?: string | null,
+    ended_at?: null | null
+  }[] | null,
+  feature_only_original_estimate?: null | null,
+  feature_only_remaining_estimate?: null | null,
+  feature_only_work_done?: null | null,
+  watchers?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## features.list
+
+`releases.features.list`
+
+List features in a release.
+
+**Risk:** `read`
+
+```ts
+await corsair.aha.api.releases.features.list({ release_id: 'APP-R-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `release_id` | `string` | Yes | ReleaseId identifier |
+| `page` | `string` | No | — |
+| `per_page` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `features` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="features full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  reference_num?: string | null,
+  created_at?: string | null,
+  product_id?: string | null,
+  url?: string | null,
+  resource?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total_records?: number | null,
+  total_pages?: number | null,
+  current_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fieldsValue.list
+
+`releases.fieldsValue.list`
+
+List releases with an associated integration field value.
+
+**Risk:** `read`
+
+```ts
+await corsair.aha.api.releases.fieldsValue.list({ field_name: '328caaff-08d6-4461-bd52-bb2fbd556420', field_value: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field_name` | `string` | Yes | FieldName identifier |
+| `field_value` | `string` | Yes | FieldValue identifier |
+| `page` | `string` | No | — |
+| `per_page` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `any[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  total_records?: number | null,
+  total_pages?: number | null,
+  current_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`releases.get`
+
+Get release (GET /api/v3/releases/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.aha.api.releases.get({ id: 'APP-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID or reference number of the release |
+| `fields` | `string` | No | Comma-separated list of fields to include. Use 'default' to include all default fields plus extras. Use dot-notation or brackets for nested fields (e.g., requirements[id,name]). Custom fields: custom_fields.key_name. Collections can only be selected on the top-level resource. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record` | `object \| null` | No | Default fields: id, html_url, url, name, reference_num |
+
+<AccordionGroup>
+<Accordion title="record full type">
+
+```text
+{
+  id?: number | null,
+  html_url?: string | null,
+  url?: string | null,
+  name?: string | null,
+  reference_num?: string | null,
+  type?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  release_date?: string | null,
+  released_on?: string | null,
+  development_started_on?: string | null,
+  external_release_date?: string | null,
+  external_date_resolution?: string | null,
+  parking_lot?: boolean | null,
+  position?: number | null,
+  progress_source?: string | null,
+  duration_source?: string | null,
+  progress?: number | null,
+  status?: {
+    id?: number | null,
+    name?: string | null,
+    color?: string | null,
+    category?: {
+    } | null
+  } | null,
+  owner?: {
+    id?: number | null,
+    url?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    name?: string | null,
+    email?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  description?: {
+    id?: number | null,
+    body?: string | null,
+    editor_version?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  project?: {
+    id?: number | null,
+    html_url?: string | null,
+    url?: string | null,
+    name?: string | null,
+    reference_prefix?: string | null,
+    type?: string | null,
+    line?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    custom_fields?: {
+    } | null,
+    description?: {
+    } | null,
+    parent?: {
+    } | null
+  } | null,
+  parent?: {
+    id?: number | null,
+    html_url?: string | null,
+    url?: string | null,
+    name?: string | null,
+    reference_num?: string | null,
+    type?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    start_date?: string | null,
+    end_date?: string | null,
+    release_date?: string | null,
+    released_on?: string | null,
+    development_started_on?: string | null,
+    external_release_date?: string | null,
+    external_date_resolution?: string | null,
+    parking_lot?: boolean | null,
+    position?: number | null,
+    progress_source?: string | null,
+    duration_source?: string | null,
+    progress?: number | null,
+    status?: {
+    } | null,
+    owner?: {
+    } | null,
+    description?: {
+    } | null,
+    project?: {
+    } | null,
+    parent?: {
+    } | null,
+    custom_fields?: {
+    } | null
+  } | null,
+  features?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  release_phases?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  children?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  comments?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  custom_fields?: Record<string, string | string | string | string | string | boolean | {
+  } | {
+  }[] | {
+    id?: string | null,
+    name?: string | null,
+    parents?: {
+    }[] | null
+  } | {
+  }[] | {
+  }[] | {
+  } | {
+  }[] | {
+    id?: string | null,
+    name?: string | null,
+    format?: string | null,
+    computed?: boolean | null,
+    value?: string | boolean | null | null,
+    error?: string | null | null
+  }[] | {
+  }[] | {
+    score?: number | null | null,
+    score_facts?: {
+    }[] | null
+  } | null> | null,
+  watchers?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  workflow_status_times?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`releases.list`
+
+List releases (GET /api/v3/releases).
+
+**Risk:** `read`
+
+```ts
+await corsair.aha.api.releases.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | No | ID or reference prefix of the workspace. Limits the list to releases in that workspace. |
+| `per_page` | `number` | No | Number of records per page (default 25, max 200) |
+| `after` | `string` | No | Opaque cursor from a previous response to fetch the next page |
+| `fields` | `string` | No | Comma-separated list of fields to include. Use 'default' to include all default fields plus extras. Use dot-notation or brackets for nested fields (e.g., requirements[id,name]). Custom fields: custom_fields.key_name. Collections can only be selected on the top-level resource. |
+| `sort.asc` | `id \| name \| reference_num \| type \| created_at \| updated_at \| start_date \| end_date \| release_date \| released_on \| development_started_on \| external_release_date \| external_date_resolution \| parking_lot \| position \| progress` | No | Sort ascending by field. See [Pagination](#section/Pagination) for the sorted record limit. |
+| `sort.desc` | `id \| name \| reference_num \| type \| created_at \| updated_at \| start_date \| end_date \| release_date \| released_on \| development_started_on \| external_release_date \| external_date_resolution \| parking_lot \| position \| progress` | No | Sort descending by field. See [Pagination](#section/Pagination) for the sorted record limit. |
+| `filter.eq` | `object` | No | Equals. See [Filtering](#section/Filtering) for syntax and sub-attributes. |
+| `filter.not_eq` | `object` | No | Not equals. See [Filtering](#section/Filtering) for syntax and sub-attributes. |
+| `filter.contains` | `object` | No | Contains substring (case-insensitive). See [Filtering](#section/Filtering) for syntax and sub-attributes. |
+| `filter.starts_with` | `object` | No | Starts with (case-insensitive). See [Filtering](#section/Filtering) for syntax and sub-attributes. |
+| `filter.in` | `object` | No | In comma-separated list. See [Filtering](#section/Filtering) for syntax and sub-attributes. |
+| `filter.not_in` | `object` | No | Not in comma-separated list. See [Filtering](#section/Filtering) for syntax and sub-attributes. |
+| `filter.empty` | `object` | No | Is null/empty (pass 'true'). See [Filtering](#section/Filtering) for syntax and sub-attributes. |
+| `filter.not_empty` | `object` | No | Is not null/empty (pass 'true'). See [Filtering](#section/Filtering) for syntax and sub-attributes. |
+| `filter.gt` | `object` | No | Greater than. See [Filtering](#section/Filtering) for syntax and sub-attributes. |
+| `filter.gte` | `object` | No | Greater than or equal. See [Filtering](#section/Filtering) for syntax and sub-attributes. |
+| `filter.lt` | `object` | No | Less than. See [Filtering](#section/Filtering) for syntax and sub-attributes. |
+| `filter.lte` | `object` | No | Less than or equal. See [Filtering](#section/Filtering) for syntax and sub-attributes. |
+| `filter.between` | `object` | No | Between two comma-separated values (inclusive). See [Filtering](#section/Filtering) for syntax and sub-attributes. |
+
+<AccordionGroup>
+<Accordion title="filter.eq full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  reference_num?: string,
+  type?: string,
+  created_at?: string,
+  updated_at?: string,
+  start_date?: string,
+  end_date?: string,
+  release_date?: string,
+  released_on?: string,
+  development_started_on?: string,
+  external_release_date?: string,
+  external_date_resolution?: string,
+  parking_lot?: string,
+  position?: string,
+  progress_source?: string,
+  progress?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter.not_eq full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  reference_num?: string,
+  type?: string,
+  external_date_resolution?: string,
+  position?: string,
+  progress_source?: string,
+  progress?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter.contains full type">
+
+```text
+{
+  name?: string,
+  reference_num?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter.starts_with full type">
+
+```text
+{
+  name?: string,
+  reference_num?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter.in full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  reference_num?: string,
+  type?: string,
+  external_date_resolution?: string,
+  position?: string,
+  progress_source?: string,
+  progress?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter.not_in full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  reference_num?: string,
+  type?: string,
+  external_date_resolution?: string,
+  position?: string,
+  progress_source?: string,
+  progress?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter.empty full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  reference_num?: string,
+  type?: string,
+  created_at?: string,
+  updated_at?: string,
+  start_date?: string,
+  end_date?: string,
+  release_date?: string,
+  released_on?: string,
+  development_started_on?: string,
+  external_release_date?: string,
+  external_date_resolution?: string,
+  position?: string,
+  progress_source?: string,
+  progress?: string,
+  status?: string,
+  owner?: string,
+  description?: string,
+  project?: string,
+  parent?: string,
+  features?: string,
+  release_phases?: string,
+  children?: string,
+  comments?: string,
+  watchers?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter.not_empty full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  reference_num?: string,
+  type?: string,
+  created_at?: string,
+  updated_at?: string,
+  start_date?: string,
+  end_date?: string,
+  release_date?: string,
+  released_on?: string,
+  development_started_on?: string,
+  external_release_date?: string,
+  external_date_resolution?: string,
+  position?: string,
+  progress_source?: string,
+  progress?: string,
+  status?: string,
+  owner?: string,
+  description?: string,
+  project?: string,
+  parent?: string,
+  features?: string,
+  release_phases?: string,
+  children?: string,
+  comments?: string,
+  watchers?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter.gt full type">
+
+```text
+{
+  id?: string,
+  created_at?: string,
+  updated_at?: string,
+  start_date?: string,
+  end_date?: string,
+  release_date?: string,
+  released_on?: string,
+  development_started_on?: string,
+  external_release_date?: string,
+  position?: string,
+  progress?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter.gte full type">
+
+```text
+{
+  id?: string,
+  created_at?: string,
+  updated_at?: string,
+  start_date?: string,
+  end_date?: string,
+  release_date?: string,
+  released_on?: string,
+  development_started_on?: string,
+  external_release_date?: string,
+  position?: string,
+  progress?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter.lt full type">
+
+```text
+{
+  id?: string,
+  created_at?: string,
+  updated_at?: string,
+  start_date?: string,
+  end_date?: string,
+  release_date?: string,
+  released_on?: string,
+  development_started_on?: string,
+  external_release_date?: string,
+  position?: string,
+  progress?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter.lte full type">
+
+```text
+{
+  id?: string,
+  created_at?: string,
+  updated_at?: string,
+  start_date?: string,
+  end_date?: string,
+  release_date?: string,
+  released_on?: string,
+  development_started_on?: string,
+  external_release_date?: string,
+  position?: string,
+  progress?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter.between full type">
+
+```text
+{
+  id?: string,
+  created_at?: string,
+  updated_at?: string,
+  start_date?: string,
+  end_date?: string,
+  release_date?: string,
+  released_on?: string,
+  development_started_on?: string,
+  external_release_date?: string,
+  position?: string,
+  progress?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: number | null,
+  html_url?: string | null,
+  url?: string | null,
+  name?: string | null,
+  reference_num?: string | null,
+  type?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  release_date?: string | null,
+  released_on?: string | null,
+  development_started_on?: string | null,
+  external_release_date?: string | null,
+  external_date_resolution?: string | null,
+  parking_lot?: boolean | null,
+  position?: number | null,
+  progress_source?: string | null,
+  duration_source?: string | null,
+  progress?: number | null,
+  status?: {
+    id?: number | null,
+    name?: string | null,
+    color?: string | null,
+    category?: {
+    } | null
+  } | null,
+  owner?: {
+    id?: number | null,
+    url?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    name?: string | null,
+    email?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  description?: {
+    id?: number | null,
+    body?: string | null,
+    editor_version?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  project?: {
+    id?: number | null,
+    html_url?: string | null,
+    url?: string | null,
+    name?: string | null,
+    reference_prefix?: string | null,
+    type?: string | null,
+    line?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    custom_fields?: {
+    } | null,
+    description?: {
+    } | null,
+    parent?: {
+    } | null
+  } | null,
+  parent?: {
+    id?: number | null,
+    html_url?: string | null,
+    url?: string | null,
+    name?: string | null,
+    reference_num?: string | null,
+    type?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    start_date?: string | null,
+    end_date?: string | null,
+    release_date?: string | null,
+    released_on?: string | null,
+    development_started_on?: string | null,
+    external_release_date?: string | null,
+    external_date_resolution?: string | null,
+    parking_lot?: boolean | null,
+    position?: number | null,
+    progress_source?: string | null,
+    duration_source?: string | null,
+    progress?: number | null,
+    status?: {
+    } | null,
+    owner?: {
+    } | null,
+    description?: {
+    } | null,
+    project?: {
+    } | null,
+    parent?: {
+    } | null,
+    custom_fields?: {
+    } | null
+  } | null,
+  features?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  release_phases?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  children?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  comments?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  custom_fields?: Record<string, string | string | string | string | string | boolean | {
+  } | {
+  }[] | {
+    id?: string | null,
+    name?: string | null,
+    parents?: {
+    }[] | null
+  } | {
+  }[] | {
+  }[] | {
+  } | {
+  }[] | {
+    id?: string | null,
+    name?: string | null,
+    format?: string | null,
+    computed?: boolean | null,
+    value?: string | boolean | null | null,
+    error?: string | null | null
+  }[] | {
+  }[] | {
+    score?: number | null | null,
+    score_facts?: {
+    }[] | null
+  } | null> | null,
+  watchers?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  workflow_status_times?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_more?: boolean | null,
+  next_cursor?: string | null | null,
+  next_url?: string | null | null,
+  truncated?: boolean | null,
+  truncated_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## releasePhases.list
+
+`releases.releasePhases.list`
+
+List release phases for a release.
+
+**Risk:** `read`
+
+```ts
+await corsair.aha.api.releases.releasePhases.list({ id: 'APP-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Id identifier |
+| `page` | `string` | No | — |
+| `per_page` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `release_phases` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="release_phases full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  start_on?: string | null,
+  end_on?: string | null,
+  type?: string | null,
+  release_id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  progress?: null | null,
+  progress_source?: string | null,
+  duration_source?: string | null,
+  description?: {
+    id?: string | null,
+    body?: string | null,
+    notable_id?: string | null,
+    notable_type?: string | null,
+    editor_version?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    attachments?: string | null
+  } | null,
+  integration_fields?: any[] | null,
+  custom_fields?: any[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total_records?: number | null,
+  total_pages?: number | null,
+  current_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## releases.list
+
+`releases.releases.list`
+
+List releases under a roll-up release.
+
+**Risk:** `read`
+
+```ts
+await corsair.aha.api.releases.releases.list({ release_id: 'APP-R-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `release_id` | `string` | Yes | ReleaseId identifier |
+| `page` | `string` | No | — |
+| `per_page` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `releases` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="releases full type">
+
+```text
+{
+  id?: string | null,
+  product_id?: string | null,
+  reference_num?: string | null,
+  name?: string | null,
+  parking_lot?: boolean | null,
+  created_at?: string | null,
+  url?: string | null,
+  resource?: string | null,
+  integration_fields?: any[] | null,
+  owner?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  project?: {
+    id?: string | null,
+    reference_prefix?: string | null,
+    name?: string | null,
+    product_line?: string | null,
+    created_at?: string | null,
+    url?: string | null,
+    workspace_type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total_records?: number | null,
+  total_pages?: number | null,
+  current_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tasks.list
+
+`releases.tasks.list`
+
+List to-dos associated with a release.
+
+**Risk:** `read`
+
+```ts
+await corsair.aha.api.releases.tasks.list({ release_id: 'APP-R-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `release_id` | `string` | Yes | ReleaseId identifier |
+| `page` | `string` | No | — |
+| `per_page` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasks` | `any[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  total_records?: number | null,
+  total_pages?: number | null,
+  current_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`releases.update`
+
+Update release (PATCH /api/v3/releases/&#123;id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.aha.api.releases.update({
+	id: 'APP-1',
+	record: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID or reference number of the release |
+| `fields` | `string` | No | Comma-separated list of fields to include. Use 'default' to include all default fields plus extras. Use dot-notation or brackets for nested fields (e.g., requirements[id,name]). Custom fields: custom_fields.key_name. Collections can only be selected on the top-level resource. |
+| `record` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="record full type">
+
+```text
+{
+  name?: string,
+  start_date?: string,
+  end_date?: string,
+  release_date?: string,
+  released_on?: string,
+  development_started_on?: string,
+  external_release_date?: string,
+  external_date_resolution?: sync | exact | week | month | quarter | half | year,
+  parking_lot?: boolean,
+  position?: number,
+  progress_source?: manual | from_features | from_features_with_dependents | from_release_phases | from_release_phases_with_dependents | from_todos | from_todos_with_dependents | from_remaining_estimate | from_remaining_estimate_with_dependents | from_features_completed | from_features_completed_with_dependents | from_epics | from_epics_with_dependents | from_sub_releases,
+  duration_source?: manual | from_release_phases_features | from_sub_releases,
+  progress?: number,
+  status_id?: string,
+  owner_id?: string,
+  description?: string,
+  parent_id?: string,
+  custom_fields?: Record<string, string | string | string | string | string | boolean | {
+    id?: string,
+    name?: string
+  } | {
+    id: string
+  } | {
+    id?: string,
+    name?: string,
+    _destroy?: boolean
+  }[] | {
+    id?: string,
+    _destroy?: boolean
+  }[] | {
+    id: string
+  } | {
+    id?: string,
+    _destroy?: boolean
+  }[] | {
+    id: string,
+    value: string | number | boolean | null
+  }[] | {
+    score?: number | null,
+    score_facts?: {
+      scoring_system_metric_id?: string,
+      value?: number,
+      _destroy?: boolean
+    }[]
+  } | null>,
+  watchers?: {
+    id?: string,
+    _destroy?: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record` | `object \| null` | No | Default fields: id, html_url, url, name, reference_num |
+
+<AccordionGroup>
+<Accordion title="record full type">
+
+```text
+{
+  id?: number | null,
+  html_url?: string | null,
+  url?: string | null,
+  name?: string | null,
+  reference_num?: string | null,
+  type?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  release_date?: string | null,
+  released_on?: string | null,
+  development_started_on?: string | null,
+  external_release_date?: string | null,
+  external_date_resolution?: string | null,
+  parking_lot?: boolean | null,
+  position?: number | null,
+  progress_source?: string | null,
+  duration_source?: string | null,
+  progress?: number | null,
+  status?: {
+    id?: number | null,
+    name?: string | null,
+    color?: string | null,
+    category?: {
+    } | null
+  } | null,
+  owner?: {
+    id?: number | null,
+    url?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    name?: string | null,
+    email?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  description?: {
+    id?: number | null,
+    body?: string | null,
+    editor_version?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  project?: {
+    id?: number | null,
+    html_url?: string | null,
+    url?: string | null,
+    name?: string | null,
+    reference_prefix?: string | null,
+    type?: string | null,
+    line?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    custom_fields?: {
+    } | null,
+    description?: {
+    } | null,
+    parent?: {
+    } | null
+  } | null,
+  parent?: {
+    id?: number | null,
+    html_url?: string | null,
+    url?: string | null,
+    name?: string | null,
+    reference_num?: string | null,
+    type?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    start_date?: string | null,
+    end_date?: string | null,
+    release_date?: string | null,
+    released_on?: string | null,
+    development_started_on?: string | null,
+    external_release_date?: string | null,
+    external_date_resolution?: string | null,
+    parking_lot?: boolean | null,
+    position?: number | null,
+    progress_source?: string | null,
+    duration_source?: string | null,
+    progress?: number | null,
+    status?: {
+    } | null,
+    owner?: {
+    } | null,
+    description?: {
+    } | null,
+    project?: {
+    } | null,
+    parent?: {
+    } | null,
+    custom_fields?: {
+    } | null
+  } | null,
+  features?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  release_phases?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  children?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  comments?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  custom_fields?: Record<string, string | string | string | string | string | boolean | {
+  } | {
+  }[] | {
+    id?: string | null,
+    name?: string | null,
+    parents?: {
+    }[] | null
+  } | {
+  }[] | {
+  }[] | {
+  } | {
+  }[] | {
+    id?: string | null,
+    name?: string | null,
+    format?: string | null,
+    computed?: boolean | null,
+    value?: string | boolean | null | null,
+    error?: string | null | null
+  }[] | {
+  }[] | {
+    score?: number | null | null,
+    score_facts?: {
+    }[] | null
+  } | null> | null,
+  watchers?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  workflow_status_times?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateWithPut
+
+`releases.updateWithPut`
+
+Update release (PUT /api/v3/releases/&#123;id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.aha.api.releases.updateWithPut({
+	id: 'APP-1',
+	record: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID or reference number of the release |
+| `fields` | `string` | No | Comma-separated list of fields to include. Use 'default' to include all default fields plus extras. Use dot-notation or brackets for nested fields (e.g., requirements[id,name]). Custom fields: custom_fields.key_name. Collections can only be selected on the top-level resource. |
+| `record` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="record full type">
+
+```text
+{
+  name?: string,
+  start_date?: string,
+  end_date?: string,
+  release_date?: string,
+  released_on?: string,
+  development_started_on?: string,
+  external_release_date?: string,
+  external_date_resolution?: sync | exact | week | month | quarter | half | year,
+  parking_lot?: boolean,
+  position?: number,
+  progress_source?: manual | from_features | from_features_with_dependents | from_release_phases | from_release_phases_with_dependents | from_todos | from_todos_with_dependents | from_remaining_estimate | from_remaining_estimate_with_dependents | from_features_completed | from_features_completed_with_dependents | from_epics | from_epics_with_dependents | from_sub_releases,
+  duration_source?: manual | from_release_phases_features | from_sub_releases,
+  progress?: number,
+  status_id?: string,
+  owner_id?: string,
+  description?: string,
+  parent_id?: string,
+  custom_fields?: Record<string, string | string | string | string | string | boolean | {
+    id?: string,
+    name?: string
+  } | {
+    id: string
+  } | {
+    id?: string,
+    name?: string,
+    _destroy?: boolean
+  }[] | {
+    id?: string,
+    _destroy?: boolean
+  }[] | {
+    id: string
+  } | {
+    id?: string,
+    _destroy?: boolean
+  }[] | {
+    id: string,
+    value: string | number | boolean | null
+  }[] | {
+    score?: number | null,
+    score_facts?: {
+      scoring_system_metric_id?: string,
+      value?: number,
+      _destroy?: boolean
+    }[]
+  } | null>,
+  watchers?: {
+    id?: string,
+    _destroy?: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record` | `object \| null` | No | Default fields: id, html_url, url, name, reference_num |
+
+<AccordionGroup>
+<Accordion title="record full type">
+
+```text
+{
+  id?: number | null,
+  html_url?: string | null,
+  url?: string | null,
+  name?: string | null,
+  reference_num?: string | null,
+  type?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  release_date?: string | null,
+  released_on?: string | null,
+  development_started_on?: string | null,
+  external_release_date?: string | null,
+  external_date_resolution?: string | null,
+  parking_lot?: boolean | null,
+  position?: number | null,
+  progress_source?: string | null,
+  duration_source?: string | null,
+  progress?: number | null,
+  status?: {
+    id?: number | null,
+    name?: string | null,
+    color?: string | null,
+    category?: {
+    } | null
+  } | null,
+  owner?: {
+    id?: number | null,
+    url?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    name?: string | null,
+    email?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  description?: {
+    id?: number | null,
+    body?: string | null,
+    editor_version?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  project?: {
+    id?: number | null,
+    html_url?: string | null,
+    url?: string | null,
+    name?: string | null,
+    reference_prefix?: string | null,
+    type?: string | null,
+    line?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    custom_fields?: {
+    } | null,
+    description?: {
+    } | null,
+    parent?: {
+    } | null
+  } | null,
+  parent?: {
+    id?: number | null,
+    html_url?: string | null,
+    url?: string | null,
+    name?: string | null,
+    reference_num?: string | null,
+    type?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    start_date?: string | null,
+    end_date?: string | null,
+    release_date?: string | null,
+    released_on?: string | null,
+    development_started_on?: string | null,
+    external_release_date?: string | null,
+    external_date_resolution?: string | null,
+    parking_lot?: boolean | null,
+    position?: number | null,
+    progress_source?: string | null,
+    duration_source?: string | null,
+    progress?: number | null,
+    status?: {
+    } | null,
+    owner?: {
+    } | null,
+    description?: {
+    } | null,
+    project?: {
+    } | null,
+    parent?: {
+    } | null,
+    custom_fields?: {
+    } | null
+  } | null,
+  features?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  release_phases?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  children?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  comments?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  custom_fields?: Record<string, string | string | string | string | string | boolean | {
+  } | {
+  }[] | {
+    id?: string | null,
+    name?: string | null,
+    parents?: {
+    }[] | null
+  } | {
+  }[] | {
+  }[] | {
+  } | {
+  }[] | {
+    id?: string | null,
+    name?: string | null,
+    format?: string | null,
+    computed?: boolean | null,
+    value?: string | boolean | null | null,
+    error?: string | null | null
+  }[] | {
+  }[] | {
+    score?: number | null | null,
+    score_facts?: {
+    }[] | null
+  } | null> | null,
+  watchers?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null,
+  workflow_status_times?: {
+    records?: {
+    }[] | null,
+    url?: string | null,
+    has_more?: boolean | null,
+    next_url?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## workflowStatusTimes.create
+
+`releases.workflowStatusTimes.create`
+
+Create a workflow status time for a release.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aha.api.releases.workflowStatusTimes.create({ release_id: 'APP-R-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `release_id` | `string` | Yes | ReleaseId identifier |
+| `disable_mailers` | `boolean` | No | Request suppression of notification emails for record types that support it. |
+| `workflow_status_time` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="workflow_status_time full type">
+
+```text
+{
+  started_at?: string,
+  ended_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_status_time` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workflow_status_time full type">
+
+```text
+{
+  id?: string | null,
+  workflow_status_id?: string | null,
+  status_name?: string | null,
+  started_at?: string | null,
+  ended_at?: string | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## workflowStatusTimes.list
+
+`releases.workflowStatusTimes.list`
+
+List workflow status times for a release.
+
+**Risk:** `read`
+
+```ts
+await corsair.aha.api.releases.workflowStatusTimes.list({ release_id: 'APP-R-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `release_id` | `string` | Yes | ReleaseId identifier |
+| `page` | `string` | No | — |
+| `per_page` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_status_time` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workflow_status_time full type">
+
+```text
+{
+  id?: string | null,
+  workflow_status_id?: string | null,
+  status_name?: string | null,
+  started_at?: string | null,
+  ended_at?: string | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

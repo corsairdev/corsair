@@ -1,0 +1,193 @@
+---
+title: "Neo4j API: Customer Managed Keys"
+sidebarTitle: "Customer Managed Keys"
+description: "Neo4j API reference for Customer Managed Keys: 4 `neo4j.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Neo4j API reference](/plugins/neo4j/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customerManagedKeys.create`
+
+This endpoint creates a new Customer Managed Key in Aura. Creating a new key is an asynchronous operation. Before you can use the key you will need to setup permissions for it. Log in to the Console, navigate to 'Customer Managed Keys' and click on the Edit icon next to the Key in order to see the instructions. You can poll the current status of this operation by periodically getting the key details using the GET `/customer-managed-keys/{customerManagedKeyId}` endpoint. Once the key has a status of `ready` you can use it for creating new instances by setting the `customer_managed_key_id` field.
+
+**Risk:** `write`
+
+```ts
+await corsair.neo4j.api.customerManagedKeys.create({
+	key_id: 'projects/acme-prod/locations/europe-west1/keyRings/aura/cryptoKeys/aura-cmk',
+	region: 'europe-west1',
+	name: 'aura-cmk',
+	instance_type: 'enterprise-db',
+	tenant_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac',
+	cloud_provider: 'gcp',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | Yes | The region where the instance is hosted. Please refer to your Aura project instance configurations, returned by the GET /tenants/&#123;tenantId&#125; endpoint, for a list of valid regions for your project. |
+| `name` | `string` | Yes | The name of the key (any UTF-8 characters with no trailing or leading whitespace). |
+| `instance_type` | `enterprise-db \| enterprise-ds \| business-critical \| professional-db \| professional-ds \| free-db` | Yes | The type of the instance. Please refer to your Aura project instance configurations, returned by the GET /tenants/&#123;tenantId&#125; endpoint, for a list of valid types for your project. The `enterprise-db` type is used to represent Virtual Dedicated Cloud. |
+| `tenant_id` | `string` | Yes | Project ID |
+| `cloud_provider` | `gcp \| aws \| azure` | Yes | The cloud provider hosting the instance. Please refer to your Aura project instance configurations, returned by the GET /tenants/&#123;tenantId&#125; endpoint, for a list of valid cloud_providers for your project. |
+| `key_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  cloud_provider?: string | null,
+  region?: string | null,
+  instance_type?: string | null,
+  key_id?: string | null,
+  created?: string | null,
+  status?: string | null,
+  tenant_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`customerManagedKeys.delete`
+
+Deletes a Customer Managed Key from Aura. Note that you can only delete a Key if it is not being used by any instances, otherwise you will get a 400 response with the reason field set to `encryption-key-is-active`. Needs approval: Removes the customer managed key from Aura.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.neo4j.api.customerManagedKeys.delete({ customerManagedKeyId: '6c1f8a3e-2b4d-4e9a-8c7f-1d2e3b4a5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerManagedKeyId` | `string` | Yes | Customer Managed Key ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Neo4j accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`customerManagedKeys.get`
+
+Returns customer managed key details. This endpoint returns details about a specific Customer Managed Key.
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.customerManagedKeys.get({ customerManagedKeyId: '6c1f8a3e-2b4d-4e9a-8c7f-1d2e3b4a5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerManagedKeyId` | `string` | Yes | Customer Managed Key ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  cloud_provider?: string | null,
+  region?: string | null,
+  instance_type?: string | null,
+  key_id?: string | null,
+  created?: string | null,
+  status?: string | null,
+  tenant_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customerManagedKeys.list`
+
+This endpoint returns a list containing a summary of each of your customer managed keys. To find out more about a specific key, retrieve the details using the GET /customer-managed-keys/&#123;customerManagedKeyId&#125; endpoint. You can filter keys in a particular project using GET /customer-managed-keys?tenantId=&#123;tenantId&#125;. If the project query parameter is not specified, this endpoint lists all keys a user has access to across all projects.
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.customerManagedKeys.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tenantId` | `string` | No | An optional project ID to filter customer managed keys in a project |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  tenant_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

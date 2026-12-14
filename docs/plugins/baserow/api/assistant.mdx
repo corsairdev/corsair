@@ -1,0 +1,332 @@
+---
+title: "Baserow API: Assistant"
+sidebarTitle: "Assistant"
+description: "Baserow API reference for Assistant: 6 `baserow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Baserow API reference](/plugins/baserow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelMessage
+
+`assistant.cancelMessage`
+
+Cancel an ongoing assistant message generation in the specified chat.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.assistant.cancelMessage({ chat_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## getOnboardingPromptSuggestions
+
+`assistant.getOnboardingPromptSuggestions`
+
+Suggests databases the user could create during the onboarding, based on the industry and team they provided. The first suggestion is the most relevant one.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.assistant.getOnboardingPromptSuggestions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `industry` | `string` | No | The industry the user works in. |
+| `team` | `string` | No | The team the user is part of. |
+| `language` | `string` | No | ISO 639 language code the suggestions must be written in. Falls back to the language of the user's profile. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `suggestions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="suggestions full type">
+
+```text
+{
+  name?: string | null,
+  prompt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listChatMessages
+
+`assistant.listChatMessages`
+
+List all messages in the specified AI assistant chat, with the run answering its latest message while Kuma works on it.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.assistant.listChatMessages({ chat_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_title` | `string \| null` | No | The chat's current title. |
+| `chat_id` | `number \| null` | No | The id of the chat. |
+| `messages` | `object[] \| null` | No | — |
+| `active_run` | `any \| null \| null` | No | — |
+| `latest_run` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+(
+  {
+    type?: string | null,
+    content?: string | null
+  } | {
+    id?: number | null,
+    type?: string | null,
+    content?: string | null,
+    timestamp?: string | null
+  } | {
+    id?: number | null,
+    type?: string | null,
+    content?: string | null,
+    timestamp?: string | null,
+    sources?: string[] | null,
+    onboarding_target?: any | null | null,
+    can_submit_feedback?: boolean | null,
+    human_sentiment?: string | any | null | null | null,
+    run_status?: string | null | null,
+    error_code?: string | null | null
+  } | {
+    type?: string | null,
+    content?: string | null
+  } | {
+    type?: string | null,
+    content?: string | null
+  } | {
+    type?: string | null,
+    location?: Record<string, any> | null
+  } | {
+    type?: string | null,
+    code?: string | null,
+    content?: string | null
+  } | {
+    type?: string | null,
+    message_id?: string | null
+  } | {
+    type?: string | null,
+    message_id?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listChats
+
+`assistant.listChats`
+
+List all AI assistant chats for the current user in the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.assistant.listChats({ workspace_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The number of results to return per page. |
+| `offset` | `number` | No | The initial index from which to return the results. |
+| `workspace_id` | `number \| string` | Yes | The ID of the workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The total amount of results. |
+| `next` | `string \| null \| null` | No | URL to the next page. |
+| `previous` | `string \| null \| null` | No | URL to the previous page. |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  uuid?: string | null,
+  chat_id?: number | null,
+  user_id?: number | null,
+  workspace_id?: number | null,
+  title?: string | null,
+  status?: string | null,
+  created_on?: string | null,
+  updated_on?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendMessage
+
+`assistant.sendMessage`
+
+Send a message to the specified AI assistant chat and stream back the response. Reconnect through the core chat-run stream endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baserow.api.assistant.sendMessage({
+	chat_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	content: 'example',
+	ui_context: {
+		workspace: { id: 1, name: 'example' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_uuid` | `string` | Yes | — |
+| `content` | `string` | Yes | The content of the message. |
+| `ui_context` | `object` | Yes | The UI context related to what the user was looking at when the message was sent. |
+| `tab_id` | `string` | No | This tab's id; only the tab that sent the message receives Kuma's navigation. |
+
+<AccordionGroup>
+<Accordion title="ui_context full type">
+
+```text
+{
+  workspace: {
+    id: number,
+    name: string
+  },
+  database?: {
+    id: string,
+    name: string
+  },
+  table?: {
+    id: number,
+    name: string
+  },
+  view?: {
+    id: number,
+    name: string,
+    type: string
+  },
+  application?: {
+    id: string,
+    name: string
+  },
+  page?: {
+    id: string,
+    name: string
+  },
+  automation?: {
+    id: string,
+    name: string
+  },
+  workflow?: {
+    id: string,
+    name: string
+  },
+  dashboard?: {
+    id: string,
+    name: string
+  },
+  timezone?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string`
+
+
+---
+
+## submitMessageFeedback
+
+`assistant.submitMessageFeedback`
+
+Provide sentiment and feedback for the given AI assistant chat message.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.assistant.submitMessageFeedback({ message_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+

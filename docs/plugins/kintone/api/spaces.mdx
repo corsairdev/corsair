@@ -1,0 +1,430 @@
+---
+title: "Kintone API: Spaces"
+sidebarTitle: "Spaces"
+description: "Kintone API reference for Spaces: 8 `kintone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Kintone API reference](/plugins/kintone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createFromTemplate
+
+`spaces.createFromTemplate`
+
+Creates a Space from a Space template. Adds the listed members to the new space. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kintone.api.spaces.createFromTemplate({ name: 'example', id: 105 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+| `fixedMember` | `boolean` | No | The "**Block users from joining or leaving the space and following or unfollowing the threads.**" settings of the Space. - `true`: Users will not be able to join/leave the Space or follow/unfollow threads. - `false`: Users will be able to join/leave the Space and follow/unfollow threads. If ignored, this value is `false`. |
+| `isGuest` | `boolean` | No | The Guest Space settings of the Space. - `true`: The Space will be a Guest Space - `false`: The Space will be a normal Space. If ignored, this value is `false`. |
+| `members` | `object[]` | No | A list of members of the Space. At least one Space Administrator must be specified. Inactive and deleted users cannot be specified. |
+| `name` | `string` | Yes | The new name of the Space. |
+| `id` | `number` | Yes | The Space Template ID. For instructions on creating Space Templates, refer to the [Creating a Template from a Space](https://us.kintone.help/k/en/id/04075) article. The Space Template ID is listed on the Space Templates list page, found under https://&#123;domainname&#125;.kintone.com/k/admin/system/spacetemplate/ |
+| `isPrivate` | `boolean` | No | The "**Private**" settings of the Space. - `true`: The Space will be Private. - `false`: The Space will not be Private. If the **isGuest** parameter is set to `true`, this value is also `true`. If ignored, this value is `false`. |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  isAdmin?: boolean,
+  includeSubs?: boolean,
+  entity: {
+    code: string,
+    type: USER | GROUP | ORGANIZATION
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`spaces.delete`
+
+Deletes a Space. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kintone.api.spaces.delete({ id: 105 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+| `id` | `number` | Yes | The Space ID. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`spaces.get`
+
+Gets information of a Space. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `read`
+
+```ts
+await corsair.kintone.api.spaces.get({ id: 105 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The Space ID. The Space ID can be found in the URL of the Space. A Space with the URL of **https://&#123;domainname&#125;.kintone.com/k/#/space/111** has a Space ID of 111. |
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coverKey` | `string \| null` | No | — |
+| `creator` | `object \| null` | No | — |
+| `isGuest` | `boolean \| null` | No | — |
+| `modifier` | `object \| null` | No | — |
+| `memberCount` | `string \| null` | No | — |
+| `attachedApps` | `object[] \| null` | No | — |
+| `isPrivate` | `boolean \| null` | No | — |
+| `body` | `string \| null \| null` | No | — |
+| `showAppList` | `boolean \| null \| null` | No | — |
+| `coverUrl` | `string \| null` | No | — |
+| `coverType` | `string \| null` | No | — |
+| `fixedMember` | `boolean \| null` | No | — |
+| `permissions` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `useMultiThread` | `boolean \| null` | No | — |
+| `showMemberList` | `boolean \| null \| null` | No | — |
+| `showRelatedLinkList` | `boolean \| null \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `showAnnouncement` | `boolean \| null \| null` | No | — |
+| `showThreadList` | `boolean \| null \| null` | No | — |
+| `defaultThread` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  code?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="modifier full type">
+
+```text
+{
+  code?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachedApps full type">
+
+```text
+{
+  threadId?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    code?: string | null,
+    name?: string | null
+  } | null,
+  code?: string | null,
+  modifiedAt?: string | null,
+  appId?: string | null,
+  modifier?: {
+    code?: string | null,
+    name?: string | null
+  } | null,
+  name?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  createApp?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatistics
+
+`spaces.getStatistics`
+
+Get spaces statistics. Lists each space with its member and administrator counts, privacy, guest flag and last changes. Wide Course only (cybozu.dev); other plans answer 403 CB_NO02 "No privilege to proceed."
+
+**Risk:** `read`
+
+```ts
+await corsair.kintone.api.spaces.getStatistics({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `string` | No | — |
+| `limit` | `string` | No | — |
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaces` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="spaces full type">
+
+```text
+{
+  createdAt?: string | null,
+  creator?: {
+    code?: string | null,
+    name?: string | null
+  } | null,
+  isGuest?: boolean | null,
+  modifiedAt?: string | null,
+  memberCount?: number | string | null,
+  modifier?: {
+    code?: string | null,
+    name?: string | null
+  } | null,
+  name?: string | null,
+  id?: number | string | null,
+  isPrivate?: boolean | null,
+  administratorCount?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMembers
+
+`spaces.listMembers`
+
+Gets the list of Space Members of a Space. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `read`
+
+```ts
+await corsair.kintone.api.spaces.listMembers({ id: 105 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The Space ID. |
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `members` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+(
+  {
+    isImplicit?: boolean | null,
+    isAdmin?: boolean | null,
+    entity?: {
+      code?: string | null,
+      type?: string | null
+    } | null
+  } | {
+    isAdmin?: boolean | null,
+    includeSubs?: boolean | null,
+    entity?: {
+      code?: string | null,
+      type?: string | null
+    } | null
+  } | {
+    isAdmin?: boolean | null,
+    entity?: {
+      code?: string | null,
+      type?: string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`spaces.update`
+
+Updates the settings of a Space. isPrivate: false opens the space to every user in the Kintone environment. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kintone.api.spaces.update({ id: 105 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+| `fixedMember` | `boolean` | No | The options set for the **Block users from joining or leaving the space and following or unfollowing the threads** setting. `true`: Users cannot join/leave the Space or follow/unfollow threads. `false`: Users can join/leave the Space and follow/unfollow threads. |
+| `permissions` | `object` | No | An object containing information of the space's permission settings. |
+| `name` | `string` | No | The new name of the Space. |
+| `useMultiThread` | `boolean` | No | The **Enable multiple threads** setting. `true`: The Space is a Multi-threaded Space. `false`: The setting will not be updated, as a Multi-Threaded Space can not be reverted to a Single-threaded Space. |
+| `showMemberList` | `boolean` | No | The display status for the **People** widget. `true`: The **People** widget is displayed. `false`: The **People** widget is not displayed. |
+| `showRelatedLinkList` | `boolean` | No | The display status for the **Related Apps & Spaces** widget. `true`: The **Related Apps & Spaces** widget is displayed. `false`: The **Related Apps & Spaces** widget is not displayed. |
+| `id` | `number` | Yes | The Space ID. |
+| `isPrivate` | `boolean` | No | The **Private** settings of the Space. `true`: The Space is private. `false`: The Space is not private. |
+| `showAnnouncement` | `boolean` | No | The display status for the **Announcement** widget. `true`: The **Announcement** widget is displayed. `false`: The **Announcement** widget is not displayed. |
+| `showThreadList` | `boolean` | No | The display status for the **Threads** widget. `true`: The **Threads** widget is displayed. `false`: The **Threads** widget is not displayed. |
+| `showAppList` | `boolean` | No | The display status for the **Apps** widget. `true`: The **Apps** widget is displayed. `false`: The **Apps** widget is not displayed. |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  createApp?: EVERYONE | ADMIN
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateBody
+
+`spaces.updateBody`
+
+Updates the body of a Space. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `write`
+
+```ts
+await corsair.kintone.api.spaces.updateBody({ id: 105, body: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+| `id` | `number` | Yes | The Space ID. |
+| `body` | `string` | Yes | The contents of the body as an HTML string. HTML tags that cannot be used will be automatically removed. HTML can be used to attach Apps, files and Emoji. The usage of the @ mark to mention a user will not notify that user. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateMembers
+
+`spaces.updateMembers`
+
+Updates the Members of a Space. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kintone.api.spaces.updateMembers({ id: 105 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+| `members` | `object[]` | No | A list of members of the Space. At least one Space Administrator must be specified. Inactive and deleted users cannot be specified. |
+| `id` | `number` | Yes | The Space ID. |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  isAdmin?: boolean,
+  includeSubs?: boolean,
+  entity: {
+    code: string,
+    type: USER | GROUP | ORGANIZATION
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+

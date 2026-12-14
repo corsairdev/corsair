@@ -1,0 +1,511 @@
+---
+title: "FreshBooks API: Credit Notes"
+sidebarTitle: "Credit Notes"
+description: "FreshBooks API reference for Credit Notes: 5 `freshbooks.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [FreshBooks API reference](/plugins/freshbooks/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`creditNotes.create`
+
+Create a credit note (goodwill, prepayment or refund credit). Fields go in `credit_note`.
+
+**Risk:** `write`
+
+```ts
+await corsair.freshbooks.api.creditNotes.create({
+	credit_note: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `include` | `string[]` | No | Extra data to include (see the list operation). |
+| `credit_note` | `object` | Yes | The credit note fields (FreshBooks wraps every body in its resource name). |
+
+<AccordionGroup>
+<Accordion title="credit_note full type">
+
+```text
+{
+  credit_number?: any,
+  currency_code?: any,
+  create_date?: any,
+  notes?: any,
+  credit_type?: any,
+  terms?: any,
+  language?: any,
+  lines?: {
+    name?: any,
+    description?: any,
+    taxName1?: any,
+    taxAmount1?: any,
+    taxName2?: any,
+    taxAmount2?: any,
+    compounded_tax?: any,
+    qty?: any,
+    unit_cost?: {
+      amount?: any,
+      code?: any
+    },
+    credit_note?: any
+  }[],
+  clientid?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credit_note` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="credit_note full type">
+
+```text
+{
+  accounting_systemid?: any | null,
+  amount?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  city?: any | null,
+  clientid?: any | null,
+  code?: any | null,
+  country?: any | null,
+  create_date?: any | null,
+  credit_number?: any | null,
+  credit_type?: any | null,
+  creditid?: any | null,
+  currency_code?: any | null,
+  current_organization?: any | null,
+  description?: any | null,
+  display_status?: any | null,
+  dispute_status?: any | null,
+  ext_archive?: any | null,
+  fname?: any | null,
+  id?: any | null,
+  language?: any | null,
+  last_order_status?: any | null,
+  lname?: any | null,
+  notes?: any | null,
+  organization?: any | null,
+  paid?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  payment_status?: any | null,
+  province?: any | null,
+  sentid?: any | null,
+  status?: any | null,
+  street?: any | null,
+  street2?: any | null,
+  template?: any | null,
+  terms?: any | null,
+  vat_name?: any | null,
+  vat_number?: any | null,
+  vis_state?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`creditNotes.delete`
+
+Delete a credit note (goodwill, prepayment or refund credit) (sets vis_state to 1). FreshBooks keeps it: an update with vis_state 0 restores it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freshbooks.api.creditNotes.delete({ creditId: '30947' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `creditId` | `string \| number` | Yes | The credit id. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  credit_note?: {
+    accounting_systemid?: any | null,
+    amount?: {
+      amount?: any | null,
+      code?: any | null
+    } | null,
+    city?: any | null,
+    clientid?: any | null,
+    code?: any | null,
+    country?: any | null,
+    create_date?: any | null,
+    credit_number?: any | null,
+    credit_type?: any | null,
+    creditid?: any | null,
+    currency_code?: any | null,
+    current_organization?: any | null,
+    description?: any | null,
+    display_status?: any | null,
+    dispute_status?: any | null,
+    ext_archive?: any | null,
+    fname?: any | null,
+    id?: any | null,
+    language?: any | null,
+    last_order_status?: any | null,
+    lname?: any | null,
+    notes?: any | null,
+    organization?: any | null,
+    paid?: {
+      amount?: any | null,
+      code?: any | null
+    } | null,
+    payment_status?: any | null,
+    province?: any | null,
+    sentid?: any | null,
+    status?: any | null,
+    street?: any | null,
+    street2?: any | null,
+    template?: any | null,
+    terms?: any | null,
+    vat_name?: any | null,
+    vat_number?: any | null,
+    vis_state?: any | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`creditNotes.get`
+
+Read one credit note (goodwill, prepayment or refund credit).
+
+**Risk:** `read`
+
+```ts
+await corsair.freshbooks.api.creditNotes.get({ creditId: '30947' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `creditId` | `string \| number` | Yes | The credit id. |
+| `include` | `string[]` | No | Extra data to include (see the list operation). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credit_note` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="credit_note full type">
+
+```text
+{
+  accounting_systemid?: any | null,
+  amount?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  city?: any | null,
+  clientid?: any | null,
+  code?: any | null,
+  country?: any | null,
+  create_date?: any | null,
+  credit_number?: any | null,
+  credit_type?: any | null,
+  creditid?: any | null,
+  currency_code?: any | null,
+  current_organization?: any | null,
+  description?: any | null,
+  display_status?: any | null,
+  dispute_status?: any | null,
+  ext_archive?: any | null,
+  fname?: any | null,
+  id?: any | null,
+  language?: any | null,
+  last_order_status?: any | null,
+  lname?: any | null,
+  notes?: any | null,
+  organization?: any | null,
+  paid?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  payment_status?: any | null,
+  province?: any | null,
+  sentid?: any | null,
+  status?: any | null,
+  street?: any | null,
+  street2?: any | null,
+  template?: any | null,
+  terms?: any | null,
+  vat_name?: any | null,
+  vat_number?: any | null,
+  vis_state?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`creditNotes.list`
+
+List credit notes, newest first, with search filters, includes and paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.freshbooks.api.creditNotes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `page` | `number` | No | Page number. |
+| `per_page` | `number` | No | Results per page (default 15; FreshBooks caps every page at 100). |
+| `search` | `object` | No | Search filters, sent as search[&lt;name&gt;]=&lt;value&gt;. |
+| `sort` | `string` | No | Sort field, `<field>_asc` or `<field>_desc`. |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credit_notes` | `object[] \| null` | No | — |
+| `page` | `any \| null` | No | — |
+| `pages` | `any \| null` | No | — |
+| `per_page` | `any \| null` | No | — |
+| `total` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="credit_notes full type">
+
+```text
+{
+  accounting_systemid?: any | null,
+  amount?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  city?: any | null,
+  clientid?: any | null,
+  code?: any | null,
+  country?: any | null,
+  create_date?: any | null,
+  credit_number?: any | null,
+  credit_type?: any | null,
+  creditid?: any | null,
+  currency_code?: any | null,
+  current_organization?: any | null,
+  description?: any | null,
+  display_status?: any | null,
+  dispute_status?: any | null,
+  ext_archive?: any | null,
+  fname?: any | null,
+  id?: any | null,
+  language?: any | null,
+  last_order_status?: any | null,
+  lname?: any | null,
+  notes?: any | null,
+  organization?: any | null,
+  paid?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  payment_status?: any | null,
+  province?: any | null,
+  sentid?: any | null,
+  status?: any | null,
+  street?: any | null,
+  street2?: any | null,
+  template?: any | null,
+  terms?: any | null,
+  vat_name?: any | null,
+  vat_number?: any | null,
+  vis_state?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`creditNotes.update`
+
+Change fields of a credit note (goodwill, prepayment or refund credit). FreshBooks updates one phase of fields per call: send vis_state on its own.
+
+**Risk:** `write`
+
+```ts
+await corsair.freshbooks.api.creditNotes.update({
+	creditId: '30947',
+	credit_note: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `creditId` | `string \| number` | Yes | The credit id. |
+| `include` | `string[]` | No | Extra data to include (see the list operation). |
+| `credit_note` | `object` | Yes | The credit note fields (FreshBooks wraps every body in its resource name). |
+
+<AccordionGroup>
+<Accordion title="credit_note full type">
+
+```text
+{
+  credit_number?: any,
+  currency_code?: any,
+  create_date?: any,
+  notes?: any,
+  credit_type?: any,
+  terms?: any,
+  language?: any,
+  lines?: {
+    id?: any,
+    name?: any,
+    description?: any,
+    taxName1?: any,
+    taxAmount1?: any,
+    taxName2?: any,
+    taxAmount2?: any,
+    compounded_tax?: any,
+    qty?: any,
+    unit_cost?: {
+      amount?: any,
+      code?: any
+    }
+  }[],
+  clientid?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credit_note` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="credit_note full type">
+
+```text
+{
+  accounting_systemid?: any | null,
+  amount?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  city?: any | null,
+  clientid?: any | null,
+  code?: any | null,
+  country?: any | null,
+  create_date?: any | null,
+  credit_number?: any | null,
+  credit_type?: any | null,
+  creditid?: any | null,
+  currency_code?: any | null,
+  current_organization?: any | null,
+  description?: any | null,
+  display_status?: any | null,
+  dispute_status?: any | null,
+  ext_archive?: any | null,
+  fname?: any | null,
+  id?: any | null,
+  language?: any | null,
+  last_order_status?: any | null,
+  lname?: any | null,
+  notes?: any | null,
+  organization?: any | null,
+  paid?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  payment_status?: any | null,
+  province?: any | null,
+  sentid?: any | null,
+  status?: any | null,
+  street?: any | null,
+  street2?: any | null,
+  template?: any | null,
+  terms?: any | null,
+  vat_name?: any | null,
+  vat_number?: any | null,
+  vis_state?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

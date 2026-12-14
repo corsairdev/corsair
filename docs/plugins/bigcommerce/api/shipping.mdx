@@ -1,0 +1,1233 @@
+---
+title: "BigCommerce API: Shipping"
+sidebarTitle: "Shipping"
+description: "BigCommerce API reference for Shipping: 20 `bigcommerce.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BigCommerce API reference](/plugins/bigcommerce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createCarrierConnection
+
+`shipping.createCarrierConnection`
+
+Create Carrier Connection. BigCommerce POST /v2/shipping/carrier/connection.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.shipping.createCarrierConnection({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `carrier_id` | `string` | No | — |
+| `connection` | `object` | No | The `connection` object varies by carrier. |
+
+<AccordionGroup>
+<Accordion title="connection full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BigCommerce accepted the call; it answered with no body. |
+
+
+
+---
+
+## createMethod
+
+`shipping.createMethod`
+
+Create Shipping Method. BigCommerce POST /v2/shipping/zones/&#123;zone_id&#125;/methods.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.shipping.createMethod({ zone_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone_id` | `number` | Yes | ID of the shipping zone. |
+| `name` | `string` | No | Display name for shipping method. |
+| `type` | `perorder \| peritem \| weight \| total \| auspost \| canadapost \| endicia \| usps \| fedex \| royalmail \| upsready \| freeshipping` | No | — |
+| `settings` | `object` | No | Depends on the shipping method type. See the [supported settings object](#settings-objects). |
+| `enabled` | `boolean` | No | Whether or not this shipping zone method is enabled. |
+| `handling_fees` | `object` | No | — |
+| `is_fallback` | `boolean` | No | Whether or not this shipping method is a fallback method used when advanced shipping rules are unavailable. |
+| `channel_ids` | `number[]` | No | List of channels associated to a method. When creating a new method, all available channels are associated by default. (Optional) |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  rate?: number
+}
+```
+</Accordion>
+
+<Accordion title="handling_fees full type">
+
+```text
+{
+  fixed_surcharge?: number
+} | {
+  percentage_surcharge?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Shipping method ID. Read-only. |
+| `name` | `string \| null` | No | Display name for shipping method. |
+| `type` | `string \| null` | No | — |
+| `settings` | `object \| null` | No | Depends on the shipping method type. See the [supported settings object](#settings-objects). |
+| `enabled` | `boolean \| null` | No | Whether or not this shipping zone method is enabled. |
+| `handling_fees` | `object \| null` | No | — |
+| `is_fallback` | `boolean \| null` | No | Whether or not this shipping method is a fallback method used when advanced shipping rules are unavailable. |
+| `channel_ids` | `number[] \| null` | No | List of channels associated to a method. When creating a new method, all available channels are associated by default. (Optional) |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  rate?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="handling_fees full type">
+
+```text
+{
+  fixed_surcharge?: number | null
+} | {
+  percentage_surcharge?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createZones
+
+`shipping.createZones`
+
+Create Shipping Zone. BigCommerce POST /v2/shipping/zones.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.shipping.createZones({ name: 'Northwind Canvas Tote', type: 'zip' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Zone name. Required for PUT requests. |
+| `type` | `zip \| country \| state \| global` | Yes | — |
+| `locations` | `object[]` | No | Array of zone locations. BigCommerce has a platform limit of 40000 `zip` type locations. |
+| `free_shipping` | `object` | No | — |
+| `handling_fees` | `object` | No | — |
+| `enabled` | `boolean` | No | Whether this shipping zone is enabled. |
+
+<AccordionGroup>
+<Accordion title="locations full type">
+
+```text
+{
+  id?: number,
+  zip?: string,
+  country_iso2?: string,
+  state_iso2?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="free_shipping full type">
+
+```text
+{
+  enabled?: boolean,
+  minimum_sub_total?: string,
+  exclude_fixed_shipping_products?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="handling_fees full type">
+
+```text
+{
+  fixed_surcharge?: string,
+  display_separately?: boolean
+} | {
+  percentage_surcharge?: string,
+  display_separately?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Zone ID. |
+| `name` | `string \| null` | No | Zone name. |
+| `type` | `string \| null` | No | — |
+| `locations` | `object[] \| null` | No | Array of zone locations. |
+| `free_shipping` | `object \| null` | No | — |
+| `handling_fees` | `object \| null` | No | — |
+| `enabled` | `boolean \| null` | No | Whether this shipping zone is enabled. |
+
+<AccordionGroup>
+<Accordion title="locations full type">
+
+```text
+{
+  id?: number | null,
+  zip?: string | null,
+  country_iso2?: string | null,
+  state_iso2?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="free_shipping full type">
+
+```text
+{
+  enabled?: boolean | null,
+  minimum_sub_total?: string | null,
+  exclude_fixed_shipping_products?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="handling_fees full type">
+
+```text
+{
+  fixed_surcharge?: string | null,
+  display_separately?: boolean | null
+} | {
+  percentage_surcharge?: string | null,
+  display_separately?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteCarrierConnection
+
+`shipping.deleteCarrierConnection`
+
+Delete Carrier Connection. BigCommerce DELETE /v2/shipping/carrier/connection.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.shipping.deleteCarrierConnection({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `carrier_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BigCommerce accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteCustomsInformation
+
+`shipping.deleteCustomsInformation`
+
+Delete Customs Information. BigCommerce DELETE /v3/shipping/products/customs-information.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.shipping.deleteCustomsInformation({
+	'product_id:in': [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id:in` | `number[]` | Yes | Filter results to those whose product ID is in this list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BigCommerce accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteMethod
+
+`shipping.deleteMethod`
+
+Delete Shipping Method. BigCommerce DELETE /v2/shipping/zones/&#123;zone_id&#125;/methods/&#123;method_id&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.shipping.deleteMethod({ zone_id: 1, method_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone_id` | `number` | Yes | ID of the shipping zone. |
+| `method_id` | `number` | Yes | ID of the shipping method within the shipping zone. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BigCommerce accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteZone
+
+`shipping.deleteZone`
+
+Delete Shipping Zone. BigCommerce DELETE /v2/shipping/zones/&#123;id&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.shipping.deleteZone({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of the shipping zone. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BigCommerce accepted the call; it answered with no body. |
+
+
+
+---
+
+## getChannelSettings
+
+`shipping.getChannelSettings`
+
+Get Shipping Settings per Channel. BigCommerce GET /v3/shipping/settings/channels/&#123;channel_id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.shipping.getChannelSettings({ channel_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number` | Yes | Channel ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  checkout?: {
+    out_of_delivery_zone_message?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCustomsInformation
+
+`shipping.getCustomsInformation`
+
+List Customs Information. BigCommerce GET /v3/shipping/products/customs-information.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.shipping.getCustomsInformation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id:in` | `number[]` | No | A comma-separated list of product IDs. For more information, see [Filtering](/developer/api-reference/rest/overview#filtering). |
+| `page` | `number` | No | The page number of the results to return, starting at 1. |
+| `limit` | `number` | No | The number of results to return per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Meta data relating to pagination. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  product_id?: number | null,
+  country_of_origin?: string | null,
+  commodity_description?: string | null,
+  international_shipping?: boolean | null,
+  hs_codes?: {
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | null,
+    count?: number | null,
+    per_page?: number | null,
+    current_page?: number | null,
+    total_page?: number | null,
+    links?: {
+      previous?: string | null,
+      next?: string | null,
+      current?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMethod
+
+`shipping.getMethod`
+
+Get Shipping Method. BigCommerce GET /v2/shipping/zones/&#123;zone_id&#125;/methods/&#123;method_id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.shipping.getMethod({ zone_id: 1, method_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone_id` | `number` | Yes | ID of the shipping zone. |
+| `method_id` | `number` | Yes | ID of the shipping method within the shipping zone. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Shipping method ID. Read-only. |
+| `name` | `string \| null` | No | Display name for shipping method. |
+| `type` | `string \| null` | No | — |
+| `settings` | `object \| null` | No | Depends on the shipping method type. See the [supported settings object](#settings-objects). |
+| `enabled` | `boolean \| null` | No | Whether or not this shipping zone method is enabled. |
+| `handling_fees` | `object \| null` | No | — |
+| `is_fallback` | `boolean \| null` | No | Whether or not this shipping zone is the fallback if all others are not valid for the order. |
+| `channel_ids` | `number[] \| null` | No | List of channels associated to a method. When creating a new method, all available channels are associated by default. (Optional) |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="handling_fees full type">
+
+```text
+{
+  fixed_surcharge?: number | null
+} | {
+  percentage_surcharge?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSettings
+
+`shipping.getSettings`
+
+Get Shipping Settings. BigCommerce GET /v3/shipping/settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.shipping.getSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  checkout?: {
+    country_list_strategy?: string | null,
+    out_of_delivery_zone_message?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getZone
+
+`shipping.getZone`
+
+Get Shipping Zone. BigCommerce GET /v2/shipping/zones/&#123;id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.shipping.getZone({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of the shipping zone. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Zone ID |
+| `name` | `string \| null` | No | Zone name. |
+| `type` | `string \| null` | No | — |
+| `locations` | `object[] \| null` | No | Array of zone locations. |
+| `free_shipping` | `object \| null` | No | — |
+| `handling_fees` | `object \| null` | No | — |
+| `enabled` | `boolean \| null` | No | Whether this shipping zone is enabled. |
+
+<AccordionGroup>
+<Accordion title="locations full type">
+
+```text
+{
+  id?: number | null,
+  zip?: string | null,
+  country_iso2?: string | null,
+  state_iso2?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="free_shipping full type">
+
+```text
+{
+  enabled?: boolean | null,
+  minimum_sub_total?: string | null,
+  exclude_fixed_shipping_products?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="handling_fees full type">
+
+```text
+{
+  fixed_surcharge?: string | null,
+  display_separately?: boolean | null
+} | {
+  percentage_surcharge?: string | null,
+  display_separately?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listZoneMethods
+
+`shipping.listZoneMethods`
+
+List Shipping Methods in Zone. BigCommerce GET /v2/shipping/zones/&#123;zone_id&#125;/methods.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.shipping.listZoneMethods({ zone_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone_id` | `number` | Yes | ID of the shipping zone. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  type?: string | null,
+  settings?: {
+    rate?: number | null
+  } | null,
+  enabled?: boolean | null,
+  handling_fees?: {
+    fixed_surcharge?: number | null
+  } | {
+    percentage_surcharge?: number | null
+  } | null,
+  is_fallback?: boolean | null,
+  channel_ids?: number[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listZones
+
+`shipping.listZones`
+
+List Shipping Zones. BigCommerce GET /v2/shipping/zones.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.shipping.listZones({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  type?: string | null,
+  locations?: {
+    id?: number | null,
+    zip?: string | null,
+    country_iso2?: string | null,
+    state_iso2?: string | null
+  }[] | null,
+  free_shipping?: {
+    enabled?: boolean | null,
+    minimum_sub_total?: string | null,
+    exclude_fixed_shipping_products?: boolean | null
+  } | null,
+  handling_fees?: {
+    fixed_surcharge?: string | null,
+    display_separately?: boolean | null
+  } | {
+    percentage_surcharge?: string | null,
+    display_separately?: boolean | null
+  } | null,
+  enabled?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateCarrierConnection
+
+`shipping.updateCarrierConnection`
+
+Update Carrier Connection. BigCommerce PUT /v2/shipping/carrier/connection.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.shipping.updateCarrierConnection({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `carrier_id` | `string` | No | — |
+| `connection` | `object` | No | The `connection` object varies by carrier. |
+
+<AccordionGroup>
+<Accordion title="connection full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BigCommerce accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateChannelSettings
+
+`shipping.updateChannelSettings`
+
+Update Shipping Settings per Channel. BigCommerce PUT /v3/shipping/settings/channels/&#123;channel_id&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.shipping.updateChannelSettings({ channel_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number` | Yes | Channel ID |
+| `checkout` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="checkout full type">
+
+```text
+{
+  out_of_delivery_zone_message?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  checkout?: {
+    out_of_delivery_zone_message?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCustomsInformation
+
+`shipping.updateCustomsInformation`
+
+Upsert Customs Information. BigCommerce PUT /v3/shipping/products/customs-information.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.shipping.updateCustomsInformation({
+	body: [{
+		product_id: 1,
+		country_of_origin: 'US',
+		commodity_description: 'Cotton canvas tote bag',
+		international_shipping: true,
+		hs_codes: {},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  product_id: number,
+  country_of_origin: string,
+  commodity_description: string,
+  international_shipping: true | false,
+  hs_codes: {
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  product_id?: number | null,
+  country_of_origin?: string | null,
+  commodity_description?: string | null,
+  international_shipping?: boolean | null,
+  hs_codes?: {
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMethod
+
+`shipping.updateMethod`
+
+Update Shipping Method. BigCommerce PUT /v2/shipping/zones/&#123;zone_id&#125;/methods/&#123;method_id&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.shipping.updateMethod({ zone_id: 1, method_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone_id` | `number` | Yes | ID of the shipping zone. |
+| `method_id` | `number` | Yes | ID of the shipping method within the shipping zone. |
+| `name` | `string` | No | Display name for shipping method. |
+| `type` | `perorder \| peritem \| weight \| total \| auspost \| canadapost \| endicia \| usps \| fedex \| royalmail \| upsready \| freeshipping` | No | — |
+| `settings` | `object` | No | Depends on the shipping method type. See the [supported settings object](#settings-objects). |
+| `enabled` | `boolean` | No | Whether or not this shipping zone method is enabled. |
+| `handling_fees` | `object` | No | — |
+| `is_fallback` | `boolean` | No | Whether or not this shipping method is a fallback method used when advanced shipping rules are unavailable. |
+| `channel_ids` | `number[]` | No | List of channels associated to a method. When creating a new method, all available channels are associated by default. (Optional) |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  rate?: number
+}
+```
+</Accordion>
+
+<Accordion title="handling_fees full type">
+
+```text
+{
+  fixed_surcharge?: number
+} | {
+  percentage_surcharge?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Shipping method ID. Read-only. |
+| `name` | `string \| null` | No | Display name for shipping method. |
+| `type` | `string \| null` | No | — |
+| `settings` | `object \| null` | No | Depends on the shipping method type. See the [supported settings object](#settings-objects). |
+| `enabled` | `boolean \| null` | No | Whether or not this shipping zone method is enabled. |
+| `handling_fees` | `object \| null` | No | — |
+| `is_fallback` | `boolean \| null` | No | Whether or not this shipping method is a fallback method used when advanced shipping rules are unavailable. |
+| `channel_ids` | `number[] \| null` | No | List of channels associated to a method. When creating a new method, all available channels are associated by default. (Optional) |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  rate?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="handling_fees full type">
+
+```text
+{
+  fixed_surcharge?: number | null
+} | {
+  percentage_surcharge?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSettings
+
+`shipping.updateSettings`
+
+Update Shipping Settings. BigCommerce PUT /v3/shipping/settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.shipping.updateSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkout` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="checkout full type">
+
+```text
+{
+  country_list_strategy?: DISPLAY_ALL_COUNTRIES | DISPLAY_ONLY_SHIPPABLE_COUNTRIES,
+  out_of_delivery_zone_message?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  checkout?: {
+    country_list_strategy?: string | null,
+    out_of_delivery_zone_message?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateZone
+
+`shipping.updateZone`
+
+Update Shipping Zone. BigCommerce PUT /v2/shipping/zones/&#123;id&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.shipping.updateZone({ id: 1, name: 'Northwind Canvas Tote' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of the shipping zone. |
+| `name` | `string` | Yes | Zone name. Required for PUT requests. |
+| `type` | `zip \| country \| state \| global` | No | — |
+| `locations` | `object[]` | No | Array of zone locations. BigCommerce has a platform limit of 40000 `zip` type locations. |
+| `free_shipping` | `object` | No | — |
+| `handling_fees` | `object` | No | — |
+| `enabled` | `boolean` | No | Whether this shipping zone is enabled. |
+
+<AccordionGroup>
+<Accordion title="locations full type">
+
+```text
+{
+  id?: number,
+  zip?: string,
+  country_iso2?: string,
+  state_iso2?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="free_shipping full type">
+
+```text
+{
+  enabled?: boolean,
+  minimum_sub_total?: string,
+  exclude_fixed_shipping_products?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="handling_fees full type">
+
+```text
+{
+  fixed_surcharge?: string,
+  display_separately?: boolean
+} | {
+  percentage_surcharge?: string,
+  display_separately?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Zone ID. Read-only. |
+| `name` | `string \| null` | No | Zone name. Required for PUT requests. |
+| `type` | `string \| null` | No | — |
+| `locations` | `object[] \| null` | No | Array of zone locations. |
+| `free_shipping` | `object \| null` | No | — |
+| `handling_fees` | `object \| null` | No | — |
+| `enabled` | `boolean \| null` | No | Whether this shipping zone is enabled. |
+
+<AccordionGroup>
+<Accordion title="locations full type">
+
+```text
+{
+  id?: number | null,
+  zip?: string | null,
+  country_iso2?: string | null,
+  state_iso2?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="free_shipping full type">
+
+```text
+{
+  enabled?: boolean | null,
+  minimum_sub_total?: string | null,
+  exclude_fixed_shipping_products?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="handling_fees full type">
+
+```text
+{
+  fixed_surcharge?: string | null,
+  display_separately?: boolean | null
+} | {
+  percentage_surcharge?: string | null,
+  display_separately?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1845 @@
+---
+title: "Unipile API: Posts"
+sidebarTitle: "Posts"
+description: "Unipile API reference for Posts: 18 `unipile.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Unipile API reference](/plugins/unipile/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addComment
+
+`posts.addComment`
+
+Comment on a post, optionally as a managed LinkedIn company page. The comment is public; LinkedIn advises 80-100 a day. Never retried after a timeout or 5xx
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.posts.addComment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `string` | Yes | The ID of the Post to add the comment to. Use IDs from *Get a Post*, *Create a Post* or *List all User's Posts* methods responses only. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `text` | `string` | Yes | Textual content of the comment. User mentions can be added by inserting an @ followed by the `id` or `public_identifier` of the user (example: @JohnDoe). |
+| `comment_as` | `string` | No | The ID of the User on whose behalf the comment should be published (if supported by the provider). |
+| `attachments` | `object[]` | No | Attachment associated with the comment |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  content: string,
+  content_type: string,
+  filename: string,
+  metadata?: {
+    duration?: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+| `id` | `string` | Yes | The ID of the comment. |
+| `thread_id` | `string \| null` | No | The ID of the thread if this is a reply to another comment. |
+| `author` | `object` | Yes | The author of the comment. |
+| `created_at` | `string` | Yes | The creation date of the comment. Uses ISO 8601 UTC datetime (YYYY-MM-DDTHH:MM:SS.sssZ). |
+| `text` | `string` | Yes | The text content of the comment. |
+| `attachments` | `object[]` | Yes | List of comment attachments. |
+| `is_sender` | `boolean` | Yes | Is the current user the sender of the comment. |
+| `can_reply` | `boolean` | Yes | Whether the current user can reply to the comment or not. |
+| `can_react` | `boolean` | Yes | Whether the current user can react to the comment or not. |
+| `reply_counter` | `number` | Yes | The number of replies to the comment. |
+| `impressions_counter` | `number \| null` | No | The number of impressions of the comment. |
+| `reactions_counter` | `object[]` | Yes | A list of reactions to the element. |
+
+<AccordionGroup>
+<Accordion title="author full type">
+
+```text
+{
+  id: string,
+  object: string,
+  type: string,
+  public_identifier?: string | null,
+  display_name: string,
+  first_name?: string | null,
+  last_name?: string | null,
+  profile_url?: string | null,
+  public_picture_url?: string | null,
+  private_picture_download_url?: string | null,
+  description?: string | null,
+  specifics?: any | null
+}
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  file_size?: number | null,
+  is_inline?: boolean | null,
+  content_id?: string | null,
+  is_unavailable?: boolean | null,
+  mimetype?: string | null,
+  url?: string | null,
+  url_expires_at?: string | null,
+  content?: string | null,
+  type?: string | null,
+  duration?: number | null,
+  voice_note?: boolean | null,
+  size?: Record<string, any> | null,
+  sticker?: boolean | null,
+  gif?: boolean | null,
+  filename?: string | null,
+  media_type?: string | null,
+  author?: string | null,
+  description?: string | null,
+  display_name?: string | null,
+  organization?: string | null,
+  phones?: any[] | null,
+  emails?: any[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="reactions_counter full type">
+
+```text
+{
+  reaction: string,
+  count: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addCommentReaction
+
+`posts.addCommentReaction`
+
+React to a comment, optionally as a managed company page. The reaction is public
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.posts.addCommentReaction({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `string` | Yes | The ID of the Post where the comment is. Use IDs from *Get a Post*, *Create a Post* or *List all User's Posts* methods responses only. |
+| `comment_id` | `string` | Yes | The ID of the Comment to add the reaction to. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `reaction` | `string \| linkedin_like \| linkedin_celebrate \| linkedin_support \| linkedin_love \| linkedin_insightful \| linkedin_funny \| instagram_like` | Yes | — |
+| `react_as` | `string` | No | The ID of the User on whose behalf the reaction should be published (if supported by the provider). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+
+
+
+---
+
+## addReaction
+
+`posts.addReaction`
+
+React to a post (LinkedIn: like, celebrate, support, love, insightful, funny; Instagram: like). The reaction is public; LinkedIn advises 80-100 reactions and comments a day
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.posts.addReaction({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `string` | Yes | The ID of the Post to add the reaction to. Use IDs from *Get a Post*, *Create a Post* or *List all User's Posts* methods responses only. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `reaction` | `string \| linkedin_like \| linkedin_celebrate \| linkedin_support \| linkedin_love \| linkedin_insightful \| linkedin_funny \| instagram_like` | Yes | — |
+| `react_as` | `string` | No | The ID of the User on whose behalf the reaction should be published (if supported by the provider). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+
+
+
+---
+
+## create
+
+`posts.create`
+
+Publish a post on LinkedIn or Instagram. It goes live publicly right away (Instagram needs media). LinkedIn supports mentions, audience and posting as a managed company page. Never retried after a timeout or 5xx
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.posts.create({ account_id: 'acc_9f2c1d7e', text: 'We just shipped our field data toolkit.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `text` | `string` | Yes | Textual content of the post. User mentions can be added by inserting an @ followed by the ID or public identifier of the user (example: @JohnDoe). |
+| `attachments` | `object[]` | No | The list of files to appear in the post. |
+| `can_read` | `anyone \| relations_only` | No | The visibility level for the new post (if supported by the provider). - `anyone` is visible to anyone. - `relations_only` is visible only to the user's relations. |
+| `can_comment` | `anyone \| relations_only \| no_one` | No | The comment control level for the new post (if supported by the provider). - `anyone` anyone can comment. - `relations_only` only to the user's relations can comment. - `no_one` no one can comment. |
+| `quoted_post_id` | `string` | No | The ID of a Post to be quoted. For a simple repost without commentary, leave `text` as an empty string. |
+| `post_as` | `string` | No | The ID of the User on whose behalf the post should be published (if supported by the provider). |
+| `specifics` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  content: string,
+  content_type: string,
+  filename: string,
+  metadata?: {
+    duration?: number
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="specifics full type">
+
+```text
+{
+  instagram?: {
+    location_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+| `id` | `string` | Yes | The ID of the post for the provider. |
+| `share_url` | `string` | Yes | The URL to share the post. |
+| `created_at` | `string` | Yes | The creation date of the post. Uses ISO 8601 UTC datetime (YYYY-MM-DDTHH:MM:SS.sssZ). |
+| `title` | `string \| null` | No | The title of the post. |
+| `text` | `string` | Yes | The text content of the post. |
+| `author` | `object` | Yes | The author of the post. |
+| `user_reacted` | `boolean \| string` | Yes | If the account owner has reacted to this post, the value of the reaction (emoji unicode or reaction type), `true` if no details on the reaction, else `false`. |
+| `permissions` | `object` | Yes | The permissions for the account owner on the post. |
+| `reactions_counter` | `object[] \| null` | Yes | The counter of reactions to the post. `null` if counter is hidden. |
+| `comments_counter` | `number \| null` | Yes | The number of comments to the post. `null` if counter is hidden. |
+| `reposts_counter` | `number \| null` | Yes | The number of reposts of the post. `null` if counter is hidden. |
+| `poll` | `object \| null` | No | Data about the poll if the post is a poll. |
+| `event` | `object \| null` | No | Data about the event if the post is an event. |
+| `attachments` | `object[]` | Yes | List of post attachments. |
+| `analytics` | `object \| null` | No | Analytics data of the post. |
+| `specifics` | `any \| null` | No | Object containing provider-specific post data. |
+| `is_repost` | `boolean` | Yes | `true` if this post is reposted by someone without quote. Quoted post does not qualify as a repost. |
+| `reposted_by` | `object \| null` | No | The user who reposted the post if `is_repost` is `true`. |
+| `quoted_post` | `object \| null` | No | The post that is quoted in this post. |
+
+<AccordionGroup>
+<Accordion title="author full type">
+
+```text
+{
+  id: string,
+  object: string,
+  type: string,
+  public_identifier?: string | null,
+  display_name: string,
+  first_name?: string | null,
+  last_name?: string | null,
+  profile_url?: string | null,
+  public_picture_url?: string | null,
+  private_picture_download_url?: string | null,
+  description?: string | null,
+  specifics?: any | null
+}
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  can_share: boolean,
+  can_react: boolean,
+  can_post_comments: boolean
+}
+```
+</Accordion>
+
+<Accordion title="reactions_counter full type">
+
+```text
+{
+  reaction: string,
+  count: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="poll full type">
+
+```text
+{
+  id: string,
+  total_votes_count: number,
+  question: string,
+  is_open: boolean,
+  options: any[]
+} | null
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  id: string,
+  name: string,
+  url?: string | null,
+  online: boolean,
+  location?: string | null,
+  description?: string | null,
+  public_picture_url?: string | null,
+  starts_on?: string | null,
+  ends_on?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  file_size?: number | null,
+  is_inline?: boolean | null,
+  content_id?: string | null,
+  is_unavailable?: boolean | null,
+  mimetype?: string | null,
+  url?: string | null,
+  url_expires_at?: string | null,
+  content?: string | null,
+  type?: string | null,
+  duration?: number | null,
+  voice_note?: boolean | null,
+  size?: Record<string, any> | null,
+  sticker?: boolean | null,
+  gif?: boolean | null,
+  filename?: string | null,
+  media_type?: string | null,
+  author?: string | null,
+  description?: string | null,
+  display_name?: string | null,
+  organization?: string | null,
+  phones?: any[] | null,
+  emails?: any[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="analytics full type">
+
+```text
+{
+  impressions_counter?: number | null,
+  engagements_counter?: number | null,
+  engagement_rate?: number | null,
+  clicks_counter?: number | null,
+  clickthrough_rate?: number | null,
+  page_viewers_from_this_post_counter?: number | null,
+  followers_gained_from_this_post_counter?: number | null,
+  users_reached_counter?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reposted_by full type">
+
+```text
+{
+  id: string,
+  object: string,
+  type: string,
+  public_identifier?: string | null,
+  display_name: string,
+  first_name?: string | null,
+  last_name?: string | null,
+  profile_url?: string | null,
+  public_picture_url?: string | null,
+  private_picture_download_url?: string | null,
+  description?: string | null,
+  specifics?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="quoted_post full type">
+
+```text
+{
+  object: string,
+  id: string,
+  share_url: string,
+  created_at: string,
+  title?: string | null,
+  text: string,
+  author: {
+    id: string,
+    object: string,
+    type: string,
+    public_identifier?: string | null,
+    display_name: string,
+    first_name?: string | null,
+    last_name?: string | null,
+    profile_url?: string | null,
+    public_picture_url?: string | null,
+    private_picture_download_url?: string | null,
+    description?: string | null,
+    specifics?: any | null
+  },
+  user_reacted: boolean | string,
+  permissions: {
+    can_share: boolean,
+    can_react: boolean,
+    can_post_comments: boolean
+  },
+  reactions_counter: any[] | null,
+  comments_counter: number | null,
+  reposts_counter: number | null,
+  poll?: {
+    id: string,
+    total_votes_count: number,
+    question: string,
+    is_open: boolean,
+    options: any[]
+  } | null,
+  event?: {
+    id: string,
+    name: string,
+    url?: string | null,
+    online: boolean,
+    location?: string | null,
+    description?: string | null,
+    public_picture_url?: string | null,
+    starts_on?: string | null,
+    ends_on?: string | null
+  } | null,
+  attachments: any[],
+  analytics?: {
+    impressions_counter?: number | null,
+    engagements_counter?: number | null,
+    engagement_rate?: number | null,
+    clicks_counter?: number | null,
+    clickthrough_rate?: number | null,
+    page_viewers_from_this_post_counter?: number | null,
+    followers_gained_from_this_post_counter?: number | null,
+    users_reached_counter?: number | null
+  } | null,
+  specifics?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createStory
+
+`posts.createStory`
+
+Publish an Instagram story with exactly one image or video. It goes live publicly right away
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.posts.createStory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `attachment` | `object` | Yes | A file to be uploaded. |
+| `text` | `string` | No | Optional caption for the story. User mentions can be added by inserting an @ followed by the ID or public identifier of the user (example: @JohnDoe), if supported by the provider. |
+| `specifics` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+{
+  content: string,
+  content_type: string,
+  filename: string,
+  metadata?: {
+    duration?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="specifics full type">
+
+```text
+{
+  instagram?: {
+    location?: {
+      id: string,
+      name: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+| `id` | `string` | Yes | The ID of the story for the provider. |
+| `provider_id` | `string` | Yes | The story's raw provider-native identifier. |
+| `media_type` | `string` | Yes | The type of media attached to the story. |
+| `created_at` | `string` | Yes | The creation date of the story. Uses ISO 8601 UTC datetime (YYYY-MM-DDTHH:MM:SS.sssZ). |
+| `expires_at` | `string \| null` | No | The expiration date of the story (~24h after creation, if supported by the provider). Uses ISO 8601 UTC datetime (YYYY-MM-DDTHH:MM:SS.sssZ). |
+
+
+
+---
+
+## delete
+
+`posts.delete`
+
+Delete a post the account published (Unipile post ID)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.unipile.api.posts.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `string` | Yes | The ID of the Post to delete. Use IDs from *Get a Post*, *Create a Post* or *List all User's Posts* methods responses only. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## deleteComment
+
+`posts.deleteComment`
+
+Delete a comment the account wrote
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.unipile.api.posts.deleteComment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `string` | Yes | The ID of the Post where the comment is. Use IDs from *Get a Post*, *Create a Post* or *List all User's Posts* methods responses only. |
+| `comment_id` | `string` | Yes | The ID of the Comment to delete. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## get
+
+`posts.get`
+
+Get one post by its Unipile ID or a native LinkedIn ID (activity:…, ugcPost:…). LinkedIn post reads count toward a daily limit (about 80-100), so this is not retried after a timeout or 5xx
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.posts.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `string` | Yes | The ID of the Post to retrieve. Use IDs from *Get a Post*, *Create a Post* or *List all User's Posts* methods responses only. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+| `id` | `string` | Yes | The ID of the post for the provider. |
+| `share_url` | `string` | Yes | The URL to share the post. |
+| `created_at` | `string` | Yes | The creation date of the post. Uses ISO 8601 UTC datetime (YYYY-MM-DDTHH:MM:SS.sssZ). |
+| `title` | `string \| null` | No | The title of the post. |
+| `text` | `string` | Yes | The text content of the post. |
+| `user_reacted` | `boolean \| string` | Yes | If the account owner has reacted to this post, the value of the reaction (emoji unicode or reaction type), `true` if no details on the reaction, else `false`. |
+| `permissions` | `object` | Yes | The permissions for the account owner on the post. |
+| `reactions_counter` | `object[] \| null` | Yes | The counter of reactions to the post. `null` if counter is hidden. |
+| `comments_counter` | `number \| null` | Yes | The number of comments to the post. `null` if counter is hidden. |
+| `reposts_counter` | `number \| null` | Yes | The number of reposts of the post. `null` if counter is hidden. |
+| `poll` | `object \| null` | No | Data about the poll if the post is a poll. |
+| `event` | `object \| null` | No | Data about the event if the post is an event. |
+| `attachments` | `object[]` | Yes | List of post attachments. |
+| `analytics` | `object \| null` | No | Analytics data of the post. |
+| `is_repost` | `boolean` | Yes | `true` if this post is reposted by someone without quote. Quoted post does not qualify as a repost. |
+| `author` | `object` | Yes | The author of the post. |
+| `reposted_by` | `object \| null` | No | The user who reposted the post if `is_repost` is `true`. |
+| `quoted_post` | `object \| null` | No | The post that is quoted in this post. |
+| `specifics` | `object \| null` | No | Object containing provider-specific post data. |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  can_share: boolean,
+  can_react: boolean,
+  can_post_comments: boolean
+}
+```
+</Accordion>
+
+<Accordion title="reactions_counter full type">
+
+```text
+{
+  reaction: string,
+  count: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="poll full type">
+
+```text
+{
+  id: string,
+  total_votes_count: number,
+  question: string,
+  is_open: boolean,
+  options: any[]
+} | null
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  id: string,
+  name: string,
+  url?: string | null,
+  online: boolean,
+  location?: string | null,
+  description?: string | null,
+  public_picture_url?: string | null,
+  starts_on?: string | null,
+  ends_on?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  file_size?: number | null,
+  is_inline?: boolean | null,
+  content_id?: string | null,
+  is_unavailable?: boolean | null,
+  mimetype?: string | null,
+  url?: string | null,
+  url_expires_at?: string | null,
+  content?: string | null,
+  type?: string | null,
+  duration?: number | null,
+  voice_note?: boolean | null,
+  size?: Record<string, any> | null,
+  sticker?: boolean | null,
+  gif?: boolean | null,
+  filename?: string | null,
+  media_type?: string | null,
+  author?: string | null,
+  description?: string | null,
+  display_name?: string | null,
+  organization?: string | null,
+  phones?: any[] | null,
+  emails?: any[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="analytics full type">
+
+```text
+{
+  impressions_counter?: number | null,
+  engagements_counter?: number | null,
+  engagement_rate?: number | null,
+  clicks_counter?: number | null,
+  clickthrough_rate?: number | null,
+  page_viewers_from_this_post_counter?: number | null,
+  followers_gained_from_this_post_counter?: number | null,
+  users_reached_counter?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="author full type">
+
+```text
+{
+  id: string,
+  object: string,
+  type: string,
+  public_identifier?: string | null,
+  display_name: string,
+  first_name?: string | null,
+  last_name?: string | null,
+  profile_url?: string | null,
+  public_picture_url?: string | null,
+  private_picture_download_url?: string | null,
+  description?: string | null,
+  specifics?: {
+    contact_name?: string | null,
+    messaging_identifier?: string | null,
+    location?: string | null,
+    network_distance?: string | null,
+    industry?: string | null,
+    is_following?: boolean | null,
+    followers_count?: number | null,
+    relations_count?: number | null,
+    shared_relations_count?: number | null,
+    website_url?: string | null,
+    portfolio_url?: string | null,
+    services_page_url?: string | null,
+    is_premium?: boolean | null,
+    is_verified?: boolean | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="reposted_by full type">
+
+```text
+{
+  id: string,
+  object: string,
+  type: string,
+  public_identifier?: string | null,
+  display_name: string,
+  first_name?: string | null,
+  last_name?: string | null,
+  profile_url?: string | null,
+  public_picture_url?: string | null,
+  private_picture_download_url?: string | null,
+  description?: string | null,
+  specifics?: {
+    contact_name?: string | null,
+    messaging_identifier?: string | null,
+    location?: string | null,
+    network_distance?: string | null,
+    industry?: string | null,
+    is_following?: boolean | null,
+    followers_count?: number | null,
+    relations_count?: number | null,
+    shared_relations_count?: number | null,
+    website_url?: string | null,
+    portfolio_url?: string | null,
+    services_page_url?: string | null,
+    is_premium?: boolean | null,
+    is_verified?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="quoted_post full type">
+
+```text
+{
+  object: string,
+  id: string,
+  share_url: string,
+  created_at: string,
+  title?: string | null,
+  text: string,
+  user_reacted: boolean | string,
+  permissions: {
+    can_share: boolean,
+    can_react: boolean,
+    can_post_comments: boolean
+  },
+  reactions_counter: any[] | null,
+  comments_counter: number | null,
+  reposts_counter: number | null,
+  poll?: {
+    id: string,
+    total_votes_count: number,
+    question: string,
+    is_open: boolean,
+    options: any[]
+  } | null,
+  event?: {
+    id: string,
+    name: string,
+    url?: string | null,
+    online: boolean,
+    location?: string | null,
+    description?: string | null,
+    public_picture_url?: string | null,
+    starts_on?: string | null,
+    ends_on?: string | null
+  } | null,
+  attachments: any[],
+  analytics?: {
+    impressions_counter?: number | null,
+    engagements_counter?: number | null,
+    engagement_rate?: number | null,
+    clicks_counter?: number | null,
+    clickthrough_rate?: number | null,
+    page_viewers_from_this_post_counter?: number | null,
+    followers_gained_from_this_post_counter?: number | null,
+    users_reached_counter?: number | null
+  } | null,
+  author: {
+    id: string,
+    object: string,
+    type: string,
+    public_identifier?: string | null,
+    display_name: string,
+    first_name?: string | null,
+    last_name?: string | null,
+    profile_url?: string | null,
+    public_picture_url?: string | null,
+    private_picture_download_url?: string | null,
+    description?: string | null,
+    specifics?: Record<string, any> | null
+  },
+  specifics?: {
+    mentions?: any[] | null,
+    job_posting?: Record<string, any> | null,
+    article?: Record<string, any> | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="specifics full type">
+
+```text
+{
+  mentions?: any[] | null,
+  job_posting?: {
+    id: string | null,
+    title: string,
+    location: string,
+    company: Record<string, any>
+  } | null,
+  article?: {
+    id: string | null,
+    title: string,
+    author?: string | null,
+    url?: string | null,
+    published_at?: string | null,
+    excerpt?: string | null,
+    picture_url?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`posts.list`
+
+List a user's posts (LinkedIn or Instagram) with reaction, comment and repost counts. LinkedIn post reads count toward a daily limit (about 80-100), so this is not retried after a timeout or 5xx
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.posts.list({ account_id: 'acc_9f2c1d7e', user_id: 'williamhgates' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `user_id` | `string` | Yes | Provider user ID. For LinkedIn, the member ID (ACo…) or public identifier from a profile URL; `me` is the account owner |
+| `offset` | `number` | No | Offset pagination: add the previous limit to get the next page. Use `cursor` instead when the previous page returned next_cursor |
+| `cursor` | `string` | No | next_cursor from the previous page. Send it alone, without offset |
+| `limit` | `number` | No | Page size. Leave unset to use the provider's own page size, which Unipile recommends |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| null` | No | — |
+| `next_cursor` | `string \| null` | No | Pass as cursor to get the next page; absent on the last page |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id: string,
+  share_url?: string | null,
+  created_at?: string | null,
+  title?: string | null,
+  text?: string | null,
+  author?: {
+    id: string,
+    object?: string | null,
+    type?: string | null,
+    public_identifier?: string | null,
+    display_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    profile_url?: string | null,
+    public_picture_url?: string | null,
+    description?: string | null,
+    specifics?: {
+      location?: string | null,
+      network_distance?: string | null,
+      industry?: string | null,
+      is_following?: boolean | null,
+      followers_count?: number | null,
+      relations_count?: number | null,
+      shared_relations_count?: number | null,
+      is_premium?: boolean | null,
+      is_verified?: boolean | null
+    } | null
+  } | null,
+  is_repost?: boolean | null,
+  comments_counter?: number | null,
+  reposts_counter?: number | null,
+  reactions_counter?: {
+    reaction: string,
+    count: number
+  }[] | null,
+  attachments?: any[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCommentReactions
+
+`posts.listCommentReactions`
+
+List who reacted to a comment with what (LinkedIn pages by offset)
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.posts.listCommentReactions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `string` | Yes | The ID of the Post where the comment is. Use IDs from *Get a Post*, *Create a Post* or *List all User's Posts* methods responses only. |
+| `comment_id` | `string` | Yes | The ID of the Comment to retrieve reactions from. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `offset` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| null` | No | Total number of results if supported by the provider. |
+| `next_cursor` | `string \| null` | No | Cursor to get the next page of results if supported. Else use `offset`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object: string,
+  value: string,
+  is_sender: boolean,
+  sender: Record<string, any>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCommentReplies
+
+`posts.listCommentReplies`
+
+List the replies to a comment, newest first (LinkedIn pages by offset)
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.posts.listCommentReplies({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `string` | Yes | The ID of the Post where the comment is. Use IDs from *Get a Post*, *Create a Post* or *List all User's Posts* methods responses only. |
+| `comment_id` | `string` | Yes | The ID of the Comment to retrieve replies from. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `offset` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| null` | No | Total number of results if supported by the provider. |
+| `next_cursor` | `string \| null` | No | Cursor to get the next page of results if supported. Else use `offset`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object: string,
+  id: string,
+  thread_id?: string | null,
+  created_at: string,
+  text: string,
+  attachments: any[],
+  is_sender: boolean,
+  can_reply: boolean,
+  can_react: boolean,
+  reply_counter: number,
+  impressions_counter?: number | null,
+  reactions_counter: any[],
+  author: Record<string, any>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listComments
+
+`posts.listComments`
+
+List the comments on a post with each author, newest or most relevant first
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.posts.listComments({ account_id: 'acc_9f2c1d7e', post_id: 'urn:li:activity:7250000000000000000', sort_by: 'MOST_RECENT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `post_id` | `string` | Yes | Post ID from posts.list (Unipile post IDs, not share URLs) |
+| `sort_by` | `MOST_RECENT \| MOST_RELEVANT` | No | — |
+| `offset` | `number` | No | Offset pagination: add the previous limit to get the next page. Use `cursor` instead when the previous page returned next_cursor |
+| `cursor` | `string` | No | next_cursor from the previous page. Send it alone, without offset |
+| `limit` | `number` | No | Page size. Leave unset to use the provider's own page size, which Unipile recommends |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| null` | No | — |
+| `next_cursor` | `string \| null` | No | Pass as cursor to get the next page; absent on the last page |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id: string,
+  thread_id?: string | null,
+  created_at?: string | null,
+  text?: string | null,
+  is_sender?: boolean | null,
+  reply_counter?: number | null,
+  author?: {
+    id: string,
+    object?: string | null,
+    type?: string | null,
+    public_identifier?: string | null,
+    display_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    profile_url?: string | null,
+    public_picture_url?: string | null,
+    description?: string | null,
+    specifics?: {
+      location?: string | null,
+      network_distance?: string | null,
+      industry?: string | null,
+      is_following?: boolean | null,
+      followers_count?: number | null,
+      relations_count?: number | null,
+      shared_relations_count?: number | null,
+      is_premium?: boolean | null,
+      is_verified?: boolean | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReactions
+
+`posts.listReactions`
+
+List the people who reacted to a post, with their profile summary, to find engaged leads
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.posts.listReactions({ account_id: 'acc_9f2c1d7e', post_id: 'urn:li:activity:7250000000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `post_id` | `string` | Yes | Post ID from posts.list (Unipile post IDs, not share URLs) |
+| `offset` | `number` | No | Offset pagination: add the previous limit to get the next page. Use `cursor` instead when the previous page returned next_cursor |
+| `cursor` | `string` | No | next_cursor from the previous page. Send it alone, without offset |
+| `limit` | `number` | No | Page size. Leave unset to use the provider's own page size, which Unipile recommends |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| null` | No | — |
+| `next_cursor` | `string \| null` | No | Pass as cursor to get the next page; absent on the last page |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  value: string,
+  is_sender?: boolean | null,
+  sender: {
+    id: string,
+    object?: string | null,
+    type?: string | null,
+    public_identifier?: string | null,
+    display_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    profile_url?: string | null,
+    public_picture_url?: string | null,
+    description?: string | null,
+    specifics?: {
+      location?: string | null,
+      network_distance?: string | null,
+      industry?: string | null,
+      is_following?: boolean | null,
+      followers_count?: number | null,
+      relations_count?: number | null,
+      shared_relations_count?: number | null,
+      is_premium?: boolean | null,
+      is_verified?: boolean | null
+    } | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeCommentReaction
+
+`posts.removeCommentReaction`
+
+Remove the account's reaction from a comment (pass the same reaction)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.unipile.api.posts.removeCommentReaction({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `string` | Yes | The ID of the Post where the comment is. Use IDs from *Get a Post*, *Create a Post* or *List all User's Posts* methods responses only. |
+| `comment_id` | `string` | Yes | The ID of the Comment where the reaction is. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `reaction` | `string \| linkedin_like \| linkedin_celebrate \| linkedin_support \| linkedin_love \| linkedin_insightful \| linkedin_funny \| instagram_like` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+
+
+
+---
+
+## removeReaction
+
+`posts.removeReaction`
+
+Remove the account's reaction from a post (pass the same reaction)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.unipile.api.posts.removeReaction({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `string` | Yes | The ID of the Post where the reaction is. Use IDs from *Get a Post*, *Create a Post* or *List all User's Posts* methods responses only. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `reaction` | `string \| linkedin_like \| linkedin_celebrate \| linkedin_support \| linkedin_love \| linkedin_insightful \| linkedin_funny \| instagram_like` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+
+
+
+---
+
+## replyToComment
+
+`posts.replyToComment`
+
+Reply to a comment, optionally as a managed LinkedIn company page. The reply is public. Never retried after a timeout or 5xx
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.posts.replyToComment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `string` | Yes | The ID of the Post to add the comment to. Use IDs from *Get a Post*, *Create a Post* or *List all User's Posts* methods responses only. |
+| `comment_id` | `string` | Yes | The ID of the Comment to reply to. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `text` | `string` | Yes | Textual content of the comment. User mentions can be added by inserting an @ followed by the `id` or `public_identifier` of the user (example: @JohnDoe). |
+| `comment_as` | `string` | No | The ID of the User on whose behalf the comment should be published (if supported by the provider). |
+| `attachments` | `object[]` | No | Attachment associated with the comment |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  content: string,
+  content_type: string,
+  filename: string,
+  metadata?: {
+    duration?: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+| `id` | `string` | Yes | The ID of the comment. |
+| `thread_id` | `string \| null` | No | The ID of the thread if this is a reply to another comment. |
+| `author` | `object` | Yes | The author of the comment. |
+| `created_at` | `string` | Yes | The creation date of the comment. Uses ISO 8601 UTC datetime (YYYY-MM-DDTHH:MM:SS.sssZ). |
+| `text` | `string` | Yes | The text content of the comment. |
+| `attachments` | `object[]` | Yes | List of comment attachments. |
+| `is_sender` | `boolean` | Yes | Is the current user the sender of the comment. |
+| `can_reply` | `boolean` | Yes | Whether the current user can reply to the comment or not. |
+| `can_react` | `boolean` | Yes | Whether the current user can react to the comment or not. |
+| `reply_counter` | `number` | Yes | The number of replies to the comment. |
+| `impressions_counter` | `number \| null` | No | The number of impressions of the comment. |
+| `reactions_counter` | `object[]` | Yes | A list of reactions to the element. |
+
+<AccordionGroup>
+<Accordion title="author full type">
+
+```text
+{
+  id: string,
+  object: string,
+  type: string,
+  public_identifier?: string | null,
+  display_name: string,
+  first_name?: string | null,
+  last_name?: string | null,
+  profile_url?: string | null,
+  public_picture_url?: string | null,
+  private_picture_download_url?: string | null,
+  description?: string | null,
+  specifics?: any | null
+}
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  file_size?: number | null,
+  is_inline?: boolean | null,
+  content_id?: string | null,
+  is_unavailable?: boolean | null,
+  mimetype?: string | null,
+  url?: string | null,
+  url_expires_at?: string | null,
+  content?: string | null,
+  type?: string | null,
+  duration?: number | null,
+  voice_note?: boolean | null,
+  size?: Record<string, any> | null,
+  sticker?: boolean | null,
+  gif?: boolean | null,
+  filename?: string | null,
+  media_type?: string | null,
+  author?: string | null,
+  description?: string | null,
+  display_name?: string | null,
+  organization?: string | null,
+  phones?: any[] | null,
+  emails?: any[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="reactions_counter full type">
+
+```text
+{
+  reaction: string,
+  count: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`posts.update`
+
+Edit a post the account published (Unipile post ID). The change is public
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.posts.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `string` | Yes | The ID of the Post to update. Use IDs from *Get a Post*, *Create a Post* or *List all User's Posts* methods responses only. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `text` | `string` | No | Textual content of the post. User mentions can be added by inserting an @ followed by the ID or public identifier of the user (example: @JohnDoe). |
+| `can_comment` | `anyone \| relations_only \| no_one` | No | The comment control level for the new post (if supported by the provider). - `anyone` is visible to anyone. - `relations_only` is visible only to the user's relations. - `no_one` is visible to no one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+| `id` | `string` | Yes | The ID of the post for the provider. |
+| `share_url` | `string` | Yes | The URL to share the post. |
+| `created_at` | `string` | Yes | The creation date of the post. Uses ISO 8601 UTC datetime (YYYY-MM-DDTHH:MM:SS.sssZ). |
+| `title` | `string \| null` | No | The title of the post. |
+| `text` | `string` | Yes | The text content of the post. |
+| `author` | `object` | Yes | The author of the post. |
+| `user_reacted` | `boolean \| string` | Yes | If the account owner has reacted to this post, the value of the reaction (emoji unicode or reaction type), `true` if no details on the reaction, else `false`. |
+| `permissions` | `object` | Yes | The permissions for the account owner on the post. |
+| `reactions_counter` | `object[] \| null` | Yes | The counter of reactions to the post. `null` if counter is hidden. |
+| `comments_counter` | `number \| null` | Yes | The number of comments to the post. `null` if counter is hidden. |
+| `reposts_counter` | `number \| null` | Yes | The number of reposts of the post. `null` if counter is hidden. |
+| `poll` | `object \| null` | No | Data about the poll if the post is a poll. |
+| `event` | `object \| null` | No | Data about the event if the post is an event. |
+| `attachments` | `object[]` | Yes | List of post attachments. |
+| `analytics` | `object \| null` | No | Analytics data of the post. |
+| `specifics` | `any \| null` | No | Object containing provider-specific post data. |
+| `is_repost` | `boolean` | Yes | `true` if this post is reposted by someone without quote. Quoted post does not qualify as a repost. |
+| `reposted_by` | `object \| null` | No | The user who reposted the post if `is_repost` is `true`. |
+| `quoted_post` | `object \| null` | No | The post that is quoted in this post. |
+
+<AccordionGroup>
+<Accordion title="author full type">
+
+```text
+{
+  id: string,
+  object: string,
+  type: string,
+  public_identifier?: string | null,
+  display_name: string,
+  first_name?: string | null,
+  last_name?: string | null,
+  profile_url?: string | null,
+  public_picture_url?: string | null,
+  private_picture_download_url?: string | null,
+  description?: string | null,
+  specifics?: any | null
+}
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  can_share: boolean,
+  can_react: boolean,
+  can_post_comments: boolean
+}
+```
+</Accordion>
+
+<Accordion title="reactions_counter full type">
+
+```text
+{
+  reaction: string,
+  count: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="poll full type">
+
+```text
+{
+  id: string,
+  total_votes_count: number,
+  question: string,
+  is_open: boolean,
+  options: any[]
+} | null
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  id: string,
+  name: string,
+  url?: string | null,
+  online: boolean,
+  location?: string | null,
+  description?: string | null,
+  public_picture_url?: string | null,
+  starts_on?: string | null,
+  ends_on?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  file_size?: number | null,
+  is_inline?: boolean | null,
+  content_id?: string | null,
+  is_unavailable?: boolean | null,
+  mimetype?: string | null,
+  url?: string | null,
+  url_expires_at?: string | null,
+  content?: string | null,
+  type?: string | null,
+  duration?: number | null,
+  voice_note?: boolean | null,
+  size?: Record<string, any> | null,
+  sticker?: boolean | null,
+  gif?: boolean | null,
+  filename?: string | null,
+  media_type?: string | null,
+  author?: string | null,
+  description?: string | null,
+  display_name?: string | null,
+  organization?: string | null,
+  phones?: any[] | null,
+  emails?: any[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="analytics full type">
+
+```text
+{
+  impressions_counter?: number | null,
+  engagements_counter?: number | null,
+  engagement_rate?: number | null,
+  clicks_counter?: number | null,
+  clickthrough_rate?: number | null,
+  page_viewers_from_this_post_counter?: number | null,
+  followers_gained_from_this_post_counter?: number | null,
+  users_reached_counter?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reposted_by full type">
+
+```text
+{
+  id: string,
+  object: string,
+  type: string,
+  public_identifier?: string | null,
+  display_name: string,
+  first_name?: string | null,
+  last_name?: string | null,
+  profile_url?: string | null,
+  public_picture_url?: string | null,
+  private_picture_download_url?: string | null,
+  description?: string | null,
+  specifics?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="quoted_post full type">
+
+```text
+{
+  object: string,
+  id: string,
+  share_url: string,
+  created_at: string,
+  title?: string | null,
+  text: string,
+  author: {
+    id: string,
+    object: string,
+    type: string,
+    public_identifier?: string | null,
+    display_name: string,
+    first_name?: string | null,
+    last_name?: string | null,
+    profile_url?: string | null,
+    public_picture_url?: string | null,
+    private_picture_download_url?: string | null,
+    description?: string | null,
+    specifics?: any | null
+  },
+  user_reacted: boolean | string,
+  permissions: {
+    can_share: boolean,
+    can_react: boolean,
+    can_post_comments: boolean
+  },
+  reactions_counter: any[] | null,
+  comments_counter: number | null,
+  reposts_counter: number | null,
+  poll?: {
+    id: string,
+    total_votes_count: number,
+    question: string,
+    is_open: boolean,
+    options: any[]
+  } | null,
+  event?: {
+    id: string,
+    name: string,
+    url?: string | null,
+    online: boolean,
+    location?: string | null,
+    description?: string | null,
+    public_picture_url?: string | null,
+    starts_on?: string | null,
+    ends_on?: string | null
+  } | null,
+  attachments: any[],
+  analytics?: {
+    impressions_counter?: number | null,
+    engagements_counter?: number | null,
+    engagement_rate?: number | null,
+    clicks_counter?: number | null,
+    clickthrough_rate?: number | null,
+    page_viewers_from_this_post_counter?: number | null,
+    followers_gained_from_this_post_counter?: number | null,
+    users_reached_counter?: number | null
+  } | null,
+  specifics?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateComment
+
+`posts.updateComment`
+
+Edit a comment the account wrote (LinkedIn only). The change is public
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.posts.updateComment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `string` | Yes | The ID of the Post where the comment is. Use IDs from *Get a Post*, *Create a Post* or *List all User's Posts* methods responses only. |
+| `comment_id` | `string` | Yes | The ID of the Comment to update. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `text` | `string` | Yes | Updated textual content of the comment. User mentions can be added by inserting an @ followed by the `id` or `public_identifier` of the user (example: @JohnDoe). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+| `id` | `string` | Yes | The ID of the comment. |
+| `thread_id` | `string \| null` | No | The ID of the thread if this is a reply to another comment. |
+| `author` | `object` | Yes | The author of the comment. |
+| `created_at` | `string` | Yes | The creation date of the comment. Uses ISO 8601 UTC datetime (YYYY-MM-DDTHH:MM:SS.sssZ). |
+| `text` | `string` | Yes | The text content of the comment. |
+| `attachments` | `object[]` | Yes | List of comment attachments. |
+| `is_sender` | `boolean` | Yes | Is the current user the sender of the comment. |
+| `can_reply` | `boolean` | Yes | Whether the current user can reply to the comment or not. |
+| `can_react` | `boolean` | Yes | Whether the current user can react to the comment or not. |
+| `reply_counter` | `number` | Yes | The number of replies to the comment. |
+| `impressions_counter` | `number \| null` | No | The number of impressions of the comment. |
+| `reactions_counter` | `object[]` | Yes | A list of reactions to the element. |
+
+<AccordionGroup>
+<Accordion title="author full type">
+
+```text
+{
+  id: string,
+  object: string,
+  type: string,
+  public_identifier?: string | null,
+  display_name: string,
+  first_name?: string | null,
+  last_name?: string | null,
+  profile_url?: string | null,
+  public_picture_url?: string | null,
+  private_picture_download_url?: string | null,
+  description?: string | null,
+  specifics?: any | null
+}
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  file_size?: number | null,
+  is_inline?: boolean | null,
+  content_id?: string | null,
+  is_unavailable?: boolean | null,
+  mimetype?: string | null,
+  url?: string | null,
+  url_expires_at?: string | null,
+  content?: string | null,
+  type?: string | null,
+  duration?: number | null,
+  voice_note?: boolean | null,
+  size?: Record<string, any> | null,
+  sticker?: boolean | null,
+  gif?: boolean | null,
+  filename?: string | null,
+  media_type?: string | null,
+  author?: string | null,
+  description?: string | null,
+  display_name?: string | null,
+  organization?: string | null,
+  phones?: any[] | null,
+  emails?: any[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="reactions_counter full type">
+
+```text
+{
+  reaction: string,
+  count: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

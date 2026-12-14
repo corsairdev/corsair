@@ -6,6 +6,7 @@ import type { ZohoCrmRequest } from '../client';
 import {
 	makeZohoCrmHeaderPagedRequest,
 	makeZohoCrmRequest,
+	resolveZohoCrmRegion,
 	ZOHOCRM_UPLOAD_MAX_BYTES,
 } from '../client';
 import type { ZohoCrmContext } from '../index';
@@ -483,11 +484,17 @@ export function createZohoCrmOperation<Id extends ZohoCrmOperationId>(
 			request.mediaType = operation.bodyMediaType;
 		}
 
+		// The account's own data center: its stored api_domain, else `region`.
+		const callCtx = {
+			key: ctx.key,
+			options: { ...ctx.options, region: await resolveZohoCrmRegion(ctx) },
+		};
+
 		// `unknown` because the response is untrusted until the output schema parses it.
 		let response: unknown;
 		if (operation.response === 'file') {
 			request.responseType = 'binary';
-			const binary = await makeZohoCrmRequest(ctx, request);
+			const binary = await makeZohoCrmRequest(callCtx, request);
 			if (!isBinaryResponse(binary))
 				throw new Error('ZohoCrm returned no file');
 			if (!isUsableFile(operation, binary.bytes, binary.contentType)) {
@@ -502,7 +509,7 @@ export function createZohoCrmOperation<Id extends ZohoCrmOperationId>(
 				Accept: 'application/x-ndjson, text/plain, */*',
 				...headers,
 			};
-			const binary = await makeZohoCrmRequest(ctx, request);
+			const binary = await makeZohoCrmRequest(callCtx, request);
 			if (!isBinaryResponse(binary))
 				throw new Error('ZohoCrm returned no body');
 			// A text route answers text or newline-delimited JSON (a command's
@@ -540,12 +547,12 @@ export function createZohoCrmOperation<Id extends ZohoCrmOperationId>(
 			// is still read: JSON is fine, but bytes that aren't JSON point at
 			// something other than ZohoCrm (a proxy page) and throw instead of
 			// counting as a success.
-			decodeMaybeEmpty(id, await makeZohoCrmRequest(ctx, request));
+			decodeMaybeEmpty(id, await makeZohoCrmRequest(callCtx, request));
 			response = { success: true };
 		} else if (operation.headerCursor) {
 			const paging = operation.headerCursor;
 			const page = await makeZohoCrmHeaderPagedRequest(
-				ctx,
+				callCtx,
 				request,
 				paging.header,
 			);
@@ -554,7 +561,7 @@ export function createZohoCrmOperation<Id extends ZohoCrmOperationId>(
 				nextCursor: nextCursorFrom(id, paging.header, page.header),
 			};
 		} else {
-			let result = await makeZohoCrmRequest(ctx, request);
+			let result = await makeZohoCrmRequest(callCtx, request);
 			// Core hands back a non-JSON body as a string; an HTML page there is a
 			// proxy or login page, never a ZohoCrm answer.
 			if (typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result)) {

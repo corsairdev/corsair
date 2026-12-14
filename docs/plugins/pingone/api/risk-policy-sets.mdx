@@ -1,0 +1,1080 @@
+---
+title: "PingOne API: Risk Policy Sets"
+sidebarTitle: "Risk Policy Sets"
+description: "PingOne API reference for Risk Policy Sets: 6 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`riskPolicySets.create`
+
+Adds a risk policy set to the environment. Its predictors are combined by scores (`condition.type` AGGREGATED_SCORES with `condition.aggregatedScores`) or by weights (`condition.aggregatedWeights`), and a targeted policy can carry mitigations. Needs the PingOne permission `risk:create:policy`. The reference documents these request shapes: targeted policy NO scores (PingID users); targeted policy with mitigations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.riskPolicySets.create({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	name: 'Score-based policy',
+	default: false,
+	defaultResult: { level: 'LOW' },
+	riskPolicies: [{
+		name: 'ANONYMOUS_NETWORK_DETECTION',
+		result: { level: 'HIGH' },
+		condition: { value: '${details.anonymousNetworkDetected}', equals: true },
+	}, {
+		name: 'GEOVELOCITY_ANOMALY',
+		result: { level: 'MEDIUM' },
+		condition: { value: '${details.impossibleTravel}', equals: true },
+	}, {
+		name: 'Medium scored policy',
+		result: { level: 'MEDIUM' },
+		condition: {
+			type: 'AGGREGATED_SCORES',
+			aggregatedScores: [{ value: '${details.userLocationAnomaly.level}', score: 40 }, { value: '${details.anonymousNetwork.level}', score: 60 }, { value: '${details.ipRisk.level}', score: 40 }],
+			between: { minScore: 700, maxScore: 900 },
+		},
+	}, {
+		name: 'High scored policy',
+		result: { level: 'HIGH' },
+		condition: {
+			type: 'AGGREGATED_SCORES',
+			aggregatedScores: [{ value: '${details.userLocationAnomaly.level}', score: 40 }, { value: '${details.anonymousNetwork.level}', score: 60 }, { value: '${details.ipRisk.level}', score: 40 }],
+			between: { minScore: 900, maxScore: 1000 },
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `default` | `boolean` | No | A boolean that specifies whether this risk policy set is the environment's default risk policy set, which is used whenever an explicit policySet ID is not specified in the risk policy evaluation request. If this property is not specified, the value defaults to false, and this risk policy set is not regarded as the default risk policy set for the environment. When this property is set to true (in PUT or POST requests), the default property of all other risk policy sets in the environment is set to false. |
+| `defaultResult` | `object` | No | A result object that specifies the default result returned if none of the conditions in the policy set are evaluated to true. At this time, the defaultResultLevel value must be LOW. |
+| `description` | `string` | No | A string that specifies a description for this policy set. This is an optional property. Valid characters consist of any Unicode letter, mark (for example, accent, umlaut), numeric character, punctuation character, or space. Maximum size is 1024 characters. |
+| `environment` | `object` | No | — |
+| `name` | `string` | Yes | A string that specifies a name for this policy set. Valid characters consist of any Unicode letter, mark (for example, accent, umlaut), numeric character, forward slash, dot, apostrophe, underscore, space, or hyphen. Maximum size is 256 characters. |
+| `riskPolicies` | `object[]` | No | An array of policies related to this policy set. |
+| `evaluatedPredictors` | `object[]` | No | The IDs for the predictors to evaluate in this policy set. In POST and PUT requests, if this property is null, all of the licensed predictors are used. |
+| `triggers` | `object[]` | No | An array of triggers related to this policy set. |
+| `targets` | `object` | No | For targeted policies, used to define the conditions for applying the policy. |
+
+<AccordionGroup>
+<Accordion title="defaultResult full type">
+
+```text
+{
+  level: LOW,
+  type?: VALUE | MITIGATION | MITIGATION_FALLBACK
+}
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="riskPolicies full type">
+
+```text
+{
+  condition?: {
+    type?: AGGREGATED_WEIGHTS | AGGREGATED_SCORES | VALUE_COMPARISON | IP_RANGE,
+    contains?: string,
+    ipRange?: string[],
+    value?: string,
+    equals?: string | boolean,
+    aggregatedWeights?: {
+      value: string,
+      weight: number
+    }[],
+    aggregatedScores?: {
+      value: string,
+      score: number
+    }[],
+    between?: {
+      minScore: number,
+      maxScore: number
+    }
+  },
+  description?: string,
+  environment?: {
+  },
+  name: string,
+  priority?: number,
+  result: {
+    level?: LOW | MEDIUM | HIGH,
+    type?: VALUE | MITIGATION | MITIGATION_FALLBACK,
+    value?: string,
+    mitigations?: {
+      action: CUSTOM | DENY | DENY_AND_SUSPEND | VERIFY | MFA | APPROVE,
+      customAction?: string,
+      mfaAuthenticationPolicyId?: string,
+      mfaRegistrationPolicyId?: string,
+      verifyPolicyId?: string
+    }[]
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="evaluatedPredictors full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+
+<Accordion title="triggers full type">
+
+```text
+{
+  type: POLICY_SET_STAGING,
+  policySet: {
+    id: string
+  },
+  expiresAt: string
+}[]
+```
+</Accordion>
+
+<Accordion title="targets full type">
+
+```text
+{
+  condition?: {
+    and?: {
+      list?: string[],
+      contains?: string,
+      type?: STRING_LIST | GROUPS_INTERSECTION
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | The time the resource was created (format ISO-8061). |
+| `default` | `boolean \| null` | No | A boolean that specifies whether this risk policy set is the environment's default risk policy set, which is used whenever an explicit policySet ID is not specified in the risk policy evaluation request. If this property is not specified, the value defaults to false, and this risk policy set is not regarded as the default risk policy set for the environment. When this property is set to true (in PUT or POST requests), the default property of all other risk policy sets in the environment is set to false. |
+| `defaultResult` | `object \| null` | No | A result object that specifies the default result returned if none of the conditions in the policy set are evaluated to true. At this time, the defaultResultLevel value must be LOW. |
+| `description` | `string \| null` | No | A string that specifies a description for this policy set. This is an optional property. Valid characters consist of any Unicode letter, mark (for example, accent, umlaut), numeric character, punctuation character, or space. Maximum size is 1024 characters. |
+| `environment` | `object \| null` | No | — |
+| `id` | `string \| null` | No | A string that specifies the resource’s unique identifier. |
+| `name` | `string \| null` | No | A string that specifies a name for this policy set. Valid characters consist of any Unicode letter, mark (for example, accent, umlaut), numeric character, forward slash, dot, apostrophe, underscore, space, or hyphen. Maximum size is 256 characters. |
+| `riskPolicies` | `object[] \| null` | No | An array of policies related to this policy set. |
+| `updatedAt` | `string \| null` | No | The time the resource was last updated (format ISO-8061). |
+| `evaluatedPredictors` | `object[] \| null` | No | The IDs for the predictors to evaluate in this policy set. In POST and PUT requests, if this property is null, all of the licensed predictors are used. |
+| `triggers` | `object[] \| null` | No | An array of triggers related to this policy set. |
+| `targets` | `object \| null` | No | For targeted policies, used to define the conditions for applying the policy. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="defaultResult full type">
+
+```text
+{
+  level?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="riskPolicies full type">
+
+```text
+{
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  condition?: {
+    type?: string | null,
+    contains?: string | null,
+    ipRange?: string[] | null,
+    value?: string | null,
+    equals?: string | boolean | null,
+    aggregatedWeights?: {
+      value?: string | null,
+      weight?: number | null
+    }[] | null,
+    aggregatedScores?: {
+      value?: string | null,
+      score?: number | null
+    }[] | null,
+    between?: {
+      minScore?: number | null,
+      maxScore?: number | null
+    } | null
+  } | null,
+  createdAt?: string | null,
+  description?: string | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  priority?: number | null,
+  result?: {
+    level?: string | null,
+    type?: string | null,
+    value?: string | null,
+    mitigations?: {
+      action?: string | null,
+      customAction?: string | null,
+      mfaAuthenticationPolicyId?: string | null,
+      mfaRegistrationPolicyId?: string | null,
+      verifyPolicyId?: string | null
+    }[] | null
+  } | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="evaluatedPredictors full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="triggers full type">
+
+```text
+{
+  type?: string | null,
+  policySet?: {
+    id?: string | null
+  } | null,
+  expiresAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="targets full type">
+
+```text
+{
+  condition?: {
+    and?: {
+      list?: string[] | null,
+      contains?: string | null,
+      type?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`riskPolicySets.delete`
+
+Deletes the risk policy set identified by its ID in the request URL. Note: The environment's default policy set can be deleted only after another policy set has been designated as the environment's default policy set. Needs the PingOne permission `risk:delete:policy`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.riskPolicySets.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', riskPolicySetID: '2c5de3b8-fafc-507a-aad9-a686e3222dde' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `riskPolicySetID` | `string` | Yes | The ID of the risk policy set. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`riskPolicySets.get`
+
+Returns information about the risk policy set identified by its ID in the request URL. Needs the PingOne permission `risk:read:policy`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.riskPolicySets.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', riskPolicySetID: '2c5de3b8-fafc-507a-aad9-a686e3222dde' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `riskPolicySetID` | `string` | Yes | The ID of the risk policy set. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | The time the resource was created (format ISO-8061). |
+| `default` | `boolean \| null` | No | A boolean that specifies whether this risk policy set is the environment's default risk policy set, which is used whenever an explicit policySet ID is not specified in the risk policy evaluation request. If this property is not specified, the value defaults to false, and this risk policy set is not regarded as the default risk policy set for the environment. When this property is set to true (in PUT or POST requests), the default property of all other risk policy sets in the environment is set to false. |
+| `defaultResult` | `object \| null` | No | A result object that specifies the default result returned if none of the conditions in the policy set are evaluated to true. At this time, the defaultResultLevel value must be LOW. |
+| `description` | `string \| null` | No | A string that specifies a description for this policy set. This is an optional property. Valid characters consist of any Unicode letter, mark (for example, accent, umlaut), numeric character, punctuation character, or space. Maximum size is 1024 characters. |
+| `environment` | `object \| null` | No | — |
+| `id` | `string \| null` | No | A string that specifies the resource’s unique identifier. |
+| `name` | `string \| null` | No | A string that specifies a name for this policy set. Valid characters consist of any Unicode letter, mark (for example, accent, umlaut), numeric character, forward slash, dot, apostrophe, underscore, space, or hyphen. Maximum size is 256 characters. |
+| `riskPolicies` | `object[] \| null` | No | An array of policies related to this policy set. |
+| `updatedAt` | `string \| null` | No | The time the resource was last updated (format ISO-8061). |
+| `evaluatedPredictors` | `object[] \| null` | No | The IDs for the predictors to evaluate in this policy set. In POST and PUT requests, if this property is null, all of the licensed predictors are used. |
+| `triggers` | `object[] \| null` | No | An array of triggers related to this policy set. |
+| `targets` | `object \| null` | No | For targeted policies, used to define the conditions for applying the policy. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="defaultResult full type">
+
+```text
+{
+  level?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="riskPolicies full type">
+
+```text
+{
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  condition?: {
+    type?: string | null,
+    contains?: string | null,
+    ipRange?: string[] | null,
+    value?: string | null,
+    equals?: string | boolean | null,
+    aggregatedWeights?: {
+      value?: string | null,
+      weight?: number | null
+    }[] | null,
+    aggregatedScores?: {
+      value?: string | null,
+      score?: number | null
+    }[] | null,
+    between?: {
+      minScore?: number | null,
+      maxScore?: number | null
+    } | null
+  } | null,
+  createdAt?: string | null,
+  description?: string | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  priority?: number | null,
+  result?: {
+    level?: string | null,
+    type?: string | null,
+    value?: string | null,
+    mitigations?: {
+      action?: string | null,
+      customAction?: string | null,
+      mfaAuthenticationPolicyId?: string | null,
+      mfaRegistrationPolicyId?: string | null,
+      verifyPolicyId?: string | null
+    }[] | null
+  } | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="evaluatedPredictors full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="triggers full type">
+
+```text
+{
+  type?: string | null,
+  policySet?: {
+    id?: string | null
+  } | null,
+  expiresAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="targets full type">
+
+```text
+{
+  condition?: {
+    and?: {
+      list?: string[] | null,
+      contains?: string | null,
+      type?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`riskPolicySets.list`
+
+Returns the list of risk policy sets associated with the environment identified by its ID in the request URL. Needs the PingOne permission `risk:read:policy`. The reference documents these request shapes: with targeted policy order.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.riskPolicySets.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  riskPolicySets?: {
+    _links?: Record<string, {
+      href?: string | null
+    }> | null,
+    createdAt?: string | null,
+    default?: boolean | null,
+    defaultResult?: {
+      level?: string | null,
+      type?: string | null
+    } | null,
+    description?: string | null,
+    environment?: {
+      id?: string | null
+    } | null,
+    id?: string | null,
+    name?: string | null,
+    riskPolicies?: {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      condition?: {
+        type?: string | null,
+        contains?: string | null,
+        ipRange?: string[] | null,
+        value?: string | null,
+        equals?: string | boolean | null,
+        aggregatedWeights?: {
+          value?: string | null,
+          weight?: number | null
+        }[] | null,
+        aggregatedScores?: {
+          value?: string | null,
+          score?: number | null
+        }[] | null,
+        between?: {
+          minScore?: number | null,
+          maxScore?: number | null
+        } | null
+      } | null,
+      createdAt?: string | null,
+      description?: string | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      id?: string | null,
+      name?: string | null,
+      priority?: number | null,
+      result?: {
+        level?: string | null,
+        type?: string | null,
+        value?: string | null,
+        mitigations?: {
+          action?: string | null,
+          customAction?: string | null,
+          mfaAuthenticationPolicyId?: string | null,
+          mfaRegistrationPolicyId?: string | null,
+          verifyPolicyId?: string | null
+        }[] | null
+      } | null,
+      updatedAt?: string | null
+    }[] | null,
+    updatedAt?: string | null,
+    evaluatedPredictors?: {
+      id?: string | null
+    }[] | null,
+    triggers?: {
+      type?: string | null,
+      policySet?: {
+        id?: string | null
+      } | null,
+      expiresAt?: string | null
+    }[] | null,
+    targets?: {
+      condition?: {
+        and?: {
+          list?: string[] | null,
+          contains?: string | null,
+          type?: string | null
+        }[] | null
+      } | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reorder
+
+`riskPolicySets.reorder`
+
+Changes the order of the targeted risk policies in the environment, sent with the content type `application/vnd.pingidentity.policysets.reorder+json`. `targetedRiskPolicySetsOrder` lists the policy IDs in the new order; the fallback risk policy is left out. Needs the PingOne permission `risk:update:policy`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.riskPolicySets.reorder({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	targetedRiskPolicySetsOrder: [{ id: '6af4ef60-fb41-49a6-a203-93824fbcd5dc' }, { id: 'af9555b4-720e-4ea3-87bb-60469bc5e028' }, { id: '1388ae06-89b8-48d7-be12-438daa802603' }, { id: '18c670f7-6566-4609-acf6-d61491943ba3' }, { id: '41b94c9e-42ca-413f-b8a4-8fe298f4e933' }, { id: '77211c41-8231-4423-9686-46772405bbfa' }, { id: '8524d436-329d-4a8c-8422-1486f4bb5ab2' }, { id: 'dbbfd6dc-8c19-4cd9-86b3-dfcd3981ee23' }, { id: '508045bc-9290-4cc1-ae39-77492dafbfd4' }, { id: '60bfe930-e8b5-4c44-a157-87989b1b509c' }, { id: 'a5a076d4-4182-4aa5-8fbd-d2ce5502af3d' }, { id: 'eb2769ed-bb27-473b-8134-95f9385a326f' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `targetedRiskPolicySetsOrder` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="targetedRiskPolicySetsOrder full type">
+
+```text
+{
+  id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  environment?: {
+    href?: string | null
+  } | null,
+  targetedRiskPolicySets.reorder?: {
+    href?: string | null
+  } | null,
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  riskPolicySets?: {
+    _links?: {
+      self?: {
+        href?: string | null
+      } | null,
+      environment?: {
+        href?: string | null
+      } | null
+    } | null,
+    id?: string | null,
+    environment?: {
+      id?: string | null
+    } | null,
+    name?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    defaultResult?: {
+      level?: string | null,
+      type?: string | null
+    } | null,
+    targets?: {
+      condition?: {
+        and?: {
+          list?: string[] | null,
+          contains?: string | null,
+          type?: string | null
+        }[] | null,
+        type?: string | null
+      } | null
+    } | null,
+    riskPolicies?: {
+      id?: string | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      policySet?: {
+        id?: string | null
+      } | null,
+      name?: string | null,
+      priority?: number | null,
+      result?: {
+        mitigations?: {
+          action?: string | null,
+          customAction?: string | null
+        }[] | null,
+        type?: string | null,
+        level?: string | null,
+        value?: string | null
+      } | null,
+      condition?: {
+        equals?: string | null,
+        value?: string | null,
+        type?: string | null,
+        between?: {
+          minScore?: number | null,
+          maxScore?: number | null
+        } | null,
+        aggregatedScores?: {
+          value?: string | null,
+          score?: number | null
+        }[] | null
+      } | null,
+      createdAt?: string | null,
+      updatedAt?: string | null
+    }[] | null,
+    evaluatedPredictors?: {
+      id?: string | null
+    }[] | null,
+    default?: boolean | null
+  }[] | null,
+  targetedRiskPolicySetsOrder?: {
+    id?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`riskPolicySets.update`
+
+Updates the risk policy set identified by its ID in the request URL. You can use this request to add the `triggers` object to a policy set to enable staging of another policy set. Needs the PingOne permission `risk:update:policy`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.riskPolicySets.update({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	riskPolicySetID: '2c5de3b8-fafc-507a-aad9-a686e3222dde',
+	name: 'Example Policy',
+	description: 'This is an example policy.',
+	defaultResult: { level: 'LOW' },
+	riskPolicies: [{
+		name: 'GEOVELOCITY_ANOMALY',
+		result: { level: 'HIGH' },
+		condition: { value: '${details.impossibleTravel}', equals: true },
+	}, {
+		name: 'MEDIUM_WEIGHTED_POLICY',
+		result: { level: 'MEDIUM' },
+		condition: {
+			aggregatedWeights: [{ value: '${details.aggregatedWeights.anonymousNetwork}', weight: 8 }, { value: '${details.aggregatedWeights.geoVelocity}', weight: 4 }, { value: '${details.aggregatedWeights.ipRisk}', weight: 8 }, { value: '${details.aggregatedWeights.ipVelocityByUser}', weight: 5 }, { value: '${details.aggregatedWeights.userRiskBehavior}', weight: 10 }, { value: '${details.aggregatedWeights.userBasedRiskBehavior}', weight: 10 }, { value: '${details.aggregatedWeights.userVelocityByIp}', weight: 5 }],
+			between: { minScore: 40, maxScore: 80 },
+		},
+	}, {
+		name: 'HIGH_WEIGHTED_POLICY',
+		result: { level: 'HIGH' },
+		condition: {
+			aggregatedWeights: [{ value: '${details.aggregatedWeights.anonymousNetwork}', weight: 8 }, { value: '${details.aggregatedWeights.geoVelocity}', weight: 4 }, { value: '${details.aggregatedWeights.ipRisk}', weight: 8 }, { value: '${details.aggregatedWeights.ipVelocityByUser}', weight: 5 }, { value: '${details.aggregatedWeights.userRiskBehavior}', weight: 10 }, { value: '${details.aggregatedWeights.userBasedRiskBehavior}', weight: 10 }, { value: '${details.aggregatedWeights.userVelocityByIp}', weight: 5 }],
+			between: { minScore: 80, maxScore: 100 },
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `riskPolicySetID` | `string` | Yes | The ID of the risk policy set. |
+| `default` | `boolean` | No | A boolean that specifies whether this risk policy set is the environment's default risk policy set, which is used whenever an explicit policySet ID is not specified in the risk policy evaluation request. If this property is not specified, the value defaults to false, and this risk policy set is not regarded as the default risk policy set for the environment. When this property is set to true (in PUT or POST requests), the default property of all other risk policy sets in the environment is set to false. |
+| `defaultResult` | `object` | No | A result object that specifies the default result returned if none of the conditions in the policy set are evaluated to true. At this time, the defaultResultLevel value must be LOW. |
+| `description` | `string` | No | A string that specifies a description for this policy set. This is an optional property. Valid characters consist of any Unicode letter, mark (for example, accent, umlaut), numeric character, punctuation character, or space. Maximum size is 1024 characters. |
+| `environment` | `object` | No | — |
+| `name` | `string` | Yes | A string that specifies a name for this policy set. Valid characters consist of any Unicode letter, mark (for example, accent, umlaut), numeric character, forward slash, dot, apostrophe, underscore, space, or hyphen. Maximum size is 256 characters. |
+| `riskPolicies` | `object[]` | No | An array of policies related to this policy set. |
+| `evaluatedPredictors` | `object[]` | No | The IDs for the predictors to evaluate in this policy set. In POST and PUT requests, if this property is null, all of the licensed predictors are used. |
+| `triggers` | `object[]` | No | An array of triggers related to this policy set. |
+| `targets` | `object` | No | For targeted policies, used to define the conditions for applying the policy. |
+
+<AccordionGroup>
+<Accordion title="defaultResult full type">
+
+```text
+{
+  level: LOW,
+  type?: VALUE | MITIGATION | MITIGATION_FALLBACK
+}
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="riskPolicies full type">
+
+```text
+{
+  condition?: {
+    type?: AGGREGATED_WEIGHTS | AGGREGATED_SCORES | VALUE_COMPARISON | IP_RANGE,
+    contains?: string,
+    ipRange?: string[],
+    value?: string,
+    equals?: string | boolean,
+    aggregatedWeights?: {
+      value: string,
+      weight: number
+    }[],
+    aggregatedScores?: {
+      value: string,
+      score: number
+    }[],
+    between?: {
+      minScore: number,
+      maxScore: number
+    }
+  },
+  description?: string,
+  environment?: {
+  },
+  name: string,
+  priority?: number,
+  result: {
+    level?: LOW | MEDIUM | HIGH,
+    type?: VALUE | MITIGATION | MITIGATION_FALLBACK,
+    value?: string,
+    mitigations?: {
+      action: CUSTOM | DENY | DENY_AND_SUSPEND | VERIFY | MFA | APPROVE,
+      customAction?: string,
+      mfaAuthenticationPolicyId?: string,
+      mfaRegistrationPolicyId?: string,
+      verifyPolicyId?: string
+    }[]
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="evaluatedPredictors full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+
+<Accordion title="triggers full type">
+
+```text
+{
+  type: POLICY_SET_STAGING,
+  policySet: {
+    id: string
+  },
+  expiresAt: string
+}[]
+```
+</Accordion>
+
+<Accordion title="targets full type">
+
+```text
+{
+  condition?: {
+    and?: {
+      list?: string[],
+      contains?: string,
+      type?: STRING_LIST | GROUPS_INTERSECTION
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | The time the resource was created (format ISO-8061). |
+| `default` | `boolean \| null` | No | A boolean that specifies whether this risk policy set is the environment's default risk policy set, which is used whenever an explicit policySet ID is not specified in the risk policy evaluation request. If this property is not specified, the value defaults to false, and this risk policy set is not regarded as the default risk policy set for the environment. When this property is set to true (in PUT or POST requests), the default property of all other risk policy sets in the environment is set to false. |
+| `defaultResult` | `object \| null` | No | A result object that specifies the default result returned if none of the conditions in the policy set are evaluated to true. At this time, the defaultResultLevel value must be LOW. |
+| `description` | `string \| null` | No | A string that specifies a description for this policy set. This is an optional property. Valid characters consist of any Unicode letter, mark (for example, accent, umlaut), numeric character, punctuation character, or space. Maximum size is 1024 characters. |
+| `environment` | `object \| null` | No | — |
+| `id` | `string \| null` | No | A string that specifies the resource’s unique identifier. |
+| `name` | `string \| null` | No | A string that specifies a name for this policy set. Valid characters consist of any Unicode letter, mark (for example, accent, umlaut), numeric character, forward slash, dot, apostrophe, underscore, space, or hyphen. Maximum size is 256 characters. |
+| `riskPolicies` | `object[] \| null` | No | An array of policies related to this policy set. |
+| `updatedAt` | `string \| null` | No | The time the resource was last updated (format ISO-8061). |
+| `evaluatedPredictors` | `object[] \| null` | No | The IDs for the predictors to evaluate in this policy set. In POST and PUT requests, if this property is null, all of the licensed predictors are used. |
+| `triggers` | `object[] \| null` | No | An array of triggers related to this policy set. |
+| `targets` | `object \| null` | No | For targeted policies, used to define the conditions for applying the policy. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="defaultResult full type">
+
+```text
+{
+  level?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="riskPolicies full type">
+
+```text
+{
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  condition?: {
+    type?: string | null,
+    contains?: string | null,
+    ipRange?: string[] | null,
+    value?: string | null,
+    equals?: string | boolean | null,
+    aggregatedWeights?: {
+      value?: string | null,
+      weight?: number | null
+    }[] | null,
+    aggregatedScores?: {
+      value?: string | null,
+      score?: number | null
+    }[] | null,
+    between?: {
+      minScore?: number | null,
+      maxScore?: number | null
+    } | null
+  } | null,
+  createdAt?: string | null,
+  description?: string | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  priority?: number | null,
+  result?: {
+    level?: string | null,
+    type?: string | null,
+    value?: string | null,
+    mitigations?: {
+      action?: string | null,
+      customAction?: string | null,
+      mfaAuthenticationPolicyId?: string | null,
+      mfaRegistrationPolicyId?: string | null,
+      verifyPolicyId?: string | null
+    }[] | null
+  } | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="evaluatedPredictors full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="triggers full type">
+
+```text
+{
+  type?: string | null,
+  policySet?: {
+    id?: string | null
+  } | null,
+  expiresAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="targets full type">
+
+```text
+{
+  condition?: {
+    and?: {
+      list?: string[] | null,
+      contains?: string | null,
+      type?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,618 @@
+---
+title: "Krea API: Image Enhance"
+sidebarTitle: "Image Enhance"
+description: "Krea API reference for Image Enhance: 8 `krea.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Krea API reference](/plugins/krea/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## krea
+
+`imageEnhance.krea`
+
+Enhance or upscale with Krea Enhance. Cheap creative enhancer for adding new details. Max 8K. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.imageEnhance.krea({ image_url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg/1280px-Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | No | Text prompt describing the desired result. |
+| `image_url` | `string` | Yes | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `image_scaling_factor` | `number` | No | Factor to scale the image resolution by (e.g. 2 means 2x; use 1 to skip upscaling). |
+| `rescale_color` | `boolean` | No | Match the original image color palette. |
+| `seed` | `number` | No | Seed for reproducible results. |
+| `ai_strength` | `number` | No | AI strength — how much new detail the model generates. Higher values enhance more aggressively. |
+| `clarity_strength` | `number` | No | Clarity — how strongly the result follows the prompt. |
+| `resemblance_strength` | `number` | No | Resemblance — how faithfully the result preserves the original image structure. |
+| `sharpness` | `number` | No | Sharpness applied to fine detail. Does not affect generation of new detail. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## kreaLegacy
+
+`imageEnhance.kreaLegacy`
+
+Enhance or upscale with Krea Enhance Legacy. Krea's generative legacy enhancer. Max 4K. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.imageEnhance.kreaLegacy({ image_url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg/1280px-Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | No | Text prompt describing the desired result. |
+| `image_url` | `string` | Yes | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `image_scaling_factor` | `number` | No | Factor to scale the image resolution by (e.g. 2 means 2x; use 1 to skip upscaling). |
+| `rescale_color` | `boolean` | No | Match the original image color palette. |
+| `upscaling_activated` | `boolean` | No | Whether to upscale the image. |
+| `ai_strength` | `number` | No | AI strength — how much new detail the model generates. Higher values enhance more aggressively. |
+| `clarity_strength` | `number` | No | Clarity — how strongly the result follows the prompt. |
+| `resemblance_strength` | `number` | No | Resemblance — how faithfully the result preserves the original image structure. |
+| `scene_transfer` | `boolean` | No | Scene Transfer — relight the image using a reference scene. |
+| `scene_image_url` | `string \| ""` | No | Reference scene image URL. Required when scene_transfer is true. |
+| `scene_prompt` | `string` | No | Prompt describing the target scene and lighting. |
+| `scene_strength` | `number` | No | Scene Transfer strength. |
+| `switch_background` | `boolean` | No | Replace the background with the reference scene. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## magnificCreative
+
+`imageEnhance.magnificCreative`
+
+Enhance or upscale with Magnific Creative. Best creative enhancer. Max 10K. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.imageEnhance.magnificCreative({ width: 1024, height: 576, image_url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg/1280px-Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | No | — |
+| `width` | `number` | Yes | — |
+| `height` | `number` | Yes | — |
+| `seed` | `number` | No | — |
+| `image_url` | `string` | Yes | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `output_format` | `png \| jpg \| webp` | No | — |
+| `optimized_for` | `standard \| soft_portraits \| hard_portraits \| art_n_illustration \| videogame_assets \| nature_n_landscapes \| films_n_photography \| 3d_renders \| science_fiction_n_horror` | No | — |
+| `creativity` | `number` | No | — |
+| `hdr` | `number` | No | — |
+| `resemblance` | `number` | No | — |
+| `fractality` | `number` | No | — |
+| `engine` | `automatic \| magnific_illusio \| magnific_sharpy \| magnific_sparkle` | No | — |
+| `upscaling_activated` | `boolean` | No | — |
+| `image_scaling_factor` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## magnificPrecise
+
+`imageEnhance.magnificPrecise`
+
+Enhance or upscale with Magnific Precise. More faithful variant of Magnific. Max 10K. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.imageEnhance.magnificPrecise({ width: 1024, height: 576, image_url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg/1280px-Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `width` | `number` | Yes | — |
+| `height` | `number` | Yes | — |
+| `seed` | `number` | No | — |
+| `image_url` | `string` | Yes | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `output_format` | `png \| jpg \| webp` | No | — |
+| `sharpen` | `number` | No | — |
+| `smart_grain` | `number` | No | — |
+| `ultra_detail` | `number` | No | — |
+| `flavor` | `sublime \| photo \| photo_denoiser` | No | — |
+| `upscaling_activated` | `boolean` | No | — |
+| `image_scaling_factor` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## topazBloom
+
+`imageEnhance.topazBloom`
+
+Enhance or upscale with Topaz Bloom. Creative upscaler that adds new details. Max 10K. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.imageEnhance.topazBloom({ width: 1024, height: 576, image_url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg/1280px-Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | No | — |
+| `width` | `number` | Yes | — |
+| `height` | `number` | Yes | — |
+| `seed` | `number` | No | — |
+| `image_url` | `string` | Yes | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `output_format` | `png \| jpg \| webp` | No | — |
+| `crop_to_fill` | `boolean` | No | — |
+| `creativity` | `number` | No | — |
+| `face_preservation` | `boolean` | No | — |
+| `color_preservation` | `boolean` | No | — |
+| `upscaling_activated` | `boolean` | No | — |
+| `image_scaling_factor` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## topazBloom2
+
+`imageEnhance.topazBloom2`
+
+Enhance or upscale with Topaz Bloom 2. Creative upscaler for GenAI images, reimagined. Max 10K. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.imageEnhance.topazBloom2({ width: 1024, height: 576, image_url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg/1280px-Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | No | — |
+| `width` | `number` | Yes | — |
+| `height` | `number` | Yes | — |
+| `seed` | `number` | No | — |
+| `image_url` | `string` | Yes | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `output_format` | `png \| jpg \| webp` | No | — |
+| `crop_to_fill` | `boolean` | No | — |
+| `creativity` | `number` | No | — |
+| `autoprompt` | `boolean` | No | — |
+| `face_preservation` | `boolean` | No | — |
+| `color_preservation` | `boolean` | No | — |
+| `grain` | `boolean` | No | — |
+| `grain_model` | `silver \| gaussian \| grey` | No | — |
+| `grain_density` | `number` | No | — |
+| `grain_strength` | `number` | No | — |
+| `grain_size` | `number` | No | — |
+| `reference_uri` | `string` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `upscaling_activated` | `boolean` | No | — |
+| `image_scaling_factor` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## topazGenerative
+
+`imageEnhance.topazGenerative`
+
+Enhance or upscale with Topaz Image Upscale. Most powerful creative enhancer. Max 16K. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.imageEnhance.topazGenerative({ width: 1024, height: 576, image_url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg/1280px-Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | No | — |
+| `width` | `number` | Yes | — |
+| `height` | `number` | Yes | — |
+| `seed` | `number` | No | — |
+| `image_url` | `string` | Yes | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `model` | `Redefine \| Recovery \| Recovery V2 \| Reimagine \| Wonder 3 \| Standard MAX \| Recover 3 \| Detail` | No | — |
+| `output_format` | `png \| jpg \| webp` | No | — |
+| `subject_detection` | `All \| Foreground \| Background` | No | — |
+| `face_enhancement` | `boolean` | No | — |
+| `face_enhancement_creativity` | `number` | No | — |
+| `face_enhancement_strength` | `number` | No | — |
+| `crop_to_fill` | `boolean` | No | — |
+| `upscaling_activated` | `boolean` | No | — |
+| `image_scaling_factor` | `number` | No | — |
+| `creativity` | `number` | No | — |
+| `texture` | `number` | No | — |
+| `sharpen` | `number` | No | — |
+| `denoise` | `number` | No | — |
+| `detail` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## topazStandard
+
+`imageEnhance.topazStandard`
+
+Enhance or upscale with Topaz Standard. Powerful faithful upscaler. Up to 22K resolution. Best for photos. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.imageEnhance.topazStandard({
+	width: 1024,
+	height: 576,
+	image_url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg/1280px-Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg',
+	model: 'Standard V2',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | No | — |
+| `width` | `number` | Yes | — |
+| `height` | `number` | Yes | — |
+| `seed` | `number` | No | — |
+| `image_url` | `string` | Yes | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `model` | `Standard V2 \| Low Resolution V2 \| CGI \| High Fidelity V2 \| Upscale High Fidelity V3 \| Text Refine` | Yes | — |
+| `output_format` | `png \| jpg \| webp` | No | — |
+| `subject_detection` | `All \| Foreground \| Background` | No | — |
+| `face_enhancement` | `boolean` | No | — |
+| `face_enhancement_creativity` | `number` | No | — |
+| `face_enhancement_strength` | `number` | No | — |
+| `crop_to_fill` | `boolean` | No | — |
+| `upscaling_activated` | `boolean` | No | — |
+| `image_scaling_factor` | `number` | No | — |
+| `sharpen` | `number` | No | — |
+| `denoise` | `number` | No | — |
+| `fix_compression` | `number` | No | — |
+| `strength` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

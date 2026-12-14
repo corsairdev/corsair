@@ -1,0 +1,164 @@
+---
+title: "Greenhouse API: Job Owners"
+sidebarTitle: "Job Owners"
+description: "Greenhouse API reference for Job Owners: 3 `greenhouse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`jobOwners.create`
+
+Adds a user to a job's hiring team as recruiter, coordinator or sourcer, and returns the job owner row. To add a hiring manager, use `POST /v3/job_hiring_managers`. When `candidate_responsibility` is set, the user replaces the job's responsible recruiter or coordinator. Greenhouse finishes reassigning existing candidates to that user after the response returns. Requires harvest:job_owners:create.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.jobOwners.create({ job_id: 1, user_id: 1, type: 'sourcer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `number` | Yes | Id of the job to assign the user to, from `GET /v3/jobs`. Must belong to your organization. |
+| `user_id` | `number` | Yes | Id of the user to add to the hiring team, from `GET /v3/users`. The user must already exist in your organization and have permission to edit the job. |
+| `type` | `sourcer \| recruiter \| coordinator` | Yes | Hiring-team role to assign. One of `sourcer`, `recruiter`, or `coordinator`. To assign a hiring manager instead, use `POST /v3/job_hiring_managers`. |
+| `candidate_responsibility` | `active \| inactive \| future \| all` | No | For `recruiter` and `coordinator` only, which existing and future candidates on the job this user becomes the responsible owner for: `active` (in-process), `inactive` (rejected and hired), `future` (new applications only), or `all`. Ignored for `sourcer`. If omitted for a recruiter or coordinator, no existing or future candidates are assigned to the user, which can leave new applications without a responsible recruiter — pass `all` to match the legacy V1 `POST /v1/jobs/{id}/hiring_team` behavior. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `job_id` | `number \| null` | No | Id of the job this hiring-team assignment belongs to. References a `/v3/jobs` row. |
+| `user_id` | `number \| null` | No | Id of the user assigned to the job in this role. References a `/v3/users` row. The same user can hold multiple roles on the same job; each role is a separate row. |
+| `type` | `string \| null` | No | Hiring-team role this user holds on the job. One of `sourcer`, `recruiter`, or `coordinator`. Hiring managers are exposed on the separate `/v3/job_hiring_managers` endpoint. |
+| `responsible` | `boolean \| null` | No | If `true`, this user is the responsible recruiter or coordinator for the job — the default assignee for new applications created against this job. Always `false` for `sourcer` rows, which do not carry candidate responsibility. |
+
+
+
+---
+
+## delete
+
+`jobOwners.delete`
+
+Removes a user from one hiring team role on a job, given the job owner row `id` from `GET /v3/job_owners`. To remove a hiring manager, use `DELETE /v3/job_hiring_managers/{id}`. Requires harvest:job_owners:destroy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.greenhouse.api.jobOwners.delete({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`jobOwners.list`
+
+Lists job owners, the rows that put a user on a job's hiring team as recruiter, coordinator or sourcer. For hiring managers, use `GET /v3/job_hiring_managers`. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:job_owners:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.jobOwners.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `user_ids` | `number[]` | No | Return only job owner rows for these Greenhouse user ids (the users assigned as sourcer, recruiter, or coordinator on a job). |
+| `job_ids` | `number[]` | No | Return only job owner rows for these job (hiring plan) ids. |
+| `fields` | `(created_at \| id \| job_id \| responsible \| type \| updated_at \| user_id)[]` | No | Comma separated list of fields to return |
+| `type` | `sourcer \| recruiter \| coordinator` | No | Restrict to hiring-team assignments of this role. One of `sourcer`, `recruiter`, or `coordinator`. Hiring managers are not returned here — list them via `GET /v3/job_hiring_managers`. |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  job_id?: number | null,
+  user_id?: number | null,
+  type?: string | null,
+  responsible?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,185 @@
+---
+title: "WordPress API: Menus"
+sidebarTitle: "Menus"
+description: "WordPress API reference for Menus: 5 `wordpress.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [WordPress API reference](/plugins/wordpress/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`menus.create`
+
+Create a classic menu
+
+**Risk:** `write`
+
+```ts
+await corsair.wordpress.api.menus.create({ name: 'core/latest-posts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string` | No | HTML description of the term. |
+| `name` | `string` | Yes | HTML title for the term. |
+| `slug` | `string` | No | An alphanumeric identifier for the term unique to its type. |
+| `meta` | `object` | No | Meta fields. |
+| `locations` | `string[]` | No | The locations assigned to the menu. |
+| `auto_add` | `boolean` | No | Whether to automatically add top level pages to this menu. |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `unknown`
+
+
+---
+
+## delete
+
+`menus.delete`
+
+Delete a classic menu; WordPress needs force true for this type, which deletes it permanently
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wordpress.api.menus.delete({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier for the term. |
+| `force` | `boolean` | No | Required to be true, as terms do not support trashing. |
+
+
+
+**Output:** `unknown \| unknown`
+
+
+---
+
+## get
+
+`menus.get`
+
+Get one classic menu
+
+**Risk:** `read`
+
+```ts
+await corsair.wordpress.api.menus.get({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier for the term. |
+| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
+
+
+
+**Output:** `unknown`
+
+
+---
+
+## list
+
+`menus.list`
+
+List classic menus, one page at a time, with search and filters
+
+**Risk:** `read`
+
+```ts
+await corsair.wordpress.api.menus.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
+| `page` | `number` | No | Current page of the collection. |
+| `per_page` | `number` | No | Maximum number of items to be returned in result set. |
+| `search` | `string` | No | Limit results to those matching a string. |
+| `exclude` | `number[]` | No | Ensure result set excludes specific IDs. |
+| `include` | `number[]` | No | Limit result set to specific IDs. |
+| `offset` | `number` | No | Offset the result set by a specific number of items. |
+| `order` | `asc \| desc` | No | Order sort attribute ascending or descending. |
+| `orderby` | `id \| include \| name \| slug \| include_slugs \| term_group \| description \| count` | No | Sort collection by term attribute. |
+| `hide_empty` | `boolean` | No | Whether to hide terms not assigned to any posts. |
+| `post` | `number` | No | Limit result set to terms assigned to a specific post. |
+| `slug` | `string[]` | No | Limit result set to terms with one or more specific slugs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `unknown[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set when this page came back full (per_page entries), null once a page comes back short. |
+
+
+
+---
+
+## update
+
+`menus.update`
+
+Update a classic menu: only the fields you pass change
+
+**Risk:** `write`
+
+```ts
+await corsair.wordpress.api.menus.update({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier for the term. |
+| `description` | `string` | No | HTML description of the term. |
+| `name` | `string` | No | HTML title for the term. |
+| `slug` | `string` | No | An alphanumeric identifier for the term unique to its type. |
+| `meta` | `object` | No | Meta fields. |
+| `locations` | `string[]` | No | The locations assigned to the menu. |
+| `auto_add` | `boolean` | No | Whether to automatically add top level pages to this menu. |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `unknown`
+
+
+---
+

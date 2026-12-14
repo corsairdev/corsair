@@ -1,0 +1,153 @@
+---
+title: "Breezy HR API: Pipelines"
+sidebarTitle: "Pipelines"
+description: "Breezy HR API reference for Pipelines: 2 `breezyhr.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Breezy HR API reference](/plugins/breezyhr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`pipelines.get`
+
+Returns the ordered list of stages that make up the specified pipeline, as an array of stage objects (e.g. `id`, `name`, `icon`) — not the full pipeline record (name, dates, etc.). `pipelineId` can be an actual pipeline ID, or the special values `default` / `default_pool` for the company's default position pipeline or talent-pool pipeline. If `pipelineId` doesn't match a pipeline belonging to the company, the stages of Breezy's built-in default pipeline are returned rather than an error.
+
+**Risk:** `read`
+
+```ts
+await corsair.breezyhr.api.pipelines.get({ companyId: 'example-company', pipelineId: '7968c8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | — |
+| `pipelineId` | `string` | Yes | Pipeline ID, or the special values `default` or `default_pool` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `pipeline` | `object[] \| null` | No | — |
+| `creation_date` | `string \| null` | No | — |
+| `updated_date` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pipeline full type">
+
+```text
+{
+  id?: string | null,
+  type?: {
+    id?: string | null,
+    name?: string | null,
+    icon?: string | null
+  } | null | null,
+  name?: string | null,
+  icon?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`pipelines.list`
+
+Returns the company's configured hiring pipelines as a JSON object keyed by pipeline name (e.g. `default`, `default_pool`), where each value is a Pipeline object. A Pipeline lists its ordered stages; each stage carries a type and icon, and stages with automations configured also expose the actions that fire when a candidate enters the stage (message templates, message send delays, and questionnaire delays).
+
+**Risk:** `read`
+
+```ts
+await corsair.breezyhr.api.pipelines.list({ companyId: 'example-company' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  _id?: string | null,
+  name?: string | null,
+  pipeline?: {
+    id?: any | null,
+    type?: {
+      id?: string | null,
+      name?: string | null,
+      icon?: string | null
+    } | null,
+    name?: string | null,
+    icon?: string | null,
+    action_count?: number | null,
+    actions?: {
+      templates?: {
+        message_template_id?: any | null,
+        message_delay?: any | null,
+        should_avoid_nights_and_weekends?: any | null,
+        template_force_no_reply?: any | null,
+        template?: any | null,
+        _id?: any | null,
+        template_force_sender_name?: any | null
+      }[] | null,
+      message_template_id?: string | null,
+      message_delay?: number | null,
+      questionnaire_delay?: number | null,
+      template_sender_name?: string | null,
+      template_force_no_reply?: boolean | null,
+      should_avoid_nights_and_weekends?: boolean | null,
+      questionnaire_id?: string | null,
+      backgroundcheck_result?: {
+        move_to_pass?: {
+          id?: any | null,
+          name?: any | null,
+          icon?: any | null,
+          action_count?: any | null,
+          query_id?: any | null
+        } | null,
+        move_to_fail?: {
+          id?: any | null,
+          name?: any | null,
+          icon?: any | null,
+          action_count?: any | null,
+          query_id?: any | null
+        } | null
+      } | null
+    } | null,
+    query_id?: string | null,
+    visible_to?: string[] | null,
+    temp_actions?: string[] | null,
+    template_force_sender_name?: boolean | null
+  }[] | null,
+  updated_date?: string | null,
+  type?: string | null,
+  creation_date?: string | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

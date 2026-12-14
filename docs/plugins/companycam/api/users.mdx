@@ -1,0 +1,446 @@
+---
+title: "CompanyCam API: Users"
+sidebarTitle: "Users"
+description: "CompanyCam API reference for Users: 7 `companycam.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CompanyCam API reference](/plugins/companycam/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`users.create`
+
+Create users in the connected CompanyCam account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.companycam.api.users.create({
+	user: {
+		first_name: '123',
+		last_name: '123',
+		email_address: 'builder@example.com',
+		password: '123',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  first_name: string,
+  last_name: string,
+  email_address: string,
+  password: string,
+  user_role?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    company_id?: string | null,
+    email_address?: string | null | null,
+    status?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    phone_number?: any | null | null,
+    user_url?: string | null,
+    user_role?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    profile_image?: any[] | null,
+    owner?: boolean | null,
+    deactivated_at?: any | null | null,
+    last_sign_in_at?: string | null | null,
+    sign_in_count?: number | null
+  } | null,
+  errors?: any[] | null,
+  meta?: {
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`users.delete`
+
+Remove users selected by the supplied identifiers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.companycam.api.users.delete({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`users.get`
+
+Retrieve users by the documented scope or identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.companycam.api.users.get({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    company_id?: string | null,
+    email_address?: string | null | null,
+    status?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    phone_number?: string | null,
+    user_url?: string | null,
+    user_role?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    profile_image?: any[] | null,
+    owner?: boolean | null,
+    deactivated_at?: any | null | null,
+    last_sign_in_at?: string | null | null,
+    sign_in_count?: number | null
+  } | null,
+  errors?: any[] | null,
+  meta?: {
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCurrent
+
+`users.getCurrent`
+
+Retrieve users by the documented scope or identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.companycam.api.users.getCurrent({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    company_id?: string | null,
+    email_address?: string | null | null,
+    status?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    phone_number?: string | null,
+    user_url?: string | null,
+    user_role?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    profile_image?: any[] | null,
+    owner?: boolean | null,
+    deactivated_at?: any | null | null,
+    last_sign_in_at?: string | null | null,
+    sign_in_count?: number | null
+  } | null,
+  errors?: any[] | null,
+  meta?: {
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`users.list`
+
+List users available to the connected CompanyCam account.
+
+**Risk:** `read`
+
+```ts
+await corsair.companycam.api.users.list({ limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+| `created_after` | `string` | No | ISO 8601 timestamp. Only users created at or after this time. The year must be between 1900 and 9999. |
+| `deactivated_after` | `string` | No | ISO 8601 timestamp. Only users deactivated at or after this time, which also leaves out active users. The year must be between 1900 and 9999. |
+| `limit` | `number` | No | Maximum number of records per page. Defaults to 50; values above 100 are clamped to 100. |
+| `sort` | `name \| created_at_desc \| deactivated_at_desc` | No | Sort order. `name` (the default) orders by first then last name, `created_at_desc` returns recently joined users first, and `deactivated_at_desc` returns recently deactivated users first and only includes deactivated users, so combining it with `status=active` returns nothing. A cursor is only valid with the `sort` it came from; a cursor from a different sort is rejected with a 422, so start over without `after` or `before` when you change `sort`. |
+| `status` | `active \| invited` | No | Narrows the list. `invited` returns users with a pending invitation and is limited to managers and admins. `active` returns accepted, non-deactivated users. Omit it for the default list of accepted users, including deactivated ones. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    company_id?: string | null,
+    email_address?: string | null | null,
+    status?: string | null,
+    first_name?: string | null | null,
+    last_name?: string | null | null,
+    phone_number?: string | null,
+    user_url?: string | null,
+    user_role?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    profile_image?: any[] | null,
+    owner?: boolean | null,
+    deactivated_at?: string | null | null,
+    last_sign_in_at?: string | null | null,
+    sign_in_count?: number | null
+  }[] | null,
+  errors?: any[] | null,
+  meta?: {
+    next_cursor?: string | null | null,
+    prev_cursor?: string | null | null,
+    has_next?: boolean | null,
+    has_prev?: boolean | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## reactivate
+
+`users.reactivate`
+
+Reactivate users in the connected CompanyCam account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.companycam.api.users.reactivate({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    company_id?: string | null,
+    email_address?: string | null,
+    status?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    user_url?: string | null,
+    user_role?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    profile_image?: any[] | null,
+    phone_number?: string | null,
+    owner?: boolean | null,
+    deactivated_at?: any | null | null,
+    last_sign_in_at?: any | null | null,
+    sign_in_count?: number | null
+  } | null,
+  errors?: any[] | null,
+  meta?: {
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`users.update`
+
+Update users in the connected CompanyCam account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.companycam.api.users.update({
+	id: 123,
+	user: { first_name: '123' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `user` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  user_role?: string,
+  job_title?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    company_id?: string | null,
+    email_address?: string | null | null,
+    status?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    phone_number?: string | null,
+    user_url?: string | null,
+    user_role?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    profile_image?: any[] | null,
+    owner?: boolean | null,
+    deactivated_at?: any | null | null,
+    last_sign_in_at?: string | null | null,
+    sign_in_count?: number | null
+  } | null,
+  errors?: any[] | null,
+  meta?: {
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,287 @@
+---
+title: "Chili Piper API: Teams"
+sidebarTitle: "Teams"
+description: "Chili Piper API reference for Teams: 6 `chilipiper.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chili Piper API reference](/plugins/chilipiper/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`teams.create`
+
+[operation: team-create] MUTATING Create a team inside a workspace as a routing target. Creates a team inside a workspace to serve as a routing target for distributions. Optionally seed it with initial members (userIds); add more later with team-add-users. → &#123;id, workspaceId, name, members, metadata&#125; see: workspace-list (resolve workspaceId), user-find (resolve emails to member userIds), team-add-users (add more members later).
+
+**Risk:** `write`
+
+```ts
+await corsair.chilipiper.api.teams.create({ workspaceId: '123e4567-e89b-12d3-a456-426614174000', name: 'Inbound routing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `name` | `string` | Yes | The new team's display name. |
+| `members` | `string[]` | No | User ids to add as initial members. Omit to create an empty team. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  workspaceId?: string | null,
+  name?: string | null,
+  members?: string[] | null,
+  metadata?: any | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createUsersAdd
+
+`teams.createUsersAdd`
+
+[operation: team-add-users] MUTATING — IDEMPOTENT Add users to a team so they become routing targets. Adds users to a team so they become routing targets for distributions scoped to it. Already-members are silently skipped. → &#123;id, workspaceId, name, members, metadata&#125; — updated team record see: team-list (find teamId and verify after), user-find (resolve emails to userIds).
+
+**Risk:** `write`
+
+```ts
+await corsair.chilipiper.api.teams.createUsersAdd({
+	teamId: '123e4567-e89b-12d3-a456-426614174000',
+	userIds: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | Yes | — |
+| `userIds` | `string[]` | Yes | User ids to add to the team. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  workspaceId?: string | null,
+  name?: string | null,
+  members?: string[] | null,
+  metadata?: any | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createUsersRemove
+
+`teams.createUsersRemove`
+
+[operation: team-remove-users] MUTATING — DESTRUCTIVE, IDEMPOTENT Remove users from a single team, leaving other memberships intact. Removes users from a single team; their other team memberships are untouched. Non-members are silently skipped. To clear a user from every team at once, use team-remove-users-all instead. → &#123;id, workspaceId, name, members, metadata&#125; — updated team record ⚠ may affect active distributions scoped to this team see: team-list (find teamId and verify after), team-remove-users-all (remove from all teams at once).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.teams.createUsersRemove({
+	teamId: '123e4567-e89b-12d3-a456-426614174000',
+	userIds: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | Yes | — |
+| `userIds` | `string[]` | Yes | User ids to remove from the team. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  workspaceId?: string | null,
+  name?: string | null,
+  members?: string[] | null,
+  metadata?: any | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createUsersRemoveFromAll
+
+`teams.createUsersRemoveFromAll`
+
+[operation: team-remove-users-all] MUTATING — DESTRUCTIVE, IDEMPOTENT Remove users from every team at once, for offboarding. Clears users from every team at once, for offboarding. Pass workspaceIds to limit the sweep to teams in those workspaces; omit for org-wide. Workspace memberships are left intact — use workspace-remove-users-all for those. → &#123;&#125; ⚠ broad scope — affects all matching teams simultaneously; not atomic (partial failure possible); may disrupt active distributions; workspace memberships unaffected (use workspace-remove-users-all separately) see: user-find (resolve userIds), workspace-list (find workspaceIds), team-list (verify after), workspace-remove-users-all (for workspace offboarding).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.teams.createUsersRemoveFromAll({
+	userIds: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceIds` | `string[]` | No | List of workspace ids. If not provided, all workspaces are considered. |
+| `userIds` | `string[]` | Yes | User ids to remove from every team they belong to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChiliPiper accepted the call; it answered with no body. |
+
+
+
+---
+
+## delete
+
+`teams.delete`
+
+[operation: team-delete] MUTATING — DESTRUCTIVE Permanently delete a team. Permanently deletes a team. Fails while any active distribution still references it — reassign those with distribution-update-v3 first. Members stay in the workspace; only the team grouping is removed. → &#123;id, workspaceId, name, members, metadata&#125; — the deleted team record ⚠ irreversible; does not remove members from the workspace see: team-list (find teamId), distribution-update-v3 (reassign before deleting).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.teams.delete({ teamId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  workspaceId?: string | null,
+  name?: string | null,
+  members?: string[] | null,
+  metadata?: any | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`teams.get`
+
+[operation: team-list-put] READ-ONLY List teams and resolve the teamId other calls reference. Lists teams in the org and resolves the teamId that add/remove-users and distribution calls reference. Filters go in the request body (avoiding query-string length limits): workspaceIds, name (substring match), and member (teams containing all given userIds). Defaults to pageSize 200. → &#123;results: [&#123;teamId, name, members&#125;]&#125; see: user-find (resolve email → userId for the member filter).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.teams.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceIds` | `string[]` | No | Restrict results to teams in these workspaces. Omit for all. |
+| `page` | `number` | No | Zero-based page index. Defaults to 0. |
+| `pageSize` | `number` | No | Number of teams per page. |
+| `name` | `string` | No | Free-text term matched against team name. |
+| `member` | `string[]` | No | Restrict results to teams containing any of these user ids. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  results?: {
+    id?: string | null,
+    workspaceId?: string | null,
+    name?: string | null,
+    members?: string[] | null,
+    metadata?: any | null
+  }[] | null,
+  total?: number | null,
+  page?: number | null,
+  pageSize?: number | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

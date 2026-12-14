@@ -1,0 +1,211 @@
+---
+title: "Pleo API: Receipts"
+sidebarTitle: "Receipts"
+description: "Pleo API reference for Receipts: 3 `pleo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pleo API reference](/plugins/pleo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`receipts.download`
+
+Download the receipt file for the specified accounting entry. Pleo issues a temporary link which the plugin uses to fetch the file.
+
+**Risk:** `read`
+
+```ts
+await corsair.pleo.api.receipts.download({ accountingEntryId: 'edb5d48e-6956-4e78-813c-cb27ab8ae2fb', receiptId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountingEntryId` | `string` | Yes | The specific accounting entry ID that you are looking for. |
+| `receiptId` | `string` | Yes | The specific receipt ID that you are looking for. |
+| `file_type` | `EMBED \| ORIGINAL \| THUMBNAIL \| PREVIEW` | No | `ORIGINAL`: The original file as it was uploaded. `THUMBNAIL`: Representation of the original file in a small image. `PREVIEW`: Display of the original file in a concise format. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`receipts.list`
+
+Get all receipts of an accounting entry. The response describes the matching Pleo accounting entries resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.pleo.api.receipts.list({ accountingEntryId: 'edb5d48e-6956-4e78-813c-cb27ab8ae2fb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountingEntryId` | `string` | Yes | — |
+| `source` | `(APP_SHARE \| BOLT \| CAMERA \| CASHBACK \| EMAIL_FETCHING \| EMAIL_FETCHING_BATCHED \| EMAIL_FORWARDING \| GENERATED_RECEIPT \| LOST_RECEIPT \| ROGER \| STOREBOX \| STRIPE \| TRAVELPERK \| USER)[]` | No | Only return Receipts with the given source. Useful for fetching a list of receipts uploaded via particular sources. |
+| `file_type` | `EMBED \| ORIGINAL \| THUMBNAIL \| PREVIEW` | No | `ORIGINAL`: The original file as it was uploaded. `THUMBNAIL`: Representation of the original file in a small image. `PREVIEW`: Display of the original file in a concise format. |
+| `before` | `string` | No | Lower bound of the page of data to return (cannot be used together with [after]) |
+| `after` | `string` | No | Upper bound of the page of data to return (cannot be used together with [before]) |
+| `limit` | `number` | No | The maximum amount of items to return. Never returns more than 100 items |
+| `sorting_order` | `(ASC \| ASC_NULLS_FIRST \| ASC_NULLS_LAST \| DESC \| DESC_NULLS_FIRST \| DESC_NULLS_LAST)[]` | No | The order to sort the results by. Must be the same length as [sortingKeys]; one order per key. |
+| `sorting_keys` | `(createdAt \| id \| size)[]` | No | The keys to sort the results by |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    accountingEntryId?: string | null,
+    createdAt?: string | null,
+    fileType?: string | null,
+    generatedType?: string | null,
+    id?: string | null,
+    mimeType?: string | null,
+    ocrDocumentId?: string | null,
+    sizeInBytes?: number | null,
+    source?: string | null,
+    url?: string | null
+  }[] | null,
+  pagination?: {
+    currentRequestPagination?: {
+      after?: string | null,
+      before?: string | null,
+      limit?: number | null,
+      offset?: number | null,
+      parameters?: Record<string, string[]> | null,
+      sortingKeys?: string[] | null,
+      sortingOrder?: string[] | null
+    } | null,
+    endCursor?: string | null,
+    hasNextPage?: boolean | null,
+    hasPreviousPage?: boolean | null,
+    startCursor?: string | null,
+    total?: number | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`receipts.search`
+
+Apply filters to search for specific accounting entry receipts. The response describes the matching Pleo accounting entries resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.pleo.api.receipts.search({ includeDeleted: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | No | Return only receipts of the given Company Id. Required if `partner_id` or `organization_id` is not provided. |
+| `partner_id` | `string` | No | Return only receipts of the specific companies associated with the given Partner ID. Required if `company_id` or `organization_id` is not provided. |
+| `organization_id` | `string` | No | Return only receipts of the specific companies associated with the given Organization ID. Required if `company_id` or `partner_id` is not provided. |
+| `before` | `string` | No | Lower bound of the page of data to return (cannot be used together with [after]) |
+| `after` | `string` | No | Upper bound of the page of data to return (cannot be used together with [before]) |
+| `limit` | `number` | No | The maximum amount of items to return. Never returns more than 100 items |
+| `sorting_order` | `(ASC \| ASC_NULLS_FIRST \| ASC_NULLS_LAST \| DESC \| DESC_NULLS_FIRST \| DESC_NULLS_LAST)[]` | No | The order to sort the results by. Must be the same length as [sortingKeys]; one order per key. |
+| `sorting_keys` | `(createdAt \| id \| size)[]` | No | The keys to sort the results by |
+| `accountingEntryIds` | `string[]` | No | Only return receipts for the given accounting entry ID. |
+| `employeeIds` | `string[]` | No | Only return receipts for the given Employee ID. |
+| `fileType` | `EMBED \| ORIGINAL \| THUMBNAIL \| PREVIEW` | No | `ORIGINAL`: The original file as it was uploaded. `THUMBNAIL`: Representation of the original file in a small image. `PREVIEW`: Display of the original file in a concise format. |
+| `includeDeleted` | `boolean` | Yes | Include deleted receipts |
+| `mimeType` | `(unknown \| application/pdf \| application/postscript \| application/xml \| image/jpeg \| image/png \| image/heic \| image/heif \| image/gif \| text/xml)[]` | No | Only return receipts with the given mime type. Useful for fetching a list of receipts uploaded with particular mime types. |
+| `source` | `(APP_SHARE \| BOLT \| CAMERA \| CASHBACK \| EMAIL_FETCHING \| EMAIL_FETCHING_BATCHED \| EMAIL_FORWARDING \| GENERATED_RECEIPT \| LOST_RECEIPT \| ROGER \| STOREBOX \| STRIPE \| TRAVELPERK \| USER)[]` | No | Only return receipts that are uploaded from the specific source. Useful for fetching a list of receipts uploaded via particular sources. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    accountingEntryId?: string | null,
+    createdAt?: string | null,
+    fileType?: string | null,
+    generatedType?: string | null,
+    id?: string | null,
+    mimeType?: string | null,
+    ocrDocumentId?: string | null,
+    sizeInBytes?: number | null,
+    source?: string | null,
+    url?: string | null
+  }[] | null,
+  pagination?: {
+    currentRequestPagination?: {
+      after?: string | null,
+      before?: string | null,
+      limit?: number | null,
+      offset?: number | null,
+      parameters?: Record<string, string[]> | null,
+      sortingKeys?: string[] | null,
+      sortingOrder?: string[] | null
+    } | null,
+    endCursor?: string | null,
+    hasNextPage?: boolean | null,
+    hasPreviousPage?: boolean | null,
+    startCursor?: string | null,
+    total?: number | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

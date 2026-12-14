@@ -1,0 +1,124 @@
+---
+title: "Gorgias API: Files"
+sidebarTitle: "Files"
+description: "Gorgias API reference for Files: 2 `gorgias.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gorgias API reference](/plugins/gorgias/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## downloadFile
+
+`files.downloadFile`
+
+Gorgias REST: Download a file.
+
+**Risk:** `read`
+
+```ts
+await corsair.gorgias.api.files.downloadFile({"path":{"file_type":"attachment","domain_hash":"Hna8kldnmlal","resource_name":"file-resource.png"}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+Returns `{ kind: "binary", contentType, base64, sizeBytes }`. The signed redirect URL is followed internally and is never returned or logged. Downloads above the client safety limit of 20 MiB are rejected.
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  file_type: string,
+  domain_hash: string,
+  resource_name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `binary` | Yes | — |
+| `contentType` | `string \| null` | No | — |
+| `base64` | `string \| null` | No | — |
+| `sizeBytes` | `number \| null` | No | — |
+
+
+
+---
+
+## uploadFiles
+
+`files.uploadFiles`
+
+Gorgias REST: Upload files.
+
+**Risk:** `write`
+
+```ts
+await corsair.gorgias.api.files.uploadFiles({"body":{"files":[{"filename":"file.txt","contentType":"text/plain","contentBase64":"SGVsbG8="}]}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+
+Provide one to ten files in body.files using filename, contentType, and base64-encoded contentBase64. The client caps combined upload data at 20 MiB.
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  type?: public_attachment | attachment | profile_picture | widget_picture
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  files: {
+    filename: string,
+    contentType: string,
+    contentBase64: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  content_type?: string | null,
+  name?: string | null,
+  size?: number | string | null,
+  url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

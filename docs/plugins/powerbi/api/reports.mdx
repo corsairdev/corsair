@@ -1,0 +1,705 @@
+---
+title: "Power BI API: Reports"
+sidebarTitle: "Reports"
+description: "Power BI API reference for Reports: 10 `powerbi.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Power BI API reference](/plugins/powerbi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clone
+
+`reports.clone`
+
+Clones the specified report from **My workspace**.
+
+**Risk:** `write`
+
+```ts
+await corsair.powerbi.api.reports.clone({ reportId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', name: 'Sales analytics' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `string` | Yes | The report ID |
+| `name` | `string` | Yes | The new report name |
+| `targetWorkspaceId` | `string` | No | Optional. Parameter for specifying the target workspace ID. An empty GUID (`00000000-0000-0000-0000-000000000000`) indicates **My workspace**. If this parameter isn't provided, the new report will be cloned within the same workspace as the source report. |
+| `targetModelId` | `string` | No | Optional. Parameter for specifying the target associated dataset ID. If not provided, the new report will be associated with the same dataset as the source report. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The report ID |
+| `name` | `string \| null` | No | The name of the report. App reports start with the prefix [App]. |
+| `datasetId` | `string \| null` | No | The dataset ID of the report |
+| `appId` | `string \| null` | No | The app ID, returned only if the report belongs to an app |
+| `description` | `string \| null` | No | The report description |
+| `reportType` | `string \| null` | No | The report type |
+| `originalReportId` | `string \| null` | No | The actual report ID when the workspace is published as an app. |
+| `isOwnedByMe` | `boolean \| null` | No | Indicates whether the current user has the ability to either modify or create a copy of the report. |
+| `format` | `string \| null` | No | The report definition format type. For **PowerBIReport**: - [PBIR](https://learn.microsoft.com/power-bi/developer/projects/projects-report?tabs=v2%2Cdesktop#pbir-format) - [PBIRLegacy](https://learn.microsoft.com/power-bi/developer/projects/projects-report?tabs=v2%2Cdesktop#reportjson) For **PaginatedReport**: - [`RDL`](https://learn.microsoft.com/power-bi/paginated-reports/report-definition-language) |
+| `webUrl` | `string \| null` | No | The web URL of the report |
+| `embedUrl` | `string \| null` | No | The embed URL of the report |
+| `users` | `object[] \| null` | No | (Empty value) The user access details for a Power BI report. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI report by using the [Get Report Users as Admin](https://learn.microsoft.com/rest/api/power-bi/admin/reports-get-report-users-as-admin) API call, or the [PostWorkspaceInfo](https://learn.microsoft.com/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call with the `getArtifactUsers` parameter. |
+| `subscriptions` | `object[] \| null` | No | (Empty Value) The subscription details for a Power BI item (such as a report or a dashboard). This property will be removed from the payload response in an upcoming release. You can retrieve subscription information for a Power BI report by using the [Get Report Subscriptions as Admin](https://learn.microsoft.com/rest/api/power-bi/admin/reports-get-report-subscriptions-as-admin) API call. |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  emailAddress?: string | null,
+  displayName?: string | null,
+  identifier?: string | null,
+  graphId?: string | null,
+  userType?: string | null,
+  principalType?: string | null,
+  profile?: {
+    id?: string | null,
+    displayName?: string | null
+  } | null,
+  reportUserAccessRight?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subscriptions full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  artifactId?: string | null,
+  artifactDisplayName?: string | null,
+  subArtifactDisplayName?: string | null,
+  artifactType?: string | null,
+  isEnabled?: boolean | null,
+  frequency?: string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  linkToContent?: boolean | null,
+  previewImage?: boolean | null,
+  attachmentFormat?: string | null,
+  users?: {
+    emailAddress?: string | null,
+    displayName?: string | null,
+    identifier?: string | null,
+    graphId?: string | null,
+    userType?: string | null,
+    principalType?: string | null,
+    profile?: {
+      id?: string | null,
+      displayName?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cloneForWorkspace
+
+`reports.cloneForWorkspace`
+
+Clones the specified report from the specified workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.powerbi.api.reports.cloneForWorkspace({ groupId: 'f5cd6b24-4a91-484a-8d51-d64d4bdb548a', reportId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', name: 'Sales analytics' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `reportId` | `string` | Yes | The report ID |
+| `name` | `string` | Yes | The new report name |
+| `targetWorkspaceId` | `string` | No | Optional. Parameter for specifying the target workspace ID. An empty GUID (`00000000-0000-0000-0000-000000000000`) indicates **My workspace**. If this parameter isn't provided, the new report will be cloned within the same workspace as the source report. |
+| `targetModelId` | `string` | No | Optional. Parameter for specifying the target associated dataset ID. If not provided, the new report will be associated with the same dataset as the source report. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The report ID |
+| `name` | `string \| null` | No | The name of the report. App reports start with the prefix [App]. |
+| `datasetId` | `string \| null` | No | The dataset ID of the report |
+| `appId` | `string \| null` | No | The app ID, returned only if the report belongs to an app |
+| `description` | `string \| null` | No | The report description |
+| `reportType` | `string \| null` | No | The report type |
+| `originalReportId` | `string \| null` | No | The actual report ID when the workspace is published as an app. |
+| `isOwnedByMe` | `boolean \| null` | No | Indicates whether the current user has the ability to either modify or create a copy of the report. |
+| `format` | `string \| null` | No | The report definition format type. For **PowerBIReport**: - [PBIR](https://learn.microsoft.com/power-bi/developer/projects/projects-report?tabs=v2%2Cdesktop#pbir-format) - [PBIRLegacy](https://learn.microsoft.com/power-bi/developer/projects/projects-report?tabs=v2%2Cdesktop#reportjson) For **PaginatedReport**: - [`RDL`](https://learn.microsoft.com/power-bi/paginated-reports/report-definition-language) |
+| `webUrl` | `string \| null` | No | The web URL of the report |
+| `embedUrl` | `string \| null` | No | The embed URL of the report |
+| `users` | `object[] \| null` | No | (Empty value) The user access details for a Power BI report. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI report by using the [Get Report Users as Admin](https://learn.microsoft.com/rest/api/power-bi/admin/reports-get-report-users-as-admin) API call, or the [PostWorkspaceInfo](https://learn.microsoft.com/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call with the `getArtifactUsers` parameter. |
+| `subscriptions` | `object[] \| null` | No | (Empty Value) The subscription details for a Power BI item (such as a report or a dashboard). This property will be removed from the payload response in an upcoming release. You can retrieve subscription information for a Power BI report by using the [Get Report Subscriptions as Admin](https://learn.microsoft.com/rest/api/power-bi/admin/reports-get-report-subscriptions-as-admin) API call. |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  emailAddress?: string | null,
+  displayName?: string | null,
+  identifier?: string | null,
+  graphId?: string | null,
+  userType?: string | null,
+  principalType?: string | null,
+  profile?: {
+    id?: string | null,
+    displayName?: string | null
+  } | null,
+  reportUserAccessRight?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subscriptions full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  artifactId?: string | null,
+  artifactDisplayName?: string | null,
+  subArtifactDisplayName?: string | null,
+  artifactType?: string | null,
+  isEnabled?: boolean | null,
+  frequency?: string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  linkToContent?: boolean | null,
+  previewImage?: boolean | null,
+  attachmentFormat?: string | null,
+  users?: {
+    emailAddress?: string | null,
+    displayName?: string | null,
+    identifier?: string | null,
+    graphId?: string | null,
+    userType?: string | null,
+    principalType?: string | null,
+    profile?: {
+      id?: string | null,
+      displayName?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`reports.delete`
+
+Deletes the specified report from **My workspace**.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.powerbi.api.reports.delete({ reportId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `string` | Yes | The report ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PowerBi accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteForWorkspace
+
+`reports.deleteForWorkspace`
+
+Deletes the specified report from the specified workspace.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.powerbi.api.reports.deleteForWorkspace({ groupId: 'f5cd6b24-4a91-484a-8d51-d64d4bdb548a', reportId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `reportId` | `string` | Yes | The report ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PowerBi accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`reports.get`
+
+Returns the specified report from **My workspace**.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.reports.get({ reportId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `string` | Yes | The report ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The report ID |
+| `name` | `string \| null` | No | The name of the report. App reports start with the prefix [App]. |
+| `datasetId` | `string \| null` | No | The dataset ID of the report |
+| `appId` | `string \| null` | No | The app ID, returned only if the report belongs to an app |
+| `description` | `string \| null` | No | The report description |
+| `reportType` | `string \| null` | No | The report type |
+| `originalReportId` | `string \| null` | No | The actual report ID when the workspace is published as an app. |
+| `isOwnedByMe` | `boolean \| null` | No | Indicates whether the current user has the ability to either modify or create a copy of the report. |
+| `format` | `string \| null` | No | The report definition format type. For **PowerBIReport**: - [PBIR](https://learn.microsoft.com/power-bi/developer/projects/projects-report?tabs=v2%2Cdesktop#pbir-format) - [PBIRLegacy](https://learn.microsoft.com/power-bi/developer/projects/projects-report?tabs=v2%2Cdesktop#reportjson) For **PaginatedReport**: - [`RDL`](https://learn.microsoft.com/power-bi/paginated-reports/report-definition-language) |
+| `webUrl` | `string \| null` | No | The web URL of the report |
+| `embedUrl` | `string \| null` | No | The embed URL of the report |
+| `users` | `object[] \| null` | No | (Empty value) The user access details for a Power BI report. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI report by using the [Get Report Users as Admin](https://learn.microsoft.com/rest/api/power-bi/admin/reports-get-report-users-as-admin) API call, or the [PostWorkspaceInfo](https://learn.microsoft.com/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call with the `getArtifactUsers` parameter. |
+| `subscriptions` | `object[] \| null` | No | (Empty Value) The subscription details for a Power BI item (such as a report or a dashboard). This property will be removed from the payload response in an upcoming release. You can retrieve subscription information for a Power BI report by using the [Get Report Subscriptions as Admin](https://learn.microsoft.com/rest/api/power-bi/admin/reports-get-report-subscriptions-as-admin) API call. |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  emailAddress?: string | null,
+  displayName?: string | null,
+  identifier?: string | null,
+  graphId?: string | null,
+  userType?: string | null,
+  principalType?: string | null,
+  profile?: {
+    id?: string | null,
+    displayName?: string | null
+  } | null,
+  reportUserAccessRight?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subscriptions full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  artifactId?: string | null,
+  artifactDisplayName?: string | null,
+  subArtifactDisplayName?: string | null,
+  artifactType?: string | null,
+  isEnabled?: boolean | null,
+  frequency?: string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  linkToContent?: boolean | null,
+  previewImage?: boolean | null,
+  attachmentFormat?: string | null,
+  users?: {
+    emailAddress?: string | null,
+    displayName?: string | null,
+    identifier?: string | null,
+    graphId?: string | null,
+    userType?: string | null,
+    principalType?: string | null,
+    profile?: {
+      id?: string | null,
+      displayName?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getForWorkspace
+
+`reports.getForWorkspace`
+
+Returns the specified report from the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.reports.getForWorkspace({ groupId: 'f5cd6b24-4a91-484a-8d51-d64d4bdb548a', reportId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `reportId` | `string` | Yes | The report ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The report ID |
+| `name` | `string \| null` | No | The name of the report. App reports start with the prefix [App]. |
+| `datasetId` | `string \| null` | No | The dataset ID of the report |
+| `appId` | `string \| null` | No | The app ID, returned only if the report belongs to an app |
+| `description` | `string \| null` | No | The report description |
+| `reportType` | `string \| null` | No | The report type |
+| `originalReportId` | `string \| null` | No | The actual report ID when the workspace is published as an app. |
+| `isOwnedByMe` | `boolean \| null` | No | Indicates whether the current user has the ability to either modify or create a copy of the report. |
+| `format` | `string \| null` | No | The report definition format type. For **PowerBIReport**: - [PBIR](https://learn.microsoft.com/power-bi/developer/projects/projects-report?tabs=v2%2Cdesktop#pbir-format) - [PBIRLegacy](https://learn.microsoft.com/power-bi/developer/projects/projects-report?tabs=v2%2Cdesktop#reportjson) For **PaginatedReport**: - [`RDL`](https://learn.microsoft.com/power-bi/paginated-reports/report-definition-language) |
+| `webUrl` | `string \| null` | No | The web URL of the report |
+| `embedUrl` | `string \| null` | No | The embed URL of the report |
+| `users` | `object[] \| null` | No | (Empty value) The user access details for a Power BI report. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI report by using the [Get Report Users as Admin](https://learn.microsoft.com/rest/api/power-bi/admin/reports-get-report-users-as-admin) API call, or the [PostWorkspaceInfo](https://learn.microsoft.com/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call with the `getArtifactUsers` parameter. |
+| `subscriptions` | `object[] \| null` | No | (Empty Value) The subscription details for a Power BI item (such as a report or a dashboard). This property will be removed from the payload response in an upcoming release. You can retrieve subscription information for a Power BI report by using the [Get Report Subscriptions as Admin](https://learn.microsoft.com/rest/api/power-bi/admin/reports-get-report-subscriptions-as-admin) API call. |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  emailAddress?: string | null,
+  displayName?: string | null,
+  identifier?: string | null,
+  graphId?: string | null,
+  userType?: string | null,
+  principalType?: string | null,
+  profile?: {
+    id?: string | null,
+    displayName?: string | null
+  } | null,
+  reportUserAccessRight?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subscriptions full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  artifactId?: string | null,
+  artifactDisplayName?: string | null,
+  subArtifactDisplayName?: string | null,
+  artifactType?: string | null,
+  isEnabled?: boolean | null,
+  frequency?: string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  linkToContent?: boolean | null,
+  previewImage?: boolean | null,
+  attachmentFormat?: string | null,
+  users?: {
+    emailAddress?: string | null,
+    displayName?: string | null,
+    identifier?: string | null,
+    graphId?: string | null,
+    userType?: string | null,
+    principalType?: string | null,
+    profile?: {
+      id?: string | null,
+      displayName?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`reports.list`
+
+Returns a list of reports from **My workspace**.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.reports.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | OData context |
+| `value` | `object[] \| null` | No | The report collection |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  datasetId?: string | null,
+  appId?: string | null,
+  description?: string | null,
+  reportType?: string | null,
+  originalReportId?: string | null,
+  isOwnedByMe?: boolean | null,
+  format?: string | null,
+  webUrl?: string | null,
+  embedUrl?: string | null,
+  users?: {
+    emailAddress?: string | null,
+    displayName?: string | null,
+    identifier?: string | null,
+    graphId?: string | null,
+    userType?: string | null,
+    principalType?: string | null,
+    profile?: {
+      id?: string | null,
+      displayName?: string | null
+    } | null,
+    reportUserAccessRight?: string | null
+  }[] | null,
+  subscriptions?: {
+    id?: string | null,
+    title?: string | null,
+    artifactId?: string | null,
+    artifactDisplayName?: string | null,
+    subArtifactDisplayName?: string | null,
+    artifactType?: string | null,
+    isEnabled?: boolean | null,
+    frequency?: string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    linkToContent?: boolean | null,
+    previewImage?: boolean | null,
+    attachmentFormat?: string | null,
+    users?: {
+      emailAddress?: string | null,
+      displayName?: string | null,
+      identifier?: string | null,
+      graphId?: string | null,
+      userType?: string | null,
+      principalType?: string | null,
+      profile?: {
+        id?: string | null,
+        displayName?: string | null
+      } | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForWorkspace
+
+`reports.listForWorkspace`
+
+Returns a list of reports from the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.reports.listForWorkspace({ groupId: 'f5cd6b24-4a91-484a-8d51-d64d4bdb548a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | OData context |
+| `value` | `object[] \| null` | No | The report collection |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  datasetId?: string | null,
+  appId?: string | null,
+  description?: string | null,
+  reportType?: string | null,
+  originalReportId?: string | null,
+  isOwnedByMe?: boolean | null,
+  format?: string | null,
+  webUrl?: string | null,
+  embedUrl?: string | null,
+  users?: {
+    emailAddress?: string | null,
+    displayName?: string | null,
+    identifier?: string | null,
+    graphId?: string | null,
+    userType?: string | null,
+    principalType?: string | null,
+    profile?: {
+      id?: string | null,
+      displayName?: string | null
+    } | null,
+    reportUserAccessRight?: string | null
+  }[] | null,
+  subscriptions?: {
+    id?: string | null,
+    title?: string | null,
+    artifactId?: string | null,
+    artifactDisplayName?: string | null,
+    subArtifactDisplayName?: string | null,
+    artifactType?: string | null,
+    isEnabled?: boolean | null,
+    frequency?: string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    linkToContent?: boolean | null,
+    previewImage?: boolean | null,
+    attachmentFormat?: string | null,
+    users?: {
+      emailAddress?: string | null,
+      displayName?: string | null,
+      identifier?: string | null,
+      graphId?: string | null,
+      userType?: string | null,
+      principalType?: string | null,
+      profile?: {
+        id?: string | null,
+        displayName?: string | null
+      } | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rebind
+
+`reports.rebind`
+
+Rebinds the specified report from **My workspace** to the specified dataset.
+
+**Risk:** `write`
+
+```ts
+await corsair.powerbi.api.reports.rebind({ reportId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', datasetId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `string` | Yes | The report ID |
+| `datasetId` | `string` | Yes | The new dataset for the rebound report. If the dataset resides in a different workspace than the report, a shared dataset will be created in the report's workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PowerBi accepted the call; it answered with no body. |
+
+
+
+---
+
+## rebindForWorkspace
+
+`reports.rebindForWorkspace`
+
+Rebinds the specified report from the specified workspace to the specified dataset.
+
+**Risk:** `write`
+
+```ts
+await corsair.powerbi.api.reports.rebindForWorkspace({ groupId: 'f5cd6b24-4a91-484a-8d51-d64d4bdb548a', reportId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', datasetId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `reportId` | `string` | Yes | The report ID |
+| `datasetId` | `string` | Yes | The new dataset for the rebound report. If the dataset resides in a different workspace than the report, a shared dataset will be created in the report's workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PowerBi accepted the call; it answered with no body. |
+
+
+
+---
+

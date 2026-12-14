@@ -1,0 +1,494 @@
+---
+title: "Greenhouse API: Openings"
+sidebarTitle: "Openings"
+description: "Greenhouse API reference for Openings: 7 `greenhouse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`openings.create`
+
+Adds one open opening to a job and returns it. The call reopens a closed job, which becomes `draft` when its `open_job` approval must be redone. For a `draft` job, the call restarts an already requested `open_job` approval. For any other job, it restarts an already requested `offer_job` approval. A restarted `offer_job` approval blocks new offers until approved again. Approvals reset by reopening the job stay unstarted, so start them with `POST /v3/approval_flows/{id}/request_approvals`. Requires harvest:openings:create.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.openings.create({ job_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `number` | Yes | Id of the parent job (requisition) to add this opening to, from `GET /v3/jobs`. Required. Greenhouse enforces an internal limit of 200 open openings per job; requests that would exceed it are rejected. |
+| `opening_id` | `string` | No | Partner-supplied external identifier for the new opening (e.g. an HRIS or ATS position id). Free-form string, not required to be unique across the organization. Distinct from the Greenhouse `id`. |
+| `custom_fields` | `object[]` | No | Values to set on this opening's opening custom fields. Each entry identifies the field by `custom_field_id` or `name_key` and supplies a `value` whose shape matches the field's `value_type` (see `GET /v3/custom_fields?field_type=opening`). A non-null value for a field that is hidden fails with a 422 naming the field: either the field doesn't apply to the job's offices or departments (`GET /v3/custom_field_offices`, `GET /v3/custom_field_departments`), or a custom field dependency hides it (`GET /v3/custom_field_dependencies`). Dependencies are judged against the opening's values after this request, so set a dependent field's parent in the same request when needed. An explicit `null` for a hidden field is accepted. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  name_key?: string,
+  custom_field_id?: number,
+  value?: string | string | string | string | string | boolean | number | number | string | any | any | number | {
+    amount: number,
+    currency_code: string
+  } | {
+    min_amount: number,
+    max_amount: number,
+    currency_code: string
+  } | {
+    min_value: number,
+    max_value: number
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `job_id` | `number \| null` | No | Id of the parent job (requisition) this opening belongs to. Each opening is a single headcount slot under the job; the job carries the role's configuration and is the source of truth for things like the interview plan and hiring team. |
+| `opened_at` | `string \| null \| null` | No | Timestamp the opening first transitioned to `open` (i.e. became available to be filled), in ISO 8601. `null` while the opening's job is still in `draft`. |
+| `closed_at` | `string \| null \| null` | No | Timestamp the opening was closed, in ISO 8601. `null` while the opening is still `open`. Closing the last open opening on a job automatically closes the job itself. |
+| `sort_order` | `number \| null` | No | Position of the opening within the job's openings list, used to preserve the order in which openings were created or arranged in Greenhouse. |
+| `opening_id` | `string \| null \| null` | No | Partner-supplied external identifier for the opening (e.g. an HRIS or ATS position id). Free-form string, not required to be unique across the organization, and `null` when no external id has been set. Distinct from the Greenhouse `id`. |
+| `application_id` | `number \| null \| null` | No | Id of the application that filled this opening when it was closed as a hire. `null` for openings that are still `open` or that were closed without a hire. |
+| `close_reason_id` | `number \| null \| null` | No | Id of the `close_reason` recorded when the opening was closed (e.g. `Hire - New Headcount`, `On Hold`, `Requisition Cancelled`). `null` when the opening is still `open` or when it was closed without a close reason. Resolve via `GET /v3/close_reasons`. |
+| `target_start_on` | `string \| null \| null` | No | Target start date for the hire that will fill this opening, in ISO 8601 (`YYYY-MM-DD`). `null` when no target start date has been set. |
+| `open` | `boolean \| null` | No | Convenience flag — `true` while the opening is still available to be filled, `false` once it has been closed (filled or otherwise). Equivalent to `closed_at` being `null`. |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+Record<string, {
+  name?: string | null,
+  type?: string | null,
+  value?: {
+  } | null | string | null | number | null | number | null | any[] | null | boolean | null | null
+}> | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`openings.createMany`
+
+Queues one opening creation per row of `data` and returns a `bulk_action_uuid` before any opening is created. Each row works like `POST /v3/openings` but does not restart job approvals. Each row succeeds or fails on its own. Read the outcome from `GET /v3/bulk_requests/{bulk_action_uuid}`. Requires harvest:openings:create.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.openings.createMany({
+	data: [{ job_id: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callback_url` | `string` | No | Optional HTTPS URL Greenhouse will POST to when every row in `data` has finished. Omit to poll `GET /v3/bulk_requests/{bulk_action_uuid}` instead. |
+| `data` | `object[]` | Yes | Array of single-resource create payloads to process. Each item must match the schema of the matching non-bulk POST endpoint. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  job_id: number,
+  opening_id?: string,
+  custom_fields?: {
+    name_key?: string,
+    custom_field_id?: number,
+    value?: string | string | string | string | string | boolean | number | number | string | any | any | number | {
+      amount: number,
+      currency_code: string
+    } | {
+      min_amount: number,
+      max_amount: number,
+      currency_code: string
+    } | {
+      min_value: number,
+      max_value: number
+    } | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bulk_action_uuid` | `string \| null` | No | UUID assigned to the new bulk request. Use this with `GET /v3/bulk_requests/{bulk_action_uuid}` to monitor progress and retrieve per-row results. |
+| `status` | `string \| null` | No | Initial lifecycle state of the new bulk request, typically `building` immediately after creation. See the bulk request response schema for the full set of values. |
+| `status_url` | `string \| null` | No | Relative path that returns the current status of the bulk request. Append this to your Harvest base URL to fetch the latest state. |
+
+
+
+---
+
+## delete
+
+`openings.delete`
+
+Deletes a closed opening that has no offer and is not filled. It cannot be undone. To close an opening and keep it, use `PATCH /v3/openings/{id}`. Requires harvest:openings:destroy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.greenhouse.api.openings.delete({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteMany
+
+`openings.deleteMany`
+
+Queues one deletion per opening id in `data` and returns a `bulk_action_uuid` before any opening is deleted. Each row works like `DELETE /v3/openings/{id}` and succeeds or fails on its own. Only closed, unfilled openings with no offer are deleted, and other rows fail. Read the outcome from `GET /v3/bulk_requests/{bulk_action_uuid}`. Deletions cannot be undone. Requires harvest:openings:destroy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.greenhouse.api.openings.deleteMany({
+	data: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callback_url` | `string` | No | Optional HTTPS URL Greenhouse will POST to when every row in `data` has finished. Omit to poll `GET /v3/bulk_requests/{bulk_action_uuid}` instead. |
+| `data` | `number[]` | Yes | Array of integer ids identifying the records to delete. Each id is dispatched to the matching non-bulk DELETE endpoint in its own Sidekiq job. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bulk_action_uuid` | `string \| null` | No | UUID assigned to the new bulk request. Use this with `GET /v3/bulk_requests/{bulk_action_uuid}` to monitor progress and retrieve per-row results. |
+| `status` | `string \| null` | No | Initial lifecycle state of the new bulk request, typically `building` immediately after creation. See the bulk request response schema for the full set of values. |
+| `status_url` | `string \| null` | No | Relative path that returns the current status of the bulk request. Append this to your Harvest base URL to fetch the latest state. |
+
+
+
+---
+
+## list
+
+`openings.list`
+
+Lists openings, the headcount slots on each job, both open and closed. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:openings:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.openings.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `job_ids` | `number[]` | No | Return only openings on these job (hiring plan) ids. Openings represent headcount on a job, so this filters to the openings belonging to those jobs. |
+| `application_ids` | `number[]` | No | Return only openings currently filled by these application ids. An opening's `application_id` is set when a candidate's application is moved onto the opening; `null` while the opening is still unfilled. |
+| `close_reason_ids` | `number[]` | No | Return only openings closed with one of these `close_reason` ids (e.g. `Hire - New Headcount`, `On Hold`, `Requisition Cancelled`). Resolve ids via `GET /v3/close_reasons`. Open openings have no `close_reason_id` and will not match. |
+| `fields` | `(application_id \| close_reason_id \| closed_at \| created_at \| custom_fields \| id \| job_id \| open \| opened_at \| opening_id \| sort_order \| target_start_on \| updated_at)[]` | No | Comma separated list of fields to return |
+| `opened_at` | `object` | No | Filter by the timestamp the opening transitioned to `open`. Pass any combination of `gte`, `lte`, `gt`, `lt` as ISO-8601 date-times (e.g. `opened_at[gte]=2026-01-01T00:00:00Z`). |
+| `closed_at` | `object` | No | Filter by the timestamp the opening was closed. Pass any combination of `gte`, `lte`, `gt`, `lt` as ISO-8601 date-times. Useful for incrementally syncing recently filled or cancelled headcount. |
+| `custom_field_option_id` | `number` | No | Return only openings that have this `custom_field_option` id selected on any of their single- or multi-select opening custom fields. |
+| `open` | `boolean` | No | When `true`, return only openings that are still available to be filled; when `false`, only openings that have been closed. Omit to return both. |
+| `opening_id` | `string` | No | Return only openings whose partner-supplied `opening_id` matches exactly. Not unique across the organization — multiple openings may share an `opening_id`. |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="opened_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="closed_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  job_id?: number | null,
+  opened_at?: string | null | null,
+  closed_at?: string | null | null,
+  sort_order?: number | null,
+  opening_id?: string | null | null,
+  application_id?: number | null | null,
+  close_reason_id?: number | null | null,
+  target_start_on?: string | null | null,
+  open?: boolean | null,
+  custom_fields?: Record<string, {
+    name?: string | null,
+    type?: string | null,
+    value?: {
+    } | null | string | null | number | null | number | null | any[] | null | boolean | null | null
+  }> | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`openings.update`
+
+Updates an opening's details, or opens or closes it with `status`, and returns the opening. Closing a job's last open opening also closes the job. Reopening an opening on a closed job reopens the job, which becomes `draft` when its `open_job` approval must be redone. Reopening, changing `opening_id` or sending an approval custom field restarts a requested job approval, as `POST /v3/openings` does. Approvals reset by reopening the job stay unstarted, so start them with `POST /v3/approval_flows/{id}/request_approvals`. Requires harvest:openings:update.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.openings.update({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `job_id` | `number` | No | Id of the job (requisition) this opening belongs to. Provided to disambiguate the opening; reassigning an opening to a different job is not supported. |
+| `opening_id` | `string` | No | Partner-supplied external identifier for the opening (e.g. an HRIS or ATS position id). Free-form string, not required to be unique across the organization. |
+| `close_reason_id` | `number` | No | ID of the `close_reason` to record when closing the opening, for example Hire - New Headcount, On Hold, or Requisition Cancelled. Resolve via `GET /v3/close_reasons`. On an open opening, supplying `close_reason_id` without also setting status to closed returns 422; on an already-closed opening, `close_reason_id` can be updated on its own. |
+| `status` | `open \| closed` | No | Transition the opening's lifecycle. Pass `closed` to close an open opening (optionally with `close_reason_id`); pass `open` to reopen a closed opening that has not been filled. |
+| `target_start_on` | `string` | No | Target start date for the hire that will fill this opening, in ISO 8601 (`YYYY-MM-DD`). |
+| `custom_fields` | `object[]` | No | Values to set on the opening's custom fields. Fields you leave out keep their values. Each entry names the field by `custom_field_id` or `name_key` with a `value` matching its `value_type`. `GET /v3/custom_fields?field_type=opening` lists the opening fields and their types. A non-null value for a field that is hidden fails with a 422 naming the field: either the field doesn't apply to the job's offices or departments (`GET /v3/custom_field_offices`, `GET /v3/custom_field_departments`), or a custom field dependency hides it (`GET /v3/custom_field_dependencies`). Dependencies are judged against the opening's values after this request, so set a dependent field's parent in the same request when needed. An explicit `null` for a hidden field is accepted. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  name_key?: string,
+  custom_field_id?: number,
+  value?: string | string | string | string | string | boolean | number | number | string | any | any | number | {
+    amount: number,
+    currency_code: string
+  } | {
+    min_amount: number,
+    max_amount: number,
+    currency_code: string
+  } | {
+    min_value: number,
+    max_value: number
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `job_id` | `number \| null` | No | Id of the parent job (requisition) this opening belongs to. Each opening is a single headcount slot under the job; the job carries the role's configuration and is the source of truth for things like the interview plan and hiring team. |
+| `opened_at` | `string \| null \| null` | No | Timestamp the opening first transitioned to `open` (i.e. became available to be filled), in ISO 8601. `null` while the opening's job is still in `draft`. |
+| `closed_at` | `string \| null \| null` | No | Timestamp the opening was closed, in ISO 8601. `null` while the opening is still `open`. Closing the last open opening on a job automatically closes the job itself. |
+| `sort_order` | `number \| null` | No | Position of the opening within the job's openings list, used to preserve the order in which openings were created or arranged in Greenhouse. |
+| `opening_id` | `string \| null \| null` | No | Partner-supplied external identifier for the opening (e.g. an HRIS or ATS position id). Free-form string, not required to be unique across the organization, and `null` when no external id has been set. Distinct from the Greenhouse `id`. |
+| `application_id` | `number \| null \| null` | No | Id of the application that filled this opening when it was closed as a hire. `null` for openings that are still `open` or that were closed without a hire. |
+| `close_reason_id` | `number \| null \| null` | No | Id of the `close_reason` recorded when the opening was closed (e.g. `Hire - New Headcount`, `On Hold`, `Requisition Cancelled`). `null` when the opening is still `open` or when it was closed without a close reason. Resolve via `GET /v3/close_reasons`. |
+| `target_start_on` | `string \| null \| null` | No | Target start date for the hire that will fill this opening, in ISO 8601 (`YYYY-MM-DD`). `null` when no target start date has been set. |
+| `open` | `boolean \| null` | No | Convenience flag — `true` while the opening is still available to be filled, `false` once it has been closed (filled or otherwise). Equivalent to `closed_at` being `null`. |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+Record<string, {
+  name?: string | null,
+  type?: string | null,
+  value?: {
+  } | null | string | null | number | null | number | null | any[] | null | boolean | null | null
+}> | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`openings.updateMany`
+
+Queues one opening update per row of `data` and returns a `bulk_action_uuid` before any update runs. Each row works like `PATCH /v3/openings/{id}` with the opening's `id` added, but does not restart job approvals. Each row succeeds or fails on its own. Read the outcome from `GET /v3/bulk_requests/{bulk_action_uuid}`. Requires harvest:openings:update.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.openings.updateMany({
+	data: [{ id: 42 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callback_url` | `string` | No | Optional HTTPS URL Greenhouse will POST to when every row in `data` has finished. Omit to poll `GET /v3/bulk_requests/{bulk_action_uuid}` instead. |
+| `data` | `object[]` | Yes | Array of single-resource update payloads to process. Each item must include the integer `id` of the record to update and otherwise match the schema of the matching non-bulk PATCH endpoint; rows are validated and executed independently. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  job_id?: number,
+  opening_id?: string,
+  close_reason_id?: number,
+  status?: open | closed,
+  target_start_on?: string,
+  custom_fields?: {
+    name_key?: string,
+    custom_field_id?: number,
+    value?: string | string | string | string | string | boolean | number | number | string | any | any | number | {
+      amount: number,
+      currency_code: string
+    } | {
+      min_amount: number,
+      max_amount: number,
+      currency_code: string
+    } | {
+      min_value: number,
+      max_value: number
+    } | null
+  }[],
+  id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bulk_action_uuid` | `string \| null` | No | UUID assigned to the new bulk request. Use this with `GET /v3/bulk_requests/{bulk_action_uuid}` to monitor progress and retrieve per-row results. |
+| `status` | `string \| null` | No | Initial lifecycle state of the new bulk request, typically `building` immediately after creation. See the bulk request response schema for the full set of values. |
+| `status_url` | `string \| null` | No | Relative path that returns the current status of the bulk request. Append this to your Harvest base URL to fetch the latest state. |
+
+
+
+---
+

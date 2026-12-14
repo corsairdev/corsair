@@ -1,0 +1,403 @@
+---
+title: "PromptLayer API: Skill Collections"
+sidebarTitle: "Skill Collections"
+description: "PromptLayer API reference for Skill Collections: 5 `promptlayer.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PromptLayer API reference](/plugins/promptlayer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`skillCollections.create`
+
+Create a new skill collection from JSON file entries.
+
+**Risk:** `write`
+
+```ts
+await corsair.promptlayer.api.skillCollections.create({
+	name: 'customer-support-skills',
+	files: [{ path: 'SKILL.md', content: '# Customer support\nCheck the customer tier.' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `folder_id` | `number \| null` | No | — |
+| `provider` | `string \| null` | No | — |
+| `files` | `object[]` | No | — |
+| `commit_message` | `string \| null` | No | — |
+| `external_ids` | `object[]` | No | Identifiers from other systems. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  path: string,
+  content?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="external_ids full type">
+
+```text
+{
+  source: string,
+  external_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `skill_collection` | `object \| null` | No | A skill collection container in the public API. |
+| `external_ids` | `object[] \| null` | No | External ID mappings for the skill collection. |
+
+<AccordionGroup>
+<Accordion title="skill_collection full type">
+
+```text
+{
+  id?: string | null,
+  workspace_id?: number | null,
+  folder_id?: number | null | null,
+  root_path?: string | null,
+  name?: string | null,
+  provider?: string | null | null,
+  is_deleted?: boolean | null,
+  created_by?: number | null | null,
+  created_at?: string | null,
+  updated_by?: number | null | null,
+  updated_at?: string | null,
+  external_ids?: {
+    source?: string | null,
+    external_id?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="external_ids full type">
+
+```text
+{
+  source?: string | null,
+  external_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`skillCollections.get`
+
+Fetch a skill collection by UUID, collection name, or root path.
+
+**Risk:** `read`
+
+```ts
+await corsair.promptlayer.api.skillCollections.get({ identifier: 'customer-support-skills', label: 'production' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | Skill collection UUID, name, or root_path. |
+| `label` | `string` | No | Fetch a version pinned by release label. Mutually exclusive with `version`. |
+| `version` | `number` | No | Fetch a specific version number. Mutually exclusive with `label`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `skill_collection` | `object \| null` | No | A skill collection container in the public API. |
+| `files` | `Record<string, string> \| object[] \| null` | No | — |
+| `version` | `object \| null` | No | A saved version of a skill collection. |
+
+<AccordionGroup>
+<Accordion title="skill_collection full type">
+
+```text
+{
+  id?: string | null,
+  workspace_id?: number | null,
+  folder_id?: number | null | null,
+  root_path?: string | null,
+  name?: string | null,
+  provider?: string | null | null,
+  is_deleted?: boolean | null,
+  created_by?: number | null | null,
+  created_at?: string | null,
+  updated_by?: number | null | null,
+  updated_at?: string | null,
+  external_ids?: {
+    source?: string | null,
+    external_id?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+Record<string, string> | {
+  path?: string | null,
+  content?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="version full type">
+
+```text
+{
+  id?: string | null,
+  skill_collection_id?: string | null,
+  workspace_id?: number | null,
+  number?: number | null,
+  root_path_at_version?: string | null,
+  provider?: string | null | null,
+  file_paths?: string[] | null,
+  commit_message?: string | null | null,
+  release_label?: string | null | null,
+  archived?: boolean | null,
+  created_by?: number | null | null,
+  user_email?: string | null | null,
+  created_at?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`skillCollections.list`
+
+Retrieve all non-deleted skill collections available in the authenticated workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.promptlayer.api.skillCollections.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_by_email` | `string` | No | Filter by the creator's email address. |
+| `created_after` | `string` | No | Filter resources created at or after this timestamp. |
+| `created_before` | `string` | No | Filter resources created at or before this timestamp. |
+| `updated_after` | `string` | No | Filter resources updated at or after this timestamp. |
+| `updated_before` | `string` | No | Filter resources updated at or before this timestamp. |
+| `external_source` | `string` | No | External ID source to filter by. Must be provided with external_id. |
+| `external_id` | `string` | No | External ID value to filter by. Must be provided with external_source. |
+| `sort_by` | `created_at \| updated_at \| name \| id` | No | Sort field. |
+| `sort_order` | `asc \| desc` | No | Sort direction. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `skill_collections` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="skill_collections full type">
+
+```text
+{
+  id?: string | null,
+  workspace_id?: number | null,
+  folder_id?: number | null | null,
+  root_path?: string | null,
+  name?: string | null,
+  provider?: string | null | null,
+  is_deleted?: boolean | null,
+  created_by?: number | null | null,
+  created_at?: string | null,
+  updated_by?: number | null | null,
+  updated_at?: string | null,
+  external_ids?: {
+    source?: string | null,
+    external_id?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## saveVersion
+
+`skillCollections.saveVersion`
+
+Create a new saved version of a skill collection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.promptlayer.api.skillCollections.saveVersion({
+	identifier: 'customer-support-skills',
+	file_updates: [{ path: 'SKILL.md', content: '# Customer support\nLook up the customer tier before replying.' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | Skill collection UUID, name, or root_path. |
+| `file_updates` | `object[]` | No | — |
+| `moves` | `object[]` | No | — |
+| `deletes` | `string[]` | No | — |
+| `commit_message` | `string \| null` | No | — |
+| `release_label` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="file_updates full type">
+
+```text
+{
+  path: string,
+  content?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="moves full type">
+
+```text
+{
+  old_path: string,
+  new_path: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `version` | `object \| null` | No | A saved version of a skill collection. |
+
+<AccordionGroup>
+<Accordion title="version full type">
+
+```text
+{
+  id?: string | null,
+  skill_collection_id?: string | null,
+  workspace_id?: number | null,
+  number?: number | null,
+  root_path_at_version?: string | null,
+  provider?: string | null | null,
+  file_paths?: string[] | null,
+  commit_message?: string | null | null,
+  release_label?: string | null | null,
+  archived?: boolean | null,
+  created_by?: number | null | null,
+  user_email?: string | null | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`skillCollections.update`
+
+Rename an existing skill collection by identifier.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.promptlayer.api.skillCollections.update({ identifier: 'customer-support-skills', name: 'customer-support-routing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | Skill collection UUID, name, or root_path. |
+| `name` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `skill_collection` | `object \| null` | No | A skill collection container in the public API. |
+
+<AccordionGroup>
+<Accordion title="skill_collection full type">
+
+```text
+{
+  id?: string | null,
+  workspace_id?: number | null,
+  folder_id?: number | null | null,
+  root_path?: string | null,
+  name?: string | null,
+  provider?: string | null | null,
+  is_deleted?: boolean | null,
+  created_by?: number | null | null,
+  created_at?: string | null,
+  updated_by?: number | null | null,
+  updated_at?: string | null,
+  external_ids?: {
+    source?: string | null,
+    external_id?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

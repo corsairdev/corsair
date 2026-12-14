@@ -1,0 +1,3108 @@
+---
+title: "Google Cloud API: Logging"
+sidebarTitle: "Logging"
+description: "Google Cloud API reference for Logging: 50 `googlecloud.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Google Cloud API reference](/plugins/googlecloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## entries.copy
+
+`logging.entries.copy`
+
+Copies a set of log entries from a log bucket to a Cloud Storage bucket
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.logging.entries.copy({ name: 'projects/demo-project/locations/global/buckets/_Default', destination: 'storage.googleapis.com/demo-bucket', filter: 'severity>=ERROR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Required. Log bucket from which to copy log entries.For example:"projects/my-project/locations/global/buckets/my-source-bucket" |
+| `destination` | `string` | No | Required. Destination to which to copy log entries. For example: "storage.googleapis.com/GCS_BUCKET" |
+| `filter` | `string` | No | Optional. A filter specifying which log entries to copy. The filter must be no more than 20k characters. An empty filter matches all log entries. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the name should be a resource name ending with operations/&#123;unique_id&#125;. |
+| `error` | `object \| null` | No | The Status type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by gRPC (https://github.com/grpc). Each Status message contains three pieces of data: error code, error message, and error details.You can find out more about this error model and how to work with it in the API Design Guide (https://cloud.google.com/apis/design/errors). |
+| `done` | `boolean \| null` | No | If the value is false, it means the operation is still in progress. If true, the operation is completed, and either error or response is available. |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+| `response` | `Record<string, any> \| null` | No | The normal, successful response of the operation. If the original method returns no data on success, such as Delete, the response is google.protobuf.Empty. If the original method is standard Get/Create/Update, the response should be the resource. For other methods, the response should have the type XxxResponse, where Xxx is the original method name. For example, if the original method name is TakeSnapshot(), the inferred response type is TakeSnapshotResponse. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | null,
+  message?: string | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## entries.list
+
+`logging.entries.list`
+
+List log entries from projects, folders or organizations (resourceNames), filtered with the Logging query language. Add a `timestamp>="<RFC 3339>"` filter and orderBy "timestamp desc" for recent entries; without them a page can come back empty with a nextPageToken, which means keep paging
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.logging.entries.list({
+	resourceNames: ['projects/demo-project'],
+	filter: 'timestamp>="2026-12-02T00:00:00Z" AND severity>=ERROR AND resource.type="cloud_run_revision"',
+	orderBy: 'timestamp desc',
+	pageSize: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageToken` | `string` | No | Optional. If present, then retrieve the next batch of results from the preceding call to this method. page_token must be the value of next_page_token from the previous response. The values of other method parameters should be identical to those in the previous call. |
+| `filter` | `string` | No | Optional. A filter that chooses which log entries to return. For more information, see Logging query language (https://docs.cloud.google.com/logging/docs/view/logging-query-language).Only log entries that match the filter are returned. An empty filter matches all log entries in the resources listed in resource_names. Referencing a parent resource that is not listed in resource_names will cause the filter to return no results. |
+| `orderBy` | `string` | No | Optional. How the results should be sorted. Presently, the only permitted values are "timestamp asc" (default) and "timestamp desc". The first option returns entries in order of increasing values of LogEntry.timestamp (oldest first), and the second option returns entries in order of decreasing timestamps (newest first). Entries with equal timestamps are returned in order of their insert_id values.We recommend setting the order_by field to "timestamp desc" when listing recently ingested log entries. |
+| `projectIds` | `string[]` | No | Optional. Deprecated. Use resource_names instead. One or more project identifiers or project numbers from which to retrieve log entries. Example: "my-project-1A". |
+| `pageSize` | `number` | No | Optional. The maximum number of results to return from this request. Default is 50. If the value is negative, the request is rejected.The presence of next_page_token in the response indicates that more results might be available. |
+| `resourceNames` | `string[]` | No | Required. Names of one or more parent resources from which to retrieve log entries. Resources may either be resource containers or specific LogViews. For the case of resource containers, all logs ingested into that container will be returned regardless of which LogBuckets they are actually stored in - i.e. these queries may fan out to multiple regions. In the event of region unavailability, specify a specific set of LogViews that do not include the unavailable region. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | A list of log entries. If entries is empty, nextPageToken may still be returned, indicating that more entries may exist. See nextPageToken for more information. |
+| `nextPageToken` | `string \| null` | No | If there might be more results than those appearing in this response, then nextPageToken is included. To get the next set of results, call this method again using the value of nextPageToken as pageToken.If a value for next_page_token appears and the entries field is empty, it means that the search found no log entries so far but it did not have time to search all the possible log entries. Retry the method with this value for page_token to continue the search. |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  protoPayload?: Record<string, any> | null,
+  apphubSource?: {
+    service?: {
+      id?: string | null,
+      criticalityType?: string | null,
+      environmentType?: string | null
+    } | null,
+    workload?: {
+      environmentType?: string | null,
+      id?: string | null,
+      criticalityType?: string | null
+    } | null,
+    application?: {
+      id?: string | null,
+      location?: string | null,
+      container?: string | null
+    } | null
+  } | null,
+  httpRequest?: {
+    cacheHit?: boolean | null,
+    userAgent?: string | null,
+    requestUrl?: string | null,
+    latency?: string | null,
+    cacheLookup?: boolean | null,
+    serverIp?: string | null,
+    protocol?: string | null,
+    cacheFillBytes?: string | number | null,
+    requestSize?: string | number | null,
+    requestMethod?: string | null,
+    cacheValidatedWithOriginServer?: boolean | null,
+    remoteIp?: string | null,
+    referer?: string | null,
+    status?: number | null,
+    responseSize?: string | number | null
+  } | null,
+  apphub?: {
+    service?: {
+      id?: string | null,
+      criticalityType?: string | null,
+      environmentType?: string | null
+    } | null,
+    workload?: {
+      environmentType?: string | null,
+      id?: string | null,
+      criticalityType?: string | null
+    } | null,
+    application?: {
+      id?: string | null,
+      location?: string | null,
+      container?: string | null
+    } | null
+  } | null,
+  trace?: string | null,
+  resource?: {
+    labels?: Record<string, string> | null,
+    type?: string | null
+  } | null,
+  metadata?: {
+    systemLabels?: Record<string, any> | null,
+    userLabels?: Record<string, string> | null
+  } | null,
+  receiveTimestamp?: string | null,
+  logName?: string | null,
+  apphubDestination?: {
+    service?: {
+      id?: string | null,
+      criticalityType?: string | null,
+      environmentType?: string | null
+    } | null,
+    workload?: {
+      environmentType?: string | null,
+      id?: string | null,
+      criticalityType?: string | null
+    } | null,
+    application?: {
+      id?: string | null,
+      location?: string | null,
+      container?: string | null
+    } | null
+  } | null,
+  labels?: Record<string, string> | null,
+  errorGroups?: {
+    id?: string | null
+  }[] | null,
+  severity?: string | null,
+  otel?: Record<string, any> | null,
+  split?: {
+    totalSplits?: number | null,
+    uid?: string | null,
+    index?: number | null
+  } | null,
+  spanId?: string | null,
+  insertId?: string | null,
+  operation?: {
+    id?: string | null,
+    first?: boolean | null,
+    last?: boolean | null,
+    producer?: string | null
+  } | null,
+  sourceLocation?: {
+    file?: string | null,
+    line?: string | number | null,
+    function?: string | null
+  } | null,
+  jsonPayload?: Record<string, any> | null,
+  timestamp?: string | null,
+  textPayload?: string | null,
+  traceSampled?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## entries.write
+
+`logging.entries.write`
+
+Writes log entries to Logging. This API method is the only way to send log entries to Logging
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.logging.entries.write({
+	logName: 'projects/demo-project/logs/deploys',
+	resource: { type: 'global' },
+	entries: [{
+		severity: 'INFO',
+		jsonPayload: { event: 'deploy', version: 'v1' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `object` | No | An object representing a resource that can be used for monitoring, logging, billing, or other purposes. Examples include virtual machine instances, databases, and storage devices such as disks. The type field identifies a MonitoredResourceDescriptor object that describes the resource's schema. Information in the labels field identifies the actual resource and its attributes according to the schema. |
+| `dryRun` | `boolean` | No | Optional. If true, the request should expect normal response, but the entries won't be persisted nor exported. Useful for checking whether the logging API endpoints are working properly before sending valuable data. |
+| `logName` | `string` | No | Optional. A default log resource name that is assigned to all log entries in entries that do not specify a value for log_name: projects/[PROJECT_ID]/logs/[LOG_ID] organizations/[ORGANIZATION_ID]/logs/[LOG_ID] billingAccounts/[BILLING_ACCOUNT_ID]/logs/[LOG_ID]… |
+| `partialSuccess` | `boolean` | No | Optional. Whether a batch's valid entries should be written even if some other entry failed due to a permanent error such as INVALID_ARGUMENT or PERMISSION_DENIED. If any entry failed, then the response status is the response status of one of the failed entries. The response will include error details in WriteLogEntriesPartialErrors.log_entry_errors keyed by the entries' zero-based index in the entries. Failed requests for which no entries are written will not include per-entry errors. |
+| `labels` | `Record<string, string>` | No | Optional. Default labels that are added to the labels field of all log entries in entries. If a log entry already has a label with the same key as a label in this parameter, then the log entry's label is not changed. See LogEntry. |
+| `entries` | `object[]` | No | Required. The log entries to send to Logging. The order of log entries in this list does not matter. Values supplied in this method's log_name, resource, and labels fields are copied into those log entries in this list that do not include values for their corresponding fields. For more information, see the LogEntry type.If the timestamp or insert_id fields are missing in log entries, then this method supplies the current time or a unique identifier, respectively. |
+
+<AccordionGroup>
+<Accordion title="resource full type">
+
+```text
+{
+  labels?: Record<string, string>,
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="entries full type">
+
+```text
+{
+  protoPayload?: Record<string, any>,
+  httpRequest?: {
+    cacheHit?: boolean,
+    userAgent?: string,
+    requestUrl?: string,
+    latency?: string,
+    cacheLookup?: boolean,
+    serverIp?: string,
+    protocol?: string,
+    cacheFillBytes?: string | number,
+    requestSize?: string | number,
+    requestMethod?: string,
+    cacheValidatedWithOriginServer?: boolean,
+    remoteIp?: string,
+    referer?: string,
+    status?: number,
+    responseSize?: string | number
+  },
+  trace?: string,
+  resource?: {
+    labels?: Record<string, string>,
+    type?: string
+  },
+  logName?: string,
+  labels?: Record<string, string>,
+  severity?: DEFAULT | DEBUG | INFO | NOTICE | WARNING | ERROR | CRITICAL | ALERT | EMERGENCY,
+  otel?: Record<string, any>,
+  split?: {
+    totalSplits?: number,
+    uid?: string,
+    index?: number
+  },
+  spanId?: string,
+  insertId?: string,
+  operation?: {
+    id?: string,
+    first?: boolean,
+    last?: boolean,
+    producer?: string
+  },
+  sourceLocation?: {
+    file?: string,
+    line?: string | number,
+    function?: string
+  },
+  jsonPayload?: Record<string, any>,
+  timestamp?: string,
+  textPayload?: string,
+  traceSampled?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## exclusions.create
+
+`logging.exclusions.create`
+
+Creates a new exclusion in the _Default sink in a specified parent resource. Only log entries belonging to that resource can be excluded
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.logging.exclusions.create({
+	parent: 'projects/demo-project',
+	name: 'no-debug',
+	filter: 'severity<=DEBUG',
+	description: 'Drop debug logs',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | Required. The parent resource in which to create the exclusion: "projects/[PROJECT_ID]" "organizations/[ORGANIZATION_ID]" "billingAccounts/[BILLING_ACCOUNT_ID]" "folders/[FOLDER_ID]" For examples:"projects/my-logging-project" "organizations/123456789" Format: `<id>/<id>`. |
+| `description` | `string` | No | Optional. A description of this exclusion. |
+| `filter` | `string` | No | Required. An advanced logs filter (https://docs.cloud.google.com/logging/docs/view/building-queries#queries-by-expression) that matches the log entries to be excluded. By using the sample function (https://docs.cloud.google.com/logging/docs/view/logging-query-language#sample), you can exclude less than 100% of the matching log entries.For example, the following query matches 99% of low-severity log entries from Google Cloud Storage buckets:resource.type=gcs_bucket severity&lt;ERROR sample(insertId, 0.99) |
+| `disabled` | `boolean` | No | Optional. If set to True, then this exclusion is disabled and it does not exclude any log entries. You can update an exclusion to change the value of this field. |
+| `name` | `string` | No | Optional. A client-assigned identifier, such as "load-balancer-exclusion". Identifiers are limited to 100 characters and can include only letters, digits, underscores, hyphens, and periods. First character has to be alphanumeric. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updateTime` | `string \| null` | No | Output only. The last update timestamp of the exclusion.This field may not be present for older exclusions. |
+| `createTime` | `string \| null` | No | Output only. The creation timestamp of the exclusion.This field may not be present for older exclusions. |
+| `description` | `string \| null` | No | Optional. A description of this exclusion. |
+| `filter` | `string \| null` | No | Required. An advanced logs filter (https://docs.cloud.google.com/logging/docs/view/building-queries#queries-by-expression) that matches the log entries to be excluded. By using the sample function (https://docs.cloud.google.com/logging/docs/view/logging-query-language#sample), you can exclude less than 100% of the matching log entries.For example, the following query matches 99% of low-severity log entries from Google Cloud Storage buckets:resource.type=gcs_bucket severity&lt;ERROR sample(insertId, 0.99) |
+| `disabled` | `boolean \| null` | No | Optional. If set to True, then this exclusion is disabled and it does not exclude any log entries. You can update an exclusion to change the value of this field. |
+| `name` | `string \| null` | No | Optional. A client-assigned identifier, such as "load-balancer-exclusion". Identifiers are limited to 100 characters and can include only letters, digits, underscores, hyphens, and periods. First character has to be alphanumeric. |
+
+
+
+---
+
+## exclusions.delete
+
+`logging.exclusions.delete`
+
+Deletes an exclusion in the _Default sink
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.googlecloud.api.logging.exclusions.delete({ name: 'projects/demo-project/exclusions/no-debug' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The resource name of an existing exclusion to delete: "projects/[PROJECT_ID]/exclusions/[EXCLUSION_ID]" "organizations/[ORGANIZATION_ID]/exclusions/[EXCLUSION_ID]" "billingAccounts/[BILLING_ACCOUNT_ID]/exclusions/[EXCLUSION_ID]" "folders/[FOLDER_ID]/exclusions/[EXCLUSION_ID]" For example:"projects/my-project/exclusions/my-exclusion" Format: `<id>/<id>/exclusions/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Google Cloud accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## exclusions.get
+
+`logging.exclusions.get`
+
+Gets the description of an exclusion in the _Default sink
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.logging.exclusions.get({ name: 'projects/demo-project/exclusions/no-debug' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The resource name of an existing exclusion: "projects/[PROJECT_ID]/exclusions/[EXCLUSION_ID]" "organizations/[ORGANIZATION_ID]/exclusions/[EXCLUSION_ID]" "billingAccounts/[BILLING_ACCOUNT_ID]/exclusions/[EXCLUSION_ID]" "folders/[FOLDER_ID]/exclusions/[EXCLUSION_ID]" For example:"projects/my-project/exclusions/my-exclusion" Format: `<id>/<id>/exclusions/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updateTime` | `string \| null` | No | Output only. The last update timestamp of the exclusion.This field may not be present for older exclusions. |
+| `createTime` | `string \| null` | No | Output only. The creation timestamp of the exclusion.This field may not be present for older exclusions. |
+| `description` | `string \| null` | No | Optional. A description of this exclusion. |
+| `filter` | `string \| null` | No | Required. An advanced logs filter (https://docs.cloud.google.com/logging/docs/view/building-queries#queries-by-expression) that matches the log entries to be excluded. By using the sample function (https://docs.cloud.google.com/logging/docs/view/logging-query-language#sample), you can exclude less than 100% of the matching log entries.For example, the following query matches 99% of low-severity log entries from Google Cloud Storage buckets:resource.type=gcs_bucket severity&lt;ERROR sample(insertId, 0.99) |
+| `disabled` | `boolean \| null` | No | Optional. If set to True, then this exclusion is disabled and it does not exclude any log entries. You can update an exclusion to change the value of this field. |
+| `name` | `string \| null` | No | Optional. A client-assigned identifier, such as "load-balancer-exclusion". Identifiers are limited to 100 characters and can include only letters, digits, underscores, hyphens, and periods. First character has to be alphanumeric. |
+
+
+
+---
+
+## exclusions.list
+
+`logging.exclusions.list`
+
+Lists all the exclusions on the _Default sink in a parent resource (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.logging.exclusions.list({ parent: 'projects/demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageToken` | `string` | No | Optional. If present, then retrieve the next batch of results from the preceding call to this method. pageToken must be the value of nextPageToken from the previous response. The values of other method parameters should be identical to those in the previous call. |
+| `parent` | `string` | Yes | Required. The parent resource whose exclusions are to be listed. "projects/[PROJECT_ID]" "organizations/[ORGANIZATION_ID]" "billingAccounts/[BILLING_ACCOUNT_ID]" "folders/[FOLDER_ID]" Format: `<id>/<id>`. |
+| `pageSize` | `number` | No | Optional. The maximum number of results to return from this request. Non-positive values are ignored. The presence of nextPageToken in the response indicates that more results might be available. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exclusions` | `object[] \| null` | No | A list of exclusions. |
+| `nextPageToken` | `string \| null` | No | If there might be more results than appear in this response, then nextPageToken is included. To get the next set of results, call the same method again using the value of nextPageToken as pageToken. |
+
+<AccordionGroup>
+<Accordion title="exclusions full type">
+
+```text
+{
+  updateTime?: string | null,
+  createTime?: string | null,
+  description?: string | null,
+  filter?: string | null,
+  disabled?: boolean | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## exclusions.patch
+
+`logging.exclusions.patch`
+
+Changes one or more properties of an existing exclusion in the _Default sink
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.logging.exclusions.patch({ name: 'projects/demo-project/exclusions/no-debug', description: 'Managed by Corsair', updateMask: 'description' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The resource name of the exclusion to update: "projects/[PROJECT_ID]/exclusions/[EXCLUSION_ID]" "organizations/[ORGANIZATION_ID]/exclusions/[EXCLUSION_ID]" "billingAccounts/[BILLING_ACCOUNT_ID]/exclusions/[EXCLUSION_ID]" "folders/[FOLDER_ID]/exclusions/[EXCLUSION_ID]" For example:"projects/my-project/exclusions/my-exclusion" Format: `<id>/<id>/exclusions/<id>`. |
+| `updateMask` | `string` | No | Required. A non-empty list of fields to change in the existing exclusion. New values for the fields are taken from the corresponding fields in the LogExclusion included in this request. Fields not mentioned in update_mask are not changed and are ignored in the request.For example, to change the filter and description of an exclusion, specify an update_mask of "filter,description". |
+| `description` | `string` | No | Optional. A description of this exclusion. |
+| `filter` | `string` | No | Required. An advanced logs filter (https://docs.cloud.google.com/logging/docs/view/building-queries#queries-by-expression) that matches the log entries to be excluded. By using the sample function (https://docs.cloud.google.com/logging/docs/view/logging-query-language#sample), you can exclude less than 100% of the matching log entries.For example, the following query matches 99% of low-severity log entries from Google Cloud Storage buckets:resource.type=gcs_bucket severity&lt;ERROR sample(insertId, 0.99) |
+| `disabled` | `boolean` | No | Optional. If set to True, then this exclusion is disabled and it does not exclude any log entries. You can update an exclusion to change the value of this field. |
+| `body_name` | `string` | No | Optional. A client-assigned identifier, such as "load-balancer-exclusion". Identifiers are limited to 100 characters and can include only letters, digits, underscores, hyphens, and periods. First character has to be alphanumeric. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updateTime` | `string \| null` | No | Output only. The last update timestamp of the exclusion.This field may not be present for older exclusions. |
+| `createTime` | `string \| null` | No | Output only. The creation timestamp of the exclusion.This field may not be present for older exclusions. |
+| `description` | `string \| null` | No | Optional. A description of this exclusion. |
+| `filter` | `string \| null` | No | Required. An advanced logs filter (https://docs.cloud.google.com/logging/docs/view/building-queries#queries-by-expression) that matches the log entries to be excluded. By using the sample function (https://docs.cloud.google.com/logging/docs/view/logging-query-language#sample), you can exclude less than 100% of the matching log entries.For example, the following query matches 99% of low-severity log entries from Google Cloud Storage buckets:resource.type=gcs_bucket severity&lt;ERROR sample(insertId, 0.99) |
+| `disabled` | `boolean \| null` | No | Optional. If set to True, then this exclusion is disabled and it does not exclude any log entries. You can update an exclusion to change the value of this field. |
+| `name` | `string \| null` | No | Optional. A client-assigned identifier, such as "load-balancer-exclusion". Identifiers are limited to 100 characters and can include only letters, digits, underscores, hyphens, and periods. First character has to be alphanumeric. |
+
+
+
+---
+
+## getCmekSettings
+
+`logging.getCmekSettings`
+
+Gets the Logging CMEK settings for the given resource.Note: CMEK for the Log Router can be configured for Google Cloud projects, folders, organizations, and billing accounts. Once configured for an organization, it applies to all projects and folders in the Google Cloud organization.See Configure CMEK for Cloud Logging (https://docs.cloud.google.com/logging/docs/routing/managed-encryption) for...
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.logging.getCmekSettings({ name: 'projects/demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The resource for which to retrieve CMEK settings. "projects/[PROJECT_ID]/cmekSettings" "organizations/[ORGANIZATION_ID]/cmekSettings" "billingAccounts/[BILLING_ACCOUNT_ID]/cmekSettings" "folders/[FOLDER_ID]/cmekSettings" For example:"organizations/12345/cmekSettings"Note: CMEK for the Log Router can be configured for Google Cloud projects, folders, organizations, and billing accounts. Once configured for an organization, it applies to all projects and folders in the Google Cloud organization. Format: `<id>/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kmsKeyVersionName` | `string \| null` | No | Output only. The CryptoKeyVersion resource name for the configured Cloud KMS key.KMS key name format… |
+| `name` | `string \| null` | No | Output only. The resource name of the CMEK settings. |
+| `serviceAccountId` | `string \| null` | No | Output only. The service account that will be used by the Log Router to access your Cloud KMS key.Before enabling CMEK for Log Router, you must first assign the cloudkms.cryptoKeyEncrypterDecrypter role to the service account that the Log Router will use to access your Cloud KMS key. Use GetCmekSettings to obtain the service account ID.See Configure CMEK for Cloud Logging (https://docs.cloud.google.com/logging/docs/routing/managed-encryption) for more information. |
+| `kmsKeyName` | `string \| null` | No | Optional. The resource name for the configured Cloud KMS key.KMS key name format… |
+
+
+
+---
+
+## getSettings
+
+`logging.getSettings`
+
+Gets the settings for the given resource.Note: Settings can be retrieved for Google Cloud projects, folders, organizations, and billing accounts.See View default resource settings for Logging (https://docs.cloud.google.com/logging/docs/default-settings#view-org-settings) for more information
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.logging.getSettings({ name: 'projects/demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The resource for which to retrieve settings. "projects/[PROJECT_ID]/settings" "organizations/[ORGANIZATION_ID]/settings" "billingAccounts/[BILLING_ACCOUNT_ID]/settings" "folders/[FOLDER_ID]/settings" For example:"organizations/12345/settings"Note: Settings can be retrieved for Google Cloud projects, folders, organizations, and billing accounts. Format: `<id>/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `loggingServiceAccountId` | `string \| null` | No | Output only. The service account for the given resource container, such as project or folder. Log sinks use this service account as their writer_identity if no custom service account is provided in the request when calling the create sink method. |
+| `name` | `string \| null` | No | Output only. The resource name of the settings. |
+| `defaultSinkConfig` | `object \| null` | No | Describes the custom _Default sink configuration that is used to override the built-in _Default sink configuration in newly created resource containers, such as projects or folders. |
+| `storageLocation` | `string \| null` | No | Optional. The storage location for the _Default and _Required log buckets of newly created projects and folders, unless the storage location is explicitly provided.Example value: europe-west1.Note: this setting does not affect the location of resources where a location is explicitly provided when created, such as custom log buckets. |
+| `kmsServiceAccountId` | `string \| null` | No | Output only. The service account that will be used by the Log Router to access your Cloud KMS key.Before enabling CMEK, you must first assign the role roles/cloudkms.cryptoKeyEncrypterDecrypter to the service account that will be used to access your Cloud KMS key. Use GetSettings to obtain the service account ID.See Configure CMEK for Cloud Logging (https://docs.cloud.google.com/logging/docs/routing/managed-encryption) for more information. |
+| `disableDefaultSink` | `boolean \| null` | No | Optional. If set to true, the _Default sink in newly created projects and folders will created in a disabled state. This can be used to automatically disable log storage if there is already an aggregated sink configured in the hierarchy. The _Default sink can be re-enabled manually if needed. |
+| `kmsKeyName` | `string \| null` | No | Optional. The resource name for the configured Cloud KMS key.KMS key name format… |
+
+<AccordionGroup>
+<Accordion title="defaultSinkConfig full type">
+
+```text
+{
+  exclusions?: {
+    updateTime?: string | null,
+    createTime?: string | null,
+    description?: string | null,
+    filter?: string | null,
+    disabled?: boolean | null,
+    name?: string | null
+  }[] | null,
+  mode?: string | null,
+  filter?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.buckets.create
+
+`logging.locations.buckets.create`
+
+Creates a log bucket that can be used to store log entries. After a bucket has been created, the bucket's location cannot be changed
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.logging.locations.buckets.create({
+	parent: 'projects/demo-project/locations/us-central1',
+	bucketId: 'audit',
+	retentionDays: 365,
+	description: 'Audit logs',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucketId` | `string` | No | Required. A client-assigned identifier such as "my-bucket". Identifiers are limited to 100 characters and can include only letters, digits, underscores, hyphens, and periods. Bucket identifiers must start with an alphanumeric character. |
+| `parent` | `string` | Yes | Required. The resource in which to create the log bucket: "projects/[PROJECT_ID]/locations/[LOCATION_ID]" For example:"projects/my-project/locations/global" Format: `<id>/<id>/locations/<id>`. |
+| `description` | `string` | No | Optional. Describes this bucket. |
+| `indexConfigs` | `object[]` | No | Optional. A list of indexed fields and related configuration data. |
+| `locked` | `boolean` | No | Optional. Whether the bucket is locked.The retention period on a locked bucket cannot be changed. Locked buckets may only be deleted if they are empty. |
+| `restrictedFields` | `string[]` | No | Optional. Log entry field paths that are denied access in this bucket.The following fields and their children are eligible: textPayload, jsonPayload, protoPayload, httpRequest, labels, sourceLocation.Restricting a repeated field will restrict all values. Adding a parent will block all child fields. (e.g. foo.bar will block foo.bar.baz) |
+| `retentionDays` | `number` | No | Optional. Logs will be retained by default for this amount of time, after which they will automatically be deleted. The minimum retention period is 1 day. If this value is set to zero at bucket creation time, the default time of 30 days will be used. |
+| `analyticsEnabled` | `boolean` | No | Optional. Whether log analytics is enabled for this bucket.Once enabled, log analytics features cannot be disabled. |
+| `cmekSettings` | `object` | No | Describes the customer-managed encryption key (CMEK) settings associated with a project, folder, organization, billing account, or flexible resource.Note: CMEK for the Log Router can currently only be configured for Google Cloud organizations. Once configured, it applies to all projects and folders in the Google Cloud organization.See Configure CMEK for Cloud Logging (https://docs.cloud.google.com/logging/docs/routing/managed-encryption) for more information. |
+
+<AccordionGroup>
+<Accordion title="indexConfigs full type">
+
+```text
+{
+  fieldPath?: string,
+  type?: INDEX_TYPE_UNSPECIFIED | INDEX_TYPE_STRING | INDEX_TYPE_INTEGER
+}[]
+```
+</Accordion>
+
+<Accordion title="cmekSettings full type">
+
+```text
+{
+  kmsKeyName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string \| null` | No | Optional. Describes this bucket. |
+| `indexConfigs` | `object[] \| null` | No | Optional. A list of indexed fields and related configuration data. |
+| `locked` | `boolean \| null` | No | Optional. Whether the bucket is locked.The retention period on a locked bucket cannot be changed. Locked buckets may only be deleted if they are empty. |
+| `restrictedFields` | `string[] \| null` | No | Optional. Log entry field paths that are denied access in this bucket.The following fields and their children are eligible: textPayload, jsonPayload, protoPayload, httpRequest, labels, sourceLocation.Restricting a repeated field will restrict all values. Adding a parent will block all child fields. (e.g. foo.bar will block foo.bar.baz) |
+| `name` | `string \| null` | No | Output only. The resource name of the bucket.For example:projects/my-project/locations/global/buckets/my-bucketFor a list of supported locations, see Supported Regions (https://docs.cloud.google.com/logging/docs/region-support)For the location of global it is unspecified where log entries are actually stored.After a bucket has been created, the location cannot be changed. |
+| `updateTime` | `string \| null` | No | Output only. The last update timestamp of the bucket. |
+| `retentionDays` | `number \| null` | No | Optional. Logs will be retained by default for this amount of time, after which they will automatically be deleted. The minimum retention period is 1 day. If this value is set to zero at bucket creation time, the default time of 30 days will be used. |
+| `createTime` | `string \| null` | No | Output only. The creation timestamp of the bucket. This is not set for any of the default buckets. |
+| `analyticsEnabled` | `boolean \| null` | No | Optional. Whether log analytics is enabled for this bucket.Once enabled, log analytics features cannot be disabled. |
+| `lifecycleState` | `string \| null` | No | Output only. The bucket lifecycle state. |
+| `cmekSettings` | `object \| null` | No | Describes the customer-managed encryption key (CMEK) settings associated with a project, folder, organization, billing account, or flexible resource.Note: CMEK for the Log Router can currently only be configured for Google Cloud organizations. Once configured, it applies to all projects and folders in the Google Cloud organization.See Configure CMEK for Cloud Logging (https://docs.cloud.google.com/logging/docs/routing/managed-encryption) for more information. |
+
+<AccordionGroup>
+<Accordion title="indexConfigs full type">
+
+```text
+{
+  fieldPath?: string | null,
+  type?: string | null,
+  createTime?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cmekSettings full type">
+
+```text
+{
+  kmsKeyVersionName?: string | null,
+  name?: string | null,
+  serviceAccountId?: string | null,
+  kmsKeyName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.buckets.createAsync
+
+`logging.locations.buckets.createAsync`
+
+Creates a log bucket asynchronously that can be used to store log entries.After a bucket has been created, the bucket's location cannot be changed
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.logging.locations.buckets.createAsync({
+	parent: 'projects/demo-project/locations/us-central1',
+	bucketId: 'audit',
+	retentionDays: 365,
+	description: 'Audit logs',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucketId` | `string` | No | Required. A client-assigned identifier such as "my-bucket". Identifiers are limited to 100 characters and can include only letters, digits, underscores, hyphens, and periods. Bucket identifiers must start with an alphanumeric character. |
+| `parent` | `string` | Yes | Required. The resource in which to create the log bucket: "projects/[PROJECT_ID]/locations/[LOCATION_ID]" For example:"projects/my-project/locations/global" Format: `<id>/<id>/locations/<id>`. |
+| `description` | `string` | No | Optional. Describes this bucket. |
+| `indexConfigs` | `object[]` | No | Optional. A list of indexed fields and related configuration data. |
+| `locked` | `boolean` | No | Optional. Whether the bucket is locked.The retention period on a locked bucket cannot be changed. Locked buckets may only be deleted if they are empty. |
+| `restrictedFields` | `string[]` | No | Optional. Log entry field paths that are denied access in this bucket.The following fields and their children are eligible: textPayload, jsonPayload, protoPayload, httpRequest, labels, sourceLocation.Restricting a repeated field will restrict all values. Adding a parent will block all child fields. (e.g. foo.bar will block foo.bar.baz) |
+| `retentionDays` | `number` | No | Optional. Logs will be retained by default for this amount of time, after which they will automatically be deleted. The minimum retention period is 1 day. If this value is set to zero at bucket creation time, the default time of 30 days will be used. |
+| `analyticsEnabled` | `boolean` | No | Optional. Whether log analytics is enabled for this bucket.Once enabled, log analytics features cannot be disabled. |
+| `cmekSettings` | `object` | No | Describes the customer-managed encryption key (CMEK) settings associated with a project, folder, organization, billing account, or flexible resource.Note: CMEK for the Log Router can currently only be configured for Google Cloud organizations. Once configured, it applies to all projects and folders in the Google Cloud organization.See Configure CMEK for Cloud Logging (https://docs.cloud.google.com/logging/docs/routing/managed-encryption) for more information. |
+
+<AccordionGroup>
+<Accordion title="indexConfigs full type">
+
+```text
+{
+  fieldPath?: string,
+  type?: INDEX_TYPE_UNSPECIFIED | INDEX_TYPE_STRING | INDEX_TYPE_INTEGER
+}[]
+```
+</Accordion>
+
+<Accordion title="cmekSettings full type">
+
+```text
+{
+  kmsKeyName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the name should be a resource name ending with operations/&#123;unique_id&#125;. |
+| `error` | `object \| null` | No | The Status type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by gRPC (https://github.com/grpc). Each Status message contains three pieces of data: error code, error message, and error details.You can find out more about this error model and how to work with it in the API Design Guide (https://cloud.google.com/apis/design/errors). |
+| `done` | `boolean \| null` | No | If the value is false, it means the operation is still in progress. If true, the operation is completed, and either error or response is available. |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+| `response` | `Record<string, any> \| null` | No | The normal, successful response of the operation. If the original method returns no data on success, such as Delete, the response is google.protobuf.Empty. If the original method is standard Get/Create/Update, the response should be the resource. For other methods, the response should have the type XxxResponse, where Xxx is the original method name. For example, if the original method name is TakeSnapshot(), the inferred response type is TakeSnapshotResponse. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | null,
+  message?: string | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.buckets.delete
+
+`logging.locations.buckets.delete`
+
+Deletes a log bucket.Changes the bucket's lifecycle_state to the DELETE_REQUESTED state. After 7 days, the bucket will be purged and all log entries in the bucket will be permanently deleted
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlecloud.api.logging.locations.buckets.delete({ name: 'projects/demo-project/locations/us-central1/buckets/app-logs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The full resource name of the bucket to delete. "projects/[PROJECT_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]" "organizations/[ORGANIZATION_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]" "billingAccounts/[BILLING_ACCOUNT_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]" "folders/[FOLDER_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]" For example:"projects/my-project/locations/global/buckets/my-bucket" Format: `<id>/<id>/locations/<id>/buckets/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Google Cloud accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## locations.buckets.get
+
+`logging.locations.buckets.get`
+
+Gets a log bucket
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.logging.locations.buckets.get({ name: 'projects/demo-project/locations/us-central1/buckets/app-logs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The resource name of the bucket: "projects/[PROJECT_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]" "organizations/[ORGANIZATION_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]" "billingAccounts/[BILLING_ACCOUNT_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]" "folders/[FOLDER_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]" For example:"projects/my-project/locations/global/buckets/my-bucket" Format: `<id>/<id>/locations/<id>/buckets/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string \| null` | No | Optional. Describes this bucket. |
+| `indexConfigs` | `object[] \| null` | No | Optional. A list of indexed fields and related configuration data. |
+| `locked` | `boolean \| null` | No | Optional. Whether the bucket is locked.The retention period on a locked bucket cannot be changed. Locked buckets may only be deleted if they are empty. |
+| `restrictedFields` | `string[] \| null` | No | Optional. Log entry field paths that are denied access in this bucket.The following fields and their children are eligible: textPayload, jsonPayload, protoPayload, httpRequest, labels, sourceLocation.Restricting a repeated field will restrict all values. Adding a parent will block all child fields. (e.g. foo.bar will block foo.bar.baz) |
+| `name` | `string \| null` | No | Output only. The resource name of the bucket.For example:projects/my-project/locations/global/buckets/my-bucketFor a list of supported locations, see Supported Regions (https://docs.cloud.google.com/logging/docs/region-support)For the location of global it is unspecified where log entries are actually stored.After a bucket has been created, the location cannot be changed. |
+| `updateTime` | `string \| null` | No | Output only. The last update timestamp of the bucket. |
+| `retentionDays` | `number \| null` | No | Optional. Logs will be retained by default for this amount of time, after which they will automatically be deleted. The minimum retention period is 1 day. If this value is set to zero at bucket creation time, the default time of 30 days will be used. |
+| `createTime` | `string \| null` | No | Output only. The creation timestamp of the bucket. This is not set for any of the default buckets. |
+| `analyticsEnabled` | `boolean \| null` | No | Optional. Whether log analytics is enabled for this bucket.Once enabled, log analytics features cannot be disabled. |
+| `lifecycleState` | `string \| null` | No | Output only. The bucket lifecycle state. |
+| `cmekSettings` | `object \| null` | No | Describes the customer-managed encryption key (CMEK) settings associated with a project, folder, organization, billing account, or flexible resource.Note: CMEK for the Log Router can currently only be configured for Google Cloud organizations. Once configured, it applies to all projects and folders in the Google Cloud organization.See Configure CMEK for Cloud Logging (https://docs.cloud.google.com/logging/docs/routing/managed-encryption) for more information. |
+
+<AccordionGroup>
+<Accordion title="indexConfigs full type">
+
+```text
+{
+  fieldPath?: string | null,
+  type?: string | null,
+  createTime?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cmekSettings full type">
+
+```text
+{
+  kmsKeyVersionName?: string | null,
+  name?: string | null,
+  serviceAccountId?: string | null,
+  kmsKeyName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.buckets.links.create
+
+`logging.locations.buckets.links.create`
+
+Asynchronously creates a linked dataset in BigQuery which makes it possible to use BigQuery to read the logs stored in the log bucket. A log bucket may currently only contain one link
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.logging.locations.buckets.links.create({ parent: 'projects/demo-project/locations/us-central1/buckets/app-logs', linkId: 'analytics', description: 'BigQuery link' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkId` | `string` | No | Required. The ID to use for the link. The link_id can have up to 100 characters. A valid link_id must only have alphanumeric characters and underscores within it. |
+| `parent` | `string` | Yes | Required. The full resource name of the bucket to create a link for. "projects/[PROJECT_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]" Format: `<id>/<id>/locations/<id>/buckets/<id>`. |
+| `description` | `string` | No | Optional. Describes this link.The maximum length of the description is 8000 characters. |
+| `bigqueryDataset` | `object` | No | Describes a BigQuery dataset that was created by a link. |
+
+<AccordionGroup>
+<Accordion title="bigqueryDataset full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the name should be a resource name ending with operations/&#123;unique_id&#125;. |
+| `error` | `object \| null` | No | The Status type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by gRPC (https://github.com/grpc). Each Status message contains three pieces of data: error code, error message, and error details.You can find out more about this error model and how to work with it in the API Design Guide (https://cloud.google.com/apis/design/errors). |
+| `done` | `boolean \| null` | No | If the value is false, it means the operation is still in progress. If true, the operation is completed, and either error or response is available. |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+| `response` | `Record<string, any> \| null` | No | The normal, successful response of the operation. If the original method returns no data on success, such as Delete, the response is google.protobuf.Empty. If the original method is standard Get/Create/Update, the response should be the resource. For other methods, the response should have the type XxxResponse, where Xxx is the original method name. For example, if the original method name is TakeSnapshot(), the inferred response type is TakeSnapshotResponse. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | null,
+  message?: string | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.buckets.links.delete
+
+`logging.locations.buckets.links.delete`
+
+Deletes a link. This will also delete the corresponding BigQuery linked dataset
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.googlecloud.api.logging.locations.buckets.links.delete({ name: 'projects/demo-project/locations/us-central1/buckets/app-logs/links/analytics' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The full resource name of the link to delete. "projects/[PROJECT_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]/links/[LINK_ID]" "organizations/[ORGANIZATION_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]/links/[LINK_ID]" "billingAccounts/[BILLING_ACCOUNT_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]/links/[LINK_ID]" "folders/[FOLDER_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]/links/[LINK_ID]" Format: `<id>/<id>/locations/<id>/buckets/<id>/links/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the name should be a resource name ending with operations/&#123;unique_id&#125;. |
+| `error` | `object \| null` | No | The Status type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by gRPC (https://github.com/grpc). Each Status message contains three pieces of data: error code, error message, and error details.You can find out more about this error model and how to work with it in the API Design Guide (https://cloud.google.com/apis/design/errors). |
+| `done` | `boolean \| null` | No | If the value is false, it means the operation is still in progress. If true, the operation is completed, and either error or response is available. |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+| `response` | `Record<string, any> \| null` | No | The normal, successful response of the operation. If the original method returns no data on success, such as Delete, the response is google.protobuf.Empty. If the original method is standard Get/Create/Update, the response should be the resource. For other methods, the response should have the type XxxResponse, where Xxx is the original method name. For example, if the original method name is TakeSnapshot(), the inferred response type is TakeSnapshotResponse. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | null,
+  message?: string | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.buckets.links.get
+
+`logging.locations.buckets.links.get`
+
+Gets a link
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.logging.locations.buckets.links.get({ name: 'projects/demo-project/locations/us-central1/buckets/app-logs/links/analytics' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The resource name of the link: "projects/[PROJECT_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]/links/[LINK_ID]" "organizations/[ORGANIZATION_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]/links/[LINK_ID]" "billingAccounts/[BILLING_ACCOUNT_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]/links/[LINK_ID]" "folders/[FOLDER_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]/links/[LINK_ID]" Format: `<id>/<id>/locations/<id>/buckets/<id>/links/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string \| null` | No | Optional. Describes this link.The maximum length of the description is 8000 characters. |
+| `createTime` | `string \| null` | No | Output only. The creation timestamp of the link. |
+| `name` | `string \| null` | No | Output only. The resource name of the link. The name can have up to 100 characters. A valid link id (at the end of the link name) must only have alphanumeric characters and underscores within it. "projects/[PROJECT_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]/links/[LINK_ID]" "organizations/[ORGANIZATION_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]/links/[LINK_ID]" "billingAccounts/[BILLING_ACCOUNT_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]/links/[LINK_ID]"… |
+| `lifecycleState` | `string \| null` | No | Output only. The resource lifecycle state. |
+| `bigqueryDataset` | `object \| null` | No | Describes a BigQuery dataset that was created by a link. |
+
+<AccordionGroup>
+<Accordion title="bigqueryDataset full type">
+
+```text
+{
+  datasetId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.buckets.links.list
+
+`logging.locations.buckets.links.list`
+
+Lists links (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.logging.locations.buckets.links.list({ parent: 'projects/demo-project/locations/us-central1/buckets/app-logs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | Required. The parent resource whose links are to be listed: "projects/[PROJECT_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]" "organizations/[ORGANIZATION_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]" "billingAccounts/[BILLING_ACCOUNT_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]" "folders/[FOLDER_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]" Format: `<id>/<id>/locations/<id>/buckets/<id>`. |
+| `pageToken` | `string` | No | Optional. If present, then retrieve the next batch of results from the preceding call to this method. pageToken must be the value of nextPageToken from the previous response. |
+| `pageSize` | `number` | No | Optional. The maximum number of results to return from this request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | A list of links. |
+| `nextPageToken` | `string \| null` | No | If there might be more results than those appearing in this response, then nextPageToken is included. To get the next set of results, call the same method again using the value of nextPageToken as pageToken. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  description?: string | null,
+  createTime?: string | null,
+  name?: string | null,
+  lifecycleState?: string | null,
+  bigqueryDataset?: {
+    datasetId?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.buckets.list
+
+`logging.locations.buckets.list`
+
+Lists log buckets (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.logging.locations.buckets.list({ parent: 'projects/demo-project/locations/us-central1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | Required. The parent resource whose buckets are to be listed: "projects/[PROJECT_ID]/locations/[LOCATION_ID]" "organizations/[ORGANIZATION_ID]/locations/[LOCATION_ID]" "billingAccounts/[BILLING_ACCOUNT_ID]/locations/[LOCATION_ID]" "folders/[FOLDER_ID]/locations/[LOCATION_ID]" Note: The locations portion of the resource must be specified, but supplying the character - in place of LOCATION_ID will return all buckets. Format: `<id>/<id>/locations/<id>`. |
+| `pageToken` | `string` | No | Optional. If present, then retrieve the next batch of results from the preceding call to this method. pageToken must be the value of nextPageToken from the previous response. The values of other method parameters should be identical to those in the previous call. |
+| `pageSize` | `number` | No | Optional. The maximum number of results to return from this request. Non-positive values are ignored. The presence of nextPageToken in the response indicates that more results might be available. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | If there might be more results than appear in this response, then nextPageToken is included. To get the next set of results, call the same method again using the value of nextPageToken as pageToken. |
+| `buckets` | `object[] \| null` | No | A list of buckets. |
+
+<AccordionGroup>
+<Accordion title="buckets full type">
+
+```text
+{
+  description?: string | null,
+  indexConfigs?: {
+    fieldPath?: string | null,
+    type?: string | null,
+    createTime?: string | null
+  }[] | null,
+  locked?: boolean | null,
+  restrictedFields?: string[] | null,
+  name?: string | null,
+  updateTime?: string | null,
+  retentionDays?: number | null,
+  createTime?: string | null,
+  analyticsEnabled?: boolean | null,
+  lifecycleState?: string | null,
+  cmekSettings?: {
+    kmsKeyVersionName?: string | null,
+    name?: string | null,
+    serviceAccountId?: string | null,
+    kmsKeyName?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.buckets.patch
+
+`logging.locations.buckets.patch`
+
+Updates a log bucket.If the bucket has a lifecycle_state of DELETE_REQUESTED, then FAILED_PRECONDITION will be returned.After a bucket has been created, the bucket's location cannot be changed
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.logging.locations.buckets.patch({ name: 'projects/demo-project/locations/us-central1/buckets/app-logs', description: 'Managed by Corsair', updateMask: 'description' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updateMask` | `string` | No | Required. Field mask that specifies the fields in bucket that need an update. A bucket field will be overwritten if, and only if, it is in the update mask. name and output only fields cannot be updated.For a detailed FieldMask definition, see: https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#google.protobuf.FieldMaskFor example: updateMask=retention_days |
+| `name` | `string` | Yes | Required. The full resource name of the bucket to update. "projects/[PROJECT_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]" "organizations/[ORGANIZATION_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]" "billingAccounts/[BILLING_ACCOUNT_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]" "folders/[FOLDER_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]" For example:"projects/my-project/locations/global/buckets/my-bucket" Format: `<id>/<id>/locations/<id>/buckets/<id>`. |
+| `description` | `string` | No | Optional. Describes this bucket. |
+| `indexConfigs` | `object[]` | No | Optional. A list of indexed fields and related configuration data. |
+| `locked` | `boolean` | No | Optional. Whether the bucket is locked.The retention period on a locked bucket cannot be changed. Locked buckets may only be deleted if they are empty. |
+| `restrictedFields` | `string[]` | No | Optional. Log entry field paths that are denied access in this bucket.The following fields and their children are eligible: textPayload, jsonPayload, protoPayload, httpRequest, labels, sourceLocation.Restricting a repeated field will restrict all values. Adding a parent will block all child fields. (e.g. foo.bar will block foo.bar.baz) |
+| `retentionDays` | `number` | No | Optional. Logs will be retained by default for this amount of time, after which they will automatically be deleted. The minimum retention period is 1 day. If this value is set to zero at bucket creation time, the default time of 30 days will be used. |
+| `analyticsEnabled` | `boolean` | No | Optional. Whether log analytics is enabled for this bucket.Once enabled, log analytics features cannot be disabled. |
+| `cmekSettings` | `object` | No | Describes the customer-managed encryption key (CMEK) settings associated with a project, folder, organization, billing account, or flexible resource.Note: CMEK for the Log Router can currently only be configured for Google Cloud organizations. Once configured, it applies to all projects and folders in the Google Cloud organization.See Configure CMEK for Cloud Logging (https://docs.cloud.google.com/logging/docs/routing/managed-encryption) for more information. |
+
+<AccordionGroup>
+<Accordion title="indexConfigs full type">
+
+```text
+{
+  fieldPath?: string,
+  type?: INDEX_TYPE_UNSPECIFIED | INDEX_TYPE_STRING | INDEX_TYPE_INTEGER
+}[]
+```
+</Accordion>
+
+<Accordion title="cmekSettings full type">
+
+```text
+{
+  kmsKeyName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string \| null` | No | Optional. Describes this bucket. |
+| `indexConfigs` | `object[] \| null` | No | Optional. A list of indexed fields and related configuration data. |
+| `locked` | `boolean \| null` | No | Optional. Whether the bucket is locked.The retention period on a locked bucket cannot be changed. Locked buckets may only be deleted if they are empty. |
+| `restrictedFields` | `string[] \| null` | No | Optional. Log entry field paths that are denied access in this bucket.The following fields and their children are eligible: textPayload, jsonPayload, protoPayload, httpRequest, labels, sourceLocation.Restricting a repeated field will restrict all values. Adding a parent will block all child fields. (e.g. foo.bar will block foo.bar.baz) |
+| `name` | `string \| null` | No | Output only. The resource name of the bucket.For example:projects/my-project/locations/global/buckets/my-bucketFor a list of supported locations, see Supported Regions (https://docs.cloud.google.com/logging/docs/region-support)For the location of global it is unspecified where log entries are actually stored.After a bucket has been created, the location cannot be changed. |
+| `updateTime` | `string \| null` | No | Output only. The last update timestamp of the bucket. |
+| `retentionDays` | `number \| null` | No | Optional. Logs will be retained by default for this amount of time, after which they will automatically be deleted. The minimum retention period is 1 day. If this value is set to zero at bucket creation time, the default time of 30 days will be used. |
+| `createTime` | `string \| null` | No | Output only. The creation timestamp of the bucket. This is not set for any of the default buckets. |
+| `analyticsEnabled` | `boolean \| null` | No | Optional. Whether log analytics is enabled for this bucket.Once enabled, log analytics features cannot be disabled. |
+| `lifecycleState` | `string \| null` | No | Output only. The bucket lifecycle state. |
+| `cmekSettings` | `object \| null` | No | Describes the customer-managed encryption key (CMEK) settings associated with a project, folder, organization, billing account, or flexible resource.Note: CMEK for the Log Router can currently only be configured for Google Cloud organizations. Once configured, it applies to all projects and folders in the Google Cloud organization.See Configure CMEK for Cloud Logging (https://docs.cloud.google.com/logging/docs/routing/managed-encryption) for more information. |
+
+<AccordionGroup>
+<Accordion title="indexConfigs full type">
+
+```text
+{
+  fieldPath?: string | null,
+  type?: string | null,
+  createTime?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cmekSettings full type">
+
+```text
+{
+  kmsKeyVersionName?: string | null,
+  name?: string | null,
+  serviceAccountId?: string | null,
+  kmsKeyName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.buckets.undelete
+
+`logging.locations.buckets.undelete`
+
+Undeletes a log bucket. A bucket that has been deleted can be undeleted within the grace period of 7 days
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.logging.locations.buckets.undelete({ name: 'projects/demo-project/locations/us-central1/buckets/app-logs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The full resource name of the bucket to undelete. "projects/[PROJECT_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]" "organizations/[ORGANIZATION_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]" "billingAccounts/[BILLING_ACCOUNT_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]" "folders/[FOLDER_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]" For example:"projects/my-project/locations/global/buckets/my-bucket" Format: `<id>/<id>/locations/<id>/buckets/<id>`. |
+| `body` | `object` | No | The parameters to UndeleteBucket. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Google Cloud accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## locations.buckets.updateAsync
+
+`logging.locations.buckets.updateAsync`
+
+Updates a log bucket asynchronously.If the bucket has a lifecycle_state of DELETE_REQUESTED, then FAILED_PRECONDITION will be returned.After a bucket has been created, the bucket's location cannot be changed
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.logging.locations.buckets.updateAsync({ name: 'projects/demo-project/locations/us-central1/buckets/app-logs', description: 'Managed by Corsair', updateMask: 'description' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The full resource name of the bucket to update. "projects/[PROJECT_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]" "organizations/[ORGANIZATION_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]" "billingAccounts/[BILLING_ACCOUNT_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]" "folders/[FOLDER_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]" For example:"projects/my-project/locations/global/buckets/my-bucket" Format: `<id>/<id>/locations/<id>/buckets/<id>`. |
+| `updateMask` | `string` | No | Required. Field mask that specifies the fields in bucket that need an update. A bucket field will be overwritten if, and only if, it is in the update mask. name and output only fields cannot be updated.For a detailed FieldMask definition, see: https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#google.protobuf.FieldMaskFor example: updateMask=retention_days |
+| `description` | `string` | No | Optional. Describes this bucket. |
+| `indexConfigs` | `object[]` | No | Optional. A list of indexed fields and related configuration data. |
+| `locked` | `boolean` | No | Optional. Whether the bucket is locked.The retention period on a locked bucket cannot be changed. Locked buckets may only be deleted if they are empty. |
+| `restrictedFields` | `string[]` | No | Optional. Log entry field paths that are denied access in this bucket.The following fields and their children are eligible: textPayload, jsonPayload, protoPayload, httpRequest, labels, sourceLocation.Restricting a repeated field will restrict all values. Adding a parent will block all child fields. (e.g. foo.bar will block foo.bar.baz) |
+| `retentionDays` | `number` | No | Optional. Logs will be retained by default for this amount of time, after which they will automatically be deleted. The minimum retention period is 1 day. If this value is set to zero at bucket creation time, the default time of 30 days will be used. |
+| `analyticsEnabled` | `boolean` | No | Optional. Whether log analytics is enabled for this bucket.Once enabled, log analytics features cannot be disabled. |
+| `cmekSettings` | `object` | No | Describes the customer-managed encryption key (CMEK) settings associated with a project, folder, organization, billing account, or flexible resource.Note: CMEK for the Log Router can currently only be configured for Google Cloud organizations. Once configured, it applies to all projects and folders in the Google Cloud organization.See Configure CMEK for Cloud Logging (https://docs.cloud.google.com/logging/docs/routing/managed-encryption) for more information. |
+
+<AccordionGroup>
+<Accordion title="indexConfigs full type">
+
+```text
+{
+  fieldPath?: string,
+  type?: INDEX_TYPE_UNSPECIFIED | INDEX_TYPE_STRING | INDEX_TYPE_INTEGER
+}[]
+```
+</Accordion>
+
+<Accordion title="cmekSettings full type">
+
+```text
+{
+  kmsKeyName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the name should be a resource name ending with operations/&#123;unique_id&#125;. |
+| `error` | `object \| null` | No | The Status type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by gRPC (https://github.com/grpc). Each Status message contains three pieces of data: error code, error message, and error details.You can find out more about this error model and how to work with it in the API Design Guide (https://cloud.google.com/apis/design/errors). |
+| `done` | `boolean \| null` | No | If the value is false, it means the operation is still in progress. If true, the operation is completed, and either error or response is available. |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+| `response` | `Record<string, any> \| null` | No | The normal, successful response of the operation. If the original method returns no data on success, such as Delete, the response is google.protobuf.Empty. If the original method is standard Get/Create/Update, the response should be the resource. For other methods, the response should have the type XxxResponse, where Xxx is the original method name. For example, if the original method name is TakeSnapshot(), the inferred response type is TakeSnapshotResponse. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | null,
+  message?: string | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.buckets.views.create
+
+`logging.locations.buckets.views.create`
+
+Creates a view over log entries in a log bucket. A bucket may contain a maximum of 30 views
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.logging.locations.buckets.views.create({
+	parent: 'projects/demo-project/locations/us-central1/buckets/app-logs',
+	viewId: 'api-logs',
+	filter: 'resource.type = "cloud_run_revision"',
+	description: 'Cloud Run logs only',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | Required. The bucket in which to create the view `"projects/[PROJECT_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]"` For example:"projects/my-project/locations/global/buckets/my-bucket" Format: `<id>/<id>/locations/<id>/buckets/<id>`. |
+| `viewId` | `string` | No | Required. A client-assigned identifier such as "my-view". Identifiers are limited to 100 characters and can include only letters, digits, underscores, and hyphens. |
+| `filter` | `string` | No | Optional. Filter that restricts which log entries in a bucket are visible in this view.Filters must be logical conjunctions that use the AND operator, and they can use any of the following qualifiers: SOURCE(), which specifies a project, folder, organization, or billing account of origin. resource.type, which specifies the resource type. LOG_ID(), which identifies the log.They can also use the negations of these qualifiers with the NOT operator.For example:SOURCE("projects/myproject") AND resource.type = "gce_instance" AND NOT LOG_ID("stdout") |
+| `description` | `string` | No | Optional. Describes this view. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string \| null` | No | Optional. Filter that restricts which log entries in a bucket are visible in this view.Filters must be logical conjunctions that use the AND operator, and they can use any of the following qualifiers: SOURCE(), which specifies a project, folder, organization, or billing account of origin. resource.type, which specifies the resource type. LOG_ID(), which identifies the log.They can also use the negations of these qualifiers with the NOT operator.For example:SOURCE("projects/myproject") AND resource.type = "gce_instance" AND NOT LOG_ID("stdout") |
+| `createTime` | `string \| null` | No | Output only. The creation timestamp of the view. |
+| `updateTime` | `string \| null` | No | Output only. The last update timestamp of the view. |
+| `description` | `string \| null` | No | Optional. Describes this view. |
+| `name` | `string \| null` | No | Output only. The resource name of the view.For example:projects/my-project/locations/global/buckets/my-bucket/views/my-view |
+
+
+
+---
+
+## locations.buckets.views.delete
+
+`logging.locations.buckets.views.delete`
+
+Deletes a view on a log bucket. If an UNAVAILABLE error is returned, this indicates that system is not in a state where it can delete the view
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.googlecloud.api.logging.locations.buckets.views.delete({ name: 'projects/demo-project/locations/us-central1/buckets/app-logs/views/api-logs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The full resource name of the view to delete: "projects/[PROJECT_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]/views/[VIEW_ID]" For example:"projects/my-project/locations/global/buckets/my-bucket/views/my-view" Format: `<id>/<id>/locations/<id>/buckets/<id>/views/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Google Cloud accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## locations.buckets.views.get
+
+`logging.locations.buckets.views.get`
+
+Gets a view on a log bucket
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.logging.locations.buckets.views.get({ name: 'projects/demo-project/locations/us-central1/buckets/app-logs/views/api-logs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The resource name of the policy: "projects/[PROJECT_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]/views/[VIEW_ID]" For example:"projects/my-project/locations/global/buckets/my-bucket/views/my-view" Format: `<id>/<id>/locations/<id>/buckets/<id>/views/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string \| null` | No | Optional. Filter that restricts which log entries in a bucket are visible in this view.Filters must be logical conjunctions that use the AND operator, and they can use any of the following qualifiers: SOURCE(), which specifies a project, folder, organization, or billing account of origin. resource.type, which specifies the resource type. LOG_ID(), which identifies the log.They can also use the negations of these qualifiers with the NOT operator.For example:SOURCE("projects/myproject") AND resource.type = "gce_instance" AND NOT LOG_ID("stdout") |
+| `createTime` | `string \| null` | No | Output only. The creation timestamp of the view. |
+| `updateTime` | `string \| null` | No | Output only. The last update timestamp of the view. |
+| `description` | `string \| null` | No | Optional. Describes this view. |
+| `name` | `string \| null` | No | Output only. The resource name of the view.For example:projects/my-project/locations/global/buckets/my-bucket/views/my-view |
+
+
+
+---
+
+## locations.buckets.views.getIamPolicy
+
+`logging.locations.buckets.views.getIamPolicy`
+
+Gets the access control policy for a resource. Returns an empty policy if the resource exists and does not have a policy set
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.logging.locations.buckets.views.getIamPolicy({ resource: 'projects/demo-project/locations/us-central1/buckets/app-logs/views/api-logs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string` | Yes | REQUIRED: The resource for which the policy is being requested. See Resource names (https://cloud.google.com/apis/design/resource_names) for the appropriate value for this field. Format: `<id>/<id>/locations/<id>/buckets/<id>/views/<id>`. |
+| `options` | `object` | No | Encapsulates settings provided to GetIamPolicy. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  requestedPolicyVersion?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bindings` | `object[] \| null` | No | Associates a list of members, or principals, with a role. Optionally, may specify a condition that determines how and when the bindings are applied. Each of the bindings must contain at least one principal.The bindings in a Policy can refer to up to 1,500 principals; up to 250 of these principals can be Google groups. Each occurrence of a principal counts towards these limits. For example, if the bindings grant 50 different roles to user:alice@example.com, and not to any other principal, then you can add another 1,450 principals to the bindings in the Policy. |
+| `etag` | `string \| null` | No | etag is used for optimistic concurrency control as a way to help prevent simultaneous updates of a policy from overwriting each other. It is strongly suggested that systems make use of the etag in the read-modify-write cycle to perform policy updates in order to avoid race conditions: An etag is returned in the response to getIamPolicy, and systems are expected to put that etag in the request to setIamPolicy to ensure that their change will be applied to the same version of the policy.Important: If you use IAM Conditions, you must include the etag field whenever you call setIamPolicy. (base64) |
+| `version` | `number \| null` | No | Specifies the format of the policy.Valid values are 0, 1, and 3. Requests that specify an invalid value are rejected.Any operation that affects conditional role bindings must specify version 3. This requirement applies to the following operations: Getting a policy that includes a conditional role binding Adding a conditional role binding to a policy Changing a conditional role binding in a policy Removing any role binding, with or without a condition, from a policy that includes conditionsImportant: If you use IAM Conditions, you must include the etag field whenever you call setIamPolicy. |
+
+<AccordionGroup>
+<Accordion title="bindings full type">
+
+```text
+{
+  members?: string[] | null,
+  condition?: {
+    title?: string | null,
+    description?: string | null,
+    expression?: string | null,
+    location?: string | null
+  } | null,
+  role?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.buckets.views.list
+
+`logging.locations.buckets.views.list`
+
+Lists views on a log bucket (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.logging.locations.buckets.views.list({ parent: 'projects/demo-project/locations/us-central1/buckets/app-logs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageToken` | `string` | No | Optional. If present, then retrieve the next batch of results from the preceding call to this method. pageToken must be the value of nextPageToken from the previous response. The values of other method parameters should be identical to those in the previous call. |
+| `pageSize` | `number` | No | Optional. The maximum number of results to return from this request.Non-positive values are ignored. The presence of nextPageToken in the response indicates that more results might be available. |
+| `parent` | `string` | Yes | Required. The bucket whose views are to be listed: "projects/[PROJECT_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]" Format: `<id>/<id>/locations/<id>/buckets/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | If there might be more results than appear in this response, then nextPageToken is included. To get the next set of results, call the same method again using the value of nextPageToken as pageToken. |
+| `views` | `object[] \| null` | No | A list of views. |
+
+<AccordionGroup>
+<Accordion title="views full type">
+
+```text
+{
+  filter?: string | null,
+  createTime?: string | null,
+  updateTime?: string | null,
+  description?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.buckets.views.patch
+
+`logging.locations.buckets.views.patch`
+
+Updates a view on a log bucket. This method replaces the value of the filter field from the existing view with the corresponding value from the new view
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.logging.locations.buckets.views.patch({ name: 'projects/demo-project/locations/us-central1/buckets/app-logs/views/api-logs', description: 'Managed by Corsair', updateMask: 'description' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updateMask` | `string` | No | Optional. Field mask that specifies the fields in view that need an update. A field will be overwritten if, and only if, it is in the update mask. name and output only fields cannot be updated.For a detailed FieldMask definition, see https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#google.protobuf.FieldMaskFor example: updateMask=filter |
+| `name` | `string` | Yes | Required. The full resource name of the view to update "projects/[PROJECT_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]/views/[VIEW_ID]" For example:"projects/my-project/locations/global/buckets/my-bucket/views/my-view" Format: `<id>/<id>/locations/<id>/buckets/<id>/views/<id>`. |
+| `filter` | `string` | No | Optional. Filter that restricts which log entries in a bucket are visible in this view.Filters must be logical conjunctions that use the AND operator, and they can use any of the following qualifiers: SOURCE(), which specifies a project, folder, organization, or billing account of origin. resource.type, which specifies the resource type. LOG_ID(), which identifies the log.They can also use the negations of these qualifiers with the NOT operator.For example:SOURCE("projects/myproject") AND resource.type = "gce_instance" AND NOT LOG_ID("stdout") |
+| `description` | `string` | No | Optional. Describes this view. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string \| null` | No | Optional. Filter that restricts which log entries in a bucket are visible in this view.Filters must be logical conjunctions that use the AND operator, and they can use any of the following qualifiers: SOURCE(), which specifies a project, folder, organization, or billing account of origin. resource.type, which specifies the resource type. LOG_ID(), which identifies the log.They can also use the negations of these qualifiers with the NOT operator.For example:SOURCE("projects/myproject") AND resource.type = "gce_instance" AND NOT LOG_ID("stdout") |
+| `createTime` | `string \| null` | No | Output only. The creation timestamp of the view. |
+| `updateTime` | `string \| null` | No | Output only. The last update timestamp of the view. |
+| `description` | `string \| null` | No | Optional. Describes this view. |
+| `name` | `string \| null` | No | Output only. The resource name of the view.For example:projects/my-project/locations/global/buckets/my-bucket/views/my-view |
+
+
+
+---
+
+## locations.buckets.views.setIamPolicy
+
+`logging.locations.buckets.views.setIamPolicy`
+
+Sets the access control policy on the specified resource. Replaces any existing policy.Can return NOT_FOUND, INVALID_ARGUMENT, and PERMISSION_DENIED errors
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlecloud.api.logging.locations.buckets.views.setIamPolicy({
+	resource: 'projects/demo-project/locations/us-central1/buckets/app-logs/views/api-logs',
+	policy: {
+		bindings: [{
+			role: 'roles/logging.viewAccessor',
+			members: ['user:ada@example.com'],
+		}],
+		etag: 'BwYzQ1w2X3Y=',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string` | Yes | REQUIRED: The resource for which the policy is being specified. See Resource names (https://cloud.google.com/apis/design/resource_names) for the appropriate value for this field. Format: `<id>/<id>/locations/<id>/buckets/<id>/views/<id>`. |
+| `policy` | `object` | No | An Identity and Access Management (IAM) policy, which specifies access controls for Google Cloud resources.A Policy is a collection of bindings. A binding binds one or more members, or principals, to a single role. Principals can be user accounts, service accounts, Google groups, and domains (such as G Suite). |
+| `updateMask` | `string` | No | OPTIONAL: A FieldMask specifying which fields of the policy to modify. Only the fields in the mask will be modified. If no mask is provided, the following default mask is used:paths: "bindings, etag" |
+
+<AccordionGroup>
+<Accordion title="policy full type">
+
+```text
+{
+  bindings?: {
+    members?: string[],
+    condition?: {
+      title?: string,
+      description?: string,
+      expression?: string,
+      location?: string
+    },
+    role?: string
+  }[],
+  etag?: string,
+  version?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bindings` | `object[] \| null` | No | Associates a list of members, or principals, with a role. Optionally, may specify a condition that determines how and when the bindings are applied. Each of the bindings must contain at least one principal.The bindings in a Policy can refer to up to 1,500 principals; up to 250 of these principals can be Google groups. Each occurrence of a principal counts towards these limits. For example, if the bindings grant 50 different roles to user:alice@example.com, and not to any other principal, then you can add another 1,450 principals to the bindings in the Policy. |
+| `etag` | `string \| null` | No | etag is used for optimistic concurrency control as a way to help prevent simultaneous updates of a policy from overwriting each other. It is strongly suggested that systems make use of the etag in the read-modify-write cycle to perform policy updates in order to avoid race conditions: An etag is returned in the response to getIamPolicy, and systems are expected to put that etag in the request to setIamPolicy to ensure that their change will be applied to the same version of the policy.Important: If you use IAM Conditions, you must include the etag field whenever you call setIamPolicy. (base64) |
+| `version` | `number \| null` | No | Specifies the format of the policy.Valid values are 0, 1, and 3. Requests that specify an invalid value are rejected.Any operation that affects conditional role bindings must specify version 3. This requirement applies to the following operations: Getting a policy that includes a conditional role binding Adding a conditional role binding to a policy Changing a conditional role binding in a policy Removing any role binding, with or without a condition, from a policy that includes conditionsImportant: If you use IAM Conditions, you must include the etag field whenever you call setIamPolicy. |
+
+<AccordionGroup>
+<Accordion title="bindings full type">
+
+```text
+{
+  members?: string[] | null,
+  condition?: {
+    title?: string | null,
+    description?: string | null,
+    expression?: string | null,
+    location?: string | null
+  } | null,
+  role?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.buckets.views.testIamPermissions
+
+`logging.locations.buckets.views.testIamPermissions`
+
+Returns permissions that a caller has on the specified resource. If the resource does not exist, this will return an empty set of permissions, not a NOT_FOUND error.Note: This operation is designed to be used for building permission-aware UIs and command-line tools, not for authorization checking
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.logging.locations.buckets.views.testIamPermissions({
+	resource: 'projects/demo-project/locations/us-central1/buckets/app-logs/views/api-logs',
+	permissions: ['logging.views.access'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string` | Yes | REQUIRED: The resource for which the policy detail is being requested. See Resource names (https://cloud.google.com/apis/design/resource_names) for the appropriate value for this field. Format: `<id>/<id>/locations/<id>/buckets/<id>/views/<id>`. |
+| `permissions` | `string[]` | No | The set of permissions to check for the resource. Permissions with wildcards (such as * or storage.*) are not allowed. For more information see IAM Overview (https://cloud.google.com/iam/docs/overview#permissions). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permissions` | `string[] \| null` | No | A subset of TestPermissionsRequest.permissions that the caller is allowed. |
+
+
+
+---
+
+## locations.get
+
+`logging.locations.get`
+
+Gets information about a location
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.logging.locations.get({ name: 'projects/demo-project/locations/us-central1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Resource name for the location. Format: `<id>/<id>/locations/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `displayName` | `string \| null` | No | The friendly name for this location, typically a nearby city name. For example, "Tokyo". |
+| `name` | `string \| null` | No | Resource name for the location, which may vary between implementations. For example: "projects/example-project/locations/us-east1" |
+| `locationId` | `string \| null` | No | The canonical id for this location. For example: "us-east1". |
+| `labels` | `Record<string, string> \| null` | No | Cross-service attributes for the location. For example &#123;"cloud.googleapis.com/region": "us-east1"&#125; |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata. For example the available capacity at the given location. |
+
+
+
+---
+
+## locations.list
+
+`logging.locations.list`
+
+Lists information about the supported locations for this service.This method lists locations based on the resource scope provided in the ListLocationsRequest.name field: Global locations: If name is empty, the method lists the public locations available to all projects. Project-specific locations: If name follows the format projects/&#123;project&#125;, the method lists locations visible to that... (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.logging.locations.list({ name: 'projects/demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The resource that owns the locations collection, if applicable. Format: `<id>/<id>`. |
+| `pageToken` | `string` | No | A page token received from the next_page_token field in the response. Send that page token to receive the subsequent page. |
+| `filter` | `string` | No | A filter to narrow down results to a preferred subset. The filtering language accepts strings like "displayName=tokyo", and is documented in more detail in AIP-160 (https://google.aip.dev/160). |
+| `extraLocationTypes` | `string[]` | No | Optional. Do not use this field unless explicitly documented otherwise. This is primarily for internal usage. |
+| `pageSize` | `number` | No | The maximum number of results to return. If not set, the service selects a default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | The standard List next-page token. |
+| `locations` | `object[] \| null` | No | A list of locations that matches the specified filter in the request. |
+
+<AccordionGroup>
+<Accordion title="locations full type">
+
+```text
+{
+  displayName?: string | null,
+  name?: string | null,
+  locationId?: string | null,
+  labels?: Record<string, string> | null,
+  metadata?: Record<string, any> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.operations.cancel
+
+`logging.locations.operations.cancel`
+
+Starts asynchronous cancellation on a long-running operation. The server makes a best effort to cancel the operation, but success is not guaranteed
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.logging.locations.operations.cancel({ name: 'projects/demo-project/locations/us-central1/operations/operation-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the operation resource to be cancelled. Format: `<id>/<id>/locations/<id>/operations/<id>`. |
+| `body` | `object` | No | The request message for Operations.CancelOperation. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Google Cloud accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## locations.operations.get
+
+`logging.locations.operations.get`
+
+Gets the latest state of a long-running operation. Clients can use this method to poll the operation result at intervals as recommended by the API service
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.logging.locations.operations.get({ name: 'projects/demo-project/locations/us-central1/operations/operation-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the operation resource. Format: `<id>/<id>/locations/<id>/operations/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the name should be a resource name ending with operations/&#123;unique_id&#125;. |
+| `error` | `object \| null` | No | The Status type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by gRPC (https://github.com/grpc). Each Status message contains three pieces of data: error code, error message, and error details.You can find out more about this error model and how to work with it in the API Design Guide (https://cloud.google.com/apis/design/errors). |
+| `done` | `boolean \| null` | No | If the value is false, it means the operation is still in progress. If true, the operation is completed, and either error or response is available. |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+| `response` | `Record<string, any> \| null` | No | The normal, successful response of the operation. If the original method returns no data on success, such as Delete, the response is google.protobuf.Empty. If the original method is standard Get/Create/Update, the response should be the resource. For other methods, the response should have the type XxxResponse, where Xxx is the original method name. For example, if the original method name is TakeSnapshot(), the inferred response type is TakeSnapshotResponse. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | null,
+  message?: string | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.operations.list
+
+`logging.locations.operations.list`
+
+Lists operations that match the specified filter in the request. If the server doesn't support this method, it returns UNIMPLEMENTED (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.logging.locations.operations.list({ name: 'projects/demo-project/locations/us-central1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `returnPartialSuccess` | `boolean` | No | When set to true, operations that are reachable are returned as normal, and those that are unreachable are returned in the ListOperationsResponse.unreachable field.This can only be true when reading across collections. For example, when parent is set to "projects/example/locations/-".This field is not supported by default and will result in an UNIMPLEMENTED error if set unless explicitly documented otherwise in service or product specific documentation. |
+| `pageSize` | `number` | No | The standard list page size. |
+| `name` | `string` | Yes | The name of the operation's parent resource. Format: `<id>/<id>/locations/<id>`. |
+| `filter` | `string` | No | The standard list filter. |
+| `pageToken` | `string` | No | The standard list page token. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | The standard List next-page token. |
+| `operations` | `object[] \| null` | No | A list of operations that matches the specified filter in the request. |
+| `unreachable` | `string[] \| null` | No | Unordered list. Unreachable resources. Populated when the request sets ListOperationsRequest.return_partial_success and reads across collections. For example, when attempting to list all resources across all supported locations. |
+
+<AccordionGroup>
+<Accordion title="operations full type">
+
+```text
+{
+  name?: string | null,
+  error?: {
+    code?: number | null,
+    message?: string | null,
+    details?: Record<string, any>[] | null
+  } | null,
+  done?: boolean | null,
+  metadata?: Record<string, any> | null,
+  response?: Record<string, any> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## logs.delete
+
+`logging.logs.delete`
+
+Deletes all the log entries in a log for the global _Default Log Bucket. The log reappears if it receives new entries
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.googlecloud.api.logging.logs.delete({ logName: 'projects/demo-project/logs/run.googleapis.com%2Frequests' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logName` | `string` | Yes | Required. The resource name of the log to delete: projects/[PROJECT_ID]/logs/[LOG_ID] organizations/[ORGANIZATION_ID]/logs/[LOG_ID] billingAccounts/[BILLING_ACCOUNT_ID]/logs/[LOG_ID] folders/[FOLDER_ID]/logs/[LOG_ID][LOG_ID] must be URL-encoded. For example, "projects/my-project-id/logs/syslog", "organizations/123/logs/cloudaudit.googleapis.com%2Factivity".For more information about log names, see LogEntry. Format: `<id>/<id>/logs/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Google Cloud accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## logs.list
+
+`logging.logs.list`
+
+Lists the logs in projects, organizations, folders, or billing accounts. Only logs that have entries are listed (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.logging.logs.list({ parent: 'projects/demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageToken` | `string` | No | Optional. If present, then retrieve the next batch of results from the preceding call to this method. pageToken must be the value of nextPageToken from the previous response. The values of other method parameters should be identical to those in the previous call. |
+| `pageSize` | `number` | No | Optional. The maximum number of results to return from this request. Non-positive values are ignored. The presence of nextPageToken in the response indicates that more results might be available. |
+| `parent` | `string` | Yes | Required. The resource name to list logs for: projects/[PROJECT_ID] organizations/[ORGANIZATION_ID] billingAccounts/[BILLING_ACCOUNT_ID] folders/[FOLDER_ID] Format: `<id>/<id>`. |
+| `resourceNames` | `string[]` | No | Optional. List of resource names to list logs for: projects/[PROJECT_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]/views/[VIEW_ID] organizations/[ORGANIZATION_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]/views/[VIEW_ID] billingAccounts/[BILLING_ACCOUNT_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]/views/[VIEW_ID] folders/[FOLDER_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]/views/[VIEW_ID]To support legacy queries, it could also be: projects/[PROJECT_ID] organizations/[ORGANIZATION_ID] billingAccounts/[BILLING_ACCOUNT_ID]… |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | If there might be more results than those appearing in this response, then nextPageToken is included. To get the next set of results, call this method again using the value of nextPageToken as pageToken. |
+| `logNames` | `string[] \| null` | No | A list of log names. For example, "projects/my-project/logs/syslog" or "organizations/123/logs/cloudresourcemanager.googleapis.com%2Factivity". |
+
+
+
+---
+
+## metrics.create
+
+`logging.metrics.create`
+
+Creates a logs-based metric
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.logging.metrics.create({
+	parent: 'projects/demo-project',
+	name: 'errors',
+	filter: 'severity>=ERROR',
+	description: 'Error count',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | Required. The resource name of the project in which to create the metric: "projects/[PROJECT_ID]" The new metric must be provided in the request. Format: `projects/<id>`. |
+| `metricDescriptor` | `object` | No | Defines a metric type and its schema. Once a metric descriptor is created, deleting or altering it stops data collection and makes the metric type's existing data unusable. |
+| `labelExtractors` | `Record<string, string>` | No | Optional. A map from a label key string to an extractor expression which is used to extract data from a log entry field and assign as the label value. Each label key specified in the LabelDescriptor must have an associated extractor expression in this map. The syntax of the extractor expression is the same as for the value_extractor field.The extracted value is converted to the type defined in the label descriptor. If either the extraction or the type conversion fails, the label will have a default value. |
+| `valueExtractor` | `string` | No | Optional. A value_extractor is required when using a distribution logs-based metric to extract the values to record from a log entry. Two functions are supported for value extraction: EXTRACT(field) or REGEXP_EXTRACT(field, regex). The arguments are: field: The name of the log entry field from which the value is to be extracted. regex: A regular expression using the Google RE2 syntax (https://github.com/google/re2/wiki/Syntax) with a single capture group to extract data from the specified log entry field. The value of the field is converted to a string before applying the regex. |
+| `description` | `string` | No | Optional. A description of this metric, which is used in documentation. The maximum length of the description is 8000 characters. |
+| `bucketOptions` | `object` | No | BucketOptions describes the bucket boundaries used to create a histogram for the distribution. The buckets can be in a linear sequence, an exponential sequence, or each bucket can be specified explicitly. BucketOptions does not include the number of values in each bucket.A bucket has an inclusive lower bound and exclusive upper bound for the values that are counted for that bucket. The upper bound of a bucket must be strictly greater than the lower bound. |
+| `bucketName` | `string` | No | Optional. The resource name of the Log Bucket that owns the Log Metric. Only Log Buckets in projects are supported. The bucket has to be in the same project as the metric.For example:projects/my-project/locations/global/buckets/my-bucketIf empty, then the Log Metric is considered a non-Bucket Log Metric. |
+| `disabled` | `boolean` | No | Optional. If set to True, then this metric is disabled and it does not generate any points. |
+| `filter` | `string` | No | Required. An advanced logs filter (https://cloud.google.com/logging/docs/view/advanced_filters) which is used to match log entries. Example: "resource.type=gae_app AND severity&gt;=ERROR" The maximum length of the filter is 20000 characters. |
+| `version` | `V2 \| V1` | No | Deprecated. The API version that created or updated this metric. The v2 format is used by default and cannot be changed. |
+| `name` | `string` | No | Required. The client-assigned metric identifier. Examples: "error_count", "nginx/requests".Metric identifiers are limited to 100 characters and can include only the following characters: A-Z, a-z, 0-9, and the special characters _-.,+!*',()%/. |
+
+<AccordionGroup>
+<Accordion title="metricDescriptor full type">
+
+```text
+{
+  metricKind?: METRIC_KIND_UNSPECIFIED | GAUGE | DELTA | CUMULATIVE,
+  launchStage?: LAUNCH_STAGE_UNSPECIFIED | UNIMPLEMENTED | PRELAUNCH | EARLY_ACCESS | ALPHA | BETA | GA | DEPRECATED,
+  unit?: string,
+  metadata?: {
+    launchStage?: LAUNCH_STAGE_UNSPECIFIED | UNIMPLEMENTED | PRELAUNCH | EARLY_ACCESS | ALPHA | BETA | GA | DEPRECATED,
+    timeSeriesResourceHierarchyLevel?: (TIME_SERIES_RESOURCE_HIERARCHY_LEVEL_UNSPECIFIED | PROJECT | ORGANIZATION | FOLDER)[],
+    samplePeriod?: string,
+    ingestDelay?: string
+  },
+  labels?: {
+    valueType?: STRING | BOOL | INT64,
+    description?: string,
+    key?: string
+  }[],
+  description?: string,
+  valueType?: VALUE_TYPE_UNSPECIFIED | BOOL | INT64 | DOUBLE | STRING | DISTRIBUTION | MONEY,
+  name?: string,
+  monitoredResourceTypes?: string[],
+  displayName?: string,
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="bucketOptions full type">
+
+```text
+{
+  exponentialBuckets?: {
+    scale?: number,
+    numFiniteBuckets?: number,
+    growthFactor?: number
+  },
+  explicitBuckets?: {
+    bounds?: number[]
+  },
+  linearBuckets?: {
+    numFiniteBuckets?: number,
+    width?: number,
+    offset?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metricDescriptor` | `object \| null` | No | Defines a metric type and its schema. Once a metric descriptor is created, deleting or altering it stops data collection and makes the metric type's existing data unusable. |
+| `labelExtractors` | `Record<string, string> \| null` | No | Optional. A map from a label key string to an extractor expression which is used to extract data from a log entry field and assign as the label value. Each label key specified in the LabelDescriptor must have an associated extractor expression in this map. The syntax of the extractor expression is the same as for the value_extractor field.The extracted value is converted to the type defined in the label descriptor. If either the extraction or the type conversion fails, the label will have a default value. |
+| `valueExtractor` | `string \| null` | No | Optional. A value_extractor is required when using a distribution logs-based metric to extract the values to record from a log entry. Two functions are supported for value extraction: EXTRACT(field) or REGEXP_EXTRACT(field, regex). The arguments are: field: The name of the log entry field from which the value is to be extracted. regex: A regular expression using the Google RE2 syntax (https://github.com/google/re2/wiki/Syntax) with a single capture group to extract data from the specified log entry field. The value of the field is converted to a string before applying the regex. |
+| `description` | `string \| null` | No | Optional. A description of this metric, which is used in documentation. The maximum length of the description is 8000 characters. |
+| `bucketOptions` | `object \| null` | No | BucketOptions describes the bucket boundaries used to create a histogram for the distribution. The buckets can be in a linear sequence, an exponential sequence, or each bucket can be specified explicitly. BucketOptions does not include the number of values in each bucket.A bucket has an inclusive lower bound and exclusive upper bound for the values that are counted for that bucket. The upper bound of a bucket must be strictly greater than the lower bound. |
+| `bucketName` | `string \| null` | No | Optional. The resource name of the Log Bucket that owns the Log Metric. Only Log Buckets in projects are supported. The bucket has to be in the same project as the metric.For example:projects/my-project/locations/global/buckets/my-bucketIf empty, then the Log Metric is considered a non-Bucket Log Metric. |
+| `resourceName` | `string \| null` | No | Output only. The resource name of the metric: "projects/[PROJECT_ID]/metrics/[METRIC_ID]" |
+| `disabled` | `boolean \| null` | No | Optional. If set to True, then this metric is disabled and it does not generate any points. |
+| `filter` | `string \| null` | No | Required. An advanced logs filter (https://cloud.google.com/logging/docs/view/advanced_filters) which is used to match log entries. Example: "resource.type=gae_app AND severity&gt;=ERROR" The maximum length of the filter is 20000 characters. |
+| `version` | `string \| null` | No | Deprecated. The API version that created or updated this metric. The v2 format is used by default and cannot be changed. |
+| `createTime` | `string \| null` | No | Output only. The creation timestamp of the metric.This field may not be present for older metrics. |
+| `updateTime` | `string \| null` | No | Output only. The last update timestamp of the metric.This field may not be present for older metrics. |
+| `name` | `string \| null` | No | Required. The client-assigned metric identifier. Examples: "error_count", "nginx/requests".Metric identifiers are limited to 100 characters and can include only the following characters: A-Z, a-z, 0-9, and the special characters _-.,+!*',()%/. |
+
+<AccordionGroup>
+<Accordion title="metricDescriptor full type">
+
+```text
+{
+  metricKind?: string | null,
+  launchStage?: string | null,
+  unit?: string | null,
+  metadata?: {
+    launchStage?: string | null,
+    timeSeriesResourceHierarchyLevel?: string[] | null,
+    samplePeriod?: string | null,
+    ingestDelay?: string | null
+  } | null,
+  labels?: {
+    valueType?: string | null,
+    description?: string | null,
+    key?: string | null
+  }[] | null,
+  description?: string | null,
+  valueType?: string | null,
+  name?: string | null,
+  monitoredResourceTypes?: string[] | null,
+  displayName?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bucketOptions full type">
+
+```text
+{
+  exponentialBuckets?: {
+    scale?: number | null,
+    numFiniteBuckets?: number | null,
+    growthFactor?: number | null
+  } | null,
+  explicitBuckets?: {
+    bounds?: number[] | null
+  } | null,
+  linearBuckets?: {
+    numFiniteBuckets?: number | null,
+    width?: number | null,
+    offset?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## metrics.delete
+
+`logging.metrics.delete`
+
+Deletes a logs-based metric
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.googlecloud.api.logging.metrics.delete({ metricName: 'projects/demo-project/metrics/errors' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metricName` | `string` | Yes | Required. The resource name of the metric to delete: "projects/[PROJECT_ID]/metrics/[METRIC_ID]" Format: `projects/<id>/metrics/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Google Cloud accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## metrics.get
+
+`logging.metrics.get`
+
+Gets a logs-based metric
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.logging.metrics.get({ metricName: 'projects/demo-project/metrics/errors' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metricName` | `string` | Yes | Required. The resource name of the desired metric: "projects/[PROJECT_ID]/metrics/[METRIC_ID]" Format: `projects/<id>/metrics/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metricDescriptor` | `object \| null` | No | Defines a metric type and its schema. Once a metric descriptor is created, deleting or altering it stops data collection and makes the metric type's existing data unusable. |
+| `labelExtractors` | `Record<string, string> \| null` | No | Optional. A map from a label key string to an extractor expression which is used to extract data from a log entry field and assign as the label value. Each label key specified in the LabelDescriptor must have an associated extractor expression in this map. The syntax of the extractor expression is the same as for the value_extractor field.The extracted value is converted to the type defined in the label descriptor. If either the extraction or the type conversion fails, the label will have a default value. |
+| `valueExtractor` | `string \| null` | No | Optional. A value_extractor is required when using a distribution logs-based metric to extract the values to record from a log entry. Two functions are supported for value extraction: EXTRACT(field) or REGEXP_EXTRACT(field, regex). The arguments are: field: The name of the log entry field from which the value is to be extracted. regex: A regular expression using the Google RE2 syntax (https://github.com/google/re2/wiki/Syntax) with a single capture group to extract data from the specified log entry field. The value of the field is converted to a string before applying the regex. |
+| `description` | `string \| null` | No | Optional. A description of this metric, which is used in documentation. The maximum length of the description is 8000 characters. |
+| `bucketOptions` | `object \| null` | No | BucketOptions describes the bucket boundaries used to create a histogram for the distribution. The buckets can be in a linear sequence, an exponential sequence, or each bucket can be specified explicitly. BucketOptions does not include the number of values in each bucket.A bucket has an inclusive lower bound and exclusive upper bound for the values that are counted for that bucket. The upper bound of a bucket must be strictly greater than the lower bound. |
+| `bucketName` | `string \| null` | No | Optional. The resource name of the Log Bucket that owns the Log Metric. Only Log Buckets in projects are supported. The bucket has to be in the same project as the metric.For example:projects/my-project/locations/global/buckets/my-bucketIf empty, then the Log Metric is considered a non-Bucket Log Metric. |
+| `resourceName` | `string \| null` | No | Output only. The resource name of the metric: "projects/[PROJECT_ID]/metrics/[METRIC_ID]" |
+| `disabled` | `boolean \| null` | No | Optional. If set to True, then this metric is disabled and it does not generate any points. |
+| `filter` | `string \| null` | No | Required. An advanced logs filter (https://cloud.google.com/logging/docs/view/advanced_filters) which is used to match log entries. Example: "resource.type=gae_app AND severity&gt;=ERROR" The maximum length of the filter is 20000 characters. |
+| `version` | `string \| null` | No | Deprecated. The API version that created or updated this metric. The v2 format is used by default and cannot be changed. |
+| `createTime` | `string \| null` | No | Output only. The creation timestamp of the metric.This field may not be present for older metrics. |
+| `updateTime` | `string \| null` | No | Output only. The last update timestamp of the metric.This field may not be present for older metrics. |
+| `name` | `string \| null` | No | Required. The client-assigned metric identifier. Examples: "error_count", "nginx/requests".Metric identifiers are limited to 100 characters and can include only the following characters: A-Z, a-z, 0-9, and the special characters _-.,+!*',()%/. |
+
+<AccordionGroup>
+<Accordion title="metricDescriptor full type">
+
+```text
+{
+  metricKind?: string | null,
+  launchStage?: string | null,
+  unit?: string | null,
+  metadata?: {
+    launchStage?: string | null,
+    timeSeriesResourceHierarchyLevel?: string[] | null,
+    samplePeriod?: string | null,
+    ingestDelay?: string | null
+  } | null,
+  labels?: {
+    valueType?: string | null,
+    description?: string | null,
+    key?: string | null
+  }[] | null,
+  description?: string | null,
+  valueType?: string | null,
+  name?: string | null,
+  monitoredResourceTypes?: string[] | null,
+  displayName?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bucketOptions full type">
+
+```text
+{
+  exponentialBuckets?: {
+    scale?: number | null,
+    numFiniteBuckets?: number | null,
+    growthFactor?: number | null
+  } | null,
+  explicitBuckets?: {
+    bounds?: number[] | null
+  } | null,
+  linearBuckets?: {
+    numFiniteBuckets?: number | null,
+    width?: number | null,
+    offset?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## metrics.list
+
+`logging.metrics.list`
+
+Lists logs-based metrics (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.logging.metrics.list({ parent: 'projects/demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | Optional. The maximum number of results to return from this request. Non-positive values are ignored. The presence of nextPageToken in the response indicates that more results might be available. |
+| `parent` | `string` | Yes | Required. The name of the project containing the metrics: "projects/[PROJECT_ID]" Format: `projects/<id>`. |
+| `pageToken` | `string` | No | Optional. If present, then retrieve the next batch of results from the preceding call to this method. pageToken must be the value of nextPageToken from the previous response. The values of other method parameters should be identical to those in the previous call. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metrics` | `object[] \| null` | No | A list of logs-based metrics. |
+| `nextPageToken` | `string \| null` | No | If there might be more results than appear in this response, then nextPageToken is included. To get the next set of results, call this method again using the value of nextPageToken as pageToken. |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  metricDescriptor?: {
+    metricKind?: string | null,
+    launchStage?: string | null,
+    unit?: string | null,
+    metadata?: {
+      launchStage?: string | null,
+      timeSeriesResourceHierarchyLevel?: string[] | null,
+      samplePeriod?: string | null,
+      ingestDelay?: string | null
+    } | null,
+    labels?: {
+      valueType?: string | null,
+      description?: string | null,
+      key?: string | null
+    }[] | null,
+    description?: string | null,
+    valueType?: string | null,
+    name?: string | null,
+    monitoredResourceTypes?: string[] | null,
+    displayName?: string | null,
+    type?: string | null
+  } | null,
+  labelExtractors?: Record<string, string> | null,
+  valueExtractor?: string | null,
+  description?: string | null,
+  bucketOptions?: {
+    exponentialBuckets?: {
+      scale?: number | null,
+      numFiniteBuckets?: number | null,
+      growthFactor?: number | null
+    } | null,
+    explicitBuckets?: {
+      bounds?: number[] | null
+    } | null,
+    linearBuckets?: {
+      numFiniteBuckets?: number | null,
+      width?: number | null,
+      offset?: number | null
+    } | null
+  } | null,
+  bucketName?: string | null,
+  resourceName?: string | null,
+  disabled?: boolean | null,
+  filter?: string | null,
+  version?: string | null,
+  createTime?: string | null,
+  updateTime?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## metrics.update
+
+`logging.metrics.update`
+
+Creates or updates a logs-based metric
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.logging.metrics.update({
+	metricName: 'projects/demo-project/metrics/errors',
+	name: 'errors',
+	filter: 'severity>=ERROR',
+	description: 'Error count',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metricName` | `string` | Yes | Required. The resource name of the metric to update: "projects/[PROJECT_ID]/metrics/[METRIC_ID]" The updated metric must be provided in the request and it's name field must be the same as [METRIC_ID] If the metric does not exist in [PROJECT_ID], then a new metric is created. Format: `projects/<id>/metrics/<id>`. |
+| `metricDescriptor` | `object` | No | Defines a metric type and its schema. Once a metric descriptor is created, deleting or altering it stops data collection and makes the metric type's existing data unusable. |
+| `labelExtractors` | `Record<string, string>` | No | Optional. A map from a label key string to an extractor expression which is used to extract data from a log entry field and assign as the label value. Each label key specified in the LabelDescriptor must have an associated extractor expression in this map. The syntax of the extractor expression is the same as for the value_extractor field.The extracted value is converted to the type defined in the label descriptor. If either the extraction or the type conversion fails, the label will have a default value. |
+| `valueExtractor` | `string` | No | Optional. A value_extractor is required when using a distribution logs-based metric to extract the values to record from a log entry. Two functions are supported for value extraction: EXTRACT(field) or REGEXP_EXTRACT(field, regex). The arguments are: field: The name of the log entry field from which the value is to be extracted. regex: A regular expression using the Google RE2 syntax (https://github.com/google/re2/wiki/Syntax) with a single capture group to extract data from the specified log entry field. The value of the field is converted to a string before applying the regex. |
+| `description` | `string` | No | Optional. A description of this metric, which is used in documentation. The maximum length of the description is 8000 characters. |
+| `bucketOptions` | `object` | No | BucketOptions describes the bucket boundaries used to create a histogram for the distribution. The buckets can be in a linear sequence, an exponential sequence, or each bucket can be specified explicitly. BucketOptions does not include the number of values in each bucket.A bucket has an inclusive lower bound and exclusive upper bound for the values that are counted for that bucket. The upper bound of a bucket must be strictly greater than the lower bound. |
+| `bucketName` | `string` | No | Optional. The resource name of the Log Bucket that owns the Log Metric. Only Log Buckets in projects are supported. The bucket has to be in the same project as the metric.For example:projects/my-project/locations/global/buckets/my-bucketIf empty, then the Log Metric is considered a non-Bucket Log Metric. |
+| `disabled` | `boolean` | No | Optional. If set to True, then this metric is disabled and it does not generate any points. |
+| `filter` | `string` | No | Required. An advanced logs filter (https://cloud.google.com/logging/docs/view/advanced_filters) which is used to match log entries. Example: "resource.type=gae_app AND severity&gt;=ERROR" The maximum length of the filter is 20000 characters. |
+| `version` | `V2 \| V1` | No | Deprecated. The API version that created or updated this metric. The v2 format is used by default and cannot be changed. |
+| `name` | `string` | No | Required. The client-assigned metric identifier. Examples: "error_count", "nginx/requests".Metric identifiers are limited to 100 characters and can include only the following characters: A-Z, a-z, 0-9, and the special characters _-.,+!*',()%/. |
+
+<AccordionGroup>
+<Accordion title="metricDescriptor full type">
+
+```text
+{
+  metricKind?: METRIC_KIND_UNSPECIFIED | GAUGE | DELTA | CUMULATIVE,
+  launchStage?: LAUNCH_STAGE_UNSPECIFIED | UNIMPLEMENTED | PRELAUNCH | EARLY_ACCESS | ALPHA | BETA | GA | DEPRECATED,
+  unit?: string,
+  metadata?: {
+    launchStage?: LAUNCH_STAGE_UNSPECIFIED | UNIMPLEMENTED | PRELAUNCH | EARLY_ACCESS | ALPHA | BETA | GA | DEPRECATED,
+    timeSeriesResourceHierarchyLevel?: (TIME_SERIES_RESOURCE_HIERARCHY_LEVEL_UNSPECIFIED | PROJECT | ORGANIZATION | FOLDER)[],
+    samplePeriod?: string,
+    ingestDelay?: string
+  },
+  labels?: {
+    valueType?: STRING | BOOL | INT64,
+    description?: string,
+    key?: string
+  }[],
+  description?: string,
+  valueType?: VALUE_TYPE_UNSPECIFIED | BOOL | INT64 | DOUBLE | STRING | DISTRIBUTION | MONEY,
+  name?: string,
+  monitoredResourceTypes?: string[],
+  displayName?: string,
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="bucketOptions full type">
+
+```text
+{
+  exponentialBuckets?: {
+    scale?: number,
+    numFiniteBuckets?: number,
+    growthFactor?: number
+  },
+  explicitBuckets?: {
+    bounds?: number[]
+  },
+  linearBuckets?: {
+    numFiniteBuckets?: number,
+    width?: number,
+    offset?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metricDescriptor` | `object \| null` | No | Defines a metric type and its schema. Once a metric descriptor is created, deleting or altering it stops data collection and makes the metric type's existing data unusable. |
+| `labelExtractors` | `Record<string, string> \| null` | No | Optional. A map from a label key string to an extractor expression which is used to extract data from a log entry field and assign as the label value. Each label key specified in the LabelDescriptor must have an associated extractor expression in this map. The syntax of the extractor expression is the same as for the value_extractor field.The extracted value is converted to the type defined in the label descriptor. If either the extraction or the type conversion fails, the label will have a default value. |
+| `valueExtractor` | `string \| null` | No | Optional. A value_extractor is required when using a distribution logs-based metric to extract the values to record from a log entry. Two functions are supported for value extraction: EXTRACT(field) or REGEXP_EXTRACT(field, regex). The arguments are: field: The name of the log entry field from which the value is to be extracted. regex: A regular expression using the Google RE2 syntax (https://github.com/google/re2/wiki/Syntax) with a single capture group to extract data from the specified log entry field. The value of the field is converted to a string before applying the regex. |
+| `description` | `string \| null` | No | Optional. A description of this metric, which is used in documentation. The maximum length of the description is 8000 characters. |
+| `bucketOptions` | `object \| null` | No | BucketOptions describes the bucket boundaries used to create a histogram for the distribution. The buckets can be in a linear sequence, an exponential sequence, or each bucket can be specified explicitly. BucketOptions does not include the number of values in each bucket.A bucket has an inclusive lower bound and exclusive upper bound for the values that are counted for that bucket. The upper bound of a bucket must be strictly greater than the lower bound. |
+| `bucketName` | `string \| null` | No | Optional. The resource name of the Log Bucket that owns the Log Metric. Only Log Buckets in projects are supported. The bucket has to be in the same project as the metric.For example:projects/my-project/locations/global/buckets/my-bucketIf empty, then the Log Metric is considered a non-Bucket Log Metric. |
+| `resourceName` | `string \| null` | No | Output only. The resource name of the metric: "projects/[PROJECT_ID]/metrics/[METRIC_ID]" |
+| `disabled` | `boolean \| null` | No | Optional. If set to True, then this metric is disabled and it does not generate any points. |
+| `filter` | `string \| null` | No | Required. An advanced logs filter (https://cloud.google.com/logging/docs/view/advanced_filters) which is used to match log entries. Example: "resource.type=gae_app AND severity&gt;=ERROR" The maximum length of the filter is 20000 characters. |
+| `version` | `string \| null` | No | Deprecated. The API version that created or updated this metric. The v2 format is used by default and cannot be changed. |
+| `createTime` | `string \| null` | No | Output only. The creation timestamp of the metric.This field may not be present for older metrics. |
+| `updateTime` | `string \| null` | No | Output only. The last update timestamp of the metric.This field may not be present for older metrics. |
+| `name` | `string \| null` | No | Required. The client-assigned metric identifier. Examples: "error_count", "nginx/requests".Metric identifiers are limited to 100 characters and can include only the following characters: A-Z, a-z, 0-9, and the special characters _-.,+!*',()%/. |
+
+<AccordionGroup>
+<Accordion title="metricDescriptor full type">
+
+```text
+{
+  metricKind?: string | null,
+  launchStage?: string | null,
+  unit?: string | null,
+  metadata?: {
+    launchStage?: string | null,
+    timeSeriesResourceHierarchyLevel?: string[] | null,
+    samplePeriod?: string | null,
+    ingestDelay?: string | null
+  } | null,
+  labels?: {
+    valueType?: string | null,
+    description?: string | null,
+    key?: string | null
+  }[] | null,
+  description?: string | null,
+  valueType?: string | null,
+  name?: string | null,
+  monitoredResourceTypes?: string[] | null,
+  displayName?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bucketOptions full type">
+
+```text
+{
+  exponentialBuckets?: {
+    scale?: number | null,
+    numFiniteBuckets?: number | null,
+    growthFactor?: number | null
+  } | null,
+  explicitBuckets?: {
+    bounds?: number[] | null
+  } | null,
+  linearBuckets?: {
+    numFiniteBuckets?: number | null,
+    width?: number | null,
+    offset?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## monitoredResourceDescriptors.list
+
+`logging.monitoredResourceDescriptors.list`
+
+Lists the descriptors for monitored resource types used by Logging (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.logging.monitoredResourceDescriptors.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | Optional. The maximum number of results to return from this request. Non-positive values are ignored. The presence of nextPageToken in the response indicates that more results might be available. |
+| `pageToken` | `string` | No | Optional. If present, then retrieve the next batch of results from the preceding call to this method. pageToken must be the value of nextPageToken from the previous response. The values of other method parameters should be identical to those in the previous call. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceDescriptors` | `object[] \| null` | No | A list of resource descriptors. |
+| `nextPageToken` | `string \| null` | No | If there might be more results than those appearing in this response, then nextPageToken is included. To get the next set of results, call this method again using the value of nextPageToken as pageToken. |
+
+<AccordionGroup>
+<Accordion title="resourceDescriptors full type">
+
+```text
+{
+  labels?: {
+    valueType?: string | null,
+    description?: string | null,
+    key?: string | null
+  }[] | null,
+  launchStage?: string | null,
+  type?: string | null,
+  name?: string | null,
+  description?: string | null,
+  displayName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sinks.create
+
+`logging.sinks.create`
+
+Creates a sink that exports specified log entries to a destination. The export begins upon ingress, unless the sink's writer_identity is not permitted to write to the destination
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.logging.sinks.create({
+	parent: 'projects/demo-project',
+	name: 'to-bucket',
+	destination: 'storage.googleapis.com/demo-bucket',
+	filter: 'severity>=ERROR',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customWriterIdentity` | `string` | No | Optional. The service account provided by the caller that will be used to write the log entries. The format must be serviceAccount:some@email. This field can only be specified when you are routing logs to a log bucket that is in a different project than the sink. When not specified, a Logging service account will automatically be generated. |
+| `uniqueWriterIdentity` | `boolean` | No | Optional. Determines the kind of IAM identity returned as writer_identity in the new sink. If this value is omitted or set to false, and if the sink's parent is a project, then the value returned as writer_identity is the same group or service account used by Cloud Logging before the addition of writer identities to this API. |
+| `parent` | `string` | Yes | Required. The resource in which to create the sink: "projects/[PROJECT_ID]" "organizations/[ORGANIZATION_ID]" "billingAccounts/[BILLING_ACCOUNT_ID]" "folders/[FOLDER_ID]" For examples:"projects/my-project" "organizations/123456789" Format: `<id>/<id>`. |
+| `bigqueryOptions` | `object` | No | Options that change functionality of a sink exporting data to BigQuery. |
+| `destination` | `string` | No | Required. The export destination: "storage.googleapis.com/[GCS_BUCKET]" "bigquery.googleapis.com/projects/[PROJECT_ID]/datasets/[DATASET]" "pubsub.googleapis.com/projects/[PROJECT_ID]/topics/[TOPIC_ID]" "logging.googleapis.com/projects/[PROJECT_ID]"… |
+| `disabled` | `boolean` | No | Optional. If set to true, then this sink is disabled and it does not export any log entries. |
+| `name` | `string` | No | Optional. The client-assigned sink identifier, unique within the project.For example: "my-syslog-errors-to-pubsub".Sink identifiers are limited to 100 characters and can include only the following characters: upper and lower-case alphanumeric characters, underscores, hyphens, periods.First character has to be alphanumeric. |
+| `includeChildren` | `boolean` | No | Optional. This field applies only to sinks owned by organizations and folders. If the field is false, the default, only the logs owned by the sink's parent resource are available for export. If the field is true, then log entries from all the projects, folders, and billing accounts contained in the sink's parent resource are also available for export. |
+| `exclusions` | `object[]` | No | Optional. Log entries that match any of these exclusion filters will not be exported.If a log entry is matched by both filter and one of exclusions it will not be exported. |
+| `outputVersionFormat` | `VERSION_FORMAT_UNSPECIFIED \| V2 \| V1` | No | Deprecated. This field is unused. |
+| `interceptChildren` | `boolean` | No | Optional. This field applies only to sinks owned by organizations and folders.When the value of 'intercept_children' is true, the following restrictions apply: The sink must have the include_children flag set to true. The sink destination must be a Cloud project.Also, the following behaviors apply: Any logs matched by the sink won't be included by non-_Required sinks owned by child resources. The sink appears in the results of a ListSinks call from a child resource if the value of the filter field in its request is either 'in_scope("ALL")' or 'in_scope("ANCESTOR")'. |
+| `filter` | `string` | No | Optional. An advanced logs filter (https://docs.cloud.google.com/logging/docs/view/building-queries#queries-by-expression). The only exported log entries are those that are in the resource owning the sink and that match the filter.For example:logName="projects/[PROJECT_ID]/logs/[LOG_ID]" AND severity&gt;=ERROR |
+| `description` | `string` | No | Optional. A description of this sink.The maximum length of the description is 8000 characters. |
+
+<AccordionGroup>
+<Accordion title="bigqueryOptions full type">
+
+```text
+{
+  usePartitionedTables?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="exclusions full type">
+
+```text
+{
+  description?: string,
+  filter?: string,
+  disabled?: boolean,
+  name?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bigqueryOptions` | `object \| null` | No | Options that change functionality of a sink exporting data to BigQuery. |
+| `destination` | `string \| null` | No | Required. The export destination: "storage.googleapis.com/[GCS_BUCKET]" "bigquery.googleapis.com/projects/[PROJECT_ID]/datasets/[DATASET]" "pubsub.googleapis.com/projects/[PROJECT_ID]/topics/[TOPIC_ID]" "logging.googleapis.com/projects/[PROJECT_ID]"… |
+| `writerIdentity` | `string \| null` | No | Output only. An IAM identity—a service account or group—under which Cloud Logging writes the exported log entries to the sink's destination. This field is either set by specifying custom_writer_identity or set automatically by sinks.create and sinks.update based on the value of unique_writer_identity in those methods.Until you grant this identity write-access to the destination, log entry exports from this sink will fail. |
+| `disabled` | `boolean \| null` | No | Optional. If set to true, then this sink is disabled and it does not export any log entries. |
+| `name` | `string \| null` | No | Optional. The client-assigned sink identifier, unique within the project.For example: "my-syslog-errors-to-pubsub".Sink identifiers are limited to 100 characters and can include only the following characters: upper and lower-case alphanumeric characters, underscores, hyphens, periods.First character has to be alphanumeric. |
+| `resourceName` | `string \| null` | No | Output only. The resource name of the sink. "projects/[PROJECT_ID]/sinks/[SINK_NAME] "organizations/[ORGANIZATION_ID]/sinks/[SINK_NAME] "billingAccounts/[BILLING_ACCOUNT_ID]/sinks/[SINK_NAME] "folders/[FOLDER_ID]/sinks/[SINK_NAME] For example: projects/my_project/sinks/SINK_NAME |
+| `includeChildren` | `boolean \| null` | No | Optional. This field applies only to sinks owned by organizations and folders. If the field is false, the default, only the logs owned by the sink's parent resource are available for export. If the field is true, then log entries from all the projects, folders, and billing accounts contained in the sink's parent resource are also available for export. |
+| `exclusions` | `object[] \| null` | No | Optional. Log entries that match any of these exclusion filters will not be exported.If a log entry is matched by both filter and one of exclusions it will not be exported. |
+| `outputVersionFormat` | `string \| null` | No | Deprecated. This field is unused. |
+| `interceptChildren` | `boolean \| null` | No | Optional. This field applies only to sinks owned by organizations and folders.When the value of 'intercept_children' is true, the following restrictions apply: The sink must have the include_children flag set to true. The sink destination must be a Cloud project.Also, the following behaviors apply: Any logs matched by the sink won't be included by non-_Required sinks owned by child resources. The sink appears in the results of a ListSinks call from a child resource if the value of the filter field in its request is either 'in_scope("ALL")' or 'in_scope("ANCESTOR")'. |
+| `updateTime` | `string \| null` | No | Output only. The last update timestamp of the sink.This field may not be present for older sinks. |
+| `createTime` | `string \| null` | No | Output only. The creation timestamp of the sink.This field may not be present for older sinks. |
+| `filter` | `string \| null` | No | Optional. An advanced logs filter (https://docs.cloud.google.com/logging/docs/view/building-queries#queries-by-expression). The only exported log entries are those that are in the resource owning the sink and that match the filter.For example:logName="projects/[PROJECT_ID]/logs/[LOG_ID]" AND severity&gt;=ERROR |
+| `description` | `string \| null` | No | Optional. A description of this sink.The maximum length of the description is 8000 characters. |
+
+<AccordionGroup>
+<Accordion title="bigqueryOptions full type">
+
+```text
+{
+  usesTimestampColumnPartitioning?: boolean | null,
+  usePartitionedTables?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="exclusions full type">
+
+```text
+{
+  updateTime?: string | null,
+  createTime?: string | null,
+  description?: string | null,
+  filter?: string | null,
+  disabled?: boolean | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sinks.delete
+
+`logging.sinks.delete`
+
+Deletes a sink. If the sink has a unique writer_identity, then that service account is also deleted
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.googlecloud.api.logging.sinks.delete({ sinkName: 'projects/demo-project/sinks/to-bucket' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sinkName` | `string` | Yes | Required. The full resource name of the sink to delete, including the parent resource and the sink identifier: "projects/[PROJECT_ID]/sinks/[SINK_ID]" "organizations/[ORGANIZATION_ID]/sinks/[SINK_ID]" "billingAccounts/[BILLING_ACCOUNT_ID]/sinks/[SINK_ID]" "folders/[FOLDER_ID]/sinks/[SINK_ID]" For example:"projects/my-project/sinks/my-sink" Format: `<id>/<id>/sinks/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Google Cloud accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## sinks.get
+
+`logging.sinks.get`
+
+Gets a sink
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.logging.sinks.get({ sinkName: 'projects/demo-project/sinks/to-bucket' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sinkName` | `string` | Yes | Required. The resource name of the sink: "projects/[PROJECT_ID]/sinks/[SINK_ID]" "organizations/[ORGANIZATION_ID]/sinks/[SINK_ID]" "billingAccounts/[BILLING_ACCOUNT_ID]/sinks/[SINK_ID]" "folders/[FOLDER_ID]/sinks/[SINK_ID]" For example:"projects/my-project/sinks/my-sink" Format: `<id>/<id>/sinks/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bigqueryOptions` | `object \| null` | No | Options that change functionality of a sink exporting data to BigQuery. |
+| `destination` | `string \| null` | No | Required. The export destination: "storage.googleapis.com/[GCS_BUCKET]" "bigquery.googleapis.com/projects/[PROJECT_ID]/datasets/[DATASET]" "pubsub.googleapis.com/projects/[PROJECT_ID]/topics/[TOPIC_ID]" "logging.googleapis.com/projects/[PROJECT_ID]"… |
+| `writerIdentity` | `string \| null` | No | Output only. An IAM identity—a service account or group—under which Cloud Logging writes the exported log entries to the sink's destination. This field is either set by specifying custom_writer_identity or set automatically by sinks.create and sinks.update based on the value of unique_writer_identity in those methods.Until you grant this identity write-access to the destination, log entry exports from this sink will fail. |
+| `disabled` | `boolean \| null` | No | Optional. If set to true, then this sink is disabled and it does not export any log entries. |
+| `name` | `string \| null` | No | Optional. The client-assigned sink identifier, unique within the project.For example: "my-syslog-errors-to-pubsub".Sink identifiers are limited to 100 characters and can include only the following characters: upper and lower-case alphanumeric characters, underscores, hyphens, periods.First character has to be alphanumeric. |
+| `resourceName` | `string \| null` | No | Output only. The resource name of the sink. "projects/[PROJECT_ID]/sinks/[SINK_NAME] "organizations/[ORGANIZATION_ID]/sinks/[SINK_NAME] "billingAccounts/[BILLING_ACCOUNT_ID]/sinks/[SINK_NAME] "folders/[FOLDER_ID]/sinks/[SINK_NAME] For example: projects/my_project/sinks/SINK_NAME |
+| `includeChildren` | `boolean \| null` | No | Optional. This field applies only to sinks owned by organizations and folders. If the field is false, the default, only the logs owned by the sink's parent resource are available for export. If the field is true, then log entries from all the projects, folders, and billing accounts contained in the sink's parent resource are also available for export. |
+| `exclusions` | `object[] \| null` | No | Optional. Log entries that match any of these exclusion filters will not be exported.If a log entry is matched by both filter and one of exclusions it will not be exported. |
+| `outputVersionFormat` | `string \| null` | No | Deprecated. This field is unused. |
+| `interceptChildren` | `boolean \| null` | No | Optional. This field applies only to sinks owned by organizations and folders.When the value of 'intercept_children' is true, the following restrictions apply: The sink must have the include_children flag set to true. The sink destination must be a Cloud project.Also, the following behaviors apply: Any logs matched by the sink won't be included by non-_Required sinks owned by child resources. The sink appears in the results of a ListSinks call from a child resource if the value of the filter field in its request is either 'in_scope("ALL")' or 'in_scope("ANCESTOR")'. |
+| `updateTime` | `string \| null` | No | Output only. The last update timestamp of the sink.This field may not be present for older sinks. |
+| `createTime` | `string \| null` | No | Output only. The creation timestamp of the sink.This field may not be present for older sinks. |
+| `filter` | `string \| null` | No | Optional. An advanced logs filter (https://docs.cloud.google.com/logging/docs/view/building-queries#queries-by-expression). The only exported log entries are those that are in the resource owning the sink and that match the filter.For example:logName="projects/[PROJECT_ID]/logs/[LOG_ID]" AND severity&gt;=ERROR |
+| `description` | `string \| null` | No | Optional. A description of this sink.The maximum length of the description is 8000 characters. |
+
+<AccordionGroup>
+<Accordion title="bigqueryOptions full type">
+
+```text
+{
+  usesTimestampColumnPartitioning?: boolean | null,
+  usePartitionedTables?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="exclusions full type">
+
+```text
+{
+  updateTime?: string | null,
+  createTime?: string | null,
+  description?: string | null,
+  filter?: string | null,
+  disabled?: boolean | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sinks.list
+
+`logging.sinks.list`
+
+Lists sinks (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.logging.sinks.list({ parent: 'projects/demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Optional. A filter expression to constrain the sinks returned. Today, this only supports the following strings: '' 'in_scope("ALL")', 'in_scope("ANCESTOR")', 'in_scope("DEFAULT")'.Description of scopes below. ALL: Includes all of the sinks which can be returned in any other scope. ANCESTOR: Includes intercepting sinks owned by ancestor resources. DEFAULT: Includes sinks owned by parent.When the empty string is provided, then the filter 'in_scope("DEFAULT")' is applied. |
+| `pageToken` | `string` | No | Optional. If present, then retrieve the next batch of results from the preceding call to this method. pageToken must be the value of nextPageToken from the previous response. The values of other method parameters should be identical to those in the previous call. |
+| `pageSize` | `number` | No | Optional. The maximum number of results to return from this request. Non-positive values are ignored. The presence of nextPageToken in the response indicates that more results might be available. |
+| `parent` | `string` | Yes | Required. The parent resource whose sinks are to be listed: "projects/[PROJECT_ID]" "organizations/[ORGANIZATION_ID]" "billingAccounts/[BILLING_ACCOUNT_ID]" "folders/[FOLDER_ID]" Format: `<id>/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | If there might be more results than appear in this response, then nextPageToken is included. To get the next set of results, call the same method again using the value of nextPageToken as pageToken. |
+| `sinks` | `object[] \| null` | No | A list of sinks. |
+
+<AccordionGroup>
+<Accordion title="sinks full type">
+
+```text
+{
+  bigqueryOptions?: {
+    usesTimestampColumnPartitioning?: boolean | null,
+    usePartitionedTables?: boolean | null
+  } | null,
+  destination?: string | null,
+  writerIdentity?: string | null,
+  disabled?: boolean | null,
+  name?: string | null,
+  resourceName?: string | null,
+  includeChildren?: boolean | null,
+  exclusions?: {
+    updateTime?: string | null,
+    createTime?: string | null,
+    description?: string | null,
+    filter?: string | null,
+    disabled?: boolean | null,
+    name?: string | null
+  }[] | null,
+  outputVersionFormat?: string | null,
+  interceptChildren?: boolean | null,
+  updateTime?: string | null,
+  createTime?: string | null,
+  filter?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sinks.update
+
+`logging.sinks.update`
+
+Updates a sink. This method replaces the values of the destination and filter fields of the existing sink with the corresponding values from the new sink.The updated sink might also have a new writer_identity; see the unique_writer_identity field
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.logging.sinks.update({
+	sinkName: 'projects/demo-project/sinks/to-bucket',
+	updateMask: 'filter',
+	name: 'to-bucket',
+	destination: 'storage.googleapis.com/demo-bucket',
+	filter: 'severity>=WARNING',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updateMask` | `string` | No | Optional. Field mask that specifies the fields in sink that need an update. A sink field will be overwritten if, and only if, it is in the update mask. name and output only fields cannot be updated.An empty updateMask is temporarily treated as using the following mask for backwards compatibility purposes:destination,filter,includeChildrenAt some point in the future, behavior will be removed and specifying an empty updateMask will be an error.For a detailed FieldMask definition, see https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#google.protobuf.FieldMaskFor… |
+| `customWriterIdentity` | `string` | No | Optional. The service account provided by the caller that will be used to write the log entries. The format must be serviceAccount:some@email. This field can only be specified when you are routing logs to a log bucket that is in a different project than the sink. When not specified, a Logging service account will automatically be generated. |
+| `uniqueWriterIdentity` | `boolean` | No | Optional. See sinks.create for a description of this field. When updating a sink, the effect of this field on the value of writer_identity in the updated sink depends on both the old and new values of this field: If the old and new values of this field are both false or both true, then there is no change to the sink's writer_identity. If the old value is false and the new value is true, then writer_identity is changed to a service agent (https://docs.cloud.google.com/iam/docs/service-account-types#service-agents) owned by Cloud Logging. |
+| `sinkName` | `string` | Yes | Required. The full resource name of the sink to update, including the parent resource and the sink identifier: "projects/[PROJECT_ID]/sinks/[SINK_ID]" "organizations/[ORGANIZATION_ID]/sinks/[SINK_ID]" "billingAccounts/[BILLING_ACCOUNT_ID]/sinks/[SINK_ID]" "folders/[FOLDER_ID]/sinks/[SINK_ID]" For example:"projects/my-project/sinks/my-sink" Format: `<id>/<id>/sinks/<id>`. |
+| `bigqueryOptions` | `object` | No | Options that change functionality of a sink exporting data to BigQuery. |
+| `destination` | `string` | No | Required. The export destination: "storage.googleapis.com/[GCS_BUCKET]" "bigquery.googleapis.com/projects/[PROJECT_ID]/datasets/[DATASET]" "pubsub.googleapis.com/projects/[PROJECT_ID]/topics/[TOPIC_ID]" "logging.googleapis.com/projects/[PROJECT_ID]"… |
+| `disabled` | `boolean` | No | Optional. If set to true, then this sink is disabled and it does not export any log entries. |
+| `name` | `string` | No | Optional. The client-assigned sink identifier, unique within the project.For example: "my-syslog-errors-to-pubsub".Sink identifiers are limited to 100 characters and can include only the following characters: upper and lower-case alphanumeric characters, underscores, hyphens, periods.First character has to be alphanumeric. |
+| `includeChildren` | `boolean` | No | Optional. This field applies only to sinks owned by organizations and folders. If the field is false, the default, only the logs owned by the sink's parent resource are available for export. If the field is true, then log entries from all the projects, folders, and billing accounts contained in the sink's parent resource are also available for export. |
+| `exclusions` | `object[]` | No | Optional. Log entries that match any of these exclusion filters will not be exported.If a log entry is matched by both filter and one of exclusions it will not be exported. |
+| `outputVersionFormat` | `VERSION_FORMAT_UNSPECIFIED \| V2 \| V1` | No | Deprecated. This field is unused. |
+| `interceptChildren` | `boolean` | No | Optional. This field applies only to sinks owned by organizations and folders.When the value of 'intercept_children' is true, the following restrictions apply: The sink must have the include_children flag set to true. The sink destination must be a Cloud project.Also, the following behaviors apply: Any logs matched by the sink won't be included by non-_Required sinks owned by child resources. The sink appears in the results of a ListSinks call from a child resource if the value of the filter field in its request is either 'in_scope("ALL")' or 'in_scope("ANCESTOR")'. |
+| `filter` | `string` | No | Optional. An advanced logs filter (https://docs.cloud.google.com/logging/docs/view/building-queries#queries-by-expression). The only exported log entries are those that are in the resource owning the sink and that match the filter.For example:logName="projects/[PROJECT_ID]/logs/[LOG_ID]" AND severity&gt;=ERROR |
+| `description` | `string` | No | Optional. A description of this sink.The maximum length of the description is 8000 characters. |
+
+<AccordionGroup>
+<Accordion title="bigqueryOptions full type">
+
+```text
+{
+  usePartitionedTables?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="exclusions full type">
+
+```text
+{
+  description?: string,
+  filter?: string,
+  disabled?: boolean,
+  name?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bigqueryOptions` | `object \| null` | No | Options that change functionality of a sink exporting data to BigQuery. |
+| `destination` | `string \| null` | No | Required. The export destination: "storage.googleapis.com/[GCS_BUCKET]" "bigquery.googleapis.com/projects/[PROJECT_ID]/datasets/[DATASET]" "pubsub.googleapis.com/projects/[PROJECT_ID]/topics/[TOPIC_ID]" "logging.googleapis.com/projects/[PROJECT_ID]"… |
+| `writerIdentity` | `string \| null` | No | Output only. An IAM identity—a service account or group—under which Cloud Logging writes the exported log entries to the sink's destination. This field is either set by specifying custom_writer_identity or set automatically by sinks.create and sinks.update based on the value of unique_writer_identity in those methods.Until you grant this identity write-access to the destination, log entry exports from this sink will fail. |
+| `disabled` | `boolean \| null` | No | Optional. If set to true, then this sink is disabled and it does not export any log entries. |
+| `name` | `string \| null` | No | Optional. The client-assigned sink identifier, unique within the project.For example: "my-syslog-errors-to-pubsub".Sink identifiers are limited to 100 characters and can include only the following characters: upper and lower-case alphanumeric characters, underscores, hyphens, periods.First character has to be alphanumeric. |
+| `resourceName` | `string \| null` | No | Output only. The resource name of the sink. "projects/[PROJECT_ID]/sinks/[SINK_NAME] "organizations/[ORGANIZATION_ID]/sinks/[SINK_NAME] "billingAccounts/[BILLING_ACCOUNT_ID]/sinks/[SINK_NAME] "folders/[FOLDER_ID]/sinks/[SINK_NAME] For example: projects/my_project/sinks/SINK_NAME |
+| `includeChildren` | `boolean \| null` | No | Optional. This field applies only to sinks owned by organizations and folders. If the field is false, the default, only the logs owned by the sink's parent resource are available for export. If the field is true, then log entries from all the projects, folders, and billing accounts contained in the sink's parent resource are also available for export. |
+| `exclusions` | `object[] \| null` | No | Optional. Log entries that match any of these exclusion filters will not be exported.If a log entry is matched by both filter and one of exclusions it will not be exported. |
+| `outputVersionFormat` | `string \| null` | No | Deprecated. This field is unused. |
+| `interceptChildren` | `boolean \| null` | No | Optional. This field applies only to sinks owned by organizations and folders.When the value of 'intercept_children' is true, the following restrictions apply: The sink must have the include_children flag set to true. The sink destination must be a Cloud project.Also, the following behaviors apply: Any logs matched by the sink won't be included by non-_Required sinks owned by child resources. The sink appears in the results of a ListSinks call from a child resource if the value of the filter field in its request is either 'in_scope("ALL")' or 'in_scope("ANCESTOR")'. |
+| `updateTime` | `string \| null` | No | Output only. The last update timestamp of the sink.This field may not be present for older sinks. |
+| `createTime` | `string \| null` | No | Output only. The creation timestamp of the sink.This field may not be present for older sinks. |
+| `filter` | `string \| null` | No | Optional. An advanced logs filter (https://docs.cloud.google.com/logging/docs/view/building-queries#queries-by-expression). The only exported log entries are those that are in the resource owning the sink and that match the filter.For example:logName="projects/[PROJECT_ID]/logs/[LOG_ID]" AND severity&gt;=ERROR |
+| `description` | `string \| null` | No | Optional. A description of this sink.The maximum length of the description is 8000 characters. |
+
+<AccordionGroup>
+<Accordion title="bigqueryOptions full type">
+
+```text
+{
+  usesTimestampColumnPartitioning?: boolean | null,
+  usePartitionedTables?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="exclusions full type">
+
+```text
+{
+  updateTime?: string | null,
+  createTime?: string | null,
+  description?: string | null,
+  filter?: string | null,
+  disabled?: boolean | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCmekSettings
+
+`logging.updateCmekSettings`
+
+Updates the Log Router CMEK settings for the given resource.Note: CMEK for the Log Router can currently only be configured for Google Cloud organizations. Once configured, it applies to all projects and folders in the Google Cloud organization.UpdateCmekSettings fails when any of the following are true: The value of kms_key_name is invalid
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.logging.updateCmekSettings({ name: 'organizations/123456789012', updateMask: 'kmsKeyName', kmsKeyName: 'projects/demo-project/locations/us-central1/keyRings/app/cryptoKeys/data' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updateMask` | `string` | No | Optional. Field mask identifying which fields from cmek_settings should be updated. A field will be overwritten if and only if it is in the update mask. Output only fields cannot be updated.See FieldMask for more information.For example: "updateMask=kmsKeyName" |
+| `name` | `string` | Yes | Required. The resource name for the CMEK settings to update. "projects/[PROJECT_ID]/cmekSettings" "organizations/[ORGANIZATION_ID]/cmekSettings" "billingAccounts/[BILLING_ACCOUNT_ID]/cmekSettings" "folders/[FOLDER_ID]/cmekSettings" For example:"organizations/12345/cmekSettings"Note: CMEK for the Log Router can currently only be configured for Google Cloud organizations. Once configured, it applies to all projects and folders in the Google Cloud organization. Format: `<id>/<id>`. |
+| `kmsKeyName` | `string` | No | Optional. The resource name for the configured Cloud KMS key.KMS key name format… |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kmsKeyVersionName` | `string \| null` | No | Output only. The CryptoKeyVersion resource name for the configured Cloud KMS key.KMS key name format… |
+| `name` | `string \| null` | No | Output only. The resource name of the CMEK settings. |
+| `serviceAccountId` | `string \| null` | No | Output only. The service account that will be used by the Log Router to access your Cloud KMS key.Before enabling CMEK for Log Router, you must first assign the cloudkms.cryptoKeyEncrypterDecrypter role to the service account that the Log Router will use to access your Cloud KMS key. Use GetCmekSettings to obtain the service account ID.See Configure CMEK for Cloud Logging (https://docs.cloud.google.com/logging/docs/routing/managed-encryption) for more information. |
+| `kmsKeyName` | `string \| null` | No | Optional. The resource name for the configured Cloud KMS key.KMS key name format… |
+
+
+
+---
+
+## updateSettings
+
+`logging.updateSettings`
+
+Updates the settings for the given resource. This method applies to all feature configurations for organization and folders.UpdateSettings fails when any of the following are true: The value of storage_location either isn't supported by Logging or violates the location OrgPolicy
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.logging.updateSettings({ name: 'organizations/123456789012', updateMask: 'storageLocation', storageLocation: 'us-central1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The resource name for the settings to update. "organizations/[ORGANIZATION_ID]/settings" "folders/[FOLDER_ID]/settings" For example:"organizations/12345/settings" Format: `<id>/<id>`. |
+| `updateMask` | `string` | No | Optional. Field mask identifying which fields from settings should be updated. A field will be overwritten if and only if it is in the update mask. Output only fields cannot be updated.See FieldMask for more information.For example: "updateMask=kmsKeyName" |
+| `defaultSinkConfig` | `object` | No | Describes the custom _Default sink configuration that is used to override the built-in _Default sink configuration in newly created resource containers, such as projects or folders. |
+| `storageLocation` | `string` | No | Optional. The storage location for the _Default and _Required log buckets of newly created projects and folders, unless the storage location is explicitly provided.Example value: europe-west1.Note: this setting does not affect the location of resources where a location is explicitly provided when created, such as custom log buckets. |
+| `disableDefaultSink` | `boolean` | No | Optional. If set to true, the _Default sink in newly created projects and folders will created in a disabled state. This can be used to automatically disable log storage if there is already an aggregated sink configured in the hierarchy. The _Default sink can be re-enabled manually if needed. |
+| `kmsKeyName` | `string` | No | Optional. The resource name for the configured Cloud KMS key.KMS key name format… |
+
+<AccordionGroup>
+<Accordion title="defaultSinkConfig full type">
+
+```text
+{
+  exclusions?: {
+    description?: string,
+    filter?: string,
+    disabled?: boolean,
+    name?: string
+  }[],
+  mode?: FILTER_WRITE_MODE_UNSPECIFIED | APPEND | OVERWRITE,
+  filter?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `loggingServiceAccountId` | `string \| null` | No | Output only. The service account for the given resource container, such as project or folder. Log sinks use this service account as their writer_identity if no custom service account is provided in the request when calling the create sink method. |
+| `name` | `string \| null` | No | Output only. The resource name of the settings. |
+| `defaultSinkConfig` | `object \| null` | No | Describes the custom _Default sink configuration that is used to override the built-in _Default sink configuration in newly created resource containers, such as projects or folders. |
+| `storageLocation` | `string \| null` | No | Optional. The storage location for the _Default and _Required log buckets of newly created projects and folders, unless the storage location is explicitly provided.Example value: europe-west1.Note: this setting does not affect the location of resources where a location is explicitly provided when created, such as custom log buckets. |
+| `kmsServiceAccountId` | `string \| null` | No | Output only. The service account that will be used by the Log Router to access your Cloud KMS key.Before enabling CMEK, you must first assign the role roles/cloudkms.cryptoKeyEncrypterDecrypter to the service account that will be used to access your Cloud KMS key. Use GetSettings to obtain the service account ID.See Configure CMEK for Cloud Logging (https://docs.cloud.google.com/logging/docs/routing/managed-encryption) for more information. |
+| `disableDefaultSink` | `boolean \| null` | No | Optional. If set to true, the _Default sink in newly created projects and folders will created in a disabled state. This can be used to automatically disable log storage if there is already an aggregated sink configured in the hierarchy. The _Default sink can be re-enabled manually if needed. |
+| `kmsKeyName` | `string \| null` | No | Optional. The resource name for the configured Cloud KMS key.KMS key name format… |
+
+<AccordionGroup>
+<Accordion title="defaultSinkConfig full type">
+
+```text
+{
+  exclusions?: {
+    updateTime?: string | null,
+    createTime?: string | null,
+    description?: string | null,
+    filter?: string | null,
+    disabled?: boolean | null,
+    name?: string | null
+  }[] | null,
+  mode?: string | null,
+  filter?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

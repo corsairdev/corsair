@@ -1,0 +1,115 @@
+---
+title: "Samsara API: Detections"
+sidebarTitle: "Detections"
+description: "Samsara API reference for Detections: 1 `samsara.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`detections.get`
+
+Returns a list of all detections in an organization. This endpoint will return all detections detected by in-vehicle assets and associated metadata. To get core endpoint data, select View Safety Detection Log under the Safety & Cameras category when creating or editing an API token. If you include an endTime, the endpoint will return data up until that point. If you don’t include an endTime, you can continue to poll the API real-time with the pagination cursor that gets returned on every call. Results are paginated. Rate limit: 5 requests/sec. Token scope: Read Detection Log (Safety & Cameras). Samsara marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.detections.get({ startTime: 'Stream startTime' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `driverIds` | `string[]` | No | Optional string of comma separated driver IDs. If driver ID is present, events for the specified driver(s) will be returned. Max for this value is 2000 objects. (Example: 281474982859091,281471982957527) |
+| `assetIds` | `string[]` | No | Optional string of comma separated asset IDs. If asset ID is present, events for the specified asset(s) will be returned. Max for this value is 2000 objects. (Example: 281474982859091,281471982957527) |
+| `detectionBehaviorLabels` | `string[]` | No | Optional string of comma separated labels to filter behavior labels. Uses OR semantics for filtering. An empty list allows all values. Valid values: `acceleration`, `braking`, `crash`, `drowsy`, `eatingDrinking`, `edgeRailroadCrossingViolation`, `followingDistance`, `forwardCollisionWarning`, `genericDistraction`, `harshImpact`, `harshTurn`, `heavySpeeding`, `laneDeparture`, `lightSpeeding`, `maxSpeed`, `mobileUsage`, `moderateSpeeding`, `noSeatbelt`, `obstructedCamera`, `passenger`, `policyViolationMask`, `proximityWarning`, `ranRedLight`, `rearCollisionWarning`, `reversing`, `rollingStop`, `rolloverProtection`, `severeSpeeding`, `smoking`, `speeding`, `unsafeParking`, `vehicleInBlindSpotWarning`, `vulnerableRoadUserCollisionWarning`, `yawControl`. (Example: rollingStop,obstructedCamera,noSeatbelt) |
+| `inboxFilterReason` | `string[]` | No | Optional string of comma separated reasons to filter detections. Uses OR semantics for filtering. An empty list allows all values. Valid values: `overDailyLimit`, `overHourlyLimit`, `overTripLimit`, `belowConfidenceThreshold`, `belowSeverityThreshold`, `overEventRateLimit`, `geofenceFilter`, `belowNudgeThreshold`, `belowSpeedThreshold`, `nighttimeFilter`, `speedingFilter`, `inCabAlertOnly`, `unknown`. (Example: overDailyLimit,overHourlyLimit,belowConfidenceThreshold) |
+| `inboxEvent` | `boolean` | No | Indicates whether or not to return detections with an associated Safety Inbox event. An empty entry allows all values. (Example: true) |
+| `inCabAlertPlayed` | `boolean` | No | Indicates whether or not to return detections where in-cab alert played. An empty entry allows all values. (Example: true) |
+| `tagIds` | `string[]` | No | An optional filter on the data based on this comma-separated list of tag IDs. The filtering is OR inclusive for asset and driver tags. (Example: 1234,5678) |
+| `includeAsset` | `boolean` | No | Indicates whether or not to return expanded data for asset objects. (Example: true) |
+| `includeDriver` | `boolean` | No | Indicates whether or not to return expanded data for driver objects. (Example: true) |
+| `startTime` | `string` | Yes | Required RFC 3339 timestamp that indicates when to begin receiving data. Value is compared against `updatedAtTime`. (Example: 2024-04-16T19:08:25Z) |
+| `endTime` | `string` | No | Optional RFC 3339 timestamp. If not provided then the endpoint behaves as an unending feed of changes. If endTime is set the same as startTime, the most recent data point before that time will be returned per asset. Value is compared against `updatedAtTime`. (Example: 2024-04-23T19:08:25Z) |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of detection log entries |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  asset?: {
+    attributes?: {
+      dateValues?: (string | number)[] | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      numberValues?: (number | string)[] | null,
+      stringValues?: (string | number)[] | null
+    }[] | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    tags?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      parentTagId?: string | number | null
+    }[] | null
+  } | null,
+  createdAtTime?: string | number | null,
+  driver?: {
+    attributes?: {
+      dateValues?: (string | number)[] | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      numberValues?: (number | string)[] | null,
+      stringValues?: (string | number)[] | null
+    }[] | null,
+    externalIds?: Record<string, string | number> | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    tags?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      parentTagId?: string | number | null
+    }[] | null
+  } | null,
+  id?: string | number | null,
+  inCabAlertPlayed?: boolean | null,
+  safetyEvent?: {
+    id?: string | number | null,
+    inboxEvent?: boolean | null,
+    inboxFilterReason?: string | null
+  }[] | null,
+  triggerDetectionLabel?: string | null,
+  updatedAtTime?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,234 @@
+---
+title: "Olostep API: Files"
+sidebarTitle: "Files"
+description: "Olostep API reference for Files: 6 `olostep.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Olostep API reference](/plugins/olostep/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## complete
+
+`files.complete`
+
+Complete File Upload.
+
+**Risk:** `write`
+
+```ts
+await corsair.olostep.api.files.complete({ file_id: 'file_a1b2c3d4e5f6g7h8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | Unique identifier for the file to complete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | File ID |
+| `object` | `string \| null` | No | The kind of object. "file" for this endpoint. |
+| `created` | `number \| null` | No | Created epoch timestamp |
+| `filename` | `string \| null` | No | The filename of the uploaded file |
+| `bytes` | `number \| null` | No | File size in bytes |
+| `purpose` | `string \| null` | No | The purpose of the file |
+| `status` | `string \| null` | No | File status. Will be 'completed' after successful completion. |
+
+
+
+---
+
+## create
+
+`files.create`
+
+Create File Upload on the connected Olostep account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.olostep.api.files.create({ filename: 'guide.json' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filename` | `string` | Yes | The filename for the file. Must end with .json extension. |
+| `purpose` | `context \| batch` | No | The purpose of the file. Supported values: 'context' or 'batch'. Defaults to 'context'. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | File ID |
+| `object` | `string \| null` | No | The kind of object. "file.upload" for this endpoint. |
+| `created` | `number \| null` | No | Created epoch timestamp |
+| `upload_url` | `string \| null` | No | Pre-signed URL for uploading the file. Expires in 10 minutes. |
+| `expires_in` | `number \| null` | No | Number of seconds until the upload URL expires (600 seconds = 10 minutes) |
+
+
+
+---
+
+## delete
+
+`files.delete`
+
+Delete File on the connected Olostep account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.olostep.api.files.delete({ file_id: 'file_a1b2c3d4e5f6g7h8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | Unique identifier for the file to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | File ID |
+| `object` | `string \| null` | No | The kind of object. "file" for this endpoint. |
+| `deleted` | `boolean \| null` | No | Indicates the file was successfully deleted |
+
+
+
+---
+
+## get
+
+`files.get`
+
+Get File Metadata by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.olostep.api.files.get({ file_id: 'file_a1b2c3d4e5f6g7h8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | Unique identifier for the file to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | File ID |
+| `object` | `string \| null` | No | The kind of object. "file" for this endpoint. |
+| `created` | `number \| null` | No | Created epoch timestamp |
+| `filename` | `string \| null` | No | The filename of the uploaded file |
+| `bytes` | `number \| null` | No | File size in bytes |
+| `purpose` | `string \| null` | No | The purpose of the file |
+| `status` | `string \| null` | No | File status (e.g., 'pending', 'completed') |
+
+
+
+---
+
+## getContent
+
+`files.getContent`
+
+Get File Object by ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.olostep.api.files.getContent({ file_id: 'file_a1b2c3d4e5f6g7h8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | Unique identifier for the file to download. |
+| `expires_in` | `number` | No | Number of seconds until the download URL expires. Defaults to 600 seconds (10 minutes). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | File ID |
+| `object` | `string \| null` | No | The kind of object. "file" for this endpoint. |
+| `created` | `number \| null` | No | Created epoch timestamp |
+| `filename` | `string \| null` | No | The filename of the uploaded file |
+| `bytes` | `number \| null` | No | File size in bytes |
+| `download_url` | `string \| null` | No | Pre-signed URL for downloading the file. Expires after the specified expires_in time. |
+| `expires_in` | `number \| null` | No | Number of seconds until the download URL expires |
+
+
+
+---
+
+## list
+
+`files.list`
+
+List Files on the connected Olostep account.
+
+**Risk:** `read`
+
+```ts
+await corsair.olostep.api.files.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purpose` | `context \| batch` | No | Filter files by purpose. Supported values: 'context' or 'batch'. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | The kind of object. "list" for this endpoint. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  object?: string | null,
+  created?: number | null,
+  filename?: string | null,
+  bytes?: number | null,
+  purpose?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,243 @@
+---
+title: "Pinterest API: Asset Groups"
+sidebarTitle: "Asset Groups"
+description: "Pinterest API reference for Asset Groups: 3 `pinterest.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pinterest API reference](/plugins/pinterest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`assetGroups.create`
+
+Create a new asset group with the specified parameters. - An asset group is a custom group of assets based on how you would like to manage your accounts.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.assetGroups.create({
+	business_id: '689613899099765649',
+	asset_group_description: 'Asset group that has ad accounts used in Canada',
+	asset_group_name: 'Canada Ad Accounts',
+	asset_group_types: ['BRAND'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | Unique identifier of the requesting business. |
+| `asset_group` | `object` | No | — |
+| `asset_group_description` | `string` | Yes | Asset group description. |
+| `asset_group_name` | `string` | Yes | Asset Group name. |
+| `asset_group_types` | `(BRAND \| LOCATION_OR_LANGUAGE \| PRODUCT_LINE \| OTHER)[]` | Yes | Asset Group Types. Note: The asset group types are used for user reference and categorization purposes only and do not impact the functionality of the asset group. |
+
+<AccordionGroup>
+<Accordion title="asset_group full type">
+
+```text
+{
+  ad_accounts_ids: string[],
+  asset_group_description: string | null,
+  asset_group_name: string | null,
+  asset_group_types: string[],
+  catalogs_ids: string[],
+  created_by: {
+    email?: string | null,
+    id?: string | null,
+    username?: string | null
+  },
+  created_time: number | null,
+  id: string,
+  owner: {
+    email?: string | null,
+    id?: string | null,
+    username?: string | null
+  },
+  profiles_ids: string[],
+  updated_time: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_group` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asset_group full type">
+
+```text
+{
+  ad_accounts_ids?: string[] | null,
+  asset_group_description?: string | null | null,
+  asset_group_name?: string | null | null,
+  asset_group_types?: string[] | null,
+  catalogs_ids?: string[] | null,
+  created_by?: {
+    email?: string | null | null,
+    id?: string | null | null,
+    username?: string | null | null
+  } | null,
+  created_time?: number | null | null,
+  id?: string | null,
+  owner?: {
+    email?: string | null | null,
+    id?: string | null | null,
+    username?: string | null | null
+  } | null,
+  profiles_ids?: string[] | null,
+  updated_time?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMany
+
+`assetGroups.deleteMany`
+
+Deletes several asset groups of a business (`asset_groups_to_delete`, a list of ids) and returns the deleted ids plus an exception for each id that failed.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.assetGroups.deleteMany({
+	business_id: '689613899099765649',
+	asset_groups_to_delete: ['2859857184972'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | Unique identifier of the requesting business. |
+| `asset_groups_to_delete` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted_asset_groups` | `string[] \| null` | No | — |
+| `exceptions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="exceptions full type">
+
+```text
+{
+  asset_group_id?: string | null,
+  code?: number | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`assetGroups.update`
+
+Update a batch of asset groups with the specified parameters.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.assetGroups.update({ business_id: '689613899099765649' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | Unique identifier of the requesting business. |
+| `asset_groups_to_update` | `object[]` | No | A list of asset groups and the data that will be used to update them. |
+
+<AccordionGroup>
+<Accordion title="asset_groups_to_update full type">
+
+```text
+{
+  asset_group_id: string,
+  asset_group_types?: (BRAND | LOCATION_OR_LANGUAGE | PRODUCT_LINE | OTHER)[],
+  assets_to_add?: string[],
+  assets_to_remove?: string[],
+  description?: string,
+  name?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exceptions` | `object[] \| null` | No | A list of errors associated with the asset groups. Will be returned if there is an error. |
+| `updated_asset_groups` | `object[] \| null` | No | A list of successfully edited asset groups. |
+
+<AccordionGroup>
+<Accordion title="exceptions full type">
+
+```text
+{
+  asset_group_id?: string | null,
+  code?: number | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="updated_asset_groups full type">
+
+```text
+{
+  ad_accounts_ids?: string[] | null,
+  asset_group_description?: string | null | null,
+  asset_group_name?: string | null | null,
+  asset_group_types?: string[] | null,
+  catalogs_ids?: string[] | null,
+  created_by?: {
+    email?: string | null | null,
+    id?: string | null | null,
+    username?: string | null | null
+  } | null,
+  created_time?: number | null | null,
+  id?: string | null,
+  owner?: {
+    email?: string | null | null,
+    id?: string | null | null,
+    username?: string | null | null
+  } | null,
+  profiles_ids?: string[] | null,
+  updated_time?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

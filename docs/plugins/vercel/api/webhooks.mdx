@@ -1,0 +1,168 @@
+---
+title: "Vercel API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Vercel API reference for Webhooks: 4 `vercel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Vercel API reference](/plugins/vercel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createWebhook
+
+`webhooks.createWebhook`
+
+Register a URL to receive Vercel events (deployments, projects, domains, env vars and more), for all projects or chosen ones. Returns the signing secret used to verify deliveries; it is shown only once, so store it.
+
+**Risk:** `write`
+
+```ts
+await corsair.vercel.api.webhooks.createWebhook({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `url` | `string` | Yes | HTTPS (or HTTP) endpoint Vercel POSTs events to. |
+| `events` | `(budget.reached \| domain.created \| domain.dns.records.changed \| domain.transfer-in.started \| domain.transfer-in.completed \| domain.transfer-in.failed \| domain.certificate.add \| domain.certificate.add.failed \| domain.certificate.renew \| domain.certificate.renew.failed \| domain.certificate.deleted \| domain.renewal \| domain.renewal.failed \| domain.auto-renew.changed \| deployment.created \| deployment.build-requested \| deployment.cleanup \| deployment.error \| deployment.blocked \| deployment.canceled \| deployment.succeeded \| deployment.ready \| deployment.check-rerequested \| deployment.promoted \| deployment.rollback \| deployment.integration.action.start \| deployment.integration.action.cancel \| deployment.integration.action.cleanup \| deployment.checkrun.start \| deployment.checkrun.cancel \| edge-config.created \| edge-config.deleted \| edge-config.items.updated \| firewall.attack \| firewall.system-rule-anomaly \| firewall.custom-rule-anomaly \| function.archival-required \| function.removal-required \| alerts.triggered \| integration-configuration.permission-upgraded \| integration-configuration.removed \| integration-configuration.scope-change-confirmed \| integration-configuration.transferred \| integration-resource.project-connected \| integration-resource.project-disconnected \| project.created \| project.removed \| project.renamed \| project.env-variable.created \| project.env-variable.updated \| project.env-variable.deleted \| project.domain.created \| project.domain.updated \| project.domain.deleted \| project.domain.verified \| project.domain.unverified \| project.domain.moved \| project.rolling-release.started \| project.rolling-release.aborted \| project.rolling-release.completed \| project.rolling-release.approved \| deployment.checks.failed \| deployment.checks.succeeded \| deployment-checks-completed \| deployment-ready \| deployment-prepared \| deployment-error \| deployment-check-rerequested \| deployment-canceled \| project-created \| project-removed \| domain-created \| deployment \| integration-configuration-permission-updated \| integration-configuration-removed \| integration-configuration-scope-change-confirmed \| marketplace.member.changed \| marketplace.invoice.created \| marketplace.invoice.paid \| marketplace.invoice.notpaid \| marketplace.invoice.overdue \| marketplace.invoice.refunded \| ai-gateway.balance-depleted \| ai-gateway.auto-reload.limit-reached \| ai-gateway.budget.updated \| observability.anomaly \| observability.anomaly-error \| observability.usage-anomaly \| observability.error-anomaly \| botid.anomaly \| flag.created \| flag.updated \| flag.deleted \| flag.segment.created \| flag.segment.updated \| flag.segment.deleted \| test-webhook \| message.created \| message.updated \| message.deleted \| thread.resolved \| thread.unresolved \| message.reaction-added \| message.reaction-removed \| message.mentioned \| comment.created \| comment.updated \| comment.deleted \| comment.resolved \| comment.unresolved \| comment.reaction-added \| comment.reaction-removed \| comment.mentioned \| string)[]` | Yes | Events to deliver, e.g. deployment.succeeded, deployment.error, project.created. |
+| `projectIds` | `string[]` | No | Only these projects (ids, up to 50). Leave out for every project in the team. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `url` | `string \| null` | No | — |
+| `events` | `string[] \| null` | No | — |
+| `ownerId` | `string \| null` | No | — |
+| `projectIds` | `string[] \| null` | No | — |
+| `projectsMetadata` | `any[] \| null` | No | — |
+| `alertRuleIds` | `string[] \| null` | No | — |
+| `createdAt` | `number \| null` | No | — |
+| `updatedAt` | `number \| null` | No | — |
+| `secret` | `string \| null` | No | Signing secret for the x-vercel-signature header. Returned only here, at creation. |
+
+
+
+---
+
+## deleteWebhook
+
+`webhooks.deleteWebhook`
+
+Delete a webhook: Vercel stops sending events to its URL. A replacement gets a new id and signing secret.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.vercel.api.webhooks.deleteWebhook({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `id` | `string` | Yes | Webhook id, as listed by getWebhooks. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `boolean` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+## getWebhook
+
+`webhooks.getWebhook`
+
+Get one webhook by id: URL, events and projects.
+
+**Risk:** `read`
+
+```ts
+await corsair.vercel.api.webhooks.getWebhook({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `id` | `string` | Yes | Webhook id, as listed by getWebhooks. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `url` | `string \| null` | No | — |
+| `events` | `string[] \| null` | No | — |
+| `ownerId` | `string \| null` | No | — |
+| `projectIds` | `string[] \| null` | No | — |
+| `projectsMetadata` | `any[] \| null` | No | — |
+| `alertRuleIds` | `string[] \| null` | No | — |
+| `createdAt` | `number \| null` | No | — |
+| `updatedAt` | `number \| null` | No | — |
+
+
+
+---
+
+## getWebhooks
+
+`webhooks.getWebhooks`
+
+List the team’s webhooks: URL, subscribed events and the projects each covers. Filter by project.
+
+**Risk:** `read`
+
+```ts
+await corsair.vercel.api.webhooks.getWebhooks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `projectId` | `string` | No | Only webhooks that cover this project (prj_…). |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  url?: string | null,
+  events?: string[] | null,
+  ownerId?: string | null,
+  projectIds?: string[] | null,
+  projectsMetadata?: any[] | null,
+  alertRuleIds?: string[] | null,
+  createdAt?: number | null,
+  updatedAt?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

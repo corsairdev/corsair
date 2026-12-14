@@ -1,0 +1,299 @@
+---
+title: "Podium API: Review Invites"
+sidebarTitle: "Review Invites"
+description: "Podium API reference for Review Invites: 3 `podium.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Podium API reference](/plugins/podium/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`reviewInvites.create`
+
+Create a review invite link. Required scope: `write_reviews`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podium.api.reviewInvites.create({ locationUid: '11111111-1111-4111-8111-111111111111' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | The customer email. Required if phoneNumber not present |
+| `locationUid` | `string` | Yes | Podium location identifier that review invite link will be created for |
+| `phoneNumber` | `string` | No | The customer phone number. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A review invite. |
+| `metadata` | `object \| null` | No | Additional response data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributions?: {
+    reviewAuthor?: string | null | null,
+    reviewBody?: string | null | null,
+    reviewPublishedAt?: string | null | null,
+    reviewRating?: number | null | null,
+    reviewUid?: string | null | null,
+    siteName?: string | null | null
+  }[] | null,
+  channel?: {
+    identifier?: string | null | null,
+    type?: string | null | null
+  } | null,
+  conversationItemUid?: string | null | null,
+  createdAt?: string | null | null,
+  customerName?: string | null | null,
+  deliveryStatus?: string | null | null,
+  languages?: string[] | null,
+  linkClicked?: boolean | null | null,
+  linkClickedAt?: string | null | null,
+  location?: {
+    organizationUid?: string | null | null,
+    uid?: string | null | null
+  } | null,
+  sender?: {
+    name?: string | null | null,
+    sentThrough?: string | null | null,
+    type?: string | null | null,
+    uid?: string | null | null
+  } | null,
+  shortUrl?: string | null | null,
+  test?: boolean | null | null,
+  uid?: string | null,
+  updatedAt?: string | null | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`reviewInvites.get`
+
+Get a single review invite by its uid. Required scope: `read_reviews`.
+
+**Risk:** `read`
+
+```ts
+await corsair.podium.api.reviewInvites.get({ uid: '11111111-1111-4111-8111-111111111111' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | Podium unique identifier for review invite. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A review invite. |
+| `metadata` | `object \| null` | No | Additional response data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributions?: {
+    reviewAuthor?: string | null | null,
+    reviewBody?: string | null | null,
+    reviewPublishedAt?: string | null | null,
+    reviewRating?: number | null | null,
+    reviewUid?: string | null | null,
+    siteName?: string | null | null
+  }[] | null,
+  channel?: {
+    identifier?: string | null | null,
+    type?: string | null | null
+  } | null,
+  conversationItemUid?: string | null | null,
+  createdAt?: string | null | null,
+  customerName?: string | null | null,
+  deliveryStatus?: string | null | null,
+  languages?: string[] | null,
+  linkClicked?: boolean | null | null,
+  linkClickedAt?: string | null | null,
+  location?: {
+    organizationUid?: string | null | null,
+    uid?: string | null | null
+  } | null,
+  sender?: {
+    name?: string | null | null,
+    sentThrough?: string | null | null,
+    type?: string | null | null,
+    uid?: string | null | null
+  } | null,
+  shortUrl?: string | null | null,
+  test?: boolean | null | null,
+  uid?: string | null,
+  updatedAt?: string | null | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`reviewInvites.list`
+
+List of all the review invites that you have access to. The review invites are sorted by `createdAt` date, with the most recent appearing first. If the `cursor` parameter is used then all other parameters will be ignored. This is to avoid confusion if passing both a `cursor` and other parameters which would change what data is being returned. Required scope: `read_reviews`.
+
+**Risk:** `read`
+
+```ts
+await corsair.podium.api.reviewInvites.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `object` | No | Filter on the `createdAt` date. |
+| `senderUid` | `string` | No | Filter by the senderUid |
+| `limit` | `number` | No | Max number of items to return per request. Defaults to `10`. |
+| `cursor` | `string` | No | Retrieves the page of items that comes after the `cursor`. |
+| `updatedAt` | `object` | No | Filter on the `updatedAt` date. |
+
+<AccordionGroup>
+<Accordion title="createdAt full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+
+<Accordion title="updatedAt full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | Additional response data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributions?: {
+    reviewAuthor?: string | null | null,
+    reviewBody?: string | null | null,
+    reviewPublishedAt?: string | null | null,
+    reviewRating?: number | null | null,
+    reviewUid?: string | null | null,
+    siteName?: string | null | null
+  }[] | null,
+  channel?: {
+    identifier?: string | null | null,
+    type?: string | null | null
+  } | null,
+  conversationItemUid?: string | null | null,
+  createdAt?: string | null | null,
+  customerName?: string | null | null,
+  deliveryStatus?: string | null | null,
+  languages?: string[] | null,
+  linkClicked?: boolean | null | null,
+  linkClickedAt?: string | null | null,
+  location?: {
+    organizationUid?: string | null | null,
+    uid?: string | null | null
+  } | null,
+  sender?: {
+    name?: string | null | null,
+    sentThrough?: string | null | null,
+    type?: string | null | null,
+    uid?: string | null | null
+  } | null,
+  shortUrl?: string | null | null,
+  test?: boolean | null | null,
+  uid?: string | null,
+  updatedAt?: string | null | null,
+  url?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  nextCursor?: string | null | null,
+  previousCursor?: string | null | null,
+  totalItems?: number | null,
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

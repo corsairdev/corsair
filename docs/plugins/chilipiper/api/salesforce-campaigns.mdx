@@ -1,0 +1,110 @@
+---
+title: "Chili Piper API: Salesforce Campaigns"
+sidebarTitle: "Salesforce Campaigns"
+description: "Chili Piper API reference for Salesforce Campaigns: 2 `chilipiper.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chili Piper API reference](/plugins/chilipiper/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`salesforceCampaigns.list`
+
+[operation: campaign-list] READ-ONLY List Salesforce campaigns to find the campaignId for a router's Add-to-Campaign action. Lists Salesforce campaigns for the tenant's connected org so you can find the `campaignId` used by a router's "Add to Campaign" CRM action. Salesforce-only. Use this to browse/paginate the full set; for large orgs prefer campaign-search. - isActive (opt): filter to active (true) or inactive (false) campaigns; omit for all - page (opt, default 0), pageSize (opt, default 10) → &#123;results: [&#123;id, name, status, startDate, endDate, active&#125;], total, page, pageSize&#125; Note: `id` is the Salesforce campaign id to drop into the Add-to-Campaign action's campaignId ⚠ Salesforce paginates via SOQL OFFSET, capped at 2000 rows — beyond that use campaign-search ⚠ 4xx if Salesforce is not connected for the tenant see: campaign-search (full-text search, preferred for large orgs).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.salesforceCampaigns.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isActive` | `boolean` | No | Filter to active (true) or inactive (false) campaigns; omit for all. |
+| `page` | `number` | No | Page number. First page has index 0. |
+| `pageSize` | `number` | No | Number of items per page. Maximum is 50 |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  results?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    active?: boolean | null
+  }[] | null,
+  total?: number | null,
+  page?: number | null,
+  pageSize?: number | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSearch
+
+`salesforceCampaigns.listSearch`
+
+[operation: campaign-search] READ-ONLY Search Salesforce campaigns by text to find the campaignId for a router's Add-to-Campaign action. Full-text search of Salesforce campaigns for the tenant's connected org so you can find the `campaignId` used by a router's "Add to Campaign" CRM action. Salesforce-only. Preferred over campaign-list for large orgs. - searchText (required): text to match against campaign names; must be at least 2 characters - isActive (opt): filter to active (true) or inactive (false) campaigns; omit for all - page (opt, default 0), pageSize (opt, default 10) → &#123;results: [&#123;id, name, status, startDate, endDate, active&#125;], page, pageSize&#125; Note: `id` is the Salesforce campaign id to drop into the Add-to-Campaign action's campaignId; search does not return a total ⚠ 4xx if searchText is shorter than 2 characters, or if Salesforce is not connected for the tenant see: campaign-list (browse all campaigns).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.salesforceCampaigns.listSearch({ searchText: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `searchText` | `string` | Yes | Text to match against campaign names; at least 2 characters. |
+| `isActive` | `boolean` | No | Filter to active (true) or inactive (false) campaigns; omit for all. |
+| `page` | `number` | No | Page number. First page has index 0. |
+| `pageSize` | `number` | No | Number of items per page. Maximum is 50 |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  results?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    active?: boolean | null
+  }[] | null,
+  total?: number | null,
+  page?: number | null,
+  pageSize?: number | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

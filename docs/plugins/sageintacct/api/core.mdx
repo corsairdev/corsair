@@ -1,0 +1,2656 @@
+---
+title: "Sage Intacct API: Core"
+sidebarTitle: "Core"
+description: "Sage Intacct API reference for Core: 32 `sageintacct.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sage Intacct API reference](/plugins/sageintacct/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## composite
+
+`core.composite`
+
+Send a composite request. Sends multiple requests within a single POST request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.core.composite({
+	body: [{
+		method: 'PATCH',
+		path: '/objects/company-config/employee/26',
+		body: {
+			location: { key: '6' },
+		},
+	}, {
+		method: 'PATCH',
+		path: '/objects/company-config/employee/33',
+		body: {
+			location: { key: '6' },
+		},
+	}, {
+		method: 'PATCH',
+		path: '/objects/company-config/employee/62',
+		body: {
+			location: { key: '6' },
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  method: GET | POST | PATCH | DELETE,
+  path: string | number,
+  headers?: Record<string, any>,
+  body?: {
+    location?: any,
+    object?: any,
+    fields?: any,
+    filters?: any,
+    filterExpression?: any,
+    orderBy?: any
+  },
+  resultReference?: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    ia::status?: number | string | null,
+    ia::result?: Record<string, any> | Record<string, any>[] | null,
+    ia::meta?: {
+      totalCount?: number | string | null,
+      totalSuccess?: number | string | null,
+      totalError?: number | string | null
+    } | {
+      totalCount?: number | string | null,
+      start?: number | string | null,
+      pageSize?: number | string | null,
+      next?: number | string | null | null,
+      previous?: number | string | null | null
+    } | null
+  }[] | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createOperation
+
+`core.createOperation`
+
+Create an operation. Creates a new operation.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.core.createOperation({
+	id: 'Monthly inventory check',
+	description: 'Monthly inventory check for organic produce',
+	userKey: 23,
+	entity: 'string',
+	action: 'checkInventory',
+	bodyData: 'Check inventory',
+	moduleKey: 'orderEntry',
+	locationKey: 'string',
+	contactEmail: 'admin@company.org',
+	userInfo: 'adminUser',
+	status: 'active',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique identifier for the operation. This value cannot be modified. |
+| `description` | `string \| number` | No | Description for the action. |
+| `userKey` | `number \| string` | No | System-generated key for the user that created the operation. |
+| `entity` | `string \| number` | No | Entity associated with the operation. |
+| `action` | `string \| number` | No | Action to be performed when the operation is executed. |
+| `bodyData` | `string \| number` | No | Data to be used when the operation is executed. |
+| `moduleKey` | `string \| number` | No | System-generated key for the module associated with the operation. |
+| `locationKey` | `string \| number` | No | System-generated key for the location associated with the operation. |
+| `contactEmail` | `string \| number` | No | Email address to send notifications to when the operation is executed. |
+| `userInfo` | `string \| number` | No | Login ID for the user who created the operation. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createSchedule
+
+`core.createSchedule`
+
+Create a schedule. Creates a new schedule.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.core.createSchedule({
+	id: 'Monthly installment billing',
+	description: 'Monthly installment billing for organic produce',
+	executionType: 'automatic',
+	startDate: '2024-06-01',
+	endDate: '2025-06-01',
+	repeatBy: 'month',
+	repeatDate: 3,
+	repeatInterval: 2,
+	repeatCount: 5,
+	nextExecutionDate: '2025-04-01',
+	lastExecutionDate: '2025-06-01',
+	dueDate: '2025-06-01',
+	executionCount: 12,
+	cronID: '234',
+	startOn: 15,
+	endOn: 7,
+	userinfo: 'Admin',
+	status: 'active',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique identifier for the schedule. This value cannot be changed using the PATCH operation. |
+| `description` | `string \| number` | No | Description for the schedule. |
+| `executionType` | `automatic \| manual \| immediate` | No | Indicates whether the scheduled jobs will be executed automatically, manually, or immediately. |
+| `startDate` | `string \| number` | No | The date the schedule begins. |
+| `endDate` | `string \| number` | No | The date the schedule expires. A `repeatCount` can be specified instead of an `endDate`, but not both. |
+| `repeatBy` | `none \| day \| week \| month \| year \| endOfMonth` | No | Specifies the regular interval at which the schedule should repeat. This field works in conjunction with the `repeatInterval` field, where you specify the number of intervals. For example, if you set `repeatBy` to `months` and set the `repeatInterval` to `3`, the schedule will run every 3 months. |
+| `repeatDate` | `number \| string` | No | The day of the week or month on which the schedule runs. This field works in conjunction with the `repeatBy` field. |
+| `repeatInterval` | `number \| string` | No | Specifies the interval at which the schedule repeats. This field works in conjunction with the `repeatBy` field, where you specify the regular interval at which the schedule should repeat. For example, if you set `repeatBy` to `months` and set the `repeatInterval` to `3`, the schedule will run every 3 months. |
+| `repeatCount` | `number \| string` | No | Specifies the number of times the transaction should be executed. Either this field or the `endDate` field must be specified to define the end condition, not both. |
+| `nextExecutionDate` | `string \| number` | No | Next execution date for the schedule. |
+| `lastExecutionDate` | `string \| number` | No | Last execution date for the schedule. |
+| `dueDate` | `string \| number` | No | The due date for the scheduled execution of the transaction. |
+| `executionCount` | `number \| string` | No | The number of attempts to execute the scheduled transaction. |
+| `cronID` | `string \| number` | No | Process ID, if the schedule is for a Cron job. |
+| `startOn` | `number \| string` | No | Used for consolidation. Specify when you want the first consolidation of each month to be performed, by specifying the number of days (between 1 and 31). For example, if you enter 6, consolidation will automatically occur 6 days after the month end. |
+| `endOn` | `number \| string` | No | Used for consolidation. Specify the day of the month to stop running the consolidation. The schedule will start again on the first day of the next month. |
+| `userinfo` | `string \| number` | No | Login ID for the user who created the schedule. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createScheduledOperation
+
+`core.createScheduledOperation`
+
+Create a scheduled operation. Creates a new scheduled operation.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.core.createScheduledOperation({
+	id: 'string',
+	scheduleKey: 83,
+	operationKey: 234,
+	description: 'string',
+	operation: { key: '234', id: 'Generate monthly invoice' },
+	schedule: { key: '83', id: 'Monthly invoice generation', nextScheduledDate: '2025-07-01' },
+	userinfo: 'admin',
+	status: 'active',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique identifier for the scheduled operation. This value cannot be modified. |
+| `scheduleKey` | `number \| string` | No | System-assigned key for the associated schedule. |
+| `operationKey` | `number \| string` | No | System-assigned key for the associated operation. |
+| `description` | `string \| number` | No | Description for the scheduled operation. |
+| `operation` | `object` | No | Reference to the operation that will be executed according to the schedule. |
+| `schedule` | `object` | No | Reference to the schedule that defines when the operation will be executed. |
+| `userinfo` | `string \| number` | No | User who created the scheduled operation. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+
+<AccordionGroup>
+<Accordion title="operation full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  nextScheduledDate?: string | number,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createTxnDefinition
+
+`core.createTxnDefinition`
+
+Create a transaction definition. Creates a new transaction definition.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.core.createTxnDefinition({ id: 'Sales Invoice' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique identifier for the transaction definition. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createUserView
+
+`core.createUserView`
+
+Create a user view. Creates a new user view.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.core.createUserView({
+	name: 'Inactive vendors',
+	query: {
+		object: 'accounts-payable/vendor',
+		fields: ['id', 'name', 'status', 'href'],
+		filters: [{
+			$eq: { status: 'inactive' },
+		}, {
+			$eq: { billingType: 'balanceForward' },
+		}],
+		filterExpression: '1 and 2',
+		orderBy: [{ id: 'desc' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `string \| number` | Yes | Unique name for the user view. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `description` | `string \| number` | No | A brief description of the user view. |
+| `object` | `string \| number` | No | Object that is queried to create the user view. Must match the `object` property in the `query` object. |
+| `category` | `string \| number \| null` | No | View category. Can be used to group user view. |
+| `viewVersion` | `string \| number` | No | The API version at which the user view object was created or last updated. The system will try to adjust the output as needed if a view created in an older version of the API is executed in a newer version. |
+| `isPublic` | `boolean \| true \| false` | No | Indicates whether this user view is only usable by the user who created it (`false`) or is usable by others (`true`). |
+| `context` | `string \| number` | No | UI context where the user view is available. A value of `__default` means that the user view is available in all contexts. This field can be used to group views that are stored queries that aren't intended for use in the UI. |
+| `query` | `object` | Yes | Query parameters that define the object being queried, the filters that select the records to return based on field values, the fields (columns) returned in the view, and the ordering of the returned records. |
+| `metadata` | `object` | No | Settings for displaying the view in the UI. |
+| `owner` | `object` | No | The user who created and owns the user view. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  object?: string | number,
+  fields?: (string | number)[],
+  filters?: (
+    {
+      $eq?: {
+        status?: any,
+        billingType?: any,
+        startDate?: any
+      }
+    } | {
+      $ne?: Record<string, string | number | null | number | string | boolean | true | false>
+    } | {
+      $lt?: Record<string, string | number | number | string>
+    } | {
+      $lte?: Record<string, string | number | number | string | boolean | true | false>
+    } | {
+      $gt?: Record<string, string | number | number | string>
+    } | {
+      $gte?: Record<string, string | number | number | string | boolean | true | false>
+    } | {
+      $in?: Record<string, (string | number | number | string | boolean | true | false)[]>
+    } | {
+      $notIn?: Record<string, (string | number | number | string | boolean | true | false)[]>
+    } | {
+      $between?: Record<string, (string | number | number | string)[]>
+    } | {
+      $notBetween?: Record<string, (string | number | number | string)[]>
+    } | {
+      $contains?: Record<string, string | number | number | string>
+    } | {
+      $notContains?: Record<string, string | number | number | string>
+    } | {
+      $has?: Record<string, string | number>
+    } | {
+      $startsWith?: Record<string, string | number | number | string>
+    } | {
+      $notStartsWith?: Record<string, string | number | number | string>
+    } | {
+      $endsWith?: Record<string, string | number | number | string>
+    } | {
+      $notEndsWith?: Record<string, string | number | number | string>
+    }
+  )[],
+  filterExpression?: string | number,
+  filterParameters?: {
+    asOfDate?: string | number,
+    includeHierarchyFields?: boolean | true | false,
+    caseSensitiveComparison?: boolean | true | false,
+    includePrivate?: boolean | true | false
+  },
+  orderBy?: {
+    id?: any,
+    primaryContact.lastName?: any
+  }[],
+  start?: number | string,
+  size?: number | string
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  frozenColumnCount?: number | string,
+  frozenColumnsCount?: number | string,
+  columns?: {
+    id?: string | number,
+    textFormat?: string | number,
+    format?: string | number
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteOperation
+
+`core.deleteOperation`
+
+Delete an operation. Deletes an operation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.core.deleteOperation({ key: '34' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the operation. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteSchedule
+
+`core.deleteSchedule`
+
+Delete a schedule. Deletes a schedule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.core.deleteSchedule({ key: '34' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the schedule. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteScheduledOperation
+
+`core.deleteScheduledOperation`
+
+Delete a scheduled operation. Deletes a scheduled operation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.core.deleteScheduledOperation({ key: '54' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the scheduled operation. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteTxnDefinition
+
+`core.deleteTxnDefinition`
+
+Delete a transaction definition. Deletes a transaction definition.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.core.deleteTxnDefinition({ key: '34' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the transaction definition. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteUserView
+
+`core.deleteUserView`
+
+Delete a user view. Deletes a user view.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.core.deleteUserView({ key: '262' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for a user view. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## export
+
+`core.export`
+
+Export objects. Export a collection of objects. Use the `query` property to filter data.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.core.export({
+	fileType: 'pdf',
+	query: {
+		object: 'vendor',
+		fields: ['id', 'name', 'status', 'key'],
+		filters: [{
+			$eq: { status: 'active' },
+		}, {
+			$eq: { billingType: 'openItem' },
+		}],
+		filterExpression: '1 and 2',
+		orderBy: [{ id: 'asc' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileType` | `pdf \| csv \| word \| xml \| xlsx` | No | File format for the export. |
+| `query` | `object` | No | Query parameters for filtered data. |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  object?: string | number,
+  fields?: (string | number)[],
+  filters?: (
+    {
+      $eq?: {
+        status?: any,
+        billingType?: any,
+        startDate?: any
+      }
+    } | {
+      $ne?: Record<string, string | number | null | number | string | boolean | true | false>
+    } | {
+      $lt?: Record<string, string | number | number | string>
+    } | {
+      $lte?: Record<string, string | number | number | string | boolean | true | false>
+    } | {
+      $gt?: Record<string, string | number | number | string>
+    } | {
+      $gte?: Record<string, string | number | number | string | boolean | true | false>
+    } | {
+      $in?: Record<string, (string | number | number | string | boolean | true | false)[]>
+    } | {
+      $notIn?: Record<string, (string | number | number | string | boolean | true | false)[]>
+    } | {
+      $between?: Record<string, (string | number | number | string)[]>
+    } | {
+      $notBetween?: Record<string, (string | number | number | string)[]>
+    } | {
+      $contains?: Record<string, string | number | number | string>
+    } | {
+      $notContains?: Record<string, string | number | number | string>
+    } | {
+      $has?: Record<string, string | number>
+    } | {
+      $startsWith?: Record<string, string | number | number | string>
+    } | {
+      $notStartsWith?: Record<string, string | number | number | string>
+    } | {
+      $endsWith?: Record<string, string | number | number | string>
+    } | {
+      $notEndsWith?: Record<string, string | number | number | string>
+    }
+  )[],
+  filterExpression?: string | number,
+  filterParameters?: {
+    asOfDate?: string | number,
+    includeHierarchyFields?: boolean | true | false,
+    caseSensitiveComparison?: boolean | true | false,
+    includePrivate?: boolean | true | false
+  },
+  orderBy?: {
+    id?: any,
+    primaryContact.lastName?: any
+  }[],
+  start?: number | string,
+  size?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getModel
+
+`core.getModel`
+
+Get an object model definition. List all the fields and relationships for an object, service, or other resource. Example requests: - Short definition of all resources in the current version: `/services/core/model` - Full model of a specified resource: `/services/core/model?name=company-config/department` - Full model or a resource in a specific API version: `/services/core/model?name=projects/task&version=v1` - Full model for all resources of a specified type in a version: `/services/core/model?version=v1&schema=true&type=workflow`.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.core.getModel({
+	name: 'accounts-payable/vendor',
+	type: 'object',
+	version: 'v1',
+	schema: 'true',
+	description: 'true',
+	filter: '.*company-config\\/cla.*',
+	descriptionFilter: '.*company config.*',
+	tags: 'false',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number` | No | Resource name, in the form `<application-name>/<resource name>`. Note that some services have 3-part names, such as `company-config/document-sequence/get-next-sequence`. For custom objects use `platform-apps/nsp::<object-name>`. |
+| `type` | `string \| number` | No | A resource type to get a list of all resources of that type.<br /><br />- `object`<br />- `service`<br />- `workflow`<br />- A specific resource type, such as `ownedObject`. The resource type is one of the fields returned in the resource model.<br />- A comma-separated list of resource types. `object` and `service` cannot be included in the list. |
+| `version` | `string \| number` | No | The API version for which you want a list of resources or a resource model. Use with the `name` parameter to ger a resource model as defined in a specific version of the API. Use `version=all` to get a list of versions. The default is the version used in the URL path of the `model` request. |
+| `schema` | `string \| number` | No | Set to `true` to return the full model of the resource. Set to `false` to return the short definition. The default is `true` when requesting a single resource and `false` when requesting a list of resources. |
+| `description` | `string \| number` | No | Set to `true` to return in addition of the model the descriptions, examples and tags. Set to `false` to return only the model definition. The default is `false`. |
+| `filter` | `string \| number` | No | The RegExp filter to apply to the resource names. The default is `.*`, which returns all resources. |
+| `descriptionFilter` | `string \| number` | No | The RegExp filter to apply to the descriptions. The default is `.*`, which returns all resources. |
+| `tags` | `string \| number` | No | Use `true` (default) to return the resource schema formatted as-is. Use `false` to return the schema without the wrapping objects for groups, refs, and lists. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    apiObject?: string | number | boolean | null,
+    type?: string | number | boolean | null,
+    httpMethods?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  }[] | {
+    request?: {
+      fields?: Record<string, any> | null,
+      groups?: any[] | null,
+      refs?: any[] | null,
+      lists?: any[] | null,
+      httpMethods?: string | number | boolean | null
+    } | null,
+    response?: {
+      fields?: Record<string, any> | null,
+      groups?: any[] | null,
+      refs?: any[] | null,
+      lists?: any[] | null,
+      httpMethods?: string | number | boolean | null
+    } | null,
+    idempotenceSupported?: boolean | string | null,
+    apiObject?: string | number | boolean | null,
+    type?: string | number | boolean | null,
+    httpMethods?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | {
+    fields?: Record<string, any> | null,
+    groups?: Record<string, any> | null,
+    refs?: Record<string, any> | null,
+    lists?: any | null,
+    idempotenceSupported?: boolean | string | null,
+    apiObject?: string | number | boolean | null,
+    type?: string | number | boolean | null,
+    httpMethods?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getOperation
+
+`core.getOperation`
+
+Get an operation. Returns detailed information for a specified operation.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.core.getOperation({ key: '34' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the operation. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    description?: string | number | boolean | null,
+    userKey?: number | string | null,
+    entity?: string | number | boolean | null,
+    action?: string | number | boolean | null,
+    bodyData?: string | number | boolean | null,
+    moduleKey?: string | number | boolean | null,
+    locationKey?: string | number | boolean | null,
+    contactEmail?: string | number | boolean | null,
+    userInfo?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    status?: string | number | boolean | null,
+    ia::operation?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSchedule
+
+`core.getSchedule`
+
+Get a schedule. Returns detailed information for a specified schedule.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.core.getSchedule({ key: '34' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the schedule. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    description?: string | number | boolean | null,
+    executionType?: string | number | boolean | null,
+    startDate?: string | number | boolean | null,
+    endDate?: string | number | boolean | null,
+    repeatBy?: string | number | boolean | null,
+    repeatDate?: number | string | null,
+    repeatInterval?: number | string | null,
+    repeatCount?: number | string | null,
+    nextExecutionDate?: string | number | boolean | null,
+    lastExecutionDate?: string | number | boolean | null,
+    dueDate?: string | number | boolean | null,
+    executionCount?: number | string | null,
+    cronID?: string | number | boolean | null,
+    startOn?: number | string | null,
+    endOn?: number | string | null,
+    userinfo?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    status?: string | number | boolean | null,
+    ia::operation?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getScheduledOperation
+
+`core.getScheduledOperation`
+
+Get a scheduled operation. Returns detailed information for a specified scheduled operation.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.core.getScheduledOperation({ key: '54' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the scheduled operation. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    scheduleKey?: number | string | null,
+    operationKey?: number | string | null,
+    description?: string | number | boolean | null,
+    operation?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    schedule?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      nextScheduledDate?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    userinfo?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    status?: string | number | boolean | null,
+    ia::operation?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTxnDefinition
+
+`core.getTxnDefinition`
+
+Get a transaction definition. Returns detailed information for a specified transaction definition.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.core.getTxnDefinition({ key: '34' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the transaction definition. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    ia::operation?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getUserView
+
+`core.getUserView`
+
+Get a user view. Returns detailed information for a specified user view.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.core.getUserView({ key: '262' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for a user view. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    status?: string | number | boolean | null,
+    description?: string | number | boolean | null,
+    object?: string | number | boolean | null,
+    category?: string | number | boolean | null | null,
+    viewVersion?: string | number | boolean | null,
+    isPublic?: boolean | string | null,
+    context?: string | number | boolean | null,
+    query?: {
+      object?: string | number | boolean | null,
+      fields?: (string | number | boolean)[] | null,
+      filters?: (
+        {
+          $eq?: {
+            status?: any | null,
+            billingType?: any | null,
+            startDate?: any | null
+          } | null
+        } | {
+          $ne?: Record<string, string | number | boolean | null | number | string | boolean | string> | null
+        } | {
+          $lt?: Record<string, string | number | boolean | number | string> | null
+        } | {
+          $lte?: Record<string, string | number | boolean | number | string | boolean | string> | null
+        } | {
+          $gt?: Record<string, string | number | boolean | number | string> | null
+        } | {
+          $gte?: Record<string, string | number | boolean | number | string | boolean | string> | null
+        } | {
+          $in?: Record<string, (string | number | boolean | number | string | boolean | string)[]> | null
+        } | {
+          $notIn?: Record<string, (string | number | boolean | number | string | boolean | string)[]> | null
+        } | {
+          $between?: Record<string, (string | number | boolean | number | string)[]> | null
+        } | {
+          $notBetween?: Record<string, (string | number | boolean | number | string)[]> | null
+        } | {
+          $contains?: Record<string, string | number | boolean | number | string> | null
+        } | {
+          $notContains?: Record<string, string | number | boolean | number | string> | null
+        } | {
+          $has?: Record<string, string | number | boolean> | null
+        } | {
+          $startsWith?: Record<string, string | number | boolean | number | string> | null
+        } | {
+          $notStartsWith?: Record<string, string | number | boolean | number | string> | null
+        } | {
+          $endsWith?: Record<string, string | number | boolean | number | string> | null
+        } | {
+          $notEndsWith?: Record<string, string | number | boolean | number | string> | null
+        }
+      )[] | null,
+      filterExpression?: string | number | boolean | null,
+      filterParameters?: {
+        asOfDate?: string | number | boolean | null,
+        includeHierarchyFields?: boolean | string | null,
+        caseSensitiveComparison?: boolean | string | null,
+        includePrivate?: boolean | string | null
+      } | null,
+      orderBy?: {
+        id?: any | null,
+        primaryContact.lastName?: any | null
+      }[] | null,
+      start?: number | string | null,
+      size?: number | string | null
+    } | null,
+    metadata?: {
+      frozenColumnCount?: number | string | null,
+      frozenColumnsCount?: number | string | null,
+      columns?: {
+        id?: string | number | boolean | null,
+        textFormat?: string | number | boolean | null,
+        format?: string | number | boolean | null
+      }[] | null
+    } | null,
+    owner?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    audit?: {
+      createdDateTime?: string | number | boolean | null,
+      modifiedDateTime?: string | number | boolean | null,
+      createdBy?: string | number | boolean | null | null,
+      modifiedBy?: string | number | boolean | null | null,
+      createdByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      modifiedByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    ia::operation?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAllowedOperations
+
+`core.listAllowedOperations`
+
+Get allowed operations. Returns allowed operations for specified objects.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.core.listAllowedOperations({
+	object: 'accounts-payable/vendor',
+	keys: ['1', '6', '65'],
+	operations: ['canView', 'canEdit', 'canDelete'],
+	options: { includePrivate: true },
+	additionalData: { requestType: 'vendor-list' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| number` | Yes | Object name to query, in the form `<application-name>/<object-name>`. |
+| `keys` | `(string \| number)[]` | Yes | Array of up to 1000 object keys for which you want to get allowed operations. |
+| `operations` | `(string \| number)[]` | No | List of operations that you want to query specifically. If not provided, the response will include all supported operations. |
+| `options` | `object` | No | Options for the request. |
+| `additionalData` | `object` | No | Optional key-value pairs providing additional configuration details for the request. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  includePrivate?: boolean | true | false,
+  moduleKey?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="additionalData full type">
+
+```text
+{
+  requestType?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    operations?: (string | number | boolean)[] | null,
+    additionalData?: Record<string, any> | null
+  }[] | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listOperations
+
+`core.listOperations`
+
+List operations. Returns a collection with a key, ID, and link for each operation.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.core.listOperations({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  }[] | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    start?: number | string | null,
+    pageSize?: number | string | null,
+    next?: number | string | null | null,
+    previous?: number | string | null | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listScheduledOperations
+
+`core.listScheduledOperations`
+
+List scheduled operations. Returns a collection with a key, ID, and link for each scheduled operation.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.core.listScheduledOperations({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  }[] | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    start?: number | string | null,
+    pageSize?: number | string | null,
+    next?: number | string | null | null,
+    previous?: number | string | null | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSchedules
+
+`core.listSchedules`
+
+List schedules. Returns a collection with a key, ID, and link for each schedule.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.core.listSchedules({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  }[] | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    start?: number | string | null,
+    pageSize?: number | string | null,
+    next?: number | string | null | null,
+    previous?: number | string | null | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSystemViews
+
+`core.listSystemViews`
+
+Get a system view. Returns all system views for an object or a specified system view.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.core.listSystemViews({ name: 'accounts-payable/vendor::systemVendorFW1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number` | Yes | The name of an object or system view. <br /><br />* Use the form `<application-name>/<object name>` to get all views defined for an object, such as `expenses/employee-expense`.<br />* Use the form `<application-name>/<object name>::<view ID>` to get a specific system view, such as `expenses/employee-expense::systemfw1`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    description?: string | number | boolean | null,
+    object?: string | number | boolean | null,
+    query?: {
+      object?: string | number | boolean | null,
+      fields?: (string | number | boolean)[] | null,
+      filters?: (
+        {
+          $eq?: {
+            status?: any | null,
+            billingType?: any | null,
+            startDate?: any | null
+          } | null
+        } | {
+          $ne?: Record<string, string | number | boolean | null | number | string | boolean | string> | null
+        } | {
+          $lt?: Record<string, string | number | boolean | number | string> | null
+        } | {
+          $lte?: Record<string, string | number | boolean | number | string | boolean | string> | null
+        } | {
+          $gt?: Record<string, string | number | boolean | number | string> | null
+        } | {
+          $gte?: Record<string, string | number | boolean | number | string | boolean | string> | null
+        } | {
+          $in?: Record<string, (string | number | boolean | number | string | boolean | string)[]> | null
+        } | {
+          $notIn?: Record<string, (string | number | boolean | number | string | boolean | string)[]> | null
+        } | {
+          $between?: Record<string, (string | number | boolean | number | string)[]> | null
+        } | {
+          $notBetween?: Record<string, (string | number | boolean | number | string)[]> | null
+        } | {
+          $contains?: Record<string, string | number | boolean | number | string> | null
+        } | {
+          $notContains?: Record<string, string | number | boolean | number | string> | null
+        } | {
+          $has?: Record<string, string | number | boolean> | null
+        } | {
+          $startsWith?: Record<string, string | number | boolean | number | string> | null
+        } | {
+          $notStartsWith?: Record<string, string | number | boolean | number | string> | null
+        } | {
+          $endsWith?: Record<string, string | number | boolean | number | string> | null
+        } | {
+          $notEndsWith?: Record<string, string | number | boolean | number | string> | null
+        }
+      )[] | null,
+      filterExpression?: string | number | boolean | null,
+      filterParameters?: {
+        asOfDate?: string | number | boolean | null,
+        includeHierarchyFields?: boolean | string | null,
+        caseSensitiveComparison?: boolean | string | null,
+        includePrivate?: boolean | string | null
+      } | null,
+      orderBy?: {
+        id?: any | null,
+        primaryContact.lastName?: any | null
+      }[] | null,
+      start?: number | string | null,
+      size?: number | string | null
+    } | null,
+    contexts?: (string | number | boolean)[] | null,
+    href?: string | number | boolean | null,
+    ia::operation?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    description?: string | number | boolean | null,
+    object?: string | number | boolean | null,
+    query?: {
+      object?: string | number | boolean | null,
+      fields?: (string | number | boolean)[] | null,
+      filters?: (
+        {
+          $eq?: {
+            status?: any | null,
+            billingType?: any | null,
+            startDate?: any | null
+          } | null
+        } | {
+          $ne?: Record<string, string | number | boolean | null | number | string | boolean | string> | null
+        } | {
+          $lt?: Record<string, string | number | boolean | number | string> | null
+        } | {
+          $lte?: Record<string, string | number | boolean | number | string | boolean | string> | null
+        } | {
+          $gt?: Record<string, string | number | boolean | number | string> | null
+        } | {
+          $gte?: Record<string, string | number | boolean | number | string | boolean | string> | null
+        } | {
+          $in?: Record<string, (string | number | boolean | number | string | boolean | string)[]> | null
+        } | {
+          $notIn?: Record<string, (string | number | boolean | number | string | boolean | string)[]> | null
+        } | {
+          $between?: Record<string, (string | number | boolean | number | string)[]> | null
+        } | {
+          $notBetween?: Record<string, (string | number | boolean | number | string)[]> | null
+        } | {
+          $contains?: Record<string, string | number | boolean | number | string> | null
+        } | {
+          $notContains?: Record<string, string | number | boolean | number | string> | null
+        } | {
+          $has?: Record<string, string | number | boolean> | null
+        } | {
+          $startsWith?: Record<string, string | number | boolean | number | string> | null
+        } | {
+          $notStartsWith?: Record<string, string | number | boolean | number | string> | null
+        } | {
+          $endsWith?: Record<string, string | number | boolean | number | string> | null
+        } | {
+          $notEndsWith?: Record<string, string | number | boolean | number | string> | null
+        }
+      )[] | null,
+      filterExpression?: string | number | boolean | null,
+      filterParameters?: {
+        asOfDate?: string | number | boolean | null,
+        includeHierarchyFields?: boolean | string | null,
+        caseSensitiveComparison?: boolean | string | null,
+        includePrivate?: boolean | string | null
+      } | null,
+      orderBy?: {
+        id?: any | null,
+        primaryContact.lastName?: any | null
+      }[] | null,
+      start?: number | string | null,
+      size?: number | string | null
+    } | null,
+    contexts?: (string | number | boolean)[] | null,
+    href?: string | number | boolean | null,
+    ia::operation?: string | number | boolean | null
+  }[] | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTxnDefinitions
+
+`core.listTxnDefinitions`
+
+List transaction definitions. Returns a collection with a key, ID, and link for each transaction definition. This operation is mostly for use in testing; use the query service to find users that meet certain criteria and specify the properties that are returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.core.listTxnDefinitions({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  }[] | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    start?: number | string | null,
+    pageSize?: number | string | null,
+    next?: number | string | null | null,
+    previous?: number | string | null | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listUserViews
+
+`core.listUserViews`
+
+List user views. Returns a collection with a key, ID, and link for each user view. This operation is mostly for use in testing; use the query service to find user views that meet specific criteria and to specify the properties that you want in the response.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.core.listUserViews({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  }[] | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    start?: number | string | null,
+    pageSize?: number | string | null,
+    next?: number | string | null | null,
+    previous?: number | string | null | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## query
+
+`core.query`
+
+Query an object. Queries an object for filtered data.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.core.query({
+	object: 'accounts-payable/vendor',
+	fields: ['id', 'name', 'status', 'href'],
+	filters: [{
+		$eq: { status: 'active' },
+	}, {
+		$eq: { billingType: 'openItem' },
+	}],
+	filterExpression: '1 and 2',
+	filterParameters: { caseSensitiveComparison: true, includePrivate: true },
+	orderBy: [{ id: 'asc' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| number` | No | Object type to query, in the form `<application-name>/<object name>`. For custom objects use `platform-apps/nsp::<object-name>`. |
+| `fields` | `(string \| number)[]` | No | List of fields to include in the response. Can be any combination of these:<br />* The name of a field in the object that you are querying, such as `id`.<br />* The name of a field in a related object, using the form `relatedObjectName.fieldName`, such as `vendor.id`.<br />* The result of an aggregate function run against the values in the returned objects. Use the form `function:fieldName`, such as `min:startDate` to return the earliest starting date. Valid function names are:<br /><br /><br /><br /><br /><br />    * `count`<br />    * `avg`<br />    * `sum`<br />    * `min`<br />    * `max`<br /><br />* The result of an aggregate function run against the values in related objects, using the form `function:relatedObjectName.fieldName`, such as `max:vendor.creditLimit`. The same functions are supported as for object fields. |
+| `filters` | `object[]` | No | Filter conditions to select the objects to return based on their field values. You use operators and conditions to build your filter, such as `{"$eq":{"status":"active"}}` to select objects in which `status` is equal to "active". |
+| `filterExpression` | `string \| number` | No | Logical operators to apply when there are multiple filter conditions. The conditions in the `filters` array are implicitly numbered starting at 1. Supports `and`, `or`, and grouping with parentheses.<br /><br />Shortcuts:<br />+ `and` by itself means that all conditions must be true.<br />+ `or` by itself means that at least one condition must be true. |
+| `filterParameters` | `object` | No | &lt;a name="filterParameters"&gt;&lt;/a&gt;<br />Pre-defined filter options. |
+| `orderBy` | `object[]` | No | Set the order of the results by specifying field names to sort by and whether they should be in ascending or descending order. |
+| `start` | `number \| string` | No | First record of the result set to include in the response. |
+| `size` | `number \| string` | No | Number of records to include in the result set, 4000 maximum. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+(
+  {
+    $eq?: {
+      status?: any,
+      billingType?: any
+    }
+  } | {
+    $ne?: Record<string, string | number | null | number | string | boolean | true | false>
+  } | {
+    $lt?: Record<string, string | number | number | string>
+  } | {
+    $lte?: Record<string, string | number | number | string | boolean | true | false>
+  } | {
+    $gt?: Record<string, string | number | number | string>
+  } | {
+    $gte?: Record<string, string | number | number | string | boolean | true | false>
+  } | {
+    $in?: Record<string, (string | number | number | string | boolean | true | false)[]>
+  } | {
+    $notIn?: Record<string, (string | number | number | string | boolean | true | false)[]>
+  } | {
+    $between?: Record<string, (string | number | number | string)[]>
+  } | {
+    $notBetween?: Record<string, (string | number | number | string)[]>
+  } | {
+    $contains?: Record<string, string | number | number | string>
+  } | {
+    $notContains?: Record<string, string | number | number | string>
+  } | {
+    $has?: Record<string, string | number>
+  } | {
+    $startsWith?: Record<string, string | number | number | string>
+  } | {
+    $notStartsWith?: Record<string, string | number | number | string>
+  } | {
+    $endsWith?: Record<string, string | number | number | string>
+  } | {
+    $notEndsWith?: Record<string, string | number | number | string>
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="filterParameters full type">
+
+```text
+{
+  asOfDate?: string | number,
+  includeHierarchyFields?: boolean | true | false,
+  caseSensitiveComparison?: boolean | true | false,
+  includePrivate?: boolean | true | false
+}
+```
+</Accordion>
+
+<Accordion title="orderBy full type">
+
+```text
+{
+  id?: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: Record<string, string | number | boolean | null | number | string | Record<string, any> | boolean | string>[] | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    start?: number | string | null,
+    pageSize?: number | string | null,
+    next?: number | string | null | null,
+    previous?: number | string | null | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateOperation
+
+`core.updateOperation`
+
+Update an operation. Updates an existing operation by setting field values.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.core.updateOperation({
+	key: '34',
+	description: 'Monthly inventory check for organic produce',
+	userKey: 23,
+	entity: 'string',
+	action: 'checkInventory',
+	bodyData: 'Check inventory',
+	moduleKey: 'orderEntry',
+	locationKey: 'string',
+	contactEmail: 'admin@company.org',
+	userInfo: 'adminUser',
+	status: 'active',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the operation. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `description` | `string \| number` | No | Description for the action. |
+| `userKey` | `number \| string` | No | System-generated key for the user that created the operation. |
+| `entity` | `string \| number` | No | Entity associated with the operation. |
+| `action` | `string \| number` | No | Action to be performed when the operation is executed. |
+| `bodyData` | `string \| number` | No | Data to be used when the operation is executed. |
+| `moduleKey` | `string \| number` | No | System-generated key for the module associated with the operation. |
+| `locationKey` | `string \| number` | No | System-generated key for the location associated with the operation. |
+| `contactEmail` | `string \| number` | No | Email address to send notifications to when the operation is executed. |
+| `userInfo` | `string \| number` | No | Login ID for the user who created the operation. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateSchedule
+
+`core.updateSchedule`
+
+Update a schedule. Updates an existing schedule by setting field values.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.core.updateSchedule({
+	key: '34',
+	description: 'Monthly installment billing for organic produce',
+	executionType: 'automatic',
+	startDate: '2024-06-01',
+	endDate: '2025-06-01',
+	repeatBy: 'month',
+	repeatDate: 3,
+	repeatInterval: 2,
+	repeatCount: 5,
+	nextExecutionDate: '2025-04-01',
+	lastExecutionDate: '2025-06-01',
+	dueDate: '2025-06-01',
+	executionCount: 12,
+	cronID: '234',
+	startOn: 15,
+	endOn: 7,
+	userinfo: 'Admin',
+	status: 'active',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the schedule. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `description` | `string \| number` | No | Description for the schedule. |
+| `executionType` | `automatic \| manual \| immediate` | No | Indicates whether the scheduled jobs will be executed automatically, manually, or immediately. |
+| `startDate` | `string \| number` | No | The date the schedule begins. |
+| `endDate` | `string \| number` | No | The date the schedule expires. A `repeatCount` can be specified instead of an `endDate`, but not both. |
+| `repeatBy` | `none \| day \| week \| month \| year \| endOfMonth` | No | Specifies the regular interval at which the schedule should repeat. This field works in conjunction with the `repeatInterval` field, where you specify the number of intervals. For example, if you set `repeatBy` to `months` and set the `repeatInterval` to `3`, the schedule will run every 3 months. |
+| `repeatDate` | `number \| string` | No | The day of the week or month on which the schedule runs. This field works in conjunction with the `repeatBy` field. |
+| `repeatInterval` | `number \| string` | No | Specifies the interval at which the schedule repeats. This field works in conjunction with the `repeatBy` field, where you specify the regular interval at which the schedule should repeat. For example, if you set `repeatBy` to `months` and set the `repeatInterval` to `3`, the schedule will run every 3 months. |
+| `repeatCount` | `number \| string` | No | Specifies the number of times the transaction should be executed. Either this field or the `endDate` field must be specified to define the end condition, not both. |
+| `nextExecutionDate` | `string \| number` | No | Next execution date for the schedule. |
+| `lastExecutionDate` | `string \| number` | No | Last execution date for the schedule. |
+| `dueDate` | `string \| number` | No | The due date for the scheduled execution of the transaction. |
+| `executionCount` | `number \| string` | No | The number of attempts to execute the scheduled transaction. |
+| `cronID` | `string \| number` | No | Process ID, if the schedule is for a Cron job. |
+| `startOn` | `number \| string` | No | Used for consolidation. Specify when you want the first consolidation of each month to be performed, by specifying the number of days (between 1 and 31). For example, if you enter 6, consolidation will automatically occur 6 days after the month end. |
+| `endOn` | `number \| string` | No | Used for consolidation. Specify the day of the month to stop running the consolidation. The schedule will start again on the first day of the next month. |
+| `userinfo` | `string \| number` | No | Login ID for the user who created the schedule. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateScheduledOperation
+
+`core.updateScheduledOperation`
+
+Update a scheduled operation. Updates an existing scheduled operation by setting field values.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.core.updateScheduledOperation({
+	key: '54',
+	scheduleKey: 83,
+	operationKey: 234,
+	description: 'string',
+	operation: { key: '234', id: 'Generate monthly invoice' },
+	schedule: { key: '83', id: 'Monthly invoice generation', nextScheduledDate: '2025-07-01' },
+	userinfo: 'admin',
+	status: 'active',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the scheduled operation. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `scheduleKey` | `number \| string` | No | System-assigned key for the associated schedule. |
+| `operationKey` | `number \| string` | No | System-assigned key for the associated operation. |
+| `description` | `string \| number` | No | Description for the scheduled operation. |
+| `operation` | `object` | No | Reference to the operation that will be executed according to the schedule. |
+| `schedule` | `object` | No | Reference to the schedule that defines when the operation will be executed. |
+| `userinfo` | `string \| number` | No | User who created the scheduled operation. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+
+<AccordionGroup>
+<Accordion title="operation full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  nextScheduledDate?: string | number,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateTxnDefinition
+
+`core.updateTxnDefinition`
+
+Update a transaction definition. Updates an existing transaction definition by setting field values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.core.updateTxnDefinition({ key: '154', id: 'true' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the transaction definition. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateUserView
+
+`core.updateUserView`
+
+Update a user view. Updates an existing user view by setting field values. To change one or more `metadata` values and preserve the rest, you must provide the entire `metadata` object, not just the fields you want to change. Any `metadata` fields that you do not include in the request will be reset to their default values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.core.updateUserView({
+	key: '262',
+	query: {
+		object: 'company-config/employee',
+		fields: ['key', 'primaryContact.lastName', 'primaryContact.prefix', 'primaryContact.firstName', 'primaryContact.id', 'startDate'],
+		filters: [{
+			$eq: { status: 'active' },
+		}, {
+			$eq: { startDate: 'currentYear' },
+		}],
+		filterExpression: 'and',
+		orderBy: [{ 'primaryContact.lastName': 'asc' }],
+		filterParameters: { includeHierarchyFields: false },
+	},
+	metadata: {
+		columns: [{ id: 'primaryContact.lastName', textFormat: 'clip' }, { id: 'primaryContact.prefix', textFormat: 'wrap' }, { id: 'primaryContact.firstName', textFormat: 'clip' }, { id: 'primaryContact.id', textFormat: 'wrap' }, { id: 'status', textFormat: 'clip' }],
+		frozenColumnCount: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for a user view. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `string \| number` | No | Unique name for the user view. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `description` | `string \| number` | No | A brief description of the user view. |
+| `object` | `string \| number` | No | Object that is queried to create the user view. Must match the `object` property in the `query` object. |
+| `category` | `string \| number \| null` | No | View category. Can be used to group user view. |
+| `viewVersion` | `string \| number` | No | The API version at which the user view object was created or last updated. The system will try to adjust the output as needed if a view created in an older version of the API is executed in a newer version. |
+| `isPublic` | `boolean \| true \| false` | No | Indicates whether this user view is only usable by the user who created it (`false`) or is usable by others (`true`). |
+| `context` | `string \| number` | No | UI context where the user view is available. A value of `__default` means that the user view is available in all contexts. This field can be used to group views that are stored queries that aren't intended for use in the UI. |
+| `query` | `object` | No | Query parameters that define the object being queried, the filters that select the records to return based on field values, the fields (columns) returned in the view, and the ordering of the returned records. |
+| `metadata` | `object` | No | Settings for displaying the view in the UI. |
+| `owner` | `object` | No | The user who created and owns the user view. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  object?: string | number,
+  fields?: (string | number)[],
+  filters?: (
+    {
+      $eq?: {
+        status?: any,
+        billingType?: any,
+        startDate?: any
+      }
+    } | {
+      $ne?: Record<string, string | number | null | number | string | boolean | true | false>
+    } | {
+      $lt?: Record<string, string | number | number | string>
+    } | {
+      $lte?: Record<string, string | number | number | string | boolean | true | false>
+    } | {
+      $gt?: Record<string, string | number | number | string>
+    } | {
+      $gte?: Record<string, string | number | number | string | boolean | true | false>
+    } | {
+      $in?: Record<string, (string | number | number | string | boolean | true | false)[]>
+    } | {
+      $notIn?: Record<string, (string | number | number | string | boolean | true | false)[]>
+    } | {
+      $between?: Record<string, (string | number | number | string)[]>
+    } | {
+      $notBetween?: Record<string, (string | number | number | string)[]>
+    } | {
+      $contains?: Record<string, string | number | number | string>
+    } | {
+      $notContains?: Record<string, string | number | number | string>
+    } | {
+      $has?: Record<string, string | number>
+    } | {
+      $startsWith?: Record<string, string | number | number | string>
+    } | {
+      $notStartsWith?: Record<string, string | number | number | string>
+    } | {
+      $endsWith?: Record<string, string | number | number | string>
+    } | {
+      $notEndsWith?: Record<string, string | number | number | string>
+    }
+  )[],
+  filterExpression?: string | number,
+  filterParameters?: {
+    asOfDate?: string | number,
+    includeHierarchyFields?: boolean | true | false,
+    caseSensitiveComparison?: boolean | true | false,
+    includePrivate?: boolean | true | false
+  },
+  orderBy?: {
+    id?: any,
+    primaryContact.lastName?: any
+  }[],
+  start?: number | string,
+  size?: number | string
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  frozenColumnCount?: number | string,
+  frozenColumnsCount?: number | string,
+  columns?: {
+    id?: string | number,
+    textFormat?: string | number,
+    format?: string | number
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## view
+
+`core.view`
+
+Execute a view. Requests current data that matches the filter and sort options defined in a system view or user view, modified by any parameters in the request body.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.core.view({
+	key: '540',
+	viewType: 'user',
+	size: 3,
+	start: 7,
+	filterParameters: { asOfDate: '2025-04-01', caseSensitiveComparison: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | Key to identify the view. For system views the key is in the form of `<application-name>/<object name>::<view ID>`, such as `expenses/employee-expense::systemfw1`. For user views the key is numeric, such as `540`. |
+| `viewType` | `user \| system` | Yes | The type of view to execute, either system or user. |
+| `filterParameters` | `object` | No | Any filter parameters supported by the query service to narrow the search |
+| `start` | `number \| string` | No | First record of the result set to include in the response. Use with `size` to paginate the result set. The first record is 1. |
+| `size` | `number \| string` | No | Number of records per page, 4000 maximum. |
+
+<AccordionGroup>
+<Accordion title="filterParameters full type">
+
+```text
+{
+  asOfDate?: string | number,
+  caseSensitiveComparison?: boolean | true | false,
+  includeHierarchyFields?: boolean | true | false,
+  includePrivate?: boolean | true | false
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: Record<string, any>[] | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    start?: number | string | null,
+    pageSize?: number | string | null,
+    next?: number | string | null | null,
+    previous?: number | string | null | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,598 @@
+---
+title: "Voiceflow API: Test Checks"
+sidebarTitle: "Test Checks"
+description: "Voiceflow API reference for Test Checks: 6 `voiceflow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Voiceflow API reference](/plugins/voiceflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`testChecks.create`
+
+Adds a test check to its turn, one assertion about an agent turn, comparing the reply or the behaviour behind it. The response carries the ID that later calls address it by.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.testChecks.create({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	type: 'response',
+	turnID: '6745c1a9e3b0f2a1d4c8e913',
+	payload: { type: 'equal', value: 'gold' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `type` | `response \| routing \| tool` | Yes | Identifies a check that judges the agent's response text against expected criteria. |
+| `turnID` | `string` | Yes | The ID of the turn this check belongs to. |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  type: equal,
+  value: string
+} | {
+  type: llm_eval,
+  prompt: string
+} | {
+  routeTo: {
+    resourceID: string,
+    resourceType: playbook | workflow
+  } | null,
+  shouldRoute: boolean
+} | {
+  tool: {
+    type: native,
+    kind: end | card | button | carousel | skip-turn | web-search | call-forward | knowledge-base
+  } | {
+    type: api-call,
+    toolID: string
+  } | {
+    type: function,
+    toolID: string
+  } | {
+    type: integration,
+    toolID: string
+  } | {
+    type: mcp-integration,
+    toolID: string
+  } | null,
+  shouldCall: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `check` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="check full type">
+
+```text
+{
+  id?: string | null,
+  turnID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  type?: string | null,
+  payload?: {
+    type?: string | null,
+    value?: string | null
+  } | {
+    type?: string | null,
+    prompt?: string | null
+  } | null
+} | {
+  id?: string | null,
+  turnID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  type?: string | null,
+  payload?: {
+    routeTo?: {
+      resourceID?: string | null,
+      resourceType?: string | null
+    } | null | null,
+    shouldRoute?: boolean | null
+  } | null
+} | {
+  id?: string | null,
+  turnID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  type?: string | null,
+  payload?: {
+    tool?: {
+      type?: string | null,
+      kind?: string | null
+    } | {
+      type?: string | null,
+      toolID?: string | null
+    } | {
+      type?: string | null,
+      toolID?: string | null
+    } | {
+      type?: string | null,
+      toolID?: string | null
+    } | {
+      type?: string | null,
+      toolID?: string | null
+    } | null | null,
+    shouldCall?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`testChecks.createMany`
+
+Adds several test checks to its turn in one request, each taking the fields the single-create call takes. The response carries the created test checks in the same shape the list call returns.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.testChecks.createMany({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	turnID: '6745c1a9e3b0f2a1d4c8e913',
+	checks: [{
+		type: 'response',
+		payload: { type: 'equal', value: 'gold' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `turnID` | `string` | Yes | The ID of the turn to attach these checks to. |
+| `checks` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="checks full type">
+
+```text
+(
+  {
+    type: response,
+    payload: {
+      type: equal,
+      value: string
+    } | {
+      type: llm_eval,
+      prompt: string
+    }
+  } | {
+    type: routing,
+    payload: {
+      routeTo: {
+        resourceID: string,
+        resourceType: playbook | workflow
+      } | null,
+      shouldRoute: boolean
+    }
+  } | {
+    type: tool,
+    payload: {
+      tool: {
+        type: native,
+        kind: end | card | button | carousel | skip-turn | web-search | call-forward | knowledge-base
+      } | {
+        type: api-call,
+        toolID: string
+      } | {
+        type: function,
+        toolID: string
+      } | {
+        type: integration,
+        toolID: string
+      } | {
+        type: mcp-integration,
+        toolID: string
+      } | null,
+      shouldCall: boolean
+    }
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="checks full type">
+
+```text
+(
+  {
+    id?: string | null,
+    turnID?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    type?: string | null,
+    payload?: {
+      type?: string | null,
+      value?: string | null
+    } | {
+      type?: string | null,
+      prompt?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    turnID?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    type?: string | null,
+    payload?: {
+      routeTo?: {
+        resourceID?: string | null,
+        resourceType?: string | null
+      } | null | null,
+      shouldRoute?: boolean | null
+    } | null
+  } | {
+    id?: string | null,
+    turnID?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    type?: string | null,
+    payload?: {
+      tool?: {
+        type?: string | null,
+        kind?: string | null
+      } | {
+        type?: string | null,
+        toolID?: string | null
+      } | {
+        type?: string | null,
+        toolID?: string | null
+      } | {
+        type?: string | null,
+        toolID?: string | null
+      } | {
+        type?: string | null,
+        toolID?: string | null
+      } | null | null,
+      shouldCall?: boolean | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`testChecks.delete`
+
+Deletes a single test check by ID. A test check is one assertion about an agent turn, comparing the reply or the behaviour behind it. The response carries only a confirmation message, so refetch the test checks to see what is left.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.testChecks.delete({ checkID: '6745c1a9e3b0f2a1d4c8e914', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkID` | `string` | Yes | The ID of the test check to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the deletion. |
+
+
+
+---
+
+## get
+
+`testChecks.get`
+
+Returns a single test check by ID, with the fields that define it. A test check is one assertion about an agent turn, comparing the reply or the behaviour behind it.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.testChecks.get({ checkID: '6745c1a9e3b0f2a1d4c8e914', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkID` | `string` | Yes | The ID of the test check to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `check` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="check full type">
+
+```text
+{
+  id?: string | null,
+  turnID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  type?: string | null,
+  payload?: {
+    type?: string | null,
+    value?: string | null
+  } | {
+    type?: string | null,
+    prompt?: string | null
+  } | null
+} | {
+  id?: string | null,
+  turnID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  type?: string | null,
+  payload?: {
+    routeTo?: {
+      resourceID?: string | null,
+      resourceType?: string | null
+    } | null | null,
+    shouldRoute?: boolean | null
+  } | null
+} | {
+  id?: string | null,
+  turnID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  type?: string | null,
+  payload?: {
+    tool?: {
+      type?: string | null,
+      kind?: string | null
+    } | {
+      type?: string | null,
+      toolID?: string | null
+    } | {
+      type?: string | null,
+      toolID?: string | null
+    } | {
+      type?: string | null,
+      toolID?: string | null
+    } | {
+      type?: string | null,
+      toolID?: string | null
+    } | null | null,
+    shouldCall?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`testChecks.list`
+
+Returns every test check in its turn. A test check is one assertion about an agent turn, comparing the reply or the behaviour behind it. The call takes no paging parameters, so one request yields the whole set.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.testChecks.list({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main', turnID: '6745c1a9e3b0f2a1d4c8e913' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `turnID` | `string` | Yes | The ID of the turn whose checks to list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="checks full type">
+
+```text
+(
+  {
+    id?: string | null,
+    turnID?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    type?: string | null,
+    payload?: {
+      type?: string | null,
+      value?: string | null
+    } | {
+      type?: string | null,
+      prompt?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    turnID?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    type?: string | null,
+    payload?: {
+      routeTo?: {
+        resourceID?: string | null,
+        resourceType?: string | null
+      } | null | null,
+      shouldRoute?: boolean | null
+    } | null
+  } | {
+    id?: string | null,
+    turnID?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    type?: string | null,
+    payload?: {
+      tool?: {
+        type?: string | null,
+        kind?: string | null
+      } | {
+        type?: string | null,
+        toolID?: string | null
+      } | {
+        type?: string | null,
+        toolID?: string | null
+      } | {
+        type?: string | null,
+        toolID?: string | null
+      } | {
+        type?: string | null,
+        toolID?: string | null
+      } | null | null,
+      shouldCall?: boolean | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`testChecks.update`
+
+Changes an existing test check in place. The response carries only a confirmation message, so refetch the test check to read its new values.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.testChecks.update({
+	checkID: '6745c1a9e3b0f2a1d4c8e914',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	type: 'response',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkID` | `string` | Yes | The ID of the test check to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `type` | `response \| routing \| tool` | Yes | Identifies a check that judges the agent's response text against expected criteria. |
+| `payload` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  type: equal,
+  value: string
+} | {
+  type: llm_eval,
+  prompt: string
+} | {
+  routeTo: {
+    resourceID: string,
+    resourceType: playbook | workflow
+  } | null,
+  shouldRoute: boolean
+} | {
+  tool: {
+    type: native,
+    kind: end | card | button | carousel | skip-turn | web-search | call-forward | knowledge-base
+  } | {
+    type: api-call,
+    toolID: string
+  } | {
+    type: function,
+    toolID: string
+  } | {
+    type: integration,
+    toolID: string
+  } | {
+    type: mcp-integration,
+    toolID: string
+  } | null,
+  shouldCall: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the update. |
+
+
+
+---
+

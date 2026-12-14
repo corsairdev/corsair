@@ -1,0 +1,582 @@
+---
+title: "Inkbox API: Domains"
+sidebarTitle: "Domains"
+description: "Inkbox API reference for Domains: 11 `inkbox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Inkbox API reference](/plugins/inkbox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`domains.create`
+
+Registers a custom email sending domain (`domain`) and returns the DNS records to publish. An apex with existing MX records needs `apex_mx_acknowledged` to displace that mail provider.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.domains.create({ domain: 'mail.example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `apex_mx_acknowledged` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `object \| null` | No | — |
+| `dns_records` | `object[] \| null` | No | — |
+| `apex_mx_warning` | `object \| null` | No | — |
+| `spf_lookup_report` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="domain full type">
+
+```text
+{
+  id?: string | null,
+  organization_id?: string | null,
+  domain?: string | null,
+  mail_from_subdomain?: string | null,
+  is_default?: boolean | null,
+  status?: string | null,
+  failure_reason?: string | null | null,
+  verified_at?: string | null | null,
+  last_checked_at?: string | null | null,
+  dkim_selector?: string | null,
+  ownership_token?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dns_records full type">
+
+```text
+{
+  type?: string | null,
+  host?: string | null,
+  value?: string | null,
+  ttl?: number | null,
+  purpose?: string | null,
+  status?: string | null,
+  is_required?: boolean | null,
+  is_inkbox_branded?: boolean | null,
+  observed_values?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="apex_mx_warning full type">
+
+```text
+{
+  current_mx_targets?: string[] | null,
+  acknowledged?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="spf_lookup_report full type">
+
+```text
+{
+  current?: number | null,
+  limit?: number | null,
+  mechanisms?: string[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`domains.delete`
+
+Deletes a custom sending domain: sending and receiving stop at once, and it can be restored for 24 hours before deletion is permanent. Fails while mailboxes still use it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inkbox.api.domains.delete({ domain_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Inkbox accepted the call; it answers with no body. |
+
+
+
+---
+
+## forceDelete
+
+`domains.forceDelete`
+
+Deletes a custom sending domain (`domain_id`) by force, bypassing the normal delete flow and its restore window; treat it as permanent.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.domains.forceDelete({ domain_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Inkbox accepted the call; it answers with no body. |
+
+
+
+---
+
+## get
+
+`domains.get`
+
+Returns one custom sending domain with its status and required DNS records.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.domains.get({ domain_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `object \| null` | No | — |
+| `dns_records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="domain full type">
+
+```text
+{
+  id?: string | null,
+  organization_id?: string | null,
+  domain?: string | null,
+  mail_from_subdomain?: string | null,
+  is_default?: boolean | null,
+  status?: string | null,
+  failure_reason?: string | null | null,
+  verified_at?: string | null | null,
+  last_checked_at?: string | null | null,
+  dkim_selector?: string | null,
+  ownership_token?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dns_records full type">
+
+```text
+{
+  type?: string | null,
+  host?: string | null,
+  value?: string | null,
+  ttl?: number | null,
+  purpose?: string | null,
+  status?: string | null,
+  is_required?: boolean | null,
+  is_inkbox_branded?: boolean | null,
+  observed_values?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDnsRecords
+
+`domains.getDnsRecords`
+
+Returns the DNS records (ownership TXT, mail routing, DKIM and others) to publish at the registrar for a custom sending domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.domains.getDnsRecords({ domain_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dns_records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dns_records full type">
+
+```text
+{
+  type?: string | null,
+  host?: string | null,
+  value?: string | null,
+  ttl?: number | null,
+  purpose?: string | null,
+  status?: string | null,
+  is_required?: boolean | null,
+  is_inkbox_branded?: boolean | null,
+  observed_values?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHealth
+
+`domains.getHealth`
+
+Returns a custom sending domain's health: its status and the current check result for each required DNS record.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.domains.getHealth({ domain_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `object \| null` | No | — |
+| `dns_records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="domain full type">
+
+```text
+{
+  id?: string | null,
+  domain?: string | null,
+  mail_from_subdomain?: string | null,
+  is_default?: boolean | null,
+  status?: string | null,
+  ownership_validated?: boolean | null,
+  verified_at?: string | null | null,
+  last_checked_at?: string | null | null,
+  degraded_since?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dns_records full type">
+
+```text
+{
+  type?: string | null,
+  host?: string | null,
+  purpose?: string | null,
+  status?: string | null,
+  required?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`domains.list`
+
+Lists the organization's custom email sending domains, optionally filtered by lifecycle `status`.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.domains.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `not_started \| awaiting_ownership \| pending \| dns_invalid \| verifying \| verified \| failed \| pending_dkim_rotation \| degraded \| pending_deletion \| null` | No | Filter to rows in this lifecycle status. Omit to return every row in the org regardless of state. The mailbox-create dropdown reads from `?status=verified`. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  organization_id?: string | null,
+  domain?: string | null,
+  mail_from_subdomain?: string | null,
+  is_default?: boolean | null,
+  status?: string | null,
+  failure_reason?: string | null | null,
+  verified_at?: string | null | null,
+  last_checked_at?: string | null | null,
+  dkim_selector?: string | null,
+  ownership_token?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## restore
+
+`domains.restore`
+
+Restores a custom sending domain that is still in its 24-hour deletion grace period.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.domains.restore({ domain_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `organization_id` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | — |
+| `mail_from_subdomain` | `string \| null` | No | — |
+| `is_default` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `failure_reason` | `string \| null \| null` | No | — |
+| `verified_at` | `string \| null \| null` | No | — |
+| `last_checked_at` | `string \| null \| null` | No | — |
+| `dkim_selector` | `string \| null` | No | — |
+| `ownership_token` | `string \| null` | No | — |
+
+
+
+---
+
+## rotateDkim
+
+`domains.rotateDkim`
+
+Starts a DKIM key rotation for a custom sending domain and returns the new selector and TXT value to publish; the old key stays active until the new one verifies.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inkbox.api.domains.rotateDkim({ domain_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `object \| null` | No | — |
+| `new_selector` | `string \| null` | No | — |
+| `new_dkim_txt_value` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="domain full type">
+
+```text
+{
+  id?: string | null,
+  organization_id?: string | null,
+  domain?: string | null,
+  mail_from_subdomain?: string | null,
+  is_default?: boolean | null,
+  status?: string | null,
+  failure_reason?: string | null | null,
+  verified_at?: string | null | null,
+  last_checked_at?: string | null | null,
+  dkim_selector?: string | null,
+  ownership_token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setDefault
+
+`domains.setDefault`
+
+Makes a verified custom domain (`domain_name`) the organization's default for new mailboxes; pass `inkboxmail.com` to revert. Requires an admin API key.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.domains.setDefault({ domain_name: 'mail.example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `default_domain` | `string \| null \| null` | No | Bare domain name now serving as the org's default for new mailbox creations. ``None`` means no custom default is set and mailboxes fall back to the platform domain. |
+
+
+
+---
+
+## verify
+
+`domains.verify`
+
+Re-checks a custom sending domain's DNS records now and returns its updated status.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.domains.verify({ domain_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `object \| null` | No | — |
+| `dns_records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="domain full type">
+
+```text
+{
+  id?: string | null,
+  organization_id?: string | null,
+  domain?: string | null,
+  mail_from_subdomain?: string | null,
+  is_default?: boolean | null,
+  status?: string | null,
+  failure_reason?: string | null | null,
+  verified_at?: string | null | null,
+  last_checked_at?: string | null | null,
+  dkim_selector?: string | null,
+  ownership_token?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dns_records full type">
+
+```text
+{
+  type?: string | null,
+  host?: string | null,
+  value?: string | null,
+  ttl?: number | null,
+  purpose?: string | null,
+  status?: string | null,
+  is_required?: boolean | null,
+  is_inkbox_branded?: boolean | null,
+  observed_values?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

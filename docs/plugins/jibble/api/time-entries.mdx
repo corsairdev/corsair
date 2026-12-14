@@ -1,0 +1,306 @@
+---
+title: "Jibble API: Time Entries"
+sidebarTitle: "Time Entries"
+description: "Jibble API reference for Time Entries: 6 `jibble.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Jibble API reference](/plugins/jibble/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`timeEntries.archive`
+
+Delete Time Entry.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jibble.api.timeEntries.archive({ status: 'Archived', timeEntryId: '4055ee3d-b2a1-45b2-add4-0363a71edee6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timeEntryId` | `string` | Yes | — |
+| `status` | `Archived` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## clockIn
+
+`timeEntries.clockIn`
+
+Clock In.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jibble.api.timeEntries.clockIn({
+	id: 'ee26200c-dea1-4000-97ff-437a0f656653',
+	personId: '4055ee3d-b2a1-45b2-add4-0363a71edee6',
+	activityId: '4055ee3d-b2a1-45b2-add4-0363a71edee6',
+	projectId: '4055ee3d-b2a1-45b2-add4-0363a71edee6',
+	clientType: 'Web',
+	platform: {
+		clientVersion: 'web 3.0',
+		os: 'Windows 10',
+		deviceModel: 'MacbookPro',
+		deviceName: 'TestLaptop',
+	},
+	coordinates: { latitude: 42, longitude: -13.5 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `personId` | `string` | Yes | — |
+| `activityId` | `string` | No | — |
+| `projectId` | `string` | No | — |
+| `clientType` | `string` | Yes | — |
+| `platform` | `object` | No | — |
+| `coordinates` | `object` | No | — |
+| `locationId` | `string` | No | — |
+| `autoClockOutTime` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="platform full type">
+
+```text
+{
+  clientVersion?: string,
+  os?: string,
+  deviceModel?: string,
+  deviceName?: string
+}
+```
+</Accordion>
+
+<Accordion title="coordinates full type">
+
+```text
+{
+  latitude?: number,
+  longitude?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## clockOut
+
+`timeEntries.clockOut`
+
+Clock Out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jibble.api.timeEntries.clockOut({
+	id: '06593c97-9091-40d0-91ed-c5a3c6dfadc6',
+	personId: '4055ee3d-b2a1-45b2-add4-0363a71edee6',
+	clientType: 'Web',
+	platform: {
+		clientVersion: 'web 3.0',
+		os: 'Windows 10',
+		deviceModel: 'MacbookPro',
+		deviceName: 'TestLaptop',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `personId` | `string` | Yes | — |
+| `clientType` | `string` | Yes | — |
+| `platform` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="platform full type">
+
+```text
+{
+  clientVersion?: string,
+  os?: string,
+  deviceModel?: string,
+  deviceName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## getLatest
+
+`timeEntries.getLatest`
+
+Get the Latest Time Entry.
+
+**Risk:** `read`
+
+```ts
+await corsair.jibble.api.timeEntries.getLatest({ personId: '4055ee3d-b2a1-45b2-add4-0363a71edee6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  value?: {
+  }[] | null,
+  @odata.count?: number | null,
+  @odata.nextLink?: string | null,
+  @odata.context?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`timeEntries.list`
+
+&lt;p&gt;List of time entries. Please see the docs of how &lt;code&gt;$filter&lt;/code&gt; works, to be able to get data you need in one request rather than perform several:&lt;/p&gt; &lt;p&gt;&lt;a href="https://learn.microsoft.com/en-us/odata/concepts/queryoptions-overview"&gt;OData Query Options&lt;/a&gt;&lt;/p&gt; &lt;p&gt;Examples:&lt;/p&gt; &lt;ul&gt; &lt;li&gt;&lt;p&gt;&lt;code&gt;$filter=(belongsToDate ge 2024-06-10 and belongsToDate lt 2024-06-13)&lt;/code&gt; will return all Time Entries between 10th of June to 12th of June (because operator &lt;code&gt;lt&lt;/code&gt; stands for &lt;code&gt;less than&lt;/code&gt;).&lt;/p&gt; &lt;/li&gt; &lt;li&gt;&lt;p&gt;&lt;code&gt;$filter=(belongsToDate eq 2024-06-13 and personId eq 5d3b37e7-64a8-411a-9a1e-056c149a13fc)&lt;/code&gt; will return Time Entries for Person with Id &lt;code&gt;5d3b37e7-64a8-411a-9a1e-056c149a13fc&lt;/code&gt; for 13th of June.&lt;/p&gt; &lt;/li&gt; &lt;/ul&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.jibble.api.timeEntries.list({ count: true, top: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `select` | `string` | No | — |
+| `expand` | `string` | No | — |
+| `filter` | `string` | No | — |
+| `count` | `boolean` | No | — |
+| `skip` | `number` | No | — |
+| `top` | `number` | No | — |
+| `orderby` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  value?: {
+  }[] | null,
+  @odata.count?: number | null,
+  @odata.nextLink?: string | null,
+  @odata.context?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`timeEntries.update`
+
+Update Time Entry.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jibble.api.timeEntries.update({ activityId: '4055ee3d-b2a1-45b2-add4-0363a71edee6', note: 'Time entry updated note', timeEntryId: '4055ee3d-b2a1-45b2-add4-0363a71edee6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timeEntryId` | `string` | Yes | — |
+| `activityId` | `string` | No | — |
+| `note` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---

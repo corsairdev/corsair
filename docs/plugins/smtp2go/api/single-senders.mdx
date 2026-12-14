@@ -1,0 +1,121 @@
+---
+title: "SMTP2GO API: Single Senders"
+sidebarTitle: "Single Senders"
+description: "SMTP2GO API reference for Single Senders: 3 `smtp2go.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SMTP2GO API reference](/plugins/smtp2go/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`singleSenders.add`
+
+Add a single sender email: use the API to add a single sender email address to your account, to use from which to send mail. If the email address has previously been added and not yet verified,… (emails a verification link to the address)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smtp2go.api.singleSenders.add({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_address` | `string` | Yes | The email address that you wish to send emails from |
+| `message` | `string` | No | (Optional) If provided, will add a text only message to the email. |
+| `subaccount_id` | `string` | No | If you wish to make this API call on behalf of a subaccount then include its unique ID here |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | — |
+| `data` | `any \| null` | No | — |
+
+
+
+---
+
+## list
+
+`singleSenders.list`
+
+View single sender emails: returns a list of single sender email addresses on your account, along with their verification status. If you include a email_address, the response will only include…
+
+**Risk:** `read`
+
+```ts
+await corsair.smtp2go.api.singleSenders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_address` | `string` | No | (Optional) If provided, only return email addresses that match value |
+| `subaccount_id` | `string` | No | If you wish to make this API call on behalf of a subaccount then include its unique ID here |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  request_id?: string | null,
+  senders?: {
+    email_address?: string | null,
+    verified?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`singleSenders.remove`
+
+Remove a single sender email: remove a single sender email address from your account. Include the address to remove as the email_address parameter. (the address must be verified again)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smtp2go.api.singleSenders.remove({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_address` | `string` | Yes | The email address to remove from your Single Sender Emails |
+| `subaccount_id` | `string` | No | If you wish to make this API call on behalf of a subaccount then include its unique ID here |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | — |
+| `data` | `string \| null` | No | — |
+
+
+
+---
+

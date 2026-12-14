@@ -1,0 +1,61 @@
+---
+title: "QuickNode API: Sql"
+sidebarTitle: "Sql"
+description: "QuickNode API reference for Sql: 2 `quicknode.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [QuickNode API reference](/plugins/quicknode/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getSchema
+
+`sql.getSchema`
+
+Returns the tables of a SQL Explorer dataset (clusterId) with their columns, types and sort keys, to write sql.query queries against.
+
+**Risk:** `read`
+
+```ts
+await corsair.quicknode.api.sql.getSchema({ clusterId: 'hyperliquid-core-mainnet' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clusterId` | `string` | Yes | The dataset cluster identifier, e.g. "hyperliquid-core-mainnet" or "evm-mainnet". |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## query
+
+`sql.query`
+
+Runs a SQL query (ClickHouse SQL) on an indexed blockchain dataset (clusterId, such as hyperliquid-core-mainnet) and returns the rows with column types and stats, at most 1,000 rows per request: page with LIMIT and OFFSET. Needs a paid plan (the free trial answers 403).
+
+**Risk:** `read`
+
+```ts
+await corsair.quicknode.api.sql.query({ query: 'SELECT number, hash, block_datetime FROM evm_blocks WHERE network = \'ethereum-mainnet\' ORDER BY number DESC LIMIT 10', clusterId: 'evm-mainnet' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The SQL query to execute. |
+| `clusterId` | `string` | Yes | The dataset cluster identifier, e.g. "hyperliquid-core-mainnet" or "evm-mainnet". |
+
+
+
+**Output:** _empty object_
+
+
+---
+

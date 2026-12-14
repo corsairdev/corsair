@@ -1,0 +1,101 @@
+---
+title: "Greenhouse API: Tracking Links"
+sidebarTitle: "Tracking Links"
+description: "Greenhouse API reference for Tracking Links: 1 `greenhouse.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`trackingLinks.list`
+
+Lists tracking links, each with its `token` and the source, referrer, job, job board and job post it ties to. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:tracking_links:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.trackingLinks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `job_ids` | `number[]` | No | Return only tracking links attached to these job (hiring plan) ids. A tracking link points at the careers page or a specific job post for these jobs. |
+| `source_ids` | `number[]` | No | Comma separated list |
+| `referrer_ids` | `number[]` | No | Return only tracking links attributed to these referrer ids. A referrer is the Greenhouse `Referrer` record (see `GET /v3/referrers`) — not a user id. Look up the referrer id for a user via that endpoint first. |
+| `job_board_ids` | `number[]` | No | Comma separated list |
+| `job_post_ids` | `number[]` | No | Comma separated list |
+| `related_post_ids` | `number[]` | No | Return only tracking links generated for these `related_post` ids — the external post the link was distributed on (e.g. a tweet, LinkedIn post, or `ProgrammaticSourcing::AppcastJobAd`). Pair with `related_post_type` to disambiguate, since `related_post` is polymorphic. |
+| `fields` | `(created_at \| id \| job_board_id \| job_id \| job_post_id \| referrer_id \| related_post_id \| related_post_type \| source_id \| token \| updated_at)[]` | No | Comma separated list of fields to return |
+| `token` | `string` | No | Return the tracking link with this exact short-URL token (the `gh_src` value). Useful for resolving an incoming application's `gh_src` back to the link that generated it. |
+| `related_post_type` | `string` | No | Filter by the polymorphic `related_post` class name (e.g. `Application`, `ProgrammaticSourcing::AppcastJobAd`). Combine with `related_post_ids` to narrow to a specific record of that type. |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  job_id?: number | null | null,
+  token?: string | null,
+  source_id?: number | null | null,
+  related_post_id?: number | null | null,
+  related_post_type?: string | null | null,
+  referrer_id?: number | null | null,
+  job_board_id?: number | null | null,
+  job_post_id?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

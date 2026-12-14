@@ -1,0 +1,100 @@
+---
+title: "Teamleader Focus API: Tax Rates"
+sidebarTitle: "Tax Rates"
+description: "Teamleader Focus API reference for Tax Rates: 1 `teamleader.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Teamleader Focus API reference](/plugins/teamleader/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`taxRates.list`
+
+Get a list of available tax rates. Takes `filter`, `page`, `sort`, `includes`. Filters: `department_id`. Paged with `page.size` (20 by default) and `page.number`. Sorts with `sort: [{ field, order }]`, field one of `department_id`, `rate`, `description`, order `asc` or `desc`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.taxRates.list({
+	filter: { department_id: '080aac72-ff1a-4627-bfe3-146b6eee979c' },
+	page: { size: 20, number: 1 },
+	sort: [{ field: 'department_id', order: 'asc' }],
+	includes: 'pagination',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | — |
+| `page` | `object` | No | — |
+| `sort` | `object[]` | No | — |
+| `includes` | `string` | No | Comma-separated list of optional includes |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  department_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  size?: number,
+  number?: number
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  field: string & (department_id | rate | description),
+  order?: (asc | desc)& (asc | desc)
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    description?: string | null,
+    rate?: number | null,
+    department?: {
+      id?: string | null,
+      type?: string | null
+    } | null
+  }[] | null,
+  meta?: {
+    page?: {
+      size?: number | null,
+      number?: number | null
+    } | null,
+    matches?: number | null
+  }& any | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

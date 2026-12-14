@@ -1,0 +1,808 @@
+---
+title: "Guru API: Card Comments"
+sidebarTitle: "Card Comments"
+description: "Guru API reference for Card Comments: 8 `guru.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Guru API reference](/plugins/guru/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`cardComments.create`
+
+Comment content is required.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guru.api.cardComments.create({ cardId: '64753163-9817-4500-9651-96177c32e3d1', content: 'Please link the updated onboarding checklist.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string` | Yes | The ID of the card |
+| `id` | `string` | No | ID of the comment |
+| `status` | `OPEN \| RESOLVED` | No | Status of the comment |
+| `totalReplies` | `number` | No | Number of total replies on the comment |
+| `replies` | `object[]` | No | The most recent replies to the comment. If the totalReplies property is greater than the number of replies in this list, additional replies can be found through the Get Replies endpoint. |
+| `extraDetailsModel` | `object` | No | — |
+| `content` | `string` | Yes | Comment content (max length: 2500 characters) |
+| `owner` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="replies full type">
+
+```text
+{
+  id?: string,
+  content: string,
+  owner?: {
+    id?: string,
+    firstName: string,
+    lastName: string,
+    status?: ACTIVE | PENDING,
+    email: string,
+    userProfile?: {
+      roleLevel?: string,
+      useCaseList?: any[],
+      role?: string
+    },
+    profilePicUrl?: string,
+    joinedDate?: string,
+    extendedInfo?: any,
+    userType?: USER | KNOWLEDGE_AGENT
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="extraDetailsModel full type">
+
+```text
+{
+  type: announcement & announcement,
+  announcementId?: string
+}
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string,
+  firstName: string,
+  lastName: string,
+  status?: ACTIVE | PENDING,
+  email: string,
+  userProfile?: {
+    roleLevel?: string,
+    useCaseList?: {
+      description?: string
+    }[],
+    role?: string
+  },
+  profilePicUrl?: string,
+  joinedDate?: string,
+  extendedInfo?: {
+    type: knowledge-agent & knowledge-agent,
+    agent?: any
+  },
+  userType?: USER | KNOWLEDGE_AGENT
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the comment |
+| `status` | `string \| null` | No | Status of the comment |
+| `totalReplies` | `number \| null` | No | Number of total replies on the comment |
+| `replies` | `object[] \| null` | No | The most recent replies to the comment. If the totalReplies property is greater than the number of replies in this list, additional replies can be found through the Get Replies endpoint. |
+| `extraDetailsModel` | `object \| null` | No | — |
+| `content` | `string \| null` | No | Comment content (max length: 2500 characters) |
+| `owner` | `object \| null` | No | — |
+| `lastModified` | `string \| null` | No | Date the comment was last modified. Dates are in ISO-8601 format. Example date (January 2nd 2014 12pm UTC): 2014-01-02T12:00:00.000+0000 |
+| `deleted` | `boolean \| null` | No | Indicates if the comment has been deleted |
+| `dateCreated` | `string \| null` | No | Date the comment was created. Dates are in ISO-8601 format. Example date (January 2nd 2014 12pm UTC): 2014-01-02T12:00:00.000+0000 |
+| `reactions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="replies full type">
+
+```text
+{
+  id?: string | null,
+  content?: string | null,
+  owner?: {
+    id?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    status?: string | null,
+    email?: string | null,
+    userProfile?: any | null,
+    profilePicUrl?: string | null,
+    joinedDate?: string | null,
+    extendedInfo?: any | null,
+    userType?: string | null
+  } | null,
+  lastModified?: string | null,
+  deleted?: boolean | null,
+  dateCreated?: string | null,
+  reactions?: {
+    count?: number | null,
+    shortcode?: string | null,
+    firstReactionAt?: string | null,
+    currentUserReactionId?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="extraDetailsModel full type">
+
+```text
+{
+  type?: string & string | null,
+  announcementId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  status?: string | null,
+  email?: string | null,
+  userProfile?: {
+    roleLevel?: string | null,
+    useCaseList?: any[] | null,
+    role?: string | null
+  } | null,
+  profilePicUrl?: string | null,
+  joinedDate?: string | null,
+  extendedInfo?: any | null,
+  userType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reactions full type">
+
+```text
+{
+  count?: number | null,
+  shortcode?: string | null,
+  firstReactionAt?: string | null,
+  currentUserReactionId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`cardComments.delete`
+
+Delete a card comment in the authenticated Guru workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guru.api.cardComments.delete({ cardId: '64753163-9817-4500-9651-96177c32e3d1', commentId: '64753163-9817-4500-9651-96177c32e3d1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string` | Yes | The ID of the card |
+| `commentId` | `string` | Yes | The ID of the comment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Guru accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`cardComments.get`
+
+Find a card comment by ID in the authenticated Guru workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.guru.api.cardComments.get({ cardId: '64753163-9817-4500-9651-96177c32e3d1', commentId: '64753163-9817-4500-9651-96177c32e3d1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string` | Yes | The ID of the card |
+| `commentId` | `string` | Yes | The ID of the comment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the comment |
+| `status` | `string \| null` | No | Status of the comment |
+| `totalReplies` | `number \| null` | No | Number of total replies on the comment |
+| `replies` | `object[] \| null` | No | The most recent replies to the comment. If the totalReplies property is greater than the number of replies in this list, additional replies can be found through the Get Replies endpoint. |
+| `extraDetailsModel` | `object \| null` | No | — |
+| `content` | `string \| null` | No | Comment content (max length: 2500 characters) |
+| `owner` | `object \| null` | No | — |
+| `lastModified` | `string \| null` | No | Date the comment was last modified. Dates are in ISO-8601 format. Example date (January 2nd 2014 12pm UTC): 2014-01-02T12:00:00.000+0000 |
+| `deleted` | `boolean \| null` | No | Indicates if the comment has been deleted |
+| `dateCreated` | `string \| null` | No | Date the comment was created. Dates are in ISO-8601 format. Example date (January 2nd 2014 12pm UTC): 2014-01-02T12:00:00.000+0000 |
+| `reactions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="replies full type">
+
+```text
+{
+  id?: string | null,
+  content?: string | null,
+  owner?: {
+    id?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    status?: string | null,
+    email?: string | null,
+    userProfile?: any | null,
+    profilePicUrl?: string | null,
+    joinedDate?: string | null,
+    extendedInfo?: any | null,
+    userType?: string | null
+  } | null,
+  lastModified?: string | null,
+  deleted?: boolean | null,
+  dateCreated?: string | null,
+  reactions?: {
+    count?: number | null,
+    shortcode?: string | null,
+    firstReactionAt?: string | null,
+    currentUserReactionId?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="extraDetailsModel full type">
+
+```text
+{
+  type?: string & string | null,
+  announcementId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  status?: string | null,
+  email?: string | null,
+  userProfile?: {
+    roleLevel?: string | null,
+    useCaseList?: any[] | null,
+    role?: string | null
+  } | null,
+  profilePicUrl?: string | null,
+  joinedDate?: string | null,
+  extendedInfo?: any | null,
+  userType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reactions full type">
+
+```text
+{
+  count?: number | null,
+  shortcode?: string | null,
+  firstReactionAt?: string | null,
+  currentUserReactionId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`cardComments.list`
+
+Returns all undeleted card comments accessible to the authenticated user. A maximum of 25 card comments will be returned. If more than 25 card comments exist, a link to the next page of results will be included in the Link header Pass nextPageToken as token to continue listing.
+
+**Risk:** `read`
+
+```ts
+await corsair.guru.api.cardComments.list({ cardId: '64753163-9817-4500-9651-96177c32e3d1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string` | Yes | The ID of the card |
+| `token` | `string` | No | Continuation token from the previous response. |
+| `status` | `OPEN \| RESOLVED` | No | status |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `nextPageToken` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  totalReplies?: number | null,
+  replies?: {
+    id?: string | null,
+    content?: string | null,
+    owner?: {
+      id?: string | null,
+      firstName?: string | null,
+      lastName?: string | null,
+      status?: string | null,
+      email?: string | null,
+      userProfile?: any | null,
+      profilePicUrl?: string | null,
+      joinedDate?: string | null,
+      extendedInfo?: any | null,
+      userType?: string | null
+    } | null,
+    lastModified?: string | null,
+    deleted?: boolean | null,
+    dateCreated?: string | null,
+    reactions?: {
+      count?: number | null,
+      shortcode?: string | null,
+      firstReactionAt?: string | null,
+      currentUserReactionId?: string | null
+    }[] | null
+  }[] | null,
+  extraDetailsModel?: {
+    type?: string & string | null,
+    announcementId?: string | null
+  } | null,
+  content?: string | null,
+  owner?: {
+    id?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    status?: string | null,
+    email?: string | null,
+    userProfile?: {
+      roleLevel?: string | null,
+      useCaseList?: any[] | null,
+      role?: string | null
+    } | null,
+    profilePicUrl?: string | null,
+    joinedDate?: string | null,
+    extendedInfo?: any | null,
+    userType?: string | null
+  } | null,
+  lastModified?: string | null,
+  deleted?: boolean | null,
+  dateCreated?: string | null,
+  reactions?: {
+    count?: number | null,
+    shortcode?: string | null,
+    firstReactionAt?: string | null,
+    currentUserReactionId?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAll
+
+`cardComments.listAll`
+
+Get comments across all cards visible to the current user in the authenticated Guru workspace. Pass nextPageToken as token to continue listing.
+
+**Risk:** `read`
+
+```ts
+await corsair.guru.api.cardComments.listAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | No | Filter by comment status (OPEN or RESOLVED) |
+| `createdAfter` | `string` | No | Filter comments created on or after this ISO-8601 date |
+| `createdBefore` | `string` | No | Filter comments created on or before this ISO-8601 date |
+| `token` | `string` | No | Continuation token from the previous response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `nextPageToken` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  card?: {
+    id?: string | null,
+    preferredPhrase?: string | null,
+    slug?: string | null
+  } | null,
+  id?: string | null,
+  status?: string | null,
+  totalReplies?: number | null,
+  replies?: {
+    id?: string | null,
+    content?: string | null,
+    owner?: {
+      id?: string | null,
+      firstName?: string | null,
+      lastName?: string | null,
+      status?: string | null,
+      email?: string | null,
+      userProfile?: any | null,
+      profilePicUrl?: string | null,
+      joinedDate?: string | null,
+      extendedInfo?: any | null,
+      userType?: string | null
+    } | null,
+    lastModified?: string | null,
+    deleted?: boolean | null,
+    dateCreated?: string | null,
+    reactions?: {
+      count?: number | null,
+      shortcode?: string | null,
+      firstReactionAt?: string | null,
+      currentUserReactionId?: string | null
+    }[] | null
+  }[] | null,
+  extraDetailsModel?: {
+    type?: string & string | null,
+    announcementId?: string | null
+  } | null,
+  content?: string | null,
+  owner?: {
+    id?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    status?: string | null,
+    email?: string | null,
+    userProfile?: {
+      roleLevel?: string | null,
+      useCaseList?: any[] | null,
+      role?: string | null
+    } | null,
+    profilePicUrl?: string | null,
+    joinedDate?: string | null,
+    extendedInfo?: any | null,
+    userType?: string | null
+  } | null,
+  lastModified?: string | null,
+  deleted?: boolean | null,
+  dateCreated?: string | null,
+  reactions?: {
+    count?: number | null,
+    shortcode?: string | null,
+    firstReactionAt?: string | null,
+    currentUserReactionId?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reopen
+
+`cardComments.reopen`
+
+Set a comment's status to open in the authenticated Guru workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.guru.api.cardComments.reopen({ cardId: '64753163-9817-4500-9651-96177c32e3d1', commentId: '64753163-9817-4500-9651-96177c32e3d1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string` | Yes | The ID of the card |
+| `commentId` | `string` | Yes | The ID of the comment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Guru accepted the call; it answered with no body. |
+
+
+
+---
+
+## resolve
+
+`cardComments.resolve`
+
+Set a comment's status to resolved in the authenticated Guru workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.guru.api.cardComments.resolve({ cardId: '64753163-9817-4500-9651-96177c32e3d1', commentId: '64753163-9817-4500-9651-96177c32e3d1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string` | Yes | The ID of the card |
+| `commentId` | `string` | Yes | The ID of the comment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Guru accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`cardComments.update`
+
+Update a card comment in the authenticated Guru workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guru.api.cardComments.update({ cardId: '64753163-9817-4500-9651-96177c32e3d1', commentId: '64753163-9817-4500-9651-96177c32e3d1', content: 'The updated checklist is in the onboarding collection.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string` | Yes | The ID of the card |
+| `commentId` | `string` | Yes | The ID of the comment |
+| `id` | `string` | No | ID of the comment |
+| `status` | `OPEN \| RESOLVED` | No | Status of the comment |
+| `totalReplies` | `number` | No | Number of total replies on the comment |
+| `replies` | `object[]` | No | The most recent replies to the comment. If the totalReplies property is greater than the number of replies in this list, additional replies can be found through the Get Replies endpoint. |
+| `extraDetailsModel` | `object` | No | — |
+| `content` | `string` | Yes | Comment content (max length: 2500 characters) |
+| `owner` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="replies full type">
+
+```text
+{
+  id?: string,
+  content: string,
+  owner?: {
+    id?: string,
+    firstName: string,
+    lastName: string,
+    status?: ACTIVE | PENDING,
+    email: string,
+    userProfile?: {
+      roleLevel?: string,
+      useCaseList?: any[],
+      role?: string
+    },
+    profilePicUrl?: string,
+    joinedDate?: string,
+    extendedInfo?: any,
+    userType?: USER | KNOWLEDGE_AGENT
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="extraDetailsModel full type">
+
+```text
+{
+  type: announcement & announcement,
+  announcementId?: string
+}
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string,
+  firstName: string,
+  lastName: string,
+  status?: ACTIVE | PENDING,
+  email: string,
+  userProfile?: {
+    roleLevel?: string,
+    useCaseList?: {
+      description?: string
+    }[],
+    role?: string
+  },
+  profilePicUrl?: string,
+  joinedDate?: string,
+  extendedInfo?: {
+    type: knowledge-agent & knowledge-agent,
+    agent?: any
+  },
+  userType?: USER | KNOWLEDGE_AGENT
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the comment |
+| `status` | `string \| null` | No | Status of the comment |
+| `totalReplies` | `number \| null` | No | Number of total replies on the comment |
+| `replies` | `object[] \| null` | No | The most recent replies to the comment. If the totalReplies property is greater than the number of replies in this list, additional replies can be found through the Get Replies endpoint. |
+| `extraDetailsModel` | `object \| null` | No | — |
+| `content` | `string \| null` | No | Comment content (max length: 2500 characters) |
+| `owner` | `object \| null` | No | — |
+| `lastModified` | `string \| null` | No | Date the comment was last modified. Dates are in ISO-8601 format. Example date (January 2nd 2014 12pm UTC): 2014-01-02T12:00:00.000+0000 |
+| `deleted` | `boolean \| null` | No | Indicates if the comment has been deleted |
+| `dateCreated` | `string \| null` | No | Date the comment was created. Dates are in ISO-8601 format. Example date (January 2nd 2014 12pm UTC): 2014-01-02T12:00:00.000+0000 |
+| `reactions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="replies full type">
+
+```text
+{
+  id?: string | null,
+  content?: string | null,
+  owner?: {
+    id?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    status?: string | null,
+    email?: string | null,
+    userProfile?: any | null,
+    profilePicUrl?: string | null,
+    joinedDate?: string | null,
+    extendedInfo?: any | null,
+    userType?: string | null
+  } | null,
+  lastModified?: string | null,
+  deleted?: boolean | null,
+  dateCreated?: string | null,
+  reactions?: {
+    count?: number | null,
+    shortcode?: string | null,
+    firstReactionAt?: string | null,
+    currentUserReactionId?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="extraDetailsModel full type">
+
+```text
+{
+  type?: string & string | null,
+  announcementId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  status?: string | null,
+  email?: string | null,
+  userProfile?: {
+    roleLevel?: string | null,
+    useCaseList?: any[] | null,
+    role?: string | null
+  } | null,
+  profilePicUrl?: string | null,
+  joinedDate?: string | null,
+  extendedInfo?: any | null,
+  userType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reactions full type">
+
+```text
+{
+  count?: number | null,
+  shortcode?: string | null,
+  firstReactionAt?: string | null,
+  currentUserReactionId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

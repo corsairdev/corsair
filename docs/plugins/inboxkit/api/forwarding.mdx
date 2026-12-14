@@ -1,0 +1,735 @@
+---
+title: "InboxKit API: Forwarding"
+sidebarTitle: "Forwarding"
+description: "InboxKit API reference for Forwarding: 10 `inboxkit.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [InboxKit API reference](/plugins/inboxkit/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteRule
+
+`forwarding.deleteRule`
+
+Delete a rule. Its mailboxes stop forwarding.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inboxkit.api.forwarding.deleteRule({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uid` | `string` | Yes | Rule UID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | Indicates if there was an error |
+| `message` | `string \| null` | No | Human-readable response message |
+| `rule` | `object \| null` | No | — |
+| `mailboxes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rule full type">
+
+```text
+{
+  uid?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mailboxes full type">
+
+```text
+{
+  uid?: string | null,
+  mode?: string | null,
+  rule?: string | null,
+  status?: string | null,
+  replaces?: {
+    mode?: string | null,
+    forwarding_email?: string | null,
+    rule?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCapabilities
+
+`forwarding.getCapabilities`
+
+What advanced forwarding can filter on for Google and Microsoft mailboxes, and the limits.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.forwarding.getCapabilities({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | Indicates if there was an error |
+| `message` | `string \| null` | No | Human-readable response message |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  modes?: (string | null)[] | null,
+  matches?: (string | null)[] | null,
+  limits?: {
+    max_mailboxes_per_request?: number | null
+  } | null,
+  platforms?: {
+    GOOGLE?: {
+      platforms?: (string | null)[] | null,
+      locations?: Record<string, any> | null,
+      notes?: Record<string, any> | null,
+      limits?: {
+        max_conditions?: number | null,
+        max_value_length?: number | null,
+        max_regex_length?: number | null,
+        max_rules_per_domain?: number | null
+      } | null
+    } | null,
+    MICROSOFT?: {
+      platforms?: (string | null)[] | null,
+      locations?: Record<string, any> | null,
+      notes?: Record<string, any> | null,
+      limits?: {
+        max_conditions?: number | null,
+        max_value_length?: number | null,
+        max_pattern_length?: number | null,
+        max_mailboxes_per_rule?: number | null,
+        max_rules_per_tenant?: number | null
+      } | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRule
+
+`forwarding.getRule`
+
+One advanced forwarding rule.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.forwarding.getRule({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uid` | `string` | Yes | Rule UID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | Indicates if there was an error |
+| `message` | `string \| null` | No | Human-readable response message |
+| `rule` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rule full type">
+
+```text
+{
+  uid?: string | null,
+  platform?: string | null,
+  scope?: string | null,
+  match?: string | null,
+  conditions?: {
+    location?: string | null,
+    header_name?: string | null,
+    match?: string | null,
+    value?: string | null
+  }[] | null,
+  forwarding_email?: string | null,
+  mailboxes?: {
+    uid?: string | null,
+    email?: string | null
+  }[] | null,
+  status?: string | null,
+  last_error?: string | null,
+  applied_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listJobs
+
+`forwarding.listJobs`
+
+Status of forwarding jobs.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.forwarding.listJobs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `page` | `number` | No | Page number (defaults to 1) |
+| `limit` | `number` | No | Number of items per page (defaults to 10, max 100) |
+| `mailbox_uid` | `string` | No | Filter jobs by a specific mailbox UID |
+| `status` | `pending \| queued \| processing \| completed \| failed \| retrying \| cancelled \| switching` | No | Filter jobs by status. "switching" means the new setup is working and the old one is being removed. |
+| `action` | `enable \| disable \| update` | No | Filter jobs by action type |
+| `mode` | `off \| simple \| advanced` | No | Filter jobs by requested mode |
+| `rule` | `string` | No | Filter jobs by rule UID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | Indicates if there was an error |
+| `message` | `string \| null` | No | Human-readable response message |
+| `jobs` | `object[] \| null` | No | Array of forwarding job objects with full details |
+| `pagination` | `object \| null` | No | Pagination details |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+{
+  mailbox_uid?: string | null,
+  mailbox_email?: string | null,
+  forwarding_email?: string | null,
+  action?: string | null,
+  status?: string | null,
+  status_message?: string | null,
+  error_message?: string | null,
+  attempts?: number | null,
+  max_attempts?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  completed_at?: string | null,
+  last_attempt_at?: string | null,
+  next_retry_at?: string | null,
+  mode?: string | null,
+  rule?: string | null,
+  cutover_after?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  page?: number | null,
+  limit?: number | null,
+  total?: number | null,
+  pages?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRules
+
+`forwarding.listRules`
+
+Advanced forwarding rules, newest first, with conditions, mailboxes and status.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.forwarding.listRules({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `page` | `number` | No | Page number (defaults to 1) |
+| `limit` | `number` | No | Number of items per page (defaults to 25, max 100) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | Indicates if there was an error |
+| `message` | `string \| null` | No | Human-readable response message |
+| `rules` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  uid?: string | null,
+  platform?: string | null,
+  scope?: string | null,
+  match?: string | null,
+  conditions?: {
+    location?: string | null,
+    header_name?: string | null,
+    match?: string | null,
+    value?: string | null
+  }[] | null,
+  forwarding_email?: string | null,
+  mailboxes?: {
+    uid?: string | null,
+    email?: string | null
+  }[] | null,
+  status?: string | null,
+  last_error?: string | null,
+  applied_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  page?: number | null,
+  limit?: number | null,
+  total?: number | null,
+  pages?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`forwarding.remove`
+
+Turn off forwarding for mailboxes.
+
+**Risk:** `write`
+
+```ts
+await corsair.inboxkit.api.forwarding.remove({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uids` | `string[]` | Yes | Array of mailbox UIDs to remove forwarding from |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | Indicates if there was an error |
+| `message` | `string \| null` | No | Human-readable response message |
+| `jobs` | `object[] \| null` | No | Array of forwarding job objects |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+{
+  mailbox_uid?: string | null,
+  action?: string | null,
+  status?: string | null,
+  mode?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setup
+
+`forwarding.setup`
+
+Forward all mail from these mailboxes to one address. Setup takes a few minutes; follow it with forwarding.listJobs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inboxkit.api.forwarding.setup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uids` | `string[]` | Yes | Array of mailbox UIDs (Google, Microsoft or Azure) |
+| `forwarding_email` | `string` | Yes | Email address to forward messages to |
+
+Every message to these mailboxes goes to `forwarding_email` too. Setup takes a few minutes; follow it with `forwarding.listJobs`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | Indicates if there was an error |
+| `message` | `string \| null` | No | Human-readable response message |
+| `jobs` | `object[] \| null` | No | Array of forwarding job objects |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+{
+  mailbox_uid?: string | null,
+  forwarding_email?: string | null,
+  action?: string | null,
+  status?: string | null,
+  mode?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setupAdvanced
+
+`forwarding.setupAdvanced`
+
+Forward only the messages that match your conditions. A rule is created per Google domain or Microsoft account, and replaces any forwarding the mailbox had.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inboxkit.api.forwarding.setupAdvanced({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uids` | `string[]` | Yes | Array of mailbox UIDs (Google, Microsoft or Azure), up to 500 |
+| `forwarding_email` | `string` | Yes | Email address to forward messages to |
+| `mode` | `advanced` | Yes | Must be "advanced" |
+| `match` | `all \| any` | No | Advanced only. all: every condition must match. any: at least one must match. Default "all". |
+| `conditions` | `object[]` | Yes | What a message must match to be forwarded |
+
+`mode` must be `advanced`. Replaces any forwarding the mailbox had.
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  location: subject | body | sender | recipients_header | envelope_sender | header | full_headers | message_type,
+  header_name?: string,
+  match: regex | not_regex | contains | not_contains | equals | not_equals,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | Indicates if there was an error |
+| `message` | `string \| null` | No | Human-readable response message |
+| `jobs` | `object[] \| null` | No | Array of forwarding job objects |
+| `mailboxes` | `object[] \| null` | No | One entry per mailbox, with the mode it was set to |
+| `rules` | `object[] \| null` | No | Advanced only: the rules created. Mailboxes are grouped into one rule per Google domain or Microsoft account. |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+{
+  mailbox_uid?: string | null,
+  forwarding_email?: string | null,
+  action?: string | null,
+  status?: string | null,
+  mode?: string | null,
+  rule?: string | null,
+  replaces?: {
+    mode?: string | null,
+    forwarding_email?: string | null,
+    rule?: string | null
+  } | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="mailboxes full type">
+
+```text
+{
+  uid?: string | null,
+  mode?: string | null,
+  rule?: string | null,
+  status?: string | null,
+  replaces?: {
+    mode?: string | null,
+    forwarding_email?: string | null,
+    rule?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rules full type">
+
+```text
+{
+  uid?: string | null,
+  platform?: string | null,
+  scope?: string | null,
+  match?: string | null,
+  conditions?: {
+    location?: string | null,
+    header_name?: string | null,
+    match?: string | null,
+    value?: string | null
+  }[] | null,
+  forwarding_email?: string | null,
+  mailboxes?: {
+    uid?: string | null,
+    email?: string | null
+  }[] | null,
+  status?: string | null,
+  last_error?: string | null,
+  applied_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`forwarding.update`
+
+Change the forwarding address of mailboxes that already forward.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inboxkit.api.forwarding.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uids` | `string[]` | Yes | Array of mailbox UIDs (Google, Microsoft or Azure) |
+| `forwarding_email` | `string` | Yes | New email address to forward messages to |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | Indicates if there was an error |
+| `message` | `string \| null` | No | Human-readable response message |
+| `jobs` | `object[] \| null` | No | Array of forwarding job objects |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+{
+  mailbox_uid?: string | null,
+  forwarding_email?: string | null,
+  action?: string | null,
+  status?: string | null,
+  mode?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateRule
+
+`forwarding.updateRule`
+
+Change a rule's conditions, match, forwarding address or mailboxes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inboxkit.api.forwarding.updateRule({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uid` | `string` | Yes | Rule UID |
+| `forwarding_email` | `string` | No | New address to forward to |
+| `match` | `all \| any` | No | all: every condition must match. any: at least one must match. |
+| `conditions` | `object[]` | No | Replaces all the rule's conditions |
+| `uids` | `string[]` | No | The full list of mailbox UIDs for this rule (same Google domain or Microsoft account) |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  location: subject | body | sender | recipients_header | envelope_sender | header | full_headers | message_type,
+  header_name?: string,
+  match: regex | not_regex | contains | not_contains | equals | not_equals,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | Indicates if there was an error |
+| `message` | `string \| null` | No | Human-readable response message |
+| `rule` | `object \| null` | No | — |
+| `mailboxes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rule full type">
+
+```text
+{
+  uid?: string | null,
+  platform?: string | null,
+  scope?: string | null,
+  match?: string | null,
+  conditions?: {
+    location?: string | null,
+    header_name?: string | null,
+    match?: string | null,
+    value?: string | null
+  }[] | null,
+  forwarding_email?: string | null,
+  mailboxes?: {
+    uid?: string | null,
+    email?: string | null
+  }[] | null,
+  status?: string | null,
+  last_error?: string | null,
+  applied_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mailboxes full type">
+
+```text
+{
+  uid?: string | null,
+  mode?: string | null,
+  rule?: string | null,
+  status?: string | null,
+  replaces?: {
+    mode?: string | null,
+    forwarding_email?: string | null,
+    rule?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

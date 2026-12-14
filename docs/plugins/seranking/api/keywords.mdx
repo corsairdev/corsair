@@ -1,0 +1,344 @@
+---
+title: "SE Ranking API: Keywords"
+sidebarTitle: "Keywords"
+description: "SE Ranking API reference for Keywords: 4 `seranking.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SE Ranking API reference](/plugins/seranking/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getMetrics
+
+`keywords.getMetrics`
+
+Retrieves various data points for a list of specified keywords within a given regional database. It's designed for bulk analysis and returns metrics like search volume, CPC, competition, keyword difficulty, search intent, and historical search volume trends for each submitted keyword. By default, the returned history_trend covers the 12 most recent months, ending at the current month. Use the optional history_to parameter to end the window at an earlier month, and history_from to start it later — together they return a custom date range (e.g. to reconstruct a keyword's seasonality as of a past date). The window is always capped at 12 months. Cost: 100 credits per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.keywords.getMetrics({
+	source: 'us',
+	keywords: ['seo platform', 'rank tracker'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | Yes | Country code of the regional keyword database (e.g., us). |
+| `keywords` | `string[]` | Yes | Array of keywords to analyze, e.g. ["seo platform", "seranking.com"]. Between 1 and 5,000 keywords per request. |
+| `sort` | `volume \| cpc \| difficulty \| competition` | No | Field the results are sorted by: volume, cpc, difficulty, or competition. Defaults to cpc. |
+| `sort_order` | `asc \| desc` | No | Sorting order: asc (ascending) or desc (descending). Defaults to desc. |
+| `history_from` | `string` | No | Start month of the history_trend window, YYYY-MM-DD (the day is ignored). Only takes effect together with history_to — sent on its own it is ignored. The window then runs from history_from through history_to inclusive, capped at the most recent 12 months. Must not be later than history_to. |
+| `history_to` | `string` | No | End month of the history_trend window, YYYY-MM-DD (the day is ignored). On its own it returns the 12 months ending at this month — e.g. 2024-05-01 returns 2023-06-01 through 2024-05-01. Combine with history_from for a shorter range. Must not be a future month. Defaults to Current month. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  is_data_found?: any | null,
+  keyword?: any | null,
+  volume?: any | null,
+  cpc?: any | null,
+  competition?: any | null,
+  difficulty?: any | null,
+  intents?: any[] | null,
+  history_trend?: Record<string, any> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listQuestions
+
+`keywords.listQuestions`
+
+Retrieves keywords phrased as common user questions related to a specified seed keyword within a regional database. The method returns metrics such as search volume, CPC, competition, keyword difficulty, search intent, and optional historical search volume trends. Cost: 10 credits per returned keyword.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.keywords.listQuestions({ source: 'us', keyword: 'rank tracker', limit: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | Yes | Country code of the regional keyword database (e.g., us). For acceptable values, see Regional database codes. |
+| `keyword` | `string` | Yes | Seed keyword to retrieve question-style keywords (e.g., avocado). |
+| `limit` | `number` | No | Maximum number of keywords to return per page (e.g., 10). Positive integer. Defaults to 100. |
+| `offset` | `number` | No | Starting offset for pagination (e.g., 0). Non-negative integer. Defaults to 0. |
+| `sort` | `string` | No | Field by which keywords are sorted: keyword; volume; cpc; difficulty; competition. |
+| `sort_order` | `asc \| desc` | No | Sorting order: asc – ascending; desc – descending. Defaults to desc. |
+| `history_trend` | `boolean` | No | Indicates whether to include historical search volume trend data in the response: true; false. Defaults to FALSE. |
+| `filter` | `object` | No | Filters, sent as filter[name]=value or filter[name][from]=value. Filters on different fields combine with AND. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  volume?: {
+    from?: number,
+    to?: number
+  },
+  difficulty?: {
+    from?: number,
+    to?: number
+  },
+  cpc?: {
+    from?: number,
+    to?: number
+  },
+  competition?: {
+    from?: number,
+    to?: number
+  },
+  keyword_count?: {
+    from?: number,
+    to?: number
+  },
+  characters_count?: {
+    from?: number,
+    to?: number
+  },
+  serp_features?: string,
+  intents?: string,
+  multi_keyword_included?: string,
+  multi_keyword_excluded?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `any \| null` | No | — |
+| `keywords` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="keywords full type">
+
+```text
+{
+  keyword?: any | null,
+  cpc?: any | null,
+  difficulty?: any | null,
+  volume?: any | null,
+  competition?: any | null,
+  serp_features?: any[] | null,
+  intents?: any[] | null,
+  history_trend?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRelated
+
+`keywords.listRelated`
+
+Retrieves keywords that are topically related to a specified seed keyword within a regional database. Topically related keywords are based on having a high degree of overlapping URLs in their search results. The method returns metrics such as search volume, CPC, competition, keyword difficulty, search intent, relevance score, and optional historical search volume trends. Cost: 10 credits per returned keyword.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.keywords.listRelated({ source: 'us', keyword: 'rank tracker', limit: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | Yes | Country code of the regional keyword database (e.g., us, uk). For acceptable values, see Regional database codes. |
+| `keyword` | `string` | Yes | Seed keyword used to find related keywords (e.g., avocado). |
+| `limit` | `number` | No | Maximum number of keywords to return per page (e.g., 10). Positive integer. Defaults to 100. |
+| `offset` | `number` | No | Starting offset for pagination (e.g., 0). Non-negative integer. Defaults to 0. |
+| `sort` | `string` | No | Field by which keywords are sorted: keyword; volume; cpc; difficulty; competition. |
+| `sort_order` | `asc \| desc` | No | Sorting order: asc – ascending; desc – descending. Defaults to desc. |
+| `history_trend` | `boolean` | No | Indicates whether to include historical search volume trend data in the response: true; false. Defaults to FALSE. |
+| `filter` | `object` | No | Filters, sent as filter[name]=value or filter[name][from]=value. Filters on different fields combine with AND. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  volume?: {
+    from?: number,
+    to?: number
+  },
+  difficulty?: {
+    from?: number,
+    to?: number
+  },
+  cpc?: {
+    from?: number,
+    to?: number
+  },
+  competition?: {
+    from?: number,
+    to?: number
+  },
+  keyword_count?: {
+    from?: number,
+    to?: number
+  },
+  characters_count?: {
+    from?: number,
+    to?: number
+  },
+  serp_features?: string,
+  intents?: string,
+  multi_keyword_included?: string,
+  multi_keyword_excluded?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `any \| null` | No | — |
+| `keywords` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="keywords full type">
+
+```text
+{
+  keyword?: any | null,
+  cpc?: any | null,
+  difficulty?: any | null,
+  volume?: any | null,
+  competition?: any | null,
+  serp_features?: any[] | null,
+  relevance?: any | null,
+  intents?: any[] | null,
+  history_trend?: Record<string, any> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSimilar
+
+`keywords.listSimilar`
+
+Retrieves keywords similar to a specified seed keyword within a regional database. Semantically similar keywords include synonyms, close variations, or different phrasings with the same intent. The method returns metrics such as search volume, CPC, competition, keyword difficulty, search intent, and historical trends. Cost: 10 credits per returned keyword.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.keywords.listSimilar({ source: 'us', keyword: 'rank tracker', limit: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | Yes | Country code of the regional keyword database (e.g., us). For acceptable values, see Regional database codes. |
+| `keyword` | `string` | Yes | Seed keyword used to find similar keywords (e.g., avocado). |
+| `limit` | `number` | No | Maximum number of keywords to return per page (e.g., 10). Positive integer. Defaults to 100. |
+| `offset` | `number` | No | Starting offset for pagination (e.g., 0). Non-negative integer. Defaults to 0. |
+| `sort` | `string` | No | Field by which keywords are sorted: keyword; volume; cpc; difficulty; competition. |
+| `sort_order` | `asc \| desc` | No | Sorting order: asc – ascending; desc – descending. Defaults to desc. |
+| `history_trend` | `boolean` | No | Indicates whether to include historical search volume trend data in the response: true; false. Defaults to FALSE. |
+| `filter` | `object` | No | Filters, sent as filter[name]=value or filter[name][from]=value. Filters on different fields combine with AND. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  volume?: {
+    from?: number,
+    to?: number
+  },
+  difficulty?: {
+    from?: number,
+    to?: number
+  },
+  cpc?: {
+    from?: number,
+    to?: number
+  },
+  competition?: {
+    from?: number,
+    to?: number
+  },
+  keyword_count?: {
+    from?: number,
+    to?: number
+  },
+  characters_count?: {
+    from?: number,
+    to?: number
+  },
+  serp_features?: string,
+  intents?: string,
+  multi_keyword_included?: string,
+  multi_keyword_excluded?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `any \| null` | No | — |
+| `keywords` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="keywords full type">
+
+```text
+{
+  keyword?: any | null,
+  volume?: any | null,
+  cpc?: any | null,
+  difficulty?: any | null,
+  competition?: any | null,
+  intents?: any[] | null,
+  serp_features?: any[] | null,
+  history_trend?: Record<string, any> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,222 @@
+---
+title: "InboxKit API: Tags"
+sidebarTitle: "Tags"
+description: "InboxKit API reference for Tags: 4 `inboxkit.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [InboxKit API reference](/plugins/inboxkit/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assign
+
+`tags.assign`
+
+Add, remove or replace tags on domains or mailboxes in bulk.
+
+**Risk:** `write`
+
+```ts
+await corsair.inboxkit.api.tags.assign({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `entityType` | `domains \| mailboxes` | Yes | Type of entities to assign tags to |
+| `entityUids` | `string[]` | Yes | Array of entity UIDs |
+| `tagUids` | `string[]` | No | Array of tag UIDs to assign |
+| `action` | `add \| remove \| set` | Yes | Action to perform - add tags to existing, remove specific tags, or set/replace all tags. Default "add". |
+| `createMissingTags` | `boolean` | No | Whether to create tags if they don't exist. Default false. |
+| `newTags` | `object[]` | No | New tags to create (if createMissingTags is true) |
+
+<AccordionGroup>
+<Accordion title="newTags full type">
+
+```text
+{
+  name?: string,
+  hexColor?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  entitiesUpdated?: number | null,
+  totalEntities?: number | null,
+  tags?: (string | null)[] | null,
+  action?: string | null,
+  createdTags?: {
+    uid?: string | null,
+    name?: string | null,
+    hexColor?: string | null
+  }[] | null,
+  updatedEntities?: {
+    uid?: string | null,
+    tags?: (string | null)[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`tags.create`
+
+Create a tag in the workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.inboxkit.api.tags.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `name` | `string` | Yes | Tag name |
+| `hexColor` | `string` | No | Hex color code. Default "#3B82F6". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `tag` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tag full type">
+
+```text
+{
+  uid?: string | null,
+  name?: string | null,
+  hexColor?: string | null,
+  usageCount?: number | null,
+  usedBy?: {
+    domains?: number | null,
+    mailboxes?: number | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tags.delete`
+
+Delete a tag and remove it from everything it is on.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inboxkit.api.tags.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uid` | `string` | Yes | Tag UID to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`tags.list`
+
+All tags in the workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.tags.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | Total number of tags |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  uid?: string | null,
+  name?: string | null,
+  hexColor?: string | null,
+  usageCount?: number | null,
+  usedBy?: {
+    domains?: number | null,
+    mailboxes?: number | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

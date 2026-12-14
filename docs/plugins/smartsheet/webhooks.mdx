@@ -1,0 +1,258 @@
+---
+title: "Smartsheet webhooks"
+sidebarTitle: "Webhooks"
+description: "Smartsheet incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Smartsheet plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/smartsheet/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `plan`
+  - `events` (`plan.events`)
+- `sheet`
+  - `events` (`sheet.events`)
+- `webhook`
+  - `statusChanged` (`webhook.statusChanged`)
+  - `verification` (`webhook.verification`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Plan
+
+### Events
+
+`plan.events`
+
+A plan-scoped webhook event, such as a user's seat type changing.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `number \| string` | Yes | — |
+| `scopeObjectId` | `number \| string \| null` | No | — |
+| `nonce` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+| `scope` | `plan` | Yes | — |
+| `newWebhookStatus` | `null` | No | — |
+| `events` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  objectType: string,
+  eventType: string,
+  planId?: number | string | null,
+  userId?: number | string | null,
+  emailAddress?: string | null,
+  seatType?: string | null,
+  timestamp?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartsheet({
+    webhookHooks: {
+        plan: {
+            events: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Sheet
+
+### Events
+
+`sheet.events`
+
+Rows, cells, columns, comments, discussions or attachments of a watched sheet changed. Each event names the object and the change; read the sheet for the data.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `number \| string` | Yes | — |
+| `scopeObjectId` | `number \| string \| null` | No | — |
+| `nonce` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+| `scope` | `sheet` | Yes | — |
+| `newWebhookStatus` | `null` | No | — |
+| `events` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  objectType: string,
+  eventType: string,
+  id?: number | string | null,
+  rowId?: number | string | null,
+  columnId?: number | string | null,
+  userId?: number | string | null,
+  changeAgent?: string | null,
+  timestamp?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartsheet({
+    webhookHooks: {
+        sheet: {
+            events: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Webhook
+
+### Status Changed
+
+`webhook.statusChanged`
+
+Smartsheet disabled or re-enabled a webhook (newWebhookStatus), for example after the owner lost access to the sheet.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `number \| string` | Yes | — |
+| `scopeObjectId` | `number \| string \| null` | No | — |
+| `nonce` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+| `scope` | `string \| null` | No | — |
+| `newWebhookStatus` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartsheet({
+    webhookHooks: {
+        webhook: {
+            statusChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Verification
+
+`webhook.verification`
+
+Smartsheet checks the callback URL when a webhook is enabled and every 100 callbacks; the plugin echoes the challenge.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `challenge` | `string` | Yes | — |
+| `webhookId` | `number \| string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  smartsheetHookResponse: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+smartsheet({
+    webhookHooks: {
+        webhook: {
+            verification: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

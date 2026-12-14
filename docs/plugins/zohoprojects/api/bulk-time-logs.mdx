@@ -1,0 +1,363 @@
+---
+title: "Zoho Projects API: Bulk Time Logs"
+sidebarTitle: "Bulk Time Logs"
+description: "Zoho Projects API reference for Bulk Time Logs: 5 `zohoprojects.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Projects API reference](/plugins/zohoprojects/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`bulkTimeLogs.add`
+
+Add multiple time log entries to a specific portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.bulkTimeLogs.add({
+	portal_id: '123456789',
+	log_object: [{
+		project_id: '123456789',
+		type: 'task',
+		date: '2026-04-09',
+		bill_status: 'Billable',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `log_object` | `object[]` | Yes | Enter the list of time log entries to add in bulk. |
+
+<AccordionGroup>
+<Accordion title="log_object full type">
+
+```text
+{
+  project_id: string,
+  item_id?: string,
+  log_name?: string,
+  type: task | issue | general,
+  date: string,
+  bill_status: string,
+  hours?: string,
+  notes?: string,
+  owner?: string,
+  owner_zpuid?: string,
+  approver?: string,
+  start_time?: string,
+  end_time?: string,
+  custom_fields?: {
+    UDF_LONG_Timesheet?: number,
+    UDF_USER_Timesheet?: number,
+    UDF_CHAR_Timesheet?: string,
+    UDF_TEXT_Timesheet?: string,
+    UDF_ENCRYPT_Timesheet?: string,
+    UDF_DATE_Timesheet?: string,
+    UDF_DOUBLE_Timesheet?: string,
+    UDF_DECIMAL_Timesheet?: string,
+    UDF_BOOLEAN_Timesheet?: true | false,
+    UDF_ENTITY_Timesheet?: string
+  },
+  sprints_logid?: string,
+  status?: string,
+  unique_key?: string,
+  cost_rate_per_hour?: number,
+  force_allow?: {
+    overlap?: boolean
+  },
+  is_draft?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteMany
+
+`bulkTimeLogs.deleteMany`
+
+Remove multiple time log entries from a specific portal.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoprojects.api.bulkTimeLogs.deleteMany({
+	portal_id: '123456789',
+	time_logs: [{ id: '123456789', module: 'task' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `time_logs` | `object[]` | Yes | Enter the details of the time logs to delete. |
+
+<AccordionGroup>
+<Accordion title="time_logs full type">
+
+```text
+{
+  id: string,
+  module: task | issue | general
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`bulkTimeLogs.list`
+
+Retrieve all time logs from a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.bulkTimeLogs.list({
+	portal_id: '123456789',
+	project_id: '123456789',
+	module: { type: 'task' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `page` | `number` | No | Enter the page number. |
+| `per_page` | `number` | No | Enter the number of entries to be displayed per page. |
+| `view_type` | `day \| week \| month \| customdate \| projectspan` | No | Enter the view type. Accepted values: day, week, month, customdate, projectspan. Use customdate for a custom date range; the difference between start_date and end_date must not exceed 6 months. When using projectspan, start_date and end_date are ignored. |
+| `start_date` | `string` | No | Enter the start date of the time log range. Format: YYYY-MM-DD |
+| `end_date` | `string` | No | Enter the end date of the time log range. Format: YYYY-MM-DD |
+| `filter` | `object` | No | Enter the filter criteria to narrow down the time log results. |
+| `module` | `object` | Yes | Enter the details of the module. |
+| `view_id` | `string` | No | Enter the custom view ID. You can obtain it from the [Get Task Custom Views API](tasks/task_custom_view#tasks-task_custom_view-get_task_custom_views_in_project) (the "id" field in the response). |
+| `timelog_group_id` | `string` | No | Enter the timelog group ID. You can obtain it from the [Get Project Time Logs API](time_logs/bulk_time_logs#time_logs-bulk_time_logs-get_all_project_time_logs) (the "id" field in the response). |
+| `frompage` | `timeloggroup_draft \| timeloggroup_update \| timeloggroup_regenerate` | No | Enter the source page from which the API is called. Accepted values: timeloggroup_draft, timeloggroup_update, timeloggroup_regenerate |
+| `fetch_by_modified_time` | `string` | No | Specify whether to fetch records based on the last modified date instead of log date. Accepted values: true or false. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  project?: string[],
+  assignee?: string[],
+  billtype?: string[],
+  approvaltype?: string[],
+  tsheetperiod?: string[],
+  clientcompany?: string[],
+  content?: string[],
+  invoicestatus?: string[],
+  usergroups?: string[],
+  criteria?: {
+    field_name?: string,
+    custom_feild?: string,
+    field_type?: string,
+    criteria_condition?: string,
+    value?: string[]
+  }[],
+  pattern?: string,
+  UDF_CHAR_Timesheet?: string[],
+  UDF_USER_Timesheet?: string[],
+  UDF_LONG_Timesheet?: string[],
+  UDF_DATE_Timesheet?: string[],
+  UDF_DOUBLE_Timesheet?: string[],
+  UDF_TEXT_Timesheet?: string[],
+  UDF_ENCRYPT_Timesheet?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="module full type">
+
+```text
+{
+  id?: string,
+  type: task | issue | general
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## listByPortal
+
+`bulkTimeLogs.listByPortal`
+
+Retrieve all time logs from the Zoho Projects portal.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.bulkTimeLogs.listByPortal({
+	portal_id: '123456789',
+	module: { type: 'task' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `page` | `number` | No | Enter the page number. |
+| `per_page` | `number` | No | Enter the number of entries to be displayed per page. |
+| `view_type` | `day \| week \| month \| customdate` | No | Enter the view type. Accepted values: day, week, month, customdate. Use customdate for a custom date range; the difference between start_date and end_date must not exceed 6 months. |
+| `start_date` | `string` | No | Enter the start date of the time log range. Format: YYYY-MM-DD |
+| `end_date` | `string` | No | Enter the end date of the time log range. Format: YYYY-MM-DD |
+| `filter` | `object` | No | Enter the filter criteria to narrow down the time log results. |
+| `module` | `object` | Yes | Enter the details of the module. |
+| `view_id` | `string` | No | Enter the custom view ID. |
+| `log_ids` | `string[]` | No | Specify the logIds You can obtain it from the [Get Time Logs API](time_logs/bulk_time_logs#time_logs-bulk_time_logs-get_all_time_logs) (the "id" field in the response). |
+| `fetch_by_modified_time` | `string` | No | Specify whether to fetch records based on the last modified date instead of log date. Accepted values: true or false. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  project?: string[],
+  assignee?: string[],
+  billtype?: string[],
+  approvaltype?: string[],
+  tsheetperiod?: string[],
+  clientcompany?: string[],
+  content?: string[],
+  invoicestatus?: string[],
+  usergroups?: string[],
+  criteria?: {
+    field_name?: string,
+    custom_feild?: string,
+    field_type?: string,
+    criteria_condition?: string,
+    value?: string[]
+  }[],
+  pattern?: string,
+  UDF_CHAR_Timesheet?: string[],
+  UDF_USER_Timesheet?: string[],
+  UDF_LONG_Timesheet?: string[],
+  UDF_DATE_Timesheet?: string[],
+  UDF_DOUBLE_Timesheet?: string[],
+  UDF_TEXT_Timesheet?: string[],
+  UDF_ENCRYPT_Timesheet?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="module full type">
+
+```text
+{
+  id?: string,
+  type: task | issue | general
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateMany
+
+`bulkTimeLogs.updateMany`
+
+Update multiple time log entries in the Zoho Projects portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.bulkTimeLogs.updateMany({
+	portal_id: '123456789',
+	time_logs: [{ id: '123456789', module: 'task' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `time_logs` | `object[]` | Yes | Enter the details of the time logs to update. |
+
+<AccordionGroup>
+<Accordion title="time_logs full type">
+
+```text
+{
+  id: string,
+  date?: string,
+  bill_status?: string,
+  approval_status?: string,
+  hours?: string,
+  notes?: string,
+  owner?: {
+    zpuid?: string
+  },
+  approver?: {
+    zpuid?: string
+  },
+  start_time?: string,
+  end_time?: string,
+  module: task | issue | general,
+  cf_number?: number,
+  cf_user_picklist?: number,
+  cf_single_line?: string,
+  cf_multi_line?: string,
+  cf_email?: string,
+  cf_date?: string,
+  cf_decimal?: string,
+  cf_check_box?: true | false,
+  cost_rate_per_hour?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+

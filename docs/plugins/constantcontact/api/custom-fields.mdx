@@ -1,0 +1,369 @@
+---
+title: "Constant Contact API: Custom Fields"
+sidebarTitle: "Custom Fields"
+description: "Constant Contact API reference for Custom Fields: 5 `constantcontact.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Constant Contact API reference](/plugins/constantcontact/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customFields.create`
+
+POST (create) a custom_field.
+
+**Risk:** `write`
+
+```ts
+await corsair.constantcontact.api.customFields.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label` | `string` | No | The custom field name to display in the UI (free-form text). |
+| `type` | `string` | No | The type of data to store in the custom field. |
+| `metadata` | `object` | No | Additional details about a custom field in JSON format. |
+| `choices` | `object[]` | No | Array of choices for custom fields of type: &lt;code&gt;single_select&lt;/code&gt; or &lt;code&gt;multi_select&lt;/code&gt;. Maximum number of elements for &lt;code&gt;checkbox&lt;/code&gt; and &lt;code&gt;radio&lt;/code&gt; display types is 20. Maximum number of elements for a &lt;code&gt;dropdown&lt;/code&gt; is 100. |
+| `version` | `number` | No | Available if data type is &lt;code&gt;date&lt;/code&gt;. Displays &lt;code&gt;1&lt;/code&gt; if using legacy date fields where values are stored as strings. Displays &lt;code&gt;2&lt;/code&gt; if using new date fields where values are stored as actual dates to support date comparisons and validations. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  display_type?: string,
+  allow_negative?: boolean,
+  decimal_places?: number,
+  currency_code?: string,
+  integer?: boolean,
+  display_format?: string
+}
+```
+</Accordion>
+
+<Accordion title="choices full type">
+
+```text
+{
+  choice_label?: string,
+  display_order?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_field_id` | `string \| null` | No | The system generated ID that uniquely identifies a &lt;code&gt;custom_field&lt;/code&gt;. |
+| `label` | `string \| null` | No | The custom field name to display in the UI (free-form text). |
+| `name` | `string \| null` | No | The unique custom field name constructed from the label by replacing blanks with underscores. |
+| `type` | `string \| null` | No | The data value type the custom field accepts. |
+| `metadata` | `object \| null` | No | Additional details about a custom field in JSON format. |
+| `version` | `number \| null` | No | For &lt;code&gt;datetime&lt;/code&gt; data types, this is the version number associated with the custom field. |
+| `choices` | `object[] \| null` | No | Choices available for &lt;code&gt;single_select&lt;/code&gt; and &lt;code&gt;multi_select&lt;/code&gt; type custom fields. The maximum number of elements for &lt;code&gt;radio&lt;/code&gt; or &lt;code&gt;checkbox&lt;/code&gt; display types is 20. Maximum number of elements for a &lt;code&gt;dropdown&lt;/code&gt; is 100. |
+| `updated_at` | `string \| null` | No | System generated date and time that the resource was updated, in ISO-8601 format. |
+| `created_at` | `string \| null` | No | Date and time that the resource was created, in ISO-8601 format. System generated. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  display_type?: string | null,
+  allow_negative?: boolean | null,
+  decimal_places?: number | null,
+  currency_code?: string | null,
+  integer?: boolean | null,
+  display_format?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="choices full type">
+
+```text
+{
+  custom_field_id?: string | null,
+  choice_id?: number | null,
+  choice_label?: string | null,
+  display_order?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`customFields.delete`
+
+DELETE a custom_field.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.constantcontact.api.customFields.delete({ custom_field_id: '1618ae62-4752-11e9-9c8a-fa163e6b01c1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_field_id` | `string` | Yes | The ID that uniquely identifies the custom field to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ConstantContact accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`customFields.get`
+
+Get details for a specified custom field.
+
+**Risk:** `read`
+
+```ts
+await corsair.constantcontact.api.customFields.get({ custom_field_id: '1618ae62-4752-11e9-9c8a-fa163e6b01c1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_field_id` | `string` | Yes | The ID that uniquely identifies the custom field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_field_id` | `string \| null` | No | The system generated ID that uniquely identifies a &lt;code&gt;custom_field&lt;/code&gt;. |
+| `label` | `string \| null` | No | The custom field name to display in the UI (free-form text). |
+| `name` | `string \| null` | No | The unique custom field name constructed from the label by replacing blanks with underscores. |
+| `type` | `string \| null` | No | The data value type the custom field accepts. |
+| `metadata` | `object \| null` | No | Additional details about a custom field in JSON format. |
+| `version` | `number \| null` | No | For &lt;code&gt;datetime&lt;/code&gt; data types, this is the version number associated with the custom field. |
+| `choices` | `object[] \| null` | No | Choices available for &lt;code&gt;single_select&lt;/code&gt; and &lt;code&gt;multi_select&lt;/code&gt; type custom fields. The maximum number of elements for &lt;code&gt;radio&lt;/code&gt; or &lt;code&gt;checkbox&lt;/code&gt; display types is 20. Maximum number of elements for a &lt;code&gt;dropdown&lt;/code&gt; is 100. |
+| `updated_at` | `string \| null` | No | System generated date and time that the resource was updated, in ISO-8601 format. |
+| `created_at` | `string \| null` | No | Date and time that the resource was created, in ISO-8601 format. System generated. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  display_type?: string | null,
+  allow_negative?: boolean | null,
+  decimal_places?: number | null,
+  currency_code?: string | null,
+  integer?: boolean | null,
+  display_format?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="choices full type">
+
+```text
+{
+  custom_field_id?: string | null,
+  choice_id?: number | null,
+  choice_label?: string | null,
+  display_order?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customFields.list`
+
+GET custom_fields Collection.
+
+**Risk:** `read`
+
+```ts
+await corsair.constantcontact.api.customFields.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Specifies the number of results displayed per page of output, from 1 - 100, default = 50. |
+| `cursor` | `string` | No | Opaque cursor from the response's next link. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_fields` | `object[] \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_id?: string | null,
+  label?: string | null,
+  name?: string | null,
+  type?: string | null,
+  metadata?: {
+    display_type?: string | null,
+    allow_negative?: boolean | null,
+    decimal_places?: number | null,
+    currency_code?: string | null,
+    integer?: boolean | null,
+    display_format?: string | null
+  } | null,
+  version?: number | null,
+  choices?: {
+    custom_field_id?: string | null,
+    choice_id?: number | null,
+    choice_label?: string | null,
+    display_order?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    deleted_at?: string | null
+  }[] | null,
+  updated_at?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  next?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customFields.update`
+
+Update a custom field.
+
+**Risk:** `write`
+
+```ts
+await corsair.constantcontact.api.customFields.update({ custom_field_id: '1618ae62-4752-11e9-9c8a-fa163e6b01c1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_field_id` | `string` | Yes | The ID that uniquely identifies the custom field to update. |
+| `label` | `string` | No | The custom field name to display in the UI (free-form text). |
+| `choices` | `object[]` | No | Array of choices for custom fields of type: &lt;code&gt;single_select&lt;/code&gt; or &lt;code&gt;multi_select&lt;/code&gt;. Maximum number of elements for &lt;code&gt;checkbox&lt;/code&gt; and &lt;code&gt;radio&lt;/code&gt; display types is 20. Maximum number of elements for a &lt;code&gt;dropdown&lt;/code&gt; is 100. |
+
+<AccordionGroup>
+<Accordion title="choices full type">
+
+```text
+{
+  choice_id?: number,
+  choice_label?: string,
+  display_order?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_field_id` | `string \| null` | No | The system generated ID that uniquely identifies a &lt;code&gt;custom_field&lt;/code&gt;. |
+| `label` | `string \| null` | No | The custom field name to display in the UI (free-form text). |
+| `name` | `string \| null` | No | The unique custom field name constructed from the label by replacing blanks with underscores. |
+| `type` | `string \| null` | No | The data value type the custom field accepts. |
+| `metadata` | `object \| null` | No | Additional details about a custom field in JSON format. |
+| `version` | `number \| null` | No | For &lt;code&gt;datetime&lt;/code&gt; data types, this is the version number associated with the custom field. |
+| `choices` | `object[] \| null` | No | Choices available for &lt;code&gt;single_select&lt;/code&gt; and &lt;code&gt;multi_select&lt;/code&gt; type custom fields. The maximum number of elements for &lt;code&gt;radio&lt;/code&gt; or &lt;code&gt;checkbox&lt;/code&gt; display types is 20. Maximum number of elements for a &lt;code&gt;dropdown&lt;/code&gt; is 100. |
+| `updated_at` | `string \| null` | No | System generated date and time that the resource was updated, in ISO-8601 format. |
+| `created_at` | `string \| null` | No | Date and time that the resource was created, in ISO-8601 format. System generated. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  display_type?: string | null,
+  allow_negative?: boolean | null,
+  decimal_places?: number | null,
+  currency_code?: string | null,
+  integer?: boolean | null,
+  display_format?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="choices full type">
+
+```text
+{
+  custom_field_id?: string | null,
+  choice_id?: number | null,
+  choice_label?: string | null,
+  display_order?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

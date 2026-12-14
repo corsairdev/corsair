@@ -1,0 +1,122 @@
+---
+title: "Pushpay ChMS API: Departments"
+sidebarTitle: "Departments"
+description: "Pushpay ChMS API reference for Departments: 2 `pushpaychms.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pushpay ChMS API reference](/plugins/pushpaychms/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`departments.list`
+
+Get Departments. Use page and per_page to continue and read the pagination object in the result. Requires read:departments.
+
+**Risk:** `read`
+
+```ts
+await corsair.pushpaychms.api.departments.list({ page: 1, per_page: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `25 \| 50 \| 75 \| 100` | No | The size of a page |
+| `page` | `number` | No | The page number to return |
+| `used_by_groups_filter` | `string` | No | Filter groups using the entity, such as public or listed |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  owner_id?: number | null,
+  name?: string | null,
+  coach_term?: string | null,
+  coach_term_plural?: string | null,
+  director_term?: string | null,
+  director_term_plural?: string | null,
+  is_administered?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  page?: number | null,
+  perPage?: number | null,
+  totalPages?: number | null,
+  total?: number | null,
+  offset?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIndividualsDepartments
+
+`departments.listIndividualsDepartments`
+
+Get the departments the individual is a department admin of. Requires read:individual_departments.
+
+**Risk:** `read`
+
+```ts
+await corsair.pushpaychms.api.departments.listIndividualsDepartments({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The individual's id |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  individual_id?: number | null,
+  department_id?: number | null,
+  campus_id?: number | null,
+  created?: string | null,
+  department?: {
+    id?: number | null,
+    owner_id?: number | null,
+    name?: string | null,
+    coach_term?: string | null,
+    coach_term_plural?: string | null,
+    director_term?: string | null,
+    director_term_plural?: string | null,
+    is_administered?: boolean | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

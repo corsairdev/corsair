@@ -1,0 +1,187 @@
+---
+title: "Etsy API: Listing Personalization"
+sidebarTitle: "Listing Personalization"
+description: "Etsy API reference for Listing Personalization: 3 `etsy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Etsy API reference](/plugins/etsy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`listingPersonalization.delete`
+
+Removes all personalization questions from a listing, so buyers are no longer asked for personalization. Needs `listings_w`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.etsy.api.listingPersonalization.delete({ shop_id: 12345678, listing_id: 192837465 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `listing_id` | `number` | Yes | The numeric ID for the [listing](/documentation/reference#tag/ShopListing) associated to this transaction. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Etsy accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`listingPersonalization.get`
+
+Retrieves a listing's personalization questions by listing ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.etsy.api.listingPersonalization.get({ listing_id: 192837465 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listing_id` | `number` | Yes | The numeric ID for the [listing](/documentation/reference#tag/ShopListing) associated to this transaction. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personalization_questions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="personalization_questions full type">
+
+```text
+{
+  question_id?: number | null | null,
+  question_text?: string | null,
+  instructions?: string | null | null,
+  question_type?: string | null,
+  required?: boolean | null,
+  max_allowed_characters?: number | null | null,
+  max_allowed_files?: number | null | null,
+  add_on_price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null | null,
+  options?: {
+    option_id?: number | null | null,
+    label?: string | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`listingPersonalization.update`
+
+Sets a listing's personalization questions (1 to 5: `text_input`, `dropdown`, `unlabeled_upload` or `labeled_upload`), so buyers answer them at checkout. The questions sent replace all of the listing's existing ones: a question left out is deleted (Etsy refuses that with 409 unless `supports_multiple_personalization_questions` is true).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.etsy.api.listingPersonalization.update({
+	shop_id: 12345678,
+	listing_id: 192837465,
+	personalization_questions: [{
+		question_text: 'Which initials should we engrave?',
+		question_type: 'text_input',
+		required: true,
+		max_allowed_characters: 3,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `listing_id` | `number` | Yes | The numeric ID for the [listing](/documentation/reference#tag/ShopListing) associated to this transaction. |
+| `supports_multiple_personalization_questions` | `boolean \| null` | No | This query parameter indicates that the caller supports up to 5 personalization questions and the following question types: 'text_input', 'dropdown', 'unlabeled_upload', 'labeled_upload'. Sending this param without updating your application can lead to inadvertently deleting seller-entered data. |
+| `personalization_questions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="personalization_questions full type">
+
+```text
+{
+  question_id?: number | null,
+  question_text: string,
+  instructions?: string | null,
+  question_type: text_input | dropdown | unlabeled_upload | labeled_upload,
+  required: boolean,
+  max_allowed_files?: number | null,
+  max_allowed_characters?: number | null,
+  options?: {
+    option_id?: number | null,
+    label: string
+  }[] | null,
+  add_on_price?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personalization_questions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="personalization_questions full type">
+
+```text
+{
+  question_id?: number | null | null,
+  question_text?: string | null,
+  instructions?: string | null | null,
+  question_type?: string | null,
+  required?: boolean | null,
+  max_allowed_characters?: number | null | null,
+  max_allowed_files?: number | null | null,
+  add_on_price?: {
+    amount?: number | null,
+    divisor?: number | null,
+    currency_code?: string | null
+  } | null | null,
+  options?: {
+    option_id?: number | null | null,
+    label?: string | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

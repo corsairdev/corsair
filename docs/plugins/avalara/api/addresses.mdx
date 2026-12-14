@@ -1,0 +1,256 @@
+---
+title: "Avalara API: Addresses"
+sidebarTitle: "Addresses"
+description: "Avalara API reference for Addresses: 2 `avalara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Avalara API reference](/plugins/avalara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## resolve
+
+`addresses.resolve`
+
+Resolve a US or Canadian address against Avalara's address validation system. Note that this API is valid for US and Canadian addresses only. If the address can be resolved, this API provides the latitude and longitude of the resolved location. The value `resolutionQuality` can be used to identify how closely this address can be located. If the address cannot be clearly located, use the `messages` structure to learn more about problems with this address. This is the same API as the POST /api/v2/addresses/resolve endpoint. Both verbs are supported to provide for flexible implementation. Needs one of these Avalara subscriptions: AutoAddress.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.addresses.resolve({
+	line1: '2000 Main Street',
+	city: 'Irvine',
+	region: 'CA',
+	postalCode: '92614',
+	country: 'US',
+	textCase: 'Upper',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `line1` | `string` | No | Line 1 |
+| `line2` | `string` | No | Line 2 |
+| `line3` | `string` | No | Line 3 |
+| `city` | `string` | No | City |
+| `region` | `string` | No | State / Province / Region |
+| `postalCode` | `string` | No | Postal Code / Zip Code |
+| `country` | `string` | No | Two character ISO 3166 Country Code (see /api/v2/definitions/countries for a full list) |
+| `textCase` | `Default \| Upper \| Mixed` | No | selectable text case for address validation |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `object \| null` | No | Represents a base address element. |
+| `validatedAddresses` | `object[] \| null` | No | The validated address or addresses |
+| `coordinates` | `object \| null` | No | Coordinate Info |
+| `resolutionQuality` | `string \| null` | No | The resolution quality of the geospatial coordinates |
+| `taxAuthorities` | `object[] \| null` | No | List of informational and warning messages regarding this address |
+| `messages` | `object[] \| null` | No | List of informational and warning messages regarding this address |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  line1?: string | null,
+  line2?: string | null,
+  line3?: string | null,
+  city?: string | null,
+  region?: string | null,
+  country?: string | null,
+  postalCode?: string | null,
+  latitude?: number | null,
+  longitude?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="validatedAddresses full type">
+
+```text
+{
+  addressType?: string | null,
+  deliveryIndicator?: string | null,
+  line1?: string | null,
+  line2?: string | null,
+  line3?: string | null,
+  city?: string | null,
+  region?: string | null,
+  country?: string | null,
+  postalCode?: string | null,
+  latitude?: number | null,
+  longitude?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="coordinates full type">
+
+```text
+{
+  latitude?: number | null,
+  longitude?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taxAuthorities full type">
+
+```text
+{
+  avalaraId?: string | null,
+  jurisdictionName?: string | null,
+  jurisdictionType?: string | null,
+  signatureCode?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  summary?: string | null,
+  details?: string | null,
+  refersTo?: string | null,
+  severity?: string | null,
+  source?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resolveMany
+
+`addresses.resolveMany`
+
+Resolve a US or Canadian address against Avalara's address validation system. Note that this API is valid for US and Canadian addresses only. If the address can be resolved, this API provides the latitude and longitude of the resolved location. The value `resolutionQuality` can be used to identify how closely this address can be located. If the address cannot be clearly located, use the `messages` structure to learn more about problems with this address. This is the same API as the GET /api/v2/addresses/resolve endpoint. Both verbs are supported to provide for flexible implementation. Needs one of these Avalara subscriptions: AutoAddress.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.addresses.resolveMany({
+	line1: '2000 Main Street',
+	textCase: 'Upper',
+	city: 'Irvine',
+	region: 'CA',
+	country: 'US',
+	postalCode: '92614',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `line1` | `string` | No | First line of the street address |
+| `textCase` | `Default \| Upper \| Mixed` | No | Specify the text case for the validated address result. If not specified, will return uppercase. |
+| `line2` | `string` | No | Second line of the street address |
+| `line3` | `string` | No | Third line of the street address |
+| `city` | `string` | No | City component of the address |
+| `region` | `string` | No | Name or ISO 3166 code identifying the region within the country. This field supports many different region identifiers: * Two and three character ISO 3166 region codes * Fully spelled out names of the region in ISO supported languages * Common alternative spellings for many regions For a full list of all supported codes and names, please see the Definitions API `ListRegions`. |
+| `country` | `string` | No | Name or ISO 3166 code identifying the country. This field supports many different country identifiers: * Two character ISO 3166 codes * Three character ISO 3166 codes * Fully spelled out names of the country in ISO supported languages * Common alternative spellings for many countries For a full list of all supported codes and names, please see the Definitions API `ListCountries`. |
+| `postalCode` | `string` | No | Postal Code / Zip Code component of the address. |
+| `latitude` | `number` | No | Geospatial latitude measurement, in Decimal Degrees floating point format. |
+| `longitude` | `number` | No | Geospatial longitude measurement, in Decimal Degrees floating point format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `object \| null` | No | Represents a base address element. |
+| `validatedAddresses` | `object[] \| null` | No | The validated address or addresses |
+| `coordinates` | `object \| null` | No | Coordinate Info |
+| `resolutionQuality` | `string \| null` | No | The resolution quality of the geospatial coordinates |
+| `taxAuthorities` | `object[] \| null` | No | List of informational and warning messages regarding this address |
+| `messages` | `object[] \| null` | No | List of informational and warning messages regarding this address |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  line1?: string | null,
+  line2?: string | null,
+  line3?: string | null,
+  city?: string | null,
+  region?: string | null,
+  country?: string | null,
+  postalCode?: string | null,
+  latitude?: number | null,
+  longitude?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="validatedAddresses full type">
+
+```text
+{
+  addressType?: string | null,
+  deliveryIndicator?: string | null,
+  line1?: string | null,
+  line2?: string | null,
+  line3?: string | null,
+  city?: string | null,
+  region?: string | null,
+  country?: string | null,
+  postalCode?: string | null,
+  latitude?: number | null,
+  longitude?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="coordinates full type">
+
+```text
+{
+  latitude?: number | null,
+  longitude?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taxAuthorities full type">
+
+```text
+{
+  avalaraId?: string | null,
+  jurisdictionName?: string | null,
+  jurisdictionType?: string | null,
+  signatureCode?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  summary?: string | null,
+  details?: string | null,
+  refersTo?: string | null,
+  severity?: string | null,
+  source?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

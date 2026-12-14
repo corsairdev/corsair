@@ -1,0 +1,3583 @@
+---
+title: "Firebase API: Remote Config"
+sidebarTitle: "Remote Config"
+description: "Firebase API reference for Remote Config: 37 `firebase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Firebase API reference](/plugins/firebase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## namespaces.experiments.delete
+
+`remoteConfig.namespaces.experiments.delete`
+
+Delete an experiment. --- **BETA:** This API is in a Beta launch stage. It is intended for public testing and feedback
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.firebase.api.remoteConfig.namespaces.experiments.delete({ name: 'projects/demo-project/namespaces/firebase/experiments/x1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The name of the experiment to delete. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/experiments/&#123;experiment_id&#125; Format: `projects/<id>/namespaces/<id>/experiments/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Firebase accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## namespaces.experiments.get
+
+`remoteConfig.namespaces.experiments.get`
+
+Get information about an existing experiment. Additional responses codes: NOT_FOUND: The experiment does not exist. --- **BETA:** This API is in a Beta launch stage
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.remoteConfig.namespaces.experiments.get({ name: 'projects/demo-project/namespaces/firebase/experiments/x1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The name of the experiment to get. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/experiments/&#123;experiment_id&#125; Format: `projects/<id>/namespaces/<id>/experiments/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | Output only. The experiment state. |
+| `lastUpdateTime` | `string \| null` | No | Output only. The time when the experiment was last updated. |
+| `startTime` | `string \| null` | No | Output only. The time when the experiment was started. |
+| `name` | `string \| null` | No | Required. Identifier. The name of the experiment to get. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/experiments/&#123;experiment_id&#125; |
+| `etag` | `string \| null` | No | The etag of the experiment. |
+| `endTime` | `string \| null` | No | Output only. The time when the experiment was ended. |
+| `definition` | `object \| null` | No | The definition of an experiment, detailing its name, description, objectives, variants, and other settings. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  description?: string | null,
+  service?: string | null,
+  variants?: {
+    weight?: number | null,
+    name?: string | null
+  }[] | null,
+  objectives?: {
+    activationEvent?: {
+      event?: string | null
+    } | null,
+    eventObjectives?: {
+      isPrimary?: boolean | null,
+      customObjectiveDetails?: {
+        countType?: string | null,
+        event?: string | null
+      } | null,
+      systemObjectiveDetails?: {
+        objective?: string | null
+      } | null,
+      abtOptimizationFunction?: string | null
+    }[] | null
+  } | null,
+  displayName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## namespaces.experiments.list
+
+`remoteConfig.namespaces.experiments.list`
+
+List all experiments for a project. --- **BETA:** This API is in a Beta launch stage. It is intended for public testing and feedback (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.remoteConfig.namespaces.experiments.list({ parent: 'projects/demo-project/namespaces/firebase' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageToken` | `string` | No | Optional. The token for the specific page to retrieve. |
+| `parent` | `string` | Yes | Required. The parent project for which to list experiments. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125; Format: `projects/<id>/namespaces/<id>`. |
+| `filter` | `string` | No | Optional. Filter expression following AIP-160 The following filters are supported: name: String. The experiment name. |
+| `pageSize` | `number` | No | Optional. The maximum number of items to return per page. If not specified, defaults to 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `experiments` | `object[] \| null` | No | List of experiments |
+| `nextPageToken` | `string \| null` | No | Token for the next page |
+
+<AccordionGroup>
+<Accordion title="experiments full type">
+
+```text
+{
+  state?: string | null,
+  lastUpdateTime?: string | null,
+  startTime?: string | null,
+  name?: string | null,
+  etag?: string | null,
+  endTime?: string | null,
+  definition?: {
+    description?: string | null,
+    service?: string | null,
+    variants?: {
+      weight?: number | null,
+      name?: string | null
+    }[] | null,
+    objectives?: {
+      activationEvent?: {
+        event?: string | null
+      } | null,
+      eventObjectives?: {
+        isPrimary?: boolean | null,
+        customObjectiveDetails?: {
+          countType?: string | null,
+          event?: string | null
+        } | null,
+        systemObjectiveDetails?: {
+          objective?: string | null
+        } | null,
+        abtOptimizationFunction?: string | null
+      }[] | null
+    } | null,
+    displayName?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## namespaces.fetch
+
+`remoteConfig.namespaces.fetch`
+
+Fetch parameter values and any Firebase A/B Testing experiment information for the calling device. An ETag header is also returned
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.remoteConfig.namespaces.fetch({ project: 'demo-project', namespace: 'x1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | Required. The Firebase project ID or project number. (NOTE: These identifiers can be retrieved from the Firebase console.) |
+| `namespace` | `string` | Yes | Required. The string "firebase". |
+| `appId` | `string` | No | Required. If not specified, fetch will return 400 (Bad Request). GMP App id. |
+| `appVersion` | `string` | No | Optional - If omitted and the template has any conditions that depend on app_version, they will be evaluated as false. App version, using the native app version format on the client's OS. Examples: 0, 123, 0123, 1.2.3, 001.33.043.321.55 . |
+| `appBuild` | `string` | No | Optional - If omitted and the template has any conditions that depend on app_build, they will be evaluated as false. * On Android, this is the Version Code, which is a positive integer, e.g., 42. * On iOS, this is the CFBundleVersion, which is a string comprised of three non-negative, period-separated integers with the first integer being greater than zero—for example, 3.1.2. * On Web, the concept of a build number is not well defined, and thus should not be set. |
+| `appInstanceIdToken` | `string` | No | Required. The instance id token of the app, which is retrieved using the default scope. If specified incorrectly, and if the template has any percentile conditions, they will be evaluated to false. If omitted, fetch can lead to a 400 response code (Bad Request). |
+| `countryCode` | `string` | No | Optional - If omitted and the template has any conditions that depend on country_code, they will be evaluated as false. Should be 2 lower-case letters, e.g. "us", "tr", or "gb", as defined in ISO 3166-1 alpha-2. This is case-insensitive. See https://www.iso.org/obp/ui/#search . |
+| `packageName` | `string` | No | Optional - If omitted, the project's default package will be fetched. Name of the package for which we are fetching data from. Should match the app name for Android apps, or the corresponding entity (e.g. bundle name) for iOS apps. |
+| `languageCode` | `string` | No | Optional - If omitted and the template has any conditions that depend on locale, they will be evaluated as false. The default locale of the device, in BCP47 format, for example "en-US". This is case-insensitive. See https://www.w3.org/International/core/langtags/rfc3066bis.html . |
+| `timeZone` | `string` | No | Optional - If omitted and the template has any conditions that depend on timezone, they will be evaluated as false. The timezone id of the device, in Olson Id format, e.g. "America/Los_Angeles". |
+| `appInstanceId` | `string` | No | Required. The instance id of the app. If unspecified, fetch will return 400 (Bad Request). Refer to https://firebase.google.com/support/privacy/manage-iids. |
+| `analyticsUserProperties` | `Record<string, string>` | No | Optional - List of Analytics user properties. |
+| `customSignals` | `Record<string, string>` | No | Optional. Optional - List of Custom Signals. |
+| `sdkVersion` | `string` | No | Optional - Version of the Firebase Remote Config SDK. This number is hard-coded into each client. |
+| `platformVersion` | `string` | No | Optional - If omitted and the template has any conditions that depend on platform version, they will be evaluated as false. The version string of the device, e.g. "21" for (Android) Lollipop, or (for iOS) three non-negative, period separated integers, e.g. "9.0.0". |
+| `firstOpenTime` | `string` | No | The first time a user launches an app after installing or re-installing it. This value comes from GA, and will not be set if GA SDK is not available on the client or if GA does not have the first-open time value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rolloutMetadata` | `object[] \| null` | No | Metadata describing active Remote Config rollouts which are related to parameters delivered via this fetch response. |
+| `state` | `string \| null` | No | The state of the fetched response. |
+| `entries` | `Record<string, string> \| null` | No | The Key-Value pairs of the config. |
+| `experimentDescriptions` | `object[] \| null` | No | Firebase A/B Testing experiment configuration and metadata. |
+| `personalizationMetadata` | `object \| null` | No | A map of Remote Config parameter key to Firebase Personalization related metadata that should be delivered to the particular device making the fetch call. |
+| `appName` | `string \| null` | No | For Android apps, app_name is the package name of the app. For iOS apps, it is the bundle name. |
+| `templateVersion` | `string \| number \| null` | No | Used to record the current template in the response. |
+
+<AccordionGroup>
+<Accordion title="rolloutMetadata full type">
+
+```text
+{
+  variantId?: string | null,
+  affectedParameterKeys?: string[] | null,
+  rolloutId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="experimentDescriptions full type">
+
+```text
+{
+  affectedParameterKeys?: string[] | null,
+  experimentStartTime?: string | null,
+  timeToLiveMillis?: string | number | null,
+  triggerEvent?: string | null,
+  variantId?: string | null,
+  triggerTimeoutMillis?: string | number | null,
+  experimentId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="personalizationMetadata full type">
+
+```text
+Record<string, {
+  armIndex?: number | null,
+  personalizationId?: string | null,
+  group?: string | null,
+  choiceId?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## namespaces.get
+
+`remoteConfig.namespaces.get`
+
+Gets a namespace object by name. The namespace provided in [GetNamespaceRequest.name] must be "firebase" (for the client-side template) or "firebase-server" (for the server-side template)
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.remoteConfig.namespaces.get({ name: 'projects/demo-project/namespaces/firebase' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The name of the namespace to get. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125; Format: `projects/<id>/namespaces/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Required. Identifier. The name of the namespace. |
+
+
+
+---
+
+## namespaces.getConditionOrder
+
+`remoteConfig.namespaces.getConditionOrder`
+
+Get a project's ConditionOrder
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.remoteConfig.namespaces.getConditionOrder({ name: 'projects/demo-project/namespaces/firebase/conditionOrder' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The resource name of the condition order singleton. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/conditionOrder Format: `projects/<id>/namespaces/<id>/conditionOrder`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Required. Identifier. The resource name of the condition order singleton. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/conditionOrder |
+| `etag` | `string \| null` | No | The current ETag of the condition order for optimistic concurrency. |
+| `conditionIds` | `string[] \| null` | No | Required. The ordered list of condition IDs in descending priority. |
+
+
+
+---
+
+## namespaces.getRemoteConfig
+
+`remoteConfig.namespaces.getRemoteConfig`
+
+Get a project's Remote Config template and associated ETag header. Returns the requested RemoteConfig as the payload and an ETag as a response header
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.remoteConfig.namespaces.getRemoteConfig({ name: 'projects/demo-project/namespaces/firebase/remoteConfig' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `versionNumber` | `string \| number` | No | Optional. Version number of the RemoteConfig to look up. If not specified, the latest RemoteConfig will be returned. |
+| `name` | `string` | Yes | Optional. The name of the RemoteConfig to get. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/remoteConfig Project is a Firebase project ID or project number. Namespace is the namespace ID (e.g.: 'firebase' or 'firebase-server') Format: `projects/<id>/namespaces/<id>/remoteConfig`. |
+| `project` | `string` | No | Required. The Firebase project's Project ID or Project Number, prefixed with "projects/". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conditions` | `object[] \| null` | No | A list of conditions in descending order by priority. The values of the google.firebase.remoteconfig.v1.RemoteConfigCondition.name entries must be unique. |
+| `parameterGroups` | `object \| null` | No | Map of parameter group names to their descriptions and grouped parameters. A group's name is mutable but must be unique among groups in the config. The name is limited to 256 characters and intended to be human-readable. Any Unicode characters are allowed. Groups have a list of parameters which allows users of the API to group parameters that are associated with the same feature or theme together for easy organizational access. |
+| `version` | `object \| null` | No | Contains all metadata about a particular version of the Remote Config template. All fields are set at the time the specified Remote Config template was written. |
+| `parameters` | `object \| null` | No | Map of parameter keys to their optional default values and optional conditional values. |
+| `etag` | `string \| null` | No | The ETag of this template (from the response header). Pass it as `ifMatch` to publish a change, so a publish made in between is not overwritten. |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  expression?: string | null,
+  name?: string | null,
+  etag?: string | null,
+  tagColor?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="parameterGroups full type">
+
+```text
+Record<string, {
+  parameters?: Record<string, {
+    conditionalValues?: Record<string, {
+      personalizationValue?: {
+        personalizationId?: string | null
+      } | null,
+      value?: string | null,
+      experimentValue?: {
+        experimentId?: string | null,
+        exposurePercent?: number | null,
+        variantValue?: {
+          value?: string | null,
+          noChange?: boolean | null,
+          variantId?: string | null
+        }[] | null
+      } | null,
+      rolloutValue?: {
+        value?: string | null,
+        percent?: number | null,
+        rolloutId?: string | null
+      } | null,
+      useInAppDefault?: boolean | null
+    }> | null,
+    name?: string | null,
+    etag?: string | null,
+    defaultValue?: {
+      personalizationValue?: {
+        personalizationId?: string | null
+      } | null,
+      value?: string | null,
+      experimentValue?: {
+        experimentId?: string | null,
+        exposurePercent?: number | null,
+        variantValue?: {
+          value?: string | null,
+          noChange?: boolean | null,
+          variantId?: string | null
+        }[] | null
+      } | null,
+      rolloutValue?: {
+        value?: string | null,
+        percent?: number | null,
+        rolloutId?: string | null
+      } | null,
+      useInAppDefault?: boolean | null
+    } | null,
+    valueType?: string | null,
+    description?: string | null
+  }> | null,
+  description?: string | null,
+  name?: string | null,
+  etag?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="version full type">
+
+```text
+{
+  rollbackSource?: string | number | null,
+  description?: string | null,
+  updateUser?: {
+    email?: string | null,
+    imageUrl?: string | null,
+    name?: string | null
+  } | null,
+  updateType?: string | null,
+  isLegacy?: boolean | null,
+  versionNumber?: string | number | null,
+  updateOrigin?: string | null,
+  updateTime?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+Record<string, {
+  conditionalValues?: Record<string, {
+    personalizationValue?: {
+      personalizationId?: string | null
+    } | null,
+    value?: string | null,
+    experimentValue?: {
+      experimentId?: string | null,
+      exposurePercent?: number | null,
+      variantValue?: {
+        value?: string | null,
+        noChange?: boolean | null,
+        variantId?: string | null
+      }[] | null
+    } | null,
+    rolloutValue?: {
+      value?: string | null,
+      percent?: number | null,
+      rolloutId?: string | null
+    } | null,
+    useInAppDefault?: boolean | null
+  }> | null,
+  name?: string | null,
+  etag?: string | null,
+  defaultValue?: {
+    personalizationValue?: {
+      personalizationId?: string | null
+    } | null,
+    value?: string | null,
+    experimentValue?: {
+      experimentId?: string | null,
+      exposurePercent?: number | null,
+      variantValue?: {
+        value?: string | null,
+        noChange?: boolean | null,
+        variantId?: string | null
+      }[] | null
+    } | null,
+    rolloutValue?: {
+      value?: string | null,
+      percent?: number | null,
+      rolloutId?: string | null
+    } | null,
+    useInAppDefault?: boolean | null
+  } | null,
+  valueType?: string | null,
+  description?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## namespaces.getServerRemoteConfig
+
+`remoteConfig.namespaces.getServerRemoteConfig`
+
+Get a project's server-side Remote Config template. Note that this request proto is structured differently from other request messages in this proto, however this is consistent and compliant with the new API guidance (https://google.aip.dev/122#fields-representing-resource-names) and the standard going forward
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.remoteConfig.namespaces.getServerRemoteConfig({ name: 'projects/demo-project/namespaces/firebase/serverRemoteConfig' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The name of the template to get. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/serverRemoteConfig Project is a Firebase project ID or project number. Namespace is the namespace ID (e.g.: firebase-server) Format: `projects/<id>/namespaces/<id>/serverRemoteConfig`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conditions` | `object[] \| null` | No | A list of conditions in descending order by priority. |
+| `version` | `object \| null` | No | Contains all metadata about a particular version of the Remote Config template. All fields are set at the time the specified Remote Config template was written. |
+| `parameters` | `object \| null` | No | Map of parameter keys to their optional default values and optional conditional values. |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  condition?: {
+    orCondition?: {
+      conditions?: {
+        orCondition?: {
+          conditions?: (recursive)[] | null
+        } | null,
+        percent?: {
+          percentOperator?: string | null,
+          microPercentRange?: {
+            microPercentLowerBound?: number | null,
+            microPercentUpperBound?: number | null
+          } | null,
+          microPercent?: number | null,
+          seed?: string | null
+        } | null,
+        customSignal?: {
+          customSignalOperator?: string | null,
+          targetCustomSignalValues?: string[] | null,
+          customSignalKey?: string | null
+        } | null,
+        andCondition?: {
+          conditions?: {
+            orCondition?: {
+              conditions?: (recursive)[] | null
+            } | null,
+            percent?: {
+              percentOperator?: string | null,
+              microPercentRange?: {
+                microPercentLowerBound?: number | null,
+                microPercentUpperBound?: number | null
+              } | null,
+              microPercent?: number | null,
+              seed?: string | null
+            } | null,
+            customSignal?: {
+              customSignalOperator?: string | null,
+              targetCustomSignalValues?: string[] | null,
+              customSignalKey?: string | null
+            } | null,
+            andCondition?: {
+              conditions?: (recursive)[] | null
+            } | null
+          }[] | null
+        } | null
+      }[] | null
+    } | null,
+    percent?: {
+      percentOperator?: string | null,
+      microPercentRange?: {
+        microPercentLowerBound?: number | null,
+        microPercentUpperBound?: number | null
+      } | null,
+      microPercent?: number | null,
+      seed?: string | null
+    } | null,
+    customSignal?: {
+      customSignalOperator?: string | null,
+      targetCustomSignalValues?: string[] | null,
+      customSignalKey?: string | null
+    } | null,
+    andCondition?: {
+      conditions?: {
+        orCondition?: {
+          conditions?: {
+            orCondition?: {
+              conditions?: (recursive)[] | null
+            } | null,
+            percent?: {
+              percentOperator?: string | null,
+              microPercentRange?: {
+                microPercentLowerBound?: number | null,
+                microPercentUpperBound?: number | null
+              } | null,
+              microPercent?: number | null,
+              seed?: string | null
+            } | null,
+            customSignal?: {
+              customSignalOperator?: string | null,
+              targetCustomSignalValues?: string[] | null,
+              customSignalKey?: string | null
+            } | null,
+            andCondition?: {
+              conditions?: (recursive)[] | null
+            } | null
+          }[] | null
+        } | null,
+        percent?: {
+          percentOperator?: string | null,
+          microPercentRange?: {
+            microPercentLowerBound?: number | null,
+            microPercentUpperBound?: number | null
+          } | null,
+          microPercent?: number | null,
+          seed?: string | null
+        } | null,
+        customSignal?: {
+          customSignalOperator?: string | null,
+          targetCustomSignalValues?: string[] | null,
+          customSignalKey?: string | null
+        } | null,
+        andCondition?: {
+          conditions?: (recursive)[] | null
+        } | null
+      }[] | null
+    } | null
+  } | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="version full type">
+
+```text
+{
+  rollbackSource?: string | number | null,
+  description?: string | null,
+  updateUser?: {
+    email?: string | null,
+    imageUrl?: string | null,
+    name?: string | null
+  } | null,
+  updateType?: string | null,
+  isLegacy?: boolean | null,
+  versionNumber?: string | number | null,
+  updateOrigin?: string | null,
+  updateTime?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+Record<string, {
+  conditionalValues?: Record<string, {
+    value?: string | null,
+    useInAppDefault?: boolean | null
+  }> | null,
+  defaultValue?: {
+    value?: string | null,
+    useInAppDefault?: boolean | null
+  } | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## namespaces.list
+
+`remoteConfig.namespaces.list`
+
+Lists all available namespaces for a given Firebase project. The returned list currently includes "firebase" (for the client-side template) and "firebase-server" (for the server-side template) (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.remoteConfig.namespaces.list({ parent: 'projects/demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | Required. The parent project for which to list namespaces. Format: projects/&#123;project&#125; Format: `projects/<id>`. |
+| `pageSize` | `number` | No | Optional. The maximum number of items to return per page. If not specified, defaults to 100. |
+| `pageToken` | `string` | No | Optional. The token for the specific page to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespaces` | `object[] \| null` | No | The list of namespaces for the project. |
+| `nextPageToken` | `string \| null` | No | Optional. The token for the specific page to retrieve. |
+
+<AccordionGroup>
+<Accordion title="namespaces full type">
+
+```text
+{
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## namespaces.remoteConfig.downloadDefaults
+
+`remoteConfig.namespaces.remoteConfig.downloadDefaults`
+
+Get a project's current Remote Config template parameters and default values in JSON, property list (plist), or XML format. To download the server-side template defaults, use "firebase-server" as the namespace ID in [DownloadDefaultsRequest.name]
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.remoteConfig.namespaces.remoteConfig.downloadDefaults({ name: 'projects/demo-project/namespaces/firebase/remoteConfig' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Optional. The name of the RemoteConfig to get defaults from. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/remoteConfig Project is a Firebase project ID or project number. Namespace is the namespace ID (e.g.: 'firebase' or 'firebase-server') Format: `projects/<id>/namespaces/<id>/remoteConfig`. |
+| `format` | `FORMAT_UNSPECIFIED \| XML \| PLIST \| JSON` | No | Required. The file structure to return. |
+| `project` | `string` | No | Required. The Firebase project's Project ID or Project Number, prefixed with "projects/". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## namespaces.remoteConfig.listVersions
+
+`remoteConfig.namespaces.remoteConfig.listVersions`
+
+Get a list of Remote Config template versions that have been published, sorted in reverse chronological order. Only the last 300 versions are stored (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.remoteConfig.namespaces.remoteConfig.listVersions({ parent: 'projects/demo-project/namespaces/firebase/remoteConfig' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | No | Required. The Firebase project's Project ID or Project Number, prefixed with "projects/". |
+| `pageToken` | `string` | No | Optional. The next_page_token value returned from a previous List request, if any. |
+| `parent` | `string` | Yes | Optional. The resource name of the RemoteConfig to list versions for. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/remoteConfig Project is a Firebase project ID or project number. Namespace is the namespace ID (e.g.: 'firebase' or 'firebase-server') Format: `projects/<id>/namespaces/<id>/remoteConfig`. |
+| `pageSize` | `number` | No | Optional. The maximum number of items to return per page. |
+| `startTime` | `string` | No | Optional. Specify the earliest update time to include in the results; any entries updated before this time are omitted. |
+| `endVersionNumber` | `string \| number` | No | Optional. Specify the newest version number to include in the results. If specified, must be greater than zero. Defaults to the newest version. |
+| `endTime` | `string` | No | Optional. Specify the latest update time to include in the results; any entries updated on or after this time are omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | Token to retrieve the next page of results, or empty if there are no more results in the list. |
+| `versions` | `object[] \| null` | No | A list of version metadata objects, sorted in reverse chronological order. |
+
+<AccordionGroup>
+<Accordion title="versions full type">
+
+```text
+{
+  rollbackSource?: string | number | null,
+  description?: string | null,
+  updateUser?: {
+    email?: string | null,
+    imageUrl?: string | null,
+    name?: string | null
+  } | null,
+  updateType?: string | null,
+  isLegacy?: boolean | null,
+  versionNumber?: string | number | null,
+  updateOrigin?: string | null,
+  updateTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## namespaces.remoteConfig.rollback
+
+`remoteConfig.namespaces.remoteConfig.rollback`
+
+Roll back a project's published Remote Config template to the one specified by the provided version number. A rollback is equivalent to getting a previously published Remote Config template, and re-publishing it using a force update
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firebase.api.remoteConfig.namespaces.remoteConfig.rollback({ name: 'projects/demo-project/namespaces/firebase/remoteConfig' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Optional. The name of the RemoteConfig to rollback. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/remoteConfig Project is a Firebase project ID or project number. Namespace is the namespace ID (e.g.: firebase or firebase-server) Format: `projects/<id>/namespaces/<id>/remoteConfig`. |
+| `project` | `string` | No | The Firebase project's Project ID or Project Number, prefixed with "projects/". This field is required if the `name` field is not provided. |
+| `versionNumber` | `string \| number` | No | Required. The version number of the RemoteConfig to roll back to. The specified version number must be less than the current version number, and not have been deleted due to staleness. |
+| `body_name` | `string` | No | Optional. The name of the RemoteConfig to rollback. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/remoteConfig Project is a Firebase project ID or project number. Namespace is the namespace ID (e.g.: firebase or firebase-server) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conditions` | `object[] \| null` | No | A list of conditions in descending order by priority. The values of the google.firebase.remoteconfig.v1.RemoteConfigCondition.name entries must be unique. |
+| `parameterGroups` | `object \| null` | No | Map of parameter group names to their descriptions and grouped parameters. A group's name is mutable but must be unique among groups in the config. The name is limited to 256 characters and intended to be human-readable. Any Unicode characters are allowed. Groups have a list of parameters which allows users of the API to group parameters that are associated with the same feature or theme together for easy organizational access. |
+| `version` | `object \| null` | No | Contains all metadata about a particular version of the Remote Config template. All fields are set at the time the specified Remote Config template was written. |
+| `parameters` | `object \| null` | No | Map of parameter keys to their optional default values and optional conditional values. |
+| `etag` | `string \| null` | No | The ETag of this template (from the response header). Pass it as `ifMatch` to publish a change, so a publish made in between is not overwritten. |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  expression?: string | null,
+  name?: string | null,
+  etag?: string | null,
+  tagColor?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="parameterGroups full type">
+
+```text
+Record<string, {
+  parameters?: Record<string, {
+    conditionalValues?: Record<string, {
+      personalizationValue?: {
+        personalizationId?: string | null
+      } | null,
+      value?: string | null,
+      experimentValue?: {
+        experimentId?: string | null,
+        exposurePercent?: number | null,
+        variantValue?: {
+          value?: string | null,
+          noChange?: boolean | null,
+          variantId?: string | null
+        }[] | null
+      } | null,
+      rolloutValue?: {
+        value?: string | null,
+        percent?: number | null,
+        rolloutId?: string | null
+      } | null,
+      useInAppDefault?: boolean | null
+    }> | null,
+    name?: string | null,
+    etag?: string | null,
+    defaultValue?: {
+      personalizationValue?: {
+        personalizationId?: string | null
+      } | null,
+      value?: string | null,
+      experimentValue?: {
+        experimentId?: string | null,
+        exposurePercent?: number | null,
+        variantValue?: {
+          value?: string | null,
+          noChange?: boolean | null,
+          variantId?: string | null
+        }[] | null
+      } | null,
+      rolloutValue?: {
+        value?: string | null,
+        percent?: number | null,
+        rolloutId?: string | null
+      } | null,
+      useInAppDefault?: boolean | null
+    } | null,
+    valueType?: string | null,
+    description?: string | null
+  }> | null,
+  description?: string | null,
+  name?: string | null,
+  etag?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="version full type">
+
+```text
+{
+  rollbackSource?: string | number | null,
+  description?: string | null,
+  updateUser?: {
+    email?: string | null,
+    imageUrl?: string | null,
+    name?: string | null
+  } | null,
+  updateType?: string | null,
+  isLegacy?: boolean | null,
+  versionNumber?: string | number | null,
+  updateOrigin?: string | null,
+  updateTime?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+Record<string, {
+  conditionalValues?: Record<string, {
+    personalizationValue?: {
+      personalizationId?: string | null
+    } | null,
+    value?: string | null,
+    experimentValue?: {
+      experimentId?: string | null,
+      exposurePercent?: number | null,
+      variantValue?: {
+        value?: string | null,
+        noChange?: boolean | null,
+        variantId?: string | null
+      }[] | null
+    } | null,
+    rolloutValue?: {
+      value?: string | null,
+      percent?: number | null,
+      rolloutId?: string | null
+    } | null,
+    useInAppDefault?: boolean | null
+  }> | null,
+  name?: string | null,
+  etag?: string | null,
+  defaultValue?: {
+    personalizationValue?: {
+      personalizationId?: string | null
+    } | null,
+    value?: string | null,
+    experimentValue?: {
+      experimentId?: string | null,
+      exposurePercent?: number | null,
+      variantValue?: {
+        value?: string | null,
+        noChange?: boolean | null,
+        variantId?: string | null
+      }[] | null
+    } | null,
+    rolloutValue?: {
+      value?: string | null,
+      percent?: number | null,
+      rolloutId?: string | null
+    } | null,
+    useInAppDefault?: boolean | null
+  } | null,
+  valueType?: string | null,
+  description?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## namespaces.remoteConfigConditions.create
+
+`remoteConfig.namespaces.remoteConfigConditions.create`
+
+Create a Remote Config condition
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.remoteConfig.namespaces.remoteConfigConditions.create({ parent: 'projects/demo-project/namespaces/firebase' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `validateOnly` | `boolean` | No | Optional. When set to true, the request is validated but not executed. |
+| `parent` | `string` | Yes | Required. The parent namespace in which to create the condition. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125; Format: `projects/<id>/namespaces/<id>`. |
+| `remoteConfigConditionId` | `string` | No | Required. The ID to use for the new condition. |
+| `expression` | `string` | No | Required. The logic of this condition. See the documentation regarding Condition Expressions for the expected syntax of this field. |
+| `name` | `string` | No | Required. Identifier. A non-empty and unique name of this condition. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/remoteConfigConditions/&#123;remote_config_condition&#125; When used within RemoteConfig.conditions, this field may contain just the condition name. |
+| `etag` | `string` | No | The current ETag of the condition for optimistic concurrency. |
+| `tagColor` | `CONDITION_DISPLAY_COLOR_UNSPECIFIED \| BLUE \| BROWN \| CYAN \| DEEP_ORANGE \| GREEN \| INDIGO \| LIME \| ORANGE \| PINK \| PURPLE \| TEAL` | No | Optional. The color associated with this condition for display purposes in the Firebase Console. Not specifying this value or having "CONDITION_DISPLAY_COLOR_UNSPECIFIED" results in the Console picking an arbitrary color to associate with the condition. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expression` | `string \| null` | No | Required. The logic of this condition. See the documentation regarding Condition Expressions for the expected syntax of this field. |
+| `name` | `string \| null` | No | Required. Identifier. A non-empty and unique name of this condition. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/remoteConfigConditions/&#123;remote_config_condition&#125; When used within RemoteConfig.conditions, this field may contain just the condition name. |
+| `etag` | `string \| null` | No | The current ETag of the condition for optimistic concurrency. |
+| `tagColor` | `string \| null` | No | Optional. The color associated with this condition for display purposes in the Firebase Console. Not specifying this value or having "CONDITION_DISPLAY_COLOR_UNSPECIFIED" results in the Console picking an arbitrary color to associate with the condition. |
+
+
+
+---
+
+## namespaces.remoteConfigConditions.delete
+
+`remoteConfig.namespaces.remoteConfigConditions.delete`
+
+Delete a Remote Config condition
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.firebase.api.remoteConfig.namespaces.remoteConfigConditions.delete({ name: 'projects/demo-project/namespaces/firebase/remoteConfigConditions/x1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowMissing` | `boolean` | No | Optional. If set to true, and the condition is not found, the request will succeed but no action will be taken. |
+| `name` | `string` | Yes | Required. The resource name of the condition to delete. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/remoteConfigConditions/&#123;remote_config_condition_id&#125; Format: `projects/<id>/namespaces/<id>/remoteConfigConditions/<id>`. |
+| `etag` | `string` | No | Optional. The current ETag of the condition for optimistic concurrency. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Firebase accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## namespaces.remoteConfigConditions.get
+
+`remoteConfig.namespaces.remoteConfigConditions.get`
+
+Get a Remote Config condition
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.remoteConfig.namespaces.remoteConfigConditions.get({ name: 'projects/demo-project/namespaces/firebase/remoteConfigConditions/x1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The resource name of the condition. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/remoteConfigConditions/&#123;remote_config_condition_id&#125; Format: `projects/<id>/namespaces/<id>/remoteConfigConditions/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expression` | `string \| null` | No | Required. The logic of this condition. See the documentation regarding Condition Expressions for the expected syntax of this field. |
+| `name` | `string \| null` | No | Required. Identifier. A non-empty and unique name of this condition. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/remoteConfigConditions/&#123;remote_config_condition&#125; When used within RemoteConfig.conditions, this field may contain just the condition name. |
+| `etag` | `string \| null` | No | The current ETag of the condition for optimistic concurrency. |
+| `tagColor` | `string \| null` | No | Optional. The color associated with this condition for display purposes in the Firebase Console. Not specifying this value or having "CONDITION_DISPLAY_COLOR_UNSPECIFIED" results in the Console picking an arbitrary color to associate with the condition. |
+
+
+
+---
+
+## namespaces.remoteConfigConditions.list
+
+`remoteConfig.namespaces.remoteConfigConditions.list`
+
+List all Remote Config conditions for a project (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.remoteConfig.namespaces.remoteConfigConditions.list({ parent: 'projects/demo-project/namespaces/firebase' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | Optional. The maximum number of conditions to return in the response. If unspecified, defaults to 100. The maximum value is 1000; values above 1000 will be coerced to 1000. |
+| `pageToken` | `string` | No | Optional. A page token received from a previous list call. |
+| `parent` | `string` | Yes | Required. The parent namespace in which to list conditions. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125; Format: `projects/<id>/namespaces/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `remoteConfigConditions` | `object[] \| null` | No | The list of conditions in the project namespace. |
+| `nextPageToken` | `string \| null` | No | A token that can be sent as `page_token` to retrieve the next page. |
+
+<AccordionGroup>
+<Accordion title="remoteConfigConditions full type">
+
+```text
+{
+  expression?: string | null,
+  name?: string | null,
+  etag?: string | null,
+  tagColor?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## namespaces.remoteConfigConditions.patch
+
+`remoteConfig.namespaces.remoteConfigConditions.patch`
+
+Update a Remote Config condition
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.remoteConfig.namespaces.remoteConfigConditions.patch({ name: 'projects/demo-project/namespaces/firebase/remoteConfigConditions/x1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `validateOnly` | `boolean` | No | Optional. When set to true, the request is validated but not executed. |
+| `name` | `string` | Yes | Required. Identifier. A non-empty and unique name of this condition. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/remoteConfigConditions/&#123;remote_config_condition&#125; When used within RemoteConfig.conditions, this field may contain just the condition name. Format: `projects/<id>/namespaces/<id>/remoteConfigConditions/<id>`. |
+| `allowMissing` | `boolean` | No | Optional. If set to true, and the condition is not found, a new condition will be created. |
+| `updateMask` | `string` | No | Optional. Field mask specifying which fields to update. |
+| `expression` | `string` | No | Required. The logic of this condition. See the documentation regarding Condition Expressions for the expected syntax of this field. |
+| `body_name` | `string` | No | Required. Identifier. A non-empty and unique name of this condition. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/remoteConfigConditions/&#123;remote_config_condition&#125; When used within RemoteConfig.conditions, this field may contain just the condition name. |
+| `etag` | `string` | No | The current ETag of the condition for optimistic concurrency. |
+| `tagColor` | `CONDITION_DISPLAY_COLOR_UNSPECIFIED \| BLUE \| BROWN \| CYAN \| DEEP_ORANGE \| GREEN \| INDIGO \| LIME \| ORANGE \| PINK \| PURPLE \| TEAL` | No | Optional. The color associated with this condition for display purposes in the Firebase Console. Not specifying this value or having "CONDITION_DISPLAY_COLOR_UNSPECIFIED" results in the Console picking an arbitrary color to associate with the condition. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expression` | `string \| null` | No | Required. The logic of this condition. See the documentation regarding Condition Expressions for the expected syntax of this field. |
+| `name` | `string \| null` | No | Required. Identifier. A non-empty and unique name of this condition. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/remoteConfigConditions/&#123;remote_config_condition&#125; When used within RemoteConfig.conditions, this field may contain just the condition name. |
+| `etag` | `string \| null` | No | The current ETag of the condition for optimistic concurrency. |
+| `tagColor` | `string \| null` | No | Optional. The color associated with this condition for display purposes in the Firebase Console. Not specifying this value or having "CONDITION_DISPLAY_COLOR_UNSPECIFIED" results in the Console picking an arbitrary color to associate with the condition. |
+
+
+
+---
+
+## namespaces.remoteConfigParameterGroups.create
+
+`remoteConfig.namespaces.remoteConfigParameterGroups.create`
+
+Create a Remote Config parameter group
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.remoteConfig.namespaces.remoteConfigParameterGroups.create({ parent: 'projects/demo-project/namespaces/firebase' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `remoteConfigParameterGroupId` | `string` | No | Required. The ID to use for the new parameter group. |
+| `validateOnly` | `boolean` | No | Optional. When set to true, the request is validated but not executed. |
+| `parent` | `string` | Yes | Required. The parent namespace in which to create the parameter group. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125; Format: `projects/<id>/namespaces/<id>`. |
+| `parameters` | `object` | No | Optional. Map of parameter keys to their optional default values and optional conditional values for parameters that belong to this group. A parameter only appears once per RemoteConfig: an ungrouped parameter appears at the top level; a parameter organized within a group appears within its group's map of parameters. |
+| `description` | `string` | No | Optional. A description for the group. Its length must be less than or equal to 256 characters. A description may contain any Unicode characters. |
+| `name` | `string` | No | Optional. Identifier. The resource name of the parameter group. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/remoteConfigParameterGroups/&#123;remote_config_parameter_group&#125; |
+| `etag` | `string` | No | The current ETag of the parameter group for optimistic concurrency. |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+Record<string, {
+  conditionalValues?: Record<string, {
+    personalizationValue?: {
+      personalizationId?: string
+    },
+    value?: string,
+    experimentValue?: {
+      experimentId?: string,
+      exposurePercent?: number,
+      variantValue?: {
+        value?: string,
+        noChange?: boolean,
+        variantId?: string
+      }[]
+    },
+    rolloutValue?: {
+      value?: string,
+      percent?: number,
+      rolloutId?: string
+    },
+    useInAppDefault?: boolean
+  }>,
+  name?: string,
+  etag?: string,
+  defaultValue?: {
+    personalizationValue?: {
+      personalizationId?: string
+    },
+    value?: string,
+    experimentValue?: {
+      experimentId?: string,
+      exposurePercent?: number,
+      variantValue?: {
+        value?: string,
+        noChange?: boolean,
+        variantId?: string
+      }[]
+    },
+    rolloutValue?: {
+      value?: string,
+      percent?: number,
+      rolloutId?: string
+    },
+    useInAppDefault?: boolean
+  },
+  valueType?: PARAMETER_VALUE_TYPE_UNSPECIFIED | STRING | BOOLEAN | NUMBER | JSON,
+  description?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parameters` | `object \| null` | No | Optional. Map of parameter keys to their optional default values and optional conditional values for parameters that belong to this group. A parameter only appears once per RemoteConfig: an ungrouped parameter appears at the top level; a parameter organized within a group appears within its group's map of parameters. |
+| `description` | `string \| null` | No | Optional. A description for the group. Its length must be less than or equal to 256 characters. A description may contain any Unicode characters. |
+| `name` | `string \| null` | No | Optional. Identifier. The resource name of the parameter group. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/remoteConfigParameterGroups/&#123;remote_config_parameter_group&#125; |
+| `etag` | `string \| null` | No | The current ETag of the parameter group for optimistic concurrency. |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+Record<string, {
+  conditionalValues?: Record<string, {
+    personalizationValue?: {
+      personalizationId?: string | null
+    } | null,
+    value?: string | null,
+    experimentValue?: {
+      experimentId?: string | null,
+      exposurePercent?: number | null,
+      variantValue?: {
+        value?: string | null,
+        noChange?: boolean | null,
+        variantId?: string | null
+      }[] | null
+    } | null,
+    rolloutValue?: {
+      value?: string | null,
+      percent?: number | null,
+      rolloutId?: string | null
+    } | null,
+    useInAppDefault?: boolean | null
+  }> | null,
+  name?: string | null,
+  etag?: string | null,
+  defaultValue?: {
+    personalizationValue?: {
+      personalizationId?: string | null
+    } | null,
+    value?: string | null,
+    experimentValue?: {
+      experimentId?: string | null,
+      exposurePercent?: number | null,
+      variantValue?: {
+        value?: string | null,
+        noChange?: boolean | null,
+        variantId?: string | null
+      }[] | null
+    } | null,
+    rolloutValue?: {
+      value?: string | null,
+      percent?: number | null,
+      rolloutId?: string | null
+    } | null,
+    useInAppDefault?: boolean | null
+  } | null,
+  valueType?: string | null,
+  description?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## namespaces.remoteConfigParameterGroups.delete
+
+`remoteConfig.namespaces.remoteConfigParameterGroups.delete`
+
+Delete a Remote Config parameter group
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.firebase.api.remoteConfig.namespaces.remoteConfigParameterGroups.delete({ name: 'projects/demo-project/namespaces/firebase/remoteConfigParameterGroups/x1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowMissing` | `boolean` | No | Optional. If set to true, and the parameter group is not found, the request will succeed but no action will be taken. |
+| `name` | `string` | Yes | Required. The resource name of the parameter group to delete. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/remoteConfigParameterGroups/&#123;remote_config_parameter_group_id&#125; Format: `projects/<id>/namespaces/<id>/remoteConfigParameterGroups/<id>`. |
+| `etag` | `string` | No | Optional. The current ETag of the parameter group for optimistic concurrency. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Firebase accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## namespaces.remoteConfigParameterGroups.get
+
+`remoteConfig.namespaces.remoteConfigParameterGroups.get`
+
+Get a Remote Config parameter group
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.remoteConfig.namespaces.remoteConfigParameterGroups.get({ name: 'projects/demo-project/namespaces/firebase/remoteConfigParameterGroups/x1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The resource name of the parameter group. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/remoteConfigParameterGroups/&#123;remote_config_parameter_group_id&#125; Format: `projects/<id>/namespaces/<id>/remoteConfigParameterGroups/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parameters` | `object \| null` | No | Optional. Map of parameter keys to their optional default values and optional conditional values for parameters that belong to this group. A parameter only appears once per RemoteConfig: an ungrouped parameter appears at the top level; a parameter organized within a group appears within its group's map of parameters. |
+| `description` | `string \| null` | No | Optional. A description for the group. Its length must be less than or equal to 256 characters. A description may contain any Unicode characters. |
+| `name` | `string \| null` | No | Optional. Identifier. The resource name of the parameter group. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/remoteConfigParameterGroups/&#123;remote_config_parameter_group&#125; |
+| `etag` | `string \| null` | No | The current ETag of the parameter group for optimistic concurrency. |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+Record<string, {
+  conditionalValues?: Record<string, {
+    personalizationValue?: {
+      personalizationId?: string | null
+    } | null,
+    value?: string | null,
+    experimentValue?: {
+      experimentId?: string | null,
+      exposurePercent?: number | null,
+      variantValue?: {
+        value?: string | null,
+        noChange?: boolean | null,
+        variantId?: string | null
+      }[] | null
+    } | null,
+    rolloutValue?: {
+      value?: string | null,
+      percent?: number | null,
+      rolloutId?: string | null
+    } | null,
+    useInAppDefault?: boolean | null
+  }> | null,
+  name?: string | null,
+  etag?: string | null,
+  defaultValue?: {
+    personalizationValue?: {
+      personalizationId?: string | null
+    } | null,
+    value?: string | null,
+    experimentValue?: {
+      experimentId?: string | null,
+      exposurePercent?: number | null,
+      variantValue?: {
+        value?: string | null,
+        noChange?: boolean | null,
+        variantId?: string | null
+      }[] | null
+    } | null,
+    rolloutValue?: {
+      value?: string | null,
+      percent?: number | null,
+      rolloutId?: string | null
+    } | null,
+    useInAppDefault?: boolean | null
+  } | null,
+  valueType?: string | null,
+  description?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## namespaces.remoteConfigParameterGroups.list
+
+`remoteConfig.namespaces.remoteConfigParameterGroups.list`
+
+List all Remote Config parameter groups for a project (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.remoteConfig.namespaces.remoteConfigParameterGroups.list({ parent: 'projects/demo-project/namespaces/firebase' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | Required. The parent namespace in which to list parameter groups. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125; Format: `projects/<id>/namespaces/<id>`. |
+| `pageSize` | `number` | No | Optional. The maximum number of parameter groups to return in the response. If unspecified, defaults to 100. The maximum value is 1000; values above 1000 will be coerced to 1000. |
+| `pageToken` | `string` | No | Optional. A page token received from a previous list call. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `remoteConfigParameterGroups` | `object[] \| null` | No | The list of parameter groups in the project namespace. |
+| `nextPageToken` | `string \| null` | No | A token that can be sent as `page_token` to retrieve the next page. |
+
+<AccordionGroup>
+<Accordion title="remoteConfigParameterGroups full type">
+
+```text
+{
+  parameters?: Record<string, {
+    conditionalValues?: Record<string, {
+      personalizationValue?: {
+        personalizationId?: string | null
+      } | null,
+      value?: string | null,
+      experimentValue?: {
+        experimentId?: string | null,
+        exposurePercent?: number | null,
+        variantValue?: {
+          value?: string | null,
+          noChange?: boolean | null,
+          variantId?: string | null
+        }[] | null
+      } | null,
+      rolloutValue?: {
+        value?: string | null,
+        percent?: number | null,
+        rolloutId?: string | null
+      } | null,
+      useInAppDefault?: boolean | null
+    }> | null,
+    name?: string | null,
+    etag?: string | null,
+    defaultValue?: {
+      personalizationValue?: {
+        personalizationId?: string | null
+      } | null,
+      value?: string | null,
+      experimentValue?: {
+        experimentId?: string | null,
+        exposurePercent?: number | null,
+        variantValue?: {
+          value?: string | null,
+          noChange?: boolean | null,
+          variantId?: string | null
+        }[] | null
+      } | null,
+      rolloutValue?: {
+        value?: string | null,
+        percent?: number | null,
+        rolloutId?: string | null
+      } | null,
+      useInAppDefault?: boolean | null
+    } | null,
+    valueType?: string | null,
+    description?: string | null
+  }> | null,
+  description?: string | null,
+  name?: string | null,
+  etag?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## namespaces.remoteConfigParameterGroups.patch
+
+`remoteConfig.namespaces.remoteConfigParameterGroups.patch`
+
+Update a Remote Config parameter group
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.remoteConfig.namespaces.remoteConfigParameterGroups.patch({ name: 'projects/demo-project/namespaces/firebase/remoteConfigParameterGroups/x1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowMissing` | `boolean` | No | Optional. If set to true, and the parameter group is not found, a new parameter group will be created. |
+| `updateMask` | `string` | No | Optional. Field mask specifying which fields to update. |
+| `name` | `string` | Yes | Optional. Identifier. The resource name of the parameter group. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/remoteConfigParameterGroups/&#123;remote_config_parameter_group&#125; Format: `projects/<id>/namespaces/<id>/remoteConfigParameterGroups/<id>`. |
+| `validateOnly` | `boolean` | No | Optional. When set to true, the request is validated but not executed. |
+| `parameters` | `object` | No | Optional. Map of parameter keys to their optional default values and optional conditional values for parameters that belong to this group. A parameter only appears once per RemoteConfig: an ungrouped parameter appears at the top level; a parameter organized within a group appears within its group's map of parameters. |
+| `description` | `string` | No | Optional. A description for the group. Its length must be less than or equal to 256 characters. A description may contain any Unicode characters. |
+| `body_name` | `string` | No | Optional. Identifier. The resource name of the parameter group. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/remoteConfigParameterGroups/&#123;remote_config_parameter_group&#125; |
+| `etag` | `string` | No | The current ETag of the parameter group for optimistic concurrency. |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+Record<string, {
+  conditionalValues?: Record<string, {
+    personalizationValue?: {
+      personalizationId?: string
+    },
+    value?: string,
+    experimentValue?: {
+      experimentId?: string,
+      exposurePercent?: number,
+      variantValue?: {
+        value?: string,
+        noChange?: boolean,
+        variantId?: string
+      }[]
+    },
+    rolloutValue?: {
+      value?: string,
+      percent?: number,
+      rolloutId?: string
+    },
+    useInAppDefault?: boolean
+  }>,
+  name?: string,
+  etag?: string,
+  defaultValue?: {
+    personalizationValue?: {
+      personalizationId?: string
+    },
+    value?: string,
+    experimentValue?: {
+      experimentId?: string,
+      exposurePercent?: number,
+      variantValue?: {
+        value?: string,
+        noChange?: boolean,
+        variantId?: string
+      }[]
+    },
+    rolloutValue?: {
+      value?: string,
+      percent?: number,
+      rolloutId?: string
+    },
+    useInAppDefault?: boolean
+  },
+  valueType?: PARAMETER_VALUE_TYPE_UNSPECIFIED | STRING | BOOLEAN | NUMBER | JSON,
+  description?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parameters` | `object \| null` | No | Optional. Map of parameter keys to their optional default values and optional conditional values for parameters that belong to this group. A parameter only appears once per RemoteConfig: an ungrouped parameter appears at the top level; a parameter organized within a group appears within its group's map of parameters. |
+| `description` | `string \| null` | No | Optional. A description for the group. Its length must be less than or equal to 256 characters. A description may contain any Unicode characters. |
+| `name` | `string \| null` | No | Optional. Identifier. The resource name of the parameter group. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/remoteConfigParameterGroups/&#123;remote_config_parameter_group&#125; |
+| `etag` | `string \| null` | No | The current ETag of the parameter group for optimistic concurrency. |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+Record<string, {
+  conditionalValues?: Record<string, {
+    personalizationValue?: {
+      personalizationId?: string | null
+    } | null,
+    value?: string | null,
+    experimentValue?: {
+      experimentId?: string | null,
+      exposurePercent?: number | null,
+      variantValue?: {
+        value?: string | null,
+        noChange?: boolean | null,
+        variantId?: string | null
+      }[] | null
+    } | null,
+    rolloutValue?: {
+      value?: string | null,
+      percent?: number | null,
+      rolloutId?: string | null
+    } | null,
+    useInAppDefault?: boolean | null
+  }> | null,
+  name?: string | null,
+  etag?: string | null,
+  defaultValue?: {
+    personalizationValue?: {
+      personalizationId?: string | null
+    } | null,
+    value?: string | null,
+    experimentValue?: {
+      experimentId?: string | null,
+      exposurePercent?: number | null,
+      variantValue?: {
+        value?: string | null,
+        noChange?: boolean | null,
+        variantId?: string | null
+      }[] | null
+    } | null,
+    rolloutValue?: {
+      value?: string | null,
+      percent?: number | null,
+      rolloutId?: string | null
+    } | null,
+    useInAppDefault?: boolean | null
+  } | null,
+  valueType?: string | null,
+  description?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## namespaces.remoteConfigParameters.create
+
+`remoteConfig.namespaces.remoteConfigParameters.create`
+
+Create a Remote Config parameter
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.remoteConfig.namespaces.remoteConfigParameters.create({ parent: 'projects/demo-project/namespaces/firebase' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | Required. The parent namespace in which to create the parameter. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125; Format: `projects/<id>/namespaces/<id>`. |
+| `remoteConfigParameterId` | `string` | No | Required. The ID to use for the new parameter. |
+| `validateOnly` | `boolean` | No | Optional. When set to true, the request is validated but not executed. |
+| `conditionalValues` | `object` | No | Optional. Optional - a (condition name, value) map. The condition_name of the highest priority (the one listed first in the RemoteConfig's conditions list) determines the value of this parameter. |
+| `name` | `string` | No | Optional. Identifier. The resource name of the parameter. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/remoteConfigParameters/&#123;remote_config_parameter&#125; NOTE: Retained as field number 5 to preserve strict backwards wire-compatibility with existing RemoteConfig.parameters map definitions. |
+| `etag` | `string` | No | The current ETag of the parameter for optimistic concurrency. |
+| `defaultValue` | `object` | No | A RemoteConfigParameterValue resource contains the value that a parameter may have. |
+| `valueType` | `PARAMETER_VALUE_TYPE_UNSPECIFIED \| STRING \| BOOLEAN \| NUMBER \| JSON` | No | Optional. The data type for all values of this parameter in the current version of the template. Defaults to `ParameterValueType.STRING` if unspecified. |
+| `description` | `string` | No | Optional. A description for this Parameter. Its length must be less than or equal to 256 characters . A description may contain any Unicode characters. |
+
+<AccordionGroup>
+<Accordion title="conditionalValues full type">
+
+```text
+Record<string, {
+  personalizationValue?: {
+    personalizationId?: string
+  },
+  value?: string,
+  experimentValue?: {
+    experimentId?: string,
+    exposurePercent?: number,
+    variantValue?: {
+      value?: string,
+      noChange?: boolean,
+      variantId?: string
+    }[]
+  },
+  rolloutValue?: {
+    value?: string,
+    percent?: number,
+    rolloutId?: string
+  },
+  useInAppDefault?: boolean
+}>
+```
+</Accordion>
+
+<Accordion title="defaultValue full type">
+
+```text
+{
+  personalizationValue?: {
+    personalizationId?: string
+  },
+  value?: string,
+  experimentValue?: {
+    experimentId?: string,
+    exposurePercent?: number,
+    variantValue?: {
+      value?: string,
+      noChange?: boolean,
+      variantId?: string
+    }[]
+  },
+  rolloutValue?: {
+    value?: string,
+    percent?: number,
+    rolloutId?: string
+  },
+  useInAppDefault?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conditionalValues` | `object \| null` | No | Optional. Optional - a (condition name, value) map. The condition_name of the highest priority (the one listed first in the RemoteConfig's conditions list) determines the value of this parameter. |
+| `name` | `string \| null` | No | Optional. Identifier. The resource name of the parameter. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/remoteConfigParameters/&#123;remote_config_parameter&#125; NOTE: Retained as field number 5 to preserve strict backwards wire-compatibility with existing RemoteConfig.parameters map definitions. |
+| `etag` | `string \| null` | No | The current ETag of the parameter for optimistic concurrency. |
+| `defaultValue` | `object \| null` | No | A RemoteConfigParameterValue resource contains the value that a parameter may have. |
+| `valueType` | `string \| null` | No | Optional. The data type for all values of this parameter in the current version of the template. Defaults to `ParameterValueType.STRING` if unspecified. |
+| `description` | `string \| null` | No | Optional. A description for this Parameter. Its length must be less than or equal to 256 characters . A description may contain any Unicode characters. |
+
+<AccordionGroup>
+<Accordion title="conditionalValues full type">
+
+```text
+Record<string, {
+  personalizationValue?: {
+    personalizationId?: string | null
+  } | null,
+  value?: string | null,
+  experimentValue?: {
+    experimentId?: string | null,
+    exposurePercent?: number | null,
+    variantValue?: {
+      value?: string | null,
+      noChange?: boolean | null,
+      variantId?: string | null
+    }[] | null
+  } | null,
+  rolloutValue?: {
+    value?: string | null,
+    percent?: number | null,
+    rolloutId?: string | null
+  } | null,
+  useInAppDefault?: boolean | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="defaultValue full type">
+
+```text
+{
+  personalizationValue?: {
+    personalizationId?: string | null
+  } | null,
+  value?: string | null,
+  experimentValue?: {
+    experimentId?: string | null,
+    exposurePercent?: number | null,
+    variantValue?: {
+      value?: string | null,
+      noChange?: boolean | null,
+      variantId?: string | null
+    }[] | null
+  } | null,
+  rolloutValue?: {
+    value?: string | null,
+    percent?: number | null,
+    rolloutId?: string | null
+  } | null,
+  useInAppDefault?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## namespaces.remoteConfigParameters.delete
+
+`remoteConfig.namespaces.remoteConfigParameters.delete`
+
+Delete a Remote Config parameter
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.firebase.api.remoteConfig.namespaces.remoteConfigParameters.delete({ name: 'projects/demo-project/namespaces/firebase/remoteConfigParameters/x1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The resource name of the parameter to delete. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/remoteConfigParameters/&#123;remote_config_parameter_id&#125; Format: `projects/<id>/namespaces/<id>/remoteConfigParameters/<id>`. |
+| `etag` | `string` | No | Optional. The current ETag of the parameter for optimistic concurrency. |
+| `allowMissing` | `boolean` | No | Optional. If set to true, and the parameter is not found, the request will succeed but no action will be taken. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Firebase accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## namespaces.remoteConfigParameters.get
+
+`remoteConfig.namespaces.remoteConfigParameters.get`
+
+Get a project's Remote Config parameter
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.remoteConfig.namespaces.remoteConfigParameters.get({ name: 'projects/demo-project/namespaces/firebase/remoteConfigParameters/x1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The resource name of the parameter. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/remoteConfigParameters/&#123;remote_config_parameter_id&#125; Format: `projects/<id>/namespaces/<id>/remoteConfigParameters/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conditionalValues` | `object \| null` | No | Optional. Optional - a (condition name, value) map. The condition_name of the highest priority (the one listed first in the RemoteConfig's conditions list) determines the value of this parameter. |
+| `name` | `string \| null` | No | Optional. Identifier. The resource name of the parameter. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/remoteConfigParameters/&#123;remote_config_parameter&#125; NOTE: Retained as field number 5 to preserve strict backwards wire-compatibility with existing RemoteConfig.parameters map definitions. |
+| `etag` | `string \| null` | No | The current ETag of the parameter for optimistic concurrency. |
+| `defaultValue` | `object \| null` | No | A RemoteConfigParameterValue resource contains the value that a parameter may have. |
+| `valueType` | `string \| null` | No | Optional. The data type for all values of this parameter in the current version of the template. Defaults to `ParameterValueType.STRING` if unspecified. |
+| `description` | `string \| null` | No | Optional. A description for this Parameter. Its length must be less than or equal to 256 characters . A description may contain any Unicode characters. |
+
+<AccordionGroup>
+<Accordion title="conditionalValues full type">
+
+```text
+Record<string, {
+  personalizationValue?: {
+    personalizationId?: string | null
+  } | null,
+  value?: string | null,
+  experimentValue?: {
+    experimentId?: string | null,
+    exposurePercent?: number | null,
+    variantValue?: {
+      value?: string | null,
+      noChange?: boolean | null,
+      variantId?: string | null
+    }[] | null
+  } | null,
+  rolloutValue?: {
+    value?: string | null,
+    percent?: number | null,
+    rolloutId?: string | null
+  } | null,
+  useInAppDefault?: boolean | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="defaultValue full type">
+
+```text
+{
+  personalizationValue?: {
+    personalizationId?: string | null
+  } | null,
+  value?: string | null,
+  experimentValue?: {
+    experimentId?: string | null,
+    exposurePercent?: number | null,
+    variantValue?: {
+      value?: string | null,
+      noChange?: boolean | null,
+      variantId?: string | null
+    }[] | null
+  } | null,
+  rolloutValue?: {
+    value?: string | null,
+    percent?: number | null,
+    rolloutId?: string | null
+  } | null,
+  useInAppDefault?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## namespaces.remoteConfigParameters.list
+
+`remoteConfig.namespaces.remoteConfigParameters.list`
+
+List all Remote Config parameters for a project (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.remoteConfig.namespaces.remoteConfigParameters.list({ parent: 'projects/demo-project/namespaces/firebase' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | Optional. The maximum number of parameters to return in the response. If unspecified, defaults to 100. The maximum value is 1000; values above 1000 will be coerced to 1000. |
+| `pageToken` | `string` | No | Optional. A page token received from a previous list call. |
+| `parent` | `string` | Yes | Required. The parent namespace in which to list parameters. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125; Format: `projects/<id>/namespaces/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | A token that can be sent as `page_token` to retrieve the next page. |
+| `remoteConfigParameters` | `object[] \| null` | No | The list of parameters in the project namespace. |
+
+<AccordionGroup>
+<Accordion title="remoteConfigParameters full type">
+
+```text
+{
+  conditionalValues?: Record<string, {
+    personalizationValue?: {
+      personalizationId?: string | null
+    } | null,
+    value?: string | null,
+    experimentValue?: {
+      experimentId?: string | null,
+      exposurePercent?: number | null,
+      variantValue?: {
+        value?: string | null,
+        noChange?: boolean | null,
+        variantId?: string | null
+      }[] | null
+    } | null,
+    rolloutValue?: {
+      value?: string | null,
+      percent?: number | null,
+      rolloutId?: string | null
+    } | null,
+    useInAppDefault?: boolean | null
+  }> | null,
+  name?: string | null,
+  etag?: string | null,
+  defaultValue?: {
+    personalizationValue?: {
+      personalizationId?: string | null
+    } | null,
+    value?: string | null,
+    experimentValue?: {
+      experimentId?: string | null,
+      exposurePercent?: number | null,
+      variantValue?: {
+        value?: string | null,
+        noChange?: boolean | null,
+        variantId?: string | null
+      }[] | null
+    } | null,
+    rolloutValue?: {
+      value?: string | null,
+      percent?: number | null,
+      rolloutId?: string | null
+    } | null,
+    useInAppDefault?: boolean | null
+  } | null,
+  valueType?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## namespaces.remoteConfigParameters.patch
+
+`remoteConfig.namespaces.remoteConfigParameters.patch`
+
+Update a Remote Config parameter
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.remoteConfig.namespaces.remoteConfigParameters.patch({ name: 'projects/demo-project/namespaces/firebase/remoteConfigParameters/x1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `validateOnly` | `boolean` | No | Optional. When set to true, the request is validated but not executed. |
+| `updateMask` | `string` | No | Optional. Field mask specifying which fields to update. |
+| `name` | `string` | Yes | Optional. Identifier. The resource name of the parameter. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/remoteConfigParameters/&#123;remote_config_parameter&#125; NOTE: Retained as field number 5 to preserve strict backwards wire-compatibility with existing RemoteConfig.parameters map definitions. Format: `projects/<id>/namespaces/<id>/remoteConfigParameters/<id>`. |
+| `allowMissing` | `boolean` | No | Optional. If set to true, and the parameter is not found, a new parameter will be created. |
+| `conditionalValues` | `object` | No | Optional. Optional - a (condition name, value) map. The condition_name of the highest priority (the one listed first in the RemoteConfig's conditions list) determines the value of this parameter. |
+| `body_name` | `string` | No | Optional. Identifier. The resource name of the parameter. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/remoteConfigParameters/&#123;remote_config_parameter&#125; NOTE: Retained as field number 5 to preserve strict backwards wire-compatibility with existing RemoteConfig.parameters map definitions. |
+| `etag` | `string` | No | The current ETag of the parameter for optimistic concurrency. |
+| `defaultValue` | `object` | No | A RemoteConfigParameterValue resource contains the value that a parameter may have. |
+| `valueType` | `PARAMETER_VALUE_TYPE_UNSPECIFIED \| STRING \| BOOLEAN \| NUMBER \| JSON` | No | Optional. The data type for all values of this parameter in the current version of the template. Defaults to `ParameterValueType.STRING` if unspecified. |
+| `description` | `string` | No | Optional. A description for this Parameter. Its length must be less than or equal to 256 characters . A description may contain any Unicode characters. |
+
+<AccordionGroup>
+<Accordion title="conditionalValues full type">
+
+```text
+Record<string, {
+  personalizationValue?: {
+    personalizationId?: string
+  },
+  value?: string,
+  experimentValue?: {
+    experimentId?: string,
+    exposurePercent?: number,
+    variantValue?: {
+      value?: string,
+      noChange?: boolean,
+      variantId?: string
+    }[]
+  },
+  rolloutValue?: {
+    value?: string,
+    percent?: number,
+    rolloutId?: string
+  },
+  useInAppDefault?: boolean
+}>
+```
+</Accordion>
+
+<Accordion title="defaultValue full type">
+
+```text
+{
+  personalizationValue?: {
+    personalizationId?: string
+  },
+  value?: string,
+  experimentValue?: {
+    experimentId?: string,
+    exposurePercent?: number,
+    variantValue?: {
+      value?: string,
+      noChange?: boolean,
+      variantId?: string
+    }[]
+  },
+  rolloutValue?: {
+    value?: string,
+    percent?: number,
+    rolloutId?: string
+  },
+  useInAppDefault?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conditionalValues` | `object \| null` | No | Optional. Optional - a (condition name, value) map. The condition_name of the highest priority (the one listed first in the RemoteConfig's conditions list) determines the value of this parameter. |
+| `name` | `string \| null` | No | Optional. Identifier. The resource name of the parameter. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/remoteConfigParameters/&#123;remote_config_parameter&#125; NOTE: Retained as field number 5 to preserve strict backwards wire-compatibility with existing RemoteConfig.parameters map definitions. |
+| `etag` | `string \| null` | No | The current ETag of the parameter for optimistic concurrency. |
+| `defaultValue` | `object \| null` | No | A RemoteConfigParameterValue resource contains the value that a parameter may have. |
+| `valueType` | `string \| null` | No | Optional. The data type for all values of this parameter in the current version of the template. Defaults to `ParameterValueType.STRING` if unspecified. |
+| `description` | `string \| null` | No | Optional. A description for this Parameter. Its length must be less than or equal to 256 characters . A description may contain any Unicode characters. |
+
+<AccordionGroup>
+<Accordion title="conditionalValues full type">
+
+```text
+Record<string, {
+  personalizationValue?: {
+    personalizationId?: string | null
+  } | null,
+  value?: string | null,
+  experimentValue?: {
+    experimentId?: string | null,
+    exposurePercent?: number | null,
+    variantValue?: {
+      value?: string | null,
+      noChange?: boolean | null,
+      variantId?: string | null
+    }[] | null
+  } | null,
+  rolloutValue?: {
+    value?: string | null,
+    percent?: number | null,
+    rolloutId?: string | null
+  } | null,
+  useInAppDefault?: boolean | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="defaultValue full type">
+
+```text
+{
+  personalizationValue?: {
+    personalizationId?: string | null
+  } | null,
+  value?: string | null,
+  experimentValue?: {
+    experimentId?: string | null,
+    exposurePercent?: number | null,
+    variantValue?: {
+      value?: string | null,
+      noChange?: boolean | null,
+      variantId?: string | null
+    }[] | null
+  } | null,
+  rolloutValue?: {
+    value?: string | null,
+    percent?: number | null,
+    rolloutId?: string | null
+  } | null,
+  useInAppDefault?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## namespaces.rollouts.delete
+
+`remoteConfig.namespaces.rollouts.delete`
+
+Delete a rollout experiment. --- **BETA:** This API is in a Beta launch stage. It is intended for public testing and feedback
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.firebase.api.remoteConfig.namespaces.rollouts.delete({ name: 'projects/demo-project/namespaces/firebase/rollouts/x1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The name of the rollout to delete. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/rollouts/&#123;rollout_id&#125; Format: `projects/<id>/namespaces/<id>/rollouts/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Firebase accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## namespaces.rollouts.get
+
+`remoteConfig.namespaces.rollouts.get`
+
+Get details about a rollout experiment. --- **BETA:** This API is in a Beta launch stage. It is intended for public testing and feedback
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.remoteConfig.namespaces.rollouts.get({ name: 'projects/demo-project/namespaces/firebase/rollouts/x1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The name of the rollout to get. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/rollouts/&#123;rollout_id&#125; Format: `projects/<id>/namespaces/<id>/rollouts/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createTime` | `string \| null` | No | Output only. Create time of the rollout experiment. |
+| `state` | `string \| null` | No | Output only. The experiment state of the rollout. Will only be RUNNING or DONE. |
+| `lastUpdateTime` | `string \| null` | No | Output only. Last update time of the rollout experiment. |
+| `endTime` | `string \| null` | No | Output only. End time of the rollout experiment. |
+| `definition` | `object \| null` | No | Definition to represent a rollout experiment. |
+| `name` | `string \| null` | No | Identifier. The name of the rollout to get. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/rollouts/&#123;rollout_id&#125; |
+| `etag` | `string \| null` | No | Etag for the Experiment which is generated using hash of update_time. Can be filled during call to UpdateRollout to ensure that the correct version of the experiment is updated. This will ensure that there are no conflicting writes. If no `etag` is provided, then the update will over-write the experiment blindly. |
+| `startTime` | `string \| null` | No | Output only. Start time of the rollout experiment. It is always the same as the create_time. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  controlVariant?: {
+    weight?: number | null,
+    name?: string | null
+  } | null,
+  enabledVariant?: {
+    weight?: number | null,
+    name?: string | null
+  } | null,
+  displayName?: string | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## namespaces.rollouts.list
+
+`remoteConfig.namespaces.rollouts.list`
+
+Get a list of all rollouts for a project. --- **BETA:** This API is in a Beta launch stage. It is intended for public testing and feedback (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.remoteConfig.namespaces.rollouts.list({ parent: 'projects/demo-project/namespaces/firebase' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | Optional. The maximum number of items to return per page. |
+| `parent` | `string` | Yes | Required. The parent project for which to list rollouts. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125; Format: `projects/<id>/namespaces/<id>`. |
+| `pageToken` | `string` | No | Optional. The token for the specific page to retrieve. |
+| `filter` | `string` | No | Optional. Filter expression following AIP-160 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | Token for the next page |
+| `rollouts` | `object[] \| null` | No | The list of rollouts for the project. |
+
+<AccordionGroup>
+<Accordion title="rollouts full type">
+
+```text
+{
+  createTime?: string | null,
+  state?: string | null,
+  lastUpdateTime?: string | null,
+  endTime?: string | null,
+  definition?: {
+    controlVariant?: {
+      weight?: number | null,
+      name?: string | null
+    } | null,
+    enabledVariant?: {
+      weight?: number | null,
+      name?: string | null
+    } | null,
+    displayName?: string | null,
+    description?: string | null
+  } | null,
+  name?: string | null,
+  etag?: string | null,
+  startTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## namespaces.updateConditionOrder
+
+`remoteConfig.namespaces.updateConditionOrder`
+
+Update a project's ConditionOrder
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.remoteConfig.namespaces.updateConditionOrder({ name: 'projects/demo-project/namespaces/firebase/conditionOrder' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updateMask` | `string` | No | Optional. Field mask specifying which fields to update. |
+| `validateOnly` | `boolean` | No | Optional. When set to true, the request is validated but not executed. |
+| `name` | `string` | Yes | Required. Identifier. The resource name of the condition order singleton. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/conditionOrder Format: `projects/<id>/namespaces/<id>/conditionOrder`. |
+| `body_name` | `string` | No | Required. Identifier. The resource name of the condition order singleton. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/conditionOrder |
+| `etag` | `string` | No | The current ETag of the condition order for optimistic concurrency. |
+| `conditionIds` | `string[]` | No | Required. The ordered list of condition IDs in descending priority. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Required. Identifier. The resource name of the condition order singleton. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/conditionOrder |
+| `etag` | `string \| null` | No | The current ETag of the condition order for optimistic concurrency. |
+| `conditionIds` | `string[] \| null` | No | Required. The ordered list of condition IDs in descending priority. |
+
+
+
+---
+
+## namespaces.updateRemoteConfig
+
+`remoteConfig.namespaces.updateRemoteConfig`
+
+Publish a project's Remote Config template. Pass the ETag returned by GetRemoteConfig as an `If-Match` header to ensure the last seen Remote Config template is the one being overwritten by this update
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.remoteConfig.namespaces.updateRemoteConfig({ name: 'projects/demo-project/namespaces/firebase/remoteConfig', ifMatch: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | No | The Firebase project's Project ID or Project Number, prefixed with "projects/". This field is required if the `name` field is not provided. |
+| `name` | `string` | Yes | Optional. The name of the RemoteConfig to update. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/remoteConfig Project is a Firebase project ID or project number. Namespace is the namespace ID (e.g.: firebase or firebase-server) Format: `projects/<id>/namespaces/<id>/remoteConfig`. |
+| `validateOnly` | `boolean` | No | Optional. Defaults to `false`. If `true`, the server will only attempt to validate the RemoteConfig. If validation succeeds, the RemoteConfig is not written to the Remote Config server, instead a `200 OK` response is returned. If validation fails, a validation error is returned. Note: other errors may still occur after this boolean is set to `false`, even if getting a `200 OK` when calling with UpdateRemoteConfig with `validate_only` set to `true`. |
+| `conditions` | `object[]` | No | A list of conditions in descending order by priority. The values of the google.firebase.remoteconfig.v1.RemoteConfigCondition.name entries must be unique. |
+| `parameterGroups` | `object` | No | Map of parameter group names to their descriptions and grouped parameters. A group's name is mutable but must be unique among groups in the config. The name is limited to 256 characters and intended to be human-readable. Any Unicode characters are allowed. Groups have a list of parameters which allows users of the API to group parameters that are associated with the same feature or theme together for easy organizational access. |
+| `version` | `object` | No | Contains all metadata about a particular version of the Remote Config template. All fields are set at the time the specified Remote Config template was written. |
+| `parameters` | `object` | No | Map of parameter keys to their optional default values and optional conditional values. |
+| `ifMatch` | `string` | Yes | The ETag of the template being replaced (`etag` from remoteConfig.namespaces.getRemoteConfig), or `*` to replace whatever is published. |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  expression?: string,
+  name?: string,
+  etag?: string,
+  tagColor?: CONDITION_DISPLAY_COLOR_UNSPECIFIED | BLUE | BROWN | CYAN | DEEP_ORANGE | GREEN | INDIGO | LIME | ORANGE | PINK | PURPLE | TEAL
+}[]
+```
+</Accordion>
+
+<Accordion title="parameterGroups full type">
+
+```text
+Record<string, {
+  parameters?: Record<string, {
+    conditionalValues?: Record<string, {
+      personalizationValue?: {
+        personalizationId?: string
+      },
+      value?: string,
+      experimentValue?: {
+        experimentId?: string,
+        exposurePercent?: number,
+        variantValue?: {
+          value?: string,
+          noChange?: boolean,
+          variantId?: string
+        }[]
+      },
+      rolloutValue?: {
+        value?: string,
+        percent?: number,
+        rolloutId?: string
+      },
+      useInAppDefault?: boolean
+    }>,
+    name?: string,
+    etag?: string,
+    defaultValue?: {
+      personalizationValue?: {
+        personalizationId?: string
+      },
+      value?: string,
+      experimentValue?: {
+        experimentId?: string,
+        exposurePercent?: number,
+        variantValue?: {
+          value?: string,
+          noChange?: boolean,
+          variantId?: string
+        }[]
+      },
+      rolloutValue?: {
+        value?: string,
+        percent?: number,
+        rolloutId?: string
+      },
+      useInAppDefault?: boolean
+    },
+    valueType?: PARAMETER_VALUE_TYPE_UNSPECIFIED | STRING | BOOLEAN | NUMBER | JSON,
+    description?: string
+  }>,
+  description?: string,
+  name?: string,
+  etag?: string
+}>
+```
+</Accordion>
+
+<Accordion title="version full type">
+
+```text
+{
+  rollbackSource?: string | number,
+  description?: string,
+  updateUser?: {
+    email?: string,
+    imageUrl?: string,
+    name?: string
+  },
+  updateType?: REMOTE_CONFIG_UPDATE_TYPE_UNSPECIFIED | INCREMENTAL_UPDATE | FORCED_UPDATE | ROLLBACK,
+  isLegacy?: boolean,
+  versionNumber?: string | number,
+  updateOrigin?: REMOTE_CONFIG_UPDATE_ORIGIN_UNSPECIFIED | CONSOLE | REST_API | ADMIN_SDK_NODE,
+  updateTime?: string
+}
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+Record<string, {
+  conditionalValues?: Record<string, {
+    personalizationValue?: {
+      personalizationId?: string
+    },
+    value?: string,
+    experimentValue?: {
+      experimentId?: string,
+      exposurePercent?: number,
+      variantValue?: {
+        value?: string,
+        noChange?: boolean,
+        variantId?: string
+      }[]
+    },
+    rolloutValue?: {
+      value?: string,
+      percent?: number,
+      rolloutId?: string
+    },
+    useInAppDefault?: boolean
+  }>,
+  name?: string,
+  etag?: string,
+  defaultValue?: {
+    personalizationValue?: {
+      personalizationId?: string
+    },
+    value?: string,
+    experimentValue?: {
+      experimentId?: string,
+      exposurePercent?: number,
+      variantValue?: {
+        value?: string,
+        noChange?: boolean,
+        variantId?: string
+      }[]
+    },
+    rolloutValue?: {
+      value?: string,
+      percent?: number,
+      rolloutId?: string
+    },
+    useInAppDefault?: boolean
+  },
+  valueType?: PARAMETER_VALUE_TYPE_UNSPECIFIED | STRING | BOOLEAN | NUMBER | JSON,
+  description?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conditions` | `object[] \| null` | No | A list of conditions in descending order by priority. The values of the google.firebase.remoteconfig.v1.RemoteConfigCondition.name entries must be unique. |
+| `parameterGroups` | `object \| null` | No | Map of parameter group names to their descriptions and grouped parameters. A group's name is mutable but must be unique among groups in the config. The name is limited to 256 characters and intended to be human-readable. Any Unicode characters are allowed. Groups have a list of parameters which allows users of the API to group parameters that are associated with the same feature or theme together for easy organizational access. |
+| `version` | `object \| null` | No | Contains all metadata about a particular version of the Remote Config template. All fields are set at the time the specified Remote Config template was written. |
+| `parameters` | `object \| null` | No | Map of parameter keys to their optional default values and optional conditional values. |
+| `etag` | `string \| null` | No | The ETag of this template (from the response header). Pass it as `ifMatch` to publish a change, so a publish made in between is not overwritten. |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  expression?: string | null,
+  name?: string | null,
+  etag?: string | null,
+  tagColor?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="parameterGroups full type">
+
+```text
+Record<string, {
+  parameters?: Record<string, {
+    conditionalValues?: Record<string, {
+      personalizationValue?: {
+        personalizationId?: string | null
+      } | null,
+      value?: string | null,
+      experimentValue?: {
+        experimentId?: string | null,
+        exposurePercent?: number | null,
+        variantValue?: {
+          value?: string | null,
+          noChange?: boolean | null,
+          variantId?: string | null
+        }[] | null
+      } | null,
+      rolloutValue?: {
+        value?: string | null,
+        percent?: number | null,
+        rolloutId?: string | null
+      } | null,
+      useInAppDefault?: boolean | null
+    }> | null,
+    name?: string | null,
+    etag?: string | null,
+    defaultValue?: {
+      personalizationValue?: {
+        personalizationId?: string | null
+      } | null,
+      value?: string | null,
+      experimentValue?: {
+        experimentId?: string | null,
+        exposurePercent?: number | null,
+        variantValue?: {
+          value?: string | null,
+          noChange?: boolean | null,
+          variantId?: string | null
+        }[] | null
+      } | null,
+      rolloutValue?: {
+        value?: string | null,
+        percent?: number | null,
+        rolloutId?: string | null
+      } | null,
+      useInAppDefault?: boolean | null
+    } | null,
+    valueType?: string | null,
+    description?: string | null
+  }> | null,
+  description?: string | null,
+  name?: string | null,
+  etag?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="version full type">
+
+```text
+{
+  rollbackSource?: string | number | null,
+  description?: string | null,
+  updateUser?: {
+    email?: string | null,
+    imageUrl?: string | null,
+    name?: string | null
+  } | null,
+  updateType?: string | null,
+  isLegacy?: boolean | null,
+  versionNumber?: string | number | null,
+  updateOrigin?: string | null,
+  updateTime?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+Record<string, {
+  conditionalValues?: Record<string, {
+    personalizationValue?: {
+      personalizationId?: string | null
+    } | null,
+    value?: string | null,
+    experimentValue?: {
+      experimentId?: string | null,
+      exposurePercent?: number | null,
+      variantValue?: {
+        value?: string | null,
+        noChange?: boolean | null,
+        variantId?: string | null
+      }[] | null
+    } | null,
+    rolloutValue?: {
+      value?: string | null,
+      percent?: number | null,
+      rolloutId?: string | null
+    } | null,
+    useInAppDefault?: boolean | null
+  }> | null,
+  name?: string | null,
+  etag?: string | null,
+  defaultValue?: {
+    personalizationValue?: {
+      personalizationId?: string | null
+    } | null,
+    value?: string | null,
+    experimentValue?: {
+      experimentId?: string | null,
+      exposurePercent?: number | null,
+      variantValue?: {
+        value?: string | null,
+        noChange?: boolean | null,
+        variantId?: string | null
+      }[] | null
+    } | null,
+    rolloutValue?: {
+      value?: string | null,
+      percent?: number | null,
+      rolloutId?: string | null
+    } | null,
+    useInAppDefault?: boolean | null
+  } | null,
+  valueType?: string | null,
+  description?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## projects.getRemoteConfig
+
+`remoteConfig.projects.getRemoteConfig`
+
+Get a project's Remote Config template and associated ETag header. Returns the requested RemoteConfig as the payload and an ETag as a response header
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.remoteConfig.projects.getRemoteConfig({ project: 'projects/demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Optional. The name of the RemoteConfig to get. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/remoteConfig Project is a Firebase project ID or project number. Namespace is the namespace ID (e.g.: 'firebase' or 'firebase-server') |
+| `versionNumber` | `string \| number` | No | Optional. Version number of the RemoteConfig to look up. If not specified, the latest RemoteConfig will be returned. |
+| `project` | `string` | Yes | Required. The Firebase project's Project ID or Project Number, prefixed with "projects/". Format: `projects/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conditions` | `object[] \| null` | No | A list of conditions in descending order by priority. The values of the google.firebase.remoteconfig.v1.RemoteConfigCondition.name entries must be unique. |
+| `parameterGroups` | `object \| null` | No | Map of parameter group names to their descriptions and grouped parameters. A group's name is mutable but must be unique among groups in the config. The name is limited to 256 characters and intended to be human-readable. Any Unicode characters are allowed. Groups have a list of parameters which allows users of the API to group parameters that are associated with the same feature or theme together for easy organizational access. |
+| `version` | `object \| null` | No | Contains all metadata about a particular version of the Remote Config template. All fields are set at the time the specified Remote Config template was written. |
+| `parameters` | `object \| null` | No | Map of parameter keys to their optional default values and optional conditional values. |
+| `etag` | `string \| null` | No | The ETag of this template (from the response header). Pass it as `ifMatch` to publish a change, so a publish made in between is not overwritten. |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  expression?: string | null,
+  name?: string | null,
+  etag?: string | null,
+  tagColor?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="parameterGroups full type">
+
+```text
+Record<string, {
+  parameters?: Record<string, {
+    conditionalValues?: Record<string, {
+      personalizationValue?: {
+        personalizationId?: string | null
+      } | null,
+      value?: string | null,
+      experimentValue?: {
+        experimentId?: string | null,
+        exposurePercent?: number | null,
+        variantValue?: {
+          value?: string | null,
+          noChange?: boolean | null,
+          variantId?: string | null
+        }[] | null
+      } | null,
+      rolloutValue?: {
+        value?: string | null,
+        percent?: number | null,
+        rolloutId?: string | null
+      } | null,
+      useInAppDefault?: boolean | null
+    }> | null,
+    name?: string | null,
+    etag?: string | null,
+    defaultValue?: {
+      personalizationValue?: {
+        personalizationId?: string | null
+      } | null,
+      value?: string | null,
+      experimentValue?: {
+        experimentId?: string | null,
+        exposurePercent?: number | null,
+        variantValue?: {
+          value?: string | null,
+          noChange?: boolean | null,
+          variantId?: string | null
+        }[] | null
+      } | null,
+      rolloutValue?: {
+        value?: string | null,
+        percent?: number | null,
+        rolloutId?: string | null
+      } | null,
+      useInAppDefault?: boolean | null
+    } | null,
+    valueType?: string | null,
+    description?: string | null
+  }> | null,
+  description?: string | null,
+  name?: string | null,
+  etag?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="version full type">
+
+```text
+{
+  rollbackSource?: string | number | null,
+  description?: string | null,
+  updateUser?: {
+    email?: string | null,
+    imageUrl?: string | null,
+    name?: string | null
+  } | null,
+  updateType?: string | null,
+  isLegacy?: boolean | null,
+  versionNumber?: string | number | null,
+  updateOrigin?: string | null,
+  updateTime?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+Record<string, {
+  conditionalValues?: Record<string, {
+    personalizationValue?: {
+      personalizationId?: string | null
+    } | null,
+    value?: string | null,
+    experimentValue?: {
+      experimentId?: string | null,
+      exposurePercent?: number | null,
+      variantValue?: {
+        value?: string | null,
+        noChange?: boolean | null,
+        variantId?: string | null
+      }[] | null
+    } | null,
+    rolloutValue?: {
+      value?: string | null,
+      percent?: number | null,
+      rolloutId?: string | null
+    } | null,
+    useInAppDefault?: boolean | null
+  }> | null,
+  name?: string | null,
+  etag?: string | null,
+  defaultValue?: {
+    personalizationValue?: {
+      personalizationId?: string | null
+    } | null,
+    value?: string | null,
+    experimentValue?: {
+      experimentId?: string | null,
+      exposurePercent?: number | null,
+      variantValue?: {
+        value?: string | null,
+        noChange?: boolean | null,
+        variantId?: string | null
+      }[] | null
+    } | null,
+    rolloutValue?: {
+      value?: string | null,
+      percent?: number | null,
+      rolloutId?: string | null
+    } | null,
+    useInAppDefault?: boolean | null
+  } | null,
+  valueType?: string | null,
+  description?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## projects.updateRemoteConfig
+
+`remoteConfig.projects.updateRemoteConfig`
+
+Publish a project's Remote Config template. Pass the ETag returned by GetRemoteConfig as an `If-Match` header to ensure the last seen Remote Config template is the one being overwritten by this update
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firebase.api.remoteConfig.projects.updateRemoteConfig({ project: 'projects/demo-project', ifMatch: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | The Firebase project's Project ID or Project Number, prefixed with "projects/". This field is required if the `name` field is not provided. Format: `projects/<id>`. |
+| `validateOnly` | `boolean` | No | Optional. Defaults to `false`. If `true`, the server will only attempt to validate the RemoteConfig. If validation succeeds, the RemoteConfig is not written to the Remote Config server, instead a `200 OK` response is returned. If validation fails, a validation error is returned. Note: other errors may still occur after this boolean is set to `false`, even if getting a `200 OK` when calling with UpdateRemoteConfig with `validate_only` set to `true`. |
+| `name` | `string` | No | Optional. The name of the RemoteConfig to update. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/remoteConfig Project is a Firebase project ID or project number. Namespace is the namespace ID (e.g.: firebase or firebase-server) |
+| `conditions` | `object[]` | No | A list of conditions in descending order by priority. The values of the google.firebase.remoteconfig.v1.RemoteConfigCondition.name entries must be unique. |
+| `parameterGroups` | `object` | No | Map of parameter group names to their descriptions and grouped parameters. A group's name is mutable but must be unique among groups in the config. The name is limited to 256 characters and intended to be human-readable. Any Unicode characters are allowed. Groups have a list of parameters which allows users of the API to group parameters that are associated with the same feature or theme together for easy organizational access. |
+| `version` | `object` | No | Contains all metadata about a particular version of the Remote Config template. All fields are set at the time the specified Remote Config template was written. |
+| `parameters` | `object` | No | Map of parameter keys to their optional default values and optional conditional values. |
+| `ifMatch` | `string` | Yes | The ETag of the template being replaced (`etag` from remoteConfig.projects.getRemoteConfig), or `*` to replace whatever is published. |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  expression?: string,
+  name?: string,
+  etag?: string,
+  tagColor?: CONDITION_DISPLAY_COLOR_UNSPECIFIED | BLUE | BROWN | CYAN | DEEP_ORANGE | GREEN | INDIGO | LIME | ORANGE | PINK | PURPLE | TEAL
+}[]
+```
+</Accordion>
+
+<Accordion title="parameterGroups full type">
+
+```text
+Record<string, {
+  parameters?: Record<string, {
+    conditionalValues?: Record<string, {
+      personalizationValue?: {
+        personalizationId?: string
+      },
+      value?: string,
+      experimentValue?: {
+        experimentId?: string,
+        exposurePercent?: number,
+        variantValue?: {
+          value?: string,
+          noChange?: boolean,
+          variantId?: string
+        }[]
+      },
+      rolloutValue?: {
+        value?: string,
+        percent?: number,
+        rolloutId?: string
+      },
+      useInAppDefault?: boolean
+    }>,
+    name?: string,
+    etag?: string,
+    defaultValue?: {
+      personalizationValue?: {
+        personalizationId?: string
+      },
+      value?: string,
+      experimentValue?: {
+        experimentId?: string,
+        exposurePercent?: number,
+        variantValue?: {
+          value?: string,
+          noChange?: boolean,
+          variantId?: string
+        }[]
+      },
+      rolloutValue?: {
+        value?: string,
+        percent?: number,
+        rolloutId?: string
+      },
+      useInAppDefault?: boolean
+    },
+    valueType?: PARAMETER_VALUE_TYPE_UNSPECIFIED | STRING | BOOLEAN | NUMBER | JSON,
+    description?: string
+  }>,
+  description?: string,
+  name?: string,
+  etag?: string
+}>
+```
+</Accordion>
+
+<Accordion title="version full type">
+
+```text
+{
+  rollbackSource?: string | number,
+  description?: string,
+  updateUser?: {
+    email?: string,
+    imageUrl?: string,
+    name?: string
+  },
+  updateType?: REMOTE_CONFIG_UPDATE_TYPE_UNSPECIFIED | INCREMENTAL_UPDATE | FORCED_UPDATE | ROLLBACK,
+  isLegacy?: boolean,
+  versionNumber?: string | number,
+  updateOrigin?: REMOTE_CONFIG_UPDATE_ORIGIN_UNSPECIFIED | CONSOLE | REST_API | ADMIN_SDK_NODE,
+  updateTime?: string
+}
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+Record<string, {
+  conditionalValues?: Record<string, {
+    personalizationValue?: {
+      personalizationId?: string
+    },
+    value?: string,
+    experimentValue?: {
+      experimentId?: string,
+      exposurePercent?: number,
+      variantValue?: {
+        value?: string,
+        noChange?: boolean,
+        variantId?: string
+      }[]
+    },
+    rolloutValue?: {
+      value?: string,
+      percent?: number,
+      rolloutId?: string
+    },
+    useInAppDefault?: boolean
+  }>,
+  name?: string,
+  etag?: string,
+  defaultValue?: {
+    personalizationValue?: {
+      personalizationId?: string
+    },
+    value?: string,
+    experimentValue?: {
+      experimentId?: string,
+      exposurePercent?: number,
+      variantValue?: {
+        value?: string,
+        noChange?: boolean,
+        variantId?: string
+      }[]
+    },
+    rolloutValue?: {
+      value?: string,
+      percent?: number,
+      rolloutId?: string
+    },
+    useInAppDefault?: boolean
+  },
+  valueType?: PARAMETER_VALUE_TYPE_UNSPECIFIED | STRING | BOOLEAN | NUMBER | JSON,
+  description?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conditions` | `object[] \| null` | No | A list of conditions in descending order by priority. The values of the google.firebase.remoteconfig.v1.RemoteConfigCondition.name entries must be unique. |
+| `parameterGroups` | `object \| null` | No | Map of parameter group names to their descriptions and grouped parameters. A group's name is mutable but must be unique among groups in the config. The name is limited to 256 characters and intended to be human-readable. Any Unicode characters are allowed. Groups have a list of parameters which allows users of the API to group parameters that are associated with the same feature or theme together for easy organizational access. |
+| `version` | `object \| null` | No | Contains all metadata about a particular version of the Remote Config template. All fields are set at the time the specified Remote Config template was written. |
+| `parameters` | `object \| null` | No | Map of parameter keys to their optional default values and optional conditional values. |
+| `etag` | `string \| null` | No | The ETag of this template (from the response header). Pass it as `ifMatch` to publish a change, so a publish made in between is not overwritten. |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  expression?: string | null,
+  name?: string | null,
+  etag?: string | null,
+  tagColor?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="parameterGroups full type">
+
+```text
+Record<string, {
+  parameters?: Record<string, {
+    conditionalValues?: Record<string, {
+      personalizationValue?: {
+        personalizationId?: string | null
+      } | null,
+      value?: string | null,
+      experimentValue?: {
+        experimentId?: string | null,
+        exposurePercent?: number | null,
+        variantValue?: {
+          value?: string | null,
+          noChange?: boolean | null,
+          variantId?: string | null
+        }[] | null
+      } | null,
+      rolloutValue?: {
+        value?: string | null,
+        percent?: number | null,
+        rolloutId?: string | null
+      } | null,
+      useInAppDefault?: boolean | null
+    }> | null,
+    name?: string | null,
+    etag?: string | null,
+    defaultValue?: {
+      personalizationValue?: {
+        personalizationId?: string | null
+      } | null,
+      value?: string | null,
+      experimentValue?: {
+        experimentId?: string | null,
+        exposurePercent?: number | null,
+        variantValue?: {
+          value?: string | null,
+          noChange?: boolean | null,
+          variantId?: string | null
+        }[] | null
+      } | null,
+      rolloutValue?: {
+        value?: string | null,
+        percent?: number | null,
+        rolloutId?: string | null
+      } | null,
+      useInAppDefault?: boolean | null
+    } | null,
+    valueType?: string | null,
+    description?: string | null
+  }> | null,
+  description?: string | null,
+  name?: string | null,
+  etag?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="version full type">
+
+```text
+{
+  rollbackSource?: string | number | null,
+  description?: string | null,
+  updateUser?: {
+    email?: string | null,
+    imageUrl?: string | null,
+    name?: string | null
+  } | null,
+  updateType?: string | null,
+  isLegacy?: boolean | null,
+  versionNumber?: string | number | null,
+  updateOrigin?: string | null,
+  updateTime?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+Record<string, {
+  conditionalValues?: Record<string, {
+    personalizationValue?: {
+      personalizationId?: string | null
+    } | null,
+    value?: string | null,
+    experimentValue?: {
+      experimentId?: string | null,
+      exposurePercent?: number | null,
+      variantValue?: {
+        value?: string | null,
+        noChange?: boolean | null,
+        variantId?: string | null
+      }[] | null
+    } | null,
+    rolloutValue?: {
+      value?: string | null,
+      percent?: number | null,
+      rolloutId?: string | null
+    } | null,
+    useInAppDefault?: boolean | null
+  }> | null,
+  name?: string | null,
+  etag?: string | null,
+  defaultValue?: {
+    personalizationValue?: {
+      personalizationId?: string | null
+    } | null,
+    value?: string | null,
+    experimentValue?: {
+      experimentId?: string | null,
+      exposurePercent?: number | null,
+      variantValue?: {
+        value?: string | null,
+        noChange?: boolean | null,
+        variantId?: string | null
+      }[] | null
+    } | null,
+    rolloutValue?: {
+      value?: string | null,
+      percent?: number | null,
+      rolloutId?: string | null
+    } | null,
+    useInAppDefault?: boolean | null
+  } | null,
+  valueType?: string | null,
+  description?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remoteConfig.downloadDefaults
+
+`remoteConfig.remoteConfig.downloadDefaults`
+
+Get a project's current Remote Config template parameters and default values in JSON, property list (plist), or XML format. To download the server-side template defaults, use "firebase-server" as the namespace ID in [DownloadDefaultsRequest.name]
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.remoteConfig.remoteConfig.downloadDefaults({ project: 'projects/demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | Required. The Firebase project's Project ID or Project Number, prefixed with "projects/". Format: `projects/<id>`. |
+| `format` | `FORMAT_UNSPECIFIED \| XML \| PLIST \| JSON` | No | Required. The file structure to return. |
+| `name` | `string` | No | Optional. The name of the RemoteConfig to get defaults from. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/remoteConfig Project is a Firebase project ID or project number. Namespace is the namespace ID (e.g.: 'firebase' or 'firebase-server') |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## remoteConfig.listVersions
+
+`remoteConfig.remoteConfig.listVersions`
+
+Get a list of Remote Config template versions that have been published, sorted in reverse chronological order. Only the last 300 versions are stored (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.remoteConfig.remoteConfig.listVersions({ project: 'projects/demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageToken` | `string` | No | Optional. The next_page_token value returned from a previous List request, if any. |
+| `project` | `string` | Yes | Required. The Firebase project's Project ID or Project Number, prefixed with "projects/". Format: `projects/<id>`. |
+| `pageSize` | `number` | No | Optional. The maximum number of items to return per page. |
+| `parent` | `string` | No | Optional. The resource name of the RemoteConfig to list versions for. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/remoteConfig Project is a Firebase project ID or project number. Namespace is the namespace ID (e.g.: 'firebase' or 'firebase-server') |
+| `endVersionNumber` | `string \| number` | No | Optional. Specify the newest version number to include in the results. If specified, must be greater than zero. Defaults to the newest version. |
+| `startTime` | `string` | No | Optional. Specify the earliest update time to include in the results; any entries updated before this time are omitted. |
+| `endTime` | `string` | No | Optional. Specify the latest update time to include in the results; any entries updated on or after this time are omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | Token to retrieve the next page of results, or empty if there are no more results in the list. |
+| `versions` | `object[] \| null` | No | A list of version metadata objects, sorted in reverse chronological order. |
+
+<AccordionGroup>
+<Accordion title="versions full type">
+
+```text
+{
+  rollbackSource?: string | number | null,
+  description?: string | null,
+  updateUser?: {
+    email?: string | null,
+    imageUrl?: string | null,
+    name?: string | null
+  } | null,
+  updateType?: string | null,
+  isLegacy?: boolean | null,
+  versionNumber?: string | number | null,
+  updateOrigin?: string | null,
+  updateTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remoteConfig.rollback
+
+`remoteConfig.remoteConfig.rollback`
+
+Roll back a project's published Remote Config template to the one specified by the provided version number. A rollback is equivalent to getting a previously published Remote Config template, and re-publishing it using a force update
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firebase.api.remoteConfig.remoteConfig.rollback({ project: 'projects/demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | The Firebase project's Project ID or Project Number, prefixed with "projects/". This field is required if the `name` field is not provided. Format: `projects/<id>`. |
+| `body_project` | `string` | No | The Firebase project's Project ID or Project Number, prefixed with "projects/". This field is required if the `name` field is not provided. |
+| `versionNumber` | `string \| number` | No | Required. The version number of the RemoteConfig to roll back to. The specified version number must be less than the current version number, and not have been deleted due to staleness. |
+| `name` | `string` | No | Optional. The name of the RemoteConfig to rollback. Format: projects/&#123;project&#125;/namespaces/&#123;namespace&#125;/remoteConfig Project is a Firebase project ID or project number. Namespace is the namespace ID (e.g.: firebase or firebase-server) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conditions` | `object[] \| null` | No | A list of conditions in descending order by priority. The values of the google.firebase.remoteconfig.v1.RemoteConfigCondition.name entries must be unique. |
+| `parameterGroups` | `object \| null` | No | Map of parameter group names to their descriptions and grouped parameters. A group's name is mutable but must be unique among groups in the config. The name is limited to 256 characters and intended to be human-readable. Any Unicode characters are allowed. Groups have a list of parameters which allows users of the API to group parameters that are associated with the same feature or theme together for easy organizational access. |
+| `version` | `object \| null` | No | Contains all metadata about a particular version of the Remote Config template. All fields are set at the time the specified Remote Config template was written. |
+| `parameters` | `object \| null` | No | Map of parameter keys to their optional default values and optional conditional values. |
+| `etag` | `string \| null` | No | The ETag of this template (from the response header). Pass it as `ifMatch` to publish a change, so a publish made in between is not overwritten. |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  expression?: string | null,
+  name?: string | null,
+  etag?: string | null,
+  tagColor?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="parameterGroups full type">
+
+```text
+Record<string, {
+  parameters?: Record<string, {
+    conditionalValues?: Record<string, {
+      personalizationValue?: {
+        personalizationId?: string | null
+      } | null,
+      value?: string | null,
+      experimentValue?: {
+        experimentId?: string | null,
+        exposurePercent?: number | null,
+        variantValue?: {
+          value?: string | null,
+          noChange?: boolean | null,
+          variantId?: string | null
+        }[] | null
+      } | null,
+      rolloutValue?: {
+        value?: string | null,
+        percent?: number | null,
+        rolloutId?: string | null
+      } | null,
+      useInAppDefault?: boolean | null
+    }> | null,
+    name?: string | null,
+    etag?: string | null,
+    defaultValue?: {
+      personalizationValue?: {
+        personalizationId?: string | null
+      } | null,
+      value?: string | null,
+      experimentValue?: {
+        experimentId?: string | null,
+        exposurePercent?: number | null,
+        variantValue?: {
+          value?: string | null,
+          noChange?: boolean | null,
+          variantId?: string | null
+        }[] | null
+      } | null,
+      rolloutValue?: {
+        value?: string | null,
+        percent?: number | null,
+        rolloutId?: string | null
+      } | null,
+      useInAppDefault?: boolean | null
+    } | null,
+    valueType?: string | null,
+    description?: string | null
+  }> | null,
+  description?: string | null,
+  name?: string | null,
+  etag?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="version full type">
+
+```text
+{
+  rollbackSource?: string | number | null,
+  description?: string | null,
+  updateUser?: {
+    email?: string | null,
+    imageUrl?: string | null,
+    name?: string | null
+  } | null,
+  updateType?: string | null,
+  isLegacy?: boolean | null,
+  versionNumber?: string | number | null,
+  updateOrigin?: string | null,
+  updateTime?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+Record<string, {
+  conditionalValues?: Record<string, {
+    personalizationValue?: {
+      personalizationId?: string | null
+    } | null,
+    value?: string | null,
+    experimentValue?: {
+      experimentId?: string | null,
+      exposurePercent?: number | null,
+      variantValue?: {
+        value?: string | null,
+        noChange?: boolean | null,
+        variantId?: string | null
+      }[] | null
+    } | null,
+    rolloutValue?: {
+      value?: string | null,
+      percent?: number | null,
+      rolloutId?: string | null
+    } | null,
+    useInAppDefault?: boolean | null
+  }> | null,
+  name?: string | null,
+  etag?: string | null,
+  defaultValue?: {
+    personalizationValue?: {
+      personalizationId?: string | null
+    } | null,
+    value?: string | null,
+    experimentValue?: {
+      experimentId?: string | null,
+      exposurePercent?: number | null,
+      variantValue?: {
+        value?: string | null,
+        noChange?: boolean | null,
+        variantId?: string | null
+      }[] | null
+    } | null,
+    rolloutValue?: {
+      value?: string | null,
+      percent?: number | null,
+      rolloutId?: string | null
+    } | null,
+    useInAppDefault?: boolean | null
+  } | null,
+  valueType?: string | null,
+  description?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

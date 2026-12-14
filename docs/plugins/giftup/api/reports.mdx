@@ -1,0 +1,154 @@
+---
+title: "Gift Up! API: Reports"
+sidebarTitle: "Reports"
+description: "Gift Up! API reference for Reports: 2 `giftup.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gift Up! API reference](/plugins/giftup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getTransaction
+
+`reports.getTransaction`
+
+Retrieve a specific ledger report transaction by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.giftup.api.reports.getTransaction({ id: '9bb226d3-f286-4347-8ff9-6503586626c5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `eventOccuredOn` | `string \| null` | No | — |
+| `eventOccuredAtLocationId` | `string \| null` | No | — |
+| `eventType` | `string \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `referrer` | `string \| null` | No | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+| `orderId` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `giftUpFee` | `number \| string \| null` | No | — |
+| `whoName` | `string \| null` | No | — |
+| `whoEmail` | `string \| null` | No | — |
+| `orderDetails` | `object \| null` | No | — |
+| `giftCard` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="orderDetails full type">
+
+```text
+{
+  income?: number | null,
+  serviceFee?: number | null,
+  tip?: number | null,
+  shippingFee?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="giftCard full type">
+
+```text
+{
+  id?: string | null,
+  code?: string | null,
+  valueChange?: number | null,
+  unitChange?: number | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTransactions
+
+`reports.listTransactions`
+
+List ledger transactions filtered by date range, event type, user, location or code; returns transactions with total and hasMore
+
+**Risk:** `read`
+
+```ts
+await corsair.giftup.api.reports.listTransactions({ limit: 10, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventOccurredOnOrAfter` | `string` | No | — |
+| `eventOccurredOnOrBefore` | `string` | No | — |
+| `events` | `(OrderPlaced \| GiftCardCreated \| CreditAdded \| Redeemed \| Expired \| Unexpired \| Voided \| Reactivated)[]` | No | — |
+| `users` | `string[]` | No | — |
+| `locations` | `string[]` | No | — |
+| `code` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactions` | `object[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+| `hasMore` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transactions full type">
+
+```text
+{
+  id: string,
+  eventOccuredOn?: string | null,
+  eventOccuredAtLocationId?: string | null,
+  eventType?: string | null,
+  reason?: string | null,
+  referrer?: string | null,
+  metadata?: Record<string, any> | null,
+  orderId?: string | null,
+  currency?: string | null,
+  giftUpFee?: number | string | null,
+  whoName?: string | null,
+  whoEmail?: string | null,
+  orderDetails?: {
+    income?: number | null,
+    serviceFee?: number | null,
+    tip?: number | null,
+    shippingFee?: number | null
+  } | null,
+  giftCard?: {
+    id?: string | null,
+    code?: string | null,
+    valueChange?: number | null,
+    unitChange?: number | null,
+    title?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,162 @@
+---
+title: "LiteScrape API: Glassdoor"
+sidebarTitle: "Glassdoor"
+description: "LiteScrape API reference for Glassdoor: 1 `litescrape.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [LiteScrape API reference](/plugins/litescrape/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## search
+
+`glassdoor.search`
+
+Search Glassdoor jobs by keyword and location, with salary, seniority and remote filters
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.glassdoor.search({ q: 'software engineer', location_id: 1132348, location_type: 'C' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string \| null` | No | Job title, keywords or company. Omit to browse using only location and filters. |
+| `page` | `number` | No | One-based results page. Use next_page from the response to continue. |
+| `location` | `string \| null` | No | Free-text city, state, country or postal code. Use location_id and location_type for an exact location instead. |
+| `page_token` | `string \| null` | No | Copy next_page_token with its next_page and the same search parameters to continue. |
+| `location_id` | `number \| null` | No | Glassdoor location ID, for example 1132348 for New York. Omit for nationwide search. |
+| `location_type` | `C \| S \| N \| null` | No | Location type: C city, S state, N country. Required with location_id. |
+| `location_country` | `string \| null` | No | Restrict the free-text location to this two-letter country, for example GB for London, England. Requires location. |
+| `radius` | `number \| null` | No | Distance in miles; 0 means the exact location. Defaults to 25. |
+| `job_type` | `fulltime \| parttime \| contract \| temporary \| internship \| permanent \| null` | No | Employment type. Use job_types to select multiple types. |
+| `job_types` | `string[] \| null` | No | Employment attribute codes as a JSON array, for example ["CF3CP","NJXCK"]. Mutually exclusive with job_type. Codes are returned by include_filters. |
+| `from_age` | `number \| null` | No | Maximum posting age in days. |
+| `salary_min` | `number \| null` | No | Minimum annual salary in the search location's currency. |
+| `salary_max` | `number \| null` | No | Maximum annual salary in the search location's currency. |
+| `remote` | `boolean \| null` | No | True selects work-from-home or remote jobs. False includes all workplace types. |
+| `easy_apply` | `boolean \| null` | No | True selects Easy Apply jobs. False includes all application types. |
+| `seniority` | `internship \| entrylevel \| midseniorlevel \| director \| executive \| null` | No | Seniority filter. |
+| `company_id` | `number \| null` | No | Glassdoor employer ID; include_filters returns matching employer IDs. |
+| `company_sizes` | `number[] \| null` | No | Employer size categories as a JSON array: 1 tiny, 2 small, 3 medium, 4 large, 5 huge. |
+| `industry_id` | `number \| null` | No | Glassdoor industry ID; available values depend on the search and are returned by include_filters. |
+| `occupation_id` | `number \| null` | No | Glassdoor occupation category, such as 1007 Engineering. See include_filters. |
+| `city_id` | `number \| null` | No | Refine the search to a city ID from include_filters. |
+| `min_rating` | `number \| null` | No | Minimum employer rating. |
+| `sort` | `relevance \| date_asc \| date_desc \| null` | No | Relevance, oldest first, or newest first. |
+| `include_filters` | `boolean` | No | Return available filters, values, counts and employer names in available_filters. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_metadata` | `object \| null` | No | — |
+| `search_parameters` | `Record<string, any> \| null` | No | — |
+| `jobs_results` | `object[] \| null` | No | — |
+| `search_information` | `object \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `litescrape_pagination` | `object \| null` | No | — |
+| `available_filters` | `Record<string, any>[] \| null \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="search_metadata full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  processed_at?: string | null,
+  total_time_taken?: number | null,
+  source_url?: string | null | null,
+  json_endpoint?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jobs_results full type">
+
+```text
+{
+  position?: number | null,
+  job_id?: string | null,
+  title?: string | null,
+  link?: string | null,
+  company_name?: string | null | null,
+  company_slug?: string | null | null,
+  via?: string | null | null,
+  location?: string | null | null,
+  description?: string | null | null,
+  salary?: {
+    text?: string | null | null,
+    minimum?: number | null | null,
+    maximum?: number | null | null,
+    currency?: string | null | null,
+    interval?: string | null | null,
+    source?: string | null | null
+  } | null | null,
+  posted_at?: string | null | null,
+  posted?: string | null | null,
+  company_rating?: number | null | null,
+  company_logo?: string | null | null,
+  employment_types?: string[] | null | null,
+  workplace_types?: string[] | null | null,
+  is_remote?: boolean | null | null,
+  sponsored?: boolean | null | null,
+  apply_link?: string | null | null,
+  department?: string | null | null,
+  team?: string | null | null,
+  secondary_locations?: string[] | null | null,
+  compensation?: Record<string, any> | null | null,
+  addresses?: Record<string, any>[] | null | null,
+  attributes?: Record<string, any>[] | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="search_information full type">
+
+```text
+{
+  jobs_results_state?: string | null,
+  total_results?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  current?: number | null,
+  next?: string | null | null,
+  next_page?: number | null | null,
+  next_page_token?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="litescrape_pagination full type">
+
+```text
+{
+  current?: number | null,
+  next?: string | null | null,
+  next_page?: number | null | null,
+  next_page_token?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

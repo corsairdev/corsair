@@ -1,0 +1,814 @@
+---
+title: "MongoDB Atlas API: Mongo Db Cloud Users"
+sidebarTitle: "Mongo Db Cloud Users"
+description: "MongoDB Atlas API reference for Mongo Db Cloud Users: 16 `mongodbatlas.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MongoDB Atlas API reference](/plugins/mongodbatlas/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addGroupUserRole
+
+`mongoDbCloudUsers.addGroupUserRole`
+
+Add One Project Role to One MongoDB Cloud User: adds one project-level role to the MongoDB Cloud user
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.mongoDbCloudUsers.addGroupUserRole({ groupId: '5f43e7f0a1b2c3d4e5f60718', userId: '5f43e7f0a1b2c3d4e5f60718', groupRole: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `userId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the pending or active user in the project. If you need to lookup a user's `userId` or verify a user's status in the organization, use the Return All MongoDB Cloud Users in One Project resource and filter by `username`. |
+| `groupRole` | `string` | Yes | Project-level role to assign to or remove from the MongoDB Cloud user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the MongoDB Cloud user. |
+| `orgMembershipStatus` | `string \| null` | No | String enum that indicates the user's organization membership status: ACTIVE (member), PENDING (invited), `INVITATION_EXPIRED` (invitation expired), or `INVITATION_REJECTED` (invitation declined). |
+| `roles` | `string[] \| null` | No | One or more project-level roles assigned to the MongoDB Cloud user. |
+| `username` | `string \| null` | No | Email address that represents the username of the MongoDB Cloud user. |
+
+
+
+---
+
+## addGroupUsers
+
+`mongoDbCloudUsers.addGroupUsers`
+
+Add One MongoDB Cloud User to One Project: adds one MongoDB Cloud user to one project
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.mongoDbCloudUsers.addGroupUsers({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	roles: ['example'],
+	username: 'app-user',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `roles` | `string[]` | Yes | One or more project-level roles to assign the MongoDB Cloud user. |
+| `username` | `string` | Yes | Email address that represents the username of the MongoDB Cloud user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the MongoDB Cloud user. |
+| `orgMembershipStatus` | `string \| null` | No | String enum that indicates the user's organization membership status: ACTIVE (member), PENDING (invited), `INVITATION_EXPIRED` (invitation expired), or `INVITATION_REJECTED` (invitation declined). |
+| `roles` | `string[] \| null` | No | One or more project-level roles assigned to the MongoDB Cloud user. |
+| `username` | `string \| null` | No | Email address that represents the username of the MongoDB Cloud user. |
+
+
+
+---
+
+## addOrgRole
+
+`mongoDbCloudUsers.addOrgRole`
+
+Add One Organization Role to One MongoDB Cloud User: adds one organization-level role to the MongoDB Cloud user
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mongodbatlas.api.mongoDbCloudUsers.addOrgRole({ orgId: '5f43e7f0a1b2c3d4e5f60718', userId: '5f43e7f0a1b2c3d4e5f60718', orgRole: 'ORG_OWNER' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `userId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the pending or active user in the organization. If you need to lookup a user's `userId` or verify a user's status in the organization, use the Return All MongoDB Cloud Users in One Organization resource and filter by `username`. |
+| `orgRole` | `ORG_OWNER \| ORG_GROUP_CREATOR \| ORG_BILLING_ADMIN \| ORG_BILLING_READ_ONLY \| ORG_STREAM_PROCESSING_ADMIN \| ORG_READ_ONLY \| ORG_MEMBER` | Yes | Organization-level role. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the MongoDB Cloud user. |
+| `orgMembershipStatus` | `string \| null` | No | String enum that indicates the user's organization membership status: ACTIVE (member), PENDING (invited), `INVITATION_EXPIRED` (invitation expired), or `INVITATION_REJECTED` (invitation declined). |
+| `roles` | `object \| null` | No | Organization- and project-level roles assigned to one MongoDB Cloud user within one organization. |
+| `teamIds` | `string[] \| null` | No | List of unique 24-hexadecimal digit strings that identifies the teams to which this MongoDB Cloud user belongs. |
+| `username` | `string \| null` | No | Email address that represents the username of the MongoDB Cloud user. |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  groupRoleAssignments?: {
+    groupId?: string | null,
+    groupRoles?: string[] | null
+  }[] | null,
+  orgRoles?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addOrgTeamUser
+
+`mongoDbCloudUsers.addOrgTeamUser`
+
+Add One MongoDB Cloud User to One Team: adds one MongoDB Cloud user to one team
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.mongoDbCloudUsers.addOrgTeamUser({ orgId: '5f43e7f0a1b2c3d4e5f60718', teamId: '5f43e7f0a1b2c3d4e5f60718', id: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `teamId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the team to add the MongoDB Cloud user to. |
+| `id` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the MongoDB Cloud user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the MongoDB Cloud user. |
+| `orgMembershipStatus` | `string \| null` | No | String enum that indicates the user's organization membership status: ACTIVE (member), PENDING (invited), `INVITATION_EXPIRED` (invitation expired), or `INVITATION_REJECTED` (invitation declined). |
+| `roles` | `object \| null` | No | Organization- and project-level roles assigned to one MongoDB Cloud user within one organization. |
+| `teamIds` | `string[] \| null` | No | List of unique 24-hexadecimal digit strings that identifies the teams to which this MongoDB Cloud user belongs. |
+| `username` | `string \| null` | No | Email address that represents the username of the MongoDB Cloud user. |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  groupRoleAssignments?: {
+    groupId?: string | null,
+    groupRoles?: string[] | null
+  }[] | null,
+  orgRoles?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createOrgUser
+
+`mongoDbCloudUsers.createOrgUser`
+
+Add One MongoDB Cloud User to One Organization: invites one new or existing MongoDB Cloud user to join the organization
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mongodbatlas.api.mongoDbCloudUsers.createOrgUser({
+	orgId: '5f43e7f0a1b2c3d4e5f60718',
+	roles: {
+		orgRoles: ['ORG_OWNER'],
+	},
+	username: 'app-user',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `roles` | `object` | Yes | Organization and project level roles to assign the MongoDB Cloud user within one organization. |
+| `teamIds` | `string[]` | No | List of unique 24-hexadecimal digit strings that identifies the teams to which this MongoDB Cloud user belongs. |
+| `username` | `string` | Yes | Email address that represents the username of the MongoDB Cloud user. |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  groupRoleAssignments?: {
+    groupId?: string,
+    groupRoles?: string[]
+  }[],
+  orgRoles: (ORG_OWNER | ORG_GROUP_CREATOR | ORG_BILLING_ADMIN | ORG_BILLING_READ_ONLY | ORG_STREAM_PROCESSING_ADMIN | ORG_READ_ONLY | ORG_MEMBER)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the MongoDB Cloud user. |
+| `orgMembershipStatus` | `string \| null` | No | String enum that indicates the user's organization membership status: ACTIVE (member), PENDING (invited), `INVITATION_EXPIRED` (invitation expired), or `INVITATION_REJECTED` (invitation declined). |
+| `roles` | `object \| null` | No | Organization- and project-level roles assigned to one MongoDB Cloud user within one organization. |
+| `teamIds` | `string[] \| null` | No | List of unique 24-hexadecimal digit strings that identifies the teams to which this MongoDB Cloud user belongs. |
+| `username` | `string \| null` | No | Email address that represents the username of the MongoDB Cloud user. |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  groupRoleAssignments?: {
+    groupId?: string | null,
+    groupRoles?: string[] | null
+  }[] | null,
+  orgRoles?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGroupUser
+
+`mongoDbCloudUsers.getGroupUser`
+
+Return One MongoDB Cloud User in One Project: returns information about the specified MongoDB Cloud user within the context of the specified project
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.mongoDbCloudUsers.getGroupUser({ groupId: '5f43e7f0a1b2c3d4e5f60718', userId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `userId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the pending or active user in the project. If you need to lookup a user's `userId` or verify a user's status in the organization, use the Return All MongoDB Cloud Users in One Project resource and filter by `username`. |
+| `orgMembershipStatuses` | `(PENDING \| ACTIVE \| INVITATION_EXPIRED \| INVITATION_REJECTED)[]` | No | Organization membership status to filter users by. You can supply this parameter multiple times. Allowed values: `ACTIVE`, `PENDING`, `INVITATION_EXPIRED`, `INVITATION_REJECTED`. If you exclude this parameter, this resource returns ACTIVE and PENDING users. Not supported in deprecated versions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the MongoDB Cloud user. |
+| `orgMembershipStatus` | `string \| null` | No | String enum that indicates the user's organization membership status: ACTIVE (member), PENDING (invited), `INVITATION_EXPIRED` (invitation expired), or `INVITATION_REJECTED` (invitation declined). |
+| `roles` | `string[] \| null` | No | One or more project-level roles assigned to the MongoDB Cloud user. |
+| `username` | `string \| null` | No | Email address that represents the username of the MongoDB Cloud user. |
+
+
+
+---
+
+## getOrgUser
+
+`mongoDbCloudUsers.getOrgUser`
+
+Return One MongoDB Cloud User in One Organization: returns information about the specified MongoDB Cloud user within the context of the specified organization
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.mongoDbCloudUsers.getOrgUser({ orgId: '5f43e7f0a1b2c3d4e5f60718', userId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `userId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the pending or active user in the organization. If you need to lookup a user's `userId` or verify a user's status in the organization, use the Return All MongoDB Cloud Users in One Organization resource and filter by `username`. |
+| `orgMembershipStatuses` | `(PENDING \| ACTIVE \| INVITATION_EXPIRED \| INVITATION_REJECTED)[]` | No | Organization membership status to filter users by. You can supply this parameter multiple times. Allowed values: `ACTIVE`, `PENDING`, `INVITATION_EXPIRED`, `INVITATION_REJECTED`. If you exclude this parameter, this resource returns ACTIVE and PENDING users. Not supported in deprecated versions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the MongoDB Cloud user. |
+| `orgMembershipStatus` | `string \| null` | No | String enum that indicates the user's organization membership status: ACTIVE (member), PENDING (invited), `INVITATION_EXPIRED` (invitation expired), or `INVITATION_REJECTED` (invitation declined). |
+| `roles` | `object \| null` | No | Organization- and project-level roles assigned to one MongoDB Cloud user within one organization. |
+| `teamIds` | `string[] \| null` | No | List of unique 24-hexadecimal digit strings that identifies the teams to which this MongoDB Cloud user belongs. |
+| `username` | `string \| null` | No | Email address that represents the username of the MongoDB Cloud user. |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  groupRoleAssignments?: {
+    groupId?: string | null,
+    groupRoles?: string[] | null
+  }[] | null,
+  orgRoles?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGroupUsers
+
+`mongoDbCloudUsers.listGroupUsers`
+
+Return All MongoDB Cloud Users in One Project: returns details about the pending and active MongoDB Cloud users associated with the specified project (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.mongoDbCloudUsers.listGroupUsers({ groupId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+| `flattenTeams` | `boolean` | No | Flag that indicates whether the returned list should include users who belong to a team with a role in this project. You might not have assigned the individual users a role in this project. If `"flattenTeams" : false`, this resource returns only users with a role in the project. If `"flattenTeams" : true`, this resource returns both users with roles in the project and users who belong to teams with roles in the project. |
+| `includeOrgUsers` | `boolean` | No | Flag that indicates whether the returned list should include users with implicit access to the project, the Organization Owner or Organization Read Only role. You might not have assigned the individual users a role in this project. If `"includeOrgUsers": false`, this resource returns only users with a role in the project. If `"includeOrgUsers": true`, this resource returns both users with roles in the project and users who have implicit access to the project through their organization role. |
+| `orgMembershipStatus` | `string` | No | Deprecated: Use `orgMembershipStatuses` instead. Organization membership status to filter users by. Allowed values: `ACTIVE`, `PENDING`, `INVITATION_EXPIRED`, `INVITATION_REJECTED`. If you exclude this parameter, this resource returns ACTIVE and PENDING users. Not supported in deprecated versions. |
+| `orgMembershipStatuses` | `(PENDING \| ACTIVE \| INVITATION_EXPIRED \| INVITATION_REJECTED)[]` | No | Organization membership status to filter users by. You can supply this parameter multiple times. Allowed values: `ACTIVE`, `PENDING`, `INVITATION_EXPIRED`, `INVITATION_REJECTED`. Replaces the deprecated `orgMembershipStatus` parameter. If you exclude this parameter, this resource returns ACTIVE and PENDING users. Cannot be combined with `orgMembershipStatus`. Not supported in deprecated versions. |
+| `username` | `string` | No | Email address to filter users by. Not supported in deprecated versions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  orgMembershipStatus?: string | null,
+  roles?: string[] | null,
+  username?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOrgUsers
+
+`mongoDbCloudUsers.listOrgUsers`
+
+Return All MongoDB Cloud Users in One Organization: returns details about the pending and active MongoDB Cloud users associated with the specified organization (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.mongoDbCloudUsers.listOrgUsers({ orgId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+| `username` | `string` | No | Email address to filter users by. Not supported in deprecated versions. |
+| `orgMembershipStatus` | `string` | No | Deprecated: Use `orgMembershipStatuses` instead. Organization membership status to filter users by. Allowed values: `ACTIVE`, `PENDING`, `INVITATION_EXPIRED`, `INVITATION_REJECTED`. If you exclude this parameter, this resource returns ACTIVE and PENDING users. Not supported in deprecated versions. |
+| `orgMembershipStatuses` | `(PENDING \| ACTIVE \| INVITATION_EXPIRED \| INVITATION_REJECTED)[]` | No | Organization membership status to filter users by. You can supply this parameter multiple times. Allowed values: `ACTIVE`, `PENDING`, `INVITATION_EXPIRED`, `INVITATION_REJECTED`. Replaces the deprecated `orgMembershipStatus` parameter. If you exclude this parameter, this resource returns ACTIVE and PENDING users. Cannot be combined with `orgMembershipStatus`. Not supported in deprecated versions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  orgMembershipStatus?: string | null,
+  roles?: {
+    groupRoleAssignments?: {
+      groupId?: string | null,
+      groupRoles?: string[] | null
+    }[] | null,
+    orgRoles?: string[] | null
+  } | null,
+  teamIds?: string[] | null,
+  username?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTeamUsers
+
+`mongoDbCloudUsers.listTeamUsers`
+
+Return All MongoDB Cloud Users Assigned to One Team: returns details about the pending and active MongoDB Cloud users associated with the specified team in the organization (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.mongoDbCloudUsers.listTeamUsers({ orgId: '5f43e7f0a1b2c3d4e5f60718', teamId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+| `teamId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the team whose application users you want to return. |
+| `username` | `string` | No | Email address to filter users by. Not supported in deprecated versions. |
+| `orgMembershipStatus` | `string` | No | Deprecated: Use `orgMembershipStatuses` instead. Organization membership status to filter users by. Allowed values: `ACTIVE`, `PENDING`, `INVITATION_EXPIRED`, `INVITATION_REJECTED`. If you exclude this parameter, this resource returns ACTIVE and PENDING users. Not supported in deprecated versions. |
+| `orgMembershipStatuses` | `(PENDING \| ACTIVE \| INVITATION_EXPIRED \| INVITATION_REJECTED)[]` | No | Organization membership status to filter users by. You can supply this parameter multiple times. Allowed values: `ACTIVE`, `PENDING`, `INVITATION_EXPIRED`, `INVITATION_REJECTED`. Replaces the deprecated `orgMembershipStatus` parameter. If you exclude this parameter, this resource returns ACTIVE and PENDING users. Cannot be combined with `orgMembershipStatus`. Not supported in deprecated versions. |
+| `userId` | `string` | No | Unique 24-hexadecimal digit string to filter users by. Not supported in deprecated versions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  orgMembershipStatus?: string | null,
+  roles?: {
+    groupRoleAssignments?: {
+      groupId?: string | null,
+      groupRoles?: string[] | null
+    }[] | null,
+    orgRoles?: string[] | null
+  } | null,
+  teamIds?: string[] | null,
+  username?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeGroupUser
+
+`mongoDbCloudUsers.removeGroupUser`
+
+Remove One MongoDB Cloud User from One Project: removes one MongoDB Cloud user from the specified project
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.mongoDbCloudUsers.removeGroupUser({ groupId: '5f43e7f0a1b2c3d4e5f60718', userId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `userId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the pending or active user in the project. If you need to lookup a user's `userId` or verify a user's status in the organization, use the [Return All MongoDB Cloud Users in One Project](#tag/MongoDB-Cloud-Users/operation/listProjectUsers) resource and filter by `username`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## removeGroupUserRole
+
+`mongoDbCloudUsers.removeGroupUserRole`
+
+Remove One Project Role from One MongoDB Cloud User: removes one project-level role from the MongoDB Cloud user
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mongodbatlas.api.mongoDbCloudUsers.removeGroupUserRole({ groupId: '5f43e7f0a1b2c3d4e5f60718', userId: '5f43e7f0a1b2c3d4e5f60718', groupRole: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `userId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the pending or active user in the project. If you need to lookup a user's `userId` or verify a user's status in the organization, use the Return All MongoDB Cloud Users in One Project resource and filter by `username`. |
+| `groupRole` | `string` | Yes | Project-level role to assign to or remove from the MongoDB Cloud user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the MongoDB Cloud user. |
+| `orgMembershipStatus` | `string \| null` | No | String enum that indicates the user's organization membership status: ACTIVE (member), PENDING (invited), `INVITATION_EXPIRED` (invitation expired), or `INVITATION_REJECTED` (invitation declined). |
+| `roles` | `string[] \| null` | No | One or more project-level roles assigned to the MongoDB Cloud user. |
+| `username` | `string \| null` | No | Email address that represents the username of the MongoDB Cloud user. |
+
+
+
+---
+
+## removeOrgRole
+
+`mongoDbCloudUsers.removeOrgRole`
+
+Remove One Organization Role from One MongoDB Cloud User: removes one organization-level role from the MongoDB Cloud user
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mongodbatlas.api.mongoDbCloudUsers.removeOrgRole({ orgId: '5f43e7f0a1b2c3d4e5f60718', userId: '5f43e7f0a1b2c3d4e5f60718', orgRole: 'ORG_OWNER' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `userId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the pending or active user in the organization. If you need to lookup a user's `userId` or verify a user's status in the organization, use the Return All MongoDB Cloud Users in One Organization resource and filter by `username`. |
+| `orgRole` | `ORG_OWNER \| ORG_GROUP_CREATOR \| ORG_BILLING_ADMIN \| ORG_BILLING_READ_ONLY \| ORG_STREAM_PROCESSING_ADMIN \| ORG_READ_ONLY \| ORG_MEMBER` | Yes | Organization-level role. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the MongoDB Cloud user. |
+| `orgMembershipStatus` | `string \| null` | No | String enum that indicates the user's organization membership status: ACTIVE (member), PENDING (invited), `INVITATION_EXPIRED` (invitation expired), or `INVITATION_REJECTED` (invitation declined). |
+| `roles` | `object \| null` | No | Organization- and project-level roles assigned to one MongoDB Cloud user within one organization. |
+| `teamIds` | `string[] \| null` | No | List of unique 24-hexadecimal digit strings that identifies the teams to which this MongoDB Cloud user belongs. |
+| `username` | `string \| null` | No | Email address that represents the username of the MongoDB Cloud user. |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  groupRoleAssignments?: {
+    groupId?: string | null,
+    groupRoles?: string[] | null
+  }[] | null,
+  orgRoles?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeOrgTeamUser
+
+`mongoDbCloudUsers.removeOrgTeamUser`
+
+Remove One MongoDB Cloud User from One Team: removes one MongoDB Cloud user from one team
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mongodbatlas.api.mongoDbCloudUsers.removeOrgTeamUser({ orgId: '5f43e7f0a1b2c3d4e5f60718', teamId: '5f43e7f0a1b2c3d4e5f60718', id: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `teamId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the team to remove the MongoDB user from. |
+| `id` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the MongoDB Cloud user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the MongoDB Cloud user. |
+| `orgMembershipStatus` | `string \| null` | No | String enum that indicates the user's organization membership status: ACTIVE (member), PENDING (invited), `INVITATION_EXPIRED` (invitation expired), or `INVITATION_REJECTED` (invitation declined). |
+| `roles` | `object \| null` | No | Organization- and project-level roles assigned to one MongoDB Cloud user within one organization. |
+| `teamIds` | `string[] \| null` | No | List of unique 24-hexadecimal digit strings that identifies the teams to which this MongoDB Cloud user belongs. |
+| `username` | `string \| null` | No | Email address that represents the username of the MongoDB Cloud user. |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  groupRoleAssignments?: {
+    groupId?: string | null,
+    groupRoles?: string[] | null
+  }[] | null,
+  orgRoles?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeOrgUser
+
+`mongoDbCloudUsers.removeOrgUser`
+
+Remove One MongoDB Cloud User from One Organization: removes one MongoDB Cloud user in the specified organization
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.mongoDbCloudUsers.removeOrgUser({ orgId: '5f43e7f0a1b2c3d4e5f60718', userId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `userId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the pending or active user in the organization. If you need to lookup a user's `userId` or verify a user's status in the organization, use the [Return All MongoDB Cloud Users in One Organization](#tag/MongoDB-Cloud-Users/operation/listOrganizationUsers) resource and filter by `username`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## updateOrgUser
+
+`mongoDbCloudUsers.updateOrgUser`
+
+Update One MongoDB Cloud User in One Organization: updates one MongoDB Cloud user in the specified organization
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.mongoDbCloudUsers.updateOrgUser({ orgId: '5f43e7f0a1b2c3d4e5f60718', userId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `userId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the pending or active user in the organization. If you need to lookup a user's `userId` or verify a user's status in the organization, use the Return All MongoDB Cloud Users in One Organization resource and filter by `username`. |
+| `roles` | `object` | No | Organization and project level roles to assign the MongoDB Cloud user within one organization. |
+| `teamIds` | `string[]` | No | List of unique 24-hexadecimal digit strings that identifies the teams to assign the MongoDB Cloud user. |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  groupRoleAssignments?: {
+    groupId?: string,
+    groupRoles?: string[]
+  }[],
+  orgRoles: (ORG_OWNER | ORG_GROUP_CREATOR | ORG_BILLING_ADMIN | ORG_BILLING_READ_ONLY | ORG_STREAM_PROCESSING_ADMIN | ORG_READ_ONLY | ORG_MEMBER)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the MongoDB Cloud user. |
+| `orgMembershipStatus` | `string \| null` | No | String enum that indicates the user's organization membership status: ACTIVE (member), PENDING (invited), `INVITATION_EXPIRED` (invitation expired), or `INVITATION_REJECTED` (invitation declined). |
+| `roles` | `object \| null` | No | Organization- and project-level roles assigned to one MongoDB Cloud user within one organization. |
+| `teamIds` | `string[] \| null` | No | List of unique 24-hexadecimal digit strings that identifies the teams to which this MongoDB Cloud user belongs. |
+| `username` | `string \| null` | No | Email address that represents the username of the MongoDB Cloud user. |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  groupRoleAssignments?: {
+    groupId?: string | null,
+    groupRoles?: string[] | null
+  }[] | null,
+  orgRoles?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

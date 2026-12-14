@@ -1,0 +1,108 @@
+---
+title: "Dovetail API: Highlights"
+sidebarTitle: "Highlights"
+description: "Dovetail API reference for Highlights: 1 `dovetail.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Dovetail API reference](/plugins/dovetail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`highlights.list`
+
+List highlights from your Dovetail workspace with optional filtering and pagination. Use this action to retrieve highlights that have been created across your notes and projects. Supports filtering by project or note, and cursor-based pagination for large result sets.
+
+**Risk:** `read`
+
+```ts
+await corsair.dovetail.api.highlights.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object` | No | — |
+| `filter` | `object` | No | — |
+| `sort` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  start_cursor?: string,
+  limit?: number
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+  project_id?: string,
+  tag_id?: string,
+  highlight_id?: string,
+  created_at?: {
+    gt?: string,
+    gte?: string,
+    lt?: string,
+    lte?: string
+  },
+  updated_at?: {
+    gt?: string,
+    gte?: string,
+    lt?: string,
+    lte?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `page` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  project_id?: string,
+  note_id?: string,
+  tag_id?: string | null,
+  text?: string,
+  start_time?: number | null,
+  end_time?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  total_count?: number,
+  has_more?: boolean,
+  next_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

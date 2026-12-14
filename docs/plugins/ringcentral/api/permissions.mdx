@@ -1,0 +1,419 @@
+---
+title: "RingCentral API: Permissions"
+sidebarTitle: "Permissions"
+description: "RingCentral API reference for Permissions: 6 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## check
+
+`permissions.check`
+
+Check User Permission. Checks if a certain user permission is activated for a particular extension. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.permissions.check({ accountId: '~', extensionId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `permissionId` | `string` | No | — |
+| `targetExtensionId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | — |
+| `successful` | `boolean \| null` | No | — |
+| `details` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  permission?: {
+    uri?: string | null,
+    id?: string | null,
+    siteCompatible?: string | null,
+    readOnly?: boolean | null,
+    assignable?: boolean | null,
+    permissionsCapabilities?: {
+      enabled?: boolean | null,
+      manageEnabled?: boolean | null,
+      grantEnabled?: boolean | null
+    } | null
+  } | null,
+  effectiveRole?: {
+    uri?: string | null,
+    id?: string | null
+  } | null,
+  scopes?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`permissions.get`
+
+Get Permission. Returns a user permission by ID. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.permissions.get({ permissionId: 'ReadMessages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permissionId` | `string` | Yes | Internal identifier of a user permission |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `displayName` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `assignable` | `boolean \| null` | No | — |
+| `readOnly` | `boolean \| null` | No | — |
+| `siteCompatible` | `string \| null` | No | Site compatibility flag set for permission |
+| `category` | `object \| null` | No | — |
+| `includedPermissions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="category full type">
+
+```text
+{
+  uri?: string | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="includedPermissions full type">
+
+```text
+{
+  uri?: string | null,
+  id?: string | null,
+  siteCompatible?: string | null,
+  readOnly?: boolean | null,
+  assignable?: boolean | null,
+  permissionsCapabilities?: {
+    enabled?: boolean | null,
+    manageEnabled?: boolean | null,
+    grantEnabled?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCategory
+
+`permissions.getCategory`
+
+Get Permission Category. Returns a permission category by ID. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.permissions.getCategory({ permissionCategoryId: 'Messages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permissionCategoryId` | `string` | Yes | Internal identifier of a category |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `displayName` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+
+
+
+---
+
+## getProfile
+
+`permissions.getProfile`
+
+Get Authorization Profile. Returns a list of user permissions granted at authorization procedure. Please note: Some permissions may be restricted by extension type. Rate limit group: Medium.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.permissions.getProfile({ accountId: '~', extensionId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `targetExtensionId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | — |
+| `permissions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  permission?: {
+    uri?: string | null,
+    id?: string | null,
+    siteCompatible?: string | null,
+    readOnly?: boolean | null,
+    assignable?: boolean | null,
+    permissionsCapabilities?: {
+      enabled?: boolean | null,
+      manageEnabled?: boolean | null,
+      grantEnabled?: boolean | null
+    } | null
+  } | null,
+  effectiveRole?: {
+    uri?: string | null,
+    id?: string | null
+  } | null,
+  scopes?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`permissions.list`
+
+List Permissions. Returns a list of extension user permissions. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.permissions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The result set page number (1-indexed) to return |
+| `perPage` | `number` | No | The number of items per page. If provided value in the request is greater than a maximum, the maximum value is applied |
+| `assignable` | `boolean` | No | Specifies whether to return only assignable permissions |
+| `servicePlanId` | `string` | No | Internal identifier of a service plan |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | — |
+| `records` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+| `navigation` | `object \| null` | No | Links to other pages of the current result set |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  uri?: string | null,
+  id?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  assignable?: boolean | null,
+  readOnly?: boolean | null,
+  siteCompatible?: string | null,
+  category?: {
+    uri?: string | null,
+    id?: string | null
+  } | null,
+  includedPermissions?: {
+    uri?: string | null,
+    id?: string | null,
+    siteCompatible?: string | null,
+    readOnly?: boolean | null,
+    assignable?: boolean | null,
+    permissionsCapabilities?: {
+      enabled?: boolean | null,
+      manageEnabled?: boolean | null,
+      grantEnabled?: boolean | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | null,
+  page?: number | null,
+  pageStart?: number | null,
+  pageEnd?: number | null,
+  totalPages?: number | null,
+  totalElements?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="navigation full type">
+
+```text
+{
+  firstPage?: {
+    uri?: string | null
+  } | null,
+  nextPage?: {
+    uri?: string | null
+  } | null,
+  previousPage?: {
+    uri?: string | null
+  } | null,
+  lastPage?: {
+    uri?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategories
+
+`permissions.listCategories`
+
+List Permission Categories. Returns a list of permission categories. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.permissions.listCategories({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The result set page number (1-indexed) to return |
+| `perPage` | `number` | No | The number of items per page. If provided value in the request is greater than a maximum, the maximum value is applied |
+| `servicePlanId` | `string` | No | Internal identifier of a service plan |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | — |
+| `records` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+| `navigation` | `object \| null` | No | Links to other pages of the current result set |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  uri?: string | null,
+  id?: string | null,
+  displayName?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | null,
+  page?: number | null,
+  pageStart?: number | null,
+  pageEnd?: number | null,
+  totalPages?: number | null,
+  totalElements?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="navigation full type">
+
+```text
+{
+  firstPage?: {
+    uri?: string | null
+  } | null,
+  nextPage?: {
+    uri?: string | null
+  } | null,
+  previousPage?: {
+    uri?: string | null
+  } | null,
+  lastPage?: {
+    uri?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

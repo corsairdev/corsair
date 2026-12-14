@@ -128,8 +128,8 @@ describe('makeScheduleonceRequest', () => {
 		expect(error).toBeInstanceOf(ApiError);
 		if (!(error instanceof ApiError)) throw error;
 		expect(error.status).toBe(401);
-		// Core's own message; OnceHub's reason stays on the body.
-		expect(error.message).toBe('Unauthorized');
+		// Core's status word with OnceHub's reason after it.
+		expect(error.message).toBe('Unauthorized: Invalid API key.');
 		expect(error.body).toEqual({
 			type: 'authentication_error',
 			message: 'Invalid API key.',
@@ -189,7 +189,9 @@ describe('makeScheduleonceRequest', () => {
 		expect(error).toBeInstanceOf(ApiError);
 		if (!(error instanceof ApiError)) throw error;
 		expect(error.status).toBe(403);
-		expect(error.message).toBe('Forbidden');
+		expect(error.message).toBe(
+			'Forbidden: Your account plan does not support API access.',
+		);
 		expect(oncehubErrorBody(error).message).toBe(
 			'Your account plan does not support API access.',
 		);

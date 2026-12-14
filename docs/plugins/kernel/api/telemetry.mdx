@@ -1,0 +1,223 @@
+---
+title: "Kernel API: Telemetry"
+sidebarTitle: "Telemetry"
+description: "Kernel API reference for Telemetry: 5 `kernel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Kernel API reference](/plugins/kernel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## destinations.create
+
+`telemetry.destinations.create`
+
+Add an OTLP destination that browser sessions export telemetry to.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.telemetry.destinations.create({ name: 'my-name', endpoint: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string` | No | — |
+| `endpoint` | `string` | Yes | Base endpoint of the OTLP/HTTP collector, without a signal path. Kernel appends the signal path itself, so pass `https://api.honeycomb.io` rather than `https://api.honeycomb.io/v1/logs`. If your provider's docs give you a signal-specific URL, drop the trailing `/v1/logs`, `/v1/traces`, or `/v1/metrics` — an endpoint that already carries one is rejected. Must be http or https, must resolve to a public address, and must carry no query string or fragment. Examples: `https://api.honeycomb.io`, `https://otlp-gateway-prod-us-east-0.grafana.net/otlp`, `https://otlp.datadoghq.com` (Datadog's OTLP intake for US1, not its logs intake). |
+| `headers` | `Record<string, string>` | No | Headers sent with each export request, typically an ingestion key. Encrypted at rest and returned redacted. Names and values must be valid HTTP header tokens, and the names and values together cannot exceed 8192 bytes. Names are matched case-insensitively and stored canonicalized, so supplying two spellings of one header is rejected. |
+| `name` | `string` | Yes | Unique within the organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `consecutive_failures` | `number \| null` | No | Failed deliveries since the last success, as observed by the relay process that wrote the latest outcome. Zero means the most recently recorded outcome succeeded. |
+| `created_at` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `endpoint` | `string \| null` | No | OTLP/HTTP endpoint telemetry is sent to. |
+| `headers` | `Record<string, string> \| null` | No | Headers sent with each export request. Names are returned in canonical form (`Authorization`, not `authorization`). Non-dashboard reads return values redacted as empty strings, so the keys are visible but the credentials are not. Dashboard reads return the stored values. |
+| `id` | `string \| null` | No | — |
+| `last_error` | `string \| null` | No | Sanitized class of the delivery failure recorded at `last_error_at`. It is retained after a later success, so its presence does not mean the destination is currently failing. Response bodies, endpoint URLs, credentials, and raw transport errors are never returned. |
+| `last_error_at` | `string \| null` | No | Timestamp of the most recent failed delivery. It is retained after a later success, so it can predate `last_export_at`. Read `consecutive_failures` to tell whether the destination is currently failing. |
+| `last_export_at` | `string \| null` | No | Timestamp of the most recent successful delivery. Moves only on success. |
+| `name` | `string \| null` | No | Unique within the organization. Usable in place of the ID when selecting a destination, so it cannot be shaped like an ID. |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## destinations.delete
+
+`telemetry.destinations.delete`
+
+Delete an OTLP telemetry destination. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kernel.api.telemetry.destinations.delete({ id_or_name: 'my-destination' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | OTLP destination ID or name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kernel accepted the call; it answers with no body. |
+
+
+
+---
+
+## destinations.get
+
+`telemetry.destinations.get`
+
+Get an OTLP telemetry destination.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.telemetry.destinations.get({ id_or_name: 'my-destination' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | OTLP destination ID or name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `consecutive_failures` | `number \| null` | No | Failed deliveries since the last success, as observed by the relay process that wrote the latest outcome. Zero means the most recently recorded outcome succeeded. |
+| `created_at` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `endpoint` | `string \| null` | No | OTLP/HTTP endpoint telemetry is sent to. |
+| `headers` | `Record<string, string> \| null` | No | Headers sent with each export request. Names are returned in canonical form (`Authorization`, not `authorization`). Non-dashboard reads return values redacted as empty strings, so the keys are visible but the credentials are not. Dashboard reads return the stored values. |
+| `id` | `string \| null` | No | — |
+| `last_error` | `string \| null` | No | Sanitized class of the delivery failure recorded at `last_error_at`. It is retained after a later success, so its presence does not mean the destination is currently failing. Response bodies, endpoint URLs, credentials, and raw transport errors are never returned. |
+| `last_error_at` | `string \| null` | No | Timestamp of the most recent failed delivery. It is retained after a later success, so it can predate `last_export_at`. Read `consecutive_failures` to tell whether the destination is currently failing. |
+| `last_export_at` | `string \| null` | No | Timestamp of the most recent successful delivery. Moves only on success. |
+| `name` | `string \| null` | No | Unique within the organization. Usable in place of the ID when selecting a destination, so it cannot be shaped like an ID. |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## destinations.list
+
+`telemetry.destinations.list`
+
+List OTLP telemetry destinations.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.telemetry.destinations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Limit the number of destinations to return. |
+| `offset` | `number` | No | Offset the number of destinations to return. |
+| `query` | `string` | No | Case-insensitive substring match against destination name or endpoint. IDs match by exact value. |
+| `name` | `string` | No | Exact-match filter on destination name using the database collation. In production, matching is case- and accent-insensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `has_more` | `boolean` | Yes | True when more results follow; pass next_offset as offset to read them. |
+| `next_offset` | `number \| null` | Yes | Value for `offset` that reads the next page, or null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  consecutive_failures?: number | null,
+  created_at?: string | null,
+  description?: string | null,
+  endpoint?: string | null,
+  headers?: Record<string, string> | null,
+  id?: string | null,
+  last_error?: string | null,
+  last_error_at?: string | null,
+  last_export_at?: string | null,
+  name?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## destinations.update
+
+`telemetry.destinations.update`
+
+Update an OTLP telemetry destination.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.telemetry.destinations.update({ id_or_name: 'my-destination' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | OTLP destination ID or name |
+| `description` | `string` | No | — |
+| `endpoint` | `string` | No | Base endpoint of the OTLP/HTTP collector, without a signal path. Same rules as on create. |
+| `headers` | `Record<string, string \| null>` | No | Edits stored headers key by key rather than replacing the map. A string value adds or replaces that header, `null` deletes it, and any key you omit is left as it is. Names are matched case-insensitively, so `authorization` replaces a stored `Authorization` rather than adding a second entry. This is the credential rotation path; sessions already exporting pick up the new values without restarting. Names and values must be valid HTTP header tokens, and the names and values together cannot exceed 8192 bytes. |
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `consecutive_failures` | `number \| null` | No | Failed deliveries since the last success, as observed by the relay process that wrote the latest outcome. Zero means the most recently recorded outcome succeeded. |
+| `created_at` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `endpoint` | `string \| null` | No | OTLP/HTTP endpoint telemetry is sent to. |
+| `headers` | `Record<string, string> \| null` | No | Headers sent with each export request. Names are returned in canonical form (`Authorization`, not `authorization`). Non-dashboard reads return values redacted as empty strings, so the keys are visible but the credentials are not. Dashboard reads return the stored values. |
+| `id` | `string \| null` | No | — |
+| `last_error` | `string \| null` | No | Sanitized class of the delivery failure recorded at `last_error_at`. It is retained after a later success, so its presence does not mean the destination is currently failing. Response bodies, endpoint URLs, credentials, and raw transport errors are never returned. |
+| `last_error_at` | `string \| null` | No | Timestamp of the most recent failed delivery. It is retained after a later success, so it can predate `last_export_at`. Read `consecutive_failures` to tell whether the destination is currently failing. |
+| `last_export_at` | `string \| null` | No | Timestamp of the most recent successful delivery. Moves only on success. |
+| `name` | `string \| null` | No | Unique within the organization. Usable in place of the ID when selecting a destination, so it cannot be shaped like an ID. |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+

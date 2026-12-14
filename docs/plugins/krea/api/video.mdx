@@ -1,0 +1,3429 @@
+---
+title: "Krea API: Video"
+sidebarTitle: "Video"
+description: "Krea API reference for Video: 47 `krea.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Krea API reference](/plugins/krea/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## flux3Max
+
+`video.flux3Max`
+
+Generate with FLUX 3 Max (Black Forest Labs) through Krea. FLUX 3 with stronger prompt adherence. Costs $0.85 to $5.80 per generation (depending on the options), from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.flux3Max({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `end_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `duration` | `number` | No | — |
+| `resolution` | `720p \| 1080p` | No | — |
+| `aspect_ratio` | `auto \| 21:9 \| 2:1 \| 16:9 \| 4:3 \| 1:1 \| 3:4 \| 9:16` | No | — |
+| `generate_audio` | `boolean` | No | — |
+| `seed` | `number` | No | — |
+| `reasoning_level` | `low \| high` | No | — |
+| `keyframes` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="keyframes full type">
+
+```text
+{
+  frame_index: number,
+  image_url: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## flux3Video
+
+`video.flux3Video`
+
+Generate with Flux 3 Video (Black Forest Labs) through Krea. Up to 20s with synchronized sound. Costs $0.85 to $19.00 per generation (depending on the options), from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.flux3Video({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `start_video` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `end_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `duration` | `number` | No | — |
+| `resolution` | `720p \| 1080p \| 1440p \| 2160p` | No | — |
+| `aspect_ratio` | `21:9 \| 2:1 \| 16:9 \| 4:3 \| 1:1 \| 3:4 \| 9:16` | No | — |
+| `generate_audio` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fluxVideoEdit
+
+`video.fluxVideoEdit`
+
+Generate with Flux Video Edit (Black Forest Labs) through Krea. Edit any clip with a text prompt. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.fluxVideoEdit({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise', start_video: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_video` | `string` | Yes | Can be an external URL, base64 data URI, or uploaded asset URL. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## geminiOmniFlash
+
+`video.geminiOmniFlash`
+
+Generate with Gemini Omni Flash (Google) through Krea. Multimodal video with native audio. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.geminiOmniFlash({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `aspect_ratio` | `16:9 \| 9:16` | No | — |
+| `duration` | `number` | No | — |
+| `reference_images` | `string[]` | No | — |
+| `reference_videos` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## geminiOmniFlash11
+
+`video.geminiOmniFlash11`
+
+Generate with Gemini Omni Flash 1.1 (Google) through Krea. Multimodal video with native audio. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.geminiOmniFlash11({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `aspect_ratio` | `16:9 \| 9:16` | No | — |
+| `duration` | `number` | No | — |
+| `reference_images` | `string[]` | No | — |
+| `reference_videos` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## geminiOmniFlash12
+
+`video.geminiOmniFlash12`
+
+Generate with Gemini Omni Flash 1.2 (Google) through Krea. Multimodal video with native audio, up to 4K. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.geminiOmniFlash12({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `end_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `aspect_ratio` | `16:9 \| 9:16` | No | — |
+| `duration` | `number` | No | — |
+| `resolution` | `360p \| 720p \| 1080p \| 4k` | No | — |
+| `reference_images` | `string[]` | No | — |
+| `reference_videos` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## grokVideo
+
+`video.grokVideo`
+
+Generate with Grok Imagine (xAI) through Krea. Fast, high-quality video generation by xAI. Costs $0.05 to $1.05 per generation (depending on the options), from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.grokVideo({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `start_video` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `duration` | `number` | No | — |
+| `resolution` | `480p \| 720p` | No | — |
+| `aspect_ratio` | `16:9 \| 9:16 \| 1:1 \| 4:3 \| 3:4 \| 3:2 \| 2:3` | No | — |
+| `reference_images` | `string[]` | No | — |
+| `edit_video` | `string` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## grokVideo15
+
+`video.grokVideo15`
+
+Generate with Grok Imagine 1.5 (xAI) through Krea. Text and image-to-video with native audio by xAI. Costs $0.08 to $3.75 per generation (depending on the options), from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.grokVideo15({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `start_video` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `duration` | `number` | No | — |
+| `resolution` | `480p \| 720p \| 1080p` | No | — |
+| `aspect_ratio` | `16:9 \| 9:16 \| 1:1` | No | Aspect ratio of the generated video. Only used when no start image is provided, to size the auto-generated start frame; with a start image, the output matches its aspect ratio. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## grokVideo15Lite
+
+`video.grokVideo15Lite`
+
+Generate with Grok Imagine 1.5 Lite (xAI) through Krea. Low-cost text and image-to-video with lip-synced speech by xAI. Costs $0.02 to $2.10 per generation (depending on the options), from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.grokVideo15Lite({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `start_video` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `duration` | `number` | No | — |
+| `resolution` | `480p \| 720p \| 1080p` | No | — |
+| `aspect_ratio` | `16:9 \| 9:16 \| 1:1 \| 4:3 \| 3:4 \| 3:2 \| 2:3 \| 21:9` | No | Aspect ratio of a text-to-video clip. With a start image, the output matches its aspect ratio. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## h3Max
+
+`video.h3Max`
+
+Generate with MiniMax H3 Max through Krea. Post-trained H3 variant with stronger prompt adherence, better aesthetics, and image/video/audio references. Costs $0.19 to $4.80 per generation (depending on the options), from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.h3Max({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `aspect_ratio` | `21:9 \| 16:9 \| 4:3 \| 1:1 \| 3:4 \| 9:16` | No | — |
+| `end_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `resolution` | `480p \| 768p \| 1080p` | No | — |
+| `duration` | `number` | No | — |
+| `seed` | `number` | No | — |
+| `prompt_expansion_mode` | `disabled \| fast \| balanced \| quality` | No | — |
+| `reference_images` | `string[]` | No | — |
+| `reference_videos` | `string[]` | No | — |
+| `reference_video_seconds` | `number` | No | — |
+| `reference_audios` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## h3MaxCameraControls
+
+`video.h3MaxCameraControls`
+
+Generate with minimax_h3max_camera through Krea. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.h3MaxCameraControls({
+	prompt: 'A cinematic glass cabin beside a frozen lake at sunrise',
+	start_image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg/1280px-Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg',
+	camera_trajectory: [{
+		time: 1,
+		distance: 1,
+		azimuth: 1,
+		elevation: 1,
+	}, {
+		time: 1,
+		distance: 1,
+		azimuth: 1,
+		elevation: 1,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string` | Yes | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `resolution` | `480p \| 768p \| 1080p` | No | — |
+| `duration` | `number` | No | — |
+| `seed` | `number` | No | — |
+| `prompt_expansion_mode` | `balanced \| quality` | No | — |
+| `camera_trajectory` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="camera_trajectory full type">
+
+```text
+{
+  time: number,
+  distance: number,
+  azimuth: number,
+  elevation: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## h3MaxTurbo
+
+`video.h3MaxTurbo`
+
+Generate with MiniMax H3 Max Turbo through Krea. Faster, cheaper H3 Max tier with the same prompt adherence, at 480p, 768p, or native 1080p up to 15 seconds. Costs $0.094 to $0.90 per generation (depending on the options), from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.h3MaxTurbo({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `aspect_ratio` | `21:9 \| 16:9 \| 4:3 \| 1:1 \| 3:4 \| 9:16` | No | — |
+| `end_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `resolution` | `480p \| 768p \| 1080p` | No | — |
+| `duration` | `number` | No | — |
+| `seed` | `number` | No | — |
+| `prompt_expansion_mode` | `balanced \| quality` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## hailuo
+
+`video.hailuo`
+
+Generate with Hailuo (MiniMax) through Krea. High-quality model with camera control. Costs $0.43 per generation, from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.hailuo({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `expand_prompt` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## hailuo02
+
+`video.hailuo02`
+
+Generate with Hailuo 02 (MiniMax) through Krea. Frontier model with dynamic motion. Costs $0.10 to $0.90 per generation (depending on the options), from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.hailuo02({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `expand_prompt` | `boolean` | No | — |
+| `end_image` | `string` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `resolution` | `512p \| 768p \| 1080p` | No | — |
+| `duration` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## hailuo23
+
+`video.hailuo23`
+
+Generate with Hailuo 2.3 (MiniMax) through Krea. Frontier model with dynamic motion. Costs $0.28 to $0.56 per generation (depending on the options), from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.hailuo23({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `expand_prompt` | `boolean` | No | — |
+| `end_image` | `string` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `resolution` | `768p \| 1080p` | No | — |
+| `duration` | `6 \| 10` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## hailuo23Fast
+
+`video.hailuo23Fast`
+
+Generate with Hailuo 2.3 Fast (MiniMax) through Krea. Cheapest medium-quality model. Costs $0.19 to $0.33 per generation (depending on the options), from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.hailuo23Fast({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `expand_prompt` | `boolean` | No | — |
+| `end_image` | `string` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `resolution` | `768p \| 1080p` | No | — |
+| `duration` | `6 \| 10` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## hailuo3
+
+`video.hailuo3`
+
+Generate with MiniMax H3 through Krea. Frontier 2K model with references and frame animation. Costs $0.65 to $4.06 per generation (depending on the options), from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.hailuo3({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `aspect_ratio` | `adaptive \| 21:9 \| 16:9 \| 4:3 \| 1:1 \| 3:4 \| 9:16` | No | — |
+| `end_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `reference_images` | `string[]` | No | — |
+| `reference_videos` | `string[]` | No | — |
+| `reference_video_seconds` | `number` | No | — |
+| `reference_audios` | `string[]` | No | — |
+| `duration` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## happywan
+
+`video.happywan`
+
+Generate with HappyWan (Alibaba) through Krea. Alibaba's all-in-one Wan with 45s clips, native audio, and image, video, and audio references. Costs $0.10 to $9.00 per generation (depending on the options), from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.happywan({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `task` | `generate \| edit \| extend` | No | generate (text, frames, or references), edit (restyles the reference video and keeps its length), or extend (continues the reference video after it ends). |
+| `extend_direction` | `after` | No | With task extend: the new segment continues after the video ends. |
+| `aspect_ratio` | `adaptive \| 21:9 \| 16:9 \| 4:3 \| 1:1 \| 3:4 \| 9:16` | No | — |
+| `resolution` | `480p \| 720p \| 1080p` | No | — |
+| `duration` | `number` | No | — |
+| `generate_audio` | `boolean` | No | — |
+| `end_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `reference_images` | `string[]` | No | — |
+| `reference_videos` | `string[]` | No | — |
+| `reference_audios` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## happywanPrime
+
+`video.happywanPrime`
+
+Generate with HappyWan Prime (Alibaba) through Krea. Faster HappyWan with 45s clips, native audio, and image, video, and audio references. Costs $0.14 to $12.60 per generation (depending on the options), from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.happywanPrime({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `task` | `generate \| edit \| extend` | No | generate (text, frames, or references), edit (restyles the reference video and keeps its length), or extend (continues the reference video after it ends). |
+| `extend_direction` | `after` | No | With task extend: the new segment continues after the video ends. |
+| `aspect_ratio` | `adaptive \| 21:9 \| 16:9 \| 4:3 \| 1:1 \| 3:4 \| 9:16` | No | — |
+| `resolution` | `480p \| 720p \| 1080p` | No | — |
+| `duration` | `number` | No | — |
+| `generate_audio` | `boolean` | No | — |
+| `end_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `reference_images` | `string[]` | No | — |
+| `reference_videos` | `string[]` | No | — |
+| `reference_audios` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## kling25
+
+`video.kling25`
+
+Generate with Kling 2.5 through Krea. Improved dynamics and style adaptation. Costs $0.35 to $0.70 per generation (depending on the options), from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.kling25({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `aspect_ratio` | `16:9 \| 9:16 \| 1:1` | No | — |
+| `duration` | `5 \| 10` | No | — |
+| `end_image` | `string` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## kling26
+
+`video.kling26`
+
+Generate with Kling 2.6 through Krea. Frontier model with native audio. Costs $0.35 to $1.40 per generation (depending on the options), from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.kling26({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `aspect_ratio` | `16:9 \| 9:16` | No | — |
+| `duration` | `5 \| 10` | No | — |
+| `end_image` | `string` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `generate_audio` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## kling30
+
+`video.kling30`
+
+Generate with Kling 3.0 through Krea. Frontier model with audio and up to 15s. Costs $0.25 to $6.30 per generation (depending on the options), from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.kling30({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `aspect_ratio` | `16:9 \| 9:16` | No | — |
+| `duration` | `number` | No | — |
+| `end_image` | `string` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `generate_audio` | `boolean` | No | — |
+| `mode` | `std \| pro \| 4k` | No | — |
+| `multi_prompt` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="multi_prompt full type">
+
+```text
+{
+  prompt: string,
+  duration: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## kling4
+
+`video.kling4`
+
+Generate with Kling 4.0 through Krea. Kling’s newest frontier model, up to 30s in native 4K with 10-bit HDR. Costs $0.47 to $18.81 per generation (depending on the options), from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.kling4({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `aspect_ratio` | `16:9 \| 9:16 \| 1:1 \| 21:9` | No | — |
+| `end_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `resolution` | `720p \| 1080p \| 4k` | No | — |
+| `dynamic_range` | `sdr \| hdr` | No | — |
+| `duration` | `number` | No | — |
+| `reference_images` | `string[]` | No | — |
+| `reference_videos` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## kling4Flash
+
+`video.kling4Flash`
+
+Generate with Kling 4.0 Flash through Krea. Faster Kling 4.0 tier with up to 20s outputs at 720p. Costs $0.28 to $1.88 per generation (depending on the options), from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.kling4Flash({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `aspect_ratio` | `16:9 \| 9:16 \| 1:1 \| 21:9` | No | — |
+| `resolution` | `720p` | No | — |
+| `duration` | `number` | No | — |
+| `reference_images` | `string[]` | No | — |
+| `reference_videos` | `string[]` | No | — |
+| `element_references` | `object[]` | No | — |
+| `edit_video` | `string` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+
+<AccordionGroup>
+<Accordion title="element_references full type">
+
+```text
+{
+  images: string[],
+  tag: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## klingO1
+
+`video.klingO1`
+
+Generate with Kling o1 through Krea. Intelligent model that thinks before generating. Costs $0.34 to $1.68 per generation (depending on the options), from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.klingO1({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `aspect_ratio` | `16:9 \| 9:16 \| 1:1` | No | — |
+| `duration` | `number` | No | — |
+| `end_image` | `string` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `style_references` | `object[]` | No | — |
+| `element_references` | `object[]` | No | — |
+| `video_reference` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="style_references full type">
+
+```text
+{
+  url: string,
+  tag: string
+}[]
+```
+</Accordion>
+
+<Accordion title="element_references full type">
+
+```text
+{
+  images: string[],
+  tag: string
+}[]
+```
+</Accordion>
+
+<Accordion title="video_reference full type">
+
+```text
+{
+  url: string,
+  tag: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## kreaVideoSwap
+
+`video.kreaVideoSwap`
+
+Generate with Video Swap (Krea) through Krea. Replace people, outfits, objects, or the setting in an existing video with up to four reference images, keeping its motion, timing, camera, and sound. Krea works out what each reference replaces; use the prompt only to state your own mapping, such as "@Image2 replaces the man on the left". The source video must be 4 to 29 seconds long with `seedance-2-5` (Standard) and 4 to 15 seconds with `wan30` (Lite). `minimax_h3max_recast` (Recast) swaps people only, one reference photo per new person from left to right, takes a 5 to 30 second source with no single shot over 15 seconds, and renders at 768p or 1080p. The price is the chosen model's price for the source's length, plus a per-second swap fee for Standard and Lite. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.kreaVideoSwap({
+	source_video: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
+	references: ['https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg/1280px-Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `source_video` | `string` | Yes | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `references` | `string[]` | Yes | — |
+| `model` | `seedance-2-5 \| wan30 \| minimax_h3max_recast` | No | "seedance-2-5" (Standard, the default), "wan30" (Lite) or "minimax_h3max_recast" (Recast, people only). |
+| `resolution` | `480p \| 720p \| 768p \| 1080p` | No | Standard and Lite render at 480p, 720p or 1080p. Recast renders at 768p or 1080p, and takes 720p as 768p. |
+| `prompt` | `string` | No | Optional direction, such as which reference replaces whom. References are @Image1 to @Image4 in the order given. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ltx2
+
+`video.ltx2`
+
+Generate with LTX-2 19B (Lightricks) through Krea. Affordable audio-video model from Lightricks. Costs $0.046 to $0.20 per generation (depending on the options), from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.ltx2({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `aspect_ratio` | `16:9 \| 9:16` | No | — |
+| `resolution` | `512p \| 768p` | No | — |
+| `duration` | `5 \| 8 \| 10` | No | — |
+| `seed` | `number` | No | — |
+| `generate_audio` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ltx23
+
+`video.ltx23`
+
+Generate with LTX-2.3 22B (Lightricks) through Krea. High-quality audio-video model from Lightricks. Costs $0.18 to $0.80 per generation (depending on the options), from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.ltx23({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `aspect_ratio` | `16:9 \| 9:16` | No | — |
+| `duration` | `5 \| 10 \| 15 \| 20` | No | — |
+| `num_frames` | `number` | No | — |
+| `seed` | `number` | No | — |
+| `generate_audio` | `boolean` | No | — |
+| `end_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `styles` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="styles full type">
+
+```text
+{
+  id: string,
+  strength: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ltx25Fast
+
+`video.ltx25Fast`
+
+Generate with LTX-2.5 Fast (Lightricks) through Krea. Speed-optimized Lightricks model with 20s clips up to 4K. Costs $0.54 to $6.00 per generation (depending on the options), from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.ltx25Fast({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `aspect_ratio` | `16:9 \| 9:16` | No | — |
+| `duration` | `6 \| 8 \| 10 \| 12 \| 14 \| 16 \| 18 \| 20` | No | — |
+| `resolution` | `720p \| 1080p \| 1440p \| 4k` | No | — |
+| `generate_audio` | `boolean` | No | — |
+| `camera_motion` | `dolly_in \| dolly_out \| dolly_left \| dolly_right \| jib_up \| jib_down \| static \| focus_shift` | No | — |
+| `end_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ltx25Pro
+
+`video.ltx25Pro`
+
+Generate with LTX-2.5 Pro (Lightricks) through Krea. Quality-optimized audio-video model from Lightricks. Costs $0.72 to $1.70 per generation (depending on the options), from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.ltx25Pro({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `aspect_ratio` | `16:9 \| 9:16` | No | — |
+| `duration` | `6 \| 8 \| 10` | No | — |
+| `resolution` | `720p \| 1080p` | No | — |
+| `generate_audio` | `boolean` | No | — |
+| `camera_motion` | `dolly_in \| dolly_out \| dolly_left \| dolly_right \| jib_up \| jib_down \| static \| focus_shift` | No | — |
+| `end_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runwayGen45
+
+`video.runwayGen45`
+
+Generate with Runway Gen-4.5 through Krea. Frontier model with native text-to-video. Costs $0.24 to $1.20 per generation (depending on the options), from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.runwayGen45({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `aspect_ratio` | `1280:720 \| 720:1280 \| 1104:832 \| 832:1104 \| 960:960 \| 1584:672 \| 672:1584` | No | — |
+| `duration` | `number` | No | — |
+| `seed` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runwayGen4Video
+
+`video.runwayGen4Video`
+
+Generate with Runway Gen-4 Video through Krea. Cinematic visuals, weaker structure. Costs $0.25 to $0.50 per generation (depending on the options), from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.runwayGen4Video({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `aspect_ratio` | `1280:720 \| 720:1280` | No | — |
+| `duration` | `5 \| 10` | No | — |
+| `seed` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## seedance10Pro
+
+`video.seedance10Pro`
+
+Generate with Seedance 1.0 Pro (ByteDance) through Krea. Fast, high-quality model from ByteDance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.seedance10Pro({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `start_video` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `aspect_ratio` | `1:1 \| 16:9 \| 9:16 \| 4:3 \| 3:4 \| 21:9 \| 9:21` | No | — |
+| `end_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `reference_images` | `string[]` | No | — |
+| `duration` | `number` | No | — |
+| `resolution` | `720p \| 1080p` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## seedance10ProFast
+
+`video.seedance10ProFast`
+
+Generate with Seedance 1.0 Pro Fast (ByteDance) through Krea. Fast and cheap model. Up to 12 seconds. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.seedance10ProFast({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `start_video` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `aspect_ratio` | `1:1 \| 16:9 \| 9:16 \| 4:3 \| 3:4 \| 21:9 \| 9:21` | No | — |
+| `duration` | `number` | No | — |
+| `resolution` | `480p \| 720p \| 1080p` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## seedance2
+
+`video.seedance2`
+
+Generate with Seedance 2.0 (ByteDance) through Krea. Flagship video model with native audio, references, and frame animation. This API endpoint includes additional Krea functionality beyond the base Seedance 2 model, including prompt enhancement and upscaling support. Costs $0.083 to $5.83 per generation (depending on the options), from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.seedance2({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `aspect_ratio` | `16:9 \| 4:3 \| 1:1 \| 3:4 \| 9:16 \| 21:9` | No | — |
+| `end_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `reference_images` | `string[]` | No | — |
+| `reference_videos` | `string[]` | No | — |
+| `reference_audios` | `string[]` | No | — |
+| `duration` | `number` | No | — |
+| `resolution` | `480p \| 720p \| 1080p \| 4k` | No | — |
+| `seed` | `number` | No | — |
+| `generate_audio` | `boolean` | No | Deprecated and ignored. Accepted until 2026-10-30T00:00:00Z, then rejected. Remove this field from requests. |
+| `effects` | `object[]` | No | — |
+| `upscale` | `boolean` | No | When true, upscales the completed Seedance 2 video to produce an output up to 8K. |
+| `enhance_prompt` | `boolean` | No | When true, rewrites the prompt for Seedance 2 using Krea prompt enhancement before video generation. |
+
+<AccordionGroup>
+<Accordion title="effects full type">
+
+```text
+{
+  id: string,
+  name: string,
+  asset_url: string,
+  asset_type: image | video
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## seedance25
+
+`video.seedance25`
+
+Generate with Seedance 2.5 (ByteDance) through Krea. Most advanced Seedance with 30s clips, native audio, and up to 50 references. Default choice for most video generations — quality is head and shoulders above other models, it supports durations up to 30 seconds, and it outputs up to 4k. Reach for this first unless the user asks for a specific model or cost is the priority. This API endpoint includes Krea prompt enhancement in addition to the base model. When a request carries reference_videos and the prompt reads as an edit of that video, Seedance derives the output ratio and length from the input: Krea sends the adaptive ratio and the -1 duration that task type requires, so aspect_ratio and duration are ignored for those requests rather than rejected. Send them as usual; they do not need to be omitted. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.seedance25({ prompt: 'Slow aerial flyover of a glass cabin beside a frozen lake at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `start_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `aspect_ratio` | `16:9 \| 4:3 \| 1:1 \| 3:4 \| 9:16 \| 21:9` | No | — |
+| `end_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `reference_images` | `string[]` | No | — |
+| `reference_videos` | `string[]` | No | — |
+| `reference_audios` | `string[]` | No | — |
+| `duration` | `number` | No | — |
+| `resolution` | `480p \| 720p \| 1080p \| 4k` | No | — |
+| `seed` | `number` | No | — |
+| `generate_audio` | `boolean` | No | When true, generates synchronized audio with the video: dialogue written in double quotes, sound effects, and music. Set false for a silent video. Does not change the price. |
+| `output_format` | `mp4 \| mov` | No | Container of the output video. mp4 (H.264, AAC audio) plays everywhere. mov (H.264 4:4:4, PCM audio) keeps more color detail for editing and compositing, but most browsers cannot play it. |
+| `effects` | `object[]` | No | — |
+| `enhance_prompt` | `boolean` | No | When true, rewrites the prompt for Seedance 2 using Krea prompt enhancement before video generation. |
+| `draft` | `boolean` | No | When true, generates a fast 480p draft of the video instead of a full-quality one, billed at the 480p rate. Use it to validate scene structure, motion, and prompt intent cheaply. Once the draft job completes, render it at full quality by sending its job id as draft_job_id within 14 days. Any resolution sent alongside is ignored. |
+| `prompt` | `string` | No | — |
+| `draft_job_id` | `string` | No | Renders a completed draft at full quality: the job id of a Seedance 2.5 job submitted with draft: true in the last 14 days. The model regenerates the draft from its own prompt, references, seed, duration, and aspect ratio, so every other input is ignored except resolution, which is 4k when requested and 1080p otherwise, and output_format. Billed as a full generation at that resolution for the draft's duration; cost estimates price the request's duration, so sending the draft's duration brings the quote closer, but the final charge can still differ (drafts with reference videos bill on the tokens ByteDance reports). Rendering the same draft at the same resolution and output_format again returns the existing job. |
+
+<AccordionGroup>
+<Accordion title="effects full type">
+
+```text
+{
+  id: string,
+  name: string,
+  asset_url: string,
+  asset_type: image | video
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## seedance25Flash
+
+`video.seedance25Flash`
+
+Generate with Seedance 2.5 Flash (ByteDance) through Krea. Faster, cheaper Seedance 2.5 with 30s clips and native audio. This API endpoint includes Krea prompt enhancement in addition to the base model. When a request carries reference_videos and the prompt reads as an edit of that video, Seedance derives the output ratio and length from the input: Krea sends the adaptive ratio and the -1 duration that task type requires, so aspect_ratio and duration are ignored for those requests rather than rejected. Send them as usual; they do not need to be omitted. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.seedance25Flash({ prompt: 'Slow aerial flyover of a glass cabin beside a frozen lake at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `aspect_ratio` | `16:9 \| 4:3 \| 1:1 \| 3:4 \| 9:16 \| 21:9` | No | — |
+| `end_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `reference_images` | `string[]` | No | — |
+| `reference_videos` | `string[]` | No | — |
+| `reference_audios` | `string[]` | No | — |
+| `duration` | `number` | No | — |
+| `resolution` | `480p \| 720p` | No | — |
+| `seed` | `number` | No | — |
+| `generate_audio` | `boolean` | No | When true, generates synchronized audio with the video: dialogue written in double quotes, sound effects, and music. Set false for a silent video. Does not change the price. |
+| `output_format` | `mp4 \| mov` | No | Container of the output video. mp4 (H.264, AAC audio) plays everywhere. mov (H.264 4:4:4, PCM audio) keeps more color detail for editing and compositing, but most browsers cannot play it. |
+| `effects` | `object[]` | No | — |
+| `enhance_prompt` | `boolean` | No | When true, rewrites the prompt for Seedance 2 using Krea prompt enhancement before video generation. |
+
+<AccordionGroup>
+<Accordion title="effects full type">
+
+```text
+{
+  id: string,
+  name: string,
+  asset_url: string,
+  asset_type: image | video
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## seedance2Fast
+
+`video.seedance2Fast`
+
+Generate with Seedance 2.0 Fast (ByteDance) through Krea. Faster Seedance 2 with native audio, references, and frame animation. This API endpoint includes additional Krea functionality beyond the base Seedance 2 model, including prompt enhancement and upscaling support. Costs $0.063 to $0.91 per generation (depending on the options), from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.seedance2Fast({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `aspect_ratio` | `16:9 \| 4:3 \| 1:1 \| 3:4 \| 9:16 \| 21:9` | No | — |
+| `end_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `reference_images` | `string[]` | No | — |
+| `reference_videos` | `string[]` | No | — |
+| `reference_audios` | `string[]` | No | — |
+| `duration` | `number` | No | — |
+| `resolution` | `480p \| 720p` | No | — |
+| `seed` | `number` | No | — |
+| `generate_audio` | `boolean` | No | Deprecated and ignored. Accepted until 2026-10-30T00:00:00Z, then rejected. Remove this field from requests. |
+| `effects` | `object[]` | No | — |
+| `upscale` | `boolean` | No | When true, upscales the completed Seedance 2 video to produce an output up to 8K. |
+| `enhance_prompt` | `boolean` | No | When true, rewrites the prompt for Seedance 2 using Krea prompt enhancement before video generation. |
+
+<AccordionGroup>
+<Accordion title="effects full type">
+
+```text
+{
+  id: string,
+  name: string,
+  asset_url: string,
+  asset_type: image | video
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## seedance2Mini
+
+`video.seedance2Mini`
+
+Generate with Seedance 2.0 Mini (ByteDance) through Krea. Cost-efficient Seedance 2 model for scalable video production. Costs $0.032 to $0.45 per generation (depending on the options), from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.seedance2Mini({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `aspect_ratio` | `16:9 \| 4:3 \| 1:1 \| 3:4 \| 9:16 \| 21:9` | No | — |
+| `end_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `reference_images` | `string[]` | No | — |
+| `reference_videos` | `string[]` | No | — |
+| `reference_audios` | `string[]` | No | — |
+| `duration` | `number` | No | — |
+| `resolution` | `480p \| 720p` | No | — |
+| `seed` | `number` | No | — |
+| `generate_audio` | `boolean` | No | Deprecated and ignored. Accepted until 2026-10-30T00:00:00Z, then rejected. Remove this field from requests. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## veo31
+
+`video.veo31`
+
+Generate with Veo 3.1 (Google) through Krea. Best video model. Highest quality with audio. Costs $0.80 to $4.80 per generation (depending on the options), from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.veo31({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `aspect_ratio` | `16:9 \| 9:16` | No | — |
+| `duration` | `4 \| 6 \| 8` | No | — |
+| `generate_audio` | `boolean` | No | — |
+| `resolution` | `720p \| 1080p \| 4K` | No | — |
+| `end_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `reference_images` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## veo31Fast
+
+`video.veo31Fast`
+
+Generate with Veo 3.1 Fast (Google) through Krea. Faster, affordable Veo 3.1 with audio. Costs $0.32 to $2.40 per generation (depending on the options), from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.veo31Fast({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `aspect_ratio` | `16:9 \| 9:16` | No | — |
+| `duration` | `4 \| 6 \| 8` | No | — |
+| `generate_audio` | `boolean` | No | — |
+| `resolution` | `720p \| 1080p \| 4K` | No | — |
+| `end_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `reference_images` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## veo31Lite
+
+`video.veo31Lite`
+
+Generate with Veo 3.1 Lite (Google) through Krea. Faster, affordable Veo 3.1. Costs $0.12 to $0.40 per generation (depending on the options), from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.veo31Lite({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `aspect_ratio` | `16:9 \| 9:16` | No | — |
+| `duration` | `4 \| 6 \| 8` | No | — |
+| `resolution` | `720p \| 1080p` | No | — |
+| `end_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## viduQ3
+
+`video.viduQ3`
+
+Generate with Vidu Q3 through Krea. New model excelling at anime. Costs $0.07 to $2.46 per generation (depending on the options), from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.viduQ3({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `aspect_ratio` | `16:9 \| 9:16` | No | — |
+| `duration` | `number` | No | — |
+| `resolution` | `540p \| 720p \| 1080p` | No | — |
+| `generate_audio` | `boolean` | No | — |
+| `seed` | `number` | No | — |
+| `movement_amplitude` | `auto \| small \| medium \| large` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## wan22
+
+`video.wan22`
+
+Generate with Wan 2.2 (Alibaba) through Krea. Fast, lower-quality model from Alibaba. Costs $0.30 per generation, from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.wan22({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise', width: 1024, height: 576 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `width` | `number` | Yes | — |
+| `height` | `number` | Yes | — |
+| `aspect_ratio` | `16:9 \| 9:16` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## wan25
+
+`video.wan25`
+
+Generate with Wan 2.5 (Alibaba) through Krea. Latest medium quality model from Alibaba. Costs $0.25 to $1.50 per generation (depending on the options), from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.wan25({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `aspect_ratio` | `16:9 \| 9:16 \| 1:1` | No | — |
+| `resolution` | `480p \| 720p \| 1080p` | No | — |
+| `enable_prompt_expansion` | `boolean` | No | — |
+| `duration` | `number` | No | — |
+| `seed` | `number` | No | — |
+| `audio_url` | `string` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `generate_audio` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## wan30
+
+`video.wan30`
+
+Generate with Wan 3.0 (Alibaba) through Krea. Latest Wan with 30s clips, native audio, and image, video, and audio references. Costs $0.15 to $9.00 per generation (depending on the options), from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.wan30({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `aspect_ratio` | `adaptive \| 16:9 \| 4:3 \| 1:1 \| 3:4 \| 9:16` | No | — |
+| `resolution` | `480p \| 720p \| 1080p` | No | — |
+| `duration` | `number` | No | — |
+| `seed` | `number` | No | — |
+| `generate_audio` | `boolean` | No | — |
+| `enable_prompt_expansion` | `boolean` | No | — |
+| `end_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `reference_images` | `string[]` | No | — |
+| `reference_videos` | `string[]` | No | — |
+| `reference_audios` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## wan30Prime
+
+`video.wan30Prime`
+
+Generate with Wan 3.0 Prime (Alibaba) through Krea. Faster Wan 3.0 with 30s clips, native audio, and image, video, and audio references. Costs $0.14 to $8.40 per generation (depending on the options), from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.video.wan30Prime({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | Yes | — |
+| `start_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `aspect_ratio` | `adaptive \| 16:9 \| 4:3 \| 1:1 \| 3:4 \| 9:16` | No | — |
+| `resolution` | `480p \| 720p \| 1080p` | No | — |
+| `duration` | `number` | No | — |
+| `seed` | `number` | No | — |
+| `generate_audio` | `boolean` | No | — |
+| `enable_prompt_expansion` | `boolean` | No | — |
+| `end_image` | `string \| null` | No | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `reference_images` | `string[]` | No | — |
+| `reference_videos` | `string[]` | No | — |
+| `reference_video_seconds` | `number` | No | — |
+| `reference_audios` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

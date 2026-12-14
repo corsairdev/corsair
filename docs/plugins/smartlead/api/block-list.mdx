@@ -1,0 +1,185 @@
+---
+title: "Smartlead API: Block List"
+sidebarTitle: "Block List"
+description: "Smartlead API reference for Block List: 5 `smartlead.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Smartlead API reference](/plugins/smartlead/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`blockList.add`
+
+Add to Domain Block List.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.blockList.add({
+	domain_block_list: ['Customer kickoff'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_block_list` | `string[]` | Yes | Domains or email addresses to block |
+| `client_id` | `number \| null` | No | Associate the entries with this client |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## delete
+
+`blockList.delete`
+
+Delete from Domain Block List.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smartlead.api.blockList.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of the block list entry to delete |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteMany
+
+`blockList.deleteMany`
+
+Remove up to 1000 block list entries by ID in one request.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smartlead.api.blockList.deleteMany({
+	ids: ['doc_8f2k1x9q'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `any[]` | Yes | Block list entry IDs (positive integers, no duplicates). 1 to 1000 IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  deleted_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## export
+
+`blockList.export`
+
+Read your whole block list, page by page, with a cursor.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.blockList.export({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter_client_id` | `number` | No | Only entries assigned to this client. Leave it out for every entry in your account. |
+| `limit` | `number` | No | Entries per page, 1 to 5000 |
+| `cursor` | `string` | No | `next_cursor` from the previous page. Leave it out for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  email_or_domain?: string | null,
+  client_id?: any | null,
+  source?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`blockList.list`
+
+Get Domain Block List.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.blockList.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number \| null` | No | Paging offset |
+| `limit` | `number \| null` | No | Number of records (1-1000) |
+| `filter_client_id` | `number \| null` | No | Filter by client ID |
+| `filter_email_or_domain` | `string \| null` | No | Search by email or domain name |
+| `filter_email_with_domain` | `string \| null` | No | Search by email with domain |
+
+
+
+**Output:** _empty object_
+
+
+---
+

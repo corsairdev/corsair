@@ -1,0 +1,200 @@
+---
+title: "Kitt AI API reference"
+sidebarTitle: "API"
+description: "API reference for the Kitt AI plugin in Corsair: every `kittai.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Credentials
+
+### test
+
+`credentials.test`
+
+Check whether the API key authenticates.
+
+**Risk:** `read`
+
+```ts
+await corsair.kittai.api.credentials.test({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `200` | Yes | — |
+
+
+
+---
+
+## Credits
+
+### getBalance
+
+`credits.getBalance`
+
+Read the remaining credits for the current API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.kittai.api.credits.getBalance({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## Emails
+
+### find
+
+`emails.find`
+
+Find and verify the work email associated with a name and company domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.kittai.api.emails.find({
+	body: { fullName: 'Jamie Example', domain: 'example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fullName: string,
+  domain: string,
+  linkedinStandardProfileURL?: string,
+  realtime: boolean,
+  customData?: string,
+  strictNameMatches?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, JsonValue> | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### verify
+
+`emails.verify`
+
+Verify a single email address.
+
+**Risk:** `read`
+
+```ts
+await corsair.kittai.api.emails.verify({
+	body: { email: 'jamie@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  realtime: boolean,
+  customData?: string,
+  treatAliasesAsValid?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, JsonValue> | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Jobs
+
+### get
+
+`jobs.get`
+
+Read the result or state of a submitted job.
+
+**Risk:** `read`
+
+```ts
+await corsair.kittai.api.jobs.get({ id: 'example-job' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---

@@ -1,0 +1,480 @@
+---
+title: "Orshot API: Versions"
+sidebarTitle: "Versions"
+description: "Orshot API reference for Versions: 7 `orshot.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Orshot API reference](/plugins/orshot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`versions.create`
+
+Keep the template as it is now under a name.
+
+**Risk:** `write`
+
+```ts
+await corsair.orshot.api.versions.create({
+	templateId: '12345',
+	body: { label: 'Approved for launch' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  label: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  version?: {
+    id?: number | null,
+    number?: number | null,
+    kind?: string | null,
+    label?: string | null,
+    protected?: boolean | null,
+    row_updated_at?: string | null,
+    page_count?: number | null,
+    previews?: string[] | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`versions.delete`
+
+Remove one version from a template's timeline
+
+Available only to Enterprise-plan workspaces and first-party clients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.versions.delete({ templateId: '12345', versionId: '48' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | — |
+| `versionId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  id?: number | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## duplicate
+
+`versions.duplicate`
+
+Create a new template from an earlier version without touching the live template
+
+Available only to Enterprise-plan workspaces and first-party clients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.versions.duplicate({
+	templateId: '12345',
+	versionId: '48',
+	body: { name: 'Launch banner (spring edition)' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | — |
+| `versionId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  template?: {
+    id?: number | null,
+    name?: string | null,
+    updated_at?: string | null,
+    workspace_id?: number | null
+  } | null,
+  from?: {
+    id?: number | null,
+    number?: number | null,
+    kind?: string | null,
+    label?: any | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`versions.get`
+
+One version of a studio template, optionally with its full design
+
+Available only to Enterprise-plan workspaces and first-party clients.
+
+**Risk:** `read`
+
+```ts
+await corsair.orshot.api.versions.get({ templateId: '12345', versionId: '57', snapshot: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | — |
+| `versionId` | `string` | Yes | — |
+| `snapshot` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  version?: {
+    id?: number | null,
+    number?: number | null,
+    kind?: string | null,
+    label?: string | null,
+    protected?: boolean | null,
+    row_updated_at?: string | null,
+    page_count?: number | null
+  } | null,
+  snapshot?: {
+    name?: string | null,
+    description?: string | null,
+    canvas_width?: number | null,
+    canvas_height?: number | null,
+    pages_data?: {
+      id?: string | null,
+      name?: string | null,
+      elements?: any[] | null
+    }[] | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`versions.list`
+
+The version timeline of a studio template, with what each version changed and whether your plan can restore it
+
+Available only to Enterprise-plan workspaces and first-party clients.
+
+**Risk:** `read`
+
+```ts
+await corsair.orshot.api.versions.list({ templateId: '12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  template_id?: number | null,
+  total?: number | null,
+  named?: number | null,
+  hidden?: number | null,
+  plan?: {
+    restore?: boolean | null,
+    visible?: number | null,
+    restorable?: number | null,
+    named?: number | null
+  } | null,
+  current?: {
+    updated_at?: string | null,
+    current_version?: string | null,
+    page_count?: number | null,
+    previews?: string[] | null
+  } | null,
+  versions?: {
+    id?: number | null,
+    number?: number | null,
+    kind?: string | null,
+    source?: string | null,
+    label?: string | null,
+    protected?: boolean | null,
+    ref_version_id?: number | null,
+    row_updated_at?: string | null,
+    page_count?: number | null,
+    previews?: string[] | null,
+    meta?: {
+      summary?: {
+        text?: any | null,
+        media?: any | null,
+        changed_pages?: any | null
+      } | null
+    } | null,
+    restorable?: boolean | null,
+    created_at?: string | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## restore
+
+`versions.restore`
+
+Put an earlier design back on the template as a new step on its timeline
+
+Available only to Enterprise-plan workspaces and first-party clients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.versions.restore({ templateId: '12345', versionId: '48' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | — |
+| `versionId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  template?: {
+    id?: number | null,
+    name?: string | null,
+    updated_at?: string | null,
+    current_version?: string | null,
+    page_count?: number | null
+  } | null,
+  restored?: {
+    id?: number | null,
+    number?: number | null,
+    kind?: string | null,
+    label?: any | null
+  } | null,
+  version?: {
+    id?: number | null,
+    number?: number | null,
+    kind?: string | null,
+    ref_version_id?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`versions.update`
+
+Give a version a name, or rename a named version
+
+Available only to Enterprise-plan workspaces and first-party clients.
+
+**Risk:** `write`
+
+```ts
+await corsair.orshot.api.versions.update({
+	templateId: '12345',
+	versionId: '48',
+	body: { label: 'Before the rebrand' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | — |
+| `versionId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  label: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  version?: {
+    id?: number | null,
+    number?: number | null,
+    kind?: string | null,
+    label?: string | null,
+    protected?: boolean | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

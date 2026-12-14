@@ -1,0 +1,84 @@
+---
+title: "Podium API: Campaign Interactions"
+sidebarTitle: "Campaign Interactions"
+description: "Podium API reference for Campaign Interactions: 1 `podium.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Podium API reference](/plugins/podium/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`campaignInteractions.list`
+
+List the campaign interactions that the caller has access to. If the `cursor` parameter is used then all other parameters will be ignored. This is to avoid confusion if passing both a `cursor` and other parameters which would change what data is being returned. Interactions can be filtered by type, uid of the associated resource, or timestamp. Required scope: `read_campaigns`.
+
+**Risk:** `read`
+
+```ts
+await corsair.podium.api.campaignInteractions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignUid` | `string` | No | Campaign UUID |
+| `contactUid` | `string` | No | Contact UUID |
+| `cursor` | `string` | No | Cursor used to access next or previous page in pagination. |
+| `interactionType` | `(sent \| queued \| failed \| feedback_left \| link_clicked \| opt_out \| payment_made \| response \| review_left \| resubscribe \| skipped)[]` | No | The type of interaction this record represents |
+| `limit` | `number` | No | Max number of items to return per request. Defaults to `10`. |
+| `locationUid` | `string` | No | Location UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | Additional response data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  campaign?: {
+    uid?: string | null
+  } | null,
+  contact?: {
+    uid?: string | null
+  } | null,
+  conversation?: {
+    uid?: string | null | null
+  } | null,
+  createdAt?: string | null,
+  interactionType?: string | null | null,
+  location?: {
+    uid?: string | null
+  } | null,
+  uid?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  nextCursor?: string | null | null,
+  previousCursor?: string | null | null,
+  totalItems?: number | null,
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

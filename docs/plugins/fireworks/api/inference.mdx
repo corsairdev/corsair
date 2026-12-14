@@ -1,0 +1,1239 @@
+---
+title: "Fireworks AI API: Inference"
+sidebarTitle: "Inference"
+description: "Fireworks AI API reference for Inference: 3 `fireworks.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fireworks AI API reference](/plugins/fireworks/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## generateChat
+
+`inference.generateChat`
+
+Create Chat Completion.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireworks.api.inference.generateChat({
+	model: 'accounts/fireworks/models/llama-v3p1-8b-instruct',
+	messages: [{ role: 'user', content: 'Describe the difference between a comet and an asteroid.' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | The name of the model to use. Example: `"accounts/fireworks/models/kimi-k2-instruct-0905"` |
+| `messages` | `object[]` | No | A list of messages comprising the conversation so far. When ``prompt_token_ids`` is supplied this field is ignored (the caller is taking responsibility for chat-template rendering and tokenization upstream). |
+| `tools` | `object[]` | No | A list of tools the model may call. Currently, only functions are supported as a tool. Use this to provide a list of functions the model may generate JSON inputs for. See the our [model library](https://app.fireworks.ai/models/?filter=LLM&functionCalling=true) for the list of supported models |
+| `tool_choice` | `auto \| none \| any \| required \| object` | No | Controls which (if any) tool is called by the model. - `none`: the model will not call any tool and instead generates a message. - `auto`: the model can pick between generating a message or calling one or more tools. - `required` (alias: `any`): the model must call one or more tools. To force a specific function, pass an object of the form `{ "type": "function", "name": "my_function" }` or `{ "type": "function", "function": { "name": "my_function" } }` for OpenAI compatibility. - To restrict tool calls to a subset of the provided tools while keeping the full tool list in the prompt (preserving prompt cache hits), pass `{ "type": "allowed_tools", "allowed_tools": { "mode": "auto"\|"required", "tools": [{ "type": "function", "function": { "name": "..." } }] } }`. Equivalent OpenAI Responses-style flat form is also accepted: `{ "type": "allowed_tools", "mode": "...", "tools": [...] }`. |
+| `stream` | `false` | No | — |
+| `response_format` | `object \| null` | No | Allows to force the model to produce specific output format. Setting to `{ "type": "json_object" }` enables JSON mode, which guarantees the message the model generates is valid JSON. If `"type"` is `"json_schema"`, a JSON schema must be provided. E.g., `response_format = {"type": "json_schema", "json_schema": <json_schema>}`. Important: when using JSON mode, it's crucial to also instruct the model to produce JSON via a system or user message. Without this, the model may generate an unending stream of whitespace until the generation reaches the token limit, resulting in a long-running and seemingly "stuck" request. Also note that the message content may be partially cut off if `finish_reason="length"`, which indicates the generation exceeded `max_tokens` or the conversation exceeded the max context length. In this case the return value might not be a valid JSON. |
+| `temperature` | `number \| null` | No | What sampling temperature to use, between 0 and 2. Higher values like 0.8 will make the output more random, while lower values like 0.2 will make it more focused and deterministic. We generally recommend altering this or top_p but not both. Required range: `0 <= x <= 2` Example: `1` |
+| `top_k` | `number \| null` | No | Top-k sampling is another sampling method where the k most probable next tokens are filtered and the probability mass is redistributed among only those k next tokens. The value of k controls the number of candidates for the next token at each step during text generation. Must be between 0 and 100. Required range: `0 <= x <= 100` Example: `50` |
+| `user` | `string \| null` | No | A unique identifier representing your end-user, which can help monitor and detect abuse. |
+| `prompt_cache_key` | `string \| null` | No | A key used for prompt caching session affinity. Requests with the same prompt_cache_key are routed to the same backend to maximize KV cache hit rates. This is the preferred field for session affinity (takes priority over the 'user' field). |
+| `prompt_cache_isolation_key` | `string \| null` | No | Isolation key for prompt caching to separate cache entries. |
+| `raw_output` | `boolean \| null` | No | Return raw output from the model. |
+| `perf_metrics_in_response` | `boolean \| null` | No | Whether to include performance metrics in the response body. **Non-streaming requests:** Performance metrics are always included in response headers (e.g., `fireworks-prompt-tokens`, `fireworks-server-time-to-first-token`). Setting this to `true` additionally includes the same metrics in the response body under the `perf_metrics` field. **Streaming requests:** Performance metrics are only included in the response body under the `perf_metrics` field in the final chunk (when `finish_reason` is set). This is because headers may not be accessible during streaming. The response body `perf_metrics` field contains the following metrics: **Basic Metrics (all deployments):** - `prompt-tokens`: Number of tokens in the prompt - `cached-prompt-tokens`: Number of cached prompt tokens - `server-time-to-first-token`: Time from request start to first token (in seconds) - `server-processing-time`: Total processing time (in seconds, only for completed requests) **Predicted Outputs Metrics:** - `speculation-prompt-tokens`: Number of speculative prompt tokens - `speculation-prompt-matched-tokens`: Number of matched speculative prompt tokens (for completed requests) **Dedicated Deployment Only Metrics:** - `speculation-generated-tokens`: Number of speculative generated tokens (for completed requests) - `speculation-acceptance`: Speculation acceptance rates by position - `backend-host`: Hostname of the backend server - `num-concurrent-requests`: Number of concurrent requests - `deployment`: Deployment name - `tokenizer-queue-duration`: Time spent in tokenizer queue - `tokenizer-duration`: Time spent in tokenizer - `prefill-queue-duration`: Time spent in prefill queue - `prefill-duration`: Time spent in prefill - `generation-queue-duration`: Time spent in generation queue - `generation-duration`: Time spent in generation |
+| `stream_options` | `object \| null` | No | Options for streaming responses. Only valid with ``stream=true``. Fireworks includes a final SSE chunk carrying usage totals by default; set ``include_usage=false`` to opt out. The ``buffer_tokens`` / ``buffer_ms`` / ``buffer_mode`` fields coalesce SSE chunks by token count and/or time (vLLM backend; override the deployment default). |
+| `n` | `number` | No | How many completions to generate for each prompt. **Note:** Because this parameter generates many completions, it can quickly consume your token quota. Use carefully and ensure that you have reasonable settings for `max_tokens` and `stop`. Required range: `1 <= x <= 128` Example: `1` |
+| `service_tier` | `auto \| default \| flex \| priority \| spot` | No | The service tier to use for the request. Set "priority" for Priority tier or "spot" for Spot. |
+| `stop` | `string \| string[] \| null` | No | Up to 4 sequences where the API will stop generating further tokens. The returned text will NOT contain the stop sequence. |
+| `max_tokens` | `number \| null` | No | The maximum number of tokens to generate in the completion. If the token count of your prompt plus max_tokens exceeds the model's context length, the behavior depends on context_length_exceeded_behavior. By default, max_tokens will be lowered to fit in the context window instead of returning an error. |
+| `max_completion_tokens` | `number \| null` | No | Alias for max_tokens. Cannot be specified together with max_tokens. |
+| `top_p` | `number \| null` | No | An alternative to sampling with temperature, called nucleus sampling, where the model considers the results of the tokens with top_p probability mass. So 0.1 means only the tokens comprising the top 10% probability mass are considered. We generally recommend altering this or temperature but not both. Required range: `0 <= x <= 1` Example: `1` |
+| `min_p` | `number \| null` | No | Minimum probability threshold for token selection. Only tokens with probability &gt;= min_p are considered for selection. This is an alternative to `top_p` and `top_k` sampling. Required range: `0 <= x <= 1` |
+| `typical_p` | `number \| null` | No | Typical-p sampling is an alternative to nucleus sampling. It considers the most typical tokens whose cumulative probability is at most typical_p. Required range: `0 <= x <= 1` |
+| `frequency_penalty` | `number \| null` | No | Number between -2.0 and 2.0. Positive values penalize new tokens based on their existing frequency in the text so far, decreasing the model's likelihood to repeat the same line verbatim. Reasonable value is around 0.1 to 1 if the aim is to just reduce repetitive samples somewhat. If the aim is to strongly suppress repetition, then one can increase the coefficients up to 2, but this can noticeably degrade the quality of samples. Negative values can be used to increase the likelihood of repetition. See also `presence_penalty` for penalizing tokens that have at least one appearance at a fixed rate. OpenAI compatible (follows OpenAI's conventions for handling token frequency and repetition penalties). Required range: `-2 <= x <= 2` |
+| `presence_penalty` | `number \| null` | No | Number between -2.0 and 2.0. Positive values penalize new tokens based on whether they appear in the text so far, increasing the model's likelihood to talk about new topics. Reasonable value is around 0.1 to 1 if the aim is to just reduce repetitive samples somewhat. If the aim is to strongly suppress repetition, then one can increase the coefficients up to 2, but this can noticeably degrade the quality of samples. Negative values can be used to increase the likelihood of repetition. See also `frequency_penalty` for penalizing tokens at an increasing rate depending on how often they appear. OpenAI compatible (follows OpenAI's conventions for handling token frequency and repetition penalties). Required range: `-2 <= x <= 2` |
+| `repetition_penalty` | `number \| null` | No | Applies a penalty to repeated tokens to discourage or encourage repetition. A value of `1.0` means no penalty, allowing free repetition. Values above `1.0` penalize repetition, reducing the likelihood of repeating tokens. Values between `0.0` and `1.0` reward repetition, increasing the chance of repeated tokens. For a good balance, a value of `1.2` is often recommended. Note that the penalty is applied to both the generated output and the prompt in decoder-only models. Required range: `0 <= x <= 2` |
+| `mirostat_target` | `number \| null` | No | Defines the target perplexity for the Mirostat algorithm. Perplexity measures the unpredictability of the generated text, with higher values encouraging more diverse and creative outputs, while lower values prioritize predictability and coherence. The algorithm dynamically adjusts the token selection to maintain this target during text generation. If not specified, Mirostat sampling is disabled. |
+| `mirostat_lr` | `number \| null` | No | Specifies the learning rate for the Mirostat sampling algorithm, which controls how quickly the model adjusts its token distribution to maintain the target perplexity. A smaller value slows down the adjustments, leading to more stable but gradual shifts, while higher values speed up corrections at the cost of potential instability. |
+| `seed` | `number \| null` | No | Random seed for deterministic sampling. |
+| `logprobs` | `number \| boolean \| null` | No | Include log probabilities in the response. This accepts either a boolean or an integer: If set to `true`, log probabilities are included and the number of alternatives can be controlled via `top_logprobs` (OpenAI-compatible behavior). If set to an integer N, include log probabilities for up to N most likely tokens per position in the legacy format. N must be between 0 and the deployment's `--max-logprobs` limit (5 by default). The API will always return the logprob of the sampled token, so there may be up to `logprobs+1` elements in the response when an integer is used. |
+| `top_logprobs` | `number \| null` | No | An integer specifying the number of most likely tokens to return at each token position, each with an associated log probability. Must be between 0 and the deployment's `--max-logprobs` limit (5 by default). When `logprobs` is set, `top_logprobs` can be used to modify how many top log probabilities are returned. If `top_logprobs` is not set, the API will return up to `logprobs` tokens per position. |
+| `sampling_mask` | `count \| non_zero_list \| non_zero_buffer \| null` | No | Opt-in sampling mask metadata for generated tokens. When set to `"count"`, each generated token in the new logprobs format includes the number of token logits still eligible for sampling after filters such as top_p and top_k are applied. `"non_zero_list"` additionally returns active token IDs in `sampling_mask`; `"non_zero_buffer"` additionally returns a base64-encoded little-endian uint32 buffer of active token IDs. Non-zero payloads are omitted for positions with more active tokens than 1000. |
+| `echo` | `boolean \| null` | No | Echo back the prompt in addition to the completion. |
+| `echo_last` | `number \| null` | No | Echo back the last N tokens of the prompt in addition to the completion. This is useful for obtaining logprobs of the prompt suffix but without transferring too much data. Passing `echo_last=len(prompt)` is the same as `echo=True` |
+| `ignore_eos` | `boolean` | No | This setting controls whether the model should ignore the End of Sequence (EOS) token. When set to `True`, the model will continue generating tokens even after the EOS token is produced. By default, it stops when the EOS token is reached. |
+| `context_length_exceeded_behavior` | `error \| truncate` | No | What to do if the token count of prompt plus `max_tokens` exceeds the model's context window. Passing `truncate` limits the `max_tokens` to at most `context_window_length - prompt_length`. This is the default. Passing `error` would trigger a request error. The default of `'truncate'` is selected as it allows to ask for high `max_tokens` value while respecting the context window length without having to do client-side prompt tokenization. Note, that it differs from OpenAI's behavior that matches that of `error`. |
+| `logit_bias` | `Record<string, number> \| null` | No | Modify the likelihood of specified tokens appearing in the completion. Accepts a json object that maps tokens (specified by their token ID in the tokenizer) to an associated bias value from -100 to 100. Mathematically, the bias is added to the logits generated by the model prior to sampling. |
+| `speculation` | `string \| number[] \| null` | No | Speculative decoding prompt or token IDs to speed up generation. |
+| `prediction` | `object \| string \| null` | No | OpenAI-compatible predicted output for speculative decoding. Can be a PredictedOutput object or a simple string. Automatically transformed to speculation. |
+| `metadata` | `Record<string, string> \| null` | No | Additional metadata to store with the request for tracing/distillation. |
+| `reasoning_effort` | `low \| medium \| high \| xhigh \| max \| none \| adaptive \| number \| boolean \| null` | No | Controls reasoning behavior for supported models. When enabled, the model's reasoning appears in the `reasoning_content` field of the response, separate from the final answer in `content`. **Accepted values:** - **String** (OpenAI-compatible): `'low'`, `'medium'`, `'high'`, `'xhigh'`, or `'max'` to enable reasoning with varying effort levels; `'none'` to disable reasoning. `'adaptive'` is supported only by MiniMax M3. - **Boolean** (Fireworks extension): `true` to enable reasoning, `false` to disable it. - **Integer** (Fireworks extension): A positive integer to set a hard token limit on reasoning output. Integer values enable the model's normal medium-style thinking behavior and force the model to end its thinking phase after at most that many generated thinking tokens. DeepSeek V4.1 is the exception; see below. **Important:** Boolean values are normalized internally: `true` becomes `'medium'`, and `false` becomes `'none'`. This normalization happens before model-specific validation, so if a model doesn't support `'none'`, passing `false` will produce an error referencing `'none'`. **Model-specific behavior:** - **Qwen3.8 / Qwen3.8 Max**: Hybrid thinking for deployments using the `qwen3p8` or `qwen3p8-max` conversation styles. Use `'none'` or `false` to disable thinking. Omitted or boolean-true effort uses the model-default `'xhigh'` prompt with a 131072-token budget. Named levels condition the prompt and map to hard budgets: `'low'` to 4096, `'medium'` to 16384, and `'high'`/`'xhigh'`/`'max'` to 262144. A positive integer remains an explicit hard budget and selects the corresponding low/medium/xhigh prompt tier. - **Other Qwen3 models**: Grammar-based reasoning on the reasoning-enabled `qwen3`/`qwen3p5` conversation styles. Older chat-mode deployments may opt into `qwen3-no-thinking`, which disables reasoning support. For reasoning-enabled styles, use `'none'` or `false` to disable. Supports integer token limits to cap reasoning output. `'low'`, `'medium'`, and `'high'` keep their model-specific behavior and are not hard budgets. - **MiniMax M2**: Reasoning is required (always on). Defaults to `'medium'` when omitted. Accepts only string `reasoning_effort`: `'low'`, `'medium'`, or `'high'`. `'none'` and boolean values are rejected. - **DeepSeek V3.1**: Binary on/off reasoning. Default reasoning off (matches chat template). Use `true`, `'low'`, `'medium'`, or `'high'` to enable; `'none'` or `false` to disable. - **DeepSeek V3.2**: Binary on/off reasoning. Default reasoning on. Use `'none'` or `false` to disable; effort levels and integers have no additional effect. - **DeepSeek V4**: Three thinking tiers: `Low`, `High`, and `Max`. Default reasoning on at the vendor default tier (`'low'`). `'low'` selects Low (no reasoning-effort preamble); `'medium'` is silently promoted to `'high'`; `'high'` selects High; `'xhigh'` is silently promoted to `'max'`; `'max'` selects Max (the most thorough preamble). Boolean `true` defers to the vendor default tier. `'none'` or `false` disables thinking. - **DeepSeek V4.1**: Follows the official thinking-mode map. `'low'` stays `'low'`; `'medium'`, `'high'`, and `'xhigh'` select `'high'` (default); `'max'` stays `'max'`. Omitted or boolean `true` also select `'high'`. `'none'` or `false` disables thinking. The staged encoder (`encoding/encoding.py`) turns those names into the vendor 1-100 prompt scale (official Flash map: `'low'`=50, `'high'`=75, `'max'`=100). An integer from 1 to 100 is sent as that number and does not set a thinking-token cap. Integers from 101 to 1023 are sent as `'low'` and do not set a cap. An integer &gt;= 1024 is sent as `'high'` and is also a hard thinking-token budget. `minimal` and `ultra` are outside the shared effort enum and are rejected before this map. DeepSeek V4 (not V4.1) does not use this numeric scale. - **GLM 4.5, GLM 4.5 Air, GLM 4.6, GLM 4.7, GLM 5.1**: Binary on/off reasoning. Default reasoning on. Use `'none'` or `false` to disable; effort levels and integers have no additional effect. - **GLM 5.2**: Two thinking tiers, `High` and `Max` (rendered as a `Reasoning Effort:` system line). `'high'` selects High; `'low'` and `'medium'` are collapsed to `'high'`; `'max'` and `'xhigh'` select Max; when omitted, the model default (`Max`) applies. `'none'` or `false` disables thinking. - **Kimi K3**: Three thinking tiers: `Low`, `High`, and `Max`. Default reasoning on when omitted (vendor default effort `Max`). Boolean `true` defers to that vendor default (K3 clears it before the global `true` → `'medium'` normalization). `'none'` or `false` disables thinking. `'low'` selects Low; `'medium'` is silently promoted to `'high'`; `'high'` selects High; `'xhigh'` is silently promoted to `'max'`; `'max'` selects Max. - **Harmony (OpenAI GPT-OSS 120B, GPT-OSS 20B)**: Accepts only `'low'`, `'medium'`, or `'high'`. Does not support `'none'`, `false`, or integer values — using these will return an error (e.g., "Invalid reasoning effort: none"). When omitted, defaults to `'medium'`. Lower effort produces faster responses with shorter reasoning. |
+| `reasoning_history` | `disabled \| interleaved \| preserved \| null` | No | Controls how historical assistant reasoning content is included in the prompt for multi-turn conversations. **Accepted values:** - `null`: Use model/template default behavior (for **GLM-4.7**, the model/template default is `'interleaved'`, i.e. historical reasoning is cleared by default) - `'disabled'`: Strip `reasoning_content` from all messages before prompt construction - `'interleaved'`: Strip `reasoning_content` from messages up to (and including) the last user message - `'preserved'`: Preserve historical `reasoning_content` across the conversation **Model support:** \| Model \| Default \| Supported values \| \| --- \| --- \| --- \| \| Kimi K2.7 \| `'preserved'` \| `'disabled'`, `'interleaved'`, `'preserved'` \| \| Kimi K2.6 \| `'interleaved'` \| `'disabled'`, `'interleaved'`, `'preserved'` \| \| Kimi K2 Instruct \| `'preserved'` \| `'disabled'`, `'interleaved'`, `'preserved'` \| \| MiniMax M2 \| `'interleaved'` \| `'disabled'`, `'interleaved'` \| \| GLM-5.2 \| `'interleaved'` \| `'disabled'`, `'interleaved'`, `'preserved'` \| \| GLM-4.7 \| `'interleaved'` \| `'disabled'`, `'interleaved'`, `'preserved'` \| \| GLM-4.6 \| `'interleaved'` \| `'disabled'`, `'interleaved'` \| \| Qwen 3.6 \| `'preserved'` \| `'disabled'`, `'preserved'` \| \| DeepSeek V4 \| `'interleaved'` \| `'interleaved'` \| For other models, refer to the model provider's documentation. **Note:** This parameter controls prompt formatting only. To disable reasoning computation entirely, use `reasoning_effort='none'`. |
+| `thinking` | `object \| null` | No | Configuration for enabling extended thinking (Anthropic-compatible format). This is an alternative to `reasoning_effort` for controlling reasoning behavior. **Format:** - `{"type": "enabled"}` - Enable thinking (equivalent to `reasoning_effort: true`) - `{"type": "enabled", "budget_tokens": <int>}` - Enable thinking with a token budget (equivalent to `reasoning_effort: <int>`). Must be &gt;= 1024. - `{"type": "enabled", "keep": "all"}` - Enable thinking and preserve all historical reasoning content in the prompt (equivalent to `reasoning_history: "preserved"`). - `{"type": "disabled"}` - Disable thinking (equivalent to `reasoning_effort: "none"`). Thinking-only models reject this value. **Precedence with `reasoning_effort`:** `thinking.effort` (when set) overrides `reasoning_effort`; otherwise, for `type=enabled`, `reasoning_effort` is used as the effort level. When both `thinking.effort` and `thinking.budget_tokens` are set, the effort selects the model prompt tier and the budget remains a hard token cap. `type=disabled` disables thinking when the selected model supports it. |
+| `return_token_ids` | `boolean \| null` | No | Return token IDs alongside text to avoid retokenization drift. |
+| `prompt_token_ids` | `number[] \| null` | No | Pre-tokenized prompt. When set, the server skips chat-template rendering and tokenization for the input — the supplied token IDs are fed directly to generation. Generation, the response formatter (incl. ``--formatter-backend vllm`` parsers), and tool-call routing all run as usual on the model's output. Intended for upstream gateways (e.g. dynamo) that own the tokenizer and chat template, and want this server only to generate and format. Mutually exclusive with ``messages``: passing both is a 400. |
+| `functions` | `object[]` | No | Deprecated in OpenAI. Use 'tools' instead. This will be automatically transformed to tools. |
+| `prompt_truncate_len` | `number \| null` | No | The size (in tokens) to which to truncate chat prompts. This includes the system prompt (if any), previous user/assistant messages, and the current user message. Earlier user/assistant messages will be evicted first to fit the prompt into this length. The system prompt is preserved whenever possible and only truncated as a last resort. This should usually be set to a number much smaller &lt;&lt; than the model's maximum context size, to allow enough remaining tokens for generating a response. If omitted, you may receive "prompt too long" errors in your responses as conversations grow. Note that even with this set, you may still receive "prompt too long" errors if individual messages (such as a very long system prompt or user message) exceed the model's context window on their own. |
+| `parallel_tool_calls` | `boolean \| null` | No | Enable parallel function calling. |
+| `safe_tokenization` | `boolean \| null` | No | When true, special tokens in user-provided content are never interpreted as actual special tokens during tokenization. This prevents prompt injection via special token strings (e.g. &lt;\|im_start\|&gt;, &lt;｜User｜&gt;). Supported for models using Jinja or HuggingFace chat templates with HuggingFace tokenizers. Explicit true returns an error if the model does not support it, or if combined with custom_chat_template on HuggingFace-backed models. Note: prompt_truncate_len is not applied when safe_tokenization is enabled. When omitted, safe tokenization is enabled by default on a best-effort basis: it is applied only where the model supports it and the request is text-only with no custom_chat_template and no prompt_truncate_len, and otherwise falls back to normal tokenization. |
+| `function_call` | `auto \| none \| object \| null` | No | Deprecated in OpenAI. Use 'tool_choice' instead. This will be automatically transformed to tool_choice. |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  role: string,
+  content?: string | {
+    type: string,
+    text?: string | null,
+    image_url?: {
+      url: string,
+      detail?: string | null,
+      max_long_side_pixel?: number | null
+    } | null,
+    video_url?: {
+      url: string,
+      detail?: string | null,
+      max_frames?: number | null,
+      spatial_limit?: number | null,
+      sample_fps?: number | null,
+      fps?: number | null,
+      max_long_side_pixel?: number | null
+    } | null
+  }[] | null,
+  reasoning_content?: string | null,
+  tool_calls?: {
+    id?: string | null,
+    type?: string,
+    function: {
+      name?: string | null,
+      arguments?: string | {
+      } | null
+    } | string
+  }[] | null,
+  tool_call_id?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+  type: function,
+  function?: {
+    name: string,
+    description?: string | null,
+    parameters?: {
+    },
+    strict?: boolean | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="tool_choice full type">
+
+```text
+auto | none | any | required | {
+  type: function,
+  function?: {
+    name: string
+  } | null
+} | {
+  type: allowed_tools,
+  allowed_tools: {
+    mode: auto | required,
+    tools: {
+    }[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="response_format full type">
+
+```text
+{
+  type: json_object | json_schema | grammar | text,
+  schema?: {
+  } | string | null,
+  grammar?: string | null,
+  json_schema?: {
+  } | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stream_options full type">
+
+```text
+{
+  include_usage?: boolean | null,
+  include_internal_content?: boolean | null,
+  buffer_tokens?: number | null,
+  buffer_ms?: number | null,
+  buffer_mode?: any | all | null
+} | null
+```
+</Accordion>
+
+<Accordion title="prediction full type">
+
+```text
+{
+  content: string | {
+    type: string,
+    text?: string | null,
+    image_url?: {
+      url: string,
+      detail?: string | null,
+      max_long_side_pixel?: number | null
+    } | null,
+    video_url?: {
+      url: string,
+      detail?: string | null,
+      max_frames?: number | null,
+      spatial_limit?: number | null,
+      sample_fps?: number | null,
+      fps?: number | null,
+      max_long_side_pixel?: number | null
+    } | null
+  }[],
+  type?: content
+} | string | null
+```
+</Accordion>
+
+<Accordion title="thinking full type">
+
+```text
+{
+  type?: enabled,
+  budget_tokens?: number | null,
+  keep?: all | null,
+  budget_end_str?: string | null,
+  effort?: low | medium | high | xhigh | max | none | adaptive | number | boolean | null
+} | {
+  type: disabled
+} | {
+  type: adaptive
+} | null
+```
+</Accordion>
+
+<Accordion title="functions full type">
+
+```text
+{
+  name: string,
+  description?: string | null,
+  parameters?: {
+  },
+  strict?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="function_call full type">
+
+```text
+auto | none | {
+  name: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | A unique identifier of the response |
+| `object` | `string \| null` | No | The object type, which is always "chat.completion" |
+| `created` | `number \| null` | No | The Unix time in seconds when the response was generated |
+| `model` | `string \| null` | No | The model used for the chat completion |
+| `choices` | `object[] \| null` | No | The list of chat completion choices |
+| `usage` | `object \| null` | No | Usage statistics. |
+| `perf_metrics` | `object \| null` | No | See parameter [perf_metrics_in_response](#body-perf-metrics-in-response) |
+| `prompt_token_ids` | `number[] \| null \| null` | No | Token IDs for the prompt (when return_token_ids=true) |
+
+<AccordionGroup>
+<Accordion title="choices full type">
+
+```text
+{
+  index?: number | null,
+  message?: {
+    role?: string | null,
+    content?: string | {
+      type?: string | null,
+      text?: string | null | null,
+      image_url?: {
+        url?: string | null,
+        detail?: string | null | null,
+        max_long_side_pixel?: number | null | null
+      } | null | null,
+      video_url?: {
+        url?: string | null,
+        detail?: string | null | null,
+        max_frames?: number | null | null,
+        spatial_limit?: number | null | null,
+        sample_fps?: number | null | null,
+        fps?: number | null | null,
+        max_long_side_pixel?: number | null | null
+      } | null | null
+    }[] | null | null,
+    reasoning_content?: string | null | null,
+    tool_calls?: {
+      id?: string | null | null,
+      type?: string | null,
+      function?: {
+        name?: string | null | null,
+        arguments?: string | {
+        } | null | null
+      } | string | null
+    }[] | null | null,
+    tool_call_id?: string | null | null
+  } | null,
+  finish_reason?: string | null | null,
+  logprobs?: {
+    tokens?: string[] | null,
+    token_logprobs?: number[] | null,
+    top_logprobs?: Record<string, number>[] | null | null,
+    text_offset?: number[] | null,
+    token_ids?: number[] | null | null
+  } | {
+    content?: {
+      token?: string | null,
+      logprob?: number | null,
+      sampling_logprob?: number | null | null,
+      sampling_mask_count?: number | null | null,
+      sampling_mask?: number[] | string | null | null,
+      bytes?: number[] | null,
+      top_logprobs?: {
+        token?: string | null,
+        logprob?: number | null,
+        token_id?: number | null,
+        bytes?: number[] | null
+      }[] | null,
+      token_id?: number | null,
+      text_offset?: number | null,
+      last_activation?: string | null | null,
+      routing_matrix?: string | null | null
+    }[] | null
+  } | null | null,
+  raw_output?: {
+    prompt_fragments?: (string | number)[] | null,
+    prompt_token_ids?: number[] | null,
+    completion?: string | null,
+    completion_token_ids?: number[] | null | null,
+    completion_logprobs?: {
+      content?: {
+        token?: string | null,
+        logprob?: number | null,
+        sampling_logprob?: number | null | null,
+        sampling_mask_count?: number | null | null,
+        sampling_mask?: number[] | string | null | null,
+        bytes?: number[] | null,
+        top_logprobs?: {
+          token?: string | null,
+          logprob?: number | null,
+          token_id?: number | null,
+          bytes?: number[] | null
+        }[] | null,
+        token_id?: number | null,
+        text_offset?: number | null,
+        last_activation?: string | null | null,
+        routing_matrix?: string | null | null
+      }[] | null
+    } | null | null,
+    images?: string[] | null | null,
+    videos?: string[] | null | null,
+    grammar?: string | null | null
+  } | null | null,
+  token_ids?: number[] | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  prompt_tokens?: number | null,
+  total_tokens?: number | null,
+  completion_tokens?: number | null | null,
+  prompt_tokens_details?: {
+    cached_tokens?: number | null | null
+  } | null | null,
+  completion_tokens_details?: {
+    reasoning_tokens?: number | null | null
+  } | null | null,
+  output_tokens_details?: {
+    reasoning_tokens?: number | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="perf_metrics full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateMessage
+
+`inference.generateMessage`
+
+Create a Message through the Fireworks API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireworks.api.inference.generateMessage({
+	model: 'accounts/fireworks/models/llama-v3p1-8b-instruct',
+	messages: [{ content: 'Describe the difference between a comet and an asteroid.', role: 'user' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | The model that will complete your prompt. See the [Fireworks Model Library](https://app.fireworks.ai/models) for available models. |
+| `messages` | `object[]` | Yes | Input messages. Models are trained to operate on alternating `user` and `assistant` conversational turns. When creating a new `Message`, you specify the prior conversational turns with the `messages` parameter, and the model then generates the next `Message` in the conversation. Consecutive `user` or `assistant` turns in your request will be combined into a single turn. Each input message must be an object with a `role` and `content`. You can specify a single `user`-role message, or you can include multiple `user` and `assistant` messages. If the final message uses the `assistant` role, the response content will continue immediately from the content in that message. This can be used to constrain part of the model's response. Example with a single `user` message: ```json [{"role": "user", "content": "Hello"}] ``` Example with multiple conversational turns: ```json [ {"role": "user", "content": "Hello there."}, {"role": "assistant", "content": "Hi, I'm here to help. How can I help you?"}, {"role": "user", "content": "Can you explain LLMs in plain English?"}, ] ``` Example with a partially-filled response from the model: ```json [ {"role": "user", "content": "What's the Greek name for Sun? (A) Sol (B) Helios (C) Sun"}, {"role": "assistant", "content": "The best answer is ("}, ] ``` Each input message `content` may be either a single `string` or an array of content blocks, where each block has a specific `type`. Using a `string` for `content` is shorthand for an array of one content block of type `"text"`. The following input messages are equivalent: ```json {"role": "user", "content": "Hello"} ``` ```json {"role": "user", "content": [{"type": "text", "text": "Hello"}]} ``` See [input examples](https://docs.claude.com/en/api/messages-examples). Note that if you want to include a [system prompt](/guides/querying-text-models), you can use the top-level `system` parameter — there is no `"system"` role for input messages in the Messages API. There is a limit of 100,000 messages in a single request. |
+| `max_tokens` | `number` | No | The maximum number of tokens to generate before stopping. Note that models may stop _before_ reaching this maximum. This parameter only specifies the absolute maximum number of tokens to generate. Different models have different maximum values for this parameter. See [models](https://app.fireworks.ai/models) for details. |
+| `metadata` | `object` | No | — |
+| `output_config` | `object` | No | — |
+| `stop_sequences` | `string[]` | No | Custom text sequences that will cause the model to stop generating. Models will normally stop when they have naturally completed their turn, which will result in a response `stop_reason` of `"end_turn"`. If you want the model to stop generating when it encounters custom strings of text, you can use the `stop_sequences` parameter. If the model encounters one of the custom sequences, the response `stop_reason` value will be `"stop_sequence"` and the response `stop_sequence` value will contain the matched stop sequence. |
+| `stream` | `false` | No | — |
+| `service_tier` | `auto \| standard_only \| priority \| spot` | No | The service tier to use for the request. Set "priority" for Priority tier or "spot" for Spot. |
+| `system` | `string \| object[]` | No | System prompt. A system prompt is a way of providing context and instructions to the model, such as specifying a particular goal or role. See the [guide to system prompts](/guides/querying-text-models). |
+| `temperature` | `number` | No | Amount of randomness injected into the response. Defaults to `1.0`. Ranges from `0.0` to `1.0`. Use `temperature` closer to `0.0` for analytical / multiple choice, and closer to `1.0` for creative and generative tasks. Note that even with `temperature` of `0.0`, the results will not be fully deterministic. |
+| `thinking` | `object` | No | Configuration for enabling the model's extended thinking. When enabled, responses include `thinking` content blocks showing the model's thinking process before the final answer. Requires a minimum budget of 1,024 tokens and counts towards your `max_tokens` limit. See [reasoning](/guides/reasoning) for details. **Note:** The `adaptive` thinking type is not supported yet. |
+| `tool_choice` | `object` | No | How the model should use the provided tools. The model can use a specific tool, any available tool, decide by itself, or not use tools at all. |
+| `tools` | `object[]` | No | Definitions of tools that the model may use. If you include `tools` in your API request, the model may return `tool_use` content blocks that represent the model's use of those tools. You can then run those tools using the tool input generated by the model and then optionally return results back to the model using `tool_result` content blocks. Each tool definition includes: * `name`: Name of the tool. * `description`: Optional, but strongly-recommended description of the tool. * `input_schema`: [JSON schema](https://json-schema.org/draft/2020-12) for the tool `input` shape that the model will produce in `tool_use` output content blocks. For example, if you defined `tools` as: ```json [ { "name": "get_stock_price", "description": "Get the current stock price for a given ticker symbol.", "input_schema": { "type": "object", "properties": { "ticker": { "type": "string", "description": "The stock ticker symbol, e.g. AAPL for Apple Inc." } }, "required": ["ticker"] } } ] ``` And then asked the model "What's the S&P 500 at today?", the model might produce `tool_use` content blocks in the response like this: ```json [ { "type": "tool_use", "id": "toolu_01D7FLrfh4GYq7yT1ULFeyMV", "name": "get_stock_price", "input": { "ticker": "^GSPC" } } ] ``` You might then run your `get_stock_price` tool with `{"ticker": "^GSPC"}` as an input, and return the following back to the model in a subsequent `user` message: ```json [ { "type": "tool_result", "tool_use_id": "toolu_01D7FLrfh4GYq7yT1ULFeyMV", "content": "259.75 USD" } ] ``` Tools can be used for workflows that include running client-side tools and functions, or more generally whenever you want the model to produce a particular JSON structure of output. See the [guide](/guides/function-calling) for more details. |
+| `top_k` | `number` | No | Only sample from the top K options for each subsequent token. Used to remove "long tail" low probability responses. [Learn more technical details here](https://towardsdatascience.com/how-to-sample-from-language-models-682bceb97277). Recommended for advanced use cases only. You usually only need to use `temperature`. |
+| `top_p` | `number` | No | Use nucleus sampling. In nucleus sampling, we compute the cumulative distribution over all the options for each subsequent token in decreasing probability order and cut it off once it reaches a particular probability specified by `top_p`. You should either alter `temperature` or `top_p`, but not both. Recommended for advanced use cases only. You usually only need to use `temperature`. |
+| `raw_output` | `boolean \| null` | No | Return raw output from the model. |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  content: string | (
+    {
+      cache_control?: {
+        ttl?: 5m | 1h,
+        type: ephemeral
+      } | null,
+      citations?: (
+        {
+          cited_text: string,
+          document_index: number,
+          document_title: string | null,
+          end_char_index: number,
+          start_char_index: number,
+          type: char_location
+        } | {
+          cited_text: string,
+          document_index: number,
+          document_title: string | null,
+          end_page_number: number,
+          start_page_number: number,
+          type: page_location
+        } | {
+          cited_text: string,
+          document_index: number,
+          document_title: string | null,
+          end_block_index: number,
+          start_block_index: number,
+          type: content_block_location
+        } | {
+          cited_text: string,
+          encrypted_index: string,
+          title: string | null,
+          type: web_search_result_location,
+          url: string
+        } | {
+          cited_text: string,
+          end_block_index: number,
+          search_result_index: number,
+          source: string,
+          start_block_index: number,
+          title: string | null,
+          type: search_result_location
+        }
+      )[] | null,
+      text: string,
+      type: text
+    } | {
+      cache_control?: {
+        ttl?: 5m | 1h,
+        type: ephemeral
+      } | null,
+      source: {
+        data: string,
+        media_type: image/jpeg | image/png | image/gif | image/webp,
+        type: base64
+      } | {
+        type: url,
+        url: string
+      },
+      type: image
+    } | {
+      cache_control?: {
+        ttl?: 5m | 1h,
+        type: ephemeral
+      } | null,
+      citations?: {
+        enabled?: boolean
+      } | null,
+      context?: string | null,
+      source: {
+        data: string,
+        media_type: application/pdf,
+        type: base64
+      } | {
+        data: string,
+        media_type: text/plain,
+        type: text
+      } | {
+        content: string | (
+          {
+            cache_control?: {
+              ttl?: 5m | 1h,
+              type: ephemeral
+            } | null,
+            citations?: (
+              {
+                cited_text: string,
+                document_index: number,
+                document_title: string | null,
+                end_char_index: number,
+                start_char_index: number,
+                type: char_location
+              } | {
+                cited_text: string,
+                document_index: number,
+                document_title: string | null,
+                end_page_number: number,
+                start_page_number: number,
+                type: page_location
+              } | {
+                cited_text: string,
+                document_index: number,
+                document_title: string | null,
+                end_block_index: number,
+                start_block_index: number,
+                type: content_block_location
+              } | {
+                cited_text: string,
+                encrypted_index: string,
+                title: string | null,
+                type: web_search_result_location,
+                url: string
+              } | {
+                cited_text: string,
+                end_block_index: number,
+                search_result_index: number,
+                source: string,
+                start_block_index: number,
+                title: string | null,
+                type: search_result_location
+              }
+            )[] | null,
+            text: string,
+            type: text
+          } | {
+            cache_control?: {
+              ttl?: 5m | 1h,
+              type: ephemeral
+            } | null,
+            source: {
+              data: string,
+              media_type: image/jpeg | image/png | image/gif | image/webp,
+              type: base64
+            } | {
+              type: url,
+              url: string
+            },
+            type: image
+          }
+        )[],
+        type: content
+      } | {
+        type: url,
+        url: string
+      },
+      title?: string | null,
+      type: document
+    } | {
+      signature: string,
+      thinking: string,
+      type: thinking
+    } | {
+      data: string,
+      type: redacted_thinking
+    } | {
+      cache_control?: {
+        ttl?: 5m | 1h,
+        type: ephemeral
+      } | null,
+      id: string,
+      input: {
+      },
+      name: string,
+      type: tool_use
+    } | {
+      cache_control?: {
+        ttl?: 5m | 1h,
+        type: ephemeral
+      } | null,
+      content?: string | (
+        {
+          cache_control?: {
+            ttl?: 5m | 1h,
+            type: ephemeral
+          } | null,
+          citations?: (
+            {
+              cited_text: string,
+              document_index: number,
+              document_title: string | null,
+              end_char_index: number,
+              start_char_index: number,
+              type: char_location
+            } | {
+              cited_text: string,
+              document_index: number,
+              document_title: string | null,
+              end_page_number: number,
+              start_page_number: number,
+              type: page_location
+            } | {
+              cited_text: string,
+              document_index: number,
+              document_title: string | null,
+              end_block_index: number,
+              start_block_index: number,
+              type: content_block_location
+            } | {
+              cited_text: string,
+              encrypted_index: string,
+              title: string | null,
+              type: web_search_result_location,
+              url: string
+            } | {
+              cited_text: string,
+              end_block_index: number,
+              search_result_index: number,
+              source: string,
+              start_block_index: number,
+              title: string | null,
+              type: search_result_location
+            }
+          )[] | null,
+          text: string,
+          type: text
+        } | {
+          cache_control?: {
+            ttl?: 5m | 1h,
+            type: ephemeral
+          } | null,
+          source: {
+            data: string,
+            media_type: image/jpeg | image/png | image/gif | image/webp,
+            type: base64
+          } | {
+            type: url,
+            url: string
+          },
+          type: image
+        } | {
+          cache_control?: {
+            ttl?: 5m | 1h,
+            type: ephemeral
+          } | null,
+          citations?: {
+            enabled?: boolean
+          } | null,
+          context?: string | null,
+          source: {
+            data: string,
+            media_type: application/pdf,
+            type: base64
+          } | {
+            data: string,
+            media_type: text/plain,
+            type: text
+          } | {
+            content: string | (
+              {
+                cache_control?: {
+                  ttl?: 5m | 1h,
+                  type: ephemeral
+                } | null,
+                citations?: (
+                  {
+                    cited_text: string,
+                    document_index: number,
+                    document_title: string | null,
+                    end_char_index: number,
+                    start_char_index: number,
+                    type: char_location
+                  } | {
+                    cited_text: string,
+                    document_index: number,
+                    document_title: string | null,
+                    end_page_number: number,
+                    start_page_number: number,
+                    type: page_location
+                  } | {
+                    cited_text: string,
+                    document_index: number,
+                    document_title: string | null,
+                    end_block_index: number,
+                    start_block_index: number,
+                    type: content_block_location
+                  } | {
+                    cited_text: string,
+                    encrypted_index: string,
+                    title: string | null,
+                    type: web_search_result_location,
+                    url: string
+                  } | {
+                    cited_text: string,
+                    end_block_index: number,
+                    search_result_index: number,
+                    source: string,
+                    start_block_index: number,
+                    title: string | null,
+                    type: search_result_location
+                  }
+                )[] | null,
+                text: string,
+                type: text
+              } | {
+                cache_control?: {
+                  ttl?: 5m | 1h,
+                  type: ephemeral
+                } | null,
+                source: {
+                  data: string,
+                  media_type: image/jpeg | image/png | image/gif | image/webp,
+                  type: base64
+                } | {
+                  type: url,
+                  url: string
+                },
+                type: image
+              }
+            )[],
+            type: content
+          } | {
+            type: url,
+            url: string
+          },
+          title?: string | null,
+          type: document
+        }
+      )[],
+      is_error?: boolean,
+      tool_use_id: string,
+      type: tool_result
+    }
+  )[],
+  role: user | assistant
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  user_id?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="output_config full type">
+
+```text
+{
+  effort?: low | medium | high | max | null,
+  format?: {
+    schema: {
+    },
+    type: json_schema
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="system full type">
+
+```text
+string | {
+  cache_control?: {
+    ttl?: 5m | 1h,
+    type: ephemeral
+  } | null,
+  citations?: (
+    {
+      cited_text: string,
+      document_index: number,
+      document_title: string | null,
+      end_char_index: number,
+      start_char_index: number,
+      type: char_location
+    } | {
+      cited_text: string,
+      document_index: number,
+      document_title: string | null,
+      end_page_number: number,
+      start_page_number: number,
+      type: page_location
+    } | {
+      cited_text: string,
+      document_index: number,
+      document_title: string | null,
+      end_block_index: number,
+      start_block_index: number,
+      type: content_block_location
+    } | {
+      cited_text: string,
+      encrypted_index: string,
+      title: string | null,
+      type: web_search_result_location,
+      url: string
+    } | {
+      cited_text: string,
+      end_block_index: number,
+      search_result_index: number,
+      source: string,
+      start_block_index: number,
+      title: string | null,
+      type: search_result_location
+    }
+  )[] | null,
+  text: string,
+  type: text
+}[]
+```
+</Accordion>
+
+<Accordion title="thinking full type">
+
+```text
+{
+  budget_tokens: number,
+  type: enabled
+} | {
+  type: disabled
+} | {
+  type: adaptive
+}
+```
+</Accordion>
+
+<Accordion title="tool_choice full type">
+
+```text
+{
+  disable_parallel_tool_use?: boolean,
+  type: auto
+} | {
+  disable_parallel_tool_use?: boolean,
+  type: any
+} | {
+  disable_parallel_tool_use?: boolean,
+  name: string,
+  type: tool
+} | {
+  type: none
+}
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+  type?: custom | null,
+  description?: string,
+  name: string,
+  input_schema: {
+    properties?: {
+    } | null,
+    required?: string[] | null,
+    type: object
+  },
+  strict?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique object identifier. The format and length of IDs may change over time. |
+| `type` | `string \| null` | No | Object type. For Messages, this is always `"message"`. |
+| `role` | `string \| null` | No | Conversational role of the generated message. This will always be `"assistant"`. |
+| `content` | `object[] \| null` | No | Content generated by the model. This is an array of content blocks, each of which has a `type` that determines its shape. Example: ```json [{"type": "text", "text": "Hi, I'm here to help."}] ``` If the request input `messages` ended with an `assistant` turn, then the response `content` will continue directly from that last turn. You can use this to constrain the model's output. For example, if the input `messages` were: ```json [ {"role": "user", "content": "What's the Greek name for Sun? (A) Sol (B) Helios (C) Sun"}, {"role": "assistant", "content": "The best answer is ("} ] ``` Then the response `content` might be: ```json [{"type": "text", "text": "B)"}] ``` |
+| `model` | `string \| null` | No | The model that will complete your prompt. See the [Fireworks Model Library](https://app.fireworks.ai/models) for available models. |
+| `stop_reason` | `string \| null \| null` | No | The reason that the model stopped. This may be one the following values: * `"end_turn"`: the model reached a natural stopping point * `"max_tokens"`: the model exceeded the requested `max_tokens` or the model's maximum * `"stop_sequence"`: one of your provided custom `stop_sequences` was generated * `"tool_use"`: the model invoked one or more tools * `"pause_turn"`: the model paused a long-running turn. You may provide the response back as-is in a subsequent request to let the model continue. * `"refusal"`: when streaming classifiers intervene to handle potential policy violations In non-streaming mode this value is always non-null. In streaming mode, it is null in the `message_start` event and non-null otherwise. |
+| `stop_sequence` | `string \| null \| null` | No | Which custom stop sequence was generated, if any. This value will be a non-null string if one of your custom stop sequences was generated. |
+| `raw_output` | `object \| null` | No | Fireworks extension that returns low-level details of what the model sees, including the formatted prompt and function calls. |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+(
+  {
+    citations?: (
+      {
+        cited_text?: string | null,
+        document_index?: number | null,
+        document_title?: string | null | null,
+        end_char_index?: number | null,
+        file_id?: string | null | null,
+        start_char_index?: number | null,
+        type?: string | null
+      } | {
+        cited_text?: string | null,
+        document_index?: number | null,
+        document_title?: string | null | null,
+        end_page_number?: number | null,
+        file_id?: string | null | null,
+        start_page_number?: number | null,
+        type?: string | null
+      } | {
+        cited_text?: string | null,
+        document_index?: number | null,
+        document_title?: string | null | null,
+        end_block_index?: number | null,
+        file_id?: string | null | null,
+        start_block_index?: number | null,
+        type?: string | null
+      } | {
+        cited_text?: string | null,
+        encrypted_index?: string | null,
+        title?: string | null | null,
+        type?: string | null,
+        url?: string | null
+      } | {
+        cited_text?: string | null,
+        end_block_index?: number | null,
+        search_result_index?: number | null,
+        source?: string | null,
+        start_block_index?: number | null,
+        title?: string | null | null,
+        type?: string | null
+      }
+    )[] | null | null,
+    text?: string | null,
+    type?: string | null
+  } | {
+    signature?: string | null,
+    thinking?: string | null,
+    type?: string | null
+  } | {
+    data?: string | null,
+    type?: string | null
+  } | {
+    id?: string | null,
+    input?: {
+    } | null,
+    name?: string | null,
+    type?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="raw_output full type">
+
+```text
+{
+  prompt_fragments?: (string | number)[] | null,
+  prompt_token_ids?: number[] | null,
+  completion?: string | null,
+  completion_token_ids?: number[] | null | null,
+  images?: string[] | null | null,
+  grammar?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateText
+
+`inference.generateText`
+
+Create Completion through the Fireworks API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireworks.api.inference.generateText({ prompt: 'Describe the difference between a comet and an asteroid.', model: 'accounts/fireworks/models/llama-v3p1-8b-instruct' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | The name of the model to use. Example: `"accounts/fireworks/models/kimi-k2-instruct-0905"` |
+| `user` | `string \| null` | No | A unique identifier representing your end-user, which can help monitor and detect abuse. |
+| `prompt_cache_key` | `string \| null` | No | A key used for prompt caching session affinity. Requests with the same prompt_cache_key are routed to the same backend to maximize KV cache hit rates. This is the preferred field for session affinity (takes priority over the 'user' field). |
+| `prompt_cache_isolation_key` | `string \| null` | No | Isolation key for prompt caching to separate cache entries. |
+| `raw_output` | `boolean \| null` | No | Return raw output from the model. |
+| `perf_metrics_in_response` | `boolean \| null` | No | Whether to include performance metrics in the response body. **Non-streaming requests:** Performance metrics are always included in response headers (e.g., `fireworks-prompt-tokens`, `fireworks-server-time-to-first-token`). Setting this to `true` additionally includes the same metrics in the response body under the `perf_metrics` field. **Streaming requests:** Performance metrics are only included in the response body under the `perf_metrics` field in the final chunk (when `finish_reason` is set). This is because headers may not be accessible during streaming. The response body `perf_metrics` field contains the following metrics: **Basic Metrics (all deployments):** - `prompt-tokens`: Number of tokens in the prompt - `cached-prompt-tokens`: Number of cached prompt tokens - `server-time-to-first-token`: Time from request start to first token (in seconds) - `server-processing-time`: Total processing time (in seconds, only for completed requests) **Predicted Outputs Metrics:** - `speculation-prompt-tokens`: Number of speculative prompt tokens - `speculation-prompt-matched-tokens`: Number of matched speculative prompt tokens (for completed requests) **Dedicated Deployment Only Metrics:** - `speculation-generated-tokens`: Number of speculative generated tokens (for completed requests) - `speculation-acceptance`: Speculation acceptance rates by position - `backend-host`: Hostname of the backend server - `num-concurrent-requests`: Number of concurrent requests - `deployment`: Deployment name - `tokenizer-queue-duration`: Time spent in tokenizer queue - `tokenizer-duration`: Time spent in tokenizer - `prefill-queue-duration`: Time spent in prefill queue - `prefill-duration`: Time spent in prefill - `generation-queue-duration`: Time spent in generation queue - `generation-duration`: Time spent in generation |
+| `stream` | `false` | No | — |
+| `stream_options` | `object \| null` | No | Options for streaming responses. Only valid with ``stream=true``. Fireworks includes a final SSE chunk carrying usage totals by default; set ``include_usage=false`` to opt out. The ``buffer_tokens`` / ``buffer_ms`` / ``buffer_mode`` fields coalesce SSE chunks by token count and/or time (vLLM backend; override the deployment default). |
+| `n` | `number` | No | How many completions to generate for each prompt. **Note:** Because this parameter generates many completions, it can quickly consume your token quota. Use carefully and ensure that you have reasonable settings for `max_tokens` and `stop`. Required range: `1 <= x <= 128` Example: `1` |
+| `service_tier` | `auto \| default \| flex \| priority \| spot` | No | The service tier to use for the request. Set "priority" for Priority tier or "spot" for Spot. |
+| `stop` | `string \| string[] \| null` | No | Up to 4 sequences where the API will stop generating further tokens. The returned text will NOT contain the stop sequence. |
+| `max_tokens` | `number \| null` | No | The maximum number of tokens to generate in the completion. If the token count of your prompt plus max_tokens exceeds the model's context length, the behavior depends on context_length_exceeded_behavior. By default, max_tokens will be lowered to fit in the context window instead of returning an error. |
+| `max_completion_tokens` | `number \| null` | No | Alias for max_tokens. Cannot be specified together with max_tokens. |
+| `temperature` | `number \| null` | No | What sampling temperature to use, between 0 and 2. Higher values like 0.8 will make the output more random, while lower values like 0.2 will make it more focused and deterministic. We generally recommend altering this or top_p but not both. Required range: `0 <= x <= 2` Example: `1` |
+| `top_k` | `number \| null` | No | Top-k sampling is another sampling method where the k most probable next tokens are filtered and the probability mass is redistributed among only those k next tokens. The value of k controls the number of candidates for the next token at each step during text generation. Must be between 0 and 100. Required range: `0 <= x <= 100` Example: `50` |
+| `top_p` | `number \| null` | No | An alternative to sampling with temperature, called nucleus sampling, where the model considers the results of the tokens with top_p probability mass. So 0.1 means only the tokens comprising the top 10% probability mass are considered. We generally recommend altering this or temperature but not both. Required range: `0 <= x <= 1` Example: `1` |
+| `min_p` | `number \| null` | No | Minimum probability threshold for token selection. Only tokens with probability &gt;= min_p are considered for selection. This is an alternative to `top_p` and `top_k` sampling. Required range: `0 <= x <= 1` |
+| `typical_p` | `number \| null` | No | Typical-p sampling is an alternative to nucleus sampling. It considers the most typical tokens whose cumulative probability is at most typical_p. Required range: `0 <= x <= 1` |
+| `frequency_penalty` | `number \| null` | No | Number between -2.0 and 2.0. Positive values penalize new tokens based on their existing frequency in the text so far, decreasing the model's likelihood to repeat the same line verbatim. Reasonable value is around 0.1 to 1 if the aim is to just reduce repetitive samples somewhat. If the aim is to strongly suppress repetition, then one can increase the coefficients up to 2, but this can noticeably degrade the quality of samples. Negative values can be used to increase the likelihood of repetition. See also `presence_penalty` for penalizing tokens that have at least one appearance at a fixed rate. OpenAI compatible (follows OpenAI's conventions for handling token frequency and repetition penalties). Required range: `-2 <= x <= 2` |
+| `presence_penalty` | `number \| null` | No | Number between -2.0 and 2.0. Positive values penalize new tokens based on whether they appear in the text so far, increasing the model's likelihood to talk about new topics. Reasonable value is around 0.1 to 1 if the aim is to just reduce repetitive samples somewhat. If the aim is to strongly suppress repetition, then one can increase the coefficients up to 2, but this can noticeably degrade the quality of samples. Negative values can be used to increase the likelihood of repetition. See also `frequency_penalty` for penalizing tokens at an increasing rate depending on how often they appear. OpenAI compatible (follows OpenAI's conventions for handling token frequency and repetition penalties). Required range: `-2 <= x <= 2` |
+| `repetition_penalty` | `number \| null` | No | Applies a penalty to repeated tokens to discourage or encourage repetition. A value of `1.0` means no penalty, allowing free repetition. Values above `1.0` penalize repetition, reducing the likelihood of repeating tokens. Values between `0.0` and `1.0` reward repetition, increasing the chance of repeated tokens. For a good balance, a value of `1.2` is often recommended. Note that the penalty is applied to both the generated output and the prompt in decoder-only models. Required range: `0 <= x <= 2` |
+| `mirostat_target` | `number \| null` | No | Defines the target perplexity for the Mirostat algorithm. Perplexity measures the unpredictability of the generated text, with higher values encouraging more diverse and creative outputs, while lower values prioritize predictability and coherence. The algorithm dynamically adjusts the token selection to maintain this target during text generation. If not specified, Mirostat sampling is disabled. |
+| `mirostat_lr` | `number \| null` | No | Specifies the learning rate for the Mirostat sampling algorithm, which controls how quickly the model adjusts its token distribution to maintain the target perplexity. A smaller value slows down the adjustments, leading to more stable but gradual shifts, while higher values speed up corrections at the cost of potential instability. |
+| `seed` | `number \| null` | No | Random seed for deterministic sampling. |
+| `logprobs` | `number \| boolean \| null` | No | Include log probabilities in the response. This accepts either a boolean or an integer: If set to `true`, log probabilities are included and the number of alternatives can be controlled via `top_logprobs` (OpenAI-compatible behavior). If set to an integer N, include log probabilities for up to N most likely tokens per position in the legacy format. N must be between 0 and the deployment's `--max-logprobs` limit (5 by default). The API will always return the logprob of the sampled token, so there may be up to `logprobs+1` elements in the response when an integer is used. |
+| `top_logprobs` | `number \| null` | No | An integer specifying the number of most likely tokens to return at each token position, each with an associated log probability. Must be between 0 and the deployment's `--max-logprobs` limit (5 by default). When `logprobs` is set, `top_logprobs` can be used to modify how many top log probabilities are returned. If `top_logprobs` is not set, the API will return up to `logprobs` tokens per position. |
+| `sampling_mask` | `count \| non_zero_list \| non_zero_buffer \| null` | No | Opt-in sampling mask metadata for generated tokens. When set to `"count"`, each generated token in the new logprobs format includes the number of token logits still eligible for sampling after filters such as top_p and top_k are applied. `"non_zero_list"` additionally returns active token IDs in `sampling_mask`; `"non_zero_buffer"` additionally returns a base64-encoded little-endian uint32 buffer of active token IDs. Non-zero payloads are omitted for positions with more active tokens than 1000. |
+| `echo` | `boolean \| null` | No | Echo back the prompt in addition to the completion. |
+| `echo_last` | `number \| null` | No | Echo back the last N tokens of the prompt in addition to the completion. This is useful for obtaining logprobs of the prompt suffix but without transferring too much data. Passing `echo_last=len(prompt)` is the same as `echo=True` |
+| `ignore_eos` | `boolean` | No | This setting controls whether the model should ignore the End of Sequence (EOS) token. When set to `True`, the model will continue generating tokens even after the EOS token is produced. By default, it stops when the EOS token is reached. |
+| `context_length_exceeded_behavior` | `error \| truncate` | No | What to do if the token count of prompt plus `max_tokens` exceeds the model's context window. Passing `truncate` limits the `max_tokens` to at most `context_window_length - prompt_length`. This is the default. Passing `error` would trigger a request error. The default of `'truncate'` is selected as it allows to ask for high `max_tokens` value while respecting the context window length without having to do client-side prompt tokenization. Note, that it differs from OpenAI's behavior that matches that of `error`. |
+| `response_format` | `object \| null` | No | Allows to force the model to produce specific output format. Setting to `{ "type": "json_object" }` enables JSON mode, which guarantees the message the model generates is valid JSON. If `"type"` is `"json_schema"`, a JSON schema must be provided. E.g., `response_format = {"type": "json_schema", "json_schema": <json_schema>}`. Important: when using JSON mode, it's crucial to also instruct the model to produce JSON via a system or user message. Without this, the model may generate an unending stream of whitespace until the generation reaches the token limit, resulting in a long-running and seemingly "stuck" request. Also note that the message content may be partially cut off if `finish_reason="length"`, which indicates the generation exceeded `max_tokens` or the conversation exceeded the max context length. In this case the return value might not be a valid JSON. |
+| `logit_bias` | `Record<string, number> \| null` | No | Modify the likelihood of specified tokens appearing in the completion. Accepts a json object that maps tokens (specified by their token ID in the tokenizer) to an associated bias value from -100 to 100. Mathematically, the bias is added to the logits generated by the model prior to sampling. |
+| `speculation` | `string \| number[] \| null` | No | Speculative decoding prompt or token IDs to speed up generation. |
+| `prediction` | `object \| string \| null` | No | OpenAI-compatible predicted output for speculative decoding. Can be a PredictedOutput object or a simple string. Automatically transformed to speculation. |
+| `metadata` | `Record<string, string> \| null` | No | Additional metadata to store with the request for tracing/distillation. |
+| `reasoning_effort` | `low \| medium \| high \| xhigh \| max \| none \| adaptive \| number \| boolean \| null` | No | Controls reasoning generation for raw completions. A positive integer sets a hard thinking-token cap and forces the model''s end-thinking delimiter. On DeepSeek V4.1, integers below 1024 are not a token cap (1-100 is the prompt scale and 101-1023 maps to `''low''`); 1024 or more is sent as `''high''` and remains the hard cap. Raw completions do not apply a conversation template, so the prompt must already establish the intended reasoning state. |
+| `reasoning_history` | `disabled \| interleaved \| preserved \| null` | No | Controls how historical assistant reasoning content is included in the prompt for multi-turn conversations. **Accepted values:** - `null`: Use model/template default behavior (for **GLM-4.7**, the model/template default is `'interleaved'`, i.e. historical reasoning is cleared by default) - `'disabled'`: Strip `reasoning_content` from all messages before prompt construction - `'interleaved'`: Strip `reasoning_content` from messages up to (and including) the last user message - `'preserved'`: Preserve historical `reasoning_content` across the conversation **Model support:** \| Model \| Default \| Supported values \| \| --- \| --- \| --- \| \| Kimi K2.7 \| `'preserved'` \| `'disabled'`, `'interleaved'`, `'preserved'` \| \| Kimi K2.6 \| `'interleaved'` \| `'disabled'`, `'interleaved'`, `'preserved'` \| \| Kimi K2 Instruct \| `'preserved'` \| `'disabled'`, `'interleaved'`, `'preserved'` \| \| MiniMax M2 \| `'interleaved'` \| `'disabled'`, `'interleaved'` \| \| GLM-5.2 \| `'interleaved'` \| `'disabled'`, `'interleaved'`, `'preserved'` \| \| GLM-4.7 \| `'interleaved'` \| `'disabled'`, `'interleaved'`, `'preserved'` \| \| GLM-4.6 \| `'interleaved'` \| `'disabled'`, `'interleaved'` \| \| Qwen 3.6 \| `'preserved'` \| `'disabled'`, `'preserved'` \| \| DeepSeek V4 \| `'interleaved'` \| `'interleaved'` \| For other models, refer to the model provider's documentation. **Note:** This parameter controls prompt formatting only. To disable reasoning computation entirely, use `reasoning_effort='none'`. |
+| `thinking` | `object \| null` | No | Alternative reasoning configuration for raw completions. `budget_tokens` sets a hard thinking-token cap. Raw completions do not apply a conversation template, so the prompt must establish the intended reasoning state. |
+| `return_token_ids` | `boolean \| null` | No | Return token IDs alongside text to avoid retokenization drift. |
+| `prompt` | `string \| string[] \| number[] \| number[][]` | Yes | The prompt to generate completions for. It can be a single string or an array of strings. It can also be an array of integers or an array of integer arrays, which allows to pass already tokenized prompt. If multiple prompts are specified, several choices with corresponding `index` will be returned in the output. |
+| `images` | `string[] \| string[][] \| null` | No | The list of base64 encoded images for visual language completition generation. They should be formatted as MIME_TYPE,&lt;base64 encoded str&gt; eg. data:image/jpeg;base64,&lt;base64 encoded str&gt; Additionally, the number of images provided should match the number of image placeholder tokens in the prompt (string prompts: '&lt;image&gt;' or model-specific pads such as '&lt;\|image_pad\|&gt;'; tokenized prompts: one image pad token ID per image, unexpanded). |
+
+<AccordionGroup>
+<Accordion title="stream_options full type">
+
+```text
+{
+  include_usage?: boolean | null,
+  include_internal_content?: boolean | null,
+  buffer_tokens?: number | null,
+  buffer_ms?: number | null,
+  buffer_mode?: any | all | null
+} | null
+```
+</Accordion>
+
+<Accordion title="response_format full type">
+
+```text
+{
+  type: json_object | json_schema | grammar | text,
+  schema?: {
+  } | string | null,
+  grammar?: string | null,
+  json_schema?: {
+  } | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="prediction full type">
+
+```text
+{
+  content: string | {
+    type: string,
+    text?: string | null,
+    image_url?: {
+      url: string,
+      detail?: string | null,
+      max_long_side_pixel?: number | null
+    } | null,
+    video_url?: {
+      url: string,
+      detail?: string | null,
+      max_frames?: number | null,
+      spatial_limit?: number | null,
+      sample_fps?: number | null,
+      fps?: number | null,
+      max_long_side_pixel?: number | null
+    } | null
+  }[],
+  type?: content
+} | string | null
+```
+</Accordion>
+
+<Accordion title="thinking full type">
+
+```text
+{
+  type?: enabled,
+  budget_tokens?: number | null,
+  keep?: all | null,
+  budget_end_str?: string | null,
+  effort?: low | medium | high | xhigh | max | none | adaptive | number | boolean | null
+} | {
+  type: disabled
+} | {
+  type: adaptive
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | A unique identifier of the response |
+| `object` | `string \| null` | No | The object type, which is always "text_completion" |
+| `created` | `number \| null` | No | The Unix time in seconds when the response was generated |
+| `model` | `string \| null` | No | The model used for the completion |
+| `choices` | `object[] \| null` | No | The list of generated completion choices |
+| `usage` | `object \| null` | No | Usage statistics. |
+| `perf_metrics` | `object \| null` | No | See parameter [perf_metrics_in_response](#body-perf-metrics-in-response) |
+
+<AccordionGroup>
+<Accordion title="choices full type">
+
+```text
+{
+  index?: number | null,
+  text?: string | null,
+  logprobs?: {
+    tokens?: string[] | null,
+    token_logprobs?: number[] | null,
+    top_logprobs?: Record<string, number>[] | null | null,
+    text_offset?: number[] | null,
+    token_ids?: number[] | null | null
+  } | {
+    content?: {
+      token?: string | null,
+      logprob?: number | null,
+      sampling_logprob?: number | null | null,
+      sampling_mask_count?: number | null | null,
+      sampling_mask?: number[] | string | null | null,
+      bytes?: number[] | null,
+      top_logprobs?: {
+        token?: string | null,
+        logprob?: number | null,
+        token_id?: number | null,
+        bytes?: number[] | null
+      }[] | null,
+      token_id?: number | null,
+      text_offset?: number | null,
+      last_activation?: string | null | null,
+      routing_matrix?: string | null | null
+    }[] | null
+  } | null | null,
+  finish_reason?: string | null | null,
+  raw_output?: {
+    prompt_fragments?: (string | number)[] | null,
+    prompt_token_ids?: number[] | null,
+    completion?: string | null,
+    completion_token_ids?: number[] | null | null,
+    completion_logprobs?: {
+      content?: {
+        token?: string | null,
+        logprob?: number | null,
+        sampling_logprob?: number | null | null,
+        sampling_mask_count?: number | null | null,
+        sampling_mask?: number[] | string | null | null,
+        bytes?: number[] | null,
+        top_logprobs?: {
+          token?: string | null,
+          logprob?: number | null,
+          token_id?: number | null,
+          bytes?: number[] | null
+        }[] | null,
+        token_id?: number | null,
+        text_offset?: number | null,
+        last_activation?: string | null | null,
+        routing_matrix?: string | null | null
+      }[] | null
+    } | null | null,
+    images?: string[] | null | null,
+    videos?: string[] | null | null,
+    grammar?: string | null | null
+  } | null | null,
+  prompt_token_ids?: number[] | null | null,
+  token_ids?: number[] | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  prompt_tokens?: number | null,
+  total_tokens?: number | null,
+  completion_tokens?: number | null | null,
+  prompt_tokens_details?: {
+    cached_tokens?: number | null | null
+  } | null | null,
+  completion_tokens_details?: {
+    reasoning_tokens?: number | null | null
+  } | null | null,
+  output_tokens_details?: {
+    reasoning_tokens?: number | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="perf_metrics full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

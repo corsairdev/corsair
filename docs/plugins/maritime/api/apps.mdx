@@ -1,0 +1,170 @@
+---
+title: "Maritime API: Apps"
+sidebarTitle: "Apps"
+description: "Maritime API reference for Apps: 4 `maritime.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Maritime API reference](/plugins/maritime/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`apps.delete`
+
+Deletes the app and its file
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.apps.delete({ app_id: 'app_6q2k8n' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Maritime accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`apps.get`
+
+One app of the account
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.apps.get({ app_id: 'app_6q2k8n' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `sha256` | `string \| null` | No | — |
+| `sizeBytes` | `number \| null` | No | — |
+| `appUrl` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`apps.list`
+
+The account's apps, newest first
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.apps.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apps` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="apps full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  sha256?: string | null,
+  sizeBytes?: number | null,
+  appUrl?: string | null,
+  createdAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`apps.upload`
+
+Stores the APK in the multipart field ``file`` (at most 1 GiB)
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.apps.upload({
+	file: { base64: 'UEsDBBQAAAAIAA==', filename: 'app-release.apk', contentType: 'application/vnd.android.package-archive' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | The APK: a public URL, &#123;url&#125;, or &#123;base64, filename&#125;. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `sha256` | `string \| null` | No | — |
+| `sizeBytes` | `number \| null` | No | — |
+| `appUrl` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,1060 @@
+---
+title: "Constant Contact API: Contacts"
+sidebarTitle: "Contacts"
+description: "Constant Contact API reference for Contacts: 10 `constantcontact.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Constant Contact API reference](/plugins/constantcontact/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`contacts.count`
+
+GET Contact Consent Counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.constantcontact.api.contacts.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `new_subscriber` | No | Use to return the total number of contacts that subscribed within the last 30 days in the results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | Total number of contacts for the account. |
+| `explicit` | `number \| null` | No | Total number of contacts explicitly confirmed. Consent is obtained when you explicitly ask your potential contacts for permission to send the email (for example, using a sign-up form) and they agree. After you obtain express consent, it is good forever or until the contact opts out. |
+| `implicit` | `number \| null` | No | Total number of contacts implicitly confirmed. Consent is inferred based on actions, such as having an existing business relationship (making a purchase or donation, for example). In order to maintain implied consent to comply with CASL a contact must take a business action with you at least once every two years. Under CAN-Spam there is no need to maintain implied consent, it is assumed until the receiver indicates they no longer wish to receive messages. |
+| `pending` | `number \| null` | No | Total number of contacts pending confirmation. Consent is requested and pending confirmation from the contact. |
+| `unsubscribed` | `number \| null` | No | Total number of unsubscribed contacts. Consent is revoked when a contact has unsubscribed. |
+| `new_subscriber` | `number \| null` | No | Total number of newly subscribed contacts. |
+
+
+
+---
+
+## create
+
+`contacts.create`
+
+POST (create) a Contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.constantcontact.api.contacts.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_address` | `object` | No | The contact's email address and related properties. |
+| `first_name` | `string` | No | The first name of the contact. |
+| `last_name` | `string` | No | The last name of the contact. |
+| `job_title` | `string` | No | The job title of the contact. |
+| `company_name` | `string` | No | The name of the company where the contact works. |
+| `create_source` | `string` | No | Describes who added the contact; valid values are &lt;code&gt;Contact&lt;/code&gt; or &lt;code&gt;Account&lt;/code&gt;. Your integration must accurately identify &lt;code&gt;create_source&lt;/code&gt; for compliance reasons; value is set on POST, and is read-only going forward. |
+| `birthday_month` | `number` | No | The month value for the contact's birthday. Valid values are from 1 through 12. The &lt;code&gt;birthday_month&lt;/code&gt; property is required if you use &lt;code&gt;birthday_day&lt;/code&gt;. |
+| `birthday_day` | `number` | No | The day value for the contact's birthday. Valid values are from 1 through 31. The &lt;code&gt;birthday_day&lt;/code&gt; property is required if you use &lt;code&gt;birthday_month&lt;/code&gt;. |
+| `anniversary` | `string` | No | The anniversary date for the contact. For example, this value could be the date when the contact first became a customer of an organization in Constant Contact. Valid date formats are MM/DD/YYYY, M/D/YYYY, YYYY/MM/DD, YYYY/M/D, YYYY-MM-DD, YYYY-M-D,M-D-YYYY, or M-DD-YYYY. |
+| `custom_fields` | `object[]` | No | Array of up to 25 &lt;code&gt;custom_field&lt;/code&gt; key value pairs. |
+| `phone_numbers` | `object[]` | No | Array of up to 3 phone numbers subresources. |
+| `street_addresses` | `object[]` | No | Array of up to 3 street address subresources. |
+| `list_memberships` | `string[]` | No | Array of &lt;code&gt;list_id&lt;/code&gt;s to which the contact is being subscribed, up to a maximum of 50. |
+| `taggings` | `string[]` | No | Array of tags (&lt;code&gt;tag_id&lt;/code&gt;) assigned to the contact, up to a maximum of 50. |
+| `notes` | `object[]` | No | An array of notes about the contact. |
+| `sms_channel` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="email_address full type">
+
+```text
+{
+  address: string,
+  permission_to_send?: string
+}
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_id: string,
+  value?: string,
+  choice_ids?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="phone_numbers full type">
+
+```text
+{
+  phone_number?: string,
+  kind?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="street_addresses full type">
+
+```text
+{
+  kind: string,
+  street?: string,
+  city?: string,
+  state?: string,
+  postal_code?: string,
+  country?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="notes full type">
+
+```text
+{
+  note_id?: string,
+  created_at?: string,
+  content?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="sms_channel full type">
+
+```text
+{
+  full_sms_address: string,
+  sms_channel_consents: {
+    sms_consent_permission: string,
+    consent_type: string,
+    consent_medium_details?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string \| null` | No | Unique ID for each contact resource |
+| `email_address` | `object \| null` | No | A contact subresource describing the contact's email address. |
+| `first_name` | `string \| null` | No | The first name of the contact. |
+| `last_name` | `string \| null` | No | The last name of the contact. |
+| `job_title` | `string \| null` | No | The job title of the contact. |
+| `company_name` | `string \| null` | No | The name of the company where the contact works. |
+| `birthday_month` | `number \| null` | No | The month value for the contact's birthday. Valid values are from 1 through 12. You must use this property with &lt;code&gt;birthday_month&lt;/code&gt;. |
+| `birthday_day` | `number \| null` | No | The day value for the contact's birthday. Valid values are from 1 through 12. You must use this property with &lt;code&gt;birthday_day&lt;/code&gt;. |
+| `anniversary` | `string \| null` | No | The anniversary date for the contact. For example, this value could be the date when the contact first became a customer of an organization in Constant Contact. Valid date formats are MM/DD/YYYY, M/D/YYYY, YYYY/MM/DD, YYYY/M/D, YYYY-MM-DD, YYYY-M-D,M-D-YYYY, or M-DD-YYYY. |
+| `update_source` | `string \| null` | No | Identifies who last updated the contact; valid values are &lt;code&gt;Contact&lt;/code&gt; or &lt;code&gt;Account&lt;/code&gt;. |
+| `create_source` | `string \| null` | No | Describes who added the contact; valid values are &lt;code&gt;Contact&lt;/code&gt; or &lt;code&gt;Account&lt;/code&gt;. Your integration must accurately identify &lt;code&gt;create_source&lt;/code&gt; for compliance reasons; value is set when contact is created. |
+| `created_at` | `string \| null` | No | System generated date and time that the resource was created, in ISO-8601 format. |
+| `updated_at` | `string \| null` | No | System generated date and time that the contact was last updated, in ISO-8601 format. |
+| `deleted_at` | `string \| null` | No | For deleted contacts (&lt;code&gt;email_address&lt;/code&gt; contains &lt;code&gt;opt_out_source&lt;/code&gt; and &lt;code&gt;opt_out_date&lt;/code&gt;), shows the date of deletion. |
+| `custom_fields` | `object[] \| null` | No | Array of up to 25 &lt;code&gt;custom_field&lt;/code&gt; subresources. |
+| `phone_numbers` | `object[] \| null` | No | Array of up to 3 &lt;code&gt;phone_numbers&lt;/code&gt; subresources. |
+| `street_addresses` | `object[] \| null` | No | Array of up to 3 &lt;code&gt;street_addresses&lt;/code&gt; subresources. |
+| `list_memberships` | `string[] \| null` | No | Array of up to 50 &lt;code&gt;list_ids&lt;/code&gt; to which the contact is subscribed. |
+| `taggings` | `string[] \| null` | No | Array of tags (&lt;code&gt;tag_id&lt;/code&gt;) assigned to the contact, up to a maximum of 50. |
+| `notes` | `object[] \| null` | No | An array of notes about the contact listed by most recent note first. |
+| `sms_channel` | `object \| null` | No | Includes SMS channel and consent details. |
+
+<AccordionGroup>
+<Accordion title="email_address full type">
+
+```text
+{
+  address?: string | null,
+  permission_to_send?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  opt_in_source?: string | null,
+  opt_in_date?: string | null,
+  opt_out_source?: string | null,
+  opt_out_date?: string | null,
+  opt_out_reason?: string | null,
+  confirm_status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_id?: string | null,
+  value?: string | null,
+  choice_ids?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phone_numbers full type">
+
+```text
+{
+  phone_number_id?: string | null,
+  phone_number?: string | null,
+  kind?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  update_source?: string | null,
+  create_source?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="street_addresses full type">
+
+```text
+{
+  street_address_id?: string | null,
+  kind?: string | null,
+  street?: string | null,
+  city?: string | null,
+  state?: string | null,
+  postal_code?: string | null,
+  country?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="notes full type">
+
+```text
+{
+  note_id?: string | null,
+  created_at?: string | null,
+  content?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sms_channel full type">
+
+```text
+{
+  sms_channel_id?: string | null,
+  sms_address?: string | null,
+  dial_code?: string | null,
+  country_code?: string | null,
+  update_source?: string | null,
+  create_source?: string | null,
+  sms_channel_consents?: {
+    sms_consent_permission?: string | null,
+    consent_type?: string | null,
+    opt_in_date?: string | null,
+    opt_out_date?: string | null,
+    advertised_frequency?: string | null,
+    advertised_interval?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`contacts.delete`
+
+Deletes the contact identified by the contact_id path parameter.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.constantcontact.api.contacts.delete({ contact_id: '84afe95a-5866-11ec-8019-fa163e56c9b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | Unique ID of contact to DELETE |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ConstantContact accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`contacts.get`
+
+This endpoint GETs a specific contact resource (contact_id).
+
+**Risk:** `read`
+
+```ts
+await corsair.constantcontact.api.contacts.get({ contact_id: '84afe95a-5866-11ec-8019-fa163e56c9b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | Unique ID of contact to GET |
+| `include` | `(custom_fields \| list_memberships \| phone_numbers \| street_addresses \| taggings \| notes)[]` | No | Use `include` to specify which contact sub-resources to include in the response. Use a comma to separate multiple sub-resources. Valid values: `custom_fields`, `list_memberships`, `phone_numbers`, `street_addresses`, `notes`, and `taggings`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string \| null` | No | Unique ID for each contact resource |
+| `email_address` | `object \| null` | No | A contact subresource describing the contact's email address. |
+| `first_name` | `string \| null` | No | The first name of the contact. |
+| `last_name` | `string \| null` | No | The last name of the contact. |
+| `job_title` | `string \| null` | No | The job title of the contact. |
+| `company_name` | `string \| null` | No | The name of the company where the contact works. |
+| `birthday_month` | `number \| null` | No | The month value for the contact's birthday. Valid values are from 1 through 12. You must use this property with &lt;code&gt;birthday_month&lt;/code&gt;. |
+| `birthday_day` | `number \| null` | No | The day value for the contact's birthday. Valid values are from 1 through 12. You must use this property with &lt;code&gt;birthday_day&lt;/code&gt;. |
+| `anniversary` | `string \| null` | No | The anniversary date for the contact. For example, this value could be the date when the contact first became a customer of an organization in Constant Contact. Valid date formats are MM/DD/YYYY, M/D/YYYY, YYYY/MM/DD, YYYY/M/D, YYYY-MM-DD, YYYY-M-D,M-D-YYYY, or M-DD-YYYY. |
+| `update_source` | `string \| null` | No | Identifies who last updated the contact; valid values are &lt;code&gt;Contact&lt;/code&gt; or &lt;code&gt;Account&lt;/code&gt;. |
+| `create_source` | `string \| null` | No | Describes who added the contact; valid values are &lt;code&gt;Contact&lt;/code&gt; or &lt;code&gt;Account&lt;/code&gt;. Your integration must accurately identify &lt;code&gt;create_source&lt;/code&gt; for compliance reasons; value is set when contact is created. |
+| `created_at` | `string \| null` | No | System generated date and time that the resource was created, in ISO-8601 format. |
+| `updated_at` | `string \| null` | No | System generated date and time that the contact was last updated, in ISO-8601 format. |
+| `deleted_at` | `string \| null` | No | For deleted contacts (&lt;code&gt;email_address&lt;/code&gt; contains &lt;code&gt;opt_out_source&lt;/code&gt; and &lt;code&gt;opt_out_date&lt;/code&gt;), shows the date of deletion. |
+| `custom_fields` | `object[] \| null` | No | Array of up to 25 &lt;code&gt;custom_field&lt;/code&gt; subresources. |
+| `phone_numbers` | `object[] \| null` | No | Array of up to 3 &lt;code&gt;phone_numbers&lt;/code&gt; subresources. |
+| `street_addresses` | `object[] \| null` | No | Array of up to 3 &lt;code&gt;street_addresses&lt;/code&gt; subresources. |
+| `list_memberships` | `string[] \| null` | No | Array of up to 50 &lt;code&gt;list_ids&lt;/code&gt; to which the contact is subscribed. |
+| `taggings` | `string[] \| null` | No | Array of tags (&lt;code&gt;tag_id&lt;/code&gt;) assigned to the contact, up to a maximum of 50. |
+| `notes` | `object[] \| null` | No | An array of notes about the contact listed by most recent note first. |
+| `sms_channel` | `object \| null` | No | Includes SMS channel and consent details. |
+
+<AccordionGroup>
+<Accordion title="email_address full type">
+
+```text
+{
+  address?: string | null,
+  permission_to_send?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  opt_in_source?: string | null,
+  opt_in_date?: string | null,
+  opt_out_source?: string | null,
+  opt_out_date?: string | null,
+  opt_out_reason?: string | null,
+  confirm_status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_id?: string | null,
+  value?: string | null,
+  choice_ids?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phone_numbers full type">
+
+```text
+{
+  phone_number_id?: string | null,
+  phone_number?: string | null,
+  kind?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  update_source?: string | null,
+  create_source?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="street_addresses full type">
+
+```text
+{
+  street_address_id?: string | null,
+  kind?: string | null,
+  street?: string | null,
+  city?: string | null,
+  state?: string | null,
+  postal_code?: string | null,
+  country?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="notes full type">
+
+```text
+{
+  note_id?: string | null,
+  created_at?: string | null,
+  content?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sms_channel full type">
+
+```text
+{
+  sms_channel_id?: string | null,
+  sms_address?: string | null,
+  dial_code?: string | null,
+  country_code?: string | null,
+  update_source?: string | null,
+  create_source?: string | null,
+  sms_channel_consents?: {
+    sms_consent_permission?: string | null,
+    consent_type?: string | null,
+    opt_in_date?: string | null,
+    opt_out_date?: string | null,
+    advertised_frequency?: string | null,
+    advertised_interval?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLegacyIdMappings
+
+`contacts.getLegacyIdMappings`
+
+GET a collection of V2 and V3 API contact IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.constantcontact.api.contacts.getLegacyIdMappings({
+	sequence_ids: ['northwind-sequenceids'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sequence_ids` | `string[]` | Yes | Comma delimited list of V2 API contact `ids` to cross-reference with the V3 API `contact_id` value. Endpoint accepts a maximum of 500 ids at a time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `xrefs` | `object[] \| null` | No | An array of cross-referenced V3 API &lt;code&gt;contact_id&lt;/code&gt; and V2 API &lt;code&gt;sequence_id&lt;/code&gt; values. Response is sorted ascending by &lt;code&gt;sequence_id&lt;/code&gt;. |
+
+<AccordionGroup>
+<Accordion title="xrefs full type">
+
+```text
+{
+  sequence_id?: string | null,
+  contact_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSmsEngagementHistory
+
+`contacts.getSmsEngagementHistory`
+
+GET SMS Engagement History for a Contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.constantcontact.api.contacts.getSmsEngagementHistory({ contact_id: '84afe95a-5866-11ec-8019-fa163e56c9b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | The contact's unique ID. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contact_id?: string | null,
+  sms_channel_id?: string | null,
+  sms_channel_history_id?: string | null,
+  insert_time?: string | null,
+  history_details?: {
+    state?: string | null,
+    source?: string | null,
+    consent_type?: string | null,
+    consent_action_time?: string | null,
+    consent_action_type?: string | null,
+    consent_medium_type?: string | null,
+    source_consent_timestamp?: string | null,
+    source_sms_number?: string | null,
+    advertised_frequency?: number | null,
+    advertised_interval?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`contacts.list`
+
+GET Contacts Collection.
+
+**Risk:** `read`
+
+```ts
+await corsair.constantcontact.api.contacts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `(all \| active \| deleted \| not_set \| pending_confirmation \| temp_hold \| unsubscribed)[]` | No | Use the `status` query parameter to search for contacts by status. This parameter accepts one or more comma separated values: `all`, `active`, `deleted`, `not_set`, `pending_confirmation`, `temp_hold`, and `unsubscribed`. |
+| `email` | `string` | No | Use the `email` query parameter to search for a contact using a specific email address. |
+| `lists` | `string` | No | Use the `lists` query parameter to search for contacts that are members of one or more specified lists. Use a comma to separate multiple `list_id` values, up to a maximum of 25. |
+| `segment_id` | `string` | No | Use to get contacts that meet the segment criteria for a single specified `segment_id`. This query parameter can only be combined with the limit query parameter. When using the `segment_id` query parameter, the V3 API may return a 202 response code instead of a 200 response. The 202 response code indicates that your request has been accepted, but not fully completed. Retry sending your API request to return the completed results and a 200 response code. |
+| `tags` | `string` | No | Use to get contact details for up to 50 specified tags. Use a comma to separate each `tag_id`. |
+| `updated_after` | `string` | No | Use `updated_after` to search for contacts that have been updated after the date you specify. To search for updated contacts within a date range, specify both `updated_after` and `updated_before` dates. Accepts ISO-8601 formatted dates. |
+| `updated_before` | `string` | No | Use `updated_before` to search for contacts that have been updated before a specified date. To search for updated contacts within a date range, specify both `updated_after` and `updated_before` dates. Accepts ISO-8601 formatted dates. |
+| `created_after` | `string` | No | Use `created_after` to search for contacts created after a specified date. To search for contacts created within a date range, specify both `created_after` and `created_before` dates. Accepts ISO-8601 formatted dates. |
+| `created_before` | `string` | No | Use `created_before` to search for contacts created before a specified date. To search for contacts created within a date range, specify both `created_after` and `created_before` dates. Accepts ISO-8601 formatted dates. |
+| `optout_after` | `string` | No | Use `optout_after` to search for contacts that unsubscribed after a specified date. |
+| `optout_before` | `string` | No | Use `optout_before` to search for contacts that unsubscribed before a specified date. |
+| `include` | `(custom_fields \| list_memberships \| phone_numbers \| street_addresses \| taggings \| notes)[]` | No | Use `include` to specify which contact sub-resources to include in the response. Use a comma to separate multiple sub-resources. Valid values: `custom_fields`, `list_memberships`, `taggings`, `notes`,`phone_numbers`, `street_addresses`. |
+| `sms_status` | `(all \| explicit \| unsubscribed \| pending_confirmation \| not_set)[]` | No | Use to get contacts by their SMS status. This parameter accepts one or more comma separated values: `all`, `explicit`, `unsubscribed`, `pending_confirmation`, `not_set`. |
+| `include_count` | `boolean` | No | Set `include_count=true` to include the total number of contacts (`contacts_count`) that meet all search criteria in the response body. |
+| `limit` | `number` | No | Specifies the number of results displayed per page of output in the response, from 1 - 500, default = 50. |
+| `cursor` | `string` | No | Opaque cursor from the response's next link. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object[] \| null` | No | — |
+| `contacts_count` | `number \| null` | No | Total number of contacts in the response. |
+| `_links` | `object \| null` | No | — |
+| `status` | `string \| null` | No | If you use the &lt;code&gt;segment_id&lt;/code&gt; query parameter to filter results based on a segment, this property indicates that the V3 API accepted your request and is still processing it. |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  contact_id?: string | null,
+  email_address?: {
+    address?: string | null,
+    permission_to_send?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    opt_in_source?: string | null,
+    opt_in_date?: string | null,
+    opt_out_source?: string | null,
+    opt_out_date?: string | null,
+    opt_out_reason?: string | null,
+    confirm_status?: string | null
+  } | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  job_title?: string | null,
+  company_name?: string | null,
+  birthday_month?: number | null,
+  birthday_day?: number | null,
+  anniversary?: string | null,
+  update_source?: string | null,
+  create_source?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null,
+  custom_fields?: {
+    custom_field_id?: string | null,
+    value?: string | null,
+    choice_ids?: string[] | null
+  }[] | null,
+  phone_numbers?: {
+    phone_number_id?: string | null,
+    phone_number?: string | null,
+    kind?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    update_source?: string | null,
+    create_source?: string | null
+  }[] | null,
+  street_addresses?: {
+    street_address_id?: string | null,
+    kind?: string | null,
+    street?: string | null,
+    city?: string | null,
+    state?: string | null,
+    postal_code?: string | null,
+    country?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  list_memberships?: string[] | null,
+  taggings?: string[] | null,
+  notes?: {
+    note_id?: string | null,
+    created_at?: string | null,
+    content?: string | null
+  }[] | null,
+  sms_channel?: {
+    sms_channel_id?: string | null,
+    sms_address?: string | null,
+    dial_code?: string | null,
+    country_code?: string | null,
+    update_source?: string | null,
+    create_source?: string | null,
+    sms_channel_consents?: {
+      sms_consent_permission?: string | null,
+      consent_type?: string | null,
+      opt_in_date?: string | null,
+      opt_out_date?: string | null,
+      advertised_frequency?: string | null,
+      advertised_interval?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  next?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resubscribe
+
+`contacts.resubscribe`
+
+PUT Resubscribe a Contact.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.constantcontact.api.contacts.resubscribe({
+	contact_id: '84afe95a-5866-11ec-8019-fa163e56c9b0',
+	list_ids: ['northwind-listids'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | The ID that uniquely identifies the contact to resubscribe. |
+| `list_ids` | `string[]` | Yes | Array of list id values. Constant Contact adds the resubscribed contact to the contact lists you provide in the array. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ConstantContact accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`contacts.update`
+
+PUT (update) a Contact.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.constantcontact.api.contacts.update({ contact_id: '84afe95a-5866-11ec-8019-fa163e56c9b0', update_source: 'Account' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | Unique ID of contact to update |
+| `email_address` | `object` | No | The contact's email address and related properties. |
+| `first_name` | `string` | No | The contact's first name |
+| `last_name` | `string` | No | The contact's last name |
+| `job_title` | `string` | No | The contact's job title |
+| `company_name` | `string` | No | Name of the company the contact works for. |
+| `birthday_month` | `number` | No | Accepts values from 1-12; must be used with &lt;code&gt;birthday_day&lt;/code&gt; |
+| `birthday_day` | `number` | No | Accepts values from 1-31; must be used with &lt;code&gt;birthday_month&lt;/code&gt; |
+| `anniversary` | `string` | No | The anniversary date; Accepted formats are MM/DD/YYYY, M/D/YYYY, YYYY/MM/DD, YYYY/M/D, YYYY-MM-DD, YYYY-M-D, MM-DD-YYYY, M-D-YYYY |
+| `update_source` | `string` | Yes | Identifies who last updated the contact; valid values are &lt;code&gt;Contact&lt;/code&gt; or &lt;code&gt;Account&lt;/code&gt;. |
+| `custom_fields` | `object[]` | No | Array of up to 25 &lt;code&gt;custom_field&lt;/code&gt; subresources. |
+| `phone_numbers` | `object[]` | No | Array of up to 3 &lt;code&gt;phone_numbers&lt;/code&gt; subresources. |
+| `street_addresses` | `object[]` | No | Array of up to 3 &lt;code&gt;street_addresses&lt;/code&gt; subresources. |
+| `list_memberships` | `string[]` | No | Array of up to 50 &lt;code&gt;list_ids&lt;/code&gt; to which the contact is subscribed. |
+| `taggings` | `string[]` | No | Array of tags (&lt;code&gt;tag_id&lt;/code&gt;) assigned to the contact, up to a maximum of 50. |
+| `notes` | `object[]` | No | An array of notes about the contact listed by most recent note first. |
+| `sms_channel` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="email_address full type">
+
+```text
+{
+  address: string,
+  permission_to_send?: string,
+  opt_out_reason?: string
+}
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_id: string,
+  value?: string,
+  choice_ids?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="phone_numbers full type">
+
+```text
+{
+  phone_number?: string,
+  kind?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="street_addresses full type">
+
+```text
+{
+  kind: string,
+  street?: string,
+  city?: string,
+  state?: string,
+  postal_code?: string,
+  country?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="notes full type">
+
+```text
+{
+  note_id?: string,
+  created_at?: string,
+  content?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="sms_channel full type">
+
+```text
+{
+  full_sms_address: string,
+  sms_channel_consents: {
+    sms_consent_permission: string,
+    consent_type: string,
+    consent_medium_details?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string \| null` | No | Unique ID for each contact resource |
+| `email_address` | `object \| null` | No | A contact subresource describing the contact's email address. |
+| `first_name` | `string \| null` | No | The first name of the contact. |
+| `last_name` | `string \| null` | No | The last name of the contact. |
+| `job_title` | `string \| null` | No | The job title of the contact. |
+| `company_name` | `string \| null` | No | The name of the company where the contact works. |
+| `birthday_month` | `number \| null` | No | The month value for the contact's birthday. Valid values are from 1 through 12. You must use this property with &lt;code&gt;birthday_month&lt;/code&gt;. |
+| `birthday_day` | `number \| null` | No | The day value for the contact's birthday. Valid values are from 1 through 12. You must use this property with &lt;code&gt;birthday_day&lt;/code&gt;. |
+| `anniversary` | `string \| null` | No | The anniversary date for the contact. For example, this value could be the date when the contact first became a customer of an organization in Constant Contact. Valid date formats are MM/DD/YYYY, M/D/YYYY, YYYY/MM/DD, YYYY/M/D, YYYY-MM-DD, YYYY-M-D,M-D-YYYY, or M-DD-YYYY. |
+| `update_source` | `string \| null` | No | Identifies who last updated the contact; valid values are &lt;code&gt;Contact&lt;/code&gt; or &lt;code&gt;Account&lt;/code&gt;. |
+| `create_source` | `string \| null` | No | Describes who added the contact; valid values are &lt;code&gt;Contact&lt;/code&gt; or &lt;code&gt;Account&lt;/code&gt;. Your integration must accurately identify &lt;code&gt;create_source&lt;/code&gt; for compliance reasons; value is set when contact is created. |
+| `created_at` | `string \| null` | No | System generated date and time that the resource was created, in ISO-8601 format. |
+| `updated_at` | `string \| null` | No | System generated date and time that the contact was last updated, in ISO-8601 format. |
+| `deleted_at` | `string \| null` | No | For deleted contacts (&lt;code&gt;email_address&lt;/code&gt; contains &lt;code&gt;opt_out_source&lt;/code&gt; and &lt;code&gt;opt_out_date&lt;/code&gt;), shows the date of deletion. |
+| `custom_fields` | `object[] \| null` | No | Array of up to 25 &lt;code&gt;custom_field&lt;/code&gt; subresources. |
+| `phone_numbers` | `object[] \| null` | No | Array of up to 3 &lt;code&gt;phone_numbers&lt;/code&gt; subresources. |
+| `street_addresses` | `object[] \| null` | No | Array of up to 3 &lt;code&gt;street_addresses&lt;/code&gt; subresources. |
+| `list_memberships` | `string[] \| null` | No | Array of up to 50 &lt;code&gt;list_ids&lt;/code&gt; to which the contact is subscribed. |
+| `taggings` | `string[] \| null` | No | Array of tags (&lt;code&gt;tag_id&lt;/code&gt;) assigned to the contact, up to a maximum of 50. |
+| `notes` | `object[] \| null` | No | An array of notes about the contact listed by most recent note first. |
+| `sms_channel` | `object \| null` | No | Includes SMS channel and consent details. |
+
+<AccordionGroup>
+<Accordion title="email_address full type">
+
+```text
+{
+  address?: string | null,
+  permission_to_send?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  opt_in_source?: string | null,
+  opt_in_date?: string | null,
+  opt_out_source?: string | null,
+  opt_out_date?: string | null,
+  opt_out_reason?: string | null,
+  confirm_status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_id?: string | null,
+  value?: string | null,
+  choice_ids?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phone_numbers full type">
+
+```text
+{
+  phone_number_id?: string | null,
+  phone_number?: string | null,
+  kind?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  update_source?: string | null,
+  create_source?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="street_addresses full type">
+
+```text
+{
+  street_address_id?: string | null,
+  kind?: string | null,
+  street?: string | null,
+  city?: string | null,
+  state?: string | null,
+  postal_code?: string | null,
+  country?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="notes full type">
+
+```text
+{
+  note_id?: string | null,
+  created_at?: string | null,
+  content?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sms_channel full type">
+
+```text
+{
+  sms_channel_id?: string | null,
+  sms_address?: string | null,
+  dial_code?: string | null,
+  country_code?: string | null,
+  update_source?: string | null,
+  create_source?: string | null,
+  sms_channel_consents?: {
+    sms_consent_permission?: string | null,
+    consent_type?: string | null,
+    opt_in_date?: string | null,
+    opt_out_date?: string | null,
+    advertised_frequency?: string | null,
+    advertised_interval?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsertFromSignupForm
+
+`contacts.upsertFromSignupForm`
+
+Create or Update a Contact.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.constantcontact.api.contacts.upsertFromSignupForm({
+	list_memberships: ['northwind-listmemberships'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_address` | `string` | No | The email address for the contact. This method identifies each unique contact using their email address. If the email address exists in the account, this method updates the contact. If the email address is new, this method creates a new contact. |
+| `first_name` | `string` | No | The first name of the contact. |
+| `last_name` | `string` | No | The last name of the contact. |
+| `job_title` | `string` | No | The job title of the contact. |
+| `company_name` | `string` | No | The name of the company where the contact works. |
+| `phone_number` | `string` | No | The phone number for the contact. |
+| `list_memberships` | `string[]` | Yes | The contact lists you want to add the contact to as an array of up to 50 contact &lt;code&gt;list_id&lt;/code&gt; values. You must include at least one &lt;code&gt;list_id&lt;/code&gt;. |
+| `custom_fields` | `object[]` | No | The custom fields you want to add to the contact as an array of up to 50 custom field objects. |
+| `anniversary` | `string` | No | The anniversary date for the contact. For example, this value could be the date when the contact first became a customer of an organization in Constant Contact. Valid date formats are MM/DD/YYYY, M/D/YYYY, YYYY/MM/DD, YYYY/M/D, YYYY-MM-DD, YYYY-M-D,M-D-YYYY, or M-DD-YYYY. |
+| `birthday_month` | `number` | No | The month value for the contact's birthday. Valid values are from 1 through 12. The &lt;code&gt;birthday_month&lt;/code&gt; property is required if you use &lt;code&gt;birthday_day&lt;/code&gt;. |
+| `birthday_day` | `number` | No | The day value for the contact's birthday. Valid values are from 1 through 31. The &lt;code&gt;birthday_day&lt;/code&gt; property is required if you use &lt;code&gt;birthday_month&lt;/code&gt;. |
+| `street_address` | `object` | No | — |
+| `sms_channel` | `object` | No | The contact's SMS details. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_id?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="street_address full type">
+
+```text
+{
+  kind: string,
+  street?: string,
+  city?: string,
+  state?: string,
+  postal_code?: string,
+  country?: string
+}
+```
+</Accordion>
+
+<Accordion title="sms_channel full type">
+
+```text
+{
+  sms_address: string,
+  dial_code: string,
+  country_code: string,
+  sms_channel_consents: {
+    sms_consent_permission: string,
+    consent_type: string,
+    consent_medium_type: string,
+    consent_medium_url: string,
+    consent_medium_details: string,
+    advertised_frequency?: number,
+    advertised_interval?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string \| null` | No | The unique identifier for the contact that the V3 API created or updated. |
+| `action` | `string \| null` | No | Identifies if the V3 API created a new contact or updated an existing contact. |
+
+
+
+---
+

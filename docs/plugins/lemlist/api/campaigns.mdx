@@ -1,0 +1,2018 @@
+---
+title: "Lemlist API: Campaigns"
+sidebarTitle: "Campaigns"
+description: "Lemlist API reference for Campaigns: 22 `lemlist.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lemlist API reference](/plugins/lemlist/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAbmLeads
+
+`campaigns.addAbmLeads`
+
+Add People Database contacts to an ABM campaign
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lemlist.api.campaigns.addAbmLeads({ campaignId: 'cam_1234567890abcdef', leadIds: ['123456'] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `leadIds` | `string[]` | Yes | — |
+
+Requires the ABM beta. Input IDs are People Database IDs, and existing contacts on another company may be skipped.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  addedCount: number,
+  alreadyInCampaignCount: number,
+  skipped: {
+    leadId: string,
+    code: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## archive
+
+`campaigns.archive`
+
+Archive a campaign
+
+**Risk:** `write`
+
+```ts
+await corsair.lemlist.api.campaigns.archive({ campaignId: 'cam_1234567890abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `state` | `string` | No | — |
+| `archived` | `boolean` | No | — |
+
+
+
+---
+
+## create
+
+`campaigns.create`
+
+Create a new campaign with schedule and settings
+
+**Risk:** `write`
+
+```ts
+await corsair.lemlist.api.campaigns.create({ name: 'Outreach Campaign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `timezone` | `string` | No | — |
+| `emoji` | `string` | No | — |
+| `autoReview` | `boolean` | No | — |
+| `autoReviewConditions` | `(deliverable \| risky \| undeliverable \| unverified)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `status` | `string` | No | — |
+| `createdAt` | `string` | No | — |
+| `updatedAt` | `string` | No | — |
+| `timezone` | `string` | No | — |
+| `emoji` | `string` | No | — |
+| `autoReview` | `boolean` | No | — |
+| `sendUserIds` | `string[]` | No | — |
+| `settings` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  campaignId: string,
+  timezone: string | null,
+  senderStrategy: string,
+  general: {
+    labels: {
+      id: string,
+      name: string
+    }[],
+    sequenceId: string,
+    sequenceSharing: boolean,
+    unsubscribeMode: variable | contact,
+    addUnsubscribeLink: boolean,
+    unsubscribeLinkText: string
+  },
+  senders: {
+    espMatching: boolean,
+    espRouting: {
+      gmail?: any | gmail | outlook | other,
+      outlook?: any | gmail | outlook | other,
+      other?: any | gmail | outlook | other
+    } | null
+  },
+  schedule: {
+    isTimezoneBasedSchedule: boolean,
+    timezoneBasedScheduleId: string | null,
+    scheduleIds: string[],
+    holidayCountries: (US | FR | GB)[],
+    sendingPattern?: {
+      newLeadsPriorityRatio: number
+    }
+  },
+  tracking: {
+    trackOpens: boolean,
+    trackClicks: boolean,
+    trackReplies: boolean
+  },
+  automation: {
+    autoReview: boolean,
+    autoReviewConditions: (deliverable | risky | unknown | undeliverable | unverified)[]
+  },
+  onReplied: {
+    createNewTask: boolean,
+    campaignProgress: continue | pause | stop,
+    propagateProgressToCompany: boolean,
+    disableOutOfOffice: boolean
+  },
+  onLinkClicked: {
+    createNewTask: boolean,
+    campaignProgress: continue | pause | stop,
+    propagateProgressToCompany: boolean,
+    specificLinks: string[]
+  },
+  onMeetingBooked: {
+    campaignProgress: continue | pause | stop,
+    propagateProgressToCompany: boolean
+  },
+  aiFeatures: {
+    scoreReplies: boolean,
+    onInterestedReply: {
+      enabled: boolean,
+      pauseAllCampaignsForLead: boolean,
+      pauseCampaignForCompany: boolean,
+      pauseAllCampaignsForCompany: boolean
+    },
+    onNotInterestedReply: {
+      enabled: boolean,
+      pauseAllCampaignsForLead: boolean,
+      pauseCampaignForCompany: boolean,
+      pauseAllCampaignsForCompany: boolean
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## duplicate
+
+`campaigns.duplicate`
+
+Duplicate an existing campaign with sequences and schedules
+
+**Risk:** `write`
+
+```ts
+await corsair.lemlist.api.campaigns.duplicate({ campaignId: 'cam_1234567890abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `status` | `string` | No | — |
+| `createdAt` | `string` | No | — |
+| `updatedAt` | `string` | No | — |
+| `timezone` | `string` | No | — |
+| `emoji` | `string` | No | — |
+| `autoReview` | `boolean` | No | — |
+| `sendUserIds` | `string[]` | No | — |
+| `settings` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  campaignId: string,
+  timezone: string | null,
+  senderStrategy: string,
+  general: {
+    labels: {
+      id: string,
+      name: string
+    }[],
+    sequenceId: string,
+    sequenceSharing: boolean,
+    unsubscribeMode: variable | contact,
+    addUnsubscribeLink: boolean,
+    unsubscribeLinkText: string
+  },
+  senders: {
+    espMatching: boolean,
+    espRouting: {
+      gmail?: any | gmail | outlook | other,
+      outlook?: any | gmail | outlook | other,
+      other?: any | gmail | outlook | other
+    } | null
+  },
+  schedule: {
+    isTimezoneBasedSchedule: boolean,
+    timezoneBasedScheduleId: string | null,
+    scheduleIds: string[],
+    holidayCountries: (US | FR | GB)[],
+    sendingPattern?: {
+      newLeadsPriorityRatio: number
+    }
+  },
+  tracking: {
+    trackOpens: boolean,
+    trackClicks: boolean,
+    trackReplies: boolean
+  },
+  automation: {
+    autoReview: boolean,
+    autoReviewConditions: (deliverable | risky | unknown | undeliverable | unverified)[]
+  },
+  onReplied: {
+    createNewTask: boolean,
+    campaignProgress: continue | pause | stop,
+    propagateProgressToCompany: boolean,
+    disableOutOfOffice: boolean
+  },
+  onLinkClicked: {
+    createNewTask: boolean,
+    campaignProgress: continue | pause | stop,
+    propagateProgressToCompany: boolean,
+    specificLinks: string[]
+  },
+  onMeetingBooked: {
+    campaignProgress: continue | pause | stop,
+    propagateProgressToCompany: boolean
+  },
+  aiFeatures: {
+    scoreReplies: boolean,
+    onInterestedReply: {
+      enabled: boolean,
+      pauseAllCampaignsForLead: boolean,
+      pauseCampaignForCompany: boolean,
+      pauseAllCampaignsForCompany: boolean
+    },
+    onNotInterestedReply: {
+      enabled: boolean,
+      pauseAllCampaignsForLead: boolean,
+      pauseCampaignForCompany: boolean,
+      pauseAllCampaignsForCompany: boolean
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## exportLeads
+
+`campaigns.exportLeads`
+
+Export leads from campaign with state filtering
+
+**Risk:** `read`
+
+```ts
+await corsair.lemlist.api.campaigns.exportLeads({ campaignId: 'cam_1234567890abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `state` | `string` | No | — |
+| `format` | `json \| csv` | No | — |
+
+JSON output is an array; CSV output is returned as text. Use documented comma-separated state filters.
+
+
+
+**Output:** `Record<string, string \| number \| boolean \| null>[] \| string`
+
+
+---
+
+## get
+
+`campaigns.get`
+
+Retrieve details of a specific campaign by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.lemlist.api.campaigns.get({ campaignId: 'cam_1234567890abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `status` | `string` | No | — |
+| `createdAt` | `string` | No | — |
+| `updatedAt` | `string` | No | — |
+| `timezone` | `string` | No | — |
+| `emoji` | `string` | No | — |
+| `autoReview` | `boolean` | No | — |
+| `sendUserIds` | `string[]` | No | — |
+| `settings` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  campaignId: string,
+  timezone: string | null,
+  senderStrategy: string,
+  general: {
+    labels: {
+      id: string,
+      name: string
+    }[],
+    sequenceId: string,
+    sequenceSharing: boolean,
+    unsubscribeMode: variable | contact,
+    addUnsubscribeLink: boolean,
+    unsubscribeLinkText: string
+  },
+  senders: {
+    espMatching: boolean,
+    espRouting: {
+      gmail?: any | gmail | outlook | other,
+      outlook?: any | gmail | outlook | other,
+      other?: any | gmail | outlook | other
+    } | null
+  },
+  schedule: {
+    isTimezoneBasedSchedule: boolean,
+    timezoneBasedScheduleId: string | null,
+    scheduleIds: string[],
+    holidayCountries: (US | FR | GB)[],
+    sendingPattern?: {
+      newLeadsPriorityRatio: number
+    }
+  },
+  tracking: {
+    trackOpens: boolean,
+    trackClicks: boolean,
+    trackReplies: boolean
+  },
+  automation: {
+    autoReview: boolean,
+    autoReviewConditions: (deliverable | risky | unknown | undeliverable | unverified)[]
+  },
+  onReplied: {
+    createNewTask: boolean,
+    campaignProgress: continue | pause | stop,
+    propagateProgressToCompany: boolean,
+    disableOutOfOffice: boolean
+  },
+  onLinkClicked: {
+    createNewTask: boolean,
+    campaignProgress: continue | pause | stop,
+    propagateProgressToCompany: boolean,
+    specificLinks: string[]
+  },
+  onMeetingBooked: {
+    campaignProgress: continue | pause | stop,
+    propagateProgressToCompany: boolean
+  },
+  aiFeatures: {
+    scoreReplies: boolean,
+    onInterestedReply: {
+      enabled: boolean,
+      pauseAllCampaignsForLead: boolean,
+      pauseCampaignForCompany: boolean,
+      pauseAllCampaignsForCompany: boolean
+    },
+    onNotInterestedReply: {
+      enabled: boolean,
+      pauseAllCampaignsForLead: boolean,
+      pauseCampaignForCompany: boolean,
+      pauseAllCampaignsForCompany: boolean
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBatchStats
+
+`campaigns.getBatchStats`
+
+Retrieve performance statistics for multiple campaigns
+
+**Risk:** `read`
+
+```ts
+await corsair.lemlist.api.campaigns.getBatchStats({ campaignIds: ['cam_1234567890abcdef'], startDate: '2025-01-01T00:00:00.000Z', endDate: '2025-01-31T23:59:59.999Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignIds` | `string[]` | Yes | — |
+| `startDate` | `string` | Yes | — |
+| `endDate` | `string` | Yes | — |
+| `sendUser` | `string` | No | — |
+| `ABSelected` | `A \| B` | No | — |
+| `channels` | `(email \| linkedin \| others)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `errors` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  campaignId?: string,
+  nbLeads?: number,
+  nbLeadsLaunched?: number,
+  nbLeadsReached?: number,
+  nbLeadsOpened?: number,
+  nbLeadsInteracted?: number,
+  nbLeadsAnswered?: number,
+  nbLeadsInterested?: number,
+  nbLeadsNotInterested?: number,
+  nbLeadsUnsubscribed?: number,
+  nbLeadsInterrupted?: number,
+  messagesSent?: number,
+  messagesNotSent?: number,
+  messagesBounced?: number,
+  delivered?: number,
+  opened?: number,
+  clicked?: number,
+  replied?: number,
+  invitationAccepted?: number,
+  meetingBooked?: number,
+  perChannel?: {
+    email?: {
+      sent?: number,
+      delivered?: number,
+      notDelivered?: number,
+      opened?: number,
+      clicked?: number,
+      replied?: number,
+      bounced?: number,
+      unsubscribed?: number
+    },
+    linkedin?: {
+      sent?: number,
+      delivered?: number,
+      notDelivered?: number,
+      opened?: number,
+      replied?: number,
+      invitationAccepted?: number,
+      breakdown?: {
+        sent: {
+          messages: number,
+          inMails: number,
+          voiceNotes: number
+        },
+        notDelivered: {
+          messages: number,
+          inMails: number,
+          voiceNotes: number
+        }
+      }
+    },
+    sms?: {
+      sent?: number,
+      delivered?: number,
+      notDelivered?: number,
+      replied?: number
+    },
+    whatsapp?: {
+      sent?: number,
+      delivered?: number,
+      notDelivered?: number,
+      opened?: number,
+      replied?: number
+    },
+    others?: {
+      unsubscribed?: number,
+      interested?: number,
+      notInterested?: number
+    }
+  },
+  steps?: {
+    index?: number,
+    sequenceId?: string,
+    sequenceStep?: number,
+    abTest?: string,
+    taskType?: email | linkedinVisit | linkedinInvite | linkedinSend | phone | manual | conditional,
+    conditionLabel?: string,
+    invited?: number,
+    invitationAccepted?: number,
+    sent?: number,
+    delivered?: number,
+    opened?: number,
+    clicked?: number,
+    replied?: number,
+    notDelivered?: number,
+    bounced?: number,
+    unsubscribed?: number
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  campaignId: string,
+  error: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getExportStatus
+
+`campaigns.getExportStatus`
+
+Check status of an asynchronous campaign export
+
+**Risk:** `read`
+
+```ts
+await corsair.lemlist.api.campaigns.getExportStatus({ campaignId: 'cam_1234567890abcdef', exportId: 'axp_1234567890abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `exportId` | `string` | Yes | — |
+
+Export status is retained for two hours; an export still pending after two hours answers 404, so stop polling and report it as failed. Files are available for 24 hours after completion.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `status` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  _id?: string,
+  id?: string,
+  teamId?: string,
+  campaignId?: string,
+  campaignName?: string,
+  status: pending | done | error,
+  startedAt?: string,
+  endedAt?: string,
+  progress?: number,
+  total?: number,
+  url?: string,
+  fileSize?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReports
+
+`campaigns.getReports`
+
+Retrieve aggregated reports for one or multiple campaigns
+
+**Risk:** `read`
+
+```ts
+await corsair.lemlist.api.campaigns.getReports({ campaignIds: 'cam_1234567890abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignIds` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id: string,
+  name?: string,
+  totalCount?: number,
+  reviewedCount?: number,
+  inSequenceLeadCount?: number,
+  state?: string,
+  status?: string,
+  emailsSent?: number,
+  emailsOpened?: number,
+  emailsClicked?: number,
+  emailsReplied?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSettings
+
+`campaigns.getSettings`
+
+Retrieve all settings of a campaign
+
+**Risk:** `read`
+
+```ts
+await corsair.lemlist.api.campaigns.getSettings({ campaignId: 'cam_1234567890abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+
+Requires the Lemlist Email Pro plan or higher.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `timezone` | `string \| null` | Yes | — |
+| `senderStrategy` | `string` | Yes | — |
+| `general` | `object` | Yes | — |
+| `senders` | `object` | Yes | — |
+| `schedule` | `object` | Yes | — |
+| `tracking` | `object` | Yes | — |
+| `automation` | `object` | Yes | — |
+| `onReplied` | `object` | Yes | — |
+| `onLinkClicked` | `object` | Yes | — |
+| `onMeetingBooked` | `object` | Yes | — |
+| `aiFeatures` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="general full type">
+
+```text
+{
+  labels: {
+    id: string,
+    name: string
+  }[],
+  sequenceId: string,
+  sequenceSharing: boolean,
+  unsubscribeMode: variable | contact,
+  addUnsubscribeLink: boolean,
+  unsubscribeLinkText: string
+}
+```
+</Accordion>
+
+<Accordion title="senders full type">
+
+```text
+{
+  espMatching: boolean,
+  espRouting: {
+    gmail?: any | gmail | outlook | other,
+    outlook?: any | gmail | outlook | other,
+    other?: any | gmail | outlook | other
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  isTimezoneBasedSchedule: boolean,
+  timezoneBasedScheduleId: string | null,
+  scheduleIds: string[],
+  holidayCountries: (US | FR | GB)[],
+  sendingPattern?: {
+    newLeadsPriorityRatio: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="tracking full type">
+
+```text
+{
+  trackOpens: boolean,
+  trackClicks: boolean,
+  trackReplies: boolean
+}
+```
+</Accordion>
+
+<Accordion title="automation full type">
+
+```text
+{
+  autoReview: boolean,
+  autoReviewConditions: (deliverable | risky | unknown | undeliverable | unverified)[]
+}
+```
+</Accordion>
+
+<Accordion title="onReplied full type">
+
+```text
+{
+  createNewTask: boolean,
+  campaignProgress: continue | pause | stop,
+  propagateProgressToCompany: boolean,
+  disableOutOfOffice: boolean
+}
+```
+</Accordion>
+
+<Accordion title="onLinkClicked full type">
+
+```text
+{
+  createNewTask: boolean,
+  campaignProgress: continue | pause | stop,
+  propagateProgressToCompany: boolean,
+  specificLinks: string[]
+}
+```
+</Accordion>
+
+<Accordion title="onMeetingBooked full type">
+
+```text
+{
+  campaignProgress: continue | pause | stop,
+  propagateProgressToCompany: boolean
+}
+```
+</Accordion>
+
+<Accordion title="aiFeatures full type">
+
+```text
+{
+  scoreReplies: boolean,
+  onInterestedReply: {
+    enabled: boolean,
+    pauseAllCampaignsForLead: boolean,
+    pauseCampaignForCompany: boolean,
+    pauseAllCampaignsForCompany: boolean
+  },
+  onNotInterestedReply: {
+    enabled: boolean,
+    pauseAllCampaignsForLead: boolean,
+    pauseCampaignForCompany: boolean,
+    pauseAllCampaignsForCompany: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStats
+
+`campaigns.getStats`
+
+Retrieve performance statistics for a specific campaign
+
+**Risk:** `read`
+
+```ts
+await corsair.lemlist.api.campaigns.getStats({ campaignId: 'cam_1234567890abcdef', startDate: '2025-01-01T00:00:00.000Z', endDate: '2025-01-31T23:59:59.999Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `startDate` | `string` | Yes | — |
+| `endDate` | `string` | Yes | — |
+| `sendUser` | `string` | No | — |
+| `ABSelected` | `A \| B` | No | — |
+| `channels` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | No | — |
+| `nbLeads` | `number` | No | — |
+| `nbLeadsLaunched` | `number` | No | — |
+| `nbLeadsReached` | `number` | No | — |
+| `nbLeadsOpened` | `number` | No | — |
+| `nbLeadsInteracted` | `number` | No | — |
+| `nbLeadsAnswered` | `number` | No | — |
+| `nbLeadsInterested` | `number` | No | — |
+| `nbLeadsNotInterested` | `number` | No | — |
+| `nbLeadsUnsubscribed` | `number` | No | — |
+| `nbLeadsInterrupted` | `number` | No | — |
+| `messagesSent` | `number` | No | — |
+| `messagesNotSent` | `number` | No | — |
+| `messagesBounced` | `number` | No | — |
+| `delivered` | `number` | No | — |
+| `opened` | `number` | No | — |
+| `clicked` | `number` | No | — |
+| `replied` | `number` | No | — |
+| `invitationAccepted` | `number` | No | — |
+| `meetingBooked` | `number` | No | — |
+| `perChannel` | `object` | No | — |
+| `steps` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="perChannel full type">
+
+```text
+{
+  email?: {
+    sent?: number,
+    delivered?: number,
+    notDelivered?: number,
+    opened?: number,
+    clicked?: number,
+    replied?: number,
+    bounced?: number,
+    unsubscribed?: number
+  },
+  linkedin?: {
+    sent?: number,
+    delivered?: number,
+    notDelivered?: number,
+    opened?: number,
+    replied?: number,
+    invitationAccepted?: number,
+    breakdown?: {
+      sent: {
+        messages: number,
+        inMails: number,
+        voiceNotes: number
+      },
+      notDelivered: {
+        messages: number,
+        inMails: number,
+        voiceNotes: number
+      }
+    }
+  },
+  sms?: {
+    sent?: number,
+    delivered?: number,
+    notDelivered?: number,
+    replied?: number
+  },
+  whatsapp?: {
+    sent?: number,
+    delivered?: number,
+    notDelivered?: number,
+    opened?: number,
+    replied?: number
+  },
+  others?: {
+    unsubscribed?: number,
+    interested?: number,
+    notInterested?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="steps full type">
+
+```text
+{
+  index?: number,
+  sequenceId?: string,
+  sequenceStep?: number,
+  abTest?: string,
+  taskType?: email | linkedinVisit | linkedinInvite | linkedinSend | phone | manual | conditional,
+  conditionLabel?: string,
+  invited?: number,
+  invitationAccepted?: number,
+  sent?: number,
+  delivered?: number,
+  opened?: number,
+  clicked?: number,
+  replied?: number,
+  notDelivered?: number,
+  bounced?: number,
+  unsubscribed?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatutes
+
+`campaigns.getStatutes`
+
+Retrieve validation statutes and launch blockers for a campaign
+
+**Risk:** `read`
+
+```ts
+await corsair.lemlist.api.campaigns.getStatutes({ campaignId: 'cam_1234567890abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `statutes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="statutes full type">
+
+```text
+{
+  type: issue | information,
+  level: 1 | 2 | 3,
+  message: string,
+  category?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`campaigns.list`
+
+Retrieve a paginated list of all campaigns in team
+
+**Risk:** `read`
+
+```ts
+await corsair.lemlist.api.campaigns.list({ limit: 10, version: 'v2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `version` | `v2` | No | — |
+| `page` | `number` | No | — |
+| `sortBy` | `createdAt` | No | — |
+| `sortOrder` | `asc \| desc` | No | — |
+| `status` | `running \| draft \| archived \| ended \| paused \| errors` | No | — |
+| `createdBy` | `string` | No | — |
+
+Returns one page as &#123; campaigns, pagination &#125;; use page and limit to walk the rest.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaigns` | `object[]` | Yes | — |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="campaigns full type">
+
+```text
+{
+  _id: string,
+  name: string,
+  status?: string,
+  createdAt?: string,
+  updatedAt?: string,
+  timezone?: string,
+  emoji?: string,
+  autoReview?: boolean,
+  sendUserIds?: string[],
+  settings?: {
+    campaignId: string,
+    timezone: string | null,
+    senderStrategy: string,
+    general: {
+      labels: {
+        id: string,
+        name: string
+      }[],
+      sequenceId: string,
+      sequenceSharing: boolean,
+      unsubscribeMode: variable | contact,
+      addUnsubscribeLink: boolean,
+      unsubscribeLinkText: string
+    },
+    senders: {
+      espMatching: boolean,
+      espRouting: {
+        gmail?: any | gmail | outlook | other,
+        outlook?: any | gmail | outlook | other,
+        other?: any | gmail | outlook | other
+      } | null
+    },
+    schedule: {
+      isTimezoneBasedSchedule: boolean,
+      timezoneBasedScheduleId: string | null,
+      scheduleIds: string[],
+      holidayCountries: (US | FR | GB)[],
+      sendingPattern?: {
+        newLeadsPriorityRatio: number
+      }
+    },
+    tracking: {
+      trackOpens: boolean,
+      trackClicks: boolean,
+      trackReplies: boolean
+    },
+    automation: {
+      autoReview: boolean,
+      autoReviewConditions: (deliverable | risky | unknown | undeliverable | unverified)[]
+    },
+    onReplied: {
+      createNewTask: boolean,
+      campaignProgress: continue | pause | stop,
+      propagateProgressToCompany: boolean,
+      disableOutOfOffice: boolean
+    },
+    onLinkClicked: {
+      createNewTask: boolean,
+      campaignProgress: continue | pause | stop,
+      propagateProgressToCompany: boolean,
+      specificLinks: string[]
+    },
+    onMeetingBooked: {
+      campaignProgress: continue | pause | stop,
+      propagateProgressToCompany: boolean
+    },
+    aiFeatures: {
+      scoreReplies: boolean,
+      onInterestedReply: {
+        enabled: boolean,
+        pauseAllCampaignsForLead: boolean,
+        pauseCampaignForCompany: boolean,
+        pauseAllCampaignsForCompany: boolean
+      },
+      onNotInterestedReply: {
+        enabled: boolean,
+        pauseAllCampaignsForLead: boolean,
+        pauseCampaignForCompany: boolean,
+        pauseAllCampaignsForCompany: boolean
+      }
+    }
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  totalRecords?: number,
+  currentPage?: number,
+  nextPage?: number,
+  totalPage?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pause
+
+`campaigns.pause`
+
+Pause a running campaign
+
+**Risk:** `write`
+
+```ts
+await corsair.lemlist.api.campaigns.pause({ campaignId: 'cam_1234567890abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `state` | `string` | No | — |
+| `archived` | `boolean` | No | — |
+
+
+
+---
+
+## setExportEmail
+
+`campaigns.setExportEmail`
+
+Email the campaign export download link to an address when the export completes
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lemlist.api.campaigns.setExportEmail({ campaignId: 'cam_1234567890abcdef', exportId: 'axp_1234567890abcdef', email: 'user@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `exportId` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+
+Lemlist emails the export's download link to this address when the export completes, so only use an address the account owner chose.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `status` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  _id?: string,
+  id?: string,
+  teamId?: string,
+  campaignId?: string,
+  campaignName?: string,
+  status: pending | done | error,
+  startedAt?: string,
+  endedAt?: string,
+  progress?: number,
+  total?: number,
+  url?: string,
+  fileSize?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## skipStepForEveryone
+
+`campaigns.skipStepForEveryone`
+
+Skip one sequence step for every lead in campaign
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lemlist.api.campaigns.skipStepForEveryone({ campaignId: 'cam_1234567890abcdef', stepId: 'stp_123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `stepId` | `string` | Yes | — |
+
+A skipped step cannot be restored. Condition steps are not skippable.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skipped` | `boolean` | Yes | — |
+
+
+
+---
+
+## skipStepForLeads
+
+`campaigns.skipStepForLeads`
+
+Skip one sequence step for specific leads in campaign
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lemlist.api.campaigns.skipStepForLeads({ campaignId: 'cam_1234567890abcdef', stepId: 'stp_123456', leads: ['lea_123456'] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `stepId` | `string` | Yes | — |
+| `leads` | `string[]` | Yes | — |
+
+Accepts up to 100 lead IDs or emails per request; the deprecated single-lead operation remains available at leads.skipStep.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number` | Yes | — |
+| `skipped` | `number` | Yes | — |
+| `alreadySkipped` | `number` | Yes | — |
+| `notFound` | `string[]` | Yes | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  lead: string,
+  status: skipped | already_skipped | not_found
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## start
+
+`campaigns.start`
+
+Resume a paused campaign and allow its outreach messages to send
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lemlist.api.campaigns.start({ campaignId: 'cam_1234567890abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `state` | `string` | No | — |
+| `archived` | `boolean` | No | — |
+
+
+
+---
+
+## startExport
+
+`campaigns.startExport`
+
+Initiate asynchronous export of campaign statistics
+
+**Risk:** `write`
+
+```ts
+await corsair.lemlist.api.campaigns.startExport({ campaignId: 'cam_1234567890abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+
+Starts an asynchronous export. Poll the returned export ID until status is no longer pending; the download URL expires after 24 hours.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | No | — |
+| `id` | `string` | No | — |
+| `teamId` | `string` | No | — |
+| `campaignId` | `string` | No | — |
+| `campaignName` | `string` | No | — |
+| `status` | `pending \| done \| error` | Yes | — |
+| `startedAt` | `string` | No | — |
+| `endedAt` | `string` | No | — |
+| `progress` | `number` | No | — |
+| `total` | `number` | No | — |
+| `url` | `string` | No | — |
+| `fileSize` | `number` | No | — |
+
+
+
+---
+
+## unarchive
+
+`campaigns.unarchive`
+
+Restore an archived campaign
+
+**Risk:** `write`
+
+```ts
+await corsair.lemlist.api.campaigns.unarchive({ campaignId: 'cam_1234567890abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `state` | `string` | No | — |
+| `archived` | `boolean` | No | — |
+
+
+
+---
+
+## update
+
+`campaigns.update`
+
+Update settings and configuration of a campaign
+
+**Risk:** `write`
+
+```ts
+await corsair.lemlist.api.campaigns.update({ campaignId: 'cam_1234567890abcdef', name: 'Updated Campaign Name' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `emoji` | `string` | No | — |
+| `sendUserIds` | `string[]` | No | — |
+| `stopOnEmailReplied` | `boolean` | No | — |
+| `stopOnMeetingBooked` | `boolean` | No | — |
+| `stopOnLinkClicked` | `boolean` | No | — |
+| `leadsPausedByInterest` | `boolean` | No | — |
+| `opportunityReplied` | `boolean` | No | — |
+| `opportunityClicked` | `boolean` | No | — |
+| `autoLeadInterest` | `boolean` | No | — |
+| `disableTrackOpen` | `boolean` | No | — |
+| `disableTrackClick` | `boolean` | No | — |
+| `disableTrackReply` | `boolean` | No | — |
+| `disableOutOfOffice` | `boolean` | No | — |
+| `sequenceSharing` | `boolean` | No | — |
+| `stopOnLinkClickedFilter` | `string` | No | — |
+| `autoReview` | `boolean` | No | — |
+| `autoReviewConditions` | `(deliverable \| risky \| undeliverable \| unverified)[]` | No | — |
+| `aiFeatures` | `object` | No | — |
+| `tracking` | `object` | No | — |
+| `onReplied` | `object` | No | — |
+| `onLinkClicked` | `object` | No | — |
+| `onMeetingBooked` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="aiFeatures full type">
+
+```text
+{
+  scoreReplies?: boolean,
+  onInterestedReply?: {
+    enabled?: boolean,
+    pauseAllCampaignsForLead?: boolean,
+    pauseCampaignForCompany?: boolean,
+    pauseAllCampaignsForCompany?: boolean
+  },
+  onNotInterestedReply?: {
+    enabled?: boolean,
+    pauseAllCampaignsForLead?: boolean,
+    pauseCampaignForCompany?: boolean,
+    pauseAllCampaignsForCompany?: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="tracking full type">
+
+```text
+{
+  trackOpens?: boolean,
+  trackClicks?: boolean,
+  trackReplies?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="onReplied full type">
+
+```text
+{
+  createNewTask?: boolean,
+  campaignProgress?: continue | pause | stop,
+  propagateProgressToCompany?: boolean,
+  disableOutOfOffice?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="onLinkClicked full type">
+
+```text
+{
+  createNewTask?: boolean,
+  campaignProgress?: continue | pause | stop,
+  propagateProgressToCompany?: boolean,
+  specificLinks?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="onMeetingBooked full type">
+
+```text
+{
+  campaignProgress?: continue | pause | stop,
+  propagateProgressToCompany?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `emoji` | `string` | No | — |
+| `sendUsers` | `object[]` | No | — |
+| `stopOnEmailReplied` | `boolean` | No | — |
+| `stopOnMeetingBooked` | `boolean` | No | — |
+| `stopOnLinkClicked` | `boolean` | No | — |
+| `leadsPausedByInterest` | `boolean` | No | — |
+| `opportunityReplied` | `boolean` | No | — |
+| `opportunityClicked` | `boolean` | No | — |
+| `autoLeadInterest` | `boolean` | No | — |
+| `disableTrackOpen` | `boolean` | No | — |
+| `disableTrackClick` | `boolean` | No | — |
+| `disableTrackReply` | `boolean` | No | — |
+| `disableOutOfOffice` | `boolean` | No | — |
+| `sequenceSharing` | `boolean` | No | — |
+| `stopOnLinkClickedFilter` | `string` | No | — |
+| `aiFeatures` | `object` | No | — |
+| `tracking` | `object` | No | — |
+| `onReplied` | `object` | No | — |
+| `onLinkClicked` | `object` | No | — |
+| `onMeetingBooked` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="sendUsers full type">
+
+```text
+{
+  id: string,
+  mailboxes?: {
+    sendUserMailboxId: string,
+    email: string
+  }[],
+  phoneNumbers?: string[],
+  whatsappAccountIds?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="aiFeatures full type">
+
+```text
+{
+  scoreReplies: boolean,
+  onInterestedReply: {
+    enabled: boolean,
+    pauseAllCampaignsForLead: boolean,
+    pauseCampaignForCompany: boolean,
+    pauseAllCampaignsForCompany: boolean
+  },
+  onNotInterestedReply: {
+    enabled: boolean,
+    pauseAllCampaignsForLead: boolean,
+    pauseCampaignForCompany: boolean,
+    pauseAllCampaignsForCompany: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="tracking full type">
+
+```text
+{
+  trackOpens: boolean,
+  trackClicks: boolean,
+  trackReplies: boolean
+}
+```
+</Accordion>
+
+<Accordion title="onReplied full type">
+
+```text
+{
+  createNewTask: boolean,
+  campaignProgress: continue | pause | stop,
+  propagateProgressToCompany: boolean,
+  disableOutOfOffice: boolean
+}
+```
+</Accordion>
+
+<Accordion title="onLinkClicked full type">
+
+```text
+{
+  createNewTask: boolean,
+  campaignProgress: continue | pause | stop,
+  propagateProgressToCompany: boolean,
+  specificLinks: string[]
+}
+```
+</Accordion>
+
+<Accordion title="onMeetingBooked full type">
+
+```text
+{
+  campaignProgress: continue | pause | stop,
+  propagateProgressToCompany: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSettings
+
+`campaigns.updateSettings`
+
+Update settings of a campaign
+
+**Risk:** `write`
+
+```ts
+await corsair.lemlist.api.campaigns.updateSettings({ campaignId: 'cam_1234567890abcdef', tracking: { trackOpens: false } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `senderStrategy` | `string` | No | — |
+| `general` | `object` | No | — |
+| `senders` | `object` | No | — |
+| `automation` | `object` | No | — |
+| `tracking` | `object` | No | — |
+| `onReplied` | `object` | No | — |
+| `onLinkClicked` | `object` | No | — |
+| `onMeetingBooked` | `object` | No | — |
+| `aiFeatures` | `object` | No | — |
+| `schedule` | `object` | No | — |
+
+Requires Email Pro; send only writable settings sections, and an empty update is rejected.
+
+<AccordionGroup>
+<Accordion title="general full type">
+
+```text
+{
+  sequenceSharing?: boolean,
+  unsubscribeMode?: variable | contact,
+  addUnsubscribeLink?: boolean,
+  unsubscribeLinkText?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="senders full type">
+
+```text
+{
+  espMatching?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="automation full type">
+
+```text
+{
+  autoReview?: boolean,
+  autoReviewConditions?: (deliverable | risky | unknown | undeliverable | unverified)[]
+}
+```
+</Accordion>
+
+<Accordion title="tracking full type">
+
+```text
+{
+  trackOpens?: boolean,
+  trackClicks?: boolean,
+  trackReplies?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="onReplied full type">
+
+```text
+{
+  createNewTask?: boolean,
+  campaignProgress?: continue | pause | stop,
+  propagateProgressToCompany?: boolean,
+  disableOutOfOffice?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="onLinkClicked full type">
+
+```text
+{
+  createNewTask?: boolean,
+  campaignProgress?: continue | pause | stop,
+  propagateProgressToCompany?: boolean,
+  specificLinks?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="onMeetingBooked full type">
+
+```text
+{
+  campaignProgress?: continue | pause | stop,
+  propagateProgressToCompany?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="aiFeatures full type">
+
+```text
+{
+  scoreReplies?: boolean,
+  onInterestedReply?: {
+    enabled?: boolean,
+    pauseAllCampaignsForLead?: boolean,
+    pauseCampaignForCompany?: boolean,
+    pauseAllCampaignsForCompany?: boolean
+  },
+  onNotInterestedReply?: {
+    enabled?: boolean,
+    pauseAllCampaignsForLead?: boolean,
+    pauseCampaignForCompany?: boolean,
+    pauseAllCampaignsForCompany?: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  isTimezoneBasedSchedule?: boolean,
+  holidayCountries?: (US | FR | GB)[],
+  sendingPattern?: {
+    newLeadsPriorityRatio?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `timezone` | `string \| null` | Yes | — |
+| `senderStrategy` | `string` | Yes | — |
+| `general` | `object` | Yes | — |
+| `senders` | `object` | Yes | — |
+| `schedule` | `object` | Yes | — |
+| `tracking` | `object` | Yes | — |
+| `automation` | `object` | Yes | — |
+| `onReplied` | `object` | Yes | — |
+| `onLinkClicked` | `object` | Yes | — |
+| `onMeetingBooked` | `object` | Yes | — |
+| `aiFeatures` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="general full type">
+
+```text
+{
+  labels: {
+    id: string,
+    name: string
+  }[],
+  sequenceId: string,
+  sequenceSharing: boolean,
+  unsubscribeMode: variable | contact,
+  addUnsubscribeLink: boolean,
+  unsubscribeLinkText: string
+}
+```
+</Accordion>
+
+<Accordion title="senders full type">
+
+```text
+{
+  espMatching: boolean,
+  espRouting: {
+    gmail?: any | gmail | outlook | other,
+    outlook?: any | gmail | outlook | other,
+    other?: any | gmail | outlook | other
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  isTimezoneBasedSchedule: boolean,
+  timezoneBasedScheduleId: string | null,
+  scheduleIds: string[],
+  holidayCountries: (US | FR | GB)[],
+  sendingPattern?: {
+    newLeadsPriorityRatio: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="tracking full type">
+
+```text
+{
+  trackOpens: boolean,
+  trackClicks: boolean,
+  trackReplies: boolean
+}
+```
+</Accordion>
+
+<Accordion title="automation full type">
+
+```text
+{
+  autoReview: boolean,
+  autoReviewConditions: (deliverable | risky | unknown | undeliverable | unverified)[]
+}
+```
+</Accordion>
+
+<Accordion title="onReplied full type">
+
+```text
+{
+  createNewTask: boolean,
+  campaignProgress: continue | pause | stop,
+  propagateProgressToCompany: boolean,
+  disableOutOfOffice: boolean
+}
+```
+</Accordion>
+
+<Accordion title="onLinkClicked full type">
+
+```text
+{
+  createNewTask: boolean,
+  campaignProgress: continue | pause | stop,
+  propagateProgressToCompany: boolean,
+  specificLinks: string[]
+}
+```
+</Accordion>
+
+<Accordion title="onMeetingBooked full type">
+
+```text
+{
+  campaignProgress: continue | pause | stop,
+  propagateProgressToCompany: boolean
+}
+```
+</Accordion>
+
+<Accordion title="aiFeatures full type">
+
+```text
+{
+  scoreReplies: boolean,
+  onInterestedReply: {
+    enabled: boolean,
+    pauseAllCampaignsForLead: boolean,
+    pauseCampaignForCompany: boolean,
+    pauseAllCampaignsForCompany: boolean
+  },
+  onNotInterestedReply: {
+    enabled: boolean,
+    pauseAllCampaignsForLead: boolean,
+    pauseCampaignForCompany: boolean,
+    pauseAllCampaignsForCompany: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

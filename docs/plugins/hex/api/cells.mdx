@@ -1,0 +1,453 @@
+---
+title: "Hex API: Cells"
+sidebarTitle: "Cells"
+description: "Hex API reference for Cells: 7 `hex.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hex API reference](/plugins/hex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`cells.create`
+
+Create a new cell in the draft version of a project
+
+**Risk:** `write`
+
+```ts
+await corsair.hex.api.cells.create({ projectId: '00000000-0000-4000-8000-000000000001', cellType: 'CODE', contents: { codeCell: { source: "print('hello from Hex')" } } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `cellType` | `CODE \| SQL \| MARKDOWN` | Yes | — |
+| `label` | `string` | No | — |
+| `contents` | `object` | Yes | — |
+| `location` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="contents full type">
+
+```text
+{
+  codeCell: {
+    source: string
+  }
+} | {
+  sqlCell: {
+    source: string,
+    dataConnectionId?: string,
+    isDataframeSql?: boolean,
+    outputDataframe?: string
+  }
+} | {
+  markdownCell: {
+    source: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  insertAfterCellId?: string,
+  parentCellId?: string,
+  childPosition?: FIRST | LAST
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `staticId` | `string` | Yes | — |
+| `cellType` | `CODE \| MARKDOWN \| DISPLAY_TABLE \| INPUT \| SQL \| VEGA_CHART \| CELL_GROUP \| METRIC \| TEXT \| MAP \| WRITEBACK \| DBT_METRIC \| PIVOT \| FILTER \| COMPONENT_IMPORT \| CHART \| BLOCK \| EXPLORE \| COLLAPSIBLE \| string` | Yes | — |
+| `label` | `string \| null` | Yes | — |
+| `dataConnectionId` | `string \| null` | Yes | — |
+| `contents` | `object` | Yes | — |
+| `projectId` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contents full type">
+
+```text
+{
+  codeCell: {
+    source: string
+  } | null,
+  sqlCell: {
+    source: string,
+    outputDataframe: string
+  } | null,
+  markdownCell: {
+    source: string
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`cells.delete`
+
+Delete a cell from the draft version of a project by ID
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hex.api.cells.delete({ cellId: '00000000-0000-4000-8000-000000000002' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cellId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cellId` | `string` | Yes | — |
+
+
+
+---
+
+## get
+
+`cells.get`
+
+Get a single cell by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.hex.api.cells.get({ cellId: '00000000-0000-4000-8000-000000000002' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cellId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `staticId` | `string` | Yes | — |
+| `cellType` | `CODE \| MARKDOWN \| DISPLAY_TABLE \| INPUT \| SQL \| VEGA_CHART \| CELL_GROUP \| METRIC \| TEXT \| MAP \| WRITEBACK \| DBT_METRIC \| PIVOT \| FILTER \| COMPONENT_IMPORT \| CHART \| BLOCK \| EXPLORE \| COLLAPSIBLE \| string` | Yes | — |
+| `label` | `string \| null` | Yes | — |
+| `dataConnectionId` | `string \| null` | Yes | — |
+| `contents` | `object` | Yes | — |
+| `projectId` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contents full type">
+
+```text
+{
+  codeCell: {
+    source: string
+  } | null,
+  sqlCell: {
+    source: string,
+    outputDataframe: string
+  } | null,
+  markdownCell: {
+    source: string
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getChartImage
+
+`cells.getChartImage`
+
+Get the rendered PNG image of a chart cell from the project's current notebook (draft) session.
+
+**Risk:** `read`
+
+```ts
+await corsair.hex.api.cells.getChartImage({
+	cellId: '00000000-0000-4000-8000-000000000002',
+	width: 800,
+	height: 600,
+	includeTitle: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cellId` | `string` | Yes | — |
+| `width` | `number` | No | — |
+| `height` | `number` | No | — |
+| `includeTitle` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cellId` | `string` | Yes | — |
+| `imageBase64` | `string` | Yes | — |
+| `mimeType` | `string` | Yes | — |
+
+
+
+---
+
+## getOutput
+
+`cells.getOutput`
+
+**Unstable**: This endpoint is unstable API. Hex may make breaking changes to this endpoint without notice.
+
+**Risk:** `read`
+
+```ts
+await corsair.hex.api.cells.getOutput({ cellId: '00000000-0000-4000-8000-000000000002' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cellId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `runId` | `string` | Yes | — |
+| `cell` | `object` | Yes | — |
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="cell full type">
+
+```text
+{
+  id: string,
+  staticId: string,
+  cellType: CODE | MARKDOWN | DISPLAY_TABLE | INPUT | SQL | VEGA_CHART | CELL_GROUP | METRIC | TEXT | MAP | WRITEBACK | DBT_METRIC | PIVOT | FILTER | COMPONENT_IMPORT | CHART | BLOCK | EXPLORE | COLLAPSIBLE | string
+}
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+  type: table,
+  rowLimit: number,
+  rowsReturned: number,
+  totalRows: number | null,
+  totalRowsKind: EXACT | LOWER_BOUND | UNKNOWN | string,
+  truncated: boolean,
+  columns: {
+    name: string,
+    type: string
+  }[],
+  rows: {
+  }[]
+} | {
+  type: cell_run_error,
+  message: string,
+  traceback: string | null
+} | {
+  type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`cells.list`
+
+List cells from the draft version of a project. Returns code, SQL, and markdown cell contents.
+
+**Risk:** `read`
+
+```ts
+await corsair.hex.api.cells.list({ projectId: '00000000-0000-4000-8000-000000000001', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `after` | `string \| null` | No | — |
+| `before` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+  id: string,
+  staticId: string,
+  cellType: CODE | MARKDOWN | DISPLAY_TABLE | INPUT | SQL | VEGA_CHART | CELL_GROUP | METRIC | TEXT | MAP | WRITEBACK | DBT_METRIC | PIVOT | FILTER | COMPONENT_IMPORT | CHART | BLOCK | EXPLORE | COLLAPSIBLE | string,
+  label: string | null,
+  dataConnectionId: string | null,
+  contents: {
+    codeCell: {
+      source: string
+    } | null,
+    sqlCell: {
+      source: string,
+      outputDataframe: string
+    } | null,
+    markdownCell: {
+      source: string
+    } | null
+  },
+  projectId: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  before: string | null,
+  after: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`cells.update`
+
+Update a cell's source and/or data connection. For SQL cells, can update the SQL source, output dataframe, and data connection. For code and markdown cells, can update the source. Returns the updated cell.
+
+**Risk:** `write`
+
+```ts
+await corsair.hex.api.cells.update({ cellId: '00000000-0000-4000-8000-000000000002' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cellId` | `string` | Yes | — |
+| `dataConnectionId` | `string \| null` | No | — |
+| `contents` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="contents full type">
+
+```text
+{
+  codeCell?: {
+    source: string
+  },
+  sqlCell?: {
+    source: string,
+    outputDataframe?: string
+  },
+  markdownCell?: {
+    source: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `staticId` | `string` | Yes | — |
+| `cellType` | `CODE \| MARKDOWN \| DISPLAY_TABLE \| INPUT \| SQL \| VEGA_CHART \| CELL_GROUP \| METRIC \| TEXT \| MAP \| WRITEBACK \| DBT_METRIC \| PIVOT \| FILTER \| COMPONENT_IMPORT \| CHART \| BLOCK \| EXPLORE \| COLLAPSIBLE \| string` | Yes | — |
+| `label` | `string \| null` | Yes | — |
+| `dataConnectionId` | `string \| null` | Yes | — |
+| `contents` | `object` | Yes | — |
+| `projectId` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contents full type">
+
+```text
+{
+  codeCell: {
+    source: string
+  } | null,
+  sqlCell: {
+    source: string,
+    outputDataframe: string
+  } | null,
+  markdownCell: {
+    source: string
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

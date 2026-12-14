@@ -1,0 +1,434 @@
+---
+title: "Dify API: Segments"
+sidebarTitle: "Segments"
+description: "Dify API reference for Segments: 5 `dify.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dify API reference](/plugins/dify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`segments.create`
+
+Create one or more chunks within a document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dify.api.segments.create({
+	dataset_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47',
+	document_id: 'a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a',
+	segments: [{ content: 'Refunds are issued to the original payment method within 5 business days.' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). |
+| `document_id` | `string` | Yes | Document ID. Obtain it from [List Documents](https://docs.dify.ai/en/api-reference/documents/list-documents). |
+| `segments` | `object[]` | Yes | Array of chunk objects to create. |
+
+<AccordionGroup>
+<Accordion title="segments full type">
+
+```text
+{
+  answer?: string,
+  attachment_ids?: string[],
+  content: string,
+  keywords?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of created chunks. |
+| `doc_form` | `string \| null` | No | Document chunking mode used by this document. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  answer?: string | null,
+  attachments?: {
+    extension?: string | null,
+    id?: string | null,
+    mime_type?: string | null,
+    name?: string | null,
+    size?: number | null,
+    source_url?: string | null
+  }[] | null,
+  child_chunks?: {
+    content?: string | null,
+    created_at?: number | null,
+    id?: string | null,
+    position?: number | null,
+    segment_id?: string | null,
+    type?: string | null,
+    updated_at?: number | null,
+    word_count?: number | null
+  }[] | null,
+  completed_at?: number | null | null,
+  content?: string | null,
+  created_at?: number | null,
+  created_by?: string | null,
+  disabled_at?: number | null | null,
+  disabled_by?: string | null | null,
+  document_id?: string | null,
+  enabled?: boolean | null,
+  error?: string | null | null,
+  hit_count?: number | null,
+  id?: string | null,
+  index_node_hash?: string | null,
+  index_node_id?: string | null,
+  indexing_at?: number | null | null,
+  keywords?: string[] | null,
+  position?: number | null,
+  sign_content?: string | null,
+  status?: string | null,
+  stopped_at?: number | null | null,
+  summary?: string | null | null,
+  tokens?: number | null,
+  updated_at?: number | null,
+  updated_by?: string | null,
+  word_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`segments.delete`
+
+Permanently delete a chunk from the document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dify.api.segments.delete({ dataset_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47', document_id: 'a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a', segment_id: 'b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). |
+| `document_id` | `string` | Yes | Document ID. Obtain it from [List Documents](https://docs.dify.ai/en/api-reference/documents/list-documents). |
+| `segment_id` | `string` | Yes | Chunk ID. Obtain it from [List Chunks](https://docs.dify.ai/en/api-reference/chunks/list-chunks). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Dify accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`segments.get`
+
+Retrieve the full details of a single chunk.
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.segments.get({ dataset_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47', document_id: 'a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a', segment_id: 'b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). |
+| `document_id` | `string` | Yes | Document ID. Obtain it from [List Documents](https://docs.dify.ai/en/api-reference/documents/list-documents). |
+| `segment_id` | `string` | Yes | Chunk ID. Obtain it from [List Chunks](https://docs.dify.ai/en/api-reference/chunks/list-chunks). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `doc_form` | `string \| null` | No | Document chunking mode used by this document. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  answer?: string | null,
+  attachments?: {
+    extension?: string | null,
+    id?: string | null,
+    mime_type?: string | null,
+    name?: string | null,
+    size?: number | null,
+    source_url?: string | null
+  }[] | null,
+  child_chunks?: {
+    content?: string | null,
+    created_at?: number | null,
+    id?: string | null,
+    position?: number | null,
+    segment_id?: string | null,
+    type?: string | null,
+    updated_at?: number | null,
+    word_count?: number | null
+  }[] | null,
+  completed_at?: number | null | null,
+  content?: string | null,
+  created_at?: number | null,
+  created_by?: string | null,
+  disabled_at?: number | null | null,
+  disabled_by?: string | null | null,
+  document_id?: string | null,
+  enabled?: boolean | null,
+  error?: string | null | null,
+  hit_count?: number | null,
+  id?: string | null,
+  index_node_hash?: string | null,
+  index_node_id?: string | null,
+  indexing_at?: number | null | null,
+  keywords?: string[] | null,
+  position?: number | null,
+  sign_content?: string | null,
+  status?: string | null,
+  stopped_at?: number | null | null,
+  summary?: string | null | null,
+  tokens?: number | null,
+  updated_at?: number | null,
+  updated_by?: string | null,
+  word_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`segments.list`
+
+Returns a paginated list of chunks within a document, optionally filtered by keyword or indexing status.
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.segments.list({ dataset_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47', document_id: 'a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). |
+| `document_id` | `string` | Yes | Document ID. Obtain it from [List Documents](https://docs.dify.ai/en/api-reference/documents/list-documents). |
+| `page` | `number` | No | Page number. |
+| `limit` | `number` | No | Number of items per page. Server caps at `100`. |
+| `status` | `string[]` | No | Filter chunks by indexing status, e.g. `completed`, `indexing`, `error`. |
+| `keyword` | `string` | No | Search keyword. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of chunks. |
+| `doc_form` | `string \| null` | No | Document chunking mode used by this document. |
+| `has_more` | `boolean \| null` | No | Whether more items exist on the next page. |
+| `limit` | `number \| null` | No | Number of items per page. |
+| `page` | `number \| null` | No | Current page number. |
+| `total` | `number \| null` | No | Total number of matching chunks. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  answer?: string | null,
+  attachments?: {
+    extension?: string | null,
+    id?: string | null,
+    mime_type?: string | null,
+    name?: string | null,
+    size?: number | null,
+    source_url?: string | null
+  }[] | null,
+  child_chunks?: {
+    content?: string | null,
+    created_at?: number | null,
+    id?: string | null,
+    position?: number | null,
+    segment_id?: string | null,
+    type?: string | null,
+    updated_at?: number | null,
+    word_count?: number | null
+  }[] | null,
+  completed_at?: number | null | null,
+  content?: string | null,
+  created_at?: number | null,
+  created_by?: string | null,
+  disabled_at?: number | null | null,
+  disabled_by?: string | null | null,
+  document_id?: string | null,
+  enabled?: boolean | null,
+  error?: string | null | null,
+  hit_count?: number | null,
+  id?: string | null,
+  index_node_hash?: string | null,
+  index_node_id?: string | null,
+  indexing_at?: number | null | null,
+  keywords?: string[] | null,
+  position?: number | null,
+  sign_content?: string | null,
+  status?: string | null,
+  stopped_at?: number | null | null,
+  summary?: string | null | null,
+  tokens?: number | null,
+  updated_at?: number | null,
+  updated_by?: string | null,
+  word_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`segments.update`
+
+Update a chunk's fields. The update re-triggers indexing for that chunk.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dify.api.segments.update({
+	dataset_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47',
+	document_id: 'a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a',
+	segment_id: 'b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e',
+	segment: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). |
+| `document_id` | `string` | Yes | Document ID. Obtain it from [List Documents](https://docs.dify.ai/en/api-reference/documents/list-documents). |
+| `segment_id` | `string` | Yes | Chunk ID. Obtain it from [List Chunks](https://docs.dify.ai/en/api-reference/chunks/list-chunks). |
+| `segment` | `object` | Yes | Chunk data to update. |
+
+<AccordionGroup>
+<Accordion title="segment full type">
+
+```text
+{
+  answer?: string,
+  attachment_ids?: string[],
+  content?: string,
+  enabled?: boolean,
+  keywords?: string[],
+  regenerate_child_chunks?: boolean,
+  summary?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `doc_form` | `string \| null` | No | Document chunking mode used by this document. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  answer?: string | null,
+  attachments?: {
+    extension?: string | null,
+    id?: string | null,
+    mime_type?: string | null,
+    name?: string | null,
+    size?: number | null,
+    source_url?: string | null
+  }[] | null,
+  child_chunks?: {
+    content?: string | null,
+    created_at?: number | null,
+    id?: string | null,
+    position?: number | null,
+    segment_id?: string | null,
+    type?: string | null,
+    updated_at?: number | null,
+    word_count?: number | null
+  }[] | null,
+  completed_at?: number | null | null,
+  content?: string | null,
+  created_at?: number | null,
+  created_by?: string | null,
+  disabled_at?: number | null | null,
+  disabled_by?: string | null | null,
+  document_id?: string | null,
+  enabled?: boolean | null,
+  error?: string | null | null,
+  hit_count?: number | null,
+  id?: string | null,
+  index_node_hash?: string | null,
+  index_node_id?: string | null,
+  indexing_at?: number | null | null,
+  keywords?: string[] | null,
+  position?: number | null,
+  sign_content?: string | null,
+  status?: string | null,
+  stopped_at?: number | null | null,
+  summary?: string | null | null,
+  tokens?: number | null,
+  updated_at?: number | null,
+  updated_by?: string | null,
+  word_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

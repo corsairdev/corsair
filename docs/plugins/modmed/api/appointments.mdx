@@ -1,0 +1,270 @@
+---
+title: "ModMed API: Appointments"
+sidebarTitle: "Appointments"
+description: "ModMed API reference for Appointments: 4 `modmed.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ModMed API reference](/plugins/modmed/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`appointments.create`
+
+Create an appointment using the specified patient, provider, appointment type and time range.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.modmed.api.appointments.create({
+	resource: {
+		resourceType: 'Appointment',
+		status: 'booked',
+		appointmentType: {
+			coding: [{ code: 'fixture-type' }],
+		},
+		start: '2026-12-17T14:00:00Z',
+		end: '2026-12-17T14:30:00Z',
+		participant: [{
+			actor: { reference: 'Patient/patient-fixture' },
+			status: 'accepted',
+		}, {
+			actor: { reference: 'Practitioner/provider-fixture' },
+			status: 'accepted',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="resource full type">
+
+```text
+{
+  resourceType: Appointment,
+  id?: string,
+  status: string,
+  appointmentType?: {
+  },
+  start: string,
+  end: string,
+  participant: {
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceType?: string | null,
+  id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`appointments.get`
+
+Get one appointment resource by its ModMed ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.modmed.api.appointments.get({ id: 'fixture-101' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The resource ID |
+| `contentFlag` | `Referral` | No | Optional header. `Referral` adds Referral Contact and Referral Source information to the Appointment payload. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceType?: string | null,
+  id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`appointments.search`
+
+Search appointment resources for the connected firm with the documented filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.modmed.api.appointments.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | No | Number of records to use as the page size for paginated search. The maximum page size for this Resource is 50 |
+| `lastUpdated` | `string` | No | This is an Optional Date in the format _lastUpdated=gtDATE, _lastUpdated=eqDATE and _lastUpdated=leDATE in the format yyyy-mm-dd |
+| `appointmentType` | `string` | No | The style of appointment or patient that has been booked in the slot (not service type) |
+| `created` | `string` | No | Created date in format of yyyy-MM-dd'T'HH:mm:ss.SSSSSSSZ |
+| `date` | `string` | No | Appointment date/time. |
+| `location` | `string` | No | This location is listed in the participants of the appointment |
+| `page` | `number` | No | Page to be used for paginated search |
+| `patient` | `string` | No | One of the individuals of the appointment is this patient |
+| `practitioner` | `string` | No | One of the individuals of the appointment is this practitioner |
+| `status` | `string` | No | The overall status of the appointment |
+| `supportingInfo` | `string` | No | Additional information to support the appointment |
+| `contentFlag` | `Referral \| Pagination_optimization_disabled` | No | Optional header. `Referral` adds Referral Contact and Referral Source information to the Appointment payload. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceType?: string | null,
+  id?: string | null,
+  type?: string | null,
+  total?: number | null,
+  link?: {
+    relation?: string | null,
+    url?: string | null
+  }[] | null,
+  entry?: {
+    resource?: {
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`appointments.update`
+
+Update an existing appointment FHIR resource.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.modmed.api.appointments.update({
+	id: 'fixture-101',
+	resource: {
+		resourceType: 'Appointment',
+		id: 'fixture-101',
+		status: 'booked',
+		appointmentType: {
+			coding: [{ code: 'fixture-type' }],
+		},
+		start: '2026-12-17T14:00:00Z',
+		end: '2026-12-17T14:30:00Z',
+		participant: [{
+			actor: { reference: 'Patient/patient-fixture' },
+			status: 'accepted',
+		}, {
+			actor: { reference: 'Practitioner/provider-fixture' },
+			status: 'accepted',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The resource ID |
+| `resource` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="resource full type">
+
+```text
+{
+  resourceType: Appointment,
+  id?: string,
+  status?: string,
+  appointmentType?: {
+  },
+  start?: string,
+  end?: string,
+  participant?: {
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceType?: string | null,
+  id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

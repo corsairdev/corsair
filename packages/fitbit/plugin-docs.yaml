@@ -1,0 +1,60 @@
+# Display copy for the generated docs and the catalog, plus one call example per operation.
+# Examples and answers come from Google's guide (developers.google.com/health/endpoints);
+# docs-examples.test.ts parses each example with its input schema.
+displayName: Fitbit
+domain: fitbit.com
+category: data
+description: "Read and log Fitbit and Pixel Watch health and fitness data (steps, sleep, heart rate, weight, exercise, nutrition and 44 more data types) through the Google Health API, the successor of the Fitbit Web API (17 operations, webhooks)."
+recommendedAuth: oauth_2
+overviewNote: |
+  Google turned off the Fitbit Web API and Fitbit OAuth on November 2, 2026; Fitbit data now comes from the Google Health API (`https://health.googleapis.com/v4`), which Google calls "the next generation of the Fitbit Web API". This plugin is built on it. Create an OAuth client in a Google Cloud project with the Google Health API enabled, store its client id and secret on the integration, and each tenant signs in with their Google account (Fitbit and Pixel Watch users). The sign-in asks for offline access and, unless you pass `scopes`, every Google Health scope the operations use (20 read and write-only scopes). Most are restricted scopes: until Google verifies the app it works only for its test users and is capped at 100 users. Access tokens last an hour; core refreshes them.
+
+  `user` is `me` for the signed-in user. Data comes by data type (`steps`, `heart-rate`, `sleep`, `body-fat`, ... 50 types): `dataPoints.list` reads raw points, `dataPoints.reconcile` one merged stream, `dataPoints.rollUp` and `dataPoints.dailyRollUp` totals per window; `filter` takes Google's filter syntax on the type's time field. Pages come back with `nextPageToken`, passed as `pageToken`. Google allows 300 requests a minute per user; a 429 is retried up to three times, except one that names a per-day quota.
+
+  Approval: `dataPoints.deleteMany` and `dataPoints.update` (deleted or replaced health data can't be restored). Logging data points and changing the profile and settings are writes. `pairedDevices.list` leaves out each device's `macAddress`; `pairedDevices.get` returns it.
+
+  Webhooks: Google posts data change notifications (which user, data type and time window changed) to a subscriber endpoint the app registers in its Google Cloud project (`projects.subscribers`, not part of this plugin: it takes the project's own credentials). Store the subscriber's `endpointAuthorization.secret` (the exact `Authorization` value, one per line for several subscribers) on the integration as `webhook_secret`, or pass `webhookSecret` for the default tenant. Each delivery is checked against that header and against Google's ECDSA signature of the body (`GOOGLE-HEALTH-API-SIGNATURE`, keys from Google's public keyset). The endpoint handshake is answered 200 with the secret and 401 without. A notification routes to the tenant whose account stored its `healthUserId` (read with `identity.get` at sign-in). Google batches up to 99 notifications per delivery, and one app-wide subscriber gets batches that name several users: such a batch goes to the tenant in the URL, or the default tenant, and the handler keeps only the notifications about that tenant's own stored `healthUserId` (the answer says how many it dropped; a tenant with no stored id keeps nothing, so a batch never falls to the default tenant; an app without a database names its user with the `healthUserId` option). For a multi-tenant app, create one subscriber per tenant, with `?tenantId=<tenant>` in its endpoint URL and `subscriptionCreatePolicy: MANUAL`, and subscribe each tenant's users to it, so batches never mix tenants. When a user revokes access or deletes their account, Google sends no DELETE notifications for their data; it sends one notification whose `dataType` is the system event `user-revoked-access` or `user-deleted` (subscribe to those types to get them). After `user-revoked-access` the user's token is dead (they must reconnect); after `user-deleted`, delete what you stored for that user. If Google's keyset can't be fetched, the delivery is answered 503 so Google retries; a bad signature is answered 401, which makes Google discard the batch. Webhooks work with `processWebhook` (self-hosted); Hub delivery needs Hub support.
+examples:
+  read:
+    path: dataPoints.list
+    title: List today's steps
+    args: {"user": "me", "dataType": "steps", "filter": "steps.interval.civil_start_time >= \"2026-03-04T00:00:00\"", "pageSize": 10}
+  write:
+    path: dataPoints.create
+    title: Log a meal
+    args: {"user": "me", "dataType": "nutrition-log", "nutritionLog": {"interval": {"startTime": "2026-06-16T12:00:00Z", "startUtcOffset": "3600s", "endTime": "2026-06-16T12:30:00Z", "endUtcOffset": "3600s"}, "foodDisplayName": "Banana", "mealType": "LUNCH", "energy": {"kcal": 105}}}
+apiExamples:
+  dataPoints.create:
+    args: {"user": "me", "dataType": "nutrition-log", "nutritionLog": {"interval": {"startTime": "2026-06-16T12:00:00Z", "startUtcOffset": "3600s", "endTime": "2026-06-16T12:30:00Z", "endUtcOffset": "3600s"}, "foodDisplayName": "Banana", "mealType": "LUNCH", "energy": {"kcal": 105}, "totalCarbohydrate": {"grams": 27}, "totalFat": {"grams": 0.3}}}
+  dataPoints.dailyRollUp:
+    args: {"user": "me", "dataType": "steps", "range": {"start": {"date": {"year": 2026, "month": 7, "day": 28}, "time": {"hours": 0, "minutes": 0, "seconds": 0, "nanos": 0}}, "end": {"date": {"year": 2026, "month": 7, "day": 30}, "time": {"hours": 0, "minutes": 0, "seconds": 0, "nanos": 0}}}, "windowSizeDays": 1, "dataSourceFamily": "users/me/dataSourceFamilies/google-sources"}
+  dataPoints.deleteMany:
+    args: {"user": "me", "dataType": "body-fat", "names": ["users/me/dataTypes/body-fat/dataPoints/1234567890"]}
+  dataPoints.exportTcx:
+    args: {"user": "me", "dataType": "exercise", "dataPointId": "2026443605080188808"}
+  dataPoints.get:
+    args: {"user": "me", "dataType": "body-fat", "dataPointId": "1234567890"}
+  dataPoints.list:
+    args: {"user": "me", "dataType": "steps", "filter": "steps.interval.civil_start_time >= \"2026-03-04T00:00:00\"", "pageSize": 10}
+  dataPoints.reconcile:
+    args: {"user": "me", "dataType": "sleep", "dataSourceFamily": "users/me/dataSourceFamilies/google-wearables", "filter": "sleep.interval.civil_end_time >= \"2026-03-03\""}
+  dataPoints.rollUp:
+    args: {"user": "me", "dataType": "steps", "range": {"startTime": "2026-07-29T00:00:00Z", "endTime": "2026-07-29T23:59:59Z"}, "windowSize": "3600s", "dataSourceFamily": "users/me/dataSourceFamilies/google-wearables"}
+  dataPoints.update:
+    args: {"user": "me", "dataType": "hydration-log", "dataPointId": "4093039283164890826", "hydrationLog": {"interval": {"startTime": "2026-09-03T10:05:00Z", "startUtcOffset": "-14400s", "endTime": "2026-09-03T10:19:59Z", "endUtcOffset": "-14400s"}, "amountConsumed": {"milliliters": 350}}}
+  identity.get:
+    args: {"user": "me"}
+  irnProfile.get:
+    args: {"user": "me"}
+  pairedDevices.get:
+    args: {"user": "me", "deviceId": "123456"}
+  pairedDevices.list:
+    args: {"user": "me"}
+  profile.get:
+    args: {"user": "me"}
+  profile.update:
+    args: {"user": "me", "updateMask": "userConfiguredWalkingStrideLengthMm", "userConfiguredWalkingStrideLengthMm": 720}
+  settings.get:
+    args: {"user": "me"}
+  settings.update:
+    args: {"user": "me", "updateMask": "timeZone", "timeZone": "America/New_York"}

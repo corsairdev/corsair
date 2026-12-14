@@ -1,0 +1,547 @@
+---
+title: "Elasticsearch API: Text Structure"
+sidebarTitle: "Text Structure"
+description: "Elasticsearch API reference for Text Structure: 4 `elasticsearch.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Elasticsearch API reference](/plugins/elasticsearch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## findFieldStructure
+
+`textStructure.findFieldStructure`
+
+Find the structure of a text field.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.textStructure.findFieldStructure({ field: 'service', index: 'checkout-events' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `column_names` | `string \| string[]` | No | If `format` is set to `delimited`, you can specify the column names in a comma-separated list. If this parameter is not specified, the structure finder uses the column names from the header row of the text. If the text does not have a header row, columns are named "column1", "column2", "column3", for example. |
+| `delimiter` | `string` | No | If you have set `format` to `delimited`, you can specify the character used to delimit the values in each row. Only a single character is supported; the delimiter cannot have multiple characters. By default, the API considers the following possibilities: comma, tab, semi-colon, and pipe (`\|`). In this default scenario, all rows must have the same number of fields for the delimited format to be detected. If you specify a delimiter, up to 10% of the rows can have a different number of columns than the first row. |
+| `documents_to_sample` | `number` | No | The number of documents to include in the structural analysis. The minimum value is 2. |
+| `ecs_compatibility` | `disabled \| v1` | No | The mode of compatibility with ECS compliant Grok patterns. Use this parameter to specify whether to use ECS Grok patterns instead of legacy ones when the structure finder creates a Grok pattern. This setting primarily has an impact when a whole message Grok pattern such as `%{CATALINALOG}` matches the input. If the structure finder identifies a common structure but has no idea of the meaning then generic field names such as `path`, `ipaddress`, `field1`, and `field2` are used in the `grok_pattern` output. The intention in that situation is that a user who knows the meanings will rename the fields before using them. |
+| `explain` | `boolean` | No | If `true`, the response includes a field named `explanation`, which is an array of strings that indicate how the structure finder produced its result. |
+| `field` | `string` | Yes | — |
+| `format` | `delimited \| ndjson \| semi_structured_text \| xml` | No | — |
+| `grok_pattern` | `string` | No | — |
+| `index` | `string` | Yes | — |
+| `quote` | `string` | No | If the format is `delimited`, you can specify the character used to quote the values in each row if they contain newlines or the delimiter character. Only a single character is supported. If this parameter is not specified, the default value is a double quote (`"`). If your delimited text format does not use quoting, a workaround is to set this argument to a character that does not appear anywhere in the sample. |
+| `should_trim_fields` | `boolean` | No | If the format is `delimited`, you can specify whether values between delimiters should have whitespace trimmed from them. If this parameter is not specified and the delimiter is pipe (`\|`), the default value is true. Otherwise, the default value is `false`. |
+| `should_parse_recursively` | `boolean` | No | If the format is `ndjson`, you can specify whether to parse nested JSON objects recursively. The nested objects are parsed to a maximum depth equal to the default value of the `index.mapping.depth.limit` setting. Anything beyond that depth is parsed as an `object` type field. For formats other than `ndjson`, this parameter is ignored. |
+| `timeout` | `string \| -1 \| 0` | No | The maximum amount of time that the structure analysis can take. If the analysis is still running when the timeout expires, it will be stopped. |
+| `timestamp_field` | `string` | No | — |
+| `timestamp_format` | `string` | No | The Java time format of the timestamp field in the text. Only a subset of Java time format letter groups are supported: * `a` * `d` * `dd` * `EEE` * `EEEE` * `H` * `HH` * `h` * `M` * `MM` * `MMM` * `MMMM` * `mm` * `ss` * `XX` * `XXX` * `yy` * `yyyy` * `zzz` Additionally `S` letter groups (fractional seconds) of length one to nine are supported providing they occur after `ss` and are separated from the `ss` by a period (`.`), comma (`,`), or colon (`:`). Spacing and punctuation is also permitted with the exception a question mark (`?`), newline, and carriage return, together with literal text enclosed in single quotes. For example, `MM/dd HH.mm.ss,SSSSSS 'in' yyyy` is a valid override format. One valuable use case for this parameter is when the format is semi-structured text, there are multiple timestamp formats in the text, and you know which format corresponds to the primary timestamp, but you do not want to specify the full `grok_pattern`. Another is when the timestamp format is one that the structure finder does not consider by default. If this parameter is not specified, the structure finder chooses the best format from a built-in set. If the special value `null` is specified, the structure finder will not look for a primary timestamp in the text. When the format is semi-structured text, this will result in the structure finder treating the text as single-line messages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `charset` | `string \| null` | No | — |
+| `ecs_compatibility` | `string \| null` | No | — |
+| `field_stats` | `object \| null` | No | — |
+| `format` | `string \| null` | No | — |
+| `grok_pattern` | `string \| null` | No | — |
+| `java_timestamp_formats` | `string[] \| null` | No | — |
+| `joda_timestamp_formats` | `string[] \| null` | No | — |
+| `ingest_pipeline` | `object \| null` | No | — |
+| `mappings` | `object \| null` | No | — |
+| `multiline_start_pattern` | `string \| null` | No | — |
+| `need_client_timezone` | `boolean \| null` | No | — |
+| `num_lines_analyzed` | `number \| null` | No | — |
+| `num_messages_analyzed` | `number \| null` | No | — |
+| `sample_start` | `string \| null` | No | — |
+| `timestamp_field` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="field_stats full type">
+
+```text
+Record<string, {
+  count?: number | null,
+  cardinality?: number | null,
+  top_hits?: {
+    count?: number | null,
+    value?: {
+    } | null
+  }[] | null,
+  mean_value?: number | null,
+  median_value?: number | null,
+  max_value?: number | null,
+  min_value?: number | null,
+  earliest?: string | null,
+  latest?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="ingest_pipeline full type">
+
+```text
+{
+  description?: string | null,
+  version?: number | null,
+  processors?: any[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mappings full type">
+
+```text
+{
+  all_field?: {
+    analyzer?: string | null,
+    enabled?: boolean | null,
+    omit_norms?: boolean | null,
+    search_analyzer?: string | null,
+    similarity?: string | null,
+    store?: boolean | null,
+    store_term_vector_offsets?: boolean | null,
+    store_term_vector_payloads?: boolean | null,
+    store_term_vector_positions?: boolean | null,
+    store_term_vectors?: boolean | null
+  } | null,
+  date_detection?: boolean | null,
+  dynamic?: string | null,
+  dynamic_date_formats?: string[] | null,
+  dynamic_templates?: Record<string, {
+    match?: string | string[] | null,
+    path_match?: string | string[] | null,
+    unmatch?: string | string[] | null,
+    path_unmatch?: string | string[] | null,
+    match_mapping_type?: string | string[] | null,
+    unmatch_mapping_type?: string | string[] | null,
+    match_pattern?: string | null
+  }& {
+    mapping?: any | null,
+    runtime?: any | null
+  }>[] | null,
+  _field_names?: {
+    enabled?: boolean | null
+  } | null,
+  index_field?: {
+    enabled?: boolean | null
+  } | null,
+  _meta?: Record<string, {
+  }> | null,
+  numeric_detection?: boolean | null,
+  properties?: Record<string, any> | null,
+  _routing?: {
+    required?: boolean | null
+  } | null,
+  _size?: {
+    enabled?: boolean | null
+  } | null,
+  _source?: {
+    enabled?: boolean | null,
+    excludes?: string[] | null,
+    includes?: string[] | null,
+    mode?: string | null
+  } | null,
+  runtime?: Record<string, any> | null,
+  enabled?: boolean | null,
+  subobjects?: string | null,
+  _data_stream_timestamp?: {
+    enabled?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## findMessageStructure
+
+`textStructure.findMessageStructure`
+
+Find the structure of text messages.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.textStructure.findMessageStructure({
+	messages: ['2026-12-08 02:14:31,247 INFO checkout-api completed request=42 status=200'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `column_names` | `string \| string[]` | No | If the format is `delimited`, you can specify the column names in a comma-separated list. If this parameter is not specified, the structure finder uses the column names from the header row of the text. If the text does not have a header role, columns are named "column1", "column2", "column3", for example. |
+| `delimiter` | `string` | No | If you the format is `delimited`, you can specify the character used to delimit the values in each row. Only a single character is supported; the delimiter cannot have multiple characters. By default, the API considers the following possibilities: comma, tab, semi-colon, and pipe (`\|`). In this default scenario, all rows must have the same number of fields for the delimited format to be detected. If you specify a delimiter, up to 10% of the rows can have a different number of columns than the first row. |
+| `ecs_compatibility` | `disabled \| v1` | No | The mode of compatibility with ECS compliant Grok patterns. Use this parameter to specify whether to use ECS Grok patterns instead of legacy ones when the structure finder creates a Grok pattern. This setting primarily has an impact when a whole message Grok pattern such as `%{CATALINALOG}` matches the input. If the structure finder identifies a common structure but has no idea of meaning then generic field names such as `path`, `ipaddress`, `field1`, and `field2` are used in the `grok_pattern` output, with the intention that a user who knows the meanings rename these fields before using it. |
+| `explain` | `boolean` | No | If this parameter is set to true, the response includes a field named `explanation`, which is an array of strings that indicate how the structure finder produced its result. |
+| `format` | `delimited \| ndjson \| semi_structured_text \| xml` | No | — |
+| `grok_pattern` | `string` | No | — |
+| `quote` | `string` | No | If the format is `delimited`, you can specify the character used to quote the values in each row if they contain newlines or the delimiter character. Only a single character is supported. If this parameter is not specified, the default value is a double quote (`"`). If your delimited text format does not use quoting, a workaround is to set this argument to a character that does not appear anywhere in the sample. |
+| `should_trim_fields` | `boolean` | No | If the format is `delimited`, you can specify whether values between delimiters should have whitespace trimmed from them. If this parameter is not specified and the delimiter is pipe (`\|`), the default value is true. Otherwise, the default value is `false`. |
+| `should_parse_recursively` | `boolean` | No | If the format is `ndjson`, you can specify whether to parse nested JSON objects recursively. The nested objects are parsed to a maximum depth equal to the default value of the `index.mapping.depth.limit` setting. Anything beyond that depth is parsed as an `object` type field. For formats other than `ndjson`, this parameter is ignored. |
+| `timeout` | `string \| -1 \| 0` | No | The maximum amount of time that the structure analysis can take. If the analysis is still running when the timeout expires, it will be stopped. |
+| `timestamp_field` | `string` | No | — |
+| `timestamp_format` | `string` | No | The Java time format of the timestamp field in the text. Only a subset of Java time format letter groups are supported: * `a` * `d` * `dd` * `EEE` * `EEEE` * `H` * `HH` * `h` * `M` * `MM` * `MMM` * `MMMM` * `mm` * `ss` * `XX` * `XXX` * `yy` * `yyyy` * `zzz` Additionally `S` letter groups (fractional seconds) of length one to nine are supported providing they occur after `ss` and are separated from the `ss` by a period (`.`), comma (`,`), or colon (`:`). Spacing and punctuation is also permitted with the exception a question mark (`?`), newline, and carriage return, together with literal text enclosed in single quotes. For example, `MM/dd HH.mm.ss,SSSSSS 'in' yyyy` is a valid override format. One valuable use case for this parameter is when the format is semi-structured text, there are multiple timestamp formats in the text, and you know which format corresponds to the primary timestamp, but you do not want to specify the full `grok_pattern`. Another is when the timestamp format is one that the structure finder does not consider by default. If this parameter is not specified, the structure finder chooses the best format from a built-in set. If the special value `null` is specified, the structure finder will not look for a primary timestamp in the text. When the format is semi-structured text, this will result in the structure finder treating the text as single-line messages. |
+| `messages` | `string[]` | Yes | The list of messages you want to analyze. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `charset` | `string \| null` | No | — |
+| `ecs_compatibility` | `string \| null` | No | — |
+| `field_stats` | `object \| null` | No | — |
+| `format` | `string \| null` | No | — |
+| `grok_pattern` | `string \| null` | No | — |
+| `java_timestamp_formats` | `string[] \| null` | No | — |
+| `joda_timestamp_formats` | `string[] \| null` | No | — |
+| `ingest_pipeline` | `object \| null` | No | — |
+| `mappings` | `object \| null` | No | — |
+| `multiline_start_pattern` | `string \| null` | No | — |
+| `need_client_timezone` | `boolean \| null` | No | — |
+| `num_lines_analyzed` | `number \| null` | No | — |
+| `num_messages_analyzed` | `number \| null` | No | — |
+| `sample_start` | `string \| null` | No | — |
+| `timestamp_field` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="field_stats full type">
+
+```text
+Record<string, {
+  count?: number | null,
+  cardinality?: number | null,
+  top_hits?: {
+    count?: number | null,
+    value?: {
+    } | null
+  }[] | null,
+  mean_value?: number | null,
+  median_value?: number | null,
+  max_value?: number | null,
+  min_value?: number | null,
+  earliest?: string | null,
+  latest?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="ingest_pipeline full type">
+
+```text
+{
+  description?: string | null,
+  version?: number | null,
+  processors?: any[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mappings full type">
+
+```text
+{
+  all_field?: {
+    analyzer?: string | null,
+    enabled?: boolean | null,
+    omit_norms?: boolean | null,
+    search_analyzer?: string | null,
+    similarity?: string | null,
+    store?: boolean | null,
+    store_term_vector_offsets?: boolean | null,
+    store_term_vector_payloads?: boolean | null,
+    store_term_vector_positions?: boolean | null,
+    store_term_vectors?: boolean | null
+  } | null,
+  date_detection?: boolean | null,
+  dynamic?: string | null,
+  dynamic_date_formats?: string[] | null,
+  dynamic_templates?: Record<string, {
+    match?: string | string[] | null,
+    path_match?: string | string[] | null,
+    unmatch?: string | string[] | null,
+    path_unmatch?: string | string[] | null,
+    match_mapping_type?: string | string[] | null,
+    unmatch_mapping_type?: string | string[] | null,
+    match_pattern?: string | null
+  }& {
+    mapping?: any | null,
+    runtime?: any | null
+  }>[] | null,
+  _field_names?: {
+    enabled?: boolean | null
+  } | null,
+  index_field?: {
+    enabled?: boolean | null
+  } | null,
+  _meta?: Record<string, {
+  }> | null,
+  numeric_detection?: boolean | null,
+  properties?: Record<string, any> | null,
+  _routing?: {
+    required?: boolean | null
+  } | null,
+  _size?: {
+    enabled?: boolean | null
+  } | null,
+  _source?: {
+    enabled?: boolean | null,
+    excludes?: string[] | null,
+    includes?: string[] | null,
+    mode?: string | null
+  } | null,
+  runtime?: Record<string, any> | null,
+  enabled?: boolean | null,
+  subobjects?: string | null,
+  _data_stream_timestamp?: {
+    enabled?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## findStructure
+
+`textStructure.findStructure`
+
+Find the structure of a text file.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.textStructure.findStructure({
+	body: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `charset` | `string` | No | The text's character set. It must be a character set that is supported by the JVM that Elasticsearch uses. For example, `UTF-8`, `UTF-16LE`, `windows-1252`, or `EUC-JP`. If this parameter is not specified, the structure finder chooses an appropriate character set. |
+| `column_names` | `string \| string[]` | No | If you have set format to `delimited`, you can specify the column names in a comma-separated list. If this parameter is not specified, the structure finder uses the column names from the header row of the text. If the text does not have a header role, columns are named "column1", "column2", "column3", for example. |
+| `delimiter` | `string` | No | If you have set `format` to `delimited`, you can specify the character used to delimit the values in each row. Only a single character is supported; the delimiter cannot have multiple characters. By default, the API considers the following possibilities: comma, tab, semi-colon, and pipe (`\|`). In this default scenario, all rows must have the same number of fields for the delimited format to be detected. If you specify a delimiter, up to 10% of the rows can have a different number of columns than the first row. |
+| `ecs_compatibility` | `string` | No | The mode of compatibility with ECS compliant Grok patterns. Use this parameter to specify whether to use ECS Grok patterns instead of legacy ones when the structure finder creates a Grok pattern. Valid values are `disabled` and `v1`. This setting primarily has an impact when a whole message Grok pattern such as `%{CATALINALOG}` matches the input. If the structure finder identifies a common structure but has no idea of meaning then generic field names such as `path`, `ipaddress`, `field1`, and `field2` are used in the `grok_pattern` output, with the intention that a user who knows the meanings rename these fields before using it. |
+| `explain` | `boolean` | No | If this parameter is set to `true`, the response includes a field named explanation, which is an array of strings that indicate how the structure finder produced its result. If the structure finder produces unexpected results for some text, use this query parameter to help you determine why the returned structure was chosen. |
+| `format` | `ndjson \| xml \| delimited \| semi_structured_text` | No | — |
+| `grok_pattern` | `string` | No | — |
+| `has_header_row` | `boolean` | No | If you have set `format` to `delimited`, you can use this parameter to indicate whether the column names are in the first row of the text. If this parameter is not specified, the structure finder guesses based on the similarity of the first row of the text to other rows. |
+| `line_merge_size_limit` | `number` | No | The maximum number of characters in a message when lines are merged to form messages while analyzing semi-structured text. If you have extremely long messages you may need to increase this, but be aware that this may lead to very long processing times if the way to group lines into messages is misdetected. |
+| `lines_to_sample` | `number` | No | The number of lines to include in the structural analysis, starting from the beginning of the text. The minimum is 2. If the value of this parameter is greater than the number of lines in the text, the analysis proceeds (as long as there are at least two lines in the text) for all of the lines. NOTE: The number of lines and the variation of the lines affects the speed of the analysis. For example, if you upload text where the first 1000 lines are all variations on the same message, the analysis will find more commonality than would be seen with a bigger sample. If possible, however, it is more efficient to upload sample text with more variety in the first 1000 lines than to request analysis of 100000 lines to achieve some variety. |
+| `quote` | `string` | No | If you have set `format` to `delimited`, you can specify the character used to quote the values in each row if they contain newlines or the delimiter character. Only a single character is supported. If this parameter is not specified, the default value is a double quote (`"`). If your delimited text format does not use quoting, a workaround is to set this argument to a character that does not appear anywhere in the sample. |
+| `should_trim_fields` | `boolean` | No | If you have set `format` to `delimited`, you can specify whether values between delimiters should have whitespace trimmed from them. If this parameter is not specified and the delimiter is pipe (`\|`), the default value is `true`. Otherwise, the default value is `false`. |
+| `should_parse_recursively` | `boolean` | No | If the format is `ndjson`, you can specify whether to parse nested JSON objects recursively. The nested objects are parsed to a maximum depth equal to the default value of the `index.mapping.depth.limit` setting. Anything beyond that depth is parsed as an `object` type field. For formats other than `ndjson`, this parameter is ignored. |
+| `timeout` | `string \| -1 \| 0` | No | The maximum amount of time that the structure analysis can take. If the analysis is still running when the timeout expires then it will be stopped. |
+| `timestamp_field` | `string` | No | — |
+| `timestamp_format` | `string` | No | The Java time format of the timestamp field in the text. Only a subset of Java time format letter groups are supported: * `a` * `d` * `dd` * `EEE` * `EEEE` * `H` * `HH` * `h` * `M` * `MM` * `MMM` * `MMMM` * `mm` * `ss` * `XX` * `XXX` * `yy` * `yyyy` * `zzz` Additionally `S` letter groups (fractional seconds) of length one to nine are supported providing they occur after `ss` and separated from the `ss` by a `.`, `,` or `:`. Spacing and punctuation is also permitted with the exception of `?`, newline and carriage return, together with literal text enclosed in single quotes. For example, `MM/dd HH.mm.ss,SSSSSS 'in' yyyy` is a valid override format. One valuable use case for this parameter is when the format is semi-structured text, there are multiple timestamp formats in the text, and you know which format corresponds to the primary timestamp, but you do not want to specify the full `grok_pattern`. Another is when the timestamp format is one that the structure finder does not consider by default. If this parameter is not specified, the structure finder chooses the best format from a built-in set. If the special value `null` is specified the structure finder will not look for a primary timestamp in the text. When the format is semi-structured text this will result in the structure finder treating the text as single-line messages. |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `charset` | `string \| null` | No | The character encoding used to parse the text. |
+| `has_header_row` | `boolean \| null` | No | — |
+| `has_byte_order_marker` | `boolean \| null` | No | For UTF character encodings, it indicates whether the text begins with a byte order marker. |
+| `format` | `string \| null` | No | Valid values include `ndjson`, `xml`, `delimited`, and `semi_structured_text`. |
+| `field_stats` | `object \| null` | No | The most common values of each field, plus basic numeric statistics for the numeric `page_count` field. This information may provide clues that the data needs to be cleaned or transformed prior to use by other Elastic Stack functionality. |
+| `sample_start` | `string \| null` | No | The first two messages in the text verbatim. This may help diagnose parse errors or accidental uploads of the wrong text. |
+| `num_messages_analyzed` | `number \| null` | No | The number of distinct messages the lines contained. For NDJSON, this value is the same as `num_lines_analyzed`. For other text formats, messages can span several lines. |
+| `mappings` | `object \| null` | No | Some suitable mappings for an index into which the data could be ingested. |
+| `quote` | `string \| null` | No | — |
+| `delimiter` | `string \| null` | No | — |
+| `need_client_timezone` | `boolean \| null` | No | If a timestamp format is detected that does not include a timezone, `need_client_timezone` is `true`. The server that parses the text must therefore be told the correct timezone by the client. |
+| `num_lines_analyzed` | `number \| null` | No | The number of lines of the text that were analyzed. |
+| `column_names` | `string[] \| null` | No | If `format` is `delimited`, the `column_names` field lists the column names in the order they appear in the sample. |
+| `explanation` | `string[] \| null` | No | — |
+| `grok_pattern` | `string \| null` | No | — |
+| `multiline_start_pattern` | `string \| null` | No | — |
+| `exclude_lines_pattern` | `string \| null` | No | — |
+| `java_timestamp_formats` | `string[] \| null` | No | The Java time formats recognized in the time fields. Elasticsearch mappings and ingest pipelines use this format. |
+| `joda_timestamp_formats` | `string[] \| null` | No | Information that is used to tell Logstash how to parse timestamps. |
+| `timestamp_field` | `string \| null` | No | The field considered most likely to be the primary timestamp of each document. |
+| `should_trim_fields` | `boolean \| null` | No | — |
+| `ingest_pipeline` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="field_stats full type">
+
+```text
+Record<string, {
+  count?: number | null,
+  cardinality?: number | null,
+  top_hits?: {
+    count?: number | null,
+    value?: {
+    } | null
+  }[] | null,
+  mean_value?: number | null,
+  median_value?: number | null,
+  max_value?: number | null,
+  min_value?: number | null,
+  earliest?: string | null,
+  latest?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="mappings full type">
+
+```text
+{
+  all_field?: {
+    analyzer?: string | null,
+    enabled?: boolean | null,
+    omit_norms?: boolean | null,
+    search_analyzer?: string | null,
+    similarity?: string | null,
+    store?: boolean | null,
+    store_term_vector_offsets?: boolean | null,
+    store_term_vector_payloads?: boolean | null,
+    store_term_vector_positions?: boolean | null,
+    store_term_vectors?: boolean | null
+  } | null,
+  date_detection?: boolean | null,
+  dynamic?: string | null,
+  dynamic_date_formats?: string[] | null,
+  dynamic_templates?: Record<string, {
+    match?: string | string[] | null,
+    path_match?: string | string[] | null,
+    unmatch?: string | string[] | null,
+    path_unmatch?: string | string[] | null,
+    match_mapping_type?: string | string[] | null,
+    unmatch_mapping_type?: string | string[] | null,
+    match_pattern?: string | null
+  }& {
+    mapping?: any | null,
+    runtime?: any | null
+  }>[] | null,
+  _field_names?: {
+    enabled?: boolean | null
+  } | null,
+  index_field?: {
+    enabled?: boolean | null
+  } | null,
+  _meta?: Record<string, {
+  }> | null,
+  numeric_detection?: boolean | null,
+  properties?: Record<string, any> | null,
+  _routing?: {
+    required?: boolean | null
+  } | null,
+  _size?: {
+    enabled?: boolean | null
+  } | null,
+  _source?: {
+    enabled?: boolean | null,
+    excludes?: string[] | null,
+    includes?: string[] | null,
+    mode?: string | null
+  } | null,
+  runtime?: Record<string, any> | null,
+  enabled?: boolean | null,
+  subobjects?: string | null,
+  _data_stream_timestamp?: {
+    enabled?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ingest_pipeline full type">
+
+```text
+{
+  description?: string | null,
+  version?: number | null,
+  processors?: any[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testGrokPattern
+
+`textStructure.testGrokPattern`
+
+Test a Grok pattern (POST /_text_structure/test_grok_pattern).
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.textStructure.testGrokPattern({
+	grok_pattern: '%{TIMESTAMP_ISO8601:timestamp} %{LOGLEVEL:level} %{GREEDYDATA:message}',
+	text: ['checkout completed'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ecs_compatibility` | `string` | No | The mode of compatibility with ECS compliant Grok patterns. Use this parameter to specify whether to use ECS Grok patterns instead of legacy ones when the structure finder creates a Grok pattern. Valid values are `disabled` and `v1`. |
+| `grok_pattern` | `string` | Yes | The Grok pattern to run on the text. |
+| `text` | `string[]` | Yes | The lines of text to run the Grok pattern on. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `matches` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="matches full type">
+
+```text
+{
+  matched?: boolean | null,
+  fields?: Record<string, {
+    match?: string | null,
+    offset?: number | null,
+    length?: number | null
+  }[]> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

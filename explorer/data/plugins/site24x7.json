@@ -1,0 +1,571 @@
+{
+  "id": "site24x7",
+  "displayName": "Site24x7",
+  "description": "Read monitoring status and counts, inspect Site24x7 inventory and manage monitor tags.",
+  "npmPackageName": "@corsair-dev/site24x7",
+  "authTypes": ["oauth_2"],
+  "defaultAuthType": "oauth_2",
+  "counts": {
+    "api": 25,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "developer",
+  "auth": [
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature",
+        "webhook_name",
+        "webhook_secret"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "site24x7.api.locationProfiles.get",
+      "shortPath": "locationProfiles.get",
+      "description": "Read the primary and secondary monitoring locations assigned to one profile.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profile_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { code?: number | null, message?: string | null, data?: { profile_id?: string | null, profile_name?: string | null, primary_location?: string | null, secondary_locations?: string[] | null } | null }"
+      }
+    },
+    {
+      "path": "site24x7.api.locationProfiles.list",
+      "shortPath": "locationProfiles.list",
+      "description": "List the account's configured location profiles and their assigned locations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { code?: number | null, message?: string | null, data?: { profile_id?: string | null, profile_name?: string | null, primary_location?: string | null, secondary_locations?: string[] | null }[] | null }"
+      }
+    },
+    {
+      "path": "site24x7.api.locations.list",
+      "shortPath": "locations.list",
+      "description": "List the public monitoring locations available in the current data center.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { code?: number | null, message?: string | null, data?: { locations?: { location_id?: string | null, display_name?: string | null, city_name?: string | null, city_short?: string | null, country_name?: string | null, continent?: string | null, use_ipv6?: boolean | null }[] | null } | null }"
+      }
+    },
+    {
+      "path": "site24x7.api.maintenance.get",
+      "shortPath": "maintenance.get",
+      "description": "Read a maintenance window and its scheduled dates and times.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "maintenance_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { code?: number | null, message?: string | null, data?: { maintenance_id?: string | null, display_name?: string | null, description?: string | null, start_date?: string | null, start_time?: string | null, end_date?: string | null, end_time?: string | null, maintenance_type?: number | null, maintenance_status?: string | null } | null }"
+      }
+    },
+    {
+      "path": "site24x7.api.maintenance.list",
+      "shortPath": "maintenance.list",
+      "description": "List maintenance windows with their scheduling and current status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { code?: number | null, message?: string | null, data?: { maintenance_id?: string | null, display_name?: string | null, description?: string | null, start_date?: string | null, start_time?: string | null, end_date?: string | null, end_time?: string | null, maintenance_type?: number | null, maintenance_status?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "site24x7.api.monitorGroups.delete",
+      "shortPath": "monitorGroups.delete",
+      "description": "Remove the selected monitor group from the Site24x7 account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { code?: number | null, message?: string | null }"
+      }
+    },
+    {
+      "path": "site24x7.api.monitorGroups.get",
+      "shortPath": "monitorGroups.get",
+      "description": "Read the membership and alert-suppression state of the selected monitor group.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { code?: number | null, message?: string | null, data?: { group_id?: string | null, display_name?: string | null, description?: string | null, monitors?: string[] | null, suppress_alert?: boolean | null, health_threshold_count?: number | null, group_type?: number | null } | null }"
+      }
+    },
+    {
+      "path": "site24x7.api.monitorGroups.list",
+      "shortPath": "monitorGroups.list",
+      "description": "List monitor groups and choose whether to include their subgroups.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subgroup_required",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { code?: number | null, message?: string | null, data?: { group_id?: string | null, display_name?: string | null, description?: string | null, monitors?: string[] | null, suppress_alert?: boolean | null, health_threshold_count?: number | null, group_type?: number | null, subgroups?: { group_id?: string | null, display_name?: string | null, description?: string | null, monitors?: string[] | null, suppress_alert?: boolean | null, health_threshold_count?: number | null, group_type?: number | null }[] | null }[] | null }"
+      }
+    },
+    {
+      "path": "site24x7.api.monitors.delete",
+      "shortPath": "monitors.delete",
+      "description": "Delete a monitor and stop collecting its future measurements and alerts.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "monitor_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { code?: number | null, message?: string | null, data?: { resource_name?: string | null } | null }"
+      }
+    },
+    {
+      "path": "site24x7.api.monitors.get",
+      "shortPath": "monitors.get",
+      "description": "Read a monitor's type, display name and assigned profiles using its Site24x7 ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "monitor_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { code?: number | null, message?: string | null, data?: { monitor_id?: string | null, display_name?: string | null, monitor_type?: string | null, location_profile_id?: string | null, threshold_profile_id?: string | null, notification_profile_id?: string | null, state?: number | null } | null }"
+      }
+    },
+    {
+      "path": "site24x7.api.monitors.list",
+      "shortPath": "monitors.list",
+      "description": "List Site24x7 monitors and return their IDs, types and profile references.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { code?: number | null, message?: string | null, data?: { monitor_id?: string | null, display_name?: string | null, monitor_type?: string | null, location_profile_id?: string | null, threshold_profile_id?: string | null, notification_profile_id?: string | null, state?: number | null }[] | null }"
+      }
+    },
+    {
+      "path": "site24x7.api.monitors.listGroups",
+      "shortPath": "monitors.listGroups",
+      "description": "List the monitor groups that contain the selected monitor.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "monitor_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { code?: number | null, message?: string | null, data?: { monitor_groups?: string[] | null, monitor_id?: string | null } | null }"
+      }
+    },
+    {
+      "path": "site24x7.api.monitorTypes.list",
+      "shortPath": "monitorTypes.list",
+      "description": "List the monitor-type names and IDs recognized by this Site24x7 data center.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { code?: number | null, message?: string | null, data?: { id?: string | null, name?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "site24x7.api.slas.get",
+      "shortPath": "slas.get",
+      "description": "Read one service level agreement configuration by its Site24x7 ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sla_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { code?: number | null, message?: string | null, data?: { sla_id?: string | null, display_name?: string | null, description?: string | null, business_hours_id?: string | null, type?: number | null } | null }"
+      }
+    },
+    {
+      "path": "site24x7.api.slas.list",
+      "shortPath": "slas.list",
+      "description": "List configured service level agreements and their business-hours policy references.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { code?: number | null, message?: string | null, data?: { sla_id?: string | null, display_name?: string | null, description?: string | null, business_hours_id?: string | null, type?: number | null }[] | null }"
+      }
+    },
+    {
+      "path": "site24x7.api.status.getCounts",
+      "shortPath": "status.getCounts",
+      "description": "Count monitors across the account by their current status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { code?: number | null, message?: string | null, data?: { down?: { count?: number | null, status?: number | null, status_name?: string | null } | null, up?: { count?: number | null, status?: number | null, status_name?: string | null } | null, critical?: { count?: number | null, status?: number | null, status_name?: string | null } | null, trouble?: { count?: number | null, status?: number | null, status_name?: string | null } | null, suspended?: { count?: number | null, status?: number | null, status_name?: string | null } | null, maintenance?: { count?: number | null, status?: number | null, status_name?: string | null } | null, discovery?: { count?: number | null, status?: number | null, status_name?: string | null } | null, configuration_error?: { count?: number | null, status?: number | null, status_name?: string | null } | null, total?: { count?: number | null, status?: number | null, status_name?: string | null } | null } | null }"
+      }
+    },
+    {
+      "path": "site24x7.api.status.getGroupCounts",
+      "shortPath": "status.getGroupCounts",
+      "description": "Count monitors in one monitor group by their current status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { code?: number | null, message?: string | null, data?: { down?: { count?: number | null, status?: number | null, status_name?: string | null } | null, up?: { count?: number | null, status?: number | null, status_name?: string | null } | null, critical?: { count?: number | null, status?: number | null, status_name?: string | null } | null, trouble?: { count?: number | null, status?: number | null, status_name?: string | null } | null, suspended?: { count?: number | null, status?: number | null, status_name?: string | null } | null, maintenance?: { count?: number | null, status?: number | null, status_name?: string | null } | null, discovery?: { count?: number | null, status?: number | null, status_name?: string | null } | null, configuration_error?: { count?: number | null, status?: number | null, status_name?: string | null } | null, total?: { count?: number | null, status?: number | null, status_name?: string | null } | null, group_id?: string | null, group_name?: string | null } | null }"
+      }
+    },
+    {
+      "path": "site24x7.api.status.list",
+      "shortPath": "status.list",
+      "description": "Read the current monitor statuses. Include APM or suspended monitors and filter the returned summaries by status codes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_required",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "apm_required",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "suspended_required",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "locations_required",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "status_required",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { code?: number | null, message?: string | null, data?: { monitors?: { monitor_id?: string | null, name?: string | null, monitor_type?: string | null, status?: number | null, last_polled_time?: string | null }[] | null, monitors_count?: { down?: number | null, up?: number | null, critical?: number | null, trouble?: number | null, suspended?: number | null, maintenance?: number | null, discovery?: number | null, configuration_error?: number | null, total?: number | null } | null } | null }"
+      }
+    },
+    {
+      "path": "site24x7.api.status.listTypeCounts",
+      "shortPath": "status.listTypeCounts",
+      "description": "Count monitors by monitor type and current status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { code?: number | null, message?: string | null, data?: { down?: { count?: number | null, status?: number | null, status_name?: string | null } | null, up?: { count?: number | null, status?: number | null, status_name?: string | null } | null, critical?: { count?: number | null, status?: number | null, status_name?: string | null } | null, trouble?: { count?: number | null, status?: number | null, status_name?: string | null } | null, suspended?: { count?: number | null, status?: number | null, status_name?: string | null } | null, maintenance?: { count?: number | null, status?: number | null, status_name?: string | null } | null, discovery?: { count?: number | null, status?: number | null, status_name?: string | null } | null, configuration_error?: { count?: number | null, status?: number | null, status_name?: string | null } | null, total?: { count?: number | null, status?: number | null, status_name?: string | null } | null, monitor_type?: string | null, monitor_type_name?: string | null, status_name?: string | null, status?: number | null }[] | null }"
+      }
+    },
+    {
+      "path": "site24x7.api.tags.create",
+      "shortPath": "tags.create",
+      "description": "Create a monitor tag with a display name, value, type and color.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tag_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tag_value",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tag_color",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tag_type",
+            "optional": true,
+            "type": "1 | 2"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { code?: number | null, message?: string | null, data?: { tag_id?: string | null, tag_name?: string | null, tag_value?: string | null, tag_color?: string | null, tag_type?: number | null } | null }"
+      }
+    },
+    {
+      "path": "site24x7.api.tags.delete",
+      "shortPath": "tags.delete",
+      "description": "Remove the tag from the account and its associated monitors.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tag_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { code?: number | null, message?: string | null }"
+      }
+    },
+    {
+      "path": "site24x7.api.tags.get",
+      "shortPath": "tags.get",
+      "description": "Read the value, type and color of a monitor tag using its tag ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tag_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { code?: number | null, message?: string | null, data?: { tag_id?: string | null, tag_name?: string | null, tag_value?: string | null, tag_color?: string | null, tag_type?: number | null } | null }"
+      }
+    },
+    {
+      "path": "site24x7.api.tags.list",
+      "shortPath": "tags.list",
+      "description": "List monitor tags with their identifiers, labels, values and colors.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { code?: number | null, message?: string | null, data?: { tag_id?: string | null, tag_name?: string | null, tag_value?: string | null, tag_color?: string | null, tag_type?: number | null }[] | null }"
+      }
+    },
+    {
+      "path": "site24x7.api.tags.listMonitors",
+      "shortPath": "tags.listMonitors",
+      "description": "List the IDs of monitors associated with the selected tag.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tag_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { code?: number | null, message?: string | null, data?: { monitors?: string[] | null, id?: string | null, name?: string | null, value?: string | null, color?: string | null } | null }"
+      }
+    },
+    {
+      "path": "site24x7.api.tags.update",
+      "shortPath": "tags.update",
+      "description": "Update a monitor tag with the supplied display name, value, type and color.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tag_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tag_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tag_value",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tag_color",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tag_type",
+            "optional": true,
+            "type": "1 | 2"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { code?: number | null, message?: string | null, data?: { tag_id?: string | null, tag_name?: string | null, tag_value?: string | null, tag_color?: string | null, tag_type?: number | null } | null }"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "site24x7.webhooks.alerts.changed",
+      "shortPath": "alerts.changed",
+      "description": "Monitor alert status changed to up, down, trouble or critical.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "UP | DOWN | TROUBLE | CRITICAL"
+          },
+          {
+            "key": "monitor_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "monitor_type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "alert_time",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "usageExample": "site24x7({\n    webhookHooks: {\n        alerts: {\n            changed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

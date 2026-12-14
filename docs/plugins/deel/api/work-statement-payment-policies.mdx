@@ -1,0 +1,119 @@
+---
+title: "Deel API: Work Statement Payment Policies"
+sidebarTitle: "Work Statement Payment Policies"
+description: "Deel API reference for Work Statement Payment Policies: 2 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workStatementPaymentPolicies.create`
+
+Use this endpoint to define a payment cycle once and reuse it, rather than repeating the same cycle fields on every contract you create. The returned policy ID can be referenced when creating contracts. Both the policy name and the combination of cycle settings must be unique within the organization. Deel scope: contracts:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.workStatementPaymentPolicies.create({
+	data: { name: 'Monthly on the 25th', scale: 'WEEKLY', end_day: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name: string,
+  scale: WEEKLY | MONTHLY | BIWEEKLY | SEMIMONTHLY | CALENDAR_MONTH,
+  end_day: number,
+  due_days?: number,
+  due_type?: REGULAR | WITHIN_MONTH | AFTER_MONTH | BEFORE_CYCLE_END,
+  end_type?: DAY_OF_WEEK | DAY_OF_LAST_WEEK | DAY_OF_MONTH,
+  description?: string,
+  end_week_parity?: AUTO | ODD | EVEN,
+  should_pay_before_weekends?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The created work statement payment policy. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`workStatementPaymentPolicies.list`
+
+Use this endpoint to discover the payment policies configured for the authenticated organization and to pick the policy ID to reference when creating a contract. A payment policy is a reusable payment cycle configuration — when a cycle ends, when payment falls due, and whether payment moves earlier when the due date lands on a weekend. Deel scope: contracts:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.workStatementPaymentPolicies.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The organization's work statement payment policies. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  scale?: string | null,
+  end_day?: number | null,
+  due_days?: number | null,
+  due_type?: string | null,
+  end_type?: string | null,
+  description?: string | null | null,
+  end_week_parity?: string | null | null,
+  semimonthly_first_day?: number | null | null,
+  semimonthly_second_day?: number | null | null,
+  should_pay_before_weekends?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

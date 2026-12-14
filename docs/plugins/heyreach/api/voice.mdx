@@ -1,0 +1,97 @@
+---
+title: "HeyReach API: Voice"
+sidebarTitle: "Voice"
+description: "HeyReach API reference for Voice: 2 `heyreach.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HeyReach API reference](/plugins/heyreach/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkCommit
+
+`voice.bulkCommit`
+
+Assign voices to many senders in one call. All or nothing: one invalid entry rejects the whole batch. Each entry takes exactly one of `predefinedVoiceId`, `customVoiceId` or `elevenLabsVoiceId`, under the same rules as **SetSenderVoice**.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heyreach.api.voice.bulkCommit({
+	assignments: [{ accountId: 123 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="assignments full type">
+
+```text
+{
+  accountId: number,
+  predefinedVoiceId?: number | null,
+  customVoiceId?: number | null,
+  elevenLabsVoiceId?: string | null,
+  genderOverride?: UNKNOWN | MALE | FEMALE | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HeyReach accepted the call; it answered with no body. |
+
+
+
+---
+
+## getElevenLabsConnection
+
+`voice.getElevenLabsConnection`
+
+The workspace's ElevenLabs connection: its status, the last four characters of the key, when the library was last synced and how many imported voices it offers. Read-only: a key is connected in the app, and the key itself is never returned. Answers `200` with `isConnected` false when no key is connected, and also works while ElevenLabs voices are not enabled for the workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.heyreach.api.voice.getElevenLabsConnection({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isConnected` | `boolean \| null` | No | — |
+| `status` | `string \| null \| null` | No | Null while not connected. |
+| `keyLast4` | `string \| null \| null` | No | — |
+| `statusReasonCode` | `string \| null \| null` | No | — |
+| `statusChangedAt` | `string \| null \| null` | No | — |
+| `lastValidatedAt` | `string \| null \| null` | No | — |
+| `ttsVerifiedAt` | `string \| null \| null` | No | — |
+| `lastSyncedAt` | `string \| null \| null` | No | — |
+| `voiceCount` | `number \| null` | No | Imported voices offered for assignment; 0 while not connected. |
+| `libraryTruncated` | `boolean \| null` | No | — |
+| `sendersUsingElevenLabsVoices` | `number \| null` | No | Senders of the workspace assigned an ElevenLabs voice; reported also while disconnected. |
+| `accountTier` | `string \| null \| null` | No | — |
+| `isFreeTier` | `boolean \| null` | No | — |
+| `characterLimit` | `number \| null \| null` | No | — |
+| `characterCount` | `number \| null \| null` | No | — |
+| `concurrencyLimit` | `number \| null \| null` | No | Null while not connected. |
+
+
+
+---
+

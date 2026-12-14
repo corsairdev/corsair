@@ -11,8 +11,10 @@ import type {
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
+	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import type { SentryEndpointInputs, SentryEndpointOutputs } from './endpoints';
 import {
 	Events,
@@ -22,6 +24,12 @@ import {
 	Releases,
 	Teams,
 } from './endpoints';
+import {
+	sentryGeneratedEndpointMeta,
+	sentryGeneratedEndpointSchemas,
+	sentryGeneratedEndpointsNested,
+} from './endpoints/generated/catalog';
+import * as Triage from './endpoints/triage';
 import {
 	SentryEndpointInputSchemas,
 	SentryEndpointOutputSchemas,
@@ -61,7 +69,7 @@ import {
 } from './webhooks/types';
 
 export type SentryPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	key?: string;
 	webhookSecret?: string;
 	hooks?: InternalSentryPlugin['hooks'];
@@ -86,6 +94,10 @@ type SentryEndpoint<K extends keyof SentryEndpointOutputs> = CorsairEndpoint<
 >;
 
 export type SentryEndpoints = {
+	deploysList: SentryEndpoint<'deploysList'>;
+	ownershipGet: SentryEndpoint<'ownershipGet'>;
+	alertWorkflowsList: SentryEndpoint<'alertWorkflowsList'>;
+	alertWorkflowsGet: SentryEndpoint<'alertWorkflowsGet'>;
 	eventsGet: SentryEndpoint<'eventsGet'>;
 	eventsList: SentryEndpoint<'eventsList'>;
 	issuesGet: SentryEndpoint<'issuesGet'>;
@@ -136,7 +148,13 @@ export type SentryWebhooks = {
 
 export type SentryBoundWebhooks = BindWebhooks<SentryWebhooks>;
 
-const sentryEndpointsNested = {
+const sentryLegacyEndpointsNested = {
+	deploys: { list: Triage.deploysList },
+	ownership: { get: Triage.ownershipGet },
+	alertWorkflows: {
+		list: Triage.alertWorkflowsList,
+		get: Triage.alertWorkflowsGet,
+	},
 	events: {
 		get: Events.get,
 		list: Events.list,
@@ -176,6 +194,24 @@ const sentryEndpointsNested = {
 	},
 } as const;
 
+// Every other route of Sentry's public API, generated from its OpenAPI schema
+// (endpoints/generated). These take and return Sentry's own field names. A
+// route the hand-written operations cover is not generated again.
+const generated = sentryGeneratedEndpointsNested;
+const legacy = sentryLegacyEndpointsNested;
+const sentryEndpointsNested = {
+	...generated,
+	...legacy,
+	alertWorkflows: { ...generated.alertWorkflows, ...legacy.alertWorkflows },
+	deploys: { ...generated.deploys, ...legacy.deploys },
+	events: { ...generated.events, ...legacy.events },
+	issues: { ...generated.issues, ...legacy.issues },
+	ownership: { ...generated.ownership, ...legacy.ownership },
+	projects: { ...generated.projects, ...legacy.projects },
+	releases: { ...generated.releases, ...legacy.releases },
+	teams: { ...generated.teams, ...legacy.teams },
+} as const;
+
 const sentryWebhooksNested = {
 	issues: {
 		created: IssueWebhooks.created,
@@ -196,7 +232,23 @@ const sentryWebhooksNested = {
 	},
 } as const;
 
-export const sentryEndpointSchemas = {
+const sentryLegacyEndpointSchemas = {
+	'deploys.list': {
+		input: SentryEndpointInputSchemas.deploysList,
+		output: SentryEndpointOutputSchemas.deploysList,
+	},
+	'ownership.get': {
+		input: SentryEndpointInputSchemas.ownershipGet,
+		output: SentryEndpointOutputSchemas.ownershipGet,
+	},
+	'alertWorkflows.list': {
+		input: SentryEndpointInputSchemas.alertWorkflowsList,
+		output: SentryEndpointOutputSchemas.alertWorkflowsList,
+	},
+	'alertWorkflows.get': {
+		input: SentryEndpointInputSchemas.alertWorkflowsGet,
+		output: SentryEndpointOutputSchemas.alertWorkflowsGet,
+	},
 	'events.get': {
 		input: SentryEndpointInputSchemas.eventsGet,
 		output: SentryEndpointOutputSchemas.eventsGet,
@@ -299,6 +351,11 @@ export const sentryEndpointSchemas = {
 	},
 } as const;
 
+export const sentryEndpointSchemas = {
+	...sentryGeneratedEndpointSchemas,
+	...sentryLegacyEndpointSchemas,
+} satisfies RequiredPluginEndpointSchemas<typeof sentryEndpointsNested>;
+
 const sentryWebhookSchemas = {
 	'issues.created': {
 		description: 'A new issue was created in Sentry',
@@ -349,7 +406,24 @@ const sentryWebhookSchemas = {
 
 const defaultAuthType = 'api_key' as const;
 
-const sentryEndpointMeta = {
+const sentryLegacyEndpointMeta = {
+	'deploys.list': {
+		riskLevel: 'read',
+		description:
+			'List deploys for a release, including environment and deployment time.',
+	},
+	'ownership.get': {
+		riskLevel: 'read',
+		description: 'Read project ownership rules and auto-assignment settings.',
+	},
+	'alertWorkflows.list': {
+		riskLevel: 'read',
+		description: 'List alert workflows for an organization.',
+	},
+	'alertWorkflows.get': {
+		riskLevel: 'read',
+		description: 'Read an alert workflow and its triggers and actions.',
+	},
 	'events.get': {
 		riskLevel: 'read',
 		description: 'Get an event by ID',
@@ -454,13 +528,56 @@ const sentryEndpointMeta = {
 		irreversible: true,
 		description: 'Delete a team',
 	},
+} satisfies RequiredPluginEndpointMeta<typeof sentryLegacyEndpointsNested>;
+
+const sentryEndpointMeta = {
+	...sentryGeneratedEndpointMeta,
+	...sentryLegacyEndpointMeta,
 } satisfies RequiredPluginEndpointMeta<typeof sentryEndpointsNested>;
 
 export const sentryAuthConfig = {
 	api_key: {
 		account: ['installation_id', 'organization_slug'] as const,
 	},
+	oauth_2: {
+		account: ['installation_id', 'organization_slug'] as const,
+	},
+	managed: {
+		account: ['installation_id', 'organization_slug'] as const,
+	},
 } as const satisfies PluginAuthConfig;
+
+const SENTRY_OAUTH_TOKEN_URL = 'https://sentry.io/oauth/token/';
+
+// The scopes every operation needs, read from the security block of each
+// route in Sentry's OpenAPI schema. The first 29 operations need org, project,
+// team and event scopes. The generated ones add member:read and member:write
+// (members, issueViews, explore), member:admin (members.delete and scim.*),
+// org:integrations (integrations.delete, codeMappings.delete) and org:admin
+// (sentryApps.delete). The read and write scopes stay listed next to the admin
+// ones because Sentry grants a token only the scopes the signed-in user's role
+// also has: a Member's token gets member:read but not member:admin, and calls
+// beyond that role still answer 403. alerts:* is not requested because every
+// alert route also accepts an org or project scope.
+const SENTRY_OAUTH_SCOPES = [
+	'org:read',
+	'org:write',
+	'project:read',
+	'project:write',
+	'project:admin',
+	'project:releases',
+	'team:read',
+	'team:write',
+	'team:admin',
+	'event:read',
+	'event:write',
+	'event:admin',
+	'member:read',
+	'member:write',
+	'member:admin',
+	'org:integrations',
+	'org:admin',
+];
 
 export type BaseSentryPlugin<T extends SentryPluginOptions> = CorsairPlugin<
 	'sentry',
@@ -486,6 +603,18 @@ export function sentry<const T extends SentryPluginOptions>(
 	return {
 		id: 'sentry',
 		authConfig: sentryAuthConfig,
+		// Sentry takes the client secret in the token request body, and refuses a
+		// request that also sends it as Basic auth. It recommends PKCE (S256) for
+		// every client. Access tokens last 30 days; each refresh issues a new
+		// refresh token and invalidates the old one.
+		oauthConfig: {
+			providerName: 'Sentry',
+			authUrl: 'https://sentry.io/oauth/authorize/',
+			tokenUrl: SENTRY_OAUTH_TOKEN_URL,
+			scopes: SENTRY_OAUTH_SCOPES,
+			tokenAuthMethod: 'body' as const,
+			pkce: true,
+		},
 		schema: SentrySchema,
 		options: options,
 		hooks: options.hooks,
@@ -539,7 +668,21 @@ export function sentry<const T extends SentryPluginOptions>(
 				return res;
 			}
 
-			throw new AuthMissingError('sentry', 'api_key');
+			// The client sends every key as a Bearer token, which Sentry takes for
+			// auth tokens and OAuth access tokens alike.
+			if (source === 'endpoint' && ctx.authType === 'oauth_2') {
+				return getOAuthAccessToken(ctx, {
+					plugin: 'sentry',
+					tokenUrl: SENTRY_OAUTH_TOKEN_URL,
+					tokenAuthMethod: 'body',
+				});
+			}
+
+			if (source === 'endpoint' && ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'sentry');
+			}
+
+			throw new AuthMissingError('sentry', ctx.authType);
 		},
 	} satisfies InternalSentryPlugin;
 }
@@ -573,6 +716,11 @@ export type {
 // Endpoint Type Exports
 // ─────────────────────────────────────────────────────────────────────────────
 
+export type {
+	SentryOperationId,
+	SentryOperationInputs,
+	SentryOperationOutputs,
+} from './endpoints/generated/operation-types';
 export type {
 	SentryEndpointInputs,
 	SentryEndpointOutputs,

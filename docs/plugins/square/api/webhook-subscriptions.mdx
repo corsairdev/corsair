@@ -1,0 +1,455 @@
+---
+title: "Square API: Webhook Subscriptions"
+sidebarTitle: "Webhook Subscriptions"
+description: "Square API reference for Webhook Subscriptions: 7 `square.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Square API reference](/plugins/square/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhookSubscriptions.create`
+
+Creates a webhook subscription. Pass the same idempotency_key to retry safely.
+
+**Risk:** `write`
+
+```ts
+await corsair.square.api.webhookSubscriptions.create({
+	subscription: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | No | A unique string that identifies the CreateWebhookSubscription request. |
+| `subscription` | `object` | Yes | The Subscription to create. |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  id?: string,
+  name?: string | null,
+  enabled?: boolean | null,
+  event_types?: string[] | null,
+  notification_url?: string | null,
+  api_version?: string | null,
+  signature_key?: string,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  enabled?: boolean | null,
+  event_types?: string[] | null,
+  notification_url?: string | null,
+  api_version?: string | null,
+  signature_key?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhookSubscriptions.delete`
+
+Deletes a webhook subscription. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.square.api.webhookSubscriptions.delete({ subscription_id: '<subscription id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | [REQUIRED] The ID of the Subscription to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`webhookSubscriptions.get`
+
+Retrieves a webhook subscription identified by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.square.api.webhookSubscriptions.get({ subscription_id: '<subscription id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | [REQUIRED] The ID of the Subscription to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  enabled?: boolean | null,
+  event_types?: string[] | null,
+  notification_url?: string | null,
+  api_version?: string | null,
+  signature_key?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhookSubscriptions.list`
+
+Lists all webhook subscriptions owned by your application.
+
+**Risk:** `read`
+
+```ts
+await corsair.square.api.webhookSubscriptions.list({ cursor: '<cursor>', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | A pagination cursor returned by a previous call to this endpoint. Provide this to retrieve the next set of results for your original query. |
+| `include_disabled` | `boolean` | No | Includes disabled Subscriptions. By default, all enabled Subscriptions are returned. |
+| `sort_order` | `DESC \| ASC` | No | Sorts the returned list by when the Subscription was created with the specified order. This field defaults to ASC. |
+| `limit` | `number` | No | The maximum number of results to be returned in a single page. It is possible to receive fewer results than the specified limit on a given page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `subscriptions` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subscriptions full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  enabled?: boolean | null,
+  event_types?: string[] | null,
+  notification_url?: string | null,
+  api_version?: string | null,
+  signature_key?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## test
+
+`webhookSubscriptions.test`
+
+Tests a webhook subscription by sending a test event to the notification URL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.square.api.webhookSubscriptions.test({ subscription_id: '<subscription id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string \| null` | No | The event type that will be used to test the Subscription. The event type must be contained in the list of event types in the Subscription. |
+| `subscription_id` | `string` | Yes | [REQUIRED] The ID of the Subscription to test. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `subscription_test_result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subscription_test_result full type">
+
+```text
+{
+  id?: string | null,
+  status_code?: number | null,
+  payload?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhookSubscriptions.update`
+
+Updates a webhook subscription.
+
+**Risk:** `write`
+
+```ts
+await corsair.square.api.webhookSubscriptions.update({ subscription_id: '<subscription id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription` | `object` | No | The Subscription to update. |
+| `subscription_id` | `string` | Yes | [REQUIRED] The ID of the Subscription to update. |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  id?: string,
+  name?: string | null,
+  enabled?: boolean | null,
+  event_types?: string[] | null,
+  notification_url?: string | null,
+  api_version?: string | null,
+  signature_key?: string,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  enabled?: boolean | null,
+  event_types?: string[] | null,
+  notification_url?: string | null,
+  api_version?: string | null,
+  signature_key?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSignatureKey
+
+`webhookSubscriptions.updateSignatureKey`
+
+Updates a webhook subscription by replacing the existing signature key with a new one. The old signature key stops verifying as soon as the new one is issued. Pass the same idempotency_key to retry safely.
+
+**Risk:** `write`
+
+```ts
+await corsair.square.api.webhookSubscriptions.updateSignatureKey({ subscription_id: '<subscription id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string \| null` | No | A unique string that identifies the UpdateWebhookSubscriptionSignatureKey request. |
+| `subscription_id` | `string` | Yes | [REQUIRED] The ID of the Subscription to update. |
+
+The old signature key stops verifying as soon as the new one is issued.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `signature_key` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

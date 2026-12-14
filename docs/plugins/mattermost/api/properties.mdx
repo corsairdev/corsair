@@ -1,0 +1,1262 @@
+---
+title: "Mattermost API: Properties"
+sidebarTitle: "Properties"
+description: "Mattermost API reference for Properties: 20 `mattermost.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mattermost API reference](/plugins/mattermost/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createPropertyField
+
+`properties.createPropertyField`
+
+Create a new property field for a specific group and object type. __Minimum server version__: 11.7.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.properties.createPropertyField({
+	name: 'Create a property field',
+	type: 'text',
+	target_type: 'volunteer',
+	group_name: 'volunteer',
+	object_type: 'volunteer',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_name` | `string` | Yes | The name of the property group |
+| `object_type` | `string` | Yes | The type of object this property field applies to |
+| `name` | `string` | Yes | The name of the property field |
+| `type` | `text \| select \| multiselect \| date \| user \| multiuser \| rank \| graph \| number \| checkbox` | Yes | The type of property field. `rank` is a select whose options are ordered by the `rank` each option carries. `graph` is a hierarchical multiselect: its options can sit below other options. |
+| `attrs` | `object` | No | Additional attributes for the property field |
+| `target_type` | `string` | Yes | The scope level of the property |
+| `target_id` | `string` | No | The ID of the target |
+| `permission_field` | `none \| sysadmin \| member \| admin \| creator` | No | Permission level for editing (and deleting) the field definition. `creator` grants the user recorded in the field's `created_by`, in addition to everyone `admin` grants. It is only valid on fields whose object type is `post` or `channel`; any other object type is rejected with 400. Only system admins can set this; ignored for non-admin users. |
+| `permission_values` | `none \| sysadmin \| member \| admin \| creator` | No | Permission level for setting values on objects. `creator` grants the creator of the object the value is attached to — the post's author for `post` fields, the channel's creator for `channel` fields — in addition to everyone `admin` grants. It is only valid on fields whose object type is `post` or `channel`; any other object type is rejected with 400. Only system admins can set this; ignored for non-admin users. |
+| `permission_options` | `none \| sysadmin \| member \| admin \| creator` | No | Permission level for managing options on select/multiselect fields. `creator` grants the user recorded in the field's `created_by`, in addition to everyone `admin` grants. It is only valid on fields whose object type is `post` or `channel`; any other object type is rejected with 400. Only system admins can set this; ignored for non-admin users. |
+| `linked_field_id` | `string` | No | The ID of a template field to link to. The source must be a template field in the same group, must not itself be linked, and must not be deleted. When set, the created field inherits the source's type, options, and security attributes; the `type` field in the request body is ignored. Can only be set at creation time. To unlink the field later, patch `linked_field_id` to an empty string. |
+
+<AccordionGroup>
+<Accordion title="attrs full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  group_id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  object_type?: string | null,
+  attrs?: {
+  } | null,
+  target_id?: string | null,
+  target_type?: string | null,
+  protected?: boolean | null,
+  permission_field?: string | null,
+  permission_values?: string | null,
+  permission_options?: string | null,
+  linked_field_id?: string | null | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  created_by?: string | null,
+  updated_by?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createPropertyFieldOptions
+
+`properties.createPropertyFieldOptions`
+
+Add options to a property field. Either every option in the request is created or none is. On a hierarchical (graph) field, an option's parents can name options the field already has or other options in the same request. __Minimum server version__: 12.0.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.properties.createPropertyFieldOptions({
+	data: [{ name: 'Create property field options' }],
+	group_name: 'volunteer',
+	object_type: 'volunteer',
+	field_id: 'hawos4dqtby53pd64o4a4cmeoo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_name` | `string` | Yes | The name of the property group |
+| `object_type` | `string` | Yes | The object type of the property field |
+| `field_id` | `string` | Yes | Property field ID |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  color?: string,
+  attrs?: {
+  },
+  parents?: string[],
+  read_only?: boolean,
+  create_at?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  color?: string | null,
+  attrs?: {
+  } | null,
+  parents?: string[] | null,
+  read_only?: boolean | null,
+  create_at?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deletePropertyField
+
+`properties.deletePropertyField`
+
+Deletes a property field and all its associated values. __Minimum server version__: 11.7.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mattermost.api.properties.deletePropertyField({ group_name: 'volunteer', object_type: 'volunteer', field_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_name` | `string` | Yes | The name of the property group |
+| `object_type` | `string` | Yes | The type of object this property field applies to |
+| `field_id` | `string` | Yes | Property field ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deletePropertyFieldOptions
+
+`properties.deletePropertyFieldOptions`
+
+Delete options that a property field owns, together with their parent links. Values that refer to a deleted option are kept but ignored. On a hierarchical (graph) field, an option with options below it must be deleted together with them in the same request. __Minimum server version__: 12.0.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mattermost.api.properties.deletePropertyFieldOptions({
+	data: ['Delete property field options'],
+	group_name: 'volunteer',
+	object_type: 'volunteer',
+	field_id: 'hawos4dqtby53pd64o4a4cmeoo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_name` | `string` | Yes | The name of the property group |
+| `object_type` | `string` | Yes | The object type of the property field |
+| `field_id` | `string` | Yes | Property field ID |
+| `data` | `string[]` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getChannelAttributeComplianceSummary
+
+`properties.getChannelAttributeComplianceSummary`
+
+Returns how many active channels have no value for the channel attribute, how many channel admins could be notified, and a preview of the message they would receive.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.properties.getChannelAttributeComplianceSummary({ group_name: 'volunteer', object_type: 'volunteer', field_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_name` | `string` | Yes | The name of the property group. Only `access_control` is supported. |
+| `object_type` | `string` | Yes | The type of object the property field applies to. Only `channel` is supported. |
+| `field_id` | `string` | Yes | Property field ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  field_id?: string | null,
+  required?: boolean | null,
+  missing_channel_count?: number | null,
+  shared_channel_count?: number | null,
+  unique_admin_count?: number | null,
+  channels_without_admin_count?: number | null,
+  message_preview?: string | null,
+  notify_cooldown_ms?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getChannelAttributeComplianceSummaryForNewField
+
+`properties.getChannelAttributeComplianceSummaryForNewField`
+
+Returns counts for the active channels that would lack a value for a channel attribute that has not been created yet.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.properties.getChannelAttributeComplianceSummaryForNewField({ group_name: 'volunteer', object_type: 'volunteer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_name` | `string` | Yes | The name of the property group. Only `access_control` is supported. |
+| `object_type` | `string` | Yes | The type of object the property field applies to. Only `channel` is supported. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  field_id?: string | null,
+  required?: boolean | null,
+  missing_channel_count?: number | null,
+  shared_channel_count?: number | null,
+  unique_admin_count?: number | null,
+  channels_without_admin_count?: number | null,
+  message_preview?: string | null,
+  notify_cooldown_ms?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getPropertyFieldOptions
+
+`properties.getPropertyFieldOptions`
+
+Get one page of a property field's options in creation order, including options inherited from a linked template. Use it to read a field with more than 1000 options, which is returned without attrs.options. Keep requesting pages while has_more is true, passing back next_cursor_create_at and next_cursor_id as cursor_create_at and cursor_id. A short or empty page doesn't mean the listing has ended. __Minimum server version__: 12.0.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.properties.getPropertyFieldOptions({ group_name: 'volunteer', object_type: 'volunteer', field_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_name` | `string` | Yes | The name of the property group |
+| `object_type` | `string` | Yes | The object type of the property field |
+| `field_id` | `string` | Yes | Property field ID |
+| `cursor_id` | `string` | No | The `next_cursor_id` from the previous page. Send it together with `cursor_create_at`, or send neither. |
+| `cursor_create_at` | `number` | No | The `next_cursor_create_at` from the previous page. Send it together with `cursor_id`, or send neither. |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  options?: {
+    id?: string | null,
+    name?: string | null,
+    color?: string | null,
+    attrs?: {
+    } | null,
+    parents?: string[] | null,
+    read_only?: boolean | null,
+    create_at?: number | null
+  }[] | null,
+  has_more?: boolean | null,
+  next_cursor_create_at?: number | null,
+  next_cursor_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getPropertyFieldOptionsInUse
+
+`properties.getPropertyFieldOptionsInUse`
+
+Report which of the given options can't be deleted because a value of any channel, archived or not, holds them on the field or on any channel field linking to it. Only those options are returned: never how many channels hold them, or which. None are returned while required channel attributes are not enforced, or for a field its plugin or sync source manages, since their options can be deleted. __Minimum server version__: 12.0.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.properties.getPropertyFieldOptionsInUse({
+	data: ['Get which property field options are in use'],
+	group_name: 'volunteer',
+	object_type: 'volunteer',
+	field_id: 'hawos4dqtby53pd64o4a4cmeoo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_name` | `string` | Yes | The name of the property group |
+| `object_type` | `string` | Yes | The object type of the property field |
+| `field_id` | `string` | Yes | Property field ID |
+| `data` | `string[]` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  option_ids?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getPropertyFields
+
+`properties.getPropertyFields`
+
+Get a list of property fields for a specific group and object type. Uses cursor-based pagination. **Scope modes (mutually exclusive):** - **Hierarchical scope** (channel_id and/or team_id): returns fields scoped to the named resource *and every ancestor scope above it*. System-level rows are always included; team-level rows are included when team_id is set; channel-level rows are included only when channel_id is set. When channel_id is provided, the channel's team is resolved server-side, so any team_id the caller passes is ignored. For DM and GM channels there is no parent team, so the hierarchy collapses to system → channel and no team-scoped rows are returned. Requires the caller to have read_channel for the channel and/or view_team for the team. - **Single-target scope** (target_type + target_id): returns fields scoped to exactly one resource. target_type must be system, team, or channel; target_id is required for team and channel. Mixing the two modes (any of channel_id/team_id together with any of target_type/target_id) returns 400. Omitting both modes also returns 400, except for the system case below. **System-object:** when object_type is system, the endpoint always resolves to target_type=system and ignores any channel_id, team_id, target_type, or target_id the caller may have passed. System-object fields can only live at the system scope by invariant, so any other scope is a semantic no-op rather than an error. **Delta sync via since:** When since &gt; 0, the endpoint returns rows whose update_at is **greater than or equal to** the cutoff, *including* tombstoned rows (delete_at &gt; 0). The inclusive boundary lets clients safely re-use the highest update_at seen on a previous page as the next since value without missing rows that happened to share that millisecond. Rows within a delta page are ordered by (update_at, id) and the cursor disambiguates same-millisecond rows across pages. **Cursor source:** the client owns the cursor. The initial delta-sync request omits since (or sends since=0). For subsequent requests the client persists the update_at and id of the last row in the response and passes them back as cursor_update_at and cursor_id alongside the same since value. This mirrors the cursor convention used by the shared-channel post-sync API. **Cursor key must match the active ordering:** in delta mode (since &gt; 0) the endpoint orders by update_at and pagination requires cursor_update_at; otherwise it orders by create_at and pagination requires cursor_create_at. Passing the wrong key for the active mode returns 400. __Minimum server version__: 11.7.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.properties.getPropertyFields({ group_name: 'volunteer', object_type: 'volunteer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_name` | `string` | Yes | The name of the property group |
+| `object_type` | `string` | Yes | The type of object to retrieve property fields for |
+| `channel_id` | `string` | No | Hierarchical scope. When set, the response includes system-level rows, team-level rows for the channel's team, and channel-level rows for this channel. Mutually exclusive with `target_type` and `target_id`. Requires `read_channel` on the channel. |
+| `team_id` | `string` | No | Hierarchical scope. When set without `channel_id`, the response includes system-level and team-level rows for this team. When `channel_id` is also set, this value is ignored — the channel's team is resolved server-side and used instead. Mutually exclusive with `target_type` and `target_id`. Requires `view_team` on the team. |
+| `target_type` | `system \| team \| channel` | No | Single-target scope. One of `system`, `team`, or `channel`. Required in single-target mode. Mutually exclusive with `channel_id` and `team_id`. |
+| `target_id` | `string` | No | Single-target scope. Required when `target_type` is `channel` or `team`. Mutually exclusive with `channel_id` and `team_id`. |
+| `since` | `number` | No | Unix timestamp in milliseconds. When greater than 0, returns fields with `update_at` greater than or equal to this value, including tombstones. |
+| `cursor_id` | `string` | No | The ID of the last property field from the previous page, for cursor-based pagination. |
+| `cursor_create_at` | `number` | No | The `create_at` timestamp of the last property field from the previous page. Required alongside `cursor_id` when `since` is absent. Mutually exclusive with `cursor_update_at`. |
+| `cursor_update_at` | `number` | No | The `update_at` timestamp of the last property field from the previous page. Required alongside `cursor_id` when `since` is present. Mutually exclusive with `cursor_create_at`. |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  group_id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  object_type?: string | null,
+  attrs?: {
+  } | null,
+  target_id?: string | null,
+  target_type?: string | null,
+  protected?: boolean | null,
+  permission_field?: string | null,
+  permission_values?: string | null,
+  permission_options?: string | null,
+  linked_field_id?: string | null | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  created_by?: string | null,
+  updated_by?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getPropertyFieldValueCount
+
+`properties.getPropertyFieldValueCount`
+
+Returns how many live, non-empty property values are stored for the field across every target. Empty values (null, "", and []) and soft-deleted rows are not counted. The count is advisory: values can change between this call and a later delete. Template fields never store values. Request object_type template and the endpoint returns 400. Count each linked resource field (user, channel, or post) instead. __Minimum server version__: 12.2.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.properties.getPropertyFieldValueCount({ group_name: 'volunteer', object_type: 'volunteer', field_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_name` | `string` | Yes | The name of the property group |
+| `object_type` | `string` | Yes | The object type of the property field. `template` is rejected. `system` is allowed for system fields. |
+| `field_id` | `string` | Yes | Property field ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  count?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getPropertyValues
+
+`properties.getPropertyValues`
+
+Get all property values for a specific target within a group. Uses cursor-based pagination. Values of the system object type are read through the dedicated /api/v4/properties/groups/&#123;group_name&#125;/system/values endpoint. **Delta sync via since:** When since &gt; 0, the endpoint returns only rows whose update_at is greater than or equal to the cutoff, *including* tombstoned rows. **Cursor key must match the active ordering:** in delta mode (since &gt; 0) the endpoint orders by update_at and pagination requires cursor_update_at; otherwise it orders by create_at and pagination requires cursor_create_at. __Minimum server version__: 11.7.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.properties.getPropertyValues({ group_name: 'volunteer', object_type: 'volunteer', target_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_name` | `string` | Yes | The name of the property group |
+| `object_type` | `string` | Yes | The type of object |
+| `target_id` | `string` | Yes | The ID of the target object |
+| `since` | `number` | No | Unix timestamp in milliseconds. When greater than 0, returns values with `update_at` greater than or equal to this value, including tombstones. |
+| `cursor_id` | `string` | No | The ID of the last property value from the previous page, for cursor-based pagination. |
+| `cursor_create_at` | `number` | No | The `create_at` timestamp of the last property value from the previous page. Required alongside `cursor_id` when `since` is absent. Mutually exclusive with `cursor_update_at`. |
+| `cursor_update_at` | `number` | No | The `update_at` timestamp of the last property value from the previous page. Required alongside `cursor_id` when `since` is present. Mutually exclusive with `cursor_create_at`. |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  target_id?: string | null,
+  target_type?: string | null,
+  group_id?: string | null,
+  field_id?: string | null,
+  value?: any | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  created_by?: string | null,
+  updated_by?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSystemPropertyValues
+
+`properties.getSystemPropertyValues`
+
+Get all property values attached to the Mattermost instance itself within a group. System-scoped values are readable by any authenticated user. This endpoint is the dedicated route for system object type; the &#123;object_type&#125;/values/&#123;target_id&#125; route returns 400 for system. **Delta sync via since:** When since &gt; 0, the endpoint returns only rows whose update_at is greater than or equal to the cutoff, *including* tombstones. **Cursor key must match the active ordering:** in delta mode (since &gt; 0) the endpoint orders by update_at and pagination requires cursor_update_at; otherwise it orders by create_at and pagination requires cursor_create_at. __Minimum server version__: 11.8.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.properties.getSystemPropertyValues({ group_name: 'volunteer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_name` | `string` | Yes | The name of the property group |
+| `since` | `number` | No | Unix timestamp in milliseconds. When greater than 0, returns values with `update_at` greater than or equal to this value, including tombstones. |
+| `cursor_id` | `string` | No | The ID of the last property value from the previous page, for cursor-based pagination. |
+| `cursor_create_at` | `number` | No | The `create_at` timestamp of the last property value from the previous page. Required alongside `cursor_id` when `since` is absent. Mutually exclusive with `cursor_update_at`. |
+| `cursor_update_at` | `number` | No | The `update_at` timestamp of the last property value from the previous page. Required alongside `cursor_id` when `since` is present. Mutually exclusive with `cursor_create_at`. |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  target_id?: string | null,
+  target_type?: string | null,
+  group_id?: string | null,
+  field_id?: string | null,
+  value?: any | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  created_by?: string | null,
+  updated_by?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listChannelsMissingAttributeValue
+
+`properties.listChannelsMissingAttributeValue`
+
+Lists the active channels that have no value for the channel attribute, with each channel's admins. Shared channels are included for information but are marked with is_local: false and do not block making the attribute required.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.properties.listChannelsMissingAttributeValue({ group_name: 'volunteer', object_type: 'volunteer', field_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_name` | `string` | Yes | The name of the property group. Only `access_control` is supported. |
+| `object_type` | `string` | Yes | The type of object the property field applies to. Only `channel` is supported. |
+| `field_id` | `string` | Yes | Property field ID |
+| `page` | `number` | No | The page to select. |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  channels?: {
+    channel_id?: string | null,
+    channel_name?: string | null,
+    channel_display_name?: string | null,
+    channel_type?: string | null,
+    team_id?: string | null,
+    team_display_name?: string | null,
+    is_local?: boolean | null,
+    channel_admins?: {
+      id?: string | null,
+      username?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      nickname?: string | null
+    }[] | null
+  }[] | null,
+  total_count?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## notifyChannelAdminsOfMissingAttributeValue
+
+`properties.notifyChannelAdminsOfMissingAttributeValue`
+
+Sends a direct message from the system bot to the admins of every active channel that has no value for the channel attribute. Messages are sent in the background after the response. Can be sent at most once an hour per attribute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.properties.notifyChannelAdminsOfMissingAttributeValue({ group_name: 'volunteer', object_type: 'volunteer', field_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_name` | `string` | Yes | The name of the property group. Only `access_control` is supported. |
+| `object_type` | `string` | Yes | The type of object the property field applies to. Only `channel` is supported. |
+| `field_id` | `string` | Yes | Property field ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  queued_admin_count?: number | null,
+  queued_channel_count?: number | null,
+  channels_without_admin_count?: number | null,
+  truncated?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## searchGlobalAttributes
+
+`properties.searchGlobalAttributes`
+
+Returns every row of the Global Attributes listing matching the search term, source, and resource type: every system-level access_control template, plus every system-level user, channel, or post field linked to no template. Each row carries the values derived from the fields linked to it (the resources it applies to, its owners, its source, and any user attribute whose name it collides with). Rows are sorted by display name (falling back to the field name), ignoring case. Resource types this server does not offer (channels below Enterprise Advanced or with channel attributes disabled, posts below Enterprise Advanced or with post attributes disabled) are left out of rows and of applies_to, and the Classification Markings template is left out unless Classification Markings is available.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.properties.searchGlobalAttributes({ resource_type: 'user' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `term` | `string` | No | Case-insensitive substring matched against the display name and the field name. |
+| `source` | `managed \| plugin \| ldap \| saml \| openid` | No | Keep only rows from this source. `plugin` matches a field created by a plugin or owned by one; `ldap`, `saml`, and `openid` match a field synced from that identity source; `managed` matches a field with no plugin, sync source, or owner. Omit for every source. |
+| `resource_type` | `user \| channel \| post` | No | Keep only rows applying to this resource type: a template with a live linked field of that type, or an unlinked field of that type. A type this server does not offer (channel attributes need the ChannelAttributes feature flag and an Enterprise Advanced licence, post attributes the PostAttributes feature flag and an Enterprise Advanced licence) lists nothing. Omit for every resource type. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  rows?: {
+    field?: {
+      id?: string | null,
+      group_id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      object_type?: string | null,
+      attrs?: {
+      } | null,
+      target_id?: string | null,
+      target_type?: string | null,
+      protected?: boolean | null,
+      permission_field?: string | null,
+      permission_values?: string | null,
+      permission_options?: string | null,
+      linked_field_id?: string | null | null,
+      create_at?: number | null,
+      update_at?: number | null,
+      delete_at?: number | null,
+      created_by?: string | null,
+      updated_by?: string | null
+    } | null,
+    applies_to?: string[] | null,
+    owners?: {
+      id?: string | null,
+      type?: string | null,
+      scopes?: string[] | null
+    }[] | null,
+    source_kind?: string | null,
+    sync_sources?: string[] | null,
+    is_classification?: boolean | null,
+    name_conflict?: {
+      field?: {
+        id?: string | null,
+        group_id?: string | null,
+        name?: string | null,
+        type?: string | null,
+        object_type?: string | null,
+        attrs?: {
+        } | null,
+        target_id?: string | null,
+        target_type?: string | null,
+        protected?: boolean | null,
+        permission_field?: string | null,
+        permission_values?: string | null,
+        permission_options?: string | null,
+        linked_field_id?: string | null | null,
+        create_at?: number | null,
+        update_at?: number | null,
+        delete_at?: number | null,
+        created_by?: string | null,
+        updated_by?: string | null
+      } | null,
+      owner_template?: {
+        id?: string | null,
+        group_id?: string | null,
+        name?: string | null,
+        type?: string | null,
+        object_type?: string | null,
+        attrs?: {
+        } | null,
+        target_id?: string | null,
+        target_type?: string | null,
+        protected?: boolean | null,
+        permission_field?: string | null,
+        permission_values?: string | null,
+        permission_options?: string | null,
+        linked_field_id?: string | null | null,
+        create_at?: number | null,
+        update_at?: number | null,
+        delete_at?: number | null,
+        created_by?: string | null,
+        updated_by?: string | null
+      } | null,
+      exact?: boolean | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## searchPropertyFields
+
+`properties.searchPropertyFields`
+
+Returns matching fields across every requested object type in one response. The request body is a PropertyFieldSearch object whose object_types field lists the object types to include. Scope, since, cursor, and permission semantics are identical to the get property fields endpoint, including the system-object collapse: when object_types is exactly ["system"], any scope or target params in the body are ignored and the endpoint resolves to target_type=system. Any other combination without an explicit scope returns 400. Requesting a single value in object_types is equivalent to calling the singular endpoint and is supported for client uniformity. __Minimum server version__: 11.10.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.properties.searchPropertyFields({
+	object_types: ['post'],
+	group_name: 'volunteer',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_name` | `string` | Yes | The name of the property group |
+| `object_types` | `(post \| channel \| user \| template \| session \| system)[]` | Yes | One or more object types to include in the response. At least one value is required; unknown values return 400. |
+| `channel_id` | `string` | No | Hierarchical scope. When set, the response includes system-level rows, team-level rows for the channel's team, and channel-level rows for this channel across every requested `object_types`. Mutually exclusive with `target_type`/`target_id`. Requires `read_channel` on the channel. |
+| `team_id` | `string` | No | Hierarchical scope. When set without `channel_id`, the response includes system-level and team-level rows for this team across every requested `object_types`. When `channel_id` is also set, this value is ignored — the channel's team is resolved server-side and used instead. Mutually exclusive with `target_type`/`target_id`. Requires `view_team` on the team. |
+| `target_type` | `system \| team \| channel` | No | Single-target scope. Mutually exclusive with `channel_id` and `team_id`. Required if no hierarchical scope is given, except when `object_types` is exactly `["system"]` — in that case any scope or target params are ignored and the endpoint resolves to `target_type=system`. |
+| `target_id` | `string` | No | Single-target scope. Required when `target_type` is `channel` or `team`. Mutually exclusive with `channel_id` and `team_id`. |
+| `since` | `number` | No | Unix timestamp in milliseconds. When greater than 0, returns fields with `update_at` greater than or equal to this value, including tombstones. |
+| `cursor_id` | `string` | No | The ID of the last property field from the previous page, for cursor-based pagination. |
+| `cursor_create_at` | `number` | No | The `create_at` timestamp of the last property field from the previous page. Required alongside `cursor_id` when `since` is absent. Mutually exclusive with `cursor_update_at`. |
+| `cursor_update_at` | `number` | No | The `update_at` timestamp of the last property field from the previous page. Required alongside `cursor_id` when `since` is present. Mutually exclusive with `cursor_create_at`. |
+| `per_page` | `number` | No | The number of property fields per page. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  group_id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  object_type?: string | null,
+  attrs?: {
+  } | null,
+  target_id?: string | null,
+  target_type?: string | null,
+  protected?: boolean | null,
+  permission_field?: string | null,
+  permission_values?: string | null,
+  permission_options?: string | null,
+  linked_field_id?: string | null | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  created_by?: string | null,
+  updated_by?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updatePropertyField
+
+`properties.updatePropertyField`
+
+Partially update a property field by providing only the fields you want to update. Omitted fields will not be updated. The attrs object uses merge semantics: only the keys present in the patch are updated; omitted keys are preserved. Setting a key to null removes it from attrs. **Immutable fields:** target_type, target_id, and object_type cannot be changed after creation and are ignored if included in the patch. **Linked fields:** Fields with a linked_field_id cannot have their type or attrs.options modified (returns 400). The linked_field_id can only be cleared (set to empty string "") to unlink the field; it cannot be changed to a different value. For non-linked fields, linked_field_id cannot be set to a new value (linking is only allowed at creation time). **Propagation:** When a template field's options are updated, the changes propagate atomically to all fields that link to it. __Minimum server version__: 11.7.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.properties.updatePropertyField({
+	name: 'Update a property field',
+	group_name: 'volunteer',
+	object_type: 'volunteer',
+	field_id: 'hawos4dqtby53pd64o4a4cmeoo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_name` | `string` | Yes | The name of the property group |
+| `object_type` | `string` | Yes | The type of object this property field applies to |
+| `field_id` | `string` | Yes | Property field ID |
+| `name` | `string` | No | — |
+| `type` | `text \| select \| multiselect \| date \| user \| multiuser \| rank \| graph` | No | — |
+| `attrs` | `object` | No | — |
+| `linked_field_id` | `string` | No | Set to empty string to unlink a linked field. Cannot be set to a new value on an existing field; linking is only allowed at creation time. |
+
+<AccordionGroup>
+<Accordion title="attrs full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  group_id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  object_type?: string | null,
+  attrs?: {
+  } | null,
+  target_id?: string | null,
+  target_type?: string | null,
+  protected?: boolean | null,
+  permission_field?: string | null,
+  permission_values?: string | null,
+  permission_options?: string | null,
+  linked_field_id?: string | null | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  created_by?: string | null,
+  updated_by?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updatePropertyFieldOptions
+
+`properties.updatePropertyFieldOptions`
+
+Update options that a property field owns. Identify each option by its id and include its name, even if the name isn't changing. Options inherited from a template (read_only) can only be changed on the template. __Minimum server version__: 12.0.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.properties.updatePropertyFieldOptions({
+	data: [{ name: 'Update property field options' }],
+	group_name: 'volunteer',
+	object_type: 'volunteer',
+	field_id: 'hawos4dqtby53pd64o4a4cmeoo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_name` | `string` | Yes | The name of the property group |
+| `object_type` | `string` | Yes | The object type of the property field |
+| `field_id` | `string` | Yes | Property field ID |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  color?: string,
+  attrs?: {
+  },
+  parents?: string[],
+  read_only?: boolean,
+  create_at?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  color?: string | null,
+  attrs?: {
+  } | null,
+  parents?: string[] | null,
+  read_only?: boolean | null,
+  create_at?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updatePropertyValues
+
+`properties.updatePropertyValues`
+
+Update one or more property values for a specific target within a group. Uses upsert semantics: creates the value if it doesn't exist, updates it if it does. A request sets up to 50 values, each for a different field in the group. Values of the system object type are set through the dedicated /api/v4/properties/groups/&#123;group_name&#125;/system/values endpoint. __Minimum server version__: 11.7.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.properties.updatePropertyValues({
+	data: [{ field_id: 'hawos4dqtby53pd64o4a4cmeoo', value: 'volunteer' }],
+	group_name: 'volunteer',
+	object_type: 'volunteer',
+	target_id: 'hawos4dqtby53pd64o4a4cmeoo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_name` | `string` | Yes | The name of the property group |
+| `object_type` | `string` | Yes | The type of object |
+| `target_id` | `string` | Yes | The ID of the target object |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  field_id: string,
+  value: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  target_id?: string | null,
+  target_type?: string | null,
+  group_id?: string | null,
+  field_id?: string | null,
+  value?: any | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  created_by?: string | null,
+  updated_by?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateSystemPropertyValues
+
+`properties.updateSystemPropertyValues`
+
+Update one or more property values attached to the Mattermost instance itself. Uses upsert semantics: creates the value if it doesn't exist, updates it if it does. A request sets up to 50 values, each for a different system object-type field in the specified group. __Minimum server version__: 11.8.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.properties.updateSystemPropertyValues({
+	data: [{ field_id: 'hawos4dqtby53pd64o4a4cmeoo', value: 'volunteer' }],
+	group_name: 'volunteer',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_name` | `string` | Yes | The name of the property group |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  field_id: string,
+  value: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  target_id?: string | null,
+  target_type?: string | null,
+  group_id?: string | null,
+  field_id?: string | null,
+  value?: any | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  created_by?: string | null,
+  updated_by?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

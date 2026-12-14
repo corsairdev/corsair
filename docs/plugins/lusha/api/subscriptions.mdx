@@ -1,0 +1,415 @@
+---
+title: "Lusha API: Subscriptions"
+sidebarTitle: "Subscriptions"
+description: "Lusha API reference for Subscriptions: 7 `lusha.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lusha API reference](/plugins/lusha/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`subscriptions.create`
+
+Create Subscription. Creates one or more webhook subscriptions for real-time signal notifications. Billing: Lusha charges credits for each signal it delivers to a subscription. Needs an account webhook secret, set in the Lusha dashboard. The secret is never returned here.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lusha.api.subscriptions.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `defaults` | `object` | Yes | — |
+| `name` | `string` | No | Default subscription name prefix |
+| `subscriptions` | `object[]` | Yes | Array of subscriptions to create (max 25) |
+
+<AccordionGroup>
+<Accordion title="defaults full type">
+
+```text
+{
+  url: string,
+  entityType?: contact | company,
+  signalTypes?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="subscriptions full type">
+
+```text
+{
+  entityId: string,
+  entityType?: contact | company,
+  signalTypes?: string[],
+  name?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | — |
+| `successful` | `number \| null` | No | — |
+| `failed` | `number \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+(
+  {
+    index?: number | null,
+    success?: boolean | null,
+    subscription?: {
+      id?: string | number | null,
+      entityType?: string | null,
+      entityId?: string | number | null,
+      signalTypes?: string[] | null,
+      url?: string | null,
+      name?: string | null,
+      isActive?: boolean | null,
+      blockReason?: string | null,
+      blockedAt?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null
+    } | null
+  } | {
+    index?: number | null,
+    success?: boolean | null,
+    error?: {
+      code?: string | null,
+      message?: string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createOptOut
+
+`subscriptions.createOptOut`
+
+Create Opt-Out Subscription. Subscribe to real-time notifications when a contact opts out of data processing. Needs an account webhook secret, set in the Lusha dashboard.
+
+**Risk:** `write`
+
+```ts
+await corsair.lusha.api.subscriptions.createOptOut({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityType` | `contact` | Yes | Entity type for opt-out subscriptions. Currently only 'contact' is supported. |
+| `url` | `string` | Yes | Your webhook endpoint URL (HTTPS required in production) |
+| `name` | `string` | No | Descriptive name for this subscription |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `entityType` | `string \| null` | No | — |
+| `entityId` | `string \| number \| null` | No | — |
+| `signalTypes` | `string[] \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `isActive` | `boolean \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`subscriptions.delete`
+
+Delete Subscriptions. Delete one or more webhook subscriptions. Deletes 1 to 25 subscriptions; this cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lusha.api.subscriptions.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | Array of subscription IDs to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | — |
+| `successful` | `number \| null` | No | — |
+| `failed` | `number \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+(
+  {
+    index?: number | null,
+    success?: boolean | null,
+    subscription?: {
+      id?: string | number | null,
+      entityType?: string | null,
+      entityId?: string | number | null,
+      name?: string | null
+    } | null
+  } | {
+    index?: number | null,
+    success?: boolean | null,
+    error?: {
+      code?: string | null,
+      message?: string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`subscriptions.get`
+
+Get Subscription by ID. Returns a single webhook subscription by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.lusha.api.subscriptions.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Subscription ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `entityType` | `string \| null` | No | — |
+| `entityId` | `string \| number \| null` | No | — |
+| `signalTypes` | `string[] \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `isActive` | `boolean \| null` | No | — |
+| `blockReason` | `string \| null` | No | — |
+| `blockedAt` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`subscriptions.list`
+
+List Subscriptions. Returns all webhook subscriptions for your account with pagination support.
+
+**Risk:** `read`
+
+```ts
+await corsair.lusha.api.subscriptions.list({ limit: 10, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of results (1-100) |
+| `offset` | `number` | No | Number of results to skip |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  entityType?: string | null,
+  entityId?: string | number | null,
+  signalTypes?: string[] | null,
+  url?: string | null,
+  name?: string | null,
+  isActive?: boolean | null,
+  blockReason?: string | null,
+  blockedAt?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total?: number | null,
+  limit?: number | null,
+  offset?: number | null,
+  hasMore?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## test
+
+`subscriptions.test`
+
+Test Subscription. Test a webhook subscription by sending a test signal. Billing: test deliveries are free.
+
+**Risk:** `write`
+
+```ts
+await corsair.lusha.api.subscriptions.test({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Subscription ID |
+| `mode` | `direct \| kafka \| full` | No | Test mode |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string \| number \| null` | No | — |
+| `subscriptionName` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `mode` | `string \| null` | No | — |
+| `flowCheck` | `object \| null` | No | — |
+| `testPayload` | `object \| null` | No | — |
+| `isSuccess` | `boolean \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="flowCheck full type">
+
+```text
+{
+  success?: boolean | null,
+  statusCode?: number | null,
+  durationMs?: number | null,
+  error?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="testPayload full type">
+
+```text
+{
+  entityType?: string | null,
+  signalType?: string | null,
+  data?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`subscriptions.update`
+
+Update Subscription. Updates an existing webhook subscription. Setting isActive true reactivates a subscription that was disabled after failed deliveries; active subscriptions are charged per delivered signal.
+
+**Risk:** `write`
+
+```ts
+await corsair.lusha.api.subscriptions.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Subscription ID |
+| `signalTypes` | `string[]` | No | New signal types to subscribe to |
+| `url` | `string` | No | New webhook URL |
+| `name` | `string` | No | New subscription name |
+| `isActive` | `boolean` | No | Enable or disable subscription |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `entityType` | `string \| null` | No | — |
+| `entityId` | `string \| number \| null` | No | — |
+| `signalTypes` | `string[] \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `isActive` | `boolean \| null` | No | — |
+| `secret` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+

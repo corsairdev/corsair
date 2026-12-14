@@ -1,0 +1,97 @@
+---
+title: "Kintone API: Files"
+sidebarTitle: "Files"
+description: "Kintone API reference for Files: 2 `kintone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Kintone API reference](/plugins/kintone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`files.download`
+
+Downloads files from an attachment field in an app. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `read`
+
+```ts
+await corsair.kintone.api.files.download({ fileKey: 'c15b3870-7505-4ab6-9d8d-b9bdbc74f5d6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileKey` | `string` | Yes | The value that is set on the Attachment field in the response data returned when using the Get Record API. |
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## upload
+
+`files.upload`
+
+Uploads a file to Kintone. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `write`
+
+```ts
+await corsair.kintone.api.files.upload({
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+| `file` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileKey` | `string \| null` | No | — |
+
+
+
+---
+

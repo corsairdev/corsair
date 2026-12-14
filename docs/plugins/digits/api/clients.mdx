@@ -1,0 +1,501 @@
+---
+title: "Digits API: Clients"
+sidebarTitle: "Clients"
+description: "Digits API reference for Clients: 7 `digits.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Digits API reference](/plugins/digits/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`clients.create`
+
+Provision a new client organization with one or more entities. The client and entity objects are created synchronously, but data provisioning for each entity completes asynchronously. Requires scope: `organization:sync`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digits.api.clients.create({
+	externalId: 'example',
+	name: 'example',
+	entities: [{ externalId: 'example', name: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string` | Yes | Caller-assigned ID for idempotency. |
+| `name` | `string` | Yes | Client organization name. |
+| `entities` | `object[]` | Yes | At least one entity is required. Maximum 100 entities per client. |
+| `displayId` | `string` | No | Optional caller-assigned display ID (e.g., account number). |
+
+<AccordionGroup>
+<Accordion title="entities full type">
+
+```text
+{
+  externalId: string,
+  name: string,
+  coaTemplateId?: string,
+  fiscalYearStartMonth?: string,
+  timezone?: string,
+  address?: {
+    line1?: string,
+    line2?: string,
+    city?: string,
+    state?: string,
+    postalCode?: string,
+    country?: string
+  },
+  websiteUrl?: string,
+  phoneNumber?: string,
+  displayId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `object \| null` | No | The client organization. |
+| `entities` | `object[] \| null` | No | Legal entities within the client. |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  externalId?: string | null,
+  name?: string | null,
+  displayId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="entities full type">
+
+```text
+{
+  id?: string | null,
+  externalId?: string | null,
+  name?: string | null,
+  organizationId?: string | null,
+  organizationExternalId?: string | null,
+  fiscalYearStartMonth?: string | null,
+  timezone?: string | null,
+  address?: {
+    line1?: string | null,
+    line2?: string | null,
+    city?: string | null,
+    state?: string | null,
+    postalCode?: string | null,
+    country?: string | null
+  } | null,
+  websiteUrl?: string | null,
+  phoneNumber?: string | null,
+  displayId?: string | null,
+  emailAddress?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`clients.createMany`
+
+Provision multiple client organizations in a single request. Maximum 100 entities total across all clients per request. Each client is created synchronously, but entity data provisioning completes asynchronously. Requires scope: `organization:sync`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digits.api.clients.createMany({
+	clients: [{
+		externalId: 'example',
+		name: 'example',
+		entities: [{ externalId: 'example', name: 'example' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clients` | `object[]` | Yes | Batch of clients to create. |
+
+<AccordionGroup>
+<Accordion title="clients full type">
+
+```text
+{
+  externalId: string,
+  name: string,
+  entities: {
+    externalId: string,
+    name: string,
+    coaTemplateId?: string,
+    fiscalYearStartMonth?: string,
+    timezone?: string,
+    address?: {
+      line1?: string,
+      line2?: string,
+      city?: string,
+      state?: string,
+      postalCode?: string,
+      country?: string
+    },
+    websiteUrl?: string,
+    phoneNumber?: string,
+    displayId?: string
+  }[],
+  displayId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clients` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="clients full type">
+
+```text
+{
+  organization?: {
+    id?: string | null,
+    externalId?: string | null,
+    name?: string | null,
+    displayId?: string | null
+  } | null,
+  entities?: {
+    id?: string | null,
+    externalId?: string | null,
+    name?: string | null,
+    organizationId?: string | null,
+    organizationExternalId?: string | null,
+    fiscalYearStartMonth?: string | null,
+    timezone?: string | null,
+    address?: {
+      line1?: string | null,
+      line2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      postalCode?: string | null,
+      country?: string | null
+    } | null,
+    websiteUrl?: string | null,
+    phoneNumber?: string | null,
+    displayId?: string | null,
+    emailAddress?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`clients.delete`
+
+Delete a client organization managed by the caller's organization. The client organization and its entities are removed. Employee bindings in the client organization and entity-role bindings on the client's entities are removed. Users are not deleted. Requires scope: `organization:sync`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digits.api.clients.delete({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Client organization's Digits-assigned ID. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteMany
+
+`clients.deleteMany`
+
+Delete multiple client organizations by Digits-assigned ID or caller-assigned ID. Maximum 100 per request. Client organizations and their entities are removed. Employee bindings in each client organization and entity-role bindings on each client's entities are removed. Users are not deleted. Requires scope: `organization:sync`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digits.api.clients.deleteMany({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Client organizations' Digits-assigned IDs. |
+| `externalIds` | `string[]` | No | Client organizations' caller-assigned IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deletedCount` | `number \| null` | No | Number of client organizations deleted. |
+| `ids` | `string[] \| null` | No | Digits-assigned IDs of the client organizations that were deleted. |
+| `externalIds` | `string[] \| null` | No | Caller-assigned IDs of those deleted client organizations, where known. |
+
+
+
+---
+
+## get
+
+`clients.get`
+
+Get a single client organization by its Digits-assigned ID. Requires an organization token. No OAuth scopes are required.
+
+**Risk:** `read`
+
+```ts
+await corsair.digits.api.clients.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Client organization's Digits-assigned ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `object \| null` | No | The client organization. |
+| `entities` | `object[] \| null` | No | Legal entities within the client. |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  externalId?: string | null,
+  name?: string | null,
+  displayId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="entities full type">
+
+```text
+{
+  id?: string | null,
+  externalId?: string | null,
+  name?: string | null,
+  organizationId?: string | null,
+  organizationExternalId?: string | null,
+  fiscalYearStartMonth?: string | null,
+  timezone?: string | null,
+  address?: {
+    line1?: string | null,
+    line2?: string | null,
+    city?: string | null,
+    state?: string | null,
+    postalCode?: string | null,
+    country?: string | null
+  } | null,
+  websiteUrl?: string | null,
+  phoneNumber?: string | null,
+  displayId?: string | null,
+  emailAddress?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`clients.list`
+
+List all client organizations affiliated with the organization. Requires an organization token. No OAuth scopes are required.
+
+**Risk:** `read`
+
+```ts
+await corsair.digits.api.clients.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The number of items to return per request. Default and max size is 100. |
+| `cursor` | `string` | No | Cursor for pagination. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clients` | `object[] \| null` | No | — |
+| `next` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="clients full type">
+
+```text
+{
+  organization?: {
+    id?: string | null,
+    externalId?: string | null,
+    name?: string | null,
+    displayId?: string | null
+  } | null,
+  entities?: {
+    id?: string | null,
+    externalId?: string | null,
+    name?: string | null,
+    organizationId?: string | null,
+    organizationExternalId?: string | null,
+    fiscalYearStartMonth?: string | null,
+    timezone?: string | null,
+    address?: {
+      line1?: string | null,
+      line2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      postalCode?: string | null,
+      country?: string | null
+    } | null,
+    websiteUrl?: string | null,
+    phoneNumber?: string | null,
+    displayId?: string | null,
+    emailAddress?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  cursor?: string | null,
+  more?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`clients.update`
+
+Update a client organization. Only the fields present in the request are changed; omitted fields are left untouched. The client's entities are not modified. Requires scope: `organization:write`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digits.api.clients.update({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Client organization's Digits-assigned ID. |
+| `name` | `string` | No | New display name. Omit to leave the name unchanged. Cannot be empty. Names longer than 70 characters are shortened. A name that violates the naming policy is rejected. |
+| `displayId` | `string` | No | New caller-assigned display ID (e.g., account number). Omit to leave it unchanged; send an empty string to clear it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `object \| null` | No | The client organization. |
+| `entities` | `object[] \| null` | No | Legal entities within the client. |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  externalId?: string | null,
+  name?: string | null,
+  displayId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="entities full type">
+
+```text
+{
+  id?: string | null,
+  externalId?: string | null,
+  name?: string | null,
+  organizationId?: string | null,
+  organizationExternalId?: string | null,
+  fiscalYearStartMonth?: string | null,
+  timezone?: string | null,
+  address?: {
+    line1?: string | null,
+    line2?: string | null,
+    city?: string | null,
+    state?: string | null,
+    postalCode?: string | null,
+    country?: string | null
+  } | null,
+  websiteUrl?: string | null,
+  phoneNumber?: string | null,
+  displayId?: string | null,
+  emailAddress?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

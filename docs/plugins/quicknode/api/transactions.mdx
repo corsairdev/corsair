@@ -1,0 +1,132 @@
+---
+title: "QuickNode API: Transactions"
+sidebarTitle: "Transactions"
+description: "QuickNode API reference for Transactions: 2 `quicknode.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [QuickNode API reference](/plugins/quicknode/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`transactions.get`
+
+Returns whether QuickNode recorded a submission of one transaction (by network and hash), with its state and submission attempts; include_payloads adds the request and response bodies.
+
+**Risk:** `read`
+
+```ts
+await corsair.quicknode.api.transactions.get({ network: 'ethereum-mainnet', hash: '0x5c504ed432cb51138bcf09aa5e8a410dd4a1e204ef84bfed1be16dfba1b22060' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `network` | `string` | Yes | Network returned by GET /v0/transactions. |
+| `hash` | `string` | Yes | Transaction hash or signature returned by GET /v0/transactions. URL-encode this path segment. |
+| `include_payloads` | `boolean` | No | Set to true to include available request/response payload strings. Payloads are omitted when this parameter is not supplied. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Response data. Null when the request fails. |
+| `error` | `string \| null \| null` | No | Error message on failure; null on success. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  exists?: boolean | null,
+  data?: {
+    network?: string | null,
+    transaction_hash?: string | null,
+    first_submitted_at?: string | null,
+    last_submitted_at?: string | null,
+    state?: string | null,
+    attempts?: {
+      submitted_at?: string | null,
+      endpoint_id?: string | null,
+      method?: string | null,
+      request_id?: string | null,
+      payloads?: {
+        request?: string | null,
+        response?: string | null
+      } | null
+    }[] | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`transactions.list`
+
+Lists the transactions the account submitted through its endpoints in a time range (network, hash, first and last submission time, state); network narrows it. Give from and to (ISO 8601), or last (such as 1h or 7d) instead. Pages with limit and cursor (next_cursor from the answer, with the same filters).
+
+**Risk:** `read`
+
+```ts
+await corsair.quicknode.api.transactions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | ISO 8601 start time. Required together with to when last is omitted. |
+| `to` | `string` | No | ISO 8601 end time. Required together with from when last is omitted. |
+| `last` | `string` | No | Relative time window instead of from and to; for example, 1h for the last hour. |
+| `limit` | `number` | No | Positive maximum number of results per page; for example, 2. |
+| `cursor` | `string` | No | Opaque next_cursor from the previous response. Keep the same time range, filters, grouping, and limit when requesting subsequent pages. |
+| `network` | `string` | No | Filter submissions by network identifier, such as robinhood-testnet. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Response data. Null when the request fails. |
+| `error` | `string \| null \| null` | No | Error message on failure; null on success. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  transactions?: {
+    network?: string | null,
+    transaction_hash?: string | null,
+    first_submitted_at?: string | null,
+    last_submitted_at?: string | null,
+    attempt_count?: number | null,
+    endpoint_ids?: any[] | null,
+    methods?: any[] | null,
+    archive?: boolean | null,
+    height?: string | null | null,
+    state?: string | null
+  }[] | null,
+  next_cursor?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

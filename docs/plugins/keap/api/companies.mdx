@@ -1,0 +1,1414 @@
+---
+title: "Keap API: Companies"
+sidebarTitle: "Companies"
+description: "Keap API reference for Companies: 22 `keap.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Keap API reference](/plugins/keap/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## applyTag
+
+`companies.applyTag`
+
+Applies a Tag to a Company.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.companies.applyTag({ company_id: '1', tag_id: '91' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | — |
+| `tag_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`companies.create`
+
+Creates a new Company.`country_code` is required if `region` is specified. Can opt an email address in: an `opt_in_reason` marks the address marketable, even one that had opted out, so Keap may send it marketing email. `is_opt_in` and `email_opt_status` set the same.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keap.api.companies.create({
+	company_name: 'Acme, Inc.',
+	website: 'https://acme.example',
+	email_address: { email: 'hello@acme.example', field: 'EMAIL1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `object` | No | — |
+| `notes` | `string` | No | Notes about the company |
+| `website` | `string` | No | The company's website URL |
+| `suffix` | `string` | No | Name suffix |
+| `title` | `string` | No | Name prefix or salutation |
+| `company_name` | `string` | No | The name of the company |
+| `custom_fields` | `object[]` | No | — |
+| `email_address` | `object` | No | — |
+| `fax_number` | `object` | No | — |
+| `phone_number` | `object` | No | — |
+| `anniversary_date` | `string` | No | The anniversary date |
+| `assistant_name` | `string` | No | The name of the company contact's assistant |
+| `assistant_phone` | `string` | No | The phone number of the company contact's assistant |
+| `billing_information` | `string` | No | Billing information for the company |
+| `birth_date` | `string` | No | The birth date |
+| `contact_type` | `string` | No | Type of contact |
+| `first_name` | `string` | No | First name of the company contact |
+| `job_title` | `string` | No | Job title of the company contact |
+| `last_name` | `string` | No | Last name of the company contact |
+| `middle_name` | `string` | No | Middle name of the company contact |
+| `preferred_name` | `string` | No | Preferred name or nickname of the company contact |
+| `owner_id` | `string` | No | ID of the user who owns this company |
+| `referral_code` | `string` | No | Referral code |
+| `spouse_name` | `string` | No | Spouse's name |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  country?: string,
+  line1?: string,
+  line2?: string,
+  locality?: string,
+  region?: string,
+  field?: ADDRESS_FIELD_UNSPECIFIED | BILLING | SHIPPING | OTHER,
+  country_code?: string,
+  postal_code?: string,
+  region_code?: string,
+  zip_code?: string,
+  zip_four?: string
+}
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string,
+  content?: any
+}[]
+```
+</Accordion>
+
+<Accordion title="email_address full type">
+
+```text
+{
+  email?: string,
+  field?: EMAIL_FIELD_UNSPECIFIED | EMAIL1 | EMAIL2 | EMAIL3,
+  opt_in_reason?: string,
+  is_opt_in?: boolean,
+  email_opt_status?: UNENGAGED_MARKETABLE | SINGLE_OPT_IN | DOUBLE_OPT_IN | CONFIRMED | UNENGAGED_NON_MARKETABLE | NON_MARKETABLE | LOCKDOWN | BOUNCE | HARD_BOUNCE | MANUAL | ADMIN | SYSTEM | LIST_UNSUBSCRIBE | FEEDBACK | SPAM | INVALID | DEACTIVATED
+}
+```
+</Accordion>
+
+<Accordion title="fax_number full type">
+
+```text
+{
+  number?: string,
+  type?: string,
+  field?: FAX_NUMBER_FIELD_UNSPECIFIED | FAX1 | FAX2
+}
+```
+</Accordion>
+
+<Accordion title="phone_number full type">
+
+```text
+{
+  extension?: string,
+  number?: string,
+  type?: string,
+  field?: PHONE_NUMBER_FIELD_UNSPECIFIED | PHONE1 | PHONE2 | PHONE3 | PHONE4 | PHONE5,
+  number_e164?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier |
+| `address` | `object \| null` | No | — |
+| `notes` | `string \| null` | No | Notes about the company |
+| `website` | `string \| null` | No | The company's website URL |
+| `suffix` | `string \| null` | No | Name suffix |
+| `title` | `string \| null` | No | Name prefix or salutation |
+| `groups` | `string \| null` | No | Comma-delimited list of tag IDs applied to this company |
+| `company_name` | `string \| null` | No | The name of the company |
+| `custom_fields` | `object[] \| null` | No | — |
+| `email_address` | `object \| null` | No | — |
+| `fax_number` | `object \| null` | No | — |
+| `phone_number` | `object \| null` | No | — |
+| `update_time` | `string \| null` | No | Last update timestamp (ISO-8601) |
+| `create_time` | `string \| null` | No | Creation timestamp (ISO-8601) |
+| `anniversary_date` | `string \| null` | No | The anniversary date |
+| `assistant_name` | `string \| null` | No | The name of the company contact's assistant |
+| `assistant_phone` | `string \| null` | No | The phone number of the company contact's assistant |
+| `billing_information` | `string \| null` | No | Billing information for the company |
+| `birth_date` | `string \| null` | No | The birth date |
+| `contact_type` | `string \| null` | No | Type of contact |
+| `first_name` | `string \| null` | No | First name of the company contact |
+| `job_title` | `string \| null` | No | Job title of the company contact |
+| `last_name` | `string \| null` | No | Last name of the company contact |
+| `middle_name` | `string \| null` | No | Middle name of the company contact |
+| `preferred_name` | `string \| null` | No | Preferred name or nickname of the company contact |
+| `owner_id` | `string \| null` | No | ID of the user who owns this company |
+| `referral_code` | `string \| null` | No | Referral code |
+| `spouse_name` | `string \| null` | No | Spouse's name |
+| `account_id` | `string \| null` | No | The company's account ID |
+| `created_by` | `string \| null` | No | ID of the user who created this company |
+| `last_updated_by` | `string \| null` | No | ID of the user who last updated this company |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  country?: string | null,
+  line1?: string | null,
+  line2?: string | null,
+  locality?: string | null,
+  region?: string | null,
+  field?: string | null,
+  country_code?: string | null,
+  postal_code?: string | null,
+  region_code?: string | null,
+  zip_code?: string | null,
+  zip_four?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string | null,
+  content?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="email_address full type">
+
+```text
+{
+  email?: string | null,
+  field?: string | null,
+  opt_in_reason?: string | null,
+  is_opt_in?: boolean | null,
+  email_opt_status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fax_number full type">
+
+```text
+{
+  number?: string | null,
+  type?: string | null,
+  field?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="phone_number full type">
+
+```text
+{
+  extension?: string | null,
+  number?: string | null,
+  type?: string | null,
+  field?: string | null,
+  number_e164?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCustomField
+
+`companies.createCustomField`
+
+Creates a custom field of the specified type and options to the Company object.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.companies.createCustomField({ field_type: 'CURRENCY', label: 'Contract term' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label` | `string` | Yes | — |
+| `options` | `object[]` | No | — |
+| `field_type` | `CURRENCY \| DATE \| DATE_TIME \| DAY_OF_WEEK \| DECIMAL_NUMBER \| DRILLDOWN \| DROPDOWN \| EMAIL \| LIST_BOX \| MONTH \| NAME \| PERCENT \| PHONE_NUMBER \| RADIO \| SOCIAL_SECURITY_NUMBER \| STATE \| TEXT \| TEXT_AREA \| USER \| USER_LIST_BOX \| WEBSITE \| WHOLE_NUMBER \| YEAR \| YES_NO` | Yes | — |
+| `group_id` | `string` | No | An optional tab group to place the field under in the interface. If not specified, will default to the 'Custom Fields' tab. |
+| `user_group_id` | `string` | No | An optional user group to choose from when selecting values for User or UserListBox fields. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  label?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the custom field |
+| `label` | `string \| null` | No | The display label of the custom field |
+| `options` | `object[] \| null` | No | The list of available options for select/radio/multiselect/drilldown field types |
+| `record_type` | `string \| null` | No | The entity type this custom field belongs to (e.g. CONTACT, COMPANY) |
+| `field_type` | `string \| null` | No | The data type of the custom field (e.g. Text, Number, Date, Select) |
+| `default_value` | `string \| null` | No | The default value for this custom field, if any |
+| `group_id` | `string \| null` | No | The ID of the group this custom field belongs to |
+| `group_name` | `string \| null` | No | The name of the group this custom field belongs to |
+| `field_name` | `string \| null` | No | The database column name for this custom field. Use this value when filtering contacts (e.g. for field_name 'firstName1', filter with 'firstName1==John'). |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  id?: string | null,
+  label?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCustomFieldGroup
+
+`companies.createCustomFieldGroup`
+
+Creates a new custom field group for the Company record type. If `tab_id` is omitted, the group is added to the default 'Custom Fields' tab.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.companies.createCustomFieldGroup({ name: 'Billing details', tab_id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `tab_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `order` | `number \| null` | No | — |
+| `tab_id` | `string \| null` | No | — |
+| `record_type` | `string \| null` | No | — |
+
+
+
+---
+
+## createCustomFieldTab
+
+`companies.createCustomFieldTab`
+
+Creates a new custom field tab for the Company record type.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.companies.createCustomFieldTab({ name: 'Billing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the custom field tab |
+| `name` | `string \| null` | No | The name of the custom field tab |
+| `order` | `number \| null` | No | The display order of the tab |
+| `record_type` | `string \| null` | No | The record type this tab belongs to (e.g., CONTACT, COMPANY, OPPORTUNITY, REFERRAL_PARTNER, ORDER, SUBSCRIPTION, TASK_NOTE_APPOINTMENT) |
+
+
+
+---
+
+## delete
+
+`companies.delete`
+
+Deletes the specified Company.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.companies.delete({ company_id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteCustomField
+
+`companies.deleteCustomField`
+
+Deletes a custom field from the company model.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.companies.deleteCustomField({ custom_field_id: '10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_field_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteCustomFieldGroup
+
+`companies.deleteCustomFieldGroup`
+
+Deletes a custom field group. Returns 409 Conflict if the group still contains custom fields.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.companies.deleteCustomFieldGroup({ group_id: '4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteCustomFieldTab
+
+`companies.deleteCustomFieldTab`
+
+Deletes a custom field tab. Returns 409 Conflict if the tab still contains groups.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.companies.deleteCustomFieldTab({ tab_id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tab_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`companies.get`
+
+Retrieves a single Company.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.companies.get({ company_id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | — |
+| `fields` | `(address \| custom_fields \| email_address \| fax_number \| phone_number \| website \| notes)[]` | No | Comma-delimited list of Company properties to include in the response. (Available fields are: `address`, `custom_fields`, `email_address`, `fax_number`, `phone_number`, `website`, `notes`) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier |
+| `address` | `object \| null` | No | — |
+| `notes` | `string \| null` | No | Notes about the company |
+| `website` | `string \| null` | No | The company's website URL |
+| `suffix` | `string \| null` | No | Name suffix |
+| `title` | `string \| null` | No | Name prefix or salutation |
+| `groups` | `string \| null` | No | Comma-delimited list of tag IDs applied to this company |
+| `company_name` | `string \| null` | No | The name of the company |
+| `custom_fields` | `object[] \| null` | No | — |
+| `email_address` | `object \| null` | No | — |
+| `fax_number` | `object \| null` | No | — |
+| `phone_number` | `object \| null` | No | — |
+| `update_time` | `string \| null` | No | Last update timestamp (ISO-8601) |
+| `create_time` | `string \| null` | No | Creation timestamp (ISO-8601) |
+| `anniversary_date` | `string \| null` | No | The anniversary date |
+| `assistant_name` | `string \| null` | No | The name of the company contact's assistant |
+| `assistant_phone` | `string \| null` | No | The phone number of the company contact's assistant |
+| `billing_information` | `string \| null` | No | Billing information for the company |
+| `birth_date` | `string \| null` | No | The birth date |
+| `contact_type` | `string \| null` | No | Type of contact |
+| `first_name` | `string \| null` | No | First name of the company contact |
+| `job_title` | `string \| null` | No | Job title of the company contact |
+| `last_name` | `string \| null` | No | Last name of the company contact |
+| `middle_name` | `string \| null` | No | Middle name of the company contact |
+| `preferred_name` | `string \| null` | No | Preferred name or nickname of the company contact |
+| `owner_id` | `string \| null` | No | ID of the user who owns this company |
+| `referral_code` | `string \| null` | No | Referral code |
+| `spouse_name` | `string \| null` | No | Spouse's name |
+| `account_id` | `string \| null` | No | The company's account ID |
+| `created_by` | `string \| null` | No | ID of the user who created this company |
+| `last_updated_by` | `string \| null` | No | ID of the user who last updated this company |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  country?: string | null,
+  line1?: string | null,
+  line2?: string | null,
+  locality?: string | null,
+  region?: string | null,
+  field?: string | null,
+  country_code?: string | null,
+  postal_code?: string | null,
+  region_code?: string | null,
+  zip_code?: string | null,
+  zip_four?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string | null,
+  content?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="email_address full type">
+
+```text
+{
+  email?: string | null,
+  field?: string | null,
+  opt_in_reason?: string | null,
+  is_opt_in?: boolean | null,
+  email_opt_status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fax_number full type">
+
+```text
+{
+  number?: string | null,
+  type?: string | null,
+  field?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="phone_number full type">
+
+```text
+{
+  extension?: string | null,
+  number?: string | null,
+  type?: string | null,
+  field?: string | null,
+  number_e164?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCustomFieldGroup
+
+`companies.getCustomFieldGroup`
+
+Retrieves a single custom field group by id for the Company record type.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.companies.getCustomFieldGroup({ group_id: '4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `order` | `number \| null` | No | — |
+| `tab_id` | `string \| null` | No | — |
+| `record_type` | `string \| null` | No | — |
+
+
+
+---
+
+## getCustomFieldTab
+
+`companies.getCustomFieldTab`
+
+Retrieves a single custom field tab by id for the Company record type.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.companies.getCustomFieldTab({ tab_id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tab_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the custom field tab |
+| `name` | `string \| null` | No | The name of the custom field tab |
+| `order` | `number \| null` | No | The display order of the tab |
+| `record_type` | `string \| null` | No | The record type this tab belongs to (e.g., CONTACT, COMPANY, OPPORTUNITY, REFERRAL_PARTNER, ORDER, SUBSCRIPTION, TASK_NOTE_APPOINTMENT) |
+
+
+
+---
+
+## getModel
+
+`companies.getModel`
+
+Get the custom fields for the Company object.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.companies.getModel({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_fields` | `object[] \| null` | No | — |
+| `optional_properties` | `string[] \| null` | No | These fields are not transmitted by default on this model, but can be requested by specifying them in a comma-separated list in the optional_properties query parameter. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string | null,
+  label?: string | null,
+  options?: {
+    id?: string | null,
+    label?: string | null
+  }[] | null,
+  record_type?: string | null,
+  field_type?: string | null,
+  default_value?: string | null,
+  group_id?: string | null,
+  group_name?: string | null,
+  field_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`companies.list`
+
+Retrieves a list of all Companies.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.companies.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string[]` | No | Comma-delimited list of Company properties to include in the response. (Fields such as `notes`, `fax_number`, `address`, `email_address`, `phone_number`, `update_time`, `create_time` and `custom_fields` aren't included, by default.) |
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `company_name` - exact match on company name (equality only) - (String) `name` - company name with support for a wildcard at the end (e.g. `smith*`) - (String) `email` - exact match on email - (String) `city` - company city (Contact.City) with support for a prefix wildcard at the end (e.g. `Chan*`) - (String) `state` - company state/region (Contact.State) with support for a prefix wildcard at the end (e.g. `Ar*`) - (String) `since_time` - companies updated on or after this time - (String) `until_time` - companies updated on or before this time - (Number) `company_id` - supports comparison operators: `==`, `>`, `<`, `>=`, `<=` For equality filters, use the `==` operator in encoded form `%3D%3D`: - `filter=company_name%3D%3DCompany` - `filter=email%3D%3Dtest@gmail.com` - `filter=city%3D%3DChandler` - `filter=since_time%3D%3D2025-04-16T20:33:02.321Z` - `filter=until_time%3D%3D2025-08-16T20:33:02.321Z` For wildcard name/city/state search (prefix only, case-insensitive): - `filter=name%3D%3DAcme%2A` (starts with "Acme") - `filter=city%3D%3DChan%2A` (city starts with "Chan") - `filter=city%3D%3DChandler%3Bstate%3D%3DArizona` (combined city + state filter) For company_id comparison: - `filter=company_id%3E5` (company_id &gt; 5) - `filter=company_id%3E%3D10` (company_id &gt;= 10) Custom fields can be filtered by their field name (case-insensitive). A standard field above takes precedence over a custom field with the same name. The supported operators depend on the custom field's type: - Text-like fields (text, text area, name, email, phone, website, social security number) and single-value choice fields with text options (dropdown, radio, state): `==` only, with optional trailing wildcard (e.g. `Industry%3D%3DTech%2A`) - Yes/No and drilldown fields: `==` only - Numeric fields (whole number, decimal, currency, percent, year, month, day of week, user): `==`, `>`, `<`, `>=`, `<=` - Date fields: `==`, `>`, `<`, `>=`, `<=` using full ISO 8601 (same as `since_time`/`until_time`) - Multi-select fields: `==` matches records that contain the given option Examples (for a custom field named `Height`): - `filter=Height%3D%3DTall` - `filter=Height%3E100` Custom field filtering on non-indexed fields is supported but may be slower. |
+| `order_by` | `id \| id asc \| id desc \| create_time \| create_time asc \| create_time desc \| name \| name asc \| name desc \| email \| email asc \| email desc` | No | Attribute and direction to order items. One of the following fields: - `id` - `create_time` - `name` - `email` One of the following directions: - `asc` - `desc` |
+| `page_size` | `number` | No | Total number of items to return per page |
+| `page_token` | `string` | No | Page token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companies` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="companies full type">
+
+```text
+{
+  id?: string | null,
+  address?: {
+    country?: string | null,
+    line1?: string | null,
+    line2?: string | null,
+    locality?: string | null,
+    region?: string | null,
+    field?: string | null,
+    country_code?: string | null,
+    postal_code?: string | null,
+    region_code?: string | null,
+    zip_code?: string | null,
+    zip_four?: string | null
+  } | null,
+  notes?: string | null,
+  website?: string | null,
+  suffix?: string | null,
+  title?: string | null,
+  groups?: string | null,
+  company_name?: string | null,
+  custom_fields?: {
+    id?: string | null,
+    content?: any | null
+  }[] | null,
+  email_address?: {
+    email?: string | null,
+    field?: string | null,
+    opt_in_reason?: string | null,
+    is_opt_in?: boolean | null,
+    email_opt_status?: string | null
+  } | null,
+  fax_number?: {
+    number?: string | null,
+    type?: string | null,
+    field?: string | null
+  } | null,
+  phone_number?: {
+    extension?: string | null,
+    number?: string | null,
+    type?: string | null,
+    field?: string | null,
+    number_e164?: string | null
+  } | null,
+  update_time?: string | null,
+  create_time?: string | null,
+  anniversary_date?: string | null,
+  assistant_name?: string | null,
+  assistant_phone?: string | null,
+  billing_information?: string | null,
+  birth_date?: string | null,
+  contact_type?: string | null,
+  first_name?: string | null,
+  job_title?: string | null,
+  last_name?: string | null,
+  middle_name?: string | null,
+  preferred_name?: string | null,
+  owner_id?: string | null,
+  referral_code?: string | null,
+  spouse_name?: string | null,
+  account_id?: string | null,
+  created_by?: string | null,
+  last_updated_by?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomFieldGroups
+
+`companies.listCustomFieldGroups`
+
+Retrieves a list of custom field groups for the Company record type. Optionally filter by tab_id to scope to a specific tab.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.companies.listCustomFieldGroups({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tab_id` | `string` | No | Optional tab id to scope groups to a single tab |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  order?: number | null,
+  tab_id?: string | null,
+  record_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomFieldTabs
+
+`companies.listCustomFieldTabs`
+
+Retrieves a list of custom field tabs for the Company record type.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.companies.listCustomFieldTabs({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tabs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tabs full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  order?: number | null,
+  record_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTags
+
+`companies.listTags`
+
+Retrieves a list of tags applied to the specified Company.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.companies.listTags({ company_id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Company identifier |
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `name` - (String) `description` - (String) `category_id` (use `category_id==NONE` to filter tags not assigned to any category) - (String) `since_applied_time` - (String) `until_applied_time` - (String) `since_create_time` - (String) `until_create_time` - (String) `since_update_time` - (String) `until_update_time` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: - `filter=name%3D%3DCustomer` - `filter=category_id%3D%3D123` - `filter=category_id%3D%3DNONE` - `filter=since_applied_time%3D%3D2025-04-16T20:33:02.321Z;until_applied_time%3D%3D2025-08-16T20:33:02.321Z;` The plugin refuses a term on any other field. |
+| `page_token` | `string` | No | Page token |
+| `order_by` | `name \| name asc \| name desc \| create_time \| create_time asc \| create_time desc \| update_time \| update_time asc \| update_time desc \| applied_time \| applied_time asc \| applied_time desc \| category_id \| category_id asc \| category_id desc` | No | Attribute and direction to order items. One of the following fields: - `name` - `create_time` - `update_time` - `applied_time` - `category_id` One of the following directions: - `asc` - `desc` |
+| `page_size` | `number` | No | Total number of items to return per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  tag?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    category?: {
+      id?: string | null
+    } | null,
+    create_time?: string | null,
+    update_time?: string | null
+  } | null,
+  applied_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeTag
+
+`companies.removeTag`
+
+Remove a Tag from a Company.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.companies.removeTag({ company_id: '1', tag_id: '91' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | — |
+| `tag_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`companies.update`
+
+Updates a Company with the values provided in the request. Can opt an email address in: an `opt_in_reason` marks the address marketable, even one that had opted out, so Keap may send it marketing email. `is_opt_in` and `email_opt_status` set the same.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keap.api.companies.update({
+	company_id: '1',
+	update_mask: ['website'],
+	website: 'https://www.acme.example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | — |
+| `update_mask` | `(id \| company_name \| address \| phone_number \| fax_number \| email_address \| notes \| website \| custom_fields \| create_time \| update_time \| anniversary_date \| assistant_name \| assistant_phone \| billing_information \| birth_date \| contact_type \| first_name \| job_title \| last_name \| middle_name \| preferred_name \| owner_id \| referral_code \| spouse_name \| suffix \| title \| account_id \| created_by \| groups \| last_updated_by)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
+| `address` | `object` | No | — |
+| `notes` | `string` | No | Notes about the company |
+| `website` | `string` | No | The company's website URL |
+| `suffix` | `string` | No | Name suffix |
+| `title` | `string` | No | Name prefix or salutation |
+| `company_name` | `string` | No | The name of the company |
+| `custom_fields` | `object[]` | No | — |
+| `email_address` | `object` | No | — |
+| `fax_number` | `object` | No | — |
+| `phone_number` | `object` | No | — |
+| `anniversary_date` | `string` | No | The anniversary date |
+| `assistant_name` | `string` | No | The name of the company contact's assistant |
+| `assistant_phone` | `string` | No | The phone number of the company contact's assistant |
+| `billing_information` | `string` | No | Billing information for the company |
+| `birth_date` | `string` | No | The birth date |
+| `contact_type` | `string` | No | Type of contact |
+| `first_name` | `string` | No | First name of the company contact |
+| `job_title` | `string` | No | Job title of the company contact |
+| `last_name` | `string` | No | Last name of the company contact |
+| `middle_name` | `string` | No | Middle name of the company contact |
+| `preferred_name` | `string` | No | Preferred name or nickname of the company contact |
+| `owner_id` | `string` | No | ID of the user who owns this company |
+| `referral_code` | `string` | No | Referral code |
+| `spouse_name` | `string` | No | Spouse's name |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  country?: string,
+  line1?: string,
+  line2?: string,
+  locality?: string,
+  region?: string,
+  field?: ADDRESS_FIELD_UNSPECIFIED | BILLING | SHIPPING | OTHER,
+  country_code?: string,
+  postal_code?: string,
+  region_code?: string,
+  zip_code?: string,
+  zip_four?: string
+}
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string,
+  content?: any
+}[]
+```
+</Accordion>
+
+<Accordion title="email_address full type">
+
+```text
+{
+  email?: string,
+  field?: EMAIL_FIELD_UNSPECIFIED | EMAIL1 | EMAIL2 | EMAIL3,
+  opt_in_reason?: string,
+  is_opt_in?: boolean,
+  email_opt_status?: UNENGAGED_MARKETABLE | SINGLE_OPT_IN | DOUBLE_OPT_IN | CONFIRMED | UNENGAGED_NON_MARKETABLE | NON_MARKETABLE | LOCKDOWN | BOUNCE | HARD_BOUNCE | MANUAL | ADMIN | SYSTEM | LIST_UNSUBSCRIBE | FEEDBACK | SPAM | INVALID | DEACTIVATED
+}
+```
+</Accordion>
+
+<Accordion title="fax_number full type">
+
+```text
+{
+  number?: string,
+  type?: string,
+  field?: FAX_NUMBER_FIELD_UNSPECIFIED | FAX1 | FAX2
+}
+```
+</Accordion>
+
+<Accordion title="phone_number full type">
+
+```text
+{
+  extension?: string,
+  number?: string,
+  type?: string,
+  field?: PHONE_NUMBER_FIELD_UNSPECIFIED | PHONE1 | PHONE2 | PHONE3 | PHONE4 | PHONE5,
+  number_e164?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier |
+| `address` | `object \| null` | No | — |
+| `notes` | `string \| null` | No | Notes about the company |
+| `website` | `string \| null` | No | The company's website URL |
+| `suffix` | `string \| null` | No | Name suffix |
+| `title` | `string \| null` | No | Name prefix or salutation |
+| `groups` | `string \| null` | No | Comma-delimited list of tag IDs applied to this company |
+| `company_name` | `string \| null` | No | The name of the company |
+| `custom_fields` | `object[] \| null` | No | — |
+| `email_address` | `object \| null` | No | — |
+| `fax_number` | `object \| null` | No | — |
+| `phone_number` | `object \| null` | No | — |
+| `update_time` | `string \| null` | No | Last update timestamp (ISO-8601) |
+| `create_time` | `string \| null` | No | Creation timestamp (ISO-8601) |
+| `anniversary_date` | `string \| null` | No | The anniversary date |
+| `assistant_name` | `string \| null` | No | The name of the company contact's assistant |
+| `assistant_phone` | `string \| null` | No | The phone number of the company contact's assistant |
+| `billing_information` | `string \| null` | No | Billing information for the company |
+| `birth_date` | `string \| null` | No | The birth date |
+| `contact_type` | `string \| null` | No | Type of contact |
+| `first_name` | `string \| null` | No | First name of the company contact |
+| `job_title` | `string \| null` | No | Job title of the company contact |
+| `last_name` | `string \| null` | No | Last name of the company contact |
+| `middle_name` | `string \| null` | No | Middle name of the company contact |
+| `preferred_name` | `string \| null` | No | Preferred name or nickname of the company contact |
+| `owner_id` | `string \| null` | No | ID of the user who owns this company |
+| `referral_code` | `string \| null` | No | Referral code |
+| `spouse_name` | `string \| null` | No | Spouse's name |
+| `account_id` | `string \| null` | No | The company's account ID |
+| `created_by` | `string \| null` | No | ID of the user who created this company |
+| `last_updated_by` | `string \| null` | No | ID of the user who last updated this company |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  country?: string | null,
+  line1?: string | null,
+  line2?: string | null,
+  locality?: string | null,
+  region?: string | null,
+  field?: string | null,
+  country_code?: string | null,
+  postal_code?: string | null,
+  region_code?: string | null,
+  zip_code?: string | null,
+  zip_four?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string | null,
+  content?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="email_address full type">
+
+```text
+{
+  email?: string | null,
+  field?: string | null,
+  opt_in_reason?: string | null,
+  is_opt_in?: boolean | null,
+  email_opt_status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fax_number full type">
+
+```text
+{
+  number?: string | null,
+  type?: string | null,
+  field?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="phone_number full type">
+
+```text
+{
+  extension?: string | null,
+  number?: string | null,
+  type?: string | null,
+  field?: string | null,
+  number_e164?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCustomField
+
+`companies.updateCustomField`
+
+Updates a custom field of the specified type and options to the Company object.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.companies.updateCustomField({
+	custom_field_id: '10',
+	group_id: '4',
+	update_mask: ['group_id'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_field_id` | `string` | Yes | — |
+| `update_mask` | `(group_id \| label \| options)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
+| `label` | `string` | No | — |
+| `options` | `object[]` | No | — |
+| `group_id` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  id?: string,
+  label?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the custom field |
+| `label` | `string \| null` | No | The display label of the custom field |
+| `options` | `object[] \| null` | No | The list of available options for select/radio/multiselect/drilldown field types |
+| `record_type` | `string \| null` | No | The entity type this custom field belongs to (e.g. CONTACT, COMPANY) |
+| `field_type` | `string \| null` | No | The data type of the custom field (e.g. Text, Number, Date, Select) |
+| `default_value` | `string \| null` | No | The default value for this custom field, if any |
+| `group_id` | `string \| null` | No | The ID of the group this custom field belongs to |
+| `group_name` | `string \| null` | No | The name of the group this custom field belongs to |
+| `field_name` | `string \| null` | No | The database column name for this custom field. Use this value when filtering contacts (e.g. for field_name 'firstName1', filter with 'firstName1==John'). |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  id?: string | null,
+  label?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCustomFieldGroup
+
+`companies.updateCustomFieldGroup`
+
+Updates an existing custom field group. Only fields listed in `update_mask` are applied.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.companies.updateCustomFieldGroup({
+	group_id: '4',
+	update_mask: ['name'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+| `update_mask` | `(name \| tab_id \| order)[]` | Yes | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
+| `name` | `string` | No | — |
+| `order` | `number` | No | — |
+| `tab_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `order` | `number \| null` | No | — |
+| `tab_id` | `string \| null` | No | — |
+| `record_type` | `string \| null` | No | — |
+
+
+
+---
+
+## updateCustomFieldTab
+
+`companies.updateCustomFieldTab`
+
+Updates an existing custom field tab. Only fields listed in `update_mask` are applied.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.companies.updateCustomFieldTab({
+	tab_id: '1',
+	update_mask: ['name'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tab_id` | `string` | Yes | — |
+| `update_mask` | `(name \| order)[]` | Yes | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
+| `name` | `string` | No | — |
+| `order` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the custom field tab |
+| `name` | `string \| null` | No | The name of the custom field tab |
+| `order` | `number \| null` | No | The display order of the tab |
+| `record_type` | `string \| null` | No | The record type this tab belongs to (e.g., CONTACT, COMPANY, OPPORTUNITY, REFERRAL_PARTNER, ORDER, SUBSCRIPTION, TASK_NOTE_APPOINTMENT) |
+
+
+
+---
+

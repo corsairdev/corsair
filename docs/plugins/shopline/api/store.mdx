@@ -1,0 +1,440 @@
+---
+title: "SHOPLINE API: Store"
+sidebarTitle: "Store"
+description: "SHOPLINE API reference for Store: 8 `shopline.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SHOPLINE API reference](/plugins/shopline/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`store.get`
+
+Query a store's information, including the store ID, store name, primary domain, currency, and other details. Required access scope * `read_store_information`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.store.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    domain?: string | null,
+    iana_timezone?: string | null,
+    location_country_code?: string | null,
+    updated_at?: string | null,
+    created_at?: string | null,
+    email?: string | null,
+    language?: string | null,
+    merchant_id?: string | null,
+    standard_logo?: string | null,
+    biz_store_status?: number | null,
+    currency?: string | null,
+    customer_email?: string | null,
+    id?: number | null,
+    sales_channels?: {
+      channel_handle?: string | null
+    }[] | null,
+    name?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getActiveStorePlans
+
+`store.getActiveStorePlans`
+
+Get active store plans (https://www.shopline.com/pricing), including the current plan and the next period plan (if any). - Current plan: A store plan that is successfully activated and currently within its billing cycle. - Next plan: A store plan that has been successfully activated and is pending the start of its billing cycle. Required access scope * `read_store_metrics`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.store.getActiveStorePlans({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_trial` | `boolean` | No | Whether the returned results should include trial-type plans. Plans have two types: trial plans and paid plans. - `true`: Returns both trial and paid plans. - `false`: Returns only paid plans, excluding trial plans. Default value: `false` |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    product_name?: {
+    } | null,
+    sub_id?: string | null,
+    billing_cycle?: string | null,
+    business_parameters?: {
+    } | null,
+    cancelled_at?: number | null,
+    created_at?: number | null,
+    enable?: boolean | null,
+    grace_period?: number | null,
+    grace_period_end_at?: number | null,
+    payment_method?: string | null,
+    end_at?: number | null,
+    merchant_id?: number | null,
+    product_line?: string | null,
+    start_at?: number | null,
+    store_handle?: string | null,
+    extend_peroid?: number | null,
+    merchant_email?: string | null,
+    next_recurring_at?: number | null,
+    remarks?: string | null,
+    status?: string | null,
+    store_id?: number | null,
+    type?: string | null,
+    auto_recurring?: boolean | null
+  }[] | null,
+  message?: string | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getAllStoreStaffMembers
+
+`store.getAllStoreStaffMembers`
+
+Query the information of all store members. Required access scope * `read_store_staff`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.store.getAllStoreStaffMembers({ limit: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `string` | Yes | The maximum number of staff members to query. Values range: 1-500 |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    account_owner?: boolean | null,
+    email?: string | null,
+    name?: string | null,
+    phone?: string | null,
+    uid?: string | null,
+    user_type?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getAStaffMember
+
+`store.getAStaffMember`
+
+Get the information of a specific staff member in the store. Required access scope * `read_store_staff`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.store.getAStaffMember({ uid: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | Staff member UID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    account_owner?: boolean | null,
+    email?: string | null,
+    name?: string | null,
+    phone?: string | null,
+    uid?: string | null,
+    user_type?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getAStoreOperationLog
+
+`store.getAStoreOperationLog`
+
+Get information of a specific store operation log. Required access scope * `read_store_log`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.store.getAStoreOperationLog({ id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Operation log ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    detail?: string | null,
+    id?: string | null,
+    subject_id?: string | null,
+    subject_type?: string | null,
+    verb?: string | null,
+    author?: string | null,
+    created_at?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getStoreOperationLogCount
+
+`store.getStoreOperationLogCount`
+
+Get the store operation log count within a specific time range. You can filter by timestamp, resource type, and event type. Required access scope * `read_store_log`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.store.getStoreOperationLogCount({ created_at_max: 'example', created_at_min: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at_max` | `string` | Yes | Specify the cutoff creation date and time for operation logs to query. Operation logs created on or before this date are returned. Format: [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601). Example: `2023-04-12T22:59:52+08:00`. |
+| `created_at_min` | `string` | Yes | Specify the initial creation date and time for operation logs to query. Operation logs created on or after this date are returned. Format: [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601). Example: `2023-04-12T22:59:52+08:00`. |
+| `subject_type` | `string` | No | Resource type. Valid values are: - `inventory`: Inventory - `collections`: Collections - `products`: Products - `domain_management`: Domain management - `checkout_settings`: Checkout - `payment_settings`: Payment - `basic_settings`: Basic information - `administrator_roles_and_permissions`: Administrators and permissions - `plan`: Plans - `customer_account_settings`: Customer settings - `notification_settings`: Notification settings - `store_design`: Store design - `pages`: Pages - `navigation`: Navigation - `blog`: Blog - `orders`: Orders - `draft_order`: Draft order - `abandoned_checkouts`: Abandoned checkouts - `automatic_discounts`: Automatic discounts - `discount_codes`: Discount codes - `customers`: Customers - `home`: Home - `one_page_store`: One page store - `store_management_list`: Store management list - `language`: Edit default language |
+| `verb` | `string` | No | Event type. The range of valid values depends on `subject_type`. For example, if the operation is creating a new product, `subject_type` will be `products` and `verb` will be `add_new_product`. Refer to [verb](https://developer.shopline.com/docs/apps/api-instructions-for-use/references/verb.md) for the valid values and mapping between `verb` and `subject_type`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    count?: number | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getStoreOperationLogs
+
+`store.getStoreOperationLogs`
+
+Get a list of store operation logs based on specific conditions. You can filter by timestamp, resource type, event type, and more. Required access scope * `read_store_log`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.store.getStoreOperationLogs({ created_at_max: 'example', created_at_min: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at_max` | `string` | Yes | Specify the cutoff creation date and time for operation logs to query. Operation logs created on or before this date are returned. Format: [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601). Example: `2023-04-12T22:59:52+08:00`. |
+| `created_at_min` | `string` | Yes | Specify the initial creation date and time for operation logs to query. Operation logs created on or after this date are returned. Format: [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601). Example: `2023-04-12T22:59:52+08:00`. |
+| `limit` | `string` | No | Maximum number of operation logs to be returned in the query. Value range: 1-200 Default value：`50` |
+| `since_id` | `string` | No | The ID of a specific operation log. Start querying operation logs from this specified ID. |
+| `subject_type` | `string` | No | Resource type. Valid values are: - `inventory`: Inventory - `collections`: Collections - `products`: Products - `domain_management`: Domain management - `checkout_settings`: Checkout - `payment_settings`: Payment - `basic_settings`: Basic information - `administrator_roles_and_permissions`: Administrators and permissions - `plan`: Plans - `customer_account_settings`: Customer settings - `notification_settings`: Notification settings - `store_design`: Store design - `pages`: Pages - `navigation`: Navigation - `blog`: Blog - `orders`: Orders - `draft_order`: Draft order - `abandoned_checkouts`: Abandoned checkouts - `automatic_discounts`: Automatic discounts - `discount_codes`: Discount codes - `customers`: Customers - `home`: Home - `one_page_store`: One page store - `store_management_list`: Store management list - `language`: Edit default language |
+| `verb` | `string` | No | Event type. The range of valid values depends on `subject_type`. For example, if the operation is creating a new product, `subject_type` will be `products` and `verb` will be `add_new_product`. Refer to [verb](https://developer.shopline.com/docs/apps/api-instructions-for-use/references/verb.md) for the valid values and mapping between `verb` and `subject_type`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    subject_id?: string | null,
+    subject_type?: string | null,
+    verb?: string | null,
+    author?: string | null,
+    created_at?: string | null,
+    detail?: string | null,
+    id?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## queryStoreSettlementCurrency
+
+`store.queryStoreSettlementCurrency`
+
+Get a list of currencies enabled on a shop Required access scope * `read_orders`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.store.queryStoreSettlementCurrency({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  currencies?: {
+    enabled?: boolean | null,
+    rate_update_at?: string | null,
+    currency?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

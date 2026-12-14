@@ -1,0 +1,987 @@
+---
+title: "HighLevel API: Opportunities"
+sidebarTitle: "Opportunities"
+description: "HighLevel API reference for Opportunities: 12 `highlevel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HighLevel API reference](/plugins/highlevel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`opportunities.create`
+
+Create Opportunity (POST /opportunities/).
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.opportunities.create({
+	pipelineId: 'VDm7RPYC2GLUvdpKmBfC',
+	locationId: '5DP41231LkQsiKESj6rh',
+	name: 'Quarterly planning',
+	status: 'open',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipelineId` | `string` | Yes | pipeline Id |
+| `locationId` | `string` | Yes | Identifier of the location (sub-account) |
+| `name` | `string` | Yes | Name of the opportunity, up to 255 characters. A longer name returns 422, unless it is the name already stored. |
+| `pipelineStageId` | `string` | No | Identifier of the pipeline stage |
+| `status` | `open \| won \| lost \| abandoned` | Yes | Current status of the opportunity |
+| `contactId` | `string` | No | Identifier of the contact linked to the opportunity. Optional: an opportunity can be created without a contact. Unless the location allows duplicate opportunities (`allowDuplicateOpportunity`), a contact can have only one opportunity per pipeline. Opportunities without a contact are never treated as duplicates. |
+| `monetaryValue` | `number` | No | Monetary value of the opportunity |
+| `forecastExpectedCloseDate` | `string` | No | Expected close date. Supported formats: YYYY/MM/DD, MM/DD/YYYY, YYYY-MM-DD, MM-DD-YYYY, YYYY.MM.DD, MM.DD.YYYY, or ISO 8601 |
+| `forecastProbability` | `number` | No | Forecast probability |
+| `assignedTo` | `string` | No | Identifier of the user the opportunity is assigned to |
+| `customFields` | `object[]` | No | Custom field values to set, each with `field_value`. Identify each field by `id` or by `key` (without the `opportunity.` prefix). Entries that match no opportunity custom field in the location are ignored, not rejected. |
+| `lostReasonId` | `string` | No | Lost reason id (24-character hex) from `GET /opportunities/lost-reason`. Used only when `status` is `lost`, and ignored otherwise. A malformed id returns 400 `LOST_REASON_NOT_FOUND`; an id that is unknown, deleted or from another location is saved as `null`. |
+
+<AccordionGroup>
+<Accordion title="customFields full type">
+
+```text
+(
+  {
+    id?: string,
+    key?: string,
+    field_value?: string
+  } | {
+    id?: string,
+    key?: string,
+    field_value?: string[]
+  } | {
+    id?: string,
+    key?: string,
+    field_value?: {
+    }
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `opportunity` | `object \| null` | No | The created or retrieved opportunity object |
+
+<AccordionGroup>
+<Accordion title="opportunity full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  monetaryValue?: number | null,
+  pipelineId?: string | null,
+  pipelineStageId?: string | null,
+  assignedTo?: string | null,
+  status?: string | null,
+  source?: string | null,
+  lastStatusChangeAt?: string | null,
+  lastStageChangeAt?: string | null,
+  lastActionDate?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  forecastExpectedCloseDate?: string | null,
+  forecastOriginalCloseDate?: string | null,
+  forecastSlippageCount?: number | null,
+  forecastDaysSlipped?: number | null,
+  forecastLastSlippedAt?: string | null,
+  forecastProbability?: number | null,
+  effectiveProbability?: number | null,
+  contactId?: string | null | null,
+  locationId?: string | null,
+  contact?: {
+    id?: string | null,
+    name?: string | null,
+    companyName?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    tags?: string[] | null
+  } | null,
+  notes?: any[][] | null,
+  tasks?: any[][] | null,
+  calendarEvents?: any[][] | null,
+  lostReasonId?: string | null,
+  customFields?: {
+    id?: string | null,
+    fieldValue?: string | {
+    } | string[] | {
+    }[] | null
+  }[] | null,
+  followers?: any[][] | null,
+  externalObjectId?: string | null,
+  pipelineStageUId?: string | null,
+  relations?: {
+  }[] | null,
+  attributions?: {
+  }[] | null,
+  sort?: (number | string)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`opportunities.delete`
+
+Delete Opportunity (DELETE /opportunities/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.highlevel.api.opportunities.delete({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Opportunity Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `succeded` | `boolean \| null` | No | Indicates whether the operation was successful. Deprecated — use `success` instead. |
+| `success` | `boolean \| null` | No | Indicates whether the operation was successful |
+
+
+
+---
+
+## followers.create
+
+`opportunities.followers.create`
+
+Add Followers (POST /opportunities/&#123;id&#125;/followers).
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.opportunities.followers.create({
+	id: 'doc_8f2k1x9q',
+	followers: ['Quarterly planning'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Opportunity Id |
+| `followers` | `string[]` | Yes | Array of user IDs to add or remove as followers (max 10) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `followers` | `string[] \| null` | No | Current list of all follower user IDs after the operation |
+| `followersAdded` | `string[] \| null` | No | User IDs that were successfully added as followers |
+
+
+
+---
+
+## followers.deleteMany
+
+`opportunities.followers.deleteMany`
+
+Remove Followers (DELETE /opportunities/&#123;id&#125;/followers).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.highlevel.api.opportunities.followers.deleteMany({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Opportunity Id |
+| `isRemoveAllFollowers` | `boolean` | No | Set to true to remove all followers from the opportunity |
+| `followers` | `string[]` | No | User ids to remove as followers (max 10). Ids that are not followers are ignored. Not needed when `isRemoveAllFollowers` is `true`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `followers` | `string[] \| null` | No | Current list of all follower user IDs after the operation |
+| `followersRemoved` | `string[] \| null` | No | User IDs that were successfully removed as followers |
+
+
+
+---
+
+## get
+
+`opportunities.get`
+
+Get Opportunity (GET /opportunities/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.opportunities.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Opportunity Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `opportunity` | `object \| null` | No | The retrieved opportunity object |
+
+<AccordionGroup>
+<Accordion title="opportunity full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  monetaryValue?: number | null,
+  pipelineId?: string | null,
+  pipelineStageId?: string | null,
+  assignedTo?: string | null,
+  status?: string | null,
+  source?: string | null,
+  lastStatusChangeAt?: string | null,
+  lastStageChangeAt?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  contactId?: string | null | null,
+  isAttribute?: boolean | null,
+  internalSource?: {
+  } | null,
+  locationId?: string | null,
+  lastActionDate?: string | null,
+  indexVersion?: number | null,
+  lostReasonId?: string | null,
+  customFields?: {
+    id?: string | null,
+    fieldValue?: string | {
+    } | string[] | {
+    }[] | null
+  }[] | null,
+  followers?: string[] | null,
+  forecastExpectedCloseDate?: string | null,
+  forecastOriginalCloseDate?: string | null,
+  forecastSlippageCount?: number | null,
+  forecastDaysSlipped?: number | null,
+  forecastLastSlippedAt?: string | null,
+  forecastProbability?: number | null,
+  externalObjectId?: string | null,
+  externalImportMetaData?: {
+  } | null,
+  contact?: {
+    id?: string | null,
+    name?: string | null,
+    companyName?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    tags?: string[] | null,
+    assignedTo?: string | null,
+    followers?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`opportunities.list`
+
+Search Opportunity (GET /opportunities/search).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.opportunities.list({ location_id: 'i2SpAtBVHSVea1sL6oah' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | Search query (max 75 characters) |
+| `location_id` | `string` | Yes | Location Id |
+| `pipeline_id` | `string` | No | Pipeline Id |
+| `pipeline_stage_id` | `string` | No | stage Id |
+| `contact_id` | `string` | No | Contact Id |
+| `status` | `open \| won \| lost \| abandoned \| all` | No | Filter by opportunity status. `all` means no status filter, the same as leaving `status` out. (On POST `/opportunities/search`, `all` is not special: a `status` filter with `all` matches only opportunities stored with that value, so leave the status filter out to get every status.) |
+| `assigned_to` | `string` | No | Filter by assigned user identifier |
+| `campaignId` | `string` | No | Campaign Id |
+| `id` | `string` | No | Opportunity Id |
+| `order` | `added_asc \| added_desc \| asc \| desc` | No | Sort order by date added: `added_desc` (default) or `added_asc`. `desc` and `asc` are accepted as aliases. |
+| `endDate` | `string` | No | End date: MM-DD-YYYY (optionally followed by HH:mm:ss) or epoch milliseconds. A date without a time covers the whole day. |
+| `startAfter` | `string` | No | Cursor timestamp (epoch ms) for pagination. |
+| `startAfterId` | `string` | No | Start After Id |
+| `date` | `string` | No | Start date: MM-DD-YYYY (optionally followed by HH:mm:ss) or epoch milliseconds |
+| `country` | `string` | No | Country code (ISO 3166-1 alpha-2) used to read a phone number in `q`. Not a filter. Defaults to US. |
+| `page` | `number` | No | Page number, starting at 1. Cannot be combined with `startAfter`. `page * limit` cannot exceed 10,000; use `startAfter` and `startAfterId` to read further. |
+| `limit` | `number` | No | Results per page, up to 100. 0 or absent means 20. |
+| `getTasks` | `boolean` | No | get Tasks in contact |
+| `getNotes` | `boolean` | No | get Notes in contact |
+| `getCalendarEvents` | `boolean` | No | get Calender event in contact |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `opportunities` | `object[] \| null` | No | List of opportunities matching the search criteria |
+| `meta` | `object \| null` | No | Pagination metadata for the result set |
+| `aggregations` | `object \| null` | No | Aggregation results keyed by aggregation name |
+
+<AccordionGroup>
+<Accordion title="opportunities full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  monetaryValue?: number | null,
+  pipelineId?: string | null,
+  pipelineStageId?: string | null,
+  assignedTo?: string | null,
+  status?: string | null,
+  source?: string | null,
+  lastStatusChangeAt?: string | null,
+  lastStageChangeAt?: string | null,
+  lastActionDate?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  forecastExpectedCloseDate?: string | null,
+  forecastOriginalCloseDate?: string | null,
+  forecastSlippageCount?: number | null,
+  forecastDaysSlipped?: number | null,
+  forecastLastSlippedAt?: string | null,
+  forecastProbability?: number | null,
+  effectiveProbability?: number | null,
+  contactId?: string | null | null,
+  locationId?: string | null,
+  contact?: {
+    id?: string | null,
+    name?: string | null,
+    companyName?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    tags?: string[] | null
+  } | null,
+  notes?: any[][] | null,
+  tasks?: any[][] | null,
+  calendarEvents?: any[][] | null,
+  lostReasonId?: string | null,
+  customFields?: {
+    id?: string | null,
+    fieldValue?: string | {
+    } | string[] | {
+    }[] | null
+  }[] | null,
+  followers?: any[][] | null,
+  externalObjectId?: string | null,
+  pipelineStageUId?: string | null,
+  relations?: {
+  }[] | null,
+  attributions?: {
+  }[] | null,
+  sort?: (number | string)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | null,
+  nextPageUrl?: string | null,
+  startAfterId?: string | null,
+  startAfter?: number | null,
+  currentPage?: number | null,
+  nextPage?: number | null,
+  prevPage?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="aggregations full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lostReason.get
+
+`opportunities.lostReason.get`
+
+Get lost reason (GET /opportunities/lost-reason).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.opportunities.lostReason.get({ locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | Identifier of the location (sub-account) |
+| `name` | `string` | No | lost reason name |
+| `deleted` | `boolean` | No | deleted |
+| `query` | `string` | No | search query |
+| `skip` | `number` | No | skip |
+| `limit` | `number` | No | limit |
+| `getCount` | `boolean` | No | get count |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lostReasons` | `object[] \| null` | No | List of lost reasons for the location |
+| `total` | `number \| null` | No | Total number of lost reasons matching the query |
+
+<AccordionGroup>
+<Accordion title="lostReasons full type">
+
+```text
+{
+  id?: string | null,
+  _id?: string | null,
+  name?: string | null,
+  locationId?: string | null,
+  deleted?: boolean | null,
+  updatedAt?: string | null,
+  createdAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pipelines.list
+
+`opportunities.pipelines.list`
+
+Get Pipelines (GET /opportunities/pipelines).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.opportunities.pipelines.list({ locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | Identifier of the location (sub-account) to retrieve pipelines for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipelines` | `object[] \| null` | No | List of pipelines for the location |
+
+<AccordionGroup>
+<Accordion title="pipelines full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  stages?: {
+    id?: string | null,
+    name?: string | null,
+    showInFunnel?: boolean | null,
+    showInPieChart?: boolean | null,
+    position?: number | null,
+    stageWinProbability?: number | null,
+    originId?: string | null,
+    color?: string | null
+  }[] | null,
+  showInFunnel?: boolean | null,
+  showInPieChart?: boolean | null,
+  locationId?: string | null,
+  useOpportunityProbability?: boolean | null,
+  colorRenderMode?: string | null,
+  position?: string | null,
+  dateAdded?: string | null,
+  dateUpdated?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`opportunities.search`
+
+Search Opportunities.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.opportunities.search({ locationId: '5DP41231LkQsiKESj6rh', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | Location ID in which the search needs to be performed |
+| `query` | `string` | No | Text to search for within your opportunities. It is matched against the opportunity fields marked searchable in the location's settings. Maximum 75 characters. |
+| `limit` | `number` | Yes | Number of opportunities per page. Minimum 1, maximum 500. |
+| `page` | `number` | No | Page number for standard pagination, starting at 1 (0 is treated as 1). - Standard pagination returns up to **10,000** records in total: `page × limit` must not exceed 10,000. For example, `page: 20` with `limit: 500` returns the last set. - To go past 10,000 records, use `searchAfter`. - ⚠️ When you use `searchAfter`, do not send `page`: it is ignored for the results but still counts toward the 10,000 limit. |
+| `searchAfter` | `(string \| number)[]` | No | Use this to get the next page of results (cursor-based pagination). • Copy the `sort` value from the last opportunity in the previous response and send it here unchanged. Its values can be numbers or strings. • You need it to go past the first **10,000** opportunities. • Do not send `page` with it. • To start from the first page, leave it out or send an empty list (`[]`). • If the response has no opportunities, you have reached the end. |
+| `filters` | `object[]` | No | Filters, or groups of filters, to narrow the results. Each filter has three parts: 1. **Field**: the opportunity attribute the filter applies to, e.g. `status`. 2. **Operator**: the comparison to run on the field, e.g. `eq` or `range`. 3. **Value**: the value the field is compared with; a string, number or other type that fits the field. - Each item is either a **filter** (`field`, `operator`, `value`) or a **group** (`group`: `AND` / `OR`, with nested `filters`). Groups can be nested. - ⚠️ By default every filter in the `filters` array is combined with **AND**. - Results can take a few seconds to reflect recent changes. Example: open opportunities worth 1,000 to 5,000, assigned to a user or with a source set ```json [ { "group": "AND", "filters": [ { "field": "status", "operator": "eq", "value": "open" }, { "field": "monetary_value", "operator": "range", "value": { "gte": 1000, "lte": 5000 } } ] }, { "group": "OR", "filters": [ { "field": "assigned_to", "operator": "eq", "value": "082goXVW3lIExEQPOnd3" }, { "field": "source", "operator": "exists" } ] } ] ``` **Opportunities changed since a time** (incremental sync): filter `date_updated` with `range` and `gte` set to your last sync time. Sort by `date_updated` ascending and paginate with `searchAfter`. - **Time range:** `gte` and `lte` include the boundary; `gt` and `lt` exclude it. If you send both `gte` and `gt`, only `gte` is used (likewise `lte` over `lt`). Use ISO 8601 timestamps with a time zone (e.g. `2026-11-05T20:21:00.000Z`) or epoch milliseconds. `date_updated` has millisecond precision. - **Indexing delay:** changes usually appear in search within 10 seconds. Start each sync at least 10 seconds before your previous sync time so the windows overlap, and de-duplicate by opportunity `id`. For changes as they happen, use the [OpportunityCreate](/docs/webhook/OpportunityCreate), [OpportunityUpdate](/docs/webhook/OpportunityUpdate) and [OpportunityStatusUpdate](/docs/webhook/OpportunityStatusUpdate) webhooks alongside search. - **Pagination:** pass the `sort` values of the last returned opportunity as `searchAfter`, unchanged. The cursor is only those values; nothing is kept on the server, so it does not expire. Results are not a snapshot: an opportunity updated while you page moves later in `date_updated` order and can appear again. To resume a later sync, filter by `date_updated` again rather than reusing an old `searchAfter`. - **Deletions:** deleted opportunities are not returned. Use the [OpportunityDelete](/docs/webhook/OpportunityDelete) webhook to track deletions. - **Contacts:** creating or updating an opportunity, or changing its contact, does not change the contact's `dateUpdated`. Sync contacts and opportunities separately. |
+| `sort` | `object[]` | No | Sort order, applied in the order given. Without `sort`, the newest opportunities come first (`date_added` `desc`). Opportunities that tie are ordered by id, so `searchAfter` paging is stable. |
+| `additionalDetails` | `object` | No | Related data to include with each opportunity: notes, tasks and calendar events |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  field?: string,
+  operator?: string,
+  value?: string | number | boolean | string[] | {
+  },
+  group?: AND | OR,
+  filters?: {
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  field?: string,
+  direction?: asc | desc
+}[]
+```
+</Accordion>
+
+<Accordion title="additionalDetails full type">
+
+```text
+{
+  notes?: boolean,
+  tasks?: boolean,
+  calendarEvents?: boolean,
+  unReadConversations?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `opportunities` | `object[] \| null` | No | List of opportunities matching the search criteria |
+| `total` | `number \| null` | No | Total number of opportunities matching the query |
+| `stageAggregations` | `object[] \| null` | No | Per-stage totals when pipeline filter is present |
+| `aggregations` | `object \| null` | No | Aggregation results keyed by aggregation name |
+
+<AccordionGroup>
+<Accordion title="opportunities full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  monetaryValue?: number | null,
+  pipelineId?: string | null,
+  pipelineStageId?: string | null,
+  assignedTo?: string | null,
+  status?: string | null,
+  source?: string | null,
+  lastStatusChangeAt?: string | null,
+  lastStageChangeAt?: string | null,
+  lastActionDate?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  forecastExpectedCloseDate?: string | null,
+  forecastOriginalCloseDate?: string | null,
+  forecastSlippageCount?: number | null,
+  forecastDaysSlipped?: number | null,
+  forecastLastSlippedAt?: string | null,
+  forecastProbability?: number | null,
+  effectiveProbability?: number | null,
+  contactId?: string | null | null,
+  locationId?: string | null,
+  contact?: {
+    id?: string | null,
+    name?: string | null,
+    companyName?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    tags?: string[] | null
+  } | null,
+  notes?: any[][] | null,
+  tasks?: any[][] | null,
+  calendarEvents?: any[][] | null,
+  lostReasonId?: string | null,
+  customFields?: {
+    id?: string | null,
+    fieldValue?: string | {
+    } | string[] | {
+    }[] | null
+  }[] | null,
+  followers?: any[][] | null,
+  externalObjectId?: string | null,
+  pipelineStageUId?: string | null,
+  relations?: {
+  }[] | null,
+  attributions?: {
+  }[] | null,
+  sort?: (number | string)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="stageAggregations full type">
+
+```text
+{
+  pipelineStageId?: string | null,
+  totalCount?: number | null,
+  totalValue?: number | null,
+  weightedValue?: number | null,
+  openValue?: number | null,
+  openWeightedValue?: number | null,
+  wonValue?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="aggregations full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## status.update
+
+`opportunities.status.update`
+
+Update Opportunity Status.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.opportunities.status.update({ id: 'doc_8f2k1x9q', status: 'open' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Opportunity Id |
+| `status` | `open \| won \| lost \| abandoned` | Yes | New status for the opportunity |
+| `lostReasonId` | `string` | No | Lost reason id (24-character hex) from `GET /opportunities/lost-reason`. Used only when the opportunity's status is, or is set to, `lost`; any other status clears the stored lost reason, and `null` clears it too. A malformed id returns 400 `LOST_REASON_NOT_FOUND`; an id that is unknown, deleted or from another location is saved as `null`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `succeded` | `boolean \| null` | No | Indicates whether the operation was successful. Deprecated — use `success` instead. |
+| `success` | `boolean \| null` | No | Indicates whether the operation was successful |
+
+
+
+---
+
+## update
+
+`opportunities.update`
+
+Update Opportunity (PUT /opportunities/&#123;id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.opportunities.update({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Opportunity Id |
+| `pipelineId` | `string` | No | pipeline Id |
+| `name` | `string` | No | Name of the opportunity, up to 255 characters. A longer name returns 422, unless it is the name already stored. |
+| `pipelineStageId` | `string` | No | Identifier of the pipeline stage |
+| `status` | `open \| won \| lost \| abandoned` | No | Current status of the opportunity |
+| `monetaryValue` | `number` | No | Monetary value of the opportunity. `null` leaves the stored value unchanged, and the response shows the stored value. An empty string is ignored the same way. Send `0` to clear the value. |
+| `forecastExpectedCloseDate` | `string` | No | Expected close date. Supported formats: YYYY/MM/DD, MM/DD/YYYY, YYYY-MM-DD, MM-DD-YYYY, YYYY.MM.DD, MM.DD.YYYY, or ISO 8601 |
+| `forecastProbability` | `number` | No | Forecast probability |
+| `assignedTo` | `string` | No | Identifier of the user the opportunity is assigned to |
+| `lostReasonId` | `string` | No | Lost reason id (24-character hex) from `GET /opportunities/lost-reason`. Used only when the opportunity's status is, or is set to, `lost`; any other status clears the stored lost reason, and `null` clears it too. A malformed id returns 400 `LOST_REASON_NOT_FOUND`; an id that is unknown, deleted or from another location is saved as `null`. |
+| `customFields` | `object[]` | No | Custom field values to update, each with `field_value`. Identify each field by `id` or by `key` (without the `opportunity.` prefix). Entries that match no opportunity custom field in the location are ignored, not rejected. |
+
+<AccordionGroup>
+<Accordion title="customFields full type">
+
+```text
+(
+  {
+    id?: string,
+    key?: string,
+    field_value?: string
+  } | {
+    id?: string,
+    key?: string,
+    field_value?: string[]
+  } | {
+    id?: string,
+    key?: string,
+    field_value?: {
+    }
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `opportunity` | `object \| null` | No | The created or retrieved opportunity object |
+
+<AccordionGroup>
+<Accordion title="opportunity full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  monetaryValue?: number | null,
+  pipelineId?: string | null,
+  pipelineStageId?: string | null,
+  assignedTo?: string | null,
+  status?: string | null,
+  source?: string | null,
+  lastStatusChangeAt?: string | null,
+  lastStageChangeAt?: string | null,
+  lastActionDate?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  forecastExpectedCloseDate?: string | null,
+  forecastOriginalCloseDate?: string | null,
+  forecastSlippageCount?: number | null,
+  forecastDaysSlipped?: number | null,
+  forecastLastSlippedAt?: string | null,
+  forecastProbability?: number | null,
+  effectiveProbability?: number | null,
+  contactId?: string | null | null,
+  locationId?: string | null,
+  contact?: {
+    id?: string | null,
+    name?: string | null,
+    companyName?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    tags?: string[] | null
+  } | null,
+  notes?: any[][] | null,
+  tasks?: any[][] | null,
+  calendarEvents?: any[][] | null,
+  lostReasonId?: string | null,
+  customFields?: {
+    id?: string | null,
+    fieldValue?: string | {
+    } | string[] | {
+    }[] | null
+  }[] | null,
+  followers?: any[][] | null,
+  externalObjectId?: string | null,
+  pipelineStageUId?: string | null,
+  relations?: {
+  }[] | null,
+  attributions?: {
+  }[] | null,
+  sort?: (number | string)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsert
+
+`opportunities.upsert`
+
+Upsert Opportunity (POST /opportunities/upsert).
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.opportunities.upsert({ locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | Opportunity id. When sent, that opportunity is updated. An id that does not exist creates a new opportunity instead; an id that belongs to another location returns 404. |
+| `pipelineId` | `string` | No | Pipeline Id. Required when `id` is not sent: the upsert then matches within this pipeline (see `contactId`). |
+| `locationId` | `string` | Yes | locationId |
+| `followers` | `string[]` | No | User ids to add to or remove from the followers, depending on `followersActionType` |
+| `isRemoveAllFollowers` | `boolean` | No | Set to true to remove all followers |
+| `followersActionType` | `add \| remove` | No | Whether `followers` are added or removed |
+| `contactId` | `string` | No | Contact Id, the match key when `id` is not sent: the newest opportunity for this contact in `pipelineId` is updated, and a new one is created when there is none. Without `id` or `contactId` a new opportunity is always created, and `name` is required. |
+| `name` | `string` | No | Name of the opportunity, up to 255 characters. A longer name returns 422, unless it is the name already stored. |
+| `status` | `open \| won \| lost \| abandoned` | No | Current status of the opportunity |
+| `pipelineStageId` | `string` | No | Identifier of the pipeline stage |
+| `monetaryValue` | `number` | No | Monetary value of the opportunity. A number, or a numeric string such as `"1200.50"` or `"$1,200.50"` (characters other than digits and the decimal point are dropped). Must not be negative. `null`, an empty string, a value with no number in it, or a malformed amount (exponent notation such as `"1e3"`, more than one decimal point, or a comma after the decimal point) is ignored, and an existing opportunity keeps its stored value. |
+| `forecastExpectedCloseDate` | `string` | No | Expected close date. Supported formats: YYYY/MM/DD, MM/DD/YYYY, YYYY-MM-DD, MM-DD-YYYY, YYYY.MM.DD, MM.DD.YYYY, or ISO 8601 |
+| `forecastProbability` | `number` | No | Forecast probability |
+| `assignedTo` | `string` | No | Identifier of the user the opportunity is assigned to |
+| `lostReasonId` | `string` | No | Lost reason id (24-character hex) from `GET /opportunities/lost-reason`. Used only when the opportunity's status is, or is set to, `lost`; any other status clears the stored lost reason, and `null` clears it too. A malformed id returns 400 `LOST_REASON_NOT_FOUND`; an id that is unknown, deleted or from another location is saved as `null`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `opportunity` | `object \| null` | No | The updated or newly created opportunity |
+| `new` | `boolean \| null` | No | Indicates whether the opportunity was newly created (true) or updated (false) |
+
+<AccordionGroup>
+<Accordion title="opportunity full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  monetaryValue?: number | null,
+  pipelineId?: string | null,
+  pipelineStageId?: string | null,
+  assignedTo?: string | null,
+  status?: string | null,
+  source?: string | null,
+  lastStatusChangeAt?: string | null,
+  lastStageChangeAt?: string | null,
+  lastActionDate?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  forecastExpectedCloseDate?: string | null,
+  forecastOriginalCloseDate?: string | null,
+  forecastSlippageCount?: number | null,
+  forecastDaysSlipped?: number | null,
+  forecastLastSlippedAt?: string | null,
+  forecastProbability?: number | null,
+  effectiveProbability?: number | null,
+  contactId?: string | null | null,
+  locationId?: string | null,
+  contact?: {
+    id?: string | null,
+    name?: string | null,
+    companyName?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    tags?: string[] | null
+  } | null,
+  notes?: any[][] | null,
+  tasks?: any[][] | null,
+  calendarEvents?: any[][] | null,
+  lostReasonId?: string | null,
+  customFields?: {
+    id?: string | null,
+    fieldValue?: string | {
+    } | string[] | {
+    }[] | null
+  }[] | null,
+  followers?: any[][] | null,
+  externalObjectId?: string | null,
+  pipelineStageUId?: string | null,
+  relations?: {
+  }[] | null,
+  attributions?: {
+  }[] | null,
+  sort?: (number | string)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

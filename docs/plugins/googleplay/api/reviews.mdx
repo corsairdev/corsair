@@ -1,0 +1,261 @@
+---
+title: "Google Play API: Reviews"
+sidebarTitle: "Reviews"
+description: "Google Play API reference for Reviews: 3 `googleplay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Google Play API reference](/plugins/googleplay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`reviews.get`
+
+Gets a single review.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleplay.api.reviews.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `translationLanguage` | `string` | No | — |
+| `reviewId` | `string` | Yes | — |
+| `packageName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reviewId` | `string \| null` | No | — |
+| `authorName` | `string \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+(
+  {
+    userComment?: {
+      text?: string | null,
+      appVersionName?: string | null,
+      thumbsDownCount?: number | null,
+      deviceMetadata?: {
+        cpuModel?: string | null,
+        glEsVersion?: number | null,
+        deviceClass?: string | null,
+        screenHeightPx?: number | null,
+        productName?: string | null,
+        screenWidthPx?: number | null,
+        cpuMake?: string | null,
+        nativePlatform?: string | null,
+        screenDensityDpi?: number | null,
+        manufacturer?: string | null,
+        ramMb?: number | null
+      } | null,
+      originalText?: string | null,
+      thumbsUpCount?: number | null,
+      device?: string | null,
+      appVersionCode?: number | null,
+      starRating?: number | null,
+      reviewerLanguage?: string | null,
+      androidOsVersion?: number | null,
+      lastModified?: {
+        nanos?: number | null,
+        seconds?: string | null
+      } | null
+    } | null,
+    developerComment?: {
+      text?: string | null,
+      lastModified?: {
+        nanos?: number | null,
+        seconds?: string | null
+      } | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`reviews.list`
+
+Lists all reviews.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleplay.api.reviews.list({ packageName: 'com.android.vending', token: 'next-page' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startIndex` | `number` | No | — |
+| `token` | `string` | No | — |
+| `packageName` | `string` | Yes | — |
+| `translationLanguage` | `string` | No | — |
+| `maxResults` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reviews` | `object[] \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+| `tokenPagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reviews full type">
+
+```text
+(
+  {
+    reviewId?: string | null,
+    authorName?: string | null,
+    comments?: (
+      {
+        userComment?: {
+          text?: string | null,
+          appVersionName?: string | null,
+          thumbsDownCount?: number | null,
+          deviceMetadata?: {
+            cpuModel?: string | null,
+            glEsVersion?: number | null,
+            deviceClass?: string | null,
+            screenHeightPx?: number | null,
+            productName?: string | null,
+            screenWidthPx?: number | null,
+            cpuMake?: string | null,
+            nativePlatform?: string | null,
+            screenDensityDpi?: number | null,
+            manufacturer?: string | null,
+            ramMb?: number | null
+          } | null,
+          originalText?: string | null,
+          thumbsUpCount?: number | null,
+          device?: string | null,
+          appVersionCode?: number | null,
+          starRating?: number | null,
+          reviewerLanguage?: string | null,
+          androidOsVersion?: number | null,
+          lastModified?: {
+            nanos?: number | null,
+            seconds?: string | null
+          } | null
+        } | null,
+        developerComment?: {
+          text?: string | null,
+          lastModified?: {
+            nanos?: number | null,
+            seconds?: string | null
+          } | null
+        } | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  startIndex?: number | null,
+  totalResults?: number | null,
+  resultPerPage?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tokenPagination full type">
+
+```text
+{
+  previousPageToken?: string | null,
+  nextPageToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reply
+
+`reviews.reply`
+
+Replies to a single review, or updates an existing reply.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googleplay.api.reviews.reply({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reviewId` | `string` | Yes | — |
+| `packageName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  replyText?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  replyText?: string | null,
+  lastEdited?: {
+    nanos?: number | null,
+    seconds?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

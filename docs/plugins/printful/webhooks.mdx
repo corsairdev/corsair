@@ -1,0 +1,1970 @@
+---
+title: "Printful webhooks"
+sidebarTitle: "Webhooks"
+description: "Printful incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Printful plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/printful/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `events`
+  - `approval_sheet_status_changed` (`events.approval_sheet_status_changed`)
+  - `catalog_price_changed` (`events.catalog_price_changed`)
+  - `catalog_stock_updated` (`events.catalog_stock_updated`)
+  - `mockup_task_finished` (`events.mockup_task_finished`)
+  - `order_canceled` (`events.order_canceled`)
+  - `order_created` (`events.order_created`)
+  - `order_failed` (`events.order_failed`)
+  - `order_put_hold` (`events.order_put_hold`)
+  - `order_put_hold_approval` (`events.order_put_hold_approval`)
+  - `order_refunded` (`events.order_refunded`)
+  - `order_remove_hold` (`events.order_remove_hold`)
+  - `order_updated` (`events.order_updated`)
+  - `shipment_canceled` (`events.shipment_canceled`)
+  - `shipment_delivered` (`events.shipment_delivered`)
+  - `shipment_out_of_stock` (`events.shipment_out_of_stock`)
+  - `shipment_put_hold` (`events.shipment_put_hold`)
+  - `shipment_put_hold_approval` (`events.shipment_put_hold_approval`)
+  - `shipment_remove_hold` (`events.shipment_remove_hold`)
+  - `shipment_returned` (`events.shipment_returned`)
+  - `shipment_sent` (`events.shipment_sent`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Events
+
+### Approval Sheet Status Changed
+
+`events.approval_sheet_status_changed`
+
+Printful approval_sheet_status_changed notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `approval_sheet_status_changed` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `retries` | `number` | Yes | — |
+| `store_id` | `number` | Yes | — |
+| `data` | `object` | Yes | Approval sheet, order and status data |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  order_id?: number | null,
+  shipment_id?: number | null,
+  approval_sheet?: {
+    confirm_hash?: string | null,
+    group_hash?: string | null
+  } | null,
+  previous_status?: string & any | null,
+  status?: (string & any)& any | null,
+  reason?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: approval_sheet_status_changed,
+  occurred_at: string,
+  retries: number,
+  store_id: number,
+  data: {
+    order_id?: number | null,
+    shipment_id?: number | null,
+    approval_sheet?: {
+      confirm_hash?: string | null,
+      group_hash?: string | null
+    } | null,
+    previous_status?: string & any | null,
+    status?: (string & any)& any | null,
+    reason?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+printful({
+    webhookHooks: {
+        events: {
+            approval_sheet_status_changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Catalog Price Changed
+
+`events.catalog_price_changed`
+
+Printful catalog_price_changed notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `catalog_price_changed` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `retries` | `number` | Yes | — |
+| `store_id` | `number` | Yes | — |
+| `data` | `object` | Yes | Information about products which catalog product prices changed |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  catalog_product_ids?: any[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: catalog_price_changed,
+  occurred_at: string,
+  retries: number,
+  store_id: number,
+  data: {
+    catalog_product_ids?: any[] | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+printful({
+    webhookHooks: {
+        events: {
+            catalog_price_changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Catalog Stock Updated
+
+`events.catalog_stock_updated`
+
+Printful catalog_stock_updated notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `catalog_stock_updated` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `retries` | `number` | Yes | — |
+| `store_id` | `number` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  catalog_product_id?: number | null,
+  catalog_variant_id?: number | null,
+  techniques?: string[] | null,
+  availability?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: catalog_stock_updated,
+  occurred_at: string,
+  retries: number,
+  store_id: number,
+  data: {
+    catalog_product_id?: number | null,
+    catalog_variant_id?: number | null,
+    techniques?: string[] | null,
+    availability?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+printful({
+    webhookHooks: {
+        events: {
+            catalog_stock_updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Mockup Task Finished
+
+`events.mockup_task_finished`
+
+Printful mockup_task_finished notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `mockup_task_finished` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `retries` | `number` | Yes | — |
+| `store_id` | `number` | Yes | — |
+| `data` | `object` | Yes | Result of mockup generator task |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  status?: string | null,
+  catalog_variant_mockups?: {
+    catalog_variant_id?: number | null,
+    mockups?: {
+      placement?: string | null,
+      display_name?: string | null,
+      technique?: string | null,
+      style_id?: number | null,
+      mockup_url?: string | null
+    }[] | null
+  }[] | null,
+  failure_reasons?: {
+    type?: string | null,
+    detail?: string | null,
+    source?: {
+      header?: string | null
+    } | {
+      parameter?: string | null
+    } | {
+      pointer?: string | null
+    } | null,
+    valid_values?: string[] | null
+  }[] | null,
+  _links?: {
+    self?: {
+      href?: string | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: mockup_task_finished,
+  occurred_at: string,
+  retries: number,
+  store_id: number,
+  data: {
+    id?: number | null,
+    status?: string | null,
+    catalog_variant_mockups?: {
+      catalog_variant_id?: number | null,
+      mockups?: {
+        placement?: string | null,
+        display_name?: string | null,
+        technique?: string | null,
+        style_id?: number | null,
+        mockup_url?: string | null
+      }[] | null
+    }[] | null,
+    failure_reasons?: {
+      type?: string | null,
+      detail?: string | null,
+      source?: {
+        header?: string | null
+      } | {
+        parameter?: string | null
+      } | {
+        pointer?: string | null
+      } | null,
+      valid_values?: string[] | null
+    }[] | null,
+    _links?: {
+      self?: {
+        href?: string | null
+      } | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+printful({
+    webhookHooks: {
+        events: {
+            mockup_task_finished: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Order Canceled
+
+`events.order_canceled`
+
+Printful order_canceled notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `order_canceled` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `retries` | `number` | Yes | — |
+| `store_id` | `number` | Yes | — |
+| `data` | `object` | Yes | Cancel reason and order data |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  reason?: string | null,
+  order?: {
+    id?: number | null,
+    external_id?: string | null,
+    status?: string | null,
+    store_id?: number | null,
+    dashboard_url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: order_canceled,
+  occurred_at: string,
+  retries: number,
+  store_id: number,
+  data: {
+    reason?: string | null,
+    order?: {
+      id?: number | null,
+      external_id?: string | null,
+      status?: string | null,
+      store_id?: number | null,
+      dashboard_url?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+printful({
+    webhookHooks: {
+        events: {
+            order_canceled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Order Created
+
+`events.order_created`
+
+Printful order_created notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `order_created` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `retries` | `number` | Yes | — |
+| `store_id` | `number` | Yes | — |
+| `data` | `object` | Yes | Created order data |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  order?: {
+    id?: number | null,
+    external_id?: string | null,
+    status?: string | null,
+    store_id?: number | null,
+    dashboard_url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: order_created,
+  occurred_at: string,
+  retries: number,
+  store_id: number,
+  data: {
+    order?: {
+      id?: number | null,
+      external_id?: string | null,
+      status?: string | null,
+      store_id?: number | null,
+      dashboard_url?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+printful({
+    webhookHooks: {
+        events: {
+            order_created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Order Failed
+
+`events.order_failed`
+
+Printful order_failed notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `order_failed` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `retries` | `number` | Yes | — |
+| `store_id` | `number` | Yes | — |
+| `data` | `object` | Yes | Failure reason and order data |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  reason?: string | null,
+  order?: {
+    id?: number | null,
+    external_id?: string | null,
+    status?: string | null,
+    store_id?: number | null,
+    dashboard_url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: order_failed,
+  occurred_at: string,
+  retries: number,
+  store_id: number,
+  data: {
+    reason?: string | null,
+    order?: {
+      id?: number | null,
+      external_id?: string | null,
+      status?: string | null,
+      store_id?: number | null,
+      dashboard_url?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+printful({
+    webhookHooks: {
+        events: {
+            order_failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Order Put Hold
+
+`events.order_put_hold`
+
+Printful order_put_hold notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `order_put_hold` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `retries` | `number` | Yes | — |
+| `store_id` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  reason?: string | null,
+  order?: {
+    id?: number | null,
+    external_id?: string | null,
+    status?: string | null,
+    store_id?: number | null,
+    dashboard_url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: order_put_hold,
+  occurred_at: string,
+  retries: number,
+  store_id: number,
+  data: {
+    reason?: string | null,
+    order?: {
+      id?: number | null,
+      external_id?: string | null,
+      status?: string | null,
+      store_id?: number | null,
+      dashboard_url?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+printful({
+    webhookHooks: {
+        events: {
+            order_put_hold: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Order Put Hold Approval
+
+`events.order_put_hold_approval`
+
+Printful order_put_hold_approval notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `order_put_hold_approval` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `retries` | `number` | Yes | — |
+| `store_id` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  reason?: string | null,
+  approval_files?: {
+    confirm_hash?: string | null,
+    submitted_design?: string | null,
+    recommended_design?: string | null,
+    approval_sheet?: string | null
+  }[] | null,
+  order?: {
+    id?: number | null,
+    external_id?: string | null,
+    status?: string | null,
+    store_id?: number | null,
+    dashboard_url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: order_put_hold_approval,
+  occurred_at: string,
+  retries: number,
+  store_id: number,
+  data: {
+    reason?: string | null,
+    approval_files?: {
+      confirm_hash?: string | null,
+      submitted_design?: string | null,
+      recommended_design?: string | null,
+      approval_sheet?: string | null
+    }[] | null,
+    order?: {
+      id?: number | null,
+      external_id?: string | null,
+      status?: string | null,
+      store_id?: number | null,
+      dashboard_url?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+printful({
+    webhookHooks: {
+        events: {
+            order_put_hold_approval: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Order Refunded
+
+`events.order_refunded`
+
+Printful order_refunded notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `order_refunded` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `retries` | `number` | Yes | — |
+| `store_id` | `number` | Yes | — |
+| `data` | `object` | Yes | Refunded amount and order data |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  currency?: string | null,
+  amount?: string | null,
+  order?: {
+    id?: number | null,
+    external_id?: string | null,
+    status?: string | null,
+    store_id?: number | null,
+    dashboard_url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: order_refunded,
+  occurred_at: string,
+  retries: number,
+  store_id: number,
+  data: {
+    currency?: string | null,
+    amount?: string | null,
+    order?: {
+      id?: number | null,
+      external_id?: string | null,
+      status?: string | null,
+      store_id?: number | null,
+      dashboard_url?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+printful({
+    webhookHooks: {
+        events: {
+            order_refunded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Order Remove Hold
+
+`events.order_remove_hold`
+
+Printful order_remove_hold notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `order_remove_hold` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `retries` | `number` | Yes | — |
+| `store_id` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  reason?: string | null,
+  order?: {
+    id?: number | null,
+    external_id?: string | null,
+    status?: string | null,
+    store_id?: number | null,
+    dashboard_url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: order_remove_hold,
+  occurred_at: string,
+  retries: number,
+  store_id: number,
+  data: {
+    reason?: string | null,
+    order?: {
+      id?: number | null,
+      external_id?: string | null,
+      status?: string | null,
+      store_id?: number | null,
+      dashboard_url?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+printful({
+    webhookHooks: {
+        events: {
+            order_remove_hold: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Order Updated
+
+`events.order_updated`
+
+Printful order_updated notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `order_updated` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `retries` | `number` | Yes | — |
+| `store_id` | `number` | Yes | — |
+| `data` | `object` | Yes | Updated order data |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  order?: {
+    id?: number | null,
+    external_id?: string | null,
+    status?: string | null,
+    store_id?: number | null,
+    dashboard_url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: order_updated,
+  occurred_at: string,
+  retries: number,
+  store_id: number,
+  data: {
+    order?: {
+      id?: number | null,
+      external_id?: string | null,
+      status?: string | null,
+      store_id?: number | null,
+      dashboard_url?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+printful({
+    webhookHooks: {
+        events: {
+            order_updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Shipment Canceled
+
+`events.shipment_canceled`
+
+Printful shipment_canceled notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `shipment_canceled` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `retries` | `number` | Yes | — |
+| `store_id` | `number` | Yes | — |
+| `data` | `object` | Yes | Cancel reason and shipment and order data |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  reason?: string | null,
+  shipment?: {
+    id?: number | null,
+    status?: string | null,
+    store_id?: number | null,
+    tracking_number?: string | null,
+    tracking_url?: string | null,
+    created_at?: string | null,
+    ship_date?: string | null,
+    shipped_at?: string | null,
+    delivered_at?: string | null | null,
+    reshipment?: boolean | null
+  } | null,
+  order?: {
+    id?: number | null,
+    external_id?: string | null,
+    status?: string | null,
+    store_id?: number | null,
+    dashboard_url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: shipment_canceled,
+  occurred_at: string,
+  retries: number,
+  store_id: number,
+  data: {
+    reason?: string | null,
+    shipment?: {
+      id?: number | null,
+      status?: string | null,
+      store_id?: number | null,
+      tracking_number?: string | null,
+      tracking_url?: string | null,
+      created_at?: string | null,
+      ship_date?: string | null,
+      shipped_at?: string | null,
+      delivered_at?: string | null | null,
+      reshipment?: boolean | null
+    } | null,
+    order?: {
+      id?: number | null,
+      external_id?: string | null,
+      status?: string | null,
+      store_id?: number | null,
+      dashboard_url?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+printful({
+    webhookHooks: {
+        events: {
+            shipment_canceled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Shipment Delivered
+
+`events.shipment_delivered`
+
+Printful shipment_delivered notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `shipment_delivered` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `retries` | `number` | Yes | — |
+| `store_id` | `number` | Yes | — |
+| `data` | `object` | Yes | Shipment and order data |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  shipment?: {
+    id?: number | null,
+    status?: string | null,
+    store_id?: number | null,
+    tracking_number?: string | null,
+    tracking_url?: string | null,
+    created_at?: string | null,
+    ship_date?: string | null,
+    shipped_at?: string | null,
+    delivered_at?: string | null | null,
+    reshipment?: boolean | null
+  } | null,
+  order?: {
+    id?: number | null,
+    external_id?: string | null,
+    status?: string | null,
+    store_id?: number | null,
+    dashboard_url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: shipment_delivered,
+  occurred_at: string,
+  retries: number,
+  store_id: number,
+  data: {
+    shipment?: {
+      id?: number | null,
+      status?: string | null,
+      store_id?: number | null,
+      tracking_number?: string | null,
+      tracking_url?: string | null,
+      created_at?: string | null,
+      ship_date?: string | null,
+      shipped_at?: string | null,
+      delivered_at?: string | null | null,
+      reshipment?: boolean | null
+    } | null,
+    order?: {
+      id?: number | null,
+      external_id?: string | null,
+      status?: string | null,
+      store_id?: number | null,
+      dashboard_url?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+printful({
+    webhookHooks: {
+        events: {
+            shipment_delivered: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Shipment Out Of Stock
+
+`events.shipment_out_of_stock`
+
+Printful shipment_out_of_stock notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `shipment_out_of_stock` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `retries` | `number` | Yes | — |
+| `store_id` | `number` | Yes | — |
+| `data` | `object` | Yes | Shipment and order data |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  is_out_of_stock?: boolean | null,
+  shipment?: {
+    id?: number | null,
+    status?: string | null,
+    store_id?: number | null,
+    tracking_number?: string | null,
+    tracking_url?: string | null,
+    created_at?: string | null,
+    ship_date?: string | null,
+    shipped_at?: string | null,
+    delivered_at?: string | null | null,
+    reshipment?: boolean | null
+  } | null,
+  order?: {
+    id?: number | null,
+    external_id?: string | null,
+    status?: string | null,
+    store_id?: number | null,
+    dashboard_url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: shipment_out_of_stock,
+  occurred_at: string,
+  retries: number,
+  store_id: number,
+  data: {
+    is_out_of_stock?: boolean | null,
+    shipment?: {
+      id?: number | null,
+      status?: string | null,
+      store_id?: number | null,
+      tracking_number?: string | null,
+      tracking_url?: string | null,
+      created_at?: string | null,
+      ship_date?: string | null,
+      shipped_at?: string | null,
+      delivered_at?: string | null | null,
+      reshipment?: boolean | null
+    } | null,
+    order?: {
+      id?: number | null,
+      external_id?: string | null,
+      status?: string | null,
+      store_id?: number | null,
+      dashboard_url?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+printful({
+    webhookHooks: {
+        events: {
+            shipment_out_of_stock: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Shipment Put Hold
+
+`events.shipment_put_hold`
+
+Printful shipment_put_hold notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `shipment_put_hold` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `retries` | `number` | Yes | — |
+| `store_id` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  reason?: string | null,
+  details?: string | null,
+  shipment?: {
+    id?: number | null,
+    status?: string | null,
+    store_id?: number | null,
+    tracking_number?: string | null,
+    tracking_url?: string | null,
+    created_at?: string | null,
+    ship_date?: string | null,
+    shipped_at?: string | null,
+    delivered_at?: string | null | null,
+    reshipment?: boolean | null
+  } | null,
+  order?: {
+    id?: number | null,
+    external_id?: string | null,
+    status?: string | null,
+    store_id?: number | null,
+    dashboard_url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: shipment_put_hold,
+  occurred_at: string,
+  retries: number,
+  store_id: number,
+  data: {
+    reason?: string | null,
+    details?: string | null,
+    shipment?: {
+      id?: number | null,
+      status?: string | null,
+      store_id?: number | null,
+      tracking_number?: string | null,
+      tracking_url?: string | null,
+      created_at?: string | null,
+      ship_date?: string | null,
+      shipped_at?: string | null,
+      delivered_at?: string | null | null,
+      reshipment?: boolean | null
+    } | null,
+    order?: {
+      id?: number | null,
+      external_id?: string | null,
+      status?: string | null,
+      store_id?: number | null,
+      dashboard_url?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+printful({
+    webhookHooks: {
+        events: {
+            shipment_put_hold: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Shipment Put Hold Approval
+
+`events.shipment_put_hold_approval`
+
+Printful shipment_put_hold_approval notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `shipment_put_hold_approval` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `retries` | `number` | Yes | — |
+| `store_id` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  reason?: string | null,
+  details?: string | null,
+  approval_files?: {
+    confirm_hash?: string | null,
+    submitted_design?: string | null,
+    recommended_design?: string | null,
+    approval_sheet?: string | null
+  }[] | null,
+  shipment?: {
+    id?: number | null,
+    status?: string | null,
+    store_id?: number | null,
+    tracking_number?: string | null,
+    tracking_url?: string | null,
+    created_at?: string | null,
+    ship_date?: string | null,
+    shipped_at?: string | null,
+    delivered_at?: string | null | null,
+    reshipment?: boolean | null
+  } | null,
+  order?: {
+    id?: number | null,
+    external_id?: string | null,
+    status?: string | null,
+    store_id?: number | null,
+    dashboard_url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: shipment_put_hold_approval,
+  occurred_at: string,
+  retries: number,
+  store_id: number,
+  data: {
+    reason?: string | null,
+    details?: string | null,
+    approval_files?: {
+      confirm_hash?: string | null,
+      submitted_design?: string | null,
+      recommended_design?: string | null,
+      approval_sheet?: string | null
+    }[] | null,
+    shipment?: {
+      id?: number | null,
+      status?: string | null,
+      store_id?: number | null,
+      tracking_number?: string | null,
+      tracking_url?: string | null,
+      created_at?: string | null,
+      ship_date?: string | null,
+      shipped_at?: string | null,
+      delivered_at?: string | null | null,
+      reshipment?: boolean | null
+    } | null,
+    order?: {
+      id?: number | null,
+      external_id?: string | null,
+      status?: string | null,
+      store_id?: number | null,
+      dashboard_url?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+printful({
+    webhookHooks: {
+        events: {
+            shipment_put_hold_approval: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Shipment Remove Hold
+
+`events.shipment_remove_hold`
+
+Printful shipment_remove_hold notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `shipment_remove_hold` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `retries` | `number` | Yes | — |
+| `store_id` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  reason?: string | null,
+  shipment?: {
+    id?: number | null,
+    status?: string | null,
+    store_id?: number | null,
+    tracking_number?: string | null,
+    tracking_url?: string | null,
+    created_at?: string | null,
+    ship_date?: string | null,
+    shipped_at?: string | null,
+    delivered_at?: string | null | null,
+    reshipment?: boolean | null
+  } | null,
+  details?: string | null,
+  order?: {
+    id?: number | null,
+    external_id?: string | null,
+    status?: string | null,
+    store_id?: number | null,
+    dashboard_url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: shipment_remove_hold,
+  occurred_at: string,
+  retries: number,
+  store_id: number,
+  data: {
+    reason?: string | null,
+    shipment?: {
+      id?: number | null,
+      status?: string | null,
+      store_id?: number | null,
+      tracking_number?: string | null,
+      tracking_url?: string | null,
+      created_at?: string | null,
+      ship_date?: string | null,
+      shipped_at?: string | null,
+      delivered_at?: string | null | null,
+      reshipment?: boolean | null
+    } | null,
+    details?: string | null,
+    order?: {
+      id?: number | null,
+      external_id?: string | null,
+      status?: string | null,
+      store_id?: number | null,
+      dashboard_url?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+printful({
+    webhookHooks: {
+        events: {
+            shipment_remove_hold: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Shipment Returned
+
+`events.shipment_returned`
+
+Printful shipment_returned notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `shipment_returned` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `retries` | `number` | Yes | — |
+| `store_id` | `number` | Yes | — |
+| `data` | `object` | Yes | Shipment and order data |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  reason?: string | null,
+  shipment?: {
+    id?: number | null,
+    status?: string | null,
+    store_id?: number | null,
+    tracking_number?: string | null,
+    tracking_url?: string | null,
+    created_at?: string | null,
+    ship_date?: string | null,
+    shipped_at?: string | null,
+    delivered_at?: string | null | null,
+    reshipment?: boolean | null
+  } | null,
+  order?: {
+    id?: number | null,
+    external_id?: string | null,
+    status?: string | null,
+    store_id?: number | null,
+    dashboard_url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: shipment_returned,
+  occurred_at: string,
+  retries: number,
+  store_id: number,
+  data: {
+    reason?: string | null,
+    shipment?: {
+      id?: number | null,
+      status?: string | null,
+      store_id?: number | null,
+      tracking_number?: string | null,
+      tracking_url?: string | null,
+      created_at?: string | null,
+      ship_date?: string | null,
+      shipped_at?: string | null,
+      delivered_at?: string | null | null,
+      reshipment?: boolean | null
+    } | null,
+    order?: {
+      id?: number | null,
+      external_id?: string | null,
+      status?: string | null,
+      store_id?: number | null,
+      dashboard_url?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+printful({
+    webhookHooks: {
+        events: {
+            shipment_returned: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Shipment Sent
+
+`events.shipment_sent`
+
+Printful shipment_sent notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `shipment_sent` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `retries` | `number` | Yes | — |
+| `store_id` | `number` | Yes | — |
+| `data` | `object` | Yes | Shipment and order data |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  shipment?: {
+    id?: number | null,
+    status?: string | null,
+    store_id?: number | null,
+    tracking_number?: string | null,
+    tracking_url?: string | null,
+    created_at?: string | null,
+    ship_date?: string | null,
+    shipped_at?: string | null,
+    delivered_at?: string | null | null,
+    reshipment?: boolean | null
+  } | null,
+  order?: {
+    id?: number | null,
+    external_id?: string | null,
+    status?: string | null,
+    store_id?: number | null,
+    dashboard_url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: shipment_sent,
+  occurred_at: string,
+  retries: number,
+  store_id: number,
+  data: {
+    shipment?: {
+      id?: number | null,
+      status?: string | null,
+      store_id?: number | null,
+      tracking_number?: string | null,
+      tracking_url?: string | null,
+      created_at?: string | null,
+      ship_date?: string | null,
+      shipped_at?: string | null,
+      delivered_at?: string | null | null,
+      reshipment?: boolean | null
+    } | null,
+    order?: {
+      id?: number | null,
+      external_id?: string | null,
+      status?: string | null,
+      store_id?: number | null,
+      dashboard_url?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+printful({
+    webhookHooks: {
+        events: {
+            shipment_sent: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

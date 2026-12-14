@@ -1,0 +1,338 @@
+---
+title: "Plaid API: Signal"
+sidebarTitle: "Signal"
+description: "Plaid API reference for Signal: 4 `plaid.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Plaid API reference](/plugins/plaid/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## decision.report
+
+`signal.decision.report`
+
+Report whether you initiated an ACH transaction.
+
+**Risk:** `write`
+
+```ts
+await corsair.plaid.api.signal.decision.report({ client_transaction_id: 'payment-78214', initiated: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_transaction_id` | `string` | Yes | Must be the same as the `client_transaction_id` supplied when calling `/signal/evaluate` |
+| `initiated` | `boolean` | Yes | `true` if the ACH transaction was initiated, `false` otherwise. This field must be returned as a boolean. If formatted incorrectly, this will result in an [`INVALID_FIELD`](https://plaid.com/docs/errors/invalid-request/#invalid_field) error. |
+| `days_funds_on_hold` | `number \| null` | No | The actual number of days (hold time) since the ACH debit transaction that you wait before making funds available to your customers. The holding time could affect the ACH return rate. For example, use 0 if you make funds available to your customers instantly or the same day following the debit transaction, or 1 if you make funds available the next day following the debit initialization. |
+| `decision_outcome` | `APPROVE \| REVIEW \| REJECT \| TAKE_OTHER_RISK_MEASURES \| NOT_EVALUATED \| null` | No | The payment decision from the risk assessment. `APPROVE`: approve the transaction without requiring further actions from your customers. For example, use this field if you are placing a standard hold for all the approved transactions before making funds available to your customers. You should also use this field if you decide to accelerate the fund availability for your customers. `REVIEW`: the transaction requires manual review `REJECT`: reject the transaction `TAKE_OTHER_RISK_MEASURES`: for example, placing a longer hold on funds than those approved transactions or introducing customer frictions such as step-up verification/authentication `NOT_EVALUATED`: if only logging the results without using them |
+| `payment_method` | `SAME_DAY_ACH \| NEXT_DAY_ACH \| STANDARD_ACH \| MULTIPLE_PAYMENT_METHODS \| null` | No | The payment method to complete the transaction after the risk assessment. It may be different from the default payment method. `SAME_DAY_ACH`: Same Day ACH by Nacha. The debit transaction is processed and settled on the same day. `STANDARD_ACH`: Standard ACH by Nacha. `MULTIPLE_PAYMENT_METHODS`: if there is no default debit rail or there are multiple payment methods. |
+| `amount_instantly_available` | `number \| null` | No | The amount (in USD) made available to your customers instantly following the debit transaction. It could be a partial amount of the requested transaction (example: 102.05). |
+| `submitted_at` | `string` | No | The date the ACH debit was submitted to the bank for processing (in ISO 8601 format: `YYYY-MM-DDTHH:mm:ssZ`). This field should correspond to the attempt initiated after the `/signal/schedule` call. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## evaluate
+
+`signal.evaluate`
+
+Evaluate a planned ACH transaction.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.signal.evaluate({
+	access_token: 'pda-RDdg0TUCB0FB25_UPIlnhA==',
+	account_id: 'zvyDgbeeDluZ43AJP6m5fAxDlgoZXDuoy5gjN',
+	client_transaction_id: 'payment-78214',
+	amount: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_token` | `string` | Yes | The access token associated with the Item for which data is being requested. |
+| `account_id` | `string` | Yes | The Plaid `account_id` of the account that is the funding source for the proposed transaction. The `account_id` is returned in the `/accounts/get` endpoint as well as the [`onSuccess`](https://plaid.com/docs/link/ios/#link-ios-onsuccess-linkSuccess-metadata-accounts-id) callback metadata. This will return an [`INVALID_ACCOUNT_ID`](https://plaid.com/docs/errors/invalid-input/#invalid_account_id) error if the account has been removed at the bank or if the `account_id` is no longer valid. |
+| `client_transaction_id` | `string` | Yes | The unique ID that you would like to use to refer to this evaluation attempt - for example, a payment attempt ID. You will use this later to debug this evaluation, and/or report an ACH return, etc. The max length for this field is 36 characters. The `client_transaction_id` also functions as an idempotency key; calling `/signal/evaluate` with a previously used `client_transaction_id` will return the results of the previous evaluation rather than triggering a fresh evaluation. |
+| `amount` | `number` | Yes | The transaction amount, in USD (e.g. `102.05`) |
+| `user_present` | `boolean \| null` | No | `true` if the end user is present while initiating the ACH transfer and the endpoint is being called; `false` otherwise (for example, when the ACH transfer is scheduled and the end user is not present, or you call this endpoint after the ACH transfer but before submitting the Nacha file for ACH processing). When using a Balance-only ruleset, this field is ignored. This field is not currently used as part of Signal Transaction Score evaluations, but may be used in the future. |
+| `client_user_id` | `string` | No | A unique ID that identifies the end user in your system. This ID is used to correlate requests by a user with multiple Items. Personally identifiable information, such as an email address or phone number, should not be used in the `client_user_id`. |
+| `is_recurring` | `boolean \| null` | No | Use `true` if the ACH transaction is a part of recurring schedule (for example, a monthly repayment); `false` otherwise. When using a Balance-only ruleset, this field is ignored. |
+| `default_payment_method` | `string \| null` | No | The default ACH payment method to complete the transaction. When using a Balance-only ruleset, this field is ignored. `SAME_DAY_ACH`: Same Day ACH by Nacha. The debit transaction is processed and settled on the same day. `STANDARD_ACH`: Standard ACH by Nacha. `MULTIPLE_PAYMENT_METHODS`: If there is no default debit rail or there are multiple payment methods. Possible values: `SAME_DAY_ACH`, `STANDARD_ACH`, `MULTIPLE_PAYMENT_METHODS` |
+| `user` | `object` | No | Details about the end user initiating the transaction (i.e., the account holder). These fields are optional, but strongly recommended to increase the accuracy of results when using Signal Transaction Scores. When using a Balance-only ruleset, these fields are ignored. |
+| `device` | `object` | No | Details about the end user's device. These fields are optional, but strongly recommended to increase the accuracy of results when using Signal Transaction Scores. When using a Balance-only ruleset, these fields are ignored. |
+| `risk_profile_key` | `string \| null` | No | Specifying `risk_profile_key` is deprecated. Please provide `ruleset` instead. |
+| `ruleset_key` | `string \| null` | No | The key of the ruleset to use for evaluating this transaction. You can create a ruleset using the Plaid Dashboard, under [Signal-&gt;Rules](https://dashboard.plaid.com/signal/risk-profiles). If not provided, for all new customers as of October 15, 2025, the `default` ruleset will be used. For existing Signal Transaction Scores customers as of October 15, 2025, by default, no ruleset will be used if the `ruleset_key` is not provided. For more information, or to opt out of using rulesets, see [Signal Rules](https://plaid.com/docs/signal/signal-rules/). |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  name?: {
+    prefix?: string | null,
+    given_name?: string | null,
+    middle_name?: string | null,
+    family_name?: string | null,
+    suffix?: string | null
+  } | null,
+  phone_number?: string | null,
+  email_address?: string | null,
+  address?: {
+    city?: string,
+    region?: string | null,
+    street?: string,
+    postal_code?: string | null,
+    country?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="device full type">
+
+```text
+{
+  ip_address?: string | null,
+  user_agent?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+| `scores` | `object \| null` | No | Risk scoring details broken down by risk category. When using a Balance-only ruleset, this object will not be returned. |
+| `core_attributes` | `object \| null` | No | The core attributes object contains additional data that can be used to assess the ACH return risk. If using a Balance-only ruleset, only `available_balance` and `current_balance` will be returned as core attributes. If using a Signal Transaction Scores ruleset, over 80 core attributes will be returned. Examples of attributes include: `available_balance` and `current_balance`: The balance in the ACH transaction funding account `days_since_first_plaid_connection`: The number of days since the first time the Item was connected to an application via Plaid `plaid_connections_count_7d`: The number of times the Item has been connected to applications via Plaid over the past 7 days `plaid_connections_count_30d`: The number of times the Item has been connected to applications via Plaid over the past 30 days `total_plaid_connections_count`: The number of times the Item has been connected to applications via Plaid `is_savings_or_money_market_account`: Indicates whether the ACH transaction funding account is a savings/money market account For the full list and detailed documentation of core attributes available, or to request that core attributes not be returned, contact sales or your Plaid account manager. |
+| `risk_profile` | `object \| null` | No | RiskProfile is deprecated, use `ruleset` instead. |
+| `ruleset` | `object \| null` | No | Details about the transaction result after evaluation by the requested Ruleset. If a `ruleset_key` is not provided, for customers who began using Signal Transaction Scores before October 15, 2025, by default, this field will be omitted. To learn more, see [Signal Rules](https://plaid.com/docs/signal/signal-rules/). |
+| `warnings` | `object[] \| null` | No | If bank information was not available to be used in the Signal Transaction Scores model, this array contains warnings describing why bank data is missing. If you want to receive an API error instead of results in the case of missing bank data, file a support ticket or contact your Plaid account manager. |
+
+<AccordionGroup>
+<Accordion title="scores full type">
+
+```text
+{
+  customer_initiated_return_risk?: {
+    score?: number | null,
+    risk_tier?: number | null
+  } | null,
+  bank_initiated_return_risk?: {
+    score?: number | null,
+    risk_tier?: number | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="core_attributes full type">
+
+```text
+{
+  unauthorized_transactions_count_7d?: number | null | null,
+  unauthorized_transactions_count_30d?: number | null | null,
+  unauthorized_transactions_count_60d?: number | null | null,
+  unauthorized_transactions_count_90d?: number | null | null,
+  nsf_overdraft_transactions_count_7d?: number | null | null,
+  nsf_overdraft_transactions_count_30d?: number | null | null,
+  nsf_overdraft_transactions_count_60d?: number | null | null,
+  nsf_overdraft_transactions_count_90d?: number | null | null,
+  days_since_first_plaid_connection?: number | null | null,
+  plaid_connections_count_7d?: number | null | null,
+  plaid_connections_count_30d?: number | null | null,
+  total_plaid_connections_count?: number | null | null,
+  is_savings_or_money_market_account?: boolean | null | null,
+  total_credit_transactions_amount_10d?: number | null | null,
+  total_debit_transactions_amount_10d?: number | null | null,
+  p50_credit_transactions_amount_28d?: number | null | null,
+  p50_debit_transactions_amount_28d?: number | null | null,
+  p95_credit_transactions_amount_28d?: number | null | null,
+  p95_debit_transactions_amount_28d?: number | null | null,
+  days_with_negative_balance_count_90d?: number | null | null,
+  p90_eod_balance_30d?: number | null | null,
+  p90_eod_balance_60d?: number | null | null,
+  p90_eod_balance_90d?: number | null | null,
+  p10_eod_balance_30d?: number | null | null,
+  p10_eod_balance_60d?: number | null | null,
+  p10_eod_balance_90d?: number | null | null,
+  available_balance?: number | null | null,
+  current_balance?: number | null | null,
+  balance_last_updated?: string | null | null,
+  phone_change_count_28d?: number | null | null,
+  phone_change_count_90d?: number | null | null,
+  email_change_count_28d?: number | null | null,
+  email_change_count_90d?: number | null | null,
+  address_change_count_28d?: number | null | null,
+  address_change_count_90d?: number | null | null,
+  plaid_non_oauth_authentication_attempts_count_3d?: number | null | null,
+  plaid_non_oauth_authentication_attempts_count_7d?: number | null | null,
+  plaid_non_oauth_authentication_attempts_count_30d?: number | null | null,
+  failed_plaid_non_oauth_authentication_attempts_count_3d?: number | null | null,
+  failed_plaid_non_oauth_authentication_attempts_count_7d?: number | null | null,
+  failed_plaid_non_oauth_authentication_attempts_count_30d?: number | null | null,
+  debit_transactions_count_10d?: number | null | null,
+  credit_transactions_count_10d?: number | null | null,
+  debit_transactions_count_30d?: number | null | null,
+  credit_transactions_count_30d?: number | null | null,
+  debit_transactions_count_60d?: number | null | null,
+  credit_transactions_count_60d?: number | null | null,
+  debit_transactions_count_90d?: number | null | null,
+  credit_transactions_count_90d?: number | null | null,
+  total_debit_transactions_amount_30d?: number | null | null,
+  total_credit_transactions_amount_30d?: number | null | null,
+  total_debit_transactions_amount_60d?: number | null | null,
+  total_credit_transactions_amount_60d?: number | null | null,
+  total_debit_transactions_amount_90d?: number | null | null,
+  total_credit_transactions_amount_90d?: number | null | null,
+  p50_eod_balance_30d?: number | null | null,
+  p50_eod_balance_60d?: number | null | null,
+  p50_eod_balance_90d?: number | null | null,
+  p50_eod_balance_31d_to_60d?: number | null | null,
+  p50_eod_balance_61d_to_90d?: number | null | null,
+  p90_eod_balance_31d_to_60d?: number | null | null,
+  p90_eod_balance_61d_to_90d?: number | null | null,
+  p10_eod_balance_31d_to_60d?: number | null | null,
+  p10_eod_balance_61d_to_90d?: number | null | null,
+  transactions_last_updated?: string | null | null,
+  is_account_closed?: boolean | null | null,
+  is_account_frozen_or_restricted?: boolean | null | null,
+  distinct_ip_addresses_count_3d?: number | null | null,
+  distinct_ip_addresses_count_7d?: number | null | null,
+  distinct_ip_addresses_count_30d?: number | null | null,
+  distinct_ip_addresses_count_90d?: number | null | null,
+  distinct_user_agents_count_3d?: number | null | null,
+  distinct_user_agents_count_7d?: number | null | null,
+  distinct_user_agents_count_30d?: number | null | null,
+  distinct_user_agents_count_90d?: number | null | null,
+  distinct_ssl_tls_connection_sessions_count_3d?: number | null | null,
+  distinct_ssl_tls_connection_sessions_count_7d?: number | null | null,
+  distinct_ssl_tls_connection_sessions_count_30d?: number | null | null,
+  distinct_ssl_tls_connection_sessions_count_90d?: number | null | null,
+  days_since_account_opening?: number | null | null,
+  balance_to_transaction_amount_ratio?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="risk_profile full type">
+
+```text
+{
+  key?: string | null,
+  outcome?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="ruleset full type">
+
+```text
+{
+  ruleset_key?: string | null,
+  result?: string | null,
+  triggered_rule_details?: {
+    internal_note?: string | null,
+    custom_action_key?: string | null
+  } | null | null,
+  outcome?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  warning_type?: string | null,
+  warning_code?: string | null,
+  warning_message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## prepare
+
+`signal.prepare`
+
+Opt-in an Item to Signal Transaction Scores.
+
+**Risk:** `write`
+
+```ts
+await corsair.plaid.api.signal.prepare({ access_token: 'pda-RDdg0TUCB0FB25_UPIlnhA==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_token` | `string` | Yes | The access token associated with the Item for which data is being requested. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## return.report
+
+`signal.return.report`
+
+Report a return for an ACH transaction.
+
+**Risk:** `write`
+
+```ts
+await corsair.plaid.api.signal.return.report({ client_transaction_id: 'payment-78214', return_code: 'R01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_transaction_id` | `string` | Yes | Must be the same as the `client_transaction_id` supplied when calling `/signal/evaluate`. |
+| `return_code` | `string` | Yes | Must be a valid ACH return code (e.g. "R01") If formatted incorrectly, this will result in an [`INVALID_FIELD`](https://plaid.com/docs/errors/invalid-request/#invalid_field) error. |
+| `returned_at` | `string \| null` | No | Date and time when you receive the returns from your payment processors, in ISO 8601 format (`YYYY-MM-DDTHH:mm:ssZ`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+

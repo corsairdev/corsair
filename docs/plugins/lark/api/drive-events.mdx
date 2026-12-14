@@ -1,0 +1,101 @@
+---
+title: "Lark API: Drive Events"
+sidebarTitle: "Drive Events"
+description: "Lark API reference for Drive Events: 3 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getStatus
+
+`driveEvents.getStatus`
+
+Query the subscription status of user cloud document events. Scopes (any one): `docs:event:subscribe`. Rate limit: 10 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.driveEvents.getStatus({ event_type: 'drive.notice.comment_add_v1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `drive.notice.comment_add_v1` | Yes | Event type. Route to the cloud document event list, currently only one type of event is supported. Optional values: drive.notice.comment_add_v1: Add Comment And Reply Notification Event |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `string \| object \| null` | No | The subscription status. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+string | {
+  is_subscribe?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscribe
+
+`driveEvents.subscribe`
+
+Subscribe to user cloud document events. Lark sends the user's Drive events to the app's callback address. Scopes (any one): `docs:event:subscribe`. Rate limit: 10 per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.driveEvents.subscribe({ event_type: 'drive.notice.comment_add_v1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `drive.notice.comment_add_v1` | Yes | Event type. Route to the cloud document event list, currently only one type of event is supported. Optional values: drive.notice.comment_add_v1: Add Comment And Reply Notification Event |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## unsubscribe
+
+`driveEvents.unsubscribe`
+
+Cancel user subscription to cloud document events. Scopes (any one): `docs:event:subscribe`. Rate limit: 10 per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.driveEvents.unsubscribe({ event_type: 'drive.notice.comment_add_v1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `drive.notice.comment_add_v1` | Yes | Event type. Route to the cloud document event list, currently only one type of event is supported. Optional values: drive.notice.comment_add_v1: Add Comment And Reply Notification Event |
+
+
+
+**Output:** _empty object_
+
+
+---
+

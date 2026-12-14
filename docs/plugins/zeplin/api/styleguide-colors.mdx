@@ -1,0 +1,174 @@
+---
+title: "Zeplin API: Styleguide Colors"
+sidebarTitle: "Styleguide Colors"
+description: "Zeplin API reference for Styleguide Colors: 3 `zeplin.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zeplin API reference](/plugins/zeplin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`styleguideColors.create`
+
+Create a color in the styleguide's local styleguide.
+
+**Risk:** `write`
+
+```ts
+await corsair.zeplin.api.styleguideColors.create({
+	styleguide_id: '5db981be9df2b3e1bfa19ef2',
+	name: 'Design System',
+	r: 0,
+	g: 0,
+	b: 0,
+	a: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `styleguide_id` | `string` | Yes | Styleguide id |
+| `name` | `string` | Yes | Name of the color |
+| `source_id` | `string` | No | Color's identifier in the design tool |
+| `r` | `number` | Yes | Red component of the color |
+| `g` | `number` | Yes | Green component of the color |
+| `b` | `number` | Yes | Blue component of the color |
+| `a` | `number` | Yes | Alpha component of the color |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`styleguideColors.list`
+
+Returns colors in a styleguide that user has access. See Styleguide docs for more details about how `linked_project` and `linked_styleguide` parameters can be used to retrieve resources from styleguides that user is eligible to access.
+
+**Risk:** `read`
+
+```ts
+await corsair.zeplin.api.styleguideColors.list({ styleguide_id: '5db981be9df2b3e1bfa19ef2', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `styleguide_id` | `string` | Yes | Styleguide id |
+| `limit` | `number` | No | Pagination limit |
+| `offset` | `number` | No | Pagination offset |
+| `linked_project` | `string` | No | Reference project id |
+| `linked_styleguide` | `string` | No | Reference styleguide id |
+| `include_linked_styleguides` | `boolean` | No | Whether to include linked styleguides or not |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  created?: number | null,
+  source_id?: string | null,
+  name?: string | null,
+  r?: number | null,
+  g?: number | null,
+  b?: number | null,
+  a?: number | null,
+  source?: {
+    project?: {
+      id?: string | null,
+      name?: string | null,
+      platform?: string | null,
+      linked_styleguide?: {
+        id?: string | null
+      } | null
+    } | null,
+    styleguide?: {
+      id?: string | null,
+      name?: string | null,
+      platform?: string | null,
+      parent?: {
+        id?: string | null
+      } | null
+    } | null
+  } | null,
+  variable_info?: {
+    source_id?: string | null,
+    collection_source_id?: string | null
+  } | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`styleguideColors.update`
+
+Update a color in the styleguide.
+
+**Risk:** `write`
+
+```ts
+await corsair.zeplin.api.styleguideColors.update({ styleguide_id: '5db981be9df2b3e1bfa19ef2', color_id: '5dbad85a76ea51c1f35b6f69', name: 'Design System' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `styleguide_id` | `string` | Yes | Styleguide id |
+| `color_id` | `string` | Yes | Color id |
+| `name` | `string` | No | Name of the color |
+| `r` | `number` | No | Red component of the color |
+| `g` | `number` | No | Green component of the color |
+| `b` | `number` | No | Blue component of the color |
+| `a` | `number` | No | Alpha component of the color |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---

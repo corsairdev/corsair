@@ -1,0 +1,562 @@
+---
+title: "MongoDB Atlas API: Performance Advisor"
+sidebarTitle: "Performance Advisor"
+description: "MongoDB Atlas API reference for Performance Advisor: 9 `mongodbatlas.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MongoDB Atlas API reference](/plugins/mongodbatlas/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## disableManagedSlowMs
+
+`performanceAdvisor.disableManagedSlowMs`
+
+Disable Managed Slow Operation Threshold: disables the slow operation threshold that MongoDB Cloud calculated for the specified project
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.performanceAdvisor.disableManagedSlowMs({ groupId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## enableManagedSlowMs
+
+`performanceAdvisor.enableManagedSlowMs`
+
+Enable Managed Slow Operation Threshold: enables MongoDB Cloud to use its slow operation threshold for the specified project
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.performanceAdvisor.enableManagedSlowMs({ groupId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## getManagedSlowMs
+
+`performanceAdvisor.getManagedSlowMs`
+
+Return Managed Slow Operation Threshold Status: get whether the Managed Slow MS feature is enabled
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.performanceAdvisor.getManagedSlowMs({ groupId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## listClusterSuggestedIndexes
+
+`performanceAdvisor.listClusterSuggestedIndexes`
+
+Return All Suggested Indexes: returns the indexes that the Performance Advisor suggests
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.performanceAdvisor.listClusterSuggestedIndexes({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster. |
+| `processIds` | `string[]` | No | Process IDs from which to retrieve suggested indexes. A `processId` is a combination of host and port that serves the MongoDB process. The host must be the hostname, FQDN, IPv4 address, or IPv6 address of the host that runs the MongoDB process (`mongod` or `mongos`). The port must be the IANA port on which the MongoDB process listens for requests. To include multiple `processIds`, pass the parameter multiple times delimited with an ampersand (`&`) between each `processId`. |
+| `namespaces` | `string[]` | No | Namespaces from which to retrieve suggested indexes. A namespace consists of one database and one collection resource written as `.`: `<database>.<collection>`. To include multiple namespaces, pass the parameter multiple times delimited with an ampersand (`&`) between each namespace. Omit this parameter to return results for all namespaces. |
+| `since` | `number` | No | Date and time from which the query retrieves the suggested indexes. This parameter expresses its value in the number of milliseconds that have elapsed since the [UNIX epoch](https://en.wikipedia.org/wiki/Unix_time). - If you don't specify the **until** parameter, the endpoint returns data covering from the **since** value and the current time. - If you specify neither the **since** nor the **until** parameters, the endpoint returns data from the previous 24 hours. |
+| `until` | `number` | No | Date and time up until which the query retrieves the suggested indexes. This parameter expresses its value in the number of milliseconds that have elapsed since the [UNIX epoch](https://en.wikipedia.org/wiki/Unix_time). - If you specify the **until** parameter, you must specify the **since** parameter. - If you specify neither the **since** nor the **until** parameters, the endpoint returns data from the previous 24 hours. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object \| null` | No | Response that contains Performance Advisor suggested indexes and query shapes. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `locations` | `string[] \| null` | No | URLs of resources created by this request. |
+| `status` | `number \| null` | No | HTTP status code returned with this response. |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  message?: string | null,
+  scale?: {
+    docsUrl?: string | null | null,
+    minimumTier?: string | null,
+    scaleUrl?: string | null
+  } | null,
+  shapes?: {
+    avgMs?: number | null,
+    count?: number | null,
+    id?: string | null,
+    inefficiencyScore?: number | null,
+    namespace?: string | null,
+    operations?: {
+      predicates?: {
+      }[] | null,
+      raw?: string | null | null,
+      stats?: {
+        ms?: number | null,
+        nReturned?: number | null,
+        nScanned?: number | null,
+        ts?: number | null
+      } | null
+    }[] | null
+  }[] | null,
+  suggestedIndexes?: {
+    avgObjSize?: number | null,
+    collation?: {
+    } | null,
+    id?: string | null,
+    impact?: string[] | null,
+    index?: Record<string, number>[] | null,
+    namespace?: string | null,
+    weight?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDropIndexSuggestions
+
+`performanceAdvisor.listDropIndexSuggestions`
+
+Return All Suggested Indexes to Drop: returns the indexes that the Performance Advisor suggests to drop
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.performanceAdvisor.listDropIndexSuggestions({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object \| null` | No | Response that contains Performance Advisor drop index suggestions. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `locations` | `string[] \| null` | No | URLs of resources created by this request. |
+| `status` | `number \| null` | No | HTTP status code returned with this response. |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  hiddenIndexes?: {
+    accessCount?: number | null,
+    collation?: {
+    } | null,
+    index?: {
+    }[] | null,
+    name?: string | null,
+    namespace?: string | null,
+    shards?: string[] | null,
+    since?: string | null,
+    sizeBytes?: number | null
+  }[] | null,
+  message?: string | null,
+  redundantIndexes?: {
+    accessCount?: number | null,
+    collation?: {
+    } | null,
+    index?: {
+    }[] | null,
+    name?: string | null,
+    namespace?: string | null,
+    shards?: string[] | null,
+    since?: string | null,
+    sizeBytes?: number | null
+  }[] | null,
+  scale?: {
+    docsUrl?: string | null | null,
+    minimumTier?: string | null,
+    scaleUrl?: string | null
+  } | null,
+  unusedIndexes?: {
+    accessCount?: number | null,
+    collation?: {
+    } | null,
+    index?: {
+    }[] | null,
+    name?: string | null,
+    namespace?: string | null,
+    shards?: string[] | null,
+    since?: string | null,
+    sizeBytes?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPerformanceAdvisorNamespaces
+
+`performanceAdvisor.listPerformanceAdvisorNamespaces`
+
+Return All Namespaces for One Host: returns up to 20 namespaces for collections experiencing slow queries on the specified host
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.performanceAdvisor.listPerformanceAdvisorNamespaces({ groupId: '5f43e7f0a1b2c3d4e5f60718', processId: 'cluster0-shard-00-00.abcde.mongodb.net:27017' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `duration` | `number` | No | Length of time expressed during which the query finds suggested indexes among the managed namespaces in the cluster. This parameter expresses its value in milliseconds. - If you don't specify the **since** parameter, the endpoint returns data covering the duration before the current time. - If you specify neither the **duration** nor **since** parameters, the endpoint returns data from the previous 24 hours. |
+| `processId` | `string` | Yes | Combination of host and port that serves the MongoDB process. The host must be the hostname, FQDN, IPv4 address, or IPv6 address of the host that runs the MongoDB process (`mongod` or `mongos`). The port must be the IANA port on which the MongoDB process listens for requests. |
+| `since` | `number` | No | Date and time from which the query retrieves the suggested indexes. This parameter expresses its value in the number of milliseconds that have elapsed since the [UNIX epoch](https://en.wikipedia.org/wiki/Unix_time). - If you don't specify the **duration** parameter, the endpoint returns data covering from the **since** value and the current time. - If you specify neither the **duration** nor the **since** parameters, the endpoint returns data from the previous 24 hours. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespaces` | `object[] \| null` | No | List that contains each combination of database, collection, and type on the specified host. |
+
+<AccordionGroup>
+<Accordion title="namespaces full type">
+
+```text
+{
+  namespace?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSchemaAdvice
+
+`performanceAdvisor.listSchemaAdvice`
+
+Return Schema Advice: returns the schema suggestions that the Performance Advisor detects
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.performanceAdvisor.listSchemaAdvice({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object \| null` | No | Response that contains Performance Advisor schema suggestions. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `locations` | `string[] \| null` | No | URLs of resources created by this request. |
+| `status` | `number \| null` | No | HTTP status code returned with this response. |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  message?: string | null,
+  recommendations?: {
+    affectedNamespaces?: {
+      namespace?: string | null | null,
+      triggers?: {
+        description?: string | null,
+        triggerType?: string | null
+      }[] | null
+    }[] | null,
+    description?: string | null,
+    recommendation?: string | null
+  }[] | null,
+  scale?: {
+    docsUrl?: string | null | null,
+    minimumTier?: string | null,
+    scaleUrl?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSlowQueryLogs
+
+`performanceAdvisor.listSlowQueryLogs`
+
+Return Slow Queries: returns log lines for slow queries that the Performance Advisor and Query Profiler identified
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.performanceAdvisor.listSlowQueryLogs({ groupId: '5f43e7f0a1b2c3d4e5f60718', processId: 'cluster0-shard-00-00.abcde.mongodb.net:27017' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `duration` | `number` | No | Length of time expressed during which the query finds slow queries among the managed namespaces in the cluster. This parameter expresses its value in milliseconds. - If you don't specify the **since** parameter, the endpoint returns data covering the duration before the current time. - If you specify neither the **duration** nor **since** parameters, the endpoint returns data from the previous 24 hours. |
+| `namespaces` | `string[]` | No | Namespaces from which to retrieve slow queries. A namespace consists of one database and one collection resource written as `.`: `<database>.<collection>`. To include multiple namespaces, pass the parameter multiple times delimited with an ampersand (`&`) between each namespace. Omit this parameter to return results for all namespaces. |
+| `nLogs` | `number` | No | Maximum number of lines from the log to return. |
+| `processId` | `string` | Yes | Combination of host and port that serves the MongoDB process. The host must be the hostname, FQDN, IPv4 address, or IPv6 address of the host that runs the MongoDB process (`mongod` or `mongos`). The port must be the IANA port on which the MongoDB process listens for requests. |
+| `since` | `number` | No | Date and time from which the query retrieves the slow queries. This parameter expresses its value in the number of milliseconds that have elapsed since the [UNIX epoch](https://en.wikipedia.org/wiki/Unix_time). - If you don't specify the **duration** parameter, the endpoint returns data covering from the **since** value and the current time. - If you specify neither the **duration** nor the **since** parameters, the endpoint returns data from the previous 24 hours. |
+| `includeMetrics` | `boolean` | No | Whether or not to include metrics extracted from the slow query log as separate fields. |
+| `includeReplicaState` | `boolean` | No | Whether or not to include the replica state of the host when the slow query log was generated as a separate field. |
+| `includeOpType` | `boolean` | No | Whether or not to include the operation type (read/write/command) extracted from the slow query log as a separate field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slowQueries` | `object[] \| null` | No | List of operations that the Performance Advisor detected that took longer to execute than a specified threshold. |
+
+<AccordionGroup>
+<Accordion title="slowQueries full type">
+
+```text
+{
+  line?: string | null,
+  metrics?: {
+    docsExamined?: number | null,
+    docsExaminedReturnedRatio?: number | null,
+    docsReturned?: number | null,
+    fromUserConnection?: boolean | null,
+    hasAutoEmbedding?: boolean | null,
+    hasIndexCoverage?: boolean | null,
+    hasRerank?: boolean | null,
+    hasSort?: boolean | null,
+    keysExamined?: number | null,
+    keysExaminedReturnedRatio?: number | null,
+    numYields?: number | null,
+    operationExecutionTime?: number | null,
+    responseLength?: number | null,
+    tokensUsed?: number | null
+  } | null,
+  namespace?: string | null,
+  opType?: string | null,
+  replicaState?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSuggestedIndexes
+
+`performanceAdvisor.listSuggestedIndexes`
+
+Return All Suggested Indexes: returns the indexes that the Performance Advisor suggests (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.performanceAdvisor.listSuggestedIndexes({ groupId: '5f43e7f0a1b2c3d4e5f60718', processId: 'cluster0-shard-00-00.abcde.mongodb.net:27017' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+| `duration` | `number` | No | Length of time expressed during which the query finds suggested indexes among the managed namespaces in the cluster. This parameter expresses its value in milliseconds. - If you don't specify the **since** parameter, the endpoint returns data covering the duration before the current time. - If you specify neither the **duration** nor **since** parameters, the endpoint returns data from the previous 24 hours. |
+| `namespaces` | `string[]` | No | Namespaces from which to retrieve suggested indexes. A namespace consists of one database and one collection resource written as `.`: `<database>.<collection>`. To include multiple namespaces, pass the parameter multiple times delimited with an ampersand (`&`) between each namespace. Omit this parameter to return results for all namespaces. |
+| `nExamples` | `number` | No | Maximum number of example queries that benefit from the suggested index. |
+| `nIndexes` | `number` | No | Number that indicates the maximum indexes to suggest. |
+| `processId` | `string` | Yes | Combination of host and port that serves the MongoDB process. The host must be the hostname, FQDN, IPv4 address, or IPv6 address of the host that runs the MongoDB process (`mongod` or `mongos`). The port must be the IANA port on which the MongoDB process listens for requests. |
+| `since` | `number` | No | Date and time from which the query retrieves the suggested indexes. This parameter expresses its value in the number of milliseconds that have elapsed since the [UNIX epoch](https://en.wikipedia.org/wiki/Unix_time). - If you don't specify the **duration** parameter, the endpoint returns data covering from the **since** value and the current time. - If you specify neither the **duration** nor the **since** parameters, the endpoint returns data from the previous 24 hours. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Explanation of Performance Advisor availability limitations on the current tier. |
+| `scale` | `object \| null` | No | Information on scaling the cluster to a tier that supports the requested feature. Present only when the feature is unavailable on the cluster's current tier. |
+| `shapes` | `object[] \| null` | No | List of query predicates, sorts, and projections that the Performance Advisor suggests. |
+| `suggestedIndexes` | `object[] \| null` | No | List that contains the documents with information about the indexes that the Performance Advisor suggests. |
+
+<AccordionGroup>
+<Accordion title="scale full type">
+
+```text
+{
+  docsUrl?: string | null | null,
+  minimumTier?: string | null,
+  scaleUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shapes full type">
+
+```text
+{
+  avgMs?: number | null,
+  count?: number | null,
+  id?: string | null,
+  inefficiencyScore?: number | null,
+  namespace?: string | null,
+  operations?: {
+    predicates?: {
+    }[] | null,
+    raw?: string | null | null,
+    stats?: {
+      ms?: number | null,
+      nReturned?: number | null,
+      nScanned?: number | null,
+      ts?: number | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="suggestedIndexes full type">
+
+```text
+{
+  avgObjSize?: number | null,
+  collation?: {
+  } | null,
+  id?: string | null,
+  impact?: string[] | null,
+  index?: Record<string, number>[] | null,
+  namespace?: string | null,
+  weight?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

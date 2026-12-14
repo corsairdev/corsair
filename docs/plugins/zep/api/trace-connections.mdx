@@ -1,0 +1,601 @@
+---
+title: "Zep API: Trace Connections"
+sidebarTitle: "Trace Connections"
+description: "Zep API reference for Trace Connections: 9 `zep.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zep API reference](/plugins/zep/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`traceConnections.create`
+
+Create a trace connection. Verify a provider credential before Zep stores it. Both providers accept 1 to 60 requests per minute and an optional retention window.
+
+**Risk:** `write`
+
+```ts
+await corsair.zep.api.traceConnections.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_url` | `string` | No | APIURL is an optional custom provider endpoint. |
+| `credential` | `string` | No | Credential is the write-only provider credential. |
+| `name` | `string` | No | Name is the connection name. |
+| `provider` | `braintrust \| langsmith` | No | Provider is the Braintrust or LangSmith provider. |
+| `requests_per_minute` | `number` | No | RequestsPerMinute is the request rate limit from 1 to 60 per minute. |
+| `retention_days` | `number` | No | RetentionDays is an optional retention window in days. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | CreatedAt is the resource creation time. |
+| `credential_hint` | `string \| null` | No | CredentialHint contains the final four characters of the credential. |
+| `credential_version` | `number \| null` | No | CredentialVersion is the current credential version. |
+| `import_count` | `number \| null` | No | ImportCount is the number of non-deleted imports that use this connection. |
+| `last_verified_at` | `string \| null` | No | LastVerifiedAt is the last successful credential verification time. |
+| `name` | `string \| null` | No | Name is the display name. |
+| `provider` | `string \| null` | No | Provider is the Braintrust or LangSmith provider. |
+| `provider_organization_id` | `string \| null` | No | ProviderOrganizationID is the provider organization identifier. |
+| `provider_organization_name` | `string \| null` | No | ProviderOrganizationName is the provider organization name. |
+| `settings` | `object \| null` | No | — |
+| `status` | `string \| null` | No | Status is the provider verification status. |
+| `updated_at` | `string \| null` | No | UpdatedAt is the last resource update time. |
+| `uuid` | `string \| null` | No | UUID is the trace connection identifier. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  api_url?: string | null,
+  requests_per_minute?: number | null,
+  retention_days?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`traceConnections.delete`
+
+Delete a trace connection. Delete a trace connection that no active trace import uses. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zep.api.traceConnections.delete({ connection_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_uuid` | `string` | Yes | Trace connection UUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`traceConnections.get`
+
+Get a trace connection. Read one trace connection. The response includes a credential hint and never includes the credential.
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.traceConnections.get({ connection_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_uuid` | `string` | Yes | Trace connection UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | CreatedAt is the resource creation time. |
+| `credential_hint` | `string \| null` | No | CredentialHint contains the final four characters of the credential. |
+| `credential_version` | `number \| null` | No | CredentialVersion is the current credential version. |
+| `import_count` | `number \| null` | No | ImportCount is the number of non-deleted imports that use this connection. |
+| `last_verified_at` | `string \| null` | No | LastVerifiedAt is the last successful credential verification time. |
+| `name` | `string \| null` | No | Name is the display name. |
+| `provider` | `string \| null` | No | Provider is the Braintrust or LangSmith provider. |
+| `provider_organization_id` | `string \| null` | No | ProviderOrganizationID is the provider organization identifier. |
+| `provider_organization_name` | `string \| null` | No | ProviderOrganizationName is the provider organization name. |
+| `settings` | `object \| null` | No | — |
+| `status` | `string \| null` | No | Status is the provider verification status. |
+| `updated_at` | `string \| null` | No | UpdatedAt is the last resource update time. |
+| `uuid` | `string \| null` | No | UUID is the trace connection identifier. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  api_url?: string | null,
+  requests_per_minute?: number | null,
+  retention_days?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTrace
+
+`traceConnections.getTrace`
+
+Get a source trace. Read one trace and optionally preview a mapping. Example body: &#123;"provider_project_id":"project_123","trace_id":"trace-123","mapping":&#123;"task_family":&#123;"source":"fixed","value":"support"&#125;&#125;&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.traceConnections.getTrace({ connection_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', provider_project_id: 'example', trace_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_uuid` | `string` | Yes | Trace connection UUID |
+| `mapping` | `object` | No | — |
+| `provider_project_id` | `string` | Yes | The developer supplies the project ID from the selected provider. |
+| `trace_id` | `string` | Yes | TraceID is the provider trace identifier. |
+
+<AccordionGroup>
+<Accordion title="mapping full type">
+
+```text
+{
+  content?: {
+    include_system_messages?: boolean,
+    metadata_keys?: string[]
+  },
+  include_outcomes?: (succeeded | failed | partial | abandoned | unknown)[],
+  objective?: {
+    key?: string,
+    source?: first_user_message | root_input | metadata
+  },
+  outcome?: {
+    failed_below?: number,
+    key?: string,
+    name?: string,
+    rule?: score | metadata | error,
+    succeeded_at_or_above?: number,
+    values?: Record<string, string>
+  }[],
+  score_verifier?: boolean,
+  task_family?: {
+    fallback?: string,
+    key?: string,
+    prefix?: string,
+    source?: fixed | metadata | tag_prefix | name | infer,
+    value?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `preview` | `object \| null` | No | — |
+| `trace` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="preview full type">
+
+```text
+{
+  event_count?: number | null,
+  mapping_result?: {
+    metadata?: Record<string, any> | null,
+    objective?: string | null,
+    outcome?: string | null,
+    outcome_rule?: string | null,
+    scores?: Record<string, number> | null,
+    task_family?: string | null,
+    verification?: string | null
+  } | null,
+  skip_reason?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trace full type">
+
+```text
+{
+  closed?: boolean | null,
+  ended_at?: string | null,
+  has_error?: boolean | null,
+  imported_traces?: {
+    agent_uuid?: string | null,
+    import_uuid?: string | null,
+    trace_uuid?: string | null
+  }[] | null,
+  last_activity_at?: string | null,
+  metadata?: Record<string, any> | null,
+  name?: string | null,
+  scores?: Record<string, number> | null,
+  source_revision?: string | null,
+  source_url?: string | null,
+  span_count?: number | null,
+  spans?: {
+    created_at?: string | null,
+    ended_at?: string | null,
+    error?: string | null,
+    input?: {
+    } | null,
+    kind?: string | null,
+    metadata?: Record<string, any> | null,
+    model?: string | null,
+    name?: string | null,
+    output?: {
+    } | null,
+    parent_span_id?: string | null,
+    span_id?: string | null,
+    started_at?: string | null,
+    tool_name?: string | null
+  }[] | null,
+  started_at?: string | null,
+  tags?: string[] | null,
+  trace_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`traceConnections.list`
+
+List trace connections. List trace connections in the current Zep project.
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.traceConnections.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | The maximum number of items in one page. The SDK method returns a pager. In Python, `.items` holds only the first page. In TypeScript, `.data` holds only the first page. To read every page, iterate the pager: use `for` or `list(...)` in Python, or `for await` in TypeScript. In Go, the method returns one page, and `Iterator()` reads all pages. |
+| `cursor` | `string` | No | Opaque page cursor |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Items contains the trace connections on this page. Example: [&#123;"uuid":"8c78a85e-eac2-4f57-b5f5-59a68a1e77a1"&#125;]. |
+| `next_cursor` | `string \| null` | No | NextCursor is the cursor for the next page. |
+| `total_size` | `number \| null` | No | TotalSize is the number of matching connections. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created_at?: string | null,
+  credential_hint?: string | null,
+  credential_version?: number | null,
+  import_count?: number | null,
+  last_verified_at?: string | null,
+  name?: string | null,
+  provider?: string | null,
+  provider_organization_id?: string | null,
+  provider_organization_name?: string | null,
+  settings?: {
+    api_url?: string | null,
+    requests_per_minute?: number | null,
+    retention_days?: number | null
+  } | null,
+  status?: string | null,
+  updated_at?: string | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProjects
+
+`traceConnections.listProjects`
+
+List provider projects. List provider projects with the page_size and cursor query parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.traceConnections.listProjects({ connection_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_uuid` | `string` | Yes | Trace connection UUID |
+| `page_size` | `number` | No | The maximum number of items in one page. The SDK method returns a pager. In Python, `.items` holds only the first page. In TypeScript, `.data` holds only the first page. To read every page, iterate the pager: use `for` or `list(...)` in Python, or `for await` in TypeScript. In Go, the method returns one page, and `Iterator()` reads all pages. |
+| `cursor` | `string` | No | Provider page cursor |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Items contains the provider projects on this page. Example: [&#123;"id":"project_123","name":"Support"&#125;]. |
+| `next_cursor` | `string \| null` | No | NextCursor is the provider cursor for the next page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created_at?: string | null,
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTraces
+
+`traceConnections.listTraces`
+
+List source traces. Filter provider traces. Example body: &#123;"provider_project_id":"project_123","filter":&#123;"started_after":"2026-01-01T00:00:00Z"&#125;&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.traceConnections.listTraces({ connection_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', provider_project_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_uuid` | `string` | Yes | Trace connection UUID |
+| `page_size` | `number` | No | The maximum number of items in one page. The SDK method returns a pager. In Python, `.items` holds only the first page. In TypeScript, `.data` holds only the first page. To read every page, iterate the pager: use `for` or `list(...)` in Python, or `for await` in TypeScript. In Go, the method returns one page, and `Iterator()` reads all pages. |
+| `cursor` | `string` | No | Opaque page cursor |
+| `filter` | `object` | No | — |
+| `provider_project_id` | `string` | Yes | The developer supplies the project ID from the selected provider. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  has_error?: boolean,
+  metadata?: Record<string, any>,
+  name?: string,
+  scores?: {
+    max?: number,
+    min?: number,
+    name?: string
+  }[],
+  started_after?: string,
+  started_before?: string,
+  tags_all?: string[],
+  tags_any?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Items contains the source trace summaries on this page. Example: [&#123;"trace_id":"trace_123","name":"Support trace"&#125;]. |
+| `next_cursor` | `string \| null` | No | NextCursor is the cursor for the next provider page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  closed?: boolean | null,
+  ended_at?: string | null,
+  has_error?: boolean | null,
+  imported_traces?: {
+    agent_uuid?: string | null,
+    import_uuid?: string | null,
+    trace_uuid?: string | null
+  }[] | null,
+  last_activity_at?: string | null,
+  metadata?: Record<string, any> | null,
+  name?: string | null,
+  scores?: Record<string, number> | null,
+  source_revision?: string | null,
+  source_url?: string | null,
+  span_count?: number | null,
+  started_at?: string | null,
+  tags?: string[] | null,
+  trace_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`traceConnections.update`
+
+Update a trace connection. Verify changed settings before Zep stores them. A request that changes api_url must also include credential. Otherwise Zep returns 400 invalid_request. Both providers accept 1 to 60 requests per minute and an optional retention window. Example request: &#123;"requests_per_minute":60,"retention_days":30&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.zep.api.traceConnections.update({ connection_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_uuid` | `string` | Yes | Trace connection UUID |
+| `api_url` | `string` | No | APIURL is the new custom provider endpoint, when supplied. A request that changes api_url must also include credential. |
+| `credential` | `string` | No | Credential is the new write-only provider credential, when supplied. |
+| `name` | `string` | No | Name is the new connection name, when supplied. |
+| `requests_per_minute` | `number` | No | RequestsPerMinute is the new request rate limit, when supplied. |
+| `retention_days` | `number` | No | RetentionDays is the new retention window in days, when supplied. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | CreatedAt is the resource creation time. |
+| `credential_hint` | `string \| null` | No | CredentialHint contains the final four characters of the credential. |
+| `credential_version` | `number \| null` | No | CredentialVersion is the current credential version. |
+| `import_count` | `number \| null` | No | ImportCount is the number of non-deleted imports that use this connection. |
+| `last_verified_at` | `string \| null` | No | LastVerifiedAt is the last successful credential verification time. |
+| `name` | `string \| null` | No | Name is the display name. |
+| `provider` | `string \| null` | No | Provider is the Braintrust or LangSmith provider. |
+| `provider_organization_id` | `string \| null` | No | ProviderOrganizationID is the provider organization identifier. |
+| `provider_organization_name` | `string \| null` | No | ProviderOrganizationName is the provider organization name. |
+| `settings` | `object \| null` | No | — |
+| `status` | `string \| null` | No | Status is the provider verification status. |
+| `updated_at` | `string \| null` | No | UpdatedAt is the last resource update time. |
+| `uuid` | `string \| null` | No | UUID is the trace connection identifier. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  api_url?: string | null,
+  requests_per_minute?: number | null,
+  retention_days?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verify
+
+`traceConnections.verify`
+
+Verify a trace connection. Check the provider credential and update the connection status.
+
+**Risk:** `write`
+
+```ts
+await corsair.zep.api.traceConnections.verify({ connection_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_uuid` | `string` | Yes | Trace connection UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | CreatedAt is the resource creation time. |
+| `credential_hint` | `string \| null` | No | CredentialHint contains the final four characters of the credential. |
+| `credential_version` | `number \| null` | No | CredentialVersion is the current credential version. |
+| `import_count` | `number \| null` | No | ImportCount is the number of non-deleted imports that use this connection. |
+| `last_verified_at` | `string \| null` | No | LastVerifiedAt is the last successful credential verification time. |
+| `name` | `string \| null` | No | Name is the display name. |
+| `provider` | `string \| null` | No | Provider is the Braintrust or LangSmith provider. |
+| `provider_organization_id` | `string \| null` | No | ProviderOrganizationID is the provider organization identifier. |
+| `provider_organization_name` | `string \| null` | No | ProviderOrganizationName is the provider organization name. |
+| `settings` | `object \| null` | No | — |
+| `status` | `string \| null` | No | Status is the provider verification status. |
+| `updated_at` | `string \| null` | No | UpdatedAt is the last resource update time. |
+| `uuid` | `string \| null` | No | UUID is the trace connection identifier. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  api_url?: string | null,
+  requests_per_minute?: number | null,
+  retention_days?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,454 @@
+---
+title: "Zoho Projects API: Holidays"
+sidebarTitle: "Holidays"
+description: "Zoho Projects API reference for Holidays: 7 `zohoprojects.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Projects API reference](/plugins/zohoprojects/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createAHolidayList
+
+`holidays.createAHolidayList`
+
+Create a holiday list in the Zoho Projects portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.holidays.createAHolidayList({ portal_id: '123456789', name: 'Zylker Inventory' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `name` | `string` | Yes | Enter the holiday list name. |
+| `holidays` | `object[]` | No | Specify the holidays in the list. |
+| `associated_business_hours` | `object[]` | No | Enter the business hours' details to associate. |
+
+<AccordionGroup>
+<Accordion title="holidays full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  holiday_date?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="associated_business_hours full type">
+
+```text
+{
+  id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `created_time` | `string \| null` | No | — |
+| `updated_time` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`holidays.delete`
+
+Remove a holiday list from the Zoho Projects portal.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoprojects.api.holidays.delete({ portal_id: '123456789', holiday_list_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `holiday_list_id` | `string` | Yes | Identifier of a holiday list. Obtained from the [Get Holiday List API](setup/holidays#setup-holidays-get_holiday_lists) - the "id" field in the response corresponds to holiday-list_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`holidays.get`
+
+Retrieve holiday list details using its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.holidays.get({ portal_id: '123456789', holiday_list_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `holiday_list_id` | `string` | Yes | Identifier of a holiday list. Obtained from the [Get Holiday List API](setup/holidays#setup-holidays-get_holiday_lists) - the "id" field in the response corresponds to holiday-list_id. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getAssociatedBusinessHours
+
+`holidays.getAssociatedBusinessHours`
+
+Retrieve business hours associated with the holiday list.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.holidays.getAssociatedBusinessHours({ portal_id: '123456789', holiday_list_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `holiday_list_id` | `string` | Yes | Identifier of a holiday list. Obtained from the [Get Holiday List API](setup/holidays#setup-holidays-get_holiday_lists) - the "id" field in the response corresponds to holiday-list_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `associated_business_hours` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="associated_business_hours full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLists
+
+`holidays.getLists`
+
+Retrieve holiday lists from the Zoho Projects portal.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.holidays.getLists({ portal_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `filter` | `object` | No | Enter the filter criteria. |
+| `sort_by` | `string` | No | Enter the sort order.&lt;/br&gt; &lt;b&gt;Accepted values&lt;/b&gt;: &lt;code&gt;ASC(field_name)&lt;/code&gt; or &lt;code&gt;DESC(field_name)&lt;/code&gt; |
+| `page` | `number` | No | Enter the page number. |
+| `per_page` | `number` | No | Enter the number of entries to be displayed per page. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  criteria?: {
+    cfid?: number,
+    field_name?: string,
+    criteria_condition?: string,
+    value?: string[]
+  }[],
+  pattern?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_info` | `object \| null` | No | — |
+| `list_view_fields` | `object \| null` | No | — |
+| `holiday_list` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="page_info full type">
+
+```text
+{
+  per_page?: number | null,
+  has_next_page?: boolean | null,
+  page?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="list_view_fields full type">
+
+```text
+{
+  all?: {
+    is_removable?: boolean | null,
+    isLookupField?: boolean | null,
+    is_encrypted?: boolean | null,
+    is_custom_edit?: boolean | null,
+    column_name?: string | null,
+    is_editable?: boolean | null,
+    is_default_field?: boolean | null,
+    is_resolution?: boolean | null,
+    display_name?: string | null,
+    is_default?: boolean | null,
+    field_properties?: {
+    } | null,
+    table_name?: string | null,
+    is_default_unassociated?: boolean | null,
+    min_char?: number | null,
+    cfid?: string | null,
+    is_editform_only?: boolean | null,
+    is_pii?: boolean | null,
+    field_type_integer?: number | null,
+    max_char?: number | null,
+    data_type_integer?: number | null,
+    field_type?: string | null
+  }[] | null,
+  column_size?: {
+  } | null,
+  selected?: {
+    is_removable?: boolean | null,
+    isLookupField?: boolean | null,
+    is_encrypted?: boolean | null,
+    is_custom_edit?: boolean | null,
+    column_name?: string | null,
+    is_editable?: boolean | null,
+    is_default_field?: boolean | null,
+    is_resolution?: boolean | null,
+    display_name?: string | null,
+    is_default?: boolean | null,
+    field_properties?: {
+    } | null,
+    table_name?: string | null,
+    is_default_unassociated?: boolean | null,
+    min_char?: number | null,
+    cfid?: string | null,
+    is_editform_only?: boolean | null,
+    is_pii?: boolean | null,
+    field_type_integer?: number | null,
+    max_char?: number | null,
+    data_type_integer?: number | null,
+    field_type?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="holiday_list full type">
+
+```text
+{
+  created_time?: string | null,
+  updated_time?: string | null,
+  name?: string | null,
+  updated_by?: {
+    zpuid?: string | null,
+    full_name?: string | null,
+    id?: string | null
+  } | null,
+  associated_business_hours?: {
+    name?: string | null,
+    id?: string | null
+  }[] | null,
+  id?: string | null,
+  created_by?: {
+    zpuid?: string | null,
+    full_name?: string | null,
+    id?: string | null
+  } | null,
+  associated_business_hour_count?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`holidays.list`
+
+Retrieve holidays for the specified year from the Zoho Projects portal.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.holidays.list({ portal_id: '123456789', holiday_list_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `holiday_list_id` | `string` | Yes | Identifier of a holiday list. Obtained from the [Get Holiday List API](setup/holidays#setup-holidays-get_holiday_lists) - the "id" field in the response corresponds to holiday-list_id. |
+| `year` | `number` | No | Enter the year. |
+| `page` | `number` | No | Enter the page number. |
+| `per_page` | `number` | No | Enter the number of entries to be displayed per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `holidays` | `object[] \| null` | No | — |
+| `page_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="holidays full type">
+
+```text
+{
+  created_time?: string | null,
+  updated_time?: string | null,
+  holiday_date?: string | null,
+  name?: string | null,
+  id?: string | null,
+  holiday_list_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  per_page?: number | null,
+  has_next_page?: boolean | null,
+  page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`holidays.update`
+
+Modify the details of an holiday list in the Zoho Projects portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.holidays.update({ portal_id: '123456789', holiday_list_id: '123456789', name: 'Zylker Inventory' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `holiday_list_id` | `string` | Yes | Identifier of a holiday list. Obtained from the [Get Holiday List API](setup/holidays#setup-holidays-get_holiday_lists) - the "id" field in the response corresponds to holiday-list_id. |
+| `name` | `string` | Yes | Enter the holiday list name. |
+| `holidays` | `object` | No | Specify the holidays in the list. |
+| `associated_business_hours` | `object` | No | Enter the business hours' details. |
+
+<AccordionGroup>
+<Accordion title="holidays full type">
+
+```text
+{
+  add?: {
+    id?: string,
+    name?: string,
+    holiday_date?: string
+  }[],
+  update?: {
+    id?: string,
+    name?: string,
+    holiday_date?: string
+  }[],
+  delete?: {
+    id?: string,
+    name?: string,
+    holiday_date?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="associated_business_hours full type">
+
+```text
+{
+  add?: {
+    id?: string
+  }[],
+  remove?: {
+    id?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+

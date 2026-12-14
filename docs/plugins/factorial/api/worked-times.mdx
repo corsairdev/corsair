@@ -1,0 +1,160 @@
+---
+title: "Factorial API: Worked Times"
+sidebarTitle: "Worked Times"
+description: "Factorial API reference for Worked Times: 2 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`workedTimes.get`
+
+Reads a single Worked time.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.workedTimes.get({ id: '1_2024-07-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Composite worked time id combining the employee_id and date, formatted as &lt;employee_id&gt;_&lt;YYYY-MM-DD&gt;. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  employee_id?: string | null,
+  date?: string | null,
+  company_id?: string | null,
+  tracked_minutes?: number | null,
+  multiplied_minutes?: number | null,
+  pending_minutes?: number | null,
+  minutes?: number | null,
+  time_unit?: string | null,
+  worked_time_blocks?: {
+    minutes?: number | null,
+    time_type?: string | null,
+    extra_hour?: boolean | null,
+    complementary_hour?: boolean | null,
+    raw_minutes_in_cents?: number | null,
+    equivalent_minutes_in_cents?: number | null,
+    pool_type?: string | null,
+    date?: string | null,
+    approved?: boolean | null,
+    workable?: boolean | null,
+    in_schedule?: boolean | null,
+    time_range_category_id?: string | null,
+    employee_id?: string | null,
+    time_settings_break_configuration_id?: string | null,
+    time_range_category_name?: string | null
+  }[] | null,
+  day_type?: string | null,
+  id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`workedTimes.list`
+
+Reads all Worked times. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.workedTimes.list({ include_time_range_category: false, include_non_attendable_employees: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Composite worked time id combining the employee_id and date, formatted as &lt;employee_id&gt;_&lt;YYYY-MM-DD&gt;. |
+| `start_on` | `string` | No | Start of the date range to fetch worked times for (inclusive). Required together with end_on. |
+| `end_on` | `string` | No | End of the date range to fetch worked times for (inclusive). Required together with start_on. |
+| `employee_ids` | `string[]` | No | Employee IDs to filter the date-range query by. When omitted, all attendable employees are returned. |
+| `include_time_range_category` | `boolean` | Yes | Whether to include the time range category on each worked time block. |
+| `include_non_attendable_employees` | `boolean` | Yes | Whether to include employees excluded from attendance (attendable=false) in the result. Forced to true when filtering by a single employee, so their historical worked time is returned even if they are no longer attendable. |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    employee_id?: string | null,
+    date?: string | null,
+    company_id?: string | null,
+    tracked_minutes?: number | null,
+    multiplied_minutes?: number | null,
+    pending_minutes?: number | null,
+    minutes?: number | null,
+    time_unit?: string | null,
+    worked_time_blocks?: {
+      minutes?: number | null,
+      time_type?: string | null,
+      extra_hour?: boolean | null,
+      complementary_hour?: boolean | null,
+      raw_minutes_in_cents?: number | null,
+      equivalent_minutes_in_cents?: number | null,
+      pool_type?: string | null,
+      date?: string | null,
+      approved?: boolean | null,
+      workable?: boolean | null,
+      in_schedule?: boolean | null,
+      time_range_category_id?: string | null,
+      employee_id?: string | null,
+      time_settings_break_configuration_id?: string | null,
+      time_range_category_name?: string | null
+    }[] | null,
+    day_type?: string | null,
+    id?: string | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,445 @@
+---
+title: "Teamwork API: Project Updates"
+sidebarTitle: "Project Updates"
+description: "Teamwork API reference for Project Updates: 5 `teamwork.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Teamwork API reference](/plugins/teamwork/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projectUpdates.create`
+
+Post a status update on a project. Notifies the people in notifyIds.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamwork.api.projectUpdates.create({
+	path: { projectId: '1470497' },
+	body: {
+		update: { text: 'Design signed off, build starts Monday.', health: '2' },
+		notifyIds: '',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  projectId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  update?: {
+    text?: string,
+    health?: string
+  },
+  notifyIds?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updateId` | `string \| number \| boolean \| null` | No | — |
+| `STATUS` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`projectUpdates.delete`
+
+Delete a project update.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamwork.api.projectUpdates.delete({
+	path: { updateId: '1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  updateId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updateId` | `string \| number \| boolean \| null` | No | — |
+| `STATUS` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`projectUpdates.list`
+
+List project status updates. Filter with projectIds.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamwork.api.projectUpdates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | No | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  updatedAfter?: string,
+  projectStatus?: string,
+  orderMode?: asc | desc,
+  orderBy?: date | color | health | project | user | id,
+  createdAfter?: string,
+  projectId?: number,
+  pageSize?: number,
+  page?: number,
+  skipCounts?: boolean,
+  showDeleted?: boolean,
+  reactions?: boolean,
+  onlyStarredProjects?: boolean,
+  matchAllProjectTags?: boolean,
+  includeArchivedProjects?: boolean,
+  emoji?: boolean,
+  activeOnly?: boolean,
+  projectTagIds?: number[],
+  projectStatuses?: string[],
+  projectOwnerIds?: number[],
+  projectIds?: number[],
+  projectHealths?: number[],
+  projectHealth?: number[],
+  projectCompanyIds?: number[],
+  projectCategoryIds?: number[],
+  include?: (projects | createdBy | deletedBy | likes.users)[],
+  fields[
+    users
+  ]?: (id | firstName | lastName | title | email | companyId | company | isAdmin | isClientUser | isServiceAccount | type | deleted | avatarUrl | lengthOfDay | workingHoursId | workingHour | userRate | userCost | canAddProjects | updatedAt | teams)[],
+  fields[
+    projects
+  ]?: (id | name | type | status | company | companyId | categoryId | startPage | logoIcon | logoColor | updatedAt | isStarred | allowNotifyAnyone | notifyTaskAssignee | isBillable | timelogRequiresTask | activePages | projectNumber | projectNumberCounter)[],
+  fields[
+    projectUpdates
+  ]?: (id | projectId | text | isActive | health | color | dateCreated | deleted | deletedDate | numLikes | reactions)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `included` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `projectUpdates` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="included full type">
+
+```text
+{
+  projects?: {
+  } | null,
+  users?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  averageSpend?: number | null,
+  data?: {
+  } | null,
+  financialAverageSpend?: number | null,
+  limit?: number | null,
+  nextCursor?: string | null,
+  page?: {
+    count?: number | null,
+    hasMore?: boolean | null,
+    pageOffset?: number | null,
+    pageSize?: number | null
+  } | null,
+  prevCursor?: string | null,
+  timeAverageSpend?: number | null,
+  totalCapacity?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="projectUpdates full type">
+
+```text
+(
+  {
+    color?: string | null,
+    createdAt?: string | null,
+    createdBy?: number | null,
+    deleted?: boolean | null,
+    deletedAt?: string | null,
+    deletedBy?: number | null,
+    health?: number | null,
+    healthLabel?: string | null,
+    id?: number | null,
+    isActive?: boolean | null,
+    likeFromUserIDs?: (number | null)[] | null,
+    likeFromUsers?: (
+      {
+        id?: number | null,
+        meta?: {
+        } | null,
+        type?: string | null
+      } | null
+    )[] | null,
+    project?: {
+      id?: number | null,
+      meta?: {
+      } | null,
+      type?: string | null
+    } | null,
+    projectId?: number | null,
+    reactions?: {
+      counts?: {
+        dislike?: number | null,
+        frown?: number | null,
+        heart?: number | null,
+        joy?: number | null,
+        like?: number | null
+      } | null,
+      extendedReactions?: (
+        {
+          count?: number | null,
+          emoji?: string | null,
+          mine?: boolean | null
+        } | null
+      )[] | null,
+      mine?: (string | null)[] | null
+    } | null,
+    text?: string | null,
+    updatedAt?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## request
+
+`projectUpdates.request`
+
+Ask the project owner for a status update. Notifies the owner.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamwork.api.projectUpdates.request({
+	path: { projectId: '1470497' },
+	body: { userId: '753865', content: 'Could you post a status update before Friday\'s review?' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  projectId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  userId?: string,
+  content?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `STATUS` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## update
+
+`projectUpdates.update`
+
+Edit a project update.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamwork.api.projectUpdates.update({
+	path: { updateId: '1' },
+	body: {
+		update: { text: 'Design signed off, build starts Tuesday.' },
+		notifyIds: '',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  updateId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  update?: {
+    text?: string
+  },
+  notifyIds?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updateId` | `string \| number \| boolean \| null` | No | — |
+| `STATUS` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+

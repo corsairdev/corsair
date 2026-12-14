@@ -1,0 +1,356 @@
+---
+title: "HiBob API: Variable"
+sidebarTitle: "Variable"
+description: "HiBob API reference for Variable: 5 `hibob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`variable.create`
+
+Creates a new variable pay entry for the employee. On success, returns the new entry id. For multi-employee reads, use &lt;a href="https://apidocs.hibob.com/reference/get_bulk-people-variable" target="_blank"&gt;List variable pay entries for a list of employees&lt;/a&gt;.&lt;br /&gt;&lt;br /&gt; **Required permissions**: People's Data &gt; People's fields &gt; Variable Pay (Table) &gt; Edit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hibob.api.variable.create({
+	id: '1001',
+	amount: { currency: 'USD', value: 1 },
+	effectiveDate: '2025-01-06',
+	variableType: 'bonus',
+	paymentPeriod: 'monthly',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Employee ID. |
+| `effectiveDate` | `string` | Yes | The date this entry becomes effective (ISO 8601 date). |
+| `amount` | `object` | Yes | — |
+| `variableType` | `string` | Yes | The type of variable pay. Default values include Bonus, ExecutiveBonus, and Commission. Companies may add custom list values. |
+| `paymentPeriod` | `string` | Yes | The payment period for this variable entry. Possible values: Annual, Half-Yearly, Quarterly, Monthly. |
+| `companyPercent` | `number` | No | The employee's company on-target weight, in percentage. |
+| `departmentPercent` | `number` | No | The employee's department on-target weight, in percentage. |
+| `individualPercent` | `number` | No | The employee's individual on-target weight, in percentage. |
+| `reason` | `string` | No | The reason for this change. |
+| `customColumns` | `object` | No | Custom column values for this entry, keyed by column id. |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  value: number,
+  currency: string
+}
+```
+</Accordion>
+
+<Accordion title="customColumns full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entryId` | `number \| null` | No | The id of the newly created variable pay table entry. |
+
+
+
+---
+
+## delete
+
+`variable.delete`
+
+Deletes a variable pay entry for the given employee. Returns no content on success.&lt;br /&gt;&lt;br /&gt; **Required permissions**: People's Data &gt; People's fields &gt; Variable Pay (Table) &gt; Edit.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hibob.api.variable.delete({ id: '1001', entry_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Employee ID. |
+| `entry_id` | `number` | Yes | The Entry ID to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`variable.list`
+
+Returns a list of variable payments for a given employee. For multi-employee sync jobs, prefer &lt;a href="https://apidocs.hibob.com/reference/get_bulk-people-variable" target="_blank"&gt;List variable pay entries for a list of employees&lt;/a&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.variable.list({ id: '1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Employee ID. |
+| `includeArchived` | `boolean` | No | By default (false), archived columns are excluded from the response. When set to true, archived columns are included. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `object[] \| null` | No | — |
+| `restricted_columns` | `object \| null` | No | Indicates which columns were filtered from the response due to field-level permissions. This object is only present when the service user has partial column permissions. To learn more, see &lt;a href="https://apidocs.hibob.com/docs/employee-data-api-field-level-permissions#detecting-restricted-columns-in-api-responses" target="_blank"&gt;Field level permissions&lt;/a&gt;. |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+  id?: number | null,
+  effectiveDate?: string | null,
+  endEffectiveDate?: string | null,
+  isCurrent?: boolean | null,
+  canBeDeleted?: boolean | null,
+  amount?: {
+    value?: number | null,
+    currency?: string | null
+  } | null,
+  departmentPercent?: number | null,
+  individualPercent?: number | null,
+  payoutType?: string | null,
+  variableType?: string | null,
+  paymentPeriod?: string | null,
+  creationDate?: string | null,
+  endDate?: string | null,
+  modificationDate?: string | null,
+  percentageOfAnnualSalary?: number | null,
+  companyPercent?: number | null,
+  customColumns?: {
+  } | null,
+  change?: {
+    reason?: string | null,
+    changedBy?: string | null,
+    changedById?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="restricted_columns full type">
+
+```text
+{
+  no_view_permission?: string[] | null,
+  no_view_history_permission?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForEmployees
+
+`variable.listForEmployees`
+
+Returns variable pay table entries for all employees or a specific list of employees. Variable pay is a multi-current history table: an employee may have multiple variable types concurrently (for example Bonus and Commission), each with its own effective-date timeline. Responses include timeline fields such as `effectiveDate`, `endEffectiveDate`, and `isCurrent`.&lt;br /&gt; &lt;br /&gt; You can fetch employee IDs using the &lt;a href="https://apidocs.hibob.com/reference/post_people-search" target="_blank"&gt;People search&lt;/a&gt; endpoint.&lt;br /&gt; &lt;br /&gt; **&lt;b&gt;Required permissions&lt;/b&gt;** &lt;br /&gt; People's Data &gt; People's fields &gt; Variable Pay (Table) &gt; View history (and View on the table or required columns), or View for current-effective rows only.&lt;br /&gt; **For the employees**: People's Data &gt; Access data for &gt; Make sure the employees are in the list. Employees that are not listed and were specifically requested will be listed under `errors` in the response. &lt;br /&gt; &lt;br /&gt; **&lt;b&gt;Pagination&lt;/b&gt;** &lt;br /&gt; This endpoi
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.variable.listForEmployees({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Specifies the number of table entries to include on each page of the results. |
+| `cursor` | `string` | No | A marker representing the first item on the next page to read. Make sure to URL encode this value before you send it as a query parameter. To learn more, see &lt;a href="https://apidocs.hibob.com/docs/pagination" target="_blank"&gt;Pagination in Bob's API&lt;/a&gt;. |
+| `employeeIds` | `string` | No | Comma separated list of employee ids. Maximum employees per request: 200. If this parameter is not passed, the API will return table entries for all the employees for which the service user has the permission for. You can fetch employee IDs using the &lt;a href="https://apidocs.hibob.com/reference/post_people-search" target="_blank"&gt;People search&lt;/a&gt; endpoint. |
+| `includeArchived` | `boolean` | No | By default (false), archived columns are excluded from the response. When set to true, archived columns are included. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | Variable pay table entries grouped by employee. |
+| `response_metadata` | `object \| null` | No | Pagination metadata for the bulk response. |
+| `errors` | `object[] \| null` | No | Permission errors for employees that were requested but could not be read. In the live JSON payload this is an object keyed by employee ID (`{ "<employeeId>": { "error", "message" } }`); documented as an array of entries (same pattern as other bulk employee-table responses) so the schema stays strict without `additionalProperties`. |
+| `restricted_columns` | `object \| null` | No | Indicates which columns were filtered from the response due to field-level permissions. This object is only present when the service user has partial column permissions. To learn more, see &lt;a href="https://apidocs.hibob.com/docs/employee-data-api-field-level-permissions#detecting-restricted-columns-in-api-responses" target="_blank"&gt;Field level permissions&lt;/a&gt;. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  employeeId?: string | null,
+  values?: {
+    id?: number | null,
+    effectiveDate?: string | null,
+    endEffectiveDate?: string | null,
+    isCurrent?: boolean | null,
+    canBeDeleted?: boolean | null,
+    amount?: {
+      value?: number | null,
+      currency?: string | null
+    } | null,
+    departmentPercent?: number | null,
+    individualPercent?: number | null,
+    payoutType?: string | null,
+    variableType?: string | null,
+    paymentPeriod?: string | null,
+    creationDate?: string | null,
+    endDate?: string | null,
+    modificationDate?: string | null,
+    percentageOfAnnualSalary?: number | null,
+    companyPercent?: number | null,
+    customColumns?: {
+    } | null,
+    change?: {
+      reason?: string | null,
+      changedBy?: string | null,
+      changedById?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  employeeId?: string | null,
+  error?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="restricted_columns full type">
+
+```text
+{
+  no_view_permission?: string[] | null,
+  no_view_history_permission?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`variable.update`
+
+Updates an existing variable pay entry for the given employee. Send the full row (not a partial patch). Returns no content on success.&lt;br /&gt;&lt;br /&gt; **Required permissions**: People's Data &gt; People's fields &gt; Variable Pay (Table) &gt; Edit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hibob.api.variable.update({
+	id: '1001',
+	entry_id: 1,
+	amount: { currency: 'USD', value: 1 },
+	effectiveDate: '2025-01-06',
+	variableType: 'bonus',
+	paymentPeriod: 'monthly',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Employee ID. |
+| `entry_id` | `number` | Yes | The entry ID to update. |
+| `effectiveDate` | `string` | Yes | The date this entry becomes effective (ISO 8601 date). |
+| `amount` | `object` | Yes | — |
+| `variableType` | `string` | Yes | The type of variable pay. Default values include Bonus, ExecutiveBonus, and Commission. Companies may add custom list values. |
+| `paymentPeriod` | `string` | Yes | The payment period for this variable entry. Possible values: Annual, Half-Yearly, Quarterly, Monthly. |
+| `companyPercent` | `number` | No | The employee's company on-target weight, in percentage. |
+| `departmentPercent` | `number` | No | The employee's department on-target weight, in percentage. |
+| `individualPercent` | `number` | No | The employee's individual on-target weight, in percentage. |
+| `reason` | `string` | No | The reason for this change. |
+| `customColumns` | `object` | No | Custom column values for this entry, keyed by column id. |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  value: number,
+  currency: string
+}
+```
+</Accordion>
+
+<Accordion title="customColumns full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+

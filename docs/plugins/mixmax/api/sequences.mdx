@@ -1,0 +1,381 @@
+---
+title: "Mixmax API: Sequences"
+sidebarTitle: "Sequences"
+description: "Mixmax API reference for Sequences: 6 `mixmax.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mixmax API reference](/plugins/mixmax/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`sequences.cancel`
+
+Stop recipients of one Mixmax sequence; cancellation is one-way and deletes their open tasks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mixmax.api.sequences.cancel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `emails` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipients` | `string[]` | Yes | — |
+
+
+
+---
+
+## cancelAll
+
+`sequences.cancelAll`
+
+Stop the user’s recipients across every Mixmax sequence at once; cancelled recipients cannot be resumed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mixmax.api.sequences.cancelAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `string[]` | No | — |
+| `reason` | `string` | No | — |
+| `orgId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipients` | `string[]` | No | — |
+
+
+
+---
+
+## list
+
+`sequences.list`
+
+List the Mixmax sequences the user can access, including shared ones.
+
+**Risk:** `read`
+
+```ts
+await corsair.mixmax.api.sequences.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `folder` | `string` | No | — |
+| `expand` | `string` | No | — |
+| `fields` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `next` | `string` | No | — |
+| `previous` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `next` | `string` | No | — |
+| `hasNext` | `boolean` | No | — |
+| `previous` | `string` | No | — |
+| `hasPrevious` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  _id?: string,
+  userId?: string,
+  name?: string,
+  createdAt?: string,
+  stages?: any[],
+  variables?: string[],
+  cc?: {
+    email: string,
+    name?: string
+  }[],
+  bcc?: {
+    email: string,
+    name?: string
+  }[],
+  sendStagesAsReplies?: boolean,
+  linkTrackingEnabled?: boolean,
+  fileTrackingEnabled?: boolean,
+  notificationsEnabled?: boolean,
+  timezone?: string,
+  pausedBy?: string,
+  syncToOrg?: boolean,
+  folder?: {
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recipients.add
+
+`sequences.recipients.add`
+
+Add recipients to a Mixmax sequence: this starts emailing them the sequence unless each recipient is kept as a draft with scheduledAt false.
+
+**Risk:** `write`
+
+```ts
+await corsair.mixmax.api.sequences.recipients.add({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `recipients` | `object[]` | Yes | — |
+| `scheduledAt` | `number \| string` | No | — |
+| `enrich` | `boolean \| true \| false` | No | — |
+| `allowMissingVariables` | `boolean \| true \| false` | No | — |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  email: string,
+  variables?: {
+  },
+  scheduledAt?: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipients` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  id?: string,
+  email?: string,
+  stages?: string[],
+  status?: string,
+  errors?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recipients.list
+
+`sequences.recipients.list`
+
+List the recipients of one Mixmax sequence with their per-stage activity.
+
+**Risk:** `read`
+
+```ts
+await corsair.mixmax.api.sequences.recipients.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `sortBy` | `string` | No | — |
+| `sortDesc` | `boolean \| true \| false` | No | — |
+| `query` | `string` | No | — |
+| `analyticsFrom` | `string` | No | — |
+| `includeVariables` | `boolean \| true \| false` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id?: string,
+  sequenceId?: string,
+  userId?: string,
+  sequence?: {
+    _id?: string
+  },
+  to?: {
+    email?: string,
+    name?: string | null
+  },
+  state?: string,
+  completedReason?: string | null,
+  createdAt?: number,
+  lastStageSentOrdinal?: number | null,
+  analytics?: {
+    events?: {
+      opens?: number,
+      clicks?: number,
+      downloads?: number
+    }
+  },
+  stages?: {
+  }[],
+  variables?: {
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`sequences.search`
+
+Search sequence recipients across every accessible Mixmax sequence with their status and activity.
+
+**Risk:** `read`
+
+```ts
+await corsair.mixmax.api.sequences.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | — |
+| `recipients` | `string` | No | — |
+| `sequenceId` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `sortBy` | `string` | No | — |
+| `sortDesc` | `boolean \| true \| false` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sequences` | `object` | No | — |
+| `recipients` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="sequences full type">
+
+```text
+{
+  total?: number,
+  results?: {
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  total?: number,
+  results?: {
+    _id?: string,
+    recipientId?: string,
+    userId?: string,
+    sequenceId?: string,
+    email?: string,
+    domain?: string,
+    name?: string | null,
+    state?: string,
+    completedReason?: string | null,
+    createdAt?: number,
+    completedAt?: number | null,
+    lastStageProcessedAt?: number | null,
+    lastStageSentAt?: number | null,
+    lastStageSentOrdinal?: number | null,
+    nextStageScheduledAt?: number | null,
+    isActive?: number,
+    isPaused?: number,
+    isCompleted?: number,
+    wasSent?: number,
+    wasOpened?: number,
+    wasReplied?: number,
+    wasBounced?: number,
+    numOpens?: number,
+    numClicks?: number,
+    numDownloads?: number,
+    numDelivered?: number,
+    stages?: {
+    }[],
+    to?: {
+      email?: string,
+      name?: string | null
+    },
+    lastStageSent?: {
+      ordinal?: number,
+      processedAt?: number
+    },
+    sequence?: {
+      _id?: string,
+      name?: string
+    },
+    user?: {
+      email?: string,
+      name?: string
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

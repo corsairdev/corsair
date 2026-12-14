@@ -1,0 +1,600 @@
+---
+title: "SmartRecruiters API: Users"
+sidebarTitle: "Users"
+description: "SmartRecruiters API reference for Users: 10 `smartrecruiters.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SmartRecruiters API reference](/plugins/smartrecruiters/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`users.activate`
+
+Activate a user with given id. Users created via an API are not active. This method allows activating a user so he/she can sign in straight away. The user can sign in to the company's SmartRecruiters account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartrecruiters.api.users.activate({ id: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | user identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SmartRecruiters accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`users.create`
+
+Create a new user with an email, name, system role and language. The body can carry the new user's password, and the user can sign in to the company's account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartrecruiters.api.users.create({
+	firstName: 'Jane',
+	lastName: 'Doe',
+	systemRole: { id: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | — |
+| `firstName` | `string` | Yes | — |
+| `lastName` | `string` | Yes | — |
+| `systemRole` | `object` | Yes | — |
+| `externalData` | `string \| null` | No | — |
+| `ssoIdentifier` | `string` | No | — |
+| `ssoLoginMode` | `SSO \| PASSWORD \| null` | No | User level login mode setting. Possible values are: - SSO - user can login only through SSO - PASSWORD - user can login only by password Notice: This setting _CAN_ be configured always, but it will be respected only if: - SSO is enabled at company level - employee level SSO configuration functionality is enabled for company |
+| `language` | `object` | No | — |
+| `password` | `string` | No | — |
+| `location` | `object` | No | regionCode is not recommended to be used for countries other than the United States. |
+
+<AccordionGroup>
+<Accordion title="systemRole full type">
+
+```text
+{
+  id: string,
+  name?: string
+}
+```
+</Accordion>
+
+<Accordion title="language full type">
+
+```text
+{
+  code: bg | cs | da | de | el | en | es | es-MX | fi | fr | fr-CA | hr | hu | id | it | ja | lt | nl | no | pl | pt | pt-BR | ro | ru | sk | sl | sr | sv | th | tr | uk | vi | zh-CN | zh-TW | ka
+}
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  countryCode?: string,
+  regionCode?: string,
+  city?: string,
+  address?: string,
+  postalCode?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(any & {
+  email?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  systemRole?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  externalData?: string | null | null,
+  ssoIdentifier?: string | null | null,
+  ssoLoginMode?: string | null | null,
+  language?: {
+    code?: string | null
+  } | null
+})& {
+  id?: string | null,
+  active?: boolean | null,
+  updatedOn?: string | null,
+  personIdExternal?: string | null | null,
+  location?: {
+    country?: string | null,
+    countryCode?: string | null,
+    regionCode?: string | null,
+    region?: string | null,
+    city?: string | null,
+    address?: string | null,
+    postalCode?: string | null,
+    longitude?: string | null,
+    latitude?: string | null
+  } | null,
+  accessGroups?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deactivate
+
+`users.deactivate`
+
+Deactivate a user so they can no longer sign in.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartrecruiters.api.users.deactivate({ id: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | user identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SmartRecruiters accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`users.get`
+
+Get details of a user with given id.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.users.get({ id: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | user identifier |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(any & {
+  email?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  systemRole?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  externalData?: string | null | null,
+  ssoIdentifier?: string | null | null,
+  ssoLoginMode?: string | null | null,
+  language?: {
+    code?: string | null
+  } | null
+})& {
+  id?: string | null,
+  active?: boolean | null,
+  updatedOn?: string | null,
+  personIdExternal?: string | null | null,
+  location?: {
+    country?: string | null,
+    countryCode?: string | null,
+    regionCode?: string | null,
+    region?: string | null,
+    city?: string | null,
+    address?: string | null,
+    postalCode?: string | null,
+    longitude?: string | null,
+    latitude?: string | null
+  } | null,
+  accessGroups?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getMe
+
+`users.getMe`
+
+Get details of my user.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.users.getMe({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(any & {
+  email?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  systemRole?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  externalData?: string | null | null,
+  ssoIdentifier?: string | null | null,
+  ssoLoginMode?: string | null | null,
+  language?: {
+    code?: string | null
+  } | null
+})& {
+  id?: string | null,
+  active?: boolean | null,
+  updatedOn?: string | null,
+  personIdExternal?: string | null | null,
+  location?: {
+    country?: string | null,
+    countryCode?: string | null,
+    regionCode?: string | null,
+    region?: string | null,
+    city?: string | null,
+    address?: string | null,
+    postalCode?: string | null,
+    longitude?: string | null,
+    latitude?: string | null
+  } | null,
+  accessGroups?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`users.list`
+
+List users of your company.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | full-text search query based on firstName, lastName, email, externalData |
+| `personIdExternal` | `string[]` | No | Filter users by personIdExternal. Repeatable: personIdExternal=A&personIdExternal=B. Max 100 values. |
+| `limit` | `number` | No | number of elements to return. max value is 100 |
+| `pageId` | `string` | No | Unique identifier for the next page of users |
+| `updatedAfter` | `string` | No | ISO8601-formatted time boundaries for the user update time, Format: yyyy-MM-ddTHH:mm:ss.SSSZZ |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number \| null` | No | — |
+| `nextPageId` | `string \| null` | No | — |
+| `content` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  email?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  systemRole?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  externalData?: string | null | null,
+  ssoIdentifier?: string | null | null,
+  ssoLoginMode?: string | null | null,
+  language?: {
+    code?: string | null
+  } | null,
+  id?: string | null,
+  active?: boolean | null,
+  updatedOn?: string | null,
+  personIdExternal?: string | null | null,
+  accessGroups?: {
+    id?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resetPassword
+
+`users.resetPassword`
+
+Send a password reset email to a user. Send password recovery instruction to the email address associated with a user with a given id. The password will not be reset until the user with a given id creates a new password. SmartRecruiters emails the user password recovery instructions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartrecruiters.api.users.resetPassword({ id: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | user identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SmartRecruiters accepted the call; it answered with no body. |
+
+
+
+---
+
+## sendActivationEmail
+
+`users.sendActivationEmail`
+
+Send an activation email to a user with given id. Users created via an API are not active. This method is an alternative to activating a user directly and allows sending an activation email in which a user will have to open a link and follow instructions on a screen to activate his/her account. SmartRecruiters emails the user an activation link.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartrecruiters.api.users.sendActivationEmail({ id: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | user identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SmartRecruiters accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`users.update`
+
+Update a user with JSON Patch operations (for example their name, email or system role). The patch can change the user's email (their sign-in) and system role, which sets what they can see and do.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartrecruiters.api.users.update({
+	id: '5f3a1c9e2b7d4e8a6c0f1b2d',
+	operations: [{ op: 'replace', path: '/jobTitle', value: 'Recruiting Lead' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | user identifier |
+| `operations` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="operations full type">
+
+```text
+(
+  {
+    path: string
+  }& (
+    {
+      op?: add,
+      value: string | number | number | boolean | any[] | {
+      }
+    } | {
+      op?: remove
+    } | {
+      op?: replace,
+      value: string | number | number | boolean | any[] | {
+      }
+    } | {
+      op?: move,
+      from: string
+    } | {
+      op?: copy,
+      from: string
+    } | {
+      op?: test,
+      value: string | number | number | boolean | any[] | {
+      }
+    }
+  )
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(any & {
+  email?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  systemRole?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  externalData?: string | null | null,
+  ssoIdentifier?: string | null | null,
+  ssoLoginMode?: string | null | null,
+  language?: {
+    code?: string | null
+  } | null
+})& {
+  id?: string | null,
+  active?: boolean | null,
+  updatedOn?: string | null,
+  personIdExternal?: string | null | null,
+  location?: {
+    country?: string | null,
+    countryCode?: string | null,
+    regionCode?: string | null,
+    region?: string | null,
+    city?: string | null,
+    address?: string | null,
+    postalCode?: string | null,
+    longitude?: string | null,
+    latitude?: string | null
+  } | null,
+  accessGroups?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateAvatar
+
+`users.updateAvatar`
+
+Update a user's avatar image (multipart file).
+
+**Risk:** `write`
+
+```ts
+await corsair.smartrecruiters.api.users.updateAvatar({
+	id: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f',
+	file: { base64: 'SmFuZSBEb2UgLSBTZW5pb3IgQmFja2VuZCBFbmdpbmVlcg==', filename: 'jane-doe-resume.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | user identifier |
+| `file` | `string \| object \| custom` | Yes | The file to upload. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SmartRecruiters accepted the call; it answered with no body. |
+
+
+
+---
+

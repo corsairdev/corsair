@@ -1,0 +1,553 @@
+---
+title: "Amazon Selling Partner API: Product Fees"
+sidebarTitle: "Product Fees"
+description: "Amazon Selling Partner API reference for Product Fees: 3 `amazonsellingpartner.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getMyFeesEstimateForASIN
+
+`productFees.getMyFeesEstimateForASIN`
+
+Returns the estimated fees for the item indicated by the specified ASIN in the marketplace specified in the request body. You can call `getMyFeesEstimateForASIN` for an item on behalf of a selling partner before the selling partner sets the item's price. The selling partner can then take estimated fees into account. Each fees request must include an original identifier. This identifier is included in the fees estimate so you can correlate a fees estimate with the original request. Note: This identifier value is used to identify an estimate. Actual costs may vary. Search "fees" in Seller Central and consult the store-specific fee schedule for the most up-to-date information. Note: When using the `getMyFeesEstimateForASIN` operation with an ASIN, the fee estimates might be different. This is because these estimates use the item's catalog size, which might not always match the actual size of the item sent to Amazon. Body: FeesEstimateRequest. Amazon allows getMyFeesEstimateForASIN 1 call a second (burst 2).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.productFees.getMyFeesEstimateForASIN({
+	Asin: 'B07N4M94X4',
+	FeesEstimateRequest: {
+		MarketplaceId: 'ATVPDKIKX0DER',
+		IsAmazonFulfilled: false,
+		PriceToEstimateFees: {
+			ListingPrice: { CurrencyCode: 'USD', Amount: 10 },
+			Shipping: { CurrencyCode: 'USD', Amount: 10 },
+			Points: {
+				PointsNumber: 0,
+				PointsMonetaryValue: { CurrencyCode: 'USD', Amount: 0 },
+			},
+		},
+		Identifier: 'UmaS1',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Asin` | `string` | Yes | The Amazon Standard Identification Number (ASIN) of the item. |
+| `FeesEstimateRequest` | `object` | No | A product, marketplace, and proposed price used to request estimated fees. |
+
+<AccordionGroup>
+<Accordion title="FeesEstimateRequest full type">
+
+```text
+{
+  MarketplaceId: string,
+  IsAmazonFulfilled?: boolean,
+  PriceToEstimateFees: {
+    ListingPrice: {
+      CurrencyCode?: string,
+      Amount?: number
+    },
+    Shipping?: {
+      CurrencyCode?: string,
+      Amount?: number
+    },
+    Points?: {
+      PointsNumber?: number,
+      PointsMonetaryValue?: {
+        CurrencyCode?: string,
+        Amount?: number
+      }
+    }
+  },
+  Identifier: string,
+  OptionalFulfillmentProgram?: FBA_CORE | FBA_SNL | FBA_EFN
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the operation. |
+| `errors` | `object[] \| null` | No | A list of errors that may have occurred during the GetMyFeesEstimate operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  FeesEstimateResult?: {
+    Status?: string | null,
+    FeesEstimateIdentifier?: {
+      MarketplaceId?: string | null,
+      SellerId?: string | null,
+      IdType?: string | null,
+      IdValue?: string | null,
+      IsAmazonFulfilled?: boolean | null,
+      PriceToEstimateFees?: {
+        ListingPrice?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null,
+        Shipping?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null,
+        Points?: {
+          PointsNumber?: number | null,
+          PointsMonetaryValue?: {
+            CurrencyCode?: string | null,
+            Amount?: number | null
+          } | null
+        } | null
+      } | null,
+      SellerInputIdentifier?: string | null,
+      OptionalFulfillmentProgram?: string | null
+    } | null,
+    FeesEstimate?: {
+      TimeOfFeesEstimation?: string | null,
+      TotalFeesEstimate?: {
+        CurrencyCode?: string | null,
+        Amount?: number | null
+      } | null,
+      FeeDetailList?: {
+        FeeType?: string | null,
+        FeeAmount?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null,
+        FeePromotion?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null,
+        TaxAmount?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null,
+        FinalFee?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null,
+        IncludedFeeDetailList?: {
+          FeeType?: string | null,
+          FeeAmount?: {
+            CurrencyCode?: string | null,
+            Amount?: number | null
+          } | null,
+          FeePromotion?: {
+            CurrencyCode?: string | null,
+            Amount?: number | null
+          } | null,
+          TaxAmount?: {
+            CurrencyCode?: string | null,
+            Amount?: number | null
+          } | null,
+          FinalFee?: {
+            CurrencyCode?: string | null,
+            Amount?: number | null
+          } | null
+        }[] | null
+      }[] | null
+    } | null,
+    Error?: {
+      Type?: string | null,
+      Code?: string | null,
+      Message?: string | null,
+      Detail?: {
+      }[] | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMyFeesEstimateForSKU
+
+`productFees.getMyFeesEstimateForSKU`
+
+Returns the estimated fees for the item indicated by the specified seller SKU in the marketplace specified in the request body. Note: The parameters associated with this operation may contain special characters that require URL encoding to call the API. You can call `getMyFeesEstimateForSKU` for an item on behalf of a selling partner before the selling partner sets the item's price. The selling partner can then take any estimated fees into account. Each fees estimate request must include an original identifier. This identifier is included in the fees estimate so that you can correlate a fees estimate with the original request. Note: This identifier value is used to identify an estimate. Actual costs may vary. Search "fees" in Seller Central and consult the store-specific fee schedule for the most up-to-date information. Note: When sellers use the `getMyFeesEstimateForSKU` operation with their `SellerSKU`, they get accurate fees based on real item measurements, but only after they've sent their items to Amazon. Body: FeesEstimateRequest. Amazon allows getMyFeesEstimateForSKU 1 call a second (burst 2).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.productFees.getMyFeesEstimateForSKU({
+	SellerSKU: 'NW-TENT-2P-GRN',
+	FeesEstimateRequest: {
+		MarketplaceId: 'ATVPDKIKX0DER',
+		IsAmazonFulfilled: false,
+		PriceToEstimateFees: {
+			ListingPrice: { CurrencyCode: 'USD', Amount: 10 },
+			Shipping: { CurrencyCode: 'USD', Amount: 10 },
+			Points: {
+				PointsNumber: 0,
+				PointsMonetaryValue: { CurrencyCode: 'USD', Amount: 0 },
+			},
+		},
+		Identifier: 'UmaS1',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SellerSKU` | `string` | Yes | Used to identify an item in the given marketplace. SellerSKU is qualified by the seller's SellerId, which is included with every operation that you submit. |
+| `FeesEstimateRequest` | `object` | No | A product, marketplace, and proposed price used to request estimated fees. |
+
+<AccordionGroup>
+<Accordion title="FeesEstimateRequest full type">
+
+```text
+{
+  MarketplaceId: string,
+  IsAmazonFulfilled?: boolean,
+  PriceToEstimateFees: {
+    ListingPrice: {
+      CurrencyCode?: string,
+      Amount?: number
+    },
+    Shipping?: {
+      CurrencyCode?: string,
+      Amount?: number
+    },
+    Points?: {
+      PointsNumber?: number,
+      PointsMonetaryValue?: {
+        CurrencyCode?: string,
+        Amount?: number
+      }
+    }
+  },
+  Identifier: string,
+  OptionalFulfillmentProgram?: FBA_CORE | FBA_SNL | FBA_EFN
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the operation. |
+| `errors` | `object[] \| null` | No | A list of errors that may have occurred during the GetMyFeesEstimate operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  FeesEstimateResult?: {
+    Status?: string | null,
+    FeesEstimateIdentifier?: {
+      MarketplaceId?: string | null,
+      SellerId?: string | null,
+      IdType?: string | null,
+      IdValue?: string | null,
+      IsAmazonFulfilled?: boolean | null,
+      PriceToEstimateFees?: {
+        ListingPrice?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null,
+        Shipping?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null,
+        Points?: {
+          PointsNumber?: number | null,
+          PointsMonetaryValue?: {
+            CurrencyCode?: string | null,
+            Amount?: number | null
+          } | null
+        } | null
+      } | null,
+      SellerInputIdentifier?: string | null,
+      OptionalFulfillmentProgram?: string | null
+    } | null,
+    FeesEstimate?: {
+      TimeOfFeesEstimation?: string | null,
+      TotalFeesEstimate?: {
+        CurrencyCode?: string | null,
+        Amount?: number | null
+      } | null,
+      FeeDetailList?: {
+        FeeType?: string | null,
+        FeeAmount?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null,
+        FeePromotion?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null,
+        TaxAmount?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null,
+        FinalFee?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null,
+        IncludedFeeDetailList?: {
+          FeeType?: string | null,
+          FeeAmount?: {
+            CurrencyCode?: string | null,
+            Amount?: number | null
+          } | null,
+          FeePromotion?: {
+            CurrencyCode?: string | null,
+            Amount?: number | null
+          } | null,
+          TaxAmount?: {
+            CurrencyCode?: string | null,
+            Amount?: number | null
+          } | null,
+          FinalFee?: {
+            CurrencyCode?: string | null,
+            Amount?: number | null
+          } | null
+        }[] | null
+      }[] | null
+    } | null,
+    Error?: {
+      Type?: string | null,
+      Code?: string | null,
+      Message?: string | null,
+      Detail?: {
+      }[] | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMyFeesEstimates
+
+`productFees.getMyFeesEstimates`
+
+Returns the estimated fees for a list of products. Body: requests (required). Amazon allows getMyFeesEstimates 30 calls a minute (burst 1).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.productFees.getMyFeesEstimates({
+	requests: [{
+		FeesEstimateRequest: {
+			MarketplaceId: 'ATVPDKIKX0DER',
+			IsAmazonFulfilled: false,
+			PriceToEstimateFees: {
+				ListingPrice: { CurrencyCode: 'USD', Amount: 10 },
+				Shipping: { CurrencyCode: 'USD', Amount: 10 },
+				Points: {
+					PointsNumber: 0,
+					PointsMonetaryValue: { CurrencyCode: 'USD', Amount: 0 },
+				},
+			},
+			Identifier: 'UmaS1',
+		},
+		IdType: 'ASIN',
+		IdValue: 'asin123',
+	}, {
+		FeesEstimateRequest: {
+			MarketplaceId: 'A1AM78C64UM0Y8',
+			IsAmazonFulfilled: true,
+			PriceToEstimateFees: {
+				ListingPrice: { CurrencyCode: 'MXN', Amount: 10 },
+				Shipping: { CurrencyCode: 'MXN', Amount: 10 },
+				Points: {
+					PointsNumber: 0,
+					PointsMonetaryValue: { CurrencyCode: 'MXN', Amount: 0 },
+				},
+			},
+			Identifier: 'UmaS2',
+		},
+		IdType: 'SellerSKU',
+		IdValue: 'sku123',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requests` | `object[]` | Yes | Request for estimated fees for a list of products. |
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```text
+{
+  FeesEstimateRequest?: {
+    MarketplaceId: string,
+    IsAmazonFulfilled?: boolean,
+    PriceToEstimateFees: {
+      ListingPrice: {
+        CurrencyCode?: string,
+        Amount?: number
+      },
+      Shipping?: {
+        CurrencyCode?: string,
+        Amount?: number
+      },
+      Points?: {
+        PointsNumber?: number,
+        PointsMonetaryValue?: {
+          CurrencyCode?: string,
+          Amount?: number
+        }
+      }
+    },
+    Identifier: string,
+    OptionalFulfillmentProgram?: FBA_CORE | FBA_SNL | FBA_EFN
+  },
+  IdType: ASIN | SellerSKU,
+  IdValue: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Status?: string | null,
+  FeesEstimateIdentifier?: {
+    MarketplaceId?: string | null,
+    SellerId?: string | null,
+    IdType?: string | null,
+    IdValue?: string | null,
+    IsAmazonFulfilled?: boolean | null,
+    PriceToEstimateFees?: {
+      ListingPrice?: {
+        CurrencyCode?: string | null,
+        Amount?: number | null
+      } | null,
+      Shipping?: {
+        CurrencyCode?: string | null,
+        Amount?: number | null
+      } | null,
+      Points?: {
+        PointsNumber?: number | null,
+        PointsMonetaryValue?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null
+      } | null
+    } | null,
+    SellerInputIdentifier?: string | null,
+    OptionalFulfillmentProgram?: string | null
+  } | null,
+  FeesEstimate?: {
+    TimeOfFeesEstimation?: string | null,
+    TotalFeesEstimate?: {
+      CurrencyCode?: string | null,
+      Amount?: number | null
+    } | null,
+    FeeDetailList?: {
+      FeeType?: string | null,
+      FeeAmount?: {
+        CurrencyCode?: string | null,
+        Amount?: number | null
+      } | null,
+      FeePromotion?: {
+        CurrencyCode?: string | null,
+        Amount?: number | null
+      } | null,
+      TaxAmount?: {
+        CurrencyCode?: string | null,
+        Amount?: number | null
+      } | null,
+      FinalFee?: {
+        CurrencyCode?: string | null,
+        Amount?: number | null
+      } | null,
+      IncludedFeeDetailList?: {
+        FeeType?: string | null,
+        FeeAmount?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null,
+        FeePromotion?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null,
+        TaxAmount?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null,
+        FinalFee?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null
+      }[] | null
+    }[] | null
+  } | null,
+  Error?: {
+    Type?: string | null,
+    Code?: string | null,
+    Message?: string | null,
+    Detail?: {
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

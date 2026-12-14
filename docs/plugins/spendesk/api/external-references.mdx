@@ -1,0 +1,134 @@
+---
+title: "Spendesk API: External References"
+sidebarTitle: "External References"
+description: "Spendesk API reference for External References: 2 `spendesk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Spendesk API reference](/plugins/spendesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`externalReferences.list`
+
+Allowed Scopes: `experimental:external-reference:read` Returns the IDs Spendesk entities have in an external system (ERP), as one entry per (entity, external ID) pair. Filter by `entityIds` to get the external IDs of entities you already know, or by `externalIds` to resolve external IDs back to Spendesk entities — at least one of the two is required. Where the reference is stored is an implementation detail. Reference entities (`supplier`, `employee`, `analyticalField`, `analyticalFieldValue`, `costCenter`, `expenseCategory`, `customField`) are served from the entity registry; exportable entities (`payable`, `settlementAllocation`, `walletLoad`, `bankFee`, `documentaryEvidenceAttachment`, `creditNoteAllocation`) from the export state, where only exported entities carry an external ID; and the account kinds from the chart of accounts. The chart of accounts is addressed one account type at a time — `bankAccount`, `expenseAccount`, `taxAccount`, `supplierAccount`, `employeeAccount` or `reverseChargeAccount` — each returning only accounts of that type. An account's type is part of what identifies it, so there is no unqualified spelling. The suffix is required because `supplier` and `employee` already name reference entities. For these, `entityId` is the account id and `externalName` is the account name; archived accounts and accounts without an external ID are never returned, and `provider` and `source` are always null because an account row records no provenance — so filtering by either returns no accounts. `source` tells you who recorded the mapping: `native_integration` means a native ERP sync owns it and keeps it up to date, `public_api` means it was set through this API. Cached for up to 24 hours. Changes made through the API are returned by subsequent reads; changes made in Spendesk can take up to 24 hours to appear.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.externalReferences.list({ entityType: 'supplier' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityType` | `supplier \| employee \| analyticalField \| analyticalFieldValue \| costCenter \| expenseCategory \| customField \| bankAccount \| expenseAccount \| taxAccount \| supplierAccount \| employeeAccount \| reverseChargeAccount \| payable \| settlementAllocation \| walletLoad \| bankFee \| documentaryEvidenceAttachment \| creditNoteAllocation` | Yes | Kind of Spendesk entity. Reference entities: `supplier`, `employee`, `analyticalField`, `analyticalFieldValue`, `costCenter`, `expenseCategory`, `customField`. Chart of accounts, one account type at a time: `bankAccount`, `expenseAccount`, `taxAccount`, `supplierAccount`, `employeeAccount`, `reverseChargeAccount` — each also asserts the target account's own type. Exportable entities: `payable`, `settlementAllocation`, `walletLoad`, `bankFee`, `documentaryEvidenceAttachment`, `creditNoteAllocation`. |
+| `entityIds` | `string \| string[]` | No | Filter by Spendesk entity ids (comma-separated). |
+| `externalIds` | `string \| string[]` | No | Filter by external ids (comma-separated). |
+| `provider` | `string` | No | Filter by external system. |
+| `source` | `native_integration \| public_api` | No | Filter by who recorded the mapping. |
+| `first` | `number` | No | Cap the number of returned references. Not a paging cursor. |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    componentId?: string | null | null,
+    entityId?: string | null,
+    entityType?: string | null,
+    externalId?: string | null,
+    externalName?: string | null | null,
+    provider?: string | null | null,
+    source?: string | null | null,
+    updatedAt?: string | null | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## upsert
+
+`externalReferences.upsert`
+
+Allowed Scopes: `experimental:external-reference:write` Records the ID a Spendesk entity has in an external system (ERP), namespaced by `provider`. Re-sending the same `(entityType, provider, externalId)` updates the existing record. Recording an external ID for an exportable entity (payable, settlementAllocation, walletLoad, bankFee, documentaryEvidenceAttachment, creditNoteAllocation) also records that entity as exported to the given provider, and it will then appear under `GET /v1/experimental/integrations/export-status?status=exported`. Use it when you have genuinely exported the entity to your own system. For reference entities (`supplier`, `employee`, `analyticalField`, `analyticalFieldValue`, `costCenter`, `expenseCategory`, `customField`) the write only stores the mapping and has no export side effect. For the account kinds the external ID is set on the account itself, so `entityId` is the account id — never the id of the supplier or employee an account of that type points at — and `provider`, `externalName` and `componentId` are ignored, since an account row has nowhere to keep them. `provider` is still required because the other kinds need it; send any non-empty value. The account kinds are `bankAccount`, `expenseAccount`, `taxAccount`, `supplierAccount`, `employeeAccount` and `reverseChargeAccount`; each asserts the target account's own type, and the write is refused if it disagrees rather than applied to the wrong account. There is no unqualified spelling, since an account's type is part of what identifies it. An external ID must identify a single account, so a write is also refused when another active account of the same type and purpose already holds the value, and when a second reference in the same request gives one account a different external ID. Companies whose ERP is connected through a native integration cannot set external IDs at all: Spendesk talks to that ERP directly and owns the mappings end to end. For accounts that is what keeps the chart of accounts safe — it is synced from the ERP, and `externalId` is the ERP's own key, so an API value there would be overwritten by the next sync. Two exportable cases behave differently. While a native integration is mid-export for the entity the write is refused: that integration owns the export it is running and records its own external ID when the ERP answers. While a file-based export is mid-flight the external ID is stored but the export state is left untouched, since that export is not ours to complete. A native integration always takes precedence, and an API write never overwrites a value it owns. For a reference entity the write is refused when a native sync already records an external ID for that entity under the same `provider`, or when the external ID itself already belongs to a natively synced entity — a different `provider` is still accepted, since references are namespaced per ERP. For an exportable entity the write is refused whenever a native external ID is already recorded, whatever `provider` you send, because there is a single external ID per entity and component. Values you recorded through this API can be corrected freely. Purchase orders are not accepted: `externalPONumber` is set on the purchase order itself at creation time, so a second copy here would compete with it. Each reference gets its own `outcome`, in request order — `exported` when the entity is now recorded as exported, `recorded` when the external ID was stored but the export state was left alone, `mapped` for a reference-entity or account write, and `failed` with a `reason` otherwise. A batch may mix entity kinds, so it can partially succeed: check every entry rather than the status code alone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spendesk.api.externalReferences.upsert({
+	references: [{
+		entityType: 'supplier',
+		entityId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf',
+		provider: 'AP-1042',
+		externalId: 'AP-1042',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+| `references` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="references full type">
+
+```text
+{
+  componentId?: string,
+  entityId: string,
+  entityType: supplier | employee | analyticalField | analyticalFieldValue | costCenter | expenseCategory | customField | bankAccount | expenseAccount | taxAccount | supplierAccount | employeeAccount | reverseChargeAccount | payable | settlementAllocation | walletLoad | bankFee | documentaryEvidenceAttachment | creditNoteAllocation,
+  externalId: string,
+  externalName?: string,
+  provider: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    entityId?: string | null,
+    entityType?: string | null,
+    externalId?: string | null,
+    outcome?: string | null,
+    reason?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

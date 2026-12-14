@@ -1,0 +1,598 @@
+---
+title: "Segment API: Spaces"
+sidebarTitle: "Spaces"
+description: "Segment API reference for Spaces: 10 `segment.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Segment API reference](/plugins/segment/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`spaces.get`
+
+Get Space. Returns the Space by id. In order to successfully call this endpoint, the specified Workspace needs to have the Spaces feature enabled. Alpha in Segment's API: it may change.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.spaces.get({ spaceId: 'spa_9aQ1Lj62S4bomZKLF4DPqW' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Response for the getSpaceById endpoint. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  space?: {
+    id?: string | null,
+    slug?: string | null,
+    name?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`spaces.list`
+
+List Spaces. List Spaces. In order to successfully call this endpoint, the specified Workspace needs to have the Spaces feature enabled. Alpha in Segment's API: it may change.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.spaces.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object` | No | Pagination parameters. Every resource that returns a list of items in its `Output` object may contain a `PaginationInput` in its `Input` object. Required, though some of its fields are optional. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string,
+  count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Response for the list spaces endpoint. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  spaces?: {
+    id?: string | null,
+    slug?: string | null,
+    name?: string | null
+  }[] | null,
+  pagination?: {
+    current?: string | null,
+    next?: string | null | null,
+    previous?: string | null | null,
+    totalEntries?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schema.listEntityPaths
+
+`spaces.schema.listEntityPaths`
+
+List Entity Paths. Returns a list of Entity Paths for a Space. Alpha in Segment's API: it may change.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.spaces.schema.listEntityPaths({ spaceId: 'spa_9aQ1Lj62S4bomZKLF4DPqW' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `pagination` | `object` | No | Pagination parameters. Every resource that returns a list of items in its `Output` object may contain a `PaginationInput` in its `Input` object. Required, though some of its fields are optional. |
+| `search` | `string` | No | Filter paths by entity name or path name. This parameter exists in alpha. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string,
+  count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Response for the listEntityPaths endpoint. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  entityPaths?: {
+    id?: string | null,
+    entityName?: string | null,
+    pathName?: string | null,
+    entitySlug?: string | null,
+    relationshipSlugs?: string[] | null,
+    childRelationshipSlugs?: string[] | null,
+    parentRelationshipSlugPath?: string | null
+  }[] | null,
+  pagination?: {
+    current?: string | null,
+    next?: string | null | null,
+    previous?: string | null | null,
+    totalEntries?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schema.listEntityProperties
+
+`spaces.schema.listEntityProperties`
+
+List Properties from Entity. Returns a list of Properties for an Entity in a Space. Forward-only pagination : this endpoint does not support backward traversal. The pagination.previous field is always absent; use pagination.next to advance through pages. Alpha in Segment's API: it may change.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.spaces.schema.listEntityProperties({ spaceId: 'spa_9aQ1Lj62S4bomZKLF4DPqW', entitySlug: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `entitySlug` | `string` | Yes | — |
+| `pagination` | `object` | No | Pagination parameters. Every resource that returns a list of items in its `Output` object may contain a `PaginationInput` in its `Input` object. Required, though some of its fields are optional. |
+| `includeSampleValues` | `boolean` | No | When true, include sample values for each property. Defaults to false. This parameter exists in alpha. |
+| `samplesCount` | `number` | No | Max number of sample values to return per property. Defaults to 20, min 1, max 100. This parameter exists in alpha. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string,
+  count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Response for the listPropertiesFromEntity endpoint. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  entityProperties?: {
+    name?: string | null,
+    primaryKey?: boolean | null,
+    dataType?: string | null,
+    samples?: string[] | null
+  }[] | null,
+  pagination?: {
+    next?: string | null | null,
+    current?: string | null,
+    totalEntries?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schema.listEntityPropertySampleValues
+
+`spaces.schema.listEntityPropertySampleValues`
+
+List Sample Values from Entity Property. Returns sample values for an Entity Property in a Space. Alpha in Segment's API: it may change.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.spaces.schema.listEntityPropertySampleValues({ spaceId: 'spa_9aQ1Lj62S4bomZKLF4DPqW', entitySlug: 'example', propertyName: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `entitySlug` | `string` | Yes | — |
+| `propertyName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Response for the listSampleValuesFromEntityProperty endpoint. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  sampleValues?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schema.listEventProperties
+
+`spaces.schema.listEventProperties`
+
+List Properties from Event. Returns a list of Properties for an Event in a Space. Alpha in Segment's API: it may change.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.spaces.schema.listEventProperties({ spaceId: 'spa_9aQ1Lj62S4bomZKLF4DPqW', eventName: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `eventName` | `string` | Yes | — |
+| `pagination` | `object` | No | Pagination parameters. Every resource that returns a list of items in its `Output` object may contain a `PaginationInput` in its `Input` object. Required, though some of its fields are optional. |
+| `sortBy` | `lastSeenAt \| name` | No | Field to sort by. Defaults to 'lastSeenAt'. This parameter exists in alpha. |
+| `sortDir` | `asc \| desc` | No | Sort direction. Defaults to 'desc'. This parameter exists in alpha. |
+| `search` | `string` | No | Filter properties by name substring. This parameter exists in alpha. |
+| `includeSampleValues` | `boolean` | No | When true, include sample values for each property. Defaults to false. This parameter exists in alpha. |
+| `samplesCount` | `number` | No | Max number of sample values to return per property. Defaults to 20, min 1, max 100. This parameter exists in alpha. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string,
+  count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Response for the listPropertiesFromEvent endpoint. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  eventProperties?: {
+    name?: string | null,
+    type?: string | null,
+    eventName?: string | null,
+    lastSeenAt?: string | null,
+    samples?: string[] | null
+  }[] | null,
+  pagination?: {
+    current?: string | null,
+    next?: string | null | null,
+    previous?: string | null | null,
+    totalEntries?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schema.listEventPropertySampleValues
+
+`spaces.schema.listEventPropertySampleValues`
+
+List Sample Values from Event Property. Returns sample values for an Event Property in a Space. Alpha in Segment's API: it may change.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.spaces.schema.listEventPropertySampleValues({
+	spaceId: 'spa_9aQ1Lj62S4bomZKLF4DPqW',
+	eventName: 'example',
+	propertyName: 'example',
+	propertyType: 'CONTEXT',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `eventName` | `string` | Yes | — |
+| `propertyName` | `string` | Yes | — |
+| `propertyType` | `CONTEXT \| PROPERTY` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Response for the listSampleValuesFromEventProperty endpoint. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  sampleValues?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schema.listEvents
+
+`spaces.schema.listEvents`
+
+List Events. Returns a list of Events for a Space. Alpha in Segment's API: it may change.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.spaces.schema.listEvents({ spaceId: 'spa_9aQ1Lj62S4bomZKLF4DPqW' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `pagination` | `object` | No | Pagination parameters. Every resource that returns a list of items in its `Output` object may contain a `PaginationInput` in its `Input` object. Required, though some of its fields are optional. |
+| `sortBy` | `lastSeenAt \| name` | No | Field to sort by. Defaults to 'lastSeenAt'. This parameter exists in alpha. |
+| `sortDir` | `asc \| desc` | No | Sort direction. Defaults to 'desc'. This parameter exists in alpha. |
+| `search` | `string` | No | Filter events by name substring. This parameter exists in alpha. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string,
+  count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Response for the listEvents endpoint. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  events?: {
+    name?: string | null,
+    type?: string | null,
+    lastSeenAt?: string | null
+  }[] | null,
+  pagination?: {
+    current?: string | null,
+    next?: string | null | null,
+    previous?: string | null | null,
+    totalEntries?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schema.listTraits
+
+`spaces.schema.listTraits`
+
+List Traits. Returns a list of Traits for a Space. Forward-only pagination : this endpoint does not support backward traversal. The pagination.previous field is always absent; use pagination.next to advance through pages. Alpha in Segment's API: it may change.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.spaces.schema.listTraits({ spaceId: 'spa_9aQ1Lj62S4bomZKLF4DPqW' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `pagination` | `object` | No | Pagination parameters. Every resource that returns a list of items in its `Output` object may contain a `PaginationInput` in its `Input` object. Required, though some of its fields are optional. |
+| `sortBy` | `lastSeenAt \| trait` | No | Field to sort by. Defaults to 'trait'. This parameter exists in alpha. |
+| `sortDir` | `asc \| desc` | No | Sort direction. Defaults to 'asc'. This parameter exists in alpha. |
+| `search` | `string` | No | Filter traits by key substring. This parameter exists in alpha. |
+| `collection` | `accounts \| users` | No | Collection to list traits for. Defaults to 'users'. This parameter exists in alpha. |
+| `includeSampleValues` | `boolean` | No | When true, include sample values for each trait. Defaults to false. This parameter exists in alpha. |
+| `samplesCount` | `number` | No | Max number of sample values to return per trait. Defaults to 20, min 1, max 100. This parameter exists in alpha. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string,
+  count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Response for the listTraits endpoint. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  traits?: {
+    trait?: string | null,
+    type?: string | null,
+    lastSeenAt?: string | null,
+    samples?: string[] | null
+  }[] | null,
+  pagination?: {
+    next?: string | null | null,
+    current?: string | null,
+    totalEntries?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schema.listTraitSampleValues
+
+`spaces.schema.listTraitSampleValues`
+
+List Sample Values from Trait. Returns sample values for a Trait in a Space. Alpha in Segment's API: it may change.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.spaces.schema.listTraitSampleValues({ spaceId: 'spa_9aQ1Lj62S4bomZKLF4DPqW', traitKey: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `traitKey` | `string` | Yes | — |
+| `collection` | `accounts \| users` | No | Collection to get trait values for. Defaults to 'users'. This parameter exists in alpha. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Response for the listSampleValuesFromTrait endpoint. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  sampleValues?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,839 @@
+---
+title: "Mural API: Users"
+sidebarTitle: "Users"
+description: "Mural API reference for Users: 10 `mural.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mural API reference](/plugins/mural/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getCurrentMember
+
+`users.getCurrentMember`
+
+Get current user
+
+**Risk:** `read`
+
+```ts
+await corsair.mural.api.users.getCurrentMember({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | No | — |
+| `query` | `object` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+(
+  {
+    id: string
+  }& {
+    id?: string,
+    email?: string,
+    avatar: string,
+    firstName: string,
+    lastName: string
+  }
+)& {
+  createdOn?: number,
+  companyId?: string,
+  companyName?: string,
+  type?: member,
+  lastActiveWorkspace?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMuralUsers
+
+`users.getMuralUsers`
+
+Get users of a mural
+
+**Risk:** `read`
+
+```ts
+await corsair.mural.api.users.getMuralUsers({
+	path: { muralId: 'x' },
+	query: { limit: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  muralId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  limit?: number,
+  next?: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    value?: {
+    }[]
+  }& {
+    next?: string
+  }
+)& {
+  value?: (((
+    {
+      id: string
+    }& {
+      id?: string,
+      email?: string,
+      avatar: string,
+      firstName: string,
+      lastName: string
+    }
+  )& {
+    type?: member
+  } | (
+    {
+      id: string
+    }& {
+      id?: string,
+      email?: string,
+      avatar: string,
+      firstName: string,
+      lastName: string
+    }
+  )& {
+    type?: guest
+  })& {
+    permissions?: {
+      owner?: boolean,
+      facilitator?: boolean
+    }
+  })[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getRoomMembers
+
+`users.getRoomMembers`
+
+Get users for a room
+
+**Risk:** `read`
+
+```ts
+await corsair.mural.api.users.getRoomMembers({
+	path: { roomId: 1 },
+	query: { limit: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  roomId: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  limit?: number,
+  next?: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    value?: {
+    }[]
+  }& {
+    next?: string
+  }
+)& {
+  value?: ((
+    {
+      id: string
+    }& {
+      id?: string,
+      email?: string,
+      avatar: string,
+      firstName: string,
+      lastName: string
+    }
+  )& {
+    type?: member
+  } | (
+    {
+      id: string
+    }& {
+      id?: string,
+      email?: string,
+      avatar: string,
+      firstName: string,
+      lastName: string
+    }
+  )& {
+    type?: guest
+  })[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## inviteUsersToMural
+
+`users.inviteUsersToMural`
+
+Invite users to a mural
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mural.api.users.inviteUsersToMural({
+	path: { muralId: 'x' },
+	body: {
+		invitations: [{ email: 'reader@example.com' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  muralId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  message?: string,
+  invitations: {
+    editPermission?: view | edit,
+    email?: string,
+    username?: string
+  }[],
+  sendEmail?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `object[]` | No | Array of invitations |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  email: string,
+  refCode?: string,
+  rejected?: boolean,
+  reason?: string,
+  username?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## inviteUsersToRoom
+
+`users.inviteUsersToRoom`
+
+Invite users to a room
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mural.api.users.inviteUsersToRoom({
+	path: { roomId: 1 },
+	body: {
+		invitations: [{ email: 'reader@example.com' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  roomId: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  message?: string,
+  invitations: {
+    email?: string,
+    username?: string
+  }[],
+  sendEmail?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `object[]` | No | Array of invitations |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  email?: string,
+  refCode?: string,
+  rejected?: boolean,
+  reason?: string,
+  username?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## inviteUsersToWorkspace
+
+`users.inviteUsersToWorkspace`
+
+Invite users to a workspace
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mural.api.users.inviteUsersToWorkspace({
+	path: { workspaceId: 'x' },
+	body: {
+		invitations: [{ email: 'x' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  workspaceId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  message?: string,
+  invitations: {
+    email: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `object[]` | No | Array of invitations |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  email?: string,
+  refCode?: string,
+  rejected?: boolean,
+  reason?: string,
+  username?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeMuralUsers
+
+`users.removeMuralUsers`
+
+Remove users from a mural
+
+**Risk:** `write`
+
+```ts
+await corsair.mural.api.users.removeMuralUsers({
+	path: { muralId: 'x' },
+	body: {
+		emails: ['reader@example.com'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  muralId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  emails?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `object[]` | No | Array of resolved/rejected emails |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  email: string,
+  rejected?: boolean,
+  reason?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeRoomUsers
+
+`users.removeRoomUsers`
+
+Remove users from a room
+
+**Risk:** `write`
+
+```ts
+await corsair.mural.api.users.removeRoomUsers({
+	path: { roomId: 1 },
+	body: {
+		emails: ['reader@example.com'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  roomId: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  emails?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `object[]` | No | Array of resolved/rejected emails |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  email: string,
+  rejected?: boolean,
+  reason?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMuralMemberPermissions
+
+`users.updateMuralMemberPermissions`
+
+Update mural member permissions
+
+**Risk:** `write`
+
+```ts
+await corsair.mural.api.users.updateMuralMemberPermissions({
+	path: { muralId: 'x', userId: 'x' },
+	body: { roleId: 'mural#viewer' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | No | Permissions for a single mural member. Provide either `roleId` or the legacy permission flags (`owner`, `facilitator`) — never both. A request that combines them is rejected with `INVALID_ROLE_PERMISSION_MIX`, and in a workspace where role-based access control is enabled a request that only carries the legacy flags is rejected with `ROLE_BASED_PERMISSIONS_REQUIRED`.<br /> |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  muralId: string,
+  userId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  owner?: boolean,
+  facilitator?: boolean,
+  roleId?: mural#admin | mural#facilitator | mural#editor | mural#viewer
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateRoomMemberPermissions
+
+`users.updateRoomMemberPermissions`
+
+Update room's members' permissions.
+
+**Risk:** `write`
+
+```ts
+await corsair.mural.api.users.updateRoomMemberPermissions({
+	path: { roomId: 1 },
+	body: {
+		members: [{ username: '00000000000000000000000001', roleId: 'room#viewer' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  roomId: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  members?: {
+    createMurals?: boolean,
+    duplicateRoom?: boolean,
+    inviteOthers?: boolean,
+    owner?: boolean,
+    roleId?: room#admin | room#editor | room#viewer,
+    username?: string,
+    refCode?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

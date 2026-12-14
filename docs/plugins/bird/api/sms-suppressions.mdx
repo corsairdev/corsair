@@ -1,0 +1,202 @@
+---
+title: "Bird API: Sms Suppressions"
+sidebarTitle: "Sms Suppressions"
+description: "Bird API reference for Sms Suppressions: 4 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`smsSuppressions.create`
+
+Create an SMS suppression.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.smsSuppressions.create({ destination: '+15550001234', originator: '+15557654321' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `destination` | `string` | Yes | The subscriber to stop messaging, in E.164 format. |
+| `originator` | `string` | Yes | The sender to stop. Your other senders keep reaching this subscriber, so stopping every one of them means one call per sender. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `destination` | `string \| null` | No | The subscriber, in E.164 format. |
+| `originator` | `string \| null` | No | The sender this stops. A suppression covers one sender, so your other senders still reach this subscriber. Opting out of one of your programs does not opt out of the others. |
+| `reason` | `string \| null` | No | Reason this sender cannot message the subscriber: - `keyword_stop`: The subscriber sent a stop keyword. A start keyword clears it. - `carrier_opted_out`: The carrier reported the opt-out. - `manual`: Your workspace added the suppression through the API or dashboard. This is an open enum. Accept unrecognized values. |
+| `origin` | `string \| null` | No | How the opt-out reached us: - `keyword`: an inbound message from the subscriber. - `dlr_event`: a carrier delivery report. - `api_key`: an API call. - `user`: someone acting in the dashboard. Kept beside the reason because one reason can arrive by more than one route. This list grows over time, so treat an unknown value as informational rather than rejecting the record. |
+| `applies_to` | `string \| null` | No | Message categories blocked for this sender and subscriber. `all` blocks every category, including authentication and transactional messages, except where Bird has agreed a STOP exemption for your workspace's authentication messages. Responses always use `all`; `non_transactional` is not used. Treat unrecognized values as blocking every category. |
+| `blocking` | `boolean \| null` | No | Whether this is stopping messages right now. Always true in a list, which carries only the suppressions in force; false when you fetch one by ID that has since ended, which is also when `ended_at` is set. |
+| `source_sms_id` | `string \| null \| null` | No | The inbound message the subscriber opted out with, or the outbound message whose delivery report reported the opt-out. Null when neither applies. |
+| `effective_at` | `string \| null` | No | When the subscriber opted out, as reported by whoever reported it. This is what orders one subscriber's history, and it can be earlier than `created_at` when a message reached us late. |
+| `ended_at` | `string \| null \| null` | No | When this stopped applying. Null while it is still stopping messages. |
+| `ended_reason` | `string \| null \| null` | No | What ended it. Null while it is still stopping messages. |
+| `ended_effective_at` | `string \| null \| null` | No | When the subscriber opted back in, as reported. Null while it is still stopping messages. |
+| `source_end_sms_id` | `string \| null \| null` | No | The inbound message the subscriber opted back in with, when there was one. Null while it is still stopping messages, and when something other than a start keyword ended it. |
+| `created_at` | `string \| null` | No | When we recorded it. |
+| `last_asserted_at` | `string \| null` | No | When we last recorded the subscriber opting out of this sender. Later than `created_at` when they texted a stop keyword again, or your workspace added it again, while already suppressed. A repeat adds no new record; a repeated stop keyword also earns another confirmation reply. |
+
+
+
+---
+
+## delete
+
+`smsSuppressions.delete`
+
+End an SMS suppression.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bird.api.smsSuppressions.delete({ suppression_id: 'ssu_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `suppression_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bird accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`smsSuppressions.get`
+
+Get an SMS suppression.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.smsSuppressions.get({ suppression_id: 'ssu_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `suppression_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `destination` | `string \| null` | No | The subscriber, in E.164 format. |
+| `originator` | `string \| null` | No | The sender this stops. A suppression covers one sender, so your other senders still reach this subscriber. Opting out of one of your programs does not opt out of the others. |
+| `reason` | `string \| null` | No | Reason this sender cannot message the subscriber: - `keyword_stop`: The subscriber sent a stop keyword. A start keyword clears it. - `carrier_opted_out`: The carrier reported the opt-out. - `manual`: Your workspace added the suppression through the API or dashboard. This is an open enum. Accept unrecognized values. |
+| `origin` | `string \| null` | No | How the opt-out reached us: - `keyword`: an inbound message from the subscriber. - `dlr_event`: a carrier delivery report. - `api_key`: an API call. - `user`: someone acting in the dashboard. Kept beside the reason because one reason can arrive by more than one route. This list grows over time, so treat an unknown value as informational rather than rejecting the record. |
+| `applies_to` | `string \| null` | No | Message categories blocked for this sender and subscriber. `all` blocks every category, including authentication and transactional messages, except where Bird has agreed a STOP exemption for your workspace's authentication messages. Responses always use `all`; `non_transactional` is not used. Treat unrecognized values as blocking every category. |
+| `blocking` | `boolean \| null` | No | Whether this is stopping messages right now. Always true in a list, which carries only the suppressions in force; false when you fetch one by ID that has since ended, which is also when `ended_at` is set. |
+| `source_sms_id` | `string \| null \| null` | No | The inbound message the subscriber opted out with, or the outbound message whose delivery report reported the opt-out. Null when neither applies. |
+| `effective_at` | `string \| null` | No | When the subscriber opted out, as reported by whoever reported it. This is what orders one subscriber's history, and it can be earlier than `created_at` when a message reached us late. |
+| `ended_at` | `string \| null \| null` | No | When this stopped applying. Null while it is still stopping messages. |
+| `ended_reason` | `string \| null \| null` | No | What ended it. Null while it is still stopping messages. |
+| `ended_effective_at` | `string \| null \| null` | No | When the subscriber opted back in, as reported. Null while it is still stopping messages. |
+| `source_end_sms_id` | `string \| null \| null` | No | The inbound message the subscriber opted back in with, when there was one. Null while it is still stopping messages, and when something other than a start keyword ended it. |
+| `created_at` | `string \| null` | No | When we recorded it. |
+| `last_asserted_at` | `string \| null` | No | When we last recorded the subscriber opting out of this sender. Later than `created_at` when they texted a stop keyword again, or your workspace added it again, while already suppressed. A repeat adds no new record; a repeated stop keyword also earns another confirmation reply. |
+
+
+
+---
+
+## list
+
+`smsSuppressions.list`
+
+List SMS suppressions.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.smsSuppressions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destination` | `string` | No | Return only suppressions for this exact subscriber number in E.164 form. Prefix matching is unsupported. |
+| `originator` | `string` | No | Return only suppressions covering this sender. |
+| `reason` | `keyword_stop \| carrier_opted_out \| manual` | No | — |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Page of suppressions, most recent opt-out first. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  destination?: string | null,
+  originator?: string | null,
+  reason?: string | null,
+  origin?: string | null,
+  applies_to?: string | null,
+  blocking?: boolean | null,
+  source_sms_id?: string | null | null,
+  effective_at?: string | null,
+  ended_at?: string | null | null,
+  ended_reason?: string | null | null,
+  ended_effective_at?: string | null | null,
+  source_end_sms_id?: string | null | null,
+  created_at?: string | null,
+  last_asserted_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

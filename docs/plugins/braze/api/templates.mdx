@@ -1,0 +1,503 @@
+---
+title: "Braze API: Templates"
+sidebarTitle: "Templates"
+description: "Braze API reference for Templates: 11 `braze.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Braze API reference](/plugins/braze/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createEmail
+
+`templates.createEmail`
+
+Create email template.
+
+**Risk:** `write`
+
+```ts
+await corsair.braze.api.templates.createEmail({ template_name: 'Order confirmation', subject: 'Your order is confirmed', body: '<p>Thanks for shopping with Northwind.</p>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_name` | `string` | Yes | The name of your email template. |
+| `subject` | `string` | Yes | The email template subject line. |
+| `body` | `string` | Yes | The email template body that may include HTML. Up to 400 KB. |
+| `plaintext_body` | `string` | No | A plaintext version of the email template body. |
+| `preheader` | `string` | No | The email preheader used to generate previews in some clients. |
+| `tags` | `string[]` | No | [Tags](&#123;&#123;site.baseurl&#125;&#125;/user_guide/messaging/governance/tags/) must already exist. |
+| `should_inline_css` | `boolean` | No | Enables or disables the `inline_css` feature per template. If not provided, Braze will use the default setting for the app group. One of `true` or `false` is expected. If `true`, the `inline_css` feature is used on this template. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_template_id` | `string \| null` | No | Your email template's API identifier. Use it to update the template in subsequent API calls. |
+| `message` | `string \| null` | No | Returns `success` when the request completes without errors. |
+
+
+
+---
+
+## getEmail
+
+`templates.getEmail`
+
+See email template information.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.templates.getEmail({ email_template_id: '8c2388e0-4860-5e0e-a139-eea6efd1309e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_template_id` | `string` | Yes | See [email template API identifier](&#123;&#123;site.baseurl&#125;&#125;/api/identifier_types/). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_template_id` | `string \| null` | No | Your email template's API Identifier. |
+| `template_name` | `string \| null` | No | The name of your email template. |
+| `description` | `string \| null` | No | The email template description. |
+| `subject` | `string \| null` | No | The email template subject line. |
+| `preheader` | `string \| null \| null` | No | The email preheader used to generate previews in some clients. |
+| `body` | `string \| null` | No | The email template body that may include HTML. |
+| `plaintext_body` | `string \| null \| null` | No | A plaintext version of the email template body. |
+| `should_inline_css` | `boolean \| null` | No | Whether there is inline CSS in the body of the template - defaults to the css inlining value for the workspace. |
+| `tags` | `string[] \| null` | No | Tag names. |
+| `created_at` | `string \| null` | No | The time the email was created at in ISO 8601. |
+| `updated_at` | `string \| null` | No | The time the email was updated in ISO 8601. |
+| `message` | `string \| null` | No | Returns `success` when the request completes without errors. |
+
+
+
+---
+
+## getEmailTranslation
+
+`templates.getEmailTranslation`
+
+View a specific translation and locale for email template endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.templates.getEmailTranslation({ template_id: 'da9e5dd2-860a-5a19-ab81-c8a2010d70fb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | The ID for your email template. |
+| `locale_id` | `string` | No | The ID (UUID) of the locale. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `translations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="translations full type">
+
+```text
+{
+  locale?: {
+    uuid?: string | null,
+    name?: string | null,
+    country?: string | null,
+    language?: string | null,
+    locale_key?: string | null
+  } | null,
+  translation_map?: {
+    id_0?: string | null,
+    id_1?: string | null,
+    id_2?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEmailTranslationsSource
+
+`templates.getEmailTranslationsSource`
+
+View the source translations for an email template.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.templates.getEmailTranslationsSource({ template_id: 'da9e5dd2-860a-5a19-ab81-c8a2010d70fb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | The ID for your email template. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `translations` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="translations full type">
+
+```text
+{
+  translation_map?: {
+    id_0?: string | null,
+    id_1?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getWebhookTranslationSource
+
+`templates.getWebhookTranslationSource`
+
+View source translations for a webhook template.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.templates.getWebhookTranslationSource({ template_id: 'da9e5dd2-860a-5a19-ab81-c8a2010d70fb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | The ID of your webhook template. Replace *`TEMPLATE_ID`* with the ID of your webhook template. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `translations` | `object \| null` | No | — |
+| `message` | `string \| null` | No | The status of the request. Returns `success` when the request succeeds. |
+
+<AccordionGroup>
+<Accordion title="translations full type">
+
+```text
+{
+  translation_map?: Record<string, string> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEmail
+
+`templates.listEmail`
+
+List available email templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.templates.listEmail({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modified_after` | `string` | No | Retrieve only templates updated at or after the given time. Use a string in [ISO-8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `modified_before` | `string` | No | Retrieve only templates updated at or before the given time. Use a string in [ISO-8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `limit` | `number` | No | Maximum number of templates to retrieve. Default to 100 if not provided, with a maximum acceptable value of 1000. Must be a positive number. |
+| `offset` | `number` | No | Number of templates to skip before returning rest of the templates that fit the search criteria. Must be a positive number. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of templates returned. |
+| `templates` | `object[] \| null` | No | The email templates in the workspace. Each template has the following properties. |
+| `message` | `string \| null` | No | Returns `success` when the request completes without errors. |
+
+<AccordionGroup>
+<Accordion title="templates full type">
+
+```text
+{
+  email_template_id?: string | null,
+  template_name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  tags?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEmailTranslations
+
+`templates.listEmailTranslations`
+
+View all translations and locales for an email template.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.templates.listEmailTranslations({ template_id: 'da9e5dd2-860a-5a19-ab81-c8a2010d70fb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | The ID for your email template. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `translations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="translations full type">
+
+```text
+{
+  locale?: {
+    uuid?: string | null,
+    name?: string | null,
+    country?: string | null,
+    language?: string | null,
+    locale_key?: string | null
+  } | null,
+  translation_map?: {
+    id_0?: string | null,
+    id_1?: string | null,
+    id_2?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWebhookTranslations
+
+`templates.listWebhookTranslations`
+
+View translations for a webhook template.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.templates.listWebhookTranslations({ template_id: 'da9e5dd2-860a-5a19-ab81-c8a2010d70fb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | The ID of your webhook template. |
+| `locale_id` | `string` | No | The locale UUID to return. If omitted, the response includes all locales configured for the webhook template. If the UUID is valid but the locale isn't configured for the webhook template, the request returns `200` with an empty `translations` array. Replace *`TEMPLATE_ID`* with the ID of your webhook template and *`LOCALE_ID`* with the UUID of the locale you want to return. Omit `locale_id` to return all configured locales. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `translations` | `object[] \| null` | No | One entry for each returned locale. |
+| `message` | `string \| null` | No | The status of the request. Returns `success` when the request succeeds. |
+
+<AccordionGroup>
+<Accordion title="translations full type">
+
+```text
+{
+  translation_map?: Record<string, string> | null | null,
+  locale?: {
+    uuid?: string | null,
+    name?: string | null,
+    country?: string | null,
+    language?: string | null,
+    locale_key?: string | null,
+    ca_primary_name?: string | null | null,
+    ca_primary_value?: string | null | null,
+    ca_secondary_name?: string | null | null,
+    ca_secondary_value?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceEmailTranslations
+
+`templates.replaceEmailTranslations`
+
+Update translations for an email template.
+
+**Risk:** `write`
+
+```ts
+await corsair.braze.api.templates.replaceEmailTranslations({
+	template_id: 'da9e5dd2-860a-5a19-ab81-c8a2010d70fb',
+	locale_id: '64959f2c-b735-53e1-aeac-d1fb4e1555c7',
+	translation_map: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | The ID of your email template. |
+| `locale_id` | `string` | Yes | The ID of the locale. |
+| `translation_map` | `Record<string, string>` | Yes | The map of the translations for your email template. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## replaceWebhookTranslations
+
+`templates.replaceWebhookTranslations`
+
+Update translations for a webhook template.
+
+**Risk:** `write`
+
+```ts
+await corsair.braze.api.templates.replaceWebhookTranslations({
+	template_id: 'da9e5dd2-860a-5a19-ab81-c8a2010d70fb',
+	locale_id: '64959f2c-b735-53e1-aeac-d1fb4e1555c7',
+	translation_map: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | The ID of your webhook template. |
+| `locale_id` | `string` | Yes | The UUID of the locale to update. The locale must be configured for the webhook template. |
+| `translation_map` | `object` | Yes | An object containing the updated translations. |
+
+<AccordionGroup>
+<Accordion title="translation_map full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | The status of the request. Returns `success` when the request succeeds. |
+
+
+
+---
+
+## updateEmail
+
+`templates.updateEmail`
+
+Update existing email templates.
+
+**Risk:** `write`
+
+```ts
+await corsair.braze.api.templates.updateEmail({ email_template_id: '8c2388e0-4860-5e0e-a139-eea6efd1309e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_template_id` | `string` | Yes | Your [email template's API identifier](&#123;&#123;site.baseurl&#125;&#125;/api/identifier_types/). |
+| `template_name` | `string` | No | The name of your email template. |
+| `subject` | `string` | No | The email template subject line. |
+| `body` | `string` | No | The email template body that may include HTML. |
+| `plaintext_body` | `string` | No | A plaintext version of the email template body. |
+| `preheader` | `string` | No | The email preheader used to generate previews in some clients. |
+| `tags` | `string[]` | No | [Tags](&#123;&#123;site.baseurl&#125;&#125;/user_guide/messaging/governance/tags/) must already exist. |
+| `should_inline_css` | `boolean` | No | Enables or disables the `inline_css` feature per template. If not provided, the template keeps its current setting. One of `true` or `false` is expected. If `true`, the `inline_css` feature will be applied to the template. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Returns `success` when the request completes without errors. |
+
+
+
+---
+

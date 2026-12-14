@@ -1,0 +1,194 @@
+---
+title: "Revolut Business API: Label Groups"
+sidebarTitle: "Label Groups"
+description: "Revolut Business API reference for Label Groups: 5 `revolutbusiness.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Revolut Business API reference](/plugins/revolutbusiness/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`labelGroups.create`
+
+Add a new group of labels that can be applied to your financial records, such as expenses. - This operation is not supported for externally managed label groups (https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-labels-and-label-groups#externally-managed-settings). - You can have up to 5 label groups at a time per business. For more details, see the guides: Manage accounting settings (https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-accounting-settings) and Manage labels and label groups (https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-labels-and-label-groups).
+
+**Risk:** `write`
+
+```ts
+await corsair.revolutbusiness.api.labelGroups.create({
+	name: 'Department',
+	labels: [{ name: 'Sales & Account Management' }, { name: 'Product Management' }, { name: 'Design & UX' }, { name: 'Customer Success' }, { name: 'Engineering' }, { name: 'Research & Development' }, { name: 'Operations' }, { name: 'Quality Assurance' }, { name: 'Data Science & Analytics' }, { name: 'Executive & Leadership' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name for the new label group. |
+| `labels` | `object[]` | Yes | The labels to create in the new group. The maximum number of labels you can create for a new group is 200. If you need to add more, you can add them later by [creating new labels individually](https://developer.revolut.com/docs/api/business#create-label). |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the created resource. |
+
+
+
+---
+
+## delete
+
+`labelGroups.delete`
+
+Delete a specific label group, based on its ID. This operation is not supported for externally managed label groups (https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-labels-and-label-groups#externally-managed-settings). Once the label group is deleted, it will not be returned by the API or in the Revolut Business app, and: - You will not be able to apply labels from the group to new financial records (e.g. expenses). - Existing records that have not been completed and that contain labels from this group will be marked as invalid, and you'll need to update them to use different labels. - Completed records will not be affected by the change. A successful response does not get any content in return. For more details, see the guides: Manage accounting settings (https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-accounting-settings) and Manage labels and label groups (https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-labels-and-label-groups).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revolutbusiness.api.labelGroups.delete({ group_id: '09ad1ad3-a1c0-4c09-b8f8-24b439e72690' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | The ID of the label group to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RevolutBusiness accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`labelGroups.get`
+
+Get the details of a specific label group based on the label group ID. The details include the label group name, as well as when the label group was added to your settings, and when it was last updated. For more details, see the guides: Manage accounting settings (https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-accounting-settings) and Manage labels and label groups (https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-labels-and-label-groups).
+
+**Risk:** `read`
+
+```ts
+await corsair.revolutbusiness.api.labelGroups.get({ group_id: '09ad1ad3-a1c0-4c09-b8f8-24b439e72690' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | The ID of the label group to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique ID of the label group. |
+| `name` | `string \| null` | No | The name of the label group. |
+| `created_at` | `string \| null` | No | The date and time the label group was created in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `updated_at` | `string \| null` | No | The date and time the label group was last updated in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+
+
+
+---
+
+## list
+
+`labelGroups.list`
+
+Get available label groups based on the provided query criteria. The label groups are sorted by the `created_at` date in reverse chronological order, and they're paginated. For more details, see the guides: Manage accounting settings (https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-accounting-settings) and Manage labels and label groups (https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-labels-and-label-groups).
+
+**Risk:** `read`
+
+```ts
+await corsair.revolutbusiness.api.labelGroups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The page size, that is, the maximum number of items to return per page. |
+| `page_token` | `string` | No | An opaque cursor of up to 4096 characters, taken from `next_page_token` in a previous response. Used for pagination when the total number of results exceeds the maximum number per page. To get the next page of results, make a new request and set `page_token` to the `next_page_token` value returned in the previous response. Omit this parameter to fetch the first page. Keep paginating as long as the response contains `next_page_token`, even when a page is empty. :::note If there are no more results to fetch, `next_page_token` is not returned in the response. ::: |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null` | No | An opaque cursor for the next page. Omitted when no further pages exist. Keep paginating as long as the response contains `next_page_token`, even when a page is empty. |
+| `label_groups` | `object[] \| null` | No | List of label groups. |
+
+<AccordionGroup>
+<Accordion title="label_groups full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`labelGroups.update`
+
+Update the name for a specific label group, based on its ID. This operation is not supported for externally managed label groups (https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-labels-and-label-groups#externally-managed-settings). For more details, see the guides: Manage accounting settings (https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-accounting-settings) and Manage labels and label groups (https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-labels-and-label-groups).
+
+**Risk:** `write`
+
+```ts
+await corsair.revolutbusiness.api.labelGroups.update({ group_id: '09ad1ad3-a1c0-4c09-b8f8-24b439e72690', name: '20% VAT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | The ID of the label group to update. |
+| `name` | `string` | Yes | The new name for the label group. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RevolutBusiness accepted the call; it answered with no body. |
+
+
+
+---

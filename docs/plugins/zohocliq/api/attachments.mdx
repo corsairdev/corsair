@@ -1,0 +1,310 @@
+---
+title: "Zoho Cliq API: Attachments"
+sidebarTitle: "Attachments"
+description: "Zoho Cliq API reference for Attachments: 5 `zohocliq.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Cliq API reference](/plugins/zohocliq/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## downloadFile
+
+`attachments.downloadFile`
+
+Download an attachment file.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocliq.api.attachments.downloadFile({ attachment_id: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment_id` | `string` | Yes | Unique ID of the attachment. Get it from the List attachments response.&lt;br&gt; &lt;b&gt;Pattern&lt;/b&gt;: &lt;code&gt;^[a-zA-Z0-9_]+$&lt;/code&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## edit
+
+`attachments.edit`
+
+Edit an attachment in Zoho Cliq.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.attachments.edit({ attachment_id: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment_id` | `string` | Yes | Unique ID of the attachment. Get it from the List attachments response.&lt;br&gt; &lt;b&gt;Pattern&lt;/b&gt;: &lt;code&gt;^[a-zA-Z0-9_]+$&lt;/code&gt; |
+| `file` | `string \| object \| custom` | No | Replacement file for the attachment.&lt;br&gt; &lt;b&gt;Notes&lt;/b&gt;: The file name can be up to 104 characters long. |
+| `comment` | `string` | No | Edited comment for the file.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;5000&lt;/code&gt; |
+| `message_id` | `string` | No | Unique ID of the message that carries the attachment. |
+| `notify_edit` | `boolean` | No | Set to true to notify the chat participants about the edit. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`attachments.get`
+
+Get an attachment in Zoho Cliq.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocliq.api.attachments.get({ attachment_id: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment_id` | `string` | Yes | Unique ID of the attachment. Get it from the List attachments response.&lt;br&gt; &lt;b&gt;Pattern&lt;/b&gt;: &lt;code&gt;^[a-zA-Z0-9_]+$&lt;/code&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | Request path of the call. |
+| `type` | `string \| null` | No | Type of the returned object. The value is &lt;code&gt;attachment&lt;/code&gt;. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  creator?: {
+    name?: string | null,
+    id?: string | null
+  } | null,
+  creation_time?: string | null,
+  attachment_id?: string | null,
+  message_id?: string | null,
+  content_type?: string | null,
+  permissions?: {
+    download?: boolean | null,
+    edit?: boolean | null,
+    forward?: boolean | null,
+    delete?: boolean | null
+  } | null,
+  meta?: {
+    width?: number | null,
+    height?: number | null,
+    thumbnail_width?: number | null,
+    thumbnail_height?: number | null
+  } | null,
+  has_thumbnail?: boolean | null,
+  message_type?: string | null,
+  chat?: {
+    title?: string | null,
+    id?: string | null
+  } | null,
+  size?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`attachments.list`
+
+List attachments in Zoho Cliq.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocliq.api.attachments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `types` | `string` | No | Comma-separated media categories to filter by, in one string, for example &lt;code&gt;image,video&lt;/code&gt;.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;200&lt;/code&gt; characters in total for the comma-separated string&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;5&lt;/code&gt;&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;image&lt;/code&gt;: Image attachments.&lt;/li&gt; &lt;li&gt;&lt;code&gt;video&lt;/code&gt;: Video attachments.&lt;/li&gt; &lt;li&gt;&lt;code&gt;audio&lt;/code&gt;: Audio attachments.&lt;/li&gt; &lt;li&gt;&lt;code&gt;file&lt;/code&gt;: File attachments.&lt;/li&gt; &lt;li&gt;&lt;code&gt;link&lt;/code&gt;: Links shared in chats.&lt;/li&gt; &lt;/ul&gt; |
+| `user_ids` | `string` | No | Comma-separated user IDs or email addresses of the creators.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;500&lt;/code&gt;&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;10&lt;/code&gt; |
+| `chat_ids` | `string` | No | Comma-separated chat IDs to filter by.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;1000&lt;/code&gt;&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;10&lt;/code&gt; |
+| `search` | `string` | No | Text to search in file names and comments.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;500&lt;/code&gt; |
+| `next_token` | `string` | No | Pagination cursor from the previous response.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;250&lt;/code&gt; |
+| `from_time` | `number` | No | Start of the time range.&lt;br&gt; &lt;b&gt;Format&lt;/b&gt;: &lt;code&gt;int64&lt;/code&gt;&lt;br&gt; &lt;b&gt;Unit&lt;/b&gt;: Epoch milliseconds |
+| `to_time` | `number` | No | End of the time range.&lt;br&gt; &lt;b&gt;Format&lt;/b&gt;: &lt;code&gt;int64&lt;/code&gt;&lt;br&gt; &lt;b&gt;Unit&lt;/b&gt;: Epoch milliseconds |
+| `limit` | `number` | No | Maximum number of results per page.&lt;br&gt; &lt;b&gt;Default&lt;/b&gt;: &lt;code&gt;50&lt;/code&gt;&lt;br&gt; &lt;b&gt;Maximum&lt;/b&gt;: &lt;code&gt;50&lt;/code&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | Request path of the call. |
+| `type` | `string \| null` | No | Type of the returned object. The value is &lt;code&gt;attachment&lt;/code&gt;. |
+| `data` | `object[] \| null` | No | — |
+| `next_token` | `string \| null` | No | Cursor to fetch the next page. Present only when more results exist. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  creator?: {
+    name?: string | null,
+    id?: string | null
+  } | null,
+  creation_time?: string | null,
+  attachment_id?: string | null,
+  message_id?: string | null,
+  content_type?: string | null,
+  permissions?: {
+    download?: boolean | null,
+    edit?: boolean | null,
+    forward?: boolean | null,
+    delete?: boolean | null
+  } | null,
+  meta?: {
+    width?: number | null,
+    height?: number | null,
+    thumbnail_width?: number | null,
+    thumbnail_height?: number | null
+  } | null,
+  has_thumbnail?: boolean | null,
+  message_type?: string | null,
+  chat?: {
+    title?: string | null,
+    id?: string | null
+  } | null,
+  size?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`attachments.upload`
+
+Upload and share attachments.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohocliq.api.attachments.upload({
+	files: [{ base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `files` | `object[]` | Yes | Files to upload. &lt;ul&gt; &lt;li&gt;&lt;b&gt;Minimum items&lt;/b&gt;: &lt;code&gt;1&lt;/code&gt;&lt;/li&gt; &lt;li&gt;&lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;5&lt;/code&gt;&lt;/li&gt; &lt;li&gt;&lt;b&gt;Notes&lt;/b&gt;: Each file can be up to the maximum allowed size. The file name can be up to 104 characters long.&lt;/li&gt; &lt;/ul&gt; |
+| `chat_ids` | `string` | No | Comma-separated IDs of the target chats.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;500&lt;/code&gt;&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;5&lt;/code&gt; |
+| `user_ids` | `string` | No | Comma-separated target user IDs or email addresses.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;500&lt;/code&gt;&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;5&lt;/code&gt; |
+| `email_ids` | `string` | No | Comma-separated target email addresses, resolved to direct-message chats.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;500&lt;/code&gt;&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;5&lt;/code&gt; |
+| `channel_unique_names` | `string` | No | Comma-separated unique names of the target channels.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;500&lt;/code&gt;&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;5&lt;/code&gt; |
+| `comments` | `string` | No | Comments for the files, one per file. &lt;ul&gt; &lt;li&gt;&lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;25000&lt;/code&gt;&lt;/li&gt; &lt;li&gt;&lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;5&lt;/code&gt;&lt;/li&gt; &lt;li&gt;&lt;b&gt;Maximum length of each comment&lt;/b&gt;: &lt;code&gt;4000&lt;/code&gt;&lt;/li&gt; &lt;li&gt;&lt;b&gt;Format&lt;/b&gt;: JSON array serialized as a string&lt;/li&gt; &lt;/ul&gt; |
+| `titles` | `string` | No | Titles for the files. &lt;ul&gt; &lt;li&gt;&lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;600&lt;/code&gt;&lt;/li&gt; &lt;li&gt;&lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;10&lt;/code&gt;&lt;/li&gt; &lt;li&gt;&lt;b&gt;Maximum length of each title&lt;/b&gt;: &lt;code&gt;50&lt;/code&gt;&lt;/li&gt; &lt;li&gt;&lt;b&gt;Format&lt;/b&gt;: JSON array serialized as a string&lt;/li&gt; &lt;/ul&gt; |
+| `buttons` | `string` | No | Buttons for each file. &lt;ul&gt; &lt;li&gt;&lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;12000&lt;/code&gt;&lt;/li&gt; &lt;li&gt;&lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;10&lt;/code&gt;&lt;/li&gt; &lt;li&gt;&lt;b&gt;Maximum buttons per file&lt;/b&gt;: &lt;code&gt;2&lt;/code&gt;&lt;/li&gt; &lt;li&gt;&lt;b&gt;Maximum length of the buttons of one file&lt;/b&gt;: &lt;code&gt;1200&lt;/code&gt;&lt;/li&gt; &lt;li&gt;&lt;b&gt;Format&lt;/b&gt;: JSON array serialized as a string&lt;/li&gt; &lt;/ul&gt; |
+| `reply_to` | `string` | No | ID of the message that the files reply to. |
+| `reply_from` | `string` | No | ID of the chat from which a private reply originates.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;100&lt;/code&gt; |
+| `thread_message_id` | `string` | No | ID of the parent message used to create a thread. |
+| `post_in_parent` | `boolean` | No | Set to true to also post in the parent chat when posting to a thread. |
+| `bot_unique_name` | `string` | No | Unique name of a bot. When set, the files are sent as this bot.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;100&lt;/code&gt; |
+| `bot_image` | `string` | No | URL or base64 data of a custom sender image.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;1024000&lt;/code&gt; |
+| `bot_name` | `string` | No | Custom sender name.&lt;br&gt; &lt;b&gt;Minimum length&lt;/b&gt;: &lt;code&gt;1&lt;/code&gt; |
+| `message_topic` | `string` | No | Topic used as the thread title when a thread originates from this message.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;255&lt;/code&gt; |
+| `extension_key` | `string` | No | Encrypted extension key.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;250&lt;/code&gt; |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+

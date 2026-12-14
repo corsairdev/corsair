@@ -1,0 +1,455 @@
+---
+title: "Zoho Analytics API: Columns"
+sidebarTitle: "Columns"
+description: "Zoho Analytics API reference for Columns: 8 `zohoanalytics.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Analytics API reference](/plugins/zohoanalytics/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`columns.create`
+
+Add Column in Zoho Analytics.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoanalytics.api.columns.create({
+	workspace_id: '35130000001055707',
+	view_id: '35130000001055707',
+	CONFIG: { columnName: 'Zylker Orders', dataType: 'PLAIN' },
+	organization_id: '55522777',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `view_id` | `string` | Yes | ID of the view. |
+| `CONFIG` | `object` | Yes | Configuration that defines the column or columns to be added. The mode is chosen from the payload: when a `columns` key is present the request is treated as a bulk add, otherwise a single column is added. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  columnName: string,
+  dataType: PLAIN | MULTI_LINE | NUMBER | POSITIVE_NUMBER | DECIMAL_NUMBER | CURRENCY | PERCENT | AUTO_NUMBER | BOOLEAN | DATE | DATE_AS_DATE | TIME | DURATION | EMAIL | URL | GEO | GEO_NUM,
+  geoRole?: number,
+  isPIIColumn?: true | false
+} | {
+  columns: {
+    columnName: string,
+    dataType: PLAIN | MULTI_LINE | NUMBER | POSITIVE_NUMBER | DECIMAL_NUMBER | CURRENCY | PERCENT | AUTO_NUMBER | BOOLEAN | DATE | DATE_AS_DATE | TIME | DURATION | EMAIL | URL | GEO | GEO_NUM,
+    geoRole?: number,
+    isPIIColumn?: true | false,
+    isMandatory?: true | false,
+    default?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the request. |
+| `summary` | `string \| null` | No | Summary of the action performed. |
+| `data` | `object \| null` | No | JSONObject that holds the identifier of the newly added column. Returned only in single-column mode. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  columnId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`columns.delete`
+
+Delete Column in Zoho Analytics.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoanalytics.api.columns.delete({
+	workspace_id: '35130000001055707',
+	view_id: '35130000001055707',
+	column_id: '3888833000000114027',
+	organization_id: '55522777',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `view_id` | `string` | Yes | ID of the view. |
+| `column_id` | `string` | Yes | ID of the column. |
+| `CONFIG` | `object` | No | Configuration that controls how dependent views are handled during the deletion. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  deleteDependentViews?: true | false
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoAnalytics accepted the call; it answered with no body. |
+
+
+
+---
+
+## getDependents
+
+`columns.getDependents`
+
+Get Column Dependents.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoanalytics.api.columns.getDependents({
+	workspace_id: '35130000001055707',
+	view_id: '35130000001055707',
+	column_id: '3888833000000114027',
+	organization_id: '55522777',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `view_id` | `string` | Yes | ID of the view. |
+| `column_id` | `string` | Yes | ID of the column. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the request. |
+| `summary` | `string \| null` | No | Summary of the action performed. |
+| `data` | `object \| null` | No | JSONObject that groups the dependents of the column by their kind. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  views?: {
+    viewId?: string | null,
+    viewName?: string | null,
+    viewTypeId?: number | null,
+    reportType?: string | null
+  }[] | null,
+  customFormulas?: {
+    columnId?: string | null,
+    columnName?: string | null
+  }[] | null,
+  aggregateFormulas?: {
+    formulaId?: string | null,
+    formulaName?: string | null,
+    parentViewName?: string | null,
+    parentViewId?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## hide
+
+`columns.hide`
+
+Hide Columns in Zoho Analytics.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoanalytics.api.columns.hide({
+	workspace_id: '35130000001055707',
+	view_id: '35130000001055707',
+	CONFIG: {
+		columnIds: ['3888833000000114027'],
+	},
+	organization_id: '55522777',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `view_id` | `string` | Yes | ID of the view. |
+| `CONFIG` | `object` | Yes | Configuration that holds the columns whose visibility has to be changed. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  columnIds: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoAnalytics accepted the call; it answered with no body. |
+
+
+
+---
+
+## reorder
+
+`columns.reorder`
+
+Reorder Columns in Zoho Analytics.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoanalytics.api.columns.reorder({
+	workspace_id: '35130000001055707',
+	view_id: '35130000001055707',
+	CONFIG: {
+		columns: ['3888833000000114027', '3888833000000114029'],
+	},
+	organization_id: '55522777',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `view_id` | `string` | Yes | ID of the view. |
+| `CONFIG` | `object` | Yes | Configuration that holds the complete, ordered set of column IDs defining the new display order. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  columns: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoAnalytics accepted the call; it answered with no body. |
+
+
+
+---
+
+## show
+
+`columns.show`
+
+Show Columns in Zoho Analytics.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoanalytics.api.columns.show({
+	workspace_id: '35130000001055707',
+	view_id: '35130000001055707',
+	CONFIG: {
+		columnIds: ['3888833000000114027'],
+	},
+	organization_id: '55522777',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `view_id` | `string` | Yes | ID of the view. |
+| `CONFIG` | `object` | Yes | Configuration that holds the columns whose visibility has to be changed. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  columnIds: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoAnalytics accepted the call; it answered with no body. |
+
+
+
+---
+
+## sortDataBy
+
+`columns.sortDataBy`
+
+Sort Data by Columns.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoanalytics.api.columns.sortDataBy({
+	workspace_id: '35130000001055707',
+	view_id: '35130000001055707',
+	CONFIG: {},
+	organization_id: '55522777',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `view_id` | `string` | Yes | ID of the view. |
+| `CONFIG` | `object` | Yes | Configuration that sets or clears the default sort order of the table. Either `columns` together with `sortOrder`, or `resetSort` alone, must be sent - the two modes cannot be combined in a single request. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  columns?: string[],
+  sortOrder?: 1 | 2,
+  resetSort?: true | false
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoAnalytics accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`columns.update`
+
+Rename Column in Zoho Analytics.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoanalytics.api.columns.update({
+	workspace_id: '35130000001055707',
+	view_id: '35130000001055707',
+	column_id: '3888833000000114027',
+	CONFIG: { columnName: 'Zylker Orders' },
+	organization_id: '55522777',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `view_id` | `string` | Yes | ID of the view. |
+| `column_id` | `string` | Yes | ID of the column. |
+| `CONFIG` | `object` | Yes | Configuration that holds the new name of the column. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  columnName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoAnalytics accepted the call; it answered with no body. |
+
+
+
+---
+

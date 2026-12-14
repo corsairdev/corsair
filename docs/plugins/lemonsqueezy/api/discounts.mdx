@@ -1,0 +1,351 @@
+---
+title: "Lemon Squeezy API: Discounts"
+sidebarTitle: "Discounts"
+description: "Lemon Squeezy API reference for Discounts: 4 `lemonsqueezy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lemon Squeezy API reference](/plugins/lemonsqueezy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`discounts.create`
+
+Create a discount code, either a percentage or a fixed amount in cents, lasting once, a number of months or forever
+
+**Risk:** `write`
+
+```ts
+await corsair.lemonsqueezy.api.discounts.create({ storeId: 1, name: 'Launch', code: 'LAUNCH10', amount: 10, amountType: 'percent', duration: 'once' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `number` | Yes | The store the discount belongs to. |
+| `name` | `string` | Yes | A name for the discount, shown in the dashboard. |
+| `code` | `string` | Yes | The code a customer enters. Lemon Squeezy rejects one already in use. |
+| `amount` | `number` | Yes | The discount: a percentage when `amountType` is percent, cents when fixed. |
+| `amountType` | `percent \| fixed` | Yes | Whether `amount` is a percentage or an amount in cents. |
+| `duration` | `once \| repeating \| forever` | Yes | `once` applies to the first payment, `repeating` to a number of months, `forever` to every payment. |
+| `durationInMonths` | `number` | No | How many months a `repeating` discount lasts. |
+| `isLimitedRedemptions` | `boolean` | No | Cap how many times the code can be redeemed. |
+| `maxRedemptions` | `number` | No | The redemption cap, when `isLimitedRedemptions` is true. |
+| `startsAt` | `string` | No | When the discount starts, as an ISO 8601 date. Defaults to now. |
+| `expiresAt` | `string` | No | When the discount expires, as an ISO 8601 date. |
+
+`amount` is a percentage when `amountType` is percent and cents when it is fixed. `durationInMonths` is only read for a `repeating` discount, and `maxRedemptions` only with `isLimitedRedemptions`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `links` | `object` | No | — |
+| `meta` | `Record<string, JsonValue>` | No | — |
+| `jsonapi` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  id: string,
+  attributes: {
+    store_id?: number | null,
+    name?: string | null,
+    code?: string | null,
+    amount?: number | null,
+    amount_type?: string | null,
+    is_limited_to_products?: boolean | null,
+    is_limited_redemptions?: boolean | null,
+    max_redemptions?: number | null,
+    starts_at?: string | null,
+    expires_at?: string | null,
+    duration?: string | null,
+    duration_in_months?: number | null,
+    status?: string | null,
+    status_formatted?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    test_mode?: boolean | null
+  },
+  relationships?: Record<string, {
+    links?: {
+      related?: string | null,
+      self?: string | null
+    } | null
+  }>,
+  links?: {
+    self?: string | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`discounts.delete`
+
+Delete a discount code. A deleted code cannot be restored
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lemonsqueezy.api.discounts.delete({ discountId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discountId` | `string` | Yes | The discount to delete. |
+
+Deleting a code cannot be undone. Discounts already applied to an order keep their effect.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `boolean` | Yes | — |
+| `discountId` | `string` | Yes | — |
+
+
+
+---
+
+## get
+
+`discounts.get`
+
+Read one discount code, with its amount, duration and status
+
+**Risk:** `read`
+
+```ts
+await corsair.lemonsqueezy.api.discounts.get({ discountId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discountId` | `string` | Yes | The discount id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `links` | `object` | No | — |
+| `meta` | `Record<string, JsonValue>` | No | — |
+| `jsonapi` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  id: string,
+  attributes: {
+    store_id?: number | null,
+    name?: string | null,
+    code?: string | null,
+    amount?: number | null,
+    amount_type?: string | null,
+    is_limited_to_products?: boolean | null,
+    is_limited_redemptions?: boolean | null,
+    max_redemptions?: number | null,
+    starts_at?: string | null,
+    expires_at?: string | null,
+    duration?: string | null,
+    duration_in_months?: number | null,
+    status?: string | null,
+    status_formatted?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    test_mode?: boolean | null
+  },
+  relationships?: Record<string, {
+    links?: {
+      related?: string | null,
+      self?: string | null
+    } | null
+  }>,
+  links?: {
+    self?: string | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`discounts.list`
+
+List discount codes, optionally for one store
+
+**Risk:** `read`
+
+```ts
+await corsair.lemonsqueezy.api.discounts.list({ storeId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageNumber` | `number` | No | The page to read, starting at 1. |
+| `pageSize` | `number` | No | Items per page. Lemon Squeezy caps this at 100. |
+| `sort` | `string` | No | Field to sort by, prefixed with `-` for descending, such as `-createdAt`. The allowed fields differ per resource; an unsupported one answers 400. |
+| `include` | `string[]` | No | Related resources to embed, such as ["subscription-items"]. They arrive in the answer's `included` array. |
+| `storeId` | `number` | No | Only discounts in this store. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object` | No | — |
+| `meta` | `object` | Yes | — |
+| `jsonapi` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  id: string,
+  attributes: {
+    store_id?: number | null,
+    name?: string | null,
+    code?: string | null,
+    amount?: number | null,
+    amount_type?: string | null,
+    is_limited_to_products?: boolean | null,
+    is_limited_redemptions?: boolean | null,
+    max_redemptions?: number | null,
+    starts_at?: string | null,
+    expires_at?: string | null,
+    duration?: string | null,
+    duration_in_months?: number | null,
+    status?: string | null,
+    status_formatted?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    test_mode?: boolean | null
+  },
+  relationships?: Record<string, {
+    links?: {
+      related?: string | null,
+      self?: string | null
+    } | null
+  }>,
+  links?: {
+    self?: string | null
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page: {
+    currentPage: number,
+    from?: number | null,
+    lastPage: number,
+    perPage: number,
+    to?: number | null,
+    total?: number | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,2439 @@
+---
+title: "Baseten API: Deployments"
+sidebarTitle: "Deployments"
+description: "Baseten API reference for Deployments: 37 `baseten.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Baseten API reference](/plugins/baseten/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`deployments.activate`
+
+Activates a deployment. Activates a deployment if not already activated. Starts replicas, which bill while they run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.deployments.activate({ model_id: 'abcd1234', deployment_id: 'wxyz5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `deployment_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the deployment was successfully activated |
+| `no_op` | `boolean \| null` | No | Whether the request did nothing because the deployment was already active or on its way to becoming active |
+
+
+
+---
+
+## create
+
+`deployments.create`
+
+Adds a new deployment to a model. (POST /v1/models/&#123;model_id&#125;/deployments)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.deployments.create({
+	model_id: 'abcd1234',
+	source: {
+		deployment: {
+			config: {},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `source` | `object` | Yes | Where the new deployment is created from. |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  kind?: model_archive,
+  deployment: {
+    config: {
+    },
+    raw_config?: string | null,
+    user_env?: {
+    } | null,
+    environment_name?: string | null,
+    create_environment_if_missing?: boolean,
+    region?: string | null,
+    preserve_env_instance_type?: boolean,
+    deploy_timeout_minutes?: number | null,
+    deployment_name?: string | null,
+    labels?: {
+    } | null,
+    is_development?: boolean,
+    autoscaling_settings?: {
+      min_replica?: number | null,
+      max_replica?: number | null,
+      autoscaling_window?: number | null,
+      scale_down_delay?: number | null,
+      concurrency_target?: number | null,
+      target_utilization_percentage?: number | null,
+      target_in_flight_tokens?: number | null,
+      max_scale_down_rate?: number | null
+    } | null,
+    request_backpressure_settings?: {
+      policy?: QUEUE_ON_FULL | REJECT_ON_FULL | null
+    } | null,
+    autoscaling_schedule_settings?: {
+      timezone?: string | null,
+      schedules?: (
+        {
+          id?: string | null,
+          name: string,
+          enabled: boolean,
+          autoscaling_settings: {
+            min_replica: number,
+            max_replica: number,
+            autoscaling_window: number | null,
+            scale_down_delay: number | null,
+            concurrency_target: number | null,
+            target_utilization_percentage: number | null,
+            target_in_flight_tokens: number | null,
+            max_scale_down_rate: number | null
+          },
+          cadence: DAILY | HOURLY,
+          weekdays: (SUNDAY | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY)[],
+          start_hour?: number | null,
+          start_minute: number,
+          end_hour?: number | null,
+          end_minute: number
+        } | {
+          id?: string | null,
+          name: string,
+          enabled: boolean,
+          autoscaling_settings: {
+            min_replica: number,
+            max_replica: number,
+            autoscaling_window: number | null,
+            scale_down_delay: number | null,
+            concurrency_target: number | null,
+            target_utilization_percentage: number | null,
+            target_in_flight_tokens: number | null,
+            max_scale_down_rate: number | null
+          },
+          cadence: ONE_TIME,
+          start_at: string,
+          end_at: string
+        }
+      )[],
+      delete_schedules?: string[]
+    } | null,
+    promotion_settings_override?: {
+      redeploy_on_promotion?: boolean | null,
+      rolling_deploy?: boolean | null,
+      promotion_cleanup_strategy?: KEEP | SCALE_TO_ZERO | DEACTIVATE | null,
+      rolling_deploy_config?: {
+        rolling_deploy_strategy?: REPLICA | null,
+        max_surge_percent?: number | null,
+        max_unavailable_percent?: number | null,
+        stabilization_time_seconds?: number | null,
+        replica_overhead_percent?: number | null
+      } | null,
+      ramp_up_while_promoting?: boolean | null,
+      ramp_up_duration_seconds?: number | null
+    } | null,
+    instance_type_id?: string | null
+  },
+  s3_key?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `object \| null` | No | A model. |
+| `deployment` | `object \| null` | No | A deployment of a model. |
+
+<AccordionGroup>
+<Accordion title="model full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  name?: string | null,
+  deployments_count?: number | null,
+  production_deployment_id?: string | null | null,
+  development_deployment_id?: string | null | null,
+  instance_type_name?: string | null,
+  team_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deployment full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  name?: string | null,
+  model_id?: string | null,
+  is_production?: boolean | null,
+  is_development?: boolean | null,
+  status?: string | null,
+  active_replica_count?: number | null,
+  autoscaling_settings?: {
+    min_replica?: number | null,
+    max_replica?: number | null,
+    autoscaling_window?: number | null | null,
+    scale_down_delay?: number | null | null,
+    concurrency_target?: number | null,
+    target_utilization_percentage?: number | null | null,
+    target_in_flight_tokens?: number | null | null,
+    max_scale_down_rate?: number | null | null
+  } | null | null,
+  instance_type_name?: string | null | null,
+  environment?: string | null | null,
+  labels?: {
+  } | null | null,
+  region?: {
+    slug?: string | null,
+    display_name?: string | null
+  } | null | null,
+  request_backpressure_settings?: {
+    policy?: string | null | null
+  } | null,
+  failure_reason?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deactivate
+
+`deployments.deactivate`
+
+Deactivates a deployment. Deactivates a deployment if not already deactivated. Scales the deployment to zero: it stops serving until activated again.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.deployments.deactivate({ model_id: 'abcd1234', deployment_id: 'wxyz5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `deployment_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the deployment was successfully deactivated |
+| `no_op` | `boolean \| null` | No | Whether the request did nothing because the deployment was already inactive |
+
+
+
+---
+
+## delete
+
+`deployments.delete`
+
+Deletes a model's deployment by ID. Deletes a model's deployment by ID and returns the tombstone of the deployment. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.deployments.delete({ model_id: 'abcd1234', deployment_id: 'wxyz5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `deployment_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the deployment |
+| `deleted` | `boolean \| null` | No | Whether the deployment was deleted |
+| `model_id` | `string \| null` | No | Unique identifier of the model |
+
+
+
+---
+
+## development.activate
+
+`deployments.development.activate`
+
+Activates a development deployment. Activates a development deployment if not already activated. Starts replicas, which bill while they run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.deployments.development.activate({ model_id: 'abcd1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the deployment was successfully activated |
+| `no_op` | `boolean \| null` | No | Whether the request did nothing because the deployment was already active or on its way to becoming active |
+
+
+
+---
+
+## development.deactivate
+
+`deployments.development.deactivate`
+
+Deactivates a development deployment. Deactivates a development deployment if not already deactivated. Scales the development deployment to zero: it stops serving until activated again.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.deployments.development.deactivate({ model_id: 'abcd1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the deployment was successfully deactivated |
+| `no_op` | `boolean \| null` | No | Whether the request did nothing because the deployment was already inactive |
+
+
+
+---
+
+## development.get
+
+`deployments.development.get`
+
+Gets a model's development deployment. Gets a model's development deployment and returns the deployment.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.deployments.development.get({ model_id: 'abcd1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the deployment |
+| `created_at` | `string \| null` | No | Time the deployment was created in ISO 8601 format |
+| `name` | `string \| null` | No | Name of the deployment |
+| `model_id` | `string \| null` | No | Unique identifier of the model |
+| `is_production` | `boolean \| null` | No | Whether the deployment is the production deployment of the model |
+| `is_development` | `boolean \| null` | No | Whether the deployment is the development deployment of the model |
+| `status` | `string \| null` | No | The status of a deployment. |
+| `active_replica_count` | `number \| null` | No | Number of active replicas |
+| `autoscaling_settings` | `object \| null` | No | Autoscaling settings for the deployment. If null, the model has not finished deploying |
+| `instance_type_name` | `string \| null \| null` | No | Name of the instance type the model deployment is running on |
+| `environment` | `string \| null \| null` | No | The environment associated with the deployment |
+| `labels` | `object \| null` | No | User-provided key-value labels for the deployment |
+| `region` | `object \| null` | No | The selected region for the deployment, if any |
+| `request_backpressure_settings` | `object \| null` | No | Request backpressure settings for a deployment or environment. |
+| `failure_reason` | `string \| null \| null` | No | Why the deployment failed. Set only when the status is DEPLOY_FAILED; null otherwise. |
+
+<AccordionGroup>
+<Accordion title="autoscaling_settings full type">
+
+```text
+{
+  min_replica?: number | null,
+  max_replica?: number | null,
+  autoscaling_window?: number | null | null,
+  scale_down_delay?: number | null | null,
+  concurrency_target?: number | null,
+  target_utilization_percentage?: number | null | null,
+  target_in_flight_tokens?: number | null | null,
+  max_scale_down_rate?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="region full type">
+
+```text
+{
+  slug?: string | null,
+  display_name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="request_backpressure_settings full type">
+
+```text
+{
+  policy?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## development.promote
+
+`deployments.development.promote`
+
+Promotes a development deployment to production. Creates a new production deployment from the development deployment and returns the deployment that is building.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.deployments.development.promote({ model_id: 'abcd1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `scale_down_previous_production` | `boolean` | No | Whether to scale down the previous production deployment after promoting |
+| `preserve_env_instance_type` | `boolean` | No | Whether to use the promoting deployment's instance type or preserve target environment's instance type |
+| `environment_settings_update` | `object \| null` | No | Changes to the environment's settings. Omitted fields are unchanged. The promoted deployment uses the environment's current settings with these changes applied, and the environment keeps the result when the promotion completes. |
+| `promotion_settings_override` | `object \| null` | No | Promotion settings for this promotion only. Omitted fields keep the environment's values, and the environment's promotion settings are unchanged. |
+
+<AccordionGroup>
+<Accordion title="environment_settings_update full type">
+
+```text
+{
+  region?: string | null,
+  instance_type_id?: string | null,
+  autoscaling_settings?: {
+    min_replica?: number | null,
+    max_replica?: number | null,
+    autoscaling_window?: number | null,
+    scale_down_delay?: number | null,
+    concurrency_target?: number | null,
+    target_utilization_percentage?: number | null,
+    target_in_flight_tokens?: number | null,
+    max_scale_down_rate?: number | null
+  } | null,
+  request_backpressure_settings?: {
+    policy?: QUEUE_ON_FULL | REJECT_ON_FULL | null
+  } | null,
+  autoscaling_schedule_settings?: {
+    timezone?: string | null,
+    schedules?: (
+      {
+        id?: string | null,
+        name: string,
+        enabled: boolean,
+        autoscaling_settings: {
+          min_replica: number,
+          max_replica: number,
+          autoscaling_window: number | null,
+          scale_down_delay: number | null,
+          concurrency_target: number | null,
+          target_utilization_percentage: number | null,
+          target_in_flight_tokens: number | null,
+          max_scale_down_rate: number | null
+        },
+        cadence: DAILY | HOURLY,
+        weekdays: (SUNDAY | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY)[],
+        start_hour?: number | null,
+        start_minute: number,
+        end_hour?: number | null,
+        end_minute: number
+      } | {
+        id?: string | null,
+        name: string,
+        enabled: boolean,
+        autoscaling_settings: {
+          min_replica: number,
+          max_replica: number,
+          autoscaling_window: number | null,
+          scale_down_delay: number | null,
+          concurrency_target: number | null,
+          target_utilization_percentage: number | null,
+          target_in_flight_tokens: number | null,
+          max_scale_down_rate: number | null
+        },
+        cadence: ONE_TIME,
+        start_at: string,
+        end_at: string
+      }
+    )[],
+    delete_schedules?: string[]
+  } | null,
+  promotion_settings?: {
+    redeploy_on_promotion?: boolean | null,
+    rolling_deploy?: boolean | null,
+    promotion_cleanup_strategy?: KEEP | SCALE_TO_ZERO | DEACTIVATE | null,
+    rolling_deploy_config?: {
+      rolling_deploy_strategy?: REPLICA | null,
+      max_surge_percent?: number | null,
+      max_unavailable_percent?: number | null,
+      stabilization_time_seconds?: number | null,
+      replica_overhead_percent?: number | null
+    } | null,
+    ramp_up_while_promoting?: boolean | null,
+    ramp_up_duration_seconds?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="promotion_settings_override full type">
+
+```text
+{
+  redeploy_on_promotion?: boolean | null,
+  rolling_deploy?: boolean | null,
+  promotion_cleanup_strategy?: KEEP | SCALE_TO_ZERO | DEACTIVATE | null,
+  rolling_deploy_config?: {
+    rolling_deploy_strategy?: REPLICA | null,
+    max_surge_percent?: number | null,
+    max_unavailable_percent?: number | null,
+    stabilization_time_seconds?: number | null,
+    replica_overhead_percent?: number | null
+  } | null,
+  ramp_up_while_promoting?: boolean | null,
+  ramp_up_duration_seconds?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the deployment |
+| `created_at` | `string \| null` | No | Time the deployment was created in ISO 8601 format |
+| `name` | `string \| null` | No | Name of the deployment |
+| `model_id` | `string \| null` | No | Unique identifier of the model |
+| `is_production` | `boolean \| null` | No | Whether the deployment is the production deployment of the model |
+| `is_development` | `boolean \| null` | No | Whether the deployment is the development deployment of the model |
+| `status` | `string \| null` | No | The status of a deployment. |
+| `active_replica_count` | `number \| null` | No | Number of active replicas |
+| `autoscaling_settings` | `object \| null` | No | Autoscaling settings for the deployment. If null, the model has not finished deploying |
+| `instance_type_name` | `string \| null \| null` | No | Name of the instance type the model deployment is running on |
+| `environment` | `string \| null \| null` | No | The environment associated with the deployment |
+| `labels` | `object \| null` | No | User-provided key-value labels for the deployment |
+| `region` | `object \| null` | No | The selected region for the deployment, if any |
+| `request_backpressure_settings` | `object \| null` | No | Request backpressure settings for a deployment or environment. |
+| `failure_reason` | `string \| null \| null` | No | Why the deployment failed. Set only when the status is DEPLOY_FAILED; null otherwise. |
+
+<AccordionGroup>
+<Accordion title="autoscaling_settings full type">
+
+```text
+{
+  min_replica?: number | null,
+  max_replica?: number | null,
+  autoscaling_window?: number | null | null,
+  scale_down_delay?: number | null | null,
+  concurrency_target?: number | null,
+  target_utilization_percentage?: number | null | null,
+  target_in_flight_tokens?: number | null | null,
+  max_scale_down_rate?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="region full type">
+
+```text
+{
+  slug?: string | null,
+  display_name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="request_backpressure_settings full type">
+
+```text
+{
+  policy?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## development.retry
+
+`deployments.development.retry`
+
+Retries a failed development deployment. Retries a failed development deployment and returns the retry status and updated deployment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.deployments.development.retry({ model_id: 'abcd1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `retried` | `boolean \| null` | No | Whether the retry was successfully initiated |
+| `reason` | `string \| null \| null` | No | Explanation of the result. Provided when retried is false to explain why retry was not possible. |
+| `deployment` | `object \| null` | No | A deployment of a model. |
+
+<AccordionGroup>
+<Accordion title="deployment full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  name?: string | null,
+  model_id?: string | null,
+  is_production?: boolean | null,
+  is_development?: boolean | null,
+  status?: string | null,
+  active_replica_count?: number | null,
+  autoscaling_settings?: {
+    min_replica?: number | null,
+    max_replica?: number | null,
+    autoscaling_window?: number | null | null,
+    scale_down_delay?: number | null | null,
+    concurrency_target?: number | null,
+    target_utilization_percentage?: number | null | null,
+    target_in_flight_tokens?: number | null | null,
+    max_scale_down_rate?: number | null | null
+  } | null | null,
+  instance_type_name?: string | null | null,
+  environment?: string | null | null,
+  labels?: {
+  } | null | null,
+  region?: {
+    slug?: string | null,
+    display_name?: string | null
+  } | null | null,
+  request_backpressure_settings?: {
+    policy?: string | null | null
+  } | null,
+  failure_reason?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## development.updateAutoscaling
+
+`deployments.development.updateAutoscaling`
+
+Updates a development deployment's autoscaling settings. Updates a development deployment's autoscaling settings and returns the update status.
+
+**Risk:** `write`
+
+```ts
+await corsair.baseten.api.deployments.development.updateAutoscaling({ model_id: 'abcd1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `min_replica` | `number \| null` | No | Minimum number of replicas |
+| `max_replica` | `number \| null` | No | Maximum number of replicas |
+| `autoscaling_window` | `number \| null` | No | Timeframe of traffic considered for autoscaling decisions |
+| `scale_down_delay` | `number \| null` | No | Waiting period before scaling down any active replica |
+| `concurrency_target` | `number \| null` | No | Number of requests per replica before scaling up |
+| `target_utilization_percentage` | `number \| null` | No | Target utilization percentage for scaling up/down. |
+| `target_in_flight_tokens` | `number \| null` | No | Target number of in-flight tokens for autoscaling decisions. Early access only. |
+| `max_scale_down_rate` | `number \| null` | No | Maximum percentage of replicas that can be removed per autoscaling window (1–50). E.g. 20 means at most 20% of replicas are removed per window. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | The status of a request to update autoscaling settings. |
+| `message` | `string \| null` | No | A message describing the status of the request to update autoscaling settings |
+
+
+
+---
+
+## get
+
+`deployments.get`
+
+Gets a model's deployment by ID. Gets a model's deployment by ID and returns the deployment.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.deployments.get({ model_id: 'abcd1234', deployment_id: 'wxyz5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `deployment_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the deployment |
+| `created_at` | `string \| null` | No | Time the deployment was created in ISO 8601 format |
+| `name` | `string \| null` | No | Name of the deployment |
+| `model_id` | `string \| null` | No | Unique identifier of the model |
+| `is_production` | `boolean \| null` | No | Whether the deployment is the production deployment of the model |
+| `is_development` | `boolean \| null` | No | Whether the deployment is the development deployment of the model |
+| `status` | `string \| null` | No | The status of a deployment. |
+| `active_replica_count` | `number \| null` | No | Number of active replicas |
+| `autoscaling_settings` | `object \| null` | No | Autoscaling settings for the deployment. If null, the model has not finished deploying |
+| `instance_type_name` | `string \| null \| null` | No | Name of the instance type the model deployment is running on |
+| `environment` | `string \| null \| null` | No | The environment associated with the deployment |
+| `labels` | `object \| null` | No | User-provided key-value labels for the deployment |
+| `region` | `object \| null` | No | The selected region for the deployment, if any |
+| `request_backpressure_settings` | `object \| null` | No | Request backpressure settings for a deployment or environment. |
+| `failure_reason` | `string \| null \| null` | No | Why the deployment failed. Set only when the status is DEPLOY_FAILED; null otherwise. |
+
+<AccordionGroup>
+<Accordion title="autoscaling_settings full type">
+
+```text
+{
+  min_replica?: number | null,
+  max_replica?: number | null,
+  autoscaling_window?: number | null | null,
+  scale_down_delay?: number | null | null,
+  concurrency_target?: number | null,
+  target_utilization_percentage?: number | null | null,
+  target_in_flight_tokens?: number | null | null,
+  max_scale_down_rate?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="region full type">
+
+```text
+{
+  slug?: string | null,
+  display_name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="request_backpressure_settings full type">
+
+```text
+{
+  policy?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConfig
+
+`deployments.getConfig`
+
+Gets a deployment's config. Returns the deployment's config. output_format query param picks the shape: 'raw' (config.yaml text), 'parsed' (dict with defaults), or 'both' (default).
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.deployments.getConfig({ model_id: 'abcd1234', deployment_id: 'wxyz5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `deployment_id` | `string` | Yes | — |
+| `output_format` | `raw \| parsed \| both` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `config` | `object \| null` | No | The parsed config of the deployment. |
+| `raw_config` | `string \| null \| null` | No | The original config.yaml text — preserves comments, ordering, formatting. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDownloadUrl
+
+`deployments.getDownloadUrl`
+
+Gets a presigned download URL for a deployment's truss. Gets a presigned URL to download the truss tar file for a deployment.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.deployments.getDownloadUrl({ model_id: 'abcd1234', deployment_id: 'wxyz5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `deployment_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `download_url` | `string \| null` | No | Presigned URL to download the truss tar file |
+
+
+
+---
+
+## getHotLoad
+
+`deployments.getHotLoad`
+
+Gets a deployment's RL weight-sync status. Lists each replica's lifecycle status and RL weight-sync state, with the revision of the deployment's newest target. A replica is done with a target when its hotload_stage is done and its revision equals the deployment's revision. loading_state is null for a replica that has not reported a state.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.deployments.getHotLoad({ model_id: 'abcd1234', deployment_id: 'wxyz5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `deployment_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `revision` | `number \| null \| null` | No | Revision of the deployment's newest hot-load target, or null if none was set. |
+| `replicas` | `object[] \| null` | No | One entry per replica. |
+
+<AccordionGroup>
+<Accordion title="replicas full type">
+
+```text
+{
+  replica_id?: string | null,
+  replica_status?: string | null,
+  loading_state?: {
+    hotload_stage?: string | null,
+    current_snapshot_identity?: string | null | null,
+    target_snapshot_identity?: string | null | null,
+    reason?: string | null | null,
+    revision?: number | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLogs
+
+`deployments.getLogs`
+
+Gets the logs for a model deployment. Gets all the logs for a model deployment in the given time range, which defaults to the last 30 minutes. A failed or older deployment may only have logs from before that window; pass start_epoch_millis to widen it back to the build/deploy time.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.deployments.getLogs({ model_id: 'abcd1234', deployment_id: 'wxyz5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `deployment_id` | `string` | Yes | — |
+| `start_epoch_millis` | `number \| null` | No | Epoch milliseconds at which to start fetching logs. Defaults to 30 minutes before the end. The window from start to end must not exceed 7 days. |
+| `end_epoch_millis` | `number \| null` | No | Epoch milliseconds at which to stop fetching logs. Defaults to the current time. |
+| `direction` | `asc \| desc \| null` | No | Sort order for logs |
+| `limit` | `number \| null` | No | Limit of logs to fetch in a single request |
+| `min_level` | `DEBUG \| INFO \| WARNING \| ERROR \| null` | No | Minimum log severity to include. Omit to return all log lines, including lines that have no level. Any explicit value returns lines at or above that severity and drops lines without a level. |
+| `replica` | `string \| null` | No | Only return logs emitted by this replica (5-char short ID). |
+| `request_id` | `string \| null` | No | Only return logs tagged with this inference request ID. |
+| `component` | `string \| null` | No | Only return logs from this component. |
+| `search_pattern` | `string \| null` | No | RE2 regular expression matched against the log message. Prefer `includes` and `excludes` for plain substring matches. |
+| `includes` | `string[]` | No | Case-sensitive substrings that must all appear in the log message. |
+| `excludes` | `string[]` | No | Case-sensitive substrings; lines containing any of these are dropped. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logs` | `object[] \| null` | No | Logs for a specific entity. |
+
+<AccordionGroup>
+<Accordion title="logs full type">
+
+```text
+{
+  timestamp?: string | null,
+  message?: string | null,
+  replica?: string | null | null,
+  request_id?: string | null | null,
+  level?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMetrics
+
+`deployments.getMetrics`
+
+Gets the metrics for a model deployment. Gets the metrics for a model deployment in the given time range.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.deployments.getMetrics({ model_id: 'abcd1234', deployment_id: 'wxyz5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `deployment_id` | `string` | Yes | — |
+| `mode` | `CURRENT \| SUMMARY \| SERIES` | No | How metric values are aggregated over the request. |
+| `start_epoch_millis` | `number \| null` | No | Epoch millis timestamp to start fetching metrics. Defaults to one hour before the end. |
+| `end_epoch_millis` | `number \| null` | No | Epoch millis timestamp to end fetching metrics. Defaults to the current time. The window between start and end must not exceed 7 days. |
+| `metrics` | `string[]` | No | Names of the metrics to return; see https://docs.baseten.co/observability/export-metrics/supported-metrics for the available names. When omitted, a default set is returned: baseten_replicas_active, baseten_inference_requests_total, and baseten_end_to_end_response_time_seconds. Unknown names are rejected; valid names that do not apply are omitted from the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_epoch_millis` | `number \| null` | No | Start of the returned window. |
+| `end_epoch_millis` | `number \| null` | No | End of the returned window. |
+| `mode` | `string \| null` | No | How metric values are aggregated over the request. |
+| `step_seconds` | `number \| null \| null` | No | Seconds per step; populated only in SERIES mode, null otherwise. |
+| `metric_descriptors` | `object[] \| null` | No | Descriptors for each metric; position defines the values index. |
+| `metric_values` | `object[] \| null` | No | Metric values per time step covering the window. In summary mode this always contains exactly one value set spanning the whole window. |
+
+<AccordionGroup>
+<Accordion title="metric_descriptors full type">
+
+```text
+{
+  name?: string | null,
+  unit_hint?: string | null,
+  kind?: string | null,
+  label_sets?: Record<string, string>[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metric_values full type">
+
+```text
+{
+  start_epoch_millis?: number | null,
+  values?: (number | null)[][] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPatchState
+
+`deployments.getPatchState`
+
+Gets a development deployment's patch state. Returns the patch point the deployment is recorded as running and the latest staged-but-unsynced point, if any. The watch client computes its next patch off the pending point when present, else the running point.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.deployments.getPatchState({ model_id: 'abcd1234', deployment_id: 'wxyz5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `deployment_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `running_patch_point` | `object \| null` | No | A patch point plus its server-assigned content hash, returned in responses. Requests omit the hash (the server derives it from the source state); responses include it so the watch client can echo it back as the next patch's `prev_patch_hash` without having to recompute the fold itself. |
+| `pending_patch_point` | `object \| null` | No | The latest staged-but-unsynced patch point, or null when the deployment is recorded as caught up. |
+
+<AccordionGroup>
+<Accordion title="running_patch_point full type">
+
+```text
+{
+  content_hashes?: Record<string, string | null> | null,
+  config?: string | null,
+  requirements?: string[] | null,
+  hash?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pending_patch_point full type">
+
+```text
+{
+  content_hashes?: Record<string, string | null> | null,
+  config?: string | null,
+  requirements?: string[] | null,
+  hash?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`deployments.list`
+
+Gets all deployments of a model. (GET /v1/models/&#123;model_id&#125;/deployments)
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.deployments.list({ model_id: 'abcd1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `name` | `string \| null` | No | When set, returns only the deployment with this exact name, if any. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployments` | `object[] \| null` | No | A list of deployments of a model |
+
+<AccordionGroup>
+<Accordion title="deployments full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  name?: string | null,
+  model_id?: string | null,
+  is_production?: boolean | null,
+  is_development?: boolean | null,
+  status?: string | null,
+  active_replica_count?: number | null,
+  autoscaling_settings?: {
+    min_replica?: number | null,
+    max_replica?: number | null,
+    autoscaling_window?: number | null | null,
+    scale_down_delay?: number | null | null,
+    concurrency_target?: number | null,
+    target_utilization_percentage?: number | null | null,
+    target_in_flight_tokens?: number | null | null,
+    max_scale_down_rate?: number | null | null
+  } | null | null,
+  instance_type_name?: string | null | null,
+  environment?: string | null | null,
+  labels?: {
+  } | null | null,
+  region?: {
+    slug?: string | null,
+    display_name?: string | null
+  } | null | null,
+  request_backpressure_settings?: {
+    policy?: string | null | null
+  } | null,
+  failure_reason?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## production.activate
+
+`deployments.production.activate`
+
+Activates a production deployment. Activates a production deployment if not already activated. Starts replicas, which bill while they run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.deployments.production.activate({ model_id: 'abcd1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the deployment was successfully activated |
+| `no_op` | `boolean \| null` | No | Whether the request did nothing because the deployment was already active or on its way to becoming active |
+
+
+
+---
+
+## production.deactivate
+
+`deployments.production.deactivate`
+
+Deactivates a production deployment. Deactivates a production deployment if not already deactivated. Scales the production deployment to zero: it stops serving until activated again.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.deployments.production.deactivate({ model_id: 'abcd1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the deployment was successfully deactivated |
+| `no_op` | `boolean \| null` | No | Whether the request did nothing because the deployment was already inactive |
+
+
+
+---
+
+## production.get
+
+`deployments.production.get`
+
+Gets a model's production deployment. Gets a model's production deployment and returns the deployment.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.deployments.production.get({ model_id: 'abcd1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the deployment |
+| `created_at` | `string \| null` | No | Time the deployment was created in ISO 8601 format |
+| `name` | `string \| null` | No | Name of the deployment |
+| `model_id` | `string \| null` | No | Unique identifier of the model |
+| `is_production` | `boolean \| null` | No | Whether the deployment is the production deployment of the model |
+| `is_development` | `boolean \| null` | No | Whether the deployment is the development deployment of the model |
+| `status` | `string \| null` | No | The status of a deployment. |
+| `active_replica_count` | `number \| null` | No | Number of active replicas |
+| `autoscaling_settings` | `object \| null` | No | Autoscaling settings for the deployment. If null, the model has not finished deploying |
+| `instance_type_name` | `string \| null \| null` | No | Name of the instance type the model deployment is running on |
+| `environment` | `string \| null \| null` | No | The environment associated with the deployment |
+| `labels` | `object \| null` | No | User-provided key-value labels for the deployment |
+| `region` | `object \| null` | No | The selected region for the deployment, if any |
+| `request_backpressure_settings` | `object \| null` | No | Request backpressure settings for a deployment or environment. |
+| `failure_reason` | `string \| null \| null` | No | Why the deployment failed. Set only when the status is DEPLOY_FAILED; null otherwise. |
+
+<AccordionGroup>
+<Accordion title="autoscaling_settings full type">
+
+```text
+{
+  min_replica?: number | null,
+  max_replica?: number | null,
+  autoscaling_window?: number | null | null,
+  scale_down_delay?: number | null | null,
+  concurrency_target?: number | null,
+  target_utilization_percentage?: number | null | null,
+  target_in_flight_tokens?: number | null | null,
+  max_scale_down_rate?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="region full type">
+
+```text
+{
+  slug?: string | null,
+  display_name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="request_backpressure_settings full type">
+
+```text
+{
+  policy?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## production.retry
+
+`deployments.production.retry`
+
+Retries a failed production deployment. Retries a failed production deployment and returns the retry status and updated deployment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.deployments.production.retry({ model_id: 'abcd1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `retried` | `boolean \| null` | No | Whether the retry was successfully initiated |
+| `reason` | `string \| null \| null` | No | Explanation of the result. Provided when retried is false to explain why retry was not possible. |
+| `deployment` | `object \| null` | No | A deployment of a model. |
+
+<AccordionGroup>
+<Accordion title="deployment full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  name?: string | null,
+  model_id?: string | null,
+  is_production?: boolean | null,
+  is_development?: boolean | null,
+  status?: string | null,
+  active_replica_count?: number | null,
+  autoscaling_settings?: {
+    min_replica?: number | null,
+    max_replica?: number | null,
+    autoscaling_window?: number | null | null,
+    scale_down_delay?: number | null | null,
+    concurrency_target?: number | null,
+    target_utilization_percentage?: number | null | null,
+    target_in_flight_tokens?: number | null | null,
+    max_scale_down_rate?: number | null | null
+  } | null | null,
+  instance_type_name?: string | null | null,
+  environment?: string | null | null,
+  labels?: {
+  } | null | null,
+  region?: {
+    slug?: string | null,
+    display_name?: string | null
+  } | null | null,
+  request_backpressure_settings?: {
+    policy?: string | null | null
+  } | null,
+  failure_reason?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## production.updateAutoscaling
+
+`deployments.production.updateAutoscaling`
+
+Updates a production deployment's autoscaling settings. Updates a production deployment's autoscaling settings and returns the update status.
+
+**Risk:** `write`
+
+```ts
+await corsair.baseten.api.deployments.production.updateAutoscaling({ model_id: 'abcd1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `min_replica` | `number \| null` | No | Minimum number of replicas |
+| `max_replica` | `number \| null` | No | Maximum number of replicas |
+| `autoscaling_window` | `number \| null` | No | Timeframe of traffic considered for autoscaling decisions |
+| `scale_down_delay` | `number \| null` | No | Waiting period before scaling down any active replica |
+| `concurrency_target` | `number \| null` | No | Number of requests per replica before scaling up |
+| `target_utilization_percentage` | `number \| null` | No | Target utilization percentage for scaling up/down. |
+| `target_in_flight_tokens` | `number \| null` | No | Target number of in-flight tokens for autoscaling decisions. Early access only. |
+| `max_scale_down_rate` | `number \| null` | No | Maximum percentage of replicas that can be removed per autoscaling window (1–50). E.g. 20 means at most 20% of replicas are removed per window. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | The status of a request to update autoscaling settings. |
+| `message` | `string \| null` | No | A message describing the status of the request to update autoscaling settings |
+
+
+
+---
+
+## promote
+
+`deployments.promote`
+
+Promotes a deployment to production. Promotes an existing deployment to production and returns the same deployment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.deployments.promote({ model_id: 'abcd1234', deployment_id: 'wxyz5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `deployment_id` | `string` | Yes | — |
+| `scale_down_previous_production` | `boolean` | No | Whether to scale down the previous production deployment after promoting |
+| `preserve_env_instance_type` | `boolean` | No | Whether to use the promoting deployment's instance type or preserve target environment's instance type |
+| `environment_settings_update` | `object \| null` | No | Changes to the environment's settings. Omitted fields are unchanged. The promoted deployment uses the environment's current settings with these changes applied, and the environment keeps the result when the promotion completes. |
+| `promotion_settings_override` | `object \| null` | No | Promotion settings for this promotion only. Omitted fields keep the environment's values, and the environment's promotion settings are unchanged. |
+
+<AccordionGroup>
+<Accordion title="environment_settings_update full type">
+
+```text
+{
+  region?: string | null,
+  instance_type_id?: string | null,
+  autoscaling_settings?: {
+    min_replica?: number | null,
+    max_replica?: number | null,
+    autoscaling_window?: number | null,
+    scale_down_delay?: number | null,
+    concurrency_target?: number | null,
+    target_utilization_percentage?: number | null,
+    target_in_flight_tokens?: number | null,
+    max_scale_down_rate?: number | null
+  } | null,
+  request_backpressure_settings?: {
+    policy?: QUEUE_ON_FULL | REJECT_ON_FULL | null
+  } | null,
+  autoscaling_schedule_settings?: {
+    timezone?: string | null,
+    schedules?: (
+      {
+        id?: string | null,
+        name: string,
+        enabled: boolean,
+        autoscaling_settings: {
+          min_replica: number,
+          max_replica: number,
+          autoscaling_window: number | null,
+          scale_down_delay: number | null,
+          concurrency_target: number | null,
+          target_utilization_percentage: number | null,
+          target_in_flight_tokens: number | null,
+          max_scale_down_rate: number | null
+        },
+        cadence: DAILY | HOURLY,
+        weekdays: (SUNDAY | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY)[],
+        start_hour?: number | null,
+        start_minute: number,
+        end_hour?: number | null,
+        end_minute: number
+      } | {
+        id?: string | null,
+        name: string,
+        enabled: boolean,
+        autoscaling_settings: {
+          min_replica: number,
+          max_replica: number,
+          autoscaling_window: number | null,
+          scale_down_delay: number | null,
+          concurrency_target: number | null,
+          target_utilization_percentage: number | null,
+          target_in_flight_tokens: number | null,
+          max_scale_down_rate: number | null
+        },
+        cadence: ONE_TIME,
+        start_at: string,
+        end_at: string
+      }
+    )[],
+    delete_schedules?: string[]
+  } | null,
+  promotion_settings?: {
+    redeploy_on_promotion?: boolean | null,
+    rolling_deploy?: boolean | null,
+    promotion_cleanup_strategy?: KEEP | SCALE_TO_ZERO | DEACTIVATE | null,
+    rolling_deploy_config?: {
+      rolling_deploy_strategy?: REPLICA | null,
+      max_surge_percent?: number | null,
+      max_unavailable_percent?: number | null,
+      stabilization_time_seconds?: number | null,
+      replica_overhead_percent?: number | null
+    } | null,
+    ramp_up_while_promoting?: boolean | null,
+    ramp_up_duration_seconds?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="promotion_settings_override full type">
+
+```text
+{
+  redeploy_on_promotion?: boolean | null,
+  rolling_deploy?: boolean | null,
+  promotion_cleanup_strategy?: KEEP | SCALE_TO_ZERO | DEACTIVATE | null,
+  rolling_deploy_config?: {
+    rolling_deploy_strategy?: REPLICA | null,
+    max_surge_percent?: number | null,
+    max_unavailable_percent?: number | null,
+    stabilization_time_seconds?: number | null,
+    replica_overhead_percent?: number | null
+  } | null,
+  ramp_up_while_promoting?: boolean | null,
+  ramp_up_duration_seconds?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the deployment |
+| `created_at` | `string \| null` | No | Time the deployment was created in ISO 8601 format |
+| `name` | `string \| null` | No | Name of the deployment |
+| `model_id` | `string \| null` | No | Unique identifier of the model |
+| `is_production` | `boolean \| null` | No | Whether the deployment is the production deployment of the model |
+| `is_development` | `boolean \| null` | No | Whether the deployment is the development deployment of the model |
+| `status` | `string \| null` | No | The status of a deployment. |
+| `active_replica_count` | `number \| null` | No | Number of active replicas |
+| `autoscaling_settings` | `object \| null` | No | Autoscaling settings for the deployment. If null, the model has not finished deploying |
+| `instance_type_name` | `string \| null \| null` | No | Name of the instance type the model deployment is running on |
+| `environment` | `string \| null \| null` | No | The environment associated with the deployment |
+| `labels` | `object \| null` | No | User-provided key-value labels for the deployment |
+| `region` | `object \| null` | No | The selected region for the deployment, if any |
+| `request_backpressure_settings` | `object \| null` | No | Request backpressure settings for a deployment or environment. |
+| `failure_reason` | `string \| null \| null` | No | Why the deployment failed. Set only when the status is DEPLOY_FAILED; null otherwise. |
+
+<AccordionGroup>
+<Accordion title="autoscaling_settings full type">
+
+```text
+{
+  min_replica?: number | null,
+  max_replica?: number | null,
+  autoscaling_window?: number | null | null,
+  scale_down_delay?: number | null | null,
+  concurrency_target?: number | null,
+  target_utilization_percentage?: number | null | null,
+  target_in_flight_tokens?: number | null | null,
+  max_scale_down_rate?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="region full type">
+
+```text
+{
+  slug?: string | null,
+  display_name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="request_backpressure_settings full type">
+
+```text
+{
+  policy?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replicas.get
+
+`deployments.replicas.get`
+
+Gets a replica in a deployment. Returns lifecycle information without metrics, including for terminated replicas. Returns 404 if the replica does not exist in the specified deployment. Returns 400 if multiple replicas match the replica ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.deployments.replicas.get({ model_id: 'abcd1234', deployment_id: 'wxyz5678', replica_id: 'rep12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `deployment_id` | `string` | Yes | — |
+| `replica_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Pod-name suffix used for replica lookup and termination, usually five characters. |
+| `deployment_id` | `string \| null` | No | ID of the replica's deployment. |
+| `deployment_name` | `string \| null` | No | Name of the replica's deployment. |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | Replica creation time in ISO 8601 format. |
+| `terminated_at` | `string \| null \| null` | No | Observed termination completion time in ISO 8601 format, or null if unavailable. |
+| `age_seconds` | `number \| null` | No | Age in seconds since creation, frozen at termination. |
+| `restart_count` | `number \| null \| null` | No | Model container lifetime restart count, or null if unavailable. |
+
+
+
+---
+
+## replicas.list
+
+`deployments.replicas.list`
+
+Lists replicas for a deployment. Includes terminated replicas and lifecycle information without metrics. Replicas are ordered by creation time, oldest first, with replica ID as a tie-breaker. For subsequent pages, pass pagination.cursor as cursor with unchanged filters. Cursors expire after one hour.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.deployments.replicas.list({ model_id: 'abcd1234', deployment_id: 'wxyz5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `deployment_id` | `string` | Yes | — |
+| `cursor` | `string \| null` | No | Opaque cursor returned by a previous page. Omit to fetch the first page. |
+| `limit` | `number` | No | Maximum number of items to return. |
+| `statuses` | `(STARTING \| ACTIVE \| UNHEALTHY \| TERMINATING \| TERMINATED \| UNKNOWN)[]` | No | Replica statuses to include. Repeat the statuses query parameter to filter by multiple statuses. Omit to include all statuses, including terminated replicas. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Items in this page. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  deployment_id?: string | null,
+  deployment_name?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  terminated_at?: string | null | null,
+  age_seconds?: number | null,
+  restart_count?: number | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replicas.terminate
+
+`deployments.replicas.terminate`
+
+Terminates a replica in a deployment. Terminates a deployment replica and returns the termination status. Returns 404 if no replica matches the replica ID. Returns 400 without requesting termination if multiple replicas match the replica ID. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.deployments.replicas.terminate({ model_id: 'abcd1234', deployment_id: 'wxyz5678', replica_id: 'rep12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `deployment_id` | `string` | Yes | — |
+| `replica_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the replica was successfully terminated |
+
+
+
+---
+
+## retry
+
+`deployments.retry`
+
+Retries a failed deployment. Retries a failed deployment and returns the retry status and updated deployment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.deployments.retry({ model_id: 'abcd1234', deployment_id: 'wxyz5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `deployment_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `retried` | `boolean \| null` | No | Whether the retry was successfully initiated |
+| `reason` | `string \| null \| null` | No | Explanation of the result. Provided when retried is false to explain why retry was not possible. |
+| `deployment` | `object \| null` | No | A deployment of a model. |
+
+<AccordionGroup>
+<Accordion title="deployment full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  name?: string | null,
+  model_id?: string | null,
+  is_production?: boolean | null,
+  is_development?: boolean | null,
+  status?: string | null,
+  active_replica_count?: number | null,
+  autoscaling_settings?: {
+    min_replica?: number | null,
+    max_replica?: number | null,
+    autoscaling_window?: number | null | null,
+    scale_down_delay?: number | null | null,
+    concurrency_target?: number | null,
+    target_utilization_percentage?: number | null | null,
+    target_in_flight_tokens?: number | null | null,
+    max_scale_down_rate?: number | null | null
+  } | null | null,
+  instance_type_name?: string | null | null,
+  environment?: string | null | null,
+  labels?: {
+  } | null | null,
+  region?: {
+    slug?: string | null,
+    display_name?: string | null
+  } | null | null,
+  request_backpressure_settings?: {
+    policy?: string | null | null
+  } | null,
+  failure_reason?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setHotLoad
+
+`deployments.setHotLoad`
+
+Sets the snapshot a deployment's replicas hot-load. Stores the request as the deployment's RL weight-sync target; every replica loads it, and the newest request wins. Returns 400 if the body is not a JSON object of at most 16384 bytes as compact JSON, or has an invalid identity or incremental_snapshot_metadata.
+
+**Risk:** `write`
+
+```ts
+await corsair.baseten.api.deployments.setHotLoad({ model_id: 'abcd1234', deployment_id: 'wxyz5678', identity: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `deployment_id` | `string` | Yes | — |
+| `identity` | `string` | Yes | Snapshot directory below the checkpoint prefix, for example, anchors/step000001. |
+| `incremental_snapshot_metadata` | `object \| null` | No | Required when identity is a delta snapshot. |
+
+<AccordionGroup>
+<Accordion title="incremental_snapshot_metadata full type">
+
+```text
+{
+  compression_format: string,
+  checksum_format: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `revision` | `number \| null` | No | Revision of the stored target; grows with every request. |
+
+
+
+---
+
+## signSshCertificate
+
+`deployments.signSshCertificate`
+
+Signs an SSH certificate for an inference model. Signs a short-lived SSH certificate granting access to a running inference model pod. Returns the signed SSH certificate, a JWT token for SSH proxy authentication, the proxy address to connect through, and the certificate expiry time.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.deployments.signSshCertificate({ model_id: 'abcd1234', deployment_id: 'wxyz5678', public_key: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `deployment_id` | `string` | Yes | — |
+| `public_key` | `string` | Yes | The user's SSH public key (e.g., 'ssh-ed25519 AAAA... user@host'). |
+| `replica_id` | `string \| null` | No | The replica to connect to. Required for training jobs (e.g. '0'). Optional for inference (server picks a running replica if omitted). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ssh_certificate` | `string \| null` | No | The signed SSH certificate in OpenSSH format. |
+| `jwt` | `string \| null` | No | Signed JWT (ES256) for SSH proxy authorization. |
+| `proxy_address` | `string \| null` | No | Address of the SSH proxy to connect to (host:port). |
+| `ssh_cert_expires_at` | `string \| null` | No | When the certificate expires, in ISO 8601 format. |
+
+
+
+---
+
+## stagePatch
+
+`deployments.stagePatch`
+
+Stages a patch against a development deployment. Persists a patch durably without applying it; call the sync endpoint to apply staged patches to the running deployment. The target must be a development deployment (its archive created with is_development set to true); patching any other deployment is rejected.
+
+**Risk:** `write`
+
+```ts
+await corsair.baseten.api.deployments.stagePatch({
+	model_id: 'abcd1234',
+	deployment_id: 'wxyz5678',
+	prev_patch_hash: 'example',
+	next_patch_point: {
+		content_hashes: {},
+		config: 'example',
+	},
+	patch_ops: [{ action: 'ADD', path: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `deployment_id` | `string` | Yes | — |
+| `prev_patch_hash` | `string` | Yes | Content hash of the patch point this patch is applied on - the link the staged patch must build on. A stale value (the base moved underneath the client) is rejected with a conflict. |
+| `next_patch_point` | `object` | Yes | A patch point: the source state the next patch is computed against. The content hash that identifies a point is derived from this state (see `DeploymentPatchPointWithHashV1.hash`), so a request only sends the state and the server stamps the hash. A previous point's hash plus the current local source is enough to compute the next patch, so the watch client reads the point it is patching off of. |
+| `patch_ops` | `object[]` | Yes | The ordered ops that make up this patch. At least one op is required; a patch that changes nothing is not a valid request. There is no op for a directory: a directory comes into existence when the first file under it is added, and is removed when its last file is removed, so directory creation and deletion happen implicitly through the file ops. Adding or removing an otherwise empty directory therefore produces no ops even though it changes the source hash; do not send a patch request for such a change. |
+
+<AccordionGroup>
+<Accordion title="next_patch_point full type">
+
+```text
+{
+  content_hashes: Record<string, string | null>,
+  config: string,
+  requirements?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="patch_ops full type">
+
+```text
+(
+  {
+    type?: model_code,
+    action: ADD | UPDATE | REMOVE,
+    path: string,
+    content?: string | null,
+    content_bytes?: string | null,
+    hot_reload?: boolean
+  } | {
+    type?: package,
+    action: ADD | UPDATE | REMOVE,
+    path: string,
+    content?: string | null,
+    content_bytes?: string | null
+  } | {
+    type?: config,
+    config: {
+    },
+    path?: string
+  } | {
+    type?: python_requirement,
+    action: ADD | UPDATE | REMOVE,
+    requirement: string
+  } | {
+    type?: environment_variable,
+    action: ADD | UPDATE | REMOVE,
+    name: string,
+    value?: string | null
+  } | {
+    type?: external_data,
+    action: ADD | UPDATE | REMOVE,
+    item: Record<string, string>
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `patch_point` | `object \| null` | No | A patch point plus its server-assigned content hash, returned in responses. Requests omit the hash (the server derives it from the source state); responses include it so the watch client can echo it back as the next patch's `prev_patch_hash` without having to recompute the fold itself. |
+
+<AccordionGroup>
+<Accordion title="patch_point full type">
+
+```text
+{
+  content_hashes?: Record<string, string | null> | null,
+  config?: string | null,
+  requirements?: string[] | null,
+  hash?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startups.getSummary
+
+`deployments.startups.getSummary`
+
+Gets the startup summary for a model deployment. Gets the distribution of replica startup durations, in total and per phase, in the given time range.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.deployments.startups.getSummary({
+	model_id: 'abcd1234',
+	deployment_id: 'wxyz5678',
+	start_epoch_millis: 1,
+	end_epoch_millis: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `deployment_id` | `string` | Yes | — |
+| `start_epoch_millis` | `number` | Yes | Start of the query window, in epoch milliseconds. |
+| `end_epoch_millis` | `number` | Yes | End of the query window, in epoch milliseconds. Must be after the start. |
+| `min_duration_ms` | `number \| null` | No | Only include startups that lasted at least this many milliseconds. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_epoch_millis` | `number \| null` | No | Start of the returned window. |
+| `end_epoch_millis` | `number \| null` | No | End of the returned window. |
+| `total_duration_ms` | `object \| null` | No | A distribution of startup durations. Statistics cover only samples longer than 0 ms and are null when there are none. |
+| `phase_duration_ms` | `object[] \| null` | No | Durations of each phase that was recorded in the window. |
+
+<AccordionGroup>
+<Accordion title="total_duration_ms full type">
+
+```text
+{
+  sample_count?: number | null,
+  mean_ms?: number | null | null,
+  p50_ms?: number | null | null,
+  p90_ms?: number | null | null,
+  p95_ms?: number | null | null,
+  p99_ms?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="phase_duration_ms full type">
+
+```text
+{
+  phase?: string | null,
+  duration_ms?: {
+    sample_count?: number | null,
+    mean_ms?: number | null | null,
+    p50_ms?: number | null | null,
+    p90_ms?: number | null | null,
+    p95_ms?: number | null | null,
+    p99_ms?: number | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startups.list
+
+`deployments.startups.list`
+
+Lists the startups of a model deployment. Lists replica startups in the given time range, newest first by default. Pass the cursor from a response to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.deployments.startups.list({
+	model_id: 'abcd1234',
+	deployment_id: 'wxyz5678',
+	start_epoch_millis: 1,
+	end_epoch_millis: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `deployment_id` | `string` | Yes | — |
+| `start_epoch_millis` | `number` | Yes | Start of the query window, in epoch milliseconds. |
+| `end_epoch_millis` | `number` | Yes | End of the query window, in epoch milliseconds. Must be after the start. |
+| `min_duration_ms` | `number \| null` | No | Only include startups that lasted at least this many milliseconds. |
+| `cursor` | `string \| null` | No | Opaque cursor returned by a previous page. Omit to fetch the first page. Pass the same filters and sort as the request that returned it. |
+| `limit` | `number` | No | Maximum number of attempts to return. |
+| `outcomes` | `(SUCCESS \| FAILED \| STALLED)[]` | No | Only include attempts with one of these outcomes. Repeat to pass several. |
+| `phase` | `SCHEDULING \| IMAGE_PULL \| WEIGHT_DOWNLOAD \| CONTAINER_CREATE \| CONTAINER_START \| READINESS \| null` | No | Only include attempts that spent longer than 0 ms in this phase. |
+| `search` | `string \| null` | No | Only include attempts whose replica ID matches exactly, or whose deployment name contains this text (case-insensitive). |
+| `sort_by` | `OUTCOME \| STARTED_AT \| READY_AT \| DURATION \| null` | No | Field to sort attempts by. Defaults to `STARTED_AT`. |
+| `direction` | `asc \| desc \| null` | No | Sort direction. Defaults to `desc`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Items in this page. |
+| `pagination` | `object \| null` | No | — |
+| `total_count` | `number \| null` | No | Number of attempts matching the filters, counted within the 1,000 most recent startups in the window. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  model_id?: string | null,
+  deployment_id?: string | null | null,
+  deployment_name?: string | null,
+  environment_name?: string | null | null,
+  replica_id?: string | null | null,
+  started_at_epoch_millis?: number | null,
+  ready_at_epoch_millis?: number | null | null,
+  duration_ms?: number | null,
+  outcome?: string | null,
+  phase_summary?: {
+    phase?: string | null,
+    status?: string | null,
+    offset_ms?: number | null,
+    duration_ms?: number | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## syncPatches
+
+`deployments.syncPatches`
+
+Syncs staged patches to a development deployment. Applies any staged patches to the running deployment. A 2xx response means the sync reached a verdict: in sync, or a full push is required (needs_full_deploy_reason). A 503 means the sync was not attempted or failed recoverably and should be retried; any other error is terminal.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.deployments.syncPatches({ model_id: 'abcd1234', deployment_id: 'wxyz5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `deployment_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `needs_full_deploy_reason` | `string \| null \| null` | No | If set, the change cannot be patched and a full push is required; the value explains why. If null, the deployment is now in sync. |
+
+
+
+---
+
+## update
+
+`deployments.update`
+
+Updates a model's deployment by ID. Updates the mutable fields of a deployment and returns the updated deployment.
+
+**Risk:** `write`
+
+```ts
+await corsair.baseten.api.deployments.update({ model_id: 'abcd1234', deployment_id: 'wxyz5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `deployment_id` | `string` | Yes | — |
+| `name` | `string \| null` | No | New name for the deployment, unique among the model's deployments. Only alphanumeric characters, hyphens, underscores, and periods are allowed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the deployment |
+| `created_at` | `string \| null` | No | Time the deployment was created in ISO 8601 format |
+| `name` | `string \| null` | No | Name of the deployment |
+| `model_id` | `string \| null` | No | Unique identifier of the model |
+| `is_production` | `boolean \| null` | No | Whether the deployment is the production deployment of the model |
+| `is_development` | `boolean \| null` | No | Whether the deployment is the development deployment of the model |
+| `status` | `string \| null` | No | The status of a deployment. |
+| `active_replica_count` | `number \| null` | No | Number of active replicas |
+| `autoscaling_settings` | `object \| null` | No | Autoscaling settings for the deployment. If null, the model has not finished deploying |
+| `instance_type_name` | `string \| null \| null` | No | Name of the instance type the model deployment is running on |
+| `environment` | `string \| null \| null` | No | The environment associated with the deployment |
+| `labels` | `object \| null` | No | User-provided key-value labels for the deployment |
+| `region` | `object \| null` | No | The selected region for the deployment, if any |
+| `request_backpressure_settings` | `object \| null` | No | Request backpressure settings for a deployment or environment. |
+| `failure_reason` | `string \| null \| null` | No | Why the deployment failed. Set only when the status is DEPLOY_FAILED; null otherwise. |
+
+<AccordionGroup>
+<Accordion title="autoscaling_settings full type">
+
+```text
+{
+  min_replica?: number | null,
+  max_replica?: number | null,
+  autoscaling_window?: number | null | null,
+  scale_down_delay?: number | null | null,
+  concurrency_target?: number | null,
+  target_utilization_percentage?: number | null | null,
+  target_in_flight_tokens?: number | null | null,
+  max_scale_down_rate?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="region full type">
+
+```text
+{
+  slug?: string | null,
+  display_name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="request_backpressure_settings full type">
+
+```text
+{
+  policy?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAutoscaling
+
+`deployments.updateAutoscaling`
+
+Updates a deployment's autoscaling settings. Updates a deployment's autoscaling settings and returns the update status.
+
+**Risk:** `write`
+
+```ts
+await corsair.baseten.api.deployments.updateAutoscaling({
+	model_id: 'abcd1234',
+	deployment_id: 'wxyz5678',
+	min_replica: 0,
+	max_replica: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `deployment_id` | `string` | Yes | — |
+| `min_replica` | `number \| null` | No | Minimum number of replicas |
+| `max_replica` | `number \| null` | No | Maximum number of replicas |
+| `autoscaling_window` | `number \| null` | No | Timeframe of traffic considered for autoscaling decisions |
+| `scale_down_delay` | `number \| null` | No | Waiting period before scaling down any active replica |
+| `concurrency_target` | `number \| null` | No | Number of requests per replica before scaling up |
+| `target_utilization_percentage` | `number \| null` | No | Target utilization percentage for scaling up/down. |
+| `target_in_flight_tokens` | `number \| null` | No | Target number of in-flight tokens for autoscaling decisions. Early access only. |
+| `max_scale_down_rate` | `number \| null` | No | Maximum percentage of replicas that can be removed per autoscaling window (1–50). E.g. 20 means at most 20% of replicas are removed per window. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | The status of a request to update autoscaling settings. |
+| `message` | `string \| null` | No | A message describing the status of the request to update autoscaling settings |
+
+
+
+---
+
+## updateBackpressure
+
+`deployments.updateBackpressure`
+
+Updates a deployment's request backpressure settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.baseten.api.deployments.updateBackpressure({ model_id: 'abcd1234', deployment_id: 'wxyz5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `deployment_id` | `string` | Yes | — |
+| `policy` | `QUEUE_ON_FULL \| REJECT_ON_FULL \| null` | No | Backpressure policy to apply. Null indicates no policy (on update, clears an existing one). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy` | `string \| null \| null` | No | Backpressure policy. Null when no policy is set. |
+
+
+
+---
+

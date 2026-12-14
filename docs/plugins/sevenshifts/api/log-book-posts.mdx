@@ -1,0 +1,259 @@
+---
+title: "7shifts API: Log Book Posts"
+sidebarTitle: "Log Book Posts"
+description: "7shifts API reference for Log Book Posts: 4 `sevenshifts.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [7shifts API reference](/plugins/sevenshifts/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`logBookPosts.create`
+
+Create Log Book Post for the specified company. Minimum plan: The Works / Pro.
+
+**Risk:** `write`
+
+```ts
+await corsair.sevenshifts.api.logBookPosts.create({
+	company_id: 1,
+	location_id: 1,
+	log_book_category_id: 1,
+	date: '2025-06-01',
+	message: 'Delivery moved to Thursday.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `location_id` | `number` | Yes | — |
+| `log_book_category_id` | `number` | Yes | — |
+| `date` | `string` | Yes | The posted date. Format YYYY-MM-DD |
+| `message` | `string` | Yes | — |
+| `attachments` | `object[] \| null` | No | — |
+| `attachment_uuid` | `string \| null` | No | Optional UUID for attachment reference |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  file_name: string,
+  file_content: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `object` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  uuid?: string | null,
+  location_id?: number | null,
+  user_id?: number | null,
+  log_book_category_id?: number | null,
+  date?: string | null,
+  message?: string | null,
+  attachments?: {
+    file_name?: string | null,
+    full_path?: string | null,
+    file_id?: string | null
+  }[] | null | null,
+  log_book_comment_count?: number | null,
+  created?: string | null,
+  company_id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`logBookPosts.delete`
+
+Delete Log Book Post for the specified company. Minimum plan: The Works / Pro.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sevenshifts.api.logBookPosts.delete({ company_id: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `id` | `number` | Yes | Log Book Post ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sevenshifts accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`logBookPosts.get`
+
+Retrieve Log Book Post for the specified company. Minimum plan: The Works / Pro.
+
+**Risk:** `read`
+
+```ts
+await corsair.sevenshifts.api.logBookPosts.get({ company_id: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `id` | `number` | Yes | Log Book Post ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `object` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  uuid?: string | null,
+  location_id?: number | null,
+  user_id?: number | null,
+  log_book_category_id?: number | null,
+  date?: string | null,
+  message?: string | null,
+  attachments?: {
+    file_name?: string | null,
+    full_path?: string | null,
+    file_id?: string | null
+  }[] | null | null,
+  log_book_comment_count?: number | null,
+  created?: string | null,
+  company_id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`logBookPosts.list`
+
+List Log Book Posts for the specified company. Minimum plan: The Works / Pro.
+
+**Risk:** `read`
+
+```ts
+await corsair.sevenshifts.api.logBookPosts.list({ company_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `location_id` | `number` | No | Location ID |
+| `log_book_category_id` | `number` | No | Log Book Category ID |
+| `user_id` | `number` | No | Post Author User ID |
+| `date` | `string` | No | Date of log book creation, format YYYY-MM-DD |
+| `posted_date_gte` | `string` | No | List only log book posts from dates inclusive after, format YYYY-MM-DD |
+| `posted_date_lte` | `string` | No | List only log book posts from dates inclusive before, format YYYY-MM-DD |
+| `message` | `string` | No | List only posts containing the message |
+| `order_field` | `date \| id` | No | Order listed log book posts by a field |
+| `order_dir` | `asc \| desc` | No | Specified direction to order listed log book posts |
+| `cursor` | `string` | No | Cursor for the next or previous page of results. |
+| `limit` | `number` | No | The number of results desired per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  uuid?: string | null,
+  location_id?: number | null,
+  user_id?: number | null,
+  log_book_category_id?: number | null,
+  date?: string | null,
+  message?: string | null,
+  attachments?: {
+    file_name?: string | null,
+    full_path?: string | null,
+    file_id?: string | null
+  }[] | null | null,
+  log_book_comment_count?: number | null,
+  created?: string | null,
+  company_id?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cursor?: {
+    current?: string | null | null,
+    prev?: string | null | null,
+    next?: string | null | null,
+    count?: number | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

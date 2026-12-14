@@ -1,0 +1,513 @@
+---
+title: "athenahealth API: Providers"
+sidebarTitle: "Providers"
+description: "athenahealth API reference for Providers: 8 `athenahealth.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [athenahealth API reference](/plugins/athenahealth/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`providers.get`
+
+Get information of given provider.
+
+**Risk:** `read`
+
+```ts
+await corsair.athenahealth.api.providers.get({ providerId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `providerId` | `number` | Yes | providerid |
+| `showdeletedproviders` | `boolean` | No | When set to true, deleted providers will be included. |
+| `showfederalidnumber` | `number` | No | Include the provider's federal ID number in results. |
+| `showallproviderids` | `boolean` | No | In athenaNet's internal data structures, a single provider can be represented by multiple IDs. These IDs are used in certain external messages (e.g. HL7) and thus these IDs may need to be known by the API user as well. When set to true, a list of all of these ancillary IDs will be provided. |
+| `showusualdepartmentguessthreshold` | `number` | No | There are situations where determining where a provider "normally" practices is desired. Unfortuantely, there is no such concept in athenaNet since providers often practice in multiple locations. However, we can use some intelligence to determine this by looking back over the previous few months (90 days) to see actual practice. To enable this, set this value between 0 and 1; it is highly recommended to be at least .5. This is the ratio of appointments in a given department to the total number of appointments for that provider. A value of .5 means "the provider's appointments are 50% in the department guessed." Setting this to 1 would only return a department if ALL of the provider's appointments were in one department. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  acceptingnewpatients?: boolean | null,
+  ansinamecode?: string | null,
+  ansispecialtycode?: string | null,
+  billable?: boolean | null,
+  createencounteroncheckin?: boolean | null,
+  createencounterprovideridlist?: string | null,
+  directaddress?: string | null,
+  displayname?: string | null,
+  entitytype?: string | null,
+  federalidnumber?: string | null,
+  firstname?: string | null,
+  hideinportal?: boolean | null,
+  homedepartment?: string | null,
+  lastname?: string | null,
+  middleinitial?: string | null,
+  npi?: number | null,
+  otherprovideridlist?: string | null,
+  personalpronouns?: string | null,
+  providergrouplist?: string | null,
+  providerid?: number | null,
+  providertype?: string | null,
+  providertypeid?: string | null,
+  providerusername?: string | null,
+  scheduleresourcetype?: string | null,
+  schedulingname?: string | null,
+  sex?: string | null,
+  specialty?: string | null,
+  specialtyid?: number | null,
+  supervisingproviderid?: number | null,
+  supervisingproviderusername?: string | null,
+  usualdepartmentid?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getClinical
+
+`providers.getClinical`
+
+Get information on given clinical provider.
+
+**Risk:** `read`
+
+```ts
+await corsair.athenahealth.api.providers.getClinical({ clinicalProviderId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clinicalProviderId` | `number` | Yes | clinicalproviderid |
+| `shownpi` | `number` | No | Include NPI in output. |
+| `showdeleted` | `boolean` | No | By default, a deleted clinical provider is not returned. Set to return if deleted. |
+| `showfederalidnumber` | `number` | No | Include federal ID number in output. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  address?: string | null,
+  city?: string | null,
+  clianumber?: string | null,
+  clinicalproviderid?: number | null,
+  deleted?: boolean | null,
+  fax?: string | null,
+  federalidnumber?: string | null,
+  firstname?: string | null,
+  hascompendium?: boolean | null,
+  lastname?: string | null,
+  name?: string | null,
+  npi?: string | null,
+  phone?: string | null,
+  state?: string | null,
+  zip?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getReferring
+
+`providers.getReferring`
+
+Get information of given referring provider.
+
+**Risk:** `read`
+
+```ts
+await corsair.athenahealth.api.providers.getReferring({ referringProviderId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `referringProviderId` | `number` | Yes | referringproviderid |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  address?: string | null,
+  address2?: string | null,
+  ansinamecode?: string | null,
+  ansispecialtycode?: string | null,
+  city?: string | null,
+  email?: string | null,
+  entitytype?: string | null,
+  fax?: string | null,
+  firstname?: string | null,
+  lastname?: string | null,
+  middleinitial?: string | null,
+  name?: string | null,
+  namesuffix?: string | null,
+  note?: string | null,
+  npinumber?: number | null,
+  phone?: string | null,
+  providertype?: string | null,
+  referringproviderid?: string | null,
+  specialty?: string | null,
+  state?: string | null,
+  zip?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`providers.list`
+
+Get list of all providers.
+
+**Risk:** `read`
+
+```ts
+await corsair.athenahealth.api.providers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `disableprovidercollapse` | `boolean` | No | In athenaNet's internal data structures, a single provider can be represented by multiple IDs that share the same NPI. By default, this API collapses these into a single representative provider ID (with 'showallproviderids' surfacing the others only as metadata on that row). When set to true, every provider ID is returned as its own top-level row instead of being collapsed. |
+| `providertype` | `string` | No | The provider type to filter the results on. Valid provider type values can be found by using GET /reference/providertypes. |
+| `name` | `string` | No | — |
+| `showallproviderids` | `boolean` | No | In athenaNet's internal data structures, a single provider can be represented by multiple IDs. These IDs are used in certain external messages (e.g. HL7) and thus these IDs may need to be known by the API user as well. When set to true, a list of all of these ancillary IDs will be provided. |
+| `showusualdepartmentguessthreshold` | `number` | No | There are situations where determining where a provider "normally" practices is desired. Unfortuantely, there is no such concept in athenaNet since providers often practice in multiple locations. However, we can use some intelligence to determine this by looking back over the previous few months (90 days) to see actual practice. To enable this, set this value between 0 and 1; it is highly recommended to be at least .5. This is the ratio of appointments in a given department to the total number of appointments for that provider. A value of .5 means "the provider's appointments are 50% in the department guessed." Setting this to 1 would only return a department if ALL of the provider's appointments were in one department. |
+| `limit` | `number` | No | Number of entries to return (default 1500, max 5000) |
+| `offset` | `number` | No | Starting point of entries; 0-indexed |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  next?: string | null,
+  previous?: string | null,
+  providers?: {
+    acceptingnewpatients?: boolean | null,
+    ansinamecode?: string | null,
+    ansispecialtycode?: string | null,
+    billable?: boolean | null,
+    createencounteroncheckin?: boolean | null,
+    createencounterprovideridlist?: string | null,
+    directaddress?: string | null,
+    displayname?: string | null,
+    entitytype?: string | null,
+    federalidnumber?: string | null,
+    firstname?: string | null,
+    hideinportal?: boolean | null,
+    homedepartment?: string | null,
+    lastname?: string | null,
+    middleinitial?: string | null,
+    npi?: number | null,
+    otherprovideridlist?: string | null,
+    personalpronouns?: string | null,
+    providergrouplist?: string | null,
+    providerid?: number | null,
+    providertype?: string | null,
+    providertypeid?: string | null,
+    providerusername?: string | null,
+    scheduleresourcetype?: string | null,
+    schedulingname?: string | null,
+    sex?: string | null,
+    specialty?: string | null,
+    specialtyid?: number | string | null,
+    supervisingproviderid?: number | null,
+    supervisingproviderusername?: string | null,
+    usualdepartmentid?: number | null
+  }[] | null,
+  totalcount?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listReferring
+
+`providers.listReferring`
+
+Get list of referring providers.
+
+**Risk:** `read`
+
+```ts
+await corsair.athenahealth.api.providers.listReferring({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `referringproviderids` | `number[]` | No | The referring provider IDs to fetch, as a repeated parameter or a comma delimited list. When supplied, the response contains only the requested IDs that exist rather than the full collection. |
+| `limit` | `number` | No | Number of entries to return (default 1500, max 5000) |
+| `offset` | `number` | No | Starting point of entries; 0-indexed |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  next?: string | null,
+  previous?: string | null,
+  referringproviders?: {
+    address?: string | null,
+    address2?: string | null,
+    ansinamecode?: string | null,
+    ansispecialtycode?: string | null,
+    city?: string | null,
+    email?: string | null,
+    entitytype?: string | null,
+    fax?: string | null,
+    firstname?: string | null,
+    lastname?: string | null,
+    middleinitial?: string | null,
+    name?: string | null,
+    namesuffix?: string | null,
+    note?: string | null,
+    npinumber?: number | null,
+    phone?: string | null,
+    providertype?: string | null,
+    referringproviderid?: string | null,
+    specialty?: string | null,
+    state?: string | null,
+    zip?: string | null
+  }[] | null,
+  totalcount?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSpecialties
+
+`providers.listSpecialties`
+
+Get reference list of provider-specialties.
+
+**Risk:** `read`
+
+```ts
+await corsair.athenahealth.api.providers.listSpecialties({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of entries to return (default 1500, max 5000) |
+| `offset` | `number` | No | Starting point of entries; 0-indexed |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  next?: string | null,
+  previous?: string | null,
+  providerspecialties?: {
+    specialtyid?: string | null,
+    specialtyname?: string | null
+  }[] | null,
+  totalcount?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTypes
+
+`providers.listTypes`
+
+Get list of provider-types.
+
+**Risk:** `read`
+
+```ts
+await corsair.athenahealth.api.providers.listTypes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of entries to return (default 1500, max 5000) |
+| `offset` | `number` | No | Starting point of entries; 0-indexed |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  next?: string | null,
+  previous?: string | null,
+  providertypes?: {
+    providertype?: string | null,
+    providertypeid?: string | null
+  }[] | null,
+  totalcount?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## searchClinical
+
+`providers.searchClinical`
+
+Get list of clinical providers - matching given criteria.
+
+**Risk:** `read`
+
+```ts
+await corsair.athenahealth.api.providers.searchClinical({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastname` | `string` | No | Last name of the clinical provider. First name is also required if this field is passed. Last name must match exactly. |
+| `firstname` | `string` | No | First name of the clinical provider. Last name is also required if this field is passed. First name must match exactly. |
+| `zip` | `number` | No | The zip code of the clinical provider on file. Required if DISTANCE is provided. |
+| `phone` | `string` | No | The phone number of the clinical provider on file. |
+| `clinicalprovidernpi` | `number` | No | The NPI ID of the provider, if applicable. |
+| `ordertype` | `DME \| IMAGING \| LAB \| OTHER \| PRESCRIPTION \| PROCEDURE \| SURGERY \| VACCINE \| CONSULT \| GLASSES \| CONTACTLENSES` | No | The type of facility to search for. |
+| `state` | `string` | No | The state of the clinical provider on file. This should only be the two letter state abbreviation. CITY is also required if this field is passed and ZIP is not specified. |
+| `name` | `string` | No | Name of the provider. This field should be used for non-person entities. |
+| `distance` | `number` | No | The distance in miles to filter results by. |
+| `fax` | `string` | No | The fax phone number of the clinical provider on file. |
+| `address` | `string` | No | The address of the clinical provider on file. This should only be the street address and not include city/state/zip. This field must also have a minimum of three non-whitespace characters. |
+| `city` | `string` | No | The city of the clinical provider on file. STATE is also required if this field is passed and ZIP is not specified. |
+| `limit` | `number` | No | Number of entries to return (default 1500, max 5000) |
+| `offset` | `number` | No | Starting point of entries; 0-indexed |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  clinicalproviders?: {
+    address?: string | null,
+    city?: string | null,
+    clinicalproviderid?: string | null,
+    clinicalprovidernpi?: number | null,
+    distance?: string | null,
+    fax?: string | null,
+    firstname?: string | null,
+    lastname?: string | null,
+    name?: string | null,
+    ncpdpid?: number | null,
+    pharmacytype?: string | null,
+    phone?: string | null,
+    state?: string | null,
+    zip?: string | null
+  }[] | null,
+  next?: string | null,
+  previous?: string | null,
+  totalcount?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

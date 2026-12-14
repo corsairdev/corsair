@@ -1,0 +1,145 @@
+---
+title: "CloudTalk API: Insight Cards"
+sidebarTitle: "Insight Cards"
+description: "CloudTalk API reference for Insight Cards: 1 `cloudtalk.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [CloudTalk API reference](/plugins/cloudtalk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## sendAnInsightCard
+
+`insightCards.sendAnInsightCard`
+
+Send an insight card.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudtalk.api.insightCards.sendAnInsightCard({
+	callUuid: '3f2b8c1e-6a4d-4e7b-9c05-1d2e3f4a5b6c',
+	body: {
+		title: 'Acme Corp',
+		icon: 'briefcase',
+		blocks: [{
+			kind: 'fieldList',
+			title: 'Account',
+			externalUrl: 'https://crm.example.com/accounts/4821',
+			rows: [{ label: 'Plan', value: 'Enterprise' }, { label: 'Renewal', value: '2026-12-01', tone: 'warning' }, { label: 'Account owner', value: 'Dana Kim' }],
+		}, { kind: 'text', title: 'Last note', text: 'Asked for a quote for 20 more seats before the renewal.' }, {
+			kind: 'link',
+			title: 'Open deal',
+			url: 'https://crm.example.com/deals/9917',
+			text: 'Seat expansion, 20 seats',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callUuid` | `string` | Yes | — |
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title: string,
+  icon?: user | briefcase | file-text | tag | zap,
+  blocks?: (
+    {
+      kind: fieldList,
+      title: string,
+      rows: {
+        label: string,
+        value: string,
+        tone?: neutral | info | success | warning | error | yellow | teal | pink
+      }[],
+      externalUrl?: string,
+      empty?: string
+    } | {
+      kind: text,
+      title: string,
+      text: string,
+      externalUrl?: string,
+      empty?: string
+    } | {
+      kind: link,
+      title: string,
+      url: string,
+      text?: string,
+      externalUrl?: string,
+      empty?: string
+    } | {
+      kind: chipGroup,
+      title: string,
+      chips: {
+        label: string,
+        status: info | warning | success | error,
+        tone?: neutral | info | success | warning | error | yellow | teal | pink
+      }[],
+      externalUrl?: string,
+      empty?: string
+    } | {
+      kind: metric,
+      title: string,
+      value: string,
+      unit?: string,
+      tone?: neutral | info | success | warning | error | yellow | teal | pink,
+      externalUrl?: string,
+      empty?: string
+    } | {
+      kind: ticketRef,
+      title: string,
+      ticketId: string,
+      system: string,
+      url: string,
+      externalUrl?: string,
+      empty?: string
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    recipient?: {
+      type?: string | null,
+      userId?: string | null
+    } | null | null,
+    delivery?: string | null,
+    createdAt?: string | null
+  } | null,
+  requestId?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

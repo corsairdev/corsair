@@ -1,0 +1,120 @@
+---
+title: "Lightspeed Retail API: Search"
+sidebarTitle: "Search"
+description: "Lightspeed Retail API reference for Search: 1 `lightspeedretail.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Lightspeed Retail API reference](/plugins/lightspeedretail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`search.list`
+
+Search for resources. Lightspeed Retail GET /api/2026-10/search.
+
+**Risk:** `read`
+
+```ts
+await corsair.lightspeedretail.api.search.list({ type: 'sales' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_related` | `boolean` | No | Set to false to return matching entity ID strings without fetching full entity objects. Defaults to true; unparseable values also use true. |
+| `type` | `sales \| products \| customers` | Yes | The entity type to search for. |
+| `order_by` | `string` | No | The attribute used to sort items returned in the response. Supported values depend on the entity type. |
+| `order_direction` | `asc \| desc` | No | Sorting direction. Defaults to descending order. |
+| `page_size` | `number` | No | Maximum number of objects to return. Defaults to 1000; values above 1000 are capped at 1000. Non-positive or unparseable values use the default. |
+| `offset` | `number` | No | The number of objects to be "skipped" for the response. Used for pagination. |
+| `_id` | `string[]` | No | The `id` of the object to be included in the response. |
+| `-_id` | `string[]` | No | The `id` of the object to be excluded from the response. |
+| `deleted` | `string` | No | Set to `1` to include deleted objects. All other values exclude deleted objects; this is not a boolean query parameter. |
+| `status` | `string[]` | No | **SALES** Status of the sale to find. Can be used multiple times to search for objects with different values of this parameter. Deprecated, please use state and attributes instead. |
+| `state` | `string[]` | No | **SALES** State of the sale to find. Can be used multiple times to search for objects with different values of this parameter. |
+| `attributes` | `string[]` | No | **SALES** Attributes of the sale to find. Can be used multiple times to search for objects with different values of this parameter. |
+| `invoice_number` | `string` | No | **SALES** Invoice number of the sale. |
+| `customer_id` | `string` | No | **SALES** The `ID` of the customer associated with the sales. |
+| `user_id` | `string` | No | **SALES** The `ID` of the user associated with the sales. |
+| `outlet_id` | `string` | No | **SALES** The `ID` of the outlet associated with the sales. |
+| `date_from` | `string` | No | **SALES** Lower limit for the sale date as UTC timestamp. Format: `2016-08-08T12:00:00Z`. |
+| `date_to` | `string` | No | **SALES** Upper limit for the sale date as UTC timestamp. Format: `2016-08-08T12:00:00Z`. |
+| `time_from` | `string` | No | **SALES** Lower time-of-day limit (in local time) for filtering sales. Format: `H:MM` or `HH:MM` (e.g. `09:00`). Use with `timezone` for accurate local-time filtering. When only `time_from` is provided, `time_to` defaults to `24:00`. |
+| `time_to` | `string` | No | **SALES** Upper time-of-day limit (in local time) for filtering sales. Format: `H:MM` or `HH:MM` (e.g. `17:00`). Use with `timezone` for accurate local-time filtering. When only `time_to` is provided, `time_from` defaults to `00:00`. |
+| `timezone` | `string` | No | **SALES** IANA timezone identifier used to interpret `time_from` and `time_to` (e.g. `America/Toronto`). Defaults to UTC when omitted. See the [list of tz database time zones](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) for valid values. |
+| `register_id` | `string[]` | No | **SALES** The ID of the register associated with the sale. Can be used multiple times to search for objects with different values of this parameter. |
+| `payment_type_id` | `string[]` | No | **SALES** The ID of a payment type used in the sale. Can be used multiple times to search for objects with different values of this parameter. |
+| `product_id` | `string[]` | No | **SALES** The ID of a product included in the sale. Can be used multiple times to search for objects with different values of this parameter. |
+| `sale_total` | `number` | No | **SALES** The exact total amount of the sale to find. |
+| `customer_name` | `string` | No | **SALES** The name of the customer associated with the sale. Supports prefix matching. |
+| `sku` | `string[]` | No | **PRODUCTS** The SKU of products to include in the search. Can be used multiple times to search for objects with different values of this parameter. |
+| `-sku` | `string[]` | No | **PRODUCTS** The SKU of products to exclude from the search. Can be used multiple times to search for objects with different values of this parameter. |
+| `supplier_id` | `string[]` | No | **PRODUCTS** The ID of the supplier associated with the product to include in the search. Can be used multiple times to search for objects with different values of this parameter. |
+| `-supplier_id` | `string[]` | No | **PRODUCTS** The ID of the supplier associated with the product to exclude from the search. Can be used multiple times to search for objects with different values of this parameter. |
+| `brand_id` | `string[]` | No | **PRODUCTS** The ID of the brand associated with the product to include in the search. Can be used multiple times to search for objects with different values of this parameter. |
+| `-brand_id` | `string[]` | No | **PRODUCTS** The ID of the brand associated with the product to exclude from the search. Can be used multiple times to search for objects with different values of this parameter. |
+| `tag_id` | `string[]` | No | **PRODUCTS** The ID of the tag associated with the product to include in the search. Can be used multiple times to search for objects with different values of this parameter. |
+| `-tag_id` | `string[]` | No | **PRODUCTS** The ID of the tag associated with the product to exclude from the search. Can be used multiple times to search for objects with different values of this parameter. |
+| `product_type_id` | `string[]` | No | **PRODUCTS** The ID of the product type associated with the product to include in the search. Can be used multiple times to search for objects with different values of this parameter. |
+| `-product_type_id` | `string[]` | No | **PRODUCTS** The ID of the product type associated with the product to exclude from the search. Can be used multiple times to search for objects with different values of this parameter. |
+| `variant_parent_id` | `string[]` | No | **PRODUCTS** The ID of the variant parent product associated with the product to include in the search. Can be used multiple times to search for objects with different values of this parameter. |
+| `-variant_parent_id` | `string[]` | No | **PRODUCTS** The ID of the variant parent product associated with the product to exclude from the search. Can be used multiple times to search for objects with different values of this parameter. |
+| `customer_code` | `string` | No | **CUSTOMERS** The `customer_code` associated with the customer to find. |
+| `email` | `string` | No | **CUSTOMERS** The `email` address associated with the customer to find. |
+| `first_name` | `string` | No | **CUSTOMERS** The `first_name` for the customers to find. |
+| `last_name` | `string` | No | **CUSTOMERS** The `last_name` for the customers to find. |
+| `company_name` | `string` | No | **CUSTOMERS** The `company_name` for the customers to find. |
+| `mobile` | `string` | No | **CUSTOMERS** The `mobile number` for the customers to find. |
+| `phone` | `string` | No | **CUSTOMERS** The `phone number` for the customers to find. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Matching sales, products, or customers. When include_related=false, the array contains entity ID strings instead of objects. |
+| `total_count` | `number \| null` | No | Total number of search matches, not just the number in this page. |
+| `page_info` | `object \| null` | No | — |
+| `version` | `object \| null` | No | Version range of returned entities. Bounds are null when unavailable, including ID-only responses. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+  } | string
+)[] | null
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  start_cursor?: string | null | null,
+  end_cursor?: string | null | null,
+  has_next_page?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="version full type">
+
+```text
+{
+  min?: number | null | null,
+  max?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

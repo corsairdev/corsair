@@ -1,0 +1,2564 @@
+---
+title: "Bird API: Esims"
+sidebarTitle: "Esims"
+description: "Bird API reference for Esims: 33 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelOrder
+
+`esims.cancelOrder`
+
+Cancel an unfunded order.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.esims.cancelOrder({ order_id: 'eor_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `order_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Order state. - `scheduled`: reserved for a future scheduled purchase; no charge has been made. - `charging`: payment is being obtained. If funds are insufficient, inspect `funding` and your wallet balance. One-time orders retry automatically; an initial recurring purchase requires an explicit retry after adding funds. - `provisioning`: the package is being provisioned during the request. - `pending`: the purchase continues after the request returns. Read the order again to check its outcome. - `completed`: delivery completed and the eSIM and package IDs are available. This does not confirm device installation. Terminal. - `failed`: delivery failed. Any charge is credited automatically; `refund_transaction_id` identifies an issued credit. Terminal. - `canceled`: reserved for a scheduled purchase withdrawn before execution. Canceling an unfunded order currently returns `failed` with `failure_code: canceled`. |
+| `mode` | `string \| null` | No | Whether a purchase or eSIM is live or simulated. The mode is fixed when the order is created; the resulting eSIM retains it. - `live`: purchases service for use on a device and charges the wallet. - `test`: simulates a purchase without a charge or usable mobile service. List responses can include both modes. Filter by `mode` when separating test activity from live purchases. |
+| `offer_id` | `string \| null` | No | Offer purchased. |
+| `offer_revision` | `number \| null` | No | Revision of the offer this order locked at creation. The quoted price stays that of this revision even if the offer changes later. The produced package snapshots its coverage at purchase; the zone's live country list governs new sales only. |
+| `zone_id` | `string \| null` | No | Coverage zone of the purchased offer, captured at creation. |
+| `esim_id` | `string \| null \| null` | No | The eSIM the package lands on. Set at creation when adding to an existing eSIM; set when provisioning starts for a new-eSIM order; null before that. |
+| `subscriber_id` | `string \| null \| null` | No | Subscriber to assign when the new eSIM is delivered. Null when none was requested, including top-up orders, which retain the existing assignment. |
+| `recurring_subscription_id` | `string \| null` | No | The recurring service associated with this purchase. Absent for one-time orders. |
+| `package_id` | `string \| null \| null` | No | The purchased data package, set when the order completes; null before that. |
+| `price` | `object \| null` | No | The quoted price, locked at creation in your billing currency. A `mode: test` order quotes this price and is never charged it, so its `wallet_transaction_id` stays null. |
+| `wallet_transaction_id` | `string \| null \| null` | No | The wallet transaction that paid for this order, for reconciling against your billing transactions. Null until the charge lands, and always null for a `mode: test` order, which is never charged. |
+| `refund_transaction_id` | `string \| null \| null` | No | The wallet transaction that credited the charge back after a failure. Null unless the order failed after charging. |
+| `delivery` | `object \| null` | No | Where install credentials are delivered once available. Present when requested at creation. |
+| `awaiting_funds` | `boolean \| null` | No | Whether this order is in `charging` after an insufficient wallet balance refusal. The required balance is in `funding` when available. False does not confirm payment; check `status` and `wallet_transaction_id`. When absent, `funding` indicates a refusal if present; otherwise the funding state is unknown. |
+| `funding` | `object \| null` | No | Details of an insufficient-funds attempt while the order is in `charging`. May be null even while the order is awaiting funds; a null value does not confirm payment. Check `awaiting_funds` to identify an outstanding insufficient-balance refusal. |
+| `failure_code` | `string \| null \| null` | No | Reason the order failed. Null unless `status` is `failed`. Handle unrecognized codes without assuming the purchase succeeded. - `canceled`: canceled while awaiting funds. - `resolved_by_support`: support closed an unresolved order as failed. - `esim_released`: the target profile became unavailable before delivery. - `mode_mismatch`: the purchase could not be fulfilled in its original live or test mode. Any charge is credited automatically. Check `refund_transaction_id` to confirm an issued credit. |
+| `failure_reason` | `string \| null \| null` | No | Why the order failed, in plain terms. Null unless status is failed. |
+| `completed_at` | `string \| null \| null` | No | When the order reached completed. Null before that. |
+
+<AccordionGroup>
+<Accordion title="price full type">
+
+```text
+{
+  amount?: string | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="delivery full type">
+
+```text
+{
+  to?: string | null,
+  channel?: string | null,
+  locale?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="funding full type">
+
+```text
+{
+  required_amount?: {
+    amount?: string | null,
+    currency_code?: string | null
+  } | null,
+  lapses_at?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancelRecurringSubscription
+
+`esims.cancelRecurringSubscription`
+
+Cancel recurring eSIM renewal.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.esims.cancelRecurringSubscription({ subscription_id: 'ers_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  esim_id?: string | null
+} | {
+  initial_order_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createAssignment
+
+`esims.createAssignment`
+
+Assign an eSIM to a person.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.esims.createAssignment({ esim_id: 'esm_01krdgeqcxet5s7t44vh8rt9mg', subscriber_id: 'esub_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `esim_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `subscriber_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `subscriber_id` | `string \| null` | No | — |
+| `esim_id` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## createDeliverEsimCredentials
+
+`esims.createDeliverEsimCredentials`
+
+Send install credentials to the traveler.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.esims.createDeliverEsimCredentials({ esim_id: 'esm_01krdgeqcxet5s7t44vh8rt9mg', to: 'jane.doe@northwind.test', channel: 'email' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `esim_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `to` | `string` | Yes | Recipient address. An email address for the email channel, an E.164 phone number for the sms channel. |
+| `channel` | `email \| sms` | Yes | Channel the install credentials are delivered over. |
+| `locale` | `string` | No | Language for the message. Falls back to the closest available language, then English. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `channel` | `string \| null` | No | Channel the install credentials are delivered over. |
+| `to` | `string \| null` | No | Recipient address the message goes to. |
+| `status` | `string \| null` | No | Outcome of a credential delivery. - `pending`: accepted; the outcome has not settled. - `delivered`: the message reached the recipient's provider; terminal. - `failed`: the message could not be delivered; `failure_code` says why. Terminal. |
+| `failure_code` | `string \| null \| null` | No | Why the delivery failed. Null unless status is failed. Open enum: treat unrecognized values as future failure kinds. |
+| `created_at` | `string \| null` | No | When the delivery was accepted. |
+| `settled_at` | `string \| null \| null` | No | When the outcome became known. Null while pending. |
+| `install_link` | `object \| null` | No | Link metadata for explicit revocation. Null for deliveries created before hosted links were enabled. |
+
+<AccordionGroup>
+<Accordion title="install_link full type">
+
+```text
+{
+  id?: string | null,
+  expires_at?: string | null,
+  revoked_at?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createInstallLink
+
+`esims.createInstallLink`
+
+Create a hosted install link.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.esims.createInstallLink({ esim_id: 'esm_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `esim_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `esim_id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | Private installation URL. Anyone holding it can access installation details until expiry or revocation. Store or share it securely when created; later reads do not return it. |
+| `expires_at` | `string \| null` | No | When the link stops granting access to installation details. |
+| `created_at` | `string \| null` | No | When the link was created. |
+
+
+
+---
+
+## createOrder
+
+`esims.createOrder`
+
+Order a data package.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.esims.createOrder({ offer_id: 'eof_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `offer_id` | `string` | Yes | Offer to purchase. |
+| `esim_id` | `string` | No | Existing eSIM to add the package to. Omit to provision a new eSIM. |
+| `subscriber_id` | `string` | No | Person to assign the new eSIM to when delivery completes. Must be a subscriber in this workspace. Omit to leave it unassigned. Supplying it with esim_id returns 422; top-ups retain the existing assignment. An unknown subscriber or one outside this workspace returns 404 before charging. Identification guidance does not gate purchase. |
+| `offer_revision` | `number` | No | The offer revision you are quoting from. When set and the offer has since moved to a newer revision, the order is refused with a conflict instead of charging a price you did not see. Omitted, the current revision is used. |
+| `recurrence` | `object` | No | Buy the first package and enable automatic renewal in one purchase. Requires subscriber_id, offer_revision and Idempotency-Key. Omit esim_id and expected_price. |
+| `expected_price` | `object` | No | The price you displayed to the buyer. When set and the workspace's current resolved price differs, the order is refused with a conflict instead of charging a different amount. Catches billing-rate changes, which move independently of the offer revision. |
+| `display_name` | `string` | No | Free-text label for the new eSIM, for your own reference. Ignored when esim_id is set. |
+| `tags` | `object[]` | No | Tags for the new eSIM, echoed on its lifecycle webhook events. Ignored when esim_id is set. |
+| `metadata` | `object` | No | Your own key-value data for the new eSIM, echoed on its lifecycle webhook events. Maximum 2 KB serialized. Ignored when esim_id is set. |
+| `acknowledge_shortened_validity` | `boolean` | No | Set to true to accept a validity cut short by the eSIM's service period. Without it, an order whose package would expire early is refused with a conflict that states the effective validity. |
+
+<AccordionGroup>
+<Accordion title="recurrence full type">
+
+```text
+{
+  recurrence_revision: number,
+  accepted_price: {
+    amount: string,
+    currency_code: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="expected_price full type">
+
+```text
+{
+  amount: string,
+  currency_code: string
+}
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  name: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Order state. - `scheduled`: reserved for a future scheduled purchase; no charge has been made. - `charging`: payment is being obtained. If funds are insufficient, inspect `funding` and your wallet balance. One-time orders retry automatically; an initial recurring purchase requires an explicit retry after adding funds. - `provisioning`: the package is being provisioned during the request. - `pending`: the purchase continues after the request returns. Read the order again to check its outcome. - `completed`: delivery completed and the eSIM and package IDs are available. This does not confirm device installation. Terminal. - `failed`: delivery failed. Any charge is credited automatically; `refund_transaction_id` identifies an issued credit. Terminal. - `canceled`: reserved for a scheduled purchase withdrawn before execution. Canceling an unfunded order currently returns `failed` with `failure_code: canceled`. |
+| `mode` | `string \| null` | No | Whether a purchase or eSIM is live or simulated. The mode is fixed when the order is created; the resulting eSIM retains it. - `live`: purchases service for use on a device and charges the wallet. - `test`: simulates a purchase without a charge or usable mobile service. List responses can include both modes. Filter by `mode` when separating test activity from live purchases. |
+| `offer_id` | `string \| null` | No | Offer purchased. |
+| `offer_revision` | `number \| null` | No | Revision of the offer this order locked at creation. The quoted price stays that of this revision even if the offer changes later. The produced package snapshots its coverage at purchase; the zone's live country list governs new sales only. |
+| `zone_id` | `string \| null` | No | Coverage zone of the purchased offer, captured at creation. |
+| `esim_id` | `string \| null \| null` | No | The eSIM the package lands on. Set at creation when adding to an existing eSIM; set when provisioning starts for a new-eSIM order; null before that. |
+| `subscriber_id` | `string \| null \| null` | No | Subscriber to assign when the new eSIM is delivered. Null when none was requested, including top-up orders, which retain the existing assignment. |
+| `recurring_subscription_id` | `string \| null` | No | The recurring service associated with this purchase. Absent for one-time orders. |
+| `package_id` | `string \| null \| null` | No | The purchased data package, set when the order completes; null before that. |
+| `price` | `object \| null` | No | The quoted price, locked at creation in your billing currency. A `mode: test` order quotes this price and is never charged it, so its `wallet_transaction_id` stays null. |
+| `wallet_transaction_id` | `string \| null \| null` | No | The wallet transaction that paid for this order, for reconciling against your billing transactions. Null until the charge lands, and always null for a `mode: test` order, which is never charged. |
+| `refund_transaction_id` | `string \| null \| null` | No | The wallet transaction that credited the charge back after a failure. Null unless the order failed after charging. |
+| `delivery` | `object \| null` | No | Where install credentials are delivered once available. Present when requested at creation. |
+| `awaiting_funds` | `boolean \| null` | No | Whether this order is in `charging` after an insufficient wallet balance refusal. The required balance is in `funding` when available. False does not confirm payment; check `status` and `wallet_transaction_id`. When absent, `funding` indicates a refusal if present; otherwise the funding state is unknown. |
+| `funding` | `object \| null` | No | Details of an insufficient-funds attempt while the order is in `charging`. May be null even while the order is awaiting funds; a null value does not confirm payment. Check `awaiting_funds` to identify an outstanding insufficient-balance refusal. |
+| `failure_code` | `string \| null \| null` | No | Reason the order failed. Null unless `status` is `failed`. Handle unrecognized codes without assuming the purchase succeeded. - `canceled`: canceled while awaiting funds. - `resolved_by_support`: support closed an unresolved order as failed. - `esim_released`: the target profile became unavailable before delivery. - `mode_mismatch`: the purchase could not be fulfilled in its original live or test mode. Any charge is credited automatically. Check `refund_transaction_id` to confirm an issued credit. |
+| `failure_reason` | `string \| null \| null` | No | Why the order failed, in plain terms. Null unless status is failed. |
+| `completed_at` | `string \| null \| null` | No | When the order reached completed. Null before that. |
+
+<AccordionGroup>
+<Accordion title="price full type">
+
+```text
+{
+  amount?: string | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="delivery full type">
+
+```text
+{
+  to?: string | null,
+  channel?: string | null,
+  locale?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="funding full type">
+
+```text
+{
+  required_amount?: {
+    amount?: string | null,
+    currency_code?: string | null
+  } | null,
+  lapses_at?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createRecurringSubscription
+
+`esims.createRecurringSubscription`
+
+Create a recurring eSIM subscription.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.esims.createRecurringSubscription({
+	idempotencyKey: 'send-customer-kickoff-20250115',
+	esim_id: 'esm_01krdgeqcxet5s7t44vh8rt9mg',
+	offer_id: 'eof_01krdgeqcxet5s7t44vh8rt9mg',
+	offer_revision: 1,
+	recurrence_revision: 1,
+	accepted_price: { amount: '10.00', currency_code: 'USD' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `idempotencyKey` | `string` | Yes | Required client-supplied deduplication key for this write. Reuse it for retries of the same intent. Successful results replay within the configured idempotency window (three hours by default); selected connected-app writes also replay uncertain-write conflicts. Use a new key only after confirming the prior result and beginning a different action. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `esim_id` | `string` | Yes | — |
+| `offer_id` | `string` | Yes | — |
+| `offer_revision` | `number` | Yes | The accepted offer revision. |
+| `recurrence_revision` | `number` | Yes | The accepted recurring configuration revision. |
+| `accepted_price` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="accepted_price full type">
+
+```text
+{
+  amount: string,
+  currency_code: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  esim_id?: string | null
+} | {
+  initial_order_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createSubscriber
+
+`esims.createSubscriber`
+
+Create an eSIM subscriber.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.esims.createSubscriber({ contact_id: 'con_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `contact_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `contact_id` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## createSuspendEsim
+
+`esims.createSuspendEsim`
+
+Suspend an eSIM using the Bird API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.esims.createSuspendEsim({ esim_id: 'esm_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `esim_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriber_id` | `string \| null \| null` | No | The assigned service user, or null when the eSIM has no person assignment. |
+| `id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Lifecycle state of an eSIM. A pending state always settles: to its target on success, or back to the prior status when the network definitively rejects the change, reported by the `esim.operation_failed` event. - `provisioning`: the initial data package is being applied; install credentials may already be available. - `ready`: installable and usable, waiting for first network use; allows top-up orders and release. Activate before `ready_until`, when known, to stay within the guaranteed activation window. - `activating`: an activation is being applied. - `active`: in service; the service period ends at `active_until`. Allows top-up orders, suspend, resync, and release. - `suspending`: a suspension was requested and is being applied. - `suspended`: data service is paused; allows resume and release. - `resuming`: a resume was requested and is being applied. - `releasing`: a permanent release is in progress. - `released`: permanently released; terminal. - `expired`: dormant. No data package has been live (each one depleted, expired, removed, or failed) for the expiry window. Not terminal: a completed top-up returns the eSIM to `active`, and release remains available. Balances and the installed profile are untouched. - `failed`: provisioning failed; any charge on the owning order is credited back automatically, reported by that order. Terminal. |
+| `mode` | `string \| null` | No | Whether a purchase or eSIM is live or simulated. The mode is fixed when the order is created; the resulting eSIM retains it. - `live`: purchases service for use on a device and charges the wallet. - `test`: simulates a purchase without a charge or usable mobile service. List responses can include both modes. Filter by `mode` when separating test activity from live purchases. |
+| `iccid` | `string \| null \| null` | No | ICCID of the eSIM profile. Null while no profile is allocated yet, for example when provisioning failed before allocation. |
+| `phone_number` | `string \| null \| null` | No | Phone number attached to this eSIM, in E.164 format, as the supplier reports it. Null while none is on record: a data-only plan comes with no number, and a plan that includes one reports it after provisioning. |
+| `capabilities` | `object \| null` | No | — |
+| `order_id` | `string \| null` | No | The order that created this eSIM. |
+| `display_name` | `string \| null \| null` | No | Free-text label for your own reference, for example a traveler or order reference. |
+| `installation` | `object \| null` | No | — |
+| `packages` | `object[] \| null` | No | Current data packages, one per purchase. |
+| `zone_balances` | `object[] \| null` | No | Remaining data per coverage zone, combined across the zone's packages. Derived; the packages are the source of truth. |
+| `available_actions` | `object[] \| null` | No | Actions currently available to you on this eSIM, with reasons for unavailable actions. Returned by the individual eSIM read. Use this to display controls and explain restrictions. Each action rechecks permissions and state when submitted, so availability is not a guarantee of success. |
+| `package_limit` | `number \| null` | No | Maximum number of concurrent data packages this eSIM can hold, counted across all zones; several packages may share one zone. Enforced when packages are added. |
+| `usage_available` | `boolean \| null` | No | Whether daily usage history is supported for this eSIM. The daily usage endpoint is currently unavailable; read package balances for reported consumption. |
+| `balance_reporting` | `string \| null` | No | Whether ongoing package consumption reporting is available. Separate from daily usage history. Null package consumption values mean no measurement is available. |
+| `ready_until` | `string \| null \| null` | No | Guaranteed deadline for first network use, derived from the initial purchase's accepted activation window. The activation window is separate from package validity. Null when the window is unconfirmed, first use has been reported, or the eSIM has been released. Top-ups do not restart this deadline. |
+| `activated_at` | `string \| null \| null` | No | When the eSIM first used a mobile network. Null until then. |
+| `active_until` | `string \| null \| null` | No | When the eSIM's service period ends. The period starts at activation and data packages cannot outlive it. Null until activated. |
+| `last_attachment` | `object \| null` | No | Most recent network attachment, or null before first attach. |
+| `tags` | `object[] \| null` | No | Tags for routing, filtering, and stats grouping, echoed on webhook events for the eSIM. |
+| `metadata` | `object \| null` | No | Your own key-value data, echoed on webhook events for the eSIM. Maximum 2 KB serialized. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="capabilities full type">
+
+```text
+{
+  data?: string | null,
+  sms_inbound?: string | null,
+  sms_outbound?: string | null,
+  voice_inbound?: string | null,
+  voice_outbound?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="installation full type">
+
+```text
+{
+  state?: string | null,
+  updated_at?: string | null | null,
+  error_reason?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="packages full type">
+
+```text
+{
+  id?: string | null,
+  order_id?: string | null,
+  offer_id?: string | null,
+  zone_id?: string | null,
+  zone_name?: string | null,
+  countries?: string[] | null,
+  status?: string | null,
+  speed?: string | null,
+  balance?: {
+    total_bytes?: number | null,
+    used_bytes?: number | null | null,
+    remaining_bytes?: number | null | null,
+    used_percent?: number | null | null,
+    as_of?: string | null,
+    observed_at?: string | null | null
+  } | null,
+  activated_at?: string | null | null,
+  expires_at?: string | null | null,
+  price?: {
+    amount?: string | null,
+    currency_code?: string | null
+  } | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="zone_balances full type">
+
+```text
+{
+  zone_id?: string | null,
+  total_bytes?: number | null,
+  used_bytes?: number | null | null,
+  remaining_bytes?: number | null | null,
+  as_of?: string | null,
+  observed_at?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="available_actions full type">
+
+```text
+{
+  action?: string | null,
+  operation?: string | null,
+  available?: boolean | null,
+  reason?: string | null | null,
+  requires?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="last_attachment full type">
+
+```text
+{
+  country_code?: string | null,
+  country_name?: string | null | null,
+  network_name?: string | null | null,
+  attached_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteInstallLink
+
+`esims.deleteInstallLink`
+
+Revoke a hosted install link.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bird.api.esims.deleteInstallLink({ esim_id: 'esm_01krdgeqcxet5s7t44vh8rt9mg', install_link_id: 'eil_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `esim_id` | `string` | Yes | — |
+| `install_link_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bird accepted the call; it answered with no body. |
+
+
+
+---
+
+## deletePackage
+
+`esims.deletePackage`
+
+Remove a data package.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bird.api.esims.deletePackage({ esim_id: 'esm_01krdgeqcxet5s7t44vh8rt9mg', package_id: 'epk_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `esim_id` | `string` | Yes | — |
+| `package_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `acknowledge_balance_forfeit` | `boolean` | No | Confirms you accept that the package's remaining balance is forfeited. Omitted or false while balance remains, the request fails with a conflict error. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `order_id` | `string \| null` | No | The order that purchased this package. |
+| `offer_id` | `string \| null` | No | Offer this package was purchased from. |
+| `zone_id` | `string \| null` | No | Coverage zone the package draws on. The name and countries below are captured at purchase time; the zone resource carries the live footprint. |
+| `zone_name` | `string \| null` | No | Coverage zone name, from the offer. |
+| `countries` | `string[] \| null` | No | Countries the package's zone covers, captured at purchase time so the package is meaningful without fetching the offer. |
+| `status` | `string \| null` | No | Lifecycle state of a data package. - `provisioning`: being applied to the eSIM. - `pending_first_use`: confirmed; activates on first use in its coverage zone. - `active`: consuming data; validity is running. - `depleted`: balance fully used. - `expired`: validity ended; unused balance is gone. - `removing`: a removal was requested and is being applied. On definitive rejection the package returns to its prior status, reported by `esim.operation_failed`. - `removed`: taken off the eSIM at your request; remaining balance forfeited. - `failed`: could not be applied; any charge is credited back automatically through the owning order, which reports this through its `failed` status and the `esim.order.failed` event. |
+| `speed` | `string \| null` | No | Speed class, from the offer. |
+| `balance` | `object \| null` | No | — |
+| `activated_at` | `string \| null \| null` | No | When the package started consuming data (first use in its zone). Null until then. |
+| `expires_at` | `string \| null \| null` | No | When the package's validity ends and unused balance expires. Already capped by the eSIM's service period, so this is always the effective expiry. Null until the package activates. |
+| `price` | `object \| null` | No | What your workspace was billed for this package. |
+| `created_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="balance full type">
+
+```text
+{
+  total_bytes?: number | null,
+  used_bytes?: number | null | null,
+  remaining_bytes?: number | null | null,
+  used_percent?: number | null | null,
+  as_of?: string | null,
+  observed_at?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="price full type">
+
+```text
+{
+  amount?: string | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteReleaseEsim
+
+`esims.deleteReleaseEsim`
+
+Release an eSIM using the Bird API.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bird.api.esims.deleteReleaseEsim({ esim_id: 'esm_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `esim_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `acknowledge_balance_forfeit` | `boolean` | No | Confirms you accept that remaining package balances are forfeited. Omitted or false while unexpired balance remains, the request fails with a conflict error. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriber_id` | `string \| null \| null` | No | The assigned service user, or null when the eSIM has no person assignment. |
+| `id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Lifecycle state of an eSIM. A pending state always settles: to its target on success, or back to the prior status when the network definitively rejects the change, reported by the `esim.operation_failed` event. - `provisioning`: the initial data package is being applied; install credentials may already be available. - `ready`: installable and usable, waiting for first network use; allows top-up orders and release. Activate before `ready_until`, when known, to stay within the guaranteed activation window. - `activating`: an activation is being applied. - `active`: in service; the service period ends at `active_until`. Allows top-up orders, suspend, resync, and release. - `suspending`: a suspension was requested and is being applied. - `suspended`: data service is paused; allows resume and release. - `resuming`: a resume was requested and is being applied. - `releasing`: a permanent release is in progress. - `released`: permanently released; terminal. - `expired`: dormant. No data package has been live (each one depleted, expired, removed, or failed) for the expiry window. Not terminal: a completed top-up returns the eSIM to `active`, and release remains available. Balances and the installed profile are untouched. - `failed`: provisioning failed; any charge on the owning order is credited back automatically, reported by that order. Terminal. |
+| `mode` | `string \| null` | No | Whether a purchase or eSIM is live or simulated. The mode is fixed when the order is created; the resulting eSIM retains it. - `live`: purchases service for use on a device and charges the wallet. - `test`: simulates a purchase without a charge or usable mobile service. List responses can include both modes. Filter by `mode` when separating test activity from live purchases. |
+| `iccid` | `string \| null \| null` | No | ICCID of the eSIM profile. Null while no profile is allocated yet, for example when provisioning failed before allocation. |
+| `phone_number` | `string \| null \| null` | No | Phone number attached to this eSIM, in E.164 format, as the supplier reports it. Null while none is on record: a data-only plan comes with no number, and a plan that includes one reports it after provisioning. |
+| `capabilities` | `object \| null` | No | — |
+| `order_id` | `string \| null` | No | The order that created this eSIM. |
+| `display_name` | `string \| null \| null` | No | Free-text label for your own reference, for example a traveler or order reference. |
+| `installation` | `object \| null` | No | — |
+| `packages` | `object[] \| null` | No | Current data packages, one per purchase. |
+| `zone_balances` | `object[] \| null` | No | Remaining data per coverage zone, combined across the zone's packages. Derived; the packages are the source of truth. |
+| `available_actions` | `object[] \| null` | No | Actions currently available to you on this eSIM, with reasons for unavailable actions. Returned by the individual eSIM read. Use this to display controls and explain restrictions. Each action rechecks permissions and state when submitted, so availability is not a guarantee of success. |
+| `package_limit` | `number \| null` | No | Maximum number of concurrent data packages this eSIM can hold, counted across all zones; several packages may share one zone. Enforced when packages are added. |
+| `usage_available` | `boolean \| null` | No | Whether daily usage history is supported for this eSIM. The daily usage endpoint is currently unavailable; read package balances for reported consumption. |
+| `balance_reporting` | `string \| null` | No | Whether ongoing package consumption reporting is available. Separate from daily usage history. Null package consumption values mean no measurement is available. |
+| `ready_until` | `string \| null \| null` | No | Guaranteed deadline for first network use, derived from the initial purchase's accepted activation window. The activation window is separate from package validity. Null when the window is unconfirmed, first use has been reported, or the eSIM has been released. Top-ups do not restart this deadline. |
+| `activated_at` | `string \| null \| null` | No | When the eSIM first used a mobile network. Null until then. |
+| `active_until` | `string \| null \| null` | No | When the eSIM's service period ends. The period starts at activation and data packages cannot outlive it. Null until activated. |
+| `last_attachment` | `object \| null` | No | Most recent network attachment, or null before first attach. |
+| `tags` | `object[] \| null` | No | Tags for routing, filtering, and stats grouping, echoed on webhook events for the eSIM. |
+| `metadata` | `object \| null` | No | Your own key-value data, echoed on webhook events for the eSIM. Maximum 2 KB serialized. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="capabilities full type">
+
+```text
+{
+  data?: string | null,
+  sms_inbound?: string | null,
+  sms_outbound?: string | null,
+  voice_inbound?: string | null,
+  voice_outbound?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="installation full type">
+
+```text
+{
+  state?: string | null,
+  updated_at?: string | null | null,
+  error_reason?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="packages full type">
+
+```text
+{
+  id?: string | null,
+  order_id?: string | null,
+  offer_id?: string | null,
+  zone_id?: string | null,
+  zone_name?: string | null,
+  countries?: string[] | null,
+  status?: string | null,
+  speed?: string | null,
+  balance?: {
+    total_bytes?: number | null,
+    used_bytes?: number | null | null,
+    remaining_bytes?: number | null | null,
+    used_percent?: number | null | null,
+    as_of?: string | null,
+    observed_at?: string | null | null
+  } | null,
+  activated_at?: string | null | null,
+  expires_at?: string | null | null,
+  price?: {
+    amount?: string | null,
+    currency_code?: string | null
+  } | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="zone_balances full type">
+
+```text
+{
+  zone_id?: string | null,
+  total_bytes?: number | null,
+  used_bytes?: number | null | null,
+  remaining_bytes?: number | null | null,
+  as_of?: string | null,
+  observed_at?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="available_actions full type">
+
+```text
+{
+  action?: string | null,
+  operation?: string | null,
+  available?: boolean | null,
+  reason?: string | null | null,
+  requires?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="last_attachment full type">
+
+```text
+{
+  country_code?: string | null,
+  country_name?: string | null | null,
+  network_name?: string | null | null,
+  attached_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`esims.get`
+
+Get an eSIM using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.esims.get({ esim_id: 'esm_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `esim_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriber_id` | `string \| null \| null` | No | The assigned service user, or null when the eSIM has no person assignment. |
+| `id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Lifecycle state of an eSIM. A pending state always settles: to its target on success, or back to the prior status when the network definitively rejects the change, reported by the `esim.operation_failed` event. - `provisioning`: the initial data package is being applied; install credentials may already be available. - `ready`: installable and usable, waiting for first network use; allows top-up orders and release. Activate before `ready_until`, when known, to stay within the guaranteed activation window. - `activating`: an activation is being applied. - `active`: in service; the service period ends at `active_until`. Allows top-up orders, suspend, resync, and release. - `suspending`: a suspension was requested and is being applied. - `suspended`: data service is paused; allows resume and release. - `resuming`: a resume was requested and is being applied. - `releasing`: a permanent release is in progress. - `released`: permanently released; terminal. - `expired`: dormant. No data package has been live (each one depleted, expired, removed, or failed) for the expiry window. Not terminal: a completed top-up returns the eSIM to `active`, and release remains available. Balances and the installed profile are untouched. - `failed`: provisioning failed; any charge on the owning order is credited back automatically, reported by that order. Terminal. |
+| `mode` | `string \| null` | No | Whether a purchase or eSIM is live or simulated. The mode is fixed when the order is created; the resulting eSIM retains it. - `live`: purchases service for use on a device and charges the wallet. - `test`: simulates a purchase without a charge or usable mobile service. List responses can include both modes. Filter by `mode` when separating test activity from live purchases. |
+| `iccid` | `string \| null \| null` | No | ICCID of the eSIM profile. Null while no profile is allocated yet, for example when provisioning failed before allocation. |
+| `phone_number` | `string \| null \| null` | No | Phone number attached to this eSIM, in E.164 format, as the supplier reports it. Null while none is on record: a data-only plan comes with no number, and a plan that includes one reports it after provisioning. |
+| `capabilities` | `object \| null` | No | — |
+| `order_id` | `string \| null` | No | The order that created this eSIM. |
+| `display_name` | `string \| null \| null` | No | Free-text label for your own reference, for example a traveler or order reference. |
+| `installation` | `object \| null` | No | — |
+| `packages` | `object[] \| null` | No | Current data packages, one per purchase. |
+| `zone_balances` | `object[] \| null` | No | Remaining data per coverage zone, combined across the zone's packages. Derived; the packages are the source of truth. |
+| `available_actions` | `object[] \| null` | No | Actions currently available to you on this eSIM, with reasons for unavailable actions. Returned by the individual eSIM read. Use this to display controls and explain restrictions. Each action rechecks permissions and state when submitted, so availability is not a guarantee of success. |
+| `package_limit` | `number \| null` | No | Maximum number of concurrent data packages this eSIM can hold, counted across all zones; several packages may share one zone. Enforced when packages are added. |
+| `usage_available` | `boolean \| null` | No | Whether daily usage history is supported for this eSIM. The daily usage endpoint is currently unavailable; read package balances for reported consumption. |
+| `balance_reporting` | `string \| null` | No | Whether ongoing package consumption reporting is available. Separate from daily usage history. Null package consumption values mean no measurement is available. |
+| `ready_until` | `string \| null \| null` | No | Guaranteed deadline for first network use, derived from the initial purchase's accepted activation window. The activation window is separate from package validity. Null when the window is unconfirmed, first use has been reported, or the eSIM has been released. Top-ups do not restart this deadline. |
+| `activated_at` | `string \| null \| null` | No | When the eSIM first used a mobile network. Null until then. |
+| `active_until` | `string \| null \| null` | No | When the eSIM's service period ends. The period starts at activation and data packages cannot outlive it. Null until activated. |
+| `last_attachment` | `object \| null` | No | Most recent network attachment, or null before first attach. |
+| `tags` | `object[] \| null` | No | Tags for routing, filtering, and stats grouping, echoed on webhook events for the eSIM. |
+| `metadata` | `object \| null` | No | Your own key-value data, echoed on webhook events for the eSIM. Maximum 2 KB serialized. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="capabilities full type">
+
+```text
+{
+  data?: string | null,
+  sms_inbound?: string | null,
+  sms_outbound?: string | null,
+  voice_inbound?: string | null,
+  voice_outbound?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="installation full type">
+
+```text
+{
+  state?: string | null,
+  updated_at?: string | null | null,
+  error_reason?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="packages full type">
+
+```text
+{
+  id?: string | null,
+  order_id?: string | null,
+  offer_id?: string | null,
+  zone_id?: string | null,
+  zone_name?: string | null,
+  countries?: string[] | null,
+  status?: string | null,
+  speed?: string | null,
+  balance?: {
+    total_bytes?: number | null,
+    used_bytes?: number | null | null,
+    remaining_bytes?: number | null | null,
+    used_percent?: number | null | null,
+    as_of?: string | null,
+    observed_at?: string | null | null
+  } | null,
+  activated_at?: string | null | null,
+  expires_at?: string | null | null,
+  price?: {
+    amount?: string | null,
+    currency_code?: string | null
+  } | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="zone_balances full type">
+
+```text
+{
+  zone_id?: string | null,
+  total_bytes?: number | null,
+  used_bytes?: number | null | null,
+  remaining_bytes?: number | null | null,
+  as_of?: string | null,
+  observed_at?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="available_actions full type">
+
+```text
+{
+  action?: string | null,
+  operation?: string | null,
+  available?: boolean | null,
+  reason?: string | null | null,
+  requires?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="last_attachment full type">
+
+```text
+{
+  country_code?: string | null,
+  country_name?: string | null | null,
+  network_name?: string | null | null,
+  attached_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAssignment
+
+`esims.getAssignment`
+
+Get an eSIM assignment.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.esims.getAssignment({ esim_id: 'esm_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `esim_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `subscriber_id` | `string \| null` | No | — |
+| `esim_id` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## getCredentials
+
+`esims.getCredentials`
+
+Get eSIM install credentials.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.esims.getCredentials({ esim_id: 'esm_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acceptLanguage` | `string` | No | Preferred languages for the instructions field, as a standard weighted Accept-Language list. Bird serves the first one it stocks, then a variant sharing a requested base language, then English. |
+| `esim_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `esim_id` | `string \| null` | No | — |
+| `ios_install_url` | `string \| null \| null` | No | One-tap install link for iOS 17.4 and later, derived from the activation code. Null when a valid link cannot be derived for this eSIM. |
+| `android_install_url` | `string \| null \| null` | No | Android installation link. Currently unavailable; returns null. Use the returned Android instructions for manual setup. |
+| `qr_code_url` | `string \| null \| null` | No | Hosted QR image URL. Currently unavailable; returns null. Use the activation code in your own installation flow or provide a hosted installation page. |
+| `activation_code` | `string \| null` | No | Raw activation string for manual entry in device settings. |
+| `smdp_address` | `string \| null` | No | SM-DP+ server address, for building a custom install flow. |
+| `matching_id` | `string \| null` | No | Matching ID component of the activation code, for building a custom install flow. |
+| `confirmation_code` | `string \| null \| null` | No | Confirmation code requested during installation, when available. Null means the requirement is unknown; it does not confirm that a code is unnecessary. |
+| `apn` | `string \| null \| null` | No | Access point name for mobile data, when available. Null means no APN information is available; it does not confirm automatic configuration. |
+| `data_roaming_required` | `boolean \| null \| null` | No | Whether data roaming must be enabled. Null means the requirement is unknown. When true, `instructions` includes a step to enable roaming. |
+| `instructions` | `object \| null` | No | Step-by-step install instructions, covering whichever of the fields in this response carry a value, in the closest language available for the Accept-Language request header. Its `language` field names the one served. |
+
+<AccordionGroup>
+<Accordion title="instructions full type">
+
+```text
+{
+  language?: string | null,
+  ios?: string[] | null,
+  android?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOfferCheckoutOptions
+
+`esims.getOfferCheckoutOptions`
+
+Get eSIM checkout options.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.esims.getOfferCheckoutOptions({ offer_id: 'eof_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offer_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offer_id` | `string \| null` | No | — |
+| `one_time` | `object \| null` | No | Published one-time price and current funding requirement. The `price` excludes tax; `funding.total` includes tax. |
+| `recurrence` | `object \| null` | No | When available is true, quote contains the recurring terms and unavailable_reason is null. Otherwise quote is null and unavailable_reason explains why renewal is unavailable. |
+
+<AccordionGroup>
+<Accordion title="one_time full type">
+
+```text
+{
+  funding?: {
+    tax_amount?: {
+      amount?: string | null,
+      currency_code?: string | null
+    } | null,
+    total?: {
+      amount?: string | null,
+      currency_code?: string | null
+    } | null,
+    covered?: boolean | null,
+    shortfall?: {
+      amount?: string | null,
+      currency_code?: string | null
+    } | null | null
+  } | null,
+  offer_revision?: number | null,
+  price?: {
+    amount?: string | null,
+    currency_code?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recurrence full type">
+
+```text
+{
+  available?: boolean | null,
+  quote?: {
+    funding?: {
+      tax_amount?: {
+        amount?: string | null,
+        currency_code?: string | null
+      } | null,
+      total?: {
+        amount?: string | null,
+        currency_code?: string | null
+      } | null,
+      covered?: boolean | null,
+      shortfall?: {
+        amount?: string | null,
+        currency_code?: string | null
+      } | null | null
+    } | null,
+    delivery_mode?: string | null,
+    offer_revision?: number | null,
+    recurrence_revision?: number | null,
+    price?: {
+      amount?: string | null,
+      currency_code?: string | null
+    } | null,
+    model?: string | null,
+    interval_count?: number | null
+  } | null,
+  unavailable_reason?: any | null
+} | {
+  available?: boolean | null,
+  quote?: any | null,
+  unavailable_reason?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOfferRecurrence
+
+`esims.getOfferRecurrence`
+
+Get recurring eSIM offer terms.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.esims.getOfferRecurrence({ offer_id: 'eof_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offer_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `delivery_mode` | `string \| null` | No | Relationship between the paid period and package delivery. - `exact_period`: the package covers the accepted paid interval. - `recurring_top_up`: each funded period purchases a standard package. Activation, expiry, and accumulation follow that package’s terms. |
+| `offer_id` | `string \| null` | No | — |
+| `model` | `string \| null` | No | Billing cadence for recurring packages. - `calendar_month`: periods follow calendar months from the billing anchor. - `fixed_days`: each period lasts the stated number of 24-hour days. |
+| `interval_count` | `number \| null` | No | The number of calendar months or fixed days in each period. |
+| `revision` | `number \| null` | No | The recurring configuration revision to accept. |
+| `price` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="price full type">
+
+```text
+{
+  amount?: string | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOrder
+
+`esims.getOrder`
+
+Get an order using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.esims.getOrder({ order_id: 'eor_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Order state. - `scheduled`: reserved for a future scheduled purchase; no charge has been made. - `charging`: payment is being obtained. If funds are insufficient, inspect `funding` and your wallet balance. One-time orders retry automatically; an initial recurring purchase requires an explicit retry after adding funds. - `provisioning`: the package is being provisioned during the request. - `pending`: the purchase continues after the request returns. Read the order again to check its outcome. - `completed`: delivery completed and the eSIM and package IDs are available. This does not confirm device installation. Terminal. - `failed`: delivery failed. Any charge is credited automatically; `refund_transaction_id` identifies an issued credit. Terminal. - `canceled`: reserved for a scheduled purchase withdrawn before execution. Canceling an unfunded order currently returns `failed` with `failure_code: canceled`. |
+| `mode` | `string \| null` | No | Whether a purchase or eSIM is live or simulated. The mode is fixed when the order is created; the resulting eSIM retains it. - `live`: purchases service for use on a device and charges the wallet. - `test`: simulates a purchase without a charge or usable mobile service. List responses can include both modes. Filter by `mode` when separating test activity from live purchases. |
+| `offer_id` | `string \| null` | No | Offer purchased. |
+| `offer_revision` | `number \| null` | No | Revision of the offer this order locked at creation. The quoted price stays that of this revision even if the offer changes later. The produced package snapshots its coverage at purchase; the zone's live country list governs new sales only. |
+| `zone_id` | `string \| null` | No | Coverage zone of the purchased offer, captured at creation. |
+| `esim_id` | `string \| null \| null` | No | The eSIM the package lands on. Set at creation when adding to an existing eSIM; set when provisioning starts for a new-eSIM order; null before that. |
+| `subscriber_id` | `string \| null \| null` | No | Subscriber to assign when the new eSIM is delivered. Null when none was requested, including top-up orders, which retain the existing assignment. |
+| `recurring_subscription_id` | `string \| null` | No | The recurring service associated with this purchase. Absent for one-time orders. |
+| `package_id` | `string \| null \| null` | No | The purchased data package, set when the order completes; null before that. |
+| `price` | `object \| null` | No | The quoted price, locked at creation in your billing currency. A `mode: test` order quotes this price and is never charged it, so its `wallet_transaction_id` stays null. |
+| `wallet_transaction_id` | `string \| null \| null` | No | The wallet transaction that paid for this order, for reconciling against your billing transactions. Null until the charge lands, and always null for a `mode: test` order, which is never charged. |
+| `refund_transaction_id` | `string \| null \| null` | No | The wallet transaction that credited the charge back after a failure. Null unless the order failed after charging. |
+| `delivery` | `object \| null` | No | Where install credentials are delivered once available. Present when requested at creation. |
+| `awaiting_funds` | `boolean \| null` | No | Whether this order is in `charging` after an insufficient wallet balance refusal. The required balance is in `funding` when available. False does not confirm payment; check `status` and `wallet_transaction_id`. When absent, `funding` indicates a refusal if present; otherwise the funding state is unknown. |
+| `funding` | `object \| null` | No | Details of an insufficient-funds attempt while the order is in `charging`. May be null even while the order is awaiting funds; a null value does not confirm payment. Check `awaiting_funds` to identify an outstanding insufficient-balance refusal. |
+| `failure_code` | `string \| null \| null` | No | Reason the order failed. Null unless `status` is `failed`. Handle unrecognized codes without assuming the purchase succeeded. - `canceled`: canceled while awaiting funds. - `resolved_by_support`: support closed an unresolved order as failed. - `esim_released`: the target profile became unavailable before delivery. - `mode_mismatch`: the purchase could not be fulfilled in its original live or test mode. Any charge is credited automatically. Check `refund_transaction_id` to confirm an issued credit. |
+| `failure_reason` | `string \| null \| null` | No | Why the order failed, in plain terms. Null unless status is failed. |
+| `completed_at` | `string \| null \| null` | No | When the order reached completed. Null before that. |
+
+<AccordionGroup>
+<Accordion title="price full type">
+
+```text
+{
+  amount?: string | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="delivery full type">
+
+```text
+{
+  to?: string | null,
+  channel?: string | null,
+  locale?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="funding full type">
+
+```text
+{
+  required_amount?: {
+    amount?: string | null,
+    currency_code?: string | null
+  } | null,
+  lapses_at?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPackage
+
+`esims.getPackage`
+
+Get a data package using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.esims.getPackage({ esim_id: 'esm_01krdgeqcxet5s7t44vh8rt9mg', package_id: 'epk_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `esim_id` | `string` | Yes | — |
+| `package_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `order_id` | `string \| null` | No | The order that purchased this package. |
+| `offer_id` | `string \| null` | No | Offer this package was purchased from. |
+| `zone_id` | `string \| null` | No | Coverage zone the package draws on. The name and countries below are captured at purchase time; the zone resource carries the live footprint. |
+| `zone_name` | `string \| null` | No | Coverage zone name, from the offer. |
+| `countries` | `string[] \| null` | No | Countries the package's zone covers, captured at purchase time so the package is meaningful without fetching the offer. |
+| `status` | `string \| null` | No | Lifecycle state of a data package. - `provisioning`: being applied to the eSIM. - `pending_first_use`: confirmed; activates on first use in its coverage zone. - `active`: consuming data; validity is running. - `depleted`: balance fully used. - `expired`: validity ended; unused balance is gone. - `removing`: a removal was requested and is being applied. On definitive rejection the package returns to its prior status, reported by `esim.operation_failed`. - `removed`: taken off the eSIM at your request; remaining balance forfeited. - `failed`: could not be applied; any charge is credited back automatically through the owning order, which reports this through its `failed` status and the `esim.order.failed` event. |
+| `speed` | `string \| null` | No | Speed class, from the offer. |
+| `balance` | `object \| null` | No | — |
+| `activated_at` | `string \| null \| null` | No | When the package started consuming data (first use in its zone). Null until then. |
+| `expires_at` | `string \| null \| null` | No | When the package's validity ends and unused balance expires. Already capped by the eSIM's service period, so this is always the effective expiry. Null until the package activates. |
+| `price` | `object \| null` | No | What your workspace was billed for this package. |
+| `created_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="balance full type">
+
+```text
+{
+  total_bytes?: number | null,
+  used_bytes?: number | null | null,
+  remaining_bytes?: number | null | null,
+  used_percent?: number | null | null,
+  as_of?: string | null,
+  observed_at?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="price full type">
+
+```text
+{
+  amount?: string | null,
+  currency_code?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRecurringSubscription
+
+`esims.getRecurringSubscription`
+
+Get a recurring eSIM subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.esims.getRecurringSubscription({ subscription_id: 'ers_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  esim_id?: string | null
+} | {
+  initial_order_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSettings
+
+`esims.getSettings`
+
+Get the eSIM settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.esims.getSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credential_delivery_enabled` | `boolean \| null` | No | Whether Bird automatically sends an install link after a new eSIM purchase with a linked contact. Uses the contact's email address, or SMS when only a phone number is available. Defaults to `false`. Manual install-link sends remain available regardless of this setting. |
+
+
+
+---
+
+## getSubscriber
+
+`esims.getSubscriber`
+
+Get an eSIM subscriber.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.esims.getSubscriber({ subscriber_id: 'esub_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriber_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `contact_id` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`esims.list`
+
+List eSIMs using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.esims.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `subscriber_id` | `string` | No | — |
+| `created_after` | `string` | No | Limits the response to resources created at or after this timestamp. Combine it with `created_before` to select a time window. Use an RFC 3339 timestamp with a timezone offset. |
+| `created_before` | `string` | No | Limits the response to resources created before this timestamp. Combine it with `created_after` to select a time window. Use an RFC 3339 timestamp with a timezone offset. |
+| `status` | `(provisioning \| ready \| activating \| active \| suspending \| suspended \| resuming \| releasing \| released \| expired \| failed)[]` | No | Keep only eSIMs whose current `status` matches; repeat the parameter to match any of several. |
+| `iccid` | `string` | No | Filter by ICCID (exact match). |
+| `mode` | `live \| test` | No | Whether a purchase or eSIM is live or simulated. The mode is fixed when the order is created; the resulting eSIM retains it. - `live`: purchases service for use on a device and charges the wallet. - `test`: simulates a purchase without a charge or usable mobile service. List responses can include both modes. Filter by `mode` when separating test activity from live purchases. |
+| `renewal` | `(pending \| active \| needs_attention \| none)[]` | No | Keep only eSIMs whose recurring subscription that has not ended is in this status, or that have none (`none`); repeat the parameter to match any of several. |
+| `tag` | `string[]` | No | Filter by tag. Accepts `name` to match any eSIM carrying that tag name, or `name:value` to match a specific tag pair (e.g. `trip:summer`). A trailing colon (`name:`) matches the name alone, the same as `name`. A term with an empty name is rejected. Repeat the parameter to AND-combine several tag filters. |
+| `iccid_prefix` | `string` | No | Keep only eSIMs whose ICCID starts with these digits. Use it when you hold only the first part of an ICCID. Pass `iccid` instead when you hold the whole number. |
+| `display_name` | `string` | No | Keep only eSIMs whose `display_name` contains this text, ignoring case. An eSIM you have not named has no `display_name`, so it never matches. |
+| `phone_number` | `string` | No | Keep only eSIMs whose mobile network has reported this phone number, matched as a whole number rather than as a fragment. Give it in international form, with or without the leading `+`: `+31612345678` and `31612345678` select the same eSIMs. An eSIM matches on any number its mobile network has ever reported for the profile, so a number that has since moved on still finds the eSIM that held it. An eSIM whose number no network has reported yet never matches. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | eSIMs, newest first, in compact form; fetch one by id for the full aggregate. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscriber_id?: string | null | null,
+  id?: string | null,
+  status?: string | null,
+  mode?: string | null,
+  iccid?: string | null | null,
+  phone_number?: string | null | null,
+  display_name?: string | null | null,
+  renewal?: {
+    subscription_id?: string | null,
+    status?: string | null
+  } | null | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCompatibleOffers
+
+`esims.listCompatibleOffers`
+
+List offers an eSIM can take.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.esims.listCompatibleOffers({ esim_id: 'esm_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `esim_id` | `string` | Yes | — |
+| `recurring_only` | `boolean` | No | Keep only offers with recurring service configured. Enrollment still checks supplier support and the published recurring price. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Orderable top-up offers for this eSIM. |
+| `as_of` | `string \| null` | No | When this answer was computed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  activation_window_days?: number | null | null,
+  id?: string | null,
+  name?: string | null,
+  revision?: number | null,
+  zone_id?: string | null,
+  speed?: string | null,
+  stackable?: boolean | null,
+  phone?: {
+    included?: string | null,
+    voice_inbound?: boolean | null,
+    voice_outbound?: boolean | null,
+    sms_inbound?: boolean | null,
+    sms_outbound?: boolean | null
+  } | null | null,
+  pricing?: {
+    type?: string | null,
+    data?: {
+      amount_bytes?: number | null,
+      throttled_after_bytes?: number | null | null
+    } | null,
+    validity?: {
+      type?: string | null,
+      unit?: string | null,
+      value?: number | null,
+      minimum_periods?: number | null | null
+    } | null,
+    price?: {
+      amount?: string | null,
+      currency_code?: string | null
+    } | null
+  } | null,
+  product?: string | null,
+  status?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDeliveries
+
+`esims.listDeliveries`
+
+List an eSIM's credential deliveries.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.esims.listDeliveries({ esim_id: 'esm_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `esim_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  channel?: string | null,
+  to?: string | null,
+  status?: string | null,
+  failure_code?: string | null | null,
+  created_at?: string | null,
+  settled_at?: string | null | null,
+  install_link?: {
+    id?: string | null,
+    expires_at?: string | null,
+    revoked_at?: string | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOrders
+
+`esims.listOrders`
+
+List orders using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.esims.listOrders({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `created_after` | `string` | No | Limits the response to resources created at or after this timestamp. Combine it with `created_before` to select a time window. Use an RFC 3339 timestamp with a timezone offset. |
+| `created_before` | `string` | No | Limits the response to resources created before this timestamp. Combine it with `created_after` to select a time window. Use an RFC 3339 timestamp with a timezone offset. |
+| `status` | `(scheduled \| charging \| provisioning \| pending \| completed \| failed \| canceled)[]` | No | Keep only orders whose `status` matches; repeat the parameter to match any of several. |
+| `esim_id` | `string` | No | — |
+| `mode` | `live \| test` | No | Whether a purchase or eSIM is live or simulated. The mode is fixed when the order is created; the resulting eSIM retains it. - `live`: purchases service for use on a device and charges the wallet. - `test`: simulates a purchase without a charge or usable mobile service. List responses can include both modes. Filter by `mode` when separating test activity from live purchases. |
+| `completed_after` | `string` | No | Keep only orders completed at or after this timestamp. Combine it with `completed_before` to select a completion window, which is what the analytics spend and completion figures are counted by; `created_after` selects when an order was placed instead. Orders that never completed are excluded. Use an RFC 3339 timestamp with a timezone offset. |
+| `completed_before` | `string` | No | Keep only orders completed before this timestamp. Combine it with `completed_after` to select a completion window. Orders that never completed are excluded. Use an RFC 3339 timestamp with a timezone offset. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Orders, newest first. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  updated_at?: string | null,
+  id?: string | null,
+  status?: string | null,
+  mode?: string | null,
+  offer_id?: string | null,
+  offer_revision?: number | null,
+  zone_id?: string | null,
+  esim_id?: string | null | null,
+  subscriber_id?: string | null | null,
+  recurring_subscription_id?: string | null,
+  package_id?: string | null | null,
+  price?: {
+    amount?: string | null,
+    currency_code?: string | null
+  } | null,
+  wallet_transaction_id?: string | null | null,
+  refund_transaction_id?: string | null | null,
+  delivery?: {
+    to?: string | null,
+    channel?: string | null,
+    locale?: string | null
+  } | null,
+  awaiting_funds?: boolean | null,
+  funding?: {
+    required_amount?: {
+      amount?: string | null,
+      currency_code?: string | null
+    } | null,
+    lapses_at?: string | null
+  } | null | null,
+  failure_code?: string | null | null,
+  failure_reason?: string | null | null,
+  completed_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPackages
+
+`esims.listPackages`
+
+List an eSIM's data packages.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.esims.listPackages({ esim_id: 'esm_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `esim_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Packages, newest first. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  order_id?: string | null,
+  offer_id?: string | null,
+  zone_id?: string | null,
+  zone_name?: string | null,
+  countries?: string[] | null,
+  status?: string | null,
+  speed?: string | null,
+  balance?: {
+    total_bytes?: number | null,
+    used_bytes?: number | null | null,
+    remaining_bytes?: number | null | null,
+    used_percent?: number | null | null,
+    as_of?: string | null,
+    observed_at?: string | null | null
+  } | null,
+  activated_at?: string | null | null,
+  expires_at?: string | null | null,
+  price?: {
+    amount?: string | null,
+    currency_code?: string | null
+  } | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecurringPeriods
+
+`esims.listRecurringPeriods`
+
+List recurring eSIM periods.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.esims.listRecurringPeriods({ subscription_id: 'ers_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  delivery_mode?: string | null,
+  period_start?: string | null,
+  period_end?: string | null,
+  status?: string | null,
+  net_amount?: {
+    amount?: string | null,
+    currency_code?: string | null
+  } | null,
+  tax_amount?: {
+    amount?: string | null,
+    currency_code?: string | null
+  } | null,
+  total_amount?: {
+    amount?: string | null,
+    currency_code?: string | null
+  } | null,
+  wallet_transaction_id?: string | null | null,
+  refund_transaction_id?: string | null | null,
+  order_id?: string | null | null,
+  order_status?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecurringSubscriptions
+
+`esims.listRecurringSubscriptions`
+
+List recurring eSIM subscriptions.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.esims.listRecurringSubscriptions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `subscriber_id` | `string` | No | — |
+| `esim_id` | `string` | No | — |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Recurring services in this workspace. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    esim_id?: string | null
+  } | {
+    initial_order_id?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubscribers
+
+`esims.listSubscribers`
+
+List eSIM subscribers.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.esims.listSubscribers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `contact_id` | `string` | No | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Subscribers in creation order, newest first. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  contact_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resume
+
+`esims.resume`
+
+Resume an eSIM using the Bird API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.esims.resume({ esim_id: 'esm_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `esim_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriber_id` | `string \| null \| null` | No | The assigned service user, or null when the eSIM has no person assignment. |
+| `id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Lifecycle state of an eSIM. A pending state always settles: to its target on success, or back to the prior status when the network definitively rejects the change, reported by the `esim.operation_failed` event. - `provisioning`: the initial data package is being applied; install credentials may already be available. - `ready`: installable and usable, waiting for first network use; allows top-up orders and release. Activate before `ready_until`, when known, to stay within the guaranteed activation window. - `activating`: an activation is being applied. - `active`: in service; the service period ends at `active_until`. Allows top-up orders, suspend, resync, and release. - `suspending`: a suspension was requested and is being applied. - `suspended`: data service is paused; allows resume and release. - `resuming`: a resume was requested and is being applied. - `releasing`: a permanent release is in progress. - `released`: permanently released; terminal. - `expired`: dormant. No data package has been live (each one depleted, expired, removed, or failed) for the expiry window. Not terminal: a completed top-up returns the eSIM to `active`, and release remains available. Balances and the installed profile are untouched. - `failed`: provisioning failed; any charge on the owning order is credited back automatically, reported by that order. Terminal. |
+| `mode` | `string \| null` | No | Whether a purchase or eSIM is live or simulated. The mode is fixed when the order is created; the resulting eSIM retains it. - `live`: purchases service for use on a device and charges the wallet. - `test`: simulates a purchase without a charge or usable mobile service. List responses can include both modes. Filter by `mode` when separating test activity from live purchases. |
+| `iccid` | `string \| null \| null` | No | ICCID of the eSIM profile. Null while no profile is allocated yet, for example when provisioning failed before allocation. |
+| `phone_number` | `string \| null \| null` | No | Phone number attached to this eSIM, in E.164 format, as the supplier reports it. Null while none is on record: a data-only plan comes with no number, and a plan that includes one reports it after provisioning. |
+| `capabilities` | `object \| null` | No | — |
+| `order_id` | `string \| null` | No | The order that created this eSIM. |
+| `display_name` | `string \| null \| null` | No | Free-text label for your own reference, for example a traveler or order reference. |
+| `installation` | `object \| null` | No | — |
+| `packages` | `object[] \| null` | No | Current data packages, one per purchase. |
+| `zone_balances` | `object[] \| null` | No | Remaining data per coverage zone, combined across the zone's packages. Derived; the packages are the source of truth. |
+| `available_actions` | `object[] \| null` | No | Actions currently available to you on this eSIM, with reasons for unavailable actions. Returned by the individual eSIM read. Use this to display controls and explain restrictions. Each action rechecks permissions and state when submitted, so availability is not a guarantee of success. |
+| `package_limit` | `number \| null` | No | Maximum number of concurrent data packages this eSIM can hold, counted across all zones; several packages may share one zone. Enforced when packages are added. |
+| `usage_available` | `boolean \| null` | No | Whether daily usage history is supported for this eSIM. The daily usage endpoint is currently unavailable; read package balances for reported consumption. |
+| `balance_reporting` | `string \| null` | No | Whether ongoing package consumption reporting is available. Separate from daily usage history. Null package consumption values mean no measurement is available. |
+| `ready_until` | `string \| null \| null` | No | Guaranteed deadline for first network use, derived from the initial purchase's accepted activation window. The activation window is separate from package validity. Null when the window is unconfirmed, first use has been reported, or the eSIM has been released. Top-ups do not restart this deadline. |
+| `activated_at` | `string \| null \| null` | No | When the eSIM first used a mobile network. Null until then. |
+| `active_until` | `string \| null \| null` | No | When the eSIM's service period ends. The period starts at activation and data packages cannot outlive it. Null until activated. |
+| `last_attachment` | `object \| null` | No | Most recent network attachment, or null before first attach. |
+| `tags` | `object[] \| null` | No | Tags for routing, filtering, and stats grouping, echoed on webhook events for the eSIM. |
+| `metadata` | `object \| null` | No | Your own key-value data, echoed on webhook events for the eSIM. Maximum 2 KB serialized. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="capabilities full type">
+
+```text
+{
+  data?: string | null,
+  sms_inbound?: string | null,
+  sms_outbound?: string | null,
+  voice_inbound?: string | null,
+  voice_outbound?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="installation full type">
+
+```text
+{
+  state?: string | null,
+  updated_at?: string | null | null,
+  error_reason?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="packages full type">
+
+```text
+{
+  id?: string | null,
+  order_id?: string | null,
+  offer_id?: string | null,
+  zone_id?: string | null,
+  zone_name?: string | null,
+  countries?: string[] | null,
+  status?: string | null,
+  speed?: string | null,
+  balance?: {
+    total_bytes?: number | null,
+    used_bytes?: number | null | null,
+    remaining_bytes?: number | null | null,
+    used_percent?: number | null | null,
+    as_of?: string | null,
+    observed_at?: string | null | null
+  } | null,
+  activated_at?: string | null | null,
+  expires_at?: string | null | null,
+  price?: {
+    amount?: string | null,
+    currency_code?: string | null
+  } | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="zone_balances full type">
+
+```text
+{
+  zone_id?: string | null,
+  total_bytes?: number | null,
+  used_bytes?: number | null | null,
+  remaining_bytes?: number | null | null,
+  as_of?: string | null,
+  observed_at?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="available_actions full type">
+
+```text
+{
+  action?: string | null,
+  operation?: string | null,
+  available?: boolean | null,
+  reason?: string | null | null,
+  requires?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="last_attachment full type">
+
+```text
+{
+  country_code?: string | null,
+  country_name?: string | null | null,
+  network_name?: string | null | null,
+  attached_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`esims.update`
+
+Update an eSIM using the Bird API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.esims.update({ esim_id: 'esm_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `esim_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `display_name` | `string \| null` | No | Free-text label for your own reference. Null clears it. |
+| `tags` | `object[]` | No | Replaces the eSIM's tags. |
+| `metadata` | `object` | No | Replaces the eSIM's metadata. Maximum 2 KB serialized. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  name: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriber_id` | `string \| null \| null` | No | The assigned service user, or null when the eSIM has no person assignment. |
+| `id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Lifecycle state of an eSIM. A pending state always settles: to its target on success, or back to the prior status when the network definitively rejects the change, reported by the `esim.operation_failed` event. - `provisioning`: the initial data package is being applied; install credentials may already be available. - `ready`: installable and usable, waiting for first network use; allows top-up orders and release. Activate before `ready_until`, when known, to stay within the guaranteed activation window. - `activating`: an activation is being applied. - `active`: in service; the service period ends at `active_until`. Allows top-up orders, suspend, resync, and release. - `suspending`: a suspension was requested and is being applied. - `suspended`: data service is paused; allows resume and release. - `resuming`: a resume was requested and is being applied. - `releasing`: a permanent release is in progress. - `released`: permanently released; terminal. - `expired`: dormant. No data package has been live (each one depleted, expired, removed, or failed) for the expiry window. Not terminal: a completed top-up returns the eSIM to `active`, and release remains available. Balances and the installed profile are untouched. - `failed`: provisioning failed; any charge on the owning order is credited back automatically, reported by that order. Terminal. |
+| `mode` | `string \| null` | No | Whether a purchase or eSIM is live or simulated. The mode is fixed when the order is created; the resulting eSIM retains it. - `live`: purchases service for use on a device and charges the wallet. - `test`: simulates a purchase without a charge or usable mobile service. List responses can include both modes. Filter by `mode` when separating test activity from live purchases. |
+| `iccid` | `string \| null \| null` | No | ICCID of the eSIM profile. Null while no profile is allocated yet, for example when provisioning failed before allocation. |
+| `phone_number` | `string \| null \| null` | No | Phone number attached to this eSIM, in E.164 format, as the supplier reports it. Null while none is on record: a data-only plan comes with no number, and a plan that includes one reports it after provisioning. |
+| `capabilities` | `object \| null` | No | — |
+| `order_id` | `string \| null` | No | The order that created this eSIM. |
+| `display_name` | `string \| null \| null` | No | Free-text label for your own reference, for example a traveler or order reference. |
+| `installation` | `object \| null` | No | — |
+| `packages` | `object[] \| null` | No | Current data packages, one per purchase. |
+| `zone_balances` | `object[] \| null` | No | Remaining data per coverage zone, combined across the zone's packages. Derived; the packages are the source of truth. |
+| `available_actions` | `object[] \| null` | No | Actions currently available to you on this eSIM, with reasons for unavailable actions. Returned by the individual eSIM read. Use this to display controls and explain restrictions. Each action rechecks permissions and state when submitted, so availability is not a guarantee of success. |
+| `package_limit` | `number \| null` | No | Maximum number of concurrent data packages this eSIM can hold, counted across all zones; several packages may share one zone. Enforced when packages are added. |
+| `usage_available` | `boolean \| null` | No | Whether daily usage history is supported for this eSIM. The daily usage endpoint is currently unavailable; read package balances for reported consumption. |
+| `balance_reporting` | `string \| null` | No | Whether ongoing package consumption reporting is available. Separate from daily usage history. Null package consumption values mean no measurement is available. |
+| `ready_until` | `string \| null \| null` | No | Guaranteed deadline for first network use, derived from the initial purchase's accepted activation window. The activation window is separate from package validity. Null when the window is unconfirmed, first use has been reported, or the eSIM has been released. Top-ups do not restart this deadline. |
+| `activated_at` | `string \| null \| null` | No | When the eSIM first used a mobile network. Null until then. |
+| `active_until` | `string \| null \| null` | No | When the eSIM's service period ends. The period starts at activation and data packages cannot outlive it. Null until activated. |
+| `last_attachment` | `object \| null` | No | Most recent network attachment, or null before first attach. |
+| `tags` | `object[] \| null` | No | Tags for routing, filtering, and stats grouping, echoed on webhook events for the eSIM. |
+| `metadata` | `object \| null` | No | Your own key-value data, echoed on webhook events for the eSIM. Maximum 2 KB serialized. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="capabilities full type">
+
+```text
+{
+  data?: string | null,
+  sms_inbound?: string | null,
+  sms_outbound?: string | null,
+  voice_inbound?: string | null,
+  voice_outbound?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="installation full type">
+
+```text
+{
+  state?: string | null,
+  updated_at?: string | null | null,
+  error_reason?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="packages full type">
+
+```text
+{
+  id?: string | null,
+  order_id?: string | null,
+  offer_id?: string | null,
+  zone_id?: string | null,
+  zone_name?: string | null,
+  countries?: string[] | null,
+  status?: string | null,
+  speed?: string | null,
+  balance?: {
+    total_bytes?: number | null,
+    used_bytes?: number | null | null,
+    remaining_bytes?: number | null | null,
+    used_percent?: number | null | null,
+    as_of?: string | null,
+    observed_at?: string | null | null
+  } | null,
+  activated_at?: string | null | null,
+  expires_at?: string | null | null,
+  price?: {
+    amount?: string | null,
+    currency_code?: string | null
+  } | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="zone_balances full type">
+
+```text
+{
+  zone_id?: string | null,
+  total_bytes?: number | null,
+  used_bytes?: number | null | null,
+  remaining_bytes?: number | null | null,
+  as_of?: string | null,
+  observed_at?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="available_actions full type">
+
+```text
+{
+  action?: string | null,
+  operation?: string | null,
+  available?: boolean | null,
+  reason?: string | null | null,
+  requires?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="last_attachment full type">
+
+```text
+{
+  country_code?: string | null,
+  country_name?: string | null | null,
+  network_name?: string | null | null,
+  attached_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSettings
+
+`esims.updateSettings`
+
+Update the eSIM settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.esims.updateSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `credential_delivery_enabled` | `boolean` | No | Whether Bird automatically sends an install link after a new eSIM purchase with a linked contact. Uses the contact's email address, or SMS when only a phone number is available. Omit this field to retain the current value; a workspace without saved settings starts with `false`. Manual install-link sends remain available regardless of this setting. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credential_delivery_enabled` | `boolean \| null` | No | Whether Bird automatically sends an install link after a new eSIM purchase with a linked contact. Uses the contact's email address, or SMS when only a phone number is available. Defaults to `false`. Manual install-link sends remain available regardless of this setting. |
+
+
+
+---
+

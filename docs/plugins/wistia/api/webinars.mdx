@@ -1,0 +1,402 @@
+---
+title: "Wistia API: Webinars"
+sidebarTitle: "Webinars"
+description: "Wistia API reference for Webinars: 5 `wistia.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Wistia API reference](/plugins/wistia/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webinars.create`
+
+Creates a new webinar.
+
+**Risk:** `write`
+
+```ts
+await corsair.wistia.api.webinars.create({
+	title: 'Spring collection',
+	scheduled_for: 'northwind-scheduledfor',
+	event_duration: 15,
+	time_zone: 'northwind-timezone',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | The title of the webinar |
+| `description` | `string` | No | The description of the webinar |
+| `scheduled_for` | `string` | Yes | The scheduled start time as a UTC formatted ISO 8601 string (offset `Z` or `+00:00`). |
+| `event_duration` | `number` | Yes | Duration of the event in minutes (minimum 15) |
+| `time_zone` | `string` | Yes | The IANA time zone identifier the webinar is scheduled in. |
+| `folder_id` | `string` | No | Hashed ID of the folder to place this webinar in. Defaults to the account's default webinar folder if not provided. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The hashed ID of the webinar |
+| `hashed_id` | `string \| null` | No | The hashed ID of the webinar. Identical to `id`, named to match every other Wistia resource. |
+| `title` | `string \| null` | No | The title of the webinar |
+| `description` | `string \| null \| null` | No | The description of the webinar |
+| `scheduled_for` | `string \| null \| null` | No | The scheduled start time in W3C format with timezone |
+| `event_duration` | `number \| null \| null` | No | Duration of the webinar in minutes |
+| `time_zone` | `string \| null` | No | The IANA time zone identifier the webinar is scheduled in |
+| `lifecycle_status` | `string \| null` | No | The current lifecycle status of the webinar. This is a read-only, system-managed field that Wistia updates as the event moves through its lifecycle; it cannot be set or changed via the API. |
+| `registration_status` | `string \| null` | No | Registration status of the event |
+| `created_at` | `string \| null` | No | When the event was created (UTC) |
+| `updated_at` | `string \| null` | No | When the event was last updated (UTC) |
+| `audience_link` | `string \| null` | No | Link for the audience to join the event |
+| `host_link` | `string \| null` | No | Link for the host to manage the event |
+| `panelist_link` | `string \| null` | No | Link for panelists to join the event |
+| `thumbnail_url` | `string \| null \| null` | No | URL of the webinar's custom thumbnail image, or null if no custom thumbnail has been set |
+| `folder` | `object \| null` | No | The folder (project) this webinar belongs to |
+| `series` | `object \| null` | No | The series this webinar belongs to, or null if it is not part of a series |
+| `cursor` | `string \| null \| null` | No | A cursor for stable pagination based on current `sort_by` order. You can pass this to `cursor[before]` or `cursor[after]` as a parameter to fetch the records before or after this record in the same sort order. This is only populated if records were fetched with `cursor[enabled]`, or `cursor[before]` or `cursor[after]`. |
+
+<AccordionGroup>
+<Accordion title="folder full type">
+
+```text
+{
+  id?: string | null,
+  index_url?: string | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="series full type">
+
+```text
+{
+  id?: string | null,
+  index_url?: string | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webinars.delete`
+
+Deletes an existing webinar.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wistia.api.webinars.delete({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The hashed ID of the webinar |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The hashed ID of the webinar |
+| `hashed_id` | `string \| null` | No | The hashed ID of the webinar. Identical to `id`, named to match every other Wistia resource. |
+| `title` | `string \| null` | No | The title of the webinar |
+| `description` | `string \| null \| null` | No | The description of the webinar |
+| `scheduled_for` | `string \| null \| null` | No | The scheduled start time in W3C format with timezone |
+| `event_duration` | `number \| null \| null` | No | Duration of the webinar in minutes |
+| `time_zone` | `string \| null` | No | The IANA time zone identifier the webinar is scheduled in |
+| `lifecycle_status` | `string \| null` | No | The current lifecycle status of the webinar. This is a read-only, system-managed field that Wistia updates as the event moves through its lifecycle; it cannot be set or changed via the API. |
+| `registration_status` | `string \| null` | No | Registration status of the event |
+| `created_at` | `string \| null` | No | When the event was created (UTC) |
+| `updated_at` | `string \| null` | No | When the event was last updated (UTC) |
+| `audience_link` | `string \| null` | No | Link for the audience to join the event |
+| `host_link` | `string \| null` | No | Link for the host to manage the event |
+| `panelist_link` | `string \| null` | No | Link for panelists to join the event |
+| `thumbnail_url` | `string \| null \| null` | No | URL of the webinar's custom thumbnail image, or null if no custom thumbnail has been set |
+| `folder` | `object \| null` | No | The folder (project) this webinar belongs to |
+| `series` | `object \| null` | No | The series this webinar belongs to, or null if it is not part of a series |
+| `cursor` | `string \| null \| null` | No | A cursor for stable pagination based on current `sort_by` order. You can pass this to `cursor[before]` or `cursor[after]` as a parameter to fetch the records before or after this record in the same sort order. This is only populated if records were fetched with `cursor[enabled]`, or `cursor[before]` or `cursor[after]`. |
+
+<AccordionGroup>
+<Accordion title="folder full type">
+
+```text
+{
+  id?: string | null,
+  index_url?: string | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="series full type">
+
+```text
+{
+  id?: string | null,
+  index_url?: string | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`webinars.get`
+
+Returns the webinar associated with the hashed id.
+
+**Risk:** `read`
+
+```ts
+await corsair.wistia.api.webinars.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The hashed ID of the webinar |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The hashed ID of the webinar |
+| `hashed_id` | `string \| null` | No | The hashed ID of the webinar. Identical to `id`, named to match every other Wistia resource. |
+| `title` | `string \| null` | No | The title of the webinar |
+| `description` | `string \| null \| null` | No | The description of the webinar |
+| `scheduled_for` | `string \| null \| null` | No | The scheduled start time in W3C format with timezone |
+| `event_duration` | `number \| null \| null` | No | Duration of the webinar in minutes |
+| `time_zone` | `string \| null` | No | The IANA time zone identifier the webinar is scheduled in |
+| `lifecycle_status` | `string \| null` | No | The current lifecycle status of the webinar. This is a read-only, system-managed field that Wistia updates as the event moves through its lifecycle; it cannot be set or changed via the API. |
+| `registration_status` | `string \| null` | No | Registration status of the event |
+| `created_at` | `string \| null` | No | When the event was created (UTC) |
+| `updated_at` | `string \| null` | No | When the event was last updated (UTC) |
+| `audience_link` | `string \| null` | No | Link for the audience to join the event |
+| `host_link` | `string \| null` | No | Link for the host to manage the event |
+| `panelist_link` | `string \| null` | No | Link for panelists to join the event |
+| `thumbnail_url` | `string \| null \| null` | No | URL of the webinar's custom thumbnail image, or null if no custom thumbnail has been set |
+| `folder` | `object \| null` | No | The folder (project) this webinar belongs to |
+| `series` | `object \| null` | No | The series this webinar belongs to, or null if it is not part of a series |
+| `cursor` | `string \| null \| null` | No | A cursor for stable pagination based on current `sort_by` order. You can pass this to `cursor[before]` or `cursor[after]` as a parameter to fetch the records before or after this record in the same sort order. This is only populated if records were fetched with `cursor[enabled]`, or `cursor[before]` or `cursor[after]`. |
+
+<AccordionGroup>
+<Accordion title="folder full type">
+
+```text
+{
+  id?: string | null,
+  index_url?: string | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="series full type">
+
+```text
+{
+  id?: string | null,
+  index_url?: string | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webinars.list`
+
+Lists webinars belonging to the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.wistia.api.webinars.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page number to retrieve. This cannot be combined with `cursor`, pagination. |
+| `per_page` | `number` | No | The number of medias per page. Use this for both offset pagination and cursor pagination. |
+| `cursor` | `object` | No | Cursor pagination. When cursor pagination is enabled, each record returned has a `cursor`: pass the last one as `cursor[after]` for the next page, or the first one as `cursor[before]` for the previous page. A cursor only works with the `sort_by` it was fetched with. For example, you cannot fetch using `sort_by` id and then pass that cursor value to a `sort_by` name. Setting `cursor[enabled]` to 1 fetches the first page with cursor pagination on, up to `per_page` records. Setting `cursor[before]` or `cursor[after]` turns it on too. |
+| `sort_by` | `scheduled_for \| title \| created \| updated \| id` | No | Field to sort by. When using cursor pagination (see cursor param), only `id` and `scheduled_for` are supported. All other sort_by options (`title`, `created`, `updated`) require offset pagination. |
+| `sort_direction` | `0 \| 1` | No | Sort direction (0 = desc, 1 = asc; default is 1) |
+| `hashed_ids[]` | `string[]` | No | Filter by specific webinars IDs |
+| `started` | `true \| false` | No | Filter by whether the webinar has started. Use "true" for webinars that have started, "false" for webinars that have not started yet |
+| `series_id` | `string` | No | Only return webinars belonging to the series with this hashed ID |
+
+<AccordionGroup>
+<Accordion title="cursor full type">
+
+```text
+{
+  enabled?: 0 | 1,
+  before?: string,
+  after?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  hashed_id?: string | null,
+  title?: string | null,
+  description?: string | null | null,
+  scheduled_for?: string | null | null,
+  event_duration?: number | null | null,
+  time_zone?: string | null,
+  lifecycle_status?: string | null,
+  registration_status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  audience_link?: string | null,
+  host_link?: string | null,
+  panelist_link?: string | null,
+  thumbnail_url?: string | null | null,
+  folder?: {
+    id?: string | null,
+    index_url?: string | null,
+    url?: string | null
+  } | null | null,
+  series?: {
+    id?: string | null,
+    index_url?: string | null,
+    url?: string | null
+  } | null | null,
+  cursor?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`webinars.update`
+
+Updates an existing webinar.
+
+**Risk:** `write`
+
+```ts
+await corsair.wistia.api.webinars.update({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The hashed ID of the webinar |
+| `webinar` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="webinar full type">
+
+```text
+{
+  title?: string,
+  description?: string,
+  scheduled_for?: string,
+  event_duration?: number,
+  time_zone?: string,
+  folder_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The hashed ID of the webinar |
+| `hashed_id` | `string \| null` | No | The hashed ID of the webinar. Identical to `id`, named to match every other Wistia resource. |
+| `title` | `string \| null` | No | The title of the webinar |
+| `description` | `string \| null \| null` | No | The description of the webinar |
+| `scheduled_for` | `string \| null \| null` | No | The scheduled start time in W3C format with timezone |
+| `event_duration` | `number \| null \| null` | No | Duration of the webinar in minutes |
+| `time_zone` | `string \| null` | No | The IANA time zone identifier the webinar is scheduled in |
+| `lifecycle_status` | `string \| null` | No | The current lifecycle status of the webinar. This is a read-only, system-managed field that Wistia updates as the event moves through its lifecycle; it cannot be set or changed via the API. |
+| `registration_status` | `string \| null` | No | Registration status of the event |
+| `created_at` | `string \| null` | No | When the event was created (UTC) |
+| `updated_at` | `string \| null` | No | When the event was last updated (UTC) |
+| `audience_link` | `string \| null` | No | Link for the audience to join the event |
+| `host_link` | `string \| null` | No | Link for the host to manage the event |
+| `panelist_link` | `string \| null` | No | Link for panelists to join the event |
+| `thumbnail_url` | `string \| null \| null` | No | URL of the webinar's custom thumbnail image, or null if no custom thumbnail has been set |
+| `folder` | `object \| null` | No | The folder (project) this webinar belongs to |
+| `series` | `object \| null` | No | The series this webinar belongs to, or null if it is not part of a series |
+| `cursor` | `string \| null \| null` | No | A cursor for stable pagination based on current `sort_by` order. You can pass this to `cursor[before]` or `cursor[after]` as a parameter to fetch the records before or after this record in the same sort order. This is only populated if records were fetched with `cursor[enabled]`, or `cursor[before]` or `cursor[after]`. |
+
+<AccordionGroup>
+<Accordion title="folder full type">
+
+```text
+{
+  id?: string | null,
+  index_url?: string | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="series full type">
+
+```text
+{
+  id?: string | null,
+  index_url?: string | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

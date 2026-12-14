@@ -1,0 +1,431 @@
+---
+title: "OpenSEO API: Keywords"
+sidebarTitle: "Keywords"
+description: "OpenSEO API reference for Keywords: 6 `openseo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [OpenSEO API reference](/plugins/openseo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listSaved
+
+`keywords.listSaved`
+
+List a project's saved keywords with cached volume, difficulty, CPC and tags
+
+**Risk:** `read`
+
+```ts
+await corsair.openseo.api.keywords.listSaved({ projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31', limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Required. The OpenSEO project ID to scope this call to. Get one from list_projects. |
+| `search` | `string` | No | Optional keyword text filter. |
+| `tags` | `string[]` | No | Optional tag-name filters. Multiple tags match ANY tag. |
+| `limit` | `50 \| 100 \| 250` | No | Maximum rows to return. Defaults to 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `object[] \| null` | No | — |
+| `totalCount` | `number \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  id?: string | null,
+  keyword?: string | null,
+  searchVolume?: number | null | null,
+  keywordDifficulty?: number | null | null,
+  cpc?: number | null | null,
+  competition?: number | null | null,
+  intent?: string | null | null,
+  tags?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  name?: string | null,
+  keywordCount?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## metrics
+
+`keywords.metrics`
+
+Get search volume, difficulty, intent, CPC and trends for a list of keywords
+
+**Risk:** `read`
+
+```ts
+await corsair.openseo.api.keywords.metrics({
+	projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31',
+	keywords: ['coffee subscription', 'whole bean coffee'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Required. The OpenSEO project ID to scope this call to. Get one from list_projects. |
+| `keywords` | `string[]` | Yes | Keywords to fetch metrics for (1-700). |
+| `locationCode` | `number` | No | DataForSEO country location code (e.g. 2840 United States, 2826 United Kingdom). Defaults to the project's default market (see list_projects; editable in project settings). See dataforseo.com/help-center/locations. Some countries (e.g. Iceland, 2352) are served from Google Ads data: keyword volume/CPC/trends work, but keyword difficulty, search intent, and domain analytics are unavailable. |
+| `languageCode` | `string` | No | Language code (e.g. 'en', 'es', 'vi'). Defaults to the project's default market language (see list_projects). |
+| `includeMonthlyTrends` | `boolean` | No | Include monthly search-volume trend rows. Defaults to true. |
+| `includeClickstreamData` | `boolean` | No | Refine search volumes with clickstream data, which disaggregates Google Ads' grouped close-variant volumes (plurals/misspellings). DOUBLES the credit cost of the call. Default false. No effect for countries served from Google Ads data. |
+| `sortBy` | `search_volume \| keyword_difficulty \| cpc \| competition` | No | Sort order for returned rows. Defaults to search_volume. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keywords` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="keywords full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeSaved
+
+`keywords.removeSaved`
+
+Delete saved keywords from a project by ID
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.openseo.api.keywords.removeSaved({
+	projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31',
+	savedKeywordIds: ['b2f6e0d4-8a1c-4f3e-9d27-5c4a1e8b3f60'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Required. The OpenSEO project ID to scope this call to. Get one from list_projects. |
+| `savedKeywordIds` | `string[]` | Yes | Saved-keyword row IDs to delete. Use the `id` values returned by list_saved_keywords. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| null` | No | — |
+| `requested` | `number \| null` | No | — |
+| `deletedCount` | `number \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## research
+
+`keywords.research`
+
+Find keyword ideas for 1-5 seed keywords with volume, difficulty, CPC and intent
+
+**Risk:** `read`
+
+```ts
+await corsair.openseo.api.keywords.research({
+	projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31',
+	seeds: [{ seed: 'coffee subscription' }],
+	resultLimit: 150,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Required. The OpenSEO project ID to scope this call to. Get one from list_projects. |
+| `seeds` | `object[]` | Yes | 1-5 seed keywords. Each seed is researched independently and returns related keywords with volume/difficulty/CPC. Bulk-friendly — prefer this over multiple single-seed calls. |
+| `resultLimit` | `150 \| 300 \| 500` | No | Max keywords returned per seed. Defaults to 150. Auto mode blends two sources; duplicate keywords across sources appear once. |
+| `includeClickstreamData` | `boolean` | No | Refine search volumes with clickstream data, which disaggregates Google Ads' grouped close-variant volumes (plurals/misspellings). DOUBLES the credit cost of each seed. Default false (standard Google-Ads-derived volumes). No effect for countries served from Google Ads data. |
+| `groupKeywords` | `boolean` | No | Include similar keyword variants that can share volume, CPC, and competition. Default false returns only core keywords (DataForSEO ignore_synonyms=true). True includes variants (ignore_synonyms=false). This filters keywords, not metric estimates. Do not sum shared volumes. No effect for countries served from Google Ads data. |
+
+<AccordionGroup>
+<Accordion title="seeds full type">
+
+```text
+{
+  seed: string,
+  locationCode?: number,
+  languageCode?: string,
+  locationName?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+(
+  {
+    seed?: string | null,
+    ok: true,
+    rowCount?: number | null,
+    source?: string | null,
+    usedFallback?: boolean | null,
+    rows?: {
+    }[] | null
+  } | {
+    seed?: string | null,
+    ok: false,
+    error?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## save
+
+`keywords.save`
+
+Save keywords to a project, optionally with metrics and tags
+
+**Risk:** `write`
+
+```ts
+await corsair.openseo.api.keywords.save({
+	projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31',
+	keywords: ['coffee subscription', 'best coffee beans'],
+	tags: ['subscriptions'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Required. The OpenSEO project ID to scope this call to. Get one from list_projects. |
+| `keywords` | `string[]` | Yes | Keywords to save (1-100). |
+| `metrics` | `object[]` | No | Optional metrics for the saved keywords. Copy keyword, searchVolume, keywordDifficulty, cpc, competition, and intent from research_keywords or get_keyword_metrics rows. monthlySearches is optional. Match each metric using its keyword field. |
+| `tags` | `string[]` | No | Optional tags to attach to every saved keyword. Ask the user for explicit confirmation before using this, especially when saving many keywords or creating new tag names. |
+| `tagMode` | `append \| replace` | No | How to apply tags. Defaults to append. Use replace to remove existing tags from these saved keywords before applying the provided tags. |
+| `locationCode` | `number` | No | DataForSEO country location code (e.g. 2840 United States, 2826 United Kingdom). Defaults to the project's default market (see list_projects; editable in project settings). See dataforseo.com/help-center/locations. Some countries (e.g. Iceland, 2352) are served from Google Ads data: keyword volume/CPC/trends work, but keyword difficulty, search intent, and domain analytics are unavailable. |
+| `languageCode` | `string` | No | Language code (e.g. 'en', 'es', 'vi'). Defaults to the project's default market language (see list_projects). |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  keyword: string,
+  searchVolume?: number | null,
+  cpc?: number | null,
+  competition?: number | null,
+  keywordDifficulty?: number | null,
+  intent?: informational | commercial | transactional | navigational | unknown | null,
+  monthlySearches?: {
+    year: number,
+    month: number,
+    searchVolume: number
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| null` | No | — |
+| `savedCount` | `number \| null` | No | — |
+| `keywords` | `string[] \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `tagMode` | `string \| null` | No | — |
+| `locationCode` | `number \| null` | No | — |
+| `languageCode` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## suggestions
+
+`keywords.suggestions`
+
+Suggest up to 10 seed keywords to research next from Search Console and saved keywords
+
+**Risk:** `read`
+
+```ts
+await corsair.openseo.api.keywords.suggestions({ projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Required. The OpenSEO project ID to scope this call to. Get one from list_projects. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `suggestions` | `object[] \| null` | No | — |
+| `searchConsoleConnected` | `boolean \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="suggestions full type">
+
+```text
+{
+  keyword?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

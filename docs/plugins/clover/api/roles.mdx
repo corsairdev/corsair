@@ -1,0 +1,272 @@
+---
+title: "Clover API: Roles"
+sidebarTitle: "Roles"
+description: "Clover API reference for Roles: 5 `clover.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clover API reference](/plugins/clover/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`roles.create`
+
+Create a role. Clover POST /v3/merchants/&#123;mId&#125;/roles.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.roles.create({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', name: '', systemRole: 'OWNER' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `id` | `string` | No | Unique identifier |
+| `name` | `string` | Yes | Full name of the role |
+| `systemRole` | `OWNER \| ADMIN \| MANAGER \| EMPLOYEE` | Yes | Base System Role |
+| `employeesRef` | `object[]` | No | employees with this role |
+| `merchant` | `object` | No | The merchant this role belongs to. |
+
+<AccordionGroup>
+<Accordion title="employeesRef full type">
+
+```text
+{
+  id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="merchant full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## delete
+
+`roles.delete`
+
+Delete a role. Clover DELETE /v3/merchants/&#123;mId&#125;/roles/&#123;roleId&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.clover.api.roles.delete({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', roleId: '4b5fbe65-3fb5-5dac-9b72-4f54d0919924' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `roleId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`roles.get`
+
+Get a single role. Clover GET /v3/merchants/&#123;mId&#125;/roles/&#123;roleId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.roles.get({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', roleId: '4b5fbe65-3fb5-5dac-9b72-4f54d0919924' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `roleId` | `string` | Yes | — |
+| `expand` | `string` | No | Expandable fields: [employees] |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier |
+| `name` | `string \| null` | No | Full name of the role |
+| `systemRole` | `string \| null` | No | Base System Role |
+| `employeesRef` | `object[] \| null` | No | employees with this role |
+| `merchant` | `object \| null` | No | The merchant this role belongs to. |
+
+<AccordionGroup>
+<Accordion title="employeesRef full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="merchant full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`roles.list`
+
+Get all roles for a merchant. Clover GET /v3/merchants/&#123;mId&#125;/roles.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.roles.list({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant identifier. |
+| `filter` | `string` | No | Filter fields to display search results: [modifiedTime, systemRole, name, id, deletedTime] |
+| `expand` | `string` | No | Expandable fields to display additional nested information: [employees] |
+| `offset` | `number` | No | Position of the first line item returned in the search results. Indicates the number of line items that are excluded from the search results. |
+| `limit` | `number` | No | Maximum number of line items returned in the search result. Default: 100 Maximum limit: 1000 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the role. |
+| `name` | `string \| null` | No | Full name of the role. |
+| `systemRole` | `string \| null` | No | Base system role, such as Owner, Admin, Manager, or Employee. |
+| `employeesRef` | `object[] \| null` | No | Reference information of employees assigned a role. |
+| `merchant` | `object \| null` | No | Merchant who created the roles. |
+
+<AccordionGroup>
+<Accordion title="employeesRef full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="merchant full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`roles.update`
+
+Update a single role. Clover POST /v3/merchants/&#123;mId&#125;/roles/&#123;roleId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.roles.update({
+	mId: 'fe46178e-8b62-57a4-b990-c50e889beb34',
+	roleId: '4b5fbe65-3fb5-5dac-9b72-4f54d0919924',
+	name: '',
+	systemRole: 'OWNER',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `roleId` | `string` | Yes | — |
+| `expand` | `string` | No | Expandable fields: [employees] |
+| `id` | `string` | No | Unique identifier |
+| `name` | `string` | Yes | Full name of the role |
+| `systemRole` | `OWNER \| ADMIN \| MANAGER \| EMPLOYEE` | Yes | Base System Role |
+| `employeesRef` | `object[]` | No | employees with this role |
+| `merchant` | `object` | No | The merchant this role belongs to. |
+
+<AccordionGroup>
+<Accordion title="employeesRef full type">
+
+```text
+{
+  id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="merchant full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+

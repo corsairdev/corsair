@@ -1,0 +1,303 @@
+---
+title: "Ordinal API: Slack Boosts"
+sidebarTitle: "Slack Boosts"
+description: "Ordinal API reference for Slack Boosts: 5 `ordinal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Ordinal API reference](/plugins/ordinal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`slackBoosts.create`
+
+Create a slack boost for a post. When the post publishes, Ordinal sends a notification to the selected Slack channel. Each post can have at most one slack boost. Use a slackWebhookId from a connected Slack marketing boost channel.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ordinal.api.slackBoosts.create({
+	body: { postId: '550e8400-e29b-41d4-a716-446655440300', slackWebhookId: '550e8400-e29b-41d4-a716-446655440920', copy: 'New post — please like and share!' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  postId: string,
+  slackWebhookId: string,
+  copy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  slackBoost?: {
+    id?: string | null,
+    copy?: string | null,
+    isAutoCreated?: boolean | null,
+    postId?: string | null,
+    slackWebhook?: {
+      id?: string | null,
+      channelName?: string | null,
+      teamName?: string | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`slackBoosts.delete`
+
+Delete a slack boost. The Slack notification will no longer be sent when the post is published.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ordinal.api.slackBoosts.delete({ id: '497f6eca-6276-4993-bfeb-53cbbbba6f08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`slackBoosts.get`
+
+Get a slack boost by ID for the current workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.ordinal.api.slackBoosts.get({ id: '497f6eca-6276-4993-bfeb-53cbbbba6f08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  slackBoost?: {
+    id?: string | null,
+    copy?: string | null,
+    isAutoCreated?: boolean | null,
+    postId?: string | null,
+    slackWebhook?: {
+      id?: string | null,
+      channelName?: string | null,
+      teamName?: string | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`slackBoosts.list`
+
+List all slack boosts for a specific post in the current workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.ordinal.api.slackBoosts.list({ postId: '497f6eca-6276-4993-bfeb-53cbbbba6f08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  slackBoosts?: {
+    copy?: string | null,
+    createdAt?: string | null,
+    id?: string | null,
+    isAutoCreated?: boolean | null,
+    postId?: string | null,
+    slackWebhook?: {
+      channelName?: any | null,
+      id?: any | null,
+      teamName?: any | null
+    } | null,
+    updatedAt?: string | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`slackBoosts.update`
+
+Update an existing slack boost. Only include fields you want to change. Set copy to null to clear the custom message.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ordinal.api.slackBoosts.update({
+	id: '497f6eca-6276-4993-bfeb-53cbbbba6f08',
+	body: { copy: 'Updated: please engage with this week\'s spotlight post.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  copy?: string | null,
+  slackWebhookId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  slackBoost?: {
+    id?: string | null,
+    copy?: string | null,
+    isAutoCreated?: boolean | null,
+    postId?: string | null,
+    slackWebhook?: {
+      id?: string | null,
+      channelName?: string | null,
+      teamName?: string | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

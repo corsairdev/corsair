@@ -1,0 +1,766 @@
+---
+title: "Reddit Ads API: Ads"
+sidebarTitle: "Ads"
+description: "Reddit Ads API reference for Ads: 4 `redditads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Reddit Ads API reference](/plugins/redditads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`ads.create`
+
+Create an ad. For a Reddit Max campaign, create a `DYNAMIC_CREATIVE_AD_TEMPLATE` ad as described in the [Max campaign setup guide](https://ads-api.reddit.com/docs/v3/guides/programs/campaign/max-campaign-setup). For catalog sales ads using `shopping_creative`, see `click_url` for how it is handled. An ad created with `configured_status: ACTIVE` goes to review and then delivers, spending its ad group's budget, so the call needs approval.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.redditads.api.ads.create({
+	ad_account_id: 'a2_abcdefg',
+	data: {
+		ad_group_id: '142154364526',
+		configured_status: 'PAUSED',
+		name: 'Spring sale promoted post',
+		post_id: 't3_12345',
+		click_url: 'https://www.reddit.com',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | The ad account ID. |
+| `data` | `object` | Yes | Ad create payload. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: UNSPECIFIED,
+  ad_group_id: string,
+  name: string,
+  configured_status: ACTIVE | ARCHIVED | DELETED | PAUSED,
+  post_id?: string | null,
+  profile_id?: string | null,
+  click_url?: string | null,
+  click_url_query_parameters?: {
+    name?: string,
+    value?: string
+  }[] | null,
+  event_trackers?: {
+    type?: CLICK | VIEW,
+    url?: string
+  }[] | null,
+  preview_expiry?: string | null,
+  products?: {
+    product_id?: string
+  }[] | null,
+  shopping_creative?: {
+    allow_comments?: boolean,
+    call_to_action?: string,
+    destination_url?: string | "" | null,
+    headline?: string,
+    second_line_cta?: DESCRIPTION | PRICE | null,
+    dpa_carousel_mode?: AUTO | CAROUSEL_ONLY | CAROUSEL_DISABLED | null,
+    hero_card?: {
+      image_url?: string,
+      destination_url: string
+    } | null
+  } | null
+} | {
+  type: DYNAMIC_CREATIVE_AD_TEMPLATE,
+  ad_group_id: string,
+  name: string,
+  configured_status: ACTIVE | ARCHIVED | DELETED | PAUSED,
+  profile_id: string,
+  asset_identifiers: {
+    id: string,
+    version?: string | number
+  }[],
+  thumbnail_asset_identifiers?: {
+    id: string,
+    version?: string | number
+  }[],
+  destination: {
+    url: string,
+    display_url?: string | null,
+    type: URL
+  },
+  enhancements?: {
+    user_generated_content?: {
+      enroll_status: OPT_IN | OPT_OUT
+    }
+  },
+  event_trackers?: {
+    type?: CLICK | VIEW,
+    url?: string
+  }[] | null,
+  supplementary_text?: string | null,
+  click_url_query_parameters?: {
+    name?: string,
+    value?: string
+  }[] | null,
+  preview_expiry?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  ad_account_id?: string | null,
+  ad_group_id?: string | null,
+  campaign_id?: string | null,
+  campaign_objective_type?: string | null | null,
+  click_url?: string | null | null,
+  click_url_query_parameters?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null | null,
+  configured_status?: string | null,
+  created_at?: string | null,
+  delivery_status?: string[] | null | null,
+  effective_status?: string | null | null,
+  event_trackers?: {
+    type?: string | null,
+    url?: string | null
+  }[] | null | null,
+  id?: string | null,
+  modified_at?: string | null,
+  name?: string | null,
+  preview_expiry?: string | null | null,
+  preview_url?: string | null | null,
+  rejection_reason?: string | null | null,
+  skadnetwork_metadata?: {
+    status?: string | null
+  } | null,
+  post_id?: string | null | null,
+  post_url?: string | null | null,
+  products?: {
+    product_id?: string | null
+  }[] | null | null,
+  profile_id?: string | null | null,
+  profile_username?: string | null | null,
+  shopping_creative?: {
+    allow_comments?: boolean | null,
+    call_to_action?: string | null,
+    destination_url?: string | string | null | null,
+    headline?: string | null,
+    second_line_cta?: string | null | null,
+    dpa_carousel_mode?: string | null | null,
+    hero_card?: {
+      image_url?: string | null,
+      destination_url?: string | null
+    } | null | null
+  } | null | null
+} | {
+  type?: string | null,
+  ad_account_id?: string | null,
+  ad_group_id?: string | null,
+  campaign_id?: string | null,
+  campaign_objective_type?: string | null | null,
+  click_url?: string | null | null,
+  click_url_query_parameters?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null | null,
+  configured_status?: string | null,
+  created_at?: string | null,
+  delivery_status?: string[] | null | null,
+  effective_status?: string | null | null,
+  event_trackers?: (
+    {
+      type?: string | null,
+      url?: string | null
+    }[] | null
+  )& (
+    {
+      type?: string | null,
+      url?: string | null
+    }[] | null
+  ) | null,
+  id?: string | null,
+  modified_at?: string | null,
+  name?: string | null,
+  preview_expiry?: string | null | null,
+  preview_url?: string | null | null,
+  rejection_reason?: string | null | null,
+  skadnetwork_metadata?: {
+    status?: string | null
+  } | null,
+  profile_id?: string | null,
+  materialization_status?: string | null,
+  asset_identifiers?: {
+    id?: string | null,
+    version?: string | number | null
+  }[] | null,
+  destination?: {
+    url?: string | null,
+    display_url?: string | null | null,
+    type?: string | null
+  } | null,
+  enhancements?: {
+    user_generated_content?: {
+      enroll_status?: string | null
+    } | null
+  } | null,
+  supplementary_text?: string | null | null,
+  thumbnail_asset_identifiers?: {
+    id?: string | null,
+    version?: string | number | null
+  }[] | null,
+  error_reasons?: {
+    code?: string | null,
+    field?: string | null,
+    message?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`ads.get`
+
+Retrieve an ad.
+
+**Risk:** `read`
+
+```ts
+await corsair.redditads.api.ads.get({ ad_id: '1765284275707641803' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_id` | `string` | Yes | The ad ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  ad_account_id?: string | null,
+  ad_group_id?: string | null,
+  campaign_id?: string | null,
+  campaign_objective_type?: string | null | null,
+  click_url?: string | null | null,
+  click_url_query_parameters?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null | null,
+  configured_status?: string | null,
+  created_at?: string | null,
+  delivery_status?: string[] | null | null,
+  effective_status?: string | null | null,
+  event_trackers?: {
+    type?: string | null,
+    url?: string | null
+  }[] | null | null,
+  id?: string | null,
+  modified_at?: string | null,
+  name?: string | null,
+  preview_expiry?: string | null | null,
+  preview_url?: string | null | null,
+  rejection_reason?: string | null | null,
+  skadnetwork_metadata?: {
+    status?: string | null
+  } | null,
+  post_id?: string | null | null,
+  post_url?: string | null | null,
+  products?: {
+    product_id?: string | null
+  }[] | null | null,
+  profile_id?: string | null | null,
+  profile_username?: string | null | null,
+  shopping_creative?: {
+    allow_comments?: boolean | null,
+    call_to_action?: string | null,
+    destination_url?: string | string | null | null,
+    headline?: string | null,
+    second_line_cta?: string | null | null,
+    dpa_carousel_mode?: string | null | null,
+    hero_card?: {
+      image_url?: string | null,
+      destination_url?: string | null
+    } | null | null
+  } | null | null
+} | {
+  type?: string | null,
+  ad_account_id?: string | null,
+  ad_group_id?: string | null,
+  campaign_id?: string | null,
+  campaign_objective_type?: string | null | null,
+  click_url?: string | null | null,
+  click_url_query_parameters?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null | null,
+  configured_status?: string | null,
+  created_at?: string | null,
+  delivery_status?: string[] | null | null,
+  effective_status?: string | null | null,
+  event_trackers?: (
+    {
+      type?: string | null,
+      url?: string | null
+    }[] | null
+  )& (
+    {
+      type?: string | null,
+      url?: string | null
+    }[] | null
+  ) | null,
+  id?: string | null,
+  modified_at?: string | null,
+  name?: string | null,
+  preview_expiry?: string | null | null,
+  preview_url?: string | null | null,
+  rejection_reason?: string | null | null,
+  skadnetwork_metadata?: {
+    status?: string | null
+  } | null,
+  profile_id?: string | null,
+  materialization_status?: string | null,
+  asset_identifiers?: {
+    id?: string | null,
+    version?: string | number | null
+  }[] | null,
+  destination?: {
+    url?: string | null,
+    display_url?: string | null | null,
+    type?: string | null
+  } | null,
+  enhancements?: {
+    user_generated_content?: {
+      enroll_status?: string | null
+    } | null
+  } | null,
+  supplementary_text?: string | null | null,
+  thumbnail_asset_identifiers?: {
+    id?: string | null,
+    version?: string | number | null
+  }[] | null,
+  error_reasons?: {
+    code?: string | null,
+    field?: string | null,
+    message?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`ads.list`
+
+Retrieve ads by ad account. Filters combine with logical AND across different query parameters. For multi-value filters, comma-separated values within the same query parameter use logical OR. For example, `?configured_status=ACTIVE,PAUSED&effective_status=PENDING_APPROVAL` returns ads whose configured status is `ACTIVE` or `PAUSED` and whose effective status is `PENDING_APPROVAL`. Tip: Only 1 ad will appear for each Max campaign. Learn about [Max campaigns](https://business.reddithelp.com/s/article/max-campaigns).
+
+**Risk:** `read`
+
+```ts
+await corsair.redditads.api.ads.list({ ad_account_id: 'a2_abcdefg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | The ad account ID. |
+| `id` | `string[]` | No | Filter by ad IDs. |
+| `ad_group_id` | `string[]` | No | Filter by ad group IDs. Pass multiple values as a comma-separated list (for example, `?ad_group_id=2179967543,2172797281`). A maximum of 200 IDs may be supplied per request. |
+| `campaign_id` | `string[]` | No | Filter by campaign IDs. Pass multiple values as a comma-separated list (for example, `?campaign_id=2179967543,2172797281`). A maximum of 200 IDs may be supplied per request. |
+| `configured_status` | `(ACTIVE \| ARCHIVED \| DELETED \| PAUSED)[]` | No | Filter by the ad status set by the ad account. Pass up to 4 values as a comma-separated list (for example, `?configured_status=ACTIVE,PAUSED`). |
+| `effective_status` | `(ACTIVE \| AD_GROUP_PAUSED \| ARCHIVED \| CAMPAIGN_PAUSED \| COMPLETED \| DELETED \| MISSING_PERMISSIONS \| PAUSED \| PENDING_APPROVAL \| PENDING_BILLING_INFO \| PENDING_ID_VERIFICATION \| PROCESSING \| REJECTED)[]` | No | Filter by the calculated ad status. Pass up to 14 values as a comma-separated list (for example, `?effective_status=ACTIVE,PAUSED`). |
+| `page_token` | `string` | No | The token for the page to retrieve. |
+| `page_size` | `number` | No | The number of items to be returned by page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `next_page_token` | `string \| null \| null` | No | The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    type?: string | null,
+    ad_account_id?: string | null,
+    ad_group_id?: string | null,
+    campaign_id?: string | null,
+    campaign_objective_type?: string | null | null,
+    click_url?: string | null | null,
+    click_url_query_parameters?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null | null,
+    configured_status?: string | null,
+    created_at?: string | null,
+    delivery_status?: string[] | null | null,
+    effective_status?: string | null | null,
+    event_trackers?: {
+      type?: string | null,
+      url?: string | null
+    }[] | null | null,
+    id?: string | null,
+    modified_at?: string | null,
+    name?: string | null,
+    preview_expiry?: string | null | null,
+    preview_url?: string | null | null,
+    rejection_reason?: string | null | null,
+    skadnetwork_metadata?: {
+      status?: string | null
+    } | null,
+    post_id?: string | null | null,
+    post_url?: string | null | null,
+    products?: {
+      product_id?: string | null
+    }[] | null | null,
+    profile_id?: string | null | null,
+    profile_username?: string | null | null,
+    shopping_creative?: {
+      allow_comments?: boolean | null,
+      call_to_action?: string | null,
+      destination_url?: string | string | null | null,
+      headline?: string | null,
+      second_line_cta?: string | null | null,
+      dpa_carousel_mode?: string | null | null,
+      hero_card?: {
+        image_url?: string | null,
+        destination_url?: string | null
+      } | null | null
+    } | null | null
+  } | {
+    type?: string | null,
+    ad_account_id?: string | null,
+    ad_group_id?: string | null,
+    campaign_id?: string | null,
+    campaign_objective_type?: string | null | null,
+    click_url?: string | null | null,
+    click_url_query_parameters?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null | null,
+    configured_status?: string | null,
+    created_at?: string | null,
+    delivery_status?: string[] | null | null,
+    effective_status?: string | null | null,
+    event_trackers?: (
+      {
+        type?: string | null,
+        url?: string | null
+      }[] | null
+    )& (
+      {
+        type?: string | null,
+        url?: string | null
+      }[] | null
+    ) | null,
+    id?: string | null,
+    modified_at?: string | null,
+    name?: string | null,
+    preview_expiry?: string | null | null,
+    preview_url?: string | null | null,
+    rejection_reason?: string | null | null,
+    skadnetwork_metadata?: {
+      status?: string | null
+    } | null,
+    profile_id?: string | null,
+    materialization_status?: string | null,
+    asset_identifiers?: {
+      id?: string | null,
+      version?: string | number | null
+    }[] | null,
+    destination?: {
+      url?: string | null,
+      display_url?: string | null | null,
+      type?: string | null
+    } | null,
+    enhancements?: {
+      user_generated_content?: {
+        enroll_status?: string | null
+      } | null
+    } | null,
+    supplementary_text?: string | null | null,
+    thumbnail_asset_identifiers?: {
+      id?: string | null,
+      version?: string | number | null
+    }[] | null,
+    error_reasons?: {
+      code?: string | null,
+      field?: string | null,
+      message?: string | null
+    }[] | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_url?: string | null | null,
+  previous_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`ads.update`
+
+Update an ad. For catalog sales ads using `shopping_creative`, see `click_url` for how it is handled. Changing `configured_status` starts or stops delivery, so the call needs approval. `configured_status: DELETED` deletes the object.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.redditads.api.ads.update({
+	ad_id: '1765284275707641803',
+	data: { configured_status: 'PAUSED' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_id` | `string` | Yes | The ad ID. |
+| `data` | `object` | Yes | Partial ad update. The ad type is immutable. Existing clients may continue sending a matching `type`, but new integrations should omit it. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string,
+  configured_status?: ACTIVE | ARCHIVED | DELETED | PAUSED,
+  post_id?: string | null,
+  profile_id?: string | null,
+  click_url?: string | null,
+  click_url_query_parameters?: {
+    name?: string,
+    value?: string
+  }[] | null,
+  event_trackers?: {
+    type?: CLICK | VIEW,
+    url?: string
+  }[] | null,
+  preview_expiry?: string | null,
+  products?: {
+    product_id?: string
+  }[] | null,
+  shopping_creative?: {
+    allow_comments?: boolean,
+    call_to_action?: string,
+    destination_url?: string | "" | null,
+    headline?: string,
+    second_line_cta?: DESCRIPTION | PRICE | null,
+    dpa_carousel_mode?: AUTO | CAROUSEL_ONLY | CAROUSEL_DISABLED | null,
+    hero_card?: {
+      image_url?: string,
+      destination_url: string
+    } | null
+  } | null,
+  asset_identifiers?: {
+    id: string,
+    version?: string | number
+  }[],
+  thumbnail_asset_identifiers?: {
+    id: string,
+    version?: string | number
+  }[] | null,
+  destination?: {
+    url: string,
+    display_url?: string | null,
+    type: URL
+  },
+  supplementary_text?: string | null,
+  enhancements?: {
+    user_generated_content?: {
+      enroll_status: OPT_IN | OPT_OUT
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  ad_account_id?: string | null,
+  ad_group_id?: string | null,
+  campaign_id?: string | null,
+  campaign_objective_type?: string | null | null,
+  click_url?: string | null | null,
+  click_url_query_parameters?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null | null,
+  configured_status?: string | null,
+  created_at?: string | null,
+  delivery_status?: string[] | null | null,
+  effective_status?: string | null | null,
+  event_trackers?: {
+    type?: string | null,
+    url?: string | null
+  }[] | null | null,
+  id?: string | null,
+  modified_at?: string | null,
+  name?: string | null,
+  preview_expiry?: string | null | null,
+  preview_url?: string | null | null,
+  rejection_reason?: string | null | null,
+  skadnetwork_metadata?: {
+    status?: string | null
+  } | null,
+  post_id?: string | null | null,
+  post_url?: string | null | null,
+  products?: {
+    product_id?: string | null
+  }[] | null | null,
+  profile_id?: string | null | null,
+  profile_username?: string | null | null,
+  shopping_creative?: {
+    allow_comments?: boolean | null,
+    call_to_action?: string | null,
+    destination_url?: string | string | null | null,
+    headline?: string | null,
+    second_line_cta?: string | null | null,
+    dpa_carousel_mode?: string | null | null,
+    hero_card?: {
+      image_url?: string | null,
+      destination_url?: string | null
+    } | null | null
+  } | null | null
+} | {
+  type?: string | null,
+  ad_account_id?: string | null,
+  ad_group_id?: string | null,
+  campaign_id?: string | null,
+  campaign_objective_type?: string | null | null,
+  click_url?: string | null | null,
+  click_url_query_parameters?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null | null,
+  configured_status?: string | null,
+  created_at?: string | null,
+  delivery_status?: string[] | null | null,
+  effective_status?: string | null | null,
+  event_trackers?: (
+    {
+      type?: string | null,
+      url?: string | null
+    }[] | null
+  )& (
+    {
+      type?: string | null,
+      url?: string | null
+    }[] | null
+  ) | null,
+  id?: string | null,
+  modified_at?: string | null,
+  name?: string | null,
+  preview_expiry?: string | null | null,
+  preview_url?: string | null | null,
+  rejection_reason?: string | null | null,
+  skadnetwork_metadata?: {
+    status?: string | null
+  } | null,
+  profile_id?: string | null,
+  materialization_status?: string | null,
+  asset_identifiers?: {
+    id?: string | null,
+    version?: string | number | null
+  }[] | null,
+  destination?: {
+    url?: string | null,
+    display_url?: string | null | null,
+    type?: string | null
+  } | null,
+  enhancements?: {
+    user_generated_content?: {
+      enroll_status?: string | null
+    } | null
+  } | null,
+  supplementary_text?: string | null | null,
+  thumbnail_asset_identifiers?: {
+    id?: string | null,
+    version?: string | number | null
+  }[] | null,
+  error_reasons?: {
+    code?: string | null,
+    field?: string | null,
+    message?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

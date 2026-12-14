@@ -1,0 +1,84 @@
+---
+title: "SignNow API: Field Invite"
+sidebarTitle: "Field Invite"
+description: "SignNow API reference for Field Invite: 2 `signnow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SignNow API reference](/plugins/signnow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`fieldInvite.create`
+
+Replace signer: Step 2 - Replace.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.fieldInvite.create({
+	email: 'recipient@northwind.test',
+	phone: '+1XXXXXXXXXX',
+	role_id: '14819de93089e889ab9f5283db9b7c39ad667e43',
+	password: 'Quarterly planning',
+	is_replace: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | New signer's email address. |
+| `phone` | `string` | Yes | Phone number requested for identity verification. Required if `"authentication_type": "phone"`. |
+| `role_id` | `string` | Yes | The role id for the new signer. You can find it in the response from `GET /document/{{document_id}}` request as the `role_id` parameter in the `field_invites` array. |
+| `password` | `string` | Yes | Password requested for identity verification. Required if `"authentication_type": "password"`. |
+| `reminder` | `number` | No | In how many days to send a reminder to the signer; 30 days max. |
+| `is_replace` | `boolean` | Yes | Boolean: determines whether to use the subject, message, and order of signing specified in the invite to the previous signer. Possible values: `"true"` - yes, keep the subject, message, and order of signing from the previous signer's invite; `"false"` - use the subject, message, and the order of signing from this payload. |
+| `expiration_days` | `number` | No | In how many days the invite expires; 30 days max. |
+| `authentication_type` | `string` | No | Type of recipient's identity verification. Possible values: `"password"` or `"phone"`. `phone` is available on paid plans; on a free trial or without a paid subscription, use `password`. |
+| `decline_by_signature` | `number` | No | Adds the `Decline` button to the Signature field for the signer. Possible values: 0 - no `Decline` button, 1- add the `Decline` button. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the new field invite. |
+
+
+
+---
+
+## delete
+
+`fieldInvite.delete`
+
+Replace signer: Step 1 - Delete.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.signnow.api.fieldInvite.delete({ field_invite_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field_invite_id` | `any` | Yes | Path parameter: ID of invite to sign the document. You can find it in the response from `GET /document/{{document_id}}` request as the `id` parameter in the `field_invites` array. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Result of the request. Always `success`. |
+
+
+
+---
+

@@ -1,0 +1,110 @@
+---
+title: "Looker API: Sql Interface Queries"
+sidebarTitle: "Sql Interface Queries"
+description: "Looker API reference for Sql Interface Queries: 3 `looker.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Looker API reference](/plugins/looker/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`sqlInterfaceQueries.create`
+
+Create SQL Interface Query.
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.sqlInterfaceQueries.create({ sql: 'SELECT order_id FROM analytics.orders LIMIT 10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sql` | `string \| null` | Yes | Original SQL request |
+| `jdbc_client` | `boolean` | No | Whether the query should be run for use in a JDBC Client. This changes the formatting of some datetime based values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `id` | `number \| null` | No | Unique Id |
+| `signature` | `string \| null \| null` | No | Calcite signature |
+
+
+
+---
+
+## metadata.get
+
+`sqlInterfaceQueries.metadata.get`
+
+Get SQL Interface Query Metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.sqlInterfaceQueries.metadata.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `avatica_request` | `string` | No | Avatica RPC request |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `string \| null` | No | JDBC Metadata to inflate Avatica response classes. |
+
+
+
+---
+
+## run
+
+`sqlInterfaceQueries.run`
+
+Run SQL Interface Query.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.looker.api.sqlInterfaceQueries.run({ query_id: 1, result_format: 'json' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query_id` | `number` | Yes | Integer id of query |
+| `result_format` | `json` | Yes | Return JSON results. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+}[] | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

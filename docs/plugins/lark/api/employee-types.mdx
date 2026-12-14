@@ -1,0 +1,227 @@
+---
+title: "Lark API: Employee Types"
+sidebarTitle: "Employee Types"
+description: "Lark API reference for Employee Types: 4 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`employeeTypes.create`
+
+Create Workforce Type. This API is used to add a workforce type. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `contact:contact`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.employeeTypes.create({
+	content: 'Expert',
+	enum_type: 2,
+	enum_status: 1,
+	i18n_content: [{ locale: 'zh_cn', value: 'Expert' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `string` | Yes | Enum content |
+| `enum_type` | `1 \| 2` | Yes | Type Values: `1`: Built-in; `2`: Custom |
+| `enum_status` | `1 \| 2` | Yes | Status Values: `1`: Activated; `2`: Unactivated |
+| `i18n_content` | `object[]` | No | Internationalization definition |
+
+<AccordionGroup>
+<Accordion title="i18n_content full type">
+
+```text
+{
+  locale?: string,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_type_enum` | `object \| null` | No | New workforce type |
+
+<AccordionGroup>
+<Accordion title="employee_type_enum full type">
+
+```text
+{
+  enum_id?: string | null,
+  enum_value?: string | null,
+  content?: string | null,
+  enum_type?: number | null,
+  enum_status?: number | null,
+  i18n_content?: {
+    locale?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`employeeTypes.delete`
+
+Delete Workforce Type. This API is used to delete custom workforce types. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `contact:contact`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.employeeTypes.delete({ enum_id: 'exGeIjow7zIqWMy+ONkFxA==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enum_id` | `string` | Yes | Enum ID |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`employeeTypes.list`
+
+Fetch Workforce Type. This API is used to obtain an employee's workforce type. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `contact:contact:readonly_as_app`, `contact:contact:access_as_app`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.employeeTypes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `page_size` | `number` | No | Page size |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Enum data |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  enum_id?: string | null,
+  enum_value?: string | null,
+  content?: string | null,
+  enum_type?: number | null,
+  enum_status?: number | null,
+  i18n_content?: {
+    locale?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`employeeTypes.update`
+
+Update Workforce Type. Update the custom workforce type. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `contact:contact`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.employeeTypes.update({
+	enum_id: '"exGeIjow7zIqWMy+ONkFxA',
+	content: 'Expert',
+	enum_type: 2,
+	enum_status: 1,
+	i18n_content: [{ locale: 'zh_cn', value: 'Expert' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enum_id` | `string` | Yes | Enum ID contact.v3.type.i18n_content.prop.locale.string.example=$$$zh_cn" |
+| `content` | `string` | Yes | Enum content |
+| `enum_type` | `1 \| 2` | Yes | Type Values: `1`: Built-in; `2`: Custom |
+| `enum_status` | `1 \| 2` | Yes | Status Values: `1`: Activated; `2`: Unactivated |
+| `i18n_content` | `object[]` | No | Internationalization definition |
+
+<AccordionGroup>
+<Accordion title="i18n_content full type">
+
+```text
+{
+  locale?: string,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_type_enum` | `object \| null` | No | Updated workforce type |
+
+<AccordionGroup>
+<Accordion title="employee_type_enum full type">
+
+```text
+{
+  enum_id?: string | null,
+  enum_value?: string | null,
+  content?: string | null,
+  enum_type?: number | null,
+  enum_status?: number | null,
+  i18n_content?: {
+    locale?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

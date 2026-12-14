@@ -1,0 +1,878 @@
+---
+title: "Podium API: Invoices"
+sidebarTitle: "Invoices"
+description: "Podium API reference for Invoices: 7 `podium.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Podium API reference](/plugins/podium/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`invoices.cancel`
+
+Cancels an invoice. The seller cannot collect payments for the canceled invoice. Required scope: `write_payments`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podium.api.invoices.cancel({ uid: '11111111-1111-4111-8111-111111111111', locationUid: '11111111-1111-4111-8111-111111111111', note: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | Podium unique identifier for invoice. |
+| `locationUid` | `string` | Yes | Podium unique identifier for location. |
+| `note` | `string` | Yes | Internal note left as to why it was canceled. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Payment invoice. |
+| `metadata` | `object \| null` | No | Additional response data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  allowedPaymentMethods?: (string | null)[] | null,
+  amount?: number | null | null,
+  canceledAt?: string | null | null,
+  canceledNote?: string | null | null,
+  channel?: {
+    identifier?: string | null | null,
+    type?: string | null | null
+  } | null,
+  conversationUid?: string | null | null,
+  createdAt?: string | null | null,
+  currencyRef?: string | null | null,
+  customerName?: string | null | null,
+  invoiceNumber?: string | null | null,
+  invoiceServiceChargeItems?: {
+    amount?: number | null,
+    flatChargeAmount?: number | null | null,
+    name?: string | null,
+    percentageChargeRate?: string | null | null,
+    serviceChargeClassification?: string | null,
+    serviceChargeType?: string | null
+  }[] | null,
+  lineItems?: {
+    amount?: number | null,
+    description?: string | null
+  }[] | null,
+  location?: {
+    organizationUid?: string | null | null,
+    uid?: string | null | null
+  } | null,
+  paidAt?: string | null | null,
+  paymentNet?: number | null | null,
+  payments?: {
+    bankAccountLast4?: string | null | null,
+    bankAccountName?: string | null | null,
+    cardBrand?: string | null | null,
+    cardFunding?: string | null | null,
+    cardLast4?: string | null | null,
+    createdAt?: string | null | null,
+    declineCode?: string | null | null,
+    declineCodeMessage?: string | null | null,
+    fee?: number | null | null,
+    feeBillingType?: string | null | null,
+    feeCollectedAt?: string | null | null,
+    interchangeFee?: number | null | null,
+    paidWithCardOnFile?: boolean | null | null,
+    refunds?: {
+      amount?: number | null | null,
+      createdAt?: string | null | null,
+      notes?: (string | null)[] | null,
+      reason?: string | null | null,
+      refundedSurchargeAmount?: number | null | null,
+      settledAt?: string | null | null,
+      status?: string | null | null
+    }[] | null,
+    settledAt?: string | null | null,
+    status?: string | null | null,
+    uid?: string | null
+  }[] | null,
+  readerUid?: string | null | null,
+  requester?: string | null | null,
+  status?: string | null | null,
+  surchargeAmount?: number | null | null,
+  surchargeRate?: number | null | null,
+  tipAmount?: number | null | null,
+  uid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## charge
+
+`invoices.charge`
+
+Charges an existing invoice using keyed-in payment details from a Stripe payment method ID. Required scope: `write_payments`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podium.api.invoices.charge({ uid: '11111111-1111-4111-8111-111111111111', locationUid: '11111111-1111-4111-8111-111111111111', paymentMethodId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | Podium unique identifier for invoice. |
+| `idempotencyUid` | `string` | No | Optional idempotency identifier to make retries safe. |
+| `locationUid` | `string` | Yes | Podium unique identifier for location. |
+| `paymentMethodId` | `string` | Yes | Stripe payment method id. |
+| `shouldSaveCardOnFile` | `boolean` | No | Whether the card should be saved for future off-session charges. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Payment invoice. |
+| `metadata` | `object \| null` | No | Additional response data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  allowedPaymentMethods?: (string | null)[] | null,
+  amount?: number | null | null,
+  canceledAt?: string | null | null,
+  canceledNote?: string | null | null,
+  channel?: {
+    identifier?: string | null | null,
+    type?: string | null | null
+  } | null,
+  conversationUid?: string | null | null,
+  createdAt?: string | null | null,
+  currencyRef?: string | null | null,
+  customerName?: string | null | null,
+  invoiceNumber?: string | null | null,
+  invoiceServiceChargeItems?: {
+    amount?: number | null,
+    flatChargeAmount?: number | null | null,
+    name?: string | null,
+    percentageChargeRate?: string | null | null,
+    serviceChargeClassification?: string | null,
+    serviceChargeType?: string | null
+  }[] | null,
+  lineItems?: {
+    amount?: number | null,
+    description?: string | null
+  }[] | null,
+  location?: {
+    organizationUid?: string | null | null,
+    uid?: string | null | null
+  } | null,
+  paidAt?: string | null | null,
+  paymentNet?: number | null | null,
+  payments?: {
+    bankAccountLast4?: string | null | null,
+    bankAccountName?: string | null | null,
+    cardBrand?: string | null | null,
+    cardFunding?: string | null | null,
+    cardLast4?: string | null | null,
+    createdAt?: string | null | null,
+    declineCode?: string | null | null,
+    declineCodeMessage?: string | null | null,
+    fee?: number | null | null,
+    feeBillingType?: string | null | null,
+    feeCollectedAt?: string | null | null,
+    interchangeFee?: number | null | null,
+    paidWithCardOnFile?: boolean | null | null,
+    refunds?: {
+      amount?: number | null | null,
+      createdAt?: string | null | null,
+      notes?: (string | null)[] | null,
+      reason?: string | null | null,
+      refundedSurchargeAmount?: number | null | null,
+      settledAt?: string | null | null,
+      status?: string | null | null
+    }[] | null,
+    settledAt?: string | null | null,
+    status?: string | null | null,
+    uid?: string | null
+  }[] | null,
+  readerUid?: string | null | null,
+  requester?: string | null | null,
+  status?: string | null | null,
+  surchargeAmount?: number | null | null,
+  surchargeRate?: number | null | null,
+  tipAmount?: number | null | null,
+  uid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`invoices.create`
+
+Creates an invoice which is either a `card_present` or a `card_not_present` invoice. Providing the `reader_uid` property will create a `card_present` invoice, but if no `reader_uid` is provided a `card_not_present` invoice will be created. ### Card Present Invoice A card-present-invoice is used to process an invoice through a card reader. After the invoice is created, there is a callback to the card reader to complete the transaction. If no `accountUid` is given, the card reader's default account is used. ### Card Not Present Invoice A card-not-present-invoice is used to process an invoice asynchronously. After the invoice is created, a payment link is sent to the customer from the merchants Podium account. The customer can click on the link to complete the transaction. If no `accountUid` is given, the most recently created account is used. Required scope: `write_payments`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podium.api.invoices.create({
+	channelIdentifier: '+12025550123',
+	customerName: 'example',
+	invoiceNumber: 'example',
+	lineItems: [{ amount: 1 }],
+	locationUid: '11111111-1111-4111-8111-111111111111',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountUid` | `string` | No | Podium unique identifier for bank account. |
+| `allowedPaymentOptions` | `(bankAccount \| creditCard \| debitCard \| buyNowPayLaterAffirm)[]` | No | Restrict allowed payment options to the ones provided. |
+| `channelIdentifier` | `string` | Yes | Identifies the Messenger channel. Must be a valid email address or a phone number. Non-US/Canada numbers must include the country code (e.g. +61 for AUS) |
+| `customerName` | `string` | Yes | Name of the customer who will receive the invoice. |
+| `invoiceNumber` | `string` | Yes | An identifier that can be used as reference ID from an external system. |
+| `lineItems` | `object[]` | Yes | — |
+| `locationUid` | `string` | Yes | Podium unique identifier for location. |
+| `readerUid` | `string` | No | Podium unique identifier for card reader. |
+
+<AccordionGroup>
+<Accordion title="lineItems full type">
+
+```text
+{
+  amount: number,
+  description?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Payment invoice. |
+| `metadata` | `object \| null` | No | Additional response data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  allowedPaymentMethods?: (string | null)[] | null,
+  amount?: number | null | null,
+  canceledAt?: string | null | null,
+  canceledNote?: string | null | null,
+  channel?: {
+    identifier?: string | null | null,
+    type?: string | null | null
+  } | null,
+  conversationUid?: string | null | null,
+  createdAt?: string | null | null,
+  currencyRef?: string | null | null,
+  customerName?: string | null | null,
+  invoiceNumber?: string | null | null,
+  invoiceServiceChargeItems?: {
+    amount?: number | null,
+    flatChargeAmount?: number | null | null,
+    name?: string | null,
+    percentageChargeRate?: string | null | null,
+    serviceChargeClassification?: string | null,
+    serviceChargeType?: string | null
+  }[] | null,
+  lineItems?: {
+    amount?: number | null,
+    description?: string | null
+  }[] | null,
+  location?: {
+    organizationUid?: string | null | null,
+    uid?: string | null | null
+  } | null,
+  paidAt?: string | null | null,
+  paymentNet?: number | null | null,
+  payments?: {
+    bankAccountLast4?: string | null | null,
+    bankAccountName?: string | null | null,
+    cardBrand?: string | null | null,
+    cardFunding?: string | null | null,
+    cardLast4?: string | null | null,
+    createdAt?: string | null | null,
+    declineCode?: string | null | null,
+    declineCodeMessage?: string | null | null,
+    fee?: number | null | null,
+    feeBillingType?: string | null | null,
+    feeCollectedAt?: string | null | null,
+    interchangeFee?: number | null | null,
+    paidWithCardOnFile?: boolean | null | null,
+    refunds?: {
+      amount?: number | null | null,
+      createdAt?: string | null | null,
+      notes?: (string | null)[] | null,
+      reason?: string | null | null,
+      refundedSurchargeAmount?: number | null | null,
+      settledAt?: string | null | null,
+      status?: string | null | null
+    }[] | null,
+    settledAt?: string | null | null,
+    status?: string | null | null,
+    uid?: string | null
+  }[] | null,
+  readerUid?: string | null | null,
+  requester?: string | null | null,
+  status?: string | null | null,
+  surchargeAmount?: number | null | null,
+  surchargeRate?: number | null | null,
+  tipAmount?: number | null | null,
+  uid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`invoices.get`
+
+Gets an invoice that has previously been created. Required scope: `read_payments`.
+
+**Risk:** `read`
+
+```ts
+await corsair.podium.api.invoices.get({ uid: '11111111-1111-4111-8111-111111111111', locationUid: '11111111-1111-4111-8111-111111111111' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | Podium unique identifier for invoice. |
+| `locationUid` | `string` | Yes | Podium unique identifier for location. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Payment invoice. |
+| `metadata` | `object \| null` | No | Additional response data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  allowedPaymentMethods?: (string | null)[] | null,
+  amount?: number | null | null,
+  canceledAt?: string | null | null,
+  canceledNote?: string | null | null,
+  channel?: {
+    identifier?: string | null | null,
+    type?: string | null | null
+  } | null,
+  conversationUid?: string | null | null,
+  createdAt?: string | null | null,
+  currencyRef?: string | null | null,
+  customerName?: string | null | null,
+  invoiceNumber?: string | null | null,
+  invoiceServiceChargeItems?: {
+    amount?: number | null,
+    flatChargeAmount?: number | null | null,
+    name?: string | null,
+    percentageChargeRate?: string | null | null,
+    serviceChargeClassification?: string | null,
+    serviceChargeType?: string | null
+  }[] | null,
+  lineItems?: {
+    amount?: number | null,
+    description?: string | null
+  }[] | null,
+  location?: {
+    organizationUid?: string | null | null,
+    uid?: string | null | null
+  } | null,
+  paidAt?: string | null | null,
+  paymentNet?: number | null | null,
+  payments?: {
+    bankAccountLast4?: string | null | null,
+    bankAccountName?: string | null | null,
+    cardBrand?: string | null | null,
+    cardFunding?: string | null | null,
+    cardLast4?: string | null | null,
+    createdAt?: string | null | null,
+    declineCode?: string | null | null,
+    declineCodeMessage?: string | null | null,
+    fee?: number | null | null,
+    feeBillingType?: string | null | null,
+    feeCollectedAt?: string | null | null,
+    interchangeFee?: number | null | null,
+    paidWithCardOnFile?: boolean | null | null,
+    refunds?: {
+      amount?: number | null | null,
+      createdAt?: string | null | null,
+      notes?: (string | null)[] | null,
+      reason?: string | null | null,
+      refundedSurchargeAmount?: number | null | null,
+      settledAt?: string | null | null,
+      status?: string | null | null
+    }[] | null,
+    settledAt?: string | null | null,
+    status?: string | null | null,
+    uid?: string | null
+  }[] | null,
+  readerUid?: string | null | null,
+  requester?: string | null | null,
+  status?: string | null | null,
+  surchargeAmount?: number | null | null,
+  surchargeRate?: number | null | null,
+  tipAmount?: number | null | null,
+  uid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`invoices.list`
+
+List of all invoices that match the query parameters. Required scope: `read_payments`.
+
+**Risk:** `read`
+
+```ts
+await corsair.podium.api.invoices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationUid` | `string` | No | Podium unique identifier for location. |
+| `datePaid` | `string` | No | Return invoices with a payment whose `createdAt` is greater or equal to this date. |
+| `dateRefunded` | `string` | No | Return invoices with a refund whose `createdAt` is greater or equal to this date. |
+| `dateCreated` | `string` | No | Return invoices whose `createdAt` is greater or equal to this date. |
+| `limit` | `number` | No | Max number of items to return per request. Defaults to `10`. |
+| `cursor` | `string` | No | Retrieves the page of items that comes after or before the `cursor`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | Additional response data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  allowedPaymentMethods?: (string | null)[] | null,
+  amount?: number | null | null,
+  canceledAt?: string | null | null,
+  canceledNote?: string | null | null,
+  channel?: {
+    identifier?: string | null | null,
+    type?: string | null | null
+  } | null,
+  conversationUid?: string | null | null,
+  createdAt?: string | null | null,
+  currencyRef?: string | null | null,
+  customerName?: string | null | null,
+  invoiceNumber?: string | null | null,
+  invoiceServiceChargeItems?: {
+    amount?: number | null,
+    flatChargeAmount?: number | null | null,
+    name?: string | null,
+    percentageChargeRate?: string | null | null,
+    serviceChargeClassification?: string | null,
+    serviceChargeType?: string | null
+  }[] | null,
+  lineItems?: {
+    amount?: number | null,
+    description?: string | null
+  }[] | null,
+  location?: {
+    organizationUid?: string | null | null,
+    uid?: string | null | null
+  } | null,
+  paidAt?: string | null | null,
+  paymentNet?: number | null | null,
+  payments?: {
+    bankAccountLast4?: string | null | null,
+    bankAccountName?: string | null | null,
+    cardBrand?: string | null | null,
+    cardFunding?: string | null | null,
+    cardLast4?: string | null | null,
+    createdAt?: string | null | null,
+    declineCode?: string | null | null,
+    declineCodeMessage?: string | null | null,
+    fee?: number | null | null,
+    feeBillingType?: string | null | null,
+    feeCollectedAt?: string | null | null,
+    interchangeFee?: number | null | null,
+    paidWithCardOnFile?: boolean | null | null,
+    refunds?: {
+      amount?: number | null | null,
+      createdAt?: string | null | null,
+      notes?: (string | null)[] | null,
+      reason?: string | null | null,
+      refundedSurchargeAmount?: number | null | null,
+      settledAt?: string | null | null,
+      status?: string | null | null
+    }[] | null,
+    settledAt?: string | null | null,
+    status?: string | null | null,
+    uid?: string | null
+  }[] | null,
+  readerUid?: string | null | null,
+  requester?: string | null | null,
+  status?: string | null | null,
+  surchargeAmount?: number | null | null,
+  surchargeRate?: number | null | null,
+  tipAmount?: number | null | null,
+  uid?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  nextCursor?: string | null | null,
+  previousCursor?: string | null | null,
+  totalItems?: number | null,
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markAsPaid
+
+`invoices.markAsPaid`
+
+Marks an invoice as paid when the customer paid it outside Podium, for example by bank transfer recorded in an accounting system. Records one offline payment for the invoice's outstanding balance, not its total, so an invoice that already took a partial payment is not overpaid. There is deliberately no amount parameter. Calling it again on an invoice that is already paid changes nothing and returns the invoice, so a retry is safe. A canceled or refunded invoice cannot be marked paid. Note: This route requires that your application gets allow-listed. See: `KumeteWeb.Plugs.RateLimitV4` for reference. If you need to add a new application to the allow-list, please contact the team responsible for Kumete [marketplace-team]. Required scope: `write_payments`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podium.api.invoices.markAsPaid({ uid: '11111111-1111-4111-8111-111111111111', locationUid: '11111111-1111-4111-8111-111111111111', paymentMethod: 'cash' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | Podium unique identifier for invoice. |
+| `datePaid` | `string` | No | Day the customer paid. Defaults to today. |
+| `locationUid` | `string` | Yes | Podium unique identifier for location. |
+| `note` | `string` | No | Note kept on the payment. |
+| `otherTypeUid` | `string` | No | Custom payment type of the location. Required when `paymentMethod` is `other`. |
+| `paymentMethod` | `cash \| check \| other` | Yes | How the customer paid. `other` needs `otherTypeUid`, one of the location's custom payment types. |
+| `referenceNumber` | `string` | No | Reference for the payment in the system it was paid in, such as a cheque number. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Payment invoice. |
+| `metadata` | `object \| null` | No | Additional response data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  allowedPaymentMethods?: (string | null)[] | null,
+  amount?: number | null | null,
+  canceledAt?: string | null | null,
+  canceledNote?: string | null | null,
+  channel?: {
+    identifier?: string | null | null,
+    type?: string | null | null
+  } | null,
+  conversationUid?: string | null | null,
+  createdAt?: string | null | null,
+  currencyRef?: string | null | null,
+  customerName?: string | null | null,
+  invoiceNumber?: string | null | null,
+  invoiceServiceChargeItems?: {
+    amount?: number | null,
+    flatChargeAmount?: number | null | null,
+    name?: string | null,
+    percentageChargeRate?: string | null | null,
+    serviceChargeClassification?: string | null,
+    serviceChargeType?: string | null
+  }[] | null,
+  lineItems?: {
+    amount?: number | null,
+    description?: string | null
+  }[] | null,
+  location?: {
+    organizationUid?: string | null | null,
+    uid?: string | null | null
+  } | null,
+  paidAt?: string | null | null,
+  paymentNet?: number | null | null,
+  payments?: {
+    bankAccountLast4?: string | null | null,
+    bankAccountName?: string | null | null,
+    cardBrand?: string | null | null,
+    cardFunding?: string | null | null,
+    cardLast4?: string | null | null,
+    createdAt?: string | null | null,
+    declineCode?: string | null | null,
+    declineCodeMessage?: string | null | null,
+    fee?: number | null | null,
+    feeBillingType?: string | null | null,
+    feeCollectedAt?: string | null | null,
+    interchangeFee?: number | null | null,
+    paidWithCardOnFile?: boolean | null | null,
+    refunds?: {
+      amount?: number | null | null,
+      createdAt?: string | null | null,
+      notes?: (string | null)[] | null,
+      reason?: string | null | null,
+      refundedSurchargeAmount?: number | null | null,
+      settledAt?: string | null | null,
+      status?: string | null | null
+    }[] | null,
+    settledAt?: string | null | null,
+    status?: string | null | null,
+    uid?: string | null
+  }[] | null,
+  readerUid?: string | null | null,
+  requester?: string | null | null,
+  status?: string | null | null,
+  surchargeAmount?: number | null | null,
+  surchargeRate?: number | null | null,
+  tipAmount?: number | null | null,
+  uid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refund
+
+`invoices.refund`
+
+Refunds an invoice. The invoice must currently have a `status` of `paid`.If an invoice has a `status` of `created` it cannot be refunded, but can be canceled. An invoice can have multiple refunds. The total refunded amount cannot exceed the invoice's `amount`. Required scope: `write_payments`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podium.api.invoices.refund({
+	uid: '11111111-1111-4111-8111-111111111111',
+	amount: 1,
+	locationUid: '11111111-1111-4111-8111-111111111111',
+	paymentUid: 'example',
+	reason: 'accidental_charge',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | Podium unique identifier for invoice. |
+| `amount` | `number` | Yes | Amount to refund on the invoice, represented in cents. |
+| `locationUid` | `string` | Yes | Podium unique identifier for location. |
+| `note` | `string` | No | Detailed note for why the refund was initiated. |
+| `paymentUid` | `string` | Yes | Podium unique identifier for payment. |
+| `reason` | `accidental_charge \| canceled \| duplicate \| fraudulent \| requested_by_customer` | Yes | Generic reason for why the refund was initiated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Payment invoice. |
+| `metadata` | `object \| null` | No | Additional response data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  allowedPaymentMethods?: (string | null)[] | null,
+  amount?: number | null | null,
+  canceledAt?: string | null | null,
+  canceledNote?: string | null | null,
+  channel?: {
+    identifier?: string | null | null,
+    type?: string | null | null
+  } | null,
+  conversationUid?: string | null | null,
+  createdAt?: string | null | null,
+  currencyRef?: string | null | null,
+  customerName?: string | null | null,
+  invoiceNumber?: string | null | null,
+  invoiceServiceChargeItems?: {
+    amount?: number | null,
+    flatChargeAmount?: number | null | null,
+    name?: string | null,
+    percentageChargeRate?: string | null | null,
+    serviceChargeClassification?: string | null,
+    serviceChargeType?: string | null
+  }[] | null,
+  lineItems?: {
+    amount?: number | null,
+    description?: string | null
+  }[] | null,
+  location?: {
+    organizationUid?: string | null | null,
+    uid?: string | null | null
+  } | null,
+  paidAt?: string | null | null,
+  paymentNet?: number | null | null,
+  payments?: {
+    bankAccountLast4?: string | null | null,
+    bankAccountName?: string | null | null,
+    cardBrand?: string | null | null,
+    cardFunding?: string | null | null,
+    cardLast4?: string | null | null,
+    createdAt?: string | null | null,
+    declineCode?: string | null | null,
+    declineCodeMessage?: string | null | null,
+    fee?: number | null | null,
+    feeBillingType?: string | null | null,
+    feeCollectedAt?: string | null | null,
+    interchangeFee?: number | null | null,
+    paidWithCardOnFile?: boolean | null | null,
+    refunds?: {
+      amount?: number | null | null,
+      createdAt?: string | null | null,
+      notes?: (string | null)[] | null,
+      reason?: string | null | null,
+      refundedSurchargeAmount?: number | null | null,
+      settledAt?: string | null | null,
+      status?: string | null | null
+    }[] | null,
+    settledAt?: string | null | null,
+    status?: string | null | null,
+    uid?: string | null
+  }[] | null,
+  readerUid?: string | null | null,
+  requester?: string | null | null,
+  status?: string | null | null,
+  surchargeAmount?: number | null | null,
+  surchargeRate?: number | null | null,
+  tipAmount?: number | null | null,
+  uid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

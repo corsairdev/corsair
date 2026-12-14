@@ -1,0 +1,618 @@
+---
+title: "Revolut Business API: Analytics"
+sidebarTitle: "Analytics"
+description: "Revolut Business API reference for Analytics: 7 `revolutbusiness.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Revolut Business API reference](/plugins/revolutbusiness/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## searchCashflow
+
+`analytics.searchCashflow`
+
+Get business cashflow over the requested period as income and spending time series, together with the period totals. The results can be filtered by accounts. The Analytics endpoints are read-only. The search requests are safe to retry and do not require an `Idempotency-Key`. For more information, see the guide: Analytics (https://developer.revolut.com/docs/guides/manage-accounts/analytics).
+
+**Risk:** `read`
+
+```ts
+await corsair.revolutbusiness.api.analytics.searchCashflow({ from: '2025-01-01', to: '2026-01-01', aggregation_cycle: 'month' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | The start date of the reporting period (inclusive). Interpreted in the business's timezone. Cannot be in the future. |
+| `to` | `string` | Yes | The end date of the reporting period (exclusive). Interpreted in the business's timezone. Must be 1-365 days after `from`. Cannot be in the future. For example, to cover all of January 2025, set the dates as follows: `from` -&gt; `2025-01-01`, `to` -&gt; `2025-02-01`. |
+| `aggregation_cycle` | `day \| week \| month \| quarter \| year` | Yes | The length of the interval that each returned data point covers, for example `month` returns one data point per month in the requested period. |
+| `filter` | `object` | No | Filters for the cashflow report. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  account_id?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summary` | `object \| null` | No | The period totals of a cashflow report. |
+| `income` | `object \| null` | No | A time series of a cashflow side. |
+| `spent` | `object \| null` | No | A time series of a cashflow side. |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  total?: {
+    amount?: string | null,
+    currency?: string | null
+  } | null,
+  total_income?: {
+    amount?: string | null,
+    currency?: string | null
+  } | null,
+  total_spent?: {
+    amount?: string | null,
+    currency?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="income full type">
+
+```text
+{
+  data_points?: {
+    from?: string | null,
+    to?: string | null,
+    total?: {
+      amount?: string | null,
+      currency?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="spent full type">
+
+```text
+{
+  data_points?: {
+    from?: string | null,
+    to?: string | null,
+    total?: {
+      amount?: string | null,
+      currency?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchIncome
+
+`analytics.searchIncome`
+
+Get business income as a time series over the requested period. The results can be filtered. See the request body for the full list of filters. The Analytics endpoints are read-only. The search requests are safe to retry and do not require an `Idempotency-Key`. For more information, see the guide: Analytics (https://developer.revolut.com/docs/guides/manage-accounts/analytics).
+
+**Risk:** `read`
+
+```ts
+await corsair.revolutbusiness.api.analytics.searchIncome({ from: '2025-01-01', to: '2026-01-01', aggregation_cycle: 'month' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | The start date of the reporting period (inclusive). Interpreted in the business's timezone. Cannot be in the future. |
+| `to` | `string` | Yes | The end date of the reporting period (exclusive). Interpreted in the business's timezone. Must be 1-365 days after `from`. Cannot be in the future. For example, to cover all of January 2025, set the dates as follows: `from` -&gt; `2025-01-01`, `to` -&gt; `2025-02-01`. |
+| `aggregation_cycle` | `day \| week \| month \| quarter \| year` | Yes | The length of the interval that each returned data point covers, for example `month` returns one data point per month in the requested period. |
+| `filter` | `object` | No | Filters for the income report. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  account_id?: string[],
+  currency?: string[],
+  transaction_type?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `object \| null` | No | A monetary amount and the currency it is expressed in. |
+| `data_points` | `object[] \| null` | No | Data points for the requested aggregation cycle. |
+
+<AccordionGroup>
+<Accordion title="total full type">
+
+```text
+{
+  amount?: string | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data_points full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  total?: {
+    amount?: string | null,
+    currency?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchIncomeBreakdown
+
+`analytics.searchIncomeBreakdown`
+
+Get business income over the requested period grouped by transaction type or currency. Totals are converted to the business's base currency. The results can be filtered and are paginated. See the request body for the full list of filters. The Analytics endpoints are read-only. The search requests are safe to retry and do not require an `Idempotency-Key`. For more information, see the guide: Analytics (https://developer.revolut.com/docs/guides/manage-accounts/analytics).
+
+**Risk:** `read`
+
+```ts
+await corsair.revolutbusiness.api.analytics.searchIncomeBreakdown({ from: '2025-01-01', to: '2026-01-01', dimension: 'currency' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | The start date of the reporting period (inclusive). Interpreted in the business's timezone. Cannot be in the future. |
+| `to` | `string` | Yes | The end date of the reporting period (exclusive). Interpreted in the business's timezone. Must be 1-365 days after `from`. Cannot be in the future. For example, to cover all of January 2025, set the dates as follows: `from` -&gt; `2025-01-01`, `to` -&gt; `2025-02-01`. |
+| `dimension` | `transaction_type \| currency` | Yes | The dimension to group income by. |
+| `filter` | `object` | No | Filters for the income report. |
+| `limit` | `number` | No | The page size, that is, the maximum number of items to return per page. |
+| `page_token` | `string` | No | An opaque cursor taken from `next_page_token` in a previous response. Omit it to retrieve the first page. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  account_id?: string[],
+  currency?: string[],
+  transaction_type?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `object \| null` | No | A monetary amount and the currency it is expressed in. |
+| `aggregations` | `object[] \| null` | No | Rows grouped by the requested dimension, ordered by total in the business's base currency in descending order. |
+| `next_page_token` | `string \| null` | No | An opaque cursor for the next page. Omitted when no further pages exist. |
+| `excluded` | `object \| null` | No | Summary of the transactions that a user excluded from analytics. |
+
+<AccordionGroup>
+<Accordion title="total full type">
+
+```text
+{
+  amount?: string | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="aggregations full type">
+
+```text
+{
+  record_type?: string | null,
+  record_info?: {
+    type?: string | null,
+    transaction_type?: string | null
+  } | {
+    type?: string | null,
+    currency?: string | null
+  } | null,
+  total?: {
+    amount?: string | null,
+    currency?: string | null
+  } | null,
+  percentage?: number | null,
+  transaction_count?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="excluded full type">
+
+```text
+{
+  total?: {
+    amount?: string | null,
+    currency?: string | null
+  } | null,
+  transaction_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchSpending
+
+`analytics.searchSpending`
+
+Get business spending as a time series over the requested period. The results can be filtered. See the request body for the full list of filters. The Analytics endpoints are read-only. The search requests are safe to retry and do not require an `Idempotency-Key`. For more information, see the guide: Analytics (https://developer.revolut.com/docs/guides/manage-accounts/analytics).
+
+**Risk:** `read`
+
+```ts
+await corsair.revolutbusiness.api.analytics.searchSpending({ from: '2025-01-01', to: '2026-01-01', aggregation_cycle: 'month' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | The start date of the reporting period (inclusive). Interpreted in the business's timezone. Cannot be in the future. |
+| `to` | `string` | Yes | The end date of the reporting period (exclusive). Interpreted in the business's timezone. Must be 1-365 days after `from`. Cannot be in the future. For example, to cover all of January 2025, set the dates as follows: `from` -&gt; `2025-01-01`, `to` -&gt; `2025-02-01`. |
+| `aggregation_cycle` | `day \| week \| month \| quarter \| year` | Yes | The length of the interval that each returned data point covers, for example `month` returns one data point per month in the requested period. |
+| `filter` | `object` | No | Filters for the spending report. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  account_id?: string[],
+  merchant_id?: string[],
+  brand_id?: string[],
+  spend_program_id?: string[],
+  team_member_id?: string[],
+  currency?: string[],
+  merchant_category?: string[],
+  merchant_country?: string[],
+  transaction_type?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `object \| null` | No | A monetary amount and the currency it is expressed in. |
+| `data_points` | `object[] \| null` | No | Data points for the requested aggregation cycle. |
+
+<AccordionGroup>
+<Accordion title="total full type">
+
+```text
+{
+  amount?: string | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data_points full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  total?: {
+    amount?: string | null,
+    currency?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchSpendingBreakdown
+
+`analytics.searchSpendingBreakdown`
+
+Get business spending over the requested period grouped by a dimension of your choice: transaction type, merchant category, merchant country, merchant group, team member, currency, or spend program. Totals are in the business's base currency. The results can be filtered and are paginated. See the request body for the full list of filters. The Analytics endpoints are read-only. The search requests are safe to retry and do not require an `Idempotency-Key`. For more information, see the guide: Analytics (https://developer.revolut.com/docs/guides/manage-accounts/analytics).
+
+**Risk:** `read`
+
+```ts
+await corsair.revolutbusiness.api.analytics.searchSpendingBreakdown({ from: '2025-01-01', to: '2026-01-01', dimension: 'transaction_type' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | The start date of the reporting period (inclusive). Interpreted in the business's timezone. Cannot be in the future. |
+| `to` | `string` | Yes | The end date of the reporting period (exclusive). Interpreted in the business's timezone. Must be 1-365 days after `from`. Cannot be in the future. For example, to cover all of January 2025, set the dates as follows: `from` -&gt; `2025-01-01`, `to` -&gt; `2025-02-01`. |
+| `dimension` | `transaction_type \| merchant_category \| merchant_country \| merchant_group \| team_member \| currency \| spend_program` | Yes | The dimension to group spending by. |
+| `filter` | `object` | No | Filters for the spending report. |
+| `limit` | `number` | No | The page size, that is, the maximum number of items to return per page. |
+| `page_token` | `string` | No | An opaque cursor taken from `next_page_token` in a previous response. Omit it to retrieve the first page. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  account_id?: string[],
+  merchant_id?: string[],
+  brand_id?: string[],
+  spend_program_id?: string[],
+  team_member_id?: string[],
+  currency?: string[],
+  merchant_category?: string[],
+  merchant_country?: string[],
+  transaction_type?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `object \| null` | No | A monetary amount and the currency it is expressed in. |
+| `aggregations` | `object[] \| null` | No | Rows grouped by the requested dimension, ordered by total in the business's base currency in descending order. |
+| `next_page_token` | `string \| null` | No | An opaque cursor for the next page. Omitted when no further pages exist. |
+| `excluded` | `object \| null` | No | Summary of the transactions that a user excluded from analytics. |
+
+<AccordionGroup>
+<Accordion title="total full type">
+
+```text
+{
+  amount?: string | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="aggregations full type">
+
+```text
+{
+  record_type?: string | null,
+  record_info?: {
+    type?: string | null,
+    name?: string | null
+  } | {
+    type?: string | null,
+    country?: string | null
+  } | {
+    type?: string | null,
+    id?: string | null,
+    group?: string | null,
+    name?: string | null
+  } | {
+    type?: string | null,
+    id?: string | null
+  } | {
+    type?: string | null,
+    transaction_type?: string | null
+  } | {
+    type?: string | null,
+    currency?: string | null
+  } | {
+    type?: string | null,
+    id?: string | null,
+    name?: string | null
+  } | null,
+  total?: {
+    amount?: string | null,
+    currency?: string | null
+  } | null,
+  percentage?: number | null,
+  transaction_count?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="excluded full type">
+
+```text
+{
+  total?: {
+    amount?: string | null,
+    currency?: string | null
+  } | null,
+  transaction_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchTotalWealth
+
+`analytics.searchTotalWealth`
+
+Get the total wealth of the business as a time series over the requested period. The response always contains daily data points. Can be filtered by asset type. The Analytics endpoints are read-only. The search requests are safe to retry and do not require an `Idempotency-Key`. For more information, see the guide: Analytics (https://developer.revolut.com/docs/guides/manage-accounts/analytics).
+
+**Risk:** `read`
+
+```ts
+await corsair.revolutbusiness.api.analytics.searchTotalWealth({ from: '2026-11-01', to: '2026-11-15' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | The start date of the reporting period (inclusive). Interpreted in the business's timezone. Cannot be in the future. |
+| `to` | `string` | Yes | The end date of the reporting period (exclusive). Interpreted in the business's timezone. Must be 1-365 days after `from`. Cannot be in the future. For example, to cover all of January 2025, set the dates as follows: `from` -&gt; `2025-01-01`, `to` -&gt; `2025-02-01`. |
+| `filter` | `object` | No | Filters for the total wealth report. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  asset_type?: cash | savings_deposits | savings_mmf | merchant | crypto
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `object \| null` | No | A monetary amount and the currency it is expressed in. |
+| `data_points` | `object[] \| null` | No | Daily data points over the requested period. |
+
+<AccordionGroup>
+<Accordion title="total full type">
+
+```text
+{
+  amount?: string | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data_points full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  total?: {
+    amount?: string | null,
+    currency?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchTotalWealthBreakdown
+
+`analytics.searchTotalWealthBreakdown`
+
+Get the total wealth of the business grouped by asset type (e.g. cash, savings deposits, savings money market funds, merchant, or crypto) or asset group (e.g. cash, treasury, or merchant). The Analytics endpoints are read-only. The search requests are safe to retry and do not require an `Idempotency-Key`. For more information, see the guide: Analytics (https://developer.revolut.com/docs/guides/manage-accounts/analytics).
+
+**Risk:** `read`
+
+```ts
+await corsair.revolutbusiness.api.analytics.searchTotalWealthBreakdown({ from: '2026-11-01', to: '2026-11-15', dimension: 'asset_type' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | The start date of the reporting period (inclusive). Interpreted in the business's timezone. Cannot be in the future. |
+| `to` | `string` | Yes | The end date of the reporting period (exclusive). Interpreted in the business's timezone. Must be 1-365 days after `from`. Cannot be in the future. For example, to cover all of January 2025, set the dates as follows: `from` -&gt; `2025-01-01`, `to` -&gt; `2025-02-01`. |
+| `dimension` | `asset_type \| asset_group` | Yes | The dimension to group wealth by: \| Dimension value \| Example groupings \| \| --- \| --- \| \| **`asset_type`** \| `cash`, `savings_deposits`, `savings_mmf`, `merchant`, `crypto` \| \| **`asset_group`** \| `cash`, `treasury`, `merchant` \| |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `object \| null` | No | A monetary amount and the currency it is expressed in. |
+| `aggregations` | `object[] \| null` | No | Rows for the requested dimension, ordered by total in the business's base currency in descending order. Rows with the same total keep the order in which the values are listed in the enum - see `record_info.asset_type` and `record_info.asset_group`. Group totals and account counts are combined before percentages are calculated. |
+
+<AccordionGroup>
+<Accordion title="total full type">
+
+```text
+{
+  amount?: string | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="aggregations full type">
+
+```text
+{
+  record_type?: string | null,
+  record_info?: {
+    type?: string | null,
+    asset_type?: string | null
+  } | {
+    type?: string | null,
+    asset_group?: string | null
+  } | null,
+  total?: {
+    amount?: string | null,
+    currency?: string | null
+  } | null,
+  percentage?: number | null,
+  account_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

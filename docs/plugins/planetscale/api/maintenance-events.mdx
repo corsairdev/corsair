@@ -1,0 +1,205 @@
+---
+title: "PlanetScale API: Maintenance Events"
+sidebarTitle: "Maintenance Events"
+description: "PlanetScale API reference for Maintenance Events: 3 `planetscale.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PlanetScale API reference](/plugins/planetscale/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`maintenanceEvents.get`
+
+Get a maintenance event.
+
+**Risk:** `read`
+
+```ts
+await corsair.planetscale.api.maintenanceEvents.get({ id: '34rbgzmvgb9m', organization: 'myorg', database: 'bookstore' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the maintenance event |
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the maintenance event |
+| `state` | `string \| null` | No | The state of the maintenance event |
+| `what` | `string \| null` | No | What the maintenance changes |
+| `why` | `string \| null` | No | Why the maintenance is needed |
+| `expected_impact` | `string \| null` | No | The impact to expect while the maintenance runs |
+| `urgent` | `boolean \| null` | No | Whether the maintenance is urgent and runs without waiting for the maintenance window |
+| `urgent_reason` | `string \| null \| null` | No | Why the maintenance is urgent |
+| `scheduled_at` | `string \| null \| null` | No | When the maintenance is scheduled to run |
+| `not_after` | `string \| null` | No | The deadline by which the maintenance must run |
+| `completed_at` | `string \| null \| null` | No | When the maintenance completed |
+| `reschedules_remaining` | `number \| null` | No | How many more times the maintenance can be rescheduled |
+| `branch` | `object \| null` | No | — |
+| `available_times` | `string[] \| null` | No | The times the maintenance can be rescheduled to |
+
+<AccordionGroup>
+<Accordion title="branch full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`maintenanceEvents.list`
+
+List maintenance events.
+
+**Risk:** `read`
+
+```ts
+await corsair.planetscale.api.maintenanceEvents.list({ organization: 'myorg', database: 'bookstore' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `page` | `number` | No | If provided, specifies the page offset of returned results |
+| `per_page` | `number` | No | If provided, specifies the number of returned results |
+| `branch` | `string` | No | Filter by branch name |
+| `state` | `scheduled \| in_progress \| completed \| canceled \| expired` | No | Filter by maintenance event state |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | The response type. Always "list" for paginated responses. |
+| `current_page` | `number \| null` | No | The current page number |
+| `per_page` | `number \| null` | No | The maximum number of results per page |
+| `next_page` | `number \| null \| null` | No | The next page number, or null when this is the last page |
+| `next_page_url` | `string \| null \| null` | No | The next page of results, or null when this is the last page |
+| `prev_page` | `number \| null \| null` | No | The previous page number, or null when this is the first page |
+| `prev_page_url` | `string \| null \| null` | No | The previous page of results, or null when this is the first page |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  state?: string | null,
+  what?: string | null,
+  why?: string | null,
+  expected_impact?: string | null,
+  urgent?: boolean | null,
+  urgent_reason?: string | null | null,
+  scheduled_at?: string | null | null,
+  not_after?: string | null,
+  completed_at?: string | null | null,
+  reschedules_remaining?: number | null,
+  branch?: {
+    id?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    deleted_at?: string | null | null
+  } | null,
+  available_times?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rescheduleMaintenanceEvent
+
+`maintenanceEvents.rescheduleMaintenanceEvent`
+
+Reschedule a maintenance event.
+
+**Risk:** `write`
+
+```ts
+await corsair.planetscale.api.maintenanceEvents.rescheduleMaintenanceEvent({
+	id: '34rbgzmvgb9m',
+	organization: 'myorg',
+	database: 'bookstore',
+	scheduled_at: '2026-04-09T10:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the maintenance event |
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `scheduled_at` | `string` | Yes | When the maintenance should run, as one of the event's `available_times` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the maintenance event |
+| `state` | `string \| null` | No | The state of the maintenance event |
+| `what` | `string \| null` | No | What the maintenance changes |
+| `why` | `string \| null` | No | Why the maintenance is needed |
+| `expected_impact` | `string \| null` | No | The impact to expect while the maintenance runs |
+| `urgent` | `boolean \| null` | No | Whether the maintenance is urgent and runs without waiting for the maintenance window |
+| `urgent_reason` | `string \| null \| null` | No | Why the maintenance is urgent |
+| `scheduled_at` | `string \| null \| null` | No | When the maintenance is scheduled to run |
+| `not_after` | `string \| null` | No | The deadline by which the maintenance must run |
+| `completed_at` | `string \| null \| null` | No | When the maintenance completed |
+| `reschedules_remaining` | `number \| null` | No | How many more times the maintenance can be rescheduled |
+| `branch` | `object \| null` | No | — |
+| `available_times` | `string[] \| null` | No | The times the maintenance can be rescheduled to |
+
+<AccordionGroup>
+<Accordion title="branch full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

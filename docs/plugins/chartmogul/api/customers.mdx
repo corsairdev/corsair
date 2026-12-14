@@ -1,0 +1,992 @@
+---
+title: "ChartMogul API: Customers"
+sidebarTitle: "Customers"
+description: "ChartMogul API reference for Customers: 13 `chartmogul.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ChartMogul API reference](/plugins/chartmogul/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addContact
+
+`customers.addContact`
+
+Add a Contact to Customer. ChartMogul POST /v1/customers/&#123;customer_uuid&#125;/contacts.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.customers.addContact({ customer_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', data_source_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_uuid` | `string` | Yes | — |
+| `data_source_uuid` | `string` | Yes | The custom source UUID of the customer for the contact you’re creating. An error is returned if the customer isn’t associated with this source. |
+| `external_id` | `string` | No | A unique identifier specified by you for the contact. Typically an identifier from your internal system. Accepts alphanumeric characters. |
+| `position` | `number` | No | Sets the position of the contact in the UI. The first contact has a position of 1. If the number is higher than the number of contacts associated with this customer then the position itself is used as-is. |
+| `first_name` | `string` | No | The first name of the contact |
+| `last_name` | `string` | No | The last name of the contact |
+| `title` | `string` | No | The job title of the contact, e.g. "CEO" |
+| `email` | `string` | No | The contact's email address. Needs to be unique for the customer. |
+| `phone` | `string` | No | The contact's phone number |
+| `linked_in` | `string` | No | The URL of the contact's LinkedIn profile |
+| `twitter` | `string` | No | The URL of the contact's Twitter profile |
+| `notes` | `string` | No | Additional notes or comments about the contact. Newline can be appended with \\n in the string. |
+| `custom` | `object[]` | No | — |
+| `overrides` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom full type">
+
+```text
+{
+  key?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="overrides full type">
+
+```text
+{
+  title?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | — |
+| `customer_uuid` | `string \| null` | No | — |
+| `customer_external_id` | `string \| null` | No | — |
+| `data_source_uuid` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `linked_in` | `string \| null` | No | — |
+| `twitter` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `custom` | `object \| null` | No | — |
+| `overrides` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom full type">
+
+```text
+{
+  Facebook?: string | null,
+  date_of_birth?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="overrides full type">
+
+```text
+{
+  title?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## attributes
+
+`customers.attributes`
+
+Add Custom Attributes to a Customer. ChartMogul POST /v1/customers/&#123;customer_uuid&#125;/attributes/custom.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.customers.attributes({
+	customer_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	custom: [{ type: 'String', key: 'channel', value: 'Facebook' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_uuid` | `string` | Yes | — |
+| `custom` | `object[]` | Yes | — |
+| `overrides` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom full type">
+
+```text
+{
+  type: string,
+  key: string,
+  value: string | number | boolean,
+  source?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="overrides full type">
+
+```text
+{
+  custom?: {
+    channel?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom` | `object \| null` | No | — |
+| `overrides` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom full type">
+
+```text
+{
+  CAC?: number | null,
+  utmCampaign?: string | null,
+  convertedAt?: string | null,
+  pro?: boolean | null,
+  salesRep?: string | null,
+  channel?: string | null,
+  age?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="overrides full type">
+
+```text
+{
+  custom?: {
+    channel?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`customers.create`
+
+Create a Customer. ChartMogul POST /v1/customers.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.customers.create({ data_source_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', external_id: '0bcb0cd1-5dd2-5ec0-a360-c5f28e79ae63' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_source_uuid` | `string` | Yes | The ChartMogul UUID of the source that this customer is from. |
+| `external_id` | `string` | Yes | A unique identifier specified by you, typically one from your internal system. Accepts alphanumeric characters only. |
+| `company` | `string` | No | The customer’s company or organisation. |
+| `country` | `string` | No | Country code of customer’s location as per ISO-3166 alpha-2 standard, e.g. US or DE . |
+| `state` | `string` | No | The US state where the customer is located—the US state code as per the ISO-3166-2 standard. For example, US-CA or US-NY . |
+| `city` | `string` | No | City of the customer’s location. |
+| `zip` | `string` | No | Zip code of the customer’s location. |
+| `lead_created_at` | `string` | No | Time at which this customer was established as a lead. Must be an ISO 8601 -formatted time, in the past. The timezone defaults to UTC unless otherwise specified. |
+| `free_trial_started_at` | `string` | No | Time at which this customer started a free trial of your product or service. Must be an ISO 8601 -formatted time, in the past. The timezone defaults to UTC unless otherwise specified. This is expected to be the same as or after the lead_created_at value. |
+| `attributes` | `object` | No | — |
+| `owner` | `string` | No | The email address of the team member who owns this customer. A team member with this email must already exist. |
+| `primary_contact` | `object` | No | — |
+| `lead_status` | `string` | No | The customer’s lead status . One of New Lead , Working Lead , Qualified Lead , or Unqualified Lead . If you send both status and lead_status , ChartMogul uses lead_status . |
+| `website_url` | `string` | No | The URL of the customer’s website. The protocol is optional and defaults to https:// . |
+| `overrides` | `object` | No | — |
+| `name` | `string` | No | — |
+| `email` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  tags?: string[],
+  custom?: {
+    type?: string,
+    key?: string,
+    value?: string,
+    source?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="primary_contact full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  email?: string,
+  title?: string,
+  phone?: string,
+  linked_in?: string,
+  twitter?: string,
+  notes?: string
+}
+```
+</Accordion>
+
+<Accordion title="overrides full type">
+
+```text
+{
+  company?: boolean,
+  address?: boolean,
+  attributes?: {
+    custom?: {
+      channel?: boolean
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `uuid` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `external_ids` | `string[] \| null` | No | — |
+| `data_source_uuid` | `string \| null` | No | — |
+| `data_source_uuids` | `string[] \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `company` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `lead_status` | `string \| null` | No | — |
+| `free_subscriber_status` | `string \| null` | No | — |
+| `trial_subscriber_status` | `string \| null` | No | — |
+| `paid_subscriber_status` | `string \| null` | No | — |
+| `lead_created_at` | `string \| null` | No | — |
+| `free_trial_started_at` | `string \| null` | No | — |
+| `customer-since` | `any \| null` | No | — |
+| `zip` | `any \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `attributes` | `object \| null` | No | — |
+| `mrr` | `number \| null` | No | — |
+| `arr` | `number \| null` | No | — |
+| `billing-system-type` | `string \| null` | No | — |
+| `billing-system-url` | `any \| null` | No | — |
+| `chartmogul-url` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `currency-sign` | `string \| null` | No | — |
+| `owner` | `string \| null` | No | — |
+| `website_url` | `string \| null` | No | — |
+| `last_seen` | `string \| null` | No | — |
+| `overrides` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  address_zip?: any | null,
+  city?: string | null,
+  state?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+  tags?: string[] | null,
+  custom?: {
+    channel?: string | null,
+    age?: number | null
+  } | null,
+  stripe?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="overrides full type">
+
+```text
+{
+  company?: boolean | null,
+  address?: boolean | null,
+  attributes?: {
+    custom?: {
+      channel?: boolean | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`customers.delete`
+
+Delete a Customer. ChartMogul DELETE /v1/customers/&#123;customer_uuid&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chartmogul.api.customers.delete({ customer_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_uuid` | `string` | Yes | — |
+| `exclude` | `boolean` | No | If true , also adds the customer to your account's exclude list, so the customer isn't imported again from any of their data sources. You can see excluded customers with List Excluded Customers and bring them back with Re-include an Excluded Customer . |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChartMogul accepted the call; it answered with no body. |
+
+
+
+---
+
+## findByEmail
+
+`customers.findByEmail`
+
+List Customers by Email. ChartMogul GET /v1/customers/search.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.customers.findByEmail({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | The email address of the customer you are searching for. Specified as a query parameter in the request URL. |
+| `with_associated_emails` | `boolean` | No | When set to true , include not only customers that have the specified email on the customer record itself, but also customers that have any associated contact with the specified email address. If omitted or set to false , only customers whose email matches the query email are returned. |
+| `cursor` | `string` | No | A value that fetches the next page of Customers. To fetch the next page of Customers, set cursor to the value received in the previous page response. |
+| `per_page` | `number` | No | A limit on number of customers to return per page. The default and maximum value is 200 . |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`customers.get`
+
+Retrieve a Customer. ChartMogul GET /v1/customers/&#123;customer_uuid&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.customers.get({ customer_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_uuid` | `string` | Yes | — |
+| `with_overrides` | `boolean` | No | When true , the response includes an overrides object flagging the customer’s currently overridden fields. |
+| `attributes_with_history` | `string` | No | A comma-separated list of attribute names. The response then includes a historical_values object with the edit history of each listed attribute. Standard fields are named as in this reference — company , owner , website_url , lead_created_at , free_trial_started_at , status , and address , which covers city , state , country , and zip as one attribute; custom attributes go by their namespaced name, e.g. custom.channel . Unknown names fail the request with a 422. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `uuid` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `external_ids` | `string[] \| null` | No | — |
+| `data_source_uuid` | `string \| null` | No | — |
+| `data_source_uuids` | `string[] \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `company` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `lead_created_at` | `any \| null` | No | — |
+| `free_trial_started_at` | `any \| null` | No | — |
+| `lead_status` | `string \| null` | No | — |
+| `free_subscriber_status` | `string \| null` | No | — |
+| `trial_subscriber_status` | `string \| null` | No | — |
+| `paid_subscriber_status` | `string \| null` | No | — |
+| `customer-since` | `string \| null` | No | — |
+| `zip` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `attributes` | `object \| null` | No | — |
+| `mrr` | `number \| null` | No | — |
+| `arr` | `number \| null` | No | — |
+| `billing-system-type` | `string \| null` | No | — |
+| `billing-system-url` | `string \| null` | No | — |
+| `chartmogul-url` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `currency-sign` | `string \| null` | No | — |
+| `owner` | `any \| null` | No | — |
+| `website_url` | `string \| null` | No | — |
+| `last_seen` | `string \| null` | No | — |
+| `overrides` | `object \| null` | No | — |
+| `historical_values` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  address_zip?: string | null,
+  city?: string | null,
+  state?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+  tags?: string[] | null,
+  custom?: {
+    CAC?: number | null,
+    utmCampaign?: string | null,
+    convertedAt?: string | null,
+    pro?: boolean | null,
+    salesRep?: string | null
+  } | null,
+  stripe?: {
+    uid?: number | null,
+    coupon?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="overrides full type">
+
+```text
+{
+  website_url?: boolean | null,
+  attributes?: {
+    custom?: {
+      salesRep?: boolean | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="historical_values full type">
+
+```text
+{
+  website_url?: {
+    value?: string | null,
+    update_performed_at?: string | null,
+    update_performed_by?: string | null,
+    initial?: boolean | null
+  }[] | null,
+  attributes?: {
+    custom?: {
+      salesRep?: {
+        value?: string | null,
+        update_performed_at?: string | null,
+        update_performed_by?: string | null,
+        initial?: boolean | null
+      }[] | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customers.list`
+
+List Customers. ChartMogul GET /v1/customers.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.customers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_source_uuid` | `string` | No | The ChartMogul UUID of the source with which you want to filter this customer list. |
+| `external_id` | `string` | No | A unique external identifier of the customer that you want to retrieve. |
+| `email` | `string` | No | The email address of the customer you are searching for. Specified as a query parameter in the request URL. |
+| `with_associated_emails` | `boolean` | No | When set to true , include not only customers that have the specified email on the customer record itself, but also customers that have any associated contact with the specified email address. If omitted or set to false , only customers whose email matches the query email are returned. |
+| `status` | `string` | No | A combined field reflecting either the customer’s lead status or subscription status. For leads, use one of New_Lead , Working_Lead , Qualified_Lead , or Unqualified_Lead . For customers, use Active , Past_Due , or Cancelled . |
+| `system` | `string` | No | The billing system that the customers belong to. For example, Stripe , Recurly , or Custom . Returns all customers that have billing data from the specified system. This parameter is case-sensitive. |
+| `cursor` | `string` | No | A value that fetches the next page of Customers. To fetch the next page of Customers, set cursor to the value received in the previous page response. |
+| `per_page` | `number` | No | A limit on number of customers to return per page. The default and maximum value is 200 . |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActivities
+
+`customers.listActivities`
+
+List Customer Activities. ChartMogul GET /v1/customers/&#123;customer_uuid&#125;/activities.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.customers.listActivities({ customer_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_uuid` | `string` | Yes | — |
+| `cursor` | `string` | No | A value that fetches the next page of Customer Activities. To fetch the next page of Customer Activities, set cursor to the value received in the previous page response. |
+| `per_page` | `number` | No | A limit on number of customers to return per page. The default and maximum value is 200 . |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInvoices
+
+`customers.listInvoices`
+
+List Customer’s Invoices. ChartMogul GET /v1/import/customers/&#123;customer_uuid&#125;/invoices.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.customers.listInvoices({ customer_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_uuid` | `string` | Yes | — |
+| `cursor` | `string` | No | A value that fetches the next page of Customer's Invoices. To fetch the next page of Customer's Invoices, set cursor to the value received in the previous page response. |
+| `per_page` | `number` | No | A limit on number of subscriptions to return per page. The default and maximum value is 200 . |
+| `validation_type` | `string` | No | The validation type of the invoices to be retrieved. Accepts the following values: valid , invalid , and all . Based on this value, returns valid, invalid, or both valid and invalid invoices. The default value is valid . This parameter applies to read (GET) requests only. For update and delete operations, the value defaults to all , so records with validation errors can always be found and modified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_uuid` | `string \| null` | No | — |
+| `invoices` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## merge
+
+`customers.merge`
+
+Merge Customers. ChartMogul POST /v1/customers/merges.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chartmogul.api.customers.merge({
+	from: { customer_uuid: 'cus_f466e33d-ff2b-4a11-8f85-417eb02157a7' },
+	into: { customer_uuid: 'cus_2123290f-09c8-4628-a205-db5596bd58f7' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `object` | Yes | — |
+| `into` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="from full type">
+
+```text
+{
+  customer_uuid: string
+} | {
+  data_source_uuid: string,
+  external_id: string
+}
+```
+</Accordion>
+
+<Accordion title="into full type">
+
+```text
+{
+  customer_uuid: string
+} | {
+  data_source_uuid: string,
+  external_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## tags
+
+`customers.tags`
+
+Add Tags to a Customer. ChartMogul POST /v1/customers/&#123;customer_uuid&#125;/attributes/tags.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.customers.tags({
+	customer_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	tags: ['northwind-tags'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_uuid` | `string` | Yes | — |
+| `tags` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `string[] \| null` | No | — |
+
+
+
+---
+
+## unmerge
+
+`customers.unmerge`
+
+Unmerge Customers. ChartMogul POST /v1/customers/unmerges.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chartmogul.api.customers.unmerge({ customer_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', data_source_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', external_id: '0bcb0cd1-5dd2-5ec0-a360-c5f28e79ae63' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_uuid` | `string` | Yes | The ChartMogul UUID of the customer you want to unmerge a data source customer from. |
+| `data_source_uuid` | `string` | Yes | The source UUID of the customer you want to unmerge into their own record. |
+| `external_id` | `string` | Yes | The external ID of the customer you want to unmerge into their own record. |
+| `move_to_new_customer` | `string[]` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## update
+
+`customers.update`
+
+Update a Customer. ChartMogul PATCH /v1/customers/&#123;customer_uuid&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.customers.update({ customer_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_uuid` | `string` | Yes | — |
+| `company` | `string` | No | The customer’s company or organization. |
+| `lead_created_at` | `string` | No | Time at which this customer was established as a lead. Must be an ISO 8601 -formatted time in the past. The timezone defaults to UTC unless otherwise specified. |
+| `free_trial_started_at` | `string` | No | Time at which this customer started a free trial of your product or service. Must be an ISO 8601 -formatted time in the past. The timezone defaults to UTC unless otherwise specified. This is expected to be the same as or after the lead_created_at value. |
+| `zip` | `string` | No | Zip code of the customer’s location. |
+| `city` | `string` | No | City of the customer’s location. |
+| `state` | `string` | No | The US state where the customer is located—the US state code as per the ISO-3166-2 standard. For example, US-CA or US-NY . |
+| `country` | `string` | No | Country code of customer’s location as per ISO-3166 alpha-2 standard. |
+| `attributes` | `object` | No | — |
+| `owner` | `string` | No | Email address of the team member. |
+| `primary_contact` | `object` | No | — |
+| `lead_status` | `string` | No | The customer’s lead status . One of New Lead , Working Lead , Qualified Lead , or Unqualified Lead . If you send both status and lead_status , ChartMogul uses lead_status . |
+| `website_url` | `string` | No | The URL of the customer’s website, starting with either “https://” or “http://”. If you provide the domain name only, such as “example.com”, ChartMogul will add “https://” at the beginning. |
+| `overrides` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  tags?: string[],
+  custom?: {
+    CAC?: number,
+    channel?: {
+      value?: string,
+      source?: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="primary_contact full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  email?: string,
+  title?: string,
+  phone?: string,
+  linked_in?: string,
+  twitter?: string,
+  notes?: string
+}
+```
+</Accordion>
+
+<Accordion title="overrides full type">
+
+```text
+{
+  owner?: boolean,
+  address?: boolean,
+  attributes?: {
+    custom?: {
+      channel?: boolean
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `uuid` | `string \| null` | No | — |
+| `data_source_uuid` | `string \| null` | No | — |
+| `data_source_uuids` | `string[] \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `external_ids` | `string[] \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `company` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `zip` | `string \| null` | No | — |
+| `lead_created_at` | `string \| null` | No | — |
+| `free_trial_started_at` | `string \| null` | No | — |
+| `customer-since` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `lead_status` | `string \| null` | No | — |
+| `free_subscriber_status` | `string \| null` | No | — |
+| `trial_subscriber_status` | `string \| null` | No | — |
+| `paid_subscriber_status` | `string \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `attributes` | `object \| null` | No | — |
+| `mrr` | `number \| null` | No | — |
+| `arr` | `number \| null` | No | — |
+| `billing-system-url` | `string \| null` | No | — |
+| `chartmogul-url` | `string \| null` | No | — |
+| `billing-system-type` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `currency-sign` | `string \| null` | No | — |
+| `owner` | `string \| null` | No | — |
+| `website_url` | `string \| null` | No | — |
+| `last_seen` | `string \| null` | No | — |
+| `overrides` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  address_zip?: string | null,
+  city?: string | null,
+  country?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+  custom?: {
+    CAC?: number | null,
+    SalesRep?: string | null
+  } | null,
+  stripe?: {
+  } | null,
+  tags?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="overrides full type">
+
+```text
+{
+  owner?: boolean | null,
+  address?: boolean | null,
+  attributes?: {
+    custom?: {
+      channel?: boolean | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

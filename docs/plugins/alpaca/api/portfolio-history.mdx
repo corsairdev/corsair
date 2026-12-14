@@ -1,0 +1,56 @@
+---
+title: "Alpaca API: Portfolio History"
+sidebarTitle: "Portfolio History"
+description: "Alpaca API reference for Portfolio History: 1 `alpaca.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Alpaca API reference](/plugins/alpaca/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`portfolioHistory.get`
+
+Returns timeseries data about equity and profit/loss (P/L) of the account in requested timespan.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.portfolioHistory.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `string` | No | The total duration of history being requested defined as `number` + `unit`. Valid units are: `D`, `W`, `M`, `Y` and `A` (annum). The following restrictions apply: MUST NOT be included if both `start` and `end` are provided. Default value is `1M` when `start` or `end` is omitted. "all" always returns `1D` intervals and ignores `timeframe`, `start`, `end`, and `cashflow_types`. "intraday" returns `5Min` intervals from the most recent market or session open until now (the last 24 hours when `intraday_reporting=continuous`), and ignores `timeframe` and `cashflow_types`. |
+| `timeframe` | `1D \| 1H \| 15Min \| 5Min \| 1Min` | No | An interval, duration, or window of time. |
+| `intraday_reporting` | `market_hours \| extended_hours \| continuous` | No | For intraday resolutions (&lt;1D) this specifies which timestamps to return data points for: Allowed values are: market_hours. Only timestamps for the core equity trading hours are returned (usually 9:30am to 4:00pm, trading days only). extended_hours. Returns timestamps for the whole session including extended hours (usually 4:00am to 8:00pm, trading days only). continuous. Returns price data points 24/7 (for off-session times too). To calculate the equity values we are using the following prices: Between 4:00am and 10:00pm on trading days the valuation will be calculated based on the last trade (extended hours and normal hours respectively). After 10:00pm, until the next session open the equities will be valued at their official closing price on the primary exchange. |
+| `start` | `string` | No | The first timestamp of the timeseries. Defaults to `end - period`. When `timeframe=1D`, if `start` occurs any time on a trading day (including outside of market hours), `start` is set to the closing time of the current trading day. Otherwise, `start` is rolled forward to the closing time of the next available trading day. When `timeframe != 1D`, one of the following rules is applied. When `intraday_reporting=continuous`, `start` is rolled back to the nearest `timeframe` interval. When both `start` and `end` are omitted, `start` is rolled back to the first market/session open that is encountered. When `intraday_reporting != continuous` and `start` is a trading day: roll forward to the first market/session open if `start` is outside of market/session hours, or; roll back to the nearest `timeframe` interval if `start` occurs during trading hours. Roll forward to the next market/session open if `start` does not fall on a trading day. `start` may be combined with `end` or `period`, but cannot be combined with both. |
+| `pnl_reset` | `no_reset \| per_day` | No | `pnl_reset` defines how we are calculating the baseline values for Profit And Loss (pnl) for queries with `timeframe` less than 1D (intraday queries). The default behavior for intraday queries is that we reset the pnl value to the previous day's closing equity for each trading day. In case of crypto (given its continuous nature), this might not be desired: specifying "no_reset" disables this behavior and all pnl values returned will be relative to the closing equity of the previous trading day. For 1D resolution all PnL values are calculated relative to the `base_value`, we are not resetting the base value. |
+| `end` | `string` | No | The last timestamp of the timeseries. Defaults to `start + period` when `start` is provided. When `start` and `end` are omitted, or if `end` is AFTER the request time, `end` defaults to The most recent session open timestamp if `intraday_reporting=extended_hours`. The most recent market open timestamp if `intraday_reporting=market_hours`. The current timestamp if `intraday_reporting=continuous`; `end` may be combined with `start` or `period`, but cannot be combined with both. |
+| `extended_hours` | `string` | No | Deprecation notice: Superseded by `intraday_reporting`. Replace: `extended_hours=true` with `intraday_reporting=extended_hours`; `extended_hours=false` with `intraday_reporting=market_hours`. Since: 2026-01-15 Sunset: 2027-05-31 --- Compute equity for extended market hours (e.g. 04:00-09:30 and 16:00-20:00 ET). Accepts `true` or `false`. Has no effect when the effective timeframe is `1D`. |
+| `cashflow_types` | `string` | No | The cashflow activities to include in the report. One of 'ALL', 'NONE', or a comma-separated list of activity types. |
+| `date_start` | `string` | No | Deprecation notice: Use `start` with an explicit UTC offset. To match `date_start=2026-03-16`, send New York midnight: `start=2026-03-16T00:00:00-04:00` (`-05:00` outside US daylight saving time). A bare date in `start` is parsed as midnight UTC instead. Since: 2026-01-15 Sunset: 2027-05-31 --- Legacy date-only start parameter, parsed as midnight in `America/New_York`. |
+| `date_end` | `string` | No | Deprecation notice: Use `end` with an explicit UTC offset. To match `date_end=2026-03-17`, send New York midnight: `end=2026-03-17T00:00:00-04:00` (`-05:00` outside US daylight saving time). A bare date in `end` is parsed as midnight UTC instead. Since: 2026-01-15 Sunset: 2027-05-31 --- Legacy date-only end parameter, parsed as midnight in `America/New_York`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `base_value` | `number \| null \| null` | No | Basis in dollar of the profit loss calculation. |
+| `base_value_asof` | `string \| null` | No | If included, then it indicates that the base_value is the account's closing equity value at this trading date. If not specified, then the baseline calculation is done against the earliest returned data item. This could happen for accounts without prior closing balances (e.g. new account) or for queries with 1D timeframes, where the first data point is used as a reference point. |
+| `cashflow` | `Record<string, number[]> \| null` | No | Accumulated value in dollar amount as of the end of each time window. |
+| `equity` | `(number \| null)[] \| null` | No | Equity value of the account in dollar amount as of the end of each time window. |
+| `profit_loss` | `(number \| null)[] \| null` | No | Profit/loss in dollar from the base value. |
+| `profit_loss_pct` | `(number \| null)[] \| null` | No | Profit/loss in percentage from the base value. |
+| `timeframe` | `string \| null` | No | An interval, duration, or window of time. |
+| `timestamp` | `number[] \| null` | No | Time of each data element, left-labeled (the beginning of time window). The values returned are in [UNIX epoch format](https://en.wikipedia.org/wiki/Unix_time). |
+
+
+
+---
+

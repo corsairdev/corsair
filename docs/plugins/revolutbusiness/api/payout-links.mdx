@@ -1,0 +1,205 @@
+---
+title: "Revolut Business API: Payout Links"
+sidebarTitle: "Payout Links"
+description: "Revolut Business API reference for Payout Links: 4 `revolutbusiness.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Revolut Business API reference](/plugins/revolutbusiness/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`payoutLinks.cancel`
+
+Cancel a payout link. You can only cancel a link that hasn't been claimed yet. A successful request does not get any content in response. This feature is available in the UK, the EEA, AU, and SG. For more information, see the guides: Send money via payout link (https://developer.revolut.com/docs/guides/manage-accounts/transfers/payout-links).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revolutbusiness.api.payoutLinks.cancel({ payout_link_id: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payout_link_id` | `string` | Yes | The ID of the link to cancel. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RevolutBusiness accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`payoutLinks.create`
+
+Create a payout link to send money even when you don't have the full banking details of the counterparty. After you have created the link, send it to the recipient so that they can claim the payment. This feature is available in the UK, the EEA, AU, and SG. For more information, see the guides: Send money via payout link (https://developer.revolut.com/docs/guides/manage-accounts/transfers/payout-links).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revolutbusiness.api.payoutLinks.create({
+	counterparty_name: 'John Smith',
+	save_counterparty: true,
+	request_id: '5a7fcb46-4be4-47d4-a56f-27a2e5b78dd1',
+	account_id: '85f515e4-588f-4496-a6a5-a7615a193e6b',
+	amount: 105.6,
+	currency: 'GBP',
+	reference: 'Rent',
+	payout_methods: ['revolut', 'bank_account', 'card'],
+	expiry_period: 'P5D',
+	transfer_reason_code: 'property_rental',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `counterparty_name` | `string` | Yes | The name of the counterparty provided by the sender. |
+| `save_counterparty` | `boolean` | No | Indicates whether to save the recipient as your counterparty upon link claim. If `false` then the counterparty will not show up on your counterparties list, for example, when you retrieve your counterparties. However, you will still be able to retrieve this counterparty by its ID. If you don't choose to save the counterparty on link creation, you can do it later from your transactions list in the Business app. |
+| `request_id` | `string` | Yes | The ID of the request, provided by the sender. |
+| `account_id` | `string` | Yes | The ID of the sender's account. |
+| `amount` | `number` | Yes | The amount of money to be transferred. :::note The amount must be between £1 and £2,500, or equivalent in the selected currency. ::: |
+| `currency` | `string` | Yes | [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case. |
+| `reference` | `string` | Yes | The reference for the payout link. A piece of text or number you provide to help identify what the payment relates to. It can be used, for example, for reconciliation or tracking purposes. You might include an invoice number, account or transaction ID, or any other reference meaningful to you or the recipient. |
+| `payout_methods` | `(revolut \| bank_account \| card)[]` | No | The list of payout methods that the recipient can use to claim the payout. |
+| `expiry_period` | `string` | No | The period after which the payout link expires if not claimed before, provided in [ISO 8601 format](https://en.wikipedia.org/wiki/ISO_8601). The default and maximum value is 7 days from the link creation. Minimum: `P1D` Maximum: `P7D` |
+| `transfer_reason_code` | `string` | No | The reason code for the transaction. Transactions to certain countries and currencies might require you to provide a transfer reason. You can check available reason codes with the [`GET /transfer-reasons` operation](https://developer.revolut.com/docs/api/business#get-transfer-reasons). If a transfer reason is not required for the given currency and country, this field is ignored. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the payout link. |
+| `state` | `string \| null` | No | The state that the payout link is in. Possible states are: \| Value \| Description \| \| --- \| --- \| \| **`created`** \| The payout link has been created, but the amount has not yet been [blocked](https://developer.revolut.com/docs/guides/manage-accounts/transfers/payout-links#sender-link-generation). \| \| **`failed`** \| The payout link couldn't be generated due to a failure during transaction booking. \| \| **`awaiting`** \| The payout link is awaiting approval. \| \| **`active`** \| The payout link can be redeemed. \| \| **`expired`** \| The payout link cannot be redeemed because it wasn't claimed before its expiry date. \| \| **`cancelled`** \| The payout link cannot be redeemed because it was cancelled. \| \| **`processing`** \| The payout link has been redeemed and is being processed. \| \| **`processed`** \| The payout link has been redeemed and the money has been transferred to the recipient. \| |
+| `created_at` | `string \| null` | No | The date and time the payout link was created in [ISO 8601 format](https://en.wikipedia.org/wiki/ISO_8601). |
+| `updated_at` | `string \| null` | No | The date and time the payout link was last updated in [ISO 8601 format](https://en.wikipedia.org/wiki/ISO_8601). |
+| `counterparty_name` | `string \| null` | No | The name of the counterparty provided by the sender. |
+| `save_counterparty` | `boolean \| null` | No | Indicates whether you chose to save the recipient as your counterparty upon link claim. If `false` then the counterparty will not show up on your counterparties list, for example, when you [retrieve your counterparties](https://developer.revolut.com/docs/api/business#get-counterparties). However, you can still [retrieve this counterparty by its ID](https://developer.revolut.com/docs/api/business#get-counterparty). If you didn't choose to save the counterparty on link creation, you can still do it from your transactions list in the Business app. |
+| `request_id` | `string \| null` | No | The ID of the request, provided by the sender. |
+| `expiry_date` | `string \| null` | No | The date and time after which the payout link expires in [ISO 8601 format](https://en.wikipedia.org/wiki/ISO_8601). If the recipient doesn't claim the money before then, the payout link expires and is no longer available. The default and maximum value is the date and time of creating the link + 7 days. Minimum: the link creation date + 1 day Maximum: the link creation date + 7 days |
+| `payout_methods` | `string[] \| null` | No | The list of payout methods that the recipient can use to claim the payout. |
+| `account_id` | `string \| null` | No | The ID of the sender's account. |
+| `amount` | `number \| null` | No | The amount of money to be transferred. :::note The amount must be between £1 and £2,500, or equivalent in the selected currency. ::: |
+| `currency` | `string \| null` | No | [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case. |
+| `url` | `string \| null` | No | The URL of the payout link. Returned only for active payout links. |
+| `reference` | `string \| null` | No | The reference for the payout transaction, provided by the sender. |
+| `transfer_reason_code` | `string \| null` | No | The reason code for the transaction. Transactions to certain countries and currencies might require you to provide a transfer reason. You can check available reason codes with the [`GET /transfer-reasons` operation](https://developer.revolut.com/docs/api/business#get-transfer-reasons). If a transfer reason is not required for the given currency and country, this field is ignored. |
+
+
+
+---
+
+## get
+
+`payoutLinks.get`
+
+Get the information about a specific link by its ID. This feature is available in the UK, the EEA, AU, and SG. For more information, see the guides: Send money via payout link (https://developer.revolut.com/docs/guides/manage-accounts/transfers/payout-links).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revolutbusiness.api.payoutLinks.get({ payout_link_id: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payout_link_id` | `string` | Yes | The ID of the link to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the payout link. |
+| `state` | `string \| null` | No | The state that the payout link is in. Possible states are: \| Value \| Description \| \| --- \| --- \| \| **`created`** \| The payout link has been created, but the amount has not yet been [blocked](https://developer.revolut.com/docs/guides/manage-accounts/transfers/payout-links#sender-link-generation). \| \| **`failed`** \| The payout link couldn't be generated due to a failure during transaction booking. \| \| **`awaiting`** \| The payout link is awaiting approval. \| \| **`active`** \| The payout link can be redeemed. \| \| **`expired`** \| The payout link cannot be redeemed because it wasn't claimed before its expiry date. \| \| **`cancelled`** \| The payout link cannot be redeemed because it was cancelled. \| \| **`processing`** \| The payout link has been redeemed and is being processed. \| \| **`processed`** \| The payout link has been redeemed and the money has been transferred to the recipient. \| |
+| `created_at` | `string \| null` | No | The date and time the payout link was created in [ISO 8601 format](https://en.wikipedia.org/wiki/ISO_8601). |
+| `updated_at` | `string \| null` | No | The date and time the payout link was last updated in [ISO 8601 format](https://en.wikipedia.org/wiki/ISO_8601). |
+| `counterparty_name` | `string \| null` | No | The name of the counterparty provided by the sender. |
+| `save_counterparty` | `boolean \| null` | No | Indicates whether you chose to save the recipient as your counterparty upon link claim. If `false` then the counterparty will not show up on your counterparties list, for example, when you [retrieve your counterparties](https://developer.revolut.com/docs/api/business#get-counterparties). However, you can still [retrieve this counterparty by its ID](https://developer.revolut.com/docs/api/business#get-counterparty). If you didn't choose to save the counterparty on link creation, you can still do it from your transactions list in the Business app. |
+| `request_id` | `string \| null` | No | The ID of the request, provided by the sender. |
+| `expiry_date` | `string \| null` | No | The date and time after which the payout link expires in [ISO 8601 format](https://en.wikipedia.org/wiki/ISO_8601). If the recipient doesn't claim the money before then, the payout link expires and is no longer available. The default and maximum value is the date and time of creating the link + 7 days. Minimum: the link creation date + 1 day Maximum: the link creation date + 7 days |
+| `payout_methods` | `string[] \| null` | No | The list of payout methods that the recipient can use to claim the payout. |
+| `account_id` | `string \| null` | No | The ID of the sender's account. |
+| `amount` | `number \| null` | No | The amount of money to be transferred. :::note The amount must be between £1 and £2,500, or equivalent in the selected currency. ::: |
+| `currency` | `string \| null` | No | [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case. |
+| `url` | `string \| null` | No | The URL of the payout link. Returned only for active payout links. |
+| `reference` | `string \| null` | No | The reference for the payout transaction, provided by the sender. |
+| `transfer_reason_code` | `string \| null` | No | The reason code for the transaction. Transactions to certain countries and currencies might require you to provide a transfer reason. You can check available reason codes with the [`GET /transfer-reasons` operation](https://developer.revolut.com/docs/api/business#get-transfer-reasons). If a transfer reason is not required for the given currency and country, this field is ignored. |
+| `counterparty_id` | `string \| null` | No | The ID of the counterparty created based on the recipient's details. :::note By default, the newly created counterparty is hidden from your counterparties list. To automatically save it when the link is claimed, pass the `save_counterparty` parameter set to `true`. Alternatively, you can add the recipient to your counterparties later from the list of transactions in the Business app. ::: |
+| `transaction_id` | `string \| null` | No | The ID of the created transaction. Returned only if the payout has been claimed. |
+| `cancellation_reason` | `string \| null` | No | The reason for which the payout link was cancelled. |
+
+
+
+---
+
+## list
+
+`payoutLinks.list`
+
+Get all the links that you have created, or use the query parameters to filter the results. The links are sorted by the `created_at` date in reverse chronological order. The returned links are paginated. The maximum number of payout links returned per page is specified by the `limit` parameter. To get to the next page, make a new request and use the `created_at` date of the last payout link returned in the previous response. This feature is available in the UK, the EEA, AU, and SG. For more information, see the guides: Send money via payout link (https://developer.revolut.com/docs/guides/manage-accounts/transfers/payout-links).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revolutbusiness.api.payoutLinks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `(created \| failed \| awaiting \| active \| expired \| cancelled \| processing \| processed)[]` | No | Retrieves links in the specified state(s). Use for filtering. To specify multiple values, follow this pattern: `state={VALUE1}&state={VALUE2}`. |
+| `created_before` | `string` | No | Retrieves links with `created_at` &lt; `created_before`. The default value is the current date and time at which you are calling the endpoint. Provided in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `limit` | `number` | No | The maximum number of links returned per page. To get to the next page, make a new request and use the `created_at` date of the last payout link returned in the previous response as the value for `created_before`. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  state?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  counterparty_name?: string | null,
+  save_counterparty?: boolean | null,
+  request_id?: string | null,
+  expiry_date?: string | null,
+  payout_methods?: string[] | null,
+  account_id?: string | null,
+  amount?: number | null,
+  currency?: string | null,
+  url?: string | null,
+  reference?: string | null,
+  transfer_reason_code?: string | null,
+  counterparty_id?: string | null,
+  transaction_id?: string | null,
+  cancellation_reason?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

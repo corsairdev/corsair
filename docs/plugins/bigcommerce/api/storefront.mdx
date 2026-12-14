@@ -1,0 +1,616 @@
+---
+title: "BigCommerce API: Storefront"
+sidebarTitle: "Storefront"
+description: "BigCommerce API reference for Storefront: 12 `bigcommerce.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BigCommerce API reference](/plugins/bigcommerce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createRedirectExportJob
+
+`storefront.createRedirectExportJob`
+
+Create Redirects Export Job. BigCommerce POST /v3/storefront/redirects/imex/export.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.storefront.createRedirectExportJob({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `number \| null` | No | The site ID for which you wish to export redirects. If no site ID is provided, the request exports all redirects for all sites. |
+| `redirect_ids` | `number[]` | No | A list of the redirect IDs you wish to export. If no redirect IDs are provided, the request exports all redirects for the given site selection. |
+| `include_dynamic_target_urls` | `boolean` | No | If true, the exported CSV will contain an additional read-only column containing the target URL for dynamic redirects. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## createRedirectImportJob
+
+`storefront.createRedirectImportJob`
+
+Create Redirects Import Job. BigCommerce POST /v3/storefront/redirects/imex/import.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.storefront.createRedirectImportJob({
+	import_file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `import_file` | `string \| object \| custom` | Yes | A CSV file containing a list of Redirects to be imported. The headers must be defined as follows: `Domain,Old Path,Manual URL/Path,Dynamic Target Type,Dynamic Target ID` Not every line will have a value for every column. |
+
+<AccordionGroup>
+<Accordion title="import_file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteManyCustomTemplateAssociations
+
+`storefront.deleteManyCustomTemplateAssociations`
+
+Delete Custom Template Associations. BigCommerce DELETE /v3/storefront/custom-template-associations.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.storefront.deleteManyCustomTemplateAssociations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id:in` | `number[]` | No | A comma-separated string that specifies a list of association IDs to delete. |
+| `channel_id` | `number` | No | Return results or act upon only template associations in the specified channel. |
+| `type` | `product \| category \| brand \| page` | No | Filter associations by type. |
+| `entity_id:in` | `number[]` | No | A comma-separated list of entity IDs to return or act upon. Must be used together with the `type` filter. Currently, all supported entities have integer-type IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BigCommerce accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteManyRedirects
+
+`storefront.deleteManyRedirects`
+
+Delete Redirects. BigCommerce DELETE /v3/storefront/redirects.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.storefront.deleteManyRedirects({
+	'id:in': [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id:in` | `number[]` | Yes | A comma-separated list of redirect IDs to delete explicitly. |
+| `site_id` | `number` | No | To delete all redirects for a given site, provide the site ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BigCommerce accepted the call; it answered with no body. |
+
+
+
+---
+
+## getRedirectExportDownload
+
+`storefront.getRedirectExportDownload`
+
+Download Redirect Export. BigCommerce GET /v3/storefront/redirects/imex/export/&#123;uuid&#125;/download.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.storefront.getRedirectExportDownload({ uuid: '0680dddc-473d-541e-9d89-7736e4356f9e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | The import-export job identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## listCustomTemplateAssociations
+
+`storefront.listCustomTemplateAssociations`
+
+List Custom Template Associations. BigCommerce GET /v3/storefront/custom-template-associations.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.storefront.listCustomTemplateAssociations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number` | No | Return results or act upon only template associations in the specified channel. |
+| `entity_id:in` | `number[]` | No | A comma-separated list of entity IDs to return or act upon. Must be used together with the `type` filter. Currently, all supported entities have integer-type IDs. |
+| `type` | `product \| category \| brand \| page` | No | Filter associations by type. |
+| `limit` | `number` | No | Number of results to return per page. |
+| `page` | `number` | No | Which page number to return, based on the limit value. Used to paginate large collections. |
+| `is_valid` | `boolean` | No | Optional toggle to filter for exclusively valid or invalid associations entries. An invalid entry is one where its file name does not match up to an existing custom layout file in the currently active theme for the channel. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  channel_id?: number | null,
+  entity_type?: string | null,
+  entity_id?: number | null,
+  file_name?: string | null,
+  is_valid?: boolean | null,
+  date_created?: string | null,
+  date_modified?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | null,
+    count?: number | null,
+    per_page?: number | null,
+    current_page?: number | null,
+    total_pages?: number | null,
+    links?: {
+      next?: string | null,
+      current?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRedirectExportEvents
+
+`storefront.listRedirectExportEvents`
+
+Open Redirect Export Event Stream. BigCommerce GET /v3/storefront/redirects/imex/export/&#123;uuid&#125;/events.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.storefront.listRedirectExportEvents({ uuid: '0680dddc-473d-541e-9d89-7736e4356f9e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | The import-export job identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The response body as text. |
+| `contentType` | `string \| null` | Yes | The content type BigCommerce answered with. |
+
+
+
+---
+
+## listRedirectImportEvents
+
+`storefront.listRedirectImportEvents`
+
+Open Redirect Import Event Stream. BigCommerce GET /v3/storefront/redirects/imex/import/&#123;uuid&#125;/events.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.storefront.listRedirectImportEvents({ uuid: '0680dddc-473d-541e-9d89-7736e4356f9e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | The import-export job identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The response body as text. |
+| `contentType` | `string \| null` | Yes | The content type BigCommerce answered with. |
+
+
+
+---
+
+## listRedirectImportExportJobs
+
+`storefront.listRedirectImportExportJobs`
+
+List Redirect Import-Export Jobs. BigCommerce GET /v3/storefront/redirects/imex/jobs.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.storefront.listRedirectImportExportJobs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | Filters results by redirect import-export job ID. |
+| `type` | `import \| export` | No | — |
+| `status` | `new \| working \| complete \| aborted \| failed` | No | — |
+| `limit` | `number` | No | Determines the number of items returned per page. The default is 10 items per page. |
+| `page` | `number` | No | Specifies the page number to return when the number of items returned exceeds the page limit. Used to paginate large collections. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  status?: string | null,
+  completed_items?: number | null,
+  failed_items?: number | null,
+  total_items?: number | null,
+  errors?: {
+    row?: number | null,
+    message?: string | null
+  }[] | null,
+  created_at?: string | null,
+  completed_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | null,
+    count?: number | null,
+    per_page?: number | null,
+    current_page?: number | null,
+    total_pages?: number | null,
+    links?: {
+      next?: string | null,
+      current?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRedirects
+
+`storefront.listRedirects`
+
+List Redirects. BigCommerce GET /v3/storefront/redirects.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.storefront.listRedirects({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `number` | No | Filters items by site ID. |
+| `id:in` | `number[]` | No | Filters items by redirect ID. Also accepts comma-separated values to filter for multiple redirects. |
+| `id:min` | `number` | No | Filters items by minimum redirect ID. |
+| `id:max` | `number` | No | Filters items by maximum redirect ID. |
+| `limit` | `number` | No | Controls the number of items to return per page. |
+| `page` | `number` | No | Specifies the page number in a limited (paginated) list of items. Used to paginate large collections. |
+| `sort` | `from_path \| type \| site_id \| id` | No | Field name to sort by. Since redirect IDs increment when new redirects are added, you can sort by ID to return results in redirect create date order. |
+| `direction` | `asc \| desc` | No | Sort direction. Acceptable values are `asc`, `desc`. |
+| `include` | `to_url[]` | No | Indicates whether to include redirect sub-resources. Only `to_url` is supported. |
+| `keyword` | `string` | No | Filters redirects by the specified keyword. Will only search from the beginning of a URL path. For example, `blue` will match `/blue` and `/blue-shirt` , **not** `/royal-blue-shirt`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  site_id?: number | null,
+  from_path?: string | null,
+  to?: {
+    type?: string | null,
+    entity_id?: number | null,
+    url?: string | null
+  } | null,
+  to_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | null,
+    count?: number | null,
+    per_page?: number | null,
+    current_page?: number | null,
+    total_pages?: number | null,
+    links?: {
+      next?: string | null,
+      current?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsertCustomTemplateAssociations
+
+`storefront.upsertCustomTemplateAssociations`
+
+Upsert Custom Template Associations. BigCommerce PUT /v3/storefront/custom-template-associations.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.storefront.upsertCustomTemplateAssociations({
+	body: [{
+		channel_id: 1,
+		entity_type: 'product',
+		entity_id: 1,
+		file_name: 'northwind-spring.zip',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  channel_id: number,
+  entity_type: product | category | brand | page,
+  entity_id: number,
+  file_name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## upsertRedirects
+
+`storefront.upsertRedirects`
+
+Upsert Redirects. BigCommerce PUT /v3/storefront/redirects.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.storefront.upsertRedirects({
+	body: [{ from_path: '/spring-sale/', site_id: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  from_path: string,
+  site_id: number,
+  to?: {
+    type?: product | brand | category | page | post | url,
+    entity_id?: number,
+    url?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  site_id?: number | null,
+  from_path?: string | null,
+  to?: {
+    type?: string | null,
+    entity_id?: number | null,
+    url?: string | null
+  } | null,
+  to_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | null,
+    count?: number | null,
+    per_page?: number | null,
+    current_page?: number | null,
+    total_pages?: number | null,
+    links?: {
+      next?: string | null,
+      current?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

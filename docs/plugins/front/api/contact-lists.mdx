@@ -1,0 +1,307 @@
+---
+title: "Front API: Contact Lists"
+sidebarTitle: "Contact Lists"
+description: "Front API reference for Contact Lists: 7 `front.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Front API reference](/plugins/front/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`contactLists.create`
+
+Create a new contact list in the oldest active workspace that the token has access to. If you need to specify the workspace, we recommend using the [Create team contact list](https://dev.frontapp.com/reference/create-team-contact-list) endpoint instead. Required scope: `contacts:write`
+
+**Risk:** `write`
+
+```ts
+await corsair.front.api.contactLists.create({ name: 'Customer Support' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the contact list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Front accepted the call; it answered with no body. |
+
+
+
+---
+
+## createByTeammates
+
+`contactLists.createByTeammates`
+
+Create a new contact list for the requested teammate. Required scope: `contacts:write`
+
+**Risk:** `write`
+
+```ts
+await corsair.front.api.contactLists.createByTeammates({ teammate_id: 'tea_37j', name: 'Customer Support' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teammate_id` | `string` | Yes | The teammate ID. Alternatively, you can supply an email as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). |
+| `name` | `string` | Yes | Name of the contact list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Front accepted the call; it answered with no body. |
+
+
+
+---
+
+## createByTeams
+
+`contactLists.createByTeams`
+
+Create a new contact list for the requested team (workspace). Required scope: `contacts:write`
+
+**Risk:** `write`
+
+```ts
+await corsair.front.api.contactLists.createByTeams({ team_id: 'tim_3qhl', name: 'Customer Support' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | The team ID |
+| `name` | `string` | Yes | Name of the contact list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Front accepted the call; it answered with no body. |
+
+
+
+---
+
+## delete
+
+`contactLists.delete`
+
+Delete a contact lists. Required scope: `contacts:delete`
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.front.api.contactLists.delete({ contact_list_id: 'lct_3qhl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_list_id` | `string` | Yes | The contact list ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Front accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`contactLists.list`
+
+List contact lists. Required scope: `contacts:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.contactLists.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_results full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      contacts?: string | null,
+      owner?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  is_private?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByTeammates
+
+`contactLists.listByTeammates`
+
+List the contact lists belonging to the requested teammate. Required scope: `contacts:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.contactLists.listByTeammates({ teammate_id: 'tea_37j' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teammate_id` | `string` | Yes | The teammate ID. Alternatively, you can supply an email as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_results full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      contacts?: string | null,
+      owner?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  is_private?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByTeams
+
+`contactLists.listByTeams`
+
+List contact lists belonging to the requested team (workspace). Required scope: `contacts:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.contactLists.listByTeams({ team_id: 'tim_3qhl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | The team ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_results full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      contacts?: string | null,
+      owner?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  is_private?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

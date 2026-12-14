@@ -1,0 +1,1761 @@
+---
+title: "HighLevel API: Products"
+sidebarTitle: "Products"
+description: "HighLevel API reference for Products: 26 `highlevel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HighLevel API reference](/plugins/highlevel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkUpdate.create
+
+`products.bulkUpdate.create`
+
+Bulk Update Products.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.products.bulkUpdate.create({
+	altId: '6578278e879ad2646715ba9c',
+	altType: 'location',
+	type: 'bulk-update-price',
+	productIds: ['6578278e879ad2646715ba9c'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `altId` | `string` | Yes | Location Id or Agency Id |
+| `altType` | `location` | Yes | — |
+| `type` | `bulk-update-price \| bulk-update-availability \| bulk-update-product-collection \| bulk-delete-products \| bulk-update-currency` | Yes | Type of bulk update operation |
+| `productIds` | `string[]` | Yes | Array of product IDs |
+| `filters` | `object` | No | Filters to apply when selectAll is true |
+| `price` | `object` | No | Price update configuration |
+| `compareAtPrice` | `object` | No | Compare at price update configuration |
+| `availability` | `boolean` | No | New availability status |
+| `collectionIds` | `string[]` | No | Array of collection IDs |
+| `currency` | `string` | No | Currency code |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  collectionIds?: string[],
+  productType?: string,
+  availableInStore?: boolean,
+  search?: string
+}
+```
+</Accordion>
+
+<Accordion title="price full type">
+
+```text
+{
+  type: INCREASE_BY_AMOUNT | REDUCE_BY_AMOUNT | SET_NEW_PRICE | INCREASE_BY_PERCENTAGE | REDUCE_BY_PERCENTAGE,
+  value: number,
+  roundToWhole?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="compareAtPrice full type">
+
+```text
+{
+  type: INCREASE_BY_AMOUNT | REDUCE_BY_AMOUNT | SET_NEW_PRICE | INCREASE_BY_PERCENTAGE | REDUCE_BY_PERCENTAGE,
+  value: number,
+  roundToWhole?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | Status of api action |
+| `message` | `string \| null` | No | Success message |
+
+
+
+---
+
+## bulkUpdateEdit.create
+
+`products.bulkUpdateEdit.create`
+
+Bulk Edit Products and Prices.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.products.bulkUpdateEdit.create({
+	altId: '6578278e879ad2646715ba9c',
+	altType: 'location',
+	products: [{ _id: '63d147176c5bbc30e9e091a4' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `altId` | `string` | Yes | Location Id or Agency Id |
+| `altType` | `location` | Yes | — |
+| `products` | `object[]` | Yes | Array of products to update. Note: The total count includes all prices within each product. |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  _id: string,
+  name?: string,
+  description?: string,
+  image?: string,
+  availableInStore?: boolean,
+  prices?: {
+    _id: string,
+    name?: string,
+    amount?: number,
+    currency?: string,
+    compareAtPrice?: number,
+    availableQuantity?: number,
+    trackInventory?: boolean,
+    allowOutOfStockPurchases?: boolean,
+    sku?: string,
+    trialPeriod?: number,
+    totalCycles?: number,
+    setupFee?: number,
+    shippingOptions?: {
+      weight?: {
+        value: number,
+        unit: kg | lb | g | oz
+      },
+      dimensions?: {
+        height: number,
+        width: number,
+        length: number,
+        unit: cm | in | m
+      }
+    },
+    recurring?: {
+      interval: day | month | week | year,
+      intervalCount: number
+    }
+  }[],
+  collectionIds?: string[],
+  isLabelEnabled?: boolean,
+  isTaxesEnabled?: boolean,
+  seo?: {
+    title?: string,
+    description?: string
+  },
+  slug?: string,
+  automaticTaxCategoryId?: string,
+  taxInclusive?: boolean,
+  taxes?: {
+  }[],
+  medias?: {
+  }[],
+  label?: {
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Success message |
+| `status` | `boolean \| null` | No | Operation status |
+| `updatedCount` | `number \| null` | No | Number of products updated |
+
+
+
+---
+
+## collections.create
+
+`products.collections.create`
+
+Create Product Collection.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.products.collections.create({
+	altId: '6578278e879ad2646715ba9c',
+	altType: 'location',
+	name: 'Quarterly planning',
+	slug: '15-mins',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `altId` | `string` | Yes | Location Id |
+| `altType` | `location` | Yes | The type of alt. For now it is only LOCATION |
+| `collectionId` | `string` | No | Unique Identifier of the Product Collection, Mongo Id |
+| `name` | `string` | Yes | Name of the Product Collection |
+| `slug` | `string` | Yes | Slug of the Product Collection which helps in navigation |
+| `image` | `string` | No | The URL of the image that is going to be displayed as the collection Thumbnail |
+| `seo` | `object` | No | The metadata information which will be displayed in SEO previews |
+
+<AccordionGroup>
+<Accordion title="seo full type">
+
+```text
+{
+  title?: string,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | created Collection |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | null,
+  altId?: string | null,
+  name?: string | null,
+  slug?: string | null,
+  image?: string | null,
+  seo?: {
+    title?: string | null,
+    description?: string | null
+  } | null,
+  createdAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## collections.delete
+
+`products.collections.delete`
+
+Delete Product Collection.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.highlevel.api.products.collections.delete({ collectionId: '65d71377c326ea78e1c47df5', altId: '6578278e879ad2646715ba9c', altType: 'location' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `string` | Yes | MongoId of the collection |
+| `altId` | `string` | Yes | Location Id |
+| `altType` | `location` | Yes | The type of alt. For now it is only LOCATION |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | Status of api action |
+| `message` | `string \| null` | No | Success message |
+
+
+
+---
+
+## collections.get
+
+`products.collections.get`
+
+Fetch Product Collections.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.products.collections.get({ altId: '6578278e879ad2646715ba9c', altType: 'location' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The maximum number of items to be included in a single page of results |
+| `offset` | `number` | No | The starting index of the page, indicating the position from which the results should be retrieved. |
+| `altId` | `string` | Yes | Location Id |
+| `altType` | `location` | Yes | The type of alt. For now it is only LOCATION |
+| `collectionIds` | `string` | No | Ids of the collections separated by comma(,) for search purposes |
+| `name` | `string` | No | Query to search collection based on names |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any[][] \| null` | No | Array of Collections |
+| `total` | `number \| null` | No | The total count of the collections present, which is useful to calculate the pagination |
+
+
+
+---
+
+## collections.getByCollectionId
+
+`products.collections.getByCollectionId`
+
+Get Details about individual product collection.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.products.collections.getByCollectionId({ collectionId: '65d71377c326ea78e1c47df5', altId: '6578278e879ad2646715ba9c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `string` | Yes | Collection Id |
+| `altId` | `string` | Yes | Location Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Collection Data |
+| `status` | `boolean \| null` | No | Status of the operation |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## collections.update
+
+`products.collections.update`
+
+Update Product Collection.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.products.collections.update({ collectionId: '65d71377c326ea78e1c47df5', altId: '6578278e879ad2646715ba9c', altType: 'location' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `string` | Yes | MongoId of the collection |
+| `altId` | `string` | Yes | Location Id |
+| `altType` | `location` | Yes | The type of alt. For now it is only LOCATION |
+| `name` | `string` | No | Name of the Product Collection |
+| `slug` | `string` | No | Slug of the Product Collection which helps in navigation |
+| `image` | `string` | No | The URL of the image that is going to be displayed as the collection Thumbnail |
+| `seo` | `object` | No | The metadata information which will be displayed in SEO previews |
+
+<AccordionGroup>
+<Accordion title="seo full type">
+
+```text
+{
+  title?: string,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | Status of api action |
+| `message` | `string \| null` | No | Success message |
+
+
+
+---
+
+## create
+
+`products.create`
+
+Create Product (POST /products/).
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.products.create({ name: 'Quarterly planning', locationId: '5DP41231LkQsiKESj6rh', productType: 'DIGITAL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the product. |
+| `locationId` | `string` | Yes | The unique identifier for the location. |
+| `description` | `string` | No | A brief description of the product. |
+| `productType` | `DIGITAL \| PHYSICAL \| SERVICE \| PHYSICAL/DIGITAL` | Yes | — |
+| `image` | `string` | No | The URL for the product image. |
+| `statementDescriptor` | `string` | No | The statement descriptor for the product. |
+| `availableInStore` | `boolean` | No | Indicates whether the product is available in-store. |
+| `medias` | `object[]` | No | An array of medias for the product. |
+| `variants` | `object[]` | No | An array of variants for the product. |
+| `collectionIds` | `string[]` | No | An array of category Ids for the product |
+| `isTaxesEnabled` | `boolean` | No | Are there any taxes attached to the product. If this is true, taxes array cannot be empty. |
+| `taxes` | `string[]` | No | List of ids of Taxes attached to the Product. If taxes are passed, isTaxesEnabled should be true. |
+| `automaticTaxCategoryId` | `string` | No | Tax category ID for Automatic taxes calculation. |
+| `isLabelEnabled` | `boolean` | No | Is the product label enabled. If this is true, label object cannot be empty. |
+| `label` | `object` | No | Details for Product Label |
+| `slug` | `string` | No | The slug using which the product navigation will be handled |
+| `seo` | `object` | No | SEO data for the product that will be displayed in the preview |
+| `taxInclusive` | `boolean` | No | Whether the taxes should be included in the purchase price |
+
+<AccordionGroup>
+<Accordion title="medias full type">
+
+```text
+{
+  id: string,
+  title?: string,
+  url: string,
+  type: image | video,
+  isFeatured?: boolean,
+  priceIds?: any[][]
+}[]
+```
+</Accordion>
+
+<Accordion title="variants full type">
+
+```text
+{
+  id: string,
+  name: string,
+  options: {
+    id: string,
+    name: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="label full type">
+
+```text
+{
+  title: string,
+  startDate?: string,
+  endDate?: string
+}
+```
+</Accordion>
+
+<Accordion title="seo full type">
+
+```text
+{
+  title?: string,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | The unique identifier for the product. |
+| `description` | `string \| null` | No | product description |
+| `variants` | `object[] \| null` | No | An array of variants for the product. |
+| `locationId` | `string \| null` | No | The unique identifier for the location. |
+| `name` | `string \| null` | No | The name of the product. |
+| `productType` | `string \| null` | No | The type of the product (e.g., PHYSICAL). |
+| `availableInStore` | `boolean \| null` | No | Indicates whether the product is available in-store. |
+| `createdAt` | `string \| null` | No | The creation timestamp of the product. |
+| `updatedAt` | `string \| null` | No | The last update timestamp of the product. |
+| `statementDescriptor` | `string \| null` | No | The statement descriptor for the product. |
+| `image` | `string \| null` | No | The URL for the product image. |
+| `collectionIds` | `string[] \| null` | No | An array of category Ids for the product |
+| `isTaxesEnabled` | `boolean \| null` | No | The field indicates whether taxes are enabled for the product or not. |
+| `taxes` | `string[] \| null` | No | An array of ids of Taxes attached to the Product. If the expand query includes tax, the taxes will be of type `ProductTaxDto`. Please refer to the `ProductTaxDto` for additional details. |
+| `automaticTaxCategoryId` | `string \| null` | No | Tax category ID for Automatic taxes calculation. |
+| `label` | `object \| null` | No | The Product label details |
+| `slug` | `string \| null` | No | The slug of the product by which the product will be navigated |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  options?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="label full type">
+
+```text
+{
+  title?: string | null,
+  startDate?: string | null,
+  endDate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`products.delete`
+
+Delete Product by ID.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.highlevel.api.products.delete({ productId: '6578278e879ad2646715ba9c', locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | ID or the slug of the product that needs to be returned |
+| `locationId` | `string` | Yes | location Id |
+| `sendWishlistStatus` | `boolean` | No | Parameter which will decide whether to show the wishlisting status of products |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | returns true if the product is successfully deleted |
+
+
+
+---
+
+## get
+
+`products.get`
+
+Get Product by ID (GET /products/&#123;productId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.products.get({ productId: '6578278e879ad2646715ba9c', locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | ID or the slug of the product that needs to be returned |
+| `locationId` | `string` | Yes | location Id |
+| `sendWishlistStatus` | `boolean` | No | Parameter which will decide whether to show the wishlisting status of products |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | The unique identifier for the product. |
+| `description` | `string \| null` | No | product description |
+| `variants` | `object[] \| null` | No | An array of variants for the product. |
+| `locationId` | `string \| null` | No | The unique identifier for the location. |
+| `name` | `string \| null` | No | The name of the product. |
+| `productType` | `string \| null` | No | The type of the product (e.g., PHYSICAL). |
+| `availableInStore` | `boolean \| null` | No | Indicates whether the product is available in-store. |
+| `createdAt` | `string \| null` | No | The creation timestamp of the product. |
+| `updatedAt` | `string \| null` | No | The last update timestamp of the product. |
+| `statementDescriptor` | `string \| null` | No | The statement descriptor for the product. |
+| `image` | `string \| null` | No | The URL for the product image. |
+| `collectionIds` | `string[] \| null` | No | An array of category Ids for the product |
+| `isTaxesEnabled` | `boolean \| null` | No | The field indicates whether taxes are enabled for the product or not. |
+| `taxes` | `string[] \| null` | No | An array of ids of Taxes attached to the Product. If the expand query includes tax, the taxes will be of type `ProductTaxDto`. Please refer to the `ProductTaxDto` for additional details. |
+| `automaticTaxCategoryId` | `string \| null` | No | Tax category ID for Automatic taxes calculation. |
+| `label` | `object \| null` | No | The Product label details |
+| `slug` | `string \| null` | No | The slug of the product by which the product will be navigated |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  options?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="label full type">
+
+```text
+{
+  title?: string | null,
+  startDate?: string | null,
+  endDate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## inventory.create
+
+`products.inventory.create`
+
+Update Inventory (POST /products/inventory).
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.products.inventory.create({
+	altId: '6578278e879ad2646715ba9c',
+	altType: 'location',
+	items: [{ priceId: '6578278e879ad2646715ba9c' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `altId` | `string` | Yes | Location Id or Agency Id |
+| `altType` | `location` | Yes | — |
+| `items` | `object[]` | Yes | Array of items to update in the inventory. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  priceId: string,
+  availableQuantity?: number,
+  allowOutOfStockPurchases?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | Status of api action |
+| `message` | `string \| null` | No | Success message |
+
+
+
+---
+
+## inventory.list
+
+`products.inventory.list`
+
+List Inventory (GET /products/inventory).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.products.inventory.list({ altId: '6578278e879ad2646715ba9c', altType: 'location' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The maximum number of items to be included in a single page of results |
+| `offset` | `number` | No | The starting index of the page, indicating the position from which the results should be retrieved. |
+| `altId` | `string` | Yes | Location Id or Agency Id |
+| `altType` | `location` | Yes | — |
+| `search` | `string` | No | Search string for Variant Search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inventory` | `object[] \| null` | No | List of inventory items |
+| `total` | `object \| null` | No | Total count of inventory items |
+
+<AccordionGroup>
+<Accordion title="inventory full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  availableQuantity?: number | null,
+  sku?: string | null,
+  allowOutOfStockPurchases?: boolean | null,
+  product?: string | null,
+  updatedAt?: string | null,
+  image?: string | null,
+  productName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="total full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## price.create
+
+`products.price.create`
+
+Create Price for a Product.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.products.price.create({
+	productId: '6578278e879ad2646715ba9c',
+	name: 'Quarterly planning',
+	type: 'one_time',
+	currency: 'USD',
+	amount: 1,
+	locationId: '5DP41231LkQsiKESj6rh',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | ID of the product that needs to be used |
+| `name` | `string` | Yes | The name of the price. |
+| `type` | `one_time \| recurring` | Yes | The type of the price. |
+| `currency` | `string` | Yes | The currency of the price. |
+| `amount` | `number` | Yes | The amount of the price. ( min: 0 ) |
+| `recurring` | `object` | No | The recurring details of the price (if type is recurring). |
+| `description` | `string` | No | A brief description of the price. |
+| `membershipOffers` | `object[]` | No | An array of membership offers associated with the price. |
+| `trialPeriod` | `number` | No | The trial period duration in days (if applicable). |
+| `totalCycles` | `number` | No | The total number of billing cycles for the price. ( min: 1 ) |
+| `setupFee` | `number` | No | The setup fee for the price. |
+| `variantOptionIds` | `string[]` | No | An array of variant option IDs associated with the price. |
+| `compareAtPrice` | `number` | No | The compare at price for the price. |
+| `locationId` | `string` | Yes | The unique identifier of the location associated with the price. |
+| `userId` | `string` | No | The unique identifier of the user who created the price. |
+| `meta` | `object` | No | Additional metadata associated with the price. |
+| `trackInventory` | `boolean` | No | Need to track inventory stock quantity |
+| `availableQuantity` | `number` | No | Available inventory stock quantity |
+| `allowOutOfStockPurchases` | `boolean` | No | Continue selling when out of stock |
+| `sku` | `string` | No | The unique identifier of the SKU associated with the price |
+| `shippingOptions` | `object` | No | Shipping options of the Price |
+| `isDigitalProduct` | `boolean` | No | Is the product a digital product |
+| `digitalDelivery` | `string[]` | No | Digital delivery options |
+
+<AccordionGroup>
+<Accordion title="recurring full type">
+
+```text
+{
+  interval: day | month | week | year,
+  intervalCount: number
+}
+```
+</Accordion>
+
+<Accordion title="membershipOffers full type">
+
+```text
+{
+  label: string,
+  value: string,
+  _id: string
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  source: stripe | woocommerce | shopify,
+  sourceId?: string,
+  stripePriceId: string,
+  internalSource: agency_plan | funnel | membership | communities | gokollab | calendar
+}
+```
+</Accordion>
+
+<Accordion title="shippingOptions full type">
+
+```text
+{
+  weight?: {
+    value: number,
+    unit: kg | lb | g | oz
+  },
+  dimensions?: {
+    height: number,
+    width: number,
+    length: number,
+    unit: cm | in | m
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | The unique identifier for the price. |
+| `membershipOffers` | `object[] \| null` | No | An array of membership offers associated with the price. |
+| `variantOptionIds` | `string[] \| null` | No | An array of variant option IDs associated with the price. |
+| `locationId` | `string \| null` | No | The unique identifier for the location. |
+| `product` | `string \| null` | No | The unique identifier for the associated product. |
+| `userId` | `string \| null` | No | The unique identifier for the user. |
+| `name` | `string \| null` | No | The name of the price. |
+| `type` | `string \| null` | No | The type of the price (e.g., one_time). |
+| `currency` | `string \| null` | No | The currency code for the price. |
+| `amount` | `number \| null` | No | The amount of the price. |
+| `recurring` | `object \| null` | No | The recurring details of the price (if type is recurring). |
+| `createdAt` | `string \| null` | No | The creation timestamp of the price. |
+| `updatedAt` | `string \| null` | No | The last update timestamp of the price. |
+| `compareAtPrice` | `number \| null` | No | The compare-at price for comparison purposes. |
+| `trackInventory` | `boolean \| null` | No | Indicates whether inventory tracking is enabled. |
+| `availableQuantity` | `number \| null` | No | Available inventory stock quantity |
+| `allowOutOfStockPurchases` | `boolean \| null` | No | Continue selling when out of stock |
+
+<AccordionGroup>
+<Accordion title="membershipOffers full type">
+
+```text
+{
+  label?: string | null,
+  value?: string | null,
+  _id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recurring full type">
+
+```text
+{
+  interval?: string | null,
+  intervalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## price.delete
+
+`products.price.delete`
+
+Delete Price by ID for a Product.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.highlevel.api.products.price.delete({ productId: '6578278e879ad2646715ba9c', priceId: '6578278e879ad2646715ba9c', locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | ID of the product that needs to be used |
+| `priceId` | `string` | Yes | ID of the price that needs to be returned |
+| `locationId` | `string` | Yes | location Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | returns true if the price is successfully deleted |
+
+
+
+---
+
+## price.get
+
+`products.price.get`
+
+Get Price by ID for a Product.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.products.price.get({ productId: '6578278e879ad2646715ba9c', priceId: '6578278e879ad2646715ba9c', locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | ID of the product that needs to be used |
+| `priceId` | `string` | Yes | ID of the price that needs to be returned |
+| `locationId` | `string` | Yes | location Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | The unique identifier for the price. |
+| `membershipOffers` | `object[] \| null` | No | An array of membership offers associated with the price. |
+| `variantOptionIds` | `string[] \| null` | No | An array of variant option IDs associated with the price. |
+| `locationId` | `string \| null` | No | The unique identifier for the location. |
+| `product` | `string \| null` | No | The unique identifier for the associated product. |
+| `userId` | `string \| null` | No | The unique identifier for the user. |
+| `name` | `string \| null` | No | The name of the price. |
+| `type` | `string \| null` | No | The type of the price (e.g., one_time). |
+| `currency` | `string \| null` | No | The currency code for the price. |
+| `amount` | `number \| null` | No | The amount of the price. |
+| `recurring` | `object \| null` | No | The recurring details of the price (if type is recurring). |
+| `createdAt` | `string \| null` | No | The creation timestamp of the price. |
+| `updatedAt` | `string \| null` | No | The last update timestamp of the price. |
+| `compareAtPrice` | `number \| null` | No | The compare-at price for comparison purposes. |
+| `trackInventory` | `boolean \| null` | No | Indicates whether inventory tracking is enabled. |
+| `availableQuantity` | `number \| null` | No | Available inventory stock quantity |
+| `allowOutOfStockPurchases` | `boolean \| null` | No | Continue selling when out of stock |
+
+<AccordionGroup>
+<Accordion title="membershipOffers full type">
+
+```text
+{
+  label?: string | null,
+  value?: string | null,
+  _id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recurring full type">
+
+```text
+{
+  interval?: string | null,
+  intervalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## price.list
+
+`products.price.list`
+
+List Prices for a Product.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.products.price.list({ productId: '6578278e879ad2646715ba9c', locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | ID of the product that needs to be used |
+| `limit` | `number` | No | The maximum number of items to be included in a single page of results |
+| `offset` | `number` | No | The starting index of the page, indicating the position from which the results should be retrieved. |
+| `locationId` | `string` | Yes | The unique identifier for the location. |
+| `ids` | `string` | No | To filter the response only with the given price ids, Please provide with comma separated |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prices` | `object[] \| null` | No | An array of prices |
+| `total` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="prices full type">
+
+```text
+{
+  _id?: string | null,
+  membershipOffers?: {
+    label?: string | null,
+    value?: string | null,
+    _id?: string | null
+  }[] | null,
+  variantOptionIds?: string[] | null,
+  locationId?: string | null,
+  product?: string | null,
+  userId?: string | null,
+  name?: string | null,
+  type?: string | null,
+  currency?: string | null,
+  amount?: number | null,
+  recurring?: {
+    interval?: string | null,
+    intervalCount?: number | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  compareAtPrice?: number | null,
+  trackInventory?: boolean | null,
+  availableQuantity?: number | null,
+  allowOutOfStockPurchases?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## price.update
+
+`products.price.update`
+
+Update Price by ID for a Product.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.products.price.update({
+	productId: '6578278e879ad2646715ba9c',
+	priceId: '6578278e879ad2646715ba9c',
+	name: 'Quarterly planning',
+	type: 'one_time',
+	currency: 'USD',
+	amount: 1,
+	locationId: '5DP41231LkQsiKESj6rh',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | ID of the product that needs to be used |
+| `priceId` | `string` | Yes | ID of the price that needs to be returned |
+| `name` | `string` | Yes | The name of the price. |
+| `type` | `one_time \| recurring` | Yes | The type of the price. |
+| `currency` | `string` | Yes | The currency of the price. |
+| `amount` | `number` | Yes | The amount of the price. ( min: 0 ) |
+| `recurring` | `object` | No | The recurring details of the price (if type is recurring). |
+| `description` | `string` | No | A brief description of the price. |
+| `membershipOffers` | `object[]` | No | An array of membership offers associated with the price. |
+| `trialPeriod` | `number` | No | The trial period duration in days (if applicable). |
+| `totalCycles` | `number` | No | The total number of billing cycles for the price. ( min: 1 ) |
+| `setupFee` | `number` | No | The setup fee for the price. |
+| `variantOptionIds` | `string[]` | No | An array of variant option IDs associated with the price. |
+| `compareAtPrice` | `number` | No | The compare at price for the price. |
+| `locationId` | `string` | Yes | The unique identifier of the location associated with the price. |
+| `userId` | `string` | No | The unique identifier of the user who created the price. |
+| `meta` | `object` | No | Additional metadata associated with the price. |
+| `trackInventory` | `boolean` | No | Need to track inventory stock quantity |
+| `availableQuantity` | `number` | No | Available inventory stock quantity |
+| `allowOutOfStockPurchases` | `boolean` | No | Continue selling when out of stock |
+| `sku` | `string` | No | The unique identifier of the SKU associated with the price |
+| `shippingOptions` | `object` | No | Shipping options of the Price |
+| `isDigitalProduct` | `boolean` | No | Is the product a digital product |
+| `digitalDelivery` | `string[]` | No | Digital delivery options |
+
+<AccordionGroup>
+<Accordion title="recurring full type">
+
+```text
+{
+  interval: day | month | week | year,
+  intervalCount: number
+}
+```
+</Accordion>
+
+<Accordion title="membershipOffers full type">
+
+```text
+{
+  label: string,
+  value: string,
+  _id: string
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  source: stripe | woocommerce | shopify,
+  sourceId?: string,
+  stripePriceId: string,
+  internalSource: agency_plan | funnel | membership | communities | gokollab | calendar
+}
+```
+</Accordion>
+
+<Accordion title="shippingOptions full type">
+
+```text
+{
+  weight?: {
+    value: number,
+    unit: kg | lb | g | oz
+  },
+  dimensions?: {
+    height: number,
+    width: number,
+    length: number,
+    unit: cm | in | m
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | The unique identifier for the price. |
+| `membershipOffers` | `object[] \| null` | No | An array of membership offers associated with the price. |
+| `variantOptionIds` | `string[] \| null` | No | An array of variant option IDs associated with the price. |
+| `locationId` | `string \| null` | No | The unique identifier for the location. |
+| `product` | `string \| null` | No | The unique identifier for the associated product. |
+| `userId` | `string \| null` | No | The unique identifier for the user. |
+| `name` | `string \| null` | No | The name of the price. |
+| `type` | `string \| null` | No | The type of the price (e.g., one_time). |
+| `currency` | `string \| null` | No | The currency code for the price. |
+| `amount` | `number \| null` | No | The amount of the price. |
+| `recurring` | `object \| null` | No | The recurring details of the price (if type is recurring). |
+| `createdAt` | `string \| null` | No | The creation timestamp of the price. |
+| `updatedAt` | `string \| null` | No | The last update timestamp of the price. |
+| `compareAtPrice` | `number \| null` | No | The compare-at price for comparison purposes. |
+| `trackInventory` | `boolean \| null` | No | Indicates whether inventory tracking is enabled. |
+| `availableQuantity` | `number \| null` | No | Available inventory stock quantity |
+| `allowOutOfStockPurchases` | `boolean \| null` | No | Continue selling when out of stock |
+
+<AccordionGroup>
+<Accordion title="membershipOffers full type">
+
+```text
+{
+  label?: string | null,
+  value?: string | null,
+  _id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recurring full type">
+
+```text
+{
+  interval?: string | null,
+  intervalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reviews.delete
+
+`products.reviews.delete`
+
+Delete Product Review.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.highlevel.api.products.reviews.delete({
+	reviewId: '6578278e879ad2646715ba9c',
+	altId: '6578278e879ad2646715ba9c',
+	altType: 'location',
+	productId: '6578278e879ad2646715ba9c',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reviewId` | `string` | Yes | Review Id |
+| `altId` | `string` | Yes | Location Id or Agency Id |
+| `altType` | `location` | Yes | — |
+| `productId` | `string` | Yes | Product Id of the product |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | Status of api action |
+| `message` | `string \| null` | No | Success message |
+
+
+
+---
+
+## reviews.get
+
+`products.reviews.get`
+
+Fetch Product Reviews.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.products.reviews.get({ altId: '6578278e879ad2646715ba9c', altType: 'location' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `altId` | `string` | Yes | Location Id or Agency Id |
+| `altType` | `location` | Yes | — |
+| `limit` | `number` | No | The maximum number of items to be included in a single page of results |
+| `offset` | `number` | No | The starting index of the page, indicating the position from which the results should be retrieved. |
+| `sortField` | `createdAt \| rating` | No | The field upon which the sort should be applied |
+| `sortOrder` | `asc \| desc` | No | The order of sort which should be applied for the sortField |
+| `rating` | `number` | No | Key to filter the ratings |
+| `startDate` | `string` | No | The start date for filtering reviews |
+| `endDate` | `string` | No | The end date for filtering reviews |
+| `productId` | `string` | No | Comma-separated list of product IDs |
+| `storeId` | `string` | No | Comma-separated list of store IDs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any[][] \| null` | No | Array of Collections |
+| `total` | `number \| null` | No | The total count of the collections present, which is useful to calculate the pagination |
+
+
+
+---
+
+## reviews.update
+
+`products.reviews.update`
+
+Update Product Reviews.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.products.reviews.update({
+	reviewId: '6578278e879ad2646715ba9c',
+	altId: '6578278e879ad2646715ba9c',
+	altType: 'location',
+	productId: '6578278e879ad2646715ba9c',
+	status: 'PUBLISHED',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reviewId` | `string` | Yes | Review Id |
+| `altId` | `string` | Yes | Location Id or Agency Id |
+| `altType` | `location` | Yes | — |
+| `productId` | `string` | Yes | Product Id |
+| `status` | `string` | Yes | Status of the review |
+| `reply` | `object[]` | No | Reply of the review |
+| `rating` | `number` | No | Rating of the product |
+| `headline` | `string` | No | Headline of the Review |
+| `detail` | `string` | No | Detailed Review of the product |
+
+<AccordionGroup>
+<Accordion title="reply full type">
+
+```text
+{
+  headline: string,
+  comment: string,
+  user: {
+    name: string,
+    email: string,
+    phone?: string,
+    isCustomer?: boolean
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | Status of api action |
+| `message` | `string \| null` | No | Success message |
+
+
+
+---
+
+## reviewsBulkUpdate.create
+
+`products.reviewsBulkUpdate.create`
+
+Update Product Reviews.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.products.reviewsBulkUpdate.create({
+	altId: '6578278e879ad2646715ba9c',
+	altType: 'location',
+	reviews: [{ reviewId: '6578278e879ad2646715ba9c', productId: '6578278e879ad2646715ba9c', storeId: '3SwdhCu3svxI8AKsPJt6' }],
+	status: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `altId` | `string` | Yes | Location Id or Agency Id |
+| `altType` | `location` | Yes | — |
+| `reviews` | `object[]` | Yes | Array of Product Reviews |
+| `status` | `object` | Yes | Status of the review |
+
+<AccordionGroup>
+<Accordion title="reviews full type">
+
+```text
+{
+  reviewId: string,
+  productId: string,
+  storeId: string
+}[]
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | Status of api action |
+| `message` | `string \| null` | No | Success message |
+
+
+
+---
+
+## reviewsCount.get
+
+`products.reviewsCount.get`
+
+Fetch Review Count as per status.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.products.reviewsCount.get({ altId: '6578278e879ad2646715ba9c', altType: 'location' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `altId` | `string` | Yes | Location Id or Agency Id |
+| `altType` | `location` | Yes | — |
+| `rating` | `number` | No | Key to filter the ratings |
+| `startDate` | `string` | No | The start date for filtering reviews |
+| `endDate` | `string` | No | The end date for filtering reviews |
+| `productId` | `string` | No | Comma-separated list of product IDs |
+| `storeId` | `string` | No | Comma-separated list of store IDs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any[][] \| null` | No | Array of review status counts |
+
+
+
+---
+
+## store.create
+
+`products.store.create`
+
+Action to include/exclude the product in store.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.products.store.create({
+	storeId: '3SwdhCu3svxI8AKsPJt6',
+	altId: '6578278e879ad2646715ba9c',
+	altType: 'location',
+	action: 'include',
+	productIds: ['6578278e879ad2646715ba9c'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | Products related to the store |
+| `altId` | `string` | Yes | Location Id or Agency Id |
+| `altType` | `location` | Yes | — |
+| `action` | `include \| exclude` | Yes | Action to include or exclude the product from the store |
+| `productIds` | `string[]` | Yes | Array of product IDs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | Status of api action |
+| `message` | `string \| null` | No | Success message |
+
+
+
+---
+
+## storePriority.create
+
+`products.storePriority.create`
+
+Update product display priorities in store.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.products.storePriority.create({
+	storeId: '3SwdhCu3svxI8AKsPJt6',
+	altId: '6578278e879ad2646715ba9c',
+	altType: 'location',
+	products: [['Quarterly planning']],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | Products related to the store |
+| `altId` | `string` | Yes | Location Id or Agency Id |
+| `altType` | `location` | Yes | — |
+| `products` | `any[][]` | Yes | Array of products with their display priorities |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HighLevel accepted the call; it answered with no body. |
+
+
+
+---
+
+## storeStats.get
+
+`products.storeStats.get`
+
+Fetch Product Store Stats.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.products.storeStats.get({ storeId: '3SwdhCu3svxI8AKsPJt6', altId: '6578278e879ad2646715ba9c', altType: 'location' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | Products related to the store |
+| `altId` | `string` | Yes | Location Id or Agency Id |
+| `altType` | `location` | Yes | — |
+| `search` | `string` | No | The name of the product for searching. |
+| `collectionIds` | `string` | No | Filter by product collection Ids. Supports comma separated values |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalProducts` | `number \| null` | No | Total number of products |
+| `includedInStore` | `number \| null` | No | Number of products included in the store |
+| `excludedFromStore` | `number \| null` | No | Number of products excluded from the store |
+
+
+
+---
+
+## update
+
+`products.update`
+
+Update Product by ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.products.update({
+	productId: '6578278e879ad2646715ba9c',
+	name: 'Quarterly planning',
+	locationId: '5DP41231LkQsiKESj6rh',
+	productType: 'DIGITAL',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | ID or the slug of the product that needs to be returned |
+| `name` | `string` | Yes | The name of the product. |
+| `locationId` | `string` | Yes | The unique identifier for the location. |
+| `description` | `string` | No | A brief description of the product. |
+| `productType` | `DIGITAL \| PHYSICAL \| SERVICE \| PHYSICAL/DIGITAL` | Yes | — |
+| `image` | `string` | No | The URL for the product image. |
+| `statementDescriptor` | `string` | No | The statement descriptor for the product. |
+| `availableInStore` | `boolean` | No | Indicates whether the product is available in-store. |
+| `medias` | `object[]` | No | An array of medias for the product. |
+| `variants` | `object[]` | No | An array of variants for the product. |
+| `collectionIds` | `string[]` | No | An array of category Ids for the product |
+| `isTaxesEnabled` | `boolean` | No | Are there any taxes attached to the product. If this is true, taxes array cannot be empty. |
+| `taxes` | `string[]` | No | List of ids of Taxes attached to the Product. If taxes are passed, isTaxesEnabled should be true. |
+| `automaticTaxCategoryId` | `string` | No | Tax category ID for Automatic taxes calculation. |
+| `isLabelEnabled` | `boolean` | No | Is the product label enabled. If this is true, label object cannot be empty. |
+| `label` | `object` | No | Details for Product Label |
+| `slug` | `string` | No | The slug using which the product navigation will be handled |
+| `seo` | `object` | No | SEO data for the product that will be displayed in the preview |
+| `taxInclusive` | `boolean` | No | Whether the taxes should be included in the purchase price |
+| `prices` | `string[]` | No | The prices of the product |
+
+<AccordionGroup>
+<Accordion title="medias full type">
+
+```text
+{
+  id: string,
+  title?: string,
+  url: string,
+  type: image | video,
+  isFeatured?: boolean,
+  priceIds?: any[][]
+}[]
+```
+</Accordion>
+
+<Accordion title="variants full type">
+
+```text
+{
+  id: string,
+  name: string,
+  options: {
+    id: string,
+    name: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="label full type">
+
+```text
+{
+  title: string,
+  startDate?: string,
+  endDate?: string
+}
+```
+</Accordion>
+
+<Accordion title="seo full type">
+
+```text
+{
+  title?: string,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | The unique identifier for the product. |
+| `description` | `string \| null` | No | product description |
+| `variants` | `object[] \| null` | No | An array of variants for the product. |
+| `locationId` | `string \| null` | No | The unique identifier for the location. |
+| `name` | `string \| null` | No | The name of the product. |
+| `productType` | `string \| null` | No | The type of the product (e.g., PHYSICAL). |
+| `availableInStore` | `boolean \| null` | No | Indicates whether the product is available in-store. |
+| `createdAt` | `string \| null` | No | The creation timestamp of the product. |
+| `updatedAt` | `string \| null` | No | The last update timestamp of the product. |
+| `statementDescriptor` | `string \| null` | No | The statement descriptor for the product. |
+| `image` | `string \| null` | No | The URL for the product image. |
+| `collectionIds` | `string[] \| null` | No | An array of category Ids for the product |
+| `isTaxesEnabled` | `boolean \| null` | No | The field indicates whether taxes are enabled for the product or not. |
+| `taxes` | `string[] \| null` | No | An array of ids of Taxes attached to the Product. If the expand query includes tax, the taxes will be of type `ProductTaxDto`. Please refer to the `ProductTaxDto` for additional details. |
+| `automaticTaxCategoryId` | `string \| null` | No | Tax category ID for Automatic taxes calculation. |
+| `label` | `object \| null` | No | The Product label details |
+| `slug` | `string \| null` | No | The slug of the product by which the product will be navigated |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  options?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="label full type">
+
+```text
+{
+  title?: string | null,
+  startDate?: string | null,
+  endDate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

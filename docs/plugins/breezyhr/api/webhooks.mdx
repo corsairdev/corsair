@@ -1,0 +1,437 @@
+---
+title: "Breezy HR API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Breezy HR API reference for Webhooks: 7 `breezyhr.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Breezy HR API reference](/plugins/breezyhr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Creates a new webhook endpoint for the company and subscribes it to the specified event types, so matching events are delivered to the given URL as they occur. Each company is limited to 10 webhook endpoints — exceeding this quota returns a 429. The `secret` field in the response (used to verify payload signatures) is returned only on this create call and cannot be retrieved again afterward, so store it securely.
+
+**Risk:** `write`
+
+```ts
+await corsair.breezyhr.api.webhooks.create({
+	companyId: 'example-company',
+	url: 'https://example.com/article',
+	events: ['candidateAdded'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | — |
+| `url` | `string` | Yes | Webhook delivery target. Must be an HTTPS URL. HTTP and private/internal IP ranges (RFC 1918, link-local, loopback, cloud metadata endpoints) are rejected at registration time. Hostname is resolved and validated to prevent DNS rebinding attacks. |
+| `description` | `string` | No | — |
+| `events` | `(candidateAdded \| candidateDeleted \| candidateStatusUpdated \| candidateResumeAdded \| candidateResumeUpdated \| companyPositionAdded \| companyPositionUpdated \| companyPositionDeleted \| companyPositionStateUpdated \| companyNotePosted \| companyNoteUpdated \| companyNoteDeleted)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Webhook endpoint ID. Note — uses `id` not `_id`. |
+| `url` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `events` | `string[] \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `stats` | `object \| null` | No | — |
+| `auto_disabled_at` | `string \| null \| null` | No | — |
+| `auto_disabled_reason` | `any \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `secret_prefix` | `string \| null` | No | First few characters of the signing secret. The full secret is only returned on creation. |
+| `secret` | `string \| null` | No | Full HMAC signing secret. Only returned on creation. |
+
+<AccordionGroup>
+<Accordion title="stats full type">
+
+```text
+{
+  successful_deliveries?: number | null,
+  failed_deliveries?: number | null,
+  last_delivery_at?: string | null | null,
+  last_success_at?: string | null | null,
+  last_failure_at?: string | null | null,
+  last_failure_status_code?: any | null | null,
+  last_failure_error_type?: any | null | null,
+  last_failure_message?: any | null | null,
+  consecutive_failures?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Permanently deletes the specified webhook endpoint so it stops receiving any further event deliveries. Note: the response is a `200` JSON confirmation object (`success`, `message`, `endpoint_id`), not an empty body.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.breezyhr.api.webhooks.delete({ companyId: 'example-company', endpointId: 'endpoint-42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | — |
+| `endpointId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `endpoint_id` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Retrieves a single webhook endpoint's configuration and delivery stats by its ID. The response includes `url`, `description`, `events`, `status`, `enabled`, delivery `stats` (success/failure counts, last delivery timestamps), auto-disable state, and `secret_prefix` — the full signing secret is only ever returned when the endpoint is created, not here. Visibility is scoped to the caller: customer-authenticated requests see company-owned webhooks (shared across the company's users/tokens), while partner/integration callers see only the webhooks they own; an endpoint outside the caller's scope returns 404 the same as a nonexistent one.
+
+**Risk:** `read`
+
+```ts
+await corsair.breezyhr.api.webhooks.get({ companyId: 'example-company', endpointId: 'endpoint-42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | — |
+| `endpointId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Webhook endpoint ID. Note — uses `id` not `_id`. |
+| `url` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `events` | `string[] \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `stats` | `object \| null` | No | — |
+| `auto_disabled_at` | `string \| null \| null` | No | — |
+| `auto_disabled_reason` | `any \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `secret_prefix` | `string \| null` | No | First few characters of the signing secret. The full secret is only returned on creation. |
+
+<AccordionGroup>
+<Accordion title="stats full type">
+
+```text
+{
+  successful_deliveries?: number | null,
+  failed_deliveries?: number | null,
+  last_delivery_at?: string | null | null,
+  last_success_at?: string | null | null,
+  last_failure_at?: string | null | null,
+  last_failure_status_code?: any | null | null,
+  last_failure_error_type?: any | null | null,
+  last_failure_message?: any | null | null,
+  consecutive_failures?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+Lists the webhook endpoints configured for the company, along with quota usage. Returns a `data` array of endpoints (`id`, `url`, `description`, `events`, `status`, `enabled`, delivery `stats`, auto-disable info, `secret_prefix`, timestamps) and a `meta` object with `total` and a `quota` breakdown (`current`, `limit`, `available`, `exceeded`) against the per-company webhook limit. Results are sorted by creation date descending and capped at 100 endpoints; there is no pagination parameter. Visibility is scoped by the authenticating actor: customer-authenticated requests see all customer-owned endpoints for the company (shared across users and tokens, but excluding partner-owned ones), while partner-authenticated requests see only endpoints owned by that partner integration.
+
+**Risk:** `read`
+
+```ts
+await corsair.breezyhr.api.webhooks.list({ companyId: 'example-company' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  description?: string | null,
+  events?: string[] | null,
+  status?: string | null,
+  enabled?: boolean | null,
+  stats?: {
+    successful_deliveries?: number | null,
+    failed_deliveries?: number | null,
+    last_delivery_at?: string | null | null,
+    last_success_at?: string | null | null,
+    last_failure_at?: string | null | null,
+    last_failure_status_code?: any | null | null,
+    last_failure_error_type?: any | null | null,
+    last_failure_message?: any | null | null,
+    consecutive_failures?: number | null
+  } | null,
+  auto_disabled_at?: string | null | null,
+  auto_disabled_reason?: any | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  secret_prefix?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | null,
+  quota?: {
+    current?: number | null,
+    limit?: number | null,
+    available?: number | null,
+    exceeded?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pause
+
+`webhooks.pause`
+
+Pauses a webhook endpoint, stopping event deliveries to it, and returns the updated webhook endpoint object. Sets the endpoint's `status` to `paused` and `enabled` to `false`; the endpoint and its configuration are preserved and can be re-enabled later via the resume endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.breezyhr.api.webhooks.pause({ companyId: 'example-company', endpointId: 'endpoint-42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | — |
+| `endpointId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Webhook endpoint ID. Note — uses `id` not `_id`. |
+| `url` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `events` | `string[] \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `stats` | `object \| null` | No | — |
+| `auto_disabled_at` | `string \| null \| null` | No | — |
+| `auto_disabled_reason` | `any \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `secret_prefix` | `string \| null` | No | First few characters of the signing secret. The full secret is only returned on creation. |
+
+<AccordionGroup>
+<Accordion title="stats full type">
+
+```text
+{
+  successful_deliveries?: number | null,
+  failed_deliveries?: number | null,
+  last_delivery_at?: string | null | null,
+  last_success_at?: string | null | null,
+  last_failure_at?: string | null | null,
+  last_failure_status_code?: any | null | null,
+  last_failure_error_type?: any | null | null,
+  last_failure_message?: any | null | null,
+  consecutive_failures?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resume
+
+`webhooks.resume`
+
+Resumes a paused (or auto-disabled) webhook endpoint, setting it back to active and re-enabling event delivery. Resuming also clears any auto-disable state — failure count, auto-disabled reason, and auto-disabled timestamp — so an endpoint that was automatically disabled after repeated delivery failures starts fresh rather than immediately re-tripping. Returns the updated webhook endpoint object.
+
+**Risk:** `write`
+
+```ts
+await corsair.breezyhr.api.webhooks.resume({ companyId: 'example-company', endpointId: 'endpoint-42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | — |
+| `endpointId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Webhook endpoint ID. Note — uses `id` not `_id`. |
+| `url` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `events` | `string[] \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `stats` | `object \| null` | No | — |
+| `auto_disabled_at` | `string \| null \| null` | No | — |
+| `auto_disabled_reason` | `any \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `secret_prefix` | `string \| null` | No | First few characters of the signing secret. The full secret is only returned on creation. |
+
+<AccordionGroup>
+<Accordion title="stats full type">
+
+```text
+{
+  successful_deliveries?: number | null,
+  failed_deliveries?: number | null,
+  last_delivery_at?: string | null | null,
+  last_success_at?: string | null | null,
+  last_failure_at?: string | null | null,
+  last_failure_status_code?: any | null | null,
+  last_failure_error_type?: any | null | null,
+  last_failure_message?: any | null | null,
+  consecutive_failures?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Updates an existing webhook endpoint and returns the updated resource. Only the fields included in the request body are changed — omitted fields keep their current value. A few notes: - `url` must use HTTPS; private/internal IP ranges are rejected (the same validation applied at creation). - `events`, if provided, must be a non-empty array of valid event types and fully replaces the existing list. - Setting `enabled: true` clears any auto-disabled state left by repeated delivery failures and resets the consecutive-failure count. It does not otherwise change `status`; use the resume endpoint to fully reactivate a paused endpoint. - The shared secret is never returned here — the full value is shown only once, at creation. The response includes only a `secret_prefix`.
+
+**Risk:** `write`
+
+```ts
+await corsair.breezyhr.api.webhooks.update({ companyId: 'example-company', endpointId: 'endpoint-42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | — |
+| `endpointId` | `string` | Yes | — |
+| `url` | `string` | No | Webhook delivery target. Must be an HTTPS URL. HTTP and private/internal IP ranges are rejected. Same validation rules as creation apply. |
+| `description` | `string` | No | — |
+| `events` | `(candidateAdded \| candidateDeleted \| candidateStatusUpdated \| candidateResumeAdded \| candidateResumeUpdated \| companyPositionAdded \| companyPositionUpdated \| companyPositionDeleted \| companyPositionStateUpdated \| companyNotePosted \| companyNoteUpdated \| companyNoteDeleted)[]` | No | — |
+| `enabled` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Webhook endpoint ID. Note — uses `id` not `_id`. |
+| `url` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `events` | `string[] \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `stats` | `object \| null` | No | — |
+| `auto_disabled_at` | `string \| null \| null` | No | — |
+| `auto_disabled_reason` | `any \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `secret_prefix` | `string \| null` | No | First few characters of the signing secret. The full secret is only returned on creation. |
+
+<AccordionGroup>
+<Accordion title="stats full type">
+
+```text
+{
+  successful_deliveries?: number | null,
+  failed_deliveries?: number | null,
+  last_delivery_at?: string | null | null,
+  last_success_at?: string | null | null,
+  last_failure_at?: string | null | null,
+  last_failure_status_code?: any | null | null,
+  last_failure_error_type?: any | null | null,
+  last_failure_message?: any | null | null,
+  consecutive_failures?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

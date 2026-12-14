@@ -1,0 +1,1093 @@
+---
+title: "Chargebee API: Items"
+sidebarTitle: "Items"
+description: "Chargebee API reference for Items: 9 `chargebee.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`items.create`
+
+Create an item. Creates a new item. (POST /items)
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.items.create({
+	id: 'cust_8gsnbYfsMLds',
+	item_family_id: 'example',
+	name: 'example',
+	type: 'plan',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `id` | `string` | Yes | The identifier for the item. Must be unique and is immutable once set. |
+| `name` | `string` | Yes | A unique display name for the item. Must be unique. This is visible only in Chargebee and not to customers. |
+| `type` | `plan \| addon \| charge` | Yes | The type of the item. * plan - An essential component of a subscription. Every subscription has exactly one plan. It has a recurring charge and its period defines the billing period of the subscription. * charge - A non-recurring component that can be added to a subscription in addition to its plan. An charge can also be applied to a customer [directly](/docs/api/v2/pcv-1/invoices/create-invoice-for-a-one-time-charge) without being applied to a subscription. * addon - A recurring component that can be added to a subscription in addition to its plan. |
+| `description` | `string` | No | Description of the item. This is visible only in Chargebee and not to customers. |
+| `item_family_id` | `string` | Yes | The `id` of the [Item family](/docs/api/item_families) that the item belongs to. Is mandatory when [Product Families](https://www.chargebee.com/docs/2.0/product-families.html) have been enabled. |
+| `is_giftable` | `boolean` | No | Specifies if gift subscriptions can be created for this item. |
+| `is_shippable` | `boolean` | No | Indicates that the item is a physical product. If Orders are enabled in Chargebee, subscriptions created for this item will have orders associated with them. |
+| `external_name` | `string` | No | A unique display name for the item. |
+| `enabled_in_portal` | `boolean` | No | Allow customers to change their subscription to this plan via the [Self-Serve Portal](https://www.chargebee.com/docs/2.0/inapp-self-serve-portal.html). Applies only for plan-items. This requires the Portal configuration to [allow changing subscriptions](https://www.chargebee.com/docs/2.0/inapp-self-serve-portal.html#allow-change-subscription). Only the in-app version of the Portal is supported for Product Catalog v2. |
+| `redirect_url` | `string` | No | If `enabled_for_checkout` , then the URL to be redirected to once the checkout is complete. This attribute is only available for plan-items. |
+| `enabled_for_checkout` | `boolean` | No | Allow the plan to subscribed to via Checkout. Applies only for plan-items. **Note:** Only the in-app layout of Checkout is supported. |
+| `item_applicability` | `all \| restricted` | No | Indicates which addon-items and charge-items can be applied to the item. Only possible for plan-items. Other details of attaching items such as whether to attach as a mandatory item or to attach on a certain event, can be specified using the [Create](/docs/api/attached_items/create-an-attached-item) or [Update an attached item](/docs/api/attached_items/update-an-attached-item) API. * all - all addon-items and charge-items are applicable to this plan-item. * restricted - only the addon-items or charge-items provided in `applicable_items` can be applied to this plan-item. |
+| `applicable_items` | `string[]` | No | The list of ids of addon-items and charge-items that can be applied to the plan-item. This parameter can be provided only for plan-items and that too when item_applicability is restricted. Other details of attaching items can be specified using the [Create](/docs/api/attached_items/create-an-attached-item) or [Update an attached item](/docs/api/attached_items/update-an-attached-item) API. |
+| `unit` | `string` | No | The unit of measure for a quantity-based item. This is displayed on the Chargebee UI and on customer facing documents/pages. The latter includes [hosted pages](/docs/api/hosted_pages) , [invoices](/docs/api/invoices) and [quotes](/docs/api/quotes). Examples follow: * "user" for a cloud-collaboration platform. * "GB" for a data service. * "issue" for a magazine. |
+| `gift_claim_redirect_url` | `string` | No | The URL to redirect to once the gift has been claimed by the receiver. |
+| `included_in_mrr` | `boolean` | No | The item is included in MRR calculations for your site. This attribute is only applicable for items of `type = charge` and when the feature is enabled in Chargebee. Note: If the site-level setting is to exclude charge-items from MRR calculations, this value is always returned `false` . |
+| `metered` | `boolean` | No | Specifies whether the item undergoes usage-based or metered billing. [Usage Based Billing](https://www.chargebee.com/docs/billing/2.0/usage-based-billing/understanding-usages) or [Metered Billing](https://www.chargebee.com/docs/billing/2.0/usage-based-billing/metered_billing) must be enabled on your site to set `metered` to `true`. **Usage Based Billing** When Usage Based Billing is enabled, `metered` is applicable only for items of `type` `addon`. When `true`, the quantity is calculated from [usage events](/docs/api/usage_events/create-a-usage-event). When `false`, you must provide the quantity when adding an [item price](/docs/api/item_prices) that belongs to this item to a subscription (for example, when [creating](/docs/api/subscriptions/create-subscription-for-items#subscription_items_quantity) or [updating](/docs/api/subscriptions/update-subscription-for-items#subscription_items_quantity) the subscription). **Metered Billing** When Metered Billing is enabled, `metered` is applicable only for items of `type` `plan` or `addon`. When `true`, the quantity is calculated from [usage records](/docs/api/usages). When `false`, you must provide the quantity when adding an [item price](/docs/api/item_prices) that belongs to this item to a subscription (for example, when [creating](/docs/api/subscriptions/create-subscription-for-items#subscription_items_quantity) or [updating](/docs/api/subscriptions/update-subscription-for-items#subscription_items_quantity) the subscription). |
+| `usage_calculation` | `sum_of_usages \| last_usage \| max_usage` | No | How the quantity is calculated from usage data for the item prices belonging to this item. Only applicable when the item is `metered`. This value overrides the one [set at the site level](https://www.chargebee.com/docs/billing/2.0/usage-based-billing/metered_billing#configuring-metered-billing). . * sum_of_usages - the net quantity is the sum of the `quantity` of all usages for the current term. * last_usage - from among the usage records for the [item price](/docs/api/subscriptions/subscription-object#subscription_items_item_price_id) with `usage_date` within the relevant billing period, the `quantity` of the usage record with the most recent `usage_date` is taken as the net quantity consumed. * max_usage - from among the usage records for the [item price](/docs/api/subscriptions/subscription-object#subscription_items_item_price_id) with `usage_date` within the relevant billing period, the `quantity` of the usage record with the maximum value is taken as the net quantity consumed. |
+| `is_percentage_pricing` | `boolean` | No | Indicates whether the pricing is percentage-based. |
+| `metadata` | `object` | No | A collection of key-value pairs that provides extra information about the item. **Note:** There's a character limit of 65,535. [Learn more](/docs/api/advanced-features#metadata). |
+| `business_entity_id` | `string` | No | The unique ID of the [business entity](/docs/api/business_entities) for this `item`. This is applicable only when multiple business entities have been created for the site. When provided, the operation will read or write data associated with the specified business entity. If not provided, the resource will be created at the site level, and the `business_entity_id` will not be included in the API response. **Note** An alternative way of passing this parameter is by means of a [custom HTTP header](/docs/api/advanced-features#mbe-header-main). |
+| `bundle_configuration` | `object` | No | Parameters of `bundle_configuration` |
+| `bundle_items_to_add` | `object` | No | Parameters for `bundle_items_to_add` |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="bundle_configuration full type">
+
+```text
+{
+  type?: fixed
+}
+```
+</Accordion>
+
+<Accordion title="bundle_items_to_add full type">
+
+```text
+{
+  item_id?: string[],
+  item_type?: (plan | addon | charge)[],
+  quantity?: number[],
+  price_allocation?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object \| null` | No | When offering subscriptions of products or services, each entity that is made available for sale is represented by an "item" object. Items therefore represent the various plans, addons or charges that you offer as part of your product catalog. Non-`metered` items are charged upfront in Chargebee, while `metered` items are charged at the end of the billing cycle, based on usage. ### Types of Items There are three types of items and they're listed and explained here. Examples for each type are provided in the table that follows. #### Plan-items or Plans Plan-items are items that have a recurring charge and are an essential component of any [subscription](/docs/api/subscriptions). Typically, plans represent a principal or key product or service in your catalog. They are charged at recurring intervals and often have other products or services offered along with them as addons and charges. #### Addon-items or Addons Addon-items are items that are sold along with a plan and are charged for at recurring intervals. #### Charge-items or Charges Charge-items are items that are sold along with a plan but charged once (or each time) a specified event occurs. A charge can also be [applied to a customer](/docs/api/v2/pcv-1/invoices/create-invoice-for-a-one-time-charge) without attaching to a subscription. #### Examples To help understand each type of item better, listed below are some examples of items from different business domains: ##### Non-Metered (SaaS) * **Item Family:** A project management solution. * **Plans:** * A "basic" plan offering a small set of features. * A "business" plan offering a larger set of features. * **Addons:** * An analytics plugin that is available only with the "business" plan. * A reporting plugin, available with both the above plans. * **Charges:** * Implementation charges. * Trial charges. ##### Non-Metered (E-commerce) * **Item Family:** A printed news magazine. * **Plans:** * Periodic issues of the magazine. * Periodic issues of the magazine, with digital content. * **Addons:** * Supplementary online content. * Access to a year's worth of back issues. * Searchable access to all back issues. * **Charges:** * Special edition books that are published every so often. ##### Metered * **Item Family:** SMS delivery services. * **Plans:** * A basic plan of up to 100K messages @ $0.03 per message. * A volume plan of 2M messages @ $0.01 per message. * **Addons:** * An addon of 50K MMS messages @ $0.1 per message. * Instant messaging. * **Charges:** * Automated Metered Billing is not applicable for charges. |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  external_name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  item_family_id?: string | null,
+  type?: string | null,
+  is_shippable?: boolean | null,
+  is_giftable?: boolean | null,
+  redirect_url?: string | null,
+  enabled_for_checkout?: boolean | null,
+  enabled_in_portal?: boolean | null,
+  included_in_mrr?: boolean | null,
+  item_applicability?: string | null,
+  gift_claim_redirect_url?: string | null,
+  unit?: string | null,
+  metered?: boolean | null,
+  usage_calculation?: string | null,
+  is_percentage_pricing?: boolean | null,
+  archived_at?: number | null,
+  channel?: string | null,
+  metadata?: {
+  } | null,
+  deleted?: boolean | null,
+  business_entity_id?: string | null,
+  applicable_items?: {
+    id?: string | null
+  }[] | null,
+  bundle_items?: {
+    item_id?: string | null,
+    item_type?: string | null,
+    quantity?: number | null,
+    price_allocation?: number | null
+  }[] | null,
+  bundle_configuration?: {
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAttachedItem
+
+`items.createAttachedItem`
+
+Create an attached item. Creates an attached addon or a charge item for a plan.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.items.createAttachedItem({ itemId: 'silver', item_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `itemId` | `string` | Yes | — |
+| `item_id` | `string` | Yes | The id of the addon or charge that is being attached to the plan-item. |
+| `type` | `recommended \| mandatory \| optional` | No | The type of attachment for the addon. Only applicable for addon-items and is a required parameter as well for addon-items. * recommended - The addon is recommended to go with the plan-item when using [Checkout](https://www.chargebee.com/docs/2.0/configure-inapp.html#fundamental-settings_recommending-addons-in-checkout) or [Portal](https://www.chargebee.com/docs/2.0/inapp-self-serve-portal.html#allow-change-subscription) . * optional - The addon is neither mandatory, nor recommended. This allows you to attach an addon so you can specify a `quantity` and `billing_cycles` for the addon, for when it is applied to subscriptions with the plan. * mandatory - The addon is attached automatically to the subscription for the plan-item unless [explicitly removed](/docs/api/subscriptions) via API. |
+| `billing_cycles` | `number` | No | The number of subscription billing cycles for which this item is attached when applied to a subscription. Applicable only for items of type addon. Requires [addon billing cycles](https://www.chargebee.com/docs/2.0/addons-billingcycle.html) to be enabled for the site. The value set explicitly for `billing_cycles` while [applying the addon to a subscription](/docs/api/subscriptions/subscription-object#subscription_items) takes precedence over this parameter. This parameter, in turn, has a higher precedence than [the value set for the addon-item price](/docs/api/item_prices) . |
+| `quantity` | `number` | No | The default quantity of the addon to be attached when the quantity is not specified while [creating](/docs/api/subscriptions/create-subscription-for-items) /[updating](/docs/api/subscriptions/update-subscription-for-items) the subscription. |
+| `quantity_in_decimal` | `string` | No | The decimal representation of the quantity of the addon. Returned for quantity-based addons when [multi-decimal pricing](/docs/api/getting-started) is enabled. |
+| `charge_on_event` | `subscription_creation \| subscription_trial_start \| plan_activation \| subscription_activation \| contract_termination \| on_demand` | No | Indicates when the item is charged. This parameter only applies to charge-items. * contract_termination - when a contract term is [terminated](/docs/api/subscriptions/cancel-subscription-for-items#contract_term_cancel_option) . * subscription_creation - the time of creation of the subscription. * subscription_trial_start - the time when the trial period of the subscription begins. * on_demand - Item can be charged on demand * plan_activation - same as subscription activation, but also includes the case when the plan-item of the subscription is changed. * subscription_activation - the moment a subscription enters an `active` or `non-renewing` state. Also includes reactivations of canceled subscriptions. |
+| `charge_once` | `boolean` | No | Indicates if the charge-item is to be charged only once or each time the `charge_on_event` occurs. This parameter only applies to charge-items. |
+| `business_entity_id` | `string` | No | The unique ID of the [business entity](/docs/api/business_entities) for this `attached_item`. This is applicable only when multiple business entities have been created for the site. When provided, the operation will read or write data associated with the specified business entity. If not provided, the resource will be created at the site level, and the `business_entity_id` will not be included in the API response. **Note** : An alternative way of passing this parameter is by using a [custom HTTP header](/docs/api/advanced-features) or [query string parameter](/docs/api/advanced-features#mbe-alternative). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attached_item` | `object \| null` | No | Addon-item and charge-item prices are purchased with plan-item prices in subscriptions. You can automate this process by configuring certain addons and charges as "attached" to certain plans. This is done at the "item" level. In other words, addon- and charge-items can be attached to plan-items. Once the attachment is defined, while creating or updating a subscription, the addon- or charge-item prices are selected automatically based on the plan-item price selected . Let's look at the details: ### Addons Addons can be attached to plans as `recommended`, `mandatory` or `optional`. * When an addon is attached as `recommended` for a plan, the addon is suggested to be applied to subscriptions for the plan in [Checkout](https://www.chargebee.com/docs/2.0/configure-inapp.html#fundamental-settings_recommending-addons-in-checkout) and [Self-Serve Portal](https://www.chargebee.com/docs/2.0/inapp-self-serve-portal.html#allow-change-subscription). Alternatively, if you build your own payment pages or have a sales team, you can suggest recommended addons to your customers or salespeople on your website or CRM respectively * When an addon is attached as `mandatory` for a plan, the addon gets applied to subscriptions for the plan compulsorily, unless [removed explicitly](/docs/api/subscriptions). If you do not pass an item price for a mandatory addon when including the plan in a subscription, an addon-item price is automatically applied as explained below. * Attaching an addon as `optional` neither marks it as recommended or mandatory but allows you a way to set a `quantity` and `billing_cycles` for the addon, for when it is applied to subscriptions with the plan. How auto-selection of the addon-item price works ------------------------------------------------ Once an addon has been attached as mandatory, the addon-item price to be applied to the plan-item price is selected based on the following rule: The addon-item price with the same currency as that of the plan-item price and the longest compatible period is selected. Here's an example: Consider a plan **Standard Cloud Storage** has an addon **Extra Storage** attached to it. Note that each of the two are items. Now consider that they have item prices with the following periods and currencies: **Item price for "Standard Cloud Storage" plan-item:** * Standard Cloud Storage, 3 years, AUD. **Item prices for "Extra Storage" addon-item:** * Extra Storage, 1 year, EUR. * Extra Storage, 1 year, USD. * Extra Storage, 1 year, AUD. * Extra Storage, 18 months, AUD. * Extra Storage, 2 years, AUD. * Extra Storage, 30 months, AUD. For the plan-item price (Standard Cloud Storage, 3 years, AUD), the addon-item prices with matching currencies are the last 4 from the above list: * Extra Storage, 1 year, AUD. * Extra Storage, 18 months, AUD. * Extra Storage, 2 years, AUD. * Extra Storage, 30 months, AUD. From among them, the last two have periods that are incompatible with the plan-item price period of 3 years. From the remaining 2 addon-item prices, the one with the longest period is of 18 months. So, "Extra Storage, 18 months, AUD" is selected for mandatory application to the plan item price. ### Charges Charges can also be attached to plans. When doing so, you specify [the event](/docs/api/attached_items/attached_item-object#charge_on_event) at which the charge is to be applied to the subscription. For some events that can occur multiple times in a subscription lifetime, you can also set whether to apply the charge each time the event occurs or just once. There may be multiple item prices for a given attached charge. The item price that matches the currency of the plan-item price is automatically selected for application. Here's an example: Consider a plan **Standard Cloud Storage** has a charge named **Implementation Fee** attached to it. Now consider their item prices below, with the following periods and currencies: **Item price for "Standard Cloud Storage" plan-item:** * Standard Cloud Storage, 3 years, AUD. **Item prices for "Implementation Fee" charge-item:** * Implementation Fee, USD. * Implementation Fee, AUD. * Implementation Fee, EUR. From among the charge-item prices above, the one compatible with the plan-item price is "Implementation Fee, AUD" since it has the same currency as the plan-item price. |
+
+<AccordionGroup>
+<Accordion title="attached_item full type">
+
+```text
+{
+  id?: string | null,
+  parent_item_id?: string | null,
+  item_id?: string | null,
+  type?: string | null,
+  status?: string | null,
+  quantity?: number | null,
+  quantity_in_decimal?: string | null,
+  billing_cycles?: number | null,
+  charge_on_event?: string | null,
+  charge_once?: boolean | null,
+  created_at?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  channel?: string | null,
+  business_entity_id?: string | null,
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`items.delete`
+
+Delete an item. Deletes an item, marking its status as deleted. This is not allowed if there are active or archived item prices under the item. Once deleted, the id and name of the item can be reused.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chargebee.api.items.delete({ itemId: 'silver' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `itemId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object \| null` | No | When offering subscriptions of products or services, each entity that is made available for sale is represented by an "item" object. Items therefore represent the various plans, addons or charges that you offer as part of your product catalog. Non-`metered` items are charged upfront in Chargebee, while `metered` items are charged at the end of the billing cycle, based on usage. ### Types of Items There are three types of items and they're listed and explained here. Examples for each type are provided in the table that follows. #### Plan-items or Plans Plan-items are items that have a recurring charge and are an essential component of any [subscription](/docs/api/subscriptions). Typically, plans represent a principal or key product or service in your catalog. They are charged at recurring intervals and often have other products or services offered along with them as addons and charges. #### Addon-items or Addons Addon-items are items that are sold along with a plan and are charged for at recurring intervals. #### Charge-items or Charges Charge-items are items that are sold along with a plan but charged once (or each time) a specified event occurs. A charge can also be [applied to a customer](/docs/api/v2/pcv-1/invoices/create-invoice-for-a-one-time-charge) without attaching to a subscription. #### Examples To help understand each type of item better, listed below are some examples of items from different business domains: ##### Non-Metered (SaaS) * **Item Family:** A project management solution. * **Plans:** * A "basic" plan offering a small set of features. * A "business" plan offering a larger set of features. * **Addons:** * An analytics plugin that is available only with the "business" plan. * A reporting plugin, available with both the above plans. * **Charges:** * Implementation charges. * Trial charges. ##### Non-Metered (E-commerce) * **Item Family:** A printed news magazine. * **Plans:** * Periodic issues of the magazine. * Periodic issues of the magazine, with digital content. * **Addons:** * Supplementary online content. * Access to a year's worth of back issues. * Searchable access to all back issues. * **Charges:** * Special edition books that are published every so often. ##### Metered * **Item Family:** SMS delivery services. * **Plans:** * A basic plan of up to 100K messages @ $0.03 per message. * A volume plan of 2M messages @ $0.01 per message. * **Addons:** * An addon of 50K MMS messages @ $0.1 per message. * Instant messaging. * **Charges:** * Automated Metered Billing is not applicable for charges. |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  external_name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  item_family_id?: string | null,
+  type?: string | null,
+  is_shippable?: boolean | null,
+  is_giftable?: boolean | null,
+  redirect_url?: string | null,
+  enabled_for_checkout?: boolean | null,
+  enabled_in_portal?: boolean | null,
+  included_in_mrr?: boolean | null,
+  item_applicability?: string | null,
+  gift_claim_redirect_url?: string | null,
+  unit?: string | null,
+  metered?: boolean | null,
+  usage_calculation?: string | null,
+  is_percentage_pricing?: boolean | null,
+  archived_at?: number | null,
+  channel?: string | null,
+  metadata?: {
+  } | null,
+  deleted?: boolean | null,
+  business_entity_id?: string | null,
+  applicable_items?: {
+    id?: string | null
+  }[] | null,
+  bundle_items?: {
+    item_id?: string | null,
+    item_type?: string | null,
+    quantity?: number | null,
+    price_allocation?: number | null
+  }[] | null,
+  bundle_configuration?: {
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`items.get`
+
+Retrieve an item. resource. (GET /items/&#123;item-id&#125;)
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.items.get({ itemId: 'silver' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `itemId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object \| null` | No | When offering subscriptions of products or services, each entity that is made available for sale is represented by an "item" object. Items therefore represent the various plans, addons or charges that you offer as part of your product catalog. Non-`metered` items are charged upfront in Chargebee, while `metered` items are charged at the end of the billing cycle, based on usage. ### Types of Items There are three types of items and they're listed and explained here. Examples for each type are provided in the table that follows. #### Plan-items or Plans Plan-items are items that have a recurring charge and are an essential component of any [subscription](/docs/api/subscriptions). Typically, plans represent a principal or key product or service in your catalog. They are charged at recurring intervals and often have other products or services offered along with them as addons and charges. #### Addon-items or Addons Addon-items are items that are sold along with a plan and are charged for at recurring intervals. #### Charge-items or Charges Charge-items are items that are sold along with a plan but charged once (or each time) a specified event occurs. A charge can also be [applied to a customer](/docs/api/v2/pcv-1/invoices/create-invoice-for-a-one-time-charge) without attaching to a subscription. #### Examples To help understand each type of item better, listed below are some examples of items from different business domains: ##### Non-Metered (SaaS) * **Item Family:** A project management solution. * **Plans:** * A "basic" plan offering a small set of features. * A "business" plan offering a larger set of features. * **Addons:** * An analytics plugin that is available only with the "business" plan. * A reporting plugin, available with both the above plans. * **Charges:** * Implementation charges. * Trial charges. ##### Non-Metered (E-commerce) * **Item Family:** A printed news magazine. * **Plans:** * Periodic issues of the magazine. * Periodic issues of the magazine, with digital content. * **Addons:** * Supplementary online content. * Access to a year's worth of back issues. * Searchable access to all back issues. * **Charges:** * Special edition books that are published every so often. ##### Metered * **Item Family:** SMS delivery services. * **Plans:** * A basic plan of up to 100K messages @ $0.03 per message. * A volume plan of 2M messages @ $0.01 per message. * **Addons:** * An addon of 50K MMS messages @ $0.1 per message. * Instant messaging. * **Charges:** * Automated Metered Billing is not applicable for charges. |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  external_name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  item_family_id?: string | null,
+  type?: string | null,
+  is_shippable?: boolean | null,
+  is_giftable?: boolean | null,
+  redirect_url?: string | null,
+  enabled_for_checkout?: boolean | null,
+  enabled_in_portal?: boolean | null,
+  included_in_mrr?: boolean | null,
+  item_applicability?: string | null,
+  gift_claim_redirect_url?: string | null,
+  unit?: string | null,
+  metered?: boolean | null,
+  usage_calculation?: string | null,
+  is_percentage_pricing?: boolean | null,
+  archived_at?: number | null,
+  channel?: string | null,
+  metadata?: {
+  } | null,
+  deleted?: boolean | null,
+  business_entity_id?: string | null,
+  applicable_items?: {
+    id?: string | null
+  }[] | null,
+  bundle_items?: {
+    item_id?: string | null,
+    item_type?: string | null,
+    quantity?: number | null,
+    price_allocation?: number | null
+  }[] | null,
+  bundle_configuration?: {
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`items.list`
+
+List items. Returns a list of items satisfying all the conditions specified in the filter parameters below. The list is sorted by date of creation, in descending order. ### Use Cases ##### Filter by custom fields Note: Custom field filters are turned off by default.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.items.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `limit` | `number` | No | The number of resources to be returned. |
+| `offset` | `string` | No | Determines your position in the list for pagination. To ensure that the next page is retrieved correctly, always set `offset` to the value of `next_offset` obtained in the previous iteration of the API call. |
+| `id` | `object` | No | optional, string filter Filter items based on item id. **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *id\\[is\\] = "basic"* |
+| `item_family_id` | `object` | No | optional, string filter Filter items based on `item_family_id` . **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *item_family_id\\[is\\] = "acme"* |
+| `type` | `object` | No | optional, enumerated string filter Filter items based on item `type`. Possible values are : plan, addon, charge. **Supported operators :** is, is_not, in, not_in **Example →** *type\\[is\\] = "plan"* |
+| `name` | `object` | No | optional, string filter Filter items based on item `name` . **Supported operators :** is, is_not, starts_with **Example →** *name\\[is_not\\] = "basic"* |
+| `item_applicability` | `object` | No | optional, enumerated string filter Filter items based on `item_applicability`. Possible values are : all, restricted. **Supported operators :** is, is_not, in, not_in **Example →** *item_applicability\\[is_not\\] = "all"* |
+| `status` | `object` | No | optional, enumerated string filter Filter items based on item `status`. Possible values are : active, archived. **Supported operators :** is, is_not, in, not_in **Example →** *status\\[is\\] = "active"* |
+| `is_giftable` | `object` | No | optional, boolean filter Specifies if gift subscriptions can be created for this item. Possible values are : *true, false* **Supported operators :** is **Example →** *is_giftable\\[is\\] = "true"* |
+| `updated_at` | `object` | No | optional, timestamp(UTC) in seconds filter Filter items based on when the items were last updated. **Supported operators :** after, before, on, between **Example →** *updated_at\\[after\\] = "1243545465"* |
+| `enabled_for_checkout` | `object` | No | optional, boolean filter Allow the plan to subscribed to via Checkout. Applies only for plan-items. **Note:** Only the in-app layout of Checkout is supported. Possible values are : *true, false* **Supported operators :** is **Example →** *enabled_for_checkout\\[is\\] = "null"* |
+| `enabled_in_portal` | `object` | No | optional, boolean filter Allow customers to change their subscription to this plan via the [Self-Serve Portal](https://www.chargebee.com/docs/2.0/inapp-self-serve-portal.html). Applies only for plan-items. This requires the Portal configuration to [allow changing subscriptions](https://www.chargebee.com/docs/2.0/inapp-self-serve-portal.html#allow-change-subscription). Possible values are : *true, false* **Supported operators :** is **Example →** *enabled_in_portal\\[is\\] = "null"* |
+| `metered` | `object` | No | optional, boolean filter Specifies whether the item undergoes metered billing. When `true`, the quantity is calculated from [usage records](/docs/api/usages). When `false`, the `quantity` is as determined while adding an item price to the subscription. Applicable only for items of `type` `plan` or `addon` and when [Metered Billing](https://www.chargebee.com/docs/billing/2.0/usage-based-billing/metered_billing) is enabled. The value of this attribute cannot be changed. Possible values are : *true, false* **Supported operators :** is **Example →** *metered\\[is\\] = "true"* |
+| `usage_calculation` | `object` | No | optional, enumerated string filter How the quantity is calculated from usage data for the item prices belonging to this item. Only applicable when the item is `metered`. This value overrides the one [set at the site level](https://www.chargebee.com/docs/billing/2.0/usage-based-billing/metered_billing#configuring-metered-billing). Possible values are : sum_of_usages, last_usage, max_usage. **Supported operators :** is, is_not, in, not_in **Example →** *usage_calculation\\[is_not\\] = "SUM_OF_USAGES"* |
+| `channel` | `object` | No | optional, enumerated string filter The subscription channel this object originated from and is maintained in. Possible values are : web, app_store, play_store. **Supported operators :** is, is_not, in, not_in **Example →** *channel\\[is\\] = "APP STORE"* |
+| `business_entity_id` | `object` | No | optional, string filter The unique ID of the [business entity](/docs/api/business_entities) of this `item`. [Learn more](/docs/api/using_business_entity_filters_in_product_catalog_list_apis) about all the scenarios before using this filter. **Supported operators :** is, is_present **Example →** *business_entity_id\\[is_present\\] = "true"* |
+| `include_site_level_resources` | `object` | No | optional, boolean filter Default value is `true` . To exclude site-level resources in [specific cases](), set this parameter to `false`. Possible values are : *true, false* **Supported operators :** is **Example →** *include_site_level_resources\\[is\\] = "null"* |
+| `sort_by` | `object` | No | optional, string filter Sorts based on the specified attribute. **Supported attributes :** name, id, updated_at **Supported sort-orders :** asc, desc **Example →** *sort_by\\[asc\\] = "name"* This will sort the result based on the 'name' attribute in ascending(earliest first) order. |
+| `bundle_configuration` | `object` | No | Parameters of `bundle_configuration` |
+
+<AccordionGroup>
+<Accordion title="id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="item_family_id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="type full type">
+
+```text
+{
+  is?: plan | addon | charge,
+  is_not?: plan | addon | charge,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="name full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string
+}
+```
+</Accordion>
+
+<Accordion title="item_applicability full type">
+
+```text
+{
+  is?: all | restricted,
+  is_not?: all | restricted,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  is?: active | archived | deleted,
+  is_not?: active | archived | deleted,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="is_giftable full type">
+
+```text
+{
+  is?: true | false
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  after?: string,
+  before?: string,
+  on?: string,
+  between?: string
+}
+```
+</Accordion>
+
+<Accordion title="enabled_for_checkout full type">
+
+```text
+{
+  is?: true | false
+}
+```
+</Accordion>
+
+<Accordion title="enabled_in_portal full type">
+
+```text
+{
+  is?: true | false
+}
+```
+</Accordion>
+
+<Accordion title="metered full type">
+
+```text
+{
+  is?: true | false
+}
+```
+</Accordion>
+
+<Accordion title="usage_calculation full type">
+
+```text
+{
+  is?: sum_of_usages | last_usage | max_usage,
+  is_not?: sum_of_usages | last_usage | max_usage,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="channel full type">
+
+```text
+{
+  is?: web | app_store | play_store,
+  is_not?: web | app_store | play_store,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="business_entity_id full type">
+
+```text
+{
+  is?: string,
+  is_present?: true | false
+}
+```
+</Accordion>
+
+<Accordion title="include_site_level_resources full type">
+
+```text
+{
+  is?: true | false
+}
+```
+</Accordion>
+
+<Accordion title="sort_by full type">
+
+```text
+{
+  asc?: name | id | updated_at,
+  desc?: name | id | updated_at
+}
+```
+</Accordion>
+
+<Accordion title="bundle_configuration full type">
+
+```text
+{
+  type?: {
+    is?: fixed,
+    is_not?: fixed,
+    in?: string,
+    not_in?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | — |
+| `next_offset` | `string \| null` | No | This attribute is returned only if more resources are present. To fetch the next set of resources use this value for the input parameter `offset`. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  item?: {
+    id?: string | null,
+    name?: string | null,
+    external_name?: string | null,
+    description?: string | null,
+    status?: string | null,
+    resource_version?: number | null,
+    updated_at?: number | null,
+    item_family_id?: string | null,
+    type?: string | null,
+    is_shippable?: boolean | null,
+    is_giftable?: boolean | null,
+    redirect_url?: string | null,
+    enabled_for_checkout?: boolean | null,
+    enabled_in_portal?: boolean | null,
+    included_in_mrr?: boolean | null,
+    item_applicability?: string | null,
+    gift_claim_redirect_url?: string | null,
+    unit?: string | null,
+    metered?: boolean | null,
+    usage_calculation?: string | null,
+    is_percentage_pricing?: boolean | null,
+    archived_at?: number | null,
+    channel?: string | null,
+    metadata?: {
+    } | null,
+    deleted?: boolean | null,
+    business_entity_id?: string | null,
+    applicable_items?: {
+      id?: string | null
+    }[] | null,
+    bundle_items?: {
+      item_id?: string | null,
+      item_type?: string | null,
+      quantity?: number | null,
+      price_allocation?: number | null
+    }[] | null,
+    bundle_configuration?: {
+      type?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAttachedItems
+
+`items.listAttachedItems`
+
+List attached items. Returns a list of attached items satisfying all the conditions specified in the filter parameters below. The list is sorted by the date of creation in descending order (latest first).
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.items.listAttachedItems({ itemId: 'silver' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `itemId` | `string` | Yes | — |
+| `limit` | `number` | No | The number of resources to be returned. |
+| `offset` | `string` | No | Determines your position in the list for pagination. To ensure that the next page is retrieved correctly, always set `offset` to the value of `next_offset` obtained in the previous iteration of the API call. |
+| `id` | `object` | No | optional, string filter Filter attached items based on their id. **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *id\\[is\\] = "bec0c324-adb6-44d3-ad4f-694f449be97c"* |
+| `item_id` | `object` | No | optional, string filter Filter attached items based on the `item_id` of the item being attached. **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *item_id\\[is\\] = "basic"* |
+| `type` | `object` | No | optional, enumerated string filter Filter attached items based on the `type` of attached item. Possible values are : `recommended` , `mandatory` , `optional`. Possible values are : recommended, mandatory, optional. **Supported operators :** is, is_not, in, not_in **Example →** *type\\[is\\] = "mandatory"* |
+| `item_type` | `object` | No | optional, enumerated string filter To filter based on the type of of the attached item. Possible values are : `addon` , `charge`. Possible values are : plan, addon, charge. **Supported operators :** is, is_not, in, not_in **Example →** *item_type\\[is_not\\] = "plan"* |
+| `charge_on_event` | `object` | No | optional, enumerated string filter Indicates when the item is charged. This attribute only applies to charge-items. Possible values are : subscription_creation, subscription_trial_start, plan_activation, subscription_activation, contract_termination, on_demand. **Supported operators :** is, is_not, in, not_in **Example →** *charge_on_event\\[is\\] = "subscription_creation"* |
+| `updated_at` | `object` | No | optional, timestamp(UTC) in seconds filter Filter attached items based on when the attached items were last updated. **Supported operators :** after, before, on, between **Example →** *updated_at\\[after\\] = "1243545465"* |
+
+<AccordionGroup>
+<Accordion title="id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="item_id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="type full type">
+
+```text
+{
+  is?: recommended | mandatory | optional,
+  is_not?: recommended | mandatory | optional,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="item_type full type">
+
+```text
+{
+  is?: plan | addon | charge,
+  is_not?: plan | addon | charge,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="charge_on_event full type">
+
+```text
+{
+  is?: subscription_creation | subscription_trial_start | plan_activation | subscription_activation | contract_termination | on_demand,
+  is_not?: subscription_creation | subscription_trial_start | plan_activation | subscription_activation | contract_termination | on_demand,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  after?: string,
+  before?: string,
+  on?: string,
+  between?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | — |
+| `next_offset` | `string \| null` | No | This attribute is returned only if more resources are present. To fetch the next set of resources use this value for the input parameter `offset`. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  attached_item?: {
+    id?: string | null,
+    parent_item_id?: string | null,
+    item_id?: string | null,
+    type?: string | null,
+    status?: string | null,
+    quantity?: number | null,
+    quantity_in_decimal?: string | null,
+    billing_cycles?: number | null,
+    charge_on_event?: string | null,
+    charge_once?: boolean | null,
+    created_at?: number | null,
+    resource_version?: number | null,
+    updated_at?: number | null,
+    channel?: string | null,
+    business_entity_id?: string | null,
+    deleted?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listItemEntitlements
+
+`items.listItemEntitlements`
+
+List item entitlements for an item. Deprecated This operation is deprecated and no longer maintained. Migrate your integration to List entitlements. Retrieves a list of all the item_entitlements for the item specified.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.items.listItemEntitlements({ itemId: 'silver' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `itemId` | `string` | Yes | — |
+| `limit` | `number` | No | The number of resources to be returned. |
+| `offset` | `string` | No | Determines your position in the list for pagination. To ensure that the next page is retrieved correctly, always set `offset` to the value of `next_offset` obtained in the previous iteration of the API call. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | — |
+| `next_offset` | `string \| null` | No | This attribute is returned only if more resources are present. To fetch the next set of resources use this value for the input parameter `offset`. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  item_entitlement?: {
+    id?: string | null,
+    item_id?: string | null,
+    item_type?: string | null,
+    feature_id?: string | null,
+    feature_name?: string | null,
+    value?: string | null,
+    name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`items.update`
+
+Update an item. Updates an item with the changes specified. Unspecified item parameters are not modified.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.items.update({ itemId: 'silver' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `itemId` | `string` | Yes | — |
+| `name` | `string` | No | The display name for the item. Must be unique. This is visible only in Chargebee and not to customers. |
+| `description` | `string` | No | Description of the item. This is visible only in Chargebee and not to customers. **Note**: * The description field supports up to 2000 characters, including HTML tags. The inner text (excluding HTML tags) must not exceed 500 characters. For example: `- testing - desc `. Total with tags: 38 characters, inner text: 'testing desc' (12 characters). * If your input includes characters requiring sanitization, such as incomplete HTML tags, the sanitization process may alter the input and increase its length. If the sanitized content exceeds the allowed limit, the request will be rejected. |
+| `is_shippable` | `boolean` | No | Indicates that the item is a physical product. If Orders are enabled in Chargebee, subscriptions created for this item will have orders associated with them. |
+| `external_name` | `string` | No | A unique display name for the item. |
+| `item_family_id` | `string` | No | The `id` of the [Item family](/docs/api/item_families) that the item belongs to. Is mandatory when [Product Families](https://www.chargebee.com/docs/2.0/product-families.html) have been enabled. |
+| `enabled_in_portal` | `boolean` | No | Allow customers to change their subscription to this plan via the [Self-Serve Portal](https://www.chargebee.com/docs/2.0/inapp-self-serve-portal.html). Applies only for plan-items. This requires the Portal configuration to [allow changing subscriptions](https://www.chargebee.com/docs/2.0/inapp-self-serve-portal.html#allow-change-subscription) . |
+| `redirect_url` | `string` | No | If `enabled_for_checkout` , then the URL to be redirected to once the checkout is complete. This parameter is only meant for plan-items. |
+| `enabled_for_checkout` | `boolean` | No | Allow the plan to subscribed to via Checkout. Applies only for plan-items. **Note:** Only the in-app layout of Checkout is supported. |
+| `item_applicability` | `all \| restricted` | No | Indicates which addon-items and charge-items can be applied to the item. Only possible for plan-items. Other details of attaching items such as whether to attach as a mandatory item or to attach on a certain event, can be specified using the [Create](/docs/api/attached_items/create-an-attached-item) or [Update an attached item](/docs/api/attached_items/update-an-attached-item) API. * all - all addon-items and charge-items are applicable to this plan-item. * restricted - only the addon-items or charge-items provided in `applicable_items` can be applied to this plan-item. |
+| `applicable_items` | `string[]` | No | The list of ids of addon-items and charge-items that can be applied to the plan-item. This parameter can be provided only for plan-items and that too when item_applicability is restricted. Other details of attaching items can be specified using the [Create](/docs/api/attached_items/create-an-attached-item) or [Update an attached item](/docs/api/attached_items/update-an-attached-item) API. |
+| `unit` | `string` | No | The unit of measure for a quantity-based item. This is displayed on the Chargebee UI and on customer facing documents/pages. The latter includes [hosted pages](/docs/api/hosted_pages) , [invoices](/docs/api/invoices) and [quotes](/docs/api/quotes). Examples follow: * "user" for a cloud-collaboration platform. * "GB" for a data service. * "issue" for a magazine. |
+| `gift_claim_redirect_url` | `string` | No | The URL to redirect to once the gift has been claimed by the receiver. |
+| `metadata` | `object` | No | A collection of key-value pairs that provides extra information about the item. [Learn more](/docs/api/advanced-features#metadata) . |
+| `included_in_mrr` | `boolean` | No | The item is included in MRR calculations for your site. This attribute is only applicable for items of `type = charge` and when the feature is enabled in Chargebee. Note: If the site-level setting is to exclude charge-items from MRR calculations, this value is always returned `false` . |
+| `status` | `active \| archived` | No | The status of the item. * active - The item can be used to create new item prices. * archived - The item is no longer active and no new item prices can be created |
+| `is_percentage_pricing` | `boolean` | No | Indicates whether the pricing is percentage-based. |
+| `bundle_configuration` | `object` | No | Parameters of `bundle_configuration` |
+| `bundle_items_to_add` | `object` | No | Parameters for `bundle_items_to_add` |
+| `bundle_items_to_update` | `object` | No | Parameters for bundle_items_to_update |
+| `bundle_items_to_remove` | `object` | No | Parameters for bundle_items_to_remove |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="bundle_configuration full type">
+
+```text
+{
+  type?: fixed
+}
+```
+</Accordion>
+
+<Accordion title="bundle_items_to_add full type">
+
+```text
+{
+  item_id?: string[],
+  item_type?: (plan | addon | charge)[],
+  quantity?: number[],
+  price_allocation?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="bundle_items_to_update full type">
+
+```text
+{
+  item_id?: string[],
+  item_type?: (plan | addon | charge)[],
+  quantity?: number[],
+  price_allocation?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="bundle_items_to_remove full type">
+
+```text
+{
+  item_id?: string[],
+  item_type?: (plan | addon | charge)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object \| null` | No | When offering subscriptions of products or services, each entity that is made available for sale is represented by an "item" object. Items therefore represent the various plans, addons or charges that you offer as part of your product catalog. Non-`metered` items are charged upfront in Chargebee, while `metered` items are charged at the end of the billing cycle, based on usage. ### Types of Items There are three types of items and they're listed and explained here. Examples for each type are provided in the table that follows. #### Plan-items or Plans Plan-items are items that have a recurring charge and are an essential component of any [subscription](/docs/api/subscriptions). Typically, plans represent a principal or key product or service in your catalog. They are charged at recurring intervals and often have other products or services offered along with them as addons and charges. #### Addon-items or Addons Addon-items are items that are sold along with a plan and are charged for at recurring intervals. #### Charge-items or Charges Charge-items are items that are sold along with a plan but charged once (or each time) a specified event occurs. A charge can also be [applied to a customer](/docs/api/v2/pcv-1/invoices/create-invoice-for-a-one-time-charge) without attaching to a subscription. #### Examples To help understand each type of item better, listed below are some examples of items from different business domains: ##### Non-Metered (SaaS) * **Item Family:** A project management solution. * **Plans:** * A "basic" plan offering a small set of features. * A "business" plan offering a larger set of features. * **Addons:** * An analytics plugin that is available only with the "business" plan. * A reporting plugin, available with both the above plans. * **Charges:** * Implementation charges. * Trial charges. ##### Non-Metered (E-commerce) * **Item Family:** A printed news magazine. * **Plans:** * Periodic issues of the magazine. * Periodic issues of the magazine, with digital content. * **Addons:** * Supplementary online content. * Access to a year's worth of back issues. * Searchable access to all back issues. * **Charges:** * Special edition books that are published every so often. ##### Metered * **Item Family:** SMS delivery services. * **Plans:** * A basic plan of up to 100K messages @ $0.03 per message. * A volume plan of 2M messages @ $0.01 per message. * **Addons:** * An addon of 50K MMS messages @ $0.1 per message. * Instant messaging. * **Charges:** * Automated Metered Billing is not applicable for charges. |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  external_name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  item_family_id?: string | null,
+  type?: string | null,
+  is_shippable?: boolean | null,
+  is_giftable?: boolean | null,
+  redirect_url?: string | null,
+  enabled_for_checkout?: boolean | null,
+  enabled_in_portal?: boolean | null,
+  included_in_mrr?: boolean | null,
+  item_applicability?: string | null,
+  gift_claim_redirect_url?: string | null,
+  unit?: string | null,
+  metered?: boolean | null,
+  usage_calculation?: string | null,
+  is_percentage_pricing?: boolean | null,
+  archived_at?: number | null,
+  channel?: string | null,
+  metadata?: {
+  } | null,
+  deleted?: boolean | null,
+  business_entity_id?: string | null,
+  applicable_items?: {
+    id?: string | null
+  }[] | null,
+  bundle_items?: {
+    item_id?: string | null,
+    item_type?: string | null,
+    quantity?: number | null,
+    price_allocation?: number | null
+  }[] | null,
+  bundle_configuration?: {
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsertItemEntitlements
+
+`items.upsertItemEntitlements`
+
+Upsert or remove item entitlements for an item. Deprecated This operation is deprecated and no longer maintained. Migrate your integration to Manage entitlements. Warning This operation is not supported when grandfathering is enabled. Upserts or removes a set of item_entitlements for an item depending on the action specified.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.items.upsertItemEntitlements({ itemId: 'silver', action: 'upsert' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `itemId` | `string` | Yes | — |
+| `action` | `upsert \| remove` | Yes | The specific action to be performed for each `item_entitlement` specified. * remove - Deletes the `item_entitlement` for the `feature_id` and `item_id` combination, if it exists. * upsert - If the `item_entitlement` already exists for the `feature_id` and `item_id` combination, the `value` of the `item_entitlement` is updated. If it doesn't exist, a new `item_entitelment` is created. |
+| `item_entitlements` | `object` | No | Parameters for item_entitlements |
+
+<AccordionGroup>
+<Accordion title="item_entitlements full type">
+
+```text
+{
+  feature_id: string[],
+  value?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  item_entitlement?: {
+    id?: string | null,
+    item_id?: string | null,
+    item_type?: string | null,
+    feature_id?: string | null,
+    feature_name?: string | null,
+    value?: string | null,
+    name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

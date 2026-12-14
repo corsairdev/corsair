@@ -1,0 +1,162 @@
+---
+title: "Chargebee API: Time Machines"
+sidebarTitle: "Time Machines"
+description: "Chargebee API reference for Time Machines: 3 `chargebee.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`timeMachines.get`
+
+Retrieve a time machine. Retrieves the time machine. Currently only one time machine is available per site and is named 'delorean'.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.timeMachines.get({ timeMachineName: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `timeMachineName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `time_machine` | `object \| null` | No | Time Machine is a simulation feature which imitates the key characteristics, behaviours and functions of the billing configurations. It is a virtual time travelling tool which facilitates the integration testing process by carrying out subscription renewals, dunning, webhooks etc on a hypothetical time frame. You can use Time Machine in the test site to verify if the billing rules configured in your site adhere to your expectations before executing them in real time. This feature can be used in both API and UI versions. View this [doc](https://www.chargebee.com/docs/time-machine.html) for more details. **Note:** In order to use Time Machine via API , you need to first "enable" the Time Travel option which is available under **Settings** \\&gt; **Configure Chargebee** \\&gt; **Time Machine**. |
+
+<AccordionGroup>
+<Accordion title="time_machine full type">
+
+```text
+{
+  name?: string | null,
+  time_travel_status?: string | null,
+  genesis_time?: number | null,
+  destination_time?: number | null,
+  failure_code?: string | null,
+  failure_reason?: string | null,
+  error_json?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startAfresh
+
+`timeMachines.startAfresh`
+
+Start afresh. Restart the time machine. This will clear the "customer" data like customer details, subscriptions, invoices, transactions. Also a time travel is initiated to travel back to specified genesis time. Note: This API call is asynchronous. Test sites only: deletes all test data on the site and resets the clock.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chargebee.api.timeMachines.startAfresh({ timeMachineName: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `timeMachineName` | `string` | Yes | — |
+| `genesis_time` | `number` | No | The genesis time to travel back as part of the reset operation. If not provided, then the travel is set to 6 months in the past. **Note:** Can only be in the past. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `time_machine` | `object \| null` | No | Time Machine is a simulation feature which imitates the key characteristics, behaviours and functions of the billing configurations. It is a virtual time travelling tool which facilitates the integration testing process by carrying out subscription renewals, dunning, webhooks etc on a hypothetical time frame. You can use Time Machine in the test site to verify if the billing rules configured in your site adhere to your expectations before executing them in real time. This feature can be used in both API and UI versions. View this [doc](https://www.chargebee.com/docs/time-machine.html) for more details. **Note:** In order to use Time Machine via API , you need to first "enable" the Time Travel option which is available under **Settings** \\&gt; **Configure Chargebee** \\&gt; **Time Machine**. |
+
+<AccordionGroup>
+<Accordion title="time_machine full type">
+
+```text
+{
+  name?: string | null,
+  time_travel_status?: string | null,
+  genesis_time?: number | null,
+  destination_time?: number | null,
+  failure_code?: string | null,
+  failure_reason?: string | null,
+  error_json?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## travelForward
+
+`timeMachines.travelForward`
+
+Travel forward. in time. This operation is asynchronous . You need to check if the "start afresh" operation has completed by checking if the time travel status is successful by retrieving the time machine in a loop with a minimum delay of 3 secs between two retrieve requests. Test sites only: moves the site's clock forward and runs every billing event in between.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chargebee.api.timeMachines.travelForward({ timeMachineName: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `timeMachineName` | `string` | Yes | — |
+| `destination_time` | `number` | No | The **time** to travel to. Should be between the 'current' destination time of the time machine and present time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `time_machine` | `object \| null` | No | Time Machine is a simulation feature which imitates the key characteristics, behaviours and functions of the billing configurations. It is a virtual time travelling tool which facilitates the integration testing process by carrying out subscription renewals, dunning, webhooks etc on a hypothetical time frame. You can use Time Machine in the test site to verify if the billing rules configured in your site adhere to your expectations before executing them in real time. This feature can be used in both API and UI versions. View this [doc](https://www.chargebee.com/docs/time-machine.html) for more details. **Note:** In order to use Time Machine via API , you need to first "enable" the Time Travel option which is available under **Settings** \\&gt; **Configure Chargebee** \\&gt; **Time Machine**. |
+
+<AccordionGroup>
+<Accordion title="time_machine full type">
+
+```text
+{
+  name?: string | null,
+  time_travel_status?: string | null,
+  genesis_time?: number | null,
+  destination_time?: number | null,
+  failure_code?: string | null,
+  failure_reason?: string | null,
+  error_json?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

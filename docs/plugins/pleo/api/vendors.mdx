@@ -1,0 +1,344 @@
+---
+title: "Pleo API: Vendors"
+sidebarTitle: "Vendors"
+description: "Pleo API reference for Vendors: 6 `pleo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pleo API reference](/plugins/pleo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`vendors.activate`
+
+Updates the vendor state to Active, reflecting its availability in the target ERP/accounting system.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pleo.api.vendors.activate({ id: '123e4567-e89b-12d3-a456-426614174000', externalId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Pleo's internal identifier of the vendor. |
+| `code` | `string` | No | Account code assigned to the vendor in the target ERP/accounting system for aiding users in identifying the correct record. |
+| `externalId` | `string` | Yes | Unique external identifier of the vendor, assigned by the target ERP/accounting system, used by the client for identification. Can be the same as code if no other identifier is available. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pleo accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## archive
+
+`vendors.archive`
+
+Archives a Vendor in Pleo by its id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pleo.api.vendors.archive({ id: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Pleo's internal identifier of the vendor. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pleo accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## create
+
+`vendors.create`
+
+This endpoint has the following functions: - Create a corresponding record in Pleo for any new vendor created in the ERP/accounting system. - Create a new vendor in Pleo, without the record yet existing in the ERP/accounting system.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pleo.api.vendors.create({ companyId: '123e4567-e89b-12d3-a456-426614174006', defaultCurrency: 'EUR', name: 'Pleo Technologies GmbH' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | No | Account code assigned to the vendor in the target ERP/accounting system for aiding users in identifying the correct record. |
+| `companyId` | `string` | Yes | Pleo's internal identifier for the company the Vendor is associated with. |
+| `country` | `UNDEFINED \| AC \| AD \| AE \| AF \| AG \| AI \| AL \| AM \| AN \| AO \| AQ \| AR \| AS \| AT \| AU \| AW \| AX \| AZ \| BA \| BB \| BD \| BE \| BF \| BG \| BH \| BI \| BJ \| BL \| BM \| BN \| BO \| BQ \| BR \| BS \| BT \| BU \| BV \| BW \| BY \| BZ \| CA \| CC \| CD \| CF \| CG \| CH \| CI \| CK \| CL \| CM \| CN \| CO \| CP \| CR \| CS \| CU \| CV \| CW \| CX \| CY \| CZ \| DE \| DG \| DJ \| DK \| DM \| DO \| DZ \| EA \| EC \| EE \| EG \| EH \| ER \| ES \| ET \| EU \| EZ \| FI \| FJ \| FK \| FM \| FO \| FR \| FX \| GA \| GB \| GD \| GE \| GF \| GG \| GH \| GI \| GL \| GM \| GN \| GP \| GQ \| GR \| GS \| GT \| GU \| GW \| GY \| HK \| HM \| HN \| HR \| HT \| HU \| IC \| ID \| IE \| IL \| IM \| IN \| IO \| IQ \| IR \| IS \| IT \| JE \| JM \| JO \| JP \| KE \| KG \| KH \| KI \| KM \| KN \| KP \| KR \| KW \| KY \| KZ \| LA \| LB \| LC \| LI \| LK \| LR \| LS \| LT \| LU \| LV \| LY \| MA \| MC \| MD \| ME \| MF \| MG \| MH \| MK \| ML \| MM \| MN \| MO \| MP \| MQ \| MR \| MS \| MT \| MU \| MV \| MW \| MX \| MY \| MZ \| NA \| NC \| NE \| NF \| NG \| NI \| NL \| NO \| NP \| NR \| NT \| NU \| NZ \| OM \| PA \| PE \| PF \| PG \| PH \| PK \| PL \| PM \| PN \| PR \| PS \| PT \| PW \| PY \| QA \| RE \| RO \| RS \| RU \| RW \| SA \| SB \| SC \| SD \| SE \| SF \| SG \| SH \| SI \| SJ \| SK \| SL \| SM \| SN \| SO \| SR \| SS \| ST \| SU \| SV \| SX \| SY \| SZ \| TA \| TC \| TD \| TF \| TG \| TH \| TJ \| TK \| TL \| TM \| TN \| TO \| TP \| TR \| TT \| TV \| TW \| TZ \| UA \| UG \| UK \| UM \| US \| UY \| UZ \| VA \| VC \| VE \| VG \| VI \| VN \| VU \| WF \| WS \| XI \| XU \| XK \| YE \| YT \| YU \| ZA \| ZM \| ZR \| ZW` | No | Country of registration of the Vendor (ISO 3166-1 alpha-2 country code (2 letters)) |
+| `defaultCurrency` | `string` | Yes | Default currency in which the vendor's financial operations,such as purchases, payments, or invoices, are primarily conducted. (ISO 4217 currency code (3 letters)) |
+| `externalId` | `string` | No | Unique external identifier of the vendor, assigned by the target ERP/accounting system, used by the client for identification. Can be the same as code if no other identifier is available. |
+| `name` | `string` | Yes | The name field represents the official name of the Vendor as it is recorded in the target ERP/accounting system. This name is used to uniquely identify the vendor within the accounting workflow and is visible to the Pleo bookkeeper. |
+| `registrationNumber` | `string` | No | Unique identification of a registered vendor in a country. |
+| `taxRegistrationNumber` | `string` | No | VAT/GST/TaxId number of the Vendor. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    accountingSystem?: string | null,
+    code?: string | null,
+    companyId?: string | null,
+    country?: string | null,
+    createdAt?: string | null,
+    defaultCurrency?: string | null,
+    externalId?: string | null,
+    id?: string | null,
+    name?: string | null,
+    registrationNumber?: string | null,
+    state?: string | null,
+    taxRegistrationNumber?: string | null,
+    updatedAt?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`vendors.get`
+
+Retrieves a Vendor in Pleo by its id. The response describes the matching Pleo vendors resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.pleo.api.vendors.get({ id: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Enter the specific vendor ID of the record that you want to view in detail. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    accountingSystem?: string | null,
+    code?: string | null,
+    companyId?: string | null,
+    country?: string | null,
+    createdAt?: string | null,
+    defaultCurrency?: string | null,
+    externalId?: string | null,
+    id?: string | null,
+    name?: string | null,
+    registrationNumber?: string | null,
+    state?: string | null,
+    taxRegistrationNumber?: string | null,
+    updatedAt?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`vendors.search`
+
+Retrieves a list of vendors with filters. Results are paginated.
+
+**Risk:** `read`
+
+```ts
+await corsair.pleo.api.vendors.search({ company_id: '123e4567-e89b-12d3-a456-426614174006' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Pleo's internal identifier for the company the Vendor is associated with. |
+| `before` | `string` | No | Lower bound of the page of data to return (cannot be used together with [after] or [offset]). |
+| `after` | `string` | No | Upper bound of the page of data to return (cannot be used together with [before] or [offset]). |
+| `offset` | `number` | No | Offset of the page of data to return (cannot be used together with [before] or [after]). |
+| `limit` | `number` | No | The maximum amount of items to return. |
+| `sorting_keys` | `string[]` | No | The keys to sort the results by. |
+| `sorting_order` | `(ASC \| ASC_NULLS_FIRST \| ASC_NULLS_LAST \| DESC \| DESC_NULLS_FIRST \| DESC_NULLS_LAST)[]` | No | The order to sort the results by. Must be the same length as [sortingKeys]; one order per key. |
+| `accountingSystems` | `string[]` | No | Only return Vendors linked to the given target ERP/accounting systems. |
+| `codes` | `string[]` | No | Only return Vendors with the given vendor codes. |
+| `countries` | `(UNDEFINED \| AC \| AD \| AE \| AF \| AG \| AI \| AL \| AM \| AN \| AO \| AQ \| AR \| AS \| AT \| AU \| AW \| AX \| AZ \| BA \| BB \| BD \| BE \| BF \| BG \| BH \| BI \| BJ \| BL \| BM \| BN \| BO \| BQ \| BR \| BS \| BT \| BU \| BV \| BW \| BY \| BZ \| CA \| CC \| CD \| CF \| CG \| CH \| CI \| CK \| CL \| CM \| CN \| CO \| CP \| CR \| CS \| CU \| CV \| CW \| CX \| CY \| CZ \| DE \| DG \| DJ \| DK \| DM \| DO \| DZ \| EA \| EC \| EE \| EG \| EH \| ER \| ES \| ET \| EU \| EZ \| FI \| FJ \| FK \| FM \| FO \| FR \| FX \| GA \| GB \| GD \| GE \| GF \| GG \| GH \| GI \| GL \| GM \| GN \| GP \| GQ \| GR \| GS \| GT \| GU \| GW \| GY \| HK \| HM \| HN \| HR \| HT \| HU \| IC \| ID \| IE \| IL \| IM \| IN \| IO \| IQ \| IR \| IS \| IT \| JE \| JM \| JO \| JP \| KE \| KG \| KH \| KI \| KM \| KN \| KP \| KR \| KW \| KY \| KZ \| LA \| LB \| LC \| LI \| LK \| LR \| LS \| LT \| LU \| LV \| LY \| MA \| MC \| MD \| ME \| MF \| MG \| MH \| MK \| ML \| MM \| MN \| MO \| MP \| MQ \| MR \| MS \| MT \| MU \| MV \| MW \| MX \| MY \| MZ \| NA \| NC \| NE \| NF \| NG \| NI \| NL \| NO \| NP \| NR \| NT \| NU \| NZ \| OM \| PA \| PE \| PF \| PG \| PH \| PK \| PL \| PM \| PN \| PR \| PS \| PT \| PW \| PY \| QA \| RE \| RO \| RS \| RU \| RW \| SA \| SB \| SC \| SD \| SE \| SF \| SG \| SH \| SI \| SJ \| SK \| SL \| SM \| SN \| SO \| SR \| SS \| ST \| SU \| SV \| SX \| SY \| SZ \| TA \| TC \| TD \| TF \| TG \| TH \| TJ \| TK \| TL \| TM \| TN \| TO \| TP \| TR \| TT \| TV \| TW \| TZ \| UA \| UG \| UK \| UM \| US \| UY \| UZ \| VA \| VC \| VE \| VG \| VI \| VN \| VU \| WF \| WS \| XI \| XU \| XK \| YE \| YT \| YU \| ZA \| ZM \| ZR \| ZW)[]` | No | Only return Vendors with the given country codes. |
+| `externalIds` | `string[]` | No | Only return Vendors with the given vendor external ids. |
+| `ids` | `string[]` | No | Only return Vendors with the given Vendor Ids. |
+| `name` | `string` | No | The name field represents the official name of the Vendor as it is recorded in the target ERP/accounting system. This name is used to uniquely identify the vendor within the accounting workflow and is visible to the Pleo bookkeeper. |
+| `states` | `(DRAFT \| ACTIVE \| ARCHIVED)[]` | No | Only return Vendors with the given states. |
+| `taxRegistrationNumbers` | `string[]` | No | Only return Vendors with the given Tax Registration Numbers. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    accountingSystem?: string | null,
+    code?: string | null,
+    companyId?: string | null,
+    country?: string | null,
+    createdAt?: string | null,
+    defaultCurrency?: string | null,
+    externalId?: string | null,
+    id?: string | null,
+    name?: string | null,
+    registrationNumber?: string | null,
+    state?: string | null,
+    taxRegistrationNumber?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  pagination?: {
+    currentRequestPagination?: {
+      after?: string | null,
+      before?: string | null,
+      limit?: number | null,
+      offset?: number | null,
+      parameters?: Record<string, string[]> | null,
+      sortingKeys?: string[] | null,
+      sortingOrder?: string[] | null
+    } | null,
+    endCursor?: string | null,
+    hasNextPage?: boolean | null,
+    hasPreviousPage?: boolean | null,
+    startCursor?: string | null,
+    total?: number | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`vendors.update`
+
+Updates a Vendor for a company in Pleo.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pleo.api.vendors.update({
+	id: '123e4567-e89b-12d3-a456-426614174000',
+	companyId: '123e4567-e89b-12d3-a456-426614174006',
+	defaultCurrency: 'EUR',
+	externalId: '123e4567-e89b-12d3-a456-426614174000',
+	name: 'Pleo Technologies GmbH',
+	state: 'DRAFT',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Pleo's internal identifier of the vendor. |
+| `code` | `string` | No | Account code assigned to the vendor in the target ERP/accounting system for aiding users in identifying the correct record. |
+| `companyId` | `string` | Yes | Pleo's internal identifier for the company the Vendor is associated with. |
+| `country` | `UNDEFINED \| AC \| AD \| AE \| AF \| AG \| AI \| AL \| AM \| AN \| AO \| AQ \| AR \| AS \| AT \| AU \| AW \| AX \| AZ \| BA \| BB \| BD \| BE \| BF \| BG \| BH \| BI \| BJ \| BL \| BM \| BN \| BO \| BQ \| BR \| BS \| BT \| BU \| BV \| BW \| BY \| BZ \| CA \| CC \| CD \| CF \| CG \| CH \| CI \| CK \| CL \| CM \| CN \| CO \| CP \| CR \| CS \| CU \| CV \| CW \| CX \| CY \| CZ \| DE \| DG \| DJ \| DK \| DM \| DO \| DZ \| EA \| EC \| EE \| EG \| EH \| ER \| ES \| ET \| EU \| EZ \| FI \| FJ \| FK \| FM \| FO \| FR \| FX \| GA \| GB \| GD \| GE \| GF \| GG \| GH \| GI \| GL \| GM \| GN \| GP \| GQ \| GR \| GS \| GT \| GU \| GW \| GY \| HK \| HM \| HN \| HR \| HT \| HU \| IC \| ID \| IE \| IL \| IM \| IN \| IO \| IQ \| IR \| IS \| IT \| JE \| JM \| JO \| JP \| KE \| KG \| KH \| KI \| KM \| KN \| KP \| KR \| KW \| KY \| KZ \| LA \| LB \| LC \| LI \| LK \| LR \| LS \| LT \| LU \| LV \| LY \| MA \| MC \| MD \| ME \| MF \| MG \| MH \| MK \| ML \| MM \| MN \| MO \| MP \| MQ \| MR \| MS \| MT \| MU \| MV \| MW \| MX \| MY \| MZ \| NA \| NC \| NE \| NF \| NG \| NI \| NL \| NO \| NP \| NR \| NT \| NU \| NZ \| OM \| PA \| PE \| PF \| PG \| PH \| PK \| PL \| PM \| PN \| PR \| PS \| PT \| PW \| PY \| QA \| RE \| RO \| RS \| RU \| RW \| SA \| SB \| SC \| SD \| SE \| SF \| SG \| SH \| SI \| SJ \| SK \| SL \| SM \| SN \| SO \| SR \| SS \| ST \| SU \| SV \| SX \| SY \| SZ \| TA \| TC \| TD \| TF \| TG \| TH \| TJ \| TK \| TL \| TM \| TN \| TO \| TP \| TR \| TT \| TV \| TW \| TZ \| UA \| UG \| UK \| UM \| US \| UY \| UZ \| VA \| VC \| VE \| VG \| VI \| VN \| VU \| WF \| WS \| XI \| XU \| XK \| YE \| YT \| YU \| ZA \| ZM \| ZR \| ZW` | No | Country of registration of the Vendor (ISO 3166-1 alpha-2 country code (2 letters)) |
+| `defaultCurrency` | `string` | Yes | Default currency in which the vendor's financial operations,such as purchases, payments, or invoices, are primarily conducted. (ISO 4217 currency code (3 letters)) |
+| `externalId` | `string` | Yes | Unique external identifier of the vendor, assigned by the target ERP/accounting system, used by the client for identification. Can be the same as code if no other identifier is available. |
+| `name` | `string` | Yes | The name field represents the official name of the Vendor as it is recorded in the target ERP/accounting system. This name is used to uniquely identify the vendor within the accounting workflow and is visible to the Pleo bookkeeper. |
+| `registrationNumber` | `string` | No | Unique identification of a registered vendor in a country. |
+| `state` | `DRAFT \| ACTIVE \| ARCHIVED` | Yes | Current state of the Vendor. ACTIVE means the vendor is in-sync with target ERP/accounting system. DRAFT means the vendor needs to be created in the target ERP/accounting system. |
+| `taxRegistrationNumber` | `string` | No | VAT/GST/TaxId number of the Vendor. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    accountingSystem?: string | null,
+    code?: string | null,
+    companyId?: string | null,
+    country?: string | null,
+    createdAt?: string | null,
+    defaultCurrency?: string | null,
+    externalId?: string | null,
+    id?: string | null,
+    name?: string | null,
+    registrationNumber?: string | null,
+    state?: string | null,
+    taxRegistrationNumber?: string | null,
+    updatedAt?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

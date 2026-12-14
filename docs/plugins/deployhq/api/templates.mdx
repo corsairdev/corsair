@@ -1,0 +1,348 @@
+---
+title: "DeployHQ API: Templates"
+sidebarTitle: "Templates"
+description: "DeployHQ API reference for Templates: 7 `deployhq.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [DeployHQ API reference](/plugins/deployhq/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createTemplate
+
+`templates.createTemplate`
+
+Create a template
+
+**Risk:** `write`
+
+```ts
+await corsair.deployhq.api.templates.createTemplate({
+	body: {
+		template: { name: 'sample', project_id: '00000000-0000-0000-0000-000000000000' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+Pass the source project's `identifier` (a UUID) as template.project_id. Without a project_id DeployHQ answers 500 (checked 11-13).
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  template: {
+    name?: string,
+    notification_email?: string,
+    email_notify?: boolean,
+    project_id?: string,
+    description?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `permalink` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteTemplate
+
+`templates.deleteTemplate`
+
+Delete a template
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deployhq.api.templates.deleteTemplate({ id: 'test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## listTemplates
+
+`templates.listTemplates`
+
+List templates
+
+**Risk:** `read`
+
+```ts
+await corsair.deployhq.api.templates.listTemplates({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  permalink?: string | null,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## publicTemplatesTemplate
+
+`templates.publicTemplatesTemplate`
+
+List public templates
+
+**Risk:** `read`
+
+```ts
+await corsair.deployhq.api.templates.publicTemplatesTemplate({ framework_type: 'test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `framework_type` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  permalink?: string | null,
+  name?: string | null,
+  description?: string | null,
+  framework_type?: string | null,
+  version?: string | null,
+  public?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replaceTemplate
+
+`templates.replaceTemplate`
+
+Update a template
+
+**Risk:** `write`
+
+```ts
+await corsair.deployhq.api.templates.replaceTemplate({
+	id: 'test',
+	body: {
+		template: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  template: {
+    name?: string,
+    description?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `permalink` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+
+
+
+---
+
+## showPublicTemplateTemplatePublic
+
+`templates.showPublicTemplateTemplatePublic`
+
+Get a public template
+
+**Risk:** `read`
+
+```ts
+await corsair.deployhq.api.templates.showPublicTemplateTemplatePublic({ id: 'test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+The OpenAPI URL `/templates/{id}/public/{id}` repeats the `{id}` path token but defines a single id parameter. The same value is used for both URL occurrences; confirm with DeployHQ whether distinct identifiers are intended.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `permalink` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `framework_type` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `features` | `string[] \| null` | No | — |
+| `build_commands` | `object[] \| null` | No | — |
+| `ssh_commands` | `object[] \| null` | No | — |
+| `excluded_files` | `string[] \| null` | No | — |
+| `config_files` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="build_commands full type">
+
+```text
+{
+  command?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ssh_commands full type">
+
+```text
+{
+  command?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="config_files full type">
+
+```text
+{
+  path?: string | null,
+  body?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateTemplate
+
+`templates.updateTemplate`
+
+Update a template
+
+**Risk:** `write`
+
+```ts
+await corsair.deployhq.api.templates.updateTemplate({
+	id: 'test',
+	body: {
+		template: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  template: {
+    name?: string,
+    description?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `permalink` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+
+
+
+---
+

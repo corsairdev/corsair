@@ -1,0 +1,471 @@
+---
+title: "Zoho Billing API: Price Books"
+sidebarTitle: "Price Books"
+description: "Zoho Billing API reference for Price Books: 8 `zohobilling.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Billing API reference](/plugins/zohobilling/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createPriceList
+
+`priceBooks.createPriceList`
+
+Create a pricebook in Zoho Billing.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.priceBooks.createPriceList({
+	name: 'Monthly plan',
+	currency_id: '3888833000000114027',
+	type: 1,
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `name` | `string` | Yes | Name of the pricebook. |
+| `description` | `string` | No | A brief description of the pricebook. |
+| `currency_id` | `string` | Yes | Currency ID for the pricebook. |
+| `type` | `number` | Yes | Type of pricebook. |
+| `pricebook_type` | `string` | No | Pricing rule type. |
+| `pricebook_items` | `object[]` | No | List of plans or addons to include in the pricebook. |
+
+<AccordionGroup>
+<Accordion title="pricebook_items full type">
+
+```text
+{
+  plan_or_addon_code?: string,
+  pricebook_rate?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `pricebook` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pricebook full type">
+
+```text
+{
+  pricebook_id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  currency_id?: string | null,
+  currency_code?: string | null,
+  status?: string | null,
+  is_default?: boolean | null,
+  pricebook_type?: string | null,
+  percentage?: number | null,
+  is_increase?: boolean | null,
+  rounding_type?: string | null,
+  sales_or_purchase_type?: string | null,
+  decimal_place?: number | null,
+  pricebook_items?: {
+    pricebook_item_id?: string | null,
+    item_id?: string | null,
+    product_code?: string | null,
+    pricebook_rate?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deletePriceList
+
+`priceBooks.deletePriceList`
+
+Delete a pricebook in Zoho Billing.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohobilling.api.priceBooks.deletePriceList({ pricebook_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pricebook_id` | `string` | Yes | Unique identifier of the pricebook. |
+| `organization_id` | `string` | Yes | — |
+| `applicable_date` | `string` | No | Date from which the pricebook deletion is applicable. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## deletePriceListItem
+
+`priceBooks.deletePriceListItem`
+
+Delete a pricebook item.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohobilling.api.priceBooks.deletePriceListItem({
+	pricebook_id: '3888833000000114027',
+	item_type: 'plans',
+	plan_or_addon_code: 'ZYLKER',
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pricebook_id` | `string` | Yes | Unique identifier of the pricebook. |
+| `item_type` | `string` | Yes | Type of item. Allowed values: &lt;code&gt;plans&lt;/code&gt;, &lt;code&gt;addons&lt;/code&gt;. |
+| `plan_or_addon_code` | `string` | Yes | Code of the plan or addon. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## deletePriceListLineItem
+
+`priceBooks.deletePriceListLineItem`
+
+Delete a pricebook line item.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohobilling.api.priceBooks.deletePriceListLineItem({ pricebook_id: '3888833000000114027', item_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pricebook_id` | `string` | Yes | Unique identifier of the pricebook. |
+| `item_id` | `string` | Yes | Unique identifier of the pricebook line item. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## getPriceList
+
+`priceBooks.getPriceList`
+
+Retrieve a pricebook.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.priceBooks.getPriceList({ pricebook_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pricebook_id` | `string` | Yes | Unique identifier of the pricebook. |
+| `organization_id` | `string` | Yes | — |
+| `limit` | `number` | No | Maximum number of pricebook items to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `pricebook` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pricebook full type">
+
+```text
+{
+  pricebook_id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  currency_id?: string | null,
+  currency_code?: string | null,
+  status?: string | null,
+  is_default?: boolean | null,
+  pricebook_type?: string | null,
+  percentage?: number | null,
+  is_increase?: boolean | null,
+  rounding_type?: string | null,
+  sales_or_purchase_type?: string | null,
+  decimal_place?: number | null,
+  pricebook_items?: {
+    pricebook_item_id?: string | null,
+    item_id?: string | null,
+    product_code?: string | null,
+    pricebook_rate?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPriceLists
+
+`priceBooks.listPriceLists`
+
+List pricebooks in Zoho Billing.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.priceBooks.listPriceLists({ organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `filter_by` | `string` | No | Filter pricebooks by type. Allowed values: &lt;code&gt;SalesOrPurchaseType.All&lt;/code&gt;, &lt;code&gt;SalesOrPurchaseType.Sales&lt;/code&gt;, &lt;code&gt;SalesOrPurchaseType.Purchases&lt;/code&gt;. |
+| `search_text` | `string` | No | Search pricebooks by name. |
+| `sort_column` | `string` | No | Sort by column. Allowed values: &lt;code&gt;name&lt;/code&gt;, &lt;code&gt;last_modified_time&lt;/code&gt;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `pricebooks` | `object[] \| null` | No | — |
+| `page_context` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pricebooks full type">
+
+```text
+{
+  pricebook_id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  currency_id?: string | null,
+  currency_code?: string | null,
+  status?: string | null,
+  last_modified_time?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page_context full type">
+
+```text
+{
+  page?: number | null,
+  per_page?: number | null,
+  has_more_page?: boolean | null,
+  sort_column?: string | null,
+  sort_order?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePriceListItem
+
+`priceBooks.updatePriceListItem`
+
+Update a pricebook item.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.priceBooks.updatePriceListItem({
+	pricebook_id: '3888833000000114027',
+	item_type: 'plans',
+	plan_or_addon_code: 'ZYLKER',
+	pricebook_rate: 1,
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pricebook_id` | `string` | Yes | Unique identifier of the pricebook. |
+| `item_type` | `string` | Yes | Type of item. Allowed values: &lt;code&gt;plans&lt;/code&gt;, &lt;code&gt;addons&lt;/code&gt;. |
+| `plan_or_addon_code` | `string` | Yes | Code of the plan or addon. |
+| `organization_id` | `string` | Yes | — |
+| `applicable_date` | `string` | No | Date from which the pricebook item update is applicable. |
+| `pricebook_rate` | `number` | Yes | New rate for the plan or addon in this pricebook. |
+| `pricebook_setup_fee` | `number` | No | Setup fee for the plan in this pricebook. |
+| `pricebook_item_id` | `string` | No | Unique identifier of the pricebook item. |
+| `price_brackets` | `object[]` | No | Price brackets for tiered or volume pricing. |
+
+<AccordionGroup>
+<Accordion title="price_brackets full type">
+
+```text
+{
+  start_quantity?: number,
+  end_quantity?: number,
+  pricebook_rate?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `pricebook_item` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pricebook_item full type">
+
+```text
+{
+  pricebook_item_id?: string | null,
+  item_id?: string | null,
+  product_code?: string | null,
+  pricebook_rate?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePriceListLineItem
+
+`priceBooks.updatePriceListLineItem`
+
+Update a pricebook line item.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.priceBooks.updatePriceListLineItem({
+	pricebook_id: '3888833000000114027',
+	item_id: '460000000026049',
+	pricebook_rate: 1,
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pricebook_id` | `string` | Yes | Unique identifier of the pricebook. |
+| `item_id` | `string` | Yes | Unique identifier of the pricebook line item. |
+| `organization_id` | `string` | Yes | — |
+| `pricebook_rate` | `number` | Yes | New rate for the plan or addon in this pricebook. |
+| `pricebook_setup_fee` | `number` | No | Setup fee for the plan in this pricebook. |
+| `pricebook_item_id` | `string` | No | Unique identifier of the pricebook item. |
+| `price_brackets` | `object[]` | No | Price brackets for tiered or volume pricing. |
+
+<AccordionGroup>
+<Accordion title="price_brackets full type">
+
+```text
+{
+  start_quantity?: number,
+  end_quantity?: number,
+  pricebook_rate?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `pricebook_item` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pricebook_item full type">
+
+```text
+{
+  pricebook_item_id?: string | null,
+  item_id?: string | null,
+  product_code?: string | null,
+  pricebook_rate?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

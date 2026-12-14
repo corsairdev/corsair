@@ -1,0 +1,736 @@
+---
+title: "Browserbase API: Agents"
+sidebarTitle: "Agents"
+description: "Browserbase API reference for Agents: 11 `browserbase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Browserbase API reference](/plugins/browserbase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`agents.create`
+
+Create an Agent. Create a reusable agent. An agent defines a systemPrompt and resultSchema that guide its behavior for every run. Only name is required; an agent created with no systemPrompt behaves like an unconfigured run.
+
+**Risk:** `write`
+
+```ts
+await corsair.browserbase.api.agents.create({ name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Human-readable name for the agent. Used to identify the agent in the dashboard and API responses. |
+| `systemPrompt` | `string` | No | System prompt that steers the agent's behavior on every run that uses this agent. |
+| `resultSchema` | `object` | No | An optional [JSON Schema](https://json-schema.org/specification) object. If provided, runs that reference this agent will aim to return a `result` that conforms to this schema when they complete. Can be overridden per run by passing `resultSchema` on the run request. |
+
+<AccordionGroup>
+<Accordion title="resultSchema full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string \| null` | No | Unique identifier for the agent. Use this value as `agentId` when creating an agent run. |
+| `name` | `string \| null` | No | Human-readable name for the agent. Used to identify the agent in the dashboard and API responses. |
+| `systemPrompt` | `string \| null` | No | System prompt applied to every run that uses this agent. |
+| `resultSchema` | `object \| null` | No | [JSON Schema](https://json-schema.org/specification) that runs referencing this agent will aim to conform their `result` to. Can be overridden per run by passing `resultSchema` on the run request. |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="resultSchema full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`agents.delete`
+
+Delete an Agent. Delete an agent. Runs that already referenced this agent are unaffected. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.browserbase.api.agents.delete({ agentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | The agent ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Browserbase accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`agents.get`
+
+Get an Agent. Retrieve an agent by ID. (GET /v1/agents/&#123;agentId&#125;)
+
+**Risk:** `read`
+
+```ts
+await corsair.browserbase.api.agents.get({ agentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | The agent ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string \| null` | No | Unique identifier for the agent. Use this value as `agentId` when creating an agent run. |
+| `name` | `string \| null` | No | Human-readable name for the agent. Used to identify the agent in the dashboard and API responses. |
+| `systemPrompt` | `string \| null` | No | System prompt applied to every run that uses this agent. |
+| `resultSchema` | `object \| null` | No | [JSON Schema](https://json-schema.org/specification) that runs referencing this agent will aim to conform their `result` to. Can be overridden per run by passing `resultSchema` on the run request. |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="resultSchema full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`agents.list`
+
+List Agents. List agents across your account. Supports filtering by creation time.
+
+**Risk:** `read`
+
+```ts
+await corsair.browserbase.api.agents.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startAt` | `string` | No | Only return agents created on or after this timestamp (inclusive). RFC 3339, e.g. 2026-01-19T00:00:00Z. |
+| `endAt` | `string` | No | Only return agents created on or before this timestamp (inclusive). RFC 3339, e.g. 2026-01-20T00:00:00Z. |
+| `limit` | `number` | No | Maximum number of results to return. |
+| `cursor` | `string` | No | Pagination cursor. Pass the nextCursor from the previous response to fetch the next page. Omit to start from the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The page of matching agents. |
+| `limit` | `number \| null` | No | The maximum number of results returned in this page. |
+| `nextCursor` | `string \| null \| null` | No | Cursor for the next page. Pass it back as `cursor` on the next request to continue paging. null when there are no more results. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  agentId?: string | null,
+  name?: string | null,
+  systemPrompt?: string | null,
+  resultSchema?: {
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runs.create
+
+`agents.runs.create`
+
+Run an Agent. Run a browser agent to complete the task by using web search and browser tooling. Optionally pass agentId to run a custom agent you've created. Starts an agent run that uses browser time and model tokens.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.browserbase.api.agents.runs.create({ task: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | No | Optionally run a specific [custom agent](/reference/api/create-an-agent) you've created by ID. The run will use the agent's `systemPrompt` and `resultSchema` unless overridden. |
+| `task` | `string` | Yes | A natural language description of the task the agent should accomplish. |
+| `resultSchema` | `object` | No | An optional [JSON Schema](https://json-schema.org/specification) object. If provided, the agent will aim to return a `result` that conforms to this schema when the run completes. Overrides the referenced agent's default `resultSchema` for this run only. |
+| `browserSettings` | `object` | No | Browser configuration for the agent's session. When omitted, runner defaults apply. |
+| `variables` | `object` | No | Optional named variables the agent can reference as placeholders, i.e. `%variable%`. Each entry pairs a `value` the placeholder resolves to with an optional `description` that hints to the agent when it should be used. Values are not persisted. |
+| `pauseWhen` | `string` | No | Optional description of when the agent should pause and wait for input from your application (e.g. a verification code, an approval, or an answer from another system). When set, the agent is given a `pause` tool; calling it transitions the run to `PAUSED` (the agent's request is the trailing `pause` tool call in the run's messages) until it is resumed via the resume endpoint. |
+
+<AccordionGroup>
+<Accordion title="resultSchema full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="browserSettings full type">
+
+```text
+{
+  context?: {
+    id: string,
+    persist?: boolean
+  },
+  proxies?: (
+    {
+      type: browserbase,
+      proxyId?: string,
+      geolocation?: {
+        city?: string,
+        state?: string,
+        country: string
+      },
+      domainPattern?: string
+    } | {
+      type: external,
+      server: string,
+      domainPattern?: string,
+      username?: string,
+      password?: string
+    } | {
+      type: none,
+      domainPattern?: string
+    }
+  )[] | boolean,
+  proxySettings?: {
+    caCertificates?: string[]
+  },
+  allowedDomains?: string[],
+  ignoreCertificateErrors?: boolean,
+  verified?: boolean,
+  recordSession?: boolean,
+  logSession?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="variables full type">
+
+```text
+Record<string, {
+  value: string,
+  description?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string \| null` | No | Unique identifier for the run. |
+| `agentId` | `string \| null` | No | The ID of the agent applied to this run, if any. Omitted for ad-hoc runs. |
+| `task` | `string \| null` | No | The original task description. |
+| `status` | `string \| null` | No | Current status of the run. - `PENDING` - agent will run soon - `RUNNING` - agent is currently running - `COMPLETED` - agent has finished running - `FAILED` - agent has failed the run - `STOPPED` - run was stopped by the user - `TIMED_OUT` - run exceeded maximum time - `PAUSED` - run is paused awaiting input from the caller; the agent's request is the trailing `pause` tool call in the run's messages |
+| `sessionId` | `string \| null` | No | The Browserbase session ID powering this run. |
+| `sandboxId` | `string \| null` | No | External sandbox identifier assigned by the runner. Optional. |
+| `resultSchema` | `object \| null` | No | Per-run [JSON Schema](https://json-schema.org/specification) override for the result shape. When unset, the agent's default `resultSchema` applies. |
+| `result` | `object \| null` | No | The agent's structured result for the run. Only present when the run has finished and output is available. The result conforms to the provided [JSON Schema](https://json-schema.org/specification) when one is set. |
+| `cause` | `object \| null` | No | — |
+| `startedAt` | `string \| null` | No | — |
+| `endedAt` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="resultSchema full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="cause full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runs.get
+
+`agents.runs.get`
+
+Get a Run. Retrieve the current status and details of a run, including its result and associated session information. To fetch the run's messages, use List Run Messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.browserbase.api.agents.runs.get({ runId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | The run ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string \| null` | No | Unique identifier for the run. |
+| `agentId` | `string \| null` | No | The ID of the agent applied to this run, if any. Omitted for ad-hoc runs. |
+| `task` | `string \| null` | No | The original task description. |
+| `status` | `string \| null` | No | Current status of the run. - `PENDING` - agent will run soon - `RUNNING` - agent is currently running - `COMPLETED` - agent has finished running - `FAILED` - agent has failed the run - `STOPPED` - run was stopped by the user - `TIMED_OUT` - run exceeded maximum time - `PAUSED` - run is paused awaiting input from the caller; the agent's request is the trailing `pause` tool call in the run's messages |
+| `sessionId` | `string \| null` | No | The Browserbase session ID powering this run. |
+| `sandboxId` | `string \| null` | No | External sandbox identifier assigned by the runner. Optional. |
+| `resultSchema` | `object \| null` | No | Per-run [JSON Schema](https://json-schema.org/specification) override for the result shape. When unset, the agent's default `resultSchema` applies. |
+| `result` | `object \| null` | No | The agent's structured result for the run. Only present when the run has finished and output is available. The result conforms to the provided [JSON Schema](https://json-schema.org/specification) when one is set. |
+| `cause` | `object \| null` | No | — |
+| `startedAt` | `string \| null` | No | — |
+| `endedAt` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="resultSchema full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="cause full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runs.list
+
+`agents.runs.list`
+
+List Runs. List runs across your account. Supports filtering by status, by the agent they reference, and by creation time.
+
+**Risk:** `read`
+
+```ts
+await corsair.browserbase.api.agents.runs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `PENDING \| RUNNING \| COMPLETED \| FAILED \| STOPPED \| TIMED_OUT \| PAUSED` | No | Current status of the run. - `PENDING` - agent will run soon - `RUNNING` - agent is currently running - `COMPLETED` - agent has finished running - `FAILED` - agent has failed the run - `STOPPED` - run was stopped by the user - `TIMED_OUT` - run exceeded maximum time - `PAUSED` - run is paused awaiting input from the caller; the agent's request is the trailing `pause` tool call in the run's messages |
+| `agentId` | `string` | No | Only return runs that reference this agent ID. |
+| `startAt` | `string` | No | Only return runs created on or after this timestamp (inclusive). RFC 3339, e.g. 2026-01-19T00:00:00Z. |
+| `endAt` | `string` | No | Only return runs created on or before this timestamp (inclusive). RFC 3339, e.g. 2026-01-20T00:00:00Z. |
+| `limit` | `number` | No | Maximum number of results to return. |
+| `cursor` | `string` | No | Pagination cursor. Pass the nextCursor from the previous response to fetch the next page. Omit to start from the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The page of matching agent runs. |
+| `limit` | `number \| null` | No | The maximum number of results returned in this page. |
+| `nextCursor` | `string \| null \| null` | No | Cursor for the next page. Pass it back as `cursor` on the next request to continue paging. null when there are no more results. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  runId?: string | null,
+  agentId?: string | null,
+  task?: string | null,
+  status?: string | null,
+  sessionId?: string | null,
+  sandboxId?: string | null,
+  resultSchema?: {
+  } | null,
+  result?: {
+  } | null,
+  cause?: {
+    code?: string | null,
+    message?: string | null
+  } | null,
+  startedAt?: string | null,
+  endedAt?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runs.messages
+
+`agents.runs.messages`
+
+List Run Messages. Returns a paginated list of messages produced by a run, in chronological order, with the oldest messages first. Messages conform to the AI SDK UIMessage format.
+
+**Risk:** `read`
+
+```ts
+await corsair.browserbase.api.agents.runs.messages({ runId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `since` | `string` | No | The `id` of the last message you've already received. The response will contain messages produced after that one, in chronological order. Omit on the first call. Pass the previous response's `nextSince` value to continue paging or to poll for new messages. |
+| `limit` | `number` | No | Maximum number of messages to return. |
+| `all` | `boolean` | No | Return every message after `since` in one response, ignoring `limit`. |
+| `runId` | `string` | Yes | The run ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The page of messages, in chronological order, with the oldest messages first. |
+| `nextSince` | `string \| null \| null` | No | The `id` of the last message in `data`. Pass it back as `since` on the next request to continue paging, or to poll for new messages. `null` only when the run has no messages yet; in that case, omit `since` and retry. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  createdAt?: string | null,
+  message?: {
+    role?: string | null,
+    content?: string | {
+      type?: string | null,
+      text?: string | null,
+      toolCallId?: string | null,
+      toolName?: string | null,
+      input?: any | null,
+      output?: any | null,
+      mediaType?: string | null,
+      data?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runs.resume
+
+`agents.runs.resume`
+
+Resume a Run. Resume a PAUSED run with additional input. The reply in task is delivered to the agent as the answer to its pause request (the trailing pause tool call in the run's messages), and variables merge over the run's original variables. Resuming a run that is not paused returns a conflict.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.browserbase.api.agents.runs.resume({ runId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | The run ID. |
+| `task` | `string` | No | Additional input for the agent: the reply to its request for input, which is the trailing `pause` tool call in the run's messages (e.g. an answer or an approval). Delivered to the agent as the result of that pause call. |
+| `variables` | `object` | No | Optional named variables the agent can reference as placeholders, i.e. `%variable%`. Each entry pairs a `value` the placeholder resolves to with an optional `description` that hints to the agent when it should be used. Values are not persisted. |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+Record<string, {
+  value: string,
+  description?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string \| null` | No | Unique identifier for the run. |
+| `agentId` | `string \| null` | No | The ID of the agent applied to this run, if any. Omitted for ad-hoc runs. |
+| `task` | `string \| null` | No | The original task description. |
+| `status` | `string \| null` | No | Current status of the run. - `PENDING` - agent will run soon - `RUNNING` - agent is currently running - `COMPLETED` - agent has finished running - `FAILED` - agent has failed the run - `STOPPED` - run was stopped by the user - `TIMED_OUT` - run exceeded maximum time - `PAUSED` - run is paused awaiting input from the caller; the agent's request is the trailing `pause` tool call in the run's messages |
+| `sessionId` | `string \| null` | No | The Browserbase session ID powering this run. |
+| `sandboxId` | `string \| null` | No | External sandbox identifier assigned by the runner. Optional. |
+| `resultSchema` | `object \| null` | No | Per-run [JSON Schema](https://json-schema.org/specification) override for the result shape. When unset, the agent's default `resultSchema` applies. |
+| `result` | `object \| null` | No | The agent's structured result for the run. Only present when the run has finished and output is available. The result conforms to the provided [JSON Schema](https://json-schema.org/specification) when one is set. |
+| `cause` | `object \| null` | No | — |
+| `startedAt` | `string \| null` | No | — |
+| `endedAt` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="resultSchema full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="cause full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runs.stop
+
+`agents.runs.stop`
+
+Stop a Run. Request that an in-progress run stop. The run winds down and transitions to STOPPED. Stopping a run that has already finished returns a conflict.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.browserbase.api.agents.runs.stop({ runId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | The run ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string \| null` | No | Unique identifier for the run. |
+| `agentId` | `string \| null` | No | The ID of the agent applied to this run, if any. Omitted for ad-hoc runs. |
+| `task` | `string \| null` | No | The original task description. |
+| `status` | `string \| null` | No | Current status of the run. - `PENDING` - agent will run soon - `RUNNING` - agent is currently running - `COMPLETED` - agent has finished running - `FAILED` - agent has failed the run - `STOPPED` - run was stopped by the user - `TIMED_OUT` - run exceeded maximum time - `PAUSED` - run is paused awaiting input from the caller; the agent's request is the trailing `pause` tool call in the run's messages |
+| `sessionId` | `string \| null` | No | The Browserbase session ID powering this run. |
+| `sandboxId` | `string \| null` | No | External sandbox identifier assigned by the runner. Optional. |
+| `resultSchema` | `object \| null` | No | Per-run [JSON Schema](https://json-schema.org/specification) override for the result shape. When unset, the agent's default `resultSchema` applies. |
+| `result` | `object \| null` | No | The agent's structured result for the run. Only present when the run has finished and output is available. The result conforms to the provided [JSON Schema](https://json-schema.org/specification) when one is set. |
+| `cause` | `object \| null` | No | — |
+| `startedAt` | `string \| null` | No | — |
+| `endedAt` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="resultSchema full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="cause full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`agents.update`
+
+Update an Agent. Update an existing agent. Only the fields provided in the body are modified; omitted fields are left unchanged.
+
+**Risk:** `write`
+
+```ts
+await corsair.browserbase.api.agents.update({ agentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | The agent ID. |
+| `name` | `string` | No | Human-readable name for the agent. Used to identify the agent in the dashboard and API responses. |
+| `systemPrompt` | `string` | No | New system prompt that steers the agent's behavior on every run that uses this agent. |
+| `resultSchema` | `object` | No | An optional [JSON Schema](https://json-schema.org/specification) object. If provided, runs that reference this agent will aim to return a `result` that conforms to this schema when they complete. Can be overridden per run by passing `resultSchema` on the run request. |
+
+<AccordionGroup>
+<Accordion title="resultSchema full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string \| null` | No | Unique identifier for the agent. Use this value as `agentId` when creating an agent run. |
+| `name` | `string \| null` | No | Human-readable name for the agent. Used to identify the agent in the dashboard and API responses. |
+| `systemPrompt` | `string \| null` | No | System prompt applied to every run that uses this agent. |
+| `resultSchema` | `object \| null` | No | [JSON Schema](https://json-schema.org/specification) that runs referencing this agent will aim to conform their `result` to. Can be overridden per run by passing `resultSchema` on the run request. |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="resultSchema full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

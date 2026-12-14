@@ -1,0 +1,801 @@
+---
+title: "Statsig API: Ingestion"
+sidebarTitle: "Ingestion"
+description: "Statsig API reference for Ingestion: 13 `statsig.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Statsig API reference](/plugins/statsig/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## backfill.create
+
+`ingestion.backfill.create`
+
+Backfill Ingestion (POST /console/v1/ingestion/backfill).
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.ingestion.backfill.create({
+	datestamp_start: '2024-01-01',
+	datestamp_end: '2024-01-01',
+	type: 'redshift',
+	dataset: 'Events',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datestamp_start` | `string` | Yes | Expected valid date in the form of YYYY-MM-DD |
+| `datestamp_end` | `string` | Yes | Expected valid date in the form of YYYY-MM-DD |
+| `type` | `redshift \| bigquery-v2 \| snowflake-v2 \| databricks \| azure-synapse \| s3 \| athena \| adls` | Yes | — |
+| `source` | `string \| string[] \| null` | No | — |
+| `dataset` | `Events \| Metrics \| entity_properties \| export_exposures \| export_events` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  runID?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## connectionDatabricks.create
+
+`ingestion.connectionDatabricks.create`
+
+Create Ingestion Databricks.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.ingestion.connectionDatabricks.create({ token: 'STATSIG_WEBHOOK_TOKEN', host: 'console.statsig.com', path: '/checkout' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | — |
+| `host` | `string` | Yes | — |
+| `path` | `string` | Yes | — |
+| `deltaSharingCredentials` | `string` | No | — |
+| `verified` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  enabled?: boolean | null,
+  data?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`ingestion.create`
+
+Create Ingestion Source.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.ingestion.create({ dataset: 'Metrics', type: 'redshift', source_name: 'checkout_events' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset` | `Metrics \| Events \| Exposures \| export_exposures` | Yes | — |
+| `column_mapping` | `object` | No | — |
+| `type` | `redshift \| bigquery-v2 \| snowflake-v2 \| databricks \| azure-synapse \| s3 \| athena \| adls` | Yes | — |
+| `source_name` | `string` | Yes | — |
+| `query` | `string` | No | — |
+| `use_delta_sharing` | `true` | No | — |
+| `share` | `string` | No | — |
+| `schema` | `string` | No | — |
+| `table` | `string` | No | — |
+| `enabled` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="column_mapping full type">
+
+```text
+{
+  unit_id: string,
+  id_type: string,
+  dateid: string,
+  metric_name: string,
+  metric_value?: string,
+  numerator?: string,
+  denominator?: string
+} | {
+  unit_id?: string,
+  event_name: string,
+  timestamp: string,
+  ids: Record<string, string>,
+  metadata?: Record<string, string>,
+  metadata_object?: string,
+  event_value?: string
+} | {
+  experiment: string,
+  group_id: string,
+  unit_id?: string,
+  timestamp: string,
+  ids: Record<string, string>,
+  metadata?: Record<string, string>,
+  metadata_object?: string,
+  event_value?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  enabled?: boolean | null,
+  data?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`ingestion.delete`
+
+Delete Ingestion Source.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.statsig.api.ingestion.delete({ type: 'redshift', dataset: 'Events' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `redshift \| bigquery-v2 \| snowflake-v2 \| databricks \| azure-synapse \| s3 \| athena \| adls` | Yes | — |
+| `dataset` | `Events \| Metrics \| entity_properties \| export_exposures \| export_events` | Yes | — |
+| `source_name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  enabled?: boolean | null,
+  data?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## eventsCount.get
+
+`ingestion.eventsCount.get`
+
+Get Ingestion Event Count.
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.ingestion.eventsCount.get({ start_date: '2024-01-01', end_date: '2024-01-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_name` | `string` | No | — |
+| `event_name` | `string` | No | — |
+| `start_date` | `string` | Yes | Expected valid date in the form of YYYY-MM-DD |
+| `end_date` | `string` | Yes | Expected valid date in the form of YYYY-MM-DD |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  date?: string | null,
+  event?: string | null,
+  count?: number | null,
+  last_updated_time?: string | null
+}[] | {
+  date?: string | null,
+  events?: {
+    event?: string | null,
+    count?: number | null,
+    last_updated_time?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## eventsDelta.get
+
+`ingestion.eventsDelta.get`
+
+Get Ingestion Event Delta Ledger.
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.ingestion.eventsDelta.get({ start_date: '2024-01-01', end_date: '2024-01-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_name` | `string` | No | — |
+| `event_name` | `string` | No | — |
+| `start_date` | `string` | Yes | Expected valid date in the form of YYYY-MM-DD |
+| `end_date` | `string` | Yes | Expected valid date in the form of YYYY-MM-DD |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  date?: string | null,
+  source?: string | null,
+  event?: string | null,
+  internal_count?: number | null,
+  external_count?: number | null,
+  has_diff?: boolean | null,
+  threshold?: number | null,
+  last_updated_time?: string | null
+}[] | {
+  date?: string | null,
+  events?: {
+    source?: string | null,
+    event?: string | null,
+    internal_count?: number | null,
+    external_count?: number | null,
+    has_diff?: boolean | null,
+    threshold?: number | null,
+    last_updated_time?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatus
+
+`ingestion.getStatus`
+
+List Ingestions Status.
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.ingestion.getStatus({ startDate: '2024-01-01', endDate: '2024-01-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | Yes | Expected valid date in the form of YYYY-MM-DD |
+| `endDate` | `string` | Yes | Expected valid date in the form of YYYY-MM-DD |
+| `source` | `string` | No | — |
+| `dataset` | `Events \| Metrics \| entity_properties \| export_exposures \| export_events` | No | — |
+| `status` | `IMPORT_SUCCESSFUL \| ROWS_INSERTED \| LOADED_EMPTY_DATA \| IMPORT_SCHEDULED \| IMPORT_RESCHEDULED \| IMPORT_STARTED \| FILE_CREATED \| DOWNLOAD_COMPLETED \| BACKFILL_REQUESTED \| BACKFILL_STARTED \| ERROR \| CONNECTION_CONFIG_ERROR \| SSH_ERROR \| QUERY_CONSTRUCTION_ERROR \| INTERNAL_WRITE_ERROR_METRICS \| INTERNAL_WRITE_ERROR_EVENTS \| INTERNAL_WRITE_ERROR_EXPOSURES \| QUERY_ERROR \| PARTIAL_IMPORT_ERROR \| SETUP_ERROR \| AUTHENTICATION_ERROR \| CONNECTION_ERROR \| INTERNAL_SERVER_ERROR \| BULK_LOAD_ERROR \| BULK_LOAD_SUCCESSFUL \| %Other` | No | — |
+| `statuses` | `(IMPORT_SUCCESSFUL \| ROWS_INSERTED \| LOADED_EMPTY_DATA \| IMPORT_SCHEDULED \| IMPORT_RESCHEDULED \| IMPORT_STARTED \| FILE_CREATED \| DOWNLOAD_COMPLETED \| BACKFILL_REQUESTED \| BACKFILL_STARTED \| ERROR \| CONNECTION_CONFIG_ERROR \| SSH_ERROR \| QUERY_CONSTRUCTION_ERROR \| INTERNAL_WRITE_ERROR_METRICS \| INTERNAL_WRITE_ERROR_EVENTS \| INTERNAL_WRITE_ERROR_EXPOSURES \| QUERY_ERROR \| PARTIAL_IMPORT_ERROR \| SETUP_ERROR \| AUTHENTICATION_ERROR \| CONNECTION_ERROR \| INTERNAL_SERVER_ERROR \| BULK_LOAD_ERROR \| BULK_LOAD_SUCCESSFUL \| %Other)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `pagination` | `object \| null` | No | Pagination metadata for checking if there is next page for example. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  itemsPerPage?: number | null,
+  pageNumber?: number | null,
+  nextPage?: string | null | null,
+  previousPage?: string | null | null,
+  totalItems?: number | null,
+  all?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  ds?: string | null,
+  ingestion_dataset?: string | null | null,
+  ingestion_source?: string | null | null,
+  source_name?: string | null | null,
+  message?: string | null | null,
+  error_message?: string | null,
+  status?: string | null | null,
+  rowCount?: number | null,
+  metricCount?: number | null,
+  timestamp?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`ingestion.list`
+
+Read Ingestion (GET /console/v1/ingestion).
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.ingestion.list({ type: 'redshift', dataset: 'Events' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `redshift \| bigquery-v2 \| snowflake-v2 \| databricks \| azure-synapse \| s3 \| athena \| adls` | Yes | — |
+| `dataset` | `Events \| Metrics \| entity_properties \| export_exposures \| export_events` | Yes | — |
+| `source_name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  enabled?: boolean | null,
+  data?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runs.get
+
+`ingestion.runs.get`
+
+Read Ingestion Run (GET /console/v1/ingestion/runs/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.ingestion.runs.get({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  runID?: string | null,
+  latestStatus?: string | null,
+  lastUpdatedAt?: string | null,
+  createdAt?: string | null,
+  trigger?: string | null,
+  sources?: string[] | null,
+  dateStamps?: string[] | null,
+  runHistory?: {
+    statusTimestamp?: string | null,
+    status?: string | null
+  }[] | null,
+  granularHistory?: {
+    source?: string | null,
+    latestSourceStatus?: string | null,
+    statusByDate?: {
+      dateStamp?: string | null,
+      statuses?: {
+        statusTimestamp?: string | null,
+        status?: string | null
+      }[] | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runs.list
+
+`ingestion.runs.list`
+
+List Ingestion Runs (GET /console/v1/ingestion/runs).
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.ingestion.runs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `pagination` | `object \| null` | No | Pagination metadata for checking if there is next page for example. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  itemsPerPage?: number | null,
+  pageNumber?: number | null,
+  nextPage?: string | null | null,
+  previousPage?: string | null | null,
+  totalItems?: number | null,
+  all?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  runID?: string | null,
+  latestStatus?: string | null,
+  lastUpdatedAt?: string | null,
+  createdAt?: string | null,
+  trigger?: string | null,
+  sources?: string[] | null,
+  dateStamps?: string[] | null,
+  runHistory?: {
+    statusTimestamp?: string | null,
+    status?: string | null
+  }[] | null,
+  granularHistory?: {
+    source?: string | null,
+    latestSourceStatus?: string | null,
+    statusByDate?: {
+      dateStamp?: string | null,
+      statuses?: {
+        statusTimestamp?: string | null,
+        status?: string | null
+      }[] | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schedule.create
+
+`ingestion.schedule.create`
+
+Update Ingestion Schedule.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.ingestion.schedule.create({ dataset: 'Events' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset` | `Events \| Metrics \| entity_properties \| export_exposures \| export_events` | Yes | — |
+| `scheduled_hour_pst` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  dataset?: string | null,
+  scheduled_hour_pst?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schedule.get
+
+`ingestion.schedule.get`
+
+Read Ingestion Schedule.
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.ingestion.schedule.get({ dataset: 'Events' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset` | `Events \| Metrics \| entity_properties \| export_exposures \| export_events` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  dataset?: string | null,
+  scheduled_hour_pst?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`ingestion.update`
+
+Update Ingestion Source.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.ingestion.update({ dataset: 'Metrics', type: 'redshift' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset` | `Metrics \| Events \| Exposures \| export_exposures` | Yes | — |
+| `column_mapping` | `object` | No | — |
+| `type` | `redshift \| bigquery-v2 \| snowflake-v2 \| databricks \| azure-synapse \| s3 \| athena \| adls` | Yes | — |
+| `source_name` | `string` | No | — |
+| `query` | `string` | No | — |
+| `share` | `string` | No | — |
+| `schema` | `string` | No | — |
+| `table` | `string` | No | — |
+| `enabled` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="column_mapping full type">
+
+```text
+{
+  unit_id: string,
+  id_type: string,
+  dateid: string,
+  metric_name: string,
+  metric_value?: string,
+  numerator?: string,
+  denominator?: string
+} | {
+  unit_id?: string,
+  event_name: string,
+  timestamp: string,
+  ids: Record<string, string>,
+  metadata?: Record<string, string>,
+  metadata_object?: string,
+  event_value?: string
+} | {
+  experiment: string,
+  group_id: string,
+  unit_id?: string,
+  timestamp: string,
+  ids: Record<string, string>,
+  metadata?: Record<string, string>,
+  metadata_object?: string,
+  event_value?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  enabled?: boolean | null,
+  data?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

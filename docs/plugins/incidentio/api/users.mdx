@@ -1,0 +1,351 @@
+---
+title: "incident.io API: Users"
+sidebarTitle: "Users"
+description: "incident.io API reference for Users: 7 `incidentio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [incident.io API reference](/plugins/incidentio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`users.get`
+
+Show Users V2 (GET /v2/users/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.users.get({ id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  base_role?: {
+    description?: string | null,
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    type?: string | null
+  } | null,
+  custom_roles?: {
+    description?: string | null,
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    type?: string | null
+  }[] | null,
+  email?: string | null,
+  id?: string | null,
+  is_active?: boolean | null,
+  name?: string | null,
+  role?: string | null,
+  seats?: {
+    on_call?: string | null,
+    response?: string | null
+  } | null,
+  slack_user_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`users.list`
+
+List Users V2 (GET /v2/users).
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | Filter by email address |
+| `slack_user_id` | `string` | No | Filter by Slack user ID |
+| `include_inactive` | `boolean` | No | Include deactivated or not-yet-active users (defaults to false). Useful for resolving users who have since been offboarded. |
+| `page_size` | `number` | No | Integer number of records to return |
+| `after` | `string` | No | An record's ID. This endpoint will return a list of records after this ID in relation to the API response order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination_meta` | `object \| null` | No | — |
+| `users` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination_meta full type">
+
+```text
+{
+  after?: string | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="users full type">
+
+```text
+{
+  base_role?: {
+    description?: string | null,
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    type?: string | null
+  } | null,
+  custom_roles?: {
+    description?: string | null,
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    type?: string | null
+  }[] | null,
+  email?: string | null,
+  id?: string | null,
+  is_active?: boolean | null,
+  name?: string | null,
+  role?: string | null,
+  seats?: {
+    on_call?: string | null,
+    response?: string | null
+  } | null,
+  slack_user_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## notificationMethods.get
+
+`users.notificationMethods.get`
+
+ListNotificationMethods Users V2.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.users.notificationMethods.get({ user_id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The ID of the user whose notification methods you want to list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notification_methods` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notification_methods full type">
+
+```text
+{
+  address?: string | null,
+  id?: string | null,
+  is_usable?: boolean | null,
+  method_type?: string | null,
+  phone_details?: {
+    supports_sms?: boolean | null,
+    supports_voice?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## notificationRules.get
+
+`users.notificationRules.get`
+
+ListNotificationRules Users V2.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.users.notificationRules.get({ user_id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The ID of the user whose notification rules you want to list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notification_rules` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notification_rules full type">
+
+```text
+{
+  app?: {
+    push_notification_criticality?: string | null
+  } | null,
+  delay_seconds?: number | null,
+  id?: string | null,
+  interruption_level?: string | null,
+  method_target?: {
+    all?: {
+    } | null,
+    specific?: {
+      id?: string | null
+    } | null,
+    type?: string | null
+  } | null,
+  method_type?: string | null,
+  phone?: {
+    channel?: string | null
+  } | null,
+  rule_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pagingProvider.create
+
+`users.pagingProvider.create`
+
+UpdatePagingProvider Users V2.
+
+**Risk:** `write`
+
+```ts
+await corsair.incidentio.api.users.pagingProvider.create({ user_id: '01FCNDV6P870EA6S7TK1DSYDG0', preferred_escalation_provider: 'native' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The ID of the user to update. |
+| `preferred_escalation_provider` | `native \| opsgenie \| pagerduty \| splunk_on_call` | Yes | The preferred escalation provider for the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | incident.io accepted the call; it answered with no body. |
+
+
+
+---
+
+## pagingProvider.get
+
+`users.pagingProvider.get`
+
+ShowPagingProvider Users V2.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.users.pagingProvider.get({ user_id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The ID of the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `preferred_escalation_provider` | `string \| null` | No | The user's effective escalation provider. |
+
+
+
+---
+
+## revokeSessions
+
+`users.revokeSessions`
+
+RevokeSessions Users V2.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.incidentio.api.users.revokeSessions({ id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | incident.io accepted the call; it answered with no body. |
+
+
+
+---
+

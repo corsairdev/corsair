@@ -1,0 +1,201 @@
+---
+title: "Mercury API: Transfer Requests"
+sidebarTitle: "Transfer Requests"
+description: "Mercury API reference for Transfer Requests: 3 `mercury.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mercury API reference](/plugins/mercury/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`transferRequests.create`
+
+Request to transfer money. Mercury POST /api/v1/request-transfer.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mercury.api.transferRequests.create({
+	amount: 1,
+	destinationAccountId: 'af729a55-42e8-5548-8e37-98ee4a3a4a19',
+	idempotencyKey: '6cdc24ca-b6f4-4e69-8792-548656aec633',
+	sourceAccountId: '01c34987-2eb0-563e-a6f4-5f182413fb88',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number` | Yes | A positive dollar amount with at least 1 cent. |
+| `destinationAccountId` | `string` | Yes | ID for a Mercury account. |
+| `idempotencyKey` | `string` | Yes | — |
+| `note` | `string \| null` | No | — |
+| `sourceAccountId` | `string` | Yes | ID for a Mercury account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number \| null` | No | A positive dollar amount with at least 1 cent. |
+| `createdAt` | `string \| null` | No | — |
+| `destinationAccountId` | `string \| null` | No | ID for a Mercury account. |
+| `memo` | `string \| null \| null` | No | Memo that appears on the resulting transaction. |
+| `note` | `string \| null \| null` | No | Internal note recorded on the request. Not shown to any counterparty. |
+| `numberOfApproversRequired` | `number \| null \| null` | No | Number of approvals required before the transfer is sent. |
+| `requestId` | `string \| null` | No | — |
+| `requestedByUserId` | `string \| null` | No | ID for the user |
+| `requesterMayApprove` | `boolean \| null \| null` | No | Whether the requester may approve this request. Omitted whenever numberOfApproversRequired is omitted. |
+| `reviews` | `object[] \| null` | No | Approval decisions recorded on this request, oldest first. |
+| `sourceAccountId` | `string \| null` | No | ID for a Mercury account. |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reviews full type">
+
+```text
+{
+  reviewedAt?: string | null,
+  reviewerUserId?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`transferRequests.get`
+
+Get transfer approval request by ID. Mercury GET /api/v1/request-transfer/&#123;requestId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.transferRequests.get({ requestId: '23d34f53-774f-576c-9104-a88e8bab05ce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | ID for the transfer money approval request |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number \| null` | No | A positive dollar amount with at least 1 cent. |
+| `createdAt` | `string \| null` | No | — |
+| `destinationAccountId` | `string \| null` | No | ID for a Mercury account. |
+| `memo` | `string \| null \| null` | No | Memo that appears on the resulting transaction. |
+| `note` | `string \| null \| null` | No | Internal note recorded on the request. Not shown to any counterparty. |
+| `numberOfApproversRequired` | `number \| null \| null` | No | Number of approvals required before the transfer is sent. |
+| `requestId` | `string \| null` | No | — |
+| `requestedByUserId` | `string \| null` | No | ID for the user |
+| `requesterMayApprove` | `boolean \| null \| null` | No | Whether the requester may approve this request. Omitted whenever numberOfApproversRequired is omitted. |
+| `reviews` | `object[] \| null` | No | Approval decisions recorded on this request, oldest first. |
+| `sourceAccountId` | `string \| null` | No | ID for a Mercury account. |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reviews full type">
+
+```text
+{
+  reviewedAt?: string | null,
+  reviewerUserId?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`transferRequests.list`
+
+List transfer approval requests. Mercury GET /api/v1/request-transfer.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.transferRequests.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceAccountId` | `string` | No | ID for a Mercury account. |
+| `destinationAccountId` | `string` | No | ID for a Mercury account. |
+| `status` | `pendingApproval \| approved \| rejected \| cancelled` | No | — |
+| `start_at` | `string` | No | The ID of the transfer approval request to start the page at (inclusive). Cannot be combined with start_after or end_before. |
+| `start_after` | `string` | No | The ID of the transfer approval request to start the page after (exclusive). When provided, results will begin with the transfer approval request immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
+| `end_before` | `string` | No | The ID of the transfer approval request to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
+| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
+| `order` | `asc \| desc` | No | Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `requests` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  nextPage?: string | null,
+  previousPage?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="requests full type">
+
+```text
+{
+  amount?: number | null,
+  createdAt?: string | null,
+  destinationAccountId?: string | null,
+  memo?: string | null | null,
+  note?: string | null | null,
+  numberOfApproversRequired?: number | null | null,
+  requestId?: string | null,
+  requestedByUserId?: string | null,
+  requesterMayApprove?: boolean | null | null,
+  reviews?: {
+    reviewedAt?: string | null,
+    reviewerUserId?: string | null,
+    status?: string | null
+  }[] | null,
+  sourceAccountId?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

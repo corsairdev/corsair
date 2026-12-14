@@ -1,0 +1,463 @@
+---
+title: "ConfigCat API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "ConfigCat API reference for Webhooks: 7 `configcat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ConfigCat API reference](/plugins/configcat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Creates a webhook for a config and environment: ConfigCat calls the URL each time changes in that config and environment are published. To receive it with this plugin, set content to CONFIGCAT_WEBHOOK_CONTENT (exported by the package): the plugin then finds the webhook's signing keys with the account's API key. Each webhook has its own signing keys (live check 2026-12-08).
+
+**Risk:** `write`
+
+```ts
+await corsair.configcat.api.webhooks.create({
+	configId: '2d3e4f5a-6b7c-4d8e-9fa0-b1c2d3e4f5a6',
+	environmentId: '3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7',
+	url: 'https://hooks.acme.dev/configcat',
+	httpMethod: 'post',
+	content: '{"configId":"##ConfigId##","configName":"##ConfigName##","environmentId":"##EnvironmentId##","environmentName":"##EnvironmentName##","url":"##URL##","changeNotes":"##ChangeNotes##","changedBy":"##ChangedBy##","changeDetails":##ChangeDetails##}',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `configId` | `string` | Yes | The identifier of the Config. |
+| `environmentId` | `string` | Yes | The identifier of the Environment. |
+| `url` | `string` | Yes | The URL of the Webhook. |
+| `content` | `string \| null` | No | The HTTP body content. |
+| `httpMethod` | `get \| post \| null` | No | — |
+| `webHookHeaders` | `object[] \| null` | No | List of HTTP headers. |
+
+<AccordionGroup>
+<Accordion title="webHookHeaders full type">
+
+```text
+{
+  key: string,
+  value: string,
+  isSecure?: boolean
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `number \| null` | No | The identifier of the Webhook. |
+| `url` | `string \| null` | No | The URL of the Webhook. |
+| `httpMethod` | `string \| null` | No | — |
+| `content` | `string \| null \| null` | No | The HTTP body content. |
+| `webHookHeaders` | `object[] \| null` | No | List of HTTP headers that the Webhook must send. |
+| `config` | `object \| null` | No | The Config where the applied changes will invoke the Webhook. |
+| `environment` | `object \| null` | No | The Environment where the applied changes will invoke the Webhook. |
+
+<AccordionGroup>
+<Accordion title="webHookHeaders full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null | null,
+  isSecure?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+  name?: string | null,
+  configId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  name?: string | null,
+  environmentId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Removes a Webhook identified by the `webhookId` parameter.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.configcat.api.webhooks.delete({ webhookId: 9124 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `number` | Yes | The identifier of the Webhook. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ConfigCat accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Returns a webhook: its URL, HTTP method, body template, headers, config and environment. The answer carries the webhook URL in full and the values of headers not marked secure; secure header values come back empty (live check 2026-12-08). A Slack or Microsoft Teams incoming-webhook URL there (ConfigCat's own recipes put one there) is a secret.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.configcat.api.webhooks.get({ webhookId: 9124 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `number` | Yes | The identifier of the Webhook. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `number \| null` | No | The identifier of the Webhook. |
+| `url` | `string \| null` | No | The URL of the Webhook. |
+| `httpMethod` | `string \| null` | No | — |
+| `content` | `string \| null \| null` | No | The HTTP body content. |
+| `webHookHeaders` | `object[] \| null` | No | List of HTTP headers that the Webhook must send. |
+| `config` | `object \| null` | No | The Config where the applied changes will invoke the Webhook. |
+| `environment` | `object \| null` | No | The Environment where the applied changes will invoke the Webhook. |
+
+<AccordionGroup>
+<Accordion title="webHookHeaders full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null | null,
+  isSecure?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+  name?: string | null,
+  configId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  name?: string | null,
+  environmentId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSigningKeys
+
+`webhooks.getSigningKeys`
+
+Returns the signing keys of a webhook (key1, key2). They are secrets; the plugin verifies ConfigCat webhook requests with one of them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.configcat.api.webhooks.getSigningKeys({ webhookId: 9124 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `number` | Yes | The identifier of the Webhook. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key1` | `string \| null` | No | The first signing key. |
+| `key2` | `string \| null \| null` | No | The second signing key. |
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+Lists the webhooks of a product with their URLs, HTTP methods, body templates, headers, configs and environments. The answer carries the webhook URL in full and the values of headers not marked secure; secure header values come back empty (live check 2026-12-08). A Slack or Microsoft Teams incoming-webhook URL there (ConfigCat's own recipes put one there) is a secret.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.configcat.api.webhooks.list({ productId: '1c2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | The identifier of the Product. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  webhookId?: number | null,
+  url?: string | null,
+  httpMethod?: string | null,
+  content?: string | null | null,
+  webHookHeaders?: {
+    key?: string | null,
+    value?: string | null | null,
+    isSecure?: boolean | null
+  }[] | null,
+  config?: {
+    name?: string | null,
+    configId?: string | null
+  } | null,
+  environment?: {
+    name?: string | null,
+    environmentId?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replace
+
+`webhooks.replace`
+
+Replaces a webhook's URL, HTTP method, body template and headers, and returns the webhook. The answer carries the webhook URL in full and the values of headers not marked secure; secure header values come back empty (live check 2026-12-08). A Slack or Microsoft Teams incoming-webhook URL there (ConfigCat's own recipes put one there) is a secret.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.configcat.api.webhooks.replace({
+	webhookId: 9124,
+	url: 'https://hooks.acme.dev/configcat',
+	httpMethod: 'post',
+	content: '{"configId":"##ConfigId##","configName":"##ConfigName##","environmentId":"##EnvironmentId##","environmentName":"##EnvironmentName##","url":"##URL##","changeNotes":"##ChangeNotes##","changedBy":"##ChangedBy##","changeDetails":##ChangeDetails##}',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `number` | Yes | The identifier of the Webhook. |
+| `url` | `string` | Yes | The URL of the Webhook. |
+| `content` | `string \| null` | No | The HTTP body content. |
+| `httpMethod` | `get \| post \| null` | No | — |
+| `webHookHeaders` | `object[] \| null` | No | List of HTTP headers. |
+
+<AccordionGroup>
+<Accordion title="webHookHeaders full type">
+
+```text
+{
+  key: string,
+  value: string,
+  isSecure?: boolean
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `number \| null` | No | The identifier of the Webhook. |
+| `url` | `string \| null` | No | The URL of the Webhook. |
+| `httpMethod` | `string \| null` | No | — |
+| `content` | `string \| null \| null` | No | The HTTP body content. |
+| `webHookHeaders` | `object[] \| null` | No | List of HTTP headers that the Webhook must send. |
+| `config` | `object \| null` | No | The Config where the applied changes will invoke the Webhook. |
+| `environment` | `object \| null` | No | The Environment where the applied changes will invoke the Webhook. |
+
+<AccordionGroup>
+<Accordion title="webHookHeaders full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null | null,
+  isSecure?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+  name?: string | null,
+  configId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  name?: string | null,
+  environmentId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Updates a webhook with JSON Patch operations and returns the webhook. The answer carries the webhook URL in full and the values of headers not marked secure; secure header values come back empty (live check 2026-12-08). A Slack or Microsoft Teams incoming-webhook URL there (ConfigCat's own recipes put one there) is a secret.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.configcat.api.webhooks.update({
+	webhookId: 9124,
+	operations: [{ op: 'replace', path: '/url', value: 'https://hooks.acme.dev/configcat/v2' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `number` | Yes | The identifier of the Webhook. |
+| `operations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="operations full type">
+
+```text
+{
+  op: unknown | add | remove | replace | move | copy | test,
+  path: string,
+  from?: string | null,
+  value?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `number \| null` | No | The identifier of the Webhook. |
+| `url` | `string \| null` | No | The URL of the Webhook. |
+| `httpMethod` | `string \| null` | No | — |
+| `content` | `string \| null \| null` | No | The HTTP body content. |
+| `webHookHeaders` | `object[] \| null` | No | List of HTTP headers that the Webhook must send. |
+| `config` | `object \| null` | No | The Config where the applied changes will invoke the Webhook. |
+| `environment` | `object \| null` | No | The Environment where the applied changes will invoke the Webhook. |
+
+<AccordionGroup>
+<Accordion title="webHookHeaders full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null | null,
+  isSecure?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+  name?: string | null,
+  configId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  name?: string | null,
+  environmentId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

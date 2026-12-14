@@ -1,0 +1,311 @@
+---
+title: "LaunchDarkly API: Account Members"
+sidebarTitle: "Account Members"
+description: "LaunchDarkly API reference for Account Members: 5 `launchdarkly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [LaunchDarkly API reference](/plugins/launchdarkly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`accountMembers.delete`
+
+Remove an account member from the account
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.launchdarkly.api.accountMembers.delete({ id: '5a5c0b000000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `void`
+
+
+---
+
+## get
+
+`accountMembers.get`
+
+Get details of an account member by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.launchdarkly.api.accountMembers.get({ id: '5a5c0b000000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+| `firstName` | `string` | No | — |
+| `lastName` | `string` | No | — |
+| `role` | `string` | Yes | — |
+| `customRoles` | `string[]` | No | — |
+| `_pendingInvite` | `boolean` | No | — |
+| `_verified` | `boolean` | No | — |
+| `_links` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string,
+  type?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invite
+
+`accountMembers.invite`
+
+Invite new members to the account
+
+**Risk:** `destructive`
+
+```ts
+await corsair.launchdarkly.api.accountMembers.invite({
+	members: [{ email: 'dev@example.com', role: 'writer' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `members` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  email: string,
+  role?: reader | writer | admin | owner/admin | no_access,
+  customRoles?: string[],
+  roleAttributes?: Record<string, string[]>,
+  teamKeys?: string[],
+  password?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `totalCount` | `number` | No | — |
+| `_links` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  _id: string,
+  email: string,
+  firstName?: string,
+  lastName?: string,
+  role: string,
+  customRoles?: string[],
+  _pendingInvite?: boolean,
+  _verified?: boolean,
+  _links?: Record<string, {
+    href?: string,
+    type?: string
+  }>
+}[]
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string,
+  type?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`accountMembers.list`
+
+List all account members
+
+**Risk:** `read`
+
+```ts
+await corsair.launchdarkly.api.accountMembers.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `sort` | `string` | No | — |
+| `filter` | `string` | No | — |
+| `expand` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `totalCount` | `number` | No | — |
+| `_links` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  _id: string,
+  email: string,
+  firstName?: string,
+  lastName?: string,
+  role: string,
+  customRoles?: string[],
+  _pendingInvite?: boolean,
+  _verified?: boolean,
+  _links?: Record<string, {
+    href?: string,
+    type?: string
+  }>
+}[]
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string,
+  type?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`accountMembers.update`
+
+Update an account member role or permissions via JSON Patch
+
+**Risk:** `write`
+
+```ts
+await corsair.launchdarkly.api.accountMembers.update({
+	id: '5a5c0b000000000000000001',
+	patch: [{ op: 'replace', path: '/role', value: 'writer' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `patch` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="patch full type">
+
+```text
+(
+  {
+    op: add | replace | test,
+    path: string,
+    value: any
+  } | {
+    op: remove,
+    path: string
+  } | {
+    op: move | copy,
+    from: string,
+    path: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+| `firstName` | `string` | No | — |
+| `lastName` | `string` | No | — |
+| `role` | `string` | Yes | — |
+| `customRoles` | `string[]` | No | — |
+| `_pendingInvite` | `boolean` | No | — |
+| `_verified` | `boolean` | No | — |
+| `_links` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string,
+  type?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

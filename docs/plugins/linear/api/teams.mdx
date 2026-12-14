@@ -1,0 +1,1117 @@
+---
+title: "Linear API: Teams"
+sidebarTitle: "Teams"
+description: "Linear API reference for Teams: 9 `linear.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Linear API reference](/plugins/linear/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`teams.create`
+
+Creates a team with workflow states, labels, and other initial resources.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.teams.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `copySettingsFromTeamId` | `string \| null` | No | The team id to copy settings from, if any. |
+| `input` | `object` | Yes | The team object to create. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  autoArchivePeriod?: number | null,
+  autoClosePeriod?: number | null,
+  autoCloseStateId?: string | null,
+  color?: string | null,
+  cycleCooldownTime?: number | null,
+  cycleDuration?: number | null,
+  cycleIssueAutoAssignCompleted?: boolean | null,
+  cycleIssueAutoAssignStarted?: boolean | null,
+  cycleLockToActive?: boolean | null,
+  cycleStartDay?: number | null,
+  cyclesEnabled?: boolean | null,
+  defaultIssueEstimate?: number | null,
+  defaultProjectTemplateId?: string | null,
+  defaultTemplateForMembersId?: string | null,
+  defaultTemplateForNonMembersId?: string | null,
+  description?: string | null,
+  groupIssueHistory?: boolean | null,
+  icon?: string | null,
+  id?: string | null,
+  inheritIssueEstimation?: boolean | null,
+  initiativesEnabled?: boolean | null,
+  issueEstimationAllowZero?: boolean | null,
+  issueEstimationExtended?: boolean | null,
+  issueEstimationType?: string | null,
+  issueSharingEnabled?: boolean | null,
+  key?: string | null,
+  name: string,
+  parentId?: string | null,
+  requirePriorityToLeaveTriage?: boolean | null,
+  setIssueSortOrderOnStateChange?: string | null,
+  timezone?: string | null,
+  triageEnabled?: boolean | null,
+  upcomingCycleCount?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+| `team` | `object \| null` | No | The team that was created or updated. |
+
+<AccordionGroup>
+<Accordion title="team full type">
+
+```text
+{
+  activeCycle?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  aiDiscussionSummariesEnabled?: boolean | null,
+  aiThreadSummariesEnabled?: boolean | null,
+  allMembersCanJoin?: boolean | null,
+  archivedAt?: string | null,
+  autoArchivePeriod?: number | null,
+  autoCloseChildIssues?: boolean | null,
+  autoCloseParentIssues?: boolean | null,
+  autoClosePeriod?: number | null,
+  autoCloseStateId?: string | null,
+  color?: string | null,
+  createdAt?: string | null,
+  cycleCalenderUrl?: string | null,
+  cycleCooldownTime?: number | null,
+  cycleDuration?: number | null,
+  cycleIssueAutoAssignCompleted?: boolean | null,
+  cycleIssueAutoAssignStarted?: boolean | null,
+  cycleLockToActive?: boolean | null,
+  cycleStartDay?: number | null,
+  cyclesEnabled?: boolean | null,
+  defaultIssueEstimate?: number | null,
+  defaultIssueState?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  defaultProjectTemplate?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  defaultTemplateForMembers?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  defaultTemplateForNonMembers?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  description?: string | null,
+  displayName?: string | null,
+  groupIssueHistory?: boolean | null,
+  icon?: string | null,
+  id?: string | null,
+  inheritIssueEstimation?: boolean | null,
+  inheritWorkflowStatuses?: boolean | null,
+  initiativesEnabled?: boolean | null,
+  integrationsSettings?: {
+    id?: string | null
+  } | null,
+  issueCount?: number | null,
+  issueEstimationAllowZero?: boolean | null,
+  issueEstimationExtended?: boolean | null,
+  issueEstimationType?: string | null,
+  key?: string | null,
+  ledInitiativeCount?: number | null,
+  name?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  parent?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  requirePriorityToLeaveTriage?: boolean | null,
+  retiredAt?: string | null,
+  scimGroupName?: string | null,
+  scimManaged?: boolean | null,
+  securitySettings?: any | null,
+  setIssueSortOrderOnStateChange?: string | null,
+  timezone?: string | null,
+  triageEnabled?: boolean | null,
+  triageIssueState?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  triageResponsibility?: {
+    id?: string | null
+  } | null,
+  upcomingCycleCount?: number | null,
+  updatedAt?: string | null,
+  viewerCanJoin?: boolean | null,
+  viewerCanLeave?: boolean | null,
+  viewerMembership?: {
+    id?: string | null
+  } | null,
+  visibility?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`teams.delete`
+
+Archives a team and schedules permanent deletion after a 30-day grace period. You cannot delete the workspace’s final active team. Requires a workspace administrator or team owner; use teamUnarchive before deletion begins to restore it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.linear.api.teams.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the team to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityId` | `string \| null` | No | The ID of the resource targeted by the delete operation. Use this to remove the resource from your local state after a successful mutation. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+
+
+---
+
+## deleteCycles
+
+`teams.deleteCycles`
+
+Permanently deletes all cycles for a team. Cycles must be disabled on the team first. Issues are kept, but their cycle associations are removed. Requires permission to manage the team.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.linear.api.teams.deleteCycles({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the team, which cycles will be deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+| `team` | `object \| null` | No | The team that was created or updated. |
+
+<AccordionGroup>
+<Accordion title="team full type">
+
+```text
+{
+  activeCycle?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  aiDiscussionSummariesEnabled?: boolean | null,
+  aiThreadSummariesEnabled?: boolean | null,
+  allMembersCanJoin?: boolean | null,
+  archivedAt?: string | null,
+  autoArchivePeriod?: number | null,
+  autoCloseChildIssues?: boolean | null,
+  autoCloseParentIssues?: boolean | null,
+  autoClosePeriod?: number | null,
+  autoCloseStateId?: string | null,
+  color?: string | null,
+  createdAt?: string | null,
+  cycleCalenderUrl?: string | null,
+  cycleCooldownTime?: number | null,
+  cycleDuration?: number | null,
+  cycleIssueAutoAssignCompleted?: boolean | null,
+  cycleIssueAutoAssignStarted?: boolean | null,
+  cycleLockToActive?: boolean | null,
+  cycleStartDay?: number | null,
+  cyclesEnabled?: boolean | null,
+  defaultIssueEstimate?: number | null,
+  defaultIssueState?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  defaultProjectTemplate?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  defaultTemplateForMembers?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  defaultTemplateForNonMembers?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  description?: string | null,
+  displayName?: string | null,
+  groupIssueHistory?: boolean | null,
+  icon?: string | null,
+  id?: string | null,
+  inheritIssueEstimation?: boolean | null,
+  inheritWorkflowStatuses?: boolean | null,
+  initiativesEnabled?: boolean | null,
+  integrationsSettings?: {
+    id?: string | null
+  } | null,
+  issueCount?: number | null,
+  issueEstimationAllowZero?: boolean | null,
+  issueEstimationExtended?: boolean | null,
+  issueEstimationType?: string | null,
+  key?: string | null,
+  ledInitiativeCount?: number | null,
+  name?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  parent?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  requirePriorityToLeaveTriage?: boolean | null,
+  retiredAt?: string | null,
+  scimGroupName?: string | null,
+  scimManaged?: boolean | null,
+  securitySettings?: any | null,
+  setIssueSortOrderOnStateChange?: string | null,
+  timezone?: string | null,
+  triageEnabled?: boolean | null,
+  triageIssueState?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  triageResponsibility?: {
+    id?: string | null
+  } | null,
+  upcomingCycleCount?: number | null,
+  updatedAt?: string | null,
+  viewerCanJoin?: boolean | null,
+  viewerCanLeave?: boolean | null,
+  viewerMembership?: {
+    id?: string | null
+  } | null,
+  visibility?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`teams.get`
+
+Get a specific team
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.teams.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `icon` | `string \| null` | No | — |
+| `color` | `string \| null` | No | — |
+| `private` | `boolean` | Yes | — |
+| `createdAt` | `Date \| null` | No | — |
+| `updatedAt` | `Date \| null` | No | — |
+| `archivedAt` | `Date \| null` | No | — |
+
+
+
+---
+
+## list
+
+`teams.list`
+
+List teams in the workspace
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.teams.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `pageInfo` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id: string,
+  name: string,
+  key: string,
+  description?: string | null,
+  icon?: string | null,
+  color?: string | null,
+  private: boolean,
+  createdAt?: Date | null,
+  updatedAt?: Date | null,
+  archivedAt?: Date | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage: boolean,
+  hasPreviousPage: boolean,
+  startCursor?: string | null,
+  endCursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAdministrable
+
+`teams.listAdministrable`
+
+All teams whose settings the user can administer. This includes teams the user can change settings for, but whose issues they may not have direct access to. This differs from the `teams` query which returns teams based on issue access. Returns &#123; nodes, pageInfo &#125;; page with first/after.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.teams.listAdministrable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string \| null` | No | Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. |
+| `before` | `string \| null` | No | Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. |
+| `filter` | `object \| null` | No | Filter returned teams. |
+| `first` | `number \| null` | No | The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. |
+| `includeArchived` | `boolean \| null` | No | Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. |
+| `last` | `number \| null` | No | The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. |
+| `orderBy` | `createdAt \| updatedAt \| null` | No | Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  ancestors?: Record<string, any> | null,
+  and?: Record<string, any>[] | null,
+  createdAt?: {
+    eq?: string | null,
+    gt?: string | null,
+    gte?: string | null,
+    in?: string[] | null,
+    lt?: string | null,
+    lte?: string | null,
+    neq?: string | null,
+    nin?: string[] | null,
+    timezone?: string | null,
+    today?: boolean | null
+  } | null,
+  description?: {
+    contains?: string | null,
+    containsIgnoreCase?: string | null,
+    containsIgnoreCaseAndAccent?: string | null,
+    endsWith?: string | null,
+    eq?: string | null,
+    eqIgnoreCase?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    neqIgnoreCase?: string | null,
+    nin?: string[] | null,
+    notContains?: string | null,
+    notContainsIgnoreCase?: string | null,
+    notEndsWith?: string | null,
+    notStartsWith?: string | null,
+    null?: boolean | null,
+    startsWith?: string | null,
+    startsWithIgnoreCase?: string | null
+  } | null,
+  id?: {
+    eq?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    nin?: string[] | null
+  } | null,
+  issues?: Record<string, any> | null,
+  key?: {
+    contains?: string | null,
+    containsIgnoreCase?: string | null,
+    containsIgnoreCaseAndAccent?: string | null,
+    endsWith?: string | null,
+    eq?: string | null,
+    eqIgnoreCase?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    neqIgnoreCase?: string | null,
+    nin?: string[] | null,
+    notContains?: string | null,
+    notContainsIgnoreCase?: string | null,
+    notEndsWith?: string | null,
+    notStartsWith?: string | null,
+    startsWith?: string | null,
+    startsWithIgnoreCase?: string | null
+  } | null,
+  members?: Record<string, any> | null,
+  name?: {
+    contains?: string | null,
+    containsIgnoreCase?: string | null,
+    containsIgnoreCaseAndAccent?: string | null,
+    endsWith?: string | null,
+    eq?: string | null,
+    eqIgnoreCase?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    neqIgnoreCase?: string | null,
+    nin?: string[] | null,
+    notContains?: string | null,
+    notContainsIgnoreCase?: string | null,
+    notEndsWith?: string | null,
+    notStartsWith?: string | null,
+    startsWith?: string | null,
+    startsWithIgnoreCase?: string | null
+  } | null,
+  or?: Record<string, any>[] | null,
+  owners?: Record<string, any> | null,
+  parent?: Record<string, any> | null,
+  private?: {
+    eq?: boolean | null,
+    neq?: boolean | null
+  } | null,
+  releasePipelines?: Record<string, any> | null,
+  restrictedBy?: Record<string, any> | null,
+  retiredAt?: {
+    eq?: string | null,
+    gt?: string | null,
+    gte?: string | null,
+    in?: string[] | null,
+    lt?: string | null,
+    lte?: string | null,
+    neq?: string | null,
+    nin?: string[] | null,
+    null?: boolean | null,
+    timezone?: string | null,
+    today?: boolean | null
+  } | null,
+  updatedAt?: {
+    eq?: string | null,
+    gt?: string | null,
+    gte?: string | null,
+    in?: string[] | null,
+    lt?: string | null,
+    lte?: string | null,
+    neq?: string | null,
+    nin?: string[] | null,
+    timezone?: string | null,
+    today?: boolean | null
+  } | null,
+  users?: Record<string, any> | null,
+  visibility?: {
+    eq?: private | public | restricted | null,
+    in?: (private | public | restricted)[] | null,
+    neq?: private | public | restricted | null,
+    nin?: (private | public | restricted)[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | The resources on this page, in the same order as `edges`. Empty when no results match or no more results remain in the requested direction. |
+| `pageInfo` | `object \| null` | No | Cursors and availability of pages before and after this one. |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  activeCycle?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  aiDiscussionSummariesEnabled?: boolean | null,
+  aiThreadSummariesEnabled?: boolean | null,
+  allMembersCanJoin?: boolean | null,
+  archivedAt?: string | null,
+  autoArchivePeriod?: number | null,
+  autoCloseChildIssues?: boolean | null,
+  autoCloseParentIssues?: boolean | null,
+  autoClosePeriod?: number | null,
+  autoCloseStateId?: string | null,
+  color?: string | null,
+  createdAt?: string | null,
+  cycleCalenderUrl?: string | null,
+  cycleCooldownTime?: number | null,
+  cycleDuration?: number | null,
+  cycleIssueAutoAssignCompleted?: boolean | null,
+  cycleIssueAutoAssignStarted?: boolean | null,
+  cycleLockToActive?: boolean | null,
+  cycleStartDay?: number | null,
+  cyclesEnabled?: boolean | null,
+  defaultIssueEstimate?: number | null,
+  defaultIssueState?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  defaultProjectTemplate?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  defaultTemplateForMembers?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  defaultTemplateForNonMembers?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  description?: string | null,
+  displayName?: string | null,
+  groupIssueHistory?: boolean | null,
+  icon?: string | null,
+  id?: string | null,
+  inheritIssueEstimation?: boolean | null,
+  inheritWorkflowStatuses?: boolean | null,
+  initiativesEnabled?: boolean | null,
+  integrationsSettings?: {
+    id?: string | null
+  } | null,
+  issueCount?: number | null,
+  issueEstimationAllowZero?: boolean | null,
+  issueEstimationExtended?: boolean | null,
+  issueEstimationType?: string | null,
+  key?: string | null,
+  ledInitiativeCount?: number | null,
+  name?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  parent?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  requirePriorityToLeaveTriage?: boolean | null,
+  retiredAt?: string | null,
+  scimGroupName?: string | null,
+  scimManaged?: boolean | null,
+  securitySettings?: any | null,
+  setIssueSortOrderOnStateChange?: string | null,
+  timezone?: string | null,
+  triageEnabled?: boolean | null,
+  triageIssueState?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  triageResponsibility?: {
+    id?: string | null
+  } | null,
+  upcomingCycleCount?: number | null,
+  updatedAt?: string | null,
+  viewerCanJoin?: boolean | null,
+  viewerCanLeave?: boolean | null,
+  viewerMembership?: {
+    id?: string | null
+  } | null,
+  visibility?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## slaConfigurations
+
+`teams.slaConfigurations`
+
+Lists enabled SLA rules from the workspace, the requested team, and its ancestor teams, in rule order. Only rules whose team and status filters could match the team are returned. Other issue conditions still need to be evaluated, so this list does not determine the SLA for a particular issue.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.teams.slaConfigurations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | Yes | The identifier or key of the team to evaluate SLA rules against. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  conditions?: any | null,
+  id?: string | null,
+  name?: string | null,
+  removesSla?: boolean | null,
+  sla?: number | null,
+  slaType?: string | null,
+  startMode?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unarchive
+
+`teams.unarchive`
+
+Restores an archived team and cancels its scheduled deletion while the grace period still permits cancellation. Requires workspace team-management permission, access to the team, and capacity for another active team on the workspace’s plan.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.teams.unarchive({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the team to unarchive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `object \| null` | No | The resource after the operation, when returned. This can be null when the mutation does not return a resource, including after deletion. Check `success` for the operation's result. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  activeCycle?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  aiDiscussionSummariesEnabled?: boolean | null,
+  aiThreadSummariesEnabled?: boolean | null,
+  allMembersCanJoin?: boolean | null,
+  archivedAt?: string | null,
+  autoArchivePeriod?: number | null,
+  autoCloseChildIssues?: boolean | null,
+  autoCloseParentIssues?: boolean | null,
+  autoClosePeriod?: number | null,
+  autoCloseStateId?: string | null,
+  color?: string | null,
+  createdAt?: string | null,
+  cycleCalenderUrl?: string | null,
+  cycleCooldownTime?: number | null,
+  cycleDuration?: number | null,
+  cycleIssueAutoAssignCompleted?: boolean | null,
+  cycleIssueAutoAssignStarted?: boolean | null,
+  cycleLockToActive?: boolean | null,
+  cycleStartDay?: number | null,
+  cyclesEnabled?: boolean | null,
+  defaultIssueEstimate?: number | null,
+  defaultIssueState?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  defaultProjectTemplate?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  defaultTemplateForMembers?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  defaultTemplateForNonMembers?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  description?: string | null,
+  displayName?: string | null,
+  groupIssueHistory?: boolean | null,
+  icon?: string | null,
+  id?: string | null,
+  inheritIssueEstimation?: boolean | null,
+  inheritWorkflowStatuses?: boolean | null,
+  initiativesEnabled?: boolean | null,
+  integrationsSettings?: {
+    id?: string | null
+  } | null,
+  issueCount?: number | null,
+  issueEstimationAllowZero?: boolean | null,
+  issueEstimationExtended?: boolean | null,
+  issueEstimationType?: string | null,
+  key?: string | null,
+  ledInitiativeCount?: number | null,
+  name?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  parent?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  requirePriorityToLeaveTriage?: boolean | null,
+  retiredAt?: string | null,
+  scimGroupName?: string | null,
+  scimManaged?: boolean | null,
+  securitySettings?: any | null,
+  setIssueSortOrderOnStateChange?: string | null,
+  timezone?: string | null,
+  triageEnabled?: boolean | null,
+  triageIssueState?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  triageResponsibility?: {
+    id?: string | null
+  } | null,
+  upcomingCycleCount?: number | null,
+  updatedAt?: string | null,
+  viewerCanJoin?: boolean | null,
+  viewerCanLeave?: boolean | null,
+  viewerMembership?: {
+    id?: string | null
+  } | null,
+  visibility?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`teams.update`
+
+Updates the supplied team fields. Changes require the relevant team-management permissions.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.teams.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the team to update. |
+| `input` | `object` | Yes | A partial team object to update the team with. |
+| `mapping` | `object \| null` | No | [INTERNAL] Mapping of existing team entities to those inherited from the parent team |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  aiDiscussionSummariesEnabled?: boolean | null,
+  aiThreadSummariesEnabled?: boolean | null,
+  allMembersCanJoin?: boolean | null,
+  autoArchivePeriod?: number | null,
+  autoCloseChildIssues?: boolean | null,
+  autoCloseParentIssues?: boolean | null,
+  autoClosePeriod?: number | null,
+  autoCloseStateId?: string | null,
+  color?: string | null,
+  cycleCooldownTime?: number | null,
+  cycleDuration?: number | null,
+  cycleEnabledStartDate?: string | null,
+  cycleIssueAutoAssignCompleted?: boolean | null,
+  cycleIssueAutoAssignStarted?: boolean | null,
+  cycleLockToActive?: boolean | null,
+  cycleStartDay?: number | null,
+  cyclesEnabled?: boolean | null,
+  defaultIssueEstimate?: number | null,
+  defaultIssueStateId?: string | null,
+  defaultProjectTemplateId?: string | null,
+  defaultTemplateForMembersId?: string | null,
+  defaultTemplateForNonMembersId?: string | null,
+  description?: string | null,
+  groupIssueHistory?: boolean | null,
+  icon?: string | null,
+  inheritIssueEstimation?: boolean | null,
+  initiativesEnabled?: boolean | null,
+  issueEstimationAllowZero?: boolean | null,
+  issueEstimationExtended?: boolean | null,
+  issueEstimationType?: string | null,
+  issueSharingEnabled?: boolean | null,
+  joinByDefault?: boolean | null,
+  key?: string | null,
+  name?: string | null,
+  parentId?: string | null,
+  private?: boolean | null,
+  requirePriorityToLeaveTriage?: boolean | null,
+  retiredAt?: string | null,
+  scimGroupName?: string | null,
+  scimManaged?: boolean | null,
+  securitySettings?: {
+    agentSkillsManagement?: member | owner | null,
+    automationManagement?: member | owner | null,
+    issueSharing?: member | owner | null,
+    labelManagement?: member | owner | null,
+    memberManagement?: member | owner | null,
+    pinnedViewManagement?: member | owner | null,
+    teamManagement?: member | owner | null,
+    templateManagement?: member | owner | null
+  } | null,
+  setIssueSortOrderOnStateChange?: string | null,
+  slackIssueComments?: boolean | null,
+  slackIssueStatuses?: boolean | null,
+  slackNewIssue?: boolean | null,
+  timezone?: string | null,
+  triageEnabled?: boolean | null,
+  upcomingCycleCount?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="mapping full type">
+
+```text
+{
+  issueLabels?: any | null,
+  projectLabels?: any | null,
+  workflowStates: {
+  } | any[] | string | number | boolean
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+| `team` | `object \| null` | No | The team that was created or updated. |
+
+<AccordionGroup>
+<Accordion title="team full type">
+
+```text
+{
+  activeCycle?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  aiDiscussionSummariesEnabled?: boolean | null,
+  aiThreadSummariesEnabled?: boolean | null,
+  allMembersCanJoin?: boolean | null,
+  archivedAt?: string | null,
+  autoArchivePeriod?: number | null,
+  autoCloseChildIssues?: boolean | null,
+  autoCloseParentIssues?: boolean | null,
+  autoClosePeriod?: number | null,
+  autoCloseStateId?: string | null,
+  color?: string | null,
+  createdAt?: string | null,
+  cycleCalenderUrl?: string | null,
+  cycleCooldownTime?: number | null,
+  cycleDuration?: number | null,
+  cycleIssueAutoAssignCompleted?: boolean | null,
+  cycleIssueAutoAssignStarted?: boolean | null,
+  cycleLockToActive?: boolean | null,
+  cycleStartDay?: number | null,
+  cyclesEnabled?: boolean | null,
+  defaultIssueEstimate?: number | null,
+  defaultIssueState?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  defaultProjectTemplate?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  defaultTemplateForMembers?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  defaultTemplateForNonMembers?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  description?: string | null,
+  displayName?: string | null,
+  groupIssueHistory?: boolean | null,
+  icon?: string | null,
+  id?: string | null,
+  inheritIssueEstimation?: boolean | null,
+  inheritWorkflowStatuses?: boolean | null,
+  initiativesEnabled?: boolean | null,
+  integrationsSettings?: {
+    id?: string | null
+  } | null,
+  issueCount?: number | null,
+  issueEstimationAllowZero?: boolean | null,
+  issueEstimationExtended?: boolean | null,
+  issueEstimationType?: string | null,
+  key?: string | null,
+  ledInitiativeCount?: number | null,
+  name?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  parent?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  requirePriorityToLeaveTriage?: boolean | null,
+  retiredAt?: string | null,
+  scimGroupName?: string | null,
+  scimManaged?: boolean | null,
+  securitySettings?: any | null,
+  setIssueSortOrderOnStateChange?: string | null,
+  timezone?: string | null,
+  triageEnabled?: boolean | null,
+  triageIssueState?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  triageResponsibility?: {
+    id?: string | null
+  } | null,
+  upcomingCycleCount?: number | null,
+  updatedAt?: string | null,
+  viewerCanJoin?: boolean | null,
+  viewerCanLeave?: boolean | null,
+  viewerMembership?: {
+    id?: string | null
+  } | null,
+  visibility?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

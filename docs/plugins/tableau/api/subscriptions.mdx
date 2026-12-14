@@ -1,0 +1,329 @@
+---
+title: "Tableau API: Subscriptions"
+sidebarTitle: "Subscriptions"
+description: "Tableau API reference for Subscriptions: 5 `tableau.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Tableau API reference](/plugins/tableau/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`subscriptions.create`
+
+Subscribe a user to scheduled email reports.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tableau.api.subscriptions.create({
+	subscription: {
+		subject: 'finance report',
+		content: { id: '1f2f3e4e-5d6d-7c8c-9b0b-1a2a3f4f5e6e', type: 'Workbook' },
+		user: { id: '1f2f3e4e-5d6d-7c8c-9b0b-1a2a3f4f5e6e' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  subject: string,
+  content: {
+    id: string,
+    type: Workbook | View
+  },
+  user: {
+    id: string
+  },
+  schedule?: {
+    id: string
+  },
+  scheduleInfo?: {
+    frequency?: string,
+    startTime?: string,
+    endTime?: string,
+    intervals?: {
+      interval?: {
+        weekDay?: string,
+        monthDay?: number,
+        hours?: number,
+        minutes?: number
+      }[]
+    }
+  },
+  attachImage?: boolean,
+  attachPdf?: boolean,
+  message?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  contentUrl?: string | null,
+  description?: string | null,
+  siteRole?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  state?: string | null,
+  webpageUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`subscriptions.delete`
+
+Delete an email subscription.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tableau.api.subscriptions.delete({ subscriptionId: '1f2f3e4e-5d6d-7c8c-9b0b-1a2a3f4f5e6e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Tableau accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`subscriptions.get`
+
+Get the details of an email subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.subscriptions.get({ subscriptionId: '1f2f3e4e-5d6d-7c8c-9b0b-1a2a3f4f5e6e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  contentUrl?: string | null,
+  description?: string | null,
+  siteRole?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  state?: string | null,
+  webpageUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`subscriptions.list`
+
+List email subscriptions on the site.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.subscriptions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageNumber` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptions` | `object \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscriptions full type">
+
+```text
+{
+  subscription?: {
+    id?: string | null,
+    name?: string | null,
+    contentUrl?: string | null,
+    description?: string | null,
+    siteRole?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    state?: string | null,
+    webpageUrl?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  pageNumber?: number | string | null,
+  pageSize?: number | string | null,
+  totalAvailable?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`subscriptions.update`
+
+Update email content or the schedule on a subscription.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tableau.api.subscriptions.update({
+	subscriptionId: '1f2f3e4e-5d6d-7c8c-9b0b-1a2a3f4f5e6e',
+	subscription: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | Yes | — |
+| `subscription` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  subject?: string,
+  suspended?: boolean,
+  schedule?: {
+    id: string
+  },
+  scheduleInfo?: {
+    frequency?: string,
+    startTime?: string,
+    endTime?: string,
+    intervals?: {
+      interval?: {
+        weekDay?: string,
+        monthDay?: number,
+        hours?: number,
+        minutes?: number
+      }[]
+    }
+  },
+  attachPdf?: boolean,
+  attachImage?: boolean,
+  message?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  contentUrl?: string | null,
+  description?: string | null,
+  siteRole?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  state?: string | null,
+  webpageUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

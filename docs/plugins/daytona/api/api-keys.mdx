@@ -1,0 +1,161 @@
+---
+title: "Daytona API: Api Keys"
+sidebarTitle: "Api Keys"
+description: "Daytona API reference for Api Keys: 4 `daytona.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Daytona API reference](/plugins/daytona/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`apiKeys.create`
+
+Create API key
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.daytona.api.apiKeys.create({
+	name: 'my-sandbox',
+	permissions: ['write:registries'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `name` | `string` | Yes | The name of the API key |
+| `permissions` | `(write:registries \| delete:registries \| write:snapshots \| delete:snapshots \| write:sandboxes \| delete:sandboxes \| read:volumes \| write:volumes \| delete:volumes \| write:regions \| delete:regions \| read:runners \| write:runners \| delete:runners \| read:audit_logs \| manage:api_keys \| manage:secrets \| read:limits \| manage:sso \| read:billing \| manage:billing)[]` | Yes | The list of organization resource permissions explicitly assigned to the API key |
+| `expiresAt` | `string \| null` | No | When the API key expires |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the API key |
+| `value` | `string \| null` | No | The API key value |
+| `createdAt` | `string \| null` | No | When the API key was created |
+| `permissions` | `string[] \| null` | No | The list of organization resource permissions assigned to the API key |
+| `expiresAt` | `string \| null \| null` | No | When the API key expires |
+
+
+
+---
+
+## delete
+
+`apiKeys.delete`
+
+Delete API key
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.daytona.api.apiKeys.delete({ name: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Daytona accepted the call; it answered with no body. |
+
+
+
+---
+
+## getCurrent
+
+`apiKeys.getCurrent`
+
+Get current API key's details
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.apiKeys.getCurrent({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the API key |
+| `value` | `string \| null` | No | The masked API key value |
+| `createdAt` | `string \| null` | No | When the API key was created |
+| `permissions` | `string[] \| null` | No | The list of organization resource permissions assigned to the API key |
+| `lastUsedAt` | `string \| null \| null` | No | When the API key was last used |
+| `expiresAt` | `string \| null \| null` | No | When the API key expires |
+| `userId` | `string \| null` | No | The user ID of the user who created the API key |
+| `organizationId` | `string \| null` | No | The organization ID associated with the API key |
+
+
+
+---
+
+## list
+
+`apiKeys.list`
+
+List API keys
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.apiKeys.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null,
+  createdAt?: string | null,
+  permissions?: string[] | null,
+  lastUsedAt?: string | null | null,
+  expiresAt?: string | null | null,
+  userId?: string | null,
+  organizationId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

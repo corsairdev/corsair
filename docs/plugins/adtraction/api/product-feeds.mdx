@@ -1,0 +1,149 @@
+---
+title: "Adtraction API: Product Feeds"
+sidebarTitle: "Product Feeds"
+description: "Adtraction API reference for Product Feeds: 2 `adtraction.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Adtraction API reference](/plugins/adtraction/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`productFeeds.list`
+
+Retrieves data for all available products for a specified advertiser. Meta data is available in the response header, where count is the number of products available, and feed_lastupdated is the time the advertiser last updated their product feed.
+
+**Risk:** `read`
+
+```ts
+await corsair.adtraction.api.productFeeds.list({
+	body: {
+		programId: 23959067,
+		channelId: 101496920,
+		feedId: 749,
+		setEpi: true,
+		gt: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  programId: number,
+  channelId: number,
+  feedId?: number,
+  setEpi?: boolean,
+  gt?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    productName?: string | null,
+    productPrice?: string | null,
+    productUrl?: string | null,
+    trackingUrl?: string | null,
+    currency?: string | null,
+    programId?: number | null,
+    approvalStatus?: number | null,
+    ean?: string | null,
+    sku?: string | null,
+    extraInfo?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
+    imageUrl?: string | null,
+    inStock?: boolean | null,
+    manufacturer?: string | null,
+    manufacturerArticleNumber?: string | null,
+    market?: string | null,
+    oldPrice?: number | null,
+    productCategory?: string | null,
+    productDescription?: string | null,
+    shipping?: number | null
+  }[],
+  count?: number,
+  feed_lastupdated?: string
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listInfo
+
+`productFeeds.listInfo`
+
+Retrieves information about the products feeds available for a specific advertiser, including number of available products, last updated status and link to download the data file.
+
+**Risk:** `read`
+
+```ts
+await corsair.adtraction.api.productFeeds.listInfo({ programId: 23959067, channelId: 101496920 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `programId` | `number` | Yes | — |
+| `channelId` | `number` | Yes | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  feedId?: number | null,
+  name?: string | null,
+  approvalStatus?: number | null,
+  feedUrl?: string | null,
+  lastUpdated?: string | null,
+  numberOfProducts?: number | null
+}[] | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

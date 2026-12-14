@@ -1,0 +1,350 @@
+---
+title: "Moco API: Schedules"
+sidebarTitle: "Schedules"
+description: "Moco API reference for Schedules: 5 `moco.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Moco API reference](/plugins/moco/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`schedules.create`
+
+Create schedule
+
+**Risk:** `write`
+
+```ts
+await corsair.moco.api.schedules.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | No | — |
+| `user_id` | `number` | No | — |
+| `comment` | `string` | No | — |
+| `am` | `boolean` | No | — |
+| `pm` | `boolean` | No | — |
+| `symbol` | `string` | No | — |
+| `absence_code` | `string` | No | Absence code of the schedule: `1` (unplannable absence), `2` (public holiday), `3` (sick day), `4` (holiday), `5` (absence). |
+| `overwrite` | `boolean` | No | When true, clears any existing schedule entries for the same user/date before creating the new one. Only honored on create. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `comment` | `string \| null \| null` | No | — |
+| `am` | `boolean \| null` | No | — |
+| `pm` | `boolean \| null` | No | — |
+| `symbol` | `string \| null \| null` | No | — |
+| `assignment` | `object \| null` | No | — |
+| `user` | `object \| null` | No | Minimal user reference used in nested resources. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assignment full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  code?: string | null,
+  customer_name?: string | null | null,
+  color?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: number | null,
+  firstname?: string | null,
+  lastname?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`schedules.delete`
+
+Delete schedule
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.moco.api.schedules.delete({ id: 1234567 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Resource ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  date?: string | null,
+  comment?: string | null | null,
+  am?: boolean | null,
+  pm?: boolean | null,
+  symbol?: string | null | null,
+  assignment?: {
+    id?: number | null,
+    name?: string | null,
+    code?: string | null,
+    customer_name?: string | null | null,
+    color?: string | null,
+    type?: string | null
+  } | null,
+  user?: {
+    id?: number | null,
+    firstname?: string | null,
+    lastname?: string | null
+  } | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`schedules.get`
+
+Get schedule
+
+**Risk:** `read`
+
+```ts
+await corsair.moco.api.schedules.get({ id: 1234567 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Resource ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `comment` | `string \| null \| null` | No | — |
+| `am` | `boolean \| null` | No | — |
+| `pm` | `boolean \| null` | No | — |
+| `symbol` | `string \| null \| null` | No | — |
+| `assignment` | `object \| null` | No | — |
+| `user` | `object \| null` | No | Minimal user reference used in nested resources. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assignment full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  code?: string | null,
+  customer_name?: string | null | null,
+  color?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: number | null,
+  firstname?: string | null,
+  lastname?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`schedules.list`
+
+List schedules: retrieve all absences (paged), one page at a time
+
+**Risk:** `read`
+
+```ts
+await corsair.moco.api.schedules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, starting at 1. |
+| `per_page` | `number` | No | Page size. |
+| `ids` | `number \| string` | No | Comma-separated IDs. |
+| `updated_after` | `string` | No | ISO 8601 UTC timestamp (e.g. `2026-01-31T14:30:00Z`). Returns entities created or updated after this timestamp and is intended for incremental synchronization. Combine with delete webhooks for full synchronization. |
+| `from` | `string` | No | Schedule range start. Format: YYYY-MM-DD (e.g. `2026-01-01`). |
+| `to` | `string` | No | Schedule range end. Format: YYYY-MM-DD (e.g. `2026-01-31`). |
+| `user_id` | `number` | No | — |
+| `absence_code` | `string` | No | Filter by absence code: `1` (unplannable absence), `2` (public holiday), `3` (sick day), `4` (holiday), `5` (absence). Comma-separated values are supported (e.g. `3,4`). |
+| `absence_request_id` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set while this page came back full (per_page, default 100), null once it came back short. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  date?: string | null,
+  comment?: string | null | null,
+  am?: boolean | null,
+  pm?: boolean | null,
+  symbol?: string | null | null,
+  assignment?: {
+    id?: number | null,
+    name?: string | null,
+    code?: string | null,
+    customer_name?: string | null | null,
+    color?: string | null,
+    type?: string | null
+  } | null,
+  user?: {
+    id?: number | null,
+    firstname?: string | null,
+    lastname?: string | null
+  } | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`schedules.update`
+
+Update schedule
+
+**Risk:** `write`
+
+```ts
+await corsair.moco.api.schedules.update({ id: 1234567 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Resource ID. |
+| `date` | `string` | No | — |
+| `user_id` | `number` | No | — |
+| `comment` | `string` | No | — |
+| `am` | `boolean` | No | — |
+| `pm` | `boolean` | No | — |
+| `symbol` | `string` | No | — |
+| `absence_code` | `string` | No | Absence code of the schedule: `1` (unplannable absence), `2` (public holiday), `3` (sick day), `4` (holiday), `5` (absence). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `comment` | `string \| null \| null` | No | — |
+| `am` | `boolean \| null` | No | — |
+| `pm` | `boolean \| null` | No | — |
+| `symbol` | `string \| null \| null` | No | — |
+| `assignment` | `object \| null` | No | — |
+| `user` | `object \| null` | No | Minimal user reference used in nested resources. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assignment full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  code?: string | null,
+  customer_name?: string | null | null,
+  color?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: number | null,
+  firstname?: string | null,
+  lastname?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

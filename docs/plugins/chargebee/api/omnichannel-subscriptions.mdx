@@ -1,0 +1,539 @@
+---
+title: "Chargebee API: Omnichannel Subscriptions"
+sidebarTitle: "Omnichannel Subscriptions"
+description: "Chargebee API reference for Omnichannel Subscriptions: 4 `chargebee.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`omnichannelSubscriptions.get`
+
+Retrieve an omnichannel subscription. Retrieves an omnichannel_subscription by its Chargebee id. You can obtain the ID from: * A successful record a purchase response (linked_omnichannel_subscriptions) * The list omnichannel subscriptions API * Omnichannel webhook events such as omnichannel_subscription_created.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.omnichannelSubscriptions.get({ omnichannelSubscriptionId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `omnichannelSubscriptionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `omnichannel_subscription` | `object \| null` | No | Represents a subscription purchased and managed in an external app marketplace (`apple_app_store` or `google_play_store`), normalized into Chargebee's omnichannel model. Omnichannel subscriptions are typically created when you [record a purchase](/docs/api/recorded_purchases/record-a-purchase) and are kept in sync via store server notifications. They are store-managed: lifecycle changes come from Apple or Google, not from the Chargebee Subscriptions API. Use [omnichannel statuses](/docs/api/omnichannel_statuses) for how store statuses map to `omnichannel_subscription_item.status`, and [omnichannel events](/docs/api/omnichannel_events) for notification-to-webhook mappings. Chargebee records introductory and promotional offers on [`omnichannel_subscription_item_offers`](/docs/api/omnichannel_subscriptions/omnichannel_subscription-object#omnichannel_subscription_items_omnichannel_subscription_item_offers). Win-back offers and offer codes are not supported. **Identifier tip:** Parent `id_at_source` is the Apple **Transaction ID** or Google **purchase token** . Nested `initial_purchase_transaction.id_at_source` is the Apple **Transaction ID** or Google **Order ID** (`GPA....`). See attribute descriptions below. **Note:** This resource represents in-app subscriptions made on Apple App Store and Google Play Store. |
+
+<AccordionGroup>
+<Accordion title="omnichannel_subscription full type">
+
+```text
+{
+  id?: string | null,
+  id_at_source?: string | null,
+  app_id?: string | null,
+  source?: string | null,
+  customer_id?: string | null,
+  origin?: string | null,
+  created_at?: number | null,
+  purchased_at?: number | null,
+  updated_at?: number | null,
+  resource_version?: number | null,
+  omnichannel_subscription_items?: {
+    id?: string | null,
+    item_id_at_source?: string | null,
+    item_parent_id_at_source?: string | null,
+    status?: string | null,
+    auto_renew_status?: string | null,
+    current_term_start?: number | null,
+    current_term_end?: number | null,
+    expired_at?: number | null,
+    expiration_reason?: string | null,
+    expiration_reason_at_source?: string | null,
+    cancelled_at?: number | null,
+    cancellation_reason?: string | null,
+    cancellation_reason_at_source?: string | null,
+    grace_period_expires_at?: number | null,
+    resumes_at?: number | null,
+    has_scheduled_changes?: boolean | null,
+    updated_at?: number | null,
+    resource_version?: number | null,
+    omnichannel_subscription_item_offers?: {
+      id?: string | null,
+      offer_id_at_source?: string | null,
+      category?: string | null,
+      category_at_source?: string | null,
+      type?: string | null,
+      type_at_source?: string | null,
+      discount_type?: string | null,
+      duration?: string | null,
+      percentage?: number | null,
+      price_currency?: string | null,
+      price_units?: number | null,
+      price_nanos?: number | null,
+      offer_term_start?: number | null,
+      offer_term_end?: number | null,
+      resource_version?: number | null
+    }[] | null,
+    upcoming_renewal?: {
+      price_currency?: string | null,
+      price_units?: number | null,
+      price_nanos?: number | null
+    } | null,
+    linked_item?: {
+      id?: string | null,
+      linked_at?: number | null
+    } | null
+  }[] | null,
+  initial_purchase_transaction?: {
+    id?: string | null,
+    id_at_source?: string | null,
+    app_id?: string | null,
+    price_currency?: string | null,
+    price_units?: number | null,
+    price_nanos?: number | null,
+    type?: string | null,
+    transacted_at?: number | null,
+    created_at?: number | null,
+    resource_version?: number | null,
+    linked_omnichannel_subscriptions?: {
+      omnichannel_subscription_id?: string | null
+    }[] | null,
+    linked_omnichannel_one_time_orders?: {
+      omnichannel_one_time_order_id?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`omnichannelSubscriptions.list`
+
+List omnichannel subscriptions. Returns a list of omnichannel_subscription objects. Filter by Chargebee id, store-native id_at_source, customer_id, source, purchase/update timestamps, or nested item attributes. Apple App Store : Filter id_at_source with the original purchase Transaction ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.omnichannelSubscriptions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `limit` | `number` | No | The number of resources to be returned. |
+| `offset` | `string` | No | Determines your position in the list for pagination. To ensure that the next page is retrieved correctly, always set `offset` to the value of `next_offset` obtained in the previous iteration of the API call. |
+| `source` | `object` | No | optional, enumerated string filter To filter based on OmnichannelSubscription Source. Possible values are : apple_app_store, google_play_store. **Supported operators :** is, is_not, in, not_in **Example →** *source\\[is_not\\] = "apple_app_store"* |
+| `customer_id` | `object` | No | optional, string filter Chargebee Customer External Identifier. **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *customer_id\\[is\\] = "8gsnbYfsMLds"* |
+| `id` | `object` | No | optional, string filter A unique and immutable identifier for the omnichannel subscription. **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *id\\[is\\] = "os_1mG9tGuVIecbkzR"* |
+| `id_at_source` | `object` | No | optional, string filter The identifier of the subscription in the [`source`](omnichannel_subscriptions#omnichannel_subscriptions_source). **Apple App Store** : The original purchase **Transaction ID**. **Google Play Store** : The subscription **purchase token** . Google may issue a new token after certain subscription changes; Chargebee updates `id_at_source` to the latest token. **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *id_at_source\\[is\\] = "2000000123456789"* |
+| `updated_at` | `object` | No | optional, timestamp(UTC) in seconds filter Timestamp (UTC) indicating when the subscription was last updated. **Supported operators :** after, before, on, between **Example →** *updated_at\\[after\\] = "1777902633"* |
+| `purchased_at` | `object` | No | optional, timestamp(UTC) in seconds filter Timestamp (UTC) when the subscription was originally purchased in the respective marketplace (initial purchase). **Supported operators :** after, before, on, between **Example →** *purchased_at\\[after\\] = "1777559357"* |
+| `sort_by` | `object` | No | optional, string filter Sorts based on the specified attribute. **Supported attributes :** created_at, updated_at **Supported sort-orders :** asc, desc **Example →** *sort_by\\[asc\\] = "created_at"* This will sort the result based on the 'created_at' attribute in ascending(earliest first) order. |
+| `omnichannel_subscription_item` | `object` | No | Parameters for omnichannel_subscription_item |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  is?: apple_app_store | google_play_store | roku | amazon_app_store,
+  is_not?: apple_app_store | google_play_store | roku | amazon_app_store,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="customer_id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="id_at_source full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  after?: string,
+  between?: string,
+  before?: string,
+  on?: string
+}
+```
+</Accordion>
+
+<Accordion title="purchased_at full type">
+
+```text
+{
+  after?: string,
+  between?: string,
+  before?: string,
+  on?: string
+}
+```
+</Accordion>
+
+<Accordion title="sort_by full type">
+
+```text
+{
+  asc?: created_at | updated_at,
+  desc?: created_at | updated_at
+}
+```
+</Accordion>
+
+<Accordion title="omnichannel_subscription_item full type">
+
+```text
+{
+  status?: {
+    is?: active | expired | cancelled | in_dunning | in_grace_period | paused,
+    is_not?: active | expired | cancelled | in_dunning | in_grace_period | paused,
+    in?: string,
+    not_in?: string
+  },
+  item_id_at_source?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | — |
+| `next_offset` | `string \| null` | No | This attribute is returned only if more resources are present. To fetch the next set of resources use this value for the input parameter `offset`. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  omnichannel_subscription?: {
+    id?: string | null,
+    id_at_source?: string | null,
+    app_id?: string | null,
+    source?: string | null,
+    customer_id?: string | null,
+    origin?: string | null,
+    created_at?: number | null,
+    purchased_at?: number | null,
+    updated_at?: number | null,
+    resource_version?: number | null,
+    omnichannel_subscription_items?: {
+      id?: string | null,
+      item_id_at_source?: string | null,
+      item_parent_id_at_source?: string | null,
+      status?: string | null,
+      auto_renew_status?: string | null,
+      current_term_start?: number | null,
+      current_term_end?: number | null,
+      expired_at?: number | null,
+      expiration_reason?: string | null,
+      expiration_reason_at_source?: string | null,
+      cancelled_at?: number | null,
+      cancellation_reason?: string | null,
+      cancellation_reason_at_source?: string | null,
+      grace_period_expires_at?: number | null,
+      resumes_at?: number | null,
+      has_scheduled_changes?: boolean | null,
+      updated_at?: number | null,
+      resource_version?: number | null,
+      omnichannel_subscription_item_offers?: {
+        id?: string | null,
+        offer_id_at_source?: string | null,
+        category?: string | null,
+        category_at_source?: string | null,
+        type?: string | null,
+        type_at_source?: string | null,
+        discount_type?: string | null,
+        duration?: string | null,
+        percentage?: number | null,
+        price_currency?: string | null,
+        price_units?: number | null,
+        price_nanos?: number | null,
+        offer_term_start?: number | null,
+        offer_term_end?: number | null,
+        resource_version?: number | null
+      }[] | null,
+      upcoming_renewal?: {
+        price_currency?: string | null,
+        price_units?: number | null,
+        price_nanos?: number | null
+      } | null,
+      linked_item?: {
+        id?: string | null,
+        linked_at?: number | null
+      } | null
+    }[] | null,
+    initial_purchase_transaction?: {
+      id?: string | null,
+      id_at_source?: string | null,
+      app_id?: string | null,
+      price_currency?: string | null,
+      price_units?: number | null,
+      price_nanos?: number | null,
+      type?: string | null,
+      transacted_at?: number | null,
+      created_at?: number | null,
+      resource_version?: number | null,
+      linked_omnichannel_subscriptions?: {
+        omnichannel_subscription_id?: string | null
+      }[] | null,
+      linked_omnichannel_one_time_orders?: {
+        omnichannel_one_time_order_id?: string | null
+      }[] | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTransactions
+
+`omnichannelSubscriptions.listTransactions`
+
+List omnichannel transactions of an omnichannel subscription. Returns the list of omnichannel_transaction objects associated with the specified omnichannel_subscription, including the initial purchase and subsequent renewals when available. Apple App Store : Each transaction's id_at_source is the App Store Transaction ID .
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.omnichannelSubscriptions.listTransactions({ omnichannelSubscriptionId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `omnichannelSubscriptionId` | `string` | Yes | — |
+| `limit` | `number` | No | The number of resources to be returned. |
+| `offset` | `string` | No | Determines your position in the list for pagination. To ensure that the next page is retrieved correctly, always set `offset` to the value of `next_offset` obtained in the previous iteration of the API call. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | — |
+| `next_offset` | `string \| null` | No | This attribute is returned only if more resources are present. To fetch the next set of resources use this value for the input parameter `offset`. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  omnichannel_transaction?: {
+    id?: string | null,
+    id_at_source?: string | null,
+    app_id?: string | null,
+    price_currency?: string | null,
+    price_units?: number | null,
+    price_nanos?: number | null,
+    type?: string | null,
+    transacted_at?: number | null,
+    created_at?: number | null,
+    resource_version?: number | null,
+    linked_omnichannel_subscriptions?: {
+      omnichannel_subscription_id?: string | null
+    }[] | null,
+    linked_omnichannel_one_time_orders?: {
+      omnichannel_one_time_order_id?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`omnichannelSubscriptions.move`
+
+Move an omnichannel subscription. Moves an omnichannel_subscription to another customer in Chargebee. ### Prerequisites * The target customer must already exist in Chargebee (or be creatable via your usual customer APIs before calling this operation). * The omnichannel subscription must already be recorded in Chargebee.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chargebee.api.omnichannelSubscriptions.move({ omnichannelSubscriptionId: 'example', to_customer_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `omnichannelSubscriptionId` | `string` | Yes | — |
+| `to_customer_id` | `string` | Yes | Specifies the unique ID of the `customer` resource to which the subscription will be moved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `omnichannel_subscription` | `object \| null` | No | Represents a subscription purchased and managed in an external app marketplace (`apple_app_store` or `google_play_store`), normalized into Chargebee's omnichannel model. Omnichannel subscriptions are typically created when you [record a purchase](/docs/api/recorded_purchases/record-a-purchase) and are kept in sync via store server notifications. They are store-managed: lifecycle changes come from Apple or Google, not from the Chargebee Subscriptions API. Use [omnichannel statuses](/docs/api/omnichannel_statuses) for how store statuses map to `omnichannel_subscription_item.status`, and [omnichannel events](/docs/api/omnichannel_events) for notification-to-webhook mappings. Chargebee records introductory and promotional offers on [`omnichannel_subscription_item_offers`](/docs/api/omnichannel_subscriptions/omnichannel_subscription-object#omnichannel_subscription_items_omnichannel_subscription_item_offers). Win-back offers and offer codes are not supported. **Identifier tip:** Parent `id_at_source` is the Apple **Transaction ID** or Google **purchase token** . Nested `initial_purchase_transaction.id_at_source` is the Apple **Transaction ID** or Google **Order ID** (`GPA....`). See attribute descriptions below. **Note:** This resource represents in-app subscriptions made on Apple App Store and Google Play Store. |
+
+<AccordionGroup>
+<Accordion title="omnichannel_subscription full type">
+
+```text
+{
+  id?: string | null,
+  id_at_source?: string | null,
+  app_id?: string | null,
+  source?: string | null,
+  customer_id?: string | null,
+  origin?: string | null,
+  created_at?: number | null,
+  purchased_at?: number | null,
+  updated_at?: number | null,
+  resource_version?: number | null,
+  omnichannel_subscription_items?: {
+    id?: string | null,
+    item_id_at_source?: string | null,
+    item_parent_id_at_source?: string | null,
+    status?: string | null,
+    auto_renew_status?: string | null,
+    current_term_start?: number | null,
+    current_term_end?: number | null,
+    expired_at?: number | null,
+    expiration_reason?: string | null,
+    expiration_reason_at_source?: string | null,
+    cancelled_at?: number | null,
+    cancellation_reason?: string | null,
+    cancellation_reason_at_source?: string | null,
+    grace_period_expires_at?: number | null,
+    resumes_at?: number | null,
+    has_scheduled_changes?: boolean | null,
+    updated_at?: number | null,
+    resource_version?: number | null,
+    omnichannel_subscription_item_offers?: {
+      id?: string | null,
+      offer_id_at_source?: string | null,
+      category?: string | null,
+      category_at_source?: string | null,
+      type?: string | null,
+      type_at_source?: string | null,
+      discount_type?: string | null,
+      duration?: string | null,
+      percentage?: number | null,
+      price_currency?: string | null,
+      price_units?: number | null,
+      price_nanos?: number | null,
+      offer_term_start?: number | null,
+      offer_term_end?: number | null,
+      resource_version?: number | null
+    }[] | null,
+    upcoming_renewal?: {
+      price_currency?: string | null,
+      price_units?: number | null,
+      price_nanos?: number | null
+    } | null,
+    linked_item?: {
+      id?: string | null,
+      linked_at?: number | null
+    } | null
+  }[] | null,
+  initial_purchase_transaction?: {
+    id?: string | null,
+    id_at_source?: string | null,
+    app_id?: string | null,
+    price_currency?: string | null,
+    price_units?: number | null,
+    price_nanos?: number | null,
+    type?: string | null,
+    transacted_at?: number | null,
+    created_at?: number | null,
+    resource_version?: number | null,
+    linked_omnichannel_subscriptions?: {
+      omnichannel_subscription_id?: string | null
+    }[] | null,
+    linked_omnichannel_one_time_orders?: {
+      omnichannel_one_time_order_id?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,592 @@
+---
+title: "SignNow API: Folders"
+sidebarTitle: "Folders"
+description: "SignNow API reference for Folders: 3 `signnow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SignNow API reference](/plugins/signnow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## documents.update
+
+`folders.documents.update`
+
+Move documents in bulk.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signnow.api.folders.documents.update({ folder_unique_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_unique_id` | `any` | Yes | ID of the target folder to move documents. |
+| `body` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  unique_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Result of the request. Always `success`. |
+
+
+
+---
+
+## documentTemplatesPinned.get
+
+`folders.documentTemplatesPinned.get`
+
+Get pinned templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.folders.documentTemplatesPinned.get({ folder_id: '3cd9758f093545089954894be9da90af210741b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_id` | `any` | Yes | ID of the `Templates` folder or one of its subfolders. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Pinned templates. |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  tags?: {
+    name?: string | null,
+    type?: string | null,
+    unique_id?: string | null
+  }[] | null,
+  owner?: string | null,
+  roles?: {
+    name?: string | null,
+    unique_id?: string | null,
+    signing_order?: number | null
+  }[] | null,
+  created?: number | null,
+  updated?: number | null,
+  user_id?: string | null,
+  thumbnail?: {
+    large?: string | null,
+    small?: string | null,
+    medium?: string | null
+  } | null,
+  page_count?: number | null,
+  signatures?: {
+  }[] | null,
+  attachments?: {
+  }[] | null,
+  version_time?: number | null,
+  viewer_roles?: {
+    name?: string | null,
+    unique_id?: string | null,
+    signing_order?: number | null
+  }[] | null,
+  document_name?: string | null,
+  recently_used?: number | null,
+  routing_details?: {
+    cc?: string[] | null,
+    id?: string | null,
+    data?: {
+      name?: string | null,
+      role_id?: string | null,
+      attributes?: {
+      }[] | null,
+      inviter_role?: boolean | null,
+      default_email?: string | null,
+      signing_order?: number | null,
+      decline_by_signature?: boolean | null
+    }[] | null,
+    cc_step?: {
+    }[] | null,
+    created?: number | null,
+    updated?: number | null,
+    viewers?: {
+    }[] | null,
+    approvers?: {
+    }[] | null,
+    invite_link_instructions?: string | null
+  }[] | null,
+  original_filename?: string | null,
+  document_group_template_info?: {
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    count?: number | null,
+    links?: {
+    }[] | null,
+    total?: number | null,
+    per_page?: number | null,
+    total_pages?: number | null,
+    current_page?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`folders.get`
+
+Get folder by id (GET /folder/&#123;folder_id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.folders.get({ folder_id: '3cd9758f093545089954894be9da90af210741b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_id` | `any` | Yes | ID of the folder to return. |
+| `filter-values` | `any` | No | Value for the filter set in `filters`. For `filters=signing-status`, one of: `signed`, `pending`, `waiting-for-me`, `waiting-for-others`, `unsent`, `expired`. For `filters=documents-created` or `filters=documents-updated`, a Unix timestamp: the response includes documents created or updated after this time. |
+| `sortby` | `any` | No | Field to sort documents by. Possible values: `updated`, `created`, `document-name`. |
+| `order` | `any` | No | Order of sorting. Can be used only with `sortby`. Possible values: `asc`, `desc`. |
+| `offset` | `any` | No | Number of documents to skip before the returned page starts. |
+| `limit` | `any` | No | Maximum number of documents to return. Max: `100`. |
+| `entity_type` | `any` | No | Entities to include in the response. Possible values: `document-all` (documents, including documents in document groups), `document` (documents that aren't in document groups), `document-group` (document groups only), `template` (templates only), `dgt` (document group templates only), `all` (documents and document groups, or templates and document group templates in a templates folder). |
+| `entity_labels` | `any` | No | Label to filter documents and document groups by. Possible values: `declined` (the invite was declined), `undelivered` (the invite email wasn't delivered). To use both, separate them with a comma: `declined,undelivered`. |
+| `filters` | `any` | No | Filter to apply to the document list. Possible values: `signing-status`, `documents-created`, `documents-updated`. Use with `filter-values`. The `documents-created` and `documents-updated` filters exclude templates. |
+| `include_documents_subfolders` | `any` | No | Whether to include subfolders to the response. Allowed values: `1`, `0`. |
+| `with_team_documents` | `any` | No | Whether to display Team Documents folders. |
+| `only_favorites` | `any` | No | Whether to show only favorite documents and document groups. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the folder. |
+| `name` | `string \| null` | No | Name of the folder. |
+| `shared` | `boolean \| null` | No | Whether the folder is shared. |
+| `created` | `string \| null` | No | Folder creation time as a Unix timestamp. |
+| `folders` | `object[] \| null` | No | Subfolders of the folder. Empty if the folder has no subfolders. |
+| `team_id` | `string \| null` | No | ID of the team. Team folders only. |
+| `user_id` | `string \| null` | No | ID of the folder owner. |
+| `documents` | `object[] \| null` | No | Entities in the folder, limited by `limit` and `offset`. Depending on `entity_type`, the array can contain documents, templates, document groups, and document group templates. Fields marked as documents-only or groups-only appear only for that entity type. |
+| `parent_id` | `string \| null` | No | ID of the parent folder. |
+| `team_name` | `string \| null` | No | Name of the team. Team folders only. |
+| `team_type` | `string \| null` | No | Type of the team. Team folders only. |
+| `system_folder` | `boolean \| null` | No | Whether the folder is a system folder, such as `Documents` or `Templates`. |
+| `total_documents` | `number \| null` | No | Total number of documents in the folder, across all pages. |
+
+<AccordionGroup>
+<Accordion title="folders full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  shared?: boolean | null,
+  created?: string | null,
+  team_id?: string | null,
+  user_id?: string | null,
+  team_name?: string | null,
+  team_type?: string | null,
+  folder_count?: string | null,
+  document_count?: string | null,
+  template_count?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="documents full type">
+
+```text
+{
+  id?: string | null,
+  tags?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  lines?: {
+  }[] | null,
+  owner?: string | null,
+  roles?: {
+    name?: string | null,
+    unique_id?: string | null,
+    signing_order?: string | null
+  }[] | null,
+  seals?: {
+  }[] | null,
+  state?: string | null,
+  texts?: {
+  }[] | null,
+  checks?: {
+  }[] | null,
+  fields?: {
+    id?: string | null,
+    role?: string | null,
+    type?: string | null,
+    role_id?: string | null,
+    field_id?: string | null,
+    fulfiller?: string | null,
+    element_id?: string | null,
+    originator?: string | null,
+    json_attributes?: {
+      x?: number | null,
+      y?: number | null,
+      bold?: boolean | null,
+      font?: string | null,
+      name?: string | null,
+      size?: number | null,
+      align?: string | null,
+      color?: string | null,
+      label?: string | null,
+      width?: number | null,
+      height?: number | null,
+      italic?: boolean | null,
+      valign?: string | null,
+      required?: boolean | null,
+      font_size?: number | null,
+      max_chars?: number | null,
+      max_lines?: number | null,
+      underline?: boolean | null,
+      arrangement?: string | null,
+      page_number?: number | null,
+      stretch_mode?: string | null,
+      validator_id?: string | null,
+      allowed_types?: string[] | null,
+      prefilled_text?: string | null,
+      lock_to_sign_date?: boolean | null,
+      lock_to_sign_prefill?: boolean | null
+    } | null,
+    field_request_id?: string | null,
+    template_field_id?: string | null,
+    field_request_canceled?: string | null
+  }[] | null,
+  pinned?: boolean | null,
+  status?: string | null,
+  created?: any | null,
+  inserts?: {
+  }[] | null,
+  invites?: {
+    id?: string | null,
+    email?: string | null,
+    order?: number | null,
+    action?: string | null,
+    status?: string | null,
+    created?: number | null,
+    updated?: number | null,
+    compliance?: {
+      cfr?: any | null
+    } | null,
+    document_id?: string | null,
+    email_group?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    is_embedded?: boolean | null,
+    document_name?: string | null,
+    authentication?: string | null,
+    signature_type?: any | null,
+    expiration_time?: number | null,
+    is_draft_exists?: any | null,
+    password_method?: string | null,
+    payment_request?: any | null,
+    is_full_declined?: boolean | null,
+    sms_sent_statuses?: {
+    }[] | null,
+    is_document_locked?: string | null,
+    password_protected?: string | null,
+    email_sent_statuses?: {
+      status?: string | null,
+      created_at?: number | null,
+      last_reaction_at?: number | null
+    }[] | null,
+    signer_phone_invite?: string | null
+  }[] | null,
+  updated?: any | null,
+  user_id?: string | null,
+  requests?: {
+  }[] | null,
+  settings?: {
+  } | null,
+  template?: boolean | null,
+  documents?: {
+    id?: string | null,
+    name?: string | null,
+    roles?: string[] | null,
+    updated?: number | null,
+    settings?: {
+    } | null,
+    thumbnail?: {
+      large?: string | null,
+      small?: string | null,
+      medium?: string | null
+    } | null,
+    has_fields?: boolean | null,
+    page_count?: number | null,
+    signatures?: {
+      id?: string | null,
+      created?: string | null,
+      user_id?: string | null
+    }[] | null
+  }[] | null,
+  invite_id?: string | null,
+  parent_id?: string | null,
+  thumbnail?: {
+    large?: string | null,
+    small?: string | null,
+    medium?: string | null
+  } | null,
+  page_count?: string | null,
+  share_info?: {
+    role?: string | null
+  } | null,
+  signatures?: {
+    x?: string | null,
+    y?: string | null,
+    id?: string | null,
+    data?: string | null,
+    email?: string | null,
+    width?: string | null,
+    height?: string | null,
+    created?: string | null,
+    user_id?: string | null,
+    page_number?: string | null
+  }[] | null,
+  attachments?: {
+  }[] | null,
+  entity_type?: string | null,
+  is_favorite?: boolean | null,
+  integrations?: {
+  }[] | null,
+  radiobuttons?: {
+  }[] | null,
+  version_time?: string | null,
+  viewer_roles?: {
+  }[] | null,
+  document_name?: string | null,
+  entity_labels?: {
+  }[] | null,
+  field_invites?: {
+    id?: string | null,
+    role?: string | null,
+    email?: string | null,
+    pfrid?: string | null,
+    status?: string | null,
+    created?: string | null,
+    pfrtype?: string | null,
+    role_id?: string | null,
+    updated?: string | null,
+    declined?: {
+    }[] | null,
+    reassign?: string | null,
+    reminder?: string | null,
+    pframount?: string | null,
+    pfrstatus?: string | null,
+    compliance?: {
+      cfr?: {
+      } | null
+    } | null,
+    pfrcreated?: string | null,
+    email_group?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    id_verified?: string | null,
+    is_embedded?: boolean | null,
+    redirect_uri?: string | null,
+    delivery_type?: string | null,
+    password_type?: string | null,
+    pfrmerchant_id?: string | null,
+    signature_type?: string | null,
+    signer_user_id?: string | null,
+    expiration_time?: string | null,
+    is_draft_exists?: string | null,
+    password_method?: string | null,
+    payment_request?: string | null,
+    is_full_declined?: boolean | null,
+    pfrcurrency_name?: string | null,
+    pfrmerchant_type?: string | null,
+    sms_sent_statuses?: {
+      status?: string | null,
+      created_at?: number | null,
+      updated_at?: number | null
+    }[] | null,
+    verification_type?: string | null,
+    is_document_locked?: string | null,
+    password_protected?: string | null,
+    pfrjson_attributes?: string | null,
+    email_sent_statuses?: {
+      status?: string | null,
+      created_at?: number | null,
+      last_reaction_at?: number | null
+    }[] | null,
+    force_new_signature?: number | null,
+    signer_phone_invite?: string | null,
+    decline_by_signature?: boolean | null,
+    signing_instructions?: string | null,
+    electronic_consent_id?: string | null,
+    prefill_signature_name?: string | null,
+    id_verification_required?: string | null,
+    pfrmerchant_account_name?: string | null,
+    pfrpayment_transaction_id?: string | null,
+    electronic_consent_required?: number | null,
+    required_preset_signature_name?: string | null,
+    stripe_ach_bank_account_present?: string | null,
+    stripe_ach_bank_account_verified?: string | null
+  }[] | null,
+  own_as_merged?: boolean | null,
+  recently_used?: any | null,
+  approver_roles?: {
+  }[] | null,
+  notary_invites?: {
+  }[] | null,
+  origin_user_id?: string | null,
+  sign_as_merged?: boolean | null,
+  routing_details?: {
+    cc?: {
+    }[] | null,
+    id?: string | null,
+    data?: {
+      name?: string | null,
+      role_id?: string | null,
+      reassign?: boolean | null,
+      reminder?: {
+        remind_after?: number | null,
+        remind_before?: number | null,
+        remind_repeat?: number | null
+      } | null,
+      attributes?: {
+      }[] | null,
+      inviter_role?: boolean | null,
+      phone_invite?: string | null,
+      default_email?: string | null,
+      delivery_type?: string | null,
+      signing_order?: number | null,
+      expiration_days?: number | null,
+      decline_by_signature?: boolean | null
+    }[] | null,
+    cc_step?: {
+    }[] | null,
+    created?: string | null,
+    updated?: string | null,
+    viewers?: {
+    }[] | null,
+    approvers?: {
+    }[] | null,
+    attributes?: {
+    } | null,
+    invite_link_instructions?: string | null
+  }[] | null,
+  field_validators?: {
+    id?: string | null,
+    name?: string | null,
+    scope?: string | null,
+    description?: string | null,
+    error_message?: string | null,
+    regex_expression?: string | null,
+    display_json_attributes?: {
+      common?: boolean | null,
+      disabled?: boolean | null,
+      web_locale_key?: string | null,
+      web_short_name?: string | null,
+      web_description?: string | null,
+      date_time_field_order?: number | null
+    } | null
+  }[] | null,
+  freeform_actions?: {
+    id?: string | null,
+    email?: string | null,
+    status?: string | null,
+    created?: number | null,
+    user_id?: string | null,
+    document_id?: string | null,
+    email_sent_statuses?: {
+      status?: string | null,
+      created_at?: number | null,
+      last_reaction_at?: number | null
+    }[] | null
+  }[] | null,
+  scheduled_invite?: {
+  } | null,
+  original_filename?: string | null,
+  freeform_invite_id?: string | null,
+  origin_document_id?: string | null,
+  document_group_info?: {
+    state?: string | null,
+    invite_id?: string | null,
+    invite_status?: string | null,
+    sign_as_merged?: boolean | null,
+    freeform_invite?: {
+      id?: string | null
+    } | null,
+    document_group_id?: string | null,
+    doc_count_in_group?: number | null,
+    document_group_name?: string | null
+  } | null,
+  document_group_name?: string | null,
+  enumeration_options?: {
+  }[] | null,
+  viewer_field_invites?: {
+  }[] | null,
+  approver_field_invites?: {
+  }[] | null,
+  email_action_on_complete?: string | null,
+  document_group_template_info?: {
+    shared?: number | null,
+    own_as_merged?: boolean | null,
+    document_group_template_id?: string | null,
+    document_group_template_name?: string | null
+  }[] | null,
+  originator_organization_settings?: {
+    value?: string | null,
+    setting?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

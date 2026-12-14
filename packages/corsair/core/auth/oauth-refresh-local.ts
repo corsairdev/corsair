@@ -18,7 +18,13 @@ export type LocalOAuthRefreshInput = {
 	tokenAuthMethod?: OAuthTokenAuthMethod;
 	bodyFormat?: OAuthBodyFormat;
 	extraParams?: Record<string, string>;
+	/** Deadline for the request and the body read together. */
+	timeoutMs?: number;
 };
+
+/** A token endpoint that never answers must not hold the account's refresh
+ * flight, and every call waiting on it, forever. */
+export const OAUTH_REFRESH_TIMEOUT_MS = 30_000;
 
 export type LocalOAuthRefreshResult = {
 	access_token: string;
@@ -110,6 +116,7 @@ export async function refreshOAuthTokensLocal(
 		tokenAuthMethod = 'body',
 		bodyFormat = 'form',
 		extraParams,
+		timeoutMs = OAUTH_REFRESH_TIMEOUT_MS,
 	} = input;
 
 	const params: Record<string, string> = {
@@ -134,23 +141,45 @@ export async function refreshOAuthTokensLocal(
 		headers['Content-Type'] = 'application/x-www-form-urlencoded';
 	}
 
-	const response = await fetch(tokenUrl, {
-		method: 'POST',
-		headers,
-		body:
-			bodyFormat === 'json'
-				? JSON.stringify(params)
-				: new URLSearchParams(params),
-	});
+	// The signal cancels a real request and its body. The race also settles a
+	// fetch that ignores the signal, so the refresh flight always clears.
+	const signal = AbortSignal.timeout(timeoutMs);
+	const bounded = <T>(work: Promise<T>): Promise<T> =>
+		new Promise<T>((resolve, reject) => {
+			const expire = () =>
+				reject(
+					new Error(`OAuth token refresh timed out after ${timeoutMs} ms`),
+				);
+			if (signal.aborted) return expire();
+			signal.addEventListener('abort', expire, { once: true });
+			work
+				.then(resolve, reject)
+				.finally(() => signal.removeEventListener('abort', expire));
+		});
+
+	const response = await bounded(
+		fetch(tokenUrl, {
+			method: 'POST',
+			headers,
+			body:
+				bodyFormat === 'json'
+					? JSON.stringify(params)
+					: new URLSearchParams(params),
+			signal,
+		}),
+	);
 
 	if (!response.ok) {
 		throw new OAuthRefreshError(
 			response.status,
-			readErrorCode(await response.text()),
+			readErrorCode(await bounded(response.text())),
 		);
 	}
 
-	const json = JSON.parse(await response.text()) as Record<string, unknown>;
+	const json = JSON.parse(await bounded(response.text())) as Record<
+		string,
+		unknown
+	>;
 	if (typeof json.access_token !== 'string' || json.access_token.length === 0) {
 		throw new Error('OAuth token refresh returned no access_token');
 	}

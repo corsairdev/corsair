@@ -1,0 +1,269 @@
+---
+title: "Channel3 API: Subscriptions"
+sidebarTitle: "Subscriptions"
+description: "Channel3 API reference for Subscriptions: 4 `channel3.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Channel3 API reference](/plugins/channel3/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`subscriptions.cancel`
+
+Cancel a product subscription. No events are sent for it after this returns.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.channel3.api.subscriptions.cancel({ subscription_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string \| null` | No | — |
+| `product_id` | `string \| null` | No | The product subscribed to. Differs from the requested `product_id` when the selection picked another product. |
+| `events` | `string[] \| null` | No | — |
+| `domains` | `string[] \| null \| null` | No | — |
+| `selection` | `object[] \| null` | No | The variant the subscription watches, including the values that identify the product itself (e.g. its color); null when nothing is pinned. |
+| `locale` | `object \| null` | No | The locale the subscription reads the product in. |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="selection full type">
+
+```text
+{
+  name?: string | null,
+  label?: string | null,
+  value_key?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="locale full type">
+
+```text
+{
+  language?: string | null,
+  country?: string | null | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`subscriptions.create`
+
+Subscribe to a canonical product's offer events. A product with variant options takes a `selection` naming one value per option; a selection that picks another product (e.g. another color) subscribes to that product, returned as `product_id`. An identical active subscription returns the existing one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.channel3.api.subscriptions.create({
+	product_id: 'example',
+	events: ['offer.price.changed'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | Canonical product ID, as returned by /v1/products or /v1/lookup. Lookup IDs are canonicalized automatically. When `selection` picks another product (e.g. another color), the subscription is created on that product |
+| `events` | `(offer.price.changed \| offer.availability.changed \| offer.created \| offer.deleted)[]` | Yes | Offer event types to receive. |
+| `domains` | `string[] \| null` | No | Restrict events to offers on these merchant domains (e.g. nike.com, max 25). Omitted = every offer. |
+| `selection` | `object[] \| null` | No | The variant to watch: one &#123;name, label&#125; per option in `variants.options` on the product detail or lookup response; `variants.selected` can be passed as is. Required when the product has variant options, omitted when it has none. A value that is its own product (e.g. another color) subscribes you to that product, and the response's `product_id` is that product. |
+
+<AccordionGroup>
+<Accordion title="selection full type">
+
+```text
+{
+  name: string,
+  label: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string \| null` | No | — |
+| `product_id` | `string \| null` | No | The product subscribed to. Differs from the requested `product_id` when the selection picked another product. |
+| `events` | `string[] \| null` | No | — |
+| `domains` | `string[] \| null \| null` | No | — |
+| `selection` | `object[] \| null` | No | The variant the subscription watches, including the values that identify the product itself (e.g. its color); null when nothing is pinned. |
+| `locale` | `object \| null` | No | The locale the subscription reads the product in. |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="selection full type">
+
+```text
+{
+  name?: string | null,
+  label?: string | null,
+  value_key?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="locale full type">
+
+```text
+{
+  language?: string | null,
+  country?: string | null | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`subscriptions.get`
+
+Get one of your product subscriptions.
+
+**Risk:** `read`
+
+```ts
+await corsair.channel3.api.subscriptions.get({ subscription_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string \| null` | No | — |
+| `product_id` | `string \| null` | No | The product subscribed to. Differs from the requested `product_id` when the selection picked another product. |
+| `events` | `string[] \| null` | No | — |
+| `domains` | `string[] \| null \| null` | No | — |
+| `selection` | `object[] \| null` | No | The variant the subscription watches, including the values that identify the product itself (e.g. its color); null when nothing is pinned. |
+| `locale` | `object \| null` | No | The locale the subscription reads the product in. |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="selection full type">
+
+```text
+{
+  name?: string | null,
+  label?: string | null,
+  value_key?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="locale full type">
+
+```text
+{
+  language?: string | null,
+  country?: string | null | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`subscriptions.list`
+
+List your product subscriptions by status.
+
+**Risk:** `read`
+
+```ts
+await corsair.channel3.api.subscriptions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `active \| cancelled` | No | — |
+| `cursor` | `string \| null` | No | Pagination cursor |
+| `limit` | `number` | No | Max results (1-100) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  subscription_id?: string | null,
+  product_id?: string | null,
+  events?: string[] | null,
+  domains?: string[] | null | null,
+  selection?: {
+    name?: string | null,
+    label?: string | null,
+    value_key?: string | null
+  }[] | null | null,
+  locale?: {
+    language?: string | null,
+    country?: string | null | null,
+    currency?: string | null
+  } | null,
+  status?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

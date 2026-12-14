@@ -1,0 +1,184 @@
+---
+title: "ZeroBounce API: Validation Files"
+sidebarTitle: "Validation Files"
+description: "ZeroBounce API reference for Validation Files: 4 `zerobounce.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ZeroBounce API reference](/plugins/zerobounce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`validationFiles.delete`
+
+Delete a finished bulk validation file and its results from ZeroBounce. This cannot be undone; only a Complete file can be deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerobounce.api.validationFiles.delete({ file_id: 'b222a0fd-90d5-416c-8f1a-9cc3851fc823' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The `file_id` ZeroBounce returned when the file was sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| string \| null` | No | — |
+| `message` | `any` | No | — |
+| `file_name` | `string \| null` | No | — |
+| `file_id` | `string \| null` | No | — |
+
+
+
+---
+
+## download
+
+`validationFiles.download`
+
+Download the results CSV of a finished bulk validation file, optionally with activity-data columns or only the first or second pass. The CSV comes back as text.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.validationFiles.download({ file_id: 'aaaaaaaa-zzzz-xxxx-yyyy-5003727fffff', download_type: 'combined' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The `file_id` ZeroBounce returned when the file was sent. |
+| `activity_data` | `boolean` | No | Add the activity-data columns. |
+| `download_type` | `phase_1 \| phase_2 \| combined` | No | Which results to get when a second (catch-all) pass ran. `phase_2` and `combined` only once that pass is Complete. |
+| `includeContent` | `boolean` | No | Set to false to get only the size and type of the results file, without its content. |
+
+`phase_2` and `combined` need a finished second pass (`file_phase_2_status: Complete`).
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getStatus
+
+`validationFiles.getStatus`
+
+Get a bulk validation file’s progress: file_status (such as Queued, Processing or Complete), complete_percentage and, when a catch-all second pass ran, its status.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.validationFiles.getStatus({ file_id: 'aaaaaaaa-zzzz-xxxx-yyyy-5003727fffff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The `file_id` ZeroBounce returned when the file was sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| string \| null` | No | — |
+| `file_id` | `string \| null` | No | — |
+| `file_name` | `string \| null` | No | — |
+| `upload_date` | `string \| null` | No | — |
+| `file_status` | `string \| null` | No | Such as `Queued`, `Processing`, `Greylisted` or `Complete`. |
+| `file_phase_2_status` | `string \| null` | No | — |
+| `complete_percentage` | `string \| number \| boolean \| null` | No | Such as "100%". |
+| `error_reason` | `string \| null` | No | — |
+| `return_url` | `string \| null` | No | — |
+
+
+
+---
+
+## send
+
+`validationFiles.send`
+
+Upload a CSV or TXT list of email addresses for bulk validation. Spends one credit per address (none for unknowns) once processing starts. Returns a file_id to poll with validationFiles.getStatus and fetch with validationFiles.download.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerobounce.api.validationFiles.send({
+	file: { base64: 'ZW1haWwKdmFsaWRAZXhhbXBsZS5jb20KaW52YWxpZEBleGFtcGxlLmNvbQo=', filename: 'list.csv' },
+	email_address_column: 1,
+	has_header_row: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The CSV or TXT file of rows to process: a public URL, or &#123;base64, filename&#125; for a small one. |
+| `email_address_column` | `number` | Yes | The column holding the addresses. Columns are numbered from 1. |
+| `first_name_column` | `number` | No | The first-name column. Columns are numbered from 1. |
+| `last_name_column` | `number` | No | The last-name column. Columns are numbered from 1. |
+| `gender_column` | `number` | No | The gender column. Columns are numbered from 1. |
+| `ip_address_column` | `number` | No | The sign-up IP column. Columns are numbered from 1. |
+| `has_header_row` | `boolean` | No | Whether the first row holds column names. |
+| `remove_duplicate` | `boolean` | No | Drop duplicate addresses (ZeroBounce’s default). If more than half the rows are duplicates, ZeroBounce refuses the file. |
+| `allow_phase_2` | `boolean` | No | With Verify+ on and more than 5 catch-all results, run a second pass on the catch-alls. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| string \| null` | No | — |
+| `message` | `any` | No | — |
+| `file_name` | `string \| null` | No | — |
+| `file_id` | `string` | Yes | Pass this to the status, download and delete operations. |
+
+
+
+---
+

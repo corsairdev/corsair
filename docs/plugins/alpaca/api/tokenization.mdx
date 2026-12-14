@@ -1,0 +1,219 @@
+---
+title: "Alpaca API: Tokenization"
+sidebarTitle: "Tokenization"
+description: "Alpaca API reference for Tokenization: 4 `alpaca.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Alpaca API reference](/plugins/alpaca/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getRequest
+
+`tokenization.getRequest`
+
+An Authorized Participant can use this endpoint to retrieve a single tokenization request, mint or redeem, by its `tokenization_request_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.tokenization.getRequest({ tokenization_request_id: '5b1d6a3e-7f0a-4d2c-b8e1-9e6f1c0d2c4a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tokenization_request_id` | `string` | Yes | Unique identifier of the tokenization request, as returned by the mint endpoint or the list-requests endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `string \| null` | No | Deprecation notice: Use `client_account_id` instead. Since: 2026-07-15 Sunset: 2027-02-28 --- Alpaca account ID associated with this tokenization request. |
+| `client_account_id` | `string \| null` | No | Alpaca account UUID of the Authorized Participant associated with this tokenization request |
+| `client_external_account_id` | `string \| null` | No | Issuer-side account identifier of the Authorized Participant associated with this tokenization request |
+| `client_request_id` | `string \| null` | No | Authorized Participant-supplied label associated with this tokenization request |
+| `created_at` | `string \| null` | No | — |
+| `fees` | `string \| null \| null` | No | Fees charged for this tokenization request |
+| `issuer` | `string \| null` | No | The tokenized asset's issuer |
+| `issuer_account` | `string \| null` | No | Deprecation notice: Use `client_external_account_id` instead. Since: 2026-07-15 Sunset: 2027-02-28 --- Issuer's account ID associated with this tokenization request. |
+| `issuer_request_id` | `string \| null \| null` | No | Unique identifier of the tokenization request set by the issuer |
+| `network` | `string \| null` | No | The token's blockchain network |
+| `qty` | `string \| null` | No | The quantity to convert for this tokenization request. It can be fractional. |
+| `status` | `string \| null` | No | Status of the tokenization request |
+| `token_symbol` | `string \| null` | No | The tokenized asset symbol |
+| `tokenization_request_id` | `string \| null` | No | Unique identifier of the tokenization request set by Alpaca |
+| `transfer_status` | `string \| null` | No | Whether Alpaca has moved the underlying shares for this tokenization request. Independent of `status`: `status` can stay `pending` until the issuer completes the on-chain mint or redeem, while `transfer_status` becomes `completed` as soon as the shares move. `pending`: the shares have not moved yet. `completed`: the shares have moved. Account activities can lag until after end-of-day posting. `rejected`: the share transfer failed. Returned by the list and get tokenization request endpoints. Omitted when Alpaca has no share transfer for the request, for example when the request was rejected during validation. |
+| `tx_hash` | `string \| null \| null` | No | Transaction hash of the completed request on the blockchain |
+| `type` | `string \| null` | No | Tokenization request type |
+| `underlying_symbol` | `string \| null` | No | The underlying asset symbol |
+| `updated_at` | `string \| null \| null` | No | — |
+| `wallet_address` | `string \| null` | No | The wallet address associated with this tokenization request |
+
+
+
+---
+
+## getRequestByClientRequestId
+
+`tokenization.getRequestByClientRequestId`
+
+An Authorized Participant can use this endpoint to retrieve a single mint tokenization request by their own `client_request_id` -- the AP-supplied label originally passed on the mint request. If the AP has reused a `client_request_id` across multiple requests, the most recently created request is returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.tokenization.getRequestByClientRequestId({ client_request_id: 'ap-request-2025-11-04-001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_request_id` | `string` | Yes | AP-supplied request identifier originally passed on the mint request, echoed back on the tokenization-request response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `string \| null` | No | Deprecation notice: Use `client_account_id` instead. Since: 2026-07-15 Sunset: 2027-02-28 --- Alpaca account ID associated with this tokenization request. |
+| `client_account_id` | `string \| null` | No | Alpaca account UUID of the Authorized Participant associated with this tokenization request |
+| `client_external_account_id` | `string \| null` | No | Issuer-side account identifier of the Authorized Participant associated with this tokenization request |
+| `client_request_id` | `string \| null` | No | Authorized Participant-supplied label associated with this tokenization request |
+| `created_at` | `string \| null` | No | — |
+| `fees` | `string \| null \| null` | No | Fees charged for this tokenization request |
+| `issuer` | `string \| null` | No | The tokenized asset's issuer |
+| `issuer_account` | `string \| null` | No | Deprecation notice: Use `client_external_account_id` instead. Since: 2026-07-15 Sunset: 2027-02-28 --- Issuer's account ID associated with this tokenization request. |
+| `issuer_request_id` | `string \| null \| null` | No | Unique identifier of the tokenization request set by the issuer |
+| `network` | `string \| null` | No | The token's blockchain network |
+| `qty` | `string \| null` | No | The quantity to convert for this tokenization request. It can be fractional. |
+| `status` | `string \| null` | No | Status of the tokenization request |
+| `token_symbol` | `string \| null` | No | The tokenized asset symbol |
+| `tokenization_request_id` | `string \| null` | No | Unique identifier of the tokenization request set by Alpaca |
+| `transfer_status` | `string \| null` | No | Whether Alpaca has moved the underlying shares for this tokenization request. Independent of `status`: `status` can stay `pending` until the issuer completes the on-chain mint or redeem, while `transfer_status` becomes `completed` as soon as the shares move. `pending`: the shares have not moved yet. `completed`: the shares have moved. Account activities can lag until after end-of-day posting. `rejected`: the share transfer failed. Returned by the list and get tokenization request endpoints. Omitted when Alpaca has no share transfer for the request, for example when the request was rejected during validation. |
+| `tx_hash` | `string \| null \| null` | No | Transaction hash of the completed request on the blockchain |
+| `type` | `string \| null` | No | Tokenization request type |
+| `underlying_symbol` | `string \| null` | No | The underlying asset symbol |
+| `updated_at` | `string \| null \| null` | No | — |
+| `wallet_address` | `string \| null` | No | The wallet address associated with this tokenization request |
+
+
+
+---
+
+## listRequests
+
+`tokenization.listRequests`
+
+An Authorized Participant can use this endpoint to list the tokenization requests performed on the Instant Tokenization Network (ITN).
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.tokenization.listRequests({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `mint \| redeem` | No | Tokenization request type |
+| `status` | `pending \| rejected \| completed` | No | Status of the tokenization request |
+| `underlying_symbol` | `string` | No | Underlying symbol of the tokenization requests to be queried |
+| `issuer` | `binance \| bitget \| coinbase \| ondo \| robinhood \| st0x \| xstocks` | No | The tokenized asset's issuer |
+| `network` | `arbitrum \| base \| binance \| cronos \| ethereum \| hypercore \| hyperevm \| mantle \| robinhood \| solana \| ton \| tron` | No | The token's blockchain network |
+| `after` | `string` | No | The response will include only requests created after this timestamp (exclusive) |
+| `before` | `string` | No | The response will include only requests created before this timestamp (exclusive) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  account?: string | null,
+  client_account_id?: string | null,
+  client_external_account_id?: string | null,
+  client_request_id?: string | null,
+  created_at?: string | null,
+  fees?: string | null | null,
+  issuer?: string | null,
+  issuer_account?: string | null,
+  issuer_request_id?: string | null | null,
+  network?: string | null,
+  qty?: string | null,
+  status?: string | null,
+  token_symbol?: string | null,
+  tokenization_request_id?: string | null,
+  transfer_status?: string | null,
+  tx_hash?: string | null | null,
+  type?: string | null,
+  underlying_symbol?: string | null,
+  updated_at?: string | null | null,
+  wallet_address?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## mint
+
+`tokenization.mint`
+
+This endpoint is used by an Authorized Participant to request the minting of a tokenized asset. Idempotency: When the `idempotency_key` header is supplied, this endpoint is idempotent. Multiple requests with the same key and identical request body will create only one mint request. A subsequent request returns the previously created request with the same response (no duplicate is created). If the same key is used with a different request body, the API returns `422 Unprocessable Entity`. Recommended for production: Always supply `idempotency_key` when requesting a mint. This allows safe retries on timeouts, network errors, or 5xx responses without risking duplicate requests. Use a client-generated unique value (e.g. UUID). Asks Alpaca to convert an underlying holding into a tokenized asset sent to `wallet_address` (Authorized Participants only). Pass `idempotency_key` so a retried request returns the original one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.alpaca.api.tokenization.mint({
+	underlying_symbol: 'TSLA',
+	qty: '1.5',
+	issuer: 'xstocks',
+	network: 'solana',
+	wallet_address: '7EcDhSYGxXyscszYEp35KHN8vvw3svAuLKTzXwCFLtV',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | No | Optional client-generated key for safe retries and duplicate request detection. This endpoint currently accepts keys up to 128 characters. Alpaca is moving toward a 36-character maximum; new implementations should generate a unique UUIDv7 or UUIDv4 value (36 characters including hyphens) for each logical operation. Do not reuse a key across operations. |
+| `client_request_id` | `string` | No | Optional label of your choosing for this mint request. It is returned on the mint response and on the tokenization request, and you can retrieve the request by it with the Get Tokenization Request by `client_request_id` endpoint. If multiple requests within the same account share the same `client_request_id`, the endpoint returns the most recent matching request. To prevent duplicate processing, use the `idempotency_key` header. Must be at most 128 printable ASCII characters with no leading or trailing whitespace. |
+| `issuer` | `binance \| bitget \| coinbase \| ondo \| robinhood \| st0x \| xstocks` | Yes | The tokenized asset's issuer |
+| `network` | `arbitrum \| base \| binance \| cronos \| ethereum \| hypercore \| hyperevm \| mantle \| robinhood \| solana \| ton \| tron` | Yes | The token's blockchain network |
+| `qty` | `string` | Yes | The underlying quantity to convert into the tokenized asset. It can be fractional. |
+| `underlying_symbol` | `string` | Yes | The underlying asset symbol |
+| `wallet_address` | `string` | Yes | The wallet address to receive the tokenized asset |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_request_id` | `string \| null` | No | The `client_request_id` supplied on the mint request. Omitted when none was supplied. |
+| `created_at` | `string \| null` | No | — |
+| `issuer` | `string \| null` | No | The tokenized asset's issuer |
+| `network` | `string \| null` | No | The token's blockchain network |
+| `qty` | `string \| null` | No | The quantity to convert for this tokenization request. It can be fractional. |
+| `status` | `string \| null` | No | Status of the tokenization request |
+| `token_symbol` | `string \| null` | No | The tokenized asset symbol |
+| `tokenization_request_id` | `string \| null` | No | Unique identifier of the tokenization request set by Alpaca |
+| `underlying_symbol` | `string \| null` | No | The underlying asset symbol |
+
+
+
+---
+

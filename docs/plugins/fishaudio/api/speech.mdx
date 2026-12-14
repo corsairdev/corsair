@@ -1,0 +1,395 @@
+---
+title: "Fish Audio API: Speech"
+sidebarTitle: "Speech"
+description: "Fish Audio API reference for Speech: 4 `fishaudio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fish Audio API reference](/plugins/fishaudio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## infill
+
+`speech.infill`
+
+Audio Infill on the Fish Audio account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fishaudio.api.speech.infill({ transcript: 'The caller asked about their order.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `drama-3` | No | The model that regenerates the span. Only `drama-3` serves this endpoint. |
+| `transcript` | `string` | Yes | The full text of the result: the kept audio before the change, the new span and the kept audio after it, with the edit already applied. Sent to the model as written, without text normalization. |
+| `audio` | `string \| object \| custom \| null` | No | Edit a take: the whole recording to edit. Requires the start of the span (`prefix_frames` or `prefix_seconds`) and its end (`suffix_frames` or `suffix_seconds`). Do not combine with `prefix_audio` / `suffix_audio`. |
+| `prefix_frames` | `number \| null` | No | Edit a take: the frame where the regenerated span starts. Everything before it is kept. A whole number of frames at 44100 / 2048 (about 21.53) frames per second; 0 keeps nothing before the span. Give this or `prefix_seconds`, not both. |
+| `prefix_seconds` | `number \| null` | No | Edit a take: `prefix_frames` given in seconds from the start of the take, rounded to the nearest frame. Give this or `prefix_frames`, not both. |
+| `suffix_frames` | `number \| null` | No | Edit a take: the frame where the regenerated span ends and the kept audio resumes. Equal to `prefix_frames` inserts new speech at that point; the take's length keeps nothing after the span. Give this or `suffix_seconds`, not both. |
+| `suffix_seconds` | `number \| null` | No | Edit a take: `suffix_frames` given in seconds from the start of the take, rounded to the nearest frame. Give this or `suffix_frames`, not both. |
+| `prefix_audio` | `string \| object \| custom \| null` | No | Join two clips: the clip before the generated speech. Alone, the model continues it. |
+| `suffix_audio` | `string \| object \| custom \| null` | No | Join two clips: the clip after the generated speech. Requires `prefix_audio`. |
+| `format` | `wav \| pcm \| mp3 \| opus` | No | Output audio format. |
+| `sample_rate` | `number \| null` | No | Audio sample rate in Hz. When null, uses the format's default (44100 Hz for most formats, 48000 Hz for opus). |
+| `mp3_bitrate` | `64 \| 128 \| 192` | No | MP3 bitrate in kbps. Only applies when format is mp3. |
+| `opus_bitrate` | `-1000 \| 24000 \| 32000 \| 48000 \| 64000` | No | Opus bitrate in bps. -1000 for automatic. Only applies when format is opus. |
+
+<AccordionGroup>
+<Accordion title="audio full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom | null
+```
+</Accordion>
+
+<Accordion title="prefix_audio full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom | null
+```
+</Accordion>
+
+<Accordion title="suffix_audio full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fishaudio accepted the call; it answered with no body. |
+
+
+
+---
+
+## synthesize
+
+`speech.synthesize`
+
+Text to Speech on the Fish Audio account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fishaudio.api.speech.synthesize({ text: 'Welcome to the Fish Audio demo.', format: 'mp3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `s1 \| s2-pro \| s2.1-pro \| s2.1-pro-free \| drama-3 \| s3-pro \| s3-pro-free` | No | Specify which TTS model to use. Use `s3-pro-free` for the free developer tier. If omitted or set to an unrecognized value, the request falls back to `s3-pro`. |
+| `text` | `string` | Yes | Text to convert to speech. |
+| `temperature` | `number` | No | Controls expressiveness. Higher is more varied, lower is more consistent. |
+| `top_p` | `number` | No | Controls diversity via nucleus sampling. |
+| `references` | `object[] \| null` | No | Inline voice references for zero-shot cloning. Requires MessagePack (not JSON). For single speaker, provide an array of ReferenceAudio objects. For multiple speakers, provide an array of arrays where each inner array contains references for one speaker. **Multi-speaker is available with `s3-pro`, `s3-pro-free`, the S2 family (`s2-pro`, `s2.1-pro`), and `drama-3`, not `s1`.** The speaker index corresponds to the index in reference_id array. Example for multi-speaker: [[&#123;audio, text&#125;], [&#123;audio, text&#125;, &#123;audio, text&#125;]] for 2 speakers where speaker 1 has 2 reference samples. |
+| `reference_id` | `string \| string[] \| null` | No | Voice model ID(s) from Fish Audio library or your custom models. For single-speaker synthesis, provide a string. For multi-speaker synthesis (dialogue), provide an array of model IDs. **Multi-speaker is available with `s3-pro`, `s3-pro-free`, the S2 family (`s2-pro`, `s2.1-pro`), and `drama-3`, not `s1`.** When using multiple speakers, use speaker tags in your text like `<\|speaker:0\|>` and `<\|speaker:1\|>` to indicate speaker changes. Example: `<\|speaker:0\|>Hello!<\|speaker:1\|>Hi there!<\|speaker:0\|>How are you?` with `reference_id: ["speaker-a-id", "speaker-b-id"]`. |
+| `prosody` | `object \| null` | No | Speed and volume adjustments for the output. |
+| `chunk_length` | `number` | No | Text segment size for processing. |
+| `normalize` | `boolean` | No | Rewrites numbers, dates, units and symbols as spoken words before synthesis, improving stability. Uses `language` when it is set and otherwise detects the language of each text chunk. |
+| `language` | `string \| null` | No | BCP-47 language tag of the text, for example `en`, `es-MX` or `zh-CN`. Case-insensitive, and `_` is read as `-`. Used only by text normalization (how numbers, dates, units and symbols are spelled out before synthesis) and by word-timestamp alignment. It is not passed to the speech model and does not change the voice, accent or audio quality; a wrong tag only changes how those tokens are spelled out. Omit it, or send `auto` or an empty string, to detect the language per chunk. A tag without dedicated normalization rules skips normalization instead of failing. Without a region, Spanish follows Spain conventions; send `es-MX` for Mexican readings. When `normalize` is false it only affects word timestamps. For text that mixes languages, leave it unset. |
+| `format` | `wav \| pcm \| mp3 \| opus` | No | Output audio format. |
+| `sample_rate` | `number \| null` | No | Audio sample rate in Hz. When null, uses the format's default (44100 Hz for most formats, 48000 Hz for opus). |
+| `mp3_bitrate` | `64 \| 128 \| 192` | No | MP3 bitrate in kbps. Only applies when format is mp3. |
+| `opus_bitrate` | `-1000 \| 24000 \| 32000 \| 48000 \| 64000` | No | Opus bitrate in bps. -1000 for automatic. Only applies when format is opus. |
+| `latency` | `low \| normal \| balanced` | No | Latency-quality trade-off. normal: best quality, balanced: reduced latency, low: lowest latency. |
+| `max_new_tokens` | `number` | No | Maximum audio tokens to generate per text chunk. |
+| `repetition_penalty` | `number` | No | Penalty for repeating audio patterns. Values above 1.0 reduce repetition. |
+| `min_chunk_length` | `number` | No | Minimum characters before splitting into a new chunk. |
+| `condition_on_previous_chunks` | `boolean` | No | Use previous audio as context for voice consistency. |
+| `early_stop_threshold` | `number` | No | Early stopping threshold for batch processing. |
+| `features` | `string[]` | No | Optional request-scoped TTS feature flags forwarded verbatim to the inference backend. Use ["quality-guard"] to enable the quality guard for this synthesis request. Feature availability is determined by the inference backend. |
+| `pronunciation_dictionary` | `object[] \| null` | No | Optional list of up to 3 pronunciation dictionaries to apply during synthesis. Provide either references to platform-managed dictionaries OR inline literal dictionaries (the two forms are mutually exclusive in a single request). The server resolves and merges the dictionaries, then forwards the full merged dictionary to the inference engine, which performs the substitution. Each entry sets `type` to `phoneme` (default: the value is spoken as a phonetic form) or `alias` (plain text replacement). Usage is billed on the text actually synthesized, with alias replacements counted: an alias that expands a key is billed for the longer text, one that shortens it is billed for the shorter text; phoneme rules never change billing. Matching is plain substring matching, leftmost-longest, and case-insensitive unless an entry sets `case_sensitive`. Missing or unresolvable references are silently dropped — the request still succeeds. Use `application/json` or `application/msgpack` content-type; nested arrays are not representable in `multipart/form-data`. |
+
+<AccordionGroup>
+<Accordion title="references full type">
+
+```text
+{
+  audio: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  } | custom,
+  text: string
+}[] | {
+  audio: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  } | custom,
+  text: string
+}[][] | null
+```
+</Accordion>
+
+<Accordion title="prosody full type">
+
+```text
+{
+  speed?: number,
+  volume?: number,
+  normalize_loudness?: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="pronunciation_dictionary full type">
+
+```text
+{
+  id: string,
+  version: string
+}[] | {
+  items: {
+    key: string,
+    value: string,
+    type?: phoneme | alias,
+    case_sensitive?: boolean
+  }[]
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## synthesizeWithTimestamps
+
+`speech.synthesizeWithTimestamps`
+
+Text to Speech Stream with Timestamps.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fishaudio.api.speech.synthesizeWithTimestamps({ text: 'Welcome to the Fish Audio demo.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `s1 \| s2-pro \| s2.1-pro \| s2.1-pro-free \| drama-3 \| s3-pro \| s3-pro-free` | No | Specify which TTS model to use. Use `s3-pro-free` for the free developer tier. If omitted or set to an unrecognized value, the request falls back to `s3-pro`. |
+| `text` | `string` | Yes | Text to convert to speech. |
+| `temperature` | `number` | No | Controls expressiveness. Higher is more varied, lower is more consistent. |
+| `top_p` | `number` | No | Controls diversity via nucleus sampling. |
+| `references` | `object[] \| null` | No | Inline voice references for zero-shot cloning. Requires MessagePack (not JSON). For single speaker, provide an array of ReferenceAudio objects. For multiple speakers, provide an array of arrays where each inner array contains references for one speaker. **Multi-speaker is available with `s3-pro`, `s3-pro-free`, the S2 family (`s2-pro`, `s2.1-pro`), and `drama-3`, not `s1`.** The speaker index corresponds to the index in reference_id array. Example for multi-speaker: [[&#123;audio, text&#125;], [&#123;audio, text&#125;, &#123;audio, text&#125;]] for 2 speakers where speaker 1 has 2 reference samples. |
+| `reference_id` | `string \| string[] \| null` | No | Voice model ID(s) from Fish Audio library or your custom models. For single-speaker synthesis, provide a string. For multi-speaker synthesis (dialogue), provide an array of model IDs. **Multi-speaker is available with `s3-pro`, `s3-pro-free`, the S2 family (`s2-pro`, `s2.1-pro`), and `drama-3`, not `s1`.** When using multiple speakers, use speaker tags in your text like `<\|speaker:0\|>` and `<\|speaker:1\|>` to indicate speaker changes. Example: `<\|speaker:0\|>Hello!<\|speaker:1\|>Hi there!<\|speaker:0\|>How are you?` with `reference_id: ["speaker-a-id", "speaker-b-id"]`. |
+| `prosody` | `object \| null` | No | Speed and volume adjustments for the output. |
+| `chunk_length` | `number` | No | Text segment size for processing. |
+| `normalize` | `boolean` | No | Rewrites numbers, dates, units and symbols as spoken words before synthesis, improving stability. Uses `language` when it is set and otherwise detects the language of each text chunk. |
+| `language` | `string \| null` | No | BCP-47 language tag of the text, for example `en`, `es-MX` or `zh-CN`. Case-insensitive, and `_` is read as `-`. Used only by text normalization (how numbers, dates, units and symbols are spelled out before synthesis) and by word-timestamp alignment. It is not passed to the speech model and does not change the voice, accent or audio quality; a wrong tag only changes how those tokens are spelled out. Omit it, or send `auto` or an empty string, to detect the language per chunk. A tag without dedicated normalization rules skips normalization instead of failing. Without a region, Spanish follows Spain conventions; send `es-MX` for Mexican readings. When `normalize` is false it only affects word timestamps. For text that mixes languages, leave it unset. |
+| `format` | `wav \| pcm \| mp3 \| opus` | No | Output audio format. |
+| `sample_rate` | `number \| null` | No | Audio sample rate in Hz. When null, uses the format's default (44100 Hz for most formats, 48000 Hz for opus). |
+| `mp3_bitrate` | `64 \| 128 \| 192` | No | MP3 bitrate in kbps. Only applies when format is mp3. |
+| `opus_bitrate` | `-1000 \| 24000 \| 32000 \| 48000 \| 64000` | No | Opus bitrate in bps. -1000 for automatic. Only applies when format is opus. |
+| `latency` | `low \| normal \| balanced` | No | Latency-quality trade-off. normal: best quality, balanced: reduced latency, low: lowest latency. |
+| `max_new_tokens` | `number` | No | Maximum audio tokens to generate per text chunk. |
+| `repetition_penalty` | `number` | No | Penalty for repeating audio patterns. Values above 1.0 reduce repetition. |
+| `min_chunk_length` | `number` | No | Minimum characters before splitting into a new chunk. |
+| `condition_on_previous_chunks` | `boolean` | No | Use previous audio as context for voice consistency. |
+| `early_stop_threshold` | `number` | No | Early stopping threshold for batch processing. |
+| `features` | `string[]` | No | Optional request-scoped TTS feature flags forwarded verbatim to the inference backend. Use ["quality-guard"] to enable the quality guard for this synthesis request. Feature availability is determined by the inference backend. |
+| `pronunciation_dictionary` | `object[] \| null` | No | Optional list of up to 3 pronunciation dictionaries to apply during synthesis. Provide either references to platform-managed dictionaries OR inline literal dictionaries (the two forms are mutually exclusive in a single request). The server resolves and merges the dictionaries, then forwards the full merged dictionary to the inference engine, which performs the substitution. Each entry sets `type` to `phoneme` (default: the value is spoken as a phonetic form) or `alias` (plain text replacement). Usage is billed on the text actually synthesized, with alias replacements counted: an alias that expands a key is billed for the longer text, one that shortens it is billed for the shorter text; phoneme rules never change billing. Matching is plain substring matching, leftmost-longest, and case-insensitive unless an entry sets `case_sensitive`. Missing or unresolvable references are silently dropped — the request still succeeds. Use `application/json` or `application/msgpack` content-type; nested arrays are not representable in `multipart/form-data`. |
+
+<AccordionGroup>
+<Accordion title="references full type">
+
+```text
+{
+  audio: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  } | custom,
+  text: string
+}[] | {
+  audio: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  } | custom,
+  text: string
+}[][] | null
+```
+</Accordion>
+
+<Accordion title="prosody full type">
+
+```text
+{
+  speed?: number,
+  volume?: number,
+  normalize_loudness?: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="pronunciation_dictionary full type">
+
+```text
+{
+  id: string,
+  version: string
+}[] | {
+  items: {
+    key: string,
+    value: string,
+    type?: phoneme | alias,
+    case_sensitive?: boolean
+  }[]
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The response body as text. |
+| `contentType` | `string \| null` | Yes | The content type Fishaudio answered with. |
+
+
+
+---
+
+## transcribe
+
+`speech.transcribe`
+
+Speech to Text on the Fish Audio account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fishaudio.api.speech.transcribe({
+	audio: { url: 'https://raw.githubusercontent.com/Uberi/speech_recognition/master/examples/english.wav', filename: 'english.wav', contentType: 'audio/wav' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `transcribe-1 \| transcribe-1-pro \| transcribe-2-pro` | No | Specify which speech-to-text model to use. |
+| `audio` | `string \| object \| custom` | Yes | Audio file to be converted to text |
+| `language` | `string \| null` | No | Optional hint. The language is auto-detected regardless; the detected language is returned as `language_code`. |
+| `ignore_timestamps` | `boolean` | No | Whether to return precise timestamps in the text, this will increase the latency in audio shorter than 30 seconds |
+
+<AccordionGroup>
+<Accordion title="audio full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string \| null` | No | — |
+| `duration` | `number \| null` | No | Duration of the audio in seconds |
+| `segments` | `object[] \| null` | No | — |
+| `language_code` | `string \| null \| null` | No | Detected language as an ISO 639-1 code (e.g. `en`, `ja`). Omitted if no language is detected. |
+| `language` | `string \| null \| null` | No | Detected language name (e.g. `English`). For display only; use `language_code` in code. |
+
+<AccordionGroup>
+<Accordion title="segments full type">
+
+```text
+{
+  text?: string | null,
+  start?: number | null,
+  end?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

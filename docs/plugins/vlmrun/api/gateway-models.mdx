@@ -1,0 +1,129 @@
+---
+title: "VLM Run API: Gateway Models"
+sidebarTitle: "Gateway Models"
+description: "VLM Run API reference for Gateway Models: 2 `vlmrun.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [VLM Run API reference](/plugins/vlmrun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`gatewayModels.get`
+
+Retrieve capabilities and configuration for a Gateway model ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.vlmrun.api.gatewayModels.get({ model_id: 'qwen/qwen3.8-27b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `hf_model_id` | `string \| null \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `task` | `string \| null` | No | — |
+| `context_length` | `number \| null \| null` | No | — |
+| `architecture` | `object \| null` | No | — |
+| `capabilities` | `object \| null` | No | Declared input capabilities exposed via ``GET /openai/models``. Describes how many images / videos a model accepts, whether it supports text-only prompts, and whether it can constrain generation to a JSON schema, so clients can validate a request before sending it. ``None`` means unlimited (no cap on that input type). |
+| `aliases` | `string[] \| null` | No | — |
+| `methods` | `string[] \| null` | No | — |
+| `default_method` | `string \| null` | No | — |
+| `task_capabilities` | `string[] \| null` | No | — |
+| `supported_parameters` | `string[] \| null` | No | — |
+| `pricing` | `object \| null` | No | USD per 1M tokens (``image`` / ``video`` are per-1M input equivalents). |
+| `realtime` | `object \| null` | No | How the model reads frames on ``WS /v1/ws``: one reply per frame, priced by the hour a session is open. |
+
+<AccordionGroup>
+<Accordion title="architecture full type">
+
+```text
+{
+  input_modalities?: string[] | null,
+  output_modalities?: string[] | null,
+  modality?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="capabilities full type">
+
+```text
+{
+  max_images?: number | null | null,
+  max_videos?: number | null | null,
+  supports_text_only?: boolean | null,
+  supports_document_url?: boolean | null,
+  supports_json_object?: boolean | null,
+  supports_json_schema?: boolean | null,
+  supports_reasoning?: boolean | null,
+  supported_input_types?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pricing full type">
+
+```text
+{
+  prompt?: number | null,
+  completion?: number | null,
+  input_cache_read?: number | null,
+  input_cache_write?: number | null,
+  image?: number | null,
+  video?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="realtime full type">
+
+```text
+{
+  max_fps?: number | null,
+  usd_per_hour?: number | null,
+  streams?: string[] | null,
+  socket_only?: boolean | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`gatewayModels.list`
+
+List the model IDs and capabilities available on the VLM Run Gateway.
+
+**Risk:** `read`
+
+```ts
+await corsair.vlmrun.api.gatewayModels.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `any`
+
+
+---
+

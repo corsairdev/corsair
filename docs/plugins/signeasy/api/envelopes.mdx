@@ -1,0 +1,869 @@
+---
+title: "Signeasy API: Envelopes"
+sidebarTitle: "Envelopes"
+description: "Signeasy API reference for Envelopes: 10 `signeasy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Signeasy API reference](/plugins/signeasy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`envelopes.cancel`
+
+Cancel an envelope that's still out for signature.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signeasy.api.envelopes.cancel({ pending_file_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pending_file_id` | `number` | Yes | — |
+| `message` | `string` | No | A cancellation message. The message will be associated with the cancelled envelope. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Signeasy accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## create
+
+`envelopes.create`
+
+Send one or more originals and templates to up to 45 signers in a single envelope. Place fields exactly where you need them. And set `embedded_signing` to `true` if you want signers to sign inside your own app. To hide Download or Reassign from your signers, add `disabled_signer_actions`. The request sends an envelope or signature request and can consume one production envelope from the account allowance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signeasy.api.envelopes.create({
+	is_ordered: false,
+	message: 'Please sign the documents.',
+	embedded_signing: true,
+	sources: [{
+		id: 23190242,
+		type: 'original',
+		name: 'Offer Letter',
+		source_id: 1,
+	}, {
+		id: 23190118,
+		type: 'original',
+		name: 'Employment Agreement',
+		source_id: 2,
+	}, {
+		id: 12661,
+		type: 'template',
+		name: 'NDA',
+		source_id: 3,
+	}, {
+		id: 12719,
+		type: 'template',
+		name: 'Service Agreement',
+		source_id: 4,
+	}],
+	recipients: [{
+		email: 'john.doe@example.com',
+		first_name: 'John',
+		last_name: 'Doe',
+		recipient_id: 1,
+	}, {
+		email: 'jane.smith@example.com',
+		first_name: 'Jane',
+		last_name: 'Doe',
+		recipient_id: 2,
+	}],
+	cc: [{ email: 'jack.harman@example.com' }],
+	recipient_role_mapping: [{ role_id: 2, recipient_id: 1, source_id: 3 }, { role_id: 1, recipient_id: 1, source_id: 3 }, { role_id: 1, recipient_id: 2, source_id: 4 }],
+	fields_payload: [{
+		recipient_id: 1,
+		source_id: 1,
+		type: 'date',
+		required: true,
+		page_number: '1',
+		position: {
+			x: 300,
+			y: 670,
+			height: 50,
+			width: 100,
+			mode: 'fixed',
+		},
+		additional_info: {},
+	}, {
+		recipient_id: 2,
+		source_id: 1,
+		type: 'signature',
+		required: true,
+		page_number: '1:8,10',
+		position: {
+			text: 'Sign Here',
+			height: 180,
+			width: 80,
+			mode: 'referenceText',
+		},
+		additional_info: {},
+	}, {
+		recipient_id: 1,
+		source_id: 1,
+		type: 'date',
+		required: true,
+		page_number: 'all',
+		position: {
+			x: 300,
+			y: 670,
+			height: 50,
+			width: 100,
+			mode: 'fixed',
+		},
+		additional_info: {},
+	}],
+	merge_fields: [{ label: 'Signature', value: 'John', source_id: 3 }, {
+		label: 'Name',
+		value: 'John Doe',
+		source_id: 3,
+		font_size: 6,
+	}, {
+		label: 'Name',
+		value: 'Jane Smith',
+		source_id: 4,
+		font_size: 13,
+	}],
+	request_info: { 'Example Key 1': 'Example Value 1', 'Example Key n': 'Example Value n' },
+	signature_panel_types: ['draw', 'type'],
+	initial_panel_types: ['draw'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `embedded_signing` | `boolean` | Yes | Setting this to `true` will **create** an envelope that you can embed into your product. Setting this to `false` will **create** an envelope and **send** a signature request via email to the specified recipients. |
+| `is_ordered` | `boolean` | Yes | When set to `true` the recipients will sign the documents in the specified order. The order is the order of the `recipients` list. Must be `true` when a field's `fillable_by.recipients` lets an earlier signer pre-fill it. |
+| `message` | `string` | No | The message you provide here will be displayed in the signing interface to the signers along with the document. |
+| `sources` | `object[]` | Yes | A collection of document objects with arbitrary metadata to be used to create the envelope. |
+| `recipients` | `object[]` | Yes | A collection of recipient objects to be used to create the envelope. Recipient emails on reserved test domains such as `example.com` are rejected with `422 signer_email_rejected_as_spam`, so use a real inbox you control when testing. |
+| `cc` | `object[]` | No | A collection of email objects to be copied (CC) about the signature request. |
+| `recipient_role_mapping` | `object[]` | No | A collection of objects with the template source, role, and the recipient email mapped. |
+| `fields_payload` | `object[]` | No | Programmatically place fields on the documents based on x-y coordinates or a reference text. |
+| `merge_fields` | `object[]` | No | Values for a template's merge fields. Each value fills the template field with the same `label`, and the signer can't change it. Available on the **API Intermediate Plan** and the **API Advanced Plan**, and in any sandbox app. |
+| `signature_panel_types` | `string[]` | No | Can be a combination of `"draw"`, `"upload"`, `"type"`. Based on what is specified, the signature panel will be displayed to the signers at the time of signing. In some countries eSignature laws only allow users to sign documents with a pen or stylus, and they don't accept other forms like typed signatures generated by Signeasy or uploaded images from the user’s device. For such cases, you can specify the panel types you want on your document. |
+| `initial_panel_types` | `string[]` | No | Can be a combination of `"draw"`, `"upload"`, `"type"`. Based on what is specified, the initial panel will be displayed to the signers at the time of signing. |
+| `request_info` | `Record<string, string>` | No | Define custom metadata specific to you, which will be returned as-is in the webhook payload. Add any key value pairs (max up to 50). |
+| `disabled_signer_actions` | `(download \| reassign)[]` | No | Actions to hide from the more actions menu (⋯) your signers see on the signing page. Accepts `download` and `reassign`. Send a list, even for one action. Values it doesn't know are ignored. |
+| `attachments` | `object[]` | No | Request attachments from the signers. |
+| `expires_at` | `string` | No | The date the envelope expires, in `YYYY-MM-DD`. Its `expiry_time` is set to 23:59:59 UTC on that day, so the earliest date you can send is tomorrow in UTC. The envelope can stay open for up to 11 hours after its `expiry_time`. Leave it out and the envelope expires 365 days after you create it. |
+
+<AccordionGroup>
+<Accordion title="sources full type">
+
+```text
+{
+  id: number,
+  type: string,
+  source_id: number,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  email: string,
+  first_name: string,
+  last_name?: string,
+  recipient_id: number,
+  recipient_type?: string,
+  group?: {
+    name: string,
+    members: {
+      email: string,
+      first_name: string,
+      last_name?: string
+    }[],
+    signing_rule: string
+  },
+  authentication?: {
+    type: phone,
+    method: sms,
+    country_code: string,
+    number: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="cc full type">
+
+```text
+{
+  email: string
+}[]
+```
+</Accordion>
+
+<Accordion title="recipient_role_mapping full type">
+
+```text
+{
+  source_id: number,
+  role_id: number,
+  recipient_id: number
+}[]
+```
+</Accordion>
+
+<Accordion title="fields_payload full type">
+
+```text
+{
+  recipient_id: number,
+  source_id: number,
+  type: signature | initials | stamp | date | name | text | email | radio | checkbox | combobox,
+  required: boolean,
+  page_number: string | number,
+  additional_info?: {
+    format?: string,
+    options?: string[]
+  },
+  position?: {
+    mode: string,
+    x?: number,
+    y?: number,
+    height: number,
+    width: number,
+    text?: string,
+    xOffset?: number,
+    yOffset?: number
+  },
+  radio_positions?: {
+    mode: string,
+    x?: number,
+    y?: number,
+    height: number,
+    width: number,
+    text?: string,
+    xOffset?: number,
+    yOffset?: number,
+    selected?: boolean | 1
+  }[],
+  editable?: boolean,
+  label?: string,
+  fillable_by?: {
+    sender?: boolean,
+    recipients?: number[]
+  },
+  prefill_value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="merge_fields full type">
+
+```text
+{
+  label: string,
+  value: string,
+  source_id: number,
+  font_size?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  recipient_id: number,
+  message?: string,
+  files: {
+    label: string,
+    required: boolean
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  recipients?: {
+    recipient_id?: string | number | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## downloadMerged
+
+`envelopes.downloadMerged`
+
+Download every document in a pending envelope as one merged PDF, in the order you added them.
+
+**Risk:** `read`
+
+```ts
+await corsair.signeasy.api.envelopes.downloadMerged({ pending_file_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pending_file_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## downloadSplit
+
+`envelopes.downloadSplit`
+
+Download the documents in a pending envelope as a ZIP, with each document as its own PDF.
+
+**Risk:** `read`
+
+```ts
+await corsair.signeasy.api.envelopes.downloadSplit({ pending_file_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pending_file_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`envelopes.get`
+
+Get the status, recipients, sources, and expiry of one envelope. Use the `id` you got back when you created it.
+
+**Risk:** `read`
+
+```ts
+await corsair.signeasy.api.envelopes.get({ pending_file_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pending_file_id` | `number` | Yes | The id returned back from the API request when an envelope is sent out for signature. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `owner_user_id` | `number \| null` | No | — |
+| `status` | `string \| null` | No | The envelope's status, such as `incomplete` while signers are pending or `expired` once it has expired. |
+| `created_time` | `number \| null` | No | — |
+| `last_modified_time` | `number \| null` | No | — |
+| `owner_email` | `string \| null` | No | — |
+| `owner_first_name` | `string \| null` | No | — |
+| `owner_last_name` | `string \| null` | No | — |
+| `owner_company` | `any \| null` | No | — |
+| `next` | `number \| null` | No | — |
+| `is_ordered` | `number \| null` | No | — |
+| `is_envelope` | `number \| null` | No | — |
+| `has_markers` | `number \| null` | No | — |
+| `aadhaar_enabled` | `number \| null` | No | — |
+| `expiry_time` | `number \| null` | No | When the envelope expires, as a Unix timestamp. That's 365 days after it was created unless you set `expires_at`. For up to 11 hours after this time, the envelope can still show as `incomplete` and still be signed. Once it expires, `status` is `expired`, the envelope drops out of Fetch all envelopes, and signing links open a page saying it has expired. |
+| `signer_verification` | `any \| null` | No | — |
+| `recipients` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `is_readonly` | `number \| null` | No | — |
+| `is_in_person` | `number \| null` | No | — |
+| `public_link` | `string \| null` | No | — |
+| `is_embedded_signing` | `number \| null` | No | — |
+| `envelope_size` | `number \| null` | No | — |
+| `has_radio_buttons` | `number \| null` | No | — |
+| `cc` | `object[] \| null` | No | — |
+| `is_need_your_action` | `number \| null` | No | — |
+| `is_waiting_for_others` | `number \| null` | No | — |
+| `sources` | `object[] \| null` | No | — |
+| `request_info` | `object \| null` | No | Custom metadata specific to you, returned as-is from the request. |
+| `has_attachments` | `boolean \| null` | No | Indicates whether the envelope has requested attachments from recipients. |
+| `attachments` | `object[] \| null` | No | The list of file attachments requested from recipients. |
+| `recipient_groups` | `object[] \| null` | No | The list of recipient groups used for group-based signing. |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  recipient_id?: number | null,
+  recipient_user_id?: number | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  status?: string | null,
+  order_id?: number | null,
+  last_modified_time?: number | null,
+  phone_number?: string | null,
+  country_code?: string | null,
+  2fa_enable?: boolean | null,
+  otp_type?: any | null,
+  verification_time?: any | null,
+  verification_status?: number | null,
+  created_time?: number | null,
+  decline_message?: string | null,
+  group_id?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cc full type">
+
+```text
+{
+  email?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sources full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="request_info full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  recipient_id?: number | null,
+  message?: string | null,
+  files?: {
+    request_id?: number | null,
+    label?: string | null,
+    required?: string | null,
+    filename?: string | null,
+    id?: number | null,
+    status?: string | null,
+    size_in_bytes?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recipient_groups full type">
+
+```text
+{
+  name?: string | null,
+  group_id?: number | null,
+  state?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFields
+
+`envelopes.getFields`
+
+&gt; 📘 Advanced Plan &gt; &gt; Field data extraction is available only on the API Advanced Plan. Get every field on an envelope with the value its signer entered, the recipient who owns it, and any value that was pre-filled into it. It works at every status, from the moment you send the envelope to after it's signed, so you can read the first signer's values before the last signer finishes. Use the envelope's `id`. For older envelopes whose `signed_file_id` is different, that ID works too, and `id` in the response is always the `pending_file_id`. Webhooks don't carry field values. When `rs.signed` or `rs.completed` arrives, call this endpoint with the envelope's ID. The top-level `status` tells you whether the values are final. They are once it's `complete`. You get every field in one call, in document order (by source, then page, then top to bottom). There's no pagination. | `state` | What it means | | :--- | :--- | | `pending` | The field's recipient hasn't finished. `value` is `null`, and any pre-filled value is in `prefill`. | | `filled` | The recipient finished, and the field has a value. | | `skipped` | The recipient finished and left an optional field empty. `value` is `null`. A checkbox is never skipped. | Every value is a string or `null`. | Field type | `value` once filled | | :--- | :--- | | `text`, `name`, `email`, `title` | The text the signer entered. A number typed into a text field is still a string. | | `date` | The date as the signer saw it, such as `"11/12/26"`. `additional_info.format` names the format, such as `MM/DD/YY`. | | `checkbox` | `"true"` or `"false"`. Compare with `"true"`, because `"false"` is a non-empty string. | | `combobox` | The option the signer picked, one of the strings in `options`. | | `radio` | The picked button's position in `radio_positions`, counting from 1, such as `"2"`. That button has `selected` set to `true`. | | `signature`, `initials`, `stamp` | `"applied"` | `prefill` lists every value the field held before its recipient finished, oldest first. `prefilled_by.type` is `sender` for `prefill_value` on create, or `recipient` for an earlier signer named in `fillable_by.recipients`, with that signer's `recipient_id`. The last entry is what the recipient saw, so compare it with `value` to see whether they changed it. Only `text`, `checkbox`, and `combobox` fields can be pre-filled, so every other type has an empty `prefill`. To read one recipient's values when `rs.signed` arrives, pass their `recipient_id`. You get the fields they own. A value they pre-filled for a later signer sits in that signer's field, under `prefill`, so it isn't in the filtered result. Template merge fields aren't returned, because their values are written into the document when you send it. A `name` or `email` field sent without a `label` comes back labeled `Name` or `Email`. A draft from embedded sending that hasn't been sent yet returns `status` `draft_unmerged` and no fields. &gt; 🚧 Known issues &gt; &gt; Recipient groups. Each group field comes back once for every member of the group, with that member's `recipient_id` and its own `field_id`. Once one member signs, the other members' copies stay `pending` with a `null` value, even after the envelope is `complete`. Read the copy that belongs to the member whose `status` is `finalized`. A fix is planned. &gt; &gt; Radio groups. `radio_positions` can come back in a different order from the one you sent on create. `value` counts from the order in this response, so match the picked button by its `x` and `y`, or by `selected`.
+
+**Risk:** `read`
+
+```ts
+await corsair.signeasy.api.envelopes.getFields({ pending_file_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pending_file_id` | `number` | Yes | The envelope's `id`, as returned when you created it. |
+| `recipient_id` | `number` | No | Return only this recipient's fields. Use a `recipient_id` from `recipients`. For a recipient group, use a member's `recipient_id`, since a group's ID returns 400. Send one ID. If you repeat the parameter, only the first one is used. |
+| `types` | `string` | No | Return only these field types, as a comma-separated list such as `text,checkbox,combobox`. Use lowercase type names: `signature`, `initials`, `stamp`, `date`, `name`, `email`, `title`, `text`, `checkbox`, `combobox`, and `radio`. Any other value returns 400. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The envelope's `pending_file_id`. |
+| `status` | `string \| null` | No | The envelope's status, such as `incomplete`, `complete`, `canceled`, `declined`, or `expired`. The values are final once it's `complete`. |
+| `completed_at` | `number \| null` | No | When the last recipient finished, as a Unix timestamp. `null` until then. |
+| `sources` | `object[] \| null` | No | The documents in the envelope. |
+| `recipients` | `object[] \| null` | No | Everyone who signs. Each member of a recipient group has their own entry with the group's `group_id`. |
+| `recipient_groups` | `object[] \| null` | No | The recipient groups. An empty array when there are none. |
+| `fields` | `object[] \| null` | No | Every field, in document order. |
+
+<AccordionGroup>
+<Accordion title="sources full type">
+
+```text
+{
+  source_id?: number | null,
+  source_type?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  recipient_id?: number | null,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  order_id?: number | null,
+  group_id?: number | null,
+  status?: string | null,
+  completed_at?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recipient_groups full type">
+
+```text
+{
+  group_id?: number | null,
+  name?: string | null,
+  state?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  field_id?: string | null,
+  label?: string | null,
+  type?: string | null,
+  state?: string | null,
+  value?: string | null,
+  prefill?: {
+    value?: string | null,
+    prefilled_by?: {
+      type?: string | null,
+      recipient_id?: number | null
+    } | null
+  }[] | null,
+  recipient_id?: number | null,
+  source_id?: number | null,
+  page_number?: number | null,
+  required?: boolean | null,
+  options?: string[] | null,
+  additional_info?: {
+    format?: string | null
+  } | null,
+  position?: {
+    mode?: string | null,
+    x?: number | null,
+    y?: number | null,
+    width?: number | null,
+    height?: number | null
+  } | null,
+  radio_positions?: {
+    mode?: string | null,
+    x?: number | null,
+    y?: number | null,
+    width?: number | null,
+    height?: number | null,
+    selected?: boolean | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`envelopes.list`
+
+List the envelopes that are still waiting on signatures, whether you sent them or need to sign them. This list comes back a page at a time, newest first. You get up to 100 results per page. Set `size` for smaller pages. Use `offset` to get the next page, and keep going while `has_more` is `true`. Use size, offset and order to page through up to 100 results at a time. The count is the number returned on this page.
+
+**Risk:** `read`
+
+```ts
+await corsair.signeasy.api.envelopes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_expired` | `boolean` | No | Set to `true` to add expired envelopes to the list. |
+| `offset` | `number` | No | How many results to skip. Add the `count` of the page you just got to fetch the next one. |
+| `size` | `number` | No | How many results to return, up to 100. Anything above 100 is treated as 100. |
+| `order` | `desc \| asc` | No | `desc` for newest first or `asc` for oldest first. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of results on this page, not the total. |
+| `files` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | Whether another page is available. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  aadhaar_enabled?: number | null,
+  created_time?: number | null,
+  envelope_size?: number | null,
+  has_markers?: number | null,
+  id?: number | null,
+  is_envelope?: number | null,
+  is_in_person?: number | null,
+  is_ordered?: number | null,
+  last_modified_time?: number | null,
+  logo?: any | null,
+  name?: string | null,
+  next?: number | null,
+  owner_company?: string | null,
+  owner_email?: string | null,
+  owner_first_name?: string | null,
+  owner_last_name?: string | null,
+  owner_user_id?: number | null,
+  recipients?: {
+    created_time?: number | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_modified_time?: number | null,
+    last_name?: string | null,
+    order_id?: number | null,
+    recipient_id?: number | null,
+    recipient_user_id?: number | null,
+    status?: string | null
+  }[] | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reactivate
+
+`envelopes.reactivate`
+
+Bring an expired envelope back so its signers can finish. Send the new expiry date in `expires_at`. You get a 204 with no body. The envelope keeps its ID, its `status` goes back to `incomplete`, and it shows up in Fetch all envelopes again. It works on envelopes sent by email with Create or send an envelope (`POST /rs/envelope`). Embedded signing envelopes, and envelopes sent with `POST /rs`, return 403. Pending, completed, and canceled envelopes return 400. For up to 11 hours after its `expiry_time`, an envelope can still count as pending and return 400. You can't edit signers on an expired envelope. Reactivate it first, then use Edit signer details. Reactivating an expired envelope is available only on the API Advanced Plan. Reach support or sales for more details. This operation may send email to the recipients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signeasy.api.envelopes.reactivate({ pending_file_id: 1, expires_at: '2026-12-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pending_file_id` | `number` | Yes | — |
+| `expires_at` | `string` | Yes | The new expiry date, in `YYYY-MM-DD`. The envelope's `expiry_time` becomes 23:59:59 UTC on that day. It has to be after today in UTC. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Signeasy accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## remind
+
+`envelopes.remind`
+
+Email a reminder to the signers who haven't signed yet. It only works on envelopes created with `embedded_signing` set to `false`. This operation may send email to the recipients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signeasy.api.envelopes.remind({ pending_file_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pending_file_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Signeasy accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## updateSigners
+
+`envelopes.updateSigners`
+
+Fix a signer's email or name on a pending envelope without sending it again. You aren't charged for another envelope, and the audit trail records the change. The old signer's signing link stops working. Send one object for each signer you're changing. All four fields are required, so send the current name even when only the email changes. It works on any pending envelope, including ones sent without fields. An expired envelope returns 403, so reactivate it first. Wait about five minutes between edits to the same envelope. This operation may send email to the recipients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signeasy.api.envelopes.updateSigners({
+	pending_file_id: 1,
+	signers: [{
+		old_email: 'original@example.com',
+		new_email: 'replacement@example.com',
+		old_name: 'Original Signer',
+		new_name: 'Replacement Signer',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pending_file_id` | `number` | Yes | — |
+| `signers` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="signers full type">
+
+```text
+{
+  old_email: string,
+  new_email: string,
+  old_name: string,
+  new_name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

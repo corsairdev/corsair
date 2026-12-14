@@ -1,0 +1,298 @@
+---
+title: "Trigger.dev API: Errors"
+sidebarTitle: "Errors"
+description: "Trigger.dev API reference for Errors: 5 `triggerdev.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Trigger.dev API reference](/plugins/triggerdev/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`errors.get`
+
+Retrieve an error in Trigger.dev.
+
+**Risk:** `read`
+
+```ts
+await corsair.triggerdev.api.errors.get({ errorId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errorId` | `string` | Yes | The ID of an error group, starts with `error_`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique ID of the error group, prefixed with `error_` |
+| `fingerprint` | `string \| null` | No | The raw fingerprint the error is grouped by |
+| `taskIdentifier` | `string \| null` | No | The identifier of the task the error belongs to |
+| `errorType` | `string \| null` | No | The error type or name (e.g. `TypeError`) |
+| `errorMessage` | `string \| null` | No | The normalized error message |
+| `count` | `number \| null` | No | The total number of occurrences of this error group |
+| `firstSeen` | `string \| null` | No | — |
+| `lastSeen` | `string \| null` | No | — |
+| `affectedVersions` | `string[] \| null` | No | The most recent worker versions the error has occurred in (up to five) |
+| `status` | `string \| null` | No | — |
+| `resolvedAt` | `string \| null \| null` | No | — |
+| `resolvedInVersion` | `string \| null \| null` | No | — |
+| `resolvedBy` | `string \| null \| null` | No | The ID of the user who resolved the error, when attributable |
+| `ignoredAt` | `string \| null \| null` | No | — |
+| `ignoredUntil` | `string \| null \| null` | No | — |
+| `ignoredReason` | `string \| null \| null` | No | — |
+| `ignoredByUserId` | `string \| null \| null` | No | — |
+| `ignoredUntilOccurrenceRate` | `number \| null \| null` | No | — |
+| `ignoredUntilTotalOccurrences` | `number \| null \| null` | No | — |
+
+
+
+---
+
+## ignore
+
+`errors.ignore`
+
+Ignore an error in Trigger.dev.
+
+**Risk:** `write`
+
+```ts
+await corsair.triggerdev.api.errors.ignore({ errorId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errorId` | `string` | Yes | The ID of an error group, starts with `error_`. |
+| `duration` | `number` | No | How long to ignore the error for, in milliseconds. |
+| `occurrenceRate` | `number` | No | Re-surface the error if its occurrence rate exceeds this many occurrences per minute. |
+| `totalOccurrences` | `number` | No | Re-surface the error once it accrues this many new occurrences after being ignored. |
+| `reason` | `string` | No | An optional human-readable reason for ignoring the error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique ID of the error group, prefixed with `error_` |
+| `fingerprint` | `string \| null` | No | The raw fingerprint the error is grouped by |
+| `taskIdentifier` | `string \| null` | No | The identifier of the task the error belongs to |
+| `errorType` | `string \| null` | No | The error type or name (e.g. `TypeError`) |
+| `errorMessage` | `string \| null` | No | The normalized error message |
+| `count` | `number \| null` | No | The total number of occurrences of this error group |
+| `firstSeen` | `string \| null` | No | — |
+| `lastSeen` | `string \| null` | No | — |
+| `affectedVersions` | `string[] \| null` | No | The most recent worker versions the error has occurred in (up to five) |
+| `status` | `string \| null` | No | — |
+| `resolvedAt` | `string \| null \| null` | No | — |
+| `resolvedInVersion` | `string \| null \| null` | No | — |
+| `resolvedBy` | `string \| null \| null` | No | The ID of the user who resolved the error, when attributable |
+| `ignoredAt` | `string \| null \| null` | No | — |
+| `ignoredUntil` | `string \| null \| null` | No | — |
+| `ignoredReason` | `string \| null \| null` | No | — |
+| `ignoredByUserId` | `string \| null \| null` | No | — |
+| `ignoredUntilOccurrenceRate` | `number \| null \| null` | No | — |
+| `ignoredUntilTotalOccurrences` | `number \| null \| null` | No | — |
+
+
+
+---
+
+## list
+
+`errors.list`
+
+List errors in Trigger.dev.
+
+**Risk:** `read`
+
+```ts
+await corsair.triggerdev.api.errors.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object` | No | Paginate the results. Specify the number of errors per page, and the ID of the error to start the page after or before. For object fields like `page`, use the "form" encoding style. For example, to get the next page, use `page[after]=error_1234`. |
+| `filter` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  size?: number,
+  after?: string,
+  before?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+  taskIdentifier?: string[],
+  version?: string[],
+  status?: (unresolved | resolved | ignored)[],
+  search?: string,
+  from?: string,
+  to?: string,
+  period?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  fingerprint?: string | null,
+  taskIdentifier?: string | null,
+  errorType?: string | null,
+  errorMessage?: string | null,
+  status?: string | null,
+  count?: number | null,
+  firstSeen?: string | null,
+  lastSeen?: string | null,
+  resolvedAt?: string | null | null,
+  ignoredUntil?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next?: string | null,
+  previous?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resolve
+
+`errors.resolve`
+
+Resolve an error in Trigger.dev.
+
+**Risk:** `write`
+
+```ts
+await corsair.triggerdev.api.errors.resolve({ errorId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errorId` | `string` | Yes | The ID of an error group, starts with `error_`. |
+| `resolvedInVersion` | `string` | No | The worker version the error was resolved in. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique ID of the error group, prefixed with `error_` |
+| `fingerprint` | `string \| null` | No | The raw fingerprint the error is grouped by |
+| `taskIdentifier` | `string \| null` | No | The identifier of the task the error belongs to |
+| `errorType` | `string \| null` | No | The error type or name (e.g. `TypeError`) |
+| `errorMessage` | `string \| null` | No | The normalized error message |
+| `count` | `number \| null` | No | The total number of occurrences of this error group |
+| `firstSeen` | `string \| null` | No | — |
+| `lastSeen` | `string \| null` | No | — |
+| `affectedVersions` | `string[] \| null` | No | The most recent worker versions the error has occurred in (up to five) |
+| `status` | `string \| null` | No | — |
+| `resolvedAt` | `string \| null \| null` | No | — |
+| `resolvedInVersion` | `string \| null \| null` | No | — |
+| `resolvedBy` | `string \| null \| null` | No | The ID of the user who resolved the error, when attributable |
+| `ignoredAt` | `string \| null \| null` | No | — |
+| `ignoredUntil` | `string \| null \| null` | No | — |
+| `ignoredReason` | `string \| null \| null` | No | — |
+| `ignoredByUserId` | `string \| null \| null` | No | — |
+| `ignoredUntilOccurrenceRate` | `number \| null \| null` | No | — |
+| `ignoredUntilTotalOccurrences` | `number \| null \| null` | No | — |
+
+
+
+---
+
+## unresolve
+
+`errors.unresolve`
+
+Unresolve an error in Trigger.dev.
+
+**Risk:** `write`
+
+```ts
+await corsair.triggerdev.api.errors.unresolve({ errorId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errorId` | `string` | Yes | The ID of an error group, starts with `error_`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique ID of the error group, prefixed with `error_` |
+| `fingerprint` | `string \| null` | No | The raw fingerprint the error is grouped by |
+| `taskIdentifier` | `string \| null` | No | The identifier of the task the error belongs to |
+| `errorType` | `string \| null` | No | The error type or name (e.g. `TypeError`) |
+| `errorMessage` | `string \| null` | No | The normalized error message |
+| `count` | `number \| null` | No | The total number of occurrences of this error group |
+| `firstSeen` | `string \| null` | No | — |
+| `lastSeen` | `string \| null` | No | — |
+| `affectedVersions` | `string[] \| null` | No | The most recent worker versions the error has occurred in (up to five) |
+| `status` | `string \| null` | No | — |
+| `resolvedAt` | `string \| null \| null` | No | — |
+| `resolvedInVersion` | `string \| null \| null` | No | — |
+| `resolvedBy` | `string \| null \| null` | No | The ID of the user who resolved the error, when attributable |
+| `ignoredAt` | `string \| null \| null` | No | — |
+| `ignoredUntil` | `string \| null \| null` | No | — |
+| `ignoredReason` | `string \| null \| null` | No | — |
+| `ignoredByUserId` | `string \| null \| null` | No | — |
+| `ignoredUntilOccurrenceRate` | `number \| null \| null` | No | — |
+| `ignoredUntilTotalOccurrences` | `number \| null \| null` | No | — |
+
+
+
+---
+

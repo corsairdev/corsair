@@ -1,0 +1,1323 @@
+---
+title: "Keap API: Subscriptions"
+sidebarTitle: "Subscriptions"
+description: "Keap API reference for Subscriptions: 20 `keap.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Keap API reference](/plugins/keap/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`subscriptions.cancel`
+
+Cancels the specified subscription. Stops the subscription's billing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keap.api.subscriptions.cancel({ subscription_id: '7', reason: 'Customer asked to cancel' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | — |
+| `reason` | `string` | No | The reason for cancelling the subscription. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`subscriptions.create`
+
+Creates a subscription with the specified product and product subscription id. Bills the contact for the plan on its schedule, charging the payment method when `auto_charge` is on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keap.api.subscriptions.create({ contact_id: '1', subscription_plan_id: '7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quantity` | `number` | No | The subscription quantity. Must be 1 or greater. Default is 1. |
+| `active` | `boolean` | No | If the subscription is active or not. Default is true |
+| `contact_id` | `string` | Yes | Id of the contact to create the subscription for. |
+| `subscription_plan_id` | `string` | Yes | Id of the product subscription plan. |
+| `billing_amount` | `number` | No | The billing amount. Must be 0 or greater. Default is the price in the product subscription plan. |
+| `auto_charge` | `boolean` | No | If the subscription should auto charge on the next billing date. Default is true. |
+| `max_charge_attempts` | `number` | No | Maximum number of charge attempts. Must be 1 or greater. Default is the configured [Max Retries] value. |
+| `days_between_retries` | `number` | No | Number of days between charge attempts. Must be 1 or greater. Default is the configured [Num Days Between Retries] value. |
+| `start_date` | `string` | No | The first day the subscription will bill. Must not be in the past. Default is today. |
+| `payment_method_id` | `string` | No | Id associated with the payment method. Default is the contact's most recently used card, if auto charge is true. Default is 0 otherwise. |
+| `allow_tax` | `boolean` | No | Only works if the product associated with the product subscription is taxable. Default is false. |
+| `allow_duplicate` | `boolean` | No | If true, it will disable the check to see if there is already an identical subscription for the contact. Default is false. |
+| `lead_affiliate_id` | `string` | No | The affiliate id for the lead of the subscription. Default is 0. |
+| `sale_affiliate_id` | `string` | No | The affiliate id for the sale of the subscription. Default is 0. |
+| `shipping_address` | `object` | No | — |
+| `promo_code` | `string` | No | The promo code for the subscription. |
+| `shipping_option_id` | `string` | No | The shipping option ID for the subscription. |
+| `reason_stopped` | `string` | No | The reason the subscription is no longer active. |
+| `custom_fields` | `object[]` | No | List of custom field values to apply to this subscription |
+
+<AccordionGroup>
+<Accordion title="shipping_address full type">
+
+```text
+{
+  line1?: string,
+  line2?: string,
+  locality?: string,
+  field?: ADDRESS_FIELD_UNSPECIFIED | BILLING | SHIPPING | OTHER,
+  country_code?: string,
+  postal_code?: string,
+  region_code?: string
+}
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string,
+  content?: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Id of the subscription. |
+| `quantity` | `number \| null` | No | The subscription quantity. |
+| `active` | `boolean \| null` | No | If the subscription is active or not. |
+| `contact_id` | `string \| null` | No | Id of the contact associated with the subscription. |
+| `product_id` | `string \| null` | No | Id of the product associated with the subscription. |
+| `subscription_plan_id` | `string \| null` | No | Id of the product subscription plan. |
+| `billing_amount` | `number \| null` | No | The billing amount. |
+| `auto_charge` | `boolean \| null` | No | If the subscription should auto charge on the next billing date. |
+| `billing_frequency` | `number \| null` | No | The billing frequency in days. |
+| `billing_cycle` | `string \| null` | No | The billing cycle of the subscription. |
+| `start_date` | `string \| null` | No | The first day the subscription will bill. |
+| `last_bill_date` | `string \| null` | No | The last date the subscription was billed. |
+| `next_bill_date` | `string \| null` | No | The next date the subscription will bill. |
+| `end_date` | `string \| null` | No | The last date the subscription will bill. |
+| `merchant_account_id` | `string \| null` | No | The merchant account id associated with the subscription. |
+| `payment_method_id` | `string \| null` | No | Id associated with the payment method. |
+| `allow_tax` | `boolean \| null` | No | If the subscription allows tax. |
+| `max_charge_attempts` | `number \| null` | No | Maximum number of charge attempts. |
+| `days_between_retries` | `number \| null` | No | Number of days between charge attempts. |
+| `lead_affiliate_id` | `string \| null` | No | The affiliate id for the lead of the subscription. |
+| `sale_affiliate_id` | `string \| null` | No | The affiliate id for the sale of the subscription. |
+| `shipping_address` | `object \| null` | No | — |
+| `promo_code` | `string \| null` | No | The promo code for the subscription. |
+| `shipping_option_id` | `string \| null` | No | The shipping option ID for the subscription. |
+| `reason_stopped` | `string \| null` | No | The reason the subscription is no longer active. |
+| `modification_time` | `string \| null` | No | The date and time the subscription was last modified. |
+| `custom_fields` | `object[] \| null` | No | List of custom field values applied to this subscription |
+
+<AccordionGroup>
+<Accordion title="shipping_address full type">
+
+```text
+{
+  country?: string | null,
+  line1?: string | null,
+  line2?: string | null,
+  locality?: string | null,
+  region?: string | null,
+  field?: string | null,
+  country_code?: string | null,
+  postal_code?: string | null,
+  region_code?: string | null,
+  zip_code?: string | null,
+  zip_four?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string | null,
+  content?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCustomField
+
+`subscriptions.createCustomField`
+
+Creates a custom field of the specified type and options to the Subscription object.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.subscriptions.createCustomField({ field_type: 'CURRENCY', label: 'Contract term' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label` | `string` | Yes | — |
+| `options` | `object[]` | No | — |
+| `field_type` | `CURRENCY \| DATE \| DATE_TIME \| DAY_OF_WEEK \| DECIMAL_NUMBER \| DRILLDOWN \| DROPDOWN \| EMAIL \| LIST_BOX \| MONTH \| NAME \| PERCENT \| PHONE_NUMBER \| RADIO \| SOCIAL_SECURITY_NUMBER \| STATE \| TEXT \| TEXT_AREA \| USER \| USER_LIST_BOX \| WEBSITE \| WHOLE_NUMBER \| YEAR \| YES_NO` | Yes | — |
+| `group_id` | `string` | No | An optional tab group to place the field under in the interface. If not specified, will default to the 'Custom Fields' tab. |
+| `user_group_id` | `string` | No | An optional user group to choose from when selecting values for User or UserListBox fields. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  label?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the custom field |
+| `label` | `string \| null` | No | The display label of the custom field |
+| `options` | `object[] \| null` | No | The list of available options for select/radio/multiselect/drilldown field types |
+| `record_type` | `string \| null` | No | The entity type this custom field belongs to (e.g. CONTACT, COMPANY) |
+| `field_type` | `string \| null` | No | The data type of the custom field (e.g. Text, Number, Date, Select) |
+| `default_value` | `string \| null` | No | The default value for this custom field, if any |
+| `group_id` | `string \| null` | No | The ID of the group this custom field belongs to |
+| `group_name` | `string \| null` | No | The name of the group this custom field belongs to |
+| `field_name` | `string \| null` | No | The database column name for this custom field. Use this value when filtering contacts (e.g. for field_name 'firstName1', filter with 'firstName1==John'). |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  id?: string | null,
+  label?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCustomFieldGroup
+
+`subscriptions.createCustomFieldGroup`
+
+Creates a new custom field group for the Subscription record type. If `tab_id` is omitted, the group is added to the default 'Custom Fields' tab.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.subscriptions.createCustomFieldGroup({ name: 'Billing details', tab_id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `tab_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `order` | `number \| null` | No | — |
+| `tab_id` | `string \| null` | No | — |
+| `record_type` | `string \| null` | No | — |
+
+
+
+---
+
+## createCustomFieldTab
+
+`subscriptions.createCustomFieldTab`
+
+Creates a new custom field tab for the Subscription record type.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.subscriptions.createCustomFieldTab({ name: 'Billing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the custom field tab |
+| `name` | `string \| null` | No | The name of the custom field tab |
+| `order` | `number \| null` | No | The display order of the tab |
+| `record_type` | `string \| null` | No | The record type this tab belongs to (e.g., CONTACT, COMPANY, OPPORTUNITY, REFERRAL_PARTNER, ORDER, SUBSCRIPTION, TASK_NOTE_APPOINTMENT) |
+
+
+
+---
+
+## deleteCustomField
+
+`subscriptions.deleteCustomField`
+
+Deletes a custom field from the Subscription object.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.subscriptions.deleteCustomField({ custom_field_id: '10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_field_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteCustomFieldGroup
+
+`subscriptions.deleteCustomFieldGroup`
+
+Deletes a custom field group. Returns 409 Conflict if the group still contains custom fields.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.subscriptions.deleteCustomFieldGroup({ group_id: '4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteCustomFieldTab
+
+`subscriptions.deleteCustomFieldTab`
+
+Deletes a custom field tab. Returns 409 Conflict if the tab still contains groups.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.subscriptions.deleteCustomFieldTab({ tab_id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tab_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`subscriptions.get`
+
+Retrieves a single subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.subscriptions.get({ subscription_id: '7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Id of the subscription. |
+| `quantity` | `number \| null` | No | The subscription quantity. |
+| `active` | `boolean \| null` | No | If the subscription is active or not. |
+| `contact_id` | `string \| null` | No | Id of the contact associated with the subscription. |
+| `product_id` | `string \| null` | No | Id of the product associated with the subscription. |
+| `subscription_plan_id` | `string \| null` | No | Id of the product subscription plan. |
+| `billing_amount` | `number \| null` | No | The billing amount. |
+| `auto_charge` | `boolean \| null` | No | If the subscription should auto charge on the next billing date. |
+| `billing_frequency` | `number \| null` | No | The billing frequency in days. |
+| `billing_cycle` | `string \| null` | No | The billing cycle of the subscription. |
+| `start_date` | `string \| null` | No | The first day the subscription will bill. |
+| `last_bill_date` | `string \| null` | No | The last date the subscription was billed. |
+| `next_bill_date` | `string \| null` | No | The next date the subscription will bill. |
+| `end_date` | `string \| null` | No | The last date the subscription will bill. |
+| `merchant_account_id` | `string \| null` | No | The merchant account id associated with the subscription. |
+| `payment_method_id` | `string \| null` | No | Id associated with the payment method. |
+| `allow_tax` | `boolean \| null` | No | If the subscription allows tax. |
+| `max_charge_attempts` | `number \| null` | No | Maximum number of charge attempts. |
+| `days_between_retries` | `number \| null` | No | Number of days between charge attempts. |
+| `lead_affiliate_id` | `string \| null` | No | The affiliate id for the lead of the subscription. |
+| `sale_affiliate_id` | `string \| null` | No | The affiliate id for the sale of the subscription. |
+| `shipping_address` | `object \| null` | No | — |
+| `promo_code` | `string \| null` | No | The promo code for the subscription. |
+| `shipping_option_id` | `string \| null` | No | The shipping option ID for the subscription. |
+| `reason_stopped` | `string \| null` | No | The reason the subscription is no longer active. |
+| `modification_time` | `string \| null` | No | The date and time the subscription was last modified. |
+| `custom_fields` | `object[] \| null` | No | List of custom field values applied to this subscription |
+
+<AccordionGroup>
+<Accordion title="shipping_address full type">
+
+```text
+{
+  country?: string | null,
+  line1?: string | null,
+  line2?: string | null,
+  locality?: string | null,
+  region?: string | null,
+  field?: string | null,
+  country_code?: string | null,
+  postal_code?: string | null,
+  region_code?: string | null,
+  zip_code?: string | null,
+  zip_four?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string | null,
+  content?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCustomFieldGroup
+
+`subscriptions.getCustomFieldGroup`
+
+Retrieves a single custom field group by id for the Subscription record type.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.subscriptions.getCustomFieldGroup({ group_id: '4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `order` | `number \| null` | No | — |
+| `tab_id` | `string \| null` | No | — |
+| `record_type` | `string \| null` | No | — |
+
+
+
+---
+
+## getCustomFieldTab
+
+`subscriptions.getCustomFieldTab`
+
+Retrieves a single custom field tab by id for the Subscription record type.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.subscriptions.getCustomFieldTab({ tab_id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tab_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the custom field tab |
+| `name` | `string \| null` | No | The name of the custom field tab |
+| `order` | `number \| null` | No | The display order of the tab |
+| `record_type` | `string \| null` | No | The record type this tab belongs to (e.g., CONTACT, COMPANY, OPPORTUNITY, REFERRAL_PARTNER, ORDER, SUBSCRIPTION, TASK_NOTE_APPOINTMENT) |
+
+
+
+---
+
+## getModel
+
+`subscriptions.getModel`
+
+Get the custom fields for the Subscription object.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.subscriptions.getModel({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_fields` | `object[] \| null` | No | — |
+| `optional_properties` | `string[] \| null` | No | These fields are not transmitted by default on this model, but can be requested by specifying them in a comma-separated list in the optional_properties query parameter. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string | null,
+  label?: string | null,
+  options?: {
+    id?: string | null,
+    label?: string | null
+  }[] | null,
+  record_type?: string | null,
+  field_type?: string | null,
+  default_value?: string | null,
+  group_id?: string | null,
+  group_name?: string | null,
+  field_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invoice
+
+`subscriptions.invoice`
+
+Generates invoices from all cycles of a subscription that are due. Returns the most recently billed invoice. Bills every cycle of the subscription that is due.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keap.api.subscriptions.invoice({ subscription_id: '7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the order |
+| `title` | `string \| null` | No | Title of the order |
+| `status` | `string \| null` | No | The order status. |
+| `total` | `object \| null` | No | — |
+| `contact` | `object \| null` | No | — |
+| `notes` | `string \| null` | No | Internal notes for the order |
+| `terms` | `string \| null` | No | Order terms and conditions |
+| `order_type` | `string \| null` | No | The order type. |
+| `source_type` | `string \| null` | No | The source where the order was created. |
+| `creation_time` | `string \| null` | No | When this order was originally created. In ISO-8601 format (e.g. 2024-05-21T23:00:00Z) |
+| `modification_time` | `string \| null` | No | When this order was changed. In ISO-8601 format (e.g. 2024-05-21T23:00:00Z) |
+| `order_time` | `string \| null` | No | A user-defined date and time of the order. In ISO-8601 format (e.g. 2024-05-21T23:00:00Z) |
+| `lead_affiliate_id` | `string \| null` | No | ID of the lead affiliate |
+| `sales_affiliate_id` | `string \| null` | No | ID of the sales affiliate |
+| `total_paid` | `object \| null` | No | — |
+| `total_due` | `object \| null` | No | — |
+| `shipping_information` | `object \| null` | No | — |
+| `refund_total` | `object \| null` | No | — |
+| `allow_payment` | `boolean \| null` | No | Whether or not card-related payments should be allowed on this order. Applies only to Keap Pro/Max edition. |
+| `allow_paypal` | `boolean \| null` | No | Whether or not PayPal payments should be allowed on this order. Applies only to Keap Pro/Max edition. |
+| `order_items` | `object[] \| null` | No | List of items in the order |
+| `payment_plan` | `object \| null` | No | — |
+| `invoice_number` | `string \| null` | No | The associated invoice identifier. Applies only to Keap Pro/Max edition. Feature not yet supported. |
+| `files` | `object[] \| null` | No | A list of attached files to this order. Applies only to Keap Pro/Max edition. |
+| `credit_status` | `string \| null` | No | Credit status of the order |
+| `promo_code` | `string \| null` | No | Promotional code applied |
+| `refund_status` | `string \| null` | No | Refund status |
+| `synced` | `boolean \| null` | No | Whether order is synced with external systems |
+| `invoice_id` | `string \| null` | No | Associated invoice ID |
+| `custom_fields` | `object[] \| null` | No | List of custom field values applied to this order |
+| `sent_time` | `string \| null` | No | The date and time the invoice was sent. In ISO-8601 format (e.g. 2024-05-21T23:00:00Z) |
+| `due_time` | `string \| null` | No | The date and time the invoice is due. In ISO-8601 format (e.g. 2024-05-21T23:00:00Z) |
+| `external_create_user` | `string \| null` | No | The external system user that created this order. |
+| `external_create_time` | `string \| null` | No | The date and time the order was created in the external system. In ISO-8601 format (e.g. 2024-05-21T23:00:00Z) |
+| `external_update_time` | `string \| null` | No | The date and time the order was last updated in the external system. In ISO-8601 format (e.g. 2024-05-21T23:00:00Z) |
+
+<AccordionGroup>
+<Accordion title="total full type">
+
+```text
+{
+  amount?: number | null,
+  currency_code?: string | null,
+  formatted_amount?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  given_name?: string | null,
+  family_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total_paid full type">
+
+```text
+{
+  amount?: number | null,
+  currency_code?: string | null,
+  formatted_amount?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total_due full type">
+
+```text
+{
+  amount?: number | null,
+  currency_code?: string | null,
+  formatted_amount?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shipping_information full type">
+
+```text
+{
+  id?: string | null,
+  address?: {
+    country?: string | null,
+    line1?: string | null,
+    line2?: string | null,
+    locality?: string | null,
+    region?: string | null,
+    field?: string | null,
+    country_code?: string | null,
+    postal_code?: string | null,
+    region_code?: string | null,
+    zip_code?: string | null,
+    zip_four?: string | null
+  } | null,
+  company?: string | null,
+  given_name?: string | null,
+  family_name?: string | null,
+  phone_number?: string | null,
+  invoice_to_company?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="refund_total full type">
+
+```text
+{
+  amount?: number | null,
+  currency_code?: string | null,
+  formatted_amount?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="order_items full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  notes?: string | null,
+  quantity?: number | null,
+  discount?: {
+    amount?: number | null,
+    currency_code?: string | null,
+    formatted_amount?: string | null
+  } | null,
+  special?: {
+    amount?: number | null,
+    special_item_id?: string | null,
+    discount_method?: string | null
+  } | null,
+  product?: {
+    id?: string | null,
+    name?: string | null,
+    sku?: string | null,
+    description?: string | null,
+    shippable?: boolean | null,
+    taxable?: boolean | null
+  } | null,
+  tax?: {
+    name?: string | null,
+    rate?: number | null
+  } | null,
+  subscription_id?: string | null,
+  item_type?: string | null,
+  cost_per_unit?: {
+    amount?: number | null,
+    currency_code?: string | null,
+    formatted_amount?: string | null
+  } | null,
+  price_per_unit?: {
+    amount?: number | null,
+    currency_code?: string | null,
+    formatted_amount?: string | null
+  } | null,
+  subscription_plan?: {
+    id?: string | null,
+    frequency?: number | null,
+    active?: boolean | null,
+    subscription_plan_name?: string | null,
+    cycle_type?: string | null,
+    total_cycles?: number | null,
+    plan_price?: {
+      amount?: number | null,
+      currency_code?: string | null,
+      formatted_amount?: string | null
+    } | null,
+    display_order_index?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payment_plan full type">
+
+```text
+{
+  auto_charge?: boolean | null,
+  max_charge_attempts?: number | null,
+  days_between_retries?: number | null,
+  payment_method_id?: string | null,
+  initial_payment_amount?: {
+    amount?: number | null,
+    currency_code?: string | null,
+    formatted_amount?: string | null
+  } | null,
+  initial_payment_percent?: number | null,
+  initial_payment_date?: string | null,
+  plan_start_date?: string | null,
+  number_of_payments?: number | null,
+  days_between_payments?: number | null,
+  payment_plan_items?: {
+    status?: string | null,
+    due_date?: string | null,
+    amount_due?: {
+      amount?: number | null,
+      currency_code?: string | null,
+      formatted_amount?: string | null
+    } | null,
+    amount_paid?: {
+      amount?: number | null,
+      currency_code?: string | null,
+      formatted_amount?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  file_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string | null,
+  content?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`subscriptions.list`
+
+Retrieves a list of subscriptions using the specified search criteria.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.subscriptions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `contact_id` - (String) `subscription_plan_id` - (String) `status` - (String) `id` - Allowable operators: "==", "&lt;=", "&lt;", "&gt;=", "&gt;", "!=" - (String) `billing_amount` - Allowable operators: "==", "&lt;=", "&lt;", "&gt;=", "&gt;", "!=" - (List[String]) `ids` - (List[String]) `subscription_plan_ids` Custom fields can be filtered by their field_name (case-insensitive, as returned by GET /v2/subscriptions/model). A standard field above takes precedence over a custom field with the same name. The supported operators depend on the custom field's type: - Text-like fields (text, text area, name, email, phone, website, social security number) and single-value choice fields with text options (dropdown, radio, state): `==` only, with optional trailing wildcard (e.g. `_SubscriptionNote0%3D%3DValue%2A`) - Yes/No and drilldown fields: `==` only - Numeric fields (whole number, decimal, currency, percent, year, month, day of week, user): `==`, `>`, `<`, `>=`, `<=` - Date fields: `==`, `>`, `<`, `>=`, `<=` using full ISO 8601 - Multi-select fields: `==` matches records that contain the given option Custom field filtering on non-indexed fields is supported but may be slower. You will need to apply the `==` operator (or other supported operators), to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: - `filter=contact_id%3D%3D123` - `filter=subscription_plan_id%3D%3D456` - `filter=status%3D%3DActive` - `filter=id%3E5` - `filter=billing_amount%3E%3D100` - `filter=ids%3D%3D1,10,4,24` - `filter=subscription_plan_ids%3D%3D10,20,30` - `filter=contact_id%3D%3D123%3Bstatus%3D%3DActive` Custom field examples (for custom fields with field_name `_SubscriptionNote0` and `_SubscriptionCount1`): - `filter=_SubscriptionNote0%3D%3DTest` (custom field exact match) - `filter=_SubscriptionNote0%3D%3DTest%2A` (custom field prefix wildcard) - `filter=_SubscriptionCount1%3E100` (custom field numeric comparison) - `filter=contact_id%3D%3D123%3B_SubscriptionNote0%3D%3DActive` (combined standard + custom field filter) For fields which allow wildcard matching, you may use the * wildcard character (or its encoded form %2A) for case-insensitive partial matching on text fields. Example of a valid pattern of wildcard usage: - `field==foo*` finds anything in `field` that begins with `foo` |
+| `order_by` | `id \| id asc \| id desc \| contact_id \| contact_id asc \| contact_id desc \| subscription_plan_id \| subscription_plan_id asc \| subscription_plan_id desc \| modification_time \| modification_time asc \| modification_time desc` | No | Attribute and direction to order items. One of the following fields: - `id` - `contact_id` - `subscription_plan_id` - `modification_time` One of the following directions: - `asc` - `desc` |
+| `page_size` | `number` | No | Total number of items to return per page |
+| `page_token` | `string` | No | Page token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptions` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscriptions full type">
+
+```text
+{
+  id?: string | null,
+  quantity?: number | null,
+  active?: boolean | null,
+  contact_id?: string | null,
+  product_id?: string | null,
+  subscription_plan_id?: string | null,
+  billing_amount?: number | null,
+  auto_charge?: boolean | null,
+  billing_frequency?: number | null,
+  billing_cycle?: string | null,
+  start_date?: string | null,
+  last_bill_date?: string | null,
+  next_bill_date?: string | null,
+  end_date?: string | null,
+  merchant_account_id?: string | null,
+  payment_method_id?: string | null,
+  allow_tax?: boolean | null,
+  max_charge_attempts?: number | null,
+  days_between_retries?: number | null,
+  lead_affiliate_id?: string | null,
+  sale_affiliate_id?: string | null,
+  shipping_address?: {
+    country?: string | null,
+    line1?: string | null,
+    line2?: string | null,
+    locality?: string | null,
+    region?: string | null,
+    field?: string | null,
+    country_code?: string | null,
+    postal_code?: string | null,
+    region_code?: string | null,
+    zip_code?: string | null,
+    zip_four?: string | null
+  } | null,
+  promo_code?: string | null,
+  shipping_option_id?: string | null,
+  reason_stopped?: string | null,
+  modification_time?: string | null,
+  custom_fields?: {
+    id?: string | null,
+    content?: any | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomFieldGroups
+
+`subscriptions.listCustomFieldGroups`
+
+Retrieves a list of custom field groups for the Subscription record type. Optionally filter by tab_id to scope to a specific tab.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.subscriptions.listCustomFieldGroups({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tab_id` | `string` | No | Optional tab id to scope groups to a single tab |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  order?: number | null,
+  tab_id?: string | null,
+  record_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomFieldTabs
+
+`subscriptions.listCustomFieldTabs`
+
+Retrieves a list of custom field tabs for the Subscription record type.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.subscriptions.listCustomFieldTabs({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tabs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tabs full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  order?: number | null,
+  record_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`subscriptions.update`
+
+Updates a Subscription. Changes what and when the subscription charges: `billing_amount`, `payment_method_id`, `auto_charge`, `next_bill_date`, `billing_cycle` and `max_charge_attempts` set the amount, the card and the dates.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keap.api.subscriptions.update({
+	subscription_id: '7',
+	update_mask: ['quantity'],
+	quantity: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | — |
+| `update_mask` | `(contact_id \| subscription_plan_id \| quantity \| billing_amount \| auto_charge \| max_charge_attempts \| days_between_retries \| active \| billing_frequency \| billing_cycle \| next_bill_date \| end_date \| payment_method_id \| allow_tax \| lead_affiliate_id \| sale_affiliate_id \| promo_code \| shipping_option_id \| reason_stopped \| shipping_address \| custom_fields)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
+| `quantity` | `number` | No | The subscription quantity. Must be 1 or greater. |
+| `active` | `boolean` | No | If the subscription is active or not. |
+| `contact_id` | `string` | No | Id of the contact associated with the subscription. |
+| `subscription_plan_id` | `string` | No | Id of the product subscription plan. |
+| `billing_amount` | `number` | No | The billing amount. Must be 0 or greater. |
+| `auto_charge` | `boolean` | No | If the subscription should auto charge on the next billing date. |
+| `max_charge_attempts` | `number` | No | Maximum number of charge attempts. Must be 1 or greater. |
+| `days_between_retries` | `number` | No | Number of days between charge attempts. Must be 1 or greater. |
+| `billing_frequency` | `number` | No | The number of days between billing cycles. Must be 1 or greater. |
+| `billing_cycle` | `YEAR \| MONTH \| WEEK \| DAY` | No | The billing cycle for the subscription. |
+| `next_bill_date` | `string` | No | The next date the subscription will bill. Must not be in the past. |
+| `end_date` | `string` | No | The date the subscription will end. Must not be in the past. |
+| `payment_method_id` | `string` | No | Id associated with the payment method. |
+| `allow_tax` | `boolean` | No | Only works if the product associated with the product subscription is taxable. |
+| `lead_affiliate_id` | `string` | No | The affiliate id for the lead of the subscription. |
+| `sale_affiliate_id` | `string` | No | The affiliate id for the sale of the subscription. |
+| `shipping_address` | `object` | No | — |
+| `promo_code` | `string` | No | The promo code for the subscription. |
+| `shipping_option_id` | `string` | No | The shipping option ID for the subscription. |
+| `reason_stopped` | `string` | No | The reason the subscription is no longer active. |
+| `custom_fields` | `object[]` | No | List of custom field values to apply to this subscription |
+
+<AccordionGroup>
+<Accordion title="shipping_address full type">
+
+```text
+{
+  line1?: string,
+  line2?: string,
+  locality?: string,
+  field?: ADDRESS_FIELD_UNSPECIFIED | BILLING | SHIPPING | OTHER,
+  country_code?: string,
+  postal_code?: string,
+  region_code?: string
+}
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string,
+  content?: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Id of the subscription. |
+| `quantity` | `number \| null` | No | The subscription quantity. |
+| `active` | `boolean \| null` | No | If the subscription is active or not. |
+| `contact_id` | `string \| null` | No | Id of the contact associated with the subscription. |
+| `product_id` | `string \| null` | No | Id of the product associated with the subscription. |
+| `subscription_plan_id` | `string \| null` | No | Id of the product subscription plan. |
+| `billing_amount` | `number \| null` | No | The billing amount. |
+| `auto_charge` | `boolean \| null` | No | If the subscription should auto charge on the next billing date. |
+| `billing_frequency` | `number \| null` | No | The billing frequency in days. |
+| `billing_cycle` | `string \| null` | No | The billing cycle of the subscription. |
+| `start_date` | `string \| null` | No | The first day the subscription will bill. |
+| `last_bill_date` | `string \| null` | No | The last date the subscription was billed. |
+| `next_bill_date` | `string \| null` | No | The next date the subscription will bill. |
+| `end_date` | `string \| null` | No | The last date the subscription will bill. |
+| `merchant_account_id` | `string \| null` | No | The merchant account id associated with the subscription. |
+| `payment_method_id` | `string \| null` | No | Id associated with the payment method. |
+| `allow_tax` | `boolean \| null` | No | If the subscription allows tax. |
+| `max_charge_attempts` | `number \| null` | No | Maximum number of charge attempts. |
+| `days_between_retries` | `number \| null` | No | Number of days between charge attempts. |
+| `lead_affiliate_id` | `string \| null` | No | The affiliate id for the lead of the subscription. |
+| `sale_affiliate_id` | `string \| null` | No | The affiliate id for the sale of the subscription. |
+| `shipping_address` | `object \| null` | No | — |
+| `promo_code` | `string \| null` | No | The promo code for the subscription. |
+| `shipping_option_id` | `string \| null` | No | The shipping option ID for the subscription. |
+| `reason_stopped` | `string \| null` | No | The reason the subscription is no longer active. |
+| `modification_time` | `string \| null` | No | The date and time the subscription was last modified. |
+| `custom_fields` | `object[] \| null` | No | List of custom field values applied to this subscription |
+
+<AccordionGroup>
+<Accordion title="shipping_address full type">
+
+```text
+{
+  country?: string | null,
+  line1?: string | null,
+  line2?: string | null,
+  locality?: string | null,
+  region?: string | null,
+  field?: string | null,
+  country_code?: string | null,
+  postal_code?: string | null,
+  region_code?: string | null,
+  zip_code?: string | null,
+  zip_four?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string | null,
+  content?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCustomField
+
+`subscriptions.updateCustomField`
+
+Updates a custom field of the specified type and options to the Subscription object.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.subscriptions.updateCustomField({
+	custom_field_id: '10',
+	group_id: '4',
+	update_mask: ['group_id'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_field_id` | `string` | Yes | — |
+| `update_mask` | `(group_id \| label \| options)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
+| `label` | `string` | No | — |
+| `options` | `object[]` | No | — |
+| `group_id` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  id?: string,
+  label?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the custom field |
+| `label` | `string \| null` | No | The display label of the custom field |
+| `options` | `object[] \| null` | No | The list of available options for select/radio/multiselect/drilldown field types |
+| `record_type` | `string \| null` | No | The entity type this custom field belongs to (e.g. CONTACT, COMPANY) |
+| `field_type` | `string \| null` | No | The data type of the custom field (e.g. Text, Number, Date, Select) |
+| `default_value` | `string \| null` | No | The default value for this custom field, if any |
+| `group_id` | `string \| null` | No | The ID of the group this custom field belongs to |
+| `group_name` | `string \| null` | No | The name of the group this custom field belongs to |
+| `field_name` | `string \| null` | No | The database column name for this custom field. Use this value when filtering contacts (e.g. for field_name 'firstName1', filter with 'firstName1==John'). |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  id?: string | null,
+  label?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCustomFieldGroup
+
+`subscriptions.updateCustomFieldGroup`
+
+Updates an existing custom field group. Only fields listed in `update_mask` are applied.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.subscriptions.updateCustomFieldGroup({
+	group_id: '4',
+	update_mask: ['name'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+| `update_mask` | `(name \| tab_id \| order)[]` | Yes | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
+| `name` | `string` | No | — |
+| `order` | `number` | No | — |
+| `tab_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `order` | `number \| null` | No | — |
+| `tab_id` | `string \| null` | No | — |
+| `record_type` | `string \| null` | No | — |
+
+
+
+---
+
+## updateCustomFieldTab
+
+`subscriptions.updateCustomFieldTab`
+
+Updates an existing custom field tab. Only fields listed in `update_mask` are applied.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.subscriptions.updateCustomFieldTab({
+	tab_id: '1',
+	update_mask: ['name'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tab_id` | `string` | Yes | — |
+| `update_mask` | `(name \| order)[]` | Yes | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
+| `name` | `string` | No | — |
+| `order` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the custom field tab |
+| `name` | `string \| null` | No | The name of the custom field tab |
+| `order` | `number \| null` | No | The display order of the tab |
+| `record_type` | `string \| null` | No | The record type this tab belongs to (e.g., CONTACT, COMPANY, OPPORTUNITY, REFERRAL_PARTNER, ORDER, SUBSCRIPTION, TASK_NOTE_APPOINTMENT) |
+
+
+
+---
+

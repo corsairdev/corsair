@@ -1,0 +1,130 @@
+---
+title: "Greenhouse API: Interview Kits"
+sidebarTitle: "Interview Kits"
+description: "Greenhouse API reference for Interview Kits: 2 `greenhouse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`interviewKits.list`
+
+Lists interview kits, the per-interview packets on a job's interview plan that hold Interview Prep and scorecard questions. Edits to Interview Prep show in `exercises` here, not in `instructions` on `GET /v3/job_interviews`. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:interview_kits:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.interviewKits.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `job_ids` | `number[]` | No | Return only interview kits belonging to these job (hiring plan) ids. Each interview kit is configured on a single job's interview plan. |
+| `job_interview_ids` | `number[]` | No | Return only interview kits attached to these `job_interview` (interview slot) ids. Each kit defines the instructions and scorecard for a specific interview slot on the job's interview plan. |
+| `fields` | `(anonymize_candidate \| anonymize_resumes \| created_at \| exercises \| id \| job_id \| job_interview_id \| updated_at)[]` | No | Comma separated list of fields to return |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  job_id?: number | null,
+  job_interview_id?: number | null,
+  exercises?: string | null | null,
+  anonymize_candidate?: boolean | null | null,
+  anonymize_resumes?: boolean | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`interviewKits.update`
+
+Replaces a kit's Interview Prep, the `exercises` content interviewers read before the interview, and returns the kit. To add instruction lines to the kit's question list, use `POST /v3/scorecard_questions`. The user must be a Site Admin, or a Job Admin who can edit the job's interview plan. When a kit has no Interview Prep of its own, `exercises` shows the `instructions` from its `job_interview`. Requires harvest:interview_kits:update.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.interviewKits.update({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `exercises` | `string` | No | New Interview Prep content for the kit. It replaces the current content and may contain HTML. Send an empty string to clear it, not `null`, which returns a 422. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `job_id` | `number \| null` | No | Id of the job this kit is configured on. |
+| `job_interview_id` | `number \| null` | No | Id of the `job_interview` slot this kit belongs to. Each slot on a job's interview plan has exactly one kit. |
+| `exercises` | `string \| null \| null` | No | Current Interview Prep content surfaced to interviewers — instructions, exercises, and rubric notes for this slot on this job. Reflects edits made in the job's Interview Kit. If the kit has no override, falls back to the slot's default instructions; the `summary` and `instructions` fields on the `job_interviews` endpoint are static snapshots taken when the slot was first added and do not stay in sync with later edits, so use this field for the live value. May contain HTML. |
+| `anonymize_candidate` | `boolean \| null \| null` | No | Whether the candidate's name and identifying details are hidden from graders on the scorecard for this slot. Only meaningful for take-home test slots; defaults to `false`. |
+| `anonymize_resumes` | `boolean \| null \| null` | No | Whether resumes are anonymized for reviewers at this slot. Only meaningful for Application Review and Hiring Manager Review slots and requires the organization to have resume anonymization enabled; defaults to `false`. |
+
+
+
+---
+

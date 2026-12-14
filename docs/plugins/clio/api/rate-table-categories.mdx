@@ -1,0 +1,293 @@
+---
+title: "Clio API: Rate Table Categories"
+sidebarTitle: "Rate Table Categories"
+description: "Clio API reference for Rate Table Categories: 4 `clio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clio API reference](/plugins/clio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## adjustRates
+
+`rateTableCategories.adjustRates`
+
+Adjust every rate in a rate table category. Adjusts every set rate in a Rate Table category from `effective_from`, by a percentage (`adjustment_type: percent`) or a flat amount (`adjustment_type: amount`). `direction` is `increase` or `decrease`, and `amount` must be greater than 0. New rates are rounded to cents. Unset rates stay unset, and rates before `effective_from` are kept. A rate that already starts on `effective_from` is updated; otherwise a new rate starts on that date and the earlier one ends the day before. Rates scheduled after `effective_from` aren't changed. `effective_from` defaults to today and can't be in the past. If any new rate would be negative or reach the maximum rate, nothing is changed. Returns the new rates. Only available when rate table groups is turned on for the account. Needs approval: it changes billing, rates, bank, payment or trust-account records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.rateTableCategories.adjustRates({
+	id: 331478,
+	data: { direction: 'increase', adjustment_type: 'percent', amount: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier for the RateTableCategory. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  adjustment_type: percent | amount,
+  amount: number,
+  direction: increase | decrease,
+  effective_from?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | RateTableRate List Response |
+| `meta` | `object \| null` | No | Paging: follow `paging.next` (or pass its `page_token`) for the next page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  rate?: number | string | null,
+  effective_from?: string | number | null,
+  effective_until?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  timekeeper?: {
+  } | null,
+  rate_table_category_id?: number | string | null,
+  rate_table?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    currency_id?: number | string | null,
+    status?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  rate_table_category?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    position?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  created_by_user?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    created_at?: string | number | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    first_name?: string | number | null,
+    id?: number | string | null,
+    initials?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    roles?: (string | number)[] | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    updated_at?: string | number | null,
+    locale?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  paging?: {
+    previous?: string | number | null,
+    next?: string | number | null
+  } | null,
+  records?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`rateTableCategories.create`
+
+Add a category to a rate table. Creates it from `data`. Clio returns only `id` and `etag` unless `fields` names more: id, etag, name, position, created_at, updated_at. Needs approval: it changes billing, rates, bank, payment or trust-account records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.rateTableCategories.create({
+	data: {
+		name: 'Rate table category A',
+		rate_table: { id: 1 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name: string,
+  position?: number,
+  rate_table: {
+    id: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  name?: string | number | null,
+  position?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`rateTableCategories.delete`
+
+Remove a rate table category. Removes a Rate Table category as of today. Every assignment of it to a Matter or Contact is removed; those Matters and Contacts fall back to their next rate source. Rates in effect today end yesterday, and later rates are deleted. A category that still has past rates is hidden but kept for history; one with no rates is deleted. This can't be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.rateTableCategories.delete({ id: 331478 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier for the RateTableCategory. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clio accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`rateTableCategories.update`
+
+Rename or move a rate table category. Changes only the fields given in `data`. Clio returns only `id` and `etag` unless `fields` names more: id, etag, name, position, created_at, updated_at. Needs approval: it changes billing, rates, bank, payment or trust-account records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.rateTableCategories.update({
+	id: 331478,
+	data: { name: 'Rate table category A' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `if_match` | `string` | No | The server will update the requested resource and send back a 200 status, but only if value in the header matches the existing resource's [ETag](#section/ETags). |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `id` | `number` | Yes | The unique identifier for the RateTableCategory. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string,
+  position?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  name?: string | number | null,
+  position?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

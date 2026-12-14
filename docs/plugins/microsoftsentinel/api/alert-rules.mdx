@@ -1,0 +1,610 @@
+---
+title: "Microsoft Sentinel API: Alert Rules"
+sidebarTitle: "Alert Rules"
+description: "Microsoft Sentinel API reference for Alert Rules: 5 `microsoftsentinel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Sentinel API reference](/plugins/microsoftsentinel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createOrUpdate
+
+`alertRules.createOrUpdate`
+
+Creates or updates the alert rule. Changing a rule can turn off or narrow a detection. Takes the stable rule kinds: `Scheduled`, `MicrosoftSecurityIncidentCreation` and `Fusion`. The preview-only kinds (`NRT`, `MLBehaviorAnalytics`, `ThreatIntelligence`) can't be created or updated through this plugin yet; alertRules.get and alertRules.list read them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftsentinel.api.alertRules.createOrUpdate({
+	subscriptionId: 'd0cfe6b2-9ac0-4464-9919-dccaee2e48c0',
+	resourceGroupName: 'myRg',
+	workspaceName: 'myWorkspace',
+	ruleId: 'myFirstFusionRule',
+	kind: 'Fusion',
+	etag: '3d00c3ca-0000-0100-0000-5d42d5010000',
+	properties: { enabled: true, alertRuleTemplateName: 'f71aba3d-28fb-450b-b192-4e76a83015c8' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the monitor workspace. |
+| `ruleId` | `string` | Yes | Alert rule ID |
+| `id` | `any` | No | Set by Sentinel; left out when sent. |
+| `name` | `any` | No | Set by Sentinel; left out when sent. |
+| `type` | `any` | No | Set by Sentinel; left out when sent. |
+| `systemData` | `any` | No | Set by Sentinel; left out when sent. |
+| `kind` | `Fusion \| MicrosoftSecurityIncidentCreation \| Scheduled` | Yes | Which kind: Fusion, MicrosoftSecurityIncidentCreation, Scheduled. |
+| `etag` | `string` | No | Etag of the azure resource |
+| `properties` | `any` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  systemData?: {
+    createdBy?: string | null,
+    createdByType?: string | null,
+    createdAt?: string | null,
+    lastModifiedBy?: string | null,
+    lastModifiedByType?: string | null,
+    lastModifiedAt?: string | null
+  } | null,
+  kind?: string | null,
+  properties?: {
+    alertRuleTemplateName?: string | null,
+    description?: string | null,
+    displayName?: string | null,
+    enabled?: boolean | null,
+    lastModifiedUtc?: string | null,
+    severity?: string | null,
+    tactics?: string[] | null,
+    techniques?: string[] | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  systemData?: {
+    createdBy?: string | null,
+    createdByType?: string | null,
+    createdAt?: string | null,
+    lastModifiedBy?: string | null,
+    lastModifiedByType?: string | null,
+    lastModifiedAt?: string | null
+  } | null,
+  kind?: string | null,
+  properties?: {
+    displayNamesFilter?: string[] | null,
+    displayNamesExcludeFilter?: string[] | null,
+    productFilter?: string | null,
+    severitiesFilter?: string[] | null,
+    alertRuleTemplateName?: string | null,
+    description?: string | null,
+    displayName?: string | null,
+    enabled?: boolean | null,
+    lastModifiedUtc?: string | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  systemData?: {
+    createdBy?: string | null,
+    createdByType?: string | null,
+    createdAt?: string | null,
+    lastModifiedBy?: string | null,
+    lastModifiedByType?: string | null,
+    lastModifiedAt?: string | null
+  } | null,
+  kind?: string | null,
+  properties?: {
+    query?: string | null,
+    queryFrequency?: string | null,
+    queryPeriod?: string | null,
+    severity?: string | null,
+    triggerOperator?: string | null,
+    triggerThreshold?: number | null,
+    eventGroupingSettings?: {
+      aggregationKind?: string | null
+    } | null,
+    customDetails?: Record<string, string> | null,
+    entityMappings?: {
+      entityType?: string | null,
+      fieldMappings?: {
+        identifier?: string | null,
+        columnName?: string | null
+      }[] | null
+    }[] | null,
+    alertDetailsOverride?: {
+      alertDisplayNameFormat?: string | null,
+      alertDescriptionFormat?: string | null,
+      alertTacticsColumnName?: string | null,
+      alertSeverityColumnName?: string | null,
+      alertDynamicProperties?: {
+        alertProperty?: string | null,
+        value?: string | null
+      }[] | null
+    } | null,
+    alertRuleTemplateName?: string | null,
+    templateVersion?: string | null,
+    description?: string | null,
+    displayName?: string | null,
+    enabled?: boolean | null,
+    lastModifiedUtc?: string | null,
+    suppressionDuration?: string | null,
+    suppressionEnabled?: boolean | null,
+    tactics?: string[] | null,
+    techniques?: string[] | null,
+    incidentConfiguration?: {
+      createIncident?: boolean | null,
+      groupingConfiguration?: {
+        enabled?: boolean | null,
+        reopenClosedIncident?: boolean | null,
+        lookbackDuration?: string | null,
+        matchingMethod?: string | null,
+        groupByEntities?: string[] | null,
+        groupByAlertDetails?: string[] | null,
+        groupByCustomDetails?: string[] | null
+      } | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`alertRules.delete`
+
+Delete the alert rule.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftsentinel.api.alertRules.delete({
+	subscriptionId: 'd0cfe6b2-9ac0-4464-9919-dccaee2e48c0',
+	resourceGroupName: 'myRg',
+	workspaceName: 'myWorkspace',
+	ruleId: '73e01a99-5cd7-4139-a149-9f2736ff2ab5',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the monitor workspace. |
+| `ruleId` | `string` | Yes | Alert rule ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`alertRules.get`
+
+Gets the alert rule.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftsentinel.api.alertRules.get({
+	subscriptionId: 'd0cfe6b2-9ac0-4464-9919-dccaee2e48c0',
+	resourceGroupName: 'myRg',
+	workspaceName: 'myWorkspace',
+	ruleId: 'myFirstFusionRule',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the monitor workspace. |
+| `ruleId` | `string` | Yes | Alert rule ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  systemData?: {
+    createdBy?: string | null,
+    createdByType?: string | null,
+    createdAt?: string | null,
+    lastModifiedBy?: string | null,
+    lastModifiedByType?: string | null,
+    lastModifiedAt?: string | null
+  } | null,
+  kind?: string | null,
+  properties?: {
+    alertRuleTemplateName?: string | null,
+    description?: string | null,
+    displayName?: string | null,
+    enabled?: boolean | null,
+    lastModifiedUtc?: string | null,
+    severity?: string | null,
+    tactics?: string[] | null,
+    techniques?: string[] | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  systemData?: {
+    createdBy?: string | null,
+    createdByType?: string | null,
+    createdAt?: string | null,
+    lastModifiedBy?: string | null,
+    lastModifiedByType?: string | null,
+    lastModifiedAt?: string | null
+  } | null,
+  kind?: string | null,
+  properties?: {
+    displayNamesFilter?: string[] | null,
+    displayNamesExcludeFilter?: string[] | null,
+    productFilter?: string | null,
+    severitiesFilter?: string[] | null,
+    alertRuleTemplateName?: string | null,
+    description?: string | null,
+    displayName?: string | null,
+    enabled?: boolean | null,
+    lastModifiedUtc?: string | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  systemData?: {
+    createdBy?: string | null,
+    createdByType?: string | null,
+    createdAt?: string | null,
+    lastModifiedBy?: string | null,
+    lastModifiedByType?: string | null,
+    lastModifiedAt?: string | null
+  } | null,
+  kind?: string | null,
+  properties?: {
+    query?: string | null,
+    queryFrequency?: string | null,
+    queryPeriod?: string | null,
+    severity?: string | null,
+    triggerOperator?: string | null,
+    triggerThreshold?: number | null,
+    eventGroupingSettings?: {
+      aggregationKind?: string | null
+    } | null,
+    customDetails?: Record<string, string> | null,
+    entityMappings?: {
+      entityType?: string | null,
+      fieldMappings?: {
+        identifier?: string | null,
+        columnName?: string | null
+      }[] | null
+    }[] | null,
+    alertDetailsOverride?: {
+      alertDisplayNameFormat?: string | null,
+      alertDescriptionFormat?: string | null,
+      alertTacticsColumnName?: string | null,
+      alertSeverityColumnName?: string | null,
+      alertDynamicProperties?: {
+        alertProperty?: string | null,
+        value?: string | null
+      }[] | null
+    } | null,
+    alertRuleTemplateName?: string | null,
+    templateVersion?: string | null,
+    description?: string | null,
+    displayName?: string | null,
+    enabled?: boolean | null,
+    lastModifiedUtc?: string | null,
+    suppressionDuration?: string | null,
+    suppressionEnabled?: boolean | null,
+    tactics?: string[] | null,
+    techniques?: string[] | null,
+    incidentConfiguration?: {
+      createIncident?: boolean | null,
+      groupingConfiguration?: {
+        enabled?: boolean | null,
+        reopenClosedIncident?: boolean | null,
+        lookbackDuration?: string | null,
+        matchingMethod?: string | null,
+        groupByEntities?: string[] | null,
+        groupByAlertDetails?: string[] | null,
+        groupByCustomDetails?: string[] | null
+      } | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`alertRules.list`
+
+Gets all alert rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftsentinel.api.alertRules.list({ subscriptionId: 'd0cfe6b2-9ac0-4464-9919-dccaee2e48c0', resourceGroupName: 'myRg', workspaceName: 'myWorkspace' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the monitor workspace. |
+| `nextLink` | `string` | No | The `nextLink` of the previous page, to read the next one. The link carries the previous call's filters; it must be this route on management.azure.com. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  value?: (
+    {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      systemData?: {
+        createdBy?: string | null,
+        createdByType?: string | null,
+        createdAt?: string | null,
+        lastModifiedBy?: string | null,
+        lastModifiedByType?: string | null,
+        lastModifiedAt?: string | null
+      } | null,
+      kind?: string | null,
+      properties?: {
+        alertRuleTemplateName?: string | null,
+        description?: string | null,
+        displayName?: string | null,
+        enabled?: boolean | null,
+        lastModifiedUtc?: string | null,
+        severity?: string | null,
+        tactics?: string[] | null,
+        techniques?: string[] | null
+      } | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      systemData?: {
+        createdBy?: string | null,
+        createdByType?: string | null,
+        createdAt?: string | null,
+        lastModifiedBy?: string | null,
+        lastModifiedByType?: string | null,
+        lastModifiedAt?: string | null
+      } | null,
+      kind?: string | null,
+      properties?: {
+        displayNamesFilter?: string[] | null,
+        displayNamesExcludeFilter?: string[] | null,
+        productFilter?: string | null,
+        severitiesFilter?: string[] | null,
+        alertRuleTemplateName?: string | null,
+        description?: string | null,
+        displayName?: string | null,
+        enabled?: boolean | null,
+        lastModifiedUtc?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      systemData?: {
+        createdBy?: string | null,
+        createdByType?: string | null,
+        createdAt?: string | null,
+        lastModifiedBy?: string | null,
+        lastModifiedByType?: string | null,
+        lastModifiedAt?: string | null
+      } | null,
+      kind?: string | null,
+      properties?: {
+        query?: string | null,
+        queryFrequency?: string | null,
+        queryPeriod?: string | null,
+        severity?: string | null,
+        triggerOperator?: string | null,
+        triggerThreshold?: number | null,
+        eventGroupingSettings?: {
+          aggregationKind?: string | null
+        } | null,
+        customDetails?: Record<string, string> | null,
+        entityMappings?: {
+          entityType?: string | null,
+          fieldMappings?: {
+            identifier?: string | null,
+            columnName?: string | null
+          }[] | null
+        }[] | null,
+        alertDetailsOverride?: {
+          alertDisplayNameFormat?: string | null,
+          alertDescriptionFormat?: string | null,
+          alertTacticsColumnName?: string | null,
+          alertSeverityColumnName?: string | null,
+          alertDynamicProperties?: {
+            alertProperty?: string | null,
+            value?: string | null
+          }[] | null
+        } | null,
+        alertRuleTemplateName?: string | null,
+        templateVersion?: string | null,
+        description?: string | null,
+        displayName?: string | null,
+        enabled?: boolean | null,
+        lastModifiedUtc?: string | null,
+        suppressionDuration?: string | null,
+        suppressionEnabled?: boolean | null,
+        tactics?: string[] | null,
+        techniques?: string[] | null,
+        incidentConfiguration?: {
+          createIncident?: boolean | null,
+          groupingConfiguration?: {
+            enabled?: boolean | null,
+            reopenClosedIncident?: boolean | null,
+            lookbackDuration?: string | null,
+            matchingMethod?: string | null,
+            groupByEntities?: string[] | null,
+            groupByAlertDetails?: string[] | null,
+            groupByCustomDetails?: string[] | null
+          } | null
+        } | null
+      } | null
+    }
+  )[] | null,
+  nextLink?: string | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## triggerRun
+
+`alertRules.triggerRun`
+
+Triggers an analytics rule run (preview). Runs the rule now; incidents it creates trigger automation. The run starts in the background: the answer is `{status: "Running", location}`, and alertRuleRuns.list shows the run and its result.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftsentinel.api.alertRules.triggerRun({
+	properties: { executionTimeUtc: '2022-12-22T15:37:03.074Z' },
+	resourceGroupName: 'myRg',
+	ruleId: '65360bb0-8986-4ade-a89d-af3cf44d28aa',
+	subscriptionId: 'd0cfe6b2-9ac0-4464-9919-dccaee2e48c0',
+	workspaceName: 'myWorkspace',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the monitor workspace. |
+| `ruleId` | `string` | Yes | Alert rule ID |
+| `properties` | `object` | Yes | The Analytics Rule Run Trigger properties |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  executionTimeUtc: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  location?: string,
+  retryAfterSeconds?: number
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

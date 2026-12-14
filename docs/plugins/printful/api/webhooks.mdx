@@ -1,0 +1,321 @@
+---
+title: "Printful API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Printful API reference for Webhooks: 6 `printful.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Printful API reference](/plugins/printful/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## configure
+
+`webhooks.configure`
+
+Set up webhook configuration. Printful POST /v2/webhooks.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.printful.api.webhooks.configure({
+	events: [{ type: 'bool' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | No | Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. |
+| `default_url` | `string \| null` | No | Webhook URL (HTTPS-only) that will receive store's event notifications if no URL is set for the event. |
+| `expires_at` | `string \| null` | No | Date-time indicating when the configuration should expire. The default value is `null` meaning it won't expire. |
+| `events` | `object[]` | Yes | Array of enabled webhook event configurations |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+(
+  {
+    type: string,
+    url?: string | null
+  } | (any & {
+    type: string,
+    url?: string | null
+  })& {
+    params?: {
+      name?: products,
+      value?: {
+        id?: number
+      }[]
+    }[]
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Response status code `200` |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+(any & {
+  default_url?: string | null | null,
+  expires_at?: string | null | null,
+  events?: {
+    type?: string | null,
+    url?: string | null | null,
+    params?: {
+      name?: string | null,
+      value?: any | null
+    }[] | null
+  }[] | null,
+  public_key?: string | null
+})& {
+  secret_key?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## configureEvent
+
+`webhooks.configureEvent`
+
+Set up event configuration. Printful POST /v2/webhooks/&#123;eventType&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.printful.api.webhooks.configureEvent({ eventType: 'northwind-eventtype', type: 'bool' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | No | Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. |
+| `eventType` | `string` | Yes | Event type |
+| `type` | `string` | Yes | Event type. The dropdown shows values required for webhook event configuration. During the setup of a new webhook event please check this dropdown if the event does not require additional parameters to be set. |
+| `url` | `string \| null` | No | Webhook URL (HTTPS-only) that will receive the event notifications. |
+| `params` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="params full type">
+
+```text
+{
+  name?: products,
+  value?: {
+    id?: number
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Response status code `200` |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  type?: string | null,
+  url?: string | null | null,
+  params?: {
+    name?: string | null,
+    value?: any | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disable
+
+`webhooks.disable`
+
+Disable webhook support. Printful DELETE /v2/webhooks.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.printful.api.webhooks.disable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | No | Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Printful accepted the call; it answered with no body. |
+
+
+
+---
+
+## disableEvent
+
+`webhooks.disableEvent`
+
+Disable support for event. Printful DELETE /v2/webhooks/&#123;eventType&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.printful.api.webhooks.disableEvent({ eventType: 'northwind-eventtype' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | No | Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. |
+| `eventType` | `string` | Yes | Event type |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Printful accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get webhook configuration. Printful GET /v2/webhooks.
+
+**Risk:** `read`
+
+```ts
+await corsair.printful.api.webhooks.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | No | Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. |
+| `show_expired` | `boolean` | No | If this parameter is passed with value `true`, expired settings will be returned instead of a 404 warning. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Response status code `200` |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  default_url?: string | null | null,
+  expires_at?: string | null | null,
+  events?: {
+    type?: string | null,
+    url?: string | null | null,
+    params?: {
+      name?: string | null,
+      value?: any | null
+    }[] | null
+  }[] | null,
+  public_key?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEvent
+
+`webhooks.getEvent`
+
+Get event configuration. Printful GET /v2/webhooks/&#123;eventType&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.printful.api.webhooks.getEvent({ eventType: 'northwind-eventtype' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | No | Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. |
+| `eventType` | `string` | Yes | Event type |
+| `show_expired` | `boolean` | No | If this parameter is passed with value `true`, expired settings will be returned instead of a 404 warning. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Response status code `200` |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  type?: string | null,
+  url?: string | null | null,
+  params?: {
+    name?: string | null,
+    value?: any | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

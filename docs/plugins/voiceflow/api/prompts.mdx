@@ -1,0 +1,369 @@
+---
+title: "Voiceflow API: Prompts"
+sidebarTitle: "Prompts"
+description: "Voiceflow API reference for Prompts: 6 `voiceflow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Voiceflow API reference](/plugins/voiceflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`prompts.create`
+
+Creates a prompt, which is a system message plus optional model settings that a workflow step in prompt mode sends to the model. The prompt belongs to nothing until a step holds its ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.prompts.create({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main', system: 'You are a helpful support agent for Northstar Supply.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `name` | `string` | No | Defaults to "Untitled prompt", as the editor names one. |
+| `system` | `string` | Yes | Plain text; markdown is not interpreted. &#123;variable_name&#125; inserts a variable or entity, &#123;variable_name.path&#125; a field of a variable. Escape a literal &#123; or \\ with a backslash. A name matching neither is stored as literal text and reported in unresolvedReferences; secrets are not available here. |
+| `settings` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  model?: gpt-3.5-turbo-1106 | gpt-3.5-turbo | gpt-4 | gpt-4o | gpt-4o-mini | gpt-4.1-2025-04-14 | gpt-4.1-mini-2025-04-14 | gpt-4.1-nano-2025-04-14 | gpt-o3-mini | o3-2025-04-16 | o4-mini-2025-04-16 | gpt-5 | gpt-5-mini | gpt-5-nano | gpt-5.2 | gpt-5.4 | gpt-5.4-mini | gpt-5.5 | gpt-5.6-sol | gpt-5.6-terra | gpt-5.6-luna | gpt-6-sol | gpt-6-luna | gpt-6.1-sol | gpt-realtime | gpt-live-1 | claude-4-opus | claude-4-sonnet | claude-4.5-sonnet | claude-4.6-sonnet | claude-4.5-haiku | claude-4.5-opus | claude-4.7-opus | bedrock-claude-4-sonnet | bedrock-claude-4.5-sonnet | bedrock-claude-4.6-sonnet | bedrock-claude-5-sonnet | bedrock-claude-5.5-sonnet | bedrock-claude-4.5-haiku | bedrock-claude-5.5-haiku | bedrock-claude-4.5-opus | bedrock-claude-4.7-opus | bedrock-claude-4.8-opus | voiceflow-core-4.0 | voiceflow-core-4.1 | voiceflow-core-4.2 | voiceflow-flash-4.2 | gemini-2.5-pro | gemini-2.5-flash | gemini-live-2.5-flash | gemini-3-flash | gemini-3.5-flash | gemini-3.1-pro | gpt-oss-20b | gpt-oss-120b | llama-guard-4 | llama-3.1-instant | llama-3.3-versatile | qwen3.6-27b | grok-4.6 | voiceflow-flash-4.1 | kimi-k3 | gemini-flash-2 | gpt-4-turbo | claude-3.5-haiku | claude-3-opus | claude-3.7-sonnet | claude-v2 | llama-3.2-1b-preview | gemini-pro-1.5 | claude-3-haiku | claude-3-sonnet | text-davinci-003 | claude-v1 | claude-instant-v1 | deep-seek-r1-distill-llama-70B | claude-3.5-sonnet,
+  maxTokens?: number,
+  temperature?: number,
+  responseFormat?: string,
+  reasoningEffort?: off | adaptive | minimal | low | medium | high | null,
+  serviceTier?: default | flex | priority | null,
+  useStructuredOutput?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `object \| null` | No | — |
+| `unresolvedReferences` | `object[] \| null` | No | References this write kept as literal text instead of binding, each with the reason. The write still succeeded. |
+
+<AccordionGroup>
+<Accordion title="prompt full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  system?: string | null,
+  settings?: {
+    model?: string | null,
+    maxTokens?: number | null,
+    temperature?: number | null,
+    responseFormat?: string | null,
+    reasoningEffort?: string | null | null,
+    serviceTier?: string | null | null,
+    useStructuredOutput?: boolean | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  createdByID?: number | null,
+  updatedByID?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="unresolvedReferences full type">
+
+```text
+{
+  path?: string | null,
+  token?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`prompts.delete`
+
+Deletes a prompt and the messages it holds. The call does not check which workflow step or condition holds the ID, so confirm nothing uses it first. The response carries only a confirmation message, so refetch the prompts to see what is left.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.prompts.delete({ promptID: '6745c1a9e3b0f2a1d4c8e90b', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promptID` | `string` | Yes | The ID of the prompt to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the deletion. |
+
+
+
+---
+
+## get
+
+`prompts.get`
+
+Returns one prompt by ID. A prompt is the system text and model settings a workflow step in prompt mode sends to the model.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.prompts.get({ promptID: '6745c1a9e3b0f2a1d4c8e90b', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promptID` | `string` | Yes | The ID of the prompt to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="prompt full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  system?: string | null,
+  settings?: {
+    model?: string | null,
+    maxTokens?: number | null,
+    temperature?: number | null,
+    responseFormat?: string | null,
+    reasoningEffort?: string | null | null,
+    serviceTier?: string | null | null,
+    useStructuredOutput?: boolean | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  createdByID?: number | null,
+  updatedByID?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMany
+
+`prompts.getMany`
+
+Reads several prompts by ID in one call. An ID that matches no prompt in the environment is reported instead of failing the request.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.prompts.getMany({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	ids: ['6745c1a9e3b0f2a1d4c8e906'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `ids` | `string[]` | Yes | Prompt IDs to read. Duplicates are ignored; at most 50 distinct IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompts` | `object[] \| null` | No | The prompts found, in request order. |
+| `missing` | `string[] \| null` | No | Requested IDs that match no prompt in this environment, in request order. |
+
+<AccordionGroup>
+<Accordion title="prompts full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  system?: string | null,
+  settings?: {
+    model?: string | null,
+    maxTokens?: number | null,
+    temperature?: number | null,
+    responseFormat?: string | null,
+    reasoningEffort?: string | null | null,
+    serviceTier?: string | null | null,
+    useStructuredOutput?: boolean | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  createdByID?: number | null,
+  updatedByID?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`prompts.update`
+
+Changes a prompt's name, its system text, or its whole settings object, and edits it in place so the step that uses it keeps pointing at the same ID. The `settings` value you send replaces the stored one, and an empty object returns it to the project defaults.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.prompts.update({
+	promptID: '6745c1a9e3b0f2a1d4c8e90b',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	system: 'You are a concise support agent for Northstar Supply.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promptID` | `string` | Yes | The ID of the prompt to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `name` | `string` | No | — |
+| `system` | `string` | No | Plain text; markdown is not interpreted. &#123;variable_name&#125; inserts a variable or entity, &#123;variable_name.path&#125; a field of a variable. Escape a literal &#123; or \\ with a backslash. A name matching neither is stored as literal text and reported in unresolvedReferences; secrets are not available here. |
+| `settings` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  model?: gpt-3.5-turbo-1106 | gpt-3.5-turbo | gpt-4 | gpt-4o | gpt-4o-mini | gpt-4.1-2025-04-14 | gpt-4.1-mini-2025-04-14 | gpt-4.1-nano-2025-04-14 | gpt-o3-mini | o3-2025-04-16 | o4-mini-2025-04-16 | gpt-5 | gpt-5-mini | gpt-5-nano | gpt-5.2 | gpt-5.4 | gpt-5.4-mini | gpt-5.5 | gpt-5.6-sol | gpt-5.6-terra | gpt-5.6-luna | gpt-6-sol | gpt-6-luna | gpt-6.1-sol | gpt-realtime | gpt-live-1 | claude-4-opus | claude-4-sonnet | claude-4.5-sonnet | claude-4.6-sonnet | claude-4.5-haiku | claude-4.5-opus | claude-4.7-opus | bedrock-claude-4-sonnet | bedrock-claude-4.5-sonnet | bedrock-claude-4.6-sonnet | bedrock-claude-5-sonnet | bedrock-claude-5.5-sonnet | bedrock-claude-4.5-haiku | bedrock-claude-5.5-haiku | bedrock-claude-4.5-opus | bedrock-claude-4.7-opus | bedrock-claude-4.8-opus | voiceflow-core-4.0 | voiceflow-core-4.1 | voiceflow-core-4.2 | voiceflow-flash-4.2 | gemini-2.5-pro | gemini-2.5-flash | gemini-live-2.5-flash | gemini-3-flash | gemini-3.5-flash | gemini-3.1-pro | gpt-oss-20b | gpt-oss-120b | llama-guard-4 | llama-3.1-instant | llama-3.3-versatile | qwen3.6-27b | grok-4.6 | voiceflow-flash-4.1 | kimi-k3 | gemini-flash-2 | gpt-4-turbo | claude-3.5-haiku | claude-3-opus | claude-3.7-sonnet | claude-v2 | llama-3.2-1b-preview | gemini-pro-1.5 | claude-3-haiku | claude-3-sonnet | text-davinci-003 | claude-v1 | claude-instant-v1 | deep-seek-r1-distill-llama-70B | claude-3.5-sonnet,
+  maxTokens?: number,
+  temperature?: number,
+  responseFormat?: string,
+  reasoningEffort?: off | adaptive | minimal | low | medium | high | null,
+  serviceTier?: default | flex | priority | null,
+  useStructuredOutput?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the update. |
+| `unresolvedReferences` | `object[] \| null` | No | References this write kept as literal text instead of binding, each with the reason. The write still succeeded. |
+
+<AccordionGroup>
+<Accordion title="unresolvedReferences full type">
+
+```text
+{
+  path?: string | null,
+  token?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSettings
+
+`prompts.updateSettings`
+
+Changes individual model settings of a prompt, such as the model or the temperature, without resending the whole settings object. A key set to null is rejected, so clearing a key goes through the prompt update call.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.prompts.updateSettings({
+	promptID: '6745c1a9e3b0f2a1d4c8e90b',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	model: 'gpt-4o-mini',
+	temperature: 0.3,
+	maxTokens: 400,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promptID` | `string` | Yes | The ID of the prompt to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `model` | `gpt-3.5-turbo-1106 \| gpt-3.5-turbo \| gpt-4 \| gpt-4o \| gpt-4o-mini \| gpt-4.1-2025-04-14 \| gpt-4.1-mini-2025-04-14 \| gpt-4.1-nano-2025-04-14 \| gpt-o3-mini \| o3-2025-04-16 \| o4-mini-2025-04-16 \| gpt-5 \| gpt-5-mini \| gpt-5-nano \| gpt-5.2 \| gpt-5.4 \| gpt-5.4-mini \| gpt-5.5 \| gpt-5.6-sol \| gpt-5.6-terra \| gpt-5.6-luna \| gpt-6-sol \| gpt-6-luna \| gpt-6.1-sol \| gpt-realtime \| gpt-live-1 \| claude-4-opus \| claude-4-sonnet \| claude-4.5-sonnet \| claude-4.6-sonnet \| claude-4.5-haiku \| claude-4.5-opus \| claude-4.7-opus \| bedrock-claude-4-sonnet \| bedrock-claude-4.5-sonnet \| bedrock-claude-4.6-sonnet \| bedrock-claude-5-sonnet \| bedrock-claude-5.5-sonnet \| bedrock-claude-4.5-haiku \| bedrock-claude-5.5-haiku \| bedrock-claude-4.5-opus \| bedrock-claude-4.7-opus \| bedrock-claude-4.8-opus \| voiceflow-core-4.0 \| voiceflow-core-4.1 \| voiceflow-core-4.2 \| voiceflow-flash-4.2 \| gemini-2.5-pro \| gemini-2.5-flash \| gemini-live-2.5-flash \| gemini-3-flash \| gemini-3.5-flash \| gemini-3.1-pro \| gpt-oss-20b \| gpt-oss-120b \| llama-guard-4 \| llama-3.1-instant \| llama-3.3-versatile \| qwen3.6-27b \| grok-4.6 \| voiceflow-flash-4.1 \| kimi-k3 \| gemini-flash-2 \| gpt-4-turbo \| claude-3.5-haiku \| claude-3-opus \| claude-3.7-sonnet \| claude-v2 \| llama-3.2-1b-preview \| gemini-pro-1.5 \| claude-3-haiku \| claude-3-sonnet \| text-davinci-003 \| claude-v1 \| claude-instant-v1 \| deep-seek-r1-distill-llama-70B \| claude-3.5-sonnet` | No | — |
+| `maxTokens` | `number` | No | — |
+| `temperature` | `number` | No | — |
+| `responseFormat` | `string` | No | — |
+| `reasoningEffort` | `off \| adaptive \| minimal \| low \| medium \| high` | No | — |
+| `serviceTier` | `default \| flex \| priority` | No | — |
+| `useStructuredOutput` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the update. |
+
+
+
+---
+

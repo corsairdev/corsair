@@ -1,0 +1,436 @@
+---
+title: "Paycor API: Employee Direct Deposits"
+sidebarTitle: "Employee Direct Deposits"
+description: "Paycor API reference for Employee Direct Deposits: 7 `paycor.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Paycor API reference](/plugins/paycor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createDirectDeposits
+
+`employeeDirectDeposits.createDirectDeposits`
+
+Add Employee Direct Deposit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paycor.api.employeeDirectDeposits.createDirectDeposits({
+	employeeId: 'b706c508-b0a6-0000-0000-000050ea0300',
+	accountType: 'Checking',
+	accountName: 'John Doe',
+	frequency: 'EveryPayPeriod',
+	directDepositType: 'Net',
+	onHold: true,
+	amount: 22.22,
+	rate: 0.84,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Id of employee for which you want to add Direct Deposits |
+| `accountType` | `Checking \| Savings` | Yes | Enumeration of valid Types of Account values. |
+| `accountNumber` | `string \| null` | No | The bank account number where the direct deposit is directed. |
+| `accountName` | `string \| null` | No | The name associated with the bank account where the direct deposit is directed. |
+| `routingNumber` | `string \| null` | No | The bank routing number where the direct deposit is directed. |
+| `frequency` | `EveryPayPeriod \| FirstPayPeriodOfMonth \| SecondPayPeriodOfMonth \| ThirdPayPeriodOfMonth \| FourthPayPeriodOfMonth \| EveryNotThirdNotFifth \| FirstAndThirdPayPeriod \| SecondAndFourthPayPeriod \| LastPayPeriod \| SpecialOccurrence \| FirstAndSecondPayPeriod` | Yes | Enumeration of valid Pay Frequency values. |
+| `deductionCode` | `string \| null` | No | — |
+| `directDepositType` | `Net \| Partial` | No | Enumeration of valid Types of Direct Deposit values. |
+| `onHold` | `boolean` | Yes | Whether any money should be deposited into the direct deposit account. |
+| `amount` | `number \| null` | No | Fixed, recurring dollar amount. |
+| `rate` | `number \| null` | No | Percentage of the paycheck to be deposited into the direct deposit account |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceUrl?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createHsaAccounts
+
+`employeeDirectDeposits.createHsaAccounts`
+
+Add Employee HSA Account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paycor.api.employeeDirectDeposits.createHsaAccounts({
+	employeeId: 'b706c508-b0a6-0000-0000-000050ea0300',
+	accountType: 'Checking',
+	accountNumber: '0000001234567',
+	frequency: 'EveryPayPeriod',
+	deductionCode: 'Pension',
+	onHold: true,
+	amount: 22.22,
+	rate: 0.84,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | ID of employee for which you want to add HSA Direct Deposits |
+| `accountType` | `Checking \| Savings` | Yes | Enumeration of valid Types of Account values. |
+| `accountNumber` | `string` | Yes | The bank account number where the HSA direct deposit is directed. |
+| `routingNumber` | `string \| null` | No | The bank routing number where the HSA direct deposit is directed. |
+| `frequency` | `EveryPayPeriod \| FirstPayPeriodOfMonth \| SecondPayPeriodOfMonth \| ThirdPayPeriodOfMonth \| FourthPayPeriodOfMonth \| EveryNotThirdNotFifth \| FirstAndThirdPayPeriod \| SecondAndFourthPayPeriod \| LastPayPeriod \| SpecialOccurrence \| FirstAndSecondPayPeriod` | Yes | Enumeration of valid Pay Frequency values. |
+| `deductionCode` | `string` | Yes | Unique deduction code set at the legal entity or tenant level. |
+| `onHold` | `boolean` | Yes | Whether any money should be deposited into the HSA direct deposit account. |
+| `amount` | `number \| null` | No | Fixed, recurring dollar amount. |
+| `rate` | `number \| null` | No | Percentage of the paycheck to be deposited into the HSA direct deposit account |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceUrl?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`employeeDirectDeposits.get`
+
+View Employee Direct Deposit Information by Direct Deposit Id Optional Data Access: Include Unmasked Direct Deposit Account Number.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.employeeDirectDeposits.get({ employeeId: 'b706c508-b0a6-0000-0000-000050ea0300', directDepositId: '89610735-e570-0000-0000-000066000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | ID of employee for which you want to get Direct Deposits |
+| `directDepositId` | `string` | Yes | ID of an employee direct deposit which you want to retrieve |
+| `includeUnmaskedAccountNumber` | `boolean` | No | Option to unmask account number if set to true. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  accountType?: string | null,
+  maskedAccountNumber?: string | null | null,
+  unmaskedAccountNumber?: string | null | null,
+  accountName?: string | null | null,
+  routingNumber?: string | null | null,
+  bankName?: string | null | null,
+  frequency?: string | null,
+  deductionCode?: string | null | null,
+  directDepositType?: string | null,
+  onHold?: boolean | null | null,
+  amount?: number | null | null,
+  rate?: number | null | null,
+  employee?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDirectDeposits
+
+`employeeDirectDeposits.listDirectDeposits`
+
+View Employee Direct Deposit Information by Employee Id. Pass the response continuationToken to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.employeeDirectDeposits.listDirectDeposits({ employeeId: 'b706c508-b0a6-0000-0000-000050ea0300' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | ID of employee for which you want to get Direct Deposits |
+| `continuationToken` | `string \| null` | No | Token to get next set of direct deposits |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  hasMoreResults?: boolean | null,
+  continuationToken?: string | null | null,
+  additionalResultsUrl?: string | null | null,
+  records?: {
+    id?: string | null,
+    accountType?: string | null,
+    maskedAccountNumber?: string | null | null,
+    unmaskedAccountNumber?: string | null | null,
+    accountName?: string | null | null,
+    routingNumber?: string | null | null,
+    bankName?: string | null | null,
+    frequency?: string | null,
+    deductionCode?: string | null | null,
+    directDepositType?: string | null,
+    onHold?: boolean | null | null,
+    amount?: number | null | null,
+    rate?: number | null | null,
+    employee?: {
+      id?: string | null | null,
+      url?: string | null | null
+    } | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listHsaAccounts
+
+`employeeDirectDeposits.listHsaAccounts`
+
+View Employee HSA Account Information. Pass the response continuationToken to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.employeeDirectDeposits.listHsaAccounts({ employeeId: 'b706c508-b0a6-0000-0000-000050ea0300' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | ID of employee for whom you want to get HSA Direct Deposits |
+| `continuationToken` | `string \| null` | No | Token to get next set of HSA Direct Deposits |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  hasMoreResults?: boolean | null,
+  continuationToken?: string | null | null,
+  additionalResultsUrl?: string | null | null,
+  records?: {
+    id?: string | null,
+    accountType?: string | null,
+    maskedAccountNumber?: string | null | null,
+    unmaskedAccountNumber?: string | null | null,
+    accountName?: string | null | null,
+    routingNumber?: string | null | null,
+    bankName?: string | null | null,
+    frequency?: string | null,
+    deductionCode?: string | null | null,
+    directDepositType?: string | null,
+    onHold?: boolean | null | null,
+    amount?: number | null | null,
+    rate?: number | null | null,
+    employee?: {
+      id?: string | null | null,
+      url?: string | null | null
+    } | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateDirectDeposits
+
+`employeeDirectDeposits.updateDirectDeposits`
+
+Update Employee Direct Deposit Information.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paycor.api.employeeDirectDeposits.updateDirectDeposits({
+	employeeId: 'b706c508-b0a6-0000-0000-000050ea0300',
+	id: '5e699a0d-0000-0000-0000-0007d54d9839',
+	accountType: 'Checking',
+	accountName: 'John Doe',
+	frequency: 'EveryPayPeriod',
+	directDepositType: 'Net',
+	onHold: true,
+	amount: 22.22,
+	rate: 0.84,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | ID of employee for which you want to update Direct Deposit |
+| `id` | `string` | Yes | Unique identifier of the employee direct deposit in Paycor's system. Generated by Paycor. |
+| `accountType` | `Checking \| Savings` | Yes | Enumeration of valid Types of Account values. |
+| `accountNumber` | `string \| null` | No | The bank account number where the direct deposit is directed. |
+| `accountName` | `string \| null` | No | The name associated with the bank account where the direct deposit is directed. |
+| `routingNumber` | `string \| null` | No | The bank routing number where the direct deposit is directed. |
+| `frequency` | `EveryPayPeriod \| FirstPayPeriodOfMonth \| SecondPayPeriodOfMonth \| ThirdPayPeriodOfMonth \| FourthPayPeriodOfMonth \| EveryNotThirdNotFifth \| FirstAndThirdPayPeriod \| SecondAndFourthPayPeriod \| LastPayPeriod \| SpecialOccurrence \| FirstAndSecondPayPeriod` | Yes | Enumeration of valid Pay Frequency values. |
+| `directDepositType` | `Net \| Partial` | No | Enumeration of valid Types of Direct Deposit values. |
+| `onHold` | `boolean` | Yes | Whether any money should be deposited into the direct deposit account. |
+| `amount` | `number \| null` | No | Fixed, recurring dollar amount. |
+| `rate` | `number \| null` | No | Percentage of the paycheck to be deposited into the direct deposit account |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceUrl?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateHsaAccounts
+
+`employeeDirectDeposits.updateHsaAccounts`
+
+Update Employee HSA Account Information.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paycor.api.employeeDirectDeposits.updateHsaAccounts({
+	employeeId: 'b706c508-b0a6-0000-0000-000050ea0300',
+	id: '5e699a0d-0000-0000-0000-0007d54d9839',
+	accountType: 'Checking',
+	frequency: 'EveryPayPeriod',
+	onHold: true,
+	amount: 22.22,
+	rate: 0.84,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | ID of employee for which you want to update HSA Direct Deposits |
+| `id` | `string` | Yes | Unique identifier of the employee hsa direct deposit in Paycor's system. Generated by Paycor. |
+| `accountType` | `Checking \| Savings` | Yes | Enumeration of valid Types of Account values. |
+| `accountNumber` | `string \| null` | No | The bank account number where the HSA direct deposit is directed. |
+| `routingNumber` | `string \| null` | No | The bank routing number where the HSA direct deposit is directed. |
+| `frequency` | `EveryPayPeriod \| FirstPayPeriodOfMonth \| SecondPayPeriodOfMonth \| ThirdPayPeriodOfMonth \| FourthPayPeriodOfMonth \| EveryNotThirdNotFifth \| FirstAndThirdPayPeriod \| SecondAndFourthPayPeriod \| LastPayPeriod \| SpecialOccurrence \| FirstAndSecondPayPeriod` | Yes | Enumeration of valid Pay Frequency values. |
+| `onHold` | `boolean` | Yes | Whether any money should be deposited into the HSA direct deposit account. |
+| `amount` | `number \| null` | No | Fixed, recurring dollar amount. |
+| `rate` | `number \| null` | No | Percentage of the paycheck to be deposited into the HSA direct deposit account |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceUrl?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

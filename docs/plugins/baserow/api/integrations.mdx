@@ -1,0 +1,757 @@
+---
+title: "Baserow API: Integrations"
+sidebarTitle: "Integrations"
+description: "Baserow API reference for Integrations: 10 `baserow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Baserow API reference](/plugins/baserow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## completeMcpServerOauth
+
+`integrations.completeMcpServerOauth`
+
+Finishes connecting an account to an MCP server with the code the provider redirected back with. Only the user who started the sign-in can finish it.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.integrations.completeMcpServerOauth({ state: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string` | Yes | — |
+| `code` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `application_id` | `number \| null` | No | — |
+| `type` | `any \| null` | No | The type of the integration. |
+| `name` | `any \| null` | No | — |
+| `order` | `string \| null` | No | Lowest first. |
+
+
+
+---
+
+## create
+
+`integrations.create`
+
+Creates a new integration. (POST /api/application/&#123;application_id&#125;/integrations/)
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.integrations.create({ application_id: 1, name: 'example', type: 'local_baserow' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `application_id` | `number \| string` | Yes | Creates an integration for the application related to the provided value. |
+| `before_id` | `number` | No | If provided, creates the integration before the integration with the given id. |
+| `type` | `local_baserow \| smtp \| ai \| slack_bot \| mcp_server` | Yes | The type of the integration. * `local_baserow` - local_baserow * `smtp` - smtp * `ai` - ai * `slack_bot` - slack_bot * `mcp_server` - mcp_server |
+| `name` | `string` | Yes | — |
+| `authorized_subject_id` | `number \| null` | No | The ID of the subject whose permissions authenticate the integration. |
+| `authorized_subject_type` | `auth.User \| never \| null \| null` | No | — |
+| `host` | `string` | No | The SMTP server hostname or IP address. |
+| `port` | `number` | No | The SMTP server port. |
+| `use_tls` | `boolean` | No | Whether to upgrade the connection with STARTTLS. |
+| `use_ssl` | `boolean` | No | Whether to connect with implicit SSL/TLS, usually on port 465. |
+| `username` | `string \| null` | No | The SMTP username for authentication. |
+| `password` | `string \| null` | No | The SMTP password. Write-only: it is never returned, see `has_password`. Omit it to keep the stored password; send an empty string or null to clear it. |
+| `ai_settings` | `any` | No | Per-provider AI settings overrides. On update, omit a provider's `api_key` to keep the stored one; it must be supplied again when any other connection setting of that provider changes. |
+| `token` | `string` | No | The Bot User OAuth Token. Write-only: it is never returned, see `has_token`. Omit it on an update to keep the stored token. |
+| `url` | `string` | No | The Streamable HTTP endpoint of the MCP server. |
+| `auth_type` | `none \| header \| oauth` | No | * `none` - None * `header` - Header * `oauth` - Oauth |
+| `auth_header_name` | `string` | No | The header that carries the credential, e.g. Authorization. |
+| `auth_header_value` | `string` | No | The credential sent in the auth header. Write-only: it is never returned, see `has_auth_header_value`. Omit it on an update to keep the stored value. |
+| `oauth_client_id` | `string` | No | The OAuth client id, entered by an editor or registered by Baserow. |
+| `oauth_client_secret` | `string` | No | The OAuth client secret. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  application_id?: number | null,
+  type?: any | null,
+  name?: any | null,
+  order?: string | null,
+  context_data?: {
+    databases?: {
+      id?: number | null,
+      name?: string | null,
+      order?: number | null,
+      type?: any | null,
+      workspace?: {
+        id?: number | null,
+        name?: string | null,
+        generative_ai_models_enabled?: any | null
+      } | null,
+      created_on?: string | null,
+      last_viewed?: string | null | null,
+      pending_count?: number | null,
+      tables?: {
+        id?: number | null,
+        database_id?: number | null,
+        name?: string | null,
+        is_data_sync?: boolean | null,
+        is_two_way_data_sync?: boolean | null
+      }[] | null,
+      views?: {
+        id?: number | null,
+        table_id?: number | null,
+        name?: string | null
+      }[] | null
+    }[] | null
+  } | null,
+  authorized_subject?: any | null
+} | {
+  id?: number | null,
+  application_id?: number | null,
+  type?: any | null,
+  name?: any | null,
+  order?: string | null,
+  host?: string | null,
+  port?: number | null,
+  use_tls?: boolean | null,
+  use_ssl?: boolean | null,
+  username?: string | null | null,
+  has_password?: boolean | null
+} | {
+  id?: number | null,
+  application_id?: number | null,
+  type?: any | null,
+  name?: any | null,
+  order?: string | null,
+  ai_settings?: any | null
+} | {
+  id?: number | null,
+  application_id?: number | null,
+  type?: any | null,
+  name?: any | null,
+  order?: string | null,
+  has_token?: boolean | null
+} | {
+  id?: number | null,
+  application_id?: number | null,
+  type?: any | null,
+  name?: any | null,
+  order?: string | null,
+  url?: string | null,
+  auth_type?: string | null,
+  auth_header_name?: string | null,
+  oauth_client_id?: string | null,
+  oauth_client_source?: any | null,
+  oauth_connected?: boolean | null,
+  oauth_connected_at?: string | null | null,
+  tools?: {
+    name?: any | null,
+    title?: any | null,
+    description?: any | null,
+    input_schema?: any | null,
+    annotations?: any | null | null,
+    enabled?: boolean | null,
+    ask_first?: boolean | null,
+    changes_data?: boolean | null,
+    changed_since_review?: boolean | null,
+    removed?: boolean | null,
+    definition_hash?: any | null
+  }[] | null,
+  has_auth_header_value?: boolean | null,
+  has_oauth_client_secret?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`integrations.delete`
+
+Deletes the integration related by the given id.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.integrations.delete({ integration_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `integration_id` | `number \| string` | Yes | The id of the integration |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## disconnectMcpServerOauth
+
+`integrations.disconnectMcpServerOauth`
+
+Forgets the account connected to an MCP server.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.integrations.disconnectMcpServerOauth({ integration_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integration_id` | `number \| string` | Yes | The id of the MCP server integration. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `application_id` | `number \| null` | No | — |
+| `type` | `any \| null` | No | The type of the integration. |
+| `name` | `any \| null` | No | — |
+| `order` | `string \| null` | No | Lowest first. |
+
+
+
+---
+
+## list
+
+`integrations.list`
+
+Lists all the integrations of the application related to the provided parameter if the user has access to the related application's workspace. If the workspace is related to a template, then this endpoint will be publicly accessible.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.integrations.list({ application_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `application_id` | `number \| string` | Yes | Returns only the integrations of the application related to the provided Id. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: number | null,
+    application_id?: number | null,
+    type?: any | null,
+    name?: any | null,
+    order?: string | null,
+    context_data?: {
+      databases?: {
+        id?: number | null,
+        name?: string | null,
+        order?: number | null,
+        type?: any | null,
+        workspace?: {
+          id?: number | null,
+          name?: string | null,
+          generative_ai_models_enabled?: any | null
+        } | null,
+        created_on?: string | null,
+        last_viewed?: string | null | null,
+        pending_count?: number | null,
+        tables?: {
+          id?: number | null,
+          database_id?: number | null,
+          name?: string | null,
+          is_data_sync?: boolean | null,
+          is_two_way_data_sync?: boolean | null
+        }[] | null,
+        views?: {
+          id?: number | null,
+          table_id?: number | null,
+          name?: string | null
+        }[] | null
+      }[] | null
+    } | null,
+    authorized_subject?: any | null
+  } | {
+    id?: number | null,
+    application_id?: number | null,
+    type?: any | null,
+    name?: any | null,
+    order?: string | null,
+    host?: string | null,
+    port?: number | null,
+    use_tls?: boolean | null,
+    use_ssl?: boolean | null,
+    username?: string | null | null,
+    has_password?: boolean | null
+  } | {
+    id?: number | null,
+    application_id?: number | null,
+    type?: any | null,
+    name?: any | null,
+    order?: string | null,
+    ai_settings?: any | null
+  } | {
+    id?: number | null,
+    application_id?: number | null,
+    type?: any | null,
+    name?: any | null,
+    order?: string | null,
+    has_token?: boolean | null
+  } | {
+    id?: number | null,
+    application_id?: number | null,
+    type?: any | null,
+    name?: any | null,
+    order?: string | null,
+    url?: string | null,
+    auth_type?: string | null,
+    auth_header_name?: string | null,
+    oauth_client_id?: string | null,
+    oauth_client_source?: any | null,
+    oauth_connected?: boolean | null,
+    oauth_connected_at?: string | null | null,
+    tools?: {
+      name?: any | null,
+      title?: any | null,
+      description?: any | null,
+      input_schema?: any | null,
+      annotations?: any | null | null,
+      enabled?: boolean | null,
+      ask_first?: boolean | null,
+      changes_data?: boolean | null,
+      changed_since_review?: boolean | null,
+      removed?: boolean | null,
+      definition_hash?: any | null
+    }[] | null,
+    has_auth_header_value?: boolean | null,
+    has_oauth_client_secret?: boolean | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## move
+
+`integrations.move`
+
+Moves the integration in the application before another integration or at the end of the application if no before integration is given. The integrations must belong to the same application.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.integrations.move({ integration_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `integration_id` | `number \| string` | Yes | The id of the integration to move |
+| `before_id` | `number \| null` | No | If provided, the integration is moved before the integration with this Id. Otherwise the integration is placed at the end of the page. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  application_id?: number | null,
+  type?: any | null,
+  name?: any | null,
+  order?: string | null,
+  context_data?: {
+    databases?: {
+      id?: number | null,
+      name?: string | null,
+      order?: number | null,
+      type?: any | null,
+      workspace?: {
+        id?: number | null,
+        name?: string | null,
+        generative_ai_models_enabled?: any | null
+      } | null,
+      created_on?: string | null,
+      last_viewed?: string | null | null,
+      pending_count?: number | null,
+      tables?: {
+        id?: number | null,
+        database_id?: number | null,
+        name?: string | null,
+        is_data_sync?: boolean | null,
+        is_two_way_data_sync?: boolean | null
+      }[] | null,
+      views?: {
+        id?: number | null,
+        table_id?: number | null,
+        name?: string | null
+      }[] | null
+    }[] | null
+  } | null,
+  authorized_subject?: any | null
+} | {
+  id?: number | null,
+  application_id?: number | null,
+  type?: any | null,
+  name?: any | null,
+  order?: string | null,
+  host?: string | null,
+  port?: number | null,
+  use_tls?: boolean | null,
+  use_ssl?: boolean | null,
+  username?: string | null | null,
+  has_password?: boolean | null
+} | {
+  id?: number | null,
+  application_id?: number | null,
+  type?: any | null,
+  name?: any | null,
+  order?: string | null,
+  ai_settings?: any | null
+} | {
+  id?: number | null,
+  application_id?: number | null,
+  type?: any | null,
+  name?: any | null,
+  order?: string | null,
+  has_token?: boolean | null
+} | {
+  id?: number | null,
+  application_id?: number | null,
+  type?: any | null,
+  name?: any | null,
+  order?: string | null,
+  url?: string | null,
+  auth_type?: string | null,
+  auth_header_name?: string | null,
+  oauth_client_id?: string | null,
+  oauth_client_source?: any | null,
+  oauth_connected?: boolean | null,
+  oauth_connected_at?: string | null | null,
+  tools?: {
+    name?: any | null,
+    title?: any | null,
+    description?: any | null,
+    input_schema?: any | null,
+    annotations?: any | null | null,
+    enabled?: boolean | null,
+    ask_first?: boolean | null,
+    changes_data?: boolean | null,
+    changed_since_review?: boolean | null,
+    removed?: boolean | null,
+    definition_hash?: any | null
+  }[] | null,
+  has_auth_header_value?: boolean | null,
+  has_oauth_client_secret?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## refreshMcpServerTools
+
+`integrations.refreshMcpServerTools`
+
+Lists the MCP server's tools and stores them. New tools start off. A tool that is on and changed is turned off until it is reviewed.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.integrations.refreshMcpServerTools({ integration_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integration_id` | `number \| string` | Yes | The id of the MCP server integration. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `application_id` | `number \| null` | No | — |
+| `type` | `any \| null` | No | The type of the integration. |
+| `name` | `any \| null` | No | — |
+| `order` | `string \| null` | No | Lowest first. |
+
+
+
+---
+
+## startMcpServerOauth
+
+`integrations.startMcpServerOauth`
+
+Starts connecting an account to an MCP server that uses OAuth. Open the returned URL in a popup: the provider redirects back to a Baserow page, which finishes the sign-in with the complete endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.integrations.startMcpServerOauth({ integration_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integration_id` | `number \| string` | Yes | The id of the MCP server integration. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authorization_url` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`integrations.update`
+
+Updates an existing integration. (PATCH /api/integration/&#123;integration_id&#125;/)
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.integrations.update({ integration_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `integration_id` | `number \| string` | Yes | The id of the integration |
+| `name` | `string` | No | — |
+| `authorized_subject_id` | `number \| null` | No | The ID of the subject whose permissions authenticate the integration. |
+| `authorized_subject_type` | `auth.User \| never \| null \| null` | No | — |
+| `host` | `string` | No | The SMTP server hostname or IP address. |
+| `port` | `number` | No | The SMTP server port. |
+| `use_tls` | `boolean` | No | Whether to upgrade the connection with STARTTLS. |
+| `use_ssl` | `boolean` | No | Whether to connect with implicit SSL/TLS, usually on port 465. |
+| `username` | `string \| null` | No | The SMTP username for authentication. |
+| `password` | `string \| null` | No | The SMTP password. Write-only: it is never returned, see `has_password`. Omit it to keep the stored password; send an empty string or null to clear it. |
+| `ai_settings` | `any` | No | Per-provider AI settings overrides. On update, omit a provider's `api_key` to keep the stored one; it must be supplied again when any other connection setting of that provider changes. |
+| `token` | `string` | No | The Bot User OAuth Token. Write-only: it is never returned, see `has_token`. Omit it on an update to keep the stored token. |
+| `url` | `string` | No | The Streamable HTTP endpoint of the MCP server. |
+| `auth_type` | `none \| header \| oauth` | No | * `none` - None * `header` - Header * `oauth` - Oauth |
+| `auth_header_name` | `string` | No | The header that carries the credential, e.g. Authorization. |
+| `auth_header_value` | `string` | No | The credential sent in the auth header. Write-only: it is never returned, see `has_auth_header_value`. Omit it on an update to keep the stored value. |
+| `oauth_client_id` | `string` | No | The OAuth client id, entered by an editor or registered by Baserow. |
+| `oauth_client_secret` | `string` | No | The OAuth client secret. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  application_id?: number | null,
+  type?: any | null,
+  name?: any | null,
+  order?: string | null,
+  context_data?: {
+    databases?: {
+      id?: number | null,
+      name?: string | null,
+      order?: number | null,
+      type?: any | null,
+      workspace?: {
+        id?: number | null,
+        name?: string | null,
+        generative_ai_models_enabled?: any | null
+      } | null,
+      created_on?: string | null,
+      last_viewed?: string | null | null,
+      pending_count?: number | null,
+      tables?: {
+        id?: number | null,
+        database_id?: number | null,
+        name?: string | null,
+        is_data_sync?: boolean | null,
+        is_two_way_data_sync?: boolean | null
+      }[] | null,
+      views?: {
+        id?: number | null,
+        table_id?: number | null,
+        name?: string | null
+      }[] | null
+    }[] | null
+  } | null,
+  authorized_subject?: any | null
+} | {
+  id?: number | null,
+  application_id?: number | null,
+  type?: any | null,
+  name?: any | null,
+  order?: string | null,
+  host?: string | null,
+  port?: number | null,
+  use_tls?: boolean | null,
+  use_ssl?: boolean | null,
+  username?: string | null | null,
+  has_password?: boolean | null
+} | {
+  id?: number | null,
+  application_id?: number | null,
+  type?: any | null,
+  name?: any | null,
+  order?: string | null,
+  ai_settings?: any | null
+} | {
+  id?: number | null,
+  application_id?: number | null,
+  type?: any | null,
+  name?: any | null,
+  order?: string | null,
+  has_token?: boolean | null
+} | {
+  id?: number | null,
+  application_id?: number | null,
+  type?: any | null,
+  name?: any | null,
+  order?: string | null,
+  url?: string | null,
+  auth_type?: string | null,
+  auth_header_name?: string | null,
+  oauth_client_id?: string | null,
+  oauth_client_source?: any | null,
+  oauth_connected?: boolean | null,
+  oauth_connected_at?: string | null | null,
+  tools?: {
+    name?: any | null,
+    title?: any | null,
+    description?: any | null,
+    input_schema?: any | null,
+    annotations?: any | null | null,
+    enabled?: boolean | null,
+    ask_first?: boolean | null,
+    changes_data?: boolean | null,
+    changed_since_review?: boolean | null,
+    removed?: boolean | null,
+    definition_hash?: any | null
+  }[] | null,
+  has_auth_header_value?: boolean | null,
+  has_oauth_client_secret?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateMcpServerTools
+
+`integrations.updateMcpServerTools`
+
+Turns the given tools on or off and sets whether they change data. Saving a tool marks its current definition as reviewed.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.integrations.updateMcpServerTools({ integration_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integration_id` | `number \| string` | Yes | The id of the MCP server integration. |
+| `tools` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="tools full type">
+
+```text
+{
+  name: string,
+  enabled?: boolean,
+  ask_first?: boolean,
+  definition_hash?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `application_id` | `number \| null` | No | — |
+| `type` | `any \| null` | No | The type of the integration. |
+| `name` | `any \| null` | No | — |
+| `order` | `string \| null` | No | Lowest first. |
+
+
+
+---
+

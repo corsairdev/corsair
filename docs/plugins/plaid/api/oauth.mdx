@@ -1,0 +1,123 @@
+---
+title: "Plaid API: Oauth"
+sidebarTitle: "Oauth"
+description: "Plaid API reference for Oauth: 3 `plaid.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Plaid API reference](/plugins/plaid/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## introspect
+
+`oauth.introspect`
+
+Get metadata about an OAuth token.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.oauth.introspect({ token: '<Plaid access token>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | An OAuth token of any type (`refresh_token`, `access_token`, etc) |
+| `client_secret` | `string` | No | Your Plaid API `secret`. The `secret` is required and may be provided either in the `PLAID-SECRET` header or as part of a request body as either `secret` or `client_secret`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| null` | No | Boolean indicator of whether or not the presented token is currently active. A `true` value indicates that the token has been issued, has not been revoked, and is within the time window of validity. |
+| `scope` | `string \| null` | No | A space-separated list of scopes associated with this token, in the format described in [https://datatracker.ietf.org/doc/html/rfc6749#section-3.3](https://datatracker.ietf.org/doc/html/rfc6749#section-3.3). Currently accepted values are: `user:read` allows reading user data. `user:write` allows writing user data. `exchange` allows exchanging a token using the `urn:plaid:params:oauth:user-token` subject token type. `mcp:dashboard` allows access to the MCP dashboard server. |
+| `client_id` | `string \| null` | No | Your Plaid API `client_id`. The `client_id` is required and may be provided either in the `PLAID-CLIENT-ID` header or as part of a request body. |
+| `exp` | `number \| null` | No | Expiration time as UNIX timestamp since January 1 1970 UTC |
+| `iat` | `number \| null` | No | Issued at time as UNIX timestamp since January 1 1970 UTC |
+| `sub` | `string \| null` | No | Subject of the token |
+| `aud` | `string \| null` | No | Audience of the token |
+| `iss` | `string \| null` | No | Issuer of the token |
+| `token_type` | `string \| null` | No | Type of the token |
+| `user_id` | `string \| null` | No | User ID of the token |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## revoke
+
+`oauth.revoke`
+
+Revoke an OAuth token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.oauth.revoke({ token: '<Plaid access token>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | An OAuth token of any type (`refresh_token`, `access_token`, etc) |
+| `client_secret` | `string` | No | Your Plaid API `secret`. The `secret` is required and may be provided either in the `PLAID-SECRET` header or as part of a request body as either `secret` or `client_secret`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## token
+
+`oauth.token`
+
+Create or refresh an OAuth access token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.oauth.token({ grant_type: 'refresh_token' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grant_type` | `refresh_token \| urn:ietf:params:oauth:grant-type:token-exchange \| client_credentials` | Yes | The type of OAuth grant being requested: `client_credentials` allows exchanging a client id and client secret for a refresh and access token. `refresh_token` allows refreshing an access token using a refresh token. When using this grant type, only the `refresh_token` field is required (along with the `client_id` and `client_secret`). `urn:ietf:params:oauth:grant-type:token-exchange` allows exchanging a subject token for an OAuth token. When using this grant type, the `audience`, `subject_token` and `subject_token_type` fields are required. These grants are defined in their respective RFCs. `refresh_token` and `client_credentials` are defined in RFC 6749 and `urn:ietf:params:oauth:grant-type:token-exchange` is defined in RFC 8693. |
+| `client_secret` | `string` | No | Your Plaid API `secret`. The `secret` is required and may be provided either in the `PLAID-SECRET` header or as part of a request body as either `secret` or `client_secret`. |
+| `scope` | `string` | No | A space-separated list of scopes associated with this token, in the format described in [https://datatracker.ietf.org/doc/html/rfc6749#section-3.3](https://datatracker.ietf.org/doc/html/rfc6749#section-3.3). Currently accepted values are: `user:read` allows reading user data. `user:write` allows writing user data. `exchange` allows exchanging a token using the `urn:plaid:params:oauth:user-token` subject token type. `mcp:dashboard` allows access to the MCP dashboard server. |
+| `refresh_token` | `string` | No | Refresh token for OAuth |
+| `resource` | `string` | No | URI of the target resource server |
+| `audience` | `string` | No | Used when exchanging a token. The meaning depends on the `subject_token_type`: - For `urn:plaid:params:tokens:user`: Must be the same as the `client_id`. - For `urn:plaid:params:oauth:user-token`: The other `client_id` to exchange tokens to. - For `urn:plaid:params:credit:multi-user`: a `client_id` or one of the supported CRA partner URNs: `urn:plaid:params:cra-partner:experian`, `urn:plaid:params:cra-partner:fannie-mae`, or `urn:plaid:params:cra-partner:freddie-mac`. |
+| `subject_token` | `string` | No | Token representing the subject. The meaning depends on the `subject_token_type`. For `urn:plaid:params:tokens:user`, the `subject_token` must be a Plaid-issued user token from the `/user/create` endpoint. For `urn:plaid:params:oauth:user-token`, the `subject_token` must be an OAuth refresh token issued from the `/oauth/token` endpoint. |
+| `subject_token_type` | `urn:plaid:params:tokens:user \| urn:plaid:params:oauth:user-token \| urn:plaid:params:credit:multi-user` | No | The type of the subject token. `urn:plaid:params:tokens:user` allows exchanging a Plaid-issued user token for an OAuth token. When using this token type, `audience` must be the same as the `client_id`. `subject_token` must be a Plaid-issued user token issued from the `/user/create` endpoint. `urn:plaid:params:oauth:user-token` allows exchanging a refresh token for an OAuth token to another `client_id`. The other `client_id` is provided in `audience`. `subject_token` must be an OAuth refresh token issued from the `/oauth/token` endpoint. `urn:plaid:params:credit:multi-user` allows exchanging a Plaid-issued user token for an OAuth token. When using this token type, `audience` may be a client id or a supported CRA partner URN. `audience` supports a comma-delimited list of clients. When multiple clients are specified in the `audience` a multi-party token is created which can be used by all parties in the audience in conjunction with their `client_id` and `client_secret`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_token` | `string \| null` | No | Access token for OAuth |
+| `refresh_token` | `string \| null` | No | Refresh token for OAuth |
+| `token_type` | `string \| null` | No | The type of the returned token. `Bearer` for OAuth access tokens. |
+| `expires_in` | `number \| null` | No | Time remaining in seconds before expiration. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+

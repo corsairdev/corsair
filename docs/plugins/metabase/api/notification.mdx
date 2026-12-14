@@ -1,0 +1,198 @@
+---
+title: "Metabase API: Notification"
+sidebarTitle: "Notification"
+description: "Metabase API reference for Notification: 4 `metabase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Metabase API reference](/plugins/metabase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAdmin
+
+`notification.getAdmin`
+
+List card-type notifications (alerts) for admin management.
+
+**Risk:** `read`
+
+```ts
+await corsair.metabase.api.notification.getAdmin({ "query": {  } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  limit?: number,
+  offset?: number,
+  recipient_email?: string,
+  query?: string,
+  creatorless?: boolean | null,
+  last_check_status?: failing | successful,
+  creator_active?: boolean | null,
+  card_id?: number,
+  last_send_status?: failing | successful,
+  channel?: string | string[] | null,
+  active?: boolean | null,
+  sort_column?: id | last_send | last_check | card_name | creator_name | updated_at,
+  creator_id?: number,
+  sort_direction?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `limit` | `number \| null \| null` | No | — |
+| `offset` | `number \| null \| null` | No | — |
+| `total` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  last_check?: {
+    at?: string | null,
+    error?: string | null | null,
+    status?: failing | successful | null
+  } | null | null,
+  payload_type?: string | null,
+  payload_id?: number | null | null,
+  id?: number | null,
+  last_send?: {
+    at?: string | null,
+    error?: string | null | null,
+    status?: failing | successful | null
+  } | null | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  active?: boolean | null,
+  creator_id?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAdminById
+
+`notification.getAdminById`
+
+Get a single card-type notification with last_check, last_send, check_history (up to 10 most-recent terminal alert-type TaskRuns) and send_history (up to 10 most-recent channel-send delivery attempts).
+
+**Risk:** `read`
+
+```ts
+await corsair.metabase.api.notification.getAdminById({ "path": { "id": 1 } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## post
+
+`notification.post`
+
+Create a new notification (alert or subscription), return the created notification. With email or Slack set up, Metabase can send it to its recipients right away.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metabase.api.notification.post({ "body": { "payload_type": "notification/dashboard", "payload": { "card_id": 1 } } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `JsonValue` | No | — |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## postAdminBulk
+
+`notification.postAdminBulk`
+
+Bulk-archive or -change-creator a set of notifications.
+
+**Risk:** `write`
+
+```ts
+await corsair.metabase.api.notification.postAdminBulk({ "body": { "notification_ids": [1], "action": "archive" } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  action: archive | change-creator,
+  creator_id?: number,
+  notification_ids: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updated` | `number \| null` | No | — |
+
+
+
+---
+

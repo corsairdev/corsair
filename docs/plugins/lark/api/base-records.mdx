@@ -1,0 +1,821 @@
+---
+title: "Lark API: Base Records"
+sidebarTitle: "Base Records"
+description: "Lark API reference for Base Records: 10 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`baseRecords.create`
+
+Create a record. Scopes (any one): `base:record:create`, `bitable:app`. Rate limit: 50 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.baseRecords.create({
+	app_token: 'appbcbWCzen6D8dezhoCH2RpMAh',
+	table_id: 'tblsRc9GRRXKqhvW',
+	fields: {
+		text: 'text',
+		barcode: 'qawqe',
+		number: 100,
+		currency: 3,
+		rating: 3,
+		progress: 0.25,
+		single_select: 'option_1',
+		multi_select: ['option_1', 'option_2'],
+		date: 1674206443000,
+		checkbox: true,
+		user: [{ id: 'ou_2910013f1e6456f16a0ce75ede950a0a' }, { id: 'ou_e04138c9633dd0d2ea166d79f548ab5d' }],
+		GroupChat: [{ id: 'oc_cd07f55f14d6f4a4f1b51504e7e97f48' }],
+		phone: '13026162666',
+		url: { text: 'Base', link: 'https://www.larksuite.com/product/base' },
+		attachment: [{ file_token: 'DRiFbwaKsoZaLax4WKZbEGCccoe' }, { file_token: 'BZk3bL1Enoy4pzxaPL9bNeKqcLe' }, { file_token: 'EmL4bhjFFovrt9xZgaSbjJk9c1b' }, { file_token: 'Vl3FbVkvnowlgpxpqsAbBrtFcrd' }],
+		single_link: ['recHTLvO7x', 'recbS8zb2m'],
+		duplex_link: ['recHTLvO7x', 'recbS8zb2m'],
+		location: '116.397755,39.903179',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `client_token` | `string` | No | The format is a standard uuidv4, the unique identifier of the operation, used for idempotent update operations. This value is null to indicate that a new request will be initiated, and this value is non-null to indicate idempotent update operations. |
+| `ignore_consistency_check` | `boolean` | No | Whether to ignore consistency checks for read and write operations. The default value is `false`, meaning the system will ensure that the data read and written is consistent. Optional values: - true: Ignore read/write consistency checks to improve performance, but this may cause data on some nodes to be out of sync - false: Enable read/write consistency checks to ensure data consistency during read and write operations. |
+| `app_token` | `string` | Yes | Base unique device identifier app_token description |
+| `table_id` | `string` | Yes | Base data table unique device identifier table_id description |
+| `fields` | `Record<string, any>` | Yes | fields |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record` | `object \| null` | No | records |
+
+<AccordionGroup>
+<Accordion title="record full type">
+
+```text
+{
+  fields?: Record<string, any> | null,
+  record_id?: string | null,
+  created_by?: {
+    id?: string | null,
+    name?: string | null,
+    en_name?: string | null,
+    email?: string | null,
+    avatar_url?: string | null
+  } | null,
+  created_time?: number | null,
+  last_modified_by?: {
+    id?: string | null,
+    name?: string | null,
+    en_name?: string | null,
+    email?: string | null,
+    avatar_url?: string | null
+  } | null,
+  last_modified_time?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`baseRecords.createMany`
+
+Create records,up to 500 lines at a time. Scopes (any one): `base:record:create`, `bitable:app`. Rate limit: 50 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.baseRecords.createMany({
+	app_token: 'appbcbWCzen6D8dezhoCH2RpMAh',
+	table_id: 'tblsRc9GRRXKqhvW',
+	records: [{
+		fields: {
+			text: 'text',
+			barcode: 'qawqe',
+			number: 100,
+			currency: 3,
+			rating: 3,
+			progress: 0.25,
+			single_select: 'option_1',
+			multi_select: ['option_1', 'option_2'],
+			date: 1674206443000,
+			checkbox: true,
+			user: [{ id: 'ou_2910013f1e6456f16a0ce75ede950a0a' }, { id: 'ou_e04138c9633dd0d2ea166d79f548ab5d' }],
+			groupChat: [{ id: 'oc_cd07f55f14d6f4a4f1b51504e7e97f48' }],
+			phone: '130xxxx2666',
+			url: { text: 'Base', link: 'https://www.larksuite.com/product/base' },
+			attachment: [{ file_token: 'DRiFbwaKsoZaLax4WKZbEGCccoe' }, { file_token: 'BZk3bL1Enoy4pzxaPL9bNeKqcLe' }, { file_token: 'EmL4bhjFFovrt9xZgaSbjJk9c1b' }, { file_token: 'Vl3FbVkvnowlgpxpqsAbBrtFcrd' }],
+			single_link: ['recHTLvO7x', 'recbS8zb2m'],
+			duplex_link: ['recHTLvO7x', 'recbS8zb2m'],
+			location: '116.397755,39.903179',
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `client_token` | `string` | No | The format is a standard uuidv4, the unique identifier of the operation, used for idempotent update operations. This value is null to indicate that a new request will be initiated, and this value is non-null to indicate idempotent update operations. |
+| `ignore_consistency_check` | `boolean` | No | Whether to ignore consistency checks for read and write operations. The default value is `false`, meaning the system will ensure that the data read and written is consistent. Optional values: - true: Ignore read/write consistency checks to improve performance, but this may cause data on some nodes to be out of sync, resulting in temporary inconsistency. - false: Enable read/write consistency checks to ensure data consistency during read and write operations. |
+| `app_token` | `string` | Yes | Base unique device identifier app_token description |
+| `table_id` | `string` | Yes | Base data table unique device identifier table_id description |
+| `records` | `object[]` | Yes | records |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  fields: Record<string, any>,
+  shared_url?: string,
+  record_url?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | records |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  fields?: Record<string, any> | null,
+  record_id?: string | null,
+  created_by?: {
+    id?: string | null,
+    name?: string | null,
+    en_name?: string | null,
+    email?: string | null,
+    avatar_url?: string | null
+  } | null,
+  created_time?: number | null,
+  last_modified_by?: {
+    id?: string | null,
+    name?: string | null,
+    en_name?: string | null,
+    email?: string | null,
+    avatar_url?: string | null
+  } | null,
+  last_modified_time?: number | null,
+  record_url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`baseRecords.delete`
+
+Delete a record. Scopes (any one): `base:record:delete`, `bitable:app`. Rate limit: 10 per second.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.baseRecords.delete({ app_token: 'appbcbWCzen6D8dezhoCH2RpMAh', table_id: 'tblsRc9GRRXKqhvW', record_id: 'recpCsf4ME' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ignore_consistency_check` | `boolean` | No | ignore consistency check |
+| `app_token` | `string` | Yes | base app_token |
+| `table_id` | `string` | Yes | table_id |
+| `record_id` | `string` | Yes | record_id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `boolean \| null` | No | deleted |
+| `record_id` | `string \| null` | No | record id |
+
+
+
+---
+
+## deleteMany
+
+`baseRecords.deleteMany`
+
+Delete records,up to 500 lines at a time. Scopes (any one): `base:record:delete`, `bitable:app`. Rate limit: 10 per second.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.baseRecords.deleteMany({
+	app_token: 'appbcbWCzen6D8dezhoCH2RpMAh',
+	table_id: 'tblsRc9GRRXKqhvW',
+	records: ['recwNXzPQv'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ignore_consistency_check` | `boolean` | No | ignore consistency check |
+| `app_token` | `string` | Yes | base app_token |
+| `table_id` | `string` | Yes | table_id |
+| `records` | `string[]` | Yes | records |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | records |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  deleted?: boolean | null,
+  record_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`baseRecords.get`
+
+Get records. Scopes (any one): `bitable:app`, `bitable:app:readonly`. Rate limit: 20 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.baseRecords.get({ app_token: 'bascnd0HM3KAyiZJELxfMHRrGZc', table_id: 'tblEGB3HKvDrpj71', record_id: 'recP750ZNJ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text_field_as_array` | `boolean` | No | indicate the structure of value of text field in response |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `display_formula_ref` | `boolean` | No | Control whether formulas, lookup reference fields return their original values |
+| `with_shared_url` | `boolean` | No | Controls whether to return a link to the record |
+| `automatic_fields` | `boolean` | No | Controls whether to return automatically calculated information, such as `created_by`/`created_time`/`last_modified_by`/`last_modified_time` |
+| `app_token` | `string` | Yes | base app_token |
+| `table_id` | `string` | Yes | table id |
+| `record_id` | `string` | Yes | record id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record` | `object \| null` | No | record |
+
+<AccordionGroup>
+<Accordion title="record full type">
+
+```text
+{
+  fields?: Record<string, any> | null,
+  record_id?: string | null,
+  created_by?: {
+    id?: string | null,
+    name?: string | null,
+    en_name?: string | null,
+    email?: string | null,
+    avatar_url?: string | null
+  } | null,
+  created_time?: number | null,
+  last_modified_by?: {
+    id?: string | null,
+    name?: string | null,
+    en_name?: string | null,
+    email?: string | null,
+    avatar_url?: string | null
+  } | null,
+  last_modified_time?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMany
+
+`baseRecords.getMany`
+
+Batch get records. Scopes (any one): `base:record:retrieve`, `bitable:app`, `bitable:app:readonly`. Rate limit: 20 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.baseRecords.getMany({
+	app_token: 'NQRxbRkBMa6OnZsjtERcxhNWnNh',
+	table_id: 'tbl0xe5g8PP3U3cS',
+	record_ids: ['recyOaMB2F', 'rec111111', 'recyOaMB2F'],
+	user_id_type: 'open_id',
+	with_shared_url: true,
+	automatic_fields: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_token` | `string` | Yes | Form token |
+| `table_id` | `string` | Yes | Form ID |
+| `record_ids` | `string[]` | Yes | record id list. See Query records |
+| `user_id_type` | `user_id \| union_id \| open_id` | No | Values: `user_id`; `union_id`; `open_id` |
+| `with_shared_url` | `boolean` | No | Controls whether to return the recorded share link, true means return the share link |
+| `automatic_fields` | `boolean` | No | Controls whether to return automatically calculated fields, true means return |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | record list |
+| `forbidden_record_ids` | `string[] \| null` | No | List of prohibited records (for documents with advanced permissions enabled) |
+| `absent_record_ids` | `string[] \| null` | No | List of non-existent records |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  fields?: Record<string, any> | null,
+  record_id?: string | null,
+  created_by?: {
+    id?: string | null,
+    name?: string | null,
+    en_name?: string | null,
+    email?: string | null,
+    avatar_url?: string | null
+  } | null,
+  created_time?: number | null,
+  last_modified_by?: {
+    id?: string | null,
+    name?: string | null,
+    en_name?: string | null,
+    email?: string | null,
+    avatar_url?: string | null
+  } | null,
+  last_modified_time?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`baseRecords.list`
+
+list records,Up to 500 lines at a time, paging is supported（Currently, the return of search reference fields are not supported. The search reference field can be converted into a formula field. The search reference is essentially a lookup formula）. Scopes (any one): `bitable:app`, `bitable:app:readonly`. Rate limit: 20 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.baseRecords.list({ app_token: 'bascnd0HM3KAyiZJELxfMHRrGZc', table_id: 'tblEGB3HKvDrpj71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view_id` | `string` | No | Base view unique device identifier view_id description |
+| `filter` | `string` | No | filter |
+| `sort` | `string` | No | sort |
+| `field_names` | `string` | No | field_names |
+| `text_field_as_array` | `boolean` | No | indicate the structure of value of text field in response |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `display_formula_ref` | `boolean` | No | Control whether formulas, lookup reference fields return their original values |
+| `automatic_fields` | `boolean` | No | Controls whether to return automatically calculated information, such as `created_by`/`created_time`/`last_modified_by`/`last_modified_time` |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `page_size` | `number` | No | paging size |
+| `app_token` | `string` | Yes | Base unique device identifier app_token description |
+| `table_id` | `string` | Yes | Base data table unique device identifier table_id description |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `total` | `number \| null` | No | total |
+| `items` | `object[] \| null` | No | items |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  record_id?: string | null,
+  created_by?: {
+    id?: string | null,
+    name?: string | null,
+    en_name?: string | null,
+    email?: string | null,
+    avatar_url?: string | null
+  } | null,
+  created_time?: number | null,
+  last_modified_by?: {
+    id?: string | null,
+    name?: string | null,
+    en_name?: string | null,
+    email?: string | null,
+    avatar_url?: string | null
+  } | null,
+  last_modified_time?: number | null,
+  fields?: Record<string, any> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`baseRecords.search`
+
+Search records. Scopes (any one): `base:record:retrieve`, `bitable:app`, `bitable:app:readonly`. Rate limit: 20 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.baseRecords.search({
+	app_token: 'NQRxbRkBMa6OnZsjtERcxhNWnNh',
+	table_id: 'tbl0xe5g8PP3U3cS',
+	view_id: 'vewqhz51lk',
+	field_names: ['字段1', '字段2'],
+	sort: [{ field_name: '多行文本', desc: true }],
+	filter: {
+		conjunction: 'and',
+		children: [{
+			conjunction: 'or',
+			conditions: [{
+				field_name: '职位',
+				operator: 'is',
+				value: ['高级销售员'],
+			}, {
+				field_name: '职位',
+				operator: 'is',
+				value: ['初级销售员'],
+			}],
+		}, {
+			conjunction: 'or',
+			conditions: [{
+				field_name: '销售额',
+				operator: 'is',
+				value: ['10000.0'],
+			}, {
+				field_name: '销售额',
+				operator: 'is',
+				value: ['20000.0'],
+			}],
+		}],
+	},
+	automatic_fields: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `page_size` | `number` | No | Page size. The maximum value is 500 |
+| `app_token` | `string` | Yes | The unique identifier of the Bitable App. Different forms of Bitable have different ways of obtaining app_token: - If a Bitable URL begins with larksuite.com/base, the app_token of the Base is the string that follows base. - If Bitable's URL starts with larksuite.com/base, you need to call the Knowledge Base related Get Wiki Workspace Node Information interface to get Bitable's app_token. When the value of obj_type is bitable, the value of the obj_token field is the app_token of Bitable. |
+| `table_id` | `string` | Yes | Bitable data table unique identifier. How to get: - You can get the table_id through the Bitable URL. The highlighted part of the image below is the table_id of the current data table. !image.png - table_id can also be obtained through the list data table interface |
+| `view_id` | `string` | No | Base view unique device identifier view_id description |
+| `field_names` | `string[]` | No | field_names |
+| `sort` | `object[]` | No | Data validation rules |
+| `filter` | `object` | No | Refer to the Record Filter Parameter Filling Guide to learn how to fill in the filter. |
+| `automatic_fields` | `boolean` | No | Whether to automatically calculate and return the four types of fields: creation time (`created_time`), modification time (`last_modified_time`), creator (`created_by`), and modifier (`last_modified_by`). The default is false, indicating they will not be returned. |
+
+<AccordionGroup>
+<Accordion title="sort full type">
+
+```text
+{
+  field_name?: string,
+  desc?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+  conjunction?: and | or,
+  conditions?: {
+    field_name: string,
+    operator: is | isNot | contains | doesNotContain | isEmpty | isNotEmpty | isGreater | isGreaterEqual | isLess | isLessEqual | like | in,
+    value?: string[]
+  }[],
+  children?: {
+    conjunction: and | or,
+    conditions?: {
+      field_name: string,
+      operator: is | isNot | contains | doesNotContain | isEmpty | isNotEmpty | isGreater | isGreaterEqual | isLess | isLessEqual | like | in,
+      value?: string[]
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The list of records. The data type is array. For details, see Data structure. |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `total` | `number \| null` | No | total |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  fields?: Record<string, any> | null,
+  record_id?: string | null,
+  created_by?: {
+    id?: string | null,
+    name?: string | null,
+    en_name?: string | null,
+    email?: string | null,
+    avatar_url?: string | null
+  } | null,
+  created_time?: number | null,
+  last_modified_by?: {
+    id?: string | null,
+    name?: string | null,
+    en_name?: string | null,
+    email?: string | null,
+    avatar_url?: string | null
+  } | null,
+  last_modified_time?: number | null,
+  record_url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`baseRecords.update`
+
+Update a record. Scopes (any one): `base:record:update`, `bitable:app`. Rate limit: 50 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.baseRecords.update({
+	app_token: 'appbcbWCzen6D8dezhoCH2RpMAh',
+	table_id: 'tblsRc9GRRXKqhvW',
+	record_id: 'recPGfZZ13',
+	fields: {
+		text: 'text',
+		barcode: 'qawqe',
+		number: 100,
+		currency: 3,
+		rating: 3,
+		progress: 0.25,
+		single_select: 'option_1',
+		multi_select: ['option_1', 'option_2'],
+		date: 1674206443000,
+		checkbox: true,
+		user: [{ id: 'ou_2910013f1e6456f16a0ce75ede950a0a' }, { id: 'ou_e04138c9633dd0d2ea166d79f548ab5d' }],
+		groupChat: [{ id: 'oc_cd07f55f14d6f4a4f1b51504e7e97f48' }],
+		phone: '130xxxx2666',
+		url: { text: 'Base', link: 'https://www.larksuite.com/product/base' },
+		attachment: [{ file_token: 'DRiFbwaKsoZaLax4WKZbEGCccoe' }, { file_token: 'BZk3bL1Enoy4pzxaPL9bNeKqcLe' }, { file_token: 'EmL4bhjFFovrt9xZgaSbjJk9c1b' }, { file_token: 'Vl3FbVkvnowlgpxpqsAbBrtFcrd' }],
+		single_link: ['recHTLvO7x', 'recbS8zb2m'],
+		duplex_link: ['recHTLvO7x', 'recbS8zb2m'],
+		location: '116.397755,39.903179',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `ignore_consistency_check` | `boolean` | No | Whether to ignore consistency checks for read and write operations. The default value is `false`, meaning the system will ensure that the data read and written is consistent. Optional values: - true: Ignore read/write consistency checks to improve performance, but this may cause data on some nodes to be out of sync, resulting in temporary inconsistency. - false: Enable read/write consistency checks to ensure data consistency during read and write operations. |
+| `app_token` | `string` | Yes | Base unique device identifier app_token description |
+| `table_id` | `string` | Yes | Base data table unique device identifier table_id description |
+| `record_id` | `string` | Yes | record_id |
+| `fields` | `Record<string, any>` | Yes | fields |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record` | `object \| null` | No | record |
+
+<AccordionGroup>
+<Accordion title="record full type">
+
+```text
+{
+  fields?: Record<string, any> | null,
+  record_id?: string | null,
+  created_by?: {
+    id?: string | null,
+    name?: string | null,
+    en_name?: string | null,
+    email?: string | null,
+    avatar_url?: string | null
+  } | null,
+  created_time?: number | null,
+  last_modified_by?: {
+    id?: string | null,
+    name?: string | null,
+    en_name?: string | null,
+    email?: string | null,
+    avatar_url?: string | null
+  } | null,
+  last_modified_time?: number | null,
+  record_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`baseRecords.updateMany`
+
+Update records,up to 500 lines at a time. Scopes (any one): `base:record:update`, `bitable:app`. Rate limit: 50 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.baseRecords.updateMany({
+	app_token: 'appbcbWCzen6D8dezhoCH2RpMAh',
+	table_id: 'tblsRc9GRRXKqhvW',
+	records: [{
+		record_id: 'recgVdQ7o7',
+		fields: {
+			manpower: 2,
+			performer: [{ id: 'ou_debc524b2d8cb187704df652b43d29de' }],
+			description: 'collect user feedbacks',
+			'corresponding OKR': ['recqwIwhc6', 'recOuEJMvN'],
+			deadline: 1609516800000,
+			completed: true,
+			status: 'complete',
+			department: ['Sale', 'Customer service'],
+		},
+	}, {
+		record_id: 'recAu2ReK0',
+		fields: {
+			manpower: 2,
+			performer: [{ id: 'ou_debc524b2d8cb187704df652b43d29de' }],
+			description: 'collect user feedbacks',
+			'corresponding OKR': ['recqwIwhc6', 'recOuEJMvN'],
+			deadline: 1609516800000,
+			completed: true,
+			status: 'complete',
+			department: ['Sale', 'Customer service'],
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `ignore_consistency_check` | `boolean` | No | Whether to ignore consistency checks for read and write operations. The default value is `false`, meaning the system will ensure that the data read and written is consistent. Optional values: - true: Ignore read/write consistency checks to improve performance, but this may cause data on some nodes to be out of sync, resulting in temporary inconsistency. - false: Enable read/write consistency checks to ensure data consistency during read and write operations. |
+| `app_token` | `string` | Yes | base app_token |
+| `table_id` | `string` | Yes | table_id |
+| `records` | `object[]` | Yes | records |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  fields: Record<string, any>,
+  record_id?: string,
+  shared_url?: string,
+  record_url?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | records |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  fields?: Record<string, any> | null,
+  record_id?: string | null,
+  created_by?: {
+    id?: string | null,
+    name?: string | null,
+    en_name?: string | null,
+    email?: string | null,
+    avatar_url?: string | null
+  } | null,
+  created_time?: number | null,
+  last_modified_by?: {
+    id?: string | null,
+    name?: string | null,
+    en_name?: string | null,
+    email?: string | null,
+    avatar_url?: string | null
+  } | null,
+  last_modified_time?: number | null,
+  record_url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

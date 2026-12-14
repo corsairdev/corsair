@@ -1,0 +1,188 @@
+---
+title: "LiteScrape API: Naturitas"
+sidebarTitle: "Naturitas"
+description: "LiteScrape API reference for Naturitas: 2 `litescrape.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [LiteScrape API reference](/plugins/litescrape/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## product
+
+`naturitas.product`
+
+Get Naturitas product details, prices, pack discounts, ratings, and categories
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.naturitas.product({ url: 'https://www.naturitas.es/p/suplementos/sueno/melatonina-195-mg-180-comprimidos-naturitas-essentials' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Product URL from this provider. Use a product URL returned by the search endpoint, such as https://www.naturitas.es/p/&lt;category&gt;/&lt;product&gt;. Query strings and fragments are not accepted. A product that is no longer listed returns not_found. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_parameters` | `object \| null` | No | — |
+| `product` | `object \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="search_parameters full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="product full type">
+
+```text
+{
+  product_id?: string | null,
+  sku?: string | null | null,
+  title?: string | null,
+  url?: string | null,
+  image?: string | null | null,
+  images?: string[] | null,
+  brand?: string | null | null,
+  pack_size?: string | null | null,
+  description?: string | null | null,
+  price?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null | null,
+  list_price?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null | null,
+  unit_price?: {
+    amount?: number | null,
+    currency?: string | null,
+    unit?: string | null
+  } | null | null,
+  discount_percent?: number | null | null,
+  quantity_discounts?: {
+    quantity?: number | null,
+    unit_price?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  }[] | null,
+  availability?: string | null | null,
+  rating_percent?: number | null | null,
+  review_count?: number | null | null,
+  question_count?: number | null | null,
+  categories?: {
+    name?: string | null,
+    url?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`naturitas.search`
+
+Search Naturitas products with prices, discounts, ratings, and product links
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.naturitas.search({ q: 'suplementos', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | Product keywords to search for. Spanish keywords match the Naturitas Spain catalog best. |
+| `page` | `number` | No | Result page, starting at one. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_parameters` | `object \| null` | No | — |
+| `products` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="search_parameters full type">
+
+```text
+{
+  q?: string | null,
+  page?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+{
+  product_id?: string | null,
+  sku?: string | null | null,
+  title?: string | null,
+  url?: string | null,
+  image?: string | null | null,
+  brand?: string | null | null,
+  pack_size?: string | null | null,
+  price?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null | null,
+  list_price?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null | null,
+  lowest_unit_price?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null | null,
+  discount_percent?: number | null | null,
+  rating_percent?: number | null | null,
+  review_count?: number | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  current?: number | null,
+  next_page?: number | null | null,
+  total_results?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

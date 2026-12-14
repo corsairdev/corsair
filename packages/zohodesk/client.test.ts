@@ -88,6 +88,7 @@ const dataCenters: [ZohoDeskRegion, string, string][] = [
 	['sa', 'https://desk.zoho.sa', 'https://accounts.zoho.sa'],
 	['sg', 'https://desk.zoho.sg', 'https://accounts.zoho.sg'],
 	['ae', 'https://desk.zoho.ae', 'https://accounts.zoho.ae'],
+	['uk', 'https://desk.zoho.uk', 'https://accounts.zoho.uk'],
 ];
 
 describe('Zoho Desk data centers', () => {
@@ -114,6 +115,9 @@ describe('Zoho Desk data centers', () => {
 		['https://www.zohoapis.ca', 'ca'],
 		['https://desk.zohocloud.ca', 'ca'],
 		['  https://www.zohoapis.sa  ', 'sa'],
+		['https://api.zohocloud.ca', 'ca'],
+		['https://desk.zoho.uk', 'uk'],
+		['https://www.zohoapis.uk', 'uk'],
 	])('reads %s as the %s data center', (domain, region) => {
 		expect(regionFromApiDomain(domain)).toBe(region);
 	});
@@ -122,7 +126,7 @@ describe('Zoho Desk data centers', () => {
 		'http://desk.zoho.eu',
 		'https://desk.zoho.eu.attacker.example',
 		'https://attacker.example/desk.zoho.eu',
-		'https://desk.zoho.uk',
+		'https://desk.zoho.example',
 		'not a url',
 		'',
 	])('does not treat %s as a Zoho data center', (domain) => {
@@ -167,7 +171,8 @@ describe('Zoho Desk data centers', () => {
 				location: 'us',
 			}),
 		).toBe('eu');
-		expect(regionFromTokenData({ location: 'uk' })).toBeUndefined();
+		expect(regionFromTokenData({ location: 'uk' })).toBe('uk');
+		expect(regionFromTokenData({ location: 'inec' })).toBeUndefined();
 		expect(regionFromTokenData({})).toBeUndefined();
 	});
 });

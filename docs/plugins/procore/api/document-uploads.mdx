@@ -1,0 +1,930 @@
+---
+title: "Procore API: Document Uploads"
+sidebarTitle: "Document Uploads"
+description: "Procore API reference for Document Uploads: 10 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkCreate
+
+`documentUploads.bulkCreate`
+
+Bulk Create Document Uploads. Creates new Document Uploads and returns an array of upload metadata. Procore marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.documentUploads.bulkCreate({
+	company_id: '8',
+	project_id: '6778',
+	uploads: [{ file_name: 'Document upload file name', mime_type: 'Document upload mime type' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company |
+| `project_id` | `string` | Yes | Unique identifier for the project |
+| `uploads` | `object[]` | Yes | list of uploads |
+
+<AccordionGroup>
+<Accordion title="uploads full type">
+
+```text
+{
+  file_name: string,
+  mime_type: string,
+  file_locked?: boolean,
+  expected_container_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  file_locked?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bulkDownload
+
+`documentUploads.bulkDownload`
+
+Bulk Download Document Uploads. Download multiple Document Uploads. Procore marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.documentUploads.bulkDownload({
+	company_id: '8',
+	project_id: '6778',
+	document_upload_ids: ['425291'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Company ID |
+| `project_id` | `string` | Yes | Project ID |
+| `no_redirect` | `boolean` | No | If this query parameter is set to true, the response will be an object containing the download URL. |
+| `document_upload_ids` | `string[]` | Yes | Array of Document Upload IDs to be included in the download. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  download_url?: string | number | null,
+  url_expires_at?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bulkUpdate
+
+`documentUploads.bulkUpdate`
+
+Bulk Update Document Uploads. Update multiple Document Uploads. Procore marks this endpoint beta. Needs approval: `update_all_document_uploads: true` updates every document upload in the project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.documentUploads.bulkUpdate({
+	company_id: '8',
+	project_id: '6778',
+	update_params: [{ id: '01G3SGC3RXZ854BV1NVNN2PG7A' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company |
+| `project_id` | `string` | Yes | Unique identifier for the project |
+| `update_params` | `object[]` | Yes | Array of document upload update parameters |
+| `update_all_document_uploads` | `boolean` | No | If true, all document uploads that satisfy the filter params will be updated. |
+| `only_update_empty_fields` | `boolean` | No | If true, only empty fields will be updated. Existing field values will be preserved. |
+
+<AccordionGroup>
+<Accordion title="update_params full type">
+
+```text
+{
+  id: string,
+  fields?: {
+    id: string,
+    values: string[],
+    label_source?: MANUAL | NONE | FILENAME_SCRAPING | SCRAPING_FAILED | ML | ML_FAILED | SYSTEM | CONTAINER_MATCH,
+    confidence_score?: number
+  }[],
+  upload_status?: INCOMPLETE | COMPLETED | PLACEHOLDER,
+  file_locked?: boolean,
+  integrations?: {
+    bim_processing: {
+      bim_file_extraction_id: {
+      },
+      status: not_applicable | not_started | pending | in_progress | ready | error,
+      errors: {
+        code: string,
+        type: string,
+        message: string
+      }[]
+    },
+    workflow?: {
+      status?: not_created | creation_requested | created | failed | ended | termination_requested | terminated | termination_failed,
+      workflowInstanceId?: string,
+      latestWorfklowIntegrationEventTimestamp?: string,
+      latestWorkflowOperationEventTimestamp?: string,
+      operationId?: string | null,
+      operationType?: string | null,
+      terminationReason?: string,
+      terminatedAt?: string,
+      terminatedStatusId?: string,
+      selectedPresetId?: string
+    }
+  },
+  integrationStatuses?: {
+  },
+  file_upload_id?: string,
+  document_container_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: {
+    id?: string | number | null
+  }[] | null,
+  failed?: {
+    id?: string | number | null,
+    code?: number | string | null,
+    message?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## download
+
+`documentUploads.download`
+
+Download Document Upload. Downloads a Document Upload Takes `company_id`, `project_id`, `document_upload_id`; optional `no_redirect`. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.documentUploads.download({ company_id: '8', project_id: '6778', document_upload_id: '425291' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Company ID |
+| `project_id` | `string` | Yes | Project ID |
+| `document_upload_id` | `string` | Yes | Document Upload ID |
+| `no_redirect` | `boolean` | No | If this query parameter is set to true, the response will be an object containing the download URL. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  download_url?: string | number | null,
+  url_expires_at?: number | string | null
+} | {
+  download_url?: string | number | null,
+  url_expires_at?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## downloadRecycled
+
+`documentUploads.downloadRecycled`
+
+Download Recycled Document Upload. Downloads the file associated with a recycled Document Upload or recycled filled placeholder. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.documentUploads.downloadRecycled({ company_id: '8', project_id: '6778', document_upload_id: '425291' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Company ID |
+| `project_id` | `string` | Yes | Project ID |
+| `document_upload_id` | `string` | Yes | Recycled Document Upload ID |
+| `no_redirect` | `boolean` | No | If this query parameter is set to true, the response will be an object containing the download URL. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  download_url?: string | number | null,
+  url_expires_at?: number | string | null
+} | {
+  download_url?: string | number | null,
+  url_expires_at?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getV21
+
+`documentUploads.getV21`
+
+Show Document Upload V2.1. Returns details about a Document Upload. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.documentUploads.getV21({ company_id: '8', project_id: '6778', document_upload_id: '425291' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Company ID |
+| `project_id` | `string` | Yes | Project ID |
+| `document_upload_id` | `string` | Yes | Unique identifier for the document upload |
+| `locale` | `de-DE \| en-AE \| en-AU \| en-CA \| en-GB \| en-SG \| en \| es-ES \| es \| fr-CA \| fr-FR \| is-IS \| ja-JP \| pl-PL \| pseudo \| pt-BR \| th-TH \| zh-SG \| zh-TW \| nb-NO \| pt-PT \| it-IT` | No | Language for the response to be translated into |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  latest_event_id?: string | number | null,
+  fields?: {
+    id?: string | number | null,
+    name?: string | null,
+    type?: string | null,
+    label?: string | number | null,
+    description?: string | number | null,
+    values?: (
+      {
+        id?: string | number | null,
+        code?: string | number | null,
+        label?: string | number | null,
+        active?: boolean | null,
+        tags?: (string | number)[] | null,
+        vendor_id?: string | number | null | null,
+        vendor_name?: string | number | null | null
+      } | {
+        label?: string | number | null
+      }
+    )[] | null,
+    label_source?: string | null
+  }[] | null,
+  upload_status?: {
+  } | null,
+  integration_statuses?: {
+  } | null,
+  position_within_container?: string | number | null,
+  document_container_id?: {
+  } | null,
+  file_locked?: boolean | null,
+  download_url?: string | number | null,
+  permissions?: {
+  } | null,
+  upload_url?: string | number | null,
+  url_expires_at?: number | string | null,
+  integrations?: {
+    bim_processing?: {
+      bim_file_extraction_id?: {
+      } | null,
+      status?: string | null,
+      errors?: {
+        code?: string | number | null,
+        type?: string | number | null,
+        message?: string | number | null
+      }[] | null
+    } | null,
+    workflow?: {
+      status?: string | null,
+      workflow_instance_id?: string | number | null,
+      latest_workflow_integration_event_timestamp?: string | number | null,
+      latest_workflow_operation_event_timestamp?: string | number | null,
+      operation_id?: string | number | null | null,
+      operation_type?: string | number | null | null,
+      termination_reason?: string | number | null,
+      terminated_at?: string | number | null,
+      terminated_status_id?: string | number | null,
+      selected_preset_id?: string | number | null
+    } | null
+  } | null,
+  match_criteria?: string | number | null,
+  upload_completed_at?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecycledPlaceholdersV21
+
+`documentUploads.listRecycledPlaceholdersV21`
+
+List Recycled Document Uploads and Placeholders V2.1. Returns recycled standalone uploads and recycled placeholders (empty and filled) for the Recycle Bin. The item_content field identifies whether a row is a placeholder or a standalone upload. For users with Uploads access, download_url is populated for rows that have an uploaded file and null otherwise; for users without Uploads access, file data is redacted on all rows. The recycled_by field in the fields array contains the user who recycled the item. Pass `view=ids_only` to receive an array of Document Upload ids instead of full objects. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.documentUploads.listRecycledPlaceholdersV21({ project_id: '6778', company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `company_id` | `string` | Yes | Company ID |
+| `view` | `default \| ids_only` | No | Optional response view. Omit or pass `default` for full Recycled Document Upload objects. `ids_only` returns an array of ids and raises the `per_page` ceiling from 100 to 5000. The published `per_page` maximum reflects the default view. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `locale` | `de-DE \| en-AE \| en-AU \| en-CA \| en-GB \| en-SG \| en \| es-ES \| es \| fr-CA \| fr-FR \| is-IS \| ja-JP \| pl-PL \| pseudo \| pt-BR \| th-TH \| zh-SG \| zh-TW \| nb-NO \| pt-PT \| it-IT` | No | Language for the response to be translated into |
+| `search` | `string` | No | Search records by [original_filename, file_format, format, type, name, description, revision, status, classification, project_stage, project, originator, volume, location, discipline, number, created_at, created_by, date_authored, authored_by, updated_at, updated_by, uploaded_at, uploaded_by, file_size, project_new, assigned_workflow, assigned_workflow_template, workflow_assignees, workflow_current_step_assignees, workflow_current_step, workflow_step_due_date, workflow_manager, workflow_status, workflow_template_version, workflow_pending_assignees, workflow_current_step_roles, version, in_active_workflow, workflow_completion_date, submitted_into_drawings, custom_field_id, submitted_into_drawings_by, submitted_into_drawings_at, cf_lov_entries, recycled_by, recycled_at, recycled_reason, action_required, document_stage, item_content, placeholder_assignee, placeholder_due_date, placeholder_created_by, package] |
+| `sort` | `string` | No | Comma-separated set of attributes to sort the list of records by. Format: :primary_sort_attribute,:secondary_sort_attribute Valid sort attribute options are [&lt;field_id&gt;, id] |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. Object with whitelisted Field ids as keys and their corresponding MetadataValue id, MetadataValue ids array, or primitive string value as values. Valid filterable fields are: original_filename, file_format, format, type, name, description, revision, status, classification, project_stage, project, originator, volume, location, discipline, number, created_at, created_by, date_authored, authored_by, updated_at, updated_by, uploaded_at, uploaded_by, file_size, project_new, assigned_workflow, assigned_workflow_template, workflow_assignees, workflow_current_step_assignees, workflow_current_step, workflow_step_due_date, workflow_manager, workflow_status, workflow_template_version, workflow_pending_assignees, workflow_current_step_roles, version, in_active_workflow, workflow_completion_date, submitted_into_drawings, custom_field_id, submitted_into_drawings_by, submitted_into_drawings_at, cf_lov_entries, recycled_by, recycled_at, recycled_reason, action_required, document_stage, item_content, placeholder_assignee, placeholder_due_date, placeholder_created_by, package, id, ids |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  original_filename?: string | string[],
+  file_format?: string | string[],
+  format?: string | string[],
+  type?: string | string[],
+  name?: string | string[],
+  description?: string | string[],
+  revision?: string | string[],
+  status?: string | string[],
+  classification?: string | string[],
+  project_stage?: string | string[],
+  project?: string | string[],
+  originator?: string | string[],
+  volume?: string | string[],
+  location?: string | string[],
+  discipline?: string | string[],
+  number?: string | string[],
+  created_at?: string | string[],
+  created_by?: string | string[],
+  date_authored?: string | string[],
+  authored_by?: string | string[],
+  updated_at?: string | string[],
+  updated_by?: string | string[],
+  uploaded_at?: string | string[],
+  uploaded_by?: string | string[],
+  file_size?: string | string[],
+  project_new?: string | string[],
+  assigned_workflow?: string | string[],
+  assigned_workflow_template?: string | string[],
+  workflow_assignees?: string | string[],
+  workflow_current_step_assignees?: string | string[],
+  workflow_current_step?: string | string[],
+  workflow_step_due_date?: string | string[],
+  workflow_manager?: string | string[],
+  workflow_status?: string | string[],
+  workflow_template_version?: string | string[],
+  workflow_pending_assignees?: string | string[],
+  workflow_current_step_roles?: string | string[],
+  version?: string | string[],
+  in_active_workflow?: string | string[],
+  workflow_completion_date?: string | string[],
+  submitted_into_drawings?: string | string[],
+  custom_field_id?: string | string[],
+  submitted_into_drawings_by?: string | string[],
+  submitted_into_drawings_at?: string | string[],
+  cf_lov_entries?: string | string[],
+  recycled_by?: string | string[],
+  recycled_at?: string | string[],
+  recycled_reason?: string | string[],
+  action_required?: string | string[],
+  document_stage?: string | string[],
+  item_content?: string | string[],
+  placeholder_assignee?: string | string[],
+  placeholder_due_date?: string | string[],
+  placeholder_created_by?: string | string[],
+  package?: string | string[],
+  id?: string | string[],
+  ids?: string | string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    latest_event_id?: string | number | null,
+    fields?: {
+      id?: string | number | null,
+      name?: string | null,
+      type?: string | null,
+      label?: string | number | null,
+      description?: string | number | null,
+      values?: (
+        {
+          id?: string | number | null,
+          code?: string | number | null,
+          label?: string | number | null,
+          active?: boolean | null,
+          tags?: (string | number)[] | null,
+          vendor_id?: string | number | null | null,
+          vendor_name?: string | number | null | null
+        } | {
+          label?: string | number | null
+        }
+      )[] | null,
+      label_source?: string | null
+    }[] | null,
+    upload_status?: {
+    } | null,
+    integration_statuses?: {
+    } | null,
+    position_within_container?: string | number | null,
+    document_container_id?: {
+    } | null,
+    file_locked?: boolean | null,
+    integrations?: {
+      bim_processing?: {
+        bim_file_extraction_id?: {
+        } | null,
+        status?: string | null,
+        errors?: {
+          code?: string | number | null,
+          type?: string | number | null,
+          message?: string | number | null
+        }[] | null
+      } | null,
+      workflow?: {
+        status?: string | null,
+        workflow_instance_id?: string | number | null,
+        latest_workflow_integration_event_timestamp?: string | number | null,
+        latest_workflow_operation_event_timestamp?: string | number | null,
+        operation_id?: string | number | null | null,
+        operation_type?: string | number | null | null,
+        termination_reason?: string | number | null,
+        terminated_at?: string | number | null,
+        terminated_status_id?: string | number | null,
+        selected_preset_id?: string | number | null
+      } | null
+    } | null,
+    match_criteria?: string | number | null,
+    upload_completed_at?: string | number | null,
+    download_url?: string | number | null | null,
+    recycled_from_placeholder_id?: string | number | null | null,
+    recycled_from_placeholder_name?: string | number | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listV21
+
+`documentUploads.listV21`
+
+List Document Uploads V2.1. Returns Document Uploads for a Project. Pass `view=ids_only` to receive an array of Document Upload ids instead of full objects. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.documentUploads.listV21({ project_id: '6778', company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `company_id` | `string` | Yes | Company ID |
+| `view` | `default \| ids_only` | No | Optional response view. Omit or pass `default` for full Document Upload objects. `ids_only` returns an array of ids and raises the `per_page` ceiling from 100 to 5000. The published `per_page` maximum reflects the default view. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `locale` | `de-DE \| en-AE \| en-AU \| en-CA \| en-GB \| en-SG \| en \| es-ES \| es \| fr-CA \| fr-FR \| is-IS \| ja-JP \| pl-PL \| pseudo \| pt-BR \| th-TH \| zh-SG \| zh-TW \| nb-NO \| pt-PT \| it-IT` | No | Language for the response to be translated into |
+| `search` | `string` | No | Search records by [original_filename, file_format, format, type, name, description, revision, status, classification, project_stage, project, originator, volume, location, discipline, number, created_at, created_by, date_authored, authored_by, updated_at, updated_by, uploaded_at, uploaded_by, file_size, project_new, assigned_workflow, assigned_workflow_template, workflow_assignees, workflow_current_step_assignees, workflow_current_step, workflow_step_due_date, workflow_manager, workflow_status, workflow_template_version, workflow_pending_assignees, workflow_current_step_roles, version, in_active_workflow, workflow_completion_date, submitted_into_drawings, custom_field_id, submitted_into_drawings_by, submitted_into_drawings_at, cf_lov_entries, action_required, document_stage, item_content, placeholder_assignee, placeholder_due_date, placeholder_created_by, package] |
+| `sort` | `string` | No | Comma-separated set of attributes to sort the list of records by. Format: :primary_sort_attribute,:secondary_sort_attribute Valid sort attribute options are [&lt;field_id&gt;, id] |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. Object with whitelisted Field ids as keys and their corresponding MetadataValue id, MetadataValue ids array, or primitive string value as values. Valid filterable fields are: original_filename, file_format, format, type, name, description, revision, status, classification, project_stage, project, originator, volume, location, discipline, number, created_at, created_by, date_authored, authored_by, updated_at, updated_by, uploaded_at, uploaded_by, file_size, project_new, assigned_workflow, assigned_workflow_template, workflow_assignees, workflow_current_step_assignees, workflow_current_step, workflow_step_due_date, workflow_manager, workflow_status, workflow_template_version, workflow_pending_assignees, workflow_current_step_roles, version, in_active_workflow, workflow_completion_date, submitted_into_drawings, custom_field_id, submitted_into_drawings_by, submitted_into_drawings_at, cf_lov_entries, action_required, document_stage, item_content, placeholder_assignee, placeholder_due_date, placeholder_created_by, package, id, ids, document_container_id, saved_view_id, upload_collection_id |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  original_filename?: string | string[],
+  file_format?: string | string[],
+  format?: string | string[],
+  type?: string | string[],
+  name?: string | string[],
+  description?: string | string[],
+  revision?: string | string[],
+  status?: string | string[],
+  classification?: string | string[],
+  project_stage?: string | string[],
+  project?: string | string[],
+  originator?: string | string[],
+  volume?: string | string[],
+  location?: string | string[],
+  discipline?: string | string[],
+  number?: string | string[],
+  created_at?: string | string[],
+  created_by?: string | string[],
+  date_authored?: string | string[],
+  authored_by?: string | string[],
+  updated_at?: string | string[],
+  updated_by?: string | string[],
+  uploaded_at?: string | string[],
+  uploaded_by?: string | string[],
+  file_size?: string | string[],
+  project_new?: string | string[],
+  assigned_workflow?: string | string[],
+  assigned_workflow_template?: string | string[],
+  workflow_assignees?: string | string[],
+  workflow_current_step_assignees?: string | string[],
+  workflow_current_step?: string | string[],
+  workflow_step_due_date?: string | string[],
+  workflow_manager?: string | string[],
+  workflow_status?: string | string[],
+  workflow_template_version?: string | string[],
+  workflow_pending_assignees?: string | string[],
+  workflow_current_step_roles?: string | string[],
+  version?: string | string[],
+  in_active_workflow?: string | string[],
+  workflow_completion_date?: string | string[],
+  submitted_into_drawings?: string | string[],
+  custom_field_id?: string | string[],
+  submitted_into_drawings_by?: string | string[],
+  submitted_into_drawings_at?: string | string[],
+  cf_lov_entries?: string | string[],
+  action_required?: string | string[],
+  document_stage?: string | string[],
+  item_content?: string | string[],
+  placeholder_assignee?: string | string[],
+  placeholder_due_date?: string | string[],
+  placeholder_created_by?: string | string[],
+  package?: string | string[],
+  id?: string | string[],
+  ids?: string | string[],
+  document_container_id?: string | string[],
+  saved_view_id?: string | string[],
+  upload_collection_id?: string | string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    latest_event_id?: string | number | null,
+    fields?: {
+      id?: string | number | null,
+      name?: string | null,
+      type?: string | null,
+      label?: string | number | null,
+      description?: string | number | null,
+      values?: (
+        {
+          id?: string | number | null,
+          code?: string | number | null,
+          label?: string | number | null,
+          active?: boolean | null,
+          tags?: (string | number)[] | null,
+          vendor_id?: string | number | null | null,
+          vendor_name?: string | number | null | null
+        } | {
+          label?: string | number | null
+        }
+      )[] | null,
+      label_source?: string | null
+    }[] | null,
+    upload_status?: {
+    } | null,
+    integration_statuses?: {
+    } | null,
+    position_within_container?: string | number | null,
+    document_container_id?: {
+    } | null,
+    file_locked?: boolean | null,
+    download_url?: string | number | null,
+    integrations?: {
+      bim_processing?: {
+        bim_file_extraction_id?: {
+        } | null,
+        status?: string | null,
+        errors?: {
+          code?: string | number | null,
+          type?: string | number | null,
+          message?: string | number | null
+        }[] | null
+      } | null,
+      workflow?: {
+        status?: string | null,
+        workflow_instance_id?: string | number | null,
+        latest_workflow_integration_event_timestamp?: string | number | null,
+        latest_workflow_operation_event_timestamp?: string | number | null,
+        operation_id?: string | number | null | null,
+        operation_type?: string | number | null | null,
+        termination_reason?: string | number | null,
+        terminated_at?: string | number | null,
+        terminated_status_id?: string | number | null,
+        selected_preset_id?: string | number | null
+      } | null
+    } | null,
+    match_criteria?: string | number | null,
+    upload_completed_at?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recycle
+
+`documentUploads.recycle`
+
+Recycle Document Uploads. Mark Document Uploads as recycled. Filled-placeholder uploads are jointly recycled with their placeholder. Procore marks this endpoint beta. Needs approval: its action (recycle) notifies people, moves money, changes access or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.documentUploads.recycle({
+	company_id: '8',
+	project_id: '6778',
+	document_upload_ids: ['425291'],
+	recycle_reason: 'Document upload recycle reason',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Company ID |
+| `project_id` | `string` | Yes | Project ID |
+| `document_upload_ids` | `string[]` | Yes | Array of Document Upload IDs to be sent to recycle bin (max 100). |
+| `recycle_reason` | `string` | Yes | Reason for recycling the document upload |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## searchSelectedV22
+
+`documentUploads.searchSelectedV22`
+
+List Selected Document Uploads V2.2. Returns selected Document Uploads for a Project. Pass `view=ids_only` to receive an array of Document Upload ids instead of full objects. Procore marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.documentUploads.searchSelectedV22({
+	project_id: '6778',
+	company_id: '8',
+	ids: ['495335'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `company_id` | `string` | Yes | Company ID |
+| `view` | `default \| ids_only` | No | Optional response view. Omit or pass `default` for full Document Upload objects. `ids_only` returns an array of ids and raises the `per_page` ceiling from 100 to 5000. The published `per_page` maximum reflects the default view. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `locale` | `de-DE \| en-AE \| en-AU \| en-CA \| en-GB \| en-SG \| en \| es-ES \| es \| fr-CA \| fr-FR \| is-IS \| ja-JP \| pl-PL \| pseudo \| pt-BR \| th-TH \| zh-SG \| zh-TW \| nb-NO \| pt-PT \| it-IT` | No | Language for the response to be translated into |
+| `sort` | `string` | No | Comma-separated set of attributes to sort the list of records by. Format: :primary_sort_attribute,:secondary_sort_attribute Valid sort attribute options are [&lt;field_id&gt;, id] |
+| `ids` | `string[]` | Yes | Array of Document Upload IDs to fetch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  latest_event_id?: string | number | null,
+  fields?: {
+    id?: string | number | null,
+    name?: string | null,
+    type?: string | null,
+    label?: string | number | null,
+    description?: string | number | null,
+    values?: (
+      {
+        id?: string | number | null,
+        code?: string | number | null,
+        label?: string | number | null,
+        active?: boolean | null,
+        tags?: (string | number)[] | null,
+        vendor_id?: string | number | null | null,
+        vendor_name?: string | number | null | null
+      } | {
+        label?: string | number | null
+      }
+    )[] | null,
+    label_source?: string | null
+  }[] | null,
+  upload_status?: {
+  } | null,
+  integration_statuses?: {
+  } | null,
+  position_within_container?: string | number | null,
+  document_container_id?: {
+  } | null,
+  file_locked?: boolean | null,
+  download_url?: string | number | null,
+  integrations?: {
+    bim_processing?: {
+      bim_file_extraction_id?: {
+      } | null,
+      status?: string | null,
+      errors?: {
+        code?: string | number | null,
+        type?: string | number | null,
+        message?: string | number | null
+      }[] | null
+    } | null,
+    workflow?: {
+      status?: string | null,
+      workflow_instance_id?: string | number | null,
+      latest_workflow_integration_event_timestamp?: string | number | null,
+      latest_workflow_operation_event_timestamp?: string | number | null,
+      operation_id?: string | number | null | null,
+      operation_type?: string | number | null | null,
+      termination_reason?: string | number | null,
+      terminated_at?: string | number | null,
+      terminated_status_id?: string | number | null,
+      selected_preset_id?: string | number | null
+    } | null
+  } | null,
+  match_criteria?: string | number | null,
+  upload_completed_at?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

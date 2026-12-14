@@ -1,0 +1,117 @@
+---
+title: "Maritime API: Sandbox Webhooks"
+sidebarTitle: "Sandbox Webhooks"
+description: "Maritime API reference for Sandbox Webhooks: 4 `maritime.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Maritime API reference](/plugins/maritime/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`sandboxWebhooks.create`
+
+Register an https URL for virtual machine events (the signing secret is returned once)
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.sandboxWebhooks.create({
+	url: 'https://example.com/maritime/sandbox-events',
+	events: ['sandbox.ended', 'sandbox.error'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | An https URL. |
+| `events` | `(sandbox.created \| sandbox.running \| sandbox.paused \| sandbox.resumed \| sandbox.ended \| sandbox.pause_failed \| sandbox.error)[]` | Yes | At least one event type. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## delete
+
+`sandboxWebhooks.delete`
+
+Deletes a webhook endpoint
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.sandboxWebhooks.delete({ webhook_id: 'whk_1c5v7n' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## deliveries
+
+`sandboxWebhooks.deliveries`
+
+Lists one endpoint's deliveries from the last 30 days
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.sandboxWebhooks.deliveries({ webhook_id: 'whk_1c5v7n' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | — |
+| `limit` | `number` | No | Page size, 1 to 100 (Maritime default 50). |
+| `cursor` | `string` | No | The previous page's nextCursor. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## list
+
+`sandboxWebhooks.list`
+
+Lists webhook endpoints without secrets, paged
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.sandboxWebhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Page size, 1 to 100 (Maritime default 50). |
+| `cursor` | `string` | No | The previous page's nextCursor. |
+
+
+
+**Output:** `any`
+
+
+---
+

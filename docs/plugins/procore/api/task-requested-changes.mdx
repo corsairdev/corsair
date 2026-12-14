@@ -1,0 +1,219 @@
+---
+title: "Procore API: Task Requested Changes"
+sidebarTitle: "Task Requested Changes"
+description: "Procore API reference for Task Requested Changes: 3 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`taskRequestedChanges.create`
+
+Create Requested Change. Create a new requested change on a Task.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.taskRequestedChanges.create({
+	project_id: 6778,
+	task_id: 633311,
+	requested_change: { change_reason: 'Change schedule request' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `task_id` | `number` | Yes | Task ID |
+| `requested_change` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="requested_change full type">
+
+```text
+{
+  change_reason?: string,
+  other_change?: string,
+  task?: {
+    start?: string,
+    finish?: string,
+    percentage?: number
+  },
+  notes?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `change_requested` | `string \| number \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `new_finish` | `string \| number \| null \| null` | No | — |
+| `new_start` | `string \| number \| null \| null` | No | — |
+| `new_percentage` | `number \| string \| null \| null` | No | — |
+| `old_finish` | `string \| number \| null \| null` | No | — |
+| `old_start` | `string \| number \| null \| null` | No | — |
+| `old_percentage` | `number \| string \| null \| null` | No | — |
+| `other_change` | `string \| number \| null` | No | — |
+| `reason` | `string \| number \| null \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `status_not_localized` | `string \| null` | No | — |
+| `notes` | `string \| number \| null \| null` | No | — |
+| `created_at` | `string \| number \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForSchedule
+
+`taskRequestedChanges.listForSchedule`
+
+List requested changes for a Schedule or a Task. Returns the requested change list.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.taskRequestedChanges.listForSchedule({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `task_id` | `number` | No | Task ID |
+| `view` | `string` | No | The `with_task` view includes an additional task data for correspondent requested changes |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  change_requested?: string | number | null,
+  created_by?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null
+  } | null,
+  new_finish?: string | number | null | null,
+  new_start?: string | number | null | null,
+  new_percentage?: number | string | null | null,
+  old_finish?: string | number | null | null,
+  old_start?: string | number | null | null,
+  old_percentage?: number | string | null | null,
+  other_change?: string | number | null,
+  reason?: string | number | null | null,
+  status?: string | number | null,
+  status_not_localized?: string | null,
+  notes?: string | number | null | null,
+  created_at?: string | number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## review
+
+`taskRequestedChanges.review`
+
+Review Requested Changes for Tasks. Takes `project_id`; optional `requested_changes`. Needs approval: it can execute, approve, void or record payment on a financial record (approved).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.taskRequestedChanges.review({
+	project_id: 6778,
+	requested_changes: [{ id: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `requested_changes` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="requested_changes full type">
+
+```text
+{
+  id?: number,
+  approved?: boolean,
+  disposition_reason?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  requested_by?: string | number | null,
+  change_requested?: string | number | null,
+  reason?: string | number | null,
+  status?: string | null,
+  status_not_localized?: string | null,
+  notes?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

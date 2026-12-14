@@ -1,0 +1,1662 @@
+---
+title: "Bird API: Billing"
+sidebarTitle: "Billing"
+description: "Bird API reference for Billing: 32 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAmbRatesExport
+
+`billing.getAmbRatesExport`
+
+Get Apple Messages for Business rates as CSV.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.billing.getAmbRatesExport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `monthly_active_contact \| invitation` | No | What an Apple Messages for Business rate is for: - `monthly_active_contact`: One contact of one business in one workspace, charged at your first message to it in a calendar month, counted in UTC. The same person messaged by two businesses is two contacts. - `invitation`: One invitation, charged once before it is sent. The fee stays when the send then fails. |
+| `currency` | `string` | No | ISO 4217 three-letter currency code. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getEmailRatesExport
+
+`billing.getEmailRatesExport`
+
+Get email rates as CSV.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.billing.getEmailRatesExport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `email \| dedicated_ip` | No | What an email rate is for: - `email`: One email charged to your balance: a message accepted for one recipient, sent on its own or in a broadcast, or one inbound email delivered to you. Email inside your plan's allowance is not charged at this rate. - `dedicated_ip`: One dedicated IP address, charged per `recurring_period` for as long as you keep it. |
+| `currency` | `string` | No | ISO 4217 three-letter currency code. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getLookupEmailRatesExport
+
+`billing.getLookupEmailRatesExport`
+
+Get email lookup rates as CSV.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.billing.getLookupEmailRatesExport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency` | `string` | No | ISO 4217 three-letter currency code. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getLookupPhoneNumberRatesExport
+
+`billing.getLookupPhoneNumberRatesExport`
+
+Get phone number lookup rates as CSV.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.billing.getLookupPhoneNumberRatesExport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country_code` | `string` | No | ISO 3166-1 alpha-2 country code. |
+| `item` | `lookup \| classification \| porting \| presence \| roaming \| sim_swap \| score` | No | What a phone number lookup rate is for: - `lookup`: The lookup itself, charged once per lookup. - `classification`, `porting`, `presence`, `roaming`, `sim_swap`, `score`: One property, charged in addition to the lookup when you request it and it is delivered. |
+| `currency` | `string` | No | ISO 4217 three-letter currency code. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getMmsInboundRatesExport
+
+`billing.getMmsInboundRatesExport`
+
+Get MMS receiving rates as CSV.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.billing.getMmsInboundRatesExport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country_code` | `string` | No | ISO 3166-1 alpha-2 country code. |
+| `sender_type` | `long_code \| short_code \| alphanumeric \| toll_free` | No | The kind of sender identity a message was sent from: a standard long-code number, a short code, an alphanumeric sender ID, or a toll-free number. Toll-free is its own value rather than a kind of long code, because it carries a separate regulatory regime and both sending policy and pricing key on it directly. |
+| `currency` | `string` | No | ISO 4217 three-letter currency code. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getMmsOutboundRatesExport
+
+`billing.getMmsOutboundRatesExport`
+
+Get MMS sending rates as CSV.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.billing.getMmsOutboundRatesExport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country_code` | `string` | No | ISO 3166-1 alpha-2 country code. |
+| `sender_type` | `long_code \| short_code \| alphanumeric \| toll_free` | No | The kind of sender identity a message was sent from: a standard long-code number, a short code, an alphanumeric sender ID, or a toll-free number. Toll-free is its own value rather than a kind of long code, because it carries a separate regulatory regime and both sending policy and pricing key on it directly. |
+| `category` | `transactional \| marketing \| authentication \| service` | No | Content classification: why you are sending. Carriers see it, and where a destination country requires the sender to be registered, that registration is approved for a category: a send outside what it covers returns a `422` `SenderCategoryNotPermitted`. A registration approved for `marketing` covers all four values; one approved for `transactional`, `authentication`, or `service` covers those three and not `marketing`. Use `authentication` for a one-time passcode and `marketing` for a promotion; otherwise pick the value matching the message's purpose. |
+| `currency` | `string` | No | ISO 4217 three-letter currency code. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getSms10DlcRatesExport
+
+`billing.getSms10DlcRatesExport`
+
+Get US 10DLC registration rates as CSV.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.billing.getSms10DlcRatesExport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `brand_registration \| campaign \| campaign_vetting` | No | What a US 10DLC registration rate is for: - `brand_registration`: Registering a brand, charged once for each registration submitted. Priced by the brand's `entity_type`. - `campaign`: Keeping a campaign registered, charged per `recurring_period` from the campaign's registration. Priced by the campaign's `use_case`. - `campaign_vetting`: The review of a campaign, charged once for each submission of the campaign. |
+| `entity_type` | `sole_proprietor \| private_profit \| public_profit \| non_profit \| government` | No | The legal-entity classification of the brand. This determines which other fields are required. Sole proprietors must supply `contact_first_name`, `contact_last_name`, and `contact_mobile_phone`. Publicly traded companies must supply `stock_symbol`, `stock_exchange`, and `business_verification_email`. All other types must supply `legal_entity_name` and `business_registration_number`. |
+| `use_case` | `two_factor_authentication \| account_notification \| agents_franchises \| charity \| customer_care \| delivery_notification \| fraud_alert \| higher_education \| k12_education \| low_volume \| m2m \| marketing \| mixed \| political \| polling_voting \| proxy \| public_service_announcement \| security_alert \| sweepstake` | No | The messaging use case the campaign runs. `mixed` and `low_volume` are umbrella use cases that require a set of sub-use-cases drawn from this same list. `m2m` is machine-to-machine messaging with no human recipient. `agents_franchises` covers messaging sent by a business's agents or franchises on the brand's behalf. `proxy` covers messages relayed between two parties through an intermediary number, such as a marketplace connecting a buyer and a seller, without exposing either party's own number. |
+| `currency` | `string` | No | ISO 4217 three-letter currency code. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getSmsInboundRatesExport
+
+`billing.getSmsInboundRatesExport`
+
+Get SMS receiving rates as CSV.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.billing.getSmsInboundRatesExport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country_code` | `string` | No | ISO 3166-1 alpha-2 country code. |
+| `sender_type` | `long_code \| short_code \| alphanumeric \| toll_free` | No | The kind of sender identity a message was sent from: a standard long-code number, a short code, an alphanumeric sender ID, or a toll-free number. Toll-free is its own value rather than a kind of long code, because it carries a separate regulatory regime and both sending policy and pricing key on it directly. |
+| `currency` | `string` | No | ISO 4217 three-letter currency code. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getSmsOutboundRatesExport
+
+`billing.getSmsOutboundRatesExport`
+
+Get SMS sending rates as CSV.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.billing.getSmsOutboundRatesExport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country_code` | `string` | No | ISO 3166-1 alpha-2 country code. |
+| `sender_type` | `long_code \| short_code \| alphanumeric \| toll_free` | No | The kind of sender identity a message was sent from: a standard long-code number, a short code, an alphanumeric sender ID, or a toll-free number. Toll-free is its own value rather than a kind of long code, because it carries a separate regulatory regime and both sending policy and pricing key on it directly. |
+| `category` | `transactional \| marketing \| authentication \| service` | No | Content classification: why you are sending. Carriers see it, and where a destination country requires the sender to be registered, that registration is approved for a category: a send outside what it covers returns a `422` `SenderCategoryNotPermitted`. A registration approved for `marketing` covers all four values; one approved for `transactional`, `authentication`, or `service` covers those three and not `marketing`. Use `authentication` for a one-time passcode and `marketing` for a promotion; otherwise pick the value matching the message's purpose. |
+| `currency` | `string` | No | ISO 4217 three-letter currency code. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getSmsSenderRatesExport
+
+`billing.getSmsSenderRatesExport`
+
+Get SMS sender rates as CSV.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.billing.getSmsSenderRatesExport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country_code` | `string` | No | ISO 3166-1 alpha-2 country code. |
+| `sender_type` | `long_code \| short_code \| alphanumeric \| toll_free` | No | The kind of sender identity a message was sent from: a standard long-code number, a short code, an alphanumeric sender ID, or a toll-free number. Toll-free is its own value rather than a kind of long code, because it carries a separate regulatory regime and both sending policy and pricing key on it directly. |
+| `currency` | `string` | No | ISO 4217 three-letter currency code. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getVoiceFeatureRatesExport
+
+`billing.getVoiceFeatureRatesExport`
+
+Get call feature rates as CSV.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.billing.getVoiceFeatureRatesExport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `call_handling \| recording \| transcription \| text_to_speech` | No | A call feature that is charged separately from the call rate: - `call_handling`: Bird's per-minute fee for carrying a call. A call pays it once, however many legs it has. - `recording`: Recording a call's audio. - `transcription`: Turning a recording into text. - `text_to_speech`: Speech prepared for a call. The full length of the prepared audio is charged, including audio reused from an earlier prompt and audio the caller hangs up on before it has played. |
+| `currency` | `string` | No | ISO 4217 three-letter currency code. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getVoiceInboundRatesExport
+
+`billing.getVoiceInboundRatesExport`
+
+Get inbound call rates as CSV.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.billing.getVoiceInboundRatesExport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country_code` | `string` | No | ISO 3166-1 alpha-2 country code. |
+| `number_type` | `string` | No | Physical type of a phone number. A `uifn` is a universal international freephone number (+800): it belongs to no country, so its `country_code` is `XX`, and it receives voice calls only. New number types may be added over time, so treat unrecognized values as supported types rather than errors. |
+| `caller_line_type` | `fixed \| mobile \| payphone` | No | The kind of line a caller rings from: - `fixed`: A landline. - `mobile`: A mobile phone. - `payphone`: A public payphone. |
+| `currency` | `string` | No | ISO 4217 three-letter currency code. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getVoiceOutboundRatePrefixes
+
+`billing.getVoiceOutboundRatePrefixes`
+
+Get the dialled prefixes of voice breakout codes as CSV.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.billing.getVoiceOutboundRatePrefixes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getVoiceOutboundRatesExport
+
+`billing.getVoiceOutboundRatesExport`
+
+Get outbound call rates as CSV.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.billing.getVoiceOutboundRatesExport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country_code` | `string` | No | ISO 3166-1 alpha-2 country code. |
+| `line_type` | `mobile \| fixed \| toll_free` | No | The kind of line a call goes to: - `mobile`: A mobile line. - `fixed`: A fixed line, such as a landline. - `toll_free`: A line that is free for its callers. |
+| `call_zone` | `domestic \| eea \| international` | No | Where a call comes from relative to its destination, decided from the country of the caller ID the call presents: - `domestic`: The caller is in the destination country. - `eea`: The caller and the destination are in different countries of the European calling zone, which is the European Economic Area and the United Kingdom. - `international`: Any other call, and any call whose caller ID is absent, is not verified or has no known country. |
+| `currency` | `string` | No | ISO 4217 three-letter currency code. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getWhatsappOutboundRatesExport
+
+`billing.getWhatsappOutboundRatesExport`
+
+Get WhatsApp sending rates as CSV.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.billing.getWhatsappOutboundRatesExport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country_code` | `string` | No | ISO 3166-1 alpha-2 country code. |
+| `category` | `service \| authentication \| authentication_international \| utility \| marketing` | No | The category a WhatsApp message is charged under: - `service`: A message that is not a template, and any message a Meta Business Agent sends. - `authentication`: A template message that delivers a one-time passcode. - `authentication_international`: An authentication message to a recipient in another country, as Meta bills it. - `utility`: A template message about something the recipient did or asked for. - `marketing`: A promotional template message. |
+| `currency` | `string` | No | ISO 4217 three-letter currency code. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## listAmbRates
+
+`billing.listAmbRates`
+
+List Apple Messages for Business rates.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.billing.listAmbRates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `item` | No | Field that orders a rate card listed by item. |
+| `order` | `asc \| desc` | No | Sort direction, ascending or descending. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `item` | `monthly_active_contact \| invitation` | No | What an Apple Messages for Business rate is for: - `monthly_active_contact`: One contact of one business in one workspace, charged at your first message to it in a calendar month, counted in UTC. The same person messaged by two businesses is two contacts. - `invitation`: One invitation, charged once before it is sent. The fee stays when the send then fails. |
+| `currency` | `string` | No | ISO 4217 three-letter currency code. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  item?: string | null,
+  unit?: string | null,
+  rate?: {
+    amount?: string | null,
+    currency_code?: string | null,
+    transaction_amount?: string | null,
+    passthrough_amount?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEmailRates
+
+`billing.listEmailRates`
+
+List email rates using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.billing.listEmailRates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `item` | No | Field that orders a rate card listed by item. |
+| `order` | `asc \| desc` | No | Sort direction, ascending or descending. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `item` | `email \| dedicated_ip` | No | What an email rate is for: - `email`: One email charged to your balance: a message accepted for one recipient, sent on its own or in a broadcast, or one inbound email delivered to you. Email inside your plan's allowance is not charged at this rate. - `dedicated_ip`: One dedicated IP address, charged per `recurring_period` for as long as you keep it. |
+| `currency` | `string` | No | ISO 4217 three-letter currency code. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  item?: string | null,
+  unit?: string | null,
+  rate?: {
+    amount?: string | null,
+    currency_code?: string | null,
+    transaction_amount?: string | null,
+    passthrough_amount?: string | null
+  } | null,
+  recurring_period?: {
+    unit?: string | null,
+    count?: number | null
+  } | null | null,
+  intervals_per_charge?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLookupEmailRates
+
+`billing.listLookupEmailRates`
+
+List email lookup rates.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.billing.listLookupEmailRates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `unit` | No | Field that orders a rate card listed by unit. |
+| `order` | `asc \| desc` | No | Sort direction, ascending or descending. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `currency` | `string` | No | ISO 4217 three-letter currency code. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  unit?: string | null,
+  rate?: {
+    amount?: string | null,
+    currency_code?: string | null,
+    transaction_amount?: string | null,
+    passthrough_amount?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLookupPhoneNumberRates
+
+`billing.listLookupPhoneNumberRates`
+
+List phone number lookup rates.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.billing.listLookupPhoneNumberRates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `country_code \| country_name` | No | Field that orders a rate card listed by country. `country_code` orders by ISO 3166-1 alpha-2 code; `country_name` orders by English country name. |
+| `order` | `asc \| desc` | No | Sort direction, ascending or descending. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `country_code` | `string` | No | ISO 3166-1 alpha-2 country code. |
+| `item` | `lookup \| classification \| porting \| presence \| roaming \| sim_swap \| score` | No | What a phone number lookup rate is for: - `lookup`: The lookup itself, charged once per lookup. - `classification`, `porting`, `presence`, `roaming`, `sim_swap`, `score`: One property, charged in addition to the lookup when you request it and it is delivered. |
+| `currency` | `string` | No | ISO 4217 three-letter currency code. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  country_code?: string | null | null,
+  mcc_mnc?: string | null | null,
+  item?: string | null,
+  unit?: string | null,
+  rate?: {
+    amount?: string | null,
+    currency_code?: string | null,
+    transaction_amount?: string | null,
+    passthrough_amount?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMmsInboundRates
+
+`billing.listMmsInboundRates`
+
+List MMS receiving rates.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.billing.listMmsInboundRates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `country_code \| country_name` | No | Field that orders a rate card listed by country. `country_code` orders by ISO 3166-1 alpha-2 code; `country_name` orders by English country name. |
+| `order` | `asc \| desc` | No | Sort direction, ascending or descending. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `country_code` | `string` | No | ISO 3166-1 alpha-2 country code. |
+| `sender_type` | `long_code \| short_code \| alphanumeric \| toll_free` | No | The kind of sender identity a message was sent from: a standard long-code number, a short code, an alphanumeric sender ID, or a toll-free number. Toll-free is its own value rather than a kind of long code, because it carries a separate regulatory regime and both sending policy and pricing key on it directly. |
+| `currency` | `string` | No | ISO 4217 three-letter currency code. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  country_code?: string | null,
+  mcc_mnc?: string | null | null,
+  sender_type?: string | null | null,
+  unit?: string | null,
+  rate?: {
+    amount?: string | null,
+    currency_code?: string | null,
+    transaction_amount?: string | null,
+    passthrough_amount?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMmsOutboundRates
+
+`billing.listMmsOutboundRates`
+
+List MMS sending rates.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.billing.listMmsOutboundRates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `country_code \| country_name` | No | Field that orders a rate card listed by country. `country_code` orders by ISO 3166-1 alpha-2 code; `country_name` orders by English country name. |
+| `order` | `asc \| desc` | No | Sort direction, ascending or descending. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `country_code` | `string` | No | ISO 3166-1 alpha-2 country code. |
+| `sender_type` | `long_code \| short_code \| alphanumeric \| toll_free` | No | The kind of sender identity a message was sent from: a standard long-code number, a short code, an alphanumeric sender ID, or a toll-free number. Toll-free is its own value rather than a kind of long code, because it carries a separate regulatory regime and both sending policy and pricing key on it directly. |
+| `category` | `transactional \| marketing \| authentication \| service` | No | Content classification: why you are sending. Carriers see it, and where a destination country requires the sender to be registered, that registration is approved for a category: a send outside what it covers returns a `422` `SenderCategoryNotPermitted`. A registration approved for `marketing` covers all four values; one approved for `transactional`, `authentication`, or `service` covers those three and not `marketing`. Use `authentication` for a one-time passcode and `marketing` for a promotion; otherwise pick the value matching the message's purpose. |
+| `currency` | `string` | No | ISO 4217 three-letter currency code. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  country_code?: string | null,
+  mcc_mnc?: string | null | null,
+  sender_type?: string | null,
+  category?: string | null | null,
+  unit?: string | null,
+  rate?: {
+    amount?: string | null,
+    currency_code?: string | null,
+    transaction_amount?: string | null,
+    passthrough_amount?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNumberRates
+
+`billing.listNumberRates`
+
+List number rates using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.billing.listNumberRates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `country_code \| country_name` | No | Field that orders a rate card listed by country. `country_code` orders by ISO 3166-1 alpha-2 code; `country_name` orders by English country name. |
+| `order` | `asc \| desc` | No | Sort direction, ascending or descending. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `country_code` | `string` | No | ISO 3166-1 alpha-2 country code. |
+| `number_type` | `string` | No | Physical type of a phone number. A `uifn` is a universal international freephone number (+800): it belongs to no country, so its `country_code` is `XX`, and it receives voice calls only. New number types may be added over time, so treat unrecognized values as supported types rather than errors. |
+| `currency` | `string` | No | ISO 4217 three-letter currency code. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  country_code?: string | null,
+  number_type?: string | null,
+  pricing?: {
+    setup_price?: {
+      amount?: string | null,
+      currency_code?: string | null
+    } | null | null,
+    recurring_price?: {
+      amount?: string | null,
+      currency_code?: string | null
+    } | null,
+    recurring_period?: {
+      unit?: string | null,
+      count?: number | null
+    } | null,
+    intervals_per_charge?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOperatorNetworks
+
+`billing.listOperatorNetworks`
+
+List operator networks.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.billing.listOperatorNetworks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  mcc_mnc?: string | null,
+  operator?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSms10DlcRates
+
+`billing.listSms10DlcRates`
+
+List US 10DLC registration rates.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.billing.listSms10DlcRates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `item` | No | Field that orders a rate card listed by item. |
+| `order` | `asc \| desc` | No | Sort direction, ascending or descending. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `item` | `brand_registration \| campaign \| campaign_vetting` | No | What a US 10DLC registration rate is for: - `brand_registration`: Registering a brand, charged once for each registration submitted. Priced by the brand's `entity_type`. - `campaign`: Keeping a campaign registered, charged per `recurring_period` from the campaign's registration. Priced by the campaign's `use_case`. - `campaign_vetting`: The review of a campaign, charged once for each submission of the campaign. |
+| `entity_type` | `sole_proprietor \| private_profit \| public_profit \| non_profit \| government` | No | The legal-entity classification of the brand. This determines which other fields are required. Sole proprietors must supply `contact_first_name`, `contact_last_name`, and `contact_mobile_phone`. Publicly traded companies must supply `stock_symbol`, `stock_exchange`, and `business_verification_email`. All other types must supply `legal_entity_name` and `business_registration_number`. |
+| `use_case` | `two_factor_authentication \| account_notification \| agents_franchises \| charity \| customer_care \| delivery_notification \| fraud_alert \| higher_education \| k12_education \| low_volume \| m2m \| marketing \| mixed \| political \| polling_voting \| proxy \| public_service_announcement \| security_alert \| sweepstake` | No | The messaging use case the campaign runs. `mixed` and `low_volume` are umbrella use cases that require a set of sub-use-cases drawn from this same list. `m2m` is machine-to-machine messaging with no human recipient. `agents_franchises` covers messaging sent by a business's agents or franchises on the brand's behalf. `proxy` covers messages relayed between two parties through an intermediary number, such as a marketplace connecting a buyer and a seller, without exposing either party's own number. |
+| `currency` | `string` | No | ISO 4217 three-letter currency code. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  item?: string | null,
+  entity_type?: string | null | null,
+  use_case?: string | null | null,
+  unit?: string | null,
+  pricing?: {
+    setup_price?: {
+      amount?: string | null,
+      currency_code?: string | null
+    } | null | null,
+    recurring_price?: {
+      amount?: string | null,
+      currency_code?: string | null
+    } | null | null,
+    recurring_period?: {
+      unit?: string | null,
+      count?: number | null
+    } | null | null,
+    intervals_per_charge?: number | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSmsInboundRates
+
+`billing.listSmsInboundRates`
+
+List SMS receiving rates.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.billing.listSmsInboundRates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `country_code \| country_name` | No | Field that orders a rate card listed by country. `country_code` orders by ISO 3166-1 alpha-2 code; `country_name` orders by English country name. |
+| `order` | `asc \| desc` | No | Sort direction, ascending or descending. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `country_code` | `string` | No | ISO 3166-1 alpha-2 country code. |
+| `sender_type` | `long_code \| short_code \| alphanumeric \| toll_free` | No | The kind of sender identity a message was sent from: a standard long-code number, a short code, an alphanumeric sender ID, or a toll-free number. Toll-free is its own value rather than a kind of long code, because it carries a separate regulatory regime and both sending policy and pricing key on it directly. |
+| `currency` | `string` | No | ISO 4217 three-letter currency code. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  country_code?: string | null,
+  mcc_mnc?: string | null | null,
+  sender_type?: string | null | null,
+  unit?: string | null,
+  rate?: {
+    amount?: string | null,
+    currency_code?: string | null,
+    transaction_amount?: string | null,
+    passthrough_amount?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSmsOutboundRates
+
+`billing.listSmsOutboundRates`
+
+List SMS sending rates.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.billing.listSmsOutboundRates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `country_code \| country_name` | No | Field that orders a rate card listed by country. `country_code` orders by ISO 3166-1 alpha-2 code; `country_name` orders by English country name. |
+| `order` | `asc \| desc` | No | Sort direction, ascending or descending. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `country_code` | `string` | No | ISO 3166-1 alpha-2 country code. |
+| `sender_type` | `long_code \| short_code \| alphanumeric \| toll_free` | No | The kind of sender identity a message was sent from: a standard long-code number, a short code, an alphanumeric sender ID, or a toll-free number. Toll-free is its own value rather than a kind of long code, because it carries a separate regulatory regime and both sending policy and pricing key on it directly. |
+| `category` | `transactional \| marketing \| authentication \| service` | No | Content classification: why you are sending. Carriers see it, and where a destination country requires the sender to be registered, that registration is approved for a category: a send outside what it covers returns a `422` `SenderCategoryNotPermitted`. A registration approved for `marketing` covers all four values; one approved for `transactional`, `authentication`, or `service` covers those three and not `marketing`. Use `authentication` for a one-time passcode and `marketing` for a promotion; otherwise pick the value matching the message's purpose. |
+| `currency` | `string` | No | ISO 4217 three-letter currency code. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  country_code?: string | null,
+  mcc_mnc?: string | null | null,
+  sender_type?: string | null,
+  category?: string | null | null,
+  unit?: string | null,
+  rate?: {
+    amount?: string | null,
+    currency_code?: string | null,
+    transaction_amount?: string | null,
+    passthrough_amount?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSmsSenderRates
+
+`billing.listSmsSenderRates`
+
+List SMS sender rates.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.billing.listSmsSenderRates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `country_code \| country_name` | No | Field that orders a rate card listed by country. `country_code` orders by ISO 3166-1 alpha-2 code; `country_name` orders by English country name. |
+| `order` | `asc \| desc` | No | Sort direction, ascending or descending. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `country_code` | `string` | No | ISO 3166-1 alpha-2 country code. |
+| `sender_type` | `long_code \| short_code \| alphanumeric \| toll_free` | No | The kind of sender identity a message was sent from: a standard long-code number, a short code, an alphanumeric sender ID, or a toll-free number. Toll-free is its own value rather than a kind of long code, because it carries a separate regulatory regime and both sending policy and pricing key on it directly. |
+| `currency` | `string` | No | ISO 4217 three-letter currency code. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  country_code?: string | null,
+  sender_type?: string | null | null,
+  pricing?: {
+    setup_price?: {
+      amount?: string | null,
+      currency_code?: string | null
+    } | null | null,
+    recurring_price?: {
+      amount?: string | null,
+      currency_code?: string | null
+    } | null | null,
+    recurring_period?: {
+      unit?: string | null,
+      count?: number | null
+    } | null | null,
+    intervals_per_charge?: number | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVoiceFeatureRates
+
+`billing.listVoiceFeatureRates`
+
+List call feature rates.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.billing.listVoiceFeatureRates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `item` | No | Field that orders a rate card listed by item. |
+| `order` | `asc \| desc` | No | Sort direction, ascending or descending. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `item` | `call_handling \| recording \| transcription \| text_to_speech` | No | A call feature that is charged separately from the call rate: - `call_handling`: Bird's per-minute fee for carrying a call. A call pays it once, however many legs it has. - `recording`: Recording a call's audio. - `transcription`: Turning a recording into text. - `text_to_speech`: Speech prepared for a call. The full length of the prepared audio is charged, including audio reused from an earlier prompt and audio the caller hangs up on before it has played. |
+| `currency` | `string` | No | ISO 4217 three-letter currency code. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  item?: string | null,
+  unit?: string | null,
+  increment?: string | null | null,
+  rate?: {
+    amount?: string | null,
+    currency_code?: string | null,
+    transaction_amount?: string | null,
+    passthrough_amount?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVoiceInboundRates
+
+`billing.listVoiceInboundRates`
+
+List inbound call rates.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.billing.listVoiceInboundRates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `country_code \| country_name` | No | Field that orders a rate card listed by country. `country_code` orders by ISO 3166-1 alpha-2 code; `country_name` orders by English country name. |
+| `order` | `asc \| desc` | No | Sort direction, ascending or descending. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `country_code` | `string` | No | ISO 3166-1 alpha-2 country code. |
+| `number_type` | `string` | No | Physical type of a phone number. A `uifn` is a universal international freephone number (+800): it belongs to no country, so its `country_code` is `XX`, and it receives voice calls only. New number types may be added over time, so treat unrecognized values as supported types rather than errors. |
+| `caller_line_type` | `fixed \| mobile \| payphone` | No | The kind of line a caller rings from: - `fixed`: A landline. - `mobile`: A mobile phone. - `payphone`: A public payphone. |
+| `currency` | `string` | No | ISO 4217 three-letter currency code. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  country_code?: string | null,
+  number_type?: string | null | null,
+  caller_line_type?: string | null | null,
+  unit?: string | null,
+  increment?: string | null | null,
+  rate?: {
+    amount?: string | null,
+    currency_code?: string | null,
+    transaction_amount?: string | null,
+    passthrough_amount?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVoiceOutboundRates
+
+`billing.listVoiceOutboundRates`
+
+List outbound call rates.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.billing.listVoiceOutboundRates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `country_code \| country_name` | No | Field that orders a rate card listed by country. `country_code` orders by ISO 3166-1 alpha-2 code; `country_name` orders by English country name. |
+| `order` | `asc \| desc` | No | Sort direction, ascending or descending. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `country_code` | `string` | No | ISO 3166-1 alpha-2 country code. |
+| `line_type` | `mobile \| fixed \| toll_free` | No | The kind of line a call goes to: - `mobile`: A mobile line. - `fixed`: A fixed line, such as a landline. - `toll_free`: A line that is free for its callers. |
+| `call_zone` | `domestic \| eea \| international` | No | Where a call comes from relative to its destination, decided from the country of the caller ID the call presents: - `domestic`: The caller is in the destination country. - `eea`: The caller and the destination are in different countries of the European calling zone, which is the European Economic Area and the United Kingdom. - `international`: Any other call, and any call whose caller ID is absent, is not verified or has no known country. |
+| `number` | `string` | No | Return the rates for a call to this dialled number, in international format, such as `31612345678`. The response has a row for each call zone with a rate, at most three, at the current rates under the number's country, which is the `country_code` of the rows. A call is charged at the rate in effect when it is placed. `limit` does not apply. For a code that spans countries, that row can differ from the row the list shows for the same code. `breakout_code` and `line_type` are those of the number's longest matching prefix. The list is empty when no rate matches the request, such as a premium-rate number, a country Voice does not offer or a filter that leaves no row. The other filters still apply, and a pagination cursor returns `422`. The CSV export does not take `number`. The leading `+` is optional and `00` works in its place. In a URL you write yourself, percent-encode the `+` as `%2B`. Because the number is in the URL, it can appear in proxies, access logs and browser history. |
+| `currency` | `string` | No | ISO 4217 three-letter currency code. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  country_code?: string | null,
+  breakout_code?: string | null,
+  line_type?: string | null | null,
+  call_zone?: string | null,
+  unit?: string | null,
+  increment?: string | null | null,
+  rate?: {
+    amount?: string | null,
+    currency_code?: string | null,
+    transaction_amount?: string | null,
+    passthrough_amount?: string | null
+  } | null,
+  breakout_codes_version?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWallets
+
+`billing.listWallets`
+
+List wallets using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.billing.listWallets({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  currency_code?: string | null,
+  balance?: string | null,
+  settled_balance?: string | null,
+  renewal_reserved?: string | null,
+  renewal_required?: string | null,
+  collection_status?: string | null,
+  collection_renewal?: string | null,
+  collection_required?: string | null,
+  collection_usage_buffer?: string | null,
+  collection_deficit?: string | null,
+  credit_limit?: string | null,
+  provisional?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWhatsappOutboundRates
+
+`billing.listWhatsappOutboundRates`
+
+List WhatsApp sending rates.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.billing.listWhatsappOutboundRates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `country_code \| country_name` | No | Field that orders a rate card listed by country. `country_code` orders by ISO 3166-1 alpha-2 code; `country_name` orders by English country name. |
+| `order` | `asc \| desc` | No | Sort direction, ascending or descending. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `country_code` | `string` | No | ISO 3166-1 alpha-2 country code. |
+| `category` | `service \| authentication \| authentication_international \| utility \| marketing` | No | The category a WhatsApp message is charged under: - `service`: A message that is not a template, and any message a Meta Business Agent sends. - `authentication`: A template message that delivers a one-time passcode. - `authentication_international`: An authentication message to a recipient in another country, as Meta bills it. - `utility`: A template message about something the recipient did or asked for. - `marketing`: A promotional template message. |
+| `currency` | `string` | No | ISO 4217 three-letter currency code. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  country_code?: string | null,
+  category?: string | null,
+  unit?: string | null,
+  rate?: {
+    amount?: string | null,
+    currency_code?: string | null,
+    transaction_amount?: string | null,
+    passthrough_amount?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

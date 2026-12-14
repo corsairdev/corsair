@@ -1,0 +1,262 @@
+---
+title: "Holded API: Tasks"
+sidebarTitle: "Tasks"
+description: "Holded API reference for Tasks: 5 `holded.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Holded API reference](/plugins/holded/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tasks.create`
+
+Required permission: `projects:projects.write` Creates a new task. The response returns the new task `id`.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.tasks.create({ project_id: 'example', name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `name` | `string` | Yes | Task name |
+| `description` | `string \| null` | No | Task description |
+| `due_date` | `string \| null` | No | Due date in ISO 8601 |
+| `priority` | `number \| null` | No | Task priority |
+| `status` | `string \| null` | No | Task status |
+| `assigned_to` | `string[] \| null` | No | Assigned user IDs |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`tasks.delete`
+
+Required permission: `projects:projects.write` Deletes an existing task.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.tasks.delete({ taskId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | Task ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`tasks.get`
+
+Required permission: `projects:projects.read` Returns a single task by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.tasks.get({ taskId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | Task ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  project_id?: string | null,
+  list_id?: string | null | null,
+  name?: string | null,
+  description?: string | null,
+  index?: string | null,
+  status?: string | null,
+  status_name?: string | null | null,
+  priority?: number | null,
+  story_points?: number | null,
+  type?: string | null,
+  start_date?: string | null | null,
+  due_date?: string | null | null,
+  archived?: boolean | null,
+  updated_at?: string | null | null,
+  created_at?: string | null | null,
+  assigned_to?: string[] | null,
+  comments?: {
+  }[] | null,
+  featured?: boolean | null,
+  reference?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`tasks.list`
+
+Required permission: `projects:projects.read` Returns a paginated list of tasks. Use `project_id` for the tasks of one project and `text` to search the task name; both filter server-side across every page. Use `status=open` for the tasks still to do: not in a done status and not archived. Requests authenticated as a user also include the private projects that user is a member of; requests made with an API key list public projects only. Results are paginated with `limit` and `cursor` parameters. Default page size is 50, configurable up to 200.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.tasks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Pagination cursor returned by the previous response. Omit to start from the first page. |
+| `limit` | `number` | No | Maximum number of items to return |
+| `status` | `open \| done` | No | `open`: tasks not in a done status and not archived. `done`: tasks in a done status, archived ones included. Omit to list every task, archived ones included. |
+| `project_id` | `string` | No | Only the tasks of this project. A project the caller cannot see lists nothing. |
+| `text` | `string` | No | Search on the task name: every word (up to eight) must appear, case and accents aside. Filters server-side across every page. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    project_id?: string | null,
+    list_id?: string | null | null,
+    name?: string | null,
+    description?: string | null,
+    index?: string | null,
+    status?: string | null,
+    status_name?: string | null | null,
+    priority?: number | null,
+    story_points?: number | null,
+    type?: string | null,
+    start_date?: string | null | null,
+    due_date?: string | null | null,
+    archived?: boolean | null,
+    updated_at?: string | null | null,
+    created_at?: string | null | null,
+    assigned_to?: string[] | null,
+    comments?: {
+    }[] | null,
+    featured?: boolean | null,
+    reference?: string | null
+  }[] | null,
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`tasks.update`
+
+Required permission: `projects:projects.write` Updates an existing task.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.tasks.update({ taskId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | Task ID |
+| `project_id` | `string` | No | Project ID |
+| `name` | `string` | No | Task name |
+| `description` | `string \| null` | No | Task description |
+| `due_date` | `string \| null` | No | Due date in ISO 8601 |
+| `priority` | `number \| null` | No | Task priority |
+| `status` | `string \| null` | No | Task status |
+| `assigned_to` | `string[] \| null` | No | Assigned user IDs |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

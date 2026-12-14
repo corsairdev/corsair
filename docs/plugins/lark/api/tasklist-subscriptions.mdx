@@ -1,0 +1,290 @@
+---
+title: "Lark API: Tasklist Subscriptions"
+sidebarTitle: "Tasklist Subscriptions"
+description: "Lark API reference for Tasklist Subscriptions: 5 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tasklistSubscriptions.create`
+
+Create Activity Subscription. Lark sends the tasklist's activity to the app's callback address. Scopes (any one): `task:tasklist:write`. Rate limit: 100 per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.tasklistSubscriptions.create({
+	tasklist_guid: 'd19e3a2a-edc0-4e4e-b7cc-950e162b53ae',
+	name: 'My subscription',
+	subscribers: [{ id: 'oc_ 2cefb2f014f8d0c6c2d2eb7bafb0e54f', type: 'chat' }],
+	include_keys: [100],
+	disabled: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `tasklist_guid` | `string` | Yes | tasklist GUID |
+| `name` | `string` | Yes | Subscription name, cannot be empty, up to 50 characters. |
+| `subscribers` | `object[]` | Yes | Subscribers list |
+| `include_keys` | `number[]` | Yes | A list of subscribed event keys. Each event key is represented by an integer. Currently following event keys are supported: - 100: Adde a task to a tasklist - 101: Remove a task from a tasklist - 103: Complete a task in the tasklist - 104: Uncomplte task in the tasklist - 109: Assignee of a task in the tasklist is added - 110: Assignee of a task in the tasklist is updated - 111: Assignee of a task in the tasklist is removed - 119: Attachments are added to a task in the tasklist - 121: Create a comment of a task in the tasklist - 122: Reply a comment of a task in the tasklist - 129: Set start time of task of a task in the tasklist - 130: Set due time of task of a task in the tasklist - 131: Set both start and due time of a task in the tasklist - 132: Unset both start and due time of a task in the tasklist Empty event keys list is allowed which means no event's notification will be sent. Duplication is not allowed. |
+| `disabled` | `boolean` | No | whether the subscription is disabled |
+
+<AccordionGroup>
+<Accordion title="subscribers full type">
+
+```text
+{
+  id?: string,
+  type?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activity_subscription` | `object \| null` | No | tasklist subscription |
+
+<AccordionGroup>
+<Accordion title="activity_subscription full type">
+
+```text
+{
+  guid?: string | null,
+  name?: string | null,
+  subscribers?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  }[] | null,
+  include_keys?: number[] | null,
+  disabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tasklistSubscriptions.delete`
+
+Delete Activity Subscription. Scopes (any one): `task:tasklist:write`. Rate limit: 100 per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.tasklistSubscriptions.delete({ tasklist_guid: 'f5ca6747-5ac3-422e-a97e-972c1b2c24f3', activity_subscription_guid: 'd19e3a2a-edc0-4e4e-b7cc-950e162b53ae' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasklist_guid` | `string` | Yes | tasklist GUID, which can be created byCreate Tasklist, or queried by List Tasklist. |
+| `activity_subscription_guid` | `string` | Yes | subscription GUID, which can be created by Create Activity Subscription, or queried by List Activity Subscription. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`tasklistSubscriptions.get`
+
+Get Activity Subscription. Scopes (any one): `task:tasklist:read`, `task:tasklist:write`. Rate limit: 100 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.tasklistSubscriptions.get({ tasklist_guid: '33991879-704f-444f-81d7-55a6aa7be80c', activity_subscription_guid: '33991879-704f-444f-81d7-55a6aa7be80c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `tasklist_guid` | `string` | Yes | tasklist GUID, which can be created byCreate Tasklist, or queried by List Tasklist. |
+| `activity_subscription_guid` | `string` | Yes | subscription GUID, which can be created by Create Activity Subscription, or queried by List Activity Subscription. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activity_subscription` | `object \| null` | No | Subscription Details |
+
+<AccordionGroup>
+<Accordion title="activity_subscription full type">
+
+```text
+{
+  guid?: string | null,
+  name?: string | null,
+  subscribers?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  }[] | null,
+  include_keys?: number[] | null,
+  disabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tasklistSubscriptions.list`
+
+List Activity Subscription. Scopes (any one): `task:tasklist:read`, `task:tasklist:write`. Rate limit: 100 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.tasklistSubscriptions.list({ tasklist_guid: 'd19e3a2a-edc0-4e4e-b7cc-950e162b53ae' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of results returned |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `tasklist_guid` | `string` | Yes | Tasklist GUID, which can be created byCreate Tasklist, or queried by List Tasklist. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | activity subscriptions of the tasklist |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  guid?: string | null,
+  name?: string | null,
+  subscribers?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  }[] | null,
+  include_keys?: number[] | null,
+  disabled?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tasklistSubscriptions.update`
+
+Patch Activity Subscription. Lark sends the tasklist's activity to the app's callback address. Scopes (any one): `task:tasklist:write`. Rate limit: 100 per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.tasklistSubscriptions.update({
+	tasklist_guid: '33991879-704f-444f-81d7-55a6aa7be80c',
+	activity_subscription_guid: 'f5ca6747-5ac3-422e-a97e-972c1b2c24f3',
+	activity_subscription: {
+		name: 'roadmap subscription',
+		subscribers: [{ id: 'oc_ 2cefb2f014f8d0c6c2d2eb7bafb0e54f', type: 'chat' }],
+		include_keys: [101],
+		disabled: false,
+	},
+	update_fields: ['name'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `tasklist_guid` | `string` | Yes | tasklist GUID, which can be created byCreate Tasklist, or queried by List Tasklist. |
+| `activity_subscription_guid` | `string` | Yes | subscription GUID, which can be created by Create Activity Subscription, or queried by List Activity Subscription. |
+| `activity_subscription` | `object` | Yes | subscription data to update |
+| `update_fields` | `(name \| include_keys \| subscribers \| disabled)[]` | Yes | list of fields to update |
+
+<AccordionGroup>
+<Accordion title="activity_subscription full type">
+
+```text
+{
+  name?: string,
+  subscribers?: {
+    id?: string,
+    type?: string
+  }[],
+  include_keys?: number[],
+  disabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activity_subscription` | `object \| null` | No | Updated subscription |
+
+<AccordionGroup>
+<Accordion title="activity_subscription full type">
+
+```text
+{
+  guid?: string | null,
+  name?: string | null,
+  subscribers?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  }[] | null,
+  include_keys?: number[] | null,
+  disabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,287 @@
+---
+title: "Gusto API: Home Addresses"
+sidebarTitle: "Home Addresses"
+description: "Gusto API reference for Home Addresses: 5 `gusto.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gusto API reference](/plugins/gusto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`homeAddresses.create`
+
+The home address of an employee is used to determine certain tax information about them. Addresses are geocoded on create and update to ensure validity. Supports home address effective dating and courtesy withholding. The address sets which state and local taxes are withheld from the employee's pay, so the call is rated destructive. `courtesy_withholding: true` withholds and pays the employee's home-state taxes. Gusto scope: employees:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gusto.api.homeAddresses.create({
+	employee_id: '1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d',
+	street_1: '300 3rd Street',
+	city: 'San Francisco',
+	state: 'CA',
+	zip: '94107',
+	effective_date: '2022-01-31',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id` | `string` | Yes | The UUID of the employee |
+| `street_1` | `string` | No | — |
+| `street_2` | `string \| null` | No | — |
+| `city` | `string` | No | — |
+| `state` | `string` | No | — |
+| `zip` | `string` | No | — |
+| `effective_date` | `string \| null` | No | — |
+| `courtesy_withholding` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | The UUID of the employee address |
+| `employee_uuid` | `string \| null` | No | The UUID of the employee |
+| `effective_date` | `string \| null` | No | The date the employee started living at the address. |
+| `courtesy_withholding` | `boolean \| null` | No | Determines if home taxes should be withheld and paid for employee. |
+| `street_1` | `string \| null` | No | — |
+| `street_2` | `string \| null \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `zip` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | The status of the location. Inactive locations have been deleted, but may still have historical data associated with them. |
+| `version` | `string \| null` | No | The current version of the object. See the [versioning guide](https://docs.gusto.com/embedded-payroll/docs/idempotency) for information on how to use this field. |
+| `warnings` | `object[] \| null` | No | An array of warning objects that provide additional information about the address. Warnings do not prevent the address from being saved. |
+
+<AccordionGroup>
+<Accordion title="warnings full type">
+
+```text
+{
+  error_key?: string | null,
+  category?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`homeAddresses.delete`
+
+Used for deleting an employee's home address. Cannot delete the employee's active home address. Gusto scope: employees:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gusto.api.homeAddresses.delete({ home_address_uuid: '6b1351a2-de35-4499-b948-43abab274634' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `home_address_uuid` | `string` | Yes | The UUID of the home address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Gusto accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`homeAddresses.get`
+
+The home address of an employee is used to determine certain tax information about them. Addresses are geocoded on create and update to ensure validity. Supports home address effective dating and courtesy withholding. Gusto scope: employees:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.homeAddresses.get({ home_address_uuid: '6b1351a2-de35-4499-b948-43abab274634' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `home_address_uuid` | `string` | Yes | The UUID of the home address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | The UUID of the employee address |
+| `employee_uuid` | `string \| null` | No | The UUID of the employee |
+| `effective_date` | `string \| null` | No | The date the employee started living at the address. |
+| `courtesy_withholding` | `boolean \| null` | No | Determines if home taxes should be withheld and paid for employee. |
+| `street_1` | `string \| null` | No | — |
+| `street_2` | `string \| null \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `zip` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | The status of the location. Inactive locations have been deleted, but may still have historical data associated with them. |
+| `version` | `string \| null` | No | The current version of the object. See the [versioning guide](https://docs.gusto.com/embedded-payroll/docs/idempotency) for information on how to use this field. |
+| `warnings` | `object[] \| null` | No | An array of warning objects that provide additional information about the address. Warnings do not prevent the address from being saved. |
+
+<AccordionGroup>
+<Accordion title="warnings full type">
+
+```text
+{
+  error_key?: string | null,
+  category?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`homeAddresses.list`
+
+The home address of an employee is used to determine certain tax information about them. Addresses are geocoded on create and update to ensure validity. Supports home address effective dating and courtesy withholding. Gusto scope: employees:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.homeAddresses.list({ employee_id: '1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id` | `string` | Yes | The UUID of the employee |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid?: string | null,
+  employee_uuid?: string | null,
+  effective_date?: string | null,
+  courtesy_withholding?: boolean | null,
+  street_1?: string | null,
+  street_2?: string | null | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null,
+  active?: boolean | null,
+  version?: string | null,
+  warnings?: {
+    error_key?: string | null,
+    category?: string | null,
+    message?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`homeAddresses.update`
+
+The home address of an employee is used to determine certain tax information about them. Addresses are geocoded on create and update to ensure validity. Supports home address effective dating and courtesy withholding. The address sets which state and local taxes are withheld from the employee's pay, so the call is rated destructive. `courtesy_withholding: true` withholds and pays the employee's home-state taxes. Gusto scope: employees:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gusto.api.homeAddresses.update({
+	home_address_uuid: '6b1351a2-de35-4499-b948-43abab274634',
+	version: '56d00c178bc7393b2a206ed6a86afcb4',
+	street_1: '300 3rd Street',
+	street_2: 'Apartment 318',
+	city: 'San Francisco',
+	state: 'CA',
+	zip: '94107',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `home_address_uuid` | `string` | Yes | The UUID of the home address |
+| `version` | `string` | Yes | The current version of the object. See the [versioning guide](https://docs.gusto.com/embedded-payroll/docs/idempotency) for information on how to use this field. |
+| `street_1` | `string` | No | — |
+| `street_2` | `string \| null` | No | — |
+| `city` | `string` | No | — |
+| `state` | `string` | No | — |
+| `zip` | `string` | No | — |
+| `effective_date` | `string \| null` | No | — |
+| `courtesy_withholding` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | The UUID of the employee address |
+| `employee_uuid` | `string \| null` | No | The UUID of the employee |
+| `effective_date` | `string \| null` | No | The date the employee started living at the address. |
+| `courtesy_withholding` | `boolean \| null` | No | Determines if home taxes should be withheld and paid for employee. |
+| `street_1` | `string \| null` | No | — |
+| `street_2` | `string \| null \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `zip` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | The status of the location. Inactive locations have been deleted, but may still have historical data associated with them. |
+| `version` | `string \| null` | No | The current version of the object. See the [versioning guide](https://docs.gusto.com/embedded-payroll/docs/idempotency) for information on how to use this field. |
+| `warnings` | `object[] \| null` | No | An array of warning objects that provide additional information about the address. Warnings do not prevent the address from being saved. |
+
+<AccordionGroup>
+<Accordion title="warnings full type">
+
+```text
+{
+  error_key?: string | null,
+  category?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

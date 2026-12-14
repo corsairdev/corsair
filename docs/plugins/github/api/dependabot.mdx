@@ -1,0 +1,2312 @@
+---
+title: "GitHub API: Dependabot"
+sidebarTitle: "Dependabot"
+description: "GitHub API reference for Dependabot: 27 `github.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GitHub API reference](/plugins/github/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addSelectedRepoToOrgSecret
+
+`dependabot.addSelectedRepoToOrgSecret`
+
+Add selected repository to an organization secret. Adds a repository to an organization secret when the `visibility` for repository access is set to `selected`. The visibility is set when you [Create or update an organization secret](https://docs.github.com/rest/dependabot/secrets#create-or-update-an-organization-secret). GitHub App permission: organization_dependabot_secrets (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.dependabot.addSelectedRepoToOrgSecret({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `secret_name` | `string` | Yes | The name of the secret. |
+| `repository_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## createOrUpdateOrgSecret
+
+`dependabot.createOrUpdateOrgSecret`
+
+Create or update an organization secret. Creates or updates an organization secret with an encrypted value. Encrypt your secret using [LibSodium](https://libsodium.gitbook.io/doc/bindings_for_other_languages). For more information, see "[Encrypting secrets for the REST API](https://docs.github.com/rest/guides/encrypting-secrets-for-the-rest-api)." GitHub App permission: organization_dependabot_secrets (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.dependabot.createOrUpdateOrgSecret({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `secret_name` | `string` | Yes | The name of the secret. |
+| `encrypted_value` | `string` | No | Value for your secret, encrypted with [LibSodium](https://libsodium.gitbook.io/doc/bindings_for_other_languages) using the public key retrieved from the [Get an organization public key](https://docs.github.com/rest/dependabot/secrets#get-an-organization-public-key) endpoint. |
+| `key_id` | `string` | No | ID of the key you used to encrypt the secret. |
+| `visibility` | `all \| private \| selected` | Yes | Which type of organization repositories have access to the organization secret. `selected` means only the repositories specified by `selected_repository_ids` can access the secret. |
+| `selected_repository_ids` | `(number \| string)[]` | No | An array of repository ids that can access the organization secret. You can only provide a list of repository ids when the `visibility` is set to `selected`. You can manage the list of selected repositories using the [List selected repositories for an organization secret](https://docs.github.com/rest/dependabot/secrets#list-selected-repositories-for-an-organization-secret), [Set selected repositories for an organization secret](https://docs.github.com/rest/dependabot/secrets#set-selected-repositories-for-an-organization-secret), and [Remove selected repository from an organization... |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## createOrUpdateRepoSecret
+
+`dependabot.createOrUpdateRepoSecret`
+
+Create or update a repository secret. Creates or updates a repository secret with an encrypted value. Encrypt your secret using [LibSodium](https://libsodium.gitbook.io/doc/bindings_for_other_languages). For more information, see "[Encrypting secrets for the REST API](https://docs.github.com/rest/guides/encrypting-secrets-for-the-rest-api)." GitHub App permission: dependabot_secrets (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.dependabot.createOrUpdateRepoSecret({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `secret_name` | `string` | Yes | The name of the secret. |
+| `encrypted_value` | `string` | No | Value for your secret, encrypted with [LibSodium](https://libsodium.gitbook.io/doc/bindings_for_other_languages) using the public key retrieved from the [Get a repository public key](https://docs.github.com/rest/dependabot/secrets#get-a-repository-public-key) endpoint. |
+| `key_id` | `string` | No | ID of the key you used to encrypt the secret. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteOrgSecret
+
+`dependabot.deleteOrgSecret`
+
+Delete an organization secret. Deletes a secret in an organization using the secret name. GitHub App permission: organization_dependabot_secrets (write).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.dependabot.deleteOrgSecret({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `secret_name` | `string` | Yes | The name of the secret. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## deleteRepoSecret
+
+`dependabot.deleteRepoSecret`
+
+Delete a repository secret. Deletes a secret in a repository using the secret name. GitHub App permission: dependabot_secrets (write).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.dependabot.deleteRepoSecret({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `secret_name` | `string` | Yes | The name of the secret. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## getAlert
+
+`dependabot.getAlert`
+
+Get a Dependabot alert. OAuth app tokens and personal access tokens (classic) need the `security_events` scope to use this endpoint. If this endpoint is only used with public repositories, the token can use the `public_repo` scope instead. GitHub App permission: vulnerability_alerts (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.dependabot.getAlert({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `alert_number` | `number` | Yes | The number that identifies a Dependabot alert in its repository. You can find this at the end of the URL for a Dependabot alert within GitHub, or in `number` fields in the response from the `GET /repos/{owner}/{repo}/dependabot/alerts` operation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number \| null` | No | The security alert number. |
+| `state` | `auto_dismissed \| dismissed \| fixed \| open \| string \| null` | No | The state of the Dependabot alert. |
+| `dependency` | `object \| null` | No | Details for the vulnerable dependency. |
+| `security_advisory` | `object \| null` | No | Details for the GitHub Security Advisory. |
+| `security_vulnerability` | `object \| null` | No | Details pertaining to one vulnerable version range for the advisory. |
+| `url` | `string \| null` | No | The REST API URL of the alert resource. |
+| `html_url` | `string \| null` | No | The GitHub URL of the alert resource. |
+| `created_at` | `string \| null` | No | The time that the alert was created in ISO 8601 format: `YYYY-MM-DDTHH:MM:SSZ`. |
+| `updated_at` | `string \| null` | No | The time that the alert was last updated in ISO 8601 format: `YYYY-MM-DDTHH:MM:SSZ`. |
+| `dismissed_at` | `string \| null \| null` | No | The time that the alert was dismissed in ISO 8601 format: `YYYY-MM-DDTHH:MM:SSZ`. |
+| `dismissed_by` | `object \| null` | No | A GitHub user. |
+| `dismissed_reason` | `fix_started \| inaccurate \| no_bandwidth \| not_used \| tolerable_risk \| string \| null \| null` | No | The reason that the alert was dismissed. |
+| `dismissed_comment` | `string \| null \| null` | No | An optional comment associated with the alert's dismissal. |
+| `fixed_at` | `string \| null \| null` | No | The time that the alert was no longer detected and was considered fixed in ISO 8601 format: `YYYY-MM-DDTHH:MM:SSZ`. |
+| `auto_dismissed_at` | `string \| null \| null` | No | The time that the alert was auto-dismissed in ISO 8601 format: `YYYY-MM-DDTHH:MM:SSZ`. |
+| `dismissal_request` | `object \| null` | No | Information about an active dismissal request for this Dependabot alert. |
+| `assignees` | `object[] \| null` | No | The users assigned to this alert. |
+| `reachability` | `object \| null` | No | The reachability result for the vulnerability that triggered the alert, indicating whether a vulnerable function is reachable from the repository's own code. |
+
+<AccordionGroup>
+<Accordion title="dependency full type">
+
+```text
+{
+  package?: {
+    ecosystem?: string | null,
+    name?: string | null
+  } | null,
+  manifest_path?: string | null,
+  version_requirement?: string | null | null,
+  scope?: development | runtime | string | null | null,
+  relationship?: unknown | direct | transitive | inconclusive | string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="security_advisory full type">
+
+```text
+{
+  ghsa_id?: string | null,
+  cve_id?: string | null | null,
+  summary?: string | null,
+  description?: string | null,
+  vulnerabilities?: (
+    {
+      package?: {
+        ecosystem?: string | null,
+        name?: string | null
+      } | null,
+      severity?: low | medium | high | critical | string | null,
+      vulnerable_version_range?: string | null,
+      first_patched_version?: {
+        identifier?: string | null
+      } | null | null
+    } | null
+  )[] | null,
+  severity?: low | medium | high | critical | string | null,
+  classification?: general | malware | string | null,
+  cvss?: {
+    score?: number | null,
+    vector_string?: string | null | null
+  } | null,
+  cvss_severities?: {
+    cvss_v3?: {
+      vector_string?: string | null | null,
+      score?: number | null | null
+    } | null | null,
+    cvss_v4?: {
+      vector_string?: string | null | null,
+      score?: number | null | null
+    } | null | null
+  } | null | null,
+  epss?: {
+    percentage?: number | null,
+    percentile?: number | null
+  } | null | null,
+  cwes?: (
+    {
+      cwe_id?: string | null,
+      name?: string | null
+    } | null
+  )[] | null,
+  identifiers?: (
+    {
+      type?: CVE | GHSA | string | null,
+      value?: string | null
+    } | null
+  )[] | null,
+  references?: (
+    {
+      url?: string | null
+    } | null
+  )[] | null,
+  published_at?: string | null,
+  updated_at?: string | null,
+  withdrawn_at?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="security_vulnerability full type">
+
+```text
+{
+  package?: {
+    ecosystem?: string | null,
+    name?: string | null
+  } | null,
+  severity?: low | medium | high | critical | string | null,
+  vulnerable_version_range?: string | null,
+  first_patched_version?: {
+    identifier?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dismissed_by full type">
+
+```text
+{
+  name?: string | null | null,
+  email?: string | null | null,
+  login?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  avatar_url?: string | null,
+  gravatar_id?: string | null | null,
+  url?: string | null,
+  html_url?: string | null,
+  followers_url?: string | null,
+  following_url?: string | null,
+  gists_url?: string | null,
+  starred_url?: string | null,
+  subscriptions_url?: string | null,
+  organizations_url?: string | null,
+  repos_url?: string | null,
+  events_url?: string | null,
+  received_events_url?: string | null,
+  type?: string | null,
+  site_admin?: boolean | null,
+  starred_at?: string | null,
+  user_view_type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="dismissal_request full type">
+
+```text
+{
+  id?: number | null,
+  status?: pending | approved | rejected | cancelled | string | null,
+  requester?: {
+    id?: number | null,
+    login?: string | null
+  } | null,
+  created_at?: string | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="assignees full type">
+
+```text
+(
+  {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="reachability full type">
+
+```text
+{
+  verdict?: reachable | unreachable | potentially_reachable | unavailable | disabled | string | null,
+  reason?: unknown | unavailable_unsupported_ecosystem | unavailable_analysis_timed_out | potentially_reachable_invalid_manifest_path | potentially_reachable_missing_vulnerable_function_annotation | potentially_reachable_dependency_not_found | potentially_reachable_dependency_analysis_incomplete | potentially_reachable_repository_analysis_incomplete | potentially_reachable_call_found_outside_manifest_scope | potentially_reachable_unclassified_analysis_state | reachable_vulnerable_function_called | unreachable_vulnerable_function_not_called | potentially_reachable_unresolved_dynamic_call | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOrgPublicKey
+
+`dependabot.getOrgPublicKey`
+
+Get an organization public key. Gets your public key, which you need to encrypt secrets. You need to encrypt a secret before you can create or update secrets. GitHub App permission: organization_dependabot_secrets (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.dependabot.getOrgPublicKey({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key_id` | `string \| null` | No | The identifier for the key. |
+| `key` | `string \| null` | No | The Base64 encoded public key. |
+
+
+
+---
+
+## getOrgSecret
+
+`dependabot.getOrgSecret`
+
+Get an organization secret. Gets a single organization secret without revealing its encrypted value. GitHub App permission: organization_dependabot_secrets (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.dependabot.getOrgSecret({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `secret_name` | `string` | Yes | The name of the secret. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the secret. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `visibility` | `all \| private \| selected \| string \| null` | No | Visibility of a secret |
+| `selected_repositories_url` | `string \| null` | No | — |
+
+
+
+---
+
+## getRepoPublicKey
+
+`dependabot.getRepoPublicKey`
+
+Get a repository public key. Gets your public key, which you need to encrypt secrets. You need to encrypt a secret before you can create or update secrets. Anyone with read access to the repository can use this endpoint. GitHub App permission: dependabot_secrets (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.dependabot.getRepoPublicKey({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key_id` | `string \| null` | No | The identifier for the key. |
+| `key` | `string \| null` | No | The Base64 encoded public key. |
+
+
+
+---
+
+## getRepoSecret
+
+`dependabot.getRepoSecret`
+
+Get a repository secret. Gets a single repository secret without revealing its encrypted value. GitHub App permission: dependabot_secrets (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.dependabot.getRepoSecret({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `secret_name` | `string` | Yes | The name of the secret. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the secret. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## getRepositoryRunnerSettings
+
+`dependabot.getRepositoryRunnerSettings`
+
+Get repository Dependabot runner settings. Gets the runner Dependabot uses for this repository: standard GitHub-hosted runners, or labeled runners with their labels and optional runner group. The response matches the repository's code security settings page. GitHub App permission: administration (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.dependabot.getRepositoryRunnerSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runner_type` | `standard \| labeled \| string \| null` | No | `labeled` when Dependabot runs on labeled runners. Otherwise `standard`. |
+| `runner_labels` | `(string \| null)[] \| null` | No | Runner labels Dependabot uses. Empty for `standard`. |
+| `runner_group` | `string \| null \| null` | No | Runner group Dependabot uses, or `null` for no group. |
+
+
+
+---
+
+## listAlertsForEnterprise
+
+`dependabot.listAlertsForEnterprise`
+
+List Dependabot alerts for an enterprise. Lists Dependabot alerts for repositories that are owned by the specified enterprise. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.dependabot.listAlertsForEnterprise({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enterprise` | `string` | Yes | The slug version of the enterprise name. |
+| `classification` | `string` | No | A comma-separated list of vulnerability classifications. If specified, only alerts for vulnerabilities with these classifications will be returned. Can be: `malware`, `general` |
+| `state` | `string` | No | A comma-separated list of states. If specified, only alerts with these states will be returned. Can be: `auto_dismissed`, `dismissed`, `fixed`, `open` |
+| `severity` | `string` | No | A comma-separated list of severities. If specified, only alerts with these severities will be returned. Can be: `low`, `medium`, `high`, `critical` |
+| `ecosystem` | `string` | No | A comma-separated list of ecosystems. If specified, only alerts for these ecosystems will be returned. Can be: `composer`, `go`, `maven`, `npm`, `nuget`, `pip`, `pub`, `rubygems`, `rust` |
+| `package` | `string` | No | A comma-separated list of package names. If specified, only alerts for these packages will be returned. |
+| `epss_percentage` | `string` | No | CVE Exploit Prediction Scoring System (EPSS) percentage. Can be specified as: - An exact number (`n`) - Comparators such as `>n`, `=n`, `<=n` - A range like `n..n`, where `n` is a number from 0.0 to 1.0 Filters the list of alerts based on EPSS percentages. If specified, only alerts with the provided EPSS percentages will be returned. |
+| `has` | `string \| patch[]` | No | Filters the list of alerts based on whether the alert has the given value. If specified, only alerts meeting this criterion will be returned. Multiple `has` filters can be passed to filter for alerts that have all of the values. Currently, only `patch` is supported. |
+| `assignee` | `string` | No | Filter alerts by assignees. Provide a comma-separated list of user handles (e.g., `octocat` or `octocat,hubot`) to return alerts assigned to any of the specified users. Use `*` to list alerts with at least one assignee or `none` to list alerts with no assignees. |
+| `scope` | `development \| runtime` | No | The scope of the vulnerable dependency. If specified, only alerts with this scope will be returned. |
+| `relationship` | `string` | No | A comma-separated list of relationships of the vulnerable dependency to your project. If specified, only alerts with these relationships will be returned. &gt; [!NOTE] &gt; We are rolling out support for dependency relationship across ecosystems. This value will be "unknown" for all dependencies in unsupported ecosystems. |
+| `sort` | `created \| updated \| epss_percentage` | No | The property by which to sort the results. `created` means when the alert was created. `updated` means when the alert's state last changed. `epss_percentage` sorts alerts by the Exploit Prediction Scoring System (EPSS) percentage. |
+| `direction` | `asc \| desc` | No | The direction to sort the results by. |
+| `before` | `string` | No | A cursor, as given in the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers). If specified, the query only searches for results before this cursor. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `after` | `string` | No | A cursor, as given in the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers). If specified, the query only searches for results after this cursor. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    number?: number | null,
+    state?: auto_dismissed | dismissed | fixed | open | string | null,
+    dependency?: {
+      package?: {
+        ecosystem?: string | null,
+        name?: string | null
+      } | null,
+      manifest_path?: string | null,
+      version_requirement?: string | null | null,
+      scope?: development | runtime | string | null | null,
+      relationship?: unknown | direct | transitive | inconclusive | string | null | null
+    } | null,
+    security_advisory?: {
+      ghsa_id?: string | null,
+      cve_id?: string | null | null,
+      summary?: string | null,
+      description?: string | null,
+      vulnerabilities?: (
+        {
+          package?: {
+            ecosystem?: string | null,
+            name?: string | null
+          } | null,
+          severity?: low | medium | high | critical | string | null,
+          vulnerable_version_range?: string | null,
+          first_patched_version?: {
+            identifier?: string | null
+          } | null | null
+        } | null
+      )[] | null,
+      severity?: low | medium | high | critical | string | null,
+      classification?: general | malware | string | null,
+      cvss?: {
+        score?: number | null,
+        vector_string?: string | null | null
+      } | null,
+      cvss_severities?: {
+        cvss_v3?: {
+          vector_string?: string | null | null,
+          score?: number | null | null
+        } | null | null,
+        cvss_v4?: {
+          vector_string?: string | null | null,
+          score?: number | null | null
+        } | null | null
+      } | null | null,
+      epss?: {
+        percentage?: number | null,
+        percentile?: number | null
+      } | null | null,
+      cwes?: (
+        {
+          cwe_id?: string | null,
+          name?: string | null
+        } | null
+      )[] | null,
+      identifiers?: (
+        {
+          type?: CVE | GHSA | string | null,
+          value?: string | null
+        } | null
+      )[] | null,
+      references?: (
+        {
+          url?: string | null
+        } | null
+      )[] | null,
+      published_at?: string | null,
+      updated_at?: string | null,
+      withdrawn_at?: string | null | null
+    } | null,
+    security_vulnerability?: {
+      package?: {
+        ecosystem?: string | null,
+        name?: string | null
+      } | null,
+      severity?: low | medium | high | critical | string | null,
+      vulnerable_version_range?: string | null,
+      first_patched_version?: {
+        identifier?: string | null
+      } | null | null
+    } | null,
+    url?: string | null,
+    html_url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    dismissed_at?: string | null | null,
+    dismissed_by?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null | null,
+    dismissed_reason?: fix_started | inaccurate | no_bandwidth | not_used | tolerable_risk | string | null | null,
+    dismissed_comment?: string | null | null,
+    fixed_at?: string | null | null,
+    auto_dismissed_at?: string | null | null,
+    dismissal_request?: {
+      id?: number | null,
+      status?: pending | approved | rejected | cancelled | string | null,
+      requester?: {
+        id?: number | null,
+        login?: string | null
+      } | null,
+      created_at?: string | null,
+      url?: string | null
+    } | null | null,
+    assignees?: (
+      {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | null
+    )[] | null,
+    reachability?: {
+      verdict?: reachable | unreachable | potentially_reachable | unavailable | disabled | string | null,
+      reason?: unknown | unavailable_unsupported_ecosystem | unavailable_analysis_timed_out | potentially_reachable_invalid_manifest_path | potentially_reachable_missing_vulnerable_function_annotation | potentially_reachable_dependency_not_found | potentially_reachable_dependency_analysis_incomplete | potentially_reachable_repository_analysis_incomplete | potentially_reachable_call_found_outside_manifest_scope | potentially_reachable_unclassified_analysis_state | reachable_vulnerable_function_called | unreachable_vulnerable_function_not_called | potentially_reachable_unresolved_dynamic_call | string | null
+    } | null,
+    repository?: {
+      id?: number | null,
+      node_id?: string | null,
+      name?: string | null,
+      full_name?: string | null,
+      owner?: {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | null,
+      private?: boolean | null,
+      html_url?: string | null,
+      description?: string | null | null,
+      fork?: boolean | null,
+      url?: string | null,
+      archive_url?: string | null,
+      assignees_url?: string | null,
+      blobs_url?: string | null,
+      branches_url?: string | null,
+      collaborators_url?: string | null,
+      comments_url?: string | null,
+      commits_url?: string | null,
+      compare_url?: string | null,
+      contents_url?: string | null,
+      contributors_url?: string | null,
+      deployments_url?: string | null,
+      downloads_url?: string | null,
+      events_url?: string | null,
+      forks_url?: string | null,
+      git_commits_url?: string | null,
+      git_refs_url?: string | null,
+      git_tags_url?: string | null,
+      issue_comment_url?: string | null,
+      issue_events_url?: string | null,
+      issues_url?: string | null,
+      keys_url?: string | null,
+      labels_url?: string | null,
+      languages_url?: string | null,
+      merges_url?: string | null,
+      milestones_url?: string | null,
+      notifications_url?: string | null,
+      pulls_url?: string | null,
+      releases_url?: string | null,
+      stargazers_url?: string | null,
+      statuses_url?: string | null,
+      subscribers_url?: string | null,
+      subscription_url?: string | null,
+      tags_url?: string | null,
+      teams_url?: string | null,
+      trees_url?: string | null,
+      hooks_url?: string | null
+    } | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAlertsForOrg
+
+`dependabot.listAlertsForOrg`
+
+List Dependabot alerts for an organization. Lists Dependabot alerts for an organization. GitHub App permission: vulnerability_alerts (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.dependabot.listAlertsForOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `classification` | `string` | No | A comma-separated list of vulnerability classifications. If specified, only alerts for vulnerabilities with these classifications will be returned. Can be: `malware`, `general` |
+| `state` | `string` | No | A comma-separated list of states. If specified, only alerts with these states will be returned. Can be: `auto_dismissed`, `dismissed`, `fixed`, `open` |
+| `severity` | `string` | No | A comma-separated list of severities. If specified, only alerts with these severities will be returned. Can be: `low`, `medium`, `high`, `critical` |
+| `ecosystem` | `string` | No | A comma-separated list of ecosystems. If specified, only alerts for these ecosystems will be returned. Can be: `composer`, `go`, `maven`, `npm`, `nuget`, `pip`, `pub`, `rubygems`, `rust` |
+| `package` | `string` | No | A comma-separated list of package names. If specified, only alerts for these packages will be returned. |
+| `epss_percentage` | `string` | No | CVE Exploit Prediction Scoring System (EPSS) percentage. Can be specified as: - An exact number (`n`) - Comparators such as `>n`, `=n`, `<=n` - A range like `n..n`, where `n` is a number from 0.0 to 1.0 Filters the list of alerts based on EPSS percentages. If specified, only alerts with the provided EPSS percentages will be returned. |
+| `artifact_registry_url` | `string` | No | A comma-separated list of artifact registry URLs. If specified, only alerts for repositories with storage records matching these URLs will be returned. |
+| `artifact_registry` | `string` | No | A comma-separated list of Artifact Registry name strings. If specified, only alerts for repositories with storage records matching these registries will be returned. Can be: `jfrog-artifactory` |
+| `has` | `string \| (patch \| deployment)[]` | No | Filters the list of alerts based on whether the alert has the given value. If specified, only alerts meeting this criterion will be returned. Multiple `has` filters can be passed to filter for alerts that have all of the values. |
+| `assignee` | `string` | No | Filter alerts by assignees. Provide a comma-separated list of user handles (e.g., `octocat` or `octocat,hubot`) to return alerts assigned to any of the specified users. Use `*` to list alerts with at least one assignee or `none` to list alerts with no assignees. |
+| `runtime_risk` | `string` | No | A comma-separated list of runtime risk strings. If specified, only alerts for repositories with deployment records matching these risks will be returned. Can be: `critical-resource`, `internet-exposed`, `sensitive-data`, `lateral-movement` |
+| `scope` | `development \| runtime` | No | The scope of the vulnerable dependency. If specified, only alerts with this scope will be returned. |
+| `relationship` | `string` | No | A comma-separated list of relationships of the vulnerable dependency to your project. If specified, only alerts with these relationships will be returned. &gt; [!NOTE] &gt; We are rolling out support for dependency relationship across ecosystems. This value will be "unknown" for all dependencies in unsupported ecosystems. |
+| `sort` | `created \| updated \| epss_percentage` | No | The property by which to sort the results. `created` means when the alert was created. `updated` means when the alert's state last changed. `epss_percentage` sorts alerts by the Exploit Prediction Scoring System (EPSS) percentage. |
+| `direction` | `asc \| desc` | No | The direction to sort the results by. |
+| `before` | `string` | No | A cursor, as given in the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers). If specified, the query only searches for results before this cursor. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `after` | `string` | No | A cursor, as given in the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers). If specified, the query only searches for results after this cursor. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    number?: number | null,
+    state?: auto_dismissed | dismissed | fixed | open | string | null,
+    dependency?: {
+      package?: {
+        ecosystem?: string | null,
+        name?: string | null
+      } | null,
+      manifest_path?: string | null,
+      version_requirement?: string | null | null,
+      scope?: development | runtime | string | null | null,
+      relationship?: unknown | direct | transitive | inconclusive | string | null | null
+    } | null,
+    security_advisory?: {
+      ghsa_id?: string | null,
+      cve_id?: string | null | null,
+      summary?: string | null,
+      description?: string | null,
+      vulnerabilities?: (
+        {
+          package?: {
+            ecosystem?: string | null,
+            name?: string | null
+          } | null,
+          severity?: low | medium | high | critical | string | null,
+          vulnerable_version_range?: string | null,
+          first_patched_version?: {
+            identifier?: string | null
+          } | null | null
+        } | null
+      )[] | null,
+      severity?: low | medium | high | critical | string | null,
+      classification?: general | malware | string | null,
+      cvss?: {
+        score?: number | null,
+        vector_string?: string | null | null
+      } | null,
+      cvss_severities?: {
+        cvss_v3?: {
+          vector_string?: string | null | null,
+          score?: number | null | null
+        } | null | null,
+        cvss_v4?: {
+          vector_string?: string | null | null,
+          score?: number | null | null
+        } | null | null
+      } | null | null,
+      epss?: {
+        percentage?: number | null,
+        percentile?: number | null
+      } | null | null,
+      cwes?: (
+        {
+          cwe_id?: string | null,
+          name?: string | null
+        } | null
+      )[] | null,
+      identifiers?: (
+        {
+          type?: CVE | GHSA | string | null,
+          value?: string | null
+        } | null
+      )[] | null,
+      references?: (
+        {
+          url?: string | null
+        } | null
+      )[] | null,
+      published_at?: string | null,
+      updated_at?: string | null,
+      withdrawn_at?: string | null | null
+    } | null,
+    security_vulnerability?: {
+      package?: {
+        ecosystem?: string | null,
+        name?: string | null
+      } | null,
+      severity?: low | medium | high | critical | string | null,
+      vulnerable_version_range?: string | null,
+      first_patched_version?: {
+        identifier?: string | null
+      } | null | null
+    } | null,
+    url?: string | null,
+    html_url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    dismissed_at?: string | null | null,
+    dismissed_by?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null | null,
+    dismissed_reason?: fix_started | inaccurate | no_bandwidth | not_used | tolerable_risk | string | null | null,
+    dismissed_comment?: string | null | null,
+    fixed_at?: string | null | null,
+    auto_dismissed_at?: string | null | null,
+    dismissal_request?: {
+      id?: number | null,
+      status?: pending | approved | rejected | cancelled | string | null,
+      requester?: {
+        id?: number | null,
+        login?: string | null
+      } | null,
+      created_at?: string | null,
+      url?: string | null
+    } | null | null,
+    assignees?: (
+      {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | null
+    )[] | null,
+    reachability?: {
+      verdict?: reachable | unreachable | potentially_reachable | unavailable | disabled | string | null,
+      reason?: unknown | unavailable_unsupported_ecosystem | unavailable_analysis_timed_out | potentially_reachable_invalid_manifest_path | potentially_reachable_missing_vulnerable_function_annotation | potentially_reachable_dependency_not_found | potentially_reachable_dependency_analysis_incomplete | potentially_reachable_repository_analysis_incomplete | potentially_reachable_call_found_outside_manifest_scope | potentially_reachable_unclassified_analysis_state | reachable_vulnerable_function_called | unreachable_vulnerable_function_not_called | potentially_reachable_unresolved_dynamic_call | string | null
+    } | null,
+    repository?: {
+      id?: number | null,
+      node_id?: string | null,
+      name?: string | null,
+      full_name?: string | null,
+      owner?: {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | null,
+      private?: boolean | null,
+      html_url?: string | null,
+      description?: string | null | null,
+      fork?: boolean | null,
+      url?: string | null,
+      archive_url?: string | null,
+      assignees_url?: string | null,
+      blobs_url?: string | null,
+      branches_url?: string | null,
+      collaborators_url?: string | null,
+      comments_url?: string | null,
+      commits_url?: string | null,
+      compare_url?: string | null,
+      contents_url?: string | null,
+      contributors_url?: string | null,
+      deployments_url?: string | null,
+      downloads_url?: string | null,
+      events_url?: string | null,
+      forks_url?: string | null,
+      git_commits_url?: string | null,
+      git_refs_url?: string | null,
+      git_tags_url?: string | null,
+      issue_comment_url?: string | null,
+      issue_events_url?: string | null,
+      issues_url?: string | null,
+      keys_url?: string | null,
+      labels_url?: string | null,
+      languages_url?: string | null,
+      merges_url?: string | null,
+      milestones_url?: string | null,
+      notifications_url?: string | null,
+      pulls_url?: string | null,
+      releases_url?: string | null,
+      stargazers_url?: string | null,
+      statuses_url?: string | null,
+      subscribers_url?: string | null,
+      subscription_url?: string | null,
+      tags_url?: string | null,
+      teams_url?: string | null,
+      trees_url?: string | null,
+      hooks_url?: string | null
+    } | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAlertsForRepo
+
+`dependabot.listAlertsForRepo`
+
+List Dependabot alerts for a repository. OAuth app tokens and personal access tokens (classic) need the `security_events` scope to use this endpoint. If this endpoint is only used with public repositories, the token can use the `public_repo` scope instead. GitHub App permission: vulnerability_alerts (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.dependabot.listAlertsForRepo({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `classification` | `string` | No | A comma-separated list of vulnerability classifications. If specified, only alerts for vulnerabilities with these classifications will be returned. Can be: `malware`, `general` |
+| `state` | `string` | No | A comma-separated list of states. If specified, only alerts with these states will be returned. Can be: `auto_dismissed`, `dismissed`, `fixed`, `open` |
+| `severity` | `string` | No | A comma-separated list of severities. If specified, only alerts with these severities will be returned. Can be: `low`, `medium`, `high`, `critical` |
+| `ecosystem` | `string` | No | A comma-separated list of ecosystems. If specified, only alerts for these ecosystems will be returned. Can be: `composer`, `go`, `maven`, `npm`, `nuget`, `pip`, `pub`, `rubygems`, `rust` |
+| `package` | `string` | No | A comma-separated list of package names. If specified, only alerts for these packages will be returned. |
+| `manifest` | `string` | No | A comma-separated list of full manifest paths. If specified, only alerts for these manifests will be returned. |
+| `epss_percentage` | `string` | No | CVE Exploit Prediction Scoring System (EPSS) percentage. Can be specified as: - An exact number (`n`) - Comparators such as `>n`, `=n`, `<=n` - A range like `n..n`, where `n` is a number from 0.0 to 1.0 Filters the list of alerts based on EPSS percentages. If specified, only alerts with the provided EPSS percentages will be returned. |
+| `has` | `string \| patch[]` | No | Filters the list of alerts based on whether the alert has the given value. If specified, only alerts meeting this criterion will be returned. Multiple `has` filters can be passed to filter for alerts that have all of the values. Currently, only `patch` is supported. |
+| `assignee` | `string` | No | Filter alerts by assignees. Provide a comma-separated list of user handles (e.g., `octocat` or `octocat,hubot`) to return alerts assigned to any of the specified users. Use `*` to list alerts with at least one assignee or `none` to list alerts with no assignees. |
+| `scope` | `development \| runtime` | No | The scope of the vulnerable dependency. If specified, only alerts with this scope will be returned. |
+| `relationship` | `string` | No | A comma-separated list of relationships of the vulnerable dependency to your project. If specified, only alerts with these relationships will be returned. &gt; [!NOTE] &gt; We are rolling out support for dependency relationship across ecosystems. This value will be "unknown" for all dependencies in unsupported ecosystems. |
+| `sort` | `created \| updated \| epss_percentage` | No | The property by which to sort the results. `created` means when the alert was created. `updated` means when the alert's state last changed. `epss_percentage` sorts alerts by the Exploit Prediction Scoring System (EPSS) percentage. |
+| `direction` | `asc \| desc` | No | The direction to sort the results by. |
+| `before` | `string` | No | A cursor, as given in the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers). If specified, the query only searches for results before this cursor. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `after` | `string` | No | A cursor, as given in the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers). If specified, the query only searches for results after this cursor. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    number?: number | null,
+    state?: auto_dismissed | dismissed | fixed | open | string | null,
+    dependency?: {
+      package?: {
+        ecosystem?: string | null,
+        name?: string | null
+      } | null,
+      manifest_path?: string | null,
+      version_requirement?: string | null | null,
+      scope?: development | runtime | string | null | null,
+      relationship?: unknown | direct | transitive | inconclusive | string | null | null
+    } | null,
+    security_advisory?: {
+      ghsa_id?: string | null,
+      cve_id?: string | null | null,
+      summary?: string | null,
+      description?: string | null,
+      vulnerabilities?: (
+        {
+          package?: {
+            ecosystem?: string | null,
+            name?: string | null
+          } | null,
+          severity?: low | medium | high | critical | string | null,
+          vulnerable_version_range?: string | null,
+          first_patched_version?: {
+            identifier?: string | null
+          } | null | null
+        } | null
+      )[] | null,
+      severity?: low | medium | high | critical | string | null,
+      classification?: general | malware | string | null,
+      cvss?: {
+        score?: number | null,
+        vector_string?: string | null | null
+      } | null,
+      cvss_severities?: {
+        cvss_v3?: {
+          vector_string?: string | null | null,
+          score?: number | null | null
+        } | null | null,
+        cvss_v4?: {
+          vector_string?: string | null | null,
+          score?: number | null | null
+        } | null | null
+      } | null | null,
+      epss?: {
+        percentage?: number | null,
+        percentile?: number | null
+      } | null | null,
+      cwes?: (
+        {
+          cwe_id?: string | null,
+          name?: string | null
+        } | null
+      )[] | null,
+      identifiers?: (
+        {
+          type?: CVE | GHSA | string | null,
+          value?: string | null
+        } | null
+      )[] | null,
+      references?: (
+        {
+          url?: string | null
+        } | null
+      )[] | null,
+      published_at?: string | null,
+      updated_at?: string | null,
+      withdrawn_at?: string | null | null
+    } | null,
+    security_vulnerability?: {
+      package?: {
+        ecosystem?: string | null,
+        name?: string | null
+      } | null,
+      severity?: low | medium | high | critical | string | null,
+      vulnerable_version_range?: string | null,
+      first_patched_version?: {
+        identifier?: string | null
+      } | null | null
+    } | null,
+    url?: string | null,
+    html_url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    dismissed_at?: string | null | null,
+    dismissed_by?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null | null,
+    dismissed_reason?: fix_started | inaccurate | no_bandwidth | not_used | tolerable_risk | string | null | null,
+    dismissed_comment?: string | null | null,
+    fixed_at?: string | null | null,
+    auto_dismissed_at?: string | null | null,
+    dismissal_request?: {
+      id?: number | null,
+      status?: pending | approved | rejected | cancelled | string | null,
+      requester?: {
+        id?: number | null,
+        login?: string | null
+      } | null,
+      created_at?: string | null,
+      url?: string | null
+    } | null | null,
+    assignees?: (
+      {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | null
+    )[] | null,
+    reachability?: {
+      verdict?: reachable | unreachable | potentially_reachable | unavailable | disabled | string | null,
+      reason?: unknown | unavailable_unsupported_ecosystem | unavailable_analysis_timed_out | potentially_reachable_invalid_manifest_path | potentially_reachable_missing_vulnerable_function_annotation | potentially_reachable_dependency_not_found | potentially_reachable_dependency_analysis_incomplete | potentially_reachable_repository_analysis_incomplete | potentially_reachable_call_found_outside_manifest_scope | potentially_reachable_unclassified_analysis_state | reachable_vulnerable_function_called | unreachable_vulnerable_function_not_called | potentially_reachable_unresolved_dynamic_call | string | null
+    } | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listOrgSecrets
+
+`dependabot.listOrgSecrets`
+
+List organization secrets. Lists all secrets available in an organization without revealing their encrypted values. GitHub App permission: organization_dependabot_secrets (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.dependabot.listOrgSecrets({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `secrets` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="secrets full type">
+
+```text
+(
+  {
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    visibility?: all | private | selected | string | null,
+    selected_repositories_url?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRepoSecrets
+
+`dependabot.listRepoSecrets`
+
+List repository secrets. Lists all secrets available in a repository without revealing their encrypted values. GitHub App permission: dependabot_secrets (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.dependabot.listRepoSecrets({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `secrets` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="secrets full type">
+
+```text
+(
+  {
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSelectedReposForOrgSecret
+
+`dependabot.listSelectedReposForOrgSecret`
+
+List selected repositories for an organization secret. Lists all repositories that have been selected when the `visibility` for repository access to a secret is set to `selected`. GitHub App permission: organization_dependabot_secrets (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.dependabot.listSelectedReposForOrgSecret({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `secret_name` | `string` | Yes | The name of the secret. |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `repositories` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="repositories full type">
+
+```text
+(
+  {
+    id?: number | null,
+    node_id?: string | null,
+    name?: string | null,
+    full_name?: string | null,
+    owner?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null,
+    private?: boolean | null,
+    html_url?: string | null,
+    description?: string | null | null,
+    fork?: boolean | null,
+    url?: string | null,
+    archive_url?: string | null,
+    assignees_url?: string | null,
+    blobs_url?: string | null,
+    branches_url?: string | null,
+    collaborators_url?: string | null,
+    comments_url?: string | null,
+    commits_url?: string | null,
+    compare_url?: string | null,
+    contents_url?: string | null,
+    contributors_url?: string | null,
+    deployments_url?: string | null,
+    downloads_url?: string | null,
+    events_url?: string | null,
+    forks_url?: string | null,
+    git_commits_url?: string | null,
+    git_refs_url?: string | null,
+    git_tags_url?: string | null,
+    git_url?: string | null,
+    issue_comment_url?: string | null,
+    issue_events_url?: string | null,
+    issues_url?: string | null,
+    keys_url?: string | null,
+    labels_url?: string | null,
+    languages_url?: string | null,
+    merges_url?: string | null,
+    milestones_url?: string | null,
+    notifications_url?: string | null,
+    pulls_url?: string | null,
+    releases_url?: string | null,
+    ssh_url?: string | null,
+    stargazers_url?: string | null,
+    statuses_url?: string | null,
+    subscribers_url?: string | null,
+    subscription_url?: string | null,
+    tags_url?: string | null,
+    teams_url?: string | null,
+    trees_url?: string | null,
+    clone_url?: string | null,
+    mirror_url?: string | null | null,
+    hooks_url?: string | null,
+    svn_url?: string | null,
+    homepage?: string | null | null,
+    language?: string | null | null,
+    forks_count?: number | null,
+    stargazers_count?: number | null,
+    watchers_count?: number | null,
+    size?: number | null,
+    default_branch?: string | null,
+    open_issues_count?: number | null,
+    is_template?: boolean | null,
+    topics?: (string | null)[] | null,
+    has_issues?: boolean | null,
+    has_projects?: boolean | null,
+    has_wiki?: boolean | null,
+    has_pages?: boolean | null,
+    has_downloads?: boolean | null,
+    has_discussions?: boolean | null,
+    has_pull_requests?: boolean | null,
+    pull_request_creation_policy?: all | collaborators_only | string | null,
+    archived?: boolean | null,
+    disabled?: boolean | null,
+    visibility?: string | null,
+    pushed_at?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    permissions?: {
+      admin?: boolean | null,
+      maintain?: boolean | null,
+      push?: boolean | null,
+      triage?: boolean | null,
+      pull?: boolean | null
+    } | null,
+    role_name?: string | null,
+    temp_clone_token?: string | null,
+    delete_branch_on_merge?: boolean | null,
+    subscribers_count?: number | null,
+    network_count?: number | null,
+    code_of_conduct?: {
+      key?: string | null,
+      name?: string | null,
+      url?: string | null,
+      body?: string | null,
+      html_url?: string | null | null
+    } | null,
+    license?: {
+      key?: string | null,
+      name?: string | null,
+      spdx_id?: string | null,
+      url?: string | null | null,
+      node_id?: string | null
+    } | null | null,
+    forks?: number | null,
+    open_issues?: number | null,
+    watchers?: number | null,
+    allow_forking?: boolean | null,
+    web_commit_signoff_required?: boolean | null,
+    security_and_analysis?: {
+      advanced_security?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      code_security?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      dependabot_security_updates?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_push_protection?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_non_provider_patterns?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_ai_detection?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_delegated_alert_dismissal?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_delegated_bypass?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_delegated_bypass_options?: {
+        reviewers?: (
+          {
+            reviewer_id?: number | null,
+            reviewer_type?: TEAM | ROLE | string | null,
+            mode?: ALWAYS | EXEMPT | string | null
+          } | null
+        )[] | null
+      } | null
+    } | null | null,
+    custom_properties?: {
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeSelectedRepoFromOrgSecret
+
+`dependabot.removeSelectedRepoFromOrgSecret`
+
+Remove selected repository from an organization secret. Removes a repository from an organization secret when the `visibility` for repository access is set to `selected`. The visibility is set when you [Create or update an organization secret](https://docs.github.com/rest/dependabot/secrets#create-or-update-an-organization-secret). GitHub App permission: organization_dependabot_secrets (write).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.dependabot.removeSelectedRepoFromOrgSecret({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `secret_name` | `string` | Yes | The name of the secret. |
+| `repository_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## repositoryAccessForEnterprise
+
+`dependabot.repositoryAccessForEnterprise`
+
+Lists the repositories Dependabot can access in an enterprise. Lists repositories that enterprise admins have allowed Dependabot to access when updating dependencies across organizations in the enterprise. GitHub App permission: enterprise_security_products (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.dependabot.repositoryAccessForEnterprise({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enterprise` | `string` | Yes | The slug version of the enterprise name. |
+| `page` | `number` | No | The page number of results to fetch. |
+| `per_page` | `number` | No | Number of results per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `default_level` | `public \| internal \| string \| null \| null` | No | The default repository access level for Dependabot updates. |
+| `accessible_repositories` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="accessible_repositories full type">
+
+```text
+(
+  {
+    id?: number | null,
+    node_id?: string | null,
+    name?: string | null,
+    full_name?: string | null,
+    owner?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null,
+    private?: boolean | null,
+    html_url?: string | null,
+    description?: string | null | null,
+    fork?: boolean | null,
+    url?: string | null,
+    archive_url?: string | null,
+    assignees_url?: string | null,
+    blobs_url?: string | null,
+    branches_url?: string | null,
+    collaborators_url?: string | null,
+    comments_url?: string | null,
+    commits_url?: string | null,
+    compare_url?: string | null,
+    contents_url?: string | null,
+    contributors_url?: string | null,
+    deployments_url?: string | null,
+    downloads_url?: string | null,
+    events_url?: string | null,
+    forks_url?: string | null,
+    git_commits_url?: string | null,
+    git_refs_url?: string | null,
+    git_tags_url?: string | null,
+    issue_comment_url?: string | null,
+    issue_events_url?: string | null,
+    issues_url?: string | null,
+    keys_url?: string | null,
+    labels_url?: string | null,
+    languages_url?: string | null,
+    merges_url?: string | null,
+    milestones_url?: string | null,
+    notifications_url?: string | null,
+    pulls_url?: string | null,
+    releases_url?: string | null,
+    stargazers_url?: string | null,
+    statuses_url?: string | null,
+    subscribers_url?: string | null,
+    subscription_url?: string | null,
+    tags_url?: string | null,
+    teams_url?: string | null,
+    trees_url?: string | null,
+    hooks_url?: string | null
+  } | null | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## repositoryAccessForOrg
+
+`dependabot.repositoryAccessForOrg`
+
+Lists the repositories Dependabot can access in an organization. Lists repositories that organization admins have allowed Dependabot to access when updating dependencies. &gt; [!NOTE] &gt; This operation supports both server-to-server and user-to-server access. Unauthorized users will not see the existence of this endpoint. GitHub App permission: organization_administration (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.dependabot.repositoryAccessForOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `page` | `number` | No | The page number of results to fetch. |
+| `per_page` | `number` | No | Number of results per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `default_level` | `public \| internal \| string \| null \| null` | No | The default repository access level for Dependabot updates. |
+| `accessible_repositories` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="accessible_repositories full type">
+
+```text
+(
+  {
+    id?: number | null,
+    node_id?: string | null,
+    name?: string | null,
+    full_name?: string | null,
+    owner?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null,
+    private?: boolean | null,
+    html_url?: string | null,
+    description?: string | null | null,
+    fork?: boolean | null,
+    url?: string | null,
+    archive_url?: string | null,
+    assignees_url?: string | null,
+    blobs_url?: string | null,
+    branches_url?: string | null,
+    collaborators_url?: string | null,
+    comments_url?: string | null,
+    commits_url?: string | null,
+    compare_url?: string | null,
+    contents_url?: string | null,
+    contributors_url?: string | null,
+    deployments_url?: string | null,
+    downloads_url?: string | null,
+    events_url?: string | null,
+    forks_url?: string | null,
+    git_commits_url?: string | null,
+    git_refs_url?: string | null,
+    git_tags_url?: string | null,
+    issue_comment_url?: string | null,
+    issue_events_url?: string | null,
+    issues_url?: string | null,
+    keys_url?: string | null,
+    labels_url?: string | null,
+    languages_url?: string | null,
+    merges_url?: string | null,
+    milestones_url?: string | null,
+    notifications_url?: string | null,
+    pulls_url?: string | null,
+    releases_url?: string | null,
+    stargazers_url?: string | null,
+    statuses_url?: string | null,
+    subscribers_url?: string | null,
+    subscription_url?: string | null,
+    tags_url?: string | null,
+    teams_url?: string | null,
+    trees_url?: string | null,
+    hooks_url?: string | null
+  } | null | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setRepositoryAccessDefaultLevel
+
+`dependabot.setRepositoryAccessDefaultLevel`
+
+Set the default repository access level for Dependabot. Sets the default level of repository access Dependabot will have while performing an update. Available values are: - 'public' - Dependabot will only have access to public repositories, unless access is explicitly granted to non-public repositories. GitHub App permission: organization_administration (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.dependabot.setRepositoryAccessDefaultLevel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `default_level` | `public \| internal` | Yes | The default repository access level for Dependabot updates. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## setRepositoryAccessDefaultLevelForEnterprise
+
+`dependabot.setRepositoryAccessDefaultLevelForEnterprise`
+
+Set the default repository access level for Dependabot in an enterprise. Sets the default level of repository access Dependabot will have while performing an update across organizations in the enterprise. Available values are: - 'public' - Dependabot will only have access to public repositories, unless access is explicitly granted to non-public repositories. GitHub App permission: enterprise_security_products (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.dependabot.setRepositoryAccessDefaultLevelForEnterprise({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enterprise` | `string` | Yes | The slug version of the enterprise name. |
+| `default_level` | `public \| internal` | Yes | The default repository access level for Dependabot updates. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## setRepositoryRunnerSettings
+
+`dependabot.setRepositoryRunnerSettings`
+
+Set repository Dependabot runner settings. Sets the runner Dependabot uses for this repository. This is the same setting as on the repository's code security settings page. GitHub App permission: administration (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.dependabot.setRepositoryRunnerSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `runner_type` | `standard \| labeled` | Yes | `labeled` for labeled runners, `standard` for standard GitHub-hosted runners. |
+| `runner_labels` | `string[]` | No | Required for `labeled`. Exactly one non-blank runner label. Not allowed for `standard`. |
+| `runner_group` | `string \| null` | No | Optional for `labeled`. Omitted, `null` or blank means no group. Not allowed for `standard`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runner_type` | `standard \| labeled \| string \| null` | No | `labeled` when Dependabot runs on labeled runners. Otherwise `standard`. |
+| `runner_labels` | `(string \| null)[] \| null` | No | Runner labels Dependabot uses. Empty for `standard`. |
+| `runner_group` | `string \| null \| null` | No | Runner group Dependabot uses, or `null` for no group. |
+
+
+
+---
+
+## setSelectedReposForOrgSecret
+
+`dependabot.setSelectedReposForOrgSecret`
+
+Set selected repositories for an organization secret. Replaces all repositories for an organization secret when the `visibility` for repository access is set to `selected`. The visibility is set when you [Create or update an organization secret](https://docs.github.com/rest/dependabot/secrets#create-or-update-an-organization-secret). GitHub App permission: organization_dependabot_secrets (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.dependabot.setSelectedReposForOrgSecret({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `secret_name` | `string` | Yes | The name of the secret. |
+| `selected_repository_ids` | `number[]` | Yes | An array of repository ids that can access the organization secret. You can only provide a list of repository ids when the `visibility` is set to `selected`. You can add and remove individual repositories using the [Set selected repositories for an organization secret](https://docs.github.com/rest/dependabot/secrets#set-selected-repositories-for-an-organization-secret) and [Remove selected repository from an organization secret](https://docs.github.com/rest/dependabot/secrets#remove-selected-repository-from-an-organization-secret) endpoints. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## updateAlert
+
+`dependabot.updateAlert`
+
+Update a Dependabot alert. The authenticated user must have access to security alerts for the repository to use this endpoint. For more information, see "[Granting access to security alerts](https://docs.github.com/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-security-and-analysis-settings-for-your-repository#granting-access-to-security-alerts)." GitHub App permission: vulnerability_alerts (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.dependabot.updateAlert({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `alert_number` | `number` | Yes | The number that identifies a Dependabot alert in its repository. You can find this at the end of the URL for a Dependabot alert within GitHub, or in `number` fields in the response from the `GET /repos/{owner}/{repo}/dependabot/alerts` operation. |
+| `state` | `dismissed \| open` | No | The state of the Dependabot alert. A `dismissed_reason` must be provided when setting the state to `dismissed`. |
+| `dismissed_reason` | `fix_started \| inaccurate \| no_bandwidth \| not_used \| tolerable_risk` | No | **Required when `state` is `dismissed`.** A reason for dismissing the alert. |
+| `dismissed_comment` | `string` | No | An optional comment associated with dismissing the alert. |
+| `assignees` | `string[]` | No | Usernames to assign to this Dependabot Alert. Pass one or more user logins to _replace_ the set of assignees on this alert. Send an empty array (`[]`) to clear all assignees from the alert. To assign an AI agent, include the bot login (for example, `copilot-swe-agent[bot]`). |
+| `agent_assignment` | `object` | No | Parameters for AI agent assignment. Only used when an agent bot login is included in `assignees`. Ignored when no agent is being assigned. |
+
+<AccordionGroup>
+<Accordion title="agent_assignment full type">
+
+```text
+{
+  custom_instructions?: string,
+  custom_agent?: string,
+  model?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number \| null` | No | The security alert number. |
+| `state` | `auto_dismissed \| dismissed \| fixed \| open \| string \| null` | No | The state of the Dependabot alert. |
+| `dependency` | `object \| null` | No | Details for the vulnerable dependency. |
+| `security_advisory` | `object \| null` | No | Details for the GitHub Security Advisory. |
+| `security_vulnerability` | `object \| null` | No | Details pertaining to one vulnerable version range for the advisory. |
+| `url` | `string \| null` | No | The REST API URL of the alert resource. |
+| `html_url` | `string \| null` | No | The GitHub URL of the alert resource. |
+| `created_at` | `string \| null` | No | The time that the alert was created in ISO 8601 format: `YYYY-MM-DDTHH:MM:SSZ`. |
+| `updated_at` | `string \| null` | No | The time that the alert was last updated in ISO 8601 format: `YYYY-MM-DDTHH:MM:SSZ`. |
+| `dismissed_at` | `string \| null \| null` | No | The time that the alert was dismissed in ISO 8601 format: `YYYY-MM-DDTHH:MM:SSZ`. |
+| `dismissed_by` | `object \| null` | No | A GitHub user. |
+| `dismissed_reason` | `fix_started \| inaccurate \| no_bandwidth \| not_used \| tolerable_risk \| string \| null \| null` | No | The reason that the alert was dismissed. |
+| `dismissed_comment` | `string \| null \| null` | No | An optional comment associated with the alert's dismissal. |
+| `fixed_at` | `string \| null \| null` | No | The time that the alert was no longer detected and was considered fixed in ISO 8601 format: `YYYY-MM-DDTHH:MM:SSZ`. |
+| `auto_dismissed_at` | `string \| null \| null` | No | The time that the alert was auto-dismissed in ISO 8601 format: `YYYY-MM-DDTHH:MM:SSZ`. |
+| `dismissal_request` | `object \| null` | No | Information about an active dismissal request for this Dependabot alert. |
+| `assignees` | `object[] \| null` | No | The users assigned to this alert. |
+| `reachability` | `object \| null` | No | The reachability result for the vulnerability that triggered the alert, indicating whether a vulnerable function is reachable from the repository's own code. |
+
+<AccordionGroup>
+<Accordion title="dependency full type">
+
+```text
+{
+  package?: {
+    ecosystem?: string | null,
+    name?: string | null
+  } | null,
+  manifest_path?: string | null,
+  version_requirement?: string | null | null,
+  scope?: development | runtime | string | null | null,
+  relationship?: unknown | direct | transitive | inconclusive | string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="security_advisory full type">
+
+```text
+{
+  ghsa_id?: string | null,
+  cve_id?: string | null | null,
+  summary?: string | null,
+  description?: string | null,
+  vulnerabilities?: (
+    {
+      package?: {
+        ecosystem?: string | null,
+        name?: string | null
+      } | null,
+      severity?: low | medium | high | critical | string | null,
+      vulnerable_version_range?: string | null,
+      first_patched_version?: {
+        identifier?: string | null
+      } | null | null
+    } | null
+  )[] | null,
+  severity?: low | medium | high | critical | string | null,
+  classification?: general | malware | string | null,
+  cvss?: {
+    score?: number | null,
+    vector_string?: string | null | null
+  } | null,
+  cvss_severities?: {
+    cvss_v3?: {
+      vector_string?: string | null | null,
+      score?: number | null | null
+    } | null | null,
+    cvss_v4?: {
+      vector_string?: string | null | null,
+      score?: number | null | null
+    } | null | null
+  } | null | null,
+  epss?: {
+    percentage?: number | null,
+    percentile?: number | null
+  } | null | null,
+  cwes?: (
+    {
+      cwe_id?: string | null,
+      name?: string | null
+    } | null
+  )[] | null,
+  identifiers?: (
+    {
+      type?: CVE | GHSA | string | null,
+      value?: string | null
+    } | null
+  )[] | null,
+  references?: (
+    {
+      url?: string | null
+    } | null
+  )[] | null,
+  published_at?: string | null,
+  updated_at?: string | null,
+  withdrawn_at?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="security_vulnerability full type">
+
+```text
+{
+  package?: {
+    ecosystem?: string | null,
+    name?: string | null
+  } | null,
+  severity?: low | medium | high | critical | string | null,
+  vulnerable_version_range?: string | null,
+  first_patched_version?: {
+    identifier?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dismissed_by full type">
+
+```text
+{
+  name?: string | null | null,
+  email?: string | null | null,
+  login?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  avatar_url?: string | null,
+  gravatar_id?: string | null | null,
+  url?: string | null,
+  html_url?: string | null,
+  followers_url?: string | null,
+  following_url?: string | null,
+  gists_url?: string | null,
+  starred_url?: string | null,
+  subscriptions_url?: string | null,
+  organizations_url?: string | null,
+  repos_url?: string | null,
+  events_url?: string | null,
+  received_events_url?: string | null,
+  type?: string | null,
+  site_admin?: boolean | null,
+  starred_at?: string | null,
+  user_view_type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="dismissal_request full type">
+
+```text
+{
+  id?: number | null,
+  status?: pending | approved | rejected | cancelled | string | null,
+  requester?: {
+    id?: number | null,
+    login?: string | null
+  } | null,
+  created_at?: string | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="assignees full type">
+
+```text
+(
+  {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="reachability full type">
+
+```text
+{
+  verdict?: reachable | unreachable | potentially_reachable | unavailable | disabled | string | null,
+  reason?: unknown | unavailable_unsupported_ecosystem | unavailable_analysis_timed_out | potentially_reachable_invalid_manifest_path | potentially_reachable_missing_vulnerable_function_annotation | potentially_reachable_dependency_not_found | potentially_reachable_dependency_analysis_incomplete | potentially_reachable_repository_analysis_incomplete | potentially_reachable_call_found_outside_manifest_scope | potentially_reachable_unclassified_analysis_state | reachable_vulnerable_function_called | unreachable_vulnerable_function_not_called | potentially_reachable_unresolved_dynamic_call | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateRepositoryAccessForEnterprise
+
+`dependabot.updateRepositoryAccessForEnterprise`
+
+Updates Dependabot's repository access list for an enterprise. Updates repositories according to the list of repositories that enterprise admins have given Dependabot access to when they've updated dependencies across organizations in the enterprise. GitHub App permission: enterprise_security_products (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.dependabot.updateRepositoryAccessForEnterprise({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enterprise` | `string` | Yes | The slug version of the enterprise name. |
+| `repository_ids_to_add` | `number[]` | No | List of repository IDs to add. |
+| `repository_ids_to_remove` | `number[]` | No | List of repository IDs to remove. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## updateRepositoryAccessForOrg
+
+`dependabot.updateRepositoryAccessForOrg`
+
+Updates Dependabot's repository access list for an organization. Updates repositories according to the list of repositories that organization admins have given Dependabot access to when they've updated dependencies. GitHub App permission: organization_administration (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.dependabot.updateRepositoryAccessForOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `repository_ids_to_add` | `number[]` | No | List of repository IDs to add. |
+| `repository_ids_to_remove` | `number[]` | No | List of repository IDs to remove. |
+
+
+
+**Output:** `undefined`
+
+
+---
+

@@ -1,0 +1,803 @@
+---
+title: "BambooHR API: Employees"
+sidebarTitle: "Employees"
+description: "BambooHR API reference for Employees: 7 `bamboohr.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BambooHR API reference](/plugins/bamboohr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`employees.create`
+
+Create a new employee. At minimum, provide a first name and last name in a JSON object or XML document. The request body schema lists commonly used fields, but any valid writable employee field name may be included as a key. To discover available field names, call **List Fields** (`list-fields`). Unlike Update Employee, creating accepts `employmentType` and `terminationDate` rather than rejecting them, but silently ignores their values: the employee is created without them. Set the employment type afterwards through the `employmentStatus` table. This endpoint does not upload, set, or remove the employee profile photo. Photo-related keys (e.g. `photo`, `photoUrl`) included in the body are silently ignored: the request still creates the employee and returns 201, but no photo is attached. After creation, use the Upload Employee Photo endpoint (`upload-employee-photo`) to attach a profile photo. AI connectors cannot use that endpoint reliably and should redirect the user to the BambooHR we
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.employees.create({ firstName: 'Taylor', lastName: 'Jordan' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firstName` | `string` | Yes | Legal first name (required). |
+| `lastName` | `string` | Yes | Legal last name (required). |
+| `workEmail` | `string` | No | Work email address. |
+| `jobTitle` | `string` | No | Job title. |
+| `department` | `string` | No | Department name. |
+| `hireDate` | `string` | No | Hire date in YYYY-MM-DD format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The internal employee ID — the canonical, immutable identifier for this employee across all employee endpoints. Equivalent to `employeeId` on `list-employees` and `eeid` on the `employee` dataset. Use this value (not `employeeNumber`) for employee ID inputs such as `{id}` path parameters or `filter[ids]`. |
+| `employeeNumber` | `string \| null \| null` | No | The employee's editable Employee # value (the HR-visible display field on the employee profile). This is not the internal employee ID used by API inputs such as `filter[ids]` and `{id}` path parameters; those inputs expect `id` on this endpoint, `employeeId` on `list-employees`, or `eeid` on the `employee` dataset. Passing `employeeNumber` there may fail with `404` or resolve to a different employee if its value matches another employee's internal employee ID. Only included when requested via the `fields` parameter. |
+| `firstName` | `string \| null \| null` | No | Employee's first name |
+| `lastName` | `string \| null \| null` | No | Employee's last name |
+| `preferredName` | `string \| null \| null` | No | Employee's preferred name |
+| `middleName` | `string \| null \| null` | No | Employee's middle name |
+| `photoUrl` | `string \| null \| null` | No | URL to the employee's profile photo |
+| `jobTitleName` | `string \| null \| null` | No | Employee's current job title |
+| `jobTitleId` | `string \| null \| null` | No | Employee's job title ID |
+| `status` | `string \| null \| null` | No | Employee's current status |
+| `workEmail` | `string \| null \| null` | No | Employee's work email address |
+| `homeEmail` | `string \| null \| null` | No | Employee's home email address |
+| `bestEmail` | `string \| null \| null` | No | Employee's best email address |
+| `workPhone` | `string \| null \| null` | No | Employee's work phone number |
+| `workPhoneExtension` | `string \| null \| null` | No | Employee's work phone extension |
+| `mobilePhone` | `string \| null \| null` | No | Employee's mobile phone number |
+| `homePhone` | `string \| null \| null` | No | Employee's home phone number |
+| `skypeUsername` | `string \| null \| null` | No | Employee's Skype username |
+| `linkedinUrl` | `string \| null \| null` | No | Employee's LinkedIn profile URL |
+| `facebookUrl` | `string \| null \| null` | No | Employee's Facebook profile URL |
+| `instagramUrl` | `string \| null \| null` | No | Employee's Instagram profile URL |
+| `twitterUrl` | `string \| null \| null` | No | Employee's Twitter/X profile URL |
+| `pinterestUrl` | `string \| null \| null` | No | Employee's Pinterest profile URL |
+| `birthDate` | `string \| null \| null` | No | Employee's birth date |
+| `hireDate` | `string \| null \| null` | No | Employee's hire date |
+| `originalHireDate` | `string \| null \| null` | No | Employee's original hire date |
+| `terminationDate` | `string \| null \| null` | No | Employee's termination date |
+| `address1` | `string \| null \| null` | No | Employee's street address |
+| `city` | `string \| null \| null` | No | Employee's city |
+| `state` | `string \| null \| null` | No | Employee's state or province |
+| `country` | `string \| null \| null` | No | Employee's country |
+| `gender` | `string \| null \| null` | No | Employee's gender |
+| `marital` | `string \| null \| null` | No | Employee's marital status |
+| `payRate` | `string \| null \| null` | No | Employee's pay rate |
+| `payType` | `string \| null \| null` | No | Employee's pay type |
+| `payPeriod` | `string \| null \| null` | No | Employee's pay period |
+| `exempt` | `string \| null \| null` | No | Whether the employee is FLSA exempt |
+| `canUploadPhoto` | `boolean \| null \| null` | No | Whether the requesting user can upload a photo for this employee |
+| `division` | `string \| null \| null` | No | Employee's division name |
+| `divisionId` | `string \| null \| null` | No | Employee's division ID |
+| `department` | `string \| null \| null` | No | Employee's department name |
+| `departmentId` | `string \| null \| null` | No | Employee's department ID |
+| `location` | `string \| null \| null` | No | Employee's location name |
+| `locationId` | `string \| null \| null` | No | Employee's location ID |
+| `employmentStatus` | `string \| null \| null` | No | Employee's current employment status name |
+| `employmentStatusId` | `string \| null \| null` | No | Employee's current employment status ID |
+| `reportsToName` | `string \| null \| null` | No | Name of the employee's manager |
+| `reportsToId` | `string \| null \| null` | No | Internal employee ID of the employee's manager |
+
+
+
+---
+
+## get
+
+`employees.get`
+
+Returns a single employee record as a JSON object (or XML when `Accept: application/xml`). The `id` field is always present and is returned as a string; it is the internal employee ID — see the `id` and `employeeNumber` field documentation in the response schema for the distinction between the internal ID and the editable Employee # value. Pass the id `0` to read the authenticated caller's own record. **Requesting fields.** Every other field is included only when explicitly named in the `fields` query parameter. With no `fields` parameter, the response contains only `id` — there is no implicit default field set. Field names come from List Fields (`list-fields`), which also exposes custom-field aliases usable here. The maximum number of fields per request is 400. **Field-name vocabulary.** The names used here differ from the `employee` dataset (queried via Get Data from Dataset (v2) (`get-data-from-dataset-v2`)): this endpoint uses short names (`workEmail`, `jobTitle`, `department`, `su
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.employees.get({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The internal employee ID of the employee to retrieve. Use `id` from this endpoint, `employeeId` from `list-employees`, or `eeid` from the `employee` dataset. Do not pass `employeeNumber` (the editable Employee # value); it may fail with `404` or resolve to a different employee if its value matches another employee's internal employee ID. The sentinel value `0` resolves to the employee record bound to the authenticated user, when one exists; if the credentials are not bound to an employee (for example an integration-style account), `0` returns only `{"id": "0"}` with no other fields. `list-employees` does not accept this sentinel. |
+| `fields` | `string` | No | Comma-separated list of fields to include in the response. Three reference forms are accepted and may be mixed in a single request: standard field names (e.g. `firstName`, `workEmail`), numeric field IDs (e.g. `1349`), and custom-field aliases (e.g. `customStartDate`). Discover all three via List Fields (`list-fields`) — its response includes `id`, `name`, and `alias` for every available field. Example mixing all three: `firstName,1349,customStartDate`. When omitted, the response includes only `id`. Bracket-array (`fields[]=...`) and repeated-key (`fields=a&fields=b`) forms are not supported on this endpoint — use the comma-separated form. Unknown or unauthorized fields are silently dropped from the response. |
+| `onlyCurrent` | `boolean` | No | When `true` (the default), returns only currently effective values from historical tables (job, compensation, employment status, etc.). When `false`, future-dated history rows are also returned. |
+| `acceptHeaderParameter` | `application/xml \| application/json` | No | This endpoint can produce either JSON or XML. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The internal employee ID — the canonical, immutable identifier for this employee across all employee endpoints. Equivalent to `employeeId` on `list-employees` and `eeid` on the `employee` dataset. Use this value (not `employeeNumber`) for employee ID inputs such as `{id}` path parameters or `filter[ids]`. |
+| `employeeNumber` | `string \| null \| null` | No | The employee's editable Employee # value (the HR-visible display field on the employee profile). This is not the internal employee ID used by API inputs such as `filter[ids]` and `{id}` path parameters; those inputs expect `id` on this endpoint, `employeeId` on `list-employees`, or `eeid` on the `employee` dataset. Passing `employeeNumber` there may fail with `404` or resolve to a different employee if its value matches another employee's internal employee ID. Only included when requested via the `fields` parameter. |
+| `firstName` | `string \| null \| null` | No | Employee's first name |
+| `lastName` | `string \| null \| null` | No | Employee's last name |
+| `preferredName` | `string \| null \| null` | No | Employee's preferred name |
+| `middleName` | `string \| null \| null` | No | Employee's middle name |
+| `photoUrl` | `string \| null \| null` | No | URL to the employee's profile photo |
+| `jobTitleName` | `string \| null \| null` | No | Employee's current job title |
+| `jobTitleId` | `string \| null \| null` | No | Employee's job title ID |
+| `status` | `string \| null \| null` | No | Employee's current status |
+| `workEmail` | `string \| null \| null` | No | Employee's work email address |
+| `homeEmail` | `string \| null \| null` | No | Employee's home email address |
+| `bestEmail` | `string \| null \| null` | No | Employee's best email address |
+| `workPhone` | `string \| null \| null` | No | Employee's work phone number |
+| `workPhoneExtension` | `string \| null \| null` | No | Employee's work phone extension |
+| `mobilePhone` | `string \| null \| null` | No | Employee's mobile phone number |
+| `homePhone` | `string \| null \| null` | No | Employee's home phone number |
+| `skypeUsername` | `string \| null \| null` | No | Employee's Skype username |
+| `linkedinUrl` | `string \| null \| null` | No | Employee's LinkedIn profile URL |
+| `facebookUrl` | `string \| null \| null` | No | Employee's Facebook profile URL |
+| `instagramUrl` | `string \| null \| null` | No | Employee's Instagram profile URL |
+| `twitterUrl` | `string \| null \| null` | No | Employee's Twitter/X profile URL |
+| `pinterestUrl` | `string \| null \| null` | No | Employee's Pinterest profile URL |
+| `birthDate` | `string \| null \| null` | No | Employee's birth date |
+| `hireDate` | `string \| null \| null` | No | Employee's hire date |
+| `originalHireDate` | `string \| null \| null` | No | Employee's original hire date |
+| `terminationDate` | `string \| null \| null` | No | Employee's termination date |
+| `address1` | `string \| null \| null` | No | Employee's street address |
+| `city` | `string \| null \| null` | No | Employee's city |
+| `state` | `string \| null \| null` | No | Employee's state or province |
+| `country` | `string \| null \| null` | No | Employee's country |
+| `gender` | `string \| null \| null` | No | Employee's gender |
+| `marital` | `string \| null \| null` | No | Employee's marital status |
+| `payRate` | `string \| null \| null` | No | Employee's pay rate |
+| `payType` | `string \| null \| null` | No | Employee's pay type |
+| `payPeriod` | `string \| null \| null` | No | Employee's pay period |
+| `exempt` | `string \| null \| null` | No | Whether the employee is FLSA exempt |
+| `canUploadPhoto` | `boolean \| null \| null` | No | Whether the requesting user can upload a photo for this employee |
+| `division` | `string \| null \| null` | No | Employee's division name |
+| `divisionId` | `string \| null \| null` | No | Employee's division ID |
+| `department` | `string \| null \| null` | No | Employee's department name |
+| `departmentId` | `string \| null \| null` | No | Employee's department ID |
+| `location` | `string \| null \| null` | No | Employee's location name |
+| `locationId` | `string \| null \| null` | No | Employee's location ID |
+| `employmentStatus` | `string \| null \| null` | No | Employee's current employment status name |
+| `employmentStatusId` | `string \| null \| null` | No | Employee's current employment status ID |
+| `reportsToName` | `string \| null \| null` | No | Name of the employee's manager |
+| `reportsToId` | `string \| null \| null` | No | Internal employee ID of the employee's manager |
+
+
+
+---
+
+## getCompanyInformation
+
+`employees.getCompanyInformation`
+
+Returns basic profile information for the company, including its legal name, display name, primary address, contact phone number, BambooHR subdomain, and configured timezone. For companies using BambooHR Payroll, the legal name and address are sourced from the active payroll client metadata; for all other companies, the data comes from the company's account settings. This information is treated as non-sensitive, publicly-derivable business information (comparable to what's on public business registries or a paycheck) and is available to any authenticated caller holding the company:info scope, regardless of admin status. OAuth Scopes: company:info
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.employees.getCompanyInformation({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalName` | `string \| null` | No | The legal name of the company. |
+| `displayName` | `string \| null` | No | The display name of the company. |
+| `address` | `object \| null` | No | The primary address of the company. |
+| `phone` | `string \| null` | No | The primary contact phone number of the company. |
+| `domain` | `string \| null` | No | The company's BambooHR subdomain. |
+| `timezone` | `string \| null \| null` | No | IANA timezone configured for the company. Null when the company has not set one. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  line1?: string | null,
+  line2?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`employees.list`
+
+Lists all employees in the authenticated caller's company as a cursor-paginated list. Use this to list employees, fetch the employee roster, or batch-lookup multiple employees by ID. **Response shape.** The response is a JSON object with `data` (an array of employee records), `meta.total` (count of all employees matching the filter, not just the current page), `meta.page` (cursor pagination state), and `_links` (`self`, plus `next` / `prev` when more pages exist). Each employee record always includes the default identity and job fields, plus any additional fields requested via `fields`. `employeeId` is returned as a string and is the internal employee ID — see the `employeeId` and `employeeNumber` field documentation in the response schema for the distinction between the internal ID and the editable Employee # value. IDs for `filter[ids]` come from prior responses of this endpoint. **Employee photos.** Each record includes a `photoUrl` field with a time-limited signed URL. This is the
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.employees.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | Filter criteria for the employee list endpoint, supplied as `filter[fieldName]=value` query parameters. All filter fields are optional, and multiple fields are combined with AND logic. Three matching strategies are used depending on the field: - **Substring** (case-insensitive `LIKE`) — applied to free-text fields such as names, addresses, social URLs, and free-form labels. - **Equality** — applied to IDs (integer), enumerated string values, booleans (`true`/`false`), numeric values, and ISO 8601 dates (`YYYY-MM-DD`). - **Special** — `ids` accepts a list of internal employee IDs (`filter[ids][]=123&filter[ids][]=124` or `filter[ids]=123,124`). Filtering is **not supported** for the following fields and will return a 422: `bestEmail`, `ein`, `genderIdentity`, `genderIdentityId`, `nationalId`, `nin`, `overtime`, `overtimeRate`, `payRate`, `sin`, `ssn`, `teams`, `userId`, `veteranStatus`, `veteranStatusId`. Any unrecognized filter key will also return a 422. |
+| `sort` | `string` | No | Comma-separated list of sortable fields. Prefix a field with `-` for descending order. Allowed fields: `employeeId`, `firstName`, `lastName`, `preferredName`, `jobTitleName`, `status`. Nulls sort first in ascending order and last in descending order. An invalid sort field returns a `BadRequest` error. |
+| `fields` | `(addressLine1 \| addressLine2 \| age \| allergies \| bestEmail \| birthDate \| birthplace \| citizenship \| citizenshipId \| city \| compensationChangeReason \| compensationChangeReasonId \| compensationComment \| compensationEffectiveDate \| compensationEndDate \| contractEndDate \| country \| countryId \| departmentId \| departmentName \| dietaryRestrictions \| displayName \| divisionId \| divisionName \| eeoJobCategory \| eeoJobCategoryId \| ein \| eligibleForRehire \| eligibleForRehireId \| employeeName \| employeeNumber \| employmentStatusComment \| employmentStatusEffectiveDate \| employmentStatusId \| employmentStatusName \| employmentType \| employmentTypeId \| ethnicity \| ethnicityId \| facebookUrl \| finalDoseAdministrationDate \| finalPayDate \| firstNameLastName \| firstNameMiddleInitial \| flsaCode \| flsaCodeId \| gender \| genderIdentity \| genderIdentityId \| hireDate \| homeEmail \| homePhone \| hoursPerPayCycle \| instagramUrl \| isManager \| jacketSize \| jacketSizeId \| jobInformationEffectiveDate \| jobTitleId \| linkedinUrl \| locationId \| locationName \| maritalStatus \| middleInitial \| middleName \| mobilePhone \| nationalId \| nationalInsuranceCategory \| nationalInsuranceCategoryId \| nationality \| nationalityId \| nickName \| nin \| noticePeriod \| noticePeriodId \| originalHireDate \| overtime \| overtimeRate \| paidPer \| payRate \| paySchedule \| payScheduleId \| payType \| pinterestUrl \| preferredNameLastName \| probationEndDate \| pronouns \| pronounsId \| proofOfVaccination \| reportsToId \| reportsToName \| secondaryLanguage \| shirtSize \| shirtSizeId \| sin \| skypeUsername \| ssn \| state \| stateId \| taxTypeId \| teams \| tenure \| terminationDate \| terminationReason \| terminationReasonId \| terminationRegrettable \| terminationRegrettableId \| terminationType \| terminationTypeId \| timezone \| tShirtSize \| tShirtSizeId \| twitterUrl \| userId \| vaccinationStatus \| vaccinationStatusId \| vaccineReceived \| vaccineReceivedId \| veteranStatus \| veteranStatusId \| workEmail \| workPhone \| workPhoneExtension \| zipcode)[]` | No | Additional fields to include in each employee record beyond the default set. The canonical form is a comma-separated list (`fields=workEmail,mobilePhone`); for backward compatibility the endpoint also accepts the bracket-array form (`fields[]=workEmail&fields[]=mobilePhone`). Note: plain repeated keys without brackets (`fields=workEmail&fields=mobilePhone`) are unreliable — most HTTP stacks keep only the last value, silently dropping earlier ones; use the comma-separated form instead. Unrecognized field names are silently ignored. Returned values are subject to permission checks — fields the caller cannot read are returned as `null` and their names are listed in the record's `_restrictedFields` array. |
+| `page` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  addressLine1?: string,
+  addressLine2?: string,
+  allergies?: string,
+  birthplace?: string,
+  citizenship?: string,
+  city?: string,
+  compensationChangeReason?: string,
+  compensationComment?: string,
+  country?: string,
+  departmentName?: string,
+  dietaryRestrictions?: string,
+  displayName?: string,
+  divisionName?: string,
+  eeoJobCategory?: string,
+  eligibleForRehire?: string,
+  employeeName?: string,
+  employeeNumber?: string,
+  employmentStatusName?: string,
+  employmentStatusComment?: string,
+  employmentType?: string,
+  ethnicity?: string,
+  facebookUrl?: string,
+  firstNameLastName?: string,
+  firstNameMiddleInitial?: string,
+  flsaCode?: string,
+  homeEmail?: string,
+  homePhone?: string,
+  instagramUrl?: string,
+  jacketSize?: string,
+  linkedinUrl?: string,
+  locationName?: string,
+  maritalStatus?: string,
+  middleInitial?: string,
+  middleName?: string,
+  mobilePhone?: string,
+  nationalInsuranceCategory?: string,
+  nationality?: string,
+  nickName?: string,
+  noticePeriod?: string,
+  paySchedule?: string,
+  pinterestUrl?: string,
+  preferredNameLastName?: string,
+  pronouns?: string,
+  reportsToName?: string,
+  secondaryLanguage?: string,
+  shirtSize?: string,
+  skypeUsername?: string,
+  state?: string,
+  terminationReason?: string,
+  terminationRegrettable?: string,
+  terminationType?: string,
+  tShirtSize?: string,
+  twitterUrl?: string,
+  vaccinationStatus?: string,
+  vaccineReceived?: string,
+  workEmail?: string,
+  workPhone?: string,
+  workPhoneExtension?: string,
+  zipcode?: string,
+  gender?: Male | Female | Non-Binary,
+  paidPer?: Day | Week | Month | Quarter | Year | PayPeriod | Piece,
+  payType?: Hourly | Salary | Commission,
+  citizenshipId?: number,
+  compensationChangeReasonId?: number,
+  countryId?: number,
+  departmentId?: number,
+  divisionId?: number,
+  eeoJobCategoryId?: number,
+  eligibleForRehireId?: number,
+  employmentStatusId?: number,
+  employmentTypeId?: number,
+  ethnicityId?: number,
+  flsaCodeId?: number,
+  jacketSizeId?: number,
+  jobTitleId?: number,
+  locationId?: number,
+  nationalInsuranceCategoryId?: number,
+  nationalityId?: number,
+  noticePeriodId?: number,
+  payScheduleId?: number,
+  pronounsId?: number,
+  reportsToId?: number,
+  shirtSizeId?: number,
+  stateId?: number,
+  taxTypeId?: number,
+  terminationReasonId?: number,
+  terminationRegrettableId?: number,
+  terminationTypeId?: number,
+  tShirtSizeId?: number,
+  vaccinationStatusId?: number,
+  vaccineReceivedId?: number,
+  isManager?: boolean,
+  proofOfVaccination?: boolean,
+  age?: number,
+  tenure?: number,
+  hoursPerPayCycle?: number,
+  birthDate?: string,
+  compensationEffectiveDate?: string,
+  compensationEndDate?: string,
+  contractEndDate?: string,
+  employmentStatusEffectiveDate?: string,
+  finalDoseAdministrationDate?: string,
+  finalPayDate?: string,
+  hireDate?: string,
+  jobInformationEffectiveDate?: string,
+  originalHireDate?: string,
+  probationEndDate?: string,
+  terminationDate?: string,
+  firstName?: string,
+  lastName?: string,
+  jobTitleName?: string,
+  status?: active | inactive,
+  ids?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  before?: string,
+  after?: string,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Typed collection of employee response objects |
+| `meta` | `object \| null` | No | Metadata information for employee list responses including total count and pagination details |
+| `_links` | `object \| null` | No | Navigation links for API pagination |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  employeeId?: string | null,
+  firstName?: string | null | null,
+  lastName?: string | null | null,
+  preferredName?: string | null | null,
+  photoUrl?: string | null | null,
+  jobTitleName?: string | null | null,
+  status?: string | null | null,
+  _restrictedFields?: string[] | null,
+  addressLine1?: string | null | null,
+  addressLine2?: string | null | null,
+  age?: string | null | null,
+  allergies?: string | null | null,
+  bestEmail?: string | null | null,
+  birthDate?: string | null | null,
+  birthplace?: string | null | null,
+  citizenship?: string | null | null,
+  citizenshipId?: string | null | null,
+  city?: string | null | null,
+  compensationChangeReason?: string | null | null,
+  compensationChangeReasonId?: string | null | null,
+  compensationComment?: string | null | null,
+  compensationEffectiveDate?: string | null | null,
+  compensationEndDate?: string | null | null,
+  contractEndDate?: string | null | null,
+  country?: string | null | null,
+  countryId?: string | null | null,
+  departmentId?: string | null | null,
+  departmentName?: string | null | null,
+  dietaryRestrictions?: string | null | null,
+  displayName?: string | null | null,
+  divisionId?: string | null | null,
+  divisionName?: string | null | null,
+  eeoJobCategory?: string | null | null,
+  eeoJobCategoryId?: string | null | null,
+  ein?: string | null | null,
+  eligibleForRehire?: string | null | null,
+  eligibleForRehireId?: string | null | null,
+  employeeName?: string | null | null,
+  employeeNumber?: string | null | null,
+  employmentStatusComment?: string | null | null,
+  employmentStatusEffectiveDate?: string | null | null,
+  employmentStatusId?: string | null | null,
+  employmentStatusName?: string | null | null,
+  employmentType?: string | null | null,
+  employmentTypeId?: string | null | null,
+  ethnicity?: string | null | null,
+  ethnicityId?: string | null | null,
+  facebookUrl?: string | null | null,
+  finalDoseAdministrationDate?: string | null | null,
+  finalPayDate?: string | null | null,
+  firstNameLastName?: string | null | null,
+  firstNameMiddleInitial?: string | null | null,
+  flsaCode?: string | null | null,
+  flsaCodeId?: string | null | null,
+  gender?: string | null | null,
+  genderIdentity?: string | null | null,
+  genderIdentityId?: number[] | null,
+  hireDate?: string | null | null,
+  homeEmail?: string | null | null,
+  homePhone?: string | null | null,
+  hoursPerPayCycle?: string | null | null,
+  instagramUrl?: string | null | null,
+  isManager?: boolean | null | null,
+  jacketSize?: string | null | null,
+  jacketSizeId?: string | null | null,
+  jobInformationEffectiveDate?: string | null | null,
+  jobTitleId?: string | null | null,
+  linkedinUrl?: string | null | null,
+  locationId?: string | null | null,
+  locationName?: string | null | null,
+  maritalStatus?: string | null | null,
+  middleInitial?: string | null | null,
+  middleName?: string | null | null,
+  mobilePhone?: string | null | null,
+  nationalId?: string | null | null,
+  nationalInsuranceCategory?: string | null | null,
+  nationalInsuranceCategoryId?: string | null | null,
+  nationality?: string | null | null,
+  nationalityId?: string | null | null,
+  nickName?: string | null | null,
+  nin?: string | null | null,
+  noticePeriod?: string | null | null,
+  noticePeriodId?: string | null | null,
+  originalHireDate?: string | null | null,
+  overtime?: string | null | null,
+  overtimeRate?: {
+    amount?: string | null,
+    currency?: string | null
+  } | null,
+  paidPer?: string | null | null,
+  payRate?: {
+    amount?: string | null,
+    currency?: string | null
+  } | null,
+  paySchedule?: string | null | null,
+  payScheduleId?: string | null | null,
+  payType?: string | null | null,
+  pinterestUrl?: string | null | null,
+  preferredNameLastName?: string | null | null,
+  probationEndDate?: string | null | null,
+  pronouns?: string | null | null,
+  pronounsId?: string | null | null,
+  proofOfVaccination?: boolean | null | null,
+  reportsToId?: string | null | null,
+  reportsToName?: string | null | null,
+  secondaryLanguage?: string | null | null,
+  shirtSize?: string | null | null,
+  shirtSizeId?: string | null | null,
+  sin?: string | null | null,
+  skypeUsername?: string | null | null,
+  ssn?: string | null | null,
+  state?: string | null | null,
+  stateId?: string | null | null,
+  taxTypeId?: string | null | null,
+  teams?: {
+    id?: number | null,
+    label?: string | null
+  }[] | null,
+  tenure?: string | null | null,
+  terminationDate?: string | null | null,
+  terminationReason?: string | null | null,
+  terminationReasonId?: string | null | null,
+  terminationRegrettable?: string | null | null,
+  terminationRegrettableId?: string | null | null,
+  terminationType?: string | null | null,
+  terminationTypeId?: string | null | null,
+  timezone?: string | null | null,
+  tShirtSize?: string | null | null,
+  tShirtSizeId?: string | null | null,
+  twitterUrl?: string | null | null,
+  userId?: string | null | null,
+  vaccinationStatus?: string | null | null,
+  vaccinationStatusId?: string | null | null,
+  vaccineReceived?: string | null | null,
+  vaccineReceivedId?: string | null | null,
+  veteranStatus?: string | null | null,
+  veteranStatusId?: number[] | null,
+  workEmail?: string | null | null,
+  workPhone?: string | null | null,
+  workPhoneExtension?: string | null | null,
+  zipcode?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | null,
+  page?: {
+    limit?: number | null | null,
+    nextCursor?: string | null | null,
+    prevCursor?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  next?: {
+    href?: string | null
+  } | null,
+  prev?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBilledStandardContractorIds
+
+`employees.listBilledStandardContractorIds`
+
+Returns a cursor-paginated list of employee ids who are billed standard contractors: Bamboo's seeded Contractor status, or the official Contractor employment type, at a company with the contractor product. Only ids the caller can see are included. Pagination matches List Employees (`page[limit]`, `page[after]`, `page[before]`). Returns an empty list when CONTRACTOR_PRODUCT is off, the company does not have the contractor tool, or none of the visible employees are billed contractors. OAuth Scopes: employee, employee:job
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.employees.listBilledStandardContractorIds({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  before?: string,
+  after?: string,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeIds` | `number[] \| null` | No | — |
+| `meta` | `object \| null` | No | Metadata information for employee list responses including total count and pagination details |
+| `_links` | `object \| null` | No | Navigation links for API pagination |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | null,
+  page?: {
+    limit?: number | null | null,
+    nextCursor?: string | null | null,
+    prevCursor?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  next?: {
+    href?: string | null
+  } | null,
+  prev?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDirectory
+
+`employees.listDirectory`
+
+Returns the company's published employee directory: a fieldset definition plus an array of employee records whose keys match the field ids. **When to use this endpoint.** Use it for basic, non-sensitive information about coworkers who appear in the company's published directory, especially coworkers the caller does not manage. For the authenticated caller's own record, use **Get Employee** (`get-employee`) with the id `0` instead. It answers questions such as who a coworker is, their job title, department, division, or location, how to reach them at work, and who they report to. When the company shares its full directory, every record includes `supervisor`, which makes this the most direct way to answer org chart and reporting structure questions such as who reports to a given manager. Do not assume that field is present: always read the `fields` array in the response to see what a given company actually exposes, because a company that shares only its org chart returns a reduced fields
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.employees.listDirectory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acceptHeaderParameter` | `application/xml \| application/json` | No | This endpoint can produce either JSON or XML. |
+| `onlyCurrent` | `boolean` | No | When true (the default), only employees whose hire date and employment-status effective date are on or before today are returned. Set to false to also include employees with a future hire date or future employment-status effective date (typically pre-boarding hires). The fieldset is unaffected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `object[] \| null` | No | Field definitions included in this response. Each entry describes one key that appears on every employee object. The set of fields is fixed by company directory configuration; the `canUploadPhoto` entry is always appended. |
+| `employees` | `Record<string, string \| number \| number \| boolean \| null>[] \| null` | No | One object per directory employee. Every object includes `id` (internal employee ID as a string) and `canUploadPhoto` (1 if the authenticated caller may upload a photo for this employee, 0 otherwise), plus one key per entry in `fields`. The exact key set varies with company directory configuration. Field values are returned in the JSON type indicated by the matching `fields[].type` (for example, `bool` fields are JSON booleans). |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`employees.update`
+
+Update an employee's fields by submitting a JSON object or XML document containing field name/value pairs. The request body schema lists commonly used fields, but any valid writable employee field name may be used as a key. To discover available field names, call **List Fields** (`list-fields`). `employmentType` and `terminationDate` cannot be changed here: they belong to the employment status record. Sent alongside other fields they are ignored and the other fields save; a request whose only changes are to these fields is rejected with 400. Change them through the `employmentStatus` table on the REST API. This endpoint does not upload, replace, or remove the employee profile photo, and does not accept any binary or file uploads in general. Photo-related keys (e.g. `photo`, `photoUrl`) included in the body are silently ignored: the request still returns 200, but no photo change is made. To change a profile photo, use the Upload Employee Photo endpoint (`upload-employee-photo`). AI conn
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.employees.update({
+	id: '42',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The employee ID. |
+| `body` | `object` | Yes | A dictionary of employee field names and their new values. The properties listed below are commonly used fields, but any valid writable employee field name can be used as a key. To discover all available field names, call **List Fields** (`list-fields`). Only the fields you include will be updated; omitted fields are left unchanged. Some string-valued fields are backed by lists or lookups, so callers should use valid option values from BambooHR metadata rather than assuming any free-text string will persist as entered. **Important for AI agents:** Unknown or misspelled field names are silently ignored — the endpoint returns 200 but the field is not updated. Always use the exact alias from the schema properties below or from the list-fields endpoint; do not invent aliases by adding prefixes such as `home` (e.g., `homeCity` is wrong — the correct alias is `city`). Photo data is not writable through this schema: photo-related keys are silently ignored. To change a profile photo, use the Upload Employee Photo endpoint (`upload-employee-photo`). AI connectors cannot use that endpoint reliably and should redirect the user to the BambooHR web UI. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  firstName?: string,
+  lastName?: string,
+  workEmail?: string,
+  jobTitle?: string,
+  department?: string,
+  division?: string,
+  location?: string,
+  hireDate?: string,
+  reportsTo?: string,
+  employmentHistoryStatus?: string,
+  payRate?: string,
+  payType?: string,
+  mobilePhone?: string,
+  homePhone?: string,
+  workPhone?: string,
+  address1?: string,
+  address2?: string,
+  city?: string,
+  state?: string,
+  zipcode?: string,
+  country?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The internal employee ID — the canonical, immutable identifier for this employee across all employee endpoints. Equivalent to `employeeId` on `list-employees` and `eeid` on the `employee` dataset. Use this value (not `employeeNumber`) for employee ID inputs such as `{id}` path parameters or `filter[ids]`. |
+| `employeeNumber` | `string \| null \| null` | No | The employee's editable Employee # value (the HR-visible display field on the employee profile). This is not the internal employee ID used by API inputs such as `filter[ids]` and `{id}` path parameters; those inputs expect `id` on this endpoint, `employeeId` on `list-employees`, or `eeid` on the `employee` dataset. Passing `employeeNumber` there may fail with `404` or resolve to a different employee if its value matches another employee's internal employee ID. Only included when requested via the `fields` parameter. |
+| `firstName` | `string \| null \| null` | No | Employee's first name |
+| `lastName` | `string \| null \| null` | No | Employee's last name |
+| `preferredName` | `string \| null \| null` | No | Employee's preferred name |
+| `middleName` | `string \| null \| null` | No | Employee's middle name |
+| `photoUrl` | `string \| null \| null` | No | URL to the employee's profile photo |
+| `jobTitleName` | `string \| null \| null` | No | Employee's current job title |
+| `jobTitleId` | `string \| null \| null` | No | Employee's job title ID |
+| `status` | `string \| null \| null` | No | Employee's current status |
+| `workEmail` | `string \| null \| null` | No | Employee's work email address |
+| `homeEmail` | `string \| null \| null` | No | Employee's home email address |
+| `bestEmail` | `string \| null \| null` | No | Employee's best email address |
+| `workPhone` | `string \| null \| null` | No | Employee's work phone number |
+| `workPhoneExtension` | `string \| null \| null` | No | Employee's work phone extension |
+| `mobilePhone` | `string \| null \| null` | No | Employee's mobile phone number |
+| `homePhone` | `string \| null \| null` | No | Employee's home phone number |
+| `skypeUsername` | `string \| null \| null` | No | Employee's Skype username |
+| `linkedinUrl` | `string \| null \| null` | No | Employee's LinkedIn profile URL |
+| `facebookUrl` | `string \| null \| null` | No | Employee's Facebook profile URL |
+| `instagramUrl` | `string \| null \| null` | No | Employee's Instagram profile URL |
+| `twitterUrl` | `string \| null \| null` | No | Employee's Twitter/X profile URL |
+| `pinterestUrl` | `string \| null \| null` | No | Employee's Pinterest profile URL |
+| `birthDate` | `string \| null \| null` | No | Employee's birth date |
+| `hireDate` | `string \| null \| null` | No | Employee's hire date |
+| `originalHireDate` | `string \| null \| null` | No | Employee's original hire date |
+| `terminationDate` | `string \| null \| null` | No | Employee's termination date |
+| `address1` | `string \| null \| null` | No | Employee's street address |
+| `city` | `string \| null \| null` | No | Employee's city |
+| `state` | `string \| null \| null` | No | Employee's state or province |
+| `country` | `string \| null \| null` | No | Employee's country |
+| `gender` | `string \| null \| null` | No | Employee's gender |
+| `marital` | `string \| null \| null` | No | Employee's marital status |
+| `payRate` | `string \| null \| null` | No | Employee's pay rate |
+| `payType` | `string \| null \| null` | No | Employee's pay type |
+| `payPeriod` | `string \| null \| null` | No | Employee's pay period |
+| `exempt` | `string \| null \| null` | No | Whether the employee is FLSA exempt |
+| `canUploadPhoto` | `boolean \| null \| null` | No | Whether the requesting user can upload a photo for this employee |
+| `division` | `string \| null \| null` | No | Employee's division name |
+| `divisionId` | `string \| null \| null` | No | Employee's division ID |
+| `department` | `string \| null \| null` | No | Employee's department name |
+| `departmentId` | `string \| null \| null` | No | Employee's department ID |
+| `location` | `string \| null \| null` | No | Employee's location name |
+| `locationId` | `string \| null \| null` | No | Employee's location ID |
+| `employmentStatus` | `string \| null \| null` | No | Employee's current employment status name |
+| `employmentStatusId` | `string \| null \| null` | No | Employee's current employment status ID |
+| `reportsToName` | `string \| null \| null` | No | Name of the employee's manager |
+| `reportsToId` | `string \| null \| null` | No | Internal employee ID of the employee's manager |
+
+
+
+---
+

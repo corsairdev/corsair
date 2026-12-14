@@ -1,0 +1,751 @@
+{
+  "id": "stackby",
+  "displayName": "Stackby",
+  "description": "Manage Stackby workspaces, stacks, tables, fields, rows, views, and attachments.",
+  "npmPackageName": "@corsair-dev/stackby",
+  "authTypes": ["api_key", "oauth_2"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 22,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "databases",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "stackby.api.fields.create",
+      "shortPath": "fields.create",
+      "description": "Add a column to a table. The field type determines which time, option or linked-table settings are required.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "shortText | longText | singleCollaborator | multipleCollaborator | singleOption | multipleOptions | attachment | checkbox | dateAndTime | number | phoneNumber | duration | time | rating | email | url | barcode | formula | createdTime | updatedTime | createdBy | updatedBy | autoNumber | checkList | location | signatureEndFragment | link | lookup | lookupCount | aggregation"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "stackId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "viewId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "isTimeInclude",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "timeFormat",
+            "optional": true,
+            "type": "12 | 24"
+          },
+          {
+            "key": "linkToTableId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "linkToTableViewId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "linkColumnId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "linkedColumnId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { columnId?: string | null, name?: string | null, type?: string | null, typeOptions?: {} | null }"
+      }
+    },
+    {
+      "path": "stackby.api.fields.delete",
+      "shortPath": "fields.delete",
+      "description": "Delete the specified field and its cell data from a table view.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stackId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "viewId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "columnId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { columnId?: string | null, name?: string | null, type?: string | null, typeOptions?: {} | null }[]"
+      }
+    },
+    {
+      "path": "stackby.api.fields.list",
+      "shortPath": "fields.list",
+      "description": "List field IDs, names, types, and configured type options for one table.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stackId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { columnId?: string | null, name?: string | null, type?: string | null, typeOptions?: {} | null }[]"
+      }
+    },
+    {
+      "path": "stackby.api.files.upload",
+      "shortPath": "files.upload",
+      "description": "Upload an attachment to a table. Use the returned URL and filename when setting an attachment cell.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stackId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { data?: { fileId?: string | null, filename?: string | null, mimeType?: string | null, size?: number | null, url?: string | null, uploadedAt?: string | null } | null, status?: string | null }"
+      }
+    },
+    {
+      "path": "stackby.api.rows.createMany",
+      "shortPath": "rows.createMany",
+      "description": "Append up to ten rows to a table. Each row specifies cell values by the exact column name.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stackId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "rows",
+            "optional": false,
+            "type": "{ fields: Record<string, JsonValue> }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { data?: { rows?: { rowId?: string | null, fields?: {} | null, createdTime?: string | null, lastModifiedTime?: string | null }[] | null } | null, status?: string | null }"
+      }
+    },
+    {
+      "path": "stackby.api.rows.delete",
+      "shortPath": "rows.delete",
+      "description": "Permanently delete the specified row from its table.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stackId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "rowId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { data?: { rowId?: string | null, deleted?: boolean | null } | null, status?: string | null }"
+      }
+    },
+    {
+      "path": "stackby.api.rows.deleteMany",
+      "shortPath": "rows.deleteMany",
+      "description": "Delete up to ten rows identified by explicit row IDs from one table.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stackId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "rowIds",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | {}[] | { data?: {}[] | null, status?: string | null }"
+      }
+    },
+    {
+      "path": "stackby.api.rows.get",
+      "shortPath": "rows.get",
+      "description": "Retrieve one row and its cell values by stack, table and row ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stackId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "rowId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { data?: { rowId?: string | null, fields?: {} | null, createdTime?: string | null, lastModifiedTime?: string | null } | null, status?: string | null }"
+      }
+    },
+    {
+      "path": "stackby.api.rows.list",
+      "shortPath": "rows.list",
+      "description": "List up to 100 rows from a table and optionally filter by view. Use the returned offset to get the next page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stackId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "maxRecord",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "viewId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "rowIds",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "view",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "{ field: string, direction: asc | desc }[]"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "latest",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { data?: { rowId?: string | null, fields?: {} | null, createdTime?: string | null, lastModifiedTime?: string | null }[] | null, status?: string | null, offset?: string | null }"
+      }
+    },
+    {
+      "path": "stackby.api.rows.listRecent",
+      "shortPath": "rows.listRecent",
+      "description": "Retrieve the newest rows in a saved view. Use maxRecord to limit the number returned.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stackId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "viewId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "maxRecord",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { rowId?: string | null, fields?: {} | null, createdTime?: string | null, lastModifiedTime?: string | null }[] | { data?: { rowId?: string | null, fields?: {} | null, createdTime?: string | null, lastModifiedTime?: string | null }[] | null, status?: string | null, offset?: string | null }"
+      }
+    },
+    {
+      "path": "stackby.api.rows.update",
+      "shortPath": "rows.update",
+      "description": "Update only the supplied cells in a row. Send null for a column to clear it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stackId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "rowId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "Record<string, JsonValue> | null",
+            "description": "Cell values keyed by the exact Stackby column name. Use null to clear a cell."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { data?: { rowId?: string | null, fields?: {} | null, createdTime?: string | null, lastModifiedTime?: string | null } | null, status?: string | null }"
+      }
+    },
+    {
+      "path": "stackby.api.rows.updateMany",
+      "shortPath": "rows.updateMany",
+      "description": "Patch up to ten rows in one call. Each record uses its row ID and the cells to change.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stackId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "records",
+            "optional": false,
+            "type": "{ id: string, field: Record<string, JsonValue> }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { rowId?: string | null, fields?: {} | null, createdTime?: string | null, lastModifiedTime?: string | null }[] | { data?: { rowId?: string | null, fields?: {} | null, createdTime?: string | null, lastModifiedTime?: string | null }[] | null, status?: string | null, offset?: string | null }"
+      }
+    },
+    {
+      "path": "stackby.api.stacks.create",
+      "shortPath": "stacks.create",
+      "description": "Create a stack in a workspace. Set skipDefaultColumns to True to omit the usual starter columns.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "workspaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "skipDefaultColumns",
+            "optional": true,
+            "type": "True | False"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { stack?: { id?: string | null, stackId?: string | null, stackName?: string | null, workspaceId?: string | null, firstTableId?: string | null, firstViewId?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "stackby.api.stacks.delete",
+      "shortPath": "stacks.delete",
+      "description": "Delete a stack and its tables. Use the stack ID returned by stacks.list.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stackId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { id?: string | null, stackId?: string | null, stackName?: string | null, workspaceId?: string | null, firstTableId?: string | null, firstViewId?: string | null }"
+      }
+    },
+    {
+      "path": "stackby.api.stacks.list",
+      "shortPath": "stacks.list",
+      "description": "Retrieve the stacks in the specified workspace, including each stack’s initial table and view IDs.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { data?: { id?: string | null, stackId?: string | null, stackName?: string | null, workspaceId?: string | null, firstTableId?: string | null, firstViewId?: string | null }[] | null, status?: string | null }"
+      }
+    },
+    {
+      "path": "stackby.api.tables.create",
+      "shortPath": "tables.create",
+      "description": "Create a named table in a stack, with options for initial data and copying table structure or cells.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stackId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "default"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "copyTableData",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "copyTable",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { id?: string | number | null, tableId?: string | null, name?: string | null }"
+      }
+    },
+    {
+      "path": "stackby.api.tables.delete",
+      "shortPath": "tables.delete",
+      "description": "Delete a table from its stack, including the table’s rows.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stackId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { id?: string | number | null, tableId?: string | null, name?: string | null }"
+      }
+    },
+    {
+      "path": "stackby.api.tables.list",
+      "shortPath": "tables.list",
+      "description": "Return the table IDs and names in the specified stack.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stackId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { id?: string | number | null, tableId?: string | null, name?: string | null }[]"
+      }
+    },
+    {
+      "path": "stackby.api.views.list",
+      "shortPath": "views.list",
+      "description": "Return the saved grid, kanban, timeline and other views configured for a table.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stackId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { data?: { views?: { viewId?: string | null, name?: string | null, type?: string | null }[] | null } | null, status?: string | null }"
+      }
+    },
+    {
+      "path": "stackby.api.workspaces.create",
+      "shortPath": "workspaces.create",
+      "description": "Create a named workspace for the account that owns the credential.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { data?: { id?: string | null, workspaceId?: string | null, name?: string | null, planName?: string | null } | null, status?: string | null }"
+      }
+    },
+    {
+      "path": "stackby.api.workspaces.get",
+      "shortPath": "workspaces.get",
+      "description": "Read details about a workspace owned by the current user, including its plan and user allowance.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { data?: { id?: string | null, workspaceId?: string | null, name?: string | null, planName?: string | null } | null, status?: string | null }"
+      }
+    },
+    {
+      "path": "stackby.api.workspaces.list",
+      "shortPath": "workspaces.list",
+      "description": "List workspaces owned by the current user, with an optional case-insensitive name filter.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceName",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { data?: { id?: string | null, workspaceId?: string | null, name?: string | null, planName?: string | null }[] | null, status?: string | null }"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

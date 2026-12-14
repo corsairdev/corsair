@@ -1,0 +1,770 @@
+---
+title: "LeadMagic API: People"
+sidebarTitle: "People"
+description: "LeadMagic API reference for People: 11 `leadmagic.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [LeadMagic API reference](/plugins/leadmagic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## b2bProfileEmail
+
+`people.b2bProfileEmail`
+
+B2B Person Profile to Email.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.people.b2bProfileEmail({ profile_url: 'https://example.com/callback' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_url` | `string` | Yes | B2B person profile URL or slug |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_url` | `string \| null` | No | — |
+| `credits_consumed` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+
+
+
+---
+
+## detectJobChange
+
+`people.detectJobChange`
+
+Monitor employee transitions and detect when someone has changed jobs. Costs 3 credits per check. The submitted company_name is authoritative; a company_domain lookup only adds matcher aliases. job_change_detected is true only when status is JOB_CHANGE_DETECTED. When the profile URL does not resolve, the response is status PROFILE_NOT_FOUND with resolution_reason PROFILE_NOT_FOUND and credits_consumed 0 — nothing is charged.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.people.detectJobChange({ profile_url: 'example-person', company_domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_url` | `string` | Yes | Professional profile URL or identifier |
+| `company_name` | `string` | No | Expected company name (either company_name or company_domain is required) |
+| `company_domain` | `string` | No | Expected company domain (either company_name or company_domain is required) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_change_detected` | `boolean \| null` | No | true only when status is JOB_CHANGE_DETECTED. |
+| `status` | `string \| null` | No | NO_CHANGE — the expected employer is a current role. JOB_CHANGE_DETECTED — a different primary employer is current, or the matched role has an explicit end date with nothing current, or the expected employer is absent from history while another primary employer is current. NEVER_WORKED_THERE — the expected employer is absent from history and no primary current role is listed. AMBIGUOUS_CURRENT_EMPLOYMENT — multiple substantive current roles; not safe to call. CURRENT_EMPLOYMENT_UNKNOWN — the expected employer matched but the role carries no dates; unknown, not a change. PROFILE_NOT_FOUND — the profile URL did not resolve; credits_consumed is 0. |
+| `resolution_reason` | `string \| null` | No | Why the status was chosen. PROFILE_NOT_FOUND accompanies status PROFILE_NOT_FOUND. |
+| `summary` | `string \| null` | No | — |
+| `employee_name` | `string \| null` | No | — |
+| `expected_company` | `string \| null` | No | — |
+| `current_company` | `string \| null` | No | — |
+| `current_position` | `object \| null` | No | — |
+| `tenure_stats` | `object \| null` | No | — |
+| `work_history` | `object[] \| null` | No | — |
+| `profile_found` | `boolean \| null` | No | — |
+| `profile_url` | `string \| null` | No | — |
+| `credits_consumed` | `number \| null` | No | 3 per check; 0 when status is PROFILE_NOT_FOUND. |
+
+<AccordionGroup>
+<Accordion title="current_position full type">
+
+```text
+{
+  title?: string | null,
+  company?: string | null,
+  start_date?: string | null,
+  days_at_job?: number | null,
+  tenure_formatted?: string | null,
+  is_current_position?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tenure_stats full type">
+
+```text
+{
+  average_tenure_months?: number | null,
+  average_tenure_formatted?: string | null,
+  total_positions?: number | null,
+  longest_tenure_months?: number | null,
+  longest_tenure_formatted?: string | null,
+  shortest_tenure_months?: number | null,
+  shortest_tenure_formatted?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="work_history full type">
+
+```text
+{
+  title?: string | null,
+  company?: string | null,
+  duration?: string | null,
+  is_present?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## emailToB2BProfile
+
+`people.emailToB2BProfile`
+
+Email Address to B2B Person Profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.people.emailToB2BProfile({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `work_email` | `string` | No | Provide the Work Email of the person |
+| `personal_email` | `string` | No | Provide the Personal Email of the person |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_url` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `credits_consumed` | `number \| null` | No | — |
+
+
+
+---
+
+## employeeFinder
+
+`people.employeeFinder`
+
+Find employees at a company. Returns a list of employees with their profiles, titles, and locations. Costs 0.05 credits per employee returned — free when no employees are found.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.people.employeeFinder({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_domain` | `string` | No | Company website domain (preferred — more accurate than company_name) |
+| `company_name` | `string` | No | Company name. Use if domain is not available. |
+| `limit` | `number` | No | Maximum number of employees to return |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employees` | `object[] \| null` | No | — |
+| `total_count` | `number \| null` | No | Total employees found (may exceed returned count when limit is set) |
+| `credits_consumed` | `number \| null` | No | Credits used (0.05 per employee returned) |
+| `message` | `string \| null` | No | Possible success messages for employee finder |
+
+<AccordionGroup>
+<Accordion title="employees full type">
+
+```text
+{
+  first_name?: string | null,
+  last_name?: string | null,
+  full_name?: string | null,
+  profile_url?: string | null,
+  job_title?: string | null,
+  location?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## findPersonalEmail
+
+`people.findPersonalEmail`
+
+Personal Email Finder.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.people.findPersonalEmail({ profile_url: 'https://example.com/callback' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_url` | `string` | Yes | Professional profile URL or identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_url` | `string \| null` | No | — |
+| `credits_consumed` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `first_personal_email` | `string \| null` | No | — |
+| `personal_emails` | `string[] \| null` | No | — |
+
+
+
+---
+
+## findWorkEmail
+
+`people.findWorkEmail`
+
+Find a person's work email address using their name and company information.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.people.findWorkEmail({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `first_name` | `string` | No | First name of the person (optional if full_name provided) |
+| `last_name` | `string \| null` | No | Last name of the person (optional) |
+| `full_name` | `string \| null` | No | Full name of the person (alternative to first_name + last_name) |
+| `profile_url` | `string \| null` | No | LinkedIn person profile URL (alternative to a name; CRM synonym keys like linkedin_url are accepted and normalized server-side) |
+| `domain` | `string` | No | Company domain name (required if company_name not provided; aliases company_domain, website, url accepted) |
+| `company_name` | `string` | No | Company name (required if domain not provided; aliases company, organization, employer accepted) |
+| `allow_domain_mismatch` | `boolean` | No | By default, an email found on a domain unrelated to the requested one is returned as a free not-found (`domain_mismatch: true`, `credits_consumed: 0`). Set to `true` to return that email instead, flagged `domain_mismatch: true` and charged like any other valid find. |
+| `company_domain` | `string` | No | — |
+| `website` | `string` | No | — |
+| `url` | `string` | No | — |
+| `companyUrl` | `string` | No | — |
+| `company` | `string` | No | — |
+| `organization` | `string` | No | — |
+| `employer` | `string` | No | — |
+| `businessName` | `string` | No | — |
+| `linkedin_url` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `credits_consumed` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | — |
+| `mx_record` | `string \| null` | No | — |
+| `mx_provider` | `string \| null` | No | — |
+| `mx_security_gateway` | `boolean \| null` | No | — |
+| `has_mx` | `boolean \| null` | No | Whether the domain has MX records |
+| `mx_records_full` | `object[] \| null` | No | Complete list of MX records with priorities |
+| `company_name` | `string \| null` | No | — |
+| `company_industry` | `string \| null` | No | — |
+| `company_size` | `string \| null` | No | — |
+| `company_founded` | `number \| null` | No | — |
+| `company_location` | `object \| null` | No | — |
+| `company_profile_url` | `string \| null` | No | — |
+| `company_profile_id` | `string \| null` | No | — |
+| `company_facebook_url` | `string \| null` | No | — |
+| `company_twitter_url` | `string \| null` | No | — |
+| `company_type` | `string \| null` | No | — |
+| `employment_verified` | `boolean \| null \| null` | No | Whether the employment at the domain was verified |
+| `requested_domain` | `string \| null` | No | The domain that was searched. Present when the result is on a different domain. |
+| `domain_mismatch` | `boolean \| null` | No | True when the only email found is on a domain unrelated to `requested_domain`. Free not-found by default; returned and charged only with `allow_domain_mismatch: true`. |
+
+<AccordionGroup>
+<Accordion title="mx_records_full full type">
+
+```text
+{
+  priority?: number | null,
+  exchange?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="company_location full type">
+
+```text
+{
+  name?: string | null,
+  locality?: string | null,
+  region?: string | null,
+  metro?: string | null,
+  country?: string | null,
+  continent?: string | null,
+  street_address?: string | null,
+  address_line_2?: string | null,
+  postal_code?: string | null,
+  geo?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## mobileFinder
+
+`people.mobileFinder`
+
+Find a person's mobile phone number using their profile URL or email address.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.people.mobileFinder({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_url` | `string` | No | Provide their Social Media URL |
+| `work_email` | `string` | No | Provide the Work Email of the person |
+| `personal_email` | `string` | No | Provide the Personal Email of the person |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_url` | `string \| null \| null` | No | — |
+| `email` | `string \| null \| null` | No | Email address used in lookup (if provided) |
+| `mobile_number` | `string \| null \| null` | No | Mobile phone number if found |
+| `credits_consumed` | `number \| null` | No | — |
+| `message` | `string \| null` | No | Status message about the result |
+
+
+
+---
+
+## profileSearch
+
+`people.profileSearch`
+
+Retrieve comprehensive B2B person profile information including work history, education, certifications, and more.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.people.profileSearch({ profile_url: 'https://example.com/callback' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_url` | `string` | Yes | B2B person profile URL or slug |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_url` | `string \| null` | No | — |
+| `credits_consumed` | `number \| null` | No | — |
+| `first_name` | `string \| null \| null` | No | — |
+| `last_name` | `string \| null \| null` | No | — |
+| `full_name` | `string \| null \| null` | No | — |
+| `professional_title` | `string \| null \| null` | No | — |
+| `bio` | `string \| null \| null` | No | — |
+| `company_name` | `string \| null \| null` | No | — |
+| `company_industry` | `string \| null \| null` | No | — |
+| `company_website` | `string \| null \| null` | No | — |
+| `total_tenure_months` | `string \| null \| null` | No | — |
+| `total_tenure_days` | `string \| null \| null` | No | — |
+| `total_tenure_years` | `string \| null \| null` | No | — |
+| `followers_range` | `string \| null \| null` | No | Follower count range for privacy (e.g. "45K-50K", "1M+") |
+| `personal_website` | `object \| null` | No | — |
+| `country` | `string \| null \| null` | No | — |
+| `location` | `string \| null \| null` | No | — |
+| `work_experience` | `object[] \| null` | No | — |
+| `education` | `object[] \| null` | No | — |
+| `certifications` | `object[] \| null` | No | — |
+| `honors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="personal_website full type">
+
+```text
+{
+  name?: string | null,
+  link?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="work_experience full type">
+
+```text
+{
+  position_title?: string | null,
+  company_name?: string | null,
+  employment_period?: string | null,
+  company_website?: string | null | null,
+  company_logo_url?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="education full type">
+
+```text
+{
+  institution_name?: string | null,
+  degree?: string | null,
+  attendance_period?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="certifications full type">
+
+```text
+{
+  certification_name?: string | null,
+  issuing_organization?: string | null,
+  issue_date?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="honors full type">
+
+```text
+{
+  title?: string | null,
+  description?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## roleFinder
+
+`people.roleFinder`
+
+Provide a job title and a company name, company domain, or company profile URL to find a matching person.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.people.roleFinder({ job_title: 'Software Engineer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_name` | `string` | No | Company name |
+| `company_domain` | `string` | No | Company domain |
+| `linkedin_url` | `string` | No | Company profile URL |
+| `job_title` | `string` | Yes | Enter the job title you want to find in the company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `profile_url` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `message` | `string \| null` | No | Role Found on a match or Role not found. on a miss. |
+| `credits_consumed` | `number \| null` | No | — |
+| `job_title` | `string \| null \| null` | No | Current job title reported by the source. |
+| `company_name` | `string \| null` | No | — |
+| `company_website` | `string \| null` | No | — |
+
+
+
+---
+
+## search
+
+`people.search`
+
+Find professional profiles by company, title, role, seniority, and recorded profile attributes. Search never returns email addresses or phone numbers; request Email Finder or Mobile Finder separately for the people you choose.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.people.search({ company_domain: 'example.com', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_domain` | `string` | No | — |
+| `company_name` | `string` | No | — |
+| `linkedin_url` | `string` | No | B2B company profile URL or slug. |
+| `company_filters` | `object` | No | Criteria-based company set. Supports the full Company Search filter family. |
+| `people_filters` | `object` | No | People-level filters for names, title/function/level, geography, profile URLs, headline/about-me/industry, languages, seniority, connection count, and channel availability. Canonical keys use the contact_* prefix (e.g. contact_linkedin_about_me); bare aliases such as about_me, headline, industry, job_function, and city are accepted. contact_job_function accepts short chips (Sales, Marketing, Finance, …) or full standard labels (Sales & Business Development, …); matching is exact after chip→label expansion and response rows always return the standard label. Multiple values in one array are OR'd; different people_filters keys in one request are AND'd. Keys the search cannot honor are echoed in interpreted_search.ignored_people_filters rather than silently dropped. |
+| `title` | `string` | No | — |
+| `job_title` | `string` | No | — |
+| `titles` | `string[]` | No | — |
+| `roles` | `string[]` | No | — |
+| `query` | `string` | No | Free-text people/title query. |
+| `include_company` | `boolean` | No | — |
+| `confirm_credit_charge` | `boolean` | No | Accepted for backwards compatibility; does not bypass RPS/unmetered unlock restrictions. |
+| `limit` | `number` | No | Offset requests allow up to 10000 rows; cursor-based pages are capped at 50. |
+| `cursor` | `string` | No | Opaque signed next_cursor from the previous page. Send unchanged with the same filters, a limit no greater than 50, and offset 0. |
+| `offset` | `number` | No | Legacy offset pagination; prefer cursor. Unstable ordering, uncached. Restart at offset 0 to obtain a cursor. |
+
+<AccordionGroup>
+<Accordion title="company_filters full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="people_filters full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `credits_consumed` | `number \| null` | No | — |
+| `credit_preview` | `object \| null` | No | — |
+| `people` | `object[] \| null` | No | — |
+| `companies` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `returned_count` | `number \| null` | No | — |
+| `limit_applied` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Opaque signed token for the next page, or null on the last page. Send back as cursor with offset 0. Cursor pagination is stable and cached. |
+| `metadata` | `object \| null` | No | — |
+| `ignored_filters` | `string[] \| null` | No | Qualified keys of selected criteria that were not applied. |
+| `warnings` | `string[] \| null` | No | Explanations of unavailable or unapplied criteria. |
+
+<AccordionGroup>
+<Accordion title="credit_preview full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="people full type">
+
+```text
+{
+  contact_linkedin_url?: string | null | null,
+  contact_linkedin_username?: string | null | null,
+  contact_first_name?: string | null | null,
+  contact_last_name?: string | null | null,
+  contact_full_name?: string | null | null,
+  contact_linkedin_headline?: string | null | null,
+  contact_linkedin_industry?: string | null | null,
+  contact_linkedin_about_me?: string | null | null,
+  contact_city?: string | null | null,
+  contact_state?: string | null | null,
+  contact_state_code?: string | null | null,
+  contact_country?: string | null | null,
+  contact_country_code?: string | null | null,
+  contact_region?: string | null | null,
+  contact_continent?: string | null | null,
+  contact_job_title?: string | null | null,
+  contact_job_function?: string | null | null,
+  contact_job_level?: string | null | null,
+  contact_job_description?: string | null | null,
+  contact_job_start_date?: string | null | null,
+  contact_job_count?: number | null | null,
+  contact_persona?: string | null | null,
+  contact_job_city?: string | null | null,
+  contact_job_country?: string | null | null,
+  contact_job_country_code?: string | null | null,
+  contact_job_region?: string | null | null,
+  contact_job_continent?: string | null | null,
+  contact_job_state?: string | null | null,
+  contact_job_state_code?: string | null | null,
+  contact_company_name?: string | null | null,
+  company_domain?: string | null | null,
+  contact_education?: string | null | null,
+  contact_skills?: string | null | null,
+  contact_certifications?: string | null | null,
+  contact_languages?: string | null | null,
+  contact_websites?: string | null | null,
+  seniority_score?: number | null | null,
+  has_email?: boolean | null,
+  has_mobile_phone?: boolean | null,
+  has_phone?: boolean | null,
+  is_cio?: boolean | null | null,
+  is_it_leader?: boolean | null | null,
+  is_security?: boolean | null | null,
+  is_revops?: boolean | null | null,
+  is_recruiting?: boolean | null | null,
+  is_engineering?: boolean | null | null,
+  is_sales?: boolean | null | null,
+  is_marketing?: boolean | null | null,
+  is_operations?: boolean | null | null,
+  contactability_score?: number | null | null,
+  profile_completeness_score?: number | null | null,
+  job_observation_count?: number | null | null,
+  distinct_company_count?: number | null | null,
+  followers?: number | null | null,
+  company?: {
+  } | null | null,
+  domain_intel?: {
+  } | null | null,
+  unlock?: {
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="companies full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  pagination?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validateEmail
+
+`people.validateEmail`
+
+Validate an email address for deliverability and get company enrichment data.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.people.validateEmail({ email: 'alex@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email address to validate |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| null` | No | — |
+| `email_status` | `string \| null` | No | — |
+| `credits_consumed` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `mx_record` | `string \| null` | No | — |
+| `mx_provider` | `string \| null` | No | — |
+| `mx_gateway` | `string \| null \| null` | No | Security gateway vendor name |
+| `mx_gateway_type` | `string \| null \| null` | No | Security gateway type |
+| `mx_security_gateway` | `boolean \| null` | No | — |
+| `company_name` | `string \| null` | No | — |
+| `company_industry` | `string \| null` | No | — |
+| `company_size` | `string \| null` | No | — |
+| `company_founded` | `number \| null` | No | — |
+| `company_type` | `string \| null` | No | — |
+| `company_location` | `object \| null` | No | — |
+| `company_linkedin_url` | `string \| null` | No | Legacy field name for the B2B company profile. |
+| `company_linkedin_id` | `string \| null` | No | — |
+| `company_facebook_url` | `string \| null \| null` | No | — |
+| `company_twitter_url` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="company_location full type">
+
+```text
+{
+  name?: string | null,
+  locality?: string | null,
+  region?: string | null,
+  metro?: string | null,
+  country?: string | null,
+  continent?: string | null,
+  street_address?: string | null,
+  address_line_2?: string | null | null,
+  postal_code?: string | null,
+  geo?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

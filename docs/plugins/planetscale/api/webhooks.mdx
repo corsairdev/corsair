@@ -1,0 +1,268 @@
+---
+title: "PlanetScale API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "PlanetScale API reference for Webhooks: 6 `planetscale.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PlanetScale API reference](/plugins/planetscale/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Create a webhook (POST /organizations/&#123;organization&#125;/databases/&#123;database&#125;/webhooks).
+
+**Risk:** `write`
+
+```ts
+await corsair.planetscale.api.webhooks.create({ organization: 'myorg', database: 'bookstore', url: 'https://portal.northwind.test/callback' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | The name of the organization |
+| `database` | `string` | Yes | The name of the database |
+| `url` | `string` | Yes | The URL the webhook will send events to |
+| `authorization_header` | `string` | No | The value to send in the Authorization header |
+| `enabled` | `boolean` | No | Whether the webhook should be enabled |
+| `events` | `string[]` | No | The events this webhook should subscribe to |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the webhook |
+| `url` | `string \| null` | No | The URL the webhook will send events to |
+| `secret` | `string \| null` | No | The secret used to sign the webhook payloads |
+| `authorization_header_configured` | `boolean \| null` | No | Whether the webhook sends an Authorization header |
+| `enabled` | `boolean \| null` | No | Whether the webhook is enabled |
+| `last_sent_result` | `string \| null \| null` | No | The last result sent by the webhook |
+| `last_sent_success` | `boolean \| null \| null` | No | Whether the last sent was successful |
+| `last_sent_at` | `string \| null \| null` | No | When the last event was sent |
+| `created_at` | `string \| null` | No | When the webhook was created |
+| `updated_at` | `string \| null` | No | When the webhook was updated |
+| `events` | `string[] \| null` | No | The events this webhook subscribes to |
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a webhook (DELETE /organizations/&#123;organization&#125;/databases/&#123;database&#125;/webhooks/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.planetscale.api.webhooks.delete({ organization: 'myorg', database: 'bookstore', id: '34rbgzmvgb9m' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | The name of the organization |
+| `database` | `string` | Yes | The name of the database |
+| `id` | `string` | Yes | The ID of the webhook |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PlanetScale accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get a webhook (GET /organizations/&#123;organization&#125;/databases/&#123;database&#125;/webhooks/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.planetscale.api.webhooks.get({ organization: 'myorg', database: 'bookstore', id: '34rbgzmvgb9m' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | The name of the organization |
+| `database` | `string` | Yes | The name of the database |
+| `id` | `string` | Yes | The ID of the webhook |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the webhook |
+| `url` | `string \| null` | No | The URL the webhook will send events to |
+| `secret` | `string \| null` | No | The secret used to sign the webhook payloads |
+| `authorization_header_configured` | `boolean \| null` | No | Whether the webhook sends an Authorization header |
+| `enabled` | `boolean \| null` | No | Whether the webhook is enabled |
+| `last_sent_result` | `string \| null \| null` | No | The last result sent by the webhook |
+| `last_sent_success` | `boolean \| null \| null` | No | Whether the last sent was successful |
+| `last_sent_at` | `string \| null \| null` | No | When the last event was sent |
+| `created_at` | `string \| null` | No | When the webhook was created |
+| `updated_at` | `string \| null` | No | When the webhook was updated |
+| `events` | `string[] \| null` | No | The events this webhook subscribes to |
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List webhooks (GET /organizations/&#123;organization&#125;/databases/&#123;database&#125;/webhooks).
+
+**Risk:** `read`
+
+```ts
+await corsair.planetscale.api.webhooks.list({ organization: 'myorg', database: 'bookstore' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | The name of the organization |
+| `database` | `string` | Yes | The name of the database |
+| `page` | `number` | No | If provided, specifies the page offset of returned results |
+| `per_page` | `number` | No | If provided, specifies the number of returned results |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | The response type. Always "list" for paginated responses. |
+| `current_page` | `number \| null` | No | The current page number |
+| `per_page` | `number \| null` | No | The maximum number of results per page |
+| `next_page` | `number \| null \| null` | No | The next page number, or null when this is the last page |
+| `next_page_url` | `string \| null \| null` | No | The next page of results, or null when this is the last page |
+| `prev_page` | `number \| null \| null` | No | The previous page number, or null when this is the first page |
+| `prev_page_url` | `string \| null \| null` | No | The previous page of results, or null when this is the first page |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  secret?: string | null,
+  authorization_header_configured?: boolean | null,
+  enabled?: boolean | null,
+  last_sent_result?: string | null | null,
+  last_sent_success?: boolean | null | null,
+  last_sent_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  events?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testWebhook
+
+`webhooks.testWebhook`
+
+Test a webhook (POST /organizations/&#123;organization&#125;/databases/&#123;database&#125;/webhooks/&#123;id&#125;/test).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planetscale.api.webhooks.testWebhook({ organization: 'myorg', database: 'bookstore', id: '34rbgzmvgb9m' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | The name of the organization |
+| `database` | `string` | Yes | The name of the database |
+| `id` | `string` | Yes | The ID of the webhook |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PlanetScale accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Update a webhook (PATCH /organizations/&#123;organization&#125;/databases/&#123;database&#125;/webhooks/&#123;id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.planetscale.api.webhooks.update({ organization: 'myorg', database: 'bookstore', id: '34rbgzmvgb9m' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | The name of the organization |
+| `database` | `string` | Yes | The name of the database |
+| `id` | `string` | Yes | The ID of the webhook |
+| `url` | `string` | No | The URL the webhook will send events to |
+| `authorization_header` | `string` | No | The value to send in the Authorization header |
+| `enabled` | `boolean` | No | Whether the webhook should be enabled |
+| `events` | `string[]` | No | The events this webhook should subscribe to |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the webhook |
+| `url` | `string \| null` | No | The URL the webhook will send events to |
+| `secret` | `string \| null` | No | The secret used to sign the webhook payloads |
+| `authorization_header_configured` | `boolean \| null` | No | Whether the webhook sends an Authorization header |
+| `enabled` | `boolean \| null` | No | Whether the webhook is enabled |
+| `last_sent_result` | `string \| null \| null` | No | The last result sent by the webhook |
+| `last_sent_success` | `boolean \| null \| null` | No | Whether the last sent was successful |
+| `last_sent_at` | `string \| null \| null` | No | When the last event was sent |
+| `created_at` | `string \| null` | No | When the webhook was created |
+| `updated_at` | `string \| null` | No | When the webhook was updated |
+| `events` | `string[] \| null` | No | The events this webhook subscribes to |
+
+
+
+---
+

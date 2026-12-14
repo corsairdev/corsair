@@ -1,0 +1,290 @@
+---
+title: "Pylon API: Collections"
+sidebarTitle: "Collections"
+description: "Pylon API reference for Collections: 5 `pylon.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pylon API reference](/plugins/pylon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`collections.create`
+
+Create a collection. Creates a new collection within a knowledge base. `visibility_config.visibility` `public` puts the collection and its articles on the public knowledge base, and `ai_agent_access` sets which AI agents answer from it. Pylon allows 30 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pylon.api.collections.create({ id: '4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e', title: 'Reports and exports' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the knowledge base the article is being added to. |
+| `description` | `string` | No | Description of the collection. |
+| `parent_collection_id` | `string` | No | The ID of the parent collection. |
+| `slug` | `string` | No | The slug of the collection. Defaults to a slug based on the title. |
+| `title` | `string` | Yes | The title of the collection. |
+| `visibility_config` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="visibility_config full type">
+
+```text
+{
+  ai_agent_access?: inherit | none | specific_agents,
+  allowed_agent_ids?: string[],
+  visibility?: public | customer | internal_only
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  description?: string | null,
+  icon?: string | null,
+  id?: string | null,
+  parent_collection_id?: string | null,
+  slug?: string | null,
+  title?: string | null,
+  visibility_config?: {
+    ai_agent_access?: string | null,
+    allowed_agent_ids?: string[] | null,
+    visibility?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`collections.delete`
+
+Delete a collection. Permanently deletes a collection and all articles within it from the knowledge base. Nested collections and their articles are also deleted. Pylon allows 30 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pylon.api.collections.delete({ id: '4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e', collection_id: '1a3c5e7f-9b2d-4f6a-8c0e-2d4f6a8b0c1e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the knowledge base that the collection belongs to. |
+| `collection_id` | `string` | Yes | The ID of the collection to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+
+
+---
+
+## get
+
+`collections.get`
+
+Get a collection by its ID. Returns a single collection by ID within the specified knowledge base. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.collections.get({ id: '4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e', collection_id: '1a3c5e7f-9b2d-4f6a-8c0e-2d4f6a8b0c1e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the knowledge base |
+| `collection_id` | `string` | Yes | The ID of the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  description?: string | null,
+  icon?: string | null,
+  id?: string | null,
+  parent_collection_id?: string | null,
+  slug?: string | null,
+  title?: string | null,
+  visibility_config?: {
+    ai_agent_access?: string | null,
+    allowed_agent_ids?: string[] | null,
+    visibility?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`collections.list`
+
+Get all collections in a knowledge base. Returns all collections for the specified knowledge base. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.collections.list({ id: '4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the knowledge base |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The data payload of the response. |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  description?: string | null,
+  icon?: string | null,
+  id?: string | null,
+  parent_collection_id?: string | null,
+  slug?: string | null,
+  title?: string | null,
+  visibility_config?: {
+    ai_agent_access?: string | null,
+    allowed_agent_ids?: string[] | null,
+    visibility?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`collections.update`
+
+Update a collection. Updates an existing collection. Only provided fields are modified. `visibility_config.visibility` `public` puts the collection and its articles on the public knowledge base, and `ai_agent_access` sets which AI agents answer from it. Pylon allows 30 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pylon.api.collections.update({ id: '4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e', collection_id: '1a3c5e7f-9b2d-4f6a-8c0e-2d4f6a8b0c1e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the knowledge base that the collection belongs to. |
+| `collection_id` | `string` | Yes | The ID of the collection to update. |
+| `description` | `string` | No | The description of the collection. |
+| `slug` | `string` | No | The slug of the collection. |
+| `title` | `string` | No | The title of the collection. |
+| `visibility_config` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="visibility_config full type">
+
+```text
+{
+  ai_agent_access?: inherit | none | specific_agents,
+  allowed_agent_ids?: string[],
+  visibility?: public | customer | internal_only
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  description?: string | null,
+  icon?: string | null,
+  id?: string | null,
+  parent_collection_id?: string | null,
+  slug?: string | null,
+  title?: string | null,
+  visibility_config?: {
+    ai_agent_access?: string | null,
+    allowed_agent_ids?: string[] | null,
+    visibility?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

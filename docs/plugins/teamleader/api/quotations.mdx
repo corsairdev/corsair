@@ -1,0 +1,757 @@
+---
+title: "Teamleader Focus API: Quotations"
+sidebarTitle: "Quotations"
+description: "Teamleader Focus API reference for Quotations: 8 `teamleader.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Teamleader Focus API reference](/plugins/teamleader/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## accept
+
+`quotations.accept`
+
+Mark a quotation as accepted. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.quotations.accept({ id: 'e7a3fe2b-2c75-480f-87b9-121816b5257b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`quotations.create`
+
+Create a quotation. Needs `deal_id`. Answers with the new record's `id` and `type`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.quotations.create({
+	deal_id: 'cef01135-7e51-4f6f-a6eb-6e5e5a885ac8',
+	currency: { code: 'EUR', exchange_rate: 1.1238 },
+	grouped_lines: [{
+		section: { title: '' },
+		line_items: [{
+			quantity: 3,
+			description: 'An awesome product',
+			extended_description: 'Some more information about this awesome product',
+			unit_of_measure_id: 'f79d3e04-b8dc-0637-8f18-ca7c8fc63b71',
+			unit_price: { amount: 123.3, tax: 'excluding' },
+			tax_rate_id: 'c0c03f1e-77e3-402c-a713-30ea1c585823',
+			discount: { value: 10, type: 'percentage' },
+			product_id: 'd905ff57-e866-0f59-9d1e-1fd4538bfae1',
+			purchase_price: { amount: 123.3, currency: 'EUR' },
+			periodicity: { unit: 'week', period: 2 },
+		}],
+	}],
+	discounts: [{ type: 'percentage', value: 15.5, description: 'winter promotion' }],
+	text: 'Quotation text',
+	document_template_id: '179e1564-493b-4305-8c54-a34fc80920fc',
+	expiry: { expires_after: '2023-04-05', action_after_expiry: 'lock' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deal_id` | `string` | Yes | — |
+| `currency` | `object` | No | — |
+| `grouped_lines` | `object[]` | No | A quotation needs `grouped_lines` and/or `text` to be valid |
+| `discounts` | `object[]` | No | — |
+| `text` | `string` | No | Uses Markdown formatting. A quotation needs `grouped_lines` and/or `text` to be valid |
+| `name` | `string` | No | Between 1 and 80 characters. Only letters, digits and limited punctuation are accepted; characters such as `/`, `\\`, `*`, `?`, `<`, `>` and `\|` are rejected. If omitted, a name is generated based on the quotation number. |
+| `document_template_id` | `string` | No | — |
+| `expiry` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="currency full type">
+
+```text
+{
+  code: BAM | CAD | CHF | CLP | CNY | COP | CZK | DKK | EUR | GBP | INR | ISK | JPY | MAD | MXN | NOK | PEN | PLN | RON | SEK | TRY | USD | ZAR,
+  exchange_rate: number
+}
+```
+</Accordion>
+
+<Accordion title="grouped_lines full type">
+
+```text
+{
+  section?: {
+    title: string
+  },
+  line_items: {
+    quantity: number,
+    description: string,
+    extended_description?: (string | null)& string,
+    unit_of_measure_id?: string | null,
+    unit_price: {
+      amount: number,
+      tax: excluding
+    },
+    tax_rate_id: string,
+    discount?: {
+      value: number,
+      type: percentage
+    },
+    product_id?: string & string,
+    purchase_price?: {
+      amount: number,
+      currency: BAM | CAD | CHF | CLP | CNY | COP | CZK | DKK | EUR | GBP | INR | ISK | JPY | MAD | MXN | NOK | PEN | PLN | RON | SEK | TRY | USD | ZAR
+    } | null,
+    periodicity?: {
+      unit: week,
+      period: 1 | 2
+    } | {
+      unit: month,
+      period: 1 | 2 | 3 | 4 | 6
+    } | {
+      unit: year,
+      period: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10
+    } | null
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="discounts full type">
+
+```text
+{
+  type?: percentage,
+  value?: number,
+  description?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="expiry full type">
+
+```text
+(
+  {
+    expires_after?: string,
+    action_after_expiry?: lock | none
+  }& {
+    expires_after?: string | null
+  }
+)& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    type?: string | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`quotations.delete`
+
+Delete a quotation. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.teamleader.api.quotations.delete({ id: '4e235f27-0af0-40e5-82f3-d32d0aa9edb3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## download
+
+`quotations.download`
+
+Download a quotation in a specific format. Needs `id`, `format`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.quotations.download({ id: 'd885e5d5-bacb-4607-bde9-abc4a04a901b', format: 'pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `format` | `pdf` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    location?: string | null,
+    expires?: string | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`quotations.get`
+
+Get a quotation. Needs `id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.quotations.get({ id: 'e7a3fe2b-2c75-480f-87b9-121816b5257b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    deal?: {
+      id?: string | null,
+      type?: string | null
+    } | null,
+    grouped_lines?: {
+      section?: {
+        title?: string | null
+      } | null,
+      line_items?: {
+        product?: {
+          id?: string | null,
+          type?: string | null
+        } | null | null,
+        quantity?: number | null,
+        description?: string | null,
+        extended_description?: (string | null)& string | null,
+        unit?: {
+          id?: string | null,
+          type?: string | null
+        } | null | null,
+        unit_price?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        tax?: {
+          id?: string | null,
+          type?: string | null
+        } | null,
+        discount?: {
+          value?: number | null,
+          type?: string | null
+        } | null | null,
+        total?: {
+          tax_exclusive?: {
+            amount?: number | null,
+            currency?: string | null
+          } | null,
+          tax_exclusive_before_discount?: {
+            amount?: number | null,
+            currency?: string | null
+          } | null,
+          tax_inclusive?: {
+            amount?: number | null,
+            currency?: string | null
+          } | null,
+          tax_inclusive_before_discount?: {
+            amount?: number | null,
+            currency?: string | null
+          } | null
+        } | null,
+        purchase_price?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null | null,
+        periodicity?: {
+          unit?: string | null,
+          period?: number | null
+        } | {
+          unit?: string | null,
+          period?: number | null
+        } | {
+          unit?: string | null,
+          period?: number | null
+        } | null | null
+      }[] | null
+    }[] | null,
+    currency?: string | null,
+    currency_exchange_rate?: {
+      from?: string & any | null,
+      to?: string & any | null,
+      rate?: number | null
+    } | null,
+    text?: string | null,
+    total?: {
+      tax_exclusive?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      tax_inclusive?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      taxes?: {
+        rate?: number | null,
+        taxable?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        tax?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null
+      }[] | null,
+      purchase_price?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null | null
+    } | null,
+    discounts?: {
+      type?: string | null,
+      value?: number | null,
+      description?: string | null
+    }[] | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    status?: string | null,
+    name?: string | null,
+    document_template?: {
+      id?: string | null,
+      type?: string | null
+    } | null,
+    expiry?: {
+      expires_after?: string | null,
+      action_after_expiry?: string | null
+    }& any | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`quotations.list`
+
+Get a list of quotations. Takes `filter`, `page`. Filters: `ids`. Paged with `page.size` (20 by default) and `page.number`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.quotations.list({
+	filter: {
+		ids: ['5b16f6ee-e302-0079-901b-50c26c4a55b1', '2700006a-b351-070b-b311-fb45ed99abe2'],
+	},
+	page: { size: 20, number: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | — |
+| `page` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  ids?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  size?: number,
+  number?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    deal?: {
+      id?: string | null,
+      type?: string | null
+    } | null,
+    currency_exchange_rate?: {
+      from?: string & any | null,
+      to?: string & any | null,
+      rate?: number | null
+    } | null,
+    total?: {
+      tax_exclusive?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      tax_inclusive?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      taxes?: {
+        rate?: number | null,
+        taxable?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        tax?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null
+      }[] | null,
+      purchase_price?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null | null
+    } | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    status?: string | null,
+    name?: string | null,
+    expiry?: {
+      expires_after?: string | null,
+      action_after_expiry?: string | null
+    }& any | null
+  }[] | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## send
+
+`quotations.send`
+
+Send a quotation. Teamleader emails the quotation to the recipients given. Needs `quotations`, `recipients`, `subject`, `content`, `language`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamleader.api.quotations.send({
+	quotations: ['023a4609-eda4-006c-8d2c-314539ec5d85', 'b42635b7-ccd3-0bfc-9628-e90940694845'],
+	recipients: {
+		to: [{
+			customer: { type: 'company', id: '2659dc4d-444b-4ced-b51c-b87591f604d7' },
+			email_address: 'info@teamleader.eu',
+		}],
+		cc: [{
+			customer: { type: 'company', id: '2659dc4d-444b-4ced-b51c-b87591f604d7' },
+			email_address: 'info@teamleader.eu',
+		}],
+		bcc: [{
+			customer: { type: 'company', id: '2659dc4d-444b-4ced-b51c-b87591f604d7' },
+			email_address: 'info@teamleader.eu',
+		}],
+	},
+	subject: 'An offer you cannot refuse',
+	content: 'Sign your offer here #LINK',
+	language: 'en',
+	from: {
+		sender: { type: 'user', id: '2659dc4d-444b-4ced-b51c-b87591f604d7' },
+		email_address: 'info@teamleader.eu',
+	},
+	attachments: ['e76d381a-f7ea-04d1-9a32-14aab27bc1e2'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quotations` | `string[]` | Yes | list of quotation ids you wish to send. These quotations need to come from the same deal. |
+| `from` | `object` | No | — |
+| `recipients` | `object` | Yes | — |
+| `subject` | `string` | Yes | — |
+| `content` | `string` | Yes | the shortcode '#LINK' will be replaced with the cloudsign url |
+| `attachments` | `string[]` | No | an array of file ids |
+| `language` | `en \| nl \| fr \| ch \| jp \| de \| es \| pt \| it \| gr \| tr \| cs \| so \| sk \| ru \| ko \| ir \| iq \| hu \| gh \| bg \| bs \| br \| ar \| ag \| al \| af \| ro \| pl \| ca \| da \| uk \| no \| fi \| sv` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="from full type">
+
+```text
+{
+  sender: {
+    type: user | department,
+    id: string
+  },
+  email_address: string
+}
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  to: {
+    customer?: {
+      type: contact | company,
+      id: string
+    } | null,
+    email_address: string
+  }[],
+  cc?: {
+    customer?: {
+      type: contact | company,
+      id: string
+    } | null,
+    email_address: string
+  }[],
+  bcc?: {
+    customer?: {
+      type: contact | company,
+      id: string
+    } | null,
+    email_address: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`quotations.update`
+
+Update a quotation. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.quotations.update({
+	id: '5b16f6ee-e302-0079-901b-50c26c4a55b1',
+	currency: { code: 'EUR', exchange_rate: 1.1238 },
+	grouped_lines: [{
+		section: { title: '' },
+		line_items: [{
+			quantity: 3,
+			description: 'An awesome product',
+			extended_description: 'Some more information about this awesome product',
+			unit_of_measure_id: 'f79d3e04-b8dc-0637-8f18-ca7c8fc63b71',
+			unit_price: { amount: 123.3, tax: 'excluding' },
+			tax_rate_id: 'c0c03f1e-77e3-402c-a713-30ea1c585823',
+			discount: { value: 10, type: 'percentage' },
+			product_id: 'd905ff57-e866-0f59-9d1e-1fd4538bfae1',
+			purchase_price: { amount: 123.3, currency: 'EUR' },
+			periodicity: { unit: 'week', period: 2 },
+		}],
+	}],
+	discounts: [{ type: 'percentage', value: 15.5, description: 'winter promotion' }],
+	text: 'Quotation text',
+	document_template_id: '179e1564-493b-4305-8c54-a34fc80920fc',
+	expiry: { expires_after: '2023-04-05', action_after_expiry: 'lock' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `currency` | `object` | No | — |
+| `grouped_lines` | `object[]` | No | A quotation needs `grouped_lines` and/or `text` to be valid |
+| `discounts` | `object[]` | No | — |
+| `text` | `string \| null` | No | Uses Markdown formatting. A quotation needs `grouped_lines` and/or `text` to be valid |
+| `name` | `string` | No | Between 1 and 80 characters. Only letters, digits and limited punctuation are accepted; characters such as `/`, `\\`, `*`, `?`, `<`, `>` and `\|` are rejected. |
+| `document_template_id` | `string` | No | — |
+| `expiry` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="currency full type">
+
+```text
+{
+  code: BAM | CAD | CHF | CLP | CNY | COP | CZK | DKK | EUR | GBP | INR | ISK | JPY | MAD | MXN | NOK | PEN | PLN | RON | SEK | TRY | USD | ZAR,
+  exchange_rate: number
+}
+```
+</Accordion>
+
+<Accordion title="grouped_lines full type">
+
+```text
+{
+  section?: {
+    title: string
+  },
+  line_items: {
+    quantity: number,
+    description: string,
+    extended_description?: (string | null)& string,
+    unit_of_measure_id?: string | null,
+    unit_price: {
+      amount: number,
+      tax: excluding
+    },
+    tax_rate_id: string,
+    discount?: {
+      value: number,
+      type: percentage
+    },
+    product_id?: string & string,
+    purchase_price?: {
+      amount: number,
+      currency: BAM | CAD | CHF | CLP | CNY | COP | CZK | DKK | EUR | GBP | INR | ISK | JPY | MAD | MXN | NOK | PEN | PLN | RON | SEK | TRY | USD | ZAR
+    } | null,
+    periodicity?: {
+      unit: week,
+      period: 1 | 2
+    } | {
+      unit: month,
+      period: 1 | 2 | 3 | 4 | 6
+    } | {
+      unit: year,
+      period: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10
+    } | null
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="discounts full type">
+
+```text
+{
+  type?: percentage,
+  value?: number,
+  description?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="expiry full type">
+
+```text
+(
+  {
+    expires_after?: string,
+    action_after_expiry?: lock | none
+  }& {
+    expires_after?: string | null
+  }
+)& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+

@@ -1,0 +1,1083 @@
+---
+title: "QuickBooks API: Change Data Capture"
+sidebarTitle: "Change Data Capture"
+description: "QuickBooks API reference for Change Data Capture: 1 `quickbooks.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [QuickBooks API reference](/plugins/quickbooks/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## changes
+
+`changeDataCapture.changes`
+
+List supported QuickBooks entities changed since a recent timestamp
+
+**Risk:** `read`
+
+```ts
+await corsair.quickbooks.api.changeDataCapture.changes({"realmId":"12345678","entities":["Customer"],"changedSince":"2026-11-18T12:00:00Z"});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realmId` | `string` | Yes | — |
+| `entities` | `(Account \| Attachable \| Bill \| BillPayment \| Budget \| ChangeOrder \| Class \| CompanyCurrency \| CompanyInfo \| CreditCardPayment \| CreditMemo \| Customer \| CustomerType \| Department \| Deposit \| Employee \| Estimate \| Exchangerate \| InventoryAdjustment \| Invoice \| Item \| JournalEntry \| Payment \| PaymentMethod \| Preferences \| Purchase \| PurchaseOrder \| RecurringTransaction \| RefundReceipt \| ReimburseCharge \| SalesReceipt \| TaxClassification \| TaxPayment \| TaxService \| Term \| Transfer \| Vendor \| VendorCredit)[]` | Yes | — |
+| `changedSince` | `string` | Yes | — |
+
+changedSince must be within the previous 30 days. JournalCode, TaxAgency, TimeActivity, TaxCode, and TaxRate are not supported. Source: https://static.developer.intuit.com/output_html/qbo/docs/learn/explore-the-quickbooks-online-api/change-data-capture.html
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CDCResponse` | `object[]` | Yes | — |
+| `time` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="CDCResponse full type">
+
+```text
+{
+  QueryResponse: (
+    {
+    } | {
+      Account?: (
+        {
+          SyncToken?: string,
+          SubAccount?: boolean,
+          Classification?: string,
+          FullyQualifiedName?: string,
+          AccountType?: Bank | Accounts Receivable | Other Current Asset | Fixed Asset | Other Asset | Accounts Payable | Credit Card | Other Current Liability | Long Term Liability | Equity | Income | Cost of Goods Sold | Expense | Other Income | Other Expense | Non-Posting,
+          CurrencyRef?: {
+            name?: string,
+            value: string
+          },
+          CurrentBalanceWithSubAccounts?: number,
+          AcctNum?: string,
+          TaxCodeRef?: {
+            name?: string,
+            value: string
+          },
+          ParentRef?: {
+            name?: string,
+            value: string
+          },
+          AccountSubType?: string,
+          CurrentBalance?: number,
+          Description?: string,
+          Active?: boolean,
+          MetaData?: {
+            CreateTime?: string,
+            LastUpdatedTime?: string
+          },
+          Id: string,
+          Name: string
+        } | {
+          Id?: string,
+          status: Deleted,
+          domain?: QBO,
+          MetaData?: {
+            LastUpdatedTime?: string
+          }
+        }
+      )[],
+      startPosition?: number,
+      maxResults?: number,
+      totalCount?: number
+    } | {
+      Attachable?: (
+        {
+          Category?: string,
+          SyncToken?: string,
+          FileAccessUri?: string,
+          ContentType?: string,
+          PlaceName?: string,
+          Size?: number,
+          AttachableRef?: {
+            IncludeOnSend?: boolean,
+            LineInfo?: string,
+            NoRefOnly?: boolean,
+            CustomField?: {
+              DefinitionId: string,
+              StringValue?: string,
+              Type?: StringType | BooleanType | NumberType | DateType,
+              Name?: string
+            }[],
+            Inactive?: boolean,
+            EntityRef?: {
+              type?: string,
+              value: string,
+              name?: string
+            }
+          }[],
+          Long?: string,
+          FileName?: string,
+          Note?: string,
+          Tag?: string,
+          Lat?: string,
+          ThumbnailFileAccessUri?: string,
+          TempDownloadUri?: string,
+          ThumbnailTempDownloadUri?: string,
+          Id: string,
+          MetaData?: {
+            CreateTime?: string,
+            LastUpdatedTime?: string
+          }
+        } | {
+          Id?: string,
+          status: Deleted,
+          domain?: QBO,
+          MetaData?: {
+            LastUpdatedTime?: string
+          }
+        }
+      )[],
+      startPosition?: number,
+      maxResults?: number,
+      totalCount?: number
+    } | {
+      Bill?: (
+        {
+          TxnDate?: string,
+          CurrencyRef?: {
+            name?: string,
+            value: string
+          },
+          APAccountRef?: {
+            name?: string,
+            value: string
+          },
+          HomeBalance?: number,
+          SalesTermRef?: {
+            name?: string,
+            value: string
+          },
+          LinkedTxn?: {
+            TxnLineId?: string,
+            TxnId: string,
+            TxnType: string
+          }[],
+          GlobalTaxCalculation?: TaxInclusive | TaxExcluded | NotApplicable,
+          TotalAmt?: number,
+          DueDate?: string,
+          MetaData?: {
+            CreateTime?: string,
+            LastUpdatedTime?: string
+          },
+          DocNumber?: string,
+          PrivateNote?: string,
+          VendorRef: {
+            name?: string,
+            value: string
+          },
+          RecurDataRef?: {
+            name?: string,
+            value: string
+          },
+          Line: (
+            {
+              LinkedTxn?: {
+                TxnLineId: string,
+                TxnId: string,
+                TxnType: string
+              }[],
+              Description?: string,
+              ItemBasedExpenseLineDetail: {
+                TaxInclusiveAmt?: number,
+                ItemRef?: {
+                  name?: string,
+                  value: string
+                },
+                CustomerRef?: {
+                  name?: string,
+                  value: string
+                },
+                PriceLevelRef?: {
+                  name?: string,
+                  value: string
+                },
+                ClassRef?: {
+                  name?: string,
+                  value: string
+                },
+                TaxCodeRef?: {
+                  name?: string,
+                  value: string
+                },
+                MarkupInfo?: {
+                  PriceLevelRef?: {
+                    name?: string,
+                    value: string
+                  },
+                  Percent?: number,
+                  MarkUpIncomeAccountRef?: {
+                    name?: string,
+                    value: string
+                  }
+                },
+                BillableStatus?: Billable | NotBillable | HasBeenBilled,
+                Qty?: number,
+                UnitPrice?: number
+              },
+              CustomExtensions?: {
+                AssociatedValues?: {
+                  Value: string,
+                  Key: string
+                }[],
+                ExtensionType?: string
+              }[],
+              LineNum?: number,
+              Amount: number,
+              DetailType: ItemBasedExpenseLineDetail,
+              Id?: string
+            } | {
+              LinkedTxn?: {
+                TxnLineId: string,
+                TxnId: string,
+                TxnType: string
+              }[],
+              Description?: string,
+              DetailType: AccountBasedExpenseLineDetail,
+              CustomExtensions?: {
+                AssociatedValues?: {
+                  Value: string,
+                  Key: string
+                }[],
+                ExtensionType?: string
+              }[],
+              LineNum?: number,
+              Amount: number,
+              Id?: string,
+              AccountBasedExpenseLineDetail: {
+                TaxAmount?: number,
+                TaxInclusiveAmt?: number,
+                ClassRef?: {
+                  name?: string,
+                  value: string
+                },
+                TaxCodeRef?: {
+                  name?: string,
+                  value: string
+                },
+                MarkupInfo?: {
+                  PriceLevelRef?: {
+                    name?: string,
+                    value: string
+                  },
+                  Percent?: number,
+                  MarkUpIncomeAccountRef?: {
+                    name?: string,
+                    value: string
+                  }
+                },
+                BillableStatus?: Billable | NotBillable | HasBeenBilled,
+                AccountRef: {
+                  name?: string,
+                  value: string
+                },
+                CustomerRef?: {
+                  name?: string,
+                  value: string
+                }
+              }
+            }
+          )[],
+          Balance?: number,
+          TxnTaxDetail?: {
+            TxnTaxCodeRef?: {
+              name?: string,
+              value: string
+            },
+            TotalTax?: number,
+            TaxLine?: {
+              DetailType: PaymentLineDetail | DiscountLineDetail | TaxLineDetail | SalesItemLineDetail | ItemBasedExpenseLineDetail | AccountBasedExpenseLineDetail | DepositLineDetail | PurchaseOrderItemLineDetail | ItemReceiptLineDetail | JournalEntryLineDetail | GroupLineDetail | DescriptionOnly | SubTotalLineDetail | SalesOrderItemLineDetail | TDSLineDetail | ReimburseLineDetail | ItemAdjustmentLineDetail,
+              Amount?: number,
+              TaxLineDetail: {
+                NetAmountTaxable?: number,
+                PercentBased?: boolean,
+                TaxInclusiveAmount?: number,
+                OverrideDeltaAmount?: number,
+                TaxRateRef: {
+                  name?: string,
+                  value: string
+                },
+                TaxPercent?: number
+              }
+            }[]
+          },
+          SyncToken?: string,
+          ExchangeRate?: number,
+          DepartmentRef?: {
+            name?: string,
+            value: string
+          },
+          IncludeInAnnualTPAR?: boolean,
+          Id: string
+        } | {
+          Id?: string,
+          status: Deleted,
+          domain?: QBO,
+          MetaData?: {
+            LastUpdatedTime?: string
+          }
+        }
+      )[],
+      startPosition?: number,
+      maxResults?: number,
+      totalCount?: number
+    } | {
+      BillPayment?: (
+        {
+          DocNumber?: string,
+          SyncToken?: string,
+          PrivateNote?: string,
+          VendorRef: {
+            name?: string,
+            value: string
+          },
+          Line: {
+            Amount: number,
+            LinkedTxn: {
+              TxnLineId?: string,
+              TxnId: string,
+              TxnType: string
+            }[]
+          }[],
+          TxnDate?: string,
+          TotalAmt: number,
+          ExchangeRate?: number,
+          APAccountRef?: {
+            name?: string,
+            value: string
+          },
+          PayType: Check | CreditCard,
+          DepartmentRef?: {
+            name?: string,
+            value: string
+          },
+          CheckPayment?: {
+            PrintStatus?: NotSet | NeedToPrint | PrintComplete,
+            BankAccountRef: {
+              name?: string,
+              value: string
+            }
+          },
+          CreditCardPayment?: {
+            CCAccountRef: {
+              name?: string,
+              value: string
+            }
+          },
+          ProcessBillPayment?: boolean,
+          Id: string,
+          CurrencyRef?: {
+            name?: string,
+            value: string
+          },
+          MetaData?: {
+            CreateTime?: string,
+            LastUpdatedTime?: string
+          }
+        } | {
+          Id?: string,
+          status: Deleted,
+          domain?: QBO,
+          MetaData?: {
+            LastUpdatedTime?: string
+          }
+        }
+      )[],
+      startPosition?: number,
+      maxResults?: number,
+      totalCount?: number
+    } | {
+      Budget?: (
+        {
+          SyncToken?: string,
+          BudgetEntryType?: Yearly | Quarterly | Monthly,
+          EndDate: string,
+          Name?: string,
+          BudgetDetail?: {
+            ClassRef?: {
+              name?: string,
+              value: string
+            },
+            DepartmentRef?: {
+              name?: string,
+              value: string
+            },
+            Amount?: number,
+            BudgetDate?: string,
+            AccountRef?: {
+              name?: string,
+              value: string
+            },
+            CustomerRef?: {
+              name?: string,
+              value: string
+            }
+          }[],
+          StartDate: string,
+          BudgetType?: ProfitAndLoss | BalanceSheet,
+          CustomExtensions?: {
+            AssociatedValues?: {
+              Value: string,
+              Key: string
+            }[],
+            ExtensionType?: string
+          }[],
+          Active?: boolean,
+          Id: string,
+          MetaData?: {
+            CreateTime?: string,
+            LastUpdatedTime?: string
+          }
+        } | {
+          Id?: string,
+          status: Deleted,
+          domain?: QBO,
+          MetaData?: {
+            LastUpdatedTime?: string
+          }
+        }
+      )[],
+      startPosition?: number,
+      maxResults?: number,
+      totalCount?: number
+    } | {
+      ChangeOrder?: (
+        {
+          TxnDate?: string,
+          PrintStatus?: string,
+          TxnStatus?: string,
+          LinkedTxn: {
+            TxnLineId?: string,
+            TxnId: string,
+            TxnType: string
+          }[],
+          TotalAmt?: number,
+          AcceptedDate?: string,
+          ExpirationDate?: string,
+          ApplyTaxAfterDiscount?: boolean,
+          DocNumber?: string,
+          PrivateNote?: string,
+          Line: (
+            {
+              Description?: string,
+              DetailType: SalesItemLineDetail,
+              SalesItemLineDetail: {
+                TaxInclusiveAmt?: number,
+                ItemRef?: {
+                  name?: string,
+                  value: string
+                },
+                ClassRef?: {
+                  name?: string,
+                  value: string
+                },
+                TaxCodeRef?: {
+                  name?: string,
+                  value: string
+                },
+                MarkupInfo?: {
+                  PriceLevelRef?: {
+                    name?: string,
+                    value: string
+                  },
+                  Percent?: number,
+                  MarkUpIncomeAccountRef?: {
+                    name?: string,
+                    value: string
+                  }
+                },
+                ItemAccountRef?: {
+                  name?: string,
+                  value: string
+                },
+                ServiceDate?: string,
+                Qty?: number,
+                UnitPrice?: number,
+                TaxClassificationRef?: {
+                  name?: string,
+                  value: string
+                }
+              },
+              LineNum?: number,
+              Amount: number,
+              CustomExtensions?: {
+                AssociatedValues?: {
+                  Value: string,
+                  Key: string
+                }[],
+                ExtensionType?: string
+              }[],
+              LinkedTxn?: {
+                TxnLineId?: string,
+                TxnId: string,
+                TxnType: string
+              }[],
+              Id?: string
+            } | {
+              Description?: string,
+              SubTotalLineDetail: {
+                ItemRef?: {
+                  name?: string,
+                  value: string
+                }
+              },
+              DetailType: SubTotalLineDetail,
+              LineNum?: number,
+              Amount: number,
+              Id?: string
+            } | {
+              DiscountLineDetail: {
+                ClassRef?: {
+                  name?: string,
+                  value: string
+                },
+                TaxCodeRef?: {
+                  name?: string,
+                  value: string
+                },
+                DiscountAccountRef?: {
+                  name?: string,
+                  value: string
+                },
+                PercentBased?: boolean,
+                DiscountPercent?: number
+              },
+              Description?: string,
+              DetailType: DiscountLineDetail,
+              LineNum?: number,
+              Amount?: number,
+              Id?: string
+            } | {
+              Description?: string,
+              DetailType: DescriptionOnly,
+              LineNum?: number,
+              Amount?: number,
+              DescriptionLineDetail?: {
+                TaxCodeRef?: {
+                  name?: string,
+                  value: string
+                },
+                ServiceDate?: string
+              },
+              Id?: string
+            } | {
+              Description?: string,
+              GroupLineDetail: {
+                Quantity?: number,
+                Line?: {
+                  Description?: string,
+                  DetailType: SalesItemLineDetail,
+                  SalesItemLineDetail: {
+                    TaxInclusiveAmt?: number,
+                    ItemRef?: {
+                      name?: string,
+                      value: string
+                    },
+                    ClassRef?: {
+                      name?: string,
+                      value: string
+                    },
+                    TaxCodeRef?: {
+                      name?: string,
+                      value: string
+                    },
+                    MarkupInfo?: {
+                      PriceLevelRef?: {
+                        name?: string,
+                        value: string
+                      },
+                      Percent?: number,
+                      MarkUpIncomeAccountRef?: {
+                        name?: string,
+                        value: string
+                      }
+                    },
+                    ItemAccountRef?: {
+                      name?: string,
+                      value: string
+                    },
+                    ServiceDate?: string,
+                    Qty?: number,
+                    UnitPrice?: number,
+                    TaxClassificationRef?: {
+                      name?: string,
+                      value: string
+                    }
+                  },
+                  LineNum?: number,
+                  Amount: number,
+                  CustomExtensions?: {
+                    AssociatedValues?: {
+                      Value: string,
+                      Key: string
+                    }[],
+                    ExtensionType?: string
+                  }[],
+                  LinkedTxn?: {
+                    TxnLineId?: string,
+                    TxnId: string,
+                    TxnType: string
+                  }[],
+                  Id?: string
+                }[],
+                GroupItemRef?: {
+                  name?: string,
+                  value: string
+                }
+              },
+              DetailType: GroupLineDetail,
+              CustomExtensions?: {
+                AssociatedValues?: {
+                  Value: string,
+                  Key: string
+                }[],
+                ExtensionType?: string
+              }[],
+              LineNum?: number,
+              Id?: string
+            }
+          )[],
+          CustomerMemo?: {
+            value: string
+          },
+          ProjectRef: {
+            name?: string,
+            value: string
+          },
+          CustomerRef: {
+            name?: string,
+            value: string
+          },
+          TxnTaxDetail?: {
+            TxnTaxCodeRef?: {
+              name?: string,
+              value: string
+            },
+            TotalTax?: number,
+            TaxLine?: {
+              DetailType: PaymentLineDetail | DiscountLineDetail | TaxLineDetail | SalesItemLineDetail | ItemBasedExpenseLineDetail | AccountBasedExpenseLineDetail | DepositLineDetail | PurchaseOrderItemLineDetail | ItemReceiptLineDetail | JournalEntryLineDetail | GroupLineDetail | DescriptionOnly | SubTotalLineDetail | SalesOrderItemLineDetail | TDSLineDetail | ReimburseLineDetail | ItemAdjustmentLineDetail,
+              Amount?: number,
+              TaxLineDetail: {
+                NetAmountTaxable?: number,
+                PercentBased?: boolean,
+                TaxInclusiveAmount?: number,
+                OverrideDeltaAmount?: number,
+                TaxRateRef: {
+                  name?: string,
+                  value: string
+                },
+                TaxPercent?: number
+              }
+            }[]
+          },
+          SyncToken?: string,
+          AcceptedBy?: string,
+          TotalCostAmount?: number,
+          EmailStatus?: string,
+          MetaData?: {
+            CreateTime?: string,
+            LastUpdatedTime?: string
+          },
+          BillEmail?: {
+            Address?: string
+          },
+          Id: string
+        } | {
+          Id?: string,
+          status: Deleted,
+          domain?: QBO,
+          MetaData?: {
+            LastUpdatedTime?: string
+          }
+        }
+      )[],
+      startPosition?: number,
+      maxResults?: number,
+      totalCount?: number
+    } | {
+      Class?: (
+        {
+          SyncToken?: string,
+          Name: string,
+          FullyQualifiedName?: string,
+          SubClass?: boolean,
+          ParentRef?: {
+            name?: string,
+            value: string
+          },
+          Active?: boolean,
+          Id: string,
+          MetaData?: {
+            CreateTime?: string,
+            LastUpdatedTime?: string
+          }
+        } | {
+          Id?: string,
+          status: Deleted,
+          domain?: QBO,
+          MetaData?: {
+            LastUpdatedTime?: string
+          }
+        }
+      )[],
+      startPosition?: number,
+      maxResults?: number,
+      totalCount?: number
+    } | {
+      CompanyCurrency?: (
+        {
+          SyncToken?: string,
+          Code: string,
+          Name?: string,
+          CustomField?: {
+            DefinitionId: string,
+            StringValue?: string,
+            Type?: StringType | BooleanType | NumberType | DateType,
+            Name?: string
+          }[],
+          Active?: boolean,
+          Id: string,
+          MetaData?: {
+            CreateTime?: string,
+            LastUpdatedTime?: string
+          }
+        } | {
+          Id?: string,
+          status: Deleted,
+          domain?: QBO,
+          MetaData?: {
+            LastUpdatedTime?: string
+          }
+        }
+      )[],
+      startPosition?: number,
+      maxResults?: number,
+      totalCount?: number
+    } | {
+      CompanyInfo?: (
+        {
+          SyncToken?: string,
+          LegalAddr?: {
+            City?: string,
+            Country?: string,
+            Line5?: string,
+            Line4?: string,
+            Line3?: string,
+            Line2?: string,
+            Line1?: string,
+            PostalCode?: string,
+            CountrySubDivisionCode?: string,
+            Id?: string
+          },
+          SupportedLanguages?: string,
+          CompanyName?: string,
+          Country?: string,
+          CompanyAddr?: {
+            City?: string,
+            Country?: string,
+            Line5?: string,
+            Line4?: string,
+            Line3?: string,
+            Line2?: string,
+            Line1?: string,
+            PostalCode?: string,
+            CountrySubDivisionCode?: string,
+            Id?: string
+          },
+          Email?: {
+            Address?: string
+          },
+          WebAddr?: {
+            URI?: string
+          },
+          NameValue?: {
+            Name?: string,
+            Value?: string
+          }[],
+          FiscalYearStartMonth?: January | February | March | April | May | June | July | August | September | October | November | December,
+          CustomerCommunicationAddr?: {
+            City?: string,
+            Country?: string,
+            Line5?: string,
+            Line4?: string,
+            Line3?: string,
+            Line2?: string,
+            Line1?: string,
+            PostalCode?: string,
+            CountrySubDivisionCode?: string,
+            Id?: string
+          },
+          PrimaryPhone?: {
+            FreeFormNumber?: string
+          },
+          LegalName?: string,
+          CompanyStartDate?: string,
+          EmployerId?: string,
+          Id: string,
+          MetaData?: {
+            CreateTime?: string,
+            LastUpdatedTime?: string
+          }
+        } | {
+          Id?: string,
+          status: Deleted,
+          domain?: QBO,
+          MetaData?: {
+            LastUpdatedTime?: string
+          }
+        }
+      )[],
+      startPosition?: number,
+      maxResults?: number,
+      totalCount?: number
+    } | {
+      CreditCardPayment?: (
+        {
+          SyncToken?: string,
+          PrivateNote?: string,
+          VendorRef?: {
+            name?: string,
+            value: string
+          },
+          CreditCardAccountRef: {
+            name?: string,
+            value: string
+          },
+          TxnDate?: string,
+          Memo?: string,
+          PrintStatus?: string,
+          CheckNum?: string,
+          Amount: number,
+          BankAccountRef: {
+            name?: string,
+            value: string
+          },
+          Id: string,
+          MetaData?: {
+            CreateTime?: string,
+            LastUpdatedTime?: string
+          }
+        } | {
+          Id?: string,
+          status: Deleted,
+          domain?: QBO,
+          MetaData?: {
+            LastUpdatedTime?: string
+          }
+        }
+      )[],
+      startPosition?: number,
+      maxResults?: number,
+      totalCount?: number
+    } | {
+      CreditMemo?: (
+        {
+          TxnDate?: string,
+          CurrencyRef?: {
+            name?: string,
+            value: string
+          },
+          CustomField?: {
+            DefinitionId: string,
+            StringValue?: string,
+            Type?: StringType | BooleanType | NumberType | DateType,
+            Name?: string
+          }[],
+          HomeBalance?: number,
+          ClassRef?: {
+            name?: string,
+            value: string
+          },
+          PrintStatus?: string,
+          SalesTermRef?: {
+            name?: string,
+            value: string
+          },
+          GlobalTaxCalculation?: TaxInclusive | TaxExcluded | NotApplicable,
+          TotalAmt?: number,
+          RemainingCredit?: number,
+          ApplyTaxAfterDiscount?: boolean,
+          DocNumber?: string,
+          PrivateNote?: string,
+          RecurDataRef?: {
+            name?: string,
+            value: string
+          },
+          Line: (
+            {
+              Description?: string,
+              DetailType: SalesItemLineDetail,
+              SalesItemLineDetail: {
+                TaxInclusiveAmt?: number,
+                ItemRef?: {
+                  name?: string,
+                  value: string
+                },
+                ClassRef?: {
+                  name?: string,
+                  value: string
+                },
+                TaxCodeRef?: {
+                  name?: string,
+                  value: string
+                },
+                MarkupInfo?: {
+                  PriceLevelRef?: {
+                    name?: string,
+                    value: string
+                  },
+                  Percent?: number,
+                  MarkUpIncomeAccountRef?: {
+                    name?: string,
+                    value: string
+                  }
+                },
+                ItemAccountRef?: {
+                  name?: string,
+                  value: string
+                },
+                ServiceDate?: string,
+                Qty?: number,
+                UnitPrice?: number,
+                TaxClassificationRef?: {
+                  name?: string,
+                  value: string
+                }
+              },
+              LineNum?: number,
+              Amount: number,
+              CustomExtensions?: {
+                AssociatedValues?: {
+                  Value: string,
+                  Key: string
+                }[],
+                ExtensionType?: string
+              }[],
+              LinkedTxn?: {
+                TxnLineId?: string,
+                TxnId: string,
+                TxnType: string
+              }[],
+              Id?: string
+            } | {
+              Description?: string,
+              SubTotalLineDetail: {
+                ItemRef?: {
+                  name?: string,
+                  value: string
+                }
+              },
+              DetailType: SubTotalLineDetail,
+              LineNum?: number,
+              Amount: number,
+              Id?: string
+            } | {
+              DiscountLineDetail: {
+                ClassRef?: {
+                  name?: string,
+                  value: string
+                },
+                TaxCodeRef?: {
+                  name?: string,
+                  value: string
+                },
+                DiscountAccountRef?: {
+                  name?: string,
+                  value: string
+                },
+                PercentBased?: boolean,
+                DiscountPercent?: number
+              },
+              Description?: string,
+              DetailType: DiscountLineDetail,
+              LineNum?: number,
+              Amount?: number,
+              Id?: string
+            } | {
+              Description?: string,
+              DetailType: DescriptionOnly,
+              LineNum?: number,
+              Amount?: number,
+              DescriptionLineDetail?: {
+                TaxCodeRef?: {
+                  name?: string,
+                  value: string
+                },
+                ServiceDate?: string
+              },
+              Id?: string
+            } | {
+              Description?: string,
+              GroupLineDetail: {
+                Quantity?: number,
+                Line?: {
+                  Description?: string,
+                  DetailType: SalesItemLineDetail,
+                  SalesItemLineDetail: {
+                    TaxInclusiveAmt?: number,
+                    ItemRef?: {
+                      name?: string,
+                      value: string
+                    },
+                    ClassRef?: {
+                      name?: string,
+                      value: string
+                    },
+                    TaxCodeRef?: {
+                      name?: string,
+                      value: string
+                    },
+                    MarkupInfo?: {
+                      PriceLevelRef?: {
+                        name?: string,
+                        value: string
+                      },
+                      Percent?: number,
+                      MarkUpIncomeAccountRef?: {
+                        name?: string,
+                        value: string
+                      }
+                    },
+                    ItemAccountRef?: {
+                      name?: string,
+                      value: string
+                    },
+                    ServiceDate?: string,
+                    Qty?: number,
+                    UnitPrice?: number,
+                    TaxClassificationRef?: {
+                      name?: string,
+                      value: string
+                    }
+                  },
+                  LineNum?: number,
+                  Amount: number,
+                  CustomExtensions?: {
+                    AssociatedValues?: {
+                      Value: string,
+                      Key: string
+                    }[],
+                    ExtensionType?: string
+                  }[],
+                  LinkedTxn?: {
+                    TxnLineId?: string,
+                    TxnId: string,
+… 3,585 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

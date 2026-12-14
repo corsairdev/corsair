@@ -1,0 +1,148 @@
+---
+title: "Digits API: Comment Threads"
+sidebarTitle: "Comment Threads"
+description: "Digits API reference for Comment Threads: 2 `digits.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Digits API reference](/plugins/digits/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`commentThreads.get`
+
+Get a single comment thread and its comments by its ID. Requires scope: `comments:read`.
+
+**Risk:** `read`
+
+```ts
+await corsair.digits.api.commentThreads.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Thread's Digits-assigned ID. |
+| `entityId` | `string` | No | Entity's Digits-assigned ID, obtained from entity discovery. Required unless external_id is supplied or the token already identifies the entity. |
+| `entityExternalId` | `string` | No | Entity's caller-assigned ID in the authorizing organization's namespace. Alternative to id for organization-level tokens; not a source or transaction ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Thread's Digits-assigned ID. |
+| `object` | `object \| null` | No | The object the thread is attached to. |
+| `authorId` | `string \| null` | No | User ID of the thread's author. |
+| `resolvedAt` | `string \| null` | No | When the thread was resolved. Unset while the thread is open. |
+| `createdAt` | `string \| null` | No | When the thread's first comment was created. |
+| `lastCommentAt` | `string \| null` | No | When the thread's latest comment was created. |
+| `comments` | `object[] \| null` | No | The thread's comments. Populated on single-thread reads only. |
+
+<AccordionGroup>
+<Accordion title="object full type">
+
+```text
+{
+  kind?: string | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  id?: string | null,
+  authorId?: string | null,
+  text?: string | null,
+  createdAt?: string | null,
+  editedAt?: string | null,
+  attachmentDocumentIds?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`commentThreads.list`
+
+List comment threads, including resolved threads. Requires scope: `comments:read`.
+
+**Risk:** `read`
+
+```ts
+await corsair.digits.api.commentThreads.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The number of items to return per request. Default and max size is 100. |
+| `cursor` | `string` | No | Cursor for pagination. Page through one listing with the cursor, not by moving the time filters. |
+| `objectKind` | `UnknownKind \| Transaction \| Report \| Bill \| Invoice \| Party \| Category` | No | The kind of object. |
+| `objectId` | `string` | No | Object's Digits-assigned ID. |
+| `lastCommentBefore` | `string` | No | Filter to threads whose latest comment was created at or before this timestamp. The bound is inclusive. |
+| `lastCommentAfter` | `string` | No | Filter to threads whose latest comment was created at or after this timestamp. The bound is inclusive, so a caller that polls by passing the latest `last_comment_at` it has seen receives that thread again and should de-duplicate by thread ID. |
+| `entityId` | `string` | No | Entity's Digits-assigned ID, obtained from entity discovery. Required unless external_id is supplied or the token already identifies the entity. |
+| `entityExternalId` | `string` | No | Entity's caller-assigned ID in the authorizing organization's namespace. Alternative to id for organization-level tokens; not a source or transaction ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threads` | `object[] \| null` | No | — |
+| `next` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="threads full type">
+
+```text
+{
+  id?: string | null,
+  object?: {
+    kind?: string | null,
+    id?: string | null
+  } | null,
+  authorId?: string | null,
+  resolvedAt?: string | null,
+  createdAt?: string | null,
+  lastCommentAt?: string | null,
+  comments?: {
+    id?: string | null,
+    authorId?: string | null,
+    text?: string | null,
+    createdAt?: string | null,
+    editedAt?: string | null,
+    attachmentDocumentIds?: string[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  cursor?: string | null,
+  more?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

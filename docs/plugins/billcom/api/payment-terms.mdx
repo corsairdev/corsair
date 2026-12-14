@@ -1,0 +1,173 @@
+---
+title: "BILL API: Payment Terms"
+sidebarTitle: "Payment Terms"
+description: "BILL API reference for Payment Terms: 4 `billcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BILL API reference](/plugins/billcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`paymentTerms.create`
+
+Create a new payment term for the organization. Use payment terms to set the number of days the customer has to pay a vendor. You can set `paymentTermId` in bills and invoices.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.paymentTerms.create({ organizationId: '00802DEVKGROHKDIY4zy', name: 'Net 30', daysDue: 30 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | BILL-generated ID of the organization. The value begins with `008`. |
+| `name` | `string` | Yes | Payment term name. Examples include `Net 30` and `Due upon receipt`. |
+| `daysDue` | `number` | Yes | Number of days until payment is due |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the payment term. The value begins with `00p`. |
+| `name` | `string \| null` | No | Payment term name |
+| `daysDue` | `number \| null` | No | Number of days until payment is due |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+
+
+
+---
+
+## get
+
+`paymentTerms.get`
+
+Get details about an existing payment term.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.paymentTerms.get({ organizationId: '00802DEVKGROHKDIY4zy', paymentTermId: '00p01QZKWRXTLPJM2m8f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | BILL-generated ID of the organization. The value begins with `008`. |
+| `paymentTermId` | `string` | Yes | BILL-generated ID of the payment term. The value begins with `00p`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the payment term. The value begins with `00p`. |
+| `name` | `string \| null` | No | Payment term name |
+| `daysDue` | `number \| null` | No | Number of days until payment is due |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+
+
+
+---
+
+## list
+
+`paymentTerms.list`
+
+Get a list of payment terms for the organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.paymentTerms.list({ organizationId: '00802DEVKGROHKDIY4zy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | BILL-generated ID of the organization. The value begins with `008`. |
+| `max` | `number \| null` | No | Maximum number of results |
+| `sort` | `string \| null` | No | Field name and sort order. Both simple and compound sorting is available. The format is `sort={field_01}:{sort_order},{field_02}:{sort_order}`. **NOTE**: Sorting occurs in the specified order. |
+| `filters` | `string \| null` | No | Field name, operator, and value. Both simple and compound filtering is available. The format is `filters={field_01}:{op}:{value},{field_02}:{op}:{value}`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPage` | `string \| null` | No | — |
+| `prevPage` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  daysDue?: number | null,
+  createdTime?: string | null,
+  updatedTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`paymentTerms.update`
+
+Update details about an existing payment term. The term's due-date rule applies to every later bill and invoice that uses this term, so a change moves when they fall due; it needs approval.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.paymentTerms.update({
+	organizationId: '00802DEVKGROHKDIY4zy',
+	paymentTermId: '00p01QZKWRXTLPJM2m8f',
+	name: 'Net 30',
+	daysDue: 60,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | BILL-generated ID of the organization. The value begins with `008`. |
+| `paymentTermId` | `string` | Yes | BILL-generated ID of the payment term. The value begins with `00p`. |
+| `name` | `string` | No | Payment term name. Examples include `Net 30` and `Due upon receipt`. |
+| `daysDue` | `number` | No | Number of days until payment is due |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the payment term. The value begins with `00p`. |
+| `name` | `string \| null` | No | Payment term name |
+| `daysDue` | `number \| null` | No | Number of days until payment is due |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+
+
+
+---
+

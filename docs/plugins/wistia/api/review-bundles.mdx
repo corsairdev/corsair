@@ -1,0 +1,144 @@
+---
+title: "Wistia API: Review Bundles"
+sidebarTitle: "Review Bundles"
+description: "Wistia API reference for Review Bundles: 3 `wistia.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Wistia API reference](/plugins/wistia/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`reviewBundles.create`
+
+Create Review Bundle.
+
+**Risk:** `write`
+
+```ts
+await corsair.wistia.api.reviewBundles.create({
+	media_hashed_ids: ['northwind-mediahashedids'],
+	name: 'Studio update',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `media_hashed_ids` | `string[]` | Yes | The hashed ids of the media to include in the bundle. Limited to 25 media. |
+| `name` | `string` | Yes | The bundle display name. |
+| `allow_downloads` | `boolean` | No | Whether the videos in the bundle can be downloaded. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hashed_id` | `string \| null` | No | A unique alphanumeric identifier for this review bundle. |
+| `name` | `string \| null` | No | The bundle display name. |
+| `url` | `string \| null` | No | The URL of the bundle. |
+| `allow_downloads` | `boolean \| null` | No | Whether the videos in the bundle can be downloaded. |
+| `cursor` | `string \| null \| null` | No | A cursor for stable pagination based on current `sort_by` order. You can pass this to `cursor[before]` or `cursor[after]` as a parameter to fetch the records before or after this record in the same sort order. This is only populated if records were fetched with `cursor[enabled]`, or `cursor[before]` or `cursor[after]`. |
+
+
+
+---
+
+## delete
+
+`reviewBundles.delete`
+
+Delete Review Bundle.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wistia.api.reviewBundles.delete({ reviewBundleHashedId: '65b7d10c-4e62-5e8e-915a-baef33d5e942' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reviewBundleHashedId` | `string` | Yes | The hashed id of the review bundle. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hashed_id` | `string \| null` | No | A unique alphanumeric identifier for this review bundle. |
+| `name` | `string \| null` | No | The bundle display name. |
+| `url` | `string \| null` | No | The URL of the bundle. |
+| `allow_downloads` | `boolean \| null` | No | Whether the videos in the bundle can be downloaded. |
+| `cursor` | `string \| null \| null` | No | A cursor for stable pagination based on current `sort_by` order. You can pass this to `cursor[before]` or `cursor[after]` as a parameter to fetch the records before or after this record in the same sort order. This is only populated if records were fetched with `cursor[enabled]`, or `cursor[before]` or `cursor[after]`. |
+
+
+
+---
+
+## list
+
+`reviewBundles.list`
+
+Lists review bundles belonging to an account.
+
+**Risk:** `read`
+
+```ts
+await corsair.wistia.api.reviewBundles.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hashed_ids[]` | `string[]` | No | Restrict the results to the review bundles with these hashed IDs. |
+| `name` | `string` | No | Restrict the results to review bundles whose name contains this value (case-insensitive). |
+| `media_hashed_id` | `string` | No | Restrict the results to review bundles that include the media with this hashed ID. |
+| `folder_hashed_id` | `string` | No | Restrict the results to review bundles that include any media from the folder with this hashed ID. |
+| `sort_by` | `id \| name \| created \| updated` | No | Field to order by. The default is id. |
+| `sort_direction` | `0 \| 1` | No | Direction to order by. (0 = desc, 1 = asc; default is 1) |
+| `page` | `number` | No | The page number to retrieve. This cannot be combined with `cursor`, pagination. |
+| `per_page` | `number` | No | The number of medias per page. Use this for both offset pagination and cursor pagination. |
+| `cursor` | `object` | No | Cursor pagination. When cursor pagination is enabled, each record returned has a `cursor`: pass the last one as `cursor[after]` for the next page, or the first one as `cursor[before]` for the previous page. A cursor only works with the `sort_by` it was fetched with. For example, you cannot fetch using `sort_by` id and then pass that cursor value to a `sort_by` name. Setting `cursor[enabled]` to 1 fetches the first page with cursor pagination on, up to `per_page` records. Setting `cursor[before]` or `cursor[after]` turns it on too. |
+
+<AccordionGroup>
+<Accordion title="cursor full type">
+
+```text
+{
+  enabled?: 0 | 1,
+  before?: string,
+  after?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  hashed_id?: string | null,
+  name?: string | null,
+  url?: string | null,
+  allow_downloads?: boolean | null,
+  cursor?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

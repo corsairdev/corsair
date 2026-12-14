@@ -1,0 +1,606 @@
+---
+title: "SHOPLINE API: Inventory"
+sidebarTitle: "Inventory"
+description: "SHOPLINE API reference for Inventory: 11 `shopline.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SHOPLINE API reference](/plugins/shopline/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## adjust
+
+`inventory.adjust`
+
+Adjust the available inventory quantity for a specified inventory item at a specified location. The adjustment is added to or subtracted from the existing available inventory quantity. Required access scope * `write_inventory`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shopline.api.inventory.adjust({ available_adjustment: 1, inventory_item_id: '5703943240925324252', location_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `available_adjustment` | `number` | Yes | The adjustment to the available inventory quantity. A positive value increases the quantity, and a negative value decreases it. |
+| `inventory_item_id` | `string` | Yes | The unique identifier for the inventory item. Maximum length: 64 |
+| `location_id` | `string` | Yes | The unique identifier for the inventory location. Maximum length: 64 |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  inventory_level?: {
+    available?: number | null,
+    created_at?: string | null,
+    inventory_item_id?: string | null,
+    location_id?: string | null,
+    update_at?: string | null,
+    variant_id?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## basedOnIdQueryLocation
+
+`inventory.basedOnIdQueryLocation`
+
+Get a location for a store Required access scope * `read_location`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.inventory.basedOnIdQueryLocation({ id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Location unique number |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  location?: {
+    province_code?: string | null,
+    is_default?: string | null,
+    phone_code?: string | null,
+    name?: string | null,
+    id?: string | null,
+    province?: string | null,
+    phone?: string | null,
+    address2?: string | null,
+    created_at?: string | null,
+    legacy?: boolean | null,
+    country_code?: string | null,
+    zip?: string | null,
+    address1?: string | null,
+    active?: boolean | null,
+    updated_at?: string | null,
+    country?: string | null,
+    city?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## disconnectAnInventoryItemFromALocation
+
+`inventory.disconnectAnInventoryItemFromALocation`
+
+Disconnect an inventory item from a specific location. Required access scope * `write_inventory`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shopline.api.inventory.disconnectAnInventoryItemFromALocation({ inventory_item_id: '5703943240925324252', location_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inventory_item_id` | `string` | Yes | The unique identifier for the inventory item. Maximum length：64 |
+| `location_id` | `string` | Yes | The unique identifier of the location. Maximum length：64 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Shopline accepted the call. |
+| `status` | `number` | Yes | — |
+| `pageInfo` | `object` | No | — |
+| `body` | `any` | No | — |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  next?: string,
+  previous?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAnInventoryItem
+
+`inventory.getAnInventoryItem`
+
+Get the detailed information of a single inventory item. Required access scope * `read_inventory`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.inventory.getAnInventoryItem({ inventory_item_id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inventory_item_id` | `string` | Yes | The unique identifier for the inventory item. Maximum length：64 |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  inventory_item?: {
+    cost?: string | null,
+    country_code_of_origin?: string | null,
+    created_at?: string | null,
+    harmonized_system_code?: string | null,
+    id?: string | null,
+    required_shipping?: boolean | null,
+    sku?: string | null,
+    tracked?: boolean | null,
+    updated_at?: string | null,
+    variant_id?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getInventoryItems
+
+`inventory.getInventoryItems`
+
+Get a list of inventory information for specified inventory items. Required access scope * `read_inventory`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.inventory.getInventoryItems({ ids: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | Yes | The unique identifiers for inventory items to query, with multiple IDs separated by commas. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  inventory_items?: {
+    cost?: string | null,
+    country_code_of_origin?: string | null,
+    created_at?: string | null,
+    harmonized_system_code?: string | null,
+    id?: string | null,
+    required_shipping?: boolean | null,
+    sku?: string | null,
+    tracked?: boolean | null,
+    updated_at?: string | null,
+    variant_id?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getInventoryQuantities
+
+`inventory.getInventoryQuantities`
+
+Get available inventory quantities for the specified inventory items at locations. Required access scope * `read_inventory`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.inventory.getInventoryQuantities({ inventory_item_ids: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inventory_item_ids` | `string` | Yes | The unique identifiers for inventory items to query, with multiple IDs separated by commas. |
+| `location_ids` | `string` | No | The unique identifiers for locations to query, with multiple IDs separated by commas. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  inventory_levels?: {
+    available?: number | null,
+    created_at?: string | null,
+    inventory_item_id?: string | null,
+    location_id?: string | null,
+    updated_at?: string | null,
+    variant_id?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getLocations
+
+`inventory.getLocations`
+
+Get all locations for a store. Required access scope * `read_location`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.inventory.getLocations({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  locations?: {
+    active?: boolean | null,
+    name?: string | null,
+    phone?: string | null,
+    updated_at?: string | null,
+    address2?: string | null,
+    country?: string | null,
+    created_at?: string | null,
+    phone_code?: string | null,
+    province_code?: string | null,
+    address1?: string | null,
+    city?: string | null,
+    country_code?: string | null,
+    is_default?: string | null,
+    province?: string | null,
+    id?: string | null,
+    legacy?: boolean | null,
+    zip?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## linkAnInventoryItemToALocation
+
+`inventory.linkAnInventoryItemToALocation`
+
+Link an inventory item to a location. SHOPLINE applies this operation to the authenticated store. Required access scope * `write_inventory`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shopline.api.inventory.linkAnInventoryItemToALocation({ inventory_item_id: '5703943240925324252', location_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inventory_item_id` | `string` | Yes | The unique identifier for the inventory item. Maximum length: 64 |
+| `inventory_location_switch` | `boolean` | No | Whether to switch the inventory location for products. - `true`: Switch the inventory location. Product inventory will be calculated based on the provided `location_id`. - `false`: Maintain the original inventory location. This setting only establishes the association between the inventory item and the location, without altering the existing inventory calculation method. Default value: `false` |
+| `location_id` | `string` | Yes | The unique identifier for the location. Maximum length：64 |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  inventory_level?: {
+    variant_id?: string | null,
+    available?: number | null,
+    inventory_item_id?: string | null,
+    location_id?: string | null,
+    updated_at?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setItemInventory
+
+`inventory.setItemInventory`
+
+Set the available inventory quantity for a specified inventory item at a specified location. The provided quantity replaces the existing available inventory quantity. Required access scope * `write_inventory`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shopline.api.inventory.setItemInventory({ inventory_item_id: '5703943240925324252', location_id: 'example', available: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `available` | `number` | Yes | The available inventory quantity to set. This value replaces the existing available inventory quantity at the specified location. |
+| `inventory_item_id` | `string` | Yes | The unique identifier for the inventory item. Maximum length: 64 |
+| `location_id` | `string` | Yes | The unique identifier for the inventory location. Maximum length: 64 |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  inventory_level?: {
+    available?: number | null,
+    created_at?: string | null,
+    inventory_item_id?: string | null,
+    location_id?: string | null,
+    updated_at?: string | null,
+    variant_id?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## statisticsNumberOfLocations
+
+`inventory.statisticsNumberOfLocations`
+
+Retrieve a count of locations Required access scope * `read_location`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.inventory.statisticsNumberOfLocations({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  count?: number | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateAnInventoryItem
+
+`inventory.updateAnInventoryItem`
+
+Update the information of a specified inventory item. Required access scope * `write_inventory`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shopline.api.inventory.updateAnInventoryItem({
+	inventory_item_id: '5703943240925324252',
+	inventory_item: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inventory_item_id` | `string` | Yes | The unique identifier for the inventory item. Maximum length：64 |
+| `inventory_item` | `object` | Yes | Inventory item information. |
+
+<AccordionGroup>
+<Accordion title="inventory_item full type">
+
+```text
+{
+  cost?: string,
+  required_shipping?: boolean,
+  sku?: string,
+  tracked?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  inventory_item?: {
+    cost?: string | null,
+    country_code_of_origin?: string | null,
+    created_at?: string | null,
+    harmonized_system_code?: string | null,
+    id?: string | null,
+    required_shipping?: boolean | null,
+    sku?: string | null,
+    tracked?: boolean | null,
+    updated_at?: string | null,
+    variant_id?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

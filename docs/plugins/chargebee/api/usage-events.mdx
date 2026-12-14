@@ -1,0 +1,77 @@
+---
+title: "Chargebee API: Usage Events"
+sidebarTitle: "Usage Events"
+description: "Chargebee API reference for Usage Events: 1 `chargebee.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`usageEvents.create`
+
+Ingest a usage event. This endpoint ingests a usage event into Chargebee. See also * Limits for Usage-based Billing in Chargebee.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.usageEvents.create({
+	deduplication_id: 'example',
+	properties: {},
+	subscription_id: 'example',
+	usage_timestamp: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `deduplication_id` | `string` | Yes | An identifier used by the Chargebee's customer to distinguish between multiple events generated at the same timestamp for a single `subscription_id`. The combination of `usage_timestamp`, `subscription_id`, and `deduplication_id` uniquely identifies each event. **Example** : If 3 events are generated for `subscription_id` = `sub-1` at `2025-04-01T00:00:00.000Z`, each event must have a distinct `deduplication_id`. |
+| `subscription_id` | `string` | Yes | The unique identifier of a subscription. **Note:** * If an existing `subscription_id` is provided, usage data is recorded against it. * If the subscription does not exist yet in Chargebee, a new `subscription_id` can be used, and the subscription can be imported later, once the usage is successfully recorded. * During invoice generation, recorded usage linked to the `subscription_id` will be applied to the invoice. |
+| `usage_timestamp` | `number` | Yes | The timestamp indicating when this usage occurred, represented as [Epoch](https://en.wikipedia.org/wiki/Unix_time) time in **milliseconds** . Example: `1738732394123` represents the timestamp for February 5, 2025, at 05:13:14.123 UTC. **Note** : The timestamp must be within the last **12 hours** . |
+| `properties` | `object` | Yes | A schema-less field that accepts any JSON-formatted data to define the attributes of the ingested event. It is a requirement to structure the data in a flat format wherever possible for better compatibility with downstream processing. We strongly encourage using unique field names-particularly for fields intended for metering purposes. This approach enhances clarity and maintainability in the future. For example, a field named `status`, * Can represent `string` values such as `accepted` or `processing` in one context. * In another scenario, it might hold numeric values, such as HTTP response codes like `200`, `300`, or `400`. **Note**: * Learn more about [field naming guidelines](/docs/api/usage_files). |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `usage_event` | `object \| null` | No | This resource allows you to record usage events, which are essential for usage-based billing. These events track customer consumption and calculate charges based on actual usage. You can send usage data to Chargebee using two endpoints: [Ingest a Usage Event](/docs/api/usage_events/create-a-usage-event) for individual events and [Ingest Usage Events in Batch](/docs/api/usage_events/ingest-usages-in-batch) for bulk submissions. The usage event resource payload is schema-less, providing the flexibility to adapt to your unique business requirements. Because usage events are not directly tied to a pricing plan, this resource enables independent tracking of feature consumption. Events are processed and associated with relevant features as usage data. This information is used for billing alongside [entitlements](/docs/api/entitlements), [items](/docs/api/items)(such as plans or addons), or [item prices](/docs/api/item_prices) to generate invoices. This decoupling of usage data from the product catalog provides flexibility in defining and monetizing usage beyond predefined pricing models. Additionally, this API supports feature usage analytics, churn prediction, and other insights. **Note** :- [Learn more](https://www.chargebee.com/docs/billing/2.0/usage-based-billing/usage-based-billing-usecases) about the use cases associated with this resource. * [Learn more](https://www.chargebee.com/docs/billing/2.0/usage-based-billing/understanding-usages) about the Usage-based Billing. * [Learn more](https://www.chargebee.com/docs/billing/2.0/usage-based-billing/ingesting-usage-from-amazon-s3) about ingesting usage events from Amazon S3. **See also** * [Limits for Usage-based Billing in Chargebee](https://www.chargebee.com/docs/billing/2.0/usage-based-billing/understanding-usages#usage-based-billing-limits) |
+
+<AccordionGroup>
+<Accordion title="usage_event full type">
+
+```text
+{
+  subscription_id?: string | null,
+  deduplication_id?: string | null,
+  usage_timestamp?: number | null,
+  properties?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

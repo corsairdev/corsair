@@ -1,0 +1,715 @@
+---
+title: "HighLevel API: Users"
+sidebarTitle: "Users"
+description: "HighLevel API reference for Users: 6 `highlevel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HighLevel API reference](/plugins/highlevel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`users.create`
+
+Create User (POST /users/).
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.users.create({
+	companyId: 've9EPM428h8vShlRW1KT',
+	email: 'ada@northwind.test',
+	password: 'Quarterly planning',
+	type: 'INTEGRATION',
+	role: 'admin',
+	locationIds: ['5DP41231LkQsiKESj6rh'],
+	firstName: 'John',
+	lastName: 'Doe',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Company/Agency ID to associate the user with |
+| `email` | `string` | Yes | Email address of the user (used for login) |
+| `password` | `string` | Yes | Password for the user account. All passwords will be required to meet the following criteria: - Minimum 12 characters - At least one uppercase letter (A–Z) - At least one lowercase letter (a–z) - At least one number (0–9) - At least one special character (e.g., !, @, #, $) |
+| `phone` | `string` | No | Phone number of the user in E.164 format |
+| `type` | `string` | Yes | User account type (account for sub-account users, agency for agency-level users) |
+| `role` | `string` | Yes | User role within the account (admin or user) |
+| `locationIds` | `string[]` | Yes | List of location IDs to assign to the user |
+| `permissions` | `object` | No | User permissions controlling access to various features |
+| `scopes` | `(campaigns.readonly \| campaigns.write \| calendars.readonly \| calendars/events.write \| calendars/groups.write \| calendars.write \| contacts.write \| contacts/bulkActions.write \| workflows.readonly \| workflows.write \| triggers.write \| funnels.write \| forms.write \| surveys.write \| quizzes.write \| websites.write \| medias.write \| medias.readonly \| opportunities.write \| opportunities/leadValue.readonly \| opportunities/bulkActions.write \| pipelines.create \| reporting/phone.readonly \| reporting/adwords.readonly \| reporting/facebookAds.readonly \| reporting/attributions.readonly \| prospecting/auditReport.write \| reporting/reports.readonly \| reporting/agent.readonly \| reporting/reports.write \| reporting/stats.export \| payments.write \| payments/records.write \| payments/orders.readonly \| payments/orders.export \| payments/orders.import \| payments/orders.collectPayment \| payments/subscriptions.readonly \| payments/subscriptions.write \| payments/subscriptions.update \| payments/subscriptions.export \| payments/subscriptions.pauseResumeCancel \| payments/subscriptions.sharePaymentMethod \| payments/transactions.readonly \| payments/transactions.export \| payments/transactions.import \| payments/transactions.refund \| payments/transactions.viewReceipts \| payments/taxesSettings.readonly \| payments/settings.readonly \| payments/taxesSettings.updateInclusiveExclusive \| payments/taxesSettings.manageRates \| payments/taxesSettings.configureAutomatic \| products.readonly \| products.write \| products.delete \| products.duplicate \| products.bulkActions \| payments/settings.write \| payments/settings.configureReceipt \| payments/settings.configureSubscription \| invoices.write \| invoices.readonly \| invoices/schedule.readonly \| invoices/schedule.write \| invoices/template.readonly \| invoices/template.write \| reputation/review.write \| reputation/listing.write \| reputation/reviewsAIAgents.write \| reputation/gbp.write \| conversations.write \| conversations.readonly \| conversations/message.readonly \| conversations/message.write \| contentAI.write \| ai-studio.readonly \| ai-studio.write \| dashboard/stats.readonly \| locations/tags.write \| locations/tags.readonly \| marketing.write \| eliza.write \| settings.write \| socialplanner/post.write \| socialplanner/account.readonly \| socialplanner/account.write \| socialplanner/category.readonly \| socialplanner/category.write \| socialplanner/csv.readonly \| socialplanner/csv.write \| socialplanner/group.write \| socialplanner/hashtag.readonly \| socialplanner/hashtag.write \| socialplanner/oauth.readonly \| socialplanner/oauth.write \| socialplanner/post.readonly \| socialplanner/recurring.readonly \| socialplanner/recurring.write \| socialplanner/review.readonly \| socialplanner/review.write \| socialplanner/rss.readonly \| socialplanner/rss.write \| socialplanner/search.readonly \| socialplanner/setting.readonly \| socialplanner/setting.write \| socialplanner/stat.readonly \| socialplanner/tag.readonly \| socialplanner/tag.write \| socialplanner/filters.readonly \| socialplanner/medias.readonly \| socialplanner/medias.write \| socialplanner/watermarks.readonly \| socialplanner/watermarks.write \| socialplanner/metatag.readonly \| socialplanner/facebook.readonly \| socialplanner/linkedin.readonly \| socialplanner/twitter.readonly \| socialplanner/notification.readonly \| socialplanner/notification.write \| socialplanner/snapshot.readonly \| socialplanner/snapshot.write \| marketing/affiliate.write \| blogs.write \| membership.write \| communities.write \| gokollab.write \| certificates.write \| certificates.readonly \| adPublishing.write \| adPublishing.readonly \| prospecting.write \| prospecting.readonly \| prospecting/reports.readonly \| private-integration-location.readonly \| private-integration-location.write \| private-integration-company.readonly \| private-integration-company.write \| native-integrations.readonly \| native-integrations.write \| wordpress.write \| wordpress.read \| custom-menu-link.write \| qrcodes.write \| users/team-management.write \| users/team-management.readonly \| loginas.write \| users-sso-login-management.write \| users-sso-login-management.readonly \| sso-config.write \| snapshots/api.readonly \| snapshots/api.create \| snapshots/api.edit \| snapshots/api.push \| snapshots/api.refresh \| snapshots/api.share \| snapshots/api.delete \| internaltools.location-transfer.write \| internaltools.location-transfer.readonly \| affiliateportal.write \| affiliateportal.readonly \| companies.write \| internaltools.billing.write \| internaltools.billing.readonly \| internaltools.billing-common.readonly \| internaltools.billing-common.write \| voice-ai-agents.write \| voice-ai-agents.readonly \| voice-ai-common.readonly \| voice-ai-common.write \| voice-ai-agent-goals.readonly \| voice-ai-agent-goals.write \| voice-ai-dashboard.readonly \| agency/launchpad.write \| agency/launchpad.readonly \| launchpad/location.write \| launchpad/location.readonly \| text-ai-agents.write \| text-ai-agent-goals.readonly \| text-ai-agent-goals.write \| text-ai-agent-training.write \| text-ai-agents-dashboard.readonly \| locations.create \| locations.delete \| askai.write \| copilot.readonly \| locations.export.list \| locations.features-limits.manage \| locations.pause-resume \| locations.agency-subaccounts.manage \| locations.billing.manage \| locations.details.manage \| audit-logs.readonly \| audit-logs.export)[]` | No | Scopes allowed for users. Only scopes that have been passed will be enabled. Note:- If passed empty all the scopes will be get disabled |
+| `scopesAssignedToOnly` | `(campaigns.readonly \| campaigns.write \| calendars.readonly \| calendars/events.write \| calendars/groups.write \| calendars.write \| contacts.write \| contacts/bulkActions.write \| workflows.readonly \| workflows.write \| triggers.write \| funnels.write \| forms.write \| surveys.write \| quizzes.write \| websites.write \| medias.write \| medias.readonly \| opportunities.write \| opportunities/leadValue.readonly \| opportunities/bulkActions.write \| pipelines.create \| reporting/phone.readonly \| reporting/adwords.readonly \| reporting/facebookAds.readonly \| reporting/attributions.readonly \| prospecting/auditReport.write \| reporting/reports.readonly \| reporting/agent.readonly \| reporting/reports.write \| reporting/stats.export \| payments.write \| payments/records.write \| payments/orders.readonly \| payments/orders.export \| payments/orders.import \| payments/orders.collectPayment \| payments/subscriptions.readonly \| payments/subscriptions.write \| payments/subscriptions.update \| payments/subscriptions.export \| payments/subscriptions.pauseResumeCancel \| payments/subscriptions.sharePaymentMethod \| payments/transactions.readonly \| payments/transactions.export \| payments/transactions.import \| payments/transactions.refund \| payments/transactions.viewReceipts \| payments/taxesSettings.readonly \| payments/settings.readonly \| payments/taxesSettings.updateInclusiveExclusive \| payments/taxesSettings.manageRates \| payments/taxesSettings.configureAutomatic \| products.readonly \| products.write \| products.delete \| products.duplicate \| products.bulkActions \| payments/settings.write \| payments/settings.configureReceipt \| payments/settings.configureSubscription \| invoices.write \| invoices.readonly \| invoices/schedule.readonly \| invoices/schedule.write \| invoices/template.readonly \| invoices/template.write \| reputation/review.write \| reputation/listing.write \| reputation/reviewsAIAgents.write \| reputation/gbp.write \| conversations.write \| conversations.readonly \| conversations/message.readonly \| conversations/message.write \| contentAI.write \| ai-studio.readonly \| ai-studio.write \| dashboard/stats.readonly \| locations/tags.write \| locations/tags.readonly \| marketing.write \| eliza.write \| settings.write \| socialplanner/post.write \| socialplanner/account.readonly \| socialplanner/account.write \| socialplanner/category.readonly \| socialplanner/category.write \| socialplanner/csv.readonly \| socialplanner/csv.write \| socialplanner/group.write \| socialplanner/hashtag.readonly \| socialplanner/hashtag.write \| socialplanner/oauth.readonly \| socialplanner/oauth.write \| socialplanner/post.readonly \| socialplanner/recurring.readonly \| socialplanner/recurring.write \| socialplanner/review.readonly \| socialplanner/review.write \| socialplanner/rss.readonly \| socialplanner/rss.write \| socialplanner/search.readonly \| socialplanner/setting.readonly \| socialplanner/setting.write \| socialplanner/stat.readonly \| socialplanner/tag.readonly \| socialplanner/tag.write \| socialplanner/filters.readonly \| socialplanner/medias.readonly \| socialplanner/medias.write \| socialplanner/watermarks.readonly \| socialplanner/watermarks.write \| socialplanner/metatag.readonly \| socialplanner/facebook.readonly \| socialplanner/linkedin.readonly \| socialplanner/twitter.readonly \| socialplanner/notification.readonly \| socialplanner/notification.write \| socialplanner/snapshot.readonly \| socialplanner/snapshot.write \| marketing/affiliate.write \| blogs.write \| membership.write \| communities.write \| gokollab.write \| certificates.write \| certificates.readonly \| adPublishing.write \| adPublishing.readonly \| prospecting.write \| prospecting.readonly \| prospecting/reports.readonly \| private-integration-location.readonly \| private-integration-location.write \| private-integration-company.readonly \| private-integration-company.write \| native-integrations.readonly \| native-integrations.write \| wordpress.write \| wordpress.read \| custom-menu-link.write \| qrcodes.write \| users/team-management.write \| users/team-management.readonly \| loginas.write \| users-sso-login-management.write \| users-sso-login-management.readonly \| sso-config.write \| snapshots/api.readonly \| snapshots/api.create \| snapshots/api.edit \| snapshots/api.push \| snapshots/api.refresh \| snapshots/api.share \| snapshots/api.delete \| internaltools.location-transfer.write \| internaltools.location-transfer.readonly \| affiliateportal.write \| affiliateportal.readonly \| companies.write \| internaltools.billing.write \| internaltools.billing.readonly \| internaltools.billing-common.readonly \| internaltools.billing-common.write \| voice-ai-agents.write \| voice-ai-agents.readonly \| voice-ai-common.readonly \| voice-ai-common.write \| voice-ai-agent-goals.readonly \| voice-ai-agent-goals.write \| voice-ai-dashboard.readonly \| agency/launchpad.write \| agency/launchpad.readonly \| launchpad/location.write \| launchpad/location.readonly \| text-ai-agents.write \| text-ai-agent-goals.readonly \| text-ai-agent-goals.write \| text-ai-agent-training.write \| text-ai-agents-dashboard.readonly \| locations.create \| locations.delete \| askai.write \| copilot.readonly \| locations.export.list \| locations.features-limits.manage \| locations.pause-resume \| locations.agency-subaccounts.manage \| locations.billing.manage \| locations.details.manage \| audit-logs.readonly \| audit-logs.export)[]` | No | Assigned Scopes allowed for users. Only scopes that have been passed will be enabled. If passed empty all the assigned scopes will be get disabled |
+| `profilePhoto` | `string` | No | URL of the user profile photo |
+| `twilioPhone` | `Record<string, string>` | No | Per-location inbound Twilio number in E.164 format, keyed by location id (Call and Voicemail Inbound Number for direct Twilio, not LC Phone). Replacement semantics: if you send twilioPhone in the request body, the stored map is replaced entirely with this object (not merged). Any location id omitted from the object is removed from the saved map. Omit the twilioPhone property entirely to leave existing numbers unchanged. Send an empty object &#123;&#125; to clear all per-location numbers. To clear a single location only, set that location id to an empty string "". |
+| `platformLanguage` | `en_US \| es \| fr_CA \| fr_FR \| nl \| de \| pt_PT \| pt_BR \| it \| sv \| da \| fi \| no` | No | Platform language preference for the user |
+| `firstName` | `string` | Yes | First name of the user |
+| `lastName` | `string` | Yes | Last name of the user |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  campaignsEnabled?: boolean,
+  campaignsReadOnly?: boolean,
+  contactsEnabled?: boolean,
+  workflowsEnabled?: boolean,
+  workflowsReadOnly?: boolean,
+  triggersEnabled?: boolean,
+  funnelsEnabled?: boolean,
+  websitesEnabled?: boolean,
+  opportunitiesEnabled?: boolean,
+  dashboardStatsEnabled?: boolean,
+  bulkRequestsEnabled?: boolean,
+  appointmentsEnabled?: boolean,
+  reviewsEnabled?: boolean,
+  onlineListingsEnabled?: boolean,
+  phoneCallEnabled?: boolean,
+  conversationsEnabled?: boolean,
+  assignedDataOnly?: boolean,
+  adwordsReportingEnabled?: boolean,
+  membershipEnabled?: boolean,
+  facebookAdsReportingEnabled?: boolean,
+  attributionsReportingEnabled?: boolean,
+  settingsEnabled?: boolean,
+  tagsEnabled?: boolean,
+  leadValueEnabled?: boolean,
+  marketingEnabled?: boolean,
+  agentReportingEnabled?: boolean,
+  botService?: boolean,
+  socialPlanner?: boolean,
+  bloggingEnabled?: boolean,
+  invoiceEnabled?: boolean,
+  affiliateManagerEnabled?: boolean,
+  contentAiEnabled?: boolean,
+  refundsEnabled?: boolean,
+  recordPaymentEnabled?: boolean,
+  cancelSubscriptionEnabled?: boolean,
+  paymentsEnabled?: boolean,
+  communitiesEnabled?: boolean,
+  exportPaymentsEnabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the user |
+| `name` | `string \| null` | No | Full name of the user |
+| `firstName` | `string \| null` | No | First name of the user |
+| `lastName` | `string \| null` | No | Last name of the user |
+| `email` | `string \| null` | No | Email address of the user |
+| `phone` | `string \| null` | No | Phone number of the user |
+| `extension` | `string \| null` | No | Phone extension of the user |
+| `permissions` | `object \| null` | No | User permissions controlling access to various features |
+| `scopes` | `string \| null` | No | List of OAuth scopes granted to this user |
+| `roles` | `object \| null` | No | Role and access configuration for the user |
+| `lcPhone` | `object \| null` | No | LC Phone Inbound Phone Numbers |
+| `platformLanguage` | `string \| null` | No | Platform language preference for the user |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  campaignsEnabled?: boolean | null,
+  campaignsReadOnly?: boolean | null,
+  contactsEnabled?: boolean | null,
+  workflowsEnabled?: boolean | null,
+  workflowsReadOnly?: boolean | null,
+  triggersEnabled?: boolean | null,
+  funnelsEnabled?: boolean | null,
+  websitesEnabled?: boolean | null,
+  opportunitiesEnabled?: boolean | null,
+  dashboardStatsEnabled?: boolean | null,
+  bulkRequestsEnabled?: boolean | null,
+  appointmentsEnabled?: boolean | null,
+  reviewsEnabled?: boolean | null,
+  onlineListingsEnabled?: boolean | null,
+  phoneCallEnabled?: boolean | null,
+  conversationsEnabled?: boolean | null,
+  assignedDataOnly?: boolean | null,
+  adwordsReportingEnabled?: boolean | null,
+  membershipEnabled?: boolean | null,
+  facebookAdsReportingEnabled?: boolean | null,
+  attributionsReportingEnabled?: boolean | null,
+  settingsEnabled?: boolean | null,
+  tagsEnabled?: boolean | null,
+  leadValueEnabled?: boolean | null,
+  marketingEnabled?: boolean | null,
+  agentReportingEnabled?: boolean | null,
+  botService?: boolean | null,
+  socialPlanner?: boolean | null,
+  bloggingEnabled?: boolean | null,
+  invoiceEnabled?: boolean | null,
+  affiliateManagerEnabled?: boolean | null,
+  contentAiEnabled?: boolean | null,
+  refundsEnabled?: boolean | null,
+  recordPaymentEnabled?: boolean | null,
+  cancelSubscriptionEnabled?: boolean | null,
+  paymentsEnabled?: boolean | null,
+  communitiesEnabled?: boolean | null,
+  exportPaymentsEnabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="roles full type">
+
+```text
+{
+  type?: string | null,
+  role?: string | null,
+  locationIds?: string[] | null,
+  restrictSubAccount?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lcPhone full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`users.delete`
+
+Delete User (DELETE /users/&#123;userId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.highlevel.api.users.delete({ userId: 'CVokAlI8fgw4WYWoCtQz' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `succeded` | `boolean \| null` | No | Indicates whether the user deletion was queued successfully. Deprecated: use `succeeded` (v3+) |
+| `message` | `string \| null` | No | Message describing the result of the deletion request |
+
+
+
+---
+
+## get
+
+`users.get`
+
+Get User (GET /users/&#123;userId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.users.get({ userId: 'CVokAlI8fgw4WYWoCtQz' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | User Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the user |
+| `name` | `string \| null` | No | Full name of the user |
+| `firstName` | `string \| null` | No | First name of the user |
+| `lastName` | `string \| null` | No | Last name of the user |
+| `email` | `string \| null` | No | Email address of the user |
+| `phone` | `string \| null` | No | Phone number of the user |
+| `extension` | `string \| null` | No | Phone extension of the user |
+| `permissions` | `object \| null` | No | User permissions controlling access to various features |
+| `scopes` | `string \| null` | No | List of OAuth scopes granted to this user |
+| `roles` | `object \| null` | No | Role and access configuration for the user |
+| `lcPhone` | `object \| null` | No | LC Phone Inbound Phone Numbers |
+| `platformLanguage` | `string \| null` | No | Platform language preference for the user |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  campaignsEnabled?: boolean | null,
+  campaignsReadOnly?: boolean | null,
+  contactsEnabled?: boolean | null,
+  workflowsEnabled?: boolean | null,
+  workflowsReadOnly?: boolean | null,
+  triggersEnabled?: boolean | null,
+  funnelsEnabled?: boolean | null,
+  websitesEnabled?: boolean | null,
+  opportunitiesEnabled?: boolean | null,
+  dashboardStatsEnabled?: boolean | null,
+  bulkRequestsEnabled?: boolean | null,
+  appointmentsEnabled?: boolean | null,
+  reviewsEnabled?: boolean | null,
+  onlineListingsEnabled?: boolean | null,
+  phoneCallEnabled?: boolean | null,
+  conversationsEnabled?: boolean | null,
+  assignedDataOnly?: boolean | null,
+  adwordsReportingEnabled?: boolean | null,
+  membershipEnabled?: boolean | null,
+  facebookAdsReportingEnabled?: boolean | null,
+  attributionsReportingEnabled?: boolean | null,
+  settingsEnabled?: boolean | null,
+  tagsEnabled?: boolean | null,
+  leadValueEnabled?: boolean | null,
+  marketingEnabled?: boolean | null,
+  agentReportingEnabled?: boolean | null,
+  botService?: boolean | null,
+  socialPlanner?: boolean | null,
+  bloggingEnabled?: boolean | null,
+  invoiceEnabled?: boolean | null,
+  affiliateManagerEnabled?: boolean | null,
+  contentAiEnabled?: boolean | null,
+  refundsEnabled?: boolean | null,
+  recordPaymentEnabled?: boolean | null,
+  cancelSubscriptionEnabled?: boolean | null,
+  paymentsEnabled?: boolean | null,
+  communitiesEnabled?: boolean | null,
+  exportPaymentsEnabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="roles full type">
+
+```text
+{
+  type?: string | null,
+  role?: string | null,
+  locationIds?: string[] | null,
+  restrictSubAccount?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lcPhone full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`users.search`
+
+Search Users (GET /users/search).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.users.search({ companyId: 've9EPM428h8vShlRW1KT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Company ID in which the search needs to be performed |
+| `query` | `string` | No | The search term for the user is matched based on the user full name, email or phone |
+| `skip` | `string` | No | No of results to be skipped before returning the result |
+| `limit` | `string` | No | No of results to be limited before returning the result |
+| `locationId` | `string` | No | Location ID in which the search needs to be performed |
+| `type` | `string` | No | Type of the users to be filtered in the search |
+| `role` | `string` | No | Role of the users to be filtered in the search |
+| `ids` | `string` | No | List of User IDs to be filtered in the search |
+| `sort` | `string` | No | The field on which sort is applied in which the results need to be sorted. Default is based on the first and last name |
+| `sortDirection` | `string` | No | The direction in which the results need to be sorted |
+| `enabled2waySync` | `boolean` | No | Filter users by whether 2-way sync is enabled |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[] \| null` | No | List of users matching the search criteria |
+| `count` | `number \| null` | No | Total number of users matching the search criteria |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  extension?: string | null,
+  permissions?: {
+    campaignsEnabled?: boolean | null,
+    campaignsReadOnly?: boolean | null,
+    contactsEnabled?: boolean | null,
+    workflowsEnabled?: boolean | null,
+    workflowsReadOnly?: boolean | null,
+    triggersEnabled?: boolean | null,
+    funnelsEnabled?: boolean | null,
+    websitesEnabled?: boolean | null,
+    opportunitiesEnabled?: boolean | null,
+    dashboardStatsEnabled?: boolean | null,
+    bulkRequestsEnabled?: boolean | null,
+    appointmentsEnabled?: boolean | null,
+    reviewsEnabled?: boolean | null,
+    onlineListingsEnabled?: boolean | null,
+    phoneCallEnabled?: boolean | null,
+    conversationsEnabled?: boolean | null,
+    assignedDataOnly?: boolean | null,
+    adwordsReportingEnabled?: boolean | null,
+    membershipEnabled?: boolean | null,
+    facebookAdsReportingEnabled?: boolean | null,
+    attributionsReportingEnabled?: boolean | null,
+    settingsEnabled?: boolean | null,
+    tagsEnabled?: boolean | null,
+    leadValueEnabled?: boolean | null,
+    marketingEnabled?: boolean | null,
+    agentReportingEnabled?: boolean | null,
+    botService?: boolean | null,
+    socialPlanner?: boolean | null,
+    bloggingEnabled?: boolean | null,
+    invoiceEnabled?: boolean | null,
+    affiliateManagerEnabled?: boolean | null,
+    contentAiEnabled?: boolean | null,
+    refundsEnabled?: boolean | null,
+    recordPaymentEnabled?: boolean | null,
+    cancelSubscriptionEnabled?: boolean | null,
+    paymentsEnabled?: boolean | null,
+    communitiesEnabled?: boolean | null,
+    exportPaymentsEnabled?: boolean | null
+  } | null,
+  scopes?: string | null,
+  roles?: {
+    type?: string | null,
+    role?: string | null,
+    locationIds?: string[] | null,
+    restrictSubAccount?: boolean | null
+  } | null,
+  deleted?: boolean | null,
+  lcPhone?: {
+  } | null,
+  platformLanguage?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchFilterByEmail.create
+
+`users.searchFilterByEmail.create`
+
+Filter Users by Email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.highlevel.api.users.searchFilterByEmail.create({ companyId: 've9EPM428h8vShlRW1KT', emails: 'user1@example.com,user2@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Company ID to filter users |
+| `emails` | `string` | Yes | Comma-separated list of email addresses to filter users |
+| `deleted` | `boolean` | No | Filter deleted users |
+| `skip` | `string` | No | No of results to be skipped before returning the result |
+| `limit` | `string` | No | No of results to be limited before returning the result |
+| `projection` | `string` | No | Projection fields to return. Use "all" for all fields, or specify comma-separated field names. Default returns only id and email |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[] \| null` | No | List of users matching the search criteria |
+| `count` | `number \| null` | No | Total number of users matching the search criteria |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  extension?: string | null,
+  permissions?: {
+    campaignsEnabled?: boolean | null,
+    campaignsReadOnly?: boolean | null,
+    contactsEnabled?: boolean | null,
+    workflowsEnabled?: boolean | null,
+    workflowsReadOnly?: boolean | null,
+    triggersEnabled?: boolean | null,
+    funnelsEnabled?: boolean | null,
+    websitesEnabled?: boolean | null,
+    opportunitiesEnabled?: boolean | null,
+    dashboardStatsEnabled?: boolean | null,
+    bulkRequestsEnabled?: boolean | null,
+    appointmentsEnabled?: boolean | null,
+    reviewsEnabled?: boolean | null,
+    onlineListingsEnabled?: boolean | null,
+    phoneCallEnabled?: boolean | null,
+    conversationsEnabled?: boolean | null,
+    assignedDataOnly?: boolean | null,
+    adwordsReportingEnabled?: boolean | null,
+    membershipEnabled?: boolean | null,
+    facebookAdsReportingEnabled?: boolean | null,
+    attributionsReportingEnabled?: boolean | null,
+    settingsEnabled?: boolean | null,
+    tagsEnabled?: boolean | null,
+    leadValueEnabled?: boolean | null,
+    marketingEnabled?: boolean | null,
+    agentReportingEnabled?: boolean | null,
+    botService?: boolean | null,
+    socialPlanner?: boolean | null,
+    bloggingEnabled?: boolean | null,
+    invoiceEnabled?: boolean | null,
+    affiliateManagerEnabled?: boolean | null,
+    contentAiEnabled?: boolean | null,
+    refundsEnabled?: boolean | null,
+    recordPaymentEnabled?: boolean | null,
+    cancelSubscriptionEnabled?: boolean | null,
+    paymentsEnabled?: boolean | null,
+    communitiesEnabled?: boolean | null,
+    exportPaymentsEnabled?: boolean | null
+  } | null,
+  scopes?: string | null,
+  roles?: {
+    type?: string | null,
+    role?: string | null,
+    locationIds?: string[] | null,
+    restrictSubAccount?: boolean | null
+  } | null,
+  deleted?: boolean | null,
+  lcPhone?: {
+  } | null,
+  platformLanguage?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`users.update`
+
+Update User (PUT /users/&#123;userId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.users.update({ userId: 'CVokAlI8fgw4WYWoCtQz' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+| `firstName` | `string` | No | First name of the user |
+| `lastName` | `string` | No | Last name of the user |
+| `email` | `string` | No | Email update is no longer supported due to security reasons. |
+| `password` | `string` | No | New password for the user account. All passwords will be required to meet the following criteria: - Minimum 12 characters - At least one uppercase letter (A–Z) - At least one lowercase letter (a–z) - At least one number (0–9) - At least one special character (e.g., !, @, #, $) |
+| `phone` | `string` | No | Phone number of the user in E.164 format |
+| `type` | `string` | No | User account type (account for sub-account users, agency for agency-level users) |
+| `role` | `string` | No | User role within the account (admin or user) |
+| `companyId` | `string` | No | Company/Agency Id. Required for Agency Level access |
+| `locationIds` | `string[]` | No | List of sub-account location IDs the user should have access to |
+| `permissions` | `object` | No | User permissions controlling access to various features |
+| `scopes` | `(campaigns.readonly \| campaigns.write \| calendars.readonly \| calendars/events.write \| calendars/groups.write \| calendars.write \| contacts.write \| contacts/bulkActions.write \| workflows.readonly \| workflows.write \| triggers.write \| funnels.write \| forms.write \| surveys.write \| quizzes.write \| websites.write \| medias.write \| medias.readonly \| opportunities.write \| opportunities/leadValue.readonly \| opportunities/bulkActions.write \| pipelines.create \| reporting/phone.readonly \| reporting/adwords.readonly \| reporting/facebookAds.readonly \| reporting/attributions.readonly \| prospecting/auditReport.write \| reporting/reports.readonly \| reporting/agent.readonly \| reporting/reports.write \| reporting/stats.export \| payments.write \| payments/records.write \| payments/orders.readonly \| payments/orders.export \| payments/orders.import \| payments/orders.collectPayment \| payments/subscriptions.readonly \| payments/subscriptions.write \| payments/subscriptions.update \| payments/subscriptions.export \| payments/subscriptions.pauseResumeCancel \| payments/subscriptions.sharePaymentMethod \| payments/transactions.readonly \| payments/transactions.export \| payments/transactions.import \| payments/transactions.refund \| payments/transactions.viewReceipts \| payments/taxesSettings.readonly \| payments/settings.readonly \| payments/taxesSettings.updateInclusiveExclusive \| payments/taxesSettings.manageRates \| payments/taxesSettings.configureAutomatic \| products.readonly \| products.write \| products.delete \| products.duplicate \| products.bulkActions \| payments/settings.write \| payments/settings.configureReceipt \| payments/settings.configureSubscription \| invoices.write \| invoices.readonly \| invoices/schedule.readonly \| invoices/schedule.write \| invoices/template.readonly \| invoices/template.write \| reputation/review.write \| reputation/listing.write \| reputation/reviewsAIAgents.write \| reputation/gbp.write \| conversations.write \| conversations.readonly \| conversations/message.readonly \| conversations/message.write \| contentAI.write \| ai-studio.readonly \| ai-studio.write \| dashboard/stats.readonly \| locations/tags.write \| locations/tags.readonly \| marketing.write \| eliza.write \| settings.write \| socialplanner/post.write \| socialplanner/account.readonly \| socialplanner/account.write \| socialplanner/category.readonly \| socialplanner/category.write \| socialplanner/csv.readonly \| socialplanner/csv.write \| socialplanner/group.write \| socialplanner/hashtag.readonly \| socialplanner/hashtag.write \| socialplanner/oauth.readonly \| socialplanner/oauth.write \| socialplanner/post.readonly \| socialplanner/recurring.readonly \| socialplanner/recurring.write \| socialplanner/review.readonly \| socialplanner/review.write \| socialplanner/rss.readonly \| socialplanner/rss.write \| socialplanner/search.readonly \| socialplanner/setting.readonly \| socialplanner/setting.write \| socialplanner/stat.readonly \| socialplanner/tag.readonly \| socialplanner/tag.write \| socialplanner/filters.readonly \| socialplanner/medias.readonly \| socialplanner/medias.write \| socialplanner/watermarks.readonly \| socialplanner/watermarks.write \| socialplanner/metatag.readonly \| socialplanner/facebook.readonly \| socialplanner/linkedin.readonly \| socialplanner/twitter.readonly \| socialplanner/notification.readonly \| socialplanner/notification.write \| socialplanner/snapshot.readonly \| socialplanner/snapshot.write \| marketing/affiliate.write \| blogs.write \| membership.write \| communities.write \| gokollab.write \| certificates.write \| certificates.readonly \| adPublishing.write \| adPublishing.readonly \| prospecting.write \| prospecting.readonly \| prospecting/reports.readonly \| private-integration-location.readonly \| private-integration-location.write \| private-integration-company.readonly \| private-integration-company.write \| native-integrations.readonly \| native-integrations.write \| wordpress.write \| wordpress.read \| custom-menu-link.write \| qrcodes.write \| users/team-management.write \| users/team-management.readonly \| loginas.write \| users-sso-login-management.write \| users-sso-login-management.readonly \| sso-config.write \| snapshots/api.readonly \| snapshots/api.create \| snapshots/api.edit \| snapshots/api.push \| snapshots/api.refresh \| snapshots/api.share \| snapshots/api.delete \| internaltools.location-transfer.write \| internaltools.location-transfer.readonly \| affiliateportal.write \| affiliateportal.readonly \| companies.write \| internaltools.billing.write \| internaltools.billing.readonly \| internaltools.billing-common.readonly \| internaltools.billing-common.write \| voice-ai-agents.write \| voice-ai-agents.readonly \| voice-ai-common.readonly \| voice-ai-common.write \| voice-ai-agent-goals.readonly \| voice-ai-agent-goals.write \| voice-ai-dashboard.readonly \| agency/launchpad.write \| agency/launchpad.readonly \| launchpad/location.write \| launchpad/location.readonly \| text-ai-agents.write \| text-ai-agent-goals.readonly \| text-ai-agent-goals.write \| text-ai-agent-training.write \| text-ai-agents-dashboard.readonly \| locations.create \| locations.delete \| askai.write \| copilot.readonly \| locations.export.list \| locations.features-limits.manage \| locations.pause-resume \| locations.agency-subaccounts.manage \| locations.billing.manage \| locations.details.manage \| audit-logs.readonly \| audit-logs.export)[]` | No | Scopes allowed for users. Only scopes that have been passed will be enabled. If passed empty all the scopes will be get disabled |
+| `scopesAssignedToOnly` | `(campaigns.readonly \| campaigns.write \| calendars.readonly \| calendars/events.write \| calendars/groups.write \| calendars.write \| contacts.write \| contacts/bulkActions.write \| workflows.readonly \| workflows.write \| triggers.write \| funnels.write \| forms.write \| surveys.write \| quizzes.write \| websites.write \| medias.write \| medias.readonly \| opportunities.write \| opportunities/leadValue.readonly \| opportunities/bulkActions.write \| pipelines.create \| reporting/phone.readonly \| reporting/adwords.readonly \| reporting/facebookAds.readonly \| reporting/attributions.readonly \| prospecting/auditReport.write \| reporting/reports.readonly \| reporting/agent.readonly \| reporting/reports.write \| reporting/stats.export \| payments.write \| payments/records.write \| payments/orders.readonly \| payments/orders.export \| payments/orders.import \| payments/orders.collectPayment \| payments/subscriptions.readonly \| payments/subscriptions.write \| payments/subscriptions.update \| payments/subscriptions.export \| payments/subscriptions.pauseResumeCancel \| payments/subscriptions.sharePaymentMethod \| payments/transactions.readonly \| payments/transactions.export \| payments/transactions.import \| payments/transactions.refund \| payments/transactions.viewReceipts \| payments/taxesSettings.readonly \| payments/settings.readonly \| payments/taxesSettings.updateInclusiveExclusive \| payments/taxesSettings.manageRates \| payments/taxesSettings.configureAutomatic \| products.readonly \| products.write \| products.delete \| products.duplicate \| products.bulkActions \| payments/settings.write \| payments/settings.configureReceipt \| payments/settings.configureSubscription \| invoices.write \| invoices.readonly \| invoices/schedule.readonly \| invoices/schedule.write \| invoices/template.readonly \| invoices/template.write \| reputation/review.write \| reputation/listing.write \| reputation/reviewsAIAgents.write \| reputation/gbp.write \| conversations.write \| conversations.readonly \| conversations/message.readonly \| conversations/message.write \| contentAI.write \| ai-studio.readonly \| ai-studio.write \| dashboard/stats.readonly \| locations/tags.write \| locations/tags.readonly \| marketing.write \| eliza.write \| settings.write \| socialplanner/post.write \| socialplanner/account.readonly \| socialplanner/account.write \| socialplanner/category.readonly \| socialplanner/category.write \| socialplanner/csv.readonly \| socialplanner/csv.write \| socialplanner/group.write \| socialplanner/hashtag.readonly \| socialplanner/hashtag.write \| socialplanner/oauth.readonly \| socialplanner/oauth.write \| socialplanner/post.readonly \| socialplanner/recurring.readonly \| socialplanner/recurring.write \| socialplanner/review.readonly \| socialplanner/review.write \| socialplanner/rss.readonly \| socialplanner/rss.write \| socialplanner/search.readonly \| socialplanner/setting.readonly \| socialplanner/setting.write \| socialplanner/stat.readonly \| socialplanner/tag.readonly \| socialplanner/tag.write \| socialplanner/filters.readonly \| socialplanner/medias.readonly \| socialplanner/medias.write \| socialplanner/watermarks.readonly \| socialplanner/watermarks.write \| socialplanner/metatag.readonly \| socialplanner/facebook.readonly \| socialplanner/linkedin.readonly \| socialplanner/twitter.readonly \| socialplanner/notification.readonly \| socialplanner/notification.write \| socialplanner/snapshot.readonly \| socialplanner/snapshot.write \| marketing/affiliate.write \| blogs.write \| membership.write \| communities.write \| gokollab.write \| certificates.write \| certificates.readonly \| adPublishing.write \| adPublishing.readonly \| prospecting.write \| prospecting.readonly \| prospecting/reports.readonly \| private-integration-location.readonly \| private-integration-location.write \| private-integration-company.readonly \| private-integration-company.write \| native-integrations.readonly \| native-integrations.write \| wordpress.write \| wordpress.read \| custom-menu-link.write \| qrcodes.write \| users/team-management.write \| users/team-management.readonly \| loginas.write \| users-sso-login-management.write \| users-sso-login-management.readonly \| sso-config.write \| snapshots/api.readonly \| snapshots/api.create \| snapshots/api.edit \| snapshots/api.push \| snapshots/api.refresh \| snapshots/api.share \| snapshots/api.delete \| internaltools.location-transfer.write \| internaltools.location-transfer.readonly \| affiliateportal.write \| affiliateportal.readonly \| companies.write \| internaltools.billing.write \| internaltools.billing.readonly \| internaltools.billing-common.readonly \| internaltools.billing-common.write \| voice-ai-agents.write \| voice-ai-agents.readonly \| voice-ai-common.readonly \| voice-ai-common.write \| voice-ai-agent-goals.readonly \| voice-ai-agent-goals.write \| voice-ai-dashboard.readonly \| agency/launchpad.write \| agency/launchpad.readonly \| launchpad/location.write \| launchpad/location.readonly \| text-ai-agents.write \| text-ai-agent-goals.readonly \| text-ai-agent-goals.write \| text-ai-agent-training.write \| text-ai-agents-dashboard.readonly \| locations.create \| locations.delete \| askai.write \| copilot.readonly \| locations.export.list \| locations.features-limits.manage \| locations.pause-resume \| locations.agency-subaccounts.manage \| locations.billing.manage \| locations.details.manage \| audit-logs.readonly \| audit-logs.export)[]` | No | Assigned Scopes allowed for users. Only scopes that have been passed will be enabled. If passed empty all the assigned scopes will be get disabled |
+| `profilePhoto` | `string` | No | URL of the user profile photo |
+| `twilioPhone` | `Record<string, string>` | No | Per-location inbound Twilio number in E.164 format, keyed by location id (Call and Voicemail Inbound Number for direct Twilio, not LC Phone). Replacement semantics: if you send twilioPhone in the request body, the stored map is replaced entirely with this object (not merged). Any location id omitted from the object is removed from the saved map. Omit the twilioPhone property entirely to leave existing numbers unchanged. Send an empty object &#123;&#125; to clear all per-location numbers. To clear a single location only, set that location id to an empty string "". |
+| `platformLanguage` | `en_US \| es \| fr_CA \| fr_FR \| nl \| de \| pt_PT \| pt_BR \| it \| sv \| da \| fi \| no` | No | Platform language preference for the user |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  campaignsEnabled?: boolean,
+  campaignsReadOnly?: boolean,
+  contactsEnabled?: boolean,
+  workflowsEnabled?: boolean,
+  workflowsReadOnly?: boolean,
+  triggersEnabled?: boolean,
+  funnelsEnabled?: boolean,
+  websitesEnabled?: boolean,
+  opportunitiesEnabled?: boolean,
+  dashboardStatsEnabled?: boolean,
+  bulkRequestsEnabled?: boolean,
+  appointmentsEnabled?: boolean,
+  reviewsEnabled?: boolean,
+  onlineListingsEnabled?: boolean,
+  phoneCallEnabled?: boolean,
+  conversationsEnabled?: boolean,
+  assignedDataOnly?: boolean,
+  adwordsReportingEnabled?: boolean,
+  membershipEnabled?: boolean,
+  facebookAdsReportingEnabled?: boolean,
+  attributionsReportingEnabled?: boolean,
+  settingsEnabled?: boolean,
+  tagsEnabled?: boolean,
+  leadValueEnabled?: boolean,
+  marketingEnabled?: boolean,
+  agentReportingEnabled?: boolean,
+  botService?: boolean,
+  socialPlanner?: boolean,
+  bloggingEnabled?: boolean,
+  invoiceEnabled?: boolean,
+  affiliateManagerEnabled?: boolean,
+  contentAiEnabled?: boolean,
+  refundsEnabled?: boolean,
+  recordPaymentEnabled?: boolean,
+  cancelSubscriptionEnabled?: boolean,
+  paymentsEnabled?: boolean,
+  communitiesEnabled?: boolean,
+  exportPaymentsEnabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the user |
+| `name` | `string \| null` | No | Full name of the user |
+| `firstName` | `string \| null` | No | First name of the user |
+| `lastName` | `string \| null` | No | Last name of the user |
+| `email` | `string \| null` | No | Email address of the user |
+| `phone` | `string \| null` | No | Phone number of the user |
+| `extension` | `string \| null` | No | Phone extension of the user |
+| `permissions` | `object \| null` | No | User permissions controlling access to various features |
+| `scopes` | `string \| null` | No | List of OAuth scopes granted to this user |
+| `roles` | `object \| null` | No | Role and access configuration for the user |
+| `lcPhone` | `object \| null` | No | LC Phone Inbound Phone Numbers |
+| `platformLanguage` | `string \| null` | No | Platform language preference for the user |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  campaignsEnabled?: boolean | null,
+  campaignsReadOnly?: boolean | null,
+  contactsEnabled?: boolean | null,
+  workflowsEnabled?: boolean | null,
+  workflowsReadOnly?: boolean | null,
+  triggersEnabled?: boolean | null,
+  funnelsEnabled?: boolean | null,
+  websitesEnabled?: boolean | null,
+  opportunitiesEnabled?: boolean | null,
+  dashboardStatsEnabled?: boolean | null,
+  bulkRequestsEnabled?: boolean | null,
+  appointmentsEnabled?: boolean | null,
+  reviewsEnabled?: boolean | null,
+  onlineListingsEnabled?: boolean | null,
+  phoneCallEnabled?: boolean | null,
+  conversationsEnabled?: boolean | null,
+  assignedDataOnly?: boolean | null,
+  adwordsReportingEnabled?: boolean | null,
+  membershipEnabled?: boolean | null,
+  facebookAdsReportingEnabled?: boolean | null,
+  attributionsReportingEnabled?: boolean | null,
+  settingsEnabled?: boolean | null,
+  tagsEnabled?: boolean | null,
+  leadValueEnabled?: boolean | null,
+  marketingEnabled?: boolean | null,
+  agentReportingEnabled?: boolean | null,
+  botService?: boolean | null,
+  socialPlanner?: boolean | null,
+  bloggingEnabled?: boolean | null,
+  invoiceEnabled?: boolean | null,
+  affiliateManagerEnabled?: boolean | null,
+  contentAiEnabled?: boolean | null,
+  refundsEnabled?: boolean | null,
+  recordPaymentEnabled?: boolean | null,
+  cancelSubscriptionEnabled?: boolean | null,
+  paymentsEnabled?: boolean | null,
+  communitiesEnabled?: boolean | null,
+  exportPaymentsEnabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="roles full type">
+
+```text
+{
+  type?: string | null,
+  role?: string | null,
+  locationIds?: string[] | null,
+  restrictSubAccount?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lcPhone full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

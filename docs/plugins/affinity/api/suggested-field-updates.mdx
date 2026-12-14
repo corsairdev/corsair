@@ -1,0 +1,1153 @@
+---
+title: "Affinity API: Suggested Field Updates"
+sidebarTitle: "Suggested Field Updates"
+description: "Affinity API reference for Suggested Field Updates: 6 `affinity.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Affinity API reference](/plugins/affinity/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## decide
+
+`suggestedFieldUpdates.decide`
+
+(Beta) The endpoint returns 404 when AI agents access is not enabled for the organization. Accept or reject suggestions in a set. Accepted values are written to the CRM. - `apply-suggested-field-updates`: decide every `pending` suggestion. `acceptedValue` overrides the suggested value. - `dismiss`: reject all `pending` suggestions. Writes are not atomic: one suggestion failing does not stop the others. A `failed` outcome carries a `failureReason`. The set is `done` after either operation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.affinity.api.suggestedFieldUpdates.decide({
+	suggestedFieldUpdateId: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+	operation: 'apply-suggested-field-updates',
+	decisions: [{ id: '0b1f5a2e-3c4d-4e5f-8a9b-1c2d3e4f5a6b', status: 'accepted' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `suggestedFieldUpdateId` | `string` | Yes | Suggested field update set ID |
+| `operation` | `apply-suggested-field-updates \| dismiss` | Yes | The operation to perform |
+| `decisions` | `object[]` | No | One decision for each `pending` suggestion. A suggestion can appear only once. |
+
+<AccordionGroup>
+<Accordion title="decisions full type">
+
+```text
+{
+  id: string,
+  status: accepted | rejected,
+  acceptedValue?: {
+    type: company-multi,
+    data: {
+      id: number
+    }[] | null
+  } | {
+    type: company,
+    data: {
+      id: number
+    } | null
+  } | {
+    type: datetime,
+    data: string | null
+  } | {
+    type: dropdown,
+    data: {
+      dropdownOptionId: number
+    } | null
+  } | {
+    type: dropdown-multi,
+    data: {
+      dropdownOptionId: number
+    }[] | null
+  } | {
+    type: number,
+    data: number | null
+  } | {
+    type: number-multi,
+    data: number[] | null,
+    totalCount?: number
+  } | {
+    type: location,
+    data: {
+      streetAddress: string | null,
+      city: string | null,
+      state: string | null,
+      country: string | null,
+      continent: string | null
+    } | null
+  } | {
+    type: location-multi,
+    data: {
+      streetAddress: string | null,
+      city: string | null,
+      state: string | null,
+      country: string | null,
+      continent: string | null
+    }[] | null,
+    totalCount?: number
+  } | {
+    type: person,
+    data: {
+      id: number
+    } | null
+  } | {
+    type: person-multi,
+    data: {
+      id: number
+    }[] | null
+  } | {
+    type: ranked-dropdown,
+    data: {
+      dropdownOptionId: number
+    } | null
+  } | {
+    type: filterable-text | text,
+    data: string | null
+  } | {
+    type: filterable-text-multi,
+    data: string[] | null,
+    totalCount?: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  operation?: string | null,
+  status?: string | null,
+  outcomes?: {
+    id?: string | null,
+    status?: string | null,
+    failureReason?: string | null | null
+  }[] | null
+} | {
+  operation?: string | null,
+  status?: string | null,
+  outcomes?: {
+    id?: string | null,
+    status?: string | null,
+    failureReason?: string | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## generate
+
+`suggestedFieldUpdates.generate`
+
+(Beta) The endpoint returns 404 when AI agents access is not enabled for the organization. Generate suggested field updates from a note or a meeting. Generation runs asynchronously: poll the returned `taskUrl` until the task finishes, then retrieve the set. The set can also be retrieved while generation runs, with `status` `pending`. Sets belong to the user who requested them. Sets generated automatically for a new note belong to the note's creator. You have at most one `pending` set per subject. While it is generating, repeated requests return its task.
+
+**Risk:** `write`
+
+```ts
+await corsair.affinity.api.suggestedFieldUpdates.generate({
+	subject: { type: 'note', id: 6789 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subject` | `object` | Yes | The record the suggestions are generated from |
+
+<AccordionGroup>
+<Accordion title="subject full type">
+
+```text
+{
+  type: note | meeting,
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskUrl` | `string \| null` | No | URL to poll for the generation task's status |
+
+
+
+---
+
+## get
+
+`suggestedFieldUpdates.get`
+
+(Beta) The endpoint returns 404 when AI agents access is not enabled for the organization. Retrieve a set of suggested field updates with all of its suggestions. `suggestions` is empty while `status` is `pending`. Returns `404` when the set is not yours or its subject is not accessible to you.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.suggestedFieldUpdates.get({ suggestedFieldUpdateId: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `suggestedFieldUpdateId` | `string` | Yes | Suggested field update set ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The set's unique identifier |
+| `status` | `string \| null` | No | The status of a set of suggested field updates. - `pending`: suggestions are being generated. `suggestions` is empty. - `open`: at least one suggestion is `pending`. - `done`: every suggestion is decided, none were generated, or a newer set was generated for the same subject. - `expired`: the set's expiry passed, so it can no longer be decided. No expiry is set today. - `failed`: generation failed. |
+| `subject` | `object \| null` | No | The record the suggestions are generated from |
+| `suggestionCount` | `number \| null` | No | The number of suggestions in the set |
+| `pendingSuggestionCount` | `number \| null` | No | The number of `pending` suggestions |
+| `suggestions` | `object[] \| null` | No | The suggestions in the set. Empty while `status` is `pending`. |
+| `createdAt` | `string \| null` | No | When generation was requested |
+| `resolvedAt` | `string \| null \| null` | No | When the set reached `done`, `expired`, or `failed`. `null` while `pending` or `open`. |
+
+<AccordionGroup>
+<Accordion title="subject full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="suggestions full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  company?: {
+    id?: number | null
+  } | null | null,
+  person?: {
+    id?: number | null
+  } | null | null,
+  opportunity?: {
+    id?: number | null
+  } | null | null,
+  list?: {
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  listEntry?: {
+    id?: number | null
+  } | null | null,
+  field?: {
+    id?: string | null,
+    name?: string | null,
+    valueType?: string | null
+  } | null,
+  currentValue?: {
+    type?: string | null,
+    data?: {
+      id?: number | null,
+      name?: string | null,
+      domain?: string | null | null
+    }[] | null | null,
+    totalCount?: number | null
+  } | {
+    type?: string | null,
+    data?: {
+      id?: number | null,
+      name?: string | null,
+      domain?: string | null | null
+    } | null | null
+  } | {
+    type?: string | null,
+    data?: string | null | null
+  } | {
+    type?: string | null,
+    data?: {
+      dropdownOptionId?: number | null,
+      text?: string | null
+    }[] | null | null,
+    totalCount?: number | null
+  } | {
+    type?: string | null,
+    data?: {
+      dropdownOptionId?: number | null,
+      text?: string | null
+    } | null | null
+  } | {
+    type?: string | null,
+    data?: number[] | null | null,
+    totalCount?: number | null
+  } | {
+    type?: string | null,
+    data?: number | null | null
+  } | {
+    type?: string | null,
+    data?: {
+      calculatedValue?: number | null | null
+    } | null | null
+  } | {
+    type?: string | null,
+    data?: {
+      type?: string | null,
+      id?: number | null,
+      direction?: string | null,
+      sentAt?: string | null,
+      manualCreator?: {
+        id?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        primaryEmailAddress?: string | null | null,
+        type?: string | null
+      } | null,
+      participants?: {
+        id?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        primaryEmailAddress?: string | null | null,
+        type?: string | null
+      }[] | null
+    } | {
+      type?: string | null,
+      id?: number | null,
+      subject?: string | null | null,
+      sentAt?: string | null,
+      from?: {
+        emailAddress?: string | null | null,
+        person?: {
+          id?: number | null,
+          firstName?: string | null | null,
+          lastName?: string | null | null,
+          primaryEmailAddress?: string | null | null,
+          type?: string | null
+        } | null | null
+      } | null,
+      to?: {
+        emailAddress?: string | null | null,
+        person?: {
+          id?: number | null,
+          firstName?: string | null | null,
+          lastName?: string | null | null,
+          primaryEmailAddress?: string | null | null,
+          type?: string | null
+        } | null | null
+      }[] | null,
+      cc?: {
+        emailAddress?: string | null | null,
+        person?: {
+          id?: number | null,
+          firstName?: string | null | null,
+          lastName?: string | null | null,
+          primaryEmailAddress?: string | null | null,
+          type?: string | null
+        } | null | null
+      }[] | null
+    } | {
+      type?: string | null,
+      id?: number | null,
+      title?: string | null | null,
+      allDay?: boolean | null,
+      startTime?: string | null,
+      endTime?: string | null | null,
+      attendees?: {
+        emailAddress?: string | null | null,
+        person?: {
+          id?: number | null,
+          firstName?: string | null | null,
+          lastName?: string | null | null,
+          primaryEmailAddress?: string | null | null,
+          type?: string | null
+        } | null | null
+      }[] | null
+    } | {
+      type?: string | null,
+      id?: number | null,
+      startTime?: string | null,
+      attendees?: {
+        emailAddress?: string | null | null,
+        person?: {
+          id?: number | null,
+          firstName?: string | null | null,
+          lastName?: string | null | null,
+          primaryEmailAddress?: string | null | null,
+          type?: string | null
+        } | null | null
+      }[] | null
+    } | null | null,
+    internalPerson?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | null | null
+  } | {
+    type?: string | null,
+    data?: {
+      id?: number | null,
+      name?: string | null,
+      type?: string | null,
+      entityCount?: number | null
+    }[] | null | null,
+    totalCount?: number | null
+  } | {
+    type?: string | null,
+    data?: {
+      streetAddress?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      country?: string | null | null,
+      continent?: string | null | null
+    }[] | null | null,
+    totalCount?: number | null
+  } | {
+    type?: string | null,
+    data?: {
+      streetAddress?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      country?: string | null | null,
+      continent?: string | null | null
+    } | null | null
+  } | {
+    type?: string | null,
+    data?: {
+      id?: number | null,
+      content?: {
+        html?: string | null | null
+      } | null,
+      creator?: {
+        id?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        primaryEmailAddress?: string | null | null,
+        type?: string | null
+      } | null,
+      mentions?: {
+        id?: number | null,
+        type?: string | null,
+        person?: {
+          id?: number | null,
+          firstName?: string | null | null,
+          lastName?: string | null | null,
+          primaryEmailAddress?: string | null | null,
+          type?: string | null
+        } | null
+      }[] | null,
+      createdAt?: string | null,
+      updatedAt?: string | null | null
+    } | null | null
+  } | {
+    type?: string | null,
+    data?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    }[] | null | null,
+    totalCount?: number | null
+  } | {
+    type?: string | null,
+    data?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | null | null
+  } | {
+    type?: string | null,
+    data?: {
+      dropdownOptionId?: number | null,
+      text?: string | null,
+      rank?: number | null,
+      color?: string | null | null
+    } | null | null
+  } | {
+    type?: string | null,
+    data?: {
+      id?: number | null,
+      type?: string | null,
+      content?: string | null | null,
+      createdAt?: string | null,
+      dueDate?: string | null
+    } | null | null
+  } | {
+    type?: string | null,
+    data?: string[] | null | null,
+    totalCount?: number | null
+  } | {
+    type?: string | null,
+    data?: string | null | null
+  } | null | null,
+  suggestedValue?: {
+    type?: string | null,
+    data?: {
+      id?: number | null,
+      name?: string | null,
+      domain?: string | null | null
+    }[] | null | null,
+    totalCount?: number | null
+  } | {
+    type?: string | null,
+    data?: {
+      id?: number | null,
+      name?: string | null,
+      domain?: string | null | null
+    } | null | null
+  } | {
+    type?: string | null,
+    data?: string | null | null
+  } | {
+    type?: string | null,
+    data?: {
+      dropdownOptionId?: number | null,
+      text?: string | null
+    }[] | null | null,
+    totalCount?: number | null
+  } | {
+    type?: string | null,
+    data?: {
+      dropdownOptionId?: number | null,
+      text?: string | null
+    } | null | null
+  } | {
+    type?: string | null,
+    data?: number[] | null | null,
+    totalCount?: number | null
+  } | {
+    type?: string | null,
+    data?: number | null | null
+  } | {
+    type?: string | null,
+    data?: {
+      calculatedValue?: number | null | null
+    } | null | null
+  } | {
+    type?: string | null,
+    data?: {
+      type?: string | null,
+      id?: number | null,
+      direction?: string | null,
+      sentAt?: string | null,
+      manualCreator?: {
+        id?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        primaryEmailAddress?: string | null | null,
+        type?: string | null
+      } | null,
+      participants?: {
+        id?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        primaryEmailAddress?: string | null | null,
+        type?: string | null
+      }[] | null
+    } | {
+      type?: string | null,
+      id?: number | null,
+      subject?: string | null | null,
+      sentAt?: string | null,
+      from?: {
+        emailAddress?: string | null | null,
+        person?: {
+          id?: number | null,
+          firstName?: string | null | null,
+          lastName?: string | null | null,
+          primaryEmailAddress?: string | null | null,
+          type?: string | null
+        } | null | null
+      } | null,
+      to?: {
+        emailAddress?: string | null | null,
+        person?: {
+          id?: number | null,
+          firstName?: string | null | null,
+          lastName?: string | null | null,
+          primaryEmailAddress?: string | null | null,
+          type?: string | null
+        } | null | null
+      }[] | null,
+      cc?: {
+        emailAddress?: string | null | null,
+        person?: {
+          id?: number | null,
+          firstName?: string | null | null,
+          lastName?: string | null | null,
+          primaryEmailAddress?: string | null | null,
+          type?: string | null
+        } | null | null
+      }[] | null
+    } | {
+      type?: string | null,
+      id?: number | null,
+      title?: string | null | null,
+      allDay?: boolean | null,
+      startTime?: string | null,
+      endTime?: string | null | null,
+      attendees?: {
+        emailAddress?: string | null | null,
+        person?: {
+          id?: number | null,
+          firstName?: string | null | null,
+          lastName?: string | null | null,
+          primaryEmailAddress?: string | null | null,
+          type?: string | null
+        } | null | null
+      }[] | null
+    } | {
+      type?: string | null,
+      id?: number | null,
+      startTime?: string | null,
+      attendees?: {
+        emailAddress?: string | null | null,
+        person?: {
+          id?: number | null,
+          firstName?: string | null | null,
+          lastName?: string | null | null,
+          primaryEmailAddress?: string | null | null,
+          type?: string | null
+        } | null | null
+      }[] | null
+    } | null | null,
+    internalPerson?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | null | null
+  } | {
+    type?: string | null,
+    data?: {
+      id?: number | null,
+      name?: string | null,
+      type?: string | null,
+      entityCount?: number | null
+    }[] | null | null,
+    totalCount?: number | null
+  } | {
+    type?: string | null,
+    data?: {
+      streetAddress?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      country?: string | null | null,
+      continent?: string | null | null
+    }[] | null | null,
+    totalCount?: number | null
+  } | {
+    type?: string | null,
+    data?: {
+      streetAddress?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      country?: string | null | null,
+      continent?: string | null | null
+    } | null | null
+  } | {
+    type?: string | null,
+    data?: {
+      id?: number | null,
+      content?: {
+        html?: string | null | null
+      } | null,
+      creator?: {
+        id?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        primaryEmailAddress?: string | null | null,
+        type?: string | null
+      } | null,
+      mentions?: {
+        id?: number | null,
+        type?: string | null,
+        person?: {
+          id?: number | null,
+          firstName?: string | null | null,
+          lastName?: string | null | null,
+          primaryEmailAddress?: string | null | null,
+          type?: string | null
+        } | null
+      }[] | null,
+      createdAt?: string | null,
+      updatedAt?: string | null | null
+    } | null | null
+  } | {
+    type?: string | null,
+    data?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    }[] | null | null,
+    totalCount?: number | null
+  } | {
+    type?: string | null,
+    data?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | null | null
+  } | {
+    type?: string | null,
+    data?: {
+      dropdownOptionId?: number | null,
+      text?: string | null,
+      rank?: number | null,
+      color?: string | null | null
+    } | null | null
+  } | {
+    type?: string | null,
+    data?: {
+      id?: number | null,
+      type?: string | null,
+      content?: string | null | null,
+      createdAt?: string | null,
+      dueDate?: string | null
+    } | null | null
+  } | {
+    type?: string | null,
+    data?: string[] | null | null,
+    totalCount?: number | null
+  } | {
+    type?: string | null,
+    data?: string | null | null
+  } | null,
+  acceptedValue?: {
+    type?: string | null,
+    data?: {
+      id?: number | null,
+      name?: string | null,
+      domain?: string | null | null
+    }[] | null | null,
+    totalCount?: number | null
+  } | {
+    type?: string | null,
+    data?: {
+      id?: number | null,
+      name?: string | null,
+      domain?: string | null | null
+    } | null | null
+  } | {
+    type?: string | null,
+    data?: string | null | null
+  } | {
+    type?: string | null,
+    data?: {
+      dropdownOptionId?: number | null,
+      text?: string | null
+    }[] | null | null,
+    totalCount?: number | null
+  } | {
+    type?: string | null,
+    data?: {
+      dropdownOptionId?: number | null,
+      text?: string | null
+    } | null | null
+  } | {
+    type?: string | null,
+    data?: number[] | null | null,
+    totalCount?: number | null
+  } | {
+    type?: string | null,
+    data?: number | null | null
+  } | {
+    type?: string | null,
+    data?: {
+      calculatedValue?: number | null | null
+    } | null | null
+  } | {
+    type?: string | null,
+    data?: {
+      type?: string | null,
+      id?: number | null,
+      direction?: string | null,
+      sentAt?: string | null,
+      manualCreator?: {
+        id?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        primaryEmailAddress?: string | null | null,
+        type?: string | null
+      } | null,
+      participants?: {
+        id?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        primaryEmailAddress?: string | null | null,
+        type?: string | null
+      }[] | null
+    } | {
+      type?: string | null,
+      id?: number | null,
+      subject?: string | null | null,
+      sentAt?: string | null,
+      from?: {
+        emailAddress?: string | null | null,
+        person?: {
+          id?: number | null,
+          firstName?: string | null | null,
+          lastName?: string | null | null,
+          primaryEmailAddress?: string | null | null,
+          type?: string | null
+        } | null | null
+      } | null,
+      to?: {
+        emailAddress?: string | null | null,
+        person?: {
+          id?: number | null,
+          firstName?: string | null | null,
+          lastName?: string | null | null,
+          primaryEmailAddress?: string | null | null,
+          type?: string | null
+        } | null | null
+      }[] | null,
+      cc?: {
+        emailAddress?: string | null | null,
+        person?: {
+          id?: number | null,
+          firstName?: string | null | null,
+          lastName?: string | null | null,
+          primaryEmailAddress?: string | null | null,
+          type?: string | null
+        } | null | null
+      }[] | null
+    } | {
+      type?: string | null,
+      id?: number | null,
+      title?: string | null | null,
+      allDay?: boolean | null,
+      startTime?: string | null,
+      endTime?: string | null | null,
+      attendees?: {
+        emailAddress?: string | null | null,
+        person?: {
+          id?: number | null,
+          firstName?: string | null | null,
+          lastName?: string | null | null,
+          primaryEmailAddress?: string | null | null,
+          type?: string | null
+        } | null | null
+      }[] | null
+    } | {
+      type?: string | null,
+      id?: number | null,
+      startTime?: string | null,
+      attendees?: {
+        emailAddress?: string | null | null,
+        person?: {
+          id?: number | null,
+          firstName?: string | null | null,
+          lastName?: string | null | null,
+          primaryEmailAddress?: string | null | null,
+          type?: string | null
+        } | null | null
+      }[] | null
+    } | null | null,
+    internalPerson?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | null | null
+  } | {
+    type?: string | null,
+    data?: {
+      id?: number | null,
+      name?: string | null,
+      type?: string | null,
+      entityCount?: number | null
+    }[] | null | null,
+    totalCount?: number | null
+  } | {
+    type?: string | null,
+    data?: {
+      streetAddress?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      country?: string | null | null,
+      continent?: string | null | null
+    }[] | null | null,
+    totalCount?: number | null
+  } | {
+    type?: string | null,
+    data?: {
+      streetAddress?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      country?: string | null | null,
+      continent?: string | null | null
+    } | null | null
+  } | {
+    type?: string | null,
+    data?: {
+      id?: number | null,
+      content?: {
+        html?: string | null | null
+      } | null,
+      creator?: {
+        id?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        primaryEmailAddress?: string | null | null,
+        type?: string | null
+      } | null,
+      mentions?: {
+        id?: number | null,
+        type?: string | null,
+        person?: {
+          id?: number | null,
+          firstName?: string | null | null,
+          lastName?: string | null | null,
+          primaryEmailAddress?: string | null | null,
+          type?: string | null
+        } | null
+      }[] | null,
+      createdAt?: string | null,
+      updatedAt?: string | null | null
+    } | null | null
+  } | {
+    type?: string | null,
+    data?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    }[] | null | null,
+    totalCount?: number | null
+  } | {
+    type?: string | null,
+    data?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | null | null
+  } | {
+    type?: string | null,
+    data?: {
+      dropdownOptionId?: number | null,
+      text?: string | null,
+      rank?: number | null,
+      color?: string | null | null
+    } | null | null
+  } | {
+    type?: string | null,
+    data?: {
+      id?: number | null,
+      type?: string | null,
+      content?: string | null | null,
+      createdAt?: string | null,
+      dueDate?: string | null
+    } | null | null
+  } | {
+    type?: string | null,
+    data?: string[] | null | null,
+    totalCount?: number | null
+  } | {
+    type?: string | null,
+    data?: string | null | null
+  } | null | null,
+  failureReason?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTask
+
+`suggestedFieldUpdates.getTask`
+
+(Beta) The endpoint returns 404 when AI agents access is not enabled for the organization. Retrieve a suggested field update generation task. On `success`, retrieve the set named by `suggestedFieldUpdate`.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.suggestedFieldUpdates.getTask({ taskId: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | Suggested field update task ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The task's unique identifier. Equals the set's `id`. |
+| `status` | `string \| null` | No | The current status of the task. - `in-progress`: suggestions are being generated. - `success`: generation finished. Retrieve the set. - `failed`: generation failed. |
+| `suggestedFieldUpdate` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="suggestedFieldUpdate full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`suggestedFieldUpdates.list`
+
+(Beta) The endpoint returns 404 when AI agents access is not enabled for the organization. Paginate through your suggested field update sets, newest first. Items omit `suggestions`; retrieve a set to get them. Sets generated automatically for a new note belong to the note's creator. Sets whose subject is not accessible to you are not returned. Sets where the agent found nothing to suggest are not listed. Retrieving such a set by id reports it as `done`. You can filter sets using the `filter` query parameter. Combine conditions with `&` (AND).
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.suggestedFieldUpdates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor for the next or previous page |
+| `limit` | `number` | No | Number of items to include in the page |
+| `filter` | `string` | No | Filter sets using Affinity Filtering Language |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of suggested field update sets |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  subject?: {
+    type?: string | null,
+    id?: number | null
+  } | null,
+  suggestionCount?: number | null,
+  pendingSuggestionCount?: number | null,
+  createdAt?: string | null,
+  resolvedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  prevUrl?: string | null | null,
+  nextUrl?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTasks
+
+`suggestedFieldUpdates.listTasks`
+
+(Beta) The endpoint returns 404 when AI agents access is not enabled for the organization. Paginate through your suggested field update generation tasks, newest first. You can filter tasks using the `filter` query parameter. | **Property Name** | **Type** | **Allowed Operators** | **Examples** | |---|---|---|---| | `status` | `enum` | `=` | `status=in-progress`, `status=success`, `status=failed` |
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.suggestedFieldUpdates.listTasks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor for the next or previous page |
+| `limit` | `number` | No | Number of items to include in the page |
+| `filter` | `string` | No | Filter tasks using Affinity Filtering Language |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of suggested field update generation tasks |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  suggestedFieldUpdate?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  prevUrl?: string | null | null,
+  nextUrl?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

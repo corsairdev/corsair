@@ -1,0 +1,214 @@
+---
+title: "Unipile API: Relation Requests"
+sidebarTitle: "Relation Requests"
+description: "Unipile API reference for Relation Requests: 4 `unipile.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Unipile API reference](/plugins/unipile/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## accept
+
+`relationRequests.accept`
+
+Accept a LinkedIn invitation the account received
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.relationRequests.accept({ account_id: 'acc_9f2c1d7e', request_id: 'inv_7d8e9f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `request_id` | `string` | Yes | Relation request ID from relationRequests.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+
+
+
+---
+
+## cancel
+
+`relationRequests.cancel`
+
+Withdraw a sent LinkedIn invitation or decline a received one. LinkedIn may block re-inviting the same person for weeks
+
+**Risk:** `destructive`
+
+```ts
+await corsair.unipile.api.relationRequests.cancel({ account_id: 'acc_9f2c1d7e', request_id: 'inv_7d8e9f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `request_id` | `string` | Yes | Relation request ID from relationRequests.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+
+
+
+---
+
+## create
+
+`relationRequests.create`
+
+Send a LinkedIn connection invitation to a member ID (ACo…), with an optional note. LinkedIn allows roughly 100-200 a week; pace sends and never retry a failed one blindly
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.relationRequests.create({ account_id: 'acc_9f2c1d7e', user_id: 'ACoAAB1cDeFgHiJkLmNoPqRsTuVwXyZ0123456', message: 'Hi Maya, I enjoyed your post on field data.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `user_id` | `string` | Yes | LinkedIn member ID (ACo…) of the person to invite |
+| `message` | `string` | No | Invitation note. LinkedIn caps it at 300 characters (200 on free accounts) and allows few notes a month on free accounts |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | sent or received |
+| `created_at` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `user` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id: string,
+  object?: string | null,
+  type?: string | null,
+  public_identifier?: string | null,
+  display_name?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  profile_url?: string | null,
+  public_picture_url?: string | null,
+  description?: string | null,
+  specifics?: {
+    location?: string | null,
+    network_distance?: string | null,
+    industry?: string | null,
+    is_following?: boolean | null,
+    followers_count?: number | null,
+    relations_count?: number | null,
+    shared_relations_count?: number | null,
+    is_premium?: boolean | null,
+    is_verified?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`relationRequests.list`
+
+List pending LinkedIn invitations the account sent or received, with the other person and any note
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.relationRequests.list({ account_id: 'acc_9f2c1d7e', type: 'received' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `type` | `sent \| received` | Yes | sent: invitations you sent; received: invitations to you |
+| `offset` | `number` | No | Offset pagination: add the previous limit to get the next page. Use `cursor` instead when the previous page returned next_cursor |
+| `cursor` | `string` | No | next_cursor from the previous page. Send it alone, without offset |
+| `limit` | `number` | No | Page size. Leave unset to use the provider's own page size, which Unipile recommends |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| null` | No | — |
+| `next_cursor` | `string \| null` | No | Pass as cursor to get the next page; absent on the last page |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id: string,
+  type: string,
+  created_at?: string | null,
+  message?: string | null,
+  user?: {
+    id: string,
+    object?: string | null,
+    type?: string | null,
+    public_identifier?: string | null,
+    display_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    profile_url?: string | null,
+    public_picture_url?: string | null,
+    description?: string | null,
+    specifics?: {
+      location?: string | null,
+      network_distance?: string | null,
+      industry?: string | null,
+      is_following?: boolean | null,
+      followers_count?: number | null,
+      relations_count?: number | null,
+      shared_relations_count?: number | null,
+      is_premium?: boolean | null,
+      is_verified?: boolean | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

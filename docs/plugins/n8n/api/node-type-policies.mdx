@@ -1,0 +1,783 @@
+---
+title: "n8n API: Node Type Policies"
+sidebarTitle: "Node Type Policies"
+description: "n8n API reference for Node Type Policies: 11 `n8n.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [n8n API reference](/plugins/n8n/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## attachments.get
+
+`nodeTypePolicies.attachments.get`
+
+Preview: Retrieve a scope's attached policy documents. Preview — breaking changes may still occur without major version bump. Returns every attached policy document and the scope version. Attachments use evaluation order: floor first, then priority ascending within each group. Use this version when replacing the attachments. Needs a licence with feat:typeAvailabilityPolicies (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.nodeTypePolicies.attachments.get({ scopeId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scopeId` | `string` | Yes | The ID of the node type policy scope. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachments` | `object[] \| null` | No | — |
+| `version` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  policyId?: string | null,
+  rules?: {
+    id?: string | null,
+    action?: string | null,
+    selector?: {
+      kind?: string | null,
+      value?: string | null
+    } | {
+      kind?: string | null,
+      value?: string | null
+    } | null
+  }[] | null,
+  priority?: number | null,
+  isFloor?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## attachments.replace
+
+`nodeTypePolicies.attachments.replace`
+
+Preview: Replace a scope's attached policy documents. Preview — breaking changes may still occur without major version bump. Replaces every attachment on a scope. scopeId comes from the scope's GET response once it has been written. Each policyId and each (isFloor, priority) pair must be unique within the list. Needs a licence with feat:typeAvailabilityPolicies (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.nodeTypePolicies.attachments.replace({
+	scopeId: 'example',
+	attachments: [{ policyId: 'example', priority: 1, isFloor: true }],
+	version: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scopeId` | `string` | Yes | The ID of the node type policy scope. |
+| `attachments` | `object[]` | Yes | — |
+| `version` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  policyId: string,
+  priority: number,
+  isFloor: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachments` | `object[] \| null` | No | — |
+| `version` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  policyId?: string | null,
+  rules?: {
+    id?: string | null,
+    action?: string | null,
+    selector?: {
+      kind?: string | null,
+      value?: string | null
+    } | {
+      kind?: string | null,
+      value?: string | null
+    } | null
+  }[] | null,
+  priority?: number | null,
+  isFloor?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## documents.create
+
+`nodeTypePolicies.documents.create`
+
+Preview: Create a node type policy document. Preview — breaking changes may still occur without major version bump. Creates a reusable policy document that is not yet attached to any scope. Rule ids must be unique within the list. warnings lists rules that an earlier rule already shadows. Requires the nodeTypePolicy:manage API key scope. Needs a licence with feat:typeAvailabilityPolicies (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.nodeTypePolicies.documents.create({
+	rules: [{
+		id: 'doc_8f2k1x9q',
+		action: 'allow',
+		selector: { kind: 'name', value: 'example' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Safe retry key for this POST. Use 1 to 128 visible ASCII characters. The same key and the same request return the first successful response. A different request with this key returns 422. A retry while the first request is in progress returns 409. |
+| `rules` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  id: string,
+  action: allow | deny | delegate,
+  selector: {
+    kind: name,
+    value: string
+  } | {
+    kind: package,
+    value: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="policy full type">
+
+```text
+{
+  id?: string | null,
+  kind?: string | null,
+  rules?: {
+    id?: string | null,
+    action?: string | null,
+    selector?: {
+      kind?: string | null,
+      value?: string | null
+    } | {
+      kind?: string | null,
+      value?: string | null
+    } | null
+  }[] | null,
+  version?: number | null,
+  updatedBy?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+(
+  {
+    kind?: string | null,
+    ruleId?: string | null,
+    shadowedByRuleId?: string | null
+  } | {
+    kind?: string | null,
+    ruleId?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## documents.delete
+
+`nodeTypePolicies.documents.delete`
+
+Preview: Delete a node type policy document. Preview — breaking changes may still occur without major version bump. Deletes a policy document. A document that is still attached to a scope is rejected with 409; detach it first. Requires the nodeTypePolicy:manage API key scope. Needs a licence with feat:typeAvailabilityPolicies (Business or Enterprise plans): without it n8n answers 403. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.n8n.api.nodeTypePolicies.documents.delete({ policyId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyId` | `string` | Yes | The ID of the node type policy document. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | n8n accepted the call; it answered with no body. |
+
+
+
+---
+
+## documents.get
+
+`nodeTypePolicies.documents.get`
+
+Preview: Retrieve a node type policy document. Preview — breaking changes may still occur without major version bump. Requires the nodeTypePolicy:manage API key scope. Needs a licence with feat:typeAvailabilityPolicies (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.nodeTypePolicies.documents.get({ policyId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyId` | `string` | Yes | The ID of the node type policy document. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `kind` | `string \| null` | No | — |
+| `rules` | `object[] \| null` | No | — |
+| `version` | `number \| null` | No | — |
+| `updatedBy` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  id?: string | null,
+  action?: string | null,
+  selector?: {
+    kind?: string | null,
+    value?: string | null
+  } | {
+    kind?: string | null,
+    value?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## documents.list
+
+`nodeTypePolicies.documents.list`
+
+Preview: List node type policy documents. Preview — breaking changes may still occur without major version bump. Returns a cursor-paginated list of reusable policy documents. Requires the nodeTypePolicy:manage API key scope. Needs a licence with feat:typeAvailabilityPolicies (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.nodeTypePolicies.documents.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The maximum number of items to return. |
+| `cursor` | `string` | No | Paginate by setting the cursor parameter to the nextCursor attribute returned by the previous request's response. Default value fetches the first "page" of the collection. See pagination for more detail. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  kind?: string | null,
+  rules?: {
+    id?: string | null,
+    action?: string | null,
+    selector?: {
+      kind?: string | null,
+      value?: string | null
+    } | {
+      kind?: string | null,
+      value?: string | null
+    } | null
+  }[] | null,
+  version?: number | null,
+  updatedBy?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## documents.update
+
+`nodeTypePolicies.documents.update`
+
+Preview: Replace the rules of a node type policy document. Preview — breaking changes may still occur without major version bump. Replaces the document's whole rule list. version must equal the version last read; a stale value is rejected with 409. Every scope the document is attached to has its version bumped. Needs a licence with feat:typeAvailabilityPolicies (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.nodeTypePolicies.documents.update({
+	policyId: 'example',
+	rules: [{
+		id: 'doc_8f2k1x9q',
+		action: 'allow',
+		selector: { kind: 'name', value: 'example' },
+	}],
+	version: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyId` | `string` | Yes | The ID of the node type policy document. |
+| `rules` | `object[]` | Yes | — |
+| `version` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  id: string,
+  action: allow | deny | delegate,
+  selector: {
+    kind: name,
+    value: string
+  } | {
+    kind: package,
+    value: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="policy full type">
+
+```text
+{
+  id?: string | null,
+  kind?: string | null,
+  rules?: {
+    id?: string | null,
+    action?: string | null,
+    selector?: {
+      kind?: string | null,
+      value?: string | null
+    } | {
+      kind?: string | null,
+      value?: string | null
+    } | null
+  }[] | null,
+  version?: number | null,
+  updatedBy?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+(
+  {
+    kind?: string | null,
+    ruleId?: string | null,
+    shadowedByRuleId?: string | null
+  } | {
+    kind?: string | null,
+    ruleId?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInstance
+
+`nodeTypePolicies.getInstance`
+
+Preview: Retrieve the instance node type policy. Preview — breaking changes may still occur without major version bump. Returns the composed instance-scope policy: its default action and the rules of every attached policy document in evaluation order. Needs a licence with feat:typeAvailabilityPolicies (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.nodeTypePolicies.getInstance({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scopeId` | `string \| null \| null` | No | — |
+| `rules` | `object[] \| null` | No | — |
+| `defaultAction` | `string \| null` | No | — |
+| `version` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  id?: string | null,
+  action?: string | null,
+  selector?: {
+    kind?: string | null,
+    value?: string | null
+  } | {
+    kind?: string | null,
+    value?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProject
+
+`nodeTypePolicies.getProject`
+
+Preview: Retrieve a project's node type policy. Preview — breaking changes may still occur without major version bump. Returns the project's own composed policy, not the result of combining it with the instance policy. A project that was never configured reports scopeId: null, no rules, defaultAction: allow, and version: 0. Needs a licence with feat:typeAvailabilityPolicies (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.nodeTypePolicies.getProject({ projectId: 'VmwOO9HeTEj20kxM' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The ID of the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scopeId` | `string \| null \| null` | No | — |
+| `rules` | `object[] \| null` | No | — |
+| `defaultAction` | `string \| null` | No | — |
+| `version` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  id?: string | null,
+  action?: string | null,
+  selector?: {
+    kind?: string | null,
+    value?: string | null
+  } | {
+    kind?: string | null,
+    value?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setInstance
+
+`nodeTypePolicies.setInstance`
+
+Preview: Replace the instance node type policy. Preview — breaking changes may still occur without major version bump. Sets the instance default action and replaces the rules of its single policy document, creating both on first write. version must equal the version last read; a stale value is rejected with 409. Needs a licence with feat:typeAvailabilityPolicies (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.nodeTypePolicies.setInstance({
+	rules: [{
+		id: 'doc_8f2k1x9q',
+		action: 'allow',
+		selector: { kind: 'name', value: 'example' },
+	}],
+	defaultAction: 'allow',
+	version: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rules` | `object[]` | Yes | — |
+| `defaultAction` | `allow \| deny \| delegate` | Yes | — |
+| `version` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  id: string,
+  action: allow | deny | delegate,
+  selector: {
+    kind: name,
+    value: string
+  } | {
+    kind: package,
+    value: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scopeId` | `string \| null \| null` | No | — |
+| `rules` | `object[] \| null` | No | — |
+| `defaultAction` | `string \| null` | No | — |
+| `version` | `number \| null` | No | — |
+| `warnings` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  id?: string | null,
+  action?: string | null,
+  selector?: {
+    kind?: string | null,
+    value?: string | null
+  } | {
+    kind?: string | null,
+    value?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+(
+  {
+    kind?: string | null,
+    ruleId?: string | null,
+    shadowedByRuleId?: string | null
+  } | {
+    kind?: string | null,
+    ruleId?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setProject
+
+`nodeTypePolicies.setProject`
+
+Preview: Replace a project's node type policy. Preview — breaking changes may still occur without major version bump. Sets the project's default action and replaces the rules of its single policy document, creating both on first write. Only a team project can have a policy; a personal project is rejected with 400. Needs a licence with feat:typeAvailabilityPolicies (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.nodeTypePolicies.setProject({
+	projectId: 'VmwOO9HeTEj20kxM',
+	rules: [{
+		id: 'doc_8f2k1x9q',
+		action: 'allow',
+		selector: { kind: 'name', value: 'example' },
+	}],
+	defaultAction: 'allow',
+	version: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The ID of the project. |
+| `rules` | `object[]` | Yes | — |
+| `defaultAction` | `allow \| deny` | Yes | — |
+| `version` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  id: string,
+  action: allow | deny,
+  selector: {
+    kind: name,
+    value: string
+  } | {
+    kind: package,
+    value: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scopeId` | `string \| null \| null` | No | — |
+| `rules` | `object[] \| null` | No | — |
+| `defaultAction` | `string \| null` | No | — |
+| `version` | `number \| null` | No | — |
+| `warnings` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  id?: string | null,
+  action?: string | null,
+  selector?: {
+    kind?: string | null,
+    value?: string | null
+  } | {
+    kind?: string | null,
+    value?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+(
+  {
+    kind?: string | null,
+    ruleId?: string | null,
+    shadowedByRuleId?: string | null
+  } | {
+    kind?: string | null,
+    ruleId?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

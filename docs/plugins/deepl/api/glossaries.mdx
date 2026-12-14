@@ -1,0 +1,388 @@
+---
+title: "DeepL API: Glossaries"
+sidebarTitle: "Glossaries"
+description: "DeepL API reference for Glossaries: 8 `deepl.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [DeepL API reference](/plugins/deepl/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`glossaries.create`
+
+Create a glossary containing one or more dictionaries, each holding entries for a single source and target language pair.
+
+**Risk:** `write`
+
+```ts
+await corsair.deepl.api.glossaries.create({
+	name: 'Greeting terms',
+	dictionaries: [{
+		source_lang: 'en',
+		target_lang: 'de',
+		entries: 'hello	hallo',
+		entries_format: 'tsv',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name to be associated with the glossary. |
+| `dictionaries` | `object[]` | Yes | Dictionaries to populate the glossary with. |
+
+<AccordionGroup>
+<Accordion title="dictionaries full type">
+
+```text
+{
+  source_lang?: ar | bg | cs | da | de | el | en | es | et | fi | fr | he | hu | id | it | ja | ko | lt | lv | nb | nl | pl | pt | ro | ru | sk | sl | sv | tr | uk | vi | zh,
+  target_lang?: ar | bg | cs | da | de | de-CH | de-DE | el | en | en-GB | en-US | es | es-419 | es-ES | et | fi | fr | fr-CA | fr-FR | he | hu | id | it | ja | ko | lt | lv | nb | nl | pl | pt | pt-BR | pt-PT | ro | ru | sk | sl | sv | tr | uk | vi | zh | zh-Hans | zh-Hant,
+  entries?: string,
+  entries_format?: tsv | csv
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glossary_id` | `string \| null` | No | A unique ID assigned to a glossary. |
+| `name` | `string \| null` | No | Name associated with the glossary. |
+| `dictionaries` | `object[] \| null` | No | List of dictionaries contained in this glossary. Each dictionary contains a source and target language, as well as pairs of source and target entries. |
+| `creation_time` | `string \| null` | No | The creation time of the glossary in the ISO 8601-1:2019 format (e.g.: `2021-08-03T14:16:18.329Z`). |
+
+<AccordionGroup>
+<Accordion title="dictionaries full type">
+
+```text
+{
+  source_lang?: string | null,
+  target_lang?: string | null,
+  entries?: string | null,
+  entries_format?: string | null,
+  entry_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`glossaries.delete`
+
+Deletes the specified glossary.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deepl.api.glossaries.delete({ glossary_id: 'def3a26b-3e84-45b3-84ae-0c0aaf3525f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glossary_id` | `string` | Yes | A unique ID assigned to the glossary. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | DeepL accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteDictionary
+
+`glossaries.deleteDictionary`
+
+Deletes the dictionary associated with the given language pair with the given glossary ID.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deepl.api.glossaries.deleteDictionary({ glossary_id: 'def3a26b-3e84-45b3-84ae-0c0aaf3525f7', source_lang: 'ar', target_lang: 'ar' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glossary_id` | `string` | Yes | A unique ID assigned to the glossary. |
+| `source_lang` | `ar \| bg \| cs \| da \| de \| el \| en \| es \| et \| fi \| fr \| he \| hu \| id \| it \| ja \| ko \| lt \| lv \| nb \| nl \| pl \| pt \| ro \| ru \| sk \| sl \| sv \| tr \| uk \| vi \| zh` | Yes | The language in which the source texts in the glossary are specified. |
+| `target_lang` | `ar \| bg \| cs \| da \| de \| de-CH \| de-DE \| el \| en \| en-GB \| en-US \| es \| es-419 \| es-ES \| et \| fi \| fr \| fr-CA \| fr-FR \| he \| hu \| id \| it \| ja \| ko \| lt \| lv \| nb \| nl \| pl \| pt \| pt-BR \| pt-PT \| ro \| ru \| sk \| sl \| sv \| tr \| uk \| vi \| zh \| zh-Hans \| zh-Hant` | Yes | The language in which the target texts in the dictionary are specified. Besides the base languages, the target can be one of these variants: `de-CH`, `de-DE`, `en-GB`, `en-US`, `es-419`, `es-ES`, `fr-CA`, `fr-FR`, `pt-BR`, `pt-PT`, `zh-Hans`, or `zh-Hant`. Source languages are always base languages. The current list is returned by `GET /v3/languages?resource=glossary`. A dictionary with a base target, such as `de`, applies when translating into that language and any of its variants. A dictionary with a variant target, such as `de-CH`, applies only when translating into that exact variant. Within one glossary, each language family uses either the base language or its variants as targets, not both. For example, `de-CH` and `de-DE` can be combined, but `de` and `de-DE` cannot. Adding a dictionary that breaks this rule returns a 400 error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | DeepL accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`glossaries.get`
+
+Retrieve Glossary Details.
+
+**Risk:** `read`
+
+```ts
+await corsair.deepl.api.glossaries.get({ glossary_id: 'def3a26b-3e84-45b3-84ae-0c0aaf3525f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glossary_id` | `string` | Yes | A unique ID assigned to the glossary. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glossary_id` | `string \| null` | No | A unique ID assigned to a glossary. |
+| `name` | `string \| null` | No | Name associated with the glossary. |
+| `dictionaries` | `object[] \| null` | No | List of dictionaries contained in this glossary. Each dictionary contains a source and target language, as well as pairs of source and target entries. |
+| `creation_time` | `string \| null` | No | The creation time of the glossary in the ISO 8601-1:2019 format (e.g.: `2021-08-03T14:16:18.329Z`). |
+
+<AccordionGroup>
+<Accordion title="dictionaries full type">
+
+```text
+{
+  source_lang?: string | null,
+  target_lang?: string | null,
+  entries?: string | null,
+  entries_format?: string | null,
+  entry_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEntries
+
+`glossaries.getEntries`
+
+Retrieve Glossary Entries.
+
+**Risk:** `read`
+
+```ts
+await corsair.deepl.api.glossaries.getEntries({ glossary_id: 'def3a26b-3e84-45b3-84ae-0c0aaf3525f7', source_lang: 'ar', target_lang: 'ar' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glossary_id` | `string` | Yes | A unique ID assigned to the glossary. |
+| `source_lang` | `ar \| bg \| cs \| da \| de \| el \| en \| es \| et \| fi \| fr \| he \| hu \| id \| it \| ja \| ko \| lt \| lv \| nb \| nl \| pl \| pt \| ro \| ru \| sk \| sl \| sv \| tr \| uk \| vi \| zh` | Yes | The language in which the source texts in the glossary are specified. |
+| `target_lang` | `ar \| bg \| cs \| da \| de \| de-CH \| de-DE \| el \| en \| en-GB \| en-US \| es \| es-419 \| es-ES \| et \| fi \| fr \| fr-CA \| fr-FR \| he \| hu \| id \| it \| ja \| ko \| lt \| lv \| nb \| nl \| pl \| pt \| pt-BR \| pt-PT \| ro \| ru \| sk \| sl \| sv \| tr \| uk \| vi \| zh \| zh-Hans \| zh-Hant` | Yes | The language in which the target texts in the dictionary are specified. Besides the base languages, the target can be one of these variants: `de-CH`, `de-DE`, `en-GB`, `en-US`, `es-419`, `es-ES`, `fr-CA`, `fr-FR`, `pt-BR`, `pt-PT`, `zh-Hans`, or `zh-Hant`. Source languages are always base languages. The current list is returned by `GET /v3/languages?resource=glossary`. A dictionary with a base target, such as `de`, applies when translating into that language and any of its variants. A dictionary with a variant target, such as `de-CH`, applies only when translating into that exact variant. Within one glossary, each language family uses either the base language or its variants as targets, not both. For example, `de-CH` and `de-DE` can be combined, but `de` and `de-DE` cannot. Adding a dictionary that breaks this rule returns a 400 error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dictionaries` | `object[] \| null` | No | The dictionaries of the glossary, each with its entries in the requested format. |
+
+<AccordionGroup>
+<Accordion title="dictionaries full type">
+
+```text
+{
+  source_lang?: string | null,
+  target_lang?: string | null,
+  entries?: string | null,
+  entries_format?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`glossaries.list`
+
+List all glossaries and their meta-information, but not the glossary entries.
+
+**Risk:** `read`
+
+```ts
+await corsair.deepl.api.glossaries.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glossaries` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="glossaries full type">
+
+```text
+{
+  glossary_id?: string | null,
+  name?: string | null,
+  dictionaries?: {
+    source_lang?: string | null,
+    target_lang?: string | null,
+    entries?: string | null,
+    entries_format?: string | null,
+    entry_count?: number | null
+  }[] | null,
+  creation_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceDictionary
+
+`glossaries.replaceDictionary`
+
+Replaces or creates a dictionary in the glossary with the specified entries.
+
+**Risk:** `write`
+
+```ts
+await corsair.deepl.api.glossaries.replaceDictionary({
+	glossary_id: 'def3a26b-3e84-45b3-84ae-0c0aaf3525f7',
+	source_lang: 'en',
+	target_lang: 'de',
+	entries: 'hello	hallo',
+	entries_format: 'tsv',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glossary_id` | `string` | Yes | A unique ID assigned to the glossary. |
+| `source_lang` | `ar \| bg \| cs \| da \| de \| el \| en \| es \| et \| fi \| fr \| he \| hu \| id \| it \| ja \| ko \| lt \| lv \| nb \| nl \| pl \| pt \| ro \| ru \| sk \| sl \| sv \| tr \| uk \| vi \| zh` | No | The language in which the source texts in the glossary are specified. |
+| `target_lang` | `ar \| bg \| cs \| da \| de \| de-CH \| de-DE \| el \| en \| en-GB \| en-US \| es \| es-419 \| es-ES \| et \| fi \| fr \| fr-CA \| fr-FR \| he \| hu \| id \| it \| ja \| ko \| lt \| lv \| nb \| nl \| pl \| pt \| pt-BR \| pt-PT \| ro \| ru \| sk \| sl \| sv \| tr \| uk \| vi \| zh \| zh-Hans \| zh-Hant` | No | The language in which the target texts in the dictionary are specified. Besides the base languages, the target can be one of these variants: `de-CH`, `de-DE`, `en-GB`, `en-US`, `es-419`, `es-ES`, `fr-CA`, `fr-FR`, `pt-BR`, `pt-PT`, `zh-Hans`, or `zh-Hant`. Source languages are always base languages. The current list is returned by `GET /v3/languages?resource=glossary`. A dictionary with a base target, such as `de`, applies when translating into that language and any of its variants. A dictionary with a variant target, such as `de-CH`, applies only when translating into that exact variant. Within one glossary, each language family uses either the base language or its variants as targets, not both. For example, `de-CH` and `de-DE` can be combined, but `de` and `de-DE` cannot. Adding a dictionary that breaks this rule returns a 400 error. |
+| `entries` | `string` | No | The entries of the glossary. The entries have to be specified in the format provided by the `entries_format` parameter. |
+| `entries_format` | `tsv \| csv` | No | The format in which the glossary entries are provided. Formats currently available: - `tsv` (default) - tab-separated values - `csv` - comma-separated values See [Supported Glossary Formats](/docs/customize/managing-glossaries#entry-formats) for details about each format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_lang` | `string \| null` | No | The language in which the source texts in the glossary are specified. |
+| `target_lang` | `string \| null` | No | The language in which the target texts in the dictionary are specified. Besides the base languages, the target can be one of these variants: `de-CH`, `de-DE`, `en-GB`, `en-US`, `es-419`, `es-ES`, `fr-CA`, `fr-FR`, `pt-BR`, `pt-PT`, `zh-Hans`, or `zh-Hant`. Source languages are always base languages. The current list is returned by `GET /v3/languages?resource=glossary`. A dictionary with a base target, such as `de`, applies when translating into that language and any of its variants. A dictionary with a variant target, such as `de-CH`, applies only when translating into that exact variant. Within one glossary, each language family uses either the base language or its variants as targets, not both. For example, `de-CH` and `de-DE` can be combined, but `de` and `de-DE` cannot. Adding a dictionary that breaks this rule returns a 400 error. |
+| `entry_count` | `number \| null` | No | The number of entries in the glossary. |
+
+
+
+---
+
+## update
+
+`glossaries.update`
+
+Edit glossary details.
+
+**Risk:** `write`
+
+```ts
+await corsair.deepl.api.glossaries.update({ glossary_id: 'def3a26b-3e84-45b3-84ae-0c0aaf3525f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glossary_id` | `string` | Yes | A unique ID assigned to the glossary. |
+| `name` | `string` | No | A unique ID assigned to a glossary. |
+| `dictionaries` | `object[]` | No | Dictionaries to edit the glossary with. Currently only supports 0 or 1 dictionaries in the array. |
+
+<AccordionGroup>
+<Accordion title="dictionaries full type">
+
+```text
+{
+  source_lang?: ar | bg | cs | da | de | el | en | es | et | fi | fr | he | hu | id | it | ja | ko | lt | lv | nb | nl | pl | pt | ro | ru | sk | sl | sv | tr | uk | vi | zh,
+  target_lang?: ar | bg | cs | da | de | de-CH | de-DE | el | en | en-GB | en-US | es | es-419 | es-ES | et | fi | fr | fr-CA | fr-FR | he | hu | id | it | ja | ko | lt | lv | nb | nl | pl | pt | pt-BR | pt-PT | ro | ru | sk | sl | sv | tr | uk | vi | zh | zh-Hans | zh-Hant,
+  entries?: string,
+  entries_format?: tsv | csv
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glossary_id` | `string \| null` | No | A unique ID assigned to a glossary. |
+| `name` | `string \| null` | No | Name associated with the glossary. |
+| `dictionaries` | `object[] \| null` | No | List of dictionaries contained in this glossary. Each dictionary contains a source and target language, as well as pairs of source and target entries. |
+| `creation_time` | `string \| null` | No | The creation time of the glossary in the ISO 8601-1:2019 format (e.g.: `2021-08-03T14:16:18.329Z`). |
+
+<AccordionGroup>
+<Accordion title="dictionaries full type">
+
+```text
+{
+  source_lang?: string | null,
+  target_lang?: string | null,
+  entries?: string | null,
+  entries_format?: string | null,
+  entry_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

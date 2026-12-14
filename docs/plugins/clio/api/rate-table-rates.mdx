@@ -1,0 +1,130 @@
+---
+title: "Clio API: Rate Table Rates"
+sidebarTitle: "Rate Table Rates"
+description: "Clio API reference for Rate Table Rates: 1 `clio.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Clio API reference](/plugins/clio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`rateTableRates.create`
+
+Set a timekeeper's rate in a rate table category from a date. Sets a timekeeper's rate in a Rate Table category from `effective_from`. `rate_table_category` must be a category on `rate_table`. If a rate already starts on that date it's replaced; otherwise a new rate is added, the rate before it now ends the day before, and the new rate runs until the next rate starts. A scheduled removal of the timekeeper from the table is kept. `effective_from` defaults to today and can't be in the past, and an existing rate's date can't be moved: set a rate on the new date instead. `rate` is required; `null` clears the timekeeper's rate from that date, so billing falls back to the next rate source. `effective_until` is worked out from the timeline and can't be set; it's ignored if sent. Clio returns only `id` and `etag` unless `fields` names more: id, etag, rate, effective_from, effective_until, created_at, updated_at, timekeeper, rate_table_category_id, rate_table, rate_table_category, created_by_user. Needs approval: it changes billing, rates, bank, payment or trust-account records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.rateTableRates.create({
+	data: {
+		rate_table: { id: 1 },
+		rate_table_category: { id: 1 },
+		timekeeper: { id: 1 },
+		rate: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  effective_from?: string,
+  rate: number,
+  rate_table: {
+    id: number
+  },
+  rate_table_category: {
+    id: number
+  },
+  timekeeper: {
+    id: number,
+    type?: User | Group
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  rate?: number | string | null,
+  effective_from?: string | number | null,
+  effective_until?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  timekeeper?: {
+  } | null,
+  rate_table_category_id?: number | string | null,
+  rate_table?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    currency_id?: number | string | null,
+    status?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  rate_table_category?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    position?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  created_by_user?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    created_at?: string | number | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    first_name?: string | number | null,
+    id?: number | string | null,
+    initials?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    roles?: (string | number)[] | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    updated_at?: string | number | null,
+    locale?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

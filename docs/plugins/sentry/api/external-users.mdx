@@ -1,0 +1,119 @@
+---
+title: "Sentry API: External Users"
+sidebarTitle: "External Users"
+description: "Sentry API reference for External Users: 3 `sentry.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sentry API reference](/plugins/sentry/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`externalUsers.create`
+
+Create an External User. Link a user from an external provider to a Sentry user. Token scopes (any one): org:admin, org:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.externalUsers.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `user_id` | `number` | Yes | The user ID in Sentry. |
+| `external_name` | `string` | Yes | The associated name for the provider. |
+| `provider` | `github \| github_enterprise \| jira_server \| slack \| slack_staging \| perforce \| gitlab \| cursor_origin \| msteams \| custom_scm` | Yes | The provider of the external actor. * `github` * `github_enterprise` * `jira_server` * `slack` * `slack_staging` * `perforce` * `gitlab` * `cursor_origin` * `msteams` * `custom_scm` |
+| `integration_id` | `number` | Yes | The Integration ID. |
+| `external_id` | `string \| null` | No | The associated user ID for provider. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string \| null` | No | ID of the user or team in the provider |
+| `userId` | `string \| null` | No | ID of the Sentry user. Only set for user mappings |
+| `teamId` | `string \| null` | No | ID of the Sentry team. Only set for team mappings |
+| `id` | `string \| null` | No | ID of the external actor mapping |
+| `provider` | `string \| null` | No | Provider of the external actor, such as github or slack |
+| `externalName` | `string \| null` | No | Name of the user or team in the provider, such as @octocat |
+| `integrationId` | `string \| null` | No | ID of the integration the mapping belongs to |
+
+
+
+---
+
+## delete
+
+`externalUsers.delete`
+
+Delete an External User. Delete the link between a user from an external provider and a Sentry user. Token scopes (any one): org:admin, org:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sentry.api.externalUsers.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `external_user_id` | `number \| string` | Yes | The ID of the external user object. This is returned when creating an external user. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## update
+
+`externalUsers.update`
+
+Update an External User. Update a user in an external provider that is currently linked to a Sentry user. Token scopes (any one): org:admin, org:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.externalUsers.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `external_user_id` | `number \| string` | Yes | The ID of the external user object. This is returned when creating an external user. |
+| `user_id` | `number` | Yes | The user ID in Sentry. |
+| `external_name` | `string` | Yes | The associated name for the provider. |
+| `provider` | `github \| github_enterprise \| jira_server \| slack \| slack_staging \| perforce \| gitlab \| cursor_origin \| msteams \| custom_scm` | Yes | The provider of the external actor. * `github` * `github_enterprise` * `jira_server` * `slack` * `slack_staging` * `perforce` * `gitlab` * `cursor_origin` * `msteams` * `custom_scm` |
+| `integration_id` | `number` | Yes | The Integration ID. |
+| `external_id` | `string \| null` | No | The associated user ID for provider. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string \| null` | No | ID of the user or team in the provider |
+| `userId` | `string \| null` | No | ID of the Sentry user. Only set for user mappings |
+| `teamId` | `string \| null` | No | ID of the Sentry team. Only set for team mappings |
+| `id` | `string \| null` | No | ID of the external actor mapping |
+| `provider` | `string \| null` | No | Provider of the external actor, such as github or slack |
+| `externalName` | `string \| null` | No | Name of the user or team in the provider, such as @octocat |
+| `integrationId` | `string \| null` | No | ID of the integration the mapping belongs to |
+
+
+
+---
+

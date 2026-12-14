@@ -1,0 +1,94 @@
+---
+title: "SAP Emarsys API: Forms"
+sidebarTitle: "Forms"
+description: "SAP Emarsys API reference for Forms: 2 `emarsys.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SAP Emarsys API reference](/plugins/emarsys/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listCustomerForms
+
+`forms.listCustomerForms`
+
+Generates a list of all available forms designed to collect data from contacts, such as registration forms in a web page.
+
+**Risk:** `read`
+
+```ts
+await corsair.emarsys.api.forms.listCustomerForms({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: {
+    id?: number | null,
+    type?: number | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## triggerContactRegistration
+
+`forms.triggerContactRegistration`
+
+Registers a contact in a form and triggers assigned campaigns. For details on the functionality, see New Contact Registrations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.emarsys.api.forms.triggerContactRegistration({ formId: 1, key_id: 'example', external_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `number` | Yes | The identifier of the form as the source of registration. |
+| `key_id` | `string` | Yes | The identifier of the field |
+| `external_id` | `string` | Yes | The value of the contact identifiers to be registered. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: {
+  }[] | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

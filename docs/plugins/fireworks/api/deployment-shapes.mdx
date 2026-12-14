@@ -1,0 +1,376 @@
+---
+title: "Fireworks AI API: Deployment Shapes"
+sidebarTitle: "Deployment Shapes"
+description: "Fireworks AI API reference for Deployment Shapes: 4 `fireworks.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fireworks AI API reference](/plugins/fireworks/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`deploymentShapes.get`
+
+Get Deployment Shape.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireworks.api.deploymentShapes.get({ account_id: 'fireworks', deployment_shape_id: 'a100-80gb-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `readMask` | `string` | No | The fields to be returned in the response. If empty or "*", all fields will be returned. |
+| `skipShapeValidation` | `boolean` | No | If true, returns the latest version regardless of validation status. By default, returns the latest validated version. |
+| `account_id` | `string` | Yes | The Account Id |
+| `deployment_shape_id` | `string` | Yes | The Deployment Shape Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `displayName` | `string \| null` | No | Human-readable display name of the deployment shape. e.g. "My Deployment Shape" Must be fewer than 64 characters long. |
+| `description` | `string \| null` | No | The description of the deployment shape. Must be fewer than 1000 characters long. |
+| `createTime` | `string \| null` | No | The creation time of the deployment shape. |
+| `updateTime` | `string \| null` | No | The update time for the deployment shape. |
+| `createdBy` | `string \| null` | No | The email address of the user who created this deployment shape. |
+| `baseModel` | `string \| null` | No | Mutable, but only via UpdateDeploymentShape and only to a compatible model: one with the same model_type, parameter_count, and embedding status. The derived model_type / parameter_count fields (OUTPUT_ONLY, IMMUTABLE) are therefore preserved across a swap. Any incompatible change is rejected. |
+| `modelType` | `string \| null` | No | The model type of the base model. |
+| `parameterCount` | `string \| null` | No | The parameter count of the base model . |
+| `acceleratorCount` | `number \| null` | No | The number of accelerators used per replica. If not specified, the default is the estimated minimum required by the base model. |
+| `acceleratorType` | `string \| null` | No | — |
+| `precision` | `string \| null` | No | — |
+| `disableDeploymentSizeValidation` | `boolean \| null` | No | If true, the deployment size validation is disabled. |
+| `enableAddons` | `boolean \| null` | No | If true, LORA addons are enabled for deployments created from this shape. Deprecated: set enable_addons on the deployment instead. |
+| `draftTokenCount` | `number \| null` | No | The number of candidate tokens to generate per step for speculative decoding. Optional creation default, applied before model defaults. Explicit deployment values win. |
+| `draftModel` | `string \| null` | No | The draft model name for speculative decoding. e.g. accounts/fireworks/models/my-draft-model Optional creation default, applied before model defaults. Empty leaves model selection unchanged. |
+| `ngramSpeculationLength` | `number \| null` | No | The length of previous input sequence to be considered for N-gram speculation. |
+| `disableSpeculativeDecoding` | `boolean \| null` | No | Creation default used when the request omits its speculation switch and draft settings. A true request switch disables drafting; false or omission inherits this default. Explicit deployment draft fields override shape defaults. |
+| `enableSessionAffinity` | `boolean \| null` | No | Whether to apply sticky routing based on `user` field. |
+| `numLoraDeviceCached` | `number \| null` | No | — |
+| `maxContextLength` | `number \| null` | No | The maximum context length supported by the model (context window). If set to 0 or not specified, the model's default maximum context length will be used. |
+| `presetType` | `string \| null` | No | — |
+| `supportsAutoscaling` | `boolean \| null` | No | Whether deployments created from this shape are autoscaling-eligible. Derived from `engine`, which is superuser-only. |
+
+
+
+---
+
+## versions.get
+
+`deploymentShapes.versions.get`
+
+Get Deployment Shape Version.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireworks.api.deploymentShapes.versions.get({ account_id: 'fireworks', deployment_shape_id: 'a100-80gb-1', version_id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `readMask` | `string` | No | The fields to be returned in the response. If empty or "*", all fields will be returned. |
+| `account_id` | `string` | Yes | The Account Id |
+| `deployment_shape_id` | `string` | Yes | The Deployment Shape Id |
+| `version_id` | `string` | Yes | The Version Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `createTime` | `string \| null` | No | The creation time of the deployment shape version. Lists will be ordered by this field. |
+| `snapshot` | `object \| null` | No | — |
+| `validated` | `boolean \| null` | No | If true, this version has been validated. |
+| `public` | `boolean \| null` | No | If true, this version will be publicly readable. |
+| `latestValidated` | `boolean \| null` | No | If true, this version is the latest validated version. Only one version of the shape can be the latest validated version. |
+| `capabilities` | `string[] \| null` | No | The capabilities supported by this deployment shape version. |
+
+<AccordionGroup>
+<Accordion title="snapshot full type">
+
+```text
+{
+  name?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  createTime?: string | null,
+  updateTime?: string | null,
+  createdBy?: string | null,
+  baseModel?: string | null,
+  modelType?: string | null,
+  parameterCount?: string | null,
+  acceleratorCount?: number | null,
+  acceleratorType?: string | null,
+  precision?: string | null,
+  disableDeploymentSizeValidation?: boolean | null,
+  enableAddons?: boolean | null,
+  draftTokenCount?: number | null,
+  draftModel?: string | null,
+  ngramSpeculationLength?: number | null,
+  disableSpeculativeDecoding?: boolean | null,
+  enableSessionAffinity?: boolean | null,
+  numLoraDeviceCached?: number | null,
+  maxContextLength?: number | null,
+  presetType?: string | null,
+  supportsAutoscaling?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versions.list
+
+`deploymentShapes.versions.list`
+
+List Deployment Shapes Versions.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireworks.api.deploymentShapes.versions.list({ account_id: 'fireworks', deployment_shape_id: 'a100-80gb-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | The maximum number of deployment shape versions to return. The maximum page_size is 200, values above 200 will be coerced to 200. If unspecified, the default is 50. |
+| `pageToken` | `string` | No | A page token, received from a previous ListDeploymentShapeVersions call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to ListDeploymentShapeVersions must match the call that provided the page token. |
+| `filter` | `string` | No | Only deployment shape versions satisfying the provided filter (if specified) will be returned. See https://google.aip.dev/160 for the filter grammar. |
+| `orderBy` | `string` | No | A comma-separated list of fields to order by. e.g. "foo,bar" The default sort order is ascending. To specify a descending order for a field, append a " desc" suffix. e.g. "foo desc,bar" Subfields are specified with a "." character. e.g. "foo.bar" If not specified, the default order is by "create_time". |
+| `readMask` | `string` | No | The fields to be returned in the response. If empty or "*", all fields will be returned. |
+| `account_id` | `string` | Yes | The Account Id |
+| `deployment_shape_id` | `string` | Yes | The Deployment Shape Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentShapeVersions` | `object[] \| null` | No | — |
+| `nextPageToken` | `string \| null` | No | A token, which can be sent as `page_token` to retrieve the next page. If this field is omitted, there are no subsequent pages. |
+| `totalSize` | `number \| null` | No | The total number of deployment shape versions. |
+
+<AccordionGroup>
+<Accordion title="deploymentShapeVersions full type">
+
+```text
+{
+  name?: string | null,
+  createTime?: string | null,
+  snapshot?: {
+    name?: string | null,
+    displayName?: string | null,
+    description?: string | null,
+    createTime?: string | null,
+    updateTime?: string | null,
+    createdBy?: string | null,
+    baseModel?: string | null,
+    modelType?: string | null,
+    parameterCount?: string | null,
+    acceleratorCount?: number | null,
+    acceleratorType?: string | null,
+    precision?: string | null,
+    disableDeploymentSizeValidation?: boolean | null,
+    enableAddons?: boolean | null,
+    draftTokenCount?: number | null,
+    draftModel?: string | null,
+    ngramSpeculationLength?: number | null,
+    disableSpeculativeDecoding?: boolean | null,
+    enableSessionAffinity?: boolean | null,
+    numLoraDeviceCached?: number | null,
+    maxContextLength?: number | null,
+    presetType?: string | null,
+    supportsAutoscaling?: boolean | null
+  } | null,
+  validated?: boolean | null,
+  public?: boolean | null,
+  latestValidated?: boolean | null,
+  capabilities?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versions.match
+
+`deploymentShapes.versions.match`
+
+Match Deployment Shape Versions.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireworks.api.deploymentShapes.versions.match({
+	account_id: 'fireworks',
+	createDeploymentRequest: {
+		parent: 'accounts/fireworks',
+		deployment: { baseModel: 'accounts/fireworks/models/llama-v3p1-8b-instruct' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | The Account Id |
+| `createDeploymentRequest` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="createDeploymentRequest full type">
+
+```text
+{
+  parent: string,
+  deployment: {
+    displayName?: string,
+    description?: string,
+    annotations?: Record<string, string>,
+    minReplicaCount?: number,
+    maxReplicaCount?: number,
+    maxWithRevocableReplicaCount?: number,
+    autoscalingPolicy?: {
+      scaleUpWindow?: string,
+      scaleDownWindow?: string,
+      scaleToZeroWindow?: string,
+      loadTargets?: Record<string, number>,
+      scalingSchedules?: Record<string, {
+        minReplicaCount: number,
+        schedule: string,
+        duration: string,
+        timezone: string,
+        description?: string,
+        disabled?: boolean
+      }>
+    },
+    baseModel: string,
+    acceleratorCount?: number,
+    acceleratorType?: ACCELERATOR_TYPE_UNSPECIFIED | NVIDIA_A100_80GB | NVIDIA_H100_80GB | AMD_MI300X_192GB | NVIDIA_A10G_24GB | NVIDIA_A100_40GB | NVIDIA_L4_24GB | NVIDIA_H200_141GB | NVIDIA_B200_180GB | AMD_MI325X_256GB | AMD_MI350X_288GB | NVIDIA_B300_288GB | NVIDIA_GB200 | NVIDIA_GB300 | NVIDIA_VR200 | AMD_MI355X | AMD_MI455X,
+    precision?: PRECISION_UNSPECIFIED | FP16 | FP8 | FP8_MM | FP8_AR | FP8_MM_KV_ATTN | FP8_KV | FP8_MM_V2 | FP8_V2 | FP8_MM_KV_ATTN_V2 | NF4 | FP4 | BF16 | FP4_BLOCKSCALED_MM | FP4_MX_MOE,
+    maxConcurrencyPerReplica?: number,
+    enableAddons?: boolean,
+    draftTokenCount?: number,
+    draftModel?: string,
+    ngramSpeculationLength?: number,
+    enableSessionAffinity?: boolean,
+    directRouteApiKeys?: string[],
+    numPeftDeviceCached?: number,
+    directRouteType?: DIRECT_ROUTE_TYPE_UNSPECIFIED | INTERNET | GCP_PRIVATE_SERVICE_CONNECT | AWS_PRIVATELINK,
+    deploymentTemplate?: string,
+    autoTune?: {
+      longPrompt?: boolean
+    },
+    placement?: {
+      region?: REGION_UNSPECIFIED | US_IOWA_1 | US_VIRGINIA_1 | US_VIRGINIA_2 | US_ILLINOIS_1 | AP_TOKYO_1 | US_ARIZONA_1 | US_TEXAS_1 | US_ILLINOIS_2 | EU_FRANKFURT_1 | US_TEXAS_2 | EU_ICELAND_2 | US_WASHINGTON_1 | US_WASHINGTON_2 | US_WASHINGTON_3 | AP_TOKYO_2 | US_CALIFORNIA_1 | US_UTAH_1 | US_ARIZONA_3 | US_GEORGIA_1 | US_GEORGIA_2 | US_WASHINGTON_4 | NA_BRITISHCOLUMBIA_1 | US_GEORGIA_4 | US_NEWYORK_1 | EU_NETHERLANDS_1 | US_WASHINGTON_5 | US_MINNESOTA_1 | US_CALIFORNIA_2 | NA_BRITISHCOLUMBIA_2 | AP_MALAYSIA_2 | US_OREGON_1 | NA_BRITISHCOLUMBIA_3 | AP_NEWSOUTHWALES_1 | AP_TAIWAN_1 | AP_INDIA_1 | AP_MALAYSIA_3 | AP_INDIA_3,
+      multiRegion?: MULTI_REGION_UNSPECIFIED | GLOBAL | US | EUROPE | APAC | CANADA | NOT_US | NA,
+      regions?: (REGION_UNSPECIFIED | US_IOWA_1 | US_VIRGINIA_1 | US_VIRGINIA_2 | US_ILLINOIS_1 | AP_TOKYO_1 | US_ARIZONA_1 | US_TEXAS_1 | US_ILLINOIS_2 | EU_FRANKFURT_1 | US_TEXAS_2 | EU_ICELAND_2 | US_WASHINGTON_1 | US_WASHINGTON_2 | US_WASHINGTON_3 | AP_TOKYO_2 | US_CALIFORNIA_1 | US_UTAH_1 | US_ARIZONA_3 | US_GEORGIA_1 | US_GEORGIA_2 | US_WASHINGTON_4 | NA_BRITISHCOLUMBIA_1 | US_GEORGIA_4 | US_NEWYORK_1 | EU_NETHERLANDS_1 | US_WASHINGTON_5 | US_MINNESOTA_1 | US_CALIFORNIA_2 | NA_BRITISHCOLUMBIA_2 | AP_MALAYSIA_2 | US_OREGON_1 | NA_BRITISHCOLUMBIA_3 | AP_NEWSOUTHWALES_1 | AP_TAIWAN_1 | AP_INDIA_1 | AP_MALAYSIA_3 | AP_INDIA_3)[]
+    },
+    maxContextLength?: number,
+    disableDeploymentSizeValidation?: boolean,
+    enableHotLoad?: boolean,
+    hotLoadBucketType?: BUCKET_TYPE_UNSPECIFIED | MINIO | S3 | NEBIUS | FW_HOSTED,
+    enableHotReloadLatestAddon?: boolean,
+    deploymentShape?: string,
+    activeModelVersion?: string,
+    targetModelVersion?: string,
+    hotLoadBucketUrl?: string,
+    pricingPlanId?: string,
+    hideAcceleratorCount?: boolean,
+    hotLoadTrainerJob?: string,
+    hideReplicaCount?: boolean,
+    hotLoadTransitionType?: HOT_LOAD_TRANSITION_TYPE_UNSPECIFIED | ASYNC | SYNC,
+    preemptible?: boolean,
+    reservationTarget?: string,
+    tenantId?: string,
+    rateLimitLoadTargets?: Record<string, number>
+  },
+  disableAutoDeploy?: boolean,
+  disableSpeculativeDecoding?: boolean,
+  deploymentId?: string,
+  validateOnly?: boolean,
+  skipShapeValidation?: boolean,
+  skipImageTagValidation?: boolean,
+  acceptShapelessRisk?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentShapeVersions` | `object[] \| null` | No | — |
+| `nextPageToken` | `string \| null` | No | A token, which can be sent as `page_token` to retrieve the next page. If this field is omitted, there are no subsequent pages. |
+| `totalSize` | `number \| null` | No | The total number of deployment shape versions. |
+
+<AccordionGroup>
+<Accordion title="deploymentShapeVersions full type">
+
+```text
+{
+  name?: string | null,
+  createTime?: string | null,
+  snapshot?: {
+    name?: string | null,
+    displayName?: string | null,
+    description?: string | null,
+    createTime?: string | null,
+    updateTime?: string | null,
+    createdBy?: string | null,
+    baseModel?: string | null,
+    modelType?: string | null,
+    parameterCount?: string | null,
+    acceleratorCount?: number | null,
+    acceleratorType?: string | null,
+    precision?: string | null,
+    disableDeploymentSizeValidation?: boolean | null,
+    enableAddons?: boolean | null,
+    draftTokenCount?: number | null,
+    draftModel?: string | null,
+    ngramSpeculationLength?: number | null,
+    disableSpeculativeDecoding?: boolean | null,
+    enableSessionAffinity?: boolean | null,
+    numLoraDeviceCached?: number | null,
+    maxContextLength?: number | null,
+    presetType?: string | null,
+    supportsAutoscaling?: boolean | null
+  } | null,
+  validated?: boolean | null,
+  public?: boolean | null,
+  latestValidated?: boolean | null,
+  capabilities?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

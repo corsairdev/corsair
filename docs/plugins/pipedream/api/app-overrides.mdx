@@ -1,0 +1,337 @@
+---
+title: "Pipedream API: App Overrides"
+sidebarTitle: "App Overrides"
+description: "Pipedream API reference for App Overrides: 5 `pipedream.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pipedream API reference](/plugins/pipedream/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`appOverrides.create`
+
+Create an app override with pre-defined custom field values.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipedream.api.appOverrides.create({ project_id: 'proj_BgsRyvp', app: 'google_sheets', name: 'Sheets for EU tenants' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `app` | `string` | Yes | The app's ID or name slug |
+| `name` | `string` | Yes | Name of the override, unique per owner |
+| `oauth_app_id` | `string` | No | Hash ID of the custom OAuth client to use |
+| `cfmap` | `Record<string, any>` | No | Pre-defined custom field values, keyed by the app's custom field names. Sensitive (password-type) fields are rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Hash ID for the app override |
+| `name` | `string \| null` | No | Name of the override, unique per owner |
+| `app` | `object \| null` | No | Response object for a Pipedream app's metadata |
+| `oauth_app_id` | `string \| null` | No | Hash ID of the custom OAuth client the override selects, if any |
+| `cfmap` | `Record<string, any> \| null` | No | Pre-defined custom field values, keyed by the app's custom field names. Sensitive (password-type) fields cannot be pre-defined. |
+| `owner_id` | `string \| null` | No | Hash ID of the owner: the workspace (o_...) or the project (proj_...) |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="app full type">
+
+```text
+{
+  id?: string | null,
+  name_slug?: string | null,
+  name?: string | null,
+  auth_type?: string | null,
+  description?: string | null,
+  img_src?: string | null,
+  custom_fields_json?: string | null,
+  categories?: string[] | null,
+  featured_weight?: number | null,
+  scope_profiles?: {
+    name?: string | null,
+    scopes?: string[] | null
+  }[] | null,
+  oauth_app_id?: string | null,
+  scopes?: string[] | null,
+  additional_scopes?: string[] | null,
+  scope_labels?: {
+    scopes?: string | null,
+    additional_scopes?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`appOverrides.delete`
+
+Delete an app override without affecting accounts already connected with it. Needs approval: Deletes the app override; accounts already connected with it keep working.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipedream.api.appOverrides.delete({ project_id: 'proj_BgsRyvp', id: 'ao_2mGx7b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pipedream accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`appOverrides.list`
+
+List the app overrides available to the project, including the parent workspace's.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipedream.api.appOverrides.list({ project_id: 'proj_BgsRyvp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `after` | `string` | No | The cursor to start from for pagination |
+| `before` | `string` | No | The cursor to end before for pagination |
+| `limit` | `number` | No | The maximum number of results to return |
+| `app` | `string` | No | Only return overrides for this app (ID or name slug) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  app?: {
+    id?: string | null,
+    name_slug?: string | null,
+    name?: string | null,
+    auth_type?: string | null,
+    description?: string | null,
+    img_src?: string | null,
+    custom_fields_json?: string | null,
+    categories?: string[] | null,
+    featured_weight?: number | null,
+    scope_profiles?: {
+      name?: string | null,
+      scopes?: string[] | null
+    }[] | null,
+    oauth_app_id?: string | null,
+    scopes?: string[] | null,
+    additional_scopes?: string[] | null,
+    scope_labels?: {
+      scopes?: string | null,
+      additional_scopes?: string | null
+    } | null
+  } | null,
+  oauth_app_id?: string | null,
+  cfmap?: Record<string, any> | null,
+  owner_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  count?: number | null,
+  total_count?: number | null,
+  start_cursor?: string | null,
+  end_cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieve
+
+`appOverrides.retrieve`
+
+Get the configuration of a specific app override.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipedream.api.appOverrides.retrieve({ project_id: 'proj_BgsRyvp', id: 'ao_2mGx7b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Hash ID for the app override |
+| `name` | `string \| null` | No | Name of the override, unique per owner |
+| `app` | `object \| null` | No | Response object for a Pipedream app's metadata |
+| `oauth_app_id` | `string \| null` | No | Hash ID of the custom OAuth client the override selects, if any |
+| `cfmap` | `Record<string, any> \| null` | No | Pre-defined custom field values, keyed by the app's custom field names. Sensitive (password-type) fields cannot be pre-defined. |
+| `owner_id` | `string \| null` | No | Hash ID of the owner: the workspace (o_...) or the project (proj_...) |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="app full type">
+
+```text
+{
+  id?: string | null,
+  name_slug?: string | null,
+  name?: string | null,
+  auth_type?: string | null,
+  description?: string | null,
+  img_src?: string | null,
+  custom_fields_json?: string | null,
+  categories?: string[] | null,
+  featured_weight?: number | null,
+  scope_profiles?: {
+    name?: string | null,
+    scopes?: string[] | null
+  }[] | null,
+  oauth_app_id?: string | null,
+  scopes?: string[] | null,
+  additional_scopes?: string[] | null,
+  scope_labels?: {
+    scopes?: string | null,
+    additional_scopes?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`appOverrides.update`
+
+Update an app override's name, custom field values, or OAuth client selection. Needs approval: Can switch the custom OAuth client (oauth_app_id) that users connect accounts through with this override, and change its pre-defined field values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipedream.api.appOverrides.update({ project_id: 'proj_BgsRyvp', id: 'ao_2mGx7b', name: 'Sheets for EU tenants (v2)' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `name` | `string` | No | Name of the override, unique per owner |
+| `oauth_app_id` | `string \| null` | No | Hash ID of the custom OAuth client to use. Pass null to clear it. |
+| `cfmap` | `Record<string, any>` | No | Pre-defined custom field values, keyed by the app's custom field names. Sensitive (password-type) fields are rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Hash ID for the app override |
+| `name` | `string \| null` | No | Name of the override, unique per owner |
+| `app` | `object \| null` | No | Response object for a Pipedream app's metadata |
+| `oauth_app_id` | `string \| null` | No | Hash ID of the custom OAuth client the override selects, if any |
+| `cfmap` | `Record<string, any> \| null` | No | Pre-defined custom field values, keyed by the app's custom field names. Sensitive (password-type) fields cannot be pre-defined. |
+| `owner_id` | `string \| null` | No | Hash ID of the owner: the workspace (o_...) or the project (proj_...) |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="app full type">
+
+```text
+{
+  id?: string | null,
+  name_slug?: string | null,
+  name?: string | null,
+  auth_type?: string | null,
+  description?: string | null,
+  img_src?: string | null,
+  custom_fields_json?: string | null,
+  categories?: string[] | null,
+  featured_weight?: number | null,
+  scope_profiles?: {
+    name?: string | null,
+    scopes?: string[] | null
+  }[] | null,
+  oauth_app_id?: string | null,
+  scopes?: string[] | null,
+  additional_scopes?: string[] | null,
+  scope_labels?: {
+    scopes?: string | null,
+    additional_scopes?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

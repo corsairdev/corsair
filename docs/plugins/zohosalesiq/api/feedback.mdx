@@ -1,0 +1,315 @@
+---
+title: "Zoho SalesIQ API: Feedback"
+sidebarTitle: "Feedback"
+description: "Zoho SalesIQ API reference for Feedback: 4 `zohosalesiq.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho SalesIQ API reference](/plugins/zohosalesiq/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## exportsFeedbacks
+
+`feedback.exportsFeedbacks`
+
+Export feedback data as CSV or XLSX.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosalesiq.api.feedback.exportsFeedbacks({ format: 'csv', portalid: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_ids` | `string` | No | Pattern for a comma-separated list of numeric IDs |
+| `timezone_offset` | `number \| string` | No | Start time of the data range |
+| `app_ids` | `string` | No | Pattern for a comma-separated list of numeric IDs |
+| `end_time` | `number \| string` | No | End time of the data range |
+| `format` | `string` | Yes | Export file format |
+| `index` | `number \| string` | No | Page number of the list |
+| `visitor_email` | `string` | No | Pattern for a valid email address |
+| `department_ids` | `string` | No | Pattern for a comma-separated list of numeric IDs |
+| `start_time` | `number \| string` | No | Start time of the data range |
+| `password` | `string` | No | Password for the exported file |
+| `operator_ids` | `string` | No | Pattern for a comma-separated list of numeric IDs |
+| `ratings` | `string` | No | Pattern for allowed feedback rating labels: happy, neutral, or sad |
+| `portalid` | `string` | Yes | Pattern for a valid Zoho SalesIQ portal identifier (lowercase alphanumeric with dots and underscores) |
+| `limit` | `number \| string` | No | Limit value for the results |
+| `tag_status` | `string` | No | Pattern matching the literal value untagged for filtering entries without tags |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`feedback.get`
+
+Retrieve a specific feedback entry by its unique feedback ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosalesiq.api.feedback.get({ portalid: '3888833000000114027', feedbackid: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portalid` | `string` | Yes | Pattern for a valid Zoho SalesIQ portal identifier (lowercase alphanumeric with dots and underscores) |
+| `feedbackid` | `string` | Yes | Pattern for a valid feedback entry identifier (numeric, up to 19 digits) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | Canonical API endpoint path that produced this response, relative to the server base URL |
+| `object` | `string \| null` | No | Resource type identifier for the returned entity (e.g., 'feedback' for a single entry or 'feedback_list' for a collection) |
+| `data` | `object \| null` | No | Feedback entry object containing the full rating, visitor, conversation, and attender details |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  attender?: {
+    email?: string | null,
+    display_name?: string | null,
+    type?: string | null,
+    image_url?: string | null,
+    id?: string | null
+  } | null,
+  rating?: {
+    type?: string | null,
+    value?: string | null
+  } | null,
+  chatlet_count?: string | null,
+  feedback_v1?: {
+    type?: string | null,
+    value?: string | null
+  } | null,
+  visitor?: {
+    last_name?: string | null,
+    name?: string | null,
+    first_name?: string | null,
+    supported_operations?: string[] | null,
+    salutation?: string | null
+  } | null,
+  conversation?: {
+    question?: string | null,
+    end_time?: string | null,
+    start_time?: string | null,
+    reference_id?: string | null,
+    notes_available?: string | null,
+    mode?: string | null,
+    id?: string | null
+  } | null,
+  app_id?: string | null,
+  thread_id?: string | null,
+  created_time?: string | null,
+  department_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFeedBackChat
+
+`feedback.getFeedBackChat`
+
+Retrieve feedback for a specific conversation.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosalesiq.api.feedback.getFeedBackChat({ portalid: '3888833000000114027', id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_time` | `number \| string` | No | Start time of the feedback thread |
+| `portalid` | `string` | Yes | Pattern for a valid Zoho SalesIQ portal identifier (lowercase alphanumeric with dots and underscores) |
+| `id` | `string` | Yes | Pattern for a valid numeric resource identifier (up to 19 digits) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | Canonical API endpoint path that produced this response, relative to the server base URL |
+| `object` | `string \| null` | No | Resource type identifier for the returned entity (e.g., 'feedback' for a single entry or 'feedback_list' for a collection) |
+| `data` | `object \| null` | No | Object containing the list of feedback entries and aggregate happiness ratings for the conversation |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  feedback_list?: {
+    feedback?: string | null,
+    end_time?: string | null,
+    rating?: {
+      type?: string | null,
+      value?: string | null
+    } | null,
+    attender?: {
+      email?: string | null,
+      display_name?: string | null,
+      type?: string | null,
+      image_url?: string | null,
+      id?: string | null
+    } | null,
+    fb_id?: string | null,
+    chatlet_count?: number | null,
+    start_time?: string | null,
+    conversation?: {
+      mode?: string | null
+    } | null,
+    chat_id?: string | null,
+    department_id?: string | null,
+    attender_id?: string | null
+  }[] | null,
+  happiness_ratings?: {
+    stars?: {
+      1?: number | null,
+      2?: number | null,
+      3?: number | null,
+      4?: number | null,
+      5?: number | null
+    } | null,
+    reactions?: {
+      sad?: number | null,
+      neutral?: number | null,
+      happy?: number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`feedback.list`
+
+Retrieve a paginated list of feedback entries.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosalesiq.api.feedback.list({ portalid: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_by` | `string` | No | way of listing feedback |
+| `tag_ids` | `string` | No | Pattern for a comma-separated list of numeric IDs |
+| `timezone_offset` | `number \| string` | No | Start time of the data range |
+| `app_ids` | `string` | No | Pattern for a comma-separated list of numeric IDs |
+| `end_time` | `number \| string` | No | End time of the data range |
+| `index` | `number \| string` | No | Page number of the list |
+| `sort_by` | `string` | No | Pattern matching the literal value ctime for sorting by creation time |
+| `visitor_email` | `string` | No | Pattern for a valid email address |
+| `department_ids` | `string` | No | Pattern for a comma-separated list of numeric IDs |
+| `conversation_ids` | `string` | No | Pattern for a comma-separated list of numeric IDs |
+| `start_time` | `number \| string` | No | Start time of the data range |
+| `operator_ids` | `string` | No | Pattern for a comma-separated list of numeric IDs |
+| `ratings` | `string` | No | Pattern for allowed feedback rating values including happy, neutral, sad, and numeric 1-5 |
+| `portalid` | `string` | Yes | Pattern for a valid Zoho SalesIQ portal identifier (lowercase alphanumeric with dots and underscores) |
+| `limit` | `number \| string` | No | Limit value for the results |
+| `tag_status` | `string` | No | Pattern matching the literal value untagged for filtering entries without tags |
+| `sort_order` | `string` | No | sorting order |
+| `visitorid` | `number \| string` | No | The ID of the visitor |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | Canonical API endpoint path that produced this response, relative to the server base URL |
+| `object` | `string \| null` | No | Resource type identifier for the returned entity (e.g., 'feedback' for a single entry or 'feedback_list' for a collection) |
+| `data` | `object[] \| null` | No | Array of feedback entry objects, each containing rating, visitor, conversation, and attender information |
+| `more_data_available` | `boolean \| null` | No | Boolean flag indicating whether additional pages of results exist beyond the current response |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  feedback?: string | null,
+  end_time?: string | null,
+  rating?: {
+    type?: string | null,
+    value?: string | null
+  } | null,
+  question?: string | null,
+  attender?: {
+    email?: string | null,
+    display_name?: string | null,
+    type?: string | null,
+    image_url?: string | null,
+    id?: string | null
+  } | null,
+  notes_available?: boolean | null,
+  start_time?: string | null,
+  visitor?: {
+    last_name?: string | null,
+    name?: string | null,
+    first_name?: string | null,
+    supported_operations?: string[] | null,
+    salutation?: string | null,
+    ip?: string | null
+  } | null,
+  conversation?: {
+    reference_id?: string | null,
+    mode?: string | null,
+    id?: string | null
+  } | null,
+  department_id?: string | null,
+  created_time?: string | null,
+  reference_id?: string | null,
+  attender_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,229 @@
+---
+title: "WordPress API: Comments"
+sidebarTitle: "Comments"
+description: "WordPress API reference for Comments: 5 `wordpress.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [WordPress API reference](/plugins/wordpress/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`comments.create`
+
+Create a comment
+
+**Risk:** `write`
+
+```ts
+await corsair.wordpress.api.comments.create({ post: 12, content: 'Thanks for the write-up.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `author` | `number` | No | The ID of the user object, if author was a user. |
+| `author_email` | `string` | No | Email address for the comment author. |
+| `author_ip` | `string` | No | IP address for the comment author. |
+| `author_name` | `string` | No | Display name for the comment author. |
+| `author_url` | `string` | No | URL for the comment author. |
+| `author_user_agent` | `string` | No | User agent for the comment author. |
+| `content` | `string \| object` | No | The content for the comment. A string, or `{ raw }`. |
+| `date` | `string` | No | The date the comment was published, in the site's timezone. |
+| `date_gmt` | `string` | No | The date the comment was published, as GMT. |
+| `parent` | `number` | No | The ID for the parent of the comment. |
+| `post` | `number` | No | The ID of the associated post object. |
+| `status` | `string` | No | State of the comment. |
+| `meta` | `object` | No | Meta fields. |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+string | {
+  raw?: string
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  _wp_note_status?: resolved | reopen
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `unknown`
+
+
+---
+
+## delete
+
+`comments.delete`
+
+Delete a comment; without force true it goes to the trash
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wordpress.api.comments.delete({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier for the comment. |
+| `force` | `boolean` | No | Whether to bypass Trash and force deletion. |
+| `password` | `string` | No | The password for the parent post of the comment (if the post is password protected). |
+
+
+
+**Output:** `unknown \| unknown`
+
+
+---
+
+## get
+
+`comments.get`
+
+Get one comment
+
+**Risk:** `read`
+
+```ts
+await corsair.wordpress.api.comments.get({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier for the comment. |
+| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
+| `password` | `string` | No | The password for the parent post of the comment (if the post is password protected). |
+
+
+
+**Output:** `unknown`
+
+
+---
+
+## list
+
+`comments.list`
+
+List comments, one page at a time, with search and filters
+
+**Risk:** `read`
+
+```ts
+await corsair.wordpress.api.comments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
+| `page` | `number` | No | Current page of the collection. |
+| `per_page` | `number` | No | Maximum number of items to be returned in result set. |
+| `search` | `string` | No | Limit results to those matching a string. |
+| `after` | `string` | No | Limit response to comments published after a given ISO8601 compliant date. |
+| `author` | `number[]` | No | Limit result set to comments assigned to specific user IDs. Requires authorization. |
+| `author_exclude` | `number[]` | No | Ensure result set excludes comments assigned to specific user IDs. Requires authorization. |
+| `author_email` | `string` | No | Limit result set to that from a specific author email. Requires authorization. |
+| `before` | `string` | No | Limit response to comments published before a given ISO8601 compliant date. |
+| `exclude` | `number[]` | No | Ensure result set excludes specific IDs. |
+| `include` | `number[]` | No | Limit result set to specific IDs. |
+| `offset` | `number` | No | Offset the result set by a specific number of items. |
+| `order` | `asc \| desc` | No | Order sort attribute ascending or descending. |
+| `orderby` | `date \| date_gmt \| id \| include \| post \| parent \| type` | No | Sort collection by comment attribute. |
+| `parent` | `number[]` | No | Limit result set to comments of specific parent IDs. |
+| `parent_exclude` | `number[]` | No | Ensure result set excludes specific parent IDs. |
+| `post` | `number[]` | No | Limit result set to comments assigned to specific post IDs. |
+| `status` | `string` | No | Limit result set to comments assigned a specific status. Requires authorization. |
+| `type` | `string` | No | Limit result set to comments assigned a specific type. Requires authorization. |
+| `password` | `string` | No | The password for the post if it is password protected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `unknown[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set when this page came back full (per_page entries), null once a page comes back short. |
+
+
+
+---
+
+## update
+
+`comments.update`
+
+Update a comment: only the fields you pass change
+
+**Risk:** `write`
+
+```ts
+await corsair.wordpress.api.comments.update({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier for the comment. |
+| `author` | `number` | No | The ID of the user object, if author was a user. |
+| `author_email` | `string` | No | Email address for the comment author. |
+| `author_ip` | `string` | No | IP address for the comment author. |
+| `author_name` | `string` | No | Display name for the comment author. |
+| `author_url` | `string` | No | URL for the comment author. |
+| `author_user_agent` | `string` | No | User agent for the comment author. |
+| `content` | `string \| object` | No | The content for the comment. A string, or `{ raw }`. |
+| `date` | `string` | No | The date the comment was published, in the site's timezone. |
+| `date_gmt` | `string` | No | The date the comment was published, as GMT. |
+| `parent` | `number` | No | The ID for the parent of the comment. |
+| `post` | `number` | No | The ID of the associated post object. |
+| `status` | `string` | No | State of the comment. |
+| `meta` | `object` | No | Meta fields. |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+string | {
+  raw?: string
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  _wp_note_status?: resolved | reopen
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `unknown`
+
+
+---
+

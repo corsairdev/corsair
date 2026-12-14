@@ -1,0 +1,437 @@
+---
+title: "Sage Accounting API: Attachments"
+sidebarTitle: "Attachments"
+description: "Sage Accounting API reference for Attachments: 6 `sageaccounting.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sage Accounting API reference](/plugins/sageaccounting/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`attachments.create`
+
+Creates a Attachment in Sage Accounting. Available for Accounting Plus: CA, GB, IE; Accounting Standard: GB, IE; Accounting Start: CA, GB, IE.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageaccounting.api.attachments.create({
+	attachment: { file: 'example', file_name: 'example', mime_type: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+{
+  file: string,
+  file_name: string,
+  mime_type: string,
+  description?: string,
+  file_extension?: string,
+  transaction_id?: string,
+  file_size?: number,
+  attachment_context_type_id?: string,
+  attachment_context_id?: string,
+  is_public?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for the item |
+| `displayed_as` | `string \| null` | No | The name of the resource |
+| `$path` | `string \| null` | No | The API path for the resource |
+| `deleted_at` | `string \| null` | No | The datetime when the item was deleted |
+| `file` | `string \| null` | No | The base64 encoded representation of the file |
+| `mime_type` | `string \| null` | No | The mime type of the attachment |
+| `description` | `string \| null` | No | The description of the attachment |
+| `file_extension` | `string \| null` | No | The file extension of the attachment |
+| `transaction` | `object \| null` | No | ### Endpoint Availability * Accounting Plus: 🇨🇦, 🇬🇧, 🇮🇪 * Accounting Standard: 🇬🇧, 🇮🇪 * Accounting Start: 🇨🇦, 🇬🇧, 🇮🇪 |
+| `file_size` | `number \| null` | No | The file size of the attachment in Bytes |
+| `file_name` | `string \| null` | No | The file name of the attachment |
+| `$file_path` | `string \| null` | No | The file path of the attachment |
+| `attachment_context_type` | `object \| null` | No | ### Endpoint Availability * Accounting Plus: 🇨🇦, 🇬🇧, 🇮🇪 * Accounting Standard: 🇬🇧, 🇮🇪 * Accounting Start: 🇨🇦, 🇬🇧, 🇮🇪 |
+| `attachment_context` | `object \| null` | No | ### Endpoint Availability * Accounting Plus: 🇨🇦, 🇬🇧, 🇮🇪 * Accounting Standard: 🇬🇧, 🇮🇪 * Accounting Start: 🇨🇦, 🇬🇧, 🇮🇪 |
+| `is_public` | `boolean \| null` | No | Flag to determine whether the attachment should be visible to customers |
+| `created_at` | `string \| null` | No | The datetime when the attachment was created |
+| `updated_at` | `string \| null` | No | The datetime when the attachment was last updated |
+
+<AccordionGroup>
+<Accordion title="transaction full type">
+
+```text
+{
+  id?: string | null,
+  displayed_as?: string | null,
+  $path?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachment_context_type full type">
+
+```text
+{
+  id?: string | null,
+  displayed_as?: string | null,
+  $path?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachment_context full type">
+
+```text
+{
+  id?: string | null,
+  displayed_as?: string | null,
+  $path?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`attachments.delete`
+
+Deletes a Attachment in Sage Accounting. Available for Accounting Plus: CA, GB, IE; Accounting Standard: GB, IE; Accounting Start: CA, GB, IE.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageaccounting.api.attachments.delete({ key: 'bb8a5c50b8304c08b7c368b4686496c6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | The Attachment Key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SageAccounting accepted the call; it answered with no body. |
+
+
+
+---
+
+## download
+
+`attachments.download`
+
+Returns an Attachment File in Sage Accounting. Available for Accounting Plus: CA, GB, IE; Accounting Standard: GB, IE; Accounting Start: CA, GB, IE.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageaccounting.api.attachments.download({ key: 'bb8a5c50b8304c08b7c368b4686496c6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | The Attachment Key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`attachments.get`
+
+Returns a Attachment in Sage Accounting. Available for Accounting Plus: CA, GB, IE; Accounting Standard: GB, IE; Accounting Start: CA, GB, IE.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageaccounting.api.attachments.get({ key: 'bb8a5c50b8304c08b7c368b4686496c6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | The Attachment Key. |
+| `attributes` | `string` | No | Specify the attributes that you want to expose for the Attachment (expose all attributes with 'all'). These are in addition to the base attributes (name, path) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for the item |
+| `displayed_as` | `string \| null` | No | The name of the resource |
+| `$path` | `string \| null` | No | The API path for the resource |
+| `deleted_at` | `string \| null` | No | The datetime when the item was deleted |
+| `file` | `string \| null` | No | The base64 encoded representation of the file |
+| `mime_type` | `string \| null` | No | The mime type of the attachment |
+| `description` | `string \| null` | No | The description of the attachment |
+| `file_extension` | `string \| null` | No | The file extension of the attachment |
+| `transaction` | `object \| null` | No | ### Endpoint Availability * Accounting Plus: 🇨🇦, 🇬🇧, 🇮🇪 * Accounting Standard: 🇬🇧, 🇮🇪 * Accounting Start: 🇨🇦, 🇬🇧, 🇮🇪 |
+| `file_size` | `number \| null` | No | The file size of the attachment in Bytes |
+| `file_name` | `string \| null` | No | The file name of the attachment |
+| `$file_path` | `string \| null` | No | The file path of the attachment |
+| `attachment_context_type` | `object \| null` | No | ### Endpoint Availability * Accounting Plus: 🇨🇦, 🇬🇧, 🇮🇪 * Accounting Standard: 🇬🇧, 🇮🇪 * Accounting Start: 🇨🇦, 🇬🇧, 🇮🇪 |
+| `attachment_context` | `object \| null` | No | ### Endpoint Availability * Accounting Plus: 🇨🇦, 🇬🇧, 🇮🇪 * Accounting Standard: 🇬🇧, 🇮🇪 * Accounting Start: 🇨🇦, 🇬🇧, 🇮🇪 |
+| `is_public` | `boolean \| null` | No | Flag to determine whether the attachment should be visible to customers |
+| `created_at` | `string \| null` | No | The datetime when the attachment was created |
+| `updated_at` | `string \| null` | No | The datetime when the attachment was last updated |
+
+<AccordionGroup>
+<Accordion title="transaction full type">
+
+```text
+{
+  id?: string | null,
+  displayed_as?: string | null,
+  $path?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachment_context_type full type">
+
+```text
+{
+  id?: string | null,
+  displayed_as?: string | null,
+  $path?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachment_context full type">
+
+```text
+{
+  id?: string | null,
+  displayed_as?: string | null,
+  $path?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`attachments.list`
+
+Returns all Attachments in Sage Accounting. Available for Accounting Plus: CA, GB, IE; Accounting Standard: GB, IE; Accounting Start: CA, GB, IE.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageaccounting.api.attachments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment_context_id` | `string` | No | Use this to filter Attachments by attachment_context_id. Requires filtering by attachment_context_type_id as well |
+| `attachment_context_type_id` | `string` | No | Use this to filter Attachments by attachment_context_type_id. Requires filtering by attachment_context_id as well |
+| `legacy_attachment_context_type` | `string` | No | — |
+| `legacy_attachment_context_id` | `number` | No | — |
+| `updated_or_created_since` | `string` | No | Use this to limit the response to Attachments changed since a given date (format: YYYY-MM-DDT(+\|-)hh:mm) or date-time (format: YYYY-MM-DDThh:mm:ss(+\|-)hh:mm). Inclusive of the passed timestamp. |
+| `deleted_since` | `string` | No | Use this to limit the response to Attachments deleted since a given date (format: YYYY-MM-DDT(+\|-)hh:mm) or date-time (format: YYYY-MM-DDThh:mm:ss(+\|-)hh:mm). Not inclusive of the passed timestamp. |
+| `items_per_page` | `number` | No | Returns the given number of Attachments per request. |
+| `page` | `number` | No | Go to specific page of Attachments |
+| `attributes` | `string` | No | Specify the attributes that you want to expose for the Attachments (expose all attributes with 'all'). These are in addition to the base attributes (name, path) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  displayed_as?: string | null,
+  $path?: string | null,
+  deleted_at?: string | null,
+  file?: string | null,
+  mime_type?: string | null,
+  description?: string | null,
+  file_extension?: string | null,
+  transaction?: {
+    id?: string | null,
+    displayed_as?: string | null,
+    $path?: string | null
+  } | null,
+  file_size?: number | null,
+  file_name?: string | null,
+  $file_path?: string | null,
+  attachment_context_type?: {
+    id?: string | null,
+    displayed_as?: string | null,
+    $path?: string | null
+  } | null,
+  attachment_context?: {
+    id?: string | null,
+    displayed_as?: string | null,
+    $path?: string | null
+  } | null,
+  is_public?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`attachments.update`
+
+Updates a Attachment in Sage Accounting. Available for Accounting Plus: CA, GB, IE; Accounting Standard: GB, IE; Accounting Start: CA, GB, IE.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageaccounting.api.attachments.update({
+	key: 'bb8a5c50b8304c08b7c368b4686496c6',
+	attachment: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | The Attachment Key. |
+| `attachment` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+{
+  file?: string,
+  file_name?: string,
+  mime_type?: string,
+  description?: string,
+  file_extension?: string,
+  transaction_id?: string,
+  file_size?: number,
+  attachment_context_type_id?: string,
+  attachment_context_id?: string,
+  is_public?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for the item |
+| `displayed_as` | `string \| null` | No | The name of the resource |
+| `$path` | `string \| null` | No | The API path for the resource |
+| `deleted_at` | `string \| null` | No | The datetime when the item was deleted |
+| `file` | `string \| null` | No | The base64 encoded representation of the file |
+| `mime_type` | `string \| null` | No | The mime type of the attachment |
+| `description` | `string \| null` | No | The description of the attachment |
+| `file_extension` | `string \| null` | No | The file extension of the attachment |
+| `transaction` | `object \| null` | No | ### Endpoint Availability * Accounting Plus: 🇨🇦, 🇬🇧, 🇮🇪 * Accounting Standard: 🇬🇧, 🇮🇪 * Accounting Start: 🇨🇦, 🇬🇧, 🇮🇪 |
+| `file_size` | `number \| null` | No | The file size of the attachment in Bytes |
+| `file_name` | `string \| null` | No | The file name of the attachment |
+| `$file_path` | `string \| null` | No | The file path of the attachment |
+| `attachment_context_type` | `object \| null` | No | ### Endpoint Availability * Accounting Plus: 🇨🇦, 🇬🇧, 🇮🇪 * Accounting Standard: 🇬🇧, 🇮🇪 * Accounting Start: 🇨🇦, 🇬🇧, 🇮🇪 |
+| `attachment_context` | `object \| null` | No | ### Endpoint Availability * Accounting Plus: 🇨🇦, 🇬🇧, 🇮🇪 * Accounting Standard: 🇬🇧, 🇮🇪 * Accounting Start: 🇨🇦, 🇬🇧, 🇮🇪 |
+| `is_public` | `boolean \| null` | No | Flag to determine whether the attachment should be visible to customers |
+| `created_at` | `string \| null` | No | The datetime when the attachment was created |
+| `updated_at` | `string \| null` | No | The datetime when the attachment was last updated |
+
+<AccordionGroup>
+<Accordion title="transaction full type">
+
+```text
+{
+  id?: string | null,
+  displayed_as?: string | null,
+  $path?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachment_context_type full type">
+
+```text
+{
+  id?: string | null,
+  displayed_as?: string | null,
+  $path?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachment_context full type">
+
+```text
+{
+  id?: string | null,
+  displayed_as?: string | null,
+  $path?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

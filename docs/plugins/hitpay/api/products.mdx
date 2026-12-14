@@ -1,0 +1,583 @@
+---
+title: "HitPay API: Products"
+sidebarTitle: "Products"
+description: "HitPay API reference for Products: 5 `hitpay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HitPay API reference](/plugins/hitpay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`products.create`
+
+This endpoint allows you to create a product.
+
+**Risk:** `write`
+
+```ts
+await corsair.hitpay.api.products.create({ name: 'Example Customer', price: 15 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the product |
+| `description` | `string` | No | The description of the product |
+| `barcode` | `string` | No | The barcode of the product |
+| `headline` | `string` | No | The headline of the product |
+| `stock_keeping_unit` | `string` | No | The stock keeping unit of the product |
+| `quantity` | `number` | No | The quantity of the product |
+| `quantity_alert_level` | `number` | No | The quantity alert level of the product. It is required when quantity alert level is present. |
+| `currency` | `string` | No | The currency of the product |
+| `price` | `number` | Yes | The price of the product |
+| `category_ids` | `string[]` | No | The list of business product category ids of the product |
+| `channels` | `(online_store \| pos \| invoice)[]` | No | — |
+| `location_ids` | `string[]` | No | — |
+| `locations` | `object[]` | No | — |
+| `open_amount` | `0 \| 1` | No | The open amount of the product |
+| `is_manageable` | `0 \| 1` | No | The is manageable of the product |
+| `is_pinned` | `0 \| 1` | No | The is pinned of the product |
+| `product_weight` | `number` | No | Weight in gram |
+| `delivery_method_required` | `boolean` | No | — |
+| `variations` | `object[]` | No | — |
+| `image` | `string \| object \| custom` | No | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `publish` | `0 \| 1` | No | — |
+
+<AccordionGroup>
+<Accordion title="locations full type">
+
+```text
+{
+  id?: string,
+  manage_inventory?: 0 | 1,
+  quantity?: number,
+  quantity_alert_level?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="variations full type">
+
+```text
+{
+  image?: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  } | custom,
+  price: number,
+  quantity: number,
+  quantity_alert_level: number,
+  product_variation_weight?: number | null,
+  variation_value_1?: string,
+  variation_value_2?: string | null,
+  variation_value_3?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="image full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  business_id?: string | null,
+  category_id?: string[] | null,
+  name?: string | null,
+  headline?: string | null | null,
+  description?: string | null,
+  currency?: string | null,
+  price?: number | null,
+  price_display?: string | null,
+  price_stored?: number | null,
+  tax_id?: string | null | null,
+  is_manageable?: number | null,
+  is_pinned?: boolean | null,
+  status?: string | null,
+  product_weight?: number | null,
+  delivery_method_required?: boolean | null,
+  has_variations?: boolean | null,
+  is_shopify?: boolean | null,
+  product_url?: string | null,
+  variations_count?: number | null,
+  variations?: {
+    id?: string | null,
+    stock_keeping_unit?: string | null | null,
+    description?: string | null,
+    weight?: string | null | null,
+    length?: string | null | null,
+    width?: string | null | null,
+    depth?: string | null | null,
+    price?: number | null,
+    price_display?: string | null,
+    price_stored?: number | null,
+    quantity?: number | null,
+    quantity_alert_level?: number | null,
+    variation_value_1?: string | null,
+    product_variation_weight?: number | null,
+    variation_value_2?: string | null | null,
+    variation_value_3?: string | null | null
+  }[] | null,
+  variation_key_1?: string | null | null,
+  variation_key_2?: string | null | null,
+  variation_key_3?: string | null | null,
+  images?: {
+    id?: string | null,
+    caption?: string | null | null,
+    url?: string | null,
+    other_dimensions?: {
+      size?: string | null,
+      path?: string | null
+    }[] | null
+  }[] | null,
+  is_published?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  starts_at?: string | null | null,
+  ends_at?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`products.delete`
+
+This endpoint allows you to delete a product.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hitpay.api.products.delete({ product_id: '9a12fab4-d112-48af-9d6b-050d650b0a25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | — |
+
+
+
+**Output:** `number \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+number | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`products.get`
+
+This endpoint allows you to get a product detail.
+
+**Risk:** `read`
+
+```ts
+await corsair.hitpay.api.products.get({ product_id: '9a12fab4-d112-48af-9d6b-050d650b0a25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  business_id?: string | null,
+  category_id?: string[] | null,
+  name?: string | null,
+  headline?: string | null | null,
+  description?: string | null,
+  currency?: string | null,
+  price?: number | null,
+  price_display?: string | null,
+  price_stored?: number | null,
+  tax_id?: string | null | null,
+  is_manageable?: number | null,
+  is_pinned?: boolean | null,
+  status?: string | null,
+  product_weight?: number | null | null,
+  delivery_method_required?: boolean | null | null,
+  has_variations?: boolean | null,
+  is_shopify?: boolean | null,
+  product_url?: string | null,
+  variations_count?: number | null,
+  variations?: {
+    id?: string | null,
+    stock_keeping_unit?: string | null | null,
+    description?: string | null,
+    weight?: string | null | null,
+    length?: string | null | null,
+    width?: string | null | null,
+    depth?: string | null | null,
+    price?: number | null,
+    price_display?: string | null,
+    price_stored?: number | null,
+    quantity?: number | null,
+    quantity_alert_level?: number | null,
+    product_variation_weight?: number | null | null,
+    variation_value_1?: string | null,
+    variation_value_2?: string | null | null,
+    variation_value_3?: string | null | null
+  }[] | null,
+  variation_key_1?: string | null | null,
+  variation_key_2?: string | null | null,
+  variation_key_3?: string | null | null,
+  images?: {
+    id?: string | null,
+    caption?: string | null | null,
+    url?: string | null,
+    other_dimensions?: {
+      size?: string | null,
+      path?: string | null
+    }[] | null
+  }[] | null,
+  is_published?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  starts_at?: string | null | null,
+  ends_at?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`products.list`
+
+This endpoint allows you to retrieve all products. You can also filter the products by name, category, and status.
+
+**Risk:** `read`
+
+```ts
+await corsair.hitpay.api.products.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statuses` | `(draft \| published)[]` | No | — |
+| `categories` | `string[]` | No | — |
+| `source` | `(shopify \| wooCommerce)[]` | No | — |
+| `inventory` | `(in_stock \| out_of_stock)[]` | No | — |
+| `location_ids` | `string[]` | No | — |
+| `channels` | `(pos \| invoice \| online_store)[]` | No | — |
+| `keywords` | `string[]` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    business_id?: string | null,
+    category_id?: string[] | null,
+    name?: string | null,
+    headline?: string | null | null,
+    description?: string | null,
+    currency?: string | null,
+    price?: number | null,
+    price_display?: string | null,
+    price_stored?: number | null,
+    tax_id?: string | null | null,
+    is_manageable?: number | null,
+    is_pinned?: boolean | null,
+    status?: string | null,
+    product_weight?: number | null | null,
+    delivery_method_required?: boolean | null,
+    has_variations?: boolean | null,
+    is_shopify?: boolean | null,
+    product_url?: string | null,
+    variations_count?: number | null,
+    variations?: {
+      id?: string | null,
+      stock_keeping_unit?: string | null | null,
+      description?: string | null,
+      weight?: string | null | null,
+      length?: string | null | null,
+      width?: string | null | null,
+      depth?: string | null | null,
+      price?: number | null,
+      price_display?: string | null,
+      price_stored?: number | null,
+      quantity?: number | null,
+      quantity_alert_level?: number | null,
+      product_variation_weight?: number | null | null,
+      variation_value_1?: string | null,
+      variation_value_2?: string | null | null,
+      variation_value_3?: string | null | null
+    }[] | null,
+    variation_key_1?: string | null | null,
+    variation_key_2?: string | null | null,
+    variation_key_3?: string | null | null,
+    images?: {
+      id?: string | null,
+      caption?: string | null | null,
+      url?: string | null,
+      other_dimensions?: {
+        size?: string | null,
+        path?: string | null
+      }[] | null
+    }[] | null,
+    is_published?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    starts_at?: string | null | null,
+    ends_at?: string | null | null
+  }[] | null,
+  links?: {
+    first?: string | null,
+    last?: string | null,
+    prev?: string | null | null,
+    next?: string | null | null
+  } | null,
+  meta?: {
+    current_page?: number | null,
+    from?: number | null,
+    last_page?: number | null,
+    links?: {
+      url?: string | null,
+      label?: string | null,
+      active?: boolean | null
+    }[] | null,
+    path?: string | null,
+    per_page?: number | null,
+    to?: number | null,
+    total?: number | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`products.update`
+
+This endpoint allows you to update the product.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hitpay.api.products.update({ product_id: '9a12fab4-d112-48af-9d6b-050d650b0a25', name: 'Example Customer', price: 15 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | — |
+| `name` | `string` | Yes | The name of the product |
+| `description` | `string` | No | The description of the product |
+| `headline` | `string` | No | The headline of the product |
+| `quantity` | `number` | No | The quantity of the product |
+| `quantity_alert_level` | `number` | No | The quantity alert level of the product. It is required when quantity alert level is present. |
+| `currency` | `string` | No | The currency of the product |
+| `price` | `number` | Yes | The price of the product |
+| `category_ids` | `string[]` | No | The list of business product category ids of the product |
+| `is_manageable` | `0 \| 1` | No | The is manageable of the product |
+| `is_pinned` | `0 \| 1` | No | The is pinned of the product |
+| `product_weight` | `number \| null` | No | Weight in gram |
+| `delivery_method_required` | `boolean \| null` | No | — |
+| `existing_variation` | `object[]` | No | — |
+| `images` | `object[]` | No | — |
+| `publish` | `0 \| 1` | No | — |
+| `_method` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="existing_variation full type">
+
+```text
+{
+  id: string,
+  image?: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  } | custom,
+  price: number,
+  quantity: number,
+  quantity_alert_level: number,
+  product_variation_weight?: number | null,
+  variation_value_1?: string,
+  variation_value_2?: string | null,
+  variation_value_3?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="images full type">
+
+```text
+{
+  image?: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  } | custom
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  business_id?: string | null,
+  category_id?: string[] | null,
+  name?: string | null,
+  headline?: string | null | null,
+  description?: string | null,
+  currency?: string | null,
+  price?: number | null,
+  price_display?: string | null,
+  price_stored?: number | null,
+  tax_id?: string | null | null,
+  is_manageable?: number | null,
+  is_pinned?: boolean | null,
+  status?: string | null,
+  has_variations?: boolean | null,
+  is_shopify?: boolean | null,
+  product_url?: string | null,
+  variations_count?: number | null,
+  variations?: {
+    id?: string | null,
+    stock_keeping_unit?: string | null | null,
+    description?: string | null,
+    weight?: string | null | null,
+    length?: string | null | null,
+    width?: string | null | null,
+    depth?: string | null | null,
+    price?: number | null,
+    price_display?: string | null,
+    price_stored?: number | null,
+    quantity?: number | null,
+    quantity_alert_level?: number | null,
+    variation_value_1?: string | null,
+    variation_value_2?: string | null | null,
+    variation_value_3?: string | null | null
+  }[] | null,
+  variation_key_1?: string | null | null,
+  variation_key_2?: string | null | null,
+  variation_key_3?: string | null | null,
+  images?: {
+    id?: string | null,
+    caption?: string | null | null,
+    url?: string | null,
+    other_dimensions?: {
+      size?: string | null,
+      path?: string | null
+    }[] | null
+  }[] | null,
+  is_published?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  starts_at?: string | null | null,
+  ends_at?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

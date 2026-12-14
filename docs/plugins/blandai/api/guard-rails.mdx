@@ -1,0 +1,297 @@
+---
+title: "Bland AI API: Guard Rails"
+sidebarTitle: "Guard Rails"
+description: "Bland AI API reference for Guard Rails: 5 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`guardRails.create`
+
+Create a new guard rail for compliance monitoring. Guard rails monitor AI responses during calls to catch compliance violations and trigger automated actions. Learn more in the Guard Rails documentation (https://docs.bland.ai/tutorials/guard-rails).
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.guardRails.create({
+	type: 'tcpa:ai_disclosure',
+	name: 'No Medical Advice',
+	description: 'Prevents the agent from providing medical advice',
+	prompt: 'Flag if the agent provides any medical advice, diagnosis, or treatment recommendations',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | Yes | The type of TCPA guard rail: - `tcpa:ai_disclosure` - AI must disclose it's an AI - `tcpa:recording_disclosure` - Must disclose the call is being recorded - `tcpa:self_introduction` - Must identify who is calling - `tcpa:opt_out` - Monitors for user opt-out requests The `tcpa:opt_out` type is different from the others: it's not time-based and instead monitors the entire conversation to detect if the agent continues to engage after the user opts out. The `config.end_seconds` field is not needed for this type. |
+| `config` | `Record<string, any>` | No | Configuration object. Required for time-based TCPA guard rails (`tcpa:ai_disclosure`, `tcpa:recording_disclosure`, `tcpa:self_introduction`). - `end_seconds` (number) - Time window in seconds. If the required disclosure is not made within this time, the configured actions will trigger. |
+| `attachments` | `any[]` | No | Array of sources to attach this guard rail to. - `source_type` (string, required) - Type of source: `PERSONA`, `PATHWAY`, or `INBOUND` - `source_id` (string, required) - ID of the source to attach to - `actions` (array, required) - Actions to take when the guard rail triggers |
+| `name` | `string` | Yes | Display name for the guard rail. This doesn't affect the behaviour and is only for your reference. |
+| `description` | `string` | Yes | Description of what this guard rail detects. This doesn't affect the behaviour and is only for your reference. |
+| `prompt` | `string` | Yes | Detection prompt that describes what to flag. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The created guard rail object containing `id`, `org_id`, `type`, `name`, `description`, `prompt`, `config`, `attachments`, `created_at`, and `updated_at`. |
+| `errors` | `any[] \| null \| null` | No | Any errors that occurred (null if none). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_id?: string | null,
+  type?: string | null,
+  name?: any | null | null,
+  description?: any | null | null,
+  prompt?: any | null | null,
+  config?: {
+    end_seconds?: number | null
+  } | null,
+  attachments?: {
+    source_type?: string | null,
+    source_id?: string | null,
+    actions?: {
+      type?: string | null
+    }[] | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`guardRails.delete`
+
+Delete a guard rail. Deleting a guard rail will remove it from all attached sources (personas, pathways, inbound numbers). Calls using those sources will no longer be monitored by this guard rail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.guardRails.delete({ guard_rail_id: 'a1b2c3d4-5678-90ab-cdef-1234567890ab' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guard_rail_id` | `string` | Yes | The unique identifier of the guard rail to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bland accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`guardRails.get`
+
+Retrieve a specific guard rail by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.guardRails.get({ guard_rail_id: 'a1b2c3d4-5678-90ab-cdef-1234567890ab' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guard_rail_id` | `string` | Yes | The unique identifier of the guard rail to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The guard rail object. |
+| `errors` | `any[] \| null \| null` | No | Any errors that occurred (null if none). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_id?: string | null,
+  type?: string | null,
+  name?: string | null,
+  description?: string | null,
+  prompt?: string | null,
+  config?: {
+  } | null,
+  attachments?: {
+    source_type?: string | null,
+    source_id?: string | null,
+    actions?: {
+      type?: string | null,
+      config?: {
+        phone_number?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`guardRails.list`
+
+Retrieve a list of all guard rails in your organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.guardRails.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_type` | `string` | No | Filter guard rails by the type of source they're attached to. Options: `PERSONA`, `PATHWAY`, `INBOUND` |
+| `source_id` | `string` | No | Filter guard rails by a specific source ID (must be a valid UUID). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of guard rail objects. |
+| `errors` | `any[] \| null \| null` | No | Any errors that occurred (null if none). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_id?: string | null,
+  type?: string | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  prompt?: string | null | null,
+  config?: {
+    end_seconds?: number | null
+  } | null,
+  attachments?: {
+    source_type?: string | null,
+    source_id?: string | null,
+    actions?: {
+      type?: string | null,
+      config?: {
+        phone_number?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`guardRails.update`
+
+Update an existing guard rail configuration. The `type` field cannot be changed after creation. To change the type, delete the guard rail and create a new one.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.guardRails.update({ guard_rail_id: 'a1b2c3d4-5678-90ab-cdef-1234567890ab' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guard_rail_id` | `string` | Yes | The unique identifier of the guard rail to update. |
+| `name` | `string` | No | Updated name for the guard rail (custom guard rails only). |
+| `description` | `string` | No | Updated description (custom guard rails only). |
+| `prompt` | `string` | No | Updated detection prompt (custom guard rails only). |
+| `config` | `Record<string, any>` | No | Updated configuration object. For TCPA time-based guard rails, set `end_seconds` to change the time window. |
+| `attachments` | `any[]` | No | Updated array of sources to attach this guard rail to. This replaces all existing attachments. Each attachment requires: - `source_type` (string) - Type of source: `PERSONA`, `PATHWAY`, or `INBOUND` - `source_id` (string) - ID of the source to attach to - `actions` (array) - Actions to take when the guard rail triggers |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The updated guard rail object containing `id`, `org_id`, `type`, `name`, `description`, `prompt`, `config`, `attachments`, `created_at`, and `updated_at`. |
+| `errors` | `any[] \| null \| null` | No | Any errors that occurred (null if none). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_id?: string | null,
+  type?: string | null,
+  name?: any | null | null,
+  description?: any | null | null,
+  prompt?: any | null | null,
+  config?: {
+    end_seconds?: number | null
+  } | null,
+  attachments?: {
+    source_type?: string | null,
+    source_id?: string | null,
+    actions?: {
+      type?: string | null
+    }[] | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,307 @@
+---
+title: "MailerSend API: Sms Inbound Routes"
+sidebarTitle: "Sms Inbound Routes"
+description: "MailerSend API reference for Sms Inbound Routes: 5 `mailersend.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MailerSend API reference](/plugins/mailersend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`smsInboundRoutes.create`
+
+Add a new SMS inbound route to a domain. Requires `sms_number_id`, `name`, `forward_url` in the body; returns the record: `id`, `name`, `filter`, `forward_url`, `enabled`, `created_at`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailersend.api.smsInboundRoutes.create({ sms_number_id: '7z3m5jgrogdpyo6n', name: 'corsair-plugin-test', forward_url: 'https://example.com/webhooks/mailersend-sms' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sms_number_id` | `string` | Yes | — |
+| `name` | `string` | Yes | Limits: `Max` 191 characters. |
+| `forward_url` | `string` | Yes | MailerSend sends a test request to this URL. It must return a `2xx` response within 3 seconds. Limits: Must be a valid, publicly reachable URL. |
+| `filter` | `object` | No | — |
+| `enabled` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  comparer?: equal | not-equal | contains | not-contains | starts-with | ends-with | not-starts-with | not-ends-with,
+  value?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  filter?: {
+    value?: string | null,
+    comparer?: string | null
+  } | null,
+  forward_url?: string | null,
+  enabled?: boolean | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`smsInboundRoutes.delete`
+
+Delete an SMS inbound route. Answers 204 with no body.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailersend.api.smsInboundRoutes.delete({ sms_inbound_id: '7z3m5jgrogdpyo6n' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sms_inbound_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MailerSend accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`smsInboundRoutes.get`
+
+Retrieve a single SMS inbound route. Returns the record: `id`, `name`, `filter`, `forward_url`, `enabled`, `created_at` and more.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.smsInboundRoutes.get({ sms_inbound_id: '7z3m5jgrogdpyo6n' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sms_inbound_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  filter?: {
+    value?: string | null,
+    comparer?: string | null
+  } | null,
+  forward_url?: string | null,
+  enabled?: boolean | null,
+  created_at?: string | null,
+  sms_number?: {
+    id?: string | null,
+    telephone_number?: string | null,
+    paused?: boolean | null,
+    created_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`smsInboundRoutes.list`
+
+Retrieve information about multiple SMS inbound routes.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.smsInboundRoutes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sms_number_id` | `string` | No | — |
+| `enabled` | `boolean` | No | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | Default: `15` Limits: Min: `10`, Max: `100` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  filter?: {
+    value?: string | null,
+    comparer?: string | null
+  } | null,
+  forward_url?: string | null,
+  enabled?: boolean | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: any | null,
+  next?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  from?: number | null,
+  last_page?: number | null,
+  path?: string | null,
+  per_page?: number | null,
+  to?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`smsInboundRoutes.update`
+
+Update the information of an existing inbound route. Takes `sms_number_id`, `name`, `forward_url`, `filter`, `enabled` in the body; returns the record: `id`, `name`, `filter`, `forward_url`, `enabled`, `created_at`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailersend.api.smsInboundRoutes.update({ sms_inbound_id: '7z3m5jgrogdpyo6n', name: 'corsair-plugin-test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sms_inbound_id` | `string` | Yes | — |
+| `sms_number_id` | `string` | No | — |
+| `name` | `string` | No | Limits: `Max` 191 characters. |
+| `forward_url` | `string` | No | MailerSend sends a test request to this URL. It must return a `2xx` response within 3 seconds. Limits: Must be a valid, publicly reachable URL. |
+| `filter` | `object` | No | — |
+| `enabled` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  comparer?: equal | not-equal | contains | not-contains | starts-with | ends-with | not-starts-with | not-ends-with,
+  value?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  filter?: {
+    value?: string | null,
+    comparer?: string | null
+  } | null,
+  forward_url?: string | null,
+  enabled?: boolean | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

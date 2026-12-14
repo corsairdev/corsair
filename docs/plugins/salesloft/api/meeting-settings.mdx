@@ -1,0 +1,267 @@
+---
+title: "Salesloft API: Meeting Settings"
+sidebarTitle: "Meeting Settings"
+description: "Salesloft API reference for Meeting Settings: 2 `salesloft.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Salesloft API reference](/plugins/salesloft/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`meetingSettings.list`
+
+Fetches multiple meeting setting records.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.meetingSettings.list({
+	user_guids: ['51398ccd-309e-467f-aae2-4b0f66b5c11d'],
+	per_page: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_guids` | `string[]` | No | Filters meeting settings by array of user_guids |
+| `calendar_type` | `string[]` | No | Filters meeting settings by calendar type |
+| `sort_by` | `id \| created_at \| updated_at` | No | Key to sort on, must be one of: id, created_at, updated_at. Defaults to id |
+| `sort_direction` | `ASC \| DESC` | No | Direction to sort in, must be one of: ASC, DESC. Defaults to DESC |
+| `per_page` | `number` | No | How many records to show per page in the range [1, 100]. Defaults to 25 |
+| `page` | `number` | No | The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. |
+| `include_paging_counts` | `boolean` | No | Whether to include total_pages and total_count in the metadata. Defaults to false |
+| `limit_paging_counts` | `boolean` | No | Specifies whether the max limit of 10k records should be applied to pagination counts. Affects the total_count and total_pages data |
+| `updated_at` | `object` | No | Range filter on updated_at: any of `gt`, `gte`, `lt`, `lte` with an ISO 8601 timestamp (sent as `updated_at[gt]=...`). |
+
+<AccordionGroup>
+<Accordion title="updated_at full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | Filters, page and sort the answer used (filtering-paging-sorting). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  user?: {
+    id?: string | null,
+    _href?: string | null
+  } | null,
+  user_slug?: string | null,
+  primary_calendar_id?: string | null,
+  primary_calendar_name?: string | null,
+  email_address?: string | null,
+  user_details?: {
+  } | null,
+  calendar_type?: string | null,
+  connection_type?: string | null,
+  title?: string | null,
+  description?: string | null,
+  location?: string | null,
+  default_meeting_length?: number | null,
+  availability_limit_enabled?: boolean | null,
+  availability_limit?: number | null,
+  schedule_delay?: number | null,
+  buffer_time_duration?: number | null,
+  schedule_buffer_enabled?: boolean | null,
+  times_available?: {
+  } | null,
+  allow_booking_on_behalf?: boolean | null,
+  allow_booking_overtime?: boolean | null,
+  allow_event_overlap?: boolean | null,
+  share_event_detail?: boolean | null,
+  enable_dynamic_location?: boolean | null,
+  enable_ooo_calendar_sync?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  time_zone?: string | null,
+  primary_calendar_connection_failed?: boolean | null,
+  enable_calendar_sync?: boolean | null,
+  reschedule_meetings_enabled?: boolean | null,
+  ooo_automation_action?: number | null,
+  ooo_start_date?: string | null,
+  ooo_end_date?: string | null,
+  resumed_at?: string | null,
+  active_meeting_url?: {
+    url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  metadata?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  filtering?: {
+  } | null,
+  paging?: {
+    per_page?: number | null,
+    current_page?: number | null,
+    next_page?: number | null | null,
+    prev_page?: number | null | null,
+    total_pages?: number | null | null,
+    total_count?: number | null | null
+  } | null,
+  sorting?: {
+    sort_by?: string | null,
+    sort_direction?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`meetingSettings.update`
+
+Updates a meeting setting, by ID only. Can let teammates book on the user's behalf, double book the calendar or see the details of its events (`allow_booking_on_behalf`, `allow_event_overlap`, `share_event_detail`).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesloft.api.meetingSettings.update({ id: '1', default_meeting_length: 30, buffer_time_duration: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | MeetingSetting ID |
+| `primary_calendar_id` | `string` | No | ID of the primary calendar |
+| `primary_calendar_name` | `string` | No | Display name of the primary calendar |
+| `calendar_type` | `string` | No | Calendar type |
+| `title` | `string` | No | Default title of the meeting |
+| `description` | `string` | No | Default description of the meeting |
+| `location` | `string` | No | Default location of the meeting |
+| `default_meeting_length` | `number` | No | Default meeting length in minutes set by the user |
+| `buffer_time_duration` | `number` | No | Default buffer duration in minutes set by a user |
+| `times_available` | `object` | No | Times available set by a user that can be used to book meetings |
+| `schedule_buffer_enabled` | `boolean` | No | Determines if meetings are scheduled with a 15 minute buffer between them |
+| `availability_limit_enabled` | `boolean` | No | If Availability Limits have been turned on |
+| `availability_limit` | `number` | No | The number of days out the user allows a prospect to schedule a meeting |
+| `schedule_delay` | `number` | No | The number of hours in advance a user requires someone to a book a meeting with them |
+| `allow_booking_on_behalf` | `boolean` | No | Allow other team members to schedule on you behalf. |
+| `allow_booking_overtime` | `boolean` | No | Allow team members to insert available time outside your working hours. |
+| `allow_event_overlap` | `boolean` | No | Allow team members to double book events on your calendar. |
+| `share_event_detail` | `boolean` | No | Allow team members to see the details of events on your calendar. |
+| `enable_dynamic_location` | `boolean` | No | Determines if location will be filled via third-party service (Zoom, GoToMeeting, etc.) |
+| `enable_calendar_sync` | `boolean` | No | Determines if a user enabled Calendar Sync feature |
+| `time_zone` | `string` | No | Time zone for current calendar |
+| `primary_calendar_connection_failed` | `boolean` | No | Determines if the user lost calendar connection |
+| `reschedule_meetings_enabled` | `boolean` | No | Determines if a user enabled reschedule meetings feature |
+| `enable_ooo_calendar_sync` | `boolean` | No | Determines if out-of-office calendar sync is enabled |
+| `resumed_at` | `string` | No | Timestamp when the user resumed/activated their calendar settings (ISO8601 format) |
+| `ooo_automation_action` | `pause_only \| shift_relative` | No | OOO automation action. Allowed values: "pause_only" (pause meetings during the OOO period) and "shift_relative" (shift meetings relative to the OOO period). |
+
+<AccordionGroup>
+<Accordion title="times_available full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  user?: {
+    id?: string | null,
+    _href?: string | null
+  } | null,
+  user_slug?: string | null,
+  primary_calendar_id?: string | null,
+  primary_calendar_name?: string | null,
+  email_address?: string | null,
+  user_details?: {
+  } | null,
+  calendar_type?: string | null,
+  connection_type?: string | null,
+  title?: string | null,
+  description?: string | null,
+  location?: string | null,
+  default_meeting_length?: number | null,
+  availability_limit_enabled?: boolean | null,
+  availability_limit?: number | null,
+  schedule_delay?: number | null,
+  buffer_time_duration?: number | null,
+  schedule_buffer_enabled?: boolean | null,
+  times_available?: {
+  } | null,
+  allow_booking_on_behalf?: boolean | null,
+  allow_booking_overtime?: boolean | null,
+  allow_event_overlap?: boolean | null,
+  share_event_detail?: boolean | null,
+  enable_dynamic_location?: boolean | null,
+  enable_ooo_calendar_sync?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  time_zone?: string | null,
+  primary_calendar_connection_failed?: boolean | null,
+  enable_calendar_sync?: boolean | null,
+  reschedule_meetings_enabled?: boolean | null,
+  ooo_automation_action?: number | null,
+  ooo_start_date?: string | null,
+  ooo_end_date?: string | null,
+  resumed_at?: string | null,
+  active_meeting_url?: {
+    url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  metadata?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

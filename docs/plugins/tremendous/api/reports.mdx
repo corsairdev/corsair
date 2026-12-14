@@ -1,0 +1,132 @@
+---
+title: "Tremendous API: Reports"
+sidebarTitle: "Reports"
+description: "Tremendous API reference for Reports: 2 `tremendous.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Tremendous API reference](/plugins/tremendous/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`reports.create`
+
+Creating a report allows your organization to programmatically retrieve information that's available in our dashboard UI. This request creates a new report object with a unique ID, and kicks off an async report generation. To retrieve a completed report, either poll `/api/v2/reports/{id}` or listen for REPORTS webhook event. Pass `timezone` to interpret date filters and render timestamps in a specific time zone. Reports created through the API default to UTC and never use your organization's dashboard time zone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tremendous.api.reports.create({ report_type: 'digital_rewards', format: 'csv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report_type` | `digital_rewards` | Yes | Type of report for retrieval. &lt;table&gt; &lt;thead&gt; &lt;tr&gt; &lt;th&gt;Report type&lt;/th&gt; &lt;th&gt;Description&lt;/th&gt; &lt;/tr&gt; &lt;/thead&gt; &lt;tbody&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;digital_rewards&lt;/code&gt;&lt;/td&gt; &lt;td&gt;Report for Tremendous digital reward history&lt;/td&gt; &lt;/tr&gt; &lt;/tbody&gt; &lt;/table&gt; |
+| `format` | `csv` | Yes | Format the report will be generated in. &lt;table&gt; &lt;thead&gt; &lt;tr&gt; &lt;th&gt;Format&lt;/th&gt; &lt;th&gt;Description&lt;/th&gt; &lt;/tr&gt; &lt;/thead&gt; &lt;tbody&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;csv&lt;/code&gt;&lt;/td&gt; &lt;td&gt;CSV format for report&lt;/td&gt; &lt;/tr&gt; &lt;/tbody&gt; &lt;/table&gt; |
+| `timezone` | `string \| null` | No | Time zone used to interpret date filters and display timestamps in the generated report. Accepts IANA time zone identifiers such as America/New_York or Europe/London, and UTC. Aliases such as US/Eastern are accepted and normalized to their canonical identifier (America/New_York). Defaults to UTC when omitted, null, or blank. Reports created through the API do not inherit your organization's dashboard time zone. |
+| `filters` | `object \| null` | No | Filters to apply to the report. Corresponds to the filters provided in the dashboard |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  digital_rewards?: {
+    amount?: {
+      gte?: number,
+      lte?: number
+    } | null,
+    campaign_id?: string | null,
+    created_at?: {
+      gte?: string,
+      lte?: string
+    } | null,
+    delivered_at?: string | null,
+    delivery_method?: phone | email | link | mail | direct | null,
+    order_id?: string | null,
+    order_status?: executed | canceled | failed | pending_approval | null,
+    status?: (delivered | canceled | delivery_failed | pending_review)[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  report?: {
+    id?: string | null,
+    status?: string | null,
+    created_at?: string | null,
+    expected_completion_at?: string | null,
+    url?: string | null | null
+  } | null,
+  message?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`reports.get`
+
+Check an asynchronous report by ID. Once Tremendous makes the report available, download its file and return its contents.
+
+**Risk:** `read`
+
+```ts
+await corsair.tremendous.api.reports.get({ id: '2V3PCCL7QXDA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the report that should be retrieved. ID is returned from `POST` to /api/v2/reports |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  report?: {
+    id?: string | null,
+    status?: string | null,
+    created_at?: string | null,
+    expected_completion_at?: string | null,
+    url?: string | null | null
+  } | null,
+  message?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

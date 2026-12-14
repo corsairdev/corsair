@@ -1,0 +1,191 @@
+---
+title: "Glean API: Requests"
+sidebarTitle: "Requests"
+description: "Glean API reference for Requests: 3 `glean.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Glean API reference](/plugins/glean/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`requests.create`
+
+Requires usage.limit_increase_requests:write. The target is the authenticated canonical user, and requester identity comes from authentication. The caller supplies the client and a business justification, which returns 400 when blank and the workspace requires one for user requests. The server assigns the request identifier and current UTC month. Billing grants do not widen this route. Requires shared Platform authentication with the required scope, experimental opt-in, and the existing request-more enablement flag. Missing opt-in or a disabled flag returns 404. This operation uses the Glean Platform beta API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glean.api.requests.create({ client_id: 'glean', business_justification: 'Monthly onboarding research' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_id` | `string` | Yes | Explicit opaque spend-client ID, retained without normalization and not inferred from the authenticating OAuth application. Control characters and the synthetic __deleted_clients__ aggregation ID are not valid spend-client IDs. |
+| `business_justification` | `string` | No | Explanation of why the increase is needed. Required, and nonblank, when the workspace's request-more configuration requires an amount and business justification. |
+| `desired_limit_amount` | `string` | No | Desired new total monthly limit in the applicable limit's denomination, encoded as a positive plain decimal string, not an additive increase. Required on creation when the workspace requires an amount and business justification; otherwise optional. The backend stores float32 values, not arbitrary-precision decimals. This is a request, not an approval. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request` | `object \| null` | No | A request as its requester or agent editor sees it: the outcome, approved amount, and note, but not who resolved it or how broadly. The Glean app shows those details only to billing readers, through AdministrativeLimitIncreaseRequest. |
+| `request_id` | `string \| null` | No | Trace identifier, distinct from the resource ID. |
+
+<AccordionGroup>
+<Accordion title="request full type">
+
+```text
+{
+  desired_limit_amount?: string | null,
+  request_id?: string | null,
+  entity_type?: string | null,
+  entity_id?: string | null,
+  client_id?: string | null,
+  requester_user_id?: string | null,
+  business_justification?: string | null,
+  period?: string | null,
+  status?: string | null,
+  approved_increase_amount?: string | null,
+  resolution_note?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`requests.get`
+
+Requires usage.limit_increase_requests:read and the current user's request. Authorization precedes resource disclosure. Missing and inaccessible records return the same 404. Supported token issuance, experimental opt-in, and request-more enablement are required. Missing opt-in or a disabled flag also returns 404. This operation uses the Glean Platform beta API.
+
+**Risk:** `read`
+
+```ts
+await corsair.glean.api.requests.get({ request_id: 'req_7f8a9b0c1d2e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | Opaque request identifier; never an authorization grant. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request` | `object \| null` | No | A request as its requester or agent editor sees it: the outcome, approved amount, and note, but not who resolved it or how broadly. The Glean app shows those details only to billing readers, through AdministrativeLimitIncreaseRequest. |
+| `request_id` | `string \| null` | No | Trace identifier, distinct from the resource ID. |
+
+<AccordionGroup>
+<Accordion title="request full type">
+
+```text
+{
+  desired_limit_amount?: string | null,
+  request_id?: string | null,
+  entity_type?: string | null,
+  entity_id?: string | null,
+  client_id?: string | null,
+  requester_user_id?: string | null,
+  business_justification?: string | null,
+  period?: string | null,
+  status?: string | null,
+  approved_increase_amount?: string | null,
+  resolution_note?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`requests.list`
+
+Requires usage.limit_increase_requests:read. The collection is limited to the authenticated canonical user's requests, including resolved requests. Cursors bind the filters and current authorization context; a billing grant cannot widen results. Supported token issuance, experimental opt-in, and request-more enablement are required. Missing opt-in or a disabled flag returns 404. A page leaves out a stored request that this API cannot represent; reading that request by identifier returns 503. This operation uses the Glean Platform beta API.
+
+**Risk:** `read`
+
+```ts
+await corsair.glean.api.requests.list({ page_size: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Maximum page size; defaults to 20 and cannot exceed 100. A page may contain fewer results. |
+| `cursor` | `string` | No | Opaque cursor bound to filter fields, values, operators, and current authorization context. |
+| `filters` | `object[]` | No | JSON-encoded filters. Only the field status and operator EQUALS are supported. Multiple values OR within a filter. Multiple filters AND together. Cursors bind all filter fields, values, and operators. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  field: string,
+  values: (PENDING | APPROVED | DENIED)[],
+  operator?: EQUALS | NOT_EQUALS | GT | GTE | LT | LTE
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | Requests visible to the caller under the current filters and authorization. |
+| `has_more` | `boolean \| null` | No | Whether a further page is available through next_cursor. |
+| `next_cursor` | `string \| null \| null` | No | Opaque nonempty continuation when has_more is true; null or omitted otherwise. |
+| `request_id` | `string \| null` | No | Trace identifier for this list response, not a request resource ID. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  desired_limit_amount?: string | null,
+  request_id?: string | null,
+  entity_type?: string | null,
+  entity_id?: string | null,
+  client_id?: string | null,
+  requester_user_id?: string | null,
+  business_justification?: string | null,
+  period?: string | null,
+  status?: string | null,
+  approved_increase_amount?: string | null,
+  resolution_note?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,140 @@
+---
+title: "La Growth Machine API: Conversations"
+sidebarTitle: "Conversations"
+description: "La Growth Machine API reference for Conversations: 2 `lagrowthmachine.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [La Growth Machine API reference](/plugins/lagrowthmachine/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listMessages
+
+`conversations.listMessages`
+
+Returns the 25 most recent messages of a conversation, sorted chronologically (oldest first). Besides LinkedIn and email messages, the list can hold inbox system entries (`channel` `LGM`, `COMMENT`, `MANUAL_TASK`...). For these, and for messages with status `INFO` or `SEND_FAILED`, `direction` is `received`: rely on `status` to know who wrote a message. ### Without the Inbox in your plan The endpoint still answers, but only with your own messages with status `SENT` sent before the lead's first reply (all of them when the lead has not replied). When the lead has replied, `restricted` tells that the replies are hidden. With `x-lgm-workspace` on another of your workspaces, your role there must give access to the inbox, and the conversation must belong to an identity assigned to you: otherwise the request fails with `403`, even when the conversation does not exist.
+
+**Risk:** `read`
+
+```ts
+await corsair.lagrowthmachine.api.conversations.listMessages({ conversationId: '6650a1b2c3d4e5f6a7b8c940' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | The conversation ID (24-char hex ObjectId). |
+| `page` | `number` | No | Accepted (integer, 0 or more) but currently has no effect: the 25 most recent messages are always returned. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  statusCode?: number | null,
+  data?: {
+    id?: string | null,
+    channel?: string | null,
+    status?: string | null,
+    content?: string | null,
+    sender?: string | null,
+    createdAt?: string | null,
+    direction?: string | null,
+    attachments?: {
+      name?: string | null,
+      url?: string | null
+    }[] | null,
+    isUnsafe?: boolean | null,
+    unsafeReason?: string | null,
+    sentByReplyManager?: boolean | null
+  }[] | null,
+  total?: number | null,
+  restricted?: {
+    code?: string | null,
+    message?: string | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`conversations.search`
+
+Searches and filters the inbox conversations of your workspace: free text, lead, identity, campaign, audience, channel, direction of the last message, dates and flags. Filters combine with AND. Returns conversation IDs and metadata only, no lead names or message text: get the messages with *Get conversation messages*. ### Pagination Results are sorted by `lastMessageAt`, newest first, by default. Each page holds up to `limit` conversations (25 by default, 100 max). When `hasMore` is `true`, pass `nextToken` as `searchAfter`, with the same filters and sort, to get the next page. `total` is only computed on the first page (it is `null` on the next ones). List filters (`identityIds`, `leadIds`, `status`...) take comma-separated values, e.g. `status=OPEN,SNOOZED`. `favourite` and `read` apply to the member behind the call: by default the oldest admin of the workspace; with `x-lgm-workspace` on another of your workspaces, your own member there. With a role limited to some identities, the conversations of the other identities are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.lagrowthmachine.api.conversations.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | Full-text search on leads (name, company...). Only conversations of the matching leads are returned. |
+| `identityIds` | `string[]` | No | Identity IDs, comma-separated. |
+| `leadIds` | `string[]` | No | Lead IDs, comma-separated. |
+| `audienceIds` | `string[]` | No | Audience IDs, comma-separated. |
+| `campaignIds` | `string[]` | No | Campaign IDs, comma-separated. A campaign filters on its audience and its identity; ignored for each of these when `audienceIds` or `identityIds` is also set. |
+| `status` | `(OPEN \| SNOOZED \| ARCHIVED)[]` | No | Conversation status, comma-separated. |
+| `lastMessageStatus` | `(RECEIVED \| SENDING \| SENT \| SEND_FAILED \| INFO)[]` | No | Status of the last message, comma-separated. `RECEIVED` = the lead spoke last, `SENT` = you spoke last. |
+| `lastMessageType` | `(LINKEDIN \| EMAIL \| INFO_TEMPLATE_SNOOZE \| LGM \| COMMENT \| MANUAL_TASK \| AUTO_QUALIFY)[]` | No | Channel of the last message, comma-separated. `EMAIL` and `LINKEDIN` are the useful values. |
+| `lastMessageAtFrom` | `number` | No | Last message at or after this date (Unix timestamp in milliseconds). |
+| `lastMessageAtTo` | `number` | No | Last message at or before this date (Unix timestamp in milliseconds). |
+| `callCompletedAtFrom` | `number` | No | Call task completed at or after this date (Unix timestamp in milliseconds). |
+| `callCompletedAtTo` | `number` | No | Call task completed at or before this date (Unix timestamp in milliseconds). |
+| `leadReplied` | `boolean` | No | Only conversations where the lead has replied (`true`) or not (`false`). |
+| `unsubscribed` | `boolean` | No | Filter on unsubscribed leads. |
+| `favourite` | `boolean` | No | `true`: only the conversations starred by the member. `false` has no effect. |
+| `read` | `boolean` | No | `false`: unread conversations only; `true`: read ones only. |
+| `perseverance` | `PERSEVERED \| TO_PERSEVERE` | No | Reply manager follow-up filter. `PERSEVERED` = conversations already followed up; `TO_PERSEVERE` = open or curious replies still to follow up. |
+| `closedByReplyManager` | `boolean` | No | `true`: only the conversations the reply manager closed (goodbye, closed door, silence), even if a human took them over afterwards. `false`: only the ones it never closed. |
+| `limit` | `number` | No | Page size. |
+| `searchAfter` | `string` | No | Pagination cursor, the `nextToken` of the previous page. Not a conversation ID. |
+| `sortField` | `lastMessageAt \| callCompletedAt \| snoozeUntil` | No | Sort field. |
+| `sortDirection` | `1 \| -1` | No | `-1` descending (newest first), `1` ascending. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  statusCode?: number | null,
+  data?: {
+    id?: string | null,
+    leadId?: string | null,
+    identityId?: string | null,
+    lastMessageAt?: number | null,
+    lastMessageStatus?: string | null,
+    lastMessageType?: string | null,
+    status?: string | null
+  }[] | null,
+  total?: number | null | null,
+  hasMore?: boolean | null,
+  nextToken?: string | null | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

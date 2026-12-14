@@ -1,0 +1,328 @@
+---
+title: "HighLevel API: Custom Menus"
+sidebarTitle: "Custom Menus"
+description: "HighLevel API reference for Custom Menus: 5 `highlevel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HighLevel API reference](/plugins/highlevel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customMenus.create`
+
+Create Custom Menu Link.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.customMenus.create({
+	title: 'Welcome!',
+	url: 'https://docs.corsair.dev/',
+	icon: { name: 'Quarterly planning', fontFamily: 'fab' },
+	showOnCompany: true,
+	showOnLocation: true,
+	showToAllLocations: true,
+	openMode: 'iframe',
+	locations: ['+14455550132'],
+	userRole: 'all',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | Title of the custom menu |
+| `url` | `string` | Yes | URL of the custom menu |
+| `icon` | `object` | Yes | Icon information for the custom menu |
+| `showOnCompany` | `boolean` | Yes | Whether the menu must be displayed on the agency's level |
+| `showOnLocation` | `boolean` | Yes | Whether the menu must be displayed for sub-accounts level |
+| `showToAllLocations` | `boolean` | Yes | Whether the menu must be displayed to all sub-accounts |
+| `openMode` | `iframe \| new_tab \| current_tab` | Yes | Mode for opening the menu link |
+| `locations` | `string[]` | Yes | List of sub-account IDs where the menu should be shown. This list is applicable only when showOnLocation is true and showToAllLocations is false |
+| `userRole` | `all \| admin \| user` | Yes | Which user-roles should the menu be accessible to? |
+| `allowCamera` | `boolean` | No | Whether to allow camera access (only for iframe mode) |
+| `allowMicrophone` | `boolean` | No | Whether to allow microphone access (only for iframe mode) |
+
+<AccordionGroup>
+<Accordion title="icon full type">
+
+```text
+{
+  name: string,
+  fontFamily: fab | fas | far
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customMenu` | `object \| null` | No | Single Custom menu link object |
+
+<AccordionGroup>
+<Accordion title="customMenu full type">
+
+```text
+{
+  id?: string | null,
+  icon?: {
+    name?: string | null,
+    fontFamily?: string | null
+  } | null,
+  title?: string | null,
+  url?: string | null,
+  order?: number | null,
+  showOnCompany?: boolean | null,
+  showOnLocation?: boolean | null,
+  showToAllLocations?: boolean | null,
+  locations?: string[] | null,
+  openMode?: string | null,
+  userRole?: string | null,
+  allowCamera?: boolean | null,
+  allowMicrophone?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`customMenus.delete`
+
+Delete Custom Menu Link.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.highlevel.api.customMenus.delete({ customMenuId: '62e589c1-c456-47e1-a9a7-cb8900014311' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customMenuId` | `string` | Yes | ID of the custom menu to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Indicates whether the custom menu was successfully deleted |
+| `message` | `string \| null` | No | A message providing additional information about the deletion operation |
+| `deletedMenuId` | `string \| null` | No | The ID of the deleted custom menu |
+| `deletedAt` | `string \| null` | No | Timestamp of when the deletion was performed |
+
+
+
+---
+
+## get
+
+`customMenus.get`
+
+Get Custom Menu Link.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.customMenus.get({ customMenuId: '62e589c1-c456-47e1-a9a7-cb8900014311' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customMenuId` | `string` | Yes | Unique identifier of the custom menu |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customMenu` | `object \| null` | No | Single Custom menu link object |
+
+<AccordionGroup>
+<Accordion title="customMenu full type">
+
+```text
+{
+  id?: string | null,
+  icon?: {
+    name?: string | null,
+    fontFamily?: string | null
+  } | null,
+  title?: string | null,
+  url?: string | null,
+  order?: number | null,
+  showOnCompany?: boolean | null,
+  showOnLocation?: boolean | null,
+  showToAllLocations?: boolean | null,
+  locations?: string[] | null,
+  openMode?: string | null,
+  userRole?: string | null,
+  allowCamera?: boolean | null,
+  allowMicrophone?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customMenus.list`
+
+Get Custom Menu Links.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.customMenus.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | No | Unique identifier of the location |
+| `skip` | `number` | No | Number of items to skip for pagination |
+| `limit` | `number` | No | Maximum number of items to return |
+| `query` | `string` | No | Search query to filter custom menus by name, supports partial \|\| full names |
+| `showOnCompany` | `boolean` | No | Filter to show only agency-level menu links. When omitted, fetches both agency and sub-account menu links. Ignored if locationId is provided |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customMenus` | `object[] \| null` | No | Array of custom menu links |
+| `totalLinks` | `number \| null` | No | Total number of custom menu records |
+
+<AccordionGroup>
+<Accordion title="customMenus full type">
+
+```text
+{
+  id?: string | null,
+  icon?: {
+    name?: string | null,
+    fontFamily?: string | null
+  } | null,
+  title?: string | null,
+  url?: string | null,
+  order?: number | null,
+  showOnCompany?: boolean | null,
+  showOnLocation?: boolean | null,
+  showToAllLocations?: boolean | null,
+  locations?: string[] | null,
+  openMode?: string | null,
+  userRole?: string | null,
+  allowCamera?: boolean | null,
+  allowMicrophone?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customMenus.update`
+
+Update Custom Menu Link.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.customMenus.update({ customMenuId: '62e589c1-c456-47e1-a9a7-cb8900014311' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customMenuId` | `string` | Yes | ID of the custom menu to update |
+| `title` | `string` | No | Title of the custom menu |
+| `url` | `string` | No | URL of the custom menu |
+| `icon` | `object` | No | Icon information for the custom menu |
+| `showOnCompany` | `boolean` | No | Whether the menu must be displayed on the agency's level |
+| `showOnLocation` | `boolean` | No | Whether the menu must be displayed for sub-accounts level |
+| `showToAllLocations` | `boolean` | No | Whether the menu must be displayed to all sub-accounts |
+| `openMode` | `iframe \| new_tab \| current_tab` | No | Mode for opening the menu link |
+| `locations` | `string[]` | No | List of sub-account IDs where the menu should be shown. This list is applicable only when showOnLocation is true and showToAllLocations is false |
+| `userRole` | `all \| admin \| user` | No | Which user-roles should the menu be accessible to? |
+| `allowCamera` | `boolean` | No | Whether to allow camera access (only for iframe mode) |
+| `allowMicrophone` | `boolean` | No | Whether to allow microphone access (only for iframe mode) |
+
+<AccordionGroup>
+<Accordion title="icon full type">
+
+```text
+{
+  name?: string,
+  fontFamily?: fab | fas | far
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Status of update |
+| `customMenu` | `object \| null` | No | Updated custom menu link |
+
+<AccordionGroup>
+<Accordion title="customMenu full type">
+
+```text
+{
+  id?: string | null,
+  icon?: {
+    name?: string | null,
+    fontFamily?: string | null
+  } | null,
+  title?: string | null,
+  url?: string | null,
+  order?: number | null,
+  showOnCompany?: boolean | null,
+  showOnLocation?: boolean | null,
+  showToAllLocations?: boolean | null,
+  locations?: string[] | null,
+  openMode?: string | null,
+  userRole?: string | null,
+  allowCamera?: boolean | null,
+  allowMicrophone?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,278 @@
+---
+title: "Bland AI API: Vector Stores"
+sidebarTitle: "Vector Stores"
+description: "Bland AI API reference for Vector Stores: 7 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`vectorStores.create`
+
+Create a new knowledge base item. Usage: Pass the `vector_id` into your agent's `tools` to enable the agent to use the vector store.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.vectorStores.create({ name: 'Clinic hours', description: 'Business facts, policies, and frequently asked questions for Bland AI.', text: 'Northwind Dental is open Monday to Friday, 8 am to 6 pm. Cleanings take 45 minutes; new patients should arrive 15 minutes early.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the knowledge base item. Make this a clear name that describes the contents of the store. |
+| `description` | `string` | Yes | A description of the knowledge base item. This can be a longer description of the contents of the store, or what terms to use to search for vectors in the store. This is visible to the AI, so making it descriptive can help the AI understand when to use it or not. |
+| `text` | `string` | Yes | The full text document to be stored and vectorized. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vector_id` | `string \| null` | No | The unique identifier for the knowledge base item. Will start with "KB-". |
+
+
+
+---
+
+## delete
+
+`vectorStores.delete`
+
+Remove a knowledge base item from your account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.vectorStores.delete({ vector_id: 'KB-55e64dae-1585-4632-ae97-c909c288c6bc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vector_id` | `string` | Yes | The `vector_id` of the knowledge base item to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`vectorStores.get`
+
+View the details for a specific knowledge base item.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.vectorStores.get({ vector_id: 'KB-55e64dae-1585-4632-ae97-c909c288c6bc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_text` | `boolean` | No | Include the full text of the documents stored in the knowledge base item. This can be useful for debugging, but may return large amounts of data. |
+| `vector_id` | `string` | Yes | The `vector_id` of the knowledge base item to view. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vector_id` | `string \| null` | No | The unique identifier for the knowledge base item. |
+| `name` | `string \| null` | No | The name of the knowledge base item. |
+| `description` | `string \| null` | No | A description of the knowledge base item. |
+
+
+
+---
+
+## list
+
+`vectorStores.list`
+
+List all knowledge base items in your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.vectorStores.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_text` | `boolean` | No | Include the full text of the documents stored in the knowledge base item. This can be useful for debugging, but may return large amounts of data. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vectors` | `object[] \| null` | No | An array of objects, for each knowledge base item in your account. |
+
+<AccordionGroup>
+<Accordion title="vectors full type">
+
+```text
+{
+  vector_id?: string | null,
+  name?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`vectorStores.update`
+
+Update a knowledge base item. Usage: Pass the `vector_id` into your agent's `tools` to enable the agent to use the knowledge base item.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.vectorStores.update({
+	vector_id: 'KB-55e64dae-1585-4632-ae97-c909c288c6bc',
+	name: 'Clinic hours',
+	description: 'Business facts, policies, and frequently asked questions for Bland AI.',
+	text: 'Northwind Dental is open Monday to Friday, 8 am to 6 pm, and Saturday 9 am to 1 pm.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vector_id` | `string` | Yes | The `vector_id` of the knowledge base item to update. |
+| `name` | `string` | Yes | The name of the knowledge base item. Make this a clear name that describes the contents of the store. |
+| `description` | `string` | Yes | A description of the knowledge base item. This can be a longer description of the contents of the knowledge base item, or what terms to use to search for vectors in the knowledge base item. This is visible to the AI, so making it descriptive can help the AI understand when to use it or not. |
+| `text` | `string` | Yes | The full text document to be stored and vectorized. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vector_id` | `string \| null` | No | The unique identifier for the knowledge base item. Will start with "KB-". |
+
+
+
+---
+
+## uploadMedia
+
+`vectorStores.uploadMedia`
+
+Upload a media file as a new knowledge base item. Upload media files along with optional metadata like name and description.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.vectorStores.uploadMedia({
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | The media file to be uploaded. Must be an .mp3 or .mp4 file. |
+| `name` | `string` | No | Name for the uploaded media file |
+| `description` | `string` | No | Description for the uploaded media file |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## uploadText
+
+`vectorStores.uploadText`
+
+Upload a text file as a new knowledge base item. Upload text files along with optional metadata like name and description.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.vectorStores.uploadText({
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | The text file to be uploaded. Must be a .pdf, .txt, .doc, or .docx file. |
+| `name` | `string` | No | Name for the uploaded text file |
+| `description` | `string` | No | Description for the uploaded text file |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+

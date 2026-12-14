@@ -1,0 +1,212 @@
+---
+title: "Digits API: Entity Payment Instruments"
+sidebarTitle: "Entity Payment Instruments"
+description: "Digits API reference for Entity Payment Instruments: 3 `digits.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Digits API reference](/plugins/digits/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`entityPaymentInstruments.create`
+
+Create or update a payment instrument owned by an organization entity. The entity's first instrument becomes its default funding instrument; an existing default is never overwritten. Requires scope: `organization:sync`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digits.api.entityPaymentInstruments.create({ externalId: 'mock-external-id', fundsFlow: 'ExternallyManaged', entityId: 'mock-entity-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityExternalId` | `string` | No | Legal entity's caller-assigned ID. |
+| `entityId` | `string` | No | Legal entity's Digits-assigned ID. |
+| `externalId` | `string` | Yes | Caller-assigned identifier for idempotent upsert of the payment instrument. |
+| `currencyCode` | `string` | No | The ISO 4217 currency code for the instrument. |
+| `nickname` | `string` | No | User-provided nickname for the instrument. |
+| `userId` | `string` | No | User's Digits-assigned ID. |
+| `userExternalId` | `string` | No | User's caller-assigned ID, resolved on the backend. |
+| `fundsFlow` | `UnknownFundsFlow \| DigitsManaged \| ExternallyManaged` | Yes | Whether payments using this instrument are Digits-managed or managed externally by the source. Only ExternallyManaged is currently supported. |
+| `bankAccount` | `object` | No | Bank account details for a funding instrument. |
+
+<AccordionGroup>
+<Accordion title="bankAccount full type">
+
+```text
+{
+  accountType: Unknown | Checking | Savings,
+  accountHolderName: string,
+  institutionName?: string,
+  ach?: {
+    routingNumber: string,
+    accountNumber: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The Digits-assigned identifier. |
+| `externalId` | `object \| null` | No | The caller-assigned identifier. |
+| `currencyCode` | `string \| null` | No | The ISO 4217 currency code for the instrument. |
+| `nickname` | `string \| null` | No | User-provided nickname for the instrument. |
+| `createdAt` | `string \| null` | No | Creation timestamp. |
+| `fundsFlow` | `string \| null` | No | Whether payments using this instrument are Digits-managed or managed externally by the source. |
+| `bankAccount` | `object \| null` | No | Bank account details for a funding instrument. |
+
+<AccordionGroup>
+<Accordion title="externalId full type">
+
+```text
+{
+  issuer?: string | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bankAccount full type">
+
+```text
+{
+  accountType?: string | null,
+  accountHolderName?: string | null,
+  institutionName?: string | null,
+  wire?: {
+    routingMask?: string | null,
+    accountMask?: string | null
+  } | null,
+  ach?: {
+    routingMask?: string | null,
+    accountMask?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`entityPaymentInstruments.delete`
+
+Delete entity payment instruments by Digits-assigned or caller-assigned IDs. Unknown IDs are skipped. A deleted payment instrument becomes unavailable for any future payments; any in-flight payments continue to use it. Requires scope: `organization:sync`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digits.api.entityPaymentInstruments.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityExternalId` | `string` | No | Legal entity's caller-assigned ID. |
+| `entityId` | `string` | No | Legal entity's Digits-assigned ID. |
+| `ids` | `string[]` | No | Payment instruments' Digits-assigned IDs to delete. Provide EITHER ids or external_ids, not both. |
+| `externalIds` | `string[]` | No | Payment instruments' caller-assigned IDs to delete. Provide EITHER ids or external_ids, not both. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deletedCount` | `number \| null` | No | Number of payment instruments removed. Unknown IDs are skipped. |
+
+
+
+---
+
+## query
+
+`entityPaymentInstruments.query`
+
+Find entity payment instruments by Digits-assigned or caller-assigned IDs. Requires scope: `organization:sync`.
+
+**Risk:** `read`
+
+```ts
+await corsair.digits.api.entityPaymentInstruments.query({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityExternalId` | `string` | No | Legal entity's caller-assigned ID. |
+| `entityId` | `string` | No | Legal entity's Digits-assigned ID. |
+| `ids` | `string[]` | No | Payment instruments' Digits-assigned IDs to match. Provide EITHER ids or external_ids, not both. |
+| `externalIds` | `string[]` | No | Payment instruments' caller-assigned IDs to match. Provide EITHER ids or external_ids, not both. |
+| `limit` | `number` | No | The number of items to return per request. Default and max size is 100. |
+| `cursor` | `string` | No | Cursor for pagination. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentInstruments` | `object[] \| null` | No | Payment instruments matching the query. |
+| `next` | `object \| null` | No | Pagination information for the next page of results. |
+
+<AccordionGroup>
+<Accordion title="paymentInstruments full type">
+
+```text
+{
+  id?: string | null,
+  externalId?: {
+    issuer?: string | null,
+    id?: string | null
+  } | null,
+  currencyCode?: string | null,
+  nickname?: string | null,
+  createdAt?: string | null,
+  fundsFlow?: string | null,
+  bankAccount?: {
+    accountType?: string | null,
+    accountHolderName?: string | null,
+    institutionName?: string | null,
+    wire?: {
+      routingMask?: string | null,
+      accountMask?: string | null
+    } | null,
+    ach?: {
+      routingMask?: string | null,
+      accountMask?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  cursor?: string | null,
+  more?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

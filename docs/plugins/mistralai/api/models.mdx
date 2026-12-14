@@ -1,0 +1,257 @@
+---
+title: "Mistral AI API: Models"
+sidebarTitle: "Models"
+description: "Mistral AI API reference for Models: 6 `mistralai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mistral AI API reference](/plugins/mistralai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`models.archive`
+
+Archive a fine-tuned model; models.unarchive restores it
+
+**Risk:** `write`
+
+```ts
+await corsair.mistralai.api.models.archive({ model_id: 'ft:open-mistral-7b:<org>:<date>:<id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | Model id, for example mistral-small-latest or ft:… for a fine-tune. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`models.delete`
+
+Delete a fine-tuned model; cannot be undone
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mistralai.api.models.delete({ model_id: 'ft:open-mistral-7b:<org>:<date>:<id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | Model id, for example mistral-small-latest or ft:… for a fine-tune. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`models.get`
+
+Get a model's details and capabilities
+
+**Risk:** `read`
+
+```ts
+await corsair.mistralai.api.models.get({ model_id: 'mistral-small-latest' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | Model id, for example mistral-small-latest or ft:… for a fine-tune. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string \| null` | No | — |
+| `created` | `number \| null` | No | — |
+| `owned_by` | `string \| null` | No | — |
+| `capabilities` | `Record<string, any> \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `max_context_length` | `number \| null` | No | — |
+| `aliases` | `string[] \| null` | No | — |
+| `deprecation` | `string \| null` | No | — |
+| `deprecation_replacement_model` | `string \| null` | No | — |
+| `default_model_temperature` | `number \| null` | No | — |
+| `type` | `string \| null` | No | base or fine-tuned. |
+| `job` | `string \| null` | No | — |
+| `root` | `string \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`models.list`
+
+List the base and fine-tuned models this key can use, with their capabilities
+
+**Risk:** `read`
+
+```ts
+await corsair.mistralai.api.models.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `string` | No | — |
+| `model` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  object?: string | null,
+  created?: number | null,
+  owned_by?: string | null,
+  capabilities?: Record<string, any> | null,
+  name?: string | null,
+  description?: string | null,
+  max_context_length?: number | null,
+  aliases?: string[] | null,
+  deprecation?: string | null,
+  deprecation_replacement_model?: string | null,
+  default_model_temperature?: number | null,
+  type?: string | null,
+  job?: string | null,
+  root?: string | null,
+  archived?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unarchive
+
+`models.unarchive`
+
+Restore an archived fine-tuned model
+
+**Risk:** `write`
+
+```ts
+await corsair.mistralai.api.models.unarchive({ model_id: 'ft:open-mistral-7b:<org>:<date>:<id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | Model id, for example mistral-small-latest or ft:… for a fine-tune. |
+
+Uses HTTP DELETE on the archive route, but only undoes `models.archive`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+
+
+
+---
+
+## update
+
+`models.update`
+
+Rename a fine-tuned model or change its description
+
+**Risk:** `write`
+
+```ts
+await corsair.mistralai.api.models.update({ model_id: 'ft:open-mistral-7b:<org>:<date>:<id>', name: 'Support tone v2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | Model id, for example mistral-small-latest or ft:… for a fine-tune. |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string \| null` | No | — |
+| `created` | `number \| null` | No | — |
+| `owned_by` | `string \| null` | No | — |
+| `workspace_id` | `string \| null` | No | — |
+| `root` | `string \| null` | No | — |
+| `root_version` | `string \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `capabilities` | `Record<string, any> \| null` | No | — |
+| `max_context_length` | `number \| null` | No | — |
+| `aliases` | `string[] \| null` | No | — |
+| `job` | `string \| null` | No | — |
+| `model_type` | `string \| null` | No | completion or classifier. |
+
+
+
+---
+

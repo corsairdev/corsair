@@ -1,0 +1,232 @@
+---
+title: "Amazon Selling Partner API: External Fulfillment Returns"
+sidebarTitle: "External Fulfillment Returns"
+description: "Amazon Selling Partner API reference for External Fulfillment Returns: 2 `amazonsellingpartner.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getReturn
+
+`externalFulfillmentReturns.getReturn`
+
+Retrieve the return item with the specified ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.externalFulfillmentReturns.getReturn({ returnId: 'b8f1c4e2-5a3d-4f7e-9c1b-6d2e8a4f0b51' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `returnId` | `string` | Yes | The ID of the return item you want. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The return item's ID. |
+| `returnLocationId` | `string \| null` | No | The SmartConnect identifier for where the return item was dropped for delivery. |
+| `merchantSku` | `string \| null` | No | The seller's identifier for the SKU. |
+| `returnType` | `string \| null` | No | The type of return. |
+| `returnSubType` | `string \| null` | No | The sub-type of return. |
+| `numberOfUnits` | `number \| null` | No | The total number of units in the return. |
+| `status` | `string \| null` | No | The current status of the return. |
+| `fulfillmentLocationId` | `string \| null` | No | The ID of the location that fulfilled the order. |
+| `creationDateTime` | `string \| null` | No | The date and time when the return was created. |
+| `lastUpdatedDateTime` | `string \| null` | No | The date and time of the most recent update to the return. |
+| `returnMetadata` | `object \| null` | No | Metadata about the return item. |
+| `returnShippingInfo` | `object \| null` | No | Information about the shipping of the return packages. |
+| `marketplaceChannelDetails` | `object \| null` | No | Channel-specific attributes for the return. These attributes are not mandatory and each channel can provide them differently. |
+| `otpDetails` | `object \| null` | No | The one-time password (OTP) details of the return item. |
+| `packageDeliveryMode` | `string \| null` | No | The package delivery mode. This indicates whether the return was delivered to the seller with or without a one-time password (OTP). |
+| `replanningDetails` | `object \| null` | No | Details about the replanned returns. |
+
+<AccordionGroup>
+<Accordion title="returnMetadata full type">
+
+```text
+{
+  returnReason?: string | null,
+  rmaId?: string | null,
+  fulfillmentOrderId?: string | null,
+  invoiceInformation?: {
+    id?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="returnShippingInfo full type">
+
+```text
+{
+  deliveryDateTime?: string | null,
+  pickupDateTime?: string | null,
+  forwardTrackingInfo?: {
+    carrierName?: string | null,
+    trackingId?: string | null
+  } | null,
+  reverseTrackingInfo?: {
+    carrierName?: string | null,
+    trackingId?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="marketplaceChannelDetails full type">
+
+```text
+{
+  marketplaceChannel?: {
+    marketplaceName?: string | null,
+    channelName?: string | null
+  } | null,
+  merchantId?: string | null,
+  shipmentId?: string | null,
+  customerOrderId?: string | null,
+  returnLocationId?: string | null,
+  channelSku?: string | null,
+  exchangeOrderId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="otpDetails full type">
+
+```text
+{
+  validTill?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replanningDetails full type">
+
+```text
+{
+  previousTrackingInfo?: {
+    carrierName?: string | null,
+    trackingId?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReturns
+
+`externalFulfillmentReturns.listReturns`
+
+Retrieve a list of return items. You can filter results by location, RMA ID, status, or time. Query: returnLocationId, rmaId, status, reverseTrackingId, createdSince, createdUntil, lastUpdatedSince, lastUpdatedUntil, lastUpdatedAfter, lastUpdatedBefore, and more.
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.externalFulfillmentReturns.listReturns({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `returnLocationId` | `string` | No | The SmartConnect location ID of the location from which you want to retrieve return items. |
+| `rmaId` | `string` | No | The RMA ID of the return items you want to list. |
+| `status` | `CREATED \| CARRIER_NOTIFIED_TO_PICK_UP_FROM_CUSTOMER \| CARRIER_OUT_FOR_PICK_UP_FROM_CUSTOMER \| CUSTOMER_CANCELLED_PICK_UP \| CUSTOMER_RESCHEDULED_PICK_UP \| PICKED_FROM_CUSTOMER \| IN_TRANSIT \| OUT_FOR_DELIVERY \| DELIVERED \| REPLANNED \| CUSTOMER_DROPPED_OFF \| PARTIALLY_PROCESSED \| PROCESSED \| REJECTED \| CANCELLED` | No | The status of return items you want to list. You can retrieve all new return items with the `CREATED` status. |
+| `reverseTrackingId` | `string` | No | The reverse tracking ID of the return items you want to list. |
+| `createdSince` | `string` | No | Return items created after the specified date are included in the response. In ISO 8601 date-time format. |
+| `createdUntil` | `string` | No | Return items created before the specified date are included in the response. In ISO 8601 date-time format. |
+| `lastUpdatedSince` | `string` | No | Return items updated after the specified date are included in the response. In ISO 8601 date-time format. If you supply this parameter, you must also supply `returnLocationId` and `status`. |
+| `lastUpdatedUntil` | `string` | No | Return items whose most recent update is before the specified date are included in the response. In ISO 8601 date-time format. If you supply this parameter, you must also supply `returnLocationId` and `status`. |
+| `lastUpdatedAfter` | `string` | No | DEPRECATED. Use the `createdSince` parameter. |
+| `lastUpdatedBefore` | `string` | No | DEPRECATED. Use the `createdUntil` parameter. |
+| `maxResults` | `number` | No | The number of return items you want to include in the response. Default: 10 Maximum: 100 |
+| `nextToken` | `string` | No | A token that you use to retrieve the next page of results. The response includes `nextToken` when there are multiple pages of results. To get the next page of results, call the operation with this token and include the same arguments as the call that produced the token. To get a complete list, call this operation until `nextToken` is null. Note that this operation can return empty pages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `returns` | `object[] \| null` | No | A list of returns. |
+| `nextToken` | `string \| null` | No | A token that you use to retrieve the next page of results. The response includes `nextToken` when there are multiple pages of results. To get the next page of results, call the operation with this token and include the same arguments as the call that produced the token. To get a complete list, call this operation until `nextToken` is null. Note that this operation can return empty pages. |
+
+<AccordionGroup>
+<Accordion title="returns full type">
+
+```text
+{
+  id?: string | null,
+  returnLocationId?: string | null,
+  merchantSku?: string | null,
+  returnType?: string | null,
+  returnSubType?: string | null,
+  numberOfUnits?: number | null,
+  status?: string | null,
+  fulfillmentLocationId?: string | null,
+  creationDateTime?: string | null,
+  lastUpdatedDateTime?: string | null,
+  returnMetadata?: {
+    returnReason?: string | null,
+    rmaId?: string | null,
+    fulfillmentOrderId?: string | null,
+    invoiceInformation?: {
+      id?: string | null
+    } | null
+  } | null,
+  returnShippingInfo?: {
+    deliveryDateTime?: string | null,
+    pickupDateTime?: string | null,
+    forwardTrackingInfo?: {
+      carrierName?: string | null,
+      trackingId?: string | null
+    } | null,
+    reverseTrackingInfo?: {
+      carrierName?: string | null,
+      trackingId?: string | null
+    } | null
+  } | null,
+  marketplaceChannelDetails?: {
+    marketplaceChannel?: {
+      marketplaceName?: string | null,
+      channelName?: string | null
+    } | null,
+    merchantId?: string | null,
+    shipmentId?: string | null,
+    customerOrderId?: string | null,
+    returnLocationId?: string | null,
+    channelSku?: string | null,
+    exchangeOrderId?: string | null
+  } | null,
+  otpDetails?: {
+    validTill?: number | null
+  } | null,
+  packageDeliveryMode?: string | null,
+  replanningDetails?: {
+    previousTrackingInfo?: {
+      carrierName?: string | null,
+      trackingId?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

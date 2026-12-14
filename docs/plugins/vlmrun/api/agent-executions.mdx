@@ -1,0 +1,253 @@
+---
+title: "VLM Run API: Agent Executions"
+sidebarTitle: "Agent Executions"
+description: "VLM Run API reference for Agent Executions: 3 `vlmrun.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [VLM Run API reference](/plugins/vlmrun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`agentExecutions.create`
+
+Start a paid execution of a selected agent with a prompt and any referenced files. VLM Run bills usage in USD by model tokens and tools without a per-run dollar cap. Priority, where offered, is 1.8 times standard.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vlmrun.api.agentExecutions.create({
+	name: 'accounting-invoice:latest',
+	batch: true,
+	inputs: { prompt: 'Extract the invoice number and due date.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | No | Metadata for the request. Typically captured in &#123;"vlmrun": &#123;"metadata": &#123;"environment": &lt;environment&gt;, ...&#125;&#125;. |
+| `config` | `object` | No | Configuration for the agent execution request. |
+| `id` | `string` | No | Unique identifier of the request. |
+| `created_at` | `string` | No | Date and time when the request was created (in UTC timezone) |
+| `callback_url` | `string \| null` | No | The URL to call when the request is completed. |
+| `model` | `vlmrun-orion-1 \| vlmrun-orion-1:auto \| vlmrun-orion-1:fast \| vlmrun-orion-1:pro \| vlmrun-orion-2 \| vlmrun-orion-2:auto \| vlmrun-orion-2:pro \| string \| null` | No | VLM Run Agent model to use for execution. When omitted, the skill's vlmrun.yaml model is used; otherwise the agent default. |
+| `name` | `string \| null` | No | Name of the agent. If not provided, we use the prompt to identify the unique agent. |
+| `batch` | `boolean` | No | Whether to process the document in batch mode (async). |
+| `inputs` | `object \| null` | No | The inputs to the agent. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  environment?: dev | staging | prod,
+  session_id?: string | null,
+  allow_logging?: boolean,
+  allow_training?: boolean,
+  allow_retention?: boolean,
+  extra?: {
+  }
+}
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+  prompt?: string | null,
+  json_schema?: {
+  } | null,
+  tools_type?: document | image | video | multimodal | null,
+  skills?: {
+    type?: string,
+    skill_id?: string | null,
+    skill_name?: string | null,
+    skill_version?: number | string,
+    version?: number | string | null,
+    name?: string | null,
+    description?: string | null,
+    source?: {
+      type?: base64,
+      media_type?: string,
+      data: string
+    } | null,
+    bundle?: string | null
+  }[] | null,
+  selected_tools?: string[] | null,
+  use_context_cache?: boolean,
+  service_tier?: auto | default | standard | flex | priority | null,
+  mode?: agent | program
+}
+```
+</Accordion>
+
+<Accordion title="inputs full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `usage` | `object \| null` | No | Response model for credit usage metrics. |
+| `id` | `string \| null` | No | Unique identifier of the agent execution response. |
+| `name` | `string \| null` | No | Name of the agent |
+| `response` | `any \| null` | No | The response from the model. |
+| `execution_mode` | `string \| null` | No | How the execution ran: `program` when a cached skill pipeline.py ran as fixed code (no LLM agent loop), else `agent`. Always `agent` for non-Orion-2 models. |
+| `status` | `string \| null` | No | The status of the job. |
+| `fallback` | `boolean \| null` | No | True when the JSON was produced by a fallback model. False when the primary model succeeded. |
+| `created_at` | `string \| null` | No | Date and time when the execution was created (in UTC timezone) |
+| `completed_at` | `string \| null \| null` | No | Date and time when the execution was completed (in UTC timezone) |
+
+<AccordionGroup>
+<Accordion title="usage full type">
+
+```text
+{
+  elements_processed?: number | null | null,
+  element_type?: string | null | null,
+  credits_used?: number | null | null,
+  steps?: number | null | null,
+  message?: string | null | null,
+  duration_seconds?: number | null,
+  service_tier?: string | null | null,
+  mode_multiplier?: number | null | null,
+  standard_cost_dollars?: number | null | null,
+  cost_dollars?: number | null | null,
+  savings_dollars?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`agentExecutions.get`
+
+Get agent execution by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.vlmrun.api.agentExecutions.get({ id: 'pred_a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `usage` | `object \| null` | No | Response model for credit usage metrics. |
+| `id` | `string \| null` | No | Unique identifier of the agent execution response. |
+| `name` | `string \| null` | No | Name of the agent |
+| `response` | `any \| null` | No | The response from the model. |
+| `execution_mode` | `string \| null` | No | How the execution ran: `program` when a cached skill pipeline.py ran as fixed code (no LLM agent loop), else `agent`. Always `agent` for non-Orion-2 models. |
+| `status` | `string \| null` | No | The status of the job. |
+| `fallback` | `boolean \| null` | No | True when the JSON was produced by a fallback model. False when the primary model succeeded. |
+| `created_at` | `string \| null` | No | Date and time when the execution was created (in UTC timezone) |
+| `completed_at` | `string \| null \| null` | No | Date and time when the execution was completed (in UTC timezone) |
+
+<AccordionGroup>
+<Accordion title="usage full type">
+
+```text
+{
+  elements_processed?: number | null | null,
+  element_type?: string | null | null,
+  credits_used?: number | null | null,
+  steps?: number | null | null,
+  message?: string | null | null,
+  duration_seconds?: number | null,
+  service_tier?: string | null | null,
+  mode_multiplier?: number | null | null,
+  standard_cost_dollars?: number | null | null,
+  cost_dollars?: number | null | null,
+  savings_dollars?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`agentExecutions.list`
+
+Get all agent executions for the user organization with pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.vlmrun.api.agentExecutions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skip` | `number` | No | Number of items to skip |
+| `limit` | `number \| null` | No | Maximum number of items to return |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  usage?: {
+    elements_processed?: number | null | null,
+    element_type?: string | null | null,
+    credits_used?: number | null | null,
+    steps?: number | null | null,
+    message?: string | null | null,
+    duration_seconds?: number | null,
+    service_tier?: string | null | null,
+    mode_multiplier?: number | null | null,
+    standard_cost_dollars?: number | null | null,
+    cost_dollars?: number | null | null,
+    savings_dollars?: number | null | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  response?: any | null,
+  execution_mode?: string | null,
+  status?: string | null,
+  fallback?: boolean | null,
+  created_at?: string | null,
+  completed_at?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

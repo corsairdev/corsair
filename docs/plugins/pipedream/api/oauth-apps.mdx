@@ -1,0 +1,349 @@
+---
+title: "Pipedream API: Oauth Apps"
+sidebarTitle: "Oauth Apps"
+description: "Pipedream API reference for Oauth Apps: 5 `pipedream.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pipedream API reference](/plugins/pipedream/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`oauthApps.create`
+
+Register a custom OAuth client for an app.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipedream.api.oauthApps.create({ project_id: 'proj_BgsRyvp', app: 'google_sheets' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `app` | `string` | Yes | The app's ID or name slug. The app must have custom OAuth clients enabled. |
+| `client_id` | `string` | No | The OAuth client ID registered with the upstream provider. Optional: providers that only issue credentials once they have a callback URL can be registered without one, and the client cannot connect accounts until it is set. |
+| `client_secret` | `string` | No | The OAuth client secret. Optional, like the client ID. Write-only; never returned in responses. |
+| `name` | `string` | No | Display name of the OAuth client |
+| `description` | `string` | No | Description of the OAuth client |
+| `scopes` | `string[]` | No | OAuth scopes to request when users connect through this client |
+| `additional_scopes` | `string[]` | No | A second scope list to request alongside `scopes`. Its meaning depends on the app; the app's `scope_labels` names both lists. If omitted, the client uses the app's Pipedream official client's additional scopes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Hash ID for the OAuth client |
+| `client_id` | `string \| null` | No | The OAuth client ID registered with the upstream provider. Null for a client registered before its provider issued credentials. |
+| `redirect_uri` | `string \| null` | No | The redirect URI to register with the upstream OAuth provider |
+| `owner_id` | `string \| null` | No | Hash ID of the owner: the workspace (o_...) or the project (proj_...). Null for Pipedream official clients. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `name_slug` | `string \| null` | No | The name slug of the target app (see https://pipedream.com/docs/connect/quickstart#find-your-apps-name-slug) |
+| `name` | `string \| null` | No | The human-readable name of the app |
+| `auth_type` | `string \| null` | No | The authentication type used by the app |
+| `description` | `string \| null` | No | A short description of the app |
+| `img_src` | `string \| null` | No | The URL to the app's logo |
+| `custom_fields_json` | `string \| null` | No | A JSON string representing the custom fields for the app |
+| `categories` | `string[] \| null` | No | Categories associated with the app |
+| `featured_weight` | `number \| null` | No | A rough directional ordering of app popularity, subject to changes by Pipedream |
+| `scope_profiles` | `object[] \| null` | No | Named subsets of the app's OAuth scopes that may be requested when users connect their accounts (via the `oauth_scope_profile` parameter). Empty for apps that don't define any. |
+| `oauth_app_id` | `string \| null` | No | ID of the app's Pipedream official OAuth client, or null if the app doesn't use OAuth or has no official client. Useful for retrieving the OAuth client's `client_id` and redirect URI with the Retrieve OAuth client endpoint. |
+| `scopes` | `string[] \| null` | No | The OAuth scopes requested when an account connects through this OAuth client, or, on an app, through the app's Pipedream official OAuth client and no `oauth_scope_profile`. `null` when the app doesn't use OAuth or has no official client. Absent when the app is embedded in another resource, such as an account. |
+| `additional_scopes` | `string[] \| null` | No | A second list of scopes requested alongside `scopes`. The connection does not require the user to grant them. `scope_labels` names both lists. `null` when there are none, or when the app doesn't use OAuth or has no official client. Absent when the app is embedded in another resource, such as an account. |
+| `scope_labels` | `object \| null` | No | Display names for `scopes` and `additional_scopes`; their meaning depends on the app. `null` when the app doesn't use OAuth or has no official client. Absent when the app is embedded in another resource, such as an account. |
+
+<AccordionGroup>
+<Accordion title="scope_profiles full type">
+
+```text
+{
+  name?: string | null,
+  scopes?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="scope_labels full type">
+
+```text
+{
+  scopes?: string | null,
+  additional_scopes?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`oauthApps.delete`
+
+Remove a custom OAuth client that is no longer in use. Needs approval: Deletes the custom OAuth client and its stored secret.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pipedream.api.oauthApps.delete({ project_id: 'proj_BgsRyvp', id: 'oa_aPXiQd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pipedream accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`oauthApps.list`
+
+List the custom OAuth clients available to the project, including the parent workspace's.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipedream.api.oauthApps.list({ project_id: 'proj_BgsRyvp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `after` | `string` | No | The cursor to start from for pagination |
+| `before` | `string` | No | The cursor to end before for pagination |
+| `limit` | `number` | No | The maximum number of results to return |
+| `app` | `string` | No | Only return OAuth clients for this app (ID or name slug) |
+| `q` | `string` | No | A search query to filter the OAuth clients by name or description |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  client_id?: string | null,
+  redirect_uri?: string | null,
+  owner_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  name_slug?: string | null,
+  name?: string | null,
+  auth_type?: string | null,
+  description?: string | null,
+  img_src?: string | null,
+  custom_fields_json?: string | null,
+  categories?: string[] | null,
+  featured_weight?: number | null,
+  scope_profiles?: {
+    name?: string | null,
+    scopes?: string[] | null
+  }[] | null,
+  oauth_app_id?: string | null,
+  scopes?: string[] | null,
+  additional_scopes?: string[] | null,
+  scope_labels?: {
+    scopes?: string | null,
+    additional_scopes?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  count?: number | null,
+  total_count?: number | null,
+  start_cursor?: string | null,
+  end_cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieve
+
+`oauthApps.retrieve`
+
+Get the configuration of a specific OAuth client: one of your custom clients, or a Pipedream official client (see an app's `oauth_app_id`)
+
+**Risk:** `read`
+
+```ts
+await corsair.pipedream.api.oauthApps.retrieve({ project_id: 'proj_BgsRyvp', id: 'oa_aPXiQd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Hash ID for the OAuth client |
+| `client_id` | `string \| null` | No | The OAuth client ID registered with the upstream provider. Null for a client registered before its provider issued credentials. |
+| `redirect_uri` | `string \| null` | No | The redirect URI to register with the upstream OAuth provider |
+| `owner_id` | `string \| null` | No | Hash ID of the owner: the workspace (o_...) or the project (proj_...). Null for Pipedream official clients. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `name_slug` | `string \| null` | No | The name slug of the target app (see https://pipedream.com/docs/connect/quickstart#find-your-apps-name-slug) |
+| `name` | `string \| null` | No | The human-readable name of the app |
+| `auth_type` | `string \| null` | No | The authentication type used by the app |
+| `description` | `string \| null` | No | A short description of the app |
+| `img_src` | `string \| null` | No | The URL to the app's logo |
+| `custom_fields_json` | `string \| null` | No | A JSON string representing the custom fields for the app |
+| `categories` | `string[] \| null` | No | Categories associated with the app |
+| `featured_weight` | `number \| null` | No | A rough directional ordering of app popularity, subject to changes by Pipedream |
+| `scope_profiles` | `object[] \| null` | No | Named subsets of the app's OAuth scopes that may be requested when users connect their accounts (via the `oauth_scope_profile` parameter). Empty for apps that don't define any. |
+| `oauth_app_id` | `string \| null` | No | ID of the app's Pipedream official OAuth client, or null if the app doesn't use OAuth or has no official client. Useful for retrieving the OAuth client's `client_id` and redirect URI with the Retrieve OAuth client endpoint. |
+| `scopes` | `string[] \| null` | No | The OAuth scopes requested when an account connects through this OAuth client, or, on an app, through the app's Pipedream official OAuth client and no `oauth_scope_profile`. `null` when the app doesn't use OAuth or has no official client. Absent when the app is embedded in another resource, such as an account. |
+| `additional_scopes` | `string[] \| null` | No | A second list of scopes requested alongside `scopes`. The connection does not require the user to grant them. `scope_labels` names both lists. `null` when there are none, or when the app doesn't use OAuth or has no official client. Absent when the app is embedded in another resource, such as an account. |
+| `scope_labels` | `object \| null` | No | Display names for `scopes` and `additional_scopes`; their meaning depends on the app. `null` when the app doesn't use OAuth or has no official client. Absent when the app is embedded in another resource, such as an account. |
+
+<AccordionGroup>
+<Accordion title="scope_profiles full type">
+
+```text
+{
+  name?: string | null,
+  scopes?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="scope_labels full type">
+
+```text
+{
+  scopes?: string | null,
+  additional_scopes?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`oauthApps.update`
+
+Update a custom OAuth client's credentials or configuration. Needs approval: Can replace the OAuth client ID, secret or scopes that users connect accounts through.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipedream.api.oauthApps.update({ project_id: 'proj_BgsRyvp', id: 'oa_aPXiQd', name: 'Acme Google Sheets client' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `name` | `string` | No | Display name of the OAuth client |
+| `description` | `string` | No | Description of the OAuth client |
+| `client_id` | `string` | No | The OAuth client ID registered with the upstream provider. Blank values are ignored and the existing client ID is kept. |
+| `client_secret` | `string` | No | The OAuth client secret. Write-only; blank values are ignored and the existing secret is kept. |
+| `scopes` | `string[]` | No | OAuth scopes to request when users connect through this client |
+| `additional_scopes` | `string[]` | No | A second scope list to request alongside `scopes`. Its meaning depends on the app; the app's `scope_labels` names both lists. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Hash ID for the OAuth client |
+| `client_id` | `string \| null` | No | The OAuth client ID registered with the upstream provider. Null for a client registered before its provider issued credentials. |
+| `redirect_uri` | `string \| null` | No | The redirect URI to register with the upstream OAuth provider |
+| `owner_id` | `string \| null` | No | Hash ID of the owner: the workspace (o_...) or the project (proj_...). Null for Pipedream official clients. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `name_slug` | `string \| null` | No | The name slug of the target app (see https://pipedream.com/docs/connect/quickstart#find-your-apps-name-slug) |
+| `name` | `string \| null` | No | The human-readable name of the app |
+| `auth_type` | `string \| null` | No | The authentication type used by the app |
+| `description` | `string \| null` | No | A short description of the app |
+| `img_src` | `string \| null` | No | The URL to the app's logo |
+| `custom_fields_json` | `string \| null` | No | A JSON string representing the custom fields for the app |
+| `categories` | `string[] \| null` | No | Categories associated with the app |
+| `featured_weight` | `number \| null` | No | A rough directional ordering of app popularity, subject to changes by Pipedream |
+| `scope_profiles` | `object[] \| null` | No | Named subsets of the app's OAuth scopes that may be requested when users connect their accounts (via the `oauth_scope_profile` parameter). Empty for apps that don't define any. |
+| `oauth_app_id` | `string \| null` | No | ID of the app's Pipedream official OAuth client, or null if the app doesn't use OAuth or has no official client. Useful for retrieving the OAuth client's `client_id` and redirect URI with the Retrieve OAuth client endpoint. |
+| `scopes` | `string[] \| null` | No | The OAuth scopes requested when an account connects through this OAuth client, or, on an app, through the app's Pipedream official OAuth client and no `oauth_scope_profile`. `null` when the app doesn't use OAuth or has no official client. Absent when the app is embedded in another resource, such as an account. |
+| `additional_scopes` | `string[] \| null` | No | A second list of scopes requested alongside `scopes`. The connection does not require the user to grant them. `scope_labels` names both lists. `null` when there are none, or when the app doesn't use OAuth or has no official client. Absent when the app is embedded in another resource, such as an account. |
+| `scope_labels` | `object \| null` | No | Display names for `scopes` and `additional_scopes`; their meaning depends on the app. `null` when the app doesn't use OAuth or has no official client. Absent when the app is embedded in another resource, such as an account. |
+
+<AccordionGroup>
+<Accordion title="scope_profiles full type">
+
+```text
+{
+  name?: string | null,
+  scopes?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="scope_labels full type">
+
+```text
+{
+  scopes?: string | null,
+  additional_scopes?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,648 @@
+---
+title: "Bland AI API: Test Scenarios"
+sidebarTitle: "Test Scenarios"
+description: "Bland AI API reference for Test Scenarios: 9 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`testScenarios.create`
+
+Create a new test scenario with assertions for a pathway or persona.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.testScenarios.create({ name: 'Angry Caller Test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathway_id` | `string` | No | The pathway to test. Exactly one of `pathway_id`, `persona_id`, or `agent_id` is required. |
+| `persona_id` | `string` | No | The persona to test. Exactly one of `pathway_id`, `persona_id`, or `agent_id` is required. |
+| `name` | `string` | Yes | Name of the scenario. Must be unique within the pathway/persona. |
+| `description` | `string` | No | Description of what the scenario tests. |
+| `category` | `string` | No | One of: `CUSTOM`, `VOICEMAIL`, `VOICEMAIL_SCREENER`, `ANGRY_CALLER`, `BELLIGERENT_CALLER`, `CONFUSED_CALLER`, `CALL_SCREENER`, `HAPPY_PATH`, `EDGE_CASE`. Default: CUSTOM. |
+| `scenario_type` | `string` | No | One of: `AGENT`, `REPLAY`, `HISTORICAL`. Default: AGENT. |
+| `tester_persona_prompt` | `string` | No | Prompt instructing the simulated caller how to behave. |
+| `tester_persona_name` | `string` | No | Display name for the tester persona. |
+| `max_turns` | `number` | No | Max conversation turns before the test ends. Maximum value is 50. Default: 20. |
+| `request_data` | `Record<string, any>` | No | Custom request data to pass to the pathway (e.g., variables). |
+| `start_node_id` | `string` | No | ID of the pathway node where the simulated conversation should begin. Use this to test a specific branch of a pathway without rewiring the flow. When omitted (or `null`), the test runs from the pathway's default start node. If the ID does not match a node in the current pathway version, the run fails with an `Invalid start_node_id` error. |
+| `bland_tone_enabled` | `boolean` | No | Enable Bland Tone naturalness scoring. Default: false. |
+| `is_required_for_promotion` | `boolean` | No | If true, this scenario must pass before the pathway can be promoted to production. Default: false. |
+| `input_messages` | `any[]` | No | Pre-seeded messages for `REPLAY` scenarios. |
+| `advanced_instructions` | `string` | No | Additional instructions for test execution. |
+| `metadata` | `Record<string, any>` | No | Arbitrary metadata to attach to the scenario. |
+| `assertions` | `object[]` | No | Array of assertion definitions. |
+| `agent_id` | `string` | No | The agent to test. Exactly one of `pathway_id`, `persona_id`, or `agent_id` is required. A simulation set with `agent_version_id` accepts only scenarios owned by that agent. |
+
+<AccordionGroup>
+<Accordion title="assertions full type">
+
+```text
+{
+  type: string,
+  config: Record<string, any>,
+  name?: string,
+  is_required?: boolean,
+  weight?: number,
+  order?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the created scenario. |
+| `org_id` | `string \| null` | No | Organization ID that owns this scenario. |
+| `pathway_id` | `string \| null` | No | The pathway ID being tested (null if testing a persona). |
+| `persona_id` | `string \| null \| null` | No | The persona ID being tested (null if testing a pathway). |
+| `name` | `string \| null` | No | Name of the scenario. |
+| `description` | `string \| null` | No | Description of the scenario. |
+| `category` | `string \| null` | No | Scenario category. |
+| `scenario_type` | `string \| null` | No | Type of scenario. |
+| `tester_persona_prompt` | `string \| null` | No | Prompt for the simulated caller. |
+| `tester_persona_name` | `string \| null` | No | Display name for the tester persona. |
+| `max_turns` | `number \| null` | No | Maximum conversation turns. |
+| `request_data` | `object \| null` | No | Custom request data. |
+| `start_node_id` | `string \| null \| null` | No | Starting node ID. |
+| `bland_tone_enabled` | `boolean \| null` | No | Whether Bland Tone scoring is enabled. |
+| `is_required_for_promotion` | `boolean \| null` | No | Whether this scenario is required for promotion. |
+| `enabled` | `boolean \| null` | No | Whether the scenario is enabled. |
+| `input_messages` | `any[] \| null \| null` | No | Pre-seeded messages for replay scenarios. |
+| `advanced_instructions` | `string \| null \| null` | No | Additional instructions for test execution. |
+| `metadata` | `object \| null` | No | Arbitrary metadata. |
+| `assertions` | `object[] \| null` | No | Array of assertion objects. |
+| `created_at` | `string \| null` | No | ISO 8601 timestamp of when the scenario was created. |
+
+<AccordionGroup>
+<Accordion title="request_data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="assertions full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  name?: string | null,
+  config?: {
+    prompt?: string | null,
+    output_type?: string | null,
+    threshold?: number | null
+  } | null,
+  is_required?: boolean | null,
+  weight?: number | null,
+  order?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`testScenarios.delete`
+
+Delete a test scenario and all related data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.testScenarios.delete({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The scenario ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `boolean \| null` | No | Whether the scenario was successfully deleted. |
+
+
+
+---
+
+## generateFromCall
+
+`testScenarios.generateFromCall`
+
+Generate a test scenario from a historical call transcript using AI analysis.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.testScenarios.generateFromCall({ call_id: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `string` | Yes | The ID of the historical call to generate a scenario from. The call transcript will be analyzed by AI to extract a realistic test scenario. |
+| `pathway_id` | `string` | No | The pathway to bind the generated scenario to. One of `pathway_id`, `persona_id`, or `agent_id` is required. |
+| `persona_id` | `string` | No | The persona to bind the generated scenario to. One of `pathway_id`, `persona_id`, or `agent_id` is required. |
+| `agent_id` | `string` | No | The agent to bind the generated scenario to. One of `pathway_id`, `persona_id`, or `agent_id` is required. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | An AI-generated name summarizing the scenario. |
+| `description` | `string \| null` | No | An AI-generated description of what the scenario tests based on the call transcript. |
+| `category` | `string \| null` | No | The inferred category for the scenario (e.g., `HAPPY_PATH`, `EDGE_CASE`, `ANGRY_CALLER`). |
+| `tester_persona_prompt` | `string \| null` | No | An AI-generated prompt that instructs the simulated caller to replicate the behavior observed in the original call. |
+| `tester_persona_name` | `string \| null` | No | A name for the simulated caller persona derived from the call. |
+| `pathway_id` | `string \| null` | No | The pathway the scenario is bound to (if provided). |
+| `persona_id` | `string \| null \| null` | No | The persona the scenario is bound to (if provided). |
+| `request_data` | `object \| null` | No | Request data extracted from the call with sensitive fields automatically removed. |
+
+<AccordionGroup>
+<Accordion title="request_data full type">
+
+```text
+{
+  customer_name?: string | null,
+  account_id?: string | null,
+  appointment_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`testScenarios.get`
+
+Retrieve a specific test scenario with its assertions.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.testScenarios.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The scenario ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the scenario. |
+| `org_id` | `string \| null` | No | Organization ID that owns this scenario. |
+| `pathway_id` | `string \| null` | No | The pathway ID being tested (null if testing a persona). |
+| `persona_id` | `string \| null \| null` | No | The persona ID being tested (null if testing a pathway). |
+| `name` | `string \| null` | No | Name of the scenario. |
+| `description` | `string \| null` | No | Description of the scenario. |
+| `category` | `string \| null` | No | Scenario category. |
+| `scenario_type` | `string \| null` | No | Type of scenario. |
+| `tester_persona_prompt` | `string \| null` | No | Prompt for the simulated caller. |
+| `tester_persona_name` | `string \| null` | No | Display name for the tester persona. |
+| `max_turns` | `number \| null` | No | Maximum conversation turns. |
+| `request_data` | `object \| null` | No | Custom request data. |
+| `start_node_id` | `string \| null \| null` | No | Starting node ID. |
+| `bland_tone_enabled` | `boolean \| null` | No | Whether Bland Tone scoring is enabled. |
+| `is_required_for_promotion` | `boolean \| null` | No | Whether this scenario is required for promotion. |
+| `enabled` | `boolean \| null` | No | Whether the scenario is enabled. |
+| `input_messages` | `any[] \| null \| null` | No | Pre-seeded messages for replay scenarios. |
+| `advanced_instructions` | `string \| null \| null` | No | Additional instructions for test execution. |
+| `metadata` | `object \| null` | No | Arbitrary metadata. |
+| `assertions` | `object[] \| null` | No | Array of assertion objects. |
+| `created_at` | `string \| null` | No | ISO 8601 timestamp of when the scenario was created. |
+| `updated_at` | `string \| null` | No | ISO 8601 timestamp of when the scenario was last updated. |
+
+<AccordionGroup>
+<Accordion title="request_data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="assertions full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  name?: string | null,
+  config?: {
+    prompt?: string | null,
+    output_type?: string | null,
+    threshold?: number | null
+  } | null,
+  is_required?: boolean | null,
+  weight?: number | null,
+  order?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBatch
+
+`testScenarios.getBatch`
+
+Retrieve a test batch and all its runs.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.testScenarios.getBatch({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the test batch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for the test batch. |
+| `status` | `string \| null` | No | The overall status of the batch. One of: `PENDING`, `RUNNING`, `PASSED`, `FAILED`, `ERROR`, `CANCELLED`. |
+| `total_scenarios` | `number \| null` | No | The total number of scenarios included in the batch. |
+| `passed_scenarios` | `number \| null` | No | The number of scenarios that passed all assertions. |
+| `failed_scenarios` | `number \| null` | No | The number of scenarios that failed one or more assertions. |
+| `trigger_source` | `string \| null` | No | How the batch was triggered. For example, `api`, `dashboard`, or `ci`. |
+| `publish_on_pass` | `boolean \| null` | No | Whether the pathway version should be automatically promoted to production if all scenarios pass. |
+| `runs` | `object[] \| null` | No | An array of test run objects with scenario information. Each run includes the run details and the associated scenario metadata. |
+| `created_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="runs full type">
+
+```text
+{
+  id?: string | null,
+  scenario_id?: string | null,
+  status?: string | null,
+  overall_score?: number | null,
+  turn_count?: number | null,
+  duration_ms?: number | null,
+  created_at?: string | null,
+  scenario?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  assertion_results?: {
+    assertion_id?: string | null,
+    type?: string | null,
+    target?: string | null,
+    expected?: string | null,
+    passed?: boolean | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`testScenarios.list`
+
+List all test scenarios for your organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.testScenarios.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathway_id` | `string` | No | Filter by pathway ID. |
+| `persona_id` | `string` | No | Filter by persona ID. |
+| `category` | `string` | No | Filter by scenario category. |
+| `enabled` | `string` | No | Filter by enabled status. Pass `"true"` or `"false"`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scenarios` | `object[] \| null` | No | Array of scenario objects, each including assertions and the most recent run. |
+
+<AccordionGroup>
+<Accordion title="scenarios full type">
+
+```text
+{
+  id?: string | null,
+  org_id?: string | null,
+  pathway_id?: string | null,
+  persona_id?: string | null | null,
+  name?: string | null,
+  description?: string | null,
+  category?: string | null,
+  scenario_type?: string | null,
+  tester_persona_prompt?: string | null,
+  tester_persona_name?: string | null,
+  max_turns?: number | null,
+  bland_tone_enabled?: boolean | null,
+  is_required_for_promotion?: boolean | null,
+  enabled?: boolean | null,
+  assertions?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    config?: {
+      prompt?: string | null,
+      output_type?: string | null,
+      threshold?: number | null,
+      node_id?: string | null
+    } | null,
+    is_required?: boolean | null,
+    weight?: number | null,
+    order?: number | null
+  }[] | null,
+  most_recent_run?: {
+    id?: string | null,
+    status?: string | null,
+    score?: number | null,
+    completed_at?: string | null
+  } | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## run
+
+`testScenarios.run`
+
+Execute a single test scenario. Returns immediately with a run ID while the test executes asynchronously.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.testScenarios.run({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The scenario ID to run. |
+| `version_number` | `number` | No | Pathway version to test. Defaults to the current production version. |
+| `request_data_override` | `Record<string, any>` | No | Override the scenario's `request_data` for this run. Any keys provided here will replace the corresponding keys in the scenario's default request data. |
+| `webhook_url` | `string` | No | URL to receive a webhook when the run completes. The webhook payload will include the full run result. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string \| null` | No | The unique identifier for the test run. |
+| `status` | `string \| null` | No | The current status of the run. Will be `RUNNING` immediately after creation. |
+
+
+
+---
+
+## runBatch
+
+`testScenarios.runBatch`
+
+Execute multiple test scenarios as a batch. Returns immediately with a batch ID while tests execute asynchronously.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.testScenarios.runBatch({
+	scenario_ids: ['3b1f4c2e-8a0d-4f6b-9c5e-1d2a7e9f0b34'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scenario_ids` | `string[]` | Yes | Array of scenario IDs to run. All scenario IDs must belong to your organization. |
+| `version_number` | `number` | No | Pathway version to test. Defaults to the current production version. |
+| `webhook_url` | `string` | No | URL to receive a webhook when the entire batch completes. The webhook payload will include the batch result summary. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string \| null` | No | The unique identifier for the test batch. |
+| `runs` | `object[] \| null` | No | An array of run entries, one per scenario. Each entry contains: - `run_id` - The unique identifier for the individual test run. - `scenario_id` - The scenario ID associated with this run. |
+
+<AccordionGroup>
+<Accordion title="runs full type">
+
+```text
+{
+  run_id?: string | null,
+  scenario_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`testScenarios.update`
+
+Update an existing test scenario. If assertions are provided, they replace all existing assertions.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.testScenarios.update({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The scenario ID. |
+| `name` | `string` | No | Name of the scenario. Must be unique within the pathway/persona. |
+| `description` | `string` | No | Description of what the scenario tests. |
+| `category` | `string` | No | One of: `CUSTOM`, `VOICEMAIL`, `VOICEMAIL_SCREENER`, `ANGRY_CALLER`, `BELLIGERENT_CALLER`, `CONFUSED_CALLER`, `CALL_SCREENER`, `HAPPY_PATH`, `EDGE_CASE`. |
+| `scenario_type` | `string` | No | One of: `AGENT`, `REPLAY`, `HISTORICAL`. |
+| `tester_persona_prompt` | `string` | No | Prompt instructing the simulated caller how to behave. |
+| `tester_persona_name` | `string` | No | Display name for the tester persona. |
+| `max_turns` | `number` | No | Max conversation turns before the test ends. Maximum value is 50. |
+| `request_data` | `Record<string, any>` | No | Custom request data to pass to the pathway (e.g., variables). |
+| `start_node_id` | `string \| null` | No | ID of the pathway node where the simulated conversation should begin. Use this to test a specific branch of a pathway without rewiring the flow. Set to `null` to fall back to the pathway's default start node. If the ID does not match a node in the current pathway version, the run fails with an `Invalid start_node_id` error. |
+| `bland_tone_enabled` | `boolean` | No | Enable Bland Tone naturalness scoring. |
+| `is_required_for_promotion` | `boolean` | No | If true, this scenario must pass before the pathway can be promoted to production. |
+| `enabled` | `boolean` | No | Whether the scenario is enabled. |
+| `input_messages` | `any[]` | No | Pre-seeded messages for `REPLAY` scenarios. |
+| `advanced_instructions` | `string` | No | Additional instructions for test execution. |
+| `metadata` | `Record<string, any>` | No | Arbitrary metadata to attach to the scenario. |
+| `assertions` | `object[]` | No | Array of assertion definitions. If provided, replaces all existing assertions. |
+
+<AccordionGroup>
+<Accordion title="assertions full type">
+
+```text
+{
+  type: string,
+  config: Record<string, any>,
+  name?: string,
+  is_required?: boolean,
+  weight?: number,
+  order?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the scenario. |
+| `org_id` | `string \| null` | No | Organization ID that owns this scenario. |
+| `pathway_id` | `string \| null` | No | The pathway ID being tested (null if testing a persona). |
+| `persona_id` | `string \| null \| null` | No | The persona ID being tested (null if testing a pathway). |
+| `name` | `string \| null` | No | Name of the scenario. |
+| `description` | `string \| null` | No | Description of the scenario. |
+| `category` | `string \| null` | No | Scenario category. |
+| `scenario_type` | `string \| null` | No | Type of scenario. |
+| `tester_persona_prompt` | `string \| null` | No | Prompt for the simulated caller. |
+| `tester_persona_name` | `string \| null` | No | Display name for the tester persona. |
+| `max_turns` | `number \| null` | No | Maximum conversation turns. |
+| `request_data` | `object \| null` | No | Custom request data. |
+| `start_node_id` | `string \| null \| null` | No | Starting node ID. |
+| `bland_tone_enabled` | `boolean \| null` | No | Whether Bland Tone scoring is enabled. |
+| `is_required_for_promotion` | `boolean \| null` | No | Whether this scenario is required for promotion. |
+| `enabled` | `boolean \| null` | No | Whether the scenario is enabled. |
+| `input_messages` | `any[] \| null \| null` | No | Pre-seeded messages for replay scenarios. |
+| `advanced_instructions` | `string \| null \| null` | No | Additional instructions for test execution. |
+| `metadata` | `object \| null` | No | Arbitrary metadata. |
+| `assertions` | `object[] \| null` | No | Array of assertion objects. |
+| `created_at` | `string \| null` | No | ISO 8601 timestamp of when the scenario was created. |
+| `updated_at` | `string \| null` | No | ISO 8601 timestamp of when the scenario was last updated. |
+
+<AccordionGroup>
+<Accordion title="request_data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="assertions full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  name?: string | null,
+  config?: {
+    prompt?: string | null,
+    output_type?: string | null,
+    threshold?: number | null,
+    node_id?: string | null
+  } | null,
+  is_required?: boolean | null,
+  weight?: number | null,
+  order?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

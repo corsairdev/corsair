@@ -1,0 +1,217 @@
+---
+title: "Hubstaff API: Global Todos"
+sidebarTitle: "Global Todos"
+description: "Hubstaff API reference for Global Todos: 4 `hubstaff.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hubstaff API reference](/plugins/hubstaff/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`globalTodos.create`
+
+Creates a global to-do. Returns the created global to-do. Global to-dos can be added to multiple projects. All members of those projects can track time to them, and they cannot be marked as complete.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hubstaff.api.globalTodos.create({
+	organization_id: 13,
+	name: 'Operations',
+	project_ids: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `name` | `string` | Yes | Global to-do name |
+| `project_ids` | `number[]` | Yes | List of project_ids to add to the global to-do |
+| `add_new_projects_enabled` | `boolean` | No | True if global todo is enabled for newly added projects |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  global_todo?: {
+    id?: number | null,
+    name?: string | null,
+    status?: string | null,
+    add_new_projects_enabled?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`globalTodos.delete`
+
+Deletes a global to-do. Note: This action is irreversible. Deleted global to-dos cannot be combined and reported with any new global to-dos, even if they have the same name.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hubstaff.api.globalTodos.delete({ organization_id: 13, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `id` | `number` | Yes | Global to-do ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  global_todo?: {
+    id?: number | null,
+    name?: string | null,
+    status?: string | null,
+    add_new_projects_enabled?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`globalTodos.list`
+
+Returns a collection of global to-dos for the given organization . Send pagination.next_page_start_id as page_start_id for the following page.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.globalTodos.list({ organization_id: 13 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `page_start_id` | `number` | No | The page start ID. |
+| `page_limit` | `number` | No | The default page size |
+| `include` | `project_ids[]` | No | Specify related data to side load. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  global_todos?: {
+    id?: number | null,
+    name?: string | null,
+    status?: string | null,
+    add_new_projects_enabled?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`globalTodos.update`
+
+Updates a global to-do. Returns the updated global to-do. Global to-dos can be added to multiple projects. All members of those projects can track time to them, and they cannot be marked as complete.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hubstaff.api.globalTodos.update({
+	organization_id: 13,
+	id: 1,
+	project_ids: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `id` | `number` | Yes | Global to-do ID |
+| `name` | `string` | No | Global to-do name |
+| `project_ids` | `number[]` | Yes | List of project_ids to add to the global to-do |
+| `add_new_projects_enabled` | `boolean` | No | True if global todo is enabled for newly added projects |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  global_todo?: {
+    id?: number | null,
+    name?: string | null,
+    status?: string | null,
+    add_new_projects_enabled?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,218 @@
+---
+title: "GitHub API: Dependency Graph"
+sidebarTitle: "Dependency Graph"
+description: "GitHub API reference for Dependency Graph: 4 `github.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GitHub API reference](/plugins/github/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createRepositorySnapshot
+
+`dependencyGraph.createRepositorySnapshot`
+
+Create a snapshot of dependencies for a repository. Create a new snapshot of a repository's dependencies. GitHub App permission: contents (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.dependencyGraph.createRepositorySnapshot({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `version` | `number` | Yes | The version of the repository snapshot submission. |
+| `job` | `object` | Yes | — |
+| `sha` | `string` | Yes | The commit SHA associated with this dependency snapshot. Maximum length: 64 characters. |
+| `ref` | `string` | Yes | The repository branch that triggered this snapshot. |
+| `detector` | `object` | Yes | A description of the detector used. |
+| `metadata` | `object` | No | User-defined metadata to store domain-specific information limited to 8 keys with scalar values. |
+| `manifests` | `object` | No | A collection of package manifests, which are a collection of related dependencies declared in a file or representing a logical group of dependencies. |
+| `scanned` | `string` | Yes | The time at which the snapshot was scanned. |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  id: string,
+  correlator: string,
+  html_url?: string
+}
+```
+</Accordion>
+
+<Accordion title="detector full type">
+
+```text
+{
+  name: string,
+  version: string,
+  url: string
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="manifests full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | ID of the created snapshot. |
+| `created_at` | `string \| null` | No | The time at which the snapshot was created. |
+| `result` | `string \| null` | No | Either "SUCCESS", "ACCEPTED", or "INVALID". "SUCCESS" indicates that the snapshot was successfully created and the repository's dependencies were updated. "ACCEPTED" indicates that the snapshot was successfully created, but the repository's dependencies were not updated. "INVALID" indicates that the snapshot was malformed. |
+| `message` | `string \| null` | No | A message providing further details about the result, such as why the dependencies were not updated. |
+
+
+
+---
+
+## diffRange
+
+`dependencyGraph.diffRange`
+
+Get a diff of the dependencies between commits. Gets the diff of the dependency changes between two commits of a repository, based on the changes to the dependency manifests made in those commits. GitHub App permission: contents (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.dependencyGraph.diffRange({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `basehead` | `string` | Yes | The base and head Git revisions to compare. The Git revisions will be resolved to commit SHAs. Named revisions will be resolved to their corresponding HEAD commits, and an appropriate merge base will be determined. This parameter expects the format `{base}...{head}`. |
+| `name` | `string` | No | The full path, relative to the repository root, of the dependency manifest file. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    change_type?: added | removed | string | null,
+    manifest?: string | null,
+    ecosystem?: string | null,
+    name?: string | null,
+    version?: string | null,
+    package_url?: string | null | null,
+    license?: string | null | null,
+    source_repository_url?: string | null | null,
+    vulnerabilities?: (
+      {
+        severity?: string | null,
+        advisory_ghsa_id?: string | null,
+        advisory_summary?: string | null,
+        advisory_url?: string | null
+      } | null
+    )[] | null,
+    scope?: unknown | runtime | development | string | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## fetchSbomReport
+
+`dependencyGraph.fetchSbomReport`
+
+Fetch a software bill of materials (SBOM) for a repository. Fetches a previously generated software bill of materials (SBOM) for a repository. When the SBOM is ready, the response is a 302 redirect to a temporary download URL for the SBOM in SPDX JSON format. The generated SBOM report may be retained for up to one week from the original request. GitHub App permission: contents (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.dependencyGraph.fetchSbomReport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `sbom_uuid` | `string` | Yes | The unique identifier of the SBOM export. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## generateSbomReport
+
+`dependencyGraph.generateSbomReport`
+
+Request generation of a software bill of materials (SBOM) for a repository. Triggers a job to generate a software bill of materials (SBOM) for a repository in SPDX JSON format. GitHub App permission: contents (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.dependencyGraph.generateSbomReport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sbom_url` | `string \| null` | No | URL to poll for the SBOM export result. |
+
+
+
+---
+

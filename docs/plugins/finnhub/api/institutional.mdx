@@ -1,0 +1,179 @@
+---
+title: "Finnhub API: Institutional"
+sidebarTitle: "Institutional"
+description: "Finnhub API reference for Institutional: 3 `finnhub.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Finnhub API reference](/plugins/finnhub/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getOwnership
+
+`institutional.getOwnership`
+
+Institutional Ownership. Get a list institutional investors' positions for a particular stock overtime. Some datasets require a paid plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.finnhub.api.institutional.getOwnership({
+	symbol: 'TSLA',
+	from: '2022-09-01',
+	to: '2022-10-30',
+	cusip: '88160R101',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbol` | `string` | Yes | Filter by symbol. |
+| `cusip` | `string` | Yes | Filter by CUSIP. |
+| `from` | `string` | Yes | From date &lt;code&gt;YYYY-MM-DD&lt;/code&gt;. |
+| `to` | `string` | Yes | To date &lt;code&gt;YYYY-MM-DD&lt;/code&gt;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbol` | `string \| null` | No | Symbol. |
+| `cusip` | `string \| null` | No | Cusip. |
+| `data` | `object[] \| null` | No | Array of institutional investors. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  reportDate?: string | null,
+  ownership?: {
+    cik?: string | null,
+    name?: string | null,
+    putCall?: string | null,
+    change?: number | null,
+    noVoting?: number | null,
+    percentage?: number | null,
+    share?: number | null,
+    sharedVoting?: number | null,
+    soleVoting?: number | null,
+    value?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPortfolio
+
+`institutional.getPortfolio`
+
+Institutional Portfolio. Get the holdings/portfolio data of institutional investors from 13-F filings. Some datasets require a paid plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.finnhub.api.institutional.getPortfolio({ cik: '1000097', from: '2022-05-01', to: '2022-09-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cik` | `string` | Yes | Fund's CIK. |
+| `from` | `string` | Yes | From date &lt;code&gt;YYYY-MM-DD&lt;/code&gt;. |
+| `to` | `string` | Yes | To date &lt;code&gt;YYYY-MM-DD&lt;/code&gt;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Investor's name. |
+| `cik` | `string \| null` | No | CIK. |
+| `data` | `object[] \| null` | No | Array of positions. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  reportDate?: string | null,
+  filingDate?: string | null,
+  portfolio?: {
+    symbol?: string | null,
+    cusip?: string | null,
+    name?: string | null,
+    putCall?: string | null,
+    change?: number | null,
+    noVoting?: number | null,
+    percentage?: number | null,
+    share?: number | null,
+    sharedVoting?: number | null,
+    soleVoting?: number | null,
+    value?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProfile
+
+`institutional.getProfile`
+
+Institutional Profile. Get a list of well-known institutional investors. Some datasets require a paid plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.finnhub.api.institutional.getProfile({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cik` | `string` | No | Filter by CIK. Leave blank to get the full list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cik` | `string \| null` | No | CIK. |
+| `data` | `object[] \| null` | No | Array of investors. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cik?: string | null,
+  firmType?: string | null,
+  manager?: string | null,
+  philosophy?: string | null,
+  profile?: string | null,
+  profileImg?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

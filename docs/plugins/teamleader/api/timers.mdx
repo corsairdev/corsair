@@ -1,0 +1,204 @@
+---
+title: "Teamleader Focus API: Timers"
+sidebarTitle: "Timers"
+description: "Teamleader Focus API reference for Timers: 4 `teamleader.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Teamleader Focus API reference](/plugins/teamleader/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getCurrent
+
+`timers.getCurrent`
+
+Get the current running timer. Takes no fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.timers.getCurrent({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    user?: {
+      id?: string | null,
+      type?: string | null
+    } | null,
+    work_type?: {
+      id?: string | null,
+      type?: string | null
+    } | null,
+    started_at?: string | null,
+    description?: string | null,
+    subject?: {
+      id?: string | null,
+      type?: string & string | null
+    } | null,
+    invoiceable?: boolean | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## start
+
+`timers.start`
+
+Start a new timer. Takes `work_type_id`, `started_at`, `description`, `subject`, `invoiceable`. Answers with the new record's `id` and `type`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.timers.start({
+	work_type_id: 'db41328a-7a25-4e85-8fb9-830baacb7f40',
+	started_at: '2017-04-26T10:01:49+00:00',
+	subject: { type: 'milestone', id: '29ff471c-7d8f-40d5-8c95-9a9cab841e65' },
+	invoiceable: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `work_type_id` | `string` | No | — |
+| `started_at` | `string` | No | If not provided, current time will be used |
+| `description` | `string` | No | — |
+| `subject` | `object` | No | — |
+| `invoiceable` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="subject full type">
+
+```text
+{
+  id: string,
+  type: string & (company | contact | event | todo | milestone | ticket)
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    type?: string | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## stop
+
+`timers.stop`
+
+Stop the current timer. This will add a new time tracking in the background. Takes no fields. Answers with the new record's `id` and `type`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.timers.stop({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    type?: string | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`timers.update`
+
+Update the current timer. Only possible if there is a timer running. Takes `work_type_id`, `started_at`, `description`, `subject`, `invoiceable`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.timers.update({
+	work_type_id: 'db41328a-7a25-4e85-8fb9-830baacb7f40',
+	started_at: '2017-04-26T10:01:49+00:00',
+	description: 'Timer Description',
+	subject: { type: 'milestone', id: '29ff471c-7d8f-40d5-8c95-9a9cab841e65' },
+	invoiceable: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `work_type_id` | `string \| null` | No | — |
+| `started_at` | `string` | No | — |
+| `description` | `string \| null` | No | — |
+| `subject` | `object \| null` | No | — |
+| `invoiceable` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="subject full type">
+
+```text
+{
+  id: string,
+  type: string & (company | contact | event | todo | milestone | ticket)
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+

@@ -1,0 +1,523 @@
+---
+title: "Miro API: Tags"
+sidebarTitle: "Tags"
+description: "Miro API reference for Tags: 9 `miro.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Miro API reference](/plugins/miro/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## attach
+
+`tags.attach`
+
+Attach an existing tag to an item; card and sticky items accept up to eight
+
+**Risk:** `write`
+
+```ts
+await corsair.miro.api.tags.attach({ boardId: 'uXjVK1abcd=', itemId: '3458764513820541001', tagId: '3458764513820541008' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boardId` | `string` | Yes | The board id, as shown in the board URL. |
+| `itemId` | `string` | Yes | — |
+| `tagId` | `string` | Yes | The tag to attach to the item. |
+
+The tag id goes in the query string, not the body. One call attaches one tag, and calling it again adds another without removing the first.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## create
+
+`tags.create`
+
+Create a tag with a title and colour for categorising board items
+
+**Risk:** `write`
+
+```ts
+await corsair.miro.api.tags.create({ boardId: 'uXjVK1abcd=', title: 'priority', fillColor: 'red' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boardId` | `string` | Yes | The board id, as shown in the board URL. |
+| `title` | `string` | Yes | Tag text, up to 120 characters. |
+| `fillColor` | `red \| light_green \| cyan \| yellow \| magenta \| green \| blue \| gray \| violet \| dark_green \| dark_blue \| black` | No | Tag colour. Defaults to `red`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  id: string,
+  type?: string | null,
+  createdAt?: string | null,
+  createdBy?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null
+  } | null,
+  modifiedAt?: string | null,
+  modifiedBy?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null
+  } | null,
+  links?: {
+    self?: string | null
+  } | null,
+  title?: string | null,
+  fillColor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`tags.get`
+
+Read one tag by id, with its title, colour and links
+
+**Risk:** `read`
+
+```ts
+await corsair.miro.api.tags.get({ boardId: 'uXjVK1abcd=', tagId: '3458764513820541008' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boardId` | `string` | Yes | The board id, as shown in the board URL. |
+| `tagId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  id: string,
+  type?: string | null,
+  createdAt?: string | null,
+  createdBy?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null
+  } | null,
+  modifiedAt?: string | null,
+  modifiedBy?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null
+  } | null,
+  links?: {
+    self?: string | null
+  } | null,
+  title?: string | null,
+  fillColor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## items
+
+`tags.items`
+
+List the items that carry a given tag, with offset paging
+
+**Risk:** `read`
+
+```ts
+await corsair.miro.api.tags.items({ boardId: 'uXjVK1abcd=', tagId: '3458764513820541008' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boardId` | `string` | Yes | The board id, as shown in the board URL. |
+| `tagId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  type?: string | null,
+  createdAt?: string | null,
+  createdBy?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null
+  } | null,
+  modifiedAt?: string | null,
+  modifiedBy?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null
+  } | null,
+  links?: {
+    self?: string | null
+  } | null,
+  position?: {
+    x?: number | null,
+    y?: number | null,
+    origin?: string | null,
+    relativeTo?: string | null
+  } | null,
+  geometry?: {
+    width?: number | null,
+    height?: number | null,
+    rotation?: number | null
+  } | null,
+  data?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tags.list`
+
+List the tags defined on a board, with their colours
+
+**Risk:** `read`
+
+```ts
+await corsair.miro.api.tags.list({ boardId: 'uXjVK1abcd=', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boardId` | `string` | Yes | The board id, as shown in the board URL. |
+| `limit` | `number` | No | Results per page, up to 50. Defaults to 20. |
+| `offset` | `number` | No | Zero-based offset of the first result. Defaults to 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `object[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id: string,
+  type?: string | null,
+  createdAt?: string | null,
+  createdBy?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null
+  } | null,
+  modifiedAt?: string | null,
+  modifiedBy?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null
+  } | null,
+  links?: {
+    self?: string | null
+  } | null,
+  title?: string | null,
+  fillColor?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ofItem
+
+`tags.ofItem`
+
+List the tags attached to one item
+
+**Risk:** `read`
+
+```ts
+await corsair.miro.api.tags.ofItem({ boardId: 'uXjVK1abcd=', itemId: '3458764513820541001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boardId` | `string` | Yes | The board id, as shown in the board URL. |
+| `itemId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `object[]` | Yes | — |
+| `size` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id: string,
+  type?: string | null,
+  createdAt?: string | null,
+  createdBy?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null
+  } | null,
+  modifiedAt?: string | null,
+  modifiedBy?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null
+  } | null,
+  links?: {
+    self?: string | null
+  } | null,
+  title?: string | null,
+  fillColor?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`tags.remove`
+
+Delete a tag from the board; it is detached from every item that carried it
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.miro.api.tags.remove({ boardId: 'uXjVK1abcd=', tagId: '3458764513820541008' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boardId` | `string` | Yes | The board id, as shown in the board URL. |
+| `tagId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## removeFromItem
+
+`tags.removeFromItem`
+
+Detach a tag from one item; the tag itself stays on the board
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.miro.api.tags.removeFromItem({ boardId: 'uXjVK1abcd=', itemId: '3458764513820541001', tagId: '3458764513820541008' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boardId` | `string` | Yes | The board id, as shown in the board URL. |
+| `itemId` | `string` | Yes | — |
+| `tagId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## update
+
+`tags.update`
+
+Change a tag title or colour
+
+**Risk:** `write`
+
+```ts
+await corsair.miro.api.tags.update({ boardId: 'uXjVK1abcd=', tagId: '3458764513820541008', fillColor: 'blue' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boardId` | `string` | Yes | The board id, as shown in the board URL. |
+| `tagId` | `string` | Yes | — |
+| `title` | `string` | No | — |
+| `fillColor` | `red \| light_green \| cyan \| yellow \| magenta \| green \| blue \| gray \| violet \| dark_green \| dark_blue \| black` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  id: string,
+  type?: string | null,
+  createdAt?: string | null,
+  createdBy?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null
+  } | null,
+  modifiedAt?: string | null,
+  modifiedBy?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null
+  } | null,
+  links?: {
+    self?: string | null
+  } | null,
+  title?: string | null,
+  fillColor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

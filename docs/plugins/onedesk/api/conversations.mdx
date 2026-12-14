@@ -1,0 +1,312 @@
+---
+title: "OneDesk API: Conversations"
+sidebarTitle: "Conversations"
+description: "OneDesk API reference for Conversations: 5 `onedesk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [OneDesk API reference](/plugins/onedesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`conversations.create`
+
+Open a conversation on a work item or project, optionally with its first messages
+
+**Risk:** `write`
+
+```ts
+await corsair.onedesk.api.conversations.create({ itemExternalId: '0abb5fgh-0000-0000-0000-c75df7969bad' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemExternalId` | `string` | No | Work item external id. |
+| `projectExternalId` | `string` | No | — |
+| `publicConversation` | `boolean` | No | — |
+| `messages` | `object[]` | No | — |
+| `authorExternalId` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  content?: string,
+  attachmentIds?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | — |
+| `data` | `string \| null` | No | — |
+
+
+
+---
+
+## filter
+
+`conversations.filter`
+
+List conversation external ids by filter
+
+**Risk:** `read`
+
+```ts
+await corsair.onedesk.api.conversations.filter({ limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `object[]` | No | Property comparisons to apply. |
+| `limit` | `number` | No | Rows to return. OneDesk caps this at 200 for id requests and 50 for detail requests. |
+| `offset` | `number` | No | Index of the first row to return. Defaults to 0. |
+| `isAsc` | `boolean` | No | Sort by creation time ascending. OneDesk defaults to false, newest first. |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  property: string,
+  operation: EQ | NE | GT | LT | GE | LE | CONTAINS | NOT_CONTAINS,
+  value: string | number | boolean | string[] | number[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | — |
+| `data` | `string[]` | Yes | — |
+| `totalNum` | `number \| null` | No | — |
+| `appliedPropertyFilters` | `object[] \| null` | No | — |
+| `appliedCustomFieldFilters` | `object[] \| null` | No | — |
+| `notAppliedPropertyFilters` | `string[] \| null` | No | — |
+| `notAppliedCustomFieldFilters` | `string[] \| null` | No | — |
+| `nextOffset` | `number \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="appliedPropertyFilters full type">
+
+```text
+{
+  property: string,
+  operation: EQ | NE | GT | LT | GE | LE | CONTAINS | NOT_CONTAINS,
+  value: string | number | boolean | string[] | number[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="appliedCustomFieldFilters full type">
+
+```text
+{
+  property: string,
+  operation: EQ | NE | GT | LT | GE | LE | CONTAINS | NOT_CONTAINS,
+  value: string | number | boolean | string[] | number[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## filterDetails
+
+`conversations.filterDetails`
+
+List conversations with their open and lock state
+
+**Risk:** `read`
+
+```ts
+await corsair.onedesk.api.conversations.filterDetails({ limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `object[]` | No | Property comparisons to apply. |
+| `limit` | `number` | No | Rows to return. OneDesk caps this at 200 for id requests and 50 for detail requests. |
+| `offset` | `number` | No | Index of the first row to return. Defaults to 0. |
+| `isAsc` | `boolean` | No | Sort by creation time ascending. OneDesk defaults to false, newest first. |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  property: string,
+  operation: EQ | NE | GT | LT | GE | LE | CONTAINS | NOT_CONTAINS,
+  value: string | number | boolean | string[] | number[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `totalNum` | `number \| null` | No | — |
+| `appliedPropertyFilters` | `object[] \| null` | No | — |
+| `appliedCustomFieldFilters` | `object[] \| null` | No | — |
+| `notAppliedPropertyFilters` | `string[] \| null` | No | — |
+| `notAppliedCustomFieldFilters` | `string[] \| null` | No | — |
+| `nextOffset` | `number \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  authorExternalId?: string | null,
+  lastPostedAuthorExternalId?: string | null,
+  open?: boolean | null,
+  publicConversation?: boolean | null,
+  created?: string | null,
+  lastPosted?: string | null,
+  itemExternalId?: string | null,
+  projectExternalId?: string | null,
+  locked?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="appliedPropertyFilters full type">
+
+```text
+{
+  property: string,
+  operation: EQ | NE | GT | LT | GE | LE | CONTAINS | NOT_CONTAINS,
+  value: string | number | boolean | string[] | number[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="appliedCustomFieldFilters full type">
+
+```text
+{
+  property: string,
+  operation: EQ | NE | GT | LT | GE | LE | CONTAINS | NOT_CONTAINS,
+  value: string | number | boolean | string[] | number[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`conversations.get`
+
+Read one conversation by external id
+
+**Risk:** `read`
+
+```ts
+await corsair.onedesk.api.conversations.get({ externalId: '6634596f4-0000-0000-0000-cb0e42b1db19@conference.im.onedesk.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string` | Yes | The conversation's external id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  authorExternalId?: string | null,
+  lastPostedAuthorExternalId?: string | null,
+  open?: boolean | null,
+  publicConversation?: boolean | null,
+  created?: string | null,
+  lastPosted?: string | null,
+  itemExternalId?: string | null,
+  projectExternalId?: string | null,
+  locked?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`conversations.update`
+
+Close, reopen or lock a conversation
+
+**Risk:** `write`
+
+```ts
+await corsair.onedesk.api.conversations.update({ externalId: '6634596f4-0000-0000-0000-cb0e42b1db19@conference.im.onedesk.com', open: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string` | Yes | The conversation's external id. |
+| `open` | `boolean` | No | — |
+| `lock` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | — |
+
+
+
+---
+

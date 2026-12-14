@@ -1,0 +1,464 @@
+---
+title: "Zoho SalesIQ API: Contacts"
+sidebarTitle: "Contacts"
+description: "Zoho SalesIQ API reference for Contacts: 5 `zohosalesiq.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho SalesIQ API reference](/plugins/zohosalesiq/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createNew
+
+`contacts.createNew`
+
+Create a new contact record in the People module.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosalesiq.api.contacts.createNew({ screenname: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `screenname` | `string` | Yes | SalesIQ portal (organization) screen name (lowercase letters, digits, underscores), starting and ending with alphanumeric characters. |
+| `primary_email_id` | `string` | No | Email address (basic validation). |
+| `secondary_phone` | `object` | No | Structured phone number object. |
+| `channel` | `string` | No | Acquisition channel via which this visitor was created. Allowed values: website, mobile, facebook, instagram, whatsapp, emailsignature, ios, android, line, wechat, googlebusinessmessages. |
+| `last_name` | `string` | No | Last name of the visitor. Combined with first_name to form the display name. |
+| `salutation` | `string` | No | Honorific prefix for names. |
+| `secondary_email_id` | `string` | No | Email address (basic validation). |
+| `first_name` | `string` | No | First name of the visitor. Combined with last_name to form the display name. |
+| `app_id` | `string` | No | Numeric ID of the brand (app/portal) to associate this visitor with. Obtain brand IDs from the Brands settings API. If omitted, the default brand is used. |
+| `primary_phone` | `object` | No | Structured phone number object. |
+
+<AccordionGroup>
+<Accordion title="secondary_phone full type">
+
+```text
+{
+  dialing_code?: string,
+  number?: string,
+  area_code?: string
+}
+```
+</Accordion>
+
+<Accordion title="primary_phone full type">
+
+```text
+{
+  dialing_code?: string,
+  number?: string,
+  area_code?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | Canonical URL for this API resource. |
+| `object` | `string \| null` | No | Type of object returned by the API (e.g. 'contact'). |
+| `data` | `object \| null` | No | Created contact record. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  modified_time?: string | null,
+  is_deleted?: string | null,
+  name?: string | null,
+  id?: string | null,
+  phone_dialing_code?: number | null,
+  secondary_phone?: {
+    is_valid?: boolean | null,
+    e164_format?: string | null,
+    dialing_code?: string | null,
+    number?: string | null,
+    area_code?: string | null
+  } | null,
+  secondary_email_id?: string | null,
+  email_id?: string | null,
+  is_customer?: string | null,
+  primary_email_id?: string | null,
+  primary_phone?: {
+    is_valid?: boolean | null,
+    e164_format?: string | null,
+    dialing_code?: string | null,
+    number?: string | null,
+    area_code?: string | null
+  } | null,
+  first_name?: string | null,
+  salutation?: string | null,
+  type?: string | null,
+  created_time?: string | null,
+  phone_number?: string | null,
+  last_name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createView
+
+`contacts.createView`
+
+Create a new custom contact view with filter and sort criteria.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosalesiq.api.contacts.createView({ screenname: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `screenname` | `string` | Yes | SalesIQ portal (organization) screen name (lowercase letters, digits, underscores), starting and ending with alphanumeric characters. |
+| `and_criteria` | `object[]` | No | Array of up to 25 filter rule groups. All groups are AND-ed together to form the final filter. Each group contains one or more OR-ed conditions. See rest_format_rule -&gt; rest_condition_group for the condition structure. |
+| `all_apps` | `boolean` | No | [Optional] Set to true to make this view aggregate records across all brands. Mutually exclusive with app_id. |
+| `view_id` | `string` | No | Internal view ID - system-assigned on create. Provide this on PUT to confirm the view being updated. Do not set on POST. |
+| `name` | `string` | No | Display name of the view (e.g. 'High-value leads this week'). Shown in the People module view switcher. Required on create. |
+| `sort_by` | `string` | No | Field to sort the view's result list by. Allowed values: frequency (visit count), time_on_site (total time), last_interaction_time (most recent visit/chat), lead_score (engagement score). |
+| `is_default` | `boolean` | No | Whether this view should be set as the default view for the module. Only one view can be default at a time; setting this to true will unset the previous default. |
+| `app_id` | `string` | No | [Optional] Brand (app) ID to scope this view to a specific brand. When set, the view will only show records from this brand. |
+
+<AccordionGroup>
+<Accordion title="and_criteria full type">
+
+```text
+{
+  or_criteria?: {
+    comparator?: string,
+    ai_dynamic_field?: string,
+    meta_field?: string,
+    values?: string[],
+    context?: string,
+    field_type?: string,
+    events?: string[],
+    sub_field?: string,
+    field_name?: string,
+    integ_name?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | Canonical URL for this API resource. |
+| `object` | `string \| null` | No | Type of object returned by the API (e.g. 'view'). |
+| `data` | `object \| null` | No | View definition payload. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  and_criteria?: {
+    or_criteria?: {
+      comparator?: string | null,
+      values?: string[] | null,
+      field_name?: string | null
+    }[] | null
+  }[] | null,
+  name?: string | null,
+  type?: string | null,
+  sort_by?: string | null,
+  is_default?: boolean | null,
+  app?: {
+    all_apps?: boolean | null
+  } | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`contacts.get`
+
+Fetch the complete profile of a contact by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosalesiq.api.contacts.get({ screenname: '4876876000000333001', contact_id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `screenname` | `string` | Yes | SalesIQ portal (organization) screen name (lowercase letters, digits, underscores), starting and ending with alphanumeric characters. |
+| `contact_id` | `string` | Yes | Numeric contact ID (1 to 19 digits). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | Canonical URL for this API resource. |
+| `object` | `string \| null` | No | Type of object returned by the API (e.g. 'contact'). |
+| `data` | `object \| null` | No | Contact record payload. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  apps?: string[] | null,
+  first_name?: string | null,
+  secondary_phone?: {
+    is_valid?: boolean | null,
+    e164_format?: string | null,
+    dialing_code?: string | null,
+    number?: string | null,
+    area_code?: string | null
+  } | null,
+  type?: string | null,
+  secondary_phone_number?: string | null,
+  email_id?: string | null,
+  modified_time?: string | null,
+  primary_phone?: {
+    is_valid?: boolean | null,
+    e164_format?: string | null,
+    dialing_code?: string | null,
+    number?: string | null,
+    area_code?: string | null
+  } | null,
+  salutation?: string | null,
+  tags?: string[] | null,
+  id?: string | null,
+  phone_dialing_code?: number | null,
+  secondary_email_id?: string | null,
+  last_name?: string | null,
+  phone_number?: string | null,
+  created_time?: string | null,
+  primary_email_id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`contacts.update`
+
+Update one or more profile fields of an existing contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosalesiq.api.contacts.update({ screenname: '4876876000000333001', contact_id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `screenname` | `string` | Yes | SalesIQ portal (organization) screen name (lowercase letters, digits, underscores), starting and ending with alphanumeric characters. |
+| `contact_id` | `string` | Yes | Numeric contact ID (1 to 19 digits). |
+| `primary_email_id` | `string` | No | Email address (basic validation). |
+| `secondary_phone` | `object` | No | Structured phone number object. |
+| `is_merge_allowed` | `boolean` | No | Controls deduplication behaviour. Set to true to allow this record to be merged with another existing record if the updated email or phone matches. Defaults to false. |
+| `last_name` | `string` | No | Updated last name of the visitor. |
+| `salutation` | `string` | No | Honorific prefix for names. |
+| `secondary_email_id` | `string` | No | Email address (basic validation). |
+| `first_name` | `string` | No | Updated first name of the visitor. |
+| `primary_phone` | `object` | No | Structured phone number object. |
+
+<AccordionGroup>
+<Accordion title="secondary_phone full type">
+
+```text
+{
+  dialing_code?: string,
+  number?: string,
+  area_code?: string
+}
+```
+</Accordion>
+
+<Accordion title="primary_phone full type">
+
+```text
+{
+  dialing_code?: string,
+  number?: string,
+  area_code?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | Canonical URL for this API resource. |
+| `object` | `string \| null` | No | Type of object returned by the API (e.g. 'contact'). |
+| `data` | `object \| null` | No | Updated contact record. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  modified_time?: string | null,
+  name?: string | null,
+  id?: string | null,
+  phone_dialing_code?: number | null,
+  secondary_phone?: {
+    is_valid?: boolean | null,
+    e164_format?: string | null,
+    dialing_code?: string | null,
+    number?: string | null,
+    area_code?: string | null
+  } | null,
+  secondary_email_id?: string | null,
+  email_id?: string | null,
+  primary_email_id?: string | null,
+  secondary_phone_number?: string | null,
+  primary_phone?: {
+    is_valid?: boolean | null,
+    e164_format?: string | null,
+    dialing_code?: string | null,
+    number?: string | null,
+    area_code?: string | null
+  } | null,
+  first_name?: string | null,
+  salutation?: string | null,
+  type?: string | null,
+  created_time?: string | null,
+  phone_number?: string | null,
+  tags?: string[] | null,
+  last_name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateView
+
+`contacts.updateView`
+
+Update the name, filters, or sort order of a custom contact view.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosalesiq.api.contacts.updateView({ contactviews_id: '4876876000000333001', screenname: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactviews_id` | `string` | Yes | Numeric contact view ID (1 to 19 digits). |
+| `screenname` | `string` | Yes | SalesIQ portal (organization) screen name (lowercase letters, digits, underscores), starting and ending with alphanumeric characters. |
+| `and_criteria` | `object[]` | No | Array of up to 25 filter rule groups. All groups are AND-ed together to form the final filter. Each group contains one or more OR-ed conditions. See rest_format_rule -&gt; rest_condition_group for the condition structure. |
+| `all_apps` | `boolean` | No | [Optional] Set to true to make this view aggregate records across all brands. Mutually exclusive with app_id. |
+| `view_id` | `string` | No | Internal view ID - system-assigned on create. Provide this on PUT to confirm the view being updated. Do not set on POST. |
+| `name` | `string` | No | Display name of the view (e.g. 'High-value leads this week'). Shown in the People module view switcher. Required on create. |
+| `sort_by` | `string` | No | Field to sort the view's result list by. Allowed values: frequency (visit count), time_on_site (total time), last_interaction_time (most recent visit/chat), lead_score (engagement score). |
+| `is_default` | `boolean` | No | Whether this view should be set as the default view for the module. Only one view can be default at a time; setting this to true will unset the previous default. |
+| `app_id` | `string` | No | [Optional] Brand (app) ID to scope this view to a specific brand. When set, the view will only show records from this brand. |
+
+<AccordionGroup>
+<Accordion title="and_criteria full type">
+
+```text
+{
+  or_criteria?: {
+    comparator?: string,
+    ai_dynamic_field?: string,
+    meta_field?: string,
+    values?: string[],
+    context?: string,
+    field_type?: string,
+    events?: string[],
+    sub_field?: string,
+    field_name?: string,
+    integ_name?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | Canonical URL for this API resource. |
+| `object` | `string \| null` | No | Type of object returned by the API (e.g. 'view'). |
+| `data` | `object \| null` | No | View definition payload. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  and_criteria?: {
+    or_criteria?: {
+      comparator?: string | null,
+      values?: string[] | null,
+      field_name?: string | null
+    }[] | null
+  }[] | null,
+  name?: string | null,
+  type?: string | null,
+  sort_by?: string | null,
+  is_default?: boolean | null,
+  app?: {
+    all_apps?: boolean | null
+  } | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

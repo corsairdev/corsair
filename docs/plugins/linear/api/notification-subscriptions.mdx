@@ -1,0 +1,476 @@
+---
+title: "Linear API: Notification Subscriptions"
+sidebarTitle: "Notification Subscriptions"
+description: "Linear API reference for Notification Subscriptions: 4 `linear.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Linear API reference](/plugins/linear/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`notificationSubscriptions.create`
+
+Subscribes the authenticated user to one target and its requested notification types. Rejects an existing subscription to the same target and view.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.notificationSubscriptions.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | The subscription object to create. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  active?: boolean | null,
+  contextViewType?: activeCycle | activeIssues | backlog | triage | upcomingCycle | null,
+  customViewId?: string | null,
+  customerId?: string | null,
+  cycleId?: string | null,
+  id?: string | null,
+  includeSubInitiativeUpdates?: boolean | null,
+  initiativeId?: string | null,
+  labelId?: string | null,
+  notificationSubscriptionTypes?: string[] | null,
+  projectId?: string | null,
+  teamId?: string | null,
+  userContextViewType?: assigned | null,
+  userId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `notificationSubscription` | `object \| null` | No | The notification subscription that was created or updated. This controls which notifications the user receives for the associated entity. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="notificationSubscription full type">
+
+```text
+{
+  __typename?: string | null,
+  active?: boolean | null,
+  archivedAt?: string | null,
+  contextViewType?: string | null,
+  createdAt?: string | null,
+  customView?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  customer?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  cycle?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  id?: string | null,
+  includeSubInitiativeUpdates?: boolean | null,
+  initiative?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  label?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  subscriber?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null,
+  user?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  userContextViewType?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`notificationSubscriptions.get`
+
+A specific notification subscription by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.notificationSubscriptions.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the notification subscription to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__typename` | `string \| null` | No | The concrete type. |
+| `active` | `boolean \| null` | No | Whether the subscription is active. When inactive, no notifications are generated from this subscription even though it still exists. |
+| `archivedAt` | `string \| null` | No | When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true. |
+| `contextViewType` | `string \| null` | No | The type of contextual view (e.g., active issues, backlog) that further scopes a team notification subscription. Null if the subscription is not associated with a specific view type. |
+| `createdAt` | `string \| null` | No | The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time. |
+| `customView` | `object \| null` | No | The custom view that this notification subscription is scoped to. Null if the subscription targets a different entity type. |
+| `customer` | `object \| null` | No | The customer that this notification subscription is scoped to. Null if the subscription targets a different entity type. |
+| `cycle` | `object \| null` | No | The cycle that this notification subscription is scoped to. Null if the subscription targets a different entity type. |
+| `id` | `string \| null` | No | The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations. |
+| `includeSubInitiativeUpdates` | `boolean \| null` | No | Whether initiative update notifications also include updates from sub-initiatives. Applies only when initiative updates are enabled and the workspace supports sub-initiatives. |
+| `initiative` | `object \| null` | No | The initiative that this notification subscription is scoped to. Null if the subscription targets a different entity type. |
+| `label` | `object \| null` | No | The issue label that this notification subscription is scoped to. Null if the subscription targets a different entity type. |
+| `project` | `object \| null` | No | The project that this notification subscription is scoped to. Null if the subscription targets a different entity type. |
+| `subscriber` | `object \| null` | No | The user who will receive notifications from this subscription. |
+| `team` | `object \| null` | No | The team that this notification subscription is scoped to. Null if the subscription targets a different entity type. |
+| `updatedAt` | `string \| null` | No | When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp. |
+| `user` | `object \| null` | No | The user that this notification subscription is scoped to, for user-specific view subscriptions. Null if the subscription targets a different entity type. |
+| `userContextViewType` | `string \| null` | No | The type of user-specific view that further scopes a user notification subscription. Null if the subscription is not associated with a user view type. |
+
+<AccordionGroup>
+<Accordion title="customView full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cycle full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="initiative full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="label full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subscriber full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="team full type">
+
+```text
+{
+  id?: string | null,
+  key?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`notificationSubscriptions.list`
+
+The authenticated user's subscriptions to entity notifications. Returns &#123; nodes, pageInfo &#125;; page with first/after.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.notificationSubscriptions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string \| null` | No | Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. |
+| `before` | `string \| null` | No | Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. |
+| `first` | `number \| null` | No | The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. |
+| `includeArchived` | `boolean \| null` | No | Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. |
+| `last` | `number \| null` | No | The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. |
+| `orderBy` | `createdAt \| updatedAt \| null` | No | Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | The resources on this page, in the same order as `edges`. Empty when no results match or no more results remain in the requested direction. |
+| `pageInfo` | `object \| null` | No | Cursors and availability of pages before and after this one. |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  __typename?: string | null,
+  active?: boolean | null,
+  archivedAt?: string | null,
+  contextViewType?: string | null,
+  createdAt?: string | null,
+  customView?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  customer?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  cycle?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  id?: string | null,
+  includeSubInitiativeUpdates?: boolean | null,
+  initiative?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  label?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  subscriber?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null,
+  user?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  userContextViewType?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`notificationSubscriptions.update`
+
+Updates a subscription owned by the authenticated user. Use active: false to pause it without deleting its configuration, or replace notificationSubscriptionTypes to change the events you follow. Subscriptions to read-only projects cannot be changed.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.notificationSubscriptions.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the notification subscription to update. |
+| `input` | `object` | Yes | A partial notification subscription object to update the notification subscription with. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  active?: boolean | null,
+  includeSubInitiativeUpdates?: boolean | null,
+  notificationSubscriptionTypes?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `notificationSubscription` | `object \| null` | No | The notification subscription that was created or updated. This controls which notifications the user receives for the associated entity. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="notificationSubscription full type">
+
+```text
+{
+  __typename?: string | null,
+  active?: boolean | null,
+  archivedAt?: string | null,
+  contextViewType?: string | null,
+  createdAt?: string | null,
+  customView?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  customer?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  cycle?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  id?: string | null,
+  includeSubInitiativeUpdates?: boolean | null,
+  initiative?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  label?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  subscriber?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null,
+  user?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  userContextViewType?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

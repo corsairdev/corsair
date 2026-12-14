@@ -1,0 +1,309 @@
+---
+title: "Bland AI API: Custom Tools"
+sidebarTitle: "Custom Tools"
+description: "Bland AI API reference for Custom Tools: 5 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customTools.create`
+
+Create a Custom Tool that can take AI input and call external APIs. Marked destructive (X45): `headers` stores a credential for the API the tool calls, and the agent sends call data to `url`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.customTools.create({ name: 'BookAppointment', description: 'Books the appointment. Can only be used once.', url: 'https://example.com/article' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | This is the name that the AI using the tool will see. Some other internal tools are named `Speak`, `Wait`, `Transfer` and `Finish` - Custom Tools cannot share these names. We've made a list of reserved words that can confuse the AI that cannot be included: - `input` - `speak` - `transfer` - `switch` - `wait` - `finish` - `press` - `button` - `say` - `pause` - `record` - `play` - `dial` - `hang` Choosing too similar of names to the default tools could cause the AI to select the wrong one, so decriptive two to three-word names are preferred. |
+| `description` | `string` | Yes | This is the description that the AI using the tool will see. Describe the effect of what the tool does or any special instructions. For reference, here are the default tools' descriptions: - `Speak`: Talk to the person on the other end of the line - `Press Buttons`: Presses buttons on phone. Each character is a different button. - `Wait`: Wait and go silent for an extended period of time (only use if absolutely necessary). - `Finish`: Say a goodbye message and end the call once completed. |
+| `speech` | `string` | No | This is the text that the AI will say while it uses the tool. For example, if the tool is a "GenerateQuote" tool, the speech might be "Please wait while I get you your quote." Since tools can be verbally interrupted, shorter messages that tell the user what the tool/AI are doing are best. Special Note: You can have the AI dynamically generate speech by defining `input.speech` in the `input_schema`. |
+| `url` | `string` | Yes | This is the endpoint of the external API that the tool will call. It must begin with `https://` and be a valid URL. |
+| `method` | `string` | No | This is the HTTP method that the tool will use to call the external API. Valid options are `GET` and `POST`. |
+| `headers` | `object` | No | `SUPPORTS PROMPT VARIABLES` These are the headers that the tool will send to the external API. The headers must be in JSON format. Since prompt variables are supported, you can use them in the headers to send dynamic information to the external API. |
+| `body` | `object` | No | `SUPPORTS PROMPT VARIABLES` This is the body that the tool will send to the external API. The body must be in JSON format. This is the most common place to use Prompt Variables with AI input. Note: `GET` requests do not have a body. |
+| `query` | `object` | No | `SUPPORTS PROMPT VARIABLES` Append query parameters to the URL. The query must be in JSON format. This is generally used with GET requests and built-in Prompt Variables like `"{{phone_number}}"` or `"{{call_id}}"`. |
+| `input_schema` | `object` | No | This is the schema that the AI input must match for the tool to be used. The schema must be in JSON format. The schema is used to validate the AI input before the tool is used. If the AI input does not match the schema, the tool will not be used and the AI will move on to the next tool. `input_schema.example` can be used to enhance the AI's understanding of the input structure and helps significantly with structured or nested data. Special Note: `input_schema` does not require strict JSON schema structure, and creativity is encouraged. [Look here for a general guide on JSON schema structures.](https://json-schema.org/learn/getting-started-step-by-step) Non-traditional JSON schema structures are supported as well, like these examples: - "options": "monday, wednesday, friday" - "date": "YYYY-MM-DD" - "time": "HH:MM:SS (AM\|PM)" - "phone_number": "+1XXX-XXX-XXXX" Agent input can be nested, and the will be transformed into JSON even if it's initially a string. |
+| `response` | `object` | No | Define how you would like to extract data from the response. By default, the entire response body is stored in the `{{data}}` Prompt Variable. The path to the data you want must be in JSON Path format. Generally this means using dot notation to traverse the JSON object and is only required if you need to use that information on other tools or the response is too large. Example: |
+| `timeout` | `number` | No | This is the maximum time in milliseconds that the tool will wait for a response from the external API. If the external API does not respond within this time, the tool will fail and the AI will move on to the next tool. The default timeout is 10 seconds (10000 milliseconds). To always wait for a response, set the timeout to an extremely high value like 99999999. |
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="input_schema full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="response full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Whether the tool creation succeeded. |
+| `tool_id` | `string \| null` | No | A tool id that you can use to reference the tool in the future. In a Send Call request, you could pass this tool id in instead of the full Custom Tool object like so: |
+
+
+
+---
+
+## delete
+
+`customTools.delete`
+
+Delete your Custom Tool.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.customTools.delete({ tool_id: 'TL-5da8347d-0ab7-415d-b156-a7fc5c6074dc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tool_id` | `string` | Yes | The ID of the Custom Tool you want to update. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Whether the tool creation succeeded. |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`customTools.get`
+
+Retrieve a Custom Tool you've created. Marked destructive (X6): the tool's request `headers` are returned as set, and can carry a token for the API it calls.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.customTools.get({ tool_id: 'TL-5da8347d-0ab7-415d-b156-a7fc5c6074dc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tool_id` | `string` | Yes | The ID of the tool you want to retrieve (starting with `TL-`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Whether the requet succeeded or failed. |
+| `tool` | `any[] \| object \| null` | No | The tool you've created. |
+
+<AccordionGroup>
+<Accordion title="tool full type">
+
+```text
+any[] | {
+  tool_id?: string | null,
+  label?: any | null | null,
+  tool?: {
+    name?: string | null,
+    description?: string | null,
+    speech?: string | null,
+    method?: string | null,
+    timeout?: number | null,
+    url?: string | null,
+    body?: {
+      slot?: string | null
+    } | null,
+    input_schema?: {
+      type?: string | null,
+      example?: {
+        date?: string | null,
+        time?: string | null
+      } | null,
+      required?: string[] | null,
+      properties?: {
+        date?: string | null,
+        time?: string | null
+      } | null
+    } | null,
+    response?: {
+      confirmation_message?: string | null
+    } | null
+  } | null,
+  public?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customTools.list`
+
+Retrieve Custom Tools you've created. Marked destructive (X6): each tool's request `headers` are returned as set, and can carry a token for the API it calls.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.customTools.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Whether the requet succeeded or failed. |
+| `tools` | `any[] \| null` | No | An array of your available tools. |
+
+
+
+---
+
+## update
+
+`customTools.update`
+
+Change your Custom Tool's parameters and characteristics. Marked destructive (X45): `headers` replaces a stored credential, and the agent sends call data to `url`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.customTools.update({
+	tool_id: 'TL-1234567890',
+	name: 'BookAppointment',
+	description: 'Books the appointment. Can only be used once.',
+	url: 'https://example.com/article',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tool_id` | `string` | Yes | The ID of the Custom Tool you want to update. |
+| `name` | `string` | Yes | This is the name that the AI using the tool will see. Some other internal tools are named `Speak`, `Wait`, `Transfer` and `Finish` - Custom Tools cannot share these names. We've made a list of reserved words that can confuse the AI that cannot be included: - `input` - `speak` - `transfer` - `switch` - `wait` - `finish` - `press` - `button` - `say` - `pause` - `record` - `play` - `dial` - `hang` Choosing too similar of names to the default tools could cause the AI to select the wrong one, so decriptive two to three-word names are preferred. |
+| `description` | `string` | Yes | This is the description that the AI using the tool will see. Describe the effect of what the tool does or any special instructions. For reference, here are the default tools' descriptions: - `Speak`: Talk to the person on the other end of the line - `Press Buttons`: Presses buttons on phone. Each character is a different button. - `Wait`: Wait and go silent for an extended period of time (only use if absolutely necessary). - `Finish`: Say a goodbye message and end the call once completed. |
+| `speech` | `string` | No | This is the text that the AI will say while it uses the tool. For example, if the tool is a "GenerateQuote" tool, the speech might be "Please wait while I get you your quote." Since tools can be verbally interrupted, shorter messages that tell the user what the tool/AI are doing are best. Special Note: You can have the AI dynamically generate speech by defining `input.speech` in the `input_schema`. |
+| `url` | `string` | Yes | This is the endpoint of the external API that the tool will call. It must begin with `https://` and be a valid URL. |
+| `method` | `string` | No | This is the HTTP method that the tool will use to call the external API. Valid options are `GET` and `POST`. |
+| `headers` | `object` | No | `SUPPORTS PROMPT VARIABLES` These are the headers that the tool will send to the external API. The headers must be in JSON format. Since prompt variables are supported, you can use them in the headers to send dynamic information to the external API. |
+| `body` | `object` | No | `SUPPORTS PROMPT VARIABLES` This is the body that the tool will send to the external API. The body must be in JSON format. This is the most common place to use Prompt Variables with AI input. Note: `GET` requests do not have a body. |
+| `query` | `object` | No | `SUPPORTS PROMPT VARIABLES` Append query parameters to the URL. The query must be in JSON format. This is generally used with GET requests and built-in Prompt Variables like `"{{phone_number}}"` or `"{{call_id}}"`. |
+| `input_schema` | `object` | No | This is the schema that the AI input must match for the tool to be used. The schema must be in JSON format. The schema is used to validate the AI input before the tool is used. If the AI input does not match the schema, the tool will not be used and the AI will move on to the next tool. `input_schema.example` can be used to enhance the AI's understanding of the input structure and helps significantly with structured or nested data. Special Note: `input_schema` does not require strict JSON schema structure, and creativity is encouraged. [Look here for a general guide on JSON schema structures.](https://json-schema.org/learn/getting-started-step-by-step) Non-traditional JSON schema structures are supported as well, like these examples: - "options": "monday, wednesday, friday" - "date": "YYYY-MM-DD" - "time": "HH:MM:SS (AM\|PM)" - "phone_number": "+1XXX-XXX-XXXX" Agent input can be nested, and the will be transformed into JSON even if it's initially a string. |
+| `response` | `object` | No | Define how you would like to extract data from the response. By default, the entire response body is stored in the `{{data}}` Prompt Variable. The path to the data you want must be in JSON Path format. Generally this means using dot notation to traverse the JSON object and is only required if you need to use that information on other tools or the response is too large. Example: |
+| `timeout` | `number` | No | This is the maximum time in milliseconds that the tool will wait for a response from the external API. If the external API does not respond within this time, the tool will fail and the AI will move on to the next tool. The default timeout is 10 seconds (10000 milliseconds). To always wait for a response, set the timeout to an extremely high value like 99999999. |
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="input_schema full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="response full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Whether the tool creation succeeded. |
+| `tool_id` | `string \| null` | No | A tool id that you can use to reference the tool in the future. In a Send Call request, you could pass this tool id in instead of the full Custom Tool object like so: |
+
+
+
+---
+

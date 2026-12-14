@@ -1,0 +1,235 @@
+---
+title: "Affinity API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Affinity API reference for Webhooks: 5 `affinity.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Affinity API reference](/plugins/affinity/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+(Beta) Creates a new Webhook. The `creator` of the new webhook is the user associated with the API key. The URL is validated with a test delivery before the webhook is created. The request is rejected with a `validation` error on the `url` property when the URL is invalid or unreachable, contains embedded credentials, or already belongs to another webhook in the organization. The request is rejected with a `bad-request` error, which has no associated property, when the organization has reached its webhook limit.
+
+**Risk:** `write`
+
+```ts
+await corsair.affinity.api.webhooks.create({
+	url: 'https://hooks.corsair.dev/affinity',
+	subscriptions: ['list.created'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | The URL event payloads are delivered to. Must be unique within the organization. |
+| `subscriptions` | `(list.created \| list.updated \| list.deleted \| list_entry.created \| list_entry.deleted \| note.created \| note.updated \| note.deleted \| field.created \| field.updated \| field.deleted \| field_value.created \| field_value.updated \| field_value.deleted \| person.created \| person.updated \| person.deleted \| organization.created \| organization.updated \| organization.deleted \| organization.merged \| opportunity.created \| opportunity.updated \| opportunity.deleted \| file.created \| file.deleted \| smart_interaction_value.updated \| reminder.created \| reminder.updated \| reminder.deleted)[]` | Yes | The event types the webhook receives. An empty array subscribes the webhook to all event types. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The webhook's unique identifier |
+| `url` | `string \| null` | No | The URL event payloads are delivered to. |
+| `subscriptions` | `string[] \| null` | No | The event types this webhook receives. An empty array means the webhook receives all event types. |
+| `status` | `string \| null` | No | Whether the webhook currently delivers events. A `disabled` webhook keeps its configuration but does not deliver events. |
+| `creator` | `object \| null` | No | The person who created the webhook. `null` when the creator is not recorded. |
+| `createdAt` | `string \| null` | No | When the webhook was created. |
+| `updatedAt` | `string \| null \| null` | No | When the webhook was last updated. `null` if the webhook has never been updated. |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  id?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+(Beta) Deletes a Webhook. Only the webhook's creator, or a user allowed to manage all webhooks, may delete it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.affinity.api.webhooks.delete({ webhookId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `number` | Yes | Webhook ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Affinity accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+(Beta) Returns a single Webhook created by the caller. Users allowed to manage all webhooks may retrieve any Webhook in the organization. Responds with `404` when the webhook does not exist or is not accessible.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.webhooks.get({ webhookId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `number` | Yes | Webhook ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The webhook's unique identifier |
+| `url` | `string \| null` | No | The URL event payloads are delivered to. |
+| `subscriptions` | `string[] \| null` | No | The event types this webhook receives. An empty array means the webhook receives all event types. |
+| `status` | `string \| null` | No | Whether the webhook currently delivers events. A `disabled` webhook keeps its configuration but does not deliver events. |
+| `creator` | `object \| null` | No | The person who created the webhook. `null` when the creator is not recorded. |
+| `createdAt` | `string \| null` | No | When the webhook was created. |
+| `updatedAt` | `string \| null \| null` | No | When the webhook was last updated. `null` if the webhook has never been updated. |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  id?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+(Beta) Returns a page of the Webhooks created by the caller. Users allowed to manage all webhooks receive every Webhook in the organization. You can filter webhooks using the `filter` query parameter. The filter parameter is a string that you can specify conditions based on the following properties.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `boolean` | No | Include total count of the collection in the pagination response |
+| `cursor` | `string` | No | Cursor for the next or previous page |
+| `limit` | `number` | No | Number of items to include in the page |
+| `filter` | `string` | No | Filter options |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | A page of Webhook objects. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  subscriptions?: string[] | null,
+  status?: string | null,
+  creator?: {
+    id?: number | null
+  } | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  prevUrl?: string | null | null,
+  nextUrl?: string | null | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+(Beta) Updates a Webhook. Only provided fields are changed; omitted fields keep their current value. Changing `url` on an active webhook, or setting `status` to `active` on a disabled webhook, triggers a test delivery that validates the URL before the update is applied. URLs containing embedded credentials are rejected. Only the webhook's creator, or a user allowed to manage all webhooks, may update it.
+
+**Risk:** `write`
+
+```ts
+await corsair.affinity.api.webhooks.update({ webhookId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `number` | Yes | Webhook ID |
+| `url` | `string` | No | New delivery URL for the webhook. Must be unique within the organization. |
+| `subscriptions` | `(list.created \| list.updated \| list.deleted \| list_entry.created \| list_entry.deleted \| note.created \| note.updated \| note.deleted \| field.created \| field.updated \| field.deleted \| field_value.created \| field_value.updated \| field_value.deleted \| person.created \| person.updated \| person.deleted \| organization.created \| organization.updated \| organization.deleted \| organization.merged \| opportunity.created \| opportunity.updated \| opportunity.deleted \| file.created \| file.deleted \| smart_interaction_value.updated \| reminder.created \| reminder.updated \| reminder.deleted)[]` | No | New set of event types the webhook receives. An empty array subscribes the webhook to all event types. |
+| `status` | `active \| disabled` | No | Set to `disabled` to pause event delivery, or `active` to resume it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Affinity accepted the call; it answered with no body. |
+
+
+
+---
+

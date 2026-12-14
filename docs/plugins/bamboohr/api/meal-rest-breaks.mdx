@@ -1,0 +1,1122 @@
+---
+title: "BambooHR API: Meal Rest Breaks"
+sidebarTitle: "Meal Rest Breaks"
+description: "BambooHR API reference for Meal Rest Breaks: 20 `bamboohr.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BambooHR API reference](/plugins/bamboohr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assignEmployeesToBreakPolicy
+
+`mealRestBreaks.assignEmployeesToBreakPolicy`
+
+Assigns employees to a break policy. Adds the specified employees to the policy without removing existing assignments. OAuth Scopes: time_tracking:breaks.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.mealRestBreaks.assignEmployeesToBreakPolicy({
+	id: '42',
+	employeeIds: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The break policy ID. |
+| `employeeIds` | `number[]` | Yes | Array of internal employee IDs to assign to the break policy |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BambooHR accepted the call; it answered with no body. |
+
+
+
+---
+
+## createBreak
+
+`mealRestBreaks.createBreak`
+
+Creates a new break and associates it with the specified break policy. OAuth Scopes: time_tracking:breaks.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.mealRestBreaks.createBreak({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The break policy ID. |
+| `name` | `string` | No | The name of the break |
+| `policyId` | `string` | No | The unique identifier of the break policy this break belongs to |
+| `paid` | `boolean` | No | Whether the break is paid |
+| `duration` | `number` | No | Duration of the break in minutes |
+| `availabilityType` | `anytime \| hours_worked \| time_of_day` | No | When the break is available to be taken |
+| `availabilityMinHoursWorked` | `number \| null` | No | Minimum hours that must be worked before the break can be taken |
+| `availabilityMaxHoursWorked` | `number \| null` | No | Maximum hours that can be worked before the break must be taken |
+| `availabilityStartTime` | `string \| null` | No | Earliest time the break can be taken (HH:MM format) |
+| `availabilityEndTime` | `string \| null` | No | Latest time the break can be taken (HH:MM format) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for the time tracking break |
+| `name` | `string \| null` | No | The name of the break |
+| `policyId` | `string \| null` | No | The unique identifier of the break policy this break belongs to |
+| `paid` | `boolean \| null` | No | Whether the break is paid |
+| `duration` | `number \| null` | No | Duration of the break in minutes |
+| `availabilityType` | `string \| null` | No | When the break is available to be taken |
+| `availabilityMinHoursWorked` | `number \| null \| null` | No | Minimum hours that must be worked before the break can be taken |
+| `availabilityMaxHoursWorked` | `number \| null \| null` | No | Maximum hours that can be worked before the break must be taken |
+| `availabilityStartTime` | `string \| null \| null` | No | Earliest time the break can be taken (HH:MM format) |
+| `availabilityEndTime` | `string \| null \| null` | No | Latest time the break can be taken (HH:MM format) |
+| `createdAt` | `string \| null` | No | ISO 8601 timestamp when the break was created |
+| `updatedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the break was last updated |
+| `deletedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the break was deleted |
+
+
+
+---
+
+## createBreakPolicy
+
+`mealRestBreaks.createBreakPolicy`
+
+Create a break policy. Breaks and assignments can be optionally included and created at the same time. OAuth Scopes: time_tracking:breaks.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.mealRestBreaks.createBreakPolicy({ name: 'Engineering' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the break policy |
+| `description` | `string \| null` | No | Optional description of the break policy |
+| `allEmployeesAssigned` | `boolean` | No | Whether all employees are assigned to this break policy |
+| `breaks` | `object[]` | No | Collection of time tracking breaks to create or update without a policy |
+| `employeeIds` | `number[]` | No | The employees that should be assigned to this policy |
+
+<AccordionGroup>
+<Accordion title="breaks full type">
+
+```text
+{
+  id?: string | null,
+  name?: string,
+  paid?: boolean,
+  duration?: number,
+  availabilityType?: anytime | hours_worked | time_of_day,
+  availabilityMinHoursWorked?: number | null,
+  availabilityMaxHoursWorked?: number | null,
+  availabilityStartTime?: string | null,
+  availabilityEndTime?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the break policy |
+| `name` | `string \| null` | No | Name of the break policy |
+| `description` | `string \| null \| null` | No | Optional description of the break policy |
+| `allEmployeesAssigned` | `boolean \| null` | No | Whether all employees are assigned to this break policy |
+| `createdAt` | `string \| null` | No | ISO 8601 timestamp when the break policy was created |
+| `updatedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the break policy was last updated |
+| `deletedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the break policy was deleted |
+| `breaks` | `object[] \| null` | No | The breaks that are assigned to this policy |
+| `employeeIds` | `number[] \| null` | No | The employees that are assigned to this policy |
+
+<AccordionGroup>
+<Accordion title="breaks full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  policyId?: string | null,
+  paid?: boolean | null,
+  duration?: number | null,
+  availabilityType?: string | null,
+  availabilityMinHoursWorked?: number | null | null,
+  availabilityMaxHoursWorked?: number | null | null,
+  availabilityStartTime?: string | null | null,
+  availabilityEndTime?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  deletedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteBreak
+
+`mealRestBreaks.deleteBreak`
+
+Deletes a time tracking break by its UUID. The break is soft-deleted and removed from any break policies it was associated with. OAuth Scopes: time_tracking:breaks.write
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bamboohr.api.mealRestBreaks.deleteBreak({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The break ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BambooHR accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteBreakPolicy
+
+`mealRestBreaks.deleteBreakPolicy`
+
+Deletes a break policy by its UUID. Associated breaks and employee assignments are also removed. OAuth Scopes: time_tracking:breaks.write
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bamboohr.api.mealRestBreaks.deleteBreakPolicy({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The break policy ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BambooHR accepted the call; it answered with no body. |
+
+
+
+---
+
+## getBreak
+
+`mealRestBreaks.getBreak`
+
+Retrieves a single time tracking break by its UUID. Returns the full break details including name, duration, paid status, and availability configuration. OAuth Scopes: time_tracking:breaks
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.mealRestBreaks.getBreak({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The break ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for the time tracking break |
+| `name` | `string \| null` | No | The name of the break |
+| `policyId` | `string \| null` | No | The unique identifier of the break policy this break belongs to |
+| `paid` | `boolean \| null` | No | Whether the break is paid |
+| `duration` | `number \| null` | No | Duration of the break in minutes |
+| `availabilityType` | `string \| null` | No | When the break is available to be taken |
+| `availabilityMinHoursWorked` | `number \| null \| null` | No | Minimum hours that must be worked before the break can be taken |
+| `availabilityMaxHoursWorked` | `number \| null \| null` | No | Maximum hours that can be worked before the break must be taken |
+| `availabilityStartTime` | `string \| null \| null` | No | Earliest time the break can be taken (HH:MM format) |
+| `availabilityEndTime` | `string \| null \| null` | No | Latest time the break can be taken (HH:MM format) |
+| `createdAt` | `string \| null` | No | ISO 8601 timestamp when the break was created |
+| `updatedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the break was last updated |
+| `deletedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the break was deleted |
+
+
+
+---
+
+## getBreakPolicy
+
+`mealRestBreaks.getBreakPolicy`
+
+Retrieves a single break policy by its UUID. When includeCounts is enabled, the response includes the number of associated employees and breaks. OAuth Scopes: time_tracking:breaks
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.mealRestBreaks.getBreakPolicy({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The break policy ID. |
+| `includeCounts` | `boolean` | No | Include employee and break counts |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the break policy |
+| `name` | `string \| null` | No | Name of the break policy |
+| `description` | `string \| null \| null` | No | Optional description of the break policy |
+| `allEmployeesAssigned` | `boolean \| null` | No | Whether all employees are assigned to this break policy |
+| `createdAt` | `string \| null` | No | ISO 8601 timestamp when the break policy was created |
+| `updatedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the break policy was last updated |
+| `deletedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the break policy was deleted |
+
+
+
+---
+
+## getBreakPolicySuggestions
+
+`mealRestBreaks.getBreakPolicySuggestions`
+
+Uses an AI agent to analyze existing break policies and company context, then returns structured meal and rest break policy recommendations ready for form pre-fill. OAuth Scopes: time_tracking:breaks
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.mealRestBreaks.getBreakPolicySuggestions({ prompt: 'How is the onboarding plan progressing?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `string` | Yes | The user's request or question for break policy suggestions (e.g. "What policies do we need for our California employees?") |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `suggestedPolicies` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="suggestedPolicies full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  description?: string | null | null,
+  breaks?: {
+    name?: string | null,
+    duration?: number | null,
+    paid?: boolean | null,
+    availabilityType?: string | null,
+    availabilityMinHoursWorked?: number | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBreakAssessments
+
+`mealRestBreaks.listBreakAssessments`
+
+Returns a paginated list of break assessments. A break assessment records whether an employee complied with their assigned break policy for a given day, along with any violations. Use the `filter` parameter to scope results by employee, date, result, or other fields. Use `offset` and `limit` for pagination; `limit` defaults to 100 and may not exceed 500. OAuth Scopes: time_tracking:breaks
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.mealRestBreaks.listBreakAssessments({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Number of items to skip before returning results. Defaults to 0. |
+| `limit` | `number` | No | Maximum number of items to return. Defaults to 100. Maximum is 500. |
+| `filter` | `string` | No | OData filter expression applied to break assessments. Supported operators: `eq` (equals, use `eq null` to match NULL), `ne` (not equals, use `ne null` to match NOT NULL), `lt` (less than), `le` (less than or equal), `gt` (greater than), `ge` (greater than or equal), `in` (value in list), `and` (combine clauses). Not supported: `or`, `not`, parenthesized grouping. Filterable fields: `id`, `breakId`, `employeeId`, `employeeTimesheetId`, `date`, `result`, `availableYmdt`, `unavailableYmdt`, `expectedDuration`, `recordedDuration`, `durationDifference`, `createdAt`, `updatedAt`. Examples: `employeeId eq 614`, `employeeId in (614, 615, 616)`, `breakId eq 'abc-123' and employeeId eq 614`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | Pagination metadata |
+| `_links` | `object \| null` | No | Pagination links |
+| `data` | `object[] \| null` | No | Collection of time tracking break assessments |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  totalItems?: number | null,
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  prev?: {
+  } | null | null,
+  next?: {
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  breakId?: string | null,
+  employeeId?: number | null,
+  employeeTimesheetId?: number | null,
+  date?: string | null,
+  timezone?: string | null,
+  result?: string | null,
+  availableYmdt?: string | null | null,
+  unavailableYmdt?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  violations?: {
+    assessmentId?: string | null,
+    type?: string | null,
+    employeeTimesheetClockEntryId?: number | null | null,
+    amount?: number | null | null
+  }[] | null,
+  clockEntryIds?: number[] | null,
+  expectedDuration?: number | null | null,
+  recordedDuration?: number | null | null,
+  durationDifference?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBreakPolicies
+
+`mealRestBreaks.listBreakPolicies`
+
+Returns a paginated list of all break policies. Supports OData v4 filtering. Use includeCounts to include employee and break counts per policy. OAuth Scopes: time_tracking:breaks
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.mealRestBreaks.listBreakPolicies({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | The offset of items to retrieve |
+| `limit` | `number` | No | The maximum items to retrieve |
+| `filter` | `string` | No | OData filter expression applied to break policies. Supported operators: `eq` (equals, use `eq null` to match NULL), `ne` (not equals, use `ne null` to match NOT NULL), `lt` (less than), `le` (less than or equal), `gt` (greater than), `ge` (greater than or equal), `in` (value in list), `and` (combine clauses). Not supported: `or`, `not`, parenthesized grouping. Filterable fields: `id`, `name`, `description`, `allEmployeesAssigned`, `createdAt`, `updatedAt`, `deletedAt`. Examples: `name eq 'Standard Lunch'`, `description eq null`, `allEmployeesAssigned eq true and name ne 'Legacy'`. |
+| `includeCounts` | `boolean` | No | Include employee and break counts |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | Pagination metadata |
+| `_links` | `object \| null` | No | Pagination links |
+| `data` | `object[] \| null` | No | Collection of time tracking break policies |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  totalItems?: number | null,
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  prev?: {
+  } | null | null,
+  next?: {
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  allEmployeesAssigned?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  deletedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBreakPolicyBreaks
+
+`mealRestBreaks.listBreakPolicyBreaks`
+
+Returns a paginated list of breaks belonging to the specified break policy. Supports OData v4 filtering. OAuth Scopes: time_tracking:breaks
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.mealRestBreaks.listBreakPolicyBreaks({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The break policy ID. |
+| `offset` | `number` | No | The offset of items to retrieve |
+| `limit` | `number` | No | The maximum items to retrieve |
+| `filter` | `string` | No | OData filter expression applied to breaks within the policy. Supported operators: `eq` (equals, use `eq null` to match NULL), `ne` (not equals, use `ne null` to match NOT NULL), `lt` (less than), `le` (less than or equal), `gt` (greater than), `ge` (greater than or equal), `in` (value in list), `and` (combine clauses). Not supported: `or`, `not`, parenthesized grouping. Filterable fields: `id`, `name`, `paid`, `duration`, `availabilityType`, `availabilityMinHoursWorked`, `availabilityMaxHoursWorked`, `availabilityStartTime`, `availabilityEndTime`, `createdAt`, `updatedAt`, `deletedAt`. Examples: `name eq 'Lunch'`, `paid eq true`, `paid eq false and name ne 'Quick Break'`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | Pagination metadata |
+| `_links` | `object \| null` | No | Pagination links |
+| `data` | `object[] \| null` | No | Collection of time tracking breaks |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  totalItems?: number | null,
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  prev?: {
+  } | null | null,
+  next?: {
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  policyId?: string | null,
+  paid?: boolean | null,
+  duration?: number | null,
+  availabilityType?: string | null,
+  availabilityMinHoursWorked?: number | null | null,
+  availabilityMaxHoursWorked?: number | null | null,
+  availabilityStartTime?: string | null | null,
+  availabilityEndTime?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  deletedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBreakPolicyEmployees
+
+`mealRestBreaks.listBreakPolicyEmployees`
+
+Retrieves employees assigned to a specific break policy. If a policy has no assignments, returns HTTP 200 with an empty `data` array. OAuth Scopes: time_tracking:breaks
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.mealRestBreaks.listBreakPolicyEmployees({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The break policy ID. |
+| `offset` | `number` | No | The offset of items to retrieve |
+| `limit` | `number` | No | The maximum items to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | Pagination metadata |
+| `_links` | `object \| null` | No | Pagination links |
+| `data` | `object[] \| null` | No | Employee data relevant for break policies |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  totalItems?: number | null,
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  prev?: {
+  } | null | null,
+  next?: {
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null | null,
+  photoUrl?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEmployeeBreakAvailabilities
+
+`mealRestBreaks.listEmployeeBreakAvailabilities`
+
+Retrieves break availability information for an employee. Requires permission to view the target employee in addition to time-tracking-break access. OAuth Scopes: time_tracking:breaks
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.mealRestBreaks.listEmployeeBreakAvailabilities({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The internal employee ID. |
+| `effective` | `string` | No | The employee's local time that should be used to calculate availability. Defaults to the current time. Must be in Y-m-d\\TH:i:s format (no timezone offset). |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  policyId?: string | null,
+  paid?: boolean | null,
+  duration?: number | null,
+  availabilityType?: string | null,
+  calculatedAt?: string | null,
+  effectiveAt?: string | null,
+  timezone?: string | null,
+  recordedDuration?: number | null,
+  available?: boolean | null,
+  availableAfterMinutesWorked?: number | null | null,
+  availableIn?: number | null | null,
+  unavailableIn?: number | null | null,
+  availableAt?: string | null | null,
+  unavailableAt?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEmployeeBreakPolicies
+
+`mealRestBreaks.listEmployeeBreakPolicies`
+
+Retrieves break policies assigned to a specific employee. Requires permission to view the target employee. OAuth Scopes: time_tracking:breaks
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.mealRestBreaks.listEmployeeBreakPolicies({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The internal employee ID. |
+| `offset` | `number` | No | The number of items to skip before starting to collect the result set. Minimum 0. Defaults to 0. |
+| `limit` | `number` | No | The maximum number of items to return. Must be between 0 and 500. Defaults to 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | Pagination metadata |
+| `_links` | `object \| null` | No | Pagination links |
+| `data` | `object[] \| null` | No | Collection of time tracking break policies |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  totalItems?: number | null,
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  prev?: {
+  } | null | null,
+  next?: {
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  allEmployeesAssigned?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  deletedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceBreaksForBreakPolicy
+
+`mealRestBreaks.replaceBreaksForBreakPolicy`
+
+Replace all breaks for a break policy. Breaks with an ID will be updated, breaks without an ID will be created. Existing breaks not in the request will be soft-deleted. OAuth Scopes: time_tracking:breaks.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.mealRestBreaks.replaceBreaksForBreakPolicy({
+	id: '42',
+	body: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The break policy ID. |
+| `body` | `object[]` | Yes | Collection of time tracking breaks to create or update without a policy |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | null,
+  name?: string,
+  paid?: boolean,
+  duration?: number,
+  availabilityType?: anytime | hours_worked | time_of_day,
+  availabilityMinHoursWorked?: number | null,
+  availabilityMaxHoursWorked?: number | null,
+  availabilityStartTime?: string | null,
+  availabilityEndTime?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  policyId?: string | null,
+  paid?: boolean | null,
+  duration?: number | null,
+  availabilityType?: string | null,
+  availabilityMinHoursWorked?: number | null | null,
+  availabilityMaxHoursWorked?: number | null | null,
+  availabilityStartTime?: string | null | null,
+  availabilityEndTime?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  deletedAt?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setBreakPolicyEmployees
+
+`mealRestBreaks.setBreakPolicyEmployees`
+
+Sets the employee assignments for a break policy. This replaces all existing assignments with the provided list. OAuth Scopes: time_tracking:breaks.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.mealRestBreaks.setBreakPolicyEmployees({
+	id: '42',
+	employeeIds: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The break policy ID. |
+| `employeeIds` | `number[]` | Yes | Array of internal employee IDs to assign to the break policy. Replaces all existing assignments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BambooHR accepted the call; it answered with no body. |
+
+
+
+---
+
+## syncBreakPolicy
+
+`mealRestBreaks.syncBreakPolicy`
+
+Performs a full replacement of a break policy and its related data (breaks and employee assignments). Unlike the partial update endpoint, this replaces the entire policy state with the provided payload, removing any breaks or assignments not included in the request. OAuth Scopes: time_tracking:breaks.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.mealRestBreaks.syncBreakPolicy({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The break policy ID. |
+| `name` | `string` | No | Name of the break policy |
+| `description` | `string \| null` | No | Optional description of the break policy |
+| `allEmployeesAssigned` | `boolean` | No | Whether all employees are assigned to this break policy |
+| `breaks` | `object[]` | No | Collection of time tracking breaks to create or update without a policy |
+| `employeeIds` | `number[]` | No | The employees that should be assigned to this policy |
+
+<AccordionGroup>
+<Accordion title="breaks full type">
+
+```text
+{
+  id?: string | null,
+  name?: string,
+  paid?: boolean,
+  duration?: number,
+  availabilityType?: anytime | hours_worked | time_of_day,
+  availabilityMinHoursWorked?: number | null,
+  availabilityMaxHoursWorked?: number | null,
+  availabilityStartTime?: string | null,
+  availabilityEndTime?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the break policy |
+| `name` | `string \| null` | No | Name of the break policy |
+| `description` | `string \| null \| null` | No | Optional description of the break policy |
+| `allEmployeesAssigned` | `boolean \| null` | No | Whether all employees are assigned to this break policy |
+| `createdAt` | `string \| null` | No | ISO 8601 timestamp when the break policy was created |
+| `updatedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the break policy was last updated |
+| `deletedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the break policy was deleted |
+| `breaks` | `object[] \| null` | No | The breaks that are assigned to this policy |
+| `employeeIds` | `number[] \| null` | No | The employees that are assigned to this policy |
+
+<AccordionGroup>
+<Accordion title="breaks full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  policyId?: string | null,
+  paid?: boolean | null,
+  duration?: number | null,
+  availabilityType?: string | null,
+  availabilityMinHoursWorked?: number | null | null,
+  availabilityMaxHoursWorked?: number | null | null,
+  availabilityStartTime?: string | null | null,
+  availabilityEndTime?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  deletedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unassignEmployeesFromBreakPolicy
+
+`mealRestBreaks.unassignEmployeesFromBreakPolicy`
+
+Unassigns the specified employees from a break policy. Removes employee assignments from the policy without affecting the policy itself or other assigned employees. Employees can only be unassigned from policies that are not assigned to all employees. OAuth Scopes: time_tracking:breaks.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.mealRestBreaks.unassignEmployeesFromBreakPolicy({
+	id: '42',
+	employeeIds: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The break policy ID. |
+| `employeeIds` | `number[]` | Yes | Array of internal employee IDs to unassign from the break policy |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BambooHR accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateBreak
+
+`mealRestBreaks.updateBreak`
+
+Partially updates a time tracking break identified by its UUID. Only fields provided in the request body are updated. Returns the updated break on success. OAuth Scopes: time_tracking:breaks.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.mealRestBreaks.updateBreak({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The break ID. |
+| `name` | `string` | No | The name of the break |
+| `policyId` | `string` | No | The unique identifier of the break policy this break belongs to |
+| `paid` | `boolean` | No | Whether the break is paid |
+| `duration` | `number` | No | Duration of the break in minutes |
+| `availabilityType` | `anytime \| hours_worked \| time_of_day` | No | When the break is available to be taken |
+| `availabilityMinHoursWorked` | `number \| null` | No | Minimum hours that must be worked before the break can be taken |
+| `availabilityMaxHoursWorked` | `number \| null` | No | Maximum hours that can be worked before the break must be taken |
+| `availabilityStartTime` | `string \| null` | No | Earliest time the break can be taken (HH:MM format) |
+| `availabilityEndTime` | `string \| null` | No | Latest time the break can be taken (HH:MM format) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for the time tracking break |
+| `name` | `string \| null` | No | The name of the break |
+| `policyId` | `string \| null` | No | The unique identifier of the break policy this break belongs to |
+| `paid` | `boolean \| null` | No | Whether the break is paid |
+| `duration` | `number \| null` | No | Duration of the break in minutes |
+| `availabilityType` | `string \| null` | No | When the break is available to be taken |
+| `availabilityMinHoursWorked` | `number \| null \| null` | No | Minimum hours that must be worked before the break can be taken |
+| `availabilityMaxHoursWorked` | `number \| null \| null` | No | Maximum hours that can be worked before the break must be taken |
+| `availabilityStartTime` | `string \| null \| null` | No | Earliest time the break can be taken (HH:MM format) |
+| `availabilityEndTime` | `string \| null \| null` | No | Latest time the break can be taken (HH:MM format) |
+| `createdAt` | `string \| null` | No | ISO 8601 timestamp when the break was created |
+| `updatedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the break was last updated |
+| `deletedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the break was deleted |
+
+
+
+---
+
+## updateBreakPolicy
+
+`mealRestBreaks.updateBreakPolicy`
+
+Partially updates a break policy identified by its UUID. Only fields provided in the request body are updated. Returns the updated break policy on success. OAuth Scopes: time_tracking:breaks.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.mealRestBreaks.updateBreakPolicy({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The break policy ID. |
+| `name` | `string` | No | Name of the break policy |
+| `description` | `string \| null` | No | Optional description of the break policy |
+| `allEmployeesAssigned` | `boolean` | No | Whether all employees are assigned to this break policy |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the break policy |
+| `name` | `string \| null` | No | Name of the break policy |
+| `description` | `string \| null \| null` | No | Optional description of the break policy |
+| `allEmployeesAssigned` | `boolean \| null` | No | Whether all employees are assigned to this break policy |
+| `createdAt` | `string \| null` | No | ISO 8601 timestamp when the break policy was created |
+| `updatedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the break policy was last updated |
+| `deletedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the break policy was deleted |
+
+
+
+---
+

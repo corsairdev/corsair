@@ -1,0 +1,1244 @@
+---
+title: "Spendesk API: Payables"
+sidebarTitle: "Payables"
+description: "Spendesk API reference for Payables: 6 `spendesk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Spendesk API reference](/plugins/spendesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## downloadAttachments
+
+`payables.downloadAttachments`
+
+Allowed Scopes: `payable-attachment:read` Returns attachments for a given payable as short lived URLs. Download and save downloaded files in your long term storage. Payable attachment data is not cached, so a file uploaded a moment ago already shows up.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.payables.downloadAttachments({ payableId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payableId` | `string` | Yes | The ID of the Payable |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  files: {
+    contentBase64?: string,
+    text?: string,
+    contentType: string,
+    byteLength: number,
+    filename?: string,
+    contentOmitted?: not_requested | over_limit,
+    fileId?: string
+  }[]
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`payables.get`
+
+Allowed Scopes: `payable:read` Retrieves a single payable by its ID. Payable data is cached for up to 20 minutes. Changes made through the API are returned by subsequent reads; changes made in Spendesk can take up to 20 minutes to appear. Pass `include=externalIds` to embed the IDs this payable has in external systems (ERPs), such as the ERP document number. It is opt-in because it costs an additional lookup. External IDs are cached for up to 24 hours. Changes made through the API are returned by subsequent reads; changes made in Spendesk can take up to 24 hours to appear. For accounting export use cases, each line item's net amount is available as `lineItems[].financial.netAmount`. Amounts are expressed in the smallest unit of the payable currency, for example cents for EUR and USD, pence for GBP, and yen for JPY. Accounting fields, such as the line items' VAT account and amounts, return the values saved on the payable. Values that Spendesk only suggests in Bookkeep &gt; Prepare (from default accounts or automation rules) are not returned until an accountant prepares the payable. So a `created` or `unprepared` payable can return `vatAmount` 0 while Spendesk displays a VAT amount for it. For final accounting data, read payables whose `bookkeepingStatus` is `prepared`, `exported` or `exportedManually`.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.payables.get({ id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `externalIds[]` | No | Extra data to embed in the response. `externalIds` costs one additional lookup per request, so it is opt-in. |
+| `id` | `string` | Yes | ID of the payable to retrieve. |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  accountingDate?: string | null | null,
+  allocations?: (
+    {
+      allocatedAmount?: number | null,
+      settlementId?: string | null,
+      type?: string | null
+    } | {
+      allocatedAmount?: number | null,
+      payableId?: string | null,
+      type?: string | null
+    } | {
+      allocatedAmount?: number | null,
+      payableId?: string | null,
+      type?: string | null
+    }
+  )[] | null,
+  amortisation?: {
+    date?: {
+      from?: string | null,
+      to?: string | null
+    } | null
+  } | null | null,
+  amount?: number | null,
+  analyticalProperties?: {
+    fieldId?: string | null,
+    fieldName?: string | null,
+    valueId?: string | null | null,
+    valueName?: string | null | null
+  }[] | null,
+  appUrl?: string | null,
+  bookkeepingStatus?: string | null,
+  commitmentCounterparty?: {
+    name?: string | null,
+    type?: string | null
+  } | null | null,
+  companyId?: string | null,
+  costCenterId?: string | null | null,
+  costCenterName?: string | null | null,
+  counterparty?: {
+    accountPayable?: {
+      auxiliaryAccountCode?: string | null | null,
+      generalAccountCode?: string | null,
+      id?: string | null
+    } | null | null,
+    id?: string | null,
+    name?: string | null | null,
+    type?: string | null
+  } | null,
+  createdAt?: string | null,
+  creditNoteNumber?: string | null | null,
+  currency?: string | null,
+  description?: string | null | null,
+  exportedAt?: string | null | null,
+  externalIds?: {
+    externalId?: string | null,
+    provider?: string | null | null,
+    source?: string | null | null,
+    timestamp?: string | null
+  }[] | null,
+  functionalAmount?: number | null,
+  functionalCurrency?: string | null,
+  functionalExchangeRate?: number | null,
+  id?: string | null,
+  invoiceDueDate?: string | null | null,
+  invoiceNumber?: string | null | null,
+  lineItems?: {
+    analyticalProperties?: {
+      fieldId?: string | null,
+      fieldName?: string | null,
+      valueId?: string | null | null,
+      valueName?: string | null | null
+    }[] | null,
+    costCenterId?: string | null | null,
+    costCenterName?: string | null | null,
+    expenseAccount?: {
+      code?: string | null,
+      description?: string | null,
+      id?: string | null
+    } | null | null,
+    financial?: {
+      grossAmount?: number | null,
+      netAmount?: number | null,
+      vatAdjustmentAmount?: number | null,
+      vatAmount?: number | null
+    } | null | null,
+    reverseChargeAccount?: {
+      creditCode?: string | null,
+      debitCode?: string | null,
+      description?: string | null | null,
+      id?: string | null
+    } | null | null,
+    vatAccount?: {
+      code?: string | null,
+      description?: string | null | null,
+      id?: string | null,
+      rate?: number | null
+    } | null | null
+  }[] | null,
+  outstandingAmount?: number | null,
+  outstandingFunctionalAmount?: number | null,
+  payableDate?: string | null,
+  purchaseOrderNumber?: string | null | null,
+  referenceInvoiceNumber?: string | null | null,
+  teamId?: string | null | null,
+  teamName?: string | null | null,
+  type?: string | null,
+  userId?: string | null,
+  version?: number | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## markReady
+
+`payables.markReady`
+
+Allowed Scopes: `experimental:accounting:update` Validates a Payable and marks it as ready for accounting export when all required bookkeeping information is present. The user associated with the token must have the Controller role in the company. Otherwise, the request fails with a `403` and the `CONTROLLER_ROLE_REQUIRED` error code.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spendesk.api.payables.markReady({ id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', version: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the Payable |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+| `version` | `number` | Yes | The current version of the Payable to mark as ready. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`payables.search`
+
+Allowed Scopes: `experimental:payable-search:read` Searches payables using filters with cursor-based pagination. With an organisation-level token, each search covers the company in `X-Company-Id` only, and results carry no company ID: send one search per company. Payables search data is cached for up to 24 hours, or up to 5 minutes when the filters include `documentaryEvidenceStatus`. Changes made through the API are returned by subsequent reads; changes made in Spendesk can take up to the same duration to appear. Pass `include: ["externalIds"]` to embed the IDs each payable has in external systems (ERPs), such as the ERP document number, and `externalIds` (optionally with `provider`) to return only the payables carrying one of those IDs. Both are opt-in because they cost an additional lookup; external IDs are cached for up to 24 hours. Changes made through the API are returned by subsequent reads; changes made in Spendesk can take up to 24 hours to appear. Accounting fields, such as the item lines' `taxAccountId`, `vatRate` and `vatAmount`, return the values saved on the payable. Values that Spendesk only suggests in Bookkeep &gt; Prepare (from default accounts or automation rules) are not returned until an accountant prepares the payable. So a payable in state `toPrepare` can return `vatAmount` 0 while Spendesk displays a VAT amount for it. For final accounting data, filter on `bookkeepingStatus` `toExport` or `exported`.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.payables.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+| `cursor` | `string` | No | Opaque pagination cursor returned in the previous response’s nextCursor field. Omit for the first page. |
+| `externalIds` | `string[]` | No | Return only payables carrying one of these IDs in an external system (ERP), exact match. Resolved against the external-reference registry, so payables without an exported ID are excluded. Combined with `filters` using AND. From 1 to 50 per request; omit it rather than send an empty list. Send it again with every `cursor`, like `filters`. The placeholder values `unknown` and `invoiceAlreadyPaid` are rejected with a 400. |
+| `filters` | `object` | No | A single value filter or a compound filter group. Omit to return all payables. |
+| `include` | `externalIds[]` | No | Extra data to embed in the response. `externalIds` costs one additional lookup per request, so it is opt-in. |
+| `limit` | `number` | No | Maximum number of payables to return per page, from 1 to 1000. Defaults to 1000. |
+| `provider` | `string` | No | Restrict the `externalIds` filter to one external system (e.g. Netsuite, pennylane). Ignored without that filter, and it does not narrow the `externalIds` include, which returns the IDs from every system (read `provider` on each entry). |
+| `sort` | `asc \| desc` | No | Sort order by creation date. Defaults to ascending. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  field: id,
+  operator: = | !=,
+  value: string[] | any | null
+} | {
+  field: supplier | requestor | accountPayable | costCenter | paymentId | requestId,
+  operator: = | !=,
+  value: string[] | any | null
+} | {
+  field: customField,
+  operator: = | !=,
+  value: {
+    key: string,
+    value: string[] | any | null
+  }
+} | {
+  field: documentaryEvidenceStatus,
+  operator: = | !=,
+  value: (provided | providedAndDpr | missing | cannotBeProvided | declaredAsInvalid | hasDprError | hasDpr)[] | any | null
+} | {
+  field: paymentStatus,
+  operator: = | !=,
+  value: (toPay | paid)[] | any | null
+} | {
+  field: bookkeepingStatus,
+  operator: = | !=,
+  value: (toPrepare | toExport | exported)[] | any | null
+} | {
+  field: payableType,
+  operator: = | !=,
+  value: (invoicePurchase | creditNote | mileageAllowance | perDiemAllowance | singleCardPurchase | physicalCardPurchase | multiUseCardPurchase | subscription | cardRefund | expenseClaim)[] | any | null
+} | {
+  field: description | documentaryEvidenceNumber,
+  operator: = | !=,
+  value: string | null
+} | {
+  field: description | documentaryEvidenceNumber,
+  operator: contains | notContains | startsWith | endsWith,
+  value: string
+} | {
+  field: grossAmount | netAmount | vatAmount,
+  operator: = | != | < |> | <= |>=,
+  value: number
+} | {
+  field: grossAmount | netAmount | vatAmount,
+  operator: between | notBetween,
+  value: {
+    from: number,
+    to: number
+  }
+} | {
+  field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+  operator: =,
+  value: string | today | yesterday | thisMonth | lastMonth | null
+} | {
+  field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+  operator: before | after,
+  value: string | today | yesterday | thisMonth | lastMonth
+} | {
+  field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+  operator: between,
+  value: {
+    from: string | today | yesterday | thisMonth | lastMonth,
+    to: string | today | yesterday | thisMonth | lastMonth
+  }
+} | {
+  field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+  operator: inLast,
+  value: {
+    amount: number,
+    timeUnit: days | months | years
+  }
+} | {
+  field: withBookkeepingStartDate,
+  operator: =,
+  value: boolean
+} | {
+  operator: and | or,
+  subfilters: (
+    {
+      field: id,
+      operator: = | !=,
+      value: string[] | any | null
+    } | {
+      field: supplier | requestor | accountPayable | costCenter | paymentId | requestId,
+      operator: = | !=,
+      value: string[] | any | null
+    } | {
+      field: customField,
+      operator: = | !=,
+      value: {
+        key: string,
+        value: string[] | any | null
+      }
+    } | {
+      field: documentaryEvidenceStatus,
+      operator: = | !=,
+      value: (provided | providedAndDpr | missing | cannotBeProvided | declaredAsInvalid | hasDprError | hasDpr)[] | any | null
+    } | {
+      field: paymentStatus,
+      operator: = | !=,
+      value: (toPay | paid)[] | any | null
+    } | {
+      field: bookkeepingStatus,
+      operator: = | !=,
+      value: (toPrepare | toExport | exported)[] | any | null
+    } | {
+      field: payableType,
+      operator: = | !=,
+      value: (invoicePurchase | creditNote | mileageAllowance | perDiemAllowance | singleCardPurchase | physicalCardPurchase | multiUseCardPurchase | subscription | cardRefund | expenseClaim)[] | any | null
+    } | {
+      field: description | documentaryEvidenceNumber,
+      operator: = | !=,
+      value: string | null
+    } | {
+      field: description | documentaryEvidenceNumber,
+      operator: contains | notContains | startsWith | endsWith,
+      value: string
+    } | {
+      field: grossAmount | netAmount | vatAmount,
+      operator: = | != | < |> | <= |>=,
+      value: number
+    } | {
+      field: grossAmount | netAmount | vatAmount,
+      operator: between | notBetween,
+      value: {
+        from: number,
+        to: number
+      }
+    } | {
+      field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+      operator: =,
+      value: string | today | yesterday | thisMonth | lastMonth | null
+    } | {
+      field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+      operator: before | after,
+      value: string | today | yesterday | thisMonth | lastMonth
+    } | {
+      field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+      operator: between,
+      value: {
+        from: string | today | yesterday | thisMonth | lastMonth,
+        to: string | today | yesterday | thisMonth | lastMonth
+      }
+    } | {
+      field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+      operator: inLast,
+      value: {
+        amount: number,
+        timeUnit: days | months | years
+      }
+    } | {
+      field: withBookkeepingStartDate,
+      operator: =,
+      value: boolean
+    } | {
+      operator: and | or,
+      subfilters: (
+        {
+          field: id,
+          operator: = | !=,
+          value: string[] | any | null
+        } | {
+          field: supplier | requestor | accountPayable | costCenter | paymentId | requestId,
+          operator: = | !=,
+          value: string[] | any | null
+        } | {
+          field: customField,
+          operator: = | !=,
+          value: {
+            key: string,
+            value: string[] | any | null
+          }
+        } | {
+          field: documentaryEvidenceStatus,
+          operator: = | !=,
+          value: (provided | providedAndDpr | missing | cannotBeProvided | declaredAsInvalid | hasDprError | hasDpr)[] | any | null
+        } | {
+          field: paymentStatus,
+          operator: = | !=,
+          value: (toPay | paid)[] | any | null
+        } | {
+          field: bookkeepingStatus,
+          operator: = | !=,
+          value: (toPrepare | toExport | exported)[] | any | null
+        } | {
+          field: payableType,
+          operator: = | !=,
+          value: (invoicePurchase | creditNote | mileageAllowance | perDiemAllowance | singleCardPurchase | physicalCardPurchase | multiUseCardPurchase | subscription | cardRefund | expenseClaim)[] | any | null
+        } | {
+          field: description | documentaryEvidenceNumber,
+          operator: = | !=,
+          value: string | null
+        } | {
+          field: description | documentaryEvidenceNumber,
+          operator: contains | notContains | startsWith | endsWith,
+          value: string
+        } | {
+          field: grossAmount | netAmount | vatAmount,
+          operator: = | != | < |> | <= |>=,
+          value: number
+        } | {
+          field: grossAmount | netAmount | vatAmount,
+          operator: between | notBetween,
+          value: {
+            from: number,
+            to: number
+          }
+        } | {
+          field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+          operator: =,
+          value: string | today | yesterday | thisMonth | lastMonth | null
+        } | {
+          field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+          operator: before | after,
+          value: string | today | yesterday | thisMonth | lastMonth
+        } | {
+          field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+          operator: between,
+          value: {
+            from: string | today | yesterday | thisMonth | lastMonth,
+            to: string | today | yesterday | thisMonth | lastMonth
+          }
+        } | {
+          field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+          operator: inLast,
+          value: {
+            amount: number,
+            timeUnit: days | months | years
+          }
+        } | {
+          field: withBookkeepingStartDate,
+          operator: =,
+          value: boolean
+        } | {
+          operator: and | or,
+          subfilters: (recursive)[] | (
+            {
+              field: id,
+              operator: = | !=,
+              value: string[] | any | null
+            } | {
+              field: supplier | requestor | accountPayable | costCenter | paymentId | requestId,
+              operator: = | !=,
+              value: string[] | any | null
+            } | {
+              field: customField,
+              operator: = | !=,
+              value: {
+                key: string,
+                value: string[] | any | null
+              }
+            } | {
+              field: documentaryEvidenceStatus,
+              operator: = | !=,
+              value: (provided | providedAndDpr | missing | cannotBeProvided | declaredAsInvalid | hasDprError | hasDpr)[] | any | null
+            } | {
+              field: paymentStatus,
+              operator: = | !=,
+              value: (toPay | paid)[] | any | null
+            } | {
+              field: bookkeepingStatus,
+              operator: = | !=,
+              value: (toPrepare | toExport | exported)[] | any | null
+            } | {
+              field: payableType,
+              operator: = | !=,
+              value: (invoicePurchase | creditNote | mileageAllowance | perDiemAllowance | singleCardPurchase | physicalCardPurchase | multiUseCardPurchase | subscription | cardRefund | expenseClaim)[] | any | null
+            } | {
+              field: description | documentaryEvidenceNumber,
+              operator: = | !=,
+              value: string | null
+            } | {
+              field: description | documentaryEvidenceNumber,
+              operator: contains | notContains | startsWith | endsWith,
+              value: string
+            } | {
+              field: grossAmount | netAmount | vatAmount,
+              operator: = | != | < |> | <= |>=,
+              value: number
+            } | {
+              field: grossAmount | netAmount | vatAmount,
+              operator: between | notBetween,
+              value: {
+                from: number,
+                to: number
+              }
+            } | {
+              field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+              operator: =,
+              value: string | today | yesterday | thisMonth | lastMonth | null
+            } | {
+              field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+              operator: before | after,
+              value: string | today | yesterday | thisMonth | lastMonth
+            } | {
+              field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+              operator: between,
+              value: {
+                from: string | today | yesterday | thisMonth | lastMonth,
+                to: string | today | yesterday | thisMonth | lastMonth
+              }
+            } | {
+              field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+              operator: inLast,
+              value: {
+                amount: number,
+                timeUnit: days | months | years
+              }
+            } | {
+              field: withBookkeepingStartDate,
+              operator: =,
+              value: boolean
+            }
+          )[]
+        }
+      )[] | (
+        {
+          field: id,
+          operator: = | !=,
+          value: string[] | any | null
+        } | {
+          field: supplier | requestor | accountPayable | costCenter | paymentId | requestId,
+          operator: = | !=,
+          value: string[] | any | null
+        } | {
+          field: customField,
+          operator: = | !=,
+          value: {
+            key: string,
+            value: string[] | any | null
+          }
+        } | {
+          field: documentaryEvidenceStatus,
+          operator: = | !=,
+          value: (provided | providedAndDpr | missing | cannotBeProvided | declaredAsInvalid | hasDprError | hasDpr)[] | any | null
+        } | {
+          field: paymentStatus,
+          operator: = | !=,
+          value: (toPay | paid)[] | any | null
+        } | {
+          field: bookkeepingStatus,
+          operator: = | !=,
+          value: (toPrepare | toExport | exported)[] | any | null
+        } | {
+          field: payableType,
+          operator: = | !=,
+          value: (invoicePurchase | creditNote | mileageAllowance | perDiemAllowance | singleCardPurchase | physicalCardPurchase | multiUseCardPurchase | subscription | cardRefund | expenseClaim)[] | any | null
+        } | {
+          field: description | documentaryEvidenceNumber,
+          operator: = | !=,
+          value: string | null
+        } | {
+          field: description | documentaryEvidenceNumber,
+          operator: contains | notContains | startsWith | endsWith,
+          value: string
+        } | {
+          field: grossAmount | netAmount | vatAmount,
+          operator: = | != | < |> | <= |>=,
+          value: number
+        } | {
+          field: grossAmount | netAmount | vatAmount,
+          operator: between | notBetween,
+          value: {
+            from: number,
+            to: number
+          }
+        } | {
+          field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+          operator: =,
+          value: string | today | yesterday | thisMonth | lastMonth | null
+        } | {
+          field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+          operator: before | after,
+          value: string | today | yesterday | thisMonth | lastMonth
+        } | {
+          field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+          operator: between,
+          value: {
+            from: string | today | yesterday | thisMonth | lastMonth,
+            to: string | today | yesterday | thisMonth | lastMonth
+          }
+        } | {
+          field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+          operator: inLast,
+          value: {
+            amount: number,
+            timeUnit: days | months | years
+          }
+        } | {
+          field: withBookkeepingStartDate,
+          operator: =,
+          value: boolean
+        }
+      )[]
+    }
+  )[] | (
+    {
+      field: id,
+      operator: = | !=,
+      value: string[] | any | null
+    } | {
+      field: supplier | requestor | accountPayable | costCenter | paymentId | requestId,
+      operator: = | !=,
+      value: string[] | any | null
+    } | {
+      field: customField,
+      operator: = | !=,
+      value: {
+        key: string,
+        value: string[] | any | null
+      }
+    } | {
+      field: documentaryEvidenceStatus,
+      operator: = | !=,
+      value: (provided | providedAndDpr | missing | cannotBeProvided | declaredAsInvalid | hasDprError | hasDpr)[] | any | null
+    } | {
+      field: paymentStatus,
+      operator: = | !=,
+      value: (toPay | paid)[] | any | null
+    } | {
+      field: bookkeepingStatus,
+      operator: = | !=,
+      value: (toPrepare | toExport | exported)[] | any | null
+    } | {
+      field: payableType,
+      operator: = | !=,
+      value: (invoicePurchase | creditNote | mileageAllowance | perDiemAllowance | singleCardPurchase | physicalCardPurchase | multiUseCardPurchase | subscription | cardRefund | expenseClaim)[] | any | null
+    } | {
+      field: description | documentaryEvidenceNumber,
+      operator: = | !=,
+      value: string | null
+    } | {
+      field: description | documentaryEvidenceNumber,
+      operator: contains | notContains | startsWith | endsWith,
+      value: string
+    } | {
+      field: grossAmount | netAmount | vatAmount,
+      operator: = | != | < |> | <= |>=,
+      value: number
+    } | {
+      field: grossAmount | netAmount | vatAmount,
+      operator: between | notBetween,
+      value: {
+        from: number,
+        to: number
+      }
+    } | {
+      field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+      operator: =,
+      value: string | today | yesterday | thisMonth | lastMonth | null
+    } | {
+      field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+      operator: before | after,
+      value: string | today | yesterday | thisMonth | lastMonth
+    } | {
+      field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+      operator: between,
+      value: {
+        from: string | today | yesterday | thisMonth | lastMonth,
+        to: string | today | yesterday | thisMonth | lastMonth
+      }
+    } | {
+      field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+      operator: inLast,
+      value: {
+        amount: number,
+        timeUnit: days | months | years
+      }
+    } | {
+      field: withBookkeepingStartDate,
+      operator: =,
+      value: boolean
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  nextCursor?: string | null | null,
+  payables?: (
+    {
+      accountPayableId?: string | null,
+      accountingDate?: string | null,
+      allocations?: {
+        allocationId?: string | null,
+        amount?: number | null,
+        entityId?: string | null,
+        entityType?: string | null
+      }[] | null,
+      amortisation?: {
+        date?: {
+          from?: string | null,
+          to?: string | null
+        } | null
+      } | null,
+      amount?: number | null,
+      commitmentCounterparty?: {
+        supplierId?: string | null,
+        type?: string | null
+      } | {
+        memberId?: string | null,
+        type?: string | null
+      } | null,
+      counterparty?: {
+        supplierId?: string | null,
+        type?: string | null
+      } | {
+        memberId?: string | null,
+        type?: string | null
+      } | null,
+      creationDate?: string | null,
+      currency?: string | null,
+      description?: string | null,
+      documentaryEvidence?: {
+        compliances?: {
+          spainEreceipt?: {
+            closure?: {
+              closedAt?: string | null,
+              closingPeriod?: string | null,
+              error?: {
+                details?: any | null,
+                kind?: string | null
+              } | null
+            } | null,
+            receipt?: {
+              path?: string | null,
+              uniqueId?: string | null
+            } | null
+          } | null
+        } | null,
+        invoiceNumber?: string | null,
+        type?: string | null,
+        validity?: {
+          valid?: boolean | null
+        } | {
+          reason?: string | null,
+          valid?: boolean | null
+        } | null
+      } | {
+        compliances?: {
+          spainEreceipt?: {
+            closure?: {
+              closedAt?: string | null,
+              closingPeriod?: string | null,
+              error?: {
+                details?: any | null,
+                kind?: string | null
+              } | null
+            } | null,
+            receipt?: {
+              path?: string | null,
+              uniqueId?: string | null
+            } | null
+          } | null
+        } | null,
+        invoiceNumber?: string | null,
+        type?: string | null,
+        validity?: {
+          valid?: boolean | null
+        } | {
+          reason?: string | null,
+          valid?: boolean | null
+        } | null
+      } | {
+        compliances?: {
+          spainEreceipt?: {
+            closure?: {
+              closedAt?: string | null,
+              closingPeriod?: string | null,
+              error?: {
+                details?: any | null,
+                kind?: string | null
+              } | null
+            } | null,
+            receipt?: {
+              path?: string | null,
+              uniqueId?: string | null
+            } | null
+          } | null
+        } | null,
+        invoiceNumber?: string | null,
+        type?: string | null,
+        validity?: {
+          valid?: boolean | null
+        } | {
+          reason?: string | null,
+          valid?: boolean | null
+        } | null
+      } | {
+        compliances?: {
+          spainEreceipt?: {
+            closure?: {
+              closedAt?: string | null,
+              closingPeriod?: string | null,
+              error?: {
+                details?: any | null,
+                kind?: string | null
+              } | null
+            } | null,
+            receipt?: {
+              path?: string | null,
+              uniqueId?: string | null
+            } | null
+          } | null
+        } | null,
+        invoiceNumber?: string | null,
+        type?: string | null,
+        validity?: {
+          valid?: boolean | null
+        } | {
+          reason?: string | null,
+          valid?: boolean | null
+        } | null
+      } | null,
+      documentaryEvidenceCannotBeProvided?: {
+        reason?: string | null,
+        reportMethod?: string | null,
+        reporterId?: string | null
+      } | {
+        reason?: string | null,
+        reportMethod?: string | null
+      } | null,
+      dueDate?: string | null,
+      externalIds?: {
+        externalId?: string | null,
+        provider?: string | null | null,
+        source?: string | null | null,
+        timestamp?: string | null
+      }[] | null,
+      firstCreatedAt?: string | null,
+      firstExportedAt?: string | null,
+      functionalAmount?: number | null,
+      functionalCurrency?: string | null,
+      functionalExchangeRate?: number | null,
+      id?: string | null,
+      itemLines?: {
+        analyticalFieldAssociations?: {
+          fieldEntityId?: string | null,
+          fieldEntityValueId?: string | null,
+          fieldKind?: string | null
+        }[] | null,
+        expenseAccountId?: string | null,
+        functionalGrossAmount?: number | null,
+        grossAmount?: number | null,
+        netAmount?: number | null,
+        taxAccountId?: string | null,
+        vatAdjustment?: number | null,
+        vatAmount?: number | null,
+        vatRate?: number | null
+      }[] | null,
+      kind?: string | null,
+      memberId?: string | null,
+      outstandingAmount?: number | null,
+      outstandingFunctionalAmount?: number | null,
+      spendingAmount?: number | null,
+      spendingCurrency?: string | null,
+      spendingExchangeRate?: number | null,
+      state?: string | null,
+      subType?: string | null,
+      type?: string | null,
+      version?: number | null
+    } | {
+      accountPayableId?: string | null,
+      accountingDate?: string | null,
+      allocations?: {
+        allocationId?: string | null,
+        amount?: number | null,
+        entityId?: string | null,
+        entityType?: string | null
+      }[] | null,
+      amortisation?: {
+        date?: {
+          from?: string | null,
+          to?: string | null
+        } | null
+      } | null,
+      amount?: number | null,
+      counterparty?: {
+        supplierId?: string | null,
+        type?: string | null
+      } | {
+        memberId?: string | null,
+        type?: string | null
+      } | null,
+      creationDate?: string | null,
+      currency?: string | null,
+      description?: string | null,
+      documentaryEvidence?: {
+        compliances?: {
+          spainEreceipt?: {
+            closure?: {
+              closedAt?: string | null,
+              closingPeriod?: string | null,
+              error?: {
+                details?: any | null,
+                kind?: string | null
+              } | null
+            } | null,
+            receipt?: {
+              path?: string | null,
+              uniqueId?: string | null
+            } | null
+          } | null
+        } | null,
+        creditNoteNumber?: string | null,
+        referenceInvoiceNumber?: string | null,
+        type?: string | null,
+        validity?: {
+          valid?: boolean | null
+        } | {
+          reason?: string | null,
+          valid?: boolean | null
+        } | null
+      } | {
+        compliances?: {
+          spainEreceipt?: {
+            closure?: {
+              closedAt?: string | null,
+              closingPeriod?: string | null,
+              error?: {
+                details?: any | null,
+                kind?: string | null
+              } | null
+            } | null,
+            receipt?: {
+              path?: string | null,
+              uniqueId?: string | null
+            } | null
+          } | null
+        } | null,
+        type?: string | null,
+        validity?: {
+          valid?: boolean | null
+        } | {
+          reason?: string | null,
+          valid?: boolean | null
+        } | null
+      } | null,
+      documentaryEvidenceCannotBeProvided?: {
+        reason?: string | null,
+        reportMethod?: string | null,
+        reporterId?: string | null
+      } | {
+        reason?: string | null,
+        reportMethod?: string | null
+      } | null,
+      dueDate?: string | null,
+      externalIds?: {
+        externalId?: string | null,
+        provider?: string | null | null,
+        source?: string | null | null,
+        timestamp?: string | null
+      }[] | null,
+      firstCreatedAt?: string | null,
+      firstExportedAt?: string | null,
+      functionalAmount?: number | null,
+      functionalCurrency?: string | null,
+      functionalExchangeRate?: number | null,
+      id?: string | null,
+      itemLines?: {
+        analyticalFieldAssociations?: {
+          fieldEntityId?: string | null,
+          fieldEntityValueId?: string | null,
+          fieldKind?: string | null
+        }[] | null,
+        expenseAccountId?: string | null,
+        functionalGrossAmount?: number | null,
+        grossAmount?: number | null,
+        netAmount?: number | null,
+        taxAccountId?: string | null,
+        vatAdjustment?: number | null,
+        vatAmount?: number | null,
+        vatRate?: number | null
+      }[] | null,
+      kind?: string | null,
+      memberId?: string | null,
+      outstandingAmount?: number | null,
+      outstandingFunctionalAmount?: number | null,
+      state?: string | null,
+      subType?: string | null,
+      type?: string | null,
+      version?: number | null
+    }
+  )[] | null,
+  referencesToRetry?: string[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateAccountingFields
+
+`payables.updateAccountingFields`
+
+Allowed Scopes: `experimental:accounting:update` Updates accounting fields for one Payable with optimistic locking. The user associated with the token must have the Controller role in the company. Otherwise, the request fails with a `403` and the `CONTROLLER_ROLE_REQUIRED` error code.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spendesk.api.payables.updateAccountingFields({ id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', version: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the Payable |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+| `accountPayableId` | `string` | No | Account payable to apply to the Payable. |
+| `accountingDate` | `string` | No | Date in the `YYYY-MM-DD` format. |
+| `amortisation` | `object` | No | Prepaid-expense amortisation period to apply to the Payable. |
+| `description` | `string` | No | Description to apply to the Payable. |
+| `lineItems` | `object[]` | No | Complete replacement for the payable line items. To preserve a line returned by GET /v1/payables/&#123;id&#125;, map financial.grossAmount.amount to grossAmount, expenseAccount.id to expenseAccountId, vatAccount.id or reverseChargeAccount.id to taxAccountId, costCenterId directly, and analyticalProperties fieldId/valueId pairs to analyticalFieldValues; use null only when an account or cost center should remain unassigned. A null taxAccountId is not a tax-exempt, zero-rated, or reverse-charge treatment; changing tax treatment requires the matching company tax account ID. Gross amounts must sum to the payable amount. Tax amounts are recalculated from taxAccountId, clearing manual VAT adjustments. Replacing lines also clears lineNature and exemptionReasonCode on every line, which this endpoint cannot read or set. |
+| `version` | `number` | Yes | The current version of the Payable to update. |
+
+<AccordionGroup>
+<Accordion title="amortisation full type">
+
+```text
+{
+  endDate: string,
+  startDate: string
+}
+```
+</Accordion>
+
+<Accordion title="lineItems full type">
+
+```text
+{
+  analyticalFieldValues: {
+    fieldId: string,
+    valueId: string
+  }[],
+  costCenterId: string | null,
+  expenseAccountId: string | null,
+  grossAmount: number,
+  taxAccountId: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  item?: {
+    bookkeepingStatus?: string | null,
+    id?: string | null,
+    version?: number | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateBookkeepingStatus
+
+`payables.updateBookkeepingStatus`
+
+Allowed Scopes: `experimental:accounting:update` Update the accounting status for multiple Payables. The user associated with the token must have the Controller role in the company. Otherwise, the request fails with a `403` and the `CONTROLLER_ROLE_REQUIRED` error code.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spendesk.api.payables.updateBookkeepingStatus({
+	payables: [{ id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', version: 1, status: 'exportedManually' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+| `payables` | `object[]` | Yes | Payables to update |
+| `status` | `exportedManually` | No | The new bookkeeping status to set for the Payables |
+
+<AccordionGroup>
+<Accordion title="payables full type">
+
+```text
+(
+  {
+    id: string,
+    status: exportedManually,
+    version: number
+  } | {
+    id: string,
+    message?: string,
+    status: failedExport,
+    version: number
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  updatedPayables?: {
+    id?: string | null,
+    outcome?: string | null
+  }[] | null
+} | {
+  updatedPayables?: (
+    {
+      id?: string | null,
+      outcome?: string | null
+    } | {
+      id?: string | null,
+      outcome?: string | null,
+      reason?: string | null
+    }
+  )[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

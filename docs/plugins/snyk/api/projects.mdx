@@ -1,0 +1,2072 @@
+---
+title: "Snyk API: Projects"
+sidebarTitle: "Projects"
+description: "Snyk API reference for Projects: 23 `snyk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Snyk API reference](/plugins/snyk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`projects.activate`
+
+Activating a project will: add a repository webhook for supported integrations; enable pull request tests for new vulnerabilities; open Fix pull request for newly disclosed vulnerabilities; enable recurring tests, sending email alerts about newly disclosed vulnerabilities. Needs approval: Turns the project's recurring tests, pull request checks and alerts back on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snyk.api.projects.activate({ orgId: '4a18d42f-0706-4ad0-b127-24078731fbed', projectId: 'af137b96-6966-46c1-826b-2e79ac49bbd9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID the project belongs to. |
+| `projectId` | `string` | Yes | The project ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Snyk accepted the call; it answered with no body. |
+
+
+
+---
+
+## addTag
+
+`projects.addTag`
+
+Add a tag to a project. Needs the Group Admin role.
+
+**Risk:** `write`
+
+```ts
+await corsair.snyk.api.projects.addTag({
+	orgId: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	projectId: 'af137b96-6966-46c1-826b-2e79ac49bbd9',
+	key: 'example-tag-key',
+	value: 'example-tag-value',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID. |
+| `projectId` | `string` | Yes | The project ID to apply the tag to |
+| `key` | `string` | No | Alphanumeric including - and _ with a limit of 30 characters |
+| `value` | `string` | No | Alphanumeric including - and _ with a limit of 50 characters |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `object[] \| null` | No | Tags now applied to the project |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## applyAttributes
+
+`projects.applyAttributes`
+
+Attributes are static and non-configurable fields which allow to add additional metadata to a project. Attributes have a pre-defined list of values that a user can select from. | Business criticality | Environment | Lifecycle stage | |:--------------------:|:-----------:|:---------------:| | critical | frontend | production | | high | backend | development | | medium | internal | sandbox | | low | external | | | | mobile | | | | saas | | | | onprem | | | | hosted | | | | distributed | | Applies an attribute to the provided project.
+
+**Risk:** `write`
+
+```ts
+await corsair.snyk.api.projects.applyAttributes({
+	orgId: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	projectId: 'af137b96-6966-46c1-826b-2e79ac49bbd9',
+	criticality: ['high'],
+	environment: ['backend'],
+	lifecycle: ['development'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID. |
+| `projectId` | `string` | Yes | The project ID to remove a tag from |
+| `criticality` | `(critical \| high \| medium \| low)[]` | No | — |
+| `environment` | `(frontend \| backend \| internal \| external \| mobile \| saas \| onprem \| hosted \| distributed)[]` | No | — |
+| `lifecycle` | `(production \| development \| sandbox)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributes` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  criticality?: string[] | null,
+  environment?: string[] | null,
+  lifecycle?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createJiraIssue
+
+`projects.createJiraIssue`
+
+If you have configured an integration with Jira, it is possible to create Jira issues for project vulnerabilities or license issues directly from the Snyk API. The Jira integration is available to customers on the pro or enterprise plan. At the moment, the usage of the Jira integration via the API is not supported for Snyk Infrastructure as Code. Needs approval: Creates an issue in the connected Jira project (Jira notifies its watchers).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snyk.api.projects.createJiraIssue({
+	orgId: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	projectId: 'af137b96-6966-46c1-826b-2e79ac49bbd9',
+	issueId: 'SNYK-JS-LODASH-567746',
+	fields: {
+		project: { id: '10000' },
+		issuetype: { id: '10001' },
+		summary: 'Prototype pollution in lodash',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID to list Jira issues for. |
+| `projectId` | `string` | Yes | The project ID to list Jira issues for. |
+| `issueId` | `string` | Yes | The issue ID to create Jira issue for. |
+| `fields` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  project?: Record<string, any>,
+  issuetype?: Record<string, any>,
+  summary?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jiraIssue` | `object \| null` | No | The details about the jira issue. |
+
+<AccordionGroup>
+<Accordion title="jiraIssue full type">
+
+```text
+{
+  id?: string | null,
+  key?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deactivate
+
+`projects.deactivate`
+
+Deactivating a project will: disable pull request tests for new vulnerabilities; disable Fix pull request from being opened for newly disclosed vulnerabilities; disable recurring tests - email alerts about newly disclosed vulnerabilities will be turned off; if the repository has no other active projects, then remove any webhooks related to the project. Needs approval: Stops the project's recurring tests, pull request checks and alerts, and removes its webhooks when the repository has no other active project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snyk.api.projects.deactivate({ orgId: '4a18d42f-0706-4ad0-b127-24078731fbed', projectId: 'af137b96-6966-46c1-826b-2e79ac49bbd9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID the project belongs to. |
+| `projectId` | `string` | Yes | The project ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Snyk accepted the call; it answered with no body. |
+
+
+
+---
+
+## delete
+
+`projects.delete`
+
+Delete project by project ID. Delete one project in the organization by project ID.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.snyk.api.projects.delete({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed', project_id: 'af137b96-6966-46c1-826b-2e79ac49bbd9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The ID of the org to which the project belongs to. |
+| `project_id` | `string` | Yes | The ID of the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Snyk accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteMany
+
+`projects.deleteMany`
+
+Delete up to 100 projects in one request. Each project is reported in `meta.deleted` or `meta.failed`, so a partially successful request is still a 200. A project that does not exist in the org is ignored, and appears in neither list. Needs approval: Deletes every project listed, with its history.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.snyk.api.projects.deleteMany({
+	org_id: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	data: [{ type: 'project', id: '331ba0db-5d40-486e-ac6b-8865c98a3e15' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The ID of the org that the projects belong to. |
+| `data` | `object[]` | Yes | The projects to delete, at most 100 per request. |
+| `meta` | `object` | No | Options that apply to this request. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: project
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  exclude_from_future_scans?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jsonapi` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  deleted?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  failed?: {
+    id?: string | null,
+    name?: string | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteSettings
+
+`projects.deleteSettings`
+
+Deleting project settings will set the project to inherit default settings from its integration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snyk.api.projects.deleteSettings({ orgId: '4a18d42f-0706-4ad0-b127-24078731fbed', projectId: 'af137b96-6966-46c1-826b-2e79ac49bbd9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID to which the project belongs. The API_KEY must have access to this organization. |
+| `projectId` | `string` | Yes | The project ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Snyk accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`projects.get`
+
+Get project by project ID. Get one project of the organization by project ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.projects.get({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed', project_id: 'af137b96-6966-46c1-826b-2e79ac49bbd9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The ID of the org to which the project belongs to. |
+| `project_id` | `string` | Yes | The ID of the project. |
+| `expand` | `target[]` | No | Expand relationships. |
+| `meta.latest_issue_counts` | `boolean` | No | Include a summary count for the issues found in the most recent scan of this project |
+| `meta.latest_dependency_total` | `boolean` | No | Include the total number of dependencies found in the most recent scan of this project |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    build_args?: {
+      root_workspace?: string | null
+    } | {
+      platform?: string | null
+    } | {
+      target_framework?: string | null
+    } | {
+      pnpm_workspace_root?: string | null
+    } | {
+      uv_workspace_root?: string | null
+    } | null,
+    business_criticality?: string[] | null,
+    created?: string | null,
+    environment?: string[] | null,
+    lifecycle?: string[] | null,
+    name?: string | null,
+    origin?: string | null,
+    profile_name?: string | null,
+    read_only?: boolean | null,
+    settings?: {
+      auto_dependency_upgrade?: {
+        ignored_dependencies?: string[] | null,
+        is_enabled?: boolean | null,
+        is_inherited?: boolean | null,
+        is_major_upgrade_enabled?: boolean | null,
+        limit?: number | null,
+        minimum_age?: number | null
+      } | null,
+      auto_remediation_prs?: {
+        is_backlog_prs_enabled?: boolean | null,
+        is_fresh_prs_enabled?: boolean | null,
+        is_patch_remediation_enabled?: boolean | null
+      } | null,
+      manual_remediation_prs?: {
+        is_patch_remediation_enabled?: boolean | null
+      } | null,
+      pull_request_assignment?: {
+        assignees?: string[] | null,
+        is_enabled?: boolean | null,
+        type?: string | null
+      } | null,
+      pull_requests?: {
+        fail_only_for_issues_with_fix?: boolean | null,
+        is_enabled?: boolean | null,
+        policy?: string | null,
+        severity_threshold?: string | null
+      } | null,
+      recurring_tests?: {
+        frequency?: string | null
+      } | null
+    } | null,
+    status?: string | null,
+    tags?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
+    target_file?: string | null,
+    target_reference?: string | null,
+    target_runtime?: string | null,
+    type?: string | null
+  } | null,
+  id?: string | null,
+  meta?: {
+    cli_monitored_at?: string | null | null,
+    latest_dependency_total?: {
+      total?: number | null,
+      updated_at?: string | null
+    } | null,
+    latest_issue_counts?: {
+      critical?: number | null,
+      high?: number | null,
+      low?: number | null,
+      medium?: number | null,
+      updated_at?: string | null
+    } | null
+  } | null,
+  relationships?: {
+    importer?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null,
+      links?: {
+        related?: string | {
+          href?: string | null,
+          meta?: {
+          } | null
+        } | null
+      } | null,
+      meta?: {
+      } | null
+    } | null,
+    organization?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null,
+      links?: {
+        related?: string | {
+          href?: string | null,
+          meta?: {
+          } | null
+        } | null
+      } | null,
+      meta?: {
+      } | null
+    } | null,
+    owner?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null,
+      links?: {
+        related?: string | {
+          href?: string | null,
+          meta?: {
+          } | null
+        } | null
+      } | null,
+      meta?: {
+      } | null
+    } | null,
+    target?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null,
+      links?: {
+        related?: string | {
+          href?: string | null,
+          meta?: {
+          } | null
+        } | null
+      } | null,
+      meta?: {
+      } | null
+    } | {
+      data?: {
+        attributes?: {
+          display_name?: string | null,
+          url?: string | null | null
+        } | null,
+        id?: string | null,
+        meta?: {
+          integration_data?: {
+          } | null
+        } | null,
+        type?: string | null
+      } | null,
+      links?: {
+        related?: string | {
+          href?: string | null,
+          meta?: {
+          } | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  last?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  next?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  prev?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  related?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDepGraph
+
+`projects.getDepGraph`
+
+Get Project dependency graph.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.projects.getDepGraph({ orgId: '4a18d42f-0706-4ad0-b127-24078731fbed', projectId: 'af137b96-6966-46c1-826b-2e79ac49bbd9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID. |
+| `projectId` | `string` | Yes | The project ID to return issues for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `depGraph` | `object \| null` | No | The dependency-graph object |
+
+<AccordionGroup>
+<Accordion title="depGraph full type">
+
+```text
+{
+  schemaVersion?: string | null,
+  pkgManager?: {
+    name?: string | null,
+    version?: string | null,
+    repositories?: {
+      alias?: string | null
+    }[] | null
+  } | null,
+  pkgs?: {
+    id?: string | null,
+    info?: {
+      name?: string | null,
+      version?: string | null
+    } | null
+  }[] | null,
+  graph?: {
+    rootNodeId?: string | null,
+    nodes?: {
+      nodeId?: string | null,
+      pkgId?: string | null,
+      deps?: {
+        nodeId?: string | null
+      }[] | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSbom
+
+`projects.getSbom`
+
+This endpoint lets you retrieve the SBOM document of a software project. It supports the following formats: CycloneDX version 1.6 in JSON (set `format` to `cyclonedx1.6+json`); CycloneDX version 1.6 in XML (set `format` to `cyclonedx1.6+xml`); CycloneDX version 1.5 in JSON (set `format` to `cyclonedx1.5+json`); CycloneDX version 1.5 in XML (set `format` to `cyclonedx1.5+xml`); CycloneDX version 1.4 in JSON (set `format` to `cyclonedx1.4+json`); CycloneDX version 1.4 in XML (set `format` to `cyclonedx1.4+xml`); SPDX version 2.3 in JSON (set `format` to `spdx2.3+json`). By default it will respond with an empty JSON:API response.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.projects.getSbom({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed', project_id: 'af137b96-6966-46c1-826b-2e79ac49bbd9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Unique identifier for an organization |
+| `project_id` | `string` | Yes | Unique identifier for a project |
+| `format` | `cyclonedx1.6+json \| cyclonedx1.6+xml \| cyclonedx1.5+json \| cyclonedx1.5+xml \| cyclonedx1.4+json \| cyclonedx1.4+xml \| spdx2.3+json` | No | The desired SBOM format of the response. |
+| `exclude` | `licenses[]` | No | An array of features to be excluded from the generated SBOM. |
+| `go_module_level` | `boolean` | No | When true, consolidate Go package-level dependencies into module-level components in the SBOM. Only applies to gomodules graphs; default is false. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getSettings
+
+`projects.getSettings`
+
+List project settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.projects.getSettings({ orgId: '4a18d42f-0706-4ad0-b127-24078731fbed', projectId: 'af137b96-6966-46c1-826b-2e79ac49bbd9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID to which the project belongs. The API_KEY must have access to this organization. |
+| `projectId` | `string` | Yes | The project ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `autoDepUpgradeEnabled` | `boolean \| null` | No | If set to `true`, Snyk will raise dependency upgrade PRs automatically. |
+| `autoDepUpgradeIgnoredDependencies` | `string[] \| null` | No | An array of comma-separated strings with names of dependencies you wish Snyk to ignore to upgrade. |
+| `autoDepUpgradeMinAge` | `number \| null` | No | The age (in days) that an automatic dependency check is valid for |
+| `autoDepUpgradeLimit` | `number \| null` | No | The limit on auto dependency upgrade PRs. |
+| `pullRequestFailOnAnyVulns` | `boolean \| null` | No | If set to `true`, fail Snyk Test if the repo has any vulnerabilities. Otherwise, fail only when the PR is adding a vulnerable dependency. |
+| `pullRequestFailOnlyForHighSeverity` | `boolean \| null` | No | If set to `true`, fail Snyk Test only for high and critical severity vulnerabilities |
+| `pullRequestTestEnabled` | `boolean \| null` | No | If set to `true`, Snyk Test checks PRs for vulnerabilities.:cq |
+| `pullRequestAssignment` | `string \| null` | No | assign Snyk pull requests |
+| `autoRemediationPrs` | `string \| null` | No | Defines automatic remediation policies |
+
+
+
+---
+
+## list
+
+`projects.list`
+
+List all Projects for an Org with the given Org ID. List all Projects for an Org.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.projects.list({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The ID of the org that the projects belong to. |
+| `target_id` | `string[]` | No | Return projects that belong to the provided targets |
+| `target_reference` | `string` | No | Return projects that match the provided target reference |
+| `target_file` | `string` | No | Return projects that match the provided target file |
+| `target_runtime` | `string` | No | Return projects that match the provided target runtime |
+| `meta_count` | `only` | No | The collection count. |
+| `ids` | `string[]` | No | Return projects that match the provided IDs. |
+| `names` | `string[]` | No | Return projects that match the provided names. |
+| `names_start_with` | `string[]` | No | Return projects with names starting with the specified prefix. |
+| `origins` | `string[]` | No | Return projects that match the provided origins. |
+| `types` | `string[]` | No | Return projects that match the provided types. |
+| `expand` | `target[]` | No | Expand relationships. |
+| `meta.latest_issue_counts` | `boolean` | No | Include a summary count for the issues found in the most recent scan of this project |
+| `meta.latest_dependency_total` | `boolean` | No | Include the total number of dependencies found in the most recent scan of this project |
+| `cli_monitored_before` | `string` | No | Filter projects uploaded and monitored before this date (encoded value) |
+| `cli_monitored_after` | `string` | No | Filter projects uploaded and monitored after this date (encoded value) |
+| `importing_user_public_id` | `string[]` | No | Return projects that match the provided importing user public ids. |
+| `tags` | `string[]` | No | Return projects that match all the provided tags |
+| `business_criticality` | `(critical \| high \| medium \| low)[]` | No | Return projects that match all the provided business_criticality value |
+| `environment` | `(frontend \| backend \| internal \| external \| mobile \| saas \| onprem \| hosted \| distributed)[]` | No | Return projects that match all the provided environment values |
+| `lifecycle` | `(production \| development \| sandbox)[]` | No | Return projects that match all the provided lifecycle values |
+| `starting_after` | `string` | No | Return the page of results immediately after this cursor |
+| `ending_before` | `string` | No | Return the page of results immediately before this cursor |
+| `limit` | `number` | No | Number of results to return per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    build_args?: {
+      root_workspace?: string | null
+    } | {
+      platform?: string | null
+    } | {
+      target_framework?: string | null
+    } | {
+      pnpm_workspace_root?: string | null
+    } | {
+      uv_workspace_root?: string | null
+    } | null,
+    business_criticality?: string[] | null,
+    created?: string | null,
+    environment?: string[] | null,
+    lifecycle?: string[] | null,
+    name?: string | null,
+    origin?: string | null,
+    profile_name?: string | null,
+    read_only?: boolean | null,
+    settings?: {
+      auto_dependency_upgrade?: {
+        ignored_dependencies?: string[] | null,
+        is_enabled?: boolean | null,
+        is_inherited?: boolean | null,
+        is_major_upgrade_enabled?: boolean | null,
+        limit?: number | null,
+        minimum_age?: number | null
+      } | null,
+      auto_remediation_prs?: {
+        is_backlog_prs_enabled?: boolean | null,
+        is_fresh_prs_enabled?: boolean | null,
+        is_patch_remediation_enabled?: boolean | null
+      } | null,
+      manual_remediation_prs?: {
+        is_patch_remediation_enabled?: boolean | null
+      } | null,
+      pull_request_assignment?: {
+        assignees?: string[] | null,
+        is_enabled?: boolean | null,
+        type?: string | null
+      } | null,
+      pull_requests?: {
+        fail_only_for_issues_with_fix?: boolean | null,
+        is_enabled?: boolean | null,
+        policy?: string | null,
+        severity_threshold?: string | null
+      } | null,
+      recurring_tests?: {
+        frequency?: string | null
+      } | null
+    } | null,
+    status?: string | null,
+    tags?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
+    target_file?: string | null,
+    target_reference?: string | null,
+    target_runtime?: string | null,
+    type?: string | null
+  } | null,
+  id?: string | null,
+  meta?: {
+    cli_monitored_at?: string | null | null,
+    latest_dependency_total?: {
+      total?: number | null,
+      updated_at?: string | null
+    } | null,
+    latest_issue_counts?: {
+      critical?: number | null,
+      high?: number | null,
+      low?: number | null,
+      medium?: number | null,
+      updated_at?: string | null
+    } | null
+  } | null,
+  relationships?: {
+    importer?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null,
+      links?: {
+        related?: string | {
+          href?: string | null,
+          meta?: {
+          } | null
+        } | null
+      } | null,
+      meta?: {
+      } | null
+    } | null,
+    organization?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null,
+      links?: {
+        related?: string | {
+          href?: string | null,
+          meta?: {
+          } | null
+        } | null
+      } | null,
+      meta?: {
+      } | null
+    } | null,
+    owner?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null,
+      links?: {
+        related?: string | {
+          href?: string | null,
+          meta?: {
+          } | null
+        } | null
+      } | null,
+      meta?: {
+      } | null
+    } | null,
+    target?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null,
+      links?: {
+        related?: string | {
+          href?: string | null,
+          meta?: {
+          } | null
+        } | null
+      } | null,
+      meta?: {
+      } | null
+    } | {
+      data?: {
+        attributes?: {
+          display_name?: string | null,
+          url?: string | null | null
+        } | null,
+        id?: string | null,
+        meta?: {
+          integration_data?: {
+          } | null
+        } | null,
+        type?: string | null
+      } | null,
+      links?: {
+        related?: string | {
+          href?: string | null,
+          meta?: {
+          } | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  last?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  next?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  prev?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  related?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAggregatedIssues
+
+`projects.listAggregatedIssues`
+
+List all Aggregated issues.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.projects.listAggregatedIssues({
+	orgId: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	projectId: 'af137b96-6966-46c1-826b-2e79ac49bbd9',
+	includeDescription: false,
+	includeIntroducedThrough: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID. |
+| `projectId` | `string` | Yes | The project ID to return issues for. |
+| `includeDescription` | `boolean` | No | If set to `true`, Include issue's description, if set to `false` (by default), it won't (Non-IaC projects only) |
+| `includeIntroducedThrough` | `boolean` | No | If set to `true`, include the dockerfile instruction that the issue is introducedThrough. If set to false (default), it won’t. This only applies to Container projects with an associated Dockerfile (CLI or Container Registry source) |
+| `filters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  severities?: string[],
+  exploitMaturity?: string[],
+  types?: string[],
+  ignored?: boolean,
+  patched?: boolean,
+  priority?: {
+    score?: {
+      min?: number,
+      max?: number
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issues` | `object[] \| null` | No | An array of identified issues |
+
+<AccordionGroup>
+<Accordion title="issues full type">
+
+```text
+{
+  id?: string | null,
+  issueType?: string | null,
+  pkgName?: string | null,
+  pkgVersions?: string[] | null,
+  issueData?: {
+    id?: string | null,
+    title?: string | null,
+    severity?: string | null,
+    originalSeverity?: string | null,
+    url?: string | null,
+    description?: string | null,
+    identifiers?: {
+      CVE?: string[] | null,
+      CWE?: string[] | null,
+      OSVDB?: string[] | null
+    } | null,
+    credit?: string[] | null,
+    exploitMaturity?: string | null,
+    semver?: {
+      vulnerable?: string[] | null,
+      unaffected?: string | null
+    } | null,
+    publicationTime?: string | null,
+    disclosureTime?: string | null,
+    CVSSv3?: string | null,
+    cvssScore?: number | null,
+    severities?: {
+      assigner?: string | null,
+      severity?: string | null,
+      baseScore?: number | null,
+      vector?: string | null,
+      cvssVersion?: string | null,
+      modificationTime?: string | null
+    }[] | null,
+    exploitDetails?: {
+      target?: {
+        sources?: string[] | null,
+        maturityLevels?: {
+          format?: string | null,
+          level?: string | null
+        }[] | null
+      } | null
+    } | null,
+    language?: string | null,
+    patches?: {
+      id?: string | null,
+      urls?: string[] | null,
+      version?: string | null,
+      comments?: string[] | null,
+      modificationTime?: string | null
+    }[] | null,
+    nearestFixedInVersion?: string | null,
+    path?: string | null,
+    violatedPolicyPublicId?: string | null,
+    isMaliciousPackage?: boolean | null
+  } | null,
+  introducedThrough?: {
+    kind?: string | null,
+    data?: {
+    } | null
+  }[] | null,
+  isPatched?: boolean | null,
+  isIgnored?: boolean | null,
+  ignoreReasons?: {
+    reason?: string | null,
+    expires?: string | null,
+    source?: string & any | null
+  }[] | null,
+  fixInfo?: {
+    isUpgradable?: boolean | null,
+    isPinnable?: boolean | null,
+    isPatchable?: boolean | null,
+    isFixable?: boolean | null,
+    isPartiallyFixable?: boolean | null,
+    nearestFixedInVersion?: string | null,
+    fixedIn?: string[] | null
+  } | null,
+  priority?: {
+    score?: number | null,
+    factors?: {
+    }[] | null
+  } | null,
+  links?: {
+    paths?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIssuePaths
+
+`projects.listIssuePaths`
+
+List all project issue paths.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.projects.listIssuePaths({ orgId: '4a18d42f-0706-4ad0-b127-24078731fbed', projectId: 'af137b96-6966-46c1-826b-2e79ac49bbd9', issueId: 'SNYK-JS-LODASH-590103' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID. |
+| `projectId` | `string` | Yes | The project ID for which to return issue paths. |
+| `issueId` | `string` | Yes | The issue ID for which to return issue paths. |
+| `snapshotId` | `string` | No | The project snapshot ID for which to return issue paths. If set to `latest`, the most recent snapshot will be used. Use the "List all project snapshots" endpoint to find suitable values for this. |
+| `perPage` | `number` | No | The number of results to return per page (1 - 1000, inclusive). |
+| `page` | `number` | No | The page of results to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `snapshotId` | `string \| null` | No | The identifier of the snapshot for which the paths have been found |
+| `paths` | `any[][] \| null` | No | A list of the dependency paths that introduce the issue |
+| `total` | `number \| null` | No | The total number of results |
+| `links` | `object \| null` | No | Onward links from this record |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  prev?: string | null,
+  next?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listJiraIssues
+
+`projects.listJiraIssues`
+
+If you have configured an integration with Jira, it is possible to create Jira issues for project vulnerabilities or license issues directly from the Snyk API. The Jira integration is available to customers on the pro or enterprise plan. At the moment, the usage of the Jira integration via the API is not supported for Snyk Infrastructure as Code.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.projects.listJiraIssues({ orgId: '4a18d42f-0706-4ad0-b127-24078731fbed', projectId: 'af137b96-6966-46c1-826b-2e79ac49bbd9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID to list Jira issues for. |
+| `projectId` | `string` | Yes | The project ID to list Jira issues for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issueId` | `object[] \| null` | No | The issue ID and relating jira issue. |
+
+<AccordionGroup>
+<Accordion title="issueId full type">
+
+```text
+{
+  jiraIssue?: {
+    id?: string | null,
+    key?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSnapshotAggregatedIssues
+
+`projects.listSnapshotAggregatedIssues`
+
+List all project snapshot aggregated issues.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.projects.listSnapshotAggregatedIssues({
+	orgId: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	projectId: 'af137b96-6966-46c1-826b-2e79ac49bbd9',
+	snapshotId: '6d5813be-7e6d-4ab8-80c2-1e3e2a454553',
+	includeDescription: false,
+	includeIntroducedThrough: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID. |
+| `projectId` | `string` | Yes | The project ID. |
+| `snapshotId` | `string` | Yes | The snapshot ID. If set to latest, the most recent snapshot will be used. |
+| `includeDescription` | `boolean` | No | If set to `true`, Include issue's description, if set to `false` (by default), it won't (Non-IaC projects only) |
+| `includeIntroducedThrough` | `boolean` | No | If set to `true`, include the dockerfile instruction that the issue is introducedThrough. If set to false (default), it won’t. This only applies to Container projects with an associated Dockerfile (CLI or Container Registry source) |
+| `filters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  severities?: string[],
+  exploitMaturity?: string[],
+  types?: string[],
+  ignored?: boolean,
+  patched?: boolean,
+  priority?: {
+    score?: {
+      min?: number,
+      max?: number
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issues` | `object[] \| null` | No | An array of identified issues |
+
+<AccordionGroup>
+<Accordion title="issues full type">
+
+```text
+{
+  id?: string | null,
+  issueType?: string | null,
+  pkgName?: string | null,
+  pkgVersions?: string[] | null,
+  issueData?: {
+    id?: string | null,
+    title?: string | null,
+    severity?: string | null,
+    originalSeverity?: string | null,
+    url?: string | null,
+    description?: string | null,
+    identifiers?: {
+      CVE?: string[] | null,
+      CWE?: string[] | null,
+      OSVDB?: string[] | null
+    } | null,
+    credit?: string[] | null,
+    exploitMaturity?: string | null,
+    semver?: {
+      vulnerable?: string[] | null,
+      unaffected?: string | null
+    } | null,
+    publicationTime?: string | null,
+    disclosureTime?: string | null,
+    CVSSv3?: string | null,
+    cvssScore?: number | null,
+    severities?: {
+      assigner?: string | null,
+      severity?: string | null,
+      baseScore?: number | null,
+      vector?: string | null,
+      cvssVersion?: string | null,
+      modificationTime?: string | null
+    }[] | null,
+    exploitDetails?: {
+      target?: {
+        sources?: string[] | null,
+        maturityLevels?: {
+          format?: string | null,
+          level?: string | null
+        }[] | null
+      } | null
+    } | null,
+    language?: string | null,
+    patches?: {
+      id?: string | null,
+      urls?: string[] | null,
+      version?: string | null,
+      comments?: string[] | null,
+      modificationTime?: string | null
+    }[] | null,
+    nearestFixedInVersion?: string | null,
+    path?: string | null,
+    violatedPolicyPublicId?: string | null,
+    isMaliciousPackage?: boolean | null
+  } | null,
+  introducedThrough?: {
+    kind?: string | null,
+    data?: {
+    } | null
+  }[] | null,
+  isPatched?: boolean | null,
+  isIgnored?: boolean | null,
+  ignoreReasons?: {
+    reason?: string | null,
+    expires?: string | null,
+    source?: string & any | null
+  }[] | null,
+  fixInfo?: {
+    isUpgradable?: boolean | null,
+    isPinnable?: boolean | null,
+    isPatchable?: boolean | null,
+    isFixable?: boolean | null,
+    isPartiallyFixable?: boolean | null,
+    nearestFixedInVersion?: string | null,
+    fixedIn?: string[] | null
+  } | null,
+  priority?: {
+    score?: number | null,
+    factors?: {
+    }[] | null
+  } | null,
+  links?: {
+    paths?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSnapshotIssuePaths
+
+`projects.listSnapshotIssuePaths`
+
+List all project snapshot issue paths.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.projects.listSnapshotIssuePaths({
+	orgId: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	projectId: 'af137b96-6966-46c1-826b-2e79ac49bbd9',
+	snapshotId: '6d5813be-7e6d-4ab8-80c2-1e3e2a454553',
+	issueId: 'SNYK-JS-LODASH-590103',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID. |
+| `projectId` | `string` | Yes | The project ID for which to return issue paths. |
+| `snapshotId` | `string` | Yes | The project snapshot ID for which to return issue paths. If set to `latest`, the most recent snapshot will be used. Use the "List all project snapshots" endpoint to find suitable values for this. |
+| `issueId` | `string` | Yes | The issue ID for which to return issue paths. |
+| `perPage` | `number` | No | The number of results to return per page (1 - 1000, inclusive). |
+| `page` | `number` | No | The page of results to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `snapshotId` | `string \| null` | No | The identifier of the snapshot for which the paths have been found |
+| `paths` | `any[][] \| null` | No | A list of the dependency paths that introduce the issue |
+| `total` | `number \| null` | No | The total number of results |
+| `links` | `object \| null` | No | Onward links from this record |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  prev?: string | null,
+  next?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSnapshots
+
+`projects.listSnapshots`
+
+List all project snapshots.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.projects.listSnapshots({
+	orgId: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	projectId: 'af137b96-6966-46c1-826b-2e79ac49bbd9',
+	filters: { imageId: 'sha256:a368cbcfa6789bc347345f6d78902afe138b62ff5373d2aa5f37120277c90a67' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID. |
+| `projectId` | `string` | Yes | The project ID to return snapshots for. |
+| `perPage` | `number` | No | The number of results to return (the default is 10, the maximum is 100). |
+| `page` | `number` | No | The offset from which to start returning results from. |
+| `filters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  imageId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `snapshots` | `object[] \| null` | No | A list of the project's snapshots, ordered according to date (latest first). |
+| `total` | `number \| null` | No | The total number of results |
+
+<AccordionGroup>
+<Accordion title="snapshots full type">
+
+```text
+{
+  id?: string | null,
+  created?: string | null,
+  totalDependencies?: number | null,
+  issueCounts?: {
+    vuln?: {
+      low?: number | null,
+      medium?: number | null,
+      high?: number | null,
+      critical?: number | null
+    } | null,
+    license?: {
+      low?: number | null,
+      medium?: number | null,
+      high?: number | null,
+      critical?: number | null
+    } | null,
+    sast?: {
+      low?: number | null,
+      medium?: number | null,
+      high?: number | null,
+      critical?: number | null
+    } | null
+  } | null,
+  imageId?: string | null,
+  imageTag?: string | null,
+  imageBaseImage?: string | null,
+  imagePlatform?: string | null,
+  method?: string & any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`projects.move`
+
+Note: when moving a project to a new organization, the historical data used for reporting does not move with it. Needs approval: Moves the project and its data to another organization (its members can then see it).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snyk.api.projects.move({ orgId: '4a18d42f-0706-4ad0-b127-24078731fbed', projectId: 'af137b96-6966-46c1-826b-2e79ac49bbd9', targetOrgId: '4a18d42f-0706-4ad0-b127-24078731fbed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID to which the project belongs. The API_KEY must have group admin permissions. If the project is moved to a new group, a personal level API key is needed. |
+| `projectId` | `string` | Yes | The project ID. |
+| `targetOrgId` | `string` | No | The ID of the organization that the project should be moved to. The API_KEY must have group admin permissions. If the project is moved to a new group, a personal level API key is needed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `originOrg` | `string \| null` | No | — |
+| `destinationOrg` | `string \| null` | No | — |
+| `movedProject` | `string \| null` | No | — |
+
+
+
+---
+
+## removeTag
+
+`projects.removeTag`
+
+Remove a tag from a project. Needs the Group Admin role.
+
+**Risk:** `write`
+
+```ts
+await corsair.snyk.api.projects.removeTag({
+	orgId: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	projectId: 'af137b96-6966-46c1-826b-2e79ac49bbd9',
+	key: 'example-tag-key',
+	value: 'example-tag-value',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID. |
+| `projectId` | `string` | Yes | The project ID to remove a tag from |
+| `key` | `string` | No | Alphanumeric including - and _ with a limit of 30 characters |
+| `value` | `string` | No | Alphanumeric including - and _ with a limit of 50 characters |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `object[] \| null` | No | Tags now applied to the project |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`projects.update`
+
+Updates project by project ID. Updates one project of the organization by project ID. Needs approval: Can set `test_frequency` to `never`, which stops the project's recurring tests and automatic pull requests.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snyk.api.projects.update({
+	org_id: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	project_id: 'af137b96-6966-46c1-826b-2e79ac49bbd9',
+	data: {
+		type: 'project',
+		id: 'af137b96-6966-46c1-826b-2e79ac49bbd9',
+		attributes: {
+			business_criticality: ['medium'],
+		},
+		relationships: {
+			owner: {
+				data: { type: 'user', id: '331ede0a-de94-456f-b788-166caeca58bf' },
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The ID of the Org the project belongs to. |
+| `project_id` | `string` | Yes | The ID of the project to patch. |
+| `expand` | `target[]` | No | Expand relationships. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes: {
+    business_criticality?: (critical | high | medium | low)[],
+    environment?: (frontend | backend | internal | external | mobile | saas | onprem | hosted | distributed)[],
+    lifecycle?: (production | development | sandbox)[],
+    tags?: {
+      key?: string,
+      value?: string
+    }[],
+    test_frequency?: daily | weekly | never
+  },
+  id: string,
+  relationships: {
+    owner?: {
+      data: {
+        id: string | null,
+        type: user
+      }
+    }
+  },
+  type: project
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    build_args?: {
+      root_workspace?: string | null
+    } | {
+      platform?: string | null
+    } | {
+      target_framework?: string | null
+    } | {
+      pnpm_workspace_root?: string | null
+    } | {
+      uv_workspace_root?: string | null
+    } | null,
+    business_criticality?: string[] | null,
+    created?: string | null,
+    environment?: string[] | null,
+    lifecycle?: string[] | null,
+    name?: string | null,
+    origin?: string | null,
+    profile_name?: string | null,
+    read_only?: boolean | null,
+    settings?: {
+      auto_dependency_upgrade?: {
+        ignored_dependencies?: string[] | null,
+        is_enabled?: boolean | null,
+        is_inherited?: boolean | null,
+        is_major_upgrade_enabled?: boolean | null,
+        limit?: number | null,
+        minimum_age?: number | null
+      } | null,
+      auto_remediation_prs?: {
+        is_backlog_prs_enabled?: boolean | null,
+        is_fresh_prs_enabled?: boolean | null,
+        is_patch_remediation_enabled?: boolean | null
+      } | null,
+      manual_remediation_prs?: {
+        is_patch_remediation_enabled?: boolean | null
+      } | null,
+      pull_request_assignment?: {
+        assignees?: string[] | null,
+        is_enabled?: boolean | null,
+        type?: string | null
+      } | null,
+      pull_requests?: {
+        fail_only_for_issues_with_fix?: boolean | null,
+        is_enabled?: boolean | null,
+        policy?: string | null,
+        severity_threshold?: string | null
+      } | null,
+      recurring_tests?: {
+        frequency?: string | null
+      } | null
+    } | null,
+    status?: string | null,
+    tags?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
+    target_file?: string | null,
+    target_reference?: string | null,
+    target_runtime?: string | null,
+    type?: string | null
+  } | null,
+  id?: string | null,
+  links?: {
+    first?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    last?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    next?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    prev?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    related?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    self?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null
+  } | null,
+  meta?: {
+    cli_monitored_at?: string | null | null
+  } | null,
+  relationships?: {
+    importer?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null,
+      links?: {
+        related?: string | {
+          href?: string | null,
+          meta?: {
+          } | null
+        } | null
+      } | null,
+      meta?: {
+      } | null
+    } | null,
+    organization?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null,
+      links?: {
+        related?: string | {
+          href?: string | null,
+          meta?: {
+          } | null
+        } | null
+      } | null,
+      meta?: {
+      } | null
+    } | null,
+    owner?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null,
+      links?: {
+        related?: string | {
+          href?: string | null,
+          meta?: {
+          } | null
+        } | null
+      } | null,
+      meta?: {
+      } | null
+    } | null,
+    target?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null,
+      links?: {
+        related?: string | {
+          href?: string | null,
+          meta?: {
+          } | null
+        } | null
+      } | null,
+      meta?: {
+      } | null
+    } | {
+      data?: {
+        attributes?: {
+          display_name?: string | null,
+          url?: string | null | null
+        } | null,
+        id?: string | null,
+        meta?: {
+          integration_data?: {
+          } | null
+        } | null,
+        type?: string | null
+      } | null,
+      links?: {
+        related?: string | {
+          href?: string | null,
+          meta?: {
+          } | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  last?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  next?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  prev?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  related?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSettings
+
+`projects.updateSettings`
+
+Update project settings. Needs approval: Can turn on automatic dependency-upgrade pull requests in the project's repository.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snyk.api.projects.updateSettings({
+	orgId: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	projectId: 'af137b96-6966-46c1-826b-2e79ac49bbd9',
+	autoDepUpgradeLimit: 2,
+	autoDepUpgradeIgnoredDependencies: ['tap', 'ava'],
+	autoDepUpgradeEnabled: false,
+	autoDepUpgradeMinAge: 21,
+	pullRequestFailOnAnyVulns: false,
+	pullRequestFailOnlyForHighSeverity: true,
+	pullRequestTestEnabled: true,
+	pullRequestAssignment: '{"enabled":true,"type":"manual","assignees":["username"]}',
+	autoRemediationPrs: '{"freshPrsEnabled":true,"backlogPrsEnabled":false,"usePatchRemediation":false}',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID to which the project belongs. The API_KEY must have access to this organization. |
+| `projectId` | `string` | Yes | The project ID |
+| `autoDepUpgradeEnabled` | `boolean` | No | If set to `true`, Snyk will raise dependency upgrade PRs automatically. |
+| `autoDepUpgradeIgnoredDependencies` | `string[]` | No | An array of comma-separated strings with names of dependencies you wish Snyk to ignore to upgrade. |
+| `autoDepUpgradeMinAge` | `number` | No | The age (in days) that an automatic dependency check is valid for |
+| `autoDepUpgradeLimit` | `number` | No | The limit on auto dependency upgrade PRs. |
+| `pullRequestFailOnAnyVulns` | `boolean` | No | If set to `true`, fail Snyk Test if the repo has any vulnerabilities. Otherwise, fail only when the PR is adding a vulnerable dependency. |
+| `pullRequestFailOnlyForHighSeverity` | `boolean` | No | If set to `true`, fail Snyk Test only for high and critical severity vulnerabilities |
+| `pullRequestTestEnabled` | `boolean` | No | If set to `true`, Snyk Test checks PRs for vulnerabilities.:cq |
+| `pullRequestAssignment` | `string` | No | assign Snyk pull requests |
+| `autoRemediationPrs` | `string` | No | Defines automatic remediation policies |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `autoDepUpgradeEnabled` | `boolean \| null` | No | If set to `true`, Snyk will raise dependency upgrade PRs automatically. |
+| `autoDepUpgradeIgnoredDependencies` | `string[] \| null` | No | An array of comma-separated strings with names of dependencies you wish Snyk to ignore to upgrade. |
+| `autoDepUpgradeMinAge` | `number \| null` | No | The age (in days) that an automatic dependency check is valid for |
+| `autoDepUpgradeLimit` | `number \| null` | No | The limit on auto dependency upgrade PRs. |
+| `pullRequestFailOnAnyVulns` | `boolean \| null` | No | If set to `true`, fail Snyk Test if the repo has any vulnerabilities. Otherwise, fail only when the PR is adding a vulnerable dependency. |
+| `pullRequestFailOnlyForHighSeverity` | `boolean \| null` | No | If set to `true`, fail Snyk Test only for high and critical severity vulnerabilities |
+| `pullRequestTestEnabled` | `boolean \| null` | No | If set to `true`, Snyk Test checks PRs for vulnerabilities.:cq |
+| `pullRequestAssignment` | `string \| null` | No | assign Snyk pull requests |
+| `autoRemediationPrs` | `string \| null` | No | Defines automatic remediation policies |
+
+
+
+---
+

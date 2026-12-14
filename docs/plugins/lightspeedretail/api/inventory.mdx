@@ -1,0 +1,193 @@
+---
+title: "Lightspeed Retail API: Inventory"
+sidebarTitle: "Inventory"
+description: "Lightspeed Retail API reference for Inventory: 3 `lightspeedretail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lightspeed Retail API reference](/plugins/lightspeedretail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createReorderPoints
+
+`inventory.createReorderPoints`
+
+Set reorder points. Lightspeed Retail POST /api/2026-10/inventory/reorder_points.
+
+**Risk:** `write`
+
+```ts
+await corsair.lightspeedretail.api.inventory.createReorderPoints({
+	body: [{
+		product_id: 'e058ea02-c565-405f-be27-cefaeeca1f92',
+		outlet_id: 'e058ea02-c565-405f-be27-cefaeeca1f92',
+		method: 'FIXED',
+		reorder_point: 1,
+		reorder_amount: 1,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | An array of reorder point entries to upsert. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+(
+  {
+    method: FIXED,
+    outlet_id: string,
+    product_id: string,
+    reorder_amount: number,
+    reorder_point: number
+  } | {
+    method: MIN_MAX,
+    outlet_id: string,
+    product_id: string,
+    reorder_point: number,
+    reorder_target: number
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of upserted reorder point entries, in the same order as the request. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  method?: string | null,
+  outlet_id?: string | null,
+  product_id?: string | null,
+  reorder_amount?: number | null,
+  reorder_point?: number | null,
+  reorder_target?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`inventory.get`
+
+List inventory records for a single product. Lightspeed Retail GET /api/2026-10/inventory/&#123;product_id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.lightspeedretail.api.inventory.get({ product_id: 'e058ea02-c565-405f-be27-cefaeeca1f92' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | The product to fetch inventory levels for. When combined with variants: true, it's treated as a root product ID and matches all variants of that product; otherwise it matches the exact product. |
+| `after` | `number` | No | The lower limit for the version numbers to be included in the response. |
+| `before` | `number` | No | The upper limit for the version numbers to be included in the response. |
+| `page_size` | `number` | No | The maximum number of items to be returned in the response. |
+| `variants` | `boolean` | No | When true (and product_id is set), matches all variant products sharing the same root_product_id, rather than just the exact product. |
+| `include_deleted` | `boolean` | No | Whether to include inventory records for deleted products. |
+| `order_direction` | `asc \| desc` | No | Whether to order the results ascending or descending by version. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  average_cost?: number | null | null,
+  current_inventory_level?: number | null,
+  deleted_at?: string | null | null,
+  id?: string | null,
+  outlet_id?: string | null,
+  product_id?: string | null,
+  quantity_to_procure?: number | null,
+  reorder_amount?: number | null | null,
+  reorder_method?: string | null | null,
+  reorder_point?: number | null | null,
+  reorder_target?: number | null | null,
+  version?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`inventory.list`
+
+List inventory records. Lightspeed Retail POST /api/2026-10/inventory.
+
+**Risk:** `read`
+
+```ts
+await corsair.lightspeedretail.api.inventory.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `number` | No | Exclusive lower version bound. Must be less than `before` when both are set. |
+| `before` | `number` | No | Exclusive upper version bound. |
+| `include_deleted` | `boolean` | No | Whether to include inventory records for deleted products. |
+| `product_id` | `string` | No | Optional filter to restrict results to the specified product. When combined with variants: true, it's treated as a root product ID and matches all variants of that product; otherwise it matches the exact product. |
+| `size` | `number` | No | Maximum records to return. Zero uses the default. |
+| `sort_direction` | `asc \| desc` | No | Whether to sort the response by ascending or descending. |
+| `variants` | `boolean` | No | When true (and product_id is set), matches all variant products sharing the same root_product_id, rather than just the exact product. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  average_cost?: number | null | null,
+  current_inventory_level?: number | null,
+  deleted_at?: string | null | null,
+  id?: string | null,
+  outlet_id?: string | null,
+  product_id?: string | null,
+  quantity_to_procure?: number | null,
+  reorder_amount?: number | null | null,
+  reorder_method?: string | null | null,
+  reorder_point?: number | null | null,
+  reorder_target?: number | null | null,
+  version?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

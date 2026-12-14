@@ -1,0 +1,209 @@
+---
+title: "Lemon Squeezy API: Stores"
+sidebarTitle: "Stores"
+description: "Lemon Squeezy API reference for Stores: 2 `lemonsqueezy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lemon Squeezy API reference](/plugins/lemonsqueezy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`stores.get`
+
+Read one store, with its plan, currency and sales totals
+
+**Risk:** `read`
+
+```ts
+await corsair.lemonsqueezy.api.stores.get({ storeId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | The store id, as `data.id` reports it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `links` | `object` | No | — |
+| `meta` | `Record<string, JsonValue>` | No | — |
+| `jsonapi` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  id: string,
+  attributes: {
+    name?: string | null,
+    slug?: string | null,
+    domain?: string | null,
+    url?: string | null,
+    avatar_url?: string | null,
+    plan?: string | null,
+    country?: string | null,
+    country_nicename?: string | null,
+    currency?: string | null,
+    total_sales?: number | null,
+    total_revenue?: number | null,
+    thirty_day_sales?: number | null,
+    thirty_day_revenue?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  },
+  relationships?: Record<string, {
+    links?: {
+      related?: string | null,
+      self?: string | null
+    } | null
+  }>,
+  links?: {
+    self?: string | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`stores.list`
+
+List the stores the key can reach, with their plan and sales totals
+
+**Risk:** `read`
+
+```ts
+await corsair.lemonsqueezy.api.stores.list({ pageSize: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageNumber` | `number` | No | The page to read, starting at 1. |
+| `pageSize` | `number` | No | Items per page. Lemon Squeezy caps this at 100. |
+| `sort` | `string` | No | Field to sort by, prefixed with `-` for descending, such as `-createdAt`. The allowed fields differ per resource; an unsupported one answers 400. |
+| `include` | `string[]` | No | Related resources to embed, such as ["subscription-items"]. They arrive in the answer's `included` array. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object` | No | — |
+| `meta` | `object` | Yes | — |
+| `jsonapi` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  id: string,
+  attributes: {
+    name?: string | null,
+    slug?: string | null,
+    domain?: string | null,
+    url?: string | null,
+    avatar_url?: string | null,
+    plan?: string | null,
+    country?: string | null,
+    country_nicename?: string | null,
+    currency?: string | null,
+    total_sales?: number | null,
+    total_revenue?: number | null,
+    thirty_day_sales?: number | null,
+    thirty_day_revenue?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  },
+  relationships?: Record<string, {
+    links?: {
+      related?: string | null,
+      self?: string | null
+    } | null
+  }>,
+  links?: {
+    self?: string | null
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page: {
+    currentPage: number,
+    from?: number | null,
+    lastPage: number,
+    perPage: number,
+    to?: number | null,
+    total?: number | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

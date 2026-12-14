@@ -1,0 +1,255 @@
+---
+title: "Sentry API: Issue Views"
+sidebarTitle: "Issue Views"
+description: "Sentry API reference for Issue Views: 2 `sentry.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sentry API reference](/plugins/sentry/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`issueViews.create`
+
+Create an Issue View. Create a new custom view for the current organization member. Token scopes (any one): member:read, member:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.issueViews.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `name` | `string` | Yes | The name of the issue view. |
+| `query` | `string` | Yes | The issue search query. Issue search does not support the `AND`/`OR` boolean operators or parenthesized boolean groups. To match any of several values, use the list form instead: `issue:[PROJ-AB1, PROJ-CD2]`, `issue.priority:[high, medium]`. |
+| `projects` | `number[]` | Yes | The project IDs included in the view. Use `-1` to include all projects. |
+| `environments` | `string[]` | Yes | The environment names included in the view. An empty list includes all environments. |
+| `timeFilters` | `object` | Yes | The time range for the view. |
+| `querySort` | `date \| new \| trends \| freq \| user \| inbox \| recommended` | No | How to sort issues in the view. * `date` - Last Seen * `new` - First Seen * `trends` - Trends * `freq` - Events * `user` - Users * `inbox` - Date Added * `recommended` - Recommended |
+| `starred` | `boolean` | No | Whether to star the issue view for the current user. |
+
+<AccordionGroup>
+<Accordion title="timeFilters full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null,
+  period?: string | null,
+  utc?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the issue view |
+| `createdBy` | `object \| null` | No | User who created the issue view |
+| `name` | `string \| null` | No | Name of the issue view |
+| `query` | `string \| null` | No | Search query of the issue view |
+| `querySort` | `date \| new \| trends \| freq \| user \| inbox \| recommended \| string \| null` | No | How issues in the view are sorted |
+| `projects` | `(number \| null)[] \| null` | No | IDs of the projects in the view. [-1] means all projects |
+| `environments` | `(string \| null)[] \| null` | No | Names of the environments in the view. An empty list means all environments |
+| `timeFilters` | `object \| null` | No | Time range of the issue view |
+| `lastVisited` | `string \| null \| null` | No | When the requesting user last viewed the issue view (ISO 8601) |
+| `dateCreated` | `string \| null \| null` | No | When the issue view was created (ISO 8601) |
+| `dateUpdated` | `string \| null` | No | When the issue view was last updated (ISO 8601) |
+| `starred` | `boolean \| null` | No | Whether the requesting user starred the issue view |
+| `stars` | `number \| null` | No | Number of users who starred the issue view |
+
+<AccordionGroup>
+<Accordion title="createdBy full type">
+
+```text
+{
+  identities?: (
+    {
+      id?: string | null,
+      name?: string | null,
+      organization?: {
+        slug?: string | null,
+        name?: string | null
+      } | null,
+      provider?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      dateVerified?: string | null,
+      dateSynced?: string | null
+    } | null
+  )[] | null,
+  avatar?: {
+    avatarType?: letter_avatar | upload | gravatar | string | null,
+    avatarUuid?: string | null | null,
+    avatarUrl?: string | null | null
+  } | null,
+  authenticators?: (
+    {
+      id?: string | null,
+      type?: string | null,
+      name?: string | null,
+      dateCreated?: string | null,
+      dateUsed?: string | null | null
+    } | null
+  )[] | null,
+  canReset2fa?: boolean | null,
+  id?: string | null,
+  name?: string | null,
+  username?: string | null,
+  email?: string | null,
+  avatarUrl?: string | null,
+  isActive?: boolean | null,
+  isSuspended?: boolean | null,
+  hasPasswordAuth?: boolean | null,
+  isManaged?: boolean | null,
+  dateJoined?: string | null,
+  lastLogin?: string | null | null,
+  has2fa?: boolean | null,
+  lastActive?: string | null | null,
+  isSuperuser?: boolean | null,
+  isStaff?: boolean | null,
+  experiments?: {
+  } | null,
+  emails?: (
+    {
+      id?: string | null,
+      email?: string | null,
+      is_verified?: boolean | null
+    } | null
+  )[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="timeFilters full type">
+
+```text
+{
+  start?: string | null | null,
+  end?: string | null | null,
+  period?: string | null | null,
+  utc?: boolean | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`issueViews.list`
+
+List Issue Views. Return the current organization member's issue views, with starred views first. Set `createdBy=others` to list organization-visible views created by other members instead. Token scopes (any one): member:read, member:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.issueViews.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `createdBy` | `me \| others` | No | Whether to return issue views created by the current user or other members. * `me` * `others` |
+| `sort` | `(popularity \| -popularity \| visited \| -visited \| name \| -name \| created \| -created)[] \| popularity \| -popularity \| visited \| -visited \| name \| -name \| created \| -created` | No | The fields used to sort issue views, in order of precedence. |
+| `query` | `string` | No | A case-insensitive search against issue view names and queries. |
+| `cursor` | `string` | No | A pointer to the last object fetched and its sort order; used to retrieve the next or previous results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    id?: string | null,
+    createdBy?: {
+      identities?: (
+        {
+        } | null
+      )[] | null,
+      avatar?: {
+        avatarType?: letter_avatar | upload | gravatar | string | null,
+        avatarUuid?: string | null | null,
+        avatarUrl?: string | null | null
+      } | null,
+      authenticators?: (
+        {
+        } | null
+      )[] | null,
+      canReset2fa?: boolean | null,
+      id?: string | null,
+      name?: string | null,
+      username?: string | null,
+      email?: string | null,
+      avatarUrl?: string | null,
+      isActive?: boolean | null,
+      isSuspended?: boolean | null,
+      hasPasswordAuth?: boolean | null,
+      isManaged?: boolean | null,
+      dateJoined?: string | null,
+      lastLogin?: string | null | null,
+      has2fa?: boolean | null,
+      lastActive?: string | null | null,
+      isSuperuser?: boolean | null,
+      isStaff?: boolean | null,
+      experiments?: {
+      } | null,
+      emails?: (
+        {
+          id?: string | null,
+          email?: string | null,
+          is_verified?: boolean | null
+        } | null
+      )[] | null
+    } | null | null,
+    name?: string | null,
+    query?: string | null,
+    querySort?: date | new | trends | freq | user | inbox | recommended | string | null,
+    projects?: (number | null)[] | null,
+    environments?: (string | null)[] | null,
+    timeFilters?: {
+      start?: string | null | null,
+      end?: string | null | null,
+      period?: string | null | null,
+      utc?: boolean | null | null
+    } | null,
+    lastVisited?: string | null | null,
+    dateCreated?: string | null | null,
+    dateUpdated?: string | null,
+    starred?: boolean | null,
+    stars?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

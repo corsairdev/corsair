@@ -1,0 +1,1496 @@
+---
+title: "HaloPSA API: Appointments"
+sidebarTitle: "Appointments"
+description: "HaloPSA API reference for Appointments: 4 `halopsa.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HaloPSA API reference](/plugins/halopsa/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createOrUpdate
+
+`appointments.createOrUpdate`
+
+Create a new Appointment or update an existing one. To create an Appointment, send a POST request without an id in the request body. To update an existing Appointment, include its id. The request body is always an array, even for a single Appointment. Note: When creating an Appointment, agent_id, start_date and end_date are required. When updating, id is the only required field, and any fields omitted from an update retain their current values. A request that clashes with another Appointment returns 400 Bad Request; send _force as true to ignore the clash. Returns the created or updated Appointment as a single object, in the same format as GET /api/Appointment/&#123;id&#125;. Halo returns 201 Created for both create and update. - _warning is returned if something could impact the appointment. E.g. Agent doesn't have work hours set, or appointment is outside of Agent's work hours. Pass the array as `records`. Halo can send the attendees a calendar invitation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.halopsa.api.appointments.createOrUpdate({
+	records: [{
+		subject: 'On-site printer repair',
+		start_date: '2026-12-08T09:00:00Z',
+		end_date: '2026-12-08T10:00:00Z',
+		agent_id: 4,
+		ticket_id: 2155,
+		client_id: 12,
+		site_id: 18,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  agents?: {
+  }[] | null,
+  collection_id?: string | null,
+  appointment_type_id?: number | null,
+  confirmed?: boolean | null,
+  exchangestartdate?: string | null,
+  exchangeenddate?: string | null,
+  exchangemailboxfqdn?: string | null,
+  status?: number | null,
+  messagestatus?: number | null,
+  agent_status?: number | null,
+  note?: string | null,
+  note_html?: string | null,
+  betweenstart?: string | null,
+  betweenend?: string | null,
+  tolist?: string | null,
+  cclist?: string | null,
+  bcclist?: string | null,
+  usermessagestatus?: number | null,
+  reminderminutes?: number | null,
+  reminderstatus?: number | null,
+  reminderdate?: string | null,
+  complete_note?: string | null,
+  complete_notehtml?: string | null,
+  fromcompletedapid?: number | null,
+  complete_date?: string | null,
+  complete_agent_id?: number | null,
+  offhold?: boolean | null,
+  changedinnhd?: boolean | null,
+  estimate?: number | null,
+  meetingtype?: number | null,
+  commisionable?: boolean | null,
+  invitesent?: number | null,
+  cspid?: number | null,
+  inform_agents?: boolean | null,
+  inform_user?: boolean | null,
+  _force?: boolean | null,
+  add_followup_appointment?: boolean | null,
+  add_followup_task?: boolean | null,
+  followup_subject?: string | null,
+  followup_start_date?: string | null,
+  followup_end_date?: string | null,
+  followup_allday?: boolean | null,
+  followup_inform_agents?: boolean | null,
+  followup_inform_user?: boolean | null,
+  followup_agents?: {
+  }[] | null,
+  followup_user_id?: number | null,
+  followup_is_private?: boolean | null,
+  followup_reminderminutes?: number | null,
+  followup_agent_status?: number | null,
+  followup_date?: string | null,
+  followup_note?: string | null,
+  followup_note_html?: string | null,
+  followup_id?: number | null,
+  followup_appointmenttype_id?: number | null,
+  reassign_ticket?: boolean | null,
+  contact_emailaddress?: string | null,
+  contact_phonenumber?: string | null,
+  appointment_hours?: number | null,
+  appointment_work_hours?: number | null,
+  complete_timetaken?: number | null,
+  contact_address?: {
+  },
+  outcomes?: {
+  }[] | null,
+  utcoffset?: number | null,
+  start_date_only?: string | null,
+  end_date_only?: string | null,
+  chargerate?: number | null,
+  _validateonly?: boolean | null,
+  _iscloning?: boolean | null,
+  _collectionmaster?: boolean | null,
+  conference_id?: string | null,
+  toll_number?: string | null,
+  exchange_uid?: string | null,
+  _isimport?: boolean | null,
+  _importtype?: string | null,
+  _importemail?: string | null,
+  external_organizer?: boolean | null,
+  followup_attendees?: string | null,
+  apfaultidremoved?: boolean | null,
+  category1?: string | null,
+  category2?: string | null,
+  category3?: string | null,
+  category4?: string | null,
+  contract_id?: number | null,
+  key?: string | null,
+  resource_booking_type?: number | null,
+  resource_booking_timeslot?: string | null,
+  booking_name?: string | null,
+  booking_email?: string | null,
+  booking_phonenumber?: string | null,
+  _warning?: string | null,
+  do_reopen?: boolean | null,
+  requesttype?: number | null,
+  resourcebookingtype?: number | null,
+  resourcebookingtypeagent?: number | null,
+  defaultresourcetype?: number | null,
+  defaultbookingtype?: number | null,
+  team_id?: number | null,
+  allowed_resourcebooking_teams?: {
+  }[] | null,
+  resourcebookingteam?: number | null,
+  organizer_email?: string | null,
+  ticket_phonenumber?: string | null,
+  ticket_emailaddress?: string | null,
+  appointment_status?: number | null,
+  primary_ticket_appointment?: boolean | null,
+  schedule?: {
+  },
+  schedulehandledtype?: number | null,
+  createnextappt?: boolean | null,
+  approval_start?: boolean | null,
+  requires_approval?: boolean | null,
+  autocomplete?: boolean | null,
+  approvalagent?: number | null,
+  approvalnote?: string | null,
+  appointment_id?: number | null,
+  approvaldatetime?: string | null,
+  import_agent_ids?: string | null,
+  import_user?: string | null,
+  import_open_appointment_status?: string | null,
+  import_appointment_type?: string | null,
+  import_shift_type?: string | null,
+  import_agent_status?: string | null,
+  update_ticket_status?: number | null,
+  has_immutable_exchange_id?: boolean | null,
+  new_external_link?: {
+  },
+  _dont_trigger_mentions?: boolean | null,
+  date_created?: string | null,
+  booking_fields?: {
+  }[] | null,
+  ticket_cf_update?: {
+  }[] | null,
+  is_starting_shift?: boolean | null,
+  is_ending_shift?: boolean | null,
+  new_agent_status?: number | null,
+  actual_start?: string | null,
+  scheduled_for_id?: number | null,
+  id?: number,
+  agent_id?: number | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  last_modified?: string | null,
+  allday?: boolean | null,
+  holiday_id?: string | null,
+  _canupdate?: boolean | null,
+  _cancomplete?: boolean | null,
+  colour?: string | null,
+  entity?: number | null,
+  ticket_id?: number | null,
+  subject?: string | null,
+  client_id?: number | null,
+  client_name?: string | null,
+  site_id?: number | null,
+  site_name?: string | null,
+  user_id?: number | null,
+  user_name?: string | null,
+  agent_name?: string | null,
+  holiday_type?: number | null,
+  appointment_type_name?: string | null,
+  complete_status?: number | null,
+  is_private?: boolean | null,
+  _dont_update_ticket?: boolean | null,
+  reminder_shown?: boolean | null,
+  is_task?: boolean | null,
+  online_meeting_url?: string | null,
+  organizer?: number | null,
+  entryid?: string | null,
+  changekey?: string | null,
+  attendees?: string | null,
+  _recurringmaster?: boolean | null,
+  recurring_master_id?: string | null,
+  type?: number | null,
+  open_appointment_status?: number | null,
+  appointment_location?: number | null,
+  appointment_location_name?: string | null,
+  approvalemailaddress?: string | null,
+  requestedapprovalagent?: number | null,
+  approval_status?: number | null,
+  _candelete?: boolean | null,
+  appointment_location_free_text?: string | null,
+  other1?: number | null,
+  other2?: number | null,
+  calendar_id?: string | null,
+  exchangelastmodifieddate?: string | null,
+  shift_type_id?: number | null,
+  shift_team_id?: number | null,
+  shift_team_name?: string | null,
+  recurring_desc?: string | null,
+  crmnote_id?: number | null,
+  is_active_shift?: boolean | null,
+  is_ad_hoc_shift?: boolean | null,
+  active_break?: {
+  },
+  shift_breaks?: {
+  }[] | null,
+  halo_recurring_master_id?: number | null,
+  requestor_note?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  agents?: {
+  }[] | null | null,
+  collection_id?: string | null | null,
+  appointment_type_id?: number | null | null,
+  confirmed?: boolean | null | null,
+  exchangestartdate?: string | null | null,
+  exchangeenddate?: string | null | null,
+  exchangemailboxfqdn?: string | null | null,
+  status?: number | null | null,
+  messagestatus?: number | null | null,
+  agent_status?: number | null | null,
+  note?: string | null | null,
+  note_html?: string | null | null,
+  betweenstart?: string | null | null,
+  betweenend?: string | null | null,
+  tolist?: string | null | null,
+  cclist?: string | null | null,
+  bcclist?: string | null | null,
+  usermessagestatus?: number | null | null,
+  reminderminutes?: number | null | null,
+  reminderstatus?: number | null | null,
+  reminderdate?: string | null | null,
+  complete_note?: string | null | null,
+  complete_notehtml?: string | null | null,
+  fromcompletedapid?: number | null | null,
+  complete_date?: string | null | null,
+  complete_agent_id?: number | null | null,
+  offhold?: boolean | null | null,
+  changedinnhd?: boolean | null | null,
+  estimate?: number | null | null,
+  meetingtype?: number | null | null,
+  commisionable?: boolean | null | null,
+  invitesent?: number | null | null,
+  cspid?: number | null | null,
+  inform_agents?: boolean | null | null,
+  inform_user?: boolean | null | null,
+  _force?: boolean | null | null,
+  add_followup_appointment?: boolean | null | null,
+  add_followup_task?: boolean | null | null,
+  followup_subject?: string | null | null,
+  followup_start_date?: string | null | null,
+  followup_end_date?: string | null | null,
+  followup_allday?: boolean | null | null,
+  followup_inform_agents?: boolean | null | null,
+  followup_inform_user?: boolean | null | null,
+  followup_agents?: {
+  }[] | null | null,
+  followup_user_id?: number | null | null,
+  followup_is_private?: boolean | null | null,
+  followup_reminderminutes?: number | null | null,
+  followup_agent_status?: number | null | null,
+  followup_date?: string | null | null,
+  followup_note?: string | null | null,
+  followup_note_html?: string | null | null,
+  followup_id?: number | null | null,
+  followup_appointmenttype_id?: number | null | null,
+  reassign_ticket?: boolean | null | null,
+  contact_emailaddress?: string | null | null,
+  contact_phonenumber?: string | null | null,
+  appointment_hours?: number | null | null,
+  appointment_work_hours?: number | null | null,
+  complete_timetaken?: number | null | null,
+  contact_address?: {
+  } | null,
+  outcomes?: {
+  }[] | null | null,
+  utcoffset?: number | null | null,
+  start_date_only?: string | null | null,
+  end_date_only?: string | null | null,
+  chargerate?: number | null | null,
+  _validateonly?: boolean | null | null,
+  _iscloning?: boolean | null | null,
+  _collectionmaster?: boolean | null | null,
+  conference_id?: string | null | null,
+  toll_number?: string | null | null,
+  exchange_uid?: string | null | null,
+  _isimport?: boolean | null | null,
+  _importtype?: string | null | null,
+  _importemail?: string | null | null,
+  external_organizer?: boolean | null | null,
+  followup_attendees?: string | null | null,
+  apfaultidremoved?: boolean | null | null,
+  category1?: string | null | null,
+  category2?: string | null | null,
+  category3?: string | null | null,
+  category4?: string | null | null,
+  contract_id?: number | null | null,
+  resource_booking_type?: number | null | null,
+  resource_booking_timeslot?: string | null | null,
+  booking_name?: string | null | null,
+  booking_email?: string | null | null,
+  booking_phonenumber?: string | null | null,
+  _warning?: string | null | null,
+  do_reopen?: boolean | null | null,
+  requesttype?: number | null | null,
+  resourcebookingtype?: number | null | null,
+  resourcebookingtypeagent?: number | null | null,
+  defaultresourcetype?: number | null | null,
+  defaultbookingtype?: number | null | null,
+  team_id?: number | null | null,
+  allowed_resourcebooking_teams?: {
+  }[] | null | null,
+  resourcebookingteam?: number | null | null,
+  organizer_email?: string | null | null,
+  ticket_phonenumber?: string | null | null,
+  ticket_emailaddress?: string | null | null,
+  appointment_status?: number | null | null,
+  primary_ticket_appointment?: boolean | null | null,
+  schedule?: {
+  } | null,
+  schedulehandledtype?: number | null | null,
+  createnextappt?: boolean | null | null,
+  approval_start?: boolean | null | null,
+  requires_approval?: boolean | null | null,
+  autocomplete?: boolean | null | null,
+  approvalagent?: number | null | null,
+  approvalnote?: string | null | null,
+  appointment_id?: number | null | null,
+  approvaldatetime?: string | null | null,
+  import_agent_ids?: string | null | null,
+  import_user?: string | null | null,
+  import_open_appointment_status?: string | null | null,
+  import_appointment_type?: string | null | null,
+  import_shift_type?: string | null | null,
+  import_agent_status?: string | null | null,
+  update_ticket_status?: number | null | null,
+  has_immutable_exchange_id?: boolean | null | null,
+  new_external_link?: {
+  } | null,
+  _dont_trigger_mentions?: boolean | null | null,
+  date_created?: string | null | null,
+  booking_fields?: {
+  }[] | null | null,
+  ticket_cf_update?: {
+  }[] | null | null,
+  is_starting_shift?: boolean | null | null,
+  is_ending_shift?: boolean | null | null,
+  new_agent_status?: number | null | null,
+  actual_start?: string | null | null,
+  scheduled_for_id?: number | null | null,
+  id?: number | null,
+  agent_id?: number | null | null,
+  start_date?: string | null | null,
+  end_date?: string | null | null,
+  last_modified?: string | null | null,
+  allday?: boolean | null | null,
+  holiday_id?: string | null | null,
+  _canupdate?: boolean | null | null,
+  _cancomplete?: boolean | null | null,
+  colour?: string | null | null,
+  entity?: number | null | null,
+  ticket_id?: number | null | null,
+  subject?: string | null | null,
+  client_id?: number | null | null,
+  client_name?: string | null | null,
+  site_id?: number | null | null,
+  site_name?: string | null | null,
+  user_id?: number | null | null,
+  user_name?: string | null | null,
+  agent_name?: string | null | null,
+  holiday_type?: number | null | null,
+  appointment_type_name?: string | null | null,
+  complete_status?: number | null | null,
+  is_private?: boolean | null | null,
+  _dont_update_ticket?: boolean | null | null,
+  reminder_shown?: boolean | null | null,
+  is_task?: boolean | null | null,
+  online_meeting_url?: string | null | null,
+  organizer?: number | null | null,
+  entryid?: string | null | null,
+  changekey?: string | null | null,
+  attendees?: string | null | null,
+  _recurringmaster?: boolean | null | null,
+  recurring_master_id?: string | null | null,
+  type?: number | null | null,
+  open_appointment_status?: number | null | null,
+  appointment_location?: number | null | null,
+  appointment_location_name?: string | null | null,
+  approvalemailaddress?: string | null | null,
+  requestedapprovalagent?: number | null | null,
+  approval_status?: number | null | null,
+  _candelete?: boolean | null | null,
+  appointment_location_free_text?: string | null | null,
+  other1?: number | null | null,
+  other2?: number | null | null,
+  calendar_id?: string | null | null,
+  exchangelastmodifieddate?: string | null | null,
+  shift_type_id?: number | null | null,
+  shift_team_id?: number | null | null,
+  shift_team_name?: string | null | null,
+  recurring_desc?: string | null | null,
+  crmnote_id?: number | null | null,
+  is_active_shift?: boolean | null | null,
+  is_ad_hoc_shift?: boolean | null | null,
+  active_break?: {
+  } | null,
+  shift_breaks?: {
+  }[] | null | null,
+  halo_recurring_master_id?: number | null | null,
+  requestor_note?: string | null | null
+} | {
+  agents?: {
+  }[] | null | null,
+  collection_id?: string | null | null,
+  appointment_type_id?: number | null | null,
+  confirmed?: boolean | null | null,
+  exchangestartdate?: string | null | null,
+  exchangeenddate?: string | null | null,
+  exchangemailboxfqdn?: string | null | null,
+  status?: number | null | null,
+  messagestatus?: number | null | null,
+  agent_status?: number | null | null,
+  note?: string | null | null,
+  note_html?: string | null | null,
+  betweenstart?: string | null | null,
+  betweenend?: string | null | null,
+  tolist?: string | null | null,
+  cclist?: string | null | null,
+  bcclist?: string | null | null,
+  usermessagestatus?: number | null | null,
+  reminderminutes?: number | null | null,
+  reminderstatus?: number | null | null,
+  reminderdate?: string | null | null,
+  complete_note?: string | null | null,
+  complete_notehtml?: string | null | null,
+  fromcompletedapid?: number | null | null,
+  complete_date?: string | null | null,
+  complete_agent_id?: number | null | null,
+  offhold?: boolean | null | null,
+  changedinnhd?: boolean | null | null,
+  estimate?: number | null | null,
+  meetingtype?: number | null | null,
+  commisionable?: boolean | null | null,
+  invitesent?: number | null | null,
+  cspid?: number | null | null,
+  inform_agents?: boolean | null | null,
+  inform_user?: boolean | null | null,
+  _force?: boolean | null | null,
+  add_followup_appointment?: boolean | null | null,
+  add_followup_task?: boolean | null | null,
+  followup_subject?: string | null | null,
+  followup_start_date?: string | null | null,
+  followup_end_date?: string | null | null,
+  followup_allday?: boolean | null | null,
+  followup_inform_agents?: boolean | null | null,
+  followup_inform_user?: boolean | null | null,
+  followup_agents?: {
+  }[] | null | null,
+  followup_user_id?: number | null | null,
+  followup_is_private?: boolean | null | null,
+  followup_reminderminutes?: number | null | null,
+  followup_agent_status?: number | null | null,
+  followup_date?: string | null | null,
+  followup_note?: string | null | null,
+  followup_note_html?: string | null | null,
+  followup_id?: number | null | null,
+  followup_appointmenttype_id?: number | null | null,
+  reassign_ticket?: boolean | null | null,
+  contact_emailaddress?: string | null | null,
+  contact_phonenumber?: string | null | null,
+  appointment_hours?: number | null | null,
+  appointment_work_hours?: number | null | null,
+  complete_timetaken?: number | null | null,
+  contact_address?: {
+  } | null,
+  outcomes?: {
+  }[] | null | null,
+  utcoffset?: number | null | null,
+  start_date_only?: string | null | null,
+  end_date_only?: string | null | null,
+  chargerate?: number | null | null,
+  _validateonly?: boolean | null | null,
+  _iscloning?: boolean | null | null,
+  _collectionmaster?: boolean | null | null,
+  conference_id?: string | null | null,
+  toll_number?: string | null | null,
+  exchange_uid?: string | null | null,
+  _isimport?: boolean | null | null,
+  _importtype?: string | null | null,
+  _importemail?: string | null | null,
+  external_organizer?: boolean | null | null,
+  followup_attendees?: string | null | null,
+  apfaultidremoved?: boolean | null | null,
+  category1?: string | null | null,
+  category2?: string | null | null,
+  category3?: string | null | null,
+  category4?: string | null | null,
+  contract_id?: number | null | null,
+  resource_booking_type?: number | null | null,
+  resource_booking_timeslot?: string | null | null,
+  booking_name?: string | null | null,
+  booking_email?: string | null | null,
+  booking_phonenumber?: string | null | null,
+  _warning?: string | null | null,
+  do_reopen?: boolean | null | null,
+  requesttype?: number | null | null,
+  resourcebookingtype?: number | null | null,
+  resourcebookingtypeagent?: number | null | null,
+  defaultresourcetype?: number | null | null,
+  defaultbookingtype?: number | null | null,
+  team_id?: number | null | null,
+  allowed_resourcebooking_teams?: {
+  }[] | null | null,
+  resourcebookingteam?: number | null | null,
+  organizer_email?: string | null | null,
+  ticket_phonenumber?: string | null | null,
+  ticket_emailaddress?: string | null | null,
+  appointment_status?: number | null | null,
+  primary_ticket_appointment?: boolean | null | null,
+  schedule?: {
+  } | null,
+  schedulehandledtype?: number | null | null,
+  createnextappt?: boolean | null | null,
+  approval_start?: boolean | null | null,
+  requires_approval?: boolean | null | null,
+  autocomplete?: boolean | null | null,
+  approvalagent?: number | null | null,
+  approvalnote?: string | null | null,
+  appointment_id?: number | null | null,
+  approvaldatetime?: string | null | null,
+  import_agent_ids?: string | null | null,
+  import_user?: string | null | null,
+  import_open_appointment_status?: string | null | null,
+  import_appointment_type?: string | null | null,
+  import_shift_type?: string | null | null,
+  import_agent_status?: string | null | null,
+  update_ticket_status?: number | null | null,
+  has_immutable_exchange_id?: boolean | null | null,
+  new_external_link?: {
+  } | null,
+  _dont_trigger_mentions?: boolean | null | null,
+  date_created?: string | null | null,
+  booking_fields?: {
+  }[] | null | null,
+  ticket_cf_update?: {
+  }[] | null | null,
+  is_starting_shift?: boolean | null | null,
+  is_ending_shift?: boolean | null | null,
+  new_agent_status?: number | null | null,
+  actual_start?: string | null | null,
+  scheduled_for_id?: number | null | null,
+  id?: number | null,
+  agent_id?: number | null | null,
+  start_date?: string | null | null,
+  end_date?: string | null | null,
+  last_modified?: string | null | null,
+  allday?: boolean | null | null,
+  holiday_id?: string | null | null,
+  _canupdate?: boolean | null | null,
+  _cancomplete?: boolean | null | null,
+  colour?: string | null | null,
+  entity?: number | null | null,
+  ticket_id?: number | null | null,
+  subject?: string | null | null,
+  client_id?: number | null | null,
+  client_name?: string | null | null,
+  site_id?: number | null | null,
+  site_name?: string | null | null,
+  user_id?: number | null | null,
+  user_name?: string | null | null,
+  agent_name?: string | null | null,
+  holiday_type?: number | null | null,
+  appointment_type_name?: string | null | null,
+  complete_status?: number | null | null,
+  is_private?: boolean | null | null,
+  _dont_update_ticket?: boolean | null | null,
+  reminder_shown?: boolean | null | null,
+  is_task?: boolean | null | null,
+  online_meeting_url?: string | null | null,
+  organizer?: number | null | null,
+  entryid?: string | null | null,
+  changekey?: string | null | null,
+  attendees?: string | null | null,
+  _recurringmaster?: boolean | null | null,
+  recurring_master_id?: string | null | null,
+  type?: number | null | null,
+  open_appointment_status?: number | null | null,
+  appointment_location?: number | null | null,
+  appointment_location_name?: string | null | null,
+  approvalemailaddress?: string | null | null,
+  requestedapprovalagent?: number | null | null,
+  approval_status?: number | null | null,
+  _candelete?: boolean | null | null,
+  appointment_location_free_text?: string | null | null,
+  other1?: number | null | null,
+  other2?: number | null | null,
+  calendar_id?: string | null | null,
+  exchangelastmodifieddate?: string | null | null,
+  shift_type_id?: number | null | null,
+  shift_team_id?: number | null | null,
+  shift_team_name?: string | null | null,
+  recurring_desc?: string | null | null,
+  crmnote_id?: number | null | null,
+  is_active_shift?: boolean | null | null,
+  is_ad_hoc_shift?: boolean | null | null,
+  active_break?: {
+  } | null,
+  shift_breaks?: {
+  }[] | null | null,
+  halo_recurring_master_id?: number | null | null,
+  requestor_note?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`appointments.delete`
+
+Delete a specific Appointment in Halo. Use this endpoint to delete one specific Appointment from Halo by appending that Appointment’s ID to the request URL. Note: Deleting the master of a recurring Appointment also deletes all of its occurrences. Deleting an Appointment with several Agents deletes it for all of them. If successful, returns 200 OK and the deleted Appointment, in the same format as GET /api/Appointment/&#123;id&#125;. No field confirms the deletion; a subsequent GET for the Appointment returns 404 Not Found.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.halopsa.api.appointments.delete({ id: 1042 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Halo ID of the Appointment being deleted |
+| `ignoreexchangedelete` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  agents?: {
+  }[] | null | null,
+  collection_id?: string | null | null,
+  appointment_type_id?: number | null | null,
+  confirmed?: boolean | null | null,
+  exchangestartdate?: string | null | null,
+  exchangeenddate?: string | null | null,
+  exchangemailboxfqdn?: string | null | null,
+  status?: number | null | null,
+  messagestatus?: number | null | null,
+  agent_status?: number | null | null,
+  note?: string | null | null,
+  note_html?: string | null | null,
+  betweenstart?: string | null | null,
+  betweenend?: string | null | null,
+  tolist?: string | null | null,
+  cclist?: string | null | null,
+  bcclist?: string | null | null,
+  usermessagestatus?: number | null | null,
+  reminderminutes?: number | null | null,
+  reminderstatus?: number | null | null,
+  reminderdate?: string | null | null,
+  complete_note?: string | null | null,
+  complete_notehtml?: string | null | null,
+  fromcompletedapid?: number | null | null,
+  complete_date?: string | null | null,
+  complete_agent_id?: number | null | null,
+  offhold?: boolean | null | null,
+  changedinnhd?: boolean | null | null,
+  estimate?: number | null | null,
+  meetingtype?: number | null | null,
+  commisionable?: boolean | null | null,
+  invitesent?: number | null | null,
+  cspid?: number | null | null,
+  inform_agents?: boolean | null | null,
+  inform_user?: boolean | null | null,
+  _force?: boolean | null | null,
+  add_followup_appointment?: boolean | null | null,
+  add_followup_task?: boolean | null | null,
+  followup_subject?: string | null | null,
+  followup_start_date?: string | null | null,
+  followup_end_date?: string | null | null,
+  followup_allday?: boolean | null | null,
+  followup_inform_agents?: boolean | null | null,
+  followup_inform_user?: boolean | null | null,
+  followup_agents?: {
+  }[] | null | null,
+  followup_user_id?: number | null | null,
+  followup_is_private?: boolean | null | null,
+  followup_reminderminutes?: number | null | null,
+  followup_agent_status?: number | null | null,
+  followup_date?: string | null | null,
+  followup_note?: string | null | null,
+  followup_note_html?: string | null | null,
+  followup_id?: number | null | null,
+  followup_appointmenttype_id?: number | null | null,
+  reassign_ticket?: boolean | null | null,
+  contact_emailaddress?: string | null | null,
+  contact_phonenumber?: string | null | null,
+  appointment_hours?: number | null | null,
+  appointment_work_hours?: number | null | null,
+  complete_timetaken?: number | null | null,
+  contact_address?: {
+  } | null,
+  outcomes?: {
+  }[] | null | null,
+  utcoffset?: number | null | null,
+  start_date_only?: string | null | null,
+  end_date_only?: string | null | null,
+  chargerate?: number | null | null,
+  _validateonly?: boolean | null | null,
+  _iscloning?: boolean | null | null,
+  _collectionmaster?: boolean | null | null,
+  conference_id?: string | null | null,
+  toll_number?: string | null | null,
+  exchange_uid?: string | null | null,
+  _isimport?: boolean | null | null,
+  _importtype?: string | null | null,
+  _importemail?: string | null | null,
+  external_organizer?: boolean | null | null,
+  followup_attendees?: string | null | null,
+  apfaultidremoved?: boolean | null | null,
+  category1?: string | null | null,
+  category2?: string | null | null,
+  category3?: string | null | null,
+  category4?: string | null | null,
+  contract_id?: number | null | null,
+  resource_booking_type?: number | null | null,
+  resource_booking_timeslot?: string | null | null,
+  booking_name?: string | null | null,
+  booking_email?: string | null | null,
+  booking_phonenumber?: string | null | null,
+  _warning?: string | null | null,
+  do_reopen?: boolean | null | null,
+  requesttype?: number | null | null,
+  resourcebookingtype?: number | null | null,
+  resourcebookingtypeagent?: number | null | null,
+  defaultresourcetype?: number | null | null,
+  defaultbookingtype?: number | null | null,
+  team_id?: number | null | null,
+  allowed_resourcebooking_teams?: {
+  }[] | null | null,
+  resourcebookingteam?: number | null | null,
+  organizer_email?: string | null | null,
+  ticket_phonenumber?: string | null | null,
+  ticket_emailaddress?: string | null | null,
+  appointment_status?: number | null | null,
+  primary_ticket_appointment?: boolean | null | null,
+  schedule?: {
+  } | null,
+  schedulehandledtype?: number | null | null,
+  createnextappt?: boolean | null | null,
+  approval_start?: boolean | null | null,
+  requires_approval?: boolean | null | null,
+  autocomplete?: boolean | null | null,
+  approvalagent?: number | null | null,
+  approvalnote?: string | null | null,
+  appointment_id?: number | null | null,
+  approvaldatetime?: string | null | null,
+  import_agent_ids?: string | null | null,
+  import_user?: string | null | null,
+  import_open_appointment_status?: string | null | null,
+  import_appointment_type?: string | null | null,
+  import_shift_type?: string | null | null,
+  import_agent_status?: string | null | null,
+  update_ticket_status?: number | null | null,
+  has_immutable_exchange_id?: boolean | null | null,
+  new_external_link?: {
+  } | null,
+  _dont_trigger_mentions?: boolean | null | null,
+  date_created?: string | null | null,
+  booking_fields?: {
+  }[] | null | null,
+  ticket_cf_update?: {
+  }[] | null | null,
+  is_starting_shift?: boolean | null | null,
+  is_ending_shift?: boolean | null | null,
+  new_agent_status?: number | null | null,
+  actual_start?: string | null | null,
+  scheduled_for_id?: number | null | null,
+  id?: number | null,
+  agent_id?: number | null | null,
+  start_date?: string | null | null,
+  end_date?: string | null | null,
+  last_modified?: string | null | null,
+  allday?: boolean | null | null,
+  holiday_id?: string | null | null,
+  _canupdate?: boolean | null | null,
+  _cancomplete?: boolean | null | null,
+  colour?: string | null | null,
+  entity?: number | null | null,
+  ticket_id?: number | null | null,
+  subject?: string | null | null,
+  client_id?: number | null | null,
+  client_name?: string | null | null,
+  site_id?: number | null | null,
+  site_name?: string | null | null,
+  user_id?: number | null | null,
+  user_name?: string | null | null,
+  agent_name?: string | null | null,
+  holiday_type?: number | null | null,
+  appointment_type_name?: string | null | null,
+  complete_status?: number | null | null,
+  is_private?: boolean | null | null,
+  _dont_update_ticket?: boolean | null | null,
+  reminder_shown?: boolean | null | null,
+  is_task?: boolean | null | null,
+  online_meeting_url?: string | null | null,
+  organizer?: number | null | null,
+  entryid?: string | null | null,
+  changekey?: string | null | null,
+  attendees?: string | null | null,
+  _recurringmaster?: boolean | null | null,
+  recurring_master_id?: string | null | null,
+  type?: number | null | null,
+  open_appointment_status?: number | null | null,
+  appointment_location?: number | null | null,
+  appointment_location_name?: string | null | null,
+  approvalemailaddress?: string | null | null,
+  requestedapprovalagent?: number | null | null,
+  approval_status?: number | null | null,
+  _candelete?: boolean | null | null,
+  appointment_location_free_text?: string | null | null,
+  other1?: number | null | null,
+  other2?: number | null | null,
+  calendar_id?: string | null | null,
+  exchangelastmodifieddate?: string | null | null,
+  shift_type_id?: number | null | null,
+  shift_team_id?: number | null | null,
+  shift_team_name?: string | null | null,
+  recurring_desc?: string | null | null,
+  crmnote_id?: number | null | null,
+  is_active_shift?: boolean | null | null,
+  is_ad_hoc_shift?: boolean | null | null,
+  active_break?: {
+  } | null,
+  shift_breaks?: {
+  }[] | null | null,
+  halo_recurring_master_id?: number | null | null,
+  requestor_note?: string | null | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`appointments.get`
+
+Retrieve a specific Appointment in Halo. Use this endpoint to retrieve one specific Appointment in Halo by appending that Appointment’s ID to the request URL. Note: Returns 404 Not Found for a deleted Appointment.
+
+**Risk:** `read`
+
+```ts
+await corsair.halopsa.api.appointments.get({ id: 1042 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Halo ID of the Appointment being retrieved |
+| `includedetails` | `boolean` | No | (bool) Include extra objects in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agents` | `object[] \| null` | No | — |
+| `collection_id` | `string \| null \| null` | No | — |
+| `appointment_type_id` | `number \| null \| null` | No | — |
+| `confirmed` | `boolean \| null \| null` | No | — |
+| `exchangestartdate` | `string \| null \| null` | No | — |
+| `exchangeenddate` | `string \| null \| null` | No | — |
+| `exchangemailboxfqdn` | `string \| null \| null` | No | — |
+| `status` | `number \| null \| null` | No | — |
+| `messagestatus` | `number \| null \| null` | No | — |
+| `agent_status` | `number \| null \| null` | No | — |
+| `note` | `string \| null \| null` | No | — |
+| `note_html` | `string \| null \| null` | No | — |
+| `betweenstart` | `string \| null \| null` | No | — |
+| `betweenend` | `string \| null \| null` | No | — |
+| `tolist` | `string \| null \| null` | No | — |
+| `cclist` | `string \| null \| null` | No | — |
+| `bcclist` | `string \| null \| null` | No | — |
+| `usermessagestatus` | `number \| null \| null` | No | — |
+| `reminderminutes` | `number \| null \| null` | No | — |
+| `reminderstatus` | `number \| null \| null` | No | — |
+| `reminderdate` | `string \| null \| null` | No | — |
+| `complete_note` | `string \| null \| null` | No | — |
+| `complete_notehtml` | `string \| null \| null` | No | — |
+| `fromcompletedapid` | `number \| null \| null` | No | — |
+| `complete_date` | `string \| null \| null` | No | — |
+| `complete_agent_id` | `number \| null \| null` | No | — |
+| `offhold` | `boolean \| null \| null` | No | — |
+| `changedinnhd` | `boolean \| null \| null` | No | — |
+| `estimate` | `number \| null \| null` | No | — |
+| `meetingtype` | `number \| null \| null` | No | — |
+| `commisionable` | `boolean \| null \| null` | No | — |
+| `invitesent` | `number \| null \| null` | No | — |
+| `cspid` | `number \| null \| null` | No | — |
+| `inform_agents` | `boolean \| null \| null` | No | — |
+| `inform_user` | `boolean \| null \| null` | No | — |
+| `_force` | `boolean \| null \| null` | No | — |
+| `add_followup_appointment` | `boolean \| null \| null` | No | — |
+| `add_followup_task` | `boolean \| null \| null` | No | — |
+| `followup_subject` | `string \| null \| null` | No | — |
+| `followup_start_date` | `string \| null \| null` | No | — |
+| `followup_end_date` | `string \| null \| null` | No | — |
+| `followup_allday` | `boolean \| null \| null` | No | — |
+| `followup_inform_agents` | `boolean \| null \| null` | No | — |
+| `followup_inform_user` | `boolean \| null \| null` | No | — |
+| `followup_agents` | `object[] \| null` | No | — |
+| `followup_user_id` | `number \| null \| null` | No | — |
+| `followup_is_private` | `boolean \| null \| null` | No | — |
+| `followup_reminderminutes` | `number \| null \| null` | No | — |
+| `followup_agent_status` | `number \| null \| null` | No | — |
+| `followup_date` | `string \| null \| null` | No | — |
+| `followup_note` | `string \| null \| null` | No | — |
+| `followup_note_html` | `string \| null \| null` | No | — |
+| `followup_id` | `number \| null \| null` | No | — |
+| `followup_appointmenttype_id` | `number \| null \| null` | No | — |
+| `reassign_ticket` | `boolean \| null \| null` | No | — |
+| `contact_emailaddress` | `string \| null \| null` | No | — |
+| `contact_phonenumber` | `string \| null \| null` | No | — |
+| `appointment_hours` | `number \| null \| null` | No | — |
+| `appointment_work_hours` | `number \| null \| null` | No | — |
+| `complete_timetaken` | `number \| null \| null` | No | — |
+| `contact_address` | `object \| null` | No | A nested AddressStore record. |
+| `outcomes` | `object[] \| null` | No | — |
+| `utcoffset` | `number \| null \| null` | No | — |
+| `start_date_only` | `string \| null \| null` | No | — |
+| `end_date_only` | `string \| null \| null` | No | — |
+| `chargerate` | `number \| null \| null` | No | — |
+| `_validateonly` | `boolean \| null \| null` | No | — |
+| `_iscloning` | `boolean \| null \| null` | No | — |
+| `_collectionmaster` | `boolean \| null \| null` | No | — |
+| `conference_id` | `string \| null \| null` | No | — |
+| `toll_number` | `string \| null \| null` | No | — |
+| `exchange_uid` | `string \| null \| null` | No | — |
+| `_isimport` | `boolean \| null \| null` | No | — |
+| `_importtype` | `string \| null \| null` | No | — |
+| `_importemail` | `string \| null \| null` | No | — |
+| `external_organizer` | `boolean \| null \| null` | No | — |
+| `followup_attendees` | `string \| null \| null` | No | — |
+| `apfaultidremoved` | `boolean \| null \| null` | No | — |
+| `category1` | `string \| null \| null` | No | — |
+| `category2` | `string \| null \| null` | No | — |
+| `category3` | `string \| null \| null` | No | — |
+| `category4` | `string \| null \| null` | No | — |
+| `contract_id` | `number \| null \| null` | No | — |
+| `resource_booking_type` | `number \| null \| null` | No | — |
+| `resource_booking_timeslot` | `string \| null \| null` | No | — |
+| `booking_name` | `string \| null \| null` | No | — |
+| `booking_email` | `string \| null \| null` | No | — |
+| `booking_phonenumber` | `string \| null \| null` | No | — |
+| `_warning` | `string \| null \| null` | No | — |
+| `do_reopen` | `boolean \| null \| null` | No | — |
+| `requesttype` | `number \| null \| null` | No | — |
+| `resourcebookingtype` | `number \| null \| null` | No | — |
+| `resourcebookingtypeagent` | `number \| null \| null` | No | — |
+| `defaultresourcetype` | `number \| null \| null` | No | — |
+| `defaultbookingtype` | `number \| null \| null` | No | — |
+| `team_id` | `number \| null \| null` | No | — |
+| `allowed_resourcebooking_teams` | `object[] \| null` | No | — |
+| `resourcebookingteam` | `number \| null \| null` | No | — |
+| `organizer_email` | `string \| null \| null` | No | — |
+| `ticket_phonenumber` | `string \| null \| null` | No | — |
+| `ticket_emailaddress` | `string \| null \| null` | No | — |
+| `appointment_status` | `number \| null \| null` | No | — |
+| `primary_ticket_appointment` | `boolean \| null \| null` | No | — |
+| `schedule` | `object \| null` | No | A nested Schedule record. |
+| `schedulehandledtype` | `number \| null \| null` | No | — |
+| `createnextappt` | `boolean \| null \| null` | No | — |
+| `approval_start` | `boolean \| null \| null` | No | — |
+| `requires_approval` | `boolean \| null \| null` | No | — |
+| `autocomplete` | `boolean \| null \| null` | No | — |
+| `approvalagent` | `number \| null \| null` | No | — |
+| `approvalnote` | `string \| null \| null` | No | — |
+| `appointment_id` | `number \| null \| null` | No | — |
+| `approvaldatetime` | `string \| null \| null` | No | — |
+| `import_agent_ids` | `string \| null \| null` | No | — |
+| `import_user` | `string \| null \| null` | No | — |
+| `import_open_appointment_status` | `string \| null \| null` | No | — |
+| `import_appointment_type` | `string \| null \| null` | No | — |
+| `import_shift_type` | `string \| null \| null` | No | — |
+| `import_agent_status` | `string \| null \| null` | No | — |
+| `update_ticket_status` | `number \| null \| null` | No | — |
+| `has_immutable_exchange_id` | `boolean \| null \| null` | No | — |
+| `new_external_link` | `object \| null` | No | A nested ExternalLink_List record. |
+| `_dont_trigger_mentions` | `boolean \| null \| null` | No | — |
+| `date_created` | `string \| null \| null` | No | — |
+| `booking_fields` | `object[] \| null` | No | — |
+| `ticket_cf_update` | `object[] \| null` | No | — |
+| `is_starting_shift` | `boolean \| null \| null` | No | — |
+| `is_ending_shift` | `boolean \| null \| null` | No | — |
+| `new_agent_status` | `number \| null \| null` | No | — |
+| `actual_start` | `string \| null \| null` | No | — |
+| `scheduled_for_id` | `number \| null \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `agent_id` | `number \| null \| null` | No | — |
+| `start_date` | `string \| null \| null` | No | — |
+| `end_date` | `string \| null \| null` | No | — |
+| `last_modified` | `string \| null \| null` | No | — |
+| `allday` | `boolean \| null \| null` | No | — |
+| `holiday_id` | `string \| null \| null` | No | — |
+| `_canupdate` | `boolean \| null \| null` | No | — |
+| `_cancomplete` | `boolean \| null \| null` | No | — |
+| `colour` | `string \| null \| null` | No | — |
+| `entity` | `number \| null \| null` | No | — |
+| `ticket_id` | `number \| null \| null` | No | — |
+| `subject` | `string \| null \| null` | No | — |
+| `client_id` | `number \| null \| null` | No | — |
+| `client_name` | `string \| null \| null` | No | — |
+| `site_id` | `number \| null \| null` | No | — |
+| `site_name` | `string \| null \| null` | No | — |
+| `user_id` | `number \| null \| null` | No | — |
+| `user_name` | `string \| null \| null` | No | — |
+| `agent_name` | `string \| null \| null` | No | — |
+| `holiday_type` | `number \| null \| null` | No | — |
+| `appointment_type_name` | `string \| null \| null` | No | — |
+| `complete_status` | `number \| null \| null` | No | — |
+| `is_private` | `boolean \| null \| null` | No | — |
+| `_dont_update_ticket` | `boolean \| null \| null` | No | — |
+| `reminder_shown` | `boolean \| null \| null` | No | — |
+| `is_task` | `boolean \| null \| null` | No | — |
+| `online_meeting_url` | `string \| null \| null` | No | — |
+| `organizer` | `number \| null \| null` | No | — |
+| `entryid` | `string \| null \| null` | No | — |
+| `changekey` | `string \| null \| null` | No | — |
+| `attendees` | `string \| null \| null` | No | — |
+| `_recurringmaster` | `boolean \| null \| null` | No | — |
+| `recurring_master_id` | `string \| null \| null` | No | — |
+| `type` | `number \| null \| null` | No | — |
+| `open_appointment_status` | `number \| null \| null` | No | — |
+| `appointment_location` | `number \| null \| null` | No | — |
+| `appointment_location_name` | `string \| null \| null` | No | — |
+| `approvalemailaddress` | `string \| null \| null` | No | — |
+| `requestedapprovalagent` | `number \| null \| null` | No | — |
+| `approval_status` | `number \| null \| null` | No | — |
+| `_candelete` | `boolean \| null \| null` | No | — |
+| `appointment_location_free_text` | `string \| null \| null` | No | — |
+| `other1` | `number \| null \| null` | No | — |
+| `other2` | `number \| null \| null` | No | — |
+| `calendar_id` | `string \| null \| null` | No | — |
+| `exchangelastmodifieddate` | `string \| null \| null` | No | — |
+| `shift_type_id` | `number \| null \| null` | No | — |
+| `shift_team_id` | `number \| null \| null` | No | — |
+| `shift_team_name` | `string \| null \| null` | No | — |
+| `recurring_desc` | `string \| null \| null` | No | — |
+| `crmnote_id` | `number \| null \| null` | No | — |
+| `is_active_shift` | `boolean \| null \| null` | No | — |
+| `is_ad_hoc_shift` | `boolean \| null \| null` | No | — |
+| `active_break` | `object \| null` | No | A nested TimesheetEvent record. |
+| `shift_breaks` | `object[] \| null` | No | — |
+| `halo_recurring_master_id` | `number \| null \| null` | No | — |
+| `requestor_note` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="agents full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="followup_agents full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="contact_address full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="outcomes full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="allowed_resourcebooking_teams full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="new_external_link full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="booking_fields full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ticket_cf_update full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="active_break full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="shift_breaks full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`appointments.list`
+
+Retrieve a list of Appointments in Halo. Use this endpoint to retrieve a list of Appointments in Halo. Note: By default, the response is not paginated and is a plain array of Appointments, sorted by start date. To paginate, use pageinate, page_size and page_no together. The response then becomes an object containing record_count (the total number of Appointments), page_no, page_size and the appointments array, and results are sorted by ID. Paginate when retrieving a high volume of records. A request that matches no Appointments returns 200 OK and an empty array.
+
+**Risk:** `read`
+
+```ts
+await corsair.halopsa.api.appointments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advanced_search` | `string` | No | — |
+| `agents` | `string` | No | Returns Appointments for the specified Agent IDs |
+| `appointmentsonly` | `boolean` | No | Set to true to return only Appointments; Excludes tasks |
+| `assets` | `string` | No | — |
+| `client_id` | `number` | No | Returns Appointments for the specified Client IDs |
+| `end_date` | `string` | No | Returns Appointments with an end date less than this value; Format `YYYY-MM-DDTHH:MM:SS` |
+| `excludenonticketapptodo` | `boolean` | No | — |
+| `excluderecurring` | `boolean` | No | (bool) Exclude recurring appointments in the response. |
+| `excluderecurringmaster` | `boolean` | No | (bool) Exclude recurring master appointments in the response. |
+| `getopenjourney` | `boolean` | No | — |
+| `hidecompleted` | `boolean` | No | Set to true to return only open Appointments (where `complete_status` is `-1`) |
+| `includedeleted` | `boolean` | No | Set to true to include deleted Appointments in the response; Deleted Appointments are excluded by default and are not marked as deleted |
+| `isrecurringchild` | `boolean` | No | (bool) Return only appointments that have a recurring child appointment in the response. |
+| `isrecurringmaster` | `boolean` | No | (bool) Return only appointments that have a recurring master appointment in the response. |
+| `locations` | `string` | No | — |
+| `my_approvals` | `boolean` | No | — |
+| `order` | `string` | No | (string) The name of the field to order by first. |
+| `order2` | `string` | No | (string) The name of the field to order by second. |
+| `order3` | `string` | No | (string) The name of the field to order by third. |
+| `order4` | `string` | No | (string) The name of the field to order by fourth. |
+| `order5` | `string` | No | (string) The name of the field to order by fifth. |
+| `orderdesc` | `boolean` | No | (bool) Whether to order ascending or descending on first order. |
+| `orderdesc2` | `boolean` | No | (bool) Whether to order ascending or descending on second order. |
+| `orderdesc3` | `boolean` | No | (bool) Whether to order ascending or descending on third order. |
+| `orderdesc4` | `boolean` | No | (bool) Whether to order ascending or descending on fourth order. |
+| `orderdesc5` | `boolean` | No | (bool) Whether to order ascending or descending on fifth order. |
+| `page_no` | `number` | No | Set the page number to return; Must be supplied with `pageinate` and `page_size` |
+| `page_size` | `number` | No | Set the number of records to be returned per page; Must be supplied with `pageinate` and `page_no` |
+| `pageinate` | `boolean` | No | Set to true to return the response in pages; Must be supplied with `page_size` and `page_no` |
+| `recurringchangeonly` | `boolean` | No | — |
+| `recurringmasterid` | `string` | No | (string) Return the master appointment with set id in the response. |
+| `search` | `string` | No | Returns Appointments matching the search text |
+| `shiftsonly` | `boolean` | No | — |
+| `showall` | `boolean` | No | (bool) Admin override to return all appointments. |
+| `showappointments` | `string` | No | (string) Include appointments in the response. |
+| `showchanges` | `boolean` | No | (bool) Include change requests in the response. |
+| `showholidayonce` | `boolean` | No | — |
+| `showholidays` | `boolean` | No | Set to true to include holidays in the response; Holidays are returned after the Appointments, with a `holiday_id` and a negative `id` |
+| `showprojects` | `boolean` | No | (bool) Include projects in the response. |
+| `showshifts` | `boolean` | No | — |
+| `start_date` | `string` | No | Returns Appointments with a start date greater than this value; Format `YYYY-MM-DDTHH:MM:SS` |
+| `statuses` | `string` | No | — |
+| `tasksonly` | `boolean` | No | Set to true to return only tasks; Excludes Appointments |
+| `ticket_id` | `number` | No | (int) Return appointments assigned to a particular ticket. |
+| `toplevel_id` | `number` | No | (int) Filters by the specified top level. |
+| `types` | `string` | No | (string) Return appointments of these appointment types, comma seperated. |
+| `utcoffset` | `number` | No | (double) Adds an offset to the UTC date. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  agents?: {
+  }[] | null | null,
+  collection_id?: string | null | null,
+  appointment_type_id?: number | null | null,
+  confirmed?: boolean | null | null,
+  exchangestartdate?: string | null | null,
+  exchangeenddate?: string | null | null,
+  exchangemailboxfqdn?: string | null | null,
+  status?: number | null | null,
+  messagestatus?: number | null | null,
+  agent_status?: number | null | null,
+  note?: string | null | null,
+  note_html?: string | null | null,
+  betweenstart?: string | null | null,
+  betweenend?: string | null | null,
+  tolist?: string | null | null,
+  cclist?: string | null | null,
+  bcclist?: string | null | null,
+  usermessagestatus?: number | null | null,
+  reminderminutes?: number | null | null,
+  reminderstatus?: number | null | null,
+  reminderdate?: string | null | null,
+  complete_note?: string | null | null,
+  complete_notehtml?: string | null | null,
+  fromcompletedapid?: number | null | null,
+  complete_date?: string | null | null,
+  complete_agent_id?: number | null | null,
+  offhold?: boolean | null | null,
+  changedinnhd?: boolean | null | null,
+  estimate?: number | null | null,
+  meetingtype?: number | null | null,
+  commisionable?: boolean | null | null,
+  invitesent?: number | null | null,
+  cspid?: number | null | null,
+  inform_agents?: boolean | null | null,
+  inform_user?: boolean | null | null,
+  _force?: boolean | null | null,
+  add_followup_appointment?: boolean | null | null,
+  add_followup_task?: boolean | null | null,
+  followup_subject?: string | null | null,
+  followup_start_date?: string | null | null,
+  followup_end_date?: string | null | null,
+  followup_allday?: boolean | null | null,
+  followup_inform_agents?: boolean | null | null,
+  followup_inform_user?: boolean | null | null,
+  followup_agents?: {
+  }[] | null | null,
+  followup_user_id?: number | null | null,
+  followup_is_private?: boolean | null | null,
+  followup_reminderminutes?: number | null | null,
+  followup_agent_status?: number | null | null,
+  followup_date?: string | null | null,
+  followup_note?: string | null | null,
+  followup_note_html?: string | null | null,
+  followup_id?: number | null | null,
+  followup_appointmenttype_id?: number | null | null,
+  reassign_ticket?: boolean | null | null,
+  contact_emailaddress?: string | null | null,
+  contact_phonenumber?: string | null | null,
+  appointment_hours?: number | null | null,
+  appointment_work_hours?: number | null | null,
+  complete_timetaken?: number | null | null,
+  contact_address?: {
+  } | null,
+  outcomes?: {
+  }[] | null | null,
+  utcoffset?: number | null | null,
+  start_date_only?: string | null | null,
+  end_date_only?: string | null | null,
+  chargerate?: number | null | null,
+  _validateonly?: boolean | null | null,
+  _iscloning?: boolean | null | null,
+  _collectionmaster?: boolean | null | null,
+  conference_id?: string | null | null,
+  toll_number?: string | null | null,
+  exchange_uid?: string | null | null,
+  _isimport?: boolean | null | null,
+  _importtype?: string | null | null,
+  _importemail?: string | null | null,
+  external_organizer?: boolean | null | null,
+  followup_attendees?: string | null | null,
+  apfaultidremoved?: boolean | null | null,
+  category1?: string | null | null,
+  category2?: string | null | null,
+  category3?: string | null | null,
+  category4?: string | null | null,
+  contract_id?: number | null | null,
+  resource_booking_type?: number | null | null,
+  resource_booking_timeslot?: string | null | null,
+  booking_name?: string | null | null,
+  booking_email?: string | null | null,
+  booking_phonenumber?: string | null | null,
+  _warning?: string | null | null,
+  do_reopen?: boolean | null | null,
+  requesttype?: number | null | null,
+  resourcebookingtype?: number | null | null,
+  resourcebookingtypeagent?: number | null | null,
+  defaultresourcetype?: number | null | null,
+  defaultbookingtype?: number | null | null,
+  team_id?: number | null | null,
+  allowed_resourcebooking_teams?: {
+  }[] | null | null,
+  resourcebookingteam?: number | null | null,
+  organizer_email?: string | null | null,
+  ticket_phonenumber?: string | null | null,
+  ticket_emailaddress?: string | null | null,
+  appointment_status?: number | null | null,
+  primary_ticket_appointment?: boolean | null | null,
+  schedule?: {
+  } | null,
+  schedulehandledtype?: number | null | null,
+  createnextappt?: boolean | null | null,
+  approval_start?: boolean | null | null,
+  requires_approval?: boolean | null | null,
+  autocomplete?: boolean | null | null,
+  approvalagent?: number | null | null,
+  approvalnote?: string | null | null,
+  appointment_id?: number | null | null,
+  approvaldatetime?: string | null | null,
+  import_agent_ids?: string | null | null,
+  import_user?: string | null | null,
+  import_open_appointment_status?: string | null | null,
+  import_appointment_type?: string | null | null,
+  import_shift_type?: string | null | null,
+  import_agent_status?: string | null | null,
+  update_ticket_status?: number | null | null,
+  has_immutable_exchange_id?: boolean | null | null,
+  new_external_link?: {
+  } | null,
+  _dont_trigger_mentions?: boolean | null | null,
+  date_created?: string | null | null,
+  booking_fields?: {
+  }[] | null | null,
+  ticket_cf_update?: {
+  }[] | null | null,
+  is_starting_shift?: boolean | null | null,
+  is_ending_shift?: boolean | null | null,
+  new_agent_status?: number | null | null,
+  actual_start?: string | null | null,
+  scheduled_for_id?: number | null | null,
+  id?: number | null,
+  agent_id?: number | null | null,
+  start_date?: string | null | null,
+  end_date?: string | null | null,
+  last_modified?: string | null | null,
+  allday?: boolean | null | null,
+  holiday_id?: string | null | null,
+  _canupdate?: boolean | null | null,
+  _cancomplete?: boolean | null | null,
+  colour?: string | null | null,
+  entity?: number | null | null,
+  ticket_id?: number | null | null,
+  subject?: string | null | null,
+  client_id?: number | null | null,
+  client_name?: string | null | null,
+  site_id?: number | null | null,
+  site_name?: string | null | null,
+  user_id?: number | null | null,
+  user_name?: string | null | null,
+  agent_name?: string | null | null,
+  holiday_type?: number | null | null,
+  appointment_type_name?: string | null | null,
+  complete_status?: number | null | null,
+  is_private?: boolean | null | null,
+  _dont_update_ticket?: boolean | null | null,
+  reminder_shown?: boolean | null | null,
+  is_task?: boolean | null | null,
+  online_meeting_url?: string | null | null,
+  organizer?: number | null | null,
+  entryid?: string | null | null,
+  changekey?: string | null | null,
+  attendees?: string | null | null,
+  _recurringmaster?: boolean | null | null,
+  recurring_master_id?: string | null | null,
+  type?: number | null | null,
+  open_appointment_status?: number | null | null,
+  appointment_location?: number | null | null,
+  appointment_location_name?: string | null | null,
+  approvalemailaddress?: string | null | null,
+  requestedapprovalagent?: number | null | null,
+  approval_status?: number | null | null,
+  _candelete?: boolean | null | null,
+  appointment_location_free_text?: string | null | null,
+  other1?: number | null | null,
+  other2?: number | null | null,
+  calendar_id?: string | null | null,
+  exchangelastmodifieddate?: string | null | null,
+  shift_type_id?: number | null | null,
+  shift_team_id?: number | null | null,
+  shift_team_name?: string | null | null,
+  recurring_desc?: string | null | null,
+  crmnote_id?: number | null | null,
+  is_active_shift?: boolean | null | null,
+  is_ad_hoc_shift?: boolean | null | null,
+  active_break?: {
+  } | null,
+  shift_breaks?: {
+  }[] | null | null,
+  halo_recurring_master_id?: number | null | null,
+  requestor_note?: string | null | null
+}[] | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

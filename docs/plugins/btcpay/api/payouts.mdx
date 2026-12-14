@@ -1,0 +1,390 @@
+---
+title: "BTCPay Server API: Payouts"
+sidebarTitle: "Payouts"
+description: "BTCPay Server API reference for Payouts: 7 `btcpay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BTCPay Server API reference](/plugins/btcpay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approve
+
+`payouts.approve`
+
+Approve a payout. Body: revision, rateRule. Permission: btcpay.store.canmanagepullpayments. Approves the payout at the rate given; an automated payout processor then sends it with no further step.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.payouts.approve({ payoutId: 'aMbx9q2WsWBLfB4bTDrzRQ', revision: 0, rateRule: 'kraken(BTC_USD)' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payoutId` | `string` | Yes | The ID of the payout |
+| `revision` | `number` | No | The revision number of the payout being modified |
+| `rateRule` | `string \| null` | No | The rate rule to calculate the rate of the payout. This can also be a fixed decimal. (if null or unspecified, will use the same rate setting as the store's settings) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The id of the payout |
+| `revision` | `number \| null` | No | The revision number of the payout. This revision number is incremented when the payout amount or destination is modified before the approval. |
+| `pullPaymentId` | `string \| null` | No | The id of the pull payment this payout belongs to |
+| `date` | `string \| null` | No | The creation date of the payout as a unix timestamp |
+| `destination` | `string \| null` | No | The destination of the payout (can be an address or a BIP21 url) |
+| `originalCurrency` | `string \| null` | No | The currency before being converted into the payout's currency |
+| `originalAmount` | `string \| null` | No | The amount in originalCurrency before being converted into the payout's currency |
+| `payoutCurrency` | `string \| null` | No | The currency of the payout after conversion. |
+| `payoutAmount` | `string \| null \| null` | No | The amount in payoutCurrency after conversion. (This property is set after the payout has been Approved) |
+| `payoutMethodId` | `string \| null` | No | Payout method IDs. Available payment method IDs for Bitcoin are: - `"BTC-CHAIN"`: Onchain -`"BTC-LN"`: Lightning |
+| `state` | `string \| null` | No | The state of the payout (`AwaitingApproval`, `AwaitingPayment`, `InProgress`, `Completed`, `Cancelled`) |
+| `paymentProof` | `object \| null` | No | Additional information around how the payout is being or has been paid out. The mentioned properties are all optional (except `proofType`) and you can introduce any json format you wish. |
+| `metadata` | `object \| null` | No | Additional information around the payout that can be supplied. The mentioned properties are all optional and you can introduce any json format you wish. |
+
+<AccordionGroup>
+<Accordion title="paymentProof full type">
+
+```text
+{
+  proofType?: string | null,
+  id?: string | null | null,
+  link?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  source?: string | null | null,
+  sourceLink?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancel
+
+`payouts.cancel`
+
+Cancel the payout. Permission: btcpay.store.canmanagepullpayments. The payout won't be sent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.payouts.cancel({ payoutId: 'aMbx9q2WsWBLfB4bTDrzRQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payoutId` | `string` | Yes | The ID of the payout |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BTCPay Server accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`payouts.create`
+
+Create a new payout. Body: destination, amount, payoutMethodId, pullPaymentId, approved, metadata. Permission: btcpay.store.cancreatenonapprovedpullpayments or btcpay.store.cancreatepullpayments. Creates a payout from the store's funds to the destination (approved at once by approved: true).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.payouts.create({
+	storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776',
+	destination: 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh',
+	amount: '25.00',
+	payoutMethodId: 'BTC-CHAIN',
+	approved: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | Store ID of the item |
+| `destination` | `string` | No | The destination of the payout (can be an address or a BIP21 url) |
+| `amount` | `string` | No | The amount of the payout in the currency of the pull payment (eg. USD). |
+| `payoutMethodId` | `string` | No | Payout method IDs. Available payment method IDs for Bitcoin are: - `"BTC-CHAIN"`: Onchain -`"BTC-LN"`: Lightning |
+| `pullPaymentId` | `string` | No | The pull payment to create this for. Optional. |
+| `approved` | `boolean` | No | Whether to approve this payout automatically upon creation |
+| `metadata` | `object` | No | Additional metadata to store with the payout |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The id of the payout |
+| `revision` | `number \| null` | No | The revision number of the payout. This revision number is incremented when the payout amount or destination is modified before the approval. |
+| `pullPaymentId` | `string \| null` | No | The id of the pull payment this payout belongs to |
+| `date` | `string \| null` | No | The creation date of the payout as a unix timestamp |
+| `destination` | `string \| null` | No | The destination of the payout (can be an address or a BIP21 url) |
+| `originalCurrency` | `string \| null` | No | The currency before being converted into the payout's currency |
+| `originalAmount` | `string \| null` | No | The amount in originalCurrency before being converted into the payout's currency |
+| `payoutCurrency` | `string \| null` | No | The currency of the payout after conversion. |
+| `payoutAmount` | `string \| null \| null` | No | The amount in payoutCurrency after conversion. (This property is set after the payout has been Approved) |
+| `payoutMethodId` | `string \| null` | No | Payout method IDs. Available payment method IDs for Bitcoin are: - `"BTC-CHAIN"`: Onchain -`"BTC-LN"`: Lightning |
+| `state` | `string \| null` | No | The state of the payout (`AwaitingApproval`, `AwaitingPayment`, `InProgress`, `Completed`, `Cancelled`) |
+| `paymentProof` | `object \| null` | No | Additional information around how the payout is being or has been paid out. The mentioned properties are all optional (except `proofType`) and you can introduce any json format you wish. |
+| `metadata` | `object \| null` | No | Additional information around the payout that can be supplied. The mentioned properties are all optional and you can introduce any json format you wish. |
+
+<AccordionGroup>
+<Accordion title="paymentProof full type">
+
+```text
+{
+  proofType?: string | null,
+  id?: string | null | null,
+  link?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  source?: string | null | null,
+  sourceLink?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`payouts.get`
+
+Get payout. Permission: btcpay.store.canmanagepullpayments.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.payouts.get({ payoutId: 'aMbx9q2WsWBLfB4bTDrzRQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payoutId` | `string` | Yes | The ID of the payout |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The id of the payout |
+| `revision` | `number \| null` | No | The revision number of the payout. This revision number is incremented when the payout amount or destination is modified before the approval. |
+| `pullPaymentId` | `string \| null` | No | The id of the pull payment this payout belongs to |
+| `date` | `string \| null` | No | The creation date of the payout as a unix timestamp |
+| `destination` | `string \| null` | No | The destination of the payout (can be an address or a BIP21 url) |
+| `originalCurrency` | `string \| null` | No | The currency before being converted into the payout's currency |
+| `originalAmount` | `string \| null` | No | The amount in originalCurrency before being converted into the payout's currency |
+| `payoutCurrency` | `string \| null` | No | The currency of the payout after conversion. |
+| `payoutAmount` | `string \| null \| null` | No | The amount in payoutCurrency after conversion. (This property is set after the payout has been Approved) |
+| `payoutMethodId` | `string \| null` | No | Payout method IDs. Available payment method IDs for Bitcoin are: - `"BTC-CHAIN"`: Onchain -`"BTC-LN"`: Lightning |
+| `state` | `string \| null` | No | The state of the payout (`AwaitingApproval`, `AwaitingPayment`, `InProgress`, `Completed`, `Cancelled`) |
+| `paymentProof` | `object \| null` | No | Additional information around how the payout is being or has been paid out. The mentioned properties are all optional (except `proofType`) and you can introduce any json format you wish. |
+| `metadata` | `object \| null` | No | Additional information around the payout that can be supplied. The mentioned properties are all optional and you can introduce any json format you wish. |
+
+<AccordionGroup>
+<Accordion title="paymentProof full type">
+
+```text
+{
+  proofType?: string | null,
+  id?: string | null | null,
+  link?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  source?: string | null | null,
+  sourceLink?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`payouts.list`
+
+Get payouts. Query: includeCancelled. Takes no permission (public route on the server).
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.payouts.list({ storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | Store ID of the item |
+| `includeCancelled` | `boolean` | No | Whether this should list cancelled payouts |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  revision?: number | null,
+  pullPaymentId?: string | null,
+  date?: string | null,
+  destination?: string | null,
+  originalCurrency?: string | null,
+  originalAmount?: string | null,
+  payoutCurrency?: string | null,
+  payoutAmount?: string | null | null,
+  payoutMethodId?: string | null,
+  state?: string | null,
+  paymentProof?: {
+    proofType?: string | null,
+    id?: string | null | null,
+    link?: string | null | null
+  } | null,
+  metadata?: {
+    source?: string | null | null,
+    sourceLink?: string | null | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## mark
+
+`payouts.mark`
+
+Mark a payout with a state. Completed and cancelled payouts are final and cannot transition to another state; attempts return 400 invalid-state. Body: state, paymentProof. Permission: btcpay.store.canmanagepullpayments. Sets the payout's state (Completed marks it paid without sending; Cancelled stops it).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.payouts.mark({ payoutId: 'aMbx9q2WsWBLfB4bTDrzRQ', state: 'Cancelled' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payoutId` | `string` | Yes | The ID of the payout |
+| `state` | `AwaitingApproval \| AwaitingPayment \| Cancelled \| Completed \| InProgress` | No | The state of the payout (`AwaitingApproval`, `AwaitingPayment`, `InProgress`, `Completed`, `Cancelled`) |
+| `paymentProof` | `object` | No | Additional information around how the payout is being or has been paid out. The mentioned properties are all optional (except `proofType`) and you can introduce any json format you wish. |
+
+<AccordionGroup>
+<Accordion title="paymentProof full type">
+
+```text
+{
+  proofType?: string,
+  id?: string | null,
+  link?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BTCPay Server accepted the call; it answered with no body. |
+
+
+
+---
+
+## markPaid
+
+`payouts.markPaid`
+
+Mark a payout as paid. Completed or cancelled payouts cannot be marked paid and return 400 invalid-state. Permission: btcpay.store.canmanagepullpayments. Marks the payout paid without sending anything: it won't be sent afterwards.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.btcpay.api.payouts.markPaid({ payoutId: 'aMbx9q2WsWBLfB4bTDrzRQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payoutId` | `string` | Yes | The ID of the payout |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BTCPay Server accepted the call; it answered with no body. |
+
+
+
+---
+

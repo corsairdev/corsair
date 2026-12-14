@@ -1,0 +1,679 @@
+---
+title: "Finmo API: Payins"
+sidebarTitle: "Payins"
+description: "Finmo API reference for Payins: 6 `finmo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Finmo API reference](/plugins/finmo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`payins.cancel`
+
+Cancel a Payin where the status of the payment is ```PENDING``` relevant to Payin-Methods where ```is_cancellable = true``` in the response to List Payin-Methods by country & currency. This API triggers the Payment Cancelled Webhook upon successful execution of the request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.finmo.api.payins.cancel({ payin_id: 'payin_dfc929a4d23a49db9ef7703ddcbfd68d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payin_id` | `string` | Yes | Payin Reference (payin_*) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  additional_data?: {
+  } | null,
+  advanced_redirect_url?: string | null | null,
+  amount?: number | null,
+  cancelled_at?: string | null | null,
+  checkout_id?: string | null | null,
+  created_at?: string | null,
+  credit_wallet_id?: string | null,
+  credit_wallet_transaction_id?: string | null | null,
+  currency?: string | null,
+  customer_id?: string | null | null,
+  description?: string | null,
+  expire_at?: string | null,
+  expired_at?: string | null | null,
+  fees_currency?: string | null | null,
+  fees_including_tax?: string | null | null,
+  fees_wallet_id?: string | null,
+  fees_wallet_transaction_id?: string | null | null,
+  fees_without_tax?: string | null | null,
+  is_cancellable?: boolean | null,
+  is_chargeable?: boolean | null,
+  is_completely_refunded?: boolean | null,
+  is_fees_charged?: boolean | null,
+  is_multiple_refund_allowed?: boolean | null,
+  is_over_refundable?: boolean | null,
+  is_paid?: boolean | null,
+  is_partially_paid?: boolean | null,
+  is_partially_refundable?: boolean | null,
+  is_reconciled?: boolean | null,
+  is_refund_initiated?: boolean | null,
+  is_refundable?: boolean | null,
+  metadata?: {
+    any-custom-ref?: string | null
+  } | null,
+  org_id?: string | null,
+  organization_reference_id?: string | null | null,
+  paid_amount?: string | null | null,
+  paid_at?: string | null | null,
+  paid_currency?: string | null | null,
+  pay_code?: {
+    text?: string | null
+  } | null,
+  payin_id?: string | null,
+  payin_method_category?: string | null,
+  payin_method_description?: string | null,
+  payin_method_name?: string | null,
+  payin_method_param?: {
+    payid_reference?: string | null
+  } | null,
+  payin_type?: string | null,
+  receipt_email?: string | null,
+  redirect_url?: string | null | null,
+  refund_amount_completed?: string | null | null,
+  refund_amount_requested?: string | null | null,
+  refund_currency_completed?: string | null | null,
+  refund_currency_requested?: string | null | null,
+  refund_status?: string | null | null,
+  sender_party_detail?: string | null | null,
+  status?: string | null,
+  tax_on_fees?: string | null | null,
+  transaction_id?: string | null | null,
+  updated_at?: string | null,
+  virtual_account_id?: string | null | null,
+  webhook_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`payins.create`
+
+Payin is the primary Method for collecting funds from customers and depositing them into either the customer wallet or the Merchant's Payin wallet. For more information about Payin, use Finmo’s Client Portal. Finmo supports the following scenarios for collecting funds from end customers: * eCommerce Purchases: Merchants can accept payments through either the Direct API or Hosted Checkout Methods. Payment options include PUSH-DEBIT, where we create one-time or dynamic virtual accounts or PayIDs, requiring customers to transfer funds from their ban.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.finmo.api.payins.create({
+	amount: 22,
+	currency: 'AUD',
+	payin_method_name: 'au_bank_npp',
+	payin_method_param: { payid_reference: 'invoice_123' },
+	redirect_url: 'https://finmo.net',
+	advanced_redirect_url: {
+		cancelled_url: 'finmo.net/canceled.com',
+		completed_url: 'finmo.net/completed.com',
+		expired_url: 'finmo.net/expired.com',
+		failed_url: 'finmo.net/failed.com',
+	},
+	fees_wallet_id: 'wallet_fees123',
+	credit_wallet_id: 'wallet_org123',
+	payin_type: 'DIRECT_PAYIN',
+	receipt_email: 'example@finmo.net',
+	description: '22 AUD @ Ecommerce Store',
+	customer_id: 'cus_123',
+	organization_reference_id: 'org_reference123',
+	metadata: { 'any-custom-ref': 'INV_123' },
+	webhook_url: 'https://finmo.net',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number` | Yes | Transaction amount. The number of decimal place will be different for each currency according to ISO 4217 |
+| `currency` | `string` | Yes | Transaction currency. It has to be a valid ISO 4217 currency code |
+| `payin_method_name` | `string` | Yes | Payin method name to be used for this Payin (For e.g. au_bank_npp) |
+| `payin_method_param` | `object` | Yes | This is an optional field which may be required depending upon payin method. You will receive these params from Get Required Fields by Payin method API |
+| `redirect_url` | `string` | No | URL link that the page will be redirected in the case of success or failure. It is required only if advanced_redirect_url is not present |
+| `advanced_redirect_url` | `object` | No | — |
+| `fees_wallet_id` | `string` | No | Fees Wallet ID(wallet_*) |
+| `credit_wallet_id` | `string` | No | Organization Payin Wallet ID (implicit) or customers Wallet ID. It is mandatory if customer has more than 2 linked wallets. If you dont provide anything in this field, it defaults to Payin wallet and funds will be credit to that wallet |
+| `payin_type` | `string` | No | Type of the PAYIN, defaults to DIRECT_PAYIN |
+| `receipt_email` | `string` | No | Email of the recipient |
+| `checkout_id` | `string` | No | Checkout ID (xo_*) |
+| `description` | `string` | No | Transaction Description |
+| `customer_id` | `string` | No | Customer_id. Its useful in scenarios where a merchant wants to create a customer profile and save their card tokens for future transactions |
+| `organization_reference_id` | `string` | No | A reference you can later use to identify this payment, such as an order number. Can only be alphanumeric and must be unique for Benefit. |
+| `metadata` | `object` | No | Custom Data |
+| `expire_at` | `number` | No | EPOCH timestamp at which the payment expires |
+| `webhook_url` | `string` | No | Custom webhook url for the payin. If it is not provided, webhook will be triggered to the endpoint configured in the Dashboard |
+
+<AccordionGroup>
+<Accordion title="payin_method_param full type">
+
+```text
+{
+  payid_reference?: string
+}
+```
+</Accordion>
+
+<Accordion title="advanced_redirect_url full type">
+
+```text
+{
+  cancelled_url: string,
+  completed_url: string,
+  expired_url: string,
+  failed_url: string
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  any-custom-ref?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  additional_data?: {
+  } | null,
+  advanced_redirect_url?: string | null | null,
+  amount?: number | null,
+  cancelled_at?: string | null | null,
+  checkout_id?: string | null | null,
+  created_at?: string | null,
+  credit_wallet_id?: string | null,
+  credit_wallet_transaction_id?: string | null | null,
+  currency?: string | null,
+  customer_id?: string | null | null,
+  description?: string | null,
+  expire_at?: string | null,
+  expired_at?: string | null | null,
+  fees_currency?: string | null | null,
+  fees_including_tax?: string | null | null,
+  fees_wallet_id?: string | null,
+  fees_wallet_transaction_id?: string | null | null,
+  fees_without_tax?: string | null | null,
+  is_cancellable?: boolean | null,
+  is_chargeable?: boolean | null,
+  is_completely_refunded?: boolean | null,
+  is_fees_charged?: boolean | null,
+  is_multiple_refund_allowed?: boolean | null,
+  is_over_refundable?: boolean | null,
+  is_paid?: boolean | null,
+  is_partially_paid?: boolean | null,
+  is_partially_refundable?: boolean | null,
+  is_reconciled?: boolean | null,
+  is_refund_initiated?: boolean | null,
+  is_refundable?: boolean | null,
+  metadata?: {
+    any-custom-ref?: string | null
+  } | null,
+  org_id?: string | null,
+  organization_reference_id?: string | null | null,
+  paid_amount?: string | null | null,
+  paid_at?: string | null | null,
+  paid_currency?: string | null | null,
+  pay_code?: {
+    text?: string | null,
+    redirect_url?: string | null
+  } | null,
+  payin_id?: string | null,
+  payin_method_category?: string | null,
+  payin_method_description?: string | null,
+  payin_method_name?: string | null,
+  payin_method_param?: {
+    payid_reference?: string | null
+  } | null,
+  payin_type?: string | null,
+  reciept_email?: string | null,
+  redirect_url?: string | null | null,
+  refund_amount_completed?: string | null | null,
+  refund_amount_requested?: string | null | null,
+  refund_currency_completed?: string | null | null,
+  refund_currency_requested?: string | null | null,
+  refund_status?: string | null | null,
+  sender_party_detail?: string | null | null,
+  status?: string | null,
+  tax_on_fees?: string | null | null,
+  transaction_id?: string | null | null,
+  updated_at?: string | null,
+  virtual_account_id?: string | null | null,
+  webhook_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## downloadMemo
+
+`payins.downloadMemo`
+
+Download the generated Finmo transaction memo as a PDF file.
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.payins.downloadMemo({ payin_id: 'payin_dfc929a4d23a49db9ef7703ddcbfd68d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payin_id` | `string` | Yes | Payin reference ID (payin_*) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`payins.get`
+
+Retrieve details of a specific payment using the Payin reference ID(```Payin_*```).
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.payins.get({ payin_id: 'payin_dfc929a4d23a49db9ef7703ddcbfd68d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payin_id` | `string` | Yes | Payin reference (payin_*) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  additional_data?: {
+  } | null,
+  advanced_redirect_url?: string | null | null,
+  amount?: number | null,
+  cancelled_at?: string | null | null,
+  checkout_id?: string | null | null,
+  created_at?: string | null,
+  credit_wallet_id?: string | null,
+  credit_wallet_transaction_id?: string | null | null,
+  currency?: string | null,
+  customer_id?: string | null | null,
+  description?: string | null,
+  expire_at?: string | null,
+  expired_at?: string | null | null,
+  fees_currency?: string | null | null,
+  fees_including_tax?: string | null | null,
+  fees_wallet_id?: string | null,
+  fees_wallet_transaction_id?: string | null | null,
+  fees_without_tax?: string | null | null,
+  is_cancellable?: boolean | null,
+  is_chargeable?: boolean | null,
+  is_completely_refunded?: boolean | null,
+  is_fees_charged?: boolean | null,
+  is_multiple_refund_allowed?: boolean | null,
+  is_over_refundable?: boolean | null,
+  is_paid?: boolean | null,
+  is_partially_paid?: boolean | null,
+  is_partially_refundable?: boolean | null,
+  is_reconciled?: boolean | null,
+  is_refund_initiated?: boolean | null,
+  is_refundable?: boolean | null,
+  metadata?: {
+    any-custom-ref?: string | null
+  } | null,
+  org_id?: string | null,
+  organization_reference_id?: string | null | null,
+  paid_amount?: string | null | null,
+  paid_at?: string | null | null,
+  paid_currency?: string | null | null,
+  pay_code?: {
+    text?: string | null
+  } | null,
+  payin_id?: string | null,
+  payin_method_category?: string | null,
+  payin_method_description?: string | null,
+  payin_method_name?: string | null,
+  payin_method_param?: {
+    payid_reference?: string | null
+  } | null,
+  payin_type?: string | null,
+  receipt_email?: string | null,
+  redirect_url?: string | null | null,
+  refund_amount_completed?: string | null | null,
+  refund_amount_requested?: string | null | null,
+  refund_currency_completed?: string | null | null,
+  refund_currency_requested?: string | null | null,
+  refund_status?: string | null | null,
+  sender_party_detail?: string | null | null,
+  status?: string | null,
+  tax_on_fees?: string | null | null,
+  transaction_id?: string | null | null,
+  updated_at?: string | null,
+  virtual_account_id?: string | null | null,
+  webhook_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`payins.list`
+
+Retrieve a list of all Payin’s created. Use query parameters to filter the list. This API comes with Pagination support, you can customize ```limit``` and ```page``` query parameters as per the requirements. Use page and limit to paginate the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.payins.list({ page: 1, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `PENDING \| COMPLETED \| EXPIRED \| CANCELLED \| CREATED \| FAILED` | No | List transactions by Payin Status (PENDING, COMPLETED, EXPIRED, CANCELLED, CREATED & FAILED) |
+| `created_at` | `string` | No | YYYY-MM-DD (UTC date). If you wish to search based on local time then use start_time and end_time fields |
+| `customer_id` | `string` | No | List transactions for a specific customer_id |
+| `credit_wallet_id` | `string` | No | List transactions for a specific wallet_id. If you don't provide the wallet_id, it will fetch all transaction from the Organization Payin wallet |
+| `payin_method_name` | `string` | No | Payin method name |
+| `start_time` | `number` | No | EPOCH timestamp |
+| `end_time` | `number` | No | EPOCH timestamp |
+| `limit` | `number` | No | Max number of transactions per page. Default is 10 transactions per page |
+| `page` | `number` | No | The page number to return. If unspecified, the first page is returned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  additional_data?: {
+  } | null,
+  advanced_redirect_url?: string | null | null,
+  amount?: number | null,
+  cancelled_at?: string | null | null,
+  checkout_id?: string | null | null,
+  created_at?: string | null,
+  credit_wallet_id?: string | null,
+  credit_wallet_transaction_id?: string | null | null,
+  currency?: string | null,
+  customer_id?: string | null | null,
+  description?: string | null,
+  expire_at?: string | null,
+  expired_at?: string | null | null,
+  fees_currency?: string | null | null,
+  fees_including_tax?: string | null | null,
+  fees_wallet_id?: string | null,
+  fees_wallet_transaction_id?: string | null | null,
+  fees_without_tax?: string | null | null,
+  is_cancellable?: boolean | null,
+  is_chargeable?: boolean | null,
+  is_completely_refunded?: boolean | null,
+  is_fees_charged?: boolean | null,
+  is_multiple_refund_allowed?: boolean | null,
+  is_over_refundable?: boolean | null,
+  is_paid?: boolean | null,
+  is_partially_paid?: boolean | null,
+  is_partially_refundable?: boolean | null,
+  is_reconciled?: boolean | null,
+  is_refund_initiated?: boolean | null,
+  is_refundable?: boolean | null,
+  metadata?: {
+    any-custom-ref?: string | null
+  } | null,
+  org_id?: string | null,
+  organization_reference_id?: string | null | null,
+  paid_amount?: string | null | null,
+  paid_at?: string | null | null,
+  paid_currency?: string | null | null,
+  pay_code?: {
+    qr_code?: string | null
+  } | null,
+  payin_id?: string | null,
+  payin_method_category?: string | null,
+  payin_method_description?: string | null,
+  payin_method_name?: string | null,
+  payin_method_param?: {
+    payid_reference?: string | null
+  } | null,
+  payin_type?: string | null,
+  reciept_email?: string | null,
+  redirect_url?: string | null | null,
+  refund_amount_completed?: string | null | null,
+  refund_amount_requested?: string | null | null,
+  refund_currency_completed?: string | null | null,
+  refund_currency_requested?: string | null | null,
+  refund_status?: string | null | null,
+  sender_party_detail?: string | null | null,
+  status?: string | null,
+  tax_on_fees?: string | null | null,
+  transaction_id?: string | null | null,
+  updated_at?: string | null,
+  virtual_account_id?: string | null | null,
+  webhook_url?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## simulate
+
+`payins.simulate`
+
+Use this Method in the sandbox to simulate the completion or cancellation of a Payin , i.e., funds deposited, charged to the customer, or cancellation of the Payin. The Payin must be in a ```PENDING``` status to complete or cancel it. Upon successful execution, the Payin status updates to ```COMPLETED``` or ```CANCELLED```. If the Payin is not in a ```PENDING``` status or if you attempt to complete an already completed or cancelled Payin, a ```406``` error will be returned.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.finmo.api.payins.simulate({ payin_id: 'payin_3001c52bee6343dc8c91468459b74cbf', status: 'COMPLETED', currency: 'AUD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number` | No | Use this to provide transaction amount in case of partial payment. The number of decimal place will be different for each currency according to ISO 4217 |
+| `currency` | `string` | No | Transaction currency in case of partial payment |
+| `payin_id` | `string` | Yes | Payin reference (payin_*) |
+| `status` | `COMPLETED \| CANCELLED` | Yes | COMPLETED or CANCELLED |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  additional_data?: {
+    bank_reference_id?: string | null
+  } | null,
+  advanced_redirect_url?: string | null | null,
+  amount?: number | null,
+  cancelled_at?: string | null | null,
+  checkout_id?: string | null | null,
+  created_at?: string | null,
+  credit_wallet_id?: string | null,
+  credit_wallet_transaction_id?: string | null,
+  currency?: string | null,
+  customer_id?: string | null | null,
+  description?: string | null,
+  expire_at?: string | null,
+  expired_at?: string | null | null,
+  fees_currency?: string | null,
+  fees_including_tax?: number | null,
+  fees_wallet_id?: string | null,
+  fees_wallet_transaction_id?: string | null,
+  fees_without_tax?: number | null,
+  is_cancellable?: boolean | null,
+  is_chargeable?: boolean | null,
+  is_completely_refunded?: boolean | null,
+  is_fees_charged?: boolean | null,
+  is_multiple_refund_allowed?: boolean | null,
+  is_over_refundable?: boolean | null,
+  is_paid?: boolean | null,
+  is_partially_paid?: boolean | null,
+  is_partially_refundable?: boolean | null,
+  is_reconciled?: boolean | null,
+  is_refund_initiated?: boolean | null,
+  is_refundable?: boolean | null,
+  metadata?: {
+    any-custom-ref?: string | null
+  } | null,
+  org_id?: string | null,
+  organization_reference_id?: string | null | null,
+  paid_amount?: number | null,
+  paid_at?: string | null,
+  paid_currency?: string | null,
+  pay_code?: {
+    text?: string | null
+  } | null,
+  payin_id?: string | null,
+  payin_method_category?: string | null,
+  payin_method_description?: string | null,
+  payin_method_name?: string | null,
+  payin_method_param?: {
+    payid_reference?: string | null
+  } | null,
+  payin_type?: string | null,
+  reciept_email?: string | null,
+  redirect_url?: string | null | null,
+  refund_amount_completed?: string | null | null,
+  refund_amount_requested?: string | null | null,
+  refund_currency_completed?: string | null | null,
+  refund_currency_requested?: string | null | null,
+  refund_status?: string | null | null,
+  sender_party_detail?: {
+    account_holder_name?: string | null,
+    account_number?: string | null,
+    bsb?: string | null,
+    payment_reference_id?: string | null,
+    sender_description?: string | null,
+    sender_reference?: string | null
+  } | null,
+  status?: string | null,
+  tax_on_fees?: number | null,
+  transaction_id?: string | null,
+  updated_at?: string | null,
+  virtual_account_id?: string | null | null,
+  webhook_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

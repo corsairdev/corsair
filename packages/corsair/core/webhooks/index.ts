@@ -105,6 +105,129 @@ export type CorsairOAuthWebhookTenantLinkResolver = (
 ) => WebhookTenantMatch | null | Promise<WebhookTenantMatch | null>;
 
 /**
+ * A delivery as a plugin's webhook contract sees it. Headers are lower-case.
+ * `url` is the address the vendor posted to, as the vendor saw it.
+ */
+export type WebhookContractRequest = {
+	headers: Record<string, string | undefined>;
+	rawBody: string;
+	query: Record<string, string | string[] | undefined>;
+	url: string;
+};
+
+/** What a vendor's first request (a handshake) is answered with. */
+export type WebhookHandshakeResponse = {
+	status: number;
+	// A JSON answer whose shape each vendor sets (an echoed challenge, a token): Hub only serializes it, so no stricter type fits every vendor.
+	body?: string | Record<string, unknown>;
+	headers?: Record<string, string>;
+};
+
+/** Asks a plugin to arm its vendor-side webhook; Hub owns `target` and `secret`. */
+export type WebhookSubscribeRequest = {
+	target: string;
+	secret: string;
+	resource: string;
+	current?: { vendorId: string; expiresAt?: string };
+};
+
+/** `secret` is set only when the vendor made it; otherwise Hub keeps the one it sent. */
+export type WebhookSubscription = {
+	vendorId: string;
+	secret?: string;
+	expiresAt?: string;
+};
+
+export type WebhookSubscribeErrorCode =
+	| 'missing_scope'
+	| 'needs_admin'
+	| 'limit'
+	| 'not_supported';
+
+export type WebhookSubscriptionHandle = {
+	subscribe?: (
+		request: WebhookSubscribeRequest,
+	) => Promise<WebhookSubscription>;
+	unsubscribe?: (subscription: {
+		vendorId: string;
+		resource: string;
+	}) => Promise<void>;
+};
+
+/**
+ * A plugin's subscribe/unsubscribe, kept beside its client object and not on it:
+ * nothing a script or probe can enumerate or index reaches them, and arming a vendor
+ * webhook is the hub's call alone.
+ */
+const subscriptionHandles = new WeakMap<object, WebhookSubscriptionHandle>();
+
+export function setWebhookSubscription(
+	pluginApi: object,
+	handle: WebhookSubscriptionHandle,
+): void {
+	subscriptionHandles.set(pluginApi, handle);
+}
+
+export function getWebhookSubscription(
+	pluginApi: object | undefined,
+): WebhookSubscriptionHandle | undefined {
+	return pluginApi ? subscriptionHandles.get(pluginApi) : undefined;
+}
+
+export class WebhookSubscribeError extends Error {
+	constructor(
+		readonly code: WebhookSubscribeErrorCode,
+		readonly scope?: string,
+		message?: string,
+	) {
+		super(message ?? `Webhook subscribe failed: ${code}`);
+		this.name = 'WebhookSubscribeError';
+	}
+}
+
+/**
+ * What a plugin tells Hub about its webhooks, so Hub runs the plugin's own
+ * checks instead of keeping a copy of them per app. `secret` is the
+ * per-connection value Hub generated for this subscription; the plugin
+ * decides what it means (an HMAC key, a token in the URL).
+ */
+export type PluginWebhookContract = {
+	/** True only when the delivery really came from the vendor. */
+	verify(
+		request: WebhookContractRequest,
+		secret: string,
+	): boolean | Promise<boolean>;
+	/**
+	 * Answers the vendor's one-off check of a new subscription (a challenge),
+	 * or returns null when the request is not one. A handshake that cannot
+	 * prove it belongs to this subscription must answer a refusal itself.
+	 */
+	handshake?(
+		request: WebhookContractRequest,
+		secret: string,
+	): WebhookHandshakeResponse | null;
+	/**
+	 * The event's name as the plugin's webhook tree spells it (`contact.add`),
+	 * the same path `processWebhook` reports as `action`; null when the request
+	 * is not an event the plugin knows.
+	 */
+	eventName(request: WebhookContractRequest): string | null;
+	/**
+	 * Arms the vendor side. `ctx` is the plugin's endpoint context with the
+	 * account's key resolved (`any`, like CorsairKeyBuilderBase, for array variance).
+	 */
+	subscribe?(
+		ctx: any,
+		request: WebhookSubscribeRequest,
+	): Promise<WebhookSubscription>;
+	/** A vendor 404 is success; every other failure throws. */
+	unsubscribe?(
+		ctx: any,
+		subscription: { vendorId: string; resource: string },
+	): Promise<void>;
+};
+
+/**
  * Bivariance hack for webhook function types to ensure proper type inference.
  * @template Args - The function arguments
  * @template R - The function return type

@@ -1,0 +1,122 @@
+---
+title: "Olostep API: Maps"
+sidebarTitle: "Maps"
+description: "Olostep API reference for Maps: 2 `olostep.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Olostep API reference](/plugins/olostep/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`maps.create`
+
+Get all the urls on a certain website.
+
+**Risk:** `read`
+
+```ts
+await corsair.olostep.api.maps.create({ url: 'https://en.wikipedia.org/wiki/Web_scraping' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storage` | `object` | No | Controls how long this map's stored files (its result and the pages scraped during discovery) are retained. When omitted, they are kept for 7 days. The value in effect is returned in the response as storage.expires_in. See the Storage section in the feature docs. An invalid value returns 400 with code invalid_storage_expires_in. |
+| `url` | `string` | Yes | The URL of the website for which you want the links |
+| `search_query` | `string` | No | An optional search query to sort the links by search relevance. |
+| `top_n` | `number` | No | An optional number to limit to only top n links for a search query. |
+| `include_subdomain` | `boolean` | No | Include subdomains of the given URL. `true` by default. |
+| `include_urls` | `string[]` | No | URL path patterns to include using glob syntax. For example: `/blog/**` to only include blog URLs. Only URLs matching these patterns will be returned. |
+| `exclude_urls` | `string[]` | No | URL path patterns to exclude using glob syntax. For example: `/careers/**`. Excluded URLs will supersede included URLs. |
+| `cursor` | `string` | No | OPTIONAL: Pagination cursor from a previous response. When provided, returns the next set of URLs from where the previous request left off due to response size limit. |
+
+<AccordionGroup>
+<Accordion title="storage full type">
+
+```text
+{
+  expires_in?: 7d | 10d | 30d | 60d | 90d | 180d | 365d | never
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storage` | `object \| null` | No | Retention applied to this map's stored files. |
+| `id` | `string \| null` | No | Unique identifier for this map |
+| `urls_count` | `number \| null` | No | Number of URLs in the current response |
+| `urls` | `string[] \| null` | No | Array of URLs found on the page |
+| `cursor` | `string \| null` | No | Pagination cursor to retrieve the next set of URLs limited due to 10MB size limit. If null or not present, all URLs have been retrieved. |
+| `credits_consumed` | `number \| null \| null` | No | Number of credits consumed by this request. Populated after execution completes. Credits are the source of truth for billing. |
+| `cost_usd` | `number \| null \| null` | No | Estimated cost in USD for this request. Populated after execution completes. Calculated from credits consumed and your plan rate — 99% accurate, but credits_consumed is the authoritative value. |
+
+<AccordionGroup>
+<Accordion title="storage full type">
+
+```text
+{
+  expires_in?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`maps.get`
+
+Get Map on the connected Olostep account.
+
+**Risk:** `read`
+
+```ts
+await corsair.olostep.api.maps.get({ map_id: 'map_a1b2c3d4e5f6g7h8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `map_id` | `string` | Yes | Unique identifier for the map to be retrieved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storage` | `object \| null` | No | Retention applied to this map's stored files. |
+| `id` | `string \| null` | No | Unique identifier for this map |
+| `urls_count` | `number \| null` | No | Number of URLs in the current response |
+| `urls` | `string[] \| null` | No | Array of URLs found on the page |
+| `cursor` | `string \| null \| null` | No | Pagination cursor to retrieve the next set of URLs. If null, all URLs have been retrieved. |
+| `credits_consumed` | `number \| null \| null` | No | Number of credits consumed by this request. Populated after execution completes. Credits are the source of truth for billing. |
+| `cost_usd` | `number \| null \| null` | No | Estimated cost in USD for this request. Populated after execution completes. Calculated from credits consumed and your plan rate — 99% accurate, but credits_consumed is the authoritative value. |
+
+<AccordionGroup>
+<Accordion title="storage full type">
+
+```text
+{
+  expires_in?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

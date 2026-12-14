@@ -1,0 +1,636 @@
+---
+title: "Teamleader Focus API: Incoming Invoices"
+sidebarTitle: "Incoming Invoices"
+description: "Teamleader Focus API reference for Incoming Invoices: 12 `teamleader.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Teamleader Focus API reference](/plugins/teamleader/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approve
+
+`incomingInvoices.approve`
+
+Approve an incoming invoice. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.incomingInvoices.approve({ id: 'c5222f04-fe6f-5dd4-899c-04c36042f5d9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`incomingInvoices.create`
+
+Adds an incoming invoice. Needs `title`, `currency`. Answers with the new record's `id` and `type`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.incomingInvoices.create({
+	title: 'Office supplies',
+	currency: { code: 'EUR' },
+	supplier_id: 'cbf970f3-ad56-5d9f-80a3-70de96d8a658',
+	document_number: 'INV-2026-0042',
+	invoice_date: '2026-01-15',
+	due_date: '2026-02-14',
+	total: {
+		tax_exclusive: { amount: 0 },
+		tax_inclusive: { amount: 0 },
+	},
+	company_entity_id: 'b372c654-d0c5-5783-a4f5-a23a41d48934',
+	file_id: '952746d8-1ed1-5307-83bb-60b481d4e1ab',
+	payment_reference: '+++090/9337/55493+++',
+	iban_number: 'BE68539007547034',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `supplier_id` | `string \| null` | No | — |
+| `document_number` | `string \| null` | No | — |
+| `invoice_date` | `string \| null` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `currency` | `object` | Yes | — |
+| `total` | `object` | No | — |
+| `company_entity_id` | `string` | No | Default company entity will be used if not provided |
+| `file_id` | `string \| null` | No | — |
+| `payment_reference` | `string \| null` | No | — |
+| `iban_number` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="currency full type">
+
+```text
+{
+  code: (BAM | CAD | CHF | CLP | CNY | COP | CZK | DKK | EUR | GBP | INR | ISK | JPY | MAD | MXN | NOK | PEN | PLN | RON | SEK | TRY | USD | ZAR)& any
+}
+```
+</Accordion>
+
+<Accordion title="total full type">
+
+```text
+{
+  tax_exclusive?: {
+    amount: number
+  } | null,
+  tax_inclusive?: {
+    amount: number
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`incomingInvoices.delete`
+
+Deletes an incoming invoice. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.teamleader.api.incomingInvoices.delete({ id: 'c5222f04-fe6f-5dd4-899c-04c36042f5d9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`incomingInvoices.get`
+
+Get details for a single incoming invoice. Needs `id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.incomingInvoices.get({ id: 'c5222f04-fe6f-5dd4-899c-04c36042f5d9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  origin?: {
+    type?: string | null,
+    id?: string | null
+  } | null,
+  supplier?: {
+    type?: string | null,
+    id?: string | null
+  } | null | null,
+  document_number?: string | null | null,
+  invoice_date?: string | null | null,
+  due_date?: string | null | null,
+  currency?: {
+    code?: string | null
+  } | null,
+  total?: {
+    tax_exclusive?: {
+      amount?: number | null
+    } | null | null,
+    tax_inclusive?: {
+      amount?: number | null
+    } | null | null
+  } | null,
+  company_entity?: {
+    type?: string | null,
+    id?: string | null
+  } | null,
+  file?: {
+    type?: string | null,
+    id?: string | null
+  } | null | null,
+  payment_reference?: string | null | null,
+  review_status?: string | null,
+  iban_number?: string | null | null,
+  payment_status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPayments
+
+`incomingInvoices.listPayments`
+
+List payments for an incoming invoice. Needs `id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.incomingInvoices.listPayments({ id: 'c5222f04-fe6f-5dd4-899c-04c36042f5d9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  payment?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  paid_at?: string | null,
+  payment_method?: {
+    type?: string | null,
+    id?: string | null
+  } | null | null,
+  remark?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markAsPendingReview
+
+`incomingInvoices.markAsPendingReview`
+
+Mark an incoming invoice as pending review. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.incomingInvoices.markAsPendingReview({ id: 'c5222f04-fe6f-5dd4-899c-04c36042f5d9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## refuse
+
+`incomingInvoices.refuse`
+
+Refuse an incoming invoice. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.incomingInvoices.refuse({ id: 'c5222f04-fe6f-5dd4-899c-04c36042f5d9', refusal_reason_code: 'INCORRECT_VAT_RATE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `refusal_reason_code` | `INCORRECT_VAT_RATE \| INCORRECT_TOTAL_AMOUNT \| CALCULATION_ERROR \| MISSING_LEGAL_INFORMATION \| DUPLICATE_INVOICE \| WRONG_RECIPIENT \| UNKNOWN_TRANSACTION \| UNKNOWN_ISSUER \| CONTRACT_ENDED \| DOUBLE_INVOICING \| ORDER_NUMBER_ERROR \| WRONG_ELECTRONIC_BILLING_ADDRESS \| MISSING_CONTRACTUAL_REFERENCE` | No | The reason the document is refused. Required under the French e-invoicing reform when refusing an expense received as an electronic invoice; not needed for expenses uploaded manually or via OCR. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## registerPayment
+
+`incomingInvoices.registerPayment`
+
+Register a payment for an incoming invoice. Needs `id`, `payment`, `paid_at`. Answers with the new record's `id` and `type`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamleader.api.incomingInvoices.registerPayment({
+	id: 'c5222f04-fe6f-5dd4-899c-04c36042f5d9',
+	payment: { amount: 123.3, currency: 'BAM' },
+	paid_at: '2024-07-29T15:51:28.071Z',
+	payment_method_id: '1a9a358c-c171-54e3-a5d4-d06bbf6b9016',
+	remark: 'Paid by bank transfer',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `payment` | `object` | Yes | — |
+| `paid_at` | `string` | Yes | — |
+| `payment_method_id` | `string \| null` | No | — |
+| `remark` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payment full type">
+
+```text
+{
+  amount: number,
+  currency: BAM | CAD | CHF | CLP | CNY | COP | CZK | DKK | EUR | GBP | INR | ISK | JPY | MAD | MXN | NOK | PEN | PLN | RON | SEK | TRY | USD | ZAR
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removePayment
+
+`incomingInvoices.removePayment`
+
+Remove a payment from an incoming invoice. Needs `id`, `payment_id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamleader.api.incomingInvoices.removePayment({ id: 'c5222f04-fe6f-5dd4-899c-04c36042f5d9', payment_id: 'c9b08c23-0d24-5606-906c-2d7a727870f2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `payment_id` | `string` | Yes | — |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sendToBookkeeping
+
+`incomingInvoices.sendToBookkeeping`
+
+Send an incoming invoice to bookkeeping. Sends the document to the account's external bookkeeping platform. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamleader.api.incomingInvoices.sendToBookkeeping({ id: 'c5222f04-fe6f-5dd4-899c-04c36042f5d9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`incomingInvoices.update`
+
+Updates an incoming invoice. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.incomingInvoices.update({
+	id: 'c5222f04-fe6f-5dd4-899c-04c36042f5d9',
+	title: 'Office supplies',
+	supplier_id: 'cbf970f3-ad56-5d9f-80a3-70de96d8a658',
+	document_number: 'INV-2026-0042',
+	invoice_date: '2026-01-15',
+	due_date: '2026-02-14',
+	currency: { code: 'EUR' },
+	total: {
+		tax_exclusive: { amount: 0 },
+		tax_inclusive: { amount: 0 },
+	},
+	company_entity_id: 'b372c654-d0c5-5783-a4f5-a23a41d48934',
+	file_id: '952746d8-1ed1-5307-83bb-60b481d4e1ab',
+	payment_reference: '+++090/9337/55493+++',
+	iban_number: 'BE68539007547034',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string` | No | — |
+| `supplier_id` | `string \| null` | No | — |
+| `document_number` | `string \| null` | No | — |
+| `invoice_date` | `string \| null` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `currency` | `object` | No | — |
+| `total` | `object` | No | — |
+| `company_entity_id` | `string` | No | — |
+| `file_id` | `string \| null` | No | — |
+| `payment_reference` | `string \| null` | No | — |
+| `iban_number` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="currency full type">
+
+```text
+{
+  code: (BAM | CAD | CHF | CLP | CNY | COP | CZK | DKK | EUR | GBP | INR | ISK | JPY | MAD | MXN | NOK | PEN | PLN | RON | SEK | TRY | USD | ZAR)& any
+}
+```
+</Accordion>
+
+<Accordion title="total full type">
+
+```text
+{
+  tax_exclusive?: {
+    amount: number
+  } | null,
+  tax_inclusive?: {
+    amount: number
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## updatePayment
+
+`incomingInvoices.updatePayment`
+
+Update a payment for an incoming invoice. Needs `id`, `payment_id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamleader.api.incomingInvoices.updatePayment({
+	id: 'c5222f04-fe6f-5dd4-899c-04c36042f5d9',
+	payment_id: 'c9b08c23-0d24-5606-906c-2d7a727870f2',
+	payment: { amount: 123.3, currency: 'BAM' },
+	paid_at: '2024-07-29T15:51:28.071Z',
+	payment_method_id: '1a9a358c-c171-54e3-a5d4-d06bbf6b9016',
+	remark: 'Paid by bank transfer',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `payment_id` | `string` | Yes | — |
+| `payment` | `object` | No | — |
+| `paid_at` | `string` | No | — |
+| `payment_method_id` | `string \| null` | No | — |
+| `remark` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payment full type">
+
+```text
+{
+  amount: number,
+  currency: BAM | CAD | CHF | CLP | CNY | COP | CZK | DKK | EUR | GBP | INR | ISK | JPY | MAD | MXN | NOK | PEN | PLN | RON | SEK | TRY | USD | ZAR
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

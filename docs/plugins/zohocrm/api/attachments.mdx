@@ -1,0 +1,256 @@
+---
+title: "Zoho CRM API: Attachments"
+sidebarTitle: "Attachments"
+description: "Zoho CRM API reference for Attachments: 4 `zohocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho CRM API reference](/plugins/zohocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`attachments.delete`
+
+Delete Link Attachment. Deletes a link attachment associated with a specific record in a module. Note that only link attachments can be deleted using this endpoint; file attachments cannot be deleted through this API. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.attachments.delete({ recordId: '4876876000000333001', moduleApiName: 'Leads', id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recordId` | `string` | Yes | Specify the unique identifier of the record. Use the [Get Records API](record.yaml#$.paths./module.get) to retrieve record IDs. |
+| `moduleApiName` | `string` | Yes | Specify the API name of the module (e.g., `Leads`, `Contacts`, `Accounts`). Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve the module API names. |
+| `id` | `string` | Yes | Specify the unique identifier of the attachment. Use the [Get Attachments](attachments.yaml#$.paths./&#123;moduleApiName&#125;/&#123;recordId&#125;/Attachments.get) resource to retrieve attachment IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of deletion results |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`attachments.get`
+
+Download a specific attachment file. Download the file content of a specific attachment by its ID. This endpoint returns the actual file (image, PDF, document, etc.). Returns an error for link attachments, as they cannot be downloaded.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.attachments.get({ recordId: '4876876000000333001', moduleApiName: 'Leads', id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recordId` | `string` | Yes | Specify the unique identifier of the record. Use the [Get Records API](record.yaml#$.paths./module.get) to retrieve record IDs. |
+| `moduleApiName` | `string` | Yes | Specify the API name of the module (e.g., `Leads`, `Contacts`, `Accounts`). Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve the module API names. |
+| `id` | `string` | Yes | Specify the unique identifier of the attachment. Use the [Get Attachments](attachments.yaml#$.paths./&#123;moduleApiName&#125;/&#123;recordId&#125;/Attachments.get) resource to retrieve attachment IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## list
+
+`attachments.list`
+
+Retrieve All Attachments. Retrieves all attachments associated with a specific record in a module.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.attachments.list({ recordId: '4876876000000333001', moduleApiName: 'Leads' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recordId` | `string` | Yes | Specify the unique identifier of the record. Use the [Get Records API](record.yaml#$.paths./module.get) to retrieve record IDs. |
+| `moduleApiName` | `string` | Yes | Specify the API name of the module (e.g., `Leads`, `Contacts`, `Accounts`). Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve the module API names. |
+| `fields` | `string` | No | Specify the fields to retrieve. Use the [Get Fields Metadata API](fields.yaml#$.paths./settings/fields.get) to retrieve the field IDs. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    File_Name?: string | null,
+    Size?: string | null,
+    Created_Time?: string | null,
+    Created_By?: {
+      id?: string | null,
+      name?: string | null,
+      email?: string | null
+    } | null,
+    Modified_Time?: string | null,
+    Modified_By?: {
+      id?: string | null,
+      name?: string | null,
+      email?: string | null
+    } | null,
+    Owner?: {
+      id?: string | null,
+      name?: string | null,
+      email?: string | null
+    } | null,
+    Parent_Id?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    $field_states?: {
+    } | null | null,
+    $editable?: boolean | null,
+    $file_id?: string | null | null,
+    $type?: string | null,
+    $se_module?: string | null,
+    $state?: string | null,
+    $link_url?: string | null | null,
+    $sharing_permission?: string | null
+  }[] | null,
+  info?: {
+    per_page?: number | null,
+    next_page_token?: string | null | null,
+    count?: number | null,
+    page?: number | null,
+    previous_page_token?: string | null | null,
+    page_token_expiry?: string | null | null,
+    more_records?: boolean | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## upload
+
+`attachments.upload`
+
+Upload an Attachment. Uploads an attachment by providing either a file or a valid URL. Maximum request body size: 100MB.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.attachments.upload({ recordId: '4876876000000333001', moduleApiName: 'Leads' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recordId` | `string` | Yes | Specify the unique identifier of the record. Use the [Get Records API](record.yaml#$.paths./module.get) to retrieve record IDs. |
+| `moduleApiName` | `string` | Yes | Specify the API name of the module (e.g., `Leads`, `Contacts`, `Accounts`). Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve the module API names. |
+| `file` | `string \| object \| custom` | No | The file to upload as an attachment |
+| `attachmentUrl` | `string` | No | The URL of the attachment to be linked |
+| `title` | `string \| null` | No | Optional title for the attachment |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of upload results |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null,
+    Modified_Time?: string | null,
+    Created_Time?: string | null,
+    Modified_By?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    Created_By?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

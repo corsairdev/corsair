@@ -1,0 +1,1066 @@
+---
+title: "Segment API: Sources"
+sidebarTitle: "Sources"
+description: "Segment API reference for Sources: 13 `segment.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Segment API reference](/plugins/segment/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addLabels
+
+`sources.addLabels`
+
+Add Labels to Source. Adds an existing label to a Source.
+
+**Risk:** `write`
+
+```ts
+await corsair.segment.api.sources.addLabels({
+	sourceId: 'qQEHquLrjRDN9j1ByrChyn',
+	labels: [{ key: 'example', value: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceId` | `string` | Yes | — |
+| `labels` | `object[]` | Yes | The labels to associate with a Source. |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  key: string,
+  value: string,
+  description?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Applies an existing label to an existing Source. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  labels?: {
+    key?: string | null,
+    value?: string | null,
+    description?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`sources.create`
+
+Create Source. Creates a new Source. (POST /sources)
+
+**Risk:** `write`
+
+```ts
+await corsair.segment.api.sources.create({ slug: 'example', enabled: true, metadataId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | The slug by which to identify the Source in the Segment app. |
+| `enabled` | `boolean` | Yes | Enable to allow this Source to send data. Defaults to true. |
+| `metadataId` | `string` | Yes | The id of the Source metadata from which this instance of the Source derives. All Source metadata is available under `/catalog/sources`. |
+| `settings` | `object` | No | A key-value object that contains instance-specific settings for the Source. "websiteUrl" and "apiHost" can be configured here for the relevant Sources. |
+| `disconnectAllWarehouses` | `boolean` | No | Whether to disconnect all Warehouses from the Source. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Returns a newly created Source. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  source?: {
+    id?: string | null,
+    slug?: string | null,
+    name?: string | null,
+    metadata?: {
+      id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      description?: string | null,
+      logos?: {
+        default?: string | null,
+        mark?: string | null | null,
+        alt?: string | null | null
+      } | null,
+      options?: {
+        name?: string | null,
+        type?: string | null,
+        required?: boolean | null,
+        description?: string | null,
+        defaultValue?: any | null,
+        label?: string | null
+      }[] | null,
+      categories?: string[] | null,
+      isCloudEventSource?: boolean | null,
+      status?: string | null,
+      partnerOwned?: boolean | null
+    } | null,
+    workspaceId?: string | null,
+    enabled?: boolean | null,
+    writeKeys?: string[] | null,
+    settings?: {
+    } | null,
+    labels?: {
+      key?: string | null,
+      value?: string | null,
+      description?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createWriteKey
+
+`sources.createWriteKey`
+
+Create Write Key for Source. Creates a new Write Key for the Source. Alpha in Segment's API: it may change. Mints a new write key for the source: a credential, treat it as a secret.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.segment.api.sources.createWriteKey({ sourceId: 'qQEHquLrjRDN9j1ByrChyn' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Returns the updated Source. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  source?: {
+    id?: string | null,
+    slug?: string | null,
+    name?: string | null,
+    metadata?: {
+      id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      description?: string | null,
+      logos?: {
+        default?: string | null,
+        mark?: string | null | null,
+        alt?: string | null | null
+      } | null,
+      options?: {
+        name?: string | null,
+        type?: string | null,
+        required?: boolean | null,
+        description?: string | null,
+        defaultValue?: any | null,
+        label?: string | null
+      }[] | null,
+      categories?: string[] | null,
+      isCloudEventSource?: boolean | null,
+      status?: string | null,
+      partnerOwned?: boolean | null
+    } | null,
+    workspaceId?: string | null,
+    enabled?: boolean | null,
+    writeKeys?: string[] | null,
+    settings?: {
+    } | null,
+    labels?: {
+      key?: string | null,
+      value?: string | null,
+      description?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`sources.delete`
+
+Delete Source. Deletes an existing Source. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.segment.api.sources.delete({ sourceId: 'qQEHquLrjRDN9j1ByrChyn' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Returns the status of a Source deletion. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`sources.get`
+
+Get Source. Returns a Source by its id. The source carries its writeKeys: treat them as secrets.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.sources.get({ sourceId: 'qQEHquLrjRDN9j1ByrChyn' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Returns a Source. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  source?: {
+    id?: string | null,
+    slug?: string | null,
+    name?: string | null,
+    metadata?: {
+      id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      description?: string | null,
+      logos?: {
+        default?: string | null,
+        mark?: string | null | null,
+        alt?: string | null | null
+      } | null,
+      options?: {
+        name?: string | null,
+        type?: string | null,
+        required?: boolean | null,
+        description?: string | null,
+        defaultValue?: any | null,
+        label?: string | null
+      }[] | null,
+      categories?: string[] | null,
+      isCloudEventSource?: boolean | null,
+      status?: string | null,
+      partnerOwned?: boolean | null
+    } | null,
+    workspaceId?: string | null,
+    enabled?: boolean | null,
+    writeKeys?: string[] | null,
+    settings?: {
+    } | null,
+    labels?: {
+      key?: string | null,
+      value?: string | null,
+      description?: string | null
+    }[] | null
+  } | null,
+  trackingPlanId?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSchemaSettings
+
+`sources.getSchemaSettings`
+
+List Schema Settings in Source. Retrieves the schema configuration settings for a Source. If Protocols is not enabled for the Source, the configurations specific to Protocols will have default values.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.sources.getSchemaSettings({ sourceId: 'qQEHquLrjRDN9j1ByrChyn' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Returns a list of settings for the Source. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  sourceId?: string | null,
+  settings?: {
+    track?: {
+      allowUnplannedEvents?: boolean | null,
+      allowUnplannedEventProperties?: boolean | null,
+      allowEventOnViolations?: boolean | null,
+      allowPropertiesOnViolations?: boolean | null,
+      commonEventOnViolations?: string | null
+    } | null,
+    identify?: {
+      allowUnplannedTraits?: boolean | null,
+      allowTraitsOnViolations?: boolean | null,
+      commonEventOnViolations?: string | null
+    } | null,
+    group?: {
+      allowUnplannedTraits?: boolean | null,
+      allowTraitsOnViolations?: boolean | null,
+      commonEventOnViolations?: string | null
+    } | null,
+    forwardingViolationsTo?: string | null,
+    forwardingBlockedEventsTo?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sources.list`
+
+List Sources. Returns a list of Sources. Each source carries its writeKeys: treat them as secrets.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.sources.list({
+	pagination: { count: 20 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object` | No | Pagination parameters. Every resource that returns a list of items in its `Output` object may contain a `PaginationInput` in its `Input` object. Required, though some of its fields are optional. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string,
+  count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Returns a list of Sources that belong to the current Workspace. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  sources?: {
+    id?: string | null,
+    slug?: string | null,
+    name?: string | null,
+    metadata?: {
+      id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      description?: string | null,
+      logos?: {
+        default?: string | null,
+        mark?: string | null | null,
+        alt?: string | null | null
+      } | null,
+      options?: {
+        name?: string | null,
+        type?: string | null,
+        required?: boolean | null,
+        description?: string | null,
+        defaultValue?: any | null,
+        label?: string | null
+      }[] | null,
+      categories?: string[] | null,
+      isCloudEventSource?: boolean | null,
+      status?: string | null,
+      partnerOwned?: boolean | null
+    } | null,
+    workspaceId?: string | null,
+    enabled?: boolean | null,
+    writeKeys?: string[] | null,
+    settings?: {
+    } | null,
+    labels?: {
+      key?: string | null,
+      value?: string | null,
+      description?: string | null
+    }[] | null
+  }[] | null,
+  pagination?: {
+    current?: string | null,
+    next?: string | null | null,
+    previous?: string | null | null,
+    totalEntries?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listConnectedDestinations
+
+`sources.listConnectedDestinations`
+
+List Connected Destinations from Source. Returns a list of Destinations connected to a Source.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.sources.listConnectedDestinations({ sourceId: 'qQEHquLrjRDN9j1ByrChyn' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceId` | `string` | Yes | — |
+| `pagination` | `object` | No | Pagination parameters. Every resource that returns a list of items in its `Output` object may contain a `PaginationInput` in its `Input` object. Required, though some of its fields are optional. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string,
+  count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Returns a list of Destinations connected to a Source. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  destinations?: {
+    id?: string | null,
+    name?: string | null,
+    enabled?: boolean | null,
+    metadata?: {
+      id?: string | null,
+      name?: string | null,
+      description?: string | null,
+      slug?: string | null,
+      logos?: {
+        default?: string | null,
+        mark?: string | null | null,
+        alt?: string | null | null
+      } | null,
+      options?: {
+        name?: string | null,
+        type?: string | null,
+        required?: boolean | null,
+        description?: string | null,
+        defaultValue?: any | null,
+        label?: string | null
+      }[] | null,
+      status?: string | null,
+      previousNames?: string[] | null,
+      categories?: string[] | null,
+      website?: string | null,
+      components?: {
+        type?: string | null,
+        code?: string | null,
+        owner?: string | null
+      }[] | null,
+      supportedFeatures?: {
+        cloudModeInstances?: string | null,
+        deviceModeInstances?: string | null,
+        replay?: boolean | null,
+        browserUnbundling?: boolean | null,
+        browserUnbundlingPublic?: boolean | null
+      } | null,
+      supportedMethods?: {
+        pageview?: boolean | null,
+        identify?: boolean | null,
+        alias?: boolean | null,
+        track?: boolean | null,
+        group?: boolean | null
+      } | null,
+      supportedPlatforms?: {
+        browser?: boolean | null,
+        server?: boolean | null,
+        mobile?: boolean | null,
+        warehouse?: boolean | null,
+        cloudAppObject?: boolean | null,
+        linkedAudiences?: boolean | null
+      } | null,
+      actions?: {
+        id?: string | null,
+        slug?: string | null,
+        name?: string | null,
+        description?: string | null,
+        platform?: string | null,
+        hidden?: boolean | null,
+        defaultTrigger?: string | null | null,
+        fields?: {
+          id?: string | null,
+          sortOrder?: number | null,
+          fieldKey?: string | null,
+          label?: string | null,
+          type?: string | null,
+          description?: string | null,
+          placeholder?: string | null,
+          defaultValue?: any | null,
+          required?: boolean | null,
+          multiple?: boolean | null,
+          choices?: any | null,
+          dynamic?: boolean | null,
+          allowNull?: boolean | null,
+          hidden?: boolean | null
+        }[] | null
+      }[] | null,
+      presets?: {
+        actionId?: string | null,
+        name?: string | null,
+        fields?: {
+        } | null,
+        trigger?: string | null
+      }[] | null,
+      contacts?: {
+        name?: string | null,
+        email?: string | null,
+        role?: string | null,
+        isPrimary?: boolean | null
+      }[] | null,
+      partnerOwned?: boolean | null,
+      supportedRegions?: string[] | null,
+      regionEndpoints?: string[] | null,
+      multiInstanceSupportedVersion?: string | null
+    } | null,
+    sourceId?: string | null,
+    settings?: {
+    } | null
+  }[] | null,
+  pagination?: {
+    current?: string | null,
+    next?: string | null | null,
+    previous?: string | null | null,
+    totalEntries?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listConnectedWarehouses
+
+`sources.listConnectedWarehouses`
+
+List Connected Warehouses from Source. Returns a list of Warehouses connected to a Source.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.sources.listConnectedWarehouses({ sourceId: 'qQEHquLrjRDN9j1ByrChyn' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceId` | `string` | Yes | — |
+| `pagination` | `object` | No | Pagination parameters. Every resource that returns a list of items in its `Output` object may contain a `PaginationInput` in its `Input` object. Required, though some of its fields are optional. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string,
+  count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Returns a list of Warehouses connected to a Source. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  warehouses?: {
+    id?: string | null,
+    metadata?: {
+      id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      description?: string | null,
+      logos?: {
+        default?: string | null,
+        mark?: string | null | null,
+        alt?: string | null | null
+      } | null,
+      options?: {
+        name?: string | null,
+        type?: string | null,
+        required?: boolean | null,
+        description?: string | null,
+        defaultValue?: any | null,
+        label?: string | null
+      }[] | null
+    } | null,
+    workspaceId?: string | null,
+    enabled?: boolean | null,
+    settings?: {
+    } | null
+  }[] | null,
+  pagination?: {
+    current?: string | null,
+    next?: string | null | null,
+    previous?: string | null | null,
+    totalEntries?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeWriteKey
+
+`sources.removeWriteKey`
+
+Remove Write Key from Source. Removes a Write Key from a Source. Alpha in Segment's API: it may change. Every sender still using this write key stops being accepted. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.segment.api.sources.removeWriteKey({ sourceId: 'qQEHquLrjRDN9j1ByrChyn', writeKey: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceId` | `string` | Yes | — |
+| `writeKey` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Returns the updated Source. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceLabels
+
+`sources.replaceLabels`
+
+Replace Labels in Source. Replaces all labels in a Source.
+
+**Risk:** `write`
+
+```ts
+await corsair.segment.api.sources.replaceLabels({
+	sourceId: 'qQEHquLrjRDN9j1ByrChyn',
+	labels: [{ key: 'example', value: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceId` | `string` | Yes | — |
+| `labels` | `object[]` | Yes | The list of labels to replace in the Source. |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  key: string,
+  value: string,
+  description?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Response from replacing a list of labels in a Source. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  labels?: {
+    key?: string | null,
+    value?: string | null,
+    description?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`sources.update`
+
+Update Source. Updates an existing Source. When called, this endpoint may generate one or more of the following audit trail events:* Source Modified. * Source Enabled. * Source Settings Modified. * Source Disabled. Config API omitted fields:. - updateMask.
+
+**Risk:** `write`
+
+```ts
+await corsair.segment.api.sources.update({ sourceId: 'qQEHquLrjRDN9j1ByrChyn' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceId` | `string` | Yes | — |
+| `name` | `string` | No | An optional human-readable name to associate with the Source. Config API note: equal to `displayName`. |
+| `enabled` | `boolean` | No | Enable to allow the Source to send data. |
+| `slug` | `string` | No | The slug that identifies the Source. Config API note: equal to `name`. |
+| `settings` | `object` | No | A key-value object that contains instance-specific settings for the Source. Different kinds of Sources require different kinds of input. The settings input for a Source comes from the `options` object associated with this instance of a Source. You can find the full list of required settings by accessing the Sources catalog endpoint under `/catalog/sources`. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Returns the updated Source. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  source?: {
+    id?: string | null,
+    slug?: string | null,
+    name?: string | null,
+    metadata?: {
+      id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      description?: string | null,
+      logos?: {
+        default?: string | null,
+        mark?: string | null | null,
+        alt?: string | null | null
+      } | null,
+      options?: {
+        name?: string | null,
+        type?: string | null,
+        required?: boolean | null,
+        description?: string | null,
+        defaultValue?: any | null,
+        label?: string | null
+      }[] | null,
+      categories?: string[] | null,
+      isCloudEventSource?: boolean | null,
+      status?: string | null,
+      partnerOwned?: boolean | null
+    } | null,
+    workspaceId?: string | null,
+    enabled?: boolean | null,
+    writeKeys?: string[] | null,
+    settings?: {
+    } | null,
+    labels?: {
+      key?: string | null,
+      value?: string | null,
+      description?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSchemaSettings
+
+`sources.updateSchemaSettings`
+
+Update Schema Settings in Source. Updates the schema configuration for a Source. If Protocols is not enabled for the Source, any updates to Protocols-specific configurations will not be applied. Config API omitted fields:. - updateMask.
+
+**Risk:** `write`
+
+```ts
+await corsair.segment.api.sources.updateSchemaSettings({ sourceId: 'qQEHquLrjRDN9j1ByrChyn' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceId` | `string` | Yes | — |
+| `track` | `object` | No | Track settings. |
+| `identify` | `object` | No | Identify settings. |
+| `group` | `object` | No | Group settings. |
+| `forwardingViolationsTo` | `string` | No | Source id to forward violations to. |
+| `forwardingBlockedEventsTo` | `string` | No | Source id to forward blocked events to. |
+
+<AccordionGroup>
+<Accordion title="track full type">
+
+```text
+{
+  allowUnplannedEvents?: boolean,
+  allowUnplannedEventProperties?: boolean,
+  allowEventOnViolations?: boolean,
+  allowPropertiesOnViolations?: boolean,
+  commonEventOnViolations?: ALLOW | BLOCK | OMIT_PROPERTIES
+}
+```
+</Accordion>
+
+<Accordion title="identify full type">
+
+```text
+{
+  allowUnplannedTraits?: boolean,
+  allowTraitsOnViolations?: boolean,
+  commonEventOnViolations?: ALLOW | BLOCK | OMIT_TRAITS
+}
+```
+</Accordion>
+
+<Accordion title="group full type">
+
+```text
+{
+  allowUnplannedTraits?: boolean,
+  allowTraitsOnViolations?: boolean,
+  commonEventOnViolations?: ALLOW | BLOCK | OMIT_TRAITS
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Output of the Source with updated settings. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  sourceId?: string | null,
+  settings?: {
+    track?: {
+      allowUnplannedEvents?: boolean | null,
+      allowUnplannedEventProperties?: boolean | null,
+      allowEventOnViolations?: boolean | null,
+      allowPropertiesOnViolations?: boolean | null,
+      commonEventOnViolations?: string | null
+    } | null,
+    identify?: {
+      allowUnplannedTraits?: boolean | null,
+      allowTraitsOnViolations?: boolean | null,
+      commonEventOnViolations?: string | null
+    } | null,
+    group?: {
+      allowUnplannedTraits?: boolean | null,
+      allowTraitsOnViolations?: boolean | null,
+      commonEventOnViolations?: string | null
+    } | null,
+    forwardingViolationsTo?: string | null,
+    forwardingBlockedEventsTo?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

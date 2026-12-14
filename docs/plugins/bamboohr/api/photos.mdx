@@ -1,0 +1,76 @@
+---
+title: "BambooHR API: Photos"
+sidebarTitle: "Photos"
+description: "BambooHR API reference for Photos: 2 `bamboohr.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BambooHR API reference](/plugins/bamboohr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`photos.download`
+
+Returns an employee photo at the requested size. Available sizes are: `original` (full resolution), `large` (340×340), `medium` (170×170), `small` (150×150), `xs` (50×50), and `tiny` (20×20). The response shape is selected via standard HTTP content negotiation. By default the body is the stored image bytes and the `Content-Type` response header matches the body (`image/jpeg`, `image/png`, `image/bmp`, `image/gif`, or `image/tiff`). When the caller sends `Accept: application/json`, the body is a JSON object `{ mimeType, fileBase64 }` with the same image bytes base64-encoded. The JSON variant is not recommended for AI connector use, since the base64 payload is too large for an AI model to consume reliably as text input. For AI connectors that need to display or reference a photo, use the `photoUrl` field returned by `list-employees` instead. It is a time-limited signed URL that avoids transferring image bytes through the AI model's context. A 404 response covers three distinct cases: (1)
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.photos.download({ employeeId: 1, size: 'original' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `number` | Yes | The ID of the employee whose photo to retrieve. |
+| `size` | `original \| large \| medium \| small \| xs \| tiny` | Yes | The desired photo size. One of: `original`, `large`, `medium`, `small`, `xs`, `tiny`. |
+| `width` | `number` | No | Optional. Scales the returned image to the specified pixel width, capped at the natural width of the requested size. Only applies to `small` and `tiny` sizes. |
+| `height` | `number` | No | Optional. Scales the returned image to the specified pixel height, capped at the natural height of the requested size. Only applies to `small` and `tiny` sizes. |
+| `ifNoneMatch` | `string` | No | Optional. The `ETag` value from a previous response for this same photo. If it still matches, the server returns `304 Not Modified` with no body instead of re-sending the image. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mimeType` | `string \| null` | No | The actual MIME type of the underlying image (e.g. `image/jpeg`, `image/png`, `image/bmp`, `image/gif`, `image/tiff`). Use this to identify the format of the decoded bytes. |
+| `fileBase64` | `string \| null` | No | Base64-encoded image bytes. Decoding produces the same bytes returned by the binary variant of this endpoint. |
+
+
+
+---
+
+## upload
+
+`photos.upload`
+
+Uploads a new photo for an employee. Accepts a `multipart/form-data` POST with a `file` field carrying raw binary image bytes (typical browser and SDK usage). An `application/json` POST with a `fileBase64` property is also accepted, but it is not recommended for AI connector use. The base64 payload is too large for an AI model to produce reliably in a single tool call. Supported formats: JPEG, PNG, BMP, GIF. Other formats (HEIC, SVG, AVIF, WebP) are rejected with 415. TIFF is accepted by the format gate but some variants may fail downstream. The image must be square within 1 pixel and at least 150×150 pixels. This endpoint does not perform cropping, so if your source image is not square, you must crop it before uploading. Photo upload through this endpoint is not a viable AI connector workflow. For interactive cropping or any AI-initiated photo change, redirect the user to the BambooHR web UI. Maximum file size is 20MB (applies to the decoded bytes for the JSON variant). The photo repl
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.photos.upload({ employeeId: 1, fileBase64: 'VHJhaW5pbmcgcGxhbg==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `number` | Yes | The internal employee ID of the employee whose photo is being uploaded. |
+| `fileBase64` | `string` | Yes | Base64-encoded image bytes. Same format, size, and dimension rules as the multipart `file` field. Supported formats: JPEG, PNG, BMP, GIF. Image must be square within 1 pixel and at least 150×150 pixels. Decoded payload must be no larger than 20MB. This endpoint does not perform cropping, so non-square sources must be cropped before upload. Not recommended for AI connector use, since the base64 payload is too large for an AI model to produce reliably in a single tool call. For AI-initiated photo upload, redirect the user to the BambooHR web UI. Whitespace inside the base64 string is tolerated and stripped before decoding. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BambooHR accepted the call; it answered with no body. |
+
+
+
+---
+

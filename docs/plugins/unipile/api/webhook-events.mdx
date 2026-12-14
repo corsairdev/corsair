@@ -1,0 +1,105 @@
+---
+title: "Unipile API: Webhook Events"
+sidebarTitle: "Webhook Events"
+description: "Unipile API reference for Webhook Events: 2 `unipile.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Unipile API reference](/plugins/unipile/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listDeliveries
+
+`webhookEvents.listDeliveries`
+
+List webhook delivery attempts (event, endpoint, status, response) from the last seven days, to debug missing events. Needs a Service API Key
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.webhookEvents.listDeliveries({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoint_id` | `string` | Yes | — |
+| `event_id` | `string` | No | — |
+| `account_id` | `string` | No | — |
+| `event_type` | `account.status.disconnected \| account.status.running \| account.status.errored \| account.status.degraded \| account.status.partial \| account.locked \| account.unlocked \| account.add \| account.reconnect \| account.remove \| account.initial_sync.running \| account.initial_sync.failed \| account.initial_sync.completed \| message.new \| message.update \| message.delete \| message.receipt.read \| message.receipt.delivery \| message.reaction.new \| message.reaction.delete \| chat.delete \| chat.update \| email.new \| email.new.bounce \| email.delete \| email.draft.new \| email.draft.delete \| email.folder.create \| email.folder.update \| email.folder.delete \| calendar.create \| calendar.update \| calendar.delete \| calendar.event.new \| calendar.event.update \| calendar.event.delete \| tracking.open \| tracking.click \| relation.new \| follower.new` | No | — |
+| `status` | `success \| failed` | No | — |
+| `created_after` | `string` | No | — |
+| `created_before` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+| `data` | `object[]` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  first_attempt: boolean,
+  event_type: string,
+  created_at: string,
+  http_status: number | null,
+  endpoint_url: string,
+  response_body: string | null,
+  latency_ms: number | null,
+  response_time_ms: number | null,
+  object: string,
+  id: string,
+  endpoint_id: string,
+  event_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replay
+
+`webhookEvents.replay`
+
+Queue another delivery of a stored event (evt_…) to every enabled endpoint that matches it, even if it was delivered before. Receivers must handle the duplicate. Needs a Service API Key
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.webhookEvents.replay({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `endpoint_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+| `event_id` | `string` | Yes | — |
+| `endpoint_ids` | `string[]` | Yes | — |
+
+
+
+---
+

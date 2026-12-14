@@ -1,0 +1,170 @@
+---
+title: "MongoDB Atlas API: Rate Limiting"
+sidebarTitle: "Rate Limiting"
+description: "MongoDB Atlas API reference for Rate Limiting: 2 `mongodbatlas.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MongoDB Atlas API reference](/plugins/mongodbatlas/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getRateLimit
+
+`rateLimiting.getRateLimit`
+
+Return One Rate Limit: get one rate limit endpoint set
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.rateLimiting.getRateLimit({ endpointSetId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpointSetId` | `string` | Yes | The ID of the rate limit endpoint set. |
+| `groupId` | `string` | No | Unique 24-hexadecimal digit string that identifies the Atlas Project to request rate limits for. When this parameter is provided, the limits returned are applicable to the specified project. The requesting user must have the Project Read Only role for the specified project. |
+| `orgId` | `string` | No | Unique 24-hexadecimal digit string that identifies the Atlas Organization to request rate limits for. When this parameter is provided, the limits returned are applicable to the specified organization. The requesting user must have the Organization Read Only role for the specified organization. |
+| `userId` | `string` | No | A string that identifies the Atlas user to request rate limits for. The ID can for example be the Service Account Client ID or the API Public Key. When this parameter is provided, the limits returned are applicable to the specified user. The requesting user must be the same as the specified user. |
+| `ipAddress` | `string` | No | An IP address to request rate limits for. When this parameter is provided, the limits returned are applicable to the specified IP address. The requesting user must have the same IP address as the one provided in the request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `capacity` | `object \| null` | No | The rate limit capacity for the endpoint set. |
+| `endpointSetId` | `string \| null` | No | The ID of the endpoint set. |
+| `endpointSetName` | `string \| null` | No | The endpoint set name. |
+| `endpoints` | `object[] \| null` | No | A list of endpoints associated with the specified endpoint set. |
+| `refillDurationSeconds` | `object \| null` | No | The rate limit refill duration for the endpoint set. |
+| `refillRate` | `object \| null` | No | The rate limit refill rate for the endpoint set. |
+| `scope` | `string \| null` | No | The scope of the endpoint set. |
+
+<AccordionGroup>
+<Accordion title="capacity full type">
+
+```text
+{
+  defaultValue?: number | null | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="endpoints full type">
+
+```text
+{
+  method?: string | null,
+  path?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="refillDurationSeconds full type">
+
+```text
+{
+  defaultValue?: number | null | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="refillRate full type">
+
+```text
+{
+  defaultValue?: number | null | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRateLimits
+
+`rateLimiting.listRateLimits`
+
+Return All Rate Limits: get all rate limits for all v2 Atlas Administration API endpoint sets (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.rateLimiting.listRateLimits({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+| `groupId` | `string` | No | Unique 24-hexadecimal digit string that identifies the Atlas Project to request rate limits for. When this parameter is provided, only group scoped endpoint sets are returned and the limits returned are applicable to the specified project. The requesting user must have the Project Read Only role for the specified project. |
+| `orgId` | `string` | No | Unique 24-hexadecimal digit string that identifies the Atlas Organization to request rate limits for. When this parameter is provided, only organization scoped endpoint sets are returned and the limits returned are applicable to the specified organization. The requesting user must have the Organization Read Only role for the specified organization. |
+| `userId` | `string` | No | A string that identifies the Atlas user to request rate limits for. The ID can for example be the Service Account Client ID or the API Public Key. When this parameter is provided, only user scoped endpoint sets are returned and the limits returned are applicable to the specified user. The requesting user must be the same as the specified user. |
+| `ipAddress` | `string` | No | An IP address to request rate limits for. When this parameter is provided, only IP scoped endpoint sets are returned and the limits returned are applicable to the specified IP address. The requesting user must have the same IP address as the one provided in the request. |
+| `name` | `string \| string[]` | No | Filters by the endpoint set name, such as `Rate Limits Inspection`. Pass one or a list (sent as repeated `name=` keys), as plain text: the plugin URL-encodes it. |
+| `endpointPath` | `string \| string[]` | No | Filters by the endpoint path, such as `/api/atlas/v2/clusters`. Pass one or a list (sent as repeated `endpointPath=` keys), as plain text: the plugin URL-encodes it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  capacity?: {
+    defaultValue?: number | null | null,
+    value?: number | null
+  } | null,
+  endpointSetId?: string | null,
+  endpointSetName?: string | null,
+  endpoints?: {
+    method?: string | null,
+    path?: string | null
+  }[] | null,
+  refillDurationSeconds?: {
+    defaultValue?: number | null | null,
+    value?: number | null
+  } | null,
+  refillRate?: {
+    defaultValue?: number | null | null,
+    value?: number | null
+  } | null,
+  scope?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

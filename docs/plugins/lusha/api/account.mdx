@@ -1,0 +1,101 @@
+---
+title: "Lusha API: Account"
+sidebarTitle: "Account"
+description: "Lusha API reference for Account: 1 `lusha.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Lusha API reference](/plugins/lusha/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAccountUsage
+
+`account.getAccountUsage`
+
+Read the account credit balance, rate-limit windows, plan and per-action pricing map. Free, but Lusha caps it at 5 requests per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lusha.api.account.getAccountUsage({});
+```
+
+**Input:** _empty object_
+
+Free. Returns `credits` (`total`, `used`, `remaining`), `rateLimits` for the daily, hourly and minute windows (a window may be null), `plan` and a `pricing` map of action name to `{ credits, perQuantity }`. Lusha caps this endpoint at 5 requests per minute.
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credits` | `object \| null` | No | — |
+| `rateLimits` | `object \| null` | No | — |
+| `plan` | `object \| null` | No | — |
+| `pricing` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="credits full type">
+
+```text
+{
+  total?: number | null,
+  used?: number | null,
+  remaining?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rateLimits full type">
+
+```text
+{
+  daily?: {
+    limit?: number | null,
+    used?: number | null,
+    remaining?: number | null,
+    resetsAt?: string | null
+  } | null,
+  hourly?: {
+    limit?: number | null,
+    used?: number | null,
+    remaining?: number | null,
+    resetsAt?: string | null
+  } | null,
+  minute?: {
+    limit?: number | null,
+    used?: number | null,
+    remaining?: number | null,
+    resetsAt?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="plan full type">
+
+```text
+{
+  category?: string | null,
+  renewalType?: string | null,
+  startDate?: string | null,
+  endDate?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pricing full type">
+
+```text
+Record<string, {
+  credits?: number | null,
+  perQuantity?: number | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

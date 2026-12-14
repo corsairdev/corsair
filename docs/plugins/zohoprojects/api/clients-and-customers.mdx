@@ -1,0 +1,468 @@
+---
+title: "Zoho Projects API: Clients And Customers"
+sidebarTitle: "Clients And Customers"
+description: "Zoho Projects API reference for Clients And Customers: 8 `zohoprojects.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Projects API reference](/plugins/zohoprojects/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addCustomersByPortal
+
+`clientsAndCustomers.addCustomersByPortal`
+
+Add customers to the Zoho Projects portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.clientsAndCustomers.addCustomersByPortal({ portal_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `name` | `string` | No | Enter the customer name. |
+| `webaddress` | `string` | No | Enter the web address. |
+| `address_first` | `string` | No | Enter address line 1. |
+| `address_second` | `string` | No | Enter address line 2. |
+| `city` | `string` | No | Enter the city. |
+| `state` | `string` | No | Enter the state. |
+| `country` | `string` | No | Enter the country. |
+| `zipcode` | `string` | No | Enter the ZIP code. |
+| `customer_type` | `1 \| 2` | No | Enter the customer type. &lt;/br&gt;Accepted values: 1 (Business), 2 (Individual). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clients` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="clients full type">
+
+```text
+{
+  zipcode?: string | null,
+  address_second?: string | null,
+  city?: string | null,
+  address_first?: string | null,
+  name?: string | null,
+  id?: string | null,
+  webaddress?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`clientsAndCustomers.delete`
+
+Remove the client company from the Zoho Projects portal.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoprojects.api.clientsAndCustomers.delete({ portal_id: '123456789', client_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `client_id` | `string` | Yes | Identifier of a client. Obtained from the [Get Clients API](clients_and_customers#clients_and_customers-get_customers) - the "id" field in the response corresponds to client_id. |
+| `notify` | `boolean` | No | Specify whether to notify the user.&lt;/br&gt;&lt;b&gt;Accepted values&lt;/b&gt; : True or False |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteUser
+
+`clientsAndCustomers.deleteUser`
+
+Remove a client user from the Zoho Projects portal.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoprojects.api.clientsAndCustomers.deleteUser({ portal_id: '123456789', user_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `user_id` | `string` | Yes | Identifier of an user. Obtained from the [Get Users API](users#users-get_all_portal_users_client_users_and_contacts) - the "id" field in the response corresponds to user_id. |
+| `notify` | `boolean` | No | Specify whether to notify the user.&lt;/br&gt;&lt;b&gt;Accepted values&lt;/b&gt; : True or False |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## getCustomersAll
+
+`clientsAndCustomers.getCustomersAll`
+
+Retrieve customer details from the Zoho Projects portal.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.clientsAndCustomers.getCustomersAll({ portal_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `page` | `number` | No | Enter the page number. |
+| `per_page` | `number` | No | Enter the number of entries to be displayed per page. |
+| `filter` | `object` | No | Enter the filter criteria. |
+| `sort_by` | `string` | No | Enter the sort criteria. &lt;/br&gt; Accepted values: &lt;code&gt;ASC(field_name)&lt;/code&gt; or &lt;code&gt;DESC(field_name)&lt;/code&gt;. &lt;/br&gt; Available fields: name, address_first, address_second, city, state, country, zip_code, added_time, updated_time. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  criteria?: {
+    field_name?: string,
+    criteria_condition?: string,
+    value?: string[]
+  }[],
+  pattern?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_info` | `object \| null` | No | — |
+| `customers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="page_info full type">
+
+```text
+{
+  per_page?: number | null,
+  has_next_page?: boolean | null,
+  count?: number | null,
+  page?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customers full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  city?: string | null,
+  state?: string | null,
+  country?: string | null,
+  updated_time?: string | null,
+  added_time?: string | null,
+  associated_user_count?: number | null,
+  associated_contact_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCustomersByClientUser
+
+`clientsAndCustomers.getCustomersByClientUser`
+
+Retrieve customers and client users from the Zoho Projects portal.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.clientsAndCustomers.getCustomersByClientUser({ portal_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `view_type` | `0 \| 1` | No | Enter the view type. &lt;/br&gt;Accepted values: 0 (Inactive), 1 (Active). |
+| `sort` | `string` | No | Enter the sort order. &lt;/br&gt;Accepted values: ASC or DESC. |
+| `page` | `number` | No | Enter the page number. |
+| `per_page` | `number` | No | Enter the number of entries to display per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clients` | `object[] \| null` | No | Customers with their client users. |
+| `page_info` | `object \| null` | No | Pagination details. |
+
+<AccordionGroup>
+<Accordion title="clients full type">
+
+```text
+{
+  zohocrm_account_id?: string | null,
+  name?: string | null,
+  id?: string | null,
+  users?: {
+    updated_time?: string | null,
+    costRate?: string | null,
+    added_time?: string | null,
+    is_active?: boolean | null,
+    time_of_request?: string | null,
+    is_confirmed?: boolean | null,
+    profile?: {
+      name?: string | null,
+      id?: string | null,
+      type?: string | null,
+      is_default?: boolean | null
+    } | null,
+    last_name?: string | null,
+    display_name?: string | null,
+    zuid?: string | null,
+    cost_per_hour?: string | null,
+    full_name?: string | null,
+    user_type?: string | null,
+    id?: string | null,
+    invoice?: string | null,
+    first_name?: string | null,
+    email?: string | null,
+    status?: string | null,
+    zohocrm_contact_id?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  per_page?: number | null,
+  has_next_page?: boolean | null,
+  count?: number | null,
+  total_clients?: number | null,
+  total_contacts?: number | null,
+  page?: number | null,
+  total_users?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`clientsAndCustomers.list`
+
+Retrieve all projects associated with a customer from the Zoho Projects portal.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.clientsAndCustomers.list({ portal_id: '123456789', client_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `client_id` | `string` | Yes | Identifier of a client. Obtained from the [Get Clients API](clients_and_customers#clients_and_customers-get_customers) - the "id" field in the response corresponds to client_id. |
+| `status` | `active \| template \| archived` | No | Enter the project status. &lt;/br&gt;Accepted values : &lt;code&gt;active&lt;/code&gt;,&lt;code&gt;template&lt;/code&gt;,&lt;code&gt;archived&lt;/code&gt; |
+| `search_term` | `string` | No | Enter the search term. |
+| `page` | `number` | No | Enter the page number. |
+| `per_page` | `number` | No | Enter the number of entries to be displayed per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projects` | `object[] \| null` | No | Projects associated with the customer. |
+| `page_info` | `object \| null` | No | Pagination details. |
+
+<AccordionGroup>
+<Accordion title="projects full type">
+
+```text
+{
+  number?: number | null,
+  is_primary_client?: boolean | null,
+  name?: string | null,
+  is_strict_project?: boolean | null,
+  id?: string | null,
+  status?: string | null,
+  group?: {
+    prefix?: string | null,
+    name?: string | null,
+    id?: string | null,
+    is_default?: boolean | null,
+    type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  per_page?: number | null,
+  has_next_page?: boolean | null,
+  page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`clientsAndCustomers.update`
+
+Modify customer details in the Zoho Projects portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.clientsAndCustomers.update({ portal_id: '123456789', client_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `client_id` | `string` | Yes | Identifier of a client. Obtained from the [Get Clients API](clients_and_customers#clients_and_customers-get_customers) - the "id" field in the response corresponds to client_id. |
+| `name` | `string` | No | Enter the customer name. |
+| `webaddress` | `string` | No | Enter the web address. |
+| `address_first` | `string` | No | Enter address line 1. |
+| `address_second` | `string` | No | Enter address line 2. |
+| `city` | `string` | No | Enter the city. |
+| `state` | `string` | No | Enter the state. |
+| `country` | `string` | No | Enter the country. |
+| `zipcode` | `string` | No | Enter the ZIP code. |
+| `customer_type` | `1 \| 2` | No | Enter the customer type. &lt;/br&gt;Accepted values: 1 (Business), 2 (Individual). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateCustomerProjects
+
+`clientsAndCustomers.updateCustomerProjects`
+
+Modify the projects associated with customer in the Zoho Projects portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.clientsAndCustomers.updateCustomerProjects({ portal_id: '123456789', client_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `client_id` | `string` | Yes | Identifier of a client. Obtained from the [Get Clients API](clients_and_customers#clients_and_customers-get_customers) - the "id" field in the response corresponds to client_id. |
+| `select_all` | `boolean` | No | Specify whether to select all projects. &lt;/br&gt;Accepted values: true or false. |
+| `selected` | `object` | No | Enter selected project details. |
+| `unselected` | `object` | No | Enter unselected project details. |
+
+<AccordionGroup>
+<Accordion title="selected full type">
+
+```text
+{
+  group_ids?: string[],
+  project_ids?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="unselected full type">
+
+```text
+{
+  group_ids?: string[],
+  project_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+

@@ -1,0 +1,330 @@
+---
+title: "Lark API: Functional Roles"
+sidebarTitle: "Functional Roles"
+description: "Lark API reference for Functional Roles: 8 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMembers
+
+`functionalRoles.addMembers`
+
+Batch create role members. Members can be added in batches through the "Add role members in batches" interface, and the member information is synchronously displayed to the tenant's management background - role management module. Role members get the role's permissions (for example approval or HR roles). Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `contact:functional_role`. Rate limit: 100 per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.functionalRoles.addMembers({
+	role_id: '7vrj3vk70xk7v5r',
+	members: ['ou-12832197382'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `role_id` | `string` | Yes | Unique identity of the role, unique under a single tenant |
+| `members` | `string[]` | Yes | List of role members added by the role (UserID list of a batch of users) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | Batch new role member result set |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  user_id?: string | null,
+  reason?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`functionalRoles.create`
+
+Create role. Through the "Create Role" interface, role creation can be completed in batches, and new roles can be displayed synchronously to the tenant's management background - role management module. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `contact:functional_role`. Rate limit: 100 per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.functionalRoles.create({ role_name: '考勤管理员' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role_name` | `string` | Yes | Role name, unique under single tenant |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role_id` | `string \| null` | No | Role ID, unique under single tenant |
+
+
+
+---
+
+## delete
+
+`functionalRoles.delete`
+
+Delete role. A role can be deleted through this interface. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `contact:functional_role`. Rate limit: 100 per minute.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.functionalRoles.delete({ role_id: '7vrj3vk70xk7v5r' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role_id` | `string` | Yes | Unique identity of the role, unique under a single tenant |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getMember
+
+`functionalRoles.getMember`
+
+The administrative scope of a member under a query role. Through this interface, you can query the management scope of a member. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `contact:functional_role`, `contact:functional_role:readonly`. Rate limit: 100 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.functionalRoles.getMember({ role_id: '7vrj3vk70xk7v5r', member_id: 'od-123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `department_id_type` | `department_id \| open_department_id` | No | The type of department ID used in this call Values: `department_id`: Identify departments with custom department_id; `open_department_id`: Identify departments by open_department_id |
+| `role_id` | `string` | Yes | Unique identity of the role, unique under a single tenant |
+| `member_id` | `string` | Yes | The member ID within the role to query |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `member` | `object \| null` | No | Management scope of members |
+
+<AccordionGroup>
+<Accordion title="member full type">
+
+```text
+{
+  user_id?: string | null,
+  scope_type?: string | null,
+  department_ids?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMembers
+
+`functionalRoles.listMembers`
+
+Query all member information under the role. Through this interface, you can query the member information under the role ID (including the member ID and its management scope). Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `contact:functional_role`, `contact:functional_role:readonly`. Rate limit: 100 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.functionalRoles.listMembers({ role_id: '7vrj3vk70xk7v5r' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Page size |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `department_id_type` | `department_id \| open_department_id` | No | The type of department ID used in this call Values: `department_id`: Identify departments with custom department_id; `open_department_id`: Identify departments by open_department_id |
+| `role_id` | `string` | Yes | Unique identity of the role, unique under a single tenant |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `members` | `object[] \| null` | No | Role member list |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  user_id?: string | null,
+  scope_type?: string | null,
+  department_ids?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeMembers
+
+`functionalRoles.removeMembers`
+
+Delete members from roles. Through this interface, you can remove some/some members under the role. Role members lose the role's permissions. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `contact:functional_role`. Rate limit: 100 per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.functionalRoles.removeMembers({
+	role_id: '7vrj3vk70xk7v5r',
+	members: ['ou-12832197382'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `role_id` | `string` | Yes | Unique identity of the role, unique under a single tenant |
+| `members` | `string[]` | No | List of role members removed by role (UserID list of a batch of users) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[] \| null` | No | Batch new role member result set |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  user_id?: string | null,
+  reason?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setMemberScopes
+
+`functionalRoles.setMemberScopes`
+
+Batch update role members scopes. Through this interface, the management scope of role members under this tenant can be set for application in scenarios such as approval. It changes which departments the role members manage. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `contact:functional_role`. Rate limit: 100 per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.functionalRoles.setMemberScopes({
+	role_id: '7vrj3vk70xk7v5r',
+	members: ['ou-12832197382'],
+	departments: ['ou-12343455'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `department_id_type` | `department_id \| open_department_id` | No | The type of department ID used in this call Values: `department_id`: Identify departments with custom department_id; `open_department_id`: Identify departments by open_department_id |
+| `role_id` | `string` | Yes | Unique identity of the role, unique under a single tenant |
+| `members` | `string[]` | Yes | List of role members for role modification (UserID list of a batch of users) |
+| `departments` | `string[]` | Yes | Administrative scope of users within roles |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | Batch Update Role Membership Management Scope Result Set |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  user_id?: string | null,
+  reason?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`functionalRoles.update`
+
+Update role name. The role name can be modified through this interface. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `contact:functional_role`. Rate limit: 100 per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.functionalRoles.update({ role_id: '7vrj3vk70xk7v5r', role_name: '考勤管理员' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role_id` | `string` | Yes | Unique identity of the role, unique under a single tenant |
+| `role_name` | `string` | Yes | Modified role name, unique under single tenant |
+
+
+
+**Output:** _empty object_
+
+
+---
+

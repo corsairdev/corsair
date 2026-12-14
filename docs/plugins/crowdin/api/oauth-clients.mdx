@@ -1,0 +1,175 @@
+---
+title: "Crowdin API: Oauth Clients"
+sidebarTitle: "Oauth Clients"
+description: "Crowdin API reference for Oauth Clients: 3 `crowdin.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Crowdin API reference](/plugins/crowdin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`oauthClients.create`
+
+Add OAuth Client (POST /oauth-clients).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.oauthClients.create({
+	name: 'Checkout',
+	redirectUrls: ['https://checkout.test/callback'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Client name shown to users when the client asks for access (2–255 characters) |
+| `redirectUrls` | `string[]` | Yes | URLs the user may return to after authorizing the client |
+| `description` | `string \| null` | No | Client description (up to 10,000 characters) |
+| `scopes` | `string[]` | No | Scopes the client may request. Default is `*`. The client cannot get a scope that the token or the app making this request lacks, so a caller without `*` has to list the scopes here. Available scopes: `*`, `user`, `team`, `field`, `notification`, `tm`, `glossary`, `style-guide`, `mt`, `webhook`, `manager`, `vendor`, `client`, `group`, `project`, `project.settings`, `project.member`, `project.status`, `project.status.issue`, `project.status.progress`, `project.status.qa-check`, `project.source`, `project.source.file`, `project.source.string`, `project.translation`, `project.task`, `project.dictionary`, `project.report`, `project.advisor`, `project.placeholder`, `project.discussion`, `project.webhook`, `project.screenshot`, `security-log`, `ai`, `ai.prompt`, `ai.provider`, `ai.proxy`, `ai.translate`, `ai.request-log`, `application`, `application.installation`, `application.proxy`, `application.consent`, `application.storage`, `application.credits`, `application.transaction`, `organization`, `billing`, `custom-placeholder`, `custom-spellchecker`, `language`, `external-qa-check`, `automation`, `automation.rule`, `automation.rule.execution`, `oauth-client`. Add `:read` to a scope to grant read access only, e.g. `project:read`. A scope without a modifier or with `:write` grants read and write. |
+| `confidential` | `boolean` | No | If `true`, the client gets a secret. If `false`, the client is public and authorizes with PKCE only. Default is `true` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  redirectUrls?: string[] | null,
+  scopes?: string[] | null,
+  confidential?: boolean | null,
+  secret?: string | null | null,
+  createdAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`oauthClients.get`
+
+Get OAuth Client (GET /oauth-clients/&#123;clientId&#125;).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crowdin.api.oauthClients.get({ clientId: 'dD03Ecs4yVxW0yDNqqw4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string` | Yes | ID of the OAuth client. Get via [List OAuth Clients](#operation/api.oauth-clients.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  redirectUrls?: string[] | null,
+  scopes?: string[] | null,
+  confidential?: boolean | null,
+  secret?: string | null | null,
+  createdAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`oauthClients.list`
+
+List OAuth Clients (GET /oauth-clients).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crowdin.api.oauthClients.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    redirectUrls?: string[] | null,
+    scopes?: string[] | null,
+    confidential?: boolean | null,
+    secret?: string | null | null,
+    createdAt?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

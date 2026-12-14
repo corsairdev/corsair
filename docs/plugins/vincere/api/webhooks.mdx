@@ -1,0 +1,224 @@
+---
+title: "Vincere API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Vincere API reference for Webhooks: 5 `vincere.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Vincere API reference](/plugins/vincere/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## consumeFailedDeliveries
+
+`webhooks.consumeFailedDeliveries`
+
+This action will consume failed deliveries from their DLQ (dead-letter queue). Once you call it the messages that are returned to you cannot be fetched again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vincere.api.webhooks.consumeFailedDeliveries({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Webhook ID |
+| `limit` | `number` | No | Maximum of number messages (greater than 1 and less than 500) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approximate_number_of_messages` | `number \| null \| null` | No | An integer. |
+| `messages` | `Record<string, string>[] \| null` | No | — |
+
+
+
+---
+
+## create
+
+`webhooks.create`
+
+Create a webhook subscription that will power delivery of all subscribed webhook events to a supplied webhook URL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vincere.api.webhooks.create({
+	events: [{
+		entity_type: 'JOB',
+		action_types: ['CREATE', 'UPDATE'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_url` | `string` | No | Entity type that supported by Vincere webhook. |
+| `events` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  entity_type?: CANDIDATE | COMPANY | CONTACT | PLACEMENT | JOB | APPLICATION,
+  action_types?: (CREATE | UPDATE | ADD_TALENT_POOLS | REMOVE_TALENT_POOLS | SUBSCRIBE_EMAIL | UNSUBSCRIBE_EMAIL | GDPR_UPDATE | CREATE | UPDATE | CREATE | UPDATE | DELETE | ADD_DISTRIBUTION_LIST | REMOVE_DISTRIBUTION_LIST | CREATE | UPDATE | CREATE | ASSIGN_TO_SHIFT | APPLICATION | SHORTLISTED | SENT | FIRST_INTERVIEW | SECOND_INTERVIEW | OFFERED | PLACEMENT_PERMANENT | PLACEMENT_CONTRACT | PLACEMENT_TEMP | REJECT_APPLICATION_CANDIDATE | REJECT_SHORTLISTED_CANDIDATE | REJECT_SENT_CANDIDATE | REJECT_1ST_INTERVIEW_CANDIDATE | REJECT_2ND_PLUS_INTERVIEW_CANDIDATE | REJECT_OFFERED_CANDIDATE | ROLLBACK_SHORTLISTED_CANDIDATE | ROLLBACK_SENT_CANDIDATE | ROLLBACK_1ST_INTERVIEW_CANDIDATE | ROLLBACK_2ND_PLUS_INTERVIEW_CANDIDATE | ROLLBACK_OFFERED_CANDIDATE)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null \| null` | No | Webhook ID. |
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a specific webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vincere.api.webhooks.delete({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Webhook ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Vincere accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+Return the list of registered webhooks matched with the filter.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity_type` | `CANDIDATE \| COMPANY \| CONTACT \| PLACEMENT \| JOB \| APPLICATION \| JOB_LEAD` | No | Entity type. |
+| `action_types` | `string` | No | Action types that separated by comma. Example: &lt;code&gt;CREATE,UPDATE&lt;/code&gt;&lt;br&gt; Action types depend on the entity_type: Entity Type \| Action Types --- \| ----------- &lt;code&gt;&lt;nobr&gt;CANDIDATE&lt;/nobr&gt;&lt;/code&gt; \| &lt;code&gt;CREATE&lt;/code&gt; \\\| &lt;code&gt;UPDATE&lt;/code&gt; \\\| &lt;code&gt;ARCHIVE&lt;/code&gt; \\\| &lt;code&gt;DELETE&lt;/code&gt; \\\| &lt;code&gt;ADD_TALENT_POOLS&lt;/code&gt; \\\| &lt;code&gt;REMOVE_TALENT_POOLS&lt;/code&gt; \\\| &lt;code&gt;SUBSCRIBE_EMAIL&lt;/code&gt; \\\| &lt;code&gt;UNSUBSCRIBE_EMAIL&lt;/code&gt; \\\| &lt;code&gt;GDPR_UPDATE&lt;/code&gt; &lt;code&gt;COMPANY&lt;/code&gt; \| &lt;code&gt;CREATE&lt;/code&gt; \\\| &lt;code&gt;UPDATE&lt;/code&gt; &lt;code&gt;CONTACT&lt;/code&gt; \| &lt;code&gt;CREATE&lt;/code&gt; \\\| &lt;code&gt;UPDATE&lt;/code&gt; \\\| &lt;code&gt;DELETE&lt;/code&gt; \\\| &lt;code&gt;ADD_DISTRIBUTION_LIST&lt;/code&gt; \\\| &lt;code&gt;REMOVE_DISTRIBUTION_LIST&lt;/code&gt; \\\| &lt;code&gt;SUBSCRIBE_EMAIL&lt;/code&gt; \\\| &lt;code&gt;UNSUBSCRIBE_EMAIL&lt;/code&gt; &lt;code&gt;PLACEMENT&lt;/code&gt; \| &lt;code&gt;CREATE&lt;/code&gt; \\\| &lt;code&gt;UPDATE&lt;/code&gt; \\\| &lt;code&gt;ASSIGN_TO_SHIFT&lt;/code&gt; &lt;code&gt;JOB&lt;/code&gt; \| &lt;code&gt;CREATE&lt;/code&gt; \\\| &lt;code&gt;UPDATE&lt;/code&gt; &lt;code&gt;&lt;nobr&gt;APPLICATION&lt;/nobr&gt;&lt;/code&gt; \| &lt;code&gt;APPLICATION&lt;/code&gt; \\\| &lt;code&gt;SHORTLISTED&lt;/code&gt; \\\| &lt;code&gt;SENT&lt;/code&gt; \\\| &lt;code&gt;FIRST_INTERVIEW&lt;/code&gt; \\\| &lt;code&gt;SECOND_INTERVIEW&lt;/code&gt; \\\| &lt;code&gt;OFFERED&lt;/code&gt; \\\| &lt;code&gt;PLACEMENT_PERMANENT&lt;/code&gt; \\\| &lt;code&gt;PLACEMENT_CONTRACT&lt;/code&gt; \\\| &lt;code&gt;PLACEMENT_TEMP&lt;/code&gt; \\\| &lt;code&gt;REJECT_APPLICATION_CANDIDATE&lt;/code&gt; \\\| &lt;code&gt;REJECT_SHORTLISTED_CANDIDATE&lt;/code&gt; \\\| &lt;code&gt;REJECT_SENT_CANDIDATE&lt;/code&gt; \\\| &lt;code&gt;REJECT_1ST_INTERVIEW_CANDIDATE&lt;/code&gt; \\\| &lt;code&gt;REJECT_2ND_PLUS_INTERVIEW_CANDIDATE&lt;/code&gt; \\\| &lt;code&gt;REJECT_OFFERED_CANDIDATE&lt;/code&gt; \\\| &lt;code&gt;ROLLBACK_SHORTLISTED_CANDIDATE&lt;/code&gt; \\\| &lt;code&gt;ROLLBACK_SENT_CANDIDATE&lt;/code&gt; \\\| &lt;code&gt;ROLLBACK_1ST_INTERVIEW_CANDIDATE&lt;/code&gt; \\\| &lt;code&gt;ROLLBACK_2ND_PLUS_INTERVIEW_CANDIDATE&lt;/code&gt; \\\| &lt;code&gt;ROLLBACK_OFFERED_CANDIDATE&lt;/code&gt; |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null | null,
+  webhook_url?: string | null,
+  events?: {
+    entity_type?: string | null,
+    action_types?: (string | string | string | string | string | string)[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Update a event of a specific webhook for the connected Vincere tenant.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vincere.api.webhooks.update({
+	id: 'doc_8f2k1x9q',
+	events: [{
+		entity_type: 'CANDIDATE',
+		action_types: ['CREATE', 'UPDATE'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Webhook ID |
+| `events` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  entity_type?: CANDIDATE | COMPANY | CONTACT | PLACEMENT | JOB | APPLICATION,
+  action_types?: (CREATE | UPDATE | ADD_TALENT_POOLS | REMOVE_TALENT_POOLS | SUBSCRIBE_EMAIL | UNSUBSCRIBE_EMAIL | GDPR_UPDATE | CREATE | UPDATE | CREATE | UPDATE | DELETE | ADD_DISTRIBUTION_LIST | REMOVE_DISTRIBUTION_LIST | CREATE | UPDATE | CREATE | ASSIGN_TO_SHIFT | APPLICATION | SHORTLISTED | SENT | FIRST_INTERVIEW | SECOND_INTERVIEW | OFFERED | PLACEMENT_PERMANENT | PLACEMENT_CONTRACT | PLACEMENT_TEMP | REJECT_APPLICATION_CANDIDATE | REJECT_SHORTLISTED_CANDIDATE | REJECT_SENT_CANDIDATE | REJECT_1ST_INTERVIEW_CANDIDATE | REJECT_2ND_PLUS_INTERVIEW_CANDIDATE | REJECT_OFFERED_CANDIDATE | ROLLBACK_SHORTLISTED_CANDIDATE | ROLLBACK_SENT_CANDIDATE | ROLLBACK_1ST_INTERVIEW_CANDIDATE | ROLLBACK_2ND_PLUS_INTERVIEW_CANDIDATE | ROLLBACK_OFFERED_CANDIDATE)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null \| null` | No | Webhook ID. |
+| `webhook_url` | `string \| null` | No | Entity type that supported by Vincere webhook. |
+| `events` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  entity_type?: string | null,
+  action_types?: (string | string | string | string | string | string)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,0 +1,370 @@
+---
+title: "Sauce Labs API: Tunnels"
+sidebarTitle: "Tunnels"
+description: "Sauce Labs API reference for Tunnels: 5 `saucelabs.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sauce Labs API reference](/plugins/saucelabs/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## countJobs
+
+`tunnels.countJobs`
+
+Returns how many jobs are running through a Sauce Connect tunnel right now.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.tunnels.countJobs({ username: 'jsmith', tunnel_id: 'a1f8c4e2b7d94e3f8c6a2b1d9e7f3c5a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The authentication username of the user whose tunnels you are requesting. |
+| `tunnel_id` | `string` | Yes | The unique identifier of the requested tunnel. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `jobs_running` | `number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`tunnels.get`
+
+Returns a Sauce Connect tunnel: owner, status, tunnel name, host, creation and last connection time, and whether it is shared with the team.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.tunnels.get({ username: 'jsmith', tunnel_id: 'a1f8c4e2b7d94e3f8c6a2b1d9e7f3c5a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The authentication username of the owner of the requested tunnel. |
+| `tunnel_id` | `string` | Yes | The unique identifier of the requested tunnel. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string \| null` | No | — |
+| `team_ids` | `any[] \| null` | No | — |
+| `creation_time` | `number \| null` | No | — |
+| `domain_names` | `any \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `extra_info` | `string \| null` | No | — |
+| `direct_domains` | `any \| null` | No | — |
+| `vm_version` | `string \| null` | No | — |
+| `no_ssl_bump_domains` | `any \| null` | No | — |
+| `shared_tunnel` | `boolean \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `is_ready` | `boolean \| null` | No | — |
+| `shutdown_reason` | `any \| null` | No | — |
+| `shutdown_time` | `any \| null` | No | — |
+| `user_shutdown` | `any \| null` | No | — |
+| `host` | `string \| null` | No | — |
+| `ip_address` | `any \| null` | No | — |
+| `last_connected` | `number \| null` | No | — |
+| `launch_time` | `number \| null` | No | — |
+| `tunnel_identifier` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tunnels.list`
+
+Returns Tunnel IDs or Tunnels Info for any currently running tunnels launched by or shared with the specified user. It also allows to filter tunnels using an optional "filter" parameter that may take the following values: - filter=v2alpha - a response will contain only tunnels that were started with --vm-version v2alpha. - filter=one_per_pool - a response will contain only one (arbitrary) tunnel per tunnel pool.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.tunnels.list({ username: 'jsmith' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The authentication username of the user whose tunnels you are requesting. |
+| `full` | `boolean` | No | Set to true to return all the tunnels info and not just IDs. Defaults to false. |
+| `all` | `boolean` | No | Set to true to return the tunnels IDs/info for all the tunnels shared with the specified user. If this option is set, the response type would be a dictionary mapping user name to a list of tunnels. Defaults to false. |
+| `filter` | `string` | No | Predefined filter name that can be used to filter out the tunnels. Currently the following filters are supported: one_per_pool, v2alpha. |
+
+
+
+**Output:** `any[] \| Record<string, string[]>`
+
+
+---
+
+## listVersions
+
+`tunnels.listVersions`
+
+Returns the Sauce Connect client versions with download links per platform and the latest version. client_version and client_host narrow it to one client. Needs no credentials.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.tunnels.listVersions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_version` | `string` | No | Returns download information for the specified Sauce Connect client version (For example, 4.7.1). |
+| `client_host` | `string` | No | Returns download information for the Sauce Connect Proxy version with the specified host OS and CPU Architecture (For example, darwin-amd64). |
+| `all` | `boolean` | No | Set to `true` to return download information for all available Sauce Connect Proxy versions. Defaults to `false`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `downloads` | `object \| null` | No | — |
+| `info_url` | `string \| null` | No | — |
+| `latest_version` | `string \| null` | No | — |
+| `warning` | `string[] \| null` | No | — |
+| `all_downloads` | `object \| null` | No | — |
+| `download_url` | `string \| null` | No | — |
+| `sha1` | `string \| null` | No | — |
+| `client_version` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="downloads full type">
+
+```text
+{
+  linux?: {
+    download_url?: string | null,
+    sha1?: string | null
+  } | null,
+  linux-arm64?: {
+    download_url?: string | null,
+    sha1?: string | null
+  } | null,
+  osx?: {
+    download_url?: string | null,
+    sha1?: string | null
+  } | null,
+  win32?: {
+    download_url?: string | null,
+    sha1?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="all_downloads full type">
+
+```text
+{
+  4.7.0?: {
+    linux?: {
+      download_url?: string | null,
+      sha1?: string | null
+    } | null,
+    osx?: {
+      download_url?: string | null,
+      sha1?: string | null
+    } | null
+  } | null,
+  4.7.1?: {
+    linux?: {
+      download_url?: string | null,
+      sha1?: string | null
+    } | null,
+    linux-arm64?: {
+      download_url?: string | null,
+      sha1?: string | null
+    } | null,
+    osx?: {
+      download_url?: string | null,
+      sha1?: string | null
+    } | null,
+    win32?: {
+      download_url?: string | null,
+      sha1?: string | null
+    } | null
+  } | null,
+  4.8.0?: {
+    linux?: {
+      download_url?: string | null,
+      sha1?: string | null
+    } | null,
+    linux-arm64?: {
+      download_url?: string | null,
+      sha1?: string | null
+    } | null,
+    osx?: {
+      download_url?: string | null,
+      sha1?: string | null
+    } | null,
+    win32?: {
+      download_url?: string | null,
+      sha1?: string | null
+    } | null
+  } | null,
+  4.8.1?: {
+    linux?: {
+      download_url?: string | null,
+      sha1?: string | null
+    } | null,
+    linux-arm64?: {
+      download_url?: string | null,
+      sha1?: string | null
+    } | null,
+    osx?: {
+      download_url?: string | null,
+      sha1?: string | null
+    } | null,
+    win32?: {
+      download_url?: string | null,
+      sha1?: string | null
+    } | null
+  } | null,
+  4.8.2?: {
+    linux?: {
+      download_url?: string | null,
+      sha1?: string | null
+    } | null,
+    linux-arm64?: {
+      download_url?: string | null,
+      sha1?: string | null
+    } | null,
+    osx?: {
+      download_url?: string | null,
+      sha1?: string | null
+    } | null,
+    win32?: {
+      download_url?: string | null,
+      sha1?: string | null
+    } | null
+  } | null,
+  4.9.0?: {
+    linux?: {
+      download_url?: string | null,
+      sha1?: string | null
+    } | null,
+    linux-arm64?: {
+      download_url?: string | null,
+      sha1?: string | null
+    } | null,
+    osx?: {
+      download_url?: string | null,
+      sha1?: string | null
+    } | null,
+    win32?: {
+      download_url?: string | null,
+      sha1?: string | null
+    } | null
+  } | null,
+  4.9.1?: {
+    linux?: {
+      download_url?: string | null,
+      sha1?: string | null
+    } | null,
+    linux-arm64?: {
+      download_url?: string | null,
+      sha1?: string | null
+    } | null,
+    osx?: {
+      download_url?: string | null,
+      sha1?: string | null
+    } | null,
+    win32?: {
+      download_url?: string | null,
+      sha1?: string | null
+    } | null
+  } | null,
+  4.9.2?: {
+    linux?: {
+      download_url?: string | null,
+      sha1?: string | null
+    } | null,
+    linux-arm64?: {
+      download_url?: string | null,
+      sha1?: string | null
+    } | null,
+    win32?: {
+      download_url?: string | null,
+      sha1?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stop
+
+`tunnels.stop`
+
+Shuts down a Sauce Connect tunnel. Tests that run through it lose access to the sites behind it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saucelabs.api.tunnels.stop({ username: 'jsmith', tunnel_id: 'a1f8c4e2b7d94e3f8c6a2b1d9e7f3c5a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The authentication username of the user whose tunnels you are requesting. |
+| `tunnel_id` | `string` | Yes | The unique identifier of the tunnel to stop. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `jobs_running` | `number \| null` | No | — |
+
+
+
+---
+

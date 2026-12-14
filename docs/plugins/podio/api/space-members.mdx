@@ -1,0 +1,441 @@
+---
+title: "Podio API: Space Members"
+sidebarTitle: "Space Members"
+description: "Podio API reference for Space Members: 12 `podio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Podio API reference](/plugins/podio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## acceptRequest
+
+`spaceMembers.acceptRequest`
+
+Accept space membership request. Accept a request from another user to be added to the space. It gives other people access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podio.api.spaceMembers.acceptRequest({
+	space_id: 7413206,
+	space_member_request_id: 30551,
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `number` | Yes | — |
+| `space_member_request_id` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## add
+
+`spaceMembers.add`
+
+Add member to space. Adds a list of users (either through user_id or email) to the space. If the user limit is reached, status code 403 will be returned. It invites people to the space by user, profile or email, with your message. It gives other people access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podio.api.spaceMembers.add({
+	space_id: 7413206,
+	role: 'regular',
+	mails: ['dana.kim@acme.com'],
+	message: 'Join the sales space for the Acme renewal.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `number` | Yes | — |
+| `role` | `string` | No | The role of the new users |
+| `message` | `string` | No | The personalized message to put in the invitation |
+| `users` | `number[]` | No | The list of users ids to invite |
+| `profiles` | `number[]` | No | The list of profile ids to invite to the space |
+| `mails` | `string[]` | No | The list of mail addresses for new or existing Podio users |
+| `external_contacts` | `object` | No | The external contacts to invite: for each linked account id, the list of its external contacts. |
+| `external_user_invite` | `boolean` | No | Set True to invite users as clients. |
+| `context_ref_type` | `string` | No | Optionally specify "item" to indicate invite to a specific item |
+| `context_ref_id` | `number` | No | Must be set to the item id if source_key is set |
+| `invite_context` | `any` | No | A optional custom string indicating where the user was when he/she invited the user(s). |
+
+<AccordionGroup>
+<Accordion title="external_contacts full type">
+
+```text
+Record<string, {
+}[]>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## countByType
+
+`spaceMembers.countByType`
+
+Get count of internal of external members on space. Returns the total number of internal and external space members on the space.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.spaceMembers.countByType({ space_id: 7413206 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## end
+
+`spaceMembers.end`
+
+End space memberships. Ends all the users membership on the space, can also be called for members in state invited. It removes the people from the space.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podio.api.spaceMembers.end({ space_id: 7413206, user_ids: '5129873,5129874' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `number` | Yes | — |
+| `user_ids` | `string` | Yes | Comma-separated ids. |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`spaceMembers.get`
+
+Get space membership. Used to get the details of an active users membership of a space.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.spaceMembers.get({ space_id: 7413206, user_id: 5129873 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `number` | Yes | — |
+| `user_id` | `number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getV2
+
+`spaceMembers.getV2`
+
+Get space member. Returns the membership details for the given user on the given space.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.spaceMembers.getV2({ space_id: 7413206, user_id: 5129873 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `number` | Yes | — |
+| `user_id` | `number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## join
+
+`spaceMembers.join`
+
+Join space. Joins the open space with the given id.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.spaceMembers.join({ space_id: 7413206 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `number` | Yes | — |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`spaceMembers.list`
+
+Get members of space. Returns the active members of the given space.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.spaceMembers.list({ space_id: 7413206 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `number` | Yes | — |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## listByRole
+
+`spaceMembers.listByRole`
+
+Get space members by role. Returns the space members with the specified role.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.spaceMembers.listByRole({ space_id: 7413206, role: 'regular' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `number` | Yes | — |
+| `role` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## listV2
+
+`spaceMembers.listV2`
+
+Get space members v2. Returns the members of the given space.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.spaceMembers.listV2({ space_id: 7413206 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `number` | Yes | — |
+| `limit` | `number` | No | The maximum number of members to return |
+| `member_type` | `string` | No | The type of members to return. Can be one of: employee external admin regular light guest |
+| `offset` | `number` | No | The offset into the member list |
+| `query` | `string` | No | Any search term to match. |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## request
+
+`spaceMembers.request`
+
+Request space membership. Request access to a space you don't have access to. All admins of this space will get notified and can accept or ignore it. It sends a membership request to the space admins.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podio.api.spaceMembers.request({
+	space_id: 7413206,
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`spaceMembers.update`
+
+Update space memberships. Updates the space memberships with another role. It changes members' roles (what they can see and do).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podio.api.spaceMembers.update({ space_id: 7413206, user_ids: '5129873,5129874' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `number` | Yes | — |
+| `user_ids` | `string` | Yes | Comma-separated ids. |
+| `role` | `string` | No | The new role that the users should have on the space |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

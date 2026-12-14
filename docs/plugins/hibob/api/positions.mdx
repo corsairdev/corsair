@@ -1,0 +1,248 @@
+---
+title: "HiBob API: Positions"
+sidebarTitle: "Positions"
+description: "HiBob API reference for Positions: 3 `hibob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`positions.cancel`
+
+&lt;p&gt;Immediately cancels a position and updates its status to &lt;code&gt;cancelled&lt;/code&gt;.&lt;/p&gt; &lt;p&gt;&lt;strong&gt;Important:&lt;/strong&gt; This operation will fail if the position is currently &lt;code&gt;filled&lt;/code&gt; (i.e., employees are still assigned to its openings).&lt;/p&gt; &lt;p&gt;To cancel filled positions, use the &lt;a href="/reference/post_workforce-planning-positions-schedule-cancellation"&gt;Schedule Positions Cancellation&lt;/a&gt; endpoint, which automatically unassigns employees before cancelling the position.&lt;/p&gt;
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hibob.api.positions.cancel({ positionId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `positionId` | `number` | Yes | The ID of the position |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`positions.create`
+
+Creates new positions with associated position opening and optional position budget. &lt;br&gt;&lt;br&gt; **Limitations:** &lt;br&gt; - You can create up to 10 positions per request. &lt;br&gt; - If the request includes more than 10 positions, the operation will fail and return an error. &lt;br&gt;&lt;br&gt; **Notes:**&lt;br&gt; - When creating a Position, the position opening is mandatory.&lt;br&gt; - Position budget is optional and will be created only if the service user has the required permission.&lt;br&gt; - The endpoint will return the ID of the positions and the position opening that were created. To find out the budget ID you should read the position details.&lt;br&gt; - Currently, you cannot create "position requests" that require an approval flow, which are not supported via the API.&lt;br&gt; - This endpoint requires linking the position to a job profile, and can be used only with Job Catalog 2.0. To retrieve the `jobProfile`, use the &lt;a href="https://apidocs.hibob.com/reference/job-catalog"&gt;Job Catalog API&lt;/a&gt;.&lt;br&gt; - For fields that requ
+
+**Risk:** `write`
+
+```ts
+await corsair.hibob.api.positions.create({
+	items: [{
+		objectType: 'position',
+		fields: {
+			'/position/effectiveDate': { value: 'Engineering' },
+			'/position/fte': { value: 1 },
+			'/position/department': { value: 'Engineering' },
+			'/position/site': { value: 1 },
+			'/position/jobProfile': { value: 1 },
+			'/position/positionOpening': {
+				objectType: 'positionOpening',
+				fields: {
+					'/positionOpening/expectedStartDate': { value: 'Engineering' },
+				},
+			},
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  objectType: position,
+  fields: {
+    /position/name?: {
+      value?: string | null
+    },
+    /position/effectiveDate: {
+      value: string
+    },
+    /position/managerPositionId?: {
+      value?: number | null
+    },
+    /position/positionType?: {
+      value?: string | null
+    },
+    /position/fte: {
+      value: number
+    },
+    /position/employmentType?: {
+      value?: string | null
+    },
+    /position/department: {
+      value: string
+    },
+    /position/site: {
+      value: number
+    },
+    /position/jobProfile: {
+      value: number
+    },
+    /position/reason?: {
+      value?: string | null
+    },
+    /position/positionOpening: {
+      objectType: positionOpening,
+      fields: {
+        /positionOpening/positionOpeningName?: {
+          value?: string | null
+        },
+        /positionOpening/expectedStartDate: {
+          value: string
+        },
+        /positionOpening/recruitmentStatus?: {
+          value?: string | null
+        }
+      }
+    },
+    /position/positionBudget?: {
+      objectType: positionBudget,
+      fields: {
+        /positionBudget/expectedBaseSalaryCurrencyValue?: {
+          value?: number | null
+        },
+        /positionBudget/salaryPayPeriod: {
+          value: Annual | Annual 13 | Annual 14 | Hourly | Daily | Weekly | Monthly | Monthly 13 | Monthly 14 | Quarterly
+        },
+        /positionBudget/totalPositionCostCurrencyValue?: {
+          value?: number | null
+        },
+        /positionBudget/currency: {
+          value: string
+        },
+        /positionBudget/variablePayPeriod?: {
+          value: Quarterly | Monthly | Half-Yearly | Annual
+        },
+        /positionBudget/expectedVariablePayCurrencyValue?: {
+          value: number
+        }
+      }
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the created position |
+| `positionOpeningId` | `number \| null` | No | The ID of the created position opening |
+
+
+
+---
+
+## update
+
+`positions.update`
+
+Updates an existing position **Notes:**&lt;br&gt; - Currently, you cannot use approval flows, which are not supported via the API.&lt;br&gt; - This endpoint requires linking the position to a job profile, and can be used only with Job Catalog 2.0. To retrieve the `jobProfile`, use the &lt;a href="https://apidocs.hibob.com/reference/job-catalog"&gt;Job Catalog API&lt;/a&gt;.&lt;br&gt; - For fields that require reference to a list in Bob (e.g. `department`), use the &lt;a href="https://apidocs.hibob.com/reference/get_company-named-lists-listname"&gt;metadata endpoint&lt;/a&gt; to fetch list values.&lt;br&gt; - For custom fields, use the Examples &gt; Request Example, and copy to an external API client tool to add custom fields to the payload.&lt;br&gt;
+
+**Risk:** `write`
+
+```ts
+await corsair.hibob.api.positions.update({
+	positionId: 1,
+	items: [{
+		objectType: 'position',
+		fields: {},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `positionId` | `number` | Yes | The ID of the position to update |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  objectType: position,
+  fields: {
+    /position/name?: {
+      value?: string | null
+    },
+    /position/effectiveDate?: {
+      value?: string
+    },
+    /position/managerPositionId?: {
+      value?: number
+    },
+    /position/positionType?: {
+      value?: string
+    },
+    /position/fte?: {
+      value?: number
+    },
+    /position/employmentType?: {
+      value?: string
+    },
+    /position/department?: {
+      value?: string
+    },
+    /position/site?: {
+      value?: number
+    },
+    /position/jobProfile?: {
+      value?: number
+    },
+    /position/reason?: {
+      value?: string
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+

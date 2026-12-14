@@ -1,0 +1,559 @@
+---
+title: "Deputy API: Areas"
+sidebarTitle: "Areas"
+description: "Deputy API reference for Areas: 8 `deputy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deputy API reference](/plugins/deputy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`areas.create`
+
+Create an area (a department of a location where shifts are worked).
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.areas.create({
+	name: 'Front of house',
+	locationId: 1,
+	isOnRoster: true,
+	color: '#2E86DE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | No | — |
+| `name` | `string` | No | — |
+| `locationId` | `number` | No | — |
+| `parentId` | `number` | No | — |
+| `workType` | `string` | No | — |
+| `isActive` | `boolean` | No | — |
+| `exportCode` | `string` | No | — |
+| `addressId` | `number` | No | — |
+| `contactId` | `number` | No | — |
+| `rosterSortOrder` | `number` | No | — |
+| `isOnRoster` | `boolean` | No | — |
+| `color` | `string` | No | — |
+| `areaType` | `DEFAULT_AREA \| AREA_WITH_GEO` | No | — |
+| `createdById` | `number` | No | — |
+| `createdAt` | `string` | No | — |
+| `modifiedAt` | `string` | No | — |
+| `address` | `object` | No | — |
+| `geo` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  id?: number,
+  street?: string,
+  state?: string,
+  postcode?: string,
+  country?: string,
+  verifiedAt?: string,
+  note?: string,
+  print?: string
+}
+```
+</Accordion>
+
+<Accordion title="geo full type">
+
+```text
+{
+  latitude?: number,
+  longitude?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  locationId?: number | null,
+  parentId?: number | null,
+  workType?: string | null,
+  isActive?: boolean | null,
+  exportCode?: string | null,
+  addressId?: number | null,
+  contactId?: number | null,
+  rosterSortOrder?: number | null,
+  isOnRoster?: boolean | null,
+  color?: string | null,
+  areaType?: string | null,
+  createdById?: number | null,
+  createdAt?: string | null,
+  modifiedAt?: string | null,
+  address?: {
+    id?: number | null,
+    street?: string | null,
+    state?: string | null,
+    postcode?: string | null,
+    country?: string | null,
+    verifiedAt?: string | null,
+    note?: string | null,
+    print?: string | null
+  } | null,
+  geo?: {
+    latitude?: number | null,
+    longitude?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`areas.delete`
+
+Delete an area by id.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deputy.api.areas.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`areas.get`
+
+Retrieve area by given Id.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.areas.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  locationId?: number | null,
+  parentId?: number | null,
+  workType?: string | null,
+  isActive?: boolean | null,
+  exportCode?: string | null,
+  addressId?: number | null,
+  contactId?: number | null,
+  rosterSortOrder?: number | null,
+  isOnRoster?: boolean | null,
+  color?: string | null,
+  areaType?: string | null,
+  createdById?: number | null,
+  createdAt?: string | null,
+  modifiedAt?: string | null,
+  address?: {
+    id?: number | null,
+    street?: string | null,
+    state?: string | null,
+    postcode?: string | null,
+    country?: string | null,
+    verifiedAt?: string | null,
+    note?: string | null,
+    print?: string | null
+  } | null,
+  geo?: {
+    latitude?: number | null,
+    longitude?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`areas.list`
+
+List all existing areas with filtering capabilities. Supports searching by name, location ID, active status, and other fields using the filters parameter.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.areas.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `string[]` | No | Filter areas by field values. Format: filters[]=&#123;fieldName&#125;:&#123;value&#125; Multiple filters can be combined. Use the 'op' parameter to specify AND (default) or OR operation. AND filter example (default): ``` GET /api/management/v2/areas?filters[]=isActive:1&filters[]=locationId:1 ``` Returns active areas in location with ID 1 (both conditions must match) OR filter example: ``` GET /api/management/v2/areas?filters[]=locationId:1&filters[]=locationId:2&op=OR ``` Returns areas in location 1 OR location 2 (either condition matches) Available filterable fields: - id: Area ID - name: Area name - locationId: Location ID - isActive: Active status (boolean: use 1 for true, 0 for false) - parentId: Parent area ID - workType: Work type - isOnRoster: Appears on roster (boolean: use 1 for true, 0 for false) |
+| `op` | `string` | No | Controls how multiple filters are combined. Default is AND (all filters must match). Valid values: "AND", "OR" - AND: All filter conditions must match (default behavior) - OR: Any filter condition can match. Example with AND (default): ``` GET /api/management/v2/areas?filters[]=isActive:1&filters[]=locationId:1 ``` Example with OR: ``` GET /api/management/v2/areas?filters[]=locationId:1&filters[]=locationId:2&op=OR ``` |
+| `cursor` | `string` | No | Pagination cursor from a previous response. Base64 encoded value that points to the position in the result set for the next page. Use this value in subsequent requests to fetch the next page of results. |
+| `limit` | `number` | No | Maximum number of area profiles to return in a single response. Used for pagination. |
+| `excludeSoft` | `number` | No | When set to 1, excludes soft-deleted areas (areas in the deputec_trash table where orm = "DeputecOperationalUnit"). When 0 or not set, includes all areas. |
+| `shiftIds` | `number[]` | No | Optional shift IDs for permission bypass. When provided, checks if the requesting employee has open shift invitations or cross-location shift assignments, and bypasses normal area permission checks accordingly. Supports multiple shift IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null` | No | Cursor to fetch the next page of results. Base64 encoded value. Present only if more results are available. Empty string if this is the last page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  locationId?: number | null,
+  parentId?: number | null,
+  workType?: string | null,
+  isActive?: boolean | null,
+  exportCode?: string | null,
+  addressId?: number | null,
+  contactId?: number | null,
+  rosterSortOrder?: number | null,
+  isOnRoster?: boolean | null,
+  color?: string | null,
+  areaType?: string | null,
+  createdById?: number | null,
+  createdAt?: string | null,
+  modifiedAt?: string | null,
+  address?: {
+    id?: number | null,
+    street?: string | null,
+    state?: string | null,
+    postcode?: string | null,
+    country?: string | null,
+    verifiedAt?: string | null,
+    note?: string | null,
+    print?: string | null
+  } | null,
+  geo?: {
+    latitude?: number | null,
+    longitude?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByEmployee
+
+`areas.listByEmployee`
+
+List data based on employee id.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.areas.listByEmployee({ employeeId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Required: without it Deputy answers 400 "Employee id is required.". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  employeeId?: number | null,
+  areaId?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInUse
+
+`areas.listInUse`
+
+Fetch list of areas that being used in timesheet or roster.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.areas.listInUse({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationIds` | `number[]` | No | — |
+| `areaIds` | `number[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  areaId?: number | null,
+  usedInTimesheet?: boolean | null,
+  usedInRoster?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTrainedEmployees
+
+`areas.listTrainedEmployees`
+
+Fetch list of areas that an employee is trained in.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.areas.listTrainedEmployees({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `number` | No | — |
+| `locationIds` | `number[]` | No | — |
+| `shiftId` | `number` | No | — |
+| `filterAssignedAreas` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  areas?: number[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`areas.update`
+
+Update an existing area.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.areas.update({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `locationId` | `number` | No | — |
+| `parentId` | `number` | No | — |
+| `workType` | `string` | No | — |
+| `isActive` | `boolean` | No | — |
+| `exportCode` | `string` | No | — |
+| `addressId` | `number` | No | — |
+| `contactId` | `number` | No | — |
+| `rosterSortOrder` | `number` | No | — |
+| `isOnRoster` | `boolean` | No | — |
+| `color` | `string` | No | — |
+| `areaType` | `DEFAULT_AREA \| AREA_WITH_GEO` | No | — |
+| `createdById` | `number` | No | — |
+| `createdAt` | `string` | No | — |
+| `modifiedAt` | `string` | No | — |
+| `address` | `object` | No | — |
+| `geo` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  id?: number,
+  street?: string,
+  state?: string,
+  postcode?: string,
+  country?: string,
+  verifiedAt?: string,
+  note?: string,
+  print?: string
+}
+```
+</Accordion>
+
+<Accordion title="geo full type">
+
+```text
+{
+  latitude?: number,
+  longitude?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  locationId?: number | null,
+  parentId?: number | null,
+  workType?: string | null,
+  isActive?: boolean | null,
+  exportCode?: string | null,
+  addressId?: number | null,
+  contactId?: number | null,
+  rosterSortOrder?: number | null,
+  isOnRoster?: boolean | null,
+  color?: string | null,
+  areaType?: string | null,
+  createdById?: number | null,
+  createdAt?: string | null,
+  modifiedAt?: string | null,
+  address?: {
+    id?: number | null,
+    street?: string | null,
+    state?: string | null,
+    postcode?: string | null,
+    country?: string | null,
+    verifiedAt?: string | null,
+    note?: string | null,
+    print?: string | null
+  } | null,
+  geo?: {
+    latitude?: number | null,
+    longitude?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

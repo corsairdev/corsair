@@ -1,0 +1,363 @@
+---
+title: "Wave API: Estimate Payments"
+sidebarTitle: "Estimate Payments"
+description: "Wave API reference for Estimate Payments: 5 `wave.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Wave API reference](/plugins/wave/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`estimatePayments.delete`
+
+Delete estimate manual payment. Runs the documented Wave GraphQL mutation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wave.api.estimatePayments.delete({
+	input: { id: 'QnVzaW5lc3M6MTIzNDU7RXN0aW1hdGU6MTIzNDU=' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `didSucceed` | `boolean \| null` | No | Indicates whether the action was successful. |
+| `inputErrors` | `object[] \| null` | No | Mutation validation errors. |
+
+<AccordionGroup>
+<Accordion title="inputErrors full type">
+
+```text
+{
+  path?: string[] | null,
+  message?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`estimatePayments.get`
+
+Get Estimate payment or refund Runs the documented Wave GraphQL query.
+
+**Risk:** `read`
+
+```ts
+await corsair.wave.api.estimatePayments.get({ businessId: 'QnVzaW5lc3M6MTIzNDU=', id: 'QnVzaW5lc3M6MTIzNDU7RXN0aW1hdGU6MTIzNDU=' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string` | Yes | The business that owns this resource. |
+| `id` | `string` | Yes | ID of estimate payment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the estimate payment. |
+| `paymentDate` | `string \| null` | No | Date payment was made for the Estimate associated with the estimate payment. |
+| `createdAt` | `string \| null` | No | When the payment was created. |
+| `modifiedAt` | `string \| null` | No | When the payment was last modified. |
+| `memo` | `string \| null` | No | Estimate Payment memo (notes) text. |
+| `amount` | `string \| null` | No | Amount paid for the Estimate associated with the Estimate Payment. |
+| `paymentAccountId` | `string \| null` | No | AccountId from where the funds are sourced from payment. |
+| `paymentMethod` | `string \| null` | No | Method of payment used to make payments for the Estimate associated with the Estimate Payment. |
+| `origin` | `string \| null` | No | Payment origin |
+| `state` | `string \| null` | No | Payment state |
+| `transactionType` | `string \| null` | No | Type of transaction |
+| `paymentProvider` | `string \| null` | No | Payment provider |
+| `paymentMethodId` | `string \| null` | No | Payment method ID |
+| `active` | `boolean \| null` | No | Active |
+| `transactionId` | `string \| null` | No | Payment platform ID |
+| `confirmationCode` | `string \| null` | No | Confirmation code |
+| `originPaymentId` | `string \| null` | No | Origin payment ID, set in case of a refund |
+
+
+
+---
+
+## record
+
+`estimatePayments.record`
+
+Create manual payment for an estimate deposit. Runs the documented Wave GraphQL mutation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wave.api.estimatePayments.record({
+	input: {
+		estimateId: 'QnVzaW5lc3M6MTIzNDU7RXN0aW1hdGU6MTIzNDU=',
+		paymentDate: '2026-03-30',
+		amount: '200.00',
+		paymentMethod: 'CASH',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  estimateId: string,
+  paymentDate: string,
+  amount: string | number,
+  paymentMethod: CASH | CHEQUE | CREDIT_CARD | OTHER | PAYPAL,
+  paymentAccountId?: string | null,
+  memo?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimatePayment` | `object \| null` | No | Entity that was created. |
+| `didSucceed` | `boolean \| null` | No | Indicates whether the action was successful. |
+| `inputErrors` | `object[] \| null` | No | Mutation validation errors. |
+
+<AccordionGroup>
+<Accordion title="estimatePayment full type">
+
+```text
+{
+  id?: string | null,
+  paymentDate?: string | null,
+  createdAt?: string | null,
+  modifiedAt?: string | null,
+  memo?: string | null,
+  amount?: string | null,
+  paymentAccountId?: string | null,
+  paymentMethod?: string | null,
+  origin?: string | null,
+  state?: string | null,
+  transactionType?: string | null,
+  paymentProvider?: string | null,
+  paymentMethodId?: string | null,
+  active?: boolean | null,
+  transactionId?: string | null,
+  confirmationCode?: string | null,
+  originPaymentId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="inputErrors full type">
+
+```text
+{
+  path?: string[] | null,
+  message?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendReceipt
+
+`estimatePayments.sendReceipt`
+
+Send a receipt for an estimate deposit payment. Runs the documented Wave GraphQL mutation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wave.api.estimatePayments.sendReceipt({
+	input: {
+		estimateId: 'QnVzaW5lc3M6MTIzNDU7RXN0aW1hdGU6MTIzNDU=',
+		estimatePaymentId: 'RXN0aW1hdGVwYXltZW50OjEyMzQ1',
+		to: ['jsmith@example.com'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  estimateId: string,
+  estimatePaymentId: string,
+  to: string[],
+  message?: string | null,
+  subject?: string | null,
+  attachPdf?: boolean | null,
+  ccMyself?: boolean | null,
+  fromAddress?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `didSucceed` | `boolean \| null` | No | Indicates whether the estimate deposit payment receipt was successfully queued for sending. |
+| `inputErrors` | `object[] \| null` | No | Mutation validation errors. |
+
+<AccordionGroup>
+<Accordion title="inputErrors full type">
+
+```text
+{
+  path?: string[] | null,
+  message?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`estimatePayments.update`
+
+Update manual payment for an estimate deposit. Runs the documented Wave GraphQL mutation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wave.api.estimatePayments.update({
+	input: { id: 'QnVzaW5lc3M6MTIzNDU7RXN0aW1hdGU6MTIzNDU=', estimateId: 'QnVzaW5lc3M6MTIzNDU7RXN0aW1hdGU6MTIzNDU=' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  id: string,
+  estimateId: string,
+  paymentDate?: string | null,
+  amount?: string | number | null,
+  paymentMethod?: CASH | CHEQUE | CREDIT_CARD | OTHER | PAYPAL | null,
+  paymentAccountId?: string | null,
+  memo?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimatePayment` | `object \| null` | No | Updated payment resource. |
+| `didSucceed` | `boolean \| null` | No | Indicates whether the action was successful. |
+| `inputErrors` | `object[] \| null` | No | Mutation validation errors. |
+
+<AccordionGroup>
+<Accordion title="estimatePayment full type">
+
+```text
+{
+  id?: string | null,
+  paymentDate?: string | null,
+  createdAt?: string | null,
+  modifiedAt?: string | null,
+  memo?: string | null,
+  amount?: string | null,
+  paymentAccountId?: string | null,
+  paymentMethod?: string | null,
+  origin?: string | null,
+  state?: string | null,
+  transactionType?: string | null,
+  paymentProvider?: string | null,
+  paymentMethodId?: string | null,
+  active?: boolean | null,
+  transactionId?: string | null,
+  confirmationCode?: string | null,
+  originPaymentId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="inputErrors full type">
+
+```text
+{
+  path?: string[] | null,
+  message?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

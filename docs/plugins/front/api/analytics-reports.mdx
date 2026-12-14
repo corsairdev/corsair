@@ -1,0 +1,167 @@
+---
+title: "Front API: Analytics Reports"
+sidebarTitle: "Analytics Reports"
+description: "Front API reference for Analytics Reports: 2 `front.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Front API reference](/plugins/front/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`analyticsReports.create`
+
+Create a new analytics report for a set of metrics over a specific time span. Different filters (e.g. Inbox v Tag v Teammates) will be joined with AND logic, but the IDs within a filter will be joined with OR logic (e.g. Inbox A or Inbox B, Tag A or Tag B). The report will be executed asynchronously. The response will include a link that can be used to retrieve the report status & result. Refer to the [Analytics](https://dev.frontapp.com/reference/analytics) topic for details about specific metrics. Required scope: `analytics:read`
+
+**Risk:** `write`
+
+```ts
+await corsair.front.api.analyticsReports.create({
+	start: 1,
+	end: 1,
+	metrics: ['num_new_segments'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `number` | Yes | Start time of the data to include in the export (seconds since 1970-01-01T00:00:00+00). Will be rounded down to the start of the day. |
+| `end` | `number` | Yes | End time of the data to include in the export (seconds since 1970-01-01T00:00:00+00). Will be rounded up to the end of the day. |
+| `timezone` | `string` | No | [IANA name](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) of the timezone to format the dates with. If omitted, the export will use Etc/UTC. |
+| `filters` | `object` | No | Resources to compute the analytics for. Defaults to all. |
+| `metrics` | `(num_new_segments \| num_active_accounts \| num_active_segments_full \| num_moved_into_inbox \| num_moved_out_of_inbox \| pct_tagged_conversations \| num_messages_sent \| num_messages_received \| avg_response_time \| avg_first_response_time \| avg_handle_time \| avg_total_reply_time \| avg_reaction_time \| num_replies_sent \| num_non_replies_sent \| num_segments_with_outbounds \| avg_first_reaction_time \| num_message_templates_sent \| pct_messages_with_message_templates \| pct_messages_with_customer_reply \| avg_resolution_time \| avg_replies_to_resolution \| pct_resolved_on_first_reply \| num_archived_segments \| num_archived_segments_with_reply \| num_resolved_segments \| num_unresolved_active_segments \| num_reopened_segments \| num_assigned_segments \| num_touched_segments \| avg_time_spent_open \| avg_time_spent_waiting \| avg_time_spent_resolved \| pct_csat_survey_satisfaction_overall \| pct_csat_survey_satisfaction \| avg_csat_survey_response_overall \| avg_csat_survey_response \| num_csat_survey_response_overall \| num_csat_survey_response \| num_smart_qa_reviews \| avg_smart_qa_score \| num_touched_segments_agent \| num_segments_with_agent_reply \| pct_segments_with_agent_reply \| num_agent_escalated_segments \| pct_agent_escalated_segments \| num_resolved_segments_standard \| num_resolved_segments_agent_only \| pct_resolved_segments_agent_only \| num_resolved_segments_teammate_only \| num_resolved_segments_hybrid \| avg_resolution_time_standard \| avg_resolution_time_agent_only \| avg_resolution_time_teammate_only \| avg_resolution_time_hybrid \| avg_replies_to_resolution_standard \| avg_replies_to_resolution_agent_only \| avg_replies_to_resolution_teammate_only \| avg_replies_to_resolution_hybrid \| pct_conversations_automated_by_agent \| avg_smart_qa_score_agent_only \| avg_smart_qa_score_teammate_only \| avg_smart_qa_score_hybrid \| num_smart_qa_reviews_agent_only \| num_smart_qa_reviews_teammate_only \| num_smart_qa_reviews_hybrid \| pct_csat_survey_satisfaction_agent_only \| pct_csat_survey_satisfaction_teammate_only \| pct_csat_survey_satisfaction_hybrid \| num_messages_with_reply_time_goal \| pct_met_reply_time_goals \| num_at_risk_reply_time_goals \| num_overdue_reply_time_goals \| avg_overdue_reply_time \| num_overdue_segments_at_end \| num_messages_with_resolution_time_goal \| pct_met_resolution_time_goals \| num_at_risk_resolution_time_goals \| num_overdue_resolution_time_goals \| avg_overdue_resolution_time \| num_segments_with_tag_changes \| num_tags_added \| num_tags_removed \| avg_tag_duration \| num_active_teammates \| num_open_segments_start \| num_workload_segments \| num_closed_segments \| num_open_segments_end \| num_new_tasks \| num_resolved_segments_task \| avg_resolution_time_task \| num_inbound_calls \| num_outbound_calls \| num_abandoned_calls \| num_missed_calls \| avg_call_talk_time \| avg_call_on_hold_time \| avg_call_queue_time)[]` | Yes | List of the metrics required. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  tag_ids: string[]
+} | {
+  teammate_ids: string[]
+} | {
+  channel_ids: string[]
+} | {
+  inbox_ids: string[]
+} | {
+  team_ids: string[]
+} | {
+  account_ids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `uid` | `string \| null` | No | The UID of the analytics report |
+| `status` | `string \| null` | No | Status of the report. |
+| `progress` | `number \| null` | No | Number ranging from 0 to 100 corresponding to the percentage of the analytics processed. |
+| `metrics` | `object[] \| null` | No | The metrics computed for the report. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metrics full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  value?: number | string | {
+    label?: string | null,
+    resource?: {
+      id?: string | null,
+      _links?: {
+        self?: string | null
+      } | null
+    } | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`analyticsReports.get`
+
+Fetch an analytics report. Refer to the [Analytics](https://dev.frontapp.com/reference/analytics) topic for details about specific metrics. Required scope: `analytics:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.analyticsReports.get({ report_uid: 'rpt_3qhl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report_uid` | `string` | Yes | The report UID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `uid` | `string \| null` | No | The UID of the analytics report |
+| `status` | `string \| null` | No | Status of the report. |
+| `progress` | `number \| null` | No | Number ranging from 0 to 100 corresponding to the percentage of the analytics processed. |
+| `metrics` | `object[] \| null` | No | The metrics computed for the report. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metrics full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  value?: number | string | {
+    label?: string | null,
+    resource?: {
+      id?: string | null,
+      _links?: {
+        self?: string | null
+      } | null
+    } | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

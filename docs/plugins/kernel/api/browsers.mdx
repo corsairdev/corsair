@@ -1,0 +1,4485 @@
+---
+title: "Kernel API: Browsers"
+sidebarTitle: "Browsers"
+description: "Kernel API reference for Browsers: 55 `kernel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Kernel API reference](/plugins/kernel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## computer.batch
+
+`browsers.computer.batch`
+
+Run a list of computer actions (click_mouse, type_text, press_key, scroll, move_mouse, drag_mouse, sleep and more) in order in one call; stops at the first error. Faster than one call per action.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.browsers.computer.batch({
+	id_or_name: 'htzv5orfit78e1m2biiifpbv',
+	actions: [{
+		type: 'click_mouse',
+		click_mouse: { x: 640, y: 360 },
+	}, {
+		type: 'type_text',
+		type_text: { text: 'hello' },
+	}, {
+		type: 'press_key',
+		press_key: {
+			keys: ['Return'],
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `actions` | `object[]` | Yes | Ordered list of actions to execute. Execution stops on the first error. |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+{
+  click_mouse?: {
+    button?: left | right | middle | back | forward,
+    click_type?: down | up | click,
+    hold_keys?: string[],
+    num_clicks?: number,
+    y: number,
+    x: number
+  },
+  drag_mouse?: {
+    button?: left | middle | right,
+    delay?: number,
+    duration_ms?: number,
+    hold_keys?: string[],
+    path: number[][],
+    smooth?: boolean,
+    step_delay_ms?: number,
+    steps_per_segment?: number
+  },
+  move_mouse?: {
+    duration_ms?: number,
+    hold_keys?: string[],
+    smooth?: boolean,
+    y: number,
+    x: number
+  },
+  press_key?: {
+    duration?: number,
+    hold_keys?: string[],
+    keys: string[]
+  },
+  scroll?: {
+    delta_x?: number,
+    delta_y?: number,
+    hold_keys?: string[],
+    y: number,
+    x: number
+  },
+  set_cursor?: {
+    hidden: boolean
+  },
+  sleep?: {
+    duration_ms: number
+  },
+  type: click_mouse | move_mouse | type_text | press_key | scroll | drag_mouse | set_cursor | sleep,
+  type_text?: {
+    delay?: number,
+    text: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kernel accepted the call; it answers with no body. |
+
+
+
+---
+
+## computer.captureScreenshot
+
+`browsers.computer.captureScreenshot`
+
+Take a PNG screenshot of the browser screen (optionally a region). Headful browsers only: a headless browser has no window, so this returns an empty screen; there, use page.screenshot() inside browsers.playwright.execute. Returns a file: on Corsair it is saved to Files and comes back with a fileId.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.browsers.computer.captureScreenshot({ id_or_name: 'htzv5orfit78e1m2biiifpbv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `region` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="region full type">
+
+```text
+{
+  height: number,
+  y: number,
+  width: number,
+  x: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## computer.clickMouse
+
+`browsers.computer.clickMouse`
+
+Click at screen coordinates x, y (left, right or middle button; num_clicks for double-click).
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.browsers.computer.clickMouse({ id_or_name: 'htzv5orfit78e1m2biiifpbv', x: 640, y: 360 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `button` | `left \| right \| middle \| back \| forward` | No | Mouse button to interact with |
+| `click_type` | `down \| up \| click` | No | Type of click action |
+| `hold_keys` | `string[]` | No | Modifier keys to hold during the click |
+| `num_clicks` | `number` | No | Number of times to repeat the click |
+| `y` | `number` | Yes | Y coordinate of the click position |
+| `x` | `number` | Yes | X coordinate of the click position |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kernel accepted the call; it answers with no body. |
+
+
+
+---
+
+## computer.dragMouse
+
+`browsers.computer.dragMouse`
+
+Press the mouse, drag it along a path of [x, y] points, and release.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.browsers.computer.dragMouse({
+	id_or_name: 'htzv5orfit78e1m2biiifpbv',
+	path: [[100, 100], [300, 100]],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `button` | `left \| middle \| right` | No | Mouse button to drag with |
+| `delay` | `number` | No | Delay in milliseconds between button down and starting to move along the path. |
+| `duration_ms` | `number` | No | Target total duration in milliseconds for the entire drag movement when smooth=true. Omit for automatic timing based on total path length. |
+| `hold_keys` | `string[]` | No | Modifier keys to hold during the drag |
+| `path` | `number[][]` | Yes | Ordered list of [x, y] coordinate pairs to move through while dragging. Must contain at least 2 points. |
+| `smooth` | `boolean` | No | Use human-like Bezier curves between path waypoints instead of linear interpolation. When true, steps_per_segment and step_delay_ms are ignored. |
+| `step_delay_ms` | `number` | No | Delay in milliseconds between relative steps while dragging (not the initial delay). |
+| `steps_per_segment` | `number` | No | Number of relative move steps per segment in the path. Minimum 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kernel accepted the call; it answers with no body. |
+
+
+
+---
+
+## computer.getMousePosition
+
+`browsers.computer.getMousePosition`
+
+Get the mouse cursor's current screen coordinates.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.browsers.computer.getMousePosition({ id_or_name: 'htzv5orfit78e1m2biiifpbv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `y` | `number \| null` | No | Y coordinate of the cursor |
+| `x` | `number \| null` | No | X coordinate of the cursor |
+
+
+
+---
+
+## computer.moveMouse
+
+`browsers.computer.moveMouse`
+
+Move the mouse cursor to screen coordinates x, y (hover).
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.browsers.computer.moveMouse({ id_or_name: 'htzv5orfit78e1m2biiifpbv', x: 640, y: 360 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `duration_ms` | `number` | No | Target total duration in milliseconds for the mouse movement when smooth=true. Omit for automatic timing based on distance. |
+| `hold_keys` | `string[]` | No | Modifier keys to hold during the move |
+| `smooth` | `boolean` | No | Use human-like Bezier curve path instead of instant mouse movement. |
+| `y` | `number` | Yes | Y coordinate to move the cursor to |
+| `x` | `number` | Yes | X coordinate to move the cursor to |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kernel accepted the call; it answers with no body. |
+
+
+
+---
+
+## computer.pressKey
+
+`browsers.computer.pressKey`
+
+Press keys or a combination on the browser's keyboard, e.g. ["Return"] or ["Ctrl+a"] (X keysym names).
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.browsers.computer.pressKey({
+	id_or_name: 'htzv5orfit78e1m2biiifpbv',
+	keys: ['Ctrl+a'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `duration` | `number` | No | Duration to hold the keys down in milliseconds. If omitted or 0, keys are tapped. |
+| `hold_keys` | `string[]` | No | Optional modifier keys to hold during the key press sequence. |
+| `keys` | `string[]` | Yes | List of key symbols to press. Each item should be a key symbol supported by xdotool (see X11 keysym definitions). Examples include "Return", "Shift", "Ctrl", "Alt", "F5". Items in this list could also be combinations, e.g. "Ctrl+t" or "Ctrl+Shift+Tab". Use X11 names for punctuation in combinations, such as "Ctrl+minus" or "Ctrl+plus". A literal hyphen is also accepted as an alias, so "Ctrl+-" is normalized to "Ctrl+minus". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kernel accepted the call; it answers with no body. |
+
+
+
+---
+
+## computer.readClipboard
+
+`browsers.computer.readClipboard`
+
+Read the text on the browser VM's clipboard.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.browsers.computer.readClipboard({ id_or_name: 'htzv5orfit78e1m2biiifpbv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string \| null` | No | Current clipboard text content |
+
+
+
+---
+
+## computer.scroll
+
+`browsers.computer.scroll`
+
+Scroll the mouse wheel by delta_x/delta_y at screen coordinates x, y.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.browsers.computer.scroll({
+	id_or_name: 'htzv5orfit78e1m2biiifpbv',
+	x: 640,
+	y: 360,
+	delta_y: 5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `delta_x` | `number` | No | Horizontal scroll amount in xdotool "wheel units." Positive scrolls right, negative scrolls left. |
+| `delta_y` | `number` | No | Vertical scroll amount in xdotool "wheel units." Positive scrolls down, negative scrolls up. |
+| `hold_keys` | `string[]` | No | Modifier keys to hold during the scroll |
+| `y` | `number` | Yes | Y coordinate at which to perform the scroll |
+| `x` | `number` | Yes | X coordinate at which to perform the scroll |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kernel accepted the call; it answers with no body. |
+
+
+
+---
+
+## computer.setCursorVisibility
+
+`browsers.computer.setCursorVisibility`
+
+Show or hide the mouse cursor in screenshots and live view.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.browsers.computer.setCursorVisibility({ id_or_name: 'htzv5orfit78e1m2biiifpbv', hidden: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `hidden` | `boolean` | Yes | Whether the cursor should be hidden or visible |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | Indicates success. |
+
+
+
+---
+
+## computer.typeText
+
+`browsers.computer.typeText`
+
+Type text into the focused field, as keystrokes (optional delay between keys).
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.browsers.computer.typeText({ id_or_name: 'htzv5orfit78e1m2biiifpbv', text: 'hello' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `delay` | `number` | No | Delay in milliseconds between keystrokes |
+| `text` | `string` | Yes | Text to type on the browser instance |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kernel accepted the call; it answers with no body. |
+
+
+
+---
+
+## computer.writeClipboard
+
+`browsers.computer.writeClipboard`
+
+Put text on the browser VM's clipboard.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.browsers.computer.writeClipboard({ id_or_name: 'htzv5orfit78e1m2biiifpbv', text: 'hello' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `text` | `string` | Yes | Text to write to the system clipboard |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kernel accepted the call; it answers with no body. |
+
+
+
+---
+
+## create
+
+`browsers.create`
+
+Start a cloud Chromium browser and get its session_id, cdp_ws_url and browser_live_view_url. Use headless: true unless a person must watch or take over: headless costs about 8x less ($0.06/h vs $0.48/h) and has no live view. stealth: true (or captcha_solver + proxy) helps on bot-protected sites. Pass profile &#123;name, save_changes: true&#125; to start signed in and keep new cookies; the profile is saved when the browser is deleted. start_url opens a page. A browser bills per second while it is active (a CDP, live view or computer-control connection), drops to unbilled standby after about 10 s idle, and is deleted after timeout_seconds of standby (default 60). It holds one of the org's concurrent-browser slots until deleted, so call browsers.delete when done.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.browsers.create({
+	headless: true,
+	stealth: true,
+	timeout_seconds: 120,
+	start_url: 'https://example.com',
+	profile: { name: 'acme-login', save_changes: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `captcha_solver` | `object` | No | — |
+| `chrome_policy` | `object` | No | Custom Chrome enterprise policy overrides applied to this browser session. Keys are Chrome enterprise policy names; values must match their expected types. Blocked: kernel-managed policies (extensions, proxy, CDP/automation). See https://chromeenterprise.google/policies/ |
+| `extensions` | `object[]` | No | List of browser extensions to load into the session. Provide each by id or name. |
+| `fingerprint` | `object` | No | — |
+| `gpu` | `boolean` | No | If true, enables GPU acceleration for the browser session. Requires Start-Up or Enterprise plan, headless=false, and region=us-east. |
+| `headless` | `boolean` | No | If true, launches the browser using a headless image (no VNC/GUI). Defaults to false. |
+| `invocation_id` | `string` | No | action invocation ID |
+| `kiosk_mode` | `boolean` | No | If true, launches the browser in kiosk mode to hide address bar and tabs in live view. |
+| `location` | `object` | No | — |
+| `memory` | `1GiB \| 2GiB \| 4GiB \| 8GiB \| 16GiB` | No | — |
+| `name` | `string` | No | Optional human-readable name for the browser session, used to find it later in the dashboard. Must be unique among active sessions within the project. Can be changed later via PATCH /browsers/&#123;id_or_name&#125;. |
+| `network` | `object` | No | — |
+| `profile` | `object` | No | — |
+| `proxy` | `object` | No | — |
+| `proxy_id` | `string` | No | Optional proxy to associate to the browser session. Must reference a proxy in the same project as the browser session. Deprecated in favor of proxy. |
+| `region` | `us-east \| us-west \| eu-west \| ap-southeast` | No | — |
+| `start_replay` | `boolean` | No | Start replay recording as part of creating this browser session. |
+| `start_url` | `string` | No | Optional URL to open when the browser session is created. Navigation is best-effort, so navigation failures do not prevent the session from being created. |
+| `stealth` | `boolean` | No | If true, enables the CAPTCHA solver and, when proxy is omitted, uses Kernel's default stealth proxy. Defaults to false. Equivalent to captcha_solver.enabled=true with proxy.mode=default. Cannot be combined with captcha_solver.enabled=false. Deprecated in favor of captcha_solver and proxy. |
+| `tags` | `Record<string, string>` | No | — |
+| `telemetry` | `object \| null` | No | — |
+| `timeout_seconds` | `number` | No | The number of seconds of inactivity before the browser session is terminated. Activity includes CDP connections and live view connections. Defaults to 60 seconds. Minimum allowed is 10 seconds. Maximum allowed is 259200 (72 hours). We check for inactivity every 5 seconds, so the actual timeout behavior you will see is +/- 5 seconds around the specified value. |
+| `vaults` | `object[]` | No | Project-scoped vaults to link to the browser session. Links are immutable after creation. |
+| `video_memory` | `3GiB \| 6GiB \| 2GiB \| 4GiB` | No | — |
+| `viewport` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="captcha_solver full type">
+
+```text
+{
+  enabled: boolean
+}
+```
+</Accordion>
+
+<Accordion title="chrome_policy full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="extensions full type">
+
+```text
+{
+  id?: string,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="fingerprint full type">
+
+```text
+{
+  os: linux | macos
+}
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  locale?: string,
+  timezone?: string
+}
+```
+</Accordion>
+
+<Accordion title="network full type">
+
+```text
+{
+  allowed_hosts?: string[],
+  allowlist_state?: {
+    base_revision?: string,
+    mutation_id?: string,
+    revision: string
+  },
+  private_hosts?: string[],
+  proxy_routes?: {
+    hosts: string[],
+    proxy: {
+      id?: string,
+      name?: string
+    }
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="profile full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  save_changes?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="proxy full type">
+
+```text
+{
+  id?: string,
+  mode?: direct | default,
+  name?: string
+}
+```
+</Accordion>
+
+<Accordion title="telemetry full type">
+
+```text
+{
+  browser?: {
+    captcha?: {
+      enabled?: boolean
+    },
+    connection?: {
+      enabled?: boolean
+    },
+    console?: {
+      enabled?: boolean
+    },
+    control?: {
+      cdp?: {
+        excluded_methods?: (Input.dispatchMouseEvent | Input.dispatchKeyEvent | Input.insertText | Input.imeSetComposition | Input.dispatchTouchEvent | Input.dispatchDragEvent | Input.cancelDragging | Input.emulateTouchFromMouseEvent | Input.synthesizePinchGesture | Input.synthesizeScrollGesture | Input.synthesizeTapGesture | DOM.setFileInputFiles | DOM.focus | DOM.scrollIntoViewIfNeeded | Page.bringToFront | Page.captureScreenshot | Page.captureSnapshot | Page.handleJavaScriptDialog | Page.navigate | Page.navigateToHistoryEntry | Page.reload | Page.printToPDF | Page.startScreencast | Page.stopScreencast | Page.stopLoading | Page.close | Page.setWebLifecycleState | Target.activateTarget | Target.closeTarget | Target.createTarget | Target.createBrowserContext | Target.disposeBrowserContext | Target.openDevTools | Browser.cancelDownload | Browser.close | Browser.setWindowBounds | Browser.setContentsSize | Autofill.trigger)[]
+      },
+      enabled?: boolean
+    },
+    interaction?: {
+      enabled?: boolean
+    },
+    network?: {
+      enabled?: boolean
+    },
+    page?: {
+      enabled?: boolean
+    },
+    platform?: {
+      enabled?: boolean
+    },
+    screenshot?: {
+      enabled?: boolean
+    },
+    system?: {
+      enabled?: boolean
+    }
+  },
+  enabled?: boolean,
+  export?: {
+    otlp?: {
+      destination?: {
+        id?: string,
+        name?: string
+      },
+      enabled?: boolean
+    }
+  },
+  storage?: {
+    enabled?: boolean
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="vaults full type">
+
+```text
+{
+  id?: string,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="viewport full type">
+
+```text
+{
+  height: number,
+  refresh_rate?: number,
+  width: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `base_url` | `string \| null` | No | Metro-API HTTP base URL for this browser session. |
+| `browser_live_view_url` | `string \| null` | No | Remote URL for live viewing the browser session. Only available for non-headless browsers. |
+| `captcha_solver` | `object \| null` | No | — |
+| `cdp_ws_url` | `string \| null` | No | Websocket URL for Chrome DevTools Protocol connections to the browser session |
+| `chrome_policy` | `object \| null` | No | Custom Chrome enterprise policy overrides that were applied to this browser session, if any. Echoed back for verification. Keys are Chrome enterprise policy names. |
+| `cost` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | When the browser session was created. |
+| `deleted_at` | `string \| null` | No | When the browser session was soft-deleted. Only present for deleted sessions. |
+| `fingerprint` | `object \| null` | No | — |
+| `gpu` | `boolean \| null` | No | Whether GPU acceleration is enabled for the browser session (only supported for headful sessions). |
+| `headless` | `boolean \| null` | No | Whether the browser session is running in headless mode. |
+| `kiosk_mode` | `boolean \| null` | No | Whether the browser session is running in kiosk mode. |
+| `leased_at` | `string \| null` | No | When the pooled browser session was last leased. Only present for leased pooled sessions. |
+| `location` | `object \| null` | No | — |
+| `memory` | `string \| null` | No | — |
+| `name` | `string \| null` | No | Human-readable name of the browser session, if one was set at creation. |
+| `network` | `object \| null` | No | — |
+| `pool` | `object \| null` | No | — |
+| `profile` | `object \| null` | No | — |
+| `profile_save_changes` | `boolean \| null` | No | Whether changes made during this browser session are saved back to its profile when the session ends. Omitted when no profile is attached. |
+| `proxy` | `object \| null` | No | — |
+| `proxy_id` | `string \| null` | No | ID of the proxy associated with this browser session, if any. Deprecated in favor of proxy. |
+| `region` | `string \| null` | No | — |
+| `replay` | `object \| null` | No | — |
+| `session_id` | `string \| null` | No | Unique identifier for the browser session |
+| `start_url` | `string \| null` | No | URL the session was most recently asked to navigate to, if any. Recorded for debugging. Navigation is fire-and-forget — the URL is dispatched to the browser without waiting for it to load, and any errors (DNS failure, bad status, timeout) are silently dropped. Captures what was requested, not what the browser actually loaded. |
+| `stealth` | `boolean \| null` | No | Whether the browser session has CAPTCHA solving enabled, in which case proxy.mode=default uses Kernel's default stealth proxy. A browser created with only captcha_solver reports true with proxy.mode=direct. Deprecated in favor of captcha_solver and proxy. |
+| `tags` | `Record<string, string> \| null` | No | — |
+| `telemetry` | `object \| null` | No | — |
+| `timeout_seconds` | `number \| null` | No | The number of seconds of inactivity before the browser session is terminated. |
+| `usage` | `object \| null` | No | — |
+| `usage_status` | `string \| null` | No | — |
+| `vaults` | `object[] \| null` | No | Vaults linked when the browser session was created. |
+| `video_memory` | `string \| null` | No | — |
+| `viewport` | `object \| null` | No | — |
+| `webdriver_ws_url` | `string \| null` | No | Websocket URL for WebDriver BiDi connections to the browser session |
+
+<AccordionGroup>
+<Accordion title="captcha_solver full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chrome_policy full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="cost full type">
+
+```text
+{
+  as_of?: string | null,
+  estimated_usage_spend_usd?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fingerprint full type">
+
+```text
+{
+  os?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  locale?: string | null,
+  locale_source?: string | null,
+  timezone?: string | null,
+  timezone_source?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="network full type">
+
+```text
+{
+  allowed_hosts?: string[] | null,
+  allowlist_state?: {
+    base_revision?: string | null,
+    mutation_id?: string | null,
+    revision?: string | null
+  } | null,
+  private_hosts?: string[] | null,
+  proxy_routes?: {
+    hosts?: string[] | null,
+    proxy?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pool full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="profile full type">
+
+```text
+{
+  created_at?: string | null,
+  id?: string | null,
+  last_used_at?: string | null,
+  name?: string | null | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="proxy full type">
+
+```text
+{
+  id?: string | null,
+  mode?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replay full type">
+
+```text
+{
+  finished_at?: string | null | null,
+  replay_id?: string | null,
+  replay_view_url?: string | null,
+  started_at?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="telemetry full type">
+
+```text
+{
+  browser?: {
+    captcha?: {
+      enabled?: boolean | null
+    } | null,
+    connection?: {
+      enabled?: boolean | null
+    } | null,
+    console?: {
+      enabled?: boolean | null
+    } | null,
+    control?: {
+      cdp?: {
+        excluded_methods?: string[] | null
+      } | null,
+      enabled?: boolean | null
+    } | null,
+    interaction?: {
+      enabled?: boolean | null
+    } | null,
+    network?: {
+      enabled?: boolean | null
+    } | null,
+    page?: {
+      enabled?: boolean | null
+    } | null,
+    platform?: {
+      enabled?: boolean | null
+    } | null,
+    screenshot?: {
+      enabled?: boolean | null
+    } | null,
+    system?: {
+      enabled?: boolean | null
+    } | null
+  } | null,
+  export?: {
+    otlp?: {
+      destination?: string | null,
+      enabled?: boolean | null
+    } | null
+  } | null,
+  storage?: {
+    enabled?: boolean | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  uptime_ms?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vaults full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="viewport full type">
+
+```text
+{
+  height?: number | null,
+  refresh_rate?: number | null,
+  width?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## curl
+
+`browsers.curl`
+
+Send an HTTP request from inside the browser (its cookies, proxy and network fingerprint) and get status, headers and body back. Handy for an API call that needs the signed-in session.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.browsers.curl({ id_or_name: 'htzv5orfit78e1m2biiifpbv', url: 'https://example.com/api/me', method: 'GET' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `body` | `string` | No | Request body (for POST/PUT/PATCH). |
+| `headers` | `Record<string, string>` | No | Custom headers merged with browser defaults. |
+| `method` | `GET \| HEAD \| POST \| PUT \| PATCH \| DELETE \| OPTIONS` | No | HTTP method. |
+| `response_encoding` | `utf8 \| base64` | No | Encoding for the response body. Use base64 for binary content. |
+| `timeout_ms` | `number` | No | Request timeout in milliseconds. |
+| `url` | `string` | Yes | Target URL (must be http or https). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `string \| null` | No | Response body (UTF-8 string or base64 depending on request). |
+| `duration_ms` | `number \| null` | No | Total request duration in milliseconds. |
+| `headers` | `Record<string, string[]> \| null` | No | Response headers (multi-value). |
+| `status` | `number \| null` | No | HTTP status code from target. |
+
+
+
+---
+
+## delete
+
+`browsers.delete`
+
+End a browser session now and stop its billing; frees its concurrency slot. If it was started with profile save_changes: true, the cookies and storage are saved to the profile first. Cannot be undone: the session, its tabs and its files are gone.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.browsers.delete({ id_or_name: 'htzv5orfit78e1m2biiifpbv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kernel accepted the call; it answers with no body. |
+
+
+
+---
+
+## fs.createDirectory
+
+`browsers.fs.createDirectory`
+
+Create a directory (and its parents) in the browser VM.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.browsers.fs.createDirectory({ id_or_name: 'htzv5orfit78e1m2biiifpbv', path: '/tmp/downloads/report.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `mode` | `string` | No | Optional directory mode (octal string, e.g. 755). Defaults to 755. |
+| `path` | `string` | Yes | Absolute directory path to create. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kernel accepted the call; it answers with no body. |
+
+
+
+---
+
+## fs.deleteDirectory
+
+`browsers.fs.deleteDirectory`
+
+Delete a directory and everything in it from the browser VM.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kernel.api.browsers.fs.deleteDirectory({ id_or_name: 'htzv5orfit78e1m2biiifpbv', path: '/tmp/downloads/report.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `path` | `string` | Yes | Absolute path to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kernel accepted the call; it answers with no body. |
+
+
+
+---
+
+## fs.deleteFile
+
+`browsers.fs.deleteFile`
+
+Delete a file from the browser VM.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kernel.api.browsers.fs.deleteFile({ id_or_name: 'htzv5orfit78e1m2biiifpbv', path: '/tmp/downloads/report.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `path` | `string` | Yes | Absolute path to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kernel accepted the call; it answers with no body. |
+
+
+
+---
+
+## fs.downloadDirZip
+
+`browsers.fs.downloadDirZip`
+
+Download a directory from the browser VM as a zip. Returns a file: on Corsair it is saved to Files and comes back with a fileId.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.browsers.fs.downloadDirZip({ id_or_name: 'htzv5orfit78e1m2biiifpbv', path: '/tmp/downloads/report.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `path` | `string` | Yes | Absolute directory path to archive and download. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## fs.fileInfo
+
+`browsers.fs.fileInfo`
+
+Get a file's or directory's size, mode and modified time in the browser VM.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.browsers.fs.fileInfo({ id_or_name: 'htzv5orfit78e1m2biiifpbv', path: '/tmp/downloads/report.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `path` | `string` | Yes | Absolute path of the file or directory. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `is_dir` | `boolean \| null` | No | Whether the path is a directory. |
+| `mod_time` | `string \| null` | No | Last modification time. |
+| `mode` | `string \| null` | No | File mode bits (e.g., "drwxr-xr-x" or "-rw-r--r--"). |
+| `name` | `string \| null` | No | Base name of the file or directory. |
+| `path` | `string \| null` | No | Absolute path. |
+| `size_bytes` | `number \| null` | No | Size in bytes. 0 for directories. |
+
+
+
+---
+
+## fs.listFiles
+
+`browsers.fs.listFiles`
+
+List the files and folders in a directory of the browser VM, with sizes and times.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.browsers.fs.listFiles({ id_or_name: 'htzv5orfit78e1m2biiifpbv', path: '/tmp/downloads' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `path` | `string` | Yes | Absolute directory path. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  is_dir?: boolean | null,
+  mod_time?: string | null,
+  mode?: string | null,
+  name?: string | null,
+  path?: string | null,
+  size_bytes?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## fs.move
+
+`browsers.fs.move`
+
+Move or rename a file or directory in the browser VM.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.browsers.fs.move({ id_or_name: 'htzv5orfit78e1m2biiifpbv', src_path: '/tmp/downloads/report.pdf', dest_path: '/tmp/archive/report.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `dest_path` | `string` | Yes | Absolute destination path. |
+| `src_path` | `string` | Yes | Absolute source path. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kernel accepted the call; it answers with no body. |
+
+
+
+---
+
+## fs.readFile
+
+`browsers.fs.readFile`
+
+Read a file from the browser VM (for example a download in /tmp/downloads). Returns a file: on Corsair it is saved to Files and comes back with a fileId.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.browsers.fs.readFile({ id_or_name: 'htzv5orfit78e1m2biiifpbv', path: '/tmp/downloads/report.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `path` | `string` | Yes | Absolute file path to read. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## fs.setFilePermissions
+
+`browsers.fs.setFilePermissions`
+
+Change a file's mode or owner in the browser VM.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.browsers.fs.setFilePermissions({ id_or_name: 'htzv5orfit78e1m2biiifpbv', path: '/tmp/downloads/report.pdf', mode: '0644' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `group` | `string` | No | New group name or GID. |
+| `mode` | `string` | Yes | File mode bits (octal string, e.g. 644). |
+| `owner` | `string` | No | New owner username or UID. |
+| `path` | `string` | Yes | Absolute path whose permissions are to be changed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kernel accepted the call; it answers with no body. |
+
+
+
+---
+
+## fs.upload
+
+`browsers.fs.upload`
+
+Upload one or more files into the browser VM, each &#123;file, dest_path&#125;; a file is a public URL, &#123;url&#125; or &#123;base64&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.browsers.fs.upload({
+	id_or_name: 'htzv5orfit78e1m2biiifpbv',
+	files: [{ dest_path: '/tmp/uploads/invoice.pdf', file: 'https://example.com/invoice.pdf' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `files` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  dest_path: string,
+  file: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  } | custom
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kernel accepted the call; it answers with no body. |
+
+
+
+---
+
+## fs.uploadZip
+
+`browsers.fs.uploadZip`
+
+Upload a zip archive and unpack it into dest_path in the browser VM.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.browsers.fs.uploadZip({ id_or_name: 'htzv5orfit78e1m2biiifpbv', zip_file: 'https://example.com/archive.zip', dest_path: '/tmp/archive/report.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `dest_path` | `string` | Yes | Absolute destination directory to extract the archive to. |
+| `zip_file` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="zip_file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kernel accepted the call; it answers with no body. |
+
+
+
+---
+
+## fs.watch.start
+
+`browsers.fs.watch.start`
+
+Start watching a directory in the browser VM for changes; returns a watch_id. Kernel streams the events (not available here), so poll browsers.fs.listFiles instead when you can.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.browsers.fs.watch.start({ id_or_name: 'htzv5orfit78e1m2biiifpbv', path: '/tmp/downloads/report.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `path` | `string` | Yes | Directory to watch. |
+| `recursive` | `boolean` | No | Whether to watch recursively. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watch_id` | `string \| null` | No | Unique identifier for the directory watch |
+
+
+
+---
+
+## fs.watch.stop
+
+`browsers.fs.watch.stop`
+
+Stop a directory watch by its watch_id.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.browsers.fs.watch.stop({ id_or_name: 'htzv5orfit78e1m2biiifpbv', watch_id: 'watch_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `watch_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kernel accepted the call; it answers with no body. |
+
+
+
+---
+
+## fs.writeFile
+
+`browsers.fs.writeFile`
+
+Write a file into the browser VM at path (creates or replaces it). Pass the contents as a URL or &#123;base64&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.browsers.fs.writeFile({
+	id_or_name: 'htzv5orfit78e1m2biiifpbv',
+	path: '/tmp/notes.txt',
+	file: { base64: 'aGVsbG8=', filename: 'notes.txt' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `path` | `string` | Yes | Destination absolute file path. |
+| `mode` | `string` | No | Optional file mode (octal string, e.g. 644). Defaults to 644. |
+| `file` | `string \| object \| custom` | Yes | The file contents to write. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kernel accepted the call; it answers with no body. |
+
+
+
+---
+
+## get
+
+`browsers.get`
+
+Get a browser session: status, URLs (cdp_ws_url, browser_live_view_url), profile, proxy, timeout and usage cost so far.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.browsers.get({ id_or_name: 'htzv5orfit78e1m2biiifpbv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `include_deleted` | `boolean` | No | When true, includes soft-deleted browser sessions in the lookup. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `base_url` | `string \| null` | No | Metro-API HTTP base URL for this browser session. |
+| `browser_live_view_url` | `string \| null` | No | Remote URL for live viewing the browser session. Only available for non-headless browsers. |
+| `captcha_solver` | `object \| null` | No | — |
+| `cdp_ws_url` | `string \| null` | No | Websocket URL for Chrome DevTools Protocol connections to the browser session |
+| `chrome_policy` | `object \| null` | No | Custom Chrome enterprise policy overrides that were applied to this browser session, if any. Echoed back for verification. Keys are Chrome enterprise policy names. |
+| `cost` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | When the browser session was created. |
+| `deleted_at` | `string \| null` | No | When the browser session was soft-deleted. Only present for deleted sessions. |
+| `fingerprint` | `object \| null` | No | — |
+| `gpu` | `boolean \| null` | No | Whether GPU acceleration is enabled for the browser session (only supported for headful sessions). |
+| `headless` | `boolean \| null` | No | Whether the browser session is running in headless mode. |
+| `kiosk_mode` | `boolean \| null` | No | Whether the browser session is running in kiosk mode. |
+| `leased_at` | `string \| null` | No | When the pooled browser session was last leased. Only present for leased pooled sessions. |
+| `location` | `object \| null` | No | — |
+| `memory` | `string \| null` | No | — |
+| `name` | `string \| null` | No | Human-readable name of the browser session, if one was set at creation. |
+| `network` | `object \| null` | No | — |
+| `pool` | `object \| null` | No | — |
+| `profile` | `object \| null` | No | — |
+| `profile_save_changes` | `boolean \| null` | No | Whether changes made during this browser session are saved back to its profile when the session ends. Omitted when no profile is attached. |
+| `proxy` | `object \| null` | No | — |
+| `proxy_id` | `string \| null` | No | ID of the proxy associated with this browser session, if any. Deprecated in favor of proxy. |
+| `region` | `string \| null` | No | — |
+| `replay` | `object \| null` | No | — |
+| `session_id` | `string \| null` | No | Unique identifier for the browser session |
+| `start_url` | `string \| null` | No | URL the session was most recently asked to navigate to, if any. Recorded for debugging. Navigation is fire-and-forget — the URL is dispatched to the browser without waiting for it to load, and any errors (DNS failure, bad status, timeout) are silently dropped. Captures what was requested, not what the browser actually loaded. |
+| `stealth` | `boolean \| null` | No | Whether the browser session has CAPTCHA solving enabled, in which case proxy.mode=default uses Kernel's default stealth proxy. A browser created with only captcha_solver reports true with proxy.mode=direct. Deprecated in favor of captcha_solver and proxy. |
+| `tags` | `Record<string, string> \| null` | No | — |
+| `telemetry` | `object \| null` | No | — |
+| `timeout_seconds` | `number \| null` | No | The number of seconds of inactivity before the browser session is terminated. |
+| `usage` | `object \| null` | No | — |
+| `usage_status` | `string \| null` | No | — |
+| `vaults` | `object[] \| null` | No | Vaults linked when the browser session was created. |
+| `video_memory` | `string \| null` | No | — |
+| `viewport` | `object \| null` | No | — |
+| `webdriver_ws_url` | `string \| null` | No | Websocket URL for WebDriver BiDi connections to the browser session |
+
+<AccordionGroup>
+<Accordion title="captcha_solver full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chrome_policy full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="cost full type">
+
+```text
+{
+  as_of?: string | null,
+  estimated_usage_spend_usd?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fingerprint full type">
+
+```text
+{
+  os?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  locale?: string | null,
+  locale_source?: string | null,
+  timezone?: string | null,
+  timezone_source?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="network full type">
+
+```text
+{
+  allowed_hosts?: string[] | null,
+  allowlist_state?: {
+    base_revision?: string | null,
+    mutation_id?: string | null,
+    revision?: string | null
+  } | null,
+  private_hosts?: string[] | null,
+  proxy_routes?: {
+    hosts?: string[] | null,
+    proxy?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pool full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="profile full type">
+
+```text
+{
+  created_at?: string | null,
+  id?: string | null,
+  last_used_at?: string | null,
+  name?: string | null | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="proxy full type">
+
+```text
+{
+  id?: string | null,
+  mode?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replay full type">
+
+```text
+{
+  finished_at?: string | null | null,
+  replay_id?: string | null,
+  replay_view_url?: string | null,
+  started_at?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="telemetry full type">
+
+```text
+{
+  browser?: {
+    captcha?: {
+      enabled?: boolean | null
+    } | null,
+    connection?: {
+      enabled?: boolean | null
+    } | null,
+    console?: {
+      enabled?: boolean | null
+    } | null,
+    control?: {
+      cdp?: {
+        excluded_methods?: string[] | null
+      } | null,
+      enabled?: boolean | null
+    } | null,
+    interaction?: {
+      enabled?: boolean | null
+    } | null,
+    network?: {
+      enabled?: boolean | null
+    } | null,
+    page?: {
+      enabled?: boolean | null
+    } | null,
+    platform?: {
+      enabled?: boolean | null
+    } | null,
+    screenshot?: {
+      enabled?: boolean | null
+    } | null,
+    system?: {
+      enabled?: boolean | null
+    } | null
+  } | null,
+  export?: {
+    otlp?: {
+      destination?: string | null,
+      enabled?: boolean | null
+    } | null
+  } | null,
+  storage?: {
+    enabled?: boolean | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  uptime_ms?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vaults full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="viewport full type">
+
+```text
+{
+  height?: number | null,
+  refresh_rate?: number | null,
+  width?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`browsers.list`
+
+List browser sessions in the project, newest first; filter by status (active, deleted, all), tags or name query. Pages with offset/limit; check has_more.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.browsers.list({ status: 'active', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `active \| deleted \| all` | No | Filter sessions by status. "active" returns only active sessions (default), "deleted" returns only soft-deleted sessions, "all" returns both. |
+| `include_deleted` | `boolean` | No | Deprecated: Use status=all instead. When true, includes soft-deleted browser sessions in the results alongside active sessions. |
+| `limit` | `number` | No | Maximum number of results to return. Defaults to 20, maximum 100. |
+| `offset` | `number` | No | Number of results to skip. Defaults to 0. |
+| `query` | `string` | No | Search browsers by name, session ID, profile name or ID, proxy ID, or pool name. |
+| `tags` | `Record<string, string>` | No | Filter sessions by tag key-value pairs using deepObject style, e.g. ?tags[team]=backend&tags[env]=staging. Multiple pairs are ANDed: a session must match every supplied pair exactly. |
+| `region` | `us-east \| us-west \| eu-west \| ap-southeast` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `has_more` | `boolean` | Yes | True when more results follow; pass next_offset as offset to read them. |
+| `next_offset` | `number \| null` | Yes | Value for `offset` that reads the next page, or null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  base_url?: string | null,
+  browser_live_view_url?: string | null,
+  captcha_solver?: {
+    enabled?: boolean | null
+  } | null,
+  cdp_ws_url?: string | null,
+  chrome_policy?: {
+  } | null,
+  cost?: {
+    as_of?: string | null,
+    estimated_usage_spend_usd?: string | null,
+    status?: string | null
+  } | null,
+  created_at?: string | null,
+  deleted_at?: string | null,
+  fingerprint?: {
+    os?: string | null
+  } | null,
+  gpu?: boolean | null,
+  headless?: boolean | null,
+  kiosk_mode?: boolean | null,
+  leased_at?: string | null,
+  location?: {
+    locale?: string | null,
+    locale_source?: string | null,
+    timezone?: string | null,
+    timezone_source?: string | null
+  } | null,
+  memory?: string | null,
+  name?: string | null,
+  network?: {
+    allowed_hosts?: string[] | null,
+    allowlist_state?: {
+      base_revision?: string | null,
+      mutation_id?: string | null,
+      revision?: string | null
+    } | null,
+    private_hosts?: string[] | null,
+    proxy_routes?: {
+      hosts?: string[] | null,
+      proxy?: {
+        id?: string | null,
+        name?: string | null
+      } | null
+    }[] | null
+  } | null,
+  pool?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  profile?: {
+    created_at?: string | null,
+    id?: string | null,
+    last_used_at?: string | null,
+    name?: string | null | null,
+    updated_at?: string | null
+  } | null,
+  profile_save_changes?: boolean | null,
+  proxy?: {
+    id?: string | null,
+    mode?: string | null,
+    name?: string | null
+  } | null,
+  proxy_id?: string | null,
+  region?: string | null,
+  replay?: {
+    finished_at?: string | null | null,
+    replay_id?: string | null,
+    replay_view_url?: string | null,
+    started_at?: string | null | null
+  } | null,
+  session_id?: string | null,
+  start_url?: string | null,
+  stealth?: boolean | null,
+  tags?: Record<string, string> | null,
+  telemetry?: {
+    browser?: {
+      captcha?: {
+        enabled?: boolean | null
+      } | null,
+      connection?: {
+        enabled?: boolean | null
+      } | null,
+      console?: {
+        enabled?: boolean | null
+      } | null,
+      control?: {
+        cdp?: {
+          excluded_methods?: string[] | null
+        } | null,
+        enabled?: boolean | null
+      } | null,
+      interaction?: {
+        enabled?: boolean | null
+      } | null,
+      network?: {
+        enabled?: boolean | null
+      } | null,
+      page?: {
+        enabled?: boolean | null
+      } | null,
+      platform?: {
+        enabled?: boolean | null
+      } | null,
+      screenshot?: {
+        enabled?: boolean | null
+      } | null,
+      system?: {
+        enabled?: boolean | null
+      } | null
+    } | null,
+    export?: {
+      otlp?: {
+        destination?: string | null,
+        enabled?: boolean | null
+      } | null
+    } | null,
+    storage?: {
+      enabled?: boolean | null
+    } | null
+  } | null | null,
+  timeout_seconds?: number | null,
+  usage?: {
+    uptime_ms?: number | null
+  } | null,
+  usage_status?: string | null,
+  vaults?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  video_memory?: string | null,
+  viewport?: {
+    height?: number | null,
+    refresh_rate?: number | null,
+    width?: number | null
+  } | null,
+  webdriver_ws_url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## liveView.create
+
+`browsers.liveView.create`
+
+Make a live view link for a headful browser so a person can watch (scope read) or take over (scope control): log in, solve a captcha, approve a step. The link lasts until the browser is deleted or ttl_seconds passes and cannot be revoked, so treat it as a credential and share it only with the person who needs it. Headless browsers have no live view.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.browsers.liveView.create({ id_or_name: 'htzv5orfit78e1m2biiifpbv', scope: 'control', ttl_seconds: 900 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `scope` | `read \| control` | No | — |
+| `ttl_seconds` | `number` | No | Seconds until the URL expires. Omit to keep it valid until the browser is deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expires_at` | `string \| null` | No | When the URL expires. Absent when it stays valid until the browser is deleted. |
+| `scope` | `string \| null` | No | — |
+| `url` | `string \| null` | No | Live view URL. Treat it as a credential. |
+
+
+
+---
+
+## loadExtensions
+
+`browsers.loadExtensions`
+
+Load unpacked Chrome extensions (each a zip, as a URL or base64) into a running browser.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.browsers.loadExtensions({
+	id_or_name: 'htzv5orfit78e1m2biiifpbv',
+	extensions: [{ zip_file: 'https://example.com/archive.zip', name: 'my-name' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `extensions` | `object[]` | Yes | List of extensions to upload and activate |
+
+<AccordionGroup>
+<Accordion title="extensions full type">
+
+```text
+{
+  name: string,
+  zip_file: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  } | custom
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kernel accepted the call; it answers with no body. |
+
+
+
+---
+
+## playwright.execute
+
+`browsers.playwright.execute`
+
+The simplest way to act on a page: run Playwright code in the browser's VM in one call and get its return value as result (plus stdout/stderr and error). The code gets page, context, browser and webmcp, e.g. `await page.goto('https://example.com'); return await page.title();`. timeout_sec defaults to 60 (max 300). Calls with the same executor name run one at a time in a shared process; pass idempotency_key to make a retry safe.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.browsers.playwright.execute({ id_or_name: 'htzv5orfit78e1m2biiifpbv', code: 'await page.goto(\'https://example.com\'); return await page.title();', timeout_sec: 60 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `idempotency_key` | `string` | No | Makes retrying the call safe. A call with a key already used on this browser returns the first call's response instead of running the code again, waiting for it if it is still running. A call with a key keeps running for 10 seconds after its last caller disconnects, so a retry can collect its response; after that it is cancelled like a call without a key. A response is kept for 10 minutes once the call finishes, and only the most recent responses are kept. A call rejected before the code runs, such as with 400, 409 or 429, does not use up its key. The Kernel SDKs send a key automatically and reuse it when they retry. |
+| `code` | `string` | Yes | TypeScript/JavaScript code to execute. The code has access to 'page', 'context', and 'browser' variables. It runs within a function, so you can use a return statement at the end to return a value. This value is returned as the `result` property in the response. Example: "await page.goto('https://example.com'); return await page.title();" |
+| `executor` | `string` | No | — |
+| `timeout_sec` | `number` | No | Maximum execution time in seconds. Default is 60. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `string \| null` | No | Error message if execution failed |
+| `result` | `any \| null` | No | The value returned by the code (if any) |
+| `stderr` | `string \| null` | No | Standard error from the execution |
+| `stdout` | `string \| null` | No | Standard output from the execution |
+| `success` | `boolean \| null` | No | Whether the code executed successfully |
+| `tab` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tab full type">
+
+```text
+{
+  created?: boolean | null,
+  target_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## playwright.executors.delete
+
+`browsers.playwright.executors.delete`
+
+Stop and remove a named Playwright executor on a browser; a later call with that name starts a fresh one.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kernel.api.browsers.playwright.executors.delete({ id_or_name: 'htzv5orfit78e1m2biiifpbv', name: 'my-name' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `name` | `string` | Yes | — |
+| `close_tab` | `boolean` | No | Close the executor's tab. Defaults to true. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kernel accepted the call; it answers with no body. |
+
+
+
+---
+
+## playwright.executors.list
+
+`browsers.playwright.executors.list`
+
+List the Playwright executors (worker processes) on a browser and whether each is busy.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.browsers.playwright.executors.list({ id_or_name: 'htzv5orfit78e1m2biiifpbv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `executors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="executors full type">
+
+```text
+{
+  busy?: boolean | null,
+  created_at?: string | null,
+  last_used_at?: string | null,
+  name?: string | null,
+  target_id?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## process.exec
+
+`browsers.process.exec`
+
+Run a shell command in the browser VM and wait for it: returns exit code, stdout and stderr (base64). Set timeout_sec for long commands.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.browsers.process.exec({
+	id_or_name: 'htzv5orfit78e1m2biiifpbv',
+	command: 'ls',
+	args: ['-la', '/tmp/downloads'],
+	timeout_sec: 30,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `args` | `string[]` | No | Command arguments. |
+| `as_root` | `boolean` | No | Run the process with root privileges. |
+| `as_user` | `string \| null` | No | Run the process as this user. |
+| `command` | `string` | Yes | Executable or shell command to run. |
+| `cwd` | `string \| null` | No | Working directory (absolute path) to run the command in. |
+| `env` | `Record<string, string>` | No | Environment variables to set for the process. |
+| `timeout_sec` | `number \| null` | No | Maximum execution time in seconds. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `duration_ms` | `number \| null` | No | Execution duration in milliseconds. |
+| `exit_code` | `number \| null` | No | Process exit code. |
+| `stderr_b64` | `string \| null` | No | Base64-encoded stderr buffer. |
+| `stdout_b64` | `string \| null` | No | Base64-encoded stdout buffer. |
+
+
+
+---
+
+## process.kill
+
+`browsers.process.kill`
+
+Send a signal to a spawned process. signal is required: TERM to end it, KILL to force it, or INT, HUP.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.browsers.process.kill({ id_or_name: 'htzv5orfit78e1m2biiifpbv', process_id: 'proc_123', signal: 'TERM' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `process_id` | `string` | Yes | — |
+| `signal` | `TERM \| KILL \| INT \| HUP` | Yes | Signal to send. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | Indicates success. |
+
+
+
+---
+
+## process.resize
+
+`browsers.process.resize`
+
+Resize the terminal of a process spawned with allocate_tty.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.browsers.process.resize({
+	id_or_name: 'htzv5orfit78e1m2biiifpbv',
+	process_id: 'proc_123',
+	rows: 1,
+	cols: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `process_id` | `string` | Yes | — |
+| `cols` | `number` | Yes | New terminal columns. |
+| `rows` | `number` | Yes | New terminal rows. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | Indicates success. |
+
+
+
+---
+
+## process.spawn
+
+`browsers.process.spawn`
+
+Start a command in the browser VM without waiting; returns a process_id for browsers.process.status, stdin and kill.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.browsers.process.spawn({ id_or_name: 'htzv5orfit78e1m2biiifpbv', command: 'ls' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `args` | `string[]` | No | Command arguments. |
+| `as_root` | `boolean` | No | Run the process with root privileges. |
+| `as_user` | `string \| null` | No | Run the process as this user. |
+| `command` | `string` | Yes | Executable or shell command to run. |
+| `cwd` | `string \| null` | No | Working directory (absolute path) to run the command in. |
+| `env` | `Record<string, string>` | No | Environment variables to set for the process. |
+| `timeout_sec` | `number \| null` | No | Maximum execution time in seconds. |
+| `allocate_tty` | `boolean` | No | Allocate a pseudo-terminal (PTY) for interactive shells. |
+| `cols` | `number` | No | Initial terminal columns. Only used when allocate_tty is true. |
+| `rows` | `number` | No | Initial terminal rows. Only used when allocate_tty is true. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pid` | `number \| null` | No | OS process ID. |
+| `process_id` | `string \| null` | No | Server-assigned identifier for the process. |
+| `started_at` | `string \| null` | No | Timestamp when the process started. |
+
+
+
+---
+
+## process.status
+
+`browsers.process.status`
+
+Get a spawned process's state, exit code and resource use.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.browsers.process.status({ id_or_name: 'htzv5orfit78e1m2biiifpbv', process_id: 'proc_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `process_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cpu_pct` | `number \| null` | No | Estimated CPU usage percentage. |
+| `exit_code` | `number \| null \| null` | No | Exit code if the process has exited. |
+| `mem_bytes` | `number \| null` | No | Estimated resident memory usage in bytes. |
+| `state` | `string \| null` | No | Process state. |
+
+
+
+---
+
+## process.stdin
+
+`browsers.process.stdin`
+
+Write data (base64) to a spawned process's stdin.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.browsers.process.stdin({ id_or_name: 'htzv5orfit78e1m2biiifpbv', process_id: 'proc_123', data_b64: 'aGVsbG8K' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `process_id` | `string` | Yes | — |
+| `data_b64` | `string` | Yes | Base64-encoded data to write. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `written_bytes` | `number \| null` | No | Number of bytes written. |
+
+
+
+---
+
+## repl
+
+`browsers.repl`
+
+Run JavaScript in a persistent Node.js REPL inside the browser VM; variables persist between calls (reset: true starts fresh). Start with repl.help(). Output comes from repl.write, console or repl.emitImage.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.browsers.repl({ id_or_name: 'htzv5orfit78e1m2biiifpbv', code: 'repl.help()' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `idempotency_key` | `string` | No | Makes retrying the call safe. A call with a key already used on this browser returns the first call's response instead of running the code again, waiting for it if it is still running. A call with a key keeps running for 10 seconds after its last caller disconnects, so a retry can collect its response; after that it is cancelled like a call without a key. A response is kept for 10 minutes once the call finishes, and only the most recent responses are kept. A call rejected before the code runs, such as with 400, 409 or 429, does not use up its key. The Kernel SDKs send a key automatically and reuse it when they retry. |
+| `code` | `string` | Yes | JavaScript evaluated in a persistent Node.js runtime. Top-level bindings persist until the browser VM's API process exits, the REPL is reset, or the REPL is terminated after a crash or timeout. Static top-level imports are unsupported; use dynamic `import()`. Expression values are ignored; emit output with `repl.write(...)`, console methods, or `repl.emitImage(...)`. May be empty only when `reset` is true. |
+| `reset` | `boolean` | No | Terminate the current REPL, start a fresh one, and then evaluate code. |
+| `timeout_sec` | `number` | No | Maximum execution time in seconds. Default is 60. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[] \| null` | No | Optional ordered text/image output produced by the execution. |
+| `content_truncated` | `boolean \| null` | No | True if text or image output was dropped or truncated due to response limits. |
+| `duration_ms` | `number \| null` | No | Wall-clock execution time in milliseconds. |
+| `error` | `string \| null` | No | Error message if execution failed. |
+| `repl_id` | `string \| null` | No | CUID2 identifying the exact state-holding REPL process used for this execution. Stable across calls and Chromium reconnects; changes after an API restart, explicit reset, execution timeout, or REPL crash. |
+| `repl_terminated` | `boolean \| null` | No | True if the REPL identified by `repl_id` was terminated by this request. The next request lazily starts a fresh REPL with a new `repl_id`. |
+| `stack` | `string \| null` | No | Stack trace if execution failed. |
+| `success` | `boolean \| null` | No | Whether the code executed successfully. |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+(
+  {
+    channel?: string | null,
+    text?: string | null,
+    type?: string | null
+  } | {
+    data_b64?: string | null,
+    mime_type?: string | null,
+    type?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replays.download
+
+`browsers.replays.download`
+
+Download a replay recording as MP4. Returns a file: on Corsair it is saved to Files and comes back with a fileId. Errors with "still preparing" for a few seconds after the recording stops.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.browsers.replays.download({ id_or_name: 'htzv5orfit78e1m2biiifpbv', replay_id: 'replay_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `replay_id` | `string` | Yes | Replay recording identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## replays.list
+
+`browsers.replays.list`
+
+List a browser's replay recordings with their ids and view URLs.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.browsers.replays.list({ id_or_name: 'htzv5orfit78e1m2biiifpbv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  finished_at?: string | null | null,
+  replay_id?: string | null,
+  replay_view_url?: string | null,
+  started_at?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replays.start
+
+`browsers.replays.start`
+
+Start recording the browser screen as a video replay (headful browsers); returns a replay_id.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.browsers.replays.start({ id_or_name: 'htzv5orfit78e1m2biiifpbv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `framerate` | `number` | No | Recording framerate in fps. Values above 20 require GPU to be enabled on the browser session. |
+| `max_duration_in_seconds` | `number` | No | Maximum recording duration in seconds. |
+| `record_audio` | `boolean` | No | Record audio in addition to video. When false (the default), the recording is video-only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `finished_at` | `string \| null \| null` | No | Timestamp when replay finished |
+| `replay_id` | `string \| null` | No | Unique identifier for the replay recording. |
+| `replay_view_url` | `string \| null` | No | URL for viewing the replay recording. |
+| `started_at` | `string \| null \| null` | No | Timestamp when replay started |
+
+
+
+---
+
+## replays.stop
+
+`browsers.replays.stop`
+
+Stop a replay recording; download it with browsers.replays.download once it is processed.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.browsers.replays.stop({ id_or_name: 'htzv5orfit78e1m2biiifpbv', replay_id: 'replay_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `replay_id` | `string` | Yes | Replay recording identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kernel accepted the call; it answers with no body. |
+
+
+
+---
+
+## saveProfile
+
+`browsers.saveProfile`
+
+Save the running browser's cookies and storage to a profile now, without ending the session: by id (overwrite) or by name (overwrite or create).
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.browsers.saveProfile({ id_or_name: 'htzv5orfit78e1m2biiifpbv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `id` | `string` | No | Existing profile ID to overwrite. |
+| `name` | `string` | No | Profile name to overwrite or create. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | Timestamp when the profile was created |
+| `id` | `string \| null` | No | Unique identifier for the profile |
+| `last_used_at` | `string \| null` | No | Timestamp when the profile was last used |
+| `name` | `string \| null \| null` | No | Optional, easier-to-reference name for the profile |
+| `updated_at` | `string \| null` | No | Timestamp when the profile was last updated |
+
+
+
+---
+
+## telemetry.events
+
+`browsers.telemetry.events`
+
+Read a page of telemetry events for a browser (console, network, page, interaction, captcha and more), filtered by category, type and time. Pages with offset; check has_more.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.browsers.telemetry.events({ id_or_name: 'htzv5orfit78e1m2biiifpbv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `offset` | `number` | No | Opaque pagination cursor: pass the X-Next-Offset value from the previous response to fetch the next page. When set, paging continues from this cursor and since is ignored, while until still bounds the page. It is not an event's seq field, so do not derive it from the response body. |
+| `since` | `string` | No | Start of the window: an RFC-3339 timestamp, or a duration like 5m meaning that long ago. Defaults to 5m. Ignored when offset is set. |
+| `until` | `string` | No | End of the window (exclusive): an RFC-3339 timestamp, or a duration like 5m meaning that long ago. |
+| `limit` | `number` | No | Maximum number of events per page. Defaults to 20. |
+| `category` | `(console \| network \| page \| interaction \| control \| platform \| connection \| system \| screenshot \| captcha \| monitor)[]` | No | Restrict results to these event categories. Repeat the parameter for multiple values. |
+| `type` | `string[]` | No | Restrict results to these event types, such as page_crashed or captcha_challenge_result. Repeat the parameter for multiple values. Combines with category: when both are set an event must match both. |
+| `order` | `string` | No | Read direction. asc (default) reads oldest first, starting from since or the offset cursor. desc reads newest first: each request returns one page of up to limit records ending at the offset cursor (or until, or the newest archived event); combining desc with since is rejected with a 400. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `has_more` | `boolean` | Yes | True when more results follow; pass next_offset as offset to read them. |
+| `next_offset` | `number \| null` | Yes | Value for `offset` that reads the next page, or null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  event?: {
+    category?: string | null,
+    data?: {
+      frame_id?: string | null,
+      loader_id?: string | null,
+      nav_seq?: number | null,
+      session_id?: string | null,
+      target_id?: string | null,
+      target_type?: string | null,
+      url?: string | null,
+      args?: string[] | null,
+      level?: string | null,
+      stack_trace?: {
+        callFrames?: {
+          columnNumber?: number | null,
+          functionName?: string | null,
+          lineNumber?: number | null,
+          scriptId?: string | null,
+          url?: string | null
+        }[] | null,
+        description?: string | null,
+        parent?: (recursive) | null
+      } | null,
+      text?: string | null
+    } | null,
+    source?: {
+      event?: string | null,
+      kind?: string | null,
+      metadata?: Record<string, string> | null
+    } | null,
+    truncated?: boolean | null,
+    ts?: number | null,
+    type?: string | null
+  } | {
+    category?: string | null,
+    data?: {
+      frame_id?: string | null,
+      loader_id?: string | null,
+      nav_seq?: number | null,
+      session_id?: string | null,
+      target_id?: string | null,
+      target_type?: string | null,
+      url?: string | null,
+      args?: string[] | null,
+      column?: number | null,
+      level?: string | null,
+      line?: number | null,
+      source_url?: string | null,
+      stack_trace?: {
+        callFrames?: {
+          columnNumber?: number | null,
+          functionName?: string | null,
+          lineNumber?: number | null,
+          scriptId?: string | null,
+          url?: string | null
+        }[] | null,
+        description?: string | null,
+        parent?: (recursive) | null
+      } | null,
+      text?: string | null
+    } | null,
+    source?: {
+      event?: string | null,
+      kind?: string | null,
+      metadata?: Record<string, string> | null
+    } | null,
+    truncated?: boolean | null,
+    ts?: number | null,
+    type?: string | null
+  } | {
+    category?: string | null,
+    data?: {
+      frame_id?: string | null,
+      loader_id?: string | null,
+      nav_seq?: number | null,
+      session_id?: string | null,
+      target_id?: string | null,
+      target_type?: string | null,
+      url?: string | null,
+      document_url?: string | null,
+      headers?: {
+      } | null,
+      initiator_type?: string | null,
+      is_redirect?: boolean | null,
+      method?: string | null,
+      post_data?: string | null,
+      redirect_url?: string | null,
+      request_id?: string | null,
+      resource_type?: string | null
+    } | null,
+    source?: {
+      event?: string | null,
+      kind?: string | null,
+      metadata?: Record<string, string> | null
+    } | null,
+    truncated?: boolean | null,
+    ts?: number | null,
+    type?: string | null
+  } | {
+    category?: string | null,
+    data?: {
+      frame_id?: string | null,
+      loader_id?: string | null,
+      nav_seq?: number | null,
+      session_id?: string | null,
+      target_id?: string | null,
+      target_type?: string | null,
+      url?: string | null,
+      body?: string | null,
+      headers?: {
+      } | null,
+      method?: string | null,
+      mime_type?: string | null,
+      request_id?: string | null,
+      resource_type?: string | null,
+      status?: number | null,
+      status_text?: string | null
+    } | null,
+    source?: {
+      event?: string | null,
+      kind?: string | null,
+      metadata?: Record<string, string> | null
+    } | null,
+    truncated?: boolean | null,
+    ts?: number | null,
+    type?: string | null
+  } | {
+    category?: string | null,
+    data?: {
+      frame_id?: string | null,
+      loader_id?: string | null,
+      nav_seq?: number | null,
+      session_id?: string | null,
+      target_id?: string | null,
+      target_type?: string | null,
+      url?: string | null,
+      canceled?: boolean | null,
+      error_text?: string | null,
+      request_id?: string | null,
+      resource_type?: string | null
+    } | null,
+    source?: {
+      event?: string | null,
+      kind?: string | null,
+      metadata?: Record<string, string> | null
+    } | null,
+    truncated?: boolean | null,
+    ts?: number | null,
+    type?: string | null
+  } | {
+    category?: string | null,
+    data?: {
+      frame_id?: string | null,
+      loader_id?: string | null,
+      nav_seq?: number | null,
+      session_id?: string | null,
+      target_id?: string | null,
+      target_type?: string | null,
+      url?: string | null
+    } | null,
+    source?: {
+      event?: string | null,
+      kind?: string | null,
+      metadata?: Record<string, string> | null
+    } | null,
+    truncated?: boolean | null,
+    ts?: number | null,
+    type?: string | null
+  } | {
+    category?: string | null,
+    data?: {
+      frame_id?: string | null,
+      loader_id?: string | null,
+      nav_seq?: number | null,
+      session_id?: string | null,
+      target_id?: string | null,
+      target_type?: string | null,
+      url?: string | null,
+      code?: string | null,
+      method?: string | null,
+      raw_code?: string | null,
+      request_id?: string | null,
+      resource_type?: string | null,
+      status?: number | null
+    } | null,
+    source?: {
+      event?: string | null,
+      kind?: string | null,
+      metadata?: Record<string, string> | null
+    } | null,
+    truncated?: boolean | null,
+    ts?: number | null,
+    type?: string | null
+  } | {
+    category?: string | null,
+    data?: {
+      frame_id?: string | null,
+      loader_id?: string | null,
+      parent_frame_id?: string | null,
+      session_id?: string | null,
+      target_id?: string | null,
+      target_type?: string | null,
+      url?: string | null
+    } | null,
+    source?: {
+      event?: string | null,
+      kind?: string | null,
+      metadata?: Record<string, string> | null
+    } | null,
+    truncated?: boolean | null,
+    ts?: number | null,
+    type?: string | null
+  } | {
+    category?: string | null,
+    data?: {
+      frame_id?: string | null,
+      loader_id?: string | null,
+      nav_seq?: number | null,
+      session_id?: string | null,
+      target_id?: string | null,
+      target_type?: string | null,
+      url?: string | null,
+      cdp_timestamp?: number | null
+    } | null,
+    source?: {
+      event?: string | null,
+      kind?: string | null,
+      metadata?: Record<string, string> | null
+    } | null,
+    truncated?: boolean | null,
+    ts?: number | null,
+    type?: string | null
+  } | {
+    category?: string | null,
+    data?: {
+      frame_id?: string | null,
+      loader_id?: string | null,
+      nav_seq?: number | null,
+      session_id?: string | null,
+      target_id?: string | null,
+      target_type?: string | null,
+      url?: string | null,
+      cdp_timestamp?: number | null
+    } | null,
+    source?: {
+      event?: string | null,
+      kind?: string | null,
+      metadata?: Record<string, string> | null
+    } | null,
+    truncated?: boolean | null,
+    ts?: number | null,
+    type?: string | null
+  } | {
+    category?: string | null,
+    data?: {
+      opener_id?: string | null,
+      target_id?: string | null,
+      target_type?: string | null,
+      title?: string | null,
+      url?: string | null
+    } | null,
+    source?: {
+      event?: string | null,
+      kind?: string | null,
+      metadata?: Record<string, string> | null
+    } | null,
+    truncated?: boolean | null,
+    ts?: number | null,
+    type?: string | null
+  } | {
+    category?: string | null,
+    data?: {
+      target_id?: string | null,
+      target_type?: string | null,
+      url?: string | null
+    } | null,
+    source?: {
+      event?: string | null,
+      kind?: string | null,
+      metadata?: Record<string, string> | null
+    } | null,
+    truncated?: boolean | null,
+    ts?: number | null,
+    type?: string | null
+  } | {
+    category?: string | null,
+    data?: {
+      frame_id?: string | null,
+      loader_id?: string | null,
+      nav_seq?: number | null,
+      session_id?: string | null,
+      target_id?: string | null,
+      target_type?: string | null,
+      url?: string | null,
+      duration?: number | null,
+      layout_shift_details?: {
+        had_recent_input?: boolean | null,
+        value?: number | null
+      } | null,
+      source_frame_id?: string | null,
+      time?: number | null
+    } | null,
+    source?: {
+      event?: string | null,
+      kind?: string | null,
+      metadata?: Record<string, string> | null
+    } | null,
+    truncated?: boolean | null,
+    ts?: number | null,
+    type?: string | null
+  } | {
+    category?: string | null,
+    data?: {
+      frame_id?: string | null,
+      loader_id?: string | null,
+      nav_seq?: number | null,
+      session_id?: string | null,
+      target_id?: string | null,
+      target_type?: string | null,
+      url?: string | null,
+      lcp_details?: {
+        element_id?: string | null,
+        load_time?: number | null,
+        node_id?: number | null,
+        render_time?: number | null,
+        size?: number | null,
+        url?: string | null
+      } | null,
+      source_frame_id?: string | null,
+      time?: number | null
+    } | null,
+    source?: {
+      event?: string | null,
+      kind?: string | null,
+      metadata?: Record<string, string> | null
+    } | null,
+    truncated?: boolean | null,
+    ts?: number | null,
+    type?: string | null
+  } | {
+    category?: string | null,
+    data?: {
+      frame_id?: string | null,
+      loader_id?: string | null,
+      nav_seq?: number | null,
+      session_id?: string | null,
+      target_id?: string | null,
+      target_type?: string | null,
+      url?: string | null
+    } | null,
+    source?: {
+      event?: string | null,
+      kind?: string | null,
+      metadata?: Record<string, string> | null
+    } | null,
+    truncated?: boolean | null,
+    ts?: number | null,
+    type?: string | null
+  } | {
+    category?: string | null,
+    data?: {
+      frame_id?: string | null,
+      loader_id?: string | null,
+      nav_seq?: number | null,
+      session_id?: string | null,
+      target_id?: string | null,
+      target_type?: string | null,
+      url?: string | null
+    } | null,
+    source?: {
+      event?: string | null,
+      kind?: string | null,
+      metadata?: Record<string, string> | null
+    } | null,
+    truncated?: boolean | null,
+    ts?: number | null,
+    type?: string | null
+  } | {
+    category?: string | null,
+    data?: {
+      frame_id?: string | null,
+      loader_id?: string | null,
+      nav_seq?: number | null,
+      session_id?: string | null,
+      target_id?: string | null,
+      target_type?: string | null,
+      url?: string | null,
+      selector?: string | null,
+      tag?: string | null,
+      text?: string | null,
+      y?: number | null,
+      x?: number | null
+    } | null,
+    source?: {
+      event?: string | null,
+      kind?: string | null,
+      metadata?: Record<string, string> | null
+    } | null,
+    truncated?: boolean | null,
+    ts?: number | null,
+    type?: string | null
+  } | {
+    category?: string | null,
+    data?: {
+      frame_id?: string | null,
+      loader_id?: string | null,
+      nav_seq?: number | null,
+      session_id?: string | null,
+      target_id?: string | null,
+      target_type?: string | null,
+      url?: string | null,
+      key?: string | null,
+      selector?: string | null,
+      tag?: string | null
+    } | null,
+    source?: {
+      event?: string | null,
+      kind?: string | null,
+      metadata?: Record<string, string> | null
+    } | null,
+    truncated?: boolean | null,
+    ts?: number | null,
+    type?: string | null
+  } | {
+    category?: string | null,
+    data?: {
+      frame_id?: string | null,
+      loader_id?: string | null,
+      nav_seq?: number | null,
+      session_id?: string | null,
+      target_id?: string | null,
+      target_type?: string | null,
+      url?: string | null,
+      from_x?: number | null,
+      from_y?: number | null,
+      target_selector?: string | null,
+      to_x?: number | null,
+      to_y?: number | null
+    } | null,
+    source?: {
+      event?: string | null,
+      kind?: string | null,
+      metadata?: Record<string, string> | null
+    } | null,
+    truncated?: boolean | null,
+    ts?: number | null,
+    type?: string | null
+  } | {
+    category?: string | null,
+    data?: {
+      png?: string | null
+    } | null,
+    source?: {
+      event?: string | null,
+      kind?: string | null,
+      metadata?: Record<string, string> | null
+    } | null,
+    truncated?: boolean | null,
+    ts?: number | null,
+    type?: string | null
+  } | {
+    category?: string | null,
+    data?: {
+      reason?: string | null
+    } | null,
+    source?: {
+      event?: string | null,
+      kind?: string | null,
+      metadata?: Record<string, string> | null
+    } | null,
+    truncated?: boolean | null,
+    ts?: number | null,
+    type?: string | null
+  } | {
+    category?: string | null,
+    data?: {
+      reconnect_duration_ms?: number | null
+    } | null,
+    source?: {
+      event?: string | null,
+      kind?: string | null,
+      metadata?: Record<string, string> | null
+    } | null,
+    truncated?: boolean | null,
+    ts?: number | null,
+    type?: string | null
+  } | {
+    category?: string | null,
+    data?: {
+      reason?: string | null
+    } | null,
+    source?: {
+      event?: string | null,
+      kind?: string | null,
+      metadata?: Record<string, string> | null
+    } | null,
+    truncated?: boolean | null,
+    ts?: number | null,
+    type?: string | null
+  } | {
+    category?: string | null,
+    data?: {
+      step?: string | null
+    } | null,
+    source?: {
+      event?: string | null,
+      kind?: string | null,
+      metadata?: Record<string, string> | null
+    } | null,
+    truncated?: boolean | null,
+    ts?: number | null,
+    type?: string | null
+  } | {
+    category?: string | null,
+    data?: {
+      code?: string | null,
+      duration_ms?: number | null,
+      operation_id?: string | null,
+      request_id?: string | null,
+      status?: number | null
+    } | null,
+    source?: {
+      event?: string | null,
+      kind?: string | null,
+      metadata?: Record<string, string> | null
+    } | null,
+    truncated?: boolean | null,
+    ts?: number | null,
+    type?: string | null
+  } | {
+    category?: string | null,
+    data?: {
+      duration_ms?: number | null,
+      operation_id?: string | null,
+      request_id?: string | null,
+      status?: number | null
+    } | null,
+    source?: {
+      event?: string | null,
+      kind?: string | null,
+      metadata?: Record<string, string> | null
+    } | null,
+    truncated?: boolean | null,
+    ts?: number | null,
+    type?: string | null
+  } | {
+    category?: string | null,
+    data?: {
+      button?: string | null,
+      buttons?: number | null,
+      click_count?: number | null,
+      command_id?: number | null,
+      connection_id?: string | null,
+      delta_x?: number | null,
+      delta_y?: number | null,
+      event_type?: string | null,
+      force?: number | null,
+      method?: string | null,
+      modifiers?: number | null,
+      pointer_type?: string | null,
+      session_id?: string | null,
+      tangential_pressure?: number | null,
+      tilt_x?: number | null,
+      tilt_y?: number | null,
+      y?: number | null,
+      twist?: number | null,
+      x?: number | null
+    } | {
+      auto_repeat?: boolean | null,
+      command_count?: number | null,
+      command_id?: number | null,
+      connection_id?: string | null,
+      event_type?: string | null,
+      is_keypad?: boolean | null,
+      is_system_key?: boolean | null,
+      location?: number | null,
+      method?: string | null,
+      modifiers?: number | null,
+      named_key?: string | null,
+      session_id?: string | null,
+      text_length?: number | null
+    } | {
+      command_id?: number | null,
+      connection_id?: string | null,
+      method?: string | null,
+      session_id?: string | null,
+      text_length?: number | null
+    } | {
+      command_id?: number | null,
+      connection_id?: string | null,
+      method?: string | null,
+      replacement_end?: number | null,
+      replacement_start?: number | null,
+      selection_end?: number | null,
+      selection_start?: number | null,
+      session_id?: string | null,
+      text_length?: number | null
+    } | {
+      command_id?: number | null,
+      connection_id?: string | null,
+      event_type?: string | null,
+      force?: number | null,
+      method?: string | null,
+      modifiers?: number | null,
+      radius_x?: number | null,
+      radius_y?: number | null,
+      rotation_angle?: number | null,
+      session_id?: string | null,
+      tangential_pressure?: number | null,
+      tilt_x?: number | null,
+      tilt_y?: number | null,
+      touch_point_count?: number | null,
+      y?: number | null,
+      twist?: number | null,
+      x?: number | null
+    } | {
+      command_id?: number | null,
+      connection_id?: string | null,
+      drag_file_count?: number | null,
+      drag_item_count?: number | null,
+      drag_mime_categories?: string[] | null,
+      drag_operations_mask?: number | null,
+      event_type?: string | null,
+      method?: string | null,
+      modifiers?: number | null,
+      session_id?: string | null,
+      y?: number | null,
+      x?: number | null
+    } | {
+      command_id?: number | null,
+      connection_id?: string | null,
+      method?: string | null,
+      session_id?: string | null
+    } | {
+      button?: string | null,
+      click_count?: number | null,
+      command_id?: number | null,
+      connection_id?: string | null,
+      delta_x?: number | null,
+      delta_y?: number | null,
+      event_type?: string | null,
+      method?: string | null,
+      modifiers?: number | null,
+      session_id?: string | null,
+      y?: number | null,
+      x?: number | null
+    } | {
+      command_id?: number | null,
+      connection_id?: string | null,
+      gesture_source_type?: string | null,
+      method?: string | null,
+      relative_speed?: number | null,
+      scale_factor?: number | null,
+      session_id?: string | null,
+      y?: number | null,
+      x?: number | null
+    } | {
+      command_id?: number | null,
+      connection_id?: string | null,
+      gesture_source_type?: string | null,
+      method?: string | null,
+      prevent_fling?: boolean | null,
+      repeat_count?: number | null,
+      repeat_delay_ms?: number | null,
+      session_id?: string | null,
+      speed?: number | null,
+      y?: number | null,
+      x?: number | null,
+      x_distance?: number | null,
+      x_overscroll?: number | null,
+      y_distance?: number | null,
+      y_overscroll?: number | null
+    } | {
+      command_id?: number | null,
+      connection_id?: string | null,
+      duration?: number | null,
+      gesture_source_type?: string | null,
+      method?: string | null,
+      session_id?: string | null,
+      tap_count?: number | null,
+      y?: number | null,
+      x?: number | null
+    } | {
+      backend_node_id?: number | null,
+      command_id?: number | null,
+      connection_id?: string | null,
+      file_count?: number | null,
+      method?: string | null,
+      node_id?: number | null,
+      object_id?: string | null,
+      session_id?: string | null
+    } | {
+      backend_node_id?: number | null,
+      command_id?: number | null,
+      connection_id?: string | null,
+      method?: string | null,
+      node_id?: number | null,
+      object_id?: string | null,
+      session_id?: string | null
+    } | {
+      backend_node_id?: number | null,
+      command_id?: number | null,
+      connection_id?: string | null,
+      method?: string | null,
+      node_id?: number | null,
+      object_id?: string | null,
+      rect_height?: number | null,
+      rect_width?: number | null,
+      rect_x?: number | null,
+      rect_y?: number | null,
+      session_id?: string | null
+    } | {
+      command_id?: number | null,
+      connection_id?: string | null,
+      method?: string | null,
+      session_id?: string | null
+    } | {
+      capture_beyond_viewport?: boolean | null,
+      clip_height?: number | null,
+      clip_scale?: number | null,
+      clip_width?: number | null,
+      clip_x?: number | null,
+      clip_y?: number | null,
+      command_id?: number | null,
+      connection_id?: string | null,
+      format?: string | null,
+      from_surface?: boolean | null,
+      method?: string | null,
+      optimize_for_speed?: boolean | null,
+      quality?: number | null,
+      session_id?: string | null
+    } | {
+      command_id?: number | null,
+      connection_id?: string | null,
+      format?: string | null,
+      method?: string | null,
+      session_id?: string | null
+    } | {
+      accept?: boolean | null,
+      command_id?: number | null,
+      connection_id?: string | null,
+      method?: string | null,
+      prompt_text_length?: number | null,
+      session_id?: string | null
+    } | {
+      command_id?: number | null,
+      connection_id?: string | null,
+      frame_id?: string | null,
+      method?: string | null,
+      referrer_policy?: string | null,
+      referrer_present?: boolean | null,
+      session_id?: string | null,
+      transition_type?: string | null,
+      url_scheme?: string | null
+    } | {
+      command_id?: number | null,
+      connection_id?: string | null,
+      entry_id?: number | null,
+      method?: string | null,
+      session_id?: string | null
+    } | {
+      command_id?: number | null,
+      connection_id?: string | null,
+      ignore_cache?: boolean | null,
+      loader_id?: string | null,
+      method?: string | null,
+      script_length?: number | null,
+      session_id?: string | null
+    } | {
+      command_id?: number | null,
+      connection_id?: string | null,
+      display_header_footer?: boolean | null,
+      footer_template_present?: boolean | null,
+      generate_document_outline?: boolean | null,
+      generate_tagged_pdf?: boolean | null,
+      header_template_present?: boolean | null,
+      landscape?: boolean | null,
+      margin_bottom?: number | null,
+      margin_left?: number | null,
+      margin_right?: number | null,
+      margin_top?: number | null,
+      method?: string | null,
+      page_ranges_present?: boolean | null,
+      paper_height?: number | null,
+      paper_width?: number | null,
+      prefer_css_page_size?: boolean | null,
+      print_background?: boolean | null,
+      scale?: number | null,
+      session_id?: string | null,
+      transfer_mode?: string | null
+    } | {
+      command_id?: number | null,
+      connection_id?: string | null,
+      every_nth_frame?: number | null,
+      format?: string | null,
+      max_height?: number | null,
+      max_width?: number | null,
+      method?: string | null,
+      quality?: number | null,
+      session_id?: string | null
+    } | {
+      command_id?: number | null,
+      connection_id?: string | null,
+      method?: string | null,
+      session_id?: string | null
+    } | {
+      command_id?: number | null,
+      connection_id?: string | null,
+      method?: string | null,
+      session_id?: string | null
+    } | {
+      command_id?: number | null,
+      connection_id?: string | null,
+      method?: string | null,
+      session_id?: string | null
+    } | {
+      command_id?: number | null,
+      connection_id?: string | null,
+      method?: string | null,
+      session_id?: string | null,
+      state?: string | null
+    } | {
+      command_id?: number | null,
+      connection_id?: string | null,
+      method?: string | null,
+      session_id?: string | null,
+      target_id?: string | null
+    } | {
+      command_id?: number | null,
+      connection_id?: string | null,
+      method?: string | null,
+      session_id?: string | null,
+      target_id?: string | null
+    } | {
+      background?: boolean | null,
+      browser_context_id?: string | null,
+      command_id?: number | null,
+      connection_id?: string | null,
+      enable_begin_frame_control?: boolean | null,
+      focus?: boolean | null,
+      for_tab?: boolean | null,
+      height?: number | null,
+      hidden?: boolean | null,
+      left?: number | null,
+      method?: string | null,
+      new_window?: boolean | null,
+      session_id?: string | null,
+      top?: number | null,
+      url_scheme?: string | null,
+      width?: number | null,
+      window_state?: string | null
+    } | {
+      command_id?: number | null,
+      connection_id?: string | null,
+      dispose_on_detach?: boolean | null,
+      method?: string | null,
+      proxy_bypass_list_present?: boolean | null,
+      proxy_server_present?: boolean | null,
+      session_id?: string | null,
+      universal_network_access_origin_count?: number | null
+    } | {
+      browser_context_id?: string | null,
+      command_id?: number | null,
+      connection_id?: string | null,
+      method?: string | null,
+      session_id?: string | null
+    } | {
+      command_id?: number | null,
+      connection_id?: string | null,
+      method?: string | null,
+      panel_id?: string | null,
+      session_id?: string | null,
+      target_id?: string | null
+    } | {
+      browser_context_id?: string | null,
+      command_id?: number | null,
+      connection_id?: string | null,
+      download_guid?: string | null,
+      method?: string | null,
+      session_id?: string | null
+    } | {
+      command_id?: number | null,
+      connection_id?: string | null,
+      method?: string | null,
+      session_id?: string | null
+    } | {
+      command_id?: number | null,
+      connection_id?: string | null,
+      height?: number | null,
+      left?: number | null,
+      method?: string | null,
+      session_id?: string | null,
+      top?: number | null,
+      width?: number | null,
+      window_id?: number | null,
+      window_state?: string | null
+    } | {
+      command_id?: number | null,
+      connection_id?: string | null,
+      height?: number | null,
+      method?: string | null,
+      session_id?: string | null,
+      width?: number | null,
+      window_id?: number | null
+    } | {
+      address_field_count?: number | null,
+      command_id?: number | null,
+      connection_id?: string | null,
+      field_id?: number | null,
+      frame_id?: string | null,
+      method?: string | null,
+      mode?: string | null,
+      session_id?: string | null
+    } | null,
+    source?: {
+      event?: string | null,
+      kind?: string | null,
+      metadata?: Record<string, string> | null
+    } | null,
+    truncated?: boolean | null,
+    ts?: number | null,
+    type?: string | null
+  } | {
+    category?: string | null,
+    data?: {
+      connection_id?: string | null
+    } | null,
+    source?: {
+      event?: string | null,
+      kind?: string | null,
+      metadata?: Record<string, string> | null
+    } | null,
+    truncated?: boolean | null,
+    ts?: number | null,
+    type?: string | null
+  } | {
+    category?: string | null,
+    data?: {
+      connection_id?: string | null,
+      duration_ms?: number | null,
+      message_count?: number | null,
+      reason?: string | null,
+      telemetry_dropped?: number | null,
+      telemetry_excluded?: number | null
+    } | null,
+    source?: {
+      event?: string | null,
+      kind?: string | null,
+      metadata?: Record<string, string> | null
+    } | null,
+    truncated?: boolean | null,
+    ts?: number | null,
+    type?: string | null
+  } | {
+    category?: string | null,
+    data?: {
+      session_id?: string | null
+    } | null,
+    source?: {
+      event?: string | null,
+      kind?: string | null,
+      metadata?: Record<string, string> | null
+    } | null,
+    truncated?: boolean | null,
+    ts?: number | null,
+    type?: string | null
+  } | {
+    category?: string | null,
+    data?: {
+      duration_ms?: number | null,
+      session_id?: string | null
+    } | null,
+    source?: {
+      event?: string | null,
+      kind?: string | null,
+      metadata?: Record<string, string> | null
+    } | null,
+    truncated?: boolean | null,
+    ts?: number | null,
+    type?: string | null
+  } | {
+    category?: string | null,
+    data?: {
+      captcha_provider?: string | null,
+      captcha_type?: string | null,
+      challenge_id?: string | null,
+      media?: string | null,
+      task_id?: string | null,
+      task_kind?: string | null,
+      website_host?: string | null,
+      website_path?: string | null
+    } | null,
+    source?: {
+      event?: string | null,
+      kind?: string | null,
+      metadata?: Record<string, string> | null
+    } | null,
+    truncated?: boolean | null,
+    ts?: number | null,
+    type?: string | null
+  } | {
+    category?: string | null,
+    data?: {
+      captcha_provider?: string | null,
+      captcha_type?: string | null,
+      challenge_id?: string | null,
+      duration_ms?: number | null,
+      error_code?: string | null,
+      media?: string | null,
+      status?: string | null,
+      task_id?: string | null,
+      task_kind?: string | null,
+      website_host?: string | null,
+      website_path?: string | null
+    } | null,
+    source?: {
+      event?: string | null,
+      kind?: string | null,
+      metadata?: Record<string, string> | null
+    } | null,
+    truncated?: boolean | null,
+    ts?: number | null,
+    type?: string | null
+  } | {
+    category?: string | null,
+    data?: {
+      captcha_provider?: string | null,
+      captcha_type?: string | null,
+      challenge_id?: string | null,
+      duration_ms?: number | null,
+      inferred?: boolean | null,
+      status?: string | null,
+      task_id?: string | null,
+      website_host?: string | null,
+      website_path?: string | null
+    } | null,
+    source?: {
+      event?: string | null,
+      kind?: string | null,
+      metadata?: Record<string, string> | null
+    } | null,
+    truncated?: boolean | null,
+    ts?: number | null,
+    type?: string | null
+  } | {
+    category?: string | null,
+    data?: {
+      constraint?: string | null,
+      mem_free_kb?: number | null,
+      mem_total_kb?: number | null,
+      pid?: number | null,
+      process_name?: string | null,
+      rss_kb?: number | null,
+      top_tasks?: {
+        name?: string | null,
+… 32 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`browsers.update`
+
+Change a running browser: rename it, change its proxy, viewport or tags, or attach a profile it was started without.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.browsers.update({ id_or_name: 'htzv5orfit78e1m2biiifpbv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `disable_default_proxy` | `boolean` | No | If true, stealth browsers connect directly instead of using the default stealth proxy. Deprecated in favor of proxy.mode. |
+| `location` | `object` | No | — |
+| `name` | `string \| null` | No | Human-readable name for the browser session. Omit to leave unchanged, set to an empty string to clear the name. When set, must be unique among active sessions within the project. |
+| `network` | `object` | No | — |
+| `profile` | `object` | No | — |
+| `proxy` | `object` | No | — |
+| `proxy_id` | `string \| null` | No | ID of the proxy to use. Omit to leave unchanged, set to empty string to remove proxy. Deprecated in favor of proxy. |
+| `start_url` | `string` | No | Optional URL to navigate the browser to after applying this update. When a profile is loaded in the same update, this overrides the profile's restored tabs. Navigation is best-effort, so failures do not fail the update. Omit or set to an empty string to leave the current page unchanged. |
+| `tags` | `Record<string, string> \| null` | No | — |
+| `telemetry` | `object \| null` | No | — |
+| `viewport` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  locale?: string | null,
+  timezone?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="network full type">
+
+```text
+{
+  allowed_hosts?: string[] | null,
+  expected_allowlist_revision?: string,
+  mutation_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="profile full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  save_changes?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="proxy full type">
+
+```text
+{
+  id?: string,
+  mode?: direct | default,
+  name?: string
+}
+```
+</Accordion>
+
+<Accordion title="telemetry full type">
+
+```text
+{
+  browser?: {
+    captcha?: {
+      enabled?: boolean
+    },
+    connection?: {
+      enabled?: boolean
+    },
+    console?: {
+      enabled?: boolean
+    },
+    control?: {
+      cdp?: {
+        excluded_methods?: (Input.dispatchMouseEvent | Input.dispatchKeyEvent | Input.insertText | Input.imeSetComposition | Input.dispatchTouchEvent | Input.dispatchDragEvent | Input.cancelDragging | Input.emulateTouchFromMouseEvent | Input.synthesizePinchGesture | Input.synthesizeScrollGesture | Input.synthesizeTapGesture | DOM.setFileInputFiles | DOM.focus | DOM.scrollIntoViewIfNeeded | Page.bringToFront | Page.captureScreenshot | Page.captureSnapshot | Page.handleJavaScriptDialog | Page.navigate | Page.navigateToHistoryEntry | Page.reload | Page.printToPDF | Page.startScreencast | Page.stopScreencast | Page.stopLoading | Page.close | Page.setWebLifecycleState | Target.activateTarget | Target.closeTarget | Target.createTarget | Target.createBrowserContext | Target.disposeBrowserContext | Target.openDevTools | Browser.cancelDownload | Browser.close | Browser.setWindowBounds | Browser.setContentsSize | Autofill.trigger)[]
+      },
+      enabled?: boolean
+    },
+    interaction?: {
+      enabled?: boolean
+    },
+    network?: {
+      enabled?: boolean
+    },
+    page?: {
+      enabled?: boolean
+    },
+    platform?: {
+      enabled?: boolean
+    },
+    screenshot?: {
+      enabled?: boolean
+    },
+    system?: {
+      enabled?: boolean
+    }
+  },
+  enabled?: boolean,
+  export?: {
+    otlp?: {
+      destination?: {
+        id?: string,
+        name?: string
+      },
+      enabled?: boolean
+    }
+  },
+  storage?: {
+    enabled?: boolean
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="viewport full type">
+
+```text
+{
+  height: number,
+  refresh_rate?: number,
+  width: number,
+  force?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `base_url` | `string \| null` | No | Metro-API HTTP base URL for this browser session. |
+| `browser_live_view_url` | `string \| null` | No | Remote URL for live viewing the browser session. Only available for non-headless browsers. |
+| `captcha_solver` | `object \| null` | No | — |
+| `cdp_ws_url` | `string \| null` | No | Websocket URL for Chrome DevTools Protocol connections to the browser session |
+| `chrome_policy` | `object \| null` | No | Custom Chrome enterprise policy overrides that were applied to this browser session, if any. Echoed back for verification. Keys are Chrome enterprise policy names. |
+| `cost` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | When the browser session was created. |
+| `deleted_at` | `string \| null` | No | When the browser session was soft-deleted. Only present for deleted sessions. |
+| `fingerprint` | `object \| null` | No | — |
+| `gpu` | `boolean \| null` | No | Whether GPU acceleration is enabled for the browser session (only supported for headful sessions). |
+| `headless` | `boolean \| null` | No | Whether the browser session is running in headless mode. |
+| `kiosk_mode` | `boolean \| null` | No | Whether the browser session is running in kiosk mode. |
+| `leased_at` | `string \| null` | No | When the pooled browser session was last leased. Only present for leased pooled sessions. |
+| `location` | `object \| null` | No | — |
+| `memory` | `string \| null` | No | — |
+| `name` | `string \| null` | No | Human-readable name of the browser session, if one was set at creation. |
+| `network` | `object \| null` | No | — |
+| `pool` | `object \| null` | No | — |
+| `profile` | `object \| null` | No | — |
+| `profile_save_changes` | `boolean \| null` | No | Whether changes made during this browser session are saved back to its profile when the session ends. Omitted when no profile is attached. |
+| `proxy` | `object \| null` | No | — |
+| `proxy_id` | `string \| null` | No | ID of the proxy associated with this browser session, if any. Deprecated in favor of proxy. |
+| `region` | `string \| null` | No | — |
+| `replay` | `object \| null` | No | — |
+| `session_id` | `string \| null` | No | Unique identifier for the browser session |
+| `start_url` | `string \| null` | No | URL the session was most recently asked to navigate to, if any. Recorded for debugging. Navigation is fire-and-forget — the URL is dispatched to the browser without waiting for it to load, and any errors (DNS failure, bad status, timeout) are silently dropped. Captures what was requested, not what the browser actually loaded. |
+| `stealth` | `boolean \| null` | No | Whether the browser session has CAPTCHA solving enabled, in which case proxy.mode=default uses Kernel's default stealth proxy. A browser created with only captcha_solver reports true with proxy.mode=direct. Deprecated in favor of captcha_solver and proxy. |
+| `tags` | `Record<string, string> \| null` | No | — |
+| `telemetry` | `object \| null` | No | — |
+| `timeout_seconds` | `number \| null` | No | The number of seconds of inactivity before the browser session is terminated. |
+| `usage` | `object \| null` | No | — |
+| `usage_status` | `string \| null` | No | — |
+| `vaults` | `object[] \| null` | No | Vaults linked when the browser session was created. |
+| `video_memory` | `string \| null` | No | — |
+| `viewport` | `object \| null` | No | — |
+| `webdriver_ws_url` | `string \| null` | No | Websocket URL for WebDriver BiDi connections to the browser session |
+
+<AccordionGroup>
+<Accordion title="captcha_solver full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chrome_policy full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="cost full type">
+
+```text
+{
+  as_of?: string | null,
+  estimated_usage_spend_usd?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fingerprint full type">
+
+```text
+{
+  os?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  locale?: string | null,
+  locale_source?: string | null,
+  timezone?: string | null,
+  timezone_source?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="network full type">
+
+```text
+{
+  allowed_hosts?: string[] | null,
+  allowlist_state?: {
+    base_revision?: string | null,
+    mutation_id?: string | null,
+    revision?: string | null
+  } | null,
+  private_hosts?: string[] | null,
+  proxy_routes?: {
+    hosts?: string[] | null,
+    proxy?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pool full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="profile full type">
+
+```text
+{
+  created_at?: string | null,
+  id?: string | null,
+  last_used_at?: string | null,
+  name?: string | null | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="proxy full type">
+
+```text
+{
+  id?: string | null,
+  mode?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replay full type">
+
+```text
+{
+  finished_at?: string | null | null,
+  replay_id?: string | null,
+  replay_view_url?: string | null,
+  started_at?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="telemetry full type">
+
+```text
+{
+  browser?: {
+    captcha?: {
+      enabled?: boolean | null
+    } | null,
+    connection?: {
+      enabled?: boolean | null
+    } | null,
+    console?: {
+      enabled?: boolean | null
+    } | null,
+    control?: {
+      cdp?: {
+        excluded_methods?: string[] | null
+      } | null,
+      enabled?: boolean | null
+    } | null,
+    interaction?: {
+      enabled?: boolean | null
+    } | null,
+    network?: {
+      enabled?: boolean | null
+    } | null,
+    page?: {
+      enabled?: boolean | null
+    } | null,
+    platform?: {
+      enabled?: boolean | null
+    } | null,
+    screenshot?: {
+      enabled?: boolean | null
+    } | null,
+    system?: {
+      enabled?: boolean | null
+    } | null
+  } | null,
+  export?: {
+    otlp?: {
+      destination?: string | null,
+      enabled?: boolean | null
+    } | null
+  } | null,
+  storage?: {
+    enabled?: boolean | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  uptime_ms?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vaults full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="viewport full type">
+
+```text
+{
+  height?: number | null,
+  refresh_rate?: number | null,
+  width?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## webmcp.customTools.add
+
+`browsers.webmcp.customTools.add`
+
+Register custom WebMCP tools (JavaScript run in a page) on a browser's tabs.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.browsers.webmcp.customTools.add({ id_or_name: 'htzv5orfit78e1m2biiifpbv', namespace: 'acme', source: 'export default { name: "ping", execute: () => "pong" };' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `force_overwrite_namespace` | `boolean` | No | Atomically replace all existing tools in this namespace with this batch when true. |
+| `namespace` | `string` | Yes | — |
+| `source` | `string` | Yes | JavaScript expression that evaluates to a non-empty array of custom tool definitions. Limited to 8,000,000 bytes when UTF-8 encoded, so multi-byte characters reduce the allowed character count. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tools` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tools full type">
+
+```text
+{
+  id?: string | null,
+  kind?: string | null,
+  match?: {
+    url_patterns?: string[] | null
+  } | null,
+  namespace?: string | null,
+  tool?: {
+    annotations?: {
+      autosubmit?: boolean | null,
+      consequentialHint?: boolean | null,
+      destructiveHint?: boolean | null,
+      idempotentHint?: boolean | null,
+      openWorldHint?: boolean | null,
+      readOnlyHint?: boolean | null,
+      untrustedContentHint?: boolean | null
+    } | null,
+    description?: string | null,
+    inputSchema?: {
+    } | null,
+    name?: string | null,
+    outputSchema?: {
+    } | null,
+    title?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## webmcp.customTools.list
+
+`browsers.webmcp.customTools.list`
+
+List the custom WebMCP tools registered on a browser.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.browsers.webmcp.customTools.list({ id_or_name: 'htzv5orfit78e1m2biiifpbv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tools` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tools full type">
+
+```text
+{
+  id?: string | null,
+  kind?: string | null,
+  match?: {
+    url_patterns?: string[] | null
+  } | null,
+  namespace?: string | null,
+  tool?: {
+    annotations?: {
+      autosubmit?: boolean | null,
+      consequentialHint?: boolean | null,
+      destructiveHint?: boolean | null,
+      idempotentHint?: boolean | null,
+      openWorldHint?: boolean | null,
+      readOnlyHint?: boolean | null,
+      untrustedContentHint?: boolean | null
+    } | null,
+    description?: string | null,
+    inputSchema?: {
+    } | null,
+    name?: string | null,
+    outputSchema?: {
+    } | null,
+    title?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## webmcp.customTools.remove
+
+`browsers.webmcp.customTools.remove`
+
+Remove a custom WebMCP tool from a browser by its id.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kernel.api.browsers.webmcp.customTools.remove({ id_or_name: 'htzv5orfit78e1m2biiifpbv', id: 'browser_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kernel accepted the call; it answers with no body. |
+
+
+
+---
+
+## webmcp.invokeTool
+
+`browsers.webmcp.invokeTool`
+
+Call a WebMCP tool a page exposes, by the tool_ref from browsers.webmcp.listTools, with its input.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.browsers.webmcp.invokeTool({
+	id_or_name: 'htzv5orfit78e1m2biiifpbv',
+	tool_ref: 'tool_ref_from_list_tools',
+	input: { key: 'value' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+| `input` | `object` | Yes | Tool input, limited to 4 MiB after JSON serialization. |
+| `timeout_sec` | `number` | No | — |
+| `tool_ref` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error_text` | `string \| null` | No | — |
+| `invocation_id` | `string \| null` | No | — |
+| `output` | `any \| null` | No | Untrusted page-provided output. Callers must treat it as potentially malicious input. |
+| `status` | `string \| null` | No | awaiting_submission means a non-autosubmit declarative form was populated but not submitted. Inspect the form, obtain any required confirmation, then submit through Playwright or computer interaction without invoking the tool again. The other statuses are terminal results. |
+
+
+
+---
+
+## webmcp.listTools
+
+`browsers.webmcp.listTools`
+
+List the WebMCP tools that open pages expose (native and custom), each with a tool_ref to call it with browsers.webmcp.invokeTool. Tools vanish when their page navigates away.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.browsers.webmcp.listTools({ id_or_name: 'htzv5orfit78e1m2biiifpbv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exclude_custom` | `boolean` | No | Exclude custom tools when true. |
+| `id_or_name` | `string` | Yes | Browser session ID or name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tools` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tools full type">
+
+```text
+{
+  source?: {
+    custom?: {
+      id?: string | null,
+      namespace?: string | null
+    } | null,
+    frame?: {
+      frame_id?: number | null,
+      url?: string | null
+    } | null | null,
+    page_title?: string | null,
+    page_url?: string | null,
+    tab_id?: number | null,
+    target_id?: string | null,
+    window_id?: number | null
+  } | null,
+  tool?: {
+    annotations?: {
+      autosubmit?: boolean | null,
+      consequentialHint?: boolean | null,
+      destructiveHint?: boolean | null,
+      idempotentHint?: boolean | null,
+      openWorldHint?: boolean | null,
+      readOnlyHint?: boolean | null,
+      untrustedContentHint?: boolean | null
+    } | null,
+    description?: string | null,
+    inputSchema?: {
+    } | null,
+    name?: string | null,
+    outputSchema?: {
+    } | null,
+    title?: string | null
+  } | null,
+  tool_ref?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

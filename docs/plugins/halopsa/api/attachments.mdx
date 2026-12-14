@@ -1,0 +1,387 @@
+---
+title: "HaloPSA API: Attachments"
+sidebarTitle: "Attachments"
+description: "HaloPSA API reference for Attachments: 5 `halopsa.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HaloPSA API reference](/plugins/halopsa/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createOrUpdate
+
+`attachments.createOrUpdate`
+
+Create or update an Attachment in Halo. To create an Attachment, send a POST request without an id in the request body. To update an existing Attachment, include its id. The request body is always an array, even for a single Attachment. Note: This endpoint is accurate for environments using S3 as their Attachment storage location. (Configuration &gt; Advanced Settings). Returns the created Attachment as a single object, in the same format as GET /api/Attachment/Document/&#123;id&#125;, with the following differences: - data_base64 and s3url are also returned - is_s3 is not returned. Note: When uploading an Attachment, the filename will be changed to a auto-generated hash. The original filename becomes the display name will be stored by desc . If creating an Attachment for any entity other than a Ticket, you will need to provide the type id. Pass the array as `records`. showforusers shows the file to the ticket's end users on the portal, and showonchild / showonrelated copy it to child and related tickets.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.halopsa.api.attachments.createOrUpdate({
+	records: [{
+		filename: 'printer-test-page.txt',
+		data_base64: 'data:text/plain;base64,UHJpbnRlciB0ZXN0IHBhZ2UgYWZ0ZXIgdG9uZXIgY2hhbmdl',
+		ticket_id: 2155,
+		type: 0,
+		_uploading: true,
+		showforusers: false,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  data_base64?: string,
+  id?: number,
+  filename?: string,
+  filesize?: number,
+  type?: number,
+  ticket_id?: number,
+  unique_id?: number,
+  showforusers?: boolean,
+  showonchild?: boolean,
+  showonrelated?: boolean,
+  _uploading?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `third_party_id` | `string \| null \| null` | No | — |
+| `link` | `string \| null \| null` | No | — |
+| `content_type` | `string \| null \| null` | No | — |
+| `last_updated` | `string \| null \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `filename` | `string \| null \| null` | No | — |
+| `datecreated` | `string \| null \| null` | No | — |
+| `note` | `string \| null \| null` | No | — |
+| `filesize` | `number \| null \| null` | No | — |
+| `type` | `number \| null \| null` | No | — |
+| `unique_id` | `number \| null \| null` | No | — |
+| `desc` | `string \| null \| null` | No | — |
+| `isimage` | `boolean \| null \| null` | No | — |
+| `data` | `string \| null \| null` | No | — |
+| `ticket_id` | `number \| null \| null` | No | — |
+| `outcome_id` | `number \| null \| null` | No | — |
+| `user_id` | `number \| null \| null` | No | — |
+| `agent_id` | `number \| null \| null` | No | — |
+| `attachmentaction_id` | `number \| null \| null` | No | — |
+| `_canupdate` | `boolean \| null \| null` | No | — |
+| `guid` | `string \| null \| null` | No | — |
+| `image_upload_id` | `number \| null \| null` | No | — |
+| `file` | `string \| null \| null` | No | — |
+| `_enduserportalpdfprint` | `boolean \| null \| null` | No | — |
+| `anon_outcomeid` | `number \| null \| null` | No | — |
+| `has_scanned` | `boolean \| null \| null` | No | — |
+| `_warning` | `string \| null \| null` | No | — |
+| `_is_new_version` | `boolean \| null \| null` | No | — |
+| `parent_name` | `string \| null \| null` | No | — |
+| `parent_desc` | `string \| null \| null` | No | — |
+| `version_count` | `number \| null \| null` | No | — |
+| `_alreadyuploaded` | `boolean \| null \| null` | No | — |
+| `copy_from_id` | `number \| null \| null` | No | — |
+| `new_external_link` | `object \| null` | No | A nested ExternalLink_List record. |
+| `_match_thirdparty_id` | `string \| null \| null` | No | — |
+| `_match_additional_id` | `string \| null \| null` | No | — |
+| `_match_integration_id` | `number \| null \| null` | No | — |
+| `_match_integration_name` | `string \| null \| null` | No | — |
+| `import_details_id` | `number \| null \| null` | No | — |
+| `external_links` | `object[] \| null` | No | — |
+| `access_control` | `object[] \| null` | No | — |
+| `_start_transcription` | `boolean \| null \| null` | No | — |
+| `_transcription_started` | `boolean \| null \| null` | No | — |
+| `_transcription_is_new_action` | `boolean \| null \| null` | No | — |
+| `processnow` | `boolean \| null \| null` | No | — |
+| `_dont_fire_automations` | `boolean \| null \| null` | No | — |
+| `migrate_to_s3` | `boolean \| null \| null` | No | — |
+| `_isnewticket` | `boolean \| null \| null` | No | — |
+| `showforusers` | `boolean \| null \| null` | No | — |
+| `showonchild` | `boolean \| null \| null` | No | — |
+| `showonrelated` | `boolean \| null \| null` | No | — |
+| `data_base64` | `string \| null \| null` | No | — |
+| `already_posted` | `boolean \| null \| null` | No | — |
+| `faultid` | `number \| null \| null` | No | — |
+| `_isimport` | `boolean \| null \| null` | No | — |
+| `_importtype` | `string \| null \| null` | No | — |
+| `canned_text_copy` | `boolean \| null \| null` | No | — |
+| `s3url` | `string \| null \| null` | No | — |
+| `att_link` | `string \| null \| null` | No | — |
+| `child_count` | `number \| null \| null` | No | — |
+| `parent_id` | `number \| null \| null` | No | — |
+| `linked_version_id` | `number \| null \| null` | No | — |
+| `allow_anon_upload` | `boolean \| null \| null` | No | — |
+| `crmnote_id` | `number \| null \| null` | No | — |
+| `tickettype_id` | `number \| null \| null` | No | — |
+| `tickettype_guid` | `string \| null \| null` | No | — |
+| `validate_guid` | `string \| null \| null` | No | — |
+| `import_parentid` | `string \| null \| null` | No | — |
+| `folder_hierarchy` | `string \| null \| null` | No | — |
+| `access_control_level` | `number \| null \| null` | No | — |
+| `is_s3` | `boolean \| null \| null` | No | — |
+| `field_id` | `number \| null \| null` | No | — |
+| `action_id` | `number \| null \| null` | No | — |
+| `doc_type` | `number \| null \| null` | No | — |
+| `expiry_date` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="new_external_link full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="external_links full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="access_control full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`attachments.delete`
+
+Delete a specific Attachment in Halo. Use this endpoint to delete one specific Attachment from Halo by appending that Attachment’s ID to the request URL. Note: Deleting an Attachment that does not exist returns 400 Bad Request, not 404 Not Found. If successful, returns 200 OK and the deleted Attachment, in the same format as GET /api/Attachment/Document/&#123;id&#125;, with s3url also returned. No field confirms the deletion; a subsequent GET for the Attachment returns 404 Not Found.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.halopsa.api.attachments.delete({ id: 1042 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Halo ID of the Attachment being deleted |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`attachments.get`
+
+Download one attachment's file by id (the file itself; attachments.getFileInfo returns its name, type and the record it belongs to).
+
+**Risk:** `read`
+
+```ts
+await corsair.halopsa.api.attachments.get({ id: 1042 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Halo ID of the attachment being retrieved |
+| `childticketid` | `number` | No | — |
+| `includedetails` | `boolean` | No | (bool) Include extra objects in the response. |
+| `token` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getFileInfo
+
+`attachments.getFileInfo`
+
+Get One (File Info). Retrieve information on one Attachment in Halo. Use this endpoint to retrieve all information on a specific attachment in Halo by appending that Attachment's id to the request URL. Note: This endpoint is accurate for environments using S3 as their attachment storage location. (Configuration &gt; Advanced Settings). A successful GET on this endpoint will return a 200 OK and information on the Attachment, but not the link to the stored file. To retrieve the link, use GET /api/Attachment/&#123;id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.halopsa.api.attachments.getFileInfo({ id: 1042 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Halo ID of the Attachment being retrieved |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`attachments.list`
+
+Retrieve a list of Attachments in Halo Send a GET request to this endpoint to retrieve a list of all or multiple Attachments against a Ticket in Halo. Note: This endpoint is accurate for environments using S3 as their attachment storage location. (Configuration &gt; Advanced Settings). If no Attachments are found, the response will return 200 OK and an empty attachments array, not 404 Not Found.
+
+**Risk:** `read`
+
+```ts
+await corsair.halopsa.api.attachments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action_id` | `number` | No | Halo ID of the Ticket Action to filter by; Must be supplied with `ticket_id` |
+| `domotzagents` | `boolean` | No | — |
+| `filetype` | `string` | No | (string) Returns attachments of the specified file type. |
+| `idonly` | `boolean` | No | — |
+| `isxlsimport` | `boolean` | No | — |
+| `one_attachment_id` | `number` | No | — |
+| `order` | `string` | No | — |
+| `order2` | `string` | No | — |
+| `order3` | `string` | No | — |
+| `order4` | `string` | No | — |
+| `order5` | `string` | No | — |
+| `orderdesc` | `boolean` | No | — |
+| `orderdesc2` | `boolean` | No | — |
+| `orderdesc3` | `boolean` | No | — |
+| `orderdesc4` | `boolean` | No | — |
+| `orderdesc5` | `boolean` | No | — |
+| `portal` | `number` | No | — |
+| `ticket_id` | `number` | No | Halo ID of the Ticket to filter by |
+| `token` | `string` | No | — |
+| `type` | `number` | No | ID of entity type; Use if retrieving non-Ticket Attachments |
+| `unique_id` | `number` | No | Related entity ID; I.e. Client ID; Use if retrieving non-Ticket Attachments |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `number \| null \| null` | No | — |
+| `unique_id` | `number \| null \| null` | No | — |
+| `ticket_id` | `number \| null \| null` | No | — |
+| `action_id` | `number \| null \| null` | No | — |
+| `record_count` | `number \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `page_no` | `number \| null \| null` | No | — |
+| `page_size` | `number \| null \| null` | No | — |
+| `folders` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  filename?: string | null | null,
+  datecreated?: string | null | null,
+  note?: string | null | null,
+  filesize?: number | null | null,
+  type?: number | null | null,
+  unique_id?: number | null | null,
+  desc?: string | null | null,
+  isimage?: boolean | null | null,
+  showforusers?: boolean | null | null,
+  showonchild?: boolean | null | null,
+  showonrelated?: boolean | null | null,
+  data_base64?: string | null | null,
+  third_party_id?: string | null | null,
+  already_posted?: boolean | null | null,
+  last_updated?: string | null | null,
+  faultid?: number | null | null,
+  _isimport?: boolean | null | null,
+  _importtype?: string | null | null,
+  canned_text_copy?: boolean | null | null,
+  s3url?: string | null | null,
+  att_link?: string | null | null,
+  child_count?: number | null | null,
+  parent_id?: number | null | null,
+  linked_version_id?: number | null | null,
+  allow_anon_upload?: boolean | null | null,
+  crmnote_id?: number | null | null,
+  tickettype_id?: number | null | null,
+  tickettype_guid?: string | null | null,
+  validate_guid?: string | null | null,
+  import_parentid?: string | null | null,
+  folder_hierarchy?: string | null | null,
+  access_control_level?: number | null | null,
+  is_s3?: boolean | null | null,
+  field_id?: number | null | null,
+  action_id?: number | null | null,
+  doc_type?: number | null | null,
+  expiry_date?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="folders full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

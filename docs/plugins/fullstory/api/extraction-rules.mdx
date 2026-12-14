@@ -1,0 +1,1227 @@
+---
+title: "Fullstory API: Extraction Rules"
+sidebarTitle: "Extraction Rules"
+description: "Fullstory API reference for Extraction Rules: 6 `fullstory.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fullstory API reference](/plugins/fullstory/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`extractionRules.archive`
+
+Archive Extraction Rule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fullstory.api.extractionRules.archive({ id: 'aHR0cHM6Ly9leGFtcGxlLmNvbS9mdWxsc3Rvcnktd2ViaG9va3M' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the rule to archive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule` | `object \| null` | No | ExtractionRule defines a rule for capturing structured data from page elements or URLs into named properties. Each rule has a source (where to look), a scope (where to write), and one or more mappings (what to extract). OpenAPI note: field-level examples on oneof arms are merged into a single invalid sample by protoc-gen-openapiv2. Keep this schema example as one coherent, valid element-source rule. Network / URL shapes belong in intro worked examples, not in this composite sample. |
+| `active_limit` | `number \| null` | No | — |
+| `active_count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rule full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  source?: {
+    element?: {
+      selectors?: {
+        selectors?: {
+          platform?: string[] | null,
+          selector?: string | null
+        }[] | null
+      } | null,
+      match_any_selector?: {
+      } | null,
+      named_element_id?: string | null,
+      any_child?: {
+      } | null,
+      child_named_element_id?: string | null,
+      child_selectors?: {
+        selectors?: {
+          platform?: string[] | null,
+          selector?: string | null
+        }[] | null
+      } | null
+    } | null,
+    url?: {
+      any?: boolean | null
+    } | null,
+    network?: {
+      filters?: {
+        request_url?: {
+          regex?: {
+            expression?: string | null
+          } | null
+        } | null,
+        status?: {
+          equals?: number | null,
+          range?: {
+            min?: number | null,
+            max?: number | null
+          } | null
+        } | null,
+        method?: {
+          equals?: string | null,
+          any_of?: {
+            methods?: string[] | null
+          } | null
+        } | null
+      }[] | null
+    } | null
+  } | null,
+  mappings?: {
+    element_value?: {
+      attribute?: {
+        attribute?: string | null,
+        include_ancestors?: boolean | null
+      } | null,
+      inner_text?: boolean | null
+    } | null,
+    url_value?: {
+      full?: boolean | null,
+      path?: boolean | null,
+      host?: boolean | null,
+      query?: string | null,
+      fragment?: boolean | null
+    } | null,
+    static_value?: {
+      value?: string | null
+    } | null,
+    network_value?: {
+      method?: boolean | null,
+      url?: {
+        full?: boolean | null,
+        path?: boolean | null,
+        host?: boolean | null,
+        query?: string | null,
+        fragment?: boolean | null
+      } | null,
+      duration_ms?: boolean | null,
+      status?: boolean | null,
+      request_body_size?: boolean | null,
+      response_body_size?: boolean | null,
+      request_header?: {
+        name?: string | null
+      } | null,
+      response_header?: {
+        name?: string | null
+      } | null,
+      request_body?: {
+        path?: string[] | null
+      } | null,
+      response_body?: {
+        path?: string[] | null
+      } | null
+    } | null,
+    target?: {
+      api_name?: boolean | null,
+      uid?: boolean | null,
+      email?: boolean | null,
+      display_name?: boolean | null,
+      property?: {
+        name?: string | null,
+        data_type?: string | null
+      } | null
+    } | null,
+    operation?: {
+      regex?: {
+        expression?: string | null,
+        format?: string | null
+      } | null
+    } | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  archived?: boolean | null,
+  etag?: string | null,
+  scope?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`extractionRules.create`
+
+Create Extraction Rule.
+
+**Risk:** `write`
+
+```ts
+await corsair.fullstory.api.extractionRules.create({
+	rule: {
+		name: 'Mobile Users',
+		scope: 'UNSPECIFIED',
+		source: {},
+		mappings: [{
+			target: {},
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule` | `object` | Yes | ExtractionRule defines a rule for capturing structured data from page elements or URLs into named properties. Each rule has a source (where to look), a scope (where to write), and one or more mappings (what to extract). OpenAPI note: field-level examples on oneof arms are merged into a single invalid sample by protoc-gen-openapiv2. Keep this schema example as one coherent, valid element-source rule. Network / URL shapes belong in intro worked examples, not in this composite sample. |
+
+<AccordionGroup>
+<Accordion title="rule full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  source: {
+    element?: {
+      selectors?: {
+        selectors?: {
+          platform: (UNSPECIFIED | WEB | IOS | ANDROID)[],
+          selector: string
+        }[]
+      },
+      match_any_selector?: {
+      },
+      named_element_id?: string,
+      any_child?: {
+      },
+      child_named_element_id?: string,
+      child_selectors?: {
+        selectors?: {
+          platform: (UNSPECIFIED | WEB | IOS | ANDROID)[],
+          selector: string
+        }[]
+      }
+    },
+    url?: {
+      any?: boolean
+    },
+    network?: {
+      filters?: {
+        request_url?: {
+          regex?: {
+            expression: string
+          }
+        },
+        status?: {
+          equals?: number,
+          range?: {
+            min: number,
+            max: number
+          }
+        },
+        method?: {
+          equals?: UNSPECIFIED | GET | HEAD | POST | PUT | PATCH | DELETE | CONNECT | OPTIONS | TRACE,
+          any_of?: {
+            methods?: (UNSPECIFIED | GET | HEAD | POST | PUT | PATCH | DELETE | CONNECT | OPTIONS | TRACE)[]
+          }
+        }
+      }[]
+    }
+  },
+  mappings: {
+    element_value?: {
+      attribute?: {
+        attribute: string,
+        include_ancestors?: boolean
+      },
+      inner_text?: boolean
+    },
+    url_value?: {
+      full?: boolean,
+      path?: boolean,
+      host?: boolean,
+      query?: string,
+      fragment?: boolean
+    },
+    static_value?: {
+      value: string
+    },
+    network_value?: {
+      method?: boolean,
+      url?: {
+        full?: boolean,
+        path?: boolean,
+        host?: boolean,
+        query?: string,
+        fragment?: boolean
+      },
+      duration_ms?: boolean,
+      status?: boolean,
+      request_body_size?: boolean,
+      response_body_size?: boolean,
+      request_header?: {
+        name: string
+      },
+      response_header?: {
+        name: string
+      },
+      request_body?: {
+        path: string[]
+      },
+      response_body?: {
+        path: string[]
+      }
+    },
+    target: {
+      api_name?: boolean,
+      uid?: boolean,
+      email?: boolean,
+      display_name?: boolean,
+      property?: {
+        name: string,
+        data_type: UNSPECIFIED | BOOLEAN | DATE | INTEGER | FLOAT | STRING | BOOLEANS | DATES | INTEGERS | FLOATS | STRINGS
+      }
+    },
+    operation?: {
+      regex?: {
+        expression: string,
+        format?: string
+      }
+    }
+  }[],
+  scope: UNSPECIFIED | PAGE | USER | ELEMENT | REQUEST | EVENT
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule` | `object \| null` | No | ExtractionRule defines a rule for capturing structured data from page elements or URLs into named properties. Each rule has a source (where to look), a scope (where to write), and one or more mappings (what to extract). OpenAPI note: field-level examples on oneof arms are merged into a single invalid sample by protoc-gen-openapiv2. Keep this schema example as one coherent, valid element-source rule. Network / URL shapes belong in intro worked examples, not in this composite sample. |
+| `active_limit` | `number \| null` | No | The maximum number of active (non-archived) rules allowed for this organization. |
+| `active_count` | `number \| null` | No | The current number of active (non-archived) rules after this operation. |
+
+<AccordionGroup>
+<Accordion title="rule full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  source?: {
+    element?: {
+      selectors?: {
+        selectors?: {
+          platform?: string[] | null,
+          selector?: string | null
+        }[] | null
+      } | null,
+      match_any_selector?: {
+      } | null,
+      named_element_id?: string | null,
+      any_child?: {
+      } | null,
+      child_named_element_id?: string | null,
+      child_selectors?: {
+        selectors?: {
+          platform?: string[] | null,
+          selector?: string | null
+        }[] | null
+      } | null
+    } | null,
+    url?: {
+      any?: boolean | null
+    } | null,
+    network?: {
+      filters?: {
+        request_url?: {
+          regex?: {
+            expression?: string | null
+          } | null
+        } | null,
+        status?: {
+          equals?: number | null,
+          range?: {
+            min?: number | null,
+            max?: number | null
+          } | null
+        } | null,
+        method?: {
+          equals?: string | null,
+          any_of?: {
+            methods?: string[] | null
+          } | null
+        } | null
+      }[] | null
+    } | null
+  } | null,
+  mappings?: {
+    element_value?: {
+      attribute?: {
+        attribute?: string | null,
+        include_ancestors?: boolean | null
+      } | null,
+      inner_text?: boolean | null
+    } | null,
+    url_value?: {
+      full?: boolean | null,
+      path?: boolean | null,
+      host?: boolean | null,
+      query?: string | null,
+      fragment?: boolean | null
+    } | null,
+    static_value?: {
+      value?: string | null
+    } | null,
+    network_value?: {
+      method?: boolean | null,
+      url?: {
+        full?: boolean | null,
+        path?: boolean | null,
+        host?: boolean | null,
+        query?: string | null,
+        fragment?: boolean | null
+      } | null,
+      duration_ms?: boolean | null,
+      status?: boolean | null,
+      request_body_size?: boolean | null,
+      response_body_size?: boolean | null,
+      request_header?: {
+        name?: string | null
+      } | null,
+      response_header?: {
+        name?: string | null
+      } | null,
+      request_body?: {
+        path?: string[] | null
+      } | null,
+      response_body?: {
+        path?: string[] | null
+      } | null
+    } | null,
+    target?: {
+      api_name?: boolean | null,
+      uid?: boolean | null,
+      email?: boolean | null,
+      display_name?: boolean | null,
+      property?: {
+        name?: string | null,
+        data_type?: string | null
+      } | null
+    } | null,
+    operation?: {
+      regex?: {
+        expression?: string | null,
+        format?: string | null
+      } | null
+    } | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  archived?: boolean | null,
+  etag?: string | null,
+  scope?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`extractionRules.get`
+
+Get Extraction Rule (GET /v2beta/extraction/rules/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.fullstory.api.extractionRules.get({ id: 'aHR0cHM6Ly9leGFtcGxlLmNvbS9mdWxsc3Rvcnktd2ViaG9va3M' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the rule to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule` | `object \| null` | No | ExtractionRule defines a rule for capturing structured data from page elements or URLs into named properties. Each rule has a source (where to look), a scope (where to write), and one or more mappings (what to extract). OpenAPI note: field-level examples on oneof arms are merged into a single invalid sample by protoc-gen-openapiv2. Keep this schema example as one coherent, valid element-source rule. Network / URL shapes belong in intro worked examples, not in this composite sample. |
+
+<AccordionGroup>
+<Accordion title="rule full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  source?: {
+    element?: {
+      selectors?: {
+        selectors?: {
+          platform?: string[] | null,
+          selector?: string | null
+        }[] | null
+      } | null,
+      match_any_selector?: {
+      } | null,
+      named_element_id?: string | null,
+      any_child?: {
+      } | null,
+      child_named_element_id?: string | null,
+      child_selectors?: {
+        selectors?: {
+          platform?: string[] | null,
+          selector?: string | null
+        }[] | null
+      } | null
+    } | null,
+    url?: {
+      any?: boolean | null
+    } | null,
+    network?: {
+      filters?: {
+        request_url?: {
+          regex?: {
+            expression?: string | null
+          } | null
+        } | null,
+        status?: {
+          equals?: number | null,
+          range?: {
+            min?: number | null,
+            max?: number | null
+          } | null
+        } | null,
+        method?: {
+          equals?: string | null,
+          any_of?: {
+            methods?: string[] | null
+          } | null
+        } | null
+      }[] | null
+    } | null
+  } | null,
+  mappings?: {
+    element_value?: {
+      attribute?: {
+        attribute?: string | null,
+        include_ancestors?: boolean | null
+      } | null,
+      inner_text?: boolean | null
+    } | null,
+    url_value?: {
+      full?: boolean | null,
+      path?: boolean | null,
+      host?: boolean | null,
+      query?: string | null,
+      fragment?: boolean | null
+    } | null,
+    static_value?: {
+      value?: string | null
+    } | null,
+    network_value?: {
+      method?: boolean | null,
+      url?: {
+        full?: boolean | null,
+        path?: boolean | null,
+        host?: boolean | null,
+        query?: string | null,
+        fragment?: boolean | null
+      } | null,
+      duration_ms?: boolean | null,
+      status?: boolean | null,
+      request_body_size?: boolean | null,
+      response_body_size?: boolean | null,
+      request_header?: {
+        name?: string | null
+      } | null,
+      response_header?: {
+        name?: string | null
+      } | null,
+      request_body?: {
+        path?: string[] | null
+      } | null,
+      response_body?: {
+        path?: string[] | null
+      } | null
+    } | null,
+    target?: {
+      api_name?: boolean | null,
+      uid?: boolean | null,
+      email?: boolean | null,
+      display_name?: boolean | null,
+      property?: {
+        name?: string | null,
+        data_type?: string | null
+      } | null
+    } | null,
+    operation?: {
+      regex?: {
+        expression?: string | null,
+        format?: string | null
+      } | null
+    } | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  archived?: boolean | null,
+  etag?: string | null,
+  scope?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`extractionRules.list`
+
+List Extraction Rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.fullstory.api.extractionRules.list({ scope: 'UNSPECIFIED' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `property_name` | `string` | No | Filter to rules that target the specified property name. |
+| `include_archived` | `boolean` | No | If true, include archived rules in the results. Defaults to false. |
+| `scope` | `UNSPECIFIED \| PAGE \| USER \| ELEMENT \| REQUEST \| EVENT` | Yes | Required. PAGE and USER list property extraction rules; ELEMENT lists element property rules only. - PAGE: Write to page-scoped properties. - USER: Write to user-scoped properties. - ELEMENT: Write to element-scoped properties. - REQUEST: Write to request-scoped properties, captured on the network request event. Only valid with a network source. - EVENT: Emit a custom event built from the extracted values. Exactly one mapping must target api_name (the event name); remaining mappings become event properties. Only valid with a network source today. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rules` | `object[] \| null` | No | The rules matching the request filters. |
+| `total_records` | `number \| null` | No | The total number of rules matching the request filters. |
+| `usage_by_scope` | `object[] \| null` | No | Per storage scope: org-wide active limits and counts, plus how many rules returned for this list are unrepresentable in the public API for that scope. |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  source?: {
+    element?: {
+      selectors?: {
+        selectors?: {
+          platform?: string[] | null,
+          selector?: string | null
+        }[] | null
+      } | null,
+      match_any_selector?: {
+      } | null,
+      named_element_id?: string | null,
+      any_child?: {
+      } | null,
+      child_named_element_id?: string | null,
+      child_selectors?: {
+        selectors?: {
+          platform?: string[] | null,
+          selector?: string | null
+        }[] | null
+      } | null
+    } | null,
+    url?: {
+      any?: boolean | null
+    } | null,
+    network?: {
+      filters?: {
+        request_url?: {
+          regex?: {
+            expression?: string | null
+          } | null
+        } | null,
+        status?: {
+          equals?: number | null,
+          range?: {
+            min?: number | null,
+            max?: number | null
+          } | null
+        } | null,
+        method?: {
+          equals?: string | null,
+          any_of?: {
+            methods?: string[] | null
+          } | null
+        } | null
+      }[] | null
+    } | null
+  } | null,
+  mappings?: {
+    element_value?: {
+      attribute?: {
+        attribute?: string | null,
+        include_ancestors?: boolean | null
+      } | null,
+      inner_text?: boolean | null
+    } | null,
+    url_value?: {
+      full?: boolean | null,
+      path?: boolean | null,
+      host?: boolean | null,
+      query?: string | null,
+      fragment?: boolean | null
+    } | null,
+    static_value?: {
+      value?: string | null
+    } | null,
+    network_value?: {
+      method?: boolean | null,
+      url?: {
+        full?: boolean | null,
+        path?: boolean | null,
+        host?: boolean | null,
+        query?: string | null,
+        fragment?: boolean | null
+      } | null,
+      duration_ms?: boolean | null,
+      status?: boolean | null,
+      request_body_size?: boolean | null,
+      response_body_size?: boolean | null,
+      request_header?: {
+        name?: string | null
+      } | null,
+      response_header?: {
+        name?: string | null
+      } | null,
+      request_body?: {
+        path?: string[] | null
+      } | null,
+      response_body?: {
+        path?: string[] | null
+      } | null
+    } | null,
+    target?: {
+      api_name?: boolean | null,
+      uid?: boolean | null,
+      email?: boolean | null,
+      display_name?: boolean | null,
+      property?: {
+        name?: string | null,
+        data_type?: string | null
+      } | null
+    } | null,
+    operation?: {
+      regex?: {
+        expression?: string | null,
+        format?: string | null
+      } | null
+    } | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  archived?: boolean | null,
+  etag?: string | null,
+  scope?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usage_by_scope full type">
+
+```text
+{
+  scope?: string | null,
+  active_limit?: number | null,
+  active_count?: number | null,
+  unrepresented_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unarchive
+
+`extractionRules.unarchive`
+
+Unarchive Extraction Rule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fullstory.api.extractionRules.unarchive({ id: 'aHR0cHM6Ly9leGFtcGxlLmNvbS9mdWxsc3Rvcnktd2ViaG9va3M' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the rule to unarchive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule` | `object \| null` | No | ExtractionRule defines a rule for capturing structured data from page elements or URLs into named properties. Each rule has a source (where to look), a scope (where to write), and one or more mappings (what to extract). OpenAPI note: field-level examples on oneof arms are merged into a single invalid sample by protoc-gen-openapiv2. Keep this schema example as one coherent, valid element-source rule. Network / URL shapes belong in intro worked examples, not in this composite sample. |
+| `active_limit` | `number \| null` | No | — |
+| `active_count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rule full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  source?: {
+    element?: {
+      selectors?: {
+        selectors?: {
+          platform?: string[] | null,
+          selector?: string | null
+        }[] | null
+      } | null,
+      match_any_selector?: {
+      } | null,
+      named_element_id?: string | null,
+      any_child?: {
+      } | null,
+      child_named_element_id?: string | null,
+      child_selectors?: {
+        selectors?: {
+          platform?: string[] | null,
+          selector?: string | null
+        }[] | null
+      } | null
+    } | null,
+    url?: {
+      any?: boolean | null
+    } | null,
+    network?: {
+      filters?: {
+        request_url?: {
+          regex?: {
+            expression?: string | null
+          } | null
+        } | null,
+        status?: {
+          equals?: number | null,
+          range?: {
+            min?: number | null,
+            max?: number | null
+          } | null
+        } | null,
+        method?: {
+          equals?: string | null,
+          any_of?: {
+            methods?: string[] | null
+          } | null
+        } | null
+      }[] | null
+    } | null
+  } | null,
+  mappings?: {
+    element_value?: {
+      attribute?: {
+        attribute?: string | null,
+        include_ancestors?: boolean | null
+      } | null,
+      inner_text?: boolean | null
+    } | null,
+    url_value?: {
+      full?: boolean | null,
+      path?: boolean | null,
+      host?: boolean | null,
+      query?: string | null,
+      fragment?: boolean | null
+    } | null,
+    static_value?: {
+      value?: string | null
+    } | null,
+    network_value?: {
+      method?: boolean | null,
+      url?: {
+        full?: boolean | null,
+        path?: boolean | null,
+        host?: boolean | null,
+        query?: string | null,
+        fragment?: boolean | null
+      } | null,
+      duration_ms?: boolean | null,
+      status?: boolean | null,
+      request_body_size?: boolean | null,
+      response_body_size?: boolean | null,
+      request_header?: {
+        name?: string | null
+      } | null,
+      response_header?: {
+        name?: string | null
+      } | null,
+      request_body?: {
+        path?: string[] | null
+      } | null,
+      response_body?: {
+        path?: string[] | null
+      } | null
+    } | null,
+    target?: {
+      api_name?: boolean | null,
+      uid?: boolean | null,
+      email?: boolean | null,
+      display_name?: boolean | null,
+      property?: {
+        name?: string | null,
+        data_type?: string | null
+      } | null
+    } | null,
+    operation?: {
+      regex?: {
+        expression?: string | null,
+        format?: string | null
+      } | null
+    } | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  archived?: boolean | null,
+  etag?: string | null,
+  scope?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`extractionRules.update`
+
+Update Extraction Rule.
+
+**Risk:** `write`
+
+```ts
+await corsair.fullstory.api.extractionRules.update({ id: 'aHR0cHM6Ly9leGFtcGxlLmNvbS9mdWxsc3Rvcnktd2ViaG9va3M' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the rule to update (also encoded in the URL path). |
+| `etag` | `string` | No | Deprecated. Ignored by the server; concurrent writes are last-write-wins. |
+| `name` | `string` | No | New display name. Omit this field entirely to leave the name unchanged. |
+| `description` | `string` | No | New description. Omit to leave unchanged; set value to "" to clear. |
+| `source` | `object` | No | When set, replaces the rule source (element selectors or URL settings) entirely. |
+| `mappings` | `object` | No | When set, replaces the mappings list entirely (not field-by-field / not merge-by-element). |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  element?: {
+    selectors?: {
+      selectors?: {
+        platform: (UNSPECIFIED | WEB | IOS | ANDROID)[],
+        selector: string
+      }[]
+    },
+    match_any_selector?: {
+    },
+    named_element_id?: string,
+    any_child?: {
+    },
+    child_named_element_id?: string,
+    child_selectors?: {
+      selectors?: {
+        platform: (UNSPECIFIED | WEB | IOS | ANDROID)[],
+        selector: string
+      }[]
+    }
+  },
+  url?: {
+    any?: boolean
+  },
+  network?: {
+    filters?: {
+      request_url?: {
+        regex?: {
+          expression: string
+        }
+      },
+      status?: {
+        equals?: number,
+        range?: {
+          min: number,
+          max: number
+        }
+      },
+      method?: {
+        equals?: UNSPECIFIED | GET | HEAD | POST | PUT | PATCH | DELETE | CONNECT | OPTIONS | TRACE,
+        any_of?: {
+          methods?: (UNSPECIFIED | GET | HEAD | POST | PUT | PATCH | DELETE | CONNECT | OPTIONS | TRACE)[]
+        }
+      }
+    }[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="mappings full type">
+
+```text
+{
+  mappings?: {
+    element_value?: {
+      attribute?: {
+        attribute: string,
+        include_ancestors?: boolean
+      },
+      inner_text?: boolean
+    },
+    url_value?: {
+      full?: boolean,
+      path?: boolean,
+      host?: boolean,
+      query?: string,
+      fragment?: boolean
+    },
+    static_value?: {
+      value: string
+    },
+    network_value?: {
+      method?: boolean,
+      url?: {
+        full?: boolean,
+        path?: boolean,
+        host?: boolean,
+        query?: string,
+        fragment?: boolean
+      },
+      duration_ms?: boolean,
+      status?: boolean,
+      request_body_size?: boolean,
+      response_body_size?: boolean,
+      request_header?: {
+        name: string
+      },
+      response_header?: {
+        name: string
+      },
+      request_body?: {
+        path: string[]
+      },
+      response_body?: {
+        path: string[]
+      }
+    },
+    target: {
+      api_name?: boolean,
+      uid?: boolean,
+      email?: boolean,
+      display_name?: boolean,
+      property?: {
+        name: string,
+        data_type: UNSPECIFIED | BOOLEAN | DATE | INTEGER | FLOAT | STRING | BOOLEANS | DATES | INTEGERS | FLOATS | STRINGS
+      }
+    },
+    operation?: {
+      regex?: {
+        expression: string,
+        format?: string
+      }
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule` | `object \| null` | No | ExtractionRule defines a rule for capturing structured data from page elements or URLs into named properties. Each rule has a source (where to look), a scope (where to write), and one or more mappings (what to extract). OpenAPI note: field-level examples on oneof arms are merged into a single invalid sample by protoc-gen-openapiv2. Keep this schema example as one coherent, valid element-source rule. Network / URL shapes belong in intro worked examples, not in this composite sample. |
+
+<AccordionGroup>
+<Accordion title="rule full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  source?: {
+    element?: {
+      selectors?: {
+        selectors?: {
+          platform?: string[] | null,
+          selector?: string | null
+        }[] | null
+      } | null,
+      match_any_selector?: {
+      } | null,
+      named_element_id?: string | null,
+      any_child?: {
+      } | null,
+      child_named_element_id?: string | null,
+      child_selectors?: {
+        selectors?: {
+          platform?: string[] | null,
+          selector?: string | null
+        }[] | null
+      } | null
+    } | null,
+    url?: {
+      any?: boolean | null
+    } | null,
+    network?: {
+      filters?: {
+        request_url?: {
+          regex?: {
+            expression?: string | null
+          } | null
+        } | null,
+        status?: {
+          equals?: number | null,
+          range?: {
+            min?: number | null,
+            max?: number | null
+          } | null
+        } | null,
+        method?: {
+          equals?: string | null,
+          any_of?: {
+            methods?: string[] | null
+          } | null
+        } | null
+      }[] | null
+    } | null
+  } | null,
+  mappings?: {
+    element_value?: {
+      attribute?: {
+        attribute?: string | null,
+        include_ancestors?: boolean | null
+      } | null,
+      inner_text?: boolean | null
+    } | null,
+    url_value?: {
+      full?: boolean | null,
+      path?: boolean | null,
+      host?: boolean | null,
+      query?: string | null,
+      fragment?: boolean | null
+    } | null,
+    static_value?: {
+      value?: string | null
+    } | null,
+    network_value?: {
+      method?: boolean | null,
+      url?: {
+        full?: boolean | null,
+        path?: boolean | null,
+        host?: boolean | null,
+        query?: string | null,
+        fragment?: boolean | null
+      } | null,
+      duration_ms?: boolean | null,
+      status?: boolean | null,
+      request_body_size?: boolean | null,
+      response_body_size?: boolean | null,
+      request_header?: {
+        name?: string | null
+      } | null,
+      response_header?: {
+        name?: string | null
+      } | null,
+      request_body?: {
+        path?: string[] | null
+      } | null,
+      response_body?: {
+        path?: string[] | null
+      } | null
+    } | null,
+    target?: {
+      api_name?: boolean | null,
+      uid?: boolean | null,
+      email?: boolean | null,
+      display_name?: boolean | null,
+      property?: {
+        name?: string | null,
+        data_type?: string | null
+      } | null
+    } | null,
+    operation?: {
+      regex?: {
+        expression?: string | null,
+        format?: string | null
+      } | null
+    } | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  archived?: boolean | null,
+  etag?: string | null,
+  scope?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

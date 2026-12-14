@@ -1,0 +1,544 @@
+---
+title: "Chili Piper API: Meetings"
+sidebarTitle: "Meetings"
+description: "Chili Piper API reference for Meetings: 10 `chilipiper.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chili Piper API reference](/plugins/chilipiper/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`meetings.cancel`
+
+[operation: meeting-cancel-post] MUTATING — DESTRUCTIVE, has external side effects Permanently cancel a meeting (v2 POST API). Permanently cancels a meeting (v2 POST variant). Preferred for programmatic API consumers over the v1 GET cancel — same effect, but uses POST semantics: no redirect parameters, returns the updated meeting record on success. → &#123;data: &#123;meetingId, meetingStatus: "Canceled", ...&#125;&#125; ⚠ irreversible; may email attendees see: meeting-get (verify status before/after), meeting-cancel (v1 GET variant for browser redirect flows), crm-cancel-post (cancel by CRM id instead).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.meetings.cancel({ meetingId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetingId` | `string` | Yes | Meeting Id |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: any | null,
+  hasMore?: string | null,
+  hasMoreItems?: boolean | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`meetings.create`
+
+[operation: meeting-create] MUTATING — has external side effects Book an ad-hoc meeting for one host on their personal meeting type (no scheduling-link session). Books a meeting directly — no scheduling-link-init / handoff-init session needed. One host user, one of that host's own personal meeting types, a start time and a primary guest. Sends calendar invites and confirmations like any other booking. - hostUserId (req): the single host; get it from user-find. - meetingTypeId (req): a personal meeting type owned by hostUserId (personal-meeting-type-list with workspaceId = the host's personalWorkspaceId from user-find). Team/admin meeting types are rejected. - startTime (req): ISO-8601, in the future. Must be a free slot for the host (check with availability-slots-v2); duration comes from the meeting type. - guestEmail (req), guestFirstName / guestLastName (opt): the primary guest. Names fill the guest form's first/last name fields; personal meeting types require them by default. - additionalGuests (opt): extra invitees, [&#123;email, required?&#125;]. - formData (opt): other guest form answers keyed by data-field reference. - location (opt): overrides the meeting type's default location. - force (opt, default false, HTTP/CLI only): true books over busy time, bypassing ALL availability checks. Needs the scheduling-links.force-schedule permission on the API key. Not available over MCP: the MCP tool always books availability-checked. → Success&#123;meetingId&#125; or Failure&#123;reason&#125; Note: a slot found busy when it is reserved is an error, edge.meeting-create-slot-unavailable (409); a conflict team-scheduling reports later (e.g. a race) still comes back as Failure&#123;reason&#125;. A past startTime is edge.meeting-create-start-in-past (400), with or without force. Note: meeting-get can report the new meetingId as not found for a few seconds after Success; retry, do not book again. ⚠ Limits: single host and personal meeting types only. For admin one-on-one, round-robin, group or ownership meeting types use scheduling-link-init + scheduling-link-schedule. Invites are sent immediately — to undo, call meeting-cancel-post. see: availability-slots-v2 (find free times), personal-meeting-type-list (meetingTypeId), user-find (hostUserId), meeting-get (view the booked meeting).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.meetings.create({
+	hostUserId: '123e4567-e89b-12d3-a456-426614174000',
+	meetingTypeId: '123e4567-e89b-12d3-a456-426614174000',
+	startTime: '2026-04-14T17:00:00Z',
+	guestEmail: 'lead@example.com',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hostUserId` | `string` | Yes | — |
+| `meetingTypeId` | `string` | Yes | — |
+| `startTime` | `string` | Yes | Meeting start, ISO-8601. Duration comes from the meeting type. |
+| `guestEmail` | `string` | Yes | — |
+| `guestFirstName` | `string` | No | Primary guest's first name; fills the guest form's first name field. |
+| `guestLastName` | `string` | No | Primary guest's last name; fills the guest form's last name field. |
+| `guestTimezone` | `string` | No | Primary guest's timezone. |
+| `guestCrmId` | `string` | No | Optional CRM record id to associate the booking with. |
+| `additionalGuests` | `object[]` | No | Extra guests to add to the invite. |
+| `location` | `object` | No | — |
+| `formData` | `Record<string, string>` | No | — |
+| `meetingNotifications` | `SendNotifications \| DoNotSendNotifications` | No | Controls whether Chili Piper sends its internal 'meeting booked' notifications (email + Slack) to the assigned rep/host and other internal attendees for this booking. Set to DoNotSendNotifications to suppress them (e.g. when booking many occurrences at once). Guest calendar invites are unaffected. Defaults to sending. |
+| `force` | `boolean` | No | Book over busy time, bypassing all availability checks. Defaults to false. Needs the scheduling-links.force-schedule permission. Not available over MCP. |
+
+<AccordionGroup>
+<Accordion title="additionalGuests full type">
+
+```text
+{
+  email: string,
+  required?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  value?: string,
+  type: AskTheGuest
+} | {
+  type: CalendarPlatformConference
+} | {
+  value?: string,
+  type: DefinedInMeetingType
+} | {
+  host: Host | AssigneeIfExists | BookerIfExists,
+  type: GoToMeetingLink
+} | {
+  host: Host | AssigneeIfExists | BookerIfExists,
+  type: GongLink
+} | {
+  host: Host | AssigneeIfExists | BookerIfExists,
+  type: HostsDefaultConferenceDetails
+} | {
+  host: Host | AssigneeIfExists | BookerIfExists,
+  type: HostsDefaultPhysicalLocation
+} | {
+  host: Host | AssigneeIfExists | BookerIfExists,
+  type: RingCentralLink
+} | {
+  host: Host | AssigneeIfExists | BookerIfExists,
+  type: TeamsMeetingLink
+} | {
+  host: Host | AssigneeIfExists | BookerIfExists,
+  type: WebexLink
+} | {
+  host: Host | AssigneeIfExists | BookerIfExists,
+  type: ZoomOneTimeLink
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meetingId?: string | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## export
+
+`meetings.export`
+
+[operation: meeting-export-v2-put] READ-ONLY Export meetings in a time range as streaming CSV (preferred export). Exports meetings in a time range as CSV via the streaming endpoint — the preferred export for large result sets. Filters travel in the request body: workspace, status, meeting type, and the people involved (assignee, host, or booker user ids). The window may not exceed 7 days. → &#123;filename: "meetings-export-....csv", data: " "&#125; see: meeting-list-put (JSON instead of CSV), user-find (resolve an email to a userId for the people filters).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.meetings.export({ start: '2026-04-14T00:00:00Z', end: '2026-04-14T17:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceIds` | `string[]` | No | Restrict the export to meetings in these workspaces. Omit to export across all accessible workspaces. |
+| `start` | `string` | Yes | Start of the export window, inclusive. ISO-8601 instant. The window (start..end) must be at most 7 days wide. |
+| `end` | `string` | Yes | End of the export window, exclusive. ISO-8601 instant. Must be after start and no more than 7 days after it. |
+| `assigneeIds` | `string[]` | No | Filter to meetings assigned to any of these user ids. |
+| `hostIds` | `string[]` | No | Filter to meetings hosted by any of these user ids. |
+| `bookerIds` | `string[]` | No | Filter to meetings booked by any of these user ids. |
+| `meetingTypeIds` | `string[]` | No | Filter to meetings created from any of these meeting types. |
+| `status` | `(Active \| Canceled \| NoShow \| Completed)[]` | No | Filter by meeting status. One or more of Active, Canceled, NoShow, Completed. Omit to include all statuses. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`meetings.get`
+
+[operation: meeting-get] READ-ONLY Fetch the full record for a single meeting. Fetches the full record for a single meeting. Read fields defensively — the payload shape may evolve, and a few names are surprising: the status is `meetingStatus` (not "status"), the identifier is `id` (not "meetingId"), the scheduled time is a `ScheduledAt` entry inside the `activities` array (there is no top-level `scheduledAt`), and there are no top-level `linkedCrmEventIds`. → meeting object see: meeting-list (find a meetingId by time range), meeting-cancel / meeting-noshow (change status), meeting-activity (admin deep link), crm-get (fetch by CRM id instead).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.meetings.get({ meetingId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetingId` | `string` | Yes | Meeting Id |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: any | null,
+  hasMore?: string | null,
+  hasMoreItems?: boolean | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getActivity
+
+`meetings.getActivity`
+
+[operation: meeting-activity] READ-ONLY Get the admin-UI deep link for a meeting's activity page. Returns the admin-UI deep link for a meeting's activity page — a URL you can open to inspect the meeting in Chili Piper reporting. → &#123;url: "https://&#123;subdomain&#125;.chilipiper.&#123;tld&#125;/fire/admin/workspaces/&#123;workspaceId&#125;/reporting/meetings-activity/&#123;meetingId&#125;"&#125; see: meeting-get (find a meetingId), crm-activity (activity link by CRM id instead).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.meetings.getActivity({ meetingId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetingId` | `string` | Yes | Meeting Id |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getMeetingPrep
+
+`meetings.getMeetingPrep`
+
+[operation: meeting-get-meeting-prep] READ-ONLY Fetch the AI-generated meeting prep brief for a meeting. Fetches the AI-generated meeting prep brief for a given meeting. The brief is generated asynchronously before the meeting; this endpoint returns the current state of that generation. → &#123;status: "InProgress"|"Ready"|"Failed"|"Skipped"|"Cancelled", content: " ", reason: " ", inviteTitle: " "&#125; Note: `content` is present only when status is `Ready`. `reason` is present for `Failed`, `Skipped`, and `Cancelled`. `inviteTitle` is the calendar event title used when the brief was delivered. see: meeting-get (fetch the meeting record).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.meetings.getMeetingPrep({ meetingId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetingId` | `string` | Yes | Meeting Id |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  content?: string | null,
+  reason?: string | null,
+  inviteTitle?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`meetings.list`
+
+[operation: meeting-list-put] READ-ONLY List meetings within a time range, paginated. Returns meetings within a time range (paginated). Prefer this over the GET form: filters travel in the request body, so long workspace or status lists don't hit URL-length limits. Narrow by workspace and by status (Active, Canceled, NoShow, Completed). Newest meetings first. - start, end (req): ISO-8601 instants; use windows of at most 7 days and split longer ranges - page (opt, default 0), pageSize (opt, default 10) → &#123;data: &#123;list: [...meetings...]&#125;, hasMore: "Yes"|"No", hasMoreItems: true|false&#125; Note: payload structure of each meeting may change; hasMoreItems is the boolean form of hasMore. see: meeting-export-v2-put (CSV export with richer host/assignee/booker filters), meeting-get (full record).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.meetings.list({ start: '2026-04-14T00:00:00Z', end: '2026-04-14T17:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceIds` | `string[]` | No | Restrict results to meetings in these workspaces. Omit to search every workspace the API key can access. |
+| `start` | `string` | Yes | Start of the query window, inclusive. Required. ISO-8601 instant, e.g. 2025-01-08T13:46:18.681Z. |
+| `end` | `string` | Yes | End of the query window, exclusive. Required. ISO-8601 instant. |
+| `page` | `number` | No | Zero-based page index. Defaults to 0. |
+| `pageSize` | `number` | No | Number of meetings per page. Defaults to 10. |
+| `status` | `(Active \| Canceled \| NoShow \| Completed)[]` | No | Filter by meeting status. One or more of Active, Canceled, NoShow, Completed. Omit to include all statuses. |
+| `assigneeIds` | `string[]` | No | Filter to meetings assigned to any of these user ids (the rep who owns the meeting). |
+| `hostIds` | `string[]` | No | Filter to meetings hosted by any of these user ids. |
+| `bookerIds` | `string[]` | No | Filter to meetings booked by any of these user ids. |
+| `guestEmail` | `string` | No | Filter to meetings whose guest (booker) has this email address. |
+| `meetingTypeIds` | `string[]` | No | Filter to meetings created from any of these meeting types. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: any | null,
+  hasMore?: string | null,
+  hasMoreItems?: boolean | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## markNoShow
+
+`meetings.markNoShow`
+
+[operation: meeting-noshow-post] MUTATING — has external side effects Mark a meeting as a no-show (v2 POST API). Marks a meeting as a no-show (v2 POST variant). Preferred for programmatic API consumers over the v1 GET noshow — same effect, but uses POST semantics: no redirect parameters, returns the updated meeting record on success. extendedMeetingStatus becomes NoShow and it can update the CRM record and trigger no-show automations. → &#123;data: &#123;meetingId, meetingStatus: "Active", extendedMeetingStatus: "NoShow", noShowStatus: "DidNotShow", ...&#125;&#125; ⚠ may trigger CRM/notification workflows see: meeting-get (verify before/after), meeting-showed-post (revert: mark as showed), meeting-noshow (v1 GET variant for browser redirect flows), crm-noshow-post (mark no-show by CRM id instead).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.meetings.markNoShow({ meetingId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetingId` | `string` | Yes | Meeting Id |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: any | null,
+  hasMore?: string | null,
+  hasMoreItems?: boolean | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## markShowed
+
+`meetings.markShowed`
+
+[operation: meeting-showed-post] MUTATING — IDEMPOTENT, has external side effects Mark a meeting as showed (attended). Marks a meeting as showed, i.e. the guest attended. The counterpart of meeting-noshow-post: extendedMeetingStatus becomes Completed (meetingStatus stays Active) and the CRM meeting outcome is updated, e.g. HubSpot COMPLETED. Also reverts an earlier no-show. Returns the updated meeting record on success. → &#123;data: &#123;meetingId, meetingStatus: "Active", extendedMeetingStatus: "Completed", noShowStatus: "Showed", ...&#125;&#125; ⚠ may trigger CRM/notification workflows see: meeting-get (verify before/after), meeting-noshow-post (mark as no-show instead).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.meetings.markShowed({ meetingId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetingId` | `string` | Yes | Meeting Id |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: any | null,
+  hasMore?: string | null,
+  hasMoreItems?: boolean | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`meetings.update`
+
+[operation: meeting-patch] MUTATING — DESTRUCTIVE, has external side effects Reschedule or edit a booked meeting. Reschedules or edits a booked meeting. Every field is optional — send only what you want to change. Setting `startTime` reschedules it (availability is re-checked and the new slot reserved before the change applies). `assignees` and `additionalGuests` are full replacements, not merges: send the complete desired list, `[]` to clear it, or omit to leave it untouched (`additionalGuests` only affects external guests, never internal attendees or the primary guest). `primaryGuestAttendance` controls the primary guest's attendee entry — `Required`/`Optional` set them as a required/optional attendee, `Removed` drops them from the meeting; omit to leave their entry unchanged (this only changes the attendee set, never the primaryGuest record). → updated meeting object ⚠ triggers calendar event updates, CRM activity updates, distribution counter adjustments, and notification emails see: meeting-get (verify before/after), availability-slots (check open times before rescheduling).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.meetings.update({ meetingId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetingId` | `string` | Yes | Meeting Id |
+| `startTime` | `string` | No | New meeting start time (reschedule), ISO-8601 instant. Omit to leave the time unchanged. |
+| `assignees` | `object[]` | No | New assignee(s) for the meeting (reassign). Each entry records how the user was assigned — manually, via a team, or via a distribution. Omit to leave assignment unchanged. |
+| `hostId` | `string` | No | New host user id for the meeting. Omit to leave the host unchanged. |
+| `additionalGuests` | `object[]` | No | Replacement list of additional guests to invite (beyond the primary guest). Omit to leave guests unchanged. |
+| `primaryGuestAttendance` | `Required \| Optional \| Removed` | No | — |
+
+<AccordionGroup>
+<Accordion title="assignees full type">
+
+```text
+(
+  {
+    userId: string,
+    distributionId: string,
+    type: AssignedViaDistribution
+  } | {
+    userId: string,
+    teamId: string,
+    type: AssignedViaTeam
+  } | {
+    userId: string,
+    type: ManuallyAssigned
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="additionalGuests full type">
+
+```text
+{
+  email: string,
+  required?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: any | null,
+  hasMore?: string | null,
+  hasMoreItems?: boolean | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

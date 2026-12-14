@@ -1,0 +1,3582 @@
+---
+title: "Amazon Selling Partner API: Awd"
+sidebarTitle: "Awd"
+description: "Amazon Selling Partner API reference for Awd: 21 `amazonsellingpartner.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelInbound
+
+`awd.cancelInbound`
+
+Cancels an AWD Inbound order and its associated shipment. Cancels the inbound order and its shipments. Amazon allows cancelInbound 1 call a second (burst 1).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.awd.cancelInbound({ orderId: '902-3159896-1390916' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string` | Yes | The ID of the inbound order you want to cancel. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Amazon SP-API accepted the call; it answered with no body. |
+
+
+
+---
+
+## checkInboundEligibility
+
+`awd.checkInboundEligibility`
+
+Determines if the packages you specify are eligible for an AWD inbound order and contains error details for ineligible packages. Body: packagesToInbound (required). Amazon allows checkInboundEligibility 1 call a second (burst 1).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.awd.checkInboundEligibility({
+	packagesToInbound: [{
+		count: 1,
+		distributionPackage: {
+			contents: {
+				products: [{ quantity: 1, sku: 'TestDVDSku' }],
+			},
+			measurements: {
+				dimensions: {
+					height: 1,
+					length: 1,
+					unitOfMeasurement: 'INCHES',
+					width: 1,
+				},
+				volume: { unitOfMeasurement: 'CU_IN', volume: 1 },
+				weight: { unitOfMeasurement: 'POUNDS', weight: 1 },
+			},
+			type: 'CASE',
+		},
+	}, {
+		count: 1,
+		distributionPackage: {
+			contents: {
+				products: [{ quantity: 1, sku: 'testPen' }],
+			},
+			measurements: {
+				dimensions: {
+					height: 1,
+					length: 1,
+					unitOfMeasurement: 'INCHES',
+					width: 1,
+				},
+				volume: { unitOfMeasurement: 'CU_IN', volume: 1 },
+				weight: { unitOfMeasurement: 'POUNDS', weight: 1 },
+			},
+			type: 'CASE',
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packagesToInbound` | `object[]` | Yes | List of packages to be inbounded. |
+
+<AccordionGroup>
+<Accordion title="packagesToInbound full type">
+
+```text
+{
+  count: number,
+  distributionPackage: {
+    contents: {
+      packages?: {
+        count: number,
+        distributionPackage: {
+          contents: {
+            packages?: (recursive)[],
+            products?: {
+              attributes?: {
+                name?: string,
+                value?: string
+              }[],
+              quantity: number,
+              sku: string,
+              expiration?: string,
+              prepDetails?: {
+                labelOwner?: AMAZON | SELF,
+                prepCategory?: ADULT | BABY | FC_PROVIDED | FRAGILE | GRANULAR | HANGER | LIQUID | PERFORATED | SET | SHARP | SMALL | TEXTILE | NO_PREP | UNKNOWN,
+                prepInstructions?: {
+                  prepOwner?: AMAZON | SELF,
+                  prepType?: string
+                }[],
+                prepOwner?: AMAZON | SELF
+              }
+            }[]
+          },
+          measurements: {
+            dimensions?: {
+              height: number,
+              length: number,
+              unitOfMeasurement: INCHES | CENTIMETERS,
+              width: number
+            },
+            volume?: {
+              unitOfMeasurement: CU_IN | CBM | CC,
+              volume: number
+            },
+            weight: {
+              unitOfMeasurement: POUNDS | KILOGRAMS,
+              weight: number
+            }
+          },
+          type: CASE | PALLET
+        }
+      }[],
+      products?: {
+        attributes?: {
+          name?: string,
+          value?: string
+        }[],
+        quantity: number,
+        sku: string,
+        expiration?: string,
+        prepDetails?: {
+          labelOwner?: AMAZON | SELF,
+          prepCategory?: ADULT | BABY | FC_PROVIDED | FRAGILE | GRANULAR | HANGER | LIQUID | PERFORATED | SET | SHARP | SMALL | TEXTILE | NO_PREP | UNKNOWN,
+          prepInstructions?: {
+            prepOwner?: AMAZON | SELF,
+            prepType?: string
+          }[],
+          prepOwner?: AMAZON | SELF
+        }
+      }[]
+    },
+    measurements: {
+      dimensions?: {
+        height: number,
+        length: number,
+        unitOfMeasurement: INCHES | CENTIMETERS,
+        width: number
+      },
+      volume?: {
+        unitOfMeasurement: CU_IN | CBM | CC,
+        volume: number
+      },
+      weight: {
+        unitOfMeasurement: POUNDS | KILOGRAMS,
+        weight: number
+      }
+    },
+    type: CASE | PALLET
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ineligibilityReasons` | `object[] \| null` | No | If there are order level eligibility issues, then this list will contain those error codes and descriptions. |
+| `packagesToInbound` | `object[] \| null` | No | Details on SKU eligibility for each inbound package. |
+| `previewedAt` | `string \| null` | No | Timestamp when the eligibility check is performed. |
+| `status` | `string \| null` | No | Enum denoting the package inbound eligibility. |
+
+<AccordionGroup>
+<Accordion title="ineligibilityReasons full type">
+
+```text
+{
+  code?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="packagesToInbound full type">
+
+```text
+{
+  ineligibilityReasons?: {
+    code?: string | null,
+    description?: string | null
+  }[] | null,
+  packageQuantity?: {
+    count?: number | null,
+    distributionPackage?: {
+      contents?: {
+        packages?: {
+          count?: number | null,
+          distributionPackage?: {
+            contents?: {
+              packages?: (recursive)[] | null,
+              products?: {
+                attributes?: {
+                  name?: string | null,
+                  value?: string | null
+                }[] | null,
+                quantity?: number | null,
+                sku?: string | null,
+                expiration?: string | null,
+                prepDetails?: {
+                  labelOwner?: string | null,
+                  prepCategory?: string | null,
+                  prepInstructions?: {
+                    prepOwner?: string | null,
+                    prepType?: string | null
+                  }[] | null,
+                  prepOwner?: string | null
+                } | null
+              }[] | null
+            } | null,
+            measurements?: {
+              dimensions?: {
+                height?: number | null,
+                length?: number | null,
+                unitOfMeasurement?: string | null,
+                width?: number | null
+              } | null,
+              volume?: {
+                unitOfMeasurement?: string | null,
+                volume?: number | null
+              } | null,
+              weight?: {
+                unitOfMeasurement?: string | null,
+                weight?: number | null
+              } | null
+            } | null,
+            type?: string | null
+          } | null
+        }[] | null,
+        products?: {
+          attributes?: {
+            name?: string | null,
+            value?: string | null
+          }[] | null,
+          quantity?: number | null,
+          sku?: string | null,
+          expiration?: string | null,
+          prepDetails?: {
+            labelOwner?: string | null,
+            prepCategory?: string | null,
+            prepInstructions?: {
+              prepOwner?: string | null,
+              prepType?: string | null
+            }[] | null,
+            prepOwner?: string | null
+          } | null
+        }[] | null
+      } | null,
+      measurements?: {
+        dimensions?: {
+          height?: number | null,
+          length?: number | null,
+          unitOfMeasurement?: string | null,
+          width?: number | null
+        } | null,
+        volume?: {
+          unitOfMeasurement?: string | null,
+          volume?: number | null
+        } | null,
+        weight?: {
+          unitOfMeasurement?: string | null,
+          weight?: number | null
+        } | null
+      } | null,
+      type?: string | null
+    } | null
+  } | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## confirmInbound
+
+`awd.confirmInbound`
+
+Confirms an AWD inbound order in `DRAFT` status. Commits the inbound order to Amazon Warehousing and Distribution; storage and processing fees apply. Amazon allows confirmInbound 1 call a second (burst 1).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.awd.confirmInbound({ orderId: '902-3159896-1390916' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string` | Yes | The ID of the inbound order that you want to confirm. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Amazon SP-API accepted the call; it answered with no body. |
+
+
+
+---
+
+## confirmOutbound
+
+`awd.confirmOutbound`
+
+Confirms an AWD outbound order for a set of shipments that contain items that must be outbound to a destination node. You can confirm the order only if it's in an`ELIGIBLE` state. Commits the outbound order: AWD ships the inventory out, with fees. Amazon allows confirmOutbound 1 call a second (burst 1).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.awd.confirmOutbound({ orderId: '902-3159896-1390916' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string` | Yes | ID for the outbound order you want to confirm. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Amazon SP-API accepted the call; it answered with no body. |
+
+
+
+---
+
+## confirmReplenishmentOrder
+
+`awd.confirmReplenishmentOrder`
+
+Confirms an AWD replenishment order in ELIGIBLE state with a set of shipments containing items that are needed to be replenished to an FBA node. Order can only be confirmed in ELIGIBLE state. Commits the replenishment: AWD moves the inventory to FBA, with fees.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.awd.confirmReplenishmentOrder({ orderId: '902-3159896-1390916' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string` | Yes | ID of the replenishment order to be confirmed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Amazon SP-API accepted the call; it answered with no body. |
+
+
+
+---
+
+## createInbound
+
+`awd.createInbound`
+
+Creates a draft AWD inbound order with a list of packages for inbound shipment. The operation creates one shipment per order. Body: externalReferenceId, originAddress (required), packagesToInbound (required), preferences. Amazon allows createInbound 1 call a second (burst 1).
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.awd.createInbound({
+	packagesToInbound: [{
+		count: 1,
+		distributionPackage: {
+			contents: {
+				products: [{
+					quantity: 1,
+					sku: 'testPen',
+					expiration: '2025-06-07T12:12:09.061Z',
+					prepDetails: { prepCategory: 'PERFORATED', prepOwner: 'AMAZON', labelOwner: 'SELF' },
+				}],
+			},
+			measurements: {
+				dimensions: {
+					height: 1,
+					length: 1,
+					unitOfMeasurement: 'INCHES',
+					width: 1,
+				},
+				volume: { unitOfMeasurement: 'CU_IN', volume: 1 },
+				weight: { unitOfMeasurement: 'POUNDS', weight: 1 },
+			},
+			type: 'CASE',
+		},
+	}],
+	originAddress: {
+		addressLine1: '2201 Westlake Ave',
+		countryCode: 'US',
+		name: 'Northwind Outdoor',
+		stateOrRegion: 'WA',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalReferenceId` | `string` | No | Reference ID that can be used to correlate the order with partner resources. |
+| `originAddress` | `object` | Yes | Origin address from where the inbound order will be shipped. |
+| `packagesToInbound` | `object[]` | Yes | List of packages to be inbounded. |
+| `preferences` | `object` | No | Preferences that can be passed in context of an inbound order |
+
+<AccordionGroup>
+<Accordion title="originAddress full type">
+
+```text
+{
+  addressLine1: string,
+  addressLine2?: string,
+  addressLine3?: string,
+  city?: string,
+  countryCode: string,
+  county?: string,
+  district?: string,
+  name: string,
+  phoneNumber?: string,
+  postalCode?: string,
+  stateOrRegion: string
+}
+```
+</Accordion>
+
+<Accordion title="packagesToInbound full type">
+
+```text
+{
+  count: number,
+  distributionPackage: {
+    contents: {
+      packages?: {
+        count: number,
+        distributionPackage: {
+          contents: {
+            packages?: (recursive)[],
+            products?: {
+              attributes?: {
+                name?: string,
+                value?: string
+              }[],
+              quantity: number,
+              sku: string,
+              expiration?: string,
+              prepDetails?: {
+                labelOwner?: AMAZON | SELF,
+                prepCategory?: ADULT | BABY | FC_PROVIDED | FRAGILE | GRANULAR | HANGER | LIQUID | PERFORATED | SET | SHARP | SMALL | TEXTILE | NO_PREP | UNKNOWN,
+                prepInstructions?: {
+                  prepOwner?: AMAZON | SELF,
+                  prepType?: string
+                }[],
+                prepOwner?: AMAZON | SELF
+              }
+            }[]
+          },
+          measurements: {
+            dimensions?: {
+              height: number,
+              length: number,
+              unitOfMeasurement: INCHES | CENTIMETERS,
+              width: number
+            },
+            volume?: {
+              unitOfMeasurement: CU_IN | CBM | CC,
+              volume: number
+            },
+            weight: {
+              unitOfMeasurement: POUNDS | KILOGRAMS,
+              weight: number
+            }
+          },
+          type: CASE | PALLET
+        }
+      }[],
+      products?: {
+        attributes?: {
+          name?: string,
+          value?: string
+        }[],
+        quantity: number,
+        sku: string,
+        expiration?: string,
+        prepDetails?: {
+          labelOwner?: AMAZON | SELF,
+          prepCategory?: ADULT | BABY | FC_PROVIDED | FRAGILE | GRANULAR | HANGER | LIQUID | PERFORATED | SET | SHARP | SMALL | TEXTILE | NO_PREP | UNKNOWN,
+          prepInstructions?: {
+            prepOwner?: AMAZON | SELF,
+            prepType?: string
+          }[],
+          prepOwner?: AMAZON | SELF
+        }
+      }[]
+    },
+    measurements: {
+      dimensions?: {
+        height: number,
+        length: number,
+        unitOfMeasurement: INCHES | CENTIMETERS,
+        width: number
+      },
+      volume?: {
+        unitOfMeasurement: CU_IN | CBM | CC,
+        volume: number
+      },
+      weight: {
+        unitOfMeasurement: POUNDS | KILOGRAMS,
+        weight: number
+      }
+    },
+    type: CASE | PALLET
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="preferences full type">
+
+```text
+{
+  destinationRegion?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string \| null` | No | Order ID of the inbound order. |
+
+
+
+---
+
+## createOutbound
+
+`awd.createOutbound`
+
+Creates a draft AWD outbound order with the specified products. The API returns the order ID for the newly created order and starts an async validation check on the outbound products. After the validation check, the order status transitions from `VALIDATING` to `ELIGIBLE/INELIGIBLE`. Body: orderPreferences, packagesToOutbound, productsToOutbound. Amazon allows createOutbound 1 call a second (burst 1).
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.awd.createOutbound({
+	productsToOutbound: [{ quantity: 20, sku: 'TEST_SKU' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderPreferences` | `object[]` | No | Order preferences for the outbound order. |
+| `packagesToOutbound` | `object[]` | No | List of packages to be outbound. |
+| `productsToOutbound` | `object[]` | No | List of product units to be outbound. |
+
+<AccordionGroup>
+<Accordion title="orderPreferences full type">
+
+```text
+{
+  orderPreference: PARTIAL_ORDER,
+  orderPreferenceValue: SET | UNSET
+}[]
+```
+</Accordion>
+
+<Accordion title="packagesToOutbound full type">
+
+```text
+{
+  count: number,
+  distributionPackage: {
+    contents: {
+      packages?: {
+        count: number,
+        distributionPackage: {
+          contents: {
+            packages?: (recursive)[],
+            products?: {
+              attributes?: {
+                name?: string,
+                value?: string
+              }[],
+              quantity: number,
+              sku: string,
+              expiration?: string,
+              prepDetails?: {
+                labelOwner?: AMAZON | SELF,
+                prepCategory?: ADULT | BABY | FC_PROVIDED | FRAGILE | GRANULAR | HANGER | LIQUID | PERFORATED | SET | SHARP | SMALL | TEXTILE | NO_PREP | UNKNOWN,
+                prepInstructions?: {
+                  prepOwner?: AMAZON | SELF,
+                  prepType?: string
+                }[],
+                prepOwner?: AMAZON | SELF
+              }
+            }[]
+          },
+          measurements: {
+            dimensions?: {
+              height: number,
+              length: number,
+              unitOfMeasurement: INCHES | CENTIMETERS,
+              width: number
+            },
+            volume?: {
+              unitOfMeasurement: CU_IN | CBM | CC,
+              volume: number
+            },
+            weight: {
+              unitOfMeasurement: POUNDS | KILOGRAMS,
+              weight: number
+            }
+          },
+          type: CASE | PALLET
+        }
+      }[],
+      products?: {
+        attributes?: {
+          name?: string,
+          value?: string
+        }[],
+        quantity: number,
+        sku: string,
+        expiration?: string,
+        prepDetails?: {
+          labelOwner?: AMAZON | SELF,
+          prepCategory?: ADULT | BABY | FC_PROVIDED | FRAGILE | GRANULAR | HANGER | LIQUID | PERFORATED | SET | SHARP | SMALL | TEXTILE | NO_PREP | UNKNOWN,
+          prepInstructions?: {
+            prepOwner?: AMAZON | SELF,
+            prepType?: string
+          }[],
+          prepOwner?: AMAZON | SELF
+        }
+      }[]
+    },
+    measurements: {
+      dimensions?: {
+        height: number,
+        length: number,
+        unitOfMeasurement: INCHES | CENTIMETERS,
+        width: number
+      },
+      volume?: {
+        unitOfMeasurement: CU_IN | CBM | CC,
+        volume: number
+      },
+      weight: {
+        unitOfMeasurement: POUNDS | KILOGRAMS,
+        weight: number
+      }
+    },
+    type: CASE | PALLET
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="productsToOutbound full type">
+
+```text
+{
+  attributes?: {
+    name?: string,
+    value?: string
+  }[],
+  quantity: number,
+  sku: string,
+  expiration?: string,
+  prepDetails?: {
+    labelOwner?: AMAZON | SELF,
+    prepCategory?: ADULT | BABY | FC_PROVIDED | FRAGILE | GRANULAR | HANGER | LIQUID | PERFORATED | SET | SHARP | SMALL | TEXTILE | NO_PREP | UNKNOWN,
+    prepInstructions?: {
+      prepOwner?: AMAZON | SELF,
+      prepType?: string
+    }[],
+    prepOwner?: AMAZON | SELF
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string \| null` | No | outbound order ID. |
+
+
+
+---
+
+## createReplenishmentOrder
+
+`awd.createReplenishmentOrder`
+
+Creates an AWD replenishment order with given products to replenish. The API will return the order ID of the newly created order and also start an async validation check on the products to e. The order status will transition to ELIGIBLE/INELIGIBLE status from VALIDATING post validation check. Body: preferences, products. With `preferences.confirmation` AUTO, Amazon confirms the order once it is eligible and moves the inventory to FBA, which carries fees, as awd.confirmReplenishmentOrder does; MANUAL (the default) leaves a draft.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.awd.createReplenishmentOrder({
+	products: [{ quantity: 20, sku: 'TEST_SKU' }],
+	preferences: { confirmation: 'AUTO' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `preferences` | `object` | No | Preferences that can be passed in context of a replenishment order |
+| `products` | `object[]` | No | Requested amount of single product units to be replenished. |
+
+<AccordionGroup>
+<Accordion title="preferences full type">
+
+```text
+{
+  confirmation?: AUTO | MANUAL
+}
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+{
+  attributes?: {
+    name?: string,
+    value?: string
+  }[],
+  quantity: number,
+  sku: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string \| null` | No | Order ID of the Replenishment order. |
+
+
+
+---
+
+## getInbound
+
+`awd.getInbound`
+
+Retrieves an AWD inbound order. Amazon allows getInbound 2 calls a second (burst 2).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.awd.getInbound({ orderId: '902-3159896-1390916' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string` | Yes | The ID of the inbound order that you want to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | Date when this order was created. |
+| `destinationDetails` | `object \| null` | No | Destination details of an inbound order based on the assigned region and DC for the order. |
+| `externalReferenceId` | `string \| null` | No | Reference ID that can be used to correlate the order with partner resources. |
+| `orderId` | `string \| null` | No | Inbound order ID. |
+| `orderStatus` | `string \| null` | No | Inbound order status. |
+| `originAddress` | `object \| null` | No | Origin address from where the inbound order will be shipped. |
+| `packagesToInbound` | `object[] \| null` | No | List of packages to be inbounded. |
+| `preferences` | `object \| null` | No | Preferences that can be passed in context of an inbound order |
+| `updatedAt` | `string \| null` | No | Date when this order was last updated. |
+
+<AccordionGroup>
+<Accordion title="destinationDetails full type">
+
+```text
+{
+  destinationAddress?: {
+    addressLine1?: string | null,
+    addressLine2?: string | null,
+    addressLine3?: string | null,
+    city?: string | null,
+    countryCode?: string | null,
+    county?: string | null,
+    district?: string | null,
+    name?: string | null,
+    phoneNumber?: string | null,
+    postalCode?: string | null,
+    stateOrRegion?: string | null
+  } | null,
+  destinationRegion?: string | null,
+  shipmentId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="originAddress full type">
+
+```text
+{
+  addressLine1?: string | null,
+  addressLine2?: string | null,
+  addressLine3?: string | null,
+  city?: string | null,
+  countryCode?: string | null,
+  county?: string | null,
+  district?: string | null,
+  name?: string | null,
+  phoneNumber?: string | null,
+  postalCode?: string | null,
+  stateOrRegion?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="packagesToInbound full type">
+
+```text
+{
+  count?: number | null,
+  distributionPackage?: {
+    contents?: {
+      packages?: {
+        count?: number | null,
+        distributionPackage?: {
+          contents?: {
+            packages?: (recursive)[] | null,
+            products?: {
+              attributes?: {
+                name?: string | null,
+                value?: string | null
+              }[] | null,
+              quantity?: number | null,
+              sku?: string | null,
+              expiration?: string | null,
+              prepDetails?: {
+                labelOwner?: string | null,
+                prepCategory?: string | null,
+                prepInstructions?: {
+                  prepOwner?: string | null,
+                  prepType?: string | null
+                }[] | null,
+                prepOwner?: string | null
+              } | null
+            }[] | null
+          } | null,
+          measurements?: {
+            dimensions?: {
+              height?: number | null,
+              length?: number | null,
+              unitOfMeasurement?: string | null,
+              width?: number | null
+            } | null,
+            volume?: {
+              unitOfMeasurement?: string | null,
+              volume?: number | null
+            } | null,
+            weight?: {
+              unitOfMeasurement?: string | null,
+              weight?: number | null
+            } | null
+          } | null,
+          type?: string | null
+        } | null
+      }[] | null,
+      products?: {
+        attributes?: {
+          name?: string | null,
+          value?: string | null
+        }[] | null,
+        quantity?: number | null,
+        sku?: string | null,
+        expiration?: string | null,
+        prepDetails?: {
+          labelOwner?: string | null,
+          prepCategory?: string | null,
+          prepInstructions?: {
+            prepOwner?: string | null,
+            prepType?: string | null
+          }[] | null,
+          prepOwner?: string | null
+        } | null
+      }[] | null
+    } | null,
+    measurements?: {
+      dimensions?: {
+        height?: number | null,
+        length?: number | null,
+        unitOfMeasurement?: string | null,
+        width?: number | null
+      } | null,
+      volume?: {
+        unitOfMeasurement?: string | null,
+        volume?: number | null
+      } | null,
+      weight?: {
+        unitOfMeasurement?: string | null,
+        weight?: number | null
+      } | null
+    } | null,
+    type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="preferences full type">
+
+```text
+{
+  destinationRegion?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInboundShipment
+
+`awd.getInboundShipment`
+
+Retrieves an AWD inbound shipment. Query: skuQuantities. Amazon allows getInboundShipment 2 calls a second (burst 2).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.awd.getInboundShipment({ shipmentId: 'TestShipmentId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string` | Yes | ID for the shipment. A shipment contains the cases being inbounded. |
+| `skuQuantities` | `SHOW \| HIDE` | No | If equal to `SHOW`, the response includes the shipment SKU quantity details. Defaults to `HIDE`, in which case the response does not contain SKU quantities |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `carrierCode` | `object \| null` | No | The shipment carrier code. |
+| `createdAt` | `string \| null` | No | Timestamp when the shipment was created. The date is returned in ISO 8601 format. |
+| `destinationAddress` | `object \| null` | No | Destination address for this shipment. |
+| `externalReferenceId` | `string \| null` | No | Client-provided reference ID that can correlate this shipment to client resources. For example, to map this shipment to an internal bookkeeping order record. |
+| `orderId` | `string \| null` | No | The AWD inbound order ID that this inbound shipment belongs to. |
+| `originAddress` | `object \| null` | No | Origin address for this shipment. |
+| `receivedQuantity` | `object[] \| null` | No | Quantity received (at the receiving end) as part of this shipment. |
+| `shipBy` | `string \| null` | No | Timestamp when the shipment will be shipped. |
+| `shipmentContainerQuantities` | `object[] \| null` | No | Packages that are part of this shipment. |
+| `shipmentId` | `string \| null` | No | Unique shipment ID. |
+| `shipmentSkuQuantities` | `object[] \| null` | No | Quantity details at SKU level for the shipment. This attribute will only appear if the skuQuantities parameter in the request is set to SHOW. |
+| `destinationRegion` | `string \| null` | No | Assigned region where the order will be shipped. This can differ from what was passed as preference. AWD currently supports following region IDs: [us-west, us-east, us-southcentral, us-southeast] |
+| `shipmentStatus` | `string \| null` | No | Current status of this shipment. |
+| `trackingId` | `string \| null` | No | Carrier-unique tracking ID for this shipment. |
+| `updatedAt` | `string \| null` | No | Timestamp when the shipment was updated. The date is returned in ISO 8601 format. |
+| `warehouseReferenceId` | `string \| null` | No | An AWD-provided reference ID that you can use to interact with the warehouse. For example, a carrier appointment booking. |
+
+<AccordionGroup>
+<Accordion title="carrierCode full type">
+
+```text
+{
+  carrierCodeType?: string | null,
+  carrierCodeValue?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="destinationAddress full type">
+
+```text
+{
+  addressLine1?: string | null,
+  addressLine2?: string | null,
+  addressLine3?: string | null,
+  city?: string | null,
+  countryCode?: string | null,
+  county?: string | null,
+  district?: string | null,
+  name?: string | null,
+  phoneNumber?: string | null,
+  postalCode?: string | null,
+  stateOrRegion?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="originAddress full type">
+
+```text
+{
+  addressLine1?: string | null,
+  addressLine2?: string | null,
+  addressLine3?: string | null,
+  city?: string | null,
+  countryCode?: string | null,
+  county?: string | null,
+  district?: string | null,
+  name?: string | null,
+  phoneNumber?: string | null,
+  postalCode?: string | null,
+  stateOrRegion?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="receivedQuantity full type">
+
+```text
+{
+  quantity?: number | null,
+  unitOfMeasurement?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shipmentContainerQuantities full type">
+
+```text
+{
+  count?: number | null,
+  distributionPackage?: {
+    contents?: {
+      packages?: {
+        count?: number | null,
+        distributionPackage?: {
+          contents?: {
+            packages?: (recursive)[] | null,
+            products?: {
+              attributes?: {
+                name?: string | null,
+                value?: string | null
+              }[] | null,
+              quantity?: number | null,
+              sku?: string | null,
+              expiration?: string | null,
+              prepDetails?: {
+                labelOwner?: string | null,
+                prepCategory?: string | null,
+                prepInstructions?: {
+                  prepOwner?: string | null,
+                  prepType?: string | null
+                }[] | null,
+                prepOwner?: string | null
+              } | null
+            }[] | null
+          } | null,
+          measurements?: {
+            dimensions?: {
+              height?: number | null,
+              length?: number | null,
+              unitOfMeasurement?: string | null,
+              width?: number | null
+            } | null,
+            volume?: {
+              unitOfMeasurement?: string | null,
+              volume?: number | null
+            } | null,
+            weight?: {
+              unitOfMeasurement?: string | null,
+              weight?: number | null
+            } | null
+          } | null,
+          type?: string | null
+        } | null
+      }[] | null,
+      products?: {
+        attributes?: {
+          name?: string | null,
+          value?: string | null
+        }[] | null,
+        quantity?: number | null,
+        sku?: string | null,
+        expiration?: string | null,
+        prepDetails?: {
+          labelOwner?: string | null,
+          prepCategory?: string | null,
+          prepInstructions?: {
+            prepOwner?: string | null,
+            prepType?: string | null
+          }[] | null,
+          prepOwner?: string | null
+        } | null
+      }[] | null
+    } | null,
+    measurements?: {
+      dimensions?: {
+        height?: number | null,
+        length?: number | null,
+        unitOfMeasurement?: string | null,
+        width?: number | null
+      } | null,
+      volume?: {
+        unitOfMeasurement?: string | null,
+        volume?: number | null
+      } | null,
+      weight?: {
+        unitOfMeasurement?: string | null,
+        weight?: number | null
+      } | null
+    } | null,
+    type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shipmentSkuQuantities full type">
+
+```text
+{
+  expectedQuantity?: {
+    quantity?: number | null,
+    unitOfMeasurement?: string | null
+  } | null,
+  receivedQuantity?: {
+    quantity?: number | null,
+    unitOfMeasurement?: string | null
+  } | null,
+  sku?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInboundShipmentLabels
+
+`awd.getInboundShipmentLabels`
+
+Retrieves the box labels for a shipment ID that you specify. This is an asynchronous operation. If the label status is `GENERATED`, then the label URL is available. Query: pageType, formatType. The answer holds a presigned link to the document that works for whoever has it until it expires. Amazon allows getInboundShipmentLabels 1 call a second (burst 2).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.awd.getInboundShipmentLabels({ shipmentId: 'TestShipmentId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string` | Yes | ID for the shipment. |
+| `pageType` | `PLAIN_PAPER` | No | Page type for the generated labels. The default is `PLAIN_PAPER`. |
+| `formatType` | `PDF` | No | The format type of the output file that contains your labels. The default format type is `PDF`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `labelDownloadURL` | `string \| null` | No | The URL to download shipment labels. The URL is active for 600 seconds from generation. |
+| `labelStatus` | `string \| null` | No | Status of label generation. |
+
+
+
+---
+
+## getLabelPageTypes
+
+`awd.getLabelPageTypes`
+
+Retrieves the available label page types for a shipment ID that you specify. This is an asynchronous operation. If the label status is `GENERATED`, then the pageTypes are available. Amazon allows getLabelPageTypes 1 call a second (burst 2).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.awd.getLabelPageTypes({ shipmentId: 'TestShipmentId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string` | Yes | ID for the shipment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `labelStatus` | `string \| null` | No | Status of label page types. |
+| `pageTypes` | `string[] \| null` | No | List of available page types. |
+
+
+
+---
+
+## getOutbound
+
+`awd.getOutbound`
+
+Retrieves an AWD outbound order with a set of shipments that contain items that are outbound into a destination channel. If the order is not eligible, the validation errors field is included in the order response. The API returns the order ID for the newly created order and starts an async validation check on the outbound products. After the validation check, the order status transitions from `VALIDATING` to `ELIGIBLE/INELIGIBLE`. Amazon allows getOutbound 1 call a second (burst 1).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.awd.getOutbound({ orderId: '902-3159896-1390916' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string` | Yes | ID for the outbound order to be retrieved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `confirmedOn` | `string \| null` | No | Date on which this outbound order was confirmed. |
+| `createdAt` | `string \| null` | No | Date on which this outbound order was created. |
+| `eligiblePackagesToOutbound` | `object[] \| null` | No | List of packages that are eligible for outbound. |
+| `eligibleProductsToOutbound` | `object[] \| null` | No | List of product units that are eligible for outbound. |
+| `executionErrors` | `object[] \| null` | No | Execution errors associated with the outbound order. This field will be populated if the order failed validation. |
+| `orderId` | `string \| null` | No | Order ID for the outbound order. |
+| `orderPreferences` | `object[] \| null` | No | Order preferences for this outbound order. |
+| `orderStatus` | `string \| null` | No | Status for the outbound order. |
+| `outboundShipments` | `object[] \| null` | No | List of outbound shipments that are part of this order. |
+| `packagesToOutbound` | `object[] \| null` | No | List of packages to be outbound. |
+| `productsToOutbound` | `object[] \| null` | No | List of product units to be outbound. |
+| `shippedOutboundPackages` | `object[] \| null` | No | Outbound packages that are shipped after the execution has completed post confirmation. |
+| `shippedOutboundProducts` | `object[] \| null` | No | Outbound product units that are shipped after the execution has completed post confirmation. |
+| `updatedAt` | `string \| null` | No | Date on which this outbound order was last updated. |
+
+<AccordionGroup>
+<Accordion title="eligiblePackagesToOutbound full type">
+
+```text
+{
+  count?: number | null,
+  distributionPackage?: {
+    contents?: {
+      packages?: {
+        count?: number | null,
+        distributionPackage?: {
+          contents?: {
+            packages?: (recursive)[] | null,
+            products?: {
+              attributes?: {
+                name?: string | null,
+                value?: string | null
+              }[] | null,
+              quantity?: number | null,
+              sku?: string | null,
+              expiration?: string | null,
+              prepDetails?: {
+                labelOwner?: string | null,
+                prepCategory?: string | null,
+                prepInstructions?: {
+                  prepOwner?: string | null,
+                  prepType?: string | null
+                }[] | null,
+                prepOwner?: string | null
+              } | null
+            }[] | null
+          } | null,
+          measurements?: {
+            dimensions?: {
+              height?: number | null,
+              length?: number | null,
+              unitOfMeasurement?: string | null,
+              width?: number | null
+            } | null,
+            volume?: {
+              unitOfMeasurement?: string | null,
+              volume?: number | null
+            } | null,
+            weight?: {
+              unitOfMeasurement?: string | null,
+              weight?: number | null
+            } | null
+          } | null,
+          type?: string | null
+        } | null
+      }[] | null,
+      products?: {
+        attributes?: {
+          name?: string | null,
+          value?: string | null
+        }[] | null,
+        quantity?: number | null,
+        sku?: string | null,
+        expiration?: string | null,
+        prepDetails?: {
+          labelOwner?: string | null,
+          prepCategory?: string | null,
+          prepInstructions?: {
+            prepOwner?: string | null,
+            prepType?: string | null
+          }[] | null,
+          prepOwner?: string | null
+        } | null
+      }[] | null
+    } | null,
+    measurements?: {
+      dimensions?: {
+        height?: number | null,
+        length?: number | null,
+        unitOfMeasurement?: string | null,
+        width?: number | null
+      } | null,
+      volume?: {
+        unitOfMeasurement?: string | null,
+        volume?: number | null
+      } | null,
+      weight?: {
+        unitOfMeasurement?: string | null,
+        weight?: number | null
+      } | null
+    } | null,
+    type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="eligibleProductsToOutbound full type">
+
+```text
+{
+  attributes?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  quantity?: number | null,
+  sku?: string | null,
+  expiration?: string | null,
+  prepDetails?: {
+    labelOwner?: string | null,
+    prepCategory?: string | null,
+    prepInstructions?: {
+      prepOwner?: string | null,
+      prepType?: string | null
+    }[] | null,
+    prepOwner?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="executionErrors full type">
+
+```text
+{
+  failureCode?: string | null,
+  failureReasons?: string[] | null,
+  sku?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="orderPreferences full type">
+
+```text
+{
+  orderPreference?: string | null,
+  orderPreferenceValue?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="outboundShipments full type">
+
+```text
+{
+  createdAt?: string | null,
+  destinationAddress?: {
+    addressLine1?: string | null,
+    addressLine2?: string | null,
+    addressLine3?: string | null,
+    city?: string | null,
+    countryCode?: string | null,
+    county?: string | null,
+    district?: string | null,
+    name?: string | null,
+    phoneNumber?: string | null,
+    postalCode?: string | null,
+    stateOrRegion?: string | null
+  } | null,
+  orderId?: string | null,
+  originAddress?: {
+    addressLine1?: string | null,
+    addressLine2?: string | null,
+    addressLine3?: string | null,
+    city?: string | null,
+    countryCode?: string | null,
+    county?: string | null,
+    district?: string | null,
+    name?: string | null,
+    phoneNumber?: string | null,
+    postalCode?: string | null,
+    stateOrRegion?: string | null
+  } | null,
+  shipmentPackageQuantities?: {
+    count?: number | null,
+    distributionPackage?: {
+      contents?: {
+        packages?: {
+          count?: number | null,
+          distributionPackage?: {
+            contents?: {
+              packages?: (recursive)[] | null,
+              products?: {
+                attributes?: {
+                  name?: string | null,
+                  value?: string | null
+                }[] | null,
+                quantity?: number | null,
+                sku?: string | null,
+                expiration?: string | null,
+                prepDetails?: {
+                  labelOwner?: string | null,
+                  prepCategory?: string | null,
+                  prepInstructions?: {
+                    prepOwner?: string | null,
+                    prepType?: string | null
+                  }[] | null,
+                  prepOwner?: string | null
+                } | null
+              }[] | null
+            } | null,
+            measurements?: {
+              dimensions?: {
+                height?: number | null,
+                length?: number | null,
+                unitOfMeasurement?: string | null,
+                width?: number | null
+              } | null,
+              volume?: {
+                unitOfMeasurement?: string | null,
+                volume?: number | null
+              } | null,
+              weight?: {
+                unitOfMeasurement?: string | null,
+                weight?: number | null
+              } | null
+            } | null,
+            type?: string | null
+          } | null
+        }[] | null,
+        products?: {
+          attributes?: {
+            name?: string | null,
+            value?: string | null
+          }[] | null,
+          quantity?: number | null,
+          sku?: string | null,
+          expiration?: string | null,
+          prepDetails?: {
+            labelOwner?: string | null,
+            prepCategory?: string | null,
+            prepInstructions?: {
+              prepOwner?: string | null,
+              prepType?: string | null
+            }[] | null,
+            prepOwner?: string | null
+          } | null
+        }[] | null
+      } | null,
+      measurements?: {
+        dimensions?: {
+          height?: number | null,
+          length?: number | null,
+          unitOfMeasurement?: string | null,
+          width?: number | null
+        } | null,
+        volume?: {
+          unitOfMeasurement?: string | null,
+          volume?: number | null
+        } | null,
+        weight?: {
+          unitOfMeasurement?: string | null,
+          weight?: number | null
+        } | null
+      } | null,
+      type?: string | null
+    } | null
+  }[] | null,
+  shipmentId?: string | null,
+  shipmentProductQuantities?: {
+    attributes?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    quantity?: number | null,
+    sku?: string | null,
+    expiration?: string | null,
+    prepDetails?: {
+      labelOwner?: string | null,
+      prepCategory?: string | null,
+      prepInstructions?: {
+        prepOwner?: string | null,
+        prepType?: string | null
+      }[] | null,
+      prepOwner?: string | null
+    } | null
+  }[] | null,
+  shipmentStatus?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="packagesToOutbound full type">
+
+```text
+{
+  count?: number | null,
+  distributionPackage?: {
+    contents?: {
+      packages?: {
+        count?: number | null,
+        distributionPackage?: {
+          contents?: {
+            packages?: (recursive)[] | null,
+            products?: {
+              attributes?: {
+                name?: string | null,
+                value?: string | null
+              }[] | null,
+              quantity?: number | null,
+              sku?: string | null,
+              expiration?: string | null,
+              prepDetails?: {
+                labelOwner?: string | null,
+                prepCategory?: string | null,
+                prepInstructions?: {
+                  prepOwner?: string | null,
+                  prepType?: string | null
+                }[] | null,
+                prepOwner?: string | null
+              } | null
+            }[] | null
+          } | null,
+          measurements?: {
+            dimensions?: {
+              height?: number | null,
+              length?: number | null,
+              unitOfMeasurement?: string | null,
+              width?: number | null
+            } | null,
+            volume?: {
+              unitOfMeasurement?: string | null,
+              volume?: number | null
+            } | null,
+            weight?: {
+              unitOfMeasurement?: string | null,
+              weight?: number | null
+            } | null
+          } | null,
+          type?: string | null
+        } | null
+      }[] | null,
+      products?: {
+        attributes?: {
+          name?: string | null,
+          value?: string | null
+        }[] | null,
+        quantity?: number | null,
+        sku?: string | null,
+        expiration?: string | null,
+        prepDetails?: {
+          labelOwner?: string | null,
+          prepCategory?: string | null,
+          prepInstructions?: {
+            prepOwner?: string | null,
+            prepType?: string | null
+          }[] | null,
+          prepOwner?: string | null
+        } | null
+      }[] | null
+    } | null,
+    measurements?: {
+      dimensions?: {
+        height?: number | null,
+        length?: number | null,
+        unitOfMeasurement?: string | null,
+        width?: number | null
+      } | null,
+      volume?: {
+        unitOfMeasurement?: string | null,
+        volume?: number | null
+      } | null,
+      weight?: {
+        unitOfMeasurement?: string | null,
+        weight?: number | null
+      } | null
+    } | null,
+    type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="productsToOutbound full type">
+
+```text
+{
+  attributes?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  quantity?: number | null,
+  sku?: string | null,
+  expiration?: string | null,
+  prepDetails?: {
+    labelOwner?: string | null,
+    prepCategory?: string | null,
+    prepInstructions?: {
+      prepOwner?: string | null,
+      prepType?: string | null
+    }[] | null,
+    prepOwner?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shippedOutboundPackages full type">
+
+```text
+{
+  count?: number | null,
+  distributionPackage?: {
+    contents?: {
+      packages?: {
+        count?: number | null,
+        distributionPackage?: {
+          contents?: {
+            packages?: (recursive)[] | null,
+            products?: {
+              attributes?: {
+                name?: string | null,
+                value?: string | null
+              }[] | null,
+              quantity?: number | null,
+              sku?: string | null,
+              expiration?: string | null,
+              prepDetails?: {
+                labelOwner?: string | null,
+                prepCategory?: string | null,
+                prepInstructions?: {
+                  prepOwner?: string | null,
+                  prepType?: string | null
+                }[] | null,
+                prepOwner?: string | null
+              } | null
+            }[] | null
+          } | null,
+          measurements?: {
+            dimensions?: {
+              height?: number | null,
+              length?: number | null,
+              unitOfMeasurement?: string | null,
+              width?: number | null
+            } | null,
+            volume?: {
+              unitOfMeasurement?: string | null,
+              volume?: number | null
+            } | null,
+            weight?: {
+              unitOfMeasurement?: string | null,
+              weight?: number | null
+            } | null
+          } | null,
+          type?: string | null
+        } | null
+      }[] | null,
+      products?: {
+        attributes?: {
+          name?: string | null,
+          value?: string | null
+        }[] | null,
+        quantity?: number | null,
+        sku?: string | null,
+        expiration?: string | null,
+        prepDetails?: {
+          labelOwner?: string | null,
+          prepCategory?: string | null,
+          prepInstructions?: {
+            prepOwner?: string | null,
+            prepType?: string | null
+          }[] | null,
+          prepOwner?: string | null
+        } | null
+      }[] | null
+    } | null,
+    measurements?: {
+      dimensions?: {
+        height?: number | null,
+        length?: number | null,
+        unitOfMeasurement?: string | null,
+        width?: number | null
+      } | null,
+      volume?: {
+        unitOfMeasurement?: string | null,
+        volume?: number | null
+      } | null,
+      weight?: {
+        unitOfMeasurement?: string | null,
+        weight?: number | null
+      } | null
+    } | null,
+    type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shippedOutboundProducts full type">
+
+```text
+{
+  attributes?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  quantity?: number | null,
+  sku?: string | null,
+  expiration?: string | null,
+  prepDetails?: {
+    labelOwner?: string | null,
+    prepCategory?: string | null,
+    prepInstructions?: {
+      prepOwner?: string | null,
+      prepType?: string | null
+    }[] | null,
+    prepOwner?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReplenishmentOrder
+
+`awd.getReplenishmentOrder`
+
+Retrieves an AWD Replenishment order with a set of shipments containing items that is/was planned to be replenished into an FBA node.
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.awd.getReplenishmentOrder({ orderId: '902-3159896-1390916' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string` | Yes | ID of the replenishment order to be retrieved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `confirmedOn` | `string \| null` | No | Date on which this replenishment order was confirmed. |
+| `createdAt` | `string \| null` | No | Date on which this replenishment order was created. |
+| `distributionIneligibleReasons` | `object[] \| null` | No | Distribution errors associated with the order related to the products or packages to replenish. This field will be populated if the order has products or packages which failed validation. |
+| `eligibleProducts` | `object[] \| null` | No | List of product units that are eligible for replenishment. |
+| `orderId` | `string \| null` | No | Order Id of the replenishment order. |
+| `status` | `string \| null` | No | Statuses supported for an replenishment order. |
+| `outboundShipments` | `object[] \| null` | No | List of outbound shipments that are part of this order. |
+| `products` | `object[] \| null` | No | Requested amount of single product units to be replenished. |
+| `shippedProducts` | `object[] \| null` | No | Outbound product units that are shipped after the execution has completed post confirmation. |
+| `updatedAt` | `string \| null` | No | Date on which this replenishment order was last updated. |
+
+<AccordionGroup>
+<Accordion title="distributionIneligibleReasons full type">
+
+```text
+{
+  failureCode?: string | null,
+  failureReasons?: string[] | null,
+  sku?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="eligibleProducts full type">
+
+```text
+{
+  attributes?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  quantity?: number | null,
+  sku?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="outboundShipments full type">
+
+```text
+{
+  createdAt?: string | null,
+  orderId?: string | null,
+  shipmentId?: string | null,
+  shipmentStatus?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+{
+  attributes?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  quantity?: number | null,
+  sku?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shippedProducts full type">
+
+```text
+{
+  attributes?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  quantity?: number | null,
+  sku?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInboundShipments
+
+`awd.listInboundShipments`
+
+Retrieves a summary of all the inbound AWD shipments associated with a merchant, with the ability to apply optional filters. Query: sortBy, sortOrder, shipmentStatus, updatedAfter, updatedBefore, maxResults, nextToken. Amazon allows listInboundShipments 1 call a second (burst 1).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.awd.listInboundShipments({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sortBy` | `UPDATED_AT \| CREATED_AT` | No | Field to sort results by. By default, the response will be sorted by UPDATED_AT. |
+| `sortOrder` | `ASCENDING \| DESCENDING` | No | Sort the response in ASCENDING or DESCENDING order. By default, the response will be sorted in DESCENDING order. |
+| `shipmentStatus` | `CREATED \| SHIPPED \| IN_TRANSIT \| RECEIVING \| DELIVERED \| CLOSED \| CANCELLED` | No | Filter by inbound shipment status. |
+| `updatedAfter` | `string` | No | List the inbound shipments that were updated after a certain time (inclusive). The date must be in ISO 8601 format. |
+| `updatedBefore` | `string` | No | List the inbound shipments that were updated before a certain time (inclusive). The date must be in ISO 8601 format. |
+| `maxResults` | `number` | No | Maximum number of results to return. |
+| `nextToken` | `string` | No | A token that is used to retrieve the next page of results. The response includes `nextToken` when the number of results exceeds the specified `maxResults` value. To get the next page of results, call the operation with this token and include the same arguments as the call that produced the token. To get a complete list, call this operation until `nextToken` is null. Note that this operation can return empty pages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextToken` | `string \| null` | No | A token that is used to retrieve the next page of results. The response includes `nextToken` when the number of results exceeds the specified `maxResults` value. To get the next page of results, call the operation with this token and include the same arguments as the call that produced the token. To get a complete list, call this operation until `nextToken` is null. Note that this operation can return empty pages. |
+| `shipments` | `object[] \| null` | No | List of inbound shipment summaries. |
+
+<AccordionGroup>
+<Accordion title="shipments full type">
+
+```text
+{
+  createdAt?: string | null,
+  externalReferenceId?: string | null,
+  orderId?: string | null,
+  shipmentId?: string | null,
+  shipmentStatus?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInventory
+
+`awd.listInventory`
+
+Lists AWD inventory associated with a merchant with the ability to apply optional filters. Query: sku, sortOrder, details, nextToken, maxResults. Amazon allows listInventory 2 calls a second (burst 2).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.awd.listInventory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string` | No | Filter by seller or merchant SKU for the item. |
+| `sortOrder` | `ASCENDING \| DESCENDING` | No | Sort the response in `ASCENDING` or `DESCENDING` order. |
+| `details` | `SHOW \| HIDE` | No | Set to `SHOW` to return summaries with additional inventory details. Defaults to `HIDE,` which returns only inventory summary totals. |
+| `nextToken` | `string` | No | A token that is used to retrieve the next page of results. The response includes `nextToken` when the number of results exceeds the specified `maxResults` value. To get the next page of results, call the operation with this token and include the same arguments as the call that produced the token. To get a complete list, call this operation until `nextToken` is null. Note that this operation can return empty pages. |
+| `maxResults` | `number` | No | Maximum number of results to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inventory` | `object[] \| null` | No | List of inventory summaries. |
+| `nextToken` | `string \| null` | No | A token that is used to retrieve the next page of results. The response includes `nextToken` when the number of results exceeds the specified `maxResults` value. To get the next page of results, call the operation with this token and include the same arguments as the call that produced the token. To get a complete list, call this operation until `nextToken` is null. Note that this operation can return empty pages. |
+
+<AccordionGroup>
+<Accordion title="inventory full type">
+
+```text
+{
+  expirationDetails?: {
+    expiration?: string | null,
+    onhandQuantity?: number | null
+  }[] | null,
+  inventoryDetails?: {
+    availableDistributableQuantity?: number | null,
+    replenishmentQuantity?: number | null,
+    reservedDistributableQuantity?: number | null
+  } | null,
+  sku?: string | null,
+  totalInboundQuantity?: number | null,
+  totalOnhandQuantity?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOutbounds
+
+`awd.listOutbounds`
+
+Retrieves all outbound AWD orders (with optional filters) that pertain to a merchant. By default, orders are sorted by the `updatedAt` attribute in descending order. Query: updatedAfter, updatedBefore, sortOrder, maxResults, nextToken. Amazon allows listOutbounds 1 call a second (burst 1).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.awd.listOutbounds({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updatedAfter` | `string` | No | Get the outbound orders updated after a certain time (inclusive). The date must be in ISO 8601 format. |
+| `updatedBefore` | `string` | No | Get the outbound orders updated before a certain time (inclusive). The date must be in ISO 8601 format. |
+| `sortOrder` | `ASCENDING \| DESCENDING` | No | Sort the response in `ASCENDING` or `DESCENDING` order. |
+| `maxResults` | `number` | No | Maximum number of results to return. |
+| `nextToken` | `string` | No | A token that is used to retrieve the next page of results. The response includes `nextToken` when the number of results exceeds the specified `maxResults` value. To get the next page of results, call the operation with this token and include the same arguments as the call that produced the token. To get a complete list, call this operation until `nextToken` is null. Note that this operation can return empty pages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextToken` | `string \| null` | No | TA token that is used to retrieve the next page of results. The response includes `nextToken` when the number of results exceeds the specified `maxResults` value. To get the next page of results, call the operation with this token and include the same arguments as the call that produced the token. To get a complete list, call this operation until `nextToken` is null. Note that this operation can return empty pages. |
+| `outboundOrders` | `object[] \| null` | No | List of outbound orders. |
+
+<AccordionGroup>
+<Accordion title="outboundOrders full type">
+
+```text
+{
+  confirmedOn?: string | null,
+  createdAt?: string | null,
+  eligiblePackagesToOutbound?: {
+    count?: number | null,
+    distributionPackage?: {
+      contents?: {
+        packages?: {
+          count?: number | null,
+          distributionPackage?: {
+            contents?: {
+              packages?: (recursive)[] | null,
+              products?: {
+                attributes?: {
+                  name?: string | null,
+                  value?: string | null
+                }[] | null,
+                quantity?: number | null,
+                sku?: string | null,
+                expiration?: string | null,
+                prepDetails?: {
+                  labelOwner?: string | null,
+                  prepCategory?: string | null,
+                  prepInstructions?: {
+                    prepOwner?: string | null,
+                    prepType?: string | null
+                  }[] | null,
+                  prepOwner?: string | null
+                } | null
+              }[] | null
+            } | null,
+            measurements?: {
+              dimensions?: {
+                height?: number | null,
+                length?: number | null,
+                unitOfMeasurement?: string | null,
+                width?: number | null
+              } | null,
+              volume?: {
+                unitOfMeasurement?: string | null,
+                volume?: number | null
+              } | null,
+              weight?: {
+                unitOfMeasurement?: string | null,
+                weight?: number | null
+              } | null
+            } | null,
+            type?: string | null
+          } | null
+        }[] | null,
+        products?: {
+          attributes?: {
+            name?: string | null,
+            value?: string | null
+          }[] | null,
+          quantity?: number | null,
+          sku?: string | null,
+          expiration?: string | null,
+          prepDetails?: {
+            labelOwner?: string | null,
+            prepCategory?: string | null,
+            prepInstructions?: {
+              prepOwner?: string | null,
+              prepType?: string | null
+            }[] | null,
+            prepOwner?: string | null
+          } | null
+        }[] | null
+      } | null,
+      measurements?: {
+        dimensions?: {
+          height?: number | null,
+          length?: number | null,
+          unitOfMeasurement?: string | null,
+          width?: number | null
+        } | null,
+        volume?: {
+          unitOfMeasurement?: string | null,
+          volume?: number | null
+        } | null,
+        weight?: {
+          unitOfMeasurement?: string | null,
+          weight?: number | null
+        } | null
+      } | null,
+      type?: string | null
+    } | null
+  }[] | null,
+  eligibleProductsToOutbound?: {
+    attributes?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    quantity?: number | null,
+    sku?: string | null,
+    expiration?: string | null,
+    prepDetails?: {
+      labelOwner?: string | null,
+      prepCategory?: string | null,
+      prepInstructions?: {
+        prepOwner?: string | null,
+        prepType?: string | null
+      }[] | null,
+      prepOwner?: string | null
+    } | null
+  }[] | null,
+  executionErrors?: {
+    failureCode?: string | null,
+    failureReasons?: string[] | null,
+    sku?: string | null
+  }[] | null,
+  orderId?: string | null,
+  orderPreferences?: {
+    orderPreference?: string | null,
+    orderPreferenceValue?: string | null
+  }[] | null,
+  orderStatus?: string | null,
+  outboundShipments?: {
+    createdAt?: string | null,
+    destinationAddress?: {
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      addressLine3?: string | null,
+      city?: string | null,
+      countryCode?: string | null,
+      county?: string | null,
+      district?: string | null,
+      name?: string | null,
+      phoneNumber?: string | null,
+      postalCode?: string | null,
+      stateOrRegion?: string | null
+    } | null,
+    orderId?: string | null,
+    originAddress?: {
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      addressLine3?: string | null,
+      city?: string | null,
+      countryCode?: string | null,
+      county?: string | null,
+      district?: string | null,
+      name?: string | null,
+      phoneNumber?: string | null,
+      postalCode?: string | null,
+      stateOrRegion?: string | null
+    } | null,
+    shipmentPackageQuantities?: {
+      count?: number | null,
+      distributionPackage?: {
+        contents?: {
+          packages?: {
+            count?: number | null,
+            distributionPackage?: {
+              contents?: {
+                packages?: (recursive)[] | null,
+                products?: {
+                  attributes?: {
+                    name?: string | null,
+                    value?: string | null
+                  }[] | null,
+                  quantity?: number | null,
+                  sku?: string | null,
+                  expiration?: string | null,
+                  prepDetails?: {
+                    labelOwner?: string | null,
+                    prepCategory?: string | null,
+                    prepInstructions?: {
+                      prepOwner?: string | null,
+                      prepType?: string | null
+                    }[] | null,
+                    prepOwner?: string | null
+                  } | null
+                }[] | null
+              } | null,
+              measurements?: {
+                dimensions?: {
+                  height?: number | null,
+                  length?: number | null,
+                  unitOfMeasurement?: string | null,
+                  width?: number | null
+                } | null,
+                volume?: {
+                  unitOfMeasurement?: string | null,
+                  volume?: number | null
+                } | null,
+                weight?: {
+                  unitOfMeasurement?: string | null,
+                  weight?: number | null
+                } | null
+              } | null,
+              type?: string | null
+            } | null
+          }[] | null,
+          products?: {
+            attributes?: {
+              name?: string | null,
+              value?: string | null
+            }[] | null,
+            quantity?: number | null,
+            sku?: string | null,
+            expiration?: string | null,
+            prepDetails?: {
+              labelOwner?: string | null,
+              prepCategory?: string | null,
+              prepInstructions?: {
+                prepOwner?: string | null,
+                prepType?: string | null
+              }[] | null,
+              prepOwner?: string | null
+            } | null
+          }[] | null
+        } | null,
+        measurements?: {
+          dimensions?: {
+            height?: number | null,
+            length?: number | null,
+            unitOfMeasurement?: string | null,
+            width?: number | null
+          } | null,
+          volume?: {
+            unitOfMeasurement?: string | null,
+            volume?: number | null
+          } | null,
+          weight?: {
+            unitOfMeasurement?: string | null,
+            weight?: number | null
+          } | null
+        } | null,
+        type?: string | null
+      } | null
+    }[] | null,
+    shipmentId?: string | null,
+    shipmentProductQuantities?: {
+      attributes?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null,
+      quantity?: number | null,
+      sku?: string | null,
+      expiration?: string | null,
+      prepDetails?: {
+        labelOwner?: string | null,
+        prepCategory?: string | null,
+        prepInstructions?: {
+          prepOwner?: string | null,
+          prepType?: string | null
+        }[] | null,
+        prepOwner?: string | null
+      } | null
+    }[] | null,
+    shipmentStatus?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  packagesToOutbound?: {
+    count?: number | null,
+    distributionPackage?: {
+      contents?: {
+        packages?: {
+          count?: number | null,
+          distributionPackage?: {
+            contents?: {
+              packages?: (recursive)[] | null,
+              products?: {
+                attributes?: {
+                  name?: string | null,
+                  value?: string | null
+                }[] | null,
+                quantity?: number | null,
+                sku?: string | null,
+                expiration?: string | null,
+                prepDetails?: {
+                  labelOwner?: string | null,
+                  prepCategory?: string | null,
+                  prepInstructions?: {
+                    prepOwner?: string | null,
+                    prepType?: string | null
+                  }[] | null,
+                  prepOwner?: string | null
+                } | null
+              }[] | null
+            } | null,
+            measurements?: {
+              dimensions?: {
+                height?: number | null,
+                length?: number | null,
+                unitOfMeasurement?: string | null,
+                width?: number | null
+              } | null,
+              volume?: {
+                unitOfMeasurement?: string | null,
+                volume?: number | null
+              } | null,
+              weight?: {
+                unitOfMeasurement?: string | null,
+                weight?: number | null
+              } | null
+            } | null,
+            type?: string | null
+          } | null
+        }[] | null,
+        products?: {
+          attributes?: {
+            name?: string | null,
+            value?: string | null
+          }[] | null,
+          quantity?: number | null,
+          sku?: string | null,
+          expiration?: string | null,
+          prepDetails?: {
+            labelOwner?: string | null,
+            prepCategory?: string | null,
+            prepInstructions?: {
+              prepOwner?: string | null,
+              prepType?: string | null
+            }[] | null,
+            prepOwner?: string | null
+          } | null
+        }[] | null
+      } | null,
+      measurements?: {
+        dimensions?: {
+          height?: number | null,
+          length?: number | null,
+          unitOfMeasurement?: string | null,
+          width?: number | null
+        } | null,
+        volume?: {
+          unitOfMeasurement?: string | null,
+          volume?: number | null
+        } | null,
+        weight?: {
+          unitOfMeasurement?: string | null,
+          weight?: number | null
+        } | null
+      } | null,
+      type?: string | null
+    } | null
+  }[] | null,
+  productsToOutbound?: {
+    attributes?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    quantity?: number | null,
+    sku?: string | null,
+    expiration?: string | null,
+    prepDetails?: {
+      labelOwner?: string | null,
+      prepCategory?: string | null,
+      prepInstructions?: {
+        prepOwner?: string | null,
+        prepType?: string | null
+      }[] | null,
+      prepOwner?: string | null
+    } | null
+  }[] | null,
+  shippedOutboundPackages?: {
+    count?: number | null,
+    distributionPackage?: {
+      contents?: {
+        packages?: {
+          count?: number | null,
+          distributionPackage?: {
+            contents?: {
+              packages?: (recursive)[] | null,
+              products?: {
+                attributes?: {
+                  name?: string | null,
+                  value?: string | null
+                }[] | null,
+                quantity?: number | null,
+                sku?: string | null,
+                expiration?: string | null,
+                prepDetails?: {
+                  labelOwner?: string | null,
+                  prepCategory?: string | null,
+                  prepInstructions?: {
+                    prepOwner?: string | null,
+                    prepType?: string | null
+                  }[] | null,
+                  prepOwner?: string | null
+                } | null
+              }[] | null
+            } | null,
+            measurements?: {
+              dimensions?: {
+                height?: number | null,
+                length?: number | null,
+                unitOfMeasurement?: string | null,
+                width?: number | null
+              } | null,
+              volume?: {
+                unitOfMeasurement?: string | null,
+                volume?: number | null
+              } | null,
+              weight?: {
+                unitOfMeasurement?: string | null,
+                weight?: number | null
+              } | null
+            } | null,
+            type?: string | null
+          } | null
+        }[] | null,
+        products?: {
+          attributes?: {
+            name?: string | null,
+            value?: string | null
+          }[] | null,
+          quantity?: number | null,
+          sku?: string | null,
+          expiration?: string | null,
+          prepDetails?: {
+            labelOwner?: string | null,
+            prepCategory?: string | null,
+            prepInstructions?: {
+              prepOwner?: string | null,
+              prepType?: string | null
+            }[] | null,
+            prepOwner?: string | null
+          } | null
+        }[] | null
+      } | null,
+      measurements?: {
+        dimensions?: {
+          height?: number | null,
+          length?: number | null,
+          unitOfMeasurement?: string | null,
+          width?: number | null
+        } | null,
+        volume?: {
+          unitOfMeasurement?: string | null,
+          volume?: number | null
+        } | null,
+        weight?: {
+          unitOfMeasurement?: string | null,
+          weight?: number | null
+        } | null
+      } | null,
+      type?: string | null
+    } | null
+  }[] | null,
+  shippedOutboundProducts?: {
+    attributes?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    quantity?: number | null,
+    sku?: string | null,
+    expiration?: string | null,
+    prepDetails?: {
+      labelOwner?: string | null,
+      prepCategory?: string | null,
+      prepInstructions?: {
+        prepOwner?: string | null,
+        prepType?: string | null
+      }[] | null,
+      prepOwner?: string | null
+    } | null
+  }[] | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReplenishmentOrders
+
+`awd.listReplenishmentOrders`
+
+Retrieves all the AWD replenishment orders pertaining to a merchant with optional filters. API by default will sort orders by updatedAt attribute in descending order. Query: updatedAfter, updatedBefore, sortOrder, maxResults, nextToken.
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.awd.listReplenishmentOrders({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updatedAfter` | `string` | No | Get the replenishment orders updated after certain time (Inclusive) Date should be in ISO 8601 format as defined by date-time in - https://www.rfc-editor.org/rfc/rfc3339. |
+| `updatedBefore` | `string` | No | Get the replenishment orders updated before certain time (Inclusive) Date should be in ISO 8601 format as defined by date-time in - https://www.rfc-editor.org/rfc/rfc3339. |
+| `sortOrder` | `ASCENDING \| DESCENDING` | No | Sort the response in ASCENDING or DESCENDING order. The default sort order is DESCENDING. |
+| `maxResults` | `number` | No | Maximum results to be returned in a single response. |
+| `nextToken` | `string` | No | A token that is used to retrieve the next page of results. The response includes `nextToken` when the number of results exceeds the specified `maxResults` value. To get the next page of results, call the operation with this token and include the same arguments as the call that produced the token. To get a complete list, call this operation until `nextToken` is null. Note that this operation can return empty pages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextToken` | `string \| null` | No | A token that is used to retrieve the next page of results. The response includes `nextToken` when the number of results exceeds the specified `maxResults` value. To get the next page of results, call the operation with this token and include the same arguments as the call that produced the token. To get a complete list, call this operation until `nextToken` is null. Note that this operation can return empty pages. |
+| `orders` | `object[] \| null` | No | List of replenishment orders. |
+
+<AccordionGroup>
+<Accordion title="orders full type">
+
+```text
+{
+  confirmedOn?: string | null,
+  createdAt?: string | null,
+  distributionIneligibleReasons?: {
+    failureCode?: string | null,
+    failureReasons?: string[] | null,
+    sku?: string | null
+  }[] | null,
+  eligibleProducts?: {
+    attributes?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    quantity?: number | null,
+    sku?: string | null
+  }[] | null,
+  orderId?: string | null,
+  status?: string | null,
+  outboundShipments?: {
+    createdAt?: string | null,
+    orderId?: string | null,
+    shipmentId?: string | null,
+    shipmentStatus?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  products?: {
+    attributes?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    quantity?: number | null,
+    sku?: string | null
+  }[] | null,
+  shippedProducts?: {
+    attributes?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    quantity?: number | null,
+    sku?: string | null
+  }[] | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateInbound
+
+`awd.updateInbound`
+
+Updates an AWD inbound order that is in `DRAFT` status and not yet confirmed. Use this operation to update the `packagesToInbound`, `originAddress` and `preferences` attributes. Body: inboundOrder (required). Amazon allows updateInbound 1 call a second (burst 1).
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.awd.updateInbound({
+	orderId: '902-3159896-1390916',
+	inboundOrder: {
+		createdAt: '2026-12-05T17:00:00Z',
+		destinationDetails: {
+			destinationAddress: {
+				addressLine1: '2201 Westlake Ave',
+				city: 'Seattle',
+				countryCode: 'US',
+				county: 'Washington',
+				name: 'Northwind Outdoor',
+				phoneNumber: '+14155552671',
+				postalCode: '98109',
+				stateOrRegion: 'WA',
+			},
+			destinationRegion: 'us-west',
+			shipmentId: '<shipmentId>',
+		},
+		externalReferenceId: 'TestReferenceId',
+		orderId: '902-3159896-1390916',
+		orderStatus: 'DRAFT',
+		originAddress: {
+			addressLine1: '2201 Westlake Ave',
+			city: 'Seattle',
+			countryCode: 'US',
+			county: 'Washington',
+			name: 'Northwind Outdoor',
+			phoneNumber: '+14155552671',
+			postalCode: '98109',
+			stateOrRegion: 'WA',
+		},
+		packagesToInbound: [{
+			count: 1,
+			distributionPackage: {
+				contents: {
+					products: [{
+						quantity: 1,
+						sku: 'testPen',
+						expiration: '2025-06-07T12:12:09.061Z',
+						prepDetails: {
+							prepCategory: 'PERFORATED',
+							prepOwner: 'AMAZON',
+							labelOwner: 'SELF',
+							prepInstructions: [{ prepType: 'ITEM_POLYBAGGING', prepOwner: 'AMAZON' }],
+						},
+					}],
+				},
+				measurements: {
+					dimensions: {
+						height: 1,
+						length: 1,
+						unitOfMeasurement: 'INCHES',
+						width: 1,
+					},
+					volume: { unitOfMeasurement: 'CU_IN', volume: 1 },
+					weight: { unitOfMeasurement: 'POUNDS', weight: 1 },
+				},
+				type: 'CASE',
+			},
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string` | Yes | The ID of the inbound order that you want to update. |
+| `inboundOrder` | `object` | Yes | Represents an AWD inbound order. |
+
+<AccordionGroup>
+<Accordion title="inboundOrder full type">
+
+```text
+{
+  createdAt: string,
+  destinationDetails?: {
+    destinationAddress?: {
+      addressLine1: string,
+      addressLine2?: string,
+      addressLine3?: string,
+      city?: string,
+      countryCode: string,
+      county?: string,
+      district?: string,
+      name: string,
+      phoneNumber?: string,
+      postalCode?: string,
+      stateOrRegion: string
+    },
+    destinationRegion?: string,
+    shipmentId?: string
+  },
+  externalReferenceId?: string,
+  orderId: string,
+  orderStatus: DRAFT | VALIDATING | CONFIRMED | CLOSED | EXPIRED | CANCELLED,
+  originAddress: {
+    addressLine1: string,
+    addressLine2?: string,
+    addressLine3?: string,
+    city?: string,
+    countryCode: string,
+    county?: string,
+    district?: string,
+    name: string,
+    phoneNumber?: string,
+    postalCode?: string,
+    stateOrRegion: string
+  },
+  packagesToInbound: {
+    count: number,
+    distributionPackage: {
+      contents: {
+        packages?: {
+          count: number,
+          distributionPackage: {
+            contents: {
+              packages?: (recursive)[],
+              products?: {
+                attributes?: {
+                  name?: string,
+                  value?: string
+                }[],
+                quantity: number,
+                sku: string,
+                expiration?: string,
+                prepDetails?: {
+                  labelOwner?: AMAZON | SELF,
+                  prepCategory?: ADULT | BABY | FC_PROVIDED | FRAGILE | GRANULAR | HANGER | LIQUID | PERFORATED | SET | SHARP | SMALL | TEXTILE | NO_PREP | UNKNOWN,
+                  prepInstructions?: {
+                    prepOwner?: AMAZON | SELF,
+                    prepType?: string
+                  }[],
+                  prepOwner?: AMAZON | SELF
+                }
+              }[]
+            },
+            measurements: {
+              dimensions?: {
+                height: number,
+                length: number,
+                unitOfMeasurement: INCHES | CENTIMETERS,
+                width: number
+              },
+              volume?: {
+                unitOfMeasurement: CU_IN | CBM | CC,
+                volume: number
+              },
+              weight: {
+                unitOfMeasurement: POUNDS | KILOGRAMS,
+                weight: number
+              }
+            },
+            type: CASE | PALLET
+          }
+        }[],
+        products?: {
+          attributes?: {
+            name?: string,
+            value?: string
+          }[],
+          quantity: number,
+          sku: string,
+          expiration?: string,
+          prepDetails?: {
+            labelOwner?: AMAZON | SELF,
+            prepCategory?: ADULT | BABY | FC_PROVIDED | FRAGILE | GRANULAR | HANGER | LIQUID | PERFORATED | SET | SHARP | SMALL | TEXTILE | NO_PREP | UNKNOWN,
+            prepInstructions?: {
+              prepOwner?: AMAZON | SELF,
+              prepType?: string
+            }[],
+            prepOwner?: AMAZON | SELF
+          }
+        }[]
+      },
+      measurements: {
+        dimensions?: {
+          height: number,
+          length: number,
+          unitOfMeasurement: INCHES | CENTIMETERS,
+          width: number
+        },
+        volume?: {
+          unitOfMeasurement: CU_IN | CBM | CC,
+          volume: number
+        },
+        weight: {
+          unitOfMeasurement: POUNDS | KILOGRAMS,
+          weight: number
+        }
+      },
+      type: CASE | PALLET
+    }
+  }[],
+  preferences?: {
+    destinationRegion?: string
+  },
+  updatedAt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Amazon SP-API accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateInboundShipmentTransportDetails
+
+`awd.updateInboundShipmentTransportDetails`
+
+Updates transport details for an AWD shipment. Body: trackingDetails (required). Amazon allows updateInboundShipmentTransportDetails 1 call a second (burst 1).
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.awd.updateInboundShipmentTransportDetails({
+	shipmentId: 'TestShipmentId',
+	trackingDetails: [{
+		carrierCode: { carrierCodeType: 'SCAC' },
+		bookingId: 'TRACKING_ID',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string` | Yes | The shipment ID. |
+| `trackingDetails` | `object[]` | Yes | Tracking details for the shipment. If using SPD transportation, this can be for each case. If not using SPD transportation, this is a single tracking entry for the entire shipment. |
+
+<AccordionGroup>
+<Accordion title="trackingDetails full type">
+
+```text
+{
+  carrierCode?: {
+    carrierCodeType?: SCAC,
+    carrierCodeValue?: string
+  },
+  bookingId: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Amazon SP-API accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateOutbound
+
+`awd.updateOutbound`
+
+Updates an AWD outbound order that is in `DRAFT`, `ELIGIBLE`, or `INELIGIBLE` status. This API allows updates on `productsToOutbound` and `orderPreferences` attributes only. Any updates will restart the outbound order validation. Body: outboundOrder (required). Amazon allows updateOutbound 1 call a second (burst 1).
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.awd.updateOutbound({
+	orderId: '902-3159896-1390916',
+	outboundOrder: {
+		confirmedOn: '2023-01-12T10:00:00.000Z',
+		createdAt: '2023-01-12T10:00:00.000Z',
+		eligiblePackagesToOutbound: [{
+			count: 1,
+			distributionPackage: {
+				contents: {
+					products: [{
+						quantity: 1,
+						sku: 'testPen',
+						expiration: '2025-06-07T12:12:09.061Z',
+						prepDetails: {
+							prepCategory: 'PERFORATED',
+							prepOwner: 'AMAZON',
+							labelOwner: 'SELF',
+							prepInstructions: [{ prepType: 'ITEM_POLYBAGGING', prepOwner: 'AMAZON' }],
+						},
+					}],
+				},
+				measurements: {
+					dimensions: {
+						height: 1,
+						length: 1,
+						unitOfMeasurement: 'INCHES',
+						width: 1,
+					},
+					volume: { unitOfMeasurement: 'CU_IN', volume: 1 },
+					weight: { unitOfMeasurement: 'POUNDS', weight: 1 },
+				},
+				type: 'CASE',
+			},
+		}],
+		eligibleProductsToOutbound: [{
+			attributes: [{ name: 'TestAttribute', value: 'TestAttributeValue' }],
+			quantity: 1,
+			sku: 'NW-TENT-2P-GRN',
+		}],
+		executionErrors: [{
+			failureCode: 'TestErrorCode',
+			failureReasons: ['Test failure reason'],
+			sku: 'SampleSKU',
+		}],
+		orderId: '902-3159896-1390916',
+		orderPreferences: [{ orderPreference: 'PARTIAL_ORDER', orderPreferenceValue: 'SET' }],
+		orderStatus: 'CONFIRMED',
+		outboundShipments: [{
+			destinationAddress: {
+				addressLine1: '2201 Westlake Ave',
+				city: 'Seattle',
+				countryCode: 'US',
+				county: 'Washington',
+				name: 'Northwind Outdoor',
+				phoneNumber: '+14155552671',
+				postalCode: '98109',
+				stateOrRegion: 'WA',
+			},
+			orderId: '902-3159896-1390916',
+			originAddress: {
+				addressLine1: '2201 Westlake Ave',
+				city: 'Seattle',
+				countryCode: 'US',
+				county: 'Washington',
+				name: 'Northwind Outdoor',
+				phoneNumber: '+14155552671',
+				postalCode: '98109',
+				stateOrRegion: 'WA',
+			},
+			shipmentPackageQuantities: [{
+				count: 1,
+				distributionPackage: {
+					contents: {
+						products: [{
+							quantity: 1,
+							sku: 'testPen',
+							expiration: '2025-06-07T12:12:09.061Z',
+							prepDetails: {
+								prepCategory: 'PERFORATED',
+								prepOwner: 'AMAZON',
+								labelOwner: 'SELF',
+								prepInstructions: [{ prepType: 'ITEM_POLYBAGGING', prepOwner: 'AMAZON' }],
+							},
+						}],
+					},
+					measurements: {
+						dimensions: {
+							height: 1,
+							length: 1,
+							unitOfMeasurement: 'INCHES',
+							width: 1,
+						},
+						volume: { unitOfMeasurement: 'CU_IN', volume: 1 },
+						weight: { unitOfMeasurement: 'POUNDS', weight: 1 },
+					},
+					type: 'CASE',
+				},
+			}],
+			shipmentId: '<shipmentId>',
+			shipmentProductQuantities: [{
+				attributes: [{ name: 'TestAttribute', value: 'TestAttributeValue' }],
+				quantity: 1,
+				sku: 'NW-TENT-2P-GRN',
+			}],
+			shipmentStatus: 'CREATED',
+		}],
+		packagesToOutbound: [{
+			count: 1,
+			distributionPackage: {
+				contents: {
+					products: [{
+						quantity: 1,
+						sku: 'testPen',
+						expiration: '2025-06-07T12:12:09.061Z',
+						prepDetails: {
+							prepCategory: 'PERFORATED',
+							prepOwner: 'AMAZON',
+							labelOwner: 'SELF',
+							prepInstructions: [{ prepType: 'ITEM_POLYBAGGING', prepOwner: 'AMAZON' }],
+						},
+					}],
+				},
+				measurements: {
+					dimensions: {
+						height: 1,
+						length: 1,
+						unitOfMeasurement: 'INCHES',
+						width: 1,
+					},
+					volume: { unitOfMeasurement: 'CU_IN', volume: 1 },
+					weight: { unitOfMeasurement: 'POUNDS', weight: 1 },
+				},
+				type: 'CASE',
+			},
+		}],
+		productsToOutbound: [{
+			attributes: [{ name: 'TestAttribute', value: 'TestAttributeValue' }],
+			quantity: 1,
+			sku: 'NW-TENT-2P-GRN',
+		}],
+		shippedOutboundPackages: [{
+			count: 1,
+			distributionPackage: {
+				contents: {
+					products: [{
+						quantity: 1,
+						sku: 'testPen',
+						expiration: '2025-06-07T12:12:09.061Z',
+						prepDetails: {
+							prepCategory: 'PERFORATED',
+							prepOwner: 'AMAZON',
+							labelOwner: 'SELF',
+							prepInstructions: [{ prepType: 'ITEM_POLYBAGGING', prepOwner: 'AMAZON' }],
+						},
+					}],
+				},
+				measurements: {
+					dimensions: {
+						height: 1,
+						length: 1,
+						unitOfMeasurement: 'INCHES',
+						width: 1,
+					},
+					volume: { unitOfMeasurement: 'CU_IN', volume: 1 },
+					weight: { unitOfMeasurement: 'POUNDS', weight: 1 },
+				},
+				type: 'CASE',
+			},
+		}],
+		shippedOutboundProducts: [{
+			attributes: [{ name: 'TestAttribute', value: 'TestAttributeValue' }],
+			quantity: 1,
+			sku: 'NW-TENT-2P-GRN',
+		}],
+		updatedAt: '2023-01-12T10:00:00.000Z',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string` | Yes | ID for the outbound order to be updated. |
+| `outboundOrder` | `object` | Yes | Represents an AWD outbound order. |
+
+<AccordionGroup>
+<Accordion title="outboundOrder full type">
+
+```text
+{
+  confirmedOn?: string,
+  createdAt?: string,
+  eligiblePackagesToOutbound?: {
+    count: number,
+    distributionPackage: {
+      contents: {
+        packages?: {
+          count: number,
+          distributionPackage: {
+            contents: {
+              packages?: (recursive)[],
+              products?: {
+                attributes?: {
+                  name?: string,
+                  value?: string
+                }[],
+                quantity: number,
+                sku: string,
+                expiration?: string,
+                prepDetails?: {
+                  labelOwner?: AMAZON | SELF,
+                  prepCategory?: ADULT | BABY | FC_PROVIDED | FRAGILE | GRANULAR | HANGER | LIQUID | PERFORATED | SET | SHARP | SMALL | TEXTILE | NO_PREP | UNKNOWN,
+                  prepInstructions?: {
+                    prepOwner?: AMAZON | SELF,
+                    prepType?: string
+                  }[],
+                  prepOwner?: AMAZON | SELF
+                }
+              }[]
+            },
+            measurements: {
+              dimensions?: {
+                height: number,
+                length: number,
+                unitOfMeasurement: INCHES | CENTIMETERS,
+                width: number
+              },
+              volume?: {
+                unitOfMeasurement: CU_IN | CBM | CC,
+                volume: number
+              },
+              weight: {
+                unitOfMeasurement: POUNDS | KILOGRAMS,
+                weight: number
+              }
+            },
+            type: CASE | PALLET
+          }
+        }[],
+        products?: {
+          attributes?: {
+            name?: string,
+            value?: string
+          }[],
+          quantity: number,
+          sku: string,
+          expiration?: string,
+          prepDetails?: {
+            labelOwner?: AMAZON | SELF,
+            prepCategory?: ADULT | BABY | FC_PROVIDED | FRAGILE | GRANULAR | HANGER | LIQUID | PERFORATED | SET | SHARP | SMALL | TEXTILE | NO_PREP | UNKNOWN,
+            prepInstructions?: {
+              prepOwner?: AMAZON | SELF,
+              prepType?: string
+            }[],
+            prepOwner?: AMAZON | SELF
+          }
+        }[]
+      },
+      measurements: {
+        dimensions?: {
+          height: number,
+          length: number,
+          unitOfMeasurement: INCHES | CENTIMETERS,
+          width: number
+        },
+        volume?: {
+          unitOfMeasurement: CU_IN | CBM | CC,
+          volume: number
+        },
+        weight: {
+          unitOfMeasurement: POUNDS | KILOGRAMS,
+          weight: number
+        }
+      },
+      type: CASE | PALLET
+    }
+  }[],
+  eligibleProductsToOutbound?: {
+    attributes?: {
+      name?: string,
+      value?: string
+    }[],
+    quantity: number,
+    sku: string,
+    expiration?: string,
+    prepDetails?: {
+      labelOwner?: AMAZON | SELF,
+      prepCategory?: ADULT | BABY | FC_PROVIDED | FRAGILE | GRANULAR | HANGER | LIQUID | PERFORATED | SET | SHARP | SMALL | TEXTILE | NO_PREP | UNKNOWN,
+      prepInstructions?: {
+        prepOwner?: AMAZON | SELF,
+        prepType?: string
+      }[],
+      prepOwner?: AMAZON | SELF
+    }
+  }[],
+  executionErrors?: {
+    failureCode: string,
+    failureReasons: string[],
+    sku?: string
+  }[],
+  orderId: string,
+  orderPreferences?: {
+    orderPreference: PARTIAL_ORDER,
+    orderPreferenceValue: SET | UNSET
+  }[],
+  orderStatus: CONFIRMED | DRAFT | ELIGIBLE | EXECUTING | FAILURE | INELIGIBLE | INVENTORY_OUTBOUND | SUCCESS | VALIDATING,
+  outboundShipments: {
+    createdAt?: string,
+    destinationAddress: {
+      addressLine1: string,
+      addressLine2?: string,
+      addressLine3?: string,
+      city?: string,
+      countryCode: string,
+      county?: string,
+      district?: string,
+      name: string,
+      phoneNumber?: string,
+      postalCode?: string,
+      stateOrRegion: string
+    },
+    orderId: string,
+    originAddress: {
+      addressLine1: string,
+      addressLine2?: string,
+      addressLine3?: string,
+      city?: string,
+      countryCode: string,
+      county?: string,
+      district?: string,
+      name: string,
+      phoneNumber?: string,
+      postalCode?: string,
+      stateOrRegion: string
+    },
+    shipmentPackageQuantities?: {
+      count: number,
+      distributionPackage: {
+        contents: {
+          packages?: {
+            count: number,
+            distributionPackage: {
+              contents: {
+                packages?: (recursive)[],
+                products?: {
+                  attributes?: {
+                    name?: string,
+                    value?: string
+                  }[],
+                  quantity: number,
+                  sku: string,
+                  expiration?: string,
+                  prepDetails?: {
+                    labelOwner?: AMAZON | SELF,
+                    prepCategory?: ADULT | BABY | FC_PROVIDED | FRAGILE | GRANULAR | HANGER | LIQUID | PERFORATED | SET | SHARP | SMALL | TEXTILE | NO_PREP | UNKNOWN,
+                    prepInstructions?: {
+                      prepOwner?: AMAZON | SELF,
+                      prepType?: string
+                    }[],
+                    prepOwner?: AMAZON | SELF
+                  }
+                }[]
+              },
+              measurements: {
+                dimensions?: {
+                  height: number,
+                  length: number,
+                  unitOfMeasurement: INCHES | CENTIMETERS,
+                  width: number
+                },
+                volume?: {
+                  unitOfMeasurement: CU_IN | CBM | CC,
+                  volume: number
+                },
+                weight: {
+                  unitOfMeasurement: POUNDS | KILOGRAMS,
+                  weight: number
+                }
+              },
+              type: CASE | PALLET
+            }
+          }[],
+          products?: {
+            attributes?: {
+              name?: string,
+              value?: string
+            }[],
+            quantity: number,
+            sku: string,
+            expiration?: string,
+            prepDetails?: {
+              labelOwner?: AMAZON | SELF,
+              prepCategory?: ADULT | BABY | FC_PROVIDED | FRAGILE | GRANULAR | HANGER | LIQUID | PERFORATED | SET | SHARP | SMALL | TEXTILE | NO_PREP | UNKNOWN,
+              prepInstructions?: {
+                prepOwner?: AMAZON | SELF,
+                prepType?: string
+              }[],
+              prepOwner?: AMAZON | SELF
+            }
+          }[]
+        },
+        measurements: {
+          dimensions?: {
+            height: number,
+            length: number,
+            unitOfMeasurement: INCHES | CENTIMETERS,
+            width: number
+          },
+          volume?: {
+            unitOfMeasurement: CU_IN | CBM | CC,
+            volume: number
+          },
+          weight: {
+            unitOfMeasurement: POUNDS | KILOGRAMS,
+            weight: number
+          }
+        },
+        type: CASE | PALLET
+      }
+    }[],
+    shipmentId: string,
+    shipmentProductQuantities?: {
+      attributes?: {
+        name?: string,
+        value?: string
+      }[],
+      quantity: number,
+      sku: string,
+      expiration?: string,
+      prepDetails?: {
+        labelOwner?: AMAZON | SELF,
+        prepCategory?: ADULT | BABY | FC_PROVIDED | FRAGILE | GRANULAR | HANGER | LIQUID | PERFORATED | SET | SHARP | SMALL | TEXTILE | NO_PREP | UNKNOWN,
+        prepInstructions?: {
+          prepOwner?: AMAZON | SELF,
+          prepType?: string
+        }[],
+        prepOwner?: AMAZON | SELF
+      }
+    }[],
+    shipmentStatus: CREATED | IN_TRANSIT | DELIVERED | RECEIVING | RECEIVED | CLOSED | CANCELLED | FAILED,
+    updatedAt?: string
+  }[],
+  packagesToOutbound?: {
+    count: number,
+    distributionPackage: {
+      contents: {
+        packages?: {
+          count: number,
+          distributionPackage: {
+            contents: {
+              packages?: (recursive)[],
+              products?: {
+                attributes?: {
+                  name?: string,
+                  value?: string
+                }[],
+                quantity: number,
+                sku: string,
+                expiration?: string,
+                prepDetails?: {
+                  labelOwner?: AMAZON | SELF,
+                  prepCategory?: ADULT | BABY | FC_PROVIDED | FRAGILE | GRANULAR | HANGER | LIQUID | PERFORATED | SET | SHARP | SMALL | TEXTILE | NO_PREP | UNKNOWN,
+                  prepInstructions?: {
+                    prepOwner?: AMAZON | SELF,
+                    prepType?: string
+                  }[],
+                  prepOwner?: AMAZON | SELF
+                }
+              }[]
+            },
+            measurements: {
+              dimensions?: {
+                height: number,
+                length: number,
+                unitOfMeasurement: INCHES | CENTIMETERS,
+                width: number
+              },
+              volume?: {
+                unitOfMeasurement: CU_IN | CBM | CC,
+                volume: number
+              },
+              weight: {
+                unitOfMeasurement: POUNDS | KILOGRAMS,
+                weight: number
+              }
+            },
+            type: CASE | PALLET
+          }
+        }[],
+        products?: {
+          attributes?: {
+            name?: string,
+            value?: string
+          }[],
+          quantity: number,
+          sku: string,
+          expiration?: string,
+          prepDetails?: {
+            labelOwner?: AMAZON | SELF,
+            prepCategory?: ADULT | BABY | FC_PROVIDED | FRAGILE | GRANULAR | HANGER | LIQUID | PERFORATED | SET | SHARP | SMALL | TEXTILE | NO_PREP | UNKNOWN,
+            prepInstructions?: {
+              prepOwner?: AMAZON | SELF,
+              prepType?: string
+            }[],
+            prepOwner?: AMAZON | SELF
+          }
+        }[]
+      },
+      measurements: {
+        dimensions?: {
+          height: number,
+          length: number,
+          unitOfMeasurement: INCHES | CENTIMETERS,
+          width: number
+        },
+        volume?: {
+          unitOfMeasurement: CU_IN | CBM | CC,
+          volume: number
+        },
+        weight: {
+          unitOfMeasurement: POUNDS | KILOGRAMS,
+          weight: number
+        }
+      },
+      type: CASE | PALLET
+    }
+  }[],
+  productsToOutbound?: {
+    attributes?: {
+      name?: string,
+      value?: string
+    }[],
+    quantity: number,
+    sku: string,
+    expiration?: string,
+    prepDetails?: {
+      labelOwner?: AMAZON | SELF,
+      prepCategory?: ADULT | BABY | FC_PROVIDED | FRAGILE | GRANULAR | HANGER | LIQUID | PERFORATED | SET | SHARP | SMALL | TEXTILE | NO_PREP | UNKNOWN,
+      prepInstructions?: {
+        prepOwner?: AMAZON | SELF,
+        prepType?: string
+      }[],
+      prepOwner?: AMAZON | SELF
+    }
+  }[],
+  shippedOutboundPackages?: {
+    count: number,
+    distributionPackage: {
+      contents: {
+        packages?: {
+          count: number,
+          distributionPackage: {
+            contents: {
+              packages?: (recursive)[],
+              products?: {
+                attributes?: {
+                  name?: string,
+                  value?: string
+                }[],
+                quantity: number,
+                sku: string,
+                expiration?: string,
+                prepDetails?: {
+                  labelOwner?: AMAZON | SELF,
+                  prepCategory?: ADULT | BABY | FC_PROVIDED | FRAGILE | GRANULAR | HANGER | LIQUID | PERFORATED | SET | SHARP | SMALL | TEXTILE | NO_PREP | UNKNOWN,
+                  prepInstructions?: {
+                    prepOwner?: AMAZON | SELF,
+                    prepType?: string
+                  }[],
+                  prepOwner?: AMAZON | SELF
+                }
+              }[]
+            },
+            measurements: {
+              dimensions?: {
+                height: number,
+                length: number,
+                unitOfMeasurement: INCHES | CENTIMETERS,
+                width: number
+              },
+              volume?: {
+                unitOfMeasurement: CU_IN | CBM | CC,
+                volume: number
+              },
+              weight: {
+                unitOfMeasurement: POUNDS | KILOGRAMS,
+                weight: number
+              }
+            },
+            type: CASE | PALLET
+          }
+        }[],
+        products?: {
+          attributes?: {
+            name?: string,
+            value?: string
+          }[],
+          quantity: number,
+          sku: string,
+          expiration?: string,
+          prepDetails?: {
+            labelOwner?: AMAZON | SELF,
+            prepCategory?: ADULT | BABY | FC_PROVIDED | FRAGILE | GRANULAR | HANGER | LIQUID | PERFORATED | SET | SHARP | SMALL | TEXTILE | NO_PREP | UNKNOWN,
+            prepInstructions?: {
+              prepOwner?: AMAZON | SELF,
+              prepType?: string
+            }[],
+            prepOwner?: AMAZON | SELF
+          }
+        }[]
+      },
+      measurements: {
+        dimensions?: {
+          height: number,
+          length: number,
+          unitOfMeasurement: INCHES | CENTIMETERS,
+          width: number
+        },
+        volume?: {
+          unitOfMeasurement: CU_IN | CBM | CC,
+          volume: number
+        },
+        weight: {
+          unitOfMeasurement: POUNDS | KILOGRAMS,
+          weight: number
+        }
+      },
+      type: CASE | PALLET
+    }
+  }[],
+  shippedOutboundProducts?: {
+    attributes?: {
+      name?: string,
+      value?: string
+    }[],
+    quantity: number,
+    sku: string,
+    expiration?: string,
+    prepDetails?: {
+      labelOwner?: AMAZON | SELF,
+      prepCategory?: ADULT | BABY | FC_PROVIDED | FRAGILE | GRANULAR | HANGER | LIQUID | PERFORATED | SET | SHARP | SMALL | TEXTILE | NO_PREP | UNKNOWN,
+      prepInstructions?: {
+        prepOwner?: AMAZON | SELF,
+        prepType?: string
+      }[],
+      prepOwner?: AMAZON | SELF
+    }
+  }[],
+  updatedAt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string \| null` | No | outbound order ID. |
+
+
+
+---
+

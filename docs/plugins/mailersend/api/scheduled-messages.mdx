@@ -1,0 +1,173 @@
+---
+title: "MailerSend API: Scheduled Messages"
+sidebarTitle: "Scheduled Messages"
+description: "MailerSend API reference for Scheduled Messages: 3 `mailersend.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MailerSend API reference](/plugins/mailersend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`scheduledMessages.delete`
+
+Delete a scheduled message. Answers 204 with no body.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailersend.api.scheduledMessages.delete({ message_id: '5ee0b166b251345e407c9207' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | Limits: A scheduled message can be deleted up to 10 minutes before the sending time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MailerSend accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`scheduledMessages.get`
+
+Get information about a specific scheduled message, like its subject, creation date, sending date and domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.scheduledMessages.get({ message_id: '5ee0b166b251345e407c9207' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | Message ID from the Send an email's response headers or Get scheduled messages response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message_id?: string | null,
+  subject?: string | null,
+  send_at?: string | null,
+  status?: string | null,
+  status_message?: any | null,
+  created_at?: string | null,
+  domain?: {
+    id?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  message?: {
+    id?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`scheduledMessages.list`
+
+Get information on scheduled messages, such as subject, time of creation, and time of sending.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.scheduledMessages.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message_id?: string | null,
+  subject?: string | null,
+  send_at?: string | null,
+  status?: string | null,
+  status_message?: any | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: any | null,
+  next?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  from?: number | null,
+  last_page?: number | null,
+  links?: {
+    url?: string | null,
+    label?: string | null,
+    page?: number | null,
+    active?: boolean | null
+  }[] | null,
+  path?: string | null,
+  per_page?: number | null,
+  to?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

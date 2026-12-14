@@ -1,0 +1,276 @@
+---
+title: "Neo4j API: Query"
+sidebarTitle: "Query"
+description: "Neo4j API reference for Query: 3 `neo4j.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Neo4j API reference](/plugins/neo4j/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## discover
+
+`query.discover`
+
+Get the database server's Query API address and versions, Neo4j version and edition, and Bolt addresses (Query API discovery; no sign-in needed).
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.query.discover({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string \| null` | No | — |
+| `query_api` | `string \| null` | No | — |
+| `query_api_versions` | `string[] \| null` | No | — |
+| `neo4j_version` | `string \| null` | No | — |
+| `neo4j_edition` | `string \| null` | No | — |
+| `bolt_routing` | `string \| null` | No | — |
+| `bolt_direct` | `string \| null` | No | — |
+| `transaction` | `string \| null` | No | — |
+
+
+
+---
+
+## read
+
+`query.read`
+
+Run one read-only Cypher statement in an implicit transaction (Query API, on the account's database host). Neo4j runs it in read access mode and refuses any write (Neo.ClientError.Statement.AccessMode). The plugin also refuses LOAD CSV and any procedure or function outside the built-in namespaces (db, tx, date and time, duration, point, vector, graph): APOC, neosemantics, GDS, GenAI, dbms and other plugins can reach other hosts or change the server, so use query.run for those. Pass values as `$name` placeholders in `parameters`. Rows come back as `data.values`, in the order of `data.fields`; integers above 2^53 lose precision in JSON, so return big ones with toString().
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.query.read({
+	database: 'neo4j',
+	statement: 'MATCH (p:Person {name: $name})-[:KNOWS]->(friend) RETURN friend.name AS friend LIMIT 25',
+	parameters: { name: 'Alice' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database` | `string` | Yes | The database name, for example `neo4j` (an Aura instance has one database named `neo4j`). |
+| `statement` | `string` | Yes | The Cypher query. Pass values as `$name` placeholders filled from `parameters`, never written into the text. |
+| `parameters` | `Record<string, any>` | No | Values for the `$name` placeholders in the statement. |
+| `bookmarks` | `string[]` | No | Bookmarks from earlier answers: the query waits until the database has those transactions (causal consistency across cluster members). |
+| `includeCounters` | `boolean` | No | Return `counters` (nodes, relationships, properties, labels, indexes and constraints the query changed). |
+| `maxExecutionTime` | `number` | No | Transaction timeout in seconds; the server ends a transaction that runs longer. The server sets the default. |
+| `txMetadata` | `Record<string, any>` | No | Metadata attached to the transaction, logged in query.log and shown by SHOW TRANSACTIONS. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The result: column names in `fields`, one row per entry of `values` in the same order. |
+| `bookmarks` | `string[] \| null` | No | — |
+| `counters` | `object \| null` | No | — |
+| `notifications` | `object[] \| null` | No | — |
+| `queryPlan` | `object \| null` | No | — |
+| `profiledQueryPlan` | `object \| null` | No | — |
+| `queryType` | `string \| null` | No | r (read only), rw (read write), w (write only) or s (schema write); Neo4j 2026.07 and later. |
+| `resultAvailableAfter` | `number \| null` | No | — |
+| `resultConsumedAfter` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  fields?: string[] | null,
+  values?: any[][] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="counters full type">
+
+```text
+{
+  containsUpdates?: boolean | null,
+  nodesCreated?: number | null,
+  nodesDeleted?: number | null,
+  propertiesSet?: number | null,
+  relationshipsCreated?: number | null,
+  relationshipsDeleted?: number | null,
+  labelsAdded?: number | null,
+  labelsRemoved?: number | null,
+  indexesAdded?: number | null,
+  indexesRemoved?: number | null,
+  constraintsAdded?: number | null,
+  constraintsRemoved?: number | null,
+  containsSystemUpdates?: boolean | null,
+  systemUpdates?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="notifications full type">
+
+```text
+{
+  code?: string | null,
+  title?: string | null,
+  description?: string | null,
+  severity?: string | null,
+  category?: string | null,
+  position?: {
+    offset?: number | null,
+    line?: number | null,
+    column?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="queryPlan full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="profiledQueryPlan full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## run
+
+`query.run`
+
+Run one Cypher statement with write access in an implicit transaction (Query API, on the account's database host): it commits when the statement succeeds and changes nothing when it fails. Pass values as `$name` placeholders in `parameters`. `accessMode: Read` sends it to a cluster reader. Needs approval: Runs any Cypher statement with write access: it can create, change or delete data, indexes, users and roles, and call procedures that reach other hosts.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.neo4j.api.query.run({
+	database: 'neo4j',
+	statement: 'MERGE (n:Person {name: $name, age: $age}) RETURN n AS alice',
+	parameters: { name: 'Alice', age: 42 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database` | `string` | Yes | The database name, for example `neo4j` (an Aura instance has one database named `neo4j`). |
+| `statement` | `string` | Yes | The Cypher query. Pass values as `$name` placeholders filled from `parameters`, never written into the text. |
+| `parameters` | `Record<string, any>` | No | Values for the `$name` placeholders in the statement. |
+| `accessMode` | `Read \| Write` | No | Read sends the query to a cluster reader, and Neo4j refuses any write in it (Neo.ClientError.Statement.AccessMode); Write (the default) to a writer. |
+| `bookmarks` | `string[]` | No | Bookmarks from earlier answers: the query waits until the database has those transactions (causal consistency across cluster members). |
+| `impersonatedUser` | `string` | No | Run the query as this database user (needs the IMPERSONATE privilege). |
+| `includeCounters` | `boolean` | No | Return `counters` (nodes, relationships, properties, labels, indexes and constraints the query changed). |
+| `maxExecutionTime` | `number` | No | Transaction timeout in seconds; the server ends a transaction that runs longer. The server sets the default. |
+| `txMetadata` | `Record<string, any>` | No | Metadata attached to the transaction, logged in query.log and shown by SHOW TRANSACTIONS. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The result: column names in `fields`, one row per entry of `values` in the same order. |
+| `bookmarks` | `string[] \| null` | No | — |
+| `counters` | `object \| null` | No | — |
+| `notifications` | `object[] \| null` | No | — |
+| `queryPlan` | `object \| null` | No | — |
+| `profiledQueryPlan` | `object \| null` | No | — |
+| `queryType` | `string \| null` | No | r (read only), rw (read write), w (write only) or s (schema write); Neo4j 2026.07 and later. |
+| `resultAvailableAfter` | `number \| null` | No | — |
+| `resultConsumedAfter` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  fields?: string[] | null,
+  values?: any[][] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="counters full type">
+
+```text
+{
+  containsUpdates?: boolean | null,
+  nodesCreated?: number | null,
+  nodesDeleted?: number | null,
+  propertiesSet?: number | null,
+  relationshipsCreated?: number | null,
+  relationshipsDeleted?: number | null,
+  labelsAdded?: number | null,
+  labelsRemoved?: number | null,
+  indexesAdded?: number | null,
+  indexesRemoved?: number | null,
+  constraintsAdded?: number | null,
+  constraintsRemoved?: number | null,
+  containsSystemUpdates?: boolean | null,
+  systemUpdates?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="notifications full type">
+
+```text
+{
+  code?: string | null,
+  title?: string | null,
+  description?: string | null,
+  severity?: string | null,
+  category?: string | null,
+  position?: {
+    offset?: number | null,
+    line?: number | null,
+    column?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="queryPlan full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="profiledQueryPlan full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1491 @@
+---
+title: "Looker API: Connections"
+sidebarTitle: "Connections"
+description: "Looker API reference for Connections: 15 `looker.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Looker API reference](/plugins/looker/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## columns.list
+
+`connections.columns.list`
+
+Get columns for a connection.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.connections.columns.list({ connection_name: 'warehouse' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_name` | `string` | Yes | Name of connection |
+| `database` | `string` | No | For dialects that support multiple databases, optionally identify which to use |
+| `schema_name` | `string` | No | Name of schema to use. |
+| `cache` | `boolean` | No | True to fetch from cache, false to load fresh |
+| `table_limit` | `number` | No | limits the tables per schema returned |
+| `table_names` | `string` | No | only fetch columns for a given (comma-separated) list of tables |
+| `fields` | `string` | No | Requested fields. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null | null,
+  sql_escaped_name?: string | null | null,
+  schema_name?: string | null | null,
+  columns?: {
+    name?: string | null | null,
+    sql_escaped_name?: string | null | null,
+    schema_name?: string | null | null,
+    data_type_database?: string | null,
+    data_type?: string | null,
+    data_type_looker?: string | null,
+    description?: string | null | null,
+    column_size?: number | null | null,
+    snippets?: {
+      name?: string | null,
+      label?: string | null,
+      sql?: string | null
+    }[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## connectionOverride.delete
+
+`connections.connectionOverride.delete`
+
+Delete Connection Override.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.looker.api.connections.connectionOverride.delete({ connection_name: 'warehouse', override_context: 'sales' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_name` | `string` | Yes | Name of connection |
+| `override_context` | `string` | Yes | Context of connection override |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## costEstimate.create
+
+`connections.costEstimate.create`
+
+Estimate costs for a connection.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.connections.costEstimate.create({ connection_name: 'warehouse' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_name` | `string` | Yes | Name of connection |
+| `fields` | `string` | No | Requested fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cost` | `number \| null` | No | Cost of SQL statement |
+| `cache_hit` | `boolean \| null` | No | Does the result come from the cache? |
+| `cost_unit` | `string \| null` | No | Cost measurement size |
+| `message` | `string \| null` | No | Human-friendly message |
+
+
+
+---
+
+## create
+
+`connections.create`
+
+Create Connection (POST /connections).
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.connections.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Name of the connection. Also used as the unique identifier |
+| `dialect` | `object` | No | — |
+| `project_id` | `string \| null` | No | ID of the LookML project to which this connection is scoped. Excluding or passing 'NULL' in this field makes the connection global. Beware that once configured this field cannot be modified. |
+| `named_driver_version_requested` | `string \| null` | No | Requested JDBC driver version name |
+| `host` | `string \| null` | No | Host name/address of server; or the string 'localhost' in case of a connection over an SSH tunnel. |
+| `port` | `string \| null` | No | Port number on server. If the connection is over an SSH tunnel, then the local port associated with the SSH tunnel. |
+| `username` | `string \| null` | No | Username for server authentication |
+| `password` | `string \| null` | No | (Write-Only) Password for server authentication |
+| `service_account_auth_enabled` | `boolean` | No | Whether Service Account OAuth authentication is enabled for this connection |
+| `service_account_rules` | `object[] \| null` | No | Service Account OAuth authentication credential rules for this connection |
+| `uses_key_pair_auth` | `boolean` | No | Whether the connection uses key-pair for authentication. |
+| `certificate` | `string \| null` | No | (Write-Only) Base64 encoded Certificate body for server authentication (when appropriate for dialect). |
+| `user_attr_certificate` | `string \| null` | No | The name of the user attribute containing the connection certificate. |
+| `file_type` | `string \| null` | No | (Write-Only) Certificate keyfile type - .json, .p8 or .p12 |
+| `database` | `string \| null` | No | Database name |
+| `db_timezone` | `string \| null` | No | Time zone of database |
+| `query_timezone` | `string \| null` | No | Timezone to use in queries |
+| `schema` | `string \| null` | No | Schema name |
+| `max_connections` | `number \| null` | No | Maximum number of concurrent connection to use |
+| `max_queries` | `number \| null` | No | Maximum number of concurrent queries to begin on this connection |
+| `max_queries_per_user` | `number \| null` | No | Maximum number of concurrent queries per user to begin on this connection |
+| `max_billing_gigabytes` | `string \| null` | No | Maximum size of query in GBs (BigQuery only, can be a user_attribute name) |
+| `ssl` | `boolean` | No | Use SSL/TLS when connecting to server |
+| `verify_ssl` | `boolean` | No | Verify the SSL |
+| `tmp_db_name` | `string \| null` | No | Name of temporary database (if used) |
+| `tmp_db_host` | `string \| null` | No | Name of temporary host (if used) |
+| `jdbc_additional_params` | `string \| null` | No | Additional params to add to JDBC connection string |
+| `pool_timeout` | `number \| null` | No | Connection Pool Timeout, in seconds |
+| `dialect_name` | `string \| null` | No | (Read/Write) SQL Dialect name |
+| `user_db_credentials` | `boolean \| null` | No | (Limited access feature) Are per user db credentials enabled. Enabling will remove previously set username and password |
+| `user_attribute_fields` | `string[] \| null` | No | Fields whose values map to user attribute names |
+| `maintenance_cron` | `string \| null` | No | Cron string specifying when maintenance such as PDT trigger checks and drops should be performed |
+| `sql_runner_precache_tables` | `boolean` | No | Precache tables in the SQL Runner |
+| `sql_writing_with_info_schema` | `boolean` | No | Fetch Information Schema For SQL Writing |
+| `after_connect_statements` | `string \| null` | No | SQL statements (semicolon separated) to issue after connecting to the database. Requires `custom_after_connect_statements` license feature |
+| `pdt_context_override` | `object` | No | — |
+| `custom_local_port` | `number \| null` | No | This field is only applicable to connections over an SSH Tunnel. The value of this field would be the local port associated with the SSH tunnel if configured manually. Otherwise either enter NULL or exclude this field. |
+| `tunnel_id` | `string \| null` | No | The Id of the ssh tunnel this connection uses |
+| `uses_tns` | `boolean \| null` | No | Enable Transparent Network Substrate (TNS) connections |
+| `pdt_concurrency` | `number \| null` | No | Maximum number of threads to use to build PDTs in parallel |
+| `disable_context_comment` | `boolean \| null` | No | When disable_context_comment is true comment will not be added to SQL |
+| `oauth_application_id` | `string \| null` | No | An External OAuth Application to use for authenticating to the database |
+| `always_retry_failed_builds` | `boolean \| null` | No | When true, error PDTs will be retried every regenerator cycle |
+| `pdt_build_retry_limit` | `number \| null` | No | After this many consecutive failed builds of a production PDT, queries that need to build it return its last build error instead of starting another build. Set to null to use the default (3). Doesn't apply when failed PDT builds are always retried. |
+| `uses_application_default_credentials` | `boolean \| null` | No | Whether the connection should authenticate with the Application Default Credentials of the host environment (limited to GCP and certain dialects). |
+| `impersonated_service_account` | `string \| null` | No | An alternative Service Account to use for querying datasets (used primarily with `uses_application_default_credentials`) (limited to GCP and certain dialects). |
+| `cost_estimate_enabled` | `boolean \| null` | No | When true, query cost estimate will be displayed in explore. |
+| `pdt_api_control_enabled` | `boolean \| null` | No | PDT builds on this connection can be kicked off and cancelled via API. |
+| `connection_pooling` | `boolean` | No | Enable database connection pooling. |
+| `bq_storage_project_id` | `string \| null` | No | The project id of the default BigQuery storage project. |
+| `bq_roles_verified` | `boolean \| null` | No | When true, represents that all project roles have been verified. |
+| `query_holding_disabled` | `boolean` | No | Disable query holding for this connection. |
+| `service_name` | `string \| null` | No | Service name used for connections with TNS enabled |
+
+<AccordionGroup>
+<Accordion title="dialect full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="service_account_rules full type">
+
+```text
+{
+  group_id?: string | null,
+  is_default?: boolean,
+  priority?: number | null,
+  credential_type?: string | null,
+  certificate?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pdt_context_override full type">
+
+```text
+{
+  context?: string,
+  host?: string | null,
+  pdt_host?: string | null,
+  port?: string | null,
+  pdt_port?: string | null,
+  username?: string | null,
+  pdt_username?: string | null,
+  password?: string | null,
+  pdt_password?: string | null,
+  certificate?: string | null,
+  pdt_certificate?: string | null,
+  file_type?: string | null,
+  pdt_file_type?: string | null,
+  database?: string | null,
+  pdt_database?: string | null,
+  schema?: string | null,
+  pdt_schema?: string | null,
+  jdbc_additional_params?: string | null,
+  pdt_jdbc_additional_params?: string | null,
+  after_connect_statements?: string | null,
+  pdt_after_connect_statements?: string | null,
+  pdt_service_name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `name` | `string \| null` | No | Name of the connection. Also used as the unique identifier |
+| `dialect` | `object \| null` | No | — |
+| `snippets` | `object[] \| null` | No | SQL Runner snippets for this connection |
+| `pdts_enabled` | `boolean \| null` | No | True if PDTs are enabled on this connection |
+| `project_id` | `string \| null \| null` | No | ID of the LookML project to which this connection is scoped. Excluding or passing 'NULL' in this field makes the connection global. Beware that once configured this field cannot be modified. |
+| `named_driver_version_requested` | `string \| null \| null` | No | Requested JDBC driver version name |
+| `named_driver_version_actual` | `string \| null \| null` | No | Resolved JDBC driver version |
+| `host` | `string \| null \| null` | No | Host name/address of server; or the string 'localhost' in case of a connection over an SSH tunnel. |
+| `port` | `string \| null \| null` | No | Port number on server. If the connection is over an SSH tunnel, then the local port associated with the SSH tunnel. |
+| `username` | `string \| null \| null` | No | Username for server authentication |
+| `password` | `string \| null \| null` | No | (Write-Only) Password for server authentication |
+| `has_password` | `boolean \| null` | No | Whether or not the password is present |
+| `service_account_auth_enabled` | `boolean \| null` | No | Whether Service Account OAuth authentication is enabled for this connection |
+| `service_account_rules` | `object[] \| null` | No | Service Account OAuth authentication credential rules for this connection |
+| `uses_oauth` | `boolean \| null` | No | Whether the connection uses OAuth for authentication. |
+| `uses_key_pair_auth` | `boolean \| null` | No | Whether the connection uses key-pair for authentication. |
+| `uses_instance_oauth` | `boolean \| null` | No | Whether the integration uses the oauth instance account. |
+| `uses_service_auth` | `boolean \| null` | No | Whether the connection uses service authentication certificate. |
+| `certificate` | `string \| null \| null` | No | (Write-Only) Base64 encoded Certificate body for server authentication (when appropriate for dialect). |
+| `user_attr_certificate` | `string \| null \| null` | No | The name of the user attribute containing the connection certificate. |
+| `file_type` | `string \| null \| null` | No | (Write-Only) Certificate keyfile type - .json, .p8 or .p12 |
+| `database` | `string \| null \| null` | No | Database name |
+| `db_timezone` | `string \| null \| null` | No | Time zone of database |
+| `query_timezone` | `string \| null \| null` | No | Timezone to use in queries |
+| `schema` | `string \| null \| null` | No | Schema name |
+| `max_connections` | `number \| null \| null` | No | Maximum number of concurrent connection to use |
+| `max_queries` | `number \| null \| null` | No | Maximum number of concurrent queries to begin on this connection |
+| `max_queries_per_user` | `number \| null \| null` | No | Maximum number of concurrent queries per user to begin on this connection |
+| `max_billing_gigabytes` | `string \| null \| null` | No | Maximum size of query in GBs (BigQuery only, can be a user_attribute name) |
+| `ssl` | `boolean \| null` | No | Use SSL/TLS when connecting to server |
+| `verify_ssl` | `boolean \| null` | No | Verify the SSL |
+| `tmp_db_name` | `string \| null \| null` | No | Name of temporary database (if used) |
+| `tmp_db_host` | `string \| null \| null` | No | Name of temporary host (if used) |
+| `jdbc_additional_params` | `string \| null \| null` | No | Additional params to add to JDBC connection string |
+| `pool_timeout` | `number \| null \| null` | No | Connection Pool Timeout, in seconds |
+| `dialect_name` | `string \| null \| null` | No | (Read/Write) SQL Dialect name |
+| `supports_data_studio_link` | `boolean \| null` | No | Database connection has the ability to support open data studio from explore |
+| `created_at` | `string \| null \| null` | No | Creation date for this connection |
+| `user_id` | `string \| null \| null` | No | Id of user who last modified this connection configuration |
+| `example` | `boolean \| null` | No | Is this an example connection? |
+| `user_db_credentials` | `boolean \| null \| null` | No | (Limited access feature) Are per user db credentials enabled. Enabling will remove previously set username and password |
+| `user_attribute_fields` | `string[] \| null \| null` | No | Fields whose values map to user attribute names |
+| `maintenance_cron` | `string \| null \| null` | No | Cron string specifying when maintenance such as PDT trigger checks and drops should be performed |
+| `last_regen_at` | `string \| null \| null` | No | Unix timestamp at start of last completed PDT trigger check process |
+| `last_reap_at` | `string \| null \| null` | No | Unix timestamp at start of last completed PDT reap process |
+| `sql_runner_precache_tables` | `boolean \| null` | No | Precache tables in the SQL Runner |
+| `sql_writing_with_info_schema` | `boolean \| null` | No | Fetch Information Schema For SQL Writing |
+| `after_connect_statements` | `string \| null \| null` | No | SQL statements (semicolon separated) to issue after connecting to the database. Requires `custom_after_connect_statements` license feature |
+| `pdt_context_override` | `object \| null` | No | — |
+| `managed` | `boolean \| null` | No | Is this connection created and managed by Looker |
+| `custom_local_port` | `number \| null \| null` | No | This field is only applicable to connections over an SSH Tunnel. The value of this field would be the local port associated with the SSH tunnel if configured manually. Otherwise either enter NULL or exclude this field. |
+| `tunnel_id` | `string \| null \| null` | No | The Id of the ssh tunnel this connection uses |
+| `uses_tns` | `boolean \| null \| null` | No | Enable Transparent Network Substrate (TNS) connections |
+| `pdt_concurrency` | `number \| null \| null` | No | Maximum number of threads to use to build PDTs in parallel |
+| `disable_context_comment` | `boolean \| null \| null` | No | When disable_context_comment is true comment will not be added to SQL |
+| `oauth_application_id` | `string \| null \| null` | No | An External OAuth Application to use for authenticating to the database |
+| `always_retry_failed_builds` | `boolean \| null \| null` | No | When true, error PDTs will be retried every regenerator cycle |
+| `pdt_build_retry_limit` | `number \| null \| null` | No | After this many consecutive failed builds of a production PDT, queries that need to build it return its last build error instead of starting another build. Set to null to use the default (3). Doesn't apply when failed PDT builds are always retried. |
+| `uses_application_default_credentials` | `boolean \| null \| null` | No | Whether the connection should authenticate with the Application Default Credentials of the host environment (limited to GCP and certain dialects). |
+| `impersonated_service_account` | `string \| null \| null` | No | An alternative Service Account to use for querying datasets (used primarily with `uses_application_default_credentials`) (limited to GCP and certain dialects). |
+| `cost_estimate_enabled` | `boolean \| null \| null` | No | When true, query cost estimate will be displayed in explore. |
+| `pdt_api_control_enabled` | `boolean \| null \| null` | No | PDT builds on this connection can be kicked off and cancelled via API. |
+| `connection_pooling` | `boolean \| null` | No | Enable database connection pooling. |
+| `default_bq_connection` | `boolean \| null` | No | When true, represents that this connection is the default BQ connection. |
+| `bq_storage_project_id` | `string \| null \| null` | No | The project id of the default BigQuery storage project. |
+| `bq_roles_verified` | `boolean \| null \| null` | No | When true, represents that all project roles have been verified. |
+| `p4sa_name` | `string \| null \| null` | No | The name of P4SA service account that is associated with the Looker instance |
+| `query_holding_disabled` | `boolean \| null` | No | Disable query holding for this connection. |
+| `service_name` | `string \| null \| null` | No | Service name used for connections with TNS enabled |
+
+<AccordionGroup>
+<Accordion title="dialect full type">
+
+```text
+{
+  name?: string | null,
+  label?: string | null,
+  supports_cost_estimate?: boolean | null,
+  cost_estimate_style?: string | null | null,
+  persistent_table_indexes?: string | null,
+  persistent_table_sortkeys?: string | null,
+  persistent_table_distkey?: string | null,
+  supports_streaming?: boolean | null,
+  automatically_run_sql_runner_snippets?: boolean | null,
+  connection_tests?: string[] | null,
+  supports_inducer?: boolean | null,
+  supports_multiple_databases?: boolean | null,
+  supports_persistent_derived_tables?: boolean | null,
+  has_ssl_support?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="snippets full type">
+
+```text
+{
+  name?: string | null,
+  label?: string | null,
+  sql?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="service_account_rules full type">
+
+```text
+{
+  id?: string | null,
+  db_connection_id?: string | null | null,
+  group_id?: string | null | null,
+  is_default?: boolean | null,
+  priority?: number | null | null,
+  credential_type?: string | null | null,
+  certificate?: string | null | null,
+  has_credentials?: boolean | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="pdt_context_override full type">
+
+```text
+{
+  context?: string | null,
+  host?: string | null | null,
+  pdt_host?: string | null | null,
+  port?: string | null | null,
+  pdt_port?: string | null | null,
+  username?: string | null | null,
+  pdt_username?: string | null | null,
+  password?: string | null | null,
+  pdt_password?: string | null | null,
+  has_password?: boolean | null,
+  certificate?: string | null | null,
+  pdt_certificate?: string | null | null,
+  file_type?: string | null | null,
+  pdt_file_type?: string | null | null,
+  database?: string | null | null,
+  pdt_database?: string | null | null,
+  schema?: string | null | null,
+  pdt_schema?: string | null | null,
+  jdbc_additional_params?: string | null | null,
+  pdt_jdbc_additional_params?: string | null | null,
+  after_connect_statements?: string | null | null,
+  pdt_after_connect_statements?: string | null | null,
+  pdt_service_name?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## databases.list
+
+`connections.databases.list`
+
+List accessible databases to this connection.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.connections.databases.list({ connection_name: 'warehouse' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_name` | `string` | Yes | Name of connection |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+## delete
+
+`connections.delete`
+
+Delete Connection (DELETE /connections/&#123;connection_name&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.looker.api.connections.delete({ connection_name: 'warehouse' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_name` | `string` | Yes | Name of connection |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## features.get
+
+`connections.features.get`
+
+Metadata features supported by this connection.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.connections.features.get({ connection_name: 'warehouse' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_name` | `string` | Yes | Name of connection |
+| `fields` | `string` | No | Requested fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dialect_name` | `string \| null` | No | Name of the dialect for this connection |
+| `cost_estimate` | `boolean \| null` | No | True for cost estimating support |
+| `multiple_databases` | `boolean \| null` | No | True for multiple database support |
+| `column_search` | `boolean \| null` | No | True for cost estimating support |
+| `persistent_table_indexes` | `boolean \| null` | No | True for secondary index support |
+| `persistent_derived_tables` | `boolean \| null` | No | True for persistent derived table support |
+| `turtles` | `boolean \| null` | No | True for turtles support |
+| `percentile` | `boolean \| null` | No | True for percentile support |
+| `distinct_percentile` | `boolean \| null` | No | True for distinct percentile support |
+| `stable_views` | `boolean \| null` | No | True for stable views support |
+| `milliseconds` | `boolean \| null` | No | True for millisecond support |
+| `microseconds` | `boolean \| null` | No | True for microsecond support |
+| `subtotals` | `boolean \| null` | No | True for subtotal support |
+| `location` | `boolean \| null` | No | True for geographic location support |
+| `timezone` | `boolean \| null` | No | True for timezone conversion in query support |
+| `connection_pooling` | `boolean \| null` | No | True for connection pooling support |
+
+
+
+---
+
+## get
+
+`connections.get`
+
+Get Connection (GET /connections/&#123;connection_name&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.connections.get({ connection_name: 'warehouse' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_name` | `string` | Yes | Name of connection |
+| `fields` | `string` | No | Requested fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `name` | `string \| null` | No | Name of the connection. Also used as the unique identifier |
+| `dialect` | `object \| null` | No | — |
+| `snippets` | `object[] \| null` | No | SQL Runner snippets for this connection |
+| `pdts_enabled` | `boolean \| null` | No | True if PDTs are enabled on this connection |
+| `project_id` | `string \| null \| null` | No | ID of the LookML project to which this connection is scoped. Excluding or passing 'NULL' in this field makes the connection global. Beware that once configured this field cannot be modified. |
+| `named_driver_version_requested` | `string \| null \| null` | No | Requested JDBC driver version name |
+| `named_driver_version_actual` | `string \| null \| null` | No | Resolved JDBC driver version |
+| `host` | `string \| null \| null` | No | Host name/address of server; or the string 'localhost' in case of a connection over an SSH tunnel. |
+| `port` | `string \| null \| null` | No | Port number on server. If the connection is over an SSH tunnel, then the local port associated with the SSH tunnel. |
+| `username` | `string \| null \| null` | No | Username for server authentication |
+| `password` | `string \| null \| null` | No | (Write-Only) Password for server authentication |
+| `has_password` | `boolean \| null` | No | Whether or not the password is present |
+| `service_account_auth_enabled` | `boolean \| null` | No | Whether Service Account OAuth authentication is enabled for this connection |
+| `service_account_rules` | `object[] \| null` | No | Service Account OAuth authentication credential rules for this connection |
+| `uses_oauth` | `boolean \| null` | No | Whether the connection uses OAuth for authentication. |
+| `uses_key_pair_auth` | `boolean \| null` | No | Whether the connection uses key-pair for authentication. |
+| `uses_instance_oauth` | `boolean \| null` | No | Whether the integration uses the oauth instance account. |
+| `uses_service_auth` | `boolean \| null` | No | Whether the connection uses service authentication certificate. |
+| `certificate` | `string \| null \| null` | No | (Write-Only) Base64 encoded Certificate body for server authentication (when appropriate for dialect). |
+| `user_attr_certificate` | `string \| null \| null` | No | The name of the user attribute containing the connection certificate. |
+| `file_type` | `string \| null \| null` | No | (Write-Only) Certificate keyfile type - .json, .p8 or .p12 |
+| `database` | `string \| null \| null` | No | Database name |
+| `db_timezone` | `string \| null \| null` | No | Time zone of database |
+| `query_timezone` | `string \| null \| null` | No | Timezone to use in queries |
+| `schema` | `string \| null \| null` | No | Schema name |
+| `max_connections` | `number \| null \| null` | No | Maximum number of concurrent connection to use |
+| `max_queries` | `number \| null \| null` | No | Maximum number of concurrent queries to begin on this connection |
+| `max_queries_per_user` | `number \| null \| null` | No | Maximum number of concurrent queries per user to begin on this connection |
+| `max_billing_gigabytes` | `string \| null \| null` | No | Maximum size of query in GBs (BigQuery only, can be a user_attribute name) |
+| `ssl` | `boolean \| null` | No | Use SSL/TLS when connecting to server |
+| `verify_ssl` | `boolean \| null` | No | Verify the SSL |
+| `tmp_db_name` | `string \| null \| null` | No | Name of temporary database (if used) |
+| `tmp_db_host` | `string \| null \| null` | No | Name of temporary host (if used) |
+| `jdbc_additional_params` | `string \| null \| null` | No | Additional params to add to JDBC connection string |
+| `pool_timeout` | `number \| null \| null` | No | Connection Pool Timeout, in seconds |
+| `dialect_name` | `string \| null \| null` | No | (Read/Write) SQL Dialect name |
+| `supports_data_studio_link` | `boolean \| null` | No | Database connection has the ability to support open data studio from explore |
+| `created_at` | `string \| null \| null` | No | Creation date for this connection |
+| `user_id` | `string \| null \| null` | No | Id of user who last modified this connection configuration |
+| `example` | `boolean \| null` | No | Is this an example connection? |
+| `user_db_credentials` | `boolean \| null \| null` | No | (Limited access feature) Are per user db credentials enabled. Enabling will remove previously set username and password |
+| `user_attribute_fields` | `string[] \| null \| null` | No | Fields whose values map to user attribute names |
+| `maintenance_cron` | `string \| null \| null` | No | Cron string specifying when maintenance such as PDT trigger checks and drops should be performed |
+| `last_regen_at` | `string \| null \| null` | No | Unix timestamp at start of last completed PDT trigger check process |
+| `last_reap_at` | `string \| null \| null` | No | Unix timestamp at start of last completed PDT reap process |
+| `sql_runner_precache_tables` | `boolean \| null` | No | Precache tables in the SQL Runner |
+| `sql_writing_with_info_schema` | `boolean \| null` | No | Fetch Information Schema For SQL Writing |
+| `after_connect_statements` | `string \| null \| null` | No | SQL statements (semicolon separated) to issue after connecting to the database. Requires `custom_after_connect_statements` license feature |
+| `pdt_context_override` | `object \| null` | No | — |
+| `managed` | `boolean \| null` | No | Is this connection created and managed by Looker |
+| `custom_local_port` | `number \| null \| null` | No | This field is only applicable to connections over an SSH Tunnel. The value of this field would be the local port associated with the SSH tunnel if configured manually. Otherwise either enter NULL or exclude this field. |
+| `tunnel_id` | `string \| null \| null` | No | The Id of the ssh tunnel this connection uses |
+| `uses_tns` | `boolean \| null \| null` | No | Enable Transparent Network Substrate (TNS) connections |
+| `pdt_concurrency` | `number \| null \| null` | No | Maximum number of threads to use to build PDTs in parallel |
+| `disable_context_comment` | `boolean \| null \| null` | No | When disable_context_comment is true comment will not be added to SQL |
+| `oauth_application_id` | `string \| null \| null` | No | An External OAuth Application to use for authenticating to the database |
+| `always_retry_failed_builds` | `boolean \| null \| null` | No | When true, error PDTs will be retried every regenerator cycle |
+| `pdt_build_retry_limit` | `number \| null \| null` | No | After this many consecutive failed builds of a production PDT, queries that need to build it return its last build error instead of starting another build. Set to null to use the default (3). Doesn't apply when failed PDT builds are always retried. |
+| `uses_application_default_credentials` | `boolean \| null \| null` | No | Whether the connection should authenticate with the Application Default Credentials of the host environment (limited to GCP and certain dialects). |
+| `impersonated_service_account` | `string \| null \| null` | No | An alternative Service Account to use for querying datasets (used primarily with `uses_application_default_credentials`) (limited to GCP and certain dialects). |
+| `cost_estimate_enabled` | `boolean \| null \| null` | No | When true, query cost estimate will be displayed in explore. |
+| `pdt_api_control_enabled` | `boolean \| null \| null` | No | PDT builds on this connection can be kicked off and cancelled via API. |
+| `connection_pooling` | `boolean \| null` | No | Enable database connection pooling. |
+| `default_bq_connection` | `boolean \| null` | No | When true, represents that this connection is the default BQ connection. |
+| `bq_storage_project_id` | `string \| null \| null` | No | The project id of the default BigQuery storage project. |
+| `bq_roles_verified` | `boolean \| null \| null` | No | When true, represents that all project roles have been verified. |
+| `p4sa_name` | `string \| null \| null` | No | The name of P4SA service account that is associated with the Looker instance |
+| `query_holding_disabled` | `boolean \| null` | No | Disable query holding for this connection. |
+| `service_name` | `string \| null \| null` | No | Service name used for connections with TNS enabled |
+
+<AccordionGroup>
+<Accordion title="dialect full type">
+
+```text
+{
+  name?: string | null,
+  label?: string | null,
+  supports_cost_estimate?: boolean | null,
+  cost_estimate_style?: string | null | null,
+  persistent_table_indexes?: string | null,
+  persistent_table_sortkeys?: string | null,
+  persistent_table_distkey?: string | null,
+  supports_streaming?: boolean | null,
+  automatically_run_sql_runner_snippets?: boolean | null,
+  connection_tests?: string[] | null,
+  supports_inducer?: boolean | null,
+  supports_multiple_databases?: boolean | null,
+  supports_persistent_derived_tables?: boolean | null,
+  has_ssl_support?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="snippets full type">
+
+```text
+{
+  name?: string | null,
+  label?: string | null,
+  sql?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="service_account_rules full type">
+
+```text
+{
+  id?: string | null,
+  db_connection_id?: string | null | null,
+  group_id?: string | null | null,
+  is_default?: boolean | null,
+  priority?: number | null | null,
+  credential_type?: string | null | null,
+  certificate?: string | null | null,
+  has_credentials?: boolean | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="pdt_context_override full type">
+
+```text
+{
+  context?: string | null,
+  host?: string | null | null,
+  pdt_host?: string | null | null,
+  port?: string | null | null,
+  pdt_port?: string | null | null,
+  username?: string | null | null,
+  pdt_username?: string | null | null,
+  password?: string | null | null,
+  pdt_password?: string | null | null,
+  has_password?: boolean | null,
+  certificate?: string | null | null,
+  pdt_certificate?: string | null | null,
+  file_type?: string | null | null,
+  pdt_file_type?: string | null | null,
+  database?: string | null | null,
+  pdt_database?: string | null | null,
+  schema?: string | null | null,
+  pdt_schema?: string | null | null,
+  jdbc_additional_params?: string | null | null,
+  pdt_jdbc_additional_params?: string | null | null,
+  after_connect_statements?: string | null | null,
+  pdt_after_connect_statements?: string | null | null,
+  pdt_service_name?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`connections.list`
+
+Get All Connections (GET /connections).
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.connections.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | Requested fields. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  name?: string | null,
+  dialect?: {
+    name?: string | null,
+    label?: string | null,
+    supports_cost_estimate?: boolean | null,
+    cost_estimate_style?: string | null | null,
+    persistent_table_indexes?: string | null,
+    persistent_table_sortkeys?: string | null,
+    persistent_table_distkey?: string | null,
+    supports_streaming?: boolean | null,
+    automatically_run_sql_runner_snippets?: boolean | null,
+    connection_tests?: string[] | null,
+    supports_inducer?: boolean | null,
+    supports_multiple_databases?: boolean | null,
+    supports_persistent_derived_tables?: boolean | null,
+    has_ssl_support?: boolean | null
+  } | null,
+  snippets?: {
+    name?: string | null,
+    label?: string | null,
+    sql?: string | null
+  }[] | null,
+  pdts_enabled?: boolean | null,
+  project_id?: string | null | null,
+  named_driver_version_requested?: string | null | null,
+  named_driver_version_actual?: string | null | null,
+  host?: string | null | null,
+  port?: string | null | null,
+  username?: string | null | null,
+  password?: string | null | null,
+  has_password?: boolean | null,
+  service_account_auth_enabled?: boolean | null,
+  service_account_rules?: {
+    id?: string | null,
+    db_connection_id?: string | null | null,
+    group_id?: string | null | null,
+    is_default?: boolean | null,
+    priority?: number | null | null,
+    credential_type?: string | null | null,
+    certificate?: string | null | null,
+    has_credentials?: boolean | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null
+  }[] | null | null,
+  uses_oauth?: boolean | null,
+  uses_key_pair_auth?: boolean | null,
+  uses_instance_oauth?: boolean | null,
+  uses_service_auth?: boolean | null,
+  certificate?: string | null | null,
+  user_attr_certificate?: string | null | null,
+  file_type?: string | null | null,
+  database?: string | null | null,
+  db_timezone?: string | null | null,
+  query_timezone?: string | null | null,
+  schema?: string | null | null,
+  max_connections?: number | null | null,
+  max_queries?: number | null | null,
+  max_queries_per_user?: number | null | null,
+  max_billing_gigabytes?: string | null | null,
+  ssl?: boolean | null,
+  verify_ssl?: boolean | null,
+  tmp_db_name?: string | null | null,
+  tmp_db_host?: string | null | null,
+  jdbc_additional_params?: string | null | null,
+  pool_timeout?: number | null | null,
+  dialect_name?: string | null | null,
+  supports_data_studio_link?: boolean | null,
+  created_at?: string | null | null,
+  user_id?: string | null | null,
+  example?: boolean | null,
+  user_db_credentials?: boolean | null | null,
+  user_attribute_fields?: string[] | null | null,
+  maintenance_cron?: string | null | null,
+  last_regen_at?: string | null | null,
+  last_reap_at?: string | null | null,
+  sql_runner_precache_tables?: boolean | null,
+  sql_writing_with_info_schema?: boolean | null,
+  after_connect_statements?: string | null | null,
+  pdt_context_override?: {
+    context?: string | null,
+    host?: string | null | null,
+    pdt_host?: string | null | null,
+    port?: string | null | null,
+    pdt_port?: string | null | null,
+    username?: string | null | null,
+    pdt_username?: string | null | null,
+    password?: string | null | null,
+    pdt_password?: string | null | null,
+    has_password?: boolean | null,
+    certificate?: string | null | null,
+    pdt_certificate?: string | null | null,
+    file_type?: string | null | null,
+    pdt_file_type?: string | null | null,
+    database?: string | null | null,
+    pdt_database?: string | null | null,
+    schema?: string | null | null,
+    pdt_schema?: string | null | null,
+    jdbc_additional_params?: string | null | null,
+    pdt_jdbc_additional_params?: string | null | null,
+    after_connect_statements?: string | null | null,
+    pdt_after_connect_statements?: string | null | null,
+    pdt_service_name?: string | null | null
+  } | null,
+  managed?: boolean | null,
+  custom_local_port?: number | null | null,
+  tunnel_id?: string | null | null,
+  uses_tns?: boolean | null | null,
+  pdt_concurrency?: number | null | null,
+  disable_context_comment?: boolean | null | null,
+  oauth_application_id?: string | null | null,
+  always_retry_failed_builds?: boolean | null | null,
+  pdt_build_retry_limit?: number | null | null,
+  uses_application_default_credentials?: boolean | null | null,
+  impersonated_service_account?: string | null | null,
+  cost_estimate_enabled?: boolean | null | null,
+  pdt_api_control_enabled?: boolean | null | null,
+  connection_pooling?: boolean | null,
+  default_bq_connection?: boolean | null,
+  bq_storage_project_id?: string | null | null,
+  bq_roles_verified?: boolean | null | null,
+  p4sa_name?: string | null | null,
+  query_holding_disabled?: boolean | null,
+  service_name?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## schemas.list
+
+`connections.schemas.list`
+
+Get schemas for a connection.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.connections.schemas.list({ connection_name: 'warehouse' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_name` | `string` | Yes | Name of connection |
+| `database` | `string` | No | For dialects that support multiple databases, optionally identify which to use |
+| `cache` | `boolean` | No | True to use fetch from cache, false to load fresh |
+| `fields` | `string` | No | Requested fields. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  is_default?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## searchColumns.list
+
+`connections.searchColumns.list`
+
+Search a connection for columns.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.connections.searchColumns.list({ connection_name: 'warehouse' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_name` | `string` | Yes | Name of connection |
+| `column_name` | `string` | No | Column name to find |
+| `fields` | `string` | No | Requested fields. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  schema_name?: string | null | null,
+  table_name?: string | null | null,
+  column_name?: string | null | null,
+  data_type?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## tables.list
+
+`connections.tables.list`
+
+Get tables for a connection.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.connections.tables.list({ connection_name: 'warehouse' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_name` | `string` | Yes | Name of connection |
+| `database` | `string` | No | Optional. Name of database to use for the query, only if applicable |
+| `schema_name` | `string` | No | Optional. Return only tables for this schema |
+| `cache` | `boolean` | No | True to fetch from cache, false to load fresh |
+| `fields` | `string` | No | Requested fields. |
+| `table_filter` | `string` | No | Optional. Return tables with names that contain this value |
+| `table_limit` | `number` | No | Optional. Return tables up to the table_limit |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  is_default?: boolean | null,
+  tables?: {
+    name?: string | null | null,
+    sql_escaped_name?: string | null | null,
+    schema_name?: string | null | null,
+    rows?: number | null | null,
+    external?: string | null | null,
+    snippets?: {
+      name?: string | null,
+      label?: string | null,
+      sql?: string | null
+    }[] | null
+  }[] | null,
+  table_limit_hit?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## test.updateTestConnection
+
+`connections.test.updateTestConnection`
+
+Test Connection (PUT /connections/&#123;connection_name&#125;/test).
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.connections.test.updateTestConnection({ connection_name: 'warehouse' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_name` | `string` | Yes | Name of connection |
+| `tests` | `string[]` | No | Array of names of tests to run |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  connection_string?: string | null | null,
+  message?: string | null | null,
+  name?: string | null | null,
+  status?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## test.updateTestConnectionConfig
+
+`connections.test.updateTestConnectionConfig`
+
+Test Connection Configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.connections.test.updateTestConnectionConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tests` | `string[]` | No | Array of names of tests to run |
+| `name` | `string` | No | Name of the connection. Also used as the unique identifier |
+| `dialect` | `object` | No | — |
+| `project_id` | `string \| null` | No | ID of the LookML project to which this connection is scoped. Excluding or passing 'NULL' in this field makes the connection global. Beware that once configured this field cannot be modified. |
+| `named_driver_version_requested` | `string \| null` | No | Requested JDBC driver version name |
+| `host` | `string \| null` | No | Host name/address of server; or the string 'localhost' in case of a connection over an SSH tunnel. |
+| `port` | `string \| null` | No | Port number on server. If the connection is over an SSH tunnel, then the local port associated with the SSH tunnel. |
+| `username` | `string \| null` | No | Username for server authentication |
+| `password` | `string \| null` | No | (Write-Only) Password for server authentication |
+| `service_account_auth_enabled` | `boolean` | No | Whether Service Account OAuth authentication is enabled for this connection |
+| `service_account_rules` | `object[] \| null` | No | Service Account OAuth authentication credential rules for this connection |
+| `uses_key_pair_auth` | `boolean` | No | Whether the connection uses key-pair for authentication. |
+| `certificate` | `string \| null` | No | (Write-Only) Base64 encoded Certificate body for server authentication (when appropriate for dialect). |
+| `user_attr_certificate` | `string \| null` | No | The name of the user attribute containing the connection certificate. |
+| `file_type` | `string \| null` | No | (Write-Only) Certificate keyfile type - .json, .p8 or .p12 |
+| `database` | `string \| null` | No | Database name |
+| `db_timezone` | `string \| null` | No | Time zone of database |
+| `query_timezone` | `string \| null` | No | Timezone to use in queries |
+| `schema` | `string \| null` | No | Schema name |
+| `max_connections` | `number \| null` | No | Maximum number of concurrent connection to use |
+| `max_queries` | `number \| null` | No | Maximum number of concurrent queries to begin on this connection |
+| `max_queries_per_user` | `number \| null` | No | Maximum number of concurrent queries per user to begin on this connection |
+| `max_billing_gigabytes` | `string \| null` | No | Maximum size of query in GBs (BigQuery only, can be a user_attribute name) |
+| `ssl` | `boolean` | No | Use SSL/TLS when connecting to server |
+| `verify_ssl` | `boolean` | No | Verify the SSL |
+| `tmp_db_name` | `string \| null` | No | Name of temporary database (if used) |
+| `tmp_db_host` | `string \| null` | No | Name of temporary host (if used) |
+| `jdbc_additional_params` | `string \| null` | No | Additional params to add to JDBC connection string |
+| `pool_timeout` | `number \| null` | No | Connection Pool Timeout, in seconds |
+| `dialect_name` | `string \| null` | No | (Read/Write) SQL Dialect name |
+| `user_db_credentials` | `boolean \| null` | No | (Limited access feature) Are per user db credentials enabled. Enabling will remove previously set username and password |
+| `user_attribute_fields` | `string[] \| null` | No | Fields whose values map to user attribute names |
+| `maintenance_cron` | `string \| null` | No | Cron string specifying when maintenance such as PDT trigger checks and drops should be performed |
+| `sql_runner_precache_tables` | `boolean` | No | Precache tables in the SQL Runner |
+| `sql_writing_with_info_schema` | `boolean` | No | Fetch Information Schema For SQL Writing |
+| `after_connect_statements` | `string \| null` | No | SQL statements (semicolon separated) to issue after connecting to the database. Requires `custom_after_connect_statements` license feature |
+| `pdt_context_override` | `object` | No | — |
+| `custom_local_port` | `number \| null` | No | This field is only applicable to connections over an SSH Tunnel. The value of this field would be the local port associated with the SSH tunnel if configured manually. Otherwise either enter NULL or exclude this field. |
+| `tunnel_id` | `string \| null` | No | The Id of the ssh tunnel this connection uses |
+| `uses_tns` | `boolean \| null` | No | Enable Transparent Network Substrate (TNS) connections |
+| `pdt_concurrency` | `number \| null` | No | Maximum number of threads to use to build PDTs in parallel |
+| `disable_context_comment` | `boolean \| null` | No | When disable_context_comment is true comment will not be added to SQL |
+| `oauth_application_id` | `string \| null` | No | An External OAuth Application to use for authenticating to the database |
+| `always_retry_failed_builds` | `boolean \| null` | No | When true, error PDTs will be retried every regenerator cycle |
+| `pdt_build_retry_limit` | `number \| null` | No | After this many consecutive failed builds of a production PDT, queries that need to build it return its last build error instead of starting another build. Set to null to use the default (3). Doesn't apply when failed PDT builds are always retried. |
+| `uses_application_default_credentials` | `boolean \| null` | No | Whether the connection should authenticate with the Application Default Credentials of the host environment (limited to GCP and certain dialects). |
+| `impersonated_service_account` | `string \| null` | No | An alternative Service Account to use for querying datasets (used primarily with `uses_application_default_credentials`) (limited to GCP and certain dialects). |
+| `cost_estimate_enabled` | `boolean \| null` | No | When true, query cost estimate will be displayed in explore. |
+| `pdt_api_control_enabled` | `boolean \| null` | No | PDT builds on this connection can be kicked off and cancelled via API. |
+| `connection_pooling` | `boolean` | No | Enable database connection pooling. |
+| `bq_storage_project_id` | `string \| null` | No | The project id of the default BigQuery storage project. |
+| `bq_roles_verified` | `boolean \| null` | No | When true, represents that all project roles have been verified. |
+| `query_holding_disabled` | `boolean` | No | Disable query holding for this connection. |
+| `service_name` | `string \| null` | No | Service name used for connections with TNS enabled |
+
+<AccordionGroup>
+<Accordion title="dialect full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="service_account_rules full type">
+
+```text
+{
+  group_id?: string | null,
+  is_default?: boolean,
+  priority?: number | null,
+  credential_type?: string | null,
+  certificate?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pdt_context_override full type">
+
+```text
+{
+  context?: string,
+  host?: string | null,
+  pdt_host?: string | null,
+  port?: string | null,
+  pdt_port?: string | null,
+  username?: string | null,
+  pdt_username?: string | null,
+  password?: string | null,
+  pdt_password?: string | null,
+  certificate?: string | null,
+  pdt_certificate?: string | null,
+  file_type?: string | null,
+  pdt_file_type?: string | null,
+  database?: string | null,
+  pdt_database?: string | null,
+  schema?: string | null,
+  pdt_schema?: string | null,
+  jdbc_additional_params?: string | null,
+  pdt_jdbc_additional_params?: string | null,
+  after_connect_statements?: string | null,
+  pdt_after_connect_statements?: string | null,
+  pdt_service_name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  connection_string?: string | null | null,
+  message?: string | null | null,
+  name?: string | null | null,
+  status?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`connections.update`
+
+Update Connection (PATCH /connections/&#123;connection_name&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.connections.update({ connection_name: 'warehouse' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_name` | `string` | Yes | Name of connection |
+| `name` | `string` | No | Name of the connection. Also used as the unique identifier |
+| `dialect` | `object` | No | — |
+| `project_id` | `string \| null` | No | ID of the LookML project to which this connection is scoped. Excluding or passing 'NULL' in this field makes the connection global. Beware that once configured this field cannot be modified. |
+| `named_driver_version_requested` | `string \| null` | No | Requested JDBC driver version name |
+| `host` | `string \| null` | No | Host name/address of server; or the string 'localhost' in case of a connection over an SSH tunnel. |
+| `port` | `string \| null` | No | Port number on server. If the connection is over an SSH tunnel, then the local port associated with the SSH tunnel. |
+| `username` | `string \| null` | No | Username for server authentication |
+| `password` | `string \| null` | No | (Write-Only) Password for server authentication |
+| `service_account_auth_enabled` | `boolean` | No | Whether Service Account OAuth authentication is enabled for this connection |
+| `service_account_rules` | `object[] \| null` | No | Service Account OAuth authentication credential rules for this connection |
+| `uses_key_pair_auth` | `boolean` | No | Whether the connection uses key-pair for authentication. |
+| `certificate` | `string \| null` | No | (Write-Only) Base64 encoded Certificate body for server authentication (when appropriate for dialect). |
+| `user_attr_certificate` | `string \| null` | No | The name of the user attribute containing the connection certificate. |
+| `file_type` | `string \| null` | No | (Write-Only) Certificate keyfile type - .json, .p8 or .p12 |
+| `database` | `string \| null` | No | Database name |
+| `db_timezone` | `string \| null` | No | Time zone of database |
+| `query_timezone` | `string \| null` | No | Timezone to use in queries |
+| `schema` | `string \| null` | No | Schema name |
+| `max_connections` | `number \| null` | No | Maximum number of concurrent connection to use |
+| `max_queries` | `number \| null` | No | Maximum number of concurrent queries to begin on this connection |
+| `max_queries_per_user` | `number \| null` | No | Maximum number of concurrent queries per user to begin on this connection |
+| `max_billing_gigabytes` | `string \| null` | No | Maximum size of query in GBs (BigQuery only, can be a user_attribute name) |
+| `ssl` | `boolean` | No | Use SSL/TLS when connecting to server |
+| `verify_ssl` | `boolean` | No | Verify the SSL |
+| `tmp_db_name` | `string \| null` | No | Name of temporary database (if used) |
+| `tmp_db_host` | `string \| null` | No | Name of temporary host (if used) |
+| `jdbc_additional_params` | `string \| null` | No | Additional params to add to JDBC connection string |
+| `pool_timeout` | `number \| null` | No | Connection Pool Timeout, in seconds |
+| `dialect_name` | `string \| null` | No | (Read/Write) SQL Dialect name |
+| `user_db_credentials` | `boolean \| null` | No | (Limited access feature) Are per user db credentials enabled. Enabling will remove previously set username and password |
+| `user_attribute_fields` | `string[] \| null` | No | Fields whose values map to user attribute names |
+| `maintenance_cron` | `string \| null` | No | Cron string specifying when maintenance such as PDT trigger checks and drops should be performed |
+| `sql_runner_precache_tables` | `boolean` | No | Precache tables in the SQL Runner |
+| `sql_writing_with_info_schema` | `boolean` | No | Fetch Information Schema For SQL Writing |
+| `after_connect_statements` | `string \| null` | No | SQL statements (semicolon separated) to issue after connecting to the database. Requires `custom_after_connect_statements` license feature |
+| `pdt_context_override` | `object` | No | — |
+| `custom_local_port` | `number \| null` | No | This field is only applicable to connections over an SSH Tunnel. The value of this field would be the local port associated with the SSH tunnel if configured manually. Otherwise either enter NULL or exclude this field. |
+| `tunnel_id` | `string \| null` | No | The Id of the ssh tunnel this connection uses |
+| `uses_tns` | `boolean \| null` | No | Enable Transparent Network Substrate (TNS) connections |
+| `pdt_concurrency` | `number \| null` | No | Maximum number of threads to use to build PDTs in parallel |
+| `disable_context_comment` | `boolean \| null` | No | When disable_context_comment is true comment will not be added to SQL |
+| `oauth_application_id` | `string \| null` | No | An External OAuth Application to use for authenticating to the database |
+| `always_retry_failed_builds` | `boolean \| null` | No | When true, error PDTs will be retried every regenerator cycle |
+| `pdt_build_retry_limit` | `number \| null` | No | After this many consecutive failed builds of a production PDT, queries that need to build it return its last build error instead of starting another build. Set to null to use the default (3). Doesn't apply when failed PDT builds are always retried. |
+| `uses_application_default_credentials` | `boolean \| null` | No | Whether the connection should authenticate with the Application Default Credentials of the host environment (limited to GCP and certain dialects). |
+| `impersonated_service_account` | `string \| null` | No | An alternative Service Account to use for querying datasets (used primarily with `uses_application_default_credentials`) (limited to GCP and certain dialects). |
+| `cost_estimate_enabled` | `boolean \| null` | No | When true, query cost estimate will be displayed in explore. |
+| `pdt_api_control_enabled` | `boolean \| null` | No | PDT builds on this connection can be kicked off and cancelled via API. |
+| `connection_pooling` | `boolean` | No | Enable database connection pooling. |
+| `bq_storage_project_id` | `string \| null` | No | The project id of the default BigQuery storage project. |
+| `bq_roles_verified` | `boolean \| null` | No | When true, represents that all project roles have been verified. |
+| `query_holding_disabled` | `boolean` | No | Disable query holding for this connection. |
+| `service_name` | `string \| null` | No | Service name used for connections with TNS enabled |
+
+<AccordionGroup>
+<Accordion title="dialect full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="service_account_rules full type">
+
+```text
+{
+  group_id?: string | null,
+  is_default?: boolean,
+  priority?: number | null,
+  credential_type?: string | null,
+  certificate?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pdt_context_override full type">
+
+```text
+{
+  context?: string,
+  host?: string | null,
+  pdt_host?: string | null,
+  port?: string | null,
+  pdt_port?: string | null,
+  username?: string | null,
+  pdt_username?: string | null,
+  password?: string | null,
+  pdt_password?: string | null,
+  certificate?: string | null,
+  pdt_certificate?: string | null,
+  file_type?: string | null,
+  pdt_file_type?: string | null,
+  database?: string | null,
+  pdt_database?: string | null,
+  schema?: string | null,
+  pdt_schema?: string | null,
+  jdbc_additional_params?: string | null,
+  pdt_jdbc_additional_params?: string | null,
+  after_connect_statements?: string | null,
+  pdt_after_connect_statements?: string | null,
+  pdt_service_name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `name` | `string \| null` | No | Name of the connection. Also used as the unique identifier |
+| `dialect` | `object \| null` | No | — |
+| `snippets` | `object[] \| null` | No | SQL Runner snippets for this connection |
+| `pdts_enabled` | `boolean \| null` | No | True if PDTs are enabled on this connection |
+| `project_id` | `string \| null \| null` | No | ID of the LookML project to which this connection is scoped. Excluding or passing 'NULL' in this field makes the connection global. Beware that once configured this field cannot be modified. |
+| `named_driver_version_requested` | `string \| null \| null` | No | Requested JDBC driver version name |
+| `named_driver_version_actual` | `string \| null \| null` | No | Resolved JDBC driver version |
+| `host` | `string \| null \| null` | No | Host name/address of server; or the string 'localhost' in case of a connection over an SSH tunnel. |
+| `port` | `string \| null \| null` | No | Port number on server. If the connection is over an SSH tunnel, then the local port associated with the SSH tunnel. |
+| `username` | `string \| null \| null` | No | Username for server authentication |
+| `password` | `string \| null \| null` | No | (Write-Only) Password for server authentication |
+| `has_password` | `boolean \| null` | No | Whether or not the password is present |
+| `service_account_auth_enabled` | `boolean \| null` | No | Whether Service Account OAuth authentication is enabled for this connection |
+| `service_account_rules` | `object[] \| null` | No | Service Account OAuth authentication credential rules for this connection |
+| `uses_oauth` | `boolean \| null` | No | Whether the connection uses OAuth for authentication. |
+| `uses_key_pair_auth` | `boolean \| null` | No | Whether the connection uses key-pair for authentication. |
+| `uses_instance_oauth` | `boolean \| null` | No | Whether the integration uses the oauth instance account. |
+| `uses_service_auth` | `boolean \| null` | No | Whether the connection uses service authentication certificate. |
+| `certificate` | `string \| null \| null` | No | (Write-Only) Base64 encoded Certificate body for server authentication (when appropriate for dialect). |
+| `user_attr_certificate` | `string \| null \| null` | No | The name of the user attribute containing the connection certificate. |
+| `file_type` | `string \| null \| null` | No | (Write-Only) Certificate keyfile type - .json, .p8 or .p12 |
+| `database` | `string \| null \| null` | No | Database name |
+| `db_timezone` | `string \| null \| null` | No | Time zone of database |
+| `query_timezone` | `string \| null \| null` | No | Timezone to use in queries |
+| `schema` | `string \| null \| null` | No | Schema name |
+| `max_connections` | `number \| null \| null` | No | Maximum number of concurrent connection to use |
+| `max_queries` | `number \| null \| null` | No | Maximum number of concurrent queries to begin on this connection |
+| `max_queries_per_user` | `number \| null \| null` | No | Maximum number of concurrent queries per user to begin on this connection |
+| `max_billing_gigabytes` | `string \| null \| null` | No | Maximum size of query in GBs (BigQuery only, can be a user_attribute name) |
+| `ssl` | `boolean \| null` | No | Use SSL/TLS when connecting to server |
+| `verify_ssl` | `boolean \| null` | No | Verify the SSL |
+| `tmp_db_name` | `string \| null \| null` | No | Name of temporary database (if used) |
+| `tmp_db_host` | `string \| null \| null` | No | Name of temporary host (if used) |
+| `jdbc_additional_params` | `string \| null \| null` | No | Additional params to add to JDBC connection string |
+| `pool_timeout` | `number \| null \| null` | No | Connection Pool Timeout, in seconds |
+| `dialect_name` | `string \| null \| null` | No | (Read/Write) SQL Dialect name |
+| `supports_data_studio_link` | `boolean \| null` | No | Database connection has the ability to support open data studio from explore |
+| `created_at` | `string \| null \| null` | No | Creation date for this connection |
+| `user_id` | `string \| null \| null` | No | Id of user who last modified this connection configuration |
+| `example` | `boolean \| null` | No | Is this an example connection? |
+| `user_db_credentials` | `boolean \| null \| null` | No | (Limited access feature) Are per user db credentials enabled. Enabling will remove previously set username and password |
+| `user_attribute_fields` | `string[] \| null \| null` | No | Fields whose values map to user attribute names |
+| `maintenance_cron` | `string \| null \| null` | No | Cron string specifying when maintenance such as PDT trigger checks and drops should be performed |
+| `last_regen_at` | `string \| null \| null` | No | Unix timestamp at start of last completed PDT trigger check process |
+| `last_reap_at` | `string \| null \| null` | No | Unix timestamp at start of last completed PDT reap process |
+| `sql_runner_precache_tables` | `boolean \| null` | No | Precache tables in the SQL Runner |
+| `sql_writing_with_info_schema` | `boolean \| null` | No | Fetch Information Schema For SQL Writing |
+| `after_connect_statements` | `string \| null \| null` | No | SQL statements (semicolon separated) to issue after connecting to the database. Requires `custom_after_connect_statements` license feature |
+| `pdt_context_override` | `object \| null` | No | — |
+| `managed` | `boolean \| null` | No | Is this connection created and managed by Looker |
+| `custom_local_port` | `number \| null \| null` | No | This field is only applicable to connections over an SSH Tunnel. The value of this field would be the local port associated with the SSH tunnel if configured manually. Otherwise either enter NULL or exclude this field. |
+| `tunnel_id` | `string \| null \| null` | No | The Id of the ssh tunnel this connection uses |
+| `uses_tns` | `boolean \| null \| null` | No | Enable Transparent Network Substrate (TNS) connections |
+| `pdt_concurrency` | `number \| null \| null` | No | Maximum number of threads to use to build PDTs in parallel |
+| `disable_context_comment` | `boolean \| null \| null` | No | When disable_context_comment is true comment will not be added to SQL |
+| `oauth_application_id` | `string \| null \| null` | No | An External OAuth Application to use for authenticating to the database |
+| `always_retry_failed_builds` | `boolean \| null \| null` | No | When true, error PDTs will be retried every regenerator cycle |
+| `pdt_build_retry_limit` | `number \| null \| null` | No | After this many consecutive failed builds of a production PDT, queries that need to build it return its last build error instead of starting another build. Set to null to use the default (3). Doesn't apply when failed PDT builds are always retried. |
+| `uses_application_default_credentials` | `boolean \| null \| null` | No | Whether the connection should authenticate with the Application Default Credentials of the host environment (limited to GCP and certain dialects). |
+| `impersonated_service_account` | `string \| null \| null` | No | An alternative Service Account to use for querying datasets (used primarily with `uses_application_default_credentials`) (limited to GCP and certain dialects). |
+| `cost_estimate_enabled` | `boolean \| null \| null` | No | When true, query cost estimate will be displayed in explore. |
+| `pdt_api_control_enabled` | `boolean \| null \| null` | No | PDT builds on this connection can be kicked off and cancelled via API. |
+| `connection_pooling` | `boolean \| null` | No | Enable database connection pooling. |
+| `default_bq_connection` | `boolean \| null` | No | When true, represents that this connection is the default BQ connection. |
+| `bq_storage_project_id` | `string \| null \| null` | No | The project id of the default BigQuery storage project. |
+| `bq_roles_verified` | `boolean \| null \| null` | No | When true, represents that all project roles have been verified. |
+| `p4sa_name` | `string \| null \| null` | No | The name of P4SA service account that is associated with the Looker instance |
+| `query_holding_disabled` | `boolean \| null` | No | Disable query holding for this connection. |
+| `service_name` | `string \| null \| null` | No | Service name used for connections with TNS enabled |
+
+<AccordionGroup>
+<Accordion title="dialect full type">
+
+```text
+{
+  name?: string | null,
+  label?: string | null,
+  supports_cost_estimate?: boolean | null,
+  cost_estimate_style?: string | null | null,
+  persistent_table_indexes?: string | null,
+  persistent_table_sortkeys?: string | null,
+  persistent_table_distkey?: string | null,
+  supports_streaming?: boolean | null,
+  automatically_run_sql_runner_snippets?: boolean | null,
+  connection_tests?: string[] | null,
+  supports_inducer?: boolean | null,
+  supports_multiple_databases?: boolean | null,
+  supports_persistent_derived_tables?: boolean | null,
+  has_ssl_support?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="snippets full type">
+
+```text
+{
+  name?: string | null,
+  label?: string | null,
+  sql?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="service_account_rules full type">
+
+```text
+{
+  id?: string | null,
+  db_connection_id?: string | null | null,
+  group_id?: string | null | null,
+  is_default?: boolean | null,
+  priority?: number | null | null,
+  credential_type?: string | null | null,
+  certificate?: string | null | null,
+  has_credentials?: boolean | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="pdt_context_override full type">
+
+```text
+{
+  context?: string | null,
+  host?: string | null | null,
+  pdt_host?: string | null | null,
+  port?: string | null | null,
+  pdt_port?: string | null | null,
+  username?: string | null | null,
+  pdt_username?: string | null | null,
+  password?: string | null | null,
+  pdt_password?: string | null | null,
+  has_password?: boolean | null,
+  certificate?: string | null | null,
+  pdt_certificate?: string | null | null,
+  file_type?: string | null | null,
+  pdt_file_type?: string | null | null,
+  database?: string | null | null,
+  pdt_database?: string | null | null,
+  schema?: string | null | null,
+  pdt_schema?: string | null | null,
+  jdbc_additional_params?: string | null | null,
+  pdt_jdbc_additional_params?: string | null | null,
+  after_connect_statements?: string | null | null,
+  pdt_after_connect_statements?: string | null | null,
+  pdt_service_name?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

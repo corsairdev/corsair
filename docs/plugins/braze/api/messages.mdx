@@ -1,0 +1,341 @@
+---
+title: "Braze API: Messages"
+sidebarTitle: "Messages"
+description: "Braze API reference for Messages: 5 `braze.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Braze API reference](/plugins/braze/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteSchedule
+
+`messages.deleteSchedule`
+
+Delete scheduled messages.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braze.api.messages.deleteSchedule({ schedule_id: 'd54dfd40-e3ec-5c6f-abe2-ecb4949eee02' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedule_id` | `string` | Yes | The `schedule_id` to delete (obtained from the response to create schedule). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Returns `success` when the request completes without errors. |
+
+
+
+---
+
+## listScheduledBroadcasts
+
+`messages.listScheduledBroadcasts`
+
+List upcoming scheduled campaigns and Canvases.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.messages.listScheduledBroadcasts({ end_time: '2026-04-10T17:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `end_time` | `string` | Yes | End date of the range to retrieve upcoming scheduled campaigns and Canvases. This is treated as midnight in UTC time by the API. String in [ISO-8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduled_broadcasts` | `object[] \| null` | No | The campaigns and Canvases scheduled to send before the requested end time. |
+| `message` | `string \| null` | No | Returns `success` when the request completes without errors. |
+
+<AccordionGroup>
+<Accordion title="scheduled_broadcasts full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null,
+  type?: string | null,
+  tags?: string[] | null,
+  next_send_time?: string | null,
+  schedule_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schedule
+
+`messages.schedule`
+
+Create scheduled messages.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braze.api.messages.schedule({
+	schedule: { time: '2026-04-10T09:00:00-04:00' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcast` | `boolean` | No | You must set `broadcast` to true when sending a message to an entire segment that a campaign or Canvas targets. This parameter defaults to `false`. If `broadcast` is set to `true`, a recipients list cannot be included. However, use caution when setting `broadcast: true`, as unintentionally setting this flag may cause you to send your message to a larger-than-expected audience. Defaults to false on 8/31/17, must be set to true if users are not specified. |
+| `external_user_ids` | `string[]` | No | See [external user identifier](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/user_attributes_object/#braze-user-profile-fields). |
+| `user_aliases` | `object[]` | No | See [user alias object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/user_alias_object/). |
+| `audience` | `object` | No | See [connected audience](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/connected_audience/). |
+| `segment_id` | `string` | No | See [segment identifier](&#123;&#123;site.baseurl&#125;&#125;/api/identifier_types/). |
+| `campaign_id` | `string` | No | See [campaign identifier](&#123;&#123;site.baseurl&#125;&#125;/api/identifier_types/). |
+| `send_id` | `string` | No | See [send identifier](&#123;&#123;site.baseurl&#125;&#125;/api/identifier_types/). |
+| `override_messaging_limits` | `boolean` | No | Ignore frequency capping for campaigns, defaults to false |
+| `recipient_subscription_state` | `opted_in \| subscribed \| all` | No | Use this to send messages to only users who have opted in (`opted_in`), only users who have subscribed or are opted in (`subscribed`) or to all users, including unsubscribed users (`all`). Using `all` users is useful for transactional email messaging. Defaults to `subscribed`. |
+| `schedule` | `object` | Yes | See [schedule object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/schedule_object/) |
+| `messages` | `object` | No | See [available messaging objects](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/#messaging-objects). Include any of the following: - `apple_push` (optional, [apple push object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/messaging/apple_object/)) - `android_push` (optional, [android push object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/messaging/android_object/)) - `kindle_push` (optional, [kindle/fireOS push object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/messaging/kindle_and_fireos_object/)) - `web_push` (optional, [web push object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/messaging/web_objects/)) - `email` (optional, [email object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/messaging/email_object/)) - `webhook` (optional, [webhook object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/messaging/webhook_object/)) - `content_card` (optional, [content card object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/messaging/content_cards_object/)) - `sms` (optional, [SMS object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/messaging/sms_object/)) |
+
+<AccordionGroup>
+<Accordion title="user_aliases full type">
+
+```text
+{
+  alias_name: string,
+  alias_label: string
+}[]
+```
+</Accordion>
+
+<Accordion title="audience full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  time: string,
+  in_local_time?: boolean,
+  at_optimal_time?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  apple_push?: {
+  },
+  android_push?: {
+  },
+  kindle_push?: {
+  },
+  web_push?: {
+  },
+  email?: {
+  },
+  webhook?: {
+  },
+  content_card?: {
+  },
+  sms?: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dispatch_id` | `string \| null` | No | The dispatch identifier. |
+| `schedule_id` | `string \| null` | No | The schedule identifier. Save this identifier to update or delete the scheduled message later. |
+| `send_id` | `string \| null` | No | The send identifier. Included when the request specifies a `campaign_id` and a `send_id`. |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## send
+
+`messages.send`
+
+Send messages immediately using the API only.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braze.api.messages.send({
+	messages: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcast` | `boolean` | No | You must set `broadcast` to true when sending a message to an entire segment that a campaign or Canvas targets. This parameter defaults to false (as of August 31, 2017). If `broadcast` is set to true, a `recipients` list cannot be included. However, use caution when setting `broadcast: true`, as unintentionally setting this flag may cause you to send your message to a larger than expected audience. Must be set to true if no `external_user_ids` or aliases are provided. |
+| `external_user_ids` | `string[]` | No | See [external user ID](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/user_attributes_object/#braze-user-profile-fields). |
+| `user_aliases` | `object[]` | No | See [user alias object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/user_alias_object/). |
+| `segment_id` | `string` | No | See [segment identifier](&#123;&#123;site.baseurl&#125;&#125;/api/identifier_types/#segment-identifier). |
+| `audience` | `object` | No | See [connected audience](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/connected_audience/). |
+| `campaign_id` | `string` | No | See [campaign identifier](&#123;&#123;site.baseurl&#125;&#125;/api/identifier_types/#campaign-identifier) for more information. *Required to track campaign metrics (such as _Sends_, _Clicks_, or _Bounces_) on the Braze dashboard, or to see events associated with this message in the user profile [Message History tab](&#123;&#123;site.baseurl&#125;&#125;/user_guide/audience/manage_audience/user_profiles/). Without a `campaign_id`, Braze doesn't increment dashboard deliverability stats. Sends still appear in the [Message Activity Log](&#123;&#123;site.baseurl&#125;&#125;/user_guide/administer/global/workspace_settings/logs_and_alerts/message_activity_log/), but not in email performance metrics in the dashboard. |
+| `send_id` | `string` | No | See [send identifier](&#123;&#123;site.baseurl&#125;&#125;/api/identifier_types/#send-identifier). |
+| `override_frequency_capping` | `boolean` | No | Ignore `frequency_capping` for campaigns, defaults to `false`. |
+| `ignore_workspace_quiet_hours` | `boolean` | No | Send the message even when the send time falls inside [workspace quiet hours](&#123;&#123;site.baseurl&#125;&#125;/user_guide/messaging/messaging_fundamentals/quiet_hours/workspace_quiet_hours/) for its channel. Defaults to `false`. A value that isn't a boolean returns a `400` error. Scheduled API campaigns don't support this parameter on the [`/messages/schedule/create` endpoint](&#123;&#123;site.baseurl&#125;&#125;/api/endpoints/messaging/schedule_messages/post_schedule_messages/). |
+| `recipient_subscription_state` | `opted_in \| subscribed \| all` | No | Use this to send messages to only users who have opted in (`opted_in`), only users who have subscribed or are opted in (`subscribed`) or to all users, including unsubscribed users (`all`). Using `all` users is useful for transactional email messaging. Defaults to `subscribed`. |
+| `messages` | `object` | Yes | See [available messaging objects](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/#messaging-objects). Include any of the following: - `android_push`: (optional, [Android push object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/messaging/android_object/)) - `apple_push`: (optional, [Apple push object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/messaging/apple_object/)) - `content_card`: (optional, [Content Card object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/messaging/content_cards_object/)) - `email`: (optional, [email object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/messaging/email_object/)) - `kindle_push`: (optional, [Kindle/FireOS push object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/messaging/kindle_and_fireos_object/)) - `web_push`: (optional, [web push object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/messaging/web_objects/)) - `webhook`: (optional, [webhook object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/messaging/webhook_object/)) - `whats_app`: (optional, [WhatsApp object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/messaging/whats_app_object/)) - `sms`: (optional, [SMS object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/messaging/sms_object/)) |
+
+<AccordionGroup>
+<Accordion title="user_aliases full type">
+
+```text
+{
+  alias_name: string,
+  alias_label: string
+}[]
+```
+</Accordion>
+
+<Accordion title="audience full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  android_push?: {
+  },
+  apple_push?: {
+  },
+  content_card?: {
+  },
+  email?: {
+  },
+  kindle_push?: {
+  },
+  web_push?: {
+  },
+  webhook?: {
+  },
+  whats_app?: {
+  },
+  sms?: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dispatch_id` | `string \| null` | No | The dispatch identifier for this send, used to correlate the request with message engagement events. |
+| `message` | `string \| null` | No | Returns `success` when the request completes without errors. |
+| `errors` | `object[] \| null` | No | Non-fatal errors encountered while processing the request. Data unaffected by these errors is still processed. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSchedule
+
+`messages.updateSchedule`
+
+Update scheduled messages.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braze.api.messages.updateSchedule({ schedule_id: 'd54dfd40-e3ec-5c6f-abe2-ecb4949eee02' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedule_id` | `string` | Yes | The `schedule_id` to update (obtained from the response to create schedule). |
+| `schedule` | `object` | No | See [schedule object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/schedule_object). For the fields, see the [create schedule documentation](&#123;&#123;site.baseurl&#125;&#125;/api/endpoints/messaging/schedule_messages/post_schedule_messages). |
+| `messages` | `object` | No | See [available messaging objects](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters#messaging-objects). |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  time: string,
+  in_local_time?: boolean,
+  at_optimal_time?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Returns `success` when the request completes without errors. |
+
+
+
+---
+

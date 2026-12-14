@@ -1,0 +1,82 @@
+---
+title: "Phrase Strings API: Machine Translation Mappings"
+sidebarTitle: "Machine Translation Mappings"
+description: "Phrase Strings API reference for Machine Translation Mappings: 2 `phrase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Phrase Strings API reference](/plugins/phrase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`machineTranslationMappings.create`
+
+Creates a locale-pair-specific machine translation provider override for the account. When a mapping exists for a given source/target locale pair, that provider is used instead of the account default. Only one mapping may exist per source/target locale pair; attempting to create a duplicate returns a validation error. The source and target locale codes must differ.
+
+**Risk:** `write`
+
+```ts
+await corsair.phrase.api.machineTranslationMappings.create({
+	account_id: 'abcd1234',
+	source_locale_code: 'en',
+	target_locale_code: 'de',
+	service: 'google_translate',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `source_locale_code` | `string` | Yes | The locale code of the source language (e.g. "en"). |
+| `target_locale_code` | `string` | Yes | The locale code of the target language (e.g. "de"). Must differ from source_locale_code. |
+| `service` | `string` | Yes | The machine translation service to use for this locale pair. Must be a service enabled for the account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_locale_code` | `string \| null` | No | The locale code of the source language for this mapping. |
+| `target_locale_code` | `string \| null` | No | The locale code of the target language for this mapping. |
+| `service` | `string \| null` | No | The translation service applied when translating from source to target locale. |
+
+
+
+---
+
+## delete
+
+`machineTranslationMappings.delete`
+
+Removes the machine translation provider override for the specified source and target locale pair. The mapping is identified by locale codes supplied as query parameters rather than a path ID.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.phrase.api.machineTranslationMappings.delete({ account_id: 'abcd1234', source_locale_code: 'en', target_locale_code: 'de' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `source_locale_code` | `string` | Yes | The locale code of the source language of the mapping to delete. |
+| `target_locale_code` | `string` | Yes | The locale code of the target language of the mapping to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Phrase Strings accepted the call; it answered with no body. |
+
+
+
+---
+

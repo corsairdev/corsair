@@ -1,0 +1,398 @@
+---
+title: "SHOPLINE API: Files"
+sidebarTitle: "Files"
+description: "SHOPLINE API reference for Files: 7 `shopline.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SHOPLINE API reference](/plugins/shopline/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createAFile
+
+`files.createAFile`
+
+Create a file. SHOPLINE applies this operation to the authenticated store. Required access scope * `write_files`.
+
+**Risk:** `write`
+
+```ts
+await corsair.shopline.api.files.createAFile({ original_source: 'example', content_type: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alt` | `string` | No | The alternative textual description of the image or video, usually a word or phrase with the characteristics or content of the image or video. Maximum length: 512 |
+| `caption` | `string` | No | The scenario-based explanatory text of the image or video, used to supplement shooting background, usage scenarios, relevant information, etc., to assist operation identification and file management. Maximum length: 255 |
+| `content_type` | `string` | Yes | The type of the file. Valid values are: - `IMAGE`: Represents a SHOPLINE image. - `VIDEO`: Represents a SHOPLINE video. - `EXTERNAL_VIDEO`: Represents an external video. - `FILE`: Represents a SHOPLINE file that is neither an image nor a video. |
+| `cover_image` | `object` | No | Configuration for the video cover image. Specify this parameter when `content_type` is set to `VIDEO` or `EXTERNAL_VIDEO`. |
+| `duplicate_resolution_mode` | `string` | No | Strategy for resolving file name conflicts. Valid values are: - `APPEND_UUID`: Automatic renaming mode. If the file name is already in use, a UUID is appended to the original file name. - `RAISE_ERROR`: Error notification mode. If the file name is already in use, an error is generated. Default value: `APPEND_UUID` |
+| `file_name` | `string` | No | The name of the file. Maximum length: 255 |
+| `original_source` | `string` | Yes | An external URL (for images only) or a staged upload URL. |
+
+<AccordionGroup>
+<Accordion title="cover_image full type">
+
+```text
+{
+  image?: {
+    src?: string
+  },
+  source?: string,
+  video_frame_ms?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  alt?: string | null,
+  caption?: string | null,
+  content_type?: string | null,
+  file_name?: string | null,
+  file_status?: string | null,
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteAFile
+
+`files.deleteAFile`
+
+Delete a file. SHOPLINE applies this operation to the authenticated store. Required access scope * `write_files`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shopline.api.files.deleteAFile({ file_id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The unique identifier for the file. Maximum length：64 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Shopline accepted the call. |
+| `status` | `number` | Yes | — |
+| `pageInfo` | `object` | No | — |
+| `body` | `any` | No | — |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  next?: string,
+  previous?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteTempStorageFiles
+
+`files.deleteTempStorageFiles`
+
+Delete staging files. You can delete specific staging files via file URLs or perform a bulk deletion based on a file creation time range. Before executing the deletion, the system verifies whether the target files belong to the requesting app or store. Required access scope * `write_files`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shopline.api.files.deleteTempStorageFiles({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at_max` | `string` | No | The cutoff creation time for the staging files to be deleted. The system will delete staging files created on or before this time point. Format: [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601). |
+| `urls` | `string[]` | No | A list of pre-occupied access URLs for the staging files to be deleted, with multiple URLs separated by commas. Maximum size: 50 Maximum length per string: 512 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Shopline accepted the call. |
+| `status` | `number` | Yes | — |
+| `pageInfo` | `object` | No | — |
+| `body` | `any` | No | — |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  next?: string,
+  previous?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAFile
+
+`files.getAFile`
+
+Get information about a specific file. Required access scope * `read_files`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.files.getAFile({ file_id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The unique identifier for the file. Maximum length: 64 |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  alt?: string | null,
+  available?: boolean | null,
+  caption?: string | null,
+  content_type?: string | null,
+  cover_image?: string | null,
+  file_name?: string | null,
+  file_status?: string | null,
+  id?: string | null,
+  url?: string | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getFiles
+
+`files.getFiles`
+
+Get a list of files. SHOPLINE applies this operation to the authenticated store. Required access scope * `read_files`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.files.getFiles({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `string` | No | Specify the maximum number of files to return. Value range: 1-250 Default Value: `50` |
+| `content_type` | `string` | No | The type of the file. Valid values are: - `IMAGE`: Represents a SHOPLINE image. - `VIDEO`: Represents a SHOPLINE video. - `FILE`: Represents a SHOPLINE file that is neither an image nor a video. |
+| `file_format` | `string` | No | Specify the file formats to query. Separate multiple formats by commas. Supports a maximum of 50 formats. |
+| `file_name` | `string` | No | The name of the file, which supports prefix matching for any keyword. Maximum length: 255 |
+| `page_info` | `string` | No | The unique identifier for pagination queries, used to locate a specific page. This parameter value is obtained from the `link` value in the response header of this API after you have queried the pagination information. For example, if the `link` value you obtained is ` ; rel="next"` , the value of `page_info` is `eyJzaW5jZUlkIjoiMTYwNTc1OTAxNTM4OTA4Mjk1MjExMTI3ODgiLCJkaXJlY3Rpb24iOiJuZXh0IiwibGltaXQiOjF9` . For more information on how to use pagination, refer to [Paging Mechanism](https://developer.shopline.com/docs/apps/api-instructions-for-use/paging-mechanism.md). |
+| `since_id` | `string` | No | The ID of a specific file. Start querying files from this specified ID (excluding this ID). |
+| `file_status` | `string` | No | The file processing status. Valid values are: - `processing`: The file is being processed. - `ready`: The file is ready. - `failed`: The file processing has failed. - `frozen`: The file is frozen for risk management. |
+| `id_list` | `string` | No | The unique identifiers for files to query, with multiple IDs separated by commas. Supports a maximum of 50 IDs. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  files?: {
+    alt?: string | null,
+    available?: boolean | null,
+    caption?: string | null,
+    content_type?: string | null,
+    cover_image?: string | null,
+    file_name?: string | null,
+    file_status?: string | null,
+    id?: string | null,
+    url?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## initiateAFileStagedUpload
+
+`files.initiateAFileStagedUpload`
+
+Initiate a staged upload for multiple files. This API will return the upload credentials necessary for future upload operations. Required access scope * `write_files`.
+
+**Risk:** `write`
+
+```ts
+await corsair.shopline.api.files.initiateAFileStagedUpload({
+	file_info: [{ file_name: 'example', mime_type: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_info` | `object[]` | Yes | A list of information about the files. |
+
+<AccordionGroup>
+<Accordion title="file_info full type">
+
+```text
+{
+  file_name: string,
+  file_size?: number,
+  mime_type: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  signs?: {
+    access_id?: string | null,
+    call_back?: string | null,
+    host?: string | null,
+    key?: string | null,
+    policy?: string | null,
+    signature?: string | null,
+    url?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateAFile
+
+`files.updateAFile`
+
+Update a file. SHOPLINE applies this operation to the authenticated store. Required access scope * `write_files`.
+
+**Risk:** `write`
+
+```ts
+await corsair.shopline.api.files.updateAFile({ file_id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The unique identifier for the file. Maximum length: 64 |
+| `alt` | `string` | No | The alternative textual description of the image or video, usually a word or phrase with the characteristics or content of the image or video. Maximum length: 512 |
+| `caption` | `string` | No | The scenario-based explanatory text of the image or video, used to supplement shooting background, usage scenarios, relevant information, etc., to assist operation identification and file management. Maximum length: 255 |
+| `file_name` | `string` | No | The name of the file. Maximum length: 255 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Shopline accepted the call. |
+| `status` | `number` | Yes | — |
+| `pageInfo` | `object` | No | — |
+| `body` | `any` | No | — |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  next?: string,
+  previous?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,0 +1,372 @@
+---
+title: "Factorial API: Sessions"
+sidebarTitle: "Sessions"
+description: "Factorial API reference for Sessions: 5 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`sessions.create`
+
+Create a new training session, do not forget to make it child from a training class if you want it to be displayed in the frontend application.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.sessions.create({
+	name: 'Session one',
+	training_id: 'REG',
+	description: 'This is the first session of this training class',
+	duration: '1.5 => 1h 30m',
+	send_calendar_invites: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Session name |
+| `training_id` | `string` | Yes | Training this session belongs to |
+| `description` | `string` | No | Session specific description |
+| `training_class_id` | `string` | No | Training class it belongs to |
+| `starts_at` | `string` | No | Start date for the session, if scheduled, starts at and ends at needs to happen within the same day. |
+| `ends_at` | `string` | No | End date for the session, if scheduled, starts at and ends at needs to happen within the same day. |
+| `due_date` | `string` | No | Only necessary for self paced sessions. |
+| `duration` | `string` | No | Duration in hours of the session |
+| `modality` | `online \| inperson \| mixed` | No | Online, In person or mixed |
+| `schedule` | `selfpaced \| scheduled` | No | Scheduled or Self paced. Scheduled needs to have a start time and end time within the same day, self paced can start and end in different days and specific time won't be shown in the frontend app. |
+| `link` | `string` | No | Link to join the session if it's online, or to access or download related material for the session. |
+| `location` | `string` | No | Place where the session will happen if modality is mixed or in person. |
+| `subsidized` | `boolean` | No | Mark the session as subsidized |
+| `recurrent` | `boolean` | No | - |
+| `reminders` | `object[]` | No | Session reminder notifications for those assigned to the session |
+| `send_calendar_invites` | `boolean` | No | Send calendar invites to attendees assigned to the session |
+
+<AccordionGroup>
+<Accordion title="reminders full type">
+
+```text
+{
+  session_id?: string,
+  name: string,
+  content?: string,
+  scheduled_at?: string,
+  timeframe?: onehour | oneday | twodays | threedays | oneweek | custom
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  training_id?: string | null,
+  description?: string | null,
+  training_class_id?: string | null,
+  starts_at?: string | null,
+  ends_at?: string | null,
+  due_date?: string | null,
+  duration?: string | null,
+  modality?: string | null,
+  schedule?: string | null,
+  link?: string | null,
+  location?: string | null,
+  session_attendance_ids?: string[] | null,
+  session_feedback_id?: string | null,
+  subsidized?: boolean | null,
+  status?: string | null,
+  parent_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`sessions.delete`
+
+Deletes a Session.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.factorial.api.sessions.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  training_id?: string | null,
+  description?: string | null,
+  training_class_id?: string | null,
+  starts_at?: string | null,
+  ends_at?: string | null,
+  due_date?: string | null,
+  duration?: string | null,
+  modality?: string | null,
+  schedule?: string | null,
+  link?: string | null,
+  location?: string | null,
+  session_attendance_ids?: string[] | null,
+  session_feedback_id?: string | null,
+  subsidized?: boolean | null,
+  status?: string | null,
+  parent_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`sessions.get`
+
+Reads a single Session.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.sessions.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | This field is used to filter those sessions whose id match with the given. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  training_id?: string | null,
+  description?: string | null,
+  training_class_id?: string | null,
+  starts_at?: string | null,
+  ends_at?: string | null,
+  due_date?: string | null,
+  duration?: string | null,
+  modality?: string | null,
+  schedule?: string | null,
+  link?: string | null,
+  location?: string | null,
+  session_attendance_ids?: string[] | null,
+  session_feedback_id?: string | null,
+  subsidized?: boolean | null,
+  status?: string | null,
+  parent_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`sessions.list`
+
+Reads all Sessions. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.sessions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | This field is used to filter those sessions whose id match with the given. |
+| `training_ids` | `string[]` | No | This field is used to filter those sessions whose belong to these trainings. |
+| `search` | `string` | No | This field is used to filter those sessions whose name include some of the text written. |
+| `start_after` | `string` | No | This field is used to filter those sessions whose starts date is after the given. |
+| `start_before` | `string` | No | This field is used to filter those sessions whose starts date is before the given. |
+| `access_id` | `string` | No | access_id associated to the employee, refers to employees/employees endpoint. |
+| `employee_id` | `string` | No | employee_id associated to the employee, refers to employees/employees endpoint. |
+| `training_class_ids` | `string[]` | No | This field is used to filter those sessions whose belong to this training groups. |
+| `next` | `boolean` | No | When this field is active, it filters and orders those sessions that are closest in time, with the first element being the closest. |
+| `modality` | `string` | No | The mode the session will be handled, online, in person or hybrid. |
+| `starts_at` | `string[]` | No | This field is used to filter the sessions that start at a given date. |
+| `active` | `boolean` | No | When this field is active, filter by only active sessions |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    training_id?: string | null,
+    description?: string | null,
+    training_class_id?: string | null,
+    starts_at?: string | null,
+    ends_at?: string | null,
+    due_date?: string | null,
+    duration?: string | null,
+    modality?: string | null,
+    schedule?: string | null,
+    link?: string | null,
+    location?: string | null,
+    session_attendance_ids?: string[] | null,
+    session_feedback_id?: string | null,
+    subsidized?: boolean | null,
+    status?: string | null,
+    parent_id?: string | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`sessions.update`
+
+Update fields from a training session.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.sessions.update({
+	id: '1',
+	name: 'Session one',
+	duration: '1.5 => 1h 30m',
+	send_calendar_invites: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The session id you want to update |
+| `name` | `string` | Yes | Session name |
+| `starts_at` | `string` | No | Start date for the session, if scheduled, starts at and ends at needs to happen within the same day. |
+| `ends_at` | `string` | No | End date for the session, if scheduled, starts at and ends at needs to happen within the same day. |
+| `due_date` | `string` | No | Only necessary for self paced sessions. |
+| `duration` | `string` | No | Duration in hours of the session |
+| `modality` | `string` | No | Online, In person or mixed |
+| `schedule` | `selfpaced \| scheduled` | No | Scheduled or Self paced. Scheduled needs to have a start time and end time within the same day, self paced can start and end in different days and specific time won't be shown in the frontend app. |
+| `link` | `string` | No | Link to join the session if it's online, or to access or download related material for the session. |
+| `location` | `string` | No | Place where the session will happen if modality is mixed or in person. |
+| `subsidized` | `boolean` | No | Mark the session as subsidized |
+| `recurrent` | `boolean` | No | - |
+| `send_calendar_invites` | `boolean` | No | Send calendar invites to attendees assigned to the session |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  training_id?: string | null,
+  description?: string | null,
+  training_class_id?: string | null,
+  starts_at?: string | null,
+  ends_at?: string | null,
+  due_date?: string | null,
+  duration?: string | null,
+  modality?: string | null,
+  schedule?: string | null,
+  link?: string | null,
+  location?: string | null,
+  session_attendance_ids?: string[] | null,
+  session_feedback_id?: string | null,
+  subsidized?: boolean | null,
+  status?: string | null,
+  parent_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

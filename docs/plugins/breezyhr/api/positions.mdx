@@ -1,0 +1,1115 @@
+---
+title: "Breezy HR API: Positions"
+sidebarTitle: "Positions"
+description: "Breezy HR API reference for Positions: 10 `breezyhr.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Breezy HR API reference](/plugins/breezyhr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`positions.create`
+
+Creates a new position (job requisition) for the company and returns the newly created position object. `name`, `type`, `description`, and `location.country` are required. `type`, `experience`, and `education` must match Breezy's supported values, and `location.state` is validated against US states or Canadian provinces when `location.country` is `US` or `CA`. If provided, `department` and `category` are checked against the company's configured departments/categories (custom categories are allowed in addition to the built-in list), and `pipeline_id`, `scorecard_id`, and `questionnaire_id` must reference existing company resources — an unrecognized id returns a 404. `salary.currency` must be a supported currency code, and `salary.period` is matched case-insensitively against Breezy's standard salary periods or the company's own custom salary terms. Fields outside the documented schema are dropped before the position is saved.
+
+**Risk:** `write`
+
+```ts
+await corsair.breezyhr.api.positions.create({
+	companyId: 'example-company',
+	name: 'Software Engineer',
+	description: 'Interview schedule and feedback',
+	type: 'fullTime',
+	location: { country: 'US' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | Yes | — |
+| `type` | `fullTime \| partTime \| contract \| temporary \| other` | Yes | — |
+| `location` | `object` | Yes | — |
+| `requisition_id` | `string` | No | — |
+| `department` | `string` | No | — |
+| `category` | `string` | No | `software \| design \| product \| sysadmin \| devops \| finance \| custserv \| sales \| marketing \| pr \| hr \| management \| operations \| other` — or a custom category ID |
+| `experience` | `na \| internship \| entry-level \| associate \| mid-level \| senior-level \| executive` | No | — |
+| `education` | `unspecified \| high-school \| certification \| vocational \| associate-degree \| bachelors-degree \| masters-degree \| doctorate \| professional \| some-college \| vocational-diploma \| vocational-degree \| some-high-school` | No | — |
+| `salary` | `object` | No | — |
+| `pipeline_id` | `string` | No | — |
+| `scorecard_id` | `string` | No | — |
+| `questionnaire_id` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+| `application_form` | `object` | No | Visibility setting for each application form field. Values are `required`, `optional`, or `hidden`. |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  country: string,
+  state?: string,
+  city?: string,
+  is_remote?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="salary full type">
+
+```text
+{
+  from?: number,
+  to?: number,
+  period?: string,
+  currency?: string
+}
+```
+</Accordion>
+
+<Accordion title="application_form full type">
+
+```text
+{
+  name?: required | optional | hidden,
+  headline?: required | optional | hidden,
+  summary?: required | optional | hidden,
+  profile_photo?: required | optional | hidden,
+  address?: required | optional | hidden,
+  salary?: required | optional | hidden,
+  email_address?: required | optional | hidden,
+  phone_number?: required | optional | hidden,
+  resume?: required | optional | hidden,
+  work_history?: required | optional | hidden,
+  education?: required | optional | hidden,
+  cover_letter?: required | optional | hidden,
+  preferred_location?: required | optional | hidden,
+  questionnaire_in_experience?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | — |
+| `type` | `object \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `friendly_id` | `string \| null` | No | — |
+| `experience` | `object \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `education` | `string \| null \| null` | No | — |
+| `department` | `string \| null \| null` | No | — |
+| `requisition_id` | `string \| null \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `category` | `object \| null` | No | — |
+| `application_form` | `object \| null` | No | Visibility setting for each application form field. Values are `required`, `optional`, or `hidden`. |
+| `creator_id` | `string \| null` | No | — |
+| `creation_date` | `string \| null` | No | — |
+| `updated_date` | `string \| null` | No | — |
+| `questionnaire_id` | `string \| null \| null` | No | — |
+| `scorecard_id` | `string \| null \| null` | No | — |
+| `all_users` | `string[] \| null` | No | — |
+| `all_admins` | `string[] \| null` | No | — |
+| `pipeline_id` | `string \| null` | No | — |
+| `candidate_type` | `string \| null` | No | — |
+| `custom_attributes` | `object[] \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `org_type` | `string \| null \| null` | No | — |
+| `pending_approval` | `object \| null` | No | — |
+| `bias_enabled` | `boolean \| null` | No | — |
+| `ai_scoring_enabled` | `boolean \| null` | No | Whether AI candidate scoring (Applicant Insight) is on for this position. Candidates are scored only when this and the company's AI candidate scoring setting are both on. Absent on positions created before AI scoring existed, which means off. |
+| `salary` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="type full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="experience full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  country?: {
+    name?: string | null,
+    id?: string | null
+  } | null | null,
+  state?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  city?: string | null | null,
+  is_remote?: boolean | null,
+  remote_details?: {
+    value?: string | null,
+    label?: string | null
+  } | null | null,
+  name?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="category full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  label?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="application_form full type">
+
+```text
+{
+  name?: string | null,
+  headline?: string | null,
+  summary?: string | null,
+  profile_photo?: string | null,
+  address?: string | null,
+  salary?: string | null,
+  email_address?: string | null,
+  phone_number?: string | null,
+  resume?: string | null,
+  work_history?: string | null,
+  education?: string | null,
+  cover_letter?: string | null,
+  preferred_location?: string | null,
+  questionnaire_in_experience?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_attributes full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  secure?: boolean | null,
+  value?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pending_approval full type">
+
+```text
+{
+  status?: string | null,
+  type?: string | null,
+  note?: string | null | null,
+  attachments?: any[] | null,
+  approvers?: {
+    _id?: string | null,
+    email_address?: string | null,
+    name?: string | null,
+    username?: string | null,
+    initial?: string | null
+  }[] | null,
+  approved_count?: number | null,
+  total_approver_count?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="salary full type">
+
+```text
+{
+  from?: number | null | null,
+  to?: number | null | null,
+  period?: string | null | null,
+  currency?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`positions.get`
+
+Retrieves a single position by ID, returning its full details (name, type, state, location, department, description, application form configuration, salary range, custom attributes, and team/admin user lists). If the position has a pending approval workflow, the response includes a `pending_approval` object describing the approvers. The `org_type` field distinguishes standard positions (`position`) from candidate pools (`pool`). Returns `404` if the position does not exist. The response also includes `notes`: the position's public (team) notes plus the token user's own private notes, newest first, the same notes the candidate endpoints return. Other users' private notes are never returned. Each attachment `url` carries a `key` token valid for one hour. If the notes cannot be loaded, the position is still returned and `notes` is absent.
+
+**Risk:** `read`
+
+```ts
+await corsair.breezyhr.api.positions.get({ companyId: 'example-company', positionId: 'position-42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | — |
+| `positionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | — |
+| `type` | `object \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `friendly_id` | `string \| null` | No | — |
+| `experience` | `object \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `education` | `string \| null \| null` | No | — |
+| `department` | `string \| null \| null` | No | — |
+| `requisition_id` | `string \| null \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `category` | `object \| null` | No | — |
+| `application_form` | `object \| null` | No | Visibility setting for each application form field. Values are `required`, `optional`, or `hidden`. |
+| `creator_id` | `string \| null` | No | — |
+| `creation_date` | `string \| null` | No | — |
+| `updated_date` | `string \| null` | No | — |
+| `questionnaire_id` | `string \| null \| null` | No | — |
+| `scorecard_id` | `string \| null \| null` | No | — |
+| `all_users` | `string[] \| null` | No | — |
+| `all_admins` | `string[] \| null` | No | — |
+| `pipeline_id` | `string \| null` | No | — |
+| `candidate_type` | `string \| null` | No | — |
+| `custom_attributes` | `object[] \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `org_type` | `string \| null \| null` | No | — |
+| `pending_approval` | `object \| null` | No | — |
+| `bias_enabled` | `boolean \| null` | No | — |
+| `ai_scoring_enabled` | `boolean \| null` | No | Whether AI candidate scoring (Applicant Insight) is on for this position. Candidates are scored only when this and the company's AI candidate scoring setting are both on. Absent on positions created before AI scoring existed, which means off. |
+| `salary` | `object \| null` | No | — |
+| `notes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="type full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="experience full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  country?: {
+    name?: string | null,
+    id?: string | null
+  } | null | null,
+  state?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  city?: string | null | null,
+  is_remote?: boolean | null,
+  remote_details?: {
+    value?: string | null,
+    label?: string | null
+  } | null | null,
+  name?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="category full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  label?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="application_form full type">
+
+```text
+{
+  name?: string | null,
+  headline?: string | null,
+  summary?: string | null,
+  profile_photo?: string | null,
+  address?: string | null,
+  salary?: string | null,
+  email_address?: string | null,
+  phone_number?: string | null,
+  resume?: string | null,
+  work_history?: string | null,
+  education?: string | null,
+  cover_letter?: string | null,
+  preferred_location?: string | null,
+  questionnaire_in_experience?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_attributes full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  secure?: boolean | null,
+  value?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pending_approval full type">
+
+```text
+{
+  status?: string | null,
+  type?: string | null,
+  note?: string | null | null,
+  attachments?: any[] | null,
+  approvers?: {
+    _id?: string | null,
+    email_address?: string | null,
+    name?: string | null,
+    username?: string | null,
+    initial?: string | null
+  }[] | null,
+  approved_count?: number | null,
+  total_approver_count?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="salary full type">
+
+```text
+{
+  from?: number | null | null,
+  to?: number | null | null,
+  period?: string | null | null,
+  currency?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="notes full type">
+
+```text
+{
+  _id?: string | null,
+  body?: string | null,
+  private?: boolean | null,
+  attachments?: {
+    file_name?: string | null,
+    url?: string | null,
+    file_size?: number | null,
+    content_type?: string | null,
+    formatted_size?: string | null
+  }[] | null,
+  acting_user?: {
+    _id?: string | null,
+    email_address?: string | null,
+    name?: string | null,
+    username?: string | null,
+    initial?: string | null
+  } | null,
+  creation_date?: string | null,
+  updated_date?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCustomFields
+
+`positions.getCustomFields`
+
+Returns the custom fields configured on the specified position as an array of field objects (`_id`, `name`, `type`, `data_type`, `value`, `requirement`, and, where applicable, `options`). For fields with `data_type: "attachment"`, `value` is an array of attachment objects. Each attachment's `url` is rewritten to include a temporary download token (a `key` query parameter) that is valid for 1 hour.
+
+**Risk:** `read`
+
+```ts
+await corsair.breezyhr.api.positions.getCustomFields({ companyId: 'example-company', positionId: 'position-42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | — |
+| `positionId` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  data_type?: string | null,
+  value?: any | null,
+  requirement?: string | null,
+  options?: {
+    values?: string[] | null
+  } | null,
+  company_custom_field_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getStream
+
+`positions.getStream`
+
+Returns the position's activity stream: a list of state-change events recorded against the position (e.g. transitions between `draft`, `published`, `closed`, and `archived`). Each entry includes the previous and new state (`state_was`/`state_is`), the acting user, a timestamp, and snapshots of the position and company at the time of the event. Results are ordered newest first, 30 records per page. To page through the full history, pass the `_id` of the last event on a page as `before` to get the next page; a response with fewer than 30 records is the last page. The `skip` query parameter (`skip=30` for the second page, and so on) also works, but slows down deep into long histories.
+
+**Risk:** `read`
+
+```ts
+await corsair.breezyhr.api.positions.getStream({ companyId: 'example-company', positionId: 'position-42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | — |
+| `positionId` | `string` | Yes | — |
+| `skip` | `number` | No | Number of records to skip, for pagination. Values above 10000 are clamped. Ignored when `before` is set. |
+| `before` | `string` | No | The `_id` of the last event you already have. Returns the 30 events older than it. Faster than `skip` on long histories, and reaches past 10,000 records. Returns 400 if the event is not in this position's stream. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id?: string | null,
+  type?: string | null,
+  stream_id?: string | null,
+  object?: {
+    acting_user?: {
+      _id?: string | null,
+      email_address?: string | null,
+      name?: string | null,
+      username?: string | null,
+      initial?: string | null
+    } | null,
+    company_id?: string | null,
+    position_id?: string | null,
+    position?: {
+    } | null,
+    state_was?: string | null,
+    state_is?: string | null
+  } | null,
+  timestamp?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSummary
+
+`positions.getSummary`
+
+Returns counts for the position's unarchived candidates in one call: candidates per stage, the top 5 sources, how many applied in the last 7 and 30 days, how many are hired or disqualified, and how many active candidates have been in the same stage for 7 days or more. Counts come from candidate search, so a change can take a few seconds to show. Candidates in stages the caller isn't allowed to see are left out, as in the candidate list.
+
+**Risk:** `read`
+
+```ts
+await corsair.breezyhr.api.positions.getSummary({ companyId: 'example-company', positionId: 'position-42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | — |
+| `positionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | Unarchived candidates on the position |
+| `stages` | `object[] \| null` | No | Candidates per stage, largest first; `id` and `name` are null for candidates with no stage |
+| `sources` | `object[] \| null` | No | The 5 sources with the most candidates, leaving out private candidates; `id` and `name` are null for candidates with no source |
+| `applied_last_7_days` | `number \| null` | No | — |
+| `applied_last_30_days` | `number \| null` | No | — |
+| `hired` | `number \| null` | No | Candidates in a stage whose id or type is `hired` |
+| `disqualified` | `number \| null` | No | Candidates in a stage whose id or type is `disqualified` |
+| `stuck_7_days` | `number \| null` | No | Candidates neither hired nor disqualified who entered their current stage more than 7 days ago |
+
+<AccordionGroup>
+<Accordion title="stages full type">
+
+```text
+{
+  id?: string | null | null,
+  name?: string | null | null,
+  count?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sources full type">
+
+```text
+{
+  id?: string | null | null,
+  name?: string | null | null,
+  count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTeam
+
+`positions.getTeam`
+
+Returns the list of team members assigned to the specified position, including each member's user profile and the role(s) (e.g. recruiter, hiring manager, interviewer) they hold on that position.
+
+**Risk:** `read`
+
+```ts
+await corsair.breezyhr.api.positions.getTeam({ companyId: 'example-company', positionId: 'position-42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | — |
+| `positionId` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id?: string | null,
+  email_address?: string | null,
+  name?: string | null,
+  username?: string | null,
+  initial?: string | null,
+  creation_date?: string | null,
+  verified_email?: boolean | null,
+  signature?: {
+    enabled?: boolean | null,
+    body?: string | null
+  } | null | null,
+  updated_date?: string | null,
+  roles?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`positions.list`
+
+Returns the positions belonging to the specified company. - Filter by lifecycle state with the `state` query parameter (`published`, `draft`, `archived`, `closed`, `pending`); when `state` is omitted, archived positions are excluded from the results. - Pagination is opt-in: supplying `page_size` returns a paginated page of results (defaulting to page 1, sorted by `updated`); if `page_size` is omitted, all matching positions are returned in a single response. - The list includes positions whose candidates the user can't read; their candidate endpoints answer `401`. With `include=candidate_access`, each position carries `candidate_access` (`true` or `false`) so you can skip those.
+
+**Risk:** `read`
+
+```ts
+await corsair.breezyhr.api.positions.list({ companyId: 'example-company' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | — |
+| `state` | `published \| draft \| archived \| closed \| pending` | No | — |
+| `page_size` | `number` | No | Number of positions per page, capped at 50. Omit `page_size` to receive the full unpaged list. |
+| `page` | `number` | No | 1-based page number. Only used when `page_size` is set. |
+| `sort` | `string` | No | — |
+| `include` | `candidate_access` | No | `candidate_access` adds `candidate_access` to each position: whether the authenticated user can read its candidates. Omit it for the list without that check. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id?: string | null,
+  type?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  state?: string | null,
+  name?: string | null,
+  friendly_id?: string | null,
+  experience?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  location?: {
+    country?: {
+      name?: string | null,
+      id?: string | null
+    } | null | null,
+    state?: {
+      id?: string | null,
+      name?: string | null
+    } | null | null,
+    city?: string | null | null,
+    is_remote?: boolean | null,
+    remote_details?: {
+      value?: string | null,
+      label?: string | null
+    } | null | null,
+    name?: string | null | null
+  } | null,
+  education?: string | null | null,
+  department?: string | null | null,
+  requisition_id?: string | null | null,
+  description?: string | null,
+  category?: {
+    id?: string | null,
+    name?: string | null,
+    label?: string | null
+  } | null | null,
+  application_form?: {
+    name?: string | null,
+    headline?: string | null,
+    summary?: string | null,
+    profile_photo?: string | null,
+    address?: string | null,
+    salary?: string | null,
+    email_address?: string | null,
+    phone_number?: string | null,
+    resume?: string | null,
+    work_history?: string | null,
+    education?: string | null,
+    cover_letter?: string | null,
+    preferred_location?: string | null,
+    questionnaire_in_experience?: boolean | null
+  } | null,
+  creator_id?: string | null,
+  creation_date?: string | null,
+  updated_date?: string | null,
+  questionnaire_id?: string | null | null,
+  scorecard_id?: string | null | null,
+  all_users?: string[] | null,
+  all_admins?: string[] | null,
+  pipeline_id?: string | null,
+  candidate_type?: string | null,
+  custom_attributes?: {
+    id?: string | null,
+    name?: string | null,
+    secure?: boolean | null,
+    value?: string | null | null
+  }[] | null,
+  tags?: string[] | null,
+  org_type?: string | null | null,
+  pending_approval?: {
+    status?: string | null,
+    type?: string | null,
+    note?: string | null | null,
+    attachments?: any[] | null,
+    approvers?: {
+      _id?: string | null,
+      email_address?: string | null,
+      name?: string | null,
+      username?: string | null,
+      initial?: string | null
+    }[] | null,
+    approved_count?: number | null,
+    total_approver_count?: number | null
+  } | null | null,
+  bias_enabled?: boolean | null,
+  ai_scoring_enabled?: boolean | null,
+  salary?: {
+    from?: number | null | null,
+    to?: number | null | null,
+    period?: string | null | null,
+    currency?: string | null | null
+  } | null | null,
+  candidate_access?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setState
+
+`positions.setState`
+
+Updates the state (lifecycle status) of a position, moving it between `published`, `draft`, `archived`, and `closed`. Returns no content on success. Setting `state` to `published` can fail with a 400 error when the company has reached a limit on published positions: `planPositionLimitReached` for the plan's limit, or `activePositionLimitExceeded` for the active position limit. The position keeps its current state; close or archive another position, or upgrade the plan, to publish it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.breezyhr.api.positions.setState({ companyId: 'example-company', positionId: 'position-42', state: 'published' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | — |
+| `positionId` | `string` | Yes | — |
+| `state` | `published \| draft \| archived \| closed` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BreezyHR accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`positions.update`
+
+Updates an existing position and returns the full updated position object. This is a partial update — include only the fields you want to change; any field not on the position's editable-fields list is silently dropped from the request. Note: `type`, `education`, `experience`, `category`, and `location.country`/`location.state` are validated against Breezy's configured value lists and return `400` if invalid. `pipeline_id`, `scorecard_id`, and `questionnaire_id`, if provided, are checked for existence and return `404` if the id is not found. `department` and `category` are also checked against the company's configured departments/categories. `salary` (`from`, `to`, `currency`, `period`) is validated and converted into the position's internal `salary_range`; `period` may be one of the legacy period names (`Hourly`, `Daily`, `Weekly`, `Biweekly`, `Monthly`, `Yearly`) or a company-defined salary term. `ai_scoring_enabled` turns AI candidate scoring (Applicant Insight) on or off for the po
+
+**Risk:** `write`
+
+```ts
+await corsair.breezyhr.api.positions.update({ companyId: 'example-company', positionId: 'position-42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | — |
+| `positionId` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `type` | `fullTime \| partTime \| contract \| temporary \| other` | No | — |
+| `department` | `string` | No | — |
+| `category` | `string` | No | — |
+| `experience` | `string` | No | — |
+| `education` | `string` | No | — |
+| `salary` | `object` | No | — |
+| `pipeline_id` | `string` | No | — |
+| `questionnaire_id` | `string` | No | — |
+| `scorecard_id` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+| `ai_scoring_enabled` | `boolean` | No | Turn AI candidate scoring on or off for this position. Turning it on requires the company's AI candidate scoring setting. |
+
+<AccordionGroup>
+<Accordion title="salary full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | — |
+| `type` | `object \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `friendly_id` | `string \| null` | No | — |
+| `experience` | `object \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `education` | `string \| null \| null` | No | — |
+| `department` | `string \| null \| null` | No | — |
+| `requisition_id` | `string \| null \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `category` | `object \| null` | No | — |
+| `application_form` | `object \| null` | No | Visibility setting for each application form field. Values are `required`, `optional`, or `hidden`. |
+| `creator_id` | `string \| null` | No | — |
+| `creation_date` | `string \| null` | No | — |
+| `updated_date` | `string \| null` | No | — |
+| `questionnaire_id` | `string \| null \| null` | No | — |
+| `scorecard_id` | `string \| null \| null` | No | — |
+| `all_users` | `string[] \| null` | No | — |
+| `all_admins` | `string[] \| null` | No | — |
+| `pipeline_id` | `string \| null` | No | — |
+| `candidate_type` | `string \| null` | No | — |
+| `custom_attributes` | `object[] \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `org_type` | `string \| null \| null` | No | — |
+| `pending_approval` | `object \| null` | No | — |
+| `bias_enabled` | `boolean \| null` | No | — |
+| `ai_scoring_enabled` | `boolean \| null` | No | Whether AI candidate scoring (Applicant Insight) is on for this position. Candidates are scored only when this and the company's AI candidate scoring setting are both on. Absent on positions created before AI scoring existed, which means off. |
+| `salary` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="type full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="experience full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  country?: {
+    name?: string | null,
+    id?: string | null
+  } | null | null,
+  state?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  city?: string | null | null,
+  is_remote?: boolean | null,
+  remote_details?: {
+    value?: string | null,
+    label?: string | null
+  } | null | null,
+  name?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="category full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  label?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="application_form full type">
+
+```text
+{
+  name?: string | null,
+  headline?: string | null,
+  summary?: string | null,
+  profile_photo?: string | null,
+  address?: string | null,
+  salary?: string | null,
+  email_address?: string | null,
+  phone_number?: string | null,
+  resume?: string | null,
+  work_history?: string | null,
+  education?: string | null,
+  cover_letter?: string | null,
+  preferred_location?: string | null,
+  questionnaire_in_experience?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_attributes full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  secure?: boolean | null,
+  value?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pending_approval full type">
+
+```text
+{
+  status?: string | null,
+  type?: string | null,
+  note?: string | null | null,
+  attachments?: any[] | null,
+  approvers?: {
+    _id?: string | null,
+    email_address?: string | null,
+    name?: string | null,
+    username?: string | null,
+    initial?: string | null
+  }[] | null,
+  approved_count?: number | null,
+  total_approver_count?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="salary full type">
+
+```text
+{
+  from?: number | null | null,
+  to?: number | null | null,
+  period?: string | null | null,
+  currency?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCustomField
+
+`positions.updateCustomField`
+
+Sets the value of a single custom field on a position, identified by its custom field ID. The submitted `value` is validated against the custom field's configured `data_type`: `string`/`text`/`date` require a string, `dropdown`/`radio` require a string matching one of the field's configured `options.values`, and `currency` requires a number; fields with `data_type: attachment` cannot be updated through this endpoint. On success, returns the full array of the position's custom fields (each with `_id`, `name`, `type`, `data_type`, `value`, `requirement`, and `options`), not just the one that was updated.
+
+**Risk:** `write`
+
+```ts
+await corsair.breezyhr.api.positions.updateCustomField({
+	companyId: 'example-company',
+	positionId: 'position-42',
+	customFieldId: '52c2f1',
+	value: 'Engineering',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | — |
+| `positionId` | `string` | Yes | — |
+| `customFieldId` | `string` | Yes | — |
+| `value` | `any` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `data_type` | `string \| null` | No | — |
+| `value` | `any \| null` | No | — |
+| `requirement` | `string \| null` | No | — |
+| `options` | `object \| null` | No | Field configuration. `values` lists the allowed choices for `dropdown` and `radio` fields; empty for other data types. |
+| `company_custom_field_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  values?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

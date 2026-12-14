@@ -1,0 +1,655 @@
+---
+title: "Procore API: Checklist Items"
+sidebarTitle: "Checklist Items"
+description: "Procore API reference for Checklist Items: 6 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createAttachment
+
+`checklistItems.createAttachment`
+
+Create Checklist Item Attachment. Uploads an Attachment to the specified Checklist Item.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.checklistItems.createAttachment({
+	list_id: 216620,
+	item_id: 706429,
+	project_id: 449476,
+	section_id: 793139,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `list_id` | `number` | Yes | Checklist ID |
+| `item_id` | `number` | Yes | Checklist Item ID |
+| `project_id` | `number` | Yes | The ID of the Project the Item belongs to |
+| `section_id` | `number` | Yes | The ID of the Section the Item belongs to |
+| `attachment` | `string \| object \| custom` | No | Item Attachment. To upload an attachment you must upload the entire payload as `multipart/form-data` content-type and specify each parameter as form-data together with the `attachment` file. |
+| `document_management_document_revision_id` | `string` | No | PDM document revision ID to attach to the Checklist Item. |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `attachment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | string | null,
+  company_name?: string | number | null,
+  login?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachment full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | number | null,
+  filename?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createResponse
+
+`checklistItems.createResponse`
+
+Create Checklist Item Response for a specified Checklist Item Checklist Item Response can have one of the following payload formats (text_value, number_value, date_value, response_option, status) A specific Item Type can only leverage its corresponding format. *For instance, Number Items can only leverage a number_value while Date Items can only leverage a date_value.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.checklistItems.createResponse({
+	item_id: 706429,
+	project_id: 6778,
+	item_response: { status: 'not_applicable' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `item_id` | `number` | Yes | Checklist Item ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `item_response` | `object` | Yes | Item Response object |
+
+<AccordionGroup>
+<Accordion title="item_response full type">
+
+```text
+{
+  status?: conforming | non_conforming | not_applicable | amber,
+  response_option_id?: number,
+  text_value?: string,
+  number_value?: number,
+  date_value?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `responded_at` | `string \| number \| null` | No | — |
+| `responder` | `object \| null` | No | — |
+| `item_type` | `object \| null` | No | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="responder full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  login?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="item_type full type">
+
+```text
+{
+  id?: number | string | null,
+  category?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payload full type">
+
+```text
+{
+  text_value?: string | number | null,
+  number_value?: number | string | null,
+  date_value?: string | number | null,
+  response_option?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteResponse
+
+`checklistItems.deleteResponse`
+
+Delete Checklist Item Response. Removes the Checklist Item Response for a specified Checklist Item.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.checklistItems.deleteResponse({ item_id: 706429, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `item_id` | `number` | Yes | Checklist Item ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`checklistItems.get`
+
+Show Checklist Item. Retrieves Checklist Item in a specified Checklist.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.checklistItems.get({
+	list_id: 216620,
+	id: 61714,
+	project_id: 6778,
+	section_id: 793139,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `list_id` | `number` | Yes | Checklist ID |
+| `id` | `number` | Yes | Item ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `section_id` | `number` | Yes | Checklist Section ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `details` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `responded_with` | `string \| number \| null` | No | — |
+| `origin_id` | `number \| string \| null \| null` | No | — |
+| `section_id` | `number \| string \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `observations` | `object[] \| null` | No | — |
+| `attachment_histories` | `object[] \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `histories` | `object[] \| null` | No | — |
+| `item_response` | `object \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+| `response` | `object \| null` | No | — |
+| `response_set` | `object \| null` | No | — |
+| `response_set_id` | `number \| string \| null \| null` | No | — |
+| `type` | `object \| null` | No | — |
+| `template_item_id` | `number \| string \| null \| null` | No | — |
+| `response_type_id` | `number \| string \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="observations full type">
+
+```text
+{
+  id?: number | string | null,
+  created_at?: string | number | null,
+  number?: string | number | null,
+  status?: string | number | null,
+  title?: string | number | null,
+  type?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  assignee?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null
+  } | null,
+  created_by?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachment_histories full type">
+
+```text
+{
+  id?: number | string | null,
+  created_at?: string | number | null,
+  created_by?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null
+  } | null,
+  attachment?: {
+    id?: number | string | null,
+    url?: string | number | null,
+    filename?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | number | null,
+  filename?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="histories full type">
+
+```text
+{
+  id?: number | string | null,
+  body?: string | number | null,
+  status?: string | number | null,
+  responded_with?: string | number | null,
+  created_at?: string | number | null,
+  created_by?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="item_response full type">
+
+```text
+{
+  item_id?: number | string | null,
+  status?: string | number | null,
+  responded_at?: string | number | null,
+  responder?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null
+  } | null,
+  item_type?: {
+    id?: number | string | null,
+    category?: string | number | null,
+    name?: string | number | null
+  } | null,
+  payload?: {
+    text_value?: string | number | null,
+    number_value?: number | string | null,
+    date_value?: string | number | null,
+    response_option?: {
+      id?: number | string | null,
+      name?: string | number | null
+    } | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  id?: number | string | null,
+  body?: string | number | null,
+  created_at?: string | number | null,
+  created_by?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="response full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  corresponding_status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="response_set full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  responses?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    corresponding_status?: string | null
+  }[] | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="type full type">
+
+```text
+{
+  id?: number | string | null,
+  category?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getResponse
+
+`checklistItems.getResponse`
+
+Show Checklist Item Response. Returns the Checklist Item Response for a specified Checklist Item.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.checklistItems.getResponse({ item_id: 706429, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `item_id` | `number` | Yes | Checklist Item ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `responded_at` | `string \| number \| null` | No | — |
+| `responder` | `object \| null` | No | — |
+| `item_type` | `object \| null` | No | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="responder full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  login?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="item_type full type">
+
+```text
+{
+  id?: number | string | null,
+  category?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payload full type">
+
+```text
+{
+  text_value?: string | number | null,
+  number_value?: number | string | null,
+  date_value?: string | number | null,
+  response_option?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInspections
+
+`checklistItems.listInspections`
+
+List Checklist (Inspections) Items. Lists Checklist (Inspections) Items in a specified Project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.checklistItems.listInspections({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  id?: number[],
+  updated_at?: string,
+  section_id?: number[],
+  list_id?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  details?: string | number | null,
+  company_template_item_details?: string | number | null,
+  item_response?: {
+    item_id?: number | string | null,
+    status?: string | number | null,
+    responded_at?: string | number | null,
+    responder?: {
+      id?: number | string | null,
+      login?: string | number | null,
+      name?: string | number | null
+    } | null,
+    item_type?: {
+      id?: number | string | null,
+      category?: string | number | null,
+      name?: string | number | null
+    } | null,
+    payload?: {
+      text_value?: string | number | null,
+      number_value?: number | string | null,
+      date_value?: string | number | null,
+      response_option?: {
+        id?: number | string | null,
+        name?: string | number | null
+      } | null
+    } | null
+  } | null | null,
+  list_id?: number | string | null,
+  name?: string | number | null,
+  position?: number | string | null,
+  number?: string | number | null,
+  relative_position?: number | string | null,
+  parent_item_id?: number | string | null,
+  responded_with?: string | number | null,
+  response?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    corresponding_status?: string | null
+  } | null | null,
+  response_set?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    active?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    responses?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      status?: string | null,
+      item_status_id?: number | string | null
+    }[] | null,
+    deletable?: boolean | null,
+    procore_standard?: boolean | null
+  } | null,
+  section_id?: number | string | null,
+  status?: string | null,
+  template_item_id?: number | string | null | null,
+  type?: {
+    id?: number | string | null,
+    category?: string | number | null,
+    name?: string | number | null
+  } | null,
+  display_conditions?: {
+    id?: number | string | null,
+    child_item_id?: number | string | null,
+    status_ids?: (number | string)[] | null,
+    response_option_ids?: (number | string)[] | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

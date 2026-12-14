@@ -1,0 +1,546 @@
+---
+title: "Publora API: Linkedin"
+sidebarTitle: "Linkedin"
+description: "Publora API reference for Linkedin: 10 `publora.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Publora API reference](/plugins/publora/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## accountStatistics
+
+`linkedin.accountStatistics`
+
+Totals or daily figures across all published LinkedIn posts of one account, optionally for a date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.publora.api.linkedin.accountStatistics({ platformId: 'linkedin-ABC123', aggregation: 'TOTAL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platformId` | `string` | Yes | Connection id from accounts.list (platformId) |
+| `queryType` | `IMPRESSION \| MEMBERS_REACHED \| RESHARE \| REACTION \| COMMENT` | No | — |
+| `queryTypes` | `(IMPRESSION \| MEMBERS_REACHED \| RESHARE \| REACTION \| COMMENT)[] \| ALL` | No | Several metrics at once, or "ALL" for all five |
+| `aggregation` | `TOTAL \| DAILY` | No | — |
+| `dateRange` | `object` | No | Date range as &#123; start: &#123;year, month, day&#125;, end: &#123;...&#125; &#125; |
+
+<AccordionGroup>
+<Accordion title="dateRange full type">
+
+```text
+{
+  start?: {
+    year: number,
+    month: number,
+    day: number
+  },
+  end?: {
+    year: number,
+    month: number,
+    day: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `metrics` | `Record<string, any> \| null` | No | — |
+| `aggregation` | `string \| null` | No | — |
+| `cached` | `boolean \| null` | No | — |
+
+
+
+---
+
+## addReaction
+
+`linkedin.addReaction`
+
+React to a LinkedIn post as the connected account (LIKE, PRAISE, EMPATHY, INTEREST, APPRECIATION or ENTERTAINMENT). The reaction is public.
+
+**Risk:** `write`
+
+```ts
+await corsair.publora.api.linkedin.addReaction({ postedId: 'urn:li:share:7000000000000000000', reactionType: 'LIKE', platformId: 'linkedin-ABC123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postedId` | `string` | Yes | LinkedIn post URN (postedId from posts.get) |
+| `reactionType` | `LIKE \| PRAISE \| EMPATHY \| INTEREST \| APPRECIATION \| ENTERTAINMENT` | Yes | — |
+| `platformId` | `string` | Yes | Connection id from accounts.list (platformId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `reaction` | `object \| null` | No | — |
+| `urnTranslated` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reaction full type">
+
+```text
+{
+  reactionType?: string | null,
+  actor?: string | null,
+  object?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="urnTranslated full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createComment
+
+`linkedin.createComment`
+
+Publish a comment, or a reply to a comment, on a LinkedIn post as the connected account. Supports @mentions and an image.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.publora.api.linkedin.createComment({ postedId: 'urn:li:share:7000000000000000000', message: 'Thanks for sharing', platformId: 'linkedin-ABC123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postedId` | `string` | Yes | LinkedIn post URN (postedId from posts.get) |
+| `message` | `string` | Yes | Comment text; may be empty only with imageUrl. Mentions: @&#123;urn:li:person:ID\|Name&#125; |
+| `platformId` | `string` | Yes | Connection id from accounts.list (platformId) |
+| `parentComment` | `string` | No | Comment URN to reply to |
+| `imageUrl` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `comment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comment full type">
+
+```text
+{
+  id?: string | null,
+  message?: string | null,
+  imageUrn?: string | null,
+  actor?: string | null,
+  object?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteComment
+
+`linkedin.deleteComment`
+
+Delete a comment from a LinkedIn post.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.publora.api.linkedin.deleteComment({ postedId: 'urn:li:share:7000000000000000000', commentId: 'COMMENT_ID', platformId: 'linkedin-ABC123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postedId` | `string` | Yes | LinkedIn post URN (postedId from posts.get) |
+| `commentId` | `string` | Yes | Comment id or URN |
+| `platformId` | `string` | Yes | Connection id from accounts.list (platformId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `deleted` | `string \| null` | No | — |
+
+
+
+---
+
+## followers
+
+`linkedin.followers`
+
+LinkedIn follower count (lifetime) or daily follower growth for a date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.publora.api.linkedin.followers({ platformId: 'linkedin-ABC123', period: 'lifetime' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platformId` | `string` | Yes | Connection id from accounts.list (platformId) |
+| `period` | `lifetime \| daily` | No | — |
+| `dateRange` | `object` | No | Date range as &#123; start: &#123;year, month, day&#125;, end: &#123;...&#125; &#125; |
+
+<AccordionGroup>
+<Accordion title="dateRange full type">
+
+```text
+{
+  start?: {
+    year: number,
+    month: number,
+    day: number
+  },
+  end?: {
+    year: number,
+    month: number,
+    day: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `followersCount` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `totalGrowth` | `number \| null` | No | — |
+| `cached` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  date?: string | null,
+  count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## mentionables
+
+`linkedin.mentionables`
+
+LinkedIn members you can @mention, collected from comments and reactions on connected company pages, each with a ready mention token. Paid plans only.
+
+**Risk:** `read`
+
+```ts
+await corsair.publora.api.linkedin.mentionables({ q: 'Jane', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | Name to search for |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `people` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="people full type">
+
+```text
+{
+  personId?: string | null,
+  name?: string | null,
+  profileUrl?: string | null,
+  profilePicture?: string | null,
+  source?: string | null,
+  lastSeenAt?: string | null,
+  mention?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## postStatistics
+
+`linkedin.postStatistics`
+
+Analytics for one LinkedIn post: impressions, members reached, reactions, comments and reshares. queryTypes "ALL" returns all five. Cached for 2 hours.
+
+**Risk:** `read`
+
+```ts
+await corsair.publora.api.linkedin.postStatistics({ postedId: 'urn:li:share:7000000000000000000', platformId: 'linkedin-ABC123', queryTypes: 'ALL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postedId` | `string` | Yes | LinkedIn post URN (postedId from posts.get) |
+| `platformId` | `string` | Yes | Connection id from accounts.list (platformId) |
+| `queryType` | `IMPRESSION \| MEMBERS_REACHED \| RESHARE \| REACTION \| COMMENT` | No | — |
+| `queryTypes` | `(IMPRESSION \| MEMBERS_REACHED \| RESHARE \| REACTION \| COMMENT)[] \| ALL` | No | Several metrics at once, or "ALL" for all five |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `metrics` | `Record<string, number> \| null` | No | — |
+| `cached` | `boolean \| null` | No | — |
+
+
+
+---
+
+## profileSummary
+
+`linkedin.profileSummary`
+
+LinkedIn profile summary: follower total and growth, plus aggregated post impressions, reactions, comments, reshares and reach.
+
+**Risk:** `read`
+
+```ts
+await corsair.publora.api.linkedin.profileSummary({ platformId: 'linkedin-ABC123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platformId` | `string` | Yes | Connection id from accounts.list (platformId) |
+| `dateRange` | `object` | No | Date range as &#123; start: &#123;year, month, day&#125;, end: &#123;...&#125; &#125; |
+
+<AccordionGroup>
+<Accordion title="dateRange full type">
+
+```text
+{
+  start?: {
+    year: number,
+    month: number,
+    day: number
+  },
+  end?: {
+    year: number,
+    month: number,
+    day: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `partialData` | `boolean \| null` | No | — |
+| `profile` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+{
+  followers?: {
+    total?: number | null,
+    periodGrowth?: number | null
+  } | null,
+  posts?: {
+    totalImpressions?: number | null,
+    totalReactions?: number | null,
+    totalComments?: number | null,
+    totalReshares?: number | null,
+    totalMembersReached?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  metric?: string | null,
+  error?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeReaction
+
+`linkedin.removeReaction`
+
+Remove the connected account's reaction from a LinkedIn post.
+
+**Risk:** `write`
+
+```ts
+await corsair.publora.api.linkedin.removeReaction({ postedId: 'urn:li:share:7000000000000000000', platformId: 'linkedin-ABC123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postedId` | `string` | Yes | LinkedIn post URN (postedId from posts.get) |
+| `platformId` | `string` | Yes | Connection id from accounts.list (platformId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `reaction` | `object \| null` | No | — |
+| `urnTranslated` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reaction full type">
+
+```text
+{
+  reactionType?: string | null,
+  actor?: string | null,
+  object?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="urnTranslated full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reshare
+
+`linkedin.reshare`
+
+Reshare a LinkedIn post to the connected account's feed (member or company page), with optional commentary. It is published right away.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.publora.api.linkedin.reshare({ platformId: 'linkedin-ABC123', parent: 'urn:li:share:7000000000000000000', commentary: 'Worth a read' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platformId` | `string` | Yes | Connection id from accounts.list (platformId) |
+| `parent` | `string` | Yes | URN of the LinkedIn post to reshare |
+| `commentary` | `string` | No | — |
+| `visibility` | `PUBLIC \| CONNECTIONS` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `reshare` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reshare full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,107 @@
+---
+title: "Hubstaff API: Screenshot Settings"
+sidebarTitle: "Screenshot Settings"
+description: "Hubstaff API reference for Screenshot Settings: 2 `hubstaff.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hubstaff API reference](/plugins/hubstaff/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`screenshotSettings.list`
+
+Returns the screenshot frequency setting for the organization's members. Results can be filtered to specific members with `user_ids`. When no filter is given, all members are returned. Only organization Owners and Managers may use this endpoint . Send pagination.next_page_start_id as page_start_id for the following page.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.screenshotSettings.list({ organization_id: 13 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `page_start_id` | `number` | No | The page start ID. |
+| `page_limit` | `number` | No | The default page size |
+| `user_ids` | `number[]` | No | List of user IDs |
+| `include` | `users[]` | No | Specify related data to side load. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  screenshot_settings?: {
+    user_id?: number | null,
+    screenshot_frequency?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`screenshotSettings.update`
+
+Sets the screenshot frequency for the organization's members. Allowed values depend on the plan: 0 (none) and 1, up to 3 with custom screenshot frequency, or up to 10 with the More Screenshots add-on. Values not permitted by the plan are rejected. Provide `user_ids` to update specific members. To change the organization-wide default instead — which cascades to every current and future member — set `apply_to_all_members` to `true` and omit `user_ids`. The organization-wide change is cautionary: the response reports `scope: "global"`, and for large organizations it is applied in the background. `user_ids` and `apply_to_all_members` are mutually exclusive, and exactly one of them must be given (this prevents an accidental org-wide change when filters are omitted). Only organization Owners and Managers may use this endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hubstaff.api.screenshotSettings.update({
+	organization_id: 13,
+	screenshot_frequency: 1,
+	user_ids: [12],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `screenshot_frequency` | `number` | Yes | Screenshots per 10 minutes; plan-dependent (up to 10 with More Screenshots) |
+| `user_ids` | `number[]` | No | Members to update. Mutually exclusive with apply_to_all_members. |
+| `apply_to_all_members` | `true` | No | Set to true to change the organization-wide default for all current and future members. Mutually exclusive with user_ids. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  screenshot_setting?: {
+    user_id?: number | null,
+    screenshot_frequency?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

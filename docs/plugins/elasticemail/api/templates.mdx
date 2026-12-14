@@ -1,0 +1,267 @@
+---
+title: "Elastic Email API: Templates"
+sidebarTitle: "Templates"
+description: "Elastic Email API reference for Templates: 5 `elasticemail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Elastic Email API reference](/plugins/elasticemail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`templates.create`
+
+Add a new Template. Required Access Level: ModifyTemplates.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticemail.api.templates.create({ Name: 'October newsletter' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | Template name |
+| `Subject` | `string` | No | Default subject of email. |
+| `Body` | `object[]` | No | Email content of this template |
+| `TemplateScope` | `Personal \| Global` | No | Visibility of a template |
+
+<AccordionGroup>
+<Accordion title="Body full type">
+
+```text
+{
+  ContentType: HTML | PlainText | AMP | CSS,
+  Content?: string,
+  Charset?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TemplateType` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | Template name |
+| `DateAdded` | `string \| null` | No | Date of creation in YYYY-MM-DDThh:ii:ss format |
+| `Subject` | `string \| null` | No | Default subject of email. |
+| `Body` | `object[] \| null` | No | Email content of this template |
+| `TemplateScope` | `string \| null` | No | Visibility of a template |
+
+<AccordionGroup>
+<Accordion title="Body full type">
+
+```text
+{
+  ContentType?: string | null,
+  Content?: string | null,
+  Charset?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`templates.delete`
+
+Delete template with the specified name. Required Access Level: ModifyTemplates.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.elasticemail.api.templates.delete({ name: 'October newsletter' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of template. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Elastic Email accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`templates.get`
+
+Load detailed information of the specified template. Required Access Level: ViewTemplates.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticemail.api.templates.get({ name: 'October newsletter' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of template. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TemplateType` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | Template name |
+| `DateAdded` | `string \| null` | No | Date of creation in YYYY-MM-DDThh:ii:ss format |
+| `Subject` | `string \| null` | No | Default subject of email. |
+| `Body` | `object[] \| null` | No | Email content of this template |
+| `TemplateScope` | `string \| null` | No | Visibility of a template |
+
+<AccordionGroup>
+<Accordion title="Body full type">
+
+```text
+{
+  ContentType?: string | null,
+  Content?: string | null,
+  Charset?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`templates.list`
+
+Returns a list of templates for the specified type. Required Access Level: ViewTemplates.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticemail.api.templates.list({
+	scopeType: ['Personal'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scopeType` | `(Personal \| Global)[]` | Yes | Return templates with specified scope only |
+| `templateTypes` | `(RawHTML \| DragDropEditor \| LandingPageEditor \| TemplateEditor \| FormTemplate \| LandingPageTemplate \| PaymentConfirmationTemplate \| LandingPageProductTemplate \| LandingPageCheckoutTemplate \| LandingPagePaymentConfirmationTemplate \| LandingPageNewsletterProductTemplate \| LandingPageNewsletterPaymentConfirmationTemplate \| NewsletterSubscriptionCancellationTemplate)[]` | No | Return templates with specified type only |
+| `limit` | `number` | No | Maximum number of returned items. |
+| `offset` | `number` | No | How many items should be returned ahead. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  TemplateType?: string | null,
+  Name?: string | null,
+  DateAdded?: string | null,
+  Subject?: string | null,
+  Body?: {
+    ContentType?: string | null,
+    Content?: string | null,
+    Charset?: string | null
+  }[] | null,
+  TemplateScope?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`templates.update`
+
+Update existing template, overwriting existing data. Required Access Level: ModifyTemplates.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticemail.api.templates.update({ name: 'October newsletter', Name: 'October newsletter' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of template. |
+| `Name` | `string` | Yes | Template name |
+| `Subject` | `string` | No | Default subject of email. |
+| `Body` | `object[]` | No | Email content of this template |
+| `TemplateScope` | `Personal \| Global` | No | Visibility of a template |
+
+<AccordionGroup>
+<Accordion title="Body full type">
+
+```text
+{
+  ContentType: HTML | PlainText | AMP | CSS,
+  Content?: string,
+  Charset?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TemplateType` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | Template name |
+| `DateAdded` | `string \| null` | No | Date of creation in YYYY-MM-DDThh:ii:ss format |
+| `Subject` | `string \| null` | No | Default subject of email. |
+| `Body` | `object[] \| null` | No | Email content of this template |
+| `TemplateScope` | `string \| null` | No | Visibility of a template |
+
+<AccordionGroup>
+<Accordion title="Body full type">
+
+```text
+{
+  ContentType?: string | null,
+  Content?: string | null,
+  Charset?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

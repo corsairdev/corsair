@@ -1,0 +1,814 @@
+---
+title: "TikTok Ads API: Automated Rules"
+sidebarTitle: "Automated Rules"
+description: "TikTok Ads API reference for Automated Rules: 8 `tiktokads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [TikTok Ads API reference](/plugins/tiktokads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bindRules
+
+`automatedRules.bindRules`
+
+Use this endpoint to bind objects to an existing rule, or unbind objects from a rule that they were previously bound to. Permission scope: Automated Rules &gt; Create and Update Automated Rules.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.automatedRules.bindRules({
+	advertiser_id: '7012345678901234567',
+	bind_info: [{
+		rule_id: '2b5a5c8f-d441-5d1b-b741-846ce4b29597',
+		dimension: 'CAMPAIGN',
+		dimension_ids: ['1790123456789012'],
+		bind_type: 'BIND',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `bind_info` | `object[]` | Yes | Information about binding. |
+| `lang` | `string` | No | Language of the returned messages. Enum values: `ZH` (Simplified Chinese), `EN` (English)(default), `JA` (Japanese). |
+
+<AccordionGroup>
+<Accordion title="bind_info full type">
+
+```text
+{
+  rule_id: string,
+  dimension: string,
+  dimension_ids: string[],
+  bind_type: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createRule
+
+`automatedRules.createRule`
+
+Use this endpoint to create automated rules. Important Currently, this endpoint is supported exclusively for direct advertisers. Automated rule notifications are routed directly to the developer's registered email address. Permission scope: Automated Rules &gt; Create and Update Automated Rules.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.automatedRules.createRule({
+	advertiser_id: '7012345678901234567',
+	rules: [{
+		apply_objects: [{
+			dimension: 'CAMPAIGN',
+			dimension_ids: [],
+			pre_condition_type: 'ALL_INACTIVE_CAMPAIGN',
+		}],
+		conditions: [{
+			subject_type: 'CLICK',
+			range_type: 'LIFETIME',
+			match_type: 'GT',
+			values: ['0'],
+		}],
+		actions: [{ subject_type: 'MESSAGE' }],
+		notification: { notification_type: 'TASK_FINISH' },
+		rule_exec_info: { exec_time_type: 'CUSTOM', exec_time: '12:00' },
+		name: '[API]Automated Rule-example',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID |
+| `rules` | `object[]` | No | List of rules |
+| `lang` | `string` | No | Language of the error messages. Enum values: `ZH` (Simplified Chinese), `EN` (English)(default), `JA` (Japanese). |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  apply_objects: {
+    dimension: string,
+    dimension_ids?: string[],
+    pre_condition_type: string
+  }[],
+  conditions: {
+    subject_type: string,
+    range_type?: string,
+    match_type?: string,
+    values?: string[],
+    calculation_type?: string
+  }[],
+  actions: {
+    subject_type: string,
+    action_type?: string,
+    value_type?: string,
+    value?: {
+      value?: number,
+      limit?: number
+    },
+    frequency_info?: {
+      type?: string,
+      custom_frequency_type?: string,
+      time?: number,
+      count?: number
+    }
+  }[],
+  notification: {
+    notification_type: string,
+    email_setting?: {
+      notification_period?: string,
+      email_exec_time?: string[],
+      no_result_notification?: boolean,
+      mute_option?: string
+    }
+  },
+  rule_exec_info: {
+    exec_time_type: string,
+    exec_time?: string,
+    time_period_info?: {
+      num?: any[],
+      start_time?: string,
+      end_time?: string,
+      date_type?: string
+    }[]
+  },
+  tzone?: string,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  rule_ids?: any[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRule
+
+`automatedRules.getRule`
+
+Use this endpoint to get rules by rule IDs. Permission scope: Automated Rules &gt; Read Automated Rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.automatedRules.getRule({
+	advertiser_id: '7012345678901234567',
+	rule_ids: ['7012345678901230000'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID |
+| `rule_ids` | `string[]` | Yes | IDs of the rules that you want to get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null,
+  rules?: (
+    {
+      apply_objects?: (
+        {
+          dimesion?: any | null,
+          dimension_ids?: any[] | null | null,
+          pre_condition_type?: any | null,
+          bind_type?: any | null
+        } | null
+      )[] | null | null,
+      conditions?: (
+        {
+          subject_type?: any | null,
+          range_type?: any | null,
+          match_type?: any | null,
+          values?: any[] | null | null,
+          calculation_type?: any | null
+        } | null
+      )[] | null | null,
+      action?: (
+        {
+          subject_type?: any | null,
+          action_type?: any | null,
+          value_type?: any | null,
+          value?: {
+          } | null | null,
+          frequency_info?: {
+            type?: any | null,
+            custom_frequency_type?: any | null,
+            time?: any | null,
+            count?: any | null
+          } | null | null
+        } | null
+      )[] | null | null,
+      notification?: {
+        notification_type?: any | null,
+        email_setting?: {
+          notification_period?: any | null,
+          email_exec_time?: any[] | null | null,
+          no_result_notification?: any | null
+        } | null | null
+      } | null | null,
+      rule_exec_info?: {
+        exec_time_type?: any | null,
+        exec_time?: any | null,
+        time_period_info?: (
+          {
+            num?: any[] | null | null,
+            start_time?: any | null,
+            end_time?: any | null,
+            date_type?: any | null
+          } | null
+        )[] | null | null
+      } | null | null,
+      last_check_result_summary?: {
+        check_datetime?: any | null,
+        exec_datetime?: any | null,
+        change_success?: any | null,
+        no_change?: any | null,
+        change_fail?: any | null,
+        task_exec_id?: any | null
+      } | null | null,
+      rule_id?: any | null,
+      name?: any | null,
+      rule_status?: any | null,
+      create_datetime?: any | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRuleResult
+
+`automatedRules.getRuleResult`
+
+Use this endpoint to get rule execution results by execution IDs. Permission scope: Automated Rules &gt; Read Automated Rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.automatedRules.getRuleResult({
+	advertiser_id: '7012345678901234567',
+	result_detail: [{ exec_id: '5a0d1ed9-de15-5bcc-9535-8078a44fad60', rule_id: '2b5a5c8f-d441-5d1b-b741-846ce4b29597' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `result_detail` | `object[]` | Yes | Result details. |
+| `lang` | `string` | No | Language of the execution results. Enum values: `ZH` (Simplified Chinese), `EN` (English)(default), `JA` (Japanese). |
+
+<AccordionGroup>
+<Accordion title="result_detail full type">
+
+```text
+{
+  exec_id: string,
+  rule_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  result_details?: (
+    {
+      rule_id?: any | null,
+      exec_id?: any | null,
+      action_subject_type?: any | null,
+      status?: any | null,
+      error_message?: any | null,
+      object_dimension?: any | null,
+      object_dimension_id?: any | null,
+      object_name?: any | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRule
+
+`automatedRules.listRule`
+
+Use this endpoint to get rules based on the values of certain filters. Permission scope: Automated Rules &gt; Read Automated Rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.automatedRules.listRule({ advertiser_id: '7012345678901234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID |
+| `filtering` | `object` | No | Filters. |
+| `tzone` | `string` | No | If provided, all the time information in the response (`create_datetime`, `email_exec_time`, `check_datetime`, `exec_datetime`) will be shown in user specified timezone. For acceptable timezone code, see Time Zone. |
+| `page` | `number` | No | Current page number. Default: 1 |
+| `page_size` | `number` | No | Page size. Default: 10 |
+
+<AccordionGroup>
+<Accordion title="filtering full type">
+
+```text
+{
+  status?: string,
+  rule_info?: string[],
+  data_dimension?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  rules?: (
+    {
+      apply_objects?: (
+        {
+          dimesion?: any | null,
+          dimension_ids?: any[] | null | null,
+          pre_condition_type?: any | null,
+          bind_type?: any | null
+        } | null
+      )[] | null | null,
+      conditions?: (
+        {
+          subject_type?: any | null,
+          range_type?: any | null,
+          match_type?: any | null,
+          values?: any[] | null | null,
+          calculation_type?: any | null
+        } | null
+      )[] | null | null,
+      action?: (
+        {
+          subject_type?: any | null,
+          action_type?: any | null,
+          value_type?: any | null,
+          value?: {
+          } | null | null,
+          frequency_info?: {
+            type?: any | null,
+            custom_frequency_type?: any | null,
+            time?: any | null,
+            count?: any | null
+          } | null | null
+        } | null
+      )[] | null | null,
+      notification?: {
+        notification_type?: any | null,
+        email_setting?: {
+          notification_period?: any | null,
+          email_exec_time?: any[] | null | null,
+          no_result_notification?: any | null
+        } | null | null
+      } | null | null,
+      rule_exec_info?: {
+        exec_time_type?: any | null,
+        exec_time?: any | null,
+        time_period_info?: (
+          {
+            num?: any[] | null | null,
+            start_time?: any | null,
+            end_time?: any | null,
+            date_type?: any | null
+          } | null
+        )[] | null | null
+      } | null | null,
+      last_check_result_summary?: {
+        check_datetime?: any | null,
+        exec_datetime?: any | null,
+        change_success?: any | null,
+        no_change?: any | null,
+        change_fail?: any | null,
+        task_exec_id?: any | null
+      } | null | null,
+      rule_id?: any | null,
+      name?: any | null,
+      rule_status?: any | null,
+      create_datetime?: any | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRuleResult
+
+`automatedRules.listRuleResult`
+
+Use this endpoint to get the execution results of rules based on the values of certain filters. Permission scope: Automated Rules &gt; Read Automated Rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.automatedRules.listRuleResult({ advertiser_id: '7012345678901234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID |
+| `filtering` | `object` | No | Filters |
+| `page` | `number` | No | Current page number. Default: 1 |
+| `page_size` | `number` | No | Page size. Default: 10 |
+| `lang` | `string` | No | Language of the error messages. Enum values: `EN` (default value), `ZH`,` JA`. |
+
+<AccordionGroup>
+<Accordion title="filtering full type">
+
+```text
+{
+  status?: string,
+  rule_info?: string[],
+  action?: string,
+  time?: string[],
+  data_dimension?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null,
+  rules?: (
+    {
+      apply_objects?: (
+        {
+          dimesion?: any | null,
+          dimension_ids?: any[] | null | null,
+          pre_condition_type?: any | null,
+          bind_type?: any | null
+        } | null
+      )[] | null | null,
+      conditions?: (
+        {
+          subject_type?: any | null,
+          range_type?: any | null,
+          match_type?: any | null,
+          values?: any[] | null | null,
+          calculation_type?: any | null
+        } | null
+      )[] | null | null,
+      action?: (
+        {
+          subject_type?: any | null,
+          action_type?: any | null,
+          value_type?: any | null,
+          value?: {
+          } | null | null,
+          frequency_info?: {
+            type?: any | null,
+            custom_frequency_type?: any | null,
+            time?: any | null,
+            count?: any | null
+          } | null | null
+        } | null
+      )[] | null | null,
+      notification?: {
+        notification_type?: any | null,
+        email_setting?: {
+          notification_period?: any | null,
+          email_exec_time?: any[] | null | null,
+          no_result_notification?: any | null
+        } | null | null
+      } | null | null,
+      rule_exec_info?: {
+        exec_time_type?: any | null,
+        exec_time?: any | null,
+        time_period_info?: (
+          {
+            num?: any[] | null | null,
+            start_time?: any | null,
+            end_time?: any | null,
+            date_type?: any | null
+          } | null
+        )[] | null | null
+      } | null | null,
+      last_check_result_summary?: {
+        check_datetime?: any | null,
+        exec_datetime?: any | null,
+        change_success?: any | null,
+        no_change?: any | null,
+        change_fail?: any | null,
+        task_exec_id?: any | null
+      } | null | null,
+      rule_id?: any | null,
+      name?: any | null,
+      rule_status?: any | null,
+      create_datetime?: any | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateRule
+
+`automatedRules.updateRule`
+
+Use this endpoint to update the details of rules. Permission scope: Automated Rules &gt; Create and Update Automated Rules.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.automatedRules.updateRule({ advertiser_id: '7012345678901234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID |
+| `rules` | `object[]` | No | List of rules |
+| `lang` | `string` | No | Language of the error messages. Enum values: `ZH` (Simplified Chinese), `EN` (English)(default), `JA` (Japanese). |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  apply_objects: {
+    dimension: string,
+    dimension_ids?: string[],
+    pre_condition_type: string
+  }[],
+  conditions: {
+    subject_type: string,
+    range_type?: string,
+    match_type?: string,
+    values?: string[],
+    calculation_type?: string
+  }[],
+  actions: {
+    subject_type: string,
+    action_type?: string,
+    value_type?: string,
+    value?: {
+      value?: number,
+      limit?: number,
+      use_limit?: boolean
+    },
+    frequency_info?: {
+      type?: string,
+      custom_frequency_type?: string,
+      time?: number,
+      count?: number
+    }
+  }[],
+  notification: {
+    notification_type: string,
+    email_setting?: {
+      notification_period?: string,
+      email_exec_time?: string[],
+      no_result_notification?: boolean,
+      mute_option?: string
+    }
+  },
+  rule_exec_info: {
+    exec_time_type: string,
+    exec_time?: string,
+    time_period_info?: {
+      num?: any[],
+      start_time?: string,
+      end_time?: string,
+      date_type?: string
+    }[]
+  },
+  tzone?: string,
+  rule_id: string,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  rule_ids?: any[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateRuleStatus
+
+`automatedRules.updateRuleStatus`
+
+Use this endpoint to turn on, turn off, or delete a group of rules. If updating the status of one rule fails, the whole operation will fail. If it happens, no rules will be updated. Permission scope: Automated Rules &gt; Create and Update Automated Rules.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.automatedRules.updateRuleStatus({
+	advertiser_id: '7012345678901234567',
+	rule_ids: ['7012345678901230000'],
+	operate_type: 'TURN_ON',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `rule_ids` | `string[]` | Yes | IDs of the rules that you want to update status. |
+| `operate_type` | `string` | Yes | Operation type. Enum values: `TURN_ON`, `TURN_OFF`, `DELETE`. |
+| `lang` | `string` | No | Language of the response error message if there is an error occurred. Enum values: `ZH` (Simplified Chinese), `EN` (English)(default), `JA` (Japanese). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  rule_ids?: any[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

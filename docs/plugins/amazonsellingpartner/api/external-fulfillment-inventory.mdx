@@ -1,0 +1,105 @@
+---
+title: "Amazon Selling Partner API: External Fulfillment Inventory"
+sidebarTitle: "External Fulfillment Inventory"
+description: "Amazon Selling Partner API reference for External Fulfillment Inventory: 1 `amazonsellingpartner.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## batchInventory
+
+`externalFulfillmentInventory.batchInventory`
+
+Make up to 10 inventory requests. The response includes the set of responses that correspond to requests. The response for each successful request in the set includes the inventory count for the provided `sku` and `locationId` pair. Body: requests. Sets the quantities Amazon sells from the seller's locations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.externalFulfillmentInventory.batchInventory({
+	requests: [{
+		method: 'POST',
+		uri: '/inventory/update?locationId=EXSB&skuId=efptestsku1',
+		body: {
+			quantity: 15,
+			clientSequenceNumber: 12345678,
+			marketplaceAttributes: { marketplaceId: 'AXJDDKDFDKDF', channelName: 'FBA' },
+		},
+	}, {
+		method: 'POST',
+		uri: '/inventory/fetch?locationId=EXSB&skuId=efptestsku2',
+		body: {
+			marketplaceAttributes: { marketplaceId: 'AXJDDKDFDKDF', channelName: 'FBA' },
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requests` | `object[]` | No | A list of inventory requests. |
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```text
+{
+  uri: string,
+  method: GET | POST,
+  body?: {
+    clientSequenceNumber?: number,
+    quantity?: number,
+    marketplaceAttributes?: {
+      channelName?: FBA | MFN | DF,
+      marketplaceId?: string
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `responses` | `object[] \| null` | No | A list of inventory request responses. |
+
+<AccordionGroup>
+<Accordion title="responses full type">
+
+```text
+{
+  status?: {
+    statusCode?: number | null,
+    reasonPhrase?: string | null
+  } | null,
+  body?: {
+    clientSequenceNumber?: number | null,
+    locationId?: string | null,
+    skuId?: string | null,
+    sellableQuantity?: number | null,
+    reservedQuantity?: number | null,
+    marketplaceAttributes?: {
+      channelName?: string | null,
+      marketplaceId?: string | null
+    } | null,
+    actionableErrors?: {
+      errorType?: string | null,
+      errorSubType?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,159 @@
+---
+title: "Greenhouse API: Scorecard Question Candidate Attributes"
+sidebarTitle: "Scorecard Question Candidate Attributes"
+description: "Greenhouse API reference for Scorecard Question Candidate Attributes: 3 `greenhouse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`scorecardQuestionCandidateAttributes.create`
+
+Links an interview kit question to an attribute on its job's scorecard and returns the link. It also adds the attribute to the kit's focus attributes if needed, and returns that focus attribute's id. To record an interviewer's rating of an attribute, use `POST /v3/scorecard_candidate_attributes`. The user must be a Site Admin, or a Job Admin who can edit the job's interview plan. Requires harvest:scorecard_question_candidate_attributes:create.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.scorecardQuestionCandidateAttributes.create({ scorecard_question_id: 1, job_candidate_attribute_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scorecard_question_id` | `number` | Yes | Id of the `scorecard_question` to link, from `GET /v3/scorecard_questions`. Instruction lines (`answer_type` is `instruction`) can't be linked. |
+| `job_candidate_attribute_id` | `number` | Yes | Id of the `job_candidate_attribute` to link the question to, from `GET /v3/job_candidate_attributes`. It must be active and on the scorecard of the question's job. Linking also makes it a focus attribute for the question's interview kit, if it isn't one already. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `scorecard_question_id` | `number \| null` | No | Id of the `scorecard_question` that evaluates this candidate attribute. Each row links one scorecard question to one focus attribute; the same question can be linked to multiple focus attributes (and vice versa) through additional rows. |
+| `focus_candidate_attribute_id` | `number \| null` | No | Id of the `focus_candidate_attribute` this scorecard question is asking interviewers to assess. Despite the resource name, the foreign key points to a focus attribute (per interview kit) — not directly to a `job_candidate_attribute` or `candidate_attribute_type`. To get the attribute's display name or type, follow the chain `focus_candidate_attribute` → `job_candidate_attribute` → `candidate_attribute_type`. |
+
+
+
+---
+
+## list
+
+`scorecardQuestionCandidateAttributes.list`
+
+Lists the links between scorecard questions and the focus attributes they ask interviewers to assess. For interviewers' ratings of attributes, use `GET /v3/scorecard_candidate_attributes`. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:scorecard_question_candidate_attributes:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.scorecardQuestionCandidateAttributes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `scorecard_question_ids` | `number[]` | No | Comma separated list |
+| `focus_candidate_attribute_ids` | `number[]` | No | Return only scorecard question candidate attributes that link to these focus candidate attribute ids. Focus candidate attributes are the rubric items selected on an interview kit; this join records which scorecard questions score which focus candidate attributes. |
+| `fields` | `(created_at \| focus_candidate_attribute_id \| id \| scorecard_question_id \| updated_at)[]` | No | Comma separated list of fields to return |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  scorecard_question_id?: number | null,
+  focus_candidate_attribute_id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`scorecardQuestionCandidateAttributes.update`
+
+Moves a kit question's link to another attribute on the job's scorecard and returns the link, keeping its `id`. It also adds the new attribute to the kit's focus attributes if needed. The old attribute stays a focus attribute. To change an interviewer's rating of an attribute, use `PATCH /v3/scorecard_candidate_attributes/{id}`. The user must be a Site Admin, or a Job Admin who can edit the job's interview plan. Requires harvest:scorecard_question_candidate_attributes:update.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.scorecardQuestionCandidateAttributes.update({ id: 42, job_candidate_attribute_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `job_candidate_attribute_id` | `number` | Yes | Id of the `job_candidate_attribute` to move the link to, from `GET /v3/job_candidate_attributes`. It must be an active attribute on the scorecard of the question's job. Moving the link makes this attribute a focus attribute for the question's interview kit. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `scorecard_question_id` | `number \| null` | No | Id of the `scorecard_question` that evaluates this candidate attribute. Each row links one scorecard question to one focus attribute; the same question can be linked to multiple focus attributes (and vice versa) through additional rows. |
+| `focus_candidate_attribute_id` | `number \| null` | No | Id of the `focus_candidate_attribute` this scorecard question is asking interviewers to assess. Despite the resource name, the foreign key points to a focus attribute (per interview kit) — not directly to a `job_candidate_attribute` or `candidate_attribute_type`. To get the attribute's display name or type, follow the chain `focus_candidate_attribute` → `job_candidate_attribute` → `candidate_attribute_type`. |
+
+
+
+---
+

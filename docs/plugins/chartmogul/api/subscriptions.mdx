@@ -1,0 +1,205 @@
+---
+title: "ChartMogul API: Subscriptions"
+sidebarTitle: "Subscriptions"
+description: "ChartMogul API reference for Subscriptions: 4 `chartmogul.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ChartMogul API reference](/plugins/chartmogul/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## attributes
+
+`subscriptions.attributes`
+
+Add Custom Attributes to a Subscription. ChartMogul POST /v1/subscriptions/&#123;subscription_uuid&#125;/attributes/custom.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.subscriptions.attributes({
+	subscription_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	custom: [{ type: 'String', key: 'channel', value: 'Facebook' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_uuid` | `string` | Yes | — |
+| `custom` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="custom full type">
+
+```text
+{
+  type: string,
+  key: string,
+  value: string | number | boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom full type">
+
+```text
+{
+  pre_sold?: boolean | null,
+  renewal_owner?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## connect
+
+`subscriptions.connect`
+
+Connect Subscriptions. ChartMogul POST /v1/customers/&#123;customer_uuid&#125;/connect_subscriptions.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chartmogul.api.subscriptions.connect({
+	customer_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	subscriptions: [{ data_source_uuid: 'ds_fef05d54-47b4-431b-aed2-eb6b9e545430', external_id: 'sub_0001' }, { data_source_uuid: 'ds_fef05d54-47b4-431b-aed2-eb6b9e545430', external_id: 'sub_0002' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_uuid` | `string` | Yes | — |
+| `subscriptions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="subscriptions full type">
+
+```text
+(
+  {
+    data_source_uuid: string,
+    external_id: string
+  } | {
+    data_source_uuid: string,
+    uuid: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## disconnect
+
+`subscriptions.disconnect`
+
+Disconnect Subscriptions. ChartMogul POST /v1/customers/&#123;customer_uuid&#125;/disconnect_subscriptions.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.subscriptions.disconnect({
+	customer_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	subscriptions: [{ data_source_uuid: 'ds_fef05d54-47b4-431b-aed2-eb6b9e545430', external_id: 'sub_0001' }, { data_source_uuid: 'ds_fef05d54-47b4-431b-aed2-eb6b9e545430', external_id: 'sub_0002' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_uuid` | `string` | Yes | — |
+| `subscriptions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="subscriptions full type">
+
+```text
+(
+  {
+    data_source_uuid: string,
+    external_id: string
+  } | {
+    data_source_uuid: string,
+    uuid: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`subscriptions.list`
+
+List Customer Subscriptions. ChartMogul GET /v1/customers/&#123;customer_uuid&#125;/subscriptions.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.subscriptions.list({ customer_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_uuid` | `string` | Yes | — |
+| `cursor` | `string` | No | A value that fetches the next page of Customer Subscriptions. To fetch the next page of Customer Subscriptions, set cursor to the value received in the previous page response. |
+| `per_page` | `number` | No | A limit on number of customers to return per page. The default and maximum value is 200 . |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

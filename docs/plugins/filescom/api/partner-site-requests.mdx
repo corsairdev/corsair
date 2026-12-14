@@ -1,0 +1,239 @@
+---
+title: "Files.com API: Partner Site Requests"
+sidebarTitle: "Partner Site Requests"
+description: "Files.com API reference for Partner Site Requests: 6 `filescom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Files.com API reference](/plugins/filescom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approve.create
+
+`partnerSiteRequests.approve.create`
+
+Approve partner site request.
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.partnerSiteRequests.approve.create({ pairing_key: 'Quarterly planning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pairing_key` | `string` | Yes | Pairing key for the partner site request |
+| `partner_id` | `number` | No | ID of an existing Partner on this site, with the host role, that represents the requesting organization. The connection binds to that Partner and makes it host_and_guest. When omitted, a guest Partner named after the host site is created. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`partnerSiteRequests.create`
+
+Create Partner Site Request.
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.partnerSiteRequests.create({ host_partner_id: 1, guest_site_url: 'https://docs.corsair.dev/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host_partner_id` | `number` | Yes | Host Partner ID to link with |
+| `guest_site_url` | `string` | Yes | Guest Site URL to link to |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Partner Site Request ID |
+| `host_partner_id` | `number \| null` | No | Host Partner ID |
+| `guest_site_url` | `string \| null` | No | Guest Site URL |
+| `status` | `string \| null` | No | Request status (pending, approved, rejected) |
+| `host_site_name` | `string \| null` | No | Host Site Name |
+| `pairing_key` | `string \| null` | No | Pairing key used to approve this request on the Guest Site |
+| `created_at` | `string \| null` | No | Request creation date/time |
+| `updated_at` | `string \| null` | No | Request last updated date/time |
+
+
+
+---
+
+## delete
+
+`partnerSiteRequests.delete`
+
+Delete Partner Site Request.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.filescom.api.partnerSiteRequests.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Partner Site Request ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## findByPairingKey.get
+
+`partnerSiteRequests.findByPairingKey.get`
+
+Find partner site request by pairing key.
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.partnerSiteRequests.findByPairingKey.get({ pairing_key: 'Quarterly planning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pairing_key` | `string` | Yes | Pairing key for the partner site request |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`partnerSiteRequests.list`
+
+List Partner Site Requests.
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.partnerSiteRequests.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+| `sort_by` | `object` | No | If set, sort records by the specified field in either `asc` or `desc` direction. Valid fields are `host_partner_id`. |
+| `filter` | `object` | No | If set, return records where the specified field is equal to the supplied value. Valid fields are `host_partner_id`. |
+
+<AccordionGroup>
+<Accordion title="sort_by full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  host_partner_id?: number | null,
+  guest_site_url?: string | null,
+  status?: string | null,
+  host_site_name?: string | null,
+  pairing_key?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reject.create
+
+`partnerSiteRequests.reject.create`
+
+Reject partner site request.
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.partnerSiteRequests.reject.create({ pairing_key: 'Quarterly planning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pairing_key` | `string` | Yes | Pairing key for the partner site request |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+

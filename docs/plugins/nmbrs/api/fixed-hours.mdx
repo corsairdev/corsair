@@ -1,0 +1,216 @@
+---
+title: "Nmbrs API: Fixed Hours"
+sidebarTitle: "Fixed Hours"
+description: "Nmbrs API reference for Fixed Hours: 3 `nmbrs.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Nmbrs API reference](/plugins/nmbrs/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`fixedHours.create`
+
+Create fixed hours into an employee. The fixed hours components are applied to the period they are created and to further periods until the end year and end period is specified. For example, if the employee has some kind of travel allowance that must be on his payslip every period, it can be created as a fixed hour.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nmbrs.api.fixedHours.create({
+	employeeId: 'ecbf546b-5c94-4eec-8557-32f5b65d30e2',
+	hourCode: 2100,
+	hours: 40,
+	costCenterId: 'aa506564-d1db-4fa8-83dc-d68db4cfcd82',
+	costUnitId: 'd8ac6afb-2ac6-43bf-9880-2d382cdace43',
+	comment: 'Regular working hours with full details',
+	endYear: 2025,
+	endPeriod: 12,
+	periodDetails: {
+		period: { year: 2025, period: 1 },
+		unprotectedMode: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Unique identifier of the employee |
+| `hourCode` | `number` | Yes | Code of the hour component |
+| `hours` | `number` | Yes | Amount of hours to be registered on this hour component |
+| `costCenterId` | `string \| null` | No | — |
+| `costUnitId` | `string \| null` | No | — |
+| `comment` | `string \| null` | No | Comment of the hour component |
+| `endYear` | `number` | No | End year. Until which year the hour component is valid. |
+| `endPeriod` | `number` | No | End period. Until which period the hour component is valid. |
+| `periodDetails` | `object` | No | If no period is specified, it will be added to the current period. |
+
+<AccordionGroup>
+<Accordion title="periodDetails full type">
+
+```text
+{
+  period?: {
+    year?: number,
+    period?: number
+  },
+  unprotectedMode?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  hourComponentId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByEmployee
+
+`fixedHours.listByEmployee`
+
+Get fixed hour components of an employee. The fixed hours components are applied to the period they are added into and to further periods until the end year and end period is specified. For example, if the employee has some kind of travel allowance that must be on his payslip every period, it can be added as a fixed hour.
+
+**Risk:** `read`
+
+```ts
+await corsair.nmbrs.api.fixedHours.listByEmployee({ employeeId: 'ecbf546b-5c94-4eec-8557-32f5b65d30e2', pageNumber: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Unique identifier of the employee |
+| `year` | `number` | No | Year of the search (use together with the period). If empty, returns the current period. |
+| `period` | `number` | No | Period of the search (use together with the year). If empty, returns the current period. |
+| `pageNumber` | `number` | No | Number of the page to be retrieved |
+| `pageSize` | `number` | No | Size of the page. Max 100. |
+| `createdFrom` | `string` | No | Filter for results starting from this createdAt date |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  pagination?: {
+    pageNumber?: number | null,
+    pageSize?: number | null,
+    firstPage?: string | null,
+    lastPage?: string | null,
+    totalPages?: number | null,
+    totalRecords?: number | null,
+    nextPage?: string | null | null,
+    previousPage?: string | null | null
+  } | null,
+  data?: {
+    hourComponentId?: string | null,
+    hourCode?: number | null,
+    hourCodeDescription?: string | null,
+    hours?: number | null,
+    costCenterId?: string | null | null,
+    costUnitId?: string | null | null,
+    comment?: string | null | null,
+    endYear?: number | null | null,
+    endPeriod?: number | null | null,
+    createdAt?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`fixedHours.update`
+
+Update an employee fixed hours component.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nmbrs.api.fixedHours.update({ employeeId: 'ecbf546b-5c94-4eec-8557-32f5b65d30e2', hourComponentId: '5b6a77c7-6abe-4f31-93dc-2692169e3ea4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Unique identifier of the employee |
+| `hourComponentId` | `string` | Yes | — |
+| `hourCode` | `number \| null` | No | Code of the hour component |
+| `hours` | `number \| null` | No | Amount of hours to be registered on this hour component |
+| `costCenterId` | `string \| null` | No | — |
+| `costUnitId` | `string \| null` | No | — |
+| `comment` | `string \| null` | No | Comment of the hour component |
+| `endYear` | `number \| null` | No | End year. Until which year the hour component is valid. |
+| `endPeriod` | `number \| null` | No | End period. Until which period the hour component is valid. |
+| `periodDetails` | `object` | No | If no period is specified, it will be added to the current period. |
+
+<AccordionGroup>
+<Accordion title="periodDetails full type">
+
+```text
+{
+  period?: {
+    year?: number,
+    period?: number
+  },
+  unprotectedMode?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  hourComponentId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

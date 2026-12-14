@@ -1,0 +1,139 @@
+---
+title: "Deel API: Ats Feedbacks"
+sidebarTitle: "Ats Feedbacks"
+description: "Deel API reference for Ats Feedbacks: 1 `deel.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`atsFeedbacks.list`
+
+Lists interview feedback across the candidates and jobs of the organization. Use it to follow up on hiring decisions, for example to see which reviewers still owe feedback or what they recommended, without reading each application one by one. Deel scopes: ats:read, worker:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.atsFeedbacks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_ids` | `string[]` | No | Filter feedback by job IDs. |
+| `application_ids` | `string[]` | No | Filter feedback by application IDs. |
+| `candidate_ids` | `string[]` | No | Filter feedback by candidate IDs. |
+| `reviewer_hris_organization_user_ids` | `string[]` | No | Filter feedback by the HRIS organization user IDs of the reviewers (interviewers) who owe or submitted it. |
+| `interview_plan_stage_ids` | `string[]` | No | Filter feedback by the interview plan stage of the activity it belongs to (stage ids from GET /rest/ats/jobs/&#123;job_id&#125;/interview-plan-stages). |
+| `scheduled_interview_ids` | `string[]` | No | Filter feedback by the scheduled interview it was collected for (ids from GET /rest/ats/interviews). |
+| `status` | `SUBMITTED \| NOT_SUBMITTED` | No | — |
+| `activity_type` | `INTERVIEW_SCHEDULING \| APPLICATION_EVALUATION \| EXERCISE \| QUESTIONNAIRE` | No | — |
+| `submitted_after` | `string` | No | Return feedback submitted at or after this ISO 8601 datetime. |
+| `submitted_before` | `string` | No | Return feedback submitted at or before this ISO 8601 datetime. |
+| `updated_after` | `string` | No | Return feedback updated strictly after this ISO 8601 datetime (incremental sync). |
+| `include` | `FORM_RESPONSES[]` | No | Optional expansions. FORM_RESPONSES embeds the submitted scorecard answers (caps limit at 50). |
+| `should_hide_sensitive_fields` | `boolean` | No | When true (default), form responses marked as sensitive are omitted. |
+| `sort_order` | `NEWEST_FIRST \| OLDEST_FIRST` | No | — |
+| `cursor` | `string` | No | Pagination cursor returned by a previous response. |
+| `limit` | `number` | No | Maximum number of feedback records per page (1-100; 1-50 with include=FORM_RESPONSES). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Page of feedback records. |
+| `has_more` | `boolean \| null` | No | Whether more pages are available beyond the current page. |
+| `next_cursor` | `string \| null \| null` | No | Cursor to fetch the next page; null when there are no more pages. |
+| `total_count` | `number \| null` | No | Total number of feedback records matching the filters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  reviewer?: {
+    reviewer_profile?: {
+      type?: string | null,
+      country?: string | null | null,
+      pic_url?: string | null | null,
+      full_name?: string | null,
+      job_title?: string | null | null,
+      last_name?: string | null,
+      first_name?: string | null,
+      work_email?: string | null | null,
+      hris_organization_user_id?: string | null
+    } | null | null,
+    participant_hris_organization_user_id?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  application?: {
+    id?: string | null,
+    job?: {
+      id?: string | null,
+      title?: string | null
+    } | null,
+    candidate?: {
+      id?: string | null,
+      email?: string | null,
+      last_name?: string | null,
+      first_name?: string | null
+    } | null,
+    current_application_interview_plan_stage?: {
+      id?: string | null,
+      interview_plan_stage?: {
+        id?: string | null,
+        name?: string | null
+      } | null | null
+    } | null | null
+  } | null,
+  submitted_at?: string | null | null,
+  activity_type?: string | null | null,
+  feedback_form?: {
+    id?: string | null,
+    title?: string | null
+  } | null,
+  form_responses?: {
+    answer?: string | number | boolean | any[] | Record<string, any> | null,
+    question_text?: string | null,
+    question_type?: string | null
+  }[] | null | null,
+  scheduled_interview?: {
+    id?: string | null,
+    ends_at?: string | null | null,
+    starts_at?: string | null | null,
+    status_enum?: string | null,
+    has_happened?: boolean | null
+  } | null | null,
+  interview_plan_stage?: {
+    id?: string | null,
+    name?: string | null,
+    category_type_slug?: string | null
+  } | null | null,
+  overall_recommendation?: {
+    scale_id?: string | null,
+    scale_title?: string | null | null,
+    scale_item_id?: string | null,
+    scale_item_label?: string | null,
+    scale_items_count?: number | null,
+    scale_item_position?: number | null
+  } | null | null,
+  application_activity_id?: string | null,
+  application_interview_plan_stage_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

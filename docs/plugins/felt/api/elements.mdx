@@ -1,0 +1,252 @@
+---
+title: "Felt API: Elements"
+sidebarTitle: "Elements"
+description: "Felt API reference for Elements: 6 `felt.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Felt API reference](/plugins/felt/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`elements.delete`
+
+Delete a drawn element from a map; the element id is the feature's `felt:id` property
+
+**Risk:** `destructive`
+
+```ts
+await corsair.felt.api.elements.delete({ map_id: 'a1b2c3d4e5', element_id: 'elem_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `map_id` | `string` | Yes | — |
+| `element_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `id` | `string` | No | — |
+
+
+
+---
+
+## getGroup
+
+`elements.getGroup`
+
+Get elements in an element group as GeoJSON
+
+**Risk:** `read`
+
+```ts
+await corsair.felt.api.elements.getGroup({ map_id: 'a1b2c3d4e5', group_id: 'grp_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `map_id` | `string` | Yes | — |
+| `group_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | Yes | — |
+| `features` | `Record<string, any>[]` | No | — |
+
+
+
+---
+
+## list
+
+`elements.list`
+
+List drawn elements on a map in GeoJSON format
+
+**Risk:** `read`
+
+```ts
+await corsair.felt.api.elements.list({ map_id: 'a1b2c3d4e5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `map_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | Yes | — |
+| `features` | `Record<string, any>[]` | No | — |
+
+
+
+---
+
+## listGroups
+
+`elements.listGroups`
+
+List element groups in a map
+
+**Risk:** `read`
+
+```ts
+await corsair.felt.api.elements.listGroups({ map_id: 'a1b2c3d4e5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `map_id` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  color?: string,
+  symbol?: string | null,
+  elements?: {
+    type: string,
+    features?: Record<string, any>[]
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## upsert
+
+`elements.upsert`
+
+Create or update elements on a map using GeoJSON FeatureCollection
+
+**Risk:** `write`
+
+```ts
+await corsair.felt.api.elements.upsert({
+	map_id: 'a1b2c3d4e5',
+	features: [{
+		type: 'Feature',
+		geometry: {
+			type: 'Point',
+			coordinates: [-122.4194, 37.7749],
+		},
+		properties: { title: 'San Francisco Marker' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `map_id` | `string` | Yes | — |
+| `type` | `string` | No | — |
+| `features` | `Record<string, any>[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | Yes | — |
+| `features` | `Record<string, any>[]` | No | — |
+
+
+
+---
+
+## upsertGroups
+
+`elements.upsertGroups`
+
+Create or update element groups in a map
+
+**Risk:** `write`
+
+```ts
+await corsair.felt.api.elements.upsertGroups({
+	map_id: 'a1b2c3d4e5',
+	groups: [{ name: 'Key Points' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `map_id` | `string` | Yes | — |
+| `groups` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  color?: string,
+  symbol?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  color?: string,
+  symbol?: string | null,
+  elements?: {
+    type: string,
+    features?: Record<string, any>[]
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,37 @@
+---
+title: "PingOne API: User Activities"
+sidebarTitle: "User Activities"
+description: "PingOne API reference for User Activities: 1 `pingone.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`userActivities.list`
+
+Returns the counts for successful and failed sign-on actions as well as a count for password resets over a designated period of time. If a `startDate` and `endDate` filtering parameter is not specified, the request returns all user activity information for the past 30 days. To fine-tune the result data, you can specify a SCIM filtering expression to designate specific date ranges and sample sizes. Note: If your `startDate` and `endDate` filter values are less than or equal to five days, then the result data defaults to a `sampleSize` value of `HOURS`. The response data shows the collected event list for each hour interval. Needs the PingOne permission `audit_reporting:read:activity`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.userActivities.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | — |
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `sampleSize` | `string` | No | Determines how the data is sized when returned. This can be `HOUR`, `DAY`, `WEEK`. The default value is determined based on the date range used. If the date range is less than or equal to 5 days, `HOUR` is used. If the date range is greater than 5 or less than or equal to 60, `DAY` is used. If the date range is greater than 60, `WEEK` is used. |
+
+
+
+**Output:** `any`
+
+
+---
+

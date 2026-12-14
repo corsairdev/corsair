@@ -1,0 +1,1479 @@
+---
+title: "Voiceflow API: Conversations"
+sidebarTitle: "Conversations"
+description: "Voiceflow API reference for Conversations: 2 `voiceflow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Voiceflow API reference](/plugins/voiceflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## runScript
+
+`conversations.runScript`
+
+Starts a fresh conversation against the agent, sends up to 10 messages in sequence, and condenses every turn into a short digest instead of full traces. Compile the environment first after an edit, because the script runs against the last compiled version.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.conversations.runScript({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	messages: ['Where is my order?', 'It was order 4821'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `messages` | `object[]` | Yes | The user messages to send, in order, after the launch. A message is typed text, as a string or &#123; "text": "…" &#125;, or a button press, as &#123; "button": "&lt;label&gt;" &#125;, for a button the reply before offered. The digest shows offered buttons as "[buttons: Yes \| No]". |
+| `variables` | `Record<string, any>` | No | Variable values to set before the launch, keyed by variable name, to start as a known caller. Next to messages, not inside launch. |
+| `version` | `draft \| published` | No | Whether to talk to the draft or the published version of the environment. Draft unless you pass it. |
+| `launch` | `object` | No | How the conversation starts; payload is its only field. Leave it out for a plain launch. |
+| `userID` | `string` | No | The conversation user ID to run as; the agent reads it as the user_id variable. Use it when the agent expects a caller ID of a known shape, such as a phone number, and make one up: never a real customer's ID. Draft version only. Leave it out to run as a new user each time. A reused ID keeps the variables an earlier conversation with it left. |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+(string | {
+  type?: text,
+  text: string
+} | {
+  type?: button,
+  button: string
+})[]
+```
+</Accordion>
+
+<Accordion title="launch full type">
+
+```text
+{
+  payload: {
+    persona?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userID` | `string \| null` | No | The conversation user ID the script ran as, for reading its state afterwards. |
+| `transcriptID` | `string \| null \| null` | No | The transcript this conversation is saved to, for reading its logs. Null when the runtime reported none, for example when the project does not save test conversations; then search transcripts with sessionID set to userID. |
+| `needsRecompile` | `boolean \| null` | No | When true, the script ran against a stale prototype. Compile the environment and run it again; do not treat these turns as proof the latest edits work. |
+| `turns` | `object[] \| null` | No | The launch turn first, then one turn per message sent. |
+| `notSent` | `string[] \| null` | No | Steps that were not run, in the same form as user, because the conversation ended, a send failed, a button was not on offer, the runtime logged an error outside a tool or a fatal error, the credit limit was reached, or the caller stopped the script first. A failed tool or HTTP call does not stop the script: it is listed in its turn. |
+
+<AccordionGroup>
+<Accordion title="turns full type">
+
+```text
+{
+  user?: string | null | null,
+  agent?: string[] | null,
+  repliedBy?: string[] | null,
+  toolCalls?: {
+    name?: string | null,
+    arguments?: string | null
+  }[] | null,
+  variableChanges?: {
+    name?: string | null,
+    before?: string | null | null,
+    after?: string | null | null
+  }[] | null,
+  errors?: string[] | null,
+  warnings?: string[] | null,
+  ended?: boolean | null,
+  endedBy?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`conversations.send`
+
+Advances a conversation by one turn: the body carries the action to apply, and the response carries the traces the agent produced in reply.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.conversations.send({
+	userID: 'customer-4821',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	action: { type: 'launch' },
+	version: 'draft',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userID` | `string` | Yes | The ID identifying this conversation. Any stable string you choose; the same value addresses the same conversation on every call. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `action` | `object` | Yes | — |
+| `version` | `draft \| published` | Yes | Whether to run the conversation against the draft or published version of the environment. |
+| `sessionID` | `string` | No | The unique ID of the conversation session to continue. |
+| `config` | `object` | No | Options controlling how the response is shaped. |
+
+<AccordionGroup>
+<Accordion title="action full type">
+
+```text
+{
+  type: launch,
+  payload?: {
+    persona?: string
+  },
+  diagramID?: string,
+  time?: number,
+  metadata?: Record<string, any>
+} | {
+  type: text,
+  payload: string,
+  diagramID?: string,
+  time?: number,
+  metadata?: {
+    source?: string
+  }
+} | {
+  type: file,
+  payload: {
+    text?: string,
+    files: {
+      url?: string,
+      mimeType: string,
+      filename?: string,
+      size?: number,
+      s3Key?: string
+    }[]
+  },
+  diagramID?: string,
+  time?: number,
+  metadata?: Record<string, any>
+} | {
+  type: action,
+  payload?: {
+    actions?: {
+      type: string,
+      payload: any
+    }[],
+    label?: string
+  },
+  diagramID?: string,
+  time?: number,
+  metadata?: Record<string, any>
+} | {
+  type: intent,
+  payload: {
+    actions?: {
+      type: string,
+      payload: any
+    }[],
+    label?: string,
+    data?: Record<string, any>,
+    query?: string,
+    intent: {
+      name: string
+    },
+    entities?: {
+      name: string,
+      value: string,
+      query?: string,
+      verboseValue?: {
+        rawText: string,
+        canonicalText: string,
+        startIndex: number
+      }[]
+    }[],
+    confidence?: number
+  },
+  diagramID?: string,
+  time?: number,
+  metadata?: Record<string, any>
+} | {
+  type: event,
+  payload: {
+    actions?: {
+      type: string,
+      payload: any
+    }[],
+    label?: string,
+    event: {
+      name: string
+    }
+  },
+  diagramID?: string,
+  time?: number,
+  metadata?: Record<string, any>
+} | {
+  type: string,
+  payload: {
+    actions?: {
+      type: string,
+      payload: any
+    }[],
+    label: string
+  },
+  diagramID?: string,
+  time?: number,
+  metadata?: Record<string, any>
+} | {
+  type: no-reply,
+  diagramID?: string,
+  time?: number,
+  metadata?: Record<string, any>
+} | {
+  type: message,
+  payload: {
+    message: string
+  },
+  diagramID?: string,
+  time?: number,
+  metadata?: Record<string, any>
+} | {
+  type: end,
+  payload?: {
+    reason: string,
+    message?: string
+  },
+  diagramID?: string,
+  time?: number,
+  metadata?: Record<string, any>
+} | {
+  type: dtmf,
+  payload: string,
+  diagramID?: string,
+  time?: number,
+  metadata?: Record<string, any>
+} | {
+  type: live-agent-handoff,
+  payload: {
+    type: message,
+    message: string
+  } | {
+    type: file_upload,
+    files: {
+      id: string,
+      name: string,
+      size: number,
+      type: string,
+      status?: uploaded | failed,
+      metadata?: Record<string, any>
+    }[]
+  } | {
+    type: continue_conversation
+  } | {
+    type: return_to_voiceflow
+  },
+  diagramID?: string,
+  time?: number,
+  metadata?: Record<string, any>
+} | {
+  type: string,
+  payload?: {
+    actions?: {
+      type: string,
+      payload: any
+    }[],
+    label?: string
+  },
+  diagramID?: string,
+  time?: number,
+  metadata?: Record<string, any>
+} | {
+  type: intent,
+  payload: {
+    actions?: {
+      type: string,
+      payload: any
+    }[],
+    label?: string,
+    data: Record<string, any>,
+    query?: string,
+    intent: {
+      name: string
+    },
+    entities: {
+      name: string,
+      value: string,
+      query?: string,
+      verboseValue?: {
+        rawText: string,
+        canonicalText: string,
+        startIndex: number
+      }[]
+    }[],
+    confidence?: number
+  },
+  diagramID?: string,
+  time?: number,
+  metadata?: Record<string, any>
+} | {
+  type: intent,
+  payload: {
+    actions?: {
+      type: string,
+      payload: any
+    }[],
+    label?: string,
+    query?: string,
+    intent: {
+      name: string
+    },
+    entities: {
+      name: string,
+      value: string,
+      query?: string,
+      verboseValue?: {
+        rawText: string,
+        canonicalText: string,
+        startIndex: number
+      }[]
+    }[],
+    confidence?: number
+  },
+  diagramID?: string,
+  time?: number,
+  metadata?: Record<string, any>
+}
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+  excludeTypes?: (log | end | text | path | flow | goto | speak | block | debug | choice | stream | visual | cardV2 | carousel | no-reply | reasoning | completion | audio | call-forward | live-agent-handoff | entity-filling | channel-action | knowledgeBase | realtime-agent | dtmf | tool-call | simulation-test-result)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `traces` | `object[] \| null` | No | — |
+| `needsRecompile` | `boolean \| null` | No | When true, this turn ran against a stale prototype. Compile the environment and send again; do not treat these traces as proof the latest edits work. |
+
+<AccordionGroup>
+<Accordion title="traces full type">
+
+```text
+(
+  {
+    type?: string | null,
+    paths?: {
+      label?: string | null,
+      event?: {
+        type?: string | null,
+        payload?: any | null,
+        diagramID?: string | null,
+        time?: number | null,
+        metadata?: Record<string, any> | null
+      } | null
+    }[] | null,
+    defaultPath?: number | null,
+    time?: number | null,
+    turnID?: string | null,
+    handleID?: string | null,
+    payload?: {
+      state?: string | null,
+      messageID?: string | null,
+      delay?: number | null
+    } | {
+      state?: string | null,
+      content?: string | null,
+      encoding?: string | null,
+      duration?: number | null
+    } | {
+      state?: string | null
+    } | null
+  } | {
+    type?: string | null,
+    paths?: {
+      label?: string | null,
+      event?: {
+        type?: string | null,
+        payload?: any | null,
+        diagramID?: string | null,
+        time?: number | null,
+        metadata?: Record<string, any> | null
+      } | null
+    }[] | null,
+    defaultPath?: number | null,
+    time?: number | null,
+    turnID?: string | null,
+    handleID?: string | null,
+    payload?: {
+      ai?: boolean | null,
+      message?: string | null,
+      type?: string | null,
+      src?: string | null | null,
+      voice?: string | null,
+      isPrompt?: boolean | null
+    } | null
+  } | {
+    type?: string | null,
+    paths?: {
+      label?: string | null,
+      event?: {
+        type?: string | null,
+        payload?: any | null,
+        diagramID?: string | null,
+        time?: number | null,
+        metadata?: Record<string, any> | null
+      } | null
+    }[] | null,
+    defaultPath?: number | null,
+    time?: number | null,
+    turnID?: string | null,
+    handleID?: string | null,
+    payload?: {
+      src?: string | null,
+      token?: string | null,
+      action?: string | null,
+      loop?: boolean | null,
+      title?: string | null,
+      iconImage?: string | null,
+      description?: string | null,
+      backgroundImage?: string | null
+    } | null
+  } | {
+    type?: string | null,
+    paths?: {
+      label?: string | null,
+      event?: {
+        type?: string | null,
+        payload?: any | null,
+        diagramID?: string | null,
+        time?: number | null,
+        metadata?: Record<string, any> | null
+      } | null
+    }[] | null,
+    defaultPath?: number | null,
+    time?: number | null,
+    turnID?: string | null,
+    handleID?: string | null,
+    payload?: {
+      blockID?: string | null
+    } | null
+  } | {
+    type?: string | null,
+    paths?: {
+      label?: string | null,
+      event?: {
+        type?: string | null,
+        payload?: any | null,
+        diagramID?: string | null,
+        time?: number | null,
+        metadata?: Record<string, any> | null
+      } | null
+    }[] | null,
+    defaultPath?: number | null,
+    time?: number | null,
+    turnID?: string | null,
+    handleID?: string | null,
+    payload?: {
+      ref?: {
+        type?: string | null,
+        nodeID?: string | null,
+        nodeType?: string | null,
+        diagramID?: string | null,
+        diagramName?: string | null
+      } | {
+        type?: string | null,
+        nodeID?: string | null,
+        agentID?: string | null,
+        diagramID?: string | null,
+        agentName?: string | null,
+        diagramName?: string | null
+      } | {
+        type?: string | null,
+        nodeID?: string | null,
+        promptID?: string | null,
+        diagramID?: string | null,
+        diagramName?: string | null
+      } | {
+        type?: string | null,
+        nodeID?: string | null,
+        diagramID?: string | null,
+        apiToolID?: string | null,
+        apiToolName?: string | null,
+        diagramName?: string | null
+      } | {
+        type?: string | null,
+        nodeID?: string | null,
+        diagramID?: string | null,
+        functionID?: string | null,
+        functionName?: string | null,
+        diagramName?: string | null
+      } | {
+        type?: string | null,
+        nodeID?: string | null,
+        diagramID?: string | null,
+        diagramName?: string | null,
+        integrationToolName?: string | null
+      } | {
+        type?: string | null,
+        nodeID?: string | null,
+        diagramID?: string | null,
+        mcpToolName?: string | null,
+        diagramName?: string | null
+      } | null,
+      title?: string | null,
+      buttons?: {
+        name?: string | null,
+        request?: {
+          type?: string | null,
+          payload?: any | null,
+          diagramID?: string | null,
+          time?: number | null,
+          metadata?: Record<string, any> | null
+        } | null
+      }[] | null,
+      imageUrl?: string | null | null,
+      messageID?: string | null,
+      description?: {
+        text?: string | null,
+        slate?: any[] | null
+      } | null
+    } | null
+  } | {
+    type?: string | null,
+    paths?: {
+      label?: string | null,
+      event?: {
+        type?: string | null,
+        payload?: any | null,
+        diagramID?: string | null,
+        time?: number | null,
+        metadata?: Record<string, any> | null
+      } | null
+    }[] | null,
+    defaultPath?: number | null,
+    time?: number | null,
+    turnID?: string | null,
+    handleID?: string | null,
+    payload?: {
+      ref?: {
+        type?: string | null,
+        nodeID?: string | null,
+        nodeType?: string | null,
+        diagramID?: string | null,
+        diagramName?: string | null
+      } | {
+        type?: string | null,
+        nodeID?: string | null,
+        agentID?: string | null,
+        diagramID?: string | null,
+        agentName?: string | null,
+        diagramName?: string | null
+      } | {
+        type?: string | null,
+        nodeID?: string | null,
+        promptID?: string | null,
+        diagramID?: string | null,
+        diagramName?: string | null
+      } | {
+        type?: string | null,
+        nodeID?: string | null,
+        diagramID?: string | null,
+        apiToolID?: string | null,
+        apiToolName?: string | null,
+        diagramName?: string | null
+      } | {
+        type?: string | null,
+        nodeID?: string | null,
+        diagramID?: string | null,
+        functionID?: string | null,
+        functionName?: string | null,
+        diagramName?: string | null
+      } | {
+        type?: string | null,
+        nodeID?: string | null,
+        diagramID?: string | null,
+        diagramName?: string | null,
+        integrationToolName?: string | null
+      } | {
+        type?: string | null,
+        nodeID?: string | null,
+        diagramID?: string | null,
+        mcpToolName?: string | null,
+        diagramName?: string | null
+      } | null,
+      cards?: {
+        ref?: {
+          type?: string | null,
+          nodeID?: string | null,
+          nodeType?: string | null,
+          diagramID?: string | null,
+          diagramName?: string | null
+        } | {
+          type?: string | null,
+          nodeID?: string | null,
+          agentID?: string | null,
+          diagramID?: string | null,
+          agentName?: string | null,
+          diagramName?: string | null
+        } | {
+          type?: string | null,
+          nodeID?: string | null,
+          promptID?: string | null,
+          diagramID?: string | null,
+          diagramName?: string | null
+        } | {
+          type?: string | null,
+          nodeID?: string | null,
+          diagramID?: string | null,
+          apiToolID?: string | null,
+          apiToolName?: string | null,
+          diagramName?: string | null
+        } | {
+          type?: string | null,
+          nodeID?: string | null,
+          diagramID?: string | null,
+          functionID?: string | null,
+          functionName?: string | null,
+          diagramName?: string | null
+        } | {
+          type?: string | null,
+          nodeID?: string | null,
+          diagramID?: string | null,
+          diagramName?: string | null,
+          integrationToolName?: string | null
+        } | {
+          type?: string | null,
+          nodeID?: string | null,
+          diagramID?: string | null,
+          mcpToolName?: string | null,
+          diagramName?: string | null
+        } | null,
+        title?: string | null,
+        buttons?: {
+          name?: string | null,
+          request?: {
+            type?: string | null,
+            payload?: any | null,
+            diagramID?: string | null,
+            time?: number | null,
+            metadata?: Record<string, any> | null
+          } | null
+        }[] | null,
+        imageUrl?: string | null | null,
+        messageID?: string | null,
+        description?: {
+          text?: string | null,
+          slate?: any[] | null
+        } | null,
+        id?: string | null
+      }[] | null,
+      layout?: string | null,
+      messageID?: string | null
+    } | null
+  } | {
+    type?: string | null,
+    paths?: {
+      label?: string | null,
+      event?: {
+        type?: string | null,
+        payload?: any | null,
+        diagramID?: string | null,
+        time?: number | null,
+        metadata?: Record<string, any> | null
+      } | null
+    }[] | null,
+    defaultPath?: number | null,
+    time?: number | null,
+    turnID?: string | null,
+    handleID?: string | null,
+    payload?: {
+      name?: string | null,
+      payload?: Record<string, any> | null
+    } | null
+  } | {
+    type?: string | null,
+    paths?: {
+      label?: string | null,
+      event?: {
+        type?: string | null,
+        payload?: any | null,
+        diagramID?: string | null,
+        time?: number | null,
+        metadata?: Record<string, any> | null
+      } | null
+    }[] | null,
+    defaultPath?: number | null,
+    time?: number | null,
+    turnID?: string | null,
+    handleID?: string | null,
+    payload?: {
+      ref?: {
+        type?: string | null,
+        nodeID?: string | null,
+        nodeType?: string | null,
+        diagramID?: string | null,
+        diagramName?: string | null
+      } | {
+        type?: string | null,
+        nodeID?: string | null,
+        agentID?: string | null,
+        diagramID?: string | null,
+        agentName?: string | null,
+        diagramName?: string | null
+      } | {
+        type?: string | null,
+        nodeID?: string | null,
+        promptID?: string | null,
+        diagramID?: string | null,
+        diagramName?: string | null
+      } | {
+        type?: string | null,
+        nodeID?: string | null,
+        diagramID?: string | null,
+        apiToolID?: string | null,
+        apiToolName?: string | null,
+        diagramName?: string | null
+      } | {
+        type?: string | null,
+        nodeID?: string | null,
+        diagramID?: string | null,
+        functionID?: string | null,
+        functionName?: string | null,
+        diagramName?: string | null
+      } | {
+        type?: string | null,
+        nodeID?: string | null,
+        diagramID?: string | null,
+        diagramName?: string | null,
+        integrationToolName?: string | null
+      } | {
+        type?: string | null,
+        nodeID?: string | null,
+        diagramID?: string | null,
+        mcpToolName?: string | null,
+        diagramName?: string | null
+      } | null,
+      buttons?: {
+        name?: string | null,
+        request?: {
+          type?: string | null,
+          payload?: any | null,
+          diagramID?: string | null,
+          time?: number | null,
+          metadata?: Record<string, any> | null
+        } | null
+      }[] | null,
+      messageID?: string | null
+    } | null
+  } | {
+    type?: string | null,
+    paths?: {
+      label?: string | null,
+      event?: {
+        type?: string | null,
+        payload?: any | null,
+        diagramID?: string | null,
+        time?: number | null,
+        metadata?: Record<string, any> | null
+      } | null
+    }[] | null,
+    defaultPath?: number | null,
+    time?: number | null,
+    turnID?: string | null,
+    handleID?: string | null,
+    payload?: {
+      state?: string | null,
+      ai?: boolean | null,
+      sourceUrls?: {
+        url?: string | null,
+        name?: string | null
+      }[] | null,
+      delay?: number | null,
+      messageID?: string | null,
+      ref?: {
+        type?: string | null,
+        nodeID?: string | null,
+        nodeType?: string | null,
+        diagramID?: string | null,
+        diagramName?: string | null
+      } | {
+        type?: string | null,
+        nodeID?: string | null,
+        agentID?: string | null,
+        diagramID?: string | null,
+        agentName?: string | null,
+        diagramName?: string | null
+      } | {
+        type?: string | null,
+        nodeID?: string | null,
+        promptID?: string | null,
+        diagramID?: string | null,
+        diagramName?: string | null
+      } | {
+        type?: string | null,
+        nodeID?: string | null,
+        diagramID?: string | null,
+        apiToolID?: string | null,
+        apiToolName?: string | null,
+        diagramName?: string | null
+      } | {
+        type?: string | null,
+        nodeID?: string | null,
+        diagramID?: string | null,
+        functionID?: string | null,
+        functionName?: string | null,
+        diagramName?: string | null
+      } | {
+        type?: string | null,
+        nodeID?: string | null,
+        diagramID?: string | null,
+        diagramName?: string | null,
+        integrationToolName?: string | null
+      } | {
+        type?: string | null,
+        nodeID?: string | null,
+        diagramID?: string | null,
+        mcpToolName?: string | null,
+        diagramName?: string | null
+      } | null
+    } | {
+      state?: string | null,
+      content?: string | null,
+      messageID?: string | null
+    } | {
+      state?: string | null,
+      ref?: {
+        type?: string | null,
+        nodeID?: string | null,
+        nodeType?: string | null,
+        diagramID?: string | null,
+        diagramName?: string | null
+      } | {
+        type?: string | null,
+        nodeID?: string | null,
+        agentID?: string | null,
+        diagramID?: string | null,
+        agentName?: string | null,
+        diagramName?: string | null
+      } | {
+        type?: string | null,
+        nodeID?: string | null,
+        promptID?: string | null,
+        diagramID?: string | null,
+        diagramName?: string | null
+      } | {
+        type?: string | null,
+        nodeID?: string | null,
+        diagramID?: string | null,
+        apiToolID?: string | null,
+        apiToolName?: string | null,
+        diagramName?: string | null
+      } | {
+        type?: string | null,
+        nodeID?: string | null,
+        diagramID?: string | null,
+        functionID?: string | null,
+        functionName?: string | null,
+        diagramName?: string | null
+      } | {
+        type?: string | null,
+        nodeID?: string | null,
+        diagramID?: string | null,
+        diagramName?: string | null,
+        integrationToolName?: string | null
+      } | {
+        type?: string | null,
+        nodeID?: string | null,
+        diagramID?: string | null,
+        mcpToolName?: string | null,
+        diagramName?: string | null
+      } | null,
+      sourceUrls?: {
+        url?: string | null,
+        name?: string | null
+      }[] | null,
+      messageID?: string | null
+    } | null
+  } | {
+    type?: string | null,
+    paths?: {
+      label?: string | null,
+      event?: {
+        type?: string | null,
+        payload?: any | null,
+        diagramID?: string | null,
+        time?: number | null,
+        metadata?: Record<string, any> | null
+      } | null
+    }[] | null,
+    defaultPath?: number | null,
+    time?: number | null,
+    turnID?: string | null,
+    handleID?: string | null,
+    payload?: {
+      ref?: {
+        type?: string | null,
+        nodeID?: string | null,
+        nodeType?: string | null,
+        diagramID?: string | null,
+        diagramName?: string | null
+      } | {
+        type?: string | null,
+        nodeID?: string | null,
+        agentID?: string | null,
+        diagramID?: string | null,
+        agentName?: string | null,
+        diagramName?: string | null
+      } | {
+        type?: string | null,
+        nodeID?: string | null,
+        promptID?: string | null,
+        diagramID?: string | null,
+        diagramName?: string | null
+      } | {
+        type?: string | null,
+        nodeID?: string | null,
+        diagramID?: string | null,
+        apiToolID?: string | null,
+        apiToolName?: string | null,
+        diagramName?: string | null
+      } | {
+        type?: string | null,
+        nodeID?: string | null,
+        diagramID?: string | null,
+        functionID?: string | null,
+        functionName?: string | null,
+        diagramName?: string | null
+      } | {
+        type?: string | null,
+        nodeID?: string | null,
+        diagramID?: string | null,
+        diagramName?: string | null,
+        integrationToolName?: string | null
+      } | {
+        type?: string | null,
+        nodeID?: string | null,
+        diagramID?: string | null,
+        mcpToolName?: string | null,
+        diagramName?: string | null
+      } | null,
+      type?: string | null,
+      level?: string | null,
+      message?: string | null,
+      context?: string | null,
+      metadata?: Record<string, any> | null
+    } | null
+  } | {
+    type?: string | null,
+    paths?: {
+      label?: string | null,
+      event?: {
+        type?: string | null,
+        payload?: any | null,
+        diagramID?: string | null,
+        time?: number | null,
+        metadata?: Record<string, any> | null
+      } | null
+    }[] | null,
+    defaultPath?: number | null,
+    time?: number | null,
+    turnID?: string | null,
+    handleID?: string | null,
+    payload?: {
+      enabled?: boolean | null,
+      timeoutInSeconds?: number | null,
+      delimiter?: string[] | null,
+      maxDigits?: number | null
+    } | null
+  } | {
+    type?: string | null,
+    paths?: {
+      label?: string | null,
+      event?: {
+        type?: string | null,
+        payload?: any | null,
+        diagramID?: string | null,
+        time?: number | null,
+        metadata?: Record<string, any> | null
+      } | null
+    }[] | null,
+    defaultPath?: number | null,
+    time?: number | null,
+    turnID?: string | null,
+    handleID?: string | null,
+    payload?: {
+      entityToFill?: string | null,
+      intent?: {
+        type?: string | null,
+        payload?: {
+          actions?: {
+            type?: string | null,
+            payload?: any | null
+          }[] | null,
+          label?: string | null,
+          data?: Record<string, any> | null,
+          query?: string | null,
+          intent?: {
+            name?: string | null
+          } | null,
+          entities?: {
+            name?: string | null,
+            value?: string | null,
+            query?: string | null,
+            verboseValue?: {
+              rawText?: string | null,
+              canonicalText?: string | null,
+              startIndex?: number | null
+            }[] | null
+          }[] | null,
+          confidence?: number | null
+        } | null,
+        diagramID?: string | null,
+        time?: number | null,
+        metadata?: Record<string, any> | null
+      } | null
+    } | null
+  } | {
+    type?: string | null,
+    paths?: {
+      label?: string | null,
+      event?: {
+        type?: string | null,
+        payload?: any | null,
+        diagramID?: string | null,
+        time?: number | null,
+        metadata?: Record<string, any> | null
+      } | null
+    }[] | null,
+    defaultPath?: number | null,
+    time?: number | null,
+    turnID?: string | null,
+    handleID?: string | null,
+    payload?: any | null
+  } | {
+    type?: string | null,
+    paths?: {
+      label?: string | null,
+      event?: {
+        type?: string | null,
+        payload?: any | null,
+        diagramID?: string | null,
+        time?: number | null,
+        metadata?: Record<string, any> | null
+      } | null
+    }[] | null,
+    defaultPath?: number | null,
+    time?: number | null,
+    turnID?: string | null,
+    handleID?: string | null,
+    payload?: {
+      name?: string | null,
+      diagramID?: string | null
+    } | null
+  } | {
+    type?: string | null,
+    paths?: {
+      label?: string | null,
+      event?: {
+        type?: string | null,
+        payload?: any | null,
+        diagramID?: string | null,
+        time?: number | null,
+        metadata?: Record<string, any> | null
+      } | null
+    }[] | null,
+    defaultPath?: number | null,
+    time?: number | null,
+    turnID?: string | null,
+    handleID?: string | null,
+    payload?: {
+      request?: {
+        type?: string | null,
+        payload?: any | null,
+        diagramID?: string | null,
+        time?: number | null,
+        metadata?: Record<string, any> | null
+      } | null
+    } | null
+  } | {
+    type?: string | null,
+    paths?: {
+      label?: string | null,
+      event?: {
+        type?: string | null,
+        payload?: any | null,
+        diagramID?: string | null,
+        time?: number | null,
+        metadata?: Record<string, any> | null
+      } | null
+    }[] | null,
+    defaultPath?: number | null,
+    time?: number | null,
+    turnID?: string | null,
+    handleID?: string | null,
+    payload?: Record<string, any> | null
+  } | {
+    type?: string | null,
+    paths?: {
+      label?: string | null,
+      event?: {
+        type?: string | null,
+        payload?: any | null,
+        diagramID?: string | null,
+        time?: number | null,
+        metadata?: Record<string, any> | null
+      } | null
+    }[] | null,
+    defaultPath?: number | null,
+    time?: number | null,
+    turnID?: string | null,
+    handleID?: string | null,
+    payload?: {
+      timeout?: number | null
+    } | null
+  } | {
+    type?: string | null,
+    paths?: {
+      label?: string | null,
+      event?: {
+        type?: string | null,
+        payload?: any | null,
+        diagramID?: string | null,
+        time?: number | null,
+        metadata?: Record<string, any> | null
+      } | null
+    }[] | null,
+    defaultPath?: number | null,
+    time?: number | null,
+    turnID?: string | null,
+    handleID?: string | null,
+    payload?: {
+      path?: string | null
+    } | null
+  } | {
+    type?: string | null,
+    paths?: {
+      label?: string | null,
+      event?: {
+        type?: string | null,
+        payload?: any | null,
+        diagramID?: string | null,
+        time?: number | null,
+        metadata?: Record<string, any> | null
+      } | null
+    }[] | null,
+    defaultPath?: number | null,
+    time?: number | null,
+    turnID?: string | null,
+    handleID?: string | null,
+    payload?: {
+      ai?: boolean | null,
+      message?: string | null,
+      ref?: {
+        type?: string | null,
+        nodeID?: string | null,
+        nodeType?: string | null,
+        diagramID?: string | null,
+        diagramName?: string | null
+      } | {
+        type?: string | null,
+        nodeID?: string | null,
+        agentID?: string | null,
+        diagramID?: string | null,
+        agentName?: string | null,
+        diagramName?: string | null
+      } | {
+        type?: string | null,
+        nodeID?: string | null,
+        promptID?: string | null,
+        diagramID?: string | null,
+        diagramName?: string | null
+      } | {
+        type?: string | null,
+        nodeID?: string | null,
+        diagramID?: string | null,
+        apiToolID?: string | null,
+        apiToolName?: string | null,
+        diagramName?: string | null
+      } | {
+        type?: string | null,
+        nodeID?: string | null,
+        diagramID?: string | null,
+        functionID?: string | null,
+        functionName?: string | null,
+        diagramName?: string | null
+      } | {
+        type?: string | null,
+        nodeID?: string | null,
+        diagramID?: string | null,
+        diagramName?: string | null,
+        integrationToolName?: string | null
+      } | {
+        type?: string | null,
+        nodeID?: string | null,
+        diagramID?: string | null,
+        mcpToolName?: string | null,
+        diagramName?: string | null
+      } | null,
+      slate?: {
+        id?: string | null,
+        content?: any[] | null
+      } | null,
+      delay?: number | null,
+      voice?: string | null,
+      audio?: {
+        src?: string | null
+      } | null,
+      messageID?: string | null,
+      sourceUrls?: {
+        url?: string | null,
+        name?: string | null
+      }[] | null
+    } | null
+  } | {
+    type?: string | null,
+    paths?: {
+      label?: string | null,
+      event?: {
+        type?: string | null,
+        payload?: any | null,
+        diagramID?: string | null,
+        time?: number | null,
+        metadata?: Record<string, any> | null
+      } | null
+    }[] | null,
+    defaultPath?: number | null,
+    time?: number | null,
+    turnID?: string | null,
+    handleID?: string | null,
+    payload?: {
+      state?: string | null
+    } | {
+      state?: string | null,
+      content?: string | null
+    } | {
+      state?: string | null
+    } | {
+      state?: string | null,
+      message?: string | null
+    } | null
+  } | {
+    type?: string | null,
+    paths?: {
+      label?: string | null,
+      event?: {
+        type?: string | null,
+        payload?: any | null,
+        diagramID?: string | null,
+        time?: number | null,
+        metadata?: Record<string, any> | null
+      } | null
+    }[] | null,
+    defaultPath?: number | null,
+    time?: number | null,
+    turnID?: string | null,
+    handleID?: string | null,
+    payload?: {
+      visualType?: string | null,
+      image?: string | null | null,
+      device?: string | null | null,
+      options?: {
+        loop?: boolean | null
+      } | null,
+      frameType?: string | null,
+      dimensions?: {
+        width?: number | null,
+        height?: number | null
+      } | null | null,
+      canvasVisibility?: string | null
+    } | null
+  } | {
+    type?: string | null,
+    paths?: {
+      label?: string | null,
+      event?: {
+        type?: string | null,
+        payload?: any | null,
+        diagramID?: string | null,
+        time?: number | null,
+        metadata?: Record<string, any> | null
+      } | null
+    }[] | null,
+    defaultPath?: number | null,
+    time?: number | null,
+    turnID?: string | null,
+    handleID?: string | null,
+    payload?: {
+      chunks?: {
+        score?: number | null,
+        documentID?: string | null,
+        documentData?: any | null
+      }[] | null,
+      query?: {
+        messages?: {
+          role?: string | null,
+          content?: string | null
+        }[] | null,
+        output?: string | null | null
+      } | null
+    } | null
+  } | {
+    type?: string | null,
+    paths?: {
+      label?: string | null,
+      event?: {
+        type?: string | null,
+        payload?: any | null,
+        diagramID?: string | null,
+        time?: number | null,
+        metadata?: Record<string, any> | null
+      } | null
+    }[] | null,
+    defaultPath?: number | null,
+    time?: number | null,
+    turnID?: string | null,
+    handleID?: string | null,
+    payload?: {
+      addressType?: string | null,
+      address?: string | null,
+      extension?: string | null,
+      callerIDPassthrough?: boolean | null
+    } | {
+      addressType?: string | null,
+      address?: string | null
+    } | null
+  } | {
+    type?: string | null,
+    paths?: {
+      label?: string | null,
+      event?: {
+        type?: string | null,
+        payload?: any | null,
+        diagramID?: string | null,
+        time?: number | null,
+        metadata?: Record<string, any> | null
+      } | null
+    }[] | null,
+    defaultPath?: number | null,
+    time?: number | null,
+    turnID?: string | null,
+    handleID?: string | null,
+    payload?: {
+      action?: string | null,
+      input?: {
+        encoding?: string | null,
+        sampleRate?: number | null
+      } | null,
+      output?: {
+        encoding?: string | null,
+        sampleRate?: number | null
+      } | null
+    } | {
+      action?: string | null
+    } | {
+      action?: string | null
+    } | null
+  } | {
+    type?: string | null,
+    paths?: {
+      label?: string | null,
+      event?: {
+        type?: string | null,
+        payload?: any | null,
+        diagramID?: string | null,
+        time?: number | null,
+        metadata?: Record<string, any> | null
+      } | null
+    }[] | null,
+    defaultPath?: number | null,
+    time?: number | null,
+    turnID?: string | null,
+    handleID?: string | null,
+    payload?: {
+      conversationID?: string | null,
+      message?: string | null,
+      translationKey?: string | null,
+      translationParams?: Record<string, string> | null,
+      agent?: {
+        name?: string | null,
+        imageUrl?: string | null
+      } | null,
+      event?: string | null,
+      provider?: string | null,
+      config?: {
+        returnToAI?: boolean | null,
+        disableFileUpload?: boolean | null
+      } | null
+    } | {
+      conversationID?: string | null,
+      message?: string | null,
+      translationKey?: string | null,
+      translationParams?: Record<string, string> | null,
+      agent?: {
+        name?: string | null,
+        imageUrl?: string | null
+      } | null,
+      event?: string | string | null,
+      downloadMessage?: string | null,
+      continueMessage?: string | null,
+      newConversationMessage?: string | null
+    } | {
+      conversationID?: string | null,
+      message?: string | null,
+      translationKey?: string | null,
+      translationParams?: Record<string, string> | null,
+      agent?: {
+        name?: string | null,
+        imageUrl?: string | null
+      } | null,
+      event?: string | null,
+      file?: {
+        url?: string | null,
+        name?: string | null,
+        type?: string | null
+      } | null
+    } | {
+      conversationID?: string | null,
+      message?: string | null,
+      translationKey?: string | null,
+      translationParams?: Record<string, string> | null,
+      agent?: {
+        name?: string | null,
+        imageUrl?: string | null
+      } | null,
+      event?: string | string | string | string | string | string | null
+    } | null
+  } | {
+    type?: string | null,
+    paths?: {
+… 26 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

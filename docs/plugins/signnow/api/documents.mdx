@@ -1,0 +1,3029 @@
+---
+title: "SignNow API: Documents"
+sidebarTitle: "Documents"
+description: "SignNow API reference for Documents: 47 `signnow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SignNow API reference](/plugins/signnow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## attachment.download
+
+`documents.attachment.download`
+
+Download document attachment.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.documents.attachment.download({ document_id: '3cd9758f093545089954894be9da90af210741b0', attachment_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `any` | Yes | Unique document id. |
+| `attachment_id` | `any` | Yes | Unique ID of the attachment. You can find it in the response to `GET /document/{document_id}`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## brand.delete
+
+`documents.brand.delete`
+
+Unassign brand from document.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.signnow.api.documents.brand.delete({ document_id: '3cd9758f093545089954894be9da90af210741b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `any` | Yes | ID of the document. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## brand.get
+
+`documents.brand.get`
+
+Get brand of document.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.documents.brand.get({ document_id: '3cd9758f093545089954894be9da90af210741b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `use_hierarchy` | `any` | No | Retrieve branding assigned specifically to the document with or without branding of its parent application/organization. Possible values: `true` - show application/organization branding if no specific branding is assigned to the document; `false` - show only the branding specifically assigned to the document (if any). |
+| `document_id` | `any` | Yes | ID of the document. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Brand. An empty array when no brand is assigned. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  link?: string | null,
+  level?: string | null,
+  title?: string | null,
+  resources?: Record<string, {
+    data?: {
+    } | null,
+    link?: string | null
+  }> | null,
+  unique_id?: string | null,
+  owner_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## brand.update
+
+`documents.brand.update`
+
+Assign brand to document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signnow.api.documents.brand.update({ document_id: '3cd9758f093545089954894be9da90af210741b0', brand_id: '2274bf62786844e981584543275cdc0c88d67d45' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `any` | Yes | ID of the document. |
+| `brand_id` | `string` | Yes | ID of the brand that will be assigned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SignNow accepted the call; it answered with no body. |
+
+
+
+---
+
+## customHistoryEvent.create
+
+`documents.customHistoryEvent.create`
+
+Add custom history event.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.documents.customHistoryEvent.create({ document_id: '3cd9758f093545089954894be9da90af210741b0', event_type: 'Quarterly planning', client_timestamp: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `any` | Yes | ID of the document. |
+| `event_type` | `string` | Yes | Name of the event to add to the document history. |
+| `client_timestamp` | `number` | Yes | Time of the event as a Unix timestamp, in seconds. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Result of the request. Always `success`. |
+
+
+
+---
+
+## delete
+
+`documents.delete`
+
+Delete document (DELETE /document/&#123;document_id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.signnow.api.documents.delete({ document_id: '3cd9758f093545089954894be9da90af210741b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `any` | Yes | ID of the document. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Result of the request. Always `success`. |
+
+
+
+---
+
+## download
+
+`documents.download`
+
+Download document (GET /document/&#123;document_id&#125;/download).
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.documents.download({ document_id: '3cd9758f093545089954894be9da90af210741b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `any` | Yes | ID of the document. |
+| `type` | `any` | No | Format of the download. Allowed values: `collapsed`, `zip`, `email`. If not set, the original PDF is returned. |
+| `with_history` | `any` | No | Set to `1` to include the document history in the download. Takes effect only together with `type`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## downloadLink.create
+
+`documents.downloadLink.create`
+
+Get document download link.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signnow.api.documents.downloadLink.create({ document_id: '3cd9758f093545089954894be9da90af210741b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `any` | Yes | ID of the document. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `link` | `string \| null` | No | One-time link to download the document as a PDF. |
+
+
+
+---
+
+## embeddedEditor.create
+
+`documents.embeddedEditor.create`
+
+Create link for document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signnow.api.documents.embeddedEditor.create({ document_id: '3cd9758f093545089954894be9da90af210741b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `any` | Yes | ID of the document to open in the embedded editor. |
+| `redirect_uri` | `string` | No | The page that opens after the signing session ends. |
+| `link_expiration` | `number` | No | 15 minutes by default. Can be set max to 43200 minutes by a user with Admin level of access. |
+| `redirect_target` | `blank \| self` | No | Determines whether to open the redirect link in the new tab in the browser, or in the same tab after the signing session. Possible values: `blank` - opens the link in the new tab, `self` - opens the link in the same tab, default value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Embedded editor link. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## embeddedInvites.create
+
+`documents.embeddedInvites.create`
+
+Create embedded invite.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signnow.api.documents.embeddedInvites.create({ document_id: '3cd9758f093545089954894be9da90af210741b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `any` | Yes | Document ID. |
+| `invites` | `object[]` | No | The object that holds the attributes of the invite. |
+| `approvers` | `object[]` | No | The object that holds the attributes of the approver. Approvers review the document but do not sign or fill in fields. `order` values must be unique across `invites` and `approvers`. |
+| `from_name` | `string` | No | Use this attribute to customize the name that appears in email subject of the invite, reassign, reminder, and completed emails. Note: applicable when `delivery_type`=`email`. |
+| `from_email` | `string` | No | Use this attribute to customize the email address that appears: 1) in the invite, reassign, reminder, and completed emails: in email subject (part before @) and email body; when clicking Contact Sender, and in Reply-to; 2) in the signing session: when clicking the Contact Sender button in the More Actions menu. Note: applicable when `delivery_type`=`email`. |
+| `name_formula` | `string` | No | Used to generate a completed document name based on `text_prefix` (can be any text) and field data (excluding signature fields). You can use up to 5 fields. |
+
+<AccordionGroup>
+<Accordion title="invites full type">
+
+```text
+{
+  role?: string,
+  email: string,
+  order: number,
+  message?: string,
+  subject?: string,
+  language?: en | es | fr,
+  last_name?: string,
+  signature?: {
+    type?: string
+  },
+  first_name?: string,
+  auth_method: password | email | mfa | social | biometric | other | none,
+  redirect_uri?: string,
+  authentication?: {
+    type?: string,
+    phone?: string,
+    method?: sms | phone_call,
+    password?: string,
+    sms_message?: string
+  },
+  delivery_type ?: string,
+  redirect_target?: blank | self,
+  link_expiration ?: number,
+  close_redirect_uri?: string,
+  session_expiration?: number,
+  force_new_signature?: number,
+  decline_redirect_uri?: string,
+  prefill_signature_name?: string,
+  required_preset_signature_name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="approvers full type">
+
+```text
+{
+  role: string,
+  email: string,
+  order: number,
+  message?: string,
+  subject?: string,
+  language?: en | es | fr,
+  last_name?: string,
+  first_name?: string,
+  auth_method: password | email | mfa | social | biometric | other | none,
+  delivery_type?: string,
+  authentication?: {
+    type?: string,
+    phone?: string,
+    method?: sms | phone_call,
+    password?: string,
+    sms_message?: string
+  },
+  link_expiration?: number,
+  session_expiration?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Data object with the embedded invite info. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  link?: string | null,
+  email?: string | null,
+  order?: number | null,
+  status?: string | null,
+  role_id?: string | null,
+  expires_at?: number | null,
+  redirect_uri?: string | null,
+  redirect_target?: string | null,
+  decline_redirect_uri?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## embeddedInvites.delete
+
+`documents.embeddedInvites.delete`
+
+Delete embedded invites.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.signnow.api.documents.embeddedInvites.delete({ document_id: '3cd9758f093545089954894be9da90af210741b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `any` | Yes | Document ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SignNow accepted the call; it answered with no body. |
+
+
+
+---
+
+## embeddedInvitesLink.create
+
+`documents.embeddedInvitesLink.create`
+
+Generate embedded invite link.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signnow.api.documents.embeddedInvitesLink.create({ document_id: '3cd9758f093545089954894be9da90af210741b0', embedded_invite_id: '328caaff-08d6-4461-bd52-bb2fbd556420', auth_method: 'password' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `any` | Yes | Document ID. |
+| `embedded_invite_id` | `any` | Yes | ID of the embedded invite. |
+| `auth_method` | `password \| email \| mfa \| social \| biometric \| other \| none` | Yes | Defines the method used to authenticate the recipient within the integrated application. Allowed values: `password`, `email`, `mfa`, `social`, `biometric`, `other`, `none`. Must match the value specified when creating the embedded invite. |
+| `link_expiration` | `number` | No | Specifies how many minutes the link will remain active. The allowed range is 15 to 45 minutes. |
+| `session_expiration` | `number` | No | Specifies how many minutes the signing session will remain active. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Embedded signing link. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  link?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## embeddedSending.create
+
+`documents.embeddedSending.create`
+
+Create link for document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signnow.api.documents.embeddedSending.create({ document_id: '3cd9758f093545089954894be9da90af210741b0', type: 'password' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `any` | Yes | ID of the requested document. |
+| `type` | `string` | Yes | The type of invite settings available by the link. Possible values: `invite` - the Send Invite page opens for the document where user add the signer's address, email subject and message etc.; `document` - the document opens in the editor for adding fillable fields, and then the Send Invite page opens. |
+| `from_name` | `string` | No | Use this attribute to customize the name that appears: 1) on the Send Invite page (From, Invite Email Subject, and Invite Email Message); 2) in the invite and reassign emails: in email subject and email body; 3) in the signing session: as the name in From in the header and on the detailed From card. |
+| `from_email` | `string` | No | Use this attribute to customize the email address that appears: 1) [part before @]on the Send Invite page (From, Invite Email Subject, and Invite Email Message) 2) in the invite and reassign emails: [part before @] in email subject and email body; when clicking Contact Sender and in Reply-to; 3) in the signing session: as the email in From in the header and on the detailed From card; when clicking Contact Sender in the More Actions menu and on the detailed From card. |
+| `redirect_uri` | `string` | No | The page that opens after the signing session ends. |
+| `link_expiration` | `number` | No | Specifies how many minutes the link remains active. The allowed range is 15 to 45 minutes. |
+| `redirect_target` | `blank \| self` | No | Determines whether to open the redirect link in the new tab in the browser, or in the same tab after the signing session. Possible values: `blank` - opens the link in the new tab, `self` - opens the link in the same tab, default value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Embedded sending link. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## embeddedView.create
+
+`documents.embeddedView.create`
+
+Create document embedded view link.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signnow.api.documents.embeddedView.create({ document_id: '3cd9758f093545089954894be9da90af210741b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `any` | Yes | Document ID. |
+| `redirect_uri` | `string` | No | The link that opens after a user clicks the **Close** button. If not set, the default page **You’ve viewed a document** page will be used. |
+| `link_expiration` | `number` | No | Link expiration time in minutes. |
+| `redirect_target` | `blank \| self` | No | Specifies where to open the redirect link. Can only be used if `redirect_url` is set. Possible values: `blank` - opens the link in the new tab, `self` - opens the link in the same tab. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Response data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  link?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## favorites.create
+
+`documents.favorites.create`
+
+Mark document as favorite.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.documents.favorites.create({ document_id: '3cd9758f093545089954894be9da90af210741b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `any` | Yes | The ID of the document (40 characters). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SignNow accepted the call; it answered with no body. |
+
+
+
+---
+
+## favorites.delete
+
+`documents.favorites.delete`
+
+Remove document from favorites.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.signnow.api.documents.favorites.delete({ document_id: '3cd9758f093545089954894be9da90af210741b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `any` | Yes | The ID of the document (40 characters). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## fieldextract.create
+
+`documents.fieldextract.create`
+
+Upload document with tags.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.documents.fieldextract.create({
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | @/path/to/your/file.pdf |
+| `Tags[]:` | `string` | No | A JSON array of complex text tags in the document. Example: &#123; "tag_name": "EmployeeName", "role": "Employee", "label": "Your name", "required": true, "type": "text", "width": 100, "height": 20 &#125; |
+| `parse_type` | `string` | No | Determines the parse flow for document text tags. Possible values: `tag`, `adobe`, `all`, `default`. |
+| `password` | `string` | No | Password to open a password-protected PDF. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the uploaded document. |
+
+
+
+---
+
+## fieldinvitecancel.update
+
+`documents.fieldinvitecancel.update`
+
+Cancel invite (PUT /document/&#123;document_id&#125;/fieldinvitecancel).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signnow.api.documents.fieldinvitecancel.update({ document_id: '3cd9758f093545089954894be9da90af210741b0', reason: 'Quarterly planning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `any` | Yes | ID of the requested document. |
+| `reason` | `string` | Yes | The reason for cancellation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Result of the request. Always `success`. |
+
+
+
+---
+
+## fieldInvitesFullDecline.create
+
+`documents.fieldInvitesFullDecline.create`
+
+Decline to sign a field invite.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signnow.api.documents.fieldInvitesFullDecline.create({ document_id: '3cd9758f093545089954894be9da90af210741b0', field_invite_id: '328caaff-08d6-4461-bd52-bb2fbd556420', reason: 'Quarterly planning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `any` | Yes | ID of the document. |
+| `field_invite_id` | `any` | Yes | ID of the field invite. |
+| `reason` | `string` | Yes | The reason for decline. |
+| `client_timestamp` | `number` | No | Unix timestamp of decline. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## fieldInvitesFullDecline.get
+
+`documents.fieldInvitesFullDecline.get`
+
+Get the declined invite.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.documents.fieldInvitesFullDecline.get({ document_id: '3cd9758f093545089954894be9da90af210741b0', field_invite_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `any` | Yes | ID of the document. |
+| `field_invite_id` | `any` | Yes | ID of the field invite. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Decline details. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email?: string | null,
+  reason?: string | null,
+  created?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fields.get
+
+`documents.fields.get`
+
+Get fields data from completed document.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.documents.fields.get({ document_id: '3cd9758f093545089954894be9da90af210741b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `any` | Yes | ID of the document. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of fields. |
+| `meta` | `object \| null` | No | Pagination details. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    count?: number | null,
+    links?: Record<string, string> | null,
+    total?: number | null,
+    per_page?: number | null,
+    total_pages?: number | null,
+    current_page?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## freeFormInvites.get
+
+`documents.freeFormInvites.get`
+
+Get freeform invites.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.documents.freeFormInvites.get({ document_id: '3cd9758f093545089954894be9da90af210741b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `any` | No | How many search items to view per page. Allowed values: positive integers from 1 to 100. |
+| `page` | `any` | No | How many pages to fit the results in. Allowed values: any positive integer starting from 1. |
+| `filters` | `any` | No | JSON encoded array of filters. |
+| `document_id` | `any` | Yes | ID of the document. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | FreeForm invites sent for the document. |
+| `meta` | `object \| null` | No | Pagination details. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  status?: string | null,
+  created?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    count?: number | null,
+    links?: {
+      next?: string | null,
+      previous?: string | null
+    } | null,
+    total?: number | null,
+    per_page?: number | null,
+    total_pages?: number | null,
+    current_page?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`documents.get`
+
+Get document (GET /document/&#123;document_id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.documents.get({ document_id: '3cd9758f093545089954894be9da90af210741b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `any` | Yes | Document ID. |
+| `include` | `document_attributes \| integration_objects` | No | Related resource to include in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the document. |
+| `tags` | `object[] \| null` | No | List of tags assigned to the document. |
+| `lines` | `object[] \| null` | No | List of line elements drawn on the document. |
+| `owner` | `string \| null` | No | Email address of the document owner. |
+| `pages` | `object[] \| null` | No | List of document page images with size metadata. |
+| `roles` | `object[] \| null` | No | List of signer roles defined for the document. |
+| `seals` | `object[] \| null` | No | List of applied seal elements on the document. |
+| `texts` | `object[] \| null` | No | List of text elements added to the document. |
+| `checks` | `object[] \| null` | No | List of checkmark elements added to the document. |
+| `fields` | `object[] \| null` | No | List of fillable fields defined on the document. |
+| `created` | `string \| null` | No | Unix timestamp when the document was created. |
+| `inserts` | `object[] \| null` | No | List of text inserts added to the document. |
+| `updated` | `string \| null` | No | Unix timestamp of the last document update. |
+| `user_id` | `string \| null` | No | Unique identifier of the document owner. |
+| `payments` | `object[] \| null` | No | List of payment requests attached to the document. |
+| `requests` | `object[] \| null` | No | List of document requests. |
+| `settings` | `Record<string, boolean> \| null` | No | Document-level settings and feature flags. |
+| `template` | `boolean \| null` | No | Indicates whether the document is a template. `true` if it is a template, `false` otherwise. |
+| `parent_id` | `string \| null` | No | Identifier of the parent document. |
+| `thumbnail` | `object \| null` | No | Links to the document thumbnail images in `small`, `medium`, and `large` sizes. |
+| `hyperlinks` | `object[] \| null` | No | List of hyperlink elements on the document. |
+| `owner_name` | `string \| null` | No | Display name of the document owner. |
+| `page_count` | `string \| null` | No | Number of pages in the document, as a string. |
+| `share_info` | `object \| null` | No | Document sharing information (team sharing and personal sharing). |
+| `signatures` | `object[] \| null` | No | List of applied signature elements on the document. |
+| `attachments` | `object[] \| null` | No | List of file attachments on the document. |
+| `exported_to` | `object[] \| null` | No | List of destinations to which the document has been exported. |
+| `integrations` | `object[] \| null` | No | List of third-party integrations associated with the document. |
+| `radiobuttons` | `object[] \| null` | No | List of radio button groups on the document. |
+| `version_time` | `string \| null` | No | Unix timestamp of the document version. |
+| `viewer_roles` | `object[] \| null` | No | List of viewer roles defined for the document. |
+| `document_name` | `string \| null` | No | Name of the document. |
+| `field_invites` | `object[] \| null` | No | List of signer field invites for the document. |
+| `approver_roles` | `object[] \| null` | No | List of approver roles defined for the document. |
+| `notary_invites` | `object[] \| null` | No | List of notary invites on the document. |
+| `origin_user_id` | `string \| null` | No | Identifier of the user who owns the source document. Can be `null`. |
+| `checkbox_groups` | `object[] \| null` | No | List of checkbox group definitions on the document. |
+| `originator_logo` | `string \| null` | No | URL reference to the document originator's logo. |
+| `routing_details` | `object[] \| null` | No | Invite routing configuration, including signer order, `cc` recipients, and invite link instructions. |
+| `field_validators` | `object[] \| null` | No | List of field validation rules. |
+| `scheduled_invite` | `object \| null` | No | Scheduled invite configuration. Can be `null` if no invite is scheduled. |
+| `original_filename` | `string \| null` | No | Original filename of the uploaded document. |
+| `origin_document_id` | `string \| null` | No | Identifier of the source document if this document was created as a copy. Can be `null`. |
+| `document_attributes` | `object \| null` | No | Additional document attributes such as `from_email` and `from_name`. |
+| `document_group_info` | `object \| null` | No | Document group information if this document belongs to a group. |
+| `enumeration_options` | `object[] \| null` | No | List of enumeration options for dropdown fields. |
+| `integration_objects` | `object[] \| null` | No | Smart fields added to the document. Returned only if the document has smart fields. |
+| `viewer_field_invites` | `object[] \| null` | No | List of viewer field invites for the document. |
+| `approver_field_invites` | `object[] \| null` | No | List of approver field invites for the document. |
+| `signing_session_settings` | `object \| null` | No | Settings applied to the signing session, such as `welcome_message`. |
+| `document_group_template_info` | `object[] \| null` | No | Active document group templates that include this document. Empty if the document isn't part of any document group template. |
+| `originator_organization_settings` | `object[] \| null` | No | Organization-level settings that apply to the document's originator. Each item has a `setting` name and its `value`. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pages full type">
+
+```text
+{
+  src?: string | null,
+  size?: {
+    width?: number | null,
+    height?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="roles full type">
+
+```text
+{
+  name?: string | null,
+  unique_id?: string | null,
+  signing_order?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="seals full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="texts full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="checks full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  id?: string | null,
+  role?: string | null,
+  type?: string | null,
+  role_id?: string | null,
+  field_id?: string | null,
+  fulfiller?: string | null,
+  element_id?: string | null,
+  originator?: string | null,
+  json_attributes?: {
+    x?: number | null,
+    y?: number | null,
+    bold?: boolean | null,
+    font?: string | null,
+    name?: string | null,
+    size?: number | null,
+    align?: string | null,
+    color?: string | null,
+    label?: string | null,
+    width?: number | null,
+    height?: number | null,
+    italic?: boolean | null,
+    valign?: string | null,
+    required?: boolean | null,
+    font_size?: number | null,
+    max_chars?: number | null,
+    max_lines?: number | null,
+    underline?: boolean | null,
+    arrangement?: string | null,
+    page_number?: number | null,
+    stretch_mode?: string | null,
+    validator_id?: string | null,
+    allowed_types?: string[] | null,
+    prefilled_text?: string | null,
+    lock_to_sign_date?: boolean | null,
+    lock_to_sign_prefill?: boolean | null
+  } | null,
+  field_request_id?: string | null,
+  template_field_id?: string | null,
+  field_request_canceled?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="inserts full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="requests full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="thumbnail full type">
+
+```text
+{
+  large?: string | null,
+  small?: string | null,
+  medium?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="hyperlinks full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="share_info full type">
+
+```text
+{
+  role?: string | null,
+  is_team_shared?: boolean | null,
+  workspace_role?: string | null,
+  is_personally_shared_to_others?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signatures full type">
+
+```text
+{
+  x?: string | null,
+  y?: string | null,
+  id?: string | null,
+  data?: string | null,
+  email?: string | null,
+  width?: string | null,
+  height?: string | null,
+  created?: string | null,
+  user_id?: string | null,
+  page_number?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  x?: string | null,
+  y?: string | null,
+  id?: string | null,
+  width?: string | null,
+  height?: string | null,
+  created?: string | null,
+  user_id?: string | null,
+  filename?: string | null,
+  file_size?: string | null,
+  file_type?: string | null,
+  mime_type?: string | null,
+  line_height?: string | null,
+  page_number?: string | null,
+  allow_editing?: boolean | null,
+  json_attributes?: string | null,
+  original_attachment_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="exported_to full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="integrations full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="radiobuttons full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="viewer_roles full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="field_invites full type">
+
+```text
+{
+  id?: string | null,
+  role?: string | null,
+  email?: string | null,
+  pfrid?: string | null,
+  status?: string | null,
+  created?: string | null,
+  message?: string | null,
+  pfrtype?: string | null,
+  role_id?: string | null,
+  updated?: string | null,
+  declined?: {
+  }[] | null,
+  language?: string | null,
+  reassign?: string | null,
+  reminder?: string | null,
+  pframount?: string | null,
+  pfrstatus?: string | null,
+  compliance?: {
+    cfr?: string | null
+  } | null,
+  pfrcreated?: string | null,
+  email_group?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  id_verified?: string | null,
+  is_embedded?: boolean | null,
+  sender_name?: string | null,
+  sms_message?: string | null,
+  redirect_uri?: string | null,
+  sender_email?: string | null,
+  delivery_type?: string | null,
+  password_type?: string | null,
+  email_statuses?: {
+    status?: string | null,
+    created_at?: number | null,
+    last_reaction_at?: number | null
+  }[] | null,
+  pfrmerchant_id?: string | null,
+  short_link_url?: string | null,
+  signature_type?: string | null,
+  signer_user_id?: string | null,
+  embedded_signer?: any[] | null,
+  expiration_time?: string | null,
+  is_draft_exists?: string | null,
+  password_method?: string | null,
+  payment_request?: string | null,
+  redirect_target?: string | null,
+  is_full_declined?: boolean | null,
+  pfrcurrency_name?: string | null,
+  pfrmerchant_type?: string | null,
+  max_inactive_time?: string | null,
+  sms_sent_statuses?: any[] | null,
+  verification_type?: string | null,
+  close_redirect_uri?: string | null,
+  is_document_locked?: string | null,
+  password_protected?: string | null,
+  pfrjson_attributes?: string | null,
+  force_new_signature?: number | null,
+  signer_phone_invite?: string | null,
+  decline_by_signature?: string | null,
+  decline_redirect_uri?: string | null,
+  signing_instructions?: string | null,
+  electronic_consent_id?: string | null,
+  prefill_signature_name?: string | null,
+  id_verification_required?: string | null,
+  pfrmerchant_account_name?: string | null,
+  pfrpayment_transaction_id?: string | null,
+  is_close_redirect_canceled?: boolean | null,
+  electronic_consent_required?: number | null,
+  is_finish_redirect_canceled?: boolean | null,
+  expired_session_redirect_uri?: string | null,
+  is_decline_redirect_canceled?: boolean | null,
+  required_preset_signature_name?: string | null,
+  stripe_ach_bank_account_present?: string | null,
+  stripe_ach_bank_account_verified?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="approver_roles full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="notary_invites full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="checkbox_groups full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="routing_details full type">
+
+```text
+{
+  cc?: {
+  }[] | null,
+  id?: string | null,
+  data?: {
+    name?: string | null,
+    role_id?: string | null,
+    inviter_role?: boolean | null,
+    default_email?: string | null,
+    delivery_type?: string | null,
+    signing_order?: number | null
+  }[] | null,
+  cc_step?: {
+  }[] | null,
+  created?: string | null,
+  updated?: string | null,
+  viewers?: any[] | null,
+  approvers?: any[] | null,
+  attributes?: any[] | null,
+  invite_link_instructions?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="field_validators full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  scope?: string | null,
+  description?: string | null,
+  error_message?: string | null,
+  regex_expression?: string | null,
+  formula_calculation?: string | null,
+  display_json_attributes?: {
+    common?: boolean | null,
+    disabled?: boolean | null,
+    web_locale_key?: string | null,
+    web_short_name?: string | null,
+    web_description?: string | null,
+    date_time_field_order?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="scheduled_invite full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="document_attributes full type">
+
+```text
+{
+  from_name?: string | null,
+  from_email?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="document_group_info full type">
+
+```text
+{
+  state?: string | null,
+  invite_id?: string | null,
+  invite_status?: string | null,
+  sign_as_merged?: boolean | null,
+  freeform_invite?: {
+    id?: string | null
+  } | null,
+  document_group_id?: string | null,
+  doc_count_in_group?: number | null,
+  document_group_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="enumeration_options full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="integration_objects full type">
+
+```text
+{
+  x?: string | null,
+  y?: string | null,
+  id?: string | null,
+  data?: string | null,
+  font?: string | null,
+  size?: string | null,
+  email?: string | null,
+  created?: string | null,
+  user_id?: string | null,
+  line_height?: string | null,
+  page_number?: string | null,
+  allow_editing?: boolean | null,
+  json_attributes?: {
+    bold?: boolean | null,
+    color?: string | null,
+    italic?: boolean | null,
+    underline?: boolean | null
+  } | null,
+  api_integration_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="viewer_field_invites full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="approver_field_invites full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="signing_session_settings full type">
+
+```text
+{
+  welcome_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="document_group_template_info full type">
+
+```text
+{
+  shared?: number | null,
+  document_group_template_id?: string | null,
+  document_group_template_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="originator_organization_settings full type">
+
+```text
+{
+  value?: string | null,
+  setting?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## historyfull.get
+
+`documents.historyfull.get`
+
+Get document history.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.documents.historyfull.get({ document_id: '3cd9758f093545089954894be9da90af210741b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `any` | Yes | ID of the document. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  email?: string | null,
+  event?: string | null,
+  origin?: string | null,
+  created?: number | null,
+  user_id?: string | null,
+  field_id?: string | null,
+  unique_id?: string | null,
+  element_id?: string | null,
+  ip_address?: string | null,
+  document_id?: string | null,
+  client_app_name?: string | null,
+  json_attributes?: any | null,
+  client_timestamp?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## integrationObjects.create
+
+`documents.integrationObjects.create`
+
+Add smart fields to template.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.documents.integrationObjects.create({
+	template_id: '3cd9758f093545089954894be9da90af210741b0',
+	integration_objects: [{
+		page_number: 1,
+		font: 'Quarterly planning',
+		data: 'Quarterly planning',
+		api_integration_id: '328caaff-08d6-4461-bd52-bb2fbd556420',
+		size: 1,
+		x: 1,
+		y: 1,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `any` | Yes | ID of the template. |
+| `integration_objects` | `object[]` | Yes | Array of Smart Field objects. |
+
+<AccordionGroup>
+<Accordion title="integration_objects full type">
+
+```text
+{
+  x: number,
+  y: number,
+  data: string,
+  font: string,
+  size: number,
+  width?: number,
+  height?: number,
+  page_number: number,
+  api_integration_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[] \| null` | No | IDs of the added smart fields. |
+
+
+
+---
+
+## integrationObjects.delete
+
+`documents.integrationObjects.delete`
+
+Delete smart fields from template.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.signnow.api.documents.integrationObjects.delete({
+	template_id: '3cd9758f093545089954894be9da90af210741b0',
+	integration_objects: ['Quarterly planning'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `any` | Yes | ID of the template. |
+| `integration_objects` | `string[]` | Yes | Array of integration objects to be deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Result` | `string \| null` | No | Result of the request. Always `Success`. |
+
+
+
+---
+
+## integrationObjects.get
+
+`documents.integrationObjects.get`
+
+Get smart fields from template.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.documents.integrationObjects.get({ template_id: '3cd9758f093545089954894be9da90af210741b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `any` | Yes | ID of the template. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integration_objects` | `object[] \| null` | No | Array of integration objects (smart fields) in the template. |
+
+<AccordionGroup>
+<Accordion title="integration_objects full type">
+
+```text
+{
+  x?: string | null,
+  y?: string | null,
+  id?: string | null,
+  data?: string | null,
+  font?: string | null,
+  size?: string | null,
+  email?: string | null,
+  created?: string | null,
+  user_id?: string | null,
+  document_id?: string | null,
+  line_height?: string | null,
+  page_number?: number | null,
+  json_attributes?: {
+    bold?: boolean | null,
+    color?: string | null,
+    italic?: boolean | null,
+    underline?: boolean | null
+  } | null,
+  api_integration_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## integrationObjectSmartfields.create
+
+`documents.integrationObjectSmartfields.create`
+
+Prefill smart fields.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.documents.integrationObjectSmartfields.create({
+	document_id: '3cd9758f093545089954894be9da90af210741b0',
+	data: [{}],
+	client_timestamp: 'Quarterly planning',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `any` | Yes | ID of the document. |
+| `data` | `object[]` | Yes | — |
+| `client_timestamp` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  field_name1?: string,
+  field_name2?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Result of the request. Always `success`. |
+
+
+
+---
+
+## invites.send
+
+`documents.invites.send`
+
+Send document invite.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signnow.api.documents.invites.send({
+	document_id: '3cd9758f093545089954894be9da90af210741b0',
+	to: [{ role: 'Approver' }],
+	from: 'Quarterly planning',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `any` | Yes | Document ID. |
+| `to` | `object[]` | Yes | Signers and their invite settings. Identify each signer by exactly one of `email`, `phone_invite`, or `email_group`. |
+| `from` | `string` | Yes | Sender's email address: you can use only the email address associated with your SignNow account (login email) as `from` address. |
+| `cc` | `string[]` | No | Email addresses of CC recipients. Each address must be unique. |
+| `notify` | `object` | No | — |
+| `cc_step` | `object[]` | No | Order and settings for sending CC emails. |
+| `message` | `string` | No | Email message for all signers invited by email. Not allowed when all signers are invited by SMS. Requires a paid API plan, an API free trial, or a Site License. |
+| `subject` | `string` | No | Email subject for all signers invited by email. Not allowed when all signers are invited by SMS. Requires a paid API plan, an API free trial, or a Site License. |
+| `viewers` | `object[]` | No | Recipients with read-only access to the document. Viewers receive the invite by email. |
+| `settings` | `object` | No | — |
+| `approvers` | `object[]` | No | Recipients who review and approve the document. Approvers receive the invite by email. |
+| `cc_message` | `string` | No | CC email message for all CC recipients. |
+| `cc_subject` | `string` | No | CC email subject for all CC recipients. |
+| `compliance` | `object` | No | — |
+| `email_groups` | `object[]` | No | A group of users that should receive the invite. |
+| `redirect_uri` | `string` | No | — |
+| `mail_provider` | `string` | No | — |
+| `client_timestamp` | `number` | No | — |
+| `general_reminder` | `object` | No | Default `reminder` applied to all recipients in the invite. |
+| `general_expiration_days` | `number` | No | Default `expiration_days` applied to all recipients in the invite. Min: `1`, Max: `180`. Default: `30`. |
+
+<AccordionGroup>
+<Accordion title="to full type">
+
+```text
+{
+  role: string,
+  email?: string,
+  order?: number,
+  phone?: string,
+  header?: string,
+  method?: sms | phone_call,
+  message?: string,
+  role_id?: string,
+  subject?: string,
+  language?: en | es | fr,
+  password?: string,
+  reassign?: string,
+  reminder?: {
+    remind_after?: number,
+    remind_before?: number,
+    remind_repeat?: number
+  },
+  signature?: {
+    type?: string
+  },
+  email_group?: {
+    name?: string
+  },
+  sms_message?: string,
+  phone_invite?: string,
+  redirect_uri?: string,
+  expiration_days?: number,
+  payment_request?: {
+  },
+  redirect_target?: blank | self,
+  close_redirect_uri?: string,
+  authentication_type?: string,
+  force_new_signature?: number,
+  decline_by_signature?: string,
+  decline_redirect_uri?: string,
+  is_short_link_invite?: boolean,
+  signing_instructions?: string,
+  prefill_signature_name?: string,
+  id_verification_required?: string,
+  authentication_sms_message?: string,
+  is_close_redirect_canceled?: boolean,
+  electronic_consent_required?: boolean,
+  is_finish_redirect_canceled?: boolean,
+  is_decline_redirect_canceled?: boolean,
+  required_preset_signature_name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="notify full type">
+
+```text
+{
+  cc?: boolean,
+  owner?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="cc_step full type">
+
+```text
+{
+  name?: string,
+  step?: number,
+  email?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="viewers full type">
+
+```text
+{
+  role?: string,
+  email?: string,
+  order?: number,
+  header?: string,
+  message?: string,
+  subject?: string,
+  email_group?: {
+  },
+  redirect_target?: blank | self,
+  close_redirect_uri?: string,
+  is_short_link_invite?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  pki_enabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="approvers full type">
+
+```text
+{
+  role?: string,
+  email?: string,
+  order?: number,
+  header?: string,
+  message?: string,
+  subject?: string,
+  reminder?: {
+    remind_after?: number,
+    remind_before?: number,
+    remind_repeat?: number
+  },
+  redirect_uri?: string,
+  authentication?: {
+    type: string,
+    phone?: string,
+    method?: sms | phone_call,
+    password?: string,
+    sms_message?: string
+  },
+  expiration_days?: number,
+  redirect_target?: blank | self,
+  is_short_link_invite?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="compliance full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="email_groups full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  emails?: {
+    email?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="general_reminder full type">
+
+```text
+{
+  remind_after?: number,
+  remind_before?: number,
+  remind_repeat?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Result of the request. Always `success`. |
+
+
+
+---
+
+## merge
+
+`documents.merge`
+
+Merge documents (POST /document/merge).
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.documents.merge({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Name of the merged document. |
+| `document_ids` | `string[]` | No | IDs of the documents to be merged. |
+| `upload_document` | `boolean` | No | If false returns the merged document without further uploading into documents list. If true returns the merged document id with further uploading into documents list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string \| null` | No | ID of the merged document. |
+
+
+
+---
+
+## metadata.get
+
+`documents.metadata.get`
+
+Get metadata of a document.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.documents.metadata.get({ document_id: '3cd9758f093545089954894be9da90af210741b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `any` | Yes | ID of the document. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `Record<string, string> \| null` | No | Metadata as key-value pairs. |
+| `updated` | `string \| null` | No | Unix timestamp of the last update, as a string. `0` if the metadata was never updated. |
+| `application_id` | `string \| null` | No | Internal ID of the application that added the metadata. |
+
+
+
+---
+
+## metadata.update
+
+`documents.metadata.update`
+
+Add metadata to a document.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.documents.metadata.update({ document_id: '3cd9758f093545089954894be9da90af210741b0', source: 'Quarterly planning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `any` | Yes | ID of the document. |
+| `key` | `string` | No | Any type of metadata that should be added to the document. For example,`signer_id`. |
+| `key1` | `string` | No | Any type of metadata that should be added to the document. For example, `timestamp`. |
+| `key2` | `string` | No | Any type of metadata that should be added to the document. For example, `document_owner_id`. |
+| `source` | `string` | Yes | The object that uses this metadata. Allowed values: `webhook`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Result of the request. Always `true`. |
+
+
+
+---
+
+## move
+
+`documents.move`
+
+Move document (POST /document/&#123;document_id&#125;/move).
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.documents.move({ document_id: '3cd9758f093545089954894be9da90af210741b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `any` | Yes | ID of the document. |
+| `folder_id` | `string` | No | ID of the folder where you'd like to keep this document. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| null` | No | Result of the request. Always `success`. |
+
+
+
+---
+
+## prefillTexts.update
+
+`documents.prefillTexts.update`
+
+Prefill text fields.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.documents.prefillTexts.update({
+	document_id: '3cd9758f093545089954894be9da90af210741b0',
+	fields: [{ field_name: 'payment_field', prefilled_text: '8100' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `any` | Yes | ID of the requested document. |
+| `fields` | `object[]` | Yes | The array that contains field objects to add values to. Each field object is identified by the `field_name`. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  field_name: string,
+  prefilled_text: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## roles.delete
+
+`documents.roles.delete`
+
+Unshare document from user.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.signnow.api.documents.roles.delete({ document_id: '3cd9758f093545089954894be9da90af210741b0', user_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `any` | Yes | Document ID. |
+| `user_id` | `any` | Yes | ID of the user to unshare. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SignNow accepted the call; it answered with no body. |
+
+
+
+---
+
+## roles.deleteMany
+
+`documents.roles.deleteMany`
+
+Unshare document from all users.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.signnow.api.documents.roles.deleteMany({ document_id: '3cd9758f093545089954894be9da90af210741b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `any` | Yes | Document ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SignNow accepted the call; it answered with no body. |
+
+
+
+---
+
+## roles.get
+
+`documents.roles.get`
+
+Get document users (GET /v2/documents/&#123;document_id&#125;/roles).
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.documents.roles.get({ document_id: '3cd9758f093545089954894be9da90af210741b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `any` | No | Number of items per page. Min: `1`, Max: `100`. Default: `15`. |
+| `page` | `any` | No | Page number. Min: `1`. Default: `1`. |
+| `document_id` | `any` | Yes | Document ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Roles in the document. |
+| `meta` | `object \| null` | No | Pagination details. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  role?: string | null,
+  email?: string | null,
+  full_name?: string | null,
+  avatar_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    count?: number | null,
+    links?: {
+      next?: string | null,
+      previous?: string | null
+    } | null,
+    total?: number | null,
+    per_page?: number | null,
+    total_pages?: number | null,
+    current_page?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## scheduledInvite.create
+
+`documents.scheduledInvite.create`
+
+Create scheduled invite.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signnow.api.documents.scheduledInvite.create({
+	document_id: '3cd9758f093545089954894be9da90af210741b0',
+	invite_data: {},
+	scheduled_timestamp: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `any` | Yes | ID of the document for which the scheduled invite is created. |
+| `invite_data` | `object` | Yes | The full document invite payload. The invite type is detected from the payload shape: * Send the same body as the [Create freeform invite](/docs/doc-freeform-invite/operations/post-freeform-document-id-invite) endpoint when the document does not contain fields. * Send the same body as the [Create field invite](/docs/document-field-invite/operations/post-document-doc-id-invite) endpoint when the document contains fields. |
+| `scheduled_timestamp` | `number` | Yes | Unix timestamp (in seconds) of the moment when the prepared invite must be sent. Must be a positive integer that points to a moment in the future. |
+
+<AccordionGroup>
+<Accordion title="invite_data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SignNow accepted the call; it answered with no body. |
+
+
+
+---
+
+## scheduledInvite.delete
+
+`documents.scheduledInvite.delete`
+
+Cancel scheduled invite.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.signnow.api.documents.scheduledInvite.delete({ document_id: '3cd9758f093545089954894be9da90af210741b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `any` | Yes | ID of the document for which the scheduled invite is created. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| null` | No | Result of the request. Always `success`. |
+
+
+
+---
+
+## scheduledInvite.send
+
+`documents.scheduledInvite.send`
+
+Send scheduled invite.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signnow.api.documents.scheduledInvite.send({ document_id: '3cd9758f093545089954894be9da90af210741b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `any` | Yes | ID of the document whose scheduled invite is sent immediately. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Freeform invite only. ID of the freeform invite. |
+| `result` | `string \| null` | No | Freeform invite only. Result of the request. Always `success`. |
+| `status` | `string \| null` | No | Field invite only. Result of the request. Always `success`. |
+| `callback_url` | `string \| null` | No | Freeform invite only. Callback URL of the invite. `none` when no callback is set. |
+
+
+
+---
+
+## scheduledInvite.update
+
+`documents.scheduledInvite.update`
+
+Update scheduled invite.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signnow.api.documents.scheduledInvite.update({ document_id: '3cd9758f093545089954894be9da90af210741b0', scheduled_timestamp: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `any` | Yes | ID of the document for which the scheduled invite is created. |
+| `scheduled_timestamp` | `number` | Yes | New Unix timestamp (in seconds) of the moment when the prepared invite must be sent. Must be a positive integer that points to a moment in the future. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| null` | No | Result of the request. Always `success`. |
+
+
+
+---
+
+## templateRoutingDetail.get
+
+`documents.templateRoutingDetail.get`
+
+Get template recipients.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.documents.templateRoutingDetail.get({ template_id: '3cd9758f093545089954894be9da90af210741b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `any` | Yes | Template ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cc` | `string[] \| null` | No | A list of email addresses that will receive a carbon copy of the document. |
+| `cc_step` | `object[] \| null` | No | A list of CC recipients assigned to specific steps in the signing order. |
+| `viewers` | `object[] \| null` | No | A list of users with view-only permissions. |
+| `approvers` | `object[] \| null` | No | A list of users required to approve the document. |
+| `attributes` | `object \| null` | No | General attributes regarding the document's completion settings and branding. |
+| `routing_details` | `object[] \| null` | No | A list of signers and their role configurations. |
+| `invite_link_instructions` | `string \| null` | No | Custom instructions to be displayed when the invite link is accessed. |
+
+<AccordionGroup>
+<Accordion title="cc_step full type">
+
+```text
+{
+  name?: string | null,
+  step?: number | null,
+  email?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="viewers full type">
+
+```text
+{
+  name?: string | null,
+  contact_id?: string | null,
+  inviter_role?: boolean | null,
+  default_email?: string | null,
+  signing_order?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="approvers full type">
+
+```text
+{
+  name?: string | null,
+  inviter_role?: boolean | null,
+  default_email?: string | null,
+  signing_order?: number | null,
+  authentication?: {
+    type?: string | null,
+    phone?: string | null,
+    method?: string | null,
+    password?: string | null,
+    sms_message?: string | null
+  } | null,
+  expiration_days?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+  brand_id?: string | null,
+  on_complete?: string | null,
+  redirect_uri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="routing_details full type">
+
+```text
+{
+  name?: string | null,
+  role_id?: string | null,
+  inviter_role?: boolean | null,
+  default_email?: string | null,
+  signing_order?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## templateRoutingDetail.update
+
+`documents.templateRoutingDetail.update`
+
+Edit template recipients.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.documents.templateRoutingDetail.update({ template_id: '3cd9758f093545089954894be9da90af210741b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `any` | Yes | Template ID. |
+| `cc` | `string[]` | No | A list of email addresses that will receive a carbon copy of the document. |
+| `cc_step` | `object[]` | No | A list of CC recipients assigned to specific steps in the signing order. |
+| `viewers` | `object[]` | No | A list of users with view-only permissions. |
+| `approvers` | `object[]` | No | A list of users required to approve the document. |
+| `attributes` | `object` | No | General attributes regarding the document's completion settings and branding. |
+| `template_data` | `object[]` | No | A list of signers and their role configurations. |
+| `invite_link_instructions` | `string` | No | Custom instructions to be displayed when the invite link is accessed. |
+
+<AccordionGroup>
+<Accordion title="cc_step full type">
+
+```text
+{
+  name?: string,
+  step?: number,
+  email?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="viewers full type">
+
+```text
+{
+  name?: string,
+  contact_id?: string,
+  inviter_role?: boolean,
+  default_email?: string,
+  signing_order?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="approvers full type">
+
+```text
+{
+  name?: string,
+  inviter_role?: boolean,
+  default_email?: string,
+  signing_order?: number,
+  expiration_days?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+  brand_id?: string,
+  on_complete?: none | document_only | document_and_attachments | document_attachment_only_for_signer,
+  redirect_uri?: string
+}
+```
+</Accordion>
+
+<Accordion title="template_data full type">
+
+```text
+{
+  name?: string,
+  role_id?: string,
+  inviter_role?: boolean,
+  default_email?: string,
+  signing_order?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cc` | `string[] \| null` | No | Email addresses of CC recipients. |
+| `id` | `string \| null` | No | ID of the routing details. |
+| `data` | `object[] \| null` | No | Signer roles and their invite settings. |
+| `cc_step` | `object[] \| null` | No | Steps after which CC recipients are notified. |
+| `viewers` | `object[] \| null` | No | Viewer roles and their invite settings. |
+| `approvers` | `object[] \| null` | No | Approver roles and their invite settings. |
+| `attributes` | `object \| null` | No | Additional invite settings. |
+| `document_id` | `string \| null` | No | ID of the template. |
+| `invite_link_instructions` | `string \| null` | No | Instructions shown with the invite link. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  role_id?: string | null,
+  inviter_role?: boolean | null,
+  default_email?: string | null,
+  signing_order?: number | null,
+  decline_by_signature?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cc_step full type">
+
+```text
+{
+  name?: string | null,
+  step?: number | null,
+  email?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="viewers full type">
+
+```text
+{
+  name?: string | null,
+  contact_id?: string | null,
+  inviter_role?: boolean | null,
+  default_email?: string | null,
+  signing_order?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="approvers full type">
+
+```text
+{
+  name?: string | null,
+  inviter_role?: boolean | null,
+  default_email?: string | null,
+  signing_order?: number | null,
+  expiration_days?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+  brand_id?: string | null,
+  on_complete?: string | null,
+  redirect_uri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## triggerFieldinvite.create
+
+`documents.triggerFieldinvite.create`
+
+Replace signer: Step 3 - Send.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signnow.api.documents.triggerFieldinvite.create({ document_id: '3cd9758f093545089954894be9da90af210741b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `any` | Yes | ID of the document in the invite. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Result of the request. Always `success`. |
+
+
+
+---
+
+## update
+
+`documents.update`
+
+Add payment request field.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signnow.api.documents.update({
+	document_id: '3cd9758f093545089954894be9da90af210741b0',
+	fields: [{
+		x: 1,
+		y: 1,
+		width: 1,
+		height: 1,
+		type: 'password',
+		role: 'Approver',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `any` | Yes | Document ID. |
+| `fields` | `object[]` | Yes | Array of field objects to add to the document. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  x: number,
+  y: number,
+  name?: string,
+  role: string,
+  type: string,
+  width: number,
+  height: number,
+  required?: boolean,
+  page_number?: number,
+  validator_id?: string,
+  prefilled_text?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the document. |
+| `lines` | `object[] \| null` | No | Line elements on the document. |
+| `texts` | `object[] \| null` | No | Text elements on the document. |
+| `views` | `any[] \| null` | No | View elements on the document. |
+| `checks` | `object[] \| null` | No | Checkmark elements on the document. |
+| `hyperlinks` | `object[] \| null` | No | Hyperlink elements on the document. |
+| `signatures` | `object[] \| null` | No | Signature elements on the document. |
+| `attachments` | `object[] \| null` | No | Attachment elements on the document. |
+| `radiobuttons` | `object[] \| null` | No | Radio button elements on the document. |
+
+<AccordionGroup>
+<Accordion title="lines full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="texts full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="checks full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="hyperlinks full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="signatures full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="radiobuttons full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`documents.upload`
+
+Upload document (POST /document).
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.documents.upload({
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | @/path/to/your/file.pdf |
+| `check_fields` | `boolean` | No | If true, you can upload a document with simple text tags. For more information, see [Upload document with tags](/docs/document/operations/upload-document-with-text-tags). |
+| `name` | `string` | No | Name of the document. Max: `255` characters. Default: the file name without the extension. |
+| `folder_id` | `string` | No | ID of the user's folder to upload the document to. Default: the `Documents` folder. |
+| `password` | `string` | No | Password to open a password-protected PDF. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the uploaded document. |
+
+
+
+---
+
+## url.create
+
+`documents.url.create`
+
+Upload document from URL.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.documents.url.create({ url: 'https://docs.corsair.dev/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | URL with the file to upload. The link to the file must be publicly accessible. |
+| `check_fields` | `boolean` | No | If true, you can upload a document with simple text tags. For more information, see [Upload document with tags](/docs/document/operations/upload-document-with-text-tags). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the uploaded document. |
+
+
+
+---
+

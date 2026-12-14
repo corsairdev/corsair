@@ -1,0 +1,286 @@
+---
+title: "Sage Accounting API: Contact Persons"
+sidebarTitle: "Contact Persons"
+description: "Sage Accounting API reference for Contact Persons: 5 `sageaccounting.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sage Accounting API reference](/plugins/sageaccounting/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`contactPersons.create`
+
+Creates a Contact Person in Sage Accounting. Available for Accounting Plus: CA, GB, IE; Accounting Standard: GB, IE; Accounting Start: CA, GB, IE.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageaccounting.api.contactPersons.create({
+	contact_person: {
+		address_id: 'example',
+		name: 'example',
+		contact_person_type_ids: ['example'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_person` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contact_person full type">
+
+```text
+{
+  address_id: string,
+  name: string,
+  contact_person_type_ids: string[],
+  job_title?: string,
+  telephone?: string,
+  mobile?: string,
+  email?: string,
+  fax?: string,
+  is_main_contact?: boolean,
+  is_preferred_contact?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for the item |
+| `displayed_as` | `string \| null` | No | The name of the resource |
+| `$path` | `string \| null` | No | The API path for the resource |
+| `created_at` | `string \| null` | No | The datetime when the item was created |
+| `updated_at` | `string \| null` | No | The datetime when the item was last updated |
+| `deleted_at` | `string \| null` | No | The datetime when the item was deleted |
+| `contact_person_types` | `object[] \| null` | No | The contact person types for the contact person. Get possible types by retrieving all available contact person types . |
+| `name` | `string \| null` | No | The name of the contact person |
+| `job_title` | `string \| null` | No | The job title of the contact person |
+| `telephone` | `string \| null` | No | The telephone number of the contact person |
+| `mobile` | `string \| null` | No | The mobile number of the contact person |
+| `email` | `string \| null` | No | The email address of the contact person |
+| `fax` | `string \| null` | No | The fax number of the contact person |
+| `is_main_contact` | `boolean \| null` | No | Indicates whether this is the main contact person. Per contact, only one main contact can be selected. |
+| `address` | `object \| null` | No | ### Endpoint Availability * Accounting Plus: 🇨🇦, 🇬🇧, 🇮🇪 * Accounting Standard: 🇬🇧, 🇮🇪 * Accounting Start: 🇨🇦, 🇬🇧, 🇮🇪 |
+| `is_preferred_contact` | `boolean \| null` | No | Indicates whether this contact person is a preferred contact |
+
+<AccordionGroup>
+<Accordion title="contact_person_types full type">
+
+```text
+{
+  id?: string | null,
+  displayed_as?: string | null,
+  $path?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="address full type">
+
+```text
+{
+  id?: string | null,
+  displayed_as?: string | null,
+  $path?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`contactPersons.delete`
+
+Deletes a Contact Person in Sage Accounting. Available for Accounting Plus: CA, GB, IE; Accounting Standard: GB, IE; Accounting Start: CA, GB, IE.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageaccounting.api.contactPersons.delete({ key: 'bb8a5c50b8304c08b7c368b4686496c6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | The Contact Person Key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SageAccounting accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`contactPersons.get`
+
+Returns a Contact Person in Sage Accounting. Available for Accounting Plus: CA, GB, IE; Accounting Standard: GB, IE; Accounting Start: CA, GB, IE.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageaccounting.api.contactPersons.get({ key: 'bb8a5c50b8304c08b7c368b4686496c6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | The Contact Person Key. |
+| `nested_attributes` | `string` | No | Specify the attributes that you want to expose for nested entities of the Address Contact (expose all nested attributes with 'all'). These are in addition to the base attributes (name, path) |
+| `attributes` | `string` | No | Specify the attributes that you want to expose for the Address Contact (expose all attributes with 'all'). These are in addition to the base attributes (name, path) |
+
+
+
+**Output:** `any`
+
+
+---
+
+## list
+
+`contactPersons.list`
+
+Returns all Contact People in Sage Accounting. Available for Accounting Plus: CA, GB, IE; Accounting Standard: GB, IE; Accounting Start: CA, GB, IE.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageaccounting.api.contactPersons.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address_id` | `string` | No | Use this to filter by address id |
+| `updated_or_created_since` | `string` | No | Use this to limit the response to Address Contacts changed since a given date (format: YYYY-MM-DDT(+\|-)hh:mm) or date-time (format: YYYY-MM-DDThh:mm:ss(+\|-)hh:mm). Inclusive of the passed timestamp. |
+| `deleted_since` | `string` | No | Use this to limit the response to Address Contacts deleted since a given date (format: YYYY-MM-DDT(+\|-)hh:mm) or date-time (format: YYYY-MM-DDThh:mm:ss(+\|-)hh:mm). Not inclusive of the passed timestamp. |
+| `email` | `string` | No | Use this to filter by the contact person email address. |
+| `contact_id` | `string` | No | Use this to filter by contact id |
+| `items_per_page` | `number` | No | Returns the given number of Address Contacts per request. |
+| `page` | `number` | No | Go to specific page of Address Contacts |
+| `attributes` | `string` | No | Specify the attributes that you want to expose for the Address Contacts (expose all attributes with 'all'). These are in addition to the base attributes (name, path) |
+
+
+
+**Output:** `any`
+
+
+---
+
+## update
+
+`contactPersons.update`
+
+Updates a Contact Person in Sage Accounting. Available for Accounting Plus: CA, GB, IE; Accounting Standard: GB, IE; Accounting Start: CA, GB, IE.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageaccounting.api.contactPersons.update({
+	key: 'bb8a5c50b8304c08b7c368b4686496c6',
+	contact_person: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | The Contact Person Key. |
+| `contact_person` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contact_person full type">
+
+```text
+{
+  address_id?: string,
+  name?: string,
+  contact_person_type_ids?: string[],
+  job_title?: string,
+  telephone?: string,
+  mobile?: string,
+  email?: string,
+  fax?: string,
+  is_main_contact?: boolean,
+  is_preferred_contact?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for the item |
+| `displayed_as` | `string \| null` | No | The name of the resource |
+| `$path` | `string \| null` | No | The API path for the resource |
+| `created_at` | `string \| null` | No | The datetime when the item was created |
+| `updated_at` | `string \| null` | No | The datetime when the item was last updated |
+| `deleted_at` | `string \| null` | No | The datetime when the item was deleted |
+| `contact_person_types` | `object[] \| null` | No | The contact person types for the contact person. Get possible types by retrieving all available contact person types . |
+| `name` | `string \| null` | No | The name of the contact person |
+| `job_title` | `string \| null` | No | The job title of the contact person |
+| `telephone` | `string \| null` | No | The telephone number of the contact person |
+| `mobile` | `string \| null` | No | The mobile number of the contact person |
+| `email` | `string \| null` | No | The email address of the contact person |
+| `fax` | `string \| null` | No | The fax number of the contact person |
+| `is_main_contact` | `boolean \| null` | No | Indicates whether this is the main contact person. Per contact, only one main contact can be selected. |
+| `address` | `object \| null` | No | ### Endpoint Availability * Accounting Plus: 🇨🇦, 🇬🇧, 🇮🇪 * Accounting Standard: 🇬🇧, 🇮🇪 * Accounting Start: 🇨🇦, 🇬🇧, 🇮🇪 |
+| `is_preferred_contact` | `boolean \| null` | No | Indicates whether this contact person is a preferred contact |
+
+<AccordionGroup>
+<Accordion title="contact_person_types full type">
+
+```text
+{
+  id?: string | null,
+  displayed_as?: string | null,
+  $path?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="address full type">
+
+```text
+{
+  id?: string | null,
+  displayed_as?: string | null,
+  $path?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

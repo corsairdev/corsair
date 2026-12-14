@@ -1,0 +1,600 @@
+---
+title: "Zoho Analytics API: Views"
+sidebarTitle: "Views"
+description: "Zoho Analytics API reference for Views: 9 `zohoanalytics.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Analytics API reference](/plugins/zohoanalytics/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`views.create`
+
+Copy Views in Zoho Analytics.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoanalytics.api.views.create({
+	workspace_id: '35130000001055707',
+	CONFIG: {
+		viewIds: ['3888833000000114027'],
+		destWorkspaceId: '3888833000000114027',
+	},
+	organization_id: '55522777',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | ID of an organization, but which one depends on the caller. When ZANALYTICS-DEST-ORGID is not sent - the Account Admin route - this header carries the destination organization, because the permission check validates the caller's admin rights in the destination. When ZANALYTICS-DEST-ORGID is sent - the Organization Admin route - this header carries the caller's own source organization instead. Note that this differs from every other API in this module, where the header always names the organization of the workspace in the URL. |
+| `destination_organization_id` | `string` | No | ID of the destination organization. It is meant for an Organization Admin who holds admin access in several organizations and wants to copy into one of them while keeping their own organization in ZANALYTICS-ORGID. When it is sent, it overrides destination resolution and the service validates that the caller is a member of it, failing with error 7301 otherwise and with error 8058 if the organization does not exist. When it is omitted, the destination organization is the one in ZANALYTICS-ORGID. |
+| `workspace_id` | `string` | Yes | ID of the source workspace that holds the views to be copied. |
+| `CONFIG` | `object` | Yes | Configuration that controls which views are copied and where they are copied to. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  viewIds: string[],
+  destWorkspaceId: string,
+  workspaceKey?: string,
+  copyWithDependentViews?: true | false,
+  continueOnFailure?: true | false,
+  createAsSystemTable?: true | false,
+  copyWithData?: true | false
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the request. |
+| `summary` | `string \| null` | No | Summary of the operation performed. |
+| `data` | `object \| null` | No | Container that holds the source-to-destination view mapping. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  views?: {
+    sourceViewId?: string | null,
+    destViewId?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSimilar
+
+`views.createSimilar`
+
+Create Similar Views.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoanalytics.api.views.createSimilar({
+	workspace_id: '35130000001055707',
+	view_id: '35130000001055707',
+	CONFIG: { referenceViewId: '3888833000000114027', folderId: '3888833000000114027' },
+	organization_id: '55522777',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `view_id` | `string` | Yes | ID of the view. |
+| `CONFIG` | `object` | Yes | Configuration that identifies the reference table to replicate views from and the folder the generated views are placed in. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  referenceViewId: string,
+  folderId: string,
+  copyCustomFormula?: true | false,
+  copyAggFormula?: true | false
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoAnalytics accepted the call; it answered with no body. |
+
+
+
+---
+
+## delete
+
+`views.delete`
+
+Delete View in Zoho Analytics.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoanalytics.api.views.delete({ workspace_id: '35130000001055707', view_id: '35130000001055707', organization_id: '55522777' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `view_id` | `string` | Yes | ID of the view. |
+| `CONFIG` | `object` | No | Configuration that controls how a view with dependents is deleted. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  deleteDependentViews?: true | false
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoAnalytics accepted the call; it answered with no body. |
+
+
+
+---
+
+## getDependents
+
+`views.getDependents`
+
+Get View Dependents.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoanalytics.api.views.getDependents({ workspace_id: '35130000001055707', view_id: '35130000001055707', organization_id: '55522777' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `view_id` | `string` | Yes | ID of the view. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the request. |
+| `summary` | `string \| null` | No | Summary of the operation performed. |
+| `data` | `object \| null` | No | Container that holds the dependent view list. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  views?: {
+    viewId?: string | null,
+    viewName?: string | null,
+    viewTypeId?: number | null,
+    viewType?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDetails
+
+`views.getDetails`
+
+Get View Details in Zoho Analytics.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoanalytics.api.views.getDetails({ view_id: '35130000001055707', organization_id: '55522777' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `view_id` | `string` | Yes | ID of the view. |
+| `CONFIG` | `object` | No | Configuration that controls whether extended metadata is returned with the view details. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  withInvolvedMetaInfo?: true | false
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the request. |
+| `summary` | `string \| null` | No | Summary of the operation performed. |
+| `data` | `object \| null` | No | Container that holds the view metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  views?: {
+    viewId?: string | null,
+    viewName?: string | null,
+    viewDesc?: string | null,
+    viewType?: string | null,
+    workspaceId?: string | null,
+    orgId?: string | null,
+    createdTime?: string | null,
+    createdBy?: string | null,
+    createdByName?: string | null,
+    createdByZuId?: string | null,
+    lastDesignModifiedTime?: string | null,
+    lastDesignModifiedBy?: string | null,
+    lastDesignModifiedByName?: string | null,
+    lastDesignModifiedByZuId?: string | null,
+    isTabbedDashboard?: boolean | null,
+    parentViewId?: string | null,
+    isLive?: boolean | null,
+    rowCount?: number | null,
+    columns?: {
+      columnId?: string | null,
+      columnName?: string | null,
+      dataType?: string | null,
+      dataTypeId?: number | null,
+      dataTypeName?: string | null,
+      columnIndex?: number | null,
+      columnDesc?: string | null,
+      columnMaxSize?: number | null,
+      isNullable?: boolean | null,
+      defaultValue?: string | null,
+      pkTableName?: string | null,
+      pkColumnName?: string | null,
+      formulaDisplayName?: string | null,
+      isHidden?: boolean | null,
+      sortedOrder?: number | null,
+      sortedIndex?: number | null,
+      dateFormat?: string | null,
+      currencyFormat?: string | null,
+      thousandSeparator?: string | null,
+      decimalSeparator?: string | null,
+      decimalPlaces?: number | null
+    }[] | null,
+    involvedViews?: {
+      viewId?: string | null,
+      viewName?: string | null,
+      viewType?: string | null
+    }[] | null,
+    tabs?: {
+      tabId?: string | null,
+      tabName?: string | null,
+      involvedViews?: {
+        viewId?: string | null,
+        viewName?: string | null,
+        viewType?: string | null
+      }[] | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUrl
+
+`views.getUrl`
+
+Get View URL in Zoho Analytics.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoanalytics.api.views.getUrl({ workspace_id: '35130000001055707', view_id: '35130000001055707', organization_id: '55522777' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `view_id` | `string` | Yes | ID of the view. |
+| `CONFIG` | `object` | No | Configuration that controls the appearance of the view in the generated URL and, optionally, the data filter applied to it. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  theme?: string,
+  includeTitle?: true | false,
+  includeDesc?: true | false,
+  includeToolBar?: true | false,
+  includeSearchBox?: true | false,
+  includeDatatypeSymbol?: true | false,
+  includeShowHideOption?: true | false,
+  legendPosition?: top | bottom | left | right | hidden | float,
+  criteria?: string,
+  withCustomDomain?: true | false,
+  domainName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the request. |
+| `summary` | `string \| null` | No | Summary of the operation performed. |
+| `data` | `object \| null` | No | Container that holds the generated URL. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  viewUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`views.list`
+
+Get View List in Zoho Analytics.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoanalytics.api.views.list({ workspace_id: '35130000001055707', organization_id: '55522777' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `CONFIG` | `object` | No | Configuration that filters, pages and sorts the view list. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  viewTypes?: (0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 9)[],
+  keyword?: string,
+  startIndex?: number,
+  noOfResult?: number,
+  sortedColumn?: 0 | 1 | 2,
+  sortedOrder?: 0 | 1,
+  criteriaZuid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the request. |
+| `summary` | `string \| null` | No | Summary of the operation performed. |
+| `data` | `object \| null` | No | Container that holds the view list. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  views?: {
+    viewId?: string | null,
+    viewName?: string | null,
+    viewDesc?: string | null,
+    viewType?: string | null,
+    parentViewId?: string | null,
+    folderId?: string | null,
+    createdTime?: string | null,
+    createdBy?: string | null,
+    lastModifiedTime?: string | null,
+    lastModifiedBy?: string | null,
+    isFavorite?: boolean | null,
+    sharedBy?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## saveAs
+
+`views.saveAs`
+
+Save As View in Zoho Analytics.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoanalytics.api.views.saveAs({
+	workspace_id: '35130000001055707',
+	view_id: '35130000001055707',
+	CONFIG: { viewName: 'Zylker Orders' },
+	organization_id: '55522777',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `view_id` | `string` | Yes | ID of the view. |
+| `CONFIG` | `object` | Yes | Configuration that controls how an existing view is duplicated within the same workspace. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  viewName: string,
+  viewDesc?: string,
+  copyWithData?: true | false,
+  copyWithLookup?: true | false,
+  copyHugeData?: true | false,
+  folderId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the request. |
+| `summary` | `string \| null` | No | Summary of the operation performed. |
+| `data` | `object \| null` | No | Container that holds the identifier of the newly created view. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  viewId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`views.update`
+
+Rename View in Zoho Analytics.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoanalytics.api.views.update({
+	workspace_id: '35130000001055707',
+	view_id: '35130000001055707',
+	CONFIG: { viewName: 'Zylker Orders' },
+	organization_id: '55522777',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `view_id` | `string` | Yes | ID of the view. |
+| `CONFIG` | `object` | Yes | Configuration that carries the new name, and optionally the new description, of the view. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  viewName: string,
+  viewDesc?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoAnalytics accepted the call; it answered with no body. |
+
+
+
+---
+

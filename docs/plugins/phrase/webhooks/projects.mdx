@@ -1,0 +1,110 @@
+---
+title: "Phrase Strings webhooks: Projects"
+sidebarTitle: "Projects"
+description: "Phrase Strings webhooks for Projects: 1 event with payload and response types."
+---
+
+<Info>
+Part of the [Phrase Strings webhooks reference](/plugins/phrase/webhooks), which has the map of every event and the HTTP handler setup. **New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Updated
+
+`projects.updated`
+
+project:update: A project was changed or reconfigured.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `project:update` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id: string,
+  username: string,
+  name: string,
+  gravatar_uid: string
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id: string,
+  name: string,
+  slug: string | null,
+  main_format: string | null,
+  project_image_url: string | null,
+  created_at: string,
+  updated_at: string,
+  account: {
+    id: string,
+    name: string,
+    slug: string | null,
+    company: string | null,
+    created_at: string,
+    updated_at: string,
+    company_logo_url: string | null
+  },
+  space: {
+    id: string,
+    name: string,
+    slug: string,
+    created_at: string,
+    updated_at: string,
+    projects_count: number
+  } | null,
+  point_of_contact: {
+    id: string,
+    username: string,
+    name: string | null,
+    gravatar_uid: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```text
+{
+  name: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        projects: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

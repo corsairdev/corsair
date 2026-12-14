@@ -1,0 +1,176 @@
+---
+title: "Lark API: Comment Replies"
+sidebarTitle: "Comment Replies"
+description: "Lark API reference for Comment Replies: 3 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`commentReplies.delete`
+
+Delete Reply. Deletes a reply to a document in Docs. Scopes (any one): `docs:doc`, `docs:doc:readonly`, `drive:drive`, `drive:drive:readonly` (or 2 more). Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.commentReplies.delete({
+	file_type: 'doc',
+	file_token: 'doccnHh7U87HOFpii5u5G*****',
+	comment_id: '6916106822734578184',
+	reply_id: '6916106822734594568',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_type` | `doc \| sheet \| file \| docx` | Yes | Type of the document Values: `doc`: Doc; `sheet`: Sheet; `file`: File; `docx`: New Doc |
+| `file_token` | `string` | Yes | Token of the document |
+| `comment_id` | `string` | Yes | Comment ID |
+| `reply_id` | `string` | Yes | Reply ID |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`commentReplies.list`
+
+Get Replies List. This interface is used to obtain replies according to the comment ID and pagination parameters. Scopes (any one): `docs:document.comment:read`, `drive:drive`, `drive:drive:readonly`. Rate limit: 100 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.commentReplies.list({ file_type: 'docx', file_token: 'doxbcdl03Vsxhm7Qmnj110Ygwwh', comment_id: '1654857036541812356' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `file_type` | `doc \| sheet \| file \| docx` | Yes | Document type Values: `doc`: Documentation; `sheet`: Form; `file`: File; `docx`: New version of documentation |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `file_token` | `string` | Yes | Document Token |
+| `comment_id` | `string` | Yes | Comment ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Reply list |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  reply_id?: string | null,
+  user_id?: string | null,
+  create_time?: number | null,
+  update_time?: number | null,
+  content?: {
+    elements?: {
+      type?: string | null,
+      text_run?: {
+        text?: string | null
+      } | null,
+      docs_link?: {
+        url?: string | null
+      } | null,
+      person?: {
+        user_id?: string | null
+      } | null
+    }[] | null
+  } | null,
+  extra?: {
+    image_list?: string[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`commentReplies.update`
+
+Update Reply. Updates a reply to a document in Docs. Scopes (any one): `docs:doc`, `docs:doc:readonly`, `drive:drive`, `drive:drive:readonly` (or 2 more). Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.commentReplies.update({
+	file_type: 'doc',
+	file_token: 'doccnHh7U87HOFpii5u5G*****',
+	comment_id: '6916106822734578184',
+	reply_id: '6916106822734594568',
+	content: {
+		elements: [{
+			type: 'text_run',
+			text_run: { text: 'comment text' },
+			docs_link: { url: 'https://example.larksuite.com/docs/doccnHh7U87HOFpii5u5Gabcef' },
+			person: { user_id: 'ou_cc19b2bfb93f8a44db4b4d6eababcef' },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_type` | `doc \| sheet \| file \| docx` | Yes | Type of the document Values: `doc`: Doc; `sheet`: Sheet; `file`: File; `docx`: New Doc |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `file_token` | `string` | Yes | Token of the document |
+| `comment_id` | `string` | Yes | Comment ID |
+| `reply_id` | `string` | Yes | Reply ID |
+| `content` | `object` | Yes | Reply content |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  elements: {
+    type: text_run | docs_link | person,
+    text_run?: {
+      text: string
+    },
+    docs_link?: {
+      url: string
+    },
+    person?: {
+      user_id: string
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+

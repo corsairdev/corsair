@@ -1,0 +1,287 @@
+---
+title: "Adtraction API: Commissions"
+sidebarTitle: "Commissions"
+description: "Adtraction API reference for Commissions: 4 `adtraction.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Adtraction API reference](/plugins/adtraction/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getByPaymentStatus
+
+`commissions.getByPaymentStatus`
+
+Returns the aggregation of commission earned across a defined time period, grouped by payment status.
+
+**Risk:** `read`
+
+```ts
+await corsair.adtraction.api.commissions.getByPaymentStatus({
+	body: {
+		fromDate: '2018-05-17',
+		toDate: '2018-05-23',
+		currency: 'SEK',
+		market: 'SE',
+		programId: 1047411868,
+		channelId: 1062755777,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fromDate: string,
+  toDate: string,
+  currency: string,
+  market?: string,
+  programId?: number,
+  channelId?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  paymentstatus?: {
+    1?: number | null,
+    2?: number | null,
+    3?: number | null,
+    4?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getByTransactionStatus
+
+`commissions.getByTransactionStatus`
+
+Returns the aggregation of commission earned across a defined time period, grouped by transaction status.
+
+**Risk:** `read`
+
+```ts
+await corsair.adtraction.api.commissions.getByTransactionStatus({
+	body: {
+		fromDate: '2018-05-17',
+		toDate: '2018-05-23',
+		currency: 'SEK',
+		market: 'SE',
+		programId: 1047411868,
+		channelId: 1062755777,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fromDate: string,
+  toDate: string,
+  currency: string,
+  market?: string,
+  programId?: number,
+  channelId?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  transactionstatus?: {
+    1?: number | null,
+    2?: number | null,
+    4?: number | null,
+    5?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getByType
+
+`commissions.getByType`
+
+Returns the aggregation of commission earned across a defined time period, grouped by type.
+
+**Risk:** `read`
+
+```ts
+await corsair.adtraction.api.commissions.getByType({
+	body: {
+		fromDate: '2018-05-17',
+		toDate: '2018-05-23',
+		currency: 'SEK',
+		transactionStatus: 1,
+		market: 'SE',
+		programId: 1047411868,
+		channelId: 1062755777,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fromDate: string,
+  toDate: string,
+  currency: string,
+  transactionStatus: 1 | 2 | 3 | 4 | 5,
+  market?: string,
+  programId?: number,
+  channelId?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  saleCommission?: number | null,
+  leadCommission?: number | null,
+  clickCommission?: number | null,
+  otherCommission?: number | null,
+  totalCommission?: number | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTypes
+
+`commissions.listTypes`
+
+Each partner program on the Adtraction platform offers one or several types of commissions, such as commission for a confirmed purchase or a newsletter signup. List all the commission types available for a partner program. Using channelId as input will return the commissions of the segment that the channel currently belongs to.
+
+**Risk:** `read`
+
+```ts
+await corsair.adtraction.api.commissions.listTypes({ programId: 23959067, channelId: 101496920 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `programId` | `number` | Yes | — |
+| `channelId` | `number` | No | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  name?: string | null,
+  value?: number | null,
+  transactionType?: number | null,
+  categories?: {
+    category?: string | null,
+    type?: string | null,
+    value?: number | null
+  }[] | null,
+  thresholds?: {
+    orderValue?: number | null,
+    type?: string | null,
+    value?: number | null
+  }[] | null
+}[] | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

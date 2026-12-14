@@ -1,0 +1,325 @@
+---
+title: "Finmo API: Refunds"
+sidebarTitle: "Refunds"
+description: "Finmo API reference for Refunds: 4 `finmo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Finmo API reference](/plugins/finmo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`refunds.create`
+
+Refund of a Payin. When the Payin status is `completed`, you can issue a full or partial refund of the collected amount. Whether a Payin Method is eligible for a refund or not depends on the ```is_refundable``` field returned by Get Required Fields by Payin Method. If a refund is made on a Payin that has already been settled, you must ensure sufficient balance in your Payin wallet. There are two options: 1. Wait for Incoming Funds: Wait for more funds from customers to accumulate in your Payin wallet before initiating a refund. 2. **Fund Your Payin W.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.finmo.api.refunds.create({
+	amount: 100,
+	currency: 'AUD',
+	payin_id: 'payin_34593b1a03614ede87fc655311726bd9',
+	type: 'FULL',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payin_id` | `string` | Yes | Payin reference (payin_*) |
+| `type` | `FULL \| PARTIAL` | No | FULL or PARTIAL Default type is 'FULL'. In case of 'PARTIAL' refund, please provide the amount & currency |
+| `amount` | `number` | No | **Conditionally required:** Refund amount if type is 'partial'. The number of decimal place will be different for each currency according to ISO 4217 |
+| `currency` | `string` | No | **Conditionally required:** Reason for refund can be provided in the description |
+| `organization_reference_id` | `string` | No | A reference you can later use to identify this payment, such as an order number. Can only be alphanumeric and must be unique for Benefit. By default, Payin's organization_reference_id will apply. |
+| `webhook_url` | `string` | No | Custom webhook url for this refund. If not provided we will notify you on whats configured on the Dashboard |
+| `metadata` | `object` | No | Custom Data |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  amount?: number | null,
+  created_at?: string | null,
+  currency?: string | null,
+  customer_id?: string | null | null,
+  debit_wallet_id?: string | null,
+  debit_wallet_transaction_id?: string | null,
+  description?: string | null | null,
+  fees_currency?: string | null | null,
+  fees_including_tax?: string | null | null,
+  fees_wallet_id?: string | null,
+  fees_wallet_transaction_id?: string | null | null,
+  fees_without_tax?: string | null | null,
+  is_fees_charged?: boolean | null,
+  metadata?: string | null | null,
+  org_id?: string | null,
+  organization_reference_id?: string | null,
+  payin_id?: string | null,
+  payin_method_name?: string | null,
+  receipt_email?: string | null | null,
+  refund_id?: string | null,
+  refunded_at?: string | null | null,
+  status?: string | null,
+  tax_on_fees?: string | null | null,
+  transaction_id?: string | null | null,
+  type?: string | null,
+  updated_at?: string | null,
+  webhook_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`refunds.get`
+
+Retrieve the details of a specific refund by using refund reference ID (```refund_*```).
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.refunds.get({ refund_id: 'refund_ff6fee71061a44b198ee0f739961e5bb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `refund_id` | `string` | Yes | Refund Reference (refund_*) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  amount?: number | null,
+  created_at?: string | null,
+  currency?: string | null,
+  customer_id?: string | null | null,
+  debit_wallet_id?: string | null,
+  debit_wallet_transaction_id?: string | null,
+  description?: string | null | null,
+  fees_currency?: string | null | null,
+  fees_including_tax?: string | null | null,
+  fees_wallet_id?: string | null,
+  fees_wallet_transaction_id?: string | null | null,
+  fees_without_tax?: string | null | null,
+  is_fees_charged?: boolean | null,
+  metadata?: string | null | null,
+  org_id?: string | null,
+  organization_reference_id?: string | null,
+  payin_id?: string | null,
+  payin_method_name?: string | null,
+  receipt_email?: string | null | null,
+  refund_id?: string | null,
+  refunded_at?: string | null | null,
+  status?: string | null,
+  tax_on_fees?: string | null | null,
+  transaction_id?: string | null | null,
+  type?: string | null,
+  updated_at?: string | null,
+  webhook_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`refunds.list`
+
+Retrieve a list of all the refunds. Use query parameters to filter the list. This API comes with Pagination support, you can customize ```limit``` and ```page``` query parameters as per the requirements. Use page and limit to paginate the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.refunds.list({ page: 1, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `PENDING \| COMPLETED \| FAILED` | No | List refunds by their status (PENDING, COMPLETED & FAILED) |
+| `payin_id` | `string` | No | List all refunds with the original Payin_id |
+| `amount` | `number` | No | Max number of transactions per page. Default is 10 transactions per page |
+| `created_at` | `string` | No | YYYY-MM-DD (UTC date). If you wish to search based on local time then use start_time and end_time fields |
+| `start_time` | `number` | No | EPOCH timestamp |
+| `end_time` | `number` | No | EPOCH timestamp |
+| `limit` | `number` | No | Max number of transactions per page. Default is 10 transactions per page |
+| `page` | `number` | No | The page number to return. If unspecified, the first page is returned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  amount?: number | null,
+  created_at?: string | null,
+  currency?: string | null,
+  customer_id?: string | null | null,
+  debit_wallet_id?: string | null,
+  debit_wallet_transaction_id?: string | null,
+  description?: string | null | null,
+  fees_currency?: string | null | null,
+  fees_including_tax?: string | null | null,
+  fees_wallet_id?: string | null,
+  fees_wallet_transaction_id?: string | null | null,
+  fees_without_tax?: string | null | null,
+  is_fees_charged?: boolean | null,
+  metadata?: string | null | null,
+  org_id?: string | null,
+  organization_reference_id?: string | null,
+  payin_id?: string | null,
+  payin_method_name?: string | null,
+  receipt_email?: string | null | null,
+  refund_id?: string | null,
+  refunded_at?: string | null | null,
+  status?: string | null,
+  tax_on_fees?: string | null | null,
+  transaction_id?: string | null | null,
+  type?: string | null,
+  updated_at?: string | null,
+  webhook_url?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## simulate
+
+`refunds.simulate`
+
+Use this Method in the sandbox to simulate the completion of a refund related to a payin/va-payin.. To complete the refund, the Payin must be in a ```PENDING``` status. Upon successful execution of this API, the refund status updates to ```COMPLETED```.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.finmo.api.refunds.simulate({ refund_id: 'refund_67a2ffc5e61e4e8192f315ee0216a533' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `refund_id` | `string` | Yes | Refund reference (xo_*) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  amount?: number | null,
+  created_at?: string | null,
+  currency?: string | null,
+  customer_id?: string | null | null,
+  debit_wallet_id?: string | null,
+  debit_wallet_transaction_id?: string | null,
+  description?: string | null | null,
+  fees_currency?: string | null,
+  fees_including_tax?: number | null,
+  fees_wallet_id?: string | null,
+  fees_wallet_transaction_id?: string | null,
+  fees_without_tax?: number | null,
+  is_fees_charged?: boolean | null,
+  metadata?: string | null | null,
+  org_id?: string | null,
+  organization_reference_id?: string | null,
+  payin_id?: string | null,
+  payin_method_name?: string | null,
+  receipt_email?: string | null | null,
+  refund_id?: string | null,
+  refunded_at?: string | null,
+  status?: string | null,
+  tax_on_fees?: number | null,
+  transaction_id?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  webhook_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

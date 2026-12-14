@@ -1,0 +1,219 @@
+---
+title: "n8n API: Role Mapping Rules"
+sidebarTitle: "Role Mapping Rules"
+description: "n8n API reference for Role Mapping Rules: 5 `n8n.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [n8n API reference](/plugins/n8n/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`roleMappingRules.create`
+
+Create a role-mapping rule. Creates a rule that maps an identity-provider claim expression to a role. Set type to instance for a rule granting a global role, or project for a rule granting a project role on the projects named in projectIds. Omitting order appends the rule to the end of the evaluation order for its type. Needs a licence with provisioning (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.roleMappingRules.create({ expression: 'example', role: 'example', type: 'instance' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Safe retry key for this POST. Use 1 to 128 visible ASCII characters. The same key and the same request return the first successful response. A different request with this key returns 422. A retry while the first request is in progress returns 409. |
+| `expression` | `string` | Yes | — |
+| `role` | `string` | Yes | — |
+| `type` | `instance \| project` | Yes | — |
+| `order` | `number` | No | — |
+| `projectIds` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `expression` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `order` | `number \| null` | No | — |
+| `projectIds` | `string[] \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`roleMappingRules.delete`
+
+Delete a role-mapping rule. Deletes a role-mapping rule. The remaining rules of the same type close the gap, so their order values stay a contiguous sequence starting at 0. Requires the roleMappingRule:delete API key scope. Needs a licence with provisioning (Business or Enterprise plans): without it n8n answers 403. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.n8n.api.roleMappingRules.delete({ roleMappingRuleId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleMappingRuleId` | `string` | Yes | The ID of the role mapping rule. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `expression` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `order` | `number \| null` | No | — |
+| `projectIds` | `string[] \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`roleMappingRules.list`
+
+Retrieve role-mapping rules. Returns the configured role-mapping rules. order is the rule's evaluation position within its own type, so instance and project rules each have their own sequence starting at 0 — filter by type to retrieve a single evaluation order. Requires the roleMappingRule:list API key scope. Needs a licence with provisioning (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.roleMappingRules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The maximum number of items to return. |
+| `cursor` | `string` | No | Paginate by setting the cursor parameter to the nextCursor attribute returned by the previous request's response. Default value fetches the first "page" of the collection. See pagination for more detail. |
+| `type` | `instance \| project` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  expression?: string | null,
+  role?: string | null,
+  type?: string | null,
+  order?: number | null,
+  projectIds?: string[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`roleMappingRules.move`
+
+Move a role-mapping rule. Changes a rule's position in the evaluation order for its type. targetIndex is the desired 0-based position within the rule's own type sequence; a value beyond the last position moves the rule to the end. Requires the roleMappingRule:update API key scope. Needs a licence with provisioning (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.roleMappingRules.move({ roleMappingRuleId: 'example', targetIndex: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Safe retry key for this POST. Use 1 to 128 visible ASCII characters. The same key and the same request return the first successful response. A different request with this key returns 422. A retry while the first request is in progress returns 409. |
+| `roleMappingRuleId` | `string` | Yes | The ID of the role mapping rule. |
+| `targetIndex` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `expression` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `order` | `number \| null` | No | — |
+| `projectIds` | `string[] \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`roleMappingRules.update`
+
+Update a role-mapping rule. Updates a rule's claim expression, role, and/or project assignments. A rule's type cannot be changed once created, so type isn't accepted here, and reordering is handled by the move endpoint. Requires the roleMappingRule:update API key scope. Needs a licence with provisioning (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.roleMappingRules.update({ roleMappingRuleId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleMappingRuleId` | `string` | Yes | The ID of the role mapping rule. |
+| `expression` | `string` | No | — |
+| `role` | `string` | No | — |
+| `projectIds` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `expression` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `order` | `number \| null` | No | — |
+| `projectIds` | `string[] \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+

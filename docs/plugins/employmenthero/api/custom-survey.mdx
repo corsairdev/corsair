@@ -1,0 +1,522 @@
+---
+title: "Employment Hero API: Custom Survey"
+sidebarTitle: "Custom Survey"
+description: "Employment Hero API reference for Custom Survey: 9 `employmenthero.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Employment Hero API reference](/plugins/employmenthero/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`customSurvey.archive`
+
+Archive.
+
+**Risk:** `write`
+
+```ts
+await corsair.employmenthero.api.customSurvey.archive({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', survey_id: 'REG' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `survey_id` | `string` | Yes | The ID of the survey. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`customSurvey.create`
+
+Surveys.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.customSurvey.create({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	name: 'Engagement pulse Q3',
+	is_anonymous: false,
+	questions: [{ text: 'How was your week?', type: 'text' }, {
+		text: 'Would you recommend us as a place to work?',
+		type: 'single_choice',
+		choices: ['Yes', 'No'],
+	}],
+	participants: {
+		all_employees: false,
+		member_ids: ['5001', '5002'],
+	},
+	start_at: '2027-06-01T00:00:00Z',
+	end_at: '2027-06-15T00:00:00Z',
+	publish: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `name` | `string` | Yes | The name of the survey. Cannot be blank. |
+| `is_anonymous` | `boolean` | No | Whether responses are anonymous. Defaults to `false` on create. |
+| `template_id` | `string` | No | The ID of a survey template to start from. |
+| `questions` | `object[]` | No | The questions of the survey, in display order. On update, the list replaces the existing questions. |
+| `participants` | `object` | No | Who the survey is sent to. |
+| `start_at` | `string` | No | When the survey starts, in RFC 3339 format, for example `2027-06-01T00:00:00Z`. |
+| `end_at` | `string` | No | When the survey ends, in RFC 3339 format. Must be at least one hour after the start. |
+| `publish` | `boolean` | No | Set to `true` to publish the survey as soon as it is created, and notify its participants. Requires at least one question and one participant. If `start_at` is in the future, the survey is created as `pending` and starts then. Defaults to `false`, which creates a `draft`. |
+
+<AccordionGroup>
+<Accordion title="questions full type">
+
+```text
+{
+  text: string,
+  type: text | single_choice,
+  choices?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="participants full type">
+
+```text
+{
+  all_employees?: boolean,
+  member_ids?: string[],
+  team_ids?: string[],
+  work_location_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`customSurvey.delete`
+
+Delete custom survey.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.employmenthero.api.customSurvey.delete({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', survey_id: 'REG' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `survey_id` | `string` | Yes | The ID of the survey. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`customSurvey.get`
+
+Get custom survey.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.customSurvey.get({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', survey_id: 'REG' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `survey_id` | `string` | Yes | The ID of the survey. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: any | null,
+    name?: any | null,
+    status?: any | null,
+    is_anonymous?: any | null,
+    start_at?: any | null,
+    end_at?: any | null,
+    total_responses?: any | null,
+    author?: any | null,
+    created_at?: any | null,
+    updated_at?: any | null,
+    questions?: {
+      text?: string | null,
+      type?: string | null,
+      choices?: string[] | null | null
+    }[] | null,
+    participants?: {
+      all_employees?: boolean | null,
+      member_ids?: string[] | null,
+      team_ids?: string[] | null,
+      work_location_ids?: string[] | null
+    } | null,
+    total_participants?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`customSurvey.list`
+
+Surveys. Use page_index and item_per_page to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.customSurvey.list({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `status` | `draft \| pending \| published \| archived` | No | Only return surveys with this status. Omit to return surveys of every status. |
+| `page_index` | `number` | No | Current page index |
+| `item_per_page` | `number` | No | Number of items per page |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    items?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      is_anonymous?: boolean | null,
+      start_at?: string | null | null,
+      end_at?: string | null | null,
+      total_responses?: number | null,
+      author?: {
+        id?: string | null,
+        full_name?: string | null | null
+      } | null | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    }[] | null,
+    page_index?: any | null,
+    item_per_page?: any | null,
+    total_items?: number | null,
+    total_pages?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByResponses
+
+`customSurvey.listByResponses`
+
+Responses. Use page_index and item_per_page to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.customSurvey.listByResponses({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', survey_id: 'REG' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `survey_id` | `string` | Yes | The ID of the survey. |
+| `page_index` | `any` | No | — |
+| `item_per_page` | `any` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    items?: {
+      respondent?: {
+        id?: string | null,
+        full_name?: string | null | null
+      } | null,
+      answers?: {
+        question_id?: string | null,
+        question_text?: string | null,
+        answer?: string | null | null
+      }[] | null
+    }[] | null,
+    page_index?: any | null,
+    item_per_page?: any | null,
+    total_items?: any | null,
+    total_pages?: any | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByResults
+
+`customSurvey.listByResults`
+
+Results.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.customSurvey.listByResults({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', survey_id: 'REG' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `survey_id` | `string` | Yes | The ID of the survey. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    total_responses?: number | null,
+    total_participants?: number | null,
+    is_anonymous?: boolean | null,
+    questions?: {
+      id?: string | null,
+      text?: string | null,
+      order?: number | null,
+      type?: string | null,
+      options?: {
+        value?: string | null,
+        count?: number | null,
+        percentage?: number | null
+      }[] | null | null,
+      responses?: {
+        value?: string | null
+      }[] | null | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## publish
+
+`customSurvey.publish`
+
+Publish.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.customSurvey.publish({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', survey_id: 'REG' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `survey_id` | `string` | Yes | The ID of the survey. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`customSurvey.update`
+
+Update custom survey.
+
+**Risk:** `write`
+
+```ts
+await corsair.employmenthero.api.customSurvey.update({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	survey_id: 'REG',
+	name: 'Engagement pulse Q3 (revised)',
+	end_at: '2027-06-20T00:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `survey_id` | `string` | Yes | The ID of the survey. |
+| `name` | `string` | No | The name of the survey. |
+| `is_anonymous` | `any` | No | — |
+| `template_id` | `any` | No | — |
+| `questions` | `any` | No | — |
+| `participants` | `any` | No | — |
+| `start_at` | `any` | No | — |
+| `end_at` | `any` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,548 @@
+---
+title: "Honeycomb API: Slos"
+sidebarTitle: "Slos"
+description: "Honeycomb API reference for Slos: 9 `honeycomb.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Honeycomb API reference](/plugins/honeycomb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## counts.get
+
+`slos.counts.get`
+
+Get SLO Realtime Counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.honeycomb.api.slos.counts.get({
+	datasetSlug: 'backend',
+	sloId: 'gH9fV4f5Dc3',
+	start_time: 1,
+	end_time: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetSlug` | `string` | Yes | The dataset slug or use `__all__` for endpoints that support environment-wide operations. |
+| `sloId` | `string` | Yes | Unique identifier (ID) of the SLO. |
+| `start_time` | `number` | Yes | Start of the time range as a Unix timestamp (seconds). Must be within the last 24 hours and no later than `end_time`. |
+| `end_time` | `number` | Yes | End of the time range as a Unix timestamp (seconds). Must be greater than `start_time` and within the same clock hour as `start_time`. Realtime counts accumulate from the start of each hour and reset at hour boundaries; use the [Get SLO Hourly Counts History endpoint](/api/slos/get-slo-hourly-counts-history) for completed hours. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slo_id` | `string \| null` | No | The unique identifier of the SLO. |
+| `resolution_seconds` | `number \| null` | No | The width of each window in seconds. Always `60`. |
+| `epoch` | `string \| null` | No | A hash of the SLO's SLI expression and dataset configuration. This value changes whenever the SLO definition changes in a way that affects count computation (e.g. a derived column expression update). Clients should compare this value across responses: a change means counts have reset under a new key and any client-side cache should be invalidated. |
+| `period_start` | `number \| null` | No | Unix timestamp of the start of the current accumulation period (the most recent hour boundary). The cumulative totals used to compute deltas reset to zero at this point. Clients should re-baseline their delta computations whenever this value changes between responses. |
+| `windows` | `object[] \| null` | No | Ordered list of per-minute count windows within the requested time range. Gaps between windows indicate minutes with no recorded snapshot. An empty array means no data exists for the requested range. |
+
+<AccordionGroup>
+<Accordion title="windows full type">
+
+```text
+{
+  window_start?: number | null,
+  window_end?: number | null,
+  total_count?: number | null,
+  error_count?: number | null,
+  is_partial?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## countsHistory.get
+
+`slos.countsHistory.get`
+
+Get SLO Hourly Counts History.
+
+**Risk:** `read`
+
+```ts
+await corsair.honeycomb.api.slos.countsHistory.get({
+	datasetSlug: 'backend',
+	sloId: 'gH9fV4f5Dc3',
+	start_time: 1,
+	end_time: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetSlug` | `string` | Yes | The dataset slug or use `__all__` for endpoints that support environment-wide operations. |
+| `sloId` | `string` | Yes | Unique identifier (ID) of the SLO. |
+| `start_time` | `number` | Yes | Start of the time range as a Unix timestamp (seconds). |
+| `end_time` | `number` | Yes | End of the time range as a Unix timestamp (seconds). Must be greater than `start_time`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slo_id` | `string \| null` | No | The unique identifier of the SLO. |
+| `resolution_seconds` | `number \| null` | No | The width of each bucket in seconds. Always `3600`. |
+| `buckets` | `object[] \| null` | No | Ordered list of hourly count buckets within the requested time range. Gaps indicate hours with no recorded data. An empty array means no data exists for the requested range. |
+
+<AccordionGroup>
+<Accordion title="buckets full type">
+
+```text
+{
+  start_time?: number | null,
+  end_time?: number | null,
+  total_count?: number | null,
+  error_count?: number | null,
+  is_partial?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`slos.create`
+
+Create an SLO (POST /1/slos/&#123;datasetSlug&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.honeycomb.api.slos.create({
+	datasetSlug: 'backend',
+	name: 'Backend Observability',
+	sli: { alias: 'Checkout latency' },
+	time_period_days: 1,
+	target_per_million: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetSlug` | `string` | Yes | The dataset slug or use `__all__` for endpoints that support environment-wide operations. |
+| `name` | `string` | Yes | The name of the SLO. |
+| `description` | `string` | No | A nice description of the SLO's intent and context. |
+| `sli` | `object` | Yes | Reference to the [Calculated Field (also called Derived Column)](/api/calculated-fields/) used as the indicator of event success. |
+| `time_period_days` | `number` | Yes | The time period, in days, over which the SLO will be evaluated. |
+| `target_per_million` | `number` | Yes | The number of events out of one million (1,000,000) that you expected qualified events to succeed. |
+| `tags` | `object[]` | No | A list of key-value pairs to help identify the SLO. |
+| `dataset_slugs` | `any[]` | No | The dataset(s) the SLO will be evaluated against. Required if using `__all__` in the path. |
+
+<AccordionGroup>
+<Accordion title="sli full type">
+
+```text
+{
+  alias: string
+}
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | The name of the SLO. |
+| `description` | `string \| null` | No | A nice description of the SLO's intent and context. |
+| `sli` | `object \| null` | No | Reference to the [Calculated Field (also called Derived Column)](/api/calculated-fields/) used as the indicator of event success. |
+| `time_period_days` | `number \| null` | No | The time period, in days, over which the SLO will be evaluated. |
+| `target_per_million` | `number \| null` | No | The number of events out of one million (1,000,000) that you expected qualified events to succeed. |
+| `tags` | `object[] \| null` | No | A list of key-value pairs to help identify the SLO. |
+| `reset_at` | `string \| null \| null` | No | The ISO8601-formatted time the SLO was last reset. The value will be `null` if the SLO has not yet been reset. |
+| `created_at` | `string \| null` | No | The ISO8601-formatted time when the SLO was created. |
+| `updated_at` | `string \| null` | No | The ISO8601-formatted time when the SLO was updated. |
+| `dataset_slugs` | `any[] \| null` | No | The dataset(s) the SLO will be evaluated against. Required if using `__all__` in the path. |
+
+<AccordionGroup>
+<Accordion title="sli full type">
+
+```text
+{
+  alias?: string | null,
+  expression?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`slos.delete`
+
+Delete an SLO (DELETE /1/slos/&#123;datasetSlug&#125;/&#123;sloId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.honeycomb.api.slos.delete({ datasetSlug: 'backend', sloId: 'gH9fV4f5Dc3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetSlug` | `string` | Yes | The dataset slug or use `__all__` for endpoints that support environment-wide operations. |
+| `sloId` | `string` | Yes | Unique identifier (ID) of the SLO. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Honeycomb accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`slos.get`
+
+Get an SLO (GET /1/slos/&#123;datasetSlug&#125;/&#123;sloId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.honeycomb.api.slos.get({ datasetSlug: 'backend', sloId: 'gH9fV4f5Dc3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetSlug` | `string` | Yes | The dataset slug or use `__all__` for endpoints that support environment-wide operations. |
+| `sloId` | `string` | Yes | Unique identifier (ID) of the SLO. |
+| `detailed` | `boolean` | No | Allows SLO reporting data (`status`, `burn_rate`, `budget_remaining` and `compliance`) to be returned when retrieving a single SLO. This feature is available as part of the [Honeycomb Enterprise plan](https://www.honeycomb.io/pricing/). **Note:** `burn_rate` is calculated based on the last 4 hours of data. **Budget resets:** By default, `compliance`, `budget_remaining`, and `burn_rate` count only failures after the SLO's most recent [budget reset](/reference/honeycomb-ui/slos/slo-detail-view#reset-your-remaining-slo-budget). To also count failures before the reset, set `ignore_resets=true`. |
+| `ignore_resets` | `boolean` | No | When `true`, the most recent budget reset is ignored. `compliance` and `budget_remaining` count every failure in the SLO's time period. `burn_rate` keeps its recent time window, but counts the failures in that window from before the reset. This matches the **Ignore budget resets** toggle in the Honeycomb UI. Applies only with `detailed`. `reset_at` still shows the most recent reset. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  sli?: {
+    alias?: string | null,
+    expression?: string | null
+  } | null,
+  time_period_days?: number | null,
+  target_per_million?: number | null,
+  tags?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  reset_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  dataset_slugs?: any[] | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  sli?: {
+    alias?: string | null,
+    expression?: string | null
+  } | null,
+  time_period_days?: number | null,
+  target_per_million?: number | null,
+  tags?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  reset_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  dataset_slugs?: any[] | null,
+  compliance?: number | null,
+  budget_remaining?: number | null,
+  status?: string | null,
+  burn_rate?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`slos.list`
+
+Get all SLOs (GET /1/slos/&#123;datasetSlug&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.honeycomb.api.slos.list({ datasetSlug: 'backend' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetSlug` | `string` | Yes | The dataset slug or use `__all__` for endpoints that support environment-wide operations. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  sli?: {
+    alias?: string | null,
+    expression?: string | null
+  } | null,
+  time_period_days?: number | null,
+  target_per_million?: number | null,
+  tags?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  reset_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  dataset_slugs?: any[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replace
+
+`slos.replace`
+
+Update an SLO (PUT /1/slos/&#123;datasetSlug&#125;/&#123;sloId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.honeycomb.api.slos.replace({
+	datasetSlug: 'backend',
+	sloId: 'gH9fV4f5Dc3',
+	name: 'Backend Observability',
+	sli: { alias: 'Checkout latency' },
+	time_period_days: 1,
+	target_per_million: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetSlug` | `string` | Yes | The dataset slug or use `__all__` for endpoints that support environment-wide operations. |
+| `sloId` | `string` | Yes | Unique identifier (ID) of the SLO. |
+| `name` | `string` | Yes | The name of the SLO. |
+| `description` | `string` | No | A nice description of the SLO's intent and context. |
+| `sli` | `object` | Yes | Reference to the [Calculated Field](/api/calculated-fields/) used as the indicator of event success. |
+| `time_period_days` | `number` | Yes | The time period, in days, over which the SLO will be evaluated. |
+| `target_per_million` | `number` | Yes | The number of events out of one million (1,000,000) that you expected qualified events to succeed. |
+| `tags` | `object[]` | No | A list of key-value pairs to help identify the SLO. |
+
+<AccordionGroup>
+<Accordion title="sli full type">
+
+```text
+{
+  alias: string
+}
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | The name of the SLO. |
+| `description` | `string \| null` | No | A nice description of the SLO's intent and context. |
+| `sli` | `object \| null` | No | Reference to the [Calculated Field](/api/calculated-fields/) used as the indicator of event success. |
+| `time_period_days` | `number \| null` | No | The time period, in days, over which the SLO will be evaluated. |
+| `target_per_million` | `number \| null` | No | The number of events out of one million (1,000,000) that you expected qualified events to succeed. |
+| `tags` | `object[] \| null` | No | A list of key-value pairs to help identify the SLO. |
+| `reset_at` | `string \| null \| null` | No | The ISO8601-formatted time the SLO was last reset. The value will be `null` if the SLO has not yet been reset. |
+| `created_at` | `string \| null` | No | The ISO8601-formatted time when the SLO was created. |
+| `updated_at` | `string \| null` | No | The ISO8601-formatted time when the SLO was updated. |
+| `dataset_slugs` | `any[] \| null` | No | The dataset(s) the SLO will be evaluated against. Required if using `__all__` in the path. |
+
+<AccordionGroup>
+<Accordion title="sli full type">
+
+```text
+{
+  alias?: string | null,
+  expression?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resets.create
+
+`slos.resets.create`
+
+Reset an SLO's Budget.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.honeycomb.api.slos.resets.create({ datasetSlug: 'backend', sloId: 'gH9fV4f5Dc3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetSlug` | `string` | Yes | The dataset slug or use `__all__` for endpoints that support environment-wide operations. |
+| `sloId` | `string` | Yes | Unique identifier (ID) of the SLO. |
+| `reset_at` | `current_hour \| next_hour` | No | When the reset starts, in UTC: - `current_hour`: the start of the current hour. This is the default. Failures since that time still count. - `next_hour`: the start of the next hour. The reset applies immediately and also ignores failures from the current hour. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier (ID) of the reset. |
+| `reset_at` | `string \| null` | No | Failures before this time do not count against the SLO's budget. |
+| `created_at` | `string \| null` | No | When the reset was created. The `reset_at` field of an SLO shows this time for its most recent reset. |
+
+
+
+---
+
+## resets.list
+
+`slos.resets.list`
+
+List SLO Budget Resets.
+
+**Risk:** `read`
+
+```ts
+await corsair.honeycomb.api.slos.resets.list({ datasetSlug: 'backend', sloId: 'gH9fV4f5Dc3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetSlug` | `string` | Yes | The dataset slug or use `__all__` for endpoints that support environment-wide operations. |
+| `sloId` | `string` | Yes | Unique identifier (ID) of the SLO. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  reset_at?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

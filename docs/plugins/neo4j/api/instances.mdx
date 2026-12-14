@@ -1,0 +1,667 @@
+---
+title: "Neo4j API: Instances"
+sidebarTitle: "Instances"
+description: "Neo4j API reference for Instances: 12 `neo4j.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Neo4j API reference](/plugins/neo4j/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`instances.create`
+
+This endpoint starts the creation process of an Aura instance. Creating an instance is an asynchronous operation. Supported instance configurations for your project can be obtained by calling the GET `/tenants/{tenantId}` endpoint. Instance creation typically takes a few minutes, but can occasionally take up to 10 minutes. Wait until the instance is active in the Aura Console before connecting. You can poll the current status of this operation by periodically getting the instance details for the instance ID using the GET `/instances/{instanceId}` endpoint. Once the status transitions from "creating" to "running" you may begin to use your instance. Needs approval: Creates a billed instance and returns its initial database password.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neo4j.api.instances.create({
+	version: '5',
+	region: 'europe-west1',
+	memory: '8GB',
+	name: 'supply-chain',
+	type: 'enterprise-db',
+	tenant_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac',
+	cloud_provider: 'gcp',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `string` | Yes | The Neo4j version of the instance. Please refer to your Aura project instance configurations, returned by the GET /tenants/&#123;tenantId&#125; endpoint, for a list of valid versions for your project. |
+| `region` | `string` | Yes | The region where the instance is hosted. Please refer to your Aura project instance configurations, returned by the GET /tenants/&#123;tenantId&#125; endpoint, for a list of valid regions for your project. |
+| `memory` | `string` | Yes | The size of the instance memory in GB. Please refer to your Aura project instance configurations, returned by the GET /tenants/&#123;tenantId&#125; endpoint, for a list of valid sizes for your project. |
+| `name` | `string` | Yes | The name of the instance (any UTF-8 characters with no trailing or leading whitespace). |
+| `type` | `enterprise-db \| enterprise-ds \| business-critical \| professional-db \| professional-ds \| free-db` | Yes | The type of the instance. Please refer to your Aura project instance configurations, returned by the GET /tenants/&#123;tenantId&#125; endpoint, for a list of valid types for your project. The `enterprise-db` type is used to represent Virtual Dedicated Cloud. |
+| `tenant_id` | `string` | Yes | Project ID |
+| `source_instance_id` | `string` | No | The ID of the source instance when cloning. |
+| `source_snapshot_id` | `string` | No | An optional snapshot ID to create an instance from a specific snapshot. `source_instance_id` must also be provided. Note that the snapshot must be exportable in order to create a new instance with it. |
+| `cloud_provider` | `gcp \| aws \| azure` | Yes | The cloud provider hosting the instance. Please refer to your Aura project instance configurations, returned by the GET /tenants/&#123;tenantId&#125; endpoint, for a list of valid cloud_providers for your project. |
+| `customer_managed_key_id` | `string` | No | An optional customer managed key to be used for instance creation. |
+| `vector_optimized` | `boolean` | No | An optional vector optimization configuration to be set during instance creation. |
+| `graph_analytics_plugin` | `boolean` | No | An optional graph analytics plugin configuration to be set during instance creation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  connection_url?: string | null,
+  username?: string | null,
+  password?: string | null,
+  tenant_id?: string | null,
+  cloud_provider?: string | null,
+  region?: string | null,
+  name?: string | null,
+  type?: string | null,
+  created_at?: string | null,
+  vector_optimized?: boolean | null,
+  graph_analytics_plugin?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`instances.delete`
+
+Starts the deletion process of an Aura instance. Deleting an instance is an asynchronous operation. You can poll the current status of this operation by periodically getting the instance details for the instance ID using the GET /instances/&#123;instanceId&#125; endpoint. If another operation is being performed on the instance you are trying to delete, a 409 Conflict HTTP response code will be returned that indicates that deletion cannot be performed. As deletion is an asynchronous operation, the endpoint returns a 202 Accepted HTTP response code. As DELETE is an idempotent HTTP method it is safe to retry or send duplicate requests. Needs approval: Deletes the instance and all its data.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.neo4j.api.instances.delete({ instanceId: 'db1d1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instanceId` | `string` | Yes | Instance ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  connection_url?: string | null,
+  created_at?: string | null,
+  metrics_integration_url?: string | null,
+  region?: string | null,
+  type?: string | null,
+  cloud_provider?: string | null,
+  tenant_id?: string | null,
+  memory?: string | null,
+  storage?: string | null,
+  customer_managed_key_id?: string | null,
+  graph_nodes?: string | null,
+  graph_relationships?: string | null,
+  secondaries_count?: number | null,
+  cdc_enrichment_mode?: string | null,
+  vector_optimized?: boolean | null,
+  graph_analytics_plugin?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## estimateSize
+
+`instances.estimateSize`
+
+This endpoint estimates the size of a new instance based on the provided configuration. Supported instance types are `enterprise-ds`, and `professional-ds`, depending on your project configuration. The recommended size can can be used to create an instance using POST `/instances`. The response includes the recommended instance size, the minimum required memory for the instance, and a boolean value indicating if the instance size exceeds the maximum allowed by your Aura project instance configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.instances.estimateSize({ node_count: 1, relationship_count: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node_count` | `number` | Yes | The number of nodes to be stored in the instance. |
+| `relationship_count` | `number` | Yes | The number of relationships to be stored in the instance. |
+| `instance_type` | `enterprise-db \| enterprise-ds \| business-critical \| professional-db \| professional-ds \| free-db` | No | The type of the instance. Please refer to your Aura project instance configurations, returned by the GET /tenants/&#123;tenantId&#125; endpoint, for a list of valid types for your project. The `enterprise-db` type is used to represent Virtual Dedicated Cloud. |
+| `algorithm_categories` | `string[]` | No | The algorithm categories to be used in the instance. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  recommended_size?: string | null,
+  min_required_memory?: string | null,
+  did_exceed_maximum?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`instances.get`
+
+Returns instance details. This endpoint returns details about a specific Aura Instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.instances.get({ instanceId: 'db1d1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instanceId` | `string` | Yes | Instance ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  connection_url?: string | null,
+  created_at?: string | null,
+  metrics_integration_url?: string | null,
+  region?: string | null,
+  type?: string | null,
+  cloud_provider?: string | null,
+  tenant_id?: string | null,
+  memory?: string | null,
+  storage?: string | null,
+  customer_managed_key_id?: string | null,
+  graph_nodes?: string | null,
+  graph_relationships?: string | null,
+  secondaries_count?: number | null,
+  cdc_enrichment_mode?: string | null,
+  vector_optimized?: boolean | null,
+  graph_analytics_plugin?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`instances.list`
+
+This endpoint returns a list containing a summary of each of your Aura instances. To find out more about a specific instance, retrieve the details using the GET /instances/&#123;instanceId&#125; endpoint. You can filter instances in a particular tenant using GET /instances?tenantId=&#123;tenantId&#125;. If the tenant query parameter is not specified, this endpoints lists all instances a user has access to across all tenants.
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.instances.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tenantId` | `string` | No | An optional project ID to filter instances in a project |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  tenant_id?: string | null,
+  cloud_provider?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## overwrite
+
+`instances.overwrite`
+
+Starts the process of overwriting the specified instance with data from the source instance provided. The overwrite process mimics the 'Clone to existing' functionality of the Aura Console. If only a `source_instance_id` is provided, a new snapshot of that instance is created and used for overwriting. Alternatively, you can specify an additional `source_snapshot_id` to use a specific snapshot of the source instance for overwriting. Overwriting an instance is an asynchronous operation. You can poll the current status of this operation by periodically getting the instance details for the instance ID using the GET /instances/&#123;instanceId&#125; endpoint. Needs approval: Replaces all of the instance's data with another instance's or a snapshot's data.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.neo4j.api.instances.overwrite({ instanceId: 'db1d1234', source_instance_id: '8ba9ffc7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instanceId` | `string` | Yes | Instance ID |
+| `source_instance_id` | `string` | Yes | — |
+| `source_snapshot_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  connection_url?: string | null,
+  created_at?: string | null,
+  metrics_integration_url?: string | null,
+  region?: string | null,
+  type?: string | null,
+  cloud_provider?: string | null,
+  tenant_id?: string | null,
+  memory?: string | null,
+  storage?: string | null,
+  customer_managed_key_id?: string | null,
+  graph_nodes?: string | null,
+  graph_relationships?: string | null,
+  secondaries_count?: number | null,
+  cdc_enrichment_mode?: string | null,
+  vector_optimized?: boolean | null,
+  graph_analytics_plugin?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## snapshots.create
+
+`instances.snapshots.create`
+
+This endpoint starts the on-demand snapshot creation process for an Aura instance. Creating a snapshot is an asynchronous operation. You can poll the current status of this operation by periodically getting the snapshots details for the instance ID using the GET /instances/&#123;instanceId&#125;/snapshots endpoint. The time taken to complete a snapshot depends on the amount of data stored in the instance; larger quantities of data will take longer. The exact time this will take is dependent on the size of your data store. As this endpoint performs an asynchronous operation, the request returns a 202 Accepted HTTP response code.
+
+**Risk:** `write`
+
+```ts
+await corsair.neo4j.api.instances.snapshots.create({ instanceId: 'db1d1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instanceId` | `string` | Yes | Instance ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  snapshot_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## snapshots.get
+
+`instances.snapshots.get`
+
+Get details of a snapshot. This endpoint returns details about a specific snapshot.
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.instances.snapshots.get({ instanceId: 'db1d1234', snapshotId: 'da2e5d82-b6f6-4f3c-b9b4-6a2f6c1d8e41' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instanceId` | `string` | Yes | Instance ID |
+| `snapshotId` | `string` | Yes | Snapshot ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  instance_id?: string | null,
+  profile?: string | null,
+  snapshot_id?: string | null,
+  status?: string | null,
+  timestamp?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## snapshots.list
+
+`instances.snapshots.list`
+
+This endpoint returns a list of available snapshots for a given date. If a date is not specified, snapshots from the current day will be returned. To list snapshots for a specific date, pass the date query parameter with an ISO formatted date string (YYYY-MM-DD).
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.instances.snapshots.list({ instanceId: 'db1d1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instanceId` | `string` | Yes | Instance ID |
+| `date` | `string` | No | An optional date parameter to list snapshots for a given day, defaults to today. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  instance_id?: string | null,
+  profile?: string | null,
+  snapshot_id?: string | null,
+  status?: string | null,
+  timestamp?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## snapshots.restore
+
+`instances.snapshots.restore`
+
+This endpoint starts the restore process of an Aura instance with the specified snapshot ID. Restoring a snapshot is an asynchronous operation. You can poll the current status of this operation by periodically getting the instance details for the instance ID using the GET /instances/&#123;instanceId&#125; endpoint. If another operation is being performed on the instance you are trying to restore, a 409 Conflict HTTP response code will be returned that indicates that restore cannot be performed. As restore is an asynchronous operation, the endpoint returns a 202 Accepted HTTP response code. Needs approval: Replaces the instance's data with the snapshot's.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.neo4j.api.instances.snapshots.restore({ instanceId: 'db1d1234', snapshotId: 'da2e5d82-b6f6-4f3c-b9b4-6a2f6c1d8e41' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instanceId` | `string` | Yes | Instance ID |
+| `snapshotId` | `string` | Yes | Snapshot ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  connection_url?: string | null,
+  created_at?: string | null,
+  metrics_integration_url?: string | null,
+  region?: string | null,
+  type?: string | null,
+  cloud_provider?: string | null,
+  tenant_id?: string | null,
+  memory?: string | null,
+  storage?: string | null,
+  customer_managed_key_id?: string | null,
+  graph_nodes?: string | null,
+  graph_relationships?: string | null,
+  secondaries_count?: number | null,
+  cdc_enrichment_mode?: string | null,
+  vector_optimized?: boolean | null,
+  graph_analytics_plugin?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`instances.update`
+
+This endpoint allows you to rename and resize it, configure vector optimization and enable Graph Analytics on an Aura instance. These are asynchronous operations. The instance remains available throughout. Needs approval: Can resize the instance (`memory`, `storage`), which changes what it costs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neo4j.api.instances.update({ instanceId: 'db1d1234', name: 'Instance01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instanceId` | `string` | Yes | Instance ID |
+| `name` | `string` | No | Edit the instance name in the Aura Console. The name may include any UTF-8 characters with no trailing or leading whitespace. |
+| `memory` | `string` | No | The size of the instance memory in GB. Please refer to your Aura project instance configurations, returned by the GET /tenants/&#123;tenantId&#125; endpoint, for a list of valid sizes for your project. |
+| `vector_optimized` | `boolean` | No | Add or remove the instance vector optimization. |
+| `graph_analytics_plugin` | `boolean` | No | Add or remove the instance graph analytics plugin. |
+| `storage` | `string` | No | The size of the instance storage in GB. Please refer to your Aura project instance configurations, returned by the GET /tenants/&#123;tenantId&#125; endpoint, for a list of valid sizes for your project. This field is NOT returned for Aura DB Free instances. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    connection_url?: string | null,
+    created_at?: string | null,
+    metrics_integration_url?: string | null,
+    region?: string | null,
+    type?: string | null,
+    cloud_provider?: string | null,
+    tenant_id?: string | null,
+    memory?: string | null,
+    storage?: string | null,
+    customer_managed_key_id?: string | null,
+    graph_nodes?: string | null,
+    graph_relationships?: string | null,
+    secondaries_count?: number | null,
+    cdc_enrichment_mode?: string | null,
+    vector_optimized?: boolean | null,
+    graph_analytics_plugin?: boolean | null
+  } | null
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## upgrade
+
+`instances.upgrade`
+
+Upgrades an AuraDB Professional instance to an AuraDB Business Critical instance. Upgrades are not available for Marketplace projects or trial instances. Optionally, provide values for `memory` and `storage` in the request body to resize the instance along with the upgrade. If you don’t provide values, the instance keeps its configuration. If you provide `memory` you must also provide `storage` and vice versa. Needs approval: Upgrades the instance to a newer Neo4j version; Aura has no downgrade.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.neo4j.api.instances.upgrade({ instanceId: 'db1d1234', memory: '8GB' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instanceId` | `string` | Yes | Instance ID |
+| `memory` | `string` | No | — |
+| `storage` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  connection_url?: string | null,
+  created_at?: string | null,
+  metrics_integration_url?: string | null,
+  region?: string | null,
+  type?: string | null,
+  cloud_provider?: string | null,
+  tenant_id?: string | null,
+  memory?: string | null,
+  storage?: string | null,
+  customer_managed_key_id?: string | null,
+  graph_nodes?: string | null,
+  graph_relationships?: string | null,
+  secondaries_count?: number | null,
+  cdc_enrichment_mode?: string | null,
+  vector_optimized?: boolean | null,
+  graph_analytics_plugin?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

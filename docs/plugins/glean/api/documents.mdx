@@ -1,0 +1,326 @@
+---
+title: "Glean API: Documents"
+sidebarTitle: "Documents"
+description: "Glean API reference for Documents: 4 `glean.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Glean API reference](/plugins/glean/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`documents.get`
+
+Retrieve one permission-visible indexed document by its Glean store ID. Gmail and Outlook search results and chat citations can carry caller-specific IDs that this operation cannot resolve. Try get document by URL for those documents. URL lookup does not resolve every Gmail or Outlook result. This operation uses the Glean Platform beta API.
+
+**Risk:** `read`
+
+```ts
+await corsair.glean.api.documents.get({ document_id: 'CONFLUENCE_page_12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string` | Yes | Indexed Glean store ID. For a Gmail or Outlook citation with a caller-specific ID, try get document by URL instead. |
+| `include` | `CONTENT[]` | No | Optional field groups to add to each found document. Each value only adds fields; it does not change which documents are returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | Platform-generated request ID for support correlation. |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  document_id?: string | null,
+  url?: string | null,
+  title?: string | null,
+  datasource?: string | null,
+  document_type?: string | null | null,
+  mime_type?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  owner?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  updated_at?: string | null | null,
+  created_at?: string | null | null,
+  content?: {
+    full_text_list?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByUrl
+
+`documents.getByUrl`
+
+Retrieve one permission-visible indexed document by URL. The url is the lookup key that Platform search returns. Many URLs can resolve to one document. The response is a single document, not a list. The returned url is the permalink and may differ from the submitted URL. Gmail and Outlook search results and chat citations carry caller-specific IDs that get document by ID cannot resolve, so retrieve them by URL here. A Gmail or Outlook URL that Platform search returned can still return 404, as it can with legacy getdocuments. Retrieving search results is best-effort parity with legacy getdocuments. Federated results and go-link shortcut documents are not retrievable in this release. This operation uses the Glean Platform beta API.
+
+**Risk:** `read`
+
+```ts
+await corsair.glean.api.documents.getByUrl({ url: 'https://company.atlassian.net/wiki/spaces/ENG/pages/12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | URL of the document to retrieve. |
+| `include` | `CONTENT[]` | No | Optional field groups to add to each found document. Each value only adds fields; it does not change which documents are returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | Platform-generated request ID for support correlation. |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  document_id?: string | null,
+  url?: string | null,
+  title?: string | null,
+  datasource?: string | null,
+  document_type?: string | null | null,
+  mime_type?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  owner?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  updated_at?: string | null | null,
+  created_at?: string | null | null,
+  content?: {
+    full_text_list?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMany
+
+`documents.getMany`
+
+Retrieve up to 100 permission-visible indexed documents by URL or document_id. Found items are in results. Complete misses are warnings correlated by index. Incomplete store work fails the whole request. Retrieving search results is best-effort parity with legacy getdocuments. Gmail and Outlook caller-specific citation IDs are not accepted as document_id selectors. Use URL selectors for them. A Gmail or Outlook URL can still return a resource_not_found warning. Federated results and go-link shortcut documents are not retrievable in this release. This operation uses the Glean Platform beta API.
+
+**Risk:** `read`
+
+```ts
+await corsair.glean.api.documents.getMany({
+	document_specs: [{ document_id: 'CONFLUENCE_page_12345' }, { url: 'https://company.atlassian.net/wiki/spaces/ENG/pages/12345' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_specs` | `object[]` | Yes | Selectors to retrieve. Each item is exactly one of document_id or url. |
+| `include` | `CONTENT[]` | No | Optional field groups applied to every document in results. CONTENT adds content to every found document. Each value only adds fields; it does not change which documents are returned. |
+
+<AccordionGroup>
+<Accordion title="document_specs full type">
+
+```text
+(
+  {
+    document_id: string
+  } | {
+    url: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | Found documents, correlated by index into document_specs. |
+| `warnings` | `object[] \| null` | No | Complete per-item failures. Empty when every spec was found. |
+| `request_id` | `string \| null` | No | Platform-generated request ID for support correlation. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  index?: number | null,
+  document?: {
+    document_id?: string | null,
+    url?: string | null,
+    title?: string | null,
+    datasource?: string | null,
+    document_type?: string | null | null,
+    mime_type?: string | null,
+    creator?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    owner?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    updated_at?: string | null | null,
+    created_at?: string | null | null,
+    content?: {
+      full_text_list?: string[] | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  context?: {
+    index?: number | null,
+    document_id?: string | null,
+    url?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`documents.search`
+
+Search your organization's connected content and return ranked document results with cursor pagination. Use `GET /api/search/filters` to discover datasource identifiers and common filter fields. Built-in filter names are validated; other field names are accepted as custom filters and behavior depends on your Glean configuration and connected sources. Errors: HTTP 422 `unprocessable_query` returns no `results` or `next_cursor`. See `warnings` on the response for non-blocking issues such as partially available results. Not every query issue produces a warning or error.
+
+**Risk:** `read`
+
+```ts
+await corsair.glean.api.documents.search({ query: 'quarterly planning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The search query string. Supports inline operators such as `from:jane type:document app:confluence`. Inline operators are AND'd with structured `filters`. |
+| `page_size` | `number` | No | Number of results to return per page. |
+| `cursor` | `string \| null` | No | Opaque pagination token from a previous response's `next_cursor` field. Omit on the first request. |
+| `datasources` | `string[]` | No | Restrict results to specific datasource identifiers returned by `GET /api/search/filters`. Scopes by datasource type and may include results from multiple instances of that type. |
+| `filters` | `object[]` | No | Structured filters applied to search results. Multiple values within a filter with `EQUALS` are OR'd; separate filters are AND'd. Conflicting constraints on the same field (for example, `type:document` in `query` and `type:spreadsheet` in a filter) return an empty result set. See `Filter.field` for built-in field names and operators. Other nonblank field names are accepted as custom filters without validation; behavior depends on your connected sources. |
+| `time_range` | `object` | No | Filter results to those last updated within this range. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  field: string,
+  values: string[],
+  operator?: EQUALS | NOT_EQUALS | GT | GTE | LT | LTE
+}[]
+```
+</Accordion>
+
+<Accordion title="time_range full type">
+
+```text
+{
+  start?: string,
+  end?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | Ordered list of ranked document results. People cards, Q&A blocks, and other UI-only result types are not included. |
+| `has_more` | `boolean \| null` | No | Indicates whether additional pages of results are available. |
+| `next_cursor` | `string \| null \| null` | No | Opaque token to pass as `cursor` in the next request. |
+| `request_id` | `string \| null` | No | Platform-generated request ID for support correlation. |
+| `warnings` | `object[] \| null` | No | Non-blocking warnings for this response. Required; use `[]` when there are none. Clients must tolerate unknown warning codes. `results_incomplete` means some results may be unavailable for the requested datasource scope while `results`, `has_more`, and `next_cursor` remain present. Warning messages are generic and do not include query text or internal identifiers. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  url?: string | null,
+  title?: string | null,
+  snippets?: string[] | null,
+  datasource?: string | null,
+  document_type?: string | null | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  owner?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  updated_at?: string | null | null,
+  created_at?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,381 @@
+---
+title: "HackerRank Work API: Questions"
+sidebarTitle: "Questions"
+description: "HackerRank Work API reference for Questions: 6 `hackerrankwork.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HackerRank Work API reference](/plugins/hackerrankwork/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`questions.create`
+
+Create Question.
+
+**Risk:** `write`
+
+```ts
+await corsair.hackerrankwork.api.questions.create({
+	type: 'code',
+	name: 'example',
+	problem_statement: 'example',
+	recommended_duration: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `code \| approx \| mcq \| multiple_mcq \| whiteboard \| file_upload \| textAns` | Yes | Type of question |
+| `internal_notes` | `string` | No | Internal notes for the question. This will be rendered as HTML |
+| `name` | `string` | Yes | Name of the question |
+| `languages` | `string[]` | No | Languages available for this question. This is only available for code/approx question types. |
+| `problem_statement` | `string` | Yes | Problem statement for the question. Note: This will be rendered as HTML |
+| `recommended_duration` | `number` | Yes | Recommended time in minutes to solve the question |
+| `tags` | `string[]` | No | Array of tags to associate with this question |
+| `options` | `string[] \| null` | No | Array of options available for multiple choice questions. This is only available for mcq / multiple_mcq question types. Example: ["option1", "option2", "option3"] |
+| `answer` | `number \| number[] \| null` | No | Index (starting from 1) of the correct option for type mcq Example: 1 for the first option in the options array Indices (starting from 1) of the correct options for type multiple_mcq Example: [2, 3] for the second and third options in the options array |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  unique_id?: string | null,
+  type?: string | null,
+  owner?: string | null,
+  created_at?: string | null,
+  status?: string | null,
+  internal_notes?: string | null,
+  name?: string | null,
+  languages?: string[] | null,
+  problem_statement?: string | null,
+  recommended_duration?: number | null,
+  tags?: string[] | null,
+  max_score?: number | null,
+  options?: string[] | null,
+  answer?: number | any[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## generateCodeStubs
+
+`questions.generateCodeStubs`
+
+Generate language-specific code stubs for a coding or approximate question.
+
+**Risk:** `write`
+
+```ts
+await corsair.hackerrankwork.api.questions.generateCodeStubs({
+	questionId: '101',
+	type: 'code',
+	functionName: 'sumScores',
+	functionParams: 'INTEGER left INTEGER right',
+	functionReturn: 'INTEGER',
+	allowedLanguages: 'C, Clojure',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `questionId` | `string` | Yes | ID of question |
+| `type` | `code \| approx` | No | Type of question |
+| `functionName` | `string` | No | Name of the function |
+| `functionParams` | `string` | No | Parameters for the function. There can be more than one parameters. Example: INTEGER param1 STRING param2 |
+| `functionReturn` | `string` | No | Return type of the function |
+| `allowedLanguages` | `string` | No | Languages available for codestub generation. This is only available for code/approx question types. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  functionName?: string | null,
+  functionParams?: string | null,
+  functionReturn?: string | null,
+  allowedLanguages?: string | null,
+  c_template_head?: string | null,
+  c_template_tail?: string | null,
+  c_template?: string | null,
+  clojure_template_head?: string | null,
+  clojure_template_tail?: string | null,
+  clojure_template?: string | null,
+  template_type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`questions.get`
+
+Show question.
+
+**Risk:** `read`
+
+```ts
+await corsair.hackerrankwork.api.questions.get({ questionId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `questionId` | `string` | Yes | ID of question |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  unique_id?: string | null,
+  type?: string | null,
+  owner?: string | null,
+  created_at?: string | null,
+  status?: string | null,
+  internal_notes?: string | null,
+  name?: string | null,
+  languages?: string[] | null,
+  problem_statement?: string | null,
+  recommended_duration?: number | null,
+  tags?: string[] | null,
+  max_score?: number | null,
+  options?: string[] | null,
+  answer?: number | any[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`questions.list`
+
+List all questions.
+
+**Risk:** `read`
+
+```ts
+await corsair.hackerrankwork.api.questions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `active \| archived` | No | Question status (active/archived) |
+| `access` | `string` | No | Access type (library, owned, shared) (comma separated values) |
+| `difficulty` | `string` | No | Difficulty of questions (comma separated values) |
+| `type` | `string` | No | Type of questions (comma separated values) |
+| `owner` | `string` | No | User ids (comma separated values) |
+| `tags` | `string` | No | Tags (comma separated values) |
+| `skills` | `string` | No | Skills (comma separated values) |
+| `languages` | `string` | No | Languages allowed for the question (comma separated values) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    unique_id?: string | null,
+    type?: string | null,
+    owner?: string | null,
+    created_at?: string | null,
+    status?: string | null,
+    internal_notes?: string | null,
+    name?: string | null,
+    languages?: string[] | null,
+    problem_statement?: string | null,
+    recommended_duration?: number | null,
+    tags?: string[] | null,
+    max_score?: number | null,
+    options?: string[] | null,
+    answer?: number | any[] | null
+  }[] | null,
+  page_total?: number | null,
+  offset?: number | null,
+  previous?: string | null,
+  next?: string | null,
+  first?: string | null,
+  last?: string | null,
+  total?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`questions.update`
+
+Update question.
+
+**Risk:** `write`
+
+```ts
+await corsair.hackerrankwork.api.questions.update({ questionId: '101', name: 'Summarize test results' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `questionId` | `string` | Yes | ID of question |
+| `type` | `code \| approx \| mcq \| multiple_mcq \| whiteboard \| file_upload \| textAns` | No | Type of question |
+| `internal_notes` | `string` | No | Internal notes for the question. This will be rendered as HTML |
+| `name` | `string` | No | Name of the question |
+| `languages` | `string[]` | No | Languages available for this question. This is only available for code/approx question types. |
+| `problem_statement` | `string` | No | Problem statement for the question. Note: This will be rendered as HTML |
+| `recommended_duration` | `number` | No | Recommended time in minutes to solve the question |
+| `tags` | `string[]` | No | Array of tags to associate with this question |
+| `options` | `string[] \| null` | No | Array of options available for multiple choice questions. This is only available for mcq / multiple_mcq question types. Example: ["option1", "option2", "option3"] |
+| `answer` | `number \| number[] \| null` | No | Index (starting from 1) of the correct option for type mcq Example: 1 for the first option in the options array Indices (starting from 1) of the correct options for type multiple_mcq Example: [2, 3] for the second and third options in the options array |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  unique_id?: string | null,
+  type?: string | null,
+  owner?: string | null,
+  created_at?: string | null,
+  status?: string | null,
+  internal_notes?: string | null,
+  name?: string | null,
+  languages?: string[] | null,
+  problem_statement?: string | null,
+  recommended_duration?: number | null,
+  tags?: string[] | null,
+  max_score?: number | null,
+  options?: string[] | null,
+  answer?: number | any[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateCodeStubs
+
+`questions.updateCodeStubs`
+
+Replace the supplied language code stubs for a question.
+
+**Risk:** `write`
+
+```ts
+await corsair.hackerrankwork.api.questions.updateCodeStubs({
+	questionId: 'example',
+	templates: [{ body: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `questionId` | `string` | Yes | ID of question |
+| `templates` | `object[]` | Yes | List of the template |
+
+<AccordionGroup>
+<Accordion title="templates full type">
+
+```text
+{
+  language?: string,
+  head?: string,
+  body: string,
+  tail?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| any`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
